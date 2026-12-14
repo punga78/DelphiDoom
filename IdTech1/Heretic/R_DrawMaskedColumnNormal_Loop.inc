@@ -1,5 +1,5 @@
     spot := (LongWord(frac) shr FRACBITS) and 127;
-    c := curpal[dc_source[spot]];
+    c := curpal[TRendererColumnDrawers.dc_source[spot]];
 {$IFDEF INVERSECOLORMAPS}
     r1 := c;
     g1 := c shr 8;

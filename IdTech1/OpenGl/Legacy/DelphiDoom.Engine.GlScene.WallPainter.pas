@@ -332,7 +332,7 @@ var
 begin
   if AWall.glseg.backsector <> nil then
   begin
-    LLight := TGlRenderRoutines.gld_CalcLightLevel(AWall.glseg.backsector.lightlevel + (TRendererMain.extralight shr 5));
+    LLight := TGlRenderRoutines.gld_CalcLightLevel(AWall.glseg.backsector.lightlevel + (extralight shr 5));
     TGlRenderRoutines.gld_StaticLightAlpha(LLight, AWall.alpha);
   end
   else

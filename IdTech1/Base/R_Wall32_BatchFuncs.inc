@@ -86,7 +86,7 @@ begin
   w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
-  xx := min_yl - TRendererMain.centery;
+  xx := min_yl - centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -383,7 +383,7 @@ begin
   w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
-  xx := min_yl - TRendererMain.centery;
+  xx := min_yl - centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -659,7 +659,7 @@ begin
   w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
-  xx := min_yl - TRendererMain.centery;
+  xx := min_yl - centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -915,7 +915,7 @@ begin
   w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
-  xx := min_yl - TRendererMain.centery;
+  xx := min_yl - centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -1151,7 +1151,7 @@ begin
   w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
-  xx := min_yl - TRendererMain.centery;
+  xx := min_yl - centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -1374,7 +1374,7 @@ begin
   w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
-  xx := min_yl - TRendererMain.centery;
+  xx := min_yl - centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -1566,7 +1566,7 @@ begin
   w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
-  xx := min_yl - TRendererMain.centery;
+  xx := min_yl - centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -1711,7 +1711,7 @@ begin
 
   destl := @((ylookupl[w.dc_yl]^)[columnofs[w.dc_x]]);
 
-  xx := w.dc_yl - TRendererMain.centery;
+  xx := w.dc_yl - centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;

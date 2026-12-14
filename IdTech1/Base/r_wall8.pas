@@ -59,15 +59,6 @@ type
   Pbatchwallrenderinfo8_tArray = ^batchwallrenderinfo8_tArray;
 
 var
-  midwalls8: integer;
-  lowerwalls8: integer;
-  upperwalls8: integer;
-  // JVAL: 3d Floors
-  midwalls8b: integer;
-  lowerwalls8b: integer;
-  upperwalls8b: integer;
-
-var
   force_numwallrenderingthreads_8bit: integer = 0;
 
 type
@@ -76,6 +67,15 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererWall8 = class sealed
+  public
+    class var
+      midwalls8: integer;
+      lowerwalls8: integer;
+      upperwalls8: integer;
+      // JVAL: 3d Floors
+      midwalls8b: integer;
+      lowerwalls8b: integer;
+      upperwalls8b: integer;
   public
     //==============================================================================
     //
@@ -120,7 +120,6 @@ type
     //==============================================================================
     class procedure R_WaitWallsCache8; static;
   end;
-
 
 implementation
 
@@ -212,14 +211,12 @@ var
 const
   MAXWALLTHREADS8 = 256;
 
-
 type
   Pwallthreadparms8_t = ^wallthreadparms8_t;
   wallthreadparms8_t = record
     start, stop: integer;
     next: Pwallthreadparms8_t;
   end;
-
 
 type
   /// <summary>
@@ -495,9 +492,9 @@ var
 begin
   LWalls := @wallcache[AIdx^];
   LNwalls := LWalls.numwalls;
-  LW_height := dc_height;
+  LW_height := TRendererTallColumnDrawers.dc_height;
   if LNwalls > 0 then
-    if (LWalls.walls[LNwalls - 1].dc_x + 1 <> dc_x) or (LWalls.dc_height <> LW_height) then
+    if (LWalls.walls[LNwalls - 1].dc_x + 1 <> TRendererColumnDrawers.dc_x) or (LWalls.dc_height <> LW_height) then
     begin
       R_FlashWallColumns8(AIdx);
       LWalls := @wallcache[AIdx^];
@@ -505,13 +502,13 @@ begin
     end;
 
   LW := @LWalls.walls[LNwalls];
-  LW.dc_source := dc_source;
-  LW.dc_colormap := dc_colormap;
-  LW.dc_yh := dc_yh;
-  LW.dc_yl := dc_yl;
-  LW.dc_x := dc_x;
-  LW.dc_iscale := dc_iscale;
-  LW.dc_texturemid := dc_texturemid;
+  LW.dc_source := TRendererColumnDrawers.dc_source;
+  LW.dc_colormap := TRendererColumnDrawers.dc_colormap;
+  LW.dc_yh := TRendererColumnDrawers.dc_yh;
+  LW.dc_yl := TRendererColumnDrawers.dc_yl;
+  LW.dc_x := TRendererColumnDrawers.dc_x;
+  LW.dc_iscale := TRendererColumnDrawers.dc_iscale;
+  LW.dc_texturemid := TRendererColumnDrawers.dc_texturemid;
   LWalls.dc_height := LW_height;
   inc(LWalls.numwalls);
   if LWalls.numwalls = MAXBATCHWALLS then
@@ -521,11 +518,11 @@ begin
     else
     begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-      if dc_height = 128 then
+      if TRendererTallColumnDrawers.dc_height = 128 then
         TRendererWallBatch8.R_DrawBatchColumn8_128(LWalls)
-      else if dc_height = 256 then
+      else if TRendererTallColumnDrawers.dc_height = 256 then
         TRendererWallBatch8.R_DrawBatchColumn8_256(LWalls)
-      else if dc_height = 512 then
+      else if TRendererTallColumnDrawers.dc_height = 512 then
         TRendererWallBatch8.R_DrawBatchColumn8_512(LWalls)
       else
 {$ENDIF}
@@ -732,4 +729,3 @@ begin
 end;
 
 end.
-

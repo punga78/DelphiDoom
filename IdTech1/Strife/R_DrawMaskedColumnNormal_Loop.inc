@@ -1,8 +1,8 @@
     spot := (LongWord(frac) shr FRACBITS) and 127;
 {$IFDEF CUSTOMCOLORMAP}
-    c := cvideopal[dc_source[spot]];
+    c := cvideopal[TRendererColumnDrawers.dc_source[spot]];
 {$ELSE}
-    c := curpal[dc_source[spot]];
+    c := curpal[TRendererColumnDrawers.dc_source[spot]];
 {$ENDIF}
 {$IFDEF INVERSECOLORMAPS}
     r1 := c;

@@ -97,11 +97,11 @@ var
   LNum: fixed_t;
   LDen: integer;
 begin
-  LAnglea := ANG90 + (AVisangle - TRendererMain.viewangle);
-  LAngleb := ANG90 + (AVisangle - TRendererSegs.rw_normalangle);
+  LAnglea := ANG90 + (AVisangle - viewangle);
+  LAngleb := ANG90 + (AVisangle - rw_normalangle);
 
-  LNum := TEngineFixedRoutines.FixedMul(TRendererMain.projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
-  LDen := TEngineFixedRoutines.FixedMul(TRendererSegs.rw_distance, fixedsine[LAnglea shr FRACBITS]);
+  LNum := TEngineFixedRoutines.FixedMul(projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
+  LDen := TEngineFixedRoutines.FixedMul(rw_distance, fixedsine[LAnglea shr FRACBITS]);
 
 // JVAL: SOS -> Using  result := FixedDivEx(num, den); Exit; eliminates rendering
 //        precision erros but crash the game as rw_scale & rw_scalestep are 16:16
@@ -143,11 +143,11 @@ var
   LNum: fixed_t;
   LDen: integer;
 begin
-  LAnglea := ANG90 + (AVisangle - TRendererMain.viewangle);
-  LAngleb := ANG90 + (AVisangle - TRendererSegs.rw_normalangle);
+  LAnglea := ANG90 + (AVisangle - viewangle);
+  LAngleb := ANG90 + (AVisangle - rw_normalangle);
 
-  LNum := TEngineFixedRoutines.FixedMul(TRendererMain.projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
-  LDen := TEngineFixedRoutines.FixedMul(TRendererSegs.rw_distance, fixedsine[LAnglea shr FRACBITS]);
+  LNum := TEngineFixedRoutines.FixedMul(projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
+  LDen := TEngineFixedRoutines.FixedMul(rw_distance, fixedsine[LAnglea shr FRACBITS]);
 
 // JVAL: SOS -> Using  result := FixedDivEx(num, den); Exit; eliminates rendering
 //        precision erros but crash the game as rw_scale & rw_scalestep are 16:16
@@ -186,16 +186,16 @@ var
   LNum: Double;
   LDen: Double;
 begin
-  LAnglea := ANG90 + (AVisangle - TRendererMain.viewangle);
-  LAngleb := ANG90 + (AVisangle - TRendererSegs.rw_normalangle);
+  LAnglea := ANG90 + (AVisangle - viewangle);
+  LAngleb := ANG90 + (AVisangle - rw_normalangle);
 
 {$IFNDEF CPUX86}
   // the same number as the 32 bit FPU (issue #40)
-  result := TRendererX87.ScaleFromAngles(TRendererMain.projectiony, TRendererSegs.rw_distance, LAnglea, LAngleb, max_rwscale);
+  result := TRendererX87.ScaleFromAngles(projectiony, rw_distance, LAnglea, LAngleb, max_rwscale);
   exit;
 {$ENDIF}
-  LNum := TRendererMain.projectiony * Sin(LAngleb * ANGLE_T_TO_RAD);
-  LDen := TRendererSegs.rw_distance * Sin(LAnglea * ANGLE_T_TO_RAD);
+  LNum := projectiony * Sin(LAngleb * ANGLE_T_TO_RAD);
+  LDen := rw_distance * Sin(LAnglea * ANGLE_T_TO_RAD);
 
   if LDen = 0 then
   begin

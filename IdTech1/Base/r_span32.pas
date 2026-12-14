@@ -35,9 +35,6 @@ uses
   m_fixed;
 
 var
-  ds_lightlevel: fixed_t;
-  ds_llzindex: fixed_t; // Lightlevel index for z axis
-  ds_fog: boolean; // JVAL: Mars fog sectors
 
 // start of a WxW tile image
   ds_source32: PLongWordArray;
@@ -54,6 +51,11 @@ type
   ///   stay in the unit of the registers they read: a routine in another unit is compiled worse (Tools\Verifica\247)
   /// </summary>
   TRendererSpan32Drawers = class sealed
+  public
+    class var
+      ds_lightlevel: fixed_t;
+      ds_llzindex: fixed_t; // Lightlevel index for z axis
+      ds_fog: boolean; // JVAL: Mars fog sectors
   public
     class procedure R_DrawSpanNormal; static;
   end;
@@ -90,9 +92,9 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  destl := @((ylookupl[ds_y]^)[columnofs[ds_x1]]);
+  destl := @((ylookupl[TRendererSpanDrawers.ds_y]^)[columnofs[TRendererSpanDrawers.ds_x1]]);
 
-  count := ds_x2 - ds_x1;
+  count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
   if count < 0 then
     exit;
 
@@ -116,4 +118,3 @@ begin
 end;
 
 end.
-

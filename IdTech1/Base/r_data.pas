@@ -814,7 +814,7 @@ begin
   LOffset := texturecolumnofs[ATexture][AColumn];
 
 // JVAL: 20200112 - For tall textures
-  dc_height := texturecolumnheight[ATexture];
+  TRendererTallColumnDrawers.dc_height := texturecolumnheight[ATexture];
 
   if LLump = -2 then
   begin
@@ -849,7 +849,7 @@ begin
   if videomode = vm8bit then
   begin
     LLump := R_GetLumpForFlat(AFlat);
-    ds_source := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+    TRendererSpanDrawers.ds_source := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
     ds_scale := TRendererCacheFlats.R_FlatScaleFromSize(AFlat, TWadRoutines.W_LumpLength(LLump));
     ds_size := flats[flats[AFlat].translation].size;
   end
@@ -878,7 +878,7 @@ end;
 class procedure TRendererData.R_GetDCs(const ATexture: integer; const AColumn: integer);
 begin
   if videomode = vm8bit then
-    dc_source := TRendererData.R_GetColumn(ATexture, AColumn)
+    TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(ATexture, AColumn)
   else
     TRendererCacheWalls.R_ReadDC32Cache(ATexture, AColumn);
 end;
@@ -1832,8 +1832,8 @@ begin
 
   printf(' Precaching textures'#13#10);
 {$IFNDEF OPENGL}
-  dc_mod := 0;
-  dc_texturemod := 0;
+  TRendererColumnDrawers.dc_mod := 0;
+  TRendererColumnDrawers.dc_texturemod := 0;
 {$ENDIF}
   for LIndex := 0 to numtextures - 1 do
   begin
@@ -1893,7 +1893,7 @@ begin
   maxvisplane3d := -1;  // JVAL: 3d Floors
   maxvisslope := -1;  // JVAL: Slopes
 {$ENDIF}
-  TRendererBsp.max_ds_p := -1;
+  max_ds_p := -1;
   maxvissprite := -1;
 end;
 

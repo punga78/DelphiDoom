@@ -92,8 +92,27 @@ type
     skies: array[0..MAXBATCHWALLS - 1] of skyrenderinfo8_t;
   end;
 
-var
-  skies8: batchskyrenderinfo8_t = (numskies: 0);
+type
+  skyrenderinfo32_t = record
+    dc_source32: PLongWordArray;
+    dc_yh, dc_yl, dc_x: Integer;
+  end;
+  Pskyrenderinfo32_t = ^skyrenderinfo32_t;
+
+  batchskyrenderinfo32_t = record
+    numskies: integer;
+    skies: array[0..MAXBATCHWALLS - 1] of skyrenderinfo32_t;
+  end;
+  Pbatchskyrenderinfo32_t = ^batchskyrenderinfo32_t;
+
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererBatchSkyData = class sealed
+  public
+    class var
+      skies8: batchskyrenderinfo8_t;
+      skies32: batchskyrenderinfo32_t;
+  end;
 
 //==============================================================================
 //
@@ -104,17 +123,17 @@ class procedure TRendererBatchSky.R_StoreSkyColumn8;
 var
   LSk: Pskyrenderinfo8_t;
 begin
-  if skies8.numskies > 0 then
-    if dc_x <> skies8.skies[skies8.numskies - 1].dc_x + 1 then
+  if TRendererBatchSkyData.skies8.numskies > 0 then
+    if TRendererColumnDrawers.dc_x <> TRendererBatchSkyData.skies8.skies[TRendererBatchSkyData.skies8.numskies - 1].dc_x + 1 then
       R_FlashSkyColumns8;
 
-  LSk := @skies8.skies[skies8.numskies];
-  LSk.dc_source := dc_source;
-  LSk.dc_yh := dc_yh;
-  LSk.dc_yl := dc_yl;
-  LSk.dc_x := dc_x;
-  inc(skies8.numskies);
-  if skies8.numskies = MAXBATCHWALLS then
+  LSk := @TRendererBatchSkyData.skies8.skies[TRendererBatchSkyData.skies8.numskies];
+  LSk.dc_source := TRendererColumnDrawers.dc_source;
+  LSk.dc_yh := TRendererColumnDrawers.dc_yh;
+  LSk.dc_yl := TRendererColumnDrawers.dc_yl;
+  LSk.dc_x := TRendererColumnDrawers.dc_x;
+  inc(TRendererBatchSkyData.skies8.numskies);
+  if TRendererBatchSkyData.skies8.numskies = MAXBATCHWALLS then
     R_FlashSkyColumns8;
 end;
 
@@ -150,7 +169,7 @@ var
 
   LBuf: fourbytes_t;
 begin
-  LSk := @skies8.skies[0];
+  LSk := @TRendererBatchSkyData.skies8.skies[0];
   LMin_yh := LSk.dc_yh;
   LMax_yl := LSk.dc_yl;
   LMax_yh := LSk.dc_yh;
@@ -186,11 +205,11 @@ begin
   else if LMax_yh >= SCREENHEIGHT then
     LMax_yh := SCREENHEIGHT - 1;
 
-  LSk := @skies8.skies[0];
+  LSk := @TRendererBatchSkyData.skies8.skies[0];
   LDest := @((ylookup[LMin_yl]^)[columnofs[LSk.dc_x]]);
 
-  LFracstep := dc_iscale;
-  LFrac := dc_texturemid + (LMin_yl - TRendererMain.centery) * LFracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (LMin_yl - centery) * LFracstep;
   LDc_source1 := LSk.dc_source;
   inc(LSk);
 
@@ -220,7 +239,7 @@ begin
   LYpos := LMin_yl;
   while LYpos < LMax_yl do
   begin
-    LSk := @skies8.skies[0];
+    LSk := @TRendererBatchSkyData.skies8.skies[0];
 {$IFDEF STRIFE}
     LSpot := (LongWord(LFrac) shr FRACBITS) and 127;
 {$ELSE}
@@ -301,7 +320,7 @@ begin
 
   while LYpos <= LMax_yh do
   begin
-    LSk := @skies8.skies[0];
+    LSk := @TRendererBatchSkyData.skies8.skies[0];
 {$IFDEF STRIFE}
     LSpot := (LongWord(LFrac) shr FRACBITS) and 127;
 {$ELSE}
@@ -368,53 +387,37 @@ var
   LOld_dc_yl: integer;
   LOld_dc_x: integer;
 begin
-  if skies8.numskies = 0 then
+  if TRendererBatchSkyData.skies8.numskies = 0 then
     exit;
 
-  if skies8.numskies = MAXBATCHWALLS then
+  if TRendererBatchSkyData.skies8.numskies = MAXBATCHWALLS then
   begin
     R_DrawBatchSkyColumns8;
   end
   else
   begin
-    LOld_dc_source := dc_source;
-    LOld_dc_yh := dc_yh;
-    LOld_dc_yl := dc_yl;
-    LOld_dc_x := dc_x;
-    LSk := @skies8.skies[0];
-    for LI := 0 to skies8.numskies - 1 do
+    LOld_dc_source := TRendererColumnDrawers.dc_source;
+    LOld_dc_yh := TRendererColumnDrawers.dc_yh;
+    LOld_dc_yl := TRendererColumnDrawers.dc_yl;
+    LOld_dc_x := TRendererColumnDrawers.dc_x;
+    LSk := @TRendererBatchSkyData.skies8.skies[0];
+    for LI := 0 to TRendererBatchSkyData.skies8.numskies - 1 do
     begin
-      dc_source := LSk.dc_source;
-      dc_yh := LSk.dc_yh;
-      dc_yl := LSk.dc_yl;
-      dc_x := LSk.dc_x;
-      TRendererMain.skycolfunc();
+      TRendererColumnDrawers.dc_source := LSk.dc_source;
+      TRendererColumnDrawers.dc_yh := LSk.dc_yh;
+      TRendererColumnDrawers.dc_yl := LSk.dc_yl;
+      TRendererColumnDrawers.dc_x := LSk.dc_x;
+      skycolfunc;
       inc(LSk);
     end;
-    dc_source := LOld_dc_source;
-    dc_yh := LOld_dc_yh;
-    dc_yl := LOld_dc_yl;
-    dc_x := LOld_dc_x;
+    TRendererColumnDrawers.dc_source := LOld_dc_source;
+    TRendererColumnDrawers.dc_yh := LOld_dc_yh;
+    TRendererColumnDrawers.dc_yl := LOld_dc_yl;
+    TRendererColumnDrawers.dc_x := LOld_dc_x;
   end;
 
-  skies8.numskies := 0;
+  TRendererBatchSkyData.skies8.numskies := 0;
 end;
-
-type
-  skyrenderinfo32_t = record
-    dc_source32: PLongWordArray;
-    dc_yh, dc_yl, dc_x: Integer;
-  end;
-  Pskyrenderinfo32_t = ^skyrenderinfo32_t;
-
-  batchskyrenderinfo32_t = record
-    numskies: integer;
-    skies: array[0..MAXBATCHWALLS - 1] of skyrenderinfo32_t;
-  end;
-  Pbatchskyrenderinfo32_t = ^batchskyrenderinfo32_t;
-
-var
-  skies32: batchskyrenderinfo32_t = (numskies: 0);
 
 //==============================================================================
 //
@@ -425,17 +428,17 @@ class procedure TRendererBatchSky.R_StoreSkyColumn32;
 var
   LSk: Pskyrenderinfo32_t;
 begin
-  if skies32.numskies > 0 then
-    if dc_x <> skies32.skies[skies32.numskies - 1].dc_x + 1 then
+  if TRendererBatchSkyData.skies32.numskies > 0 then
+    if TRendererColumnDrawers.dc_x <> TRendererBatchSkyData.skies32.skies[TRendererBatchSkyData.skies32.numskies - 1].dc_x + 1 then
       R_FlashSkyColumns32;
 
-  LSk := @skies32.skies[skies32.numskies];
+  LSk := @TRendererBatchSkyData.skies32.skies[TRendererBatchSkyData.skies32.numskies];
   LSk.dc_source32 := dc_source32;
-  LSk.dc_yh := dc_yh;
-  LSk.dc_yl := dc_yl;
-  LSk.dc_x := dc_x;
-  inc(skies32.numskies);
-  if skies32.numskies = MAXBATCHWALLS then
+  LSk.dc_yh := TRendererColumnDrawers.dc_yh;
+  LSk.dc_yl := TRendererColumnDrawers.dc_yl;
+  LSk.dc_x := TRendererColumnDrawers.dc_x;
+  inc(TRendererBatchSkyData.skies32.numskies);
+  if TRendererBatchSkyData.skies32.numskies = MAXBATCHWALLS then
     R_FlashSkyColumns32;
 end;
 
@@ -470,7 +473,7 @@ var
   LMax_yh, LMin_yl: integer;
 
 begin
-  LSk := @skies32.skies[0];
+  LSk := @TRendererBatchSkyData.skies32.skies[0];
   LMin_yh := LSk.dc_yh;
   LMax_yl := LSk.dc_yl;
   LMax_yh := LSk.dc_yh;
@@ -506,15 +509,15 @@ begin
   else if LMax_yh >= SCREENHEIGHT then
     LMax_yh := SCREENHEIGHT - 1;
 
-  LSk := @skies32.skies[0];
+  LSk := @TRendererBatchSkyData.skies32.skies[0];
   LDestl := @((ylookupl[LMin_yl]^)[columnofs[LSk.dc_x]]);
 
-  LFracstep := dc_iscale;
-  LFrac := dc_texturemid + (LMin_yl - TRendererMain.centery) * LFracstep;
+  LFracstep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (LMin_yl - centery) * LFracstep;
 
-  LFracstep := LFracstep * (1 shl dc_texturefactorbits);
-  LFrac := LFrac * (1 shl dc_texturefactorbits);
-  LAnd_mask := 128 * (1 shl dc_texturefactorbits) - 1;
+  LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  LAnd_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 
   LDc_source1 := LSk.dc_source32;
   inc(LSk);
@@ -544,7 +547,7 @@ begin
   LYpos := LMin_yl;
   while LYpos < LMax_yl do
   begin
-    LSk := @skies32.skies[0];
+    LSk := @TRendererBatchSkyData.skies32.skies[0];
 {$IFDEF STRIFE}
     LSpot := (LongWord(LFrac) shr FRACBITS) and LAnd_mask;
 {$ELSE}
@@ -635,7 +638,7 @@ begin
 
   while LYpos <= LMax_yh do
   begin
-    LSk := @skies32.skies[0];
+    LSk := @TRendererBatchSkyData.skies32.skies[0];
 {$IFDEF STRIFE}
     LSpot := (LongWord(LFrac) shr FRACBITS) and LAnd_mask;
 {$ELSE}
@@ -702,36 +705,36 @@ var
   LOld_dc_yl: integer;
   LOld_dc_x: integer;
 begin
-  if skies32.numskies = 0 then
+  if TRendererBatchSkyData.skies32.numskies = 0 then
     exit;
 
-  if skies32.numskies = MAXBATCHWALLS then
+  if TRendererBatchSkyData.skies32.numskies = MAXBATCHWALLS then
   begin
     R_DrawBatchSkyColumns32;
   end
   else
   begin
     LOld_dc_source32 := dc_source32;
-    LOld_dc_yh := dc_yh;
-    LOld_dc_yl := dc_yl;
-    LOld_dc_x := dc_x;
-    LSk := @skies32.skies[0];
-    for LI := 0 to skies32.numskies - 1 do
+    LOld_dc_yh := TRendererColumnDrawers.dc_yh;
+    LOld_dc_yl := TRendererColumnDrawers.dc_yl;
+    LOld_dc_x := TRendererColumnDrawers.dc_x;
+    LSk := @TRendererBatchSkyData.skies32.skies[0];
+    for LI := 0 to TRendererBatchSkyData.skies32.numskies - 1 do
     begin
       dc_source32 := LSk.dc_source32;
-      dc_yh := LSk.dc_yh;
-      dc_yl := LSk.dc_yl;
-      dc_x := LSk.dc_x;
-      TRendererMain.skycolfunc();
+      TRendererColumnDrawers.dc_yh := LSk.dc_yh;
+      TRendererColumnDrawers.dc_yl := LSk.dc_yl;
+      TRendererColumnDrawers.dc_x := LSk.dc_x;
+      skycolfunc;
       inc(LSk);
     end;
     dc_source32 := LOld_dc_source32;
-    dc_yh := LOld_dc_yh;
-    dc_yl := LOld_dc_yl;
-    dc_x := LOld_dc_x;
+    TRendererColumnDrawers.dc_yh := LOld_dc_yh;
+    TRendererColumnDrawers.dc_yl := LOld_dc_yl;
+    TRendererColumnDrawers.dc_x := LOld_dc_x;
   end;
 
-  skies32.numskies := 0;
+  TRendererBatchSkyData.skies32.numskies := 0;
 end;
 
 end.

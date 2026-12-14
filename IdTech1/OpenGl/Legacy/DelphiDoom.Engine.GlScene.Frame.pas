@@ -195,12 +195,12 @@ begin
   end;
 
   // Player coordinates
-  FCameraX := -TRendererMain.viewx / MAP_SCALE;
-  FCameraY := TRendererMain.viewy / MAP_SCALE;
-  FCameraZ := TRendererMain.viewz / MAP_SCALE;
+  FCameraX := -viewx / MAP_SCALE;
+  FCameraY := viewy / MAP_SCALE;
+  FCameraZ := viewz / MAP_SCALE;
 
-  FYaw := 270.0 - (TRendererMain.viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
-  FInvYaw := -90.0 + (TRendererMain.viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
+  FYaw := 270.0 - (viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
+  FInvYaw := -90.0 + (viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
 
   glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT or GL_STENCIL_BUFFER_BIT);
 

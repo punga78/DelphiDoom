@@ -59,7 +59,7 @@ uses
 //==============================================================================
 procedure R_ReadDC32InternalSkyCache(const rtex, rcol: integer);
 begin
-  if dc_mod = 0 then
+  if TRendererColumnDrawers.dc_mod = 0 then
   begin
     if DoubleSky then
       R_ReadDC32InternalSkyCache1dbl(rtex, rcol)

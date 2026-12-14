@@ -456,7 +456,7 @@ begin
 
   TMapUtilRoutines.P_SetThingPosition(AThing);
 
-  if AThing.player = TRendererMain.viewplayer then
+  if AThing.player = viewplayer then
     TRendererInterpolation.R_SetInterpolateSkipTicks(1);
 
   TMapGameRules.MarkJustAppeared(AThing);

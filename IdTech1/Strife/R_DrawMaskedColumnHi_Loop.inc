@@ -1,7 +1,7 @@
     fmod := (LongWord(frac) and (FRACUNIT - 1)) * DC_HIRESFACTOR div FRACUNIT;
     spot := (LongWord(frac) shr FRACBITS) and 127;
     spot2 := (LongWord(spot) + 1) and 127;
-    c := hirestable[fmod, dc_source[spot], dc_source[spot2]];
+    c := hirestable[fmod, TRendererColumnDrawers.dc_source[spot], TRendererColumnDrawers.dc_source[spot2]];
 {$IFDEF INVERSECOLORMAPS}
         r1 := c;
         g1 := c shr 8;

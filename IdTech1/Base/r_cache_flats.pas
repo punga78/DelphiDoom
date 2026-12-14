@@ -245,7 +245,7 @@ var
   numpixels: integer;
   flatname: string;
 begin
-  ds_source := nil;
+  TRendererSpanDrawers.ds_source := nil;
   cachemiss := false;
   hash := flat and CACHEFLATMASK;
   if ds32cache[hash] = nil then
@@ -428,7 +428,7 @@ begin
     end
     else
     begin
-      ds_source := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
+      TRendererSpanDrawers.ds_source := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
       lumplen := TWadRoutines.W_LumpLength(lump);
       pds.size := flats[flats[flat].translation].size;
       if pds.size = 0 then
@@ -436,7 +436,7 @@ begin
       else
         pds.scale := ds64x64;
 
-      src1 := @ds_source[0];
+      src1 := @TRendererSpanDrawers.ds_source[0];
       pds32 := R_Get_ds32(pds);
       plw := @pds32[0];
       if lumplen < $1000 then
@@ -519,7 +519,7 @@ begin
         {$I R_ReadDC32Cache_Loop1.inc}
 {$ENDIF}
       end;
-      Z_ChangeTag(ds_source, PU_CACHE);
+      Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
     end;
     if (detailLevel >= DL_NORMAL) and (pds.scale = ds64x64) and (pds.size = FS64x64) then
     begin

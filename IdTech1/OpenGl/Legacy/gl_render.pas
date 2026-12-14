@@ -691,7 +691,7 @@ begin
 
     LPlaypal := V_ReadPalette(PU_STATIC);
     LPlpal := @LPlaypal[768];
-    TGlSceneSharedPalette.Build(System.PByte(LPlpal), System.PByte(TRendererMain.fixedcolormap), transparent_pal_index,
+    TGlSceneSharedPalette.Build(System.PByte(LPlpal), System.PByte(fixedcolormap), transparent_pal_index,
       System.PByte(@LPal));
 
     Z_ChangeTag(LPlaypal, PU_CACHE);

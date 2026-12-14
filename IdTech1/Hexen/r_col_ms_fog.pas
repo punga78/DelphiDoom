@@ -105,18 +105,18 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
   swidth := SCREENWIDTH32PITCH;
-  lfactor := dc_lightlevel;
+  lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
     TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
@@ -154,18 +154,18 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
   swidth := SCREENWIDTH32PITCH;
-  lfactor := dc_lightlevel;
+  lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
     TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
@@ -202,22 +202,22 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
-  fracstep := fracstep * (1 shl dc_texturefactorbits);
-  frac := frac * (1 shl dc_texturefactorbits);
-  and_mask := 128 * (1 shl dc_texturefactorbits) - 1;
+  fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 
   swidth := SCREENWIDTH32PITCH;
-  lfactor := dc_lightlevel;
+  lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
     TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
@@ -263,22 +263,22 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep - FRACUNIT div 2;
 
-  fracstep := fracstep * (1 shl dc_texturefactorbits);
-  frac := frac * (1 shl dc_texturefactorbits);
-  and_mask := 128 * (1 shl dc_texturefactorbits) - 1;
+  fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 
   swidth := SCREENWIDTH32PITCH;
-  lfactor := dc_lightlevel;
+  lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
     TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);

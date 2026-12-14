@@ -62,15 +62,8 @@ interface
 //
 //==============================================================================
 
-var
-  dc_color: byte;
-  dc_color32: LongWord;
-
 type
   putpixelfunc_t = procedure(const x, y: integer);
-
-var
-  putpixelfunc: putpixelfunc_t;
 
 type
   /// <summary>
@@ -78,6 +71,11 @@ type
   ///   the 64 unrolled widths from 5 up are in R_DrawColorColumnHi_bc.inc
   /// </summary>
   TRendererColorColumns = class sealed
+  public
+    class var
+      dc_color: byte;
+      dc_color32: LongWord;
+      putpixelfunc: putpixelfunc_t;
   strict private
     class procedure R_DrawColorColumnMedium_cnt0; static;
     class procedure R_DrawColorColumnMedium_cnt1; static;
@@ -205,7 +203,7 @@ uses
 //==============================================================================
 class procedure TRendererColorColumns.R_PutPixel8(const AX, AY: integer);
 begin
-  PByte(@((ylookup[AY]^)[columnofs[AX]]))^ := dc_colormap[dc_color];
+  PByte(@((ylookup[AY]^)[columnofs[AX]]))^ := TRendererColumnDrawers.dc_colormap[dc_color];
 end;
 
 //==============================================================================
@@ -229,9 +227,9 @@ begin
 {$ENDIF}
     LPal := @curpal;
 
-  if dc_lightlevel >= 0 then
+  if TRendererColumnDrawers.dc_lightlevel >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(dc_lightlevel, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(TRendererColumnDrawers.dc_lightlevel, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     LC := LPal[dc_color];
     PLongWord(@((ylookup[AY]^)[columnofs[AX]]))^ := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
   end
@@ -262,11 +260,11 @@ begin
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  LDest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  LBdest := dc_colormap[dc_color];
+  LBdest := TRendererColumnDrawers.dc_colormap[dc_color];
 
-  case num_batch_columns of
+  case TRendererBatchColumnDrawers.num_batch_columns of
     1:
       begin
         LDest^ := LBdest;
@@ -324,10 +322,10 @@ begin
 
   LLdest := precal8_tolong[LBdest];
 
-  if num_batch_columns > 4 then
+  if TRendererBatchColumnDrawers.num_batch_columns > 4 then
   begin
-    LRest_batch_columns := num_batch_columns mod 4;
-    LNum_iters := num_batch_columns div 4;
+    LRest_batch_columns := TRendererBatchColumnDrawers.num_batch_columns mod 4;
+    LNum_iters := TRendererBatchColumnDrawers.num_batch_columns div 4;
 
     if LRest_batch_columns = 0 then
     begin
@@ -362,7 +360,7 @@ begin
     exit;
   end;
 
-  LCnt := num_batch_columns;
+  LCnt := TRendererBatchColumnDrawers.num_batch_columns;
   while LCnt > 0 do
   begin
     LDest^ := LBdest;
@@ -390,11 +388,11 @@ begin
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  LDest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  LBdest := dc_colormap[dc_color];
+  LBdest := TRendererColumnDrawers.dc_colormap[dc_color];
 
-  case num_batch_columns of
+  case TRendererBatchColumnDrawers.num_batch_columns of
     1:
       begin
         LDest^ := LBdest;
@@ -434,12 +432,12 @@ begin
 
   LLdest := precal8_tolong[LBdest];
 
-  LSwidth := SCREENWIDTH - num_batch_columns;
+  LSwidth := SCREENWIDTH - TRendererBatchColumnDrawers.num_batch_columns;
 
-  if num_batch_columns > 4 then
+  if TRendererBatchColumnDrawers.num_batch_columns > 4 then
   begin
-    LRest_batch_columns := num_batch_columns mod 4;
-    LNum_iters := num_batch_columns div 4;
+    LRest_batch_columns := TRendererBatchColumnDrawers.num_batch_columns mod 4;
+    LNum_iters := TRendererBatchColumnDrawers.num_batch_columns div 4;
 
     if LRest_batch_columns = 0 then
     begin
@@ -499,7 +497,7 @@ begin
     exit;
   end;
 
-  LCnt := num_batch_columns;
+  LCnt := TRendererBatchColumnDrawers.num_batch_columns;
   while LCnt > 0 do
   begin
     LDest^ := LBdest;
@@ -508,7 +506,7 @@ begin
   end;
   inc(LDest, LSwidth);
 
-  LCnt := num_batch_columns;
+  LCnt := TRendererBatchColumnDrawers.num_batch_columns;
   while LCnt > 0 do
   begin
     LDest^ := LBdest;
@@ -534,7 +532,7 @@ var
   LNum_iters: integer;
   LCnt: integer;
 begin
-  LCount := dc_yh - dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if LCount = 1 then
   begin
@@ -555,11 +553,11 @@ begin
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  LDest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  LBdest := dc_colormap[dc_color];
+  LBdest := TRendererColumnDrawers.dc_colormap[dc_color];
 
-  case num_batch_columns of
+  case TRendererBatchColumnDrawers.num_batch_columns of
     1:
       begin
         LSwidth := SCREENWIDTH;
@@ -669,12 +667,12 @@ begin
   end;
 
   LLdest := precal8_tolong[LBdest];
-  LSwidth := SCREENWIDTH - num_batch_columns;
+  LSwidth := SCREENWIDTH - TRendererBatchColumnDrawers.num_batch_columns;
 
-  if num_batch_columns > 4 then
+  if TRendererBatchColumnDrawers.num_batch_columns > 4 then
   begin
-    LRest_batch_columns := num_batch_columns mod 4;
-    LNum_iters := num_batch_columns div 4;
+    LRest_batch_columns := TRendererBatchColumnDrawers.num_batch_columns mod 4;
+    LNum_iters := TRendererBatchColumnDrawers.num_batch_columns div 4;
 
     if LRest_batch_columns = 0 then
     begin
@@ -947,7 +945,7 @@ begin
 
   while LCount >= 8 do
   begin
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDest^ := LBdest;
@@ -956,7 +954,7 @@ begin
     end;
     inc(LDest, LSwidth);
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDest^ := LBdest;
@@ -965,7 +963,7 @@ begin
     end;
     inc(LDest, LSwidth);
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDest^ := LBdest;
@@ -974,7 +972,7 @@ begin
     end;
     inc(LDest, LSwidth);
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDest^ := LBdest;
@@ -983,7 +981,7 @@ begin
     end;
     inc(LDest, LSwidth);
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDest^ := LBdest;
@@ -992,7 +990,7 @@ begin
     end;
     inc(LDest, LSwidth);
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDest^ := LBdest;
@@ -1001,7 +999,7 @@ begin
     end;
     inc(LDest, LSwidth);
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDest^ := LBdest;
@@ -1010,7 +1008,7 @@ begin
     end;
     inc(LDest, LSwidth);
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDest^ := LBdest;
@@ -1024,7 +1022,7 @@ begin
 
   while LCount >= 0 do
   begin
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDest^ := LBdest;
@@ -1061,16 +1059,16 @@ begin
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  LLfactor := dc_lightlevel;
+  LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     LC := LPal[dc_color];
     LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDestl^ := LLdest;
@@ -1086,7 +1084,7 @@ begin
     LB1 := LC shr 16;
     LLdest := precal32_ic[LR1 + LG1 + LB1];
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDestl^ := LLdest;
@@ -1122,17 +1120,17 @@ begin
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
-  LSwidth := SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LSwidth := SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(LongWord);
 
-  LLfactor := dc_lightlevel;
+  LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     LC := LPal[dc_color];
     LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDestl^ := LLdest;
@@ -1140,7 +1138,7 @@ begin
       dec(LCnt);
     end;
     LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDestl^ := LLdest;
@@ -1156,7 +1154,7 @@ begin
     LB1 := LC shr 16;
     LLdest := precal32_ic[LR1 + LG1 + LB1];
 
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDestl^ := LLdest;
@@ -1164,7 +1162,7 @@ begin
       dec(LCnt);
     end;
     LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
-    LCnt := num_batch_columns;
+    LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
     begin
       LDestl^ := LLdest;
@@ -1200,13 +1198,13 @@ begin
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH;
 
-  LLfactor := dc_lightlevel;
+  LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     LC := LPal[dc_color];
     LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
@@ -1262,13 +1260,13 @@ begin
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH - SizeOf(LongWord);
 
-  LLfactor := dc_lightlevel;
+  LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     LC := LPal[dc_color];
     LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
@@ -1328,13 +1326,13 @@ begin
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
 
-  LLfactor := dc_lightlevel;
+  LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     LC := LPal[dc_color];
     LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
@@ -1398,13 +1396,13 @@ begin
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
 
-  LLfactor := dc_lightlevel;
+  LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     LC := LPal[dc_color];
     LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
@@ -1456,8 +1454,15 @@ type
 const
   R_DrawColorColumnHi_bc_cnt = 64;
 
-var
-  R_DrawColorColumnHi_bcTable: array[1..R_DrawColorColumnHi_bc_cnt] of DrawColorColumnHi_bc_proc;
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererColorColumnsData = class sealed
+  public
+    class var
+{$IFNDEF OPTIMIZE_FOR_SIZE}
+      R_DrawColorColumnHi_bcTable: array[1..R_DrawColorColumnHi_bc_cnt] of DrawColorColumnHi_bc_proc;
+{$ENDIF}
+  end;
 
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc_len(const ACount: integer; const ALen: integer);
 var
@@ -1480,13 +1485,13 @@ begin
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH;
 
-  LLfactor := dc_lightlevel;
+  LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     LC := LPal[dc_color];
     LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
@@ -1539,18 +1544,18 @@ var
   LBf_b: PIntegerArray;
   LPal: PLongWordArray;
 begin
-  LCount := dc_yh - dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if LCount < 0 then
     exit;
 
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-  if num_batch_columns > 0 then
+  if TRendererBatchColumnDrawers.num_batch_columns > 0 then
   begin
-    if num_batch_columns <= R_DrawColorColumnHi_bc_cnt then
-      R_DrawColorColumnHi_bcTable[num_batch_columns](LCount + 1)
+    if TRendererBatchColumnDrawers.num_batch_columns <= R_DrawColorColumnHi_bc_cnt then
+      TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[TRendererBatchColumnDrawers.num_batch_columns](LCount + 1)
     else
-      R_DrawColorColumnHi_bc_len(LCount + 1, num_batch_columns);
+      R_DrawColorColumnHi_bc_len(LCount + 1, TRendererBatchColumnDrawers.num_batch_columns);
     exit;
   end;
 
@@ -1573,14 +1578,14 @@ begin
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  LSwidth := SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
-  LLfactor := dc_lightlevel;
-  LBatch_pitch := (num_batch_columns - 1) * SizeOf(LongWord);
+  LSwidth := SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(LongWord);
+  LLfactor := TRendererColumnDrawers.dc_lightlevel;
+  LBatch_pitch := (TRendererBatchColumnDrawers.num_batch_columns - 1) * SizeOf(LongWord);
   if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     LC := LPal[dc_color];
     LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
@@ -1758,81 +1763,72 @@ begin
   end;
 end;
 
-{$IFDEF DOOM}
-
-{$ENDIF}
-
-{$IFDEF DOOM}
-
-{$ENDIF}
-
 {$IFNDEF OPTIMIZE_FOR_SIZE}
 initialization
-  R_DrawColorColumnHi_bcTable[1] := @TRendererColorColumns.R_DrawColorColumnHi_bc1;
-  R_DrawColorColumnHi_bcTable[2] := @TRendererColorColumns.R_DrawColorColumnHi_bc2;
-  R_DrawColorColumnHi_bcTable[3] := @TRendererColorColumns.R_DrawColorColumnHi_bc3;
-  R_DrawColorColumnHi_bcTable[4] := @TRendererColorColumns.R_DrawColorColumnHi_bc4;
-  R_DrawColorColumnHi_bcTable[5] := @TRendererColorColumns.R_DrawColorColumnHi_bc5;
-  R_DrawColorColumnHi_bcTable[6] := @TRendererColorColumns.R_DrawColorColumnHi_bc6;
-  R_DrawColorColumnHi_bcTable[7] := @TRendererColorColumns.R_DrawColorColumnHi_bc7;
-  R_DrawColorColumnHi_bcTable[8] := @TRendererColorColumns.R_DrawColorColumnHi_bc8;
-  R_DrawColorColumnHi_bcTable[9] := @TRendererColorColumns.R_DrawColorColumnHi_bc9;
-  R_DrawColorColumnHi_bcTable[10] := @TRendererColorColumns.R_DrawColorColumnHi_bc10;
-  R_DrawColorColumnHi_bcTable[11] := @TRendererColorColumns.R_DrawColorColumnHi_bc11;
-  R_DrawColorColumnHi_bcTable[12] := @TRendererColorColumns.R_DrawColorColumnHi_bc12;
-  R_DrawColorColumnHi_bcTable[13] := @TRendererColorColumns.R_DrawColorColumnHi_bc13;
-  R_DrawColorColumnHi_bcTable[14] := @TRendererColorColumns.R_DrawColorColumnHi_bc14;
-  R_DrawColorColumnHi_bcTable[15] := @TRendererColorColumns.R_DrawColorColumnHi_bc15;
-  R_DrawColorColumnHi_bcTable[16] := @TRendererColorColumns.R_DrawColorColumnHi_bc16;
-  R_DrawColorColumnHi_bcTable[17] := @TRendererColorColumns.R_DrawColorColumnHi_bc17;
-  R_DrawColorColumnHi_bcTable[18] := @TRendererColorColumns.R_DrawColorColumnHi_bc18;
-  R_DrawColorColumnHi_bcTable[19] := @TRendererColorColumns.R_DrawColorColumnHi_bc19;
-  R_DrawColorColumnHi_bcTable[20] := @TRendererColorColumns.R_DrawColorColumnHi_bc20;
-  R_DrawColorColumnHi_bcTable[21] := @TRendererColorColumns.R_DrawColorColumnHi_bc21;
-  R_DrawColorColumnHi_bcTable[22] := @TRendererColorColumns.R_DrawColorColumnHi_bc22;
-  R_DrawColorColumnHi_bcTable[23] := @TRendererColorColumns.R_DrawColorColumnHi_bc23;
-  R_DrawColorColumnHi_bcTable[24] := @TRendererColorColumns.R_DrawColorColumnHi_bc24;
-  R_DrawColorColumnHi_bcTable[25] := @TRendererColorColumns.R_DrawColorColumnHi_bc25;
-  R_DrawColorColumnHi_bcTable[26] := @TRendererColorColumns.R_DrawColorColumnHi_bc26;
-  R_DrawColorColumnHi_bcTable[27] := @TRendererColorColumns.R_DrawColorColumnHi_bc27;
-  R_DrawColorColumnHi_bcTable[28] := @TRendererColorColumns.R_DrawColorColumnHi_bc28;
-  R_DrawColorColumnHi_bcTable[29] := @TRendererColorColumns.R_DrawColorColumnHi_bc29;
-  R_DrawColorColumnHi_bcTable[30] := @TRendererColorColumns.R_DrawColorColumnHi_bc30;
-  R_DrawColorColumnHi_bcTable[31] := @TRendererColorColumns.R_DrawColorColumnHi_bc31;
-  R_DrawColorColumnHi_bcTable[32] := @TRendererColorColumns.R_DrawColorColumnHi_bc32;
-  R_DrawColorColumnHi_bcTable[33] := @TRendererColorColumns.R_DrawColorColumnHi_bc33;
-  R_DrawColorColumnHi_bcTable[34] := @TRendererColorColumns.R_DrawColorColumnHi_bc34;
-  R_DrawColorColumnHi_bcTable[35] := @TRendererColorColumns.R_DrawColorColumnHi_bc35;
-  R_DrawColorColumnHi_bcTable[36] := @TRendererColorColumns.R_DrawColorColumnHi_bc36;
-  R_DrawColorColumnHi_bcTable[37] := @TRendererColorColumns.R_DrawColorColumnHi_bc37;
-  R_DrawColorColumnHi_bcTable[38] := @TRendererColorColumns.R_DrawColorColumnHi_bc38;
-  R_DrawColorColumnHi_bcTable[39] := @TRendererColorColumns.R_DrawColorColumnHi_bc39;
-  R_DrawColorColumnHi_bcTable[40] := @TRendererColorColumns.R_DrawColorColumnHi_bc40;
-  R_DrawColorColumnHi_bcTable[41] := @TRendererColorColumns.R_DrawColorColumnHi_bc41;
-  R_DrawColorColumnHi_bcTable[42] := @TRendererColorColumns.R_DrawColorColumnHi_bc42;
-  R_DrawColorColumnHi_bcTable[43] := @TRendererColorColumns.R_DrawColorColumnHi_bc43;
-  R_DrawColorColumnHi_bcTable[44] := @TRendererColorColumns.R_DrawColorColumnHi_bc44;
-  R_DrawColorColumnHi_bcTable[45] := @TRendererColorColumns.R_DrawColorColumnHi_bc45;
-  R_DrawColorColumnHi_bcTable[46] := @TRendererColorColumns.R_DrawColorColumnHi_bc46;
-  R_DrawColorColumnHi_bcTable[47] := @TRendererColorColumns.R_DrawColorColumnHi_bc47;
-  R_DrawColorColumnHi_bcTable[48] := @TRendererColorColumns.R_DrawColorColumnHi_bc48;
-  R_DrawColorColumnHi_bcTable[49] := @TRendererColorColumns.R_DrawColorColumnHi_bc49;
-  R_DrawColorColumnHi_bcTable[50] := @TRendererColorColumns.R_DrawColorColumnHi_bc50;
-  R_DrawColorColumnHi_bcTable[51] := @TRendererColorColumns.R_DrawColorColumnHi_bc51;
-  R_DrawColorColumnHi_bcTable[52] := @TRendererColorColumns.R_DrawColorColumnHi_bc52;
-  R_DrawColorColumnHi_bcTable[53] := @TRendererColorColumns.R_DrawColorColumnHi_bc53;
-  R_DrawColorColumnHi_bcTable[54] := @TRendererColorColumns.R_DrawColorColumnHi_bc54;
-  R_DrawColorColumnHi_bcTable[55] := @TRendererColorColumns.R_DrawColorColumnHi_bc55;
-  R_DrawColorColumnHi_bcTable[56] := @TRendererColorColumns.R_DrawColorColumnHi_bc56;
-  R_DrawColorColumnHi_bcTable[57] := @TRendererColorColumns.R_DrawColorColumnHi_bc57;
-  R_DrawColorColumnHi_bcTable[58] := @TRendererColorColumns.R_DrawColorColumnHi_bc58;
-  R_DrawColorColumnHi_bcTable[59] := @TRendererColorColumns.R_DrawColorColumnHi_bc59;
-  R_DrawColorColumnHi_bcTable[60] := @TRendererColorColumns.R_DrawColorColumnHi_bc60;
-  R_DrawColorColumnHi_bcTable[61] := @TRendererColorColumns.R_DrawColorColumnHi_bc61;
-  R_DrawColorColumnHi_bcTable[62] := @TRendererColorColumns.R_DrawColorColumnHi_bc62;
-  R_DrawColorColumnHi_bcTable[63] := @TRendererColorColumns.R_DrawColorColumnHi_bc63;
-  R_DrawColorColumnHi_bcTable[64] := @TRendererColorColumns.R_DrawColorColumnHi_bc64;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[1] := @TRendererColorColumns.R_DrawColorColumnHi_bc1;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[2] := @TRendererColorColumns.R_DrawColorColumnHi_bc2;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[3] := @TRendererColorColumns.R_DrawColorColumnHi_bc3;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[4] := @TRendererColorColumns.R_DrawColorColumnHi_bc4;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[5] := @TRendererColorColumns.R_DrawColorColumnHi_bc5;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[6] := @TRendererColorColumns.R_DrawColorColumnHi_bc6;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[7] := @TRendererColorColumns.R_DrawColorColumnHi_bc7;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[8] := @TRendererColorColumns.R_DrawColorColumnHi_bc8;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[9] := @TRendererColorColumns.R_DrawColorColumnHi_bc9;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[10] := @TRendererColorColumns.R_DrawColorColumnHi_bc10;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[11] := @TRendererColorColumns.R_DrawColorColumnHi_bc11;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[12] := @TRendererColorColumns.R_DrawColorColumnHi_bc12;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[13] := @TRendererColorColumns.R_DrawColorColumnHi_bc13;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[14] := @TRendererColorColumns.R_DrawColorColumnHi_bc14;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[15] := @TRendererColorColumns.R_DrawColorColumnHi_bc15;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[16] := @TRendererColorColumns.R_DrawColorColumnHi_bc16;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[17] := @TRendererColorColumns.R_DrawColorColumnHi_bc17;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[18] := @TRendererColorColumns.R_DrawColorColumnHi_bc18;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[19] := @TRendererColorColumns.R_DrawColorColumnHi_bc19;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[20] := @TRendererColorColumns.R_DrawColorColumnHi_bc20;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[21] := @TRendererColorColumns.R_DrawColorColumnHi_bc21;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[22] := @TRendererColorColumns.R_DrawColorColumnHi_bc22;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[23] := @TRendererColorColumns.R_DrawColorColumnHi_bc23;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[24] := @TRendererColorColumns.R_DrawColorColumnHi_bc24;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[25] := @TRendererColorColumns.R_DrawColorColumnHi_bc25;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[26] := @TRendererColorColumns.R_DrawColorColumnHi_bc26;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[27] := @TRendererColorColumns.R_DrawColorColumnHi_bc27;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[28] := @TRendererColorColumns.R_DrawColorColumnHi_bc28;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[29] := @TRendererColorColumns.R_DrawColorColumnHi_bc29;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[30] := @TRendererColorColumns.R_DrawColorColumnHi_bc30;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[31] := @TRendererColorColumns.R_DrawColorColumnHi_bc31;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[32] := @TRendererColorColumns.R_DrawColorColumnHi_bc32;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[33] := @TRendererColorColumns.R_DrawColorColumnHi_bc33;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[34] := @TRendererColorColumns.R_DrawColorColumnHi_bc34;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[35] := @TRendererColorColumns.R_DrawColorColumnHi_bc35;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[36] := @TRendererColorColumns.R_DrawColorColumnHi_bc36;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[37] := @TRendererColorColumns.R_DrawColorColumnHi_bc37;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[38] := @TRendererColorColumns.R_DrawColorColumnHi_bc38;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[39] := @TRendererColorColumns.R_DrawColorColumnHi_bc39;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[40] := @TRendererColorColumns.R_DrawColorColumnHi_bc40;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[41] := @TRendererColorColumns.R_DrawColorColumnHi_bc41;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[42] := @TRendererColorColumns.R_DrawColorColumnHi_bc42;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[43] := @TRendererColorColumns.R_DrawColorColumnHi_bc43;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[44] := @TRendererColorColumns.R_DrawColorColumnHi_bc44;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[45] := @TRendererColorColumns.R_DrawColorColumnHi_bc45;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[46] := @TRendererColorColumns.R_DrawColorColumnHi_bc46;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[47] := @TRendererColorColumns.R_DrawColorColumnHi_bc47;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[48] := @TRendererColorColumns.R_DrawColorColumnHi_bc48;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[49] := @TRendererColorColumns.R_DrawColorColumnHi_bc49;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[50] := @TRendererColorColumns.R_DrawColorColumnHi_bc50;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[51] := @TRendererColorColumns.R_DrawColorColumnHi_bc51;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[52] := @TRendererColorColumns.R_DrawColorColumnHi_bc52;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[53] := @TRendererColorColumns.R_DrawColorColumnHi_bc53;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[54] := @TRendererColorColumns.R_DrawColorColumnHi_bc54;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[55] := @TRendererColorColumns.R_DrawColorColumnHi_bc55;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[56] := @TRendererColorColumns.R_DrawColorColumnHi_bc56;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[57] := @TRendererColorColumns.R_DrawColorColumnHi_bc57;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[58] := @TRendererColorColumns.R_DrawColorColumnHi_bc58;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[59] := @TRendererColorColumns.R_DrawColorColumnHi_bc59;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[60] := @TRendererColorColumns.R_DrawColorColumnHi_bc60;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[61] := @TRendererColorColumns.R_DrawColorColumnHi_bc61;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[62] := @TRendererColorColumns.R_DrawColorColumnHi_bc62;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[63] := @TRendererColorColumns.R_DrawColorColumnHi_bc63;
+  TRendererColorColumnsData.R_DrawColorColumnHi_bcTable[64] := @TRendererColorColumns.R_DrawColorColumnHi_bc64;
 {$ENDIF}
 
 end.
-

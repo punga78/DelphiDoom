@@ -108,18 +108,18 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
   swidth := SCREENWIDTH32PITCH;
-  lfactor := dc_lightlevel;
+  lfactor := TRendererColumnDrawers.dc_lightlevel;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   if lfactor >= 0 then
 {$ELSE}
@@ -127,13 +127,13 @@ begin
 {$ENDIF}
   begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     {$UNDEF INVERSECOLORMAPS}
     {$I R_DrawMaskedColumnNormal.inc}
 {$ELSE}
     if lfactor >= 0 then
     begin
-      TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
+      TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
       {$UNDEF INVERSECOLORMAPS}
       {$UNDEF CUSTOMCOLORMAP}
       {$I R_DrawMaskedColumnNormal.inc}
@@ -154,7 +154,7 @@ begin
 {$ELSE}
     if lfactor >= 0 then
     begin
-      TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
+      TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
       {$UNDEF INVERSECOLORMAPS}
       {$DEFINE CUSTOMCOLORMAP}
       {$I R_DrawMaskedColumnNormal.inc}
@@ -196,21 +196,21 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
   swidth := SCREENWIDTH32PITCH;
-  lfactor := dc_lightlevel;
+  lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     {$UNDEF INVERSECOLORMAPS}
     {$I R_DrawMaskedColumnHi.inc}
   end
@@ -243,25 +243,25 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
-  fracstep := fracstep * (1 shl dc_texturefactorbits);
-  frac := frac * (1 shl dc_texturefactorbits);
-  and_mask := 128 * (1 shl dc_texturefactorbits) - 1;
+  fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 
   swidth := SCREENWIDTH32PITCH;
-  lfactor := dc_lightlevel;
+  lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     {$UNDEF INVERSECOLORMAPS}
     {$DEFINE MASKEDCOLUMN}
     {$UNDEF SMALLSTEPOPTIMIZER}
@@ -303,25 +303,25 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep - FRACUNIT div 2;
 
-  fracstep := fracstep * (1 shl dc_texturefactorbits);
-  frac := frac * (1 shl dc_texturefactorbits);
-  and_mask := 128 * (1 shl dc_texturefactorbits) - 1;
+  fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 
   swidth := SCREENWIDTH32PITCH;
-  lfactor := dc_lightlevel;
+  lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     {$UNDEF INVERSECOLORMAPS}
     {$DEFINE MASKEDCOLUMN}
     {$I R_DrawColumnUltra.inc}

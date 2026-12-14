@@ -1320,10 +1320,10 @@ begin
 
     rot := (TRendererMain.R_PointToAngleEx(thing.x, thing.y) - thing.angle + angleadd + LongWord(ANG45 div 2) * 9) shr 29;
 
-    tr_x := thing.x - TRendererMain.viewx;
-    tr_y := thing.y - TRendererMain.viewy;
+    tr_x := thing.x - viewx;
+    tr_y := thing.y - viewy;
 
-    tz := TEngineFixedRoutines.FixedMul(tr_x, TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(tr_y, TRendererMain.viewsin);
+    tz := TEngineFixedRoutines.FixedMul(tr_x, viewcos) + TEngineFixedRoutines.FixedMul(tr_y, viewsin);
 
     // thing is behind view plane?
     if tz < MINZ{ - 2 * clms.range} then
@@ -1332,8 +1332,8 @@ begin
     // scale y
     voxelinfscale := voxelinf.voxel.fscale;
     needsscale := voxelinfscale <> FRACUNIT;
-    vprojection := TRendererMain.projection;
-    vprojectiony := TRendererMain.projectiony;
+    vprojection := projection;
+    vprojectiony := projectiony;
 
     // scale: small at large distances
     vscale := TEngineFixedRoutines.FixedDiv(vprojection, tz);
@@ -1419,14 +1419,14 @@ begin
             if top > mceilingclip[left] then
               if top < mfloorclip[left] then
               begin
-                dc_color := col.dc_color;
+                TRendererColorColumns.dc_color := col.dc_color;
                 if depthbufferactive then
                 begin
                   if depth >= TRendererDepthBuffer.R_DepthBufferAt(left, top) then
-                    putpixelfunc(left, top);
+                    TRendererColorColumns.putpixelfunc(left, top);
                 end
                 else
-                  putpixelfunc(left, top);
+                  TRendererColorColumns.putpixelfunc(left, top);
 
                 if dovoxelzbuffer then
                   TRendererZBuffer.R_DrawVoxelPixelToZBuffer(scaleyz, left, top, thing);
@@ -1437,10 +1437,10 @@ begin
         Continue;
       end;
 
-      a_x[0] := a_x[0] - TRendererMain.viewx;
-      a_y[0] := a_y[0] - TRendererMain.viewy;
-      t_x := t_x - TRendererMain.viewx;
-      t_y := t_y - TRendererMain.viewy;
+      a_x[0] := a_x[0] - viewx;
+      a_y[0] := a_y[0] - viewy;
+      t_x := t_x - viewx;
+      t_y := t_y - viewy;
 
       c_y2 := c_y + mipscale;
       c_y_asin2 := TEngineFixedRoutines.FixedMul(c_y2, asin);
@@ -1459,20 +1459,20 @@ begin
       a_x[3] := c_x_acos2 - c_y_asin2 + t_x;
       a_y[3] := c_x_asin2 + c_y_acos2 + t_y;
 
-      tz := TEngineFixedRoutines.FixedMul(a_x[0], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(a_y[0], TRendererMain.viewsin);
+      tz := TEngineFixedRoutines.FixedMul(a_x[0], viewcos) + TEngineFixedRoutines.FixedMul(a_y[0], viewsin);
       if tz < MINZ then
         Continue;
       scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
-      tx := TEngineFixedRoutines.FixedMul(a_x[0], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(a_y[0], TRendererMain.viewcos);
+      tx := TEngineFixedRoutines.FixedMul(a_x[0], viewsin) - TEngineFixedRoutines.FixedMul(a_y[0], viewcos);
       left := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
       right := left;
       scaley0 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
 
-      tz := TEngineFixedRoutines.FixedMul(a_x[1], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(a_y[1], TRendererMain.viewsin);
+      tz := TEngineFixedRoutines.FixedMul(a_x[1], viewcos) + TEngineFixedRoutines.FixedMul(a_y[1], viewsin);
       if tz < MINZ then
         Continue;
       scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
-      tx := TEngineFixedRoutines.FixedMul(a_x[1], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(a_y[1], TRendererMain.viewcos);
+      tx := TEngineFixedRoutines.FixedMul(a_x[1], viewsin) - TEngineFixedRoutines.FixedMul(a_y[1], viewcos);
       Xup := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
       if left > Xup then
         left := Xup
@@ -1480,11 +1480,11 @@ begin
         right := Xup;
       scaley1 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
 
-      tz := TEngineFixedRoutines.FixedMul(a_x[2], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(a_y[2], TRendererMain.viewsin);
+      tz := TEngineFixedRoutines.FixedMul(a_x[2], viewcos) + TEngineFixedRoutines.FixedMul(a_y[2], viewsin);
       if tz < MINZ then
         Continue;
       scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
-      tx := TEngineFixedRoutines.FixedMul(a_x[2], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(a_y[2], TRendererMain.viewcos);
+      tx := TEngineFixedRoutines.FixedMul(a_x[2], viewsin) - TEngineFixedRoutines.FixedMul(a_y[2], viewcos);
       Xup := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
       if left > Xup then
         left := Xup
@@ -1492,11 +1492,11 @@ begin
         right := Xup;
       scaley2 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
 
-      tz := TEngineFixedRoutines.FixedMul(a_x[3], TRendererMain.viewcos) + TEngineFixedRoutines.FixedMul(a_y[3], TRendererMain.viewsin);
+      tz := TEngineFixedRoutines.FixedMul(a_x[3], viewcos) + TEngineFixedRoutines.FixedMul(a_y[3], viewsin);
       if tz < MINZ then
         Continue;
       scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
-      tx := TEngineFixedRoutines.FixedMul(a_x[3], TRendererMain.viewsin) - TEngineFixedRoutines.FixedMul(a_y[3], TRendererMain.viewcos);
+      tx := TEngineFixedRoutines.FixedMul(a_x[3], viewsin) - TEngineFixedRoutines.FixedMul(a_y[3], viewcos);
       Xup := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
       if left > Xup then
         left := Xup
@@ -1526,8 +1526,8 @@ begin
       if right < left then
         Continue;
 
-      left := left + TRendererMain.centerx;
-      right := right + TRendererMain.centerx;
+      left := left + centerx;
+      right := right + centerx;
       if left < 0 then
         left := 0
       else if left >= viewwidth then
@@ -1556,8 +1556,8 @@ begin
 
       if vx_simpleclip then
       begin
-        num_batch_columns := right - left;
-        dc_x := left;
+        TRendererBatchColumnDrawers.num_batch_columns := right - left;
+        TRendererColumnDrawers.dc_x := left;
       end
       else
       begin
@@ -1579,8 +1579,8 @@ begin
         end;
         if vx_localsimpleclip then
         begin
-          num_batch_columns := right - left;
-          dc_x := left;
+          TRendererBatchColumnDrawers.num_batch_columns := right - left;
+          TRendererColumnDrawers.dc_x := left;
         end;
       end;
 
@@ -1619,8 +1619,8 @@ begin
           topz := ceilz;
         if bottomz < floorz then
           bottomz := floorz;
-        tr_topz := topz - TRendererMain.viewz;
-        tr_bottomz := bottomz - TRendererMain.viewz;
+        tr_topz := topz - viewz;
+        tr_bottomz := bottomz - viewz;
 
         if tr_topz > 0 then
           top := TEngineFixedRoutines.FixedInt_FixedMul(tr_topz, scaleymax)
@@ -1632,8 +1632,8 @@ begin
         else
           bottom := TEngineFixedRoutines.FixedInt_FixedMul(tr_bottomz, scaleymax);
 
-        top := TRendererMain.centery - top;
-        bottom := TRendererMain.centery - bottom;
+        top := centery - top;
+        bottom := centery - bottom;
 
         if top < 0 then
           top := 0
@@ -1657,32 +1657,32 @@ begin
           Continue;
         end;
 
-        dc_color := col.dc_color;
-        dc_source := @dc_color;
-        dc_source32 := @dc_color32;
+        TRendererColorColumns.dc_color := col.dc_color;
+        TRendererColumnDrawers.dc_source := @TRendererColorColumns.dc_color;
+        dc_source32 := @TRendererColorColumns.dc_color32;
 
         if vx_localsimpleclip then
         begin
           if top <= vx_localceilingclip then
-            dc_yl := vx_localceilingclip + 1
+            TRendererColumnDrawers.dc_yl := vx_localceilingclip + 1
           else
-            dc_yl := top;
+            TRendererColumnDrawers.dc_yl := top;
           if bottom >= vx_localfloorclip then
-            dc_yh := vx_localfloorclip - 1
+            TRendererColumnDrawers.dc_yh := vx_localfloorclip - 1
           else
-            dc_yh := bottom;
+            TRendererColumnDrawers.dc_yh := bottom;
 
-          if dc_yl <= dc_yh then
+          if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
           begin
             if depthbufferactive then
             begin
               if renderflags and VSF_TRANSPARENCY <> 0 then
-                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(TRendererMain.batchcolfunc, scaley0)
+                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(batchcolfunc, scaley0)
               else
-                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(TRendererMain.batchcolfunc, scaley0)
+                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(batchcolfunc, scaley0)
             end
             else
-              TRendererMain.batchcolfunc();
+              batchcolfunc;
 
             if dovoxelzbuffer then
               TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(scaleyz, thing);  // Use scaleyz instead of depth for better accuracy
@@ -1693,7 +1693,7 @@ begin
           Continue;
         end;
 
-        dc_x := left;
+        TRendererColumnDrawers.dc_x := left;
         last_dc_x := left;
         last_top := top;
         if last_top <= mceilingclip[left] then
@@ -1701,36 +1701,36 @@ begin
         last_bot := bottom;
         if last_bot >= mfloorclip[left] then
           last_bot := mfloorclip[left] - 1;
-        while dc_x <= right do
+        while TRendererColumnDrawers.dc_x <= right do
         begin
           cur_top := top;
-          if cur_top <= mceilingclip[dc_x] then
-            cur_top := mceilingclip[dc_x] + 1;
+          if cur_top <= mceilingclip[TRendererColumnDrawers.dc_x] then
+            cur_top := mceilingclip[TRendererColumnDrawers.dc_x] + 1;
           cur_bot := bottom;
-          if cur_bot >= mfloorclip[dc_x] then
-            cur_bot := mfloorclip[dc_x] - 1;
+          if cur_bot >= mfloorclip[TRendererColumnDrawers.dc_x] then
+            cur_bot := mfloorclip[TRendererColumnDrawers.dc_x] - 1;
 
           if (last_top <> cur_top) or
              (last_bot <> cur_bot) then
           begin
-            num_batch_columns := dc_x - last_dc_x;
+            TRendererBatchColumnDrawers.num_batch_columns := TRendererColumnDrawers.dc_x - last_dc_x;
             save_dc_x := last_dc_x;
-            last_dc_x := dc_x;
-            dc_x := save_dc_x;
-            dc_yl := last_top;
-            dc_yh := last_bot;
+            last_dc_x := TRendererColumnDrawers.dc_x;
+            TRendererColumnDrawers.dc_x := save_dc_x;
+            TRendererColumnDrawers.dc_yl := last_top;
+            TRendererColumnDrawers.dc_yh := last_bot;
 
-            if dc_yl <= dc_yh then
+            if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
             begin
               if depthbufferactive then
               begin
                 if renderflags and VSF_TRANSPARENCY <> 0 then
-                  TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(TRendererMain.batchcolfunc, scaley0)
+                  TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(batchcolfunc, scaley0)
                 else
-                  TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(TRendererMain.batchcolfunc, scaley0)
+                  TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(batchcolfunc, scaley0)
               end
               else
-                TRendererMain.batchcolfunc();
+                batchcolfunc;
 
               if dovoxelzbuffer then
                 TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(scaleyz, thing);  // Use scaleyz instead of depth for better accuracy
@@ -1738,29 +1738,29 @@ begin
 
             last_top := cur_top;
             last_bot := cur_bot;
-            dc_x := last_dc_x;
+            TRendererColumnDrawers.dc_x := last_dc_x;
           end;
-          inc(dc_x);
+          inc(TRendererColumnDrawers.dc_x);
         end;
 
-        num_batch_columns := dc_x - last_dc_x - 1;
-        if num_batch_columns > 0 then
+        TRendererBatchColumnDrawers.num_batch_columns := TRendererColumnDrawers.dc_x - last_dc_x - 1;
+        if TRendererBatchColumnDrawers.num_batch_columns > 0 then
         begin
-          dc_x := last_dc_x;
-          dc_yl := last_top;
-          dc_yh := last_bot;
+          TRendererColumnDrawers.dc_x := last_dc_x;
+          TRendererColumnDrawers.dc_yl := last_top;
+          TRendererColumnDrawers.dc_yh := last_bot;
 
-          if dc_yl <= dc_yh then
+          if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
           begin
             if depthbufferactive then
             begin
               if renderflags and VSF_TRANSPARENCY <> 0 then
-                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(TRendererMain.batchcolfunc, scaley0)
+                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(batchcolfunc, scaley0)
               else
-                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(TRendererMain.batchcolfunc, scaley0)
+                TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(batchcolfunc, scaley0)
             end
             else
-              TRendererMain.batchcolfunc();
+              batchcolfunc;
 
             if dovoxelzbuffer then
               TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(scaleyz, thing);  // Use scaleyz instead of depth for better accuracy
@@ -1929,24 +1929,24 @@ begin
 
   if vis.heightsec <> -1 then  // only things in specially marked sectors
   begin
-    plheightsec := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector.heightsec;
+    plheightsec := Psubsector_t(viewplayer.mo.subsector).sector.heightsec;
     mh := sectors[vis.heightsec].floorheight;
     if mh > vis.gz then
     begin
-      mh := mh - TRendererMain.viewz;
-      h := TRendererMain.centeryfrac - TEngineFixedRoutines.FixedMul(mh, vis.scale);
+      mh := mh - viewz;
+      h := centeryfrac - TEngineFixedRoutines.FixedMul(mh, vis.scale);
       if h >= 0 then
       begin
         h := h div FRACUNIT;
         if h < viewheight then
         begin
-          if (mh <= 0) or ((plheightsec <> -1) and (TRendererMain.viewz > sectors[plheightsec].floorheight)) then
+          if (mh <= 0) or ((plheightsec <> -1) and (viewz > sectors[plheightsec].floorheight)) then
           begin
             for x := vis.vx1 to vis.vx2 do
               if (clipbot[x] = -2) or (h < clipbot[x]) then
                 clipbot[x] := h;
           end
-          else if (plheightsec <> -1) and (TRendererMain.viewz <= sectors[plheightsec].floorheight) then
+          else if (plheightsec <> -1) and (viewz <= sectors[plheightsec].floorheight) then
           begin
             for x := vis.vx1 to vis.vx2 do
               if (cliptop[x] = -2) or (h > cliptop[x]) then
@@ -1959,13 +1959,13 @@ begin
     mh := sectors[vis.heightsec].ceilingheight;
     if mh < vis.gzt then
     begin
-      h := TRendererMain.centeryfrac - TEngineFixedRoutines.FixedMul(mh - TRendererMain.viewz, vis.scale);
+      h := centeryfrac - TEngineFixedRoutines.FixedMul(mh - viewz, vis.scale);
       if h >= 0 then
       begin
         h := h div FRACUNIT;
         if h < viewheight then
         begin
-          if (plheightsec <> -1) and (TRendererMain.viewz >= sectors[plheightsec].ceilingheight) then
+          if (plheightsec <> -1) and (viewz >= sectors[plheightsec].ceilingheight) then
           begin
             for x := vis.vx1 to vis.vx2 do
               if (clipbot[x] = -2) or (h < clipbot[x]) then
@@ -2004,29 +2004,29 @@ begin
   mfloorclip := @clipbot;
   mceilingclip := @cliptop;
 
-  dc_colormap := vis.colormap;
+  TRendererColumnDrawers.dc_colormap := vis.colormap;
 
   if videomode = vm32bit then
   begin
-    dc_colormap32 := TRendererMain.R_GetColormap32(dc_colormap);
-    if TRendererMain.fixedcolormapnum = INVERSECOLORMAP then
-      dc_lightlevel := -1
+    TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
+    if fixedcolormapnum = INVERSECOLORMAP then
+      TRendererColumnDrawers.dc_lightlevel := -1
     else
-      dc_lightlevel := TRendererMain.R_GetColormapLightLevel(dc_colormap);
-    putpixelfunc := @TRendererColorColumns.R_PutPixel32
+      TRendererColumnDrawers.dc_lightlevel := TRendererMain.R_GetColormapLightLevel(TRendererColumnDrawers.dc_colormap);
+    TRendererColorColumns.putpixelfunc := @TRendererColorColumns.R_PutPixel32
   end
   else
-    putpixelfunc := @TRendererColorColumns.R_PutPixel8;
+    TRendererColorColumns.putpixelfunc := @TRendererColorColumns.R_PutPixel8;
 
   flag := false;
-  if dc_colormap = nil then
+  if TRendererColumnDrawers.dc_colormap = nil then
   begin
     // NULL colormap = shadow draw
-    TRendererMain.batchcolfunc :=
-{$IFDEF HEXEN}TRendererMain.batchtaveragecolfunc
+    batchcolfunc :=
+{$IFDEF HEXEN}batchtaveragecolfunc
 {$ELSE}
-{$IFDEF STRIFE}TRendererMain.batchfuzzcolfunc1
-{$ELSE}TRendererMain.batchfuzzcolfunc
+{$IFDEF STRIFE}batchfuzzcolfunc1
+{$ELSE}batchfuzzcolfunc
 {$ENDIF}
 {$ENDIF};
   end
@@ -2037,28 +2037,28 @@ begin
     begin
       if vis.mobjflags and MF_MVIS <> 0 then
       begin
-        TRendererMain.batchcolfunc := TRendererMain.batchfuzzcolfunc2;
+        batchcolfunc := batchfuzzcolfunc2;
       end
       else
       begin
-        TRendererMain.batchcolfunc := TRendererMain.batchfuzzcolfunc1;
+        batchcolfunc := batchfuzzcolfunc1;
       end;
     end
     else
     begin
       dc_translation := PByteArray(NativeInt(translationtables) - 256 +
         (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
-      TRendererMain.batchcolfunc := TRendererMain.batchfuzztranscolfunc;
+      batchcolfunc := batchfuzztranscolfunc;
     end;
   end
   else if vis.mobjflags and MF_MVIS <> 0 then
   begin
-    TRendererMain.batchcolfunc := TRendererMain.batchfuzzcolfunc2;
+    batchcolfunc := batchfuzzcolfunc2;
   end
 {$ENDIF}
   else if vis.mobjflags and MF_TRANSLATION <> 0 then
   begin
-    TRendererMain.batchcolfunc := TRendererMain.batchtranscolfunc;
+    batchcolfunc := batchtranscolfunc;
     dc_translation := PByteArray(NativeInt(translationtables) - 256 +
 {$IFDEF HEXEN}vis._class * ((MAXPLAYERS - 1) * 256) +
 {$ENDIF}
@@ -2066,49 +2066,49 @@ begin
   end
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_translucent) then
   begin
-    dc_alpha := vis.mo.alpha;
-    curtrans8table := TRendererTrans8.R_GetTransparency8table(dc_alpha);
-    TRendererMain.batchcolfunc := TRendererMain.batchtalphacolfunc;
+    TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
+    curtrans8table := TRendererTrans8.R_GetTransparency8table(TRendererColumnDrawers.dc_alpha);
+    batchcolfunc := batchtalphacolfunc;
   end
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_add) then
   begin
-    dc_alpha := vis.mo.alpha;
-    curadd8table := TRendererTrans8.R_GetAdditive8table(dc_alpha);
-    TRendererMain.batchcolfunc := TRendererMain.batchaddcolfunc;
+    TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
+    curadd8table := TRendererTrans8.R_GetAdditive8table(TRendererColumnDrawers.dc_alpha);
+    batchcolfunc := batchaddcolfunc;
   end
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_subtract) then
   begin
-    dc_alpha := vis.mo.alpha;
-    cursubtract8table := TRendererTrans8.R_GetSubtractive8table(dc_alpha);
-    TRendererMain.batchcolfunc := TRendererMain.batchsubtractcolfunc;
+    TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
+    cursubtract8table := TRendererTrans8.R_GetSubtractive8table(TRendererColumnDrawers.dc_alpha);
+    batchcolfunc := batchsubtractcolfunc;
   end
   else if usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0) then
   begin
-    TRendererMain.batchcolfunc := TRendererMain.batchtaveragecolfunc;
+    batchcolfunc := batchtaveragecolfunc;
   end
   else
   begin
     if videomode = vm32bit then
-      TRendererMain.batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
     else
-      TRendererMain.batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
     flag := true;
   end;
 
-  if not Assigned(TRendererMain.batchcolfunc) then
+  if not Assigned(batchcolfunc) then
   begin
     if videomode = vm32bit then
-      TRendererMain.batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
     else
-      TRendererMain.batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
     flag := true;
   end;
 
   depth := vis.scale;
   if not flag then
   begin
-    dc_texturemid := 0;
-    dc_iscale := 1;
+    TRendererColumnDrawers.dc_texturemid := 0;
+    TRendererColumnDrawers.dc_iscale := 1;
   end;
 
   vx_simpleclip := true;

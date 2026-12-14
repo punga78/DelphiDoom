@@ -96,18 +96,18 @@ var
   spot: integer;
   swidth: integer;
 begin
-  count := (dc_yh - dc_yl) div 3;
+  count := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) div 3;
 
   if count < 0 then
     exit;
 
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  dest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := 3 * dc_iscale;
+  fracstep := 3 * TRendererColumnDrawers.dc_iscale;
 {$IFDEF HEXEN}
-  frac := dc_yl * dc_iscale + TRendererMain.skytopy * FRACUNIT;
+  frac := TRendererColumnDrawers.dc_yl * TRendererColumnDrawers.dc_iscale + skytopy * FRACUNIT;
 {$ELSE}
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * TRendererColumnDrawers.dc_iscale;
 {$ENDIF}
   swidth := SCREENWIDTH;
 
@@ -126,7 +126,7 @@ begin
       spot := 127 - (spot and 127);
 {$ENDIF}
 
-    bdest := dc_source[spot];
+    bdest := TRendererColumnDrawers.dc_source[spot];
     dest^ := bdest;
     inc(dest, swidth);
 
@@ -139,8 +139,8 @@ begin
     inc(frac, fracstep);
   end;
 
-  count := (dc_yh - dc_yl) mod 3;
-  fracstep := dc_iscale;
+  count := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) mod 3;
+  fracstep := TRendererColumnDrawers.dc_iscale;
   for i := 0 to count do
   begin
 {$IF DEFINED(HEXEN)}
@@ -158,7 +158,7 @@ begin
       spot := 127 - (spot and 127);
 
 {$ENDIF}
-    dest^ := dc_source[spot];
+    dest^ := TRendererColumnDrawers.dc_source[spot];
     inc(dest, swidth);
     inc(frac, fracstep);
   end;
@@ -180,18 +180,18 @@ var
   spot: integer;
   swidth: integer;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  dest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
+  fracstep := TRendererColumnDrawers.dc_iscale;
 {$IFDEF HEXEN}
-  frac := dc_yl * fracstep + TRendererMain.skytopy * FRACUNIT;
+  frac := TRendererColumnDrawers.dc_yl * fracstep + skytopy * FRACUNIT;
 {$ELSE}
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 {$ENDIF}
   swidth := SCREENWIDTH;
 
@@ -223,34 +223,34 @@ var
   and_mask: integer;
 {$ENDIF}
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
 {$IF DEFINED(HERETIC)}
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
-  factor := 1 shl dc_texturefactorbits;
+  factor := 1 shl TRendererColumnDrawers.dc_texturefactorbits;
   fracstep := fracstep * factor;
   frac := frac * factor;
   and_mask := 128 * factor - 1;
 {$ELSEIF DEFINED(HEXEN)}
-  shift := (1 shl dc_texturefactorbits);
-  fracstep := dc_iscale * shift;
-  frac := dc_yl * fracstep + TRendererMain.skytopy * (FRACUNIT * 61 div 50) * shift;
+  shift := (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  fracstep := TRendererColumnDrawers.dc_iscale * shift;
+  frac := TRendererColumnDrawers.dc_yl * fracstep + skytopy * (FRACUNIT * 61 div 50) * shift;
   sky_max := 256 * shift - 1;
   sky_sub := 512 * shift - 1;
 {$ELSE}
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
-  fracstep := fracstep * (1 shl dc_texturefactorbits);
-  frac := frac * (1 shl dc_texturefactorbits);
-  and_mask := 128 * (1 shl dc_texturefactorbits) - 1;
+  fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 {$ENDIF}
 
   swidth := SCREENWIDTH32PITCH;
@@ -295,34 +295,34 @@ var
   shift: integer;
 {$ENDIF}
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
 {$IF DEFINED(HERETIC)}
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep - FRACUNIT div 2;
 
-  factor := 1 shl dc_texturefactorbits;
+  factor := 1 shl TRendererColumnDrawers.dc_texturefactorbits;
   fracstep := fracstep * factor;
   frac := frac * factor;
   and_mask := 128 * factor - 1;
 {$ELSEIF DEFINED(HEXEN)}
-  shift := (1 shl dc_texturefactorbits);
-  fracstep := dc_iscale * shift;
-  frac := dc_yl * fracstep + TRendererMain.skytopy * (FRACUNIT * 61 div 50) * shift;
+  shift := (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  fracstep := TRendererColumnDrawers.dc_iscale * shift;
+  frac := TRendererColumnDrawers.dc_yl * fracstep + skytopy * (FRACUNIT * 61 div 50) * shift;
   sky_max := 256 * shift - 1;
   sky_sub := 512 * shift - 1;
 {$ELSE}
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep - FRACUNIT div 2;
 
-  fracstep := fracstep * (1 shl dc_texturefactorbits);
-  frac := frac * (1 shl dc_texturefactorbits);
-  and_mask := 128 * (1 shl dc_texturefactorbits) - 1;
+  fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+  and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 {$ENDIF}
 
   swidth := SCREENWIDTH32PITCH;

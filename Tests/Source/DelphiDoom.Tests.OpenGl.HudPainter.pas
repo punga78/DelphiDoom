@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of TEngineGlHudPainter - OpenGL call flow against the      }
 {  text of gl_render.pas of before the class                                    }
@@ -255,12 +255,12 @@ begin
   x1 := viewwindowx + vis.x1;
   x2 := viewwindowx + vis.x2;
   scale := vis.scale / FRACUNIT;
-  y1 := viewwindowy + TRendererMain.centery - round((vis.texturemid / FRACUNIT) * scale);
+  y1 := viewwindowy + centery - round((vis.texturemid / FRACUNIT) * scale);
   y2 := y1 + round(gltexture.realtexheight * scale) + 1;
   light := gld_CalcLightLevel(lightlevel);
 
 // JVAL??  viewplayer.mo.renderstyle = mrs_translucent
-  if TRendererMain.viewplayer.mo.flags and MF_SHADOW <> 0 then
+  if viewplayer.mo.flags and MF_SHADOW <> 0 then
   begin
     glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
     glAlphaFunc(GL_GEQUAL, 0.1);
@@ -269,8 +269,8 @@ begin
   end
   else
   begin
-    if (TRendererMain.viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
-       (TRendererMain.viewplayer.mo.renderstyle = mrs_translucent) then
+    if (viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
+       (viewplayer.mo.renderstyle = mrs_translucent) then
     begin
       gld_StaticLightAlpha(light, tran_filter_pct / 100.0);
       restoreblend := true;
@@ -317,13 +317,13 @@ begin
   FillChar(GMobj, SizeOf(GMobj), 0);
   FillChar(GPlayer, SizeOf(GPlayer), 0);
   GPlayer.mo := @GMobj;
-  TRendererMain.viewplayer := @GPlayer;
+  viewplayer := @GPlayer;
   statusbarstretch := True;
   viewwindowx := 0;
   viewwindowy := 0;
   viewwidth := 0;
   viewheight := 0;
-  TRendererMain.centery := 0;
+  centery := 0;
   firstspritelump := 1000;
   tran_filter_pct := 66;
   ShimTexture := @GTexture;
@@ -333,7 +333,7 @@ end;
 procedure TTestOpenGlHudPainter.TearDown;
 begin
   ShimTexture := nil;
-  TRendererMain.viewplayer := nil;
+  viewplayer := nil;
   d_delphi.EventLog := nil;
   FFakeGl.Restore;
   FreeAndNil(FFakeGl);
@@ -547,7 +547,7 @@ begin
     UseTexture(True);
     viewwindowx := Random(100);
     viewwindowy := Random(100);
-    TRendererMain.centery := Random(300);
+    centery := Random(300);
     firstspritelump := Random(2000);
     LSprite.x1 := Random(400) - 20;
     LSprite.x2 := LSprite.x1 + Random(300);

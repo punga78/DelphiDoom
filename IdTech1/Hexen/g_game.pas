@@ -1629,7 +1629,7 @@ begin
   LPlayer.poisoncount := 0;
   if LPlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
   begin
-    TRendererMain.viewangleoffset := 0;
+    viewangleoffset := 0;
   end;
 end;
 
@@ -1725,7 +1725,7 @@ begin
   LSettings.IsConsolePlayer := APlayer = TGameSession.ConsolePlayer;
   LSettings.InventoryPointer := @inv_ptr;
   LSettings.InventoryCursor := @curpos;
-  LSettings.ViewAngleOffset := @TRendererMain.viewangleoffset;
+  LSettings.ViewAngleOffset := @viewangleoffset;
 
   LReborn := THexenPlayerReborn.Create(LSettings);
   try

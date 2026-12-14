@@ -136,14 +136,14 @@ begin
   if (localQuakeHappening[TPlayerArtifactRoutines.P_GetPlayerNum(APlayer)] <> 0) and not TGameSession.Paused then
   begin
     LIntensity := localQuakeHappening[displayplayer];
-    TRendererMain.viewx := TRendererMain.viewx + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
-    TRendererMain.viewy := TRendererMain.viewy + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic + 1) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
+    viewx := viewx + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
+    viewy := viewy + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic + 1) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
   end;
 end;
 
 procedure THexenRendererRules.SetupSkyTop(const APlayer: Pplayer_t);
 begin
-  TRendererMain.skytopy := MAXLOOKDIR - APlayer.lookdir;
+  skytopy := MAXLOOKDIR - APlayer.lookdir;
 end;
 
 end.

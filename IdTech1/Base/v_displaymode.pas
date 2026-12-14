@@ -168,7 +168,7 @@ begin
 {$ENDIF}
   TAutomapRoutines.AM_Start;                // Start the automap
   TDisplayModeRoutines.V_Console.AdjustScreenSize;      // Notify console for screen resolution change
-  TRendererMain.setsizeneeded := true;   // Set-up new SCREENWIDTH & SCREENHEIGHT
+  setsizeneeded := true;   // Set-up new SCREENWIDTH & SCREENHEIGHT
   TRendererDepthBuffer.R_InitDepthBuffer;       // Initialize the depth-buffer
   R_InitFake3D;            // Initialize fake 3d
   TRendererData.R_GameRules.InitFuzzTable;         // Re-calculate fuzz tabble offsets

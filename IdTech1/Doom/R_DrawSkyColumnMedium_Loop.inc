@@ -3,7 +3,7 @@
     if spot > 127 then
       spot := 127 - (spot and 127);
 
-    dest^ := dc_source[spot];
+    dest^ := TRendererColumnDrawers.dc_source[spot];
 
     inc(dest, swidth);
     inc(frac, fracstep);

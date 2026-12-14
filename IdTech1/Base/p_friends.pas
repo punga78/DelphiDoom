@@ -159,17 +159,17 @@ begin
 
   if internalblockmapformat then
   begin
-    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) + MAXFRIENDRADIUS - int64(bmaporgy));
-    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) - MAXFRIENDRADIUS - int64(bmaporgy));
-    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) + MAXFRIENDRADIUS - int64(bmaporgx));
-    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) - MAXFRIENDRADIUS - int64(bmaporgx));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(viewy) + MAXFRIENDRADIUS - int64(bmaporgy));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(viewy) - MAXFRIENDRADIUS - int64(bmaporgy));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(viewx) + MAXFRIENDRADIUS - int64(bmaporgx));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(viewx) - MAXFRIENDRADIUS - int64(bmaporgx));
   end
   else
   begin
-    LYh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy + MAXFRIENDRADIUS - bmaporgy);
-    LYl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy - MAXFRIENDRADIUS - bmaporgy);
-    LXh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx + MAXFRIENDRADIUS - bmaporgx);
-    LXl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx - MAXFRIENDRADIUS - bmaporgx);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(viewy + MAXFRIENDRADIUS - bmaporgy);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(viewy - MAXFRIENDRADIUS - bmaporgy);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(viewx + MAXFRIENDRADIUS - bmaporgx);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(viewx - MAXFRIENDRADIUS - bmaporgx);
   end;
 
   for LY := LYl to LYh do

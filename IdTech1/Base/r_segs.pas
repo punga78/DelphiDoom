@@ -43,6 +43,26 @@ uses
   tables,
   r_defs;
 
+{$IFNDEF OPENGL}
+
+var
+  solidcol: packed array[0..MAXWIDTH - 1] of Byte;
+
+{$ENDIF}
+
+var
+// angle to line origin
+  rw_angle1: angle_t;
+
+  rw_normalangle: angle_t;
+
+//
+// Regular world public
+//
+  rw_distance: fixed_t;
+
+  walllights: PBytePArray;
+
 //
 // regular wall
 //
@@ -52,6 +72,64 @@ var
   HEIGHTUNIT: integer = 1 shl 12;
   WORLDBITS: integer = 4;
   WORLDUNIT: integer = 1 shl 4;
+
+var
+  rw_x: integer;
+  rw_stopx: integer;
+  rw_centerangle: angle_t;
+  rw_offset: fixed_t;
+  rw_offset_mid: fixed_t;
+  rw_offset_bot: fixed_t;
+  rw_offset_top: fixed_t;
+  rw_scale: fixed_t;
+  rw_scalestep: fixed_t;
+  rw_midtexturemid: fixed_t;
+  rw_toptexturemid: fixed_t;
+  rw_bottomtexturemid: fixed_t;
+
+  worldtop: integer;
+  worldbottom: integer;
+  worldhigh: integer;
+  worldlow: integer;
+
+  pixhigh: int64; // R_WiggleFix
+  pixlow: int64; // R_WiggleFix
+  pixhighstep: fixed_t;
+  pixlowstep: fixed_t;
+
+  topfrac: int64; // R_WiggleFix
+  topstep: fixed_t;
+
+  bottomfrac: int64; // R_WiggleFix
+  bottomstep: fixed_t;
+{$ENDIF}
+
+{$IFNDEF OPENGL}
+var
+  maskedtexturecol: PSmallIntArray; // JVAL: declared in r_defs
+
+// True if any of the segs textures might be visible.
+  segtextured: boolean;
+
+// False if the back side is the same plane.
+  markfloor: boolean;
+  markceiling: boolean;
+
+  maskedtexture: boolean;
+  toptexture: integer;
+  bottomtexture: integer;
+  midtexture: integer;
+
+  rw_toptextureheight: integer;
+  rw_bottomtextureheight: integer;
+  rw_midtextureheight: integer;
+
+  topwallcolfunc: PProcedure;
+  bottomwallcolfunc: PProcedure;
+  midwallcolfunc: PProcedure;
+{$ENDIF}
+
+{$IFNDEF OPENGL}
 
 {$ENDIF}
 
@@ -64,61 +142,6 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererSegs = class sealed
-  public
-    class var
-{$IFNDEF OPENGL}
-      solidcol: packed array[0..MAXWIDTH - 1] of Byte;
-{$ENDIF}
-      // angle to line origin
-      rw_angle1: angle_t;
-      rw_normalangle: angle_t;
-      //
-      // Regular world public
-      //
-      rw_distance: fixed_t;
-      walllights: PBytePArray;
-{$IFNDEF OPENGL}
-      rw_x: integer;
-      rw_stopx: integer;
-      rw_centerangle: angle_t;
-      rw_offset: fixed_t;
-      rw_offset_mid: fixed_t;
-      rw_offset_bot: fixed_t;
-      rw_offset_top: fixed_t;
-      rw_scale: fixed_t;
-      rw_scalestep: fixed_t;
-      rw_midtexturemid: fixed_t;
-      rw_toptexturemid: fixed_t;
-      rw_bottomtexturemid: fixed_t;
-      worldtop: integer;
-      worldbottom: integer;
-      worldhigh: integer;
-      worldlow: integer;
-      pixhigh: int64; // R_WiggleFix
-      pixlow: int64; // R_WiggleFix
-      pixhighstep: fixed_t;
-      pixlowstep: fixed_t;
-      topfrac: int64; // R_WiggleFix
-      topstep: fixed_t;
-      bottomfrac: int64; // R_WiggleFix
-      bottomstep: fixed_t;
-      maskedtexturecol: PSmallIntArray; // JVAL: declared in r_defs
-      // True if any of the segs textures might be visible.
-      segtextured: boolean;
-      // False if the back side is the same plane.
-      markfloor: boolean;
-      markceiling: boolean;
-      maskedtexture: boolean;
-      toptexture: integer;
-      bottomtexture: integer;
-      midtexture: integer;
-      rw_toptextureheight: integer;
-      rw_bottomtextureheight: integer;
-      rw_midtextureheight: integer;
-      topwallcolfunc: PProcedure;
-      bottomwallcolfunc: PProcedure;
-      midwallcolfunc: PProcedure;
-{$ENDIF}
   public
 {$IFNDEF OPENGL}
     //==============================================================================
@@ -149,6 +172,7 @@ type
     class procedure R_WiggleFix(sec: Psector_t); static;
 {$ENDIF}
   end;
+
 
 implementation
 
@@ -188,9 +212,11 @@ const
   NUMDRAWSEGBUFFERS = 16;
   DRAWSEGBUFFERSIZE = MAXDRAWSEGS div NUMDRAWSEGBUFFERS;
 
+
 type
   drawsegbuffer_t = array[0..DRAWSEGBUFFERSIZE - 1] of drawseg_t;
   Pdrawsegbuffer_t = ^drawsegbuffer_t;
+
 
 type
   /// <summary>
@@ -290,23 +316,23 @@ begin
     // initialize, or handle moving sector
     if height <> sec.cachedheight then
     begin
-      TRendererBsp.frontsector.cachedheight := height;
-      TRendererBsp.frontsector.scaleindex := 0;
+      frontsector.cachedheight := height;
+      frontsector.scaleindex := 0;
       height := height shr 7;
       // calculate adjustment
       while true do
       begin
         height := height shr 1;
         if height <> 0 then
-          inc(TRendererBsp.frontsector.scaleindex)
+          inc(frontsector.scaleindex)
         else
           break;
       end;
     end;
 
     // fine-tune renderer for this wall
-    max_rwscale := scale_values[TRendererBsp.frontsector.scaleindex].clamp;
-    HEIGHTBITS := scale_values[TRendererBsp.frontsector.scaleindex].heightbits;
+    max_rwscale := scale_values[frontsector.scaleindex].clamp;
+    HEIGHTBITS := scale_values[frontsector.scaleindex].heightbits;
     HEIGHTUNIT := 1 shl HEIGHTBITS;
     WORLDBITS := 16 - HEIGHTBITS;
     WORLDUNIT := 1 shl WORLDBITS;
@@ -340,10 +366,10 @@ begin
   // Use different light tables
   //   for horizontal / vertical / diagonal. Diagonal?
   // OPTIMIZE: get rid of LIGHTSEGSHIFT globally
-  TRendererBsp.curline := ds.curline;
-  TRendererBsp.frontsector := TRendererBsp.curline.frontsector;
-  TRendererBsp.backsector := TRendererBsp.curline.backsector;
-  texnum := texturetranslation[TRendererBsp.curline.sidedef.midtexture];
+  curline := ds.curline;
+  frontsector := curline.frontsector;
+  backsector := curline.backsector;
+  texnum := texturetranslation[curline.sidedef.midtexture];
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
   use32bittexture := (videomode = vm32bit) and (integer(textures[texnum].texture32) > $1);
@@ -351,72 +377,72 @@ begin
   begin
     mc2height := textures[texnum].height;
 {$IFNDEF HEXEN}
-    if TRendererBsp.curline.linedef.renderflags and LRF_TRANSPARENT <> 0 then
-      TRendererMain.colfunc := TRendererMain.averagecolfunc
+    if curline.linedef.renderflags and LRF_TRANSPARENT <> 0 then
+      colfunc := averagecolfunc
 {$IFDEF STRIFE}
     // villsa [STRIFE] render as transparent (25% or 75%?)
-    else if TRendererBsp.curline.linedef.flags and ML_TRANSPARENT2 <> 0 then
-      TRendererMain.colfunc := @TRendererColFzDrawers.R_DrawFuzzColumn2Hi32
-    else if TRendererBsp.curline.linedef.flags and ML_TRANSPARENT1 <> 0 then
-      TRendererMain.colfunc := @TRendererColFzDrawers.R_DrawFuzzColumn1Hi32
+    else if curline.linedef.flags and ML_TRANSPARENT2 <> 0 then
+      colfunc := @TRendererColFzDrawers.R_DrawFuzzColumn2Hi32
+    else if curline.linedef.flags and ML_TRANSPARENT1 <> 0 then
+      colfunc := @TRendererColFzDrawers.R_DrawFuzzColumn1Hi32
 {$ENDIF}
     else
 {$ENDIF}
-      TRendererMain.colfunc := TRendererMain.maskedcolfunc2;
+      colfunc := maskedcolfunc2;
   end
   else
   begin
     mc2height := 0;
 {$IFNDEF HEXEN}
-    if TRendererBsp.curline.linedef.renderflags and LRF_TRANSPARENT <> 0 then
-      TRendererMain.colfunc := TRendererMain.averagecolfunc
+    if curline.linedef.renderflags and LRF_TRANSPARENT <> 0 then
+      colfunc := averagecolfunc
 {$IFDEF STRIFE}
-    else if TRendererBsp.curline.linedef.flags and ML_TRANSPARENT2 <> 0 then
-      TRendererMain.colfunc := TRendererMain.fuzzcolfunc2
-    else if TRendererBsp.curline.linedef.flags and ML_TRANSPARENT1 <> 0 then
-      TRendererMain.colfunc := TRendererMain.fuzzcolfunc1
+    else if curline.linedef.flags and ML_TRANSPARENT2 <> 0 then
+      colfunc := fuzzcolfunc2
+    else if curline.linedef.flags and ML_TRANSPARENT1 <> 0 then
+      colfunc := fuzzcolfunc1
 {$ENDIF}
     else
 {$ENDIF}
-      TRendererMain.colfunc := TRendererMain.maskedcolfunc;
+      colfunc := maskedcolfunc;
   end;
 
   lightnum := TDelphiRoutines._SHR(
-{$IFDEF DOOM_OR_STRIFE}TRendererBsp.R_FakeFlat(TRendererBsp.frontsector, @tempsec, nil, nil, False).lightlevel
-{$ELSE}TRendererBsp.frontsector.lightlevel
+{$IFDEF DOOM_OR_STRIFE}TRendererBsp.R_FakeFlat(frontsector, @tempsec, nil, nil, False).lightlevel
+{$ELSE}frontsector.lightlevel
 {$ENDIF},
-        LIGHTSEGSHIFT) + TRendererMain.extralight;
+        LIGHTSEGSHIFT) + extralight;
 
   if r_fakecontrast then
-    inc(lightnum, TRendererBsp.curline.fakecontrastlight);
+    inc(lightnum, curline.fakecontrastlight);
 
   if lightnum < 0 then
     lightnum := 0
   else if lightnum >= LIGHTLEVELS then
     lightnum := LIGHTLEVELS - 1;
 
-  if TRendererBsp.curline.sidedef.sector.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
+  if curline.sidedef.sector.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
   begin
-    walllights := @TRendererMain.fog_scalelight[lightnum];
-    dc_fog := true;
+    walllights := @fog_scalelight[lightnum];
+    TRendererColumnDrawers.dc_fog := true;
   end
   else
   begin
-    walllights := @TRendererMain.scalelight[lightnum];
-    dc_fog := false;
+    walllights := @scalelight[lightnum];
+    TRendererColumnDrawers.dc_fog := false;
   end;
 
-  dc_llindex := lightnum;
+  TRendererColumnDrawers.dc_llindex := lightnum;
 
   maskedtexturecol := ds.maskedtexturecol;
 
   if ds.use_double then
   begin
-    TRendererSegs2.rw_scalestep_dbl := ds.scalestep_dbl;
+    rw_scalestep_dbl := ds.scalestep_dbl;
 {$IFDEF CPUX86}
-    spryscale := trunc(ds.scale_dbl + (x1 - ds.x1) * TRendererSegs2.rw_scalestep_dbl);
+    spryscale := trunc(ds.scale_dbl + (x1 - ds.x1) * rw_scalestep_dbl);
 {$ELSE}
-    spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, x1 - ds.x1, TRendererSegs2.rw_scalestep_dbl);
+    spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, x1 - ds.x1, rw_scalestep_dbl);
 {$ENDIF}
   end
   else
@@ -428,45 +454,45 @@ begin
   mceilingclip := ds.sprtopclip;
 
   // find positioning
-  if TRendererBsp.curline.linedef.flags and ML_DONTPEGBOTTOM <> 0 then
+  if curline.linedef.flags and ML_DONTPEGBOTTOM <> 0 then
   begin
-    if TRendererBsp.frontsector.floorheight > TRendererBsp.backsector.floorheight then
-      dc_texturemid := TRendererBsp.frontsector.floorheight
+    if frontsector.floorheight > backsector.floorheight then
+      TRendererColumnDrawers.dc_texturemid := frontsector.floorheight
     else
-      dc_texturemid := TRendererBsp.backsector.floorheight;
-    dc_texturemid := dc_texturemid + textureheight[texnum] - TRendererMain.viewz;
+      TRendererColumnDrawers.dc_texturemid := backsector.floorheight;
+    TRendererColumnDrawers.dc_texturemid := TRendererColumnDrawers.dc_texturemid + textureheight[texnum] - viewz;
   end
   else
   begin
-    if TRendererBsp.frontsector.ceilingheight < TRendererBsp.backsector.ceilingheight then
-      dc_texturemid := TRendererBsp.frontsector.ceilingheight
+    if frontsector.ceilingheight < backsector.ceilingheight then
+      TRendererColumnDrawers.dc_texturemid := frontsector.ceilingheight
     else
-      dc_texturemid := TRendererBsp.backsector.ceilingheight;
-    dc_texturemid := dc_texturemid - TRendererMain.viewz;
+      TRendererColumnDrawers.dc_texturemid := backsector.ceilingheight;
+    TRendererColumnDrawers.dc_texturemid := TRendererColumnDrawers.dc_texturemid - viewz;
   end;
-  dc_texturemid := dc_texturemid + TRendererBsp.curline.sidedef.rowoffset + TRendererBsp.curline.sidedef.midrowoffset;
-  texturemid_dbl := dc_texturemid / FRACUNIT;
+  TRendererColumnDrawers.dc_texturemid := TRendererColumnDrawers.dc_texturemid + curline.sidedef.rowoffset + curline.sidedef.midrowoffset;
+  texturemid_dbl := TRendererColumnDrawers.dc_texturemid / FRACUNIT;
 
-  if TRendererMain.fixedcolormap <> nil then
-    dc_colormap := TRendererMain.fixedcolormap;
+  if fixedcolormap <> nil then
+    TRendererColumnDrawers.dc_colormap := fixedcolormap;
 
   if videomode = vm32bit then
   begin
-    dc_colormap32 := TRendererMain.R_GetColormap32(dc_colormap);
-    if TRendererMain.fixedcolormapnum = INVERSECOLORMAP then
-      dc_lightlevel := -1
+    TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
+    if fixedcolormapnum = INVERSECOLORMAP then
+      TRendererColumnDrawers.dc_lightlevel := -1
     else
-      dc_lightlevel := TRendererMain.R_GetColormapLightLevel(dc_colormap);
+      TRendererColumnDrawers.dc_lightlevel := TRendererMain.R_GetColormapLightLevel(TRendererColumnDrawers.dc_colormap);
   end;
 
   // draw the columns
   for i := x1 to x2 do
   begin
-    dc_x := i;
+    TRendererColumnDrawers.dc_x := i;
     // calculate lighting
-    if maskedtexturecol[dc_x] <> MAXSHORT then
+    if maskedtexturecol[TRendererColumnDrawers.dc_x] <> MAXSHORT then
     begin
-      if TRendererMain.fixedcolormap = nil then
+      if fixedcolormap = nil then
       begin
 {$IFDEF HEXEN}
         if videomode = vm32bit then
@@ -484,7 +510,7 @@ begin
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
             index := 0;
-          dc_lightlevel := TRendererMain.scalelightlevels[dc_llindex, index];
+          TRendererColumnDrawers.dc_lightlevel := scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
         end;
 {$IFDEF HEXEN}
         end;
@@ -496,9 +522,9 @@ begin
         else if index < 0 then
           index := 0;
 
-        dc_colormap := walllights[index];
+        TRendererColumnDrawers.dc_colormap := walllights[index];
         if videomode = vm32bit then
-          dc_colormap32 := TRendererMain.R_GetColormap32(dc_colormap);
+          TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
       end;
 
       // killough 3/2/98:
@@ -519,20 +545,20 @@ begin
      //t -> double (delphidoom)
 {$IFDEF CPUX86}
       spryscale_dbl := spryscale / FRACUNIT;
-      t := TRendererMain.centery - texturemid_dbl * spryscale_dbl;
+      t := centery - texturemid_dbl * spryscale_dbl;
       if (t + (textureheight[texnum] / FRACUNIT) * spryscale_dbl < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
 {$ELSE}
       // issue #40: the same t as the 32 bit FPU, which holds the product of two 16.16 numbers and the
       // difference without rounding (64 bits of mantissa): here they are exact as integers of 64 bits
-      t := (Int64(TRendererMain.centery) * 4294967296 - Int64(dc_texturemid) * spryscale) / 4294967296.0;
+      t := (Int64(centery) * 4294967296 - Int64(TRendererColumnDrawers.dc_texturemid) * spryscale) / 4294967296.0;
       if (Round(t * 4294967296.0) + Int64(textureheight[texnum]) * spryscale < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
 {$ENDIF}
       begin
         if ds.use_double then
 {$IFDEF CPUX86}
-          spryscale := Trunc(ds.scale_dbl + (dc_x - ds.x1) * TRendererSegs2.rw_scalestep_dbl)
+          spryscale := Trunc(ds.scale_dbl + (TRendererColumnDrawers.dc_x - ds.x1) * rw_scalestep_dbl)
 {$ELSE}
-          spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, dc_x - ds.x1, TRendererSegs2.rw_scalestep_dbl)
+          spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, TRendererColumnDrawers.dc_x - ds.x1, rw_scalestep_dbl)
 {$ENDIF}
         else
           spryscale := spryscale + rw_scalestep;
@@ -543,13 +569,13 @@ begin
 {     original Doom code
       sprtopscreen := centeryfrac - FixedMul(dc_texturemid, spryscale); }
 
-      dc_iscale := LongWord($ffffffff) div LongWord(spryscale);
+      TRendererColumnDrawers.dc_iscale := LongWord($ffffffff) div LongWord(spryscale);
 
-      texturecolumn := maskedtexturecol[dc_x] shr DC_HIRESBITS;
+      texturecolumn := maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
       if use32bittexture then
       begin
-        dc_mod := 0;
-        dc_texturemod := maskedtexturecol[dc_x] and (DC_HIRESFACTOR - 1);
+        TRendererColumnDrawers.dc_mod := 0;
+        TRendererColumnDrawers.dc_texturemod := maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
         TRendererData.R_GetDCs(texnum, texturecolumn);
         TRendererThings.R_DrawMaskedColumn2(mc2height, spryscale);
       end
@@ -560,13 +586,13 @@ begin
         TRendererThings.R_DrawMaskedColumn(col, spryscale);
       end;
 
-      maskedtexturecol[dc_x] := MAXSHORT;
+      maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
     end;
     if ds.use_double then
 {$IFDEF CPUX86}
-      spryscale := Trunc(ds.scale_dbl + (dc_x - ds.x1) * TRendererSegs2.rw_scalestep_dbl)
+      spryscale := Trunc(ds.scale_dbl + (TRendererColumnDrawers.dc_x - ds.x1) * rw_scalestep_dbl)
 {$ELSE}
-      spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, dc_x - ds.x1, TRendererSegs2.rw_scalestep_dbl)
+      spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, TRendererColumnDrawers.dc_x - ds.x1, rw_scalestep_dbl)
 {$ENDIF}
     else
       spryscale := spryscale + rw_scalestep;
@@ -595,7 +621,7 @@ var
   i, bufid: integer;
 begin
   // don't overflow and crash
-  if TRendererBsp.ds_p = MAXDRAWSEGS then
+  if ds_p = MAXDRAWSEGS then
   begin
     if (rndsmap <> TGameSession.GameMap)
 {$IFNDEF STRIFE}or (rndsepi <> TGameSession.GameEpisode)
@@ -612,15 +638,15 @@ begin
   // JVAL
   // Now drawsegs is an array of pointer to drawseg_t
   // Dynamically allocation using zone
-  if TRendererBsp.ds_p > TRendererBsp.max_ds_p then
+  if ds_p > max_ds_p then
   begin
-    bufid := TRendererBsp.ds_p div DRAWSEGBUFFERSIZE;
+    bufid := ds_p div DRAWSEGBUFFERSIZE;
     drawsegbuffers[bufid] := Z_Malloc(SizeOf(drawseg_t) * DRAWSEGBUFFERSIZE, PU_LEVEL, nil);
     for i := 0 to DRAWSEGBUFFERSIZE - 1 do
-      TRendererBsp.drawsegs[bufid * DRAWSEGBUFFERSIZE + i] := @drawsegbuffers[bufid][i];
-    TRendererBsp.max_ds_p := (bufid + 1) * DRAWSEGBUFFERSIZE - 1;
+      drawsegs[bufid * DRAWSEGBUFFERSIZE + i] := @drawsegbuffers[bufid][i];
+    max_ds_p := (bufid + 1) * DRAWSEGBUFFERSIZE - 1;
   end;
-  result := TRendererBsp.drawsegs[TRendererBsp.ds_p];
+  result := drawsegs[ds_p];
 {$IFNDEF OPENGL}
   result.use_double := false; // JVAL: 3d Floors
 {$ENDIF}
@@ -651,25 +677,25 @@ var
   sec2: Psector_t;
 begin
   // calculate scale at both ends and step
-  TRendererSegs2.rw_scale_dbl := TRendererScales.R_ScaleFromGlobalAngle_DBL(TRendererMain.viewangle + TRendererMain.xtoviewangle[start]);
-  TRendererSegs.rw_scale := Round(TRendererSegs2.rw_scale_dbl);
+  rw_scale_dbl := TRendererScales.R_ScaleFromGlobalAngle_DBL(viewangle + xtoviewangle[start]);
+  rw_scale := Round(rw_scale_dbl);
 
   pds.use_double := true;
-  pds.scale1 := TRendererSegs.rw_scale;
-  pds.scale_dbl := TRendererSegs2.rw_scale_dbl;
+  pds.scale1 := rw_scale;
+  pds.scale_dbl := rw_scale_dbl;
 
   if stop > start then
   begin
-    rw_scale_dbl2 := TRendererScales.R_ScaleFromGlobalAngle_DBL(TRendererMain.viewangle + TRendererMain.xtoviewangle[stop]);
+    rw_scale_dbl2 := TRendererScales.R_ScaleFromGlobalAngle_DBL(viewangle + xtoviewangle[stop]);
 {$IFDEF CPUX86}
-    TRendererSegs2.rw_scalestep_dbl := (rw_scale_dbl2 - TRendererSegs2.rw_scale_dbl) / (stop - start);
+    rw_scalestep_dbl := (rw_scale_dbl2 - rw_scale_dbl) / (stop - start);
 {$ELSE}
-    TRendererSegs2.rw_scalestep_dbl := TX87Double.DifferenceQuotient(rw_scale_dbl2, TRendererSegs2.rw_scale_dbl, stop - start);
+    rw_scalestep_dbl := TX87Double.DifferenceQuotient(rw_scale_dbl2, rw_scale_dbl, stop - start);
 {$ENDIF}
     pds.scale2 := Round(rw_scale_dbl2);
-    TRendererSegs.rw_scalestep := Round(TRendererSegs2.rw_scalestep_dbl);
-    pds.scalestep := TRendererSegs.rw_scalestep;
-    pds.scalestep_dbl := TRendererSegs2.rw_scalestep_dbl;
+    rw_scalestep := Round(rw_scalestep_dbl);
+    pds.scalestep := rw_scalestep;
+    pds.scalestep_dbl := rw_scalestep_dbl;
   end
   else
   begin
@@ -679,44 +705,44 @@ begin
 
   // calculate texture boundaries
   //  and decide if floor / ceiling marks are needed
-  TRendererSegs.worldtop := TRendererBsp.frontsector.ceilingheight - TRendererMain.viewz;
-  TRendererSegs.worldbottom := TRendererBsp.frontsector.floorheight - TRendererMain.viewz;
+  worldtop := frontsector.ceilingheight - viewz;
+  worldbottom := frontsector.floorheight - viewz;
 
-  TRendererSegs.R_WiggleFix(TRendererBsp.frontsector);
+  TRendererSegs.R_WiggleFix(frontsector);
 
-  TRendererSegs.midtexture := 0;
-  TRendererSegs.toptexture := 0;
-  TRendererSegs.bottomtexture := 0;
-  TRendererSegs.maskedtexture := false;
+  midtexture := 0;
+  toptexture := 0;
+  bottomtexture := 0;
+  maskedtexture := false;
   pds.maskedtexturecol := nil;
   pds.thicksidecol := nil;  // JVAL: 3d Floors
   pds.midsec := nil;        // JVAL: 3d Floors
 
-  if TRendererBsp.backsector = nil then
+  if backsector = nil then
   begin
     // single sided line
-    TRendererSegs.midtexture := texturetranslation[TRendererBsp.sidedef.midtexture];
-    TRendererSegs.rw_midtextureheight := texturecolumnheight[TRendererSegs.midtexture];
-    if TRendererSegs.rw_midtextureheight = 128 then
-      TRendererSegs.midwallcolfunc := TRendererMain.basewallcolfunc
+    midtexture := texturetranslation[sidedef.midtexture];
+    rw_midtextureheight := texturecolumnheight[midtexture];
+    if rw_midtextureheight = 128 then
+      midwallcolfunc := basewallcolfunc
     else
-      TRendererSegs.midwallcolfunc := TRendererMain.tallwallcolfunc;
+      midwallcolfunc := tallwallcolfunc;
     // a single sided line is terminal, so it must mark ends
-    TRendererSegs.markfloor := true;
-    TRendererSegs.markceiling := true;
-    if TRendererBsp.linedef.flags and ML_DONTPEGBOTTOM <> 0 then
+    markfloor := true;
+    markceiling := true;
+    if linedef.flags and ML_DONTPEGBOTTOM <> 0 then
     begin
-      vtop := TRendererBsp.frontsector.floorheight + textureheight[TRendererBsp.sidedef.midtexture];
+      vtop := frontsector.floorheight + textureheight[sidedef.midtexture];
       // bottom of texture at bottom
-      TRendererSegs.rw_midtexturemid := vtop - TRendererMain.viewz;
+      rw_midtexturemid := vtop - viewz;
     end
     else
     begin
       // top of texture at top
-      TRendererSegs.rw_midtexturemid := TRendererSegs.worldtop;
+      rw_midtexturemid := worldtop;
     end;
-    TRendererSegs.rw_midtexturemid := TRendererSegs.rw_midtexturemid + TEngineFixedRoutines.FixedMod(TRendererBsp.sidedef.rowoffset + TRendererBsp.sidedef.midrowoffset, textureheight[TRendererSegs.midtexture]);
-    TRendererSegs.rw_midtexturemid := TEngineFixedRoutines.FixedMod(TRendererSegs.rw_midtexturemid, texturecolumnheightfrac[TRendererSegs.midtexture]);
+    rw_midtexturemid := rw_midtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.midrowoffset, textureheight[midtexture]);
+    rw_midtexturemid := TEngineFixedRoutines.FixedMod(rw_midtexturemid, texturecolumnheightfrac[midtexture]);
 
     pds.silhouette := SIL_BOTH;
     pds.sprtopclip := @screenheightarray;
@@ -731,23 +757,23 @@ begin
     pds.sprbottomclip := nil;
     pds.silhouette := 0;
 
-    if TRendererBsp.frontsector.floorheight > TRendererBsp.backsector.floorheight then
+    if frontsector.floorheight > backsector.floorheight then
     begin
       pds.silhouette := SIL_BOTTOM;
-      pds.bsilheight := TRendererBsp.frontsector.floorheight;
+      pds.bsilheight := frontsector.floorheight;
     end
-    else if TRendererBsp.backsector.floorheight > TRendererMain.viewz then
+    else if backsector.floorheight > viewz then
     begin
       pds.silhouette := SIL_BOTTOM;
       pds.bsilheight := MAXINT;
     end;
 
-    if TRendererBsp.frontsector.ceilingheight < TRendererBsp.backsector.ceilingheight then
+    if frontsector.ceilingheight < backsector.ceilingheight then
     begin
       pds.silhouette := pds.silhouette or SIL_TOP;
-      pds.tsilheight := TRendererBsp.frontsector.ceilingheight;
+      pds.tsilheight := frontsector.ceilingheight;
     end
-    else if TRendererBsp.backsector.ceilingheight < TRendererMain.viewz then
+    else if backsector.ceilingheight < viewz then
     begin
       pds.silhouette := pds.silhouette or SIL_TOP;
       pds.tsilheight := MININT;
@@ -761,178 +787,178 @@ begin
     //
     // killough 4/7/98: make doorclosed external variable
 
-    if TRendererBsp.doorclosed or (TRendererBsp.backsector.ceilingheight <= TRendererBsp.frontsector.floorheight) then
+    if doorclosed or (backsector.ceilingheight <= frontsector.floorheight) then
     begin
       pds.sprbottomclip := @negonearray;
       pds.bsilheight := MAXINT;
       pds.silhouette := pds.silhouette or SIL_BOTTOM;
     end;
 
-    if TRendererBsp.doorclosed or (TRendererBsp.backsector.floorheight >= TRendererBsp.frontsector.ceilingheight) then
+    if doorclosed or (backsector.floorheight >= frontsector.ceilingheight) then
     begin                   // killough 1/17/98, 2/8/98
       pds.sprtopclip := @screenheightarray;
       pds.tsilheight := MININT;
       pds.silhouette := pds.silhouette or SIL_TOP;
     end;
 
-    TRendererSegs.worldhigh := TRendererBsp.backsector.ceilingheight - TRendererMain.viewz;
-    TRendererSegs.worldlow := TRendererBsp.backsector.floorheight - TRendererMain.viewz;
+    worldhigh := backsector.ceilingheight - viewz;
+    worldlow := backsector.floorheight - viewz;
 
     // hack to allow height changes in outdoor areas
-    if (TRendererBsp.frontsector.ceilingpic = skyflatnum) and
-       (TRendererBsp.backsector.ceilingpic = skyflatnum) then
+    if (frontsector.ceilingpic = skyflatnum) and
+       (backsector.ceilingpic = skyflatnum) then
     begin
-      TRendererSegs.worldtop := TRendererSegs.worldhigh;
+      worldtop := worldhigh;
     end;
 
     // JVAL: 20200118
-    if TRendererBsp.curline.frontsector = TRendererBsp.curline.backsector then
+    if curline.frontsector = curline.backsector then
     begin
-      TRendererSegs.markfloor := false;
-      TRendererSegs.markceiling := false;
+      markfloor := false;
+      markceiling := false;
     end
-    else if (TRendererBsp.backsector.ceilingheight <= TRendererBsp.frontsector.floorheight) or
-       (TRendererBsp.backsector.floorheight >= TRendererBsp.frontsector.ceilingheight) then
+    else if (backsector.ceilingheight <= frontsector.floorheight) or
+       (backsector.floorheight >= frontsector.ceilingheight) then
     begin
       // closed door
-      TRendererSegs.markceiling := true;
-      TRendererSegs.markfloor := true;
+      markceiling := true;
+      markfloor := true;
     end
     else
     begin
-      TRendererSegs.markfloor := (TRendererSegs.worldlow <> TRendererSegs.worldbottom) or
-                   (TRendererBsp.backsector.floorpic <> TRendererBsp.frontsector.floorpic) or
-                   (TRendererBsp.backsector.lightlevel <> TRendererBsp.frontsector.lightlevel) or
-                   (TRendererBsp.backsector.floorangle <> TRendererBsp.frontsector.floorangle) or
-                   (TRendererBsp.backsector.flooranglex <> TRendererBsp.frontsector.flooranglex) or
-                   (TRendererBsp.backsector.floorangley <> TRendererBsp.frontsector.floorangley) or
+      markfloor := (worldlow <> worldbottom) or
+                   (backsector.floorpic <> frontsector.floorpic) or
+                   (backsector.lightlevel <> frontsector.lightlevel) or
+                   (backsector.floorangle <> frontsector.floorangle) or
+                   (backsector.flooranglex <> frontsector.flooranglex) or
+                   (backsector.floorangley <> frontsector.floorangley) or
 {$IFDEF DOOM_OR_STRIFE}
                    // killough 3/7/98: Add checks for (x,y) offsets
-                   (TRendererBsp.backsector.floor_xoffs <> TRendererBsp.frontsector.floor_xoffs) or
-                   (TRendererBsp.backsector.floor_yoffs <> TRendererBsp.frontsector.floor_yoffs) or
+                   (backsector.floor_xoffs <> frontsector.floor_xoffs) or
+                   (backsector.floor_yoffs <> frontsector.floor_yoffs) or
                    // killough 4/15/98: prevent 2s normals
                    // from bleeding through deep water
-                   (TRendererBsp.frontsector.heightsec <> -1) or
+                   (frontsector.heightsec <> -1) or
                    // killough 4/17/98: draw floors if different light levels
-                   (TRendererBsp.backsector.floorlightsec <> TRendererBsp.frontsector.floorlightsec) or
+                   (backsector.floorlightsec <> frontsector.floorlightsec) or
 {$ENDIF}
 {$IFDEF HEXEN}
-                   (TRendererBsp.backsector.special <> TRendererBsp.frontsector.special) or
+                   (backsector.special <> frontsector.special) or
 {$ENDIF}
-                   ((TRendererBsp.frontsector.midsec <> TRendererBsp.backsector.midsec) and (TRendererBsp.frontsector.tag <> TRendererBsp.backsector.tag)) or // JVAL: 3d floors
-                   (TRendererBsp.backsector.renderflags <> TRendererBsp.frontsector.renderflags);
+                   ((frontsector.midsec <> backsector.midsec) and (frontsector.tag <> backsector.tag)) or // JVAL: 3d floors
+                   (backsector.renderflags <> frontsector.renderflags);
 
-      TRendererSegs.markceiling := (TRendererSegs.worldhigh <> TRendererSegs.worldtop) or
-                     (TRendererBsp.backsector.ceilingpic <> TRendererBsp.frontsector.ceilingpic) or
-                     (TRendererBsp.backsector.lightlevel <> TRendererBsp.frontsector.lightlevel) or
-                     (TRendererBsp.backsector.ceilingangle <> TRendererBsp.frontsector.ceilingangle) or
-                     (TRendererBsp.backsector.ceilinganglex <> TRendererBsp.frontsector.ceilinganglex) or
-                     (TRendererBsp.backsector.ceilingangley <> TRendererBsp.frontsector.ceilingangley) or
+      markceiling := (worldhigh <> worldtop) or
+                     (backsector.ceilingpic <> frontsector.ceilingpic) or
+                     (backsector.lightlevel <> frontsector.lightlevel) or
+                     (backsector.ceilingangle <> frontsector.ceilingangle) or
+                     (backsector.ceilinganglex <> frontsector.ceilinganglex) or
+                     (backsector.ceilingangley <> frontsector.ceilingangley) or
 {$IFDEF DOOM_OR_STRIFE}
                      // killough 3/7/98: Add checks for (x,y) offsets
-                     (TRendererBsp.backsector.ceiling_xoffs <> TRendererBsp.frontsector.ceiling_xoffs) or
-                     (TRendererBsp.backsector.ceiling_yoffs <> TRendererBsp.frontsector.ceiling_yoffs) or
+                     (backsector.ceiling_xoffs <> frontsector.ceiling_xoffs) or
+                     (backsector.ceiling_yoffs <> frontsector.ceiling_yoffs) or
                      // killough 4/15/98: prevent 2s normals
                      // from bleeding through fake ceilings
-                     ((TRendererBsp.frontsector.heightsec <> -1) and (TRendererBsp.frontsector.ceilingpic <> skyflatnum)) or
+                     ((frontsector.heightsec <> -1) and (frontsector.ceilingpic <> skyflatnum)) or
                      // killough 4/17/98: draw ceilings if different light levels
-                     (TRendererBsp.backsector.ceilinglightsec <> TRendererBsp.frontsector.ceilinglightsec) or
+                     (backsector.ceilinglightsec <> frontsector.ceilinglightsec) or
 {$ENDIF}
-                     ((TRendererBsp.frontsector.midsec <> TRendererBsp.backsector.midsec) and (TRendererBsp.frontsector.tag <> TRendererBsp.backsector.tag)) or // JVAL: 3d floors
-                     (TRendererBsp.backsector.renderflags <> TRendererBsp.frontsector.renderflags);
+                     ((frontsector.midsec <> backsector.midsec) and (frontsector.tag <> backsector.tag)) or // JVAL: 3d floors
+                     (backsector.renderflags <> frontsector.renderflags);
     end;
 
-    if TRendererSegs.worldhigh < TRendererSegs.worldtop then
+    if worldhigh < worldtop then
     begin
       // top texture
-      TRendererSegs.toptexture := texturetranslation[TRendererBsp.sidedef.toptexture];
-      TRendererSegs.rw_toptextureheight := texturecolumnheight[TRendererSegs.toptexture];
-      if TRendererSegs.rw_toptextureheight = 128 then
-        TRendererSegs.topwallcolfunc := TRendererMain.basewallcolfunc
+      toptexture := texturetranslation[sidedef.toptexture];
+      rw_toptextureheight := texturecolumnheight[toptexture];
+      if rw_toptextureheight = 128 then
+        topwallcolfunc := basewallcolfunc
       else
-        TRendererSegs.topwallcolfunc := TRendererMain.tallwallcolfunc;
-      if TRendererBsp.linedef.flags and ML_DONTPEGTOP <> 0 then
+        topwallcolfunc := tallwallcolfunc;
+      if linedef.flags and ML_DONTPEGTOP <> 0 then
       begin
         // top of texture at top
-        TRendererSegs.rw_toptexturemid := TRendererSegs.worldtop;
+        rw_toptexturemid := worldtop;
       end
       else
       begin
-        vtop := TRendererBsp.backsector.ceilingheight + textureheight[TRendererBsp.sidedef.toptexture];
+        vtop := backsector.ceilingheight + textureheight[sidedef.toptexture];
 
         // bottom of texture
-        TRendererSegs.rw_toptexturemid := vtop - TRendererMain.viewz;
+        rw_toptexturemid := vtop - viewz;
       end
     end;
 
-    if TRendererSegs.worldlow > TRendererSegs.worldbottom then
+    if worldlow > worldbottom then
     begin
       // bottom texture
-      TRendererSegs.bottomtexture := texturetranslation[TRendererBsp.sidedef.bottomtexture];
-      TRendererSegs.rw_bottomtextureheight := texturecolumnheight[TRendererSegs.bottomtexture];
-      if TRendererSegs.rw_bottomtextureheight = 128 then
-        TRendererSegs.bottomwallcolfunc := TRendererMain.basewallcolfunc
+      bottomtexture := texturetranslation[sidedef.bottomtexture];
+      rw_bottomtextureheight := texturecolumnheight[bottomtexture];
+      if rw_bottomtextureheight = 128 then
+        bottomwallcolfunc := basewallcolfunc
       else
-        TRendererSegs.bottomwallcolfunc := TRendererMain.tallwallcolfunc;
-      if TRendererBsp.linedef.flags and ML_DONTPEGBOTTOM <> 0 then
+        bottomwallcolfunc := tallwallcolfunc;
+      if linedef.flags and ML_DONTPEGBOTTOM <> 0 then
       begin
         // bottom of texture at bottom
         // top of texture at top
-        TRendererSegs.rw_bottomtexturemid := TRendererSegs.worldtop;
+        rw_bottomtexturemid := worldtop;
       end
       else // top of texture at top
-        TRendererSegs.rw_bottomtexturemid := TRendererSegs.worldlow;
+        rw_bottomtexturemid := worldlow;
     end;
-    TRendererSegs.rw_toptexturemid := TRendererSegs.rw_toptexturemid + TEngineFixedRoutines.FixedMod(TRendererBsp.sidedef.rowoffset + TRendererBsp.sidedef.toprowoffset, textureheight[TRendererSegs.toptexture]);
-    TRendererSegs.rw_toptexturemid := TEngineFixedRoutines.FixedMod(TRendererSegs.rw_toptexturemid, texturecolumnheightfrac[TRendererSegs.toptexture]);
-    TRendererSegs.rw_bottomtexturemid := TRendererSegs.rw_bottomtexturemid + TEngineFixedRoutines.FixedMod(TRendererBsp.sidedef.rowoffset + TRendererBsp.sidedef.bottomrowoffset, textureheight[TRendererSegs.bottomtexture]);
-    TRendererSegs.rw_bottomtexturemid := TEngineFixedRoutines.FixedMod(TRendererSegs.rw_bottomtexturemid, texturecolumnheightfrac[TRendererSegs.bottomtexture]);
+    rw_toptexturemid := rw_toptexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.toprowoffset, textureheight[toptexture]);
+    rw_toptexturemid := TEngineFixedRoutines.FixedMod(rw_toptexturemid, texturecolumnheightfrac[toptexture]);
+    rw_bottomtexturemid := rw_bottomtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.bottomrowoffset, textureheight[bottomtexture]);
+    rw_bottomtexturemid := TEngineFixedRoutines.FixedMod(rw_bottomtexturemid, texturecolumnheightfrac[bottomtexture]);
 
     // JVAL: 3d Floors
-    TRenderer3dFloors.R_StoreThickSideRange(pds, TRendererBsp.frontsector, TRendererBsp.backsector);
+    TRenderer3dFloors.R_StoreThickSideRange(pds, frontsector, backsector);
 
     // allocate space for masked texture tables
-    if TRendererBsp.sidedef.midtexture <> 0 then
+    if sidedef.midtexture <> 0 then
     begin
       // masked midtexture
-      TRendererSegs.maskedtexture := true;
-      TRendererSegs.maskedtexturecol := PSmallIntArray(@openings[lastopening - TRendererSegs.rw_x]);
-      pds.maskedtexturecol := TRendererSegs.maskedtexturecol;
-      lastopening := lastopening + TRendererSegs.rw_stopx - TRendererSegs.rw_x;
+      maskedtexture := true;
+      maskedtexturecol := PSmallIntArray(@openings[lastopening - rw_x]);
+      pds.maskedtexturecol := maskedtexturecol;
+      lastopening := lastopening + rw_stopx - rw_x;
     end;
   end;
 
   // calculate rw_offset (only needed for textured lines)
-  TRendererSegs.segtextured := ((TRendererSegs.midtexture or TRendererSegs.toptexture or TRendererSegs.bottomtexture) <> 0) or TRendererSegs.maskedtexture;
+  segtextured := ((midtexture or toptexture or bottomtexture) <> 0) or maskedtexture;
 
-  if TRendererSegs.segtextured then
+  if segtextured then
   begin
-    TRendererSegs.rw_offset := TRendererSegs2.R_CalcSegOffset(TRendererBsp.curline);
+    rw_offset := TRendererSegs2.R_CalcSegOffset(curline);
 
-    if LongWord(TRendererSegs.rw_normalangle - TRendererSegs.rw_angle1) < ANG180 then
-      TRendererSegs.rw_offset := -TRendererSegs.rw_offset;
+    if LongWord(rw_normalangle - rw_angle1) < ANG180 then
+      rw_offset := -rw_offset;
 
-    TRendererSegs.rw_offset := TRendererSegs.rw_offset + TRendererBsp.sidedef.textureoffset + TRendererBsp.curline.offset;
-    if TRendererBsp.curline.specialoffsets then
+    rw_offset := rw_offset + sidedef.textureoffset + curline.offset;
+    if curline.specialoffsets then
     begin
-      TRendererSegs.rw_offset_mid := TRendererSegs.rw_offset + TRendererBsp.sidedef.midtextureoffset;
-      TRendererSegs.rw_offset_bot := TRendererSegs.rw_offset + TRendererBsp.sidedef.bottomtextureoffset;
-      TRendererSegs.rw_offset_top := TRendererSegs.rw_offset + TRendererBsp.sidedef.toptextureoffset;
+      rw_offset_mid := rw_offset + sidedef.midtextureoffset;
+      rw_offset_bot := rw_offset + sidedef.bottomtextureoffset;
+      rw_offset_top := rw_offset + sidedef.toptextureoffset;
     end;
 
-    TRendererSegs.rw_centerangle := ANG90 + TRendererMain.viewangle - TRendererSegs.rw_normalangle;
+    rw_centerangle := ANG90 + viewangle - rw_normalangle;
 
     // calculate light table
     //  use different light tables
     //  for horizontal / vertical / diagonal
     // OPTIMIZE: get rid of LIGHTSEGSHIFT globally
-    if TRendererMain.fixedcolormap = nil then
+    if fixedcolormap = nil then
     begin
-      sec2 := TRendererBsp.frontsector;
-      lightnum := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+      sec2 := frontsector;
+      lightnum := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
 
       if r_fakecontrast then
-        inc(lightnum, TRendererBsp.curline.fakecontrastlight);
+        inc(lightnum, curline.fakecontrastlight);
 
       if lightnum < 0 then
         lightnum := 0
@@ -941,24 +967,24 @@ begin
 
       if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
       begin
-        TRendererSegs.walllights := @TRendererMain.fog_scalelight[lightnum];
-        dc_fog := true;
+        walllights := @fog_scalelight[lightnum];
+        TRendererColumnDrawers.dc_fog := true;
       end
       else
       begin
-        TRendererSegs.walllights := @TRendererMain.scalelight[lightnum];
-        dc_fog := false;
+        walllights := @scalelight[lightnum];
+        TRendererColumnDrawers.dc_fog := false;
       end;
 
-      dc_llindex := lightnum;
+      TRendererColumnDrawers.dc_llindex := lightnum;
 
       // JVAL: 3d Floors
-      if TRendererBsp.frontsector.midsec >= 0 then
+      if frontsector.midsec >= 0 then
       begin
-        sec2 := @sectors[TRendererBsp.frontsector.midsec];
-        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+        sec2 := @sectors[frontsector.midsec];
+        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         if r_fakecontrast then
-          inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
+          inc(lightnum2, curline.fakecontrastlight);
 
         if lightnum2 < 0 then
           lightnum2 := 0
@@ -967,13 +993,13 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @TRendererMain.fog_scalelight[lightnum2];
-          dc_fog2 := true;
+          walllights2 := @fog_scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @TRendererMain.scalelight[lightnum2];
-          dc_fog2 := false;
+          walllights2 := @scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := false;
         end;
 
         dc_llindex2 := lightnum2;
@@ -981,9 +1007,9 @@ begin
       else if pds.midsec <> nil then
       begin
         sec2 := pds.midsec;
-        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         if r_fakecontrast then
-          inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
+          inc(lightnum2, curline.fakecontrastlight);
 
         if lightnum2 < 0 then
           lightnum2 := 0
@@ -992,39 +1018,39 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @TRendererMain.fog_scalelight[lightnum2];
-          dc_fog2 := true;
+          walllights2 := @fog_scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @TRendererMain.scalelight[lightnum2];
-          dc_fog2 := false;
+          walllights2 := @scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := false;
         end;
 
         dc_llindex2 := lightnum2;
       end
       else if pds.midvis <> nil then
       begin
-        if TRendererBsp.backsector <> nil then
+        if backsector <> nil then
         begin
-          if TRendererBsp.backsector.midsec >= 0 then
+          if backsector.midsec >= 0 then
           begin
-            sec2 := @sectors[TRendererBsp.backsector.midsec];
-            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight
+            sec2 := @sectors[backsector.midsec];
+            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight
           end
           else
           begin
-            sec2 := TRendererBsp.backsector;
-            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+            sec2 := backsector;
+            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
           end;
         end
         else
         begin
           sec2 := PSubsector_t(pds.midvis.ssector).sector; // JVAL: 20211112 - Fix lightlevel
-          lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+          lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         end;
         if r_fakecontrast then
-          inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
+          inc(lightnum2, curline.fakecontrastlight);
 
         if lightnum2 < 0 then
           lightnum2 := 0
@@ -1033,13 +1059,13 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @TRendererMain.fog_scalelight[lightnum2];
-          dc_fog2 := true;
+          walllights2 := @fog_scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @TRendererMain.scalelight[lightnum2];
-          dc_fog2 := false;
+          walllights2 := @scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := false;
         end;
 
         dc_llindex2 := lightnum2;
@@ -1054,103 +1080,103 @@ begin
 
 {$IFDEF DOOM_OR_STRIFE}
   // killough 3/7/98: add deep water check
-  if TRendererBsp.frontsector.heightsec = -1 then
+  if frontsector.heightsec = -1 then
 {$ENDIF}
   begin
-    if TRendererBsp.frontsector.floorheight >= TRendererMain.viewz then
+    if frontsector.floorheight >= viewz then
     begin
       // above view plane
-      TRendererSegs.markfloor := false;
+      markfloor := false;
     end;
 
-    if (TRendererBsp.frontsector.ceilingheight <= TRendererMain.viewz) and
-       (TRendererBsp.frontsector.ceilingpic <> skyflatnum) then
+    if (frontsector.ceilingheight <= viewz) and
+       (frontsector.ceilingpic <> skyflatnum) then
     begin
       // below view plane
-      TRendererSegs.markceiling := false;
+      markceiling := false;
     end;
   end;
 
   // calculate incremental stepping values for texture edges
-  worldtop_dbl := TRendererSegs.worldtop / WORLDUNIT;
-  worldbottom_dbl := TRendererSegs.worldbottom / WORLDUNIT;
-  TRendererSegs.worldtop := TRendererSegs.worldtop div WORLDUNIT;
+  worldtop_dbl := worldtop / WORLDUNIT;
+  worldbottom_dbl := worldbottom / WORLDUNIT;
+  worldtop := worldtop div WORLDUNIT;
 //  worldtop := worldtop shr WORLDBITS;
-  TRendererSegs.worldbottom := TRendererSegs.worldbottom div WORLDUNIT;
+  worldbottom := worldbottom div WORLDUNIT;
 //  worldbottom := worldbottom shr WORLDBITS;
 
 {$IFDEF CPUX86}
-  TRendererSegs2.topstep_dbl := - TRendererSegs2.rw_scalestep_dbl / FRACUNIT * worldtop_dbl;
+  topstep_dbl := - rw_scalestep_dbl / FRACUNIT * worldtop_dbl;
 
-  TRendererSegs2.topfrac_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - worldtop_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
+  topfrac_dbl := (centeryfrac / WORLDUNIT) - worldtop_dbl / FRACUNIT * rw_scale_dbl;
 
-  TRendererSegs2.bottomstep_dbl := - TRendererSegs2.rw_scalestep_dbl / FRACUNIT * worldbottom_dbl;
+  bottomstep_dbl := - rw_scalestep_dbl / FRACUNIT * worldbottom_dbl;
 
-  TRendererSegs2.bottomfrac_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - worldbottom_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
+  bottomfrac_dbl := (centeryfrac / WORLDUNIT) - worldbottom_dbl / FRACUNIT * rw_scale_dbl;
 {$ELSE}
   // issue #40: the same Doubles as the 32 bit FPU (the divisions by a power of two are exact)
-  TRendererSegs2.topstep_dbl := TX87Double.Multiply(-TRendererSegs2.rw_scalestep_dbl / FRACUNIT, worldtop_dbl);
+  topstep_dbl := TX87Double.Multiply(-rw_scalestep_dbl / FRACUNIT, worldtop_dbl);
 
-  TRendererSegs2.topfrac_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / WORLDUNIT, worldtop_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
+  topfrac_dbl := TX87Double.SubtractProduct(centeryfrac / WORLDUNIT, worldtop_dbl / FRACUNIT, rw_scale_dbl);
 
-  TRendererSegs2.bottomstep_dbl := TX87Double.Multiply(-TRendererSegs2.rw_scalestep_dbl / FRACUNIT, worldbottom_dbl);
+  bottomstep_dbl := TX87Double.Multiply(-rw_scalestep_dbl / FRACUNIT, worldbottom_dbl);
 
-  TRendererSegs2.bottomfrac_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / WORLDUNIT, worldbottom_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
+  bottomfrac_dbl := TX87Double.SubtractProduct(centeryfrac / WORLDUNIT, worldbottom_dbl / FRACUNIT, rw_scale_dbl);
 {$ENDIF}
 
-  TRendererSegs.topstep := round(TRendererSegs2.topstep_dbl);
-  TRendererSegs.topfrac := round(TRendererSegs2.topfrac_dbl);
-  TRendererSegs.bottomstep := round(TRendererSegs2.bottomstep_dbl);
-  TRendererSegs.bottomfrac := round(TRendererSegs2.bottomfrac_dbl);
+  topstep := round(topstep_dbl);
+  topfrac := round(topfrac_dbl);
+  bottomstep := round(bottomstep_dbl);
+  bottomfrac := round(bottomfrac_dbl);
 
-  if TRendererBsp.backsector <> nil then
+  if backsector <> nil then
   begin
-    TRendererSegs2.worldhigh_dbl := TRendererSegs.worldhigh / WORLDUNIT;
-    TRendererSegs2.worldlow_dbl := TRendererSegs.worldlow / WORLDUNIT;
-    TRendererSegs.worldhigh := TRendererSegs.worldhigh div WORLDUNIT;
+    worldhigh_dbl := worldhigh / WORLDUNIT;
+    worldlow_dbl := worldlow / WORLDUNIT;
+    worldhigh := worldhigh div WORLDUNIT;
 //    worldhigh := worldhigh shr WORLDBITS;
-    TRendererSegs.worldlow := TRendererSegs.worldlow div WORLDUNIT;
+    worldlow := worldlow div WORLDUNIT;
 //    worldlow := worldlow shr WORLDBITS;
 
-    if TRendererSegs2.worldhigh_dbl < worldtop_dbl then
+    if worldhigh_dbl < worldtop_dbl then
     begin
-      TRendererSegs.pixhigh := (TRendererMain.centeryfrac div WORLDUNIT) - TEngineFixedRoutines.FixedMul(TRendererSegs.worldhigh, TRendererSegs.rw_scale);
+      pixhigh := (centeryfrac div WORLDUNIT) - TEngineFixedRoutines.FixedMul(worldhigh, rw_scale);
 //      pixhigh := (centeryfrac shr WORLDBITS) - FixedMul(worldhigh, rw_scale);
-      TRendererSegs.pixhighstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, TRendererSegs.worldhigh);
+      pixhighstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, worldhigh);
 {$IFDEF CPUX86}
-      TRendererSegs2.pixhigh_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - TRendererSegs2.worldhigh_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
-      TRendererSegs2.pixhighstep_dbl := -TRendererSegs2.rw_scalestep_dbl / FRACUNIT * TRendererSegs2.worldhigh_dbl;
+      pixhigh_dbl := (centeryfrac / WORLDUNIT) - worldhigh_dbl / FRACUNIT * rw_scale_dbl;
+      pixhighstep_dbl := -rw_scalestep_dbl / FRACUNIT * worldhigh_dbl;
 {$ELSE}
-      TRendererSegs2.pixhigh_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / WORLDUNIT, TRendererSegs2.worldhigh_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
-      TRendererSegs2.pixhighstep_dbl := TX87Double.Multiply(-TRendererSegs2.rw_scalestep_dbl / FRACUNIT, TRendererSegs2.worldhigh_dbl);
+      pixhigh_dbl := TX87Double.SubtractProduct(centeryfrac / WORLDUNIT, worldhigh_dbl / FRACUNIT, rw_scale_dbl);
+      pixhighstep_dbl := TX87Double.Multiply(-rw_scalestep_dbl / FRACUNIT, worldhigh_dbl);
 {$ENDIF}
     end;
 
-    if TRendererSegs2.worldlow_dbl > worldbottom_dbl then
+    if worldlow_dbl > worldbottom_dbl then
     begin
-      TRendererSegs.pixlow := (TRendererMain.centeryfrac div WORLDUNIT) - TEngineFixedRoutines.FixedMul(TRendererSegs.worldlow, TRendererSegs.rw_scale);
+      pixlow := (centeryfrac div WORLDUNIT) - TEngineFixedRoutines.FixedMul(worldlow, rw_scale);
 //      pixlow := (centeryfrac shr WORLDBITS) - FixedMul(worldlow, rw_scale);
-      TRendererSegs.pixlowstep := -TEngineFixedRoutines.FixedMul(TRendererSegs.rw_scalestep, TRendererSegs.worldlow);
+      pixlowstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, worldlow);
 {$IFDEF CPUX86}
-      TRendererSegs2.pixlow_dbl := (TRendererMain.centeryfrac / WORLDUNIT) - TRendererSegs2.worldlow_dbl / FRACUNIT * TRendererSegs2.rw_scale_dbl;
-      TRendererSegs2.pixlowstep_dbl := -TRendererSegs2.rw_scalestep_dbl / FRACUNIT * TRendererSegs2.worldlow_dbl;
+      pixlow_dbl := (centeryfrac / WORLDUNIT) - worldlow_dbl / FRACUNIT * rw_scale_dbl;
+      pixlowstep_dbl := -rw_scalestep_dbl / FRACUNIT * worldlow_dbl;
 {$ELSE}
-      TRendererSegs2.pixlow_dbl := TX87Double.SubtractProduct(TRendererMain.centeryfrac / WORLDUNIT, TRendererSegs2.worldlow_dbl / FRACUNIT, TRendererSegs2.rw_scale_dbl);
-      TRendererSegs2.pixlowstep_dbl := TX87Double.Multiply(-TRendererSegs2.rw_scalestep_dbl / FRACUNIT, TRendererSegs2.worldlow_dbl);
+      pixlow_dbl := TX87Double.SubtractProduct(centeryfrac / WORLDUNIT, worldlow_dbl / FRACUNIT, rw_scale_dbl);
+      pixlowstep_dbl := TX87Double.Multiply(-rw_scalestep_dbl / FRACUNIT, worldlow_dbl);
 {$ENDIF}
     end;
   end;
 
   // render it
-  if TRendererSegs.markceiling then
+  if markceiling then
   begin
     if ceilingplane <> nil then
-      ceilingplane := TRendererPlane.R_CheckPlane(ceilingplane, TRendererSegs.rw_x, TRendererSegs.rw_stopx - 1)
+      ceilingplane := TRendererPlane.R_CheckPlane(ceilingplane, rw_x, rw_stopx - 1)
     else
-      TRendererSegs.markceiling := false;
+      markceiling := false;
   end;
 
-  if TRendererSegs.markfloor then
+  if markfloor then
   begin
     if floorplane <> nil then
     begin
@@ -1160,37 +1186,37 @@ begin
       // being made, so we have to override it and split them anyway if that is
       // a possibility, otherwise the floor marking would overwrite the ceiling
       // marking, resulting in HOM.
-      if TRendererSegs.markceiling and (ceilingplane = floorplane) then
-        floorplane := TRendererPlane.R_DupPlane(floorplane, TRendererSegs.rw_x, TRendererSegs.rw_stopx - 1)
+      if markceiling and (ceilingplane = floorplane) then
+        floorplane := TRendererPlane.R_DupPlane(floorplane, rw_x, rw_stopx - 1)
       else
-        floorplane := TRendererPlane.R_CheckPlane(floorplane, TRendererSegs.rw_x, TRendererSegs.rw_stopx - 1);
+        floorplane := TRendererPlane.R_CheckPlane(floorplane, rw_x, rw_stopx - 1);
     end
     else
-      TRendererSegs.markfloor := false;
+      markfloor := false;
   end;
 
-  if TRendererBsp.curline.specialoffsets then
+  if curline.specialoffsets then
   begin
     if pds.midvis <> nil then
     begin
       if pds.midsec <> nil then
       begin
-        TRendererSegs2.f_RenderSegLoop_dbl_3dFloors_Vis_SO(pds);  // version 205
+        f_RenderSegLoop_dbl_3dFloors_Vis_SO(pds);  // version 205
       end
       else
       begin
-        TRendererSegs2.f_RenderSegLoop_dbl_Vis_SO(pds);  // version 205
+        f_RenderSegLoop_dbl_Vis_SO(pds);  // version 205
       end;
     end
     else
     begin
       if pds.midsec <> nil then
       begin
-        TRendererSegs2.f_RenderSegLoop_dbl_3dFloors_SO(pds);  // version 205
+        f_RenderSegLoop_dbl_3dFloors_SO(pds);  // version 205
       end
       else
       begin
-        TRendererSegs2.f_RenderSegLoop_dbl_SO();  // version 205
+        f_RenderSegLoop_dbl_SO;  // version 205
       end;
     end;
   end
@@ -1200,38 +1226,38 @@ begin
     begin
       if pds.midsec <> nil then
       begin
-        TRendererSegs2.f_RenderSegLoop_dbl_3dFloors_Vis(pds);  // version 205
+        f_RenderSegLoop_dbl_3dFloors_Vis(pds);  // version 205
       end
       else
       begin
-        TRendererSegs2.f_RenderSegLoop_dbl_Vis(pds);  // version 205
+        f_RenderSegLoop_dbl_Vis(pds);  // version 205
       end;
     end
     else
     begin
       if pds.midsec <> nil then
       begin
-        TRendererSegs2.f_RenderSegLoop_dbl_3dFloors(pds);  // version 205
+        f_RenderSegLoop_dbl_3dFloors(pds);  // version 205
       end
       else
       begin
-        TRendererSegs2.f_RenderSegLoop_dbl();  // version 205
+        f_RenderSegLoop_dbl;  // version 205
       end;
     end;
   end;
 
   // JVAL: Changed to fix accuracy for masked textures
   // This fixes some glitches in 2s lines with midtexture (eg BOOMEDIT.WAD)
-  if TRendererSegs.maskedtexture then
+  if maskedtexture then
   begin
-    TRendererSegs.rw_scale := TRendererScales.R_ScaleFromGlobalAngle_Fixed(TRendererMain.viewangle + TRendererMain.xtoviewangle[start]);
-    pds.scale1 := TRendererSegs.rw_scale;
+    rw_scale := TRendererScales.R_ScaleFromGlobalAngle_Fixed(viewangle + xtoviewangle[start]);
+    pds.scale1 := rw_scale;
 
     if stop > start then
     begin
-      pds.scale2 := TRendererScales.R_ScaleFromGlobalAngle_Fixed(TRendererMain.viewangle + TRendererMain.xtoviewangle[stop]);
-      TRendererSegs.rw_scalestep := (pds.scale2 - TRendererSegs.rw_scale) div (stop - start);
-      pds.scalestep := TRendererSegs.rw_scalestep;
+      pds.scale2 := TRendererScales.R_ScaleFromGlobalAngle_Fixed(viewangle + xtoviewangle[stop]);
+      rw_scalestep := (pds.scale2 - rw_scale) div (stop - start);
+      pds.scalestep := rw_scalestep;
     end
     else
     begin
@@ -1241,64 +1267,64 @@ begin
   end;
 
   didsolidcol := false;
-  if TRendererSegs.midtexture = 0 then
-    if TRendererSegs.markfloor or TRendererSegs.markceiling then
+  if midtexture = 0 then
+    if markfloor or markceiling then
       for i := start to stop do
         if floorclip[i] <= ceilingclip[i] + 1 then
         begin
-          TRendererSegs.solidcol[i] := 1;
+          solidcol[i] := 1;
           didsolidcol := true;
         end;
 
   // cph - if a column was made solid by this wall, we _must_ save full clipping info
-  if (TRendererBsp.backsector <> nil) and didsolidcol then
+  if (backsector <> nil) and didsolidcol then
   begin
     if pds.silhouette and SIL_BOTTOM = 0 then
     begin
       pds.silhouette := pds.silhouette or SIL_BOTTOM;
-      pds.bsilheight := TRendererBsp.backsector.floorheight;
+      pds.bsilheight := backsector.floorheight;
     end;
     if pds.silhouette and SIL_TOP = 0 then
     begin
       pds.silhouette := pds.silhouette or SIL_TOP;
-      pds.tsilheight := TRendererBsp.backsector.ceilingheight;
+      pds.tsilheight := backsector.ceilingheight;
     end;
   end;
 
   // save sprite clipping info
-  if ((pds.silhouette and SIL_TOP <> 0) or TRendererSegs.maskedtexture) and
+  if ((pds.silhouette and SIL_TOP <> 0) or maskedtexture) and
      (pds.sprtopclip = nil) then
   begin
-    TDelphiRoutines.memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (TRendererSegs.rw_stopx - start));
+    TDelphiRoutines.memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
-    R_CheckClipTable(@ceilingclip, start, TRendererSegs.rw_stopx - 1);
+    R_CheckClipTable(@ceilingclip, start, rw_stopx - 1);
 {$ENDIF}
     pds.sprtopclip := PSmallIntArray(@openings[lastopening - start]);
-    lastopening := lastopening + TRendererSegs.rw_stopx - start;
+    lastopening := lastopening + rw_stopx - start;
   end;
 
-  if ((pds.silhouette and SIL_BOTTOM <> 0) or TRendererSegs.maskedtexture) and
+  if ((pds.silhouette and SIL_BOTTOM <> 0) or maskedtexture) and
      (pds.sprbottomclip = nil) then
   begin
-    TDelphiRoutines.memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (TRendererSegs.rw_stopx - start));
+    TDelphiRoutines.memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
-    R_CheckClipTable(@floorclip, start, TRendererSegs.rw_stopx - 1);
+    R_CheckClipTable(@floorclip, start, rw_stopx - 1);
 {$ENDIF}
     pds.sprbottomclip := PSmallIntArray(@openings[lastopening - start]);
-    lastopening := lastopening + TRendererSegs.rw_stopx - start;
+    lastopening := lastopening + rw_stopx - start;
   end;
 
-  if TRendererSegs.maskedtexture and (pds.silhouette and SIL_TOP = 0) then
+  if maskedtexture and (pds.silhouette and SIL_TOP = 0) then
   begin
     pds.silhouette := pds.silhouette or SIL_TOP;
     pds.tsilheight := MININT;
   end;
-  if TRendererSegs.maskedtexture and (pds.silhouette and SIL_BOTTOM = 0) then
+  if maskedtexture and (pds.silhouette and SIL_BOTTOM = 0) then
   begin
     pds.silhouette := pds.silhouette or SIL_BOTTOM;
     pds.bsilheight := MAXINT;
   end;
-  inc(TRendererBsp.ds_p);
+  inc(ds_p);
 end;
 
 //==============================================================================
@@ -1340,7 +1366,7 @@ begin
   if start > stop then
     Exit;
 
-  if TRendererBsp.curline.linedef.renderflags and LRF_SLOPED <> 0 then
+  if curline.linedef.renderflags and LRF_SLOPED <> 0 then
   begin
     TRendererSlopes.R_StoreSlopeRange(start, stop); // JVAL: Slopes
     Exit;
@@ -1349,19 +1375,19 @@ begin
   pds := R_NewDrawSeg;
   if pds = nil then
     exit;
-  pds.curline := TRendererBsp.curline;
+  pds.curline := curline;
   pds.midvis := curmidvis;  // JVAL: 3d Floors
 
-  TRendererBsp.sidedef := TRendererBsp.curline.sidedef;
-  TRendererBsp.linedef := TRendererBsp.curline.linedef;
+  sidedef := curline.sidedef;
+  linedef := curline.linedef;
 
   // mark the segment as visible for auto map
-  TRendererBsp.linedef.flags := TRendererBsp.linedef.flags or ML_MAPPED;
+  linedef.flags := linedef.flags or ML_MAPPED;
 
   // calculate rw_distance for scale calculation
-  rw_normalangle := TRendererBsp.curline.angle + ANG90;
+  rw_normalangle := curline.angle + ANG90;
 
-  rw_distance := TRendererSegs2.R_DistToSeg(TRendererBsp.curline);
+  rw_distance := TRendererSegs2.R_DistToSeg(curline);
 
   rw_x := start;
   pds.x1 := rw_x;
@@ -1369,14 +1395,14 @@ begin
   rw_stopx := stop + 1;
 
   // JVAL: 20200417 - Use double arithmetic for large segs
-  if TRendererBsp.curline.map_length >= 1024 then
+  if curline.map_length >= 1024 then
   begin
     TRendererSegsLocal.R_StoreWallRange_DBL(pds, start, stop);
     exit;
   end;
 
   // calculate scale at both ends and step
-  rw_scale := TRendererScales.R_ScaleFromGlobalAngle(TRendererMain.viewangle + TRendererMain.xtoviewangle[start], overflow);
+  rw_scale := TRendererScales.R_ScaleFromGlobalAngle(viewangle + xtoviewangle[start], overflow);
   if overflow or (precisescalefromglobalangle and (pds.midsec <> nil) and (rw_scale > 64 * FRACUNIT)) then
   begin
     TRendererSegsLocal.R_StoreWallRange_DBL(pds, start, stop);
@@ -1387,7 +1413,7 @@ begin
 
   if stop > start then
   begin
-    pds.scale2 := TRendererScales.R_ScaleFromGlobalAngle(TRendererMain.viewangle + TRendererMain.xtoviewangle[stop], overflow);
+    pds.scale2 := TRendererScales.R_ScaleFromGlobalAngle(viewangle + xtoviewangle[stop], overflow);
     if overflow or (precisescalefromglobalangle and (pds.midsec <> nil) and (pds.scale2 > 64 * FRACUNIT)) then
     begin
       TRendererSegsLocal.R_StoreWallRange_DBL(pds, start, stop);
@@ -1403,10 +1429,10 @@ begin
 
   // calculate texture boundaries
   //  and decide if floor / ceiling marks are needed
-  worldtop := TRendererBsp.frontsector.ceilingheight - TRendererMain.viewz;
-  worldbottom := TRendererBsp.frontsector.floorheight - TRendererMain.viewz;
+  worldtop := frontsector.ceilingheight - viewz;
+  worldbottom := frontsector.floorheight - viewz;
 
-  R_WiggleFix(TRendererBsp.frontsector);
+  R_WiggleFix(frontsector);
 
   midtexture := 0;
   toptexture := 0;
@@ -1416,30 +1442,30 @@ begin
   pds.thicksidecol := nil;  // JVAL: 3d Floors
   pds.midsec := nil;        // JVAL: 3d Floors
 
-  if TRendererBsp.backsector = nil then
+  if backsector = nil then
   begin
     // single sided line
-    midtexture := texturetranslation[TRendererBsp.sidedef.midtexture];
+    midtexture := texturetranslation[sidedef.midtexture];
     rw_midtextureheight := texturecolumnheight[midtexture];
     if rw_midtextureheight = 128 then
-      midwallcolfunc := TRendererMain.basewallcolfunc
+      midwallcolfunc := basewallcolfunc
     else
-      midwallcolfunc := TRendererMain.tallwallcolfunc;
+      midwallcolfunc := tallwallcolfunc;
     // a single sided line is terminal, so it must mark ends
     markfloor := true;
     markceiling := true;
-    if TRendererBsp.linedef.flags and ML_DONTPEGBOTTOM <> 0 then
+    if linedef.flags and ML_DONTPEGBOTTOM <> 0 then
     begin
-      vtop := TRendererBsp.frontsector.floorheight + textureheight[TRendererBsp.sidedef.midtexture];
+      vtop := frontsector.floorheight + textureheight[sidedef.midtexture];
       // bottom of texture at bottom
-      rw_midtexturemid := vtop - TRendererMain.viewz;
+      rw_midtexturemid := vtop - viewz;
     end
     else
     begin
       // top of texture at top
       rw_midtexturemid := worldtop;
     end;
-    rw_midtexturemid := rw_midtexturemid + TEngineFixedRoutines.FixedMod(TRendererBsp.sidedef.rowoffset + TRendererBsp.sidedef.midrowoffset, textureheight[midtexture]);
+    rw_midtexturemid := rw_midtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.midrowoffset, textureheight[midtexture]);
     rw_midtexturemid := TEngineFixedRoutines.FixedMod(rw_midtexturemid, texturecolumnheightfrac[midtexture]);
 
     pds.silhouette := SIL_BOTH;
@@ -1455,23 +1481,23 @@ begin
     pds.sprbottomclip := nil;
     pds.silhouette := 0;
 
-    if TRendererBsp.frontsector.floorheight > TRendererBsp.backsector.floorheight then
+    if frontsector.floorheight > backsector.floorheight then
     begin
       pds.silhouette := SIL_BOTTOM;
-      pds.bsilheight := TRendererBsp.frontsector.floorheight;
+      pds.bsilheight := frontsector.floorheight;
     end
-    else if TRendererBsp.backsector.floorheight > TRendererMain.viewz then
+    else if backsector.floorheight > viewz then
     begin
       pds.silhouette := SIL_BOTTOM;
       pds.bsilheight := MAXINT;
     end;
 
-    if TRendererBsp.frontsector.ceilingheight < TRendererBsp.backsector.ceilingheight then
+    if frontsector.ceilingheight < backsector.ceilingheight then
     begin
       pds.silhouette := pds.silhouette or SIL_TOP;
-      pds.tsilheight := TRendererBsp.frontsector.ceilingheight;
+      pds.tsilheight := frontsector.ceilingheight;
     end
-    else if TRendererBsp.backsector.ceilingheight < TRendererMain.viewz then
+    else if backsector.ceilingheight < viewz then
     begin
       pds.silhouette := pds.silhouette or SIL_TOP;
       pds.tsilheight := MININT;
@@ -1485,38 +1511,38 @@ begin
     //
     // killough 4/7/98: make doorclosed external variable
 
-    if TRendererBsp.doorclosed or (TRendererBsp.backsector.ceilingheight <= TRendererBsp.frontsector.floorheight) then
+    if doorclosed or (backsector.ceilingheight <= frontsector.floorheight) then
     begin
       pds.sprbottomclip := @negonearray;
       pds.bsilheight := MAXINT;
       pds.silhouette := pds.silhouette or SIL_BOTTOM;
     end;
 
-    if TRendererBsp.doorclosed or (TRendererBsp.backsector.floorheight >= TRendererBsp.frontsector.ceilingheight) then
+    if doorclosed or (backsector.floorheight >= frontsector.ceilingheight) then
     begin                   // killough 1/17/98, 2/8/98
       pds.sprtopclip := @screenheightarray;
       pds.tsilheight := MININT;
       pds.silhouette := pds.silhouette or SIL_TOP;
     end;
 
-    worldhigh := TRendererBsp.backsector.ceilingheight - TRendererMain.viewz;
-    worldlow := TRendererBsp.backsector.floorheight - TRendererMain.viewz;
+    worldhigh := backsector.ceilingheight - viewz;
+    worldlow := backsector.floorheight - viewz;
 
     // hack to allow height changes in outdoor areas
-    if (TRendererBsp.frontsector.ceilingpic = skyflatnum) and
-       (TRendererBsp.backsector.ceilingpic = skyflatnum) then
+    if (frontsector.ceilingpic = skyflatnum) and
+       (backsector.ceilingpic = skyflatnum) then
     begin
       worldtop := worldhigh;
     end;
 
     // JVAL: 20200118
-    if TRendererBsp.curline.frontsector = TRendererBsp.curline.backsector then
+    if curline.frontsector = curline.backsector then
     begin
       markfloor := false;
       markceiling := false;
     end
-    else if (TRendererBsp.backsector.ceilingheight <= TRendererBsp.frontsector.floorheight) or
-       (TRendererBsp.backsector.floorheight >= TRendererBsp.frontsector.ceilingheight) then
+    else if (backsector.ceilingheight <= frontsector.floorheight) or
+       (backsector.floorheight >= frontsector.ceilingheight) then
     begin
       // closed door
       markceiling := true;
@@ -1525,80 +1551,80 @@ begin
     else
     begin
       markfloor := (worldlow <> worldbottom) or
-                   (TRendererBsp.backsector.floorpic <> TRendererBsp.frontsector.floorpic) or
-                   (TRendererBsp.backsector.lightlevel <> TRendererBsp.frontsector.lightlevel) or
-                   (TRendererBsp.backsector.floorangle <> TRendererBsp.frontsector.floorangle) or
-                   (TRendererBsp.backsector.flooranglex <> TRendererBsp.frontsector.flooranglex) or
-                   (TRendererBsp.backsector.floorangley <> TRendererBsp.frontsector.floorangley) or
+                   (backsector.floorpic <> frontsector.floorpic) or
+                   (backsector.lightlevel <> frontsector.lightlevel) or
+                   (backsector.floorangle <> frontsector.floorangle) or
+                   (backsector.flooranglex <> frontsector.flooranglex) or
+                   (backsector.floorangley <> frontsector.floorangley) or
 {$IFDEF DOOM_OR_STRIFE}
                    // killough 3/7/98: Add checks for (x,y) offsets
-                   (TRendererBsp.backsector.floor_xoffs <> TRendererBsp.frontsector.floor_xoffs) or
-                   (TRendererBsp.backsector.floor_yoffs <> TRendererBsp.frontsector.floor_yoffs) or
+                   (backsector.floor_xoffs <> frontsector.floor_xoffs) or
+                   (backsector.floor_yoffs <> frontsector.floor_yoffs) or
                    // killough 4/15/98: prevent 2s normals
                    // from bleeding through deep water
-                   (TRendererBsp.frontsector.heightsec <> -1) or
+                   (frontsector.heightsec <> -1) or
                    // killough 4/17/98: draw floors if different light levels
-                   (TRendererBsp.backsector.floorlightsec <> TRendererBsp.frontsector.floorlightsec) or
+                   (backsector.floorlightsec <> frontsector.floorlightsec) or
 {$ENDIF}
 {$IFDEF HEXEN}
-                   (TRendererBsp.backsector.special <> TRendererBsp.frontsector.special) or
+                   (backsector.special <> frontsector.special) or
 {$ENDIF}
-                   ((TRendererBsp.frontsector.midsec <> TRendererBsp.backsector.midsec) and (TRendererBsp.frontsector.tag <> TRendererBsp.backsector.tag)) or // JVAL: 3d floors
-                   (TRendererBsp.backsector.renderflags <> TRendererBsp.frontsector.renderflags);
+                   ((frontsector.midsec <> backsector.midsec) and (frontsector.tag <> backsector.tag)) or // JVAL: 3d floors
+                   (backsector.renderflags <> frontsector.renderflags);
 
       markceiling := (worldhigh <> worldtop) or
-                     (TRendererBsp.backsector.ceilingpic <> TRendererBsp.frontsector.ceilingpic) or
-                     (TRendererBsp.backsector.lightlevel <> TRendererBsp.frontsector.lightlevel) or
-                     (TRendererBsp.backsector.ceilingangle <> TRendererBsp.frontsector.ceilingangle) or
-                     (TRendererBsp.backsector.ceilinganglex <> TRendererBsp.frontsector.ceilinganglex) or
-                     (TRendererBsp.backsector.ceilingangley <> TRendererBsp.frontsector.ceilingangley) or
+                     (backsector.ceilingpic <> frontsector.ceilingpic) or
+                     (backsector.lightlevel <> frontsector.lightlevel) or
+                     (backsector.ceilingangle <> frontsector.ceilingangle) or
+                     (backsector.ceilinganglex <> frontsector.ceilinganglex) or
+                     (backsector.ceilingangley <> frontsector.ceilingangley) or
 {$IFDEF DOOM_OR_STRIFE}
                      // killough 3/7/98: Add checks for (x,y) offsets
-                     (TRendererBsp.backsector.ceiling_xoffs <> TRendererBsp.frontsector.ceiling_xoffs) or
-                     (TRendererBsp.backsector.ceiling_yoffs <> TRendererBsp.frontsector.ceiling_yoffs) or
+                     (backsector.ceiling_xoffs <> frontsector.ceiling_xoffs) or
+                     (backsector.ceiling_yoffs <> frontsector.ceiling_yoffs) or
                      // killough 4/15/98: prevent 2s normals
                      // from bleeding through fake ceilings
-                     ((TRendererBsp.frontsector.heightsec <> -1) and (TRendererBsp.frontsector.ceilingpic <> skyflatnum)) or
+                     ((frontsector.heightsec <> -1) and (frontsector.ceilingpic <> skyflatnum)) or
                      // killough 4/17/98: draw ceilings if different light levels
-                     (TRendererBsp.backsector.ceilinglightsec <> TRendererBsp.frontsector.ceilinglightsec) or
+                     (backsector.ceilinglightsec <> frontsector.ceilinglightsec) or
 {$ENDIF}
-                     ((TRendererBsp.frontsector.midsec <> TRendererBsp.backsector.midsec) and (TRendererBsp.frontsector.tag <> TRendererBsp.backsector.tag)) or // JVAL: 3d floors
-                     (TRendererBsp.backsector.renderflags <> TRendererBsp.frontsector.renderflags);
+                     ((frontsector.midsec <> backsector.midsec) and (frontsector.tag <> backsector.tag)) or // JVAL: 3d floors
+                     (backsector.renderflags <> frontsector.renderflags);
     end;
 
     if worldhigh < worldtop then
     begin
       // top texture
-      toptexture := texturetranslation[TRendererBsp.sidedef.toptexture];
+      toptexture := texturetranslation[sidedef.toptexture];
       rw_toptextureheight := texturecolumnheight[toptexture];
       if rw_toptextureheight = 128 then
-        topwallcolfunc := TRendererMain.basewallcolfunc
+        topwallcolfunc := basewallcolfunc
       else
-        topwallcolfunc := TRendererMain.tallwallcolfunc;
-      if TRendererBsp.linedef.flags and ML_DONTPEGTOP <> 0 then
+        topwallcolfunc := tallwallcolfunc;
+      if linedef.flags and ML_DONTPEGTOP <> 0 then
       begin
         // top of texture at top
         rw_toptexturemid := worldtop;
       end
       else
       begin
-        vtop := TRendererBsp.backsector.ceilingheight + textureheight[TRendererBsp.sidedef.toptexture];
+        vtop := backsector.ceilingheight + textureheight[sidedef.toptexture];
 
         // bottom of texture
-        rw_toptexturemid := vtop - TRendererMain.viewz;
+        rw_toptexturemid := vtop - viewz;
       end
     end;
 
     if worldlow > worldbottom then
     begin
       // bottom texture
-      bottomtexture := texturetranslation[TRendererBsp.sidedef.bottomtexture];
+      bottomtexture := texturetranslation[sidedef.bottomtexture];
       rw_bottomtextureheight := texturecolumnheight[bottomtexture];
       if rw_bottomtextureheight = 128 then
-        bottomwallcolfunc := TRendererMain.basewallcolfunc
+        bottomwallcolfunc := basewallcolfunc
       else
-        bottomwallcolfunc := TRendererMain.tallwallcolfunc;
-      if TRendererBsp.linedef.flags and ML_DONTPEGBOTTOM <> 0 then
+        bottomwallcolfunc := tallwallcolfunc;
+      if linedef.flags and ML_DONTPEGBOTTOM <> 0 then
       begin
         // bottom of texture at bottom
         // top of texture at top
@@ -1607,16 +1633,16 @@ begin
       else // top of texture at top
         rw_bottomtexturemid := worldlow;
     end;
-    rw_toptexturemid := rw_toptexturemid + TEngineFixedRoutines.FixedMod(TRendererBsp.sidedef.rowoffset + TRendererBsp.sidedef.toprowoffset, textureheight[toptexture]);
+    rw_toptexturemid := rw_toptexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.toprowoffset, textureheight[toptexture]);
     rw_toptexturemid := TEngineFixedRoutines.FixedMod(rw_toptexturemid, texturecolumnheightfrac[toptexture]);
-    rw_bottomtexturemid := rw_bottomtexturemid + TEngineFixedRoutines.FixedMod(TRendererBsp.sidedef.rowoffset + TRendererBsp.sidedef.bottomrowoffset, textureheight[bottomtexture]);
+    rw_bottomtexturemid := rw_bottomtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.bottomrowoffset, textureheight[bottomtexture]);
     rw_bottomtexturemid := TEngineFixedRoutines.FixedMod(rw_bottomtexturemid, texturecolumnheightfrac[bottomtexture]);
 
     // JVAL: 3d Floors
-    TRenderer3dFloors.R_StoreThickSideRange(pds, TRendererBsp.frontsector, TRendererBsp.backsector);
+    TRenderer3dFloors.R_StoreThickSideRange(pds, frontsector, backsector);
 
     // allocate space for masked texture tables
-    if TRendererBsp.sidedef.midtexture <> 0 then
+    if sidedef.midtexture <> 0 then
     begin
       // masked midtexture
       maskedtexture := true;
@@ -1631,32 +1657,32 @@ begin
 
   if segtextured then
   begin
-    rw_offset := TRendererSegs2.R_CalcSegOffset(TRendererBsp.curline);
+    rw_offset := TRendererSegs2.R_CalcSegOffset(curline);
 
     if LongWord(rw_normalangle - rw_angle1) < ANG180 then
       rw_offset := -rw_offset;
 
-    rw_offset := rw_offset + TRendererBsp.sidedef.textureoffset + TRendererBsp.curline.offset;
-    if TRendererBsp.curline.specialoffsets then
+    rw_offset := rw_offset + sidedef.textureoffset + curline.offset;
+    if curline.specialoffsets then
     begin
-      rw_offset_mid := rw_offset + TRendererBsp.sidedef.midtextureoffset;
-      rw_offset_bot := rw_offset + TRendererBsp.sidedef.bottomtextureoffset;
-      rw_offset_top := rw_offset + TRendererBsp.sidedef.toptextureoffset;
+      rw_offset_mid := rw_offset + sidedef.midtextureoffset;
+      rw_offset_bot := rw_offset + sidedef.bottomtextureoffset;
+      rw_offset_top := rw_offset + sidedef.toptextureoffset;
     end;
 
-    rw_centerangle := ANG90 + TRendererMain.viewangle - rw_normalangle;
+    rw_centerangle := ANG90 + viewangle - rw_normalangle;
 
     // calculate light table
     //  use different light tables
     //  for horizontal / vertical / diagonal
     // OPTIMIZE: get rid of LIGHTSEGSHIFT globally
-    if TRendererMain.fixedcolormap = nil then
+    if fixedcolormap = nil then
     begin
-      sec2 := TRendererBsp.frontsector;
-      lightnum := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+      sec2 := frontsector;
+      lightnum := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
 
       if r_fakecontrast then
-        inc(lightnum, TRendererBsp.curline.fakecontrastlight);
+        inc(lightnum, curline.fakecontrastlight);
 
       if lightnum < 0 then
         lightnum := 0
@@ -1665,24 +1691,24 @@ begin
 
       if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
       begin
-        walllights := @TRendererMain.fog_scalelight[lightnum];
-        dc_fog := true;
+        walllights := @fog_scalelight[lightnum];
+        TRendererColumnDrawers.dc_fog := true;
       end
       else
       begin
-        walllights := @TRendererMain.scalelight[lightnum];
-        dc_fog := false;
+        walllights := @scalelight[lightnum];
+        TRendererColumnDrawers.dc_fog := false;
       end;
 
-      dc_llindex := lightnum;
+      TRendererColumnDrawers.dc_llindex := lightnum;
 
       // JVAL: 3d Floors
-      if TRendererBsp.frontsector.midsec >= 0 then
+      if frontsector.midsec >= 0 then
       begin
-        sec2 := @sectors[TRendererBsp.frontsector.midsec];
-        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+        sec2 := @sectors[frontsector.midsec];
+        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         if r_fakecontrast then
-          inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
+          inc(lightnum2, curline.fakecontrastlight);
 
         if lightnum2 < 0 then
           lightnum2 := 0
@@ -1691,13 +1717,13 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @TRendererMain.fog_scalelight[lightnum2];
-          dc_fog2 := true;
+          walllights2 := @fog_scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @TRendererMain.scalelight[lightnum2];
-          dc_fog2 := false;
+          walllights2 := @scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := false;
         end;
 
         dc_llindex2 := lightnum2;
@@ -1708,9 +1734,9 @@ begin
       if pds.midsec <> nil then
       begin
         sec2 := pds.midsec;
-        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         if r_fakecontrast then
-          inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
+          inc(lightnum2, curline.fakecontrastlight);
 
         if lightnum2 < 0 then
           lightnum2 := 0
@@ -1719,39 +1745,39 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @TRendererMain.fog_scalelight[lightnum2];
-          dc_fog2 := true;
+          walllights2 := @fog_scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @TRendererMain.scalelight[lightnum2];
-          dc_fog2 := false;
+          walllights2 := @scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := false;
         end;
 
         dc_llindex2 := lightnum2;
       end
       else if pds.midvis <> nil then // SOS DEBUG!
       begin
-        if TRendererBsp.backsector <> nil then
+        if backsector <> nil then
         begin
-          if TRendererBsp.backsector.midsec >= 0 then
+          if backsector.midsec >= 0 then
           begin
-            sec2 := @sectors[TRendererBsp.backsector.midsec];
-            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight
+            sec2 := @sectors[backsector.midsec];
+            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight
           end
           else
           begin
-            sec2 := TRendererBsp.backsector;
-            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+            sec2 := backsector;
+            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
           end;
         end
         else
         begin
           sec2 := PSubsector_t(pds.midvis.ssector).sector; // JVAL: 20211112 - Fix lightlevel
-          lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+          lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         end;
         if r_fakecontrast then
-          inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
+          inc(lightnum2, curline.fakecontrastlight);
 
         if lightnum2 < 0 then
           lightnum2 := 0
@@ -1760,13 +1786,13 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @TRendererMain.fog_scalelight[lightnum2];
-          dc_fog2 := true;
+          walllights2 := @fog_scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @TRendererMain.scalelight[lightnum2];
-          dc_fog2 := false;
+          walllights2 := @scalelight[lightnum2];
+          TRendererColumnDrawers.dc_fog2 := false;
         end;
 
         dc_llindex2 := lightnum2;
@@ -1781,17 +1807,17 @@ begin
 
 {$IFDEF DOOM_OR_STRIFE}
   // killough 3/7/98: add deep water check
-  if TRendererBsp.frontsector.heightsec = -1 then
+  if frontsector.heightsec = -1 then
 {$ENDIF}
   begin
-    if TRendererBsp.frontsector.floorheight >= TRendererMain.viewz then
+    if frontsector.floorheight >= viewz then
     begin
       // above view plane
       markfloor := false;
     end;
 
-    if (TRendererBsp.frontsector.ceilingheight <= TRendererMain.viewz) and
-       (TRendererBsp.frontsector.ceilingpic <> skyflatnum) then
+    if (frontsector.ceilingheight <= viewz) and
+       (frontsector.ceilingpic <> skyflatnum) then
     begin
       // below view plane
       markceiling := false;
@@ -1810,13 +1836,13 @@ begin
 
   topstep := - TEngineFixedRoutines.FixedMul(rw_scalestep, worldtop);
 
-  topfrac := (int64(TRendererMain.centeryfrac) div WORLDUNIT) - (int64(worldtop) * int64(rw_scale)) shr FRACBITS; // R_WiggleFix
+  topfrac := (int64(centeryfrac) div WORLDUNIT) - (int64(worldtop) * int64(rw_scale)) shr FRACBITS; // R_WiggleFix
 
   bottomstep := - TEngineFixedRoutines.FixedMul(rw_scalestep, worldbottom);
 
-  bottomfrac := (int64(TRendererMain.centeryfrac) div WORLDUNIT) - int64(worldbottom) * int64(rw_scale) shr FRACBITS;
+  bottomfrac := (int64(centeryfrac) div WORLDUNIT) - int64(worldbottom) * int64(rw_scale) shr FRACBITS;
 
-  if TRendererBsp.backsector <> nil then
+  if backsector <> nil then
   begin
     worldhigh := worldhigh div WORLDUNIT;
 //    worldhigh := worldhigh shr WORLDBITS;
@@ -1825,13 +1851,13 @@ begin
 
     if high_less_top then
     begin
-      pixhigh := (int64(TRendererMain.centeryfrac) div WORLDUNIT) - int64(worldhigh) * int64(rw_scale) shr FRACBITS;  // R_WiggleFix
+      pixhigh := (int64(centeryfrac) div WORLDUNIT) - int64(worldhigh) * int64(rw_scale) shr FRACBITS;  // R_WiggleFix
       pixhighstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, worldhigh);
     end;
 
     if low_greater_bottom then
     begin
-      pixlow := (int64(TRendererMain.centeryfrac) div WORLDUNIT) - int64(worldlow) * int64(rw_scale) shr FRACBITS;  // R_WiggleFix
+      pixlow := (int64(centeryfrac) div WORLDUNIT) - int64(worldlow) * int64(rw_scale) shr FRACBITS;  // R_WiggleFix
       pixlowstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, worldlow);
     end;
   end;
@@ -1864,28 +1890,28 @@ begin
       markfloor := false;
   end;
 
-  if TRendererBsp.curline.specialoffsets then
+  if curline.specialoffsets then
   begin
     if pds.midvis <> nil then
     begin
       if pds.midsec <> nil then
       begin
-        TRendererSegs2.f_RenderSegLoop_3dFloors_Vis_SO(pds); // version 207
+        f_RenderSegLoop_3dFloors_Vis_SO(pds); // version 207
       end
       else
       begin
-        TRendererSegs2.f_RenderSegLoop_Vis_SO(pds); // version 207
+        f_RenderSegLoop_Vis_SO(pds); // version 207
       end;
     end
     else
     begin
       if pds.midsec <> nil then
       begin
-        TRendererSegs2.f_RenderSegLoop_3dFloors_SO(pds); // version 207
+        f_RenderSegLoop_3dFloors_SO(pds); // version 207
       end
       else
       begin
-        TRendererSegs2.f_RenderSegLoop_SO(); // version 207
+        f_RenderSegLoop_SO; // version 207
       end;
     end;
   end
@@ -1895,22 +1921,22 @@ begin
     begin
       if pds.midsec <> nil then
       begin
-        TRendererSegs2.f_RenderSegLoop_3dFloors_Vis(pds); // version 205
+        f_RenderSegLoop_3dFloors_Vis(pds); // version 205
       end
       else
       begin
-        TRendererSegs2.f_RenderSegLoop_Vis(pds); // version 205
+        f_RenderSegLoop_Vis(pds); // version 205
       end;
     end
     else
     begin
       if pds.midsec <> nil then
       begin
-        TRendererSegs2.f_RenderSegLoop_3dFloors(pds); // version 205
+        f_RenderSegLoop_3dFloors(pds); // version 205
       end
       else
       begin
-        TRendererSegs2.f_RenderSegLoop(); // version 205
+        f_RenderSegLoop; // version 205
       end;
     end;
   end;
@@ -1926,17 +1952,17 @@ begin
         end;
 
   // cph - if a column was made solid by this wall, we _must_ save full clipping info
-  if (TRendererBsp.backsector <> nil) and didsolidcol then
+  if (backsector <> nil) and didsolidcol then
   begin
     if pds.silhouette and SIL_BOTTOM = 0 then
     begin
       pds.silhouette := pds.silhouette or SIL_BOTTOM;
-      pds.bsilheight := TRendererBsp.backsector.floorheight;
+      pds.bsilheight := backsector.floorheight;
     end;
     if pds.silhouette and SIL_TOP = 0 then
     begin
       pds.silhouette := pds.silhouette or SIL_TOP;
-      pds.tsilheight := TRendererBsp.backsector.ceilingheight;
+      pds.tsilheight := backsector.ceilingheight;
     end;
   end;
 
@@ -1973,8 +1999,9 @@ begin
     pds.silhouette := pds.silhouette or SIL_BOTTOM;
     pds.bsilheight := MAXINT;
   end;
-  inc(TRendererBsp.ds_p);
+  inc(ds_p);
 end;
 {$ENDIF}
 
 end.
+

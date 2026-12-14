@@ -1,4 +1,4 @@
-      LSource := dc_colormap32[dc_source[(LongWord(LFrac) shr FRACBITS) and 127]];
+      LSource := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(LFrac) shr FRACBITS) and 127]];
       LBack := LDest^;
       {$I R_ColorFuzzAverage.inc}
 

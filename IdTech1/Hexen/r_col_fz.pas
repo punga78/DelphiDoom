@@ -70,18 +70,16 @@ const
     FUZZOFF, FUZZOFF,-FUZZOFF, FUZZOFF, FUZZOFF,-FUZZOFF, FUZZOFF
   );
 
-var
-  sfuzzoffset: array[0..FUZZTABLE - 1] of integer;
-
-var
-  fuzzpos: integer = 0;
-
 type
   /// <summary>
   ///   The drawing routines of this unit as static methods with the text and the names of the old procedures. They
   ///   stay in the unit of the registers they read: a routine in another unit is compiled worse (Tools\Verifica\247)
   /// </summary>
   TRendererColFzDrawers = class sealed
+  public
+    class var
+      sfuzzoffset: array[0..FUZZTABLE - 1] of integer;
+      fuzzpos: integer;
   public
     /// <summary>Fills sfuzzoffset for the width of the screen</summary>
     class procedure R_InitFuzzTable; static;
@@ -127,21 +125,21 @@ var
   LDest: PByteArray;
 begin
   // Adjust borders. Low...
-  if dc_yl = 0 then
-    dc_yl := 1;
+  if TRendererColumnDrawers.dc_yl = 0 then
+    TRendererColumnDrawers.dc_yl := 1;
 
   // .. and high.
-  if dc_yh = viewheight - 1 then
-    dc_yh := viewheight - 2;
+  if TRendererColumnDrawers.dc_yh = viewheight - 1 then
+    TRendererColumnDrawers.dc_yh := viewheight - 2;
 
-  LCount := dc_yh - dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   // Zero length.
   if LCount < 0 then
     exit;
 
   // Does not work with blocky mode.
-  LDest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
   // Looks like an attempt at dithering,
   //  using the colormap #6 (of 0-31, a bit
@@ -176,21 +174,21 @@ var
   LDest: PLongWordArray;
 begin
   // Adjust borders. Low...
-  if dc_yl = 0 then
-    dc_yl := 1;
+  if TRendererColumnDrawers.dc_yl = 0 then
+    TRendererColumnDrawers.dc_yl := 1;
 
   // .. and high.
-  if dc_yh = viewheight - 1 then
-    dc_yh := viewheight - 2;
+  if TRendererColumnDrawers.dc_yh = viewheight - 1 then
+    TRendererColumnDrawers.dc_yh := viewheight - 2;
 
-  LCount := dc_yh - dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   // Zero length.
   if LCount < 0 then
     exit;
 
   // Does not work with blocky mode.
-  LDest := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
   // Looks like an attempt at dithering,
   //  using the colormap #6 (of 0-31, a bit
@@ -226,28 +224,28 @@ var
   LFrac, LFracStep: fixed_t;
 begin
   // Adjust borders. Low...
-  if dc_yl = 0 then
-    dc_yl := 1;
+  if TRendererColumnDrawers.dc_yl = 0 then
+    TRendererColumnDrawers.dc_yl := 1;
 
   // .. and high.
-  if dc_yh = viewheight - 1 then
-    dc_yh := viewheight - 2;
+  if TRendererColumnDrawers.dc_yh = viewheight - 1 then
+    TRendererColumnDrawers.dc_yh := viewheight - 2;
 
-  LCount := dc_yh - dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   // Zero length.
   if LCount < 0 then
     exit;
 
   // Does not work with blocky mode.
-  LDest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
-  LFracStep := dc_iscale;
-  LFrac := dc_texturemid + (dc_yl - TRendererMain.centery) * LFracStep;
+  LDest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LFracStep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * LFracStep;
 
   for LIndex := 0 to LCount do
   begin
     LDest[0] := tinttable[LDest[0] +
-      (dc_colormap[dc_source[(LFrac shr FRACBITS) and 127]] shl 8)];
+      (TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LFrac shr FRACBITS) and 127]] shl 8)];
 
     LDest := @LDest[SCREENWIDTH];
     inc(LFrac, LFracStep);
@@ -276,15 +274,15 @@ var
   LSource, LBack, LRed, LGreen, LBlue: LongWord;
 
 begin
-  LCount := dc_yh - dc_yl;
+  LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if LCount < 0 then
     exit;
 
-  LDest := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
 
-  LFracStep := dc_iscale;
-  LFrac := dc_texturemid + (dc_yl - TRendererMain.centery) * LFracStep;
+  LFracStep := TRendererColumnDrawers.dc_iscale;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * LFracStep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.

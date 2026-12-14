@@ -117,8 +117,8 @@ begin
 {$ENDIF}
     textures[rtex].factorbits := 0;
 
-    dc_source := TRendererData.R_GetColumn(rtex, rcol);
-    src1 := @dc_source[0];
+    TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(rtex, rcol);
+    src1 := @TRendererColumnDrawers.dc_source[0];
     frac := 0;
     fracstep := FRACUNIT * 200 div 256;
     {$UNDEF LASTLOOP}
@@ -390,7 +390,7 @@ begin
     plw^ := dc32cache[hash][index].dc32[254];
     dc32cache[hash][index].UID := UID;
   end;
-  dc_texturefactorbits := 0;
+  TRendererColumnDrawers.dc_texturefactorbits := 0;
   dc_columnsize := 256;
   dc_source32 := PLongWordArray(dc32cache[hash][index].dc32);
 end;

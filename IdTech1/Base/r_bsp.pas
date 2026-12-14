@@ -40,6 +40,10 @@ uses
 {$ENDIF}
   r_defs;
 
+{$IFNDEF OPENGL}
+
+{$ENDIF}
+
 //==============================================================================
 //
 // R_RenderBSPNode
@@ -52,6 +56,19 @@ uses
 {$ELSE}
 
 {$ENDIF}
+
+var
+  ds_p: integer; // JVAL was: Pdrawseg_t
+  max_ds_p: integer;
+
+  curline: Pseg_t;
+  frontsector: Psector_t;
+  backsector: Psector_t;
+
+  sidedef: Pside_t;
+  linedef: Pline_t;
+  drawsegs: array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
+  doorclosed: boolean;
 
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
 //==============================================================================
@@ -68,17 +85,6 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererBsp = class sealed
-  public
-    class var
-      ds_p: integer; // JVAL was: Pdrawseg_t
-      max_ds_p: integer;
-      curline: Pseg_t;
-      frontsector: Psector_t;
-      backsector: Psector_t;
-      sidedef: Pside_t;
-      linedef: Pline_t;
-      drawsegs: array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
-      doorclosed: boolean;
   public
 {$IFNDEF OPENGL}
     //==============================================================================
@@ -110,6 +116,7 @@ type
       floorlightlevel, ceilinglightlevel: PSmallInt; back: boolean): Psector_t; static;
 {$ENDIF}
   end;
+
 
 implementation
 
@@ -149,8 +156,10 @@ type
   end;
   Pcliprange_t = ^cliprange_t;
 
+
 const
   MAXSEGS = MAXWIDTH div 2 + 1;
+
 
 const
   checkcoord: array[0..11, 0..3] of integer = (
@@ -167,6 +176,7 @@ const
     (2, 1, 3, 0),
     (0, 0, 0, 0)
   );
+
 
 type
   /// <summary>
@@ -249,8 +259,8 @@ begin
   if sec.heightsec <> -1 then
   begin
     ss := @sectors[sec.heightsec];
-    heightsec := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector.heightsec;
-    underwater := (heightsec <> -1) and (TRendererMain.viewz <= sectors[heightsec].floorheight);
+    heightsec := Psubsector_t(viewplayer.mo.subsector).sector.heightsec;
+    underwater := (heightsec <> -1) and (viewz <= sectors[heightsec].floorheight);
 
     // Replace sector being drawn, with a copy to be hacked
     tempsec^ := sec^;
@@ -259,7 +269,7 @@ begin
     tempsec.ceilingheight := ss.ceilingheight;
 
     // Replace floor and ceiling height with other sector's heights.
-    if (underwater and notback1) or (TRendererMain.viewz <= ss.floorheight) then
+    if (underwater and notback1) or (viewz <= ss.floorheight) then
     begin                   // head-below-floor hack
       tempsec.floorpic := ss.floorpic;
       tempsec.floor_xoffs := ss.floor_xoffs;
@@ -312,7 +322,7 @@ begin
     end
     else
     begin
-      if (heightsec <> -1) and (TRendererMain.viewz >= sectors[heightsec].ceilingheight) and
+      if (heightsec <> -1) and (viewz >= sectors[heightsec].ceilingheight) and
          (sec.ceilingheight > ss.ceilingheight) then
       begin   // Above-ceiling hack
         tempsec.ceilingheight := ss.ceilingheight;
@@ -577,7 +587,7 @@ begin
   newend.first := viewwidth;
   newend.last := $7fffffff;
   inc(newend);
-  TDelphiRoutines.ZeroMemory(@TRendererSegs.solidcol, SCREENWIDTH);
+  TDelphiRoutines.ZeroMemory(@solidcol, SCREENWIDTH);
 end;
 {$ENDIF}
 
@@ -696,18 +706,18 @@ begin
   result :=
 
     // if door is closed because back is shut:
-    (TRendererBsp.backsector.ceilingheight <= TRendererBsp.backsector.floorheight) and
+    (backsector.ceilingheight <= backsector.floorheight) and
 
     // preserve a kind of transparent door/lift special effect:
-    ((TRendererBsp.backsector.ceilingheight >= TRendererBsp.frontsector.ceilingheight) or
-     (TRendererBsp.curline.sidedef.toptexture <> 0)) and
+    ((backsector.ceilingheight >= frontsector.ceilingheight) or
+     (curline.sidedef.toptexture <> 0)) and
 
-    ((TRendererBsp.backsector.floorheight <= TRendererBsp.frontsector.floorheight) or
-     (TRendererBsp.curline.sidedef.bottomtexture <> 0)) and
+    ((backsector.floorheight <= frontsector.floorheight) or
+     (curline.sidedef.bottomtexture <> 0)) and
 
     // properly render skies (consider door "open" if both ceilings are sky):
-    ((TRendererBsp.backsector.ceilingpic <> skyflatnum) or
-     (TRendererBsp.frontsector.ceilingpic <> skyflatnum));
+    ((backsector.ceilingpic <> skyflatnum) or
+     (frontsector.ceilingpic <> skyflatnum));
 end;
 
 //==============================================================================
@@ -767,7 +777,7 @@ var
   angle2: angle_t;
   span: angle_t;
 begin
-  TRendererBsp.curline := line;
+  curline := line;
 
   // OPTIMIZE: quickly reject orthogonal back sides.
 {$IFDEF OPENGL}
@@ -813,12 +823,12 @@ begin
 {$ELSE}
 
   // Global angle needed by segcalc.
-  TRendererSegs.rw_angle1 := angle1;
-  angle1 := angle1 - TRendererMain.viewangle;
-  angle2 := angle2 - TRendererMain.viewangle;
+  rw_angle1 := angle1;
+  angle1 := angle1 - viewangle;
+  angle2 := angle2 - viewangle;
 
-  tspan := angle1 + TRendererMain.clipangle;
-  clipangle2 := 2 * TRendererMain.clipangle;
+  tspan := angle1 + clipangle;
+  clipangle2 := 2 * clipangle;
   if tspan > clipangle2 then
   begin
     tspan := tspan - clipangle2;
@@ -827,10 +837,10 @@ begin
     if tspan >= span then
       exit;
 
-    angle1 := TRendererMain.clipangle;
+    angle1 := clipangle;
   end;
 
-  tspan := TRendererMain.clipangle - angle2;
+  tspan := clipangle - angle2;
   if tspan > clipangle2 then
   begin
     tspan := tspan - clipangle2;
@@ -839,7 +849,7 @@ begin
     if tspan >= span then
       exit;
 
-    angle2 := -TRendererMain.clipangle;
+    angle2 := -clipangle;
   end;
 
   // The seg is in the view range,
@@ -851,8 +861,8 @@ begin
   angle1 := (angle1 + ANG90) shr ANGLETOFINESHIFT;
   angle2 := (angle2 + ANG90) shr ANGLETOFINESHIFT;
 {$ENDIF}
-  x1 := TRendererMain.viewangletox[angle1];
-  x2 := TRendererMain.viewangletox[angle2];
+  x1 := viewangletox[angle1];
+  x2 := viewangletox[angle2];
 
   // Does not cross a pixel?
   if x1 >= x2 then
@@ -864,32 +874,32 @@ begin
     (sd.midtextureoffset <> 0) or
     (sd.bottomtextureoffset <> 0);
 
-  TRendererBsp.backsector := line.backsector;
+  backsector := line.backsector;
 
   // Single sided line?
-  if TRendererBsp.backsector = nil then
+  if backsector = nil then
   begin
     R_ClipSolidWallSegment(x1, x2 - 1);
     exit;
   end;
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
 
-  TRendererBsp.backsector := TRendererBsp.R_FakeFlat(TRendererBsp.backsector, @btempsec, nil, nil, true);
+  backsector := TRendererBsp.R_FakeFlat(backsector, @btempsec, nil, nil, true);
 {$ENDIF}
 
-  TRendererBsp.doorclosed := false;       // killough 4/16/98
+  doorclosed := false;       // killough 4/16/98
 
   // JVAL: Slopes
-  if (TRendererBsp.backsector.renderflags and SRF_SLOPED <> 0) or
-     (TRendererBsp.frontsector.renderflags and SRF_SLOPED <> 0) then
+  if (backsector.renderflags and SRF_SLOPED <> 0) or
+     (frontsector.renderflags and SRF_SLOPED <> 0) then
   begin
     R_ClipPassWallSegment(x1, x2 - 1);
     exit;
   end;
 
   // Closed door.
-  if (TRendererBsp.backsector.ceilingheight <= TRendererBsp.frontsector.floorheight) or
-     (TRendererBsp.backsector.floorheight >= TRendererBsp.frontsector.ceilingheight) then
+  if (backsector.ceilingheight <= frontsector.floorheight) or
+     (backsector.floorheight >= frontsector.ceilingheight) then
   begin
     R_ClipSolidWallSegment(x1, x2 - 1);
     exit;
@@ -897,16 +907,16 @@ begin
 
   // This fixes the automap floor height bug -- killough 1/18/98:
   // killough 4/7/98: optimize: save result in doorclosed for use in r_segs.c
-  TRendererBsp.doorclosed := R_DoorClosed;
-  if TRendererBsp.doorclosed then
+  doorclosed := R_DoorClosed;
+  if doorclosed then
   begin
     R_ClipSolidWallSegment(x1, x2 - 1);
     exit;
   end;
 
   // Window.
-  if (TRendererBsp.backsector.ceilingheight <> TRendererBsp.frontsector.ceilingheight) or
-     (TRendererBsp.backsector.floorheight <> TRendererBsp.frontsector.floorheight) then
+  if (backsector.ceilingheight <> frontsector.ceilingheight) or
+     (backsector.floorheight <> frontsector.floorheight) then
   begin
     R_ClipPassWallSegment(x1, x2 - 1);
     exit;
@@ -921,7 +931,7 @@ begin
   begin
     ln := line.linedef;
     if ln.rendervalidcount <> TTickState.LevelTime then
-      R_RecalcLineIgnorePassFlag(ln, TRendererBsp.backsector, TRendererBsp.frontsector);
+      R_RecalcLineIgnorePassFlag(ln, backsector, frontsector);
     if ln.renderflags and LRF_IGNOREPASS <> 0 then
       exit;
   end;
@@ -970,16 +980,16 @@ begin
 
   // Find the corners of the box
   // that define the edges from current viewpoint.
-  if TRendererMain.viewx <= bspcoord[BOX_LEFT] then
+  if viewx <= bspcoord[BOX_LEFT] then
     boxx := 0
-  else if TRendererMain.viewx < bspcoord[BOX_RIGHT] then
+  else if viewx < bspcoord[BOX_RIGHT] then
     boxx := 1
   else
     boxx := 2;
 
-  if TRendererMain.viewy >= bspcoord[BOX_TOP] then
+  if viewy >= bspcoord[BOX_TOP] then
     boxy := 0
-  else if TRendererMain.viewy > bspcoord[BOX_BOTTOM] then
+  else if viewy > bspcoord[BOX_BOTTOM] then
     boxy := 1
   else
     boxy := 2;
@@ -1004,8 +1014,8 @@ begin
   exit;
 {$ELSE}
   // check clip list for an open space
-  angle1 := TRendererMain.R_PointToAngleEx(x1, y1) - TRendererMain.viewangle;
-  angle2 := TRendererMain.R_PointToAngleEx(x2, y2) - TRendererMain.viewangle;
+  angle1 := TRendererMain.R_PointToAngleEx(x1, y1) - viewangle;
+  angle2 := TRendererMain.R_PointToAngleEx(x2, y2) - viewangle;
 
   span := angle1 - angle2;
 
@@ -1016,8 +1026,8 @@ begin
     exit;
   end;
 
-  tspan := angle1 + TRendererMain.clipangle;
-  clipangle2 := 2 * TRendererMain.clipangle;
+  tspan := angle1 + clipangle;
+  clipangle2 := 2 * clipangle;
   if tspan > clipangle2 then
   begin
     tspan := tspan - clipangle2;
@@ -1029,10 +1039,10 @@ begin
       exit;
     end;
 
-    angle1 := TRendererMain.clipangle;
+    angle1 := clipangle;
   end;
 
-  tspan := TRendererMain.clipangle - angle2;
+  tspan := clipangle - angle2;
   if tspan > clipangle2 then
   begin
     tspan := tspan - clipangle2;
@@ -1044,7 +1054,7 @@ begin
       exit;
     end;
 
-    angle2 := -TRendererMain.clipangle;
+    angle2 := -clipangle;
   end;
 
   // Find the first clippost
@@ -1058,8 +1068,8 @@ begin
   angle2 := (angle2 + ANG90) shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  sx1 := TRendererMain.viewangletox[angle1];
-  sx2 := TRendererMain.viewangletox[angle2];
+  sx1 := viewangletox[angle1];
+  sx2 := viewangletox[angle2];
 
   // Does not cross a pixel.
   if sx1 = sx2 then
@@ -1146,17 +1156,17 @@ var
 begin
   sub := @subsectors[num];
 
-  TRendererBsp.frontsector := sub.sector;
-  TRendererBsp.frontsector.rendervalidcount := TRendererMain.rendervalidcount;
+  frontsector := sub.sector;
+  frontsector.rendervalidcount := rendervalidcount;
 
   count := sub.numlines;
   i_line := sub.firstline;
   line := @segs[i_line];
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  floorlightlevel := TRendererBsp.frontsector.lightlevel;
+  floorlightlevel := frontsector.lightlevel;
 {$ELSE}
-  TRendererBsp.frontsector := TRendererBsp.R_FakeFlat(TRendererBsp.frontsector, @ftempsec,
+  frontsector := TRendererBsp.R_FakeFlat(frontsector, @ftempsec,
     @floorlightlevel, @ceilinglightlevel, false);   // killough 4/11/98
 {$ENDIF}
 {$IFNDEF OPENGL}
@@ -1165,83 +1175,83 @@ begin
 {$ENDIF}
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
 {$IFDEF OPENGL}
-  TRendererBsp.frontsector.floorlightlevel := floorlightlevel;
-  TRendererBsp.frontsector.ceilinglightlevel := ceilinglightlevel;
+  frontsector.floorlightlevel := floorlightlevel;
+  frontsector.ceilinglightlevel := ceilinglightlevel;
 {$ENDIF}
 {$ENDIF}
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  if (TSlopeRoutines.P_FloorHeight(TRendererBsp.frontsector, TRendererMain.viewx, TRendererMain.viewy) < TRendererMain.viewz) then  // JVAL: Slopes
+  if (TSlopeRoutines.P_FloorHeight(frontsector, viewx, viewy) < viewz) then  // JVAL: Slopes
 {$ELSE}
-  if (TSlopeRoutines.P_FloorHeight(TRendererBsp.frontsector, TRendererMain.viewx, TRendererMain.viewy) < TRendererMain.viewz) or  // JVAL: Slopes
-     ((TRendererBsp.frontsector.heightsec <> -1) and
-     (sectors[TRendererBsp.frontsector.heightsec].ceilingpic = skyflatnum)) then
+  if (TSlopeRoutines.P_FloorHeight(frontsector, viewx, viewy) < viewz) or  // JVAL: Slopes
+     ((frontsector.heightsec <> -1) and
+     (sectors[frontsector.heightsec].ceilingpic = skyflatnum)) then
 {$ENDIF}
   begin
-    if TRendererBsp.frontsector.midsec >= 0 then // JVAL: Mars fog sectors
+    if frontsector.midsec >= 0 then // JVAL: Mars fog sectors
     begin
       // Transfer fog in lower floor from control sector (midsec).
-      floorrenderflags := TRendererBsp.frontsector.renderflags and not SRF_FOG;
-      if sectors[TRendererBsp.frontsector.midsec].renderflags and SRF_FOG <> 0 then
+      floorrenderflags := frontsector.renderflags and not SRF_FOG;
+      if sectors[frontsector.midsec].renderflags and SRF_FOG <> 0 then
         floorrenderflags := floorrenderflags or SRF_FOG;
     end
     else
-      floorrenderflags := TRendererBsp.frontsector.renderflags;
+      floorrenderflags := frontsector.renderflags;
 
-    if TRendererBsp.frontsector.renderflags and SRF_SLOPEFLOOR <> 0 then // JVAL: Slopes
-      floorplane := TRendererPlane.R_FindPlane(TRendererBsp.frontsector.floorheight,
+    if frontsector.renderflags and SRF_SLOPEFLOOR <> 0 then // JVAL: Slopes
+      floorplane := TRendererPlane.R_FindPlane(frontsector.floorheight,
 {$IF DEFINED(HERETIC)}
-                                TRendererBsp.frontsector.floorpic,
+                                frontsector.floorpic,
                                 floorlightlevel,  // JVAL: 3d Floors: Floor light level from mid sector
 {$ELSEIF DEFINED(HEXEN)}
-                                TRendererBsp.frontsector.floorpic,
+                                frontsector.floorpic,
                                 floorlightlevel,  // JVAL: 3d Floors: Floor light level from mid sector
-                                TRendererBsp.frontsector.special,
+                                frontsector.special,
 {$ELSEIF DEFINED(STRIFE)}
-                                TRendererBsp.frontsector.floorpic,
+                                frontsector.floorpic,
                                 floorlightlevel,
-                                TRendererBsp.frontsector.floor_xoffs,
-                                TRendererBsp.frontsector.floor_yoffs,
+                                frontsector.floor_xoffs,
+                                frontsector.floor_yoffs,
 {$ELSE}
-                                R_SectorFloorFlat(TRendererBsp.frontsector),
+                                R_SectorFloorFlat(frontsector),
                                 floorlightlevel,
-                                TRendererBsp.frontsector.floor_xoffs,
-                                TRendererBsp.frontsector.floor_yoffs,
+                                frontsector.floor_xoffs,
+                                frontsector.floor_yoffs,
 {$ENDIF}
                                 floorrenderflags and not (SRF_RIPPLE_CEILING or SRF_SLOPECEILING),
                                 true,
-                                TRendererBsp.frontsector.floorangle, // JVAL: 20200221 - Texture angle
-                                TRendererBsp.frontsector.flooranglex,// JVAL: 20201229 - Texture angle rover
-                                TRendererBsp.frontsector.floorangley,// JVAL: 20201229 - Texture angle rover
+                                frontsector.floorangle, // JVAL: 20200221 - Texture angle
+                                frontsector.flooranglex,// JVAL: 20201229 - Texture angle rover
+                                frontsector.floorangley,// JVAL: 20201229 - Texture angle rover
 {$IFNDEF OPENGL}
                                 floorslope,
 {$ENDIF}
-                                TRendererBsp.frontsector.iSectorID)  // JVAL: Slopes
+                                frontsector.iSectorID)  // JVAL: Slopes
     else
-      floorplane := TRendererPlane.R_FindPlane(TRendererBsp.frontsector.floorheight,
+      floorplane := TRendererPlane.R_FindPlane(frontsector.floorheight,
 {$IF DEFINED(HERETIC)}
-                                TRendererBsp.frontsector.floorpic,
+                                frontsector.floorpic,
                                 floorlightlevel,  // JVAL: 3d Floors: Floor light level from mid sector
 {$ELSEIF DEFINED(HEXEN)}
-                                TRendererBsp.frontsector.floorpic,
+                                frontsector.floorpic,
                                 floorlightlevel,  // JVAL: 3d Floors: Floor light level from mid sector
-                                TRendererBsp.frontsector.special,
+                                frontsector.special,
 {$ELSEIF DEFINED(STRIFE)}
-                                TRendererBsp.frontsector.floorpic,
+                                frontsector.floorpic,
                                 floorlightlevel,
-                                TRendererBsp.frontsector.floor_xoffs,
-                                TRendererBsp.frontsector.floor_yoffs,
+                                frontsector.floor_xoffs,
+                                frontsector.floor_yoffs,
 {$ELSE}
-                                R_SectorFloorFlat(TRendererBsp.frontsector),
+                                R_SectorFloorFlat(frontsector),
                                 floorlightlevel,
-                                TRendererBsp.frontsector.floor_xoffs,
-                                TRendererBsp.frontsector.floor_yoffs,
+                                frontsector.floor_xoffs,
+                                frontsector.floor_yoffs,
 {$ENDIF}
                                 floorrenderflags and not (SRF_RIPPLE_CEILING or SRF_SLOPECEILING),
                                 true,
-                                TRendererBsp.frontsector.floorangle, // JVAL: 20200221 - Texture angle
-                                TRendererBsp.frontsector.flooranglex,// JVAL: 20201229 - Texture angle rover
-                                TRendererBsp.frontsector.floorangley,// JVAL: 20201229 - Texture angle rover
+                                frontsector.floorangle, // JVAL: 20200221 - Texture angle
+                                frontsector.flooranglex,// JVAL: 20201229 - Texture angle rover
+                                frontsector.floorangley,// JVAL: 20201229 - Texture angle rover
 {$IFNDEF OPENGL}
                                 nil,
 {$ENDIF}
@@ -1250,68 +1260,68 @@ begin
   else
     floorplane := nil;
 
-  if (TSlopeRoutines.P_CeilingHeight(TRendererBsp.frontsector, TRendererMain.viewx, TRendererMain.viewy) > TRendererMain.viewz) or  // JVAL: Slopes
+  if (TSlopeRoutines.P_CeilingHeight(frontsector, viewx, viewy) > viewz) or  // JVAL: Slopes
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-     (TRendererBsp.frontsector.ceilingpic = skyflatnum) then
+     (frontsector.ceilingpic = skyflatnum) then
 {$ELSE}
-     (TRendererBsp.frontsector.ceilingpic = skyflatnum) or
-     ((TRendererBsp.frontsector.heightsec <> -1) and (sectors[TRendererBsp.frontsector.heightsec].floorpic = skyflatnum)) then
+     (frontsector.ceilingpic = skyflatnum) or
+     ((frontsector.heightsec <> -1) and (sectors[frontsector.heightsec].floorpic = skyflatnum)) then
 {$ENDIF}
   begin
-    if TRendererBsp.frontsector.renderflags and SRF_SLOPECEILING <> 0 then // JVAL: Slopes
-      ceilingplane := TRendererPlane.R_FindPlane(TRendererBsp.frontsector.ceilingheight,
+    if frontsector.renderflags and SRF_SLOPECEILING <> 0 then // JVAL: Slopes
+      ceilingplane := TRendererPlane.R_FindPlane(frontsector.ceilingheight,
 {$IF DEFINED(HERETIC)}
-                                  TRendererBsp.frontsector.ceilingpic,
-                                  TRendererBsp.frontsector.lightlevel,
+                                  frontsector.ceilingpic,
+                                  frontsector.lightlevel,
 {$ELSEIF DEFINED(HEXEN)}
-                                  TRendererBsp.frontsector.ceilingpic,
-                                  TRendererBsp.frontsector.lightlevel,
+                                  frontsector.ceilingpic,
+                                  frontsector.lightlevel,
                                   0,
 {$ELSEIF DEFINED(STRIFE)}
-                                  TRendererBsp.frontsector.ceilingpic,
+                                  frontsector.ceilingpic,
                                   ceilinglightlevel,
-                                  TRendererBsp.frontsector.ceiling_xoffs,
-                                  TRendererBsp.frontsector.ceiling_yoffs,
+                                  frontsector.ceiling_xoffs,
+                                  frontsector.ceiling_yoffs,
 {$ELSE}
-                                  R_SectorCeilingFlat(TRendererBsp.frontsector),
+                                  R_SectorCeilingFlat(frontsector),
                                   ceilinglightlevel,
-                                  TRendererBsp.frontsector.ceiling_xoffs,
-                                  TRendererBsp.frontsector.ceiling_yoffs,
+                                  frontsector.ceiling_xoffs,
+                                  frontsector.ceiling_yoffs,
 {$ENDIF}
-                                  TRendererBsp.frontsector.renderflags and not (SRF_RIPPLE_FLOOR or SRF_SLOPEFLOOR),
+                                  frontsector.renderflags and not (SRF_RIPPLE_FLOOR or SRF_SLOPEFLOOR),
                                   false,
-                                  TRendererBsp.frontsector.ceilingangle, // JVAL: 20200221 - Texture angle
-                                  TRendererBsp.frontsector.ceilinganglex,// JVAL: 20201229 - Texture angle rover
-                                  TRendererBsp.frontsector.ceilingangley,// JVAL: 20201229 - Texture angle rover
+                                  frontsector.ceilingangle, // JVAL: 20200221 - Texture angle
+                                  frontsector.ceilinganglex,// JVAL: 20201229 - Texture angle rover
+                                  frontsector.ceilingangley,// JVAL: 20201229 - Texture angle rover
 {$IFNDEF OPENGL}
                                   ceilingslope,
 {$ENDIF}
-                                  TRendererBsp.frontsector.iSectorID)  // JVAL: Slopes
+                                  frontsector.iSectorID)  // JVAL: Slopes
     else
-      ceilingplane := TRendererPlane.R_FindPlane(TRendererBsp.frontsector.ceilingheight,
+      ceilingplane := TRendererPlane.R_FindPlane(frontsector.ceilingheight,
 {$IF DEFINED(HERETIC)}
-                                  TRendererBsp.frontsector.ceilingpic,
-                                  TRendererBsp.frontsector.lightlevel,
+                                  frontsector.ceilingpic,
+                                  frontsector.lightlevel,
 {$ELSEIF DEFINED(HEXEN)}
-                                  TRendererBsp.frontsector.ceilingpic,
-                                  TRendererBsp.frontsector.lightlevel,
+                                  frontsector.ceilingpic,
+                                  frontsector.lightlevel,
                                   0,
 {$ELSEIF DEFINED(STRIFE)}
-                                  TRendererBsp.frontsector.ceilingpic,
+                                  frontsector.ceilingpic,
                                   ceilinglightlevel,
-                                  TRendererBsp.frontsector.ceiling_xoffs,
-                                  TRendererBsp.frontsector.ceiling_yoffs,
+                                  frontsector.ceiling_xoffs,
+                                  frontsector.ceiling_yoffs,
 {$ELSE}
-                                  R_SectorCeilingFlat(TRendererBsp.frontsector),
+                                  R_SectorCeilingFlat(frontsector),
                                   ceilinglightlevel,
-                                  TRendererBsp.frontsector.ceiling_xoffs,
-                                  TRendererBsp.frontsector.ceiling_yoffs,
+                                  frontsector.ceiling_xoffs,
+                                  frontsector.ceiling_yoffs,
 {$ENDIF}
-                                  TRendererBsp.frontsector.renderflags and not (SRF_RIPPLE_FLOOR or SRF_SLOPEFLOOR),
+                                  frontsector.renderflags and not (SRF_RIPPLE_FLOOR or SRF_SLOPEFLOOR),
                                   false,
-                                  TRendererBsp.frontsector.ceilingangle, // JVAL: 20200221 - Texture angle
-                                  TRendererBsp.frontsector.ceilinganglex,// JVAL: 20201229 - Texture angle rover
-                                  TRendererBsp.frontsector.ceilingangley,// JVAL: 20201229 - Texture angle rover
+                                  frontsector.ceilingangle, // JVAL: 20200221 - Texture angle
+                                  frontsector.ceilinganglex,// JVAL: 20201229 - Texture angle rover
+                                  frontsector.ceilingangley,// JVAL: 20201229 - Texture angle rover
 {$IFNDEF OPENGL}
                                   nil,
 {$ENDIF}
@@ -1321,19 +1331,19 @@ begin
     ceilingplane := nil;
 
 {$IFDEF OPENGL}
-  if (TRendererBsp.frontsector = sub.sector) and (TRendererBsp.frontsector.renderflags = 0) and
-     (TRendererBsp.frontsector.floorangle = 0) and (TRendererBsp.frontsector.ceilingangle = 0) then
+  if (frontsector = sub.sector) and (frontsector.renderflags = 0) and
+     (frontsector.floorangle = 0) and (frontsector.ceilingangle = 0) then
   begin
     dummyfloorplane.angle := 0;
     dummyfloorplane.anglex := 0;
     dummyfloorplane.angley := 0;
     // if the sector has bottomtextures, then the floorheight will be set to the
     // highest surounding floorheight
-    if TRendererBsp.frontsector.no_bottomtextures or (floorplane = nil) then
+    if frontsector.no_bottomtextures or (floorplane = nil) then
     begin
-      dummyfloorplane.picnum := TRendererBsp.frontsector.floorpic;
+      dummyfloorplane.picnum := frontsector.floorpic;
 
-      i := TRendererBsp.frontsector.linecount;
+      i := frontsector.linecount;
 
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
       //e6y: this gives a huge speedup on levels with sectors which have many lines
@@ -1343,42 +1353,42 @@ begin
       dummyfloorplane.height := MININT;
       while i > 0 do
 {$ELSE}
-      if TRendererBsp.frontsector.floor_validcount = validcount then
+      if frontsector.floor_validcount = validcount then
 {$ENDIF}
       begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
         dec(i);
-        tmpline := TRendererBsp.frontsector.lines[i];
+        tmpline := frontsector.lines[i];
         if tmpline.backsector <> nil then
-          if tmpline.backsector <> TRendererBsp.frontsector then
+          if tmpline.backsector <> frontsector then
             if tmpline.backsector.floorheight > dummyfloorplane.height then
             begin
               dummyfloorplane.height := tmpline.backsector.floorheight;
               dummyfloorplane.lightlevel := tmpline.backsector.lightlevel;
             end;
         if tmpline.frontsector <> nil then
-          if tmpline.frontsector <> TRendererBsp.frontsector then
+          if tmpline.frontsector <> frontsector then
             if tmpline.frontsector.floorheight > dummyfloorplane.height then
             begin
               dummyfloorplane.height := tmpline.frontsector.floorheight;
               dummyfloorplane.lightlevel := tmpline.frontsector.lightlevel;
             end;
 {$ELSE}
-        dummyfloorplane.height := TRendererBsp.frontsector.highestfloor_height;
-        dummyfloorplane.lightlevel := TRendererBsp.frontsector.highestfloor_lightlevel;
-        dummyfloorplane.picnum := TRendererBsp.frontsector.highestfloor_picnum;
+        dummyfloorplane.height := frontsector.highestfloor_height;
+        dummyfloorplane.lightlevel := frontsector.highestfloor_lightlevel;
+        dummyfloorplane.picnum := frontsector.highestfloor_picnum;
       end
       else
       begin
-        TRendererBsp.frontsector.floor_validcount := validcount;
+        frontsector.floor_validcount := validcount;
         dummyfloorplane.height := MININT;
         while i > 0 do
         begin
           dec(i);
-          tmpline := TRendererBsp.frontsector.lines[i];
+          tmpline := frontsector.lines[i];
           tmpsec := tmpline.backsector;
           if tmpsec <> nil then
-            if tmpsec <> TRendererBsp.frontsector then
+            if tmpsec <> frontsector then
               if tmpsec.floorheight > dummyfloorplane.height then
               begin
                 dummyfloorplane.height := tmpsec.floorheight;
@@ -1387,7 +1397,7 @@ begin
               end;
           tmpsec := tmpline.frontsector;
           if tmpsec <> nil then
-            if tmpsec <> TRendererBsp.frontsector then
+            if tmpsec <> frontsector then
               if tmpsec.floorheight > dummyfloorplane.height then
               begin
                 dummyfloorplane.height := tmpsec.floorheight;
@@ -1396,21 +1406,21 @@ begin
               end;
         end;
         //e6y
-        TRendererBsp.frontsector.highestfloor_height := dummyfloorplane.height;
-        TRendererBsp.frontsector.highestfloor_lightlevel := dummyfloorplane.lightlevel;
-        TRendererBsp.frontsector.highestfloor_picnum := dummyfloorplane.picnum;
+        frontsector.highestfloor_height := dummyfloorplane.height;
+        frontsector.highestfloor_lightlevel := dummyfloorplane.lightlevel;
+        frontsector.highestfloor_picnum := dummyfloorplane.picnum;
 {$ENDIF}
       end;
       if dummyfloorplane.height <> MININT then
         floorplane := @dummyfloorplane;
     end;
     // the same for ceilings. they will be set to the lowest ceilingheight
-    if TRendererBsp.frontsector.no_toptextures or (ceilingplane = nil) then
+    if frontsector.no_toptextures or (ceilingplane = nil) then
     begin
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-      dummyfloorplane.picnum := TRendererBsp.frontsector.ceilingpic;
+      dummyfloorplane.picnum := frontsector.ceilingpic;
 {$ENDIF}
-      i := TRendererBsp.frontsector.linecount;
+      i := frontsector.linecount;
 
       //e6y: this gives a huge speedup on levels with sectors which have many lines
       dummyceilingplane.angle := 0;
@@ -1421,42 +1431,42 @@ begin
       dummyceilingplane.height := MAXINT;
       while i > 0 do
 {$ELSE}
-      if TRendererBsp.frontsector.ceil_validcount = validcount then
+      if frontsector.ceil_validcount = validcount then
 {$ENDIF}
       begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
         dec(i);
-        tmpline := TRendererBsp.frontsector.lines[i];
+        tmpline := frontsector.lines[i];
         if tmpline.backsector <> nil then
-          if tmpline.backsector <> TRendererBsp.frontsector then
+          if tmpline.backsector <> frontsector then
             if tmpline.backsector.ceilingheight < dummyceilingplane.height then
             begin
               dummyceilingplane.height := tmpline.backsector.ceilingheight;
               dummyceilingplane.lightlevel := tmpline.backsector.lightlevel;
             end;
         if tmpline.frontsector <> nil then
-          if tmpline.frontsector <> TRendererBsp.frontsector then
+          if tmpline.frontsector <> frontsector then
             if tmpline.frontsector.ceilingheight < dummyceilingplane.height then
             begin
               dummyceilingplane.height := tmpline.frontsector.ceilingheight;
               dummyceilingplane.lightlevel := tmpline.frontsector.lightlevel;
             end;
 {$ELSE}
-        dummyceilingplane.height := TRendererBsp.frontsector.lowestceil_height;
-        dummyceilingplane.lightlevel := TRendererBsp.frontsector.lowestceil_lightlevel;
-        dummyceilingplane.picnum := TRendererBsp.frontsector.lowestceil_picnum;
+        dummyceilingplane.height := frontsector.lowestceil_height;
+        dummyceilingplane.lightlevel := frontsector.lowestceil_lightlevel;
+        dummyceilingplane.picnum := frontsector.lowestceil_picnum;
       end
       else
       begin
-        TRendererBsp.frontsector.ceil_validcount := validcount;
+        frontsector.ceil_validcount := validcount;
         dummyceilingplane.height := MAXINT;
         while i > 0 do
         begin
           dec(i);
-          tmpline := TRendererBsp.frontsector.lines[i];
+          tmpline := frontsector.lines[i];
           tmpsec := tmpline.backsector;
           if tmpsec <> nil then
-            if tmpsec <> TRendererBsp.frontsector then
+            if tmpsec <> frontsector then
               if tmpsec.ceilingheight < dummyceilingplane.height then
               begin
                 dummyceilingplane.height := tmpsec.ceilingheight;
@@ -1465,7 +1475,7 @@ begin
               end;
           tmpsec := tmpline.frontsector;
           if tmpsec <> nil then
-            if tmpsec <> TRendererBsp.frontsector then
+            if tmpsec <> frontsector then
               if tmpsec.ceilingheight < dummyceilingplane.height then
               begin
                 dummyceilingplane.height := tmpsec.ceilingheight;
@@ -1474,9 +1484,9 @@ begin
               end;
         end;
         //e6y
-        TRendererBsp.frontsector.lowestceil_height := dummyceilingplane.height;
-        TRendererBsp.frontsector.lowestceil_lightlevel := dummyceilingplane.lightlevel;
-        TRendererBsp.frontsector.lowestceil_picnum := dummyceilingplane.picnum;
+        frontsector.lowestceil_height := dummyceilingplane.height;
+        frontsector.lowestceil_lightlevel := dummyceilingplane.lightlevel;
+        frontsector.lowestceil_picnum := dummyceilingplane.picnum;
 {$ENDIF}
       end;
       if dummyceilingplane.height <> MAXINT then
@@ -1486,7 +1496,7 @@ begin
 {$ENDIF}
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
 
-  TRendererThings.R_AddSprites(TRendererBsp.frontsector);
+  TRendererThings.R_AddSprites(frontsector);
 
 {$ELSE}
   TRendererThings.R_AddSprites(sub.sector); //jff 9/11/98 passing frontsector here was
@@ -1501,7 +1511,7 @@ begin
     begin
 {$IFDEF OPENGL}
       if not polySeg^.miniseg then
-        TGlRenderRoutines.gld_AddWall(polySeg^, true, TRendererBsp.frontsector);
+        TGlRenderRoutines.gld_AddWall(polySeg^, true, frontsector);
 {$ELSE}
       if not polySeg^.miniseg then
         R_AddLine(polySeg^);
@@ -1604,11 +1614,11 @@ begin
 
   // Decide which side the view point is on.
 
-  if TRendererMain.R_PointOnSide(TRendererMain.viewx, TRendererMain.viewy, bsp) then
+  if TRendererMain.R_PointOnSide(viewx, viewy, bsp) then
   begin
 {$ELSE}
     // Decide which side the view point is on.
-    if TRendererMain.R_PointOnSide(TRendererMain.viewx, TRendererMain.viewy, bsp) then
+    if TRendererMain.R_PointOnSide(viewx, viewy, bsp) then
       side := 1
     else
       side := 0;
@@ -1651,3 +1661,4 @@ begin
 end;
 
 end.
+

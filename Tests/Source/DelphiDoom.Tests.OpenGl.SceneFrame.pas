@@ -199,12 +199,12 @@ begin
   end;
 
   // Player coordinates
-  GOldCameraX := -TRendererMain.viewx / MAP_SCALE;
-  GOldCameraY := TRendererMain.viewy / MAP_SCALE;
-  GOldCameraZ := TRendererMain.viewz / MAP_SCALE;
+  GOldCameraX := -viewx / MAP_SCALE;
+  GOldCameraY := viewy / MAP_SCALE;
+  GOldCameraZ := viewz / MAP_SCALE;
 
-  GOldYaw := 270.0 - (TRendererMain.viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
-  GOldInvYaw := -90.0 + (TRendererMain.viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
+  GOldYaw := 270.0 - (viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
+  GOldInvYaw := -90.0 + (viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
 
   glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT or GL_STENCIL_BUFFER_BIT);
 
@@ -433,10 +433,10 @@ begin
   viewwindowy := AState.ViewWindowY;
   viewwidth := AState.ViewWidth;
   viewheight := AState.ViewHeight;
-  TRendererMain.viewx := AState.ViewX;
-  TRendererMain.viewy := AState.ViewY;
-  TRendererMain.viewz := AState.ViewZ;
-  TRendererMain.viewangle := AState.ViewAngle;
+  viewx := AState.ViewX;
+  viewy := AState.ViewY;
+  viewz := AState.ViewZ;
+  viewangle := AState.ViewAngle;
   monitor_relative_aspect := AState.Aspect;
   gl_nearclip := AState.NearClip;
   zaxisshift := AState.ZAxisShift;

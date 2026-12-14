@@ -70,8 +70,8 @@ uses
 //==============================================================================
 class function TClipperUtils.R_MakeClipperPoint(AVertex: Pvertex_t): TIntPoint;
 begin
-  result.X := (AVertex.x - TRendererMain.viewx) div POINTUNIT;
-  result.Y := (AVertex.y - TRendererMain.viewy) div POINTUNIT;
+  result.X := (AVertex.x - viewx) div POINTUNIT;
+  result.Y := (AVertex.y - viewy) div POINTUNIT;
 end;
 
 //==============================================================================
@@ -81,8 +81,8 @@ end;
 //==============================================================================
 class function TClipperUtils.R_MakeClipperPoint(const AX, AY: fixed_t): TIntPoint;
 begin
-  result.X := (AX  - TRendererMain.viewx) div POINTUNIT;
-  result.Y := (AY  - TRendererMain.viewy) div POINTUNIT;
+  result.X := (AX  - viewx) div POINTUNIT;
+  result.Y := (AY  - viewy) div POINTUNIT;
 end;
 
 end.

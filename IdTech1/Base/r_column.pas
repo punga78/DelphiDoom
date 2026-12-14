@@ -41,35 +41,10 @@ uses
 //
 //==============================================================================
 
-var
-//
-// R_DrawColumn
-// Source is the top of the column to scale.
-//
-  dc_colormap: PByteArray;
-  dc_colormap32: PLongWordArray;
-  dc_lightlevel: fixed_t;
-  dc_llindex: integer;
-  dc_fog: boolean;  // JVAL: Mars fog sectors
-  dc_fog2: boolean;  // JVAL: Mars fog sectors
-
-  dc_iscale: fixed_t;
-  dc_texturemid: fixed_t;
-  dc_x: integer;
-  dc_yl: integer;
-  dc_yh: integer;
-  dc_mod: integer; // JVAL for hi resolution
-  dc_texturemod: integer; // JVAL for external textures
-  dc_texturefactorbits: integer; // JVAL for hi resolution
-  dc_palcolor: LongWord;
-  dc_alpha: fixed_t;
-
 const
   MAXTEXTUREFACTORBITS = 3; // JVAL: Allow hi resolution textures x 8
 
 var
-// first pixel in a column (possibly virtual)
-  dc_source: PByteArray;
 // JVAL for hi resolution
   dc_source32: PLongWordArray;
 
@@ -81,6 +56,30 @@ type
   ///   registers in its registers: Tools\Verifica\247)
   /// </summary>
   TRendererColumnDrawers = class sealed
+  public
+    class var
+      //
+      // R_DrawColumn
+      // Source is the top of the column to scale.
+      //
+      dc_colormap: PByteArray;
+      dc_colormap32: PLongWordArray;
+      dc_lightlevel: fixed_t;
+      dc_llindex: integer;
+      dc_fog: boolean;  // JVAL: Mars fog sectors
+      dc_fog2: boolean;  // JVAL: Mars fog sectors
+      dc_iscale: fixed_t;
+      dc_texturemid: fixed_t;
+      dc_x: integer;
+      dc_yl: integer;
+      dc_yh: integer;
+      dc_mod: integer; // JVAL for hi resolution
+      dc_texturemod: integer; // JVAL for external textures
+      dc_texturefactorbits: integer; // JVAL for hi resolution
+      dc_palcolor: LongWord;
+      dc_alpha: fixed_t;
+      // first pixel in a column (possibly virtual)
+      dc_source: PByteArray;
   public
     class procedure DrawLowest; static;
     class procedure DrawLow; static;
@@ -126,7 +125,7 @@ begin
 
   dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
 
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * dc_iscale;
+  frac := dc_texturemid + (dc_yl - centery) * dc_iscale;
   fracstep := 3 * dc_iscale;
   swidth := SCREENWIDTH;
 
@@ -181,7 +180,7 @@ begin
 
   dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
 
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * dc_iscale;
+  frac := dc_texturemid + (dc_yl - centery) * dc_iscale;
   fracstep := 3 * dc_iscale;
   swidth := SCREENWIDTH;
 
@@ -241,7 +240,7 @@ begin
   // Determine scaling,
   //  which is the only mapping to be done.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - centery) * fracstep;
   fraclimit := frac + count * fracstep;
   fraclimit2 := frac + (count - 16) * fracstep;
   swidth := SCREENWIDTH;
@@ -369,7 +368,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - centery) * fracstep;
 
   if dc_texturefactorbits > 0 then
   begin
@@ -504,7 +503,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - centery) * fracstep;
 
   if dc_texturefactorbits > 0 then
   begin
@@ -541,4 +540,3 @@ begin
 end;
 
 end.
-

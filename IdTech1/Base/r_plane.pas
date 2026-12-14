@@ -406,7 +406,7 @@ begin
   if y >= viewheight then
     exit;
 
-  if y = TRendererMain.centery then
+  if y = centery then
     exit;
 
   if checkfake3dspanpresent then
@@ -419,12 +419,12 @@ begin
     cacheddistance[y] := TEngineFixedRoutines.FixedMul(planeheight, yslope[y]);
     distance := cacheddistance[y];
 {$IFDEF CPUX86}
-    slope := (planeheight / abs(TRendererMain.centery - y)) * TRendererMain.planerelativeaspect;
-    ds_xstep := round(TRendererMain.dviewsin * slope);
-    ds_ystep := round(TRendererMain.dviewcos * slope);
+    slope := (planeheight / abs(centery - y)) * planerelativeaspect;
+    ds_xstep := round(dviewsin * slope);
+    ds_ystep := round(dviewcos * slope);
 {$ELSE}
     // the same numbers as the 32 bit FPU (issue #40)
-    TRendererX87.PlaneSteps(planeheight, abs(TRendererMain.centery - y), TRendererMain.planerelativeaspect, TRendererMain.dviewsin, TRendererMain.dviewcos,
+    TRendererX87.PlaneSteps(planeheight, abs(centery - y), planerelativeaspect, dviewsin, dviewcos,
       ds_xstep, ds_ystep);
 {$ENDIF}
 
@@ -439,25 +439,25 @@ begin
   end;
 
 {$IF DEFINED(HERETIC)}
-  ds_xfrac :=  TRendererMain.viewx + TEngineFixedRoutines.FixedMul(TRendererMain.viewcos, distance) + (x1 - TRendererMain.centerx) * ds_xstep;
-  ds_yfrac := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(TRendererMain.viewsin, distance) + (x1 - TRendererMain.centerx) * ds_ystep;
+  ds_xfrac :=  viewx + TEngineFixedRoutines.FixedMul(viewcos, distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -viewy - TEngineFixedRoutines.FixedMul(viewsin, distance) + (x1 - centerx) * ds_ystep;
 {$ELSEIF DEFINED(HEXEN)}
-  ds_xfrac :=  TRendererMain.viewx + TEngineFixedRoutines.FixedMul(TRendererMain.viewcos, distance) + ds_xoffset + (x1 - TRendererMain.centerx) * ds_xstep;
-  ds_yfrac := -TRendererMain.viewy - TEngineFixedRoutines.FixedMul(TRendererMain.viewsin, distance) + ds_yoffset + (x1 - TRendererMain.centerx) * ds_ystep;
+  ds_xfrac :=  viewx + TEngineFixedRoutines.FixedMul(viewcos, distance) + ds_xoffset + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -viewy - TEngineFixedRoutines.FixedMul(viewsin, distance) + ds_yoffset + (x1 - centerx) * ds_ystep;
 {$ELSE}
-  ds_xfrac :=  TRendererMain.viewx + xoffs + TEngineFixedRoutines.FixedMul(TRendererMain.viewcos, distance) + (x1 - TRendererMain.centerx) * ds_xstep;
-  ds_yfrac := -TRendererMain.viewy + yoffs - TEngineFixedRoutines.FixedMul(TRendererMain.viewsin, distance) + (x1 - TRendererMain.centerx) * ds_ystep;
+  ds_xfrac :=  viewx + xoffs + TEngineFixedRoutines.FixedMul(viewcos, distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -viewy + yoffs - TEngineFixedRoutines.FixedMul(viewsin, distance) + (x1 - centerx) * ds_ystep;
 {$ENDIF}
 
-  if TRendererMain.fixedcolormap <> nil then
+  if fixedcolormap <> nil then
   begin
-    ds_colormap := TRendererMain.fixedcolormap;
+    TRendererSpanDrawers.ds_colormap := fixedcolormap;
     if videomode = vm32bit then
     begin
-      if TRendererMain.fixedcolormapnum = INVERSECOLORMAP then
-        ds_lightlevel := -1  // Negative value -> Use colormaps
+      if fixedcolormapnum = INVERSECOLORMAP then
+        TRendererSpan32Drawers.ds_lightlevel := -1  // Negative value -> Use colormaps
       else
-        ds_lightlevel := TRendererMain.R_GetColormapLightLevel(ds_colormap);
+        TRendererSpan32Drawers.ds_lightlevel := TRendererMain.R_GetColormapLightLevel(TRendererSpanDrawers.ds_colormap);
     end;
   end
   else
@@ -467,35 +467,35 @@ begin
     if index >= MAXLIGHTZ then
       index := MAXLIGHTZ - 1;
 
-    ds_colormap := planezlight[index];
+    TRendererSpanDrawers.ds_colormap := planezlight[index];
     if videomode = vm32bit then
     begin
       if not forcecolormaps then
       begin
          ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
-        ds_lightlevel := TRendererMain.zlightlevels[ds_llzindex, ncolornum];
+        TRendererSpan32Drawers.ds_lightlevel := zlightlevels[TRendererSpan32Drawers.ds_llzindex, ncolornum];
       end
       else
       begin
-        ds_lightlevel := TRendererMain.R_GetColormapLightLevel(ds_colormap);
+        TRendererSpan32Drawers.ds_lightlevel := TRendererMain.R_GetColormapLightLevel(TRendererSpanDrawers.ds_colormap);
       end;
     end;
   end;
 
-  ds_y := y;
-  ds_x1 := x1;
-  ds_x2 := x2;
+  TRendererSpanDrawers.ds_y := y;
+  TRendererSpanDrawers.ds_x1 := x1;
+  TRendererSpanDrawers.ds_x2 := x2;
 
   // high or low detail
-  TRendererMain.spanfunc();
+  spanfunc;
 
   // JVAL: 3d Floors
   if depthbufferactive then
   begin
 {$IFDEF CPUX86}
-    db_distance := Round(FRACUNIT / (planeheight / abs(TRendererMain.centery - y)) * FRACUNIT);
+    db_distance := Round(FRACUNIT / (planeheight / abs(centery - y)) * FRACUNIT);
 {$ELSE}
-    db_distance := TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(TRendererMain.centery - y));
+    db_distance := TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(centery - y));
 {$ENDIF}
     spandepthbufferproc;
   end;
@@ -526,7 +526,7 @@ begin
   if y >= viewheight then
     exit;
 
-  if y = TRendererMain.centery then
+  if y = centery then
     exit;
 
   if checkfake3dspanpresent then
@@ -535,58 +535,58 @@ begin
 
   distance := TEngineFixedRoutines.FixedMul(planeheight, yslope[y]);
 
-  if y < TRendererMain.centery then
-    dy := TRendererMain.centery - y
+  if y < centery then
+    dy := centery - y
   else
-    dy := y - TRendererMain.centery;
+    dy := y - centery;
 
 {$IFDEF CPUX86}
-  slope := (planeheight / dy) * TRendererMain.planerelativeaspect;
+  slope := (planeheight / dy) * planerelativeaspect;
 
-  pviewsin := ds_viewsine;
-  pviewcos := ds_viewcosine;
+  pviewsin := TRendererSpanDrawers.ds_viewsine;
+  pviewcos := TRendererSpanDrawers.ds_viewcosine;
 
   ds_xstep := round(pviewsin * slope);
   ds_ystep := round(pviewcos * slope);
 
 {$IF DEFINED(HERETIC)}
-  ds_xfrac :=  ds_tviewx + round(pviewcos * distance) + (x1 - TRendererMain.centerx) * ds_xstep;
-  ds_yfrac := -ds_tviewy - round(pviewsin * distance) + (x1 - TRendererMain.centerx) * ds_ystep;
+  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + round(pviewcos * distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -TRendererSpanDrawers.ds_tviewy - round(pviewsin * distance) + (x1 - centerx) * ds_ystep;
 {$ELSEIF DEFINED(HEXEN)}
-  ds_xfrac :=  ds_tviewx + round(pviewcos * distance) + ds_xoffset + (x1 - TRendererMain.centerx) * ds_xstep;
-  ds_yfrac := -ds_tviewy - round(pviewsin * distance) + ds_yoffset + (x1 - TRendererMain.centerx) * ds_ystep;
+  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + round(pviewcos * distance) + ds_xoffset + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -TRendererSpanDrawers.ds_tviewy - round(pviewsin * distance) + ds_yoffset + (x1 - centerx) * ds_ystep;
 {$ELSE}
-  ds_xfrac :=  ds_tviewx + xoffs + round(pviewcos * distance) + (x1 - TRendererMain.centerx) * ds_xstep;
-  ds_yfrac := -ds_tviewy + yoffs - round(pviewsin * distance) + (x1 - TRendererMain.centerx) * ds_ystep;
+  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + xoffs + round(pviewcos * distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -TRendererSpanDrawers.ds_tviewy + yoffs - round(pviewsin * distance) + (x1 - centerx) * ds_ystep;
 {$ENDIF}
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40); dy is a whole number of rows
-  pviewsin := ds_viewsine;
-  pviewcos := ds_viewcosine;
-  TRendererX87.PlaneSteps(planeheight, abs(TRendererMain.centery - y), TRendererMain.planerelativeaspect, pviewsin, pviewcos,
+  pviewsin := TRendererSpanDrawers.ds_viewsine;
+  pviewcos := TRendererSpanDrawers.ds_viewcosine;
+  TRendererX87.PlaneSteps(planeheight, abs(centery - y), planerelativeaspect, pviewsin, pviewcos,
     ds_xstep, ds_ystep);
 
 {$IF DEFINED(HERETIC)}
-  ds_xfrac :=  ds_tviewx + TX87Double.RoundProduct(pviewcos, distance) + (x1 - TRendererMain.centerx) * ds_xstep;
-  ds_yfrac := -ds_tviewy - TX87Double.RoundProduct(pviewsin, distance) + (x1 - TRendererMain.centerx) * ds_ystep;
+  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + TX87Double.RoundProduct(pviewcos, distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -TRendererSpanDrawers.ds_tviewy - TX87Double.RoundProduct(pviewsin, distance) + (x1 - centerx) * ds_ystep;
 {$ELSEIF DEFINED(HEXEN)}
-  ds_xfrac :=  ds_tviewx + TX87Double.RoundProduct(pviewcos, distance) + ds_xoffset + (x1 - TRendererMain.centerx) * ds_xstep;
-  ds_yfrac := -ds_tviewy - TX87Double.RoundProduct(pviewsin, distance) + ds_yoffset + (x1 - TRendererMain.centerx) * ds_ystep;
+  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + TX87Double.RoundProduct(pviewcos, distance) + ds_xoffset + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -TRendererSpanDrawers.ds_tviewy - TX87Double.RoundProduct(pviewsin, distance) + ds_yoffset + (x1 - centerx) * ds_ystep;
 {$ELSE}
-  ds_xfrac :=  ds_tviewx + xoffs + TX87Double.RoundProduct(pviewcos, distance) + (x1 - TRendererMain.centerx) * ds_xstep;
-  ds_yfrac := -ds_tviewy + yoffs - TX87Double.RoundProduct(pviewsin, distance) + (x1 - TRendererMain.centerx) * ds_ystep;
+  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + xoffs + TX87Double.RoundProduct(pviewcos, distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -TRendererSpanDrawers.ds_tviewy + yoffs - TX87Double.RoundProduct(pviewsin, distance) + (x1 - centerx) * ds_ystep;
 {$ENDIF}
 {$ENDIF}
 
-  if TRendererMain.fixedcolormap <> nil then
+  if fixedcolormap <> nil then
   begin
-    ds_colormap := TRendererMain.fixedcolormap;
+    TRendererSpanDrawers.ds_colormap := fixedcolormap;
     if videomode = vm32bit then
     begin
-      if TRendererMain.fixedcolormapnum = INVERSECOLORMAP then
-        ds_lightlevel := -1  // Negative value -> Use colormaps
+      if fixedcolormapnum = INVERSECOLORMAP then
+        TRendererSpan32Drawers.ds_lightlevel := -1  // Negative value -> Use colormaps
       else
-        ds_lightlevel := TRendererMain.R_GetColormapLightLevel(ds_colormap);
+        TRendererSpan32Drawers.ds_lightlevel := TRendererMain.R_GetColormapLightLevel(TRendererSpanDrawers.ds_colormap);
     end;
   end
   else
@@ -596,35 +596,35 @@ begin
     if index >= MAXLIGHTZ then
       index := MAXLIGHTZ - 1;
 
-    ds_colormap := planezlight[index];
+    TRendererSpanDrawers.ds_colormap := planezlight[index];
     if videomode = vm32bit then
     begin
       if not forcecolormaps then
       begin
          ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
-        ds_lightlevel := TRendererMain.zlightlevels[ds_llzindex, ncolornum];
+        TRendererSpan32Drawers.ds_lightlevel := zlightlevels[TRendererSpan32Drawers.ds_llzindex, ncolornum];
       end
       else
       begin
-        ds_lightlevel := TRendererMain.R_GetColormapLightLevel(ds_colormap);
+        TRendererSpan32Drawers.ds_lightlevel := TRendererMain.R_GetColormapLightLevel(TRendererSpanDrawers.ds_colormap);
       end;
     end;
   end;
 
-  ds_y := y;
-  ds_x1 := x1;
-  ds_x2 := x2;
+  TRendererSpanDrawers.ds_y := y;
+  TRendererSpanDrawers.ds_x1 := x1;
+  TRendererSpanDrawers.ds_x2 := x2;
 
   // high or low detail
-  TRendererMain.spanfunc();
+  spanfunc;
 
   // JVAL: 3d Floors
   if depthbufferactive then
   begin
 {$IFDEF CPUX86}
-    db_distance := Round(FRACUNIT / (planeheight / abs(TRendererMain.centery - y)) * FRACUNIT);
+    db_distance := Round(FRACUNIT / (planeheight / abs(centery - y)) * FRACUNIT);
 {$ELSE}
-    db_distance := TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(TRendererMain.centery - y));
+    db_distance := TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(centery - y));
 {$ENDIF}
     spandepthbufferproc;
   end;
@@ -1331,49 +1331,49 @@ begin
   begin
 {$IFDEF HEXEN}
     if videomode = vm8bit then
-      dc_iscale := (FRACUNIT * 200 * 61 div 50) div viewheight
+      TRendererColumnDrawers.dc_iscale := (FRACUNIT * 200 * 61 div 50) div viewheight
     else
-      dc_iscale := (FRACUNIT * 256 * 61 div 50) div viewheight;
+      TRendererColumnDrawers.dc_iscale := (FRACUNIT * 256 * 61 div 50) div viewheight;
 {$ELSE}
     TRendererFixedColumns.R_DisableFixedColumn;
 {$ENDIF}
 
 {$IFDEF HEXEN}
-    dc_texturemid := skytexturemid;
+    TRendererColumnDrawers.dc_texturemid := skytexturemid;
 {$ELSE}
-    if zaxisshift and (TRendererMain.viewangleoffset = 0) then
-      dc_iscale := FRACUNIT * 93 div viewheight // JVAL adjust z axis shift also
+    if zaxisshift and (viewangleoffset = 0) then
+      TRendererColumnDrawers.dc_iscale := FRACUNIT * 93 div viewheight // JVAL adjust z axis shift also
     else
-      dc_iscale := FRACUNIT * 200 div viewheight;
+      TRendererColumnDrawers.dc_iscale := FRACUNIT * 200 div viewheight;
 {$ENDIF}
 
 {$IF DEFINED(HERETIC)}
-    dc_texturemid := skytexturemid;
+    TRendererColumnDrawers.dc_texturemid := skytexturemid;
     if optimizedcolumnrendering then
     begin
       if videomode = vm32bit then
       begin
         for x := pl.minx to pl.maxx do
         begin
-          dc_yl := pl.top[x];
-          if dc_yl < viewheight then
+          TRendererColumnDrawers.dc_yl := pl.top[x];
+          if TRendererColumnDrawers.dc_yl < viewheight then
           begin
-            dc_yh := pl.bottom[x];
+            TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
-            if dc_yl <= dc_yh then
+            if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
             begin
-              angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT;
+              angle := (viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
               if detaillevel = DL_NORMAL then
               begin
-                dc_texturemod := 0;
-                dc_mod := 0;
+                TRendererColumnDrawers.dc_texturemod := 0;
+                TRendererColumnDrawers.dc_mod := 0;
               end
               else
               begin
-                dc_texturemod := (((TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
-                dc_mod := dc_texturemod;
+                TRendererColumnDrawers.dc_texturemod := (((viewangle + xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
+                TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod;
               end;
-              dc_x := x;
+              TRendererColumnDrawers.dc_x := x;
               TRendererCacheWalls.R_ReadDC32Cache(skytexture, angle);
             // JVAL
             //  Store columns to buffer
@@ -1387,16 +1387,16 @@ begin
       begin
         for x := pl.minx to pl.maxx do
         begin
-          dc_yl := pl.top[x];
-          if dc_yl < viewheight then
+          TRendererColumnDrawers.dc_yl := pl.top[x];
+          if TRendererColumnDrawers.dc_yl < viewheight then
           begin
-            dc_yh := pl.bottom[x];
+            TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
-            if dc_yl <= dc_yh then
+            if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
             begin
-              angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT;
-              dc_x := x;
-              dc_source := TRendererData.R_GetColumn(skytexture, angle);
+              angle := (viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
+              TRendererColumnDrawers.dc_x := x;
+              TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(skytexture, angle);
               // JVAL
               //  Store columns to buffer
               TRendererBatchSky.R_StoreSkyColumn8;
@@ -1415,32 +1415,32 @@ begin
       offset := Sky1ColumnOffset * 64;
       offset2 := Sky2ColumnOffset * 64;
 {$ELSEIF DEFINED(STRIFE)}
-    dc_texturemid := skytexturemid;
+    TRendererColumnDrawers.dc_texturemid := skytexturemid;
     if optimizedcolumnrendering then
     begin
       if videomode = vm32bit then
       begin
         for x := pl.minx to pl.maxx do
         begin
-          dc_yl := pl.top[x];
-          if dc_yl < viewheight then
+          TRendererColumnDrawers.dc_yl := pl.top[x];
+          if TRendererColumnDrawers.dc_yl < viewheight then
           begin
-            dc_yh := pl.bottom[x];
+            TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
-            if dc_yl <= dc_yh then
+            if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
             begin
-              angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT;
+              angle := (viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
               if detaillevel = DL_NORMAL then
               begin
-                dc_texturemod := 0;
-                dc_mod := 0;
+                TRendererColumnDrawers.dc_texturemod := 0;
+                TRendererColumnDrawers.dc_mod := 0;
               end
               else
               begin
-                dc_texturemod := (((TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
-                dc_mod := dc_texturemod;
+                TRendererColumnDrawers.dc_texturemod := (((viewangle + xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
+                TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod;
               end;
-              dc_x := x;
+              TRendererColumnDrawers.dc_x := x;
               TRendererCacheWalls.R_ReadDC32Cache(skytexture, angle);
               // JVAL
               //  Store columns to buffer
@@ -1454,16 +1454,16 @@ begin
       begin
         for x := pl.minx to pl.maxx do
         begin
-          dc_yl := pl.top[x];
-          if dc_yl < viewheight then
+          TRendererColumnDrawers.dc_yl := pl.top[x];
+          if TRendererColumnDrawers.dc_yl < viewheight then
           begin
-            dc_yh := pl.bottom[x];
+            TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
-            if dc_yl <= dc_yh then
+            if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
             begin
-              angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT;
-              dc_x := x;
-              dc_source := TRendererData.R_GetColumn(skytexture, angle);
+              angle := (viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
+              TRendererColumnDrawers.dc_x := x;
+              TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(skytexture, angle);
               // JVAL
               //  Store columns to buffer
               TRendererBatchSky.R_StoreSkyColumn8;
@@ -1494,14 +1494,14 @@ begin
       deltaangle := s.textureoffset;
 
       // Vertical offset allows careful sky positioning.
-      dc_texturemid := skytexturemid + s.rowoffset;// - 28 * FRACUNIT;
+      TRendererColumnDrawers.dc_texturemid := skytexturemid + s.rowoffset;// - 28 * FRACUNIT;
 
       flip := l.special = 271;
     end
     else
     begin
       skytexture1 := skytexture;
-      dc_texturemid := skytexturemid;
+      TRendererColumnDrawers.dc_texturemid := skytexturemid;
       deltaangle := 0;
       flip := false;
     end;
@@ -1512,31 +1512,31 @@ begin
       begin
         for x := pl.minx to pl.maxx do
         begin
-          dc_yl := pl.top[x];
-          if dc_yl < viewheight then
+          TRendererColumnDrawers.dc_yl := pl.top[x];
+          if TRendererColumnDrawers.dc_yl < viewheight then
           begin
-            dc_yh := pl.bottom[x];
+            TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
-            if dc_yl <= dc_yh then
+            if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
             begin
               if flip then
-                angle := (ANGLE_MAX - deltaangle - TRendererMain.viewangle - TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT
+                angle := (ANGLE_MAX - deltaangle - viewangle - xtoviewangle[x]) div ANGLETOSKYUNIT
               else
-                angle := (deltaangle + TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT;
+                angle := (deltaangle + viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
               if detaillevel = DL_NORMAL then
               begin
-                dc_texturemod := 0;
-                dc_mod := 0;
+                TRendererColumnDrawers.dc_texturemod := 0;
+                TRendererColumnDrawers.dc_mod := 0;
               end
               else
               begin
                 if flip then
-                  dc_texturemod := (((ANGLE_MAX - deltaangle - TRendererMain.viewangle - TRendererMain.xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT
+                  TRendererColumnDrawers.dc_texturemod := (((ANGLE_MAX - deltaangle - viewangle - xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT
                 else
-                  dc_texturemod := (((deltaangle + TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
-                dc_mod := dc_texturemod;
+                  TRendererColumnDrawers.dc_texturemod := (((deltaangle + viewangle + xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
+                TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod;
               end;
-              dc_x := x;
+              TRendererColumnDrawers.dc_x := x;
               TRendererCacheWalls.R_ReadDC32Cache(skytexture1, angle);
               // JVAL
               //  Store columns to buffer
@@ -1550,19 +1550,19 @@ begin
       begin
         for x := pl.minx to pl.maxx do
         begin
-          dc_yl := pl.top[x];
-          if dc_yl < viewheight then
+          TRendererColumnDrawers.dc_yl := pl.top[x];
+          if TRendererColumnDrawers.dc_yl < viewheight then
           begin
-            dc_yh := pl.bottom[x];
+            TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
-            if dc_yl <= dc_yh then
+            if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
             begin
               if flip then
-                angle := (ANGLE_MAX - deltaangle - TRendererMain.viewangle - TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT
+                angle := (ANGLE_MAX - deltaangle - viewangle - xtoviewangle[x]) div ANGLETOSKYUNIT
               else
-                angle := (deltaangle + TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT;
-              dc_x := x;
-              dc_source := TRendererData.R_GetColumn(skytexture1, angle);
+                angle := (deltaangle + viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
+              TRendererColumnDrawers.dc_x := x;
+              TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(skytexture1, angle);
               // JVAL
               //  Store columns to buffer
               TRendererBatchSky.R_StoreSkyColumn8;
@@ -1577,30 +1577,30 @@ begin
 {$ENDIF}
       for x := pl.minx to pl.maxx do
       begin
-        dc_yl := pl.top[x];
-        if dc_yl < viewheight then
+        TRendererColumnDrawers.dc_yl := pl.top[x];
+        if TRendererColumnDrawers.dc_yl < viewheight then
         begin
-          dc_yh := pl.bottom[x];
+          TRendererColumnDrawers.dc_yh := pl.bottom[x];
 {$IFNDEF HEXEN}
 
 {$ENDIF}
-          if dc_yl <= dc_yh then
+          if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
           begin
 {$IF DEFINED(DOOM)}
             if flip then
-              angle := (ANGLE_MAX - deltaangle - TRendererMain.viewangle - TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT
+              angle := (ANGLE_MAX - deltaangle - viewangle - xtoviewangle[x]) div ANGLETOSKYUNIT
             else
-              angle := (deltaangle + TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT;
+              angle := (deltaangle + viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
             if detaillevel <= DL_NORMAL then
 {$ELSEIF DEFINED(HEXEN)}
-            angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x] + offset) div ANGLETOSKYUNIT;
-            dc_texturemod := 0;
-            dc_mod := 0;
-            dc_x := x;
+            angle := (viewangle + xtoviewangle[x] + offset) div ANGLETOSKYUNIT;
+            TRendererColumnDrawers.dc_texturemod := 0;
+            TRendererColumnDrawers.dc_mod := 0;
+            TRendererColumnDrawers.dc_x := x;
             TRendererData.R_GetDCs(SkyTexture, angle);
             if videomode = vm32bit then
 {$ELSE}
-            angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) div ANGLETOSKYUNIT;
+            angle := (viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
             if detaillevel <= DL_NORMAL then
 {$ENDIF}
             begin
@@ -1608,32 +1608,32 @@ begin
               sksize := dc_columnsize;
               TDelphiRoutines.memcpy(@tempsource, dc_source32, (dc_columnsize + 1) * 4)
 {$ELSE}
-              dc_texturemod := 0;
-              dc_mod := 0;
+              TRendererColumnDrawers.dc_texturemod := 0;
+              TRendererColumnDrawers.dc_mod := 0;
 {$ENDIF}
             end
             else
             begin
 {$IF DEFINED(DOOM)}
               if flip then
-                dc_texturemod := (((ANGLE_MAX - deltaangle - deltaangle - TRendererMain.viewangle - TRendererMain.xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT
+                TRendererColumnDrawers.dc_texturemod := (((ANGLE_MAX - deltaangle - deltaangle - viewangle - xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT
               else
-                dc_texturemod := (((deltaangle + deltaangle + TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
+                TRendererColumnDrawers.dc_texturemod := (((deltaangle + deltaangle + viewangle + xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
 {$ELSEIF DEFINED(HEXEN)}
               sksize := 200;
-              TDelphiRoutines.memcpy(@tempsource, dc_source, 200);
+              TDelphiRoutines.memcpy(@tempsource, TRendererColumnDrawers.dc_source, 200);
             end;
 
-            angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x] + offset2) div ANGLETOSKYUNIT;
+            angle := (viewangle + xtoviewangle[x] + offset2) div ANGLETOSKYUNIT;
             if detaillevel > DL_NORMAL then
             begin
-              dc_texturemod := (((TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
+              TRendererColumnDrawers.dc_texturemod := (((viewangle + xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
 {$ELSE}
-              dc_texturemod := (((TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
+              TRendererColumnDrawers.dc_texturemod := (((viewangle + xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
 {$ENDIF}
-              dc_mod := dc_texturemod;
+              TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod;
             end;
-            dc_x := x;
+            TRendererColumnDrawers.dc_x := x;
 {$IF DEFINED(HERETIC)}
             TRendererData.R_GetDCs(skytexture, angle);
             // Sky is allways drawn full bright,
@@ -1662,10 +1662,10 @@ begin
               for k := 0 to 199 do
               begin
                 if destb^ = 0 then
-                  destb^ := dc_source[k];
+                  destb^ := TRendererColumnDrawers.dc_source[k];
                 inc(destb);
               end;
-              dc_source := @tempsource;
+              TRendererColumnDrawers.dc_source := @tempsource;
             end;
 
 {$ELSEIF DEFINED(STRIFE)}
@@ -1685,7 +1685,7 @@ begin
             // JVAL
             //  call skycolfunc(), not colfunc(), does not use colormaps!
 {$ENDIF}
-            TRendererMain.skycolfunc();
+            skycolfunc;
           end;
 {$IFDEF HEXEN}
         end;
@@ -1709,25 +1709,25 @@ begin
 
     for x := pl.minx to pl.maxx do
     begin
-      dc_yl := pl.top[x];
-      if dc_yl < viewheight then
+      TRendererColumnDrawers.dc_yl := pl.top[x];
+      if TRendererColumnDrawers.dc_yl < viewheight then
       begin
-        dc_yh := pl.bottom[x];
+        TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
-        if dc_yl <= dc_yh then
+        if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
         begin
-          angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x] + offset) div ANGLETOSKYUNIT;
+          angle := (viewangle + xtoviewangle[x] + offset) div ANGLETOSKYUNIT;
           if detaillevel <= DL_NORMAL then
           begin
-            dc_texturemod := 0;
-            dc_mod := 0;
+            TRendererColumnDrawers.dc_texturemod := 0;
+            TRendererColumnDrawers.dc_mod := 0;
           end
           else
           begin
-            dc_texturemod := (((TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
-            dc_mod := dc_texturemod;
+            TRendererColumnDrawers.dc_texturemod := (((viewangle + xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
+            TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod;
           end;
-          dc_x := x;
+          TRendererColumnDrawers.dc_x := x;
           TRendererData.R_GetDCs(skytex, angle);
           // Sky is always drawn full bright,
           //  i.e. colormaps[0] is used.
@@ -1735,7 +1735,7 @@ begin
           //  by INVUL inverse mapping.
           // JVAL
           //  call skycolfunc(), not colfunc(), does not use colormaps!
-          TRendererMain.skycolfunc();
+          skycolfunc;
 {$ENDIF}
         end;
       end;
@@ -1751,9 +1751,9 @@ begin
   R_CalcPlaneOffsets(pl);
 {$ENDIF}
 
-  planeheightz := pl.height - TRendererMain.viewz;
+  planeheightz := pl.height - viewz;
   planeheight := abs(planeheightz);
-  light := TDelphiRoutines._SHR(pl.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+  light := TDelphiRoutines._SHR(pl.lightlevel, LIGHTSEGSHIFT) + extralight;
 
   if light >= LIGHTLEVELS then
     light := LIGHTLEVELS - 1;
@@ -1763,15 +1763,15 @@ begin
 
   if pl.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
   begin
-    planezlight := @TRendererMain.fog_zlight[light];
-    ds_fog := true;
+    planezlight := @fog_zlight[light];
+    TRendererSpan32Drawers.ds_fog := true;
   end
   else
   begin
-    planezlight := @TRendererMain.zlight[light];
-    ds_fog := false;
+    planezlight := @zlight[light];
+    TRendererSpan32Drawers.ds_fog := false;
   end;
-  ds_llzindex := light;
+  TRendererSpan32Drawers.ds_llzindex := light;
 
   stop := pl.maxx + 1;
 
@@ -1784,37 +1784,37 @@ begin
 
   if pl.renderflags and SRF_RIPPLE <> 0 then
   begin
-    TRendererMain.spanfunc := TRendererMain.ripplespanfunc;
+    spanfunc := ripplespanfunc;
     TRendererRipple.ds_ripple := TRendererRipple.curripple;
-    TRendererMain.spanfuncMT := TRendererMain.ripplespanfuncMT;
+    spanfuncMT := ripplespanfuncMT;
   end
   else
   begin
-    TRendererMain.spanfunc := TRendererMain.basespanfunc;
+    spanfunc := basespanfunc;
     TRendererRipple.ds_ripple := nil;
-    TRendererMain.spanfuncMT := TRendererMain.basespanfuncMT;
+    spanfuncMT := basespanfuncMT;
   end;
 
-  ds_angle := pl.angle;
-  if ds_angle <> 0 then
+  TRendererSpanDrawers.ds_angle := pl.angle;
+  if TRendererSpanDrawers.ds_angle <> 0 then
   begin
-    ds_anglex := pl.anglex;
-    ds_angley := pl.angley;
+    TRendererSpanDrawers.ds_anglex := pl.anglex;
+    TRendererSpanDrawers.ds_angley := pl.angley;
 {$IFDEF CPUX86}
-    ds_sine := sin(-ds_angle * ANGLE_T_TO_RAD);   // JVAL: 20200225 - Texture angle
-    ds_cosine := cos(ds_angle * ANGLE_T_TO_RAD);  // JVAL: 20200225 - Texture angle
-    ds_viewsine := sin((TRendererMain.viewangle - ds_angle) * ANGLE_T_TO_RAD);    // JVAL: 20200225 - Texture angle
-    ds_viewcosine := cos((TRendererMain.viewangle - ds_angle) * ANGLE_T_TO_RAD);  // JVAL: 20200225 - Texture angle
-    ds_tviewx := Round((TRendererMain.viewx - ds_anglex) * ds_cosine - (TRendererMain.viewy - ds_angley) * ds_sine) + ds_anglex;
-    ds_tviewy := Round((TRendererMain.viewx - ds_anglex) * ds_sine + (TRendererMain.viewy - ds_angley) * ds_cosine) + ds_angley;
+    TRendererSpanDrawers.ds_sine := sin(-TRendererSpanDrawers.ds_angle * ANGLE_T_TO_RAD);   // JVAL: 20200225 - Texture angle
+    TRendererSpanDrawers.ds_cosine := cos(TRendererSpanDrawers.ds_angle * ANGLE_T_TO_RAD);  // JVAL: 20200225 - Texture angle
+    TRendererSpanDrawers.ds_viewsine := sin((viewangle - TRendererSpanDrawers.ds_angle) * ANGLE_T_TO_RAD);    // JVAL: 20200225 - Texture angle
+    TRendererSpanDrawers.ds_viewcosine := cos((viewangle - TRendererSpanDrawers.ds_angle) * ANGLE_T_TO_RAD);  // JVAL: 20200225 - Texture angle
+    TRendererSpanDrawers.ds_tviewx := Round((viewx - TRendererSpanDrawers.ds_anglex) * TRendererSpanDrawers.ds_cosine - (viewy - TRendererSpanDrawers.ds_angley) * TRendererSpanDrawers.ds_sine) + TRendererSpanDrawers.ds_anglex;
+    TRendererSpanDrawers.ds_tviewy := Round((viewx - TRendererSpanDrawers.ds_anglex) * TRendererSpanDrawers.ds_sine + (viewy - TRendererSpanDrawers.ds_angley) * TRendererSpanDrawers.ds_cosine) + TRendererSpanDrawers.ds_angley;
 {$ELSE}
     // the same numbers as the 32 bit FPU (issue #40)
-    ds_sine := TRendererX87.AngleSineSingle(-Int64(ds_angle));
-    ds_cosine := TRendererX87.AngleCosineSingle(ds_angle);
-    ds_viewsine := TRendererX87.AngleSineSingle(angle_t(TRendererMain.viewangle - ds_angle));
-    ds_viewcosine := TRendererX87.AngleCosineSingle(angle_t(TRendererMain.viewangle - ds_angle));
-    ds_tviewx := TX87Double.RoundCrossProducts(TRendererMain.viewx - ds_anglex, ds_cosine, TRendererMain.viewy - ds_angley, -ds_sine) + ds_anglex;
-    ds_tviewy := TX87Double.RoundCrossProducts(TRendererMain.viewx - ds_anglex, ds_sine, TRendererMain.viewy - ds_angley, ds_cosine) + ds_angley;
+    TRendererSpanDrawers.ds_sine := TRendererX87.AngleSineSingle(-Int64(TRendererSpanDrawers.ds_angle));
+    TRendererSpanDrawers.ds_cosine := TRendererX87.AngleCosineSingle(TRendererSpanDrawers.ds_angle);
+    TRendererSpanDrawers.ds_viewsine := TRendererX87.AngleSineSingle(angle_t(viewangle - TRendererSpanDrawers.ds_angle));
+    TRendererSpanDrawers.ds_viewcosine := TRendererX87.AngleCosineSingle(angle_t(viewangle - TRendererSpanDrawers.ds_angle));
+    TRendererSpanDrawers.ds_tviewx := TX87Double.RoundCrossProducts(viewx - TRendererSpanDrawers.ds_anglex, TRendererSpanDrawers.ds_cosine, viewy - TRendererSpanDrawers.ds_angley, -TRendererSpanDrawers.ds_sine) + TRendererSpanDrawers.ds_anglex;
+    TRendererSpanDrawers.ds_tviewy := TX87Double.RoundCrossProducts(viewx - TRendererSpanDrawers.ds_anglex, TRendererSpanDrawers.ds_sine, viewy - TRendererSpanDrawers.ds_angley, TRendererSpanDrawers.ds_cosine) + TRendererSpanDrawers.ds_angley;
 {$ENDIF}
     for x := pl.minx to stop do
     begin
@@ -1829,8 +1829,8 @@ begin
     end;
   end;
 
-  if ds_source <> nil then
-    Z_ChangeTag(ds_source, PU_CACHE);
+  if TRendererSpanDrawers.ds_source <> nil then
+    Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
 end;
 {$ENDIF}
 

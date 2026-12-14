@@ -78,6 +78,7 @@ const
   HLL_LIGHTSCALESHIFT = 3;
   HLL_ZDISTANCESHIFT = 14;
 
+
 // Colormap constants
 // Number of diminishing brightness levels.
 // There a 0-31, i.e. 32 LUT in the COLORMAP lump.
@@ -96,45 +97,202 @@ var
 {$ENDIF}
   diher8bittransparency: boolean;
 
+{$IFDEF DOOM}
+
+{$ENDIF}
+
 //==============================================================================
 //
 // R_AddPointToBox
 //
 //==============================================================================
 
+{$IFNDEF OPENGL}
+{$ENDIF}
+
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+
+{$ENDIF}
 var
 {$IFNDEF OPENGL}
+  basebatchcolfunc: PProcedure;
+  batchcolfunc: PProcedure;
 {$IF DEFINED(HEXEN)}
 {$ELSEIF DEFINED(STRIFE)}
+  batchfuzzcolfunc1: PProcedure;
+  batchfuzzcolfunc2: PProcedure;
 {$ELSE}
+  batchfuzzcolfunc: PProcedure;
 {$ENDIF}
-
+  batchlightcolfunc: PProcedure;
+  batchwhitelightcolfunc: PProcedure;
+  batchredlightcolfunc: PProcedure;
+  batchgreenlightcolfunc: PProcedure;
+  batchbluelightcolfunc: PProcedure;
+  batchyellowlightcolfunc: PProcedure;
+  batchtranscolfunc: PProcedure;
 {$IFDEF STRIFE}
+  batchfuzztranscolfunc: PProcedure;
+{$ENDIF}
+  batchtaveragecolfunc: PProcedure;
+  batchtalphacolfunc: PProcedure;
+  batchaddcolfunc: PProcedure;
+  batchsubtractcolfunc: PProcedure;
+
+  // JVAL: Multithreading sprite funcs
+  basebatchcolfunc_mt: spritefunc_t;
+  batchcolfunc_mt: spritefunc_t;
+  batchtaveragecolfunc_mt: spritefunc_t;
+  batchtalphacolfunc_mt: spritefunc_t;
+  batchaddcolfunc_mt: spritefunc_t;
+  batchsubtractcolfunc_mt: spritefunc_t;
+  maskedcolfunc_mt: spritefunc_t;
+  colfunc_mt: spritefunc_t;
+  averagecolfunc_mt: spritefunc_t;
+  alphacolfunc_mt: spritefunc_t;
+  addcolfunc_mt: spritefunc_t;
+  addcolfunc_smallstep_mt: spritefunc_t;
+  subtractcolfunc_mt: spritefunc_t;
+
+  colfunc: PProcedure;
+  wallcolfunc: PProcedure;
+  basewallcolfunc: PProcedure;
+  tallwallcolfunc: PProcedure;
+  skycolfunc: PProcedure;
+  transcolfunc: PProcedure;
+{$IFDEF STRIFE}
+  fuzztranscolfunc: PProcedure;
+{$ENDIF}
+  averagecolfunc: PProcedure;
+  alphacolfunc: PProcedure;
+  addcolfunc: PProcedure;
+  addcolfunc_smallstep: PProcedure;
+  subtractcolfunc: PProcedure;
+  maskedcolfunc: PProcedure;
+  maskedcolfunc2: PProcedure; // For hi res textures
+{$IFDEF STRIFE}
+  fuzzcolfunc1: PProcedure;
+  fuzzcolfunc2: PProcedure;
 {$ELSE}
+  fuzzcolfunc: PProcedure;
+{$ENDIF}
+  lightcolfunc: PProcedure;
+  whitelightcolfunc: PProcedure;
+  redlightcolfunc: PProcedure;
+  greenlightcolfunc: PProcedure;
+  bluelightcolfunc: PProcedure;
+  yellowlightcolfunc: PProcedure;
+  spanfunc: PProcedure;
+  basespanfunc: PProcedure;
+  ripplespanfunc: PProcedure;
+
+  // JVAL: Slopes
+  slopefunc: PProcedure;
+  baseslopefunc: PProcedure;
+  rippleslopefunc: PProcedure;
+
+  // JVAL: Multithreading flats
+  spanfuncMT: PPointerParmProcedure;
+  basespanfuncMT: PPointerParmProcedure;
+  ripplespanfuncMT: PPointerParmProcedure;
+  slopefuncMT: PPointerParmProcedure;
+  baseslopefuncMT: PPointerParmProcedure;
+  rippleslopefuncMT: PPointerParmProcedure;
 {$ENDIF}
 
+  centerxfrac: fixed_t;
+  centeryfrac: fixed_t;
+  centerxshift: fixed_t;
+
+  viewx: fixed_t;
+  viewy: fixed_t;
+  viewz: fixed_t;
+
+  viewangle: angle_t;
+
+  shiftangle: byte;
+
+  viewcos: fixed_t;
+  viewsin: fixed_t;
+{$IFNDEF OPENGL}
+  // for precise plane drawing in hi-res
+  dviewsin, dviewcos: Double;
+  planerelativeaspect: Double;
 {$ENDIF}
+  projection: fixed_t;
+  projectiony: fixed_t; // JVAL For correct aspect
+
+  centerx: integer;
+  centery: integer;
+{$IFDEF HEXEN}
+  skytopy: integer;
+{$ENDIF}
+
+  fixedcolormap: PByteArray;
+  fixedcolormapnum: integer = 0;
 
 // increment every time a check is made
   validcount: integer = 1;
+
+// bumped light from gun blasts
+  extralight: integer;
 
 type
   scalelight_t = array[0..LIGHTLEVELS - 1, 0..MAXLIGHTSCALE - 1] of PByteArray;
   Pscalelight_t = ^scalelight_t;
 
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-{$ELSE}
+var
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+  def_scalelight: scalelight_t;
 {$ENDIF}
+  fog_scalelight: scalelight_t; // JVAL: Mars fog sectors
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+  scalelight: scalelight_t;
+{$ELSE}
+  scalelight: Pscalelight_t;
+{$ENDIF}
+
+var
+  scalelightlevels: array[0..LIGHTLEVELS - 1, 0..HLL_MAXLIGHTSCALE - 1] of fixed_t;
+  scalelightfixed: array[0..MAXLIGHTSCALE - 1] of PByteArray;
 
 type
   zlight_t = array[0..LIGHTLEVELS - 1, 0..MAXLIGHTZ - 1] of PByteArray;
   Pzlight_t = ^zlight_t;
 
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-{$ELSE}
+var
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+  def_zlight: zlight_t;
 {$ENDIF}
+  fog_zlight: zlight_t;
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+  zlight: zlight_t;
+{$ELSE}
+  zlight: Pzlight_t;
+{$ENDIF}
+  renderlightscale: integer;
 
 var
+  zlightlevels: array[0..LIGHTLEVELS - 1, 0..HLL_MAXLIGHTZ - 1] of fixed_t;
+
+var
+  viewplayer: Pplayer_t;
+
+// The viewangletox[viewangle + FINEANGLES/4] lookup
+// maps the visible view angles to screen X coordinates,
+// flattening the arc to a flat projection plane.
+// There will be many angles mapped to the same X.
+  viewangletox: array[0..FINEANGLES div 2 - 1] of integer;
+
+// The xtoviewangleangle[] table maps a screen pixel
+// to the lowest viewangle that maps back to x ranges
+// from clipangle to -clipangle.
+  xtoviewangle: array[0..MAXWIDTH] of angle_t;
+
+//
+// precalculated math tables
+//
+  clipangle: angle_t;
 
 // UNUSED.
 // The finetangentgent[angle+FINEANGLES/4] table
@@ -145,11 +303,42 @@ var
 // fixed_t    finesine[5*FINEANGLES/4];
 // fixed_t*    finecosine = &finesine[FINEANGLES/4]; // JVAL -> moved to tables.pas
 
+  linecount: integer;
+  loopcount: integer;
+
+  viewangleoffset: angle_t = 0; // Net drone angle
+
+  setsizeneeded: boolean;
+
 // Blocky mode, has default, 0 = high, 1 = normal
   screenblocks: integer;  // has default
 
+{$IFDEF HEXEN}
+{$IFNDEF OPENGL}
+
+{$ENDIF}
+
+{$ENDIF}
+
+{$IFDEF OPENGL}
+var
+  viewpitch: integer;
+  absviewpitch: integer;
+{$ENDIF}
+
 var
   monitor_relative_aspect: Double = 1.0;
+  fov: fixed_t; // JVAL: 3d Floors (Made global - moved from R_InitTextureMapping)
+{$IFNDEF OPENGL}
+  xfocallen: float; // JVAL: Slopes
+{$ENDIF}
+
+{$IFNDEF OPENGL}
+
+{$ENDIF}
+
+var
+  rendervalidcount: integer = 0; // Don't bother reseting this // version 205
 
 type
   /// <summary>
@@ -157,193 +346,6 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererMain = class sealed
-  public
-    class var
-{$IFNDEF OPENGL}
-      basebatchcolfunc: PProcedure;
-      batchcolfunc: PProcedure;
-{$ENDIF}
-{$IFNDEF OPENGL}
-{$IF DEFINED(HEXEN)}
-{$ELSEIF DEFINED(STRIFE)}
-      batchfuzzcolfunc1: PProcedure;
-      batchfuzzcolfunc2: PProcedure;
-{$ENDIF}
-{$ENDIF}
-{$IFNDEF OPENGL}
-{$IF DEFINED(HEXEN)}
-{$ELSEIF DEFINED(STRIFE)}
-{$ELSE}
-      batchfuzzcolfunc: PProcedure;
-{$ENDIF}
-{$ENDIF}
-{$IFNDEF OPENGL}
-      batchlightcolfunc: PProcedure;
-      batchwhitelightcolfunc: PProcedure;
-      batchredlightcolfunc: PProcedure;
-      batchgreenlightcolfunc: PProcedure;
-      batchbluelightcolfunc: PProcedure;
-      batchyellowlightcolfunc: PProcedure;
-      batchtranscolfunc: PProcedure;
-{$ENDIF}
-{$IFNDEF OPENGL}
-{$IFDEF STRIFE}
-      batchfuzztranscolfunc: PProcedure;
-{$ENDIF}
-{$ENDIF}
-{$IFNDEF OPENGL}
-      batchtaveragecolfunc: PProcedure;
-      batchtalphacolfunc: PProcedure;
-      batchaddcolfunc: PProcedure;
-      batchsubtractcolfunc: PProcedure;
-      // JVAL: Multithreading sprite funcs
-      basebatchcolfunc_mt: spritefunc_t;
-      batchcolfunc_mt: spritefunc_t;
-      batchtaveragecolfunc_mt: spritefunc_t;
-      batchtalphacolfunc_mt: spritefunc_t;
-      batchaddcolfunc_mt: spritefunc_t;
-      batchsubtractcolfunc_mt: spritefunc_t;
-      maskedcolfunc_mt: spritefunc_t;
-      colfunc_mt: spritefunc_t;
-      averagecolfunc_mt: spritefunc_t;
-      alphacolfunc_mt: spritefunc_t;
-      addcolfunc_mt: spritefunc_t;
-      addcolfunc_smallstep_mt: spritefunc_t;
-      subtractcolfunc_mt: spritefunc_t;
-      colfunc: PProcedure;
-      wallcolfunc: PProcedure;
-      basewallcolfunc: PProcedure;
-      tallwallcolfunc: PProcedure;
-      skycolfunc: PProcedure;
-      transcolfunc: PProcedure;
-{$ENDIF}
-{$IFNDEF OPENGL}
-{$IFDEF STRIFE}
-      fuzztranscolfunc: PProcedure;
-{$ENDIF}
-{$ENDIF}
-{$IFNDEF OPENGL}
-      averagecolfunc: PProcedure;
-      alphacolfunc: PProcedure;
-      addcolfunc: PProcedure;
-      addcolfunc_smallstep: PProcedure;
-      subtractcolfunc: PProcedure;
-      maskedcolfunc: PProcedure;
-      maskedcolfunc2: PProcedure; // For hi res textures
-{$ENDIF}
-{$IFNDEF OPENGL}
-{$IFDEF STRIFE}
-      fuzzcolfunc1: PProcedure;
-      fuzzcolfunc2: PProcedure;
-{$ENDIF}
-{$ENDIF}
-{$IFNDEF OPENGL}
-{$IFDEF STRIFE}
-{$ELSE}
-      fuzzcolfunc: PProcedure;
-{$ENDIF}
-{$ENDIF}
-{$IFNDEF OPENGL}
-      lightcolfunc: PProcedure;
-      whitelightcolfunc: PProcedure;
-      redlightcolfunc: PProcedure;
-      greenlightcolfunc: PProcedure;
-      bluelightcolfunc: PProcedure;
-      yellowlightcolfunc: PProcedure;
-      spanfunc: PProcedure;
-      basespanfunc: PProcedure;
-      ripplespanfunc: PProcedure;
-      // JVAL: Slopes
-      slopefunc: PProcedure;
-      baseslopefunc: PProcedure;
-      rippleslopefunc: PProcedure;
-      // JVAL: Multithreading flats
-      spanfuncMT: PPointerParmProcedure;
-      basespanfuncMT: PPointerParmProcedure;
-      ripplespanfuncMT: PPointerParmProcedure;
-      slopefuncMT: PPointerParmProcedure;
-      baseslopefuncMT: PPointerParmProcedure;
-      rippleslopefuncMT: PPointerParmProcedure;
-{$ENDIF}
-      centerxfrac: fixed_t;
-      centeryfrac: fixed_t;
-      centerxshift: fixed_t;
-      viewx: fixed_t;
-      viewy: fixed_t;
-      viewz: fixed_t;
-      viewangle: angle_t;
-      shiftangle: byte;
-      viewcos: fixed_t;
-      viewsin: fixed_t;
-{$IFNDEF OPENGL}
-      // for precise plane drawing in hi-res
-      dviewsin, dviewcos: Double;
-      planerelativeaspect: Double;
-{$ENDIF}
-      projection: fixed_t;
-      projectiony: fixed_t; // JVAL For correct aspect
-      centerx: integer;
-      centery: integer;
-{$IFDEF HEXEN}
-      skytopy: integer;
-{$ENDIF}
-      fixedcolormap: PByteArray;
-      fixedcolormapnum: integer;
-      // bumped light from gun blasts
-      extralight: integer;
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-      def_scalelight: scalelight_t;
-{$ENDIF}
-      fog_scalelight: scalelight_t; // JVAL: Mars fog sectors
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-      scalelight: scalelight_t;
-{$ENDIF}
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-{$ELSE}
-      scalelight: Pscalelight_t;
-{$ENDIF}
-      scalelightlevels: array[0..LIGHTLEVELS - 1, 0..HLL_MAXLIGHTSCALE - 1] of fixed_t;
-      scalelightfixed: array[0..MAXLIGHTSCALE - 1] of PByteArray;
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-      def_zlight: zlight_t;
-{$ENDIF}
-      fog_zlight: zlight_t;
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-      zlight: zlight_t;
-{$ENDIF}
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-{$ELSE}
-      zlight: Pzlight_t;
-{$ENDIF}
-      renderlightscale: integer;
-      zlightlevels: array[0..LIGHTLEVELS - 1, 0..HLL_MAXLIGHTZ - 1] of fixed_t;
-      viewplayer: Pplayer_t;
-      // The viewangletox[viewangle + FINEANGLES/4] lookup
-      // maps the visible view angles to screen X coordinates,
-      // flattening the arc to a flat projection plane.
-      // There will be many angles mapped to the same X.
-      viewangletox: array[0..FINEANGLES div 2 - 1] of integer;
-      // The xtoviewangleangle[] table maps a screen pixel
-      // to the lowest viewangle that maps back to x ranges
-      // from clipangle to -clipangle.
-      xtoviewangle: array[0..MAXWIDTH] of angle_t;
-      //
-      // precalculated math tables
-      //
-      clipangle: angle_t;
-      linecount: integer;
-      loopcount: integer;
-      viewangleoffset: angle_t; // Net drone angle
-      setsizeneeded: boolean;
-{$IFDEF OPENGL}
-      viewpitch: integer;
-      absviewpitch: integer;
-{$ENDIF}
-      fov: fixed_t; // JVAL: 3d Floors (Made global - moved from R_InitTextureMapping)
-{$IFNDEF OPENGL}
-      xfocallen: float; // JVAL: Slopes
-{$ENDIF}
-      rendervalidcount: integer; // Don't bother reseting this // version 205
   public
     //==============================================================================
     // R_ApplyColormap
@@ -577,6 +579,7 @@ type
     class procedure R_ConfigureNetGame(const ANetGame: IEngineNetGame); static;
   end;
 
+
 implementation
 
 uses
@@ -772,6 +775,7 @@ begin
     I_Error('R_ConfigureNetGame() was not called: the network is missing');
   result := r_netgame_ref;
 end;
+
 
 var
 // just for profiling purposes
@@ -1560,15 +1564,15 @@ begin
 
 // JVAL: Widescreen support
   if monitor_relative_aspect = 1.0 then
-    TRendererMain.fov := ANG90 shr ANGLETOFINESHIFT
+    fov := ANG90 shr ANGLETOFINESHIFT
   else
 {$IFDEF CPUX86}
-    TRendererMain.fov := round(arctan(monitor_relative_aspect) * FINEANGLES / D_PI);
+    fov := round(arctan(monitor_relative_aspect) * FINEANGLES / D_PI);
 {$ELSE}
     // issue #40: the arc tangent, the product and the quotient have the 64 bits of mantissa of the 32 bit FPU
-    TRendererMain.fov := TRendererX87.FieldOfView(monitor_relative_aspect, FINEANGLES);
+    fov := TRendererX87.FieldOfView(monitor_relative_aspect, FINEANGLES);
 {$ENDIF}
-  LFocallength := TEngineFixedRoutines.FixedDiv(TRendererMain.centerxfrac, finetangent[FINEANGLES div 4 + TRendererMain.fov div 2]);
+  LFocallength := TEngineFixedRoutines.FixedDiv(centerxfrac, finetangent[FINEANGLES div 4 + fov div 2]);
 
   if LFocallength = oldfocallength then
     exit;
@@ -1584,17 +1588,17 @@ begin
   // The tables are built by TRendererTextureMappingBuilder; here they are copied to the
   //  arrays that the renderer reads.
   try
-    LTables := texture_mapping.Build(LFocallength, TRendererMain.centerxfrac, viewwidth, LTangents);
+    LTables := texture_mapping.Build(LFocallength, centerxfrac, viewwidth, LTangents);
   except
     on E: ERendererException do
       I_Error('%s', [E.Message]);
   end;
 
   for LIndex := 0 to FINEANGLES div 2 - 1 do
-    TRendererMain.viewangletox[LIndex] := LTables.ViewAngleToX[LIndex];
+    viewangletox[LIndex] := LTables.ViewAngleToX[LIndex];
   for LX := 0 to viewwidth do
-    TRendererMain.xtoviewangle[LX] := LTables.XToViewAngle[LX];
-  TRendererMain.clipangle := LTables.ClipAngle;
+    xtoviewangle[LX] := LTables.XToViewAngle[LX];
+  clipangle := LTables.ClipAngle;
 end;
 
 var
@@ -1706,13 +1710,13 @@ begin
     begin
       LLevel := LZlightindex[LIndex * MAXLIGHTZ + LColumn];
       LZlighttable[LIndex][LColumn] := @LBasemap[LLevel * 256];
-      TRendererMain.fog_zlight[LIndex][LColumn] := @fog_colormaps[LLevel * 256];
+      fog_zlight[LIndex][LColumn] := @fog_colormaps[LLevel * 256];
     end;
 
     for LColumn := 0 to HLL_MAXLIGHTZ - 1 do
     begin
       LLevelhi := LZlighthires[LIndex * HLL_MAXLIGHTZ + LColumn];
-      TRendererMain.zlightlevels[LIndex][LColumn] := LLevelhi;
+      zlightlevels[LIndex][LColumn] := LLevelhi;
     end;
   end;
 end;
@@ -1918,6 +1922,7 @@ begin
     end;
   end;
 
+
   if setdetail >= DL_NORMAL then
   begin
     LHighlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, viewwidth, SCREENWIDTH,
@@ -1949,7 +1954,7 @@ begin
   if LNewz <> zaxisshift then
   begin
     zaxisshift := LNewz;
-    TRendererMain.setsizeneeded := true;
+    setsizeneeded := true;
   end;
   R_CmdZAxisShift;
 end;
@@ -1976,7 +1981,7 @@ begin
   begin
     usefake3d := LNewf;
     R_InitTextureMapping;
-    TRendererMain.setsizeneeded := true;
+    setsizeneeded := true;
   end;
   R_CmdUseFake3D;
 end;
@@ -2280,6 +2285,7 @@ begin
     result := R_PointInSubSectorClassic(AX, AY);
 end;
 
+
 //==============================================================================
 //
 // R_SetupFrame
@@ -2298,17 +2304,17 @@ var
   LBasemap: PByteArray;
 begin
   LRules := TRendererData.R_GameRules;
-  TRendererMain.viewplayer := APlayer;
+  viewplayer := APlayer;
 
-  TRendererMain.viewx := APlayer.mo.x;
-  TRendererMain.viewy := APlayer.mo.y;
+  viewx := APlayer.mo.x;
+  viewy := APlayer.mo.y;
   LRules.ApplyQuake(APlayer);
-  TRendererMain.shiftangle := APlayer.lookdir2;
-  TRendererMain.viewangle := APlayer.mo.angle + TRendererMain.shiftangle * DIR256TOANGLEUNIT + TRendererMain.viewangleoffset;
-  TRendererMain.extralight := APlayer.extralight;
-  TRendererMain.renderlightscale := (SCREENWIDTH * LIGHTSCALEUNIT) div 320;
+  shiftangle := APlayer.lookdir2;
+  viewangle := APlayer.mo.angle + shiftangle * DIR256TOANGLEUNIT + viewangleoffset;
+  extralight := APlayer.extralight;
+  renderlightscale := (SCREENWIDTH * LIGHTSCALEUNIT) div 320;
 
-  TRendererMain.viewz := APlayer.viewz;
+  viewz := APlayer.viewz;
 
   // JVAL: 20220309 - Reset R_PointToAngleEx
   pta_x := 0;
@@ -2320,40 +2326,40 @@ begin
   TRendererEarthquake.R_AdjustGlobalEarthQuake(APlayer);
 
 {$IFNDEF OPENGL}
-  viewsubsector := TRendererMain.R_PointInSubSector(TRendererMain.viewx, TRendererMain.viewy); // JVAL: 3d Floors
+  viewsubsector := TRendererMain.R_PointInSubSector(viewx, viewy); // JVAL: 3d Floors
   hasExtraFloors := viewsubsector.sector.midsec >= 0;  // JVAL: 3d Floors
 {$ENDIF}
 
 {$IFDEF OPENGL}
-  TRendererMain.viewpitch := 0;
-  TRendererMain.absviewpitch := 0;
+  viewpitch := 0;
+  absviewpitch := 0;
 {$ENDIF}
   LRules.SetupSkyTop(APlayer);
 //******************************
 // JVAL Enabled z axis shift
-  if zaxisshift and ((APlayer.lookdir16 <> 0) or p_justspawned) and (TRendererMain.viewangleoffset = 0) then
+  if zaxisshift and ((APlayer.lookdir16 <> 0) or p_justspawned) and (viewangleoffset = 0) then
   begin
     LSblocks := screenblocks;
     if LSblocks > 11 then
       LSblocks := 11;
     LCy := Round((viewheight + ((APlayer.lookdir16 * LSblocks) / 16) * SCREENHEIGHT / 1000) / 2);   // JVAL Smooth Look Up/Down
-    if TRendererMain.centery <> LCy then
+    if centery <> LCy then
     begin
-      TRendererMain.centery := LCy;
-      TRendererMain.centeryfrac := TRendererMain.centery * FRACUNIT;
+      centery := LCy;
+      centeryfrac := centery * FRACUNIT;
 {$IFNDEF OPENGL}
       // Per frame while the player looks up or down: not through TRendererViewTables (it makes
       //  arrays), the same rows as there
-      LDy := -TRendererMain.centeryfrac - FRACUNIT div 2;
+      LDy := -centeryfrac - FRACUNIT div 2;
       for LIndex := 0 to viewheight - 1 do
       begin
         LDy := LDy + FRACUNIT;
         LDy1 := abs(LDy);
-        yslope[LIndex] := TEngineFixedRoutines.FixedDiv(TRendererMain.projectiony, LDy1);
+        yslope[LIndex] := TEngineFixedRoutines.FixedDiv(projectiony, LDy1);
 
         // JVAL: 20200430 - For slope lightmap
         if LDy1 < 4 * FRACUNIT then
-          slyslope[LIndex] := TEngineFixedRoutines.FixedDiv(TRendererMain.projectiony, 4 * FRACUNIT)
+          slyslope[LIndex] := TEngineFixedRoutines.FixedDiv(projectiony, 4 * FRACUNIT)
         else
           slyslope[LIndex] := yslope[LIndex];
       end;
@@ -2362,8 +2368,8 @@ begin
     end;
 
 {$IFDEF OPENGL}
-    TRendererMain.viewpitch := APlayer.lookdir;
-    TRendererMain.absviewpitch := abs(TRendererMain.viewpitch);
+    viewpitch := APlayer.lookdir;
+    absviewpitch := abs(viewpitch);
 {$ELSE}
     if usefake3d then
       TRendererFake3D.R_Set3DLookup(APlayer);
@@ -2373,41 +2379,41 @@ begin
     p_justspawned := false;
 //******************************
 
-  LVangle := TRendererMain.viewangle div FRACUNIT;
-  TRendererMain.viewsin := fixedsine[LVangle];
-  TRendererMain.viewcos := fixedcosine[LVangle];
+  LVangle := viewangle div FRACUNIT;
+  viewsin := fixedsine[LVangle];
+  viewcos := fixedcosine[LVangle];
 {$IFNDEF OPENGL}
 {$IFDEF CPUX86}
-  TRendererMain.dviewsin := Sin(TRendererMain.viewangle / $FFFFFFFF * 2 * pi);
-  TRendererMain.dviewcos := Cos(TRendererMain.viewangle / $FFFFFFFF * 2 * pi);
+  dviewsin := Sin(viewangle / $FFFFFFFF * 2 * pi);
+  dviewcos := Cos(viewangle / $FFFFFFFF * 2 * pi);
 // JVAL: Widescreen support
-  TRendererMain.planerelativeaspect := 320 / 200 * SCREENHEIGHT / SCREENWIDTH * monitor_relative_aspect;
+  planerelativeaspect := 320 / 200 * SCREENHEIGHT / SCREENWIDTH * monitor_relative_aspect;
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
-  TRendererMain.dviewsin := TRendererX87.ViewSine(TRendererMain.viewangle);
-  TRendererMain.dviewcos := TRendererX87.ViewCosine(TRendererMain.viewangle);
-  TRendererMain.planerelativeaspect := TRendererX87.PlaneRelativeAspect(SCREENHEIGHT, SCREENWIDTH, monitor_relative_aspect);
+  dviewsin := TRendererX87.ViewSine(viewangle);
+  dviewcos := TRendererX87.ViewCosine(viewangle);
+  planerelativeaspect := TRendererX87.PlaneRelativeAspect(SCREENHEIGHT, SCREENWIDTH, monitor_relative_aspect);
 {$ENDIF}
 {$ENDIF}
 
   LRules.SetupSectorColormap(APlayer);
-  TRendererMain.fixedcolormapnum := APlayer.fixedcolormap;
-  if TRendererMain.fixedcolormapnum <> 0 then
+  fixedcolormapnum := APlayer.fixedcolormap;
+  if fixedcolormapnum <> 0 then
   begin
     LBasemap := LRules.FixedColormapBase;
-    TRendererMain.fixedcolormap := PByteArray(
-      NativeInt(LBasemap) + TRendererMain.fixedcolormapnum * 256);
+    fixedcolormap := PByteArray(
+      NativeInt(LBasemap) + fixedcolormapnum * 256);
 
 {$IFNDEF OPENGL}
-    TRendererSegs.walllights := @TRendererMain.scalelightfixed;
+    walllights := @scalelightfixed;
 {$ENDIF}
 
     for LIndex := 0 to MAXLIGHTSCALE - 1 do
-      TRendererMain.scalelightfixed[LIndex] := TRendererMain.fixedcolormap;
+      scalelightfixed[LIndex] := fixedcolormap;
   end
   else
   begin
-    TRendererMain.fixedcolormap := nil;
+    fixedcolormap := nil;
   end;
 
   inc(framecount);
@@ -2519,7 +2525,7 @@ begin
 
   oldlookdir16 := APlayer.lookdir16;
 
-  TRendererMain.viewplayer := APlayer;
+  viewplayer := APlayer;
   TRendererMain.R_ExecuteSetViewSize;
 end;
 
@@ -2819,3 +2825,4 @@ begin
 end;
 
 end.
+

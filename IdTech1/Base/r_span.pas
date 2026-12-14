@@ -56,28 +56,12 @@ uses
 //==============================================================================
 
 var
-  ds_y: integer;
-  ds_x1: integer;
-  ds_x2: integer;
-
-  ds_colormap: PByteArray;
 
   ds_xfrac: fixed_t;
   ds_yfrac: fixed_t;
   ds_xstep: fixed_t;
   ds_ystep: fixed_t;
-  ds_angle: angle_t;  // JVAL: 20200221 - Texture angle
-  ds_anglex: fixed_t; // JVAL: 20201229 - Texture angle rover
-  ds_angley: fixed_t; // JVAL: 20201229 - Texture angle rover
-  ds_sine: float;     // JVAL: 20200225 - Texture angle
-  ds_cosine: float;   // JVAL: 20200225 - Texture angle
-  ds_viewsine: float;     // JVAL: 20200225 - Texture angle
-  ds_viewcosine: float;   // JVAL: 20200225 - Texture angle
-  ds_tviewx: fixed_t; // JVAL: 20220329 - Texture angle
-  ds_tviewy: fixed_t; // JVAL: 20220329 - Texture angle
 
-// start of a 64*64 tile image
-  ds_source: PByteArray;
 // Flat size
   ds_size: integer;
 
@@ -87,6 +71,23 @@ type
   ///   stay in the unit of the registers they read: a routine in another unit is compiled worse (Tools\Verifica\247)
   /// </summary>
   TRendererSpanDrawers = class sealed
+  public
+    class var
+      ds_y: integer;
+      ds_x1: integer;
+      ds_x2: integer;
+      ds_colormap: PByteArray;
+      ds_angle: angle_t;  // JVAL: 20200221 - Texture angle
+      ds_anglex: fixed_t; // JVAL: 20201229 - Texture angle rover
+      ds_angley: fixed_t; // JVAL: 20201229 - Texture angle rover
+      ds_sine: float;     // JVAL: 20200225 - Texture angle
+      ds_cosine: float;   // JVAL: 20200225 - Texture angle
+      ds_viewsine: float;     // JVAL: 20200225 - Texture angle
+      ds_viewcosine: float;   // JVAL: 20200225 - Texture angle
+      ds_tviewx: fixed_t; // JVAL: 20220329 - Texture angle
+      ds_tviewy: fixed_t; // JVAL: 20220329 - Texture angle
+      // start of a 64*64 tile image
+      ds_source: PByteArray;
   public
     class procedure R_DrawSpanLow; static;
     class procedure R_DrawSpanMedium; static;
@@ -417,4 +418,3 @@ begin
 end;
 
 end.
-

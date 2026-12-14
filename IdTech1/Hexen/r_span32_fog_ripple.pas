@@ -83,15 +83,15 @@ var
   bf_b: PIntegerArray;
   rpl: PIntegerArray;
 begin
-  destl := @((ylookupl[ds_y]^)[columnofs[ds_x1]]);
+  destl := @((ylookupl[TRendererSpanDrawers.ds_y]^)[columnofs[TRendererSpanDrawers.ds_x1]]);
 
   // We do not check for zero spans here?
-  count := ds_x2 - ds_x1;
+  count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
   if count < 0 then
     exit;
 
   rpl := TRendererRipple.ds_ripple;
-  lfactor := ds_lightlevel;
+  lfactor := TRendererSpan32Drawers.ds_lightlevel;
   if lfactor >= 0 then // Use hi detail lightlevel
   begin
     TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);

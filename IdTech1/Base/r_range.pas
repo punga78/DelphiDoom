@@ -84,13 +84,13 @@ begin
   AR.floorheight[0] := TDelphiRoutines.MinI(ACeilingheight2, AFloorheight1);
   AR.ceilingheight[0] := ACeilingheight1;
   AR.lightlevel[0] := ALightlevel1;
-  AR.fog[0] := dc_fog; // JVAL: Mars fog sectors
+  AR.fog[0] := TRendererColumnDrawers.dc_fog; // JVAL: Mars fog sectors
   if ACeilingheight2 > AFloorheight2 then
   begin
     AR.floorheight[1] := 0;
     AR.ceilingheight[1] := 1;
     AR.lightlevel[1] := ALightlevel1;
-    AR.fog[1] := dc_fog; // JVAL: Mars fog sectors
+    AR.fog[1] := TRendererColumnDrawers.dc_fog; // JVAL: Mars fog sectors
     ATotalclip := true;
   end
   else
@@ -98,7 +98,7 @@ begin
     AR.floorheight[1] := AFloorheight1;
     AR.ceilingheight[1] := TDelphiRoutines.MaxI(ACeilingheight1, AFloorheight2);
     AR.lightlevel[1] := ALightlevel2;
-    AR.fog[1] := dc_fog2;  // JVAL: Mars fog sectors
+    AR.fog[1] := TRendererColumnDrawers.dc_fog2;  // JVAL: Mars fog sectors
     ATotalclip := AR.ceilingheight[1] > AR.floorheight[1];
   end;
   AR.count := 2;

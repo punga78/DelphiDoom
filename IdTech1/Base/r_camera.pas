@@ -103,20 +103,20 @@ var
 begin
   if chasecamera then
   begin
-    LC_an := (TRendererMain.viewangle + ANG180) shr FRACBITS;
+    LC_an := (viewangle + ANG180) shr FRACBITS;
     LDx := chasecamera_viewxy * fixedcosine[LC_an];
     LDy := chasecamera_viewxy * fixedsine[LC_an];
 
     LLoops := 0;
     repeat
-      LCx := TRendererMain.viewx + LDx;
-      LCy := TRendererMain.viewy + LDy;
+      LCx := viewx + LDx;
+      LCy := viewy + LDy;
 
       LSec := TRendererMain.R_PointInSubSector(LCx, LCy).sector;
-      LCz := TRendererMain.viewz + chasecamera_viewz * FRACUNIT; // JVAL: Slopes
+      LCz := viewz + chasecamera_viewz * FRACUNIT; // JVAL: Slopes
       LCeilz := T3dFloorRoutines.P_3dCeilingHeight(LSec, LCx, LCy, LCz) +
                TMapBaseRoutines.P_SectorJumpOverhead(LSec
-{$IFDEF HERETIC_OR_HEXEN}, TRendererMain.viewplayer
+{$IFDEF HERETIC_OR_HEXEN}, viewplayer
 {$ENDIF}) - 1 - CAMERARADIOUS; // JVAL: 3d floors
       if LCz > LCeilz then
         LCz := LCeilz
@@ -127,7 +127,7 @@ begin
           LCz := LFloorz
       end;
 
-      if {(sec.renderflags and SRF_SLOPED <> 0) or} TSightRoutines.P_CheckCameraSight(LCx, LCy, LCz, TRendererMain.viewplayer.mo) then // JVAL: Slopes
+      if {(sec.renderflags and SRF_SLOPED <> 0) or} TSightRoutines.P_CheckCameraSight(LCx, LCy, LCz, viewplayer.mo) then // JVAL: Slopes
         if not T3dFloorRoutines.P_PtInSolidFloor2(LCx, LCy, LCz, CAMERARADIOUS) then  // JVAL: 3d Floors
           break;
 
@@ -139,21 +139,21 @@ begin
     if LLoops > 1 then
       TRendererDraw.R_PlayerViewBlanc(aprox_black);
 {$ENDIF}
-    TRendererMain.viewx := LCx;
-    TRendererMain.viewy := LCy;
+    viewx := LCx;
+    viewy := LCy;
 
-    LSec2 := TRendererMain.R_PointInSubsector(TRendererMain.viewx, TRendererMain.viewy).sector;
-    LFloorz := T3dFloorRoutines.P_3dFloorHeight(LSec2, TRendererMain.viewx, TRendererMain.viewy, LCz);  // JVAL: Slopes
+    LSec2 := TRendererMain.R_PointInSubsector(viewx, viewy).sector;
+    LFloorz := T3dFloorRoutines.P_3dFloorHeight(LSec2, viewx, viewy, LCz);  // JVAL: Slopes
     if LCz < LFloorz then
       LCz := LFloorz + CAMERARADIOUS; // JVAL: Slopes
-    LCeilz := T3dFloorRoutines.P_3dCeilingHeight(LSec2, TRendererMain.viewx, TRendererMain.viewy, LCz) +
+    LCeilz := T3dFloorRoutines.P_3dCeilingHeight(LSec2, viewx, viewy, LCz) +
              TMapBaseRoutines.P_SectorJumpOverhead(LSec2
-{$IFDEF HERETIC_OR_HEXEN}, TRendererMain.viewplayer
+{$IFDEF HERETIC_OR_HEXEN}, viewplayer
 {$ENDIF});  // JVAL: Slopes
     if LCz > LCeilz then
       LCz := LCeilz - CAMERARADIOUS;  // JVAL: Slopes
 
-    TRendererMain.viewz := LCz;
+    viewz := LCz;
   end;
 
 end;
@@ -188,8 +188,8 @@ begin
   // issue #40: distf is a Single stored after a quotient computed in 64 bits of mantissa
   LDist := TRendererX87.TeleportDistance(APlayer.teleporttics, TELEPORTZOOM);
 {$ENDIF}
-  TRendererMain.viewx := TRendererMain.viewx - TEngineFixedRoutines.FixedMul(LDist, fixedcosine[LAn]);
-  TRendererMain.viewy := TRendererMain.viewy - TEngineFixedRoutines.FixedMul(LDist, fixedsine[LAn]);
+  viewx := viewx - TEngineFixedRoutines.FixedMul(LDist, fixedcosine[LAn]);
+  viewy := viewy - TEngineFixedRoutines.FixedMul(LDist, fixedsine[LAn]);
 end;
 
 end.

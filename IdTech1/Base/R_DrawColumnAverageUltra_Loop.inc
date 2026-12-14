@@ -3,9 +3,9 @@
     if lspot <> spot then
     begin
       lspot := spot;
-      c1 := dc_colormap32[dc_source[spot]];
+      c1 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[spot]];
       spot2 := (LongWord(spot) + 1) and 127;
-      c2 := dc_colormap32[dc_source[spot2]];
+      c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[spot2]];
     end;
 
     cfrac2 := LongWord(frac) and (FRACUNIT - 1);
