@@ -9,6 +9,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Host.ClientState;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -34,6 +35,8 @@ type
     procedure UnaConfigstringUgualeNonDovrebbeFarNulla;
     [Test]
     procedure LaModificaDiSysteminfoDovrebbeChiamareLEvento;
+    [Test]
+    procedure ResetConnectionDovrebbeRicominciareLeSequenzeENonIlContoDeiGamestate;
     [Test]
     procedure UnaConfigstringVuotaDovrebbeTogliereLaStringa;
     [Test]
@@ -187,6 +190,22 @@ begin
   FRig.State.ConfigstringModified(Q3_CS_SYSTEMINFO, 'b');
   Assert.AreEqual(2, LChanged);
   FRig.State.OnSystemInfoChanged := nil;
+end;
+
+procedure TTestQ3ClientState.ResetConnectionDovrebbeRicominciareLeSequenzeENonIlContoDeiGamestate;
+var
+  LAnswer: AnsiString;
+begin
+  FRig.State.GamestateConfigString(5, 'abc');
+  FRig.State.GamestateEnd(3, 7);
+  FRig.State.AddServerCommand('print "a"');
+  FRig.State.AddReliableCommand('say a');
+  FRig.State.ResetConnection;
+  Assert.IsFalse(FRig.State.TryGetConfigString(5, LAnswer));
+  Assert.AreEqual<Integer>(0, FRig.State.ServerCommandSequence);
+  Assert.AreEqual<Integer>(0, FRig.State.ReliableSequence);
+  Assert.AreEqual<Integer>(0, FRig.State.ConnectedClientNumber);
+  Assert.AreEqual<Integer>(1, FRig.State.GamestateCount);
 end;
 
 procedure TTestQ3ClientState.UnaConfigstringVuotaDovrebbeTogliereLaStringa;

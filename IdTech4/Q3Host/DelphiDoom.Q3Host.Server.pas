@@ -19,6 +19,7 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Q3Host.Server;
+{$I DelphiDoom.Q3Host.inc}
 
 // Overflow and range checks are off: times and counters are 32 bit ints of the C.
 
@@ -76,6 +77,7 @@ type
   ///   gets its disconnect command in a message with the commands only, and only loopback addresses are LAN
   ///   addresses for the rate
   /// </summary>
+  // stile-ok: S05 record delle impostazioni usato solo da questa classe
   TQ3Server = class
   strict private
     const
@@ -182,6 +184,7 @@ type
     function GetClientPhase(AClient: Integer): TQ3ServerClientPhase;
     function GetClientIsBot(AClient: Integer): Boolean;
   public
+    /// <summary>SV_Init: the variables of the server are made on the console of the settings; no level runs yet</summary>
     constructor Create(const ASettings: TQ3ServerSettings);
     destructor Destroy; override;
     /// <summary>SV_SpawnServer: a new level; the clients that are connected get the new gamestate on their next packet</summary>
@@ -190,6 +193,11 @@ type
     ///   SV_Map_f: False (and a message) if the level is not there; the bots are dropped
     /// </summary>
     function Map(const AMapName: AnsiString): Boolean;
+    /// <summary>
+    ///   SV_Shutdown: the game ends (GAME_SHUTDOWN) and the server stops running. No final message goes to the
+    ///   clients. A server that was shut down is freed: a new one runs the next game
+    /// </summary>
+    procedure Shutdown;
     /// <summary>SV_MapRestart_f with its delay in seconds (the console default is 5, 0 restarts now)</summary>
     procedure MapRestart(ADelay: Integer);
     /// <summary>
@@ -229,16 +237,25 @@ type
     function ClientChallenge(AClient: Integer): Integer;
     /// <summary>client->lastClientCommandString</summary>
     function ClientLastCommand(AClient: Integer): AnsiString;
+    /// <summary>com_sv_running: a level runs</summary>
     property IsRunning: Boolean read FRunning;
     /// <summary>svs.time</summary>
     property Time: Integer read FTime;
+    /// <summary>sv.serverId: changes with every level and restart</summary>
     property ServerId: Integer read FServerId;
+    /// <summary>sv.checksumFeed of the level</summary>
     property ChecksumFeed: Integer read FChecksumFeed;
+    /// <summary>The name of the level that runs or ran last</summary>
     property MapName: AnsiString read FMapName;
+    /// <summary>The machine of qagame, nil while there is no game</summary>
     property Game: IQvmMachine read FGame;
+    /// <summary>The snapshots and the commands for the clients, nil before the first level</summary>
     property Snapshots: TQ3ServerSnapshots read FSnaps;
+    /// <summary>The configstrings, user infos and last commands the game reads</summary>
     property ServerState: TQ3HostServerState read FState;
+    /// <summary>client->state of a slot</summary>
     property ClientPhase[AClient: Integer]: TQ3ServerClientPhase read GetClientPhase;
+    /// <summary>True for the slot of a bot</summary>
     property ClientIsBot[AClient: Integer]: Boolean read GetClientIsBot;
   end;
 
@@ -252,6 +269,7 @@ uses
 
 resourcestring
   SNoGame = 'The server has no game';
+  SNoMap = 'Could not find map maps/%s.bsp';
   SServerFull = 'server is full on local connect';
   SBadClientNumber = 'SV: bad client number %d';
 
@@ -557,7 +575,7 @@ var
 begin
   LCVars := FSettings.Console.CVars;
   if not FSettings.Files.ReadFile('maps/' + string(AMapName) + '.bsp', LMapBytes) then
-    raise EQ3HostException.CreateFmt('Could not find map maps/%s.bsp', [string(AMapName)]);
+    raise EQ3HostException.CreateFmt(SNoMap, [string(AMapName)]);
   FClipMap := TQ3HostClipMap.Create(TQ3HostMapLoader.Create(FSettings.Files));
   FClipMap.Load(AnsiString('maps/' + string(AMapName) + '.bsp'));
   // set serverinfo visible name
@@ -744,6 +762,18 @@ begin
   SetCVar('sv_cheats', '0');
   SpawnServer(AMapName, True);
   Result := True;
+end;
+
+// SV_Shutdown
+procedure TQ3Server.Shutdown;
+begin
+  if not FRunning then
+    Exit;
+  Print('----- Server Shutdown -----'#10);
+  ShutdownGameProgs;
+  FRunning := False;
+  FInGame := False;
+  Print('---------------------------'#10);
 end;
 
 // SV_MapRestart_f

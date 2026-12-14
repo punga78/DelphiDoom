@@ -20,7 +20,7 @@ uses
   DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Quake3.Screen.Intf,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf,
   DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
-  DelphiDoom.Q3Host.Client.Intf;
+  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -56,6 +56,18 @@ type
     class function ClientUiOf(const AServer: TQ3DedicatedServer): TFunc<IQ3ClientUi>; static;
     class function KeyStateOf(const AServer: TQ3DedicatedServer): TProc<Integer, Boolean>; static;
     class function IsPaused(const AServer: TQ3DedicatedServer): Boolean; static;
+    class function ServerRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
+    class function LevelExistsOf(const AFiles: IGameFileSystem): TFunc<AnsiString, Boolean>; static;
+    class function MapLoadingOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
+    class function ShowConnectingOf(const AServer: TQ3DedicatedServer): TProc; static;
+    class function QuitOf(const AServer: TQ3DedicatedServer): TProc; static;
+    class procedure AddServer(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
+      const ACoder: IQ3HuffmanCoder); static;
+    class procedure AddServerCommands(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
+    class procedure AddLocalGame(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
+      const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
+    class procedure DisconnectGame(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
+      const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
     class procedure AddClientUi(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALimits: TQvmLimits; const ASound: IQ3HostSound); static;
   end;
@@ -63,17 +75,17 @@ type
 implementation
 
 uses
-  System.IOUtils, System.Math, DelphiDoom.Net.LoopbackTransport, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Factory,
+  System.IOUtils, System.Math, DelphiDoom.Net.LoopbackTransport, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Factory,
   DelphiDoom.Console.Q3.Types, DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Console.Q3.UnhandledCommands, DelphiDoom.Console.Q3.GameFileSystem, DelphiDoom.Quake3.DeferredFiles,
   DelphiDoom.Scanner.Q3.GlobalDefines, DelphiDoom.Scanner.Q3.SourceHandles,
-  DelphiDoom.Scanner.Q3.ScriptLoader, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Factory,
+  DelphiDoom.Scanner.Q3.ScriptLoader, DelphiDoom.Net.Q3.Factory,
   DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Qvm.Intf, DelphiDoom.Qvm.Factory, DelphiDoom.Q3Host.Opcodes,
   DelphiDoom.Q3Host.ClientGame, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer,
   DelphiDoom.Q3Host.ClientNullSound, DelphiDoom.Q3Host.ClientNullCinematics, DelphiDoom.Q3Host.ClientNullSystem,
   DelphiDoom.Q3Host.ClientKeys, DelphiDoom.Q3Host.GameFiles, DelphiDoom.Q3Host.ClipMap,
   DelphiDoom.Q3Host.MapLoader, DelphiDoom.Quake3.ClientGameDriver,
-  DelphiDoom.Q3Host.ClientScriptFiles, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.ServerNetwork,
+  DelphiDoom.Q3Host.ClientScriptFiles, DelphiDoom.Q3Host.ServerNetwork,
   DelphiDoom.Quake3.ConsoleOutput, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.BotCvars,
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
   DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
@@ -94,7 +106,8 @@ uses
   DelphiDoom.Q3Host.ClientSoundAdapter, DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Sound.Device,
   DelphiDoom.Quake3.Sound.Clock, DelphiDoom.Quake3.Sound.PakFiles, DelphiDoom.Quake3.Sound.Client,
   DelphiDoom.Q3Host.ClientUi, DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Q3Host.UiLanServers,
-  DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Quake3.Menu.Input, DelphiDoom.Quake3.Menu.Connection;
+  DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Quake3.Menu.Input, DelphiDoom.Quake3.Menu.Connection,
+  DelphiDoom.Quake3.LocalGame;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
@@ -206,6 +219,137 @@ begin
     (AServer.Parts.ClientConsole.CVars.VariableIntegerValue('cl_paused') <> 0);
 end;
 
+class function TQuake3Factory.ServerRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>;
+begin
+  Result :=
+    function: Boolean
+    begin
+      Result := Assigned(AServer.Parts.Server) and AServer.Parts.Server.IsRunning;
+    end;
+end;
+
+class function TQuake3Factory.LevelExistsOf(const AFiles: IGameFileSystem): TFunc<AnsiString, Boolean>;
+begin
+  Result :=
+    function(AName: AnsiString): Boolean
+    var
+      LData: TBytes;
+    begin
+      Result := AFiles.ReadFile('maps/' + string(AName) + '.bsp', LData);
+    end;
+end;
+
+// the local game is made before ui, which asks while it draws the connection screen
+class function TQuake3Factory.MapLoadingOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>;
+begin
+  Result :=
+    function: Boolean
+    begin
+      Result := Assigned(AServer.Parts.LocalGame) and (AServer.Parts.LocalGame.Situation = TQ3Situation.Connecting);
+    end;
+end;
+
+// the driver is made after the local game: it is looked for when "map" runs
+class function TQuake3Factory.ShowConnectingOf(const AServer: TQ3DedicatedServer): TProc;
+begin
+  Result :=
+    procedure
+    var
+      LMask: IInterface;
+    begin
+      if not Assigned(AServer.Parts.ClientDriver) then
+        Exit;
+      LMask := TQ3FloatMask.Enter;
+      AServer.Parts.ClientDriver.ShowConnecting;
+    end;
+end;
+
+class function TQuake3Factory.QuitOf(const AServer: TQ3DedicatedServer): TProc;
+begin
+  Result :=
+    procedure
+    begin
+      if Assigned(AServer.Parts.Loop) then
+        AServer.Parts.Loop.Quit;
+    end;
+end;
+
+// SV_Init: the server, and with a client the wire to it
+class procedure TQuake3Factory.AddServer(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
+  const ACoder: IQ3HuffmanCoder);
+begin
+  AServer.Parts.Server := TQ3Server.Create(ASettings);
+  // the network of the process: the server on one end of a wire in memory, the client on the other
+  if not ASettings.ClientRunning then
+    Exit;
+  AServer.Parts.Wire := TNetLoopbackPair.Create;
+  AServer.Parts.ServerNetwork := TQ3ServerNetwork.Create(AServer.Parts.Server, AServer.Parts.Wire.Left,
+    AServer.Parts.Console.Arguments, ACoder, True);
+  AServer.Parts.ServerNetworkIntf := AServer.Parts.ServerNetwork;
+  AServer.Parts.Server.SetOutput(AServer.Parts.ServerNetworkIntf);
+end;
+
+class procedure TQuake3Factory.AddServerCommands(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole);
+begin
+  AServer.Parts.Commands := TQ3ServerCommands.Create(AServer.Parts.Console.Commands,
+    AServer.Parts.Console.Arguments, AServer.Parts.Console.CVars, AServer.Parts.Server, APrint, QuitOf(AServer));
+end;
+
+// CL_Disconnect_f on the server of the process: Com_Error(ERR_DISCONNECT), that is SV_Shutdown and CL_Disconnect
+class procedure TQuake3Factory.DisconnectGame(const AServer: TQ3DedicatedServer;
+  const ASettings: TQ3ServerSettings; const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole);
+var
+  LMask: IInterface;
+begin
+  LMask := TQ3FloatMask.Enter;
+  if Assigned(AServer.Parts.ClientGame) then
+    AServer.Parts.ClientGame.Stop;
+  if Assigned(AServer.Parts.ClientUi) then
+    AServer.Parts.ClientUi.Stop;
+  // S_StopAllSounds: the sounds and the music of the level
+  if Assigned(AServer.Parts.Sound) then
+    AServer.Parts.Sound.BeginLevel;
+  AServer.Parts.Dummy.Disconnect;
+  // a server that was shut down is not used again: a new one waits for the next "map"
+  FreeAndNil(AServer.Parts.Commands);
+  AServer.Parts.Server.SetOutput(nil);
+  AServer.Parts.ServerNetworkIntf := nil;
+  AServer.Parts.ServerNetwork := nil;
+  AServer.Parts.Server.Shutdown;
+  FreeAndNil(AServer.Parts.Server);
+  FreeAndNil(AServer.Parts.Wire);
+  AddServer(AServer, ASettings, ACoder);
+  AServer.Parts.Dummy.Connect(AServer.Parts.Server, AServer.Parts.Wire.Right);
+  AddServerCommands(AServer, APrint);
+end;
+
+class procedure TQuake3Factory.AddLocalGame(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
+  const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole);
+var
+  LSettings: TQ3LocalGameSettings;
+  LUi: TBytes;
+begin
+  LSettings := Default(TQ3LocalGameSettings);
+  LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
+  LSettings.ClientCVars := AServer.Parts.ClientConsole.CVars;
+  LSettings.ServerCVars := AServer.Parts.Console.CVars;
+  LSettings.ServerBuffer := AServer.Parts.Console.Buffer;
+  LSettings.Print := APrint;
+  LSettings.Ui := ClientUiOf(AServer);
+  LSettings.Phase := PhaseOf(AServer);
+  LSettings.ServerRunning := ServerRunningOf(AServer);
+  LSettings.ShowConnecting := ShowConnectingOf(AServer);
+  LSettings.LevelExists := LevelExistsOf(AServer.Parts.Files);
+  LSettings.Shutdown :=
+    procedure
+    begin
+      DisconnectGame(AServer, ASettings, ACoder, APrint);
+    end;
+  LSettings.Quit := QuitOf(AServer);
+  LSettings.HasMainMenu := AServer.Parts.Files.ReadFile('vm/ui.qvm', LUi);
+  AServer.Parts.LocalGame := TQ3LocalGame.Create(LSettings);
+end;
+
 // CL_InitUI: the module starts with the first gamestate (TQ3ClientGameDriver)
 class procedure TQuake3Factory.AddClientUi(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
   const ALimits: TQvmLimits; const ASound: IQ3HostSound);
@@ -219,7 +363,8 @@ begin
   AServer.Parts.CdKey := TQ3ClientCdKey.Create;
   LSettings := Default(TQ3ClientUiSettings);
   LSettings.State := AServer.Parts.Dummy.State;
-  LSettings.Connection := TQ3MenuConnection.Create(AServer.Parts.Dummy.State, PhaseOf(AServer));
+  LSettings.Connection := TQ3MenuConnection.Create(AServer.Parts.Dummy.State, PhaseOf(AServer),
+    MapLoadingOf(AServer));
   LSettings.CVars := AServer.Parts.ClientConsole.CVars;
   LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
   LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
@@ -433,7 +578,8 @@ begin
       MillisecondsOf(AServer.Parts.Clock), NotifySecondsOf(AServer.Parts.ClientConsole.CVars),
       AServer.Parts.ChatLine);
   AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame,
-    AServer.Parts.CgameFrames, LOverlay, AServer.Parts.ConsoleText, AServer.Parts.Sound, AServer.Parts.ClientUi);
+    AServer.Parts.CgameFrames, LOverlay, AServer.Parts.ConsoleText, AServer.Parts.Sound, AServer.Parts.ClientUi,
+    AServer.Parts.LocalGame);
 end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
@@ -570,16 +716,10 @@ begin
     LSettings.ClientRunning := not AOptions.NoClient;
     // the echo is of a dedicated server (com_dedicated): in a window cgame prints those messages itself
     LSettings.EchoBroadcast := not AOptions.GlWindow;
-    LServer.Parts.Server := TQ3Server.Create(LSettings);
+    AddServer(LServer, LSettings, LCoder);
 
-    // the network of the process: the server on one end of a wire in memory, the client on the other
     if not AOptions.NoClient then
     begin
-      LServer.Parts.Wire := TNetLoopbackPair.Create;
-      LServer.Parts.ServerNetwork := TQ3ServerNetwork.Create(LServer.Parts.Server, LServer.Parts.Wire.Left,
-        LServer.Parts.Console.Arguments, LCoder, True);
-      LServer.Parts.ServerNetworkIntf := LServer.Parts.ServerNetwork;
-      LServer.Parts.Server.SetOutput(LServer.Parts.ServerNetworkIntf);
       LClientArguments := LServer.Parts.Console.Arguments;
       if AOptions.Cgame then
       begin
@@ -672,17 +812,14 @@ begin
         LServer.Parts.Config.ForgetChanges;
         LServer.Parts.Config.Register(LServer.Parts.ClientConsole.Commands);
       end;
+      // the main menu and "map" from the menus need the window and the console of the client
+      if Assigned(LServer.Parts.Screen) then
+        AddLocalGame(LServer, LSettings, LCoder, LOutput);
       if AOptions.Cgame then
         AddClientGame(LServer, LOutput, LSettings.Limits);
     end;
 
-    LServer.Parts.Commands := TQ3ServerCommands.Create(LServer.Parts.Console.Commands,
-      LServer.Parts.Console.Arguments, LServer.Parts.Console.CVars, LServer.Parts.Server, LOutput,
-      procedure
-      begin
-        if Assigned(LServer.Parts.Loop) then
-          LServer.Parts.Loop.Quit;
-      end);
+    AddServerCommands(LServer, LOutput);
 
     // Com_Frame: the network of the client, the packets of the server, SV_Frame, the packets for the client
     LServer.Parts.Loop := TQ3DedicatedLoop.Create(AClock, LServer.Parts.Console.Buffer, LOutput,
@@ -698,12 +835,12 @@ begin
         begin
           LServer.Parts.Config.WriteConfiguration;
         end);
-    // "quit" typed in the window or in the menus, and "disconnect" (Leave arena): there is no main menu to go back
-    // to, so both leave the program
+    // "quit" typed in the window or in the menus; "map", "spmap", "addbot" and "disconnect" of the local game, which
+    // come after the configuration files: a "map" written in them does not start a level
     if Assigned(LServer.Parts.Screen) then
     begin
       LServer.Parts.ClientConsole.Commands.AddCommand('quit', LServer.Parts.Loop.Quit);
-      LServer.Parts.ClientConsole.Commands.AddCommand('disconnect', LServer.Parts.Loop.Quit);
+      LServer.Parts.LocalGame.Register(LServer.Parts.ClientConsole.Commands);
     end;
     // the messages of the window; closing it ends the loop after this frame (as Esc does out of a game)
     if Assigned(LServer.Parts.Screen) then
@@ -729,6 +866,13 @@ begin
             LMask := TQ3FloatMask.Enter;
             LServer.Parts.ClientConsole.Buffer.Execute;
           end;
+        end);
+    // "disconnect" asked while the commands ran
+    if Assigned(LServer.Parts.LocalGame) then
+      LServer.Parts.Loop.AddStage(
+        procedure(AMilliseconds: Integer)
+        begin
+          LServer.Parts.LocalGame.Frame;
         end);
     if Assigned(LServer.Parts.Dummy) then
       LServer.Parts.Loop.AddStage(

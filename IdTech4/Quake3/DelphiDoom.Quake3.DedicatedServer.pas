@@ -20,7 +20,7 @@ uses
   DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf,
   DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
-  DelphiDoom.Q3Host.ClientCdKey;
+  DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf;
 
 type
   /// <summary>
@@ -55,6 +55,8 @@ type
     CdKey: TQ3ClientCdKey;
     /// <summary>With -glwindow: hands the keys and the mouse of the window to the menus</summary>
     Menu: IQ3MenuPump;
+    /// <summary>With -glwindow: "map" and "disconnect" of the client, and the main menu out of a game</summary>
+    LocalGame: IQ3LocalGame;
     ClientDriver: TQ3ClientGameDriver;
     CgameRenderer: TQ3RecordingRenderer;
     CgameRendererIntf: IQ3HostRenderer;
@@ -142,6 +144,7 @@ begin
     Parts.Server.SetOutput(nil);
   // cgame goes before the client whose state it reads
   Parts.ClientDriver.Free;
+  Parts.LocalGame := nil;
   Parts.ClientGame := nil;
   // ui uses the sound, the renderer, the keys and the console of the client: it goes before them
   Parts.ClientUi := nil;

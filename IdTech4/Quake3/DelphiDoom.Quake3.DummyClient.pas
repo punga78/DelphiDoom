@@ -59,6 +59,7 @@ type
       FEntityCodec: TQ3EntityStateCodec;
       FPlayerCodec: TQ3PlayerStateCodec;
       FCoder: IQ3HuffmanCoder;
+      FArguments: IQ3CommandArguments;
       FParser: TQ3ServerMessageParser;
       FWriter: TQ3ClientPacketWriter;
       FNetwork: TQ3ClientNetwork;
@@ -75,6 +76,8 @@ type
     procedure AddSourceCommand(AMilliseconds: Integer);
     procedure CountSnapshot;
     function GetServerMessageSequence: Integer;
+    procedure CreateConnection(const ATransport: INetTransport);
+    procedure FreeConnection;
   public
     /// <summary>
     ///   The client speaks on ATransport (node 1 is the server) with the coder the server uses; it asks the server
@@ -85,6 +88,10 @@ type
       const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder;
       const ACommands: IQ3UserCmdSource = nil);
     destructor Destroy; override;
+    /// <summary>CL_Disconnect: the connection goes, the state is cleared and the client waits for a server again</summary>
+    procedure Disconnect;
+    /// <summary>After Disconnect: the server the client joins when it runs, and the wire to it</summary>
+    procedure Connect(const AServer: TQ3Server; const ATransport: INetTransport);
     /// <summary>The first half of the frame: the connection goes on, or a packet with a command goes to the server</summary>
     procedure SendFrame(AMilliseconds: Integer = 0);
     /// <summary>The second half of the frame: what the server sent is read</summary>
@@ -119,34 +126,67 @@ begin
   FCommands := ACommands;
   FServer := AServer;
   FCoder := ACoder;
+  FArguments := AArguments;
   FState := TQ3ClientState.Create(AArguments);
   FStateIntf := FState;
+  CreateConnection(ATransport);
+  FLastSnapshot := -1;
+  FPhase := TQ3DummyClientPhase.Waiting;
+end;
+
+procedure TQ3DummyClient.CreateConnection(const ATransport: INetTransport);
+begin
   FSink := TQ3ClientMessageSink.Create(FState);
   FEntityCodec := TQ3NetFactory.CreateEntityStateCodec;
   FPlayerCodec := TQ3NetFactory.CreatePlayerStateCodec;
   FParser := TQ3NetFactory.CreateServerMessageParser(FCoder, FEntityCodec, FPlayerCodec,
     FSink as IQ3ServerMessageSink);
   FWriter := TQ3ClientPacketWriter.Create(FState, FCoder);
-  FNetwork := TQ3ClientNetwork.Create(ATransport, 1, True, FState, FParser, FWriter, AArguments, FCoder);
-  FLastSnapshot := -1;
+  FNetwork := TQ3ClientNetwork.Create(ATransport, 1, True, FState, FParser, FWriter, FArguments, FCoder);
+end;
+
+procedure TQ3DummyClient.FreeConnection;
+begin
+  FreeAndNil(FNetwork);
+  FreeAndNil(FWriter);
+  FreeAndNil(FParser);
+  FreeAndNil(FEntityCodec);
+  FreeAndNil(FPlayerCodec);
+  FSink := nil;
+end;
+
+procedure TQ3DummyClient.Disconnect;
+begin
+  FreeConnection;
+  FState.ResetConnection;
   FPhase := TQ3DummyClientPhase.Waiting;
+  FFrames := 0;
+  FSnapshots := 0;
+  FEntities := 0;
+  FLastSnapshot := -1;
+  FDeltaPitch := 0;
+  FDeltaGamestate := 0;
+end;
+
+procedure TQ3DummyClient.Connect(const AServer: TQ3Server; const ATransport: INetTransport);
+begin
+  FreeConnection;
+  FServer := AServer;
+  CreateConnection(ATransport);
 end;
 
 destructor TQ3DummyClient.Destroy;
 begin
-  FNetwork.Free;
-  FWriter.Free;
-  FParser.Free;
-  FEntityCodec.Free;
-  FPlayerCodec.Free;
-  FSink := nil;
+  FreeConnection;
   FStateIntf := nil;
   inherited Destroy;
 end;
 
 function TQ3DummyClient.GetServerMessageSequence: Integer;
 begin
-  Result := FNetwork.ServerMessageSequence;
+  Result := 0;
+  if Assigned(FNetwork) then
+    Result := FNetwork.ServerMessageSequence;
 end;
 
 procedure TQ3DummyClient.AddWalkCommand;
@@ -198,6 +238,8 @@ end;
 
 procedure TQ3DummyClient.SendFrame(AMilliseconds: Integer);
 begin
+  if not Assigned(FNetwork) then
+    Exit;
   case FPhase of
     TQ3DummyClientPhase.Waiting:
       if FServer.IsRunning then
@@ -229,6 +271,8 @@ end;
 
 procedure TQ3DummyClient.ReceiveFrame;
 begin
+  if not Assigned(FNetwork) then
+    Exit;
   FNetwork.Poll;
   if (FPhase = TQ3DummyClientPhase.Loading) and (FState.ConfigString(1) <> '') then
     FPhase := TQ3DummyClientPhase.Playing;

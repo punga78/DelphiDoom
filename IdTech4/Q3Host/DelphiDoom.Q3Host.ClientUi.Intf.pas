@@ -50,6 +50,11 @@ type
     procedure Refresh;
     /// <summary>UI_SET_ACTIVE_MENU with one of the Q3_UIMENU values</summary>
     procedure OpenMenu(AMenu: Integer);
+    /// <summary>
+    ///   UI_DRAW_CONNECT_SCREEN: the picture of a connection that is going on; with AOverlay only its text, over
+    ///   what is drawn already
+    /// </summary>
+    procedure DrawConnectScreen(AOverlay: Boolean);
     /// <summary>UI_KEY_EVENT: a key number of keycodes.h, or a character with K_CHAR_FLAG</summary>
     procedure KeyEvent(AKey: Integer; ADown: Boolean);
     /// <summary>UI_MOUSE_EVENT: how far the mouse moved</summary>

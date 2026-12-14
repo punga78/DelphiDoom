@@ -49,7 +49,7 @@ Solo con `-glwindow`. I tasti passano dai **bind** (vedi "Bind e file di configu
 | Invio | usa l'oggetto tenuto |
 | tasto sotto Esc (`\` sulla tastiera italiana, `` ` `` su quella US) | apre e chiude la console |
 | T | chat a tutti (`messagemode`, dal `default.cfg` del gioco; vedi "La chat") |
-| Esc | chiude la chat, poi la console; in partita apre e chiude il menu di gioco; fuori partita (caricamento) esce |
+| Esc | chiude la chat, poi la console; in partita apre e chiude il menu di gioco; nel menu principale e' del menu; durante il caricamento di una mappa esce |
 | `/quit`, X della finestra, Alt+F4 | escono con il codice 0 |
 
 La finestra attiva tiene il cursore (nascosto, chiuso nell'immagine); Alt+Tab lo libera. Si legge un comando per frame del server (`sv_fps`, 20 al secondo).
@@ -74,7 +74,7 @@ All'avvio della finestra (`TQ3StartupConfig`), in quest'ordine:
 
 **Scrittura** (`Com_WriteConfiguration`, `TQ3ConfigWriter`): all'inizio di ogni frame e alla fine del programma, se dall'avvio e' cambiato un bind o una variabile archiviata, `q3config.cfg` e' riscritto in **`fs_homepath\<gioco>`** (mai altrove; senza `-fs_homepath` e' `%TEMP%\Quake3Server\baseoa`): la riga di commento, `unbindall`, i `bind` per numero di tasto, le `seta` delle variabili archiviate della console del client (la piu' nuova per prima). Se non si e' cambiato nulla il file non si tocca. `writeconfig <nome>` scrive lo stesso testo in un file a scelta. Per ripartire da zero: cancellare il file o `+safe`. Le variabili della console del **server** (`sv_*`, `g_*`) non ci sono (nel C la console e' una sola), e il file della cd key non si scrive.
 
-Tutto questo gira nella console del **client**: un `set g_gametype`, un `seta sv_*` o un `map` in `autoexec.cfg` non arrivano al server (nel C la console e' una sola); per il server si usa la riga di comando (`+set`, `+exec`).
+Tutto questo gira nella console del **client** (e `map` e' registrato dopo i file): un `set g_gametype`, un `seta sv_*` o un `map` in `autoexec.cfg` non arrivano al server (nel C la console e' una sola); per il server si usa la riga di comando (`+set`, `+exec`).
 
 Dal `default.cfg` di OpenArena restano in piu': tasto destro `+strafe` (tenendolo il mouse sposta invece di girare), tasto centrale `+zoom`, Tab `+scores`, F1/F2 `vote yes`/`no`, `[` `]` `/` cambio arma, `-` `=` dimensione della vista, Canc `+lookdown`; `t` (`messagemode`) apre la chat (vedi "La chat"); F3, F11 e Pausa vanno al server, che non li conosce.
 
@@ -94,9 +94,11 @@ A chat aperta (`KEYCATCH_MESSAGE`, che `cgame` legge con `trap_Key_GetCatcher`) 
 
 L'host di `ui.qvm` e' `TQ3ClientUi` (`IdTech4\Q3Host`: `CL_InitUI`, `CL_ShutdownUI`, `UI_GameCommand`); solo con `-glwindow`. Parte col primo gamestate, prima di `cgame` (e riparte a ogni mappa). **Esc** in partita fa `UI_SET_ACTIVE_MENU(UIMENU_INGAME)`; col menu aperto (`KEYCATCH_UI`) i tasti, i caratteri (`K_CHAR_FLAG`), la rotella e il moto del mouse vanno a `UI_KEY_EVENT` e `UI_MOUSE_EVENT` (`TQ3MenuInput`), i rilasci sia al menu sia ai bind; il menu si disegna con `UI_REFRESH` dopo `cgame` (che non si disegna sotto un menu a schermo intero) e prima della console. `cl_paused 1` messo dal menu **ferma il gioco** (`SV_CheckPaused`: il solo giocatore e' quello del processo); il fotogramma si ridisegna a ogni giro (20 al secondo).
 
-**Come si esce**: la voce di uscita del menu (`quit`), `/quit` in console, la X della finestra o Alt+F4. Anche `disconnect` ("Leave arena") esce, perche' non c'e' un menu principale a cui tornare. Esc esce solo fuori partita, durante il caricamento.
+**Il menu principale** (`UIMENU_MAIN`, `CL_Frame`): avviando con `-glwindow` **senza `+map`** (o con una mappa che non c'e') `ui` parte subito e apre il suo menu principale, che si riapre da solo finche' non si chiede una mappa. **`map` e `spmap`** (dal menu, "Single Player" o "Multiplayer > Create", o scritti nella console della finestra) fanno il `CL_MapLoading`: il menu si chiude, si disegna la schermata di connessione (`UI_DRAW_CONNECT_SCREEN`) e la riga passa alla console del server, che carica il livello; la finestra non risponde durante il caricamento. Con la riga passano al server le variabili che il menu scrive (`g_gametype`, `sv_maxclients`, `timelimit`, `fraglimit`, `capturelimit`, `g_friendlyfire`, `g_doWarmup`, `g_spSkill`, `sv_hostname`; `spmap` mette `g_gametype 2`, `g_doWarmup 0`, `sv_maxclients 8` come `SV_Map_f`), e gli `addbot` del menu vanno al gioco come quelli del server. **`disconnect`** ("Leave arena") chiude la partita (`cgame`, suoni, client, `SV_Shutdown`, poi un server nuovo) e torna al menu principale (`TQ3LocalGame`, `IdTech4\Quake3`). La riga di riepilogo c'e' solo se all'uscita un server gira: dopo "Leave arena" e l'uscita dal menu principale non compare. Una mappa che non c'e', chiesta dal menu o dalla console della finestra, scrive `Can't find map` e non cambia il codice di uscita. Differenza rispetto a prima: `/addbot` scritto in partita nella console della finestra aggiunge il bot (lo registra `TQ3LocalGame`; prima andava al server come comando del giocatore, che qagame rifiuta).
 
-Differenze dal C: client e server hanno due console, quindi il menu vede `sv_running` 0 e tiene grigie le voci per aggiungere e togliere bot e riavviare l'arena; il menu principale (`UIMENU_MAIN`), la schermata di connessione (`UI_DRAW_CONNECT_SCREEN`), la lista dei server e la cd key non sono provati; chiudendo il menu i tasti tenuti non vengono rilasciati (`trap_Key_ClearStates` nel C manda il rilascio: qui un W tenuto continua a camminare finche' non lo si lascia); le combinazioni con Ctrl non danno il carattere di controllo (Ctrl+A, Ctrl+E nei campi); il conteggio `cgame N frames` del riepilogo comprende i ridisegni a menu aperto; gli eventi della finestra vanno a `ui` dopo la procedura della finestra, una volta per giro.
+**Come si esce**: la voce di uscita di un menu (`quit`), `/quit` in console, la X della finestra o Alt+F4. Esc esce solo durante il caricamento di una mappa. Con i dati senza `vm/ui.qvm` non c'e' un menu principale e `disconnect` esce.
+
+Differenze dal C: client e server hanno due console, quindi il menu vede `sv_running` 0 e tiene grigie le voci per aggiungere e togliere bot e riavviare l'arena; il menu principale, la schermata di connessione, la lista dei server, le demo, i filmati, le mod e la cd key non sono provati (una chiamata di `ui` che l'host non serve ferma il programma); `devmap` non c'e'; chiudendo il menu i tasti tenuti non vengono rilasciati (`trap_Key_ClearStates` nel C manda il rilascio: qui un W tenuto continua a camminare finche' non lo si lascia); le combinazioni con Ctrl non danno il carattere di controllo (Ctrl+A, Ctrl+E nei campi); il conteggio `cgame N frames` del riepilogo comprende i ridisegni a menu aperto; gli eventi della finestra vanno a `ui` dopo la procedura della finestra, una volta per giro.
 
 ### La console
 
@@ -189,6 +191,8 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 | `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame` (`IdTech4\Q3Host`), `TQ3ClientGameDriver` |
 | `SCR_UpdateScreen`: `RE_BeginFrame`, `RE_EndFrame` | `TQ3ClientGameDriver` con `IQ3RenderFrames` (`IdTech4\Q3Render`) |
 | `CL_InitUI`, `CL_ShutdownUI`, `UI_GameCommand` | `TQ3ClientUi` (`IdTech4\Q3Host`) |
+| `CL_MapLoading`, `CL_Disconnect_f`, `SV_Map_f` (`spmap`), "if disconnected, bring up the menu" | `TQ3LocalGame`, `TQ3ClientGameDriver` |
+| `SV_Shutdown` | `TQ3Server.Shutdown` (`IdTech4\Q3Host`) |
 | `CL_KeyEvent`, `CL_CharEvent`, `CL_MouseEvent` verso `ui` | `TQ3MenuInput` |
 | `GetClientState` (`cl_ui.c`) | `TQ3MenuConnection` |
 | `SV_CheckPaused` | `TQuake3Factory.IsPaused` |
@@ -198,9 +202,9 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 
 - **Luminosita'**: il C riscrive in `r_gamma` e `r_intensity` i valori limitati (0.5..3, almeno 1); qui il limite agisce solo sui texel e la cvar resta come e' stata scritta (`r_intensity` e' `CVAR_LATCH` nel C, qui si legge comunque solo all'avvio).
 - **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
-- **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); fuori partita Esc esce (il C torna al menu principale).
+- **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); durante il caricamento Esc esce.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
-- **Niente `dedicated 0`, menu principale, `connect`, `disconnect` (nella finestra esce), `rcon`, `kick`, `devmap`**, i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
+- **Niente `dedicated 0`, `connect` a un altro server, `rcon`, `kick`, `devmap`** (il menu principale e `disconnect` sono solo della finestra), i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
 - `Sys_Sleep(1)` a ogni giro che non e' ancora un frame: il C del 1.32 gira a vuoto.
 - I campi di `TQ3DedicatedParts` sono pubblici perche' la factory li riempie uno a uno e, se qualcosa fallisce, l'oggetto libera solo quelli fatti.

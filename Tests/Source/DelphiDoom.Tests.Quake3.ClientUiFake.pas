@@ -48,6 +48,8 @@ type
     /// <inheritdoc/>
     procedure OpenMenu(AMenu: Integer);
     /// <inheritdoc/>
+    procedure DrawConnectScreen(AOverlay: Boolean);
+    /// <inheritdoc/>
     procedure KeyEvent(AKey: Integer; ADown: Boolean);
     /// <inheritdoc/>
     procedure MouseEvent(ADeltaX, ADeltaY: Integer);
@@ -104,7 +106,12 @@ end;
 procedure TQ3FakeClientUi.OpenMenu(AMenu: Integer);
 begin
   FCalls.Add('menu ' + IntToStr(AMenu));
-  Active := True;
+  Active := AMenu <> Q3_UIMENU_NONE;
+end;
+
+procedure TQ3FakeClientUi.DrawConnectScreen(AOverlay: Boolean);
+begin
+  FCalls.Add('connect ' + IntToStr(Ord(AOverlay)));
 end;
 
 procedure TQ3FakeClientUi.KeyEvent(AKey: Integer; ADown: Boolean);

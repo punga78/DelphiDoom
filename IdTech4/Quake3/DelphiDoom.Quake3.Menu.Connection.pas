@@ -29,14 +29,21 @@ type
       // connstate_t
       CA_DISCONNECTED = 1;
       CA_CONNECTING = 3;
+      CA_CHALLENGING = 4;
       CA_LOADING = 6;
       CA_ACTIVE = 8;
     var
       FState: TQ3ClientState;
       FPhase: TFunc<TQ3DummyClientPhase>;
+      FMapLoading: TFunc<Boolean>;
   public
-    /// <summary>The state is not owned. EArgumentNilException if one is nil</summary>
-    constructor Create(const AState: TQ3ClientState; const APhase: TFunc<TQ3DummyClientPhase>);
+    /// <summary>
+    ///   The state is not owned. AMapLoading (optional) is True while a level the client asked for is being loaded:
+    ///   a client that still waits is then challenging (CL_MapLoading). EArgumentNilException if one of the others
+    ///   is nil
+    /// </summary>
+    constructor Create(const AState: TQ3ClientState; const APhase: TFunc<TQ3DummyClientPhase>;
+      const AMapLoading: TFunc<Boolean> = nil);
     /// <inheritdoc/>
     function GetClientState: TQ3HostUiClientState;
   end;
@@ -45,7 +52,8 @@ implementation
 
 { TQ3MenuConnection }
 
-constructor TQ3MenuConnection.Create(const AState: TQ3ClientState; const APhase: TFunc<TQ3DummyClientPhase>);
+constructor TQ3MenuConnection.Create(const AState: TQ3ClientState; const APhase: TFunc<TQ3DummyClientPhase>;
+  const AMapLoading: TFunc<Boolean>);
 begin
   inherited Create;
   if not Assigned(AState) then
@@ -54,6 +62,7 @@ begin
     raise EArgumentNilException.Create('APhase');
   FState := AState;
   FPhase := APhase;
+  FMapLoading := AMapLoading;
 end;
 
 function TQ3MenuConnection.GetClientState: TQ3HostUiClientState;
@@ -62,6 +71,8 @@ const
 begin
   Result := Default(TQ3HostUiClientState);
   Result.ConnectionState := STATES[FPhase()];
+  if (Result.ConnectionState = CA_DISCONNECTED) and Assigned(FMapLoading) and FMapLoading() then
+    Result.ConnectionState := CA_CHALLENGING;
   Result.ClientNumber := FState.ConnectedClientNumber;
   Result.ServerName := 'localhost';
 end;

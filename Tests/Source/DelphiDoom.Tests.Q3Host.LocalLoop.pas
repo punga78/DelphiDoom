@@ -13,6 +13,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Host.LocalLoop;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -32,6 +33,8 @@ type
     procedure UnClientDovrebbeRiceverIlNuovoGamestateDopoUnaNuovaMappa;
     [Test]
     procedure UnClientDovrebbeRestareInGiocoDopoUnMapRestart;
+    [Test]
+    procedure ShutdownDovrebbeFermareIlServerUnaVoltaSola;
     [Test]
     procedure UnClientDroppatoDovrebbeRiceverIlComandoDisconnect;
     [Test]
@@ -177,6 +180,26 @@ begin
       LSession.Frame;
     Assert.IsTrue(LSession.ClientSawCommand('map_restart'), 'map_restart');
     Assert.AreEqual(Ord(TQ3ServerClientPhase.Active), Ord(LSession.Server.ClientPhase[LSession.Slot]));
+  finally
+    LSession.Free;
+    LFiles.Shutdown;
+  end;
+end;
+
+procedure TTestQ3LocalLoop.ShutdownDovrebbeFermareIlServerUnaVoltaSola;
+var
+  LFiles: IGameFileSystem;
+  LSession: TQ3LoopSession;
+begin
+  LFiles := StartFileSystem(OpenArenaFolder, 'baseoa');
+  LSession := TQ3LoopSession.Create(LFiles, False);
+  try
+    LSession.Connect('oa_dm1');
+    LSession.Server.Shutdown;
+    Assert.IsFalse(LSession.Server.IsRunning);
+    Assert.IsFalse(Assigned(LSession.Server.Game));
+    LSession.Server.Shutdown;
+    Assert.IsFalse(LSession.Server.IsRunning);
   finally
     LSession.Free;
     LFiles.Shutdown;

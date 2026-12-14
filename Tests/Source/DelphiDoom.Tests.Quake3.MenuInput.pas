@@ -57,6 +57,8 @@ type
     [Test]
     procedure EscFuoriDallaPartitaDovrebbeArrivareAlGioco;
     [Test]
+    procedure EscSenzaServerDovrebbeRiaprireIlMenuPrincipale;
+    [Test]
     procedure GliEventiDovrebberoAspettareLaConsegna;
     [Test]
     procedure ConIlMenuEscDovrebbeAndareAUiComeTasto;
@@ -178,6 +180,15 @@ begin
   Deliver;
   Assert.AreEqual('', UiCalls);
   Assert.AreEqual('down 27', GameCalls);
+end;
+
+procedure TTestQ3MenuInput.EscSenzaServerDovrebbeRiaprireIlMenuPrincipale;
+begin
+  FPhase := TQ3DummyClientPhase.Waiting;
+  Send(hekKeyDown, VK_ESCAPE, 1, 27);
+  Deliver;
+  Assert.AreEqual('menu 1', UiCalls);
+  Assert.AreEqual('', GameCalls);
 end;
 
 procedure TTestQ3MenuInput.GliEventiDovrebberoAspettareLaConsegna;
