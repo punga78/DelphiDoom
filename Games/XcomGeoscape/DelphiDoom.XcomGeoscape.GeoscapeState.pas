@@ -83,6 +83,7 @@ type
     procedure StartDogfightNow;
     function FirstFreeDogfightSlot: Integer;
     function MinimizedDogfightsCount: Integer;
+    procedure OpenSummary(AKey: Integer);
     procedure ConfigureButton(AButton: TXcomTextButton; const AText: string; ABig: Boolean; AKey: Integer;
       const AHandler: TXcomActionHandler);
     procedure ConfigureTimeButton(AButton: TXcomTextButton; const AText: string; AKey: Integer);
@@ -136,6 +137,7 @@ implementation
 uses
   System.Math, DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomSurface.Surface, DelphiDoom.XcomSave.GameTime,
   DelphiDoom.XcomUi.Types, DelphiDoom.XcomGeoscape.Keys, DelphiDoom.XcomGeoscape.Strategy,
+  DelphiDoom.XcomGeoscape.Events.Intf,
   DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.XcomMenu.OptionsTypes,
   DelphiDoom.XcomMenu.ListSaveState, DelphiDoom.XcomMenu.SaveGameState, DelphiDoom.XcomMenu.LoadGameState,
   DelphiDoom.XcomMenu.SaveNames;
@@ -681,12 +683,27 @@ begin
     else if AAction.Details.Key = Host.Options.GetValue('keyQuickLoad') then
       Popup(TXcomLoadGameState.Create(Host, ooGeoscape, TXcomSaveNames.QUICKSAVE, Palette));
   end;
+  if AAction.Details.Kind = ekKeyDown then
+    OpenSummary(AAction.Details.Key);
   if FDogfights.Count > 0 then
   begin
     for LDogfight in FDogfights.ToArray do
       LDogfight.Handle(AAction);
     FMinimizedDogfights := MinimizedDogfightsCount;
   end;
+end;
+
+procedure TXcomGeoscapeState.OpenSummary(AKey: Integer);
+var
+  LSource: IXcomGeoSummarySource;
+  LState: TXcomState;
+begin
+  // a key that the program adds (issue 214): without a policy that keeps a summary there is no screen
+  if not Supports(FSimulation, IXcomGeoSummarySource, LSource) then
+    Exit;
+  LState := LSource.SummaryFor(AKey);
+  if Assigned(LState) then
+    Popup(LState);
 end;
 
 function TXcomGeoscapeState.MinimizedDogfightsCount: Integer;

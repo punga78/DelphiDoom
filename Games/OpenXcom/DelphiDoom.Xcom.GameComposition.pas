@@ -178,7 +178,8 @@ uses
   DelphiDoom.XcomEngine.FontReloader, DelphiDoom.XcomEngine.ExtraOptionSet, DelphiDoom.XcomEngine.ExtraOptions.Intf,
   DelphiDoom.Xcom.Win.GdiSystemFonts, DelphiDoom.XcomEngine.SystemFonts.Intf,
   DelphiDoom.XcomEngine.SaveCatalog.Intf, DelphiDoom.XcomEngine.RotatingSaver,
-  DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomEngine.ComfortRows;
+  DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomEngine.ComfortRows, DelphiDoom.XcomGeoscape.EventPolicy,
+  DelphiDoom.XcomGeoscape.EventRows;
 
 const
   KEY_FPS = 288;
@@ -536,7 +537,7 @@ begin
     // the settings OpenXcom does not have: rows at the end of the advanced options (32-bit drawing, the fonts)
     Supports(LFontChoices, IXcomExtraOptions, LFontRows);
     Result.SetExtraOptions(TXcomExtraOptionSet.Create([TXcomTrueColorOption.Create(LOptions),
-      LFontRows, TXcomComfortRows.Create(LOptions)]));
+      LFontRows, TXcomComfortRows.Create(LOptions), TXcomGeoEventRows.Create(LOptions)]));
     Result.SetFontReloader(CreateFontReloader(ASettings, LFontChoices, LRasterizers, LComposerSource));
     // the mods of the data folder and of the user (Options::refreshMods); the game that is installed is the master
     Result.SetModCatalog(TXcomDiskModCatalog.Create(
@@ -592,6 +593,8 @@ begin
           begin
             AHost.PushState(TXcomCommendationState.Create(AHost, ASoldiers, ARuleset.Commendations));
           end;
+        // which events stop the time and the summary (issue 214): everything off is OpenXcom
+        LEvents.Policy := TXcomGeoEventPolicy.Create(AHost.Options);
         LListener := LEvents;
         Result := TXcomPopupSimulation.Create(
           TXcomStrategyFactory.CreateSimulation(ASave, ARuleset, nil, ARandom, nil, LListener,
