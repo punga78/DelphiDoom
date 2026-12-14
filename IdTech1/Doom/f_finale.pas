@@ -519,7 +519,7 @@ begin
   bkok := V_TileScreen8(finaleflat, SCN_TMP);
 
   if not bkok then
-    ZeroMemory(@screens[SCN_TMP, 0], V_ScreensSize(SCN_TMP));
+    TDelphiRoutines.ZeroMemory(@screens[SCN_TMP, 0], V_ScreensSize(SCN_TMP));
 
   // draw some of the text onto the screen
   cx := 10;

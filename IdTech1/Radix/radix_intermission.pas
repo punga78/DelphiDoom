@@ -235,7 +235,7 @@ begin
   M_WriteSmallTextCenter(30, 'MISSION ' + itoa(in_struct.last + 1) + ' COMPLETED', SCN_TMP);
 
   M_WriteSmallTextCenter(52, 'AT YOUR CURRENT SKILL RATING', SCN_TMP);
-  if IsIntegerInRange(in_skillplace, 1, RADIX_SCORE_COUNT) then
+  if TDelphiRoutines.IsIntegerInRange(in_skillplace, 1, RADIX_SCORE_COUNT) then
     M_WriteSmallTextCenter(60, 'YOU WILL ACHIEVE ' + SCOREPOSITIONTEXT[in_skillplace] + ' PLACE IN THE TOP TEN', SCN_TMP)
   else
     M_WriteSmallTextCenter(60, 'YOU WILL NOT ACHIEVE A PLACE IN THE TOP TEN', SCN_TMP);

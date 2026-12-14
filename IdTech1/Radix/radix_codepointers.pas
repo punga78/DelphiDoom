@@ -585,9 +585,9 @@ begin
   if (abs(AThing.x - vsthing.x) >= vsradius) or (abs(AThing.y - vsthing.y) >= vsradius) then
     exit; // Don't see thing
 
-  if AThing.z > MaxI(vsz1, vsz2) then
+  if AThing.z > TDelphiRoutines.MaxI(vsz1, vsz2) then
     exit
-  else if AThing.z + AThing.height < MinI(vsz1, vsz2) then
+  else if AThing.z + AThing.height < TDelphiRoutines.MinI(vsz1, vsz2) then
     exit; // under thing
 
   // JVAL: 20200424 - Trace to catch 3d floors or  sector obstacles
@@ -754,8 +754,8 @@ begin
   else
     LMaxmomxy := LSpeed;
   // Limit speed (Rad-X matched the velocity of the target first and then overwrote it here)
-  LTh.momx := GetIntegerInRange(LDx div LTics, -LMaxmomxy, LMaxmomxy);
-  LTh.momy := GetIntegerInRange(LDy div LTics, -LMaxmomxy, LMaxmomxy);
+  LTh.momx := TDelphiRoutines.GetIntegerInRange(LDx div LTics, -LMaxmomxy, LMaxmomxy);
+  LTh.momy := TDelphiRoutines.GetIntegerInRange(LDy div LTics, -LMaxmomxy, LMaxmomxy);
 
   if LDz < 0 then
     LTh.momz := -LSpeed
@@ -993,7 +993,7 @@ begin
     begin
       LPmo := TGameSession.Players[LIndex].mo;
       if Assigned(LPmo) then
-        if IsIntegerInRange(LPmo.x, LX1, LX2) and IsIntegerInRange(LPmo.y, LY1, LY2) then
+        if TDelphiRoutines.IsIntegerInRange(LPmo.x, LX1, LX2) and TDelphiRoutines.IsIntegerInRange(LPmo.y, LY1, LY2) then
           RX_PlayerState(@TGameSession.Players[LIndex]).floorslidetics := 2;
     end;
 end;

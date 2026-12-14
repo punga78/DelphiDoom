@@ -222,7 +222,7 @@ begin
   for LTile in APositions do
     LOverlay.AddPatch($FF, AName, LTile.X, LTile.Y);
   LOverlay.DrawDrawers;
-  memcpy(@screens[AScreen, 0], LOverlay.overlayscreen, 320 * 200);
+  TDelphiRoutines.memcpy(@screens[AScreen, 0], LOverlay.overlayscreen, 320 * 200);
   LOverlay.Free;
 end;
 

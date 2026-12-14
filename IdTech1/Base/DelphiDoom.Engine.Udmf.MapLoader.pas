@@ -172,7 +172,7 @@ begin
     LLength := FLumps.LengthOf(ALump);
     SetLength(Result, LLength);
     if LLength > 0 then
-      memcpy(@Result[0], LData, LLength);
+      TDelphiRoutines.memcpy(@Result[0], LData, LLength);
     FZone.FreeBlock(LData);
   end;
 end;
@@ -181,7 +181,7 @@ function TEngineUdmfMapLoader.ExtraToMemory(const AData: TBytes): Pointer;
 begin
   // the extra records live as long as the level
   Result := FZone.Allocate(Length(AData), ZONE_TAG_LEVEL, nil);
-  memcpy(Result, @AData[0], Length(AData));
+  TDelphiRoutines.memcpy(Result, @AData[0], Length(AData));
 end;
 
 procedure TEngineUdmfMapLoader.ClearExtraData;

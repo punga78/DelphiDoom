@@ -462,7 +462,7 @@ begin
   end
   else
   begin
-    index := _SHR(distance, LIGHTZSHIFT);
+    index := TDelphiRoutines._SHR(distance, LIGHTZSHIFT);
 
     if index >= MAXLIGHTZ then
       index := MAXLIGHTZ - 1;
@@ -472,7 +472,7 @@ begin
     begin
       if not forcecolormaps then
       begin
-         ncolornum := TRendererLightIndex.Clamp(_SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
+         ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
         ds_lightlevel := zlightlevels[ds_llzindex, ncolornum];
       end
       else
@@ -591,7 +591,7 @@ begin
   end
   else
   begin
-    index := _SHR(distance, LIGHTZSHIFT);
+    index := TDelphiRoutines._SHR(distance, LIGHTZSHIFT);
 
     if index >= MAXLIGHTZ then
       index := MAXLIGHTZ - 1;
@@ -601,7 +601,7 @@ begin
     begin
       if not forcecolormaps then
       begin
-         ncolornum := TRendererLightIndex.Clamp(_SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
+         ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
         ds_lightlevel := zlightlevels[ds_llzindex, ncolornum];
       end
       else
@@ -663,9 +663,9 @@ begin
   cc.sm1 := -1;
   cc.sm2 := -1;
   vv := PInteger(@ff)^;
-  FillDWord(@floorclip, viewwidth div 2, vv);
+  TDelphiRoutines.FillDWord(@floorclip, viewwidth div 2, vv);
   vv := PInteger(@cc)^;
-  FillDWord(@ceilingclip, viewwidth div 2, vv);
+  TDelphiRoutines.FillDWord(@ceilingclip, viewwidth div 2, vv);
 
   if Odd(viewwidth) then // JVAL: This shouldn't happen
   begin
@@ -674,7 +674,7 @@ begin
   end;
 
 {$ENDIF}
-  ZeroMemory(@visplanehash, SizeOf(visplanehash));
+  TDelphiRoutines.ZeroMemory(@visplanehash, SizeOf(visplanehash));
 
   lastvisplane := 0;
 {$IFNDEF OPENGL}
@@ -686,7 +686,7 @@ begin
   openings := Z_Realloc(openings, SCREENWIDTH * SCREENHEIGHT * SizeOf(smallint), PU_STATIC, nil);
 
   // texture calculation
-  ZeroMemory(@cachedheight, SizeOf(cachedheight));
+  TDelphiRoutines.ZeroMemory(@cachedheight, SizeOf(cachedheight));
 {$ENDIF}  // JVAL: 3d Floors
 end;
 
@@ -734,8 +734,8 @@ begin
     visplanes[lastvisplane].bottom := Pvisindex_tArray(
       Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     // Clear visplane
-    memset(@visplanes[lastvisplane].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
-    memset(@visplanes[lastvisplane].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
+    TDelphiRoutines.memset(@visplanes[lastvisplane].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
+    TDelphiRoutines.memset(@visplanes[lastvisplane].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
 {$ENDIF}
     maxvisplane := lastvisplane;
   end;
@@ -1194,49 +1194,49 @@ begin
         begin
           scrollOffset := (TTickState.LevelTime div 2) and 63;
           ds_xoffset := 0;
-          ds_yoffset := ((scrollOffset * _SHL(1, pl.special - 201)) and 63) * FRACUNIT;
+          ds_yoffset := ((scrollOffset * TDelphiRoutines._SHL(1, pl.special - 201)) and 63) * FRACUNIT;
         end;
       204, 205, 206: // Scroll_East_xxx
         begin
           scrollOffset := (TTickState.LevelTime div 2) and 63;
-          ds_xoffset := (((63 - scrollOffset) * _SHL(1, pl.special - 204)) and 63) * FRACUNIT;
+          ds_xoffset := (((63 - scrollOffset) * TDelphiRoutines._SHL(1, pl.special - 204)) and 63) * FRACUNIT;
           ds_yoffset := 0;
         end;
       207, 208, 209: // Scroll_South_xxx
         begin
           scrollOffset := (TTickState.LevelTime div 2) and 63;
           ds_xoffset := 0;
-          ds_yoffset := (((63 - scrollOffset) * _SHL(1, pl.special - 207)) and 63) * FRACUNIT;
+          ds_yoffset := (((63 - scrollOffset) * TDelphiRoutines._SHL(1, pl.special - 207)) and 63) * FRACUNIT;
         end;
       210, 211, 212: // Scroll_West_xxx
         begin
           scrollOffset := (TTickState.LevelTime div 2) and 63;
-          ds_xoffset := ((scrollOffset * _SHL(1, pl.special - 210)) and 63) * FRACUNIT;
+          ds_xoffset := ((scrollOffset * TDelphiRoutines._SHL(1, pl.special - 210)) and 63) * FRACUNIT;
           ds_yoffset := 0;
         end;
       213, 214, 215: // Scroll_NorthWest_xxx
         begin
           scrollOffset := (TTickState.LevelTime div 2) and 63;
-          ds_xoffset := ((scrollOffset * _SHL(1, pl.special - 213)) and 63) * FRACUNIT;
+          ds_xoffset := ((scrollOffset * TDelphiRoutines._SHL(1, pl.special - 213)) and 63) * FRACUNIT;
           ds_yoffset := ds_xoffset;
         end;
       216, 217, 218: // Scroll_NorthEast_xxx
         begin
           scrollOffset := (TTickState.LevelTime div 2) and 63;
-          ds_xoffset := (((63 - scrollOffset) * _SHL(1, pl.special - 216)) and 63) * FRACUNIT;
-          ds_yoffset := ((scrollOffset * _SHL(1, pl.special - 216)) and 63) * FRACUNIT;
+          ds_xoffset := (((63 - scrollOffset) * TDelphiRoutines._SHL(1, pl.special - 216)) and 63) * FRACUNIT;
+          ds_yoffset := ((scrollOffset * TDelphiRoutines._SHL(1, pl.special - 216)) and 63) * FRACUNIT;
         end;
       219, 220, 221: // Scroll_SouthEast_xxx
         begin
           scrollOffset := (TTickState.LevelTime div 2) and 63;
-          ds_xoffset := (((63 - scrollOffset) * _SHL(1, pl.special - 219)) and 63) * FRACUNIT;
+          ds_xoffset := (((63 - scrollOffset) * TDelphiRoutines._SHL(1, pl.special - 219)) and 63) * FRACUNIT;
           ds_yoffset := ds_xoffset;
         end;
       222, 223, 224: // Scroll_SouthWest_xxx
         begin
           scrollOffset := (TTickState.LevelTime div 2) and 63;
-          ds_xoffset := ((scrollOffset * _SHL(1, pl.special - 222)) and 63) * FRACUNIT;
-          ds_yoffset := (((63 - scrollOffset) * _SHL(1, pl.special - 222)) and 63) * FRACUNIT;
+          ds_xoffset := ((scrollOffset * TDelphiRoutines._SHL(1, pl.special - 222)) and 63) * FRACUNIT;
+          ds_yoffset := (((63 - scrollOffset) * TDelphiRoutines._SHL(1, pl.special - 222)) and 63) * FRACUNIT;
         end;
       else
         begin
@@ -1606,7 +1606,7 @@ begin
             begin
 {$IFDEF HEXEN}
               sksize := dc_columnsize;
-              memcpy(@tempsource, dc_source32, (dc_columnsize + 1) * 4)
+              TDelphiRoutines.memcpy(@tempsource, dc_source32, (dc_columnsize + 1) * 4)
 {$ELSE}
               dc_texturemod := 0;
               dc_mod := 0;
@@ -1621,7 +1621,7 @@ begin
                 dc_texturemod := (((deltaangle + deltaangle + viewangle + xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
 {$ELSEIF DEFINED(HEXEN)}
               sksize := 200;
-              memcpy(@tempsource, dc_source, 200);
+              TDelphiRoutines.memcpy(@tempsource, dc_source, 200);
             end;
 
             angle := (viewangle + xtoviewangle[x] + offset2) div ANGLETOSKYUNIT;
@@ -1753,7 +1753,7 @@ begin
 
   planeheightz := pl.height - viewz;
   planeheight := abs(planeheightz);
-  light := _SHR(pl.lightlevel, LIGHTSEGSHIFT) + extralight;
+  light := TDelphiRoutines._SHR(pl.lightlevel, LIGHTSEGSHIFT) + extralight;
 
   if light >= LIGHTLEVELS then
     light := LIGHTLEVELS - 1;
@@ -1847,8 +1847,8 @@ var
 begin
   for i := 0 to lastvisplane - 1 do
   begin
-    memset(@visplanes[i].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
-    memset(@visplanes[i].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
+    TDelphiRoutines.memset(@visplanes[i].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
+    TDelphiRoutines.memset(@visplanes[i].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
 {$IFDEF DOOM}
 {$IFDEF DEBUG}
     R_DebugCheckVisPlane(@visplanes[i]);

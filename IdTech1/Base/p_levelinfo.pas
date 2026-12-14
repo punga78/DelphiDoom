@@ -89,7 +89,7 @@ begin
     if not Assigned(result) then
     begin
       result := Z_Malloc(SizeOf(levelinfo_t), PU_STATIC, nil);
-      ZeroMemory(result, SizeOf(levelinfo_t));
+      TDelphiRoutines.ZeroMemory(result, SizeOf(levelinfo_t));
       result.levelname := TWadRoutines.stringtochar8(LCheck);
       result.next := levelinfo;
       levelinfo := result;

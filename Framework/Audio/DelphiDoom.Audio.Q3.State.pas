@@ -8,6 +8,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Audio.Q3.State;
+{$I DelphiDoom.Audio.inc}
 
 interface
 
@@ -37,6 +38,8 @@ type
     SoundMuted: Boolean;
     /// <summary>s_volume (0.8)</summary>
     Volume: Single;
+    /// <summary>s_musicvolume (0.25)</summary>
+    MusicVolume: Single;
     /// <summary>s_mixahead (0.2)</summary>
     MixAhead: Single;
     /// <summary>s_mixPreStep (0.05)</summary>
@@ -45,6 +48,7 @@ type
     Doppler: Integer;
     /// <summary>s_testsound (0)</summary>
     TestSound: Integer;
+    /// <summary>The defaults of the variables</summary>
     constructor Create;
   end;
 
@@ -56,6 +60,7 @@ constructor TQ3SoundState.Create;
 begin
   inherited Create;
   Volume := 0.8;
+  MusicVolume := 0.25;
   MixAhead := 0.2;
   MixPreStep := 0.05;
   Doppler := 1;

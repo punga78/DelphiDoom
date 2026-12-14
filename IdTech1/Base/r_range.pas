@@ -81,7 +81,7 @@ class procedure TRendererRanges.R_SubtractRange(const AFloorheight1, ACeilinghei
                           const AFloorheight2, ACeilingheight2: integer; const ALightlevel2: NativeInt;
                           const AR: Pmidsiderange_t; var ATotalclip: boolean);
 begin
-  AR.floorheight[0] := MinI(ACeilingheight2, AFloorheight1);
+  AR.floorheight[0] := TDelphiRoutines.MinI(ACeilingheight2, AFloorheight1);
   AR.ceilingheight[0] := ACeilingheight1;
   AR.lightlevel[0] := ALightlevel1;
   AR.fog[0] := dc_fog; // JVAL: Mars fog sectors
@@ -96,7 +96,7 @@ begin
   else
   begin
     AR.floorheight[1] := AFloorheight1;
-    AR.ceilingheight[1] := MaxI(ACeilingheight1, AFloorheight2);
+    AR.ceilingheight[1] := TDelphiRoutines.MaxI(ACeilingheight1, AFloorheight2);
     AR.lightlevel[1] := ALightlevel2;
     AR.fog[1] := dc_fog2;  // JVAL: Mars fog sectors
     ATotalclip := AR.ceilingheight[1] > AR.floorheight[1];

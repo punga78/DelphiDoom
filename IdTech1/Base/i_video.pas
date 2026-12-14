@@ -492,7 +492,7 @@ begin
   if not Assigned(video_presenter) then
     I_Error('I_ConfigureVideoOutput() was not called: the video output is missing');
 
-  r_blitmultiplier := GetIntegerInRange(r_blitmultiplier, 1, 4);
+  r_blitmultiplier := TDelphiRoutines.GetIntegerInRange(r_blitmultiplier, 1, 4);
 
   // the frame goes to the client area of the window, stretched when the window has another size
   LDestrect.Left := 0;

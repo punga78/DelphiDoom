@@ -125,7 +125,7 @@ begin
     begin
       // calculate texture offset
       {$IFDEF FPC}
-      angle := _SHRW(rw_centerangle + xtoviewangle[rwx], ANGLETOFINESHIFT);
+      angle := TDelphiRoutines._SHRW(rw_centerangle + xtoviewangle[rwx], ANGLETOFINESHIFT);
       {$ELSE}
       angle := (rw_centerangle + xtoviewangle[rwx]) shr ANGLETOFINESHIFT;
       {$ENDIF}
@@ -141,9 +141,9 @@ begin
       // calculate lighting
       {$IFDEF USEDOUBLE}
       {$IFDEF CPUX86}
-      index := _SHR(Round(rw_scale_dbl * 320 / SCREENWIDTH), LIGHTSCALESHIFT);
+      index := TDelphiRoutines._SHR(Round(rw_scale_dbl * 320 / SCREENWIDTH), LIGHTSCALESHIFT);
       {$ELSE}
-      index := _SHR(TX87Double.RoundMulDivide(rw_scale_dbl, 320, SCREENWIDTH), LIGHTSCALESHIFT);
+      index := TDelphiRoutines._SHR(TX87Double.RoundMulDivide(rw_scale_dbl, 320, SCREENWIDTH), LIGHTSCALESHIFT);
       {$ENDIF}
       {$ELSE}
       // Old code: index := _SHR(rw_scale * 320 div SCREENWIDTH, LIGHTSCALESHIFT);

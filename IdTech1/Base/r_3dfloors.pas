@@ -191,8 +191,8 @@ begin
       lastopening := lastopening + rw_stopx - rw_x;
       ds.midsec := backmidsec;
       ds.midside := @sides[lines[backsector.midline].sidenum[0]];
-      ceil1 := MinI(frontsector.ceilingheight, backmidsec.ceilingheight);
-      floor1 := MaxI(frontsector.floorheight, backmidsec.floorheight);
+      ceil1 := TDelphiRoutines.MinI(frontsector.ceilingheight, backmidsec.ceilingheight);
+      floor1 := TDelphiRoutines.MaxI(frontsector.floorheight, backmidsec.floorheight);
       // Store clipping info. (In case of multiple midfloors -> overlapping ranges intersection problem)
       if (frontmidsec.ceilingheight <= floor1) or (frontmidsec.floorheight >= ceil1) then
       begin
@@ -263,8 +263,8 @@ begin
       ds.midsec := backmidsec;
       ds.midside := @sides[lines[backsector.midline].sidenum[0]];
       ds.midsiderange.count := 1;
-      ds.midsiderange.ceilingheight[0] := MaxI(frontsector.ceilingheight, backmidsec.ceilingheight);
-      ds.midsiderange.floorheight[0] := MinI(frontsector.floorheight, backmidsec.floorheight);
+      ds.midsiderange.ceilingheight[0] := TDelphiRoutines.MaxI(frontsector.ceilingheight, backmidsec.ceilingheight);
+      ds.midsiderange.floorheight[0] := TDelphiRoutines.MinI(frontsector.floorheight, backmidsec.floorheight);
       ds.midsiderange.lightlevel[0] := frontsector.lightlevel;
       ds.midsiderange.fog[0] := frontsector.renderflags and SRF_FOG <> 0; // JVAL: Mars fog sectors
     end;
@@ -304,7 +304,7 @@ begin
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
-  lightnum := _SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
+  lightnum := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
 
   if r_fakecontrast then
     inc(lightnum, curline.fakecontrastlight);
@@ -388,16 +388,16 @@ begin
         if not forcecolormaps then
         begin
           if spryscale_dbl > 256 * FRACUNIT then
-            index := (_SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
           else
-            index := (_SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
             index := 0;
           dc_lightlevel := scalelightlevels[dc_llindex, index];
         end;
-        index := _SHR(trunc(spryscale_dbl), LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(trunc(spryscale_dbl), LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -532,8 +532,8 @@ begin
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
-  lightnum[0] := _SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
-  lightnum[1] := _SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + extralight;
+  lightnum[0] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
+  lightnum[1] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + extralight;
 
   if r_fakecontrast then
   begin
@@ -658,9 +658,9 @@ begin
         if not forcecolormaps then
         begin
           if spryscale_dbl > 256 * FRACUNIT then
-            index := (_SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
           else
-            index := (_SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(trunc(spryscale_dbl), HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
@@ -668,7 +668,7 @@ begin
           dc_lightlevel := scalelightlevels[dc_llindex, index];
           dc_lightlevel2 := scalelightlevels[dc_llindex2, index];
         end;
-        index := _SHR(trunc(spryscale_dbl), LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(trunc(spryscale_dbl), LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -860,7 +860,7 @@ begin
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
-  lightnum := _SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
+  lightnum := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
 
   if r_fakecontrast then
     inc(lightnum, curline.fakecontrastlight);
@@ -920,16 +920,16 @@ begin
         if not forcecolormaps then
         begin
           if spryscale > 256 * FRACUNIT then
-            index := (_SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+            index := (TDelphiRoutines._SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
           else
-            index := (_SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
             index := 0;
           dc_lightlevel := scalelightlevels[dc_llindex, index];
         end;
-        index := _SHR(spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -1014,8 +1014,8 @@ begin
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
-  lightnum[0] := _SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
-  lightnum[1] := _SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + extralight;
+  lightnum[0] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
+  lightnum[1] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + extralight;
 
   if r_fakecontrast then
   begin
@@ -1095,9 +1095,9 @@ begin
         if not forcecolormaps then
         begin
           if spryscale > 256 * FRACUNIT then
-            index := (_SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+            index := (TDelphiRoutines._SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
           else
-            index := (_SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
@@ -1105,7 +1105,7 @@ begin
           dc_lightlevel := scalelightlevels[dc_llindex, index];
           dc_lightlevel2 := scalelightlevels[dc_llindex2, index];
         end;
-        index := _SHR(spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -1439,10 +1439,10 @@ begin
   end;
 
   vis := plane.vis;
-  memset(@vis.top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
-  memset(@vis.bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
-  memsetsi(plane.realtop, 32767, SCREENWIDTH);
-  memsetsi(plane.realbottom, -32768, SCREENWIDTH);
+  TDelphiRoutines.memset(@vis.top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
+  TDelphiRoutines.memset(@vis.bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
+  TDelphiRoutines.memsetsi(plane.realtop, 32767, SCREENWIDTH);
+  TDelphiRoutines.memsetsi(plane.realbottom, -32768, SCREENWIDTH);
 
   vis.height := h;
   vis.picnum := pic;

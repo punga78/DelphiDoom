@@ -8,6 +8,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Host.ClientSound;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -32,7 +33,9 @@ type
     [Test]
     procedure IlSuonoRegistratoDovrebbeAvereLoStessoNumeroEPartire;
     [Test]
-    procedure LaMusicaDiSottofondoNonDovrebbeFareNulla;
+    procedure SenzaMusicaDiSottofondoNonDovrebbeFareNulla;
+    [Test]
+    procedure LaMusicaDiSottofondoDovrebbeArrivareAlSistema;
     [Test]
     procedure IMessaggiDelPrecompilatoreDovrebberoArrivareAllaConsole;
   end;
@@ -41,8 +44,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.Audio.Q3.Factory, DelphiDoom.Scanner.Q3.Intf, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.ClientSoundAdapter,
-  DelphiDoom.Q3Host.ClientScriptLog, DelphiDoom.Tests.Q3Host.Support;
-
+  DelphiDoom.Q3Host.ClientScriptLog, DelphiDoom.Tests.Q3Host.Support, DelphiDoom.Tests.Audio.Q3.MusicFake;
 procedure TTestQ3ClientSound.Setup;
 begin
   FClock := TQ3FakeClock.Create;
@@ -83,7 +85,7 @@ begin
   LAdapter.StopLoopingSound(3);
 end;
 
-procedure TTestQ3ClientSound.LaMusicaDiSottofondoNonDovrebbeFareNulla;
+procedure TTestQ3ClientSound.SenzaMusicaDiSottofondoNonDovrebbeFareNulla;
 var
   LAdapter: TQ3SoundSystemAdapter;
   LAdapterIntf: IInterface;
@@ -93,6 +95,23 @@ begin
   LAdapter.StartBackgroundTrack('music/a.wav', 'music/b.wav');
   LAdapter.StopBackgroundTrack;
   Assert.IsFalse(FSystem.Pool.ScanChannelStarts);
+end;
+
+procedure TTestQ3ClientSound.LaMusicaDiSottofondoDovrebbeArrivareAlSistema;
+var
+  LMusic: TQ3FakeMusic;
+  LMusicIntf: IQ3BackgroundMusic;
+  LAdapter: TQ3SoundSystemAdapter;
+  LAdapterIntf: IInterface;
+begin
+  LMusic := TQ3FakeMusic.Create;
+  LMusicIntf := LMusic;
+  FSystem.UseBackgroundMusic(LMusicIntf);
+  LAdapter := TQ3SoundSystemAdapter.Create(FSystem);
+  LAdapterIntf := LAdapter;
+  LAdapter.StartBackgroundTrack('music/a', 'music/b');
+  LAdapter.StopBackgroundTrack;
+  Assert.AreEqual('start music/a music/b;stop;', LMusic.Calls);
 end;
 
 procedure TTestQ3ClientSound.IMessaggiDelPrecompilatoreDovrebberoArrivareAllaConsole;

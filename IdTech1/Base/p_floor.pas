@@ -419,7 +419,7 @@ begin
         floor.oldspecial := sec.oldspecial;
 
         //jff 5/23/98 use model subroutine to unify fixes and handling
-        sec := TSectorSearchRoutines.P_FindModelFloorSector(floor.floordestheight, pDiff(sec, sectors, SizeOf(sector_t)));
+        sec := TSectorSearchRoutines.P_FindModelFloorSector(floor.floordestheight, TDelphiRoutines.pDiff(sec, sectors, SizeOf(sector_t)));
         if sec <> nil then
         begin
           floor.texture := sec.floorpic;
@@ -521,7 +521,7 @@ begin
     // new floor thinker
     result := 1;
     floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-    ZeroMemory(floor, SizeOf(floormove_t));
+    TDelphiRoutines.ZeroMemory(floor, SizeOf(floormove_t));
     TTickRoutines.P_AddThinker(@floor.thinker);
     sec.floordata := floor;
     floor.thinker._function.acp1 := @T_MoveFloor;
@@ -555,7 +555,7 @@ begin
           continue;
 
         tsec := sec.lines[i].frontsector;
-        newsecnum := pDiff(tsec, @sectors[0], SizeOf(sector_t));
+        newsecnum := TDelphiRoutines.pDiff(tsec, @sectors[0], SizeOf(sector_t));
 
         if secnum <> newsecnum then
           continue;
@@ -563,7 +563,7 @@ begin
         tsec := sec.lines[i].backsector;
         if tsec = nil then
           continue;
-        newsecnum := pDiff(tsec, @sectors[0], SizeOf(sector_t));
+        newsecnum := TDelphiRoutines.pDiff(tsec, @sectors[0], SizeOf(sector_t));
 
         if tsec.floorpic <> texture then
           continue;
@@ -576,7 +576,7 @@ begin
         sec := tsec;
         secnum := newsecnum;
         floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-        ZeroMemory(floor, SizeOf(floormove_t));
+        TDelphiRoutines.ZeroMemory(floor, SizeOf(floormove_t));
         TTickRoutines.P_AddThinker(@floor.thinker);
 
         sec.floordata := floor;

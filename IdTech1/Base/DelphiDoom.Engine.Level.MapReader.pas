@@ -182,7 +182,7 @@ var
 begin
   numsegs := FLumps.LengthOf(ALump) div SizeOf(mapseg_t);
   segs := FZone.Allocate(numsegs * SizeOf(seg_t), ZONE_TAG_LEVEL, nil);
-  ZeroMemory(segs, numsegs * SizeOf(seg_t));
+  TDelphiRoutines.ZeroMemory(segs, numsegs * SizeOf(seg_t));
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
   LMapSeg := Pmapseg_t(LData);
@@ -234,7 +234,7 @@ begin
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
   LMapSubsector := Pmapsubsector_t(LData);
-  ZeroMemory(subsectors, numsubsectors * SizeOf(subsector_t));
+  TDelphiRoutines.ZeroMemory(subsectors, numsubsectors * SizeOf(subsector_t));
 
   LSubsector := @subsectors[0];
   for LIndex := 0 to numsubsectors - 1 do
@@ -257,7 +257,7 @@ var
 begin
   numsectors := FLumps.LengthOf(ALump) div SizeOf(mapsector_t);
   sectors := FZone.Allocate(numsectors * SizeOf(sector_t), ZONE_TAG_LEVEL, nil);
-  ZeroMemory(sectors, numsectors * SizeOf(sector_t));
+  TDelphiRoutines.ZeroMemory(sectors, numsectors * SizeOf(sector_t));
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
   LMapSector := Pmapsector_t(LData);
@@ -361,7 +361,7 @@ begin
   LSize := FLumps.LengthOf(ALump);
   numlines := LSize div SizeOf(maplinedef_t);
   lines := FZone.Allocate(numlines * SizeOf(line_t), ZONE_TAG_LEVEL, nil);
-  ZeroMemory(lines, numlines * SizeOf(line_t));
+  TDelphiRoutines.ZeroMemory(lines, numlines * SizeOf(line_t));
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
   FRules.FixLineDefs(LData, LSize, numlines);
@@ -452,7 +452,7 @@ var
 begin
   numsides := FLumps.LengthOf(ALump) div SizeOf(mapsidedef_t);
   sides := FZone.Allocate(numsides * SizeOf(side_t), ZONE_TAG_LEVEL, nil);
-  ZeroMemory(sides, numsides * SizeOf(side_t));
+  TDelphiRoutines.ZeroMemory(sides, numsides * SizeOf(side_t));
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
   LMapSide := Pmapsidedef_t(LData);
@@ -563,7 +563,7 @@ begin
       end;
       Inc(LLine);
     end;
-    if pDiff(LLineBuffer, LSector.lines, SizeOf(Pointer)) <> LSector.linecount then
+    if TDelphiRoutines.pDiff(LLineBuffer, LSector.lines, SizeOf(Pointer)) <> LSector.linecount then
       FShutdown.Fail('P_GroupLines(): miscounted');
 
     // set the degenmobj_t to the middle of the bounding box

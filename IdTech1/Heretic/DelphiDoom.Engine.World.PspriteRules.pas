@@ -1802,7 +1802,7 @@ end;
 //==============================================================================
 class procedure THereticWeaponActions.P_UpdateBeak(player: Pplayer_t; psp: Ppspdef_t);
 begin
-  psp.sy := WEAPONTOP + _SHL(player.chickenPeck, FRACBITS - 1);
+  psp.sy := WEAPONTOP + TDelphiRoutines._SHL(player.chickenPeck, FRACBITS - 1);
 end;
 
 //---------------------------------------------------------------------------

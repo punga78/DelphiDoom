@@ -347,7 +347,7 @@ end;
 
 class function TMapGameRules.AttackOriginZ(t1: Pmobj_t): fixed_t;
 begin
-  result := t1.z + _SHR1(t1.height) + 8 * FRACUNIT;
+  result := t1.z + TDelphiRoutines._SHR1(t1.height) + 8 * FRACUNIT;
 end;
 
 class function TMapGameRules.LineAttackFlags(const damage: integer): integer;
@@ -613,7 +613,7 @@ end;
 
 class procedure TMapGameRules.CrossSpecialLine(ld: Pline_t; oldside: integer; thing: Pmobj_t);
 begin
-  TSpecRoutines.P_CrossSpecialLine(pDiff(ld, lines, SizeOf(line_t)), oldside, thing);
+  TSpecRoutines.P_CrossSpecialLine(TDelphiRoutines.pDiff(ld, lines, SizeOf(line_t)), oldside, thing);
   if thing.player <> nil then
   begin
     TUdmfSpecRoutines.P_ActivateLine(ld, thing, oldside, ULAC_CROSS);
@@ -936,8 +936,8 @@ begin
   else
     mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD_DEATH));
 
-  mo.momx := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
-  mo.momy := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
+  mo.momx := TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
+  mo.momy := TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
 end;
 
 //==============================================================================

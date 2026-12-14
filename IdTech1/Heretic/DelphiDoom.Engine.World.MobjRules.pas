@@ -401,7 +401,7 @@ begin
   begin
     player.viewheight := player.viewheight - (mo.floorz - mo.z);
     player.deltaviewheight :=
-      _SHR((PVIEWHEIGHT - player.crouchheight - player.viewheight), 3);
+      TDelphiRoutines._SHR((PVIEWHEIGHT - player.crouchheight - player.viewheight), 3);
   end;
   result := ladderticks;
 end;
@@ -435,7 +435,7 @@ begin
     begin
       dist := TMapUtilRoutines.P_AproxDistance(mo.x - mo.target.x, mo.y - mo.target.y);
 
-      delta := (mo.target.z + _SHR1(mo.height)) - mo.z; // JVAL is it right ???
+      delta := (mo.target.z + TDelphiRoutines._SHR1(mo.height)) - mo.z; // JVAL is it right ???
 
       if (delta < 0) and (dist < -(delta * 3)) then
         mo.z := mo.z - TCommonMovementActions.P_FloatSpeed(mo)
@@ -528,7 +528,7 @@ begin
         // Decrease viewheight for a moment
         // after hitting the ground (hard),
         // and utter appropriate sound.
-        player.deltaviewheight := _SHR(mo.momz, 3);
+        player.deltaviewheight := TDelphiRoutines._SHR(mo.momz, 3);
 
         // JVAL: 20211101 - Crouch
         if G_PlayingEngineVersion >= VERSION207 then
@@ -799,7 +799,7 @@ end;
 //==============================================================================
 class function TMobjGameRules.PlayerTranslation(plnum: integer): integer;
 begin
-  result := _SHL(plnum, MF_TRANSSHIFT);
+  result := TDelphiRoutines._SHL(plnum, MF_TRANSSHIFT);
 end;
 
 //==============================================================================
@@ -948,7 +948,7 @@ class procedure TMobjGameRules.SpawnPuff(x, y, z: fixed_t);
 var
   puff: Pmobj_t;
 begin
-  z := z + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
+  z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
 
   puff := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(PuffType));
   if puff.info.attacksound <> 0 then
@@ -1061,7 +1061,7 @@ class function TMobjGameRules.FuzzyAim(source: Pmobj_t; dest: Pmobj_t; an: angle
 begin
   if dest.flags and MF_SHADOW <> 0 then
     if source.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
-      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+      an := an + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
   result := an;
 end;
 
@@ -1197,11 +1197,11 @@ begin
     MissileMobj.target := source;
     MissileMobj.angle := an;
     MissileMobj.momx := TEngineFixedRoutines.FixedMul(MissileMobj.info.speed, finecosine[
-{$IFDEF FPC}_SHRW(an, ANGLETOFINESHIFT)
+{$IFDEF FPC}TDelphiRoutines._SHRW(an, ANGLETOFINESHIFT)
 {$ELSE}an shr ANGLETOFINESHIFT
 {$ENDIF}]);
     MissileMobj.momy := TEngineFixedRoutines.FixedMul(MissileMobj.info.speed, finesine[
-{$IFDEF FPC}_SHRW(an, ANGLETOFINESHIFT)
+{$IFDEF FPC}TDelphiRoutines._SHRW(an, ANGLETOFINESHIFT)
 {$ELSE}an shr ANGLETOFINESHIFT
 {$ENDIF}]);
     MissileMobj.momz := TEngineFixedRoutines.FixedMul(MissileMobj.info.speed, slope);
@@ -1640,12 +1640,12 @@ begin
   begin
     if player.chickenTics <> 0 then
     begin
-      if (LongWord((pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_CHICPLAY_RUN1)) < 4) then
+      if (LongWord((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_CHICPLAY_RUN1)) < 4) then
         TMobjBaseRoutines.P_SetMobjState(player.mo, S_CHICPLAY);
     end
     else
     begin
-      if (LongWord((pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_RUN1)) < 4) then
+      if (LongWord((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_RUN1)) < 4) then
         TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY);
     end;
   end;
@@ -1737,7 +1737,7 @@ begin
           if onmo.z + onmo.height - mobj.z <= 24 * FRACUNIT then
           begin
             pl.viewheight := pl.viewheight - onmo.z + onmo.height - mobj.z;
-            pl.deltaviewheight := _SHR3(PVIEWHEIGHT - pl.viewheight);
+            pl.deltaviewheight := TDelphiRoutines._SHR3(PVIEWHEIGHT - pl.viewheight);
             mobj.z := onmo.z + onmo.height;
             mobj.flags2_ex := mobj.flags2 or MF2_ONMOBJ;
             mobj.momz := 0;

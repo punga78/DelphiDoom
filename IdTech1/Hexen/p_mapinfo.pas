@@ -339,7 +339,7 @@ begin
     LInfo := @MapInfo[LMap];
 
     // Copy defaults to current map definition
-    memcpy(LInfo, @MapInfo[0], SizeOf(mapinfo_t));
+    TDelphiRoutines.memcpy(LInfo, @MapInfo[0], SizeOf(mapinfo_t));
 
     // The warp translation defaults to the map number
     LInfo.warpTrans := LMap;

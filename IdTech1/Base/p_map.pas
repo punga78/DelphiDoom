@@ -699,16 +699,16 @@ begin
 
   if (G_PlayingEngineVersion < VERSION207) or TMapGameRules.KeepsOldSameZ(AA, AB) then
     result :=
-      IsIntegerInRange(LAz1, LBz1, LBz2) or
-      IsIntegerInRange(LAz2, LBz1, LBz2) or
-      IsIntegerInRange(LBz1, LAz1, LAz2) or
-      IsIntegerInRange(LBz2, LAz1, LAz2)
+      TDelphiRoutines.IsIntegerInRange(LAz1, LBz1, LBz2) or
+      TDelphiRoutines.IsIntegerInRange(LAz2, LBz1, LBz2) or
+      TDelphiRoutines.IsIntegerInRange(LBz1, LAz1, LAz2) or
+      TDelphiRoutines.IsIntegerInRange(LBz2, LAz1, LAz2)
   else
     result :=
-      IsIntegerInRange(LAz1, LBz1 + 1, LBz2 - 1) or
-      IsIntegerInRange(LAz2, LBz1 + 1, LBz2 - 1) or
-      IsIntegerInRange(LBz1, LAz1 + 1, LAz2 - 1) or
-      IsIntegerInRange(LBz2, LAz1 + 1, LAz2 - 1)
+      TDelphiRoutines.IsIntegerInRange(LAz1, LBz1 + 1, LBz2 - 1) or
+      TDelphiRoutines.IsIntegerInRange(LAz2, LBz1 + 1, LBz2 - 1) or
+      TDelphiRoutines.IsIntegerInRange(LBz1, LAz1 + 1, LAz2 - 1) or
+      TDelphiRoutines.IsIntegerInRange(LBz2, LAz1 + 1, LAz2 - 1)
 end;
 
 //==============================================================================
@@ -1465,7 +1465,7 @@ begin
         // JVAL: Script Events
         if LLd.flags and ML_TRIGGERSCRIPTS <> 0 then
           if AThing.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-            PS_EventCrossLine(AThing, pDiff(LLd, lines, SizeOf(line_t)), LOldside);
+            PS_EventCrossLine(AThing, TDelphiRoutines.pDiff(LLd, lines, SizeOf(line_t)), LOldside);
 
         if LLd.special <> 0 then
           TMapGameRules.CrossSpecialLine(LLd, LOldside, AThing);
@@ -1566,8 +1566,8 @@ begin
     //  I_Error ("SlideLine: ang>ANG180");
 
 {$IFDEF FPC}
-  LLineangle := _SHRW(LLineangle, ANGLETOFINESHIFT);
-  LDeltaangle := _SHRW(LDeltaangle, ANGLETOFINESHIFT);
+  LLineangle := TDelphiRoutines._SHRW(LLineangle, ANGLETOFINESHIFT);
+  LDeltaangle := TDelphiRoutines._SHRW(LDeltaangle, ANGLETOFINESHIFT);
 {$ELSE}
   LLineangle := LLineangle shr ANGLETOFINESHIFT;
   LDeltaangle := LDeltaangle shr ANGLETOFINESHIFT;
@@ -2046,7 +2046,7 @@ begin
 
     if LLi.flags and ML_TRIGGERSCRIPTS <> 0 then
       if TMapAim.ShootThing.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-        PS_EventShootLine(TMapAim.ShootThing, pDiff(LLi, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(TMapAim.ShootThing.x, TMapAim.ShootThing.y, LLi));
+        PS_EventShootLine(TMapAim.ShootThing, TDelphiRoutines.pDiff(LLi, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(TMapAim.ShootThing.x, TMapAim.ShootThing.y, LLi));
 
     if LLi.special <> 0 then
       TMapGameRules.ShootSpecialLine(TMapAim.ShootThing, LLi);
@@ -2172,7 +2172,7 @@ var
   LY2: fixed_t;
 begin
 {$IFDEF FPC}
-  AAngle := _SHRW(AAngle, ANGLETOFINESHIFT);
+  AAngle := TDelphiRoutines._SHRW(AAngle, ANGLETOFINESHIFT);
 {$ELSE}
   AAngle := AAngle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -2214,7 +2214,7 @@ var
   LY2: fixed_t;
 begin
 {$IFDEF FPC}
-  AAngle := _SHRW(AAngle, ANGLETOFINESHIFT);
+  AAngle := TDelphiRoutines._SHRW(AAngle, ANGLETOFINESHIFT);
 {$ELSE}
   AAngle := AAngle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -2248,7 +2248,7 @@ begin
 
   if LLi.flags and ML_TRIGGERSCRIPTS <> 0 then
     if TMapUse.Thing.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-      PS_EventUseLine(TMapUse.Thing, pDiff(LLi, lines, SizeOf(line_t)), LSide);
+      PS_EventUseLine(TMapUse.Thing, TDelphiRoutines.pDiff(LLi, lines, SizeOf(line_t)), LSide);
 
   if LLi.special = 0 then
   begin
@@ -2349,7 +2349,7 @@ begin
   TMapUse.Thing := APlayer.mo;
 
 {$IFDEF FPC}
-  LAngle := _SHRW(APlayer.mo.angle, ANGLETOFINESHIFT);
+  LAngle := TDelphiRoutines._SHRW(APlayer.mo.angle, ANGLETOFINESHIFT);
 {$ELSE}
   LAngle := APlayer.mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}

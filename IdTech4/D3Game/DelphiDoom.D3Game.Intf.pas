@@ -185,6 +185,16 @@ type
     procedure ObjectMoveDone(const AThreadNum, AEntityNumber: Integer);
   end;
 
+  /// <summary>The script objects of the entities (<c>idEntity::scriptObject</c>)</summary>
+  ID3ScriptObjects = interface
+    ['{5E0B7C42-9A1D-4F68-B3E5-2C74D1A806F9}']
+    /// <summary>
+    ///   idScriptObject::SetType: the entity of that number gets the data, all zero, of an object of the type; false if
+    ///   the program has no such object type. No constructor runs.
+    /// </summary>
+    function SetType(const AEntityNumber: Integer; const ATypeName: AnsiString): Boolean;
+  end;
+
   /// <summary>
   ///   <c>fileSystem->ReadFile( name )</c> and <c>gameLocal.program.CompileFile( name )</c>: the script of a level,
   ///   that <c>idWorldspawn</c> compiles when the map has one

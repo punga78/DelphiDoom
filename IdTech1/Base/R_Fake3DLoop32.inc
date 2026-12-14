@@ -1,7 +1,7 @@
       LY := LF3d_ylookup[LI];
       LIdx := viewwindowx + (LY + viewwindowy) * SCREENWIDTH + AStart;
       LSrc := @screen32[LIdx];
-      memcpy(ABuffer, LSrc, LBsize);
+      TDelphiRoutines.memcpy(ABuffer, LSrc, LBsize);
       LIdx := viewwindowx + (LI + viewwindowy) * SCREENWIDTH + AStart;
       LDest := @screen32[LIdx];
       LFracstep := LF3d.fracstep[LY];

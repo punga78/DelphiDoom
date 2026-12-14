@@ -150,7 +150,7 @@ begin
   NATIVEWIDTH := I_ScreenWidth;
   NATIVEHEIGHT := I_ScreenHeight;
 
-  ZeroMemory(@LWindowClass, SizeOf(LWindowClass));
+  TDelphiRoutines.ZeroMemory(@LWindowClass, SizeOf(LWindowClass));
   LWindowClass.lpfnWndProc := @WindowProc;
   LWindowClass.hbrBackground := GetStockObject(DKGRAY_BRUSH);
   LWindowClass.lpszClassName := WINCLASSNAME;

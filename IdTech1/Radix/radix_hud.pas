@@ -605,8 +605,8 @@ end;
 //==============================================================================
 class procedure TRadixHudRoutines.RX_HudDrawKills(const AX1, AX2, AY: integer);
 begin
-  M_WriteSmallText(AX1, AY, IntToStrZfill(3, GetIntegerInRange(hud_player.killcount, 0, 999)), SCN_HUD);
-  M_WriteSmallText(AX2, AY, IntToStrZfill(3, GetIntegerInRange(TTickRoutines.P_World.Totals.Kills, 0, 999)), SCN_HUD);
+  M_WriteSmallText(AX1, AY, IntToStrZfill(3, TDelphiRoutines.GetIntegerInRange(hud_player.killcount, 0, 999)), SCN_HUD);
+  M_WriteSmallText(AX2, AY, IntToStrZfill(3, TDelphiRoutines.GetIntegerInRange(TTickRoutines.P_World.Totals.Kills, 0, 999)), SCN_HUD);
 end;
 
 //==============================================================================
@@ -625,7 +625,7 @@ begin
     LLevel := hud_radix.neutronspreaderlevel
   else
     exit;
-  LLevel := GetIntegerInRange(LLevel, 0, MAXNEUTRONCANNONLEVEL - 1);
+  LLevel := TDelphiRoutines.GetIntegerInRange(LLevel, 0, MAXNEUTRONCANNONLEVEL - 1);
   V_DrawPatch(AX, AY, SCN_HUD, WeaponNumUse[neutronfirelevel[LLevel]], false);
 end;
 
@@ -727,7 +727,7 @@ begin
   // Draw cockpit
   V_DrawPatch(0, 0, SCN_HUD, cockpit, false);
   if not AFull then
-    ZeroMemory(screens[SCN_HUD], HUD_WIDTH * COCKPIT_UP_PART);
+    TDelphiRoutines.ZeroMemory(screens[SCN_HUD], HUD_WIDTH * COCKPIT_UP_PART);
 
   // Draw ready weapon
   V_DrawPatch(23, 142, SCN_HUD, weaponimages[RX_HudReadyWeapon], false);
@@ -843,7 +843,7 @@ begin
 
   // SCN_HUD is the temporary screen of the engine (others draw on it between two frames): the
   // display is drawn again at every frame, not only at the first one of an interpolation
-  ZeroMemory(screens[SCN_HUD], HUD_WIDTH * HUD_HEIGHT);
+  TDelphiRoutines.ZeroMemory(screens[SCN_HUD], HUD_WIDTH * HUD_HEIGHT);
   case LMode of
     rhmRestartOnly: RX_HudDrawRestartMessage;
     rhmCockpit: RX_HudDrawerCockpit(true);

@@ -1319,7 +1319,7 @@ var
 //==============================================================================
 class function TIntermissionLocalRoutines.NG_STATSX: integer;
 begin
-  result := 64 + star.width div 2 + 32 * (not intval(dofrags <> 0)); // JVAL ???
+  result := 64 + star.width div 2 + 32 * (not TDelphiRoutines.intval(dofrags <> 0)); // JVAL ???
 end;
 
 //==============================================================================
@@ -1350,7 +1350,7 @@ begin
     dofrags := dofrags + WI_FragSum(i);
   end;
 
-  dofrags := intval(dofrags <> 0);
+  dofrags := TDelphiRoutines.intval(dofrags <> 0);
 
   WI_InitAnimatedBack;
 end;
@@ -1460,7 +1460,7 @@ begin
     if not stillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-      ng_state := ng_state + 1 + 2 * intval(dofrags <> 0);
+      ng_state := ng_state + 1 + 2 * TDelphiRoutines.intval(dofrags <> 0);
     end;
   end
   else if ng_state = 8 then

@@ -225,7 +225,7 @@ class function TSlopeLocalRoutines.zvertex(const v: Pvertex_t; const A: Pzvertex
 var
   id: integer;
 begin
-  id := pDiff(v, vertexes, SizeOf(vertex_t));
+  id := TDelphiRoutines.pDiff(v, vertexes, SizeOf(vertex_t));
   if id < 0 then
     result := nil
   else if id >= numvertexes then

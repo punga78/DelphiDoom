@@ -111,7 +111,7 @@ uses
 //==============================================================================
 class function TActorPointerRoutines.AAPTR_RESOLVE_PLAYERNUM(const APlayernum: integer): Pmobj_t;
 begin
-  if not IsIntegerInRange(APlayernum, 0, MAXPLAYERS - 1) then
+  if not TDelphiRoutines.IsIntegerInRange(APlayernum, 0, MAXPLAYERS - 1) then
   begin
     result := nil;
     exit;

@@ -1518,7 +1518,7 @@ begin
     CPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
     if CPlayer.poisoncount > 0 then
     begin
-      palette := _SHR3(CPlayer.poisoncount + 7);
+      palette := TDelphiRoutines._SHR3(CPlayer.poisoncount + 7);
       if palette >= NUMPOISONPALS then
       begin
         palette := NUMPOISONPALS - 1;
@@ -1527,7 +1527,7 @@ begin
     end
     else if CPlayer.damagecount > 0 then
     begin
-      palette := _SHR3(CPlayer.damagecount + 7);
+      palette := TDelphiRoutines._SHR3(CPlayer.damagecount + 7);
       if palette >= NUMREDPALS then
       begin
         palette := NUMREDPALS - 1;
@@ -1536,7 +1536,7 @@ begin
     end
     else if CPlayer.bonuscount > 0 then
     begin
-      palette := _SHR3(CPlayer.bonuscount + 7);
+      palette := TDelphiRoutines._SHR3(CPlayer.bonuscount + 7);
       if palette >= NUMBONUSPALS then
       begin
         palette := NUMBONUSPALS - 1;
@@ -1838,7 +1838,7 @@ begin
   i := 0;
   while (i < Ord(NUMKEYCARDS)) and (xPosition <= 126) do
   begin
-    if CPlayer.keys and _SHL(1, i) <> 0 then
+    if CPlayer.keys and TDelphiRoutines._SHL(1, i) <> 0 then
     begin
       SB_DrawPatch(xPosition, 164, TWadRoutines.W_CacheLumpNum(lmp_keyslot1 + i, PU_CACHE));
       xPosition := xPosition + 20;
@@ -1851,12 +1851,12 @@ begin
     if CPlayer.armorpoints[i] = 0 then
       continue;
 
-    if CPlayer.armorpoints[i] <= _SHR2(ArmorIncrement[Ord(CPlayer._class), i]) then
+    if CPlayer.armorpoints[i] <= TDelphiRoutines._SHR2(ArmorIncrement[Ord(CPlayer._class), i]) then
     begin
 //        V_DrawFuzzPatch(150 + 31 * i, 164, W_CacheLumpNum(lmp_armslot1 + i));
       SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(lmp_armslot1 + i, PU_CACHE));
     end
-    else if CPlayer.armorpoints[i] <= _SHR1(ArmorIncrement[Ord(CPlayer._class), i]) then
+    else if CPlayer.armorpoints[i] <= TDelphiRoutines._SHR1(ArmorIncrement[Ord(CPlayer._class), i]) then
     begin
 //        V_DrawAltFuzzPatch(150 + 31 * i, 164, W_CacheLumpNum(lmp_armslot1 + i, PU_CACHE);
       SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(lmp_armslot1 + i, PU_CACHE));

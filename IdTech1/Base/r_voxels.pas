@@ -833,7 +833,7 @@ begin
   begin
     sz := result.mips[0].numcolumns * SizeOf(voxelcolumn_p);
     result.mips[0].columns := Z_Malloc(sz, PU_STATIC, nil);
-    memcpy(@result.mips[0].columns[0], buf.List, sz);
+    TDelphiRoutines.memcpy(@result.mips[0].columns[0], buf.List, sz);
 {    for i := 0 to buf.Count - 1 do
       result.mips[0].columns[i] := voxelcolumn_p(buf.Numbers[i]);}
   end
@@ -959,7 +959,7 @@ begin
   begin
     sz := result.mips[1].numcolumns * SizeOf(voxelcolumn_p);
     result.mips[1].columns := Z_Malloc(sz, PU_STATIC, nil);
-    memcpy(@result.mips[1].columns[0], buf.List, sz);
+    TDelphiRoutines.memcpy(@result.mips[1].columns[0], buf.List, sz);
 {    for i := 0 to buf.Count - 1 do
       result.mips[1].columns[i] := voxelcolumn_p(buf.Numbers[i]);}
   end
@@ -1061,7 +1061,7 @@ begin
   begin
     sz := result.mips[2].numcolumns * SizeOf(voxelcolumn_p);
     result.mips[2].columns := Z_Malloc(sz, PU_STATIC, nil);
-    memcpy(@result.mips[2].columns[0], buf.List, sz);
+    TDelphiRoutines.memcpy(@result.mips[2].columns[0], buf.List, sz);
 {    result.mips[2].columns := Z_Malloc(result.mips[2].numcolumns * SizeOf(voxelcolumn_p), PU_STATIC, nil);
     for i := 0 to buf.Count - 1 do
       result.mips[2].columns[i] := voxelcolumn_p(buf.Numbers[i]);}
@@ -1818,8 +1818,8 @@ begin
   size := vis.vx2 - vis.vx1 + 1;
   if size <= 0 then
     exit;
-  memsetsi(@clipbot[vis.vx1], -2, size);
-  memsetsi(@cliptop[vis.vx1], -2, size);
+  TDelphiRoutines.memsetsi(@clipbot[vis.vx1], -2, size);
+  TDelphiRoutines.memsetsi(@cliptop[vis.vx1], -2, size);
 
   if vis.cache <> nil then
   begin
@@ -2047,7 +2047,7 @@ begin
     else
     begin
       dc_translation := PByteArray(NativeInt(translationtables) - 256 +
-        (_SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
+        (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
       batchcolfunc := batchfuzztranscolfunc;
     end;
   end
@@ -2062,7 +2062,7 @@ begin
     dc_translation := PByteArray(NativeInt(translationtables) - 256 +
 {$IFDEF HEXEN}vis._class * ((MAXPLAYERS - 1) * 256) +
 {$ENDIF}
-      (_SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
+      (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
   end
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_translucent) then
   begin

@@ -333,7 +333,7 @@ begin
   bkok := V_TileScreen8(finaleflat, SCN_TMP);
 
   if not bkok then
-    ZeroMemory(@screens[SCN_TMP, 0], V_ScreensSize(SCN_TMP));
+    TDelphiRoutines.ZeroMemory(@screens[SCN_TMP, 0], V_ScreensSize(SCN_TMP));
 
   // draw some of the text onto the screen
   cx := 20;
@@ -398,7 +398,7 @@ begin
   if finalecount < 70 then
   begin
     p1 := TWadRoutines.W_CacheLumpName('FINAL1', PU_STATIC);
-    memcpy(screens[SCN_TMP], p1, 320 * 200);
+    TDelphiRoutines.memcpy(screens[SCN_TMP], p1, 320 * 200);
     Z_ChangeTag(p1, PU_CACHE);
     nextscroll := finalecount;
   end
@@ -406,8 +406,8 @@ begin
   begin
     p1 := TWadRoutines.W_CacheLumpName('FINAL1', PU_STATIC);
     p2 := TWadRoutines.W_CacheLumpName('FINAL2', PU_STATIC);
-    memcpy(screens[SCN_TMP], @p2[320 * 200 - yval], yval);
-    memcpy(@screens[SCN_TMP][yval], p1, 320 * 200 - yval);
+    TDelphiRoutines.memcpy(screens[SCN_TMP], @p2[320 * 200 - yval], yval);
+    TDelphiRoutines.memcpy(@screens[SCN_TMP][yval], p1, 320 * 200 - yval);
     Z_ChangeTag(p1, PU_CACHE);
     Z_ChangeTag(p2, PU_CACHE);
     yval := yval + 320;
@@ -416,7 +416,7 @@ begin
   else  //else, we'll just sit here and wait, for now
   begin
     p2 := TWadRoutines.W_CacheLumpName('FINAL2', PU_STATIC);
-    memcpy(screens[SCN_TMP], p2, 320 * 200);
+    TDelphiRoutines.memcpy(screens[SCN_TMP], p2, 320 * 200);
     Z_ChangeTag(p2, PU_CACHE);
   end;
 
@@ -455,7 +455,7 @@ begin
   end
   else
   begin
-    memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(underwaterpic, PU_CACHE), 320 * 200);
+    TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(underwaterpic, PU_CACHE), 320 * 200);
     pal := TWadRoutines.W_CacheLumpNum(underwaterpal, PU_STATIC);
     I_SetPalette(pal);
     V_SetPalette(pal);

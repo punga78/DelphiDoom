@@ -196,7 +196,7 @@ begin
   pmo := player.mo;
   if (pmo.momx + pmo.momy = 0) and (TEngineRandomRoutines.P_Random < 160) then
   begin // Twitch view angle
-    pmo.angle := pmo.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
+    pmo.angle := pmo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
   end;
 
   if (pmo.z <= pmo.floorz) and (TEngineRandomRoutines.P_Random < 32) then
@@ -671,7 +671,7 @@ class procedure TUserGameRules.AfterMove(const player: Pplayer_t; const cmd: Pti
 var
   fly: integer;
 begin
-  fly := _SHR(cmd.lookfly, 4);
+  fly := TDelphiRoutines._SHR(cmd.lookfly, 4);
   if fly > 7 then
     fly := fly - 16;
 
@@ -754,7 +754,7 @@ begin
     // The actual changing of the weapon is done
     //  when the weapon psprite can do it
     //  (read: not in the middle of an attack).
-    newweapon := weapontype_t(_SHR(cmd.buttons and BT_WEAPONMASK, BT_WEAPONSHIFT));
+    newweapon := weapontype_t(TDelphiRoutines._SHR(cmd.buttons and BT_WEAPONMASK, BT_WEAPONSHIFT));
 
     if (newweapon = wp_staff) and
        (player.weaponowned[Ord(wp_gauntlets)] <> 0) and

@@ -262,7 +262,7 @@ begin
     acfSector: Result := Psubsector_t(LMobj.subsector).sector.iSectorID;
     acfMobjType: Result := LMobj._type;
     acfEditorNumber: Result := LMobj.info.doomednum;
-    acfState: Result := pDiff(LMobj.state, @states[0], SizeOf(state_t));
+    acfState: Result := TDelphiRoutines.pDiff(LMobj.state, @states[0], SizeOf(state_t));
   else
     Result := ANotFound;
   end;
@@ -567,7 +567,7 @@ begin
     Exit;
   if LMobj.player = nil then
     Exit;
-  Result := pDiff(LMobj.player, @TGameSession.Players[0], SizeOf(player_t));
+  Result := TDelphiRoutines.pDiff(LMobj.player, @TGameSession.Players[0], SizeOf(player_t));
   if (Result < 0) or (Result >= doomdef.MAXPLAYERS) then
     Result := -1
   else if not TGameSession.PlayerInGame[Result] then

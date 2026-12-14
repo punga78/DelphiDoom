@@ -1553,14 +1553,14 @@ begin
 
   if CPlayer.damagecount <> 0 then
   begin
-    palette := _SHR((CPlayer.damagecount + 7), 3);
+    palette := TDelphiRoutines._SHR((CPlayer.damagecount + 7), 3);
     if palette >= NUMREDPALS then
       palette := NUMREDPALS - 1;
     palette := palette + STARTREDPALS;
   end
   else if CPlayer.bonuscount <> 0 then
   begin
-    palette := _SHR((CPlayer.bonuscount + 7), 3);
+    palette := TDelphiRoutines._SHR((CPlayer.bonuscount + 7), 3);
     if palette >= NUMBONUSPALS then
       palette := NUMBONUSPALS - 1;
     palette := palette + STARTBONUSPALS;

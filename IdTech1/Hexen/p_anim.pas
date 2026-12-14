@@ -311,7 +311,7 @@ begin
       LAnim.tics := FrameDefs[LAnim.currentFrameDef].tics;
       if LAnim.tics > 255 then
       begin // Random tics
-        LAnim.tics := _SHR(LAnim.tics, 16) + TEngineRandomRoutines.P_Random mod _SHR(LAnim.tics and $ff00, 8);
+        LAnim.tics := TDelphiRoutines._SHR(LAnim.tics, 16) + TEngineRandomRoutines.P_Random mod TDelphiRoutines._SHR(LAnim.tics and $ff00, 8);
       end;
       if LAnim._type = ANIM_FLAT then
       begin
@@ -332,16 +332,16 @@ begin
     case LLine.special of
 
       100: // Scroll_Texture_Left
-        sides[LLine.sidenum[0]].textureoffset := sides[LLine.sidenum[0]].textureoffset + _SHL(LLine.arg1, 10);
+        sides[LLine.sidenum[0]].textureoffset := sides[LLine.sidenum[0]].textureoffset + TDelphiRoutines._SHL(LLine.arg1, 10);
 
       101: // Scroll_Texture_Right
-        sides[LLine.sidenum[0]].textureoffset := sides[LLine.sidenum[0]].textureoffset - _SHL(LLine.arg1, 10);
+        sides[LLine.sidenum[0]].textureoffset := sides[LLine.sidenum[0]].textureoffset - TDelphiRoutines._SHL(LLine.arg1, 10);
 
       102: // Scroll_Texture_Up
-        sides[LLine.sidenum[0]].rowoffset := sides[LLine.sidenum[0]].rowoffset + _SHL(LLine.arg1, 10);
+        sides[LLine.sidenum[0]].rowoffset := sides[LLine.sidenum[0]].rowoffset + TDelphiRoutines._SHL(LLine.arg1, 10);
 
       103: // Scroll_Texture_Down
-        sides[LLine.sidenum[0]].rowoffset := sides[LLine.sidenum[0]].rowoffset - _SHL(LLine.arg1, 10);
+        sides[LLine.sidenum[0]].rowoffset := sides[LLine.sidenum[0]].rowoffset - TDelphiRoutines._SHL(LLine.arg1, 10);
 
     end;
 

@@ -1,0 +1,70 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 game library - the declaration of the actor classes      }
+{                                                                              }
+{  Port of Doom 3 (id Software): the CLASS_DECLARATION lines of idActor and    }
+{  idAI (game\Actor.cpp, ai\AI_events.cpp).                                    }
+{  Based on the Doom 3 GPL Source Code (id Software).                          }
+{  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
+{                                                                              }
+{  This unit is derived from the Doom 3 GPL source code and is therefore       }
+{  available under the GNU General Public License, version 3 or (at your       }
+{  option) any later version, with the additional terms of the Doom 3 Source   }
+{  Code License (Reference\doom3\COPYING.txt: preservation of legal notices    }
+{  and trademarks, no use of the licensors' names for publicity, warranty      }
+{  disclaimer). The repository as a whole is GPL v2 or later.                  }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Game.AI.Classes;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local,
+  DelphiDoom.D3Game.Animation.Intf;
+
+type
+  /// <summary>
+  ///   Declares <c>idActor</c> and <c>idAI</c>, which are not in <c>TD3WorldClasses</c> (the numbers of the types of
+  ///   the golden files stay): call it after <c>TD3AnimatedClasses.Declare</c> and before <c>TD3ClassSystem.Init</c>.
+  /// </summary>
+  TD3AIClasses = class sealed
+  public
+    /// <summary>The two classes with their events, spawn functions and factories</summary>
+    class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents; const AGame: TD3GameLocal;
+      const AAnimation: ID3Animation); static;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI;
+
+const
+  SGibbableClass = 'idAFEntity_Gibbable';
+  SActorClass = 'idActor';
+  SAIClass = 'idAI';
+
+class procedure TD3AIClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
+  const AGame: TD3GameLocal; const AAnimation: ID3Animation);
+var
+  LGame: TD3GameLocal;
+  LAnimation: ID3Animation;
+begin
+  LGame := AGame;
+  LAnimation := AAnimation;
+  AClasses.Declare(SActorClass, SGibbableClass,
+    function: TD3Class
+    begin
+      Result := TD3Actor.Create(LGame, LGame, LAnimation);
+    end, TD3Actor.SpawnClass);
+  TD3AI.DeclareEvents(AClasses.Declare(SAIClass, SActorClass,
+    function: TD3Class
+    begin
+      Result := TD3AI.Create(LGame, LGame, LAnimation);
+    end, TD3AI.SpawnClass), AEvents);
+end;
+
+end.

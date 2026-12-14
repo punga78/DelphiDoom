@@ -15,12 +15,13 @@ interface
 
 uses
   DelphiDoom.Audio.Q3.SoundSystem, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Client.Intf,
-  DelphiDoom.Quake3.Sound.Intf;
+  DelphiDoom.Q3Host.Intf, DelphiDoom.Quake3.Sound.Intf;
 
 type
   /// <summary>
   ///   What cl_main.c does with the sound system: S_BeginRegistration (with the default sound that takes the
-  ///   handle 0), S_Update once per frame with the s_* variables, S_DisableSounds at a new level and S_Shutdown.
+  ///   handle 0), S_Update once per frame with the s_* variables, S_DisableSounds at a new level, S_Shutdown and the
+  ///   "music" command.
   ///   It owns the sound system and closes its device before freeing it
   /// </summary>
   TQ3ClientSound = class(TInterfacedObject, IQ3ClientSound)
@@ -30,7 +31,12 @@ type
     FClock: IQ3ClientSoundClock;
     FCVars: IQ3CVarSystem;
     FHost: IQ3HostSound;
+    FCommands: IQ3CommandRegistry;
+    FArguments: IQ3CommandArguments;
+    FPrint: IQ3HostConsole;
     procedure ReadVariables;
+    // S_Music_f
+    procedure MusicCommand;
   public
     /// <summary>s_volume, s_mixahead, s_mixPreStep, s_doppler and the other archived variables of S_Init</summary>
     class procedure RegisterVariables(const ACVars: IQ3CVarSystem); static;
@@ -41,6 +47,12 @@ type
     constructor Create(ASystem: TQ3SoundSystem; const ADevice: IQ3OutputSoundDevice;
       const AClock: IQ3ClientSoundClock; const ACVars: IQ3CVarSystem; const AHost: IQ3HostSound);
     destructor Destroy; override;
+    /// <summary>
+    ///   "music &lt;musicfile&gt; [loopfile]": with one name the file is played once. The command is removed when this
+    ///   object is destroyed (Cmd_RemoveCommand of S_Shutdown)
+    /// </summary>
+    procedure RegisterCommands(const ACommands: IQ3CommandRegistry; const AArguments: IQ3CommandArguments;
+      const APrint: IQ3HostConsole);
     /// <inheritdoc/>
     function GetHost: IQ3HostSound;
     /// <inheritdoc/>
@@ -59,6 +71,7 @@ uses
 const
   // the first sound of S_BeginRegistration: handle 0, which is also "no sound" for cgame
   DEFAULT_SOUND = 'sound/feedback/hit.wav';
+  SMusicUsage: AnsiString = 'music <musicfile> [loopfile]'#10;
 
 { TQ3ClientSound }
 
@@ -103,6 +116,8 @@ destructor TQ3ClientSound.Destroy;
 begin
   // the output stops reading the buffer before anything goes; the host of cgame points into the system
   Shutdown;
+  if Assigned(FCommands) then
+    FCommands.RemoveCommand('music');
   FHost := nil;
   FSystem.Free;
   inherited Destroy;
@@ -111,9 +126,38 @@ end;
 procedure TQ3ClientSound.ReadVariables;
 begin
   FSystem.State.Volume := FCVars.VariableValue('s_volume');
+  FSystem.State.MusicVolume := FCVars.VariableValue('s_musicvolume');
   FSystem.State.MixAhead := FCVars.VariableValue('s_mixahead');
   FSystem.State.MixPreStep := FCVars.VariableValue('s_mixPreStep');
   FSystem.State.Doppler := FCVars.VariableIntegerValue('s_doppler');
+end;
+
+procedure TQ3ClientSound.RegisterCommands(const ACommands: IQ3CommandRegistry;
+  const AArguments: IQ3CommandArguments; const APrint: IQ3HostConsole);
+begin
+  if not Assigned(ACommands) then
+    raise EArgumentNilException.Create('ACommands');
+  if not Assigned(AArguments) then
+    raise EArgumentNilException.Create('AArguments');
+  if not Assigned(APrint) then
+    raise EArgumentNilException.Create('APrint');
+  FCommands := ACommands;
+  FArguments := AArguments;
+  FPrint := APrint;
+  ACommands.AddCommand('music', MusicCommand);
+end;
+
+procedure TQ3ClientSound.MusicCommand;
+begin
+  if FArguments.Count = 2 then
+  begin
+    FSystem.StartBackgroundTrack(string(FArguments.Argv(1)), string(FArguments.Argv(1)));
+    FSystem.ClearBackgroundLoop;
+  end
+  else if FArguments.Count = 3 then
+    FSystem.StartBackgroundTrack(string(FArguments.Argv(1)), string(FArguments.Argv(2)))
+  else
+    FPrint.Print(SMusicUsage);
 end;
 
 function TQ3ClientSound.GetHost: IQ3HostSound;

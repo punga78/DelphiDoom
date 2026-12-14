@@ -1451,7 +1451,7 @@ begin
   end;
 
 {$IFDEF FPC}
-  LAngle := _SHRW(tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS], ANGLETOFINESHIFT);
+  LAngle := TDelphiRoutines._SHRW(tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS], ANGLETOFINESHIFT);
 {$ELSE}
   LAngle := tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS] shr ANGLETOFINESHIFT;
 {$ENDIF}

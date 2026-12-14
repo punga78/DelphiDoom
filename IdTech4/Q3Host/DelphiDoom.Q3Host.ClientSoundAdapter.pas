@@ -10,6 +10,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Host.ClientSoundAdapter;
+{$I DelphiDoom.Q3Host.inc}
 
 interface
 
@@ -18,26 +19,37 @@ uses
 
 type
   /// <summary>
-  ///   IQ3HostSound on TQ3SoundSystem of Framework\Audio (the port of snd_dma.c). The background track of the C
-  ///   (S_StartBackgroundTrack reads a file of music from the disk) is not part of that sound system: here it
-  ///   does nothing. The sound system is not owned
+  ///   IQ3HostSound on TQ3SoundSystem of Framework\Audio (the port of snd_dma.c). The background track sounds
+  ///   when the sound system was given one (UseBackgroundMusic). The sound system is not owned
   /// </summary>
   TQ3SoundSystemAdapter = class(TInterfacedObject, IQ3HostSound)
   strict private
     FSystem: TQ3SoundSystem;
   public
+    /// <summary>ASystem is not owned</summary>
     constructor Create(ASystem: TQ3SoundSystem);
+    /// <inheritdoc/>
     function RegisterSound(const AName: AnsiString; ACompressed: Boolean): Integer;
+    /// <inheritdoc/>
     procedure StartSound(AOrigin: PQ3HostVec3; AEntityNumber, AEntityChannel, ASfx: Integer);
+    /// <inheritdoc/>
     procedure StartLocalSound(ASfx, AChannelNumber: Integer);
+    /// <inheritdoc/>
     procedure ClearLoopingSounds(AKillAll: Boolean);
+    /// <inheritdoc/>
     procedure AddLoopingSound(AEntityNumber: Integer; const AOrigin, AVelocity: TQ3HostVec3; ASfx: Integer);
+    /// <inheritdoc/>
     procedure AddRealLoopingSound(AEntityNumber: Integer; const AOrigin, AVelocity: TQ3HostVec3; ASfx: Integer);
+    /// <inheritdoc/>
     procedure StopLoopingSound(AEntityNumber: Integer);
+    /// <inheritdoc/>
     procedure UpdateEntityPosition(AEntityNumber: Integer; const AOrigin: TQ3HostVec3);
+    /// <inheritdoc/>
     procedure Respatialize(AEntityNumber: Integer; const AHead: TQ3HostVec3; const AAxis: TQ3HostAxis;
       AInWater: Integer);
+    /// <inheritdoc/>
     procedure StartBackgroundTrack(const AIntro, ALoop: AnsiString);
+    /// <inheritdoc/>
     procedure StopBackgroundTrack;
   end;
 
@@ -103,11 +115,12 @@ end;
 
 procedure TQ3SoundSystemAdapter.StartBackgroundTrack(const AIntro, ALoop: AnsiString);
 begin
-  // not part of the sound system: the music of the level is not played
+  FSystem.StartBackgroundTrack(string(AIntro), string(ALoop));
 end;
 
 procedure TQ3SoundSystemAdapter.StopBackgroundTrack;
 begin
+  FSystem.StopBackgroundTrack;
 end;
 
 end.

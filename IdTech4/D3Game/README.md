@@ -84,3 +84,5 @@ Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore inter
 **Effetti** (ondata 38): `TD3EntityFx` (`func_fx`) sulle dichiarazioni `fx`: tempi, suoni ed estrazioni casuali; nulla di disegnato.
 
 **Camere e cinematica** (ondata 39): `func_cameraview` e `func_cameraanim` (`TD3CameraClasses`, lettura di `.md5camera`), `setCamera`/`firstPerson` degli script, `SetCamera` e `SkipCinematic` del gioco; nulla di disegnato. Test su mappa sintetica; nessuna parita' col C++.
+
+**Ondata 41**: `TD3Actor` (`idActor`) e `TD3AI` (`idAI`), solo stato allo spawn e attivazione: visibili e solidi o nascosti come nell'originale, con i dati dell'oggetto di script ma senza eseguirlo. Niente percezione, navigazione, movimento, combattimento, testa, allegati ne' cinematiche. Si dichiarano con `TD3AIClasses.Declare` (lo fa il composition root). Test su dati sintetici; nessuna parita' col C++. Dettagli in `CLAUDE.md`.

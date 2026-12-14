@@ -1444,7 +1444,7 @@ begin
     end;
 
   if actor.flags4_ex and MF4_EX_RANGEHALF <> 0 then
-    dist := _SHR1(dist);
+    dist := TDelphiRoutines._SHR1(dist);
 
   if dist > 200 then
     dist := 200;
@@ -1656,7 +1656,7 @@ begin
   else if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
 
     if delta > 0 then
       actor.angle := actor.angle - ANG90 div 2
@@ -1836,7 +1836,7 @@ begin
     mo.special1 := 5 * TICRATE; // Next try in 5 seconds
     mo.special2 := Ord(moType);
     mo.tid := oldMonster.tid;
-    memcpy(@mo.args, @oldMonster.args, 5);
+    TDelphiRoutines.memcpy(@mo.args, @oldMonster.args, 5);
     TMobjRoutines.P_InsertMobjIntoTIDList(mo, oldMonster.tid);
     result := false;
     exit;
@@ -1845,7 +1845,7 @@ begin
   mo.target := oldMonster.target;
   mo.tid := oldMonster.tid;
   mo.special := oldMonster.special;
-  memcpy(@mo.args, @oldMonster.args, 5);
+  TDelphiRoutines.memcpy(@mo.args, @oldMonster.args, 5);
   TMobjRoutines.P_InsertMobjIntoTIDList(mo, oldMonster.tid);
   fog := TMobjBaseRoutines.P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(SFX_TELEPORT));
@@ -2707,7 +2707,7 @@ var
 begin
   // Initialize queue
   corpseQueueSlot := 0;
-  memset(@corpseQueue, 0, SizeOf(Pmobj_t) * CORPSEQUEUESIZE);
+  TDelphiRoutines.memset(@corpseQueue, 0, SizeOf(Pmobj_t) * CORPSEQUEUESIZE);
 
   if not corpseScan then
     exit;
@@ -2828,7 +2828,7 @@ begin
   if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
     if delta > 0 then
     begin
       actor.angle := actor.angle - ANG45;
@@ -3018,7 +3018,7 @@ begin
   if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
     if delta > 0 then
       actor.angle := actor.angle - ANG45
     else if delta < 0 then
@@ -3466,9 +3466,9 @@ end;
 //==============================================================================
 class procedure THexenMonsterActions.A_BishopChase(actor: Pmobj_t);
 begin
-  actor.z := actor.z - _SHR1(FloatBobOffsets[actor.special2]);
+  actor.z := actor.z - TDelphiRoutines._SHR1(FloatBobOffsets[actor.special2]);
   actor.special2 := (actor.special2 + 4) and 63;
-  actor.z := actor.z + _SHR1(FloatBobOffsets[actor.special2]);
+  actor.z := actor.z + TDelphiRoutines._SHR1(FloatBobOffsets[actor.special2]);
 end;
 
 //==============================================================================
@@ -3538,7 +3538,7 @@ begin
   dir := TCommonMovementActions.P_FaceMobj(actor, target, delta);
   if delta > thresh then
   begin
-    delta := _SHR1(delta);
+    delta := TDelphiRoutines._SHR1(delta);
     if delta > turnMax then
       delta := turnMax;
   end;
@@ -3618,7 +3618,7 @@ begin
     else
     begin
       repeat
-        i := _SHR2(TEngineRandomRoutines.P_Random) mod 5;
+        i := TDelphiRoutines._SHR2(TEngineRandomRoutines.P_Random) mod 5;
       until target.args[i] <> 0;
       search := -1;
       actor.special1 := NativeInt(P_FindMobjFromTID(target.args[i], @search));
@@ -3729,7 +3729,7 @@ var
   delay: integer;
   LX, LY, LZ: fixed_t;
 begin
-  delay := 16 + _SHR3(TEngineRandomRoutines.P_Random);
+  delay := 16 + TDelphiRoutines._SHR3(TEngineRandomRoutines.P_Random);
   for i := 1 + (TEngineRandomRoutines.P_Random and 3) downto 0 do
   begin
     // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
@@ -4073,9 +4073,9 @@ begin
     if mo <> nil then
     begin
       if TEngineRandomRoutines.P_Random < 128 then
-         angle := actor.angle + _SHLW(TEngineRandomRoutines.P_Random, 22)
+         angle := actor.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random, 22)
       else
-         angle := actor.angle - _SHLW(TEngineRandomRoutines.P_Random, 22);
+         angle := actor.angle - TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random, 22);
       mo.momz := 0;
       mo.momx := TEngineFixedRoutines.FixedMul((TEngineRandomRoutines.P_Random * 128) + FRACUNIT, finecosine[angle shr ANGLETOFINESHIFT]);
       mo.momy := TEngineFixedRoutines.FixedMul((TEngineRandomRoutines.P_Random * 128) + FRACUNIT, finesine[angle shr ANGLETOFINESHIFT]);
@@ -4226,7 +4226,7 @@ class procedure THexenMonsterActions.A_DropMace(actor: Pmobj_t);
 var
   mo: Pmobj_t;
 begin
-  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + _SHR1(actor.height), Ord(MT_ETTIN_MACE));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + TDelphiRoutines._SHR1(actor.height), Ord(MT_ETTIN_MACE));
   if mo <> nil then
   begin
     mo.momx := (TEngineRandomRoutines.P_Random - 128) * 2048;
@@ -4453,7 +4453,7 @@ begin
   A_Look(actor);
   if TEngineRandomRoutines.P_Random < 64 then
   begin
-    dist := _SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
+    dist := TDelphiRoutines._SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
     an := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
 
     TMobjBaseRoutines.P_SpawnMobj(actor.x + TEngineFixedRoutines.FixedMul(dist, finecosine[an]),
@@ -4477,7 +4477,7 @@ begin
   TMonsterBaseActions.A_Chase(actor);
   if TEngineRandomRoutines.P_Random < 128 then
   begin
-    dist := _SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
+    dist := TDelphiRoutines._SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
     an := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
 
     mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + TEngineFixedRoutines.FixedMul(dist, finecosine[an]),
@@ -4507,15 +4507,15 @@ begin
     exit;
 
   an := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
-  TMobjBaseRoutines.P_SpawnMissileXYZ(actor.x + TEngineFixedRoutines.FixedMul(_SHR1(actor.radius), finecosine[an]),
-                    actor.y + TEngineFixedRoutines.FixedMul(_SHR1(actor.radius), finesine[an]),
+  TMobjBaseRoutines.P_SpawnMissileXYZ(actor.x + TEngineFixedRoutines.FixedMul(TDelphiRoutines._SHR1(actor.radius), finecosine[an]),
+                    actor.y + TEngineFixedRoutines.FixedMul(TDelphiRoutines._SHR1(actor.radius), finesine[an]),
                     actor.z + 40 * FRACUNIT,
                     actor, actor.target,
                     Ord(MT_ICEGUY_FX));
 
   an := (actor.angle - ANG90) shr ANGLETOFINESHIFT;
-  TMobjBaseRoutines.P_SpawnMissileXYZ(actor.x + TEngineFixedRoutines.FixedMul(_SHR1(actor.radius), finecosine[an]),
-                    actor.y + TEngineFixedRoutines.FixedMul(_SHR1(actor.radius), finesine[an]),
+  TMobjBaseRoutines.P_SpawnMissileXYZ(actor.x + TEngineFixedRoutines.FixedMul(TDelphiRoutines._SHR1(actor.radius), finecosine[an]),
+                    actor.y + TEngineFixedRoutines.FixedMul(TDelphiRoutines._SHR1(actor.radius), finesine[an]),
                     actor.z + 40 * FRACUNIT,
                     actor, actor.target,
                     Ord(MT_ICEGUY_FX));
@@ -4827,7 +4827,7 @@ begin
 
   if (actor.args[0] <= 0) and (chance < 200) then
     actor.special2 := Ord(MT_SORCBALL2)  // Blue
-  else if (actor.health < _SHR1(actor.info.spawnhealth)) and (chance < 200) then
+  else if (actor.health < TDelphiRoutines._SHR1(actor.info.spawnhealth)) and (chance < 200) then
     actor.special2 := Ord(MT_SORCBALL3)  // Green
   else
     actor.special2 := Ord(MT_SORCBALL1); // Yellow
@@ -5059,13 +5059,13 @@ begin
 
   x := actor.x + TEngineFixedRoutines.FixedMul(dist,finecosine[angle]);
   y := actor.y + TEngineFixedRoutines.FixedMul(dist,finesine[angle]);
-  z := actor.z - actor.floorclip + _SHR1(actor.height);
+  z := actor.z - actor.floorclip + TDelphiRoutines._SHR1(actor.height);
   for ix := 0 to 4 do
   begin
     mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_SORCSPARK1));
     if mo <> nil then
     begin
-      rangle := angle + _SHRW(TEngineRandomRoutines.P_Random mod 5, 1);
+      rangle := angle + TDelphiRoutines._SHRW(TEngineRandomRoutines.P_Random mod 5, 1);
       mo.momx := TEngineFixedRoutines.FixedMul(TEngineRandomRoutines.P_Random mod speed, finecosine[rangle]);
       mo.momy := TEngineFixedRoutines.FixedMul(TEngineRandomRoutines.P_Random mod speed, finesine[rangle]);
       mo.momz := FRACUNIT * 2;
@@ -5337,7 +5337,7 @@ begin
   if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
     if delta > 0 then
       actor.angle := actor.angle - ANG45
     else if delta < 0 then
@@ -5518,7 +5518,7 @@ begin
   actor.tics := 70 + (TEngineRandomRoutines.P_Random and 63);
   floor := TMobjBaseRoutines.P_GetThingFloorType(actor);
   if floor = FLOOR_LAVA then
-    actor.tics := _SHR2(actor.tics)
+    actor.tics := TDelphiRoutines._SHR2(actor.tics)
   else if floor = FLOOR_ICE then
     actor.tics := actor.tics * 2;
 end;
@@ -5557,8 +5557,8 @@ begin
   begin
     // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
     LZ := actor.z + (TEngineRandomRoutines.P_Random * actor.height div 255);
-    LY := actor.y + _SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
-    LX := actor.x + _SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
+    LY := actor.y + TDelphiRoutines._SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
+    LX := actor.x + TDelphiRoutines._SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
     mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_ICECHUNK));
     if mo <> nil then
     begin
@@ -5574,8 +5574,8 @@ begin
   begin
     // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
     LZ := actor.z + (TEngineRandomRoutines.P_Random * actor.height div 255);
-    LY := actor.y + _SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
-    LX := actor.x + _SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
+    LY := actor.y + TDelphiRoutines._SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
+    LX := actor.x + TDelphiRoutines._SHR7((TEngineRandomRoutines.P_Random - 128) * actor.radius);
     mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_ICECHUNK));
     if mo <> nil then
     begin
@@ -5881,7 +5881,7 @@ begin
   args[3] := 0;
   args[4] := 0;
 
-  if actor.health <= _SHR1(actor.info.spawnhealth) then
+  if actor.health <= TDelphiRoutines._SHR1(actor.info.spawnhealth) then
     numcommands := 5
   else
     numcommands := 4;
@@ -6073,7 +6073,7 @@ begin
   dir := TCommonMovementActions.P_FaceMobj(actor, target, delta);
   if delta > thresh then
   begin
-    delta := _SHR1(delta);
+    delta := TDelphiRoutines._SHR1(delta);
     if delta > turnMax then
       delta := turnMax;
   end;
@@ -6094,7 +6094,7 @@ begin
      (actor.z > target.z + target.info.height) or
      (actor.z + actor.height < target.z) then
   begin
-    newZ := target.z + _SHR8(TEngineRandomRoutines.P_Random * target.info.height);
+    newZ := target.z + TDelphiRoutines._SHR8(TEngineRandomRoutines.P_Random * target.info.height);
     deltaZ := newZ - actor.z;
     if deltaZ > 15 * FRACUNIT then
       deltaZ := 15 * FRACUNIT
@@ -6267,7 +6267,7 @@ begin
 
       if ld.flags and ML_TRIGGERSCRIPTS <> 0 then
         if actor.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-          PS_EventUseLine(actor, pDiff(ld, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(actor.x, actor.y, ld));
+          PS_EventUseLine(actor, TDelphiRoutines.pDiff(ld, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(actor.x, actor.y, ld));
 
       // if the special isn't a door that can be opened, return false
       if TSpecRoutines.P_ActivateLine(ld, actor, 0, SPAC_USE) then
@@ -6298,7 +6298,7 @@ class procedure TEnemyGameRules.BlurAim(actor: Pmobj_t);
 begin
   if actor.target.flags and MF_SHADOW <> 0 then
     if actor.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
-      actor.angle := actor.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
+      actor.angle := actor.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
 end;
 
 //==============================================================================

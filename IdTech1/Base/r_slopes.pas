@@ -262,8 +262,8 @@ begin
     maxvisslope := lastvisslope;
   end;
 
-  memsetsi(visslopes[lastvisslope].screenleft, 32767, SCREENHEIGHT);
-  memsetsi(visslopes[lastvisslope].screenright, -32768, SCREENHEIGHT);
+  TDelphiRoutines.memsetsi(visslopes[lastvisslope].screenleft, 32767, SCREENHEIGHT);
+  TDelphiRoutines.memsetsi(visslopes[lastvisslope].screenright, -32768, SCREENHEIGHT);
   visslopes[lastvisslope].miny := SCREENHEIGHT;
   visslopes[lastvisslope].maxy := -1;
 
@@ -472,7 +472,7 @@ begin
 
     if fixedcolormap = nil then
     begin
-      index := _SHR(distance, LIGHTZSHIFT);
+      index := TDelphiRoutines._SHR(distance, LIGHTZSHIFT);
 
       if index >= MAXLIGHTZ then
         index := MAXLIGHTZ - 1;
@@ -482,7 +482,7 @@ begin
       begin
         if not forcecolormaps then
         begin
-          ncolornum := TRendererLightIndex.Clamp(_SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
+          ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
           ds_lightlevel := zlightlevels[ds_llzindex, ncolornum];
         end
         else
@@ -662,7 +662,7 @@ begin
 
       if fixedcolormap = nil then
       begin
-        index := _SHR(distance, LIGHTZSHIFT);
+        index := TDelphiRoutines._SHR(distance, LIGHTZSHIFT);
 
         if index >= MAXLIGHTZ then
           index := MAXLIGHTZ - 1;
@@ -672,7 +672,7 @@ begin
         begin
           if not forcecolormaps then
           begin
-            ncolornum := TRendererLightIndex.Clamp(_SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
+            ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
             ds_lightlevel := zlightlevels[ds_llzindex, ncolornum];
           end
           else
@@ -858,7 +858,7 @@ begin
 
       if fixedcolormap = nil then
       begin
-        index := _SHR(distance, LIGHTZSHIFT);
+        index := TDelphiRoutines._SHR(distance, LIGHTZSHIFT);
 
         if index >= MAXLIGHTZ then
           index := MAXLIGHTZ - 1;
@@ -868,7 +868,7 @@ begin
         begin
           if not forcecolormaps then
           begin
-            ncolornum := TRendererLightIndex.Clamp(_SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
+            ncolornum := TRendererLightIndex.Clamp(TDelphiRoutines._SHR(distance, HLL_ZDISTANCESHIFT), HLL_MAXLIGHTZ);
             ds_lightlevel := zlightlevels[ds_llzindex, ncolornum];
           end
           else
@@ -930,7 +930,7 @@ begin
 
   TRendererData.R_GetDSs(pl.picnum);
 
-  light := _SHR(pl.lightlevel, LIGHTSEGSHIFT) + extralight;
+  light := TDelphiRoutines._SHR(pl.lightlevel, LIGHTSEGSHIFT) + extralight;
 
   if light >= LIGHTLEVELS then
     light := LIGHTLEVELS - 1;
@@ -1118,7 +1118,7 @@ begin
   // OPTIMIZE: get rid of LIGHTSEGSHIFT globally
   if fixedcolormap = nil then
   begin
-    lightnum := _SHR(frontsector.lightlevel, LIGHTSEGSHIFT) + extralight;
+    lightnum := TDelphiRoutines._SHR(frontsector.lightlevel, LIGHTSEGSHIFT) + extralight;
 
     if r_fakecontrast then
       inc(lightnum, curline.fakecontrastlight);
@@ -1134,7 +1134,7 @@ begin
     if frontsector.midsec >= 0 then
     begin
       sec2 := @sectors[frontsector.midsec];
-      lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+      lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
 
       if r_fakecontrast then
         inc(lightnum2, curline.fakecontrastlight);
@@ -1163,7 +1163,7 @@ begin
     if pds.midsec <> nil then
     begin
       sec2 := pds.midsec;
-      lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+      lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
 
       if r_fakecontrast then
         inc(lightnum2, curline.fakecontrastlight);
@@ -1193,18 +1193,18 @@ begin
         if backsector.midsec >= 0 then
         begin
           sec2 := @sectors[backsector.midsec];
-          lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight
+          lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight
         end
         else
         begin
           sec2 := backsector;
-          lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+          lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         end;
       end
       else
       begin
         sec2 := PSubsector_t(pds.midvis.ssector).sector; // JVAL: 20211112 - Fix lightlevel
-        lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
       end;
 
       if r_fakecontrast then
@@ -1260,7 +1260,7 @@ begin
       sc11 := sc1;
       sc22 := sc2;
     end;
-    side := intval(@sides[linedef.sidenum[0]] = sidedef);
+    side := TDelphiRoutines.intval(@sides[linedef.sidenum[0]] = sidedef);
     if linedef.clslopestep[side] <> 0.0 then
     begin
 {$IFDEF CPUX86}
@@ -1348,7 +1348,7 @@ begin
 {$ENDIF}
   end;
 
-  side := intval(@sides[linedef.sidenum[0]] <> sidedef);
+  side := TDelphiRoutines.intval(@sides[linedef.sidenum[0]] <> sidedef);
 
   if linedef.clslopestep[side] <> 0.0 then
   begin
@@ -1674,14 +1674,14 @@ begin
   // save sprite clipping info
   if pds.sprtopclip = nil then
   begin
-    memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
+    TDelphiRoutines.memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
     pds.sprtopclip := PSmallIntArray(@openings[lastopening - start]);
     lastopening := lastopening + rw_stopx - start;
   end;
 
   if pds.sprbottomclip = nil then
   begin
-    memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
+    TDelphiRoutines.memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
     pds.sprbottomclip := PSmallIntArray(@openings[lastopening - start]);
     lastopening := lastopening + rw_stopx - start;
   end;

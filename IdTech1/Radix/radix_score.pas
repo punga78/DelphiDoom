@@ -289,7 +289,7 @@ end;
 //==============================================================================
 class procedure TRadixScoreRoutines.RX_ClearLevelScores;
 begin
-  ZeroMemory(@levelscores, SizeOf(levelscores));
+  TDelphiRoutines.ZeroMemory(@levelscores, SizeOf(levelscores));
 end;
 
 //==============================================================================
@@ -304,8 +304,8 @@ var
   LIndex: integer;
 begin
   result := TRadixScoreTable.NO_POSITION;
-  if not IsIntegerInRange(AEpi, 1, MAXEPISODES) or
-     not IsIntegerInRange(AMap, 1, TRadixScoreTable.LEVELS_PER_EPISODE) then
+  if not TDelphiRoutines.IsIntegerInRange(AEpi, 1, MAXEPISODES) or
+     not TDelphiRoutines.IsIntegerInRange(AMap, 1, TRadixScoreTable.LEVELS_PER_EPISODE) then
     exit;
 
   levelscores[AEpi, AMap] := TRadixScoreTable.LevelScore(AScore);

@@ -874,7 +874,7 @@ var
 //==============================================================================
 class procedure TSpecRoutines.P_InitLava;
 begin
-  memset(@LavaInflictor, 0, SizeOf(mobj_t));
+  TDelphiRoutines.memset(@LavaInflictor, 0, SizeOf(mobj_t));
   LavaInflictor._type := Ord(MT_PHOENIXFX2);
   LavaInflictor.flags2 := MF2_FIREDAMAGE or MF2_NODMGTHRUST;
 end;
@@ -1058,16 +1058,16 @@ begin
      148: dec(sides[line.sidenum[0]].rowoffset, 2 * FRACUNIT);
 
      UDMF_SPECIAL_START + 100: // Scroll_Texture_Left
-        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset + _SHL(line.arg1, 10);
+        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset + TDelphiRoutines._SHL(line.arg1, 10);
 
      UDMF_SPECIAL_START + 101: // Scroll_Texture_Right
-        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset - _SHL(line.arg1, 10);
+        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset - TDelphiRoutines._SHL(line.arg1, 10);
 
      UDMF_SPECIAL_START + 102: // Scroll_Texture_Up
-        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset + _SHL(line.arg1, 10);
+        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset + TDelphiRoutines._SHL(line.arg1, 10);
 
      UDMF_SPECIAL_START + 103: // Scroll_Texture_Down
-        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset - _SHL(line.arg1, 10);
+        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset - TDelphiRoutines._SHL(line.arg1, 10);
     end;
   end;
 
@@ -1101,7 +1101,7 @@ begin
             sides[button.line.sidenum[0]].bottomtexture := button.btexture;
         end;
         TSoundRoutines.S_StartSound(@button.soundorg, Ord(sfx_switch));
-        ZeroMemory(button, SizeOf(button_t));
+        TDelphiRoutines.ZeroMemory(button, SizeOf(button_t));
       end;
 
     end;
@@ -1327,7 +1327,7 @@ begin
   TTickRoutines.P_World.UdmfPlats.Clear;
 
   for i := 0 to MAXBUTTONS - 1 do
-    ZeroMemory(@buttonlist[i], SizeOf(button_t));
+    TDelphiRoutines.ZeroMemory(@buttonlist[i], SizeOf(button_t));
 
     // UNUSED: no horizonal sliders.
     //  P_InitSlidingDoorFrames();

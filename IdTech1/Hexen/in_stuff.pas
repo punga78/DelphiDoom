@@ -647,11 +647,11 @@ begin
   else if travelpic = -1 then
   begin
     r := V_FindAproxColorIndex(@curpal, $FF0000);
-    memset(@screens[SCN_TMP][0], r, 320 * 200);
+    TDelphiRoutines.memset(@screens[SCN_TMP][0], r, 320 * 200);
   end
   else
   begin
-    memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(travelpic, PU_CACHE), 320 * 200);
+    TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(travelpic, PU_CACHE), 320 * 200);
     pal := TWadRoutines.W_CacheLumpNum(travelpal, PU_STATIC);
     I_SetPalette(pal);
     V_SetPalette(pal);
@@ -675,7 +675,7 @@ begin
 
   if result then
   begin
-    memcpy(@screens[SCN_TMP][0], patchINTERPIC, 320 * 200);
+    TDelphiRoutines.memcpy(@screens[SCN_TMP][0], patchINTERPIC, 320 * 200);
     if gametype = gt_single then
     begin
       if HubCount <> 0 then

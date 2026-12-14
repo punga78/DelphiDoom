@@ -636,7 +636,7 @@ begin
   fillLeftFlatTriangle(v1, v2, v4);
   fillRightFlatTriangle(v2, v4, v3);
 {$ELSE}
-  clight := precal8_tolong[ibetween(lightlevel, 0, 255)];
+  clight := precal8_tolong[TDelphiRoutines.ibetween(lightlevel, 0, 255)];
 
   TGlAutomapRoutines.gld_AddAutomapTriangle(
     v1.x, v1.y, du0, dv0,

@@ -404,7 +404,7 @@ begin
   begin
     player.viewheight := player.viewheight - (mo.floorz - mo.z);
     player.deltaviewheight :=
-      _SHR3(PVIEWHEIGHT - player.crouchheight - player.viewheight);
+      TDelphiRoutines._SHR3(PVIEWHEIGHT - player.crouchheight - player.viewheight);
   end;
   result := laddertics;
 end;
@@ -496,7 +496,7 @@ begin
         // Decrease viewheight for a moment
         // after hitting the ground (hard),
         // and utter appropriate sound.
-        player.deltaviewheight := _SHR3(mo.momz);
+        player.deltaviewheight := TDelphiRoutines._SHR3(mo.momz);
         // JVAL: 20211101 - Crouch
         if G_PlayingEngineVersion >= VERSION207 then
           player.deltaviewheight := TEngineFixedRoutines.FixedMul(player.deltaviewheight, TEngineFixedRoutines.FixedDiv(mo.height, mo.info.height));
@@ -716,7 +716,7 @@ end;
 //==============================================================================
 class function TMobjGameRules.PlayerTranslation(plnum: integer): LongWord;
 begin
-  result := _SHLW(plnum, MF_TRANSSHIFT);
+  result := TDelphiRoutines._SHLW(plnum, MF_TRANSSHIFT);
 end;
 
 //==============================================================================
@@ -815,7 +815,7 @@ begin
       uplayerstarts[mthing._type - 1] := uthing^
     else
     begin
-      ZeroMemory(@uplayerstarts[mthing._type - 1], SizeOf(uplayerstarts[mthing._type - 1]));
+      TDelphiRoutines.ZeroMemory(@uplayerstarts[mthing._type - 1], SizeOf(uplayerstarts[mthing._type - 1]));
       uplayerstarts[mthing._type - 1].x := mthing.x * FRACUNIT;
       uplayerstarts[mthing._type - 1].y := mthing.y * FRACUNIT;
     end;
@@ -874,7 +874,7 @@ class procedure TMobjGameRules.SpawnPuff(x, y, z: fixed_t);
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
+  z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_STRIFEPUFF)); // [STRIFE]: new type
 
@@ -893,7 +893,7 @@ end;
 //==============================================================================
 class function TMobjRoutines.P_SpawnSparkPuff(x, y, z: fixed_t): Pmobj_t;
 begin
-  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10), Ord(MT_SPARKPUFF));
+  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10), Ord(MT_SPARKPUFF));
 end;
 
 //==============================================================================
@@ -909,7 +909,7 @@ class procedure TMobjRoutines.P_SpawnBlood(x, y, z: fixed_t; damage: integer; co
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
+  z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD_DEATH));
 
   if originator.bloodcolor <> 0 then
@@ -938,7 +938,7 @@ class procedure TMobjRoutines.P_SpawnGreenBlood(x, y, z: fixed_t; damage: intege
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
+  z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_GREENBLOOD));
   th.momz := FRACUNIT * 2;
@@ -965,7 +965,7 @@ class procedure TMobjRoutines.P_SpawnBlueBlood(x, y, z: fixed_t; damage: integer
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
+  z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLUEBLOOD));
   th.momz := FRACUNIT * 2;
@@ -1021,9 +1021,9 @@ begin
   if source.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
   begin
     if dest.flags and MF_SHADOW <> 0 then
-      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
+      an := an + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
     if dest.flags and MF_MVIS <> 0 then
-      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 22);
+      an := an + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 22);
   end;
   result := an;
 end;
@@ -1065,12 +1065,12 @@ begin
   begin
     if target.flags and MF_SHADOW <> 0 then
     begin
-      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
+      an := an + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
     end
     // villsa [STRIFE] check for heavily transparent things
     else if target.flags and MF_MVIS <> 0 then
     begin
-      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 22);
+      an := an + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 22);
     end;
   end;
 
@@ -1438,7 +1438,7 @@ begin
     begin
       if blockingline.flags and ML_TRIGGERSCRIPTS <> 0 then
         if mo.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-          PS_EventShootLine(mo, pDiff(blockingline, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, blockingline));
+          PS_EventShootLine(mo, TDelphiRoutines.pDiff(blockingline, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, blockingline));
 
       if blockingline.special <> 0 then
         TSpecRoutines.P_ShootSpecialLine(mo, blockingline);
@@ -1448,7 +1448,7 @@ begin
     begin
       if TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1].flags and ML_TRIGGERSCRIPTS <> 0 then
         if mo.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-          PS_EventShootLine(mo, pDiff(TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1], lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1]));
+          PS_EventShootLine(mo, TDelphiRoutines.pDiff(TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1], lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1]));
 
       TSpecRoutines.P_ShootSpecialLine(mo, TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1]);
     end;
@@ -1508,7 +1508,7 @@ begin
   // if in a walking frame, stop moving
   // villsa [STRIFE]: different player state (haleyjd - verified 20110202)
   if (player <> nil) and
-     (LongWord((pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_01)) < 4) then
+     (LongWord((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_01)) < 4) then
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_00);
 end;
 

@@ -55,7 +55,7 @@ uses
 procedure TRendererPlainColormapRules.StoreBaseColormaps(const ABytes: Pointer; const ALength: Integer);
 begin
   colormaps := Z_Malloc(ALength, PU_STATIC, nil);
-  memcpy(colormaps, ABytes, ALength);
+  TDelphiRoutines.memcpy(colormaps, ABytes, ALength);
   v_translation := colormaps;
 end;
 

@@ -1234,7 +1234,7 @@ begin
     PlayerClass[LI] := pclass_t(GET_BYTE);
     if LOADVERSION <= VERSION141 then
     begin
-      ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
+      TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
       P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t141));
       TGameSession.Players[LI].laddertics := 0;
       TGameSession.Players[LI].viewbob := TGameSession.Players[LI].bob;
@@ -1247,11 +1247,11 @@ begin
       Pticcmd_t202(@TGameSession.Players[LI].cmd)^ := TGameSession.Players[LI].cmd202;
       TGameSession.Players[LI].cmd.lookupdown16 := (TGameSession.Players[LI].cmd.lookfly and 15) * 256;
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      incp(saveptr, P_RecordDiskSize(TypeInfo(player_t141)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(player_t141)));
     end
     else if LOADVERSION <= VERSION142 then
     begin
-      ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
+      TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
       P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t142));
       if TGameSession.Players[LI].quaketics > 0 then
         TGameSession.Players[LI].quakeintensity := FRACUNIT
@@ -1261,35 +1261,35 @@ begin
       Pticcmd_t202(@TGameSession.Players[LI].cmd)^ := TGameSession.Players[LI].cmd202;
       TGameSession.Players[LI].cmd.lookupdown16 := (TGameSession.Players[LI].cmd.lookfly and 15) * 256;
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      incp(saveptr, P_RecordDiskSize(TypeInfo(player_t142)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(player_t142)));
     end
     else if LOADVERSION <= VERSION205 then
     begin
-      ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
+      TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
       P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t205));
       if TGameSession.Players[LI].quaketics > 0 then
         TGameSession.Players[LI].quakeintensity := FRACUNIT
       else
         TGameSession.Players[LI].quakeintensity := 0;
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      incp(saveptr, P_RecordDiskSize(TypeInfo(player_t205)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(player_t205)));
     end
     else if LOADVERSION <= VERSION206 then
     begin
-      ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
+      TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
       P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t206));
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      incp(saveptr, P_RecordDiskSize(TypeInfo(player_t206)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(player_t206)));
     end
     else
     begin
       P_UnpackRecord(TypeInfo(player_t), saveptr, @TGameSession.Players[LI]);
-      incp(saveptr, P_RecordDiskSize(TypeInfo(player_t)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(player_t)));
     end;
     if LOADVERSION >= VERSION207 then
     begin
       P_UnpackRecord(TypeInfo(playertracehistory_t), saveptr, @playerhistory[LI]);
-      incp(saveptr, P_RecordDiskSize(TypeInfo(playertracehistory_t)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(playertracehistory_t)));
     end;
     TGameSession.Players[LI].mo := nil; // Will be set when unarc thinker
     TInterRoutines.P_ClearMessage(@TGameSession.Players[LI]);
@@ -1461,7 +1461,7 @@ begin
     end;
 
     LSec.moreids := [];
-    if IsIntegerInRange(LSec.tag, 0, 255) then
+    if TDelphiRoutines.IsIntegerInRange(LSec.tag, 0, 255) then
       Include(LSec.moreids, LSec.tag);
     LSec.windthrust := 0;
     LSec.windangle := 0;
@@ -1547,7 +1547,7 @@ begin
   LSec := @sectors[0];
   for LI := 0 to numsectors - 1 do
   begin
-    incp(saveptr, SectorSerializer.LoadFromMem(saveptr, LSec, $FFFF));
+    TDelphiRoutines.incp(saveptr, SectorSerializer.LoadFromMem(saveptr, LSec, $FFFF));
 
     LSec.floorpic := R_FlatNumForName(string(GET_CHAR8T));
     LSec.ceilingpic := R_FlatNumForName(string(GET_CHAR8T));
@@ -1566,7 +1566,7 @@ begin
   LLi := @lines[0];
   for LI := 0 to numlines - 1 do
   begin
-    incp(saveptr, LineSerializer.LoadFromMem(saveptr, LLi, $FFFF));
+    TDelphiRoutines.incp(saveptr, LineSerializer.LoadFromMem(saveptr, LLi, $FFFF));
 
     inc(LLi);
   end;
@@ -1574,7 +1574,7 @@ begin
   LSi := @sides[0];
   for LI := 0 to numsides - 1 do
   begin
-    incp(saveptr, SideSerializer.LoadFromMem(saveptr, LSi, $FFFF));
+    TDelphiRoutines.incp(saveptr, SideSerializer.LoadFromMem(saveptr, LSi, $FFFF));
 
     LSi.toptexture := R_SafeTextureNumForName(string(GET_CHAR8T));
     LSi.bottomtexture := R_SafeTextureNumForName(string(GET_CHAR8T));
@@ -1738,7 +1738,7 @@ begin
       continue;
     end;
     inc(LCount);
-    memcpy(@LTempMobj, LThinker, SizeOf(mobj_t));
+    TDelphiRoutines.memcpy(@LTempMobj, LThinker, SizeOf(mobj_t));
     MangleMobj(@LTempMobj);
 
     LM := TDMemoryStream.Create;
@@ -1786,11 +1786,11 @@ begin
     LMobj := MapMobjList[LI];
 
     if LOADVERSION >= VERSION207 then
-      incp(saveptr, MobjSerializer.LoadFromMem(saveptr, LMobj, $FFFF))
+      TDelphiRoutines.incp(saveptr, MobjSerializer.LoadFromMem(saveptr, LMobj, $FFFF))
     else if LOADVERSION = VERSION140 then
     begin
       P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t140));
-      incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t140)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t140)));
       LMobj.prevx := LMobj.x;
       LMobj.prevy := LMobj.y;
       LMobj.prevz := LMobj.z;
@@ -1842,7 +1842,7 @@ begin
     else if LOADVERSION = VERSION141 then
     begin
       P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t141));
-      incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t141)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t141)));
 
       LMobj.dropitem := 0;
 
@@ -1883,7 +1883,7 @@ begin
     else if LOADVERSION <= VERSION204 then
     begin
       P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t204));
-      incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t204)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t204)));
 
       LMobj.lightvalidcount := 0;
       LMobj.scale := FRACUNIT;
@@ -1922,7 +1922,7 @@ begin
     else if LOADVERSION <= VERSION205 then
     begin
       P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t205));
-      incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t205)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t205)));
 
       LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
       LMobj.master := nil;
@@ -1951,7 +1951,7 @@ begin
     else if LOADVERSION <= VERSION206 then
     begin
       P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t206));
-      incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t206)));
+      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t206)));
 
       // version 207
       LMobj.painchance := mobjinfo[Ord(LMobj._type)].painchance;
@@ -1986,7 +1986,7 @@ begin
       LMobj.customparams := nil;
       repeat
         P_UnpackRecord(TypeInfo(mobjcustomparam_t), saveptr, @LParm);
-        incp(saveptr, P_RecordDiskSize(TypeInfo(mobjcustomparam_t)));
+        TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobjcustomparam_t)));
         TMobjParamRoutines.P_SetMobjCustomParam(LMobj, LParm.name, LParm.value);
       until not Assigned(LParm.next);
     end;
@@ -2026,7 +2026,7 @@ begin
         if @LThinker._function.acp1 = @LInfo.thinkerFunc.acp1 then
         begin
           StreamOutByte(Ord(LInfo.tClass));
-          memcpy(@LBuffer, LThinker, LInfo.size);
+          TDelphiRoutines.memcpy(@LBuffer, LThinker, LInfo.size);
           if Assigned(LInfo.mangleFunc) then
           begin
             LInfo.mangleFunc(@LBuffer);
@@ -2092,7 +2092,7 @@ begin
   LPp := malloc(LLen + SizeOf(integer));
   PInteger(LPp)^ := LLen;
   LPpt := LPp;
-  incp(pointer(LPpt), SizeOf(integer));
+  TDelphiRoutines.incp(pointer(LPpt), SizeOf(integer));
   AVars.SaveToBuffer(LPpt);
   StreamOutBuffer(LPp, LLen + SizeOf(integer));
   memfree(LPp, LLen + SizeOf(integer));
@@ -2111,9 +2111,9 @@ begin
     Exit;
 
   LLen := PInteger(saveptr)^;
-  incp(saveptr, SizeOf(integer));
+  TDelphiRoutines.incp(saveptr, SizeOf(integer));
   AVars.LoadFromBuffer(saveptr);
-  incp(saveptr, LLen);
+  TDelphiRoutines.incp(saveptr, LLen);
 end;
 
 //==============================================================================
@@ -2158,7 +2158,7 @@ begin
     Exit;
 
   LSz := PInteger(saveptr)^;
-  incp(Pointer(saveptr), SizeOf(Integer));
+  TDelphiRoutines.incp(Pointer(saveptr), SizeOf(Integer));
 
   LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
   with TFile.Create(LFname, fCreate) do
@@ -2169,7 +2169,7 @@ begin
   end;
   PS_MapScriptLoadFromFile(LFname);
   fdelete(LFname);
-  incp(Pointer(saveptr), LSz);
+  TDelphiRoutines.incp(Pointer(saveptr), LSz);
 end;
 
 //==============================================================================
@@ -2242,8 +2242,8 @@ begin
     P_ACSMachine.ScriptState[LI] := TAcsScriptState(GET_BYTE);
     P_ACSMachine.ScriptWaitValue[LI] := GET_WORD;
   end;
-  memcpy(@LMapvars_buffer, saveptr, SizeOf(LMapvars_buffer));
-  incp(saveptr, SizeOf(LMapvars_buffer));
+  TDelphiRoutines.memcpy(@LMapvars_buffer, saveptr, SizeOf(LMapvars_buffer));
+  TDelphiRoutines.incp(saveptr, SizeOf(LMapvars_buffer));
   P_ACSMachine.MapVariables := LMapvars_buffer;
   SV_UnArchiveGlobalVariables(mapvars);
   SV_UnArchivePSMapScript;
@@ -2759,10 +2759,10 @@ begin
   defaultskill := Ord(TGameSession.GameSkill);
 
   // Read global script info
-  memcpy(@LWorldvars_buffer, saveptr, SizeOf(LWorldvars_buffer));
-  incp(saveptr, SizeOf(LWorldvars_buffer));
-  memcpy(@LAcsstore_buffer, saveptr, SizeOf(LAcsstore_buffer));
-  incp(saveptr, SizeOf(LAcsstore_buffer));
+  TDelphiRoutines.memcpy(@LWorldvars_buffer, saveptr, SizeOf(LWorldvars_buffer));
+  TDelphiRoutines.incp(saveptr, SizeOf(LWorldvars_buffer));
+  TDelphiRoutines.memcpy(@LAcsstore_buffer, saveptr, SizeOf(LAcsstore_buffer));
+  TDelphiRoutines.incp(saveptr, SizeOf(LAcsstore_buffer));
   P_ACSMachine.WorldVariables := LWorldvars_buffer;
   P_ACSMachine.Store := LAcsstore_buffer;
 
@@ -2922,7 +2922,7 @@ begin
     LPlayerWasReborn := (TGameSession.Players[LI].playerstate = PST_REBORN);
     if TGameSession.DeathMatch <> 0 then
     begin
-      memset(@TGameSession.Players[LI].frags, 0, SizeOf(TGameSession.Players[LI].frags));
+      TDelphiRoutines.memset(@TGameSession.Players[LI].frags, 0, SizeOf(TGameSession.Players[LI].frags));
       LMobj := TMobjBaseRoutines.P_SpawnMobj(playerstarts[0, LI].x * FRACUNIT,
                           playerstarts[0][LI].y * FRACUNIT,
                           0,

@@ -78,7 +78,7 @@ begin
 
   th.angle := an;
 {$IFDEF FPC}
-  an := _SHRW(an, ANGLETOFINESHIFT);
+  an := TDelphiRoutines._SHRW(an, ANGLETOFINESHIFT);
 {$ELSE}
   an := an shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -166,7 +166,7 @@ begin
   if dest.flags and MF_SHADOW <> 0 then
     if source.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
     begin
-      an := _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+      an := TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
       an := an shr ANGLETOFINESHIFT;
       th.momx := th.momx + TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
       th.momy := th.momy + TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);

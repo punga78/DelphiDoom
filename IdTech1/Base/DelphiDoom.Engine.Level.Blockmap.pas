@@ -170,7 +170,7 @@ begin
   // clear out mobj chains
   LCount := SizeOf(blocklinkitem_t) * bmapwidth * bmapheight;
   blocklinks := FZone.Allocate(LCount, ZONE_TAG_LEVEL, nil);
-  ZeroMemory(blocklinks, LCount);
+  TDelphiRoutines.ZeroMemory(blocklinks, LCount);
 end;
 
 procedure TEngineLevelBlockmap.Load(ALump: Integer);

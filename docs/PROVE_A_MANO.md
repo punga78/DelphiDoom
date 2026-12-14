@@ -382,8 +382,8 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
 - **Atteso, non un difetto**: "non risponde" durante il caricamento della mappa; primo fotogramma lento.
 - **Se fallisce**: `Fatal: This OpenGL has no ARB multitexture` (uscita 3) su un driver generico; `The GL call <X> of the backend is not known` o `does not take these arguments`: annotare `<X>`.
 - [ ] **Effetti sonori** (stessa esecuzione, senza `-frames`, con `+addbot Sarge 1`; altoparlanti o cuffie, **mai ascoltato**):
-  - all'avvio la riga `Quake3Server: sound effects at 22050 Hz (no music; +set s_initsound 0 turns the sound off)`; annotare i suoni che mancano (nessun messaggio li segnala);
-  - si sentono sparo, cambio arma, passi, salto e atterraggio, raccolta di armi e munizioni, dolore e morte, l'annuncio di inizio; **niente musica** (atteso);
+  - all'avvio la riga `Quake3Server: sound effects at 22050 Hz and music (+set s_initsound 0 turns the sound off)`; annotare i suoni che mancano (nessun messaggio li segnala);
+  - si sentono sparo, cambio arma, passi, salto e atterraggio, raccolta di armi e munizioni, dolore e morte, l'annuncio di inizio; su `oa_dm1` nessuna musica: la mappa chiede `music/sonic6.ogg`, che OpenArena 0.8.8 non ha (riga `WARNING: couldn't open music file music/sonic6.ogg`);
   - il bot vicino e lontano: piu' forte da vicino, a sinistra quando e' a sinistra e a destra quando e' a destra (girando su se stessi il suono si sposta);
   - i suoni continui (motosega, lightning gun, razzo in volo, ronzii della mappa) non si interrompono e si spengono quando finiscono;
   - **annotare**: ritardo percepito tra click e sparo (attesi circa 150 ms), scatti, fruscii, ripetizioni a loop, suoni che mancano o il "colpo a segno" (`hit.wav`) al posto di altri;
@@ -397,6 +397,12 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - il cursore e' nascosto e non esce dalla finestra; Alt+Tab lo libera, al ritorno la vista non fa un salto e nessun tasto resta "premuto"; Alt da solo non apre il menu della finestra;
   - **Esc** esce subito (uscita 0, riepilogo stampato); anche Alt+F4. Dopo l'uscita il cursore si muove liberamente in tutto lo schermo.
 - **Annotare** per i comandi: il ritardo percepito (un comando per frame del server, 20 al secondo: lo scatto della vista a 20 Hz e' atteso), la sensibilita' troppo alta o bassa, il risultato con scala DPI diversa da 100% (cursore che esce, vista che deriva).
+- [ ] **Musica** (stessa esecuzione, **mai ascoltata**): nella console della finestra (tasto sotto Esc):
+  - `/music music/OA01` parte il brano (il `.ogg` si trova anche senza estensione; il caricamento puo' fermare il gioco per un momento; atteso l'avviso `is not 22k stereo` se il file non e' a 22050 Hz stereo); suona alla velocita' e all'altezza giuste, senza scatti, ripetizioni di un frammento o fruscii, insieme agli effetti, e una volta sola;
+  - `/music music/OA02 music/OA06`: alla fine di `OA02` parte `OA06` e poi si ripete; annotare la durata della pausa al passaggio;
+  - `/set s_musicvolume 0` la spegne dopo circa un secondo (quello che era gia' nell'anello, 0,75 s, si sente ancora, come nel C), `0.25` la riporta con lo stesso ritardo, `1` e' piu' forte e non distorce; `s_volume` non la cambia; il valore resta in `q3config.cfg`;
+  - uscendo (Esc) la musica si ferma subito;
+  - **se fallisce**: `WARNING: the music file ... is not a sound` o `Fatal:`: annotare il messaggio.
 - [ ] **Cambio arma e comandi al server** (stessa esecuzione): raccogliere una o due armi, poi:
   - se la rotella non fa nulla: annotare il mouse (scatti sotto 120 non contano);
   - i tasti 1..9 e 0 (0 = arma 10) scelgono l'arma posseduta, quelle che non si hanno non fanno nulla; l'arma nella vista e nell'HUD cambia;

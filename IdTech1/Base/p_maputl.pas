@@ -251,9 +251,9 @@ begin
   dx := abs(dx);
   dy := abs(dy);
   if dx < dy then
-    result := dx + dy - _SHR1(dx)
+    result := dx + dy - TDelphiRoutines._SHR1(dx)
   else
-    result := dx + dy - _SHR1(dy);
+    result := dx + dy - TDelphiRoutines._SHR1(dy);
 end;
 
 //==============================================================================
@@ -307,18 +307,18 @@ begin
   if line.dx = 0 then
   begin
     if x <= line.v1.x then
-      result := intval(line.dy > 0)
+      result := TDelphiRoutines.intval(line.dy > 0)
     else
-      result := intval(line.dy < 0);
+      result := TDelphiRoutines.intval(line.dy < 0);
     exit;
   end;
 
   if line.dy = 0 then
   begin
     if y <= line.v1.y then
-      result := intval(line.dx < 0)
+      result := TDelphiRoutines.intval(line.dx < 0)
     else
-      result := intval(line.dx > 0);
+      result := TDelphiRoutines.intval(line.dx > 0);
     exit;
   end;
 
@@ -349,8 +349,8 @@ begin
   case ld.slopetype of
     ST_HORIZONTAL:
       begin
-        p1 := intval(tmbox[BOX_TOP] > ld.v1.y);
-        p2 := intval(tmbox[BOX_BOTTOM] > ld.v1.y);
+        p1 := TDelphiRoutines.intval(tmbox[BOX_TOP] > ld.v1.y);
+        p2 := TDelphiRoutines.intval(tmbox[BOX_BOTTOM] > ld.v1.y);
         if ld.dx < 0 then
         begin
           p1 := p1 xor 1;
@@ -359,8 +359,8 @@ begin
       end;
     ST_VERTICAL:
       begin
-        p1 := intval(tmbox[BOX_RIGHT] < ld.v1.x);
-        p2 := intval(tmbox[BOX_LEFT] < ld.v1.x);
+        p1 := TDelphiRoutines.intval(tmbox[BOX_RIGHT] < ld.v1.x);
+        p2 := TDelphiRoutines.intval(tmbox[BOX_LEFT] < ld.v1.x);
         if ld.dy < 0 then
         begin
           p1 := p1 xor 1;
@@ -1781,10 +1781,10 @@ var
   by: integer;
   floor, ceiling: fixed_t;
 begin
-  LTbbox[BOX_LEFT] := MinI(fromx, tox);
-  LTbbox[BOX_RIGHT] := MaxI(fromx, tox);
-  LTbbox[BOX_BOTTOM] := MinI(fromy, toy);
-  LTbbox[BOX_TOP] := MaxI(fromy, toy);
+  LTbbox[BOX_LEFT] := TDelphiRoutines.MinI(fromx, tox);
+  LTbbox[BOX_RIGHT] := TDelphiRoutines.MaxI(fromx, tox);
+  LTbbox[BOX_BOTTOM] := TDelphiRoutines.MinI(fromy, toy);
+  LTbbox[BOX_TOP] := TDelphiRoutines.MaxI(fromy, toy);
 
   xl := TEngineMapBlockRoutines.MapBlockIntX(int64(LTbbox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
   xh := TEngineMapBlockRoutines.MapBlockIntX(int64(LTbbox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
@@ -1810,13 +1810,13 @@ begin
   begin
     floor := T3dFloorRoutines.P_3dFloorHeight(newx, newy, LTfromz);
     ceiling := T3dFloorRoutines.P_3dCeilingHeight(newx, newy, LTfromz);
-    newz := GetIntegerInRange(LTtoz, floor, ceiling);
+    newz := TDelphiRoutines.GetIntegerInRange(LTtoz, floor, ceiling);
   end
   else
   begin
     floor := T3dFloorRoutines.P_3dFloorHeight(LTline.frontsector, newx, newy, LTfromz);
     ceiling := T3dFloorRoutines.P_3dCeilingHeight(LTline.frontsector, newx, newy, LTfromz);
-    newz := GetIntegerInRange(LTtoz, floor, ceiling);
+    newz := TDelphiRoutines.GetIntegerInRange(LTtoz, floor, ceiling);
   end;
 end;
 

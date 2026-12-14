@@ -47,7 +47,7 @@ class procedure TBloodSpawner.SpawnRed(x, y, z: fixed_t; damage: integer; const 
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
+  z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD));
 
   if originator.bloodcolor <> 0 then

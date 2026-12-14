@@ -630,7 +630,7 @@ begin
 {$ENDIF} then
   begin
     // single lump file, named after the file
-    ZeroMemory(@base8, SizeOf(base8));
+    TDelphiRoutines.ZeroMemory(@base8, SizeOf(base8));
     TWadRoutines.ExtractFileBase8(filename, base8);
     source := W_CreateWadSource(TWadRoutines.char8tostring(base8) + '.lmp', handle, true);
     printf(' adding %s'#13#10, [filename]);
