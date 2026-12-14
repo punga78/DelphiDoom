@@ -11,7 +11,8 @@ unit DelphiDoom.Dehacked.Games;
 interface
 
 uses
-  DelphiDoom.Logging.Intf, DelphiDoom.Dehacked.Intf, DelphiDoom.Dehacked.GameData;
+  DelphiDoom.Logging.Intf, DelphiDoom.Dehacked.Intf, DelphiDoom.Dehacked.GameData,
+  DelphiDoom.Dehacked.FieldReader;
 
 type
   TDehackedGame = (dgDoom, dgHeretic, dgHexen, dgStrife);
@@ -22,6 +23,9 @@ type
   ///   counts of weapons and ammunition, the ranges of the par times), not conditional compilation
   /// </summary>
   TDehackedGames = class
+  strict private
+    class function BuildFlagSets(const AData: TDehackedGameData; AGame: TDehackedGame): IDehackedFlagSets; static;
+    class function Messages(const AUnknown: string): TDehackedFieldMessages; static;
   public
     /// <summary>DOOM, HERETIC, HEXEN or STRIFE</summary>
     class function NameOf(AGame: TDehackedGame): string; static;
@@ -44,8 +48,7 @@ uses
   System.SysUtils, DelphiDoom.Dehacked.Types,
   DelphiDoom.Dehacked.Data.Doom, DelphiDoom.Dehacked.Data.Heretic,
   DelphiDoom.Dehacked.Data.Hexen, DelphiDoom.Dehacked.Data.Strife,
-  DelphiDoom.Dehacked.FieldTable, DelphiDoom.Dehacked.FieldKinds,
-  DelphiDoom.Dehacked.FieldReader, DelphiDoom.Dehacked.FlagSet, DelphiDoom.Dehacked.FlagSets,
+  DelphiDoom.Dehacked.FieldTable, DelphiDoom.Dehacked.FieldKinds, DelphiDoom.Dehacked.FlagSet, DelphiDoom.Dehacked.FlagSets,
   DelphiDoom.Dehacked.Profile, DelphiDoom.Dehacked.Reader.Thing,
   DelphiDoom.Dehacked.Reader.Frame, DelphiDoom.Dehacked.Reader.Weapon,
   DelphiDoom.Dehacked.Reader.Ammo, DelphiDoom.Dehacked.Reader.Sound,
@@ -70,7 +73,7 @@ begin
   end;
 end;
 
-function BuildFlagSets(const AData: TDehackedGameData; AGame: TDehackedGame): IDehackedFlagSets;
+class function TDehackedGames.BuildFlagSets(const AData: TDehackedGameData; AGame: TDehackedGame): IDehackedFlagSets;
 var
   LSets: TDehackedFlagSets;
   LExtraFrom: Integer;
@@ -97,7 +100,7 @@ begin
   LSets.Add('WEAPON_MBF21', TDehackedFlagSet.Create(AData.WeaponFlagsMbf21, nil, nil, False));
 end;
 
-function Messages(const AUnknown: string): TDehackedFieldMessages;
+class function TDehackedGames.Messages(const AUnknown: string): TDehackedFieldMessages;
 begin
   Result := Default(TDehackedFieldMessages);
   Result.UnknownField := AUnknown;

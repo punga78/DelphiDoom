@@ -19,6 +19,12 @@ type
   ///   position of a name in the table of a game is what changes
   /// </summary>
   TDehackedFieldKinds = class
+  strict private
+    class function NewDef(const AName: string; AKind: TDehackedFieldKind; ADefault: Integer = -1): TDehackedFieldDef;
+      static;
+    class function FlagsDef(const AName, AFlagSet: string): TDehackedFieldDef; static;
+    class procedure ResolveAliases(var ADefs: TArray<TDehackedFieldDef>; const ANames: TArray<string>;
+      const AAliases, ATargets: array of string); static;
   public
     /// <param name="ANames">The fields of the things of a game, in order</param>
     /// <param name="AHasFlags2">The game has BITS2 (Heretic and Hexen); Doom and Strife warn about it</param>
@@ -34,7 +40,8 @@ implementation
 uses
   System.StrUtils;
 
-function NewDef(const AName: string; AKind: TDehackedFieldKind; ADefault: Integer = -1): TDehackedFieldDef;
+class function TDehackedFieldKinds.NewDef(const AName: string; AKind: TDehackedFieldKind;
+  ADefault: Integer = -1): TDehackedFieldDef;
 begin
   Result := Default(TDehackedFieldDef);
   Result.Name := AName;
@@ -43,13 +50,13 @@ begin
   Result.Default := ADefault;
 end;
 
-function FlagsDef(const AName, AFlagSet: string): TDehackedFieldDef;
+class function TDehackedFieldKinds.FlagsDef(const AName, AFlagSet: string): TDehackedFieldDef;
 begin
   Result := NewDef(AName, dfkFlags);
   Result.FlagSet := AFlagSet;
 end;
 
-procedure ResolveAliases(var ADefs: TArray<TDehackedFieldDef>; const ANames: TArray<string>;
+class procedure TDehackedFieldKinds.ResolveAliases(var ADefs: TArray<TDehackedFieldDef>; const ANames: TArray<string>;
   const AAliases, ATargets: array of string);
 var
   LIndex, LTarget: Integer;
