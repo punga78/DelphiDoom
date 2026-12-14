@@ -49,6 +49,7 @@ type
     FPainDelay: Integer;
     FPainThreshold: Integer;
     FFinalBoss: Boolean;
+    FVisualFollowsView: Boolean;
     FHead: TD3EntityPtr;
     FAttachments: TArray<TD3EntityPtr>;
     FAnims: TD3ActorAnims;
@@ -84,6 +85,13 @@ type
     procedure SetTeam(const ATeam: Integer);
     /// <summary>idActor::rank; idAI reads it again</summary>
     procedure SetRank(const ARank: Integer);
+    /// <summary>
+    ///   idActor::GetPhysicsToVisualTransform once <c>VisualFollowsView</c> is set: the model looks where the actor
+    ///   looks
+    /// </summary>
+    function GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean; override;
+    /// <summary>Set by the class that gives the actor a physics whose axis does not turn</summary>
+    property VisualFollowsView: Boolean read FVisualFollowsView write FVisualFollowsView;
     /// <summary>The view axis of an upright actor facing that yaw, in degrees</summary>
     procedure SetViewYaw(const AYaw: Single);
     /// <summary>idActor::UpdateScript: the state function of the script</summary>
@@ -616,6 +624,15 @@ end;
 procedure TD3Actor.PreventPain(const ASeconds: Single);
 begin
   FPainTime := CurrentTime + Round(ASeconds * D3_SEC2MS);
+end;
+
+function TD3Actor.GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean;
+begin
+  if not FVisualFollowsView then
+    Exit(inherited GetPhysicsToVisualTransform(AOrigin, AAxis));
+  AOrigin := FModelOffset;
+  AAxis := FViewAxis;
+  Result := True;
 end;
 
 procedure TD3Actor.SetViewYaw(const AYaw: Single);

@@ -4,8 +4,9 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.h, AI.cpp, AI_events.cpp (idAI:    }
 {  Spawn, Think, SetChatSound, Hide, Show, Activate, UpdateAIScript, Turn,    }
-{  GetTalkState, the script variables). No perception, no AAS navigation, no  }
-{  movement, no combat and no cinematics.                                     }
+{  GetTalkState, SetAAS, AnimMove, DeadMove, the script variables). Only the  }
+{  movement by animation, to an entity; no perception, no obstacle avoidance, }
+{  no combat and no cinematics.                                               }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -24,8 +25,10 @@ unit DelphiDoom.D3Game.AI;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.EntityEvents,
-  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.AI.Turn;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.EntityEvents,
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.AI.Turn,
+  DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.GravityCVar.Intf,
+  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -34,7 +37,8 @@ type
   /// <summary>
   ///   idAI: a monster or a character as a spawned, animated entity. It is hidden or visible and solid as the original
   ///   at the spawn. When visible or hidden it runs the script of its object (a hidden one without the animation
-  ///   states), and a visible one turns toward its ideal yaw. Its senses, movement and combat are not ported.
+  ///   states), and a visible one walks to the goal of its move with the motion of its animation and turns toward its
+  ///   ideal yaw. Its senses and combat are not ported.
   /// </summary>
   TD3AI = class(TD3Actor)
   strict private
@@ -45,7 +49,20 @@ type
     FAllowJointMod: Boolean;
     FTurning: TD3AITurn;
     FTalkState: TD3TalkState;
+    FGravity: ID3GravityCVar;
+    FMovement: TD3AIMovement;
+    // the class reference is for the calls of the monster, the interface keeps the body alive
+    FBody: TD3PhysicsMonster;
+    FBodyReference: ID3Physics;
+    FDisableGravity: Boolean;
     procedure SpawnAI;
+    function InstallMonsterPhysics: Boolean;
+    procedure SetAas;
+    function CreateMoveBody: TD3MoveBody;
+    function GetFloorPosOf(const AEntity: TD3Entity): TIdVec3;
+    procedure AnimMove;
+    procedure DeadMove;
+    function GetMoveDelta(const AOldAxis, AAxis: TIdMat3): TIdVec3;
     procedure ReadTurnAndTalk;
     procedure Turn;
     procedure SetTurnWeights(const AFraction: Single);
@@ -59,15 +76,16 @@ type
     procedure ClearFrameFlags;
   public
     /// <summary>An AI facing yaw 0 that nobody can talk to until it is spawned</summary>
+    /// <param name="AGravity">g_gravity; nil for the default value</param>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
-      const AAnimation: ID3Animation);
+      const AAnimation: ID3Animation; const AGravity: ID3GravityCVar = nil);
     /// <summary>Frees the turning state</summary>
     destructor Destroy; override;
     /// <summary>idAI::Spawn (the classes above it have run)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The <c>EVENT</c> line of <c>activate</c></summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
-    /// <summary>idAI::Think without the movement: the scripts, physics, the blink, animation, presentation</summary>
+    /// <summary>idAI::Think: the scripts, the movement by animation, the blink, animation, presentation</summary>
     procedure Think; override;
     /// <summary>idAI::Hide: not solid, no damage, silent</summary>
     procedure Hide; override;
@@ -77,8 +95,14 @@ type
     function CanBecomeSolid: Boolean;
     /// <summary>idAI::Event_BecomeSolid</summary>
     procedure BecomeSolid;
-    /// <summary>idAI::StopMove( MOVE_STATUS_DONE ): the movement flags of the script object</summary>
+    /// <summary>idAI::StopMove( MOVE_STATUS_DONE )</summary>
     procedure StopMove;
+    /// <summary>idAI::Event_MoveToEntity</summary>
+    procedure MoveToEntity(const AEntity: TD3Entity);
+    /// <summary>idAI::move.moveStatus</summary>
+    function GetMoveStatus: TD3MoveStatus;
+    /// <summary>The move state and the navigation</summary>
+    property Movement: TD3AIMovement read FMovement;
     /// <summary>idAI::TurnToward( pos ): the ideal yaw toward a point of the world</summary>
     procedure TurnTowardPoint(const APoint: TIdVec3);
     /// <summary>idAI::Event_AnimTurn: an angle of 0 ends the animated turn and restores the blend weights</summary>
@@ -105,10 +129,11 @@ implementation
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Blend.Types,
+  DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Collision.Types,
   DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf;
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
+  DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings;
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
@@ -119,11 +144,12 @@ const
   SPain = 'AI_PAIN';
   SSpecialDamage = 'AI_SPECIAL_DAMAGE';
   SPushed = 'AI_PUSHED';
-  SMoveDone = 'AI_MOVE_DONE';
-  SForward = 'AI_FORWARD';
-  SDestinationUnreachable = 'AI_DEST_UNREACHABLE';
-  SObstacleInPath = 'AI_OBSTACLE_IN_PATH';
   SBlocked = 'AI_BLOCKED';
+  SOnGround = 'AI_ONGROUND';
+  SNoAasFile = 'WARNING: %s has no AAS file';
+  SCannotUseAas = '%s cannot use use_aas %s';
+  D3_DEFAULT_GRAVITY = 1066.0;
+  D3_FLOOR_DISTANCE = 64.0;
   SInvalidTalkState = 'Invalid talk state (%d)';
   MASK_MONSTERSOLID = CONTENTS_SOLID or CONTENTS_MONSTERCLIP or CONTENTS_BODY;
   MILLISECONDS_PER_SECOND = 1000;
@@ -143,16 +169,19 @@ begin
 end;
 
 constructor TD3AI.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
-  const AAnimation: ID3Animation);
+  const AAnimation: ID3Animation; const AGravity: ID3GravityCVar);
 begin
   inherited Create(AWorld, AEventCanceller, AAnimation);
+  FGravity := AGravity;
   FTurning := TD3AITurn.Create;
+  FMovement := TD3AIMovement.Create(Game, CreateMoveBody);
 end;
 
 destructor TD3AI.Destroy;
 begin
   // the inherited destructors run the destroy script, which may still ask for the yaw
   inherited Destroy;
+  FreeAndNil(FMovement);
   FreeAndNil(FTurning);
 end;
 
@@ -247,11 +276,16 @@ begin
   FAllowJointMod := True;
   ReadTurnAndTalk;
 
-  SetBodyContents;
-  // move up to make sure the monster is at least an epsilon above the floor
-  LOrigin := GetPhysics.GetOrigin;
-  LOrigin.Z := LOrigin.Z + CM_CLIP_EPSILON;
-  SetOrigin(LOrigin);
+  FDisableGravity := SpawnArgs.GetBool('animate_z');
+  if not InstallMonsterPhysics then
+  begin
+    SetBodyContents;
+    // move up to make sure the monster is at least an epsilon above the floor
+    LOrigin := GetPhysics.GetOrigin;
+    LOrigin.Z := LOrigin.Z + CM_CLIP_EPSILON;
+    SetOrigin(LOrigin);
+  end;
+  SetAas;
 
   if (FNumCinematics <> 0) or SpawnArgs.GetBool('hide') or SpawnArgs.GetBool('teleport') or
     SpawnArgs.GetBool('trigger_anim') then
@@ -273,6 +307,208 @@ begin
 
   SetChatSound;
   BecomeActive(D3_TH_THINK);
+  // init the move variables
+  FMovement.StopMove(TD3MoveStatus.Done);
+end;
+
+// the monster physics of idAI::Spawn: false in a game with no clip or for an entity with no clip model
+function TD3AI.InstallMonsterPhysics: Boolean;
+var
+  LModel: TD3ClipModel;
+  LOrigin, LGravity: TIdVec3;
+  LGravityValue: Single;
+begin
+  if not (Assigned(Game) and Assigned(Game.GetClip)) or (GetPhysics.GetNumClipModels = 0) then
+    Exit(False);
+  LOrigin := GetPhysics.GetOrigin;
+  LModel := TD3ClipModel.Create(GetPhysics.GetClipModel);
+  FBody := TD3PhysicsMonster.Create(CreatePhysicsHost, Game, Game.GetClip, Self);
+  FBodyReference := FBody;
+  FBody.SetClipModel(LModel);
+  FBody.SetMass(SpawnArgs.GetFloat('mass', '100'));
+  if SpawnArgs.GetBool('big_monster') then
+  begin
+    FBody.SetContents(0);
+    FBody.SetClipMask(MASK_MONSTERSOLID and not CONTENTS_BODY);
+  end
+  else
+  begin
+    if UseCombatBounds then
+      FBody.SetContents(CONTENTS_BODY or CONTENTS_SOLID)
+    else
+      FBody.SetContents(CONTENTS_BODY);
+    FBody.SetClipMask(MASK_MONSTERSOLID);
+  end;
+  // move up to make sure the monster is at least an epsilon above the floor
+  LOrigin.Z := LOrigin.Z + CM_CLIP_EPSILON;
+  FBody.SetOrigin(LOrigin);
+  LGravity.Zero;
+  if FNumCinematics = 0 then
+  begin
+    LGravityValue := D3_DEFAULT_GRAVITY;
+    if Assigned(FGravity) then
+      LGravityValue := FGravity.GetGravity;
+    SpawnArgs.GetVector('gravityDir', '0 0 -1', LGravity);
+    LGravity := LGravity * LGravityValue;
+  end;
+  FBody.SetGravity(LGravity);
+  VisualFollowsView := True;
+  SetPhysics(FBody);
+  UpdateModelTransform;
+  Result := True;
+end;
+
+// idAI::SetAAS
+procedure TD3AI.SetAas;
+var
+  LName: AnsiString;
+  LAas: IAasNavigator;
+  LBox: TGeoBounds;
+  LModel: TD3ClipModel;
+begin
+  if not (Assigned(Game) and Assigned(FBody)) then
+    Exit;
+  LName := SpawnArgs.GetString('use_aas');
+  LAas := Game.FindAas(LName);
+  if not Assigned(LAas) then
+  begin
+    Game.Printf(AnsiString(Format(SNoAasFile, [string(GetName)])) + #10);
+    Exit;
+  end;
+  // ValidForBounds: an error in the original; here the AI goes without navigation
+  LBox := LAas.GetSettings.BoundingBoxes[0];
+  LModel := FBody.GetClipModel;
+  if (LModel.Bounds.Mins.X < LBox.Mins.X) or (LModel.Bounds.Mins.Y < LBox.Mins.Y) or
+    (LModel.Bounds.Mins.Z < LBox.Mins.Z) or (LModel.Bounds.Maxs.X > LBox.Maxs.X) or
+    (LModel.Bounds.Maxs.Y > LBox.Maxs.Y) or (LModel.Bounds.Maxs.Z > LBox.Maxs.Z) then
+  begin
+    Game.Warning(AnsiString(Format(SCannotUseAas, [string(GetName), string(LName)])));
+    Exit;
+  end;
+  FBody.SetMaxStepHeight(LAas.GetSettings.MaxStepHeight);
+  FMovement.Aas := LAas;
+end;
+
+function TD3AI.CreateMoveBody: TD3MoveBody;
+var
+  LSelf: TD3AI;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  Result.GetPhysics :=
+    function: ID3Physics
+    begin
+      Result := LSelf.GetPhysics;
+    end;
+  Result.SetFlag :=
+    procedure(AName: AnsiString; AValue: Boolean)
+    begin
+      LSelf.SetFlag(AName, AValue);
+    end;
+  Result.GetFloorPos :=
+    function(const AEntity: TD3Entity): TIdVec3
+    begin
+      Result := LSelf.GetFloorPosOf(AEntity);
+    end;
+end;
+
+// idEntity::GetFloorPos( 64 ): the entity itself if it stands, else the floor under it
+function TD3AI.GetFloorPosOf(const AEntity: TD3Entity): TIdVec3;
+var
+  LPhysics: ID3Physics;
+  LGround: ID3GroundContacts;
+  LModel: TD3ClipModel;
+  LTrace: TCollisionTrace;
+  LStart, LEnd: TIdVec3;
+  LAxis: TGeoMat3;
+begin
+  LPhysics := AEntity.GetPhysics;
+  Result := LPhysics.GetOrigin;
+  if (Supports(LPhysics, ID3GroundContacts, LGround) and LGround.HasGroundContacts) or
+    not (Assigned(Game) and Assigned(Game.GetClip)) then
+    Exit;
+  LStart := Result;
+  LEnd := LStart;
+  LEnd.Z := LEnd.Z - D3_FLOOR_DISTANCE;
+  LModel := nil;
+  if LPhysics.GetNumClipModels > 0 then
+    LModel := LPhysics.GetClipModel;
+  LAxis := TD3ClipConvert.ToGeo(LPhysics.GetAxis);
+  Game.GetClip.Translation(LTrace, TD3ClipConvert.ToGeo(LStart), TD3ClipConvert.ToGeo(LEnd), LModel, LAxis,
+    CONTENTS_SOLID, AEntity);
+  if LTrace.Fraction < 1.0 then
+    Result := TD3ClipConvert.ToId(LTrace.EndPos);
+end;
+
+procedure TD3AI.MoveToEntity(const AEntity: TD3Entity);
+begin
+  FMovement.StopMove(TD3MoveStatus.DestinationNotFound);
+  if Assigned(AEntity) then
+    FMovement.MoveToEntity(AEntity);
+end;
+
+function TD3AI.GetMoveStatus: TD3MoveStatus;
+begin
+  Result := FMovement.State.Status;
+end;
+
+// idAI::GetMoveDelta: the motion of the animation in this frame, turned as the AI looks
+function TD3AI.GetMoveDelta(const AOldAxis, AAxis: TIdMat3): TIdVec3;
+var
+  LOffset: TIdVec3;
+begin
+  Animator.GetDelta(Game.GetTime - Game.GetMsec, Game.GetTime, Result);
+  Result := Result * AAxis;
+  // the pivot of a model that is offset from the box
+  LOffset := ModelOffset;
+  if (LOffset.X <> 0) or (LOffset.Y <> 0) or (LOffset.Z <> 0) then
+    Result := Result + (LOffset * AOldAxis - LOffset * AAxis);
+end;
+
+// idAI::AnimMove, without the obstacle avoidance (the AI heads straight to the point of the path)
+procedure TD3AI.AnimMove;
+var
+  LOldOrigin, LGoal, LDelta, LOrigin: TIdVec3;
+  LOldAxis: TIdMat3;
+begin
+  if not Assigned(FBody) then
+  begin
+    Turn;
+    RunPhysics;
+    Exit;
+  end;
+  LOldOrigin := FBody.GetOrigin;
+  LOldAxis := ViewAxis;
+  SetFlag(SBlocked, False);
+  if FMovement.GetMovePos(LGoal) then
+    TurnTowardPoint(LGoal);
+  Turn;
+
+  LDelta.Zero;
+  if FAllowMovement then
+    LDelta := GetMoveDelta(LOldAxis, ViewAxis);
+  FBody.SetDelta(LDelta);
+  FBody.ForceDeltaMove(FDisableGravity);
+  RunPhysics;
+
+  SetFlag(SOnGround, FBody.OnGround);
+  LOrigin := FBody.GetOrigin;
+  if (LOrigin.X <> LOldOrigin.X) or (LOrigin.Y <> LOldOrigin.Y) or (LOrigin.Z <> LOldOrigin.Z) then
+    TouchTriggers;
+  UpdateModelTransform;
+end;
+
+// idAI::DeadMove
+procedure TD3AI.DeadMove;
+begin
+  if Assigned(FBody) then
+  begin
+    FBody.SetDelta(GetMoveDelta(ViewAxis, ViewAxis));
+    RunPhysics;
+    SetFlag(SOnGround, FBody.OnGround);
+  end
+  else
+    RunPhysics;
 end;
 
 procedure TD3AI.SetBodyContents;
@@ -390,11 +626,13 @@ begin
     else
     begin
       UpdateAIScript;
-      // the movement of the original is here, and it turns first
-      if not GetFlag(SDead) then
-        Turn;
-      RunPhysics;
-      CheckBlink;
+      if GetFlag(SDead) then
+        DeadMove
+      else
+      begin
+        AnimMove;
+        CheckBlink;
+      end;
     end;
     ClearFrameFlags;
   end
@@ -452,11 +690,7 @@ end;
 
 procedure TD3AI.StopMove;
 begin
-  SetFlag(SMoveDone, True);
-  SetFlag(SForward, False);
-  SetFlag(SDestinationUnreachable, False);
-  SetFlag(SObstacleInPath, False);
-  SetFlag(SBlocked, False);
+  FMovement.StopMove(TD3MoveStatus.Done);
 end;
 
 procedure TD3AI.Show;

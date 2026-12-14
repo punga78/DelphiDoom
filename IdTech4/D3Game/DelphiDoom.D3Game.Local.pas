@@ -31,7 +31,8 @@ uses
   DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf, DelphiDoom.D3Game.ScriptClock.Intf,
-  DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.ActorScripts.Intf;
+  DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Aas.Intf,
+  DelphiDoom.Aas.D3.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -76,6 +77,8 @@ type
     ///   while a cinematic is skipped); may be nil
     /// </summary>
     Clock: ID3ScriptClock;
+    /// <summary>The navigation of the map (<c>aasList</c>); may be nil (the AIs then do not find paths)</summary>
+    AasMaps: ID3AasMaps;
   end;
 
   /// <summary>
@@ -267,6 +270,10 @@ type
     function GetScriptObjects: ID3ScriptObjects;
     /// <summary>The script threads of the actors; may be nil</summary>
     function GetActorScripts: ID3ActorScripts;
+    /// <summary>idGameLocal::GetAAS( name ); nil with no navigation</summary>
+    function FindAas(const AName: AnsiString): IAasNavigator;
+    /// <summary>gameLocal.aasList; may be nil</summary>
+    function GetAasMaps: ID3AasMaps;
     /// <summary>The map is being cleared or the game freed</summary>
     function IsShuttingDown: Boolean;
     /// <summary>declManager->FindSound; may be nil</summary>
@@ -402,6 +409,8 @@ type
     ///   compiles <c>&lt;name&gt;.script</c>. Set it before the map is populated.
     /// </summary>
     property MapName: AnsiString read FMapName write FMapName;
+    /// <summary>gameLocal.aasList; may be nil</summary>
+    property AasMaps: ID3AasMaps read GetAasMaps;
   end;
 
 implementation
@@ -670,6 +679,19 @@ end;
 function TD3GameLocal.GetActorScripts: ID3ActorScripts;
 begin
   Result := FServices.ActorScripts;
+end;
+
+function TD3GameLocal.FindAas(const AName: AnsiString): IAasNavigator;
+begin
+  if Assigned(FServices.AasMaps) then
+    Result := FServices.AasMaps.Find(AName)
+  else
+    Result := nil;
+end;
+
+function TD3GameLocal.GetAasMaps: ID3AasMaps;
+begin
+  Result := FServices.AasMaps;
 end;
 
 function TD3GameLocal.IsShuttingDown: Boolean;

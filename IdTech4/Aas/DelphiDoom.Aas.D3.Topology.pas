@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Aas.D3.Topology;
 
+{$I DelphiDoom.Aas.inc}
+
 interface
 
 uses
@@ -50,6 +52,7 @@ type
     ///   sampler gives the centre of the areas (area->center of the original)
     /// </summary>
     constructor Create(const AFile: TAasFile; const ASampler: IAasSampler);
+    /// <summary>The file the arrays come from; not owned</summary>
     property AasFile: TAasFile read FFile;
     /// <summary>The areas of the file by number</summary>
     property Areas: TArray<TAasArea> read FAreas;
@@ -57,6 +60,7 @@ type
     property Reach: TArray<TArray<TAasReachability>> read FReach;
     /// <summary>The reachabilities that lead to the area (area->rev_reach, rev_next, ...)</summary>
     property RevReach: TArray<TArray<TAasReachability>> read FRevReach;
+    /// <summary>The centre of each area</summary>
     property Centers: TArray<TGeoVec3> read FCenters;
     /// <summary>All the travel times through the areas, one row per reachability that starts in an area</summary>
     property TravelTimes: TArray<Word> read FTravelTimes;
@@ -188,8 +192,10 @@ begin
   for LIndex := 0 to FFile.NumClusters - 1 do
   begin
     LFileCluster := FFile.Clusters[LIndex];
-    if (LFileCluster.FirstPortal < 0) or (LFileCluster.NumPortals < 0) or (LFileCluster.NumReachableAreas < 0) or
-      (Int64(LFileCluster.FirstPortal) + LFileCluster.NumPortals > Length(FFile.PortalIndex)) then
+    // the first portal of a cluster with none is never read: in real files it is garbage (cluster 0)
+    if (LFileCluster.NumPortals < 0) or (LFileCluster.NumReachableAreas < 0) or ((LFileCluster.NumPortals > 0) and
+      ((LFileCluster.FirstPortal < 0) or
+      (Int64(LFileCluster.FirstPortal) + LFileCluster.NumPortals > Length(FFile.PortalIndex)))) then
       raise EAasRoutingException.Create(Format(SClusterPortalsOutOfRange, [LIndex]));
     for LPosition := LFileCluster.FirstPortal to LFileCluster.FirstPortal + LFileCluster.NumPortals - 1 do
       if (FFile.PortalIndex[LPosition] < 0) or (FFile.PortalIndex[LPosition] >= FFile.NumPortals) then
