@@ -22,7 +22,7 @@ uses
   DelphiDoom.XcomBattle.View.Intf,
   DelphiDoom.XcomBattle.BattlescapeGame, DelphiDoom.XcomBattle.Options, DelphiDoom.XcomBattleStates.Session.Intf,
   DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomBattleStates.MapWidget,
-  DelphiDoom.XcomBattleStates.WarningMessage;
+  DelphiDoom.XcomBattleStates.WarningMessage, DelphiDoom.XcomBattleStates.Comforts;
 
 const
   /// <summary>BattlescapeState::VISIBLE_MAX: the buttons of the enemies in sight</summary>
@@ -47,6 +47,7 @@ type
     FAudio: IXcomBattleAudio;
     FSave: TXcomSavedBattleGame;
     FGame: TXcomBattlescapeGame;
+    FComforts: TXcomBattleComforts;
     FMap: TXcomMapWidget;
     FIcons: TXcomInteractiveSurface;
     FRank: TXcomWidget;
@@ -89,6 +90,9 @@ type
     function WasShortDrag: Boolean;
     procedure StopScrolling;
     procedure HandleDebugKey(AAction: TXcomAction);
+    procedure HandleComfortKey(AKey: Integer);
+    procedure SelectUnmovedUnit;
+    procedure UndoLastMove;
     procedure PushSave(AKind: TXcomBattleSaveKind);
     function IsIronman: Boolean;
     function Option(const AId: string): Integer;
@@ -607,6 +611,7 @@ begin
       FGame.HandleState;
     end);
   FGame := ASession.CreateGame(Self, ReadOptions);
+  FComforts := TXcomBattleComforts.Create(Host.Options, ASession, FGame);
   FBarHealthColor := FBarHealth.GetColor;
 end;
 
@@ -619,6 +624,7 @@ begin
   Host.SetBattlePalette(Self, nil);
   FAnimTimer.Free;
   FGameTimer.Free;
+  FComforts.Free;
   // the steps of the game refer to the projectile and to the view: the game goes first
   FGame.Free;
   if Assigned(FPopups) then
@@ -704,6 +710,7 @@ begin
     FGame.Think;
     if FFinished then
       Exit;
+    FComforts.Settle;
     FAnimTimer.Think(True, False,
       function: Boolean
       begin
@@ -750,6 +757,8 @@ begin
     end;
     if (AAction.Details.Kind = ekKeyDown) and (Option('debug') <> 0) then
       HandleDebugKey(AAction);
+    if (AAction.Details.Kind = ekKeyDown) and not FFinished then
+      HandleComfortKey(AAction.Details.Key);
     // quick save and quick load
     if (AAction.Details.Kind = ekKeyDown) and Assigned(FScreens) and (not FFinished) and (not IsIronman) then
     begin
@@ -759,6 +768,59 @@ begin
         PushScreen(FScreens.QuickLoad(Self));
     end;
   end;
+end;
+
+procedure TXcomBattlescapeState.HandleComfortKey(AKey: Integer);
+begin
+  if FComforts.IsNextUnmovedKey(AKey) then
+    SelectUnmovedUnit
+  else if FComforts.IsUndoKey(AKey) then
+    UndoLastMove;
+end;
+
+procedure TXcomBattlescapeState.SelectUnmovedUnit;
+var
+  LUnit: TXcomBattleUnit;
+begin
+  if not AllowButtons then
+    Exit;
+  LUnit := FComforts.NextUnmovedUnit;
+  if not Assigned(LUnit) then
+    Exit;
+  // as btnNextSoldierClick: what SelectNextPlayerUnit does after the choice
+  FSave.SelectedUnit := LUnit;
+  UpdateSoldierInfo;
+  FMap.Camera.CenterOnPosition(LUnit.Position);
+  FGame.CancelAllActions;
+  FGame.CurrentAction.Actor := LUnit;
+  FGame.SetupCursor;
+  FMap.RefreshSelectorPosition;
+end;
+
+procedure TXcomBattlescapeState.UndoLastMove;
+var
+  LUnit: TXcomBattleUnit;
+begin
+  if not AllowButtons then
+    Exit;
+  LUnit := FComforts.Undo;
+  if not Assigned(LUnit) then
+  begin
+    // the language files do not know the message: it is shown as it is
+    Warning('Cannot undo the last move');
+    Exit;
+  end;
+  FSession.Pathfinding.RemovePreview;
+  FGame.CancelAllActions;
+  FSave.SelectedUnit := LUnit;
+  FGame.CurrentAction.Actor := LUnit;
+  LUnit.CacheInvalid := True;
+  CacheUnit(LUnit);
+  // the field of view was computed by the undo itself
+  UpdateSoldierInfoWith(False);
+  FMap.Camera.CenterOnPosition(LUnit.Position);
+  FGame.SetupCursor;
+  FMap.RefreshSelectorPosition;
 end;
 
 procedure TXcomBattlescapeState.HandleDebugKey(AAction: TXcomAction);
@@ -1218,7 +1280,11 @@ begin
     ((AAction.Details.Modifiers and XCOM_KMOD_ALT) <> 0))) and PlayableUnitSelected then
     FGame.SecondaryAction(LPosition)
   else if LButton = XCOM_BUTTON_LEFT then
+  begin
+    FComforts.BeforeOrder;
     FGame.PrimaryAction(LPosition);
+    FComforts.AfterOrder;
+  end;
 end;
 
 procedure TXcomBattlescapeState.BtnUnitUpClick(AAction: TXcomAction);
@@ -1227,7 +1293,9 @@ begin
     DIR_UP) then
   begin
     FGame.CancelAllActions;
+    FComforts.BeforeOrder;
     FGame.MoveUpDown(FSave.SelectedUnit, DIR_UP);
+    FComforts.AfterOrder;
   end;
 end;
 
@@ -1237,7 +1305,9 @@ begin
     DIR_DOWN) then
   begin
     FGame.CancelAllActions;
+    FComforts.BeforeOrder;
     FGame.MoveUpDown(FSave.SelectedUnit, DIR_DOWN);
+    FComforts.AfterOrder;
   end;
 end;
 

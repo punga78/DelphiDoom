@@ -28,6 +28,8 @@ uses
   DelphiDoom.Tests.XcomBattle.RealSaveLink in 'Source\DelphiDoom.Tests.XcomBattle.RealSaveLink.pas',
   DelphiDoom.Tests.XcomBattle.RealProjectile in 'Source\DelphiDoom.Tests.XcomBattle.RealProjectile.pas',
   DelphiDoom.Tests.XcomBattle.Trajectory in 'Source\DelphiDoom.Tests.XcomBattle.Trajectory.pas',
+  DelphiDoom.Tests.XcomBattle.StepUndo in 'Source\DelphiDoom.Tests.XcomBattle.StepUndo.pas',
+  DelphiDoom.Tests.XcomBattle.UnmovedUnits in 'Source\DelphiDoom.Tests.XcomBattle.UnmovedUnits.pas',
   DelphiDoom.Tests.XcomBattle.RealAI in 'Source\DelphiDoom.Tests.XcomBattle.RealAI.pas',
   DelphiDoom.Tests.XcomBattle.RealBattlescape in 'Source\DelphiDoom.Tests.XcomBattle.RealBattlescape.pas',
   DelphiDoom.Tests.XcomBattlescape.Particle in 'Source\DelphiDoom.Tests.XcomBattlescape.Particle.pas';

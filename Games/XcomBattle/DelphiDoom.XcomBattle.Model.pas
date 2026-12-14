@@ -19,7 +19,7 @@ uses
   DelphiDoom.XcomMod.RuleInventory, DelphiDoom.XcomMod.RuleUnit, DelphiDoom.XcomMod.UnitStats,
   DelphiDoom.XcomMod.RulesetSettings, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomSave.NodeWriter,
   DelphiDoom.XcomSave.PositionCodec, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomSave.BattleUnitStatistics,
-  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf;
+  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Intf, DelphiDoom.XcomBattle.UnitPose;
 
 type
   TXcomBattleUnit = class;
@@ -434,6 +434,18 @@ type
       const AMake: TFunc<TXcomRuleItem, TXcomBattleItem>);
     function GetSpecialWeapon(ABattleType: Integer): TXcomBattleItem;
     procedure RecoverTimeUnits;
+    /// <summary>
+    ///   The time units that recoverTimeUnits would give the unit now: its own, less with too much weight or with
+    ///   wounds in the legs. A unit that still has them has not acted in this turn
+    /// </summary>
+    function FreshTimeUnits: Integer;
+    /// <summary>The place, the stance and what is left to move</summary>
+    function Pose: TXcomUnitPose;
+    /// <summary>
+    ///   Takes a pose back (the unit must be standing still). The tiles are not touched: whoever moves the unit puts
+    ///   it on them
+    /// </summary>
+    procedure RestorePose(const APose: TXcomUnitPose);
     procedure SetFatalShotInfo(ASide, ABodyPart: Integer);
     procedure NerfFiringXp(ANewXp: Integer);
     procedure ResetHitState;
@@ -2960,24 +2972,62 @@ begin
   Result := nil;
 end;
 
-procedure TXcomBattleUnit.RecoverTimeUnits;
+function TXcomBattleUnit.FreshTimeUnits: Integer;
 var
-  LRecovery: Integer;
-  LEnergyRecovery: Integer;
   LWeight: Integer;
   LEncumbrance: Single;
 begin
-  LRecovery := FStats.TimeUnits;
+  Result := FStats.TimeUnits;
   LWeight := GetCarriedWeight;
   // strength / 0 is +inf or nan in the C++ float arithmetic: never below 1
   if LWeight <> 0 then
   begin
     LEncumbrance := FStats.Strength / Single(LWeight);
     if LEncumbrance < 1 then
-      LRecovery := Trunc(LEncumbrance * LRecovery);
+      Result := Trunc(LEncumbrance * Result);
   end;
-  Dec(LRecovery, (LRecovery * ((FFatalWounds[BODYPART_LEFTLEG] + FFatalWounds[BODYPART_RIGHTLEG]) * 10)) div 100);
-  SetTimeUnits(LRecovery);
+  Dec(Result, (Result * ((FFatalWounds[BODYPART_LEFTLEG] + FFatalWounds[BODYPART_RIGHTLEG]) * 10)) div 100);
+end;
+
+function TXcomBattleUnit.Pose: TXcomUnitPose;
+begin
+  Result.Position := FPosition;
+  Result.LastPosition := FLastPosition;
+  Result.Direction := FDirection;
+  Result.TurretDirection := FDirectionTurret;
+  Result.FaceDirection := FFaceDirection;
+  Result.TimeUnits := FTimeUnits;
+  Result.Energy := FEnergy;
+  Result.MotionPoints := FMotionPoints;
+  Result.Kneeled := FKneeled;
+  Result.Floating := FFloating;
+end;
+
+procedure TXcomBattleUnit.RestorePose(const APose: TXcomUnitPose);
+begin
+  FPosition := APose.Position;
+  FLastPosition := APose.LastPosition;
+  FDestination := APose.Position;
+  FDirection := APose.Direction;
+  FToDirection := APose.Direction;
+  FDirectionTurret := APose.TurretDirection;
+  FToDirectionTurret := APose.TurretDirection;
+  FFaceDirection := APose.FaceDirection;
+  FTimeUnits := APose.TimeUnits;
+  FEnergy := APose.Energy;
+  FMotionPoints := APose.MotionPoints;
+  FKneeled := APose.Kneeled;
+  FFloating := APose.Floating;
+  FVerticalDirection := 0;
+  FWalkPhase := 0;
+  FStatus := STATUS_STANDING;
+end;
+
+procedure TXcomBattleUnit.RecoverTimeUnits;
+var
+  LEnergyRecovery: Integer;
+begin
+  SetTimeUnits(FreshTimeUnits);
   if not IsOut then
   begin
     if Assigned(FGeoscapeSoldier) then
