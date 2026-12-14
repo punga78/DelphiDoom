@@ -38,6 +38,7 @@ uses
   DelphiDoom.Tests.Quake3.MenuConnection in 'Source\DelphiDoom.Tests.Quake3.MenuConnection.pas',
   DelphiDoom.Tests.Quake3.MenuReach in 'Source\DelphiDoom.Tests.Quake3.MenuReach.pas',
   DelphiDoom.Tests.Quake3.LocalGame in 'Source\DelphiDoom.Tests.Quake3.LocalGame.pas',
+  DelphiDoom.Tests.Quake3.CvarMirror in 'Source\DelphiDoom.Tests.Quake3.CvarMirror.pas',
   DelphiDoom.Tests.Quake3.ConsoleOutput in 'Source\DelphiDoom.Tests.Quake3.ConsoleOutput.pas',
   DelphiDoom.Tests.Quake3.ConsoleLogSink in 'Source\DelphiDoom.Tests.Quake3.ConsoleLogSink.pas',
   DelphiDoom.Tests.Quake3.ClientRenderer in 'Source\DelphiDoom.Tests.Quake3.ClientRenderer.pas',

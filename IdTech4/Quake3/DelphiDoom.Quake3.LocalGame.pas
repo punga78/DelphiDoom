@@ -44,6 +44,8 @@ type
     Quit: TProc;
     /// <summary>The game files have the ui: without it there is no menu to go back to</summary>
     HasMainMenu: Boolean;
+    /// <summary>May be nil: the variables of the server are then not copied to the client</summary>
+    Mirror: IQ3ServerCvarMirror;
   end;
 
   /// <summary>IQ3LocalGame over the two consoles of the process</summary>
@@ -56,6 +58,9 @@ type
     procedure Map;
     procedure SinglePlayerMap;
     procedure AddBot;
+    procedure MapRestart;
+    procedure ClientKick;
+    procedure ForwardToServer(const AName: AnsiString);
     procedure Disconnect;
     procedure StartMap(ASinglePlayer: Boolean);
     procedure CarryVariables;
@@ -113,6 +118,8 @@ begin
   ACommands.AddCommand('map', Map);
   ACommands.AddCommand('spmap', SinglePlayerMap);
   ACommands.AddCommand('addbot', AddBot);
+  ACommands.AddCommand('map_restart', MapRestart);
+  ACommands.AddCommand('clientkick', ClientKick);
   ACommands.AddCommand('disconnect', Disconnect);
 end;
 
@@ -207,6 +214,23 @@ end;
 
 // the menu that starts a server adds its bots from the console of the client; they are commands of the game
 procedure TQ3LocalGame.AddBot;
+begin
+  ForwardToServer('addbot');
+end;
+
+// "Restart arena" of the menu of the game
+procedure TQ3LocalGame.MapRestart;
+begin
+  ForwardToServer('map_restart');
+end;
+
+// "Remove bots" of the menu of the game
+procedure TQ3LocalGame.ClientKick;
+begin
+  ForwardToServer('clientkick');
+end;
+
+procedure TQ3LocalGame.ForwardToServer(const AName: AnsiString);
 var
   LLine: AnsiString;
   LIndex: Integer;
@@ -216,7 +240,7 @@ begin
     FSettings.Print.Print(SNoServer);
     Exit;
   end;
-  LLine := 'addbot';
+  LLine := AName;
   for LIndex := 1 to FSettings.Arguments.Count - 1 do
     LLine := LLine + ' ' + Quote(FSettings.Arguments.Argv(LIndex));
   FSettings.ServerBuffer.AddText(LLine + #10);
@@ -233,11 +257,15 @@ end;
 
 procedure TQ3LocalGame.Frame;
 begin
-  if not FDisconnectRequested then
-    Exit;
-  FDisconnectRequested := False;
-  FMapPending := False;
-  FSettings.Shutdown();
+  if FDisconnectRequested then
+  begin
+    FDisconnectRequested := False;
+    FMapPending := False;
+    FSettings.Shutdown();
+  end;
+  // after the disconnect: the menus see at once that the server does not run
+  if Assigned(FSettings.Mirror) then
+    FSettings.Mirror.Update;
 end;
 
 end.

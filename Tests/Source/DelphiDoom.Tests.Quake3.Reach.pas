@@ -31,6 +31,8 @@ type
     [Test]
     procedure IlServerDovrebbeFare300FrameSuOaDm1ConDueBotEUnClient;
     [Test]
+    procedure ClientKickDovrebbeTogliereUnBotENonIlGiocatoreDelProcesso;
+    [Test]
     procedure SenzaClientIBotDovrebberoGirareDaSoli;
     [Test]
     procedure ConCgameIlClientDovrebbeDisegnareGliSnapshot;
@@ -42,7 +44,7 @@ uses
   System.IOUtils, DelphiDoom.Clock.Intf, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter,
   DelphiDoom.Quake3.Types, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory,
   DelphiDoom.Quake3.DedicatedServer, DelphiDoom.Quake3.DummyClient, DelphiDoom.Tests.Shared.Files,
-  DelphiDoom.Tests.Shared.Skip, DelphiDoom.Q3Render.Host.Adapter;
+  DelphiDoom.Tests.Shared.Skip, DelphiDoom.Q3Render.Host.Adapter, DelphiDoom.Q3Host.ServerSnapshots;
 
 { TTestQ3Reach }
 
@@ -63,6 +65,56 @@ begin
     Result := TTestFiles.FindFolderUp('Reference\openarena\openarena-0.8.8');
   if (Result = '') or not TFile.Exists(TPath.Combine(Result, 'baseoa\pak0.pk3')) then
     TTestSkip.Ignore('OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena)');
+end;
+
+procedure TTestQ3Reach.ClientKickDovrebbeTogliereUnBotENonIlGiocatoreDelProcesso;
+var
+  LServer: TQ3DedicatedServer;
+  LOptions: TQ3ProgramOptions;
+  LError: string;
+  LClock: IClock;
+  LSlot, LPlayerSlot, LBotSlot: Integer;
+
+  procedure Kick(const AArgument: string);
+  begin
+    LServer.Parts.Console.Commands.ExecuteString(AnsiString('clientkick ' + AArgument));
+  end;
+
+begin
+  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '+set', 'g_gametype', '0', '+map', 'oa_dm1',
+    '+addbot', 'Sarge', '3', '-frames', '60'], LOptions, LError), LError);
+  LClock := TManualClock.Create;
+  LServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
+    procedure(AText: string)
+    begin
+      FOutput.Append(AText);
+    end);
+  try
+    LServer.Run;
+    LPlayerSlot := -1;
+    LBotSlot := -1;
+    for LSlot := 0 to 7 do
+      if LServer.Parts.Server.ClientPhase[LSlot] >= TQ3ServerClientPhase.Connected then
+        if LServer.Parts.Server.ClientIsBot[LSlot] then
+          LBotSlot := LSlot
+        else
+          LPlayerSlot := LSlot;
+    Assert.IsTrue(LBotSlot >= 0, 'nessun bot');
+    Assert.IsTrue(LPlayerSlot >= 0, 'nessun giocatore');
+    Kick('abc');
+    Assert.IsTrue(FOutput.ToString.Contains('Bad slot number: abc'), FOutput.ToString);
+    Kick('99');
+    Assert.IsTrue(FOutput.ToString.Contains('Bad client slot: 99'), FOutput.ToString);
+    Kick('7');
+    Assert.IsTrue(FOutput.ToString.Contains('Client 7 is not active'), FOutput.ToString);
+    Kick(IntToStr(LPlayerSlot));
+    Assert.IsTrue(FOutput.ToString.Contains('Cannot kick host player'), FOutput.ToString);
+    Assert.IsTrue(LServer.Parts.Server.ClientPhase[LPlayerSlot] >= TQ3ServerClientPhase.Connected);
+    Kick(IntToStr(LBotSlot));
+    Assert.IsTrue(LServer.Parts.Server.ClientPhase[LBotSlot] = TQ3ServerClientPhase.Free, 'il bot resta');
+  finally
+    LServer.Free;
+  end;
 end;
 
 procedure TTestQ3Reach.IlServerDovrebbeFare300FrameSuOaDm1ConDueBotEUnClient;

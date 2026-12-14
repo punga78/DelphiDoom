@@ -7,6 +7,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Render.Model;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -32,6 +33,8 @@ type
     procedure DovrebbeRicordareUnModelloMancanteEUnFileDanneggiato;
     [Test]
     procedure DovrebbeDareIModelliDelMondoPerINomiConLAsterisco;
+    [Test]
+    procedure UnModelloDelMondoChiestoSenzaMondoDovrebbeEssereRichiestoColMondoNuovo;
   end;
 
 implementation
@@ -150,6 +153,26 @@ begin
   Assert.AreEqual(0, LRig.System.Models.Register('models/bad.md3'));
   Assert.AreEqual<Integer>(2, Length(LRig.System.Models.MissingNames));
   Assert.AreEqual(0, LRig.System.Models.Register(''));
+end;
+
+procedure TTestQ3ModelRegistry.UnModelloDelMondoChiestoSenzaMondoDovrebbeEssereRichiestoColMondoNuovo;
+var
+  LRig: TRig;
+  LBuilder: TBspSampleBuilder;
+  LWorld: IQ3RenderWorld;
+begin
+  LRig := MakeRig;
+  Assert.AreEqual(0, LRig.System.Models.Register('*0'));
+  LBuilder := TBspSampleBuilder.Create;
+  try
+    LRig.Files.Add('maps/room.bsp', LBuilder.Build(0));
+  finally
+    LBuilder.Free;
+  end;
+  LWorld := LRig.System.WorldLoader.Load('maps/room.bsp');
+  LRig.System.Models.SetWorld(LWorld);
+  Assert.AreEqual(1, LRig.System.Models.Register('*0'));
+  Assert.AreEqual(0, Integer(Length(LRig.System.Models.MissingNames)));
 end;
 
 procedure TTestQ3ModelRegistry.DovrebbeDareIModelliDelMondoPerINomiConLAsterisco;

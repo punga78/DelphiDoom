@@ -71,6 +71,8 @@ type
     procedure LaConsoleDelClientDovrebbeAvereIComandiDellaChatAUnGiocatore;
     [Test]
     procedure MapDallaConsoleDelClientDovrebbeArrivareAlServer;
+    [Test]
+    procedure IComandiDelMenuPrincipaleNonServitiNonDovrebberoFermareIlProgramma;
   end;
 
 implementation
@@ -237,6 +239,22 @@ begin
   FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
   FServer.Parts.ClientConsole.Commands.ExecuteString('map q3dm1');
   Assert.AreEqual('map q3dm1'#10, string(FServer.Parts.Console.Buffer.Pending));
+end;
+
+// Demos, Cinematics, Mods and the server list of the main menu end in these commands
+procedure TTestQ3GlWindow.IComandiDelMenuPrincipaleNonServitiNonDovrebberoFermareIlProgramma;
+const
+  LINES: array[0..5] of AnsiString = ('demo prova', 'cinematic idlogo.RoQ', 'vid_restart', 'localservers',
+    'globalservers 0 68', 'connect 10.0.0.1');
+var
+  LLine: AnsiString;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
+  for LLine in LINES do
+    FServer.Parts.ClientConsole.Commands.ExecuteString(LLine);
+  Assert.IsFalse(FServer.Parts.Loop.IsQuitRequested);
+  Assert.IsTrue(FOutput.ToString.Contains('Unknown command "demo"'), FOutput.ToString);
+  Assert.IsTrue(FOutput.ToString.Contains('Unknown command "connect"'), FOutput.ToString);
 end;
 
 // no map: the client is not connected, so the line that nobody takes is said to be unknown
