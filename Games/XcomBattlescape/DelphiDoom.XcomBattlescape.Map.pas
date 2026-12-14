@@ -34,6 +34,12 @@ type
   /// </summary>
   TXcomMapNumberSource = reference to function(AValue, AColor: Integer; ABordered: Boolean): TXcomSurface;
 
+  /// <summary>
+  ///   Gives the picture of the accuracy of a shot against a tile (Map::_txtAccuracy), or nil when none is shown.
+  ///   The surface is the giver's and is valid until the next call
+  /// </summary>
+  TXcomMapAccuracySource = reference to function(const APosition: TXcomPosition): TXcomSurface;
+
   /// <summary>The numbers the map needs from the rules and the screen that are not in the saved battle</summary>
   TXcomBattleMapSettings = record
     /// <summary>The size of the map surface (the whole screen)</summary>
@@ -58,8 +64,8 @@ type
   ///   drawings of the units (the cache that BattleUnit holds in the C++) and the frame of the animation.
   ///   It also keeps the particles of the vapor of the shots under water (that the C++ keeps in the tiles) and
   ///   draws them through the transparency tables.
-  ///   Not drawn: the message of the hidden movement (Draw says when it is due) and the accuracy on the crosshair of
-  ///   Options::battleUFOExtenderAccuracy
+  ///   Not drawn: the message of the hidden movement (Draw says when it is due). The accuracy on the crosshair comes
+  ///   from AccuracySource
   /// </summary>
   TXcomBattleMap = class
   strict private
@@ -105,6 +111,7 @@ type
     FPreviewSetting: Integer;
     FPathPreviewed: Boolean;
     FNumberSource: TXcomMapNumberSource;
+    FAccuracySource: TXcomMapAccuracySource;
     FMessageColor: Integer;
     FBreathing: Boolean;
     procedure SetProjectile(const AValue: TXcomProjectile);
@@ -223,6 +230,8 @@ type
     property PathPreviewed: Boolean read FPathPreviewed write FPathPreviewed;
     /// <summary>Draws the numbers of the previewed path and of the waypoints; nil draws none</summary>
     property NumberSource: TXcomMapNumberSource read FNumberSource write FNumberSource;
+    /// <summary>Draws the accuracy on the crosshair of a shot (cursor CT_AIM); nil draws none</summary>
+    property AccuracySource: TXcomMapAccuracySource read FAccuracySource write FAccuracySource;
     /// <summary>The color of the element messageWindows of the interface battlescape (the numbers of the path are one more)</summary>
     property MessageColor: Integer read FMessageColor write FMessageColor;
     /// <summary>
@@ -1049,6 +1058,7 @@ var
   LWaypointYOffset: Integer;
   LWaypoint: TXcomPosition;
   LNumber: TXcomSurface;
+  LAccuracy: TXcomSurface;
 
   function Shade(APart: Integer; ADefault: Integer): Integer;
   begin
@@ -1296,6 +1306,12 @@ begin
             else
               LFrameNumber := 6; // red static crosshairs
             BlitShade(FSprites.SurfaceSet('CURSOR.PCK').GetFrame(LFrameNumber), LScreen.X, LScreen.Y, 0);
+            if (FCursorType = CT_AIM) and Assigned(FAccuracySource) then
+            begin
+              LAccuracy := FAccuracySource(LMapPosition);
+              if Assigned(LAccuracy) then
+                BlitShade(LAccuracy, LScreen.X, LScreen.Y, 0);
+            end;
           end
           else if FCamera.ViewLevel > LItZ then
             BlitShade(FSprites.SurfaceSet('CURSOR.PCK').GetFrame(5), LScreen.X, LScreen.Y, 0); // blue box

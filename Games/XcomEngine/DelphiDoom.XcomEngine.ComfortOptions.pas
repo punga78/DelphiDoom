@@ -25,6 +25,7 @@ type
     const
       ROTATE_SAVES_ID = 'rotateSaves';
       UNDO_MOVE_ID = 'undoLastMove';
+      CROSSHAIR_ACCURACY_ID = 'crosshairAccuracy';
       NEXT_UNMOVED_KEY_ID = 'keyBattleNextUnmoved';
       UNDO_MOVE_KEY_ID = 'keyBattleUndoMove';
       /// <summary>"n": no action of the battlescape uses it</summary>
@@ -35,11 +36,13 @@ type
     class function RotateSaves(AOptions: TXcomOptions): Boolean; static;
     /// <summary>True when the last move can be taken back</summary>
     class function UndoMove(AOptions: TXcomOptions): Boolean; static;
+    /// <summary>True when the crosshair shows the accuracy also without the UFO extender accuracy</summary>
+    class function CrosshairAccuracy(AOptions: TXcomOptions): Boolean; static;
     /// <summary>The key of the next unit not moved</summary>
     class function NextUnmovedKey(AOptions: TXcomOptions): Integer; static;
     /// <summary>The key of the undo of the last move</summary>
     class function UndoMoveKey(AOptions: TXcomOptions): Integer; static;
-    /// <summary>Writes one of the two yes/no settings</summary>
+    /// <summary>Writes one of the yes/no settings</summary>
     class procedure SetFlag(AOptions: TXcomOptions; const AId: string; AValue: Boolean); static;
   strict private
     class function Flag(AOptions: TXcomOptions; const AId: string): Boolean; static;
@@ -82,6 +85,11 @@ end;
 class function TXcomComfortOptions.UndoMove(AOptions: TXcomOptions): Boolean;
 begin
   Result := Flag(AOptions, UNDO_MOVE_ID);
+end;
+
+class function TXcomComfortOptions.CrosshairAccuracy(AOptions: TXcomOptions): Boolean;
+begin
+  Result := Flag(AOptions, CROSSHAIR_ACCURACY_ID);
 end;
 
 class function TXcomComfortOptions.NextUnmovedKey(AOptions: TXcomOptions): Integer;

@@ -17,7 +17,8 @@ uses
   DelphiDoom.XcomEngine.InteractiveSurface, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.Timer,
   DelphiDoom.XcomUi.NumberText, DelphiDoom.XcomBattlescape.Map, DelphiDoom.XcomBattlescape.Camera,
   DelphiDoom.XcomBattleStates.Session.Intf, DelphiDoom.XcomBattleStates.BattlescapeMessage,
-  DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomEngine.TrueColor.Intf, DelphiDoom.XcomEngine.Screen;
+  DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomEngine.TrueColor.Intf, DelphiDoom.XcomEngine.Screen,
+  DelphiDoom.XcomUi.Text, DelphiDoom.XcomBattle.Action, DelphiDoom.XcomMod.MapBlock;
 
 type
   /// <summary>
@@ -47,6 +48,9 @@ type
     FIconHeight: Integer;
     FVisibleMapHeight: Integer;
     FIsLaunchAction: TFunc<Boolean>;
+    FAimAction: TFunc<TXcomBattleAction>;
+    FAccuracyText: TXcomText;
+    FAccuracyReady: Boolean;
     FHiddenMovement: Boolean;
     /// <summary>The blends of the map, made when the screen composes in true color (nil otherwise)</summary>
     FOverlay: TXcomBlendOverlay;
@@ -55,6 +59,7 @@ type
     procedure CameraMouseOver(AAction: TXcomAction);
     procedure UpdateKeyTimer;
     function Option(const AId: string): Integer;
+    function AccuracyPicture(const APosition: TXcomPosition): TXcomSurface;
   protected
     procedure MousePress(AAction: TXcomAction); override;
     procedure MouseRelease(AAction: TXcomAction); override;
@@ -88,6 +93,11 @@ type
     function MessageY: Integer;
     /// <summary>Says whether the current action is the launch of a guided missile (its waypoints are numbered)</summary>
     property IsLaunchAction: TFunc<Boolean> read FIsLaunchAction write FIsLaunchAction;
+    /// <summary>
+    ///   The action being aimed, for the accuracy on the crosshair (Options::battleUFOExtenderAccuracy, or the
+    ///   comfort "accuracy on the crosshair"); nil shows none
+    /// </summary>
+    property AimAction: TFunc<TXcomBattleAction> read FAimAction write FAimAction;
     /// <summary>The last draw showed the message of the hidden movement instead of the map</summary>
     property HiddenMovement: Boolean read FHiddenMovement;
   end;
@@ -95,7 +105,8 @@ type
 implementation
 
 uses
-  DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattleStates.OffsetBlit;
+  DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomBattle.Types,
+  DelphiDoom.XcomBattle.CrosshairAccuracy, DelphiDoom.XcomBattleStates.OffsetBlit;
 
 const
   SCROLL_INTERVAL = 15;
@@ -151,6 +162,12 @@ begin
       FNumber.Draw;
       Result := FNumber;
     end;
+  FAccuracyText := TXcomText.Create(24, 9);
+  FMap.AccuracySource :=
+    function(const APosition: TXcomPosition): TXcomSurface
+    begin
+      Result := AccuracyPicture(APosition);
+    end;
   if AVisibleMapHeight < 200 then
     LMessageHeight := AVisibleMapHeight
   else
@@ -188,8 +205,43 @@ begin
   FScrollMouseTimer.Free;
   FMessage.Free;
   FMap.Free;
+  FAccuracyText.Free;
   FNumber.Free;
   inherited Destroy;
+end;
+
+function TXcomMapWidget.AccuracyPicture(const APosition: TXcomPosition): TXcomSurface;
+var
+  LAction: TXcomBattleAction;
+  LReading: TXcomAccuracyReading;
+  LExtender: Boolean;
+  LColor: Integer;
+begin
+  Result := nil;
+  if not (FAccuracyReady and Assigned(FAimAction)) then
+    Exit;
+  LExtender := FState.Host.Options.GetBool('battleUFOExtenderAccuracy');
+  if not (LExtender or TXcomComfortOptions.CrosshairAccuracy(FState.Host.Options)) then
+    Exit;
+  LAction := FAimAction();
+  if (not Assigned(LAction)) or (not Assigned(LAction.Actor)) or (not Assigned(LAction.Weapon)) then
+    Exit;
+  LReading := TXcomCrosshairAccuracy.Evaluate(LAction.Actor.GetFiringAccuracy(LAction.ActionType, LAction.Weapon),
+    FSession.TileEngine.DistanceUnitToPositionSq(LAction.Actor, APosition, False), LAction.ActionType,
+    TXcomShotRanges.From(LAction.Weapon.Rules), LExtender);
+  case LReading.Tone of
+    atInRange:
+      LColor := FSession.Pathfinding.PreviewGreen;
+    atAdjusted:
+      LColor := FSession.Pathfinding.PreviewYellow;
+  else
+    LColor := FSession.Pathfinding.PreviewRed;
+  end;
+  // Palette::blockOffset(color - 1) - 1
+  FAccuracyText.SetColor(Byte((LColor - 1) * 16 - 1));
+  FAccuracyText.SetText(IntToStr(LReading.Value) + '%');
+  FAccuracyText.Draw;
+  Result := FAccuracyText;
 end;
 
 function TXcomMapWidget.Option(const AId: string): Integer;
@@ -213,8 +265,14 @@ begin
   FNumber.SetPalette(AColors, AFirst, ACount);
   FMessage.SetPalette(AColors, AFirst, ACount);
   FMessage.SetBackground(FSession.Graphics.Surface('TAC00.SCR'));
+  FAccuracyText.SetPalette(AColors, AFirst, ACount);
   if FState.Host.Language <> nil then
   begin
+    FAccuracyText.SetSmall;
+    FAccuracyText.SetHighContrast(True);
+    FAccuracyText.InitText(FState.Host.Resources.GetFont('FONT_BIG'), FState.Host.Resources.GetFont('FONT_SMALL'),
+      FState.Host.Language);
+    FAccuracyReady := True;
     FMessage.InitText(FState.Host.Resources.GetFont('FONT_BIG'), FState.Host.Resources.GetFont('FONT_SMALL'),
       FState.Host.Language);
     FMessage.SetText(FState.Tr('STR_HIDDEN_MOVEMENT').Text);

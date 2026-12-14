@@ -241,7 +241,8 @@ implementation
 uses
   DelphiDoom.XcomSurface.Types, DelphiDoom.XcomSurface.SurfaceSet, DelphiDoom.XcomSurface.Shade, DelphiDoom.XcomEngine.RuleInterface,
   DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.Base, DelphiDoom.XcomSave.Soldier,
-  DelphiDoom.XcomSave.SoldierDeath, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Projectile;
+  DelphiDoom.XcomSave.SoldierDeath, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Projectile,
+  DelphiDoom.XcomBattle.Action;
 
 const
   DEFAULT_ANIM_SPEED = 100;
@@ -524,6 +525,14 @@ begin
     function: Boolean
     begin
       Result := Assigned(FGame) and (FGame.CurrentAction.ActionType = BA_LAUNCH);
+    end;
+  FMap.AimAction :=
+    function: TXcomBattleAction
+    begin
+      if Assigned(FGame) then
+        Result := FGame.CurrentAction
+      else
+        Result := nil;
     end;
   // Palette::blockOffset(1) - 2
   FNumLayers.SetColor(14);

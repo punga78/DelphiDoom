@@ -32,6 +32,8 @@ type
     procedure ITastiDovrebberoAvereUnPredefinitoEPotersiCambiare;
     [Test]
     procedure UnaRigaCheNonCEDovrebbeSollevare;
+    [Test]
+    procedure LaPrecisioneSulMirinoDovrebbeEssereSpentaDiPredefinito;
   end;
 
 implementation
@@ -53,7 +55,7 @@ end;
 
 procedure TTestXcomComfortRows.DovrebberoEssereSpenteSenzaNullaNelFile;
 begin
-  Assert.AreEqual(2, FRows.Count);
+  Assert.AreEqual(3, FRows.Count);
   Assert.IsFalse(FRows.IsOn(0));
   Assert.IsFalse(FRows.IsOn(1));
   Assert.IsFalse(TXcomComfortOptions.RotateSaves(FOptions));
@@ -87,8 +89,17 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      FRows.IsOn(2);
+      FRows.IsOn(3);
     end, EArgumentOutOfRangeException);
+end;
+
+procedure TTestXcomComfortRows.LaPrecisioneSulMirinoDovrebbeEssereSpentaDiPredefinito;
+begin
+  Assert.IsFalse(FRows.IsOn(2));
+  Assert.IsFalse(TXcomComfortOptions.CrosshairAccuracy(FOptions));
+  FRows.SetOn(2, True);
+  Assert.IsTrue(TXcomComfortOptions.CrosshairAccuracy(FOptions));
+  Assert.IsFalse(TXcomComfortOptions.UndoMove(FOptions));
 end;
 
 initialization
