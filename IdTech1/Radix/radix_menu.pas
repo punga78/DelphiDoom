@@ -47,14 +47,6 @@ uses
   d_delphi,
   m_menu;
 
-//==============================================================================
-//
-// RX_MenuExtension
-// What ComposeRadix gives to M_ConfigureExtension
-//
-//==============================================================================
-function RX_MenuExtension: menuextension_t;
-
 var
   // the gameplay options as the numbers of the configuration file (0 or 1)
   radix_cfg_vanillal1neutroncannon: integer = 0;
@@ -233,11 +225,6 @@ var
   // the name before the edit
   pilotOldString: AnsiString;
 
-function RX_MenuExtension: menuextension_t;
-begin
-  Result := TRadixMenuRoutines.RX_MenuExtension;
-end;
-
 //==============================================================================
 //
 // RX_MenuHorzLine
@@ -307,7 +294,7 @@ end;
 class procedure TRadixMenuRoutines.RX_MenuDrawHeadLine(const AY: integer; const AStr: string);
 begin
   RX_MenuHeadBar(AY);
-  M_WriteBigTextRedCenter(AY, AStr, SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteBigTextRedCenter(AY, AStr, SCN_TMP);
 end;
 
 //==============================================================================
@@ -318,7 +305,7 @@ end;
 class procedure TRadixMenuRoutines.RX_MenuDrawSubHeadLine(const AY: integer; const AStr: string);
 begin
   RX_MenuHeadBar(AY);
-  M_WriteBigTextGray(25, AY, AStr, SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteBigTextGray(25, AY, AStr, SCN_TMP);
 end;
 
 //==============================================================================
@@ -387,9 +374,9 @@ begin
     end;
   end
   else if AName = 'M_MSGOFF' then
-    M_WriteBigTextRed(AX + 30, AY, 'Off', SCN_TMP)
+    TRadixMenuFontRoutines.M_WriteBigTextRed(AX + 30, AY, 'Off', SCN_TMP)
   else if AName = 'M_MSGON' then
-    M_WriteBigTextRed(AX + 30, AY, 'On', SCN_TMP)
+    TRadixMenuFontRoutines.M_WriteBigTextRed(AX + 30, AY, 'On', SCN_TMP)
   else
     result := false;
 end;
@@ -439,16 +426,16 @@ begin
   begin
     // the main menu of Rad-X: the items in the middle of the screen
     if ASelected then
-      M_WriteBigTextOrangeCenter(AY, LStr, SCN_TMP)
+      TRadixMenuFontRoutines.M_WriteBigTextOrangeCenter(AY, LStr, SCN_TMP)
     else
-      M_WriteBigTextGrayCenter(AY, LStr, SCN_TMP);
+      TRadixMenuFontRoutines.M_WriteBigTextGrayCenter(AY, LStr, SCN_TMP);
   end
   else if AMenu.itemheight <= SMALLLINEHEIGHT then
     TMenuRoutines.M_WriteWhiteText(AX, AY, LStr)
   else if ASelected then
-    M_WriteBigTextOrange(AX, AY, LStr, SCN_TMP)
+    TRadixMenuFontRoutines.M_WriteBigTextOrange(AX, AY, LStr, SCN_TMP)
   else
-    M_WriteBigTextGray(AX, AY, LStr, SCN_TMP);
+    TRadixMenuFontRoutines.M_WriteBigTextGray(AX, AY, LStr, SCN_TMP);
 end;
 
 //==============================================================================
@@ -559,9 +546,9 @@ begin
 
   RX_MenuDrawPicture(0, 0, 'SaveLoadScreen');
   if AInfo.saving then
-    M_WriteSmallText(270, 96, 'SAVE', SCN_TMP)
+    TRadixMenuFontRoutines.M_WriteSmallText(270, 96, 'SAVE', SCN_TMP)
   else
-    M_WriteSmallText(270, 96, 'LOAD', SCN_TMP);
+    TRadixMenuFontRoutines.M_WriteSmallText(270, 96, 'LOAD', SCN_TMP);
 
   for LIndex := 0 to AInfo.numslots - 1 do
   begin
@@ -572,13 +559,13 @@ begin
       RX_MenuDrawPicture(LMenu.x + (1 + SAVESTRINGSIZE) * 5 + ARROWXOFFS, LMenu.y + LIndex * LMenu.itemheight + ARROWYOFFS,
         'LeftArrow');
     end;
-    M_WriteSmallText(LMenu.x, LMenu.y + LMenu.itemheight * LIndex, LDesc, SCN_TMP);
+    TRadixMenuFontRoutines.M_WriteSmallText(LMenu.x, LMenu.y + LMenu.itemheight * LIndex, LDesc, SCN_TMP);
   end;
 
   if AInfo.entering then
     if (AInfo.slot >= 0) and (AInfo.slot < AInfo.numslots) then
       if (TGameSession.GameTic div 18) mod 2 = 0 then
-        M_WriteSmallText(LMenu.x + M_SmallStringWidth(AInfo.descriptions[AInfo.slot]),
+        TRadixMenuFontRoutines.M_WriteSmallText(LMenu.x + TRadixMenuFontRoutines.M_SmallStringWidth(AInfo.descriptions[AInfo.slot]),
           LMenu.y + LMenu.itemheight * AInfo.slot, '_', SCN_TMP);
 
   RX_MenuDrawScreenShot(AInfo.screenshot);
@@ -626,9 +613,9 @@ class function TRadixMenuRoutines.RX_MenuPilotNameDone(AChoice: integer): pointe
 begin
   result := nil;
   pilotStringEnter := false;
-  RX_SavePilotName;
+  TRadixScoreRoutines.RX_SavePilotName;
   // a new pilot has flown no level yet
-  RX_ClearLevelScores;
+  TRadixScoreRoutines.RX_ClearLevelScores;
   if Assigned(rxnewgameroutine) then
     rxnewgameroutine(0);
 end;
@@ -671,12 +658,12 @@ begin
   RX_MenuDrawPicture(PilotNameDef.x, PilotNameDef.y, 'PlayerNameBox');
 
   LName := string(pilotname);
-  M_WriteSmallText(PilotNameDef.x + XPILOT, PilotNameDef.y + YPILOT, LName, SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(PilotNameDef.x + XPILOT, PilotNameDef.y + YPILOT, LName, SCN_TMP);
 
   if pilotStringEnter then
     if Length(LName) < PILOTNAMESIZE then
       if (TGameSession.GameTic div 18) mod 2 = 0 then
-        M_WriteSmallText(PilotNameDef.x + XPILOT + M_SmallStringWidth(LName), PilotNameDef.y + YPILOT, '_', SCN_TMP);
+        TRadixMenuFontRoutines.M_WriteSmallText(PilotNameDef.x + XPILOT + TRadixMenuFontRoutines.M_SmallStringWidth(LName), PilotNameDef.y + YPILOT, '_', SCN_TMP);
 end;
 
 //==============================================================================
@@ -767,22 +754,22 @@ var
 begin
   RX_MenuDrawPicture(0, 0, 'TopTenScreen');
 
-  M_WriteSmallWhiteText(NAME_START, Y_TITLE, 'Name', SCN_TMP);
-  M_WriteSmallWhiteText(EPIDODE_START, Y_TITLE, 'Episode', SCN_TMP);
-  M_WriteSmallWhiteText(MAP_START, Y_TITLE, 'Map', SCN_TMP);
-  M_WriteSmallWhiteText(SKILL_START, Y_TITLE, 'Skill', SCN_TMP);
-  M_WriteSmallWhiteText(SCORE_START, Y_TITLE, 'Score', SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallWhiteText(NAME_START, Y_TITLE, 'Name', SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallWhiteText(EPIDODE_START, Y_TITLE, 'Episode', SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallWhiteText(MAP_START, Y_TITLE, 'Map', SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallWhiteText(SKILL_START, Y_TITLE, 'Skill', SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallWhiteText(SCORE_START, Y_TITLE, 'Score', SCN_TMP);
 
   for LIndex := 0 to RADIX_SCORE_COUNT - 1 do
-    if RX_ScoreTable.IsUsed(LIndex) then
+    if TRadixScoreRoutines.RX_ScoreTable.IsUsed(LIndex) then
     begin
-      LScore := RX_ScoreTable[LIndex];
+      LScore := TRadixScoreRoutines.RX_ScoreTable[LIndex];
       LY := Y_START + LIndex * Y_SPACING;
 
       LS := itoa(LIndex + 1);
-      M_WriteSmallWhiteText(AA_START - M_SmallStringWidth(LS), LY, LS, SCN_TMP);
+      TRadixMenuFontRoutines.M_WriteSmallWhiteText(AA_START - TRadixMenuFontRoutines.M_SmallStringWidth(LS), LY, LS, SCN_TMP);
 
-      M_WriteSmallText(NAME_START, LY, string(LScore.Name), SCN_TMP);
+      TRadixMenuFontRoutines.M_WriteSmallText(NAME_START, LY, string(LScore.Name), SCN_TMP);
 
       case LScore.Episode of
         1: LS := 'THETA 2';
@@ -791,9 +778,9 @@ begin
       else
         LS := itoa(LScore.Episode);
       end;
-      M_WriteSmallText(EPIDODE_START, LY, LS, SCN_TMP);
+      TRadixMenuFontRoutines.M_WriteSmallText(EPIDODE_START, LY, LS, SCN_TMP);
 
-      M_WriteSmallText(MAP_START, LY, itoa(LScore.Map), SCN_TMP);
+      TRadixMenuFontRoutines.M_WriteSmallText(MAP_START, LY, itoa(LScore.Map), SCN_TMP);
 
       case LScore.Skill of
         0: LS := 'Easiest';
@@ -803,9 +790,9 @@ begin
       else
         LS := itoa(LScore.Skill);
       end;
-      M_WriteSmallText(SKILL_START, LY, LS, SCN_TMP);
+      TRadixMenuFontRoutines.M_WriteSmallText(SKILL_START, LY, LS, SCN_TMP);
 
-      M_WriteSmallText(SCORE_START, LY, itoa(LScore.Rating), SCN_TMP);
+      TRadixMenuFontRoutines.M_WriteSmallText(SCORE_START, LY, itoa(LScore.Rating), SCN_TMP);
     end;
 end;
 

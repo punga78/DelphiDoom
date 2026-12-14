@@ -38,20 +38,6 @@ uses
   m_fixed,
   p_mobj_h;
 
-//==============================================================================
-//
-// R_AdjustChaseCamera
-//
-//==============================================================================
-procedure R_AdjustChaseCamera;
-
-//==============================================================================
-//
-// R_AdjustTeleportZoom
-//
-//==============================================================================
-procedure R_AdjustTeleportZoom(const APlayer: Pplayer_t);
-
 var
   chasecamera: boolean;
   chasecamera_viewxy: integer;
@@ -95,16 +81,6 @@ uses
 
 const
   CAMERARADIOUS = 8 * FRACUNIT;
-
-procedure R_AdjustChaseCamera;
-begin
-  TRendererCameras.R_AdjustChaseCamera;
-end;
-
-procedure R_AdjustTeleportZoom(const APlayer: Pplayer_t);
-begin
-  TRendererCameras.R_AdjustTeleportZoom(APlayer);
-end;
 
 //==============================================================================
 // R_AdjustChaseCamera

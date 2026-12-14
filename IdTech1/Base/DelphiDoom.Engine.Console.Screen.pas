@@ -773,7 +773,7 @@ begin
   V_CopyRawDataToScreen(SCN_TMP, 'TITLE');
 {$ENDIF}
 {$IFDEF STRIFE}
-  V_DrawPatchFullScreenTMP320x200(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(D_Help0Lump)));
+  V_DrawPatchFullScreenTMP320x200(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Help0Lump)));
 {$ENDIF}
 
   // A little bit darker background...
@@ -941,7 +941,7 @@ begin
     FCursorNeedsUpdate := False;
   end;
 
-  V_CopyAddRect(0, V_GetScreenHeight(SCN_CON) - FPosition, SCN_CON,
+  TVideoRoutines.V_CopyAddRect(0, V_GetScreenHeight(SCN_CON) - FPosition, SCN_CON,
     V_GetScreenWidth(SCN_CON), FPosition, 0, 0, SCN_FG,
       false,
         (FMaxPosition - FPosition) * FRACUNIT div FMaxPosition);

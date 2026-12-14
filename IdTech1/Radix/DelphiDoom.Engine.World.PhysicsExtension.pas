@@ -123,17 +123,17 @@ end;
 
 class procedure TPhysicsExtension.ThingContact(thing, toucher: Pmobj_t);
 begin
-  RX_ThingTouched(thing, toucher);
+  TRadixPhysicsRoutines.RX_ThingTouched(thing, toucher);
 end;
 
 class procedure TPhysicsExtension.PlayerHitWall(mo: Pmobj_t; tryx, tryy: fixed_t);
 begin
-  RX_PlayerHitsWall(Pplayer_t(mo.player), tryx, tryy);
+  TRadixPhysicsRoutines.RX_PlayerHitsWall(Pplayer_t(mo.player), tryx, tryy);
 end;
 
 class function TPhysicsExtension.MissileBlocked(mo: Pmobj_t): boolean;
 begin
-  FHitLine := RX_MissileTargetLine(mo);
+  FHitLine := TRadixWallsRoutines.RX_MissileTargetLine(mo);
   result := FHitLine <> nil;
 end;
 
@@ -144,7 +144,7 @@ begin
   LLine := FHitLine;
   FHitLine := nil;
   if LLine <> nil then
-    RX_MissileHitsLine(mo, LLine);
+    TRadixWallsRoutines.RX_MissileHitsLine(mo, LLine);
 end;
 
 class procedure TPhysicsExtension.BeginZMovement;
@@ -171,7 +171,7 @@ end;
 
 class function TPhysicsExtension.ThingDamage(th: Pmobj_t): integer;
 begin
-  result := RX_ThingDamage(th);
+  result := TRadixPickupsRoutines.RX_ThingDamage(th);
 end;
 
 class procedure TPhysicsExtension.AdjustCheckedPlanes;

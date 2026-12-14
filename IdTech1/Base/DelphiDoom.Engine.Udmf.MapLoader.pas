@@ -268,7 +268,7 @@ begin
       Break;
     if LumpIsNamed(LLump, ENDMAP_LUMP_NAME) then
       Break;
-    if acc_isscriptlump(LLump) then
+    if TAcsLumpRoutines.acc_isscriptlump(LLump) then
       Exit(LLump);
   end;
 end;

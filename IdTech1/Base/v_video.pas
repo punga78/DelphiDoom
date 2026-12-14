@@ -73,36 +73,8 @@ procedure V_SetPalette(const APalette: PByteArray);
 {$IFNDEF OPENGL}
 {$IFDEF DOOM_OR_STRIFE}
 
-//==============================================================================
-//
-// V_CalcColorMapPalette
-//
-//==============================================================================
-procedure V_CalcColorMapPalette;
 {$ENDIF}
 {$ENDIF}
-
-//==============================================================================
-// V_Init
-//
-// Allocates buffer screens, call before R_Init.
-//
-//==============================================================================
-procedure V_Init;
-
-//==============================================================================
-//
-// V_ReInit
-//
-//==============================================================================
-procedure V_ReInit;
-
-//==============================================================================
-//
-// V_ShutDown
-//
-//==============================================================================
-procedure V_ShutDown;
 
 //==============================================================================
 //
@@ -110,17 +82,6 @@ procedure V_ShutDown;
 //
 //==============================================================================
 function V_ScreensSize(const AScrn: integer = -1): integer;
-
-//==============================================================================
-//
-// V_CopyCustomScreen
-//
-//==============================================================================
-procedure V_CopyCustomScreen(
-  ASrc: PByteArray;
-  AWidth: integer;
-  AHeight: integer;
-  ADestscrn: integer);
 
 //==============================================================================
 //
@@ -140,23 +101,6 @@ procedure V_CopyRect(
 
 //==============================================================================
 //
-// V_CopyAddRect
-//
-//==============================================================================
-procedure V_CopyAddRect(
-  ASrcx: integer;
-  ASrcy: integer;
-  ASrcscrn: integer;
-  AWidth: integer;
-  AHeight: integer;
-  ADestx: integer;
-  ADesty: integer;
-  ADestscrn: integer;
-  APreserve: boolean;
-  AAddfactor: fixed_t);
-
-//==============================================================================
-//
 // V_CopyRectTransparent
 //
 //==============================================================================
@@ -171,32 +115,6 @@ procedure V_CopyRectTransparent(
   ADestscrn: integer;
   APreserve: boolean);
 
-//==============================================================================
-//
-// V_CopyRectTransparentEx
-//
-//==============================================================================
-procedure V_CopyRectTransparentEx(
-  ASrcx: integer;
-  ASrcy: integer;
-  ASrcscrn: integer;
-  AWidth: integer;
-  AHeight: integer;
-  ADestx: integer;
-  ADesty: integer;
-  ADestscrn: integer;
-  ADestw: integer;
-  ADesth: integer);
-
-//==============================================================================
-//
-// V_CopyScreenTransparent
-//
-//==============================================================================
-procedure V_CopyScreenTransparent(
-  ASrcscrn: integer;
-  ADestscrn: integer; ASrcoffs: integer = 0; ADestoffs: integer = 0; ASize: integer = -1);
-
 {$IFDEF OPENGL}
 
 //==============================================================================
@@ -208,13 +126,6 @@ procedure V_ShadeBackground(const AOfs: integer = 0;
   const ACount: integer = -1);
 {$ELSE}
 
-//==============================================================================
-//
-// V_ShadeScreen
-//
-//==============================================================================
-procedure V_ShadeScreen(const AScn: integer; const AOfs: integer = 0;
-  const ACount: integer = -1);
 {$ENDIF}
 
 //==============================================================================
@@ -223,14 +134,6 @@ procedure V_ShadeScreen(const AScn: integer; const AOfs: integer = 0;
 //
 //==============================================================================
 procedure V_CopyRawDataToScreen(AScrn: integer; const ALumpname: string);
-
-//==============================================================================
-//
-// V_RemoveTransparency
-//
-//==============================================================================
-procedure V_RemoveTransparency(const AScn: integer; const AOfs: integer;
-  const ACount: integer = -1);
 
 //==============================================================================
 //
@@ -253,36 +156,9 @@ procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const APatchname: string;
 //==============================================================================
 procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const ALump: integer; APreserve: boolean); overload;
 
-//==============================================================================
-//
-// V_DrawPatchTransparent
-//
-//==============================================================================
-procedure V_DrawPatchTransparent(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
-
 {$IFNDEF OPENGL}
 
-//==============================================================================
-//
-// V_DrawPatchTransparentMT
-//
-//==============================================================================
-procedure V_DrawPatchTransparentMT(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 {$ENDIF}
-
-//==============================================================================
-//
-// V_DrawPatchZoomed
-//
-//==============================================================================
-procedure V_DrawPatchZoomed(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean; AFraczoom: fixed_t);
-
-//==============================================================================
-//
-// V_DrawPatchFlipped
-//
-//==============================================================================
-procedure V_DrawPatchFlipped(AX, AY: integer; AScrn: integer; APatch: Ppatch_t);
 
 //==============================================================================
 //
@@ -304,27 +180,6 @@ procedure V_DrawPatchFullScreenTMP320x200(const APname: string); overload;
 //
 //==============================================================================
 procedure V_DrawPatchFullScreenTMP320x200(const ALump: integer); overload;
-
-//==============================================================================
-//
-// V_DrawPatchFullScreenTMP426x200
-//
-//==============================================================================
-procedure V_DrawPatchFullScreenTMP426x200(AP: Ppatch_t); overload;
-
-//==============================================================================
-//
-// V_DrawPatchFullScreenTMP426x200
-//
-//==============================================================================
-procedure V_DrawPatchFullScreenTMP426x200(const APname: string); overload;
-
-//==============================================================================
-//
-// V_DrawPatchFullScreenTMP426x200
-//
-//==============================================================================
-procedure V_DrawPatchFullScreenTMP426x200(const ALump: integer); overload;
 
 //==============================================================================
 //
@@ -355,20 +210,6 @@ procedure V_PageDrawer(const APagename: string);
 
 //==============================================================================
 //
-// V_PreserveX
-//
-//==============================================================================
-function V_PreserveX(const AX: integer): integer; overload;
-
-//==============================================================================
-//
-// V_PreserveX
-//
-//==============================================================================
-function V_PreserveX(const ASCN: integer; const AX: integer): integer; overload;
-
-//==============================================================================
-//
 // V_PreserveY
 //
 //==============================================================================
@@ -376,62 +217,7 @@ function V_PreserveY(const AY: integer): integer;
 
 {$IFDEF OPENGL}
 
-//==============================================================================
-//
-// V_PreserveGLX
-//
-//==============================================================================
-function V_PreserveGLX(const AX: integer): integer;
-
-//==============================================================================
-//
-// V_PreserveGLY
-//
-//==============================================================================
-function V_PreserveGLY(const AY: integer): integer;
 {$ENDIF}
-
-//==============================================================================
-//
-// V_PreserveW
-//
-//==============================================================================
-function V_PreserveW(const AX: integer; const AW: integer): integer; overload;
-
-//==============================================================================
-//
-// V_PreserveW
-//
-//==============================================================================
-function V_PreserveW(const ASCN: integer; const AX: integer; const AW: integer): integer; overload;
-
-//==============================================================================
-//
-// V_PreserveH
-//
-//==============================================================================
-function V_PreserveH(const AY: integer; const AH: integer): integer;
-
-//==============================================================================
-//
-// V_NeedsPreserve
-//
-//==============================================================================
-function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer): boolean; overload;
-
-//==============================================================================
-//
-// V_NeedsPreserve
-//
-//==============================================================================
-function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer; APreserve: boolean): boolean; overload;
-
-//==============================================================================
-//
-// V_CalcPreserveTables
-//
-//==============================================================================
-procedure V_CalcPreserveTables;
 
 //==============================================================================
 //
@@ -458,32 +244,6 @@ procedure V_ConfigureGamma(const ATables: IGammaTables);
 
 //==============================================================================
 //
-// V_ConfigureFlatShrink
-// The shrinker of the flats of Framework\Imaging (V_TileScreen8), given by the
-// composition root
-//
-//==============================================================================
-procedure V_ConfigureFlatShrink(const AShrinker: IImagingFlatShrinker);
-
-//==============================================================================
-//
-// V_ConfigureDrawTextures
-// The external textures of the full screen pages, given by the composition root
-//
-//==============================================================================
-procedure V_ConfigureDrawTextures(const ADrawTextures: IEngineDrawTextures);
-
-//==============================================================================
-//
-// V_ConfigurePages
-// The full screen pages (V_PageDrawer, Doom and Strife) and the filling of a
-// screen with a flat or a patch (V_TileScreen8), given by the composition root
-//
-//==============================================================================
-procedure V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScreen: IVideoTileScreen);
-
-//==============================================================================
-//
 // V_ShrinkFlatTo64x64
 // The 64x64 flat of a lump of any size of flat
 //
@@ -492,26 +252,10 @@ function V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFou
 
 //==============================================================================
 //
-// V_ScaleBuffer8
-// Scales an 8 bit buffer: FData is replaced by the new one
-//
-//==============================================================================
-procedure V_ScaleBuffer8(var AData: pointer; const ASourceWidth, ASourceHeight: integer;
-  const AWidth, AHeight: integer);
-
-//==============================================================================
-//
 // V_InitDrawTextures
 //
 //==============================================================================
 procedure V_InitDrawTextures;
-
-//==============================================================================
-//
-// V_ShutDownDrawTextures
-//
-//==============================================================================
-procedure V_ShutDownDrawTextures;
 
 var
   usegamma: byte;
@@ -535,26 +279,12 @@ function V_FindAproxColorIndex(const APal: PLongWordArray; const AC: LongWord;
 
 //==============================================================================
 //
-// V_FindAproxColorIndexExcluding
-//
-//==============================================================================
-function V_FindAproxColorIndexExcluding(const APal: PLongWordArray; const AC: LongWord;
-  const AStart: integer = 0; const AFinish: integer = 255; const AExclude: integer = -1): integer;
-
-//==============================================================================
-//
 // V_FullScreenStretch
 //
 //==============================================================================
 procedure V_FullScreenStretch;
 
 {$IFDEF DOOM}
-//==============================================================================
-//
-// V_StatusBarStretch
-//
-//==============================================================================
-procedure V_StatusBarStretch;
 {$ENDIF}
 
 var
@@ -1057,37 +787,12 @@ end;
 
 {$IFNDEF OPENGL}
 {$IFDEF DOOM_OR_STRIFE}
-procedure V_CalcColorMapPalette;
-begin
-  TVideoRoutines.V_CalcColorMapPalette;
-end;
-
 {$ENDIF}
 {$ENDIF}
-
-procedure V_Init;
-begin
-  TVideoRoutines.V_Init;
-end;
-
-procedure V_ReInit;
-begin
-  TVideoRoutines.V_ReInit;
-end;
-
-procedure V_ShutDown;
-begin
-  TVideoRoutines.V_ShutDown;
-end;
 
 function V_ScreensSize(const AScrn: integer): integer;
 begin
   Result := TVideoRoutines.V_ScreensSize(AScrn);
-end;
-
-procedure V_CopyCustomScreen(ASrc: PByteArray; AWidth: integer; AHeight: integer; ADestscrn: integer);
-begin
-  TVideoRoutines.V_CopyCustomScreen(ASrc, AWidth, AHeight, ADestscrn);
 end;
 
 procedure V_CopyRect(
@@ -1096,28 +801,10 @@ begin
   TVideoRoutines.V_CopyRect(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
 end;
 
-procedure V_CopyAddRect(
-  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer; ADesty: integer; ADestscrn: integer; APreserve: boolean; AAddfactor: fixed_t);
-begin
-  TVideoRoutines.V_CopyAddRect(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve, AAddfactor);
-end;
-
 procedure V_CopyRectTransparent(
   ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer; ADesty: integer; ADestscrn: integer; APreserve: boolean);
 begin
   TVideoRoutines.V_CopyRectTransparent(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
-end;
-
-procedure V_CopyRectTransparentEx(
-  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer; ADesty: integer; ADestscrn: integer; ADestw: integer; ADesth: integer);
-begin
-  TVideoRoutines.V_CopyRectTransparentEx(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, ADestw, ADesth);
-end;
-
-procedure V_CopyScreenTransparent(
-  ASrcscrn: integer; ADestscrn: integer; ASrcoffs: integer; ADestoffs: integer; ASize: integer);
-begin
-  TVideoRoutines.V_CopyScreenTransparent(ASrcscrn, ADestscrn, ASrcoffs, ADestoffs, ASize);
 end;
 
 {$IFDEF OPENGL}
@@ -1127,21 +814,11 @@ begin
 end;
 
 {$ELSE}
-procedure V_ShadeScreen(const AScn: integer; const AOfs: integer; const ACount: integer);
-begin
-  TVideoRoutines.V_ShadeScreen(AScn, AOfs, ACount);
-end;
-
 {$ENDIF}
 
 procedure V_CopyRawDataToScreen(AScrn: integer; const ALumpname: string);
 begin
   TVideoRoutines.V_CopyRawDataToScreen(AScrn, ALumpname);
-end;
-
-procedure V_RemoveTransparency(const AScn: integer; const AOfs: integer; const ACount: integer);
-begin
-  TVideoRoutines.V_RemoveTransparency(AScn, AOfs, ACount);
 end;
 
 procedure V_DrawPatch(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
@@ -1159,28 +836,8 @@ begin
   TVideoRoutines.V_DrawPatch(AX, AY, AScrn, ALump, APreserve);
 end;
 
-procedure V_DrawPatchTransparent(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
-begin
-  TVideoRoutines.V_DrawPatchTransparent(AX, AY, AScrn, APatch, APreserve);
-end;
-
 {$IFNDEF OPENGL}
-procedure V_DrawPatchTransparentMT(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
-begin
-  TVideoRoutines.V_DrawPatchTransparentMT(AX, AY, AScrn, APatch, APreserve);
-end;
-
 {$ENDIF}
-
-procedure V_DrawPatchZoomed(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean; AFraczoom: fixed_t);
-begin
-  TVideoRoutines.V_DrawPatchZoomed(AX, AY, AScrn, APatch, APreserve, AFraczoom);
-end;
-
-procedure V_DrawPatchFlipped(AX, AY: integer; AScrn: integer; APatch: Ppatch_t);
-begin
-  TVideoRoutines.V_DrawPatchFlipped(AX, AY, AScrn, APatch);
-end;
 
 procedure V_DrawPatchFullScreenTMP320x200(AP: Ppatch_t);
 begin
@@ -1197,34 +854,9 @@ begin
   TVideoRoutines.V_DrawPatchFullScreenTMP320x200(ALump);
 end;
 
-procedure V_DrawPatchFullScreenTMP426x200(AP: Ppatch_t);
-begin
-  TVideoRoutines.V_DrawPatchFullScreenTMP426x200(AP);
-end;
-
-procedure V_DrawPatchFullScreenTMP426x200(const APname: string);
-begin
-  TVideoRoutines.V_DrawPatchFullScreenTMP426x200(APname);
-end;
-
-procedure V_DrawPatchFullScreenTMP426x200(const ALump: integer);
-begin
-  TVideoRoutines.V_DrawPatchFullScreenTMP426x200(ALump);
-end;
-
 procedure V_PageDrawer(const APagename: string);
 begin
   TVideoRoutines.V_PageDrawer(APagename);
-end;
-
-function V_PreserveX(const AX: integer): integer;
-begin
-  Result := TVideoRoutines.V_PreserveX(AX);
-end;
-
-function V_PreserveX(const ASCN: integer; const AX: integer): integer;
-begin
-  Result := TVideoRoutines.V_PreserveX(ASCN, AX);
 end;
 
 function V_PreserveY(const AY: integer): integer;
@@ -1233,47 +865,7 @@ begin
 end;
 
 {$IFDEF OPENGL}
-function V_PreserveGLX(const AX: integer): integer;
-begin
-  Result := TVideoRoutines.V_PreserveGLX(AX);
-end;
-
-function V_PreserveGLY(const AY: integer): integer;
-begin
-  Result := TVideoRoutines.V_PreserveGLY(AY);
-end;
-
 {$ENDIF}
-
-function V_PreserveW(const AX: integer; const AW: integer): integer;
-begin
-  Result := TVideoRoutines.V_PreserveW(AX, AW);
-end;
-
-function V_PreserveW(const ASCN: integer; const AX: integer; const AW: integer): integer;
-begin
-  Result := TVideoRoutines.V_PreserveW(ASCN, AX, AW);
-end;
-
-function V_PreserveH(const AY: integer; const AH: integer): integer;
-begin
-  Result := TVideoRoutines.V_PreserveH(AY, AH);
-end;
-
-function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer): boolean;
-begin
-  Result := TVideoRoutines.V_NeedsPreserve(ADestscrn, ASrcscrn);
-end;
-
-function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer; APreserve: boolean): boolean;
-begin
-  Result := TVideoRoutines.V_NeedsPreserve(ADestscrn, ASrcscrn, APreserve);
-end;
-
-procedure V_CalcPreserveTables;
-begin
-  TVideoRoutines.V_CalcPreserveTables;
-end;
 
 function V_TileScreen8(const ALumpname: string; const ADstscn: integer): boolean;
 begin
@@ -1285,40 +877,14 @@ begin
   TVideoRoutines.V_ConfigureGamma(ATables);
 end;
 
-procedure V_ConfigureFlatShrink(const AShrinker: IImagingFlatShrinker);
-begin
-  TVideoRoutines.V_ConfigureFlatShrink(AShrinker);
-end;
-
-procedure V_ConfigureDrawTextures(const ADrawTextures: IEngineDrawTextures);
-begin
-  TVideoRoutines.V_ConfigureDrawTextures(ADrawTextures);
-end;
-
-procedure V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScreen: IVideoTileScreen);
-begin
-  TVideoRoutines.V_ConfigurePages(APageDrawer, ATileScreen);
-end;
-
 function V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFout: Pointer): Boolean;
 begin
   Result := TVideoRoutines.V_ShrinkFlatTo64x64(AFin, ASz, AFout);
 end;
 
-procedure V_ScaleBuffer8(
-  var AData: pointer; const ASourceWidth, ASourceHeight: integer; const AWidth, AHeight: integer);
-begin
-  TVideoRoutines.V_ScaleBuffer8(AData, ASourceWidth, ASourceHeight, AWidth, AHeight);
-end;
-
 procedure V_InitDrawTextures;
 begin
   TVideoRoutines.V_InitDrawTextures;
-end;
-
-procedure V_ShutDownDrawTextures;
-begin
-  TVideoRoutines.V_ShutDownDrawTextures;
 end;
 
 function V_FindAproxColorIndex(
@@ -1327,23 +893,12 @@ begin
   Result := TVideoRoutines.V_FindAproxColorIndex(APal, AC, AStart, AFinish);
 end;
 
-function V_FindAproxColorIndexExcluding(
-  const APal: PLongWordArray; const AC: LongWord; const AStart: integer; const AFinish: integer; const AExclude: integer): integer;
-begin
-  Result := TVideoRoutines.V_FindAproxColorIndexExcluding(APal, AC, AStart, AFinish, AExclude);
-end;
-
 procedure V_FullScreenStretch;
 begin
   TVideoRoutines.V_FullScreenStretch;
 end;
 
 {$IFDEF DOOM}
-procedure V_StatusBarStretch;
-begin
-  TVideoRoutines.V_StatusBarStretch;
-end;
-
 {$ENDIF}
 
 //==============================================================================

@@ -139,7 +139,7 @@ end;
 
 procedure TEngineVideoPageHost.ScaleTemporaryPage(const AWidth, AHeight, ANewWidth, ANewHeight: Integer);
 begin
-  V_ScaleBuffer8(pointer(screens[SCN_TMP]), AWidth, AHeight, ANewWidth, ANewHeight);
+  TVideoRoutines.V_ScaleBuffer8(pointer(screens[SCN_TMP]), AWidth, AHeight, ANewWidth, ANewHeight);
   screendimentions[SCN_TMP].width := ANewWidth;
   screendimentions[SCN_TMP].height := ANewHeight;
 end;

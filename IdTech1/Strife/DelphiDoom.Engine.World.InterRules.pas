@@ -738,14 +738,14 @@ begin
     // 1 Gold
     Ord(SPR_COIN):
       begin
-        P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+        TDialogRoutines.P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
       end;
 
     // 10 Gold
     Ord(SPR_CRED):
       begin
         for i := 0 to 9 do
-          P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+          TDialogRoutines.P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
       end;
 
     // 25 Gold
@@ -756,12 +756,12 @@ begin
         if special.health < 0 then
         begin
           for i := 1 to -special.health do
-            P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+            TDialogRoutines.P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
         end
         else
         begin
           for i := 0 to 24 do
-            P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+            TDialogRoutines.P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
         end;
       end;
 
@@ -769,14 +769,14 @@ begin
     Ord(SPR_CHST):
       begin
         for i := 0 to 49 do
-          P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+          TDialogRoutines.P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
       end;
 
     // Leather Armor
     Ord(SPR_ARM1):
       begin
         if not P_GiveArmor(player, -2) then
-          if not P_GiveInventoryItem(player, special.sprite, mobjtype_t(special._type)) then
+          if not TDialogRoutines.P_GiveInventoryItem(player, special.sprite, mobjtype_t(special._type)) then
             pickupmsg := '!';
       end;
 
@@ -784,7 +784,7 @@ begin
     Ord(SPR_ARM2):
       begin
         if not P_GiveArmor(player, -1) then
-          if not P_GiveInventoryItem(player, special.sprite, mobjtype_t(special._type)) then
+          if not TDialogRoutines.P_GiveInventoryItem(player, special.sprite, mobjtype_t(special._type)) then
             pickupmsg := '!';
       end;
 
@@ -810,7 +810,7 @@ begin
     // out as an auto-use-if-possible item much like regular armor...
     Ord(SPR_SHD1):
       begin
-        if not P_GiveInventoryItem(player, Ord(SPR_SHD1), mobjtype_t(special._type)) then
+        if not TDialogRoutines.P_GiveInventoryItem(player, Ord(SPR_SHD1), mobjtype_t(special._type)) then
           pickupmsg := '!';
       end;
 
@@ -826,7 +826,7 @@ begin
         end
         else
         begin
-          if not P_GiveInventoryItem(player, special.sprite, mobjtype_t(special._type)) then
+          if not TDialogRoutines.P_GiveInventoryItem(player, special.sprite, mobjtype_t(special._type)) then
             pickupmsg := '!';
         end;
       end;
@@ -1015,7 +1015,7 @@ begin
     end;
   end;
   if target.player <> nil then    // JVAL: Script Events
-    PS_EventPlayerDied(TDelphiRoutines.pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
+    TScriptMainRoutines.PS_EventPlayerDied(TDelphiRoutines.pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
   PS_EventActorDied(target, source); // JVAL: Script Events
 
   // Drop stuff.
@@ -1033,7 +1033,7 @@ begin
   end
   else
   begin
-    item := P_DialogFind(mobjtype_t(target._type), target.miscdata).dropitem;
+    item := TDialogRoutines.P_DialogFind(mobjtype_t(target._type), target.miscdata).dropitem;
 
     // JVAL: Check if dropitem is set, to drop a custom item.
     if item = 0 then
@@ -1115,7 +1115,7 @@ begin
             junk.tag := 44;
             TFloorRoutines.EV_DoFloor(@junk, lowerFloor);
 
-            P_GiveVoiceObjective('VOC13', 'LOG13', 0);
+            TDialogRoutines.P_GiveVoiceObjective('VOC13', 'LOG13', 0);
 
             item := Ord(MT_COUPLING_BROKEN);
             TGameSession.Players[0].questflags := TGameSession.Players[0].questflags or TDelphiRoutines._SHLW(1, mobjinfo[Ord(MT_COUPLING)].speed - 1);

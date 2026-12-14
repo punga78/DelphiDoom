@@ -317,14 +317,14 @@ begin
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(AThing._type) then
+  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and TInfoRandomRoutines.Info_IsMonster(AThing._type) then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (AThing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(TMapCheck.Thing._type) then
+  if (AThing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and TInfoRandomRoutines.Info_IsMonster(TMapCheck.Thing._type) then
   begin
     result := true;
     exit;
@@ -810,14 +810,14 @@ begin
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(AThing._type) then
+  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and TInfoRandomRoutines.Info_IsMonster(AThing._type) then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (AThing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(TMapCheck.Thing._type) then
+  if (AThing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and TInfoRandomRoutines.Info_IsMonster(TMapCheck.Thing._type) then
   begin
     result := true;
     exit;
@@ -1465,7 +1465,7 @@ begin
         // JVAL: Script Events
         if LLd.flags and ML_TRIGGERSCRIPTS <> 0 then
           if AThing.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-            PS_EventCrossLine(AThing, TDelphiRoutines.pDiff(LLd, lines, SizeOf(line_t)), LOldside);
+            TScriptMainRoutines.PS_EventCrossLine(AThing, TDelphiRoutines.pDiff(LLd, lines, SizeOf(line_t)), LOldside);
 
         if LLd.special <> 0 then
           TMapGameRules.CrossSpecialLine(LLd, LOldside, AThing);
@@ -2046,7 +2046,7 @@ begin
 
     if LLi.flags and ML_TRIGGERSCRIPTS <> 0 then
       if TMapAim.ShootThing.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-        PS_EventShootLine(TMapAim.ShootThing, TDelphiRoutines.pDiff(LLi, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(TMapAim.ShootThing.x, TMapAim.ShootThing.y, LLi));
+        TScriptMainRoutines.PS_EventShootLine(TMapAim.ShootThing, TDelphiRoutines.pDiff(LLi, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(TMapAim.ShootThing.x, TMapAim.ShootThing.y, LLi));
 
     if LLi.special <> 0 then
       TMapGameRules.ShootSpecialLine(TMapAim.ShootThing, LLi);

@@ -155,7 +155,7 @@ var
 
   function FindActionByName(const aname: string): integer;
   begin
-    result := DEH_FindActionByName(aname);
+    result := TDehBaseRoutines.DEH_FindActionByName(aname);
   end;
 
   procedure ApplyThing;
@@ -171,8 +171,8 @@ var
         if section.Reference.Name <> '' then
           printf('             Adding %s mobj'#13#10, [section.Reference.Name]);
       end;
-      mobj_no := Info_GetNewMobjInfo;
-      Info_SetMobjName(mobj_no, section.Reference.Name);
+      mobj_no := TInfoCommonRoutines.Info_GetNewMobjInfo;
+      TInfoCommonRoutines.Info_SetMobjName(mobj_no, section.Reference.Name);
     end
     else
     begin
@@ -232,7 +232,7 @@ var
               if mobjinfo[mobj_no].inheritsfrom = mobj_no then
                 mobjinfo[mobj_no].inheritsfrom := -1;
             end;
-        32: Info_SetMobjName(mobj_no, token2);
+        32: TInfoCommonRoutines.Info_SetMobjName(mobj_no, token2);
         33: mobjinfo[mobj_no].meleesound := S_GetSoundNumForName(token2);
         34:
         begin
@@ -322,19 +322,19 @@ var
               mobjinfo[mobj_no].mbf21bits := entry.Flags;
         70:
         begin // .infighting_group (MBF21)
-              group := Info_InfightingGroupToInt(token2);
+              group := TInfoCommonRoutines.Info_InfightingGroupToInt(token2);
               if group <> IG_INVALID then
                 mobjinfo[mobj_no].infighting_group := group;
             end;
         71:
         begin // .projectile_group (MBF21)
-              group := Info_ProjectileGroupToInt(token2);
+              group := TInfoCommonRoutines.Info_ProjectileGroupToInt(token2);
               if group <> PG_INVALID then
                 mobjinfo[mobj_no].projectile_group := group;
             end;
         72:
         begin // .splash_group (MBF21)
-              group := Info_SplashGroupToInt(token2);
+              group := TInfoCommonRoutines.Info_SplashGroupToInt(token2);
               if group <> SG_INVALID then
                 mobjinfo[mobj_no].splash_group := group;
             end;
@@ -374,8 +374,8 @@ var
       end;
     end;
     while numstates <= state_no do
-      Info_GetNewState;
-    SC_FillStateNames;
+      TInfoCommonRoutines.Info_GetNewState;
+    TStateNamesRoutines.SC_FillStateNames;
 
     for fidx := 0 to section.Count - 1 do
     begin
@@ -404,17 +404,17 @@ var
          begin
               if ent.Number >= 0 then
               begin
-                if ent.Number < DEH_ActionCount then
-                  states[state_no].action.acp1 := DEH_ActionProc(ent.Number)
+                if ent.Number < TDehBaseRoutines.DEH_ActionCount then
+                  states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(ent.Number)
                 else
-                  I_Warning('DEH_Parse(): Wrong action number = %d in state %d (Must be in [0..%d])'#13#10, [ent.Number, state_no, DEH_ActionCount]);
+                  I_Warning('DEH_Parse(): Wrong action number = %d in state %d (Must be in [0..%d])'#13#10, [ent.Number, state_no, TDehBaseRoutines.DEH_ActionCount]);
               end
               else
               begin
                 act := FindActionByName(ent.ActionName);
                 if act >= 0 then
                 begin
-                  states[state_no].action.acp1 := DEH_ActionProc(act);
+                  states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(act);
                   SetActionParams(state_no, ent.ActionArguments);
                 end
                 else
@@ -425,7 +425,7 @@ var
          6: states[state_no].misc2 := ent.Number;
          7: if ent.HasFlags then
               states[state_no].flags_ex := ent.Flags;
-         8: Info_AddStateOwner(@states[state_no], Info_GetMobjNumForName(ent.Text));
+         8: TInfoCommonRoutines.Info_AddStateOwner(@states[state_no], Info_GetMobjNumForName(ent.Text));
          9: states[state_no].tics2 := ent.Number;
         10:
         begin
@@ -484,15 +484,15 @@ var
     len1 := section.OldLength;
     len2 := section.NewLength;
     settext := section.OldText;
-    token1 := DEH_StringValue(settext);
+    token1 := TDehBaseRoutines.DEH_StringValue(settext);
     token2 := section.NewText;
 
     foundtext := false;
     for j := 0 to deh_strings.numstrings - 1 do
-      if DEH_StringValue(deh_strings._array[j].pstr^) = token1 then
+      if TDehBaseRoutines.DEH_StringValue(deh_strings._array[j].pstr^) = token1 then
       begin
         foundtext := true;
-        deh_strings._array[j].pstr^ := DEH_CStringToString(token2);
+        deh_strings._array[j].pstr^ := TDehBaseRoutines.DEH_CStringToString(token2);
         break;
       end;
 
@@ -629,7 +629,7 @@ var
     stmp := section.Reference.Name;
     weapon_no := section.Reference.Number;
     if weapon_no < 0 then
-      weapon_no := DEH_WeaponType(stmp);
+      weapon_no := TDehBaseRoutines.DEH_WeaponType(stmp);
     if (weapon_no < 0) or (weapon_no >= Ord(NUMWEAPONS)) then
     begin
       if stmp = '' then
@@ -646,7 +646,7 @@ var
         begin
              weapon_val := ent.Number;
              if weapon_val < 0 then
-               weapon_val := DEH_AmmoType(ent.Text);
+               weapon_val := TDehBaseRoutines.DEH_AmmoType(ent.Text);
              if weapon_val < 0 then
                I_Warning('DEH_Parse(): After %s keyword found invalid ammo %s (Weapon number = %d)'#13#10, [ent.FieldName, ent.Text, weapon_no]);
              weaponinfo[weapon_no].ammo := ammotype_t(weapon_val);
@@ -702,8 +702,8 @@ var
         Continue;
       end;
 
-      strupperproc(token1);
-      strupperproc(token2);
+      TDelphiRoutines.strupperproc(token1);
+      TDelphiRoutines.strupperproc(token2);
 
       // JVAL: Check the original sprite names (https://eternity.youfailit.net/wiki/DeHackEd_/_BEX_Reference/Eternity_Extension:_SPRITES_Block)
       if sprite_idx < 0 then
@@ -772,7 +772,7 @@ var
       for j := 0 to deh_strings.numstrings - 1 do
         if deh_strings._array[j].name = ent.Key then
         begin
-          deh_strings._array[j].pstr^ := DEH_CStringToString(ent.Text);
+          deh_strings._array[j].pstr^ := TDehBaseRoutines.DEH_CStringToString(ent.Text);
           break;
         end;
     end;
@@ -793,16 +793,16 @@ var
 
       if ent.Number >= 0 then
       begin
-        if ent.Number < DEH_ActionCount then
-          states[state_no].action.acp1 := DEH_ActionProc(ent.Number);
+        if ent.Number < TDehBaseRoutines.DEH_ActionCount then
+          states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(ent.Number);
       end
       else
       begin
-        act := DEH_SearchActionFromHash(ent.Text);
+        act := TDehBaseRoutines.DEH_SearchActionFromHash(ent.Text);
         if act < 0 then
           act := FindActionByName(ent.ActionName);
         if act >= 0 then
-          states[state_no].action.acp1 := DEH_ActionProc(act);
+          states[state_no].action.acp1 := TDehBaseRoutines.DEH_ActionProc(act);
         SetActionParams(state_no, ent.ActionArguments);
       end;
     end;

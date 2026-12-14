@@ -64,7 +64,7 @@ begin
   begin
     LProperties := TRadixActorProperties.Create(ALog);
     radix_actor_properties := LProperties;
-    RX_ConfigureActors(LProperties);
+    TRadixPickupsRoutines.RX_ConfigureActors(LProperties);
   end;
   Result := radix_actor_properties;
 end;
@@ -107,7 +107,7 @@ begin
       Result := LoadDataResource(Format(END_SCREEN_RESOURCE, [Ord(AEdition)]));
     end);
   TWadRoutines.W_ConfigureConverter(LConverter);
-  RX_ConfigureVersion(LConverter as IEngineRadixEdition);
+  TRadixVersionRoutines.RX_ConfigureVersion(LConverter as IEngineRadixEdition);
 
   LAliases := TEngineRadixLumpAliases.Create(ALumps,
     function: IRadixLumpAliases
@@ -116,26 +116,26 @@ begin
     end);
   TWadRoutines.W_ConfigureAliases(LAliases);
 
-  RX_ConfigureMapInfo(TRadixFactory.CreateMapInfoReader);
-  RX_ConfigureLevelLogic(TRadixFactory.CreateLevelLumpReader);
+  TRadixMapExtraRoutines.RX_ConfigureMapInfo(TRadixFactory.CreateMapInfoReader);
+  TRadixLogicRoutines.RX_ConfigureLevelLogic(TRadixFactory.CreateLevelLumpReader);
 
   // the cockpit of the craft in the place of the status bar of Doom
-  TStatusBarRoutines.ST_ConfigureReplacement(RX_HudDrawer);
+  TStatusBarRoutines.ST_ConfigureReplacement(TRadixHudRoutines.RX_HudDrawer);
   // the debriefing in the place of the intermission of Doom (RADIX.DAT has none of its pictures)
-  TIntermissionRoutines.WI_ConfigureReplacement(RX_Intermission_Start, RX_Intermission_Ticker, RX_Intermission_Drawer);
+  TIntermissionRoutines.WI_ConfigureReplacement(RX_Intermission_Start, TRadixIntermissionRoutines.RX_Intermission_Ticker, TRadixIntermissionRoutines.RX_Intermission_Drawer);
   // the end of an episode: the text of RADIX.DAT over the flight among the stars
-  TFinaleRoutines.F_ConfigureReplacement(RX_Finale_Start, RX_Finale_Ticker, RX_Finale_Drawer);
+  TFinaleRoutines.F_ConfigureReplacement(TRadixFinaleRoutines.RX_Finale_Start, TRadixFinaleRoutines.RX_Finale_Ticker, TRadixFinaleRoutines.RX_Finale_Drawer);
   // the screens fade into one another (the engine of Doom melts them)
-  wipe_ConfigureCustom(RX_WipeFade);
+  TWipeRoutines.wipe_ConfigureCustom(RX_WipeFade);
   // the look of the menus of Rad-X, the name of the pilot, the top ten, the gameplay options
-  TMenuRoutines.M_ConfigureExtension(RX_MenuExtension);
+  TMenuRoutines.M_ConfigureExtension(TRadixMenuRoutines.RX_MenuExtension);
   // the fields of Rad-X of the Thing blocks of DEHACKED (GAMEDEF has them) go to the same table
   AThingFields.Attach(ComposeRadixActorProperties(ALog) as IDehackedExtraThingFields);
   // the keys of the afterburner and of the plasma bomb
-  G_ConfigureTiccmdExtension(RX_TiccmdKeys);
+  TGameRoutines.G_ConfigureTiccmdExtension(RX_TiccmdKeys);
   // the state of Radix in a file beside each saved game of the engine
   RX_ConfigureSaveGame(ARandom);
-  G_ConfigureSaveGameExtension(RX_SaveGame, RX_LoadGame);
+  TGameRoutines.G_ConfigureSaveGameExtension(RX_SaveGame, RX_LoadGame);
   // the steps "save" and "load" of a script of commands
   TEngineParityPilotCommand.ConfigureSaveGames(RX_ScriptSaveGame, RX_ScriptLoadGame);
 end;

@@ -52,7 +52,7 @@ end;
 function TStrifeRendererRules.SelectTextureLoader(
   const ADefault, ATeaser: ITextureDefsLoader): ITextureDefsLoader;
 begin
-  if D_UseOldTexture1 then
+  if TWadCheckRoutines.D_UseOldTexture1 then
     Result := ATeaser
   else
     Result := ADefault;

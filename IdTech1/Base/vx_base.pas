@@ -94,61 +94,6 @@ var
   voxelstates: Pvoxelstate_tArray;
   numvoxelstates: integer;
 
-//==============================================================================
-//
-// VX_InitVoxels
-//
-//==============================================================================
-procedure VX_InitVoxels;
-
-//==============================================================================
-//
-// VX_VoxelsDone
-//
-//==============================================================================
-procedure VX_VoxelsDone;
-
-//==============================================================================
-//
-// VX_ConfigureVoxels
-// The parser of VOXELDEF, what it gives the voxels to, and the script
-// preprocessor of the VOXELDEF texts: the composition root gives them
-//
-//==============================================================================
-procedure VX_ConfigureVoxels(const AParser: IVoxelDefinitionParser; const ASink: IVoxelDefinitionSink;
-  const APreprocessor: IScriptTextPreprocessor);
-
-//==============================================================================
-//
-// VX_FindVoxel
-// The index of the voxel with this name, -1 if it is not there
-//
-//==============================================================================
-function VX_FindVoxel(const AName: string): integer;
-
-//==============================================================================
-//
-// VX_AddVoxel
-// Adds the item with its model (made by the caller after VX_FindVoxel): the
-// answer is its index
-//
-//==============================================================================
-function VX_AddVoxel(const AItem: voxelmanageritem_t): integer;
-
-//==============================================================================
-//
-// VX_AddVoxelState
-//
-//==============================================================================
-procedure VX_AddVoxelState(const AItem: voxelstate_t);
-
-//==============================================================================
-//
-// VX_CheckVoxelSprite
-//
-//==============================================================================
-procedure VX_CheckVoxelSprite(const ASprname: string; const AVoxelsrc: string);
-
 var
   voxelspritenames: TDStringList;
 
@@ -205,42 +150,6 @@ const
 
 const
   VOXELDEFLUMPNAME = 'VOXELDEF';
-
-procedure VX_InitVoxels;
-begin
-  TVoxelRoutines.VX_InitVoxels;
-end;
-
-procedure VX_VoxelsDone;
-begin
-  TVoxelRoutines.VX_VoxelsDone;
-end;
-
-procedure VX_ConfigureVoxels(
-  const AParser: IVoxelDefinitionParser; const ASink: IVoxelDefinitionSink; const APreprocessor: IScriptTextPreprocessor);
-begin
-  TVoxelRoutines.VX_ConfigureVoxels(AParser, ASink, APreprocessor);
-end;
-
-function VX_FindVoxel(const AName: string): integer;
-begin
-  Result := TVoxelRoutines.VX_FindVoxel(AName);
-end;
-
-function VX_AddVoxel(const AItem: voxelmanageritem_t): integer;
-begin
-  Result := TVoxelRoutines.VX_AddVoxel(AItem);
-end;
-
-procedure VX_AddVoxelState(const AItem: voxelstate_t);
-begin
-  TVoxelRoutines.VX_AddVoxelState(AItem);
-end;
-
-procedure VX_CheckVoxelSprite(const ASprname: string; const AVoxelsrc: string);
-begin
-  TVoxelRoutines.VX_CheckVoxelSprite(ASprname, AVoxelsrc);
-end;
 
 //==============================================================================
 //

@@ -118,13 +118,6 @@ procedure G_DoLoadGame(const AUserload: boolean);
 
 //==============================================================================
 //
-// G_SaveGameNow
-//
-//==============================================================================
-procedure G_SaveGameNow(ASlot: integer; const ADescription: string);
-
-//==============================================================================
-//
 // G_CmdSaveGame
 //
 //==============================================================================
@@ -176,32 +169,10 @@ procedure G_Ticker;
 
 //==============================================================================
 //
-// G_Responder
-//
-//==============================================================================
-function G_Responder(AEvent: Pevent_t): boolean;
-
-//==============================================================================
-//
 // G_ScreenShot
 //
 //==============================================================================
 procedure G_ScreenShot;
-
-//==============================================================================
-//
-// G_Quit
-//
-//==============================================================================
-procedure G_Quit;
-
-//==============================================================================
-// G_DemoProgress
-//
-// 19/9/2009 JVAL: For drawing demo progress
-//
-//==============================================================================
-function G_DemoProgress: fixed_t;
 
 type
   /// <summary>
@@ -357,20 +328,6 @@ var
 
   viewactive: boolean;
 
-//==============================================================================
-//
-// G_PlayerReborn
-//
-//==============================================================================
-procedure G_PlayerReborn(APlayer: integer);
-
-//==============================================================================
-//
-// G_BuildTiccmd
-//
-//==============================================================================
-procedure G_BuildTiccmd(ACommand: Pticcmd_t);
-
 var
   forwardmove: array[0..1] of shortint;
   sidemove: array[0..1] of shortint;
@@ -389,20 +346,6 @@ function G_NeedsCompatibilityMode: boolean;
 //
 //==============================================================================
 function G_PlayingEngineVersion: byte;
-
-//==============================================================================
-//
-// G_LookupMapinfo
-//
-//==============================================================================
-function G_LookupMapinfo(const AEpisode, AMap: integer): Pmapentry_t;
-
-//==============================================================================
-//
-// G_ValidateMapName
-//
-//==============================================================================
-function G_ValidateMapName(const AMapName: string; const AEpisode, AMapNumber: PInteger): boolean;
 
 type
 //
@@ -425,41 +368,6 @@ var
   keepcheatsinplayerreborn: boolean = false;
   allowplayerjumps: boolean = true;
   allowplayercrouch: boolean = true;
-
-//==============================================================================
-//
-// G_StartFinale
-//
-//==============================================================================
-procedure G_StartFinale;
-
-//==============================================================================
-//
-// G_RiftExitLevel
-//
-//==============================================================================
-procedure G_RiftExitLevel(AMap, ASpot: integer; AAngle: angle_t);
-
-//==============================================================================
-//
-// G_RiftCheat
-//
-//==============================================================================
-function G_RiftCheat(ARiftSpotNum: integer): boolean;
-
-//==============================================================================
-//
-// G_WriteSaveName
-//
-//==============================================================================
-function G_WriteSaveName(ASlot: integer; const ACharname: string): boolean;
-
-//==============================================================================
-//
-// G_ReadCurrent
-//
-//==============================================================================
-procedure G_ReadCurrent(const APath: string);
 
 var
   sendsave: boolean;         // send a save event next tic
@@ -791,11 +699,6 @@ begin
   TGameRoutines.G_DoLoadGame(AUserload);
 end;
 
-procedure G_SaveGameNow(ASlot: integer; const ADescription: string);
-begin
-  TGameRoutines.G_SaveGameNow(ASlot, ADescription);
-end;
-
 procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
 begin
   TGameRoutines.G_CmdSaveGame(ASlotName, ADescription);
@@ -831,34 +734,9 @@ begin
   TGameRoutines.G_Ticker;
 end;
 
-function G_Responder(AEvent: Pevent_t): boolean;
-begin
-  Result := TGameRoutines.G_Responder(AEvent);
-end;
-
 procedure G_ScreenShot;
 begin
   TGameRoutines.G_ScreenShot;
-end;
-
-procedure G_Quit;
-begin
-  TGameRoutines.G_Quit;
-end;
-
-function G_DemoProgress: fixed_t;
-begin
-  Result := TGameRoutines.G_DemoProgress;
-end;
-
-procedure G_PlayerReborn(APlayer: integer);
-begin
-  TGameRoutines.G_PlayerReborn(APlayer);
-end;
-
-procedure G_BuildTiccmd(ACommand: Pticcmd_t);
-begin
-  TGameRoutines.G_BuildTiccmd(ACommand);
 end;
 
 function G_NeedsCompatibilityMode: boolean;
@@ -869,41 +747,6 @@ end;
 function G_PlayingEngineVersion: byte;
 begin
   Result := TGameRoutines.G_PlayingEngineVersion;
-end;
-
-function G_LookupMapinfo(const AEpisode, AMap: integer): Pmapentry_t;
-begin
-  Result := TGameRoutines.G_LookupMapinfo(AEpisode, AMap);
-end;
-
-function G_ValidateMapName(const AMapName: string; const AEpisode, AMapNumber: PInteger): boolean;
-begin
-  Result := TGameRoutines.G_ValidateMapName(AMapName, AEpisode, AMapNumber);
-end;
-
-procedure G_StartFinale;
-begin
-  TGameRoutines.G_StartFinale;
-end;
-
-procedure G_RiftExitLevel(AMap, ASpot: integer; AAngle: angle_t);
-begin
-  TGameRoutines.G_RiftExitLevel(AMap, ASpot, AAngle);
-end;
-
-function G_RiftCheat(ARiftSpotNum: integer): boolean;
-begin
-  Result := TGameRoutines.G_RiftCheat(ARiftSpotNum);
-end;
-
-function G_WriteSaveName(ASlot: integer; const ACharname: string): boolean;
-begin
-  Result := TGameRoutines.G_WriteSaveName(ASlot, ACharname);
-end;
-
-procedure G_ReadCurrent(const APath: string);
-begin
-  TGameRoutines.G_ReadCurrent(APath);
 end;
 
 procedure G_ConfigureInput(const APoller: IInputPoller);
@@ -1222,7 +1065,7 @@ var
   LPlayer: Pplayer_t;
   LCmd_jump, LCmd_crouch: byte;
 begin
-  LBase := I_BaseTiccmd;    // empty, or external driver
+  LBase := TSystemRoutines.I_BaseTiccmd;    // empty, or external driver
 
   TDelphiRoutines.memcpy(ACommand, LBase, SizeOf(ACommand^));
 
@@ -1667,7 +1510,7 @@ begin
     TDelphiRoutines.ZeroMemory(@TGameSession.Players[LIndex].frags, SizeOf(TGameSession.Players[LIndex].frags));
   end;
 
-  PS_NewMap;
+  TScriptMainRoutines.PS_NewMap;
   G_LevelLoader.SetupLevel(0, TGameSession.GameMap, 0, TGameSession.GameSkill);
 
   // JVAL: Prevent erroneous demos
@@ -1702,7 +1545,7 @@ begin
   TDelphiRoutines.ZeroMemory(mousebuttons, SizeOf(mousebuttons));
   TDelphiRoutines.ZeroMemory(joybuttons, SizeOf(joybuttons));
 
-  P_DialogLoad; // villsa [STRIFE]
+  TDialogRoutines.P_DialogLoad; // villsa [STRIFE]
 end;
 
 //==============================================================================
@@ -1992,7 +1835,7 @@ begin
       begin
         TTickRoutines.P_Ticker;
         TStatusBarRoutines.ST_Ticker;
-        AM_Ticker;
+        TAutomapRoutines.AM_Ticker;
         THudRoutines.HU_Ticker;
       end;
     GS_FINALE:
@@ -2464,9 +2307,9 @@ begin
   P_UnArchiveWorld;
   P_UnArchiveThinkers;
   P_UnArchiveSpecials;
-  P_UnArchiveMapVariables;
-  P_UnArchivePSMapScript;
-  P_UnArchiveOverlay;
+  TSaveGameRoutines.P_UnArchiveMapVariables;
+  TSaveGameRoutines.P_UnArchivePSMapScript;
+  TSaveGameRoutines.P_UnArchiveOverlay;
 
   if save_p[0] <> $1d then
     I_Error('G_DoLoadGame(): Bad savegame');
@@ -2556,9 +2399,9 @@ begin
 
   LDescription := savedescription;
 
-  LMaxsize := SAVEGAMESIZE + PS_MapScriptSaveSize;
+  LMaxsize := SAVEGAMESIZE + TScriptMainRoutines.PS_MapScriptSaveSize;
   repeat
-    savebuffer := Z_Malloc2(LMaxsize, PU_STATIC, nil);
+    savebuffer := TZoneRoutines.Z_Malloc2(LMaxsize, PU_STATIC, nil);
     if not Assigned(savebuffer) then
       LMaxsize := LMaxsize * 3 div 4;
   until Assigned(savebuffer);
@@ -2586,43 +2429,43 @@ begin
   G_Files.WriteFile(LSavegame_file, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchivePlayers;
+  TSaveGameRoutines.P_ArchivePlayers;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(LSavegame_file, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchiveWorld;
+  TSaveGameRoutines.P_ArchiveWorld;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(LSavegame_file, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchiveThinkers;
+  TSaveGameRoutines.P_ArchiveThinkers;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(LSavegame_file, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchiveSpecials;
+  TSaveGameRoutines.P_ArchiveSpecials;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(LSavegame_file, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchiveMapVariables;
+  TSaveGameRoutines.P_ArchiveMapVariables;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(LSavegame_file, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchivePSMapScript;
+  TSaveGameRoutines.P_ArchivePSMapScript;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(LSavegame_file, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchiveOverlay;
+  TSaveGameRoutines.P_ArchiveOverlay;
 
   save_p[0] := $1d; // consistancy marker
 
@@ -2789,8 +2632,8 @@ begin
   TRendererInterpolation.R_ResetInterpolationBuffer;
 
   TEngineRandomRoutines.M_ClearRandom;
-  PS_NewWorld;
-  P_ACSInitNewGame;
+  TScriptMainRoutines.PS_NewWorld;
+  TAcsScriptRoutines.P_ACSInitNewGame;
 
   TGameSession.RespawnMonsters := TSkillSpeed.RespawnMonsters(ASkill = sk_nightmare, TGameSession.RespawnParm);
 
@@ -2987,7 +2830,7 @@ begin
   // Generate a new buffer twice the size
   LNew_length := LCurrent_length + $80000;
 
-  LNew_demobuffer := Z_Malloc2(LNew_length, PU_STATIC, nil);
+  LNew_demobuffer := TZoneRoutines.Z_Malloc2(LNew_length, PU_STATIC, nil);
   if not Assigned(LNew_demobuffer) then
     TGameRoutines.G_CheckDemoStatus;
 
@@ -3059,7 +2902,7 @@ begin
     LMaxsize := SAVEGAMESIZE;
 
   repeat
-    demobuffer := Z_Malloc2(LMaxsize, PU_STATIC, nil);
+    demobuffer := TZoneRoutines.Z_Malloc2(LMaxsize, PU_STATIC, nil);
     if not Assigned(demobuffer) then
       LMaxsize := LMaxsize * 3 div 4;
   until Assigned(demobuffer);

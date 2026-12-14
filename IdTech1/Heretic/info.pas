@@ -64,13 +64,6 @@ var
 //==============================================================================
 procedure Info_Init(const AUseThinkers: boolean);
 
-//==============================================================================
-//
-// Info_ResolveActordefActors
-//
-//==============================================================================
-procedure Info_ResolveActordefActors;
-
 const
   DEFPUSHFACTOR = FRACUNIT div 4;
 
@@ -27645,11 +27638,6 @@ begin
   TInfoRoutines.Info_Init(AUseThinkers);
 end;
 
-procedure Info_ResolveActordefActors;
-begin
-  TInfoRoutines.Info_ResolveActordefActors;
-end;
-
 //==============================================================================
 //
 // Info_Init
@@ -27659,7 +27647,7 @@ class procedure TInfoRoutines.Info_Init(const AUseThinkers: boolean);
 var
   LIndex: integer;
 begin
-  Info_InitDnLookUp;
+  TInfoCommonRoutines.Info_InitDnLookUp;
 
   pDO_mobjinfo := @DO_mobjinfo;
   if not Assigned(states) then
@@ -27693,13 +27681,13 @@ begin
     Info_SaveActions;
     for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
       states[LIndex].action.acp1 := nil;
-    Info_InitExportCommands;
+    TInfoExportRoutines.Info_InitExportCommands;
     exit;
   end;
 
-  if Info_RestoreActions then
+  if TInfoCommonRoutines.Info_RestoreActions then
   begin
-    Info_InitExportCommands;
+    TInfoExportRoutines.Info_InitExportCommands;
     exit;
   end;
 
@@ -28104,7 +28092,7 @@ begin
   states[Ord(S_SND_WIND)].action.acp1 := @THereticMonsterActions.A_ESound;
   states[Ord(S_SND_WATERFALL)].action.acp1 := @THereticMonsterActions.A_ESound;
 
-  Info_InitExportCommands;
+  TInfoExportRoutines.Info_InitExportCommands;
 end;
 
 //==============================================================================
@@ -28115,9 +28103,9 @@ end;
 //==============================================================================
 class procedure TInfoRoutines.Info_ResolveActordefActors;
 begin
-  if not Info_ResolveMobjType('MT_MAPSPOT', @MT_MAPSPOT) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOT', @MT_MAPSPOT) then
     MT_MAPSPOT := Ord(MT_NONE);
-  if not Info_ResolveMobjType('MT_MAPSPOTGRAVITY', @MT_MAPSPOTGRAVITY) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOTGRAVITY', @MT_MAPSPOTGRAVITY) then
     MT_MAPSPOTGRAVITY := Ord(MT_NONE);
 end;
 

@@ -1004,9 +1004,9 @@ begin
       if check_cheat(@cheat_powerup[ST_PUMPUP_H], Chr(ev.data1)) then
       begin
         // [STRIFE]: PUMPUPH gives medical inventory items
-        P_GiveItemToPlayer(plyr, Ord(SPR_STMP), MT_INV_MED1);
-        P_GiveItemToPlayer(plyr, Ord(SPR_MDKT), MT_INV_MED2);
-        P_GiveItemToPlayer(plyr, Ord(SPR_FULL), MT_INV_MED3);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_STMP), MT_INV_MED1);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_MDKT), MT_INV_MED2);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_FULL), MT_INV_MED3);
         plyr._message := ShortString(TDehMainRoutines.DEH_GetString('you got the stuff!'));
       end
       else if check_cheat(@cheat_powerup[ST_PUMPUP_P], Chr(ev.data1)) then
@@ -1026,8 +1026,8 @@ begin
       else if check_cheat(@cheat_powerup[ST_PUMPUP_S], Chr(ev.data1)) then
       begin
         // [STRIFE]: PUMPUPS gives stamina and accuracy upgrades
-        P_GiveItemToPlayer(plyr, Ord(SPR_TOKN), MT_TOKEN_STAMINA);
-        P_GiveItemToPlayer(plyr, Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_TOKN), MT_TOKEN_STAMINA);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
         plyr._message := ShortString(TDehMainRoutines.DEH_GetString('you got the stuff!'));
       end
       else if check_cheat(@cheat_powerup[ST_PUMPUP_T], Chr(ev.data1)) then
@@ -1062,7 +1062,7 @@ begin
           if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(map)) > -1 then
           begin
             plyr._message := ShortString(STSTR_CLEV);
-            G_RiftExitLevel(map, 0, plyr.mo.angle);
+            TGameRoutines.G_RiftExitLevel(map, 0, plyr.mo.angle);
           end;
         end;
       end
@@ -1076,7 +1076,7 @@ begin
           if spot < 10 then
           begin
             plyr._message := ShortString(TDehMainRoutines.DEH_GetString('Spawning to spot'));
-            G_RiftCheat(spot);
+            TGameRoutines.G_RiftCheat(spot);
             result := false;
             exit;
           end;
@@ -1094,7 +1094,7 @@ begin
       else if check_cheat(@cheat_midas, Chr(ev.data1)) then
       begin
         plyr._message := ShortString(TDehMainRoutines.DEH_GetString('YOU GOT THE MIDAS TOUCH, BABY'));
-        P_GiveItemToPlayer(plyr, Ord(SPR_HELT), MT_TOKEN_TOUGHNESS);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_HELT), MT_TOKEN_TOUGHNESS);
       end
       // villsa [STRIFE]
       // haleyjd 20110224: No sigil in demo version
@@ -1228,7 +1228,7 @@ begin
     I_SetPalette(pal);
     V_SetPalette(pal);
 {$ELSE}
-    IV_SetPalette(pal);
+    TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
     Z_ChangeTag(p, PU_CACHE);
   end;
@@ -1380,7 +1380,7 @@ begin
       if plyr.numinventory <= numdrawn then
         break;
 
-      iconname := 'I_' + Info_GetSpriteNameForNum(Ord(plyr.inventory[i].sprite));
+      iconname := 'I_' + TInfoCommonRoutines.Info_GetSpriteNameForNum(Ord(plyr.inventory[i].sprite));
 
       lumpnum := TWadRoutines.W_CheckNumForName(iconname);
       if lumpnum = -1 then
@@ -1553,10 +1553,10 @@ var
 begin
 {$IFNDEF OPENGL}
   if usemultithread then
-    V_DrawPatchTransparentMT(0, 56, SCN_FG, invpbak2, true)
+    TVideoRoutines.V_DrawPatchTransparentMT(0, 56, SCN_FG, invpbak2, true)
   else
 {$ENDIF}
-    V_DrawPatchTransparent(0, 56, SCN_FG, invpbak2, true);
+    TVideoRoutines.V_DrawPatchTransparent(0, 56, SCN_FG, invpbak2, true);
   V_DrawPatch(0, 56,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
@@ -1684,7 +1684,7 @@ begin
         V_DrawPatch(x, y,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
-{$ENDIF}, 'I_' + Info_GetSpriteNameForNum(states[info.spawnstate].sprite),
+{$ENDIF}, 'I_' + TInfoCommonRoutines.Info_GetSpriteNameForNum(states[info.spawnstate].sprite),
 {$IFDEF OPENGL}false
 {$ELSE}true
 {$ENDIF});
@@ -1752,10 +1752,10 @@ begin
   begin
 {$IFNDEF OPENGL}
     if usemultithread then
-      V_DrawPatchTransparentMT(0, 56, SCN_FG, invpbak2, true)
+      TVideoRoutines.V_DrawPatchTransparentMT(0, 56, SCN_FG, invpbak2, true)
     else
 {$ENDIF}
-      V_DrawPatchTransparent(0, 56, SCN_FG, invpbak2, true);
+      TVideoRoutines.V_DrawPatchTransparent(0, 56, SCN_FG, invpbak2, true);
     V_DrawPatch(0, 56,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
@@ -1779,7 +1779,7 @@ begin
       exit;
     end;
 
-    V_DrawPatchTransparent(0, 56, SCN_FG, invpbak, true);
+    TVideoRoutines.V_DrawPatchTransparent(0, 56, SCN_FG, invpbak, true);
 {$IFNDEF OPENGL}
      V_DrawPatch(0, 56, SCN_FG, invpop, true);
 {$ENDIF}
@@ -1976,7 +1976,7 @@ begin
   I_SetPalette(pal);
   V_SetPalette(pal);
 {$ELSE}
-  IV_SetPalette(pal);
+  TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
   Z_ChangeTag(pal, PU_CACHE);
 

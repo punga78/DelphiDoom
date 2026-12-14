@@ -103,7 +103,7 @@ begin
     glGenTextures(1, @lighttexture.glTexID[Ord(CR_DEFAULT)]);
     glBindTexture(GL_TEXTURE_2D, lighttexture.glTexID[Ord(CR_DEFAULT)]);
     if not Assigned(lightboost) then
-      R_InitLightBoost;
+      TRendererLights.R_InitLightBoost;
     LBuffer := malloc(lighttexture.buffer_size);
     // JVAL: Translate lightboost to texture
     for LI := 0 to LIGHTBOOSTSIZE * LIGHTBOOSTSIZE - 1 do

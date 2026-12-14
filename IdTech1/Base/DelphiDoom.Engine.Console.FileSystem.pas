@@ -37,7 +37,7 @@ uses
 
 function TEngineConsoleFileSystem.ExpandFileName(const AFileName: string): string;
 begin
-  Result := fexpand(AFileName);
+  Result := TDelphiRoutines.fexpand(AFileName);
 end;
 
 function TEngineConsoleFileSystem.FileExists(const AFileName: string): Boolean;

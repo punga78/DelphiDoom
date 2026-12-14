@@ -42,14 +42,6 @@ uses
 
 //==============================================================================
 //
-// I_ConfigureLegacyMidi
-// Gives the unit the legacy MIDI player. The composition root calls it
-//
-//==============================================================================
-procedure I_ConfigureLegacyMidi(const APlayer: ILegacyMidiPlayer);
-
-//==============================================================================
-//
 // I_PlayMidi_Legacy
 //
 //==============================================================================
@@ -104,20 +96,6 @@ procedure I_InitMidi_Legacy;
 //==============================================================================
 procedure I_ShutDownMidi_Legacy;
 
-//==============================================================================
-//
-// I_SetMusicVolumeMidi_Legacy
-//
-//==============================================================================
-procedure I_SetMusicVolumeMidi_Legacy(const AVolume: integer);
-
-//==============================================================================
-//
-// I_ProcessMidi_Legacy
-//
-//==============================================================================
-procedure I_ProcessMidi_Legacy;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -171,11 +149,6 @@ var
   // given by the composition root (I_ConfigureLegacyMidi)
   legacy_player: ILegacyMidiPlayer = nil;
 
-procedure I_ConfigureLegacyMidi(const APlayer: ILegacyMidiPlayer);
-begin
-  TLegacyMidiRoutines.I_ConfigureLegacyMidi(APlayer);
-end;
-
 procedure I_PlayMidi_Legacy(AIndex: integer);
 begin
   TLegacyMidiRoutines.I_PlayMidi_Legacy(AIndex);
@@ -214,16 +187,6 @@ end;
 procedure I_ShutDownMidi_Legacy;
 begin
   TLegacyMidiRoutines.I_ShutDownMidi_Legacy;
-end;
-
-procedure I_SetMusicVolumeMidi_Legacy(const AVolume: integer);
-begin
-  TLegacyMidiRoutines.I_SetMusicVolumeMidi_Legacy(AVolume);
-end;
-
-procedure I_ProcessMidi_Legacy;
-begin
-  TLegacyMidiRoutines.I_ProcessMidi_Legacy;
 end;
 
 //==============================================================================

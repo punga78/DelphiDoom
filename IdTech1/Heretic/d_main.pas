@@ -799,7 +799,7 @@ begin
     else if TMenuRoutines.M_Responder(ev) then
       // menu ate the event
     else
-      G_Responder(ev);
+      TGameRoutines.G_Responder(ev);
     if I_GameFinished then
     begin
       eventtail := eventhead;
@@ -872,7 +872,7 @@ begin
 {$IFNDEF OPENGL}
   if hom then
   begin
-    stime := I_GetSysTime;
+    stime := TSystemRoutines.I_GetSysTime;
     if round(stime) = Trunc(stime) then
       TRendererDraw.R_PlayerViewBlanc(aprox_black)
     else
@@ -957,7 +957,7 @@ begin
   if Ord(TGameSession.GameState) <> wipegamestate then
   begin
     LWipe := true;
-    wipe_StartScreen;
+    TWipeRoutines.wipe_StartScreen;
   end
   else
     LWipe := false;
@@ -973,7 +973,7 @@ begin
         if TGameSession.GameTic <> 0 then
         begin
           if amstate = am_only then
-            AM_Drawer;
+            TAutomapRoutines.AM_Drawer;
           LRedrawsbar := true;
         end;
       end;
@@ -993,7 +993,7 @@ begin
     begin
       TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[displayplayer]);
       if amstate = am_overlay then
-        AM_Drawer;
+        TAutomapRoutines.AM_Drawer;
     end;
 {$ENDIF}
     LRedrawsbar := true;
@@ -1119,7 +1119,7 @@ begin
   end;
 
   // wipe update
-  wipe_EndScreen;
+  TWipeRoutines.wipe_EndScreen;
 
   wipedisplay := true;
   LWipestart := I_GetTime - 1;
@@ -1132,7 +1132,7 @@ begin
       LTics := LNowtime - LWipestart;
     until LTics <> 0;
     LWipestart := LNowtime;
-    LDone := wipe_Ticker(LTics);
+    LDone := TWipeRoutines.wipe_Ticker(LTics);
     TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
     TMainLocalRoutines.D_Console.Draw;         // Console draw on top of wipes and menus
     TMainLocalRoutines.D_FinishUpdate;   // page flip or blit buffer
@@ -1160,7 +1160,7 @@ begin
   end;
   if TGameSession.GameState = GS_LEVEL then
     if amstate = am_overlay then
-      AM_Drawer;
+      TAutomapRoutines.AM_Drawer;
   D_DisplayHU;
   TMainLocalRoutines.D_FinishUpdate; // page flip or blit buffer
 end;
@@ -1195,12 +1195,12 @@ begin
     try
 {$ENDIF}
     // frame syncronous IO operations
-    I_StartFrame;
+    TSystemRoutines.I_StartFrame;
 
 {$IFNDEF DEBUG}
     iscritical := not usemultithread and not devparm and criticalcpupriority;
     if iscritical then
-      I_SetCriticalCPUPriority;
+      TSystemRoutines.I_SetCriticalCPUPriority;
 {$ENDIF}
 
     // process one or more tics
@@ -1211,7 +1211,7 @@ begin
 
 {$IFNDEF DEBUG}
     if iscritical then
-      I_SetNormalCPUPriority;
+      TSystemRoutines.I_SetNormalCPUPriority;
 {$ENDIF}
 
     TSoundRoutines.S_UpdateSounds(TGameSession.Players[TGameSession.ConsolePlayer].mo);// move positional sounds
@@ -1426,7 +1426,7 @@ begin
     try
       wadfiles.Add(fname2);
       TPakRoutines.PAK_AddFile(fname2);
-      D_CheckCustomWad(fname2);
+      TWadCheckRoutines.D_CheckCustomWad(fname2);
 {$IFDEF OPENGL}
     // JVAL: If exists automatically loads GWA file
     // GL_xxxx lumps has lower priority from GWA files, that's for we
@@ -2060,9 +2060,9 @@ begin
   end;
 
   case gamemode of
-    extendedwad: SUC_SetGameMode('Heretic: Extented Version');
-    registered: SUC_SetGameMode('Registered Heretic');
-    shareware: if customgame = cg_beta then SUC_SetGameMode('HERETIC - WIDE AREA BETA') else SUC_SetGameMode('Shareware Heretic');
+    extendedwad: TStartupConsoleRoutines.SUC_SetGameMode('Heretic: Extented Version');
+    registered: TStartupConsoleRoutines.SUC_SetGameMode('Registered Heretic');
+    shareware: if customgame = cg_beta then TStartupConsoleRoutines.SUC_SetGameMode('HERETIC - WIDE AREA BETA') else TStartupConsoleRoutines.SUC_SetGameMode('Shareware Heretic');
   end;
 end;
 
@@ -2149,9 +2149,9 @@ var
   kparm: string;
   lump: integer;
 begin
-  startloadingtime := I_GetTickCount;
+  startloadingtime := TSystemRoutines.I_GetTickCount;
 
-  SUC_Open;
+  TStartupConsoleRoutines.SUC_Open;
   outproc := @SUC_Outproc;
   wadfiles := TDSTringList.Create;
 
@@ -2164,19 +2164,19 @@ begin
   C_AddCmd('startthinkers', @TMainLocalRoutines.D_StartThinkers);
   C_AddCmd('stopthinkers', @TMainLocalRoutines.D_StopThinkers);
 
-  SUC_Progress(1);
+  TStartupConsoleRoutines.SUC_Progress(1);
 
   printf('M_InitArgv: Initializing command line parameters.'#13#10);
   M_InitArgv;
 
-  SUC_Progress(2);
+  TStartupConsoleRoutines.SUC_Progress(2);
 
   TMainLocalRoutines.FindResponseFile;
 
   printf('I_InitializeIO: Initializing input/output streams.'#13#10);
-  I_InitializeIO;
+  TIoRoutines.I_InitializeIO;
 
-  SUC_Progress(3);
+  TStartupConsoleRoutines.SUC_Progress(3);
 
   printf('M_LoadDefaults: Load system defaults.'#13#10);
   TMainLocalRoutines.M_FindDefaultFile;
@@ -2184,11 +2184,11 @@ begin
 
   TMainLocalRoutines.D_AddSystemWAD; // Add system wad first
 
-  SUC_Progress(4);
+  TStartupConsoleRoutines.SUC_Progress(4);
 
   TMainLocalRoutines.IdentifyVersion;
 
-  SUC_Progress(5);
+  TStartupConsoleRoutines.SUC_Progress(5);
 
   modifiedgame := false;
 
@@ -2198,7 +2198,7 @@ begin
   devparm := M_CheckParm('-devparm') > 0;
   wandstart := M_CheckParm('-wandstart') > 0;
 
-  SUC_Progress(6);
+  TStartupConsoleRoutines.SUC_Progress(6);
 
   if M_CheckParm('-altdeath') > 0 then
     TGameSession.DeathMatch := 2
@@ -2236,7 +2236,7 @@ begin
     sidemove[1] := sidemove[1] * scale div 100;
   end;
 
-  SUC_Progress(7);
+  TStartupConsoleRoutines.SUC_Progress(7);
 
   // add any files specified on the command line with -file wadfile
   // to the wad list
@@ -2261,33 +2261,33 @@ begin
     D_AddFile(filename);
   end;
 
-  SUC_Progress(8);
+  TStartupConsoleRoutines.SUC_Progress(8);
 
   TMainLocalRoutines.D_AddWADFiles('-file');
   for p := 1 to 9 do
     TMainLocalRoutines.D_AddWADFiles('-file' + itoa(p));
   TMainLocalRoutines.D_AddWADFiles('-lfile');  // JVAL launcher specific
 
-  SUC_Progress(9);
+  TStartupConsoleRoutines.SUC_Progress(9);
 
   printf('PAK_InitFileSystem: Init PAK/ZIP/PK3/PK4 files.'#13#10);
   TPakRoutines.PAK_InitFileSystem;
 
-  SUC_Progress(10);
+  TStartupConsoleRoutines.SUC_Progress(10);
 
   TPakRoutines.PAK_LoadPendingPaks;
 
-  SUC_Progress(11);
+  TStartupConsoleRoutines.SUC_Progress(11);
 
   TMainLocalRoutines.D_AddPAKFiles('-pakfile');
   for p := 1 to 9 do
     TMainLocalRoutines.D_AddPAKFiles('-pakfile' + itoa(p));
 
-  SUC_Progress(15);
+  TStartupConsoleRoutines.SUC_Progress(15);
 
   TMainLocalRoutines.D_AddPAKFiles('-lpakfile'); // JVAL launcher specific
 
-  SUC_Progress(16);
+  TStartupConsoleRoutines.SUC_Progress(16);
 
   p := M_CheckParm('-playdemo');
 
@@ -2337,7 +2337,7 @@ begin
   TMainLocalRoutines.D_WadsAutoLoad(wads_autoload);
   TMainLocalRoutines.D_PaksAutoload(paks_autoload);
 
-  SUC_Progress(20);
+  TStartupConsoleRoutines.SUC_Progress(20);
 
   TMainLocalRoutines.D_CheckCommonParams;
 
@@ -2362,9 +2362,9 @@ begin
 
   // init subsystems
   printf('Z_Init: Init zone memory allocation daemon, allocation %d MB.'#13#10, [mb_used]);
-  Z_Init;
+  TZoneRoutines.Z_Init;
 
-  SUC_Progress(30);
+  TStartupConsoleRoutines.SUC_Progress(30);
 
   p := M_CheckParm('-nothinkers');
   if p = 0 then
@@ -2378,12 +2378,12 @@ begin
     Info_Init(false);
   end;
 
-  SUC_Progress(31);
+  TStartupConsoleRoutines.SUC_Progress(31);
 
   printf('Info_InitStateOwners(): Initialize State Owners.'#13#10);
   Info_InitStateOwners;
 
-  SUC_Progress(32);
+  TStartupConsoleRoutines.SUC_Progress(32);
 
   for p := 1 to myargc do
   begin
@@ -2429,26 +2429,26 @@ begin
 
   TMainLocalRoutines.D_CheckInteterminedMode;
 
-  SUC_Progress(38);
+  TStartupConsoleRoutines.SUC_Progress(38);
 
   printf('SC_InitGameDefines: Determine global defines.'#13#10);
   TMainLocalRoutines.D_GameDefines.Clear;
   TMainLocalRoutines.D_FillGameDefines;
 
-  SUC_Progress(39);
+  TStartupConsoleRoutines.SUC_Progress(39);
 
   printf('W_AutoLoadPakFiles: Autoload required pak files.'#13#10);
   TMainLocalRoutines.D_AutoLoad.Load;
 
-  SUC_Progress(40);
+  TStartupConsoleRoutines.SUC_Progress(40);
 
   printf('SC_Init: Initializing script engine.'#13#10);
   TMainLocalRoutines.D_ActorDef.Initialize;
 
-  SUC_Progress(41);
+  TStartupConsoleRoutines.SUC_Progress(41);
 
   printf('DEH_Init: Initializing dehacked subsystem.'#13#10);
-  SC_DefaultStatedefLump;
+  TStateNamesRoutines.SC_DefaultStatedefLump;
   TDehMainRoutines.DEH_Init;
 
   if M_CheckParm('-internalgamedef') = 0 then
@@ -2457,24 +2457,24 @@ begin
     if lump >= 0 then
     begin
       if strupper(TWadRoutines.W_LumpCRC32(lump)) <> '1468BDEC' then
-        DEH_ParseLumpNum(lump);
+        TDehBaseRoutines.DEH_ParseLumpNum(lump);
     end
     else
       I_Warning('DEH_ParseLumpName(): GAMEDEF lump not found, using defaults.'#13#10);
   end;
 
-  SUC_Progress(42);
+  TStartupConsoleRoutines.SUC_Progress(42);
 
   // JVAL: PascalScript
   printf('PS_Init: Initializing pascal script compiler.'#13#10);
   PS_Init;
 
-  SUC_Progress(43);
+  TStartupConsoleRoutines.SUC_Progress(43);
 
   printf('SC_ParseSndInfoLumps: Parsing SNDINFO lumps.'#13#10);
   TMainLocalRoutines.D_ActorDef.ParseSoundInfoLumps;
 
-  SUC_Progress(44);
+  TStartupConsoleRoutines.SUC_Progress(44);
 
   p := M_CheckParm('-noactordef');
   if p <= 0 then
@@ -2483,10 +2483,10 @@ begin
     TMainLocalRoutines.D_ActorDef.ParseActorDefLumps;
   end;
 
-  SUC_Progress(45);
+  TStartupConsoleRoutines.SUC_Progress(45);
 
   if M_CheckParm('-nowaddehacked') = 0 then
-    if not DEH_ParseLumpNames('DEHACKED') then
+    if not TDehBaseRoutines.DEH_ParseLumpNames('DEHACKED') then
       printf('DEH_ParseLumpName: DEHACKED lump(s) not found.'#13#10);
 
   // JVAL Adding dehached files
@@ -2494,47 +2494,47 @@ begin
   TMainLocalRoutines.D_AddDEHFiles('-bex');
 
   // JVAL: 20210108 - Must be called after parsing ACTORDEF lumps
-  Info_ResolveActordefActors;
+  TInfoRoutines.Info_ResolveActordefActors;
 
   printf('Info_CheckStates: Check states tables'#13#10);
   Info_CheckStates;
 
   printf('Info_CheckStatesArgs: Checking states arguments'#13#10);
-  Info_CheckStatesArgs;
+  TInfoCommonRoutines.Info_CheckStatesArgs;
 
   printf('Info_SaveActions: Saving state actions'#13#10);
   Info_SaveActions;
 
-  SUC_Progress(50);
+  TStartupConsoleRoutines.SUC_Progress(50);
 
   for i := 0 to NUM_STARTUPMESSAGES - 1 do
     if startmsg[i] <> '' then
       printf('%s'#13#10, [startmsg[i]]);
 
-  SUC_Progress(51);
+  TStartupConsoleRoutines.SUC_Progress(51);
 
   printf('P_ACSInit: Initializing ACS script.'#13#10);
-  P_ACSInit;
+  TAcsScriptRoutines.P_ACSInit;
 
-  SUC_Progress(52);
+  TStartupConsoleRoutines.SUC_Progress(52);
 
   printf('T_Init: Initializing texture manager.'#13#10);
   V_InitDrawTextures;
 
-  SUC_Progress(55);
+  TStartupConsoleRoutines.SUC_Progress(55);
 
   printf('V_Init: allocate screens.'#13#10);
-  V_Init;
+  TVideoRoutines.V_Init;
 
-  SUC_Progress(56);
+  TStartupConsoleRoutines.SUC_Progress(56);
 
   printf('AM_Init: initializing automap.'#13#10);
-  AM_Init;
+  TAutomapRoutines.AM_Init;
 
   printf('MObj_Init: initializing mobj commands.'#13#10);
   TMobjBaseRoutines.MObj_Init;
 
-  SUC_Progress(57);
+  TStartupConsoleRoutines.SUC_Progress(57);
 
   p := M_CheckParm('-autoexec');
   if (p <> 0) and (p < myargc - 1) then
@@ -2545,7 +2545,7 @@ begin
   printf('M_InitMenus: Initializing menus.'#13#10);
   TMenuRoutines.M_InitMenus;
 
-  SUC_Progress(58);
+  TStartupConsoleRoutines.SUC_Progress(58);
 
   if customgame = cg_beta then
     if not DEH_ParseLumpName('BETA.DEH') then
@@ -2555,12 +2555,12 @@ begin
   printf('U_ParseMapInfo: Parsing UMAPINFO lumps.'#13#10);
   TMainLocalRoutines.D_MapInfo.Load(False, 'UMAPINFO');
 
-  SUC_Progress(59);
+  TStartupConsoleRoutines.SUC_Progress(59);
 
   printf('D_IdentifyGameDirectories: Identify game directories.'#13#10);
   TMainLocalRoutines.D_IdentifyGameDirectories;
 
-  SUC_Progress(60);
+  TStartupConsoleRoutines.SUC_Progress(60);
 
   p := M_CheckParm('-warp');
   if (p <> 0) and (p < myargc - 2) then
@@ -2570,7 +2570,7 @@ begin
     autostart := true;
   end;
 
-  SUC_Progress(61);
+  TStartupConsoleRoutines.SUC_Progress(61);
 
   // Check for -file in shareware
   // JVAL
@@ -2609,14 +2609,14 @@ begin
     if showmessageboxonmodified then
     begin
       oldoutproc := outproc;
-      I_IOSetWindowHandle(SUC_GetHandle);
+      TIoRoutines.I_IOSetWindowHandle(TStartupConsoleRoutines.SUC_GetHandle);
       outproc := @I_IOMessageBox; // Print the message again to messagebox
       printf(MSG_MODIFIEDGAME);
       outproc := oldoutproc;
     end;
   end;
 
-  SUC_Progress(65);
+  TStartupConsoleRoutines.SUC_Progress(65);
 
   case gamemode of
     shareware:
@@ -2630,17 +2630,17 @@ begin
     end;
   end;
 
-  SUC_Progress(66);
+  TStartupConsoleRoutines.SUC_Progress(66);
 
   printf('Info_InitRandom: Initializing randomizers.'#13#10);
-  Info_InitRandom;
+  TInfoRandomRoutines.Info_InitRandom;
 
-  SUC_Progress(67);
+  TStartupConsoleRoutines.SUC_Progress(67);
 
   printf('M_Init: Init miscellaneous info.'#13#10);
   TMenuRoutines.M_Init;
 
-  SUC_Progress(68);
+  TStartupConsoleRoutines.SUC_Progress(68);
 
   p := M_CheckParm('-mmx');
   if p > 0 then
@@ -2658,47 +2658,47 @@ begin
   printf('MT_Init: Initializing multithreading utilities.'#13#10);
   MT_Init;
 
-  SUC_Progress(69);
+  TStartupConsoleRoutines.SUC_Progress(69);
 
   printf('W_InitPK3Sounds: Initializing sound files in pk3 filesystem'#13#10);
   W_InitPK3Sounds;
 
-  SUC_Progress(70);
+  TStartupConsoleRoutines.SUC_Progress(70);
 
   printf('R_Init: Init %s refresh daemon.'#13#10, [strupper(_GAME)]);
   TRendererMain.R_Init;
 
-  SUC_Progress(80);
+  TStartupConsoleRoutines.SUC_Progress(80);
 
   printf('P_Init: Init Playloop state.'#13#10);
   TMainLocalRoutines.D_LevelLoader.Initialize;
 
-  SUC_Progress(81);
+  TStartupConsoleRoutines.SUC_Progress(81);
 
   printf('D_CheckNetGame: Checking network game status.'#13#10);
   TMainLocalRoutines.D_NetGame.Start;
 
-  SUC_Progress(85);
+  TStartupConsoleRoutines.SUC_Progress(85);
 
   printf('S_Init: Setting up sound.'#13#10);
   TSoundRoutines.S_Init(snd_SfxVolume, snd_MusicVolume);
 
-  SUC_Progress(89);
+  TStartupConsoleRoutines.SUC_Progress(89);
 
   printf('SV_InitializeSerializers: Setting up serializers.'#13#10);
   SV_InitializeSerializers;
 
-  SUC_Progress(90);
+  TStartupConsoleRoutines.SUC_Progress(90);
 
   printf('HU_Init: Setting up heads up display.'#13#10);
   THudRoutines.HU_Init;
 
-  SUC_Progress(91);
+  TStartupConsoleRoutines.SUC_Progress(91);
 
   printf('SB_Init: Init status bar.'#13#10);
   TStatusBarRoutines.SB_Init;
 
-  SUC_Progress(92);
+  TStartupConsoleRoutines.SUC_Progress(92);
 
   // check for a driver that wants intermission stats
   p := M_CheckParm('-statcopy');
@@ -2718,7 +2718,7 @@ begin
     autostart := true;
   end;
 
-  SUC_Progress(93);
+  TStartupConsoleRoutines.SUC_Progress(93);
 
 {$IFDEF OPENGL}
   TGlMainRoutines.GL_InitGraphics;
@@ -2726,12 +2726,12 @@ begin
   I_InitGraphics;
 {$ENDIF}
 
-  SUC_Progress(96);
+  TStartupConsoleRoutines.SUC_Progress(96);
 
   printf('I_Init: Setting up machine state.'#13#10);
-  I_Init;
+  TSystemRoutines.I_Init;
 
-  SUC_Progress(97);
+  TStartupConsoleRoutines.SUC_Progress(97);
 
   printf('C_Init: Initializing console.'#13#10);
   TMainLocalRoutines.D_Console.Initialize;
@@ -2749,18 +2749,18 @@ begin
       TMenuRoutines.M_SetKeyboardMode(2);
   end;
 
-  SUC_Progress(98);
+  TStartupConsoleRoutines.SUC_Progress(98);
 
   // JVAL: PascalScript
   printf('PS_CompileAllScripts: Compiling all scripts.'#13#10);
-  PS_CompileAllScripts;
+  TScriptMainRoutines.PS_CompileAllScripts;
 
-  SUC_Progress(100);
+  TStartupConsoleRoutines.SUC_Progress(100);
 
-  SUC_Close;
+  TStartupConsoleRoutines.SUC_Close;
 
   printf(StringOfChar('-', 21) + #13#10);
-  printf('Load time: %2.3f secs'#13#10, [(I_GetTickCount - startloadingtime) / 1000]);
+  printf('Load time: %2.3f secs'#13#10, [(TSystemRoutines.I_GetTickCount - startloadingtime) / 1000]);
   printf(StringOfChar('-', 21) + #13#10);
 
   p := M_CheckParm('-playdemo');
@@ -2820,22 +2820,22 @@ begin
   printf('R_ShutDown: Shut down %s refresh daemon.', [strupper(_GAME)]);
   TRendererMain.R_ShutDown;
   printf('Info_ShutDownRandom: Shut down randomizers.'#13#10);
-  Info_ShutDownRandom;
+  TInfoRandomRoutines.Info_ShutDownRandom;
   printf('P_ACSShutDown: Shut down ACS script.'#13#10);
-  P_ACSShutDown;
+  TAcsScriptRoutines.P_ACSShutDown;
   printf('T_ShutDown: Shut down texture manager.'#13#10);
-  V_ShutDownDrawTextures;
+  TVideoRoutines.V_ShutDownDrawTextures;
   printf('SC_ShutDown: Shut down script engine.'#13#10);
   TMainLocalRoutines.D_ActorDef.ShutDown;
   printf('SC_ShutDownGameDefines: Shut down global defines.'#13#10);
   TMainLocalRoutines.D_GameDefines.Clear;
   // JVAL: PascalScript
   printf('PS_ShutDown: Shut down pascal script compiler.'#13#10);
-  PS_ShutDown;
+  TScriptMainRoutines.PS_ShutDown;
   printf('DEH_ShutDown: Shut down dehacked subsystem.'#13#10);
   TDehMainRoutines.DEH_ShutDown;
   printf('Info_ShutDown: Shut down game definition.'#13#10);
-  Info_ShutDown;
+  TInfoCommonRoutines.Info_ShutDown;
   printf('PAK_ShutDown: Shut down PAK/ZIP/PK3/PK4 file system.'#13#10);
   TPakRoutines.PAK_ShutDown;
   printf('E_ShutDown: Shut down ENDOOM screen.'#13#10);
@@ -2844,15 +2844,15 @@ begin
   printf('U_FreeMapInfo: Free UMAPINFO data.'#13#10);
   TMainLocalRoutines.D_MapInfo.Release;
   printf('Z_ShutDown: Shut down zone memory allocation daemon.'#13#10);
-  Z_ShutDown;
+  TZoneRoutines.Z_ShutDown;
   printf('W_ShutDown: Shut down WAD file system.'#13#10);
   TWadRoutines.W_ShutDown;
   printf('V_ShutDown: Shut down screens.'#13#10);
-  V_ShutDown;
+  TVideoRoutines.V_ShutDown;
   printf('MT_ShutDown: Shut down multithreading utilities.'#13#10);
-  MT_ShutDown;
+  TWorkerRoutines.MT_ShutDown;
   printf('AM_ShutDown: Shut down automap.'#13#10);
-  AM_ShutDown;
+  TAutomapRoutines.AM_ShutDown;
   printf('MObj_ShutDown: Shut down mobjs.'#13#10);
   TMobjBaseRoutines.MObj_ShutDown;
   printf('SV_ShutDownSerializers: Shut down serializers.'#13#10);

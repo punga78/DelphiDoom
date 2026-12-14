@@ -42,14 +42,6 @@ uses
 
 //==============================================================================
 //
-// R_ConfigurePrecalc
-// The precalculated tables of Framework\Palette, given by the composition root
-//
-//==============================================================================
-procedure R_ConfigurePrecalc(const ATables: IPrecalcTables);
-
-//==============================================================================
-//
 // R_InitPrecalc
 //
 //==============================================================================
@@ -122,11 +114,6 @@ var
   precalc32_g: array[0..255] of PIntegerArray;
   precalc32_b: array[0..255] of PIntegerArray;
   precalc_tables: IPrecalcTables = nil;
-
-procedure R_ConfigurePrecalc(const ATables: IPrecalcTables);
-begin
-  TRendererPrecalc.R_ConfigurePrecalc(ATables);
-end;
 
 procedure R_InitPrecalc;
 begin

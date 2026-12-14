@@ -57,62 +57,6 @@ var
 var
   mission_objective: string;
 
-//==============================================================================
-//
-// M_InitDialogs
-//
-//==============================================================================
-procedure M_InitDialogs;
-
-//==============================================================================
-//
-// P_GiveItemToPlayer
-//
-//==============================================================================
-function P_GiveItemToPlayer(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
-
-//==============================================================================
-//
-// P_GiveVoiceObjective
-//
-//==============================================================================
-procedure P_GiveVoiceObjective(const AVoice, ALog: string; const AMinLumpNum: integer);
-
-//==============================================================================
-//
-// P_DialogStartP1
-//
-//==============================================================================
-procedure P_DialogStartP1;
-
-//==============================================================================
-//
-// P_DialogStart
-//
-//==============================================================================
-procedure P_DialogStart(APlayer: Pplayer_t);
-
-//==============================================================================
-//
-// P_PlayerHasItem
-//
-//==============================================================================
-function P_PlayerHasItem(APlayer: Pplayer_t; AType: mobjtype_t): integer;
-
-//==============================================================================
-//
-// P_GiveObjective
-//
-//==============================================================================
-procedure P_GiveObjective(const ALumpName: string; const AMinLumpNum: integer);
-
-//==============================================================================
-//
-// P_GiveInventoryItem
-//
-//==============================================================================
-function P_GiveInventoryItem(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
-
 const
   MAXINVENTORYSLOTS = 30;
 
@@ -177,20 +121,6 @@ type
     no: statenum_t;     // "no" state, when you don't have the right items
   end;
   dialogstateset_p = ^dialogstateset_t;
-
-//==============================================================================
-//
-// P_DialogFind
-//
-//==============================================================================
-function P_DialogFind(AType: mobjtype_t; AJumpToConv: integer): mapdialog_p;
-
-//==============================================================================
-//
-// P_DialogLoad
-//
-//==============================================================================
-procedure P_DialogLoad;
 
 type
   /// <summary>
@@ -1838,7 +1768,7 @@ begin
 
   if (AChoice <> dialogmenu.numitems - 1) and LCanDoChoice then
   begin
-    LMessage := PascalText(PAnsiChar(@LCurrentChoice.txtok), SizeOf(LCurrentChoice.txtok));
+    LMessage := TDelphiRoutines.PascalText(PAnsiChar(@LCurrentChoice.txtok), SizeOf(LCurrentChoice.txtok));
     if Ord(dialogtalkerstates.yes) <> 0 then
       TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.yes);
 
@@ -1861,7 +1791,7 @@ begin
   else
   begin
     // not successful
-    LMessage := PascalText(PAnsiChar(@LCurrentChoice.txtno), SizeOf(LCurrentChoice.txtno));
+    LMessage := TDelphiRoutines.PascalText(PAnsiChar(@LCurrentChoice.txtno), SizeOf(LCurrentChoice.txtno));
     if Ord(dialogtalkerstates.no) <> 0 then
       TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.no);
   end;
@@ -1968,7 +1898,7 @@ begin
     // draw the menu items
     for LIndex := 0 to dialogmenu.numitems - 2 do
     begin
-      LChoiceText := itoa(LIndex + 1) + ') ' + PascalText(currentdialog.choices[LIndex].txt, SizeOf(currentdialog.choices[LIndex].txt));
+      LChoiceText := itoa(LIndex + 1) + ') ' + TDelphiRoutines.PascalText(currentdialog.choices[LIndex].txt, SizeOf(currentdialog.choices[LIndex].txt));
 
       // alternate text for items that need money
       if currentdialog.choices[LIndex].needamounts[0] > 0 then
@@ -2086,7 +2016,7 @@ begin
     LJumpToConv := currentdialog.jumptoconv;
   end;
 
-  LText := PascalText(PAnsiChar(@currentdialog.txt), SizeOf(currentdialog.txt));
+  LText := TDelphiRoutines.PascalText(PAnsiChar(@currentdialog.txt), SizeOf(currentdialog.txt));
   LText := P_DialogGetMsg(LText);
   dialogtext := TMenuRoutines.M_DialogDimMsg(20, 28, LText, false);
 
@@ -2098,7 +2028,7 @@ begin
     TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.greet);
 
   // get talker's name
-  dialogname := PascalText(PAnsiChar(@currentdialog.name), SizeOf(currentdialog.name));
+  dialogname := TDelphiRoutines.PascalText(PAnsiChar(@currentdialog.name), SizeOf(currentdialog.name));
 
   if dialogname = '' then
   begin
@@ -2142,7 +2072,7 @@ begin
     V_DrawPatch(0, 0, SCN_TMP, LPic, false);
 
   // get voice
-  TSoundRoutines.S_StartVoice(PascalText(PAnsiChar(@currentdialog.voice), SizeOf(currentdialog.voice)));
+  TSoundRoutines.S_StartVoice(TDelphiRoutines.PascalText(PAnsiChar(@currentdialog.voice), SizeOf(currentdialog.voice)));
 
   // get bye text
   if LRandom = 2 then
@@ -2185,56 +2115,6 @@ begin
   dialogmenu.y := 75;
   dialogmenu.lastOn := 0;
   dialogmenu.itemheight := 19; // LINEHEIGHT;
-end;
-
-procedure P_GiveObjective(const ALumpName: string; const AMinLumpNum: integer);
-begin
-  TDialogRoutines.P_GiveObjective(ALumpName, AMinLumpNum);
-end;
-
-procedure P_GiveVoiceObjective(const AVoice, ALog: string; const AMinLumpNum: integer);
-begin
-  TDialogRoutines.P_GiveVoiceObjective(AVoice, ALog, AMinLumpNum);
-end;
-
-procedure P_DialogLoad;
-begin
-  TDialogRoutines.P_DialogLoad;
-end;
-
-function P_PlayerHasItem(APlayer: Pplayer_t; AType: mobjtype_t): integer;
-begin
-  Result := TDialogRoutines.P_PlayerHasItem(APlayer, AType);
-end;
-
-function P_DialogFind(AType: mobjtype_t; AJumpToConv: integer): mapdialog_p;
-begin
-  Result := TDialogRoutines.P_DialogFind(AType, AJumpToConv);
-end;
-
-function P_GiveInventoryItem(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
-begin
-  Result := TDialogRoutines.P_GiveInventoryItem(APlayer, ASpriteNum, AType);
-end;
-
-function P_GiveItemToPlayer(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
-begin
-  Result := TDialogRoutines.P_GiveItemToPlayer(APlayer, ASpriteNum, AType);
-end;
-
-procedure P_DialogStartP1;
-begin
-  TDialogRoutines.P_DialogStartP1;
-end;
-
-procedure P_DialogStart(APlayer: Pplayer_t);
-begin
-  TDialogRoutines.P_DialogStart(APlayer);
-end;
-
-procedure M_InitDialogs;
-begin
-  TDialogRoutines.M_InitDialogs;
 end;
 
 end.

@@ -134,20 +134,6 @@ function PS_GetWorldFloat(const AName: string): float;
 //==============================================================================
 procedure PS_SetWorldFloat(const AName: string; const AValue: float);
 
-//==============================================================================
-//
-// PS_InitGlobals
-//
-//==============================================================================
-procedure PS_InitGlobals;
-
-//==============================================================================
-//
-// PS_ShutDownGlobals
-//
-//==============================================================================
-procedure PS_ShutDownGlobals;
-
 // Script Runtime Helpers
 // Global strings
 type
@@ -235,15 +221,6 @@ type
     /// <summary>The variable with the given name</summary>
     property value[const Name: string]: float read Get write Put; default;
   end;
-
-//==============================================================================
-//
-// PS_DescribeGlobalClasses
-// The classes of the variables of the scripts (MapStrings, WorldIntegers...)
-// for the compiler and the interpreter
-//
-//==============================================================================
-procedure PS_DescribeGlobalClasses(const ACatalog: IScriptClassCatalog);
 
 //==============================================================================
 //
@@ -632,7 +609,7 @@ begin
   begin
     if StrIsInteger(ASecond) then
       AVariables.IntVal[AFirst] := atoi(ASecond)
-    else if StrIsFloat(ASecond) then
+    else if TDelphiRoutines.StrIsFloat(ASecond) then
       AVariables.FloatVal[AFirst] := atof(ASecond)
     else
       AVariables.StrVal[AFirst] := ASecond
@@ -690,11 +667,6 @@ begin
   C_AddCmd('setmapvar', @TScriptGlobalImports.CmdSetMapVar);
 end;
 
-procedure PS_InitGlobals;
-begin
-  TScriptGlobalImports.PS_InitGlobals;
-end;
-
 //==============================================================================
 //
 // PS_ShutDownGlobals
@@ -711,11 +683,6 @@ begin
 
   mapvars := nil;
   worldvars := nil;
-end;
-
-procedure PS_ShutDownGlobals;
-begin
-  TScriptGlobalImports.PS_ShutDownGlobals;
 end;
 
 //==============================================================================
@@ -1068,11 +1035,6 @@ begin
     begin
       Result := RTL_WorldVarF;
     end);
-end;
-
-procedure PS_DescribeGlobalClasses(const ACatalog: IScriptClassCatalog);
-begin
-  TScriptGlobalImports.PS_DescribeGlobalClasses(ACatalog);
 end;
 
 end.

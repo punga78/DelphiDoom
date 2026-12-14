@@ -55,51 +55,6 @@ var
   // from the landings of this level (tics): for the log of the debriefing
   radiximpacttics: array[0..3] of integer;
 
-//==============================================================================
-//
-// RX_PhysicsReset
-// A level starts
-//
-//==============================================================================
-procedure RX_PhysicsReset;
-
-//==============================================================================
-//
-// RX_PilotImpacts
-// To call at every tic for a living craft, after the engine has moved it
-//
-//==============================================================================
-procedure RX_PilotImpacts(const APnum: integer; const AP: Pplayer_t);
-
-//==============================================================================
-//
-// RX_IdleExplodeTick
-// To call at every tic: the missiles that A_IdleExplode has marked explode
-// when they are slow enough
-//
-//==============================================================================
-procedure RX_IdleExplodeTick;
-
-//==============================================================================
-//
-// RX_PlayerHitsWall
-// The move of a craft was blocked by a wall and the engine has slid it along it
-// (PIT_CheckLine and P_XYMovement of Rad-X: RX_PlaneHitWall): a hit for the
-// score, the sound and, one time out of two, a puff of smoke. The place that
-// was tried is tryx, tryy
-//
-//==============================================================================
-procedure RX_PlayerHitsWall(const AP: Pplayer_t; const ATryx, ATryy: fixed_t);
-
-//==============================================================================
-//
-// RX_ThingTouched
-// A thing that moves (toucher) overlaps another one: the touch damage of each
-// of the two (PIT_CheckThing of Rad-X), with the other as the inflictor
-//
-//==============================================================================
-procedure RX_ThingTouched(const AThing, AToucher: Pmobj_t);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -207,31 +162,6 @@ var
   previdlemissiles: idlemissile_tArray;
   numprevidlemissiles: integer = 0;
 
-procedure RX_PhysicsReset;
-begin
-  TRadixPhysicsRoutines.RX_PhysicsReset;
-end;
-
-procedure RX_PilotImpacts(const APnum: integer; const AP: Pplayer_t);
-begin
-  TRadixPhysicsRoutines.RX_PilotImpacts(APnum, AP);
-end;
-
-procedure RX_IdleExplodeTick;
-begin
-  TRadixPhysicsRoutines.RX_IdleExplodeTick;
-end;
-
-procedure RX_PlayerHitsWall(const AP: Pplayer_t; const ATryx, ATryy: fixed_t);
-begin
-  TRadixPhysicsRoutines.RX_PlayerHitsWall(AP, ATryx, ATryy);
-end;
-
-procedure RX_ThingTouched(const AThing, AToucher: Pmobj_t);
-begin
-  TRadixPhysicsRoutines.RX_ThingTouched(AThing, AToucher);
-end;
-
 //==============================================================================
 //
 // RX_PhysicsReset
@@ -259,8 +189,8 @@ var
 begin
   if snd_scrape_id = -2 then
   begin
-    snd_scrape_id := RX_PilotSoundIndex(SND_SCRAPE);
-    snd_planehit_id := RX_PilotSoundIndex(SND_PLANEHIT);
+    snd_scrape_id := TRadixPilotSoundRoutines.RX_PilotSoundIndex(SND_SCRAPE);
+    snd_planehit_id := TRadixPilotSoundRoutines.RX_PilotSoundIndex(SND_PLANEHIT);
   end;
 
   if AImpact.Sound = TRadixImpactSound.PlaneHit then
@@ -273,12 +203,12 @@ begin
     impactorigins[APnum].x := APmo.x;
     impactorigins[APnum].y := APmo.y;
     impactorigins[APnum].z := APmo.z;
-    TSoundRoutines.S_StartSound(@impactorigins[APnum], RX_SoundName(LSndid));
+    TSoundRoutines.S_StartSound(@impactorigins[APnum], TRadixLogicRoutines.RX_SoundName(LSndid));
   end;
 
   if AImpact.StartsSoundTimer then
   begin
-    LDuration := RX_SoundDuration(LSndid);
+    LDuration := TRadixLogicRoutines.RX_SoundDuration(LSndid);
     if LDuration <= 0 then
       LDuration := UNKNOWNDURATIONTICS;
     pilotimpacts[APnum].planehittics := LDuration;
@@ -396,7 +326,7 @@ class function TRadixPhysicsRoutines.RX_InRadixSector(const ASec: Psector_t): bo
 var
   LSecid: integer;
 begin
-  LSecid := RX_SectorIndex(ASec);
+  LSecid := TRadixMapExtraRoutines.RX_SectorIndex(ASec);
   result := (LSecid >= 0) and (LSecid < Length(radixsectorinfo)) and
     (radixsectorinfo[LSecid].Flags and RSF_RADIXSECTOR <> 0);
 end;
@@ -625,7 +555,7 @@ var
   LDamage: integer;
 begin
   LDamage := TRadixDamageRules.TouchDamage(ATarget.flags and MF_SHOOTABLE <> 0, ATarget.health,
-    RX_ActorTouchDamage(ATarget._type), false, Assigned(AToucher.player));
+    TRadixPickupsRoutines.RX_ActorTouchDamage(ATarget._type), false, Assigned(AToucher.player));
   if LDamage > 0 then
     TInteractionRoutines.P_DamageMobj(ATarget, AToucher, AToucher.target, LDamage);
 end;

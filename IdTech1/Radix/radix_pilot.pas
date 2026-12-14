@@ -43,16 +43,6 @@ uses
   p_mobj_h,
   radix_playerstate;
 
-//==============================================================================
-//
-// RX_SpawnPilotThinker
-// Adds the thinker of the crafts to the level that has just been loaded, or to
-// the one of a saved game that the engine has just read; nothing when the level
-// already has it
-//
-//==============================================================================
-procedure RX_SpawnPilotThinker;
-
 var
   // For how many tics each craft was stopped by a wall in this level (wallhits of the player_t of
   // Rad-X): the debriefing takes them from the "proficient flying" mark
@@ -126,11 +116,6 @@ const
 var
   pilotlastmoves: array[0..MAXPLAYERS - 1] of pilotlastmove_t;
 
-procedure RX_SpawnPilotThinker;
-begin
-  TRadixPilotRoutines.RX_SpawnPilotThinker;
-end;
-
 //==============================================================================
 //
 // RX_PilotStartup
@@ -160,7 +145,7 @@ class procedure TRadixPilotRoutines.RX_PlayerBecomesCraft(const AP: Pplayer_t);
 var
   LIndex: integer;
 begin
-  RX_ResetPlayerState(AP);
+  TRadixPlayerStateRoutines.RX_ResetPlayerState(AP);
   AP.armorpoints := PLAYERSPAWNARMOR;
   AP.armortype := AP.armorpoints div 100;
   // the neutron cannons are the first weapon (the slot of the fist of Doom) and need no ammo
@@ -252,7 +237,7 @@ begin
   end;
 
   if TRadixControlRules.PlasmaBombAsked(AP.cmd.jump_crouch and RXCMD_PLASMABOMB <> 0, ARp.plasmabombdown) then
-    RX_FirePlasmaBomb(AP);
+    TRadixWeaponsRoutines.RX_FirePlasmaBomb(AP);
 end;
 
 //==============================================================================
@@ -305,17 +290,17 @@ begin
       if LP.playerstate = PST_LIVE then
       begin
         RX_PilotStartup(LIndex, LP);
-        RX_PilotImpacts(LIndex, LP);
+        TRadixPhysicsRoutines.RX_PilotImpacts(LIndex, LP);
         RX_PilotFly(LP, RX_PlayerState(LP));
         RX_PilotControls(LP, RX_PlayerState(LP));
         RX_PilotFindsSecret(LP);
-        RX_PilotInventoryTick(LP);
-        RX_PilotWeaponsTick(LP);
-        RX_PilotEngineSound(LIndex, LP, RX_PlayerState(LP));
-        RX_PilotSiren(LIndex, LP, RX_PlayerState(LP));
+        TRadixPickupsRoutines.RX_PilotInventoryTick(LP);
+        TRadixWeaponsRoutines.RX_PilotWeaponsTick(LP);
+        TRadixPilotSoundRoutines.RX_PilotEngineSound(LIndex, LP, RX_PlayerState(LP));
+        TRadixPilotSoundRoutines.RX_PilotSiren(LIndex, LP, RX_PlayerState(LP));
       end;
     end;
-  RX_StateLogTick;
+  TRadixStateLogRoutines.RX_StateLogTick;
 end;
 
 //==============================================================================
@@ -341,8 +326,8 @@ begin
   // a level that starts (a saved game puts its count back after this)
   TDelphiRoutines.ZeroMemory(@radixwallhits, SizeOf(radixwallhits));
   TDelphiRoutines.ZeroMemory(@pilotlastmoves, SizeOf(pilotlastmoves));
-  RX_PilotSoundsReset;
-  RX_PhysicsReset;
+  TRadixPilotSoundRoutines.RX_PilotSoundsReset;
+  TRadixPhysicsRoutines.RX_PhysicsReset;
 
   LPilot := Z_Malloc(SizeOf(radixpilot_t), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@LPilot.thinker);

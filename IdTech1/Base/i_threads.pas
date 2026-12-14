@@ -66,40 +66,6 @@ type
 var
   dotestactivethreads: boolean = true;
 
-//==============================================================================
-//
-// I_ConfigureThreads
-//
-// Gives the factory of worker threads (composition root); TDThread.Create
-// needs it
-//
-//==============================================================================
-procedure I_ConfigureThreads(const AFactory: IWorkerThreadFactory);
-
-//==============================================================================
-//
-// TestActiveThreads
-//
-// It used to suspend the threads that had finished their job; the workers now
-// sleep on an event, so there is nothing to do. Kept for the callers.
-//
-//==============================================================================
-procedure TestActiveThreads;
-
-//==============================================================================
-//
-// ThreadInc
-//
-//==============================================================================
-function ThreadInc(var AValue: Integer): Integer;
-
-//==============================================================================
-//
-// ThreadSet
-//
-//==============================================================================
-function ThreadSet(var AValue: Integer; const ANewValue: Integer): Integer;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -128,26 +94,6 @@ uses
 
 var
   threadfactory: IWorkerThreadFactory = nil;
-
-procedure I_ConfigureThreads(const AFactory: IWorkerThreadFactory);
-begin
-  TThreadRoutines.I_ConfigureThreads(AFactory);
-end;
-
-procedure TestActiveThreads;
-begin
-  TThreadRoutines.TestActiveThreads;
-end;
-
-function ThreadInc(var AValue: Integer): Integer;
-begin
-  Result := TThreadRoutines.ThreadInc(AValue);
-end;
-
-function ThreadSet(var AValue: Integer; const ANewValue: Integer): Integer;
-begin
-  Result := TThreadRoutines.ThreadSet(AValue, ANewValue);
-end;
 
 //==============================================================================
 //

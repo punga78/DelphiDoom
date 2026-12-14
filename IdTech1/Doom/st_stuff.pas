@@ -1150,7 +1150,7 @@ begin
 
       // First check if we have a mapinfo entry for the requested level.
       // If this is present the remaining checks should be skipped.
-      entry := G_LookupMapinfo(epsd, map);
+      entry := TGameRoutines.G_LookupMapinfo(epsd, map);
       if entry <> nil then
         if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
         begin
@@ -1556,7 +1556,7 @@ begin
     I_SetPalette(pal);
     V_SetPalette(pal);
 {$ELSE}
-    IV_SetPalette(pal);
+    TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
     Z_ChangeTag(p, PU_CACHE);
   end;
@@ -1743,7 +1743,7 @@ begin
       // Otherwise, update as little as possible
       else
         TStatusBarLocalRoutines.ST_DiffDraw;
-      V_StatusBarStretch;
+      TVideoRoutines.V_StatusBarStretch;
     end;
   end
   else
@@ -2141,7 +2141,7 @@ begin
   I_SetPalette(pal);
   V_SetPalette(pal);
 {$ELSE}
-  IV_SetPalette(pal);
+  TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
   Z_ChangeTag(pal, PU_CACHE);
 

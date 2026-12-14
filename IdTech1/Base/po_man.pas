@@ -337,11 +337,11 @@ begin
         poly.specialdata := nil;
       end;
 {$IFDEF HEXEN}
-      S_StopSequence(Pmobj_t(@poly.startSpot));
+      TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@poly.startSpot));
 {$ELSE}
       TSoundRoutines.S_StopSound(@poly.startSpot);
 {$ENDIF}
-      P_PolyobjFinished(poly.tag);
+      TAcsScriptRoutines.P_PolyobjFinished(poly.tag);
       TTickRoutines.P_RemoveThinker(@pe.thinker);
     end;
     if pe.dist < absSpeed then
@@ -471,11 +471,11 @@ begin
         poly.specialdata := nil;
       end;
 {$IFDEF HEXEN}
-      S_StopSequence(Pmobj_t(@poly.startSpot));
+      TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@poly.startSpot));
 {$ELSE}
       TSoundRoutines.S_StopSound(@poly.startSpot);
 {$ENDIF}
-      P_PolyobjFinished(poly.tag);
+      TAcsScriptRoutines.P_PolyobjFinished(poly.tag);
       TTickRoutines.P_RemoveThinker(@pe.thinker);
     end;
     if pe.dist < absSpeed then
@@ -605,7 +605,7 @@ begin
           begin
             poly := TPolyobjLocalRoutines.GetPolyobj(pd.polyobj);
 {$IFDEF HEXEN}
-            S_StopSequence(Pmobj_t(@poly.startSpot));
+            TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@poly.startSpot));
 {$ELSE}
             TSoundRoutines.S_StopSound(@poly.startSpot);
 {$ENDIF}
@@ -622,7 +622,7 @@ begin
             begin
               if poly.specialdata = pd then
                 poly.specialdata := nil;
-              P_PolyobjFinished(poly.tag);
+              TAcsScriptRoutines.P_PolyobjFinished(poly.tag);
               TTickRoutines.P_RemoveThinker(@pd.thinker);
             end;
           end;
@@ -663,7 +663,7 @@ begin
           begin
             poly := TPolyobjLocalRoutines.GetPolyobj(pd.polyobj);
 {$IFDEF HEXEN}
-            S_StopSequence(Pmobj_t(@poly.startSpot));
+            TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@poly.startSpot));
 {$ELSE}
             TSoundRoutines.S_StopSound(@poly.startSpot);
 {$ENDIF}
@@ -678,7 +678,7 @@ begin
             begin
               if poly.specialdata = pd then
                 poly.specialdata := nil;
-              P_PolyobjFinished(poly.tag);
+              TAcsScriptRoutines.P_PolyobjFinished(poly.tag);
               TTickRoutines.P_RemoveThinker(@pd.thinker);
             end;
           end;

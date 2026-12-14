@@ -155,12 +155,12 @@ procedure TEngineGlLevelPreprocessor.PreprocessSectors(const ACarver: IGlFlatCar
 var
   LSectorClosed: PBooleanArray;
 begin
-  LSectorClosed := Z_Malloc2(numsectors * SizeOf(Boolean), PU_LEVEL, nil);
+  LSectorClosed := TZoneRoutines.Z_Malloc2(numsectors * SizeOf(Boolean), PU_LEVEL, nil);
   if LSectorClosed = nil then
     I_Error('gld_PreprocessSectors(): Not enough memory for array sectorclosed');
   ZeroMemory(LSectorClosed, SizeOf(Boolean) * numsectors);
 
-  sectorloops := Z_Malloc2(numsectors * SizeOf(GLSector), PU_LEVEL, nil);
+  sectorloops := TZoneRoutines.Z_Malloc2(numsectors * SizeOf(GLSector), PU_LEVEL, nil);
   if sectorloops = nil then
     I_Error('gld_PreprocessSectors(): Not enough memory for array sectorloops');
   ZeroMemory(sectorloops, numsectors * SizeOf(GLSector));

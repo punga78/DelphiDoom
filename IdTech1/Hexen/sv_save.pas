@@ -44,52 +44,10 @@ uses
 
 //==============================================================================
 //
-// SV_Init
-//
-//==============================================================================
-procedure SV_Init;
-
-//==============================================================================
-//
-// SV_InitBaseSlot
-//
-//==============================================================================
-procedure SV_InitBaseSlot;
-
-//==============================================================================
-//
-// SV_ClearRebornSlot
-//
-//==============================================================================
-procedure SV_ClearRebornSlot;
-
-//==============================================================================
-//
-// SV_RebornSlotAvailable
-//
-//==============================================================================
-function SV_RebornSlotAvailable: boolean;
-
-//==============================================================================
-//
-// SV_MapTeleport
-//
-//==============================================================================
-procedure SV_MapTeleport(AMap: integer; APosition: integer);
-
-//==============================================================================
-//
 // SV_LoadGame
 //
 //==============================================================================
 procedure SV_LoadGame(ASlot: integer);
-
-//==============================================================================
-//
-// SV_GetRebornSlot
-//
-//==============================================================================
-function SV_GetRebornSlot: integer;
 
 //==============================================================================
 //
@@ -112,34 +70,6 @@ var
   SAVEGAMEMAPDD: string = '%s\hexdd%d%s.hxs';
   SAVEGLOBALSNAMEDD: string = '%s\HEXDD%d00.HXW';
   SAVEPATH: string = 'HEXNDATA';
-
-//==============================================================================
-//
-// SV_GetSaveGameName
-//
-//==============================================================================
-function SV_GetSaveGameName(const ASlot: integer): string;
-
-//==============================================================================
-//
-// SV_GetSaveGameDescription
-//
-//==============================================================================
-function SV_GetSaveGameDescription(const ASlot: integer): string;
-
-//==============================================================================
-//
-// SV_UpdateRebornSlot
-//
-//==============================================================================
-procedure SV_UpdateRebornSlot;
-
-//==============================================================================
-//
-// SV_SaveGame
-//
-//==============================================================================
-procedure SV_SaveGame(ASlot: integer; const ADescription: string);
 
 //==============================================================================
 //
@@ -384,39 +314,9 @@ type
 const
   SVNUMTHINKINFO = 13;
 
-procedure SV_Init;
-begin
-  THexenSaveRoutines.SV_Init;
-end;
-
-procedure SV_InitBaseSlot;
-begin
-  THexenSaveRoutines.SV_InitBaseSlot;
-end;
-
-procedure SV_ClearRebornSlot;
-begin
-  THexenSaveRoutines.SV_ClearRebornSlot;
-end;
-
-function SV_RebornSlotAvailable: boolean;
-begin
-  Result := THexenSaveRoutines.SV_RebornSlotAvailable;
-end;
-
-procedure SV_MapTeleport(AMap: integer; APosition: integer);
-begin
-  THexenSaveRoutines.SV_MapTeleport(AMap, APosition);
-end;
-
 procedure SV_LoadGame(ASlot: integer);
 begin
   THexenSaveRoutines.SV_LoadGame(ASlot);
-end;
-
-function SV_GetRebornSlot: integer;
-begin
-  Result := THexenSaveRoutines.SV_GetRebornSlot;
 end;
 
 procedure P_ArchiveScreenShot;
@@ -427,26 +327,6 @@ end;
 procedure P_UnArchiveScreenShot;
 begin
   THexenSaveRoutines.P_UnArchiveScreenShot;
-end;
-
-function SV_GetSaveGameName(const ASlot: integer): string;
-begin
-  Result := THexenSaveRoutines.SV_GetSaveGameName(ASlot);
-end;
-
-function SV_GetSaveGameDescription(const ASlot: integer): string;
-begin
-  Result := THexenSaveRoutines.SV_GetSaveGameDescription(ASlot);
-end;
-
-procedure SV_UpdateRebornSlot;
-begin
-  THexenSaveRoutines.SV_UpdateRebornSlot;
-end;
-
-procedure SV_SaveGame(ASlot: integer; const ADescription: string);
-begin
-  THexenSaveRoutines.SV_SaveGame(ASlot, ADescription);
 end;
 
 procedure SV_ConfigureFiles(const AFiles: IEngineFiles);
@@ -727,9 +607,9 @@ var
   LDisk: pointer;
   LSize: integer;
 begin
-  LSize := P_RecordDiskSize(ATyp);
+  LSize := TSerializer.P_RecordDiskSize(ATyp);
   LDisk := malloc(LSize);
-  P_PackRecord(ATyp, ARec, LDisk);
+  TSerializer.P_PackRecord(ATyp, ARec, LDisk);
   SavingFP.Write(LDisk^, LSize);
   memfree(LDisk, LSize);
 end;
@@ -1235,7 +1115,7 @@ begin
     if LOADVERSION <= VERSION141 then
     begin
       TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
-      P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t141));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t141));
       TGameSession.Players[LI].laddertics := 0;
       TGameSession.Players[LI].viewbob := TGameSession.Players[LI].bob;
       TGameSession.Players[LI].slopetics := 0; // JVAL: Slopes
@@ -1247,12 +1127,12 @@ begin
       Pticcmd_t202(@TGameSession.Players[LI].cmd)^ := TGameSession.Players[LI].cmd202;
       TGameSession.Players[LI].cmd.lookupdown16 := (TGameSession.Players[LI].cmd.lookfly and 15) * 256;
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(player_t141)));
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t141)));
     end
     else if LOADVERSION <= VERSION142 then
     begin
       TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
-      P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t142));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t142));
       if TGameSession.Players[LI].quaketics > 0 then
         TGameSession.Players[LI].quakeintensity := FRACUNIT
       else
@@ -1261,35 +1141,35 @@ begin
       Pticcmd_t202(@TGameSession.Players[LI].cmd)^ := TGameSession.Players[LI].cmd202;
       TGameSession.Players[LI].cmd.lookupdown16 := (TGameSession.Players[LI].cmd.lookfly and 15) * 256;
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(player_t142)));
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t142)));
     end
     else if LOADVERSION <= VERSION205 then
     begin
       TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
-      P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t205));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t205));
       if TGameSession.Players[LI].quaketics > 0 then
         TGameSession.Players[LI].quakeintensity := FRACUNIT
       else
         TGameSession.Players[LI].quakeintensity := 0;
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(player_t205)));
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t205)));
     end
     else if LOADVERSION <= VERSION206 then
     begin
       TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
-      P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t206));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t206));
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(player_t206)));
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t206)));
     end
     else
     begin
-      P_UnpackRecord(TypeInfo(player_t), saveptr, @TGameSession.Players[LI]);
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(player_t)));
+      TSerializer.P_UnpackRecord(TypeInfo(player_t), saveptr, @TGameSession.Players[LI]);
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t)));
     end;
     if LOADVERSION >= VERSION207 then
     begin
-      P_UnpackRecord(TypeInfo(playertracehistory_t), saveptr, @playerhistory[LI]);
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(playertracehistory_t)));
+      TSerializer.P_UnpackRecord(TypeInfo(playertracehistory_t), saveptr, @playerhistory[LI]);
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(playertracehistory_t)));
     end;
     TGameSession.Players[LI].mo := nil; // Will be set when unarc thinker
     TInterRoutines.P_ClearMessage(@TGameSession.Players[LI]);
@@ -1789,8 +1669,8 @@ begin
       TDelphiRoutines.incp(saveptr, MobjSerializer.LoadFromMem(saveptr, LMobj, $FFFF))
     else if LOADVERSION = VERSION140 then
     begin
-      P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t140));
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t140)));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t140));
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t140)));
       LMobj.prevx := LMobj.x;
       LMobj.prevy := LMobj.y;
       LMobj.prevz := LMobj.z;
@@ -1841,8 +1721,8 @@ begin
     end
     else if LOADVERSION = VERSION141 then
     begin
-      P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t141));
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t141)));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t141));
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t141)));
 
       LMobj.dropitem := 0;
 
@@ -1882,8 +1762,8 @@ begin
     end
     else if LOADVERSION <= VERSION204 then
     begin
-      P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t204));
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t204)));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t204));
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t204)));
 
       LMobj.lightvalidcount := 0;
       LMobj.scale := FRACUNIT;
@@ -1921,8 +1801,8 @@ begin
     end
     else if LOADVERSION <= VERSION205 then
     begin
-      P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t205));
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t205)));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t205));
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t205)));
 
       LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
       LMobj.master := nil;
@@ -1950,8 +1830,8 @@ begin
     end
     else if LOADVERSION <= VERSION206 then
     begin
-      P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t206));
-      TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobj_t206)));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t206));
+      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t206)));
 
       // version 207
       LMobj.painchance := mobjinfo[Ord(LMobj._type)].painchance;
@@ -1985,8 +1865,8 @@ begin
     begin
       LMobj.customparams := nil;
       repeat
-        P_UnpackRecord(TypeInfo(mobjcustomparam_t), saveptr, @LParm);
-        TDelphiRoutines.incp(saveptr, P_RecordDiskSize(TypeInfo(mobjcustomparam_t)));
+        TSerializer.P_UnpackRecord(TypeInfo(mobjcustomparam_t), saveptr, @LParm);
+        TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobjcustomparam_t)));
         TMobjParamRoutines.P_SetMobjCustomParam(LMobj, LParm.name, LParm.value);
       until not Assigned(LParm.next);
     end;
@@ -2063,7 +1943,7 @@ begin
       if thinkClass_t(LTClass) = LInfo.tClass then
       begin
         LThinker := Z_Malloc(LInfo.size, PU_LEVEL, nil);
-        P_GetRecord(saveptr, LInfo.typ, LThinker);
+        TSerializer.P_GetRecord(saveptr, LInfo.typ, LThinker);
         LThinker._function.acp1 := @LInfo.thinkerFunc.acp1;
         if Assigned(LInfo.restoreFunc) then
           LInfo.restoreFunc(LThinker);
@@ -2129,7 +2009,7 @@ var
 begin
   LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
 
-  PS_MapScriptSaveToFile(LFname);
+  TScriptMainRoutines.PS_MapScriptSaveToFile(LFname);
   LSz := fsize(LFname);
   StreamOutLong(LSz);
   LPp := malloc(LSz);
@@ -2139,7 +2019,7 @@ begin
   finally
     Free;
   end;
-  fdelete(LFname);
+  TDelphiRoutines.fdelete(LFname);
   StreamOutBuffer(LPp, LSz);
   memfree(LPp, LSz);
 end;
@@ -2167,8 +2047,8 @@ begin
   finally
     Free;
   end;
-  PS_MapScriptLoadFromFile(LFname);
-  fdelete(LFname);
+  TScriptMainRoutines.PS_MapScriptLoadFromFile(LFname);
+  TDelphiRoutines.fdelete(LFname);
   TDelphiRoutines.incp(Pointer(saveptr), LSz);
 end;
 
@@ -2214,12 +2094,12 @@ var
   LMapvars_buffer: TAcsMapVariables;
 begin
   StreamOutLong(ASEG_SCRIPTS);
-  for LI := 0 to P_ACSMachine.ScriptCount - 1 do
+  for LI := 0 to TAcsScriptRoutines.P_ACSMachine.ScriptCount - 1 do
   begin
-    StreamOutByte(Ord(P_ACSMachine.ScriptState[LI]));
-    StreamOutWord(P_ACSMachine.ScriptWaitValue[LI]);
+    StreamOutByte(Ord(TAcsScriptRoutines.P_ACSMachine.ScriptState[LI]));
+    StreamOutWord(TAcsScriptRoutines.P_ACSMachine.ScriptWaitValue[LI]);
   end;
-  LMapvars_buffer := P_ACSMachine.MapVariables;
+  LMapvars_buffer := TAcsScriptRoutines.P_ACSMachine.MapVariables;
   StreamOutBuffer(@LMapvars_buffer, SizeOf(LMapvars_buffer));
   SV_ArchiveGlobalVariables(mapvars);
   SV_ArchivePSMapScript;
@@ -2237,14 +2117,14 @@ var
   LMapvars_buffer: TAcsMapVariables;
 begin
   AssertSegment(ASEG_SCRIPTS);
-  for LI := 0 to P_ACSMachine.ScriptCount - 1 do
+  for LI := 0 to TAcsScriptRoutines.P_ACSMachine.ScriptCount - 1 do
   begin
-    P_ACSMachine.ScriptState[LI] := TAcsScriptState(GET_BYTE);
-    P_ACSMachine.ScriptWaitValue[LI] := GET_WORD;
+    TAcsScriptRoutines.P_ACSMachine.ScriptState[LI] := TAcsScriptState(GET_BYTE);
+    TAcsScriptRoutines.P_ACSMachine.ScriptWaitValue[LI] := GET_WORD;
   end;
   TDelphiRoutines.memcpy(@LMapvars_buffer, saveptr, SizeOf(LMapvars_buffer));
   TDelphiRoutines.incp(saveptr, SizeOf(LMapvars_buffer));
-  P_ACSMachine.MapVariables := LMapvars_buffer;
+  TAcsScriptRoutines.P_ACSMachine.MapVariables := LMapvars_buffer;
   SV_UnArchiveGlobalVariables(mapvars);
   SV_UnArchivePSMapScript;
   SV_UnArchiveOverlay;
@@ -2327,7 +2207,7 @@ begin
     StreamOutLong(LNode.sequence);
     StreamOutLong(LNode.delayTics);
     StreamOutLong(LNode.volume);
-    StreamOutLong(S_GetSequenceOffset(LNode.sequence, LNode.sequencePtr));
+    StreamOutLong(TSoundSequenceRoutines.S_GetSequenceOffset(LNode.sequence, LNode.sequencePtr));
     StreamOutLong(LNode.currentSoundID);
     // not a for: with no polyobj the loop did not run and i was left with what the register had, so the
     // sound was saved as the one of a polyobj with a number at random (and the saved game did not load)
@@ -2413,7 +2293,7 @@ begin
       LSndMobj := Pmobj_t(@polyobjs[LSecNum].startSpot);
     end;
     S_StartSequence(LSndMobj, LSequence);
-    S_ChangeNodeData(LStarted, LSeqOffset, LDelayTics, LVolume, LSoundID);
+    TSoundSequenceRoutines.S_ChangeNodeData(LStarted, LSeqOffset, LDelayTics, LVolume, LSoundID);
     inc(LStarted);
   end;
 end;
@@ -2486,14 +2366,14 @@ begin
   begin
     sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, ASlot, IntToStrZFill(2, LI)]);
     LFileName := M_SaveFileName(LFileName);
-    fdelete(LFileName);
+    TDelphiRoutines.fdelete(LFileName);
   end;
   sprintf(LFileName, _SAVEGAMENAME, [SAVEPATH, ASlot]);
   LFileName := M_SaveFileName(LFileName);
-  fdelete(LFileName);
+  TDelphiRoutines.fdelete(LFileName);
   sprintf(LFileName, _SAVEGLOBALSNAME, [SAVEPATH, ASlot]);
   LFileName := M_SaveFileName(LFileName);
-  fdelete(LFileName);
+  TDelphiRoutines.fdelete(LFileName);
 end;
 
 //==============================================================================
@@ -2612,8 +2492,8 @@ begin
   THexenSaveRoutines.StreamOutByte(Ord(TGameSession.GameSkill));
 
   // Write global script info
-  LWorldvars_buffer := P_ACSMachine.WorldVariables;
-  LAcsstore_buffer := P_ACSMachine.Store;
+  LWorldvars_buffer := TAcsScriptRoutines.P_ACSMachine.WorldVariables;
+  LAcsstore_buffer := TAcsScriptRoutines.P_ACSMachine.Store;
   THexenSaveRoutines.StreamOutBuffer(@LWorldvars_buffer, SizeOf(LWorldvars_buffer));
   THexenSaveRoutines.StreamOutBuffer(@LAcsstore_buffer, SizeOf(LAcsstore_buffer));
 
@@ -2763,8 +2643,8 @@ begin
   TDelphiRoutines.incp(saveptr, SizeOf(LWorldvars_buffer));
   TDelphiRoutines.memcpy(@LAcsstore_buffer, saveptr, SizeOf(LAcsstore_buffer));
   TDelphiRoutines.incp(saveptr, SizeOf(LAcsstore_buffer));
-  P_ACSMachine.WorldVariables := LWorldvars_buffer;
-  P_ACSMachine.Store := LAcsstore_buffer;
+  TAcsScriptRoutines.P_ACSMachine.WorldVariables := LWorldvars_buffer;
+  TAcsScriptRoutines.P_ACSMachine.Store := LAcsstore_buffer;
 
   // Read the player structures
   THexenSaveRoutines.UnarchivePlayers;
@@ -2846,7 +2726,7 @@ begin
 
   if TGameSession.DeathMatch = 0 then
   begin
-    if P_GetMapCluster(TGameSession.GameMap) = P_GetMapCluster(AMap) then
+    if TMapInfoRoutines.P_GetMapCluster(TGameSession.GameMap) = TMapInfoRoutines.P_GetMapCluster(AMap) then
     begin // Same cluster - save map without saving player mobjs
       THexenSaveRoutines.SV_SaveMap(false);
     end
@@ -2988,7 +2868,7 @@ begin
   // Launch waiting scripts
   if TGameSession.DeathMatch = 0 then
   begin
-    P_CheckACSStore;
+    TAcsScriptRoutines.P_CheckACSStore;
   end;
 
   // For single play, save immediately into the reborn slot

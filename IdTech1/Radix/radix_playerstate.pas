@@ -121,14 +121,6 @@ var
 //==============================================================================
 function RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t;
 
-//==============================================================================
-//
-// RX_ResetPlayerState
-// The Radix part of a player that is born again (G_PlayerReborn of Rad-X)
-//
-//==============================================================================
-procedure RX_ResetPlayerState(const AP: Pplayer_t);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -153,11 +145,6 @@ uses
 function RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t;
 begin
   Result := TRadixPlayerStateRoutines.RX_PlayerState(AP);
-end;
-
-procedure RX_ResetPlayerState(const AP: Pplayer_t);
-begin
-  TRadixPlayerStateRoutines.RX_ResetPlayerState(AP);
 end;
 
 //==============================================================================

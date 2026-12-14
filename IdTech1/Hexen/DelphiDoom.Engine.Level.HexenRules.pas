@@ -99,16 +99,16 @@ end;
 
 procedure THexenLevelRules.InitializeData;
 begin
-  P_InitMapInfo;
+  TMapInfoRoutines.P_InitMapInfo;
   TSwitchRoutines.P_InitSwitchList;
-  P_InitAnimations;
+  THexenAnimationRoutines.P_InitAnimations;
   P_InitFTAnims; // Init flat and texture animations
   TSpecRoutines.P_InitLava;
 end;
 
 procedure THexenLevelRules.ShutDownData;
 begin
-  P_ShutDownAnimations;
+  THexenAnimationRoutines.P_ShutDownAnimations;
 end;
 
 function THexenLevelRules.TracesSteps: Boolean;
@@ -124,7 +124,7 @@ end;
 procedure THexenLevelRules.PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
 begin
   printf(#13#10'-----------------------'#13#10);
-  printf('Loading %s (%s)'#13#10, [ALumpName, P_GetMapDescName(AMap)]);
+  printf('Loading %s (%s)'#13#10, [ALumpName, TMapInfoRoutines.P_GetMapDescName(AMap)]);
 end;
 
 procedure THexenLevelRules.ResetStatistics;
@@ -192,7 +192,7 @@ end;
 
 procedure THexenLevelRules.AfterSpecials;
 begin
-  R_ChangeColormap(TWadRoutines.W_GetNameForNum(P_GetMapFadeTable(TGameSession.GameMap)));
+  TRendererData.R_ChangeColormap(TWadRoutines.W_GetNameForNum(TMapInfoRoutines.P_GetMapFadeTable(TGameSession.GameMap)));
 end;
 
 procedure THexenLevelRules.AfterLevel;
@@ -200,7 +200,7 @@ begin
   // Check if the level is a lightning level
   P_InitLightning;
   TSoundRoutines.S_StopAllSounds;
-  S_StopAllSequences;
+  TSoundSequenceRoutines.S_StopAllSequences;
 end;
 
 procedure THexenLevelRules.InitializeSector(ASector: Psector_t);

@@ -776,7 +776,7 @@ var
 begin
   printf('W_RuntimeLoad(): adding %s'#13#10, [fname]);
 
-  strupperproc(fname);
+  TDelphiRoutines.strupperproc(fname);
 
   if origin = F_ORIGIN_WAD then
     if not fexists(fname) then
@@ -850,7 +850,7 @@ begin
 
       // The blocks of the zone that are used by the lumps follow the table if it moved
       if @lumpcache[0] <> oldcache then
-        Z_MoveUsers(oldcache, numlumps * SizeOf(pointer), @lumpcache[0]);
+        TZoneRoutines.Z_MoveUsers(oldcache, numlumps * SizeOf(pointer), @lumpcache[0]);
     end;
 
     start := numlumps;

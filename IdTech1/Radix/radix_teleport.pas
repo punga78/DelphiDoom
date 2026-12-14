@@ -19,15 +19,6 @@ interface
 uses
   p_mobj_h;
 
-//==============================================================================
-//
-// RX_SpawnTeleportForceField
-// The cloud of sparks around a craft that an action of the level teleports.
-// Nothing without the actor MT_TELEPORTFORCEFIELD
-//
-//==============================================================================
-procedure RX_SpawnTeleportForceField(const AMo: Pmobj_t);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -58,11 +49,6 @@ const
 
 var
   radixteleportforcefield_id: integer = -1;
-
-procedure RX_SpawnTeleportForceField(const AMo: Pmobj_t);
-begin
-  TRadixTeleportRoutines.RX_SpawnTeleportForceField(AMo);
-end;
 
 //==============================================================================
 //
@@ -101,7 +87,7 @@ begin
         LTt.momz := AMo.momz + TEngineRandomRoutines.Sys_Random * 1024;
     end;
 
-  RX_AmbientSound(AMo.x, AMo.y, 'radix/SndTelePort');
+  TRadixCodePointersRoutines.RX_AmbientSound(AMo.x, AMo.y, 'radix/SndTelePort');
 end;
 
 end.

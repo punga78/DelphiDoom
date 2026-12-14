@@ -37,35 +37,6 @@ uses
   d_delphi,
   DelphiDoom.Imaging.Intf;
 
-//==============================================================================
-//
-// R_ConfigureFixedColumn
-// The builder of fixed columns of Framework\Imaging, given by the composition root
-//
-//==============================================================================
-procedure R_ConfigureFixedColumn(const ABuilder: IImagingFixedColumnBuilder);
-
-//==============================================================================
-//
-// R_InitFixedColumn
-//
-//==============================================================================
-procedure R_InitFixedColumn;
-
-//==============================================================================
-//
-// R_EnableFixedColumn
-//
-//==============================================================================
-procedure R_EnableFixedColumn;
-
-//==============================================================================
-//
-// R_DisableFixedColumn
-//
-//==============================================================================
-procedure R_DisableFixedColumn;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -117,26 +88,6 @@ var
   fixedcolumns: array[0..FIXEDCOLUMNSIZE - 1] of Pfixedcolumnitem_t;
   fix_col_enabled: boolean = true;
   fixed_builder: IImagingFixedColumnBuilder = nil;
-
-procedure R_ConfigureFixedColumn(const ABuilder: IImagingFixedColumnBuilder);
-begin
-  TRendererFixedColumns.R_ConfigureFixedColumn(ABuilder);
-end;
-
-procedure R_InitFixedColumn;
-begin
-  TRendererFixedColumns.R_InitFixedColumn;
-end;
-
-procedure R_EnableFixedColumn;
-begin
-  TRendererFixedColumns.R_EnableFixedColumn;
-end;
-
-procedure R_DisableFixedColumn;
-begin
-  TRendererFixedColumns.R_DisableFixedColumn;
-end;
 
 //==============================================================================
 //

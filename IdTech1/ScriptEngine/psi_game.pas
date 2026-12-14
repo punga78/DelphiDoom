@@ -62,20 +62,6 @@ procedure PS_ConfigureMobjFunctions(const AMobjInfo: IScriptMobjInfo;
 
 //==============================================================================
 //
-// PS_MobjInfo
-//
-//==============================================================================
-function PS_MobjInfo: IScriptMobjInfo;
-
-//==============================================================================
-//
-// PS_Players
-//
-//==============================================================================
-function PS_Players: IScriptPlayers;
-
-//==============================================================================
-//
 // PS_ConfigureWorldFunctions
 // The classes of the vertex, side, line and sector functions (the properties
 // of the classes of the scripts call them)
@@ -84,34 +70,6 @@ function PS_Players: IScriptPlayers;
 procedure PS_ConfigureWorldFunctions(const AVertices: IScriptVertices;
   const ASides: IScriptSides; const ALines: IScriptLines;
   const ASectors: IScriptSectors);
-
-//==============================================================================
-//
-// PS_Vertices
-//
-//==============================================================================
-function PS_Vertices: IScriptVertices;
-
-//==============================================================================
-//
-// PS_Sides
-//
-//==============================================================================
-function PS_Sides: IScriptSides;
-
-//==============================================================================
-//
-// PS_Lines
-//
-//==============================================================================
-function PS_Lines: IScriptLines;
-
-//==============================================================================
-//
-// PS_Sectors
-//
-//==============================================================================
-function PS_Sectors: IScriptSectors;
 
 //==============================================================================
 //
@@ -126,26 +84,12 @@ procedure PS_ConfigureActorFunctions(const AActors: IScriptActors;
 
 //==============================================================================
 //
-// PS_Actors
-//
-//==============================================================================
-function PS_Actors: IScriptActors;
-
-//==============================================================================
-//
 // PS_ActorContext
 //
 //==============================================================================
 function PS_ActorContext: IEngineScriptActorContext;
 
 // ---------------------------- ACTORS -----------------------------------------
-
-//==============================================================================
-//
-// PS_KeyFromMobj
-//
-//==============================================================================
-function PS_KeyFromMobj(const AActor: Pmobj_t): LongWord;
 
 type
   TActorArray = array of LongWord;
@@ -186,34 +130,9 @@ function PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
 
 // -------------------------- TEXTURES -----------------------------------------
 
-//==============================================================================
-//
-// _textureidfromname
-// The number of a texture by name (the texture functions of the scripts are
-// TScriptTextures, the keyboard ones TScriptKeys, the game ones TScriptGameInfo)
-//
-//==============================================================================
-function _textureidfromname(const AName: string): Integer;
-
 // ----------------------------- MOBJS -----------------------------------------
 
-//==============================================================================
-//
-// PS_GetMobjInfoFlag
-//
-//==============================================================================
-function PS_GetMobjInfoFlag(const AMobjType: Integer; const AFlag: integer): Boolean;
-
 // ---------------------- REGISTRATION -----------------------------------------
-
-//==============================================================================
-//
-// PS_DescribeGameClasses
-// The classes of the scripts of the game (Actors, Lines, Sectors...) for the
-// compiler and the interpreter
-//
-//==============================================================================
-procedure PS_DescribeGameClasses(const ACatalog: IScriptClassCatalog);
 
 //==============================================================================
 //
@@ -221,13 +140,6 @@ procedure PS_DescribeGameClasses(const ACatalog: IScriptClassCatalog);
 //
 //==============================================================================
 procedure PS_InitGameImport;
-
-//==============================================================================
-//
-// PS_ShutDownGameImport
-//
-//==============================================================================
-procedure PS_ShutDownGameImport;
 
 const
   ACTOR_INVALID = MAXKEY;
@@ -739,11 +651,6 @@ begin
   Result := ps_mobjinfo_ref;
 end;
 
-function PS_MobjInfo: IScriptMobjInfo;
-begin
-  Result := TScriptGameImports.PS_MobjInfo;
-end;
-
 //==============================================================================
 //
 // PS_Players
@@ -754,11 +661,6 @@ begin
   if not Assigned(ps_players_ref) then
     I_Error('PS_ConfigureMobjFunctions() was not called: the player functions are missing');
   Result := ps_players_ref;
-end;
-
-function PS_Players: IScriptPlayers;
-begin
-  Result := TScriptGameImports.PS_Players;
 end;
 
 //==============================================================================
@@ -795,11 +697,6 @@ begin
   Result := ps_sectors_ref;
 end;
 
-function PS_Sectors: IScriptSectors;
-begin
-  Result := TScriptGameImports.PS_Sectors;
-end;
-
 //==============================================================================
 //
 // PS_Vertices
@@ -810,11 +707,6 @@ begin
   if not Assigned(ps_vertices_ref) then
     I_Error('PS_ConfigureWorldFunctions() was not called: the vertex functions are missing');
   Result := ps_vertices_ref;
-end;
-
-function PS_Vertices: IScriptVertices;
-begin
-  Result := TScriptGameImports.PS_Vertices;
 end;
 
 //==============================================================================
@@ -829,11 +721,6 @@ begin
   Result := ps_sides_ref;
 end;
 
-function PS_Sides: IScriptSides;
-begin
-  Result := TScriptGameImports.PS_Sides;
-end;
-
 //==============================================================================
 //
 // PS_Lines
@@ -844,11 +731,6 @@ begin
   if not Assigned(ps_lines_ref) then
     I_Error('PS_ConfigureWorldFunctions() was not called: the line functions are missing');
   Result := ps_lines_ref;
-end;
-
-function PS_Lines: IScriptLines;
-begin
-  Result := TScriptGameImports.PS_Lines;
 end;
 
 //==============================================================================
@@ -879,11 +761,6 @@ begin
   if not Assigned(ps_actors_ref) then
     I_Error('PS_ConfigureActorFunctions() was not called: the actor functions are missing');
   Result := ps_actors_ref;
-end;
-
-function PS_Actors: IScriptActors;
-begin
-  Result := TScriptGameImports.PS_Actors;
 end;
 
 //==============================================================================
@@ -926,11 +803,6 @@ begin
     Result := AActor.key;
 end;
 
-function PS_KeyFromMobj(const AActor: Pmobj_t): LongWord;
-begin
-  Result := TScriptGameImports.PS_KeyFromMobj(AActor);
-end;
-
 // ------------------------ TRTLActor ------------------------------------------
 
 //==============================================================================
@@ -940,7 +812,7 @@ end;
 //==============================================================================
 procedure TRTLActor.PlaySound(const snd: string);
 begin
-  PS_Actors.ActorPlaySound(LongWord(self), snd);
+  TScriptGameImports.PS_Actors.ActorPlaySound(LongWord(self), snd);
 end;
 
 //==============================================================================
@@ -950,7 +822,7 @@ end;
 //==============================================================================
 procedure TRTLActor.Remove;
 begin
-  PS_Actors.RemoveActor(LongWord(self));
+  TScriptGameImports.PS_Actors.RemoveActor(LongWord(self));
 end;
 
 //==============================================================================
@@ -960,7 +832,7 @@ end;
 //==============================================================================
 procedure TRTLActor.SetPosition(const x, y, z: Integer);
 begin
-  PS_Actors.SetActorPosition(LongWord(self), x, y, z);
+  TScriptGameImports.PS_Actors.SetActorPosition(LongWord(self), x, y, z);
 end;
 
 // ------------------------ TRTLActors -----------------------------------------
@@ -972,7 +844,7 @@ end;
 //==============================================================================
 function TRTLActors.GetActorKey(key: LongWord): LongWord;
 begin
-  Result := PS_Actors.TActor(key);
+  Result := TScriptGameImports.PS_Actors.TActor(key);
 end;
 
 //==============================================================================
@@ -982,7 +854,7 @@ end;
 //==============================================================================
 function TRTLActors.AllActors: TActorArray;
 begin
-  Result := TActorArray(PS_Actors.AllActors);
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllActors);
 end;
 
 //==============================================================================
@@ -992,7 +864,7 @@ end;
 //==============================================================================
 function TRTLActors.AllMonstersAlive: TActorArray;
 begin
-  Result := TActorArray(PS_Actors.AllMonstersAlive);
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllMonstersAlive);
 end;
 
 //==============================================================================
@@ -1002,7 +874,7 @@ end;
 //==============================================================================
 function TRTLActors.AllMonstersDead: TActorArray;
 begin
-  Result := TActorArray(PS_Actors.AllMonstersDead);
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllMonstersDead);
 end;
 
 //==============================================================================
@@ -1012,7 +884,7 @@ end;
 //==============================================================================
 function TRTLActors.AllMonsters: TActorArray;
 begin
-  Result := TActorArray(PS_Actors.AllMonsters);
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllMonsters);
 end;
 
 //==============================================================================
@@ -1022,7 +894,7 @@ end;
 //==============================================================================
 function TRTLActors.AllMissiles: TActorArray;
 begin
-  Result := TActorArray(PS_Actors.AllMissiles);
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllMissiles);
 end;
 
 //==============================================================================
@@ -1032,7 +904,7 @@ end;
 //==============================================================================
 function TRTLActors.AllAtSector(const sec: Integer): TActorArray;
 begin
-  Result := TActorArray(PS_Actors.AllAtSector(sec));
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllAtSector(sec));
 end;
 
 //==============================================================================
@@ -1042,7 +914,7 @@ end;
 //==============================================================================
 function TRTLActors.AllAtSectorTag(const tag: Integer): TActorArray;
 begin
-  Result := TActorArray(PS_Actors.AllAtSectorTag(tag));
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllAtSectorTag(tag));
 end;
 
 //==============================================================================
@@ -1052,7 +924,7 @@ end;
 //==============================================================================
 function TRTLActors.AllEditorNumber(const dn: Integer): TActorArray;
 begin
-  Result := TActorArray(PS_Actors.AllEditorNumber(dn));
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllEditorNumber(dn));
 end;
 
 //==============================================================================
@@ -1062,7 +934,7 @@ end;
 //==============================================================================
 function TRTLActors.AllType(const typ: Integer): TActorArray;
 begin
-  Result := TActorArray(PS_Actors.AllType(typ));
+  Result := TActorArray(TScriptGameImports.PS_Actors.AllType(typ));
 end;
 
 //
@@ -2123,7 +1995,7 @@ end;
 //==============================================================================
 function TRTLVertexes.GetVertex(id: Integer): TRTLVertex;
 begin
-  if PS_Vertices.IsValidVertex(id) then
+  if TScriptGameImports.PS_Vertices.IsValidVertex(id) then
     Result := TRTLVertex(id + 1)
   else
     Result := TRTLVertex(VERTEX_INVALID);
@@ -2202,11 +2074,6 @@ begin
     Result := TEXTURE_INVALID;
 end;
 
-function _textureidfromname(const AName: string): Integer;
-begin
-  Result := TScriptGameImports._textureidfromname(AName);
-end;
-
 //==============================================================================
 //
 // TRTLSides.GetSide
@@ -2214,7 +2081,7 @@ end;
 //==============================================================================
 function TRTLSides.GetSide(id: Integer): TRTLSide;
 begin
-  if PS_Sides.IsValidSide(id) then
+  if TScriptGameImports.PS_Sides.IsValidSide(id) then
     Result := TRTLSide(id + 1)
   else
     Result := TRTLSide(SIDE_INVALID);
@@ -2492,7 +2359,7 @@ end;
 //==============================================================================
 function TRTLLines.GetLine(id: Integer): TRTLLine;
 begin
-  if PS_Lines.IsValidLine(id) then
+  if TScriptGameImports.PS_Lines.IsValidLine(id) then
     Result := TRTLLine(id + 1)
   else
     Result := TRTLLine(LINE_INVALID);
@@ -2844,7 +2711,7 @@ end;
 //==============================================================================
 procedure TRTLSector.PlaySound(const snd: string);
 begin
-  PS_Sectors.SectorPlaySound(Integer(self) - 1, snd);
+  TScriptGameImports.PS_Sectors.SectorPlaySound(Integer(self) - 1, snd);
 end;
 
 //==============================================================================
@@ -2854,7 +2721,7 @@ end;
 //==============================================================================
 procedure TRTLSector.MoveZ(const dz: Integer);
 begin
-  PS_Sectors.SectorMoveZ(Integer(self) - 1, dz);
+  TScriptGameImports.PS_Sectors.SectorMoveZ(Integer(self) - 1, dz);
 end;
 
 //==============================================================================
@@ -2864,7 +2731,7 @@ end;
 //==============================================================================
 procedure TRTLSector.SetFloorSlope(const x1, y1, z1: Integer; const x2, y2, z2: Integer; const x3, y3, z3: Integer);
 begin
-  PS_Sectors.SetSectorFloorSlope(Integer(self) - 1, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+  TScriptGameImports.PS_Sectors.SetSectorFloorSlope(Integer(self) - 1, x1, y1, z1, x2, y2, z2, x3, y3, z3);
 end;
 
 //==============================================================================
@@ -2874,7 +2741,7 @@ end;
 //==============================================================================
 procedure TRTLSector.SetCeilingSlope(const x1, y1, z1: Integer; const x2, y2, z2: Integer; const x3, y3, z3: Integer);
 begin
-  PS_Sectors.SetSectorCeilingSlope(Integer(self) - 1, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+  TScriptGameImports.PS_Sectors.SetSectorCeilingSlope(Integer(self) - 1, x1, y1, z1, x2, y2, z2, x3, y3, z3);
 end;
 
 // ---------------------- TRTLSectors ------------------------------------------
@@ -3570,11 +3437,6 @@ begin
   end;
 
   Result := LFlagResult.flags^ and LFlagResult.flag <> 0;
-end;
-
-function PS_GetMobjInfoFlag(const AMobjType: Integer; const AFlag: integer): Boolean;
-begin
-  Result := TScriptGameImports.PS_GetMobjInfoFlag(AMobjType, AFlag);
 end;
 
 // --------------------- TRTLMobjInfo ------------------------------------------
@@ -4605,11 +4467,6 @@ begin
     end);
 end;
 
-procedure PS_DescribeGameClasses(const ACatalog: IScriptClassCatalog);
-begin
-  TScriptGameImports.PS_DescribeGameClasses(ACatalog);
-end;
-
 //==============================================================================
 //
 // PS_InitGameImport
@@ -4643,11 +4500,6 @@ begin
   rtllines.Free;
   rtlsectors.Free;
   rtlmobjinfo.Free;
-end;
-
-procedure PS_ShutDownGameImport;
-begin
-  TScriptGameImports.PS_ShutDownGameImport;
 end;
 
 end.

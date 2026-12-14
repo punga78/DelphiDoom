@@ -499,7 +499,7 @@ begin
 {$IF DEFINED(HERETIC)}
   result := mapnames[(TGameSession.GameEpisode - 1) * 9 + TGameSession.GameMap - 1];
 {$ELSEIF DEFINED(HEXEN)}
-  result := P_GetMapDescName(TGameSession.GameMap);
+  result := TMapInfoRoutines.P_GetMapDescName(TGameSession.GameMap);
 {$ELSEIF DEFINED(STRIFE)}
   result := mapnames[TGameSession.GameMap - 1];
 {$ELSE}
@@ -749,7 +749,7 @@ begin
 {$ELSEIF DEFINED(RADIX)}
     // the small font of RADIX.DAT; a character it does not have is the empty sprite
     buffer := 'FNTA';
-    hu_font[i] := TWadRoutines.W_CacheLumpNum(RX_FontLumpNum(buffer, j), PU_STATIC);
+    hu_font[i] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_FontLumpNum(buffer, j), PU_STATIC);
     inc(j);
 {$ELSE}
     buffer := 'STCFN' + IntToStrZfill(3, j);
@@ -765,7 +765,7 @@ begin
 {$ENDIF}
 {$IFDEF RADIX}
 
-  RX_InitFonts;
+  TRadixFontsRoutines.RX_InitFonts;
 {$ENDIF}
 
 

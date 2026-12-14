@@ -3244,7 +3244,7 @@ begin
 
   for i := 0 to MAXPLAYERS - 1 do
   begin
-    P_GiveItemToPlayer(@TGameSession.Players[i], Ord(SPR_TOKN), MT_TOKEN_QUEST13);
+    TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[i], Ord(SPR_TOKN), MT_TOKEN_QUEST13);
     TGameSession.Players[i]._message := ShortString(msg);
   end;
 end;
@@ -3267,9 +3267,9 @@ begin
 
   for i := 0 to MAXPLAYERS - 1 do
   begin
-    P_GiveItemToPlayer(@TGameSession.Players[i], Ord(SPR_TOKN), MT_TOKEN_QUEST25);
-    P_GiveItemToPlayer(@TGameSession.Players[i], Ord(SPR_TOKN), MT_TOKEN_STAMINA);
-    P_GiveItemToPlayer(@TGameSession.Players[i], Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
+    TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[i], Ord(SPR_TOKN), MT_TOKEN_QUEST25);
+    TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[i], Ord(SPR_TOKN), MT_TOKEN_STAMINA);
+    TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[i], Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
     TGameSession.Players[i]._message := ShortString(msg);
   end;
 end;
@@ -3631,15 +3631,15 @@ begin
 
     Ord(MT_SPECTRE_A):
       begin
-        P_GiveVoiceObjective('VOC95', 'LOG95', 0);
+        TDialogRoutines.P_GiveVoiceObjective('VOC95', 'LOG95', 0);
         junk.tag := 999;
         TFloorRoutines.EV_DoFloor(@junk, lowerFloorToLowest);
       end;
 
     Ord(MT_SPECTRE_B):
       begin
-        P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_BISHOP);
-        P_GiveVoiceObjective('VOC74', 'LOG74', 0);
+        TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_BISHOP);
+        TDialogRoutines.P_GiveVoiceObjective('VOC74', 'LOG74', 0);
       end;
 
     Ord(MT_SPECTRE_C):
@@ -3666,11 +3666,11 @@ begin
           end;
           th := th.next;
         end;
-        P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_ORACLE);
+        TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_ORACLE);
 
         // Bishop is dead? - verify.
         if TGameSession.Players[0].questflags and QF_QUEST21 <> 0 then
-          P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_QUEST22);
+          TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_QUEST22);
 
         // Macil is dead?
         if TGameSession.Players[0].questflags and QF_QUEST24 <> 0 then
@@ -3679,13 +3679,13 @@ begin
           if TGameSession.Players[0].questflags and QF_QUEST26 <> 0 then
           begin
             // We wield the complete sigil, blahblah
-            P_GiveVoiceObjective('VOC85', 'LOG85', 0);
+            TDialogRoutines.P_GiveVoiceObjective('VOC85', 'LOG85', 0);
           end;
         end
         else
         begin
           // So much for prognostication!
-          P_GiveVoiceObjective('VOC87', 'LOG87', 0);
+          TDialogRoutines.P_GiveVoiceObjective('VOC87', 'LOG87', 0);
         end;
         junk.tag := 222;         // Open the exit door again;
         TDoorRoutines.EV_DoDoor(@junk, vld_open); // Note this is NOT the Loremaster door...
@@ -3693,25 +3693,25 @@ begin
 
     Ord(MT_SPECTRE_D):
       begin
-        P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_MACIL);
+        TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_MACIL);
         if TGameSession.Players[0].questflags and QF_QUEST25 <> 0 then // Destroyed converter?
-          P_GiveVoiceObjective('VOC106', 'LOG106', 0)
+          TDialogRoutines.P_GiveVoiceObjective('VOC106', 'LOG106', 0)
         else
-          P_GiveVoiceObjective('VOC79', 'LOG79', 0);
+          TDialogRoutines.P_GiveVoiceObjective('VOC79', 'LOG79', 0);
       end;
 
     Ord(MT_SPECTRE_E):
       begin
-        P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_LOREMASTER);
+        TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_LOREMASTER);
         if not TGameSession.NetGame then
         begin
-          P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_STAMINA);
-          P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
+          TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_STAMINA);
+          TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
         end;
         if TGameSession.Players[0].sigiltype = 4 then
-          P_GiveVoiceObjective('VOC85', 'LOG85', 0)
+          TDialogRoutines.P_GiveVoiceObjective('VOC85', 'LOG85', 0)
         else
-          P_GiveVoiceObjective('VOC83', 'LOG83', 0);
+          TDialogRoutines.P_GiveVoiceObjective('VOC83', 'LOG83', 0);
         junk.tag := 666;
         TFloorRoutines.EV_DoFloor(@junk, lowerFloorToLowest);
       end;
@@ -3773,10 +3773,10 @@ begin
 
   // All MT_GUARD8 are dead, give quest token #7 to all players
   for i := 0 to MAXPLAYERS - 1 do
-    P_GiveItemToPlayer(@TGameSession.Players[i], Ord(SPR_TOKN), MT_TOKEN_QUEST7);
+    TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[i], Ord(SPR_TOKN), MT_TOKEN_QUEST7);
 
   // play voice, give objective
-  P_GiveVoiceObjective('VOC14', 'LOG14', 0);
+  TDialogRoutines.P_GiveVoiceObjective('VOC14', 'LOG14', 0);
 end;
 
 //==============================================================================

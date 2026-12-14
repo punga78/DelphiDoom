@@ -531,7 +531,7 @@ begin
     name := wibackground;
 
   if wide_inter = 426 then
-    V_DrawPatchFullScreenTMP426x200(name)
+    TVideoRoutines.V_DrawPatchFullScreenTMP426x200(name)
   else
     V_DrawPatchFullScreenTMP320x200(name);
 end;
@@ -948,7 +948,7 @@ begin
   if cnt = 0 then
   begin
     WI_End;
-    G_WorldDone;
+    TGameRoutines.G_WorldDone;
   end;
 end;
 
@@ -972,7 +972,7 @@ begin
   begin
     if TGameSession.GameMapInfo.endpic[0] <> '' then
     begin
-      G_WorldDone;
+      TGameRoutines.G_WorldDone;
       exit;
     end;
     state := ShowNextLoc;

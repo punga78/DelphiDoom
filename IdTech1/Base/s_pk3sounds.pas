@@ -38,16 +38,6 @@ uses
 
 //==============================================================================
 //
-// S_ConfigurePK3Sounds
-//
-// The temporary files where the WAD of the sounds of the PK3 goes, given by the
-// composition root (ComposeEngine); without them W_InitPK3Sounds stops with I_Error.
-//
-//==============================================================================
-procedure S_ConfigurePK3Sounds(const ATempFiles: ITempFiles);
-
-//==============================================================================
-//
 // W_InitPK3Sounds
 //
 //==============================================================================
@@ -98,11 +88,6 @@ const
     $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80,
     $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80
   );
-
-procedure S_ConfigurePK3Sounds(const ATempFiles: ITempFiles);
-begin
-  TPk3SoundRoutines.S_ConfigurePK3Sounds(ATempFiles);
-end;
 
 procedure W_InitPK3Sounds;
 begin
@@ -169,7 +154,7 @@ begin
     MkDir(LWadFileName);
     LWadFileName := LWadFileName + 'TMP\';
     MkDir(LWadFileName);
-    LWadFileName := LWadFileName + 'pk3sounds_' + readablestring(TSha1.ToRawString(TSha1.Calculate(LStream.memory^, LStream.Size))) + '.wad';
+    LWadFileName := LWadFileName + 'pk3sounds_' + TDelphiRoutines.readablestring(TSha1.ToRawString(TSha1.Calculate(LStream.memory^, LStream.Size))) + '.wad';
     LStream.Free;
 
     LWad.SaveToFile(LWadFileName);

@@ -44,42 +44,6 @@ const
   SPEED_FONT_D = 3;
   SPEED_FONT_E = 4;
 
-//==============================================================================
-//
-// SH_TextWidth
-// How wide the text is, in pixels of the 320x200 screen
-//
-//==============================================================================
-function SH_TextWidth(const AText: string): integer;
-
-//==============================================================================
-//
-// SH_DrawText
-// Writes the text with its top left corner at (x, y) on the screen scrn; the
-// result is the x after the last character
-//
-//==============================================================================
-function SH_DrawText(const AX, AY: integer; const AText: string; const AFont: integer;
-  const AScreen: integer): integer;
-
-//==============================================================================
-//
-// SH_DrawTextRight
-// As SH_DrawText, with the right end of the text at x
-//
-//==============================================================================
-procedure SH_DrawTextRight(const AX, AY: integer; const AText: string; const AFont: integer;
-  const AScreen: integer);
-
-//==============================================================================
-//
-// SH_DrawTextCenter
-// As SH_DrawText, with the text centered on x
-//
-//==============================================================================
-procedure SH_DrawTextCenter(const AX, AY: integer; const AText: string; const AFont: integer;
-  const AScreen: integer);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods (issue #266): same unit, no virtual call and no interface.
@@ -123,29 +87,6 @@ const
 var
   glyphs: array[0..FONT_COUNT - 1, FIRST_CHAR..LAST_CHAR] of Ppatch_t;
   glyphs_loaded: boolean = false;
-
-function SH_TextWidth(const AText: string): integer;
-begin
-  Result := TSpeedTextRoutines.SH_TextWidth(AText);
-end;
-
-function SH_DrawText(const AX, AY: integer; const AText: string; const AFont: integer;
-  const AScreen: integer): integer;
-begin
-  Result := TSpeedTextRoutines.SH_DrawText(AX, AY, AText, AFont, AScreen);
-end;
-
-procedure SH_DrawTextRight(const AX, AY: integer; const AText: string; const AFont: integer;
-  const AScreen: integer);
-begin
-  TSpeedTextRoutines.SH_DrawTextRight(AX, AY, AText, AFont, AScreen);
-end;
-
-procedure SH_DrawTextCenter(const AX, AY: integer; const AText: string; const AFont: integer;
-  const AScreen: integer);
-begin
-  TSpeedTextRoutines.SH_DrawTextCenter(AX, AY, AText, AFont, AScreen);
-end;
 
 //==============================================================================
 //

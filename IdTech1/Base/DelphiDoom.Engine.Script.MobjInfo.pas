@@ -128,7 +128,7 @@ end;
 
 function TEngineScriptMobjInfo.Flag(const AType: Integer; const AFlag: Integer): Boolean;
 begin
-  Result := psi_game.PS_GetMobjInfoFlag(AType, AFlag);
+  Result := TScriptGameImports.PS_GetMobjInfoFlag(AType, AFlag);
 end;
 
 function TEngineScriptMobjInfo.TypeFromEditorNumber(const ANumber: Integer): Integer;

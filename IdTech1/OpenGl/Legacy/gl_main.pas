@@ -322,7 +322,7 @@ begin
   begin
     SetWindowLong(hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
     SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
-    I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
+    TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
     SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH + LDeltaWidth,
       SCREENHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
@@ -432,7 +432,7 @@ begin
       begin
         wipe := true;
 {$IFDEF STRIFE}TFadeRoutines.fade_StartScreen
-{$ELSE}wipe_StartScreen
+{$ELSE}TWipeRoutines.wipe_StartScreen
 {$ENDIF};
         wipegamestate := Ord(TGameSession.GameState);
       end;
@@ -466,7 +466,7 @@ begin
   end;
 
   if not fullscreen then
-    I_GetWindowPosition(windowxpos, windowypos);
+    TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
 
 {$IFNDEF HEXEN}
   if (TGameSession.GameState = GS_ENDOOM) or enterendoom then
@@ -486,7 +486,7 @@ begin
 {$IFDEF STRIFE}
   TFadeRoutines.fade_EndScreen;
 {$ELSE}
-  wipe_EndScreen;
+  TWipeRoutines.wipe_EndScreen;
 {$ENDIF}
 
   wipedisplay := true;
@@ -498,12 +498,12 @@ begin
     repeat
       LNowTime := I_GetTime;
       LTics := LNowTime - LWipeStart;
-      I_WaitVBL(1);
+      TSystemRoutines.I_WaitVBL(1);
     until LTics <> 0;
     LWipeStart := LNowTime;
     LDone :=
 {$IFDEF STRIFE}TFadeRoutines.fade_Ticker
-{$ELSE}wipe_Ticker
+{$ELSE}TWipeRoutines.wipe_Ticker
 {$ENDIF}(LTics);
     MT_ZeroMemory(screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
     TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
@@ -514,7 +514,7 @@ begin
 {$IFDEF STRIFE}
   TFadeRoutines.fade_ClearMemory;
 {$ELSE}
-  wipe_ClearMemory;
+  TWipeRoutines.wipe_ClearMemory;
 {$ENDIF}
   wipedisplay := false;
   wipe := false;
@@ -529,7 +529,7 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.I_SetPalette(const APalette: PByteArray);
 begin
-  I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]),
+  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]),
     System.PCardinal(@curpal[0]));
 end;
 
@@ -583,7 +583,7 @@ begin
   TGlRenderRoutines.gld_Init(SCREENWIDTH, SCREENHEIGHT);
 
   allocscreensize := 2048 * (1536 + ERROR_OFFSET) * SizeOf(LongWord) and not (4095);
-  screen := mallocA(allocscreensize, $10000, oscreen); // JVAL: Memory padding may increase performance until 4%
+  screen := TDelphiRoutines.mallocA(allocscreensize, $10000, oscreen); // JVAL: Memory padding may increase performance until 4%
   screen32 := screen;
   // malloc does not clear the memory: the overlay texture (GLDRAWTEXWIDTH x GLDRAWTEXHEIGHT) is uploaded
   // from the start of this buffer and its size is bigger than the part the engine draws on, so
@@ -638,7 +638,7 @@ begin
     SCREENWIDTH := LWidth;
     SCREENHEIGHT := LHeight;
 
-    V_ReInit;
+    TVideoRoutines.V_ReInit;
     gl_frameender.DeleteOverlayTexture;
     gl_frameender.CreateOverlayTexture;
 
@@ -648,7 +648,7 @@ begin
     TEngineGlContext.InitState;
     glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
 
-    AM_Start;               // Start the automap
+    TAutomapRoutines.AM_Start;               // Start the automap
     TGlMainRoutines.GL_Console.AdjustScreenSize;
     TRendererMain.R_ExecuteSetViewSize;   // Set-up new SCREENWIDTH & SCREENHEIGHT
     overlay.ReCalcOverlayLookUp;

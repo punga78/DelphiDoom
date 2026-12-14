@@ -121,7 +121,7 @@ begin
         for LI := 0 to LLst.Count - 1 do
         begin
           splitstring_ch(LLst.Strings[LI], LS1, LS2, '=');
-          trimproc(LS1);
+          TDelphiRoutines.trimproc(LS1);
           if LS1 = LCheck then
           begin
             LMessagefmt := LS2;

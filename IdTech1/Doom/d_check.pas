@@ -35,13 +35,6 @@ interface
 
 //==============================================================================
 //
-// D_CheckCustomWad
-//
-//==============================================================================
-procedure D_CheckCustomWad(const AFileName: string);
-
-//==============================================================================
-//
 // D_GetSavePath
 //
 //==============================================================================
@@ -370,11 +363,6 @@ const
   );
 var
   savepath: string = 'doom';
-
-procedure D_CheckCustomWad(const AFileName: string);
-begin
-  TWadCheckRoutines.D_CheckCustomWad(AFileName);
-end;
 
 function D_GetSavePath: string;
 begin

@@ -54,14 +54,6 @@ uses
 
 //==============================================================================
 //
-// SH_ConfigureRace
-// Gives the race its log and its random numbers (ComposeEngine, once)
-//
-//==============================================================================
-procedure SH_ConfigureRace(const ALog: ILog; const ARandom: IGameRandom);
-
-//==============================================================================
-//
 // SH_StartLevel
 // The level has been loaded: builds the race of the circuit from the points of
 // its path, makes the cars of the starting grid, and adds the thinker
@@ -71,84 +63,11 @@ procedure SH_StartLevel(const APath: TArray<TRacingPathThing>);
 
 //==============================================================================
 //
-// SH_EndLevel
-// Forgets the race of the level (the objects go with the level)
-//
-//==============================================================================
-procedure SH_EndLevel;
-
-//==============================================================================
-//
-// SH_Race
-// The controller of the race of this level, nil when there is none
-//
-//==============================================================================
-function SH_Race: TRacingRaceController;
-
-//==============================================================================
-//
-// SH_RaceEvents
-// What the display needs to know about the race (nil when there is none)
-//
-//==============================================================================
-function SH_RaceEvents: TEngineSpeedRaceEvents;
-
-//==============================================================================
-//
-// SH_RaceSettings
-// The laps, the time and the state of the race of this level (nil when there is none)
-//
-//==============================================================================
-function SH_RaceSettings: IRacingRaceState;
-
-//==============================================================================
-//
-// SH_Random
-// The random numbers of the race (the saved game keeps where they are)
-//
-//==============================================================================
-function SH_Random: IGameRandom;
-
-//==============================================================================
-//
 // SH_ScoreTable
 // The table of the best times (the file SPEED.REC of the data folder)
 //
 //==============================================================================
 function SH_ScoreTable: IRacingScoreTable;
-
-//==============================================================================
-//
-// SH_SaveRecords
-// Writes the table of the best times to its file
-//
-//==============================================================================
-procedure SH_SaveRecords;
-
-//==============================================================================
-//
-// SH_RebindCars
-// The objects of the cars after a saved game has been loaded (the engine made them again): the player
-// has its own, the cars of the computer take the objects of the grid in the order of the thinkers
-//
-//==============================================================================
-procedure SH_RebindCars;
-
-//==============================================================================
-//
-// SH_AddRaceThinker
-// Puts the thinker of the race at the head of the list when the level does not have it
-//
-//==============================================================================
-procedure SH_AddRaceThinker;
-
-//==============================================================================
-//
-// SH_RaceLog
-// A line in the log of the game
-//
-//==============================================================================
-procedure SH_RaceLog(const AText: string);
 
 type
   /// <summary>
@@ -253,64 +172,14 @@ var
   race_crashtic: integer = -1;
   race_crashpointer: pointer = nil;
 
-procedure SH_ConfigureRace(const ALog: ILog; const ARandom: IGameRandom);
-begin
-  TSpeedRaceRoutines.SH_ConfigureRace(ALog, ARandom);
-end;
-
 procedure SH_StartLevel(const APath: TArray<TRacingPathThing>);
 begin
   TSpeedRaceRoutines.SH_StartLevel(APath);
 end;
 
-procedure SH_EndLevel;
-begin
-  TSpeedRaceRoutines.SH_EndLevel;
-end;
-
-function SH_Race: TRacingRaceController;
-begin
-  Result := TSpeedRaceRoutines.SH_Race;
-end;
-
-function SH_RaceEvents: TEngineSpeedRaceEvents;
-begin
-  Result := TSpeedRaceRoutines.SH_RaceEvents;
-end;
-
-function SH_RaceSettings: IRacingRaceState;
-begin
-  Result := TSpeedRaceRoutines.SH_RaceSettings;
-end;
-
-function SH_Random: IGameRandom;
-begin
-  Result := TSpeedRaceRoutines.SH_Random;
-end;
-
 function SH_ScoreTable: IRacingScoreTable;
 begin
   Result := TSpeedRaceRoutines.SH_ScoreTable;
-end;
-
-procedure SH_SaveRecords;
-begin
-  TSpeedRaceRoutines.SH_SaveRecords;
-end;
-
-procedure SH_RebindCars;
-begin
-  TSpeedRaceRoutines.SH_RebindCars;
-end;
-
-procedure SH_AddRaceThinker;
-begin
-  TSpeedRaceRoutines.SH_AddRaceThinker;
-end;
-
-procedure SH_RaceLog(const AText: string);
-begin
-  TSpeedRaceRoutines.SH_RaceLog(AText);
 end;
 
 //==============================================================================
@@ -538,7 +407,7 @@ begin
     LMobj.angle := LCar.Angle;
   end;
 
-  SH_StateLogTick(race_controller);
+  TSpeedStateLogRoutines.SH_StateLogTick(race_controller);
 end;
 
 //==============================================================================
@@ -802,7 +671,7 @@ begin
     inc(LCount);
   end;
 
-  SH_StateLogPath(APath);
+  TSpeedStateLogRoutines.SH_StateLogPath(APath);
   SH_AddRaceThinker;
   race_log.Info(Format('Speed Haste: %d cars on the grid, %d laps, car of the player %d (%s)'#13#10,
     [LCount, race_settings.NumLaps, LPlayerCar, RACING_CAR_DATA[LPlayerCar].Name]));

@@ -45,20 +45,6 @@ const
   WINDOW_STYLE_FS = (WS_OVERLAPPED);
   WINDOW_STYLE_W = (WS_POPUPWINDOW or WS_TABSTOP or WS_VISIBLE or WS_SYSMENU or WS_CAPTION);
 
-//==============================================================================
-//
-// I_GetWindowClientOffset
-//
-//==============================================================================
-procedure I_GetWindowClientOffset(var ADw, ADh: integer);
-
-//==============================================================================
-//
-// I_GetWindowPosition
-//
-//==============================================================================
-procedure I_GetWindowPosition(var ADw, ADh: integer);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -74,16 +60,6 @@ type
   end;
 
 implementation
-
-procedure I_GetWindowClientOffset(var ADw, ADh: integer);
-begin
-  TGameWindowRoutines.I_GetWindowClientOffset(ADw, ADh);
-end;
-
-procedure I_GetWindowPosition(var ADw, ADh: integer);
-begin
-  TGameWindowRoutines.I_GetWindowPosition(ADw, ADh);
-end;
 
 //==============================================================================
 //

@@ -59,79 +59,10 @@ type
 
 //==============================================================================
 //
-// P_ConfigureSerializer
-//
-// The factory of the serializers (the library): ComposeEngine gives it, before
-// the first TSerializer is created
-//
-//==============================================================================
-procedure P_ConfigureSerializer(const AFactory: ISerializerFactory);
-
-//==============================================================================
-//
-// P_ConfigureSaveRecords
-//
-// The layouts on disk of the records that the saved games keep "raw" (the whole
-// record: players, thinkers of the sectors, the old formats of the mobjs).
-// ComposeEngine gives them. On disk a record is what the 32 bit program has in
-// memory (a pointer is 4 bytes), whatever the program that writes or reads it:
-// a game saved by the 32 bit program is read by the 64 bit one and back.
-//
-//==============================================================================
-procedure P_ConfigureSaveRecords(const ALayouts: IDiskLayouts; const AWriter: IDiskRecordWriter);
-
-//==============================================================================
-//
 // P_SaveRecords
 //
 //==============================================================================
 function P_SaveRecords: IDiskLayouts;
-
-//==============================================================================
-//
-// P_RecordDiskSize
-//
-// typ is TypeInfo(the record). The bytes of the record in a saved game.
-//
-//==============================================================================
-function P_RecordDiskSize(const ATyp: pointer): integer;
-
-//==============================================================================
-//
-// P_PackRecord
-//
-// Writes the record rec as it lies in a saved game (P_RecordDiskSize bytes)
-//
-//==============================================================================
-procedure P_PackRecord(const ATyp: pointer; const ARec: pointer; const ADisk: pointer);
-
-//==============================================================================
-//
-// P_UnpackRecord
-//
-// Reads the record rec from the bytes of a saved game. A value that is a pointer
-// in memory comes back with its sign (-1 stays -1).
-//
-//==============================================================================
-procedure P_UnpackRecord(const ATyp: pointer; const ADisk: pointer; const ARec: pointer);
-
-//==============================================================================
-//
-// P_PutRecord
-//
-// P_PackRecord at buf, then buf moves after the record
-//
-//==============================================================================
-procedure P_PutRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer);
-
-//==============================================================================
-//
-// P_GetRecord
-//
-// P_UnpackRecord from buf, then buf moves after the record
-//
-//==============================================================================
-procedure P_GetRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer);
 
 //==============================================================================
 //
@@ -144,34 +75,6 @@ procedure P_GetRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointe
 //
 //==============================================================================
 function P_ReserveRecord(var ABuf: pointer; const ATyp: pointer; const ASrc: pointer): pointer;
-
-//==============================================================================
-//
-// P_CommitRecords
-//
-//==============================================================================
-procedure P_CommitRecords;
-
-//==============================================================================
-//
-// P_UnpackRecordPrefix
-//
-// Reads the record of an old version of the saved games (oldtyp) over the start
-// of the record of today (typ), as the engine has always done with a memcpy: the
-// old record is the start of the new one in a saved game, that is in the memory
-// of the 32 bit program, but not always in the memory of the 64 bit one.
-//
-//==============================================================================
-procedure P_UnpackRecordPrefix(const ATyp: pointer; const ADisk: pointer; const ARec: pointer; const AOldtyp: pointer);
-
-//==============================================================================
-//
-// P_GetRecordPrefix
-//
-// P_UnpackRecordPrefix from buf, then buf moves after the old record
-//
-//==============================================================================
-procedure P_GetRecordPrefix(var ABuf: pointer; const ATyp: pointer; const ARec: pointer; const AOldtyp: pointer);
 
 type
   TSerializer = class(TObject)
@@ -258,64 +161,14 @@ const
     TSerializerFieldKind.NativeInteger
   );
 
-procedure P_ConfigureSerializer(const AFactory: ISerializerFactory);
-begin
-  TSerializer.P_ConfigureSerializer(AFactory);
-end;
-
-procedure P_ConfigureSaveRecords(const ALayouts: IDiskLayouts; const AWriter: IDiskRecordWriter);
-begin
-  TSerializer.P_ConfigureSaveRecords(ALayouts, AWriter);
-end;
-
 function P_SaveRecords: IDiskLayouts;
 begin
   Result := TSerializer.P_SaveRecords;
 end;
 
-function P_RecordDiskSize(const ATyp: pointer): integer;
-begin
-  Result := TSerializer.P_RecordDiskSize(ATyp);
-end;
-
-procedure P_PackRecord(const ATyp: pointer; const ARec: pointer; const ADisk: pointer);
-begin
-  TSerializer.P_PackRecord(ATyp, ARec, ADisk);
-end;
-
-procedure P_UnpackRecord(const ATyp: pointer; const ADisk: pointer; const ARec: pointer);
-begin
-  TSerializer.P_UnpackRecord(ATyp, ADisk, ARec);
-end;
-
-procedure P_PutRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer);
-begin
-  TSerializer.P_PutRecord(ABuf, ATyp, ARec);
-end;
-
-procedure P_GetRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer);
-begin
-  TSerializer.P_GetRecord(ABuf, ATyp, ARec);
-end;
-
 function P_ReserveRecord(var ABuf: pointer; const ATyp: pointer; const ASrc: pointer): pointer;
 begin
   Result := TSerializer.P_ReserveRecord(ABuf, ATyp, ASrc);
-end;
-
-procedure P_CommitRecords;
-begin
-  TSerializer.P_CommitRecords;
-end;
-
-procedure P_UnpackRecordPrefix(const ATyp: pointer; const ADisk: pointer; const ARec: pointer; const AOldtyp: pointer);
-begin
-  TSerializer.P_UnpackRecordPrefix(ATyp, ADisk, ARec, AOldtyp);
-end;
-
-procedure P_GetRecordPrefix(var ABuf: pointer; const ATyp: pointer; const ARec: pointer; const AOldtyp: pointer);
-begin
-  TSerializer.P_GetRecordPrefix(ABuf, ATyp, ARec, AOldtyp);
 end;
 
 //==============================================================================

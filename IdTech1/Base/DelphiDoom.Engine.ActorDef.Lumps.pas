@@ -115,45 +115,45 @@ end;
 
 procedure TEngineActorDefLumps.Initialize;
 begin
-  SC_InitConsts;
+  TScriptConstRoutines.SC_InitConsts;
   // the commands have always been called with both parameters, whatever their own declaration:
   // the ones that save get the first as the name of the file
   FCommands.Add('DEH_PrintActordef, PrintActordef',
     procedure(const AParameter1, AParameter2: string)
     begin
-      DEH_PrintActordef;
+      TDehBaseRoutines.DEH_PrintActordef;
     end);
   FCommands.Add('DEH_SaveActordef, SaveActordef',
     procedure(const AParameter1, AParameter2: string)
     begin
-      DEH_SaveActordef(AParameter1);
+      TDehBaseRoutines.DEH_SaveActordef(AParameter1);
     end);
   FCommands.Add('DEH_PrintWeapondef, PrintWeapondef',
     procedure(const AParameter1, AParameter2: string)
     begin
-      DEH_PrintWeapondef;
+      TDehBaseRoutines.DEH_PrintWeapondef;
     end);
   FCommands.Add('DEH_SaveWeapondef, SaveWeapondef',
     procedure(const AParameter1, AParameter2: string)
     begin
-      DEH_SaveWeapondef(AParameter1);
+      TDehBaseRoutines.DEH_SaveWeapondef(AParameter1);
     end);
   FCommands.Add('DEH_PrintStateOwners, PrintStateOwners',
     procedure(const AParameter1, AParameter2: string)
     begin
-      DEH_PrintStateOwners;
+      TDehBaseRoutines.DEH_PrintStateOwners;
     end);
   FCommands.Add('DEH_SaveStateOwners, SaveStateOwners',
     procedure(const AParameter1, AParameter2: string)
     begin
-      DEH_SaveStateOwners(AParameter1);
+      TDehBaseRoutines.DEH_SaveStateOwners(AParameter1);
     end);
 end;
 
 procedure TEngineActorDefLumps.ShutDown;
 begin
   statenames.Free;
-  SC_ShutDownConsts;
+  TScriptConstRoutines.SC_ShutDownConsts;
   // the parser stays: an I_Error while a text is parsed comes here (I_Destroy, D_ShutDown)
   // with the parser still on the stack
 end;
@@ -204,10 +204,10 @@ var
   LIndex: Integer;
   LLumps: TDNumberList;
 begin
-  SC_ParseStatedefLump;
+  TStateNamesRoutines.SC_ParseStatedefLump;
 
 {$IFNDEF FPC}
-  SUC_Disable;
+  TStartupConsoleRoutines.SUC_Disable;
 {$ENDIF}
 
   LLumps := TDNumberList.Create;
@@ -222,19 +222,19 @@ begin
           LLumps.Add(LIndex);
 
 {$IFNDEF FPC}
-    SUC_SecondaryProgressInit(LLumps.Count);
+    TStartupConsoleRoutines.SUC_SecondaryProgressInit(LLumps.Count);
 {$ENDIF}
 
     for LIndex := 0 to LLumps.Count - 1 do
     begin
 {$IFNDEF FPC}
-      SUC_SecondaryProgress(LIndex);
+      TStartupConsoleRoutines.SUC_SecondaryProgress(LIndex);
 {$ENDIF}
       ParseText(FLumps.TextOf(LLumps[LIndex]));
     end;
 
 {$IFNDEF FPC}
-    SUC_SecondaryProgressDone;
+    TStartupConsoleRoutines.SUC_SecondaryProgressDone;
 {$ENDIF}
     ParsePakTexts(ACTORDEF_LUMP_NAME);
     ParsePakTexts(ACTORDEF_LUMP_NAME + '.txt');
@@ -249,7 +249,7 @@ begin
   end;
 
 {$IFNDEF FPC}
-  SUC_Enable;
+  TStartupConsoleRoutines.SUC_Enable;
 {$ENDIF}
 end;
 

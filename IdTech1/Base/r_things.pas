@@ -483,7 +483,7 @@ begin
   wrong_frames := TDStringList.Create;
   TRendererThingsLocal.R_InitSpriteDefs(namelist);
 {$IFNDEF OPENGL}
-  R_InitSpriteSort;
+  TRendererSpriteSort.R_InitSpriteSort;
 {$ENDIF}
 end;
 
@@ -531,7 +531,7 @@ class procedure TRendererThings.R_ShutDownSprites;
 begin
   realloc(pointer(vissprites), visspritessize * SizeOf(Pvissprite_t), 0);
 {$IFNDEF OPENGL}
-  R_ShutDownSpriteSort;
+  TRendererSpriteSort.R_ShutDownSpriteSort;
 {$ENDIF}
   funny_rotations.Free;
   wrong_frames.Free;

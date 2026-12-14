@@ -172,7 +172,7 @@ begin
   for LIndex := 0 to 4 do
 {$IFDEF RADIX}
     // the system WAD of Radix has no crosshairs of the engine (the cockpit draws its own)
-    FCrosshairs[LIndex] := TWadRoutines.W_CacheLumpNum(RX_LumpNumOrEmpty('XCROSS' + itoa(LIndex)), PU_STATIC);
+    FCrosshairs[LIndex] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_LumpNumOrEmpty('XCROSS' + itoa(LIndex)), PU_STATIC);
 {$ELSE}
     FCrosshairs[LIndex] := TWadRoutines.W_CacheLumpName('XCROSS' + itoa(LIndex), PU_STATIC);
 {$ENDIF}
@@ -215,7 +215,7 @@ begin
     begin
       if (y < viewwindowy) or (y >= viewwindowy + viewheight) then
 {$IFDEF OPENGL}
-        TRendererDraw.R_VideoErase(V_PreserveGLY(yoffset), GLDRAWWIDTH) // erase entire line
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset), GLDRAWWIDTH) // erase entire line
 {$ELSE}
         TRendererDraw.R_VideoErase(yoffset, SCREENWIDTH) // erase entire line
 {$ENDIF}
@@ -223,9 +223,9 @@ begin
       begin
         // erase left border
 {$IFDEF OPENGL}
-        TRendererDraw.R_VideoErase(V_PreserveGLY(yoffset), V_PreserveGLX(viewwindowx));
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset), TVideoRoutines.V_PreserveGLX(viewwindowx));
         // erase right border     asfa
-        TRendererDraw.R_VideoErase(V_PreserveGLY(yoffset + viewwindowx + viewwidth), V_PreserveGLX(viewwindowx));
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset + viewwindowx + viewwidth), TVideoRoutines.V_PreserveGLX(viewwindowx));
 {$ELSE}
         TRendererDraw.R_VideoErase(yoffset, viewwindowx);
         // erase right border
@@ -395,13 +395,13 @@ begin
 {$IFDEF OPENGL} * 200 div SCREENHEIGHT
 {$ENDIF};
 {$IFDEF OPENGL}
-  i := round(G_DemoProgress * viewwidth / SCREENWIDTH * 320 / FRACUNIT);
+  i := round(TGameRoutines.G_DemoProgress * viewwidth / SCREENWIDTH * 320 / FRACUNIT);
 {$ELSE}
-  i := G_DemoProgress * viewwidth div FRACUNIT;
+  i := TGameRoutines.G_DemoProgress * viewwidth div FRACUNIT;
 {$ENDIF}
   while i > 0 do
   begin
-    V_DrawPatchTransparent(x, y, SCN_FG, dp,
+    TVideoRoutines.V_DrawPatchTransparent(x, y, SCN_FG, dp,
 {$IFDEF OPENGL}true
 {$ELSE}false
 {$ENDIF});
@@ -473,7 +473,7 @@ begin
   sprintf(s2, 'Items: %d/%d', [plr.itemcount, TTickRoutines.P_World.Totals.Items]);
   sprintf(s3, 'Secrets: %d/%d', [plr.secretcount, TTickRoutines.P_World.Totals.Secrets]);
 
-  x := XOFFS - Max3I(TMenuRoutines.M_StringWidth(s1), TMenuRoutines.M_StringWidth(s2), TMenuRoutines.M_StringWidth(s3));
+  x := XOFFS - TDelphiRoutines.Max3I(TMenuRoutines.M_StringWidth(s1), TMenuRoutines.M_StringWidth(s2), TMenuRoutines.M_StringWidth(s3));
   y := YOFFS - TMenuRoutines.M_StringHeight(s3);
   WriteText(x, y, s3, True);
 

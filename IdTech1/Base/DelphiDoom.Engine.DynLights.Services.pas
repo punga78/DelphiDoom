@@ -130,7 +130,7 @@ begin
   Result := nil;
   if AObject < 0 then
     Exit;
-  LList := Info_GetStatesForMobjInfo(AObject);
+  LList := TInfoCommonRoutines.Info_GetStatesForMobjInfo(AObject);
   try
     SetLength(Result, LList.Count);
     for LIndex := 0 to LList.Count - 1 do

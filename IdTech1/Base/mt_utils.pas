@@ -41,28 +41,10 @@ uses
 
 //==============================================================================
 //
-// MT_ConfigureThreads
-//
-// Gives the factory of pools, where the runners report a misuse and the memory
-// primitives (composition root); MT_Init needs them
-//
-//==============================================================================
-procedure MT_ConfigureThreads(const AFactory: IWorkerPoolFactory;
-  const AMessages: IWorkerMessages; const AMemory: IWorkerMemoryOps);
-
-//==============================================================================
-//
 // MT_Init
 //
 //==============================================================================
 procedure MT_Init;
-
-//==============================================================================
-//
-// MT_ShutDown
-//
-//==============================================================================
-procedure MT_ShutDown;
 
 //==============================================================================
 //
@@ -502,20 +484,9 @@ var
   threadmessages: IWorkerMessages = nil;
   threadmemory: IWorkerMemoryOps = nil;
 
-procedure MT_ConfigureThreads(const AFactory: IWorkerPoolFactory;
-  const AMessages: IWorkerMessages; const AMemory: IWorkerMemoryOps);
-begin
-  TWorkerRoutines.MT_ConfigureThreads(AFactory, AMessages, AMemory);
-end;
-
 procedure MT_Init;
 begin
   TWorkerRoutines.MT_Init;
-end;
-
-procedure MT_ShutDown;
-begin
-  TWorkerRoutines.MT_ShutDown;
 end;
 
 procedure MT_ZeroMemory(const ADest: pointer;

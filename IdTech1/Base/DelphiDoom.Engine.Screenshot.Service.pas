@@ -93,7 +93,7 @@ end;
 
 procedure TEngineScreenshotService.FixFormat;
 begin
-  trimprocU(screenshotformat);
+  TDelphiRoutines.trimprocU(screenshotformat);
   if CharPos('.', screenshotformat) = 1 then
     Delete(screenshotformat, 1, 1);
   if screenshotformat = '' then
@@ -136,8 +136,8 @@ begin
 {$ENDIF}
     LGame := _GAME;
 
-    LDate := NowTime;
-    LStamp := formatDateTimeAsString('yyyymmdd', LDate) + '_' + formatDateTimeAsString('hhnnsszzz', LDate);
+    LDate := TDelphiRoutines.NowTime;
+    LStamp := TDelphiRoutines.formatDateTimeAsString('yyyymmdd', LDate) + '_' + TDelphiRoutines.formatDateTimeAsString('hhnnsszzz', LDate);
 
     TScreenshotFormats.TryParse(screenshotformat, LFormat);
     LTarget := FTargets.ForGenerated(LGame, LStamp, LFormat);

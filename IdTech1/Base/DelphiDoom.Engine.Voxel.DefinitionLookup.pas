@@ -48,7 +48,7 @@ var
   LList: TDNumberList;
   LIndex: Integer;
 begin
-  LList := Info_FindStatesFromSprite(ASpriteName);
+  LList := TInfoFindRoutines.Info_FindStatesFromSprite(ASpriteName);
   try
     SetLength(Result, LList.Count);
     for LIndex := 0 to LList.Count - 1 do

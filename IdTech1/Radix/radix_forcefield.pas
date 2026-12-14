@@ -19,21 +19,6 @@ unit radix_forcefield;
 
 interface
 
-//==============================================================================
-//
-// RX_InitForceFields
-// To call when the level is loaded, after the grid and the triggers
-//
-//==============================================================================
-procedure RX_InitForceFields;
-
-//==============================================================================
-//
-// RX_RunForceFields
-//
-//==============================================================================
-procedure RX_RunForceFields;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -83,16 +68,6 @@ var
 const
   FF_DENSITY = 1;  // How many to spawn in a 64x64x64 cube
 
-procedure RX_InitForceFields;
-begin
-  TRadixForceFieldRoutines.RX_InitForceFields;
-end;
-
-procedure RX_RunForceFields;
-begin
-  TRadixForceFieldRoutines.RX_RunForceFields;
-end;
-
 //==============================================================================
 //
 // RX_InitForceFields
@@ -119,7 +94,7 @@ begin
       continue;
     if not radixlogic.TriggerHasActionOfKind(LTrig_id, RADIX_ACTION_PLANE_TRANSPO) then
       continue;
-    if not RX_GridToMap(LIndex, LX, LY) then
+    if not TRadixGridRoutines.RX_GridToMap(LIndex, LX, LY) then
       continue;
     if numforcefielditems >= Length(forcefield) then
       SetLength(forcefield, numforcefielditems + 16);

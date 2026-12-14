@@ -93,7 +93,7 @@ var
   LName: string;
 begin
   LActor := AActor1;
-  LName := RemoveQuotesFromString(AName1);
+  LName := TDelphiRoutines.RemoveQuotesFromString(AName1);
   LCheck := P_GetMobjCustomParam(LActor, LName);
   if not Assigned(LCheck) then
   begin
@@ -128,7 +128,7 @@ begin
     result := nil;
     exit;
   end;
-  LName := RemoveQuotesFromString(AName1);
+  LName := TDelphiRoutines.RemoveQuotesFromString(AName1);
   LCheck := strupper(LName);
   result := LActor.customparams;
   while Assigned(result) do
@@ -157,7 +157,7 @@ begin
     result := ADef;
     exit;
   end;
-  LName := RemoveQuotesFromString(AName1);
+  LName := TDelphiRoutines.RemoveQuotesFromString(AName1);
   LParm := P_GetMobjCustomParam(LActor, LName);
   if Assigned(LParm) then
     result := LParm.value

@@ -455,8 +455,8 @@ begin
           // give stamina/accuracy items
           if not TGameSession.NetGame then
           begin
-            P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_STAMINA);
-            P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
+            TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_STAMINA);
+            TDialogRoutines.P_GiveItemToPlayer(@TGameSession.Players[0], Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
           end;
 
         end;
@@ -952,7 +952,7 @@ begin
       begin
         // [STRIFE] Modifed into S1 Start Finale (was Secret Exit)
         P_ChangeSwitchTexture(line, false);
-        G_StartFinale();
+        TGameRoutines.G_StartFinale();
       end;
 
     55:
@@ -1331,7 +1331,7 @@ begin
     209:
       begin
         // haleyjd 09/24/10: [STRIFE] S1 Build Stairs Down 16 if Have Chalice
-        if not P_PlayerHasItem(thing.player, MT_INV_CHALICE) <> 0 then
+        if not TDialogRoutines.P_PlayerHasItem(thing.player, MT_INV_CHALICE) <> 0 then
         begin
             Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('You need the chalice!');
             TSoundRoutines.S_StartSound(thing, Ord(sfx_oof));
@@ -1387,8 +1387,8 @@ begin
         // villsa [STRIFE] S1 Complete Training Area
         if TFloorRoutines.EV_DoFloor(line, lowerFloor) <> 0 then
         begin
-          P_GiveItemToPlayer(thing.player, Ord(SPR_TOKN), MT_TOKEN_STAMINA);
-          P_GiveItemToPlayer(thing.player, Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
+          TDialogRoutines.P_GiveItemToPlayer(thing.player, Ord(SPR_TOKN), MT_TOKEN_STAMINA);
+          TDialogRoutines.P_GiveItemToPlayer(thing.player, Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
           P_ChangeSwitchTexture(line, false);
           Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Congratulations! You have completed the training area.');
         end;
@@ -1414,7 +1414,7 @@ begin
         end;
 
         P_ChangeSwitchTexture(line, true);
-        P_GiveVoiceObjective('VOC70', 'LOG70', 0);
+        TDialogRoutines.P_GiveVoiceObjective('VOC70', 'LOG70', 0);
 
         // haleyjd: Strife used sprintf here, not a direct set.
         Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message from BlackBird...');

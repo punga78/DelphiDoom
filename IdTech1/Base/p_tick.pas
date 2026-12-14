@@ -341,7 +341,7 @@ begin
   // JVAL: Script Events
   if TTickState.LevelTime = 0 then
   begin
-    PS_EventMapStart;
+    TScriptMainRoutines.PS_EventMapStart;
     for i := 0 to MAXPLAYERS - 1 do
       if TGameSession.PlayerInGame[i] then
         PS_EventPlayerEnter(i);
@@ -381,9 +381,9 @@ begin
 
     if TTickState.LevelTime mod TICRATE = 0 then
     begin
-      PS_EventTimerEverySecond(TTickState.LevelTime div TICRATE);
+      TScriptMainRoutines.PS_EventTimerEverySecond(TTickState.LevelTime div TICRATE);
       if TTickState.LevelTime mod (60 * TICRATE) = 0 then
-        PS_EventTimerEveryMinute(TTickState.LevelTime div (60 * TICRATE));
+        TScriptMainRoutines.PS_EventTimerEveryMinute(TTickState.LevelTime div (60 * TICRATE));
     end;
   end;
 

@@ -38,20 +38,6 @@ uses
 
 //==============================================================================
 //
-// V_SetDisplayMode
-//
-//==============================================================================
-function V_SetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
-
-//==============================================================================
-//
-// V_DoSetDisplayMode
-//
-//==============================================================================
-function V_DoSetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
-
-//==============================================================================
-//
 // V_ConfigureConsole
 // The console, given by the composition root
 //
@@ -103,16 +89,6 @@ uses
 var
   // given by the composition root
   v_console_ref: IEngineConsole = nil;
-
-function V_SetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
-begin
-  Result := TDisplayModeRoutines.V_SetDisplayMode(ANewwidth, ANewheight);
-end;
-
-function V_DoSetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
-begin
-  Result := TDisplayModeRoutines.V_DoSetDisplayMode(ANewwidth, ANewheight);
-end;
 
 procedure V_ConfigureConsole(const AConsole: IEngineConsole);
 begin
@@ -183,14 +159,14 @@ begin
   SCREENWIDTH := ANewwidth;
   SCREENHEIGHT := ANewheight;
 
-  V_ReInit;                // Recreate screens
+  TVideoRoutines.V_ReInit;                // Recreate screens
 
   I_InitGraphics;          // Initialize graphics
 
 {$IFDEF DOOM}
   needsstatusbarback := True;
 {$ENDIF}
-  AM_Start;                // Start the automap
+  TAutomapRoutines.AM_Start;                // Start the automap
   TDisplayModeRoutines.V_Console.AdjustScreenSize;      // Notify console for screen resolution change
   setsizeneeded := true;   // Set-up new SCREENWIDTH & SCREENHEIGHT
   TRendererDepthBuffer.R_InitDepthBuffer;       // Initialize the depth-buffer

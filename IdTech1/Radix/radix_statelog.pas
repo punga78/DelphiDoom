@@ -38,23 +38,6 @@ type
   // what a unit of Radix adds to a line: a text of "name=value" words
   radixstatelogsource_t = function: string;
 
-//==============================================================================
-//
-// RX_StateLogTick
-// To call once at every tic of a level, after the thinkers of Radix. Nothing
-// without the option -radixstate
-//
-//==============================================================================
-procedure RX_StateLogTick;
-
-//==============================================================================
-//
-// RX_StateLogAddSource
-// Another group of words at the end of every line (the logic of the level)
-//
-//==============================================================================
-procedure RX_StateLogAddSource(const ASource: radixstatelogsource_t);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -105,16 +88,6 @@ var
   statelog_last: string = '';
   statelog_sources: array[0..MAXSOURCES - 1] of radixstatelogsource_t;
   statelog_numsources: integer = 0;
-
-procedure RX_StateLogTick;
-begin
-  TRadixStateLogRoutines.RX_StateLogTick;
-end;
-
-procedure RX_StateLogAddSource(const ASource: radixstatelogsource_t);
-begin
-  TRadixStateLogRoutines.RX_StateLogAddSource(ASource);
-end;
 
 //==============================================================================
 //
@@ -171,7 +144,7 @@ begin
   if not statelog_checked then
     RX_StateLogOpen;
   if (endlevel_tic > 0) and (TTickState.LevelTime = endlevel_tic) then
-    RX_ExitLevel(endlevel_next);
+    TRadixLogicRoutines.RX_ExitLevel(endlevel_next);
   if not statelog_open then
     exit;
 

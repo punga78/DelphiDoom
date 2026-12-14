@@ -61,13 +61,6 @@ procedure PS_Init;
 
 //==============================================================================
 //
-// PS_ShutDown
-//
-//==============================================================================
-procedure PS_ShutDown;
-
-//==============================================================================
-//
 // PS_AddSourceScript
 //
 //==============================================================================
@@ -80,27 +73,6 @@ procedure PS_AddSourceScript(const AScriptName: string; const AScript: string;
 //
 //==============================================================================
 procedure PS_AddCompiledScript(const AScriptName: string; const AScript: string);
-
-//==============================================================================
-//
-// PS_CompileAllScripts
-//
-//==============================================================================
-procedure PS_CompileAllScripts;
-
-//==============================================================================
-//
-// PS_NewWorld
-//
-//==============================================================================
-procedure PS_NewWorld;
-
-//==============================================================================
-//
-// PS_NewMap
-//
-//==============================================================================
-procedure PS_NewMap;
 
 //==============================================================================
 //
@@ -120,31 +92,10 @@ procedure PS_EventActorDied(AActor: Pmobj_t; AKiller: Pmobj_t);
 
 //==============================================================================
 //
-// PS_EventPlayerDied
-//
-//==============================================================================
-procedure PS_EventPlayerDied(APlayerNumber: Integer; AKiller: Pmobj_t);
-
-//==============================================================================
-//
 // PS_EventPlayerEnter
 //
 //==============================================================================
 procedure PS_EventPlayerEnter(APlayerNumber: Integer);
-
-//==============================================================================
-//
-// PS_EventCrossLine
-//
-//==============================================================================
-procedure PS_EventCrossLine(AActor: Pmobj_t; ALine: Integer; AOldside: Integer);
-
-//==============================================================================
-//
-// PS_EventShootLine
-//
-//==============================================================================
-procedure PS_EventShootLine(AActor: Pmobj_t; ALine: Integer; ASide: Integer);
 
 //==============================================================================
 //
@@ -160,49 +111,7 @@ procedure PS_EventUseLine(AActor: Pmobj_t; ALine: Integer; ASide: Integer);
 //==============================================================================
 procedure PS_EventTick(ATick: integer);
 
-//==============================================================================
-//
-// PS_EventTimerEverySecond
-//
-//==============================================================================
-procedure PS_EventTimerEverySecond(ASecond: integer);
-
-//==============================================================================
-//
-// PS_EventTimerEveryMinute
-//
-//==============================================================================
-procedure PS_EventTimerEveryMinute(AMinute: integer);
-
-//==============================================================================
-//
-// PS_EventMapStart
-//
-//==============================================================================
-procedure PS_EventMapStart;
-
 //-------------------- Map Script Serialization --------------------------------
-
-//==============================================================================
-//
-// PS_MapScriptSaveToFile
-//
-//==============================================================================
-function PS_MapScriptSaveToFile(const AFileName: string): boolean;
-
-//==============================================================================
-//
-// PS_MapScriptSaveSize
-//
-//==============================================================================
-function PS_MapScriptSaveSize: integer;
-
-//==============================================================================
-//
-// PS_MapScriptLoadFromFile
-//
-//==============================================================================
-function PS_MapScriptLoadFromFile(const AFileName: string): boolean;
 
 //==============================================================================
 //
@@ -409,7 +318,7 @@ begin
     printf('Please specify the output file.'#13#10);
     Exit;
   end;
-  if strupper(fexpand(ASource)) = strupper(fexpand(ADestination)) then
+  if strupper(TDelphiRoutines.fexpand(ASource)) = strupper(TDelphiRoutines.fexpand(ADestination)) then
   begin
     printf('Source file and destination file can not be the same.'#13#10);
     Exit;
@@ -464,8 +373,8 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_Init;
 begin
-  PS_InitProcLists;
-  PS_InitGlobals;
+  TScriptImportRoutines.PS_InitProcLists;
+  TScriptGlobalImports.PS_InitGlobals;
   PS_InitGameImport;
   ps_manager_ref := TScriptManager.Create(PS_HostServices, PS_ActorContext, PS_StateLog, ScriptOnExportCheck,
     function: Boolean
@@ -488,16 +397,11 @@ end;
 class procedure TScriptMainRoutines.PS_ShutDown;
 begin
   FreeAndNil(ps_manager_ref);
-  PS_ShutDownGameImport;
-  PS_ShutDownOverlay;
-  PS_ShutDownGlobals;
-  PS_ShutDownProcLists;
+  TScriptGameImports.PS_ShutDownGameImport;
+  TScriptOverlayImports.PS_ShutDownOverlay;
+  TScriptGlobalImports.PS_ShutDownGlobals;
+  TScriptImportRoutines.PS_ShutDownProcLists;
   PS_ShutDownDLLLoader;
-end;
-
-procedure PS_ShutDown;
-begin
-  TScriptMainRoutines.PS_ShutDown;
 end;
 
 //==============================================================================
@@ -560,14 +464,9 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_CompileAllScripts;
 begin
-  PS_InitOverlay;
-  OVR_RegisterCommands;
+  TScriptOverlayImports.PS_InitOverlay;
+  TScriptOverlayCommands.OVR_RegisterCommands;
   PS_Manager.CompileAllScripts;
-end;
-
-procedure PS_CompileAllScripts;
-begin
-  TScriptMainRoutines.PS_CompileAllScripts;
 end;
 
 //==============================================================================
@@ -603,11 +502,6 @@ begin
   PS_Manager.Events.Clear;
 end;
 
-procedure PS_NewWorld;
-begin
-  TScriptMainRoutines.PS_NewWorld;
-end;
-
 //==============================================================================
 //
 // PS_NewMap
@@ -618,11 +512,6 @@ begin
   mapvars.Clear;
   overlay.Clear;
   PS_Manager.Events.Clear;
-end;
-
-procedure PS_NewMap;
-begin
-  TScriptMainRoutines.PS_NewMap;
 end;
 
 //==============================================================================
@@ -650,7 +539,7 @@ end;
 class procedure TScriptMainRoutines.PS_EventActorDied(AActor: Pmobj_t; AKiller: Pmobj_t);
 begin
   PS_ActorContext.Enter(AActor);
-  PS_Manager.Events.ProcActorDied(PS_KeyFromMobj(AActor), PS_KeyFromMobj(AKiller));
+  PS_Manager.Events.ProcActorDied(TScriptGameImports.PS_KeyFromMobj(AActor), TScriptGameImports.PS_KeyFromMobj(AKiller));
   PS_ActorContext.Leave;
 end;
 
@@ -684,13 +573,8 @@ end;
 class procedure TScriptMainRoutines.PS_EventPlayerDied(APlayerNumber: Integer; AKiller: Pmobj_t);
 begin
   PS_ActorContext.Enter(TGameSession.Players[APlayerNumber].mo);
-  PS_Manager.Events.ProcPlayerDied(APlayerNumber, PS_KeyFromMobj(AKiller));
+  PS_Manager.Events.ProcPlayerDied(APlayerNumber, TScriptGameImports.PS_KeyFromMobj(AKiller));
   PS_ActorContext.Leave;
-end;
-
-procedure PS_EventPlayerDied(APlayerNumber: Integer; AKiller: Pmobj_t);
-begin
-  TScriptMainRoutines.PS_EventPlayerDied(APlayerNumber, AKiller);
 end;
 
 //==============================================================================
@@ -701,13 +585,8 @@ end;
 class procedure TScriptMainRoutines.PS_EventCrossLine(AActor: Pmobj_t; ALine: Integer; AOldside: Integer);
 begin
   PS_ActorContext.Enter(AActor);
-  PS_Manager.Events.ProcCrossLine(PS_KeyFromMobj(AActor), ALine, AOldside);
+  PS_Manager.Events.ProcCrossLine(TScriptGameImports.PS_KeyFromMobj(AActor), ALine, AOldside);
   PS_ActorContext.Leave;
-end;
-
-procedure PS_EventCrossLine(AActor: Pmobj_t; ALine: Integer; AOldside: Integer);
-begin
-  TScriptMainRoutines.PS_EventCrossLine(AActor, ALine, AOldside);
 end;
 
 //==============================================================================
@@ -718,13 +597,8 @@ end;
 class procedure TScriptMainRoutines.PS_EventShootLine(AActor: Pmobj_t; ALine: Integer; ASide: Integer);
 begin
   PS_ActorContext.Enter(AActor);
-  PS_Manager.Events.ProcShootLine(PS_KeyFromMobj(AActor), ALine, ASide);
+  PS_Manager.Events.ProcShootLine(TScriptGameImports.PS_KeyFromMobj(AActor), ALine, ASide);
   PS_ActorContext.Leave;
-end;
-
-procedure PS_EventShootLine(AActor: Pmobj_t; ALine: Integer; ASide: Integer);
-begin
-  TScriptMainRoutines.PS_EventShootLine(AActor, ALine, ASide);
 end;
 
 //==============================================================================
@@ -735,7 +609,7 @@ end;
 class procedure TScriptMainRoutines.PS_EventUseLine(AActor: Pmobj_t; ALine: Integer; ASide: Integer);
 begin
   PS_ActorContext.Enter(AActor);
-  PS_Manager.Events.ProcUseLine(PS_KeyFromMobj(AActor), ALine, ASide);
+  PS_Manager.Events.ProcUseLine(TScriptGameImports.PS_KeyFromMobj(AActor), ALine, ASide);
   PS_ActorContext.Leave;
 end;
 
@@ -769,11 +643,6 @@ begin
   PS_Manager.Events.ProcTimerEverySecond(ASecond);
 end;
 
-procedure PS_EventTimerEverySecond(ASecond: integer);
-begin
-  TScriptMainRoutines.PS_EventTimerEverySecond(ASecond);
-end;
-
 //==============================================================================
 //
 // PS_EventTimerEveryMinute
@@ -784,11 +653,6 @@ begin
   PS_Manager.Events.ProcTimerEveryMinute(AMinute);
 end;
 
-procedure PS_EventTimerEveryMinute(AMinute: integer);
-begin
-  TScriptMainRoutines.PS_EventTimerEveryMinute(AMinute);
-end;
-
 //==============================================================================
 //
 // PS_EventMapStart
@@ -797,11 +661,6 @@ end;
 class procedure TScriptMainRoutines.PS_EventMapStart;
 begin
   PS_Manager.Events.ProcMapStart;
-end;
-
-procedure PS_EventMapStart;
-begin
-  TScriptMainRoutines.PS_EventMapStart;
 end;
 
 //-------------------- Map Script Serialization --------------------------------
@@ -819,11 +678,6 @@ begin
   result := LSerializer.SaveToFile(AFileName);
 end;
 
-function PS_MapScriptSaveToFile(const AFileName: string): boolean;
-begin
-  Result := TScriptMainRoutines.PS_MapScriptSaveToFile(AFileName);
-end;
-
 //==============================================================================
 //
 // PS_MapScriptSaveSize
@@ -837,11 +691,6 @@ begin
   Result := LSerializer.SaveSize;
 end;
 
-function PS_MapScriptSaveSize: integer;
-begin
-  Result := TScriptMainRoutines.PS_MapScriptSaveSize;
-end;
-
 //==============================================================================
 //
 // PS_MapScriptLoadFromFile
@@ -853,11 +702,6 @@ var
 begin
   LSerializer := TScriptHostFactory.CreateSerializer(PS_Manager.EventsExec, PS_StateLog);
   result := LSerializer.LoadFromFile(AFileName);
-end;
-
-function PS_MapScriptLoadFromFile(const AFileName: string): boolean;
-begin
-  Result := TScriptMainRoutines.PS_MapScriptLoadFromFile(AFileName);
 end;
 
 //==============================================================================

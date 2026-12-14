@@ -38,14 +38,6 @@ type
 
 //==============================================================================
 //
-// C_ConfigureCommands
-// The registry and the interpreter of Framework\Console, given by the composition root
-//
-//==============================================================================
-procedure C_ConfigureCommands(const ARegistry: ICommandRegistry; const AInterpreter: IConsoleInterpreter);
-
-//==============================================================================
-//
 // C_AddCmd
 //
 //==============================================================================
@@ -107,11 +99,6 @@ uses
 var
   cmd_registry: ICommandRegistry;
   cmd_interpreter: IConsoleInterpreter;
-
-procedure C_ConfigureCommands(const ARegistry: ICommandRegistry; const AInterpreter: IConsoleInterpreter);
-begin
-  TConsoleCommandRoutines.C_ConfigureCommands(ARegistry, AInterpreter);
-end;
 
 procedure C_AddCmd(const AName: string; AProc: cmdproc_t);
 begin

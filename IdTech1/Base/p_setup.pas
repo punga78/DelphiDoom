@@ -386,7 +386,7 @@ var
   LEntry: Pmapentry_t;
   LIdx: integer;
 begin
-  LEntry := G_LookupMapinfo(AEp, AMap);
+  LEntry := TGameRoutines.G_LookupMapinfo(AEp, AMap);
   if (Assigned(LEntry)) and (LEntry.levelname <> '') and (LEntry.levelname <> '-') then
   begin
     result := LEntry.levelname

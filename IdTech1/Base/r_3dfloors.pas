@@ -1544,7 +1544,7 @@ begin
 
     ypos := int64(p1.y) * FRACUNIT + yfrac * (x1 - p1.x);
     repeat
-      y := GetInt64InRange(ypos div FRACUNIT, -32000, 32000);
+      y := TDelphiRoutines.GetInt64InRange(ypos div FRACUNIT, -32000, 32000);
       if y < plane.realtop[x1] then
         plane.realtop[x1] := y;
       if y > plane.realbottom[x1] then
@@ -1629,7 +1629,7 @@ begin
 
     ypos := int64(p1.y) * FRACUNIT + yfrac * (x1 - p1.x);
     repeat
-      y := GetInt64InRange(ypos div FRACUNIT, -32000, 32000);
+      y := TDelphiRoutines.GetInt64InRange(ypos div FRACUNIT, -32000, 32000);
       if y < plane.realtop[x1] then
         plane.realtop[x1] := y;
       if y > plane.realbottom[x1] then

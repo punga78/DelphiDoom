@@ -95,20 +95,6 @@ procedure I_SetPalette(const APalette: PByteArray);
 
 //==============================================================================
 //
-// IV_SetPalette
-//
-//==============================================================================
-procedure IV_SetPalette(const APalette: PByteArray);
-
-//==============================================================================
-//
-// I_BlitBuffer
-//
-//==============================================================================
-procedure I_BlitBuffer;
-
-//==============================================================================
-//
 // I_FinishUpdate
 //
 //==============================================================================
@@ -120,13 +106,6 @@ procedure I_FinishUpdate;
 //
 //==============================================================================
 procedure I_ReadScreen32(ADest: pointer);
-
-//==============================================================================
-//
-// I_SetPalette64
-//
-//==============================================================================
-procedure I_SetPalette64;
 
 var
   fixstallhack: boolean = true;
@@ -229,16 +208,6 @@ begin
   TVideoOutputRoutines.I_SetPalette(APalette);
 end;
 
-procedure IV_SetPalette(const APalette: PByteArray);
-begin
-  TVideoOutputRoutines.IV_SetPalette(APalette);
-end;
-
-procedure I_BlitBuffer;
-begin
-  TVideoOutputRoutines.I_BlitBuffer;
-end;
-
 procedure I_FinishUpdate;
 begin
   TVideoOutputRoutines.I_FinishUpdate;
@@ -247,11 +216,6 @@ end;
 procedure I_ReadScreen32(ADest: pointer);
 begin
   TVideoOutputRoutines.I_ReadScreen32(ADest);
-end;
-
-procedure I_SetPalette64;
-begin
-  TVideoOutputRoutines.I_SetPalette64;
 end;
 
 //==============================================================================
@@ -502,7 +466,7 @@ begin
 
   // the position of the window is saved in the configuration
   if fullscreen = FULLSCREEN_OFF then
-    I_GetWindowPosition(windowxpos, windowypos);
+    TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
 
   video_presenter.Present(screen32, SCREENWIDTH, SCREENHEIGHT, LDestrect, r_blitmultiplier);
 end;
@@ -516,7 +480,7 @@ end;
 //==============================================================================
 class procedure TVideoOutputRoutines.I_SetPalette(const APalette: PByteArray);
 begin
-  I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
+  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
   if videomode = vm8bit then
     I_SetPalette64;
 end;
@@ -528,7 +492,7 @@ end;
 //==============================================================================
 class procedure TVideoOutputRoutines.IV_SetPalette(const APalette: PByteArray);
 begin
-  I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
+  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
   if videomode = vm8bit then
     I_SetPalette64;
   V_SetPalette(APalette);
@@ -562,7 +526,7 @@ begin
 
   // The frame is always 32 bits: GDI converts it to the depth of the desktop
   allocscreensize := TVideoScreenLayout.FrameBufferSize(SCREENWIDTH, SCREENHEIGHT);
-  screen := mallocA(allocscreensize, $10000, oscreen); // JVAL: Memory padding may increase performance until 4%
+  screen := TDelphiRoutines.mallocA(allocscreensize, $10000, oscreen); // JVAL: Memory padding may increase performance until 4%
   screen32 := screen;
 
   graphics_started := true;

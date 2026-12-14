@@ -163,10 +163,10 @@ end;
 function TEngineExportNames.GroupName(AGroup: TExportGroup; AValue: Integer): string;
 begin
   case AGroup of
-    egInfighting: Result := Info_InfightingGroupToString(AValue);
-    egProjectile: Result := Info_ProjectileGroupToString(AValue);
+    egInfighting: Result := TInfoCommonRoutines.Info_InfightingGroupToString(AValue);
+    egProjectile: Result := TInfoCommonRoutines.Info_ProjectileGroupToString(AValue);
   else
-    Result := Info_SplashGroupToString(AValue);
+    Result := TInfoCommonRoutines.Info_SplashGroupToString(AValue);
   end;
 end;
 

@@ -121,10 +121,10 @@ var
   LBytes: TBytes;
   LStream: TFileStream;
 begin
-  LRace := SH_Race;
+  LRace := TSpeedRaceRoutines.SH_Race;
   if not Assigned(LRace) then
     exit;
-  LBytes := TRacingSaveGameCodec.Encode(LRace, SH_Random);
+  LBytes := TRacingSaveGameCodec.Encode(LRace, TSpeedRaceRoutines.SH_Random);
   LStream := TFileStream.Create(AFileName + SIDE_FILE_EXTENSION, fmCreate);
   try
     LStream.WriteBuffer(LBytes[0], Length(LBytes));
@@ -145,17 +145,17 @@ var
   LStream: TFileStream;
   LName: string;
 begin
-  LRace := SH_Race;
+  LRace := TSpeedRaceRoutines.SH_Race;
   if not Assigned(LRace) then
     exit;
   LName := AFileName + SIDE_FILE_EXTENSION;
   // the objects of the saved game are the ones of the race now: the cars take them again, and the
   // thinker that the engine freed with the others goes back to the head of the list
-  SH_RebindCars;
-  SH_AddRaceThinker;
+  TSpeedRaceRoutines.SH_RebindCars;
+  TSpeedRaceRoutines.SH_AddRaceThinker;
   if not FileExists(LName) then
   begin
-    SH_RaceLog('Speed Haste: the saved game has no state of the race (' + LName + '): the race starts again');
+    TSpeedRaceRoutines.SH_RaceLog('Speed Haste: the saved game has no state of the race (' + LName + '): the race starts again');
     exit;
   end;
   LStream := TFileStream.Create(LName, fmOpenRead or fmShareDenyNone);
@@ -166,8 +166,8 @@ begin
   finally
     LStream.Free;
   end;
-  if not TRacingSaveGameCodec.Decode(LRace, LBytes, SH_Random) then
-    SH_RaceLog('Speed Haste: the state of the race in ' + LName + ' is not of this level: the race starts again');
+  if not TRacingSaveGameCodec.Decode(LRace, LBytes, TSpeedRaceRoutines.SH_Random) then
+    TSpeedRaceRoutines.SH_RaceLog('Speed Haste: the state of the race in ' + LName + ' is not of this level: the race starts again');
 end;
 
 //==============================================================================
@@ -177,7 +177,7 @@ end;
 //==============================================================================
 class procedure TSpeedSaveGameRoutines.SH_ScriptSaveGame(ASlot: integer);
 begin
-  G_SaveGame(ASlot, 'AUTOSCRIPT');
+  TGameRoutines.G_SaveGame(ASlot, 'AUTOSCRIPT');
 end;
 
 //==============================================================================

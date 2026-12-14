@@ -253,7 +253,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_rand(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(TEngineRandomRoutines.P_Random / 255);
+  result := TDelphiRoutines.ftoa(TEngineRandomRoutines.P_Random / 255);
 end;
 
 //==============================================================================
@@ -330,17 +330,17 @@ var
   f1, f2: float;
 begin
   if Length(p) = 0 then
-    result := ftoa(TEngineRandomRoutines.N_Random)
+    result := TDelphiRoutines.ftoa(TEngineRandomRoutines.N_Random)
   else if Length(p) = 1 then
   begin
     f1 := atof(Param(p, 0));
-    result := ftoa(TEngineRandomRoutines.N_Random / 255 * f1)
+    result := TDelphiRoutines.ftoa(TEngineRandomRoutines.N_Random / 255 * f1)
   end
   else
   begin
     f1 := atof(Param(p, 0));
     f2 := atof(Param(p, 1));
-    result := ftoa(f1 + TEngineRandomRoutines.N_Random / 255 * (f2 - f1 + 1));
+    result := TDelphiRoutines.ftoa(f1 + TEngineRandomRoutines.N_Random / 255 * (f2 - f1 + 1));
   end;
 end;
 
@@ -423,7 +423,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_X(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).x / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).x / FRACUNIT);
 end;
 
 //==============================================================================
@@ -433,7 +433,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_Y(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).y / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).y / FRACUNIT);
 end;
 
 //==============================================================================
@@ -443,7 +443,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_Z(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).z / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).z / FRACUNIT);
 end;
 
 //==============================================================================
@@ -453,7 +453,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_MOMX(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).momx / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).momx / FRACUNIT);
 end;
 
 //==============================================================================
@@ -463,7 +463,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_MOMY(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).momy / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).momy / FRACUNIT);
 end;
 
 //==============================================================================
@@ -473,7 +473,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_MOMZ(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).momz / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).momz / FRACUNIT);
 end;
 
 //==============================================================================
@@ -483,7 +483,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_FLOORZ(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).floorz / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).floorz / FRACUNIT);
 end;
 
 //==============================================================================
@@ -493,7 +493,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_CEILINGZ(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).ceilingz / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).ceilingz / FRACUNIT);
 end;
 
 //==============================================================================
@@ -503,7 +503,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_ANGLE(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).angle / $FFFFFFFF * 360);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).angle / $FFFFFFFF * 360);
 end;
 
 //==============================================================================
@@ -532,7 +532,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_radius(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).radius / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).radius / FRACUNIT);
 end;
 
 //==============================================================================
@@ -542,7 +542,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_height(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).height / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).height / FRACUNIT);
 end;
 
 //==============================================================================
@@ -552,7 +552,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_alpha(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).alpha / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).alpha / FRACUNIT);
 end;
 
 //==============================================================================
@@ -619,7 +619,7 @@ begin
   else
     result := '0.0';
 {$ELSE}
-  result := ftoa(Pmobj_t(AContext).floorclip / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).floorclip / FRACUNIT);
 {$ENDIF}
 end;
 
@@ -630,7 +630,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_gravity(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).gravity / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).gravity / FRACUNIT);
 end;
 
 //==============================================================================
@@ -640,7 +640,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_pushfactor(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).pushfactor / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).pushfactor / FRACUNIT);
 end;
 
 //==============================================================================
@@ -650,7 +650,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_friction(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).friction / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).friction / FRACUNIT);
 end;
 
 //==============================================================================
@@ -660,7 +660,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_scale(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(Pmobj_t(AContext).scale / FRACUNIT);
+  result := TDelphiRoutines.ftoa(Pmobj_t(AContext).scale / FRACUNIT);
 end;
 
 //==============================================================================
@@ -862,7 +862,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_MAPFLOAT(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(PS_GetMapFloat(Param(p, 0)));
+  result := TDelphiRoutines.ftoa(PS_GetMapFloat(Param(p, 0)));
 end;
 
 //==============================================================================
@@ -872,7 +872,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_WORLDFLOAT(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(PS_GetWorldFloat(Param(p, 0)));
+  result := TDelphiRoutines.ftoa(PS_GetWorldFloat(Param(p, 0)));
 end;
 
 //==============================================================================

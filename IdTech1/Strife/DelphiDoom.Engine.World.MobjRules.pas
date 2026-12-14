@@ -1438,7 +1438,7 @@ begin
     begin
       if blockingline.flags and ML_TRIGGERSCRIPTS <> 0 then
         if mo.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-          PS_EventShootLine(mo, TDelphiRoutines.pDiff(blockingline, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, blockingline));
+          TScriptMainRoutines.PS_EventShootLine(mo, TDelphiRoutines.pDiff(blockingline, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, blockingline));
 
       if blockingline.special <> 0 then
         TSpecRoutines.P_ShootSpecialLine(mo, blockingline);
@@ -1448,7 +1448,7 @@ begin
     begin
       if TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1].flags and ML_TRIGGERSCRIPTS <> 0 then
         if mo.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-          PS_EventShootLine(mo, TDelphiRoutines.pDiff(TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1], lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1]));
+          TScriptMainRoutines.PS_EventShootLine(mo, TDelphiRoutines.pDiff(TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1], lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1]));
 
       TSpecRoutines.P_ShootSpecialLine(mo, TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1]);
     end;

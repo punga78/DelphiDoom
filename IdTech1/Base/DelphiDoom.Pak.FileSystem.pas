@@ -135,7 +135,7 @@ begin
   if FPending.Count = 0 then
     Exit;
   for LIndex := 0 to FPending.Count - 1 do
-    if I_DirectoryExists(FPending.Strings[LIndex]) then
+    if TSystemRoutines.I_DirectoryExists(FPending.Strings[LIndex]) then
       AddDirectory(FPending.Strings[LIndex])
     else
       AddContainer(FPending.Strings[LIndex]);
@@ -191,7 +191,7 @@ begin
 
   LoadPending;
 
-  if I_DirectoryExists(AFileName) then
+  if TSystemRoutines.I_DirectoryExists(AFileName) then
   begin
     printf(' adding directory %s'#13#10, [AFileName]);
     AddDirectory(AFileName);
@@ -391,7 +391,7 @@ begin
       LComment := Pos('//', LLine);
       if LComment > 0 then
         SetLength(LLine, LComment - 1);
-      LLine := strremovespaces(LLine);
+      LLine := TDelphiRoutines.strremovespaces(LLine);
       if LLine <> '' then
         LAlias := LAlias + LLine + #13#10;
     end;

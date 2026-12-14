@@ -74,27 +74,6 @@ procedure M_InitArgv;
 
 //==============================================================================
 //
-// M_ConfigureArgv
-// Gives the unit what builds the command line (the process and the default file), the command line that answers
-// (and remembers) the questions and the names of the saved files. The composition root
-// calls it before M_InitArgv; M_InitArgv attaches to ACommandLine what it builds
-//
-//==============================================================================
-procedure M_ConfigureArgv(const AStartup: ICommandLineStartup;
-  const ACommandLine: IQueriedCommandLine; const ASaveFileNames: ISaveFileNames);
-
-//==============================================================================
-//
-// M_ConfigureDataFolder
-// Gives the unit what finds the folder of the data of the game (WAD, ini, DATA, logs): the folder the program works
-// in. The executables are built in bin\Platform\Configuration\Game, the data stay in bin\Game; -data <folder> asks
-// for another one. Without it the program works in the folder of its executable, as it always did
-//
-//==============================================================================
-procedure M_ConfigureDataFolder(const ALocator: IDataFolderLocator);
-
-//==============================================================================
-//
 // M_SaveFileName
 //
 //==============================================================================
@@ -178,17 +157,6 @@ end;
 procedure M_InitArgv;
 begin
   TArgvRoutines.M_InitArgv;
-end;
-
-procedure M_ConfigureArgv(const AStartup: ICommandLineStartup;
-  const ACommandLine: IQueriedCommandLine; const ASaveFileNames: ISaveFileNames);
-begin
-  TArgvRoutines.M_ConfigureArgv(AStartup, ACommandLine, ASaveFileNames);
-end;
-
-procedure M_ConfigureDataFolder(const ALocator: IDataFolderLocator);
-begin
-  TArgvRoutines.M_ConfigureDataFolder(ALocator);
 end;
 
 function M_SaveFileName(const AFileName: string): string;

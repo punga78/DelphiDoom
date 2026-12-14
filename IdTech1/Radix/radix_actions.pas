@@ -38,14 +38,6 @@ uses
   d_delphi,
   radix_logic;
 
-//==============================================================================
-//
-// RX_RunAction
-// Runs an action for one tic, by its kind (action_type)
-//
-//==============================================================================
-procedure RX_RunAction(const AAction: Pradixaction_t);
-
 type
   radixmissilewall_t = packed record  // stile-ok: S06 historic name of the record
     wall_number: smallint;
@@ -177,11 +169,6 @@ const
   TELEPORTZOOM = 15 * FRACUNIT;
   PLAYERMAXSHIELD = 200;
 
-procedure RX_RunAction(const AAction: Pradixaction_t);
-begin
-  TRadixActionsRoutines.RX_RunAction(AAction);
-end;
-
 //==============================================================================
 //
 // RA_ValidSector
@@ -205,7 +192,7 @@ var
 begin
   AS1 := nil;
   AS2 := nil;
-  result := RX_ValidLine(ALineid);
+  result := TRadixWallsRoutines.RX_ValidLine(ALineid);
   if not result then
     exit;
   LLi := @lines[ALineid];
@@ -253,9 +240,9 @@ class procedure TRadixActionsRoutines.RA_Sound(const AX, AY: fixed_t; const ARad
 var
   LName: string;
 begin
-  LName := RX_SoundName(ARadix_snd);
+  LName := TRadixLogicRoutines.RX_SoundName(ARadix_snd);
   if LName <> '' then
-    RX_AmbientSound(AX, AY, LName);
+    TRadixCodePointersRoutines.RX_AmbientSound(AX, AY, LName);
 end;
 
 //==============================================================================
@@ -266,7 +253,7 @@ end;
 //==============================================================================
 class function TRadixActionsRoutines.RA_SoundRepeat(const ARadix_snd: integer): integer;
 begin
-  result := RX_SoundDuration(ARadix_snd);
+  result := TRadixLogicRoutines.RX_SoundDuration(ARadix_snd);
   if result < 0 then
     result := TRadixActionRules.UNKNOWN_SOUND_REPEAT; // JVAL: 10 seconds to replay sound
 end;
@@ -914,12 +901,12 @@ begin
 
   if LParms.oncountdown then
   begin
-    RX_SetSectorLight(LParms.sector, LParms.on_light_level);
+    TRadixMapExtraRoutines.RX_SetSectorLight(LParms.sector, LParms.on_light_level);
     LParms.countdown := LParms.on_delay;
   end
   else
   begin
-    RX_SetSectorLight(LParms.sector, LParms.off_light_level);
+    TRadixMapExtraRoutines.RX_SetSectorLight(LParms.sector, LParms.off_light_level);
     LParms.countdown := LParms.off_delay;
   end;
 
@@ -947,7 +934,7 @@ var
 begin
   LParms := radixlightsoff_p(@AAction.params);
 
-  RX_SetSectorLight(LParms.sector, LParms.off_light_level);
+  TRadixMapExtraRoutines.RX_SetSectorLight(LParms.sector, LParms.off_light_level);
 
   AAction.suspend := 1; // Disable action
 end;
@@ -973,7 +960,7 @@ var
 begin
   LParms := radixlightson_p(@AAction.params);
 
-  RX_SetSectorLight(LParms.sector, LParms.on_light_level);
+  TRadixMapExtraRoutines.RX_SetSectorLight(LParms.sector, LParms.on_light_level);
 
   AAction.suspend := 1; // Disable action
 end;
@@ -1011,7 +998,7 @@ begin
   else
     LParms.direction := 1;
 
-  RX_SetSectorLight(LParms.sector, LParms.curlevel);
+  TRadixMapExtraRoutines.RX_SetSectorLight(LParms.sector, LParms.curlevel);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1058,15 +1045,15 @@ begin
   if not Assigned(LP.mo) then
     exit;
 
-  LX := RX_RadixX2Doom(LParms.new_x, LParms.new_y) * FRACUNIT;
-  LY := RX_RadixY2Doom(LParms.new_x, LParms.new_y) * FRACUNIT;
+  LX := TRadixMapExtraRoutines.RX_RadixX2Doom(LParms.new_x, LParms.new_y) * FRACUNIT;
+  LY := TRadixMapExtraRoutines.RX_RadixY2Doom(LParms.new_x, LParms.new_y) * FRACUNIT;
 
   // Momentum of thing crossing teleporter linedef
   LMomx := LP.mo.momx;
   LMomy := LP.mo.momy;
 
   // JVAL: 20200504 - Disappear teleport fog
-  RX_SpawnTeleportForceField(LP.mo);
+  TRadixTeleportRoutines.RX_SpawnTeleportForceField(LP.mo);
 
   if not TMapBaseRoutines.P_TeleportMove(LP.mo, LX, LY) then
     exit;
@@ -1107,7 +1094,7 @@ begin
   LP.teleporttics := TELEPORTZOOM;
 
   // JVAL: 20200504 - Reappear teleport fog
-  RX_SpawnTeleportForceField(LP.mo);
+  TRadixTeleportRoutines.RX_SpawnTeleportForceField(LP.mo);
 
   AAction.suspend := 1;
 end;
@@ -1160,8 +1147,8 @@ begin
   LLp.planetranspo_start_y := LPlayer.mo.y;
   LLp.planetranspo_start_z := LPlayer.mo.z;
   LLp.planetranspo_start_a := LPlayer.mo.angle;
-  LLp.planetranspo_target_x := RX_RadixX2Doom(LParms.target_x, LParms.target_y) * FRACUNIT;
-  LLp.planetranspo_target_y := RX_RadixY2Doom(LParms.target_x, LParms.target_y) * FRACUNIT;
+  LLp.planetranspo_target_x := TRadixMapExtraRoutines.RX_RadixX2Doom(LParms.target_x, LParms.target_y) * FRACUNIT;
+  LLp.planetranspo_target_y := TRadixMapExtraRoutines.RX_RadixY2Doom(LParms.target_x, LParms.target_y) * FRACUNIT;
   LLp.planetranspo_target_z := LParms.target_height * FRACUNIT;
   LLp.planetranspo_target_a := LongWord(LParms.line_angle) * (ANGLE_MAX div 256);
   LLp.planetranspo_start_tics := LParms.tick_count;
@@ -1355,7 +1342,7 @@ begin
   LParms.max_delay := LParms.save_delay;  // JVAL: 20200405 - Restore old delay
 
   if LParms.activate_trig <> 0 then
-    RX_ActivateAndRunTrigger(LParms.trigger_number);
+    TRadixLogicRoutines.RX_ActivateAndRunTrigger(LParms.trigger_number);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1393,8 +1380,8 @@ begin
 
   if not LParms.calced then
   begin
-    LParms.doom_x := RX_RadixX2Doom(LParms.x_pos, LParms.y_pos) * FRACUNIT;
-    LParms.doom_y := RX_RadixY2Doom(LParms.x_pos, LParms.y_pos) * FRACUNIT;
+    LParms.doom_x := TRadixMapExtraRoutines.RX_RadixX2Doom(LParms.x_pos, LParms.y_pos) * FRACUNIT;
+    LParms.doom_y := TRadixMapExtraRoutines.RX_RadixY2Doom(LParms.x_pos, LParms.y_pos) * FRACUNIT;
     LParms.calced := true;
   end;
 
@@ -1438,7 +1425,7 @@ begin
   begin
     if LParms.off_countdown <= 0 then
     begin
-      RX_SetSectorLight(LParms.sector, LParms.on_light_level);
+      TRadixMapExtraRoutines.RX_SetSectorLight(LParms.sector, LParms.on_light_level);
       LParms.on_countdown := RA_RandomInRange(LParms.on_min_delay, LParms.on_max_delay);
       LParms.on_off := 1;
     end
@@ -1449,7 +1436,7 @@ begin
   begin
     if LParms.on_countdown <= 0 then
     begin
-      RX_SetSectorLight(LParms.sector, LParms.off_light_level);
+      TRadixMapExtraRoutines.RX_SetSectorLight(LParms.sector, LParms.off_light_level);
       LParms.off_countdown := RA_RandomInRange(LParms.off_min_delay, LParms.off_max_delay);
       LParms.on_off := 0;
     end
@@ -1488,7 +1475,7 @@ begin
 
   if not LParms.initialized then
   begin
-    LParms.tics := RX_SoundDuration(TRadixMessages.SOUND_END_OF_LEVEL) + 1;
+    LParms.tics := TRadixLogicRoutines.RX_SoundDuration(TRadixMessages.SOUND_END_OF_LEVEL) + 1;
     LMo := TGameSession.Players[radixplayer].mo;
     if Assigned(LMo) then
       RA_Sound(LMo.x, LMo.y, TRadixMessages.SOUND_END_OF_LEVEL);
@@ -1503,7 +1490,7 @@ begin
   end;
 
   AAction.suspend := 1; // the level ends once
-  RX_ExitLevel(LParms.return_value);
+  TRadixLogicRoutines.RX_ExitLevel(LParms.return_value);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1529,7 +1516,7 @@ begin
   if RA_RadixThingAlive(@LParms.the_sprites, 5) then
     exit;
 
-  RX_ActivateAndRunTrigger(LParms.trigger_number);
+  TRadixLogicRoutines.RX_ActivateAndRunTrigger(LParms.trigger_number);
 
   AAction.suspend := 1;  // JVAL: 20200411 - Disable action
 end;
@@ -1569,14 +1556,14 @@ begin
     begin
       LMo := TGameSession.Players[LIndex].mo;
       if Assigned(LMo) then
-        if RX_SectorIndex(Psubsector_t(LMo.subsector).sector) = LParms.sector_id then
+        if TRadixMapExtraRoutines.RX_SectorIndex(Psubsector_t(LMo.subsector).sector) = LParms.sector_id then
           LMo.momz := TRadixActionRules.GravityMomentum(LMo.momz, LParms.direction, LParms.strength);
     end;
 
   if not LParms.sndcalced then
   begin
-    LParms.doom_x := RX_RadixX2Doom(LParms.approx_x, LParms.approx_y) * FRACUNIT;
-    LParms.doom_y := RX_RadixY2Doom(LParms.approx_x, LParms.approx_y) * FRACUNIT;
+    LParms.doom_x := TRadixMapExtraRoutines.RX_RadixX2Doom(LParms.approx_x, LParms.approx_y) * FRACUNIT;
+    LParms.doom_y := TRadixMapExtraRoutines.RX_RadixY2Doom(LParms.approx_x, LParms.approx_y) * FRACUNIT;
     LParms.sndcalced := true;
   end;
 
@@ -1688,7 +1675,7 @@ begin
       );
     AParms.mobjid := LTarget.key;
   end;
-  AParms.linelength := round(RX_LineLengthf(ALi));
+  AParms.linelength := round(TRadixMapExtraRoutines.RX_LineLengthf(ALi));
   AParms.baseangle := TRendererMain.R_PointToAngle2(ALi.v1.x, ALi.v1.y, ALi.v2.x, ALi.v2.y) - ANG90;
   AParms.nextticfire := -1;
   AParms.initialized := true;
@@ -1781,14 +1768,14 @@ var
 begin
   LParms := radixmissilewall_p(@AAction.params);
 
-  if not RX_ValidLine(LParms.wall_number) then
+  if not TRadixWallsRoutines.RX_ValidLine(LParms.wall_number) then
     exit;
 
   LLi := @lines[LParms.wall_number];
   if (Assigned(LLi.backsector)) or (not Assigned(LLi.frontsector)) or (LLi.sidenum[0] < 0) then
     exit;
 
-  if RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
+  if TRadixWallsRoutines.RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
   begin
     RA_SwapDeadWallTexture(sides[LLi.sidenum[0]].midtexture);
     AAction.suspend := 1;
@@ -1842,14 +1829,14 @@ var
 begin
   LParms := radixmissilewall_p(@AAction.params);
 
-  if not RX_ValidLine(LParms.wall_number) then
+  if not TRadixWallsRoutines.RX_ValidLine(LParms.wall_number) then
     exit;
 
   LLi := @lines[LParms.wall_number];
   if (not Assigned(LLi.backsector)) or (not Assigned(LLi.frontsector)) or (LLi.sidenum[0] < 0) or (LLi.sidenum[1] < 0) then
     exit;
 
-  if RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
+  if TRadixWallsRoutines.RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
   begin
     RA_SwapDeadWallTexture(sides[LLi.sidenum[0]].bottomtexture);
     RA_SwapDeadWallTexture(sides[LLi.sidenum[1]].bottomtexture);
@@ -1899,14 +1886,14 @@ var
 begin
   LParms := radixmissilewall_p(@AAction.params);
 
-  if not RX_ValidLine(LParms.wall_number) then
+  if not TRadixWallsRoutines.RX_ValidLine(LParms.wall_number) then
     exit;
 
   LLi := @lines[LParms.wall_number];
   if (not Assigned(LLi.backsector)) or (not Assigned(LLi.frontsector)) or (LLi.sidenum[0] < 0) or (LLi.sidenum[1] < 0) then
     exit;
 
-  if RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
+  if TRadixWallsRoutines.RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
   begin
     RA_SwapDeadWallTexture(sides[LLi.sidenum[0]].toptexture);
     RA_SwapDeadWallTexture(sides[LLi.sidenum[1]].toptexture);
@@ -1981,11 +1968,11 @@ begin
   LSnd := TRadixMessages.Get(AMsgid).Sound;
   if LSnd >= 0 then
   begin
-    LName := RX_SoundName(LSnd);
+    LName := TRadixLogicRoutines.RX_SoundName(LSnd);
     if (LName <> '') and (Assigned(TGameSession.Players[radixplayer].mo)) then
-      TSoundRoutines.S_StartSound(RX_PilotMessageOrigin(radixplayer, @TGameSession.Players[radixplayer]), LName);
+      TSoundRoutines.S_StartSound(TRadixPilotSoundRoutines.RX_PilotMessageOrigin(radixplayer, @TGameSession.Players[radixplayer]), LName);
   end;
-  ANextsoundtime := TTickState.LevelTime + RX_SoundDuration(LSnd) + 1;
+  ANextsoundtime := TTickState.LevelTime + TRadixLogicRoutines.RX_SoundDuration(LSnd) + 1;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -2020,7 +2007,7 @@ begin
 
   if TRadixMessages.IsMessage(LParms.message_id) then
     if not TRadixMessages.Get(LParms.message_id).AutoDisable or (LParms.playcount = 0) then  // Avoid repeating some messages
-      if RX_PlayerMessage(@TGameSession.Players[radixplayer], LParms.message_id) then
+      if TRadixLogicRoutines.RX_PlayerMessage(@TGameSession.Players[radixplayer], LParms.message_id) then
       begin
         inc(LParms.playcount);
         RA_MessageSound(LParms.message_id, LParms.nextsoundtime);
@@ -2052,7 +2039,7 @@ begin
   if RA_RadixThingAlive(@LParms.the_sprites, 20) then
     exit;
 
-  RX_ActivateAndRunTrigger(LParms.trigger_number);
+  TRadixLogicRoutines.RX_ActivateAndRunTrigger(LParms.trigger_number);
 
   AAction.suspend := 1; // JVAL: 20200315 - Disable action
 end;
@@ -2081,7 +2068,7 @@ begin
     AY := AY1 + (2 * LRnd * ARadious_one_third) * (FRACUNIT div 256);
     LRnd := TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random;
     AZ := AZ1 + (2 * LRnd * ARadious_one_third) * (FRACUNIT div 256);
-    RX_SpawnRadixBigExplosion(AX, AY, AZ);
+    TRadixCodePointersRoutines.RX_SpawnRadixBigExplosion(AX, AY, AZ);
   end;
 end;
 
@@ -2124,12 +2111,12 @@ begin
 
   if LParms.delay_cnt <= 0 then
   begin
-    LX1 := RX_RadixX2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
-    LY1 := RX_RadixY2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LX1 := TRadixMapExtraRoutines.RX_RadixX2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LY1 := TRadixMapExtraRoutines.RX_RadixY2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
     LZ1 := LParms.height * FRACUNIT;
     RA_SpawnExplosions(LX1, LY1, LZ1, LParms.radious_one_third, LParms.number_of_bitmaps_per, LX, LY, LZ);
     if LParms.number_of_explosions and 1 <> 0 then // JVAL: 20200506 - Do not bottleneck sound system
-      RX_AmbientSound(LX1, LY1, 'radix/SndExplode');
+      TRadixCodePointersRoutines.RX_AmbientSound(LX1, LY1, 'radix/SndExplode');
     LParms.x_coord := LParms.x_coord + LParms.delta_x;
     LParms.y_coord := LParms.y_coord + LParms.delta_y;
     LParms.delay_cnt := LParms.delay_length;
@@ -2165,11 +2152,11 @@ begin
   begin
     LW := LParms.the_walls[LIndex];
     if LW >= 0 then
-      if RX_LineHitPoints(LW) > 0 then
+      if TRadixWallsRoutines.RX_LineHitPoints(LW) > 0 then
         exit;
   end;
 
-  RX_ActivateAndRunTrigger(LParms.trigger);
+  TRadixLogicRoutines.RX_ActivateAndRunTrigger(LParms.trigger);
   AAction.suspend := 1;
 end;
 
@@ -2203,7 +2190,7 @@ begin
   end;
 
   radixlevelplayers[radixplayer].secondaryobjective := true;
-  if RX_PlayerMessage(@TGameSession.Players[radixplayer], TRadixMessages.SECONDARY_OBJECTIVE_COMPLETED) then
+  if TRadixLogicRoutines.RX_PlayerMessage(@TGameSession.Players[radixplayer], TRadixMessages.SECONDARY_OBJECTIVE_COMPLETED) then
     RA_MessageSound(TRadixMessages.SECONDARY_OBJECTIVE_COMPLETED, LParms.nextsoundtime);
 
   AAction.suspend := 1; // Disable action;
@@ -2249,9 +2236,9 @@ begin
     if LParms.the_sectors[LIndex] >= 0 then
     begin
       if LIndex = LLit then
-        RX_SetSectorLight(LParms.the_sectors[LIndex], LParms.on_level)
+        TRadixMapExtraRoutines.RX_SetSectorLight(LParms.the_sectors[LIndex], LParms.on_level)
       else
-        RX_SetSectorLight(LParms.the_sectors[LIndex], LParms.off_level);
+        TRadixMapExtraRoutines.RX_SetSectorLight(LParms.the_sectors[LIndex], LParms.off_level);
     end;
 end;
 
@@ -2291,7 +2278,7 @@ begin
 
   for LIndex := 0 to 29 do
     if LParms.the_sectors[LIndex] >= 0 then
-      RX_SetSectorLight(LParms.the_sectors[LIndex], LParms.curlevel);
+      TRadixMapExtraRoutines.RX_SetSectorLight(LParms.the_sectors[LIndex], LParms.curlevel);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -2335,7 +2322,7 @@ begin
     begin
       for LIndex := 0 to 4 do
         if LParms.info[LIndex].sector >= 0 then
-          RX_SetSectorLight(LParms.info[LIndex].sector, LParms.info[LIndex].on_light_level);
+          TRadixMapExtraRoutines.RX_SetSectorLight(LParms.info[LIndex].sector, LParms.info[LIndex].on_light_level);
       LParms.on_countdown := RA_RandomInRange(LParms.on_min_delay, LParms.on_max_delay);
       LParms.on_off := 1;
     end
@@ -2348,7 +2335,7 @@ begin
     begin
       for LIndex := 0 to 4 do
         if LParms.info[LIndex].sector >= 0 then
-          RX_SetSectorLight(LParms.info[LIndex].sector, LParms.info[LIndex].off_light_level);
+          TRadixMapExtraRoutines.RX_SetSectorLight(LParms.info[LIndex].sector, LParms.info[LIndex].off_light_level);
       LParms.off_countdown := RA_RandomInRange(LParms.off_min_delay, LParms.off_max_delay);
       LParms.on_off := 0;
     end
@@ -2406,7 +2393,7 @@ begin
 
   if LRuntrigger then
   begin
-    RX_ActivateAndRunTrigger(LParms.trigger_number);
+    TRadixLogicRoutines.RX_ActivateAndRunTrigger(LParms.trigger_number);
     AAction.suspend := 1; // JVAL: 20200414 - Disable action
   end;
 end;
@@ -2455,8 +2442,8 @@ begin
 
   if LParms.delay_cnt <= 0 then
   begin
-    LX1 := RX_RadixX2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
-    LY1 := RX_RadixY2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LX1 := TRadixMapExtraRoutines.RX_RadixX2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LY1 := TRadixMapExtraRoutines.RX_RadixY2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
     LZ1 := LParms.height * FRACUNIT;
     RA_SpawnExplosions(LX1, LY1, LZ1, LParms.radious_one_third, 1, LX, LY, LZ);
     LParms.x_coord := LParms.x_coord + LParms.delta_x;
@@ -2512,7 +2499,7 @@ var
 begin
   LParms := radixswitchshadetype_p(@AAction.params);
 
-  RX_SetSectorLight(LParms.sector_id, LParms.new_light_level);
+  TRadixMapExtraRoutines.RX_SetSectorLight(LParms.sector_id, LParms.new_light_level);
 
   AAction.suspend := 1;
 end;
@@ -2570,9 +2557,9 @@ begin
     if LSecid >= 0 then
     begin
       if LIndex = LParms.currid then
-        RX_SetSectorLight(LSecid, LParms.on_level)
+        TRadixMapExtraRoutines.RX_SetSectorLight(LSecid, LParms.on_level)
       else
-        RX_SetSectorLight(LSecid, LParms.off_level);
+        TRadixMapExtraRoutines.RX_SetSectorLight(LSecid, LParms.off_level);
     end;
   end;
 end;
@@ -2615,7 +2602,7 @@ begin
       LP := @TGameSession.Players[LIndex];
       if LP.playerstate <> PST_LIVE then
         continue;
-      if RX_SectorIndex(Psubsector_t(LP.mo.subsector).sector) <> LParms.sector_id then
+      if TRadixMapExtraRoutines.RX_SectorIndex(Psubsector_t(LP.mo.subsector).sector) <> LParms.sector_id then
         continue;
       LRp := RX_PlayerState(LP);
       LP.armorpoints := TDelphiRoutines.GetIntegerInRange(LP.armorpoints + LParms.armour_inc, 0, LLimits.MaxArmor);
@@ -2712,12 +2699,12 @@ begin
 
   if LParms.delay_cnt <= 0 then
   begin
-    LX1 := RX_RadixX2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
-    LY1 := RX_RadixY2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LX1 := TRadixMapExtraRoutines.RX_RadixX2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LY1 := TRadixMapExtraRoutines.RX_RadixY2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
     LZ1 := LParms.height * FRACUNIT;
     RA_SpawnExplosions(LX1, LY1, LZ1, LParms.radious_one_third, LParms.number_of_bitmaps_per, LX, LY, LZ);
     if LParms.number_of_explosions and 1 <> 0 then // JVAL: 20200506 - Do not bottleneck sound system
-      RX_AmbientSound(LX1, LY1, 'radix/SndExplode');
+      TRadixCodePointersRoutines.RX_AmbientSound(LX1, LY1, 'radix/SndExplode');
     LParms.x_coord := LParms.x_coord + LParms.delta_x;
     LParms.y_coord := LParms.y_coord + LParms.delta_y;
     LParms.height := LParms.height + LParms.delta_height;
@@ -2800,9 +2787,9 @@ begin
       if LSecid >= 0 then
       begin
         if LIndex = LParms.currsectoridx then
-          RX_SetSectorLight(LSecid, LParms.on_light_level)
+          TRadixMapExtraRoutines.RX_SetSectorLight(LSecid, LParms.on_light_level)
         else
-          RX_SetSectorLight(LSecid, LParms.off_light_level);
+          TRadixMapExtraRoutines.RX_SetSectorLight(LSecid, LParms.off_light_level);
       end;
     end;
     inc(LParms.currsectoridx);

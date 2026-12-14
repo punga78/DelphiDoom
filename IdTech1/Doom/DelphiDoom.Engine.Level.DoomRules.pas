@@ -287,7 +287,7 @@ var
 begin
   if ACount <> SHAREWARE_E1M1_LINES then
     Exit;
-  LSha1 := strupper(readablestring(TSha1.ToRawString(TSha1.Calculate(AData^, ALumpSize))));
+  LSha1 := strupper(TDelphiRoutines.readablestring(TSha1.ToRawString(TSha1.Calculate(AData^, ALumpSize))));
   if (LSha1 <> SHAREWARE_E1M1_SHA1_12) and (LSha1 <> SHAREWARE_E1M1_SHA1_11) then
     Exit;
   LLine := Pmaplinedef_t(AData);

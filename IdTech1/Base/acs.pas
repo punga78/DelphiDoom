@@ -29,14 +29,6 @@ unit acs;
 
 interface
 
-//==============================================================================
-//
-// acc_isscriptlump
-// True if the lump is the text of an ACS script (SCRIPT or SCRIPTS)
-//
-//==============================================================================
-function acc_isscriptlump(const ALump: integer): boolean;
-
 type
   /// <summary>
   ///   The routines of the unit acs as static methods with the names of the old free routines (issue #266): no virtual call
@@ -68,11 +60,6 @@ begin
       Exit;
     end;
   Result := False;
-end;
-
-function acc_isscriptlump(const ALump: integer): boolean;
-begin
-  Result := TAcsLumpRoutines.acc_isscriptlump(ALump);
 end;
 
 end.

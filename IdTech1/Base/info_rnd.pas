@@ -39,43 +39,6 @@ interface
 uses
   DelphiDoom.Engine.Info.Intf;
 
-//==============================================================================
-//
-// Info_ConfigureRandom
-//
-// What chooses the monsters placed at random: ComposeEngine gives it
-//
-//==============================================================================
-procedure Info_ConfigureRandom(const ARandom: IEngineInfoRandom);
-
-//==============================================================================
-//
-// Info_SelectRandomMonster
-//
-//==============================================================================
-function Info_SelectRandomMonster(AThingType: integer): integer;
-
-//==============================================================================
-//
-// Info_InitRandom
-//
-//==============================================================================
-procedure Info_InitRandom;
-
-//==============================================================================
-//
-// Info_ShutDownRandom
-//
-//==============================================================================
-procedure Info_ShutDownRandom;
-
-//==============================================================================
-//
-// Info_IsMonster
-//
-//==============================================================================
-function Info_IsMonster(AThingType: integer): boolean;
-
 type
   /// <summary>
   ///   The random monsters, as static methods
@@ -117,31 +80,6 @@ uses
 
 var
   random_service: IEngineInfoRandom = nil;
-
-procedure Info_ConfigureRandom(const ARandom: IEngineInfoRandom);
-begin
-  TInfoRandomRoutines.Info_ConfigureRandom(ARandom);
-end;
-
-function Info_SelectRandomMonster(AThingType: integer): integer;
-begin
-  Result := TInfoRandomRoutines.Info_SelectRandomMonster(AThingType);
-end;
-
-procedure Info_InitRandom;
-begin
-  TInfoRandomRoutines.Info_InitRandom;
-end;
-
-procedure Info_ShutDownRandom;
-begin
-  TInfoRandomRoutines.Info_ShutDownRandom;
-end;
-
-function Info_IsMonster(AThingType: integer): boolean;
-begin
-  Result := TInfoRandomRoutines.Info_IsMonster(AThingType);
-end;
 
 //==============================================================================
 //

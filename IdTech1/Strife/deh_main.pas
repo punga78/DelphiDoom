@@ -321,7 +321,7 @@ begin
   state_tokens := TDTextList.Create;
   TEngineDehackedTokenLists.Fill(state_tokens, deh_tokens.FrameFields);
 
-  DEH_AddNullAction;
+  TDehBaseRoutines.DEH_AddNullAction;
 
   DEH_AddAction(@TPspriteRoutines.A_Light0, 'A_Light0()'); // 1
   DEH_AddAction(@TStrifeWeaponActions.A_WeaponReady, 'A_WeaponReady()'); // 2

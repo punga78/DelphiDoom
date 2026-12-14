@@ -283,3 +283,11 @@ Con `-timedemo` su Doom (coppie, eseguibile di `8b2076c32` contro `master`): con
 **Restano libere**: `gld_Configure*`/`GL_Configure*` (composition root), i quattro accessori di `gl_render` usati solo da `Composition` (`gld_SceneItemSizes`, `gld_SceneDrawList`, `gld_LightTable`, `gld_FlatCollector`), le deleghe `I_ShutDownGraphics`, `I_SetPalette`, `I_FinishUpdate` e `I_ReadScreen32` di `gl_main` (gemello software in `i_video`, scelte dalla `uses`) e `DoomMain` (lo chiamano i `.dpr`).
 
 **Verifica**: solo build e controlli statici; giochi, test, golden e flusso GL **non eseguiti**. Harness: la patch di prima e' `hook-gl.pre266.patch`.
+
+## 11. Esito dell'ondata 7 (chiusura delle deleghe)
+
+**Fatto**: delle deleghe di una riga rimaste in `IdTech1` sono state tolte quelle con al massimo 5 file chiamanti (**520** nomi per unit), con i chiamanti qualificati sulla classe in `IdTech1` e `Tests`; ne restano **553**, elencate con il motivo in [FACCIATE.md](FACCIATE.md) (indirizzo 200, stringa 155, omonimia 115, piu' di 5 chiamanti 35, callback 27, patch e harness di `Tools\` 21). Sette nomi degli script restano perche' gli harness di `Tools\Verifica\scripthost` li cercano con `{$IF DECLARED}`.
+
+**Differenza dalle ondate di area**: sono state tolte anche le deleghe `*_Configure*` chiamate solo dal composition root (regola dei 5 file); le routine `*_Configure*` mai convertite (per esempio `gld_Configure*`, `W_Configure*`) restano facciate.
+
+**Verifica** (base `cff644ad8`, nessun programma eseguito): 34 programmi e 53 suite a Win32, gli 8 giochi e `ddc_*` a Win64, `Doom32` in Debug, 0 errori e stesso numero di avvisi della base progetto per progetto. `Prova-Costo` con `-Classes TNessuna` su `Doom32` e `Radix32`: nessun chiamante cambia dimensione; restano `V_ShrinkFlatTo64x64` +4 byte (una coppia `push eax`/`pop eax` del compilatore intorno al caricamento di un RTTI, sorgente invariato) e l'oscillazione di un `TList<>.ExtractItem` in `Radix32`. Suite, giochi e golden **non eseguiti**. Lo stile non aumenta per nessuna regola e unit (solo S17, informativa: +33).

@@ -237,7 +237,7 @@ begin
   LTmp := '';
   while LSc.GetString do
     LTmp := LTmp + LSc.AsString + ' ';
-  trimprocU(LTmp);
+  TDelphiRoutines.trimprocU(LTmp);
 
   LDn := atoi(LTmp, 0);
   if LDn >= 1 then

@@ -47,30 +47,6 @@ uses
 
 //==============================================================================
 //
-// RX_RegisterActions
-// Adds the codepointers of Radix to the actions of the engine. To call after
-// DEH_Init and before GAMEDEF and the ACTORDEF lumps are parsed
-//
-//==============================================================================
-procedure RX_RegisterActions;
-
-//==============================================================================
-//
-// RX_AmbientSound
-// S_AmbientSound of Rad-X: a sound at a place of the map
-//
-//==============================================================================
-function RX_AmbientSound(const AX, AY: fixed_t; const ASndname: string): Pmobj_t;
-
-//==============================================================================
-//
-// RX_SpawnRadixBigExplosion
-//
-//==============================================================================
-function RX_SpawnRadixBigExplosion(const AX, AY, AZ: fixed_t): Pmobj_t;
-
-//==============================================================================
-//
 // A_AmbientSound(x, y, sound)
 //
 //==============================================================================
@@ -332,21 +308,6 @@ var
 const
   STR_AMBIENTSOUND = 'AMBIENTSOUND';
 
-procedure RX_RegisterActions;
-begin
-  TRadixCodePointersRoutines.RX_RegisterActions;
-end;
-
-function RX_AmbientSound(const AX, AY: fixed_t; const ASndname: string): Pmobj_t;
-begin
-  Result := TRadixCodePointersRoutines.RX_AmbientSound(AX, AY, ASndname);
-end;
-
-function RX_SpawnRadixBigExplosion(const AX, AY, AZ: fixed_t): Pmobj_t;
-begin
-  Result := TRadixCodePointersRoutines.RX_SpawnRadixBigExplosion(AX, AY, AZ);
-end;
-
 procedure A_AmbientSound(AActor: Pmobj_t);
 begin
   TRadixCodePointersRoutines.A_AmbientSound(AActor);
@@ -601,7 +562,7 @@ begin
   LDy := LY2 - LY1;
   LDz := LZ2 - LZ1;
 
-  LMaxstep := Max3I(abs(LDx), abs(LDy), abs(LDz));
+  LMaxstep := TDelphiRoutines.Max3I(abs(LDx), abs(LDy), abs(LDz));
   LIters := (LMaxstep div VSRADIUSSTEP) div FRACUNIT + 1;
   LDx := LDx div LIters;
   LDy := LDy div LIters;
@@ -677,7 +638,7 @@ begin
 
     if AActor.state.params.Count > 3 then
     begin
-      LSt := P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[3]);
+      LSt := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[3]);
       if @states[LSt] <> AActor.state then
         TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LSt));
     end

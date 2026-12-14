@@ -46,32 +46,6 @@ var
   small_fontA: radixfont_t; // Red small font
   small_fontB: radixfont_t; // White small font
 
-//==============================================================================
-//
-// RX_FontLumpNum
-// The lump of a character of a font; the empty sprite (TNT1A0) for a character
-// that the font does not have
-//
-//==============================================================================
-function RX_FontLumpNum(const APrefix: string; const ACh: integer): integer;
-
-//==============================================================================
-//
-// RX_LumpNumOrEmpty
-// The lump with the name, or the empty sprite (TNT1A0) when the data of Radix
-// do not have a picture that the engine of Doom draws
-//
-//==============================================================================
-function RX_LumpNumOrEmpty(const AName: string): integer;
-
-//==============================================================================
-//
-// RX_InitFonts
-// Loads the seven fonts. HU_Init calls it after the small font (FNTAnnn)
-//
-//==============================================================================
-procedure RX_InitFonts;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -107,21 +81,6 @@ uses
 
 const
   S_NOCHARLUMP = 'TNT1A0';
-
-function RX_FontLumpNum(const APrefix: string; const ACh: integer): integer;
-begin
-  Result := TRadixFontsRoutines.RX_FontLumpNum(APrefix, ACh);
-end;
-
-function RX_LumpNumOrEmpty(const AName: string): integer;
-begin
-  Result := TRadixFontsRoutines.RX_LumpNumOrEmpty(AName);
-end;
-
-procedure RX_InitFonts;
-begin
-  TRadixFontsRoutines.RX_InitFonts;
-end;
 
 //==============================================================================
 //

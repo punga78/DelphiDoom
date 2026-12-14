@@ -279,7 +279,7 @@ var
 begin
   // erase the entire screen to a tiled background
 
-  V_DrawPatchFullScreenTMP320x200(D_Help0Lump);
+  V_DrawPatchFullScreenTMP320x200(TWadCheckRoutines.D_Help0Lump);
 
   // draw some of the text onto the screen
   cx := 20;
@@ -349,7 +349,7 @@ begin
   amstate := am_inactive;
   wipegamestate := -1;
 
-  slideshow_panel := TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(D_Panel0Lump));
+  slideshow_panel := TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Panel0Lump));
 
   case TGameSession.GameMap of
     3:  // Macil's exposition on the Programmer
@@ -597,7 +597,7 @@ begin
     SLIDE_EXITHACK: // state -99: super hack state
       begin
         TGameSession.GameState := GS_LEVEL;
-        P_DialogStartP1();
+        TDialogRoutines.P_DialogStartP1();
       end;
     SLIDE_HACKHACK: // state -9: unknown bizarre unused state
       begin
@@ -638,7 +638,7 @@ begin
   finalecount := 0;
   if gameversion <> exe_strife_1_31 then // See above. This was removed in 1.31.
   begin
-    patch := TWadRoutines.W_CacheLumpNum(D_Panel0Lump, PU_STATIC);
+    patch := TWadRoutines.W_CacheLumpNum(TWadCheckRoutines.D_Panel0Lump, PU_STATIC);
     V_DrawPatchFullScreenTMP320x200(patch);
     Z_ChangeTag(patch, PU_CACHE);
   end;
@@ -920,7 +920,7 @@ var
   castname: string;
 begin
   // erase the entire screen to a background
-  V_DrawPatchFullScreenTMP320x200(D_Help0Lump);
+  V_DrawPatchFullScreenTMP320x200(TWadCheckRoutines.D_Help0Lump);
 
   castname := mobjinfo[Ord(castorder[castnum]._type)].name2;
   if castname = '' then
@@ -940,7 +940,7 @@ begin
 
   patch := TWadRoutines.W_CacheLumpNum(lump + firstspritelump, PU_STATIC);
   if flip then
-    V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
+    TVideoRoutines.V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
   else
     V_DrawPatch(160, 170, SCN_TMP, patch, false);
   Z_ChangeTag(patch, PU_CACHE);

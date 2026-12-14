@@ -102,7 +102,7 @@ end;
 procedure TRadixLevelRules.AfterGroupLines;
 begin
   inherited AfterGroupLines;
-  RX_LoadRadixMapInfo(RX_RadixLump(FMapLump + LAST_DOOM_LUMP_OFFSET + RADIX_LUMP_RMAP, RADIX_MAP_INFO_LUMP));
+  RX_LoadRadixMapInfo(TRadixMapExtraRoutines.RX_RadixLump(FMapLump + LAST_DOOM_LUMP_OFFSET + RADIX_LUMP_RMAP, RADIX_MAP_INFO_LUMP));
 end;
 
 procedure TRadixLevelRules.SpawnRadixThing(AThing: Pmapthing_t; const ARadix: TRadixDoomThingExtra);
@@ -153,14 +153,14 @@ procedure TRadixLevelRules.AfterMapThingsSpawned;
 begin
   inherited AfterMapThingsSpawned;
   FThingExtras := nil;
-  RX_SpawnPilotThinker;
+  TRadixPilotRoutines.RX_SpawnPilotThinker;
   // after the thinker of the crafts: the transporters of the level have the last word on a craft
   RX_LoadLevelLogic(FMapLump + LAST_DOOM_LUMP_OFFSET);
   if FUndefinedThings > 0 then
     printf('TRadixLevelRules: %d things of the map have a type without definition and are not spawned'#13#10,
       [FUndefinedThings]);
   // the mission briefing comes before the level (it draws the map of the level just loaded)
-  RB_LevelLoaded(TGameSession.GameEpisode, TGameSession.GameMap);
+  TRadixBriefingRoutines.RB_LevelLoaded(TGameSession.GameEpisode, TGameSession.GameMap);
 end;
 
 end.

@@ -191,7 +191,7 @@ begin
       MkDir(Result);
       // the name of the old code: readablestring of the bytes of the raw digest
       Result := Result + 'voxelsprite_' +
-        readablestring(TSha1.ToRawString(TSha1.Calculate(LMemory.memory^, LMemory.Size))) + '.wad';
+        TDelphiRoutines.readablestring(TSha1.ToRawString(TSha1.Calculate(LMemory.memory^, LMemory.Size))) + '.wad';
     finally
       LMemory.Free;
     end;

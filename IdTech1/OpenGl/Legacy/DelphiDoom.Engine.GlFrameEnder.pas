@@ -338,7 +338,7 @@ begin
         else
         begin
           y1 := FConsole.Position;
-          yovr := OVR_OverlayHeight;
+          yovr := TScriptOverlayImports.OVR_OverlayHeight;
           if yovr > y1 then
             y1 := yovr;
           sub_y1 := V_PreserveY(THudRoutines.HU_Height);

@@ -37,27 +37,6 @@ unit radix_finale;
 
 interface
 
-//==============================================================================
-//
-// RX_Finale_Start
-//
-//==============================================================================
-procedure RX_Finale_Start;
-
-//==============================================================================
-//
-// RX_Finale_Ticker
-//
-//==============================================================================
-procedure RX_Finale_Ticker;
-
-//==============================================================================
-//
-// RX_Finale_Drawer
-//
-//==============================================================================
-procedure RX_Finale_Drawer;
-
 type
   starinfo_t = record  // stile-ok: S06 historic name of the record
     x, y, z: integer;
@@ -116,21 +95,6 @@ var
   starinfo: array[0..NUMSTARS - 1] of starinfo_t;
   starcolors: array[0..NUMSTARCOLORS - 1] of byte;
   starseed: LongWord = 20200502;
-
-procedure RX_Finale_Start;
-begin
-  TRadixFinaleRoutines.RX_Finale_Start;
-end;
-
-procedure RX_Finale_Ticker;
-begin
-  TRadixFinaleRoutines.RX_Finale_Ticker;
-end;
-
-procedure RX_Finale_Drawer;
-begin
-  TRadixFinaleRoutines.RX_Finale_Drawer;
-end;
 
 //==============================================================================
 //

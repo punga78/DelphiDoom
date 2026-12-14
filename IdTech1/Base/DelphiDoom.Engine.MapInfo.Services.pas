@@ -61,7 +61,7 @@ end;
 
 function TEngineMapInfoServices.IsValidMapName(const AName: string): Boolean;
 begin
-  Result := G_ValidateMapName(AName, nil, nil);
+  Result := TGameRoutines.G_ValidateMapName(AName, nil, nil);
 end;
 
 function TEngineMapInfoServices.LumpExists(const AName: string): Boolean;

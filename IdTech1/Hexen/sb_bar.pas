@@ -2136,7 +2136,7 @@ begin
       if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(map)) > -1 then
       begin
         CPlayer._message := ShortString(STSTR_CLEV);
-        G_DeferedInitNewUntranslated(TGameSession.GameSkill, map);
+        TGameRoutines.G_DeferedInitNewUntranslated(TGameSession.GameSkill, map);
       end;
     end;
   end;

@@ -137,13 +137,6 @@ procedure sprintf(var AText: string; const AFmt: string; const AArgs: array of c
 
 //==============================================================================
 //
-// sfmt
-//
-//==============================================================================
-function sfmt(const AFmt: string; const AArgs: array of const): string;
-
-//==============================================================================
-//
 // printf
 //
 //==============================================================================
@@ -165,20 +158,6 @@ function itoa(AValue: integer): string;
 
 //==============================================================================
 //
-// uitoa
-//
-//==============================================================================
-function uitoa(AValue: LongWord): string;
-
-//==============================================================================
-//
-// ftoa
-//
-//==============================================================================
-function ftoa(AValue: single): string;
-
-//==============================================================================
-//
 // ftoafmt
 //
 //==============================================================================
@@ -196,20 +175,6 @@ function atoi(const AText: string): integer; overload;
 //
 //==============================================================================
 function atoi(const AText: string; const ADefault: integer): integer; overload;
-
-//==============================================================================
-//
-// atoui
-//
-//==============================================================================
-function atoui(const AText: string): LongWord; overload;
-
-//==============================================================================
-//
-// atoui
-//
-//==============================================================================
-function atoui(const AText: string; const ADefault: LongWord): LongWord; overload;
 
 //==============================================================================
 //
@@ -249,31 +214,10 @@ function memset(const ADestination: pointer; const AValue: integer; const ACount
 
 //==============================================================================
 //
-// memsetsi
-//
-//==============================================================================
-function memsetsi(const ADestination: pointer; const AValue: smallint; ACount: integer): pointer;
-
-//==============================================================================
-//
-// memseti
-//
-//==============================================================================
-function memseti(const ADestination: pointer; const AValue: integer; const ACount: integer): pointer;
-
-//==============================================================================
-//
 // malloc
 //
 //==============================================================================
 function malloc(const ASize: integer): Pointer;
-
-//==============================================================================
-//
-// mallocA
-//
-//==============================================================================
-function mallocA(var ASize: integer; const AAlign: integer; var AOriginal: pointer): pointer;
 
 //==============================================================================
 //
@@ -379,24 +323,10 @@ function decide(const ACondition: integer;
 
 //==============================================================================
 //
-// incp
-//
-//==============================================================================
-function incp(var APointer: pointer; const ASize: integer = 1): pointer;
-
-//==============================================================================
-//
 // pDiff
 //
 //==============================================================================
 function pDiff(const APointer1, APointer2: pointer; const ASize: integer): integer;
-
-//==============================================================================
-//
-// getenv
-//
-//==============================================================================
-function getenv(const AName: string): string;
 
 //==============================================================================
 //
@@ -407,38 +337,10 @@ function fexists(const AFileName: string): boolean;
 
 //==============================================================================
 //
-// direxists
-//
-//==============================================================================
-function direxists(const ADirName: string): boolean;
-
-//==============================================================================
-//
-// fexpand
-//
-//==============================================================================
-function fexpand(const AFileName: string): string;
-
-//==============================================================================
-//
 // fpath
 //
 //==============================================================================
 function fpath(const AFileName: string): string;
-
-//==============================================================================
-//
-// fdelete
-//
-//==============================================================================
-procedure fdelete(const AFileName: string);
-
-//==============================================================================
-//
-// frename
-//
-//==============================================================================
-procedure frename(const ASource, ADestination: string);
 
 //==============================================================================
 //
@@ -899,13 +801,6 @@ function strupper(const AText: string): string;
 
 //==============================================================================
 //
-// strupperproc
-//
-//==============================================================================
-procedure strupperproc(var AText: string);
-
-//==============================================================================
-//
 // strlower
 //
 //==============================================================================
@@ -926,13 +821,6 @@ function toupper(ACh: AnsiChar): AnsiChar; overload;
 //==============================================================================
 function tolower(ACh: Char): Char; overload;
 function tolower(ACh: AnsiChar): AnsiChar; overload;
-
-//==============================================================================
-//
-// strremovespaces
-//
-//==============================================================================
-function strremovespaces(const AText: string): string;
 
 //==============================================================================
 //
@@ -1048,13 +936,6 @@ function fsize(const AFileName: string): integer;
 
 //==============================================================================
 //
-// fshortname
-//
-//==============================================================================
-function fshortname(const AFileName: string): string;
-
-//==============================================================================
-//
 // strtrim
 //
 //==============================================================================
@@ -1079,20 +960,6 @@ procedure splitstring(const AInput: string; var AOutput1, AOutput2: string; cons
 //
 //==============================================================================
 procedure splitstring(const AInput: string; var AOutput1, AOutput2: string; const ASplitters: charset_t); overload;
-
-//==============================================================================
-//
-// trimproc
-//
-//==============================================================================
-procedure trimproc(var AText: string);
-
-//==============================================================================
-//
-// trimprocU
-//
-//==============================================================================
-procedure trimprocU(var AText: string);
 
 //==============================================================================
 //
@@ -1180,52 +1047,10 @@ function fabs(const AValue: float): float;
 
 //==============================================================================
 //
-// MakeDir
-//
-//==============================================================================
-procedure MakeDir(const ADir: string);
-
-//==============================================================================
-//
-// PascalText
-//
-//==============================================================================
-function PascalText(ASource: PChar): string; overload;
-
-//==============================================================================
-//
-// PascalText
-//
-//==============================================================================
-function PascalText(ASource: PChar; const AMaxSize: integer): string; overload;
-
-//==============================================================================
-//
-// PascalText (8 bit text)
-//
-//==============================================================================
-function PascalText(ASource: PAnsiChar): string; overload;
-
-//==============================================================================
-//
-// PascalText (8 bit text)
-//
-//==============================================================================
-function PascalText(ASource: PAnsiChar; const AMaxSize: integer): string; overload;
-
-//==============================================================================
-//
 // CopyFile
 //
 //==============================================================================
 procedure CopyFile(const ASourceName, ADestinationName: string);
-
-//==============================================================================
-//
-// CopyFile2
-//
-//==============================================================================
-procedure CopyFile2(const AFromName, AToName: string);
 
 //==============================================================================
 //
@@ -1269,13 +1094,6 @@ function IsExtendedInRange(const ATest, ABound1, ABound2: Extended): boolean;
 //==============================================================================
 function GetIntegerInRange(const AValue, ABound1, ABound2: integer): integer;
 
-//==============================================================================
-//
-// GetInt64InRange
-//
-//==============================================================================
-function GetInt64InRange(const AValue, ABound1, ABound2: int64): integer;
-
 var
   mmxMachine: byte = 0;
   AMD3DNowMachine: byte = 0;
@@ -1288,13 +1106,6 @@ type
       3: (dwords: array[0..1] of LongWord);
       4: (smallints: array[0..3] of word);
   end;
-
-//==============================================================================
-//
-// GetAllocMemSize
-//
-//==============================================================================
-function GetAllocMemSize: integer;
 
 //==============================================================================
 //
@@ -1328,80 +1139,10 @@ function MinI(const AFirst, ASecond: integer): integer;
 
 //==============================================================================
 //
-// MaxI
-//
-//==============================================================================
-function MaxI(const AFirst, ASecond: integer): integer;
-
-//==============================================================================
-//
-// NowTime
-//
-//==============================================================================
-function NowTime: TDateTime;
-
-//==============================================================================
-//
-// formatDateTimeAsString
-//
-//==============================================================================
-function formatDateTimeAsString(const AFormat: string; ADateTime: TDateTime): string;
-
-//==============================================================================
-//
-// QSortIntegers
-//
-//==============================================================================
-procedure QSortIntegers(const AItems: PIntegerArray; const ALength: integer);
-
-//==============================================================================
-//
-// QSortFloats
-//
-//==============================================================================
-procedure QSortFloats(const AItems: PFloatArray; const ALength: integer);
-
-//==============================================================================
-//
 // StrIsInteger
 //
 //==============================================================================
 function StrIsInteger(const AText: string): Boolean;
-
-//==============================================================================
-//
-// StrIsLongWord
-//
-//==============================================================================
-function StrIsLongWord(const AText: string): Boolean;
-
-//==============================================================================
-//
-// StrIsFloat
-//
-//==============================================================================
-function StrIsFloat(const AText: string): Boolean;
-
-//==============================================================================
-//
-// SaveStreamToFile
-//
-//==============================================================================
-function SaveStreamToFile(const AStream: TDStream; const AFileName: string): boolean;
-
-//==============================================================================
-//
-// ibetween
-//
-//==============================================================================
-function ibetween(const AX: integer; const AX1, AX2: integer): integer;
-
-//==============================================================================
-//
-// RightStr
-//
-//==============================================================================
-function RightStr(const AText: string; const ALength: integer): string;
 
 //==============================================================================
 //
@@ -1416,13 +1157,6 @@ function fixpathname(const AText: string): string;
 //
 //==============================================================================
 function wordstolist(const AInput: string; const ASplitters: charset_t): TDStringList;
-
-//==============================================================================
-//
-// RemoveQuotesFromString
-//
-//==============================================================================
-function RemoveQuotesFromString(const AText: string): string;
 
 //==============================================================================
 //
@@ -1441,8 +1175,6 @@ function isdigit(const ACh: char): boolean;
 ///   A name made only of capital letters and digits from 8 bit data (a digest): the letters
 ///   and the digits stay, in capitals, every other byte is written as two hexadecimal digits.
 /// </summary>
-function readablestring(const AText: AnsiString): string;
-
 //==============================================================================
 // CharPos
 //
@@ -1460,24 +1192,10 @@ function IsZeroes(const APointer: Pointer; const ASize: integer): boolean;
 
 //==============================================================================
 //
-// FillDWord
-//
-//==============================================================================
-procedure FillDWord(const ADestination: Pointer; ACount: Integer; AValue: LongWord); register;
-
-//==============================================================================
-//
 // Pos1
 //
 //==============================================================================
 function Pos1(const ASubstring, AText: string): boolean;
-
-//==============================================================================
-//
-// Max3I
-//
-//==============================================================================
-function Max3I(const AX1, AX2, AX3: Integer): Integer;
 
 type
   /// <summary>
@@ -1781,11 +1499,6 @@ begin
   TDelphiRoutines.sprintf(AText, AFmt, AArgs);
 end;
 
-function sfmt(const AFmt: string; const AArgs: array of const): string;
-begin
-  Result := TDelphiRoutines.sfmt(AFmt, AArgs);
-end;
-
 procedure printf(const AText: string);
 begin
   TDelphiRoutines.printf(AText);
@@ -1801,16 +1514,6 @@ begin
   Result := TDelphiRoutines.itoa(AValue);
 end;
 
-function uitoa(AValue: LongWord): string;
-begin
-  Result := TDelphiRoutines.uitoa(AValue);
-end;
-
-function ftoa(AValue: single): string;
-begin
-  Result := TDelphiRoutines.ftoa(AValue);
-end;
-
 function atoi(const AText: string): integer;
 begin
   Result := TDelphiRoutines.atoi(AText);
@@ -1819,16 +1522,6 @@ end;
 function atoi(const AText: string; const ADefault: integer): integer;
 begin
   Result := TDelphiRoutines.atoi(AText, ADefault);
-end;
-
-function atoui(const AText: string): LongWord;
-begin
-  Result := TDelphiRoutines.atoui(AText);
-end;
-
-function atoui(const AText: string; const ADefault: LongWord): LongWord;
-begin
-  Result := TDelphiRoutines.atoui(AText, ADefault);
 end;
 
 function atof(const AText: string): single;
@@ -1856,24 +1549,9 @@ begin
   Result := TDelphiRoutines.memset(ADestination, AValue, ACount);
 end;
 
-function memsetsi(const ADestination: pointer; const AValue: smallint; ACount: integer): pointer;
-begin
-  Result := TDelphiRoutines.memsetsi(ADestination, AValue, ACount);
-end;
-
-function memseti(const ADestination: pointer; const AValue: integer; const ACount: integer): pointer;
-begin
-  Result := TDelphiRoutines.memseti(ADestination, AValue, ACount);
-end;
-
 function malloc(const ASize: integer): Pointer;
 begin
   Result := TDelphiRoutines.malloc(ASize);
-end;
-
-function mallocA(var ASize: integer; const AAlign: integer; var AOriginal: pointer): pointer;
-begin
-  Result := TDelphiRoutines.mallocA(ASize, AAlign, AOriginal);
 end;
 
 function mallocz(const ASize: integer): Pointer;
@@ -1941,19 +1619,9 @@ begin
   Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
 end;
 
-function incp(var APointer: pointer; const ASize: integer): pointer;
-begin
-  Result := TDelphiRoutines.incp(APointer, ASize);
-end;
-
 function pDiff(const APointer1, APointer2: pointer; const ASize: integer): integer;
 begin
   Result := TDelphiRoutines.pDiff(APointer1, APointer2, ASize);
-end;
-
-function getenv(const AName: string): string;
-begin
-  Result := TDelphiRoutines.getenv(AName);
 end;
 
 function fexists(const AFileName: string): boolean;
@@ -1961,29 +1629,9 @@ begin
   Result := TDelphiRoutines.fexists(AFileName);
 end;
 
-function direxists(const ADirName: string): boolean;
-begin
-  Result := TDelphiRoutines.direxists(ADirName);
-end;
-
-function fexpand(const AFileName: string): string;
-begin
-  Result := TDelphiRoutines.fexpand(AFileName);
-end;
-
 function fpath(const AFileName: string): string;
 begin
   Result := TDelphiRoutines.fpath(AFileName);
-end;
-
-procedure fdelete(const AFileName: string);
-begin
-  TDelphiRoutines.fdelete(AFileName);
-end;
-
-procedure frename(const ASource, ADestination: string);
-begin
-  TDelphiRoutines.frename(ASource, ADestination);
 end;
 
 function fext(const AFileName: string): string;
@@ -2036,11 +1684,6 @@ begin
   Result := TDelphiRoutines.strupper(AText);
 end;
 
-procedure strupperproc(var AText: string);
-begin
-  TDelphiRoutines.strupperproc(AText);
-end;
-
 function strlower(const AText: string): string;
 begin
   Result := TDelphiRoutines.strlower(AText);
@@ -2064,11 +1707,6 @@ end;
 function tolower(ACh: AnsiChar): AnsiChar;
 begin
   Result := TDelphiRoutines.tolower(ACh);
-end;
-
-function strremovespaces(const AText: string): string;
-begin
-  Result := TDelphiRoutines.strremovespaces(AText);
 end;
 
 function _SHL(const AX: integer; const ABits: integer): integer;
@@ -2151,11 +1789,6 @@ begin
   Result := TDelphiRoutines.fsize(AFileName);
 end;
 
-function fshortname(const AFileName: string): string;
-begin
-  Result := TDelphiRoutines.fshortname(AFileName);
-end;
-
 function strtrim(const AText: string): string;
 begin
   Result := TDelphiRoutines.strtrim(AText);
@@ -2169,16 +1802,6 @@ end;
 procedure splitstring(const AInput: string; var AOutput1, AOutput2: string; const ASplitters: charset_t);
 begin
   TDelphiRoutines.splitstring(AInput, AOutput1, AOutput2, ASplitters);
-end;
-
-procedure trimproc(var AText: string);
-begin
-  TDelphiRoutines.trimproc(AText);
-end;
-
-procedure trimprocU(var AText: string);
-begin
-  TDelphiRoutines.trimprocU(AText);
 end;
 
 procedure splitstring_ch(const AInput: string; var AOutput1, AOutput2: string; const ASplitter: char);
@@ -2241,39 +1864,9 @@ begin
   Result := TDelphiRoutines.fabs(AValue);
 end;
 
-procedure MakeDir(const ADir: string);
-begin
-  TDelphiRoutines.MakeDir(ADir);
-end;
-
-function PascalText(ASource: PChar): string;
-begin
-  Result := TDelphiRoutines.PascalText(ASource);
-end;
-
-function PascalText(ASource: PChar; const AMaxSize: integer): string;
-begin
-  Result := TDelphiRoutines.PascalText(ASource, AMaxSize);
-end;
-
-function PascalText(ASource: PAnsiChar): string;
-begin
-  Result := TDelphiRoutines.PascalText(ASource);
-end;
-
-function PascalText(ASource: PAnsiChar; const AMaxSize: integer): string;
-begin
-  Result := TDelphiRoutines.PascalText(ASource, AMaxSize);
-end;
-
 procedure CopyFile(const ASourceName, ADestinationName: string);
 begin
   TDelphiRoutines.CopyFile(ASourceName, ADestinationName);
-end;
-
-procedure CopyFile2(const AFromName, AToName: string);
-begin
-  TDelphiRoutines.CopyFile2(AFromName, AToName);
 end;
 
 function IsIntegerInRange(const ATest, ABound1, ABound2: integer): boolean;
@@ -2306,16 +1899,6 @@ begin
   Result := TDelphiRoutines.GetIntegerInRange(AValue, ABound1, ABound2);
 end;
 
-function GetInt64InRange(const AValue, ABound1, ABound2: int64): integer;
-begin
-  Result := TDelphiRoutines.GetInt64InRange(AValue, ABound1, ABound2);
-end;
-
-function GetAllocMemSize: integer;
-begin
-  Result := TDelphiRoutines.GetAllocMemSize;
-end;
-
 function MkDir(const ADir: string): boolean;
 begin
   Result := TDelphiRoutines.MkDir(ADir);
@@ -2326,59 +1909,9 @@ begin
   Result := TDelphiRoutines.MinI(AFirst, ASecond);
 end;
 
-function MaxI(const AFirst, ASecond: integer): integer;
-begin
-  Result := TDelphiRoutines.MaxI(AFirst, ASecond);
-end;
-
-function NowTime: TDateTime;
-begin
-  Result := TDelphiRoutines.NowTime;
-end;
-
-function formatDateTimeAsString(const AFormat: string; ADateTime: TDateTime): string;
-begin
-  Result := TDelphiRoutines.formatDateTimeAsString(AFormat, ADateTime);
-end;
-
-procedure QSortIntegers(const AItems: PIntegerArray; const ALength: integer);
-begin
-  TDelphiRoutines.QSortIntegers(AItems, ALength);
-end;
-
-procedure QSortFloats(const AItems: PFloatArray; const ALength: integer);
-begin
-  TDelphiRoutines.QSortFloats(AItems, ALength);
-end;
-
 function StrIsInteger(const AText: string): Boolean;
 begin
   Result := TDelphiRoutines.StrIsInteger(AText);
-end;
-
-function StrIsLongWord(const AText: string): Boolean;
-begin
-  Result := TDelphiRoutines.StrIsLongWord(AText);
-end;
-
-function StrIsFloat(const AText: string): Boolean;
-begin
-  Result := TDelphiRoutines.StrIsFloat(AText);
-end;
-
-function SaveStreamToFile(const AStream: TDStream; const AFileName: string): boolean;
-begin
-  Result := TDelphiRoutines.SaveStreamToFile(AStream, AFileName);
-end;
-
-function ibetween(const AX: integer; const AX1, AX2: integer): integer;
-begin
-  Result := TDelphiRoutines.ibetween(AX, AX1, AX2);
-end;
-
-function RightStr(const AText: string; const ALength: integer): string;
-begin
-  Result := TDelphiRoutines.RightStr(AText, ALength);
 end;
 
 function fixpathname(const AText: string): string;
@@ -2391,19 +1924,9 @@ begin
   Result := TDelphiRoutines.wordstolist(AInput, ASplitters);
 end;
 
-function RemoveQuotesFromString(const AText: string): string;
-begin
-  Result := TDelphiRoutines.RemoveQuotesFromString(AText);
-end;
-
 function isdigit(const ACh: char): boolean;
 begin
   Result := TDelphiRoutines.isdigit(ACh);
-end;
-
-function readablestring(const AText: AnsiString): string;
-begin
-  Result := TDelphiRoutines.readablestring(AText);
 end;
 
 function CharPos(const ACh: Char; const AText: string): integer;
@@ -2416,19 +1939,9 @@ begin
   Result := TDelphiRoutines.IsZeroes(APointer, ASize);
 end;
 
-procedure FillDWord(const ADestination: Pointer; ACount: Integer; AValue: LongWord);
-begin
-  TDelphiRoutines.FillDWord(ADestination, ACount, AValue);
-end;
-
 function Pos1(const ASubstring, AText: string): boolean;
 begin
   Result := TDelphiRoutines.Pos1(ASubstring, AText);
-end;
-
-function Max3I(const AX1, AX2, AX3: Integer): Integer;
-begin
-  Result := TDelphiRoutines.Max3I(AX1, AX2, AX3);
 end;
 
 //==============================================================================

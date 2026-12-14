@@ -1451,3 +1451,158 @@ Nessun chiamante esterno ma usate internamente: si possono togliere dalla sezion
 **Nota (issue #177, fetta 4 parziale)**: `gld_FlatEdgeClipper`, `gld_FlatConvexCarver`, `gld_CarveFlats` e `gld_GetSubSectorVertices` di `gl_render.pas` non esistono piu: le sostituisce `IGlFlatCarver` (`gld_ConfigureFlatCarver`, dato da `ComposeLevelGeometry`) e `gld_AddFlatLoop`. Dalla fetta 5, le routine di buffer di `gl_tex.pas` (`gld_AddPatchToTexture*`, `gld_AddFlatToTexture`, `gld_RippleTransform`, `gld_CheckTextureTransparency`, `gld_InitPalettedTextures`, `gld_SetTexturePalette`) restano con la stessa firma e chiamano le classi di `IdTech1\GlTexture`.
 
 **Nota (issue #177, fetta 9)**: `gld_AddWall`, `gld_AddPlane`, `gld_AddSprite` e `gld_PreprocessSegs` di `gl_render.pas` restano con la stessa firma e chiamano `TEngineGlSceneWallCollector`, `TEngineGlSceneFlatCollector` e `TEngineGlSceneSpriteCollector` (classi semplici date da `ComposeGlScene` e `ComposeDynLights` con `gld_ConfigureDrawList`, `gld_ConfigureFlatCollector`, `gld_ConfigureWallCollector`, `gld_ConfigureSpriteCollector`); `gld_drawinfo`, `gld_AddDrawItem`, `gld_AddFlat*`, `gld_AddMidWall`, `gld_MarkDLights`, `gld_MarkDShadow` e le `CALC_*` non esistono piu'.
+
+## Ondata 7 del residuo a classi (#266): deleghe rimaste in `IdTech1`
+
+Le routine libere portate a classi dalle ondate 1-6 avevano lasciato il nome storico come delega di 1-3 righe. L'ondata 7 ha tolto quelle con al massimo 5 file chiamanti (520 nomi per unit, chiamanti qualificati sulla classe) e ha lasciato le altre 553, elencate qui sotto con il primo motivo che vale (in quest'ordine: indirizzo, callback, stringa, omonimia, `Tools\`, molti chiamanti). Il conteggio dei chiamanti e' quello dei file fuori dalle unit che hanno la delega (`IdTech1`, `Framework`, `Games`, `Strumenti`, `IdTech4`, `Tests`, `Tools`), sulle copie per gioco insieme. Restano facciate anche i nomi che non sono deleghe a un metodo statico con lo stesso nome (servizi iniettati e routine libere `*_Configure*` del composition root, per esempio `gld_Configure*`: tabelle qui sopra).
+
+| Motivo | Nomi |
+|---|---:|
+| preso per indirizzo (tabelle di azioni, thinker, comandi, DeHackEd, script) | 200 |
+| passato come valore (callback) | 27 |
+| il nome compare da solo in una stringa (script, DeHackEd, comandi, registrazioni) | 155 |
+| omonimo dichiarato altrove (scelto dalla `uses`, o copie nei test e nei programmi) | 115 |
+| citato da patch, script o harness di `Tools\` (anche con `{$IF DECLARED}`) | 21 |
+| piu' di 5 file chiamanti | 35 |
+
+| Unit (classe) | Motivo | Nomi (per i molti chiamanti: numero di file) |
+|---|---|---|
+| `am_map` (`TAutomapRoutines`) | molti | `AM_Responder` (6), `AM_Stop` (12) |
+| `c_cmds` (`TConsoleCommandRoutines`) | omonimo | `C_ExecuteCmd` |
+| `c_cmds` (`TConsoleCommandRoutines`) | tools | `C_AddCmd` |
+| `c_utils` (`TConsoleUtilityRoutines`) | stringa | `C_RegisterUtilityCommands` |
+| `d_check` (`TWadCheckRoutines`) | omonimo | `D_GetSavePath` |
+| `d_delphi` (`TDelphiRoutines`) | indirizzo | `IsDoubleInRange`, `IsExtendedInRange`, `IsFloatInRange`, `IsLongWordInRange` |
+| `d_delphi` (`TDelphiRoutines`) | callback | `fname`, `fopen`, `fpath`, `fsize`, `intval` |
+| `d_delphi` (`TDelphiRoutines`) | stringa | `_SHL`, `_SHR`, `_SHR1`, `_SHR14`, `_SHR2`, `_SHR3`, `_SHR4`, `_SHR7`, `_SHR8`, `atof`, `atoi`, `fabs`, `IsIntegerInRange`, `printf`, `tan`, `tolower`, `toupper` |
+| `d_delphi` (`TDelphiRoutines`) | omonimo | `CharPos`, `CopyFile`, `findfile`, `findfiles`, `firstword`, `firstword_ch`, `fixpathname`, `fprintf`, `FreeAndNil`, `GetIntegerInRange`, `IntToStrZfill`, `isdigit`, `IsZeroes`, `itoa`, `lastword`, `malloc`, `memcpy`, `memfree`, `memmove`, `MinI`, `parsefirstword`, `pDiff`, `Pos1`, `realloc`, `secondword`, `splitstring`, `sprintf`, `StringVal`, `StrLCopy`, `strlower`, `strupper`, `wordstolist`, `ZeroMemory` |
+| `d_delphi` (`TDelphiRoutines`) | tools | `_SHLW`, `_SHRW`, `decide`, `memset`, `MkDir` |
+| `d_delphi` (`TDelphiRoutines`) | molti | `fexists` (25), `fext` (11), `mallocz` (26), `splitstring_ch` (10), `StrIsInteger` (6), `strtrim` (11) |
+| `dd_compiler` (`TScriptCompilerRoutines`) | tools | `DD_InitDoomEngine` |
+| `deh_base` (`TDehBaseRoutines`) | indirizzo | `DEH_ParseFile`, `DEH_ParseLumpName`, `DEH_PrintActions`, `DEH_PrintCurrentSettings`, `DEH_SaveCurrentSettings`, `DEH_SaveMobjInfoCSV`, `DEH_SaveSpritesCSV`, `DEH_SaveStatesCSV` |
+| `deh_base` (`TDehBaseRoutines`) | callback | `DEH_ParseText` |
+| `deh_base` (`TDehBaseRoutines`) | stringa | `DEH_ActorDeclaration`, `DEH_AddAction`, `DEH_CurrentActordef`, `DEH_CurrentSettings`, `DEH_CurrentStateOwners`, `DEH_CurrentWeapondef`, `DEH_SpritesCSV` |
+| `g_demo` (`TGameDemoRoutines`) | indirizzo | `G_CmdPlayDemo` |
+| `g_demo` (`TGameDemoRoutines`) | stringa | `G_CheckDemoStatus`, `G_ConfigureFiles`, `G_DeferedPlayDemo`, `G_DoPlayDemo` |
+| `g_demo` (`TGameDemoRoutines`) | omonimo | `G_BeginRecording`, `G_FinishedDemoPlayback`, `G_ReadDemoTiccmd`, `G_RecordDemo`, `G_TimeDemo`, `G_WriteDemoTiccmd` |
+| `g_game` (`TGameRoutines`) | indirizzo | `G_CmdNewGame`, `G_CmdPlayDemo`, `G_CmdSaveGame`, `G_CmdTestMap`, `G_Completed`, `G_ExitLevel`, `G_LoadGame`, `G_NeedsCompatibilityMode`, `G_PlayingEngineVersion`, `G_ScreenShot`, `G_SecretExitLevel` |
+| `g_game` (`TGameRoutines`) | stringa | `G_CheckDemoStatus`, `G_ConfigureEndoom`, `G_ConfigureFiles`, `G_ConfigureInput`, `G_ConfigureLevel`, `G_ConfigureNetGame`, `G_ConfigureScreenshot`, `G_DeathMatchSpawnPlayer`, `G_DeferedPlayDemo`, `G_DoLoadGame`, `G_Ticker` |
+| `g_game` (`TGameRoutines`) | omonimo | `G_BeginRecording`, `G_IsOldDemoPlaying`, `G_RecordDemo`, `G_TimeDemo` |
+| `g_game` (`TGameRoutines`) | molti | `G_DeferedInitNew` (7), `G_InitNew` (6) |
+| `gl_main` (`TGlMainRoutines`) | stringa | `I_SetPalette` |
+| `gl_main` (`TGlMainRoutines`) | omonimo | `DoomMain`, `I_FinishUpdate`, `I_ReadScreen32`, `I_ShutDownGraphics` |
+| `i_crashlog` (`TCrashLogRoutines`) | tools | `I_InstallCrashLogger` |
+| `i_crashlog` (`TCrashLogRoutines`) | molti | `I_ReportMainException` (10) |
+| `i_io` (`TIoRoutines`) | indirizzo | `I_IOMessageBox` |
+| `i_io` (`TIoRoutines`) | omonimo | `I_IOprintf` |
+| `i_main` (`TEntryPointRoutines`) | stringa | `I_ConfigureWindowMessages` |
+| `i_main` (`TEntryPointRoutines`) | omonimo | `DoomMain` |
+| `i_midi` (`TMidiRoutines`) | stringa | `I_PlayMidi` |
+| `i_midi` (`TMidiRoutines`) | omonimo | `I_InitMidi`, `I_SelectDefaultMidiDevice` |
+| `i_midi_legacy` (`TLegacyMidiRoutines`) | omonimo | `AddMidiFileToPlayList_Legacy`, `ClearMidiFilePlayList_Legacy`, `I_InitMidi_Legacy`, `I_PauseMidi_Legacy`, `I_PlayMidi_Legacy`, `I_ResumeMidi_Legacy`, `I_ShutDownMidi_Legacy`, `I_StopMidi_Legacy` |
+| `i_mikplay` (`TMikRoutines`) | stringa | `I_InitMik`, `I_PlayMik` |
+| `i_mikplay` (`TMikRoutines`) | omonimo | `I_PauseMik`, `I_ProcessMik`, `I_ResumeMik`, `I_SetMusicVolumeMik`, `I_ShutDownMik`, `I_StopMik` |
+| `i_net` (`TNetOptionRoutines`) | stringa | `I_InitNetwork` |
+| `i_startup` (`TStartupConsoleRoutines`) | indirizzo | `SUC_Outproc` |
+| `i_system` (`TSystemRoutines`) | indirizzo | `I_Quit` |
+| `i_system` (`TSystemRoutines`) | callback | `I_GetExeImageSize`, `I_IsCDRomDrive`, `I_VersionBuilt` |
+| `i_system` (`TSystemRoutines`) | stringa | `I_DevError`, `I_DevWarning`, `I_Error`, `I_Warning` |
+| `i_system` (`TSystemRoutines`) | omonimo | `I_DetectCPU`, `I_GetFracTime`, `I_GetNumCPUs`, `I_GetTime`, `I_GetWindowDPI`, `I_GoToWebPage`, `I_ScreenHeight`, `I_ScreenWidth`, `I_SetDPIAwareness` |
+| `i_system` (`TSystemRoutines`) | tools | `I_ConfigureClock`, `I_ConfigureVideo` |
+| `i_system` (`TSystemRoutines`) | molti | `I_BeginDiskBusy` (8), `I_FlashCachedOutput` (11), `I_GameFinished` (12) |
+| `i_tmp` (`TTempFileRoutines`) | stringa | `I_DeclareTempFile`, `I_NewTempFile` |
+| `i_video` (`TVideoOutputRoutines`) | stringa | `I_ChangeFullScreen`, `I_ConfigureDisplayModes`, `I_ConfigureVideoOutput`, `I_SetPalette` |
+| `i_video` (`TVideoOutputRoutines`) | omonimo | `I_FinishUpdate`, `I_InitGraphics`, `I_ReadScreen32`, `I_ShutDownGraphics` |
+| `info` (`TInfoRoutines`) | molti | `Info_Init` (9) |
+| `info_common` (`TInfoCommonRoutines`) | stringa | `Info_CheckSpriteNumForName`, `Info_CheckStates`, `Info_GetSpriteNumForName`, `Info_InitStateOwners`, `Info_States` |
+| `info_common` (`TInfoCommonRoutines`) | omonimo | `Info_GetMobjNumForName` |
+| `info_common` (`TInfoCommonRoutines`) | molti | `Info_GetInheritance` (7), `Info_GetMobjName` (7), `Info_GetMobjNumForDoomNum` (6), `Info_SaveActions` (8) |
+| `m_argv` (`TArgvRoutines`) | stringa | `M_CheckParmCDROM`, `M_InitArgv`, `M_SaveFileName` |
+| `m_argv` (`TArgvRoutines`) | omonimo | `M_CheckParm` |
+| `mt_utils` (`TWorkerRoutines`) | stringa | `MT_Init`, `MT_Iterate`, `MT_WaitTasks` |
+| `mt_utils` (`TWorkerRoutines`) | omonimo | `MT_ExecutePendingTask`, `MT_memcpy`, `MT_memset`, `MT_memseti`, `MT_ScheduleTask`, `MT_WaitTask`, `MT_ZeroMemory` |
+| `p_acs` (`TAcsScriptRoutines`) | indirizzo | `TH_InterpretACS` |
+| `p_acs` (`TAcsScriptRoutines`) | stringa | `P_ConfigureAcs`, `P_LoadACScripts`, `P_StartACS` |
+| `p_ambient` (`TAmbientSoundRoutines`) | stringa | `P_AddAmbientSfx`, `P_AmbientSound` |
+| `p_anim` (`THexenAnimationRoutines`) | callback | `P_ForceLightning` |
+| `p_anim` (`THexenAnimationRoutines`) | stringa | `P_InitFTAnims` |
+| `p_anim` (`THexenAnimationRoutines`) | omonimo | `P_AnimateSurfaces`, `P_InitLightning` |
+| `p_animdefs` (`TAnimDefsRoutines`) | omonimo | `P_AnimateSurfaces` |
+| `p_mapinfo` (`TMapInfoRoutines`) | indirizzo | `P_GetMapNextMap`, `P_TranslateMap` |
+| `p_mapinfo` (`TMapInfoRoutines`) | tools | `P_GetMapNoCrouch`, `P_GetMapNoJump` |
+| `p_saveg` (`TSaveGameRoutines`) | stringa | `P_ConfigureFiles`, `P_UnArchivePlayers`, `P_UnArchiveSpecials`, `P_UnArchiveThinkers`, `P_UnArchiveWorld` |
+| `p_saveg` (`TSaveGameRoutines`) | omonimo | `P_ArchiveScreenShot`, `P_DeclareSaveRecords`, `P_UnArchiveScreenShot` |
+| `p_serializer` (`TSerializer`) | stringa | `P_ReserveRecord`, `P_SaveRecords` |
+| `p_simpledialog` (`TSimpleDialogRoutines`) | indirizzo | `A_SimpleDialog` |
+| `p_things` (`THexenThingRoutines`) | omonimo | `EVH_ThingActivate`, `EVH_ThingDeactivate`, `EVH_ThingDestroy`, `EVH_ThingProjectile`, `EVH_ThingRemove`, `EVH_ThingSpawn` |
+| `ps_import` (`TScriptImportRoutines`) | stringa | `PS_ConfigureGameFunctions`, `PS_ConfigureHostServices` |
+| `ps_import` (`TScriptImportRoutines`) | tools | `PS_HostServices`, `PS_ScriptRegistry` |
+| `ps_main` (`TScriptMainRoutines`) | indirizzo | `A_RunScript` |
+| `ps_main` (`TScriptMainRoutines`) | callback | `ScriptOnExportCheck` |
+| `ps_main` (`TScriptMainRoutines`) | stringa | `PS_AddCompiledScript`, `PS_AddSourceScript`, `PS_ConfigureStateServices`, `PS_Init`, `PS_LinkScriptEvents` |
+| `ps_main` (`TScriptMainRoutines`) | tools | `PS_EventActorDied`, `PS_EventPlayerEnter`, `PS_EventTick`, `PS_EventUseLine` |
+| `psi_game` (`TScriptGameImports`) | indirizzo | `PS_P_PointOnLineSide`, `PS_R_PointInSector`, `PS_R_PointInSubSector` |
+| `psi_game` (`TScriptGameImports`) | stringa | `PS_ConfigureActorFunctions`, `PS_ConfigureMobjFunctions` |
+| `psi_game` (`TScriptGameImports`) | tools | `PS_ActorContext`, `PS_InitGameImport` |
+| `psi_globals` (`TScriptGlobalImports`) | indirizzo | `PS_GetMapFloat`, `PS_GetMapInt`, `PS_GetMapStr`, `PS_GetWorldFloat`, `PS_GetWorldInt`, `PS_GetWorldStr`, `PS_SetMapFloat`, `PS_SetMapInt`, `PS_SetMapStr`, `PS_SetWorldFloat`, `PS_SetWorldInt`, `PS_SetWorldStr` |
+| `psi_globals` (`TScriptGlobalImports`) | stringa | `PS_ConfigureVariables` |
+| `psi_map` (`TScriptMapImports`) | indirizzo | `PS_Ceiling_CrushAndRaise`, `PS_Ceiling_CrushRaiseAndStay`, `PS_Ceiling_CrushStop`, `PS_Ceiling_LowerAndCrush`, `PS_Ceiling_LowerByValue`, `PS_Ceiling_LowerByValueTimes8`, `PS_Ceiling_LowerToFloor`, `PS_Ceiling_LowerToHighestFloor`, `PS_Ceiling_LowerToLowest`, `PS_Ceiling_MoveToValue`, `PS_Ceiling_MoveToValueAndCrush`, `PS_Ceiling_MoveToValueTimes8`, `PS_Ceiling_RaiseByValue`, `PS_Ceiling_RaiseByValueTimes8`, `PS_Ceiling_RaiseToHighestFloor`, `PS_Door_Close`, `PS_Door_CloseWaitOpen`, `PS_Door_Open`, `PS_Door_Raise`, `PS_Floor_CrushStop`, `PS_Floor_LowerByValue`, `PS_Floor_LowerByValueTimes8`, `PS_Floor_LowerInstant`, `PS_Floor_LowerToHighest`, `PS_Floor_LowerToLowest`, `PS_Floor_LowerToLowestCeiling`, `PS_Floor_LowerToNearest`, `PS_Floor_MoveToValue`, `PS_Floor_MoveToValueTimes8`, `PS_Floor_RaiseAndCrush`, `PS_Floor_RaiseAndCrushDoom`, `PS_Floor_RaiseByTexture`, `PS_Floor_RaiseByValue`, `PS_Floor_RaiseByValueTimes8`, `PS_Floor_RaiseInstant`, `PS_Floor_RaiseToCeilingNoChange`, `PS_Floor_RaiseToHighest`, `PS_Floor_RaiseToLowestCeiling`, `PS_Floor_RaiseToNearest`, `PS_Floor_ToCeilingInstantNoChange`, `PS_FloorAndCeiling_LowerByValue`, `PS_FloorAndCeiling_LowerRaise`, `PS_FloorAndCeiling_RaiseByValue`, `PS_Light_ChangeToValue`, `PS_Light_Fade`, `PS_Light_Flicker`, `PS_Light_ForceLightning`, `PS_Light_ForceLightningTics`, `PS_Light_Glow`, `PS_Light_LowerByValue`, `PS_Light_MaxNeighbor`, `PS_Light_MinNeighbor`, `PS_Light_RaiseByValue`, `PS_Light_StrobeDoom`, `PS_Pillar_Build`, `PS_Pillar_BuildAndCrush`, `PS_Pillar_Open`, `PS_Plat_DownByValue`, `PS_Plat_DownWaitUpStay`, `PS_Plat_DownWaitUpStayLip`, `PS_Plat_PerpetualRaise`, `PS_Plat_PerpetualRaiseLip`, `PS_Plat_UpByValue`, `PS_Plat_UpNearestWaitDownStay`, `PS_Plat_UpWaitDownStay`, `PS_Polyobj_DoorSwing`, `PS_Polyobj_Move`, `PS_Polyobj_MoveTimes8`, `PS_Polyobj_OR_Move`, `PS_Polyobj_OR_MoveTimes8`, `PS_Polyobj_OR_RotateLeft`, `PS_Polyobj_OR_RotateRight`, `PS_Polyobj_RotateLeft`, `PS_Polyobj_RotateRight` |
+| `psi_map` (`TScriptMapImports`) | stringa | `PS_ConfigureSectorSpecials` |
+| `psi_overlay` (`TScriptOverlayImports`) | indirizzo | `A_OverlayClear`, `A_OverlayDrawCenterText`, `A_OverlayDrawLeftText`, `A_OverlayDrawLine`, `A_OverlayDrawPatch`, `A_OverlayDrawPatchStretched`, `A_OverlayDrawPixel`, `A_OverlayDrawRect`, `A_OverlayDrawRightText`, `A_OverlayDrawText` |
+| `psi_overlay` (`TScriptOverlayImports`) | stringa | `PS_CreateOverlayDrawer`, `PS_OverlayFunctions` |
+| `psi_overlay` (`TScriptOverlayImports`) | tools | `OVR_Drawer` |
+| `psi_system` (`TScriptSystemImports`) | indirizzo | `PS_BreakPoint`, `PS_ConsoleCommand`, `PS_Cos360`, `PS_Even`, `PS_FineCosine`, `PS_FineSine`, `PS_FineTangent`, `PS_Format`, `PS_GetConsoleBool`, `PS_GetConsoleInt`, `PS_GetConsoleStr`, `PS_IFF`, `PS_IFI`, `PS_IFS`, `PS_IsPrime`, `PS_LevelTime`, `PS_MergeDoubleArrays`, `PS_MergeExtendedArrays`, `PS_MergeInt64Arrays`, `PS_MergeIntegerArrays`, `PS_MergeLongWordArrays`, `PS_MergeSingleArrays`, `PS_Odd`, `PS_OutputDebugString`, `PS_OutputDebugStringFmt`, `PS_RandomRange`, `PS_SetConsoleBool`, `PS_SetConsoleInt`, `PS_SetConsoleStr`, `PS_Sin360`, `PS_Tan`, `PS_Tan360`, `PS_Write`, `PS_WriteFmt`, `PS_Writeln`, `PS_WritelnFmt` |
+| `psi_system` (`TScriptSystemImports`) | stringa | `PS_ConfigureSystem` |
+| `r_aspect` (`TRendererAspect`) | stringa | `R_InitAspect` |
+| `r_cache_main` (`TRendererCacheMain`) | stringa | `R_Clear32Cache`, `R_Init32Cache`, `R_ShutDown32Cache` |
+| `r_colormaps` (`TRendererColormaps`) | stringa | `R_InitCustomColormaps`, `R_ShutDownCustomColormaps` |
+| `r_data` (`TRendererData`) | stringa | `R_FlatNumForName`, `R_FreeMemory`, `R_InitData`, `R_NewFlatNumForLump`, `R_PrecacheLevel`, `R_SafeTextureNumForName`, `R_SetupLevel`, `R_TextureNumForName` |
+| `r_data` (`TRendererData`) | molti | `R_CheckTextureNumForName` (15), `R_NameForSideTexture` (7) |
+| `r_debug` (`TRendererDebug`) | stringa | `R_CheckClipItem`, `R_CheckClipTable`, `R_DebugCheckVisPlane` |
+| `r_fake3d` (`TRendererFake3D`) | stringa | `R_InitFake3D`, `R_ShutDownFake3D` |
+| `r_lights` (`TRendererLights`) | indirizzo | `R_CmdLightBoostFactor` |
+| `r_lights` (`TRendererLights`) | stringa | `R_ShutDownLightBoost` |
+| `r_pk3textures` (`TRendererPk3Textures`) | stringa | `R_ConfigurePK3Flats`, `R_InitPK3Textures` |
+| `r_precalc` (`TRendererPrecalc`) | stringa | `R_InitPrecalc`, `R_ShutDownPrecalc` |
+| `r_things_sortvissprites` (`TRendererSpriteSort`) | stringa | `R_SortVisSprites`, `R_SortVisSpritesMT` |
+| `r_translations` (`TRendererTranslations`) | stringa | `R_InitTranslations`, `R_ShutDownTranslations` |
+| `r_translations` (`TRendererTranslations`) | molti | `R_InitMobjTranslation` (7), `R_SetMobjBloodTranslation` (9) |
+| `radix_codepointers` (`TRadixCodePointersRoutines`) | indirizzo | `A_AmbientSound`, `A_AmbientSoundFV`, `A_BarrelExplosion`, `A_CanSpawnChildren`, `A_CheckPlayerAndExplode`, `A_DroneExplosion`, `A_DropFarTarget`, `A_IdleExplode`, `A_LimitBounceControl`, `A_NoBobing`, `A_NoCanSpawnChildren`, `A_PlayerFloorSlide`, `A_PlayerPain`, `A_SpawnChildEx`, `A_VericalLookForPlayers`, `A_VerticalMissileDown`, `A_VerticalMissileUp`, `A_WallBounceFactor` |
+| `radix_controls` (`TRadixControlsRoutines`) | callback | `RX_TiccmdKeys` |
+| `radix_intermission` (`TRadixIntermissionRoutines`) | callback | `RX_Intermission_Start` |
+| `radix_logic` (`TRadixLogicRoutines`) | stringa | `RX_LoadLevelLogic`, `RX_ReadThingExtras` |
+| `radix_map_extra` (`TRadixMapExtraRoutines`) | stringa | `RX_LoadRadixMapInfo` |
+| `radix_pickups` (`TRadixPickupsRoutines`) | stringa | `RX_InitActors` |
+| `radix_playerstate` (`TRadixPlayerStateRoutines`) | molti | `RX_PlayerState` (8) |
+| `radix_saveg` (`TRadixSaveGameRoutines`) | callback | `RX_LoadGame`, `RX_SaveGame`, `RX_ScriptLoadGame`, `RX_ScriptSaveGame` |
+| `radix_saveg` (`TRadixSaveGameRoutines`) | stringa | `RX_ConfigureSaveGame` |
+| `radix_score` (`TRadixScoreRoutines`) | stringa | `RX_LoadScoreTable`, `RX_SaveScoreTable` |
+| `radix_version` (`TRadixVersionRoutines`) | stringa | `RX_RadixVersion` |
+| `radix_weapons` (`TRadixWeaponsRoutines`) | indirizzo | `A_FireRadixEnhancedEPC`, `A_FireRadixGravityWave`, `A_FireRadixNuke`, `A_FireRadixPhaseTorpedo`, `A_FireRadixPlasma`, `A_FireRadixPlasmaSpread`, `A_FireRadixSeekingMissiles`, `A_FireRadixStandardEPC`, `A_FireRadixSuperEPC1`, `A_FireRadixSuperEPC2`, `A_LowerRadixWeapon`, `A_PhaseTorpedoSplit`, `A_RaiseRadixWeapon` |
+| `radix_wipe` (`TRadixWipeRoutines`) | callback | `RX_WipeFade` |
+| `s_pk3sounds` (`TPk3SoundRoutines`) | stringa | `W_InitPK3Sounds` |
+| `s_sndseq` (`TSoundSequenceRoutines`) | stringa | `S_InitSequenceScript` |
+| `s_sndseq` (`TSoundSequenceRoutines`) | molti | `S_StartSequence` (6) |
+| `sc_consts` (`TScriptConstRoutines`) | stringa | `SC_AddConst` |
+| `sc_states` (`TStateNamesRoutines`) | stringa | `P_GetStateFromName` |
+| `sounds` (`TSoundsRoutines`) | stringa | `S_GetMusicNumForName`, `S_GetSoundNameForNum`, `S_GetSoundNumForName` |
+| `sounds` (`TSoundsRoutines`) | omonimo | `S_GetRandomSoundList` |
+| `speed_controls` (`TSpeedControlsRoutines`) | callback | `SH_TiccmdKeys` |
+| `speed_intermission` (`TSpeedIntermissionRoutines`) | callback | `SH_Intermission_Start` |
+| `speed_race` (`TSpeedRaceRoutines`) | indirizzo | `SH_ScoreTable` |
+| `speed_race` (`TSpeedRaceRoutines`) | callback | `SH_StartLevel` |
+| `speed_saveg` (`TSpeedSaveGameRoutines`) | callback | `SH_LoadGame`, `SH_SaveGame`, `SH_ScriptLoadGame`, `SH_ScriptSaveGame` |
+| `sv_doom` (`TWorldSerializerRoutines`) | omonimo | `SV_InitializeSerializers`, `SV_ShutDownSerializers` |
+| `sv_heretic` (`TWorldSerializerRoutines`) | omonimo | `SV_InitializeSerializers`, `SV_ShutDownSerializers` |
+| `sv_hexen` (`TWorldSerializerRoutines`) | omonimo | `SV_InitializeSerializers`, `SV_ShutDownSerializers` |
+| `sv_save` (`THexenSaveRoutines`) | stringa | `SV_ConfigureFiles`, `SV_LoadGame` |
+| `sv_save` (`THexenSaveRoutines`) | omonimo | `P_ArchiveScreenShot`, `P_DeclareSaveRecords`, `P_UnArchiveScreenShot` |
+| `sv_strife` (`TWorldSerializerRoutines`) | omonimo | `SV_InitializeSerializers`, `SV_ShutDownSerializers` |
+| `v_data` (`TVideoDataRoutines`) | molti | `V_ReadPalette` (20) |
+| `v_displaymode` (`TDisplayModeRoutines`) | stringa | `V_ConfigureConsole` |
+| `v_video` (`TVideoRoutines`) | callback | `V_ScreensSize`, `V_ShadeBackground` |
+| `v_video` (`TVideoRoutines`) | stringa | `V_ConfigureGamma`, `V_CopyRawDataToScreen`, `V_InitDrawTextures`, `V_PageDrawer`, `V_ShrinkFlatTo64x64`, `V_TileScreen8` |
+| `v_video` (`TVideoRoutines`) | omonimo | `V_DrawPatch` |
+| `v_video` (`TVideoRoutines`) | molti | `V_CopyRect` (17), `V_CopyRectTransparent` (11), `V_DrawPatchFullScreenTMP320x200` (8), `V_FindAproxColorIndex` (9), `V_FullScreenStretch` (12), `V_GetScreenHeight` (15), `V_GetScreenWidth` (17), `V_PreserveY` (6), `V_SetPalette` (19) |
+| `z_zone` (`TZoneRoutines`) | stringa | `Z_ChangeTag`, `Z_CheckHeap`, `Z_CheckMemory`, `Z_ConfigureZone`, `Z_FileDumpHeap`, `Z_Free`, `Z_FreeTags`, `Z_Realloc`, `Z_Size` |
+| `z_zone` (`TZoneRoutines`) | omonimo | `Z_Malloc` |

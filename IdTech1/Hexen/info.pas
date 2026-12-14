@@ -66544,7 +66544,7 @@ class procedure TInfoRoutines.Info_Init(const AUseThinkers: boolean);
 var
   LIndex: integer;
 begin
-  Info_InitDnLookUp;
+  TInfoCommonRoutines.Info_InitDnLookUp;
 
   pDO_mobjinfo := @DO_mobjinfo;
   if not Assigned(states) then
@@ -66578,13 +66578,13 @@ begin
     Info_SaveActions;
     for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
       states[LIndex].action.acp1 := nil;
-    Info_InitExportCommands;
+    TInfoExportRoutines.Info_InitExportCommands;
     exit;
   end;
 
-  if Info_RestoreActions then
+  if TInfoCommonRoutines.Info_RestoreActions then
   begin
-    Info_InitExportCommands;
+    TInfoExportRoutines.Info_InitExportCommands;
     exit;
   end;
 
@@ -67622,7 +67622,7 @@ begin
   states[Ord(S_BAT2)].action.acp1 := @THexenActions.A_BatMove;
   states[Ord(S_BAT3)].action.acp1 := @THexenActions.A_BatMove;
 
-  Info_InitExportCommands;
+  TInfoExportRoutines.Info_InitExportCommands;
 end;
 
 end.

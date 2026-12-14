@@ -41,14 +41,6 @@ uses
 
 //==============================================================================
 //
-// I_ConfigureMik
-// Gives the unit the tracker music player. The composition root calls it
-//
-//==============================================================================
-procedure I_ConfigureMik(const APlayer: IModuleMusicPlayer);
-
-//==============================================================================
-//
 // I_PlayMik
 //
 //==============================================================================
@@ -146,11 +138,6 @@ uses
 var
   // given by the composition root (I_ConfigureMik)
   mik_player: IModuleMusicPlayer = nil;
-
-procedure I_ConfigureMik(const APlayer: IModuleMusicPlayer);
-begin
-  TMikRoutines.I_ConfigureMik(APlayer);
-end;
 
 procedure I_PlayMik(const AData: pointer; const ASize: integer);
 begin

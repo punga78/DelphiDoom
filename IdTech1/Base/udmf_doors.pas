@@ -98,7 +98,7 @@ begin
   if TDoorThinkerRoutines.DoorTickUdmf(door) then
   begin
     door.sector.specialdata := nil;
-    P_TagFinished(door.sector.tag);
+    TAcsScriptRoutines.P_TagFinished(door.sector.tag);
     TTickRoutines.P_RemoveThinker(@door.thinker); // unlink and free
   end;
 end;

@@ -1001,7 +1001,7 @@ begin
 
   p := @TGameSession.Players[mthing._type - 1];
   if p.playerstate = PST_REBORN then
-    G_PlayerReborn(mthing._type - 1);
+    TGameRoutines.G_PlayerReborn(mthing._type - 1);
 
   if uthing <> nil then
   begin
@@ -1360,8 +1360,8 @@ begin
 
   // JVAL
   // Random map enemies
-  if spawnrandommonsters and Info_IsMonster(i) then
-    i := Info_SelectRandomMonster(i);
+  if spawnrandommonsters and TInfoRandomRoutines.Info_IsMonster(i) then
+    i := TInfoRandomRoutines.Info_SelectRandomMonster(i);
 
   isfloatbob := (mobjinfo[i].flags2 and MF2_FLOATBOB <> 0) or (mobjinfo[i].flags_ex and MF_EX_FLOATBOB <> 0);
   if mobjinfo[i].flags and MF_SPAWNCEILING <> 0 then

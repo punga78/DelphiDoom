@@ -977,7 +977,7 @@ begin
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Start Finale
         // Altered from G_SecretExitLevel.
-        G_StartFinale();
+        TGameRoutines.G_StartFinale();
       end;
 
     125:
@@ -1103,7 +1103,7 @@ begin
               TSoundRoutines.S_StartVoice('VOC' + itoa(line.tag));
 
               // load objective
-              P_GiveObjective('LOG' + itoa(line.tag), 0);
+              TDialogRoutines.P_GiveObjective('LOG' + itoa(line.tag), 0);
 
               // Put up a message
               Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message...');
@@ -1127,7 +1127,7 @@ begin
               TSoundRoutines.S_StartVoice('VOC' + itoa(line.tag));
 
               // load objective
-              P_GiveObjective('LOG' + itoa(line.tag), 0);
+              TDialogRoutines.P_GiveObjective('LOG' + itoa(line.tag), 0);
 
               // Put up a message
               Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message from BlackBird...');
@@ -1159,7 +1159,7 @@ begin
               TSoundRoutines.S_StartVoice('VOC' + itoa(line.tag div 100));
 
               // give objective
-              P_GiveObjective('LOG' + itoa(line.tag div 100), 0);
+              TDialogRoutines.P_GiveObjective('LOG' + itoa(line.tag div 100), 0);
 
               // Put up a message
               Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message from BlackBird...');
@@ -1448,7 +1448,7 @@ begin
             if Pplayer_t(thing.player).health <= 0 then
               exit;
 
-            G_RiftExitLevel(map, spot, thing.angle);
+            TGameRoutines.G_RiftExitLevel(map, spot, thing.angle);
           end;
         end;
       end;
@@ -1464,7 +1464,7 @@ begin
     150:
       begin
         // haleyjd 09/21/10: [STRIFE] WR Raise Alarm if No Guard Uniform
-        if (P_PlayerHasItem(thing.player, MT_QUEST_GUARD_UNIFORM) = 0) or (line.special = 150) then
+        if (TDialogRoutines.P_PlayerHasItem(thing.player, MT_QUEST_GUARD_UNIFORM) = 0) or (line.special = 150) then
         begin
           // haleyjd 09/21/10: [STRIFE] WR Raise Alarm
           TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
@@ -1485,7 +1485,7 @@ begin
         // haleyjd 09/21/10: [STRIFE] WR Raise Alarm if Have Chalice
         // This *is* used, inside the Tavern in Tarnhill. Oddly there is also
         // one just randomly placed outside the entrance to the Power Station.
-        if P_PlayerHasItem(thing.player, MT_INV_CHALICE) <> 0 then
+        if TDialogRoutines.P_PlayerHasItem(thing.player, MT_INV_CHALICE) <> 0 then
           TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
       end;
 

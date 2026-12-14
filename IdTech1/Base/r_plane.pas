@@ -1335,7 +1335,7 @@ begin
     else
       dc_iscale := (FRACUNIT * 256 * 61 div 50) div viewheight;
 {$ELSE}
-    R_DisableFixedColumn;
+    TRendererFixedColumns.R_DisableFixedColumn;
 {$ENDIF}
 
 {$IFDEF HEXEN}
@@ -1411,7 +1411,7 @@ begin
 {$ELSEIF DEFINED(HEXEN)}
     if DoubleSky then
     begin // Render 2 layers, sky 1 in front
-      R_DisableFixedColumn;
+      TRendererFixedColumns.R_DisableFixedColumn;
       offset := Sky1ColumnOffset * 64;
       offset2 := Sky2ColumnOffset * 64;
 {$ELSEIF DEFINED(STRIFE)}
@@ -1690,11 +1690,11 @@ begin
 {$IFDEF HEXEN}
         end;
       end;
-      R_EnableFixedColumn;
+      TRendererFixedColumns.R_EnableFixedColumn;
       exit; // Next visplane
     end;
 
-    R_DisableFixedColumn;
+    TRendererFixedColumns.R_DisableFixedColumn;
 
     if pl.special = 200 then
     begin
@@ -1740,7 +1740,7 @@ begin
         end;
       end;
     end;
-    R_EnableFixedColumn;
+    TRendererFixedColumns.R_EnableFixedColumn;
     exit;
   end;
 

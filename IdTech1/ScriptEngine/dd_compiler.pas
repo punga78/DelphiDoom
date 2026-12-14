@@ -339,13 +339,13 @@ begin
   FormatSettings.ThousandSeparator := #0;
   FormatSettings.DecimalSeparator := '.';
 
-  PS_InitProcLists;
-  SC_DefaultStatedefLump;
+  TScriptImportRoutines.PS_InitProcLists;
+  TStateNamesRoutines.SC_DefaultStatedefLump;
   Info_Init(true);
   TDehMainRoutines.DEH_Init;
   // the constants of the scripts (the console commands of the game are not needed here)
-  SC_InitConsts;
-  SC_ParseStatedefLump;
+  TScriptConstRoutines.SC_InitConsts;
+  TStateNamesRoutines.SC_ParseStatedefLump;
 end;
 
 procedure DD_InitDoomEngine;
@@ -361,10 +361,10 @@ end;
 class procedure TScriptCompilerRoutines.DD_ShutDownDoomEngine;
 begin
   statenames.Free;
-  SC_ShutDownConsts;
+  TScriptConstRoutines.SC_ShutDownConsts;
   TDehMainRoutines.DEH_ShutDown;
-  Info_ShutDown;
-  PS_ShutDownProcLists;
+  TInfoCommonRoutines.Info_ShutDown;
+  TScriptImportRoutines.PS_ShutDownProcLists;
 end;
 
 //==============================================================================
@@ -1052,8 +1052,8 @@ var
 begin
   try
     LFunctions := '';
-    for LIndex := 0 to DEH_ActionCount - 1 do
-      LFunctions := LFunctions + DEH_ActionDeclaration(LIndex) + #13#10;
+    for LIndex := 0 to TDehBaseRoutines.DEH_ActionCount - 1 do
+      LFunctions := LFunctions + TDehBaseRoutines.DEH_ActionDeclaration(LIndex) + #13#10;
     DD_CopyStringToPChar(LFunctions, AOutput, AOutputSize);
   finally
   end;
@@ -1083,7 +1083,7 @@ var
   LList: TDStringList;
 begin
   try
-    LList := DEH_MobjInfoCSV;
+    LList := TDehBaseRoutines.DEH_MobjInfoCSV;
     LText := LList.Text;
     LList.Free;
     DD_CopyStringToPChar(LText, AOutput, AOutputSize);
@@ -1115,7 +1115,7 @@ var
   LList: TDStringList;
 begin
   try
-    LList := DEH_StatesCSV;
+    LList := TDehBaseRoutines.DEH_StatesCSV;
     LText := LList.Text;
     LList.Free;
     DD_CopyStringToPChar(LText, AOutput, AOutputSize);

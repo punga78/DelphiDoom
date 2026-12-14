@@ -75,7 +75,7 @@ end;
 
 procedure TEngineNetServices.PollInput;
 begin
-  I_StartTic;
+  TSystemRoutines.I_StartTic;
   TMainRoutines.D_ProcessEvents;
 end;
 
@@ -89,7 +89,7 @@ var
   LCommand: ticcmd_t;
 begin
   FillChar(LCommand, SizeOf(LCommand), 0);
-  G_BuildTiccmd(@LCommand);
+  TGameRoutines.G_BuildTiccmd(@LCommand);
   Parity_BuildTicCmd(@LCommand);
   SetLength(Result, SizeOf(ticcmd_t));
   Move(LCommand, Result[0], SizeOf(ticcmd_t));
@@ -128,11 +128,11 @@ begin
   while FClock.Steps(TICRATE) < LStopTic do
   begin
     FClock.Wait(1);
-    I_StartTic;
-    I_ProcessWindows;
+    TSystemRoutines.I_StartTic;
+    TSystemRoutines.I_ProcessWindows;
   end;
 
-  I_StartTic;
+  TSystemRoutines.I_StartTic;
   repeat
     LEvent := @events[eventtail];
     if (LEvent._type = ev_keydown) and (LEvent.data1 = KEY_ESCAPE) then

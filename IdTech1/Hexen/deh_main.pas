@@ -292,7 +292,7 @@ begin
   state_tokens := TDTextList.Create;
   TEngineDehackedTokenLists.Fill(state_tokens, deh_tokens.FrameFields);
 
-  DEH_AddNullAction;
+  TDehBaseRoutines.DEH_AddNullAction;
 
   DEH_AddAction(@THexenMonsterActions.A_AddPlayerCorpse, 'A_AddPlayerCorpse()'); // 1
   DEH_AddAction(@THexenActions.A_BatMove, 'A_BatMove()'); // 2

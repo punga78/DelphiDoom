@@ -361,7 +361,7 @@ var
   tempsec: sector_t;
 {$ENDIF}
 begin
-  R_DisableFixedColumn;
+  TRendererFixedColumns.R_DisableFixedColumn;
   // Calculate light table.
   // Use different light tables
   //   for horizontal / vertical / diagonal. Diagonal?
@@ -597,7 +597,7 @@ begin
     else
       spryscale := spryscale + rw_scalestep;
   end;
-  R_EnableFixedColumn;
+  TRendererFixedColumns.R_EnableFixedColumn;
 end;
 {$ENDIF}
 

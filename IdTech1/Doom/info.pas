@@ -65,13 +65,6 @@ var
 //==============================================================================
 procedure Info_Init(const AUseThinkers: boolean);
 
-//==============================================================================
-//
-// Info_ResolveActordefActors
-//
-//==============================================================================
-procedure Info_ResolveActordefActors;
-
 const
   DEFPUSHFACTOR = FRACUNIT div 4;
 
@@ -24675,11 +24668,6 @@ begin
   TInfoRoutines.Info_Init(AUseThinkers);
 end;
 
-procedure Info_ResolveActordefActors;
-begin
-  TInfoRoutines.Info_ResolveActordefActors;
-end;
-
 //==============================================================================
 //
 // Info_Init
@@ -24689,7 +24677,7 @@ class procedure TInfoRoutines.Info_Init(const AUseThinkers: boolean);
 var
   LIndex: integer;
 begin
-  Info_InitDnLookUp;
+  TInfoCommonRoutines.Info_InitDnLookUp;
 
   pDO_mobjinfo := @DO_mobjinfo;
   if not Assigned(states) then
@@ -24734,11 +24722,11 @@ begin
     if M_CheckParm('-NODEHEXTRA') = 0 then
     begin
       for LIndex := 0 to BASEEXTRAMOBJINFO - Ord(DO_NUMMOBJTYPES) - 1 do
-        Info_SetMobjName(Info_GetNewMobjInfo, 'MT_BASEEXTRA' + IntToStrzFill(2, LIndex));
+        TInfoCommonRoutines.Info_SetMobjName(TInfoCommonRoutines.Info_GetNewMobjInfo, 'MT_BASEEXTRA' + IntToStrzFill(2, LIndex));
 
       for LIndex := 0 to EXTRAMOBJINFO - 1 do
         if LIndex + Ord(DO_NUMMOBJTYPES) >= BASEEXTRAMOBJINFO then
-          Info_SetMobjName(Info_GetNewMobjInfo, 'MT_EXTRA' + IntToStrzFill(2, LIndex));
+          TInfoCommonRoutines.Info_SetMobjName(TInfoCommonRoutines.Info_GetNewMobjInfo, 'MT_EXTRA' + IntToStrzFill(2, LIndex));
     end;
   end;
 
@@ -24747,13 +24735,13 @@ begin
     Info_SaveActions;
     for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
       states[LIndex].action.acp1 := nil;
-    Info_InitExportCommands;
+    TInfoExportRoutines.Info_InitExportCommands;
     exit;
   end;
 
-  if Info_RestoreActions then
+  if TInfoCommonRoutines.Info_RestoreActions then
   begin
-    Info_InitExportCommands;
+    TInfoExportRoutines.Info_InitExportCommands;
     exit;
   end;
 
@@ -25283,7 +25271,7 @@ begin
   states[Ord(S_BSKUL_DIE8)].action.acp1 := @TCommonMovementActions.A_Stop; // S_BSKUL_DIE8
   states[Ord(S_MUSHROOM)].action.acp1 := @TExtraRoutines.A_Mushroom; // S_MUSHROOM
 
-  Info_InitExportCommands;
+  TInfoExportRoutines.Info_InitExportCommands;
 end;
 
 //==============================================================================
@@ -25294,33 +25282,33 @@ end;
 //==============================================================================
 class procedure TInfoRoutines.Info_ResolveActordefActors;
 begin
-  if not Info_ResolveMobjType('Green Blood', @MT_GREENBLOOD) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('Green Blood', @MT_GREENBLOOD) then
     MT_GREENBLOOD := Ord(MT_BLOOD);
-  if not Info_ResolveMobjType('Blue Blood', @MT_BLUEBLOOD) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('Blue Blood', @MT_BLUEBLOOD) then
     MT_BLUEBLOOD := Ord(MT_BLOOD);
-  if not Info_ResolveMobjType('SPLASH 2', @MT_SPLASHBASE) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH 2', @MT_SPLASHBASE) then
     MT_SPLASHBASE := Ord(MT_NONE);
-  if not Info_ResolveMobjType('SPLASH', @MT_SPLASH) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SPLASH', @MT_SPLASH) then
     MT_SPLASH := Ord(MT_NONE);
-  if not Info_ResolveMobjType('LAVA SPLASH', @MT_LAVASPLASH) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('LAVA SPLASH', @MT_LAVASPLASH) then
     MT_LAVASPLASH := Ord(MT_NONE);
-  if not Info_ResolveMobjType('LAVA SMOKE', @MT_LAVASMOKE) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('LAVA SMOKE', @MT_LAVASMOKE) then
     MT_LAVASMOKE := Ord(MT_NONE);
-  if not Info_ResolveMobjType('SLUDGE SPLASH', @MT_SLUDGESPLASH) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SLUDGE SPLASH', @MT_SLUDGESPLASH) then
     MT_SLUDGESPLASH := Ord(MT_NONE);
-  if not Info_ResolveMobjType('SLUDGE CHUNK', @MT_SLUDGECHUNK) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('SLUDGE CHUNK', @MT_SLUDGECHUNK) then
     MT_SLUDGECHUNK := Ord(MT_NONE);
-  if not Info_ResolveMobjType('NUKAGE SPLASH', @MT_NUKAGESPLASH) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE SPLASH', @MT_NUKAGESPLASH) then
     MT_NUKAGESPLASH := Ord(MT_NONE);
-  if not Info_ResolveMobjType('NUKAGE CHUNK', @MT_NUKAGECHUNK) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('NUKAGE CHUNK', @MT_NUKAGECHUNK) then
     MT_NUKAGECHUNK := Ord(MT_NONE);
-  if not Info_ResolveMobjType('MT_GREENGIBS', @MT_GREENGIBS) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_GREENGIBS', @MT_GREENGIBS) then
     MT_GREENGIBS := Ord(MT_NONE);
-  if not Info_ResolveMobjType('MT_BLUEGIBS', @MT_BLUEGIBS) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_BLUEGIBS', @MT_BLUEGIBS) then
     MT_BLUEGIBS := Ord(MT_NONE);
-  if not Info_ResolveMobjType('MT_MAPSPOT', @MT_MAPSPOT) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOT', @MT_MAPSPOT) then
     MT_MAPSPOT := Ord(MT_NONE);
-  if not Info_ResolveMobjType('MT_MAPSPOTGRAVITY', @MT_MAPSPOTGRAVITY) then
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOTGRAVITY', @MT_MAPSPOTGRAVITY) then
     MT_MAPSPOTGRAVITY := Ord(MT_NONE);
 end;
 

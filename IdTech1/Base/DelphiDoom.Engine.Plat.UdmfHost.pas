@@ -81,7 +81,7 @@ begin
 {$ENDIF}
     TPlatSound.Stop:
 {$IFDEF HEXEN}
-      S_StopSequence(Pmobj_t(@Psector_t(ASector).soundorg));
+      TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@Psector_t(ASector).soundorg));
 {$ELSE}
       TSoundRoutines.S_StopSound(@Psector_t(ASector).soundorg);
 {$ENDIF}

@@ -1467,7 +1467,7 @@ begin
     if not ((mo <> nil) and (mo.player <> nil) and (Pplayer_t(mo.player).playerstate = PST_DEAD)) then // Players must be alive to teleport
     begin
       result := true;
-      G_RiftExitLevel(args[0], args[1], args[2] * ANGLEMAX_DIV_256);
+      TGameRoutines.G_RiftExitLevel(args[0], args[1], args[2] * ANGLEMAX_DIV_256);
     end;
   end;
 end;
@@ -1529,7 +1529,7 @@ var
   args: PByteArray;
 begin
   args := PByteArray(AContext.Args);
-  result := P_SuspendACS(args[0], args[1]);
+  result := TAcsScriptRoutines.P_SuspendACS(args[0], args[1]);
 end;
 
 //==============================================================================
@@ -1542,7 +1542,7 @@ var
   args: PByteArray;
 begin
   args := PByteArray(AContext.Args);
-  result := P_TerminateACS(args[0], args[1]);
+  result := TAcsScriptRoutines.P_TerminateACS(args[0], args[1]);
 end;
 
 //==============================================================================
@@ -1561,7 +1561,7 @@ begin
   line := Pline_t(AContext.Line);
   side := AContext.Side;
   mo := Pmobj_t(AContext.Actor);
-  result := P_StartLockedACS(line, args, mo, side);
+  result := TAcsScriptRoutines.P_StartLockedACS(line, args, mo, side);
 end;
 
 //==============================================================================

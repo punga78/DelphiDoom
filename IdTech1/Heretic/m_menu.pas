@@ -794,7 +794,7 @@ begin
     w := hu_font[c].width;
     if (cx + w) > 320 then
       break;
-    V_DrawPatchZoomed(cx, cy, SCN_TMP, hu_font[c], false, fraczoom);
+    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, hu_font[c], false, fraczoom);
     cx := cx + w * fraczoom div FRACUNIT;
   end;
 end;
@@ -876,7 +876,7 @@ begin
     w := hu_font2[c].width;
     if (cx + w) > 320 then
       break;
-    V_DrawPatchZoomed(cx, cy, SCN_TMP, hu_font2[c], false, fraczoom);
+    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, hu_font2[c], false, fraczoom);
     cx := cx + w * fraczoom div FRACUNIT;
   end;
 end;
@@ -2095,7 +2095,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DoSave(slot: integer);
 begin
-  G_SaveGame(slot, savegamestrings[slot]);
+  TGameRoutines.G_SaveGame(slot, savegamestrings[slot]);
   M_ClearMenus;
 
   // PICK QUICKSAVE SLOT YET?
@@ -2332,11 +2332,11 @@ const
 class procedure TMenuRoutines.M_SetKeyboardMode(const mode: integer);
 begin
   if mode = 0 then
-    G_SetKeyboardMode(0)
+    TGameRoutines.G_SetKeyboardMode(0)
   else if mode = 1 then
-    G_SetKeyboardMode(1)
+    TGameRoutines.G_SetKeyboardMode(1)
   else if mode = 2 then
-    G_SetKeyboardMode(2);
+    TGameRoutines.G_SetKeyboardMode(2);
 end;
 
 //==============================================================================
@@ -2866,7 +2866,7 @@ var
 begin
   result := 0;
 
-  asp := R_ForcedAspect;
+  asp := TRendererAspect.R_ForcedAspect;
   if asp < 1.0 then
     exit;
 
@@ -3069,7 +3069,7 @@ begin
   end;
   if EpiDef.numitems >= 8 then
     exit;
-  G_ValidateMapName(map, @epi, @mapnum);
+  TGameRoutines.G_ValidateMapName(map, @epi, @mapnum);
   EpiMenuEpi[EpiDef.numitems] := epi;
   EpiMenuMap[EpiDef.numitems] := mapnum;
   if gfx = '' then
@@ -3899,9 +3899,9 @@ begin
   if not TGameSession.NetGame then
   begin
     M_StartSound(nil, Ord(sfx_chat));
-    I_WaitVBL(1000);
+    TSystemRoutines.I_WaitVBL(1000);
   end;
-  G_Quit;
+  TGameRoutines.G_Quit;
 end;
 
 //==============================================================================
@@ -4707,7 +4707,7 @@ begin
   V_ShadeBackground(half, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) - half);
 {$ELSE}
   half := SCREENWIDTH * SCREENHEIGHT div 2;
-  V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
+  TVideoRoutines.V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
 {$ENDIF}
   result := 0;
 end;
@@ -4732,7 +4732,7 @@ begin
 {$IFDEF OPENGL}
       V_ShadeBackground(0, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) div 2);
 {$ELSE}
-      V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
+      TVideoRoutines.V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
 {$ENDIF}
       // Wait for extra thread to terminate.
       threadmenushader.Wait;
@@ -4741,7 +4741,7 @@ begin
 {$IFDEF OPENGL}
       V_ShadeBackground;
 {$ELSE}
-      V_ShadeScreen(SCN_FG);
+      TVideoRoutines.V_ShadeScreen(SCN_FG);
 {$ENDIF}
   end;
 end;
@@ -4790,13 +4790,13 @@ begin
       desth := height * h div 200;
       if inhelpscreens then
       begin
-        V_CopyRectTransparentEx(srcx, srcy, SCN_TMP, srcw, 200, destx, desty, SCN_FG, destw, desth);
+        TVideoRoutines.V_CopyRectTransparentEx(srcx, srcy, SCN_TMP, srcw, 200, destx, desty, SCN_FG, destw, desth);
         inhelpscreens := false;
       end
       else
       begin
         M_MenuShader;
-        V_CopyRectTransparentEx(srcx, srcy, SCN_TMP, srcw, srch, destx, desty, SCN_FG, destw, desth);
+        TVideoRoutines.V_CopyRectTransparentEx(srcx, srcy, SCN_TMP, srcw, srch, destx, desty, SCN_FG, destw, desth);
       end;
       Exit;
     end;

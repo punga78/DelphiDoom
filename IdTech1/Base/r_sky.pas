@@ -138,13 +138,13 @@ end;
 //==============================================================================
 class procedure TRendererSky.R_InitSky(map: integer);
 begin
-  SkyTexture := P_GetMapSky1Texture(map);
-  Sky2Texture := P_GetMapSky2Texture(map);
-  Sky1ScrollDelta := P_GetMapSky1ScrollDelta(map);
-  Sky2ScrollDelta := P_GetMapSky2ScrollDelta(map);
+  SkyTexture := TMapInfoRoutines.P_GetMapSky1Texture(map);
+  Sky2Texture := TMapInfoRoutines.P_GetMapSky2Texture(map);
+  Sky1ScrollDelta := TMapInfoRoutines.P_GetMapSky1ScrollDelta(map);
+  Sky2ScrollDelta := TMapInfoRoutines.P_GetMapSky2ScrollDelta(map);
   Sky1ColumnOffset := 0;
   Sky2ColumnOffset := 0;
-  DoubleSky := P_GetMapDoubleSky(map);
+  DoubleSky := TMapInfoRoutines.P_GetMapDoubleSky(map);
 end;
 {$ENDIF}
 

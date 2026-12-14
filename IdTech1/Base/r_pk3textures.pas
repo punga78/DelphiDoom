@@ -45,38 +45,11 @@ uses
 
 //==============================================================================
 //
-// R_ConfigurePK3Textures
-// The external textures, the PAK file system, the selector of the images, the questions
-// it asks of the engine and the hash of the names, given by the composition root
-//
-//==============================================================================
-procedure R_ConfigurePK3Textures(const AFiles: IEngineTextureFiles; const APakFiles: IPakFileSystem;
-  const ASelector: IRendererPk3NameSelector; const ACatalog: IRendererPk3Catalog;
-  const AHash: IRendererPk3TextHash);
-
-//==============================================================================
-//
-// R_ConfigurePK3Patches
-// The writer of the patches of the textures, given by the composition root
-//
-//==============================================================================
-procedure R_ConfigurePK3Patches(const ABuilder: IImagingColorPatchBuilder);
-
-//==============================================================================
-//
 // R_ConfigurePK3Flats
 // The writer of the flats of the textures, given by the composition root
 //
 //==============================================================================
 procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
-
-//==============================================================================
-//
-// R_ConfigurePK3Lumps
-// The writer of PNAMES0 and TEXTURE0, given by the composition root
-//
-//==============================================================================
-procedure R_ConfigurePK3Lumps(const AWriter: ITextureDefsPk3Writer);
 
 //==============================================================================
 //
@@ -138,25 +111,9 @@ var
   pk3_flatbuilder: IImagingColorFlatBuilder = nil;
   pk3_lumpwriter: ITextureDefsPk3Writer = nil;
 
-procedure R_ConfigurePK3Textures(
-  const AFiles: IEngineTextureFiles; const APakFiles: IPakFileSystem; const ASelector: IRendererPk3NameSelector; const ACatalog: IRendererPk3Catalog; const AHash: IRendererPk3TextHash);
-begin
-  TRendererPk3Textures.R_ConfigurePK3Textures(AFiles, APakFiles, ASelector, ACatalog, AHash);
-end;
-
-procedure R_ConfigurePK3Patches(const ABuilder: IImagingColorPatchBuilder);
-begin
-  TRendererPk3Textures.R_ConfigurePK3Patches(ABuilder);
-end;
-
 procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
 begin
   TRendererPk3Textures.R_ConfigurePK3Flats(ABuilder);
-end;
-
-procedure R_ConfigurePK3Lumps(const AWriter: ITextureDefsPk3Writer);
-begin
-  TRendererPk3Textures.R_ConfigurePK3Lumps(AWriter);
 end;
 
 function R_InitPK3Textures: boolean;
@@ -363,7 +320,7 @@ begin
     MkDir(LPatchFileName);
     LPatchFileName := LPatchFileName + 'WADS\';
     MkDir(LPatchFileName);
-    LPatchFileName := LPatchFileName + 'pk3tex_' + uitoa(pk3_pakfiles.GlobalHash) + '_' +
+    LPatchFileName := LPatchFileName + 'pk3tex_' + TDelphiRoutines.uitoa(pk3_pakfiles.GlobalHash) + '_' +
       itoa(pk3_hash.Compute(LTextureNames.Text)) + '.wad';
     // Check if the texture cache exists
     // (a PK3 with only flats has no texture WAD)
@@ -382,7 +339,7 @@ begin
     MkDir(LFlatFileName);
     LFlatFileName := LFlatFileName + 'WADS\';
     MkDir(LFlatFileName);
-    LFlatFileName := LFlatFileName + 'pk3flat_' + uitoa(pk3_pakfiles.GlobalHash) + '_' +
+    LFlatFileName := LFlatFileName + 'pk3flat_' + TDelphiRoutines.uitoa(pk3_pakfiles.GlobalHash) + '_' +
       itoa(pk3_hash.Compute(LFlatNames.Text)) + '.wad';
     // Check if the flat cache exists
     LFlatsCached := False;

@@ -47,23 +47,6 @@ uses
 //==============================================================================
 procedure RX_Intermission_Start(AWbstartstruct: Pwbstartstruct_t);
 
-//==============================================================================
-// RX_Intermission_Ticker
-//
-// Called by main loop
-//
-//==============================================================================
-procedure RX_Intermission_Ticker;
-
-//==============================================================================
-// RX_Intermission_Drawer
-//
-// Called by main loop,
-// draws the intermission directly into the screen buffer.
-//
-//==============================================================================
-procedure RX_Intermission_Drawer;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -121,16 +104,6 @@ begin
   TRadixIntermissionRoutines.RX_Intermission_Start(AWbstartstruct);
 end;
 
-procedure RX_Intermission_Ticker;
-begin
-  TRadixIntermissionRoutines.RX_Intermission_Ticker;
-end;
-
-procedure RX_Intermission_Drawer;
-begin
-  TRadixIntermissionRoutines.RX_Intermission_Drawer;
-end;
-
 //==============================================================================
 //
 // RX_Intermission_Start
@@ -161,8 +134,8 @@ begin
     [in_input.WallHitTics, radiximpacttics[TGameSession.ConsolePlayer], in_input.ParTics]);
 
   // RX_StorePlayerScore of Rad-X: the place is asked before the level enters the table
-  in_skillplace := RX_ScoreTable.PositionOf(TRadixScoreTable.ProjectedRating(in_score));
-  RX_StoreLevelScore(in_score, TGameSession.GameEpisode, in_struct.last + 1, Ord(TGameSession.GameSkill), not TGameSession.NetGame and not TGameSession.DemoPlayback);
+  in_skillplace := TRadixScoreRoutines.RX_ScoreTable.PositionOf(TRadixScoreTable.ProjectedRating(in_score));
+  TRadixScoreRoutines.RX_StoreLevelScore(in_score, TGameSession.GameEpisode, in_struct.last + 1, Ord(TGameSession.GameSkill), not TGameSession.NetGame and not TGameSession.DemoPlayback);
 end;
 
 //==============================================================================
@@ -182,7 +155,7 @@ begin
 
     if TGameSession.PlayerInGame[LIndex] then
       if (LPlayer.cmd.buttons and BT_ATTACK <> 0) or (LPlayer.cmd.buttons and BT_USE <> 0) then
-        G_WorldDone;
+        TGameRoutines.G_WorldDone;
   end;
 end;
 
@@ -193,9 +166,9 @@ end;
 //==============================================================================
 class procedure TRadixIntermissionRoutines.RX_Intermission_Ticker;
 begin
-  if RB_Active then
+  if TRadixBriefingRoutines.RB_Active then
   begin
-    RB_Ticker;
+    TRadixBriefingRoutines.RB_Ticker;
     exit;
   end;
 
@@ -219,9 +192,9 @@ class procedure TRadixIntermissionRoutines.RX_Intermission_Drawer;
 var
   LBackscreen: string;
 begin
-  if RB_Active then
+  if TRadixBriefingRoutines.RB_Active then
   begin
-    RB_Drawer;
+    TRadixBriefingRoutines.RB_Drawer;
     exit;
   end;
 
@@ -232,25 +205,25 @@ begin
   if TWadRoutines.W_CheckNumForName(LBackscreen) >= 0 then
     V_DrawPatchFullScreenTMP320x200(LBackscreen);
 
-  M_WriteSmallTextCenter(30, 'MISSION ' + itoa(in_struct.last + 1) + ' COMPLETED', SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallTextCenter(30, 'MISSION ' + itoa(in_struct.last + 1) + ' COMPLETED', SCN_TMP);
 
-  M_WriteSmallTextCenter(52, 'AT YOUR CURRENT SKILL RATING', SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallTextCenter(52, 'AT YOUR CURRENT SKILL RATING', SCN_TMP);
   if TDelphiRoutines.IsIntegerInRange(in_skillplace, 1, RADIX_SCORE_COUNT) then
-    M_WriteSmallTextCenter(60, 'YOU WILL ACHIEVE ' + SCOREPOSITIONTEXT[in_skillplace] + ' PLACE IN THE TOP TEN', SCN_TMP)
+    TRadixMenuFontRoutines.M_WriteSmallTextCenter(60, 'YOU WILL ACHIEVE ' + SCOREPOSITIONTEXT[in_skillplace] + ' PLACE IN THE TOP TEN', SCN_TMP)
   else
-    M_WriteSmallTextCenter(60, 'YOU WILL NOT ACHIEVE A PLACE IN THE TOP TEN', SCN_TMP);
+    TRadixMenuFontRoutines.M_WriteSmallTextCenter(60, 'YOU WILL NOT ACHIEVE A PLACE IN THE TOP TEN', SCN_TMP);
 
-  M_WriteSmallText(121, 71, TRadixDebriefing.PercentText(in_score.Mean), SCN_TMP);
-  M_WriteSmallText(157, 81, TRadixDebriefing.SecondaryText(in_input), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(121, 71, TRadixDebriefing.PercentText(in_score.Mean), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(157, 81, TRadixDebriefing.SecondaryText(in_input), SCN_TMP);
 
-  M_WriteSmallText(108, 91, TRadixDebriefing.CountText(in_input.Kills), SCN_TMP);
-  M_WriteSmallText(130, 91, itoa(in_input.MaxKills), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(108, 91, TRadixDebriefing.CountText(in_input.Kills), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(130, 91, itoa(in_input.MaxKills), SCN_TMP);
 
-  M_WriteSmallText(144, 101, TRadixDebriefing.PercentText(in_score.ProficientFlying), SCN_TMP);
-  M_WriteSmallText(114, 111, TRadixDebriefing.TimeText(in_input.Tics div TICRATE), SCN_TMP);
-  M_WriteSmallText(101, 121, TRadixDebriefing.TimeText(in_input.ParTics div TICRATE), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(144, 101, TRadixDebriefing.PercentText(in_score.ProficientFlying), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(114, 111, TRadixDebriefing.TimeText(in_input.Tics div TICRATE), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(101, 121, TRadixDebriefing.TimeText(in_input.ParTics div TICRATE), SCN_TMP);
 
-  M_WriteSmallTextCenter(131, 'YOU HAVE FOUND ' + itoa(in_input.Secrets) + ' OF ' + itoa(in_input.MaxSecrets) +
+  TRadixMenuFontRoutines.M_WriteSmallTextCenter(131, 'YOU HAVE FOUND ' + itoa(in_input.Secrets) + ' OF ' + itoa(in_input.MaxSecrets) +
     ' SECRET AREAS', SCN_TMP);
 
   V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);

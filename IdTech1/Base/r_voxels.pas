@@ -1186,7 +1186,7 @@ var
 begin
   size := SizeOf(voxelbuffer_t);
   vx_membuffer := malloc(size);
-  VX_InitVoxels;
+  TVoxelRoutines.VX_InitVoxels;
   memfree(pointer(vx_membuffer), size);
 end;
 
@@ -1197,7 +1197,7 @@ end;
 //==============================================================================
 class procedure TRendererVoxels.R_VoxelsDone;
 begin
-  VX_VoxelsDone;
+  TVoxelRoutines.VX_VoxelsDone;
 end;
 
 //==============================================================================

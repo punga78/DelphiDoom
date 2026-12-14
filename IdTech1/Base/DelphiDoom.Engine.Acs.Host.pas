@@ -440,7 +440,7 @@ begin
   if ALine <> nil then
     LOrigin := Pmobj_t(@Pline_t(ALine).frontsector.soundorg);
 {$IFDEF HEXEN}
-  S_StartSequenceName(LOrigin, ASequenceName);
+  TSoundSequenceRoutines.S_StartSequenceName(LOrigin, ASequenceName);
 {$ELSE}
   TSoundRoutines.S_StartSound(LOrigin, ASequenceName);
 {$ENDIF}

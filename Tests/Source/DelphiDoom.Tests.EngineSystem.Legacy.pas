@@ -456,7 +456,7 @@ begin
     Exit;
 
   try
-    TMikModProvider.Client.SetVolume(MIK_VOLUME_CONTROL[ibetween(volume, 1, 15)]);
+    TMikModProvider.Client.SetVolume(MIK_VOLUME_CONTROL[TDelphiRoutines.ibetween(volume, 1, 15)]);
   except
     on EMikModException do
       ; // Nothing is loaded yet: the volume is set when the music starts
@@ -691,7 +691,7 @@ begin
   result := $FFFFFFFF; // MIDI_MAPPER
   p := M_CheckParm('-mididevice');
   if (p > 0) and (p < myargc) then
-    result := atoui(myargv[p + 1], $FFFFFFFF);
+    result := TDelphiRoutines.atoui(myargv[p + 1], $FFFFFFFF);
 end;
 
 { TLegacyCpu }

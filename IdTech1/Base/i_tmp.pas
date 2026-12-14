@@ -46,21 +46,6 @@ uses
 
 //==============================================================================
 //
-// I_ConfigureTempFiles
-// Gives the unit the temporary files it uses. The composition root calls it
-//
-//==============================================================================
-procedure I_ConfigureTempFiles(const ATempFiles: ITempFiles);
-
-//==============================================================================
-//
-// I_ShutDownTempFiles
-//
-//==============================================================================
-procedure I_ShutDownTempFiles;
-
-//==============================================================================
-//
 // I_NewTempFile
 //
 //==============================================================================
@@ -101,16 +86,6 @@ uses
 var
   // given by the composition root (I_ConfigureTempFiles)
   engine_tempfiles: ITempFiles = nil;
-
-procedure I_ConfigureTempFiles(const ATempFiles: ITempFiles);
-begin
-  TTempFileRoutines.I_ConfigureTempFiles(ATempFiles);
-end;
-
-procedure I_ShutDownTempFiles;
-begin
-  TTempFileRoutines.I_ShutDownTempFiles;
-end;
 
 function I_NewTempFile(const AName: string): string;
 begin

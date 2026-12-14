@@ -691,15 +691,15 @@ end;
 // of the composition itself is handled; the shutdown needs the network, the defaults and the input
 procedure ComposeFatalError(const ALog: ILog);
 begin
-  I_ConfigureFatalError(TEngineSystemFactory.CreateFatalErrorHandler(TEngineFatalErrorSteps.Create(ALog)));
+  TSystemRoutines.I_ConfigureFatalError(TEngineSystemFactory.CreateFatalErrorHandler(TEngineFatalErrorSteps.Create(ALog)));
 end;
 
 procedure ComposeSystem(const ALog: ILog; const ACommandLine: ICommandLine; const ANetGame: IEngineNetGame;
   const ADefaults: IEngineDefaults; const AInput: IInputPoller;
   const ADisplay: IEngineDisplayOutput);
 begin
-  I_ConfigureNetOptions(TEngineSystemFactory.CreateNetCommandLineReader(ACommandLine, ALog));
-  I_ConfigureShutdown(TEngineSystemFactory.CreateShutdownSequence(
+  TNetOptionRoutines.I_ConfigureNetOptions(TEngineSystemFactory.CreateNetCommandLineReader(ACommandLine, ALog));
+  TSystemRoutines.I_ConfigureShutdown(TEngineSystemFactory.CreateShutdownSequence(
     TEngineShutdownPlan.Create(ANetGame, ADefaults, AInput, ADisplay, ACommandLine), ALog,
     procedure(ACode: Integer)
     begin
@@ -716,7 +716,7 @@ begin
   TMainRoutines.D_ConfigureNetGame(LNetGame);
   G_ConfigureNetGame(LNetGame);
   TRendererMain.R_ConfigureNetGame(LNetGame);
-  I_ConfigureNetGame(LNetGame);
+  TSystemRoutines.I_ConfigureNetGame(LNetGame);
   Result := LNetGame;
 end;
 
@@ -743,7 +743,7 @@ begin
     TEngineKeyMap.Create,
     TEngineInputSink.Create, ALog, NUMJOYBUTTONS);
   Result := LPoller;
-  I_ConfigureInput(LPoller);
+  TSystemRoutines.I_ConfigureInput(LPoller);
   G_ConfigureInput(LPoller);
   LWindowMessages := TVideoFactory.CreateWindowMessages(TEngineVideoWindowHost.Create(LPoller));
 {$IFDEF OPENGL}
@@ -776,7 +776,7 @@ begin
       Result := TAudioFactory.CreateSfxPlayer(LDevice, TEngineSfxSampleSource.Create(ALog), ALog);
     end);
   // the rules of the numbers of the songs on the table of the engine
-  S_ConfigureMusicNumbers(
+  TSoundsRoutines.S_ConfigureMusicNumbers(
     TMusicNumberResolver.Create(
       TEngineMusicTable.Create,
       function(const AName: string): Integer
@@ -794,13 +794,13 @@ var
 begin
   // the MIDI files that the player of the midi stream plays (snd_uselegacymidiplayer = 0, 2)
   // are turned into the events of the stream by a sequencer for each song
-  I_ConfigureMidi(TEngineMidiSongPlayer.Create(TMidiFactory.CreateSequencerFactory(ALog), ALog,
+  TMidiRoutines.I_ConfigureMidi(TEngineMidiSongPlayer.Create(TMidiFactory.CreateSequencerFactory(ALog), ALog,
     I_SelectDefaultMidiDevice));
   // the legacy player (snd_uselegacymidiplayer = 1) and the choice of the player and the device
-  I_ConfigureLegacyMidi(TEngineSystemFactory.CreateLegacyMidiPlayer(ALog));
-  I_ConfigureMidiOptions(ACommandLine);
+  TLegacyMidiRoutines.I_ConfigureLegacyMidi(TEngineSystemFactory.CreateLegacyMidiPlayer(ALog));
+  TMidiRoutines.I_ConfigureMidiOptions(ACommandLine);
   // the tracker music (MOD, S3M, XM, IT)
-  I_ConfigureMik(TEngineSystemFactory.CreateModuleMusicPlayer(ALog,
+  TMikRoutines.I_ConfigureMik(TEngineSystemFactory.CreateModuleMusicPlayer(ALog,
     function: NativeUInt
     begin
       Result := hMainWnd;
@@ -868,9 +868,9 @@ begin
   // AThingFields knows no field until a game with things of its own fills it (ComposeRadix)
   // the names of the fields and of the flags: the library is their one source (DEH_Init fills the lists of deh_main)
   TDehMainRoutines.DEH_ConfigureTokens(TDehackedGames.DataOf(LGame));
-  DEH_ConfigureApplier(TEngineDehackedApplier.Create(TDehackedFactory.CreateParser(LGame, ALog, AThingFields),
+  TDehBaseRoutines.DEH_ConfigureApplier(TEngineDehackedApplier.Create(TDehackedFactory.CreateParser(LGame, ALog, AThingFields),
     AEvaluator));
-  DEH_ConfigureActions(TActionsFactory.CreateRegistry);
+  TDehBaseRoutines.DEH_ConfigureActions(TActionsFactory.CreateRegistry);
 end;
 
 procedure ComposeDynLights(const ALog: ILog; const AContext: IGameContext;
@@ -965,9 +965,9 @@ begin
   LSpeedRules := TSpeedLevelRules.Create(Result, Result as ILevelGeometryRules,
     Result as ILevelThingRules, ALumps, ALog);
   // the race is built when the level is loaded and forgotten when the next one starts
-  SH_ConfigureRace(ALog, ARandom);
+  TSpeedRaceRoutines.SH_ConfigureRace(ALog, ARandom);
   LSpeedRules.OnTrackReady := SH_StartLevel;
-  LSpeedRules.OnLevelCleared := SH_EndLevel;
+  LSpeedRules.OnLevelCleared := TSpeedRaceRoutines.SH_EndLevel;
   Result := LSpeedRules;
 {$ENDIF}
 {$ELSEIF DEFINED(HERETIC)}
@@ -1058,17 +1058,17 @@ begin
   // one palette read once, for the colormaps and the voxels
   LDefaultPalette := TEngineDefaultPalette.Create(
     TPaletteFactory.CreatePaletteUnpacker(TVideoFactory.CreatePaletteConverter), AZone);
-  R_ConfigureColormaps(LMatcher, TPaletteFactory.CreateColormapPreparer, LDefaultPalette);
+  TRendererData.R_ConfigureColormaps(LMatcher, TPaletteFactory.CreateColormapPreparer, LDefaultPalette);
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  R_ConfigureCustomColormaps(TPaletteFactory.CreateColormapPreparer, LDefaultPalette, LLightTables);
+  TRendererColormaps.R_ConfigureCustomColormaps(TPaletteFactory.CreateColormapPreparer, LDefaultPalette, LLightTables);
 {$ENDIF}
 {$IFNDEF OPENGL}
   TRendererVoxels.R_ConfigureVoxelPalette(LDefaultPalette);
 {$ENDIF}
-  R_ConfigureTranslations(TPaletteFactory.CreateTranslationNames, APakFiles);
+  TRendererTranslations.R_ConfigureTranslations(TPaletteFactory.CreateTranslationNames, APakFiles);
   V_ConfigureGamma(TPaletteFactory.CreateGammaTables);
   TRendererMain.R_ConfigureLightTables(LLightTables);
-  R_ConfigurePrecalc(TPaletteFactory.CreatePrecalcTables);
+  TRendererPrecalc.R_ConfigurePrecalc(TPaletteFactory.CreatePrecalcTables);
 {$IF DEFINED(DOOM)}
   TRendererDraw.R_ConfigurePlayerTranslations(TPaletteFactory.CreateDoomPlayerTranslations);
 {$ELSEIF DEFINED(HERETIC)}
@@ -1088,14 +1088,14 @@ begin
 {$IFDEF STRIFE}
   LFormat := TTextureDefsFormat.Strife;
   // the TEXTURE1 of the teaser has the layout of Doom; TEXTURE0 is the one of R_InitPK3Textures
-  R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(LSource, LFormat),
+  TRendererData.R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(LSource, LFormat),
     TTextureDefsFactory.CreateLoader(LSource, TTextureDefsFormat.Standard, LFormat));
 {$ELSE}
   LFormat := TTextureDefsFormat.Standard;
-  R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(LSource, LFormat));
+  TRendererData.R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(LSource, LFormat));
 {$ENDIF}
-  R_ConfigurePK3Lumps(TTextureDefsFactory.CreatePk3Writer(LFormat));
-  R_ConfigureFlatInfo(TTextureDefsFactory.CreateFlatInfoParser(ALog), TEngineFlatCatalog.Create, APakFiles);
+  TRendererPk3Textures.R_ConfigurePK3Lumps(TTextureDefsFactory.CreatePk3Writer(LFormat));
+  TRendererData.R_ConfigureFlatInfo(TTextureDefsFactory.CreateFlatInfoParser(ALog), TEngineFlatCatalog.Create, APakFiles);
 end;
 
 // The console on the screen; it owns the objects of Framework\Console. ARegistry and AInterpreter
@@ -1112,14 +1112,14 @@ var
 begin
   ARegistry := TConsoleFactory.CreateRegistry;
   AInterpreter := TConsoleFactory.CreateInterpreter(ARegistry);
-  C_ConfigureCommands(ARegistry, AInterpreter);
+  TConsoleCommandRoutines.C_ConfigureCommands(ARegistry, AInterpreter);
   LOutput := TEngineConsoleOutput.Create;
 {$IFDEF OPENGL}
   LBrowser := TEngineGlConsoleBrowser.Create;
 {$ELSE}
   LBrowser := TEngineConsoleBrowser.Create;
 {$ENDIF}
-  C_ConfigureUtilityCommands(TConsoleFactory.CreateUtilityCommands(ARegistry, LOutput,
+  TConsoleUtilityRoutines.C_ConfigureUtilityCommands(TConsoleFactory.CreateUtilityCommands(ARegistry, LOutput,
     TEngineConsoleFileLister.Create, LBrowser, AInterpreter));
   LRunner := TConsoleFactory.CreateScriptRunner(AInterpreter, TEngineConsoleFileSystem.Create,
     LOutput, ALog);
@@ -1161,7 +1161,7 @@ begin
   Result := LDefaults;
   LDefaults.RegisterCommands;
   TMainRoutines.D_ConfigureDefaults(Result);
-  I_ConfigureDefaults(Result);
+  TSystemRoutines.I_ConfigureDefaults(Result);
 end;
 
 // The functions that scripts can call: the registry, with the units of script that are classes
@@ -1202,7 +1202,7 @@ begin
       LPlayers, LGame),
     LActorContext);
   // PS_OVERLAY: the overlay is made by PS_Init with this canvas (screen, lumps, font and level time of the engine)
-  PS_ConfigureOverlay(TEngineOverlayCanvas.Create);
+  TScriptOverlayImports.PS_ConfigureOverlay(TEngineOverlayCanvas.Create);
   // PS_GAME is a group of the unit ps_import: it asks these parts for the functions that are classes
   PS_ConfigureGameFunctions(
     TScriptHostFactory.CreateGameInfo(TEngineScriptGameInfo.Create, LGame),
@@ -1253,15 +1253,15 @@ var
 begin
 {$IFNDEF STRIFE}
   // Strife fades (f_fade) instead of melting
-  wipe_Configure(TImagingFactory.CreateMeltWipe(TEngineImagingRandom.Create(ARandom)));
+  TWipeRoutines.wipe_Configure(TImagingFactory.CreateMeltWipe(TEngineImagingRandom.Create(ARandom)));
 {$ENDIF}
 {$IFNDEF OPENGL}
   TRendererCacheFlats.R_ConfigureFlatCache(TImagingFactory.CreateSpanGrower);
 {$ENDIF}
-  V_ConfigureFlatShrink(TImagingFactory.CreateFlatShrinker);
-  R_ConfigureComposite(TImagingFactory.CreateColumnPainter, TImagingFactory.CreateColumnRebuilder);
+  TVideoRoutines.V_ConfigureFlatShrink(TImagingFactory.CreateFlatShrinker);
+  TRendererData.R_ConfigureComposite(TImagingFactory.CreateColumnPainter, TImagingFactory.CreateColumnRebuilder);
 {$IFNDEF OPENGL}
-  R_ConfigureFixedColumn(TImagingFactory.CreateFixedColumnBuilder);
+  TRendererFixedColumns.R_ConfigureFixedColumn(TImagingFactory.CreateFixedColumnBuilder);
 {$ENDIF}
   TRendererMain.R_ConfigureMenuThumbnail(TImagingFactory.CreateThumbnailBuilder(
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher)));
@@ -1269,7 +1269,7 @@ begin
   LPatchBuilder := TImagingFactory.CreateColorPatchBuilder(
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher));
   W_ConfigureSpritePatches(LPatchBuilder);
-  R_ConfigurePK3Patches(LPatchBuilder);
+  TRendererPk3Textures.R_ConfigurePK3Patches(LPatchBuilder);
   R_ConfigurePK3Flats(TImagingFactory.CreateColorFlatBuilder(
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher)));
 end;
@@ -1292,15 +1292,15 @@ begin
 {$ELSE}
   TRendererData.R_ConfigureGameRules(TStrifeRendererRules.Create);
 {$ENDIF}
-  R_ConfigurePrecache(TRendererFactory.CreatePrecachePlanner, LProfile);
+  TRendererData.R_ConfigurePrecache(TRendererFactory.CreatePrecachePlanner, LProfile);
   TRendererSky.R_ConfigureSky(LProfile.SkyTextureMid);
-  R_ConfigureAspect(TRendererFactory.CreateMonitorAspect(
+  TRendererAspect.R_ConfigureAspect(TRendererFactory.CreateMonitorAspect(
     TVideoFactory.CreateWindowsDisplayModeSource));
 {$IFNDEF OPENGL}
-  R_ConfigureFake3D(TRendererFactory.CreateFake3DAngles);
-  R_ConfigureSpriteSort(TRendererFactory.CreateSpriteSortPolicy);
+  TRendererFake3D.R_ConfigureFake3D(TRendererFactory.CreateFake3DAngles);
+  TRendererSpriteSort.R_ConfigureSpriteSort(TRendererFactory.CreateSpriteSortPolicy);
 {$ENDIF}
-  R_ConfigureTextureLookup(TRendererFactory.CreateTextureLookup(
+  TRendererData.R_ConfigureTextureLookup(TRendererFactory.CreateTextureLookup(
     TEngineRendererPatchSource.Create, ALog));
   TRendererThings.R_ConfigureSpriteDefs(TRendererFactory.CreateSpriteDefs(
     TEngineRendererSpriteSource.Create, ALog));
@@ -1309,7 +1309,7 @@ begin
   TRendererMain.R_ConfigureTextureMapping(TRendererFactory.CreateTextureMappingBuilder);
   TRendererMain.R_ConfigureViewTables(TRendererFactory.CreateViewTables);
   LDirectory := TEngineRendererLumpDirectory.Create;
-  R_ConfigureLumpRanges(TRendererFactory.CreateLumpRanges(LDirectory, ALog),
+  TRendererData.R_ConfigureLumpRanges(TRendererFactory.CreateLumpRanges(LDirectory, ALog),
     TRendererFactory.CreateSpriteTableBuilder(LDirectory,
       TEngineRendererSpriteHeaders.Create));
 {$IFNDEF OPENGL}
@@ -1350,12 +1350,12 @@ begin
   // a material asks the files for the images it names: the resolver keeps them weakly
   LResolver.Attach(LFiles);
   LDrawTextures := TEngineDrawTextures.Create(LFiles);
-  V_ConfigureDrawTextures(LDrawTextures);
+  TVideoRoutines.V_ConfigureDrawTextures(LDrawTextures);
   // the full screen pages and the tiled screens read the lumps, the flats and the screens through one host
   LPageHost := TEngineVideoPageHost.Create(LDrawTextures);
-  V_ConfigurePages(TVideoFactory.CreatePageDrawer(LPageHost), TVideoFactory.CreateTileScreen(LPageHost as IVideoTileHost));
+  TVideoRoutines.V_ConfigurePages(TVideoFactory.CreatePageDrawer(LPageHost), TVideoFactory.CreateTileScreen(LPageHost as IVideoTileHost));
   W_ConfigureSpriteTextures(LFiles);
-  R_ConfigurePK3Textures(LFiles, APakFiles, TRendererFactory.CreatePk3NameSelector,
+  TRendererPk3Textures.R_ConfigurePK3Textures(LFiles, APakFiles, TRendererFactory.CreatePk3NameSelector,
     TEngineRendererPk3Catalog.Create(LFiles), TRendererFactory.CreatePk3TextHash);
 {$IFDEF OPENGL}
   gld_ConfigureTextureFiles(LFiles);
@@ -1390,8 +1390,8 @@ begin
     TEngineConsoleLumpSource.Create(ALumps), TEngineConsoleLumpFiles.Create(LFiles, ASaveFileNames),
     ALog));
   Result := TPlatformFactory.CreateTempFiles(TEngineTempDirectory.Create(ASaveFileNames), AStore);
-  I_ConfigureTempFiles(Result);
-  I_ConfigurePlatform(TPlatformFactory.CreateServices);
+  TTempFileRoutines.I_ConfigureTempFiles(Result);
+  TSystemRoutines.I_ConfigurePlatform(TPlatformFactory.CreateServices);
 end;
 
 // The lights (udmf_lights, p_lights): the random of the game, the flicker rules and the numbers
@@ -1497,16 +1497,16 @@ var
 begin
   // one factory of real threads for the TDThread of the renderer and for the pools of mt_utils
   LThreads := TThreadingFactory.CreateThreadFactory;
-  I_ConfigureThreads(LThreads);
+  TThreadRoutines.I_ConfigureThreads(LThreads);
   LMessages := TEngineThreadServices.Create;
-  MT_ConfigureThreads(TThreadingFactory.CreatePoolFactory(LThreads), LMessages,
+  TWorkerRoutines.MT_ConfigureThreads(TThreadingFactory.CreatePoolFactory(LThreads), LMessages,
     LMessages as IWorkerMemoryOps);
 end;
 
 procedure ComposeMathCore(const ARandom: IGameRandom);
 begin
   M_ConfigureRandom(ARandom);
-  R_ConfigureNameHash(TMathCoreFactory.CreateStringHashTable);
+  TRendererData.R_ConfigureNameHash(TMathCoreFactory.CreateStringHashTable);
   ComposeLights(ARandom);
   ComposePlats(ARandom);
   ComposeTeleport(ARandom);
@@ -1529,9 +1529,9 @@ begin
   // one object answers for states, mobjs and players: an interface keeps it alive
   LResolver := TEngineSerializerResolver.Create;
   LHolder := LResolver;
-  P_ConfigureSerializer(TSerializerFactory.Create(LResolver, LResolver, LResolver));
+  TSerializer.P_ConfigureSerializer(TSerializerFactory.Create(LResolver, LResolver, LResolver));
   // the records that the saved games keep whole: on disk they are the ones of the 32 bit program (issue #40)
-  P_ConfigureSaveRecords(TSerializerFactory.CreateDiskLayouts, TSerializerFactory.CreateDiskRecordWriter);
+  TSerializer.P_ConfigureSaveRecords(TSerializerFactory.CreateDiskLayouts, TSerializerFactory.CreateDiskRecordWriter);
 end;
 
 {$IFDEF OPENGL}
@@ -1632,7 +1632,7 @@ var
   LNavigator: IAutomapNavigator;
 begin
   TAutomapFactory.CreateView(LView, LNavigator);
-  AM_Configure(LView, LNavigator, TAutomapFactory.CreateMarks);
+  TAutomapRoutines.AM_Configure(LView, LNavigator, TAutomapFactory.CreateMarks);
 end;
 
 procedure ComposeHud;
@@ -1712,7 +1712,7 @@ begin
   TMainRoutines.D_ConfigureActorDef(LLumps);
   // the rules of the numbers of the sounds: the table of the game (its own unit in the folder
   // of each game) and the aliases that the ACTORDEF lumps fill
-  S_ConfigureSoundNumbers(
+  TSoundsRoutines.S_ConfigureSoundNumbers(
     TSfxNumberResolver.Create(
       TEngineSfxTable.Create,
       function(const AName: string): string
@@ -1748,7 +1748,7 @@ begin
     TTableExportFactory.CreateActorDefWriter(LThings, LStates, LNames, LNames, LNames),
     TTableExportFactory.CreateWeaponDefWriter(LGame, LWeapons, LStates, LNames, LNames),
     TTableExportFactory.CreateStateOwnersWriter(LStates, LNames), LSaver);
-  Info_ConfigureExport(
+  TInfoExportRoutines.Info_ConfigureExport(
     TTableExportFactory.CreatePascalWriter(LGame, LThings, TEngineExportThings.Create(True), LStates,
       LNames, LNames, LNames), LSaver);
 end;
@@ -1776,7 +1776,7 @@ begin
   LLoader := TVoxelFactory.CreateLoader(TEngineVoxelFileSource.Create(APakFiles, ALumps), ALog);
   LCubes := TVoxelFactory.CreateCubeBuilder;
   LLumps := TEngineVoxelLumpNames.Create(ALumps);
-  R_ConfigureVoxelSprites(TEngineVoxelSpriteGenerator.Create(LLoader, LCubes,
+  TRendererData.R_ConfigureVoxelSprites(TEngineVoxelSpriteGenerator.Create(LLoader, LCubes,
     TVoxelFactory.CreatePatchBuilder(TEngineVoxelColorMapper.Create(AScreens)),
     function: IVoxelSpriteNames
     begin
@@ -1793,7 +1793,7 @@ begin
 {$ELSE}
   LItemBuilder := TEngineVoxelItemBuilder.Create(LLoader, LCubes);
 {$ENDIF}
-  VX_ConfigureVoxels(
+  TVoxelRoutines.VX_ConfigureVoxels(
     TVoxelFactory.CreateDefinitionParser(TEngineVoxelDefinitionLookup.Create, ALog),
     TEngineVoxelDefinitionSink.Create(LItemBuilder), APreprocessor);
 end;
@@ -1830,12 +1830,12 @@ begin
   LSprites := LTables;
   LThings := TEngineInfoThings.Create(LMobjs);
   LThingNames := LThings as IInfoThingNames;
-  Info_ConfigureThings(LThings);
-  Info_ConfigureStates(TEngineInfoStates.Create(LMobjs, LStates, LSprites));
-  Info_ConfigureGroups(TEngineInfoGroups.Create);
+  TInfoCommonRoutines.Info_ConfigureThings(LThings);
+  TInfoCommonRoutines.Info_ConfigureStates(TEngineInfoStates.Create(LMobjs, LStates, LSprites));
+  TInfoCommonRoutines.Info_ConfigureGroups(TEngineInfoGroups.Create);
   LInfoRandom := TEngineParamRandom.Create;
-  Info_ConfigureRandom(TEngineInfoRandom.Create(LMobjs, TEngineInfoRandomRules.Create, LInfoRandom));
-  SC_ConfigureStateNames(TEngineStateNames.Create(LMobjs, TEngineInfoStateTokens.Create, LThingNames,
+  TInfoRandomRoutines.Info_ConfigureRandom(TEngineInfoRandom.Create(LMobjs, TEngineInfoRandomRules.Create, LInfoRandom));
+  TStateNamesRoutines.SC_ConfigureStateNames(TEngineStateNames.Create(LMobjs, TEngineInfoStateTokens.Create, LThingNames,
     TEngineInfoStateText.Create));
 end;
 
@@ -1934,8 +1934,8 @@ begin
       LStore.EnsureDirectory(APath);
     end, CD_WORKDIR);
   // the program works in the folder of the data of its game (bin\Game), wherever its executable was built
-  M_ConfigureDataFolder(TDataFolderFactory.CreateLocator);
-  M_ConfigureArgv(TCommandLineFactory.CreateStartup(TCommandLineFactory.CreateBuilder, LSaveFileNames,
+  TArgvRoutines.M_ConfigureDataFolder(TDataFolderFactory.CreateLocator);
+  TArgvRoutines.M_ConfigureArgv(TCommandLineFactory.CreateStartup(TCommandLineFactory.CreateBuilder, LSaveFileNames,
     TEngineProgramEnvironment.Create, APPNAME, DEFARGVFILENAME), LCommandLine, LSaveFileNames);
   LParity.AttachCommandLine(LCommandLine);
   LRandom := TMathCoreFactory.CreateGameRandom(TParitySwitchEntropy.Create(
@@ -1947,7 +1947,7 @@ begin
     begin
       Result := LContext.IsDeveloperMode;
     end);
-  I_ConfigureLog(LLog);
+  TSystemRoutines.I_ConfigureLog(LLog);
   // the fatal errors are handled from here on
   ComposeFatalError(LLog);
   // The WAD services and the PAK file system: the classes that read files receive them
@@ -1985,7 +1985,7 @@ begin
   LInput := ComposeInput(LLog, LParitySwitch);
   ComposeSound(LLog);
   ComposeMusic(LTempFiles, LCommandLine, LZone, LLog, LShutdown);
-  S_ConfigurePK3Sounds(LTempFiles);
+  TPk3SoundRoutines.S_ConfigurePK3Sounds(LTempFiles);
   LThingFields := TEngineDehackedThingFields.Create;
   ComposeDehacked(LLog, LEvaluator, LThingFields);
   ComposeImaging(LRandom);

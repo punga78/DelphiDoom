@@ -85,7 +85,7 @@ end;
 
 function TRendererCustomColormapRules.IsColormapName(const AName: string): Boolean;
 begin
-  Result := R_CustomColorMapForName(AName) >= 0;
+  Result := TRendererColormaps.R_CustomColorMapForName(AName) >= 0;
 end;
 
 procedure TRendererCustomColormapRules.ColormapSideName(const ASide: SmallInt; var AName: char8_t);
@@ -130,14 +130,14 @@ begin
   if LColormap >= 0 then
   begin
     customcolormap := @customcolormaps[LColormap];
-    R_RecalcColormaps;
+    TRendererColormaps.R_RecalcColormaps;
     if LColormap <> FLastColormap then
     begin
       zlight := @customcolormap.zlight;
       scalelight := @customcolormap.scalelight;
       colormaps := customcolormap.colormap;
 {$IFNDEF OPENGL}
-      V_CalcColorMapPalette;
+      TVideoRoutines.V_CalcColorMapPalette;
 {$ENDIF}
       FLastColormap := LColormap;
       recalctables32needed := true;
@@ -152,7 +152,7 @@ begin
       scalelight := @def_scalelight;
       colormaps := def_colormaps;
 {$IFNDEF OPENGL}
-      V_CalcColorMapPalette;
+      TVideoRoutines.V_CalcColorMapPalette;
 {$ENDIF}
       FLastColormap := LColormap;
       recalctables32needed := true;
@@ -182,7 +182,7 @@ end;
 
 procedure TRendererCustomColormapRules.RecalcColormaps;
 begin
-  R_RecalcColormaps;
+  TRendererColormaps.R_RecalcColormaps;
 end;
 
 end.

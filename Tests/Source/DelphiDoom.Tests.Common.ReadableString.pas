@@ -52,7 +52,7 @@ end;
 
 procedure TTestCommonReadableString.DovrebbeTenereLettereECifreInMaiuscolo;
 begin
-  Assert.AreEqual('AZ09AZ', readablestring(AnsiString('az09AZ')));
+  Assert.AreEqual('AZ09AZ', TDelphiRoutines.readablestring(AnsiString('az09AZ')));
 end;
 
 procedure TTestCommonReadableString.DovrebbeScrivereDueCifreEsadecimaliPerIByteDa80A9F;
@@ -61,7 +61,7 @@ var
 begin
   // regression of #268: as a Unicode string these bytes became characters above 255
   for LByte := $80 to $9F do
-    Assert.AreEqual(IntToHex(LByte, 2), readablestring(Bytes([LByte])));
+    Assert.AreEqual(IntToHex(LByte, 2), TDelphiRoutines.readablestring(Bytes([LByte])));
 end;
 
 procedure TTestCommonReadableString.DovrebbeDareSoloLettereECifrePerOgniByte;
@@ -72,7 +72,7 @@ var
 begin
   for LByte := 0 to 255 do
   begin
-    LText := readablestring(Bytes([LByte]));
+    LText := TDelphiRoutines.readablestring(Bytes([LByte]));
     Assert.IsTrue(LText <> '', IntToHex(LByte, 2));
     for LChar in LText do
       Assert.IsTrue(CharInSet(LChar, ['A'..'Z', '0'..'9']), IntToHex(LByte, 2));
@@ -85,7 +85,7 @@ var
 begin
   // the start of the digest of the voxel WAD of Hexen: the name stopped before 8E
   LDigest := Bytes([$CA, $EB, $ED, $BB, $8E, $35, $44, $49]);
-  Assert.AreEqual('CAEBEDBB8E5DI', readablestring(LDigest));
+  Assert.AreEqual('CAEBEDBB8E5DI', TDelphiRoutines.readablestring(LDigest));
 end;
 
 end.

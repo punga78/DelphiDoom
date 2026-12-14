@@ -43,20 +43,6 @@ var
 
 //==============================================================================
 //
-// I_InitializeIO
-//
-//==============================================================================
-procedure I_InitializeIO;
-
-//==============================================================================
-//
-// I_ShutDownIO
-//
-//==============================================================================
-procedure I_ShutDownIO;
-
-//==============================================================================
-//
 // I_IOMessageBox
 //
 //==============================================================================
@@ -64,24 +50,10 @@ procedure I_IOMessageBox(const AText: string);
 
 //==============================================================================
 //
-// I_IOErrorMessageBox
-//
-//==============================================================================
-procedure I_IOErrorMessageBox(const AText: string);
-
-//==============================================================================
-//
 // I_IOprintf
 //
 //==============================================================================
 procedure I_IOprintf(const AText: string);
-
-//==============================================================================
-//
-// I_IOSetWindowHandle
-//
-//==============================================================================
-procedure I_IOSetWindowHandle(const AHandle: NativeUInt);
 
 type
   /// <summary>
@@ -140,34 +112,14 @@ const
   basename = 'Strife';
 {$ENDIF}
 
-procedure I_InitializeIO;
-begin
-  TIoRoutines.I_InitializeIO;
-end;
-
-procedure I_ShutDownIO;
-begin
-  TIoRoutines.I_ShutDownIO;
-end;
-
 procedure I_IOMessageBox(const AText: string);
 begin
   TIoRoutines.I_IOMessageBox(AText);
 end;
 
-procedure I_IOErrorMessageBox(const AText: string);
-begin
-  TIoRoutines.I_IOErrorMessageBox(AText);
-end;
-
 procedure I_IOprintf(const AText: string);
 begin
   TIoRoutines.I_IOprintf(AText);
-end;
-
-procedure I_IOSetWindowHandle(const AHandle: NativeUInt);
-begin
-  TIoRoutines.I_IOSetWindowHandle(AHandle);
 end;
 
 //==============================================================================
@@ -249,7 +201,7 @@ begin
   debugfile.Free;
   stdout.Free;
 {$IFNDEF FPC}
-  SUC_Close;
+  TStartupConsoleRoutines.SUC_Close;
 {$ENDIF}
 end;
 

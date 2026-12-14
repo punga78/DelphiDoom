@@ -279,7 +279,7 @@ begin
   end;
 {$IFNDEF STRIFE}
   if FConfigNotFound then
-    G_SetKeyboardMode(1);
+    TGameRoutines.G_SetKeyboardMode(1);
 {$ENDIF}
 {$IFNDEF DEBUG}
 {$IFDEF OPENGL}

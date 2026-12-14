@@ -1647,7 +1647,7 @@ begin
     I_Error('R_MakeMenuThumbnail(): the thumbnails are not configured (ComposeEngine was not called)');
 
 {$IFNDEF OPENGL}
-  I_BlitBuffer;
+  TVideoOutputRoutines.I_BlitBuffer;
 {$ENDIF}
   SetLength(LBuf, SCREENWIDTH * SCREENHEIGHT * 4);
   I_ReadScreen32(Pointer(LBuf));
@@ -1772,7 +1772,7 @@ end;
 class procedure TRendererMain.R_SetPalette64;
 begin
   if setdetail in [DL_LOWEST, DL_LOW, DL_MEDIUM] then
-    I_SetPalette64;
+    TVideoOutputRoutines.I_SetPalette64;
 end;
 
 //==============================================================================
@@ -1838,14 +1838,14 @@ begin
 // JVAL: Widescreen support
 {$IFDEF CPUX86}
   monitor_relative_aspect := TRendererAspect.R_GetRelativeAspect
-{$IFNDEF OPENGL} * R_Fake3DAspectCorrection(viewplayer)
+{$IFNDEF OPENGL} * TRendererFake3D.R_Fake3DAspectCorrection(viewplayer)
 {$ENDIF};
   projection := Round(centerx / monitor_relative_aspect * FRACUNIT);
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
   monitor_relative_aspect :=
 {$IFDEF OPENGL}TRendererAspect.R_GetRelativeAspect
-{$ELSE}TX87Double.Multiply(TRendererAspect.R_GetRelativeAspect, R_Fake3DAspectCorrection(viewplayer))
+{$ELSE}TX87Double.Multiply(TRendererAspect.R_GetRelativeAspect, TRendererFake3D.R_Fake3DAspectCorrection(viewplayer))
 {$ENDIF};
   projection := TX87Double.RoundScaledQuotient(centerx, monitor_relative_aspect, FRACUNIT);
 {$ENDIF}
@@ -2065,7 +2065,7 @@ end;
 class procedure TRendererMainLocal.R_CmdResetCache;
 begin
 {$IFNDEF OPENGL}
-  R_Reset32Cache;
+  TRendererCacheMain.R_Reset32Cache;
 {$ENDIF}
   Z_FreeTags(PU_CACHE, PU_CACHE);
   printf('Texture cache reset'#13#10);
@@ -2321,8 +2321,8 @@ begin
   pta_y := 0;
   pta_ret := 0;
 
-  R_AdjustTeleportZoom(APlayer);
-  R_AdjustChaseCamera;
+  TRendererCameras.R_AdjustTeleportZoom(APlayer);
+  TRendererCameras.R_AdjustChaseCamera;
   TRendererEarthquake.R_AdjustGlobalEarthQuake(APlayer);
 
 {$IFNDEF OPENGL}
@@ -2372,7 +2372,7 @@ begin
     absviewpitch := abs(viewpitch);
 {$ELSE}
     if usefake3d then
-      R_Set3DLookup(APlayer);
+      TRendererFake3D.R_Set3DLookup(APlayer);
 {$ENDIF}
   end
   else
@@ -2557,12 +2557,12 @@ begin
   TRendererBsp.R_ClearClipSegs;
   TRendererBsp.R_ClearDrawSegs;
   TRendererPlane.R_ClearPlanes;
-  R_Wait3DLookup;
-  R_Fake3DAdjustPlanes(APlayer);
+  TRendererFake3D.R_Wait3DLookup;
+  TRendererFake3D.R_Fake3DAdjustPlanes(APlayer);
   TRendererThings.R_ClearSprites;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   // check for new console commands.
   R_NetGame.Update;
@@ -2573,7 +2573,7 @@ begin
   TRendererBsp.R_RenderBSPNode(numnodes - 1);
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererThings.R_ProjectAdditionalThings;
 
@@ -2587,7 +2587,7 @@ begin
   TRendererPlane.R_DrawPlanes;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererFlats8.R_RenderMultiThreadFlats8;
 
@@ -2596,7 +2596,7 @@ begin
   TRenderer3dFloors.R_DrawFFloorsMultiThread;  // JVAL: 3d Floors
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererFlats8.R_RenderMultiThreadFFloors8;
 
@@ -2606,12 +2606,12 @@ begin
   TRendererThings.R_DrawMasked_MultiThread;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   // Check for new console commands.
   R_NetGame.Update;
 
-  R_Execute3DTransform;
+  TRendererFake3D.R_Execute3DTransform;
 
   TRendererThings.R_DrawPlayer;
 
@@ -2637,12 +2637,12 @@ begin
   TRendererBsp.R_ClearClipSegs;
   TRendererBsp.R_ClearDrawSegs;
   TRendererPlane.R_ClearPlanes;
-  R_Wait3DLookup;
-  R_Fake3DAdjustPlanes(APlayer);
+  TRendererFake3D.R_Wait3DLookup;
+  TRendererFake3D.R_Fake3DAdjustPlanes(APlayer);
   TRendererThings.R_ClearSprites;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   // check for new console commands.
   R_NetGame.Update;
@@ -2653,7 +2653,7 @@ begin
   TRendererBsp.R_RenderBSPNode(numnodes - 1);
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererThings.R_ProjectAdditionalThings;
 
@@ -2667,7 +2667,7 @@ begin
   TRendererPlane.R_DrawPlanes;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererFlats32.R_RenderMultiThreadFlats32;
 
@@ -2676,7 +2676,7 @@ begin
   TRenderer3dFloors.R_DrawFFloorsMultiThread;  // JVAL: 3d Floors
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererFlats32.R_RenderMultiThreadFFloors32;
 
@@ -2685,12 +2685,12 @@ begin
   TRendererThings.R_DrawMasked_MultiThread;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   // Check for new console commands.
   R_NetGame.Update;
 
-  R_Execute3DTransform;
+  TRendererFake3D.R_Execute3DTransform;
 
   TRendererThings.R_DrawPlayer;
 
@@ -2726,7 +2726,7 @@ begin
 {$ENDIF}
   TRendererPlane.R_ClearPlanes;
 {$IFNDEF OPENGL}
-  R_Fake3DAdjustPlanes(APlayer);
+  TRendererFake3D.R_Fake3DAdjustPlanes(APlayer);
 {$ENDIF}
   TRendererThings.R_ClearSprites;
 
@@ -2768,7 +2768,7 @@ begin
 
   TRendererThings.R_DrawMasked_SingleThread;
 
-  R_Execute3DTransform;
+  TRendererFake3D.R_Execute3DTransform;
 
   TRendererThings.R_DrawPlayer;
 {$ENDIF}

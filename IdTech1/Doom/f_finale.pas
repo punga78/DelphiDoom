@@ -824,7 +824,7 @@ begin
 
   patch := TWadRoutines.W_CacheLumpNum(lump + firstspritelump, PU_STATIC);
   if flip then
-    V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
+    TVideoRoutines.V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
   else
     V_DrawPatch(160, 170, SCN_TMP, patch, false);
   Z_ChangeTag(patch, PU_CACHE);

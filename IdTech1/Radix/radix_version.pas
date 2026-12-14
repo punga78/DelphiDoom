@@ -22,36 +22,11 @@ uses
 
 //==============================================================================
 //
-// RX_ConfigureVersion
-// Gives the unit who knows which RADIX.DAT was translated. The composition root
-// calls it; without it the functions below are an I_Error
-//
-//==============================================================================
-procedure RX_ConfigureVersion(const AEdition: IEngineRadixEdition);
-
-//==============================================================================
-//
 // RX_RadixVersion
 // The release of the RADIX.DAT that was loaded (radixversion of Rad-X)
 //
 //==============================================================================
 function RX_RadixVersion: TRadixEdition;
-
-//==============================================================================
-//
-// RX_GameMode
-// shareware or registered; indetermined for a file that the table does not have
-// (RX_GameModeFromCrc32 of Rad-X)
-//
-//==============================================================================
-function RX_GameMode: GameMode_t;
-
-//==============================================================================
-//
-// RX_VersionString
-//
-//==============================================================================
-function RX_VersionString: string;
 
 type
   /// <summary>
@@ -87,24 +62,9 @@ uses
 var
   radix_edition: IEngineRadixEdition = nil;
 
-procedure RX_ConfigureVersion(const AEdition: IEngineRadixEdition);
-begin
-  TRadixVersionRoutines.RX_ConfigureVersion(AEdition);
-end;
-
 function RX_RadixVersion: TRadixEdition;
 begin
   Result := TRadixVersionRoutines.RX_RadixVersion;
-end;
-
-function RX_GameMode: GameMode_t;
-begin
-  Result := TRadixVersionRoutines.RX_GameMode;
-end;
-
-function RX_VersionString: string;
-begin
-  Result := TRadixVersionRoutines.RX_VersionString;
 end;
 
 //==============================================================================

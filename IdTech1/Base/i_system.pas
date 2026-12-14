@@ -47,34 +47,6 @@ uses
 
 //==============================================================================
 //
-// I_Init
-//
-//==============================================================================
-procedure I_Init;
-
-//==============================================================================
-//
-// I_ConfigureInput
-// The poller of the keyboard, the mouse and the joystick: I_Init starts it, every frame and
-// every tic read it, I_Destroy stops it. The composition root calls it; without it I_Init
-// stops with I_Error
-//
-//==============================================================================
-procedure I_ConfigureInput(const APoller: IInputPoller);
-
-//==============================================================================
-//
-// I_GetSysTime
-//
-// Called by D_DoomLoop,
-// Called by HU_DoFPSStuff
-// returns current time in tics.
-//
-//==============================================================================
-function I_GetSysTime: extended;
-
-//==============================================================================
-//
 // I_GetTime
 //
 //==============================================================================
@@ -86,46 +58,6 @@ function I_GetTime: integer;
 //
 //==============================================================================
 function I_GetFracTime: integer;
-
-//==============================================================================
-// I_StartFrame
-//
-//  Called by D_DoomLoop,
-//  called before processing any tics in a frame
-//  (just after displaying a frame).
-//  Time consuming syncronous operations
-//  are performed here (joystick reading).
-//  Can call D_PostEvent.
-//
-//==============================================================================
-procedure I_StartFrame;
-
-//==============================================================================
-//
-// I_StartTic
-//
-//  Called by D_DoomLoop, }
-//  called before processing each tic in a frame.
-//  Quick syncronous operations are performed here.
-//  Can call D_PostEvent.
-//
-//==============================================================================
-procedure I_StartTic;
-
-//==============================================================================
-//
-// I_BaseTiccmd
-//
-//  Asynchronous interrupt functions should maintain private queues
-//  that are read by the synchronous functions
-//  to be converted into events.
-//  Either returns a null ticcmd,
-//  or calls a loadable driver to build it.
-//  This ticcmd will then be modified by the gameloop
-//  for normal input.
-//
-//==============================================================================
-function I_BaseTiccmd: Pticcmd_t;
 
 //==============================================================================
 //
@@ -145,25 +77,10 @@ procedure I_Quit;
 
 //==============================================================================
 //
-// I_Destroy
-//
-//==============================================================================
-procedure I_Destroy(const ACode: integer);
-
-//==============================================================================
-//
 // I_FlashCachedOutput
 //
 //==============================================================================
 procedure I_FlashCachedOutput;
-
-//==============================================================================
-//
-// I_ConfigureLog
-// Gives the unit the log it writes warnings and errors to. The composition root calls it
-//
-//==============================================================================
-procedure I_ConfigureLog(const ALog: ILog);
 
 //==============================================================================
 //
@@ -182,13 +99,6 @@ procedure I_ConfigureClock(const AClock: IClock);
 //
 //==============================================================================
 procedure I_ConfigureVideo(const AServices: IVideoServices);
-
-//==============================================================================
-//
-// I_VideoServices
-//
-//==============================================================================
-function I_VideoServices: IVideoServices;
 
 //==============================================================================
 //
@@ -253,20 +163,6 @@ procedure I_DevWarning(const AError: string); overload;
 //==============================================================================
 function I_GameFinished: boolean;
 
-//==============================================================================
-//
-// I_ProcessWindows
-//
-//==============================================================================
-procedure I_ProcessWindows;
-
-//==============================================================================
-//
-// I_WaitVBL
-//
-//==============================================================================
-procedure I_WaitVBL(const ACount: integer);
-
 var
   zonesize: integer;
   mb_used: integer;
@@ -300,34 +196,6 @@ function I_GetExeImageSize(const AFileName: string = ''): LongWord;
 //
 //==============================================================================
 function I_VersionBuilt(const AFileName: string = ''): string;
-
-//==============================================================================
-//
-// I_DirectoryExists
-//
-//==============================================================================
-function I_DirectoryExists(const AName: string): Boolean;
-
-//==============================================================================
-//
-// I_SetCriticalCPUPriority
-//
-//==============================================================================
-procedure I_SetCriticalCPUPriority;
-
-//==============================================================================
-//
-// I_SetNormalCPUPriority
-//
-//==============================================================================
-procedure I_SetNormalCPUPriority;
-
-//==============================================================================
-//
-// I_DetectOS
-//
-//==============================================================================
-procedure I_DetectOS;
 
 //==============================================================================
 //
@@ -408,54 +276,6 @@ function I_SetDPIAwareness: boolean;
 //
 //==============================================================================
 function I_GetWindowDPI(const AHandle: THandle): integer;
-
-//==============================================================================
-//
-// I_GetTickCount
-//
-//==============================================================================
-function I_GetTickCount: LongWord;
-
-//==============================================================================
-//
-// I_ConfigurePlatform
-// Gives the unit the services about the machine: operating system, processor,
-// executable files, drives, DPI and thread priority. The composition root calls it
-//
-//==============================================================================
-procedure I_ConfigurePlatform(const AServices: IPlatformServices);
-
-//==============================================================================
-//
-// I_ConfigureNetGame
-// The network, given by the composition root
-//
-//==============================================================================
-procedure I_ConfigureNetGame(const ANetGame: IEngineNetGame);
-
-//==============================================================================
-//
-// I_ConfigureDefaults
-// The defaults, given by the composition root
-//
-//==============================================================================
-procedure I_ConfigureDefaults(const ADefaults: IEngineDefaults);
-
-//==============================================================================
-//
-// I_ConfigureShutdown
-// The shutdown of the engine, given by the composition root: I_Destroy runs it
-//
-//==============================================================================
-procedure I_ConfigureShutdown(const ASequence: IShutdownSequence);
-
-//==============================================================================
-//
-// I_ConfigureFatalError
-// The handler of the fatal errors, given by the composition root: I_Error calls it
-//
-//==============================================================================
-procedure I_ConfigureFatalError(const AHandler: IFatalErrorHandler);
 
 type
   /// <summary>
@@ -681,21 +501,6 @@ type
   shellexecute_t = function (hWnd: HWND; Operation, FileName, Parameters,
     Directory: PChar; ShowCmd: Integer): HINST; stdcall; // stile-ok: S06 nome storico
 
-procedure I_Init;
-begin
-  TSystemRoutines.I_Init;
-end;
-
-procedure I_ConfigureInput(const APoller: IInputPoller);
-begin
-  TSystemRoutines.I_ConfigureInput(APoller);
-end;
-
-function I_GetSysTime: extended;
-begin
-  Result := TSystemRoutines.I_GetSysTime;
-end;
-
 function I_GetTime: integer;
 begin
   Result := TSystemRoutines.I_GetTime;
@@ -706,39 +511,14 @@ begin
   Result := TSystemRoutines.I_GetFracTime;
 end;
 
-procedure I_StartFrame;
-begin
-  TSystemRoutines.I_StartFrame;
-end;
-
-procedure I_StartTic;
-begin
-  TSystemRoutines.I_StartTic;
-end;
-
-function I_BaseTiccmd: Pticcmd_t;
-begin
-  Result := TSystemRoutines.I_BaseTiccmd;
-end;
-
 procedure I_Quit;
 begin
   TSystemRoutines.I_Quit;
 end;
 
-procedure I_Destroy(const ACode: integer);
-begin
-  TSystemRoutines.I_Destroy(ACode);
-end;
-
 procedure I_FlashCachedOutput;
 begin
   TSystemRoutines.I_FlashCachedOutput;
-end;
-
-procedure I_ConfigureLog(const ALog: ILog);
-begin
-  TSystemRoutines.I_ConfigureLog(ALog);
 end;
 
 procedure I_ConfigureClock(const AClock: IClock);
@@ -749,11 +529,6 @@ end;
 procedure I_ConfigureVideo(const AServices: IVideoServices);
 begin
   TSystemRoutines.I_ConfigureVideo(AServices);
-end;
-
-function I_VideoServices: IVideoServices;
-begin
-  Result := TSystemRoutines.I_VideoServices;
 end;
 
 procedure I_Error(const AError: string; const AArgs: array of const);
@@ -801,16 +576,6 @@ begin
   Result := TSystemRoutines.I_GameFinished;
 end;
 
-procedure I_ProcessWindows;
-begin
-  TSystemRoutines.I_ProcessWindows;
-end;
-
-procedure I_WaitVBL(const ACount: integer);
-begin
-  TSystemRoutines.I_WaitVBL(ACount);
-end;
-
 procedure I_BeginDiskBusy;
 begin
   TSystemRoutines.I_BeginDiskBusy;
@@ -829,26 +594,6 @@ end;
 function I_VersionBuilt(const AFileName: string): string;
 begin
   Result := TSystemRoutines.I_VersionBuilt(AFileName);
-end;
-
-function I_DirectoryExists(const AName: string): Boolean;
-begin
-  Result := TSystemRoutines.I_DirectoryExists(AName);
-end;
-
-procedure I_SetCriticalCPUPriority;
-begin
-  TSystemRoutines.I_SetCriticalCPUPriority;
-end;
-
-procedure I_SetNormalCPUPriority;
-begin
-  TSystemRoutines.I_SetNormalCPUPriority;
-end;
-
-procedure I_DetectOS;
-begin
-  TSystemRoutines.I_DetectOS;
 end;
 
 procedure I_DetectCPU;
@@ -884,36 +629,6 @@ end;
 function I_GetWindowDPI(const AHandle: THandle): integer;
 begin
   Result := TSystemRoutines.I_GetWindowDPI(AHandle);
-end;
-
-function I_GetTickCount: LongWord;
-begin
-  Result := TSystemRoutines.I_GetTickCount;
-end;
-
-procedure I_ConfigurePlatform(const AServices: IPlatformServices);
-begin
-  TSystemRoutines.I_ConfigurePlatform(AServices);
-end;
-
-procedure I_ConfigureNetGame(const ANetGame: IEngineNetGame);
-begin
-  TSystemRoutines.I_ConfigureNetGame(ANetGame);
-end;
-
-procedure I_ConfigureDefaults(const ADefaults: IEngineDefaults);
-begin
-  TSystemRoutines.I_ConfigureDefaults(ADefaults);
-end;
-
-procedure I_ConfigureShutdown(const ASequence: IShutdownSequence);
-begin
-  TSystemRoutines.I_ConfigureShutdown(ASequence);
-end;
-
-procedure I_ConfigureFatalError(const AHandler: IFatalErrorHandler);
-begin
-  TSystemRoutines.I_ConfigureFatalError(AHandler);
 end;
 
 //==============================================================================

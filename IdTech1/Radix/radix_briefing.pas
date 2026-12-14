@@ -48,47 +48,6 @@ uses
 var
   showbriefingscreen: boolean = true;
 
-//==============================================================================
-//
-// RB_LevelLoaded
-// To call when a level has just been loaded: starts its briefing and takes the
-// game out of GS_LEVEL, unless the game is a demo or a net game, the briefings
-// are off, or the level has none
-//
-//==============================================================================
-procedure RB_LevelLoaded(const AEpi, AMap: integer);
-
-//==============================================================================
-//
-// RB_Active
-// True while the briefing is on the screen
-//
-//==============================================================================
-function RB_Active: boolean;
-
-//==============================================================================
-//
-// RB_Ticker
-//
-//==============================================================================
-procedure RB_Ticker;
-
-//==============================================================================
-//
-// RB_Drawer
-//
-//==============================================================================
-procedure RB_Drawer;
-
-//==============================================================================
-//
-// RB_Exit
-// Ends the briefing (a saved game that is loaded over it, or the pilot): the
-// level starts
-//
-//==============================================================================
-procedure RB_Exit;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -194,31 +153,6 @@ var
   // the color of the lines between two sectors (aprox_lightblue of Rad-X)
   maplightblue: byte;
 
-procedure RB_LevelLoaded(const AEpi, AMap: integer);
-begin
-  TRadixBriefingRoutines.RB_LevelLoaded(AEpi, AMap);
-end;
-
-function RB_Active: boolean;
-begin
-  Result := TRadixBriefingRoutines.RB_Active;
-end;
-
-procedure RB_Ticker;
-begin
-  TRadixBriefingRoutines.RB_Ticker;
-end;
-
-procedure RB_Drawer;
-begin
-  TRadixBriefingRoutines.RB_Drawer;
-end;
-
-procedure RB_Exit;
-begin
-  TRadixBriefingRoutines.RB_Exit;
-end;
-
 //==============================================================================
 //
 // RB_PointToRadix
@@ -233,7 +167,7 @@ begin
   LSec := APl.frontsector;
   if not Assigned(LSec) then
     LSec := APl.backsector;
-  LSecid := RX_SectorIndex(LSec);
+  LSecid := TRadixMapExtraRoutines.RX_SectorIndex(LSec);
   if (LSecid < 0) or (LSecid >= Length(radixsectorinfo)) then
   begin
     ARx := AX div FRACUNIT;
@@ -294,7 +228,7 @@ begin
   result := false;
   if not Assigned(ASec) then
     exit;
-  LSecid := RX_SectorIndex(ASec);
+  LSecid := TRadixMapExtraRoutines.RX_SectorIndex(ASec);
   if (LSecid >= 0) and (LSecid < Length(radixsectorinfo)) then
     result := radixsectorinfo[LSecid].Flags and RSF_HIDDEN <> 0;
 end;
@@ -540,9 +474,9 @@ begin
   TDelphiRoutines.ZeroMemory(screens[SCN_ST], V_ScreensSize(SCN_ST));
   LY := TRadixBriefingRoutines.RB_RadixYToMapX(AX);
   LX := TDelphiRoutines.ibetween(TRadixBriefingRoutines.RB_RadixXToMapY(AY), 1, MAPX - 1);
-  LW := M_SmallStringWidthNarrow(AText);
-  LH := M_SmallStringHeight(AText);
-  M_WriteSmallTextNarrow(LX, 1, AText, SCN_ST);
+  LW := TRadixMenuFontRoutines.M_SmallStringWidthNarrow(AText);
+  LH := TRadixMenuFontRoutines.M_SmallStringHeight(AText);
+  TRadixMenuFontRoutines.M_WriteSmallTextNarrow(LX, 1, AText, SCN_ST);
   for LIndex := 0 to LH + 1 do
   begin
     if LIndex >= LSheight then
@@ -849,11 +783,11 @@ begin
   RB_DrawFrame(136, 94, 170, 86);
   if briefing.Picture <> '' then
     RB_DrawPictureHalf(briefing.Picture);
-  M_WriteSmallTextNarrow(140, 100, briefing.Message, SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallTextNarrow(140, 100, briefing.Message, SCN_TMP);
   if briefing.Finished then
-    M_WriteSmallWhiteTextCenter(189, 'PRESS "CTRL" OR "SPACE" TO PLAY', SCN_TMP)
+    TRadixMenuFontRoutines.M_WriteSmallWhiteTextCenter(189, 'PRESS "CTRL" OR "SPACE" TO PLAY', SCN_TMP)
   else
-    M_WriteSmallWhiteTextCenter(189, 'PRESS "CTRL" OR "SPACE" TO CONTINUE', SCN_TMP);
+    TRadixMenuFontRoutines.M_WriteSmallWhiteTextCenter(189, 'PRESS "CTRL" OR "SPACE" TO CONTINUE', SCN_TMP);
 
   V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 

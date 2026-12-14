@@ -665,7 +665,7 @@ begin
         begin // Only teleport when crossing the front side of a line
           if not ((mo <> nil) and (mo.player <> nil) and (Pplayer_t(mo.player).playerstate = PST_DEAD)) then // Players must be alive to teleport
           begin
-            if P_GetMapCluster(args[0]) = 0 then
+            if TMapInfoRoutines.P_GetMapCluster(args[0]) = 0 then
             begin
               TInterRoutines.P_SetMessage(mo.player, GACCESSDENIEDDEMO);
               result := false;
@@ -705,17 +705,17 @@ begin
 
     81: // ACS_Suspend
       begin
-        result := P_SuspendACS(args[0], args[1]);
+        result := TAcsScriptRoutines.P_SuspendACS(args[0], args[1]);
       end;
 
     82: // ACS_Terminate
       begin
-        result := P_TerminateACS(args[0], args[1]);
+        result := TAcsScriptRoutines.P_TerminateACS(args[0], args[1]);
       end;
 
     83: // ACS_LockedExecute
       begin
-        result := P_StartLockedACS(line, args, mo, side);
+        result := TAcsScriptRoutines.P_StartLockedACS(line, args, mo, side);
       end;
 
     90: // Poly Rotate Left Override
