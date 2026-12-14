@@ -218,7 +218,7 @@ begin
   OldInfinitePerspective(64.0, 320.0 / 200.0 * monitor_relative_aspect, gl_nearclip / 100.0);
 
   if zaxisshift then
-    GOldPitch := -TGameSession.Players[displayplayer].lookdir16 / 32 // JVAL Smooth Look Up/Down
+    GOldPitch := -TGameSession.Players[TGameSession.displayplayer].lookdir16 / 32 // JVAL Smooth Look Up/Down
   else
     GOldPitch := 0;
   // JVAL: Correct 2d bsp limitation
@@ -263,7 +263,7 @@ procedure OldEndDrawScene;
 var
   player: Pplayer_t;
 begin
-  player := @TGameSession.Players[displayplayer];
+  player := @TGameSession.Players[TGameSession.displayplayer];
 
   glDisable(GL_POLYGON_SMOOTH);
 
@@ -380,7 +380,7 @@ begin
   GColormap.fog_b := 0.9;
   GColormap.fog_density := 1.0;
   FillChar(TGameSession.Players, SizeOf(TGameSession.Players), 0);
-  displayplayer := 1;
+  TGameSession.displayplayer := 1;
 end;
 
 procedure TTestOpenGlSceneFrame.TearDown;
@@ -440,8 +440,8 @@ begin
   monitor_relative_aspect := AState.Aspect;
   gl_nearclip := AState.NearClip;
   zaxisshift := AState.ZAxisShift;
-  TGameSession.Players[displayplayer].lookdir16 := AState.LookDir16;
-  TGameSession.Players[displayplayer].fixedcolormap := AState.FixedColormap;
+  TGameSession.Players[TGameSession.displayplayer].lookdir16 := AState.LookDir16;
+  TGameSession.Players[TGameSession.displayplayer].fixedcolormap := AState.FixedColormap;
   gl_renderwireframe := AState.Wireframe;
   if AState.CustomColormap then
     TRendererColormapsState.customcolormap := @GColormap

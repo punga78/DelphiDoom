@@ -135,7 +135,7 @@ var
 begin
   if (localQuakeHappening[TPlayerArtifactRoutines.P_GetPlayerNum(APlayer)] <> 0) and not TGameSession.Paused then
   begin
-    LIntensity := localQuakeHappening[displayplayer];
+    LIntensity := localQuakeHappening[TGameSession.displayplayer];
     TRendererMain.viewx := TRendererMain.viewx + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
     TRendererMain.viewy := TRendererMain.viewy + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic + 1) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
   end;

@@ -96,9 +96,9 @@ end;
 //==============================================================================
 class procedure TSpeedControlsRoutines.SH_TiccmdKeys(ACommand: Pticcmd_t);
 begin
-  if (key_gearup >= 0) and (key_gearup < NUMKEYS) and gamekeydown[key_gearup] then
+  if (key_gearup >= 0) and (key_gearup < NUMKEYS) and TGameSession.gamekeydown[key_gearup] then
     ACommand.jump_crouch := ACommand.jump_crouch or SHCMD_GEARUP;
-  if (key_geardown >= 0) and (key_geardown < NUMKEYS) and gamekeydown[key_geardown] then
+  if (key_geardown >= 0) and (key_geardown < NUMKEYS) and TGameSession.gamekeydown[key_geardown] then
     ACommand.jump_crouch := ACommand.jump_crouch or SHCMD_GEARDOWN;
 end;
 

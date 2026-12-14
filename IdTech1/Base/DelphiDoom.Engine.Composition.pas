@@ -596,7 +596,7 @@ begin
     TFlagDirective.Create(TArray<string>.Create('VANILLA_DEMO_OFF', '#VANILLA_DEMO_OFF', '{$VANILLA_DEMO_OFF}'),
       procedure
       begin
-        vanilla_demo_off := true;
+        TGameSession.vanilla_demo_off := true;
       end),
     TCvarForceDirective.Create(TEngineCvarSetter.Create(ADefaults), ALog),
     TCreatePaletteDirective.Create(LPalettes, ALog));

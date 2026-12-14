@@ -98,13 +98,13 @@ var
 begin
   LKey := key_afterburner;
   if (LKey >= 0) and (LKey < NUMKEYS) then
-    if TRadixControlRules.AfterburnerOn(gamekeydown[LKey], radixplayers[TGameSession.ConsolePlayer].energy,
+    if TRadixControlRules.AfterburnerOn(TGameSession.gamekeydown[LKey], radixplayers[TGameSession.ConsolePlayer].energy,
          ACmd.forwardmove, ACmd.sidemove) then
       ACmd.jump_crouch := ACmd.jump_crouch or RXCMD_AFTERBURNER;
 
   LKey := key_plasmabomb;
   if (LKey >= 0) and (LKey < NUMKEYS) then
-    if gamekeydown[LKey] then
+    if TGameSession.gamekeydown[LKey] then
       ACmd.jump_crouch := ACmd.jump_crouch or RXCMD_PLASMABOMB;
 end;
 

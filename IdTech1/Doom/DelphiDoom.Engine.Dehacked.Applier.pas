@@ -798,7 +798,7 @@ var
         if par_episode in [1, 2, 3] then
           if par_map in [1..9] then
             if par_time >= 0 then // JVAL =0 ????
-              pars[par_episode, par_map] := par_time;
+              TGameSession.pars[par_episode, par_map] := par_time;
       end
       else if Length(ent.Numbers) = 2 then
       begin // Doom2, Plutonia, TNT
@@ -806,7 +806,7 @@ var
         par_time := ent.Numbers[1];
         if par_map in [1..32] then
           if par_time >= 0 then // JVAL =0 ????
-            cpars[par_map - 1] := par_time;
+            TGameSession.cpars[par_map - 1] := par_time;
       end;
     end;
   end;

@@ -326,7 +326,7 @@ begin
     result := p_maxmorphhealth
   else
   begin
-    case PlayerClass[TPlayerArtifactRoutines.P_GetPlayerNum(player)] of
+    case TGameSession.PlayerClass[TPlayerArtifactRoutines.P_GetPlayerNum(player)] of
       PCLASS_FIGHTER: result := mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
       PCLASS_CLERIC:  result := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
       PCLASS_MAGE:    result := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;

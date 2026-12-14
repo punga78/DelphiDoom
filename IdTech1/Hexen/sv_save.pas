@@ -1064,7 +1064,7 @@ begin
   begin
     if not TGameSession.PlayerInGame[LI] then
       continue;
-    StreamOutByte(Ord(PlayerClass[LI]));
+    StreamOutByte(Ord(TGameSession.PlayerClass[LI]));
     LTempPlayer := TGameSession.Players[LI];
     for LJ := 0 to Ord(NUMPSPRITES) - 1 do
     begin
@@ -1111,7 +1111,7 @@ begin
     begin
       continue;
     end;
-    PlayerClass[LI] := pclass_t(GET_BYTE);
+    TGameSession.PlayerClass[LI] := pclass_t(GET_BYTE);
     if LOADVERSION <= VERSION141 then
     begin
       TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));

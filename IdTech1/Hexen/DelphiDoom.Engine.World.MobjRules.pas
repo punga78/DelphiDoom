@@ -1028,16 +1028,16 @@ begin
   if TMainRoutines.randomclass and (TGameSession.DeathMatch <> 0) then
   begin
     p._class := Pclass_t(TEngineRandomRoutines.P_Random mod 3);
-    if p._class = PlayerClass[mthing._type - 1] then
+    if p._class = TGameSession.PlayerClass[mthing._type - 1] then
     begin
       p._class := Pclass_t((Ord(p._class) + 1) mod 3);
     end;
-    PlayerClass[mthing._type - 1] := p._class;
+    TGameSession.PlayerClass[mthing._type - 1] := p._class;
     TStatusBarRoutines.SB_SetClassData;
   end
   else
   begin
-    p._class := PlayerClass[mthing._type - 1];
+    p._class := TGameSession.PlayerClass[mthing._type - 1];
   end;
 
   case p._class of
@@ -1302,7 +1302,7 @@ begin
   // Check current character classes with spawn flags
   if not TGameSession.NetGame then
   begin // Single player
-    if mthing.options and classFlags[Ord(PlayerClass[0])] = 0 then
+    if mthing.options and classFlags[Ord(TGameSession.PlayerClass[0])] = 0 then
     begin // Not for current class
       exit;
     end;
@@ -1314,7 +1314,7 @@ begin
     begin
       if TGameSession.PlayerInGame[i] then
       begin
-        spawnMask := spawnMask or classFlags[Ord(PlayerClass[i])];
+        spawnMask := spawnMask or classFlags[Ord(TGameSession.PlayerClass[i])];
       end;
     end;
     if mthing.options and spawnMask = 0 then

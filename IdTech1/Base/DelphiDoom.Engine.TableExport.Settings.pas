@@ -192,7 +192,7 @@ begin
 {$IFDEF STRIFE}
   Result := 0;
 {$ELSE}
-  Result := pars[AEpisode, AMap];
+  Result := TGameSession.pars[AEpisode, AMap];
 {$ENDIF}
 {$ENDIF}
 end;
@@ -200,7 +200,7 @@ end;
 function TEngineExportSettings.CommercialPar(AMap: Integer): Integer;
 begin
 {$IFDEF DOOM}
-  Result := cpars[AMap];
+  Result := TGameSession.cpars[AMap];
 {$ELSE}
   Result := 0;
 {$ENDIF}

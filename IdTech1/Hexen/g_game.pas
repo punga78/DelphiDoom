@@ -115,6 +115,9 @@ procedure G_Ticker;
 //==============================================================================
 procedure G_ScreenShot;
 
+const
+  NUMKEYS = 256;
+
 type
   /// <summary>
   ///   The state of the game in progress that outlives a level (issue #245). Plain class vars with
@@ -123,6 +126,20 @@ type
   ///   the most, because a variable of another unit costs a load more (see PIANO_TUTTO_A_CLASSI 11.16)
   /// </summary>
   TGameSession = class sealed
+  public
+    class var
+      sendpause: boolean;        // send a pause event next tic
+      KEY_WEAPONS: array[0..Ord(NUMWEAPONS) - 1] of PInteger;
+      PlayerClass: array[0..MAXPLAYERS - 1] of pclass_t;
+      displayplayer: integer; // view being displayed
+      viewactive: boolean;
+      statcopy: pointer;  // for statistics driver
+      LeaveMap: integer;
+      LeavePosition: integer;
+      starttime: integer;        // for comparative timing purposes
+      gamekeydown: array[0..NUMKEYS - 1] of boolean;
+      mousebuttons: PBooleanArray;
+      joybuttons: PBooleanArray;
   public
     /// <summary>The game was started by the player (ok to save / end game); false while a demo plays</summary>
     class var UserGame: boolean;
@@ -187,8 +204,6 @@ type
     class procedure ResetForNewGame; static;
   end;
 var
-  sendpause: boolean;        // send a pause event next tic
-
 //
 // controls (have defaults)
 //
@@ -232,8 +247,6 @@ var
   key_weapon2: integer = Ord('3');
   key_weapon3: integer = Ord('4');
 
-  KEY_WEAPONS: array[0..Ord(NUMWEAPONS) - 1] of PInteger;
-
   usemouse: boolean;
   invertmouseturn: boolean;
   invertmouselook: boolean;
@@ -251,21 +264,12 @@ var
   joyblleft: integer;
   joyblright: integer;
 
-  PlayerClass: array[0..MAXPLAYERS - 1] of pclass_t;
-
-  displayplayer: integer; // view being displayed
-
-  viewactive: boolean;
-
 //==============================================================================
 //
 // G_Completed
 //
 //==============================================================================
 procedure G_Completed(AMap, APosition: integer);
-
-var
-  statcopy: pointer = nil;  // for statistics driver
 
 var
   forwardmove: array[0..Ord(NUMCLASSES) - 1, 0..1] of integer = (
@@ -320,23 +324,8 @@ var
   allowplayerjumps: boolean = true;
   allowplayercrouch: boolean = true;
 
-var
-  LeaveMap: integer;
-  LeavePosition: integer;
-
-var
-  starttime: integer;        // for comparative timing purposes
-
 const
   SAVEGAMESIZE = $80000; // Originally $2C000
-
-const
-  NUMKEYS = 256;
-
-var
-  gamekeydown: array[0..NUMKEYS - 1] of boolean;
-  mousebuttons: PBooleanArray;
-  joybuttons: PBooleanArray;
 
 //==============================================================================
 //
@@ -467,7 +456,6 @@ type
     /// <summary>Gives the loading of the levels (composition root)</summary>
     class procedure G_ConfigureLevel(const ALoader: ILevelLoader); static;
   end;
-
 
 implementation
 
@@ -692,8 +680,39 @@ end;
 // G_StartNewInit
 //
 
-var
-  RebornPosition: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
+  TGameSessionData = class sealed
+  public
+    class var
+      RebornPosition: integer;
+      TempSkill: skill_t;
+      TempEpisode: integer;
+      TempMap: integer;
+      sendsave: boolean;         // send a save event next tic
+      sendcmdsave: boolean;      // send a save event next tic (console)
+      levelstarttic: integer;    // gametic at level start
+      turnheld: integer;
+      lookheld: integer;  // JVAL Look UP and DOWN
+      lookheld2: integer; // JVAL Look RIGHT and LEFT
+      mousearray: array[0..2] of boolean;
+      // mouse values are used once
+      mousex: integer;
+      mousey: integer;
+      dclicktime: integer;
+      dclickstate: boolean;
+      dclicks: integer;
+      dclicktime2: integer;
+      dclickstate2: boolean;
+      dclicks2: integer;
+      // joystick values are repeated
+      joyxmove: integer;
+      joyymove: integer;
+      joyarray: array[0..NUMJOYBUTTONS - 1] of boolean;
+      savegameslot: integer;
+      inventoryTics: integer;
+      GameLoadSlot: integer;
+  end;
 
 //==============================================================================
 //
@@ -706,14 +725,12 @@ begin
   THexenSaveRoutines.SV_ClearRebornSlot;
   TAcsScriptRoutines.P_ACSInitNewGame;
   // Default the player start spot group to 0
-  RebornPosition := 0;
+  TGameSessionData.RebornPosition := 0;
 end;
 
 //
 // G_StartNewGame
 //
-var
-  TempSkill: skill_t;
 
 //==============================================================================
 //
@@ -728,7 +745,7 @@ begin
   LRealMap := P_TranslateMap(1);
   if LRealMap = -1 then
     LRealMap := 1;
-  TGameRoutines.G_InitNew(TempSkill, 1, LRealMap);
+  TGameRoutines.G_InitNew(TGameSessionData.TempSkill, 1, LRealMap);
 end;
 
 //==============================================================================
@@ -739,13 +756,9 @@ end;
 class procedure TGameRoutines.G_DoNewGame;
 begin
   G_FinishedDemoPlayback; // JVAL: remove???
-  G_StartNewGame(TempSkill);
+  G_StartNewGame(TGameSessionData.TempSkill);
   TGameSession.GameAction := ga_nothing;
 end;
-
-var
-  TempEpisode: integer;
-  TempMap: integer;
 
 //==============================================================================
 //
@@ -756,16 +769,9 @@ class procedure TGameRoutines.G_DoInitNew;
 begin
   THexenSaveRoutines.SV_InitBaseSlot;
   THexenSaveRoutines.SV_ClearRebornSlot;
-  TGameRoutines.G_InitNew(TempSkill, TempEpisode, TempMap);
+  TGameRoutines.G_InitNew(TGameSessionData.TempSkill, TGameSessionData.TempEpisode, TGameSessionData.TempMap);
   TGameSession.GameAction := ga_nothing;
 end;
-
-var
-  sendsave: boolean;         // send a save event next tic
-  sendcmdsave: boolean;      // send a save event next tic (console)
-
-  levelstarttic: integer;    // gametic at level start
-
 
 //==============================================================================
 //
@@ -778,30 +784,6 @@ begin
 end;
 
 var
-  turnheld: integer;
-
-  lookheld: integer;  // JVAL Look UP and DOWN
-  lookheld2: integer; // JVAL Look RIGHT and LEFT
-
-  mousearray: array[0..2] of boolean;
-
-// mouse values are used once
-  mousex: integer = 0;
-  mousey: integer = 0;
-
-  dclicktime: integer;
-  dclickstate: boolean;
-  dclicks: integer;
-  dclicktime2: integer;
-  dclickstate2: boolean;
-  dclicks2: integer;
-
-// joystick values are repeated
-  joyxmove: integer;
-  joyymove: integer;
-  joyarray: array[0..NUMJOYBUTTONS - 1] of boolean;
-
-  savegameslot: integer;
   savedescription: string;
 
 var
@@ -847,10 +829,10 @@ begin
 
   ACommand.consistency := TGameRoutines.G_NetGame.ExpectedConsistency;
 
-  LStrafe := gamekeydown[key_strafe] or
-            (usemouse and mousebuttons[mousebstrafe]) or
-            (usejoystick and joybuttons[joybstrafe]);
-  LSpeed := TDelphiRoutines.intval(gamekeydown[key_speed] or joybuttons[joybspeed]);
+  LStrafe := TGameSession.gamekeydown[key_strafe] or
+            (usemouse and TGameSession.mousebuttons[mousebstrafe]) or
+            (usejoystick and TGameSession.joybuttons[joybstrafe]);
+  LSpeed := TDelphiRoutines.intval(TGameSession.gamekeydown[key_speed] or TGameSession.joybuttons[joybspeed]);
   if autorunmode = 0 then
   else if autorunmode = 1 then
     LSpeed := 1 - LSpeed
@@ -866,35 +848,35 @@ begin
 
   // use two stage accelerative turning
   // on the keyboard and joystick
-  if (joyxmove <> 0) or
-     (gamekeydown[key_right]) or
-     (gamekeydown[key_left]) then
-    turnheld := turnheld + ticdup
+  if (TGameSessionData.joyxmove <> 0) or
+     (TGameSession.gamekeydown[key_right]) or
+     (TGameSession.gamekeydown[key_left]) then
+    TGameSessionData.turnheld := TGameSessionData.turnheld + ticdup
   else
-    turnheld := 0;
+    TGameSessionData.turnheld := 0;
 
-  if turnheld < SLOWTURNTICS then
+  if TGameSessionData.turnheld < SLOWTURNTICS then
     LTurnSpeed := 2             // slow turn
   else
     LTurnSpeed := LSpeed;
 
-  if gamekeydown[key_lookdown] or gamekeydown[key_lookup] then
-    lookheld := lookheld + ticdup
+  if TGameSession.gamekeydown[key_lookdown] or TGameSession.gamekeydown[key_lookup] then
+    TGameSessionData.lookheld := TGameSessionData.lookheld + ticdup
   else
-    lookheld := 0;
+    TGameSessionData.lookheld := 0;
 
-  if lookheld < SLOWTURNTICS then
+  if TGameSessionData.lookheld < SLOWTURNTICS then
     LLookSpeed := 1
   else
     LLookSpeed := 2;
 
-  if gamekeydown[key_lookleft] or gamekeydown[key_lookright] or
-    (usejoystick and (joybuttons[joyblleft] or joybuttons[joyblright])) then
-    lookheld2 := lookheld2 + ticdup
+  if TGameSession.gamekeydown[key_lookleft] or TGameSession.gamekeydown[key_lookright] or
+    (usejoystick and (TGameSession.joybuttons[joyblleft] or TGameSession.joybuttons[joyblright])) then
+    TGameSessionData.lookheld2 := TGameSessionData.lookheld2 + ticdup
   else
-    lookheld2 := 0;
+    TGameSessionData.lookheld2 := 0;
 
-  if lookheld2 < SLOWTURNTICS then
+  if TGameSessionData.lookheld2 < SLOWTURNTICS then
     LLspeed2 := 1
   else
     LLspeed2 := 2;
@@ -902,92 +884,92 @@ begin
   // let movement keys cancel each other out
   if LStrafe then
   begin
-    if gamekeydown[key_right] then
+    if TGameSession.gamekeydown[key_right] then
       LSide := LSide + sidemove[LPclass, LSpeed];
-    if gamekeydown[key_left] then
+    if TGameSession.gamekeydown[key_left] then
       LSide := LSide - sidemove[LPclass, LSpeed];
-    if joyxmove > 0 then
+    if TGameSessionData.joyxmove > 0 then
       LSide := LSide + sidemove[LPclass, LSpeed];
-    if joyxmove < 0 then
+    if TGameSessionData.joyxmove < 0 then
       LSide := LSide - sidemove[LPclass, LSpeed];
   end
   else
   begin
-    if gamekeydown[key_right] then
+    if TGameSession.gamekeydown[key_right] then
       ACommand.angleturn := ACommand.angleturn - angleturn[LTurnSpeed];
-    if gamekeydown[key_left] then
+    if TGameSession.gamekeydown[key_left] then
       ACommand.angleturn := ACommand.angleturn + angleturn[LTurnSpeed];
-    if joyxmove > 0 then
+    if TGameSessionData.joyxmove > 0 then
       ACommand.angleturn := ACommand.angleturn - angleturn[LTurnSpeed];
-    if joyxmove < 0 then
+    if TGameSessionData.joyxmove < 0 then
       ACommand.angleturn := ACommand.angleturn + angleturn[LTurnSpeed];
   end;
 
-  if gamekeydown[key_up] then
+  if TGameSession.gamekeydown[key_up] then
     L_forward := L_forward + forwardmove[LPclass, LSpeed];
 
-  if gamekeydown[key_down] then
+  if TGameSession.gamekeydown[key_down] then
     L_forward := L_forward - forwardmove[LPclass, LSpeed];
 
   // JVAL Look up/down/center keys
   if zaxisshift then
   begin
-    if gamekeydown[key_lookup] then
+    if TGameSession.gamekeydown[key_lookup] then
       LLook := LLookSpeed;
 
-    if gamekeydown[key_lookdown] then
+    if TGameSession.gamekeydown[key_lookdown] then
       LLook := -LLookSpeed;
 
-    if gamekeydown[key_lookcenter] then
+    if TGameSession.gamekeydown[key_lookcenter] then
       LLook := TOCENTER;
 
     LLook16 := 256 * LLook; // JVAL Smooth Look Up/Down
   end;
 
   // JVAL Look right/left/forward keys
-  if gamekeydown[key_lookleft] or (usejoystick and joybuttons[joyblleft]) then
+  if TGameSession.gamekeydown[key_lookleft] or (usejoystick and TGameSession.joybuttons[joyblleft]) then
     LLook2 := LLspeed2;
 
-  if gamekeydown[key_lookright] or (usejoystick and joybuttons[joyblright]) then
+  if TGameSession.gamekeydown[key_lookright] or (usejoystick and TGameSession.joybuttons[joyblright]) then
     LLook2 := -LLspeed2;
 
-  if gamekeydown[key_lookforward] then
+  if TGameSession.gamekeydown[key_lookforward] then
     LLook2 := TOFORWARD;
 
-  if joyymove < 0 then
+  if TGameSessionData.joyymove < 0 then
     L_forward := L_forward + forwardmove[LPclass, LSpeed];
 
-  if joyymove > 0 then
+  if TGameSessionData.joyymove > 0 then
     L_forward := L_forward - forwardmove[LPclass, LSpeed];
 
-  if gamekeydown[key_straferight] then
+  if TGameSession.gamekeydown[key_straferight] then
     LSide := LSide + sidemove[LPclass, LSpeed];
 
-  if gamekeydown[key_strafeleft] then
+  if TGameSession.gamekeydown[key_strafeleft] then
     LSide := LSide - sidemove[LPclass, LSpeed];
 
   // buttons
   ACommand.chatchar := Ord(THudRoutines.HU_dequeueChatChar);
 
-  if gamekeydown[key_fire] or
-     (usemouse and mousebuttons[mousebfire]) or
-     (usejoystick and joybuttons[joybfire]) then
+  if TGameSession.gamekeydown[key_fire] or
+     (usemouse and TGameSession.mousebuttons[mousebfire]) or
+     (usejoystick and TGameSession.joybuttons[joybfire]) then
     ACommand.buttons := ACommand.buttons or BT_ATTACK;
 
   if G_PlayingEngineVersion >= VERSION207 then
     if TGameSession.Players[TGameSession.ConsolePlayer].nextfire > TTickState.LevelTime then
       ACommand.buttons := ACommand.buttons and not BT_ATTACK;
 
-  if gamekeydown[key_use] or (usejoystick and joybuttons[joybuse]) then
+  if TGameSession.gamekeydown[key_use] or (usejoystick and TGameSession.joybuttons[joybuse]) then
   begin
     ACommand.buttons := ACommand.buttons or BT_USE;
   // clear double clicks if hit use button
-    dclicks := 0;
+    TGameSessionData.dclicks := 0;
   end;
 
   // chainsaw overrides
   for LIndex := 0 to Ord(NUMWEAPONS) - 1 do
-    if gamekeydown[KEY_WEAPONS[LIndex]^] then
+    if TGameSession.gamekeydown[TGameSession.KEY_WEAPONS[LIndex]^] then
     begin
       ACommand.buttons := ACommand.buttons or BT_CHANGE;
       ACommand.buttons := ACommand.buttons or TDelphiRoutines._SHL(LIndex, BT_WEAPONSHIFT);
@@ -995,64 +977,64 @@ begin
     end;
 
   // mouse
-  if (usemouse and mousebuttons[mousebforward]) then
+  if (usemouse and TGameSession.mousebuttons[mousebforward]) then
     L_forward := L_forward + forwardmove[LPclass, LSpeed];
 
   // forward double click
-  if usemouse and (mousebuttons[mousebforward] <> dclickstate) and (dclicktime > 1) then
+  if usemouse and (TGameSession.mousebuttons[mousebforward] <> TGameSessionData.dclickstate) and (TGameSessionData.dclicktime > 1) then
   begin
-    dclickstate := mousebuttons[mousebforward];
-    if dclickstate then
-      inc(dclicks);
-    if dclicks = 2 then
+    TGameSessionData.dclickstate := TGameSession.mousebuttons[mousebforward];
+    if TGameSessionData.dclickstate then
+      inc(TGameSessionData.dclicks);
+    if TGameSessionData.dclicks = 2 then
     begin
       ACommand.buttons := ACommand.buttons or BT_USE;
-      dclicks := 0;
+      TGameSessionData.dclicks := 0;
     end
     else
-      dclicktime := 0;
+      TGameSessionData.dclicktime := 0;
   end
   else
   begin
-    dclicktime := dclicktime + ticdup;
-    if dclicktime > 20 then
+    TGameSessionData.dclicktime := TGameSessionData.dclicktime + ticdup;
+    if TGameSessionData.dclicktime > 20 then
     begin
-      dclicks := 0;
-      dclickstate := false;
+      TGameSessionData.dclicks := 0;
+      TGameSessionData.dclickstate := false;
     end
   end;
 
   // strafe double click
-  LBstrafe := (usemouse and mousebuttons[mousebstrafe]) or
-             (usejoystick and joybuttons[joybstrafe]);
-  if (LBstrafe <> dclickstate2) and (dclicktime2 > 1) then
+  LBstrafe := (usemouse and TGameSession.mousebuttons[mousebstrafe]) or
+             (usejoystick and TGameSession.joybuttons[joybstrafe]);
+  if (LBstrafe <> TGameSessionData.dclickstate2) and (TGameSessionData.dclicktime2 > 1) then
   begin
-    dclickstate2 := LBstrafe;
+    TGameSessionData.dclickstate2 := LBstrafe;
     if LBstrafe then
-      inc(dclicks2);
-    if dclicks2 = 2 then
+      inc(TGameSessionData.dclicks2);
+    if TGameSessionData.dclicks2 = 2 then
     begin
       ACommand.buttons := ACommand.buttons or BT_USE;
-      dclicks2 := 0;
+      TGameSessionData.dclicks2 := 0;
     end
     else
-      dclicktime2 := 0;
+      TGameSessionData.dclicktime2 := 0;
   end
   else
   begin
-    dclicktime2 := dclicktime2 + ticdup;
-    if dclicktime2 > 20 then
+    TGameSessionData.dclicktime2 := TGameSessionData.dclicktime2 + ticdup;
+    if TGameSessionData.dclicktime2 > 20 then
     begin
-      dclicks2 := 0;
-      dclickstate2 := false;
+      TGameSessionData.dclicks2 := 0;
+      TGameSessionData.dclickstate2 := false;
     end;
   end;
 
   // JVAL: invert mouse
   if invertmouseturn then
-    LImousex := -mousex
+    LImousex := -TGameSessionData.mousex
   else
-    LImousex := mousex;
+    LImousex := TGameSessionData.mousex;
 
   if LStrafe then
     LSide := LSide - LImousex * 2
@@ -1060,9 +1042,9 @@ begin
     ACommand.angleturn := ACommand.angleturn + LImousex * $8;
 
   if invertmouselook then
-    LImousey := -mousey
+    LImousey := -TGameSessionData.mousey
   else
-    LImousey := mousey;
+    LImousey := TGameSessionData.mousey;
 
   if usemouse then
   begin
@@ -1098,8 +1080,8 @@ begin
   end;
 
   // JVAL: For smooth mouse movement
-  mousex := mousex div 4;
-  mousey := mousey div 4;
+  TGameSessionData.mousex := TGameSessionData.mousex div 4;
+  TGameSessionData.mousey := TGameSessionData.mousey div 4;
 
   if L_forward > TGameRoutines.MAXPLMOVE(LPclass) then
     L_forward := TGameRoutines.MAXPLMOVE(LPclass)
@@ -1140,7 +1122,7 @@ begin
     ACommand.lookleftright:= LLook2;
     // JVAL
     // allowplayerjumps variable controls if we accept input for jumping
-    if allowplayerjumps and (gamekeydown[key_jump] or (usejoystick and joybuttons[joybjump])) then
+    if allowplayerjumps and (TGameSession.gamekeydown[key_jump] or (usejoystick and TGameSession.joybuttons[joybjump])) then
     begin
       if TGameSession.Players[TGameSession.ConsolePlayer].oldjump <> 0 then
         LCmd_jump := 1
@@ -1154,7 +1136,7 @@ begin
     // allowplayercrouch variable controls if we accept input for crouching
     if LCmd_jump = 0 then
     begin
-      if allowplayercrouch and (gamekeydown[key_crouch] or (usejoystick and joybuttons[joybcrouch])) then
+      if allowplayercrouch and (TGameSession.gamekeydown[key_crouch] or (usejoystick and TGameSession.joybuttons[joybcrouch])) then
       begin
         if TGameSession.Players[TGameSession.ConsolePlayer].oldcrouch <> 0 then
           LCmd_crouch := 2
@@ -1174,20 +1156,20 @@ begin
   end;
 
   // special buttons
-  if sendpause then
+  if TGameSession.sendpause then
   begin
-    sendpause := false;
+    TGameSession.sendpause := false;
     ACommand.buttons := BT_SPECIAL or BTS_PAUSE;
   end;
 
   // Fly up/down/drop keys
-  if gamekeydown[key_flyup] then
+  if TGameSession.gamekeydown[key_flyup] then
     LFlyheight := 5; // note that the actual flyheight will be twice this
 
-  if gamekeydown[key_flydown] then
+  if TGameSession.gamekeydown[key_flydown] then
     LFlyheight := -5;
 
-  if gamekeydown[key_flycenter] then
+  if TGameSession.gamekeydown[key_flycenter] then
     LFlyheight := TOCENTER;
 
   if LFlyheight < 0 then
@@ -1197,13 +1179,13 @@ begin
 
   // Use artifact key
   ACommand.arti := 0;
-  if gamekeydown[key_useartifact] then
+  if TGameSession.gamekeydown[key_useartifact] then
   begin
-    if gamekeydown[key_speed] and not TMainRoutines.noartiskip then
+    if TGameSession.gamekeydown[key_speed] and not TMainRoutines.noartiskip then
     begin
       if TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type <> Ord(arti_none) then
       begin
-        gamekeydown[key_useartifact] := false;
+        TGameSession.gamekeydown[key_useartifact] := false;
         ACommand.arti := $ff; // skip artifact code
       end
     end
@@ -1224,51 +1206,51 @@ begin
       end;
     end;
   end
-  else if gamekeydown[KEY_BACKSPACE] then
+  else if TGameSession.gamekeydown[KEY_BACKSPACE] then
   begin
-    gamekeydown[KEY_BACKSPACE] := false;   // Use one of each artifact
+    TGameSession.gamekeydown[KEY_BACKSPACE] := false;   // Use one of each artifact
     ACommand.arti := Ord(NUMARTIFACTS);
   end
-  else if gamekeydown[Ord('0')] then
+  else if TGameSession.gamekeydown[Ord('0')] then
   begin
-    gamekeydown[Ord('0')] := false;
+    TGameSession.gamekeydown[Ord('0')] := false;
     ACommand.arti := Ord(arti_poisonbag);
   end
-  else if gamekeydown[Ord('9')] then
+  else if TGameSession.gamekeydown[Ord('9')] then
   begin
-    gamekeydown[Ord('9')] := false;
+    TGameSession.gamekeydown[Ord('9')] := false;
     ACommand.arti := Ord(arti_blastradius);
   end
-  else if gamekeydown[Ord('8')] then
+  else if TGameSession.gamekeydown[Ord('8')] then
   begin
-    gamekeydown[Ord('8')] := false;
+    TGameSession.gamekeydown[Ord('8')] := false;
     ACommand.arti := Ord(arti_teleport);
   end
-  else if gamekeydown[Ord('7')] then
+  else if TGameSession.gamekeydown[Ord('7')] then
   begin
-    gamekeydown[Ord('7')] := false;
+    TGameSession.gamekeydown[Ord('7')] := false;
     ACommand.arti := Ord(arti_teleportother);
   end
-  else if gamekeydown[Ord('6')] then
+  else if TGameSession.gamekeydown[Ord('6')] then
   begin
-    gamekeydown[Ord('6')] := false;
+    TGameSession.gamekeydown[Ord('6')] := false;
     ACommand.arti := Ord(arti_egg);
   end
-  else if gamekeydown[Ord('5')] and (TGameSession.Players[TGameSession.ConsolePlayer].powers[Ord(pw_invulnerability)] = 0) then
+  else if TGameSession.gamekeydown[Ord('5')] and (TGameSession.Players[TGameSession.ConsolePlayer].powers[Ord(pw_invulnerability)] = 0) then
   begin
-    gamekeydown[Ord('5')] := false;
+    TGameSession.gamekeydown[Ord('5')] := false;
     ACommand.arti := Ord(arti_invulnerability);
   end;
 
-  if sendsave then
+  if TGameSessionData.sendsave then
   begin
-    sendsave := false;
-    ACommand.buttons := BT_SPECIAL or BTS_SAVEGAME or TDelphiRoutines._SHL(savegameslot, BTS_SAVESHIFT);
+    TGameSessionData.sendsave := false;
+    ACommand.buttons := BT_SPECIAL or BTS_SAVEGAME or TDelphiRoutines._SHL(TGameSessionData.savegameslot, BTS_SAVESHIFT);
   end;
 
-  if sendcmdsave then
+  if TGameSessionData.sendcmdsave then
   begin
-    sendcmdsave := false;
+    TGameSessionData.sendcmdsave := false;
     ACommand.commands := CM_SAVEGAME;
   end;
 
@@ -1316,7 +1298,7 @@ begin
   //  setting one.
   TRendererSky.skyflatnum := R_FlatNumForName(SKYFLATNAME);
 
-  levelstarttic := TGameSession.GameTic;        // for time calculation
+  TGameSessionData.levelstarttic := TGameSession.GameTic;        // for time calculation
 
   if wipegamestate = Ord(GS_LEVEL) then
     wipegamestate := -1;  // force a wipe
@@ -1345,27 +1327,24 @@ begin
         exit;
       end;
 
-  displayplayer := TGameSession.ConsolePlayer;    // view the guy you are playing
-  starttime := I_GetTime;
+  TGameSession.displayplayer := TGameSession.ConsolePlayer;    // view the guy you are playing
+  TGameSession.starttime := I_GetTime;
   TGameSession.GameAction := ga_nothing;
   Z_CheckHeap;
 
   // clear cmd building stuff
-  TDelphiRoutines.ZeroMemory(@gamekeydown, SizeOf(gamekeydown));
-  joyxmove := 0;
-  joyymove := 0;
-  mousex := 0;
-  mousey := 0;
-  sendpause := false;
-  sendsave := false;
-  sendcmdsave := false;
+  TDelphiRoutines.ZeroMemory(@TGameSession.gamekeydown, SizeOf(TGameSession.gamekeydown));
+  TGameSessionData.joyxmove := 0;
+  TGameSessionData.joyymove := 0;
+  TGameSessionData.mousex := 0;
+  TGameSessionData.mousey := 0;
+  TGameSession.sendpause := false;
+  TGameSessionData.sendsave := false;
+  TGameSessionData.sendcmdsave := false;
   TGameSession.Paused := false;
-  TDelphiRoutines.ZeroMemory(mousebuttons, SizeOf(mousebuttons));
-  TDelphiRoutines.ZeroMemory(joybuttons, SizeOf(joybuttons));
+  TDelphiRoutines.ZeroMemory(TGameSession.mousebuttons, SizeOf(TGameSession.mousebuttons));
+  TDelphiRoutines.ZeroMemory(TGameSession.joybuttons, SizeOf(TGameSession.joybuttons));
 end;
-
-var
-  inventoryTics: integer = 0;
 
 //==============================================================================
 //
@@ -1385,7 +1364,7 @@ begin
     if not inventory then
       LPlr.readyArtifact := artitype_t(LPlr.inventory[inv_ptr]._type);
     usearti := true;
-    gamekeydown[key_useartifact] := true;
+    TGameSession.gamekeydown[key_useartifact] := true;
     result := true;
     exit;
   end;
@@ -1396,10 +1375,10 @@ begin
   begin
   // spy mode
     repeat
-      inc(displayplayer);
-      if displayplayer = MAXPLAYERS then
-        displayplayer := 0;
-    until not ((not TGameSession.PlayerInGame[displayplayer]) and (displayplayer <> TGameSession.ConsolePlayer));
+      inc(TGameSession.displayplayer);
+      if TGameSession.displayplayer = MAXPLAYERS then
+        TGameSession.displayplayer := 0;
+    until not ((not TGameSession.PlayerInGame[TGameSession.displayplayer]) and (TGameSession.displayplayer <> TGameSession.ConsolePlayer));
     result := true;
     exit;
   end;
@@ -1449,15 +1428,15 @@ begin
   end;
 
   // For smooth mouse movement
-  mousex := mousex div 2;
-  mousey := mousey div 2;
+  TGameSessionData.mousex := TGameSessionData.mousex div 2;
+  TGameSessionData.mousey := TGameSessionData.mousey div 2;
 
   case AEvent._type of
     ev_keydown:
       begin
         if AEvent.data1 = key_invleft then
         begin
-          inventoryTics := 5 * TICRATE;
+          TGameSessionData.inventoryTics := 5 * TICRATE;
           if inventory then
           begin
             dec(inv_ptr);
@@ -1478,7 +1457,7 @@ begin
 
         if AEvent.data1 = key_invright then
         begin
-          inventoryTics := 5 * TICRATE;
+          TGameSessionData.inventoryTics := 5 * TICRATE;
           if inventory then
           begin
             inc(inv_ptr);
@@ -1503,13 +1482,13 @@ begin
 
         if AEvent.data1 = KEY_PAUSE then
         begin
-          sendpause := true;
+          TGameSession.sendpause := true;
           result := true;
           exit;
         end;
 
         if AEvent.data1 < NUMKEYS then
-          gamekeydown[AEvent.data1] := true;
+          TGameSession.gamekeydown[AEvent.data1] := true;
 
         result := true; // eat key down events
         exit;
@@ -1518,7 +1497,7 @@ begin
     ev_keyup:
       begin
         if AEvent.data1 < NUMKEYS then
-          gamekeydown[AEvent.data1] := false;
+          TGameSession.gamekeydown[AEvent.data1] := false;
         result := false; // always let key up events filter down
         exit;
       end;
@@ -1527,19 +1506,19 @@ begin
       begin
         if usemouse then
         begin
-          mousebuttons[0] := AEvent.data1 and 1 <> 0;
-          mousebuttons[1] := AEvent.data1 and 2 <> 0;
-          mousebuttons[2] := AEvent.data1 and 4 <> 0;
-          mousex := mousex + TInputEventScaling.MouseMotion(AEvent.data2, mouseSensitivity, mouseSensitivityX);
-          mousey := mousey + TInputEventScaling.MouseMotion(AEvent.data3, mouseSensitivity, mouseSensitivityY);
+          TGameSession.mousebuttons[0] := AEvent.data1 and 1 <> 0;
+          TGameSession.mousebuttons[1] := AEvent.data1 and 2 <> 0;
+          TGameSession.mousebuttons[2] := AEvent.data1 and 4 <> 0;
+          TGameSessionData.mousex := TGameSessionData.mousex + TInputEventScaling.MouseMotion(AEvent.data2, mouseSensitivity, mouseSensitivityX);
+          TGameSessionData.mousey := TGameSessionData.mousey + TInputEventScaling.MouseMotion(AEvent.data3, mouseSensitivity, mouseSensitivityY);
         end
         else
         begin
-          mousebuttons[0] := false;
-          mousebuttons[1] := false;
-          mousebuttons[2] := false;
-          mousex := 0;
-          mousey := 0;
+          TGameSession.mousebuttons[0] := false;
+          TGameSession.mousebuttons[1] := false;
+          TGameSession.mousebuttons[2] := false;
+          TGameSessionData.mousex := 0;
+          TGameSessionData.mousey := 0;
         end;
         result := true;    // eat events
         exit;
@@ -1549,16 +1528,16 @@ begin
       begin
         if usejoystick then
         begin
-          TInputEventScaling.JoystickButtons(AEvent.data1, @joybuttons[0], NUMJOYBUTTONS);
-          joyxmove := AEvent.data2;
-          joyymove := AEvent.data3;
+          TInputEventScaling.JoystickButtons(AEvent.data1, @TGameSession.joybuttons[0], NUMJOYBUTTONS);
+          TGameSessionData.joyxmove := AEvent.data2;
+          TGameSessionData.joyymove := AEvent.data3;
         end
         else
         begin
           for LIndex := 0 to NUMJOYBUTTONS - 1 do
-            joybuttons[LIndex] := false;
-          joyxmove := 0;
-          joyymove := 0;
+            TGameSession.joybuttons[LIndex] := false;
+          TGameSessionData.joyxmove := 0;
+          TGameSessionData.joyymove := 0;
         end;
         result := true;    // eat events
         exit;
@@ -1599,7 +1578,7 @@ begin
   end
   else
   begin
-    if TMapInfoRoutines.P_GetMapCluster(TGameSession.GameMap) <> TMapInfoRoutines.P_GetMapCluster(LeaveMap) then
+    if TMapInfoRoutines.P_GetMapCluster(TGameSession.GameMap) <> TMapInfoRoutines.P_GetMapCluster(TGameSession.LeaveMap) then
     begin // Entering new cluster
       // Strip all keys
       LPlayer.keys := 0;
@@ -1716,7 +1695,7 @@ var
   LSettings: THexenPlayerRebornSettings;
 begin
   LSettings.KeepCheats := keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
-  LSettings.PlayerClass := PlayerClass[APlayer];
+  LSettings.PlayerClass := TGameSession.PlayerClass[APlayer];
   LSettings.FighterHealth := mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
   LSettings.ClericHealth := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
   LSettings.MageHealth := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
@@ -1766,7 +1745,7 @@ begin
   if G_CheckDemoStatus then
     exit;
 
-  LReborn := TCoopReborn.Create(TCoopRebornHost.Create(@RebornPosition, @TGameSession.ConsolePlayer));
+  LReborn := TCoopReborn.Create(TCoopRebornHost.Create(@TGameSessionData.RebornPosition, @TGameSession.ConsolePlayer));
   try
     LReborn.Respawn(APlayerNum, TGameSession.NetGame, TGameSession.DeathMatch, MAXPLAYERS);
   finally
@@ -1791,10 +1770,10 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_DoTeleportNewMap;
 begin
-  THexenSaveRoutines.SV_MapTeleport(LeaveMap, LeavePosition);
+  THexenSaveRoutines.SV_MapTeleport(TGameSession.LeaveMap, TGameSession.LeavePosition);
   TGameSession.GameState := GS_LEVEL;
   TGameSession.GameAction := ga_nothing;
-  RebornPosition := LeavePosition;
+  TGameSessionData.RebornPosition := TGameSession.LeavePosition;
 end;
 
 //==============================================================================
@@ -1808,8 +1787,8 @@ end;
 class procedure TGameRoutines.G_Completed(AMap, APosition: integer);
 begin
   TGameSession.GameAction := ga_completed;
-  LeaveMap := AMap;
-  LeavePosition := APosition;
+  TGameSession.LeaveMap := AMap;
+  TGameSession.LeavePosition := APosition;
 end;
 
 //==============================================================================
@@ -1835,7 +1814,7 @@ begin
     AM_Stop;
   end;
 
-  if (LeaveMap = -1) and (LeavePosition = -1) then
+  if (TGameSession.LeaveMap = -1) and (TGameSession.LeavePosition = -1) then
     TGameSession.GameAction := ga_victory
   else
   begin
@@ -1854,7 +1833,7 @@ begin
   TGameSession.GameState := GS_LEVEL;
   G_DoLoadLevel;
   TGameSession.GameAction := ga_nothing;
-  viewactive := true;
+  TGameSession.viewactive := true;
 end;
 
 //==============================================================================
@@ -1878,9 +1857,6 @@ end;
 // Can be called by the startup code or the menu task.
 //
 
-var
-  GameLoadSlot: integer;
-
 //==============================================================================
 //
 // G_LoadGame
@@ -1888,7 +1864,7 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_LoadGame(ASlot: integer);
 begin
-  GameLoadSlot := ASlot;
+  TGameSessionData.GameLoadSlot := ASlot;
   TGameSession.GameAction := ga_loadgame;
 end;
 
@@ -1902,7 +1878,7 @@ end;
 class procedure TGameRoutines.G_DoLoadGame;
 begin
   TGameSession.GameAction := ga_nothing;
-  SV_LoadGame(GameLoadSlot);
+  SV_LoadGame(TGameSessionData.GameLoadSlot);
   if not TGameSession.NetGame then
   begin // Copy the base slot to the reborn slot
     THexenSaveRoutines.SV_UpdateRebornSlot;
@@ -1921,9 +1897,9 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_SaveGame(ASlot: integer; const ADescription: string);
 begin
-  savegameslot := ASlot;
+  TGameSessionData.savegameslot := ASlot;
   savedescription := ADescription;
-  sendsave := true;
+  TGameSessionData.sendsave := true;
 end;
 
 //==============================================================================
@@ -1935,7 +1911,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_DoSaveGame;
 begin
-  THexenSaveRoutines.SV_SaveGame(savegameslot, savedescription);
+  THexenSaveRoutines.SV_SaveGame(TGameSessionData.savegameslot, savedescription);
   TGameSession.GameAction := ga_nothing;
   savedescription := '';
   TInterRoutines.P_SetMessage(@TGameSession.Players[TGameSession.ConsolePlayer], GGSAVED, true);
@@ -1953,7 +1929,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_SaveGameNow(ASlot: integer; const ADescription: string);
 begin
-  savegameslot := ASlot;
+  TGameSessionData.savegameslot := ASlot;
   savedescription := ADescription;
   TGameSession.GameAction := ga_savegame;
 end;
@@ -1994,9 +1970,9 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_DeferedInitNew(ASkill: skill_t; AMap: integer);
 begin
-  TempSkill := ASkill;
-  TempEpisode := 1;
-  TempMap := P_TranslateMap(AMap);
+  TGameSessionData.TempSkill := ASkill;
+  TGameSessionData.TempEpisode := 1;
+  TGameSessionData.TempMap := P_TranslateMap(AMap);
   TGameSession.GameAction := ga_initnew;
 end;
 
@@ -2007,9 +1983,9 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_DeferedInitNewUntranslated(ASkill: skill_t; AMap: integer);
 begin
-  TempSkill := ASkill;
-  TempEpisode := 1;
-  TempMap := AMap;
+  TGameSessionData.TempSkill := ASkill;
+  TGameSessionData.TempEpisode := 1;
+  TGameSessionData.TempMap := AMap;
   TGameSession.GameAction := ga_initnew;
 end;
 
@@ -2112,12 +2088,12 @@ begin
   TGameSession.Paused := false;
   G_FinishedDemoPlayback;
   amstate := am_inactive;
-  viewactive := true;
+  TGameSession.viewactive := true;
   TGameSession.GameEpisode := AEpisode;
   TGameSession.GameMap := AMap;
   TGameSession.GameSkill := ASkill;
 
-  viewactive := true;
+  TGameSession.viewactive := true;
 
   // Initialize the sky
   TRendererSky.R_InitSky(AMap);
@@ -2221,7 +2197,7 @@ begin
       LPl := @TGameSession.Players[LIndex];
       if LPl.cmd.commands and CM_SAVEGAME <> 0 then
       begin
-        savegameslot := Ord(load_end);
+        TGameSessionData.savegameslot := Ord(load_end);
         TGameSession.GameAction := ga_savegame;
       end;
       if LPl.cmd.buttons and BT_SPECIAL <> 0 then
@@ -2239,7 +2215,7 @@ begin
             begin
               if savedescription = '' then
                 savedescription := 'NET GAME';
-              savegameslot :=
+              TGameSessionData.savegameslot :=
                 TDelphiRoutines._SHR((LPl.cmd.buttons and BTS_SAVEMASK), BTS_SAVESHIFT);
               TGameSession.GameAction := ga_savegame;
             end;
@@ -2249,13 +2225,13 @@ begin
       // turn inventory off after a certain amount of time
       if inventory then
       begin
-        if inventoryTics = 0 then
+        if TGameSessionData.inventoryTics = 0 then
         begin
           TGameSession.Players[TGameSession.ConsolePlayer].readyArtifact := artitype_t(TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type);
           inventory := false;
           LPl.cmd.arti := 0;
         end;
-        dec(inventoryTics);
+        dec(TGameSessionData.inventoryTics);
       end;
     end;
 
@@ -2303,7 +2279,7 @@ end;
 class function TGameRoutines.G_PlayingEngineVersion: byte;
 begin
   if TGameSession.DemoPlayback then
-    result := demoversion
+    result := TGameDemoRoutines.demoversion
   else
     result := VERSION;
 end;
@@ -2332,13 +2308,12 @@ initialization
 
   TGameSession.Precache := true;
   TGameSession.OldGameState := -1;
-  mousebuttons := PBooleanArray(@mousearray[0]);
-  joybuttons := PBooleanArray(@joyarray[0]);
+  TGameSession.mousebuttons := PBooleanArray(@TGameSessionData.mousearray[0]);
+  TGameSession.joybuttons := PBooleanArray(@TGameSessionData.joyarray[0]);
 
-  KEY_WEAPONS[0] := @key_weapon0;
-  KEY_WEAPONS[1] := @key_weapon1;
-  KEY_WEAPONS[2] := @key_weapon2;
-  KEY_WEAPONS[3] := @key_weapon3;
+  TGameSession.KEY_WEAPONS[0] := @key_weapon0;
+  TGameSession.KEY_WEAPONS[1] := @key_weapon1;
+  TGameSession.KEY_WEAPONS[2] := @key_weapon2;
+  TGameSession.KEY_WEAPONS[3] := @key_weapon3;
 
 end.
-

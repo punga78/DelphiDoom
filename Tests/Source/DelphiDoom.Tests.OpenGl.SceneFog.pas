@@ -88,7 +88,7 @@ var
   FogColor: array[0..3] of TGLfloat;
 begin
   if use_fog then
-    if TGameSession.Players[displayplayer].fixedcolormap = 0 then
+    if TGameSession.Players[TGameSession.displayplayer].fixedcolormap = 0 then
     begin
 {$IFDEF DOOM_OR_STRIFE}
       if TRendererColormapsState.customcolormap <> nil then
@@ -154,7 +154,7 @@ var
   FogColor: array[0..3] of TGLfloat;
 begin
   if use_white_fog then
-    if TGameSession.Players[displayplayer].fixedcolormap = 0 then
+    if TGameSession.Players[TGameSession.displayplayer].fixedcolormap = 0 then
     begin
       glFogf(GL_FOG_DENSITY, white_fog_density / 1000.0);
 
@@ -196,7 +196,7 @@ begin
   FFakeGl := TFakeGlLog.Create;
   FFakeGl.Install;
   FillChar(TGameSession.Players, SizeOf(TGameSession.Players), 0);
-  displayplayer := 0;
+  TGameSession.displayplayer := 0;
   use_fog := False;
   fog_density := 100;
   use_white_fog := True;
@@ -235,7 +235,7 @@ const
 begin
   use_fog := AUseFog;
   use_white_fog := AUseWhiteFog;
-  TGameSession.Players[displayplayer].fixedcolormap := AFixedColormap;
+  TGameSession.Players[TGameSession.displayplayer].fixedcolormap := AFixedColormap;
   fog_density := Densities[ADensityIndex];
   white_fog_density := Densities[2 - ADensityIndex] + 7;
   if AWithCustomColormap then
@@ -326,7 +326,7 @@ procedure TTestOpenGlSceneFog.DovrebbeUsareIlGiocatoreMostrato;
 var
   LLines: TStringList;
 begin
-  displayplayer := 2;
+  TGameSession.displayplayer := 2;
   SetInputs(True, True, 0, 1, False, False);
   TGameSession.Players[0].fixedcolormap := 5;
   TGameSession.Players[2].fixedcolormap := 0;

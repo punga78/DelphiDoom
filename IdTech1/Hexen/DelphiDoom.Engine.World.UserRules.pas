@@ -430,7 +430,7 @@ begin
 
   playerNum := TPlayerArtifactRoutines.P_GetPlayerNum(player);
 
-  case PlayerClass[playerNum] of
+  case TGameSession.PlayerClass[playerNum] of
 
     PCLASS_FIGHTER:
       mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER_FIGHTER));
@@ -493,7 +493,7 @@ begin
   mo.health := player.health;
 
   player.mo := mo;
-  player._class := PlayerClass[playerNum];
+  player._class := TGameSession.PlayerClass[playerNum];
   angle := angle shr ANGLETOFINESHIFT;
   fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * finecosine[angle],
                      y + 20 * finesine[angle],

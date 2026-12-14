@@ -2229,7 +2229,7 @@ class procedure TMenuLocalRoutines.M_DoSave(slot: integer);
 begin
   if slot >= 0 then
   begin
-    sendsave := true;
+    TGameSession.sendsave := true;
     TGameRoutines.G_WriteSaveName(slot, savegamestrings[slot]);
     TMenuRoutines.M_ClearMenus;
     quickSaveSlot := slot;

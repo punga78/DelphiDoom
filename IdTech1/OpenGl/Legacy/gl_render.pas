@@ -593,7 +593,7 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_StaticLightAlpha(ALight: float; AAlpha: float);
 begin
-  if TGameSession.Players[displayplayer].fixedcolormap <> 0 then
+  if TGameSession.Players[TGameSession.displayplayer].fixedcolormap <> 0 then
     glColor4f(1.0, 1.0, 1.0, AAlpha)
   else
     glColor4f(ALight, ALight, ALight, AAlpha);
@@ -606,7 +606,7 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_StaticLight(ALight: float);
 begin
-  if TGameSession.Players[displayplayer].fixedcolormap <> 0 then
+  if TGameSession.Players[TGameSession.displayplayer].fixedcolormap <> 0 then
     glColor4f(1.0, 1.0, 1.0, 1.0)
   else
     glColor4f(ALight, ALight, ALight, 1.0);

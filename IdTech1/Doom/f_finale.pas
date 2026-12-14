@@ -234,7 +234,7 @@ var
 begin
   TGameSession.GameAction := ga_nothing;
   TGameSession.GameState := GS_FINALE;
-  viewactive := false;
+  TGameSession.viewactive := false;
   amstate := am_inactive;
   mus_changed := false;
 

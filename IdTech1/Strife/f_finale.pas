@@ -345,7 +345,7 @@ class procedure TFinaleRoutines.F_StartFinale;
 begin
   TGameSession.GameAction := ga_nothing;
   TGameSession.GameState := GS_FINALE;
-  viewactive := false;
+  TGameSession.viewactive := false;
   amstate := am_inactive;
   wipegamestate := -1;
 
@@ -703,7 +703,7 @@ begin
     exit;
   wipegamestate := -1;    // force a screen wipe
   TGameSession.GameAction := ga_nothing;
-  viewactive := false;
+  TGameSession.viewactive := false;
   amstate := am_inactive;
   castnum := 0;
   TGameSession.GameState := GS_FINALE;

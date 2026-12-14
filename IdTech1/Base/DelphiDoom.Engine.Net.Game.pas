@@ -290,7 +290,7 @@ begin
   I_InitNetwork;
 
   TGameSession.ConsolePlayer := net_consoleplayer;
-  displayplayer := net_consoleplayer;
+  TGameSession.displayplayer := net_consoleplayer;
   ticdup := net_ticdup;
 
   FServices := TEngineNetServices.Create(FClock, FShutdown);

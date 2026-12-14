@@ -3190,7 +3190,7 @@ begin
 
   defaultskill := choice;
   
-  PlayerClass[TGameSession.ConsolePlayer] := MenuPClass;
+  TGameSession.PlayerClass[TGameSession.ConsolePlayer] := MenuPClass;
   TStatusBarRoutines.SB_SetClassData;
   G_DeferedInitNew(skill_t(choice), 1);
   M_ClearMenus;

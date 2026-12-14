@@ -170,7 +170,7 @@ begin
     gametype := gt_single;
     HubCount := 0;
     oldCluster := TMapInfoRoutines.P_GetMapCluster(TGameSession.GameMap);
-    if oldCluster <> TMapInfoRoutines.P_GetMapCluster(LeaveMap) then
+    if oldCluster <> TMapInfoRoutines.P_GetMapCluster(TGameSession.LeaveMap) then
     begin
       if (oldCluster >= 1) and (oldCluster <= 5) then
       begin

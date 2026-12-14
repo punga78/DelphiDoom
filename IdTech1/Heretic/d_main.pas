@@ -987,7 +987,7 @@ begin
 {$IFNDEF OPENGL}
     if (amstate <> am_only) and (TGameSession.GameTic <> 0) then
     begin
-      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[displayplayer]);
+      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
       if amstate = am_overlay then
         TAutomapRoutines.AM_Drawer;
     end;
@@ -1035,7 +1035,7 @@ begin
   end;
 
   menuactivestate := menuactive;
-  viewactivestate := viewactive;
+  viewactivestate := TGameSession.viewactive;
   inhelpscreensstate := inhelpscreens;
   TGameSession.OldGameState := Ord(TGameSession.GameState);
   wipegamestate := Ord(TGameSession.GameState);
@@ -1151,7 +1151,7 @@ begin
     if (amstate <> am_only) and (TGameSession.GameTic <> 0) then
     begin
       TRendererDraw.R_FillBackScreen; // draw the pattern into the back screen
-      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[displayplayer]);
+      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
     end;
   end;
   if TGameSession.GameState = GS_LEVEL then
@@ -2192,7 +2192,7 @@ begin
   TGameSession.RespawnParm := M_CheckParm('-respawn') > 0;
   TGameSession.FastParm := M_CheckParm('-fast') > 0;
   devparm := M_CheckParm('-devparm') > 0;
-  wandstart := M_CheckParm('-wandstart') > 0;
+  TGameSession.wandstart := M_CheckParm('-wandstart') > 0;
 
   TStartupConsoleRoutines.SUC_Progress(6);
 
@@ -2701,7 +2701,7 @@ begin
   if (p > 0) and (p < myargc - 1) then
   begin
   // for statistics driver
-    statcopy := pointer(atoi(myargv[p + 1]));
+    TGameSession.statcopy := pointer(atoi(myargv[p + 1]));
     printf('External statistics registered.'#13#10);
   end;
 
