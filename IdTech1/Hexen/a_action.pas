@@ -39,7 +39,7 @@ uses
 
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  THexenActionState = class sealed
+  THexenActionState = class sealed // stile-ok: S05 state of the unit, next to its historic types
   public
     class var
       localQuakeHappening: array[0..MAXPLAYERS - 1] of integer;

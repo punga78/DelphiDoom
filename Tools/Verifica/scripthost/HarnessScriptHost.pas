@@ -1381,7 +1381,11 @@ begin
     begin
       usemultithread := LThreaded = 1;
 {$IFNDEF OPENGL}
-      LOldMode := {$IF DECLARED(videomode)}videomode{$ELSE}TRendererHires.videomode{$IFEND};
+{$IF DECLARED(videomode)}
+      LOldMode := videomode;
+{$ELSE}
+      LOldMode := TRendererHires.videomode;
+{$IFEND}
       try
 {$IF DECLARED(videomode)}
         videomode := vm8bit;
@@ -1495,7 +1499,11 @@ begin
     begin
       usemultithread := LThreaded = 1;
 {$IFNDEF OPENGL}
-      LOldMode := {$IF DECLARED(videomode)}videomode{$ELSE}TRendererHires.videomode{$IFEND};
+{$IF DECLARED(videomode)}
+      LOldMode := videomode;
+{$ELSE}
+      LOldMode := TRendererHires.videomode;
+{$IFEND}
       try
 {$IF DECLARED(videomode)}
         videomode := vm32bit;

@@ -32,7 +32,7 @@ type
 
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TSetupBaseRoutines = class sealed
+  TSetupBaseRoutines = class sealed // stile-ok: S05 the state of the real unit, next to its records
   public
     class var
       bmaporgx: fixed_t;

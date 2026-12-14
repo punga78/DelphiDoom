@@ -69,7 +69,7 @@ type
 
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
-  TMobjListState = class sealed
+  TMobjListState = class sealed // stile-ok: S05 state of the unit, next to its historic types
   public
     class var
       mobjlist: TMobjList;
