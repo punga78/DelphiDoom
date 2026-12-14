@@ -23,6 +23,11 @@ uses
 type
   /// <summary>Writes "nodes", "portals" and "clusters"</summary>
   TAasTreeWriter = class
+  strict private
+    class procedure BeginSection(const AOutput: TMapTextWriter; const AName: AnsiString; const ACount: Integer);
+      static;
+    class procedure AddLine(const AOutput: TMapTextWriter; const AIndex: Integer; const AValues: array of Integer);
+      static;
   public
     class procedure WriteNodes(const AOutput: TMapTextWriter; const AFile: TAasFile); static;
     /// <summary><c>MaxAreaTravelTime</c> is not written: the routing computes it after the load</summary>
@@ -36,14 +41,16 @@ implementation
 uses
   DelphiDoom.MapFile.Aas.Types;
 
-procedure BeginSection(const AOutput: TMapTextWriter; const AName: AnsiString; const ACount: Integer);
+class procedure TAasTreeWriter.BeginSection(const AOutput: TMapTextWriter; const AName: AnsiString;
+  const ACount: Integer);
 begin
   AOutput.Add(AName + ' ');
   AOutput.AddInteger(ACount);
   AOutput.Add(' {'#10);
 end;
 
-procedure AddLine(const AOutput: TMapTextWriter; const AIndex: Integer; const AValues: array of Integer);
+class procedure TAasTreeWriter.AddLine(const AOutput: TMapTextWriter; const AIndex: Integer;
+  const AValues: array of Integer);
 var
   LPosition: Integer;
 begin

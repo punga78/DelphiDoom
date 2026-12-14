@@ -41,6 +41,8 @@ type
     FImport: IBotImport;
     function NodeBudget: Integer;
     procedure Block(var ATrace: TAasTrace; const AStart, AEnd: TVec3; var AEntry: TStackEntry; const AAreaNum: Integer);
+    class function Same(const AFirst, ASecond: TVec3): Boolean; static;
+    class procedure MidPoint(const AStart, AEnd: TVec3; const AFraction: Single; var AMid: TVec3); static;
   public
     constructor Create(const AFile: IAasFile; const AImport: IBotImport);
     function TraceAreas(const AStart, AEnd: TVec3; const AMaxAreas: Integer; out AAreas: TArray<Integer>;
@@ -69,12 +71,12 @@ const
   FRACTION_LOW: Single = 0.001;
   FRACTION_HIGH: Single = 0.999;
 
-function Same(const A, B: TVec3): Boolean;
+class function TAasTracer.Same(const AFirst, ASecond: TVec3): Boolean;
 begin
-  Result := (A[0] = B[0]) and (A[1] = B[1]) and (A[2] = B[2]);
+  Result := (AFirst[0] = ASecond[0]) and (AFirst[1] = ASecond[1]) and (AFirst[2] = ASecond[2]);
 end;
 
-procedure MidPoint(const AStart, AEnd: TVec3; const AFraction: Single; var AMid: TVec3);
+class procedure TAasTracer.MidPoint(const AStart, AEnd: TVec3; const AFraction: Single; var AMid: TVec3);
 var
   LIndex: Integer;
   LDelta: Single;

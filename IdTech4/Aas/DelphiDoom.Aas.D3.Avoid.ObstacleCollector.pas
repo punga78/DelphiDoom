@@ -20,8 +20,8 @@ unit DelphiDoom.Aas.D3.Avoid.ObstacleCollector;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Avoid.Intf,
-  DelphiDoom.Aas.D3.Avoid.ObstacleSet;
+  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Aas.D3.Intf,
+  DelphiDoom.Aas.D3.Avoid.Intf, DelphiDoom.Aas.D3.Avoid.ObstacleSet;
 
 type
   /// <summary>
@@ -32,6 +32,7 @@ type
   TAvoidObstacleCollector = class
   strict private
     FNavigator: IAasNavigator;
+    class function ToVec2(const AVector: TGeoVec3): TIdVec2; static;
   public
     constructor Create(const ANavigator: IAasNavigator);
     /// <summary>
@@ -46,14 +47,14 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Box, DelphiDoom.MapFile.Aas.Types,
+  System.SysUtils, DelphiDoom.Geometry.Box, DelphiDoom.MapFile.Aas.Types,
   DelphiDoom.Aas.D3.Avoid.Types, DelphiDoom.Aas.D3.Avoid.Obstacle;
 
 const
   CBoxEpsilon: Single = 1.0;
   CHalf: Single = 0.5;
 
-function ToVec2(const AVector: TGeoVec3): TIdVec2;
+class function TAvoidObstacleCollector.ToVec2(const AVector: TGeoVec3): TIdVec2;
 begin
   Result := TIdVec2.Create(AVector.X, AVector.Y);
 end;

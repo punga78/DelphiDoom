@@ -25,6 +25,7 @@ type
   TMapBrushReader = class
   strict private
     class procedure SkipObsoleteFlags(const ASource: TIdLexer); static;
+    class function ReadPoint(const ASource: TIdLexer; out APoint: TGeoVec3): Boolean; static;
   public
     /// <summary>
     ///   The brush after its keyword up to its closing brace (idMapBrush::Parse). With
@@ -65,7 +66,7 @@ const
   TEXTURES_PREFIX: AnsiString = 'textures/';
   Q3_TEXTURE_SCALE: Single = 0.03125;
 
-function ReadPoint(const ASource: TIdLexer; out APoint: TGeoVec3): Boolean;
+class function TMapBrushReader.ReadPoint(const ASource: TIdLexer; out APoint: TGeoVec3): Boolean;
 var
   LValues: array[0..2] of Single;
 begin

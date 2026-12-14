@@ -28,6 +28,8 @@ type
   TBspLightGridLoader = class(TInterfacedObject, IBspLightGridLoader)
   strict private
     FLog: IIdLibLog;
+    class function DoubleCeil(const AValue: Double): Double; static;
+    class function DoubleFloor(const AValue: Double): Double; static;
   public
     /// <summary>The log may be nil</summary>
     constructor Create(const ALog: IIdLibLog = nil);
@@ -46,7 +48,7 @@ resourcestring
   SGridMismatch = 'WARNING: light grid mismatch'#10;
 
 /// <summary>ceil of the C library: a double, with the sign of a zero kept</summary>
-function DoubleCeil(const AValue: Double): Double;
+class function TBspLightGridLoader.DoubleCeil(const AValue: Double): Double;
 begin
   Result := Int(AValue);
   if (AValue > 0) and (Result <> AValue) then
@@ -57,7 +59,7 @@ begin
 end;
 
 /// <summary>floor of the C library: a double</summary>
-function DoubleFloor(const AValue: Double): Double;
+class function TBspLightGridLoader.DoubleFloor(const AValue: Double): Double;
 begin
   Result := Int(AValue);
   if (AValue < 0) and (Result <> AValue) then

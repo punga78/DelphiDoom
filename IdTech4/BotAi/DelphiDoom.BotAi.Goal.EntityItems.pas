@@ -36,6 +36,7 @@ type
     function LinkToLevelItem(const AEntity, AModelIndex: Integer; const AInfo: TAasEntityInfo): Boolean;
     procedure AddNewItem(const AEntity, AModelIndex: Integer; const AInfo: TAasEntityInfo);
     procedure RemoveTimedOut;
+    class function SameOrigin(const AFirst, ASecond: TVec3): Boolean; static;
   public
     constructor Create(const AWorld: IBotAasWorld; const AContext: TBotGoalContext);
     /// <summary>BotUpdateEntityItems</summary>
@@ -53,7 +54,7 @@ const
   /// <summary>An entity closer than this to a level item of the same model is that item</summary>
   LINK_DISTANCE = 30;
 
-function SameOrigin(const AFirst, ASecond: TVec3): Boolean;
+class function TBotEntityItemUpdater.SameOrigin(const AFirst, ASecond: TVec3): Boolean;
 begin
   Result := (AFirst[0] = ASecond[0]) and (AFirst[1] = ASecond[1]) and (AFirst[2] = ASecond[2]);
 end;

@@ -189,7 +189,7 @@ begin
   Assert.AreEqual(2, LConfig.NumProjectiles);
   Assert.AreEqual(1, LConfig.Weapons[1].Valid);
   Assert.AreEqual(0, LConfig.Weapons[2].Valid);
-  Assert.AreEqual('Alpha', string(BotFieldText(LConfig.Weapons[1].Name)));
+  Assert.AreEqual('Alpha', string(TBotWeaponTypesRoutines.BotFieldText(LConfig.Weapons[1].Name)));
   Assert.AreEqual(Double(3.0), Double(LConfig.Weapons[1].Recoil[2]));
   Assert.AreEqual(Double(1.5), Double(LConfig.Weapons[3].HorizontalSpread));
   Assert.AreEqual(2, LConfig.Weapons[3].AmmoAmount);
@@ -199,9 +199,9 @@ end;
 procedure TTestBotWeapon.DovrebbeCopiareIlProiettileNellArma;
 begin
   FSystem.Setup;
-  Assert.AreEqual('p_a', string(BotFieldText(FSystem.Config.Weapons[1].Proj.Name)));
+  Assert.AreEqual('p_a', string(TBotWeaponTypesRoutines.BotFieldText(FSystem.Config.Weapons[1].Proj.Name)));
   Assert.AreEqual(5, FSystem.Config.Weapons[1].Proj.Damage);
-  Assert.AreEqual('p_b', string(BotFieldText(FSystem.Config.Weapons[3].Proj.Name)));
+  Assert.AreEqual('p_b', string(TBotWeaponTypesRoutines.BotFieldText(FSystem.Config.Weapons[3].Proj.Name)));
 end;
 
 procedure TTestBotWeapon.DovrebbeScrivereIlModelloDelProiettileSuFlagsEGravity;
@@ -209,7 +209,7 @@ begin
   FSystem.Setup;
   // the model is read at the offset of the weapon structure (88): 8 bytes into the model of the projectile,
   // so its zeros cover flags and gravity, which were read before it
-  Assert.AreEqual('', string(BotFieldText(FSystem.Config.Projectiles[1].Model)));
+  Assert.AreEqual('', string(TBotWeaponTypesRoutines.BotFieldText(FSystem.Config.Projectiles[1].Model)));
   Assert.AreEqual(0, FSystem.Config.Projectiles[1].Flags);
   Assert.AreEqual(Double(0.0), Double(FSystem.Config.Projectiles[1].Gravity));
   Assert.AreEqual(9, FSystem.Config.Projectiles[1].Damage);
@@ -307,7 +307,7 @@ begin
   FSystem.Setup;
   LHandle := FSystem.AllocWeaponState;
   Assert.IsTrue(FSystem.GetWeaponInfo(LHandle, 1, LInfo));
-  Assert.AreEqual('Alpha', string(BotFieldText(LInfo.Name)));
+  Assert.AreEqual('Alpha', string(TBotWeaponTypesRoutines.BotFieldText(LInfo.Name)));
   Assert.AreEqual(5, LInfo.Proj.Damage);
 end;
 

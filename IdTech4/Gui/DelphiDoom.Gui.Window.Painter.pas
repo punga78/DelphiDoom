@@ -21,11 +21,25 @@ unit DelphiDoom.Gui.Window.Painter;
 interface
 
 uses
-  DelphiDoom.Gui.Rectangle, DelphiDoom.Gui.Window;
+  DelphiDoom.Gui.Rectangle, DelphiDoom.Gui.Window, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Gui.Context,
+  DelphiDoom.Gui.DrawContext;
 
 type
   /// <summary>The drawing of a window and of its draw windows (simple windows included)</summary>
   TGuiWindowPainter = class
+  strict private
+    class function SkipShaders(const AContext: TGuiContext): Integer; static;
+    class function CvarBool(const AContext: TGuiContext; const AName: AnsiString): Boolean; static;
+    class function CvarInteger(const AContext: TGuiContext; const AName: AnsiString): Integer; static;
+    class procedure MultiplyMat3(var AMat: TIdMat3; const AOther: TIdMat3); static;
+    class function RotationMat3(const AAngle: Single): TIdMat3; static;
+    class procedure SetupTransforms(const AWindow: TGuiWindow; const ADc: TGuiDrawContext; const AX, AY: Single);
+      static;
+    class procedure DrawShadowedText(const AWindow: TGuiWindow; const ADc: TGuiDrawContext); static;
+    class procedure DrawBorder(const AWindow: TGuiWindow; const ADc: TGuiDrawContext; const ARect: TGuiRectangle);
+      static;
+    class procedure DebugDraw(const AWindow: TGuiWindow; const ADc: TGuiDrawContext); static;
+    class procedure DrawCursor(const AWindow: TGuiWindow; const ADc: TGuiDrawContext); static;
   public
     /// <summary>idWindow::Redraw</summary>
     class procedure Redraw(const AWindow: TGuiWindow; const AX, AY: Single); static;
@@ -43,8 +57,10 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
-  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Gui.Context, DelphiDoom.Gui.DrawContext,
-  DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.Window.Types;
+  DelphiDoom.IdLib.Text.Strings, DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.Window.Types;
+
+resourcestring
+  SDebugOverflow = 'the debug text of the windows does not fit its buffer of 16384 characters';
 
 const
   // static char buff[16384] of idWindow::DebugDraw
@@ -102,7 +118,8 @@ begin
     LDigits := '-' + LDigits;
   Result := LDigits;
 end;
-function SkipShaders(const AContext: TGuiContext): Integer;
+
+class function TGuiWindowPainter.SkipShaders(const AContext: TGuiContext): Integer;
 begin
   if Assigned(AContext.Cvars) then
     Result := AContext.Cvars.GetInteger('r_skipGuiShaders')
@@ -110,12 +127,12 @@ begin
     Result := 0;
 end;
 
-function CvarBool(const AContext: TGuiContext; const AName: AnsiString): Boolean;
+class function TGuiWindowPainter.CvarBool(const AContext: TGuiContext; const AName: AnsiString): Boolean;
 begin
   Result := Assigned(AContext.Cvars) and AContext.Cvars.GetBool(AName);
 end;
 
-function CvarInteger(const AContext: TGuiContext; const AName: AnsiString): Integer;
+class function TGuiWindowPainter.CvarInteger(const AContext: TGuiContext; const AName: AnsiString): Integer;
 begin
   if Assigned(AContext.Cvars) then
     Result := AContext.Cvars.GetInteger(AName)
@@ -124,7 +141,7 @@ begin
 end;
 
 // idMat3 *= idMat3 with every step a float
-procedure MultiplyMat3(var AMat: TIdMat3; const AOther: TIdMat3);
+class procedure TGuiWindowPainter.MultiplyMat3(var AMat: TIdMat3; const AOther: TIdMat3);
 var
   LResult: TIdMat3;
   LRow, LColumn: Integer;
@@ -143,7 +160,7 @@ begin
 end;
 
 // idRotation::ToMat3 for an axis of (0, 0, 1)
-function RotationMat3(const AAngle: Single): TIdMat3;
+class function TGuiWindowPainter.RotationMat3(const AAngle: Single): TIdMat3;
 var
   LFactor, LHalf, LSin, LCos, LX, LY, LZ, LW, LX2, LY2, LZ2, LXX, LXY, LXZ, LYY, LYZ, LZZ, LWX, LWY, LWZ, LSum: Single;
 begin
@@ -183,7 +200,8 @@ begin
   Result.Rows[2].Z := 1.0 - LSum;
 end;
 
-procedure SetupTransforms(const AWindow: TGuiWindow; const ADc: TGuiDrawContext; const AX, AY: Single);
+class procedure TGuiWindowPainter.SetupTransforms(const AWindow: TGuiWindow; const ADc: TGuiDrawContext; const AX,
+  AY: Single);
 var
   LTrans, LShear: TIdMat3;
   LOrigin: TIdVec3;
@@ -205,7 +223,7 @@ begin
     ADc.SetTransformInfo(LOrigin, LTrans);
 end;
 
-procedure DrawShadowedText(const AWindow: TGuiWindow; const ADc: TGuiDrawContext);
+class procedure TGuiWindowPainter.DrawShadowedText(const AWindow: TGuiWindow; const ADc: TGuiDrawContext);
 var
   LShadow: TGuiRectangle;
   LWrap: Boolean;
@@ -276,7 +294,8 @@ begin
   end;
 end;
 
-procedure DrawBorder(const AWindow: TGuiWindow; const ADc: TGuiDrawContext; const ARect: TGuiRectangle);
+class procedure TGuiWindowPainter.DrawBorder(const AWindow: TGuiWindow; const ADc: TGuiDrawContext;
+  const ARect: TGuiRectangle);
 begin
   if ((AWindow.Flags and WIN_BORDER) <> 0) and (AWindow.BorderSize <> 0.0) and
     (AWindow.BorderColor.Value.W <> 0.0) then
@@ -284,7 +303,7 @@ begin
 end;
 
 // idWindow::DebugDraw
-procedure DebugDraw(const AWindow: TGuiWindow; const ADc: TGuiDrawContext);
+class procedure TGuiWindowPainter.DebugDraw(const AWindow: TGuiWindow; const ADc: TGuiDrawContext);
 var
   LContext: TGuiContext;
   LRect, LDrawRect, LClientRect: TGuiRectangle;
@@ -317,14 +336,14 @@ begin
       AnsiString(Format('Cursor: %s : %s'#10, [TGuiWindowPainter.FormatFixed(LContext.CursorX, 1),
       TGuiWindowPainter.FormatFixed(LContext.CursorY, 1)]));
     if Length(LContext.DebugBuffer) >= DEBUG_BUFFER_SIZE then
-      raise EGuiDrawException.Create('the debug text of the windows does not fit its buffer of 16384 characters');
+      raise EGuiDrawException.Create(SDebugOverflow);
     ADc.DrawText(LContext.DebugBuffer, AWindow.TextScale.Value, AWindow.TextAlign, AWindow.ForeColor.Value,
       AWindow.TextRect, True);
   end;
   ADc.EnableClipping(True);
 end;
 
-procedure DrawCursor(const AWindow: TGuiWindow; const ADc: TGuiDrawContext);
+class procedure TGuiWindowPainter.DrawCursor(const AWindow: TGuiWindow; const ADc: TGuiDrawContext);
 var
   LContext: TGuiContext;
   LDesktop: TGuiWindow;

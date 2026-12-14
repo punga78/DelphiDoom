@@ -81,12 +81,16 @@ type
     Proj: TBotProjectileInfo;
   end;
 
-/// <summary>A text of a C structure: the characters up to the first zero</summary>
-function BotFieldText(const AField: array of AnsiChar): AnsiString;
+  /// <summary>The texts of the C structures of the weapon configuration</summary>
+  TBotWeaponTypesRoutines = class sealed
+  public
+    /// <summary>A text of a C structure: the characters up to the first zero</summary>
+    class function BotFieldText(const AField: array of AnsiChar): AnsiString; static;
+  end;
 
 implementation
 
-function BotFieldText(const AField: array of AnsiChar): AnsiString;
+class function TBotWeaponTypesRoutines.BotFieldText(const AField: array of AnsiChar): AnsiString;
 var
   LLength: Integer;
 begin

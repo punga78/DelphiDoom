@@ -31,6 +31,8 @@ type
   strict private
     FTables: IGuiTables;
     FLog: IIdLibLog;
+    class function FloatToInt(const AValue: Single): Integer; static;
+    class function BoolToFloat(const AValue: Boolean): Single; static;
   public
     constructor Create(const ATables: IGuiTables; const ALog: IIdLibLog);
     procedure Evaluate(const AStore: TGuiExpressionStore; const ATime: Integer; var ARegisters: TGuiRegisters;
@@ -44,7 +46,10 @@ uses
   DelphiDoom.Gui.WinVar.Bool, DelphiDoom.Gui.WinVar.Float, DelphiDoom.Gui.WinVar.Int, DelphiDoom.Gui.WinVar.Vec4,
   DelphiDoom.Gui.Window.Types;
 
-function FloatToInt(const AValue: Single): Integer;
+resourcestring
+  SBadOpcode = 'R_EvaluateExpression: bad opcode';
+
+class function TGuiExpressionEvaluator.FloatToInt(const AValue: Single): Integer;
 begin
   // what cvttss2si gives for a value that does not fit
   if (AValue <> AValue) or (AValue >= 2147483648.0) or (AValue < -2147483648.0) then
@@ -53,7 +58,7 @@ begin
     Result := Trunc(AValue);
 end;
 
-function BoolToFloat(const AValue: Boolean): Single;
+class function TGuiExpressionEvaluator.BoolToFloat(const AValue: Boolean): Single;
 begin
   if AValue then
     Result := 1.0
@@ -168,7 +173,7 @@ begin
         else
           ARegisters[LOp.C] := 0;
     else
-      raise EGuiWindowException.Create('R_EvaluateExpression: bad opcode');
+      raise EGuiWindowException.Create(SBadOpcode);
     end;
   end;
 end;

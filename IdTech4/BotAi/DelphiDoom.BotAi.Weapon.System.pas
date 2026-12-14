@@ -129,7 +129,7 @@ begin
   // initialize item weight index
   SetLength(Result, FConfig.NumWeapons);
   for LIndex := 0 to FConfig.NumWeapons - 1 do
-    Result[LIndex] := AWeights.FindFuzzyWeight(BotFieldText(FConfig.Weapons[LIndex].Name));
+    Result[LIndex] := AWeights.FindFuzzyWeight(TBotWeaponTypesRoutines.BotFieldText(FConfig.Weapons[LIndex].Name));
 end;
 
 procedure TBotWeaponSystem.FreeWeaponWeights(const AHandle: Integer);

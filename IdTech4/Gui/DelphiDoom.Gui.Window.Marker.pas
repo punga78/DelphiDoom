@@ -49,6 +49,8 @@ type
     FStopTime: Integer;
     procedure Point(const AX, AY: Integer; var AImage: TArray<Cardinal>; const AColor: Cardinal);
     procedure Line(AX1, AY1, AX2, AY2: Integer; var AImage: TArray<Cardinal>; const AColor: Cardinal);
+    class function BaseName(const AName: AnsiString): AnsiString; static;
+    class function TimeText(const ATime: Integer): AnsiString; static;
   protected
     function ParseInternalVar(const AName: AnsiString; const ASource: TIdParser): Boolean; override;
   public
@@ -73,6 +75,9 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Text.Strings,
   DelphiDoom.Scanner.IdCNumbers, DelphiDoom.Gui.Window.Types, DelphiDoom.Gui.DrawContext;
+
+resourcestring
+  SStatEntries = 'the log of the statistics has %d entries';
 
 const
   HEALTH_MAX = 100;
@@ -125,7 +130,7 @@ begin
 end;
 
 // idStr::StripPath and StripFileExtension
-function BaseName(const AName: AnsiString): AnsiString;
+class function TGuiMarkerWindow.BaseName(const AName: AnsiString): AnsiString;
 var
   LIndex: Integer;
 begin
@@ -144,7 +149,7 @@ begin
     end;
 end;
 
-function TimeText(const ATime: Integer): AnsiString;
+class function TGuiMarkerWindow.TimeText(const ATime: Integer): AnsiString;
 begin
   Result := AnsiString(Format('%.2d:%.2d', [ATime div 60 div 60, (ATime div 60) mod 60]));
 end;
@@ -427,7 +432,7 @@ begin
     if Length(LFile.Data) >= 4 then
       Move(LFile.Data[0], FNumStats, 4);
     if (FNumStats < 0) or (FNumStats > MAX_LOGGED_STATS) or (Length(LFile.Data) < 4 + FNumStats * 16) then
-      raise EGuiWindowException.CreateFmt('the log of the statistics has %d entries', [FNumStats]);
+      raise EGuiWindowException.CreateFmt(SStatEntries, [FNumStats]);
     SetLength(LStats, FNumStats);
     if FNumStats > 0 then
       Move(LFile.Data[4], LStats[0], FNumStats * 16);
@@ -443,6 +448,7 @@ begin
         LStats[LIndex].Combat := 0;
     end;
   end;
+  // stile-ok: S14 Assigned() non vale per il risultato di una funzione
   if (FNumStats > 1) and (GetBackground <> nil) then
   begin
     if Assigned(Context.FileLister) then

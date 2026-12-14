@@ -11,7 +11,8 @@ unit DelphiDoom.MapFile.Proc.Validator;
 interface
 
 uses
-  DelphiDoom.MapFile.Proc.ProcFile;
+  DelphiDoom.MapFile.Proc.ProcFile, System.Generics.Collections, DelphiDoom.MapFile.Proc.Surface,
+  DelphiDoom.MapFile.Proc.ShadowModel;
 
 type
   /// <summary>
@@ -22,6 +23,12 @@ type
   ///   all, when the model is drawn)
   /// </summary>
   TProcFileValidator = class
+  strict private
+    class procedure CheckSurface(const AModelName: string; const ASurfaceIndex: Integer; const ASurface: TProcSurface;
+      const AProblems: TList<string>); static;
+    class procedure CheckShadowModel(const AModel: TProcShadowModel; const AProblems: TList<string>); static;
+    class procedure CheckNode(const AFile: TProcFile; const ANodeIndex, AChild: Integer;
+      const AProblems: TList<string>); static;
   public
     /// <summary>One line of text for every problem; empty when the file is coherent</summary>
     class function Check(const AFile: TProcFile): TArray<string>; static;
@@ -30,8 +37,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model,
-  DelphiDoom.MapFile.Proc.Surface, DelphiDoom.MapFile.Proc.ShadowModel, DelphiDoom.MapFile.Proc.Portal;
+  System.SysUtils, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model, DelphiDoom.MapFile.Proc.Portal;
 
 resourcestring
   SIndexOutOfRange = 'model "%s", surface %d: index %d is not in 0..%d';
@@ -42,8 +48,8 @@ resourcestring
   SPortalPoints = 'portal %d has %d points, at least 3 are needed';
   SNodeChild = 'node %d: child %d is not a node (1..%d) nor an area (0..%d)';
 
-procedure CheckSurface(const AModelName: string; const ASurfaceIndex: Integer; const ASurface: TProcSurface;
-  const AProblems: TList<string>);
+class procedure TProcFileValidator.CheckSurface(const AModelName: string; const ASurfaceIndex: Integer;
+  const ASurface: TProcSurface; const AProblems: TList<string>);
 var
   LIndex: Integer;
 begin
@@ -55,7 +61,7 @@ begin
         ASurface.NumVertices - 1]));
 end;
 
-procedure CheckShadowModel(const AModel: TProcShadowModel; const AProblems: TList<string>);
+class procedure TProcFileValidator.CheckShadowModel(const AModel: TProcShadowModel; const AProblems: TList<string>);
 var
   LIndex, LNumIndexes: Integer;
   LName: string;
@@ -74,7 +80,8 @@ begin
       LNumIndexes]));
 end;
 
-procedure CheckNode(const AFile: TProcFile; const ANodeIndex, AChild: Integer; const AProblems: TList<string>);
+class procedure TProcFileValidator.CheckNode(const AFile: TProcFile; const ANodeIndex, AChild: Integer;
+  const AProblems: TList<string>);
 var
   LValid: Boolean;
 begin

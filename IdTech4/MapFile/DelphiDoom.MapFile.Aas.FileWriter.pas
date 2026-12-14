@@ -18,7 +18,8 @@ unit DelphiDoom.MapFile.Aas.FileWriter;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Intf;
+  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Aas.AasFile, DelphiDoom.MapFile.Aas.Intf,
+  DelphiDoom.MapFile.TextWriter;
 
 type
   /// <summary>
@@ -32,6 +33,7 @@ type
   strict private
     FFileSystem: IIdLibFileSystem;
     FLog: IIdLibLog;
+    class procedure WriteContent(const AOutput: TMapTextWriter; const AFile: TAasFile; const ACrc: Cardinal); static;
   public
     /// <summary>The file system is needed by Write (not by ToText); the log may be nil</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog = nil);
@@ -42,9 +44,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MapFile.TextWriter, DelphiDoom.MapFile.Aas.Types,
-  DelphiDoom.MapFile.Aas.SettingsWriter, DelphiDoom.MapFile.Aas.GeometryWriter,
-  DelphiDoom.MapFile.Aas.AreaWriter, DelphiDoom.MapFile.Aas.TreeWriter;
+  System.SysUtils, DelphiDoom.MapFile.Aas.Types, DelphiDoom.MapFile.Aas.SettingsWriter,
+  DelphiDoom.MapFile.Aas.GeometryWriter, DelphiDoom.MapFile.Aas.AreaWriter, DelphiDoom.MapFile.Aas.TreeWriter;
 
 resourcestring
   SWriteAas = '[Write AAS]'#10;
@@ -52,7 +53,7 @@ resourcestring
   SDone = 'done.'#10;
   SCouldNotOpen = 'Error opening %s';
 
-procedure WriteContent(const AOutput: TMapTextWriter; const AFile: TAasFile; const ACrc: Cardinal);
+class procedure TAasFileWriter.WriteContent(const AOutput: TMapTextWriter; const AFile: TAasFile; const ACrc: Cardinal);
 begin
   AOutput.Add(AAS_FILEID + ' "' + AAS_FILEVERSION + '"'#10#10);
   AOutput.Add(AnsiString(UIntToStr(ACrc)) + #10#10);

@@ -26,6 +26,8 @@ uses
 type
   /// <summary>Reads the .dat files of a font and finds the material of each glyph</summary>
   TGuiDoomFontLoader = class
+  strict private
+    class procedure Warn(const ALog: IIdLibLog; const AText: string); static;
   public
     /// <summary>
     ///   RegisterFont: <c>AFontName</c> is the folder of the font (<c>fonts/english/bank</c>). False if a size
@@ -50,7 +52,7 @@ const
   FONT_POINT_SIZES: array[0..2] of Integer = (12, 24, 48);
   SHADER_NAME_SKIP = 6;
 
-procedure Warn(const ALog: IIdLibLog; const AText: string);
+class procedure TGuiDoomFontLoader.Warn(const ALog: IIdLibLog; const AText: string);
 begin
   if Assigned(ALog) then
     ALog.Warning(AText);

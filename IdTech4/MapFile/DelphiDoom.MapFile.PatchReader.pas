@@ -23,6 +23,9 @@ uses
 type
   /// <summary>Reads the text after "{ patchDef2" or "{ patchDef3"</summary>
   TMapPatchReader = class
+  strict private
+    class function HeaderToInteger(const AValue: Single; const ASource: TIdLexer): Integer; static;
+    class function ClampToInteger(const AValue: Single): Integer; static;
   public
     /// <summary>
     ///   The patch after its keyword up to its closing brace (idMapPatch::Parse). The points
@@ -58,7 +61,7 @@ const
   TEXTURES_PREFIX: AnsiString = 'textures/';
 
 // the C conversion of a float to int truncates; the values the original cannot hold are errors here
-function HeaderToInteger(const AValue: Single; const ASource: TIdLexer): Integer;
+class function TMapPatchReader.HeaderToInteger(const AValue: Single; const ASource: TIdLexer): Integer;
 begin
   if not (AValue > -1.0) or (AValue > MAX_PATCH_VERTICES) then
     TMapParseFailure.Fail(ASource, SPatchSize, []);
@@ -66,7 +69,7 @@ begin
 end;
 
 // the subdivisions are any integer; a value that does not fit (or not a number) is clamped (C: undefined)
-function ClampToInteger(const AValue: Single): Integer;
+class function TMapPatchReader.ClampToInteger(const AValue: Single): Integer;
 begin
   if not (AValue = AValue) then
     Exit(0);
