@@ -15,6 +15,13 @@ uses
 
 procedure gld_InitAutomap;
 
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlAutomapRoutines = class sealed
+  public
+    class procedure gld_InitAutomap; static;
+  end;
+
 implementation
 
 uses
@@ -23,6 +30,11 @@ uses
 procedure gld_InitAutomap;
 begin
   ShimEvent('gld_InitAutomap');
+end;
+
+class procedure TGlAutomapRoutines.gld_InitAutomap;
+begin
+  gl_automap.gld_InitAutomap;
 end;
 
 end.

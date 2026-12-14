@@ -93,7 +93,7 @@ begin
     gld_LightmapDone;
     gld_ClipperDone;
     TGlAmbientRoutines.gld_AmbientDone;
-    gld_ShutDownAutomap;
+    TGlAutomapRoutines.gld_ShutDownAutomap;
   end;
 end;
 

@@ -638,7 +638,7 @@ begin
 {$ELSE}
   clight := precal8_tolong[ibetween(lightlevel, 0, 255)];
 
-  gld_AddAutomapTriangle(
+  TGlAutomapRoutines.gld_AddAutomapTriangle(
     v1.x, v1.y, du0, dv0,
     v2.x, v2.y, du1, dv1,
     v3.x, v3.y, du2, dv2,

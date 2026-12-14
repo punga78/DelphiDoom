@@ -137,7 +137,7 @@ begin
       gl_uselightmaps := false;
     end;
   end;
-  gld_InitAutomap;
+  TGlAutomapRoutines.gld_InitAutomap;
 end;
 
 procedure TEngineGlInitializer.InitLightTable;
