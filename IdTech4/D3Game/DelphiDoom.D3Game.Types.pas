@@ -35,6 +35,8 @@ const
   D3_MAX_GENTITIES = 1 shl D3_GENTITYNUM_BITS;
   /// <summary>ENTITYNUM_NONE: the number of an entity that is not registered</summary>
   D3_ENTITYNUM_NONE = D3_MAX_GENTITIES - 1;
+  /// <summary>INVALID_JOINT: no joint</summary>
+  D3_INVALID_JOINT = -1;
   /// <summary>ENTITYNUM_WORLD: the number of the worldspawn</summary>
   D3_ENTITYNUM_WORLD = D3_MAX_GENTITIES - 2;
   /// <summary>ENTITYNUM_MAX_NORMAL: the first number that the table does not give to an entity by itself</summary>

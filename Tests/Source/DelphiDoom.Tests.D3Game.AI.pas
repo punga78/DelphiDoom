@@ -51,7 +51,7 @@ type
     [Test]
     procedure DovrebbeRifiutareUnTipoDiOggettoSconosciuto;
     [Test]
-    procedure DovrebbeAvvisareCheTestaEAllegatiNonNascono;
+    procedure DovrebbeAvvisareSeTestaEAllegatiNonPossonoNascere;
     [Test]
     procedure DovrebbeDareSaluteUnoSeManca;
     [Test]
@@ -293,10 +293,12 @@ begin
     end);
 end;
 
-procedure TTestD3GameAI.DovrebbeAvvisareCheTestaEAllegatiNonNascono;
+procedure TTestD3GameAI.DovrebbeAvvisareSeTestaEAllegatiNonPossonoNascere;
 begin
-  Assert.IsTrue(FLog.Entries.Text.Contains('heads (''def_head'') are not spawned'), FLog.Entries.Text);
-  Assert.IsTrue(FLog.Entries.Text.Contains('attachments (''def_attach'') are not spawned'), FLog.Entries.Text);
+  // ai4 has no model (so no head joint) and names an attachment with no entityDef
+  Assert.IsTrue(FLog.Entries.Text.Contains('Joint '''' not found for ''head_joint'' on ''ai4'''), FLog.Entries.Text);
+  Assert.IsTrue(FLog.Entries.Text.Contains('Couldn''t spawn ''some_item'' to attach to entity ''ai4'''),
+    FLog.Entries.Text);
   Assert.IsNull(FComposition.Game.FindEntity('ai4_head'));
 end;
 

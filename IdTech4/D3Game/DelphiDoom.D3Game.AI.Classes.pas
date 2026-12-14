@@ -27,12 +27,12 @@ uses
 
 type
   /// <summary>
-  ///   Declares <c>idActor</c> and <c>idAI</c>, which are not in <c>TD3WorldClasses</c> (the numbers of the types of
+  ///   Declares <c>idAFAttachment</c>, <c>idActor</c> and <c>idAI</c>, which are not in <c>TD3WorldClasses</c> (the numbers of the types of
   ///   the golden files stay): call it after <c>TD3AnimatedClasses.Declare</c> and before <c>TD3ClassSystem.Init</c>.
   /// </summary>
   TD3AIClasses = class sealed
   public
-    /// <summary>The two classes with their events, spawn functions and factories</summary>
+    /// <summary>The three classes with their events, spawn functions and factories</summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents; const AGame: TD3GameLocal;
       const AAnimation: ID3Animation); static;
   end;
@@ -40,11 +40,14 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.AI;
+  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor,
+  DelphiDoom.D3Game.AI;
 
 const
   SGibbableClass = 'idAFEntity_Gibbable';
   SActorClass = 'idActor';
+  SAnimatedEntityClass = 'idAnimatedEntity';
+  SAttachmentClass = 'idAFAttachment';
   SAIClass = 'idAI';
 
 class procedure TD3AIClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
@@ -55,6 +58,11 @@ var
 begin
   LGame := AGame;
   LAnimation := AAnimation;
+  AClasses.Declare(SAttachmentClass, SAnimatedEntityClass,
+    function: TD3Class
+    begin
+      Result := TD3AFAttachment.Create(LGame, LGame, LAnimation);
+    end, TD3Entity.SpawnClass);
   AClasses.Declare(SActorClass, SGibbableClass,
     function: TD3Class
     begin
