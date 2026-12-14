@@ -21,6 +21,7 @@ type
   TInfoMobjAliases = class sealed
   strict private
     FEntries: TList<string>;
+    class function NormalizeAlias(const AText: string): string; static;
   public
     constructor Create;
     destructor Destroy; override;
@@ -45,7 +46,7 @@ uses
 const
   DehActorPrefix = 'DEH_ACTOR_';
 
-function NormalizeAlias(const AText: string): string;
+class function TInfoMobjAliases.NormalizeAlias(const AText: string): string;
 begin
   Result := TScannerStrings.UpperAscii(AText.Replace(' ', ''));
 end;
