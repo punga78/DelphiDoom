@@ -431,3 +431,19 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Non portati**: la figura articolata (`idAF`, `idPhysics_AF`: ragdoll, `PutToRest`, `init_velocity`, `keepRunningPhysics`, `setConstraintPosition`), gib e modello dello scheletro, combat model, `launchMissiles`, il trasformato del giunto del suono, skin di default, renderer; nei frame command le funzioni degli oggetti di script, `skin`, `fx`, `recordDemo`, `aviGame`. `idAFEntity_Base::LoadAF` che fallisce nel C++ e' un errore: qui senza la chiave resta un errore, con la chiave e' un avviso. La chiamata di funzione di un frame command usa un thread nuovo ogni volta (il C++ ne riusa uno: cambiano i numeri dei thread).
 - **Licenza**: tutte le unit nuove derivano da Doom 3 (GPL v3 o successiva con gli Additional Terms) salvo `Animation.Intf`, `DeclModelDef.Intf`, `ModelDefParsers.Intf`, `ModelFileSource`, `AnimatorSink` e i test (GPL v2 o successiva).
 - **Parita': nessuna** (nessun harness; attesi ricavati a mano). Test `D3Game.Animated` (progetto `Tests.D3Host`), sul cubo md5 di `Tests\Data\Models\md5`. **Golden**: le righe di `Tests\Data` non devono cambiare (classi fuori da `WorldClasses`); nella corsa di `mars_city1` cambiano entita', classi mancanti, avvisi, durata e, per i suoni dei frame command e i cicli casuali, la sequenza casuale.
+
+**Ondata 41**: `idActor` e `idAI`, **solo stato allo spawn e attivazione** (`TD3Actor`, `TD3AI`, dichiarate da `TD3AIClasses` nel composition root, non in `WorldClasses` ne' nel rig delle mappe).
+
+| C++ | Pascal |
+|---|---|
+| `idActor::Spawn` (chiavi `rank`, `team`, `offsetModel`, `use_combat_bbox`, `fov`, `pain_*`, `sound_bone`, `finalBoss`), `FinishSetup`, `Hide`, `Show` | `TD3Actor` (`Actor`) |
+| `idAI::Spawn` (squadra predefinita 1, `num_cinematics`, `noDamage`, contenuti, sollevamento di `CM_CLIP_EPSILON`, nascosta con `hide`/`teleport`/`trigger_anim`/cinematiche, salute minima 1, `snd_ambient`, il tempo di `SetChatSound`), `Think`, `Hide`, `Show`, `Activate` | `TD3AI` (`AI`) |
+| `idScriptObject::SetType` | `ID3ScriptObjects` (`Intf`), implementata da `TD3ScriptBridge`; nil in `TD3GameServices` = nessun oggetto |
+
+- **Oggetto di script**: i soli dati, azzerati. Il costruttore (`init`), il thread dell'attore e `destroy` **non girano** (servono `idAnimState` e gli eventi di `idActor`/`idAI`); un tipo che manca e' `gameLocal.Error`, come nel C++. Le entita' non attori con `scriptobject` restano senza oggetto.
+- **Non si generano** (un avviso per tipo): la testa (`def_head`, `idAFAttachment`) e gli allegati (`def_attach`), che nel C++ si legano a un giunto. Il proiettile di `def_projectile` non viene preparato.
+- **Cinematiche non giocate**: `Activate` di una AI con `num_cinematics` avvisa e basta (senza la durata delle animazioni la catena dei bersagli partirebbe molto prima): resta nascosta e **non attiva i bersagli**.
+- **Sequenza casuale**: non coincide col C++: non si fanno le ricerche di `ik_pose`, `blink`, `def_head` (ognuna estrae un numero), ne' `CheckBlink` e il chiacchiericcio di `Think`; `SetChatSound` estrae come nell'originale.
+- **Non portati**: percezione, AAS e movimento (`idPhysics_Monster`: la fisica e' quella statica), combattimento, dolore e morte, IK, occhi, `talk_state`, eventi di `idActor`/`idAI` (restano neutri), `Save`/`Restore`.
+- **Parita': nessuna** (attesi ricavati a mano). Test `D3Game.AI` (progetto `Tests.D3Host`), compilati e non eseguiti. **Golden**: nessuna riga deve cambiare.
+- **Effetto atteso in `mars_city1`** (non provato): 52 entita' `idAI` in piu' (49 con `scriptobject` `character`, 3 `char_sentry`), con clip model e modelli md5 caricati allo spawn (caricamento piu' lungo, avvisi nuovi dei modelli); classi non portate 16 -> 15; lo script di mappa non nomina nessuna di queste entita'.

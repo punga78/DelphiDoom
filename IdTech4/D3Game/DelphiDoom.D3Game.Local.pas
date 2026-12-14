@@ -54,6 +54,8 @@ type
     ScriptFunctions: ID3ScriptFunctions;
     /// <summary>The thread that runs an event handler (return values, <c>waitFor</c>); may be nil</summary>
     ScriptThreads: ID3ScriptThreads;
+    /// <summary>The script objects of the entities; may be nil (no entity then has one)</summary>
+    ScriptObjects: ID3ScriptObjects;
     /// <summary>
     ///   gameLocal.clip (not owned; built on the collision manager by the composition root and initialised with the
     ///   world by the caller); nil for a game with no clipping. The game becomes its <c>ID3ClipEntities</c>.
@@ -256,6 +258,8 @@ type
     function GetSpawnFunctions: ID3SpawnFunctions;
     /// <summary>The thread that runs an event handler; may be nil</summary>
     function GetScriptThreads: ID3ScriptThreads;
+    /// <summary>The script objects of the entities; may be nil</summary>
+    function GetScriptObjects: ID3ScriptObjects;
     /// <summary>declManager->FindSound; may be nil</summary>
     function GetSoundShaders: ID3SoundShaders;
     /// <summary>gameLocal.isMultiplayer</summary>
@@ -636,6 +640,11 @@ end;
 function TD3GameLocal.IsMultiplayer: Boolean;
 begin
   Result := Assigned(FServices.Settings) and FServices.Settings.GetIsMultiplayer;
+end;
+
+function TD3GameLocal.GetScriptObjects: ID3ScriptObjects;
+begin
+  Result := FServices.ScriptObjects;
 end;
 
 function TD3GameLocal.GetScriptThreads: ID3ScriptThreads;

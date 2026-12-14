@@ -36,7 +36,7 @@ type
   ///   with the same names and superclasses and gives them the handlers of their <c>EVENT</c> lines).</para>
   /// </summary>
   TD3ScriptBridge = class(TObject, IInterface, ID3ScriptNames, ID3EntityObserver, ID3SpawnFunctions, ID3MapSteps,
-    ID3EventCanceller, ID3EventPoster, ID3EventQueue, ID3ScriptFunctions, ID3ScriptThreads)
+    ID3EventCanceller, ID3EventPoster, ID3EventQueue, ID3ScriptObjects, ID3ScriptFunctions, ID3ScriptThreads)
   strict private
     FMachine: TDoomScriptMachine;
     FGame: TD3GameLocal;
@@ -102,6 +102,9 @@ type
       const AArgs: array of TDoomScriptEventArg);
     /// <summary>idClass::CancelEvents( ev )</summary>
     procedure CancelEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef);
+    { ID3ScriptObjects }
+    /// <summary>idScriptObject::SetType on the object of the entity in the table of the machine</summary>
+    function SetType(const AEntityNumber: Integer; const ATypeName: AnsiString): Boolean;
     { ID3ScriptFunctions }
     /// <summary>Whether the program has a function of that name</summary>
     function HasFunction(const AName: AnsiString): Boolean;
@@ -125,7 +128,8 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Defs, DelphiDoom.DoomScript.Thread, DelphiDoom.D3Game.Entity;
+  DelphiDoom.DoomScript.Defs, DelphiDoom.DoomScript.ScriptObject, DelphiDoom.DoomScript.Thread,
+  DelphiDoom.D3Game.Entity;
 
 constructor TD3ScriptBridge.Create(const AMachine: TDoomScriptMachine);
 begin
@@ -343,6 +347,14 @@ var
 begin
   if FTargetByObject.TryGetValue(AObject, LTarget) then
     FMachine.Queue.CancelEvents(LTarget, AEvent);
+end;
+
+function TD3ScriptBridge.SetType(const AEntityNumber: Integer; const ATypeName: AnsiString): Boolean;
+var
+  LObject: TDoomScriptObject;
+begin
+  LObject := FMachine.Entities.ObjectOf(AEntityNumber);
+  Result := Assigned(LObject) and LObject.SetType(ATypeName);
 end;
 
 function TD3ScriptBridge.HasFunction(const AName: AnsiString): Boolean;

@@ -81,6 +81,8 @@ type
     function GetSpawnFunctions: ID3SpawnFunctions;
     /// <summary>The thread that runs an event handler; may be nil</summary>
     function GetScriptThreads: ID3ScriptThreads;
+    /// <summary>The script objects of the entities; may be nil</summary>
+    function GetScriptObjects: ID3ScriptObjects;
     /// <summary>gameLocal.clip; nil for a game with no clipping (the entities then have no clip models)</summary>
     function GetClip: TD3Clip;
     /// <summary>idGameLocal::GetLocalPlayer: the player of the entity number 0 (nil before it is spawned)</summary>

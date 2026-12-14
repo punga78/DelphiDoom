@@ -111,7 +111,8 @@ uses
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
-  DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes;
+  DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes,
+  DelphiDoom.D3Game.AI.Classes;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -244,6 +245,7 @@ begin
   LServices.EventQueue := FBridge;
   LServices.ScriptFunctions := FBridge;
   LServices.ScriptThreads := FBridge;
+  LServices.ScriptObjects := FBridge;
   LServices.Clip := FClip;
   LServices.LevelScripts := TD3LevelScripts.Create(AFiles, FMachine.ScriptProgram);
   LServices.WorldCVars := LWorldCVars;
@@ -286,6 +288,7 @@ begin
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3CameraClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, AFiles);
   TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation);
+  TD3AIClasses.Declare(FClasses, FEvents, FGame, FAnimation);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;

@@ -60,6 +60,8 @@ const
   D3_SND_CHANNEL_BODY = 3;
   D3_SND_CHANNEL_BODY2 = 4;
   D3_SND_CHANNEL_ITEM = 7;
+  // SND_CHANNEL_AMBIENT: the game's own, not for the scripts
+  D3_SND_CHANNEL_AMBIENT = 12;
 
   /// <summary>MAX_ENTITY_SHADER_PARMS: the number of the shader parameters of a render entity</summary>
   D3_MAX_SHADER_PARMS = 12;
