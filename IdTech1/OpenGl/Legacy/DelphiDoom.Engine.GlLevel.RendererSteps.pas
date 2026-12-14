@@ -126,7 +126,7 @@ end;
 
 procedure TEngineGlLevelRendererSteps.LoadVertexes(ALump: Integer);
 begin
-  P_GLLoadVertexes(ALump, glmapnum + Ord(ML_GL_VERTS));
+  TGlSetupRoutines.P_GLLoadVertexes(ALump, glmapnum + Ord(ML_GL_VERTS));
 end;
 
 procedure TEngineGlLevelRendererSteps.CompleteSectors;
@@ -145,7 +145,7 @@ begin
     if LSeg.miniseg then
       LSeg.length := 0
     else
-      LSeg.length := GetDistance(LSeg.v2.x - LSeg.v1.x, LSeg.v2.y - LSeg.v1.y);
+      LSeg.length := TGlSetupRoutines.GetDistance(LSeg.v2.x - LSeg.v1.x, LSeg.v2.y - LSeg.v1.y);
     Inc(LSeg);
   end;
 end;
@@ -162,14 +162,14 @@ begin
   LGlMapName := FLumps.NameOf(glmapnum);
   printf(' GL nodes v%d found (%s)'#13#10, [glnodesver, LGlMapName]);
   if glnodesver >= 3 then
-    P_LoadSubsectorsV3V5(glmapnum + Ord(ML_GL_SSECT))
+    TGlSetupRoutines.P_LoadSubsectorsV3V5(glmapnum + Ord(ML_GL_SSECT))
   else
     FMap.LoadSubsectors(glmapnum + Ord(ML_GL_SSECT));
   if glnodesver >= 4 then
-    P_LoadNodesV4V5(glmapnum + Ord(ML_GL_NODES))
+    TGlSetupRoutines.P_LoadNodesV4V5(glmapnum + Ord(ML_GL_NODES))
   else
     FMap.LoadNodes(glmapnum + Ord(ML_GL_NODES));
-  P_LoadGLSegs(glmapnum + Ord(ML_GL_SEGS));
+  TGlSetupRoutines.P_LoadGLSegs(glmapnum + Ord(ML_GL_SEGS));
 end;
 
 procedure TEngineGlLevelRendererSteps.ReportStandardNodes;

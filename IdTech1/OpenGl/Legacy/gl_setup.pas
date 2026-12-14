@@ -27,52 +27,37 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_setup;
+
+{$I Doom32.inc}
 
 interface
 
 uses
   d_delphi;
 
-//==============================================================================
-//
-// P_GLLoadVertexes
-//
-//==============================================================================
-procedure P_GLLoadVertexes(lump, gllump: integer);
-
-//==============================================================================
-//
-// GetDistance
-//
-//==============================================================================
-function GetDistance(dx, dy: integer): float;
-
-//==============================================================================
-//
-// P_LoadGLSegs
-//
-//==============================================================================
-procedure P_LoadGLSegs(lump: integer);
-
-//==============================================================================
-//
-// P_LoadSubsectorsV3V5
-//
-//==============================================================================
-procedure P_LoadSubsectorsV3V5(lump: integer);
-
-//==============================================================================
-//
-// P_LoadNodesV4V5
-//
-//==============================================================================
-procedure P_LoadNodesV4V5(lump: integer);
-
 var
   glmapnum: integer;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlSetupRoutines = class sealed
+  public
+    /// <summary>Loads the vertexes of the map and of the GL nodes</summary>
+    class procedure P_GLLoadVertexes(ALump, AGllump: integer); static;
+    /// <summary>Length of a segment in map units</summary>
+    class function GetDistance(ADx, ADy: integer): float; static;
+    /// <summary>Loads the segs of the GL nodes</summary>
+    class procedure P_LoadGLSegs(ALump: integer); static;
+    /// <summary>Loads the subsectors of GL nodes version 3 to 5</summary>
+    class procedure P_LoadSubsectorsV3V5(ALump: integer); static;
+    /// <summary>Loads the nodes of GL nodes version 4 and 5</summary>
+    class procedure P_LoadNodesV4V5(ALump: integer); static;
+  end;
+
 
 implementation
 
@@ -93,79 +78,92 @@ uses
 var
   firstglvert: integer;
 
+type
+  /// <summary>
+  ///   The routines that only this unit calls, as static methods (issue #266): their signatures use types that the
+  ///   interface section does not see
+  /// </summary>
+  TGlSetupLocalRoutines = class sealed
+  public
+    /// <summary>Index of a vertex of a GL seg, map vertexes and GL vertexes in one array</summary>
+    class function CheckGLVertex(ANum: integer): integer; static;
+    /// <summary>Offset of a seg along its line</summary>
+    class function GetOffset(AV1, AV2: Pvertex_t): fixed_t; static;
+  end;
+
 //==============================================================================
 //
 // P_GLLoadVertexes
 //
 //==============================================================================
-procedure P_GLLoadVertexes(lump, gllump: integer);
+class procedure TGlSetupRoutines.P_GLLoadVertexes(ALump, AGllump: integer);
 var
-  data: pointer;
-  i: integer;
-  ml: Pmapvertex_t;
-  li: Pvertex_t;
-  numglverts: integer;
-  minx: integer;
-  maxx: integer;
-  miny: integer;
-  maxy: integer;
-  dx, dy: integer;
+  LData: pointer;
+  LIndex: integer;
+  LMl: Pmapvertex_t;
+  LLine: Pvertex_t;
+  LNumglverts: integer;
+  LMinx: integer;
+  LMaxx: integer;
+  LMiny: integer;
+  LMaxy: integer;
+  LDx, LDy: integer;
 begin
   // Determine number of lumps:
   //  total lump length / vertex record length.
   if glnodesver = 1 then
-    numglverts := TWadRoutines.W_LumpLength(gllump) div SizeOf(GLVertex1_t)
+    LNumglverts := TWadRoutines.W_LumpLength(AGllump) div SizeOf(GLVertex1_t)
   else if glnodesver >= 2 then
-    numglverts := (TWadRoutines.W_LumpLength(gllump) - 4) div SizeOf(GLVertex2_t)
+    LNumglverts := (TWadRoutines.W_LumpLength(AGllump) - 4) div SizeOf(GLVertex2_t)
   else
-    numglverts := 0;
+    LNumglverts := 0;
 
-  firstglvert := TWadRoutines.W_LumpLength(lump) div SizeOf(mapvertex_t);
-  numvertexes := firstglvert + numglverts;
+  firstglvert := TWadRoutines.W_LumpLength(ALump) div SizeOf(mapvertex_t);
+  numvertexes := firstglvert + LNumglverts;
 
   // Allocate zone memory for buffer.
   vertexes := Z_Malloc(numvertexes * SizeOf(vertex_t), PU_LEVEL, nil);
 
   // Load data into cache.
-  data := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
+  LData := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
 
-  ml := Pmapvertex_t(data);
+  LMl := Pmapvertex_t(LData);
 
   // JVAL: 20201228 -> Find map boundaries
-  minx := 100000;
-  maxx := -100000;
-  miny := 100000;
-  maxy := -100000;
+  LMinx := 100000;
+  LMaxx := -100000;
+  LMiny := 100000;
+  LMaxy := -100000;
 
   // Copy and convert vertex coordinates,
   // internal representation as fixed.
-  li := @vertexes[0];
-  for i := 0 to firstglvert - 1 do
+  LLine := @vertexes[0];
+  for LIndex := 0 to firstglvert - 1 do
   begin
-    if ml.x > maxx then
-      maxx := ml.x;
-    if ml.x < minx then
-      minx := ml.x;
-    if ml.y > maxy then
-      maxy := ml.y;
-    if ml.y < miny then
-      miny := ml.y;
-    li.x := ml.x * FRACUNIT;
-    li.y := ml.y * FRACUNIT;
-    li.amvalidcount := 0;
-    inc(ml);
-    inc(li);
+    if LMl.x > LMaxx then
+      LMaxx := LMl.x;
+    if LMl.x < LMinx then
+      LMinx := LMl.x;
+    if LMl.y > LMaxy then
+      LMaxy := LMl.y;
+    if LMl.y < LMiny then
+      LMiny := LMl.y;
+    LLine.x := LMl.x * FRACUNIT;
+    LLine.y := LMl.y * FRACUNIT;
+    LLine.amvalidcount := 0;
+    inc(LMl);
+    inc(LLine);
   end;
 
-  dx := maxx - minx;
-  dy := maxy - miny;
+  LDx := LMaxx - LMinx;
+  LDy := LMaxy - LMiny;
 
-  largemap := (dx < -32767) or (dx > 32767) or (dy < -32767) or (dy > 32767);
+  largemap := (LDx < -32767) or (LDx > 32767) or (LDy < -32767) or (LDy > 32767);
 
   // Free buffer memory.
-  Z_Free(data);
+  Z_Free(LData);
 
-  gld_GetGLVertexes(li, gllump, numglverts, glnodesver);
+  gld_GetGLVertexes(LLine, AGllump, LNumglverts, glnodesver);
 end;
 
 //==============================================================================
@@ -173,13 +171,13 @@ end;
 // GetDistance
 //
 //==============================================================================
-function GetDistance(dx, dy: integer): float;
+class function TGlSetupRoutines.GetDistance(ADx, ADy: integer): float;
 var
-  fx, fy: float;
+  LFx, LFy: float;
 begin
-  fx := dx / FRACUNIT;
-  fy := dy / FRACUNIT;
-  result := sqrt(fx * fx + fy * fy);
+  LFx := ADx / FRACUNIT;
+  LFy := ADy / FRACUNIT;
+  result := sqrt(LFx * LFx + LFy * LFy);
 end;
 
 //==============================================================================
@@ -187,33 +185,33 @@ end;
 // CheckGLVertex
 //
 //==============================================================================
-function CheckGLVertex(num: integer): integer;
+class function TGlSetupLocalRoutines.CheckGLVertex(ANum: integer): integer;
 begin
   if glnodesver <= 3 then
   begin
-    if num and (1 shl 15) <> 0 then
+    if ANum and (1 shl 15) <> 0 then
     begin
-      result := num and (1 shl 15 - 1) + firstglvert;
+      result := ANum and (1 shl 15 - 1) + firstglvert;
       exit;
     end
   end
   else if glnodesver = 4 then
   begin
-    if num and (1 shl 30) <> 0 then
+    if ANum and (1 shl 30) <> 0 then
     begin
-      result := num and (1 shl 30 - 1) + firstglvert;
+      result := ANum and (1 shl 30 - 1) + firstglvert;
       exit;
     end
   end
   else if glnodesver = 5 then
   begin
-    if num and (1 shl 31) <> 0 then
+    if ANum and (1 shl 31) <> 0 then
     begin
-      result := integer(LongWord(num) and LongWord(_SHLW(1, 31) - 1)) + firstglvert;
+      result := integer(LongWord(ANum) and LongWord(_SHLW(1, 31) - 1)) + firstglvert;
       exit;
     end
   end;
-  result := num;
+  result := ANum;
 end;
 
 //==============================================================================
@@ -221,18 +219,18 @@ end;
 // GetOffset
 //
 //==============================================================================
-function GetOffset(v1, v2: Pvertex_t): fixed_t;
+class function TGlSetupLocalRoutines.GetOffset(AV1, AV2: Pvertex_t): fixed_t;
 {$IFDEF CPUX86}
 var
-  a, b: single;
+  LA, LB: single;
 begin
-  a := (v1.x - v2.x) / FRACUNIT;
-  b := (v1.y - v2.y) / FRACUNIT;
-  result := round(sqrt(a * a + b * b) * FRACUNIT);
+  LA := (AV1.x - AV2.x) / FRACUNIT;
+  LB := (AV1.y - AV2.y) / FRACUNIT;
+  result := round(sqrt(LA * LA + LB * LB) * FRACUNIT);
 {$ELSE}
 begin
   // issue #40: a and b are Singles and the root has the 64 bits of mantissa of the 32 bit FPU
-  result := TRendererX87.WallOffset(v1.x - v2.x, v1.y - v2.y);
+  result := TRendererX87.WallOffset(AV1.x - AV2.x, AV1.y - AV2.y);
 {$ENDIF}
 end;
 
@@ -241,144 +239,144 @@ end;
 // P_LoadGLSegs
 //
 //==============================================================================
-procedure P_LoadGLSegs(lump: integer);
+class procedure TGlSetupRoutines.P_LoadGLSegs(ALump: integer);
 var
-  data: pointer;
-  i: integer;
-  ml: PGLSeg1_t;
-  ml3: PGLSeg3_t;
-  li: Pseg_t;
-  ldef: Pline_t;
-  linedef: integer;
-  side: integer;
-  sidenum: integer;
+  LData: pointer;
+  LIndex: integer;
+  LMl: PGLSeg1_t;
+  LMl3: PGLSeg3_t;
+  LLine: Pseg_t;
+  LLdef: Pline_t;
+  LLinedef: integer;
+  LSide: integer;
+  LSidenum: integer;
 begin
   // JVAL glbsp V5
   if glnodesver = 3 then
-    numsegs := (TWadRoutines.W_LumpLength(lump) - 4) div SizeOf(GLSeg3_t)
+    numsegs := (TWadRoutines.W_LumpLength(ALump) - 4) div SizeOf(GLSeg3_t)
   else if glnodesver > 3 then
-    numsegs := TWadRoutines.W_LumpLength(lump) div SizeOf(GLSeg3_t)
+    numsegs := TWadRoutines.W_LumpLength(ALump) div SizeOf(GLSeg3_t)
   else
-    numsegs := TWadRoutines.W_LumpLength(lump) div SizeOf(GLSeg1_t);
+    numsegs := TWadRoutines.W_LumpLength(ALump) div SizeOf(GLSeg1_t);
   segs := Z_Malloc(numsegs * SizeOf(seg_t), PU_LEVEL, nil);
   ZeroMemory(segs, numsegs * SizeOf(seg_t));
-  data := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
+  LData := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
 
   if glnodesver < 3 then
   begin
-    ml := PGLSeg1_t(data);
-    li := @segs[0];
-    for i := 0 to numsegs - 1 do
+    LMl := PGLSeg1_t(LData);
+    LLine := @segs[0];
+    for LIndex := 0 to numsegs - 1 do
     begin
-      li.v1 := @vertexes[CheckGLVertex(ml.start_vertex)];
-      li.v2 := @vertexes[CheckGLVertex(ml.end_vertex)];
-      li.iSegID := i;
+      LLine.v1 := @vertexes[TGlSetupLocalRoutines.CheckGLVertex(LMl.start_vertex)];
+      LLine.v2 := @vertexes[TGlSetupLocalRoutines.CheckGLVertex(LMl.end_vertex)];
+      LLine.iSegID := LIndex;
 
-      if PWord(@ml.linedef)^ = word(1 shl 16 - 1) then
+      if PWord(@LMl.linedef)^ = word(1 shl 16 - 1) then
       begin
-        li.miniseg := true;
-        li.angle := 0;
-        li.offset := 0;
-        li.length := 0;
-        li.linedef := nil;
-        li.sidedef := nil;
-        li.frontsector := nil;
-        li.backsector := nil;
+        LLine.miniseg := true;
+        LLine.angle := 0;
+        LLine.offset := 0;
+        LLine.length := 0;
+        LLine.linedef := nil;
+        LLine.sidedef := nil;
+        LLine.frontsector := nil;
+        LLine.backsector := nil;
       end
       else
       begin
-        li.miniseg := false;
-        li.angle := TRendererMain.R_PointToAngle2(li.v1.x, li.v1.y, li.v2.x, li.v2.y);
-        linedef := ml.linedef;
-        ldef := @lines[linedef];
-        if ml.side <> 0 then
-          li.offset := GetOffset(li.v1, ldef.v2)
+        LLine.miniseg := false;
+        LLine.angle := TRendererMain.R_PointToAngle2(LLine.v1.x, LLine.v1.y, LLine.v2.x, LLine.v2.y);
+        LLinedef := LMl.linedef;
+        LLdef := @lines[LLinedef];
+        if LMl.side <> 0 then
+          LLine.offset := TGlSetupLocalRoutines.GetOffset(LLine.v1, LLdef.v2)
         else
-          li.offset := GetOffset(li.v1, ldef.v1);
-        li.linedef := ldef;
-        side := ml.side;
-        li.sidedef := @sides[ldef.sidenum[side]];
-        li.frontsector := li.sidedef.sector;
-        if ldef.flags and ML_TWOSIDED <> 0 then
+          LLine.offset := TGlSetupLocalRoutines.GetOffset(LLine.v1, LLdef.v1);
+        LLine.linedef := LLdef;
+        LSide := LMl.side;
+        LLine.sidedef := @sides[LLdef.sidenum[LSide]];
+        LLine.frontsector := LLine.sidedef.sector;
+        if LLdef.flags and ML_TWOSIDED <> 0 then
         begin
-          sidenum := ldef.sidenum[side xor 1];
-          if sidenum = -1 then
+          LSidenum := LLdef.sidenum[LSide xor 1];
+          if LSidenum = -1 then
           begin
-            I_Warning('P_LoadGLSegs(): Line %d is marked with ML_TWOSIDED flag without backsector'#13#10, [linedef]);
-            ldef.flags := ldef.flags and not ML_TWOSIDED;
-            li.backsector := nil;
+            I_Warning('P_LoadGLSegs(): Line %d is marked with ML_TWOSIDED flag without backsector'#13#10, [LLinedef]);
+            LLdef.flags := LLdef.flags and not ML_TWOSIDED;
+            LLine.backsector := nil;
           end
           else
-            li.backsector := sides[sidenum].sector;
+            LLine.backsector := sides[LSidenum].sector;
         end
         else
-          li.backsector := nil;
-        li.length := GetDistance(li.v2.x - li.v1.x, li.v2.y - li.v1.y);
+          LLine.backsector := nil;
+        LLine.length := GetDistance(LLine.v2.x - LLine.v1.x, LLine.v2.y - LLine.v1.y);
       end;
-      inc(ml);
-      inc(li);
+      inc(LMl);
+      inc(LLine);
     end;
   end
   else
   begin
     if glnodesver = 3 then
-      ml3 := PGLSeg3_t(NativeInt(data) + 4)
+      LMl3 := PGLSeg3_t(NativeInt(LData) + 4)
     else
-      ml3 := PGLSeg3_t(data);
-    li := @segs[0];
-    for i := 0 to numsegs - 1 do
+      LMl3 := PGLSeg3_t(LData);
+    LLine := @segs[0];
+    for LIndex := 0 to numsegs - 1 do
     begin
-      li.v1 := @vertexes[CheckGLVertex(ml3.start_vertex)];
-      li.v2 := @vertexes[CheckGLVertex(ml3.end_vertex)];
-      li.iSegID := i;
+      LLine.v1 := @vertexes[TGlSetupLocalRoutines.CheckGLVertex(LMl3.start_vertex)];
+      LLine.v2 := @vertexes[TGlSetupLocalRoutines.CheckGLVertex(LMl3.end_vertex)];
+      LLine.iSegID := LIndex;
 
-      if PWord(@ml3.linedef)^ = word(1 shl 16 - 1) then
+      if PWord(@LMl3.linedef)^ = word(1 shl 16 - 1) then
       begin
-        li.miniseg := true;
-        li.angle := 0;
-        li.offset := 0;
-        li.length := 0;
-        li.linedef := nil;
-        li.sidedef := nil;
-        li.frontsector := nil;
-        li.backsector := nil;
+        LLine.miniseg := true;
+        LLine.angle := 0;
+        LLine.offset := 0;
+        LLine.length := 0;
+        LLine.linedef := nil;
+        LLine.sidedef := nil;
+        LLine.frontsector := nil;
+        LLine.backsector := nil;
       end
       else
       begin
-        li.miniseg := false;
-        li.angle := TRendererMain.R_PointToAngle2(li.v1.x, li.v1.y, li.v2.x, li.v2.y);
-        linedef := ml3.linedef;
-        ldef := @lines[linedef];
-        if ml3.side <> 0 then
-          li.offset := GetOffset(li.v1, ldef.v2)
+        LLine.miniseg := false;
+        LLine.angle := TRendererMain.R_PointToAngle2(LLine.v1.x, LLine.v1.y, LLine.v2.x, LLine.v2.y);
+        LLinedef := LMl3.linedef;
+        LLdef := @lines[LLinedef];
+        if LMl3.side <> 0 then
+          LLine.offset := TGlSetupLocalRoutines.GetOffset(LLine.v1, LLdef.v2)
         else
-          li.offset := GetOffset(li.v1, ldef.v1);
-        li.linedef := ldef;
-        side := ml3.side;
-        li.sidedef := @sides[ldef.sidenum[side]];
-        li.frontsector := li.sidedef.sector;
-        if ldef.flags and ML_TWOSIDED <> 0 then
+          LLine.offset := TGlSetupLocalRoutines.GetOffset(LLine.v1, LLdef.v1);
+        LLine.linedef := LLdef;
+        LSide := LMl3.side;
+        LLine.sidedef := @sides[LLdef.sidenum[LSide]];
+        LLine.frontsector := LLine.sidedef.sector;
+        if LLdef.flags and ML_TWOSIDED <> 0 then
         begin
-          sidenum := ldef.sidenum[side xor 1];
-          if sidenum = -1 then
+          LSidenum := LLdef.sidenum[LSide xor 1];
+          if LSidenum = -1 then
           begin
-            I_Warning('P_LoadGLSegs(): Line %d is marked with ML_TWOSIDED flag without backsector'#13#10, [linedef]);
-            ldef.flags := ldef.flags and not ML_TWOSIDED;
-            li.backsector := nil;
+            I_Warning('P_LoadGLSegs(): Line %d is marked with ML_TWOSIDED flag without backsector'#13#10, [LLinedef]);
+            LLdef.flags := LLdef.flags and not ML_TWOSIDED;
+            LLine.backsector := nil;
           end
           else
-            li.backsector := sides[sidenum].sector;
+            LLine.backsector := sides[LSidenum].sector;
         end
         else
-          li.backsector := nil;
-        li.length := GetDistance(li.v2.x - li.v1.x, li.v2.y - li.v1.y);
+          LLine.backsector := nil;
+        LLine.length := GetDistance(LLine.v2.x - LLine.v1.x, LLine.v2.y - LLine.v1.y);
       end;
-      inc(ml3);
-      inc(li);
+      inc(LMl3);
+      inc(LLine);
     end;
   end;
 
-  Z_Free(data);
+  Z_Free(LData);
 end;
 
 //==============================================================================
@@ -386,36 +384,36 @@ end;
 // P_LoadSubsectorsV3V5
 //
 //==============================================================================
-procedure P_LoadSubsectorsV3V5(lump: integer);
+class procedure TGlSetupRoutines.P_LoadSubsectorsV3V5(ALump: integer);
 var
-  data: pointer;
-  i: integer;
-  ms: PGLSubSector3_t;
-  ss: Psubsector_t;
+  LData: pointer;
+  LI: integer;
+  LMs: PGLSubSector3_t;
+  LSs: Psubsector_t;
 begin
   if glnodesver = 3 then
-    numsubsectors := (TWadRoutines.W_LumpLength(lump) - 4) div SizeOf(GLSubSector3_t)
+    numsubsectors := (TWadRoutines.W_LumpLength(ALump) - 4) div SizeOf(GLSubSector3_t)
   else
-    numsubsectors := TWadRoutines.W_LumpLength(lump) div SizeOf(GLSubSector3_t);
+    numsubsectors := TWadRoutines.W_LumpLength(ALump) div SizeOf(GLSubSector3_t);
   subsectors := Z_Malloc(numsubsectors * SizeOf(subsector_t), PU_LEVEL, nil);
-  data := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
+  LData := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
 
   if glnodesver = 3 then
-    ms := PGLSubSector3_t(NativeInt(data) + 4)
+    LMs := PGLSubSector3_t(NativeInt(LData) + 4)
   else
-    ms := PGLSubSector3_t(data);
+    LMs := PGLSubSector3_t(LData);
   ZeroMemory(subsectors, numsubsectors * SizeOf(subsector_t));
 
-  ss := @subsectors[0];
-  for i := 0 to numsubsectors - 1 do
+  LSs := @subsectors[0];
+  for LI := 0 to numsubsectors - 1 do
   begin
-    ss.numlines := ms.count;
-    ss.firstline := ms.first_seg;
-    inc(ms);
-    inc(ss);
+    LSs.numlines := LMs.count;
+    LSs.firstline := LMs.first_seg;
+    inc(LMs);
+    inc(LSs);
   end;
 
-  Z_Free(data);
+  Z_Free(LData);
 end;
 
 //==============================================================================
@@ -423,39 +421,39 @@ end;
 // P_LoadNodesV4V5
 //
 //==============================================================================
-procedure P_LoadNodesV4V5(lump: integer);
+class procedure TGlSetupRoutines.P_LoadNodesV4V5(ALump: integer);
 var
-  data: pointer;
-  i: integer;
-  k: integer;
-  mn: PGLNode4_t;
-  no: Pnode_t;
+  LData: pointer;
+  LI: integer;
+  LK: integer;
+  LMn: PGLNode4_t;
+  LNo: Pnode_t;
 begin
-  numnodes := TWadRoutines.W_LumpLength(lump) div SizeOf(GLNode4_t);
+  numnodes := TWadRoutines.W_LumpLength(ALump) div SizeOf(GLNode4_t);
   nodes := Z_Malloc(numnodes * SizeOf(node_t), PU_LEVEL, nil);
-  data := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
+  LData := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
 
-  mn := PGLNode4_t(data);
-  no := @nodes[0];
-  for i := 0 to numnodes - 1 do
+  LMn := PGLNode4_t(LData);
+  LNo := @nodes[0];
+  for LI := 0 to numnodes - 1 do
   begin
-    no.x := mn.x * FRACUNIT;
-    no.y := mn.y * FRACUNIT;
-    no.dx := mn.dx * FRACUNIT;
-    no.dy := mn.dy * FRACUNIT;
+    LNo.x := LMn.x * FRACUNIT;
+    LNo.y := LMn.y * FRACUNIT;
+    LNo.dx := LMn.dx * FRACUNIT;
+    LNo.dy := LMn.dy * FRACUNIT;
 
-    no.children[0] := mn.right_child;
-    no.children[1] := mn.left_child;
-    for k := 0 to 3 do
-      no.bbox[0, k] := mn.right_bbox[k] * FRACUNIT;
-    for k := 0 to 3 do
-      no.bbox[1, k] := mn.left_bbox[k] * FRACUNIT;
+    LNo.children[0] := LMn.right_child;
+    LNo.children[1] := LMn.left_child;
+    for LK := 0 to 3 do
+      LNo.bbox[0, LK] := LMn.right_bbox[LK] * FRACUNIT;
+    for LK := 0 to 3 do
+      LNo.bbox[1, LK] := LMn.left_bbox[LK] * FRACUNIT;
 
-    inc(mn);
-    inc(no);
+    inc(LMn);
+    inc(LNo);
   end;
 
-  Z_Free (data);
+  Z_Free (LData);
 end;
 
 end.
