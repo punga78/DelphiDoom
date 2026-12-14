@@ -740,6 +740,9 @@ type
     function GetName(Index: Integer): string;
     function GetValue(const Name: string): string;
     function GetValueIdx(const idx: integer): string;
+    /// <summary>Turns the UTF-16 text after a byte order mark into 8 bit text (the low byte of each character).</summary>
+    class procedure BufferUtf16ToAnsi(const AInput: PByteArray; const AInputSize: integer;
+      var AOutput: PByteArray; var AOutputSize: integer); static;
     procedure SetCommaText(const Value: string);
     procedure SetValue(const Name, Value: string);
   protected
@@ -1371,7 +1374,7 @@ function StrIsFloat(const s: string): Boolean;
 // SaveStreamToFile
 //
 //==============================================================================
-function SaveStreamToFile(const s: TDStream; const fname: string): boolean;
+function SaveStreamToFile(const s: TDStream; const AFileName: string): boolean;
 
 //==============================================================================
 //
@@ -1463,6 +1466,155 @@ function Pos1(const subs, s: string): boolean;
 //==============================================================================
 function Max3I(const x1, x2, x3: Integer): Integer;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
+  /// </summary>
+  TDelphiRoutines = class sealed
+  public
+    class procedure sprintf(var s: string; const Fmt: string; const Args: array of const); static;
+    class function sfmt(const Fmt: string; const Args: array of const): string; static;
+    class procedure printf(const str: string); overload; static;
+    class procedure printf(const Fmt: string; const Args: array of const); overload; static;
+    class function itoa(i: integer): string; static;
+    class function uitoa(l: LongWord): string; static;
+    class function ftoa(f: single): string; static;
+    class function atoi(const s: string): integer; overload; static;
+    class function atoi(const s: string; const default: integer): integer; overload; static;
+    class function atoui(const s: string): LongWord; overload; static;
+    class function atoui(const s: string; const default: LongWord): LongWord; overload; static;
+    class function atof(const s: string): single; overload; static;
+    class function atof(const s: string; const default: single): single; overload; static;
+    class function memmove(const destination, source: pointer; count: integer): pointer; static;
+    class procedure memcpy(const dest0: pointer; const src0: pointer; count0: integer); static;
+    class function memset(const dest0: pointer; const val: integer; const count0: integer): pointer; static;
+    class function memsetsi(const dest0: pointer; const val: smallint; count0: integer): pointer; static;
+    class function memseti(const dest0: pointer; const val: integer; const count0: integer): pointer; static;
+    class function malloc(const size: integer): Pointer; static;
+    class function mallocA(var Size: integer; const Align: integer; var original: pointer): pointer; static;
+    class function mallocz(const size: integer): Pointer; static;
+    class procedure realloc(var p: pointer; const oldsize, newsize: integer); static;
+    class procedure memfree(var p: pointer; const size: integer); static;
+    class function IntToStrZfill(const z: integer; const x: integer): string; static;
+    class function intval(const b: boolean): integer; static;
+    class function decide(const condition: boolean;
+      const iftrue: integer; const iffalse: integer): integer; overload; static;
+    class function decide(const condition: boolean;
+      const iftrue: boolean; const iffalse: boolean): boolean; overload; static;
+    class function decide(const condition: boolean;
+      const iftrue: string; const iffalse: string): string; overload; static;
+    class function decide(const condition: boolean;
+      const iftrue: pointer; const iffalse: pointer): pointer; overload; static;
+    class function decide(const condition: integer;
+      const iftrue: integer; const iffalse: integer): integer; overload; static;
+    class function decide(const condition: integer;
+      const iftrue: boolean; const iffalse: boolean): boolean; overload; static;
+    class function decide(const condition: integer;
+      const iftrue: string; const iffalse: string): string; overload; static;
+    class function decide(const condition: integer;
+      const iftrue: pointer; const iffalse: pointer): pointer; overload; static;
+    class function incp(var p: pointer; const size: integer = 1): pointer; static;
+    class function pDiff(const p1, p2: pointer; const size: integer): integer; static;
+    class function getenv(const env: string): string; static;
+    class function fexists(const filename: string): boolean; static;
+    class function direxists(const dirname: string): boolean; static;
+    class function fexpand(const filename: string): string; static;
+    class function fpath(const filename: string): string; static;
+    class procedure fdelete(const filename: string); static;
+    class procedure frename(const src, dest: string); static;
+    class function fext(const filename: string): string; static;
+    class function fname(const filename: string): string; static;
+    class function findfile(const mask: string): string; static;
+    class function findfiles(const mask: string): TDStringList; static;
+    class procedure fprintf(var f: file; const str: string); overload; static;
+    class procedure fprintf(var f: file; const Fmt: string; const Args: array of const); overload; static;
+    class procedure fprintf(const f: TFile; const str: string); overload; static;
+    class procedure fprintf(const f: TFile; const Fmt: string; const Args: array of const); overload; static;
+    class function tan(const x: extended): extended; static;
+    class function strupper(const S: string): string; static;
+    class procedure strupperproc(var S: string); static;
+    class function strlower(const S: string): string; static;
+    class function toupper(ch: Char): Char; overload; static;
+    class function toupper(ch: AnsiChar): AnsiChar; overload; static;
+    class function tolower(ch: Char): Char; overload; static;
+    class function tolower(ch: AnsiChar): AnsiChar; overload; static;
+    class function strremovespaces(const s: string): string; static;
+    class function _SHL(const x: integer; const bits: integer): integer; static;
+    class function _SHLW(const x: LongWord; const bits: LongWord): LongWord; static;
+    class function _SHR(const x: integer; const bits: integer): integer; static;
+    class function _SHR1(const x: integer): integer; static;
+    class function _SHR2(const x: integer): integer; static;
+    class function _SHR3(const x: integer): integer; static;
+    class function _SHR4(const x: integer): integer; static;
+    class function _SHR7(const x: integer): integer; static;
+    class function _SHR8(const x: integer): integer; static;
+    class function _SHR14(const x: integer): integer; static;
+    class function _SHRW(const x: LongWord; const bits: LongWord): LongWord; static;
+    class function StringVal(const Str: PChar): string; overload; static;
+    class function StringVal(const Str: PAnsiChar): string; overload; static;
+    class procedure ZeroMemory(const dest0: pointer; const count0: integer); static;
+    class function fopen(var f: file; const FileName: string; const mode: integer): boolean; static;
+    class function fsize(const FileName: string): integer; static;
+    class function fshortname(const FileName: string): string; static;
+    class function strtrim(const S: string): string; static;
+    class procedure splitstring(const inp: string; var out1, out2: string; const splitter: string = ' '); overload; static;
+    class procedure splitstring(const inp: string; var out1, out2: string; const splitters: charset_t); overload; static;
+    class procedure trimproc(var s: string); static;
+    class procedure trimprocU(var s: string); static;
+    class procedure splitstring_ch(const inp: string; var out1, out2: string; const splitter: char = ' '); static;
+    class function firstword(const inp: string; const splitter: string = ' '): string; overload; static;
+    class function firstword_ch(const inp: string; const splitter: char = ' '): string; static;
+    class function firstword(const inp: string; const splitters: charset_t): string; overload; static;
+    class function parsefirstword(const inp: string): string; static;
+    class function secondword(const inp: string; const splitter: string = ' '): string; overload; static;
+    class function secondword(const inp: string; const splitters: charset_t): string; overload; static;
+    class function lastword(const inp: string; const splitter: string = ' '): string; overload; static;
+    class function lastword(const inp: string; const splitters: charset_t): string; overload; static;
+    class procedure FreeAndNil(var Obj); static;
+    class function StrLCopy(Dest: PChar; const Source: PChar; MaxLen: Cardinal): PChar; static;
+    class function fabs(const f: float): float; static;
+    class procedure MakeDir(const dir: string); static;
+    class function PascalText(src: PChar): string; overload; static;
+    class function PascalText(src: PChar; const maxsize: integer): string; overload; static;
+    class function PascalText(src: PAnsiChar): string; overload; static;
+    class function PascalText(src: PAnsiChar; const maxsize: integer): string; overload; static;
+    class procedure CopyFile(const sname, dname: string); static;
+    class procedure CopyFile2(const FromN, ToN: string); static;
+    class function IsIntegerInRange(const test, f1, f2: integer): boolean; static;
+    class function IsLongWordInRange(const test, f1, f2: LongWord): boolean; static;
+    class function IsFloatInRange(const test, f1, f2: float): boolean; static;
+    class function IsDoubleInRange(const test, f1, f2: double): boolean; static;
+    class function IsExtendedInRange(const test, f1, f2: Extended): boolean; static;
+    class function GetIntegerInRange(const val, f1, f2: integer): integer; static;
+    class function GetInt64InRange(const val, f1, f2: int64): integer; static;
+    class function GetAllocMemSize: integer; static;
+    class function MkDir(const d: string): boolean; static;
+    class function MinI(const a, b: integer): integer; static;
+    class function MaxI(const a, b: integer): integer; static;
+    class function NowTime: TDateTime; static;
+    class function formatDateTimeAsString(const Format: string; DateTime: TDateTime): string; static;
+    class procedure QSortIntegers(const A: PIntegerArray; const Len: integer); static;
+    class procedure QSortFloats(const A: PFloatArray; const Len: integer); static;
+    class function StrIsInteger(const s: string): Boolean; static;
+    class function StrIsLongWord(const s: string): Boolean; static;
+    class function StrIsFloat(const s: string): Boolean; static;
+    class function SaveStreamToFile(const s: TDStream; const AFileName: string): boolean; static;
+    class function ibetween(const x: integer; const x1, x2: integer): integer; static;
+    class function RightStr(const s: string; const l: integer): string; static;
+    class function fixpathname(const s: string): string; static;
+    class function wordstolist(const inp: string; const splitters: charset_t): TDStringList; static;
+    class function RemoveQuotesFromString(const s: string): string; static;
+    class function isdigit(const c: char): boolean; static;
+    class function readablestring(const AText: AnsiString): string; static;
+    class function CharPos(const ch: Char; const s: string): integer; static;
+    class function IsZeroes(const p: Pointer; const size: integer): boolean; static;
+    class procedure FillDWord(const dest: Pointer; Count: Integer; Value: LongWord); register; static;
+    class function Pos1(const subs, s: string): boolean; static;
+    class function Max3I(const x1, x2, x3: Integer): Integer; static;
+  end;
+
+
 implementation
 
 uses
@@ -1477,12 +1629,667 @@ uses
 {$ENDIF}
   ;
 
+procedure sprintf(var s: string; const Fmt: string; const Args: array of const);
+begin
+  TDelphiRoutines.sprintf(s, Fmt, Args);
+end;
+
+function sfmt(const Fmt: string; const Args: array of const): string;
+begin
+  Result := TDelphiRoutines.sfmt(Fmt, Args);
+end;
+
+procedure printf(const str: string);
+begin
+  TDelphiRoutines.printf(str);
+end;
+
+procedure printf(const Fmt: string; const Args: array of const);
+begin
+  TDelphiRoutines.printf(Fmt, Args);
+end;
+
+function itoa(i: integer): string;
+begin
+  Result := TDelphiRoutines.itoa(i);
+end;
+
+function uitoa(l: LongWord): string;
+begin
+  Result := TDelphiRoutines.uitoa(l);
+end;
+
+function ftoa(f: single): string;
+begin
+  Result := TDelphiRoutines.ftoa(f);
+end;
+
+function atoi(const s: string): integer;
+begin
+  Result := TDelphiRoutines.atoi(s);
+end;
+
+function atoi(const s: string; const default: integer): integer;
+begin
+  Result := TDelphiRoutines.atoi(s, default);
+end;
+
+function atoui(const s: string): LongWord;
+begin
+  Result := TDelphiRoutines.atoui(s);
+end;
+
+function atoui(const s: string; const default: LongWord): LongWord;
+begin
+  Result := TDelphiRoutines.atoui(s, default);
+end;
+
+function atof(const s: string): single;
+begin
+  Result := TDelphiRoutines.atof(s);
+end;
+
+function atof(const s: string; const default: single): single;
+begin
+  Result := TDelphiRoutines.atof(s, default);
+end;
+
+function memmove(const destination, source: pointer; count: integer): pointer;
+begin
+  Result := TDelphiRoutines.memmove(destination, source, count);
+end;
+
+procedure memcpy(const dest0: pointer; const src0: pointer; count0: integer);
+begin
+  TDelphiRoutines.memcpy(dest0, src0, count0);
+end;
+
+function memset(const dest0: pointer; const val: integer; const count0: integer): pointer;
+begin
+  Result := TDelphiRoutines.memset(dest0, val, count0);
+end;
+
+function memsetsi(const dest0: pointer; const val: smallint; count0: integer): pointer;
+begin
+  Result := TDelphiRoutines.memsetsi(dest0, val, count0);
+end;
+
+function memseti(const dest0: pointer; const val: integer; const count0: integer): pointer;
+begin
+  Result := TDelphiRoutines.memseti(dest0, val, count0);
+end;
+
+function malloc(const size: integer): Pointer;
+begin
+  Result := TDelphiRoutines.malloc(size);
+end;
+
+function mallocA(var Size: integer; const Align: integer; var original: pointer): pointer;
+begin
+  Result := TDelphiRoutines.mallocA(Size, Align, original);
+end;
+
+function mallocz(const size: integer): Pointer;
+begin
+  Result := TDelphiRoutines.mallocz(size);
+end;
+
+procedure realloc(var p: pointer; const oldsize, newsize: integer);
+begin
+  TDelphiRoutines.realloc(p, oldsize, newsize);
+end;
+
+procedure memfree(var p: pointer; const size: integer);
+begin
+  TDelphiRoutines.memfree(p, size);
+end;
+
+function IntToStrZfill(const z: integer; const x: integer): string;
+begin
+  Result := TDelphiRoutines.IntToStrZfill(z, x);
+end;
+
+function intval(const b: boolean): integer;
+begin
+  Result := TDelphiRoutines.intval(b);
+end;
+
+function decide(const condition: boolean; const iftrue: integer; const iffalse: integer): integer;
+begin
+  Result := TDelphiRoutines.decide(condition, iftrue, iffalse);
+end;
+
+function decide(const condition: boolean; const iftrue: boolean; const iffalse: boolean): boolean;
+begin
+  Result := TDelphiRoutines.decide(condition, iftrue, iffalse);
+end;
+
+function decide(const condition: boolean; const iftrue: string; const iffalse: string): string;
+begin
+  Result := TDelphiRoutines.decide(condition, iftrue, iffalse);
+end;
+
+function decide(const condition: boolean; const iftrue: pointer; const iffalse: pointer): pointer;
+begin
+  Result := TDelphiRoutines.decide(condition, iftrue, iffalse);
+end;
+
+function decide(const condition: integer; const iftrue: integer; const iffalse: integer): integer;
+begin
+  Result := TDelphiRoutines.decide(condition, iftrue, iffalse);
+end;
+
+function decide(const condition: integer; const iftrue: boolean; const iffalse: boolean): boolean;
+begin
+  Result := TDelphiRoutines.decide(condition, iftrue, iffalse);
+end;
+
+function decide(const condition: integer; const iftrue: string; const iffalse: string): string;
+begin
+  Result := TDelphiRoutines.decide(condition, iftrue, iffalse);
+end;
+
+function decide(const condition: integer; const iftrue: pointer; const iffalse: pointer): pointer;
+begin
+  Result := TDelphiRoutines.decide(condition, iftrue, iffalse);
+end;
+
+function incp(var p: pointer; const size: integer): pointer;
+begin
+  Result := TDelphiRoutines.incp(p, size);
+end;
+
+function pDiff(const p1, p2: pointer; const size: integer): integer;
+begin
+  Result := TDelphiRoutines.pDiff(p1, p2, size);
+end;
+
+function getenv(const env: string): string;
+begin
+  Result := TDelphiRoutines.getenv(env);
+end;
+
+function fexists(const filename: string): boolean;
+begin
+  Result := TDelphiRoutines.fexists(filename);
+end;
+
+function direxists(const dirname: string): boolean;
+begin
+  Result := TDelphiRoutines.direxists(dirname);
+end;
+
+function fexpand(const filename: string): string;
+begin
+  Result := TDelphiRoutines.fexpand(filename);
+end;
+
+function fpath(const filename: string): string;
+begin
+  Result := TDelphiRoutines.fpath(filename);
+end;
+
+procedure fdelete(const filename: string);
+begin
+  TDelphiRoutines.fdelete(filename);
+end;
+
+procedure frename(const src, dest: string);
+begin
+  TDelphiRoutines.frename(src, dest);
+end;
+
+function fext(const filename: string): string;
+begin
+  Result := TDelphiRoutines.fext(filename);
+end;
+
+function fname(const filename: string): string;
+begin
+  Result := TDelphiRoutines.fname(filename);
+end;
+
+function findfile(const mask: string): string;
+begin
+  Result := TDelphiRoutines.findfile(mask);
+end;
+
+function findfiles(const mask: string): TDStringList;
+begin
+  Result := TDelphiRoutines.findfiles(mask);
+end;
+
+procedure fprintf(var f: file; const str: string);
+begin
+  TDelphiRoutines.fprintf(f, str);
+end;
+
+procedure fprintf(var f: file; const Fmt: string; const Args: array of const);
+begin
+  TDelphiRoutines.fprintf(f, Fmt, Args);
+end;
+
+procedure fprintf(const f: TFile; const str: string);
+begin
+  TDelphiRoutines.fprintf(f, str);
+end;
+
+procedure fprintf(const f: TFile; const Fmt: string; const Args: array of const);
+begin
+  TDelphiRoutines.fprintf(f, Fmt, Args);
+end;
+
+function tan(const x: extended): extended;
+begin
+  Result := TDelphiRoutines.tan(x);
+end;
+
+function strupper(const S: string): string;
+begin
+  Result := TDelphiRoutines.strupper(S);
+end;
+
+procedure strupperproc(var S: string);
+begin
+  TDelphiRoutines.strupperproc(S);
+end;
+
+function strlower(const S: string): string;
+begin
+  Result := TDelphiRoutines.strlower(S);
+end;
+
+function toupper(ch: Char): Char;
+begin
+  Result := TDelphiRoutines.toupper(ch);
+end;
+
+function toupper(ch: AnsiChar): AnsiChar;
+begin
+  Result := TDelphiRoutines.toupper(ch);
+end;
+
+function tolower(ch: Char): Char;
+begin
+  Result := TDelphiRoutines.tolower(ch);
+end;
+
+function tolower(ch: AnsiChar): AnsiChar;
+begin
+  Result := TDelphiRoutines.tolower(ch);
+end;
+
+function strremovespaces(const s: string): string;
+begin
+  Result := TDelphiRoutines.strremovespaces(s);
+end;
+
+function _SHL(const x: integer; const bits: integer): integer;
+begin
+  Result := TDelphiRoutines._SHL(x, bits);
+end;
+
+function _SHLW(const x: LongWord; const bits: LongWord): LongWord;
+begin
+  Result := TDelphiRoutines._SHLW(x, bits);
+end;
+
+function _SHR(const x: integer; const bits: integer): integer;
+begin
+  Result := TDelphiRoutines._SHR(x, bits);
+end;
+
+function _SHR1(const x: integer): integer;
+begin
+  Result := TDelphiRoutines._SHR1(x);
+end;
+
+function _SHR2(const x: integer): integer;
+begin
+  Result := TDelphiRoutines._SHR2(x);
+end;
+
+function _SHR3(const x: integer): integer;
+begin
+  Result := TDelphiRoutines._SHR3(x);
+end;
+
+function _SHR4(const x: integer): integer;
+begin
+  Result := TDelphiRoutines._SHR4(x);
+end;
+
+function _SHR7(const x: integer): integer;
+begin
+  Result := TDelphiRoutines._SHR7(x);
+end;
+
+function _SHR8(const x: integer): integer;
+begin
+  Result := TDelphiRoutines._SHR8(x);
+end;
+
+function _SHR14(const x: integer): integer;
+begin
+  Result := TDelphiRoutines._SHR14(x);
+end;
+
+function _SHRW(const x: LongWord; const bits: LongWord): LongWord;
+begin
+  Result := TDelphiRoutines._SHRW(x, bits);
+end;
+
+function StringVal(const Str: PChar): string;
+begin
+  Result := TDelphiRoutines.StringVal(Str);
+end;
+
+function StringVal(const Str: PAnsiChar): string;
+begin
+  Result := TDelphiRoutines.StringVal(Str);
+end;
+
+procedure ZeroMemory(const dest0: pointer; const count0: integer);
+begin
+  TDelphiRoutines.ZeroMemory(dest0, count0);
+end;
+
+function fopen(var f: file; const FileName: string; const mode: integer): boolean;
+begin
+  Result := TDelphiRoutines.fopen(f, FileName, mode);
+end;
+
+function fsize(const FileName: string): integer;
+begin
+  Result := TDelphiRoutines.fsize(FileName);
+end;
+
+function fshortname(const FileName: string): string;
+begin
+  Result := TDelphiRoutines.fshortname(FileName);
+end;
+
+function strtrim(const S: string): string;
+begin
+  Result := TDelphiRoutines.strtrim(S);
+end;
+
+procedure splitstring(const inp: string; var out1, out2: string; const splitter: string);
+begin
+  TDelphiRoutines.splitstring(inp, out1, out2, splitter);
+end;
+
+procedure splitstring(const inp: string; var out1, out2: string; const splitters: charset_t);
+begin
+  TDelphiRoutines.splitstring(inp, out1, out2, splitters);
+end;
+
+procedure trimproc(var s: string);
+begin
+  TDelphiRoutines.trimproc(s);
+end;
+
+procedure trimprocU(var s: string);
+begin
+  TDelphiRoutines.trimprocU(s);
+end;
+
+procedure splitstring_ch(const inp: string; var out1, out2: string; const splitter: char);
+begin
+  TDelphiRoutines.splitstring_ch(inp, out1, out2, splitter);
+end;
+
+function firstword(const inp: string; const splitter: string): string;
+begin
+  Result := TDelphiRoutines.firstword(inp, splitter);
+end;
+
+function firstword_ch(const inp: string; const splitter: char): string;
+begin
+  Result := TDelphiRoutines.firstword_ch(inp, splitter);
+end;
+
+function firstword(const inp: string; const splitters: charset_t): string;
+begin
+  Result := TDelphiRoutines.firstword(inp, splitters);
+end;
+
+function parsefirstword(const inp: string): string;
+begin
+  Result := TDelphiRoutines.parsefirstword(inp);
+end;
+
+function secondword(const inp: string; const splitter: string): string;
+begin
+  Result := TDelphiRoutines.secondword(inp, splitter);
+end;
+
+function secondword(const inp: string; const splitters: charset_t): string;
+begin
+  Result := TDelphiRoutines.secondword(inp, splitters);
+end;
+
+function lastword(const inp: string; const splitter: string): string;
+begin
+  Result := TDelphiRoutines.lastword(inp, splitter);
+end;
+
+function lastword(const inp: string; const splitters: charset_t): string;
+begin
+  Result := TDelphiRoutines.lastword(inp, splitters);
+end;
+
+procedure FreeAndNil(var Obj);
+begin
+  TDelphiRoutines.FreeAndNil(Obj);
+end;
+
+function StrLCopy(Dest: PChar; const Source: PChar; MaxLen: Cardinal): PChar;
+begin
+  Result := TDelphiRoutines.StrLCopy(Dest, Source, MaxLen);
+end;
+
+function fabs(const f: float): float;
+begin
+  Result := TDelphiRoutines.fabs(f);
+end;
+
+procedure MakeDir(const dir: string);
+begin
+  TDelphiRoutines.MakeDir(dir);
+end;
+
+function PascalText(src: PChar): string;
+begin
+  Result := TDelphiRoutines.PascalText(src);
+end;
+
+function PascalText(src: PChar; const maxsize: integer): string;
+begin
+  Result := TDelphiRoutines.PascalText(src, maxsize);
+end;
+
+function PascalText(src: PAnsiChar): string;
+begin
+  Result := TDelphiRoutines.PascalText(src);
+end;
+
+function PascalText(src: PAnsiChar; const maxsize: integer): string;
+begin
+  Result := TDelphiRoutines.PascalText(src, maxsize);
+end;
+
+procedure CopyFile(const sname, dname: string);
+begin
+  TDelphiRoutines.CopyFile(sname, dname);
+end;
+
+procedure CopyFile2(const FromN, ToN: string);
+begin
+  TDelphiRoutines.CopyFile2(FromN, ToN);
+end;
+
+function IsIntegerInRange(const test, f1, f2: integer): boolean;
+begin
+  Result := TDelphiRoutines.IsIntegerInRange(test, f1, f2);
+end;
+
+function IsLongWordInRange(const test, f1, f2: LongWord): boolean;
+begin
+  Result := TDelphiRoutines.IsLongWordInRange(test, f1, f2);
+end;
+
+function IsFloatInRange(const test, f1, f2: float): boolean;
+begin
+  Result := TDelphiRoutines.IsFloatInRange(test, f1, f2);
+end;
+
+function IsDoubleInRange(const test, f1, f2: double): boolean;
+begin
+  Result := TDelphiRoutines.IsDoubleInRange(test, f1, f2);
+end;
+
+function IsExtendedInRange(const test, f1, f2: Extended): boolean;
+begin
+  Result := TDelphiRoutines.IsExtendedInRange(test, f1, f2);
+end;
+
+function GetIntegerInRange(const val, f1, f2: integer): integer;
+begin
+  Result := TDelphiRoutines.GetIntegerInRange(val, f1, f2);
+end;
+
+function GetInt64InRange(const val, f1, f2: int64): integer;
+begin
+  Result := TDelphiRoutines.GetInt64InRange(val, f1, f2);
+end;
+
+function GetAllocMemSize: integer;
+begin
+  Result := TDelphiRoutines.GetAllocMemSize;
+end;
+
+function MkDir(const d: string): boolean;
+begin
+  Result := TDelphiRoutines.MkDir(d);
+end;
+
+function MinI(const a, b: integer): integer;
+begin
+  Result := TDelphiRoutines.MinI(a, b);
+end;
+
+function MaxI(const a, b: integer): integer;
+begin
+  Result := TDelphiRoutines.MaxI(a, b);
+end;
+
+function NowTime: TDateTime;
+begin
+  Result := TDelphiRoutines.NowTime;
+end;
+
+function formatDateTimeAsString(const Format: string; DateTime: TDateTime): string;
+begin
+  Result := TDelphiRoutines.formatDateTimeAsString(Format, DateTime);
+end;
+
+procedure QSortIntegers(const A: PIntegerArray; const Len: integer);
+begin
+  TDelphiRoutines.QSortIntegers(A, Len);
+end;
+
+procedure QSortFloats(const A: PFloatArray; const Len: integer);
+begin
+  TDelphiRoutines.QSortFloats(A, Len);
+end;
+
+function StrIsInteger(const s: string): Boolean;
+begin
+  Result := TDelphiRoutines.StrIsInteger(s);
+end;
+
+function StrIsLongWord(const s: string): Boolean;
+begin
+  Result := TDelphiRoutines.StrIsLongWord(s);
+end;
+
+function StrIsFloat(const s: string): Boolean;
+begin
+  Result := TDelphiRoutines.StrIsFloat(s);
+end;
+
+function SaveStreamToFile(const s: TDStream; const AFileName: string): boolean;
+begin
+  Result := TDelphiRoutines.SaveStreamToFile(s, AFileName);
+end;
+
+function ibetween(const x: integer; const x1, x2: integer): integer;
+begin
+  Result := TDelphiRoutines.ibetween(x, x1, x2);
+end;
+
+function RightStr(const s: string; const l: integer): string;
+begin
+  Result := TDelphiRoutines.RightStr(s, l);
+end;
+
+function fixpathname(const s: string): string;
+begin
+  Result := TDelphiRoutines.fixpathname(s);
+end;
+
+function wordstolist(const inp: string; const splitters: charset_t): TDStringList;
+begin
+  Result := TDelphiRoutines.wordstolist(inp, splitters);
+end;
+
+function RemoveQuotesFromString(const s: string): string;
+begin
+  Result := TDelphiRoutines.RemoveQuotesFromString(s);
+end;
+
+function isdigit(const c: char): boolean;
+begin
+  Result := TDelphiRoutines.isdigit(c);
+end;
+
+function readablestring(const AText: AnsiString): string;
+begin
+  Result := TDelphiRoutines.readablestring(AText);
+end;
+
+function CharPos(const ch: Char; const s: string): integer;
+begin
+  Result := TDelphiRoutines.CharPos(ch, s);
+end;
+
+function IsZeroes(const p: Pointer; const size: integer): boolean;
+begin
+  Result := TDelphiRoutines.IsZeroes(p, size);
+end;
+
+procedure FillDWord(const dest: Pointer; Count: Integer; Value: LongWord);
+begin
+  TDelphiRoutines.FillDWord(dest, Count, Value);
+end;
+
+function Pos1(const subs, s: string): boolean;
+begin
+  Result := TDelphiRoutines.Pos1(subs, s);
+end;
+
+function Max3I(const x1, x2, x3: Integer): Integer;
+begin
+  Result := TDelphiRoutines.Max3I(x1, x2, x3);
+end;
+
 //==============================================================================
 //
 // sprintf
 //
 //==============================================================================
-procedure sprintf(var s: string; const Fmt: string; const Args: array of const);
+class procedure TDelphiRoutines.sprintf(var s: string; const Fmt: string; const Args: array of const);
 begin
   FmtStr(s, Fmt, Args);
 end;
@@ -1492,7 +2299,7 @@ end;
 // sfmt
 //
 //==============================================================================
-function sfmt(const Fmt: string; const Args: array of const): string;
+class function TDelphiRoutines.sfmt(const Fmt: string; const Args: array of const): string;
 begin
   FmtStr(result, Fmt, Args);
 end;
@@ -1502,7 +2309,7 @@ end;
 // printf
 //
 //==============================================================================
-procedure printf(const str: string);
+class procedure TDelphiRoutines.printf(const str: string);
 begin
   if Assigned(outproc) then
     outproc(str)
@@ -1515,7 +2322,7 @@ end;
 // printf
 //
 //==============================================================================
-procedure printf(const Fmt: string; const Args: array of const);
+class procedure TDelphiRoutines.printf(const Fmt: string; const Args: array of const);
 var
   s: string;
 begin
@@ -1528,7 +2335,7 @@ end;
 // fprintf
 //
 //==============================================================================
-procedure fprintf(var f: file; const str: string);
+class procedure TDelphiRoutines.fprintf(var f: file; const str: string);
 var
   a: AnsiString;
 begin
@@ -1545,7 +2352,7 @@ end;
 // fprintf
 //
 //==============================================================================
-procedure fprintf(var f: file; const Fmt: string; const Args: array of const);
+class procedure TDelphiRoutines.fprintf(var f: file; const Fmt: string; const Args: array of const);
 var
   s: string;
 begin
@@ -1558,7 +2365,7 @@ end;
 // fprintf
 //
 //==============================================================================
-procedure fprintf(const f: TFile; const str: string);
+class procedure TDelphiRoutines.fprintf(const f: TFile; const str: string);
 begin
   if f <> nil then
     fprintf(f.f, str);
@@ -1569,7 +2376,7 @@ end;
 // fprintf
 //
 //==============================================================================
-procedure fprintf(const f: TFile; const Fmt: string; const Args: array of const);
+class procedure TDelphiRoutines.fprintf(const f: TFile; const Fmt: string; const Args: array of const);
 begin
   if f <> nil then
     fprintf(f.f, Fmt, Args);
@@ -1580,7 +2387,7 @@ end;
 // itoa
 //
 //==============================================================================
-function itoa(i: integer): string;
+class function TDelphiRoutines.itoa(i: integer): string;
 begin
   sprintf(result, '%d', [i]);
 end;
@@ -1590,7 +2397,7 @@ end;
 // uitoa
 //
 //==============================================================================
-function uitoa(l: LongWord): string;
+class function TDelphiRoutines.uitoa(l: LongWord): string;
 begin
   sprintf(result, '%u', [l]);
 end;
@@ -1600,7 +2407,7 @@ end;
 // ftoa
 //
 //==============================================================================
-function ftoa(f: single): string;
+class function TDelphiRoutines.ftoa(f: single): string;
 begin
   FormatSettings.ThousandSeparator := #0;
   FormatSettings.DecimalSeparator := '.';
@@ -1613,7 +2420,7 @@ end;
 // atoi
 //
 //==============================================================================
-function atoi(const s: string): integer;
+class function TDelphiRoutines.atoi(const s: string): integer;
 var
   code: integer;
   ret2: integer;
@@ -1643,7 +2450,7 @@ end;
 // atoi
 //
 //==============================================================================
-function atoi(const s: string; const default: integer): integer; overload;
+class function TDelphiRoutines.atoi(const s: string; const default: integer): integer;
 var
   code: integer;
   ret2: integer;
@@ -1673,7 +2480,7 @@ end;
 // atoui
 //
 //==============================================================================
-function atoui(const s: string): LongWord; overload;
+class function TDelphiRoutines.atoui(const s: string): LongWord;
 var
   code: integer;
   ret2: LongWord;
@@ -1698,7 +2505,7 @@ end;
 // atoui
 //
 //==============================================================================
-function atoui(const s: string; const default: LongWord): LongWord; overload;
+class function TDelphiRoutines.atoui(const s: string; const default: LongWord): LongWord;
 var
   code: integer;
   ret2: LongWord;
@@ -1723,7 +2530,7 @@ end;
 // atof
 //
 //==============================================================================
-function atof(const s: string): single;
+class function TDelphiRoutines.atof(const s: string): single;
 var
   code: integer;
   i: integer;
@@ -1763,7 +2570,7 @@ end;
 // atof
 //
 //==============================================================================
-function atof(const s: string; const default: single): single;
+class function TDelphiRoutines.atof(const s: string; const default: single): single;
 var
   code: integer;
   i: integer;
@@ -1804,7 +2611,7 @@ end;
 // memmove
 //
 //==============================================================================
-function memmove(const destination, source: pointer; count: integer): pointer;
+class function TDelphiRoutines.memmove(const destination, source: pointer; count: integer): pointer;
 begin
   Move(source^, destination^, count);
   result := destination;
@@ -1815,7 +2622,7 @@ end;
 // memcpy
 //
 //==============================================================================
-procedure memcpy(const dest0: pointer; const src0: pointer; count0: integer);
+class procedure TDelphiRoutines.memcpy(const dest0: pointer; const src0: pointer; count0: integer);
 begin
   Move(src0^, dest0^, count0);
 end;
@@ -1827,13 +2634,13 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function memset(const dest0: pointer; const val: integer; const count0: integer): pointer;
+class function TDelphiRoutines.memset(const dest0: pointer; const val: integer; const count0: integer): pointer;
 begin
   TMemoryFill.FillBytes(dest0, val, count0);
   result := dest0;
 end;
 {$ELSE}
-function memset(const dest0: pointer; const val: integer; const count0: integer): pointer;
+class function TDelphiRoutines.memset(const dest0: pointer; const val: integer; const count0: integer): pointer;
 {$IFNDEF FPC}
 var
   data: union_8b;
@@ -1967,13 +2774,13 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function memsetsi(const dest0: pointer; const val: smallint; count0: integer): pointer;
+class function TDelphiRoutines.memsetsi(const dest0: pointer; const val: smallint; count0: integer): pointer;
 begin
   TMemoryFill.FillWords(dest0, val, count0);
   result := dest0;
 end;
 {$ELSE}
-function memsetsi(const dest0: pointer; const val: smallint; count0: integer): pointer;
+class function TDelphiRoutines.memsetsi(const dest0: pointer; const val: smallint; count0: integer): pointer;
 {$IFNDEF FPC}
 var
   data: union_8b;
@@ -2108,13 +2915,13 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function memseti(const dest0: pointer; const val: integer; const count0: integer): pointer;
+class function TDelphiRoutines.memseti(const dest0: pointer; const val: integer; const count0: integer): pointer;
 begin
   TMemoryFill.FillDWords(dest0, count0, Cardinal(val));
   result := dest0;
 end;
 {$ELSE}
-function memseti(const dest0: pointer; const val: integer; const count0: integer): pointer;
+class function TDelphiRoutines.memseti(const dest0: pointer; const val: integer; const count0: integer): pointer;
 var
   data: union_8b;
   pdat: pointer;
@@ -2245,7 +3052,7 @@ end;
 // malloc
 //
 //==============================================================================
-function malloc(const size: integer): Pointer;
+class function TDelphiRoutines.malloc(const size: integer): Pointer;
 begin
   if size = 0 then
     result := nil
@@ -2261,7 +3068,7 @@ end;
 // mallocA
 //
 //==============================================================================
-function mallocA(var Size: integer; const Align: integer; var original: pointer): pointer;
+class function TDelphiRoutines.mallocA(var Size: integer; const Align: integer; var original: pointer): pointer;
 begin
   Size := Size + Align;
   result := malloc(Size);
@@ -2275,7 +3082,7 @@ end;
 // mallocz
 //
 //==============================================================================
-function mallocz(const size: integer): Pointer;
+class function TDelphiRoutines.mallocz(const size: integer): Pointer;
 begin
   result := malloc(size);
   if result <> nil then
@@ -2287,7 +3094,7 @@ end;
 // realloc
 //
 //==============================================================================
-procedure realloc(var p: pointer; const oldsize, newsize: integer);
+class procedure TDelphiRoutines.realloc(var p: pointer; const oldsize, newsize: integer);
 begin
   if newsize = 0 then
     memfree(p, oldsize)
@@ -2303,7 +3110,7 @@ end;
 // memfree
 //
 //==============================================================================
-procedure memfree(var p: pointer; const size: integer);
+class procedure TDelphiRoutines.memfree(var p: pointer; const size: integer);
 begin
   if p <> nil then
   begin
@@ -2318,7 +3125,7 @@ end;
 // IntToStrZfill
 //
 //==============================================================================
-function IntToStrZfill(const z: integer; const x: integer): string;
+class function TDelphiRoutines.IntToStrZfill(const z: integer; const x: integer): string;
 var
   i: integer;
   len: integer;
@@ -2334,7 +3141,7 @@ end;
 // intval
 //
 //==============================================================================
-function intval(const b: boolean): integer;
+class function TDelphiRoutines.intval(const b: boolean): integer;
 begin
   if b then
     result := 1
@@ -2347,7 +3154,7 @@ end;
 // decide
 //
 //==============================================================================
-function decide(const condition: boolean;
+class function TDelphiRoutines.decide(const condition: boolean;
   const iftrue: integer; const iffalse: integer): integer;
 begin
   if condition then
@@ -2361,7 +3168,7 @@ end;
 // decide
 //
 //==============================================================================
-function decide(const condition: boolean;
+class function TDelphiRoutines.decide(const condition: boolean;
   const iftrue: boolean; const iffalse: boolean): boolean;
 begin
   if condition then
@@ -2375,7 +3182,7 @@ end;
 // decide
 //
 //==============================================================================
-function decide(const condition: boolean;
+class function TDelphiRoutines.decide(const condition: boolean;
   const iftrue: string; const iffalse: string): string;
 begin
   if condition then
@@ -2389,7 +3196,7 @@ end;
 // decide
 //
 //==============================================================================
-function decide(const condition: boolean;
+class function TDelphiRoutines.decide(const condition: boolean;
   const iftrue: pointer; const iffalse: pointer): pointer;
 begin
   if condition then
@@ -2403,7 +3210,7 @@ end;
 // decide
 //
 //==============================================================================
-function decide(const condition: integer;
+class function TDelphiRoutines.decide(const condition: integer;
   const iftrue: integer; const iffalse: integer): integer;
 begin
   if condition <> 0 then
@@ -2417,7 +3224,7 @@ end;
 // decide
 //
 //==============================================================================
-function decide(const condition: integer;
+class function TDelphiRoutines.decide(const condition: integer;
   const iftrue: boolean; const iffalse: boolean): boolean;
 begin
   if condition <> 0 then
@@ -2431,7 +3238,7 @@ end;
 // decide
 //
 //==============================================================================
-function decide(const condition: integer;
+class function TDelphiRoutines.decide(const condition: integer;
   const iftrue: string; const iffalse: string): string;
 begin
   if condition <> 0 then
@@ -2445,7 +3252,7 @@ end;
 // decide
 //
 //==============================================================================
-function decide(const condition: integer;
+class function TDelphiRoutines.decide(const condition: integer;
   const iftrue: pointer; const iffalse: pointer): pointer;
 begin
   if condition <> 0 then
@@ -2459,7 +3266,7 @@ end;
 // incp
 //
 //==============================================================================
-function incp(var p: pointer; const size: integer = 1): pointer;
+class function TDelphiRoutines.incp(var p: pointer; const size: integer = 1): pointer;
 begin
   result := Pointer(NativeInt(p) + size);
   p := result;
@@ -2470,7 +3277,7 @@ end;
 // pDiff
 //
 //==============================================================================
-function pDiff(const p1, p2: pointer; const size: integer): integer;
+class function TDelphiRoutines.pDiff(const p1, p2: pointer; const size: integer): integer;
 begin
   result := (NativeInt(p1) - NativeInt(p2)) div size;
 end;
@@ -2544,7 +3351,7 @@ begin
       newrealsize := newsize and not $FF + $100;
     if newrealsize <> FRealSize then
     begin
-      realloc(FMemory, FRealSize, newrealsize);
+      TDelphiRoutines.realloc(FMemory, FRealSize, newrealsize);
       FRealSize := newrealsize;
     end;
     FSize := newsize;
@@ -2565,7 +3372,7 @@ begin
   else
     result := Count;
 
-  memcpy(@Buffer, pointer(NativeInt(FMemory) + FPosition), result);
+  TDelphiRoutines.memcpy(@Buffer, pointer(NativeInt(FMemory) + FPosition), result);
   FPosition := FPosition + result;
 end;
 
@@ -2578,7 +3385,7 @@ function TDMemoryStream.Write(const Buffer; Count: Longint): Longint;
 begin
   if Count + FPosition > FSize then
     resize(Count + FPosition);
-  memcpy(pointer(NativeInt(FMemory) + FPosition), @Buffer, Count);
+  TDelphiRoutines.memcpy(pointer(NativeInt(FMemory) + FPosition), @Buffer, Count);
   FPosition := FPosition + Count;
   result := Count;
 end;
@@ -2672,7 +3479,7 @@ begin
   else
     result := Count;
 
-  memcpy(@Buffer, pointer(NativeInt(FMemory) + FPosition), result);
+  TDelphiRoutines.memcpy(@Buffer, pointer(NativeInt(FMemory) + FPosition), result);
   FPosition := FPosition + result;
 end;
 
@@ -2691,7 +3498,7 @@ begin
   if result <= 0 then
     Exit;
 
-  memcpy(pointer(NativeInt(FMemory) + FPosition), @Buffer, result);
+  TDelphiRoutines.memcpy(pointer(NativeInt(FMemory) + FPosition), @Buffer, result);
   FPosition := FPosition + result;
 end;
 
@@ -2749,7 +3556,7 @@ begin
   OnBeginBusy := nil;
   OnEndBusy := nil;
 
-  fopen(f, FileName, mode);
+  TDelphiRoutines.fopen(f, FileName, mode);
 end;
 
 //==============================================================================
@@ -2862,7 +3669,7 @@ begin
     fBufSize := Size
   else
     fBufSize := ABufSize;
-  fBuffer := malloc(fBufSize);
+  fBuffer := TDelphiRoutines.malloc(fBufSize);
   fPosition := 0;
   ResetBuffer;
   fSize := Inherited Size;
@@ -2887,7 +3694,7 @@ end;
 //==============================================================================
 destructor TCachedFile.Destroy;
 begin
-  memfree(fBuffer, fBufSize);
+  TDelphiRoutines.memfree(fBuffer, fBufSize);
   Inherited;
 end;
 
@@ -3053,7 +3860,7 @@ begin
       newrealitems := fRealNumItems + 32
     else
       newrealitems := fRealNumItems + 64;
-    realloc(pointer(fList), fRealNumItems * SizeOf(byte), newrealitems * SizeOf(byte));
+    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(byte), newrealitems * SizeOf(byte));
     fRealNumItems := newrealitems;
   end;
   Put(fNumItems, value);
@@ -3109,7 +3916,7 @@ end;
 //==============================================================================
 procedure TDByteList.Clear;
 begin
-  realloc(pointer(fList), fRealNumItems * SizeOf(byte), 0);
+  TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(byte), 0);
   fList := nil;
   fNumItems := 0;
   fRealNumItems := 0;
@@ -3191,7 +3998,7 @@ begin
       newrealitems := fRealNumItems + 32
     else
       newrealitems := fRealNumItems + 64;
-    realloc(pointer(fList), fRealNumItems * SizeOf(integer), newrealitems * SizeOf(integer));
+    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(integer), newrealitems * SizeOf(integer));
     fRealNumItems := newrealitems;
   end;
   Put(fNumItems, value);
@@ -3260,7 +4067,7 @@ end;
 //==============================================================================
 procedure TDNumberList.Clear;
 begin
-  realloc(pointer(fList), fRealNumItems * SizeOf(integer), 0);
+  TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(integer), 0);
   fList := nil;
   fNumItems := 0;
   fRealNumItems := 0;
@@ -3283,7 +4090,7 @@ end;
 //==============================================================================
 procedure TDNumberList.Sort;
 begin
-  QSortIntegers(fList, fNumItems);
+  TDelphiRoutines.QSortIntegers(fList, fNumItems);
 end;
 
 //==============================================================================
@@ -3372,7 +4179,7 @@ begin
       newrealitems := fRealNumItems + 32
     else
       newrealitems := fRealNumItems + 64;
-    realloc(pointer(fList), fRealNumItems * SizeOf(twointeger_t), newrealitems * SizeOf(twointeger_t));
+    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(twointeger_t), newrealitems * SizeOf(twointeger_t));
     fRealNumItems := newrealitems;
   end;
   value.num1 := value1;
@@ -3453,7 +4260,7 @@ end;
 //==============================================================================
 procedure T2DNumberList.Clear;
 begin
-  realloc(pointer(fList), fRealNumItems * SizeOf(twointeger_t), 0);
+  TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(twointeger_t), 0);
   fList := nil;
   fNumItems := 0;
   fRealNumItems := 0;
@@ -3567,7 +4374,7 @@ end;
 //==============================================================================
 function TDFloatList.Add(const value: float): integer;
 begin
-  realloc(pointer(fList), fNumItems * SizeOf(float), (fNumItems + 1) * SizeOf(float));
+  TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(float), (fNumItems + 1) * SizeOf(float));
   Put(fNumItems, value);
   result := fNumItems;
   inc(fNumItems);
@@ -3604,7 +4411,7 @@ begin
   for i := Index + 1 to fNumItems - 1 do
     fList[i - 1] := fList[i];
 
-  realloc(pointer(fList), fNumItems * SizeOf(float), (fNumItems - 1) * SizeOf(float));
+  TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(float), (fNumItems - 1) * SizeOf(float));
   dec(fNumItems);
 
   result := true;
@@ -3635,7 +4442,7 @@ end;
 //==============================================================================
 procedure TDFloatList.Clear;
 begin
-  realloc(pointer(fList), fNumItems * SizeOf(float), 0);
+  TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(float), 0);
   fList := nil;
   fNumItems := 0;
 end;
@@ -3647,7 +4454,7 @@ end;
 //==============================================================================
 procedure TDFloatList.Sort;
 begin
-  QSortFloats(fList, fNumItems);
+  TDelphiRoutines.QSortFloats(fList, fNumItems);
 end;
 
 //==============================================================================
@@ -3730,7 +4537,7 @@ begin
       newrealitems := fRealNumItems + 32
     else
       newrealitems := fRealNumItems + 64;
-    realloc(pointer(fList), fRealNumItems * SizeOf(pointer), newrealitems * SizeOf(pointer));
+    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(pointer), newrealitems * SizeOf(pointer));
     fRealNumItems := newrealitems;
   end;
   Put(fNumItems, value);
@@ -3799,7 +4606,7 @@ end;
 //==============================================================================
 procedure TDPointerList.Clear;
 begin
-  realloc(pointer(fList), fRealNumItems * SizeOf(pointer), 0);
+  TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(pointer), 0);
   fList := nil;
   fNumItems := 0;
   fRealNumItems := 0;
@@ -3825,7 +4632,7 @@ end;
 constructor TDHashNumberList.Create;
 begin
   Inherited Create;
-  memset(@fhash, SizeOf(fhash), 0);
+  TDelphiRoutines.memset(@fhash, SizeOf(fhash), 0);
   fsorted := True;
 end;
 
@@ -3973,7 +4780,7 @@ end;
 //==============================================================================
 function TDTextList.Add(const value: string): integer;
 begin
-  realloc(pointer(fList), fNumItems * 256, (fNumItems + 1) * 256);
+  TDelphiRoutines.realloc(pointer(fList), fNumItems * 256, (fNumItems + 1) * 256);
   Put(fNumItems, value);
   result := fNumItems;
   inc(fNumItems);
@@ -4010,7 +4817,7 @@ begin
   for i := Index + 1 to fNumItems - 1 do
     fList[i - 1] := fList[i];
 
-  realloc(pointer(fList), fNumItems * 256, (fNumItems - 1) * 256);
+  TDelphiRoutines.realloc(pointer(fList), fNumItems * 256, (fNumItems - 1) * 256);
   dec(fNumItems);
 
   result := true;
@@ -4041,7 +4848,7 @@ end;
 //==============================================================================
 procedure TDTextList.Clear;
 begin
-  realloc(pointer(fList), fNumItems * 256, 0);
+  TDelphiRoutines.realloc(pointer(fList), fNumItems * 256, 0);
   fList := nil;
   fNumItems := 0;
 end;
@@ -4068,7 +4875,7 @@ function TDStrings.Add(const Fmt: string; const Args: array of const): integer;
 var
   str: string;
 begin
-  sprintf(str, Fmt, Args);
+  TDelphiRoutines.sprintf(str, Fmt, Args);
   result := Add(str);
 end;
 
@@ -4192,7 +4999,7 @@ var
   P: Integer;
 begin
   result := Get(Index);
-  P := CharPos('=', result);
+  P := TDelphiRoutines.CharPos('=', result);
   if P <> 0 then
     SetLength(result, P - 1)
   else
@@ -4275,7 +5082,7 @@ function TDStrings.GetValueIdx(const idx: integer): string;
 var
   tmp: string;
 begin
-  splitstring_ch(Get(idx), tmp, result, '=');
+  TDelphiRoutines.splitstring_ch(Get(idx), tmp, result, '=');
 end;
 
 //==============================================================================
@@ -4305,7 +5112,7 @@ begin
   for result := 0 to GetCount - 1 do
   begin
     s := Get(result);
-    if Pos1(check, s) then
+    if TDelphiRoutines.Pos1(check, s) then
       Exit;
   end;
   result := -1;
@@ -4341,23 +5148,23 @@ end;
 // BufferUtf16ToAnsi
 //
 //==============================================================================
-procedure BufferUtf16ToAnsi(const inpBuf: PByteArray; const inpSize: integer;
-  var outBuf: PByteArray; var outSize: integer);
+class procedure TDStrings.BufferUtf16ToAnsi(const AInput: PByteArray; const AInputSize: integer;
+  var AOutput: PByteArray; var AOutputSize: integer);
 var
-  i: integer;
+  LIndex: integer;
 begin
-  outSize := (inpSize - 2) div 2;
-  if outSize > 0 then
+  AOutputSize := (AInputSize - 2) div 2;
+  if AOutputSize > 0 then
   begin
-    outBuf := malloc(outSize + 1);
-    for i := 0 to outSize - 1 do
-      outBuf[i] := inpBuf[i * 2 + 2];
-    outBuf[outsize] := 0;
+    AOutput := TDelphiRoutines.malloc(AOutputSize + 1);
+    for LIndex := 0 to AOutputSize - 1 do
+      AOutput[LIndex] := AInput[LIndex * 2 + 2];
+    AOutput[AOutputSize] := 0;
   end
   else
   begin
-    outSize := 0;
-    outBuf := nil;
+    AOutputSize := 0;
+    AOutput := nil;
   end;
 end;
 
@@ -4373,7 +5180,7 @@ var
   S, S2: AnsiString; // file contents are 8 bit text
   p: integer;
 begin
-  if fopen(f, FileName, fOpenReadOnly) then
+  if TDelphiRoutines.fopen(f, FileName, fOpenReadOnly) then
   begin
     {$I-}
     Size := FileSize(f);
@@ -4426,7 +5233,7 @@ begin
     Exit;
   end;
   {$I-}
-  A := malloc(SizeA + 1);
+  A := TDelphiRoutines.malloc(SizeA + 1);
   A[SizeA] := 0;
   strm.Read(A^, SizeA);
   isUTF16 := False;
@@ -4436,13 +5243,13 @@ begin
   if isUTF16 then
   begin
     BufferUtf16ToAnsi(A, SizeA, B, SizeB);
-    memfree(pointer(A), SizeA + 1);
+    TDelphiRoutines.memfree(pointer(A), SizeA + 1);
     A := B;
     SizeA := SizeB;
   end;
 
   SetByteStr(A, SizeA);
-  memfree(pointer(A), SizeA + 1);
+  TDelphiRoutines.memfree(pointer(A), SizeA + 1);
   {$I+}
   result := IOresult = 0;
 end;
@@ -4499,7 +5306,7 @@ var
   f: file;
   S: AnsiString; // files are written as 8 bit text
 begin
-  if fopen(f, FileName, fCreate) then
+  if TDelphiRoutines.fopen(f, FileName, fCreate) then
   begin
     {$I-}
     S := AnsiString(GetTextStr);
@@ -4848,7 +5655,7 @@ end;
 //==============================================================================
 procedure TDStringList.SetCapacity(NewCapacity: Integer);
 begin
-  realloc(pointer(FList), FCapacity * SizeOf(TStringItem), NewCapacity * SizeOf(TStringItem));
+  TDelphiRoutines.realloc(pointer(FList), FCapacity * SizeOf(TStringItem), NewCapacity * SizeOf(TStringItem));
   FCapacity := NewCapacity;
 end;
 
@@ -4897,7 +5704,7 @@ end;
 ////////////////////////////////////////////////////////////////////////////////
 //
 //==============================================================================
-function getenv(const env: string): string;
+class function TDelphiRoutines.getenv(const env: string): string;
 var
   buf: array[0..2047] of char;
 begin
@@ -4911,7 +5718,7 @@ end;
 // fexists
 //
 //==============================================================================
-function fexists(const filename: string): boolean;
+class function TDelphiRoutines.fexists(const filename: string): boolean;
 begin
   result := FileExists(filename);
 end;
@@ -4921,7 +5728,7 @@ end;
 // direxists
 //
 //==============================================================================
-function direxists(const dirname: string): boolean;
+class function TDelphiRoutines.direxists(const dirname: string): boolean;
 begin
   result := DirectoryExists(dirname);
 end;
@@ -4931,7 +5738,7 @@ end;
 // fexpand
 //
 //==============================================================================
-function fexpand(const filename: string): string;
+class function TDelphiRoutines.fexpand(const filename: string): string;
 begin
   result := ExpandFileName(filename);
 end;
@@ -4941,7 +5748,7 @@ end;
 // fpath
 //
 //==============================================================================
-function fpath(const filename: string): string;
+class function TDelphiRoutines.fpath(const filename: string): string;
 begin
   result := ExtractFilePath(filename);
 end;
@@ -4951,7 +5758,7 @@ end;
 // fdelete
 //
 //==============================================================================
-procedure fdelete(const filename: string);
+class procedure TDelphiRoutines.fdelete(const filename: string);
 begin
   if fexists(filename) then
     DeleteFile(filename);
@@ -4962,7 +5769,7 @@ end;
 // frename
 //
 //==============================================================================
-procedure frename(const src, dest: string);
+class procedure TDelphiRoutines.frename(const src, dest: string);
 begin
   if fexists(src) then
   begin
@@ -4976,7 +5783,7 @@ end;
 // fext
 //
 //==============================================================================
-function fext(const filename: string): string;
+class function TDelphiRoutines.fext(const filename: string): string;
 begin
   result := ExtractFileExt(filename);
 end;
@@ -4986,7 +5793,7 @@ end;
 // fname
 //
 //==============================================================================
-function fname(const filename: string): string;
+class function TDelphiRoutines.fname(const filename: string): string;
 begin
   result := ExtractFileName(filename);
 end;
@@ -5008,7 +5815,7 @@ end;
 // findfile
 //
 //==============================================================================
-function findfile(const mask: string): string;
+class function TDelphiRoutines.findfile(const mask: string): string;
 var
   sr: TSearchRec;
   mask1: string;
@@ -5028,7 +5835,7 @@ end;
 // findfiles
 //
 //==============================================================================
-function findfiles(const mask: string): TDStringList;
+class function TDelphiRoutines.findfiles(const mask: string): TDStringList;
 var
   sr: TSearchRec;
   mask1: string;
@@ -5049,7 +5856,7 @@ end;
 // tan
 //
 //==============================================================================
-function tan(const x: extended): extended;
+class function TDelphiRoutines.tan(const x: extended): extended;
 var
   a: single;
   b: single;
@@ -5069,7 +5876,7 @@ end;
 // strupper
 //
 //==============================================================================
-function strupper(const S: string): string;
+class function TDelphiRoutines.strupper(const S: string): string;
 var
   Ch: Char;
   L: Integer;
@@ -5095,7 +5902,7 @@ end;
 // strupperproc
 //
 //==============================================================================
-procedure strupperproc(var S: string);
+class procedure TDelphiRoutines.strupperproc(var S: string);
 var
   Ch: Char;
   i, L: Integer;
@@ -5117,7 +5924,7 @@ end;
 // strlower
 //
 //==============================================================================
-function strlower(const S: string): string;
+class function TDelphiRoutines.strlower(const S: string): string;
 var
   Ch: Char;
   L: Integer;
@@ -5143,7 +5950,7 @@ end;
 // toupper
 //
 //==============================================================================
-function toupper(ch: Char): Char; overload;
+class function TDelphiRoutines.toupper(ch: Char): Char;
 begin
   if (ch >= 'a') and (ch <= 'z') then
     result := Char(Ord(ch) - 32)
@@ -5156,7 +5963,7 @@ end;
 // toupper (AnsiChar)
 //
 //==============================================================================
-function toupper(ch: AnsiChar): AnsiChar; overload;
+class function TDelphiRoutines.toupper(ch: AnsiChar): AnsiChar;
 begin
   if (ch >= 'a') and (ch <= 'z') then
     result := AnsiChar(Ord(ch) - 32)
@@ -5169,7 +5976,7 @@ end;
 // tolower
 //
 //==============================================================================
-function tolower(ch: Char): Char; overload;
+class function TDelphiRoutines.tolower(ch: Char): Char;
 begin
   if (ch >= 'A') and (ch <= 'Z') then
     result := Char(Ord(ch) + 32)
@@ -5182,7 +5989,7 @@ end;
 // tolower (AnsiChar)
 //
 //==============================================================================
-function tolower(ch: AnsiChar): AnsiChar; overload;
+class function TDelphiRoutines.tolower(ch: AnsiChar): AnsiChar;
 begin
   if (ch >= 'A') and (ch <= 'Z') then
     result := AnsiChar(Ord(ch) + 32)
@@ -5195,7 +6002,7 @@ end;
 // strremovespaces
 //
 //==============================================================================
-function strremovespaces(const s: string): string;
+class function TDelphiRoutines.strremovespaces(const s: string): string;
 var
   i: integer;
 begin
@@ -5211,12 +6018,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function _SHL(const x: integer; const bits: integer): integer;
+class function TDelphiRoutines._SHL(const x: integer; const bits: integer): integer;
 begin
   result := x shl (bits and 31);
 end;
 {$ELSE}
-function _SHL(const x: integer; const bits: integer): integer; assembler;
+class function TDelphiRoutines._SHL(const x: integer; const bits: integer): integer; assembler;
 asm
   mov ecx, edx
   sal eax, cl
@@ -5228,7 +6035,7 @@ end;
 // _SHLW
 //
 //==============================================================================
-function _SHLW(const x: LongWord; const bits: LongWord): LongWord;
+class function TDelphiRoutines._SHLW(const x: LongWord; const bits: LongWord): LongWord;
 begin
   result := x shl bits;
 end;
@@ -5239,12 +6046,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function _SHR(const x: integer; const bits: integer): integer;
+class function TDelphiRoutines._SHR(const x: integer; const bits: integer): integer;
 begin
   result := TFixedMath.ShiftRight(x, bits and 31);
 end;
 {$ELSE}
-function _SHR(const x: integer; const bits: integer): integer; assembler;
+class function TDelphiRoutines._SHR(const x: integer; const bits: integer): integer; assembler;
 asm
   mov ecx, edx
   sar eax, cl
@@ -5257,12 +6064,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function _SHR1(const x: integer): integer;
+class function TDelphiRoutines._SHR1(const x: integer): integer;
 begin
   result := TFixedMath.ShiftRight(x, 1);
 end;
 {$ELSE}
-function _SHR1(const x: integer): integer; assembler;
+class function TDelphiRoutines._SHR1(const x: integer): integer; assembler;
 asm
   sar eax, 1
 end;
@@ -5274,12 +6081,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function _SHR2(const x: integer): integer;
+class function TDelphiRoutines._SHR2(const x: integer): integer;
 begin
   result := TFixedMath.ShiftRight(x, 2);
 end;
 {$ELSE}
-function _SHR2(const x: integer): integer; assembler;
+class function TDelphiRoutines._SHR2(const x: integer): integer; assembler;
 asm
   sar eax, 2
 end;
@@ -5291,12 +6098,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function _SHR3(const x: integer): integer;
+class function TDelphiRoutines._SHR3(const x: integer): integer;
 begin
   result := TFixedMath.ShiftRight(x, 3);
 end;
 {$ELSE}
-function _SHR3(const x: integer): integer; assembler;
+class function TDelphiRoutines._SHR3(const x: integer): integer; assembler;
 asm
   sar eax, 3
 end;
@@ -5308,12 +6115,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function _SHR4(const x: integer): integer;
+class function TDelphiRoutines._SHR4(const x: integer): integer;
 begin
   result := TFixedMath.ShiftRight(x, 4);
 end;
 {$ELSE}
-function _SHR4(const x: integer): integer; assembler;
+class function TDelphiRoutines._SHR4(const x: integer): integer; assembler;
 asm
   sar eax, 4
 end;
@@ -5325,12 +6132,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function _SHR7(const x: integer): integer;
+class function TDelphiRoutines._SHR7(const x: integer): integer;
 begin
   result := TFixedMath.ShiftRight(x, 7);
 end;
 {$ELSE}
-function _SHR7(const x: integer): integer; assembler;
+class function TDelphiRoutines._SHR7(const x: integer): integer; assembler;
 asm
   sar eax, 7
 end;
@@ -5342,12 +6149,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function _SHR8(const x: integer): integer;
+class function TDelphiRoutines._SHR8(const x: integer): integer;
 begin
   result := TFixedMath.ShiftRight(x, 8);
 end;
 {$ELSE}
-function _SHR8(const x: integer): integer; assembler;
+class function TDelphiRoutines._SHR8(const x: integer): integer; assembler;
 asm
   sar eax, 8
 end;
@@ -5359,12 +6166,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-function _SHR14(const x: integer): integer;
+class function TDelphiRoutines._SHR14(const x: integer): integer;
 begin
   result := TFixedMath.ShiftRight(x, 14);
 end;
 {$ELSE}
-function _SHR14(const x: integer): integer; assembler;
+class function TDelphiRoutines._SHR14(const x: integer): integer; assembler;
 asm
   sar eax, 14
 end;
@@ -5375,7 +6182,7 @@ end;
 // _SHRW
 //
 //==============================================================================
-function _SHRW(const x: LongWord; const bits: LongWord): LongWord;
+class function TDelphiRoutines._SHRW(const x: LongWord; const bits: LongWord): LongWord;
 begin
   result := x shr bits;
 end;
@@ -5385,7 +6192,7 @@ end;
 // StringVal
 //
 //==============================================================================
-function StringVal(const Str: PChar): string; overload;
+class function TDelphiRoutines.StringVal(const Str: PChar): string;
 begin
   sprintf(result, '%s', [Str]);
 end;
@@ -5395,7 +6202,7 @@ end;
 // StringVal (8 bit text)
 //
 //==============================================================================
-function StringVal(const Str: PAnsiChar): string; overload;
+class function TDelphiRoutines.StringVal(const Str: PAnsiChar): string;
 begin
   if Str = nil then
     Result := ''
@@ -5409,12 +6216,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-procedure ZeroMemory(const dest0: pointer; const count0: integer);
+class procedure TDelphiRoutines.ZeroMemory(const dest0: pointer; const count0: integer);
 begin
   TMemoryFill.FillBytes(dest0, 0, count0);
 end;
 {$ELSE}
-procedure ZeroMemory(const dest0: pointer; const count0: integer);
+class procedure TDelphiRoutines.ZeroMemory(const dest0: pointer; const count0: integer);
 {$IFNDEF FPC}
 var
   data: union_8b;
@@ -5543,7 +6350,7 @@ end;
 // fopen
 //
 //==============================================================================
-function fopen(var f: file; const FileName: string; const mode: integer): boolean;
+class function TDelphiRoutines.fopen(var f: file; const FileName: string; const mode: integer): boolean;
 begin
   assign(f, FileName);
   {$I-}
@@ -5576,7 +6383,7 @@ end;
 // fsize
 //
 //==============================================================================
-function fsize(const FileName: string): integer;
+class function TDelphiRoutines.fsize(const FileName: string): integer;
 var
   f: file;
 begin
@@ -5596,7 +6403,7 @@ end;
 // fshortname
 //
 //==============================================================================
-function fshortname(const FileName: string): string;
+class function TDelphiRoutines.fshortname(const FileName: string): string;
 var
   i: integer;
 begin
@@ -5614,7 +6421,7 @@ end;
 // strtrim
 //
 //==============================================================================
-function strtrim(const S: string): string;
+class function TDelphiRoutines.strtrim(const S: string): string;
 var
   I, L: Integer;
   len: integer;
@@ -5640,7 +6447,7 @@ end;
 // splitstring
 //
 //==============================================================================
-procedure splitstring(const inp: string; var out1, out2: string; const splitter: string = ' ');
+class procedure TDelphiRoutines.splitstring(const inp: string; var out1, out2: string; const splitter: string = ' ');
 var
   p: integer;
 begin
@@ -5662,7 +6469,7 @@ end;
 // splitstring
 //
 //==============================================================================
-procedure splitstring(const inp: string; var out1, out2: string; const splitters: charset_t);
+class procedure TDelphiRoutines.splitstring(const inp: string; var out1, out2: string; const splitters: charset_t);
 var
   i: integer;
   p: integer;
@@ -5693,7 +6500,7 @@ end;
 // trimproc
 //
 //==============================================================================
-procedure trimproc(var s: string);
+class procedure TDelphiRoutines.trimproc(var s: string);
 var
   I, L: Integer;
   len: integer;
@@ -5728,7 +6535,7 @@ end;
 // trimprocU
 //
 //==============================================================================
-procedure trimprocU(var s: string);
+class procedure TDelphiRoutines.trimprocU(var s: string);
 var
   I, L: Integer;
   len: integer;
@@ -5776,7 +6583,7 @@ end;
 // splitstring_ch
 //
 //==============================================================================
-procedure splitstring_ch(const inp: string; var out1, out2: string; const splitter: char = ' ');
+class procedure TDelphiRoutines.splitstring_ch(const inp: string; var out1, out2: string; const splitter: char = ' ');
 var
   p, len: integer;
   i: integer;
@@ -5813,7 +6620,7 @@ end;
 // firstword
 //
 //==============================================================================
-function firstword(const inp: string; const splitter: string = ' '): string;
+class function TDelphiRoutines.firstword(const inp: string; const splitter: string = ' '): string;
 var
   tmp: string;
 begin
@@ -5825,7 +6632,7 @@ end;
 // firstword_ch
 //
 //==============================================================================
-function firstword_ch(const inp: string; const splitter: char = ' '): string;
+class function TDelphiRoutines.firstword_ch(const inp: string; const splitter: char = ' '): string;
 var
   p, len: integer;
 begin
@@ -5847,7 +6654,7 @@ end;
 // firstword
 //
 //==============================================================================
-function firstword(const inp: string; const splitters: charset_t): string;
+class function TDelphiRoutines.firstword(const inp: string; const splitters: charset_t): string;
 var
   tmp: string;
 begin
@@ -5859,7 +6666,7 @@ end;
 // parsefirstword
 //
 //==============================================================================
-function parsefirstword(const inp: string): string;
+class function TDelphiRoutines.parsefirstword(const inp: string): string;
 var
   st: string;
   tmp: string;
@@ -5892,7 +6699,7 @@ end;
 // secondword
 //
 //==============================================================================
-function secondword(const inp: string; const splitter: string = ' '): string;
+class function TDelphiRoutines.secondword(const inp: string; const splitter: string = ' '): string;
 var
   tmp: string;
 begin
@@ -5904,7 +6711,7 @@ end;
 // secondword
 //
 //==============================================================================
-function secondword(const inp: string; const splitters: charset_t): string;
+class function TDelphiRoutines.secondword(const inp: string; const splitters: charset_t): string;
 var
   tmp: string;
 begin
@@ -5916,7 +6723,7 @@ end;
 // lastword
 //
 //==============================================================================
-function lastword(const inp: string; const splitter: string = ' '): string;
+class function TDelphiRoutines.lastword(const inp: string; const splitter: string = ' '): string;
 var
   i: integer;
 begin
@@ -5939,7 +6746,7 @@ end;
 // lastword
 //
 //==============================================================================
-function lastword(const inp: string; const splitters: charset_t): string; overload;
+class function TDelphiRoutines.lastword(const inp: string; const splitters: charset_t): string;
 var
   i: integer;
 begin
@@ -5962,7 +6769,7 @@ end;
 // FreeAndNil
 //
 //==============================================================================
-procedure FreeAndNil(var Obj);
+class procedure TDelphiRoutines.FreeAndNil(var Obj);
 var
   Temp: TObject;
 begin
@@ -5976,7 +6783,7 @@ end;
 // StrLCopy
 //
 //==============================================================================
-function StrLCopy(Dest: PChar; const Source: PChar; MaxLen: Cardinal): PChar;
+class function TDelphiRoutines.StrLCopy(Dest: PChar; const Source: PChar; MaxLen: Cardinal): PChar;
 begin
   result := SysUtils.StrLCopy(Dest, Source, MaxLen);
 end;
@@ -5986,7 +6793,7 @@ end;
 // fabs
 //
 //==============================================================================
-function fabs(const f: float): float;
+class function TDelphiRoutines.fabs(const f: float): float;
 begin
   if f >= 0 then
     result := f
@@ -5999,7 +6806,7 @@ end;
 // MakeDir
 //
 //==============================================================================
-procedure MakeDir(const dir: string);
+class procedure TDelphiRoutines.MakeDir(const dir: string);
 begin
   CreateDir(dir);
 end;
@@ -6009,7 +6816,7 @@ end;
 // PascalText
 //
 //==============================================================================
-function PascalText(src: PChar): string; overload;
+class function TDelphiRoutines.PascalText(src: PChar): string;
 var
   prev: char;
 begin
@@ -6031,7 +6838,7 @@ end;
 // PascalText
 //
 //==============================================================================
-function PascalText(src: PChar; const maxsize: integer): string; overload;
+class function TDelphiRoutines.PascalText(src: PChar; const maxsize: integer): string;
 var
   prev: char;
   cnt: integer;
@@ -6056,7 +6863,7 @@ end;
 // PascalText (8 bit text)
 //
 //==============================================================================
-function PascalText(src: PAnsiChar): string; overload;
+class function TDelphiRoutines.PascalText(src: PAnsiChar): string;
 var
   prev: AnsiChar;
 begin
@@ -6078,7 +6885,7 @@ end;
 // PascalText
 //
 //==============================================================================
-function PascalText(src: PAnsiChar; const maxsize: integer): string; overload;
+class function TDelphiRoutines.PascalText(src: PAnsiChar; const maxsize: integer): string;
 var
   prev: AnsiChar;
   cnt: integer;
@@ -6103,7 +6910,7 @@ end;
 // CopyFile
 //
 //==============================================================================
-procedure CopyFile(const sname, dname: string);
+class procedure TDelphiRoutines.CopyFile(const sname, dname: string);
 var
   FromF, ToF: file;
   NumRead, NumWritten: Integer;
@@ -6135,7 +6942,7 @@ end;
 // CopyFile2
 //
 //==============================================================================
-procedure CopyFile2(const FromN, ToN: string);
+class procedure TDelphiRoutines.CopyFile2(const FromN, ToN: string);
 var
   FromF, ToF: file;
   NumRead, NumWritten: Integer;
@@ -6161,7 +6968,7 @@ end;
 // IsIntegerInRange
 //
 //==============================================================================
-function IsIntegerInRange(const test, f1, f2: integer): boolean;
+class function TDelphiRoutines.IsIntegerInRange(const test, f1, f2: integer): boolean;
 begin
   if f1 < f2 then
     result := (test >= f1) and (test <= f2)
@@ -6174,7 +6981,7 @@ end;
 // IsLongWordInRange
 //
 //==============================================================================
-function IsLongWordInRange(const test, f1, f2: LongWord): boolean;
+class function TDelphiRoutines.IsLongWordInRange(const test, f1, f2: LongWord): boolean;
 begin
   if f1 < f2 then
     result := (test >= f1) and (test <= f2)
@@ -6187,7 +6994,7 @@ end;
 // IsFloatInRange
 //
 //==============================================================================
-function IsFloatInRange(const test, f1, f2: float): boolean;
+class function TDelphiRoutines.IsFloatInRange(const test, f1, f2: float): boolean;
 begin
   if f1 < f2 then
     result := (test >= f1) and (test <= f2)
@@ -6200,7 +7007,7 @@ end;
 // IsDoubleInRange
 //
 //==============================================================================
-function IsDoubleInRange(const test, f1, f2: double): boolean;
+class function TDelphiRoutines.IsDoubleInRange(const test, f1, f2: double): boolean;
 begin
   if f1 < f2 then
     result := (test >= f1) and (test <= f2)
@@ -6213,7 +7020,7 @@ end;
 // IsExtendedInRange
 //
 //==============================================================================
-function IsExtendedInRange(const test, f1, f2: Extended): boolean;
+class function TDelphiRoutines.IsExtendedInRange(const test, f1, f2: Extended): boolean;
 begin
   if f1 < f2 then
     result := (test >= f1) and (test <= f2)
@@ -6226,7 +7033,7 @@ end;
 // GetAllocMemSize
 //
 //==============================================================================
-function GetAllocMemSize: integer;
+class function TDelphiRoutines.GetAllocMemSize: integer;
 {$IF CompilerVersion >= 18}
 var
   I: Integer;
@@ -6254,7 +7061,7 @@ end;
 // MkDir
 //
 //==============================================================================
-function MkDir(const d: string): boolean;
+class function TDelphiRoutines.MkDir(const d: string): boolean;
 begin
   try
     if direxists(d) then
@@ -6306,7 +7113,7 @@ end;
 // MinI
 //
 //==============================================================================
-function MinI(const a, b: integer): integer;
+class function TDelphiRoutines.MinI(const a, b: integer): integer;
 begin
   if a > b then
     result := b
@@ -6319,7 +7126,7 @@ end;
 // MaxI
 //
 //==============================================================================
-function MaxI(const a, b: integer): integer;
+class function TDelphiRoutines.MaxI(const a, b: integer): integer;
 begin
   if a > b then
     result := a
@@ -6332,7 +7139,7 @@ end;
 // NowTime
 //
 //==============================================================================
-function NowTime: TDateTime;
+class function TDelphiRoutines.NowTime: TDateTime;
 begin
   result := Now;
 end;
@@ -6342,7 +7149,7 @@ end;
 // formatDateTimeAsString
 //
 //==============================================================================
-function formatDateTimeAsString(const Format: string; DateTime: TDateTime): string;
+class function TDelphiRoutines.formatDateTimeAsString(const Format: string; DateTime: TDateTime): string;
 begin
   DateTimeToString(Result, Format, DateTime);
 end;
@@ -6352,7 +7159,7 @@ end;
 // QSortIntegers
 //
 //==============================================================================
-procedure QSortIntegers(const A: PIntegerArray; const Len: integer);
+class procedure TDelphiRoutines.QSortIntegers(const A: PIntegerArray; const Len: integer);
 
   procedure qsortI(l, r: Integer);
   var
@@ -6394,7 +7201,7 @@ end;
 // QSortFloats
 //
 //==============================================================================
-procedure QSortFloats(const A: PFloatArray; const Len: integer);
+class procedure TDelphiRoutines.QSortFloats(const A: PFloatArray; const Len: integer);
 
   procedure qsortF(l, r: Integer);
   var
@@ -6436,7 +7243,7 @@ end;
 // StrIsInteger
 //
 //==============================================================================
-function StrIsInteger(const s: string): Boolean;
+class function TDelphiRoutines.StrIsInteger(const s: string): Boolean;
 var
   check: string;
 begin
@@ -6455,7 +7262,7 @@ end;
 // StrIsLongWord
 //
 //==============================================================================
-function StrIsLongWord(const s: string): Boolean;
+class function TDelphiRoutines.StrIsLongWord(const s: string): Boolean;
 var
   i: integer;
 begin
@@ -6477,7 +7284,7 @@ end;
 // StrIsFloat
 //
 //==============================================================================
-function StrIsFloat(const s: string): Boolean;
+class function TDelphiRoutines.StrIsFloat(const s: string): Boolean;
 var
   i: integer;
   check: string;
@@ -6517,7 +7324,7 @@ end;
 // SaveStreamToFile
 //
 //==============================================================================
-function SaveStreamToFile(const s: TDStream; const fname: string): boolean;
+class function TDelphiRoutines.SaveStreamToFile(const s: TDStream; const AFileName: string): boolean;
 var
   p: integer;
   sz: integer;
@@ -6533,7 +7340,7 @@ begin
     s.Read(buf^, sz);
     s.Seek(p, sFromBeginning);
 
-    fs := TFile.Create(fname, fcreate);
+    fs := TFile.Create(AFileName, fcreate);
     try
       fs.Write(buf^, sz);
     finally
@@ -6551,7 +7358,7 @@ end;
 // GetIntegerInRange
 //
 //==============================================================================
-function GetIntegerInRange(const val, f1, f2: integer): integer;
+class function TDelphiRoutines.GetIntegerInRange(const val, f1, f2: integer): integer;
 begin
   if val < f1 then
     result := f1
@@ -6566,7 +7373,7 @@ end;
 // GetInt64InRange
 //
 //==============================================================================
-function GetInt64InRange(const val, f1, f2: int64): integer;
+class function TDelphiRoutines.GetInt64InRange(const val, f1, f2: int64): integer;
 begin
   if val < f1 then
     result := f1
@@ -6581,7 +7388,7 @@ end;
 // ibetween
 //
 //==============================================================================
-function ibetween(const x: integer; const x1, x2: integer): integer;
+class function TDelphiRoutines.ibetween(const x: integer; const x1, x2: integer): integer;
 begin
   if x <= x1 then
     result := x1
@@ -6596,7 +7403,7 @@ end;
 // RightStr
 //
 //==============================================================================
-function RightStr(const s: string; const l: integer): string;
+class function TDelphiRoutines.RightStr(const s: string; const l: integer): string;
 var
   i: integer;
   inplen: integer;
@@ -6616,7 +7423,7 @@ end;
 // fixpathname
 //
 //==============================================================================
-function fixpathname(const s: string): string;
+class function TDelphiRoutines.fixpathname(const s: string): string;
 var
   i: integer;
   tmp: string;
@@ -6642,7 +7449,7 @@ end;
 // wordstolist
 //
 //==============================================================================
-function wordstolist(const inp: string; const splitters: charset_t): TDStringList;
+class function TDelphiRoutines.wordstolist(const inp: string; const splitters: charset_t): TDStringList;
 var
   i: integer;
   stmp: string;
@@ -6675,7 +7482,7 @@ end;
 // RemoveQuotesFromString
 //
 //==============================================================================
-function RemoveQuotesFromString(const s: string): string;
+class function TDelphiRoutines.RemoveQuotesFromString(const s: string): string;
 begin
   Result := s;
   if Result = '' then
@@ -6691,7 +7498,7 @@ end;
 // isdigit
 //
 //==============================================================================
-function isdigit(const c: char): boolean;
+class function TDelphiRoutines.isdigit(const c: char): boolean;
 begin
   result := CharInSet(c, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
 end;
@@ -6701,7 +7508,7 @@ end;
 // readablestring
 //
 //==============================================================================
-function readablestring(const AText: AnsiString): string;
+class function TDelphiRoutines.readablestring(const AText: AnsiString): string;
 const
   HEX_DIGITS = '0123456789ABCDEF';
 var
@@ -6726,7 +7533,7 @@ end;
 // CharPos
 //
 //==============================================================================
-function CharPos(const ch: Char; const s: string): integer;
+class function TDelphiRoutines.CharPos(const ch: Char; const s: string): integer;
 var
   i: integer;
 begin
@@ -6744,7 +7551,7 @@ end;
 // IsZeroes
 //
 //==============================================================================
-function IsZeroes(const p: Pointer; const size: integer): boolean;
+class function TDelphiRoutines.IsZeroes(const p: Pointer; const size: integer): boolean;
 var
   pb: PByteArray;
   i: integer;
@@ -6765,12 +7572,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-procedure FillDWord(const dest: Pointer; Count: Integer; Value: LongWord); register;
+class procedure TDelphiRoutines.FillDWord(const dest: Pointer; Count: Integer; Value: LongWord); register;
 begin
   TMemoryFill.FillDWords(dest, Count, Value);
 end;
 {$ELSE}
-procedure FillDWord(const dest: Pointer; Count: Integer; Value: LongWord); assembler; register;
+class procedure TDelphiRoutines.FillDWord(const dest: Pointer; Count: Integer; Value: LongWord); assembler; register;
 asm
   push edi
   mov  edi, eax  // assign Destination
@@ -6786,7 +7593,7 @@ end;
 // Pos1
 //
 //==============================================================================
-function Pos1(const subs, s: string): boolean;
+class function TDelphiRoutines.Pos1(const subs, s: string): boolean;
 var
   len1: integer;
 begin
@@ -6807,7 +7614,7 @@ end;
 // Max3I
 //
 //==============================================================================
-function Max3I(const x1, x2, x3: Integer): Integer;
+class function TDelphiRoutines.Max3I(const x1, x2, x3: Integer): Integer;
 begin
   Result := x1;
   if x2 > Result then
