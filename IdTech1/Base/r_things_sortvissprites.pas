@@ -133,7 +133,7 @@ var
   LI: integer;
   LSorter: IRendererSpriteSorter;
 begin
-  if vissprite_p < 2 then
+  if TRendererThings.vissprite_p < 2 then
     exit;
 
   if not Assigned(sort_policy) then
@@ -141,26 +141,26 @@ begin
 
   // The order is made by the sorter that fits the number of sprites (IdTech1\Renderer): here
   //  the sprites go in with their keys and come back in order.
-  LSorter := sort_policy.Select(vissprite_p);
-  if Length(sort_items) < vissprite_p then
-    SetLength(sort_items, vissprite_p + 128);
+  LSorter := sort_policy.Select(TRendererThings.vissprite_p);
+  if Length(sort_items) < TRendererThings.vissprite_p then
+    SetLength(sort_items, TRendererThings.vissprite_p + 128);
   if LSorter.UsesDroppedAdjustment then
-    for LI := 0 to vissprite_p - 1 do
+    for LI := 0 to TRendererThings.vissprite_p - 1 do
     begin
-      sort_items[LI].Key := getvissortscale(vissprites[LI]);
-      sort_items[LI].Item := vissprites[LI];
+      sort_items[LI].Key := getvissortscale(TRendererThings.vissprites[LI]);
+      sort_items[LI].Item := TRendererThings.vissprites[LI];
     end
   else
-    for LI := 0 to vissprite_p - 1 do
+    for LI := 0 to TRendererThings.vissprite_p - 1 do
     begin
-      sort_items[LI].Key := vissprites[LI].scale;
-      sort_items[LI].Item := vissprites[LI];
+      sort_items[LI].Key := TRendererThings.vissprites[LI].scale;
+      sort_items[LI].Item := TRendererThings.vissprites[LI];
     end;
 
-  LSorter.Sort(@sort_items[0], vissprite_p);
+  LSorter.Sort(@sort_items[0], TRendererThings.vissprite_p);
 
-  for LI := 0 to vissprite_p - 1 do
-    vissprites[LI] := Pvissprite_t(sort_items[LI].Item);
+  for LI := 0 to TRendererThings.vissprite_p - 1 do
+    TRendererThings.vissprites[LI] := Pvissprite_t(sort_items[LI].Item);
 end;
 
 //
@@ -180,9 +180,9 @@ begin
   // set the 'ismultithread' flag to true.
   if not Assigned(sort_policy) then
     I_Error('R_SortVisSpritesMT(): R_ConfigureSpriteSort() was not called');
-  sort_policy.Reserve(vissprite_p);
-  if Length(sort_items) < vissprite_p then
-    SetLength(sort_items, vissprite_p + 128);
+  sort_policy.Reserve(TRendererThings.vissprite_p);
+  if Length(sort_items) < TRendererThings.vissprite_p then
+    SetLength(sort_items, TRendererThings.vissprite_p + 128);
 end;
 
 //==============================================================================

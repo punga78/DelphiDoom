@@ -1609,23 +1609,23 @@ begin
   calc_precalc32op1;
   if pass = lp_masked then
   begin
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
       drawcolumnlightmap := R_DrawColumnLightmap32Masked
     else
       drawcolumnlightmap := R_DrawColumnLightmap8Masked;
   end
   else
   begin
-    if lastvisplane3d = 0 then
+    if TRenderer3dFloors.lastvisplane3d = 0 then
     begin
-      if videomode = vm32bit then
+      if TRendererHires.videomode = vm32bit then
         drawcolumnlightmap := R_DrawColumnLightmap32
       else
         drawcolumnlightmap := R_DrawColumnLightmap8;
     end
     else
     begin
-      if videomode = vm32bit then
+      if TRendererHires.videomode = vm32bit then
         drawcolumnlightmap := R_DrawColumnLightmap32FF
       else
         drawcolumnlightmap := R_DrawColumnLightmap8FF;

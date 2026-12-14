@@ -130,7 +130,7 @@ end;
 function TRendererBaseRules.ExtraTextures: TArray<Integer>;
 begin
   SetLength(Result, 1);
-  Result[0] := skytexture;
+  Result[0] := TRendererSky.skytexture;
 end;
 
 procedure TRendererBaseRules.AddFuzzCommand;

@@ -4322,7 +4322,7 @@ class procedure TRendererSegs2.R_SetDrawSegFunctions;
 begin
   if level_needs_tall_walls then
   begin
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
     begin
       if optimizedcolumnrendering then
       begin
@@ -4495,7 +4495,7 @@ begin
     end
     else
     begin
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
     begin
       if optimizedcolumnrendering then
       begin

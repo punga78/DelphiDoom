@@ -1628,12 +1628,12 @@ begin
 {$ENDIF}
   TRendererFunctionRows.Apply(RendererFunctionRows, ADetail, LCombination);
   case ADetail of
-    DL_LOWEST: videomode := vm8bit;
-    DL_LOW: videomode := vm8bit;
-    DL_MEDIUM: videomode := vm8bit;
-    DL_NORMAL: videomode := vm32bit;
-    DL_HIRES: videomode := vm32bit;
-    DL_ULTRARES: videomode := vm32bit;
+    DL_LOWEST: TRendererHires.videomode := vm8bit;
+    DL_LOW: TRendererHires.videomode := vm8bit;
+    DL_MEDIUM: TRendererHires.videomode := vm8bit;
+    DL_NORMAL: TRendererHires.videomode := vm32bit;
+    DL_HIRES: TRendererHires.videomode := vm32bit;
+    DL_ULTRARES: TRendererHires.videomode := vm32bit;
   end;
 end;
 

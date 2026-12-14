@@ -428,7 +428,7 @@ begin
   end;
 
   // JVAL SKY is never transparent
-  if AGltexture.index = skytexture then
+  if AGltexture.index = TRendererSky.skytexture then
   begin
     result := false;
     exit;
@@ -872,10 +872,10 @@ begin
 
   // JVAL: This fixes originx <> 0 or originy <> 0 for sky textures.
   LSkyhack := false;
-  if (AGltexture.index = skytexture) and (TRendererData.textures[skytexture].patchcount = 1) then
-    if (TRendererData.textures[skytexture].patches[0].originx <> 0) or (TRendererData.textures[skytexture].patches[0].originy <> 0) then
+  if (AGltexture.index = TRendererSky.skytexture) and (TRendererData.textures[TRendererSky.skytexture].patchcount = 1) then
+    if (TRendererData.textures[TRendererSky.skytexture].patches[0].originx <> 0) or (TRendererData.textures[TRendererSky.skytexture].patches[0].originy <> 0) then
     begin
-      LPatch := TWadRoutines.W_CacheLumpNum(TRendererData.textures[skytexture].patches[0].patch, PU_STATIC);
+      LPatch := TWadRoutines.W_CacheLumpNum(TRendererData.textures[TRendererSky.skytexture].patches[0].patch, PU_STATIC);
       gld_AddPatchToTexture_Untranslated(AGltexture, LBuffer, LPatch, 0, 0,
                                          not (AGltexture.mipmap and use_mipmapping) and gl_paletted_texture);
       Z_ChangeTag(LPatch, PU_CACHE);
@@ -1398,7 +1398,7 @@ begin
   //  a wall texture, with an episode dependend
   //  name.
 
-  LHitlist[skytexture] := true;
+  LHitlist[TRendererSky.skytexture] := true;
 
   for LI := TRendererData.numtextures - 1 downto 0 do
     if LHitlist[LI] then
@@ -1418,11 +1418,11 @@ begin
   for LI := numsprites - 1 downto 0 do
     if LHitlist[LI] then
     begin
-      for LJ := sprites[LI].numframes - 1 downto 0 do
+      for LJ := TRendererThings.sprites[LI].numframes - 1 downto 0 do
       begin
-        if sprites[LI].spriteframes[LJ].rotate >= 0 then
+        if TRendererThings.sprites[LI].spriteframes[LJ].rotate >= 0 then
         begin
-          LSflump := @sprites[LI].spriteframes[LJ].lump;
+          LSflump := @TRendererThings.sprites[LI].spriteframes[LJ].lump;
           for LK := 7 downto 0 do
             gld_BindPatch(gld_RegisterPatch(TRendererData.firstspritelump + LSflump[LK], Ord(CR_DEFAULT)), Ord(CR_DEFAULT));
         end;

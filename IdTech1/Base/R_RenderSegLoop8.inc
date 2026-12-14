@@ -28,8 +28,8 @@ begin
 {$ENDIF}
   rwx := rw_x;
   rwstopx := rw_stopx;
-  pceilingclip := @ceilingclip[rwx];
-  pfloorclip := @floorclip[rwx];
+  pceilingclip := @TRendererPlane.ceilingclip[rwx];
+  pfloorclip := @TRendererPlane.floorclip[rwx];
   while rwx < rwstopx do
   begin
     // mark floor / ceiling areas
@@ -59,10 +59,10 @@ begin
 
       if top <= bottom then
       begin
-        ceilingplane.top[rwx] := top;
-        ceilingplane.bottom[rwx] := bottom;
+        TRendererPlane.ceilingplane.top[rwx] := top;
+        TRendererPlane.ceilingplane.bottom[rwx] := bottom;
         {$IFDEF DEBUG}
-        R_DebugCheckVisPlane(ceilingplane);
+        R_DebugCheckVisPlane(TRendererPlane.ceilingplane);
         {$ENDIF}
       end;
       // SoM: this should be set here
@@ -98,10 +98,10 @@ begin
         top := pceilingclip^ + 1;
       if top <= bottom then
       begin
-        floorplane.top[rwx] := top;
-        floorplane.bottom[rwx] := bottom;
+        TRendererPlane.floorplane.top[rwx] := top;
+        TRendererPlane.floorplane.bottom[rwx] := bottom;
         {$IFDEF DEBUG}
-        R_DebugCheckVisPlane(floorplane);
+        R_DebugCheckVisPlane(TRendererPlane.floorplane);
         {$ENDIF}
       end;
       // SoM: this should be set here to prevent overdraw
@@ -160,15 +160,15 @@ begin
       if fixedcolormap <> nil then
       begin
         TRendererColumnDrawers.dc_colormap := fixedcolormap;
-        segloopcolormap1 := fixedcolormap;
-        dc_colormap2 := fixedcolormap;
-        segloopcolormap2 := fixedcolormap;
+        TRenderer3dFloors.segloopcolormap1 := fixedcolormap;
+        TRenderer3dFloors.dc_colormap2 := fixedcolormap;
+        TRenderer3dFloors.segloopcolormap2 := fixedcolormap;
       end
       else
       begin
-        segloopcolormap1 := TRendererColumnDrawers.dc_colormap;
-        dc_colormap2 := walllights2[index];
-        segloopcolormap2 := dc_colormap2;
+        TRenderer3dFloors.segloopcolormap1 := TRendererColumnDrawers.dc_colormap;
+        TRenderer3dFloors.dc_colormap2 := TRenderer3dFloors.walllights2[index];
+        TRenderer3dFloors.segloopcolormap2 := TRenderer3dFloors.dc_colormap2;
       end;
 {$ENDIF}
 
@@ -195,8 +195,8 @@ begin
 {$IFDEF FLOORS3DVIS}
       if pds.midvis <> nil then
       begin
-        TRendererRanges.R_SubtractRange(yh, yl, NativeInt(segloopcolormap1),
-                        pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(segloopcolormap2),
+        TRendererRanges.R_SubtractRange(yh, yl, NativeInt(TRenderer3dFloors.segloopcolormap1),
+                        pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(TRenderer3dFloors.segloopcolormap2),
                         @r, totalclip);
 
         if r.count <> 0 then
@@ -304,8 +304,8 @@ begin
     {$IFDEF FLOORS3DVIS}
           if pds.midvis <> nil then
           begin
-            TRendererRanges.R_SubtractRange(mid, yl, NativeInt(segloopcolormap1),
-                            pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(segloopcolormap2),
+            TRendererRanges.R_SubtractRange(mid, yl, NativeInt(TRenderer3dFloors.segloopcolormap1),
+                            pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(TRenderer3dFloors.segloopcolormap2),
                             @r, totalclip);
 
             if r.count <> 0 then
@@ -450,8 +450,8 @@ begin
     {$IFDEF FLOORS3DVIS}
           if pds.midvis <> nil then
           begin
-            TRendererRanges.R_SubtractRange(yh, mid, NativeInt(segloopcolormap1),
-                            pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(segloopcolormap2),
+            TRendererRanges.R_SubtractRange(yh, mid, NativeInt(TRenderer3dFloors.segloopcolormap1),
+                            pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(TRenderer3dFloors.segloopcolormap2),
                             @r, totalclip);
 
             if r.count <> 0 then

@@ -118,7 +118,7 @@ begin
   LoadState(mo, LState);
   LState.Bouncing := ABouncing;
   Result := TRadixBounceRules.FloorImpact(LState,
-    Psubsector_t(mo.subsector).sector.floorpic = skyflatnum, TMobjBaseRoutines.P_GetThingFloorType(mo) <> FLOOR_SOLID);
+    Psubsector_t(mo.subsector).sector.floorpic = TRendererSky.skyflatnum, TMobjBaseRoutines.P_GetThingFloorType(mo) <> FLOOR_SOLID);
   ABouncing := LState.Bouncing;
   StoreState(mo, LState);
   if not Result then
@@ -149,7 +149,7 @@ begin
   end;
   LoadState(mo, LState);
   LState.Bouncing := ABouncing;
-  Result := TRadixBounceRules.CeilingImpact(LState, Psubsector_t(mo.subsector).sector.ceilingpic = skyflatnum);
+  Result := TRadixBounceRules.CeilingImpact(LState, Psubsector_t(mo.subsector).sector.ceilingpic = TRendererSky.skyflatnum);
   ABouncing := LState.Bouncing;
   if Result then
     StoreState(mo, LState)
@@ -223,11 +223,11 @@ begin
   begin
     LSector := Psubsector_t(mo.subsector).sector;
     case TRadixBounceRules.MissileSkim(LState.FloorBounce, LState.CeilingBounce, mo.z <= mo.floorz,
-      mo.z >= mo.ceilingz, LSector.floorpic = skyflatnum, LSector.ceilingpic = skyflatnum) of
+      mo.z >= mo.ceilingz, LSector.floorpic = TRendererSky.skyflatnum, LSector.ceilingpic = TRendererSky.skyflatnum) of
       TRadixMissileSkim.Explode:
         // as the missile of the engine against a wall (TMobjGameRules.BlockedMove): not against a sky
         if (TMapCheck.CeilingLine <> nil) and (TMapCheck.CeilingLine.backsector <> nil) and
-           (TMapCheck.CeilingLine.backsector.ceilingpic = skyflatnum) and
+           (TMapCheck.CeilingLine.backsector.ceilingpic = TRendererSky.skyflatnum) and
            (mo.z > TMapCheck.CeilingLine.backsector.ceilingheight) then
         begin
           TMobjBaseRoutines.P_RemoveMobj(mo);

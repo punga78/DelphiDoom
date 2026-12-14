@@ -41,13 +41,7 @@ const
   MAXVISSLOPES = $10000;
 
 var
-  visslopes: array[0..MAXVISSLOPES - 1] of visslope_t;
   maxvisslope: integer = -1;
-  lastvisslope: integer = 0;
-
-var
-  floorslope: Pvisslope_t;
-  ceilingslope: Pvisslope_t;
 
 var
   preciseslopedrawing: Boolean = false;
@@ -58,6 +52,12 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererSlopes = class sealed
+  public
+    class var
+      visslopes: array[0..MAXVISSLOPES - 1] of visslope_t;
+      lastvisslope: integer;
+      floorslope: Pvisslope_t;
+      ceilingslope: Pvisslope_t;
   public
     //==============================================================================
     //
@@ -96,7 +96,6 @@ type
     //==============================================================================
     class procedure R_ClearVisSlopes; static;
   end;
-
 
 implementation
 
@@ -140,10 +139,8 @@ uses
 const
   SLOPESRECALCSTEP = 16;
 
-
 const
   ANGLESLOPESRECALCSTEP = 8;
-
 
 type
   sspoint_t = record
@@ -153,11 +150,9 @@ type
   Psspoint_t = ^sspoint_t;
   sspoint_tArray = array[0..MAXSUBSECTORPOINTS - 1] of sspoint_t;
 
-
 const
   SLOPESPLITFACTOR = 2;
   SLOPECOEFF = 256 * FRACUNIT;
-
 
 type
   /// <summary>
@@ -237,38 +232,38 @@ end;
 class function TRendererSlopesLocal.R_NewVisSlope: Pvisslope_t;
 begin
   // JVAL: Do not overflow and crash - Unneeded (?) we'll have a visplane overflow before
-  if lastvisslope = MAXVISSLOPES then
+  if TRendererSlopes.lastvisslope = MAXVISSLOPES then
   begin
     result := nil;
     exit;
   end;
 
-  if lastvisslope > maxvisslope then
+  if TRendererSlopes.lastvisslope > maxvisslope then
   begin
-    visslopes[lastvisslope].screenleft :=
+    TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenleft :=
       Z_Malloc((SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
-    visslopes[lastvisslope].screenright :=
+    TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenright :=
       Z_Malloc((SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
 
-    visslopes[lastvisslope].ds_zleft :=
+    TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].ds_zleft :=
       Z_Malloc((SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
-    visslopes[lastvisslope].ds_zright :=
+    TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].ds_zright :=
       Z_Malloc((SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
 
 {$IFDEF DEBUG}
-    visslopes[lastvisslope].id := lastvisslope;
+    TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].id := TRendererSlopes.lastvisslope;
 {$ENDIF}
 
-    maxvisslope := lastvisslope;
+    maxvisslope := TRendererSlopes.lastvisslope;
   end;
 
-  TDelphiRoutines.memsetsi(visslopes[lastvisslope].screenleft, 32767, SCREENHEIGHT);
-  TDelphiRoutines.memsetsi(visslopes[lastvisslope].screenright, -32768, SCREENHEIGHT);
-  visslopes[lastvisslope].miny := SCREENHEIGHT;
-  visslopes[lastvisslope].maxy := -1;
+  TDelphiRoutines.memsetsi(TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenleft, 32767, SCREENHEIGHT);
+  TDelphiRoutines.memsetsi(TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenright, -32768, SCREENHEIGHT);
+  TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].miny := SCREENHEIGHT;
+  TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].maxy := -1;
 
-  result := @visslopes[lastvisslope];
-  inc(lastvisslope);
+  result := @TRendererSlopes.visslopes[TRendererSlopes.lastvisslope];
+  inc(TRendererSlopes.lastvisslope);
 end;
 
 //==============================================================================
@@ -302,19 +297,19 @@ begin
   sec := @sectors[sectorID];
   if virtualfloor then
   begin
-    if (sec.floorvisslope >= 0) and (sec.floorvisslope < lastvisslope) then
-      if (visslopes[sec.floorvisslope].sectorID = sectorID) and visslopes[sec.floorvisslope].virtualfloor then
+    if (sec.floorvisslope >= 0) and (sec.floorvisslope < TRendererSlopes.lastvisslope) then
+      if (TRendererSlopes.visslopes[sec.floorvisslope].sectorID = sectorID) and TRendererSlopes.visslopes[sec.floorvisslope].virtualfloor then
       begin
-        Result := @visslopes[sec.floorvisslope];
+        Result := @TRendererSlopes.visslopes[sec.floorvisslope];
         Exit;
       end;
   end
   else
   begin
-    if (sec.ceilingvisslope >= 0) and (sec.ceilingvisslope < lastvisslope) then
-      if (visslopes[sec.ceilingvisslope].sectorID = sectorID) and not visslopes[sec.ceilingvisslope].virtualfloor then
+    if (sec.ceilingvisslope >= 0) and (sec.ceilingvisslope < TRendererSlopes.lastvisslope) then
+      if (TRendererSlopes.visslopes[sec.ceilingvisslope].sectorID = sectorID) and not TRendererSlopes.visslopes[sec.ceilingvisslope].virtualfloor then
       begin
-        Result := @visslopes[sec.ceilingvisslope];
+        Result := @TRendererSlopes.visslopes[sec.ceilingvisslope];
         Exit;
       end;
   end;
@@ -339,9 +334,9 @@ begin
 
     // JVAL: 20201225 - Save vislope information in sector structure
     if virtualfloor then
-      sectors[sectorID].floorvisslope := lastvisslope - 1
+      sectors[sectorID].floorvisslope := TRendererSlopes.lastvisslope - 1
     else
-      sectors[sectorID].ceilingvisslope := lastvisslope - 1;
+      sectors[sectorID].ceilingvisslope := TRendererSlopes.lastvisslope - 1;
   end;
 end;
 
@@ -377,8 +372,8 @@ begin
   if x2 - x1 < 0 then
     exit;
 
-  if checkfake3dspanpresent then
-    if not fake3dspanpresent[y] then
+  if TRendererPlane.checkfake3dspanpresent then
+    if not TRendererFake3D.fake3dspanpresent[y] then
       Exit;
 
   if y < visslope.miny then
@@ -414,7 +409,7 @@ begin
   if fixedcolormap <> nil then
   begin
     TRendererSpanDrawers.ds_colormap := fixedcolormap;
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
     begin
       if fixedcolormapnum = INVERSECOLORMAP then
         TRendererSpan32Drawers.ds_lightlevel := -1  // Negative value -> Use colormaps
@@ -427,7 +422,7 @@ begin
   ds_ystep := 0;
 
   // JVAL: 20200430 - For slope lightmap
-  yslopey := slyslope[y];
+  yslopey := TRendererPlane.slyslope[y];
 
   for x := x1 to x2 do
   begin
@@ -455,19 +450,19 @@ begin
 {$ENDIF}
     end;
 
-    len := TEngineFixedRoutines.FixedMul(distance, distscale[x]);
+    len := TEngineFixedRoutines.FixedMul(distance, TRendererPlane.distscale[x]);
 
     angle := (viewangle + xtoviewangle[x]) shr FRACBITS;
 
     ds_xfrac := viewx + TEngineFixedRoutines.FixedMul(fixedcosine[angle], len)
-{$IFDEF DOOM_OR_STRIFE} + xoffs
+{$IFDEF DOOM_OR_STRIFE} + TRendererPlane.xoffs
 {$ENDIF}
-{$IFDEF HEXEN} + ds_xoffset
+{$IFDEF HEXEN} + TRendererPlane.ds_xoffset
 {$ENDIF};
     ds_yfrac := -viewy - TEngineFixedRoutines.FixedMul(fixedsine[angle], len)
-{$IFDEF DOOM_OR_STRIFE} + yoffs
+{$IFDEF DOOM_OR_STRIFE} + TRendererPlane.yoffs
 {$ENDIF}
-{$IFDEF HEXEN} + ds_yoffset
+{$IFDEF HEXEN} + TRendererPlane.ds_yoffset
 {$ENDIF};
 
     if fixedcolormap = nil then
@@ -477,8 +472,8 @@ begin
       if index >= MAXLIGHTZ then
         index := MAXLIGHTZ - 1;
 
-      TRendererSpanDrawers.ds_colormap := planezlight[index];
-      if videomode = vm32bit then
+      TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
+      if TRendererHires.videomode = vm32bit then
       begin
         if not forcecolormaps then
         begin
@@ -501,7 +496,7 @@ begin
     // JVAL: 20200430 - Cast lightmap to slopes
     if zbufferactive then
     begin
-      planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
+      TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
       TRendererZBuffer.R_DrawSlopeToZBuffer;
     end;
 
@@ -543,8 +538,8 @@ begin
   if x2 - x1 < 0 then
     exit;
 
-  if checkfake3dspanpresent then
-    if not fake3dspanpresent[y] then
+  if TRendererPlane.checkfake3dspanpresent then
+    if not TRendererFake3D.fake3dspanpresent[y] then
       Exit;
 
   if y < visslope.miny then
@@ -580,7 +575,7 @@ begin
   if fixedcolormap <> nil then
   begin
     TRendererSpanDrawers.ds_colormap := fixedcolormap;
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
     begin
       if fixedcolormapnum = INVERSECOLORMAP then
         TRendererSpan32Drawers.ds_lightlevel := -1  // Negative value -> Use colormaps
@@ -596,7 +591,7 @@ begin
   cnt := 0;
 
   // JVAL: 20200430 - For slope lightmap
-  yslopey := slyslope[y];
+  yslopey := TRendererPlane.slyslope[y];
 
   for x := x1 to x2 do
   begin
@@ -627,19 +622,19 @@ begin
 {$ENDIF}
       end;
 
-      len := TEngineFixedRoutines.FixedMul(distance, distscale[x]);
+      len := TEngineFixedRoutines.FixedMul(distance, TRendererPlane.distscale[x]);
 
       angle := (viewangle + xtoviewangle[x]) shr FRACBITS;
 
       xfrac1 := viewx + TEngineFixedRoutines.FixedMul(fixedcosine[angle], len)
-{$IFDEF DOOM_OR_STRIFE} + xoffs
+{$IFDEF DOOM_OR_STRIFE} + TRendererPlane.xoffs
 {$ENDIF}
-{$IFDEF HEXEN} + ds_xoffset
+{$IFDEF HEXEN} + TRendererPlane.ds_xoffset
 {$ENDIF};
       yfrac1 := -viewy - TEngineFixedRoutines.FixedMul(fixedsine[angle], len)
-{$IFDEF DOOM_OR_STRIFE} + yoffs
+{$IFDEF DOOM_OR_STRIFE} + TRendererPlane.yoffs
 {$ENDIF}
-{$IFDEF HEXEN} + ds_yoffset
+{$IFDEF HEXEN} + TRendererPlane.ds_yoffset
 {$ENDIF};
 
       if x = x1 then
@@ -667,8 +662,8 @@ begin
         if index >= MAXLIGHTZ then
           index := MAXLIGHTZ - 1;
 
-        TRendererSpanDrawers.ds_colormap := planezlight[index];
-        if videomode = vm32bit then
+        TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
+        if TRendererHires.videomode = vm32bit then
         begin
           if not forcecolormaps then
           begin
@@ -692,7 +687,7 @@ begin
       // JVAL: 20200430 - Cast lightmap to slopes
       if zbufferactive then
       begin
-        planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
+        TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
         TRendererZBuffer.R_DrawSlopeToZBuffer;
       end;
 
@@ -740,8 +735,8 @@ begin
   if x2 - x1 < 0 then
     exit;
 
-  if checkfake3dspanpresent then
-    if not fake3dspanpresent[y] then
+  if TRendererPlane.checkfake3dspanpresent then
+    if not TRendererFake3D.fake3dspanpresent[y] then
       Exit;
 
   if y < visslope.miny then
@@ -777,7 +772,7 @@ begin
   if fixedcolormap <> nil then
   begin
     TRendererSpanDrawers.ds_colormap := fixedcolormap;
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
     begin
       if fixedcolormapnum = INVERSECOLORMAP then
         TRendererSpan32Drawers.ds_lightlevel := -1  // Negative value -> Use colormaps
@@ -793,7 +788,7 @@ begin
   cnt := 0;
 
   // JVAL: 20200430 - For slope lightmap
-  yslopey := slyslope[y];
+  yslopey := TRendererPlane.slyslope[y];
 
   for x := x1 to x2 do
   begin
@@ -824,18 +819,18 @@ begin
 {$ENDIF}
       end;
 
-      len := TEngineFixedRoutines.FixedMul(distance, distscale[x]);
+      len := TEngineFixedRoutines.FixedMul(distance, TRendererPlane.distscale[x]);
       angle := (viewangle + xtoviewangle[x] - TRendererSpanDrawers.ds_angle) shr FRACBITS;
 
       xfrac1 := TRendererSpanDrawers.ds_tviewx + TEngineFixedRoutines.FixedMul(fixedcosine[angle], len)
-{$IFDEF DOOM_OR_STRIFE} + xoffs
+{$IFDEF DOOM_OR_STRIFE} + TRendererPlane.xoffs
 {$ENDIF}
-{$IFDEF HEXEN} + ds_xoffset
+{$IFDEF HEXEN} + TRendererPlane.ds_xoffset
 {$ENDIF};
       yfrac1 := -TRendererSpanDrawers.ds_tviewy - TEngineFixedRoutines.FixedMul(fixedsine[angle], len)
-{$IFDEF DOOM_OR_STRIFE} + yoffs
+{$IFDEF DOOM_OR_STRIFE} + TRendererPlane.yoffs
 {$ENDIF}
-{$IFDEF HEXEN} + ds_yoffset
+{$IFDEF HEXEN} + TRendererPlane.ds_yoffset
 {$ENDIF};
 
       if x = x1 then
@@ -863,8 +858,8 @@ begin
         if index >= MAXLIGHTZ then
           index := MAXLIGHTZ - 1;
 
-        TRendererSpanDrawers.ds_colormap := planezlight[index];
-        if videomode = vm32bit then
+        TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
+        if TRendererHires.videomode = vm32bit then
         begin
           if not forcecolormaps then
           begin
@@ -888,7 +883,7 @@ begin
       // JVAL: 20200430 - Cast lightmap to slopes
       if zbufferactive then
       begin
-        planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
+        TRendererPlane.planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
         TRendererZBuffer.R_DrawSlopeToZBuffer;
       end;
 
@@ -940,18 +935,18 @@ begin
 
   if pl.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
   begin
-    planezlight := @fog_zlight[light];
+    TRendererPlane.planezlight := @fog_zlight[light];
     TRendererSpan32Drawers.ds_fog := true;
   end
   else
   begin
-    planezlight := @zlight[light];
+    TRendererPlane.planezlight := @zlight[light];
     TRendererSpan32Drawers.ds_fog := false;
   end;
   TRendererSpan32Drawers.ds_llzindex := light;
 {$IFDEF DOOM_OR_STRIFE}
-  xoffs := pl.xoffs;
-  yoffs := pl.yoffs;
+  TRendererPlane.xoffs := pl.xoffs;
+  TRendererPlane.yoffs := pl.yoffs;
 {$ENDIF}
 {$IFDEF HEXEN}
   TRendererPlane.R_CalcPlaneOffsets(pl);
@@ -1049,7 +1044,7 @@ begin
   if pds = nil then
     exit;
   pds.curline := curline;
-  pds.midvis := curmidvis;  // JVAL: 3d Floors
+  pds.midvis := TRenderer3dFloors.curmidvis;  // JVAL: 3d Floors
   pds.maskedtexturecol := nil;
   pds.thicksidecol := nil;  // JVAL: 3d Floors
   pds.midsec := nil;        // JVAL: 3d Floors
@@ -1146,16 +1141,16 @@ begin
 
       if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
       begin
-        walllights2 := @fog_scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum2];
         TRendererColumnDrawers.dc_fog2 := true;
       end
       else
       begin
-        walllights2 := @scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @scalelight[lightnum2];
         TRendererColumnDrawers.dc_fog2 := false;
       end;
 
-      dc_llindex2 := lightnum2;
+      TRenderer3dFloors.dc_llindex2 := lightnum2;
     end
     else
 
@@ -1175,16 +1170,16 @@ begin
 
       if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
       begin
-        walllights2 := @fog_scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum2];
         TRendererColumnDrawers.dc_fog2 := true;
       end
       else
       begin
-        walllights2 := @scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @scalelight[lightnum2];
         TRendererColumnDrawers.dc_fog2 := false;
       end;
 
-      dc_llindex2 := lightnum2;
+      TRenderer3dFloors.dc_llindex2 := lightnum2;
     end
     else if pds.midvis <> nil then // SOS DEBUG!
     begin
@@ -1217,16 +1212,16 @@ begin
 
       if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
       begin
-        walllights2 := @fog_scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum2];
         TRendererColumnDrawers.dc_fog2 := true;
       end
       else
       begin
-        walllights2 := @scalelight[lightnum2];
+        TRenderer3dFloors.walllights2 := @scalelight[lightnum2];
         TRendererColumnDrawers.dc_fog2 := false;
       end;
 
-      dc_llindex2 := lightnum2;
+      TRenderer3dFloors.dc_llindex2 := lightnum2;
     end;
 
   end;
@@ -1255,7 +1250,7 @@ begin
     sc2 := sc1;
     sf1 := TSlopeRoutines.P_FloorHeight(backsector, curline.v1.x, curline.v1.y) - viewz;
     sf2 := sf1;
-    if (frontsector.ceilingpic = skyflatnum) and (backsector.ceilingpic = skyflatnum) then  // JVAL: SOS check floorpic = skyflatnum
+    if (frontsector.ceilingpic = TRendererSky.skyflatnum) and (backsector.ceilingpic = TRendererSky.skyflatnum) then  // JVAL: SOS check floorpic = skyflatnum
     begin
       sc11 := sc1;
       sc22 := sc2;
@@ -1452,8 +1447,8 @@ begin
 
     rw_midtexturemid := rw_midtexturemid + sidedef.rowoffset + sidedef.midrowoffset;
 
-    pds.sprtopclip := @screenheightarray;
-    pds.sprbottomclip := @negonearray;
+    pds.sprtopclip := @TRendererThings.screenheightarray;
+    pds.sprbottomclip := @TRendererThings.negonearray;
   end
   else
   begin
@@ -1488,9 +1483,9 @@ begin
     begin
       // masked midtexture
       maskedtexture := true;
-      maskedtexturecol := PSmallIntArray(@openings[lastopening - rw_x]);
+      maskedtexturecol := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - rw_x]);
       pds.maskedtexturecol := maskedtexturecol;
-      lastopening := lastopening + rw_stopx - rw_x;
+      TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - rw_x;
     end;
   end;
 
@@ -1519,7 +1514,7 @@ begin
     end;
 
     if (TSlopeRoutines.P_CeilingHeight(frontsector, viewx, viewy) <= viewz) and
-       (frontsector.ceilingpic <> skyflatnum) then
+       (frontsector.ceilingpic <> TRendererSky.skyflatnum) then
     begin
       // below view plane
       markceiling := false;
@@ -1534,15 +1529,15 @@ begin
   // render it
   if markceiling then
   begin
-    if ceilingplane <> nil then
-      ceilingplane := TRendererPlane.R_CheckPlane(ceilingplane, rw_x, rw_stopx - 1)
+    if TRendererPlane.ceilingplane <> nil then
+      TRendererPlane.ceilingplane := TRendererPlane.R_CheckPlane(TRendererPlane.ceilingplane, rw_x, rw_stopx - 1)
     else
       markceiling := false;
   end;
 
   if markfloor then
   begin
-    if floorplane <> nil then
+    if TRendererPlane.floorplane <> nil then
     begin
       // cph 2003/04/18  - ceilingplane and floorplane might be the same
       // visplane (e.g. if both skies); R_CheckPlane doesn't know about
@@ -1550,10 +1545,10 @@ begin
       // being made, so we have to override it and split them anyway if that is
       // a possibility, otherwise the floor marking would overwrite the ceiling
       // marking, resulting in HOM.
-      if markceiling and (ceilingplane = floorplane) then
-        floorplane := TRendererPlane.R_DupPlane(floorplane, rw_x, rw_stopx - 1)
+      if markceiling and (TRendererPlane.ceilingplane = TRendererPlane.floorplane) then
+        TRendererPlane.floorplane := TRendererPlane.R_DupPlane(TRendererPlane.floorplane, rw_x, rw_stopx - 1)
       else
-        floorplane := TRendererPlane.R_CheckPlane(floorplane, rw_x, rw_stopx - 1);
+        TRendererPlane.floorplane := TRendererPlane.R_CheckPlane(TRendererPlane.floorplane, rw_x, rw_stopx - 1);
     end
     else
       markfloor := false;
@@ -1674,16 +1669,16 @@ begin
   // save sprite clipping info
   if pds.sprtopclip = nil then
   begin
-    TDelphiRoutines.memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
-    pds.sprtopclip := PSmallIntArray(@openings[lastopening - start]);
-    lastopening := lastopening + rw_stopx - start;
+    TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.ceilingclip[start], SizeOf(TRendererPlane.ceilingclip[0]) * (rw_stopx - start));
+    pds.sprtopclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
+    TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - start;
   end;
 
   if pds.sprbottomclip = nil then
   begin
-    TDelphiRoutines.memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
-    pds.sprbottomclip := PSmallIntArray(@openings[lastopening - start]);
-    lastopening := lastopening + rw_stopx - start;
+    TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.floorclip[start], SizeOf(TRendererPlane.floorclip[0]) * (rw_stopx - start));
+    pds.sprbottomclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
+    TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - start;
   end;
 
   inc(ds_p);
@@ -1779,7 +1774,7 @@ var
   tX, tY, tZ: Double;
   splitfactor: integer;
 begin
-  if map_max_bound > 4096 then
+  if TRendererSubsectors.map_max_bound > 4096 then
     splitfactor := 1
   else
     splitfactor := SLOPESPLITFACTOR;
@@ -2196,4 +2191,3 @@ begin
 end;
 
 end.
-

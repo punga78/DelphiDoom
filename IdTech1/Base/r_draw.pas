@@ -476,7 +476,7 @@ begin
 {$IFDEF SPEED}
 {$IFNDEF OPENGL}
   // Speed Haste has no pictures for the border of the view (brdr_t ...): nothing is drawn around it
-  needsbackscreen := false;
+  TRendererDefsState.needsbackscreen := false;
   exit;
 {$ENDIF}
 {$ENDIF}
@@ -490,7 +490,7 @@ begin
   if scaledviewwidth = SCREENWIDTH then
     exit;
 {$ELSE}
-  needsbackscreen := false;
+  TRendererDefsState.needsbackscreen := false;
 {$ENDIF}
 
 {$IF DEFINED(HERETIC)}
@@ -530,7 +530,7 @@ begin
   src := TWadRoutines.W_CacheLumpName('F_022', PU_CACHE);
 {$ELSE}
 
-  needsbackscreen := false;
+  TRendererDefsState.needsbackscreen := false;
 
   src := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
 {$ENDIF}
@@ -774,7 +774,7 @@ begin
   //  a 32bit CPU, as GNU GCC/Linux libc did
   //  at one point.
 {$IFNDEF OPENGL}
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
   begin
 {$ENDIF}
     src := PByte(NativeInt(screens[SCN_BG]) + ofs);
@@ -805,7 +805,7 @@ var
   lblack: LongWord;
 begin
   if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (scn = SCN_FG) then
   begin
     lblack := curpal[black];

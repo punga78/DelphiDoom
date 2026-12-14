@@ -61,7 +61,7 @@ procedure R_ReadDC32InternalSkyCache(const rtex, rcol: integer);
 begin
   if TRendererColumnDrawers.dc_mod = 0 then
   begin
-    if DoubleSky then
+    if TRendererSky.DoubleSky then
       R_ReadDC32InternalSkyCache1dbl(rtex, rcol)
     else
       R_ReadDC32InternalSkyCache1(rtex, rcol);

@@ -384,8 +384,8 @@ begin
     // decide how many tics to run
     LCounts := FPlanner.PlanTics(LRealTics);
 
-    didinterpolations := false;
-    storedpolyinterpolations := false;
+    TRendererInterpolation.didinterpolations := false;
+    TRendererInterpolation.storedpolyinterpolations := false;
     firstinterpolation := true;
 
     // wait for new tics if needed
@@ -406,11 +406,11 @@ begin
       begin
         if interpolate then
         begin
-          if not didinterpolations then
+          if not TRendererInterpolation.didinterpolations then
             TRendererInterpolation.R_StoreInterpolationData(LEnterTime, LCounts * ticdup);
           if TRendererInterpolation.R_Interpolate then
           begin
-            didinterpolations := true;
+            TRendererInterpolation.didinterpolations := true;
             TMainRoutines.D_Display;
             firstinterpolation := false;
           end;
@@ -420,7 +420,7 @@ begin
           TRendererInterpolation.R_StoreInterpolationData(LEnterTime, LCounts * ticdup);
           if TRendererInterpolation.R_Interpolate then
           begin
-            didinterpolations := true;
+            TRendererInterpolation.didinterpolations := true;
             TMainRoutines.D_Display;
             firstinterpolation := false;
           end;
@@ -428,12 +428,12 @@ begin
       end;
     until LReady;
 
-    if didinterpolations then
+    if TRendererInterpolation.didinterpolations then
       TRendererInterpolation.R_RestoreInterpolationData
-    else if storedpolyinterpolations then
+    else if TRendererInterpolation.storedpolyinterpolations then
       TRendererInterpolation.R_RestoreInterpolationPolys;
 
-    ticfrac := 0;
+    TRendererInterpolation.ticfrac := 0;
 
     // run the count * ticdup dics
     while LCounts <> 0 do
@@ -449,7 +449,7 @@ begin
         FEndScreenTick;
         TMenuRoutines.M_Ticker;
         FConsole.Tick;
-        interpolationstarttime := FClock.Steps(TICRATE) * $10000; // I_GetFracTime;
+        TRendererInterpolation.interpolationstarttime := FClock.Steps(TICRATE) * $10000; // I_GetFracTime;
         G_Ticker;
         Inc(TGameSession.GameTic);
 
@@ -465,7 +465,7 @@ begin
     end;
 
     // Update display, next frame, with current state.
-    if not didinterpolations or (Ord(TGameSession.GameState) <> wipegamestate) then
+    if not TRendererInterpolation.didinterpolations or (Ord(TGameSession.GameState) <> wipegamestate) then
     begin
       firstinterpolation := true;
       TMainRoutines.D_Display;

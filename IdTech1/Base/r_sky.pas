@@ -50,34 +50,30 @@ const
 
   ANGLETOSKYUNIT = 1 shl 22;
 
-var
-  skyflatnum: integer;
-{$IFNDEF HEXEN}
-  skytexture: integer;
-  skytexture1: integer;
-  skytexture2: integer;
-{$ENDIF}
-  skytexturemid: integer;
-{$IFDEF HEXEN}
-  SkyTexture: integer;
-  Sky2Texture: integer;
-  Sky1ColumnOffset: fixed_t;
-  Sky2ColumnOffset: fixed_t;
-  Sky1ScrollDelta: fixed_t;
-  Sky2ScrollDelta: fixed_t;
-  DoubleSky: boolean;
-{$ENDIF}
-
-{$IFDEF HEXEN}
-
-{$ENDIF}
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererSky = class sealed
+  public
+    class var
+      skyflatnum: integer;
+{$IFNDEF HEXEN}
+      skytexture: integer;
+      skytexture1: integer;
+      skytexture2: integer;
+{$ENDIF}
+      skytexturemid: integer;
+{$IFDEF HEXEN}
+      SkyTexture: integer;
+      Sky2Texture: integer;
+      Sky1ColumnOffset: fixed_t;
+      Sky2ColumnOffset: fixed_t;
+      Sky1ScrollDelta: fixed_t;
+      Sky2ScrollDelta: fixed_t;
+      DoubleSky: boolean;
+{$ENDIF}
   public
     //==============================================================================
     //
@@ -101,7 +97,6 @@ type
 {$ENDIF}
   end;
 
-
 implementation
 
 uses
@@ -110,9 +105,14 @@ uses
 {$ENDIF}
   i_system;
 
-var
-  sky_texturemid: integer = 0;
-  sky_configured: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererSkyData = class sealed
+  public
+    class var
+      sky_texturemid: integer;
+      sky_configured: boolean;
+  end;
 
 //==============================================================================
 //
@@ -122,9 +122,9 @@ var
 //==============================================================================
 class procedure TRendererSky.R_InitSkyMap;
 begin
-  if not sky_configured then
+  if not TRendererSkyData.sky_configured then
     I_Error('R_InitSkyMap(): R_ConfigureSky() was not called');
-  skytexturemid := sky_texturemid;
+  skytexturemid := TRendererSkyData.sky_texturemid;
 end;
 
 {$IFDEF HEXEN}
@@ -156,12 +156,8 @@ end;
 //==============================================================================
 class procedure TRendererSky.R_ConfigureSky(const ATextureMid: integer);
 begin
-  sky_texturemid := ATextureMid;
-  sky_configured := True;
+  TRendererSkyData.sky_texturemid := ATextureMid;
+  TRendererSkyData.sky_configured := True;
 end;
 
 end.
-
-{$IFDEF HEXEN}
-
-{$ENDIF}

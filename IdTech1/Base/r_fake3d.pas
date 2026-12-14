@@ -57,19 +57,17 @@ procedure R_ShutDownFake3D;
 //==============================================================================
 procedure R_InitFake3D;
 
-var
-  fake3dspanpresent: PBooleanArray = nil;
-
-var
-  fake3dtopclip: smallint = 0;
-  fake3dbottomclip: smallint = 0;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
   ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
   /// </summary>
   TRendererFake3D = class sealed
+  public
+    class var
+      fake3dspanpresent: PBooleanArray;
+      fake3dtopclip: smallint;
+      fake3dbottomclip: smallint;
   public
     /// <summary>Takes the builder of the fake 3D tables</summary>
     class procedure R_ConfigureFake3D(const AAngles: IRendererFake3DAngles); static;
@@ -136,9 +134,20 @@ type
   Pf3dinfo_t = ^f3dinfo_t;
   f3dinfobuffer_t = array[MIN_3DINFOBUFFERSIZE..MAX_3DINFOBUFFERSIZE] of Pf3dinfo_t;
 
-var
-  f3dinfobuffer: f3dinfobuffer_t;
-  FAKE3D_ANGLE_COSINES: array[MIN_3DINFOBUFFERSIZE..MAX_3DINFOBUFFERSIZE] of double;
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererFake3DData = class sealed
+  public
+    class var
+      f3dinfobuffer: f3dinfobuffer_t;
+      FAKE3D_ANGLE_COSINES: array[MIN_3DINFOBUFFERSIZE..MAX_3DINFOBUFFERSIZE] of double;
+      fake3dlookdir: integer;
+      oldfake3dlookdir: integer;
+      setup3dworker: TDThread;
+      threadworker8, threadworker32: TDThread;
+      buffer1: array[0..MAXWIDTH - 1] of LongWord;
+      buffer2: array[0..MAXWIDTH - 1] of LongWord;
+  end;
 
 var
   fake3d_angles: IRendererFake3DAngles = nil;
@@ -186,20 +195,20 @@ begin
   if AL = 0 then
     exit;
 
-  if not Assigned(f3dinfobuffer[AL]) then
+  if not Assigned(TRendererFake3DData.f3dinfobuffer[AL]) then
   begin
-    f3dinfobuffer[AL] := Z_Malloc(SizeOf(f3dinfo_t), PU_STATIC, nil);
-    f3dinfobuffer[AL].ylookup := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    f3dinfobuffer[AL].yPresent := Z_Malloc(SCREENHEIGHT * SizeOf(boolean), PU_STATIC, nil);
-    f3dinfobuffer[AL].left := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    f3dinfobuffer[AL].right := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    f3dinfobuffer[AL].fracstep := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    f3dinfobuffer[AL].xclip := Z_Malloc(SCREENWIDTH * SizeOf(smallint), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL] := Z_Malloc(SizeOf(f3dinfo_t), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].ylookup := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].yPresent := Z_Malloc(SCREENHEIGHT * SizeOf(boolean), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].left := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].right := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].fracstep := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].xclip := Z_Malloc(SCREENWIDTH * SizeOf(smallint), PU_STATIC, nil);
   end;
 
-  LF3d := f3dinfobuffer[AL];
+  LF3d := TRendererFake3DData.f3dinfobuffer[AL];
 
-  LC := FAKE3D_ANGLE_COSINES[AL];
+  LC := TRendererFake3DData.FAKE3D_ANGLE_COSINES[AL];
 
 {$IFDEF CPUX86}
   LC1 := 2 * (LC - 1);
@@ -408,26 +417,26 @@ begin
     Exit;
   end;
 
-  if not Assigned(f3dinfobuffer[LL]) then
+  if not Assigned(TRendererFake3DData.f3dinfobuffer[LL]) then
     R_ComputeFake3DTables(LL)
-  else if not f3dinfobuffer[LL].computed then
+  else if not TRendererFake3DData.f3dinfobuffer[LL].computed then
     R_ComputeFake3DTables(LL);
 
-  LF3d := f3dinfobuffer[LL];
+  LF3d := TRendererFake3DData.f3dinfobuffer[LL];
   if LL > 0 then
   begin
     for LI := 0 to TRendererDraw.viewwidth - 1 do
-      floorclip[LI] := LF3d.xclip[LI];
+      TRendererPlane.floorclip[LI] := LF3d.xclip[LI];
 {$IFDEF DEBUG}
-    R_CheckClipTable(@floorclip, 0, TRendererDraw.viewwidth - 1)
+    R_CheckClipTable(@TRendererPlane.floorclip, 0, TRendererDraw.viewwidth - 1)
 {$ENDIF}
   end
   else
   begin
     for LI := 0 to TRendererDraw.viewwidth - 1 do
-      ceilingclip[LI] := LF3d.xclip[LI];
+      TRendererPlane.ceilingclip[LI] := LF3d.xclip[LI];
 {$IFDEF DEBUG}
-    R_CheckClipTable(@ceilingclip, 0, TRendererDraw.viewwidth - 1)
+    R_CheckClipTable(@TRendererPlane.ceilingclip, 0, TRendererDraw.viewwidth - 1)
 {$ENDIF}
   end;
   fake3dtopclip := LF3d.topclip;
@@ -435,10 +444,6 @@ begin
 end;
 
 var
-  fake3dlookdir: integer;
-
-var
-  oldfake3dlookdir: integer = 0;
   oldviewwidth: integer = -1;
   oldviewheight: integer = -1;
 
@@ -446,8 +451,6 @@ var
 // JVAL
 // Setup lookup table
 //
-var
-  setup3dworker: TDThread;
 
 //==============================================================================
 //
@@ -456,7 +459,7 @@ var
 //==============================================================================
 class function TRendererFake3D.do_Set3DLookup(AP: Pplayer_t): Integer; stdcall;
 begin
-  R_ComputeFake3DTables(fake3dlookdir);
+  R_ComputeFake3DTables(TRendererFake3DData.fake3dlookdir);
 
   result := 0;
 end;
@@ -470,7 +473,7 @@ class procedure TRendererFake3D.R_Set3DLookup(AP: Pplayer_t);
 var
   LI: integer;
 begin
-  if (oldfake3dlookdir = AP.lookdir16) and
+  if (TRendererFake3DData.oldfake3dlookdir = AP.lookdir16) and
      (oldviewwidth = TRendererDraw.viewwidth) and
      (oldviewheight = TRendererDraw.viewheight) then
      exit;
@@ -478,20 +481,20 @@ begin
   if (oldviewwidth <> TRendererDraw.viewwidth) or
      (oldviewheight <> TRendererDraw.viewheight) then
     for LI := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
-      if Assigned(f3dinfobuffer[LI]) then
-        f3dinfobuffer[LI].computed := false;
+      if Assigned(TRendererFake3DData.f3dinfobuffer[LI]) then
+        TRendererFake3DData.f3dinfobuffer[LI].computed := false;
 
-  oldfake3dlookdir := AP.lookdir16;
+  TRendererFake3DData.oldfake3dlookdir := AP.lookdir16;
   oldviewwidth := TRendererDraw.viewwidth;
   oldviewheight := TRendererDraw.viewheight;
-  fake3dlookdir := oldfake3dlookdir;
+  TRendererFake3DData.fake3dlookdir := TRendererFake3DData.oldfake3dlookdir;
 
   fake3dspanpresent := nil;
 //  if fake3dlookdir <> 0 then
-    if Assigned(f3dinfobuffer[fake3dlookdir]) then
-      if f3dinfobuffer[fake3dlookdir].computed then
+    if Assigned(TRendererFake3DData.f3dinfobuffer[TRendererFake3DData.fake3dlookdir]) then
+      if TRendererFake3DData.f3dinfobuffer[TRendererFake3DData.fake3dlookdir].computed then
       begin
-        fake3dspanpresent := f3dinfobuffer[fake3dlookdir].yPresent;
+        fake3dspanpresent := TRendererFake3DData.f3dinfobuffer[TRendererFake3DData.fake3dlookdir].yPresent;
         exit;
       end;
 
@@ -500,7 +503,7 @@ begin
       exit;}
 
   if usemultithread then
-    setup3dworker.Activate(AP)
+    TRendererFake3DData.setup3dworker.Activate(AP)
   else
     do_Set3DLookup(AP);
 end;
@@ -512,7 +515,7 @@ end;
 //==============================================================================
 class procedure TRendererFake3D.R_Wait3DLookup;
 begin
-  setup3dworker.Wait;
+  TRendererFake3DData.setup3dworker.Wait;
 end;
 
 //==============================================================================
@@ -540,7 +543,7 @@ var
   LF3d_ylookup: PIntegerArray;
   LY: integer;
 begin
-  LF3d := f3dinfobuffer[fake3dlookdir];
+  LF3d := TRendererFake3DData.f3dinfobuffer[TRendererFake3DData.fake3dlookdir];
   LRange := AStop - AStart + 1;
 
   LF3d_ylookup := LF3d.ylookup;
@@ -613,7 +616,7 @@ var
   LF3d_ylookup: PIntegerArray;
   LY: integer;
 begin
-  LF3d := f3dinfobuffer[fake3dlookdir];
+  LF3d := TRendererFake3DData.f3dinfobuffer[TRendererFake3DData.fake3dlookdir];
   LRange := AStop - AStart + 1;
   LBsize := LRange * SizeOf(LongWord);
 
@@ -694,17 +697,11 @@ begin
   result := 0;
 end;
 
-var
-  threadworker8, threadworker32: TDThread;
-
 //
 // JVAL
 //  R_Execute3DTransform
 //  Transforms current view
 //
-var
-  buffer1: array[0..MAXWIDTH - 1] of LongWord;
-  buffer2: array[0..MAXWIDTH - 1] of LongWord;
 
 //==============================================================================
 //
@@ -724,46 +721,46 @@ begin
     exit;
 
   // If we look straigh ahead return
-  if fake3dlookdir = 0 then
+  if TRendererFake3DData.fake3dlookdir = 0 then
     exit;
 
   LParms1.start := 0;
   LParms1.stop := (TRendererDraw.viewwidth div 2) and not 3;
-  LParms1.buffer := @buffer1;
+  LParms1.buffer := @TRendererFake3DData.buffer1;
   // If we use multithreading
   if usemultithread then
   begin
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
     begin
     // JVAL
     // Activate the thread to process the half screen (left part of screen)
     // The other half is processed by application thread (right part of screen)
-      threadworker32.Activate(@LParms1);
-      R_Execute3DTransform32(LParms1.stop + 1, TRendererDraw.viewwidth - 1, @buffer2);
-      threadworker32.Wait;
+      TRendererFake3DData.threadworker32.Activate(@LParms1);
+      R_Execute3DTransform32(LParms1.stop + 1, TRendererDraw.viewwidth - 1, @TRendererFake3DData.buffer2);
+      TRendererFake3DData.threadworker32.Wait;
     end
     else
     begin
     // JVAL
     // As above
-      threadworker8.Activate(@LParms1);
-      R_Execute3DTransform8(LParms1.stop + 1, TRendererDraw.viewwidth - 1, PByteArray(@buffer2));
-      threadworker8.Wait;
+      TRendererFake3DData.threadworker8.Activate(@LParms1);
+      R_Execute3DTransform8(LParms1.stop + 1, TRendererDraw.viewwidth - 1, PByteArray(@TRendererFake3DData.buffer2));
+      TRendererFake3DData.threadworker8.Wait;
     end;
 
   end
   else
   begin
   // JVAL: The simple stuff
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
     begin
-      R_Execute3DTransform32(LParms1.start, LParms1.stop, @buffer1);
-      R_Execute3DTransform32(LParms1.stop + 1, TRendererDraw.viewwidth - 1, @buffer2);
+      R_Execute3DTransform32(LParms1.start, LParms1.stop, @TRendererFake3DData.buffer1);
+      R_Execute3DTransform32(LParms1.stop + 1, TRendererDraw.viewwidth - 1, @TRendererFake3DData.buffer2);
     end
     else
     begin
-      R_Execute3DTransform8(LParms1.start, LParms1.stop, PByteArray(@buffer1));
-      R_Execute3DTransform8(LParms1.stop + 1, TRendererDraw.viewwidth - 1, PByteArray(@buffer2));
+      R_Execute3DTransform8(LParms1.start, LParms1.stop, PByteArray(@TRendererFake3DData.buffer1));
+      R_Execute3DTransform8(LParms1.stop + 1, TRendererDraw.viewwidth - 1, PByteArray(@TRendererFake3DData.buffer2));
     end;
   end;
 
@@ -795,12 +792,12 @@ begin
   // The table is made by TRendererFake3DAngles
   LCosines := fake3d_angles.Cosines(MIN_3DINFOBUFFERSIZE, MAX_3DINFOBUFFERSIZE);
   for LI := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
-    FAKE3D_ANGLE_COSINES[LI] := LCosines[LI - MIN_3DINFOBUFFERSIZE];
+    TRendererFake3DData.FAKE3D_ANGLE_COSINES[LI] := LCosines[LI - MIN_3DINFOBUFFERSIZE];
   for LI := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
-    f3dinfobuffer[LI] := nil;
-  threadworker8 := TDThread.Create(@R_Thr_Execute3DTransform8);
-  threadworker32 := TDThread.Create(@R_Thr_Execute3DTransform32);
-  setup3dworker := TDThread.Create(@do_Set3DLookup);
+    TRendererFake3DData.f3dinfobuffer[LI] := nil;
+  TRendererFake3DData.threadworker8 := TDThread.Create(@R_Thr_Execute3DTransform8);
+  TRendererFake3DData.threadworker32 := TDThread.Create(@R_Thr_Execute3DTransform32);
+  TRendererFake3DData.setup3dworker := TDThread.Create(@do_Set3DLookup);
 end;
 
 //==============================================================================
@@ -810,9 +807,9 @@ end;
 //==============================================================================
 class procedure TRendererFake3D.R_ShutDownFake3D;
 begin
-  threadworker8.Free;
-  threadworker32.Free;
-  setup3dworker.Free;
+  TRendererFake3DData.threadworker8.Free;
+  TRendererFake3DData.threadworker32.Free;
+  TRendererFake3DData.setup3dworker.Free;
 end;
 
 //==============================================================================
@@ -830,7 +827,7 @@ begin
 
   if zaxisshift and usefake3d and (AP.lookdir16 <> 0) then
   begin
-    result := 2.0 - FAKE3D_ANGLE_COSINES[AP.lookdir16]
+    result := 2.0 - TRendererFake3DData.FAKE3D_ANGLE_COSINES[AP.lookdir16]
 {    if f3dinfobuffer[p.lookdir16] = nil then
        R_ComputeFake3DTables(p.lookdir16)
     else if not f3dinfobuffer[p.lookdir16].computed then

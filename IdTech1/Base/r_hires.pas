@@ -47,7 +47,6 @@ var
   detailLevel: integer;
   extremeflatfiltering: boolean;
   setdetail: integer = -1;
-  videomode: videomode_t = vm8bit;
   allowlowdetails: boolean = true;
   allowhidetails: boolean = true;
   optimizedcolumnrendering: Boolean = true;
@@ -92,10 +91,6 @@ const
 //
 //==============================================================================
 
-{$IFNDEF OPENGL}
-
-{$ENDIF}
-
 const
   DC_HIRESBITS = 3;
   DC_HIRESFACTOR = 1 shl DC_HIRESBITS;
@@ -106,14 +101,7 @@ type
   Phiresmodtable_t = ^hiresmodtable_t;
 
 var
-  hirestable: hirestable_t;
   recalctables32needed: boolean = true;
-
-var
-  pal_color: LongWord;
-{$IFNDEF OPENGL}
-  cur_pal_index: integer;
-{$ENDIF}
 
 type
   /// <summary>
@@ -121,6 +109,14 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererHires = class sealed
+  public
+    class var
+      videomode: videomode_t;
+      hirestable: hirestable_t;
+      pal_color: LongWord;
+{$IFNDEF OPENGL}
+      cur_pal_index: integer;
+{$ENDIF}
   public
     //==============================================================================
     //
@@ -272,7 +268,6 @@ type
     /// <summary>Sets the tint of the screen for the palette APalette</summary>
     class procedure R_SetPalette(APalette: integer); static;
   end;
-
 
 implementation
 
@@ -1096,7 +1091,7 @@ begin
     TRendererData.fog_colormaps32[LIndex] := curpal[TRendererData.fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
   end;
 
-  LTable := @hirestable[0, 0, 0];
+  LTable := @TRendererHires.hirestable[0, 0, 0];
 
   LSource := PLongWord(hires_palette);
   for LIndex := 0 to 255 do
@@ -1202,7 +1197,7 @@ var
   LScaled: array[0..255] of integer;
 begin
   LShade := PInteger(AParameter)^;
-  LTable := @hirestable[LShade, 0, 0];
+  LTable := @TRendererHires.hirestable[LShade, 0, 0];
   LSource := PLongWord(hires_palette);
   LFactor2 := LShade shl (FRACBITS - DC_HIRESBITS);
   LFactor1 := (FRACUNIT - 1) - LFactor2;
@@ -1481,4 +1476,3 @@ begin
 end;
 
 end.
-

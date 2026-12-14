@@ -1478,25 +1478,25 @@ begin
   //  a flat. The data is in the WAD only because
   //  we look for an actual index, instead of simply
   //  setting one.
-  skyflatnum := R_FlatNumForName(SKYFLATNAME);
+  TRendererSky.skyflatnum := R_FlatNumForName(SKYFLATNAME);
 
-  skytexture := -1;
-  skytexture2 := -1;
+  TRendererSky.skytexture := -1;
+  TRendererSky.skytexture2 := -1;
   if (Assigned(TGameSession.GameMapInfo)) and (TGameSession.GameMapInfo.skytexture <> '') then
   begin
-    skytexture := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture));
-    skytexture2 := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture2));
+    TRendererSky.skytexture := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture));
+    TRendererSky.skytexture2 := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture2));
   end;
-  if skytexture < 0 then
+  if TRendererSky.skytexture < 0 then
   begin
     if (TGameSession.GameMap >= 9) and (TGameSession.GameMap < 32) then
-      skytexture := R_TextureNumForName('skymnt01')
+      TRendererSky.skytexture := R_TextureNumForName('skymnt01')
     else
-      skytexture := R_TextureNumForName('skymnt02');
+      TRendererSky.skytexture := R_TextureNumForName('skymnt02');
   end;
-  skytexture1 := skytexture;
-  if skytexture2 < 0 then
-    skytexture2 := skytexture;
+  TRendererSky.skytexture1 := TRendererSky.skytexture;
+  if TRendererSky.skytexture2 < 0 then
+    TRendererSky.skytexture2 := TRendererSky.skytexture;
 
   if wipegamestate = Ord(GS_LEVEL) then
     wipegamestate := -1;  // force a wipe

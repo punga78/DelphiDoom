@@ -50,10 +50,6 @@ const
   MAXTEXTUREHEIGHT = 1024;
   MAXEQUALHASH = MAXBATCHWALLS * 2; // Allow MAXEQUALHASH same hash values to
                                     // increase performance.
-{$IFDEF HEXEN}
-var
-  dc_columnsize: integer;
-{$ENDIF}
 type
   dc32_t = array[0..MAXTEXTUREHEIGHT] of LongWord;
   Pdc32_t = ^dc32_t;
@@ -71,15 +67,18 @@ type
 
   dc32cacheinfo_tPArray = array[0..COL32CACHESIZE - 1] of Pdc32cacheinfo_t;
 
-var
-  dc32cache: dc32cacheinfo_tPArray;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererCacheWalls = class sealed
+  public
+    class var
+{$IFDEF HEXEN}
+      dc_columnsize: integer;
+{$ENDIF}
+      dc32cache: dc32cacheinfo_tPArray;
   public
     //==============================================================================
     //
@@ -143,7 +142,6 @@ type
     //==============================================================================
     class function R_Get_dc32(p: Pdc32cacheitem_t; columnsize: integer): Pdc32_t; static;
   end;
-
 
 implementation
 
@@ -305,7 +303,7 @@ begin
   UID := TRendererCacheWalls.R_GetUID(rtex, rcol, TRendererColumnDrawers.dc_texturemod);
   index := 0;
   cachemiss := true;
-  inf := dc32cache[hash];
+  inf := TRendererCacheWalls.dc32cache[hash];
   if inf <> nil then
   begin
     while inf[index] <> nil do
@@ -321,21 +319,21 @@ begin
     end;
   end
   else
-    dc32cache[hash] := mallocz(SizeOf(dc32cacheinfo_t));
+    TRendererCacheWalls.dc32cache[hash] := mallocz(SizeOf(dc32cacheinfo_t));
 
   ptex := TRendererData.textures[rtex];
   if cachemiss then
   begin
     if usemultithread then
-      if dc32cache[hash][index] <> nil then
-        if dc32cache[hash][index].tic = TGameSession.GameTic then
+      if TRendererCacheWalls.dc32cache[hash][index] <> nil then
+        if TRendererCacheWalls.dc32cache[hash][index].tic = TGameSession.GameTic then
         begin
           TRendererWall32.R_RenderMultiThreadWalls32;
           TRendererWall32.R_WaitWallsCache32;
           TRendererWall32.R_ClearWallsCache32;
         end;
 
-    inc(c_cmiss); // Cache miss
+    inc(TRendererCacheMain.c_cmiss); // Cache miss
     t := ptex.texture32;
 
     if t = nil then
@@ -367,7 +365,7 @@ begin
         end;
         t.ScaleTo(twidth, theight); // JVAL Scale the texture if needed
 {$IFDEF DOOM_OR_STRIFE}
-        if rtex = skytexture then
+        if rtex = TRendererSky.skytexture then
           t.Mirror;
 {$ENDIF}
         ptex.factorbits := i;
@@ -399,16 +397,16 @@ begin
         columnsize := TRendererData.texturecolumnheight[rtex];
       end;
 {$IFDEF HEXEN}
-      if (rtex = SkyTexture) or (rtex = Sky2Texture) then
+      if (rtex = TRendererSky.SkyTexture) or (rtex = TRendererSky.Sky2Texture) then
         columnsize := columnsize * 2;
 {$ENDIF}
-      if dc32cache[hash][index] = nil then
-        dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t));
+      if TRendererCacheWalls.dc32cache[hash][index] = nil then
+        TRendererCacheWalls.dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t));
 {$IFDEF FPC}
-      pdc32 := TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], columnsize);
+      pdc32 := TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], columnsize);
       plw := @pdc32[0];
 {$ELSE}
-      plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], columnsize)[0];
+      plw := @TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], columnsize)[0];
 {$ENDIF}
 
       curgamma := @gammatable[usegamma]; // To Adjust gamma
@@ -418,9 +416,9 @@ begin
 {$IFDEF DOOM_OR_STRIFE}and (TRendererColormapsState.customcolormap = nil)
 {$ENDIF} then
       begin
-        r1 := pal_color;
-        g1 := pal_color shr 8;
-        b1 := pal_color shr 16;
+        r1 := TRendererHires.pal_color;
+        g1 := TRendererHires.pal_color shr 8;
+        b1 := TRendererHires.pal_color shr 16;
         c := curgamma[r1] + curgamma[g1] shl 8 + curgamma[b1] shl 16;
         t.GetPalettedColumn32(col, columnsize, plw, c);
       end
@@ -451,10 +449,10 @@ begin
 {$ENDIF} then
       begin
 {$IFDEF FPC}
-        pdc32 := TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], columnsize);
+        pdc32 := TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], columnsize);
         plw := @pdc32[0];
 {$ELSE}
-        plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], columnsize)[0];
+        plw := @TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], columnsize)[0];
 {$ENDIF}
 {$IFDEF DOOM_OR_STRIFE}
         if TRendererColormapsState.customcolormap <> nil then
@@ -473,12 +471,12 @@ begin
         end;
 {$ENDIF}
         // Simulate palette changes
-        if dc_32bittexturepaletteeffects and (pal_color <> 0) then
+        if dc_32bittexturepaletteeffects and (TRendererHires.pal_color <> 0) then
         begin
-          TRendererColumnDrawers.dc_palcolor := pal_color; // JVAL: needed for transparent textures.
-          r1 := pal_color;
-          g1 := pal_color shr 8;
-          b1 := pal_color shr 16;
+          TRendererColumnDrawers.dc_palcolor := TRendererHires.pal_color; // JVAL: needed for transparent textures.
+          r1 := TRendererHires.pal_color;
+          g1 := TRendererHires.pal_color shr 8;
+          b1 := TRendererHires.pal_color shr 16;
           loops := columnsize;
           if usegamma > 0 then
           begin
@@ -502,7 +500,7 @@ begin
           end
           else
           begin
-            if not TRendererMmx.R_BatchColorAdd32_MMX(plw, pal_color, columnsize) then
+            if not TRendererMmx.R_BatchColorAdd32_MMX(plw, TRendererHires.pal_color, columnsize) then
             begin
               {$UNDEF USEGAMMA}
               {$DEFINE TRANSPARENCYNEEDED}
@@ -552,29 +550,29 @@ begin
     end
     else // We don't have hi resolution texture
     begin
-      dec(c_cmiss); // JVAL: reset stats
+      dec(TRendererCacheMain.c_cmiss); // JVAL: reset stats
       result := false;
       exit;
     end;
 
 {$IFDEF HEXEN}
-    if (rtex = SkyTexture) or (rtex = Sky2Texture) then
+    if (rtex = TRendererSky.SkyTexture) or (rtex = TRendererSky.Sky2Texture) then
 {$ELSE}
-    if rtex = skytexture then
+    if rtex = TRendererSky.skytexture then
 {$ENDIF}
-      dc32cache[hash][index].dc32[columnsize] := dc32cache[hash][index].dc32[columnsize - 1]
+      TRendererCacheWalls.dc32cache[hash][index].dc32[columnsize] := TRendererCacheWalls.dc32cache[hash][index].dc32[columnsize - 1]
     else
-      dc32cache[hash][index].dc32[columnsize] := dc32cache[hash][index].dc32[0];
+      TRendererCacheWalls.dc32cache[hash][index].dc32[columnsize] := TRendererCacheWalls.dc32cache[hash][index].dc32[0];
 
-    dc32cache[hash][index].UID := UID;
+    TRendererCacheWalls.dc32cache[hash][index].UID := UID;
   end;
   TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod;
   TRendererColumnDrawers.dc_texturefactorbits := ptex.factorbits;
-  dc32cache[hash][index].tic := TGameSession.GameTic;
-  dc_source32 := PLongWordArray(dc32cache[hash][index].dc32);
+  TRendererCacheWalls.dc32cache[hash][index].tic := TGameSession.GameTic;
+  dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[hash][index].dc32);
   TRendererTallColumnDrawers.dc_height := TRendererData.texturecolumnheight[rtex];
 {$IFDEF HEXEN}
-  dc_columnsize := dc32cache[hash][index].columnsize;
+  TRendererCacheWalls.dc_columnsize := TRendererCacheWalls.dc32cache[hash][index].columnsize;
 {$ENDIF}
   result := true;
 end;
@@ -608,7 +606,7 @@ begin
   UID := TRendererCacheWalls.R_GetUID(rtex, rcol, TRendererColumnDrawers.dc_mod);
   index := 0;
   cachemiss := true;
-  inf := dc32cache[hash];
+  inf := TRendererCacheWalls.dc32cache[hash];
   if inf <> nil then
   begin
     while inf[index] <> nil do
@@ -624,16 +622,16 @@ begin
     end;
   end
   else
-    dc32cache[hash] := mallocz(SizeOf(dc32cacheinfo_t));
+    TRendererCacheWalls.dc32cache[hash] := mallocz(SizeOf(dc32cacheinfo_t));
 
   if cachemiss then
   begin
-    if dc32cache[hash][index] = nil then
-      dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t))
+    if TRendererCacheWalls.dc32cache[hash][index] = nil then
+      TRendererCacheWalls.dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t))
     else
     begin
       if usemultithread then
-        if dc32cache[hash][index].tic = TGameSession.GameTic then
+        if TRendererCacheWalls.dc32cache[hash][index].tic = TGameSession.GameTic then
         begin
           TRendererWall32.R_RenderMultiThreadWalls32;
           TRendererWall32.R_WaitWallsCache32;
@@ -641,13 +639,13 @@ begin
         end;
     end;
 
-    inc(c_cmiss); // Cache miss
+    inc(TRendererCacheMain.c_cmiss); // Cache miss
     TRendererData.R_GetColumn(rtex, rcol);
 {$IFDEF FPC}
-    pdc32 := TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], TRendererTallColumnDrawers.dc_height);
+    pdc32 := TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], TRendererTallColumnDrawers.dc_height);
     plw := @pdc32[0];
 {$ELSE}
-    plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], TRendererTallColumnDrawers.dc_height)[0];
+    plw := @TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], TRendererTallColumnDrawers.dc_height)[0];
 {$ENDIF}
     TRendererData.textures[rtex].factorbits := 0;
     if TRendererColumnDrawers.dc_mod = 0 then
@@ -821,7 +819,7 @@ begin
     end
     else
     begin
-      tbl := @hirestable[TRendererColumnDrawers.dc_mod];
+      tbl := @TRendererHires.hirestable[TRendererColumnDrawers.dc_mod];
       TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(rtex, rcol);
       src1 := @TRendererColumnDrawers.dc_source[0];
       dc_source2 := TRendererData.R_GetColumn(rtex, rcol + 1);
@@ -992,16 +990,16 @@ begin
       end;
     end;
 {$IFNDEF HEXEN}
-    if rtex = skytexture then
-      plw^ := dc32cache[hash][index].dc32[127]
+    if rtex = TRendererSky.skytexture then
+      plw^ := TRendererCacheWalls.dc32cache[hash][index].dc32[127]
     else
 {$ENDIF}
-      plw^ := dc32cache[hash][index].dc32[0];
-    dc32cache[hash][index].UID := UID;
+      plw^ := TRendererCacheWalls.dc32cache[hash][index].dc32[0];
+    TRendererCacheWalls.dc32cache[hash][index].UID := UID;
   end;
   TRendererColumnDrawers.dc_texturefactorbits := 0;
-  dc32cache[hash][index].tic := TGameSession.GameTic;
-  dc_source32 := PLongWordArray(dc32cache[hash][index].dc32);
+  TRendererCacheWalls.dc32cache[hash][index].tic := TGameSession.GameTic;
+  dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[hash][index].dc32);
   TRendererTallColumnDrawers.dc_height := TRendererData.texturecolumnheight[rtex];
 end;
 
@@ -1015,13 +1013,13 @@ begin
   if not TRendererCacheWallsLocal.R_ReadDC32ExternalCache(rtex, rcol) then
   begin
 {$IFDEF HEXEN}
-    if (rtex = SkyTexture) or (rtex = Sky2Texture) then
+    if (rtex = TRendererSky.SkyTexture) or (rtex = TRendererSky.Sky2Texture) then
       R_ReadDC32InternalSkyCache(rtex, rcol)
     else
 {$ENDIF}
     TRendererCacheWallsLocal.R_ReadDC32InternalCache(rtex, rcol);
   end;
-  inc(c_ctot);
+  inc(TRendererCacheMain.c_ctot);
 end;
 
 //==============================================================================
@@ -1112,4 +1110,3 @@ begin
 end;
 
 end.
-

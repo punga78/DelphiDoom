@@ -1855,7 +1855,7 @@ begin
   begin
     olddetail := setdetail;
 {$IFDEF OPENGL}
-    videomode := vm32bit;
+    TRendererHires.videomode := vm32bit;
 {$ELSE}
     R_SetRenderingFunctions;
     R_SetPalette64;
@@ -1869,34 +1869,34 @@ begin
 // psprite scales
 // JVAL: Widescreen support
 {$IFDEF CPUX86}
-  pspritescale := Round((centerx / monitor_relative_aspect * FRACUNIT) / 160);
+  TRendererThings.pspritescale := Round((centerx / monitor_relative_aspect * FRACUNIT) / 160);
 {$ELSE}
-  pspritescale := TX87Double.RoundScaledQuotient(centerx, monitor_relative_aspect, FRACUNIT, 160);
+  TRendererThings.pspritescale := TX87Double.RoundScaledQuotient(centerx, monitor_relative_aspect, FRACUNIT, 160);
 {$ENDIF}
-  pspriteyscale := Round((((SCREENHEIGHT * TRendererDraw.viewwidth) / SCREENWIDTH) * FRACUNIT) / 200);
-  pspriteiscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, pspritescale);
+  TRendererThings.pspriteyscale := Round((((SCREENHEIGHT * TRendererDraw.viewwidth) / SCREENWIDTH) * FRACUNIT) / 200);
+  TRendererThings.pspriteiscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, TRendererThings.pspritescale);
 
   if excludewidescreenplayersprites then
-    pspritescalep := Round((centerx * FRACUNIT) / 160)
+    TRendererThings.pspritescalep := Round((centerx * FRACUNIT) / 160)
   else
 {$IFDEF CPUX86}
-    pspritescalep := Round((centerx / TRendererAspect.R_GetRelativeAspect * FRACUNIT) / 160);
+    TRendererThings.pspritescalep := Round((centerx / TRendererAspect.R_GetRelativeAspect * FRACUNIT) / 160);
 {$ELSE}
-    pspritescalep := TX87Double.RoundScaledQuotient(centerx, TRendererAspect.R_GetRelativeAspect, FRACUNIT, 160);
+    TRendererThings.pspritescalep := TX87Double.RoundScaledQuotient(centerx, TRendererAspect.R_GetRelativeAspect, FRACUNIT, 160);
 {$ENDIF}
-  pspriteiscalep := TEngineFixedRoutines.FixedDiv(FRACUNIT, pspritescalep);
+  TRendererThings.pspriteiscalep := TEngineFixedRoutines.FixedDiv(FRACUNIT, TRendererThings.pspritescalep);
 
   // thing clipping
   for LIndex := 0 to TRendererDraw.viewwidth - 1 do
-    screenheightarray[LIndex] := TRendererDraw.viewheight;
+    TRendererThings.screenheightarray[LIndex] := TRendererDraw.viewheight;
 
 {$IFNDEF OPENGL}
   // planes: the tables are made by TRendererViewTables
   LSlopes := view_tables.Slopes(projectiony, centeryfrac, TRendererDraw.viewheight);
   for LIndex := 0 to TRendererDraw.viewheight - 1 do
   begin
-    yslope[LIndex] := LSlopes.YSlope[LIndex]; // JVAL for correct aspect
-    slyslope[LIndex] := LSlopes.LightYSlope[LIndex]; // JVAL: 20200430 - For slope lightmap
+    TRendererPlane.yslope[LIndex] := LSlopes.YSlope[LIndex]; // JVAL for correct aspect
+    TRendererPlane.slyslope[LIndex] := LSlopes.LightYSlope[LIndex]; // JVAL: 20200430 - For slope lightmap
   end;
 
   SetLength(LColumncosines, TRendererDraw.viewwidth);
@@ -1904,7 +1904,7 @@ begin
     LColumncosines[LIndex] := fixedcosine[xtoviewangle[LIndex] div FRACUNIT];
   LDistscales := view_tables.DistanceScales(LColumncosines);
   for LIndex := 0 to TRendererDraw.viewwidth - 1 do
-    distscale[LIndex] := LDistscales[LIndex];
+    TRendererPlane.distscale[LIndex] := LDistscales[LIndex];
 {$ENDIF}
 
   // Calculate the light levels to use
@@ -2326,8 +2326,8 @@ begin
   TRendererEarthquake.R_AdjustGlobalEarthQuake(APlayer);
 
 {$IFNDEF OPENGL}
-  viewsubsector := TRendererMain.R_PointInSubSector(viewx, viewy); // JVAL: 3d Floors
-  hasExtraFloors := viewsubsector.sector.midsec >= 0;  // JVAL: 3d Floors
+  TRenderer3dFloors.viewsubsector := TRendererMain.R_PointInSubSector(viewx, viewy); // JVAL: 3d Floors
+  TRenderer3dFloors.hasExtraFloors := TRenderer3dFloors.viewsubsector.sector.midsec >= 0;  // JVAL: 3d Floors
 {$ENDIF}
 
 {$IFDEF OPENGL}
@@ -2355,13 +2355,13 @@ begin
       begin
         LDy := LDy + FRACUNIT;
         LDy1 := abs(LDy);
-        yslope[LIndex] := TEngineFixedRoutines.FixedDiv(projectiony, LDy1);
+        TRendererPlane.yslope[LIndex] := TEngineFixedRoutines.FixedDiv(projectiony, LDy1);
 
         // JVAL: 20200430 - For slope lightmap
         if LDy1 < 4 * FRACUNIT then
-          slyslope[LIndex] := TEngineFixedRoutines.FixedDiv(projectiony, 4 * FRACUNIT)
+          TRendererPlane.slyslope[LIndex] := TEngineFixedRoutines.FixedDiv(projectiony, 4 * FRACUNIT)
         else
-          slyslope[LIndex] := yslope[LIndex];
+          TRendererPlane.slyslope[LIndex] := TRendererPlane.yslope[LIndex];
       end;
 {$ENDIF}
 
@@ -2798,7 +2798,7 @@ begin
   TRendererSegs2.R_SetDrawSegFunctions;  // version 205
   if usemultithread then
   begin
-    if videomode = vm8bit then
+    if TRendererHires.videomode = vm8bit then
       TRendererMainLocal.R_DoRenderPlayerView8_MultiThread(APlayer)
     else
       TRendererMainLocal.R_DoRenderPlayerView32_MultiThread(APlayer);

@@ -1456,7 +1456,7 @@ begin
     // explode a missile
     if (TMapCheck.CeilingLine <> nil) and
        (TMapCheck.CeilingLine.backsector <> nil) and
-       (TMapCheck.CeilingLine.backsector.ceilingpic = skyflatnum) then
+       (TMapCheck.CeilingLine.backsector.ceilingpic = TRendererSky.skyflatnum) then
     begin
       // Hack to prevent missiles exploding
       // against the sky.

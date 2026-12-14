@@ -1341,7 +1341,7 @@ var
   LValue: Pointer;
 begin
   LSavedDetail := setdetail;
-  LSavedVideoMode := videomode;
+  LSavedVideoMode := TRendererHires.videomode;
   for LSlot := 0 to SlotCount - 1 do
     LSaved[LSlot] := SlotAddress(LSlot)^;
   for LFlag := 0 to FlagCount - 1 do
@@ -1385,7 +1385,7 @@ begin
     for LFlag := 0 to FlagCount - 1 do
       FlagAddress(LFlag)^ := LSavedFlags[LFlag];
     setdetail := LSavedDetail;
-    videomode := LSavedVideoMode;
+    TRendererHires.videomode := LSavedVideoMode;
   end;
 end;
 

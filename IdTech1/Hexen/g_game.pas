@@ -1314,7 +1314,7 @@ begin
   //  a flat. The data is in the WAD only because
   //  we look for an actual index, instead of simply
   //  setting one.
-  skyflatnum := R_FlatNumForName(SKYFLATNAME);
+  TRendererSky.skyflatnum := R_FlatNumForName(SKYFLATNAME);
 
   levelstarttic := TGameSession.GameTic;        // for time calculation
 

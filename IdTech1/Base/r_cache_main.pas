@@ -54,16 +54,16 @@ procedure R_Init32Cache;
 //==============================================================================
 procedure R_ShutDown32Cache;
 
-var
-  c_ctot, c_cmiss: int64;
-  c_stot, c_smiss: int64;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
   ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
   /// </summary>
   TRendererCacheMain = class sealed
+  public
+    class var
+      c_ctot, c_cmiss: int64;
+      c_stot, c_smiss: int64;
   public
     /// <summary>Empties the 32 bit texture cache</summary>
     class procedure R_Reset32Cache; static;

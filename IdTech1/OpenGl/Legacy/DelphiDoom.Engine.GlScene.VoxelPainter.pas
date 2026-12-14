@@ -146,7 +146,7 @@ begin
   if LSpinAngle <> 0 then
   begin
     if not isgamesuspended then
-      LSpinAngle := Round(((TTickState.LevelTime + ticfrac / FRACUNIT) / TICRATE * LSpinAngle) * (ANGLE_MAX / 360))
+      LSpinAngle := Round(((TTickState.LevelTime + TRendererInterpolation.ticfrac / FRACUNIT) / TICRATE * LSpinAngle) * (ANGLE_MAX / 360))
     else
       LSpinAngle := Round((TTickState.LevelTime / TICRATE * LSpinAngle) * (ANGLE_MAX / 360));
   end;

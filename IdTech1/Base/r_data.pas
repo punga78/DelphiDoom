@@ -843,7 +843,7 @@ class procedure TRendererData.R_GetDSs(const AFlat: integer);
 var
   LLump: integer;
 begin
-  if videomode = vm8bit then
+  if TRendererHires.videomode = vm8bit then
   begin
     LLump := R_GetLumpForFlat(AFlat);
     TRendererSpanDrawers.ds_source := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
@@ -874,7 +874,7 @@ end;
 //==============================================================================
 class procedure TRendererData.R_GetDCs(const ATexture: integer; const AColumn: integer);
 begin
-  if videomode = vm8bit then
+  if TRendererHires.videomode = vm8bit then
     TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(ATexture, AColumn)
   else
     TRendererCacheWalls.R_ReadDC32Cache(ATexture, AColumn);
@@ -1750,7 +1750,7 @@ begin
   // What the level uses is decided by TRendererPrecachePlanner; here the numbers are collected.
   LPlaninput.FlatCount := numflats;
   LPlaninput.TextureCount := numtextures;
-  LPlaninput.SpriteCount := numspritespresent;
+  LPlaninput.SpriteCount := TRendererThings.numspritespresent;
 
   SetLength(LPlaninput.SectorFlats, numsectors * 2);
   for LIndex := 0 to numsectors - 1 do
@@ -1857,13 +1857,13 @@ begin
   LAllocmemory := TDelphiRoutines.GetAllocMemSize;
 
   printf(' Precaching sprites'#13#10);
-  for LIndex := 0 to numspritespresent - 1 do
+  for LIndex := 0 to TRendererThings.numspritespresent - 1 do
   begin
     if LPlan.SpritePresent[LIndex] then
     begin
-      for LSecond := 0 to sprites[LIndex].numframes - 1 do
+      for LSecond := 0 to TRendererThings.sprites[LIndex].numframes - 1 do
       begin
-        LFrame := @sprites[LIndex].spriteframes[LSecond];
+        LFrame := @TRendererThings.sprites[LIndex].spriteframes[LSecond];
         for LThird := 0 to 7 do
         begin
           LLump := firstspritelump + LFrame.lump[LThird];
@@ -1891,7 +1891,7 @@ begin
   maxvisslope := -1;  // JVAL: Slopes
 {$ENDIF}
   max_ds_p := -1;
-  maxvissprite := -1;
+  TRendererThings.maxvissprite := -1;
 end;
 
 end.

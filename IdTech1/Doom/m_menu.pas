@@ -3582,7 +3582,7 @@ begin
 {$IFDEF OPENGL}
   sprintf(stmp, '%s (%dx%dx32)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT]);
 {$ELSE}
-  sprintf(stmp, '%s (%dx%dx%s)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT, colordepths[videomode = vm32bit]]);
+  sprintf(stmp, '%s (%dx%dx%s)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT, colordepths[TRendererHires.videomode = vm32bit]]);
 {$ENDIF}
   TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, stmp);
 end;

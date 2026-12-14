@@ -1053,7 +1053,7 @@ begin
   if TGameSession.GameState = GS_LEVEL then
   begin
 {$IFNDEF OPENGL}
-    if needsbackscreen or (TGameSession.OldGameState <> Ord(GS_LEVEL)) then
+    if TRendererDefsState.needsbackscreen or (TGameSession.OldGameState <> Ord(GS_LEVEL)) then
     begin
       viewactivestate := false; // view was not active
       TRendererDraw.R_FillBackScreen;         // draw the pattern into the back screen
@@ -1177,8 +1177,8 @@ begin
   wipedisplay := true;
   LWipestart := I_GetTime - 1;
 
-  LOldvideomode := videomode;
-  videomode := vm32bit;
+  LOldvideomode := TRendererHires.videomode;
+  TRendererHires.videomode := vm32bit;
   repeat
     repeat
       LNowtime := I_GetTime;
@@ -1191,7 +1191,7 @@ begin
     TMainLocalRoutines.D_FinishUpdate;   // page flip or blit buffer
     THudRoutines.HU_DoFPSStuff;
   until LDone;
-  videomode := LOldvideomode;
+  TRendererHires.videomode := LOldvideomode;
   wipedisplay := false;
 {$ENDIF}
 end;

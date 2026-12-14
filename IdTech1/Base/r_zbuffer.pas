@@ -246,9 +246,9 @@ begin
     item.depth := 0
   else
 {$IFDEF CPUX86}
-    item.depth := Round(FRACUNIT / (planeheight / abs(centery - TRendererSpanDrawers.ds_y)) * FRACUNIT);
+    item.depth := Round(FRACUNIT / (TRendererPlane.planeheight / abs(centery - TRendererSpanDrawers.ds_y)) * FRACUNIT);
 {$ELSE}
-    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(centery - TRendererSpanDrawers.ds_y)));
+    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, abs(centery - TRendererSpanDrawers.ds_y)));
 {$ENDIF}
 
   item.seg := nil;
@@ -257,7 +257,7 @@ begin
 
   item.start := TRendererSpanDrawers.ds_x1;
   item.stop := TRendererSpanDrawers.ds_x2;
-  item.planeheightz := planeheightz;
+  item.planeheightz := TRendererPlane.planeheightz;
 end;
 
 //==============================================================================
@@ -286,14 +286,14 @@ begin
   ddy := abs(centery - TRendererSpanDrawers.ds_y);
 {$IFDEF CPUX86}
   if ddy < 4 then
-    item.depth := Round(FRACUNIT / (planeheight / 4) * FRACUNIT)
+    item.depth := Round(FRACUNIT / (TRendererPlane.planeheight / 4) * FRACUNIT)
   else
-    item.depth := Round(FRACUNIT / (planeheight / ddy) * FRACUNIT);
+    item.depth := Round(FRACUNIT / (TRendererPlane.planeheight / ddy) * FRACUNIT);
 {$ELSE}
   if ddy < 4 then
-    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, planeheight, 4))
+    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, 4))
   else
-    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, planeheight, ddy));
+    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, ddy));
 {$ENDIF}
 
   item.seg := nil;

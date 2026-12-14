@@ -1994,7 +1994,7 @@ var
     LY := trace.y + TEngineFixedRoutines.FixedMul(trace.dy, LFrac);
     LZ := TMapAim.ShootZ + TEngineFixedRoutines.FixedMul(TMapAim.AimSlope, TEngineFixedRoutines.FixedMul(LFrac, TMapAim.AttackRange));
 
-    if LLi.frontsector.ceilingpic = skyflatnum then
+    if LLi.frontsector.ceilingpic = TRendererSky.skyflatnum then
     begin
       // don't shoot the sky!
       if LZ > LLi.frontsector.ceilingheight then
@@ -2004,7 +2004,7 @@ var
       end;
 
       // it's a sky hack wall
-      if (Assigned(LLi.backsector)) and (LLi.backsector.ceilingpic = skyflatnum) then
+      if (Assigned(LLi.backsector)) and (LLi.backsector.ceilingpic = TRendererSky.skyflatnum) then
       begin
         if LLi.backsector.ceilingheight < LZ then
         begin
@@ -2843,7 +2843,7 @@ begin
     Exit;
   end;
 
-  if ASector.ceilingpic = skyflatnum then
+  if ASector.ceilingpic = TRendererSky.skyflatnum then
   begin
     if Assigned(APlayer) then
       if TMapGameRules.HasFlightPower(APlayer) then

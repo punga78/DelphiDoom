@@ -121,7 +121,6 @@ type
     class procedure R_ShutDownDS32Cache; static;
   end;
 
-
 implementation
 
 uses
@@ -146,7 +145,6 @@ uses
   DelphiDoom.Imaging.Types;
 
 var
-  ds32cache: ds32cacheinfo_tPArray;
   span_grower: IImagingSpanGrower = nil;
   flat_texturefiles: IEngineTextureFiles = nil;
 
@@ -156,6 +154,9 @@ type
   ///   (issue #247, wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererCacheFlatsLocal = class sealed
+  public
+    class var
+      ds32cache: ds32cacheinfo_tPArray;
   public
     class procedure R_GrowSpan(const p: Pds32cacheinfo_t; const newscale: dsscale_t); static;
   end;
@@ -248,12 +249,12 @@ begin
   TRendererSpanDrawers.ds_source := nil;
   cachemiss := false;
   hash := flat and CACHEFLATMASK;
-  if ds32cache[hash] = nil then
+  if TRendererCacheFlatsLocal.ds32cache[hash] = nil then
   begin
-    ds32cache[hash] := mallocz(SizeOf(ds32cacheinfo_t));
+    TRendererCacheFlatsLocal.ds32cache[hash] := mallocz(SizeOf(ds32cacheinfo_t));
     cachemiss := true;
   end;
-  pds := ds32cache[hash];
+  pds := TRendererCacheFlatsLocal.ds32cache[hash];
   lump := TRendererData.R_GetLumpForFlat(flat);
   if cachemiss or (pds.lump <> lump) then
   begin
@@ -267,7 +268,7 @@ begin
       if pds.lump <> lump then
         TRendererFlats32.R_RenderSingleThreadFlats32;
 
-    inc(c_smiss);
+    inc(TRendererCacheMain.c_smiss);
     pds.lump := lump;
     t := TRendererData.flats[TRendererData.flats[flat].translation].flat32;
     if useexternaltextures and (t = nil) then
@@ -323,9 +324,9 @@ begin
 {$IFDEF DOOM_OR_STRIFE} and (TRendererColormapsState.customcolormap = nil)
 {$ENDIF} then
       begin
-        r1 := pal_color;
-        g1 := pal_color shr 8;
-        b1 := pal_color shr 16;
+        r1 := TRendererHires.pal_color;
+        g1 := TRendererHires.pal_color shr 8;
+        b1 := TRendererHires.pal_color shr 16;
         c := curgamma[r1] + curgamma[g1] shl 8 + curgamma[b1] shl 16;
         t.SetPalColor(c);
         plw := @pds32[0];
@@ -377,11 +378,11 @@ begin
         end;
 {$ENDIF}
 
-        if dc_32bittexturepaletteeffects and (pal_color <> 0) then
+        if dc_32bittexturepaletteeffects and (TRendererHires.pal_color <> 0) then
         begin
-          r1 := pal_color;
-          g1 := pal_color shr 8;
-          b1 := pal_color shr 16;
+          r1 := TRendererHires.pal_color;
+          g1 := TRendererHires.pal_color shr 8;
+          b1 := TRendererHires.pal_color shr 16;
           loops := numpixels div 64;
           if usegamma > 0 then
           begin
@@ -394,7 +395,7 @@ begin
           end
           else
           begin
-            if not TRendererMmx.R_BatchColorAdd32_MMX(plw, pal_color, numpixels) then
+            if not TRendererMmx.R_BatchColorAdd32_MMX(plw, TRendererHires.pal_color, numpixels) then
             begin
               {$UNDEF USEGAMMA}
               {$UNDEF TRANSPARENCYNEEDED}
@@ -553,7 +554,7 @@ begin
   ds_source32 := PLongWordArray(pds32);
   ds_scale := pds.scale;
   ds_size := pds.size;
-  inc(c_stot);
+  inc(TRendererCacheMain.c_stot);
 end;
 
 //==============================================================================
@@ -581,8 +582,8 @@ var
   i: integer;
 begin
   for i := 0 to FLAT32CACHESIZE - 1 do
-    if ds32cache[i] <> nil then
-      ds32cache[i].lump := -1;
+    if TRendererCacheFlatsLocal.ds32cache[i] <> nil then
+      TRendererCacheFlatsLocal.ds32cache[i].lump := -1;
 end;
 
 //==============================================================================
@@ -602,12 +603,12 @@ begin
   end;
 
   for i := 0 to FLAT32CACHESIZE - 1 do
-    if ds32cache[i] <> nil then
+    if TRendererCacheFlatsLocal.ds32cache[i] <> nil then
     begin
       for j := FS64x64 to FS4096x4096 do
-        if ds32cache[i].ds32[j] <> nil then
-          memfree(pointer(ds32cache[i].ds32[j]), dsscalesize[j].memsize * SizeOf(LongWord));
-      memfree(pointer(ds32cache[i]), SizeOf(ds32cacheinfo_t));
+        if TRendererCacheFlatsLocal.ds32cache[i].ds32[j] <> nil then
+          memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i].ds32[j]), dsscalesize[j].memsize * SizeOf(LongWord));
+      memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
     end
 end;
 
@@ -643,7 +644,7 @@ var
   i: integer;
 begin
   for i := 0 to FLAT32CACHESIZE - 1 do
-    ds32cache[i] := nil;
+    TRendererCacheFlatsLocal.ds32cache[i] := nil;
 end;
 
 //==============================================================================
@@ -657,9 +658,8 @@ var
 begin
   R_ClearDS32Cache;
   for i := 0 to FLAT32CACHESIZE - 1 do
-    if ds32cache[i] <> nil then
-      memfree(pointer(ds32cache[i]), SizeOf(ds32cacheinfo_t));
+    if TRendererCacheFlatsLocal.ds32cache[i] <> nil then
+      memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
 end;
 
 end.
-

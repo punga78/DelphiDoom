@@ -372,7 +372,7 @@ begin
   texnum := TRendererData.texturetranslation[curline.sidedef.midtexture];
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
-  use32bittexture := (videomode = vm32bit) and (integer(TRendererData.textures[texnum].texture32) > $1);
+  use32bittexture := (TRendererHires.videomode = vm32bit) and (integer(TRendererData.textures[texnum].texture32) > $1);
   if use32bittexture then
   begin
     mc2height := TRendererData.textures[texnum].height;
@@ -440,18 +440,18 @@ begin
   begin
     rw_scalestep_dbl := ds.scalestep_dbl;
 {$IFDEF CPUX86}
-    spryscale := trunc(ds.scale_dbl + (x1 - ds.x1) * rw_scalestep_dbl);
+    TRendererThings.spryscale := trunc(ds.scale_dbl + (x1 - ds.x1) * rw_scalestep_dbl);
 {$ELSE}
-    spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, x1 - ds.x1, rw_scalestep_dbl);
+    TRendererThings.spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, x1 - ds.x1, rw_scalestep_dbl);
 {$ENDIF}
   end
   else
   begin
     rw_scalestep := ds.scalestep;
-    spryscale := ds.scale1 + (x1 - ds.x1) * rw_scalestep;
+    TRendererThings.spryscale := ds.scale1 + (x1 - ds.x1) * rw_scalestep;
   end;
-  mfloorclip := ds.sprbottomclip;
-  mceilingclip := ds.sprtopclip;
+  TRendererThings.mfloorclip := ds.sprbottomclip;
+  TRendererThings.mceilingclip := ds.sprtopclip;
 
   // find positioning
   if curline.linedef.flags and ML_DONTPEGBOTTOM <> 0 then
@@ -476,7 +476,7 @@ begin
   if fixedcolormap <> nil then
     TRendererColumnDrawers.dc_colormap := fixedcolormap;
 
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
   begin
     TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
     if fixedcolormapnum = INVERSECOLORMAP then
@@ -495,17 +495,17 @@ begin
       if fixedcolormap = nil then
       begin
 {$IFDEF HEXEN}
-        if videomode = vm32bit then
+        if TRendererHires.videomode = vm32bit then
         begin
           if not forcecolormaps or TRendererData.LevelUseFog then
 {$ELSE}
         if not forcecolormaps then
 {$ENDIF}
         begin
-          if spryscale > 256 * FRACUNIT then
-            index := (TDelphiRoutines._SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+          if TRendererThings.spryscale > 256 * FRACUNIT then
+            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
           else
-            index := (TDelphiRoutines._SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(TRendererThings.spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
@@ -515,7 +515,7 @@ begin
 {$IFDEF HEXEN}
         end;
 {$ENDIF}
-        index := TDelphiRoutines._SHR(spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -523,7 +523,7 @@ begin
           index := 0;
 
         TRendererColumnDrawers.dc_colormap := walllights[index];
-        if videomode = vm32bit then
+        if TRendererHires.videomode = vm32bit then
           TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
       end;
 
@@ -544,32 +544,32 @@ begin
 
      //t -> double (delphidoom)
 {$IFDEF CPUX86}
-      spryscale_dbl := spryscale / FRACUNIT;
+      spryscale_dbl := TRendererThings.spryscale / FRACUNIT;
       t := centery - texturemid_dbl * spryscale_dbl;
       if (t + (TRendererData.textureheight[texnum] / FRACUNIT) * spryscale_dbl < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
 {$ELSE}
       // issue #40: the same t as the 32 bit FPU, which holds the product of two 16.16 numbers and the
       // difference without rounding (64 bits of mantissa): here they are exact as integers of 64 bits
-      t := (Int64(centery) * 4294967296 - Int64(TRendererColumnDrawers.dc_texturemid) * spryscale) / 4294967296.0;
-      if (Round(t * 4294967296.0) + Int64(TRendererData.textureheight[texnum]) * spryscale < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
+      t := (Int64(centery) * 4294967296 - Int64(TRendererColumnDrawers.dc_texturemid) * TRendererThings.spryscale) / 4294967296.0;
+      if (Round(t * 4294967296.0) + Int64(TRendererData.textureheight[texnum]) * TRendererThings.spryscale < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
 {$ENDIF}
       begin
         if ds.use_double then
 {$IFDEF CPUX86}
-          spryscale := Trunc(ds.scale_dbl + (TRendererColumnDrawers.dc_x - ds.x1) * rw_scalestep_dbl)
+          TRendererThings.spryscale := Trunc(ds.scale_dbl + (TRendererColumnDrawers.dc_x - ds.x1) * rw_scalestep_dbl)
 {$ELSE}
-          spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, TRendererColumnDrawers.dc_x - ds.x1, rw_scalestep_dbl)
+          TRendererThings.spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, TRendererColumnDrawers.dc_x - ds.x1, rw_scalestep_dbl)
 {$ENDIF}
         else
-          spryscale := spryscale + rw_scalestep;
+          TRendererThings.spryscale := TRendererThings.spryscale + rw_scalestep;
         continue;
       end;
-      sprtopscreen := trunc(t * FRACUNIT);
+      TRendererThings.sprtopscreen := trunc(t * FRACUNIT);
 
 {     original Doom code
       sprtopscreen := centeryfrac - FixedMul(dc_texturemid, spryscale); }
 
-      TRendererColumnDrawers.dc_iscale := LongWord($ffffffff) div LongWord(spryscale);
+      TRendererColumnDrawers.dc_iscale := LongWord($ffffffff) div LongWord(TRendererThings.spryscale);
 
       texturecolumn := maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
       if use32bittexture then
@@ -577,25 +577,25 @@ begin
         TRendererColumnDrawers.dc_mod := 0;
         TRendererColumnDrawers.dc_texturemod := maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
         TRendererData.R_GetDCs(texnum, texturecolumn);
-        TRendererThings.R_DrawMaskedColumn2(mc2height, spryscale);
+        TRendererThings.R_DrawMaskedColumn2(mc2height, TRendererThings.spryscale);
       end
       else
       begin
         // draw the texture
         col := Pcolumn_t(NativeInt(TRendererData.R_GetColumn(texnum, texturecolumn)) - 3);
-        TRendererThings.R_DrawMaskedColumn(col, spryscale);
+        TRendererThings.R_DrawMaskedColumn(col, TRendererThings.spryscale);
       end;
 
       maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
     end;
     if ds.use_double then
 {$IFDEF CPUX86}
-      spryscale := Trunc(ds.scale_dbl + (TRendererColumnDrawers.dc_x - ds.x1) * rw_scalestep_dbl)
+      TRendererThings.spryscale := Trunc(ds.scale_dbl + (TRendererColumnDrawers.dc_x - ds.x1) * rw_scalestep_dbl)
 {$ELSE}
-      spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, TRendererColumnDrawers.dc_x - ds.x1, rw_scalestep_dbl)
+      TRendererThings.spryscale := TX87Double.TruncMulAdd(ds.scale_dbl, TRendererColumnDrawers.dc_x - ds.x1, rw_scalestep_dbl)
 {$ENDIF}
     else
-      spryscale := spryscale + rw_scalestep;
+      TRendererThings.spryscale := TRendererThings.spryscale + rw_scalestep;
   end;
   TRendererFixedColumns.R_EnableFixedColumn;
 end;
@@ -745,8 +745,8 @@ begin
     rw_midtexturemid := TEngineFixedRoutines.FixedMod(rw_midtexturemid, TRendererData.texturecolumnheightfrac[midtexture]);
 
     pds.silhouette := SIL_BOTH;
-    pds.sprtopclip := @screenheightarray;
-    pds.sprbottomclip := @negonearray;
+    pds.sprtopclip := @TRendererThings.screenheightarray;
+    pds.sprbottomclip := @TRendererThings.negonearray;
     pds.bsilheight := MAXINT;
     pds.tsilheight := MININT;
   end
@@ -789,14 +789,14 @@ begin
 
     if doorclosed or (backsector.ceilingheight <= frontsector.floorheight) then
     begin
-      pds.sprbottomclip := @negonearray;
+      pds.sprbottomclip := @TRendererThings.negonearray;
       pds.bsilheight := MAXINT;
       pds.silhouette := pds.silhouette or SIL_BOTTOM;
     end;
 
     if doorclosed or (backsector.floorheight >= frontsector.ceilingheight) then
     begin                   // killough 1/17/98, 2/8/98
-      pds.sprtopclip := @screenheightarray;
+      pds.sprtopclip := @TRendererThings.screenheightarray;
       pds.tsilheight := MININT;
       pds.silhouette := pds.silhouette or SIL_TOP;
     end;
@@ -805,8 +805,8 @@ begin
     worldlow := backsector.floorheight - viewz;
 
     // hack to allow height changes in outdoor areas
-    if (frontsector.ceilingpic = skyflatnum) and
-       (backsector.ceilingpic = skyflatnum) then
+    if (frontsector.ceilingpic = TRendererSky.skyflatnum) and
+       (backsector.ceilingpic = TRendererSky.skyflatnum) then
     begin
       worldtop := worldhigh;
     end;
@@ -860,7 +860,7 @@ begin
                      (backsector.ceiling_yoffs <> frontsector.ceiling_yoffs) or
                      // killough 4/15/98: prevent 2s normals
                      // from bleeding through fake ceilings
-                     ((frontsector.heightsec <> -1) and (frontsector.ceilingpic <> skyflatnum)) or
+                     ((frontsector.heightsec <> -1) and (frontsector.ceilingpic <> TRendererSky.skyflatnum)) or
                      // killough 4/17/98: draw ceilings if different light levels
                      (backsector.ceilinglightsec <> frontsector.ceilinglightsec) or
 {$ENDIF}
@@ -922,9 +922,9 @@ begin
     begin
       // masked midtexture
       maskedtexture := true;
-      maskedtexturecol := PSmallIntArray(@openings[lastopening - rw_x]);
+      maskedtexturecol := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - rw_x]);
       pds.maskedtexturecol := maskedtexturecol;
-      lastopening := lastopening + rw_stopx - rw_x;
+      TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - rw_x;
     end;
   end;
 
@@ -993,16 +993,16 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @fog_scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := false;
         end;
 
-        dc_llindex2 := lightnum2;
+        TRenderer3dFloors.dc_llindex2 := lightnum2;
       end
       else if pds.midsec <> nil then
       begin
@@ -1018,16 +1018,16 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @fog_scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := false;
         end;
 
-        dc_llindex2 := lightnum2;
+        TRenderer3dFloors.dc_llindex2 := lightnum2;
       end
       else if pds.midvis <> nil then
       begin
@@ -1059,16 +1059,16 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @fog_scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := false;
         end;
 
-        dc_llindex2 := lightnum2;
+        TRenderer3dFloors.dc_llindex2 := lightnum2;
       end;
 
     end;
@@ -1090,7 +1090,7 @@ begin
     end;
 
     if (frontsector.ceilingheight <= viewz) and
-       (frontsector.ceilingpic <> skyflatnum) then
+       (frontsector.ceilingpic <> TRendererSky.skyflatnum) then
     begin
       // below view plane
       markceiling := false;
@@ -1170,15 +1170,15 @@ begin
   // render it
   if markceiling then
   begin
-    if ceilingplane <> nil then
-      ceilingplane := TRendererPlane.R_CheckPlane(ceilingplane, rw_x, rw_stopx - 1)
+    if TRendererPlane.ceilingplane <> nil then
+      TRendererPlane.ceilingplane := TRendererPlane.R_CheckPlane(TRendererPlane.ceilingplane, rw_x, rw_stopx - 1)
     else
       markceiling := false;
   end;
 
   if markfloor then
   begin
-    if floorplane <> nil then
+    if TRendererPlane.floorplane <> nil then
     begin
       // cph 2003/04/18  - ceilingplane and floorplane might be the same
       // visplane (e.g. if both skies); R_CheckPlane doesn't know about
@@ -1186,10 +1186,10 @@ begin
       // being made, so we have to override it and split them anyway if that is
       // a possibility, otherwise the floor marking would overwrite the ceiling
       // marking, resulting in HOM.
-      if markceiling and (ceilingplane = floorplane) then
-        floorplane := TRendererPlane.R_DupPlane(floorplane, rw_x, rw_stopx - 1)
+      if markceiling and (TRendererPlane.ceilingplane = TRendererPlane.floorplane) then
+        TRendererPlane.floorplane := TRendererPlane.R_DupPlane(TRendererPlane.floorplane, rw_x, rw_stopx - 1)
       else
-        floorplane := TRendererPlane.R_CheckPlane(floorplane, rw_x, rw_stopx - 1);
+        TRendererPlane.floorplane := TRendererPlane.R_CheckPlane(TRendererPlane.floorplane, rw_x, rw_stopx - 1);
     end
     else
       markfloor := false;
@@ -1270,7 +1270,7 @@ begin
   if midtexture = 0 then
     if markfloor or markceiling then
       for i := start to stop do
-        if floorclip[i] <= ceilingclip[i] + 1 then
+        if TRendererPlane.floorclip[i] <= TRendererPlane.ceilingclip[i] + 1 then
         begin
           solidcol[i] := 1;
           didsolidcol := true;
@@ -1295,23 +1295,23 @@ begin
   if ((pds.silhouette and SIL_TOP <> 0) or maskedtexture) and
      (pds.sprtopclip = nil) then
   begin
-    TDelphiRoutines.memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
+    TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.ceilingclip[start], SizeOf(TRendererPlane.ceilingclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
-    R_CheckClipTable(@ceilingclip, start, rw_stopx - 1);
+    R_CheckClipTable(@TRendererPlane.ceilingclip, start, rw_stopx - 1);
 {$ENDIF}
-    pds.sprtopclip := PSmallIntArray(@openings[lastopening - start]);
-    lastopening := lastopening + rw_stopx - start;
+    pds.sprtopclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
+    TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - start;
   end;
 
   if ((pds.silhouette and SIL_BOTTOM <> 0) or maskedtexture) and
      (pds.sprbottomclip = nil) then
   begin
-    TDelphiRoutines.memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
+    TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.floorclip[start], SizeOf(TRendererPlane.floorclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
-    R_CheckClipTable(@floorclip, start, rw_stopx - 1);
+    R_CheckClipTable(@TRendererPlane.floorclip, start, rw_stopx - 1);
 {$ENDIF}
-    pds.sprbottomclip := PSmallIntArray(@openings[lastopening - start]);
-    lastopening := lastopening + rw_stopx - start;
+    pds.sprbottomclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
+    TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - start;
   end;
 
   if maskedtexture and (pds.silhouette and SIL_TOP = 0) then
@@ -1376,7 +1376,7 @@ begin
   if pds = nil then
     exit;
   pds.curline := curline;
-  pds.midvis := curmidvis;  // JVAL: 3d Floors
+  pds.midvis := TRenderer3dFloors.curmidvis;  // JVAL: 3d Floors
 
   sidedef := curline.sidedef;
   linedef := curline.linedef;
@@ -1469,8 +1469,8 @@ begin
     rw_midtexturemid := TEngineFixedRoutines.FixedMod(rw_midtexturemid, TRendererData.texturecolumnheightfrac[midtexture]);
 
     pds.silhouette := SIL_BOTH;
-    pds.sprtopclip := @screenheightarray;
-    pds.sprbottomclip := @negonearray;
+    pds.sprtopclip := @TRendererThings.screenheightarray;
+    pds.sprbottomclip := @TRendererThings.negonearray;
     pds.bsilheight := MAXINT;
     pds.tsilheight := MININT;
   end
@@ -1513,14 +1513,14 @@ begin
 
     if doorclosed or (backsector.ceilingheight <= frontsector.floorheight) then
     begin
-      pds.sprbottomclip := @negonearray;
+      pds.sprbottomclip := @TRendererThings.negonearray;
       pds.bsilheight := MAXINT;
       pds.silhouette := pds.silhouette or SIL_BOTTOM;
     end;
 
     if doorclosed or (backsector.floorheight >= frontsector.ceilingheight) then
     begin                   // killough 1/17/98, 2/8/98
-      pds.sprtopclip := @screenheightarray;
+      pds.sprtopclip := @TRendererThings.screenheightarray;
       pds.tsilheight := MININT;
       pds.silhouette := pds.silhouette or SIL_TOP;
     end;
@@ -1529,8 +1529,8 @@ begin
     worldlow := backsector.floorheight - viewz;
 
     // hack to allow height changes in outdoor areas
-    if (frontsector.ceilingpic = skyflatnum) and
-       (backsector.ceilingpic = skyflatnum) then
+    if (frontsector.ceilingpic = TRendererSky.skyflatnum) and
+       (backsector.ceilingpic = TRendererSky.skyflatnum) then
     begin
       worldtop := worldhigh;
     end;
@@ -1584,7 +1584,7 @@ begin
                      (backsector.ceiling_yoffs <> frontsector.ceiling_yoffs) or
                      // killough 4/15/98: prevent 2s normals
                      // from bleeding through fake ceilings
-                     ((frontsector.heightsec <> -1) and (frontsector.ceilingpic <> skyflatnum)) or
+                     ((frontsector.heightsec <> -1) and (frontsector.ceilingpic <> TRendererSky.skyflatnum)) or
                      // killough 4/17/98: draw ceilings if different light levels
                      (backsector.ceilinglightsec <> frontsector.ceilinglightsec) or
 {$ENDIF}
@@ -1646,9 +1646,9 @@ begin
     begin
       // masked midtexture
       maskedtexture := true;
-      maskedtexturecol := PSmallIntArray(@openings[lastopening - rw_x]);
+      maskedtexturecol := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - rw_x]);
       pds.maskedtexturecol := maskedtexturecol;
-      lastopening := lastopening + rw_stopx - rw_x;
+      TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - rw_x;
     end;
   end;
 
@@ -1717,16 +1717,16 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @fog_scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := false;
         end;
 
-        dc_llindex2 := lightnum2;
+        TRenderer3dFloors.dc_llindex2 := lightnum2;
       end
       else
 
@@ -1745,16 +1745,16 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @fog_scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := false;
         end;
 
-        dc_llindex2 := lightnum2;
+        TRenderer3dFloors.dc_llindex2 := lightnum2;
       end
       else if pds.midvis <> nil then // SOS DEBUG!
       begin
@@ -1786,16 +1786,16 @@ begin
 
         if sec2.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
         begin
-          walllights2 := @fog_scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := true;
         end
         else
         begin
-          walllights2 := @scalelight[lightnum2];
+          TRenderer3dFloors.walllights2 := @scalelight[lightnum2];
           TRendererColumnDrawers.dc_fog2 := false;
         end;
 
-        dc_llindex2 := lightnum2;
+        TRenderer3dFloors.dc_llindex2 := lightnum2;
       end;
 
     end;
@@ -1817,7 +1817,7 @@ begin
     end;
 
     if (frontsector.ceilingheight <= viewz) and
-       (frontsector.ceilingpic <> skyflatnum) then
+       (frontsector.ceilingpic <> TRendererSky.skyflatnum) then
     begin
       // below view plane
       markceiling := false;
@@ -1865,15 +1865,15 @@ begin
   // render it
   if markceiling then
   begin
-    if ceilingplane <> nil then
-      ceilingplane := TRendererPlane.R_CheckPlane(ceilingplane, rw_x, rw_stopx - 1)
+    if TRendererPlane.ceilingplane <> nil then
+      TRendererPlane.ceilingplane := TRendererPlane.R_CheckPlane(TRendererPlane.ceilingplane, rw_x, rw_stopx - 1)
     else
       markceiling := false;
   end;
 
   if markfloor then
   begin
-    if floorplane <> nil then
+    if TRendererPlane.floorplane <> nil then
     begin
       // cph 2003/04/18  - ceilingplane and floorplane might be the same
       // visplane (e.g. if both skies); R_CheckPlane doesn't know about
@@ -1881,10 +1881,10 @@ begin
       // being made, so we have to override it and split them anyway if that is
       // a possibility, otherwise the floor marking would overwrite the ceiling
       // marking, resulting in HOM.
-      if markceiling and (ceilingplane = floorplane) then
-        floorplane := TRendererPlane.R_DupPlane(floorplane, rw_x, rw_stopx - 1)
+      if markceiling and (TRendererPlane.ceilingplane = TRendererPlane.floorplane) then
+        TRendererPlane.floorplane := TRendererPlane.R_DupPlane(TRendererPlane.floorplane, rw_x, rw_stopx - 1)
       else
-        floorplane := TRendererPlane.R_CheckPlane(floorplane, rw_x, rw_stopx - 1);
+        TRendererPlane.floorplane := TRendererPlane.R_CheckPlane(TRendererPlane.floorplane, rw_x, rw_stopx - 1);
     end
     else
       markfloor := false;
@@ -1945,7 +1945,7 @@ begin
   if midtexture = 0 then
     if markfloor or markceiling then
       for i := start to stop do
-        if floorclip[i] <= ceilingclip[i] + 1 then
+        if TRendererPlane.floorclip[i] <= TRendererPlane.ceilingclip[i] + 1 then
         begin
           solidcol[i] := 1;
           didsolidcol := true;
@@ -1970,23 +1970,23 @@ begin
   if ((pds.silhouette and SIL_TOP <> 0) or maskedtexture) and
      (pds.sprtopclip = nil) then
   begin
-    TDelphiRoutines.memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
+    TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.ceilingclip[start], SizeOf(TRendererPlane.ceilingclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
-    R_CheckClipTable(@ceilingclip, start, rw_stopx - 1);
+    R_CheckClipTable(@TRendererPlane.ceilingclip, start, rw_stopx - 1);
 {$ENDIF}
-    pds.sprtopclip := PSmallIntArray(@openings[lastopening - start]);
-    lastopening := lastopening + rw_stopx - start;
+    pds.sprtopclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
+    TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - start;
   end;
 
   if ((pds.silhouette and SIL_BOTTOM <> 0) or maskedtexture) and
      (pds.sprbottomclip = nil) then
   begin
-    TDelphiRoutines.memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
+    TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.floorclip[start], SizeOf(TRendererPlane.floorclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
-    R_CheckClipTable(@floorclip, start, rw_stopx - 1);
+    R_CheckClipTable(@TRendererPlane.floorclip, start, rw_stopx - 1);
 {$ENDIF}
-    pds.sprbottomclip := PSmallIntArray(@openings[lastopening - start]);
-    lastopening := lastopening + rw_stopx - start;
+    pds.sprbottomclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
+    TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - start;
   end;
 
   if maskedtexture and (pds.silhouette and SIL_TOP = 0) then

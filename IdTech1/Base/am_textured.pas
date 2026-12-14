@@ -659,14 +659,14 @@ begin
 {$IFNDEF OPENGL}
   if amstate = am_overlay then
   begin
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
       drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg32Transparent
     else
       drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg8Transparent;
   end
   else
   begin
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
       drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg32
     else
       drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg8;
@@ -740,14 +740,14 @@ begin
         cmap := 0;
       if ssector.sector.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
       begin
-        if videomode = vm32bit then
+        if TRendererHires.videomode = vm32bit then
           amcolormap := @TRendererData.fog_colormaps32[(31 - cmap) * 256]
         else
           amcolormap := @TRendererData.fog_colormaps[(31 - cmap) * 256];
       end
       else
       begin
-        if videomode = vm32bit then
+        if TRendererHires.videomode = vm32bit then
           amcolormap := @TRendererData.colormaps32[(31 - cmap) * 256]
         else
           amcolormap := @TRendererData.colormaps[(31 - cmap) * 256];
@@ -830,7 +830,7 @@ begin
           cmap := 31
         else if cmap < 0 then
           cmap := 0;
-        if videomode = vm32bit then
+        if TRendererHires.videomode = vm32bit then
           amcolormap := @TRendererData.colormaps32[(31 - cmap) * 256]
         else
           amcolormap := @TRendererData.colormaps[(31 - cmap) * 256];

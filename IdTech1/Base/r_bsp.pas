@@ -280,7 +280,7 @@ begin
 
       if underwater then
       begin
-        if ss.ceilingpic = skyflatnum then
+        if ss.ceilingpic = TRendererSky.skyflatnum then
         begin
           tempsec.floorheight := tempsec.ceilingheight + 1;
           tempsec.ceilingpic := tempsec.floorpic;
@@ -335,7 +335,7 @@ begin
         tempsec.ceilinganglex := ss.ceilinganglex; // JVAL: 20201229 - Texture angle rover
         tempsec.ceilingangley := ss.ceilingangley; // JVAL: 20201229 - Texture angle rover
 
-        if ss.floorpic <> skyflatnum then
+        if ss.floorpic <> TRendererSky.skyflatnum then
         begin
           tempsec.ceilingheight := sec.ceilingheight;
           tempsec.floorpic := ss.floorpic;
@@ -634,7 +634,7 @@ begin
   begin
     if seg.sidedef.toptexture = NO_TEXTURE then
       result := false
-    else if (backsector.ceilingpic = skyflatnum) and (frontsector.ceilingpic = skyflatnum) then
+    else if (backsector.ceilingpic = TRendererSky.skyflatnum) and (frontsector.ceilingpic = TRendererSky.skyflatnum) then
       result := false
     else
       result := true;
@@ -646,7 +646,7 @@ begin
     if seg.sidedef.bottomtexture = NO_TEXTURE then
       result := false
     // properly render skies (consider door "open" if both floors are sky):
-    else if (backsector.ceilingpic = skyflatnum) and (frontsector.ceilingpic = skyflatnum) then
+    else if (backsector.ceilingpic = TRendererSky.skyflatnum) and (frontsector.ceilingpic = TRendererSky.skyflatnum) then
       result := false
     else
       result := true;
@@ -672,13 +672,13 @@ begin
         exit;
       end;
     end;
-    if (backsector.ceilingpic = skyflatnum) and (frontsector.ceilingpic = skyflatnum) then
+    if (backsector.ceilingpic = TRendererSky.skyflatnum) and (frontsector.ceilingpic = TRendererSky.skyflatnum) then
     begin
       result := false;
       exit;
     end;
 
-    if (backsector.floorpic = skyflatnum) and (frontsector.floorpic = skyflatnum) then
+    if (backsector.floorpic = TRendererSky.skyflatnum) and (frontsector.floorpic = TRendererSky.skyflatnum) then
     begin
       result := false;
       exit;
@@ -716,8 +716,8 @@ begin
      (curline.sidedef.bottomtexture <> 0)) and
 
     // properly render skies (consider door "open" if both ceilings are sky):
-    ((backsector.ceilingpic <> skyflatnum) or
-     (frontsector.ceilingpic <> skyflatnum));
+    ((backsector.ceilingpic <> TRendererSky.skyflatnum) or
+     (frontsector.ceilingpic <> TRendererSky.skyflatnum));
 end;
 
 //==============================================================================
@@ -1102,7 +1102,7 @@ end;
 class function TRendererBspLocal.R_SectorFloorFlat(const sec: Psector_t): integer;
 begin
   result := sec.floorpic;
-  if result = skyflatnum then
+  if result = TRendererSky.skyflatnum then
     if sec.sky and PL_SKYFLAT <> 0 then
       result := sec.sky;
 end;
@@ -1115,7 +1115,7 @@ end;
 class function TRendererBspLocal.R_SectorCeilingFlat(const sec: Psector_t): integer;
 begin
   result := sec.ceilingpic;
-  if result = skyflatnum then
+  if result = TRendererSky.skyflatnum then
     if sec.sky and PL_SKYFLAT <> 0 then
       result := sec.sky;
 end;
@@ -1185,7 +1185,7 @@ begin
 {$ELSE}
   if (TSlopeRoutines.P_FloorHeight(frontsector, viewx, viewy) < viewz) or  // JVAL: Slopes
      ((frontsector.heightsec <> -1) and
-     (sectors[frontsector.heightsec].ceilingpic = skyflatnum)) then
+     (sectors[frontsector.heightsec].ceilingpic = TRendererSky.skyflatnum)) then
 {$ENDIF}
   begin
     if frontsector.midsec >= 0 then // JVAL: Mars fog sectors
@@ -1199,7 +1199,7 @@ begin
       floorrenderflags := frontsector.renderflags;
 
     if frontsector.renderflags and SRF_SLOPEFLOOR <> 0 then // JVAL: Slopes
-      floorplane := TRendererPlane.R_FindPlane(frontsector.floorheight,
+      TRendererPlane.floorplane := TRendererPlane.R_FindPlane(frontsector.floorheight,
 {$IF DEFINED(HERETIC)}
                                 frontsector.floorpic,
                                 floorlightlevel,  // JVAL: 3d Floors: Floor light level from mid sector
@@ -1224,11 +1224,11 @@ begin
                                 frontsector.flooranglex,// JVAL: 20201229 - Texture angle rover
                                 frontsector.floorangley,// JVAL: 20201229 - Texture angle rover
 {$IFNDEF OPENGL}
-                                floorslope,
+                                TRendererSlopes.floorslope,
 {$ENDIF}
                                 frontsector.iSectorID)  // JVAL: Slopes
     else
-      floorplane := TRendererPlane.R_FindPlane(frontsector.floorheight,
+      TRendererPlane.floorplane := TRendererPlane.R_FindPlane(frontsector.floorheight,
 {$IF DEFINED(HERETIC)}
                                 frontsector.floorpic,
                                 floorlightlevel,  // JVAL: 3d Floors: Floor light level from mid sector
@@ -1258,18 +1258,18 @@ begin
                                 -1)  // JVAL: Slopes
   end
   else
-    floorplane := nil;
+    TRendererPlane.floorplane := nil;
 
   if (TSlopeRoutines.P_CeilingHeight(frontsector, viewx, viewy) > viewz) or  // JVAL: Slopes
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-     (frontsector.ceilingpic = skyflatnum) then
+     (frontsector.ceilingpic = TRendererSky.skyflatnum) then
 {$ELSE}
-     (frontsector.ceilingpic = skyflatnum) or
-     ((frontsector.heightsec <> -1) and (sectors[frontsector.heightsec].floorpic = skyflatnum)) then
+     (frontsector.ceilingpic = TRendererSky.skyflatnum) or
+     ((frontsector.heightsec <> -1) and (sectors[frontsector.heightsec].floorpic = TRendererSky.skyflatnum)) then
 {$ENDIF}
   begin
     if frontsector.renderflags and SRF_SLOPECEILING <> 0 then // JVAL: Slopes
-      ceilingplane := TRendererPlane.R_FindPlane(frontsector.ceilingheight,
+      TRendererPlane.ceilingplane := TRendererPlane.R_FindPlane(frontsector.ceilingheight,
 {$IF DEFINED(HERETIC)}
                                   frontsector.ceilingpic,
                                   frontsector.lightlevel,
@@ -1294,11 +1294,11 @@ begin
                                   frontsector.ceilinganglex,// JVAL: 20201229 - Texture angle rover
                                   frontsector.ceilingangley,// JVAL: 20201229 - Texture angle rover
 {$IFNDEF OPENGL}
-                                  ceilingslope,
+                                  TRendererSlopes.ceilingslope,
 {$ENDIF}
                                   frontsector.iSectorID)  // JVAL: Slopes
     else
-      ceilingplane := TRendererPlane.R_FindPlane(frontsector.ceilingheight,
+      TRendererPlane.ceilingplane := TRendererPlane.R_FindPlane(frontsector.ceilingheight,
 {$IF DEFINED(HERETIC)}
                                   frontsector.ceilingpic,
                                   frontsector.lightlevel,
@@ -1328,7 +1328,7 @@ begin
                                   -1);
   end
   else
-    ceilingplane := nil;
+    TRendererPlane.ceilingplane := nil;
 
 {$IFDEF OPENGL}
   if (frontsector = sub.sector) and (frontsector.renderflags = 0) and
@@ -1339,7 +1339,7 @@ begin
     dummyfloorplane.angley := 0;
     // if the sector has bottomtextures, then the floorheight will be set to the
     // highest surounding floorheight
-    if frontsector.no_bottomtextures or (floorplane = nil) then
+    if frontsector.no_bottomtextures or (TRendererPlane.floorplane = nil) then
     begin
       dummyfloorplane.picnum := frontsector.floorpic;
 
@@ -1412,10 +1412,10 @@ begin
 {$ENDIF}
       end;
       if dummyfloorplane.height <> MININT then
-        floorplane := @dummyfloorplane;
+        TRendererPlane.floorplane := @dummyfloorplane;
     end;
     // the same for ceilings. they will be set to the lowest ceilingheight
-    if frontsector.no_toptextures or (ceilingplane = nil) then
+    if frontsector.no_toptextures or (TRendererPlane.ceilingplane = nil) then
     begin
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
       dummyfloorplane.picnum := frontsector.ceilingpic;
@@ -1490,7 +1490,7 @@ begin
 {$ENDIF}
       end;
       if dummyceilingplane.height <> MAXINT then
-        ceilingplane := @dummyceilingplane;
+        TRendererPlane.ceilingplane := @dummyceilingplane;
     end;
   end;
 {$ENDIF}
@@ -1554,12 +1554,12 @@ begin
     end;
   end;
 {$IFDEF HEXEN}
-  if floorplane <> nil then
-    TRendererPlane.R_CalcPlaneOffsets(floorplane);
-  if ceilingplane <> nil then
-    TRendererPlane.R_CalcPlaneOffsets(ceilingplane);
+  if TRendererPlane.floorplane <> nil then
+    TRendererPlane.R_CalcPlaneOffsets(TRendererPlane.floorplane);
+  if TRendererPlane.ceilingplane <> nil then
+    TRendererPlane.R_CalcPlaneOffsets(TRendererPlane.ceilingplane);
 {$ENDIF}
-  TGlRenderRoutines.gld_AddPlane(num, floorplane, ceilingplane); // JVAL OPENGL
+  TGlRenderRoutines.gld_AddPlane(num, TRendererPlane.floorplane, TRendererPlane.ceilingplane); // JVAL OPENGL
 {$ELSE}
   while count <> 0 do
   begin

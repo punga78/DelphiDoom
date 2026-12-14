@@ -309,7 +309,7 @@ begin
   LFlat.ceiling := ACeiling;
   if ACeiling then
   begin
-    if LSector.ceilingpic = skyflatnum then // don't draw if sky
+    if LSector.ceilingpic = TRendererSky.skyflatnum then // don't draw if sky
       Exit;
     // get the texture. flattranslation is maintained by doom and
     // contains the number of the current animation frame
@@ -354,7 +354,7 @@ begin
   end
   else
   begin
-    if LSector.floorpic = skyflatnum then // don't draw if sky
+    if LSector.floorpic = TRendererSky.skyflatnum then // don't draw if sky
       Exit;
     // get the texture. flattranslation is maintained by doom and
     // contains the number of the current animation frame

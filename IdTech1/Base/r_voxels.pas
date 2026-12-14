@@ -103,7 +103,6 @@ type
     class procedure R_DrawVoxel(const vis: Pvissprite_t); static;
   end;
 
-
 implementation
 
 uses
@@ -176,9 +175,6 @@ type
   end;
   voxelcolumns_p = ^voxelcolumns_t;
 
-var
-  vx_membuffer: PByteArray = nil;
-
 type
   voxelitem_t = packed record
     color: LongWord;
@@ -210,7 +206,6 @@ type
   end;
   mt_struct1_p = ^mt_struct1_t;
 
-
 type
   distancetableitem_t = record
     dist: LongWord;
@@ -220,13 +215,15 @@ type
   distancetable_t = array[0..$1FFF] of distancetableitem_t;
   distancetable_p = ^distancetable_t;
 
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
   ///   (issue #247, wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererVoxelsLocal = class sealed
+  public
+    class var
+      vx_membuffer: PByteArray;
   public
     class function R_VoxelColumnFromBuffer(const buf: voxelbuffer2D_p; const size: integer; const mip: integer): voxelcolumn_p; static;
     class procedure R_ClearVoxelBuffer(const voxelbuffer: voxelbuffer_p; const voxelsize: integer); static;
@@ -1185,9 +1182,9 @@ var
   size: integer;
 begin
   size := SizeOf(voxelbuffer_t);
-  vx_membuffer := malloc(size);
+  TRendererVoxelsLocal.vx_membuffer := malloc(size);
   TVoxelRoutines.VX_InitVoxels;
-  memfree(pointer(vx_membuffer), size);
+  memfree(pointer(TRendererVoxelsLocal.vx_membuffer), size);
 end;
 
 //==============================================================================
@@ -1305,15 +1302,15 @@ begin
     begin
       if not isgamesuspended then
 {$IFDEF CPUX86}
-        spinang := Round(((TTickState.LevelTime + ticfrac / FRACUNIT) / TICRATE * spinang) * (ANGLE_MAX / 360))
+        spinang := Round(((TTickState.LevelTime + TRendererInterpolation.ticfrac / FRACUNIT) / TICRATE * spinang) * (ANGLE_MAX / 360))
 {$ELSE}
-        spinang := TRendererX87.VoxelSpinAngle(TTickState.LevelTime, ticfrac, TICRATE, spinang, True)
+        spinang := TRendererX87.VoxelSpinAngle(TTickState.LevelTime, TRendererInterpolation.ticfrac, TICRATE, spinang, True)
 {$ENDIF}
       else
 {$IFDEF CPUX86}
         spinang := Round((TTickState.LevelTime / TICRATE * spinang) * (ANGLE_MAX / 360));
 {$ELSE}
-        spinang := TRendererX87.VoxelSpinAngle(TTickState.LevelTime, ticfrac, TICRATE, spinang, False);
+        spinang := TRendererX87.VoxelSpinAngle(TTickState.LevelTime, TRendererInterpolation.ticfrac, TICRATE, spinang, False);
 {$ENDIF}
     end;
     angleadd := spinang - angleadd;
@@ -1386,7 +1383,7 @@ begin
     vx_localceilingclip := vx_ceilingclip;
     vx_localfloorclip := vx_floorclip;
 
-    dovoxelzbuffer := domaskedzbuffer and (renderflags and VSF_TRANSPARENCY = 0);
+    dovoxelzbuffer := TRendererThings.domaskedzbuffer and (renderflags and VSF_TRANSPARENCY = 0);
     scaleyz := depth;
 
     // For each voxel column
@@ -1416,8 +1413,8 @@ begin
         while col <> nil do
         begin
           if TRendererProjections.R_PointToScreenBuffer(a_x[0], a_y[0], t_z + col.fixedoffset, left, top) then
-            if top > mceilingclip[left] then
-              if top < mfloorclip[left] then
+            if top > TRendererThings.mceilingclip[left] then
+              if top < TRendererThings.mfloorclip[left] then
               begin
                 TRendererColorColumns.dc_color := col.dc_color;
                 if TRendererDepthBuffer.depthbufferactive then
@@ -1562,16 +1559,16 @@ begin
       else
       begin
         vx_localsimpleclip := true;
-        vx_localceilingclip := mceilingclip[left];
-        vx_localfloorclip := mfloorclip[left];
+        vx_localceilingclip := TRendererThings.mceilingclip[left];
+        vx_localfloorclip := TRendererThings.mfloorclip[left];
         for vx := left + 1 to right do
         begin
-          if mceilingclip[vx] <> vx_localceilingclip then
+          if TRendererThings.mceilingclip[vx] <> vx_localceilingclip then
           begin
             vx_localsimpleclip := False;
             break;
           end;
-          if mfloorclip[vx] <> vx_localfloorclip then
+          if TRendererThings.mfloorclip[vx] <> vx_localfloorclip then
           begin
             vx_localsimpleclip := False;
             break;
@@ -1651,7 +1648,7 @@ begin
           Continue;
         end;
 
-        if (bottom < fake3dtopclip) or (top > fake3dbottomclip) then
+        if (bottom < TRendererFake3D.fake3dtopclip) or (top > TRendererFake3D.fake3dbottomclip) then
         begin
           col := col.next;
           Continue;
@@ -1696,19 +1693,19 @@ begin
         TRendererColumnDrawers.dc_x := left;
         last_dc_x := left;
         last_top := top;
-        if last_top <= mceilingclip[left] then
-          last_top := mceilingclip[left] + 1;
+        if last_top <= TRendererThings.mceilingclip[left] then
+          last_top := TRendererThings.mceilingclip[left] + 1;
         last_bot := bottom;
-        if last_bot >= mfloorclip[left] then
-          last_bot := mfloorclip[left] - 1;
+        if last_bot >= TRendererThings.mfloorclip[left] then
+          last_bot := TRendererThings.mfloorclip[left] - 1;
         while TRendererColumnDrawers.dc_x <= right do
         begin
           cur_top := top;
-          if cur_top <= mceilingclip[TRendererColumnDrawers.dc_x] then
-            cur_top := mceilingclip[TRendererColumnDrawers.dc_x] + 1;
+          if cur_top <= TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x] then
+            cur_top := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x] + 1;
           cur_bot := bottom;
-          if cur_bot >= mfloorclip[TRendererColumnDrawers.dc_x] then
-            cur_bot := mfloorclip[TRendererColumnDrawers.dc_x] - 1;
+          if cur_bot >= TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] then
+            cur_bot := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] - 1;
 
           if (last_top <> cur_top) or
              (last_bot <> cur_bot) then
@@ -1818,8 +1815,8 @@ begin
   size := vis.vx2 - vis.vx1 + 1;
   if size <= 0 then
     exit;
-  TDelphiRoutines.memsetsi(@clipbot[vis.vx1], -2, size);
-  TDelphiRoutines.memsetsi(@cliptop[vis.vx1], -2, size);
+  TDelphiRoutines.memsetsi(@TRendererThings.clipbot[vis.vx1], -2, size);
+  TDelphiRoutines.memsetsi(@TRendererThings.cliptop[vis.vx1], -2, size);
 
   if vis.cache <> nil then
   begin
@@ -1898,25 +1895,25 @@ begin
     begin
       // bottom sil
       for x := r1 to r2 do
-        if clipbot[x] = -2 then
-          clipbot[x] := ds.sprbottomclip[x];
+        if TRendererThings.clipbot[x] = -2 then
+          TRendererThings.clipbot[x] := ds.sprbottomclip[x];
     end
     else if silhouette = 2 then
     begin
       // top sil
       for x := r1 to r2 do
-        if cliptop[x] = -2 then
-          cliptop[x] := ds.sprtopclip[x];
+        if TRendererThings.cliptop[x] = -2 then
+          TRendererThings.cliptop[x] := ds.sprtopclip[x];
     end
     else if silhouette = 3 then
     begin
       // both
       for x := r1 to r2 do
       begin
-        if clipbot[x] = -2 then
-          clipbot[x] := ds.sprbottomclip[x];
-        if cliptop[x] = -2 then
-          cliptop[x] := ds.sprtopclip[x];
+        if TRendererThings.clipbot[x] = -2 then
+          TRendererThings.clipbot[x] := ds.sprbottomclip[x];
+        if TRendererThings.cliptop[x] = -2 then
+          TRendererThings.cliptop[x] := ds.sprtopclip[x];
       end;
     end;
   end;
@@ -1943,14 +1940,14 @@ begin
           if (mh <= 0) or ((plheightsec <> -1) and (viewz > sectors[plheightsec].floorheight)) then
           begin
             for x := vis.vx1 to vis.vx2 do
-              if (clipbot[x] = -2) or (h < clipbot[x]) then
-                clipbot[x] := h;
+              if (TRendererThings.clipbot[x] = -2) or (h < TRendererThings.clipbot[x]) then
+                TRendererThings.clipbot[x] := h;
           end
           else if (plheightsec <> -1) and (viewz <= sectors[plheightsec].floorheight) then
           begin
             for x := vis.vx1 to vis.vx2 do
-              if (cliptop[x] = -2) or (h > cliptop[x]) then
-                cliptop[x] := h;
+              if (TRendererThings.cliptop[x] = -2) or (h > TRendererThings.cliptop[x]) then
+                TRendererThings.cliptop[x] := h;
           end;
         end;
       end;
@@ -1968,14 +1965,14 @@ begin
           if (plheightsec <> -1) and (viewz >= sectors[plheightsec].ceilingheight) then
           begin
             for x := vis.vx1 to vis.vx2 do
-              if (clipbot[x] = -2) or (h < clipbot[x]) then
-                clipbot[x] := h;
+              if (TRendererThings.clipbot[x] = -2) or (h < TRendererThings.clipbot[x]) then
+                TRendererThings.clipbot[x] := h;
           end
           else
           begin
             for x := vis.vx1 to vis.vx2 do
-              if (cliptop[x] = -2) or (h > cliptop[x]) then
-                cliptop[x] := h;
+              if (TRendererThings.cliptop[x] = -2) or (h > TRendererThings.cliptop[x]) then
+                TRendererThings.cliptop[x] := h;
           end;
         end;
       end;
@@ -1990,23 +1987,23 @@ begin
   // check for unclipped columns
   for x := vis.vx1 to vis.vx2 do
   begin
-    if clipbot[x] = -2 then
-      clipbot[x] := fake3dbottomclip
-    else if clipbot[x] > fake3dbottomclip then
-      clipbot[x] := fake3dbottomclip;
+    if TRendererThings.clipbot[x] = -2 then
+      TRendererThings.clipbot[x] := TRendererFake3D.fake3dbottomclip
+    else if TRendererThings.clipbot[x] > TRendererFake3D.fake3dbottomclip then
+      TRendererThings.clipbot[x] := TRendererFake3D.fake3dbottomclip;
 
-    if cliptop[x] = -2 then
-      cliptop[x] := fake3dtopclip
-    else if cliptop[x] < fake3dtopclip then
-      cliptop[x] := fake3dtopclip;
+    if TRendererThings.cliptop[x] = -2 then
+      TRendererThings.cliptop[x] := TRendererFake3D.fake3dtopclip
+    else if TRendererThings.cliptop[x] < TRendererFake3D.fake3dtopclip then
+      TRendererThings.cliptop[x] := TRendererFake3D.fake3dtopclip;
   end;
 
-  mfloorclip := @clipbot;
-  mceilingclip := @cliptop;
+  TRendererThings.mfloorclip := @TRendererThings.clipbot;
+  TRendererThings.mceilingclip := @TRendererThings.cliptop;
 
   TRendererColumnDrawers.dc_colormap := vis.colormap;
 
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
   begin
     TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
     if fixedcolormapnum = INVERSECOLORMAP then
@@ -2088,7 +2085,7 @@ begin
   end
   else
   begin
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
       batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
     else
       batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
@@ -2097,7 +2094,7 @@ begin
 
   if not Assigned(batchcolfunc) then
   begin
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
       batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
     else
       batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
@@ -2112,16 +2109,16 @@ begin
   end;
 
   vx_simpleclip := true;
-  vx_ceilingclip := mceilingclip[vis.vx1];
-  vx_floorclip := mfloorclip[vis.vx1];
+  vx_ceilingclip := TRendererThings.mceilingclip[vis.vx1];
+  vx_floorclip := TRendererThings.mfloorclip[vis.vx1];
   for x := vis.vx1 + 1 to vis.vx2 do
   begin
-    if mceilingclip[x] <> vx_ceilingclip then
+    if TRendererThings.mceilingclip[x] <> vx_ceilingclip then
     begin
       vx_simpleclip := False;
       break;
     end;
-    if mfloorclip[x] <> vx_floorclip then
+    if TRendererThings.mfloorclip[x] <> vx_floorclip then
     begin
       vx_simpleclip := False;
       break;
@@ -2132,4 +2129,3 @@ begin
 end;
 
 end.
-

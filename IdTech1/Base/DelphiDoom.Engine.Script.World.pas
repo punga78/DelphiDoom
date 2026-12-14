@@ -574,7 +574,7 @@ end;
 
 function TEngineScriptWorld.SkyPicture: string;
 begin
-  Result := FlatNameFromId(skyflatnum);
+  Result := FlatNameFromId(TRendererSky.skyflatnum);
 end;
 
 procedure TEngineScriptWorld.MoveSectorZ(const AIndex: Integer; const ADelta: Integer);

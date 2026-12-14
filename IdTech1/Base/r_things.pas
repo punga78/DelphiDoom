@@ -42,71 +42,14 @@ uses
   r_defs,
   DelphiDoom.Renderer.Intf;
 
-var
-  // JVAL Note about visprites
-  // Now visprites allocated dynamically using Zone memory
-  // (Original MAXVISSPRITES was 128)
-  maxvissprite: integer;
-
-{$IFNDEF OPENGL}
-
-{$ENDIF}
-
-{$IFNDEF OPENGL}
-
-{$ENDIF}
-
-var
-  pspritescale: fixed_t;
-  pspriteiscale: fixed_t;
-  pspritescalep: fixed_t;
-  pspriteiscalep: fixed_t;
-  pspriteyscale: fixed_t;
-
-var
-  mfloorclip: PSmallIntArray;
-  mceilingclip: PSmallIntArray;
-  spryscale: fixed_t;
-  sprtopscreen: fixed_t;
-
-// constant arrays
-//  used for psprite clipping and initializing clipping
-  negonearray: packed array[0..MAXWIDTH - 1] of smallint;
-  screenheightarray: packed array[0..MAXWIDTH - 1] of smallint;
-
-// variables used to look up
-//  and range check thing_t sprites patches
-  sprites: Pspritedef_tArray;
-  numspritespresent: integer;
-
 const
   MINZ = FRACUNIT * 4;
   BASEYCENTER = 100;
-
-var
-  spritelights: PBytePArray;
-
-var
-  clipbot: packed array[0..MAXWIDTH - 1] of smallint;
-  cliptop: packed array[0..MAXWIDTH - 1] of smallint;
-
-var
-  vissprites: visspritebuffer_p;
-  vissprite_p: integer;
-  visspritessize: Integer = 0;
-
-var
-  domaskedzbuffer: boolean;
 
 {$IFNDEF OPENGL}
 const
   SPRITECACHESIZE = 8192 * 1024;
   SPRITECACHESIZESAFELIMIT = SPRITECACHESIZE - 256 * 1024;
-
-var
-  spritecache: array[0..SPRITECACHESIZE - 1] of Byte;
-  spritecachepos: integer;
-  maskedpreparesignal: boolean;
 
 const
   CACHE_OP_THICK = 1;
@@ -140,6 +83,41 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererThings = class sealed
+  public
+    class var
+      // JVAL Note about visprites
+      // Now visprites allocated dynamically using Zone memory
+      // (Original MAXVISSPRITES was 128)
+      maxvissprite: integer;
+      pspritescale: fixed_t;
+      pspriteiscale: fixed_t;
+      pspritescalep: fixed_t;
+      pspriteiscalep: fixed_t;
+      pspriteyscale: fixed_t;
+      mfloorclip: PSmallIntArray;
+      mceilingclip: PSmallIntArray;
+      spryscale: fixed_t;
+      sprtopscreen: fixed_t;
+      // constant arrays
+      //  used for psprite clipping and initializing clipping
+      negonearray: packed array[0..MAXWIDTH - 1] of smallint;
+      screenheightarray: packed array[0..MAXWIDTH - 1] of smallint;
+      // variables used to look up
+      //  and range check thing_t sprites patches
+      sprites: Pspritedef_tArray;
+      numspritespresent: integer;
+      spritelights: PBytePArray;
+      clipbot: packed array[0..MAXWIDTH - 1] of smallint;
+      cliptop: packed array[0..MAXWIDTH - 1] of smallint;
+      vissprites: visspritebuffer_p;
+      vissprite_p: integer;
+      visspritessize: Integer;
+      domaskedzbuffer: boolean;
+{$IFNDEF OPENGL}
+      spritecache: array[0..SPRITECACHESIZE - 1] of Byte;
+      spritecachepos: integer;
+      maskedpreparesignal: boolean;
+{$ENDIF}
   public
 {$IFNDEF OPENGL}
     //==============================================================================
@@ -246,7 +224,6 @@ type
 {$ENDIF}
   end;
 
-
 implementation
 
 uses
@@ -321,10 +298,8 @@ const
     ( 0, 16,  8, 17,  1, 18,  9, 19,  2, 20, 10, 21,  3, 22, 11, 23,  4, 24, 12, 25,  5, 26, 13, 27,  6, 28, 14, 29,  7, 30, 15, 31)
   );
 
-
 const
   MAXMODELRADIUS = 384 * FRACUNIT;
-
 
 type
   /// <summary>
@@ -399,21 +374,21 @@ var
 begin
   // count the number of sprite names
 
-  numspritespresent := 0;
-  while namelist[numspritespresent] <> 0 do
-    inc(numspritespresent);
+  TRendererThings.numspritespresent := 0;
+  while namelist[TRendererThings.numspritespresent] <> 0 do
+    inc(TRendererThings.numspritespresent);
 
-  if numspritespresent = 0 then
+  if TRendererThings.numspritespresent = 0 then
     exit;
 
   if not Assigned(sprite_defs) then
     I_Error('R_InitSpriteDefs(): R_ConfigureSpriteDefs() was not called');
 
-  sprites := Z_Malloc(numspritespresent * SizeOf(spritedef_t), PU_STATIC, nil);
-  TDelphiRoutines.ZeroMemory(sprites, numspritespresent * SizeOf(spritedef_t));
+  TRendererThings.sprites := Z_Malloc(TRendererThings.numspritespresent * SizeOf(spritedef_t), PU_STATIC, nil);
+  TDelphiRoutines.ZeroMemory(TRendererThings.sprites, TRendererThings.numspritespresent * SizeOf(spritedef_t));
 
-  SetLength(names, numspritespresent);
-  for i := 0 to numspritespresent - 1 do
+  SetLength(names, TRendererThings.numspritespresent);
+  for i := 0 to TRendererThings.numspritespresent - 1 do
     names[i] := namelist[i];
 
   try
@@ -423,22 +398,22 @@ begin
       I_Error('%s', [E.Message]);
   end;
 
-  for i := 0 to numspritespresent - 1 do
+  for i := 0 to TRendererThings.numspritespresent - 1 do
   begin
-    sprites[i].numframes := Length(defs[i].Frames);
-    if sprites[i].numframes = 0 then
+    TRendererThings.sprites[i].numframes := Length(defs[i].Frames);
+    if TRendererThings.sprites[i].numframes = 0 then
       continue;
 
     // allocate space for the frames present and copy them to it
-    sprites[i].spriteframes :=
-      Z_Malloc(sprites[i].numframes * SizeOf(spriteframe_t), PU_STATIC, nil);
-    for j := 0 to sprites[i].numframes - 1 do
+    TRendererThings.sprites[i].spriteframes :=
+      Z_Malloc(TRendererThings.sprites[i].numframes * SizeOf(spriteframe_t), PU_STATIC, nil);
+    for j := 0 to TRendererThings.sprites[i].numframes - 1 do
     begin
-      sprites[i].spriteframes[j].rotate := defs[i].Frames[j].Rotate;
+      TRendererThings.sprites[i].spriteframes[j].rotate := defs[i].Frames[j].Rotate;
       for k := 0 to 31 do
       begin
-        sprites[i].spriteframes[j].lump[k] := defs[i].Frames[j].Lump[k];
-        sprites[i].spriteframes[j].flip[k] := defs[i].Frames[j].Flip[k];
+        TRendererThings.sprites[i].spriteframes[j].lump[k] := defs[i].Frames[j].Lump[k];
+        TRendererThings.sprites[i].spriteframes[j].flip[k] := defs[i].Frames[j].Flip[k];
       end;
     end;
   end;
@@ -722,8 +697,8 @@ var
 begin
   basetexturemid := TRendererColumnDrawers.dc_texturemid;
 
-  fc_x := mfloorclip[TRendererColumnDrawers.dc_x];
-  cc_x := mceilingclip[TRendererColumnDrawers.dc_x];
+  fc_x := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x];
+  cc_x := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x];
 
   delta := 0;
   tallpatch := false;
@@ -736,8 +711,8 @@ begin
     // calculate unclipped screen coordinates
     // for post
     delta := delta + column.topdelta;
-    topscreen := sprtopscreen + int64(spryscale * delta);
-    bottomscreen := topscreen + int64(spryscale * column.length);
+    topscreen := TRendererThings.sprtopscreen + int64(TRendererThings.spryscale * delta);
+    bottomscreen := topscreen + int64(TRendererThings.spryscale * column.length);
 
     TRendererColumnDrawers.dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
     if TRendererColumnDrawers.dc_yl >= fc_x then
@@ -762,7 +737,7 @@ begin
       //  or R_DrawTranslatedColumn
       batchcolfunc;
 
-      if domaskedzbuffer then
+      if TRendererThings.domaskedzbuffer then
         if renderflags and VSF_TRANSPARENCY = 0 then
           TRendererZBuffer.R_DrawBatchMaskedColumnToZBuffer(mo, depthscale);
     end;
@@ -844,8 +819,8 @@ var
 begin
   basetexturemid := TRendererColumnDrawers.dc_texturemid;
 
-  fc_x := mfloorclip[TRendererColumnDrawers.dc_x];
-  cc_x := mceilingclip[TRendererColumnDrawers.dc_x];
+  fc_x := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x];
+  cc_x := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x];
 
   delta := 0;
   tallpatch := false;
@@ -858,8 +833,8 @@ begin
     // calculate unclipped screen coordinates
     // for post
     delta := delta + column.topdelta;
-    topscreen := sprtopscreen + int64(spryscale * delta);
-    bottomscreen := topscreen + int64(spryscale * column.length);
+    topscreen := TRendererThings.sprtopscreen + int64(TRendererThings.spryscale * delta);
+    bottomscreen := topscreen + int64(TRendererThings.spryscale * column.length);
 
     TRendererColumnDrawers.dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
     if TRendererColumnDrawers.dc_yl >= fc_x then
@@ -881,7 +856,7 @@ begin
 
       R_FillSpriteInfo_BatchMT(TRendererSprite.R_SpriteAddMTInfo);
 
-      if domaskedzbuffer then
+      if TRendererThings.domaskedzbuffer then
         if renderflags and VSF_TRANSPARENCY = 0 then
           TRendererZBuffer.R_DrawBatchMaskedColumnToZBuffer(mo, depthscale);
     end;
@@ -919,8 +894,8 @@ var
 begin
   basetexturemid := TRendererColumnDrawers.dc_texturemid;
 
-  fc_x := mfloorclip[TRendererColumnDrawers.dc_x];
-  cc_x := mceilingclip[TRendererColumnDrawers.dc_x];
+  fc_x := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x];
+  cc_x := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x];
 
   delta := 0;
   tallpatch := false;
@@ -934,8 +909,8 @@ begin
     // calculate unclipped screen coordinates
     // for post
     delta := delta + column.topdelta;
-    topscreen := sprtopscreen + int64(spryscale * delta);
-    bottomscreen := topscreen + int64(spryscale * column.length);
+    topscreen := TRendererThings.sprtopscreen + int64(TRendererThings.spryscale * delta);
+    bottomscreen := topscreen + int64(TRendererThings.spryscale * column.length);
 
     TRendererColumnDrawers.dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
     if TRendererColumnDrawers.dc_yl >= fc_x then
@@ -968,7 +943,7 @@ begin
       else
         R_FillSpriteInfo_MT(TRendererSprite.R_SpriteAddMTInfo);
 
-      if domaskedzbuffer then
+      if TRendererThings.domaskedzbuffer then
         if renderflags and VSF_TRANSPARENCY = 0 then
           TRendererZBuffer.R_DrawMaskedColumnToZBuffer(mo, depthscale);
     end;
@@ -1032,7 +1007,7 @@ begin
   spritefunc_mt := nil;
   batchspritefunc_mt := nil;
 
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
   begin
     TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
     if fixedcolormapnum = INVERSECOLORMAP then
@@ -1167,11 +1142,11 @@ begin
 
   TRendererColumnDrawers.dc_texturemid := vis.texturemid;
   frac := vis.startfrac;
-  spryscale := vis.scale;
-  sprtopscreen := centeryfrac - TEngineFixedRoutines.FixedMul(TRendererColumnDrawers.dc_texturemid, spryscale);
+  TRendererThings.spryscale := vis.scale;
+  TRendererThings.sprtopscreen := centeryfrac - TEngineFixedRoutines.FixedMul(TRendererColumnDrawers.dc_texturemid, TRendererThings.spryscale);
 
   if (vis.footclip <> 0) and not playerweapon then
-    baseclip := TEngineFixedRoutines.FixedInt((sprtopscreen + TEngineFixedRoutines.FixedMul(patch.height * FRACUNIT, spryscale) - TEngineFixedRoutines.FixedMul(vis.footclip, spryscale)))
+    baseclip := TEngineFixedRoutines.FixedInt((TRendererThings.sprtopscreen + TEngineFixedRoutines.FixedMul(patch.height * FRACUNIT, TRendererThings.spryscale) - TEngineFixedRoutines.FixedMul(vis.footclip, TRendererThings.spryscale)))
   else
     baseclip := TRendererDraw.viewheight - 1;
 
@@ -1206,20 +1181,20 @@ begin
       dmcproc_batch := @R_DrawMaskedColumn_Batch;
     last_dc_x := TRendererColumnDrawers.dc_x;
     last_texturecolumn := LongWord(frac) shr FRACBITS;
-    last_fc_x := mfloorclip[last_dc_x];
-    last_cc_x := mceilingclip[last_dc_x];
+    last_fc_x := TRendererThings.mfloorclip[last_dc_x];
+    last_cc_x := TRendererThings.mceilingclip[last_dc_x];
     while TRendererColumnDrawers.dc_x <= vis.x2 do
     begin
       checkcolumn := LongWord(frac) shr FRACBITS;
-      if (last_fc_x <> mfloorclip[TRendererColumnDrawers.dc_x]) or
-         (last_cc_x <> mceilingclip[TRendererColumnDrawers.dc_x]) or
+      if (last_fc_x <> TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x]) or
+         (last_cc_x <> TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x]) or
          (last_texturecolumn <> checkcolumn) then
       begin
         TRendererBatchColumnDrawers.num_batch_columns := TRendererColumnDrawers.dc_x - last_dc_x;
         texturecolumn := last_texturecolumn;
         last_texturecolumn := checkcolumn;
-        last_fc_x := mfloorclip[TRendererColumnDrawers.dc_x];
-        last_cc_x := mceilingclip[TRendererColumnDrawers.dc_x];
+        last_fc_x := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x];
+        last_cc_x := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x];
         save_dc_x := last_dc_x;
         last_dc_x := TRendererColumnDrawers.dc_x;
         column := Pcolumn_t(NativeInt(patch) + patch.columnofs[texturecolumn]);
@@ -1276,9 +1251,9 @@ begin
 
   frac := vis.startfrac * LIGHTBOOSTSIZE div patch.width;
   fracstep := vis.xiscale * (LIGHTBOOSTSIZE shr 1) div patch.width;
-  spryscale := vis.scale * patch.height div (LIGHTBOOSTSIZE shr 1);
-  TRendererColumnDrawers.dc_iscale := TEngineFixedRoutines.FixedDivEx(FRACUNIT, spryscale);
-  sprtopscreen := centeryfrac - TEngineFixedRoutines.FixedMul(vis.texturemid2, vis.scale);
+  TRendererThings.spryscale := vis.scale * patch.height div (LIGHTBOOSTSIZE shr 1);
+  TRendererColumnDrawers.dc_iscale := TEngineFixedRoutines.FixedDivEx(FRACUNIT, TRendererThings.spryscale);
+  TRendererThings.sprtopscreen := centeryfrac - TEngineFixedRoutines.FixedMul(vis.texturemid2, vis.scale);
 
   if fixedcolormapnum = INVERSECOLORMAP then
   // JVAL: if in invulnerability mode use white color
@@ -1339,17 +1314,17 @@ begin
 
         basetexturemid := TRendererColumnDrawers.dc_texturemid;
 
-        topscreen := sprtopscreen + int64(spryscale * ltopdelta);
-        bottomscreen := topscreen + int64(spryscale * llength);
+        topscreen := TRendererThings.sprtopscreen + int64(TRendererThings.spryscale * ltopdelta);
+        bottomscreen := topscreen + int64(TRendererThings.spryscale * llength);
 
         TRendererColumnDrawers.dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
         TRendererColumnDrawers.dc_texturemid := (centery - TRendererColumnDrawers.dc_yl) * TRendererColumnDrawers.dc_iscale;
-        if TRendererColumnDrawers.dc_yl <= mceilingclip[TRendererColumnDrawers.dc_x] then
-          TRendererColumnDrawers.dc_yl := mceilingclip[TRendererColumnDrawers.dc_x] + 1;
+        if TRendererColumnDrawers.dc_yl <= TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x] then
+          TRendererColumnDrawers.dc_yl := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x] + 1;
 
         TRendererColumnDrawers.dc_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
-        if TRendererColumnDrawers.dc_yh >= mfloorclip[TRendererColumnDrawers.dc_x] then
-          TRendererColumnDrawers.dc_yh := mfloorclip[TRendererColumnDrawers.dc_x] - 1;
+        if TRendererColumnDrawers.dc_yh >= TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] then
+          TRendererColumnDrawers.dc_yh := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] - 1;
 
         if frac < 256 * FRACUNIT then
           if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
@@ -1369,21 +1344,21 @@ begin
   begin
     last_dc_x := TRendererColumnDrawers.dc_x;
     last_texturecolumn := LongWord(frac) shr FRACBITS;
-    last_floorclip := mfloorclip[TRendererColumnDrawers.dc_x];
-    last_ceilingclip := mceilingclip[TRendererColumnDrawers.dc_x];
+    last_floorclip := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x];
+    last_ceilingclip := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x];
     while TRendererColumnDrawers.dc_x <= x2 do
     begin
       checkcolumn := LongWord(frac) shr FRACBITS;
-      if (last_floorclip <> mfloorclip[TRendererColumnDrawers.dc_x]) or
-         (last_ceilingclip <> mceilingclip[TRendererColumnDrawers.dc_x]) or
+      if (last_floorclip <> TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x]) or
+         (last_ceilingclip <> TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x]) or
          (last_texturecolumn <> checkcolumn) or
          (TRendererColumnDrawers.dc_x = x2) then
       begin
         TRendererBatchColumnDrawers.num_batch_columns := TRendererColumnDrawers.dc_x - last_dc_x;
         texturecolumn := last_texturecolumn;
         last_texturecolumn := checkcolumn;
-        last_floorclip := mfloorclip[TRendererColumnDrawers.dc_x];
-        last_ceilingclip := mceilingclip[TRendererColumnDrawers.dc_x];
+        last_floorclip := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x];
+        last_ceilingclip := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x];
         save_dc_x := last_dc_x;
         last_dc_x := TRendererColumnDrawers.dc_x;
 
@@ -1395,17 +1370,17 @@ begin
 
           basetexturemid := TRendererColumnDrawers.dc_texturemid;
 
-          topscreen := sprtopscreen + int64(spryscale * ltopdelta);
-          bottomscreen := topscreen + int64(spryscale * llength);
+          topscreen := TRendererThings.sprtopscreen + int64(TRendererThings.spryscale * ltopdelta);
+          bottomscreen := topscreen + int64(TRendererThings.spryscale * llength);
 
           TRendererColumnDrawers.dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
           TRendererColumnDrawers.dc_texturemid := (centery - TRendererColumnDrawers.dc_yl) * TRendererColumnDrawers.dc_iscale;
-          if TRendererColumnDrawers.dc_yl <= mceilingclip[TRendererColumnDrawers.dc_x] then
-            TRendererColumnDrawers.dc_yl := mceilingclip[TRendererColumnDrawers.dc_x] + 1;
+          if TRendererColumnDrawers.dc_yl <= TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x] then
+            TRendererColumnDrawers.dc_yl := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x] + 1;
 
           TRendererColumnDrawers.dc_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
-          if TRendererColumnDrawers.dc_yh >= mfloorclip[TRendererColumnDrawers.dc_x] then
-            TRendererColumnDrawers.dc_yh := mfloorclip[TRendererColumnDrawers.dc_x] - 1;
+          if TRendererColumnDrawers.dc_yh >= TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] then
+            TRendererColumnDrawers.dc_yh := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] - 1;
 
           if frac < 256 * FRACUNIT then
             if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
@@ -1551,11 +1526,11 @@ begin
       exit;
 
   // decide which patch to use for sprite relative to player
-  sprdef := @sprites[thing.sprite];
+  sprdef := @TRendererThings.sprites[thing.sprite];
 
   if sprdef.numframes <= 0 then
   begin
-    sprdef := @sprites[Ord(SPR_TNT1)];
+    sprdef := @TRendererThings.sprites[Ord(SPR_TNT1)];
     sprframe := @sprdef.spriteframes[0];
   end
   else
@@ -1570,7 +1545,7 @@ begin
         wrong_frames.Add(thing.info.name);
         I_Warning('R_ProjectSprite(): Sprite for "%s" is missing frame ' + Chr(Ord('A') + frm) + '.'#13#10, [thing.info.name]);
       end;
-      sprdef := @sprites[Ord(SPR_TNT1)];
+      sprdef := @TRendererThings.sprites[Ord(SPR_TNT1)];
       sprframe := @sprdef.spriteframes[0];
     end;
   end;
@@ -1779,8 +1754,8 @@ begin
   iscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, xscale);
 
   // JVAL: 3d Floors
-  sprlights := spritelights;
-  if hasExtrafloors then
+  sprlights := TRendererThings.spritelights;
+  if TRenderer3dFloors.hasExtrafloors then
   begin
     if scaledtop < 60 * FRACUNIT then
       vis.ceilingz := vis.gz + 60 * FRACUNIT
@@ -1795,7 +1770,7 @@ begin
     begin
       mid := @sectors[midn];
       if vis.gz < mid.floorheight then
-        sprlights := spritelights2;
+        sprlights := TRenderer3dFloors.spritelights2;
     end;
   end;
 
@@ -1897,7 +1872,7 @@ begin
   sec.validcount := validcount;
 
 {$IFNDEF OPENGL}
-  hasExtraFloors := hasExtraFloors or (sec.midsec >= 0);  // JVAL: 3d Floors
+  TRenderer3dFloors.hasExtraFloors := TRenderer3dFloors.hasExtraFloors or (sec.midsec >= 0);  // JVAL: 3d Floors
 {$ENDIF}
 
   lightnum := TDelphiRoutines._SHR(sec.lightlevel, LIGHTSEGSHIFT) + extralight;
@@ -1935,20 +1910,20 @@ begin
     if sectors[sec.midsec].renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
     begin
       if lightnum2 <= 0 then
-        spritelights2 := @fog_scalelight[0]
+        TRenderer3dFloors.spritelights2 := @fog_scalelight[0]
       else if lightnum2 >= LIGHTLEVELS then
-        spritelights2 := @fog_scalelight[LIGHTLEVELS - 1]
+        TRenderer3dFloors.spritelights2 := @fog_scalelight[LIGHTLEVELS - 1]
       else
-        spritelights2 := @fog_scalelight[lightnum2];
+        TRenderer3dFloors.spritelights2 := @fog_scalelight[lightnum2];
     end
     else
     begin
       if lightnum2 <= 0 then
-        spritelights2 := @scalelight[0]
+        TRenderer3dFloors.spritelights2 := @scalelight[0]
       else if lightnum2 >= LIGHTLEVELS then
-        spritelights2 := @scalelight[LIGHTLEVELS - 1]
+        TRenderer3dFloors.spritelights2 := @scalelight[LIGHTLEVELS - 1]
       else
-        spritelights2 := @scalelight[lightnum2];
+        TRenderer3dFloors.spritelights2 := @scalelight[lightnum2];
     end;
   end;
 {$ENDIF}
@@ -2014,7 +1989,7 @@ var
 begin
   // decide which patch to use
 
-  sprdef := @sprites[Ord(psp.state.sprite)];
+  sprdef := @TRendererThings.sprites[Ord(psp.state.sprite)];
 
 {$IFDEF SPEED}
   // Speed Haste still has the weapons of the tables of Doom and none of their sprites (the car
@@ -2036,14 +2011,14 @@ begin
   tx := tx - TRendererData.spriteoffset[lump];
   if viewplayer.mo <> nil then
     tx := tx - viewplayer.mo.spriteDX;
-  x1 := TEngineFixedRoutines.FixedInt(centerxfrac + centerxshift + TEngineFixedRoutines.FixedMul(tx, pspritescalep));
+  x1 := TEngineFixedRoutines.FixedInt(centerxfrac + centerxshift + TEngineFixedRoutines.FixedMul(tx, TRendererThings.pspritescalep));
 
   // off the right side
   if x1 > TRendererDraw.viewwidth then
     exit;
 
   tx := tx + TRendererData.spritewidth[lump];
-  x2 := TEngineFixedRoutines.FixedInt(centerxfrac + centerxshift + TEngineFixedRoutines.FixedMul(tx, pspritescalep)) - 1;
+  x2 := TEngineFixedRoutines.FixedInt(centerxfrac + centerxshift + TEngineFixedRoutines.FixedMul(tx, TRendererThings.pspritescalep)) - 1;
 
   // off the left side
   if x2 < 0 then
@@ -2075,17 +2050,17 @@ begin
   else
     vis.x2 := x2;
 
-  vis.scale := pspriteyscale;
+  vis.scale := TRendererThings.pspriteyscale;
 
 {$IFNDEF OPENGL}
   if flip then
   begin
-    vis.xiscale := -pspriteiscalep;
+    vis.xiscale := -TRendererThings.pspriteiscalep;
     vis.startfrac := TRendererData.spritewidth[lump] - 1;
   end
   else
   begin
-    vis.xiscale := pspriteiscalep;
+    vis.xiscale := TRendererThings.pspriteiscalep;
     vis.startfrac := 0;
   end;
 
@@ -2130,7 +2105,7 @@ begin
   begin
     // local light
 {$IFNDEF OPENGL}  // JVAL: 3d Floors
-    vis.colormap := spritelights[MAXLIGHTSCALE - 1];
+    vis.colormap := TRendererThings.spritelights[MAXLIGHTSCALE - 1];
 {$ENDIF}
 {$IFDEF OPENGL}
     lightlevel := Psubsector_t(vis.mo.subsector).sector.lightlevel + extralight shl LIGHTSEGSHIFT
@@ -2174,15 +2149,15 @@ begin
     extralight;
 
   if lightnum <= 0 then
-    spritelights := @scalelight[0]
+    TRendererThings.spritelights := @scalelight[0]
   else if lightnum >= LIGHTLEVELS then
-    spritelights := @scalelight[LIGHTLEVELS - 1]
+    TRendererThings.spritelights := @scalelight[LIGHTLEVELS - 1]
   else
-    spritelights := @scalelight[lightnum];
+    TRendererThings.spritelights := @scalelight[lightnum];
 
   // clip to screen bounds
-  mfloorclip := @screenheightarray;
-  mceilingclip := @negonearray;
+  TRendererThings.mfloorclip := @TRendererThings.screenheightarray;
+  TRendererThings.mceilingclip := @TRendererThings.negonearray;
 
   // add all active psprites
   if shiftangle < 128 then
@@ -2224,13 +2199,13 @@ var
   lowscale: fixed_t;
   silhouette: integer;
 begin
-  if spritecachepos + SizeOf(visspritecache_t) > SPRITECACHESIZESAFELIMIT then
+  if TRendererThings.spritecachepos + SizeOf(visspritecache_t) > SPRITECACHESIZESAFELIMIT then
   begin
     Result := false;
     exit;
   end;
 
-  cache := @spritecache[spritecachepos];
+  cache := @TRendererThings.spritecache[TRendererThings.spritecachepos];
   if islight then
     spr.lightcache := cache
   else
@@ -2366,7 +2341,7 @@ begin
     end;
   end;
 
-  spritecachepos := spritecachepos + SizeOf(visspritecache_t) + (cache.cachesize - 1) * SizeOf(visspritecacheitem_t);
+  TRendererThings.spritecachepos := TRendererThings.spritecachepos + SizeOf(visspritecache_t) + (cache.cachesize - 1) * SizeOf(visspritecacheitem_t);
   Result := True;
 end;
 
@@ -2441,8 +2416,8 @@ var
 begin
   spritecachepos := 0;
   maskedpreparesignal := false;
-  dolight := (uselightboost and (videomode = vm32bit) and (fixedcolormapnum <> INVERSECOLORMAP)) or
-       (uselightboostgodmode and (videomode = vm32bit) and (fixedcolormapnum = INVERSECOLORMAP));
+  dolight := (uselightboost and (TRendererHires.videomode = vm32bit) and (fixedcolormapnum <> INVERSECOLORMAP)) or
+       (uselightboostgodmode and (TRendererHires.videomode = vm32bit) and (fixedcolormapnum = INVERSECOLORMAP));
   for i := 0 to vissprite_p - 1 do
   begin
     spr := vissprites[i];
@@ -2486,8 +2461,8 @@ begin
   sx1 := spr.x1;
   sx2 := spr.x2;
   size := sx2 - sx1 + 1;
-  TDelphiRoutines.memsetsi(@clipbot[sx1], - 2, size);
-  TDelphiRoutines.memsetsi(@cliptop[sx1], - 2, size);
+  TDelphiRoutines.memsetsi(@TRendererThings.clipbot[sx1], - 2, size);
+  TDelphiRoutines.memsetsi(@TRendererThings.cliptop[sx1], - 2, size);
 
   if spr.cache <> nil then
   begin
@@ -2566,25 +2541,25 @@ begin
     begin
       // bottom sil
       for x := r1 to r2 do
-        if clipbot[x] = -2 then
-          clipbot[x] := ds.sprbottomclip[x];
+        if TRendererThings.clipbot[x] = -2 then
+          TRendererThings.clipbot[x] := ds.sprbottomclip[x];
     end
     else if silhouette = 2 then
     begin
       // top sil
       for x := r1 to r2 do
-        if cliptop[x] = -2 then
-          cliptop[x] := ds.sprtopclip[x];
+        if TRendererThings.cliptop[x] = -2 then
+          TRendererThings.cliptop[x] := ds.sprtopclip[x];
     end
     else if silhouette = 3 then
     begin
       // both
       for x := r1 to r2 do
       begin
-        if clipbot[x] = -2 then
-          clipbot[x] := ds.sprbottomclip[x];
-        if cliptop[x] = -2 then
-          cliptop[x] := ds.sprtopclip[x];
+        if TRendererThings.clipbot[x] = -2 then
+          TRendererThings.clipbot[x] := ds.sprbottomclip[x];
+        if TRendererThings.cliptop[x] = -2 then
+          TRendererThings.cliptop[x] := ds.sprtopclip[x];
       end;
     end;
   end;
@@ -2611,14 +2586,14 @@ begin
           if (mh <= 0) or ((plheightsec <> -1) and (viewz > sectors[plheightsec].floorheight)) then
           begin
             for x := sx1 to sx2 do
-              if (clipbot[x] = -2) or (h < clipbot[x]) then
-                clipbot[x] := h;
+              if (TRendererThings.clipbot[x] = -2) or (h < TRendererThings.clipbot[x]) then
+                TRendererThings.clipbot[x] := h;
           end
           else if (plheightsec <> -1) and (viewz <= sectors[plheightsec].floorheight) then
           begin
             for x := sx1 to sx2 do
-              if (cliptop[x] = -2) or (h > cliptop[x]) then
-                cliptop[x] := h;
+              if (TRendererThings.cliptop[x] = -2) or (h > TRendererThings.cliptop[x]) then
+                TRendererThings.cliptop[x] := h;
           end;
         end;
       end;
@@ -2636,14 +2611,14 @@ begin
           if (plheightsec <> -1) and (viewz >= sectors[plheightsec].ceilingheight) then
           begin
             for x := sx1 to sx2 do
-              if (clipbot[x] = -2) or (h < clipbot[x]) then
-                clipbot[x] := h;
+              if (TRendererThings.clipbot[x] = -2) or (h < TRendererThings.clipbot[x]) then
+                TRendererThings.clipbot[x] := h;
           end
           else
           begin
             for x := sx1 to sx2 do
-              if (cliptop[x] = -2) or (h > cliptop[x]) then
-                cliptop[x] := h;
+              if (TRendererThings.cliptop[x] = -2) or (h > TRendererThings.cliptop[x]) then
+                TRendererThings.cliptop[x] := h;
           end;
         end;
       end;
@@ -2658,19 +2633,19 @@ begin
   // check for unclipped columns
   for x := sx1 to sx2 do
   begin
-    if clipbot[x] = -2 then
-      clipbot[x] := fake3dbottomclip
-    else if clipbot[x] > fake3dbottomclip then
-      clipbot[x] := fake3dbottomclip;
+    if TRendererThings.clipbot[x] = -2 then
+      TRendererThings.clipbot[x] := TRendererFake3D.fake3dbottomclip
+    else if TRendererThings.clipbot[x] > TRendererFake3D.fake3dbottomclip then
+      TRendererThings.clipbot[x] := TRendererFake3D.fake3dbottomclip;
 
-    if cliptop[x] = -2 then
-      cliptop[x] := fake3dtopclip
-    else if cliptop[x] < fake3dtopclip then
-      cliptop[x] := fake3dtopclip;
+    if TRendererThings.cliptop[x] = -2 then
+      TRendererThings.cliptop[x] := TRendererFake3D.fake3dtopclip
+    else if TRendererThings.cliptop[x] < TRendererFake3D.fake3dtopclip then
+      TRendererThings.cliptop[x] := TRendererFake3D.fake3dtopclip;
   end;
 
-  mfloorclip := @clipbot;
-  mceilingclip := @cliptop;
+  TRendererThings.mfloorclip := @TRendererThings.clipbot;
+  TRendererThings.mceilingclip := @TRendererThings.cliptop;
 
   if spr.infoscale <> FRACUNIT then
   begin
@@ -2714,8 +2689,8 @@ begin
   if x2 < x1 then
     exit; // sos
   size := x2 - x1 + 1;
-  TDelphiRoutines.memsetsi(@clipbot[x1], - 2, size);
-  TDelphiRoutines.memsetsi(@cliptop[x1], - 2, size);
+  TDelphiRoutines.memsetsi(@TRendererThings.clipbot[x1], - 2, size);
+  TDelphiRoutines.memsetsi(@TRendererThings.cliptop[x1], - 2, size);
 
   if spr.lightcache <> nil then
   begin
@@ -2794,25 +2769,25 @@ begin
     begin
       // bottom sil
       for x := r1 to r2 do
-        if clipbot[x] = -2 then
-          clipbot[x] := ds.sprbottomclip[x];
+        if TRendererThings.clipbot[x] = -2 then
+          TRendererThings.clipbot[x] := ds.sprbottomclip[x];
     end
     else if silhouette = 2 then
     begin
       // top sil
       for x := r1 to r2 do
-        if cliptop[x] = -2 then
-          cliptop[x] := ds.sprtopclip[x];
+        if TRendererThings.cliptop[x] = -2 then
+          TRendererThings.cliptop[x] := ds.sprtopclip[x];
     end
     else if silhouette = 3 then
     begin
       // both
       for x := r1 to r2 do
       begin
-        if clipbot[x] = -2 then
-          clipbot[x] := ds.sprbottomclip[x];
-        if cliptop[x] = -2 then
-          cliptop[x] := ds.sprtopclip[x];
+        if TRendererThings.clipbot[x] = -2 then
+          TRendererThings.clipbot[x] := ds.sprbottomclip[x];
+        if TRendererThings.cliptop[x] = -2 then
+          TRendererThings.cliptop[x] := ds.sprtopclip[x];
       end;
     end;
   end;
@@ -2822,19 +2797,19 @@ begin
   // check for unclipped columns
   for x := x1 to x2 do
   begin
-    if clipbot[x] = -2 then
-      clipbot[x] := fake3dbottomclip
-    else if clipbot[x] > fake3dbottomclip then
-      clipbot[x] := fake3dbottomclip;
+    if TRendererThings.clipbot[x] = -2 then
+      TRendererThings.clipbot[x] := TRendererFake3D.fake3dbottomclip
+    else if TRendererThings.clipbot[x] > TRendererFake3D.fake3dbottomclip then
+      TRendererThings.clipbot[x] := TRendererFake3D.fake3dbottomclip;
 
-    if cliptop[x] = -2 then
-      cliptop[x] := fake3dtopclip
-    else if cliptop[x] < fake3dtopclip then
-      cliptop[x] := fake3dtopclip;
+    if TRendererThings.cliptop[x] = -2 then
+      TRendererThings.cliptop[x] := TRendererFake3D.fake3dtopclip
+    else if TRendererThings.cliptop[x] < TRendererFake3D.fake3dtopclip then
+      TRendererThings.cliptop[x] := TRendererFake3D.fake3dtopclip;
   end;
 
-  mfloorclip := @clipbot;
-  mceilingclip := @cliptop;
+  TRendererThings.mfloorclip := @TRendererThings.clipbot;
+  TRendererThings.mceilingclip := @TRendererThings.cliptop;
 
   R_DrawVisSpriteLight(spr, x1, x2);
 end;
@@ -2849,9 +2824,9 @@ var
   i: integer;
 begin
   TRendererDynLights.numdlitems := 0;
-  vislight_p := 0;
-  for i := 0 to vissprite_p - 1 do
-    TRendererSoftLights.R_MarkDLights(vissprites[i].mo);
+  TRendererVisLight.vislight_p := 0;
+  for i := 0 to TRendererThings.vissprite_p - 1 do
+    TRendererSoftLights.R_MarkDLights(TRendererThings.vissprites[i].mo);
   TRendererSoftLights.R_AddAdditionalLights;
 end;
 
@@ -2868,16 +2843,16 @@ var
   i: integer;
   restsprites: integer;
 begin
-  if vissprite_p > 0 then
+  if TRendererThings.vissprite_p > 0 then
   begin
     // draw all vissprites back to front
-    if (uselightboost and (videomode = vm32bit) and (fixedcolormapnum <> INVERSECOLORMAP)) or
-       (uselightboostgodmode and (videomode = vm32bit) and (fixedcolormapnum = INVERSECOLORMAP)) then
+    if (uselightboost and (TRendererHires.videomode = vm32bit) and (fixedcolormapnum <> INVERSECOLORMAP)) or
+       (uselightboostgodmode and (TRendererHires.videomode = vm32bit) and (fixedcolormapnum = INVERSECOLORMAP)) then
     begin
       // 32bit color
-      for i := 0 to vissprite_p - 1 do
+      for i := 0 to TRendererThings.vissprite_p - 1 do
       begin
-        spr := vissprites[i];
+        spr := TRendererThings.vissprites[i];
         if spr.mobjflags_ex and MF_EX_LIGHT <> 0 then
           R_DrawSpriteLight(spr);
         if spr.renderflags and VSF_VOXEL <> 0 then
@@ -2889,9 +2864,9 @@ begin
     else if TRendererDepthBuffer.depthbufferactive then
     begin
       restsprites := 0;
-      for i := vissprite_p - 1 downto 0 do
+      for i := TRendererThings.vissprite_p - 1 downto 0 do
       begin
-        spr := vissprites[i];
+        spr := TRendererThings.vissprites[i];
         if spr.renderflags and VSF_TRANSPARENCY <> 0 then
         begin
           restsprites := i + 1;
@@ -2905,7 +2880,7 @@ begin
 
       for i := 0 to restsprites - 1 do
       begin
-        spr := vissprites[i];
+        spr := TRendererThings.vissprites[i];
         if spr.renderflags and VSF_VOXEL <> 0 then
           TRendererVoxels.R_DrawVoxel(spr)
         else
@@ -2914,9 +2889,9 @@ begin
     end
     else
     begin
-      for i := 0 to vissprite_p - 1 do
+      for i := 0 to TRendererThings.vissprite_p - 1 do
       begin
-        spr := vissprites[i];
+        spr := TRendererThings.vissprites[i];
         if spr.renderflags and VSF_VOXEL <> 0 then
           TRendererVoxels.R_DrawVoxel(spr)
         else
@@ -3077,4 +3052,3 @@ begin
 end;
 
 end.
-

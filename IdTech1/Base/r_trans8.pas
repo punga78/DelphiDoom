@@ -553,7 +553,7 @@ var
   LPal: PLongWordArray;
   LChanged: integer;
 begin
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
     exit;
 
 {$IFDEF DOOM_OR_STRIFE}

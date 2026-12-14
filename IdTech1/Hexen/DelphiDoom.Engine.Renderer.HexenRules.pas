@@ -113,8 +113,8 @@ begin
   SetLength(Result, LCount + 2);
   for LIndex := 0 to LCount - 1 do
     Result[LIndex] := animatedtextureslist[LIndex];
-  Result[LCount] := skytexture;
-  Result[LCount + 1] := Sky2Texture;
+  Result[LCount] := TRendererSky.skytexture;
+  Result[LCount + 1] := TRendererSky.Sky2Texture;
 end;
 
 procedure THexenRendererRules.InitFuzzTable;

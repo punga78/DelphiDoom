@@ -348,7 +348,7 @@ var
   LStex: PGLTexture;
 begin
   TGlTextureRoutines.gld_ResetLastTexture;
-  LStex := TGlTextureRoutines.gld_RegisterTexture(skytexture, false);
+  LStex := TGlTextureRoutines.gld_RegisterTexture(TRendererSky.skytexture, false);
   TGlTextureRoutines.gld_BindTexture(LStex);
   if AUp then
     glCallList(fSkyListUpper);

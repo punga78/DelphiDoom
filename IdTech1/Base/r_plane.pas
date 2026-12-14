@@ -69,37 +69,9 @@ type
 //
 {$ENDIF}
 
-{$IFNDEF OPENGL}
-
-{$ENDIF}
-
-{$IFNDEF OPENGL}
-var
-//
-// Clip values are the solid pixel bounding the range.
-//  floorclip starts out SCREENHEIGHT
-//  ceilingclip starts out -1
-//
-  floorclip: packed array[0..MAXWIDTH - 1] of smallint;
-  ceilingclip: packed array[0..MAXWIDTH - 1] of smallint;
-{$ENDIF}
-
-var
-  floorplane: Pvisplane_t;
-  ceilingplane: Pvisplane_t;
-
 //
 // opening
 //
-{$IFNDEF OPENGL}
-var
-  openings: PSmallIntArray = nil;
-  lastopening: integer;
-
-  yslope: array[0..MAXHEIGHT - 1] of fixed_t;
-  slyslope: array[0..MAXHEIGHT - 1] of fixed_t; // JVAL: 20200430 - For slope lightmap
-  distscale: array[0..MAXWIDTH - 1] of fixed_t;
-{$ENDIF}
 
 // JVAL: 3d Floors -> moved to interface
 // Here comes the obnoxious "visplane".
@@ -113,63 +85,19 @@ const
 // Now maximum visplanes are 64K (originally 128)
   MAXVISPLANES = $10000;
 
-var
-  visplanes: array[0..MAXVISPLANES - 1] of visplane_t;
-  lastvisplane: integer;
-
 {$IF DEFINED(HERETIC)}
 {$IFNDEF OPENGL}
 // JVAL: Slopes - Move to interface
-var
 
-//
-// texture mapping
-//
-  planezlight: PBytePArray;
-  planeheight: fixed_t;
-  planeheightz: fixed_t;
-
-// Speed up check
-  checkfake3dspanpresent: Boolean;
 {$ENDIF}
 {$ELSEIF DEFINED(HEXEN)}
 // JVAL: Slopes - Move to interface
-var
-  // JVAL: for scrolling textures
-  ds_xoffset: fixed_t;    // JVAL SOS
-  ds_yoffset: fixed_t;
 
-{$IFNDEF OPENGL}
-//
-// texture mapping
-//
-  planezlight: PBytePArray;
-  planeheight: fixed_t;
-  planeheightz: fixed_t;
-
-// Speed up check
-  checkfake3dspanpresent: Boolean;
-{$ENDIF}
 {$ELSE}
 {$IFNDEF OPENGL}
 // JVAL: Slopes - Move to interface
-var
-  xoffs, yoffs: fixed_t;
 
-//
-// texture mapping
-//
-  planezlight: PBytePArray;
-  planeheight: fixed_t;
-  planeheightz: fixed_t;
-
-// Speed up check
-  checkfake3dspanpresent: Boolean;
 {$ENDIF}
-{$ENDIF}
-
-{$IFNDEF OPENGL}
-
 {$ENDIF}
 
 {$IFDEF DOOM}
@@ -184,6 +112,74 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererPlane = class sealed
+  public
+    class var
+{$IFNDEF OPENGL}
+      //
+      // Clip values are the solid pixel bounding the range.
+      //  floorclip starts out SCREENHEIGHT
+      //  ceilingclip starts out -1
+      //
+      floorclip: packed array[0..MAXWIDTH - 1] of smallint;
+      ceilingclip: packed array[0..MAXWIDTH - 1] of smallint;
+{$ENDIF}
+      floorplane: Pvisplane_t;
+      ceilingplane: Pvisplane_t;
+{$IFNDEF OPENGL}
+      openings: PSmallIntArray;
+      lastopening: integer;
+      yslope: array[0..MAXHEIGHT - 1] of fixed_t;
+      slyslope: array[0..MAXHEIGHT - 1] of fixed_t; // JVAL: 20200430 - For slope lightmap
+      distscale: array[0..MAXWIDTH - 1] of fixed_t;
+{$ENDIF}
+      visplanes: array[0..MAXVISPLANES - 1] of visplane_t;
+      lastvisplane: integer;
+{$IF DEFINED(HERETIC)}
+{$IFNDEF OPENGL}
+      //
+      // texture mapping
+      //
+      planezlight: PBytePArray;
+      planeheight: fixed_t;
+      planeheightz: fixed_t;
+      // Speed up check
+      checkfake3dspanpresent: Boolean;
+{$ENDIF}
+{$ENDIF}
+{$IF DEFINED(HERETIC)}
+{$ELSEIF DEFINED(HEXEN)}
+      // JVAL: for scrolling textures
+      ds_xoffset: fixed_t;    // JVAL SOS
+      ds_yoffset: fixed_t;
+{$ENDIF}
+{$IF DEFINED(HERETIC)}
+{$ELSEIF DEFINED(HEXEN)}
+{$IFNDEF OPENGL}
+      //
+      // texture mapping
+      //
+      planezlight: PBytePArray;
+      planeheight: fixed_t;
+      planeheightz: fixed_t;
+      // Speed up check
+      checkfake3dspanpresent: Boolean;
+{$ENDIF}
+{$ENDIF}
+{$IF DEFINED(HERETIC)}
+{$ELSEIF DEFINED(HEXEN)}
+{$ELSE}
+{$IFNDEF OPENGL}
+      xoffs, yoffs: fixed_t;
+      //
+      // texture mapping
+      //
+      planezlight: PBytePArray;
+      planeheight: fixed_t;
+      planeheightz: fixed_t;
+      // Speed up check
+      checkfake3dspanpresent: Boolean;
+{$ENDIF}
+{$ENDIF}
   public
     //==============================================================================
     //
@@ -267,7 +263,6 @@ type
 {$ENDIF}
   end;
 
-
 implementation
 
 uses
@@ -327,19 +322,10 @@ uses
 // spanstart holds the start of a plane span
 // initialized to 0 at start
 //
-{$IFNDEF OPENGL}
-var
-  spanstart: array[0..MAXHEIGHT - 1] of integer;
-  cachedheight: array[0..MAXHEIGHT - 1] of fixed_t;
-  cacheddistance: array[0..MAXHEIGHT -1] of fixed_t;
-  cachedxstep: array[0..MAXHEIGHT - 1] of fixed_t;
-  cachedystep: array[0..MAXHEIGHT - 1] of fixed_t;
-{$ENDIF}
 
 const
   VISPLANEHASHSIZE = MAXVISPLANES;
   VISPLANEHASHOVER = 16;
-
 
 type
   /// <summary>
@@ -347,6 +333,15 @@ type
   ///   (issue #247, wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererPlaneLocal = class sealed
+  public
+    class var
+{$IFNDEF OPENGL}
+      spanstart: array[0..MAXHEIGHT - 1] of integer;
+      cachedheight: array[0..MAXHEIGHT - 1] of fixed_t;
+      cacheddistance: array[0..MAXHEIGHT -1] of fixed_t;
+      cachedxstep: array[0..MAXHEIGHT - 1] of fixed_t;
+      cachedystep: array[0..MAXHEIGHT - 1] of fixed_t;
+{$ENDIF}
   public
     class function R_NewVisPlane: Pvisplane_t; static;
     class function R_VisplaneHash(height: fixed_t; picnum: integer; lightlevel: integer;
@@ -409,50 +404,50 @@ begin
   if y = centery then
     exit;
 
-  if checkfake3dspanpresent then
-    if not fake3dspanpresent[y] then
+  if TRendererPlane.checkfake3dspanpresent then
+    if not TRendererFake3D.fake3dspanpresent[y] then
       Exit;
 
-  if planeheight <> cachedheight[y] then
+  if TRendererPlane.planeheight <> TRendererPlaneLocal.cachedheight[y] then
   begin
-    cachedheight[y] := planeheight;
-    cacheddistance[y] := TEngineFixedRoutines.FixedMul(planeheight, yslope[y]);
-    distance := cacheddistance[y];
+    TRendererPlaneLocal.cachedheight[y] := TRendererPlane.planeheight;
+    TRendererPlaneLocal.cacheddistance[y] := TEngineFixedRoutines.FixedMul(TRendererPlane.planeheight, TRendererPlane.yslope[y]);
+    distance := TRendererPlaneLocal.cacheddistance[y];
 {$IFDEF CPUX86}
-    slope := (planeheight / abs(centery - y)) * planerelativeaspect;
+    slope := (TRendererPlane.planeheight / abs(centery - y)) * planerelativeaspect;
     ds_xstep := round(dviewsin * slope);
     ds_ystep := round(dviewcos * slope);
 {$ELSE}
     // the same numbers as the 32 bit FPU (issue #40)
-    TRendererX87.PlaneSteps(planeheight, abs(centery - y), planerelativeaspect, dviewsin, dviewcos,
+    TRendererX87.PlaneSteps(TRendererPlane.planeheight, abs(centery - y), planerelativeaspect, dviewsin, dviewcos,
       ds_xstep, ds_ystep);
 {$ENDIF}
 
-    cachedxstep[y] := ds_xstep;
-    cachedystep[y] := ds_ystep;
+    TRendererPlaneLocal.cachedxstep[y] := ds_xstep;
+    TRendererPlaneLocal.cachedystep[y] := ds_ystep;
   end
   else
   begin
-    distance := cacheddistance[y];
-    ds_xstep := cachedxstep[y];
-    ds_ystep := cachedystep[y];
+    distance := TRendererPlaneLocal.cacheddistance[y];
+    ds_xstep := TRendererPlaneLocal.cachedxstep[y];
+    ds_ystep := TRendererPlaneLocal.cachedystep[y];
   end;
 
 {$IF DEFINED(HERETIC)}
   ds_xfrac :=  viewx + TEngineFixedRoutines.FixedMul(viewcos, distance) + (x1 - centerx) * ds_xstep;
   ds_yfrac := -viewy - TEngineFixedRoutines.FixedMul(viewsin, distance) + (x1 - centerx) * ds_ystep;
 {$ELSEIF DEFINED(HEXEN)}
-  ds_xfrac :=  viewx + TEngineFixedRoutines.FixedMul(viewcos, distance) + ds_xoffset + (x1 - centerx) * ds_xstep;
-  ds_yfrac := -viewy - TEngineFixedRoutines.FixedMul(viewsin, distance) + ds_yoffset + (x1 - centerx) * ds_ystep;
+  ds_xfrac :=  viewx + TEngineFixedRoutines.FixedMul(viewcos, distance) + TRendererPlane.ds_xoffset + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -viewy - TEngineFixedRoutines.FixedMul(viewsin, distance) + TRendererPlane.ds_yoffset + (x1 - centerx) * ds_ystep;
 {$ELSE}
-  ds_xfrac :=  viewx + xoffs + TEngineFixedRoutines.FixedMul(viewcos, distance) + (x1 - centerx) * ds_xstep;
-  ds_yfrac := -viewy + yoffs - TEngineFixedRoutines.FixedMul(viewsin, distance) + (x1 - centerx) * ds_ystep;
+  ds_xfrac :=  viewx + TRendererPlane.xoffs + TEngineFixedRoutines.FixedMul(viewcos, distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -viewy + TRendererPlane.yoffs - TEngineFixedRoutines.FixedMul(viewsin, distance) + (x1 - centerx) * ds_ystep;
 {$ENDIF}
 
   if fixedcolormap <> nil then
   begin
     TRendererSpanDrawers.ds_colormap := fixedcolormap;
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
     begin
       if fixedcolormapnum = INVERSECOLORMAP then
         TRendererSpan32Drawers.ds_lightlevel := -1  // Negative value -> Use colormaps
@@ -467,8 +462,8 @@ begin
     if index >= MAXLIGHTZ then
       index := MAXLIGHTZ - 1;
 
-    TRendererSpanDrawers.ds_colormap := planezlight[index];
-    if videomode = vm32bit then
+    TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
+    if TRendererHires.videomode = vm32bit then
     begin
       if not forcecolormaps then
       begin
@@ -493,9 +488,9 @@ begin
   if TRendererDepthBuffer.depthbufferactive then
   begin
 {$IFDEF CPUX86}
-    TRendererDepthBuffer.db_distance := Round(FRACUNIT / (planeheight / abs(centery - y)) * FRACUNIT);
+    TRendererDepthBuffer.db_distance := Round(FRACUNIT / (TRendererPlane.planeheight / abs(centery - y)) * FRACUNIT);
 {$ELSE}
-    TRendererDepthBuffer.db_distance := TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(centery - y));
+    TRendererDepthBuffer.db_distance := TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, abs(centery - y));
 {$ENDIF}
     TRendererDepthBuffer.spandepthbufferproc();
   end;
@@ -529,11 +524,11 @@ begin
   if y = centery then
     exit;
 
-  if checkfake3dspanpresent then
-    if not fake3dspanpresent[y] then
+  if TRendererPlane.checkfake3dspanpresent then
+    if not TRendererFake3D.fake3dspanpresent[y] then
       Exit;
 
-  distance := TEngineFixedRoutines.FixedMul(planeheight, yslope[y]);
+  distance := TEngineFixedRoutines.FixedMul(TRendererPlane.planeheight, TRendererPlane.yslope[y]);
 
   if y < centery then
     dy := centery - y
@@ -541,7 +536,7 @@ begin
     dy := y - centery;
 
 {$IFDEF CPUX86}
-  slope := (planeheight / dy) * planerelativeaspect;
+  slope := (TRendererPlane.planeheight / dy) * planerelativeaspect;
 
   pviewsin := TRendererSpanDrawers.ds_viewsine;
   pviewcos := TRendererSpanDrawers.ds_viewcosine;
@@ -553,35 +548,35 @@ begin
   ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + round(pviewcos * distance) + (x1 - centerx) * ds_xstep;
   ds_yfrac := -TRendererSpanDrawers.ds_tviewy - round(pviewsin * distance) + (x1 - centerx) * ds_ystep;
 {$ELSEIF DEFINED(HEXEN)}
-  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + round(pviewcos * distance) + ds_xoffset + (x1 - centerx) * ds_xstep;
-  ds_yfrac := -TRendererSpanDrawers.ds_tviewy - round(pviewsin * distance) + ds_yoffset + (x1 - centerx) * ds_ystep;
+  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + round(pviewcos * distance) + TRendererPlane.ds_xoffset + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -TRendererSpanDrawers.ds_tviewy - round(pviewsin * distance) + TRendererPlane.ds_yoffset + (x1 - centerx) * ds_ystep;
 {$ELSE}
-  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + xoffs + round(pviewcos * distance) + (x1 - centerx) * ds_xstep;
-  ds_yfrac := -TRendererSpanDrawers.ds_tviewy + yoffs - round(pviewsin * distance) + (x1 - centerx) * ds_ystep;
+  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + TRendererPlane.xoffs + round(pviewcos * distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -TRendererSpanDrawers.ds_tviewy + TRendererPlane.yoffs - round(pviewsin * distance) + (x1 - centerx) * ds_ystep;
 {$ENDIF}
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40); dy is a whole number of rows
   pviewsin := TRendererSpanDrawers.ds_viewsine;
   pviewcos := TRendererSpanDrawers.ds_viewcosine;
-  TRendererX87.PlaneSteps(planeheight, abs(centery - y), planerelativeaspect, pviewsin, pviewcos,
+  TRendererX87.PlaneSteps(TRendererPlane.planeheight, abs(centery - y), planerelativeaspect, pviewsin, pviewcos,
     ds_xstep, ds_ystep);
 
 {$IF DEFINED(HERETIC)}
   ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + TX87Double.RoundProduct(pviewcos, distance) + (x1 - centerx) * ds_xstep;
   ds_yfrac := -TRendererSpanDrawers.ds_tviewy - TX87Double.RoundProduct(pviewsin, distance) + (x1 - centerx) * ds_ystep;
 {$ELSEIF DEFINED(HEXEN)}
-  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + TX87Double.RoundProduct(pviewcos, distance) + ds_xoffset + (x1 - centerx) * ds_xstep;
-  ds_yfrac := -TRendererSpanDrawers.ds_tviewy - TX87Double.RoundProduct(pviewsin, distance) + ds_yoffset + (x1 - centerx) * ds_ystep;
+  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + TX87Double.RoundProduct(pviewcos, distance) + TRendererPlane.ds_xoffset + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -TRendererSpanDrawers.ds_tviewy - TX87Double.RoundProduct(pviewsin, distance) + TRendererPlane.ds_yoffset + (x1 - centerx) * ds_ystep;
 {$ELSE}
-  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + xoffs + TX87Double.RoundProduct(pviewcos, distance) + (x1 - centerx) * ds_xstep;
-  ds_yfrac := -TRendererSpanDrawers.ds_tviewy + yoffs - TX87Double.RoundProduct(pviewsin, distance) + (x1 - centerx) * ds_ystep;
+  ds_xfrac :=  TRendererSpanDrawers.ds_tviewx + TRendererPlane.xoffs + TX87Double.RoundProduct(pviewcos, distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -TRendererSpanDrawers.ds_tviewy + TRendererPlane.yoffs - TX87Double.RoundProduct(pviewsin, distance) + (x1 - centerx) * ds_ystep;
 {$ENDIF}
 {$ENDIF}
 
   if fixedcolormap <> nil then
   begin
     TRendererSpanDrawers.ds_colormap := fixedcolormap;
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
     begin
       if fixedcolormapnum = INVERSECOLORMAP then
         TRendererSpan32Drawers.ds_lightlevel := -1  // Negative value -> Use colormaps
@@ -596,8 +591,8 @@ begin
     if index >= MAXLIGHTZ then
       index := MAXLIGHTZ - 1;
 
-    TRendererSpanDrawers.ds_colormap := planezlight[index];
-    if videomode = vm32bit then
+    TRendererSpanDrawers.ds_colormap := TRendererPlane.planezlight[index];
+    if TRendererHires.videomode = vm32bit then
     begin
       if not forcecolormaps then
       begin
@@ -622,9 +617,9 @@ begin
   if TRendererDepthBuffer.depthbufferactive then
   begin
 {$IFDEF CPUX86}
-    TRendererDepthBuffer.db_distance := Round(FRACUNIT / (planeheight / abs(centery - y)) * FRACUNIT);
+    TRendererDepthBuffer.db_distance := Round(FRACUNIT / (TRendererPlane.planeheight / abs(centery - y)) * FRACUNIT);
 {$ELSE}
-    TRendererDepthBuffer.db_distance := TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(centery - y));
+    TRendererDepthBuffer.db_distance := TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, abs(centery - y));
 {$ENDIF}
     TRendererDepthBuffer.spandepthbufferproc();
   end;
@@ -678,15 +673,15 @@ begin
 
   lastvisplane := 0;
 {$IFNDEF OPENGL}
-  lastvisplane3d := 0;  // JVAL: 3d Floors
-  lastvisslope := 0;    // JVAL: Slopes
+  TRenderer3dFloors.lastvisplane3d := 0;  // JVAL: 3d Floors
+  TRendererSlopes.lastvisslope := 0;    // JVAL: Slopes
   lastopening := 0;
 
   //https://www.doomworld.com/vb/source-ports/85967-reasonable-static-limit-for-maxopenings/
   openings := Z_Realloc(openings, SCREENWIDTH * SCREENHEIGHT * SizeOf(smallint), PU_STATIC, nil);
 
   // texture calculation
-  TDelphiRoutines.ZeroMemory(@cachedheight, SizeOf(cachedheight));
+  TDelphiRoutines.ZeroMemory(@TRendererPlaneLocal.cachedheight, SizeOf(TRendererPlaneLocal.cachedheight));
 {$ENDIF}  // JVAL: 3d Floors
 end;
 
@@ -726,21 +721,21 @@ end;
 //==============================================================================
 class function TRendererPlaneLocal.R_NewVisPlane: Pvisplane_t;
 begin
-  if lastvisplane > maxvisplane then
+  if TRendererPlane.lastvisplane > maxvisplane then
   begin
 {$IFNDEF OPENGL}
-    visplanes[lastvisplane].top := Pvisindex_tArray(
+    TRendererPlane.visplanes[TRendererPlane.lastvisplane].top := Pvisindex_tArray(
       Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
-    visplanes[lastvisplane].bottom := Pvisindex_tArray(
+    TRendererPlane.visplanes[TRendererPlane.lastvisplane].bottom := Pvisindex_tArray(
       Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     // Clear visplane
-    TDelphiRoutines.memset(@visplanes[lastvisplane].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
-    TDelphiRoutines.memset(@visplanes[lastvisplane].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
+    TDelphiRoutines.memset(@TRendererPlane.visplanes[TRendererPlane.lastvisplane].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
+    TDelphiRoutines.memset(@TRendererPlane.visplanes[TRendererPlane.lastvisplane].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
 {$ENDIF}
-    maxvisplane := lastvisplane;
+    maxvisplane := TRendererPlane.lastvisplane;
   end;
 
-  result := @visplanes[lastvisplane];
+  result := @TRendererPlane.visplanes[TRendererPlane.lastvisplane];
 {$IFDEF DOOM}
 {$IFDEF DEBUG}
 {$IFNDEF OPENGL}
@@ -751,7 +746,7 @@ begin
 {$ENDIF}
 
 {$ENDIF}
-  inc(lastvisplane);
+  inc(TRendererPlane.lastvisplane);
 end;
 
 //==============================================================================
@@ -826,16 +821,16 @@ var
   p: LongWord;
 begin
 {$IF DEFINED(DOOM)}
-  if (picnum = skyflatnum) or (picnum and PL_SKYFLAT <> 0) then
+  if (picnum = TRendererSky.skyflatnum) or (picnum and PL_SKYFLAT <> 0) then
 {$ELSEIF DEFINED(HEXEN)}
   if special < 150 then
   begin // Don't let low specials affect search
     special := 0;
   end;
 
-  if picnum = skyflatnum then
+  if picnum = TRendererSky.skyflatnum then
 {$ELSE}
-  if picnum = skyflatnum then
+  if picnum = TRendererSky.skyflatnum then
 {$ENDIF}
   begin
     if floor_or_ceiling then
@@ -1138,7 +1133,7 @@ begin
   begin
   // JVAL 9/7/05
     if t1 < TRendererDraw.viewheight then
-      func(t1, spanstart[t1], x1)
+      func(t1, TRendererPlaneLocal.spanstart[t1], x1)
     else
       Break;
     inc(t1);
@@ -1147,7 +1142,7 @@ begin
   begin
   // JVAL 9/7/05
     if LongWord(b1) < LongWord(TRendererDraw.viewheight) then
-      func(b1, spanstart[b1], x1)
+      func(b1, TRendererPlaneLocal.spanstart[b1], x1)
     else
       Break;
     dec(b1);
@@ -1159,7 +1154,7 @@ begin
   begin
   // JVAL 9/7/05
     if t2 < TRendererDraw.viewheight then
-      spanstart[t2] := x
+      TRendererPlaneLocal.spanstart[t2] := x
     else
       Break;
     inc(t2);
@@ -1168,7 +1163,7 @@ begin
   begin
   // JVAL 9/7/05
     if LongWord(b2) < LongWord(TRendererDraw.viewheight) then
-      spanstart[b2] := x
+      TRendererPlaneLocal.spanstart[b2] := x
     else
       Break;
     dec(b2);
@@ -1279,7 +1274,7 @@ var
   i: integer;
   pl: Pvisplane_t;
 begin
-  checkfake3dspanpresent := usefake3d and zaxisshift and (fake3dspanpresent <> nil);
+  checkfake3dspanpresent := usefake3d and zaxisshift and (TRendererFake3D.fake3dspanpresent <> nil);
   for i := 0 to lastvisplane - 1 do
   begin
     pl := @visplanes[i];
@@ -1324,13 +1319,13 @@ begin
   // sky flat
 {$IFDEF DOOM}
   customskyflat := pl.picnum and PL_SKYFLAT <> 0;
-  if (pl.picnum = skyflatnum) or customskyflat then
+  if (pl.picnum = TRendererSky.skyflatnum) or customskyflat then
 {$ELSE}
-  if pl.picnum = skyflatnum then
+  if pl.picnum = TRendererSky.skyflatnum then
 {$ENDIF}
   begin
 {$IFDEF HEXEN}
-    if videomode = vm8bit then
+    if TRendererHires.videomode = vm8bit then
       TRendererColumnDrawers.dc_iscale := (FRACUNIT * 200 * 61 div 50) div TRendererDraw.viewheight
     else
       TRendererColumnDrawers.dc_iscale := (FRACUNIT * 256 * 61 div 50) div TRendererDraw.viewheight;
@@ -1339,7 +1334,7 @@ begin
 {$ENDIF}
 
 {$IFDEF HEXEN}
-    TRendererColumnDrawers.dc_texturemid := skytexturemid;
+    TRendererColumnDrawers.dc_texturemid := TRendererSky.skytexturemid;
 {$ELSE}
     if zaxisshift and (viewangleoffset = 0) then
       TRendererColumnDrawers.dc_iscale := FRACUNIT * 93 div TRendererDraw.viewheight // JVAL adjust z axis shift also
@@ -1348,10 +1343,10 @@ begin
 {$ENDIF}
 
 {$IF DEFINED(HERETIC)}
-    TRendererColumnDrawers.dc_texturemid := skytexturemid;
+    TRendererColumnDrawers.dc_texturemid := TRendererSky.skytexturemid;
     if optimizedcolumnrendering then
     begin
-      if videomode = vm32bit then
+      if TRendererHires.videomode = vm32bit then
       begin
         for x := pl.minx to pl.maxx do
         begin
@@ -1374,7 +1369,7 @@ begin
                 TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod;
               end;
               TRendererColumnDrawers.dc_x := x;
-              TRendererCacheWalls.R_ReadDC32Cache(skytexture, angle);
+              TRendererCacheWalls.R_ReadDC32Cache(TRendererSky.skytexture, angle);
             // JVAL
             //  Store columns to buffer
               TRendererBatchSky.R_StoreSkyColumn32;
@@ -1396,7 +1391,7 @@ begin
             begin
               angle := (viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
               TRendererColumnDrawers.dc_x := x;
-              TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(skytexture, angle);
+              TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(TRendererSky.skytexture, angle);
               // JVAL
               //  Store columns to buffer
               TRendererBatchSky.R_StoreSkyColumn8;
@@ -1409,16 +1404,16 @@ begin
     else
     begin
 {$ELSEIF DEFINED(HEXEN)}
-    if DoubleSky then
+    if TRendererSky.DoubleSky then
     begin // Render 2 layers, sky 1 in front
       TRendererFixedColumns.R_DisableFixedColumn;
-      offset := Sky1ColumnOffset * 64;
-      offset2 := Sky2ColumnOffset * 64;
+      offset := TRendererSky.Sky1ColumnOffset * 64;
+      offset2 := TRendererSky.Sky2ColumnOffset * 64;
 {$ELSEIF DEFINED(STRIFE)}
-    TRendererColumnDrawers.dc_texturemid := skytexturemid;
+    TRendererColumnDrawers.dc_texturemid := TRendererSky.skytexturemid;
     if optimizedcolumnrendering then
     begin
-      if videomode = vm32bit then
+      if TRendererHires.videomode = vm32bit then
       begin
         for x := pl.minx to pl.maxx do
         begin
@@ -1441,7 +1436,7 @@ begin
                 TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod;
               end;
               TRendererColumnDrawers.dc_x := x;
-              TRendererCacheWalls.R_ReadDC32Cache(skytexture, angle);
+              TRendererCacheWalls.R_ReadDC32Cache(TRendererSky.skytexture, angle);
               // JVAL
               //  Store columns to buffer
               TRendererBatchSky.R_StoreSkyColumn32;
@@ -1463,7 +1458,7 @@ begin
             begin
               angle := (viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
               TRendererColumnDrawers.dc_x := x;
-              TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(skytexture, angle);
+              TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(TRendererSky.skytexture, angle);
               // JVAL
               //  Store columns to buffer
               TRendererBatchSky.R_StoreSkyColumn8;
@@ -1494,21 +1489,21 @@ begin
       deltaangle := s.textureoffset;
 
       // Vertical offset allows careful sky positioning.
-      TRendererColumnDrawers.dc_texturemid := skytexturemid + s.rowoffset;// - 28 * FRACUNIT;
+      TRendererColumnDrawers.dc_texturemid := TRendererSky.skytexturemid + s.rowoffset;// - 28 * FRACUNIT;
 
       flip := l.special = 271;
     end
     else
     begin
-      skytexture1 := skytexture;
-      TRendererColumnDrawers.dc_texturemid := skytexturemid;
+      skytexture1 := TRendererSky.skytexture;
+      TRendererColumnDrawers.dc_texturemid := TRendererSky.skytexturemid;
       deltaangle := 0;
       flip := false;
     end;
 
     if optimizedcolumnrendering then
     begin
-      if videomode = vm32bit then
+      if TRendererHires.videomode = vm32bit then
       begin
         for x := pl.minx to pl.maxx do
         begin
@@ -1581,9 +1576,6 @@ begin
         if TRendererColumnDrawers.dc_yl < TRendererDraw.viewheight then
         begin
           TRendererColumnDrawers.dc_yh := pl.bottom[x];
-{$IFNDEF HEXEN}
-
-{$ENDIF}
           if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
           begin
 {$IF DEFINED(DOOM)}
@@ -1597,16 +1589,16 @@ begin
             TRendererColumnDrawers.dc_texturemod := 0;
             TRendererColumnDrawers.dc_mod := 0;
             TRendererColumnDrawers.dc_x := x;
-            TRendererData.R_GetDCs(SkyTexture, angle);
-            if videomode = vm32bit then
+            TRendererData.R_GetDCs(TRendererSky.SkyTexture, angle);
+            if TRendererHires.videomode = vm32bit then
 {$ELSE}
             angle := (viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
             if detaillevel <= DL_NORMAL then
 {$ENDIF}
             begin
 {$IFDEF HEXEN}
-              sksize := dc_columnsize;
-              TDelphiRoutines.memcpy(@tempsource, dc_source32, (dc_columnsize + 1) * 4)
+              sksize := TRendererCacheWalls.dc_columnsize;
+              TDelphiRoutines.memcpy(@tempsource, dc_source32, (TRendererCacheWalls.dc_columnsize + 1) * 4)
 {$ELSE}
               TRendererColumnDrawers.dc_texturemod := 0;
               TRendererColumnDrawers.dc_mod := 0;
@@ -1635,7 +1627,7 @@ begin
             end;
             TRendererColumnDrawers.dc_x := x;
 {$IF DEFINED(HERETIC)}
-            TRendererData.R_GetDCs(skytexture, angle);
+            TRendererData.R_GetDCs(TRendererSky.skytexture, angle);
             // Sky is allways drawn full bright,
             //  i.e. colormaps[0] is used.
             //  Because of this hack, sky is not affected
@@ -1643,9 +1635,9 @@ begin
             // JVAL
             //  call skycolfunc(), not colfunc(), does not use colormaps!
 {$ELSEIF DEFINED(HEXEN)}
-            TRendererData.R_GetDCs(Sky2Texture, angle);
+            TRendererData.R_GetDCs(TRendererSky.Sky2Texture, angle);
 
-            if videomode = vm32bit then
+            if TRendererHires.videomode = vm32bit then
             begin
               destl := @tempsource[0];
               for k := 0 to sksize do
@@ -1669,7 +1661,7 @@ begin
             end;
 
 {$ELSEIF DEFINED(STRIFE)}
-            TRendererData.R_GetDCs(skytexture, angle);
+            TRendererData.R_GetDCs(TRendererSky.skytexture, angle);
             // Sky is always drawn full bright,
             //  i.e. colormaps[0] is used.
             //  Because of this hack, sky is not affected
@@ -1698,13 +1690,13 @@ begin
 
     if pl.special = 200 then
     begin
-      offset := Sky2ColumnOffset * 64;
-      skytex := Sky2Texture;
+      offset := TRendererSky.Sky2ColumnOffset * 64;
+      skytex := TRendererSky.Sky2Texture;
     end
     else
     begin
-      offset := Sky1ColumnOffset * 64;
-      skytex := SkyTexture;
+      offset := TRendererSky.Sky1ColumnOffset * 64;
+      skytex := TRendererSky.SkyTexture;
     end;
 
     for x := pl.minx to pl.maxx do
@@ -1859,4 +1851,3 @@ end;
 {$ENDIF}
 
 end.
-

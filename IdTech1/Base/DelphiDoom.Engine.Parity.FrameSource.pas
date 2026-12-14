@@ -57,7 +57,7 @@ begin
   Result := False;
   APaletteHash := 0;
   ALayout := Default(TParityFrameLayout);
-  if videomode = vm8bit then
+  if TRendererHires.videomode = vm8bit then
   begin
     if not Assigned(screens[SCN_FG]) then
       Exit;

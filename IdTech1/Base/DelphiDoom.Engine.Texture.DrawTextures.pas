@@ -173,14 +173,14 @@ begin
 {$ELSE}SCREENWIDTH
 {$ENDIF};
 
-  if (pal_color = 0) and (usegamma = 0) then
+  if (TRendererHires.pal_color = 0) and (usegamma = 0) then
     LColor := 0
   else
   begin
     LGamma := @gammatable[usegamma]; // To Adjust gamma
-    LRed := pal_color;
-    LGreen := pal_color shr 8;
-    LBlue := pal_color shr 16;
+    LRed := TRendererHires.pal_color;
+    LGreen := TRendererHires.pal_color shr 8;
+    LBlue := TRendererHires.pal_color shr 16;
     LColor := LGamma[LRed] + LGamma[LGreen] shl 8 + LGamma[LBlue] shl 16;
   end;
 
