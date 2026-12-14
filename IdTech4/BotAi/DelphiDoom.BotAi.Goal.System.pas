@@ -175,7 +175,7 @@ begin
   for LIndex := 0 to AConfig.Count - 1 do
   begin
     LInfo := AConfig.Info(LIndex);
-    LName := BotFieldText(LInfo.ClassName);
+    LName := TBotWeaponTypesRoutines.BotFieldText(LInfo.ClassName);
     Result[LIndex] := AWeights.FindFuzzyWeight(LName);
     if Result[LIndex] < 0 then
       FImport.LogWrite('item info ' + TBotCFormat.Int(LIndex) + ' "' + LName + '" has no fuzzy weight'#13#10);
@@ -372,7 +372,7 @@ begin
     begin
       // strncpy(name, name, size - 1); name[size - 1] = 0
       LInfo := FContext.ItemConfig.Info(LItem.ItemInfo);
-      Result := Copy(BotFieldText(LInfo.Name), 1, ASize - 1);
+      Result := Copy(TBotWeaponTypesRoutines.BotFieldText(LInfo.Name), 1, ASize - 1);
       Exit;
     end;
     LCurrent := LItem.Next;
@@ -545,7 +545,7 @@ begin
     if (LItem.Flags and IFL_NOTBOT) <> 0 then
       Continue;
     LInfo := FContext.ItemConfig.Info(LItem.ItemInfo);
-    if TBotChatText.SameTextAscii(AName, BotFieldText(LInfo.Name)) then
+    if TBotChatText.SameTextAscii(AName, TBotWeaponTypesRoutines.BotFieldText(LInfo.Name)) then
     begin
       AGoal.AreaNum := LItem.GoalAreaNum;
       AGoal.Origin := LItem.GoalOrigin;

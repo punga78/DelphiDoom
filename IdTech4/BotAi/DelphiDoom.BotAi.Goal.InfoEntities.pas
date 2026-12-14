@@ -29,6 +29,7 @@ type
     FImport: IBotImport;
     FLocations: TList<TBotMapLocation>;
     FCampSpots: TList<TBotCampSpot>;
+    class procedure SetBoxGoal(var AGoal: TBotGoal); static;
   public
     constructor Create(const AImport: IBotImport);
     destructor Destroy; override;
@@ -57,7 +58,7 @@ const
   MAX_EPAIRKEY = 128;
 
 // the mins and maxs of the goals of a location and of a camp spot: {-8, -8, -8}, {8, 8, 8}
-procedure SetBoxGoal(var AGoal: TBotGoal);
+class procedure TBotInfoEntities.SetBoxGoal(var AGoal: TBotGoal);
 begin
   AGoal.Mins[0] := -8;
   AGoal.Mins[1] := -8;

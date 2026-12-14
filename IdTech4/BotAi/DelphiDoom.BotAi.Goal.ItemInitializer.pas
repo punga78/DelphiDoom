@@ -212,7 +212,7 @@ begin
   for LIndex := 0 to LConfig.Count - 1 do
   begin
     LInfo := LConfig.Info(LIndex);
-    LNames[LIndex] := BotFieldText(LInfo.ClassName);
+    LNames[LIndex] := TBotWeaponTypesRoutines.BotFieldText(LInfo.ClassName);
     if LInfo.ModelIndex = 0 then
       FImport.LogWrite('item ' + LNames[LIndex] + ' has modelindex 0');
   end;

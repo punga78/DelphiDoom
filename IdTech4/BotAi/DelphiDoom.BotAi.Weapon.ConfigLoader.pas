@@ -124,7 +124,7 @@ begin
     end;
     if AConfig.Weapons[LIndex].Projectile[0] = #0 then
     begin
-      FImport.Print(PRT_ERROR, 'weapon ' + BotFieldText(AConfig.Weapons[LIndex].Name) + ' has no projectile in ' +
+      FImport.Print(PRT_ERROR, 'weapon ' + TBotWeaponTypesRoutines.BotFieldText(AConfig.Weapons[LIndex].Name) + ' has no projectile in ' +
         APath + #10);
       Exit;
     end;
@@ -132,7 +132,7 @@ begin
     LProjectile := 0;
     while LProjectile < AConfig.NumProjectiles do
     begin
-      if BotFieldText(AConfig.Projectiles[LProjectile].Name) = BotFieldText(AConfig.Weapons[LIndex].Projectile) then
+      if TBotWeaponTypesRoutines.BotFieldText(AConfig.Projectiles[LProjectile].Name) = TBotWeaponTypesRoutines.BotFieldText(AConfig.Weapons[LIndex].Projectile) then
       begin
         AConfig.Weapons[LIndex].Proj := AConfig.Projectiles[LProjectile];
         Break;
@@ -141,7 +141,7 @@ begin
     end;
     if LProjectile = AConfig.NumProjectiles then
     begin
-      FImport.Print(PRT_ERROR, 'weapon ' + BotFieldText(AConfig.Weapons[LIndex].Name) + ' uses undefined projectile in ' +
+      FImport.Print(PRT_ERROR, 'weapon ' + TBotWeaponTypesRoutines.BotFieldText(AConfig.Weapons[LIndex].Name) + ' uses undefined projectile in ' +
         APath + #10);
       Exit;
     end;
