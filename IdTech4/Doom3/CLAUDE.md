@@ -45,6 +45,7 @@ Non avvia il motore: file system di `Framework\Wad`, manager delle dichiarazioni
 |---|---|
 | `Application`, `Loop`, `CommandLine`, `LevelFiles` | programma, fotogrammi, argomenti, `.proc` e `.map` |
 | `SceneBuilder`, `Scene`, `Batch`, `MapEntities`, `Placement` | superfici per materiale, modelli al posto della loro entita' |
+| `EntityModels`, `ModelDefs`, `ModelLibrary`, `Model` | modelli delle entita': chiavi, `modelDef`, file `.md5mesh`/`.ase`/`.lwo` |
 | `MaterialPicker`, `ImageProgram`, `ImageLoader`, `ImageSource`, `FlatColor` | immagine di un materiale o colore |
 | `Camera`, `KeyMap`, `MouseLook` | telecamera libera |
 | `Screen.Intf`, `Cursor.Intf` | contratti verso la finestra |
@@ -53,6 +54,10 @@ Non avvia il motore: file system di `Framework\Wad`, manager delle dichiarazioni
 - `Gl.Screen` la nomina **solo `Doom3.dpr`**: i test non linkano OpenGL e non aprono finestre.
 - `Gl.Context` ha un `class constructor` che rimette le maschere delle eccezioni in virgola mobile: senza, il solo
   linkare `dglOpenGL` le spegnerebbe anche per `-headless`.
+
+**Tempi di caricamento (issue #255).** `Doom3 -headless` su `game/mars_city1` (Win64): 13-16 s, erano 215-270 s;
+la causa era in `Framework\Wad` (vedi il suo `CLAUDE.md`). Quello che resta e' soprattutto la lettura del testo
+(`.md5anim`, `.cm`, dichiarazioni) con `TIdLexer`.
 
 ## Cosa non c'e' e cosa con i dati veri probabilmente non va
 

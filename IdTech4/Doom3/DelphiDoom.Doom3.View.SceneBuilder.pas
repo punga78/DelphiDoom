@@ -23,14 +23,15 @@ type
     FPicker: TD3ViewMaterialPicker;
     FMaterials: TDictionary<string, TD3ViewMaterial>;
     function MaterialOf(const AName: AnsiString): TD3ViewMaterial;
-    procedure AddSurface(const AScene: TD3ViewScene; const ASurface: TProcSurface;
-      const APlacement: TD3ViewPlacement);
   public
     /// <summary>Over the picker, which is not owned; EArgumentNilException when nil</summary>
     constructor Create(const APicker: TD3ViewMaterialPicker);
     destructor Destroy; override;
     /// <summary>The scene of the file; the caller owns it</summary>
     function Build(const AProc: TProcFile; const AEntities: TD3ViewMapEntities): TD3ViewScene;
+    /// <summary>Adds a surface to the batch of the material, which may not be the one of the surface (a skin)</summary>
+    procedure AddSurface(const AScene: TD3ViewScene; const ASurface: TProcSurface;
+      const APlacement: TD3ViewPlacement; const AMaterial: AnsiString);
   end;
 
 implementation
@@ -66,17 +67,17 @@ begin
 end;
 
 procedure TD3ViewSceneBuilder.AddSurface(const AScene: TD3ViewScene; const ASurface: TProcSurface;
-  const APlacement: TD3ViewPlacement);
+  const APlacement: TD3ViewPlacement; const AMaterial: AnsiString);
 var
   LMaterial: TD3ViewMaterial;
   LName: string;
   LBatch: TD3ViewBatch;
   LFirst: Integer;
 begin
-  LMaterial := MaterialOf(ASurface.Material);
+  LMaterial := MaterialOf(AMaterial);
   if not LMaterial.Visible then
     Exit;
-  LName := string(ASurface.Material);
+  LName := string(AMaterial);
   LBatch := AScene.Find(LName);
   if not Assigned(LBatch) then
   begin
@@ -99,7 +100,7 @@ begin
     for LModel in AProc.Models do
       for LPlacement in AEntities.PlacementsFor(string(LModel.Name)) do
         for LSurface in LModel.Surfaces do
-          AddSurface(Result, LSurface, LPlacement);
+          AddSurface(Result, LSurface, LPlacement, LSurface.Material);
   except
     Result.Free;
     raise;

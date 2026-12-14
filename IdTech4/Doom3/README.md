@@ -40,9 +40,10 @@ warnings: <avvisi distinti>
 
 ## Visualizzatore della mappa (`-viewmap`)
 
-Apre una finestra OpenGL e disegna la geometria fissa del file `.proc` con la sola immagine di base di ogni
-materiale. **Non e' il renderer di Doom 3**: niente luci, ombre, animazioni, entita' mobili o modelli `.ase`/`.lwo`.
-Non avvia il gioco: legge solo `maps/<nome>.proc`, `maps/<nome>.map` (entita') e le dichiarazioni dei materiali.
+Apre una finestra OpenGL e disegna la geometria fissa del file `.proc` e i modelli delle entita' della mappa con la
+sola immagine di base di ogni materiale. **Non e' il renderer di Doom 3**: niente luci, ombre o animazioni.
+Non avvia il gioco: legge solo `maps/<nome>.proc`, `maps/<nome>.map` (entita'), le dichiarazioni (materiali, skin,
+`entityDef`, `model`) e i file `.md5mesh`, `.ase`, `.lwo`.
 
 ```
 bin\Win32\Release\Tools\Doom3.exe -viewmap +set fs_basepath "<cartella di Doom 3>" +map game/mars_city1
@@ -63,6 +64,9 @@ bin\Win32\Release\Tools\Doom3.exe -viewmap +set fs_basepath "<cartella di Doom 3
 - I materiali senza stadi (`nodraw`) e il portal sky non si disegnano.
 - I modelli del `.proc` che non sono aree vanno dove sta la loro entita' (`model`/`name`, `origin`,
   `rotation`/`angle`).
+- Il modello di un'entita' e' la chiave `model` (sua o della sua `entityDef`): un file, oppure un `modelDef` (se ne
+  leggono `inherit`, `mesh`, `skin`, `offset`). I personaggi sono nella **posa di riferimento** dell'`.md5mesh`, con
+  la testa di `def_head` al giunto `head_joint`. Saltate le entita' `hide` e `inline`; armi e altri attacchi mancano.
 - Le facce si disegnano dai due lati: da fuori dal livello si vedono i muri esterni.
 
 ## Licenza
