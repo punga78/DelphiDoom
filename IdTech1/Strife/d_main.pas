@@ -75,30 +75,10 @@ const
 // wipegamestate can be set to -1 to force a wipe on the next draw
 var
   wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
-  wipedisplay: boolean = false;
 
-  devparm: boolean;             // started game with -devparm
-  hackshareware: boolean;       // started game with -hackshareware (undocumented)
-  debugmode: boolean = false;   // JVAL: Debug mode, extended checks, setable only with -debugmode
-  singletics: boolean;          // debug flag to cancel adaptiveness
-  autostart: boolean;
-  startskill: skill_t;
   defaultskill: integer = 1;
 
-  startepisode: integer;
-  startmap: integer;
-  advancedemo: boolean;
-
   basedefault: string;          // default file
-
-  flipparm: boolean;            // [STRIFE] haleyjd 20110629: checkparm of -flip
-  randomparm: boolean;          // [STRIFE] haleyjd 20130915: checkparm of -random
-
-// villsa [STRIFE] workparm variable (similar to devparm?)
-  workparm: boolean = false;
-
-// villsa [STRIFE] stonecold cheat variable
-  stonecold: boolean = false;
 
 var
   autoloadgwafiles: boolean = true;
@@ -111,16 +91,8 @@ var
   wads_autoload: string = '';
   paks_autoload: string = '';
 
-{$IFDEF OPENGL}
-
-{$ENDIF}
-
 var
   nickname: string = '';
-
-var
-  isregistered: boolean;
-  isdemoversion: boolean;
 
 var
   showmessageboxonmodified: boolean = false;
@@ -134,6 +106,27 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMainRoutines = class sealed
+  public
+    class var
+      wipedisplay: boolean;
+      devparm: boolean;             // started game with -devparm
+      hackshareware: boolean;       // started game with -hackshareware (undocumented)
+      debugmode: boolean;   // JVAL: Debug mode, extended checks, setable only with -debugmode
+      singletics: boolean;          // debug flag to cancel adaptiveness
+      autostart: boolean;
+      startskill: skill_t;
+      startepisode: integer;
+      startmap: integer;
+      advancedemo: boolean;
+      flipparm: boolean;            // [STRIFE] haleyjd 20110629: checkparm of -flip
+      randomparm: boolean;          // [STRIFE] haleyjd 20130915: checkparm of -random
+      // villsa [STRIFE] workparm variable (similar to devparm?)
+      workparm: boolean;
+      // villsa [STRIFE] stonecold cheat variable
+      stonecold: boolean;
+      isregistered: boolean;
+      isdemoversion: boolean;
+  public
 {$IFDEF OPENGL}
   strict private
     /// <summary>The part of D_Display that draws the screen with the HUD (OpenGL only)</summary>
@@ -388,7 +381,6 @@ type
     //==============================================================================
     class procedure D_ConfigureLevel(const ALoader: ILevelLoader); static;
   end;
-
 
 implementation
 
@@ -778,7 +770,6 @@ begin
     I_Error('D_ConfigureEndoom() was not called: the end screen is missing');
   result := main_endoom;
 end;
-
 
 const
   BGCOLOR = 7;
@@ -1251,13 +1242,13 @@ begin
     TSystemRoutines.I_StartFrame;
 
 {$IFNDEF DEBUG}
-    iscritical := not usemultithread and not devparm and criticalcpupriority;
+    iscritical := not usemultithread and not TMainRoutines.devparm and criticalcpupriority;
     if iscritical then
       TSystemRoutines.I_SetCriticalCPUPriority;
 {$ENDIF}
 
     // process one or more tics
-    if singletics then
+    if TMainRoutines.singletics then
       D_NetGame.RunSingleTic // will run only one tick
     else
       D_NetGame.RunMultipleTics; // will run at least one tick
@@ -1727,14 +1718,14 @@ begin
     igmRegistered:
       begin
         gamemode := registered;
-        isdemoversion := false;
-        isregistered := true;
+        TMainRoutines.isdemoversion := false;
+        TMainRoutines.isregistered := true;
       end;
     igmShareware:
       begin
         gamemode := shareware;
-        isdemoversion := true;
-        isregistered := false;
+        TMainRoutines.isdemoversion := true;
+        TMainRoutines.isregistered := false;
       end;
   end;
   TMainRoutines.D_AddFile(ident.Files[0]);
@@ -2147,7 +2138,7 @@ begin
   TGameDefState.WINDOWHEIGHT := SCREENHEIGHT;
 {$ENDIF}
 
-  singletics := M_CheckParm('-singletics') > 0;
+  TMainRoutines.singletics := M_CheckParm('-singletics') > 0;
 
   p := M_CheckParm('-autoscreenshot');
   autoscreenshot := p > 0;
@@ -2196,15 +2187,15 @@ begin
     if TWadRoutines.W_CheckNumForName('map01') <> -1 then
     begin
       gamemode := registered;
-      isdemoversion := false;
-      isregistered := true;
+      TMainRoutines.isdemoversion := false;
+      TMainRoutines.isregistered := true;
       TStartupConsoleRoutines.SUC_SetGameMode('Registered Strife');
     end
     else if TWadRoutines.W_CheckNumForName('map34') <> -1 then
     begin
       gamemode := shareware;
-      isdemoversion := true;
-      isregistered := false;
+      TMainRoutines.isdemoversion := true;
+      TMainRoutines.isregistered := false;
       if teaser = 1 then
         TStartupConsoleRoutines.SUC_SetGameMode('Strife Teaser Demo 1.0')
       else if teaser = 2 then
@@ -3042,4 +3033,3 @@ begin
 end;
 
 end.
-

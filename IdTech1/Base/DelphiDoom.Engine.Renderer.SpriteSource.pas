@@ -76,7 +76,7 @@ end;
 
 function TEngineRendererSpriteSource.DeveloperMode: Boolean;
 begin
-  Result := devparm;
+  Result := TMainRoutines.devparm;
 end;
 
 end.

@@ -721,7 +721,7 @@ end;
 class procedure TGameDemoRoutines.G_TimeDemo(const AName: string);
 begin
   TGameSession.TimingDemo := true;
-  singletics := true;
+  TMainRoutines.singletics := true;
 
   defdemoname := AName;
   TGameSession.GameAction := ga_playdemo;

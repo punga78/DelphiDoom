@@ -155,7 +155,7 @@ procedure TEngineNetGame.Update;
 begin
   CheckStarted;
   try
-    FSync.SingleTics := singletics;
+    FSync.SingleTics := TMainRoutines.singletics;
     FSync.NetUpdate;
   except
     on E: ENetException do
@@ -229,14 +229,14 @@ begin
 
   LInfo := Default(TNetSetupInfo);
   LInfo.EngineVersion := TMainRoutines.D_EngineVersion;
-  LInfo.Skill := Ord(startskill);
+  LInfo.Skill := Ord(TMainRoutines.startskill);
   LInfo.Deathmatch := TGameSession.DeathMatch;
   LInfo.NoMonsters := TGameSession.NoMonsters;
   LInfo.Respawn := TGameSession.RespawnParm;
 {$IFDEF STRIFE}
-  LInfo.MapByte := startmap;
+  LInfo.MapByte := TMainRoutines.startmap;
 {$ELSE}
-  LInfo.MapByte := TNetSetupInfo.PackMap(startepisode, startmap);
+  LInfo.MapByte := TNetSetupInfo.PackMap(TMainRoutines.startepisode, TMainRoutines.startmap);
 {$ENDIF}
   LInfo.Flags := 0;
   if allowplayerjumps then
@@ -257,15 +257,15 @@ begin
 
   if TGameSession.ConsolePlayer <> 0 then
   begin
-    startskill := skill_t(LInfo.Skill);
+    TMainRoutines.startskill := skill_t(LInfo.Skill);
     TGameSession.DeathMatch := LInfo.Deathmatch;
     TGameSession.NoMonsters := LInfo.NoMonsters;
     TGameSession.RespawnParm := LInfo.Respawn;
 {$IFDEF STRIFE}
-    startmap := LInfo.MapByte;
+    TMainRoutines.startmap := LInfo.MapByte;
 {$ELSE}
-    startmap := TNetSetupInfo.UnpackMap(LInfo.MapByte);
-    startepisode := TNetSetupInfo.UnpackEpisode(LInfo.MapByte);
+    TMainRoutines.startmap := TNetSetupInfo.UnpackMap(LInfo.MapByte);
+    TMainRoutines.startepisode := TNetSetupInfo.UnpackEpisode(LInfo.MapByte);
 {$ENDIF}
     allowplayerjumps := LInfo.Flags and 1 <> 0;
     spawnrandommonsters := LInfo.Flags and 2 <> 0;
@@ -312,7 +312,7 @@ begin
 
     if TGameSession.NetGame then
     begin
-      autostart := true;
+      TMainRoutines.autostart := true;
       ArbitrateStart;
     end;
   except
@@ -325,8 +325,8 @@ begin
   printf(' startskill %d  deathmatch: %d  startmap: %d'
 {$IFNDEF STRIFE} + '  startepisode: %d'
 {$ENDIF} +#13#10,
-    [Ord(startskill), TGameSession.DeathMatch, startmap
-{$IFNDEF STRIFE}, startepisode
+    [Ord(TMainRoutines.startskill), TGameSession.DeathMatch, TMainRoutines.startmap
+{$IFNDEF STRIFE}, TMainRoutines.startepisode
 {$ENDIF}]);
 
   for LIndex := 0 to net_numnodes - 1 do
@@ -443,7 +443,7 @@ begin
       for LDuplicate := 0 to ticdup - 1 do
       begin
         FPlanner.VerifyCanRunTic;
-        if advancedemo then
+        if TMainRoutines.advancedemo then
           TMainRoutines.D_DoAdvanceDemo;
         TRendererMain.R_Ticker;
         FEndScreenTick;
@@ -481,7 +481,7 @@ begin
   CheckStarted;
   try
     FSync.BuildSingleTic;
-    if advancedemo then
+    if TMainRoutines.advancedemo then
       TMainRoutines.D_DoAdvanceDemo;
     TRendererMain.R_Ticker;
     FEndScreenTick;

@@ -946,7 +946,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_DevError(const AError: string; const AArgs: array of const);
 begin
-  if devparm then
+  if TMainRoutines.devparm then
     I_Warning(AError, AArgs)
   else
     I_Error(AError + #13#10#13#10'Specify -devparm from the command line if you want this error to be ignored', AArgs);
@@ -995,7 +995,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_DevWarning(const AError: string; const AArgs: array of const);
 begin
-  if devparm then
+  if TMainRoutines.devparm then
     I_Warning(AError, AArgs);
 end;
 
@@ -1006,7 +1006,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_DevWarning(const AError: string);
 begin
-  if devparm then
+  if TMainRoutines.devparm then
     I_Warning(AError);
 end;
 

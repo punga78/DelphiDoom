@@ -256,7 +256,7 @@ var
   LLines: TDStringList;
   LI: integer;
 begin
-  if devparm then
+  if TMainRoutines.devparm then
   begin
     printf('--------'#13#10);
     printf('SC_ParseVoxelDefinition(): Parsing %s lump:'#13#10, [VOXELDEFLUMPNAME]);

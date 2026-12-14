@@ -240,7 +240,7 @@ var
   tex1, tex2: integer;
 begin
 
-  if isregistered then
+  if TMainRoutines.isregistered then
     episode := 2
   else
     episode := 1;

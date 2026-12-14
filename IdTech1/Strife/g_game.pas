@@ -1529,7 +1529,7 @@ begin
   TGameSession.GameAction := ga_nothing;
   Z_CheckHeap;
   // JVAL: Extra debug check
-  if debugmode then
+  if TMainRoutines.debugmode then
     Z_CheckMemory;
 
   // clear cmd building stuff
@@ -1585,7 +1585,7 @@ begin
        ((AEvent._type = ev_mouse) and (AEvent.data1 <> 0)) or
        ((AEvent._type = ev_joystick) and (AEvent.data1 <> 0)) then
     begin
-      if devparm and (AEvent.data1 = Ord('g')) then
+      if TMainRoutines.devparm and (AEvent.data1 = Ord('g')) then
         TMainRoutines.D_PageTicker  // [STRIFE]: wat? o_O
       else
         TMenuRoutines.M_StartControlPanel;
@@ -1971,7 +1971,7 @@ begin
   TGameSession.GameAction := ga_completed;
 
   // special handling for post-Sigil map changes
-  if not isdemoversion then
+  if not TMainRoutines.isdemoversion then
     if TGameSession.Players[0].weaponowned[Ord(wp_sigil)] then
     begin
       if AMap = 3 then // Front Base -> Abandoned Front Base
@@ -2044,7 +2044,7 @@ begin
     end;
   end;
 
-  stonecold := false;  // villsa [STRIFE]
+  TMainRoutines.stonecold := false;  // villsa [STRIFE]
 
   if amstate <> am_inactive then
   begin
@@ -2589,7 +2589,7 @@ class procedure TGameRoutines.G_DoNewGame;
 begin
   G_FinishedDemoPlayback; // JVAL: remove???
   TGameSession.ResetForNewGame;
-  stonecold := false;      // villsa [STRIFE]
+  TMainRoutines.stonecold := false;      // villsa [STRIFE]
   TGameRoutines.G_InitNew(d_skill, d_map);
   TGameSession.GameAction := ga_nothing;
 end;
@@ -3175,7 +3175,7 @@ end;
 class procedure TGameRoutines.G_TimeDemo(const AName: string);
 begin
   TGameSession.TimingDemo := true;
-  singletics := true;
+  TMainRoutines.singletics := true;
 
   defdemoname := AName;
   TGameSession.GameAction := ga_playdemo;

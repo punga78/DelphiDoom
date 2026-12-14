@@ -1613,7 +1613,7 @@ begin
   TGameSession.GameAction := ga_nothing;
   Z_CheckHeap;
   // JVAL: Extra debug check
-  if debugmode then
+  if TMainRoutines.debugmode then
     Z_CheckMemory;
 
   // clear cmd building stuff
@@ -3269,7 +3269,7 @@ end;
 class procedure TGameRoutines.G_TimeDemo(const AName: string);
 begin
   TGameSession.TimingDemo := true;
-  singletics := true;
+  TMainRoutines.singletics := true;
 
   defdemoname := AName;
   TGameSession.GameAction := ga_playdemo;

@@ -691,7 +691,7 @@ begin
       end;
   end;
 
-  if (AEvent._type = ev_keydown) and ((devparm and (LKey = KEY_F1)) or (LKey = KEY_PRNT)) then
+  if (AEvent._type = ev_keydown) and ((TMainRoutines.devparm and (LKey = KEY_F1)) or (LKey = KEY_PRNT)) then
   begin
     G_ScreenShot;
     Exit(True);

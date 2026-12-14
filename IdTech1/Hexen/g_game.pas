@@ -1199,7 +1199,7 @@ begin
   ACommand.arti := 0;
   if gamekeydown[key_useartifact] then
   begin
-    if gamekeydown[key_speed] and not noartiskip then
+    if gamekeydown[key_speed] and not TMainRoutines.noartiskip then
     begin
       if TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type <> Ord(arti_none) then
       begin

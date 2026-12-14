@@ -398,7 +398,7 @@ begin
           // and no released version thereof actually works with the 1.31 EXE
           // due to differing dialog formats... was there to be an updated demo
           // that never got released?!
-          if (gameversion = exe_strife_1_31) and isdemoversion then
+          if (gameversion = exe_strife_1_31) and TMainRoutines.isdemoversion then
             slideshow_state := SLIDE_DEMOEND1;
         end;
       end;
@@ -737,7 +737,7 @@ begin
     // switch from deathstate to next monster
     inc(castnum);
     castdeath := false;
-    if isdemoversion then
+    if TMainRoutines.isdemoversion then
     // [STRIFE] Demo version had a shorter cast
       if not castorder[castnum].isindemo then
         castnum := 0;

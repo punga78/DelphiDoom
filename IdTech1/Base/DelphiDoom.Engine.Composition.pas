@@ -1231,7 +1231,7 @@ begin
 {$ELSE}
         False,
 {$ENDIF}
-        devparm,
+        TMainRoutines.devparm,
 {$IFDEF OPENGL}
         True);
 {$ELSE}

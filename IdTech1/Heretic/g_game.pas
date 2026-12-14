@@ -1394,7 +1394,7 @@ begin
   // Use artifact key
   if gamekeydown[key_useartifact] then
   begin
-    if gamekeydown[key_speed] and not noartiskip then
+    if gamekeydown[key_speed] and not TMainRoutines.noartiskip then
     begin
       if TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type <> Ord(arti_none) then
       begin
@@ -3189,7 +3189,7 @@ end;
 class procedure TGameRoutines.G_TimeDemo(const AName: string);
 begin
   TGameSession.TimingDemo := true;
-  singletics := true;
+  TMainRoutines.singletics := true;
 
   defdemoname := AName;
   TGameSession.GameAction := ga_playdemo;

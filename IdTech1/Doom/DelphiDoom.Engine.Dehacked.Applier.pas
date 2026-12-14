@@ -170,7 +170,7 @@ var
   begin
     if section.Reference.IsNew then
     begin
-      if devparm then
+      if TMainRoutines.devparm then
       begin
         printf('DEH_Parse(): Expanding mobjinfo table...'#13#10);
         if section.Reference.Name <> '' then
@@ -364,7 +364,7 @@ var
     if newstate then
     begin
       state_no := section.Reference.Number + deh_initialstates;
-      if devparm then
+      if TMainRoutines.devparm then
         printf('DEH_Parse(): Expanding states table, new state number found: %d'#13#10, [state_no]);
     end
     else

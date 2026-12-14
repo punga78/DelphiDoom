@@ -552,7 +552,7 @@ begin
   plyr.armortype := 2;
 
   for i := 0 to Ord(NUMWEAPONS) - 1 do
-    if not isdemoversion or weaponinfo[i].availabledemo then
+    if not TMainRoutines.isdemoversion or weaponinfo[i].availabledemo then
       plyr.weaponowned[i] := true;
 
   // Takes away the Sigil, even if you already had it...
@@ -925,8 +925,8 @@ begin
 
       if check_cheat(@cheat_dots, Chr(ev.data1)) then
       begin
-        devparm := not devparm;
-        if devparm then
+        TMainRoutines.devparm := not TMainRoutines.devparm;
+        if TMainRoutines.devparm then
           plyr._message := TDehMainRoutines.DEH_GetString('devparm ON')
         else
           plyr._message := ShortString(TDehMainRoutines.DEH_GetString('devparm OFF'));
@@ -1085,7 +1085,7 @@ begin
       // villsa [STRIFE]
       else if check_cheat(@cheat_nuke, Chr(ev.data1)) then
       begin
-        stonecold := stonecold xor true;
+        TMainRoutines.stonecold := TMainRoutines.stonecold xor true;
         plyr._message := ShortString(TDehMainRoutines.DEH_GetString('Kill ''em.  Kill ''em All'));
         result := false;
         exit;
@@ -1098,7 +1098,7 @@ begin
       end
       // villsa [STRIFE]
       // haleyjd 20110224: No sigil in demo version
-      else if not isdemoversion and check_cheat(@cheat_lego, Chr(ev.data1)) then
+      else if not TMainRoutines.isdemoversion and check_cheat(@cheat_lego, Chr(ev.data1)) then
       begin
         plyr.st_update := true;
         if plyr.weaponowned[Ord(wp_sigil)] then
@@ -1861,7 +1861,7 @@ begin
   end;
 
   // haleyjd 20100919: load Sigil patches
-  if not isdemoversion then
+  if not TMainRoutines.isdemoversion then
     for i := 0 to 4 do
     begin
       sprintf(namebuf, 'I_SGL%d', [i + 1]);

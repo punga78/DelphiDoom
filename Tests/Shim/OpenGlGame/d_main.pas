@@ -10,8 +10,13 @@ unit d_main;
 
 interface
 
-var
-  devparm: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
+  TMainRoutines = class sealed
+  public
+    class var
+      devparm: boolean;
+  end;
 
 implementation
 

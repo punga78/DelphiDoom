@@ -758,7 +758,7 @@ begin
     if player.weaponowned[Ord(newweapon)] and (newweapon <> player.readyweapon) then
     begin
       // villsa [STRIFE] check weapon if in demo mode or not
-      if weaponinfo[Ord(newweapon)].availabledemo or not isdemoversion then
+      if weaponinfo[Ord(newweapon)].availabledemo or not TMainRoutines.isdemoversion then
       begin
         if player.ammo[Ord(weaponinfo[Ord(newweapon)].ammo)] > 0 then
           player.pendingweapon := newweapon

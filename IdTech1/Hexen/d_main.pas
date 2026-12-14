@@ -67,19 +67,8 @@ const
 // wipegamestate can be set to -1 to force a wipe on the next draw
 var
   wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
-  wipedisplay: boolean = false;
 
-  devparm: boolean;             // started game with -devparm
-  singletics: boolean;          // debug flag to cancel adaptiveness
-  noartiskip: boolean;          // whether shift-enter skips an artifact
-  autostart: boolean;
-  startskill: skill_t;
   defaultskill: integer = 2;
-  randomclass: boolean;         // checkparm of -randclass
-
-  startepisode: integer;
-  startmap: integer;
-  advancedemo: boolean;
 
   basedefault: string;          // default file
 
@@ -94,13 +83,6 @@ var
   wads_autoload: string = '';
   paks_autoload: string = '';
 
-{$IFDEF OPENGL}
-
-{$ENDIF}
-
-var
-  hexdd_pack: boolean = false; // Death Kings of the Dark Citadel pack
-
 var
   showmessageboxonmodified: boolean = false;
 {$IFNDEF OPENGL}
@@ -113,6 +95,20 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMainRoutines = class sealed
+  public
+    class var
+      wipedisplay: boolean;
+      devparm: boolean;             // started game with -devparm
+      singletics: boolean;          // debug flag to cancel adaptiveness
+      noartiskip: boolean;          // whether shift-enter skips an artifact
+      autostart: boolean;
+      startskill: skill_t;
+      randomclass: boolean;         // checkparm of -randclass
+      startepisode: integer;
+      startmap: integer;
+      advancedemo: boolean;
+      hexdd_pack: boolean; // Death Kings of the Dark Citadel pack
+  public
 {$IFDEF OPENGL}
   strict private
     /// <summary>The part of D_Display that draws the screen with the HUD (OpenGL only)</summary>
@@ -346,7 +342,6 @@ type
     //==============================================================================
     class procedure D_ConfigureLevel(const ALoader: ILevelLoader); static;
   end;
-
 
 implementation
 
@@ -681,7 +676,6 @@ begin
     I_Error('D_ConfigureScreenshot() was not called: the screenshots are missing');
   result := main_screenshot;
 end;
-
 
 const
   BGCOLOR = 7;
@@ -1124,13 +1118,13 @@ begin
     TSystemRoutines.I_StartFrame;
 
 {$IFNDEF DEBUG}
-    iscritical := not usemultithread and not devparm and criticalcpupriority;
+    iscritical := not usemultithread and not TMainRoutines.devparm and criticalcpupriority;
     if iscritical then
       TSystemRoutines.I_SetCriticalCPUPriority;
 {$ENDIF}
 
     // process one or more tics
-    if singletics then
+    if TMainRoutines.singletics then
       D_NetGame.RunSingleTic // will run only one tick
     else
       D_NetGame.RunMultipleTics; // will run at least one tick
@@ -1779,7 +1773,7 @@ var
   wad: string;
 begin
   gamedirectorystring := 'HEXEN,HEXEN1';
-  if hexdd_pack then
+  if TMainRoutines.hexdd_pack then
     gamedirectorystring := 'HEXDD,' + gamedirectorystring;
   SetLength(wadnames, wadfiles.Count);
   for i := 0 to wadfiles.Count - 1 do
@@ -1921,8 +1915,8 @@ begin
   TGameDefState.WINDOWHEIGHT := SCREENHEIGHT;
 {$ENDIF}
 
-  singletics := M_CheckParm('-singletics') > 0;
-  noartiskip := M_CheckParm('-noartiskip') > 0;
+  TMainRoutines.singletics := M_CheckParm('-singletics') > 0;
+  TMainRoutines.noartiskip := M_CheckParm('-noartiskip') > 0;
 
   p := M_CheckParm('-autoscreenshot');
   autoscreenshot := p > 0;
@@ -1995,7 +1989,7 @@ end;
 class procedure TMainLocalRoutines.D_FillGameDefines;
 begin
   D_GameDefines.Add('hexen');
-  if hexdd_pack then D_GameDefines.Add('hexdd');
+  if TMainRoutines.hexdd_pack then D_GameDefines.Add('hexdd');
   if gamemode = shareware then
     D_GameDefines.Add('shareware')
   else
@@ -2762,4 +2756,3 @@ begin
 end;
 
 end.
-

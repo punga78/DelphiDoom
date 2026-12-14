@@ -1025,7 +1025,7 @@ begin
     if mthing.options and MTF_ONMIDSECTOR <> 0 then
       z := sectors[ss.sector.midsec].ceilingheight;
 
-  if randomclass and (TGameSession.DeathMatch <> 0) then
+  if TMainRoutines.randomclass and (TGameSession.DeathMatch <> 0) then
   begin
     p._class := Pclass_t(TEngineRandomRoutines.P_Random mod 3);
     if p._class = PlayerClass[mthing._type - 1] then

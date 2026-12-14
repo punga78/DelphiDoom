@@ -68,19 +68,8 @@ const
 // wipegamestate can be set to -1 to force a wipe on the next draw
 var
   wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
-  wipedisplay: boolean = false;
 
-  devparm: boolean;             // started game with -devparm
-  hackshareware: boolean;       // started game with -hackshareware (undocumented)
-  debugmode: boolean = false;   // JVAL: Debug mode, extended checks, setable only with -debugmode
-  singletics: boolean;          // debug flag to cancel adaptiveness
-  autostart: boolean;
-  startskill: skill_t;
   defaultskill: integer = 2;
-
-  startepisode: integer;
-  startmap: integer;
-  advancedemo: boolean;
 
   basedefault: string;          // default file
 
@@ -95,10 +84,6 @@ var
   wads_autoload: string = '';
   paks_autoload: string = '';
 
-{$IFDEF OPENGL}
-
-{$ENDIF}
-
 var
   showmessageboxonmodified: boolean = false;
 {$IFNDEF OPENGL}
@@ -111,6 +96,19 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMainRoutines = class sealed
+  public
+    class var
+      wipedisplay: boolean;
+      devparm: boolean;             // started game with -devparm
+      hackshareware: boolean;       // started game with -hackshareware (undocumented)
+      debugmode: boolean;   // JVAL: Debug mode, extended checks, setable only with -debugmode
+      singletics: boolean;          // debug flag to cancel adaptiveness
+      autostart: boolean;
+      startskill: skill_t;
+      startepisode: integer;
+      startmap: integer;
+      advancedemo: boolean;
+  public
 {$IFDEF OPENGL}
   strict private
     /// <summary>The part of D_Display that draws the screen with the HUD (OpenGL only)</summary>
@@ -363,7 +361,6 @@ type
     //==============================================================================
     class procedure D_ConfigureLevel(const ALoader: ILevelLoader); static;
   end;
-
 
 implementation
 
@@ -757,7 +754,6 @@ begin
     I_Error('D_ConfigureEndoom() was not called: the end screen is missing');
   result := main_endoom;
 end;
-
 
 const
   BGCOLOR = 7;
@@ -1238,13 +1234,13 @@ begin
     TSystemRoutines.I_StartFrame;
 
 {$IFNDEF DEBUG}
-    iscritical := not usemultithread and not devparm and criticalcpupriority;
+    iscritical := not usemultithread and not TMainRoutines.devparm and criticalcpupriority;
     if iscritical then
       TSystemRoutines.I_SetCriticalCPUPriority;
 {$ENDIF}
 
     // process one or more tics
-    if singletics then
+    if TMainRoutines.singletics then
       D_NetGame.RunSingleTic // will run only one tick
     else
       D_NetGame.RunMultipleTics; // will run at least one tick
@@ -1643,7 +1639,7 @@ begin
   if M_CheckParm('-shdev') > 0 then
   begin
     gamemode := shareware;
-    devparm := true;
+    TMainRoutines.devparm := true;
     TMainRoutines.D_AddFile(DEVDATA + 'doom1.wad');
     TMainRoutines.D_AddFile(DEVMAPS + 'data_se/texture1.lmp');
     TMainRoutines.D_AddFile(DEVMAPS + 'data_se/pnames.lmp');
@@ -1653,7 +1649,7 @@ begin
   if M_CheckParm('-regdev') > 0 then
   begin
     gamemode := registered;
-    devparm := true;
+    TMainRoutines.devparm := true;
     TMainRoutines.D_AddFile(DEVDATA + 'doom.wad');
     TMainRoutines.D_AddFile(DEVMAPS + 'data_se/texture1.lmp');
     TMainRoutines.D_AddFile(DEVMAPS + 'data_se/texture2.lmp');
@@ -1664,7 +1660,7 @@ begin
   if M_CheckParm('-comdev') > 0 then
   begin
     gamemode := commercial;
-    devparm := true;
+    TMainRoutines.devparm := true;
     TMainRoutines.D_AddFile(DEVDATA + 'doom2.wad');
 
     TMainRoutines.D_AddFile(DEVMAPS + 'cdata/texture1.lmp');
@@ -2119,7 +2115,7 @@ begin
   TGameDefState.WINDOWHEIGHT := SCREENHEIGHT;
 {$ENDIF}
 
-  singletics := M_CheckParm('-singletics') > 0;
+  TMainRoutines.singletics := M_CheckParm('-singletics') > 0;
 
   p := M_CheckParm('-autoscreenshot');
   autoscreenshot := p > 0;
@@ -3248,4 +3244,3 @@ begin
 end;
 
 end.
-
