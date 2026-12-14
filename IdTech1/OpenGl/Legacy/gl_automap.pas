@@ -29,9 +29,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_automap;
+
+{$I Doom32.inc}
 
 interface
 
@@ -49,53 +49,33 @@ uses
 //==============================================================================
 procedure gld_ConfigureAutomap(const AList: IGlAutomapDisplayList; const APainter: IGlAutomapPainter);
 
-//==============================================================================
-//
-// gld_InitAutomap
-//
-//==============================================================================
-procedure gld_InitAutomap;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlAutomapRoutines = class sealed
+  public
+    /// <summary>Prepares the list of the automap items</summary>
+    class procedure gld_InitAutomap; static;
+    /// <summary>Releases the list of the automap items</summary>
+    class procedure gld_ShutDownAutomap; static;
+    /// <summary>Starts the automap of a frame with its background</summary>
+    class procedure gld_ClearAMBuffer(const AFw, AFh: integer; const ACc: LongWord); static;
+    /// <summary>Adds a line to the automap of the frame</summary>
+    class procedure gld_AddAutomapLine(const AX1, AY1, AX2, AY2: integer; const ACc: LongWord); static;
+    /// <summary>Adds a patch to the automap of the frame</summary>
+    class procedure gld_AddAutomapPatch(const AX, AY: integer; const ALump: integer); static;
+    /// <summary>Adds a textured triangle to the automap of the frame</summary>
+    class procedure gld_AddAutomapTriangle(
+      const AX1, AY1, AU1, AV1: integer;
+      const AX2, AY2, AU2, AV2: integer;
+      const AX3, AY3, AU3, AV3: integer;
+      const ACc: LongWord; const ALump: integer; const ASec: Psector_t); static;
+    /// <summary>Draws the automap of the frame</summary>
+    class procedure gld_DrawAutomap; static;
+  end;
 
-//==============================================================================
-//
-// gld_ShutDownAutomap
-//
-//==============================================================================
-procedure gld_ShutDownAutomap;
-
-//==============================================================================
-//
-// gld_ClearAMBuffer
-//
-//==============================================================================
-procedure gld_ClearAMBuffer(const fw, fh: integer; const cc: LongWord);
-
-//==============================================================================
-//
-// gld_AddAutomapLine
-//
-//==============================================================================
-procedure gld_AddAutomapLine(const x1, y1, x2, y2: integer; const cc: LongWord);
-
-//==============================================================================
-//
-// gld_AddAutomapPatch
-//
-//==============================================================================
-procedure gld_AddAutomapPatch(const x, y: integer; const lump: integer);
-
-procedure gld_AddAutomapTriangle(
-  const x1, y1, u1, v1: integer;
-  const x2, y2, u2, v2: integer;
-  const x3, y3, u3, v3: integer;
-  const cc: LongWord; const lump: integer; const sec: Psector_t);
-
-//==============================================================================
-//
-// gld_DrawAutomap
-//
-//==============================================================================
-procedure gld_DrawAutomap;
 
 implementation
 
@@ -124,10 +104,10 @@ end;
 // gld_InitAutomap
 //
 //==============================================================================
-procedure gld_InitAutomap;
+class procedure TGlAutomapRoutines.gld_InitAutomap;
 begin
   // checked here, once, and not at every line of the map
-  if (gld_automaplist = nil) or (gld_automappainter = nil) then
+  if (not Assigned(gld_automaplist)) or (not Assigned(gld_automappainter)) then
     I_Error('gld_InitAutomap(): the automap is not configured (ComposeEngine was not called)');
   gld_automaplist.Clear;
 end;
@@ -137,9 +117,9 @@ end;
 // gld_ShutDownAutomap
 //
 //==============================================================================
-procedure gld_ShutDownAutomap;
+class procedure TGlAutomapRoutines.gld_ShutDownAutomap;
 begin
-  if gld_automaplist <> nil then
+  if Assigned(gld_automaplist) then
     gld_automaplist.Release;
 end;
 
@@ -148,9 +128,9 @@ end;
 // gld_ClearAMBuffer
 //
 //==============================================================================
-procedure gld_ClearAMBuffer(const fw, fh: integer; const cc: LongWord);
+class procedure TGlAutomapRoutines.gld_ClearAMBuffer(const AFw, AFh: integer; const ACc: LongWord);
 begin
-  gld_automaplist.AddBackground(fw, fh, cc);
+  gld_automaplist.AddBackground(AFw, AFh, ACc);
 end;
 
 //==============================================================================
@@ -158,9 +138,9 @@ end;
 // gld_AddAutomapLine
 //
 //==============================================================================
-procedure gld_AddAutomapLine(const x1, y1, x2, y2: integer; const cc: LongWord);
+class procedure TGlAutomapRoutines.gld_AddAutomapLine(const AX1, AY1, AX2, AY2: integer; const ACc: LongWord);
 begin
-  gld_automaplist.AddLine(x1, y1, x2, y2, cc);
+  gld_automaplist.AddLine(AX1, AY1, AX2, AY2, ACc);
 end;
 
 //==============================================================================
@@ -168,38 +148,38 @@ end;
 // gld_AddAutomapPatch
 //
 //==============================================================================
-procedure gld_AddAutomapPatch(const x, y: integer; const lump: integer);
+class procedure TGlAutomapRoutines.gld_AddAutomapPatch(const AX, AY: integer; const ALump: integer);
 begin
-  gld_automaplist.AddPatch(x, y, lump);
+  gld_automaplist.AddPatch(AX, AY, ALump);
 end;
 
-procedure gld_AddAutomapTriangle(
-  const x1, y1, u1, v1: integer;
-  const x2, y2, u2, v2: integer;
-  const x3, y3, u3, v3: integer;
-  const cc: LongWord; const lump: integer; const sec: Psector_t);
+class procedure TGlAutomapRoutines.gld_AddAutomapTriangle(
+  const AX1, AY1, AU1, AV1: integer;
+  const AX2, AY2, AU2, AV2: integer;
+  const AX3, AY3, AU3, AV3: integer;
+  const ACc: LongWord; const ALump: integer; const ASec: Psector_t);
 var
-  floor: TGlAutomapFloor;
+  LFloor: TGlAutomapFloor;
 begin
   // what the drawing read from the sector is read here: nothing moves between the two in a frame
-  floor.Flat := sec.floorpic;
-  floor.Ripples := sec.renderflags and SRF_RIPPLE_FLOOR <> 0;
+  LFloor.Flat := ASec.floorpic;
+  LFloor.Ripples := ASec.renderflags and SRF_RIPPLE_FLOOR <> 0;
 {$IFDEF DOOM_OR_STRIFE}
-  floor.OffsetX := sec.floor_xoffs;
-  floor.OffsetY := sec.floor_yoffs;
+  LFloor.OffsetX := ASec.floor_xoffs;
+  LFloor.OffsetY := ASec.floor_yoffs;
 {$ELSE}
-  floor.OffsetX := 0;
-  floor.OffsetY := 0;
+  LFloor.OffsetX := 0;
+  LFloor.OffsetY := 0;
 {$ENDIF}
-  floor.Angle := sec.floorangle;
-  floor.AngleX := sec.flooranglex;
-  floor.AngleY := sec.floorangley;
+  LFloor.Angle := ASec.floorangle;
+  LFloor.AngleX := ASec.flooranglex;
+  LFloor.AngleY := ASec.floorangley;
 
   gld_automaplist.AddTriangle(
-    x1, y1, u1, v1,
-    x2, y2, u2, v2,
-    x3, y3, u3, v3,
-    cc, lump, floor);
+    AX1, AY1, AU1, AV1,
+    AX2, AY2, AU2, AV2,
+    AX3, AY3, AU3, AV3,
+    ACc, ALump, LFloor);
 end;
 
 //==============================================================================
@@ -207,7 +187,7 @@ end;
 // gld_DrawAutomap
 //
 //==============================================================================
-procedure gld_DrawAutomap;
+class procedure TGlAutomapRoutines.gld_DrawAutomap;
 begin
   gld_automappainter.Paint(gld_automaplist.First, gld_automaplist.Count);
   gld_automaplist.Clear;

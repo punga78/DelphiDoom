@@ -144,7 +144,7 @@ begin
   begin
     source := TDStringList.Create;
     source.LoadFromStream(strm);
-    MDL_AppendFromScript(fmdl, source.Text);
+    TModelScriptModelRoutines.MDL_AppendFromScript(fmdl, source.Text);
     source.Free;
   end
   else if ext = '.DMX' then

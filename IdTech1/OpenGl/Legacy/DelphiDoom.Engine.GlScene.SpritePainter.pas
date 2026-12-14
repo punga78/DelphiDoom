@@ -155,15 +155,15 @@ begin
         if ASprite.flags and GLS_LIGHT <> 0 then
         begin
           if ASprite.flags and GLS_WHITELIGHT <> 0 then
-            gld_SetUplight(1.0, 1.0, 1.0)
+            TGlUplightRoutines.gld_SetUplight(1.0, 1.0, 1.0)
           else if ASprite.flags and GLS_REDLIGHT <> 0 then
-            gld_SetUplight(1.0, 0.0, 0.0)
+            TGlUplightRoutines.gld_SetUplight(1.0, 0.0, 0.0)
           else if ASprite.flags and GLS_GREENLIGHT <> 0 then
-            gld_SetUplight(0.0, 1.0, 0.0)
+            TGlUplightRoutines.gld_SetUplight(0.0, 1.0, 0.0)
           else if ASprite.flags and GLS_BLUELIGHT <> 0 then
-            gld_SetUplight(0.0, 0.0, 1.0)
+            TGlUplightRoutines.gld_SetUplight(0.0, 0.0, 1.0)
           else if ASprite.flags and GLS_YELLOWLIGHT <> 0 then
-            gld_SetUplight(1.0, 1.0, 0.0);
+            TGlUplightRoutines.gld_SetUplight(1.0, 1.0, 0.0);
           glBegin(GL_TRIANGLE_STRIP);
             glTexCoord2f(0.0, 0.0);
             glVertex3f(2.0 * ASprite.x1, 2.0 * ASprite.y1, 0.01);
@@ -178,7 +178,7 @@ begin
           glAlphaFunc(GL_GEQUAL, 0.5);
         end;
 
-  gld_BindPatch(ASprite.gltexture, ASprite.cm);
+  TGlTextureRoutines.gld_BindPatch(ASprite.gltexture, ASprite.cm);
 
   if ASprite.flags and GLS_SHADOW <> 0 then
   begin
@@ -190,24 +190,24 @@ begin
   begin
     if ASprite.flags and GLS_TRANSPARENT <> 0 then
     begin
-      gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
+      TGlRenderRoutines.gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
       glAlphaFunc(GL_GEQUAL, 0.01);
     end
     else if ASprite.flags and GLS_ADDITIVE <> 0 then
     begin
-      gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
+      TGlRenderRoutines.gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
       glAlphaFunc(GL_GEQUAL, 0.01);
       glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     end
     else if ASprite.flags and GLS_SUBTRACTIVE <> 0 then
     begin
-      gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
+      TGlRenderRoutines.gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
       glAlphaFunc(GL_GEQUAL, 0.01);
       glBlendFunc(GL_SRC_ALPHA, GL_ONE);
       glBlendEquation(GL_FUNC_REVERSE_SUBTRACT);
     end
     else
-      gld_StaticLight(ASprite.light);
+      TGlRenderRoutines.gld_StaticLight(ASprite.light);
   end;
   glBegin(GL_TRIANGLE_STRIP);
 {$IFDEF HEXEN}

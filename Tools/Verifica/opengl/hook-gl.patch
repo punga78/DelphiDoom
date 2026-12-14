@@ -1,8 +1,8 @@
 diff --git a/IdTech1/Base/DelphiDoom.Engine.Composition.pas b/IdTech1/Base/DelphiDoom.Engine.Composition.pas
-index cd7255256..7d6799444 100644
+index 665c92ab6..138f6514c 100644
 --- a/IdTech1/Base/DelphiDoom.Engine.Composition.pas
 +++ b/IdTech1/Base/DelphiDoom.Engine.Composition.pas
-@@ -20,6 +20,7 @@ procedure ComposeEngine;
+@@ -22,6 +22,7 @@ procedure ComposeEngine;
  implementation
  
  uses
@@ -10,7 +10,7 @@ index cd7255256..7d6799444 100644
  {$IFDEF RADIX}
    DelphiDoom.Engine.Radix.Composition,
    DelphiDoom.Engine.Level.RadixRules,
-@@ -683,7 +684,7 @@ begin
+@@ -739,7 +740,7 @@ begin
    // Windows: the choice of DirectInput (usedirectinput) was never set by anything
    LPoller := TInputFactory.CreatePoller(TInputFactory.CreateWindowsKeyboard,
      TInputFactory.CreateWindowsMouse, TInputFactory.CreateWindowsJoystick(LWindow),
@@ -19,7 +19,7 @@ index cd7255256..7d6799444 100644
      TEngineKeyMap.Create,
      TEngineInputSink.Create, ALog, NUMJOYBUTTONS);
    Result := LPoller;
-@@ -1826,6 +1827,7 @@ begin
+@@ -1979,6 +1980,7 @@ begin
    LParityClock := TParityFactory.CreateSwitchClock(LClock, LParitySwitch, TICRATE);
    LClock := LParityClock;
    LParity.AttachClock(LParityClock);
@@ -28,10 +28,10 @@ index cd7255256..7d6799444 100644
    I_ConfigureVideo(TVideoFactory.CreateServices);
    ComposeDisplayModes;
 diff --git a/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas b/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas
-index 1926acfc4..63494c4cd 100644
+index 542b1d923..cac221900 100644
 --- a/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas
 +++ b/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas
-@@ -74,6 +74,7 @@ type
+@@ -82,6 +82,7 @@ type
  implementation
  
  uses
@@ -39,7 +39,7 @@ index 1926acfc4..63494c4cd 100644
    System.SysUtils,
    d_delphi,
    doomdata,
-@@ -494,6 +495,7 @@ begin
+@@ -444,6 +445,7 @@ begin
    SetupGeometry;
    SpawnThings(LMapLump);
    FinishLevel;
@@ -48,7 +48,7 @@ index 1926acfc4..63494c4cd 100644
  
  end.
 diff --git a/IdTech1/Doom/GLDoom32.dpr b/IdTech1/Doom/GLDoom32.dpr
-index 4364c1ec6..d348d8122 100644
+index 243550a6e..2c51421fd 100644
 --- a/IdTech1/Doom/GLDoom32.dpr
 +++ b/IdTech1/Doom/GLDoom32.dpr
 @@ -57,6 +57,19 @@ uses
@@ -72,7 +72,7 @@ index 4364c1ec6..d348d8122 100644
    gl_misc in '..\OpenGl\Legacy\gl_misc.pas',
    gl_render in '..\OpenGl\Legacy\gl_render.pas',
 diff --git a/IdTech1/Heretic/GLHeretic32.dpr b/IdTech1/Heretic/GLHeretic32.dpr
-index 2d67f5c4e..5bcf9c1c5 100644
+index 1ec72451d..aed4ba196 100644
 --- a/IdTech1/Heretic/GLHeretic32.dpr
 +++ b/IdTech1/Heretic/GLHeretic32.dpr
 @@ -59,6 +59,19 @@ uses
@@ -96,7 +96,7 @@ index 2d67f5c4e..5bcf9c1c5 100644
    gl_misc in '..\OpenGl\Legacy\gl_misc.pas',
    gl_render in '..\OpenGl\Legacy\gl_render.pas',
 diff --git a/IdTech1/Hexen/GLHexen32.dpr b/IdTech1/Hexen/GLHexen32.dpr
-index 7bdf6267b..6a3a7d9f4 100644
+index f5d286148..5bba52f0c 100644
 --- a/IdTech1/Hexen/GLHexen32.dpr
 +++ b/IdTech1/Hexen/GLHexen32.dpr
 @@ -59,6 +59,19 @@ uses
@@ -120,7 +120,7 @@ index 7bdf6267b..6a3a7d9f4 100644
    gl_misc in '..\OpenGl\Legacy\gl_misc.pas',
    gl_render in '..\OpenGl\Legacy\gl_render.pas',
 diff --git a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas
-index 4bd40d3ad..aca8fa264 100644
+index 733d4e9a0..91026a6ed 100644
 --- a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas
 +++ b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas
 @@ -62,6 +62,7 @@ type
@@ -148,7 +148,7 @@ index 4bd40d3ad..aca8fa264 100644
  
  end.
 diff --git a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas
-index 66172e8af..772ab3c3e 100644
+index 3bfb5e8d8..f4b89c8a5 100644
 --- a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas
 +++ b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas
 @@ -65,6 +65,7 @@ type
@@ -160,7 +160,7 @@ index 66172e8af..772ab3c3e 100644
    d_delphi,
    dglOpenGL,
 @@ -235,6 +236,7 @@ begin
-     gld_Precache;
+     TGlTextureRoutines.gld_Precache;
    PreprocessSectors(ACarver, ASectors);
    FWalls.BeginLevel(numsegs);
 +  HarnessGl_AfterPreprocess(gld_vertexes, gld_texcoords, FNumVertexes, sectorloops);
@@ -168,7 +168,7 @@ index 66172e8af..772ab3c3e 100644
    glTexCoordPointer(2, GL_FLOAT, 0, gld_texcoords);
    glVertexPointer(3, GL_FLOAT, 0, gld_vertexes);
 diff --git a/IdTech1/Strife/GLStrife32.dpr b/IdTech1/Strife/GLStrife32.dpr
-index 5787ea5d8..c898454d9 100644
+index 2d1b067f5..a53509d51 100644
 --- a/IdTech1/Strife/GLStrife32.dpr
 +++ b/IdTech1/Strife/GLStrife32.dpr
 @@ -57,6 +57,19 @@ uses

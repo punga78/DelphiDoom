@@ -340,7 +340,7 @@ end;
 
 procedure TEngineGlSceneWallCollector.SetSky(const AWall: PGLWall);
 begin
-  AWall.gltexture := gld_RegisterTexture(
+  AWall.gltexture := TGlTextureRoutines.gld_RegisterTexture(
 {$IFDEF DOOM}SkyTexture(AWall)
 {$ELSE}r_sky.skytexture
 {$ENDIF}, false);
@@ -433,7 +433,7 @@ begin
   else
     Exit;
 
-  LTexture := gld_RegisterTexture(texturetranslation[LTextureId], true);
+  LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[LTextureId], true);
   if LTexture <> nil then
   begin
     LWall.gltexture := LTexture;
@@ -543,7 +543,7 @@ begin
     LWall.glseg.z2 :=  ASeg.v2.y / MAP_SCALE;
     LWall.ytop := ASector.ceilingheight / MAP_SCALE;
     LWall.ybottom := ASector.floorheight / MAP_SCALE;
-    LTexture := gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
     if LTexture <> nil then
     begin
       LWall.gltexture := LTexture;
@@ -572,7 +572,7 @@ begin
       SetSky(@LWall);
       Append(@LWall);
     end;
-    LTexture := gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
     if (LTexture <> nil) and (LFrontSector.ceilingheight > LFrontSector.floorheight) then
     begin
       LWall.gltexture := LTexture;
@@ -601,7 +601,7 @@ begin
       SetSky(@LWall);
       Append(@LWall);
     end;
-    LTexture := gld_RegisterTexture(texturetranslation[ASeg.sidedef.toptexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.toptexture], true);
     if LTexture <> nil then
     begin
       LWall.gltexture := LTexture;
@@ -670,7 +670,7 @@ begin
     begin
       if not ((LFrontSector.ceilingpic = skyflatnum) and (LBackSector.ceilingpic = skyflatnum)) then
       begin
-        LTexture := gld_RegisterTexture(texturetranslation[ASeg.sidedef.toptexture], true);
+        LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.toptexture], true);
         if LTexture <> nil then
         begin
           LWall.gltexture := LTexture;
@@ -686,7 +686,7 @@ begin
         begin
           LWall.ytop := LCeilingHeight / MAP_SCALE + SMALL_DELTA;
           LWall.ybottom := LFloorHeight / MAP_SCALE - SMALL_DELTA;
-          LTexture := gld_RegisterFlat(TRendererData.R_GetLumpForFlat(ASeg.backsector.ceilingpic), true, ASeg.backsector.ceilingpic);
+          LTexture := TGlTextureRoutines.gld_RegisterFlat(TRendererData.R_GetLumpForFlat(ASeg.backsector.ceilingpic), true, ASeg.backsector.ceilingpic);
           if LTexture <> nil then
           begin
             LWall.flag := GLDWF_TOPFLUD;
@@ -699,7 +699,7 @@ begin
     end;
 
     // midtexture
-    LTexture := gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
     if LTexture <> nil then
     begin
       LWall.gltexture := LTexture;
@@ -707,29 +707,29 @@ begin
       begin
         if ASeg.backsector.ceilingheight <= ASeg.frontsector.floorheight then
           goto bottomtexture;
-        LFloorHeight := gl_i_max(ASeg.frontsector.floorheight, ASeg.backsector.floorheight) + ASeg.sidedef.rowoffset;
+        LFloorHeight := TGlMathRoutines.gl_i_max(ASeg.frontsector.floorheight, ASeg.backsector.floorheight) + ASeg.sidedef.rowoffset;
         LCeilingHeight := LFloorHeight + (LTexture.realtexheight * FRACUNIT);
       end
       else
       begin
         if ASeg.backsector.ceilingheight <= ASeg.frontsector.floorheight then
           goto bottomtexture;
-        LCeilingHeight := gl_i_min(ASeg.frontsector.ceilingheight, ASeg.backsector.ceilingheight) + ASeg.sidedef.rowoffset;
+        LCeilingHeight := TGlMathRoutines.gl_i_min(ASeg.frontsector.ceilingheight, ASeg.backsector.ceilingheight) + ASeg.sidedef.rowoffset;
         LFloorHeight := LCeilingHeight - (LTexture.realtexheight * FRACUNIT);
       end;
 
       LMip := LTexture.realtexheight * LTexture.inv_buffer_height;
       if ASeg.sidedef.bottomtexture <> 0 then
-        LFloorMax := gl_i_max(ASeg.frontsector.floorheight, ASeg.backsector.floorheight)
+        LFloorMax := TGlMathRoutines.gl_i_max(ASeg.frontsector.floorheight, ASeg.backsector.floorheight)
       else
         LFloorMax := LFloorHeight;
       if ASeg.sidedef.toptexture <> 0 then
-        LCeilingMin := gl_i_min(ASeg.frontsector.ceilingheight, ASeg.backsector.ceilingheight)
+        LCeilingMin := TGlMathRoutines.gl_i_min(ASeg.frontsector.ceilingheight, ASeg.backsector.ceilingheight)
       else
         LCeilingMin := LCeilingHeight;
       LLineLength := abs(LCeilingHeight - LFloorHeight);
-      LWall.ytop := gl_i_min(LCeilingMin, LCeilingHeight) / MAP_SCALE;
-      LWall.ybottom := gl_i_max(LFloorMax, LFloorHeight) / MAP_SCALE;
+      LWall.ytop := TGlMathRoutines.gl_i_min(LCeilingMin, LCeilingHeight) / MAP_SCALE;
+      LWall.ybottom := TGlMathRoutines.gl_i_max(LFloorMax, LFloorHeight) / MAP_SCALE;
       LWall.flag := GLDWF_M2S;
       LWall.ul := OffsetUMiddle(LTexture, ASeg);
       LWall.ur := LWall.ul + (ASeg.length * LTexture.inv_buffer_width);
@@ -792,7 +792,7 @@ bottomtexture:
         LWall.ybottom := LFloorHeight / MAP_SCALE - SMALL_DELTA;
         if LWall.ytop <= FCameraZ then
         begin
-          LTexture := gld_RegisterFlat(TRendererData.R_GetLumpForFlat(ASeg.backsector.floorpic), true, ASeg.backsector.floorpic);
+          LTexture := TGlTextureRoutines.gld_RegisterFlat(TRendererData.R_GetLumpForFlat(ASeg.backsector.floorpic), true, ASeg.backsector.floorpic);
           if LTexture <> nil then
           begin
             LWall.flag := GLDWF_BOTFLUD;
@@ -804,7 +804,7 @@ bottomtexture:
       end
       else
       begin
-        LTexture := gld_RegisterTexture(texturetranslation[ASeg.sidedef.bottomtexture], true);
+        LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.bottomtexture], true);
         if LTexture <> nil then
         begin
           LWall.gltexture := LTexture;

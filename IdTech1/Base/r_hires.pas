@@ -568,7 +568,7 @@ begin
   LFullScreen := TConsoleNumbers.EvaluateBoolean(AParm, fullscreen);
 
   if LFullScreen <> fullscreen then
-    GL_ChangeFullScreen(LFullScreen);
+    TGlMainRoutines.GL_ChangeFullScreen(LFullScreen);
   R_CmdFullScreen;
 end;
 {$ELSE}
@@ -682,7 +682,7 @@ begin
   begin
     useexternaltextures := LExternal;
 {$IFDEF OPENGL}
-    gld_ClearTextureMemory;
+    TGlTextureRoutines.gld_ClearTextureMemory;
 {$ELSE}
     R_Clear32Cache;
 {$ENDIF}

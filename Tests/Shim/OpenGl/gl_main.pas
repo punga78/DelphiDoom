@@ -9,6 +9,8 @@
 // buffers does not touch any window, it calls the hook the test sets (nil = nothing).
 unit gl_main;
 
+{$I Doom32.inc}
+
 interface
 
 var
@@ -16,12 +18,25 @@ var
 
 procedure GL_SwapBuffers;
 
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlMainRoutines = class sealed
+  public
+    /// <summary>Calls the shim routine of the same name</summary>
+    class procedure GL_SwapBuffers; static;
+  end;
+
 implementation
 
 procedure GL_SwapBuffers;
 begin
   if Assigned(SwapBuffersHook) then
     SwapBuffersHook;
+end;
+
+class procedure TGlMainRoutines.GL_SwapBuffers;
+begin
+  gl_main.GL_SwapBuffers;
 end;
 
 end.

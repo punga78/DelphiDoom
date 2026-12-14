@@ -24,31 +24,31 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_ambient;
 
+{$I Doom32.inc}
+
 interface
-
-//==============================================================================
-//
-// gld_InitAmbient
-//
-//==============================================================================
-procedure gld_InitAmbient;
-
-//==============================================================================
-//
-// gld_AmbientDone
-//
-//==============================================================================
-procedure gld_AmbientDone;
 
 //==============================================================================
 //
 // gld_AmbientExecute
 //
 //==============================================================================
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlAmbientRoutines = class sealed
+  public
+    /// <summary>Loads the ambient light texture</summary>
+    class procedure gld_InitAmbient; static;
+    /// <summary>Releases the ambient light texture</summary>
+    class procedure gld_AmbientDone; static;
+  end;
+
 
 implementation
 
@@ -72,14 +72,14 @@ var
 // gld_InitAmbient
 //
 //==============================================================================
-procedure gld_InitAmbient;
+class procedure TGlAmbientRoutines.gld_InitAmbient;
 begin
   xstep := SCREENWIDTH / (AMBIENTPRECISION - 1);
   ystep := SCREENHEIGHT / (AMBIENTPRECISION - 1);
   ambient_tex := new(PTexture, Create);
   ambient_tex.ScaleTo(AMBIENTPRECISION, AMBIENTPRECISION);
   ambient_tex.ConvertTo32bit;
-  tex := gld_LoadExternalTexture(ambient_tex, True, GL_CLAMP);
+  tex := TGlTextureRoutines.gld_LoadExternalTexture(ambient_tex, True, GL_CLAMP);
 end;
 
 //==============================================================================
@@ -87,10 +87,10 @@ end;
 // gld_AmbientDone
 //
 //==============================================================================
-procedure gld_AmbientDone;
+class procedure TGlAmbientRoutines.gld_AmbientDone;
 begin
   glDeleteTextures(1, @tex);
-  if ambient_tex <> nil then
+  if Assigned(ambient_tex) then
     Dispose(ambient_tex, destroy);
 end;
 

@@ -16,7 +16,7 @@ Regole:
 
 - Le unit (tranne gl_voxels.pas, fetta 2: l'ottimizzatore di mesh e in IdTech1\Voxel) non hanno cambiato nome ne contenuto: i quattro `GL*32.dpr` le citano con `..\IdTech1\OpenGl\Legacy\...` e `..\Framework\OpenGlBinding\dglOpenGL.pas`.
 - Le chiamate GL restano chiamate dirette a `dglOpenGL`; le interfacce stanno a granularita di fotogramma, mai per vertice o per chiamata.
-- Le unit di `Legacy` seguono la regola del codice storico (niente rinomina ne riformattazione in massa).
+- Con F06 (#266) le routine libere di `Legacy` sono metodi statici di una classe per unit, con parametri `A*` e locali `L*`; il resto del codice storico non si riformatta in massa.
 
 ## Recorder: il registratore delle chiamate GL (fetta 1)
 

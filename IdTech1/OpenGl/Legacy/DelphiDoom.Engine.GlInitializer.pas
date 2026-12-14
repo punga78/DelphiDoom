@@ -137,7 +137,7 @@ begin
       gl_uselightmaps := false;
     end;
   end;
-  gld_InitAutomap;
+  TGlAutomapRoutines.gld_InitAutomap;
 end;
 
 procedure TEngineGlInitializer.InitLightTable;
@@ -209,7 +209,7 @@ begin
     ext_lst.Free;
   end;
 
-  gld_InitPalettedTextures;
+  TGlTextureRoutines.gld_InitPalettedTextures;
 
   glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
 
@@ -259,7 +259,7 @@ begin
   glHint(GL_POLYGON_SMOOTH_HINT, GL_NICEST);
 
 // Texture filtering and mipmaping
-  gld_SetCurrTexFiltering(gld_GetCurrTexFiltering);
+  TGlTextureRoutines.gld_SetCurrTexFiltering(TGlTextureRoutines.gld_GetCurrTexFiltering);
 
 // Texture format
   gl_tex_format := DEF_TEX_FORMAT;
@@ -281,17 +281,17 @@ begin
   FVSync.Start;
 
   InitLightTable;
-  gld_CalculateSky(100000.0);
+  TGlSkyRoutines.gld_CalculateSky(100000.0);
   if ADynamicLights = nil then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
   if ADynamicLights.Load(gldefs_as_lightdef) then
     lightdeflumppresent := true;
-  gld_InitDynamicShadows;
-  gld_InitModels;
-  gld_InitVoxels;
-  gld_InitLightmap;
-  gld_InitAmbient;
+  TGlShadowRoutines.gld_InitDynamicShadows;
+  TGlModelRoutines.gld_InitModels;
+  TGlVoxelRoutines.gld_InitVoxels;
+  TGlLightmapRoutines.gld_InitLightmap;
+  TGlAmbientRoutines.gld_InitAmbient;
 end;
 
 end.

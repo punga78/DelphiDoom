@@ -1146,7 +1146,7 @@ end;
 
 class procedure TMainRoutines.D_Display;
 begin
-  I_StartUpdate;
+  TGlMainRoutines.I_StartUpdate;
   THudRoutines.HU_DoFPSStuff;
   if firstinterpolation then
     MT_ZeroMemory(screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
@@ -2721,7 +2721,7 @@ begin
   SUC_Progress(93);
 
 {$IFDEF OPENGL}
-  GL_InitGraphics;
+  TGlMainRoutines.GL_InitGraphics;
 {$ELSE}
   I_InitGraphics;
 {$ENDIF}

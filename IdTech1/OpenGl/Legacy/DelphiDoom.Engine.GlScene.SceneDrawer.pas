@@ -136,7 +136,7 @@ begin
           Continue;
         if gl_drawsky and (LKind >= GLDWF_SKY) then
         begin
-          gld_PauseLightmap;
+          TGlLightmapRoutines.gld_PauseLightmap;
           if gl_shared_texture_palette then
             glDisable(GL_SHARED_TEXTURE_PALETTE_EXT);
           glEnable(GL_TEXTURE_GEN_S);
@@ -156,7 +156,7 @@ begin
           end;
         if gl_drawsky and (LKind >= GLDWF_SKY) then
         begin
-          gld_ResumeLightmap;
+          TGlLightmapRoutines.gld_ResumeLightmap;
           TEngineGlSceneFog.Start;
           glDisable(GL_TEXTURE_GEN_Q);
           glDisable(GL_TEXTURE_GEN_T);
@@ -205,11 +205,11 @@ begin
 
   glDisable(GL_DEPTH_TEST);
   if APitch <= -35.0 then
-    gld_DrawSky(True, False)
+    TGlSkyRoutines.gld_DrawSky(True, False)
   else if APitch >= 35.0 then
-    gld_DrawSky(False, True)
+    TGlSkyRoutines.gld_DrawSky(False, True)
   else
-    gld_DrawSky(True, True);
+    TGlSkyRoutines.gld_DrawSky(True, True);
 
   glEnable(GL_DEPTH_TEST);
   glDisable(GL_STENCIL_TEST); // Turn off the stencil buffer test
@@ -234,11 +234,11 @@ begin
     if not gl_stencilsky and FWalls.SkyMet then
     begin
       if APitch <= -35.0 then
-        gld_DrawSky(True, False)
+        TGlSkyRoutines.gld_DrawSky(True, False)
       else if APitch >= 35.0 then
-        gld_DrawSky(False, True)
+        TGlSkyRoutines.gld_DrawSky(False, True)
       else
-        gld_DrawSky(True, True);
+        TGlSkyRoutines.gld_DrawSky(True, True);
     end;
   end
   else
@@ -250,7 +250,7 @@ begin
   gl_uselightmaps := gl_uselightmaps and canuselightmaps;
 
   if gl_uselightmaps then
-    gld_ActivateLightmap;
+    TGlLightmapRoutines.gld_ActivateLightmap;
 
   glEnableClientState(GL_VERTEX_ARRAY);
   glEnableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -325,7 +325,7 @@ begin
   DrawWalls(GLDWF_BOTFLUD, True);
 
   if gl_uselightmaps then
-    gld_DeActivateLightmap;
+    TGlLightmapRoutines.gld_DeActivateLightmap;
 
   glDisable(GL_FOG);
 

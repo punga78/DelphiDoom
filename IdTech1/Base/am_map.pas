@@ -1113,7 +1113,7 @@ end;
 class procedure TAutomapRoutines.AM_drawFline(AFl: Pfline_t; AColor: integer);
 {$IFDEF OPENGL}
 begin
-  gld_AddAutomapLine(AFl.a.x, AFl.a.y, AFl.b.x, AFl.b.y,  videopal[AColor]);
+  TGlAutomapRoutines.gld_AddAutomapLine(AFl.a.x, AFl.a.y, AFl.b.x, AFl.b.y,  videopal[AColor]);
 end;
 {$ELSE}
 var
@@ -1564,7 +1564,7 @@ begin
 
       if (LFx >= f_x) and (LFx <= f_w - LW) and (LFy >= f_y) and (LFy <= f_h - LH) then
 {$IFDEF OPENGL}
-        gld_AddAutomapPatch(LFx, LFy, marknumsid[LI])
+        TGlAutomapRoutines.gld_AddAutomapPatch(LFx, LFy, marknumsid[LI])
 {$ELSE}
         V_DrawPatchZoomed(LFx, LFy, SCN_FG, marknums[LI], false, FRACUNIT * SCREENHEIGHT div 200);
 {$ENDIF}
@@ -1585,8 +1585,8 @@ begin
   else
     fb[(f_w * (f_h div 2)) + (f_w div 2)] := AColor; // single point for now
 {$ELSE}
-  gld_AddAutomapLine(f_w div 2 - 1, f_h div 2, f_w div 2 + 1, f_h div 2,  videopal[AColor]);
-  gld_AddAutomapLine(f_w div 2, f_h div 2 - 1, f_w div 2, f_h div 2 + 1,  videopal[AColor]);
+  TGlAutomapRoutines.gld_AddAutomapLine(f_w div 2 - 1, f_h div 2, f_w div 2 + 1, f_h div 2,  videopal[AColor]);
+  TGlAutomapRoutines.gld_AddAutomapLine(f_w div 2, f_h div 2 - 1, f_w div 2, f_h div 2 + 1,  videopal[AColor]);
 {$ENDIF}
 end;
 
@@ -1606,7 +1606,7 @@ begin
   if amstate = am_only then
   begin
 {$IFDEF OPENGL}
-    gld_ClearAMBuffer(f_w, f_h, TAutomapGameRules.GlBackgroundColor);
+    TGlAutomapRoutines.gld_ClearAMBuffer(f_w, f_h, TAutomapGameRules.GlBackgroundColor);
 {$ELSE}
     TAutomapRoutines.AM_clearFB(TAutomapGameRules.BackgroundIndex);
 {$ENDIF}
@@ -1628,7 +1628,7 @@ begin
   TAutomapRoutines.AM_drawCrosshair(XHAIRCOLORS);
 
 {$IFDEF OPENGL}
-  gld_DrawAutomap;
+  TGlAutomapRoutines.gld_DrawAutomap;
 {$ENDIF}
 end;
 

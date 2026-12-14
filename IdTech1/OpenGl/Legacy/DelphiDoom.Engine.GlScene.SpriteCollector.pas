@@ -148,7 +148,7 @@ begin
       integer((LongWord(LMobj.flags) and LongWord(MF_TRANSLATION)) shr MF_TRANSSHIFT);
   if not IsIntegerInRange(LSprite.cm, 0, CR_INVUL) then
     LSprite.cm := Ord(CR_LIMIT);
-  LSprite.gltexture := gld_RegisterPatch(AVisSprite.patch + firstspritelump, LSprite.cm);
+  LSprite.gltexture := TGlTextureRoutines.gld_RegisterPatch(AVisSprite.patch + firstspritelump, LSprite.cm);
   if LSprite.gltexture = nil then
     Exit;
 

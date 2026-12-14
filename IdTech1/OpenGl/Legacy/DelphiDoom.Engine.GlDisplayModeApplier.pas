@@ -36,12 +36,12 @@ uses
 
 procedure TEngineGlDisplayModeApplier.ApplyDisplayMode(AWidth, AHeight: Integer);
 begin
-  GL_SetDisplayMode(AWidth, AHeight);
+  TGlMainRoutines.GL_SetDisplayMode(AWidth, AHeight);
 end;
 
 procedure TEngineGlDisplayModeApplier.ApplyGLDisplayMode;
 begin
-  GL_NotifyDisplayMode;
+  TGlMainRoutines.GL_NotifyDisplayMode;
 end;
 
 end.

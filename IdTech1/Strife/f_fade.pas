@@ -254,7 +254,7 @@ begin
   fade_scr_start := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   I_ReadScreen32(fade_scr_start);
 {$IFDEF OPENGL}
-  I_ReverseScreen(fade_scr_start);
+  TGlMainRoutines.I_ReverseScreen(fade_scr_start);
 {$ENDIF}
 end;
 
@@ -268,7 +268,7 @@ begin
   fade_scr_end := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   I_ReadScreen32(fade_scr_end);
 {$IFDEF OPENGL}
-  I_ReverseScreen(fade_scr_end);
+  TGlMainRoutines.I_ReverseScreen(fade_scr_end);
 {$ENDIF}
 end;
 

@@ -204,7 +204,7 @@ end;
 procedure TEngineGlFrameEnder.FinishWipe;
 begin
   glPushAttrib(GL_ALL_ATTRIB_BITS);
-  gld_Enable2D;
+  TGlRenderRoutines.gld_Enable2D;
 
   if FWipeTexture = 0 then
     glGenTextures(1, @FWipeTexture);
@@ -254,17 +254,17 @@ begin
 
   glDisable(GL_BLEND);
 
-  gld_Disable2D;
+  TGlRenderRoutines.gld_Disable2D;
   glPopAttrib;
 
-  gld_Finish;
+  TGlRenderRoutines.gld_Finish;
 end;
 
 {$IFNDEF HEXEN}
 procedure TEngineGlFrameEnder.FinishEndoom;
 begin
   glPushAttrib(GL_ALL_ATTRIB_BITS);
-  gld_Enable2D;
+  TGlRenderRoutines.gld_Enable2D;
 
   glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT or GL_STENCIL_BUFFER_BIT);
 
@@ -303,10 +303,10 @@ begin
 
   glDisable(GL_BLEND);
 
-  gld_Disable2D;
+  TGlRenderRoutines.gld_Disable2D;
   glPopAttrib;
 
-  gld_Finish;
+  TGlRenderRoutines.gld_Finish;
 end;
 {$ENDIF}
 
@@ -317,7 +317,7 @@ var
 {$ENDIF}
 begin
   glPushAttrib(GL_ALL_ATTRIB_BITS);
-  gld_Enable2D;
+  TGlRenderRoutines.gld_Enable2D;
 
   glBindTexture(GL_TEXTURE_2D, FOverlayTexture);
   ApplyHudFilter;
@@ -399,11 +399,11 @@ begin
 
   glDisable(GL_BLEND);
 
-  gld_Disable2D;
+  TGlRenderRoutines.gld_Disable2D;
   glPopAttrib;
 
   if ADoFlush then
-    gld_Finish;
+    TGlRenderRoutines.gld_Finish;
 end;
 
 end.

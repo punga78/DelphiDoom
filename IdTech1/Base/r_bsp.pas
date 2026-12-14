@@ -797,11 +797,11 @@ begin
     exit;
 
 {$IFDEF OPENGL}
-  if not gld_clipper_SafeCheckRange(angle2, angle1) then
+  if not TGlClipperRoutines.gld_clipper_SafeCheckRange(angle2, angle1) then
     exit;
 
   if line.backsector = nil then
-    gld_clipper_SafeAddClipRange(angle2, angle1)
+    TGlClipperRoutines.gld_clipper_SafeAddClipRange(angle2, angle1)
   else
   begin
     if line.frontsector = line.backsector then
@@ -812,13 +812,13 @@ begin
 {$ELSE}
     if R_CheckClip(line, line.frontsector, line.backsector) then
 {$ENDIF}
-      gld_clipper_SafeAddClipRange(angle2, angle1);
+      TGlClipperRoutines.gld_clipper_SafeAddClipRange(angle2, angle1);
   end;
 
 {$IFDEF HEXEN}
-  gld_AddWall(line, false, nil); // JVAL OPENGL
+  TGlRenderRoutines.gld_AddWall(line, false, nil); // JVAL OPENGL
 {$ELSE}
-  gld_AddWall(line); // JVAL OPENGL
+  TGlRenderRoutines.gld_AddWall(line); // JVAL OPENGL
 {$ENDIF}
 {$ELSE}
 
@@ -1010,7 +1010,7 @@ begin
 {$IFDEF OPENGL}
   angle1 := TRendererMain.R_PointToAngleEx(x1, y1);
   angle2 := TRendererMain.R_PointToAngleEx(x2, y2);
-  result := gld_clipper_SafeCheckRange(angle2, angle1);
+  result := TGlClipperRoutines.gld_clipper_SafeCheckRange(angle2, angle1);
   exit;
 {$ELSE}
   // check clip list for an open space
@@ -1511,7 +1511,7 @@ begin
     begin
 {$IFDEF OPENGL}
       if not polySeg^.miniseg then
-        gld_AddWall(polySeg^, true, frontsector);
+        TGlRenderRoutines.gld_AddWall(polySeg^, true, frontsector);
 {$ELSE}
       if not polySeg^.miniseg then
         R_AddLine(polySeg^);
@@ -1532,9 +1532,9 @@ begin
       begin
         if line.linedef.flags and ML_TWOSIDED = 0 then
 {$IFDEF HEXEN}
-          gld_AddWall(line, false, nil)
+          TGlRenderRoutines.gld_AddWall(line, false, nil)
 {$ELSE}
-          gld_AddWall(line)
+          TGlRenderRoutines.gld_AddWall(line)
 {$ENDIF}
         else
           R_AddLine(line);
@@ -1559,7 +1559,7 @@ begin
   if ceilingplane <> nil then
     TRendererPlane.R_CalcPlaneOffsets(ceilingplane);
 {$ENDIF}
-  gld_AddPlane(num, floorplane, ceilingplane); // JVAL OPENGL
+  TGlRenderRoutines.gld_AddPlane(num, floorplane, ceilingplane); // JVAL OPENGL
 {$ELSE}
   while count <> 0 do
   begin

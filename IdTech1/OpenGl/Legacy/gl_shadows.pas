@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 //
 // JVAL
 //
@@ -33,6 +31,8 @@
 //
 
 unit gl_shadows;
+
+{$I Doom32.inc}
 
 interface
 
@@ -43,29 +43,24 @@ uses
 var
   gl_drawshadows: boolean = true;
 
-//==============================================================================
-//
-// gld_InitDynamicShadows
-//
-//==============================================================================
-procedure gld_InitDynamicShadows;
-
-//==============================================================================
-//
-// gld_DynamicShadowsDone
-//
-//==============================================================================
-procedure gld_DynamicShadowsDone;
-
-//==============================================================================
-//
-// gld_GetDynamicShadow
-//
-//==============================================================================
-function gld_GetDynamicShadow(const radious: integer): PGLDRenderLight;
-
 const
   SHADOWSDRAWRANGE = 2048 * FRACUNIT;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlShadowRoutines = class sealed
+  public
+    /// <summary>Creates the texture of the dynamic shadows</summary>
+    class procedure gld_InitDynamicShadows; static;
+    /// <summary>Releases the texture of the dynamic shadows</summary>
+    class procedure gld_DynamicShadowsDone; static;
+    /// <summary>Texture of the dynamic shadow</summary>
+    class function gld_GetDynamicShadow(const ARadious: integer): PGLDRenderLight; static;
+  end;
+
 
 implementation
 
@@ -85,21 +80,21 @@ var
 // gld_InitDynamicShadows
 //
 //==============================================================================
-procedure gld_InitDynamicShadows;
+class procedure TGlShadowRoutines.gld_InitDynamicShadows;
 var
-  i: integer;
+  LI: integer;
 begin
   ZeroMemory(@shadows, SizeOf(shadows));
-  for i := 0 to NUMSHADOWS - 1 do
+  for LI := 0 to NUMSHADOWS - 1 do
   begin
-    shadows[i].r := 0.0;
-    shadows[i].g := 0.0;
-    shadows[i].b := 0.0;
-    shadows[i].radius := (1 + i) * SHADOWSTEP / MAP_COEFF;
-    shadows[i].x := 0.0;
-    shadows[i].y := 0.0;
-    shadows[i].z := 0.0;
-    shadows[i].shadow := true;
+    shadows[LI].r := 0.0;
+    shadows[LI].g := 0.0;
+    shadows[LI].b := 0.0;
+    shadows[LI].radius := (1 + LI) * SHADOWSTEP / MAP_COEFF;
+    shadows[LI].x := 0.0;
+    shadows[LI].y := 0.0;
+    shadows[LI].z := 0.0;
+    shadows[LI].shadow := true;
   end;
 end;
 
@@ -108,7 +103,7 @@ end;
 // gld_DynamicShadowsDone
 //
 //==============================================================================
-procedure gld_DynamicShadowsDone;
+class procedure TGlShadowRoutines.gld_DynamicShadowsDone;
 begin
 end;
 
@@ -117,16 +112,16 @@ end;
 // gld_GetDynamicShadow
 //
 //==============================================================================
-function gld_GetDynamicShadow(const radious: integer): PGLDRenderLight;
+class function TGlShadowRoutines.gld_GetDynamicShadow(const ARadious: integer): PGLDRenderLight;
 var
-  idx: integer;
+  LIdx: integer;
 begin
-  idx := radious div SHADOWSTEP;
-  if idx < 0 then
-    idx := 0
-  else if idx >= NUMSHADOWS then
-    idx := NUMSHADOWS - 1;
-  result := @shadows[idx];
+  LIdx := ARadious div SHADOWSTEP;
+  if LIdx < 0 then
+    LIdx := 0
+  else if LIdx >= NUMSHADOWS then
+    LIdx := NUMSHADOWS - 1;
+  result := @shadows[LIdx];
 end;
 
 end.

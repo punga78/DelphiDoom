@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit mdl_script_proclist;
+
+{$I Doom32.inc}
 
 interface
 
@@ -41,6 +41,7 @@ uses
 type
   // the function of the model scripts (it was in ps_proclist.pas, that the other scripts do not use any more:
   // their functions are in the registry of Framework\ScriptHost)
+  // stile-ok: S06 historic name
   procitem_t = record
     proc: Pointer;
     decl: TString;
@@ -52,55 +53,54 @@ type
   procitem_tArray = array[0..$FFF] of procitem_t;
   Pprocitem_tArray = ^procitem_tArray;
 
+  // stile-ok: S05 historic list class of the unit
   TMDLProcedureList = class(TObject)
   private
-    fList: Pprocitem_tArray;
-    fNumItems: integer;
-    fRealSize: integer;
+    FList: Pprocitem_tArray;
+    FNumItems: integer;
+    FRealSize: integer;
   public
+    /// <summary>Creates an empty list</summary>
     constructor Create; virtual;
     destructor Destroy; override;
-    procedure Add(const decl: string; const proc: pointer); virtual;
-    procedure RegisterProcsComp(Sender: TPSPascalCompiler); virtual;
-    procedure RegisterProcsExec(Sender: TPSExec); virtual;
+    /// <summary>Adds a function, with its declaration for the scripts</summary>
+    procedure Add(const ADecl: string; const AProc: pointer); virtual;
+    /// <summary>Declares all the functions to the compiler</summary>
+    procedure RegisterProcsComp(ASender: TPSPascalCompiler); virtual;
+    /// <summary>Gives all the addresses to the executer</summary>
+    procedure RegisterProcsExec(ASender: TPSExec); virtual;
+    /// <summary>Empties the list</summary>
     procedure Reset;
+    /// <summary>Text of all the declarations</summary>
     function GetDeclarations: string;
-    property Count: integer read fNumItems;
+    /// <summary>Number of functions in the list</summary>
+    property Count: integer read FNumItems;
   end;
-
-//==============================================================================
-//
-// MDL_InitProcList
-//
-//==============================================================================
-procedure MDL_InitProcList;
-
-//==============================================================================
-//
-// MDL_ShutDownProcList
-//
-//==============================================================================
-procedure MDL_ShutDownProcList;
-
-//==============================================================================
-//
-// MDL_RegisterProcsCompiler
-//
-//==============================================================================
-procedure MDL_RegisterProcsCompiler(const C: TPSPascalCompiler);
-
-//==============================================================================
-//
-// MDL_RegisterProcsExec
-//
-//==============================================================================
-procedure MDL_RegisterProcsExec(const E: TPSExec);
 
 //==============================================================================
 //
 // MDL_Procs
 //
 //==============================================================================
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic list class
+  TModelScriptProcRoutines = class sealed
+  public
+    /// <summary>Creates the list of the functions that the model scripts can call</summary>
+    class procedure MDL_InitProcList; static;
+    /// <summary>Releases the list of the script functions</summary>
+    class procedure MDL_ShutDownProcList; static;
+    /// <summary>Declares the script functions to the compiler</summary>
+    class procedure MDL_RegisterProcsCompiler(const AC: TPSPascalCompiler); static;
+    /// <summary>Gives the addresses of the script functions to the executer</summary>
+    class procedure MDL_RegisterProcsExec(const AE: TPSExec); static;
+  end;
+
 
 implementation
 
@@ -116,9 +116,9 @@ uses
 //==============================================================================
 constructor TMDLProcedureList.Create;
 begin
-  fList := nil;
-  fNumItems := 0;
-  fRealSize := 0;
+  FList := nil;
+  FNumItems := 0;
+  FRealSize := 0;
   inherited Create;
 end;
 
@@ -129,17 +129,17 @@ end;
 //==============================================================================
 destructor TMDLProcedureList.Destroy;
 var
-  i: integer;
+  LI: integer;
 begin
-  if fRealSize > 0 then
+  if FRealSize > 0 then
   begin
-    for i := 0 to fRealSize - 1 do
+    for LI := 0 to FRealSize - 1 do
     begin
-      fList[i].decl.Free;
-      fList[i].name.Free;
-      fList[i].exportdecl.Free;
+      FList[LI].decl.Free;
+      FList[LI].name.Free;
+      FList[LI].exportdecl.Free;
     end;
-    ReallocMem(fList, 0);
+    ReallocMem(FList, 0);
   end;
 
   inherited;
@@ -150,35 +150,35 @@ end;
 // TMDLProcedureList.Add
 //
 //==============================================================================
-procedure TMDLProcedureList.Add(const decl: string; const proc: pointer);
+procedure TMDLProcedureList.Add(const ADecl: string; const AProc: pointer);
 const
   REALLOCSTEP = 16;
 var
-  i: integer;
-  decl1: string;
+  LI: integer;
+  LDecl1: string;
 begin
-  decl1 := Trim(decl);
-  if decl1 = '' then
+  LDecl1 := Trim(ADecl);
+  if LDecl1 = '' then
     Exit;
 
-  if decl1[Length(decl1)] <> ';' then
-    decl1 := decl1 + ';';
-  if fNumItems >= fRealSize then
+  if LDecl1[Length(LDecl1)] <> ';' then
+    LDecl1 := LDecl1 + ';';
+  if FNumItems >= FRealSize then
   begin
-    ReallocMem(fList, (fRealSize + REALLOCSTEP) * SizeOf(procitem_t));
-    for i := fRealSize to fRealSize + REALLOCSTEP - 1 do
+    ReallocMem(FList, (FRealSize + REALLOCSTEP) * SizeOf(procitem_t));
+    for LI := FRealSize to FRealSize + REALLOCSTEP - 1 do
     begin
-      fList[i].decl := TString.Create('');
-      fList[i].name := TString.Create('');
-      fList[i].exportdecl := TString.Create('');
+      FList[LI].decl := TString.Create('');
+      FList[LI].name := TString.Create('');
+      FList[LI].exportdecl := TString.Create('');
     end;
-    fRealSize := fRealSize + REALLOCSTEP;
+    FRealSize := FRealSize + REALLOCSTEP;
   end;
-  fList[fNumItems].proc := proc;
-  fList[fNumItems].decl.str := decl1;
-  fList[fNumItems].exportdecl.str := decl1;
-  fList[fNumItems].iscomputed := true;
-  inc(fNumItems);
+  FList[FNumItems].proc := AProc;
+  FList[FNumItems].decl.str := LDecl1;
+  FList[FNumItems].exportdecl.str := LDecl1;
+  FList[FNumItems].iscomputed := true;
+  inc(FNumItems);
 end;
 
 //==============================================================================
@@ -186,18 +186,18 @@ end;
 // TMDLProcedureList.RegisterProcsComp
 //
 //==============================================================================
-procedure TMDLProcedureList.RegisterProcsComp(Sender: TPSPascalCompiler);
+procedure TMDLProcedureList.RegisterProcsComp(ASender: TPSPascalCompiler);
 var
-  i: integer;
-  reg: TPSRegProc;
+  LI: integer;
+  LReg: TPSRegProc;
 begin
-  for i := 0 to fNumItems - 1 do
+  for LI := 0 to FNumItems - 1 do
   begin
-    reg := Sender.AddDelphiFunction(AnsiString(fList[i].decl.str));
-    if reg <> nil then
+    LReg := ASender.AddDelphiFunction(AnsiString(FList[LI].decl.str));
+    if Assigned(LReg) then
     begin
-      fList[i].name.str := string(reg.Name);
-      fList[i].iscomputed := true;
+      FList[LI].name.str := string(LReg.Name);
+      FList[LI].iscomputed := true;
     end;
   end;
 end;
@@ -207,13 +207,13 @@ end;
 // TMDLProcedureList.RegisterProcsExec
 //
 //==============================================================================
-procedure TMDLProcedureList.RegisterProcsExec(Sender: TPSExec);
+procedure TMDLProcedureList.RegisterProcsExec(ASender: TPSExec);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to fNumItems - 1 do
-    if fList[i].iscomputed then
-      Sender.RegisterDelphiFunction(fList[i].proc, AnsiString(fList[i].name.str), cdRegister);
+  for LI := 0 to FNumItems - 1 do
+    if FList[LI].iscomputed then
+      ASender.RegisterDelphiFunction(FList[LI].proc, AnsiString(FList[LI].name.str), cdRegister);
 end;
 
 //==============================================================================
@@ -223,10 +223,10 @@ end;
 //==============================================================================
 procedure TMDLProcedureList.Reset;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to fNumItems - 1 do
-    fList[i].iscomputed := false;
+  for LI := 0 to FNumItems - 1 do
+    FList[LI].iscomputed := false;
 end;
 
 //==============================================================================
@@ -236,11 +236,11 @@ end;
 //==============================================================================
 function TMDLProcedureList.GetDeclarations: string;
 var
-  i: integer;
+  LI: integer;
 begin
   Result := '';
-  for i := 0 to fNumItems - 1 do
-    Result := Result + flist[i].exportdecl.str + #13#10;
+  for LI := 0 to FNumItems - 1 do
+    Result := Result + FList[LI].exportdecl.str + #13#10;
 end;
 
 var
@@ -251,80 +251,80 @@ var
 // MDL_InitProcList
 //
 //==============================================================================
-procedure MDL_InitProcList;
+class procedure TModelScriptProcRoutines.MDL_InitProcList;
 begin
   proclist := TMDLProcedureList.Create;
 
   //--- base functions
-  proclist.Add('procedure Write(const parm: string);', @MDLS_Write);
-  proclist.Add('procedure WriteFmt(const Fmt: string; const args: array of const);', @MDLS_WriteFmt);
-  proclist.Add('procedure Writeln(const parm: string);', @MDLS_Writeln);
-  proclist.Add('procedure WritelnFmt(const Fmt: string; const args: array of const);', @MDLS_WritelnFmt);
-  proclist.Add('procedure BreakPoint(const msg: string);', @MDLS_BreakPoint);
-  proclist.Add('function Tan(const parm: Extended): Extended;', @MDLS_Tan);
-  proclist.Add('function Sin360(const parm: Extended): Extended;', @MDLS_Sin360);
-  proclist.Add('function Cos360(const parm: Extended): Extended;', @MDLS_Cos360);
-  proclist.Add('function Tan360(const parm: Extended): Extended;', @MDLS_Tan360);
-  proclist.Add('function Format(const Fmt: string; const args: array of const): string;', @MDLS_Format);
-  proclist.Add('function IFI(const condition: boolean; const iftrue, iffalse: Int64): Int64;', @MDLS_IFI);
-  proclist.Add('function IFF(const condition: boolean; const iftrue, iffalse: Extended): Extended;', @MDLS_IFF);
-  proclist.Add('function IFS(const condition: boolean; const iftrue, iffalse: string): string;', @MDLS_IFS);
-  proclist.Add('function Odd(const x: integer): boolean;', @MDLS_Odd);
-  proclist.Add('function Even(const x: integer): boolean;', @MDLS_Even);
-  proclist.Add('function MergeIntegerArrays(const A1, A2: TIntegerArray): TIntegerArray;', @MDLS_MergeIntegerArrays);
-  proclist.Add('function MergeInt64Arrays(const A1, A2: TInt64Array): TInt64Array;', @MDLS_MergeInt64Arrays);
-  proclist.Add('function MergeLongWordArrays(const A1, A2: TLongWordArray): TLongWordArray;', @MDLS_MergeLongWordArrays);
-  proclist.Add('function MergeSingleArrays(const A1, A2: TSingleArray): TSingleArray;', @MDLS_MergeSingleArrays);
-  proclist.Add('function MergeFloatArrays(const A1, A2: TFloatArray): TFloatArray;', @MDLS_MergeSingleArrays);
-  proclist.Add('function MergeDoubleArrays(const A1, A2: TDoubleArray): TDoubleArray;', @MDLS_MergeDoubleArrays);
-  proclist.Add('function MergeExtendedArrays(const A1, A2: TExtendedArray): TExtendedArray;', @MDLS_MergeExtendedArrays);
-  proclist.Add('function IsPrime(const N: Int64): Boolean;', @MDLS_IsPrime);
-  proclist.Add('function IsIntegerInRange(const test, f1, f2: integer): boolean;', @MDLS_IsIntegerInRange);
-  proclist.Add('function IsLongWordInRange(const test, f1, f2: LongWord): boolean;', @MDLS_IsLongWordInRange);
-  proclist.Add('function IsFloatInRange(const test, f1, f2: single): boolean;', @MDLS_IsFloatInRange);
-  proclist.Add('function IsSingleInRange(const test, f1, f2: single): boolean;', @MDLS_IsFloatInRange);
-  proclist.Add('function IsDoubleInRange(const test, f1, f2: double): boolean;', @MDLS_IsDoubleInRange);
-  proclist.Add('function IsExtendedInRange(const test, f1, f2: Extended): boolean;', @MDLS_IsExtendedInRange);
-  proclist.Add('function Sqr(const x: Extended): Extended;', @MDLS_Sqr);
-  proclist.Add('function Sqrt(const x: Extended): Extended;', @MDLS_Sqrt);
-  proclist.Add('function Cube(const x: Extended): Extended;', @MDLS_Cube);
-  proclist.Add('function ArcCos(const X : Extended) : Extended;', @MDLS_ArcCos);
-  proclist.Add('function ArcSin(const X : Extended) : Extended;', @MDLS_ArcSin);
-  proclist.Add('function ArcTan2(const Y, X: Extended): Extended;', @MDLS_ArcTan2);
-  proclist.Add('procedure SinCosE(const Theta: Extended; var S, C: Extended);', @MDLS_SinCosE);
-  proclist.Add('procedure SinCosD(const Theta: Extended; var S, C: Double);', @MDLS_SinCosD);
-  proclist.Add('procedure SinCosF(const Theta: Extended; var S, C: Single);', @MDLS_SinCosF);
-  proclist.Add('function Cosh(const X: Extended): Extended;', @MDLS_Cosh);
-  proclist.Add('function Sinh(const X: Extended): Extended;', @MDLS_Sinh);
-  proclist.Add('function Tanh(const X: Extended): Extended;', @MDLS_Tanh);
-  proclist.Add('function ArcCosh(const X: Extended): Extended;', @MDLS_ArcCosh);
-  proclist.Add('function ArcSinh(const X: Extended): Extended;', @MDLS_ArcSinh);
-  proclist.Add('function ArcTanh(const X: Extended): Extended;', @MDLS_ArcTanh);
-  proclist.Add('function Log10(const X: Extended): Extended;', @MDLS_Log10);
-  proclist.Add('function Log2(const X: Extended): Extended;', @MDLS_Log2);
-  proclist.Add('function Ln(const X: Extended): Extended;', @MDLS_Ln);
-  proclist.Add('function LogN(const Base, X: Extended): Extended;', @MDLS_LogN);
-  proclist.Add('function IntPower(const Base: Extended; const Exponent: Integer): Extended;', @MDLS_IntPower);
-  proclist.Add('function Power(const Base, Exponent: Extended): Extended;', @MDLS_Power);
-  proclist.Add('function Ceil(const X: Extended): Integer;', @MDLS_Ceil);
-  proclist.Add('function Floor(const X: Extended): Integer;', @MDLS_Floor);
+  proclist.Add('procedure Write(const parm: string);', @TModelScriptFunctionRoutines.MDLS_Write);
+  proclist.Add('procedure WriteFmt(const Fmt: string; const args: array of const);', @TModelScriptFunctionRoutines.MDLS_WriteFmt);
+  proclist.Add('procedure Writeln(const parm: string);', @TModelScriptFunctionRoutines.MDLS_Writeln);
+  proclist.Add('procedure WritelnFmt(const Fmt: string; const args: array of const);', @TModelScriptFunctionRoutines.MDLS_WritelnFmt);
+  proclist.Add('procedure BreakPoint(const msg: string);', @TModelScriptFunctionRoutines.MDLS_BreakPoint);
+  proclist.Add('function Tan(const parm: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Tan);
+  proclist.Add('function Sin360(const parm: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Sin360);
+  proclist.Add('function Cos360(const parm: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Cos360);
+  proclist.Add('function Tan360(const parm: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Tan360);
+  proclist.Add('function Format(const Fmt: string; const args: array of const): string;', @TModelScriptFunctionRoutines.MDLS_Format);
+  proclist.Add('function IFI(const condition: boolean; const iftrue, iffalse: Int64): Int64;', @TModelScriptFunctionRoutines.MDLS_IFI);
+  proclist.Add('function IFF(const condition: boolean; const iftrue, iffalse: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_IFF);
+  proclist.Add('function IFS(const condition: boolean; const iftrue, iffalse: string): string;', @TModelScriptFunctionRoutines.MDLS_IFS);
+  proclist.Add('function Odd(const x: integer): boolean;', @TModelScriptFunctionRoutines.MDLS_Odd);
+  proclist.Add('function Even(const x: integer): boolean;', @TModelScriptFunctionRoutines.MDLS_Even);
+  proclist.Add('function MergeIntegerArrays(const A1, A2: TIntegerArray): TIntegerArray;', @TModelScriptFunctionRoutines.MDLS_MergeIntegerArrays);
+  proclist.Add('function MergeInt64Arrays(const A1, A2: TInt64Array): TInt64Array;', @TModelScriptFunctionRoutines.MDLS_MergeInt64Arrays);
+  proclist.Add('function MergeLongWordArrays(const A1, A2: TLongWordArray): TLongWordArray;', @TModelScriptFunctionRoutines.MDLS_MergeLongWordArrays);
+  proclist.Add('function MergeSingleArrays(const A1, A2: TSingleArray): TSingleArray;', @TModelScriptFunctionRoutines.MDLS_MergeSingleArrays);
+  proclist.Add('function MergeFloatArrays(const A1, A2: TFloatArray): TFloatArray;', @TModelScriptFunctionRoutines.MDLS_MergeSingleArrays);
+  proclist.Add('function MergeDoubleArrays(const A1, A2: TDoubleArray): TDoubleArray;', @TModelScriptFunctionRoutines.MDLS_MergeDoubleArrays);
+  proclist.Add('function MergeExtendedArrays(const A1, A2: TExtendedArray): TExtendedArray;', @TModelScriptFunctionRoutines.MDLS_MergeExtendedArrays);
+  proclist.Add('function IsPrime(const N: Int64): Boolean;', @TModelScriptFunctionRoutines.MDLS_IsPrime);
+  proclist.Add('function IsIntegerInRange(const test, f1, f2: integer): boolean;', @TModelScriptFunctionRoutines.MDLS_IsIntegerInRange);
+  proclist.Add('function IsLongWordInRange(const test, f1, f2: LongWord): boolean;', @TModelScriptFunctionRoutines.MDLS_IsLongWordInRange);
+  proclist.Add('function IsFloatInRange(const test, f1, f2: single): boolean;', @TModelScriptFunctionRoutines.MDLS_IsFloatInRange);
+  proclist.Add('function IsSingleInRange(const test, f1, f2: single): boolean;', @TModelScriptFunctionRoutines.MDLS_IsFloatInRange);
+  proclist.Add('function IsDoubleInRange(const test, f1, f2: double): boolean;', @TModelScriptFunctionRoutines.MDLS_IsDoubleInRange);
+  proclist.Add('function IsExtendedInRange(const test, f1, f2: Extended): boolean;', @TModelScriptFunctionRoutines.MDLS_IsExtendedInRange);
+  proclist.Add('function Sqr(const x: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Sqr);
+  proclist.Add('function Sqrt(const x: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Sqrt);
+  proclist.Add('function Cube(const x: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Cube);
+  proclist.Add('function ArcCos(const X : Extended) : Extended;', @TModelScriptFunctionRoutines.MDLS_ArcCos);
+  proclist.Add('function ArcSin(const X : Extended) : Extended;', @TModelScriptFunctionRoutines.MDLS_ArcSin);
+  proclist.Add('function ArcTan2(const Y, X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_ArcTan2);
+  proclist.Add('procedure SinCosE(const Theta: Extended; var S, C: Extended);', @TModelScriptFunctionRoutines.MDLS_SinCosE);
+  proclist.Add('procedure SinCosD(const Theta: Extended; var S, C: Double);', @TModelScriptFunctionRoutines.MDLS_SinCosD);
+  proclist.Add('procedure SinCosF(const Theta: Extended; var S, C: Single);', @TModelScriptFunctionRoutines.MDLS_SinCosF);
+  proclist.Add('function Cosh(const X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Cosh);
+  proclist.Add('function Sinh(const X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Sinh);
+  proclist.Add('function Tanh(const X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Tanh);
+  proclist.Add('function ArcCosh(const X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_ArcCosh);
+  proclist.Add('function ArcSinh(const X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_ArcSinh);
+  proclist.Add('function ArcTanh(const X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_ArcTanh);
+  proclist.Add('function Log10(const X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Log10);
+  proclist.Add('function Log2(const X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Log2);
+  proclist.Add('function Ln(const X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Ln);
+  proclist.Add('function LogN(const Base, X: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_LogN);
+  proclist.Add('function IntPower(const Base: Extended; const Exponent: Integer): Extended;', @TModelScriptFunctionRoutines.MDLS_IntPower);
+  proclist.Add('function Power(const Base, Exponent: Extended): Extended;', @TModelScriptFunctionRoutines.MDLS_Power);
+  proclist.Add('function Ceil(const X: Extended): Integer;', @TModelScriptFunctionRoutines.MDLS_Ceil);
+  proclist.Add('function Floor(const X: Extended): Integer;', @TModelScriptFunctionRoutines.MDLS_Floor);
   //--- model drawing functions (OpenGL wrapper)
-  proclist.Add('procedure glBegin(const mode: GLenum);', @MDLS_glBegin);
-  proclist.Add('procedure glEnd;', @MDLS_glEnd);
-  proclist.Add('procedure glTexCoord2f(const s, t: GLfloat);', @MDLS_glTexCoord2f);
-  proclist.Add('procedure glVertex3f(const x, y, z: GLfloat);', @MDLS_glVertex3f);
-  proclist.Add('procedure glColor3f(const r, g, b: GLfloat);', @MDLS_glColor3f);
-  proclist.Add('procedure glColor4f(const r, g, b, a: GLfloat);', @MDLS_glColor4f);
-  proclist.Add('procedure glNormal3f(const nx, ny, nz: GLfloat);', @MDLS_glNormal3f);
-  proclist.Add('procedure glMatrixMode(const mode: LongWord);', @MDLS_glMatrixMode);
-  proclist.Add('procedure glPushMatrix;', @MDLS_glPushMatrix);
-  proclist.Add('procedure glPopMatrix;', @MDLS_glPopMatrix);
-  proclist.Add('procedure glTranslatef(const x, y, z: GLfloat);', @MDLS_glTranslatef);
-  proclist.Add('procedure glRotatef(const a, x, y, z: GLfloat);', @MDLS_glRotatef);
-  proclist.Add('procedure glLoadIdentity;', @MDLS_glLoadIdentity);
-  proclist.Add('procedure glScalef(const x, y, z: GLfloat);', @MDLS_glScalef);
-  proclist.Add('procedure SetFrame(const frm: integer);', @MDLS_SetFrame);
-  proclist.Add('procedure CallFrame(const frm: integer);', @MDLS_CallFrame);
+  proclist.Add('procedure glBegin(const mode: GLenum);', @TModelScriptModelRoutines.MDLS_glBegin);
+  proclist.Add('procedure glEnd;', @TModelScriptModelRoutines.MDLS_glEnd);
+  proclist.Add('procedure glTexCoord2f(const s, t: GLfloat);', @TModelScriptModelRoutines.MDLS_glTexCoord2f);
+  proclist.Add('procedure glVertex3f(const x, y, z: GLfloat);', @TModelScriptModelRoutines.MDLS_glVertex3f);
+  proclist.Add('procedure glColor3f(const r, g, b: GLfloat);', @TModelScriptModelRoutines.MDLS_glColor3f);
+  proclist.Add('procedure glColor4f(const r, g, b, a: GLfloat);', @TModelScriptModelRoutines.MDLS_glColor4f);
+  proclist.Add('procedure glNormal3f(const nx, ny, nz: GLfloat);', @TModelScriptModelRoutines.MDLS_glNormal3f);
+  proclist.Add('procedure glMatrixMode(const mode: LongWord);', @TModelScriptModelRoutines.MDLS_glMatrixMode);
+  proclist.Add('procedure glPushMatrix;', @TModelScriptModelRoutines.MDLS_glPushMatrix);
+  proclist.Add('procedure glPopMatrix;', @TModelScriptModelRoutines.MDLS_glPopMatrix);
+  proclist.Add('procedure glTranslatef(const x, y, z: GLfloat);', @TModelScriptModelRoutines.MDLS_glTranslatef);
+  proclist.Add('procedure glRotatef(const a, x, y, z: GLfloat);', @TModelScriptModelRoutines.MDLS_glRotatef);
+  proclist.Add('procedure glLoadIdentity;', @TModelScriptModelRoutines.MDLS_glLoadIdentity);
+  proclist.Add('procedure glScalef(const x, y, z: GLfloat);', @TModelScriptModelRoutines.MDLS_glScalef);
+  proclist.Add('procedure SetFrame(const frm: integer);', @TModelScriptModelRoutines.MDLS_SetFrame);
+  proclist.Add('procedure CallFrame(const frm: integer);', @TModelScriptModelRoutines.MDLS_CallFrame);
 end;
 
 //==============================================================================
@@ -332,7 +332,7 @@ end;
 // MDL_ShutDownProcList
 //
 //==============================================================================
-procedure MDL_ShutDownProcList;
+class procedure TModelScriptProcRoutines.MDL_ShutDownProcList;
 begin
   proclist.Free;
 end;
@@ -342,9 +342,9 @@ end;
 // MDL_RegisterProcsCompiler
 //
 //==============================================================================
-procedure MDL_RegisterProcsCompiler(const C: TPSPascalCompiler);
+class procedure TModelScriptProcRoutines.MDL_RegisterProcsCompiler(const AC: TPSPascalCompiler);
 begin
-  proclist.RegisterProcsComp(C);
+  proclist.RegisterProcsComp(AC);
 end;
 
 //==============================================================================
@@ -352,9 +352,9 @@ end;
 // MDL_RegisterProcsExec
 //
 //==============================================================================
-procedure MDL_RegisterProcsExec(const E: TPSExec);
+class procedure TModelScriptProcRoutines.MDL_RegisterProcsExec(const AE: TPSExec);
 begin
-  proclist.RegisterProcsExec(E);
+  proclist.RegisterProcsExec(AE);
 end;
 
 end.

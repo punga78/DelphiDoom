@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_voxels;
+
+{$I Doom32.inc}
 
 interface
 
@@ -48,29 +48,16 @@ var
 type
   TVoxelModel = class
   private
-    precalc: PGLuintArray;
-    fnumframes: integer;
+    FPrecalc: PGLuintArray;
+    FNumFrames: integer;
   public
     /// <summary>The display list of the voxel file name, read by ALoader (ACubes for DDVOX and VOX)</summary>
-    constructor Create(const name: string; const offset, scale: float;
+    constructor Create(const AName: string; const AOffset, AScale: float;
       const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder);
     destructor Destroy; override;
-    procedure Draw(const frm: Integer; const rot: angle_t);
+    /// <summary>Draws the voxel with the given frame and rotation</summary>
+    procedure Draw(const AFrm: Integer; const ARot: angle_t);
   end;
-
-//==============================================================================
-//
-// gld_InitVoxels
-//
-//==============================================================================
-procedure gld_InitVoxels;
-
-//==============================================================================
-//
-// gld_VoxelsDone
-//
-//==============================================================================
-procedure gld_VoxelsDone;
 
 var
   // When = 0 we use TVoxelMeshOptimizer.FastOptimize(),
@@ -79,6 +66,21 @@ var
 
 const
   MAX_VX_OPTIMIZE = 3;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic TVoxelModel
+  TGlVoxelRoutines = class sealed
+  public
+    /// <summary>Loads the voxels</summary>
+    class procedure gld_InitVoxels; static;
+    /// <summary>Releases the voxels</summary>
+    class procedure gld_VoxelsDone; static;
+  end;
+
 
 implementation
 
@@ -110,6 +112,7 @@ const
   MAXVOXELSIZE = 256;
 
 type
+  // stile-ok: S06 historic name
   voxelitem_t = record
     color: LongWord;
     flags: byte;
@@ -117,6 +120,32 @@ type
   voxelitem_p = ^voxelitem_t;
   voxelbuffer_t = array[0..MAXVOXELSIZE - 1, 0..MAXVOXELSIZE - 1, 0..MAXVOXELSIZE - 1] of voxelitem_t;
   voxelbuffer_p = ^voxelbuffer_t;
+
+type
+  /// <summary>
+  ///   The routines that only this unit calls, as static methods (issue #266): their signatures use types that the
+  ///   interface section does not see
+  /// </summary>
+  TGlVoxelLocalRoutines = class sealed
+  public
+    /// <summary>Optimizes the mesh of a voxel and compiles it in a display list</summary>
+    class function gld_BuildMeshList(const AVmx: TVoxelMeshOptimizer; const AMap: IVoxelMeshVertexMap): GLuint; static;
+    /// <summary>Marks the visible faces of the cells of a voxel</summary>
+    class procedure gld_BuildVoxelbufferFlags(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer); static;
+    /// <summary>Clears the colour buffer of a voxel</summary>
+    class procedure gld_ClearVoxelBuffer(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer); static;
+    /// <summary>Builds the display list of a voxel read as a cube of colours</summary>
+    class function gld_ListFromCube(const ACube: IVoxelCube; const AOffset, AScale: float): GLuint; static;
+    /// <summary>Builds the display list of a voxel given as quads</summary>
+    class function gld_ListFromQuads(const AModel: IVoxelModel; const AOffset, AScale: float): GLuint; static;
+    /// <summary>Builds the display list of a KVX voxel</summary>
+    class function gld_ListFromKvx(const AModel: IVoxelModel; const AOffset, AScale: float): GLuint; static;
+    /// <summary>Loads the display list of a voxel from its file</summary>
+    class function gld_LoadVoxelList(const AName: string; const AOffset, AScale: float;
+      const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder): GLuint; static;
+    /// <summary>Creates the texture of the voxel colours</summary>
+    class procedure gld_InitVoxelTexture; static;
+  end;
 
 // jval
 //==============================================================================
@@ -126,34 +155,34 @@ type
 // is the fast optimizer)
 //
 //==============================================================================
-function gld_BuildMeshList(const vmx: TVoxelMeshOptimizer; const map: IVoxelMeshVertexMap): GLuint;
+class function TGlVoxelLocalRoutines.gld_BuildMeshList(const AVmx: TVoxelMeshOptimizer; const AMap: IVoxelMeshVertexMap): GLuint;
 var
-  optimized: TVoxelMeshOptimizeResult;
-  renderer: IVoxelMeshRenderer;
+  LOptimized: TVoxelMeshOptimizeResult;
+  LRenderer: IVoxelMeshRenderer;
 begin
   vx_maxoptimizerpasscount := GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
-  optimized := vmx.Optimize(vx_maxoptimizerpasscount);
-  if optimized.Kind = vokFast then
+  LOptimized := AVmx.Optimize(vx_maxoptimizerpasscount);
+  if LOptimized.Kind = vokFast then
   begin
-    if optimized.OldQuadCount > optimized.NewQuadCount then
-      printf('    TVoxelMeshOptimizer.FastOptimize(): Mesh reduced from %d to %d quads.'#13#10, [optimized.OldQuadCount, optimized.NewQuadCount])
+    if LOptimized.OldQuadCount > LOptimized.NewQuadCount then
+      printf('    TVoxelMeshOptimizer.FastOptimize(): Mesh reduced from %d to %d quads.'#13#10, [LOptimized.OldQuadCount, LOptimized.NewQuadCount])
     else
-      printf('    TVoxelMeshOptimizer.FastOptimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [optimized.NewQuadCount]);
+      printf('    TVoxelMeshOptimizer.FastOptimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [LOptimized.NewQuadCount]);
   end
   else
   begin
-    if optimized.OldQuadCount > optimized.NewQuadCount then
-      printf('    TVoxelMeshOptimizer.Optimize(): Mesh reduced from %d to %d quads, pass count = %d.'#13#10, [optimized.OldQuadCount, optimized.NewQuadCount, optimized.Passes])
+    if LOptimized.OldQuadCount > LOptimized.NewQuadCount then
+      printf('    TVoxelMeshOptimizer.Optimize(): Mesh reduced from %d to %d quads, pass count = %d.'#13#10, [LOptimized.OldQuadCount, LOptimized.NewQuadCount, LOptimized.Passes])
     else
-      printf('    TVoxelMeshOptimizer.Optimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [optimized.NewQuadCount]);
+      printf('    TVoxelMeshOptimizer.Optimize(): Can not reduce mesh complexity, size is %d quads.'#13#10, [LOptimized.NewQuadCount]);
   end;
 
   result := glGenLists(1);
 
   glNewList(result, GL_COMPILE);
 
-    renderer := TEngineVoxelMeshRenderer.Create;
-    vmx.Render(renderer, map);
+    LRenderer := TEngineVoxelMeshRenderer.Create;
+    AVmx.Render(LRenderer, AMap);
 
   glEndList;
 end;
@@ -162,28 +191,28 @@ end;
 // gld_BuildVoxelbufferFlags
 //
 //==============================================================================
-procedure gld_BuildVoxelbufferFlags(const voxelbuffer: voxelbuffer_p; const voxelsize: integer);
+class procedure TGlVoxelLocalRoutines.gld_BuildVoxelbufferFlags(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer);
 var
-  xx, yy, zz: integer;
-  vp: voxelitem_p;
+  LXx, LYy, LZz: integer;
+  LVp: voxelitem_p;
 begin
-  for xx := 1 to voxelsize - 2 do
-    for yy := 1 to voxelsize - 2 do
-      for zz := 1 to voxelsize - 2 do
+  for LXx := 1 to AVoxelsize - 2 do
+    for LYy := 1 to AVoxelsize - 2 do
+      for LZz := 1 to AVoxelsize - 2 do
       begin
-        vp := @voxelbuffer[xx, yy, zz];
-        if voxelbuffer[xx - 1, yy, zz].color <> 0 then
-          vp.flags := vp.flags or FLG_SKIPX0;
-        if voxelbuffer[xx + 1, yy, zz].color <> 0 then
-          vp.flags := vp.flags or FLG_SKIPX1;
-        if voxelbuffer[xx, yy - 1, zz].color <> 0 then
-          vp.flags := vp.flags or FLG_SKIPY0;
-        if voxelbuffer[xx, yy + 1, zz].color <> 0 then
-          vp.flags := vp.flags or FLG_SKIPY1;
-        if voxelbuffer[xx, yy, zz - 1].color <> 0 then
-          vp.flags := vp.flags or FLG_SKIPZ0;
-        if voxelbuffer[xx, yy, zz + 1].color <> 0 then
-          vp.flags := vp.flags or FLG_SKIPZ1;
+        LVp := @AVoxelbuffer[LXx, LYy, LZz];
+        if AVoxelbuffer[LXx - 1, LYy, LZz].color <> 0 then
+          LVp.flags := LVp.flags or FLG_SKIPX0;
+        if AVoxelbuffer[LXx + 1, LYy, LZz].color <> 0 then
+          LVp.flags := LVp.flags or FLG_SKIPX1;
+        if AVoxelbuffer[LXx, LYy - 1, LZz].color <> 0 then
+          LVp.flags := LVp.flags or FLG_SKIPY0;
+        if AVoxelbuffer[LXx, LYy + 1, LZz].color <> 0 then
+          LVp.flags := LVp.flags or FLG_SKIPY1;
+        if AVoxelbuffer[LXx, LYy, LZz - 1].color <> 0 then
+          LVp.flags := LVp.flags or FLG_SKIPZ0;
+        if AVoxelbuffer[LXx, LYy, LZz + 1].color <> 0 then
+          LVp.flags := LVp.flags or FLG_SKIPZ1;
       end;
 end;
 
@@ -192,16 +221,16 @@ end;
 // gld_ClearVoxelBuffer
 //
 //==============================================================================
-procedure gld_ClearVoxelBuffer(const voxelbuffer: voxelbuffer_p; const voxelsize: integer);
+class procedure TGlVoxelLocalRoutines.gld_ClearVoxelBuffer(const AVoxelbuffer: voxelbuffer_p; const AVoxelsize: integer);
 var
-  xx, yy, zz: integer;
+  LXx, LYy, LZz: integer;
 begin
-  for xx := 0 to voxelsize - 1 do
-    for yy := 0 to voxelsize - 1 do
-      for zz := 0 to voxelsize - 1 do
+  for LXx := 0 to AVoxelsize - 1 do
+    for LYy := 0 to AVoxelsize - 1 do
+      for LZz := 0 to AVoxelsize - 1 do
       begin
-        voxelbuffer[xx, yy, zz].color := 0;
-        voxelbuffer[xx, yy, zz].flags := 0;
+        AVoxelbuffer[LXx, LYy, LZz].color := 0;
+        AVoxelbuffer[LXx, LYy, LZz].flags := 0;
       end;
 end;
 
@@ -211,132 +240,132 @@ end;
 // The list of a DDVOX or VOX model (the loader of IdTech1\Voxel puts it in a cube)
 //
 //==============================================================================
-function gld_ListFromCube(const cube: IVoxelCube; const offset, scale: float): GLuint;
+class function TGlVoxelLocalRoutines.gld_ListFromCube(const ACube: IVoxelCube; const AOffset, AScale: float): GLuint;
 var
-  cells: TArray<LongWord>;
-  voxelbuffer: voxelbuffer_p;
-  voxelsize: integer;
-  xx, yy, zz: integer;
-  idx: integer;
-  vp: voxelitem_p;
-  xxx, yyy, zzz: float;
-  xxx1, yyy1, zzz1: float;
-  c: GLuint;
-  skip_x0, skip_x1: boolean;
-  skip_y0, skip_y1: boolean;
-  skip_z0, skip_z1: boolean;
-  vmx: TVoxelMeshOptimizer;
-  vstep, vmidx, vmidy, vmidz: float;
+  LCells: TArray<LongWord>;
+  LVoxelbuffer: voxelbuffer_p;
+  LVoxelsize: integer;
+  LXx, LYy, LZz: integer;
+  LIdx: integer;
+  LVp: voxelitem_p;
+  LXxx, LYyy, LZzz: float;
+  LXxx1, LYyy1, LZzz1: float;
+  LC: GLuint;
+  LSkip_x0, LSkip_x1: boolean;
+  LSkip_y0, LSkip_y1: boolean;
+  LSkip_z0, LSkip_z1: boolean;
+  LVmx: TVoxelMeshOptimizer;
+  LVstep, LVmidx, LVmidy, LVmidz: float;
 begin
-  voxelsize := cube.Size;
-  cells := cube.Cells;
+  LVoxelsize := ACube.Size;
+  LCells := ACube.Cells;
 
-  voxelbuffer := vx_membuffer;
-  gld_ClearVoxelBuffer(voxelbuffer, voxelsize);
-  idx := 0;
-  for xx := 0 to voxelsize - 1 do
-    for yy := 0 to voxelsize - 1 do
-      for zz := 0 to voxelsize - 1 do
+  LVoxelbuffer := vx_membuffer;
+  gld_ClearVoxelBuffer(LVoxelbuffer, LVoxelsize);
+  LIdx := 0;
+  for LXx := 0 to LVoxelsize - 1 do
+    for LYy := 0 to LVoxelsize - 1 do
+      for LZz := 0 to LVoxelsize - 1 do
       begin
-        voxelbuffer[xx, yy, zz].color := cells[idx];
-        Inc(idx);
+        LVoxelbuffer[LXx, LYy, LZz].color := LCells[LIdx];
+        Inc(LIdx);
       end;
 
-  gld_BuildVoxelbufferFlags(voxelbuffer, voxelsize);
+  gld_BuildVoxelbufferFlags(LVoxelbuffer, LVoxelsize);
 
-  vmx := TVoxelMeshOptimizer.Create;
+  LVmx := TVoxelMeshOptimizer.Create;
 
-  vstep := - 1 / MAP_COEFF * scale;
-  vmidx := vstep * voxelsize / 2;
-  vmidy := vstep * voxelsize + offset / MAP_COEFF; // Align down
-  vmidz := vstep * voxelsize / 2;
+  LVstep := - 1 / MAP_COEFF * AScale;
+  LVmidx := LVstep * LVoxelsize / 2;
+  LVmidy := LVstep * LVoxelsize + AOffset / MAP_COEFF; // Align down
+  LVmidz := LVstep * LVoxelsize / 2;
 
-  for xx := 0 to voxelsize - 1 do
+  for LXx := 0 to LVoxelsize - 1 do
   begin
-    xxx := xx;
-    xxx1 := xx + 1;
-    for yy := 0 to voxelsize - 1 do
+    LXxx := LXx;
+    LXxx1 := LXx + 1;
+    for LYy := 0 to LVoxelsize - 1 do
     begin
-      yyy := yy;
-      yyy1 := yy + 1;
-      for zz := 0 to voxelsize - 1 do
+      LYyy := LYy;
+      LYyy1 := LYy + 1;
+      for LZz := 0 to LVoxelsize - 1 do
       begin
-        vp := @voxelbuffer[xx, yy, zz];
-        c := vp.color;
+        LVp := @LVoxelbuffer[LXx, LYy, LZz];
+        LC := LVp.color;
 
-        if c <> 0 then
+        if LC <> 0 then
         begin
-          zzz := zz;
-          zzz1 := zz + 1;
+          LZzz := LZz;
+          LZzz1 := LZz + 1;
 
-          skip_x0 := vp.flags and FLG_SKIPX0 <> 0;
-          skip_x1 := vp.flags and FLG_SKIPX1 <> 0;
-          skip_y0 := vp.flags and FLG_SKIPY0 <> 0;
-          skip_y1 := vp.flags and FLG_SKIPY1 <> 0;
-          skip_z0 := vp.flags and FLG_SKIPZ0 <> 0;
-          skip_z1 := vp.flags and FLG_SKIPZ1 <> 0;
+          LSkip_x0 := LVp.flags and FLG_SKIPX0 <> 0;
+          LSkip_x1 := LVp.flags and FLG_SKIPX1 <> 0;
+          LSkip_y0 := LVp.flags and FLG_SKIPY0 <> 0;
+          LSkip_y1 := LVp.flags and FLG_SKIPY1 <> 0;
+          LSkip_z0 := LVp.flags and FLG_SKIPZ0 <> 0;
+          LSkip_z1 := LVp.flags and FLG_SKIPZ1 <> 0;
 
-          if not skip_z0 then
+          if not LSkip_z0 then
           begin
-            vmx.AddQuad(c,
-                        xxx, yyy, zzz,
-                        xxx, yyy1, zzz,
-                        xxx1, yyy1, zzz,
-                        xxx1, yyy, zzz);
+            LVmx.AddQuad(LC,
+                        LXxx, LYyy, LZzz,
+                        LXxx, LYyy1, LZzz,
+                        LXxx1, LYyy1, LZzz,
+                        LXxx1, LYyy, LZzz);
           end;
 
-          if not skip_y0 then
+          if not LSkip_y0 then
           begin
-            vmx.AddQuad(c,
-                        xxx, yyy, zzz,
-                        xxx, yyy, zzz1,
-                        xxx1, yyy, zzz1,
-                        xxx1, yyy, zzz);
+            LVmx.AddQuad(LC,
+                        LXxx, LYyy, LZzz,
+                        LXxx, LYyy, LZzz1,
+                        LXxx1, LYyy, LZzz1,
+                        LXxx1, LYyy, LZzz);
           end;
 
-          if not skip_x0 then
+          if not LSkip_x0 then
           begin
-            vmx.AddQuad(c,
-                        xxx, yyy, zzz,
-                        xxx, yyy, zzz1,
-                        xxx, yyy1, zzz1,
-                        xxx, yyy1, zzz);
+            LVmx.AddQuad(LC,
+                        LXxx, LYyy, LZzz,
+                        LXxx, LYyy, LZzz1,
+                        LXxx, LYyy1, LZzz1,
+                        LXxx, LYyy1, LZzz);
           end;
 
-          if not skip_z1 then
+          if not LSkip_z1 then
           begin
-            vmx.AddQuad(c,
-                        xxx, yyy, zzz1,
-                        xxx, yyy1, zzz1,
-                        xxx1, yyy1, zzz1,
-                        xxx1, yyy, zzz1);
+            LVmx.AddQuad(LC,
+                        LXxx, LYyy, LZzz1,
+                        LXxx, LYyy1, LZzz1,
+                        LXxx1, LYyy1, LZzz1,
+                        LXxx1, LYyy, LZzz1);
           end;
 
-          if not skip_y1 then
+          if not LSkip_y1 then
           begin
-            vmx.AddQuad(c,
-                        xxx, yyy1, zzz,
-                        xxx, yyy1, zzz1,
-                        xxx1, yyy1, zzz1,
-                        xxx1, yyy1, zzz);
+            LVmx.AddQuad(LC,
+                        LXxx, LYyy1, LZzz,
+                        LXxx, LYyy1, LZzz1,
+                        LXxx1, LYyy1, LZzz1,
+                        LXxx1, LYyy1, LZzz);
           end;
 
-          if not skip_x1 then
+          if not LSkip_x1 then
           begin
-            vmx.AddQuad(c,
-                        xxx1, yyy, zzz,
-                        xxx1, yyy1, zzz,
-                        xxx1, yyy1, zzz1,
-                        xxx1, yyy , zzz1);
+            LVmx.AddQuad(LC,
+                        LXxx1, LYyy, LZzz,
+                        LXxx1, LYyy1, LZzz,
+                        LXxx1, LYyy1, LZzz1,
+                        LXxx1, LYyy , LZzz1);
           end;
         end;
       end;
     end;
   end;
 
-  result := gld_BuildMeshList(vmx, TVoxelMeshDdvoxMap.Create(vmidx, vmidy, vmidz, vstep));
+  result := gld_BuildMeshList(LVmx, TVoxelMeshDdvoxMap.Create(LVmidx, LVmidy, LVmidz, LVstep));
 
-  vmx.Free;
+  LVmx.Free;
 end;
 
 //==============================================================================
@@ -345,29 +374,29 @@ end;
 // The list of a DDMESH model: the faces that the file already has
 //
 //==============================================================================
-function gld_ListFromQuads(const model: IVoxelModel; const offset, scale: float): GLuint;
+class function TGlVoxelLocalRoutines.gld_ListFromQuads(const AModel: IVoxelModel; const AOffset, AScale: float): GLuint;
 var
-  voxelsize: integer;
-  step: float;
-  midx, midy, midz: float;
-  quad: TVoxelQuad;
-  c: LongWord;
-  i, j: integer;
-  r, g, b: LongWord;
-  idx: LongWord;
-  x, y: LongWord;
+  LVoxelsize: integer;
+  LStep: float;
+  LMidx, LMidy, LMidz: float;
+  LQuad: TVoxelQuad;
+  LC: LongWord;
+  LI, LJ: integer;
+  LR, LG, LB: LongWord;
+  LIdx: LongWord;
+  LX, LY: LongWord;
 
-  procedure _vertex(const v: TVoxelQuadVertex);
+  procedure _vertex(const AV: TVoxelQuadVertex);
   begin
-    glVertex3f(midx - v.X * step, v.Y * step - midy, v.Z * step - midz);
+    glVertex3f(LMidx - AV.X * LStep, AV.Y * LStep - LMidy, AV.Z * LStep - LMidz);
   end;
 
 begin
-  voxelsize := model.SizeX;
-  step := - 1 / MAP_COEFF * scale;
-  midx := step * voxelsize / 2;
-  midy := step * voxelsize + offset / MAP_COEFF; // Align down
-  midz := step * voxelsize / 2;
+  LVoxelsize := AModel.SizeX;
+  LStep := - 1 / MAP_COEFF * AScale;
+  LMidx := LStep * LVoxelsize / 2;
+  LMidy := LStep * LVoxelsize + AOffset / MAP_COEFF; // Align down
+  LMidz := LStep * LVoxelsize / 2;
 
   result := glGenLists(1);
 
@@ -375,21 +404,21 @@ begin
 
     glBegin(GL_QUADS);
 
-      for i := 0 to model.QuadCount - 1 do
+      for LI := 0 to AModel.QuadCount - 1 do
       begin
-        quad := model.Quad(i);
-        c := quad.Color;
+        LQuad := AModel.Quad(LI);
+        LC := LQuad.Color;
         // Get the index to the (procedurally generated) voxeltexture
-        r := (c shr 16) and $FF;
-        g := (c shr  8) and $FF;
-        b := (c       ) and $FF;
-        idx := (r div 4) + (g div 4) * 64 + (b div 4) * 64 * 64;
-        x := idx and 511;
-        y := idx shr 9;
+        LR := (LC shr 16) and $FF;
+        LG := (LC shr  8) and $FF;
+        LB := (LC       ) and $FF;
+        LIdx := (LR div 4) + (LG div 4) * 64 + (LB div 4) * 64 * 64;
+        LX := LIdx and 511;
+        LY := LIdx shr 9;
 
-        glTexCoord2f(x / 512 + 1 / 1024, y / 512 + 1 / 1024);
-        for j := 0 to 3 do
-          _vertex(quad.Vertexes[j]);
+        glTexCoord2f(LX / 512 + 1 / 1024, LY / 512 + 1 / 1024);
+        for LJ := 0 to 3 do
+          _vertex(LQuad.Vertexes[LJ]);
       end;
 
     glEnd;
@@ -403,170 +432,170 @@ end;
 // The list of a KVX model: the voxels as the file has them, with the pivot of the file
 //
 //==============================================================================
-function gld_ListFromKvx(const model: IVoxelModel; const offset, scale: float): GLuint;
+class function TGlVoxelLocalRoutines.gld_ListFromKvx(const AModel: IVoxelModel; const AOffset, AScale: float): GLuint;
 var
-  cells: TArray<LongWord>;
-  xsiz, ysiz, zsiz: integer;
-  xx, yy, zz: integer;
-  i: integer;
-  step: float;
-  midx, midy, midz: float;
-  xxx, yyy, zzz,
-  xxx1, yyy1, zzz1: float;
-  c: GLuint;
-  skip_x0, skip_x1: boolean;
-  skip_y0, skip_y1: boolean;
-  skip_z0, skip_z1: boolean;
-  old_skip_x0, old_skip_x1: boolean;
-  old_skip_y0, old_skip_y1: boolean;
-  old_skip_z0, old_skip_z1: boolean;
-  skip: integer;
-  vmx: TVoxelMeshOptimizer;
+  LCells: TArray<LongWord>;
+  LXsiz, LYsiz, LZsiz: integer;
+  LXx, LYy, LZz: integer;
+  LI: integer;
+  LStep: float;
+  LMidx, LMidy, LMidz: float;
+  LXxx, LYyy, LZzz,
+  LXxx1, LYyy1, LZzz1: float;
+  LC: GLuint;
+  LSkip_x0, LSkip_x1: boolean;
+  LSkip_y0, LSkip_y1: boolean;
+  LSkip_z0, LSkip_z1: boolean;
+  LOld_skip_x0, LOld_skip_x1: boolean;
+  LOld_skip_y0, LOld_skip_y1: boolean;
+  LOld_skip_z0, LOld_skip_z1: boolean;
+  LSkip: integer;
+  LVmx: TVoxelMeshOptimizer;
 
-  function _solid(const ax, ay, az: integer): boolean;
+  function _solid(const AAx, AAy, AAz: integer): boolean;
   begin
-    result := cells[(ax * ysiz + ay) * zsiz + az] <> 0;
+    result := LCells[(AAx * LYsiz + AAy) * LZsiz + AAz] <> 0;
   end;
 
-  function _color(const ax, ay, az: integer): LongWord;
+  function _color(const AAx, AAy, AAz: integer): LongWord;
   begin
-    result := cells[(ax * ysiz + ay) * zsiz + az];
+    result := LCells[(AAx * LYsiz + AAy) * LZsiz + AAz];
   end;
 
 begin
-  cells := model.Cells;
-  xsiz := model.SizeX;
-  ysiz := model.SizeY;
-  zsiz := model.SizeZ;
+  LCells := AModel.Cells;
+  LXsiz := AModel.SizeX;
+  LYsiz := AModel.SizeY;
+  LZsiz := AModel.SizeZ;
 
-  step := - 1 / MAP_COEFF * scale;
-  midx := step * model.PivotX / 256;
-  midy := step * model.PivotY / 256;
-  midz := step * model.PivotZ / 256;
+  LStep := - 1 / MAP_COEFF * AScale;
+  LMidx := LStep * AModel.PivotX / 256;
+  LMidy := LStep * AModel.PivotY / 256;
+  LMidz := LStep * AModel.PivotZ / 256;
 
-  skip := 0;
+  LSkip := 0;
 
-  vmx := TVoxelMeshOptimizer.Create;
+  LVmx := TVoxelMeshOptimizer.Create;
 
-  for xx := 0 to xsiz - 1 do
+  for LXx := 0 to LXsiz - 1 do
   begin
-    xxx := midx - xx * step;
-    xxx1 := midx - (1 + xx) * step;
-    for yy := 0 to ysiz - 1 do
+    LXxx := LMidx - LXx * LStep;
+    LXxx1 := LMidx - (1 + LXx) * LStep;
+    for LYy := 0 to LYsiz - 1 do
     begin
-      old_skip_x0 := true;
-      old_skip_x1 := true;
-      old_skip_y0 := true;
-      old_skip_y1 := true;
-      old_skip_z0 := true;
-      old_skip_z1 := true;
-      yyy := yy * step - midy;
-      yyy1 := (1 + yy) * step - midy;
-      for zz := 0 to zsiz - 1 do
+      LOld_skip_x0 := true;
+      LOld_skip_x1 := true;
+      LOld_skip_y0 := true;
+      LOld_skip_y1 := true;
+      LOld_skip_z0 := true;
+      LOld_skip_z1 := true;
+      LYyy := LYy * LStep - LMidy;
+      LYyy1 := (1 + LYy) * LStep - LMidy;
+      for LZz := 0 to LZsiz - 1 do
       begin
-        if skip > 0 then
+        if LSkip > 0 then
         begin
-          dec(skip);
+          dec(LSkip);
           Continue;
         end;
-        skip := 0;
+        LSkip := 0;
 
-        if _solid(xx, yy, zz) then
+        if _solid(LXx, LYy, LZz) then
         begin
-          for i := zz to zsiz - 1 do
+          for LI := LZz to LZsiz - 1 do
           begin
-            skip_x0 := (xx > 0) and _solid(xx - 1, yy, i);
-            skip_x1 := (xx < xsiz - 1) and _solid(xx + 1, yy, i);
-            skip_y0 := (yy > 0) and _solid(xx, yy - 1, i);
-            skip_y1 := (yy < ysiz - 1) and _solid(xx, yy + 1, i);
-            skip_z0 := (i > 0) and _solid(xx, yy, i - 1);
-            skip_z1 := (i < zsiz - 1) and _solid(xx, yy, i + 1);
+            LSkip_x0 := (LXx > 0) and _solid(LXx - 1, LYy, LI);
+            LSkip_x1 := (LXx < LXsiz - 1) and _solid(LXx + 1, LYy, LI);
+            LSkip_y0 := (LYy > 0) and _solid(LXx, LYy - 1, LI);
+            LSkip_y1 := (LYy < LYsiz - 1) and _solid(LXx, LYy + 1, LI);
+            LSkip_z0 := (LI > 0) and _solid(LXx, LYy, LI - 1);
+            LSkip_z1 := (LI < LZsiz - 1) and _solid(LXx, LYy, LI + 1);
 
-            if (old_skip_x0 = skip_x0) and
-               (old_skip_x1 = skip_x1) and
-               (old_skip_y0 = skip_y0) and
-               (old_skip_y1 = skip_y1) and
-               (old_skip_z0 = skip_z0) and
-               (old_skip_z1 = skip_z1) and
-               (_color(xx, yy, i) = _color(xx, yy, zz)) then
-              Inc(skip)
+            if (LOld_skip_x0 = LSkip_x0) and
+               (LOld_skip_x1 = LSkip_x1) and
+               (LOld_skip_y0 = LSkip_y0) and
+               (LOld_skip_y1 = LSkip_y1) and
+               (LOld_skip_z0 = LSkip_z0) and
+               (LOld_skip_z1 = LSkip_z1) and
+               (_color(LXx, LYy, LI) = _color(LXx, LYy, LZz)) then
+              Inc(LSkip)
             else
               break;
           end;
 
-          skip_x0 := (xx > 0) and _solid(xx - 1, yy, zz);
-          skip_x1 := (xx < xsiz - 1) and _solid(xx + 1, yy, zz);
-          skip_y0 := (yy > 0) and _solid(xx, yy - 1, zz);
-          skip_y1 := (yy < ysiz - 1) and _solid(xx, yy + 1, zz);
-          skip_z0 := (zz > 0) and _solid(xx, yy, zz - 1);
-          skip_z1 := (zz < zsiz - 1) and _solid(xx, yy, zz + 1);
+          LSkip_x0 := (LXx > 0) and _solid(LXx - 1, LYy, LZz);
+          LSkip_x1 := (LXx < LXsiz - 1) and _solid(LXx + 1, LYy, LZz);
+          LSkip_y0 := (LYy > 0) and _solid(LXx, LYy - 1, LZz);
+          LSkip_y1 := (LYy < LYsiz - 1) and _solid(LXx, LYy + 1, LZz);
+          LSkip_z0 := (LZz > 0) and _solid(LXx, LYy, LZz - 1);
+          LSkip_z1 := (LZz < LZsiz - 1) and _solid(LXx, LYy, LZz + 1);
 
-          zzz := zz * step - midz;
-          if skip > 0 then
-            dec(skip);
-          zzz1 := (1 + skip + zz) * step - midz;
+          LZzz := LZz * LStep - LMidz;
+          if LSkip > 0 then
+            dec(LSkip);
+          LZzz1 := (1 + LSkip + LZz) * LStep - LMidz;
 
-          old_skip_x0 := skip_x0;
-          old_skip_x1 := skip_x1;
-          old_skip_y0 := skip_y0;
-          old_skip_y1 := skip_y1;
-          old_skip_z0 := skip_z0;
-          old_skip_z1 := skip_z1;
+          LOld_skip_x0 := LSkip_x0;
+          LOld_skip_x1 := LSkip_x1;
+          LOld_skip_y0 := LSkip_y0;
+          LOld_skip_y1 := LSkip_y1;
+          LOld_skip_z0 := LSkip_z0;
+          LOld_skip_z1 := LSkip_z1;
 
-          c := _color(xx, yy, zz);
+          LC := _color(LXx, LYy, LZz);
 
-          if not skip_z0 then
+          if not LSkip_z0 then
           begin
-            vmx.AddQuad(c,
-                        xxx, yyy, zzz,
-                        xxx, yyy1, zzz,
-                        xxx1, yyy1, zzz,
-                        xxx1, yyy, zzz);
+            LVmx.AddQuad(LC,
+                        LXxx, LYyy, LZzz,
+                        LXxx, LYyy1, LZzz,
+                        LXxx1, LYyy1, LZzz,
+                        LXxx1, LYyy, LZzz);
           end;
 
-          if not skip_y0 then
+          if not LSkip_y0 then
           begin
-            vmx.AddQuad(c,
-                        xxx, yyy, zzz,
-                        xxx, yyy, zzz1,
-                        xxx1, yyy, zzz1,
-                        xxx1, yyy, zzz);
+            LVmx.AddQuad(LC,
+                        LXxx, LYyy, LZzz,
+                        LXxx, LYyy, LZzz1,
+                        LXxx1, LYyy, LZzz1,
+                        LXxx1, LYyy, LZzz);
           end;
 
-          if not skip_x0 then
+          if not LSkip_x0 then
           begin
-            vmx.AddQuad(c,
-                        xxx, yyy, zzz,
-                        xxx, yyy, zzz1,
-                        xxx, yyy1, zzz1,
-                        xxx, yyy1, zzz);
+            LVmx.AddQuad(LC,
+                        LXxx, LYyy, LZzz,
+                        LXxx, LYyy, LZzz1,
+                        LXxx, LYyy1, LZzz1,
+                        LXxx, LYyy1, LZzz);
           end;
 
-          if not skip_z1 then
+          if not LSkip_z1 then
           begin
-            vmx.AddQuad(c,
-                        xxx, yyy, zzz1,
-                        xxx, yyy1, zzz1,
-                        xxx1, yyy1, zzz1,
-                        xxx1, yyy, zzz1);
+            LVmx.AddQuad(LC,
+                        LXxx, LYyy, LZzz1,
+                        LXxx, LYyy1, LZzz1,
+                        LXxx1, LYyy1, LZzz1,
+                        LXxx1, LYyy, LZzz1);
           end;
 
-          if not skip_y1 then
+          if not LSkip_y1 then
           begin
-            vmx.AddQuad(c,
-                        xxx, yyy1, zzz,
-                        xxx, yyy1, zzz1,
-                        xxx1, yyy1, zzz1,
-                        xxx1, yyy1, zzz);
+            LVmx.AddQuad(LC,
+                        LXxx, LYyy1, LZzz,
+                        LXxx, LYyy1, LZzz1,
+                        LXxx1, LYyy1, LZzz1,
+                        LXxx1, LYyy1, LZzz);
           end;
 
-          if not skip_x1 then
+          if not LSkip_x1 then
           begin
-            vmx.AddQuad(c,
-                        xxx1, yyy, zzz,
-                        xxx1, yyy1, zzz,
-                        xxx1, yyy1, zzz1,
-                        xxx1, yyy , zzz1);
+            LVmx.AddQuad(LC,
+                        LXxx1, LYyy, LZzz,
+                        LXxx1, LYyy1, LZzz,
+                        LXxx1, LYyy1, LZzz1,
+                        LXxx1, LYyy , LZzz1);
           end;
         end;
 
@@ -574,9 +603,9 @@ begin
     end;
   end;
 
-  result := gld_BuildMeshList(vmx, TVoxelMeshKvxMap.Create);
+  result := gld_BuildMeshList(LVmx, TVoxelMeshKvxMap.Create);
 
-  vmx.Free;
+  LVmx.Free;
 end;
 
 //==============================================================================
@@ -585,21 +614,21 @@ end;
 // The file is read by the loader of IdTech1\Voxel; each format makes its list
 //
 //==============================================================================
-function gld_LoadVoxelList(const name: string; const offset, scale: float;
-  const loader: IVoxelLoader; const cubes: IVoxelCubeBuilder): GLuint;
+class function TGlVoxelLocalRoutines.gld_LoadVoxelList(const AName: string; const AOffset, AScale: float;
+  const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder): GLuint;
 var
-  model: IVoxelModel;
+  LModel: IVoxelModel;
 begin
   result := GL_BAD_LIST;
-  model := loader.Load(name);
-  if model = nil then
+  LModel := ALoader.Load(AName);
+  if not Assigned(LModel) then
     Exit;
 
-  case model.Format of
-    vfDdmesh: result := gld_ListFromQuads(model, offset, scale);
-    vfKvx: result := gld_ListFromKvx(model, offset, scale);
+  case LModel.Format of
+    vfDdmesh: result := gld_ListFromQuads(LModel, AOffset, AScale);
+    vfKvx: result := gld_ListFromKvx(LModel, AOffset, AScale);
   else
-    result := gld_ListFromCube(cubes.Build(model, cfRenderer), offset, scale);
+    result := gld_ListFromCube(ACubes.Build(LModel, cfRenderer), AOffset, AScale);
   end;
 end;
 
@@ -608,23 +637,23 @@ end;
 // TVoxelModel.Create
 //
 //==============================================================================
-constructor TVoxelModel.Create(const name: string; const offset, scale: float;
+constructor TVoxelModel.Create(const AName: string; const AOffset, AScale: float;
   const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder);
 var
-  ext: string;
+  LExt: string;
 begin
-  printf('  Found external voxel %s'#13#10, [name]);
+  printf('  Found external voxel %s'#13#10, [AName]);
 
-  ext := strupper(fext(name));
+  LExt := strupper(fext(AName));
 
-  if ALoader.IsSupported(name) then
+  if ALoader.IsSupported(AName) then
   begin
-    fnumframes := 1;
-    precalc := mallocz(fNumFrames * SizeOf(GLuint));
-    precalc[0] := gld_LoadVoxelList(name, offset, scale, ALoader, ACubes);
+    FNumFrames := 1;
+    FPrecalc := mallocz(FNumFrames * SizeOf(GLuint));
+    FPrecalc[0] := TGlVoxelLocalRoutines.gld_LoadVoxelList(AName, AOffset, AScale, ALoader, ACubes);
   end
   else
-    I_Error('TVoxelModel.Create(): Can not identify voxel type "%s"', [name]);
+    I_Error('TVoxelModel.Create(): Can not identify voxel type "%s"', [AName]);
 end;
 
 //==============================================================================
@@ -634,11 +663,11 @@ end;
 //==============================================================================
 destructor TVoxelModel.Destroy;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to fNumFrames - 1 do
-    if precalc[i] <> GL_BAD_LIST then
-      glDeleteLists(precalc[i], 1);
+  for LI := 0 to FNumFrames - 1 do
+    if FPrecalc[LI] <> GL_BAD_LIST then
+      glDeleteLists(FPrecalc[LI], 1);
 end;
 
 var
@@ -649,17 +678,17 @@ var
 // TVoxelModel.Draw
 //
 //==============================================================================
-procedure TVoxelModel.Draw(const frm: Integer; const rot: angle_t);
+procedure TVoxelModel.Draw(const AFrm: Integer; const ARot: angle_t);
 begin
   glBindTexture(GL_TEXTURE_2D, voxeltexture);
-  if rot = 0 then
-    glCallList(precalc[frm])
+  if ARot = 0 then
+    glCallList(FPrecalc[AFrm])
   else
   begin
     glMatrixMode(GL_MODELVIEW);
     glPushMatrix;
-    glRotatef(rot / (ANGLE_MAX / 360.0), 0.0, 1.0, 0.0);
-    glCallList(precalc[frm]);
+    glRotatef(ARot / (ANGLE_MAX / 360.0), 0.0, 1.0, 0.0);
+    glCallList(FPrecalc[AFrm]);
     glPopMatrix;
   end;
 end;
@@ -671,20 +700,20 @@ end;
 //  Create the palette texture, 512x512
 //
 //==============================================================================
-procedure gld_InitVoxelTexture;
+class procedure TGlVoxelLocalRoutines.gld_InitVoxelTexture;
 var
-  buffer: PLongWordArray;
-  r, g, b: integer;
-  dest: PLongWord;
+  LBuffer: PLongWordArray;
+  LR, LG, LB: integer;
+  LDest: PLongWord;
 begin
-  buffer := malloc(512 * 512 * SizeOf(LongWord));
-  dest := @buffer[0];
-  for r := 0 to 63 do
-    for g := 0 to 63 do
-      for b := 0 to 63 do
+  LBuffer := malloc(512 * 512 * SizeOf(LongWord));
+  LDest := @LBuffer[0];
+  for LR := 0 to 63 do
+    for LG := 0 to 63 do
+      for LB := 0 to 63 do
       begin
-        dest^ := 255 shl 24 + (r * 4 + 2) shl 16 + (g * 4 + 2) shl 8 + (b * 4 + 2);
-        inc(dest);
+        LDest^ := 255 shl 24 + (LR * 4 + 2) shl 16 + (LG * 4 + 2) shl 8 + (LB * 4 + 2);
+        inc(LDest);
       end;
 
   glGenTextures(1, @voxeltexture);
@@ -692,13 +721,13 @@ begin
 
   glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
                512, 512,
-               0, GL_RGBA, GL_UNSIGNED_BYTE, buffer);
+               0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 
-  memfree(pointer(buffer), 512 * 512 * SizeOf(LongWord));
+  memfree(pointer(LBuffer), 512 * 512 * SizeOf(LongWord));
 end;
 
 //==============================================================================
@@ -706,16 +735,16 @@ end;
 // gld_InitVoxels
 //
 //==============================================================================
-procedure gld_InitVoxels;
+class procedure TGlVoxelRoutines.gld_InitVoxels;
 var
-  size: integer;
+  LSize: integer;
 begin
-  size := SizeOf(voxelbuffer_t);
+  LSize := SizeOf(voxelbuffer_t);
 
-  gld_InitVoxelTexture;
-  vx_membuffer := malloc(size);
+  TGlVoxelLocalRoutines.gld_InitVoxelTexture;
+  vx_membuffer := malloc(LSize);
   VX_InitVoxels;
-  memfree(vx_membuffer, size);
+  memfree(vx_membuffer, LSize);
 end;
 
 //==============================================================================
@@ -723,7 +752,7 @@ end;
 // gld_VoxelsDone
 //
 //==============================================================================
-procedure gld_VoxelsDone;
+class procedure TGlVoxelRoutines.gld_VoxelsDone;
 begin
   VX_VoxelsDone;
   glDeleteTextures(1, @voxeltexture);

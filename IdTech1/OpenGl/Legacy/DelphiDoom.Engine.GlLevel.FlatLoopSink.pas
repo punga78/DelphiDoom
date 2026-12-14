@@ -39,7 +39,7 @@ uses
 procedure TEngineGlFlatLoopSink.AddLoop(const ASectorId: Integer; const APoints: PGlFixedPoint;
   const ACount: Integer);
 begin
-  gld_AddFlatLoop(ASectorId, APoints, ACount);
+  TGlRenderRoutines.gld_AddFlatLoop(ASectorId, APoints, ACount);
 end;
 
 end.

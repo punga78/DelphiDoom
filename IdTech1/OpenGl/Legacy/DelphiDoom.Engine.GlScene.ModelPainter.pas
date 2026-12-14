@@ -152,20 +152,20 @@ begin
   begin
     if ASprite.flags and GLS_TRANSPARENT <> 0 then
     begin
-      gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
+      TGlRenderRoutines.gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
       glAlphaFunc(GL_GEQUAL, 0.01);
       LRestoreBlend := True;
     end
     else if ASprite.flags and GLS_ADDITIVE <> 0 then
     begin
-      gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
+      TGlRenderRoutines.gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
       glAlphaFunc(GL_GEQUAL, 0.01);
       glBlendFunc(GL_SRC_ALPHA, GL_ONE);
       LRestoreBlend := True;
     end
     else if ASprite.flags and GLS_SUBTRACTIVE <> 0 then
     begin
-      gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
+      TGlRenderRoutines.gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
       glAlphaFunc(GL_GEQUAL, 0.01);
       glBlendFunc(GL_SRC_ALPHA, GL_ONE);
       glBlendEquation(GL_FUNC_REVERSE_SUBTRACT);
@@ -174,12 +174,12 @@ begin
     end
     else if LInfo.transparency < 0.9999 then
     begin
-      gld_StaticLightAlpha(ASprite.light, LInfo.transparency);
+      TGlRenderRoutines.gld_StaticLightAlpha(ASprite.light, LInfo.transparency);
       glAlphaFunc(GL_GEQUAL, 0.01);
       LRestoreBlend := True;
     end
     else
-      gld_StaticLight(ASprite.light);
+      TGlRenderRoutines.gld_StaticLight(ASprite.light);
   end;
 
   last_gltexture := nil;
@@ -188,7 +188,7 @@ begin
     LTexture := @modeltexturemanager.items[LInfo.texture];
     if LTexture.tex = 0 then
     begin
-      LTexture.tex := gld_LoadExternalTexture(string(LTexture.name), True, GL_REPEAT);
+      LTexture.tex := TGlTextureRoutines.gld_LoadExternalTexture(string(LTexture.name), True, GL_REPEAT);
       if LTexture.tex = 0 then
         I_DevError('gld_DrawModel(): Can not load texture %s'#13#10, [LTexture.name]);
     end;
@@ -281,15 +281,15 @@ begin
         if ASprite.flags and GLS_LIGHT <> 0 then
         begin
           if ASprite.flags and GLS_WHITELIGHT <> 0 then
-            gld_SetUplight(1.0, 1.0, 1.0)
+            TGlUplightRoutines.gld_SetUplight(1.0, 1.0, 1.0)
           else if ASprite.flags and GLS_REDLIGHT <> 0 then
-            gld_SetUplight(1.0, 0.0, 0.0)
+            TGlUplightRoutines.gld_SetUplight(1.0, 0.0, 0.0)
           else if ASprite.flags and GLS_GREENLIGHT <> 0 then
-            gld_SetUplight(0.0, 1.0, 0.0)
+            TGlUplightRoutines.gld_SetUplight(0.0, 1.0, 0.0)
           else if ASprite.flags and GLS_BLUELIGHT <> 0 then
-            gld_SetUplight(0.0, 0.0, 1.0)
+            TGlUplightRoutines.gld_SetUplight(0.0, 0.0, 1.0)
           else if ASprite.flags and GLS_YELLOWLIGHT <> 0 then
-            gld_SetUplight(1.0, 1.0, 0.0);
+            TGlUplightRoutines.gld_SetUplight(1.0, 1.0, 0.0);
           glBegin(GL_TRIANGLE_STRIP);
             glTexCoord2f(0.0, 0.0);
             glVertex3f(2.0 * ASprite.x1, 2.0 * ASprite.y1, 0.01);

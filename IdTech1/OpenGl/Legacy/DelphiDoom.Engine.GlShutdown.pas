@@ -74,26 +74,26 @@ end;
 class procedure TEngineGlShutdown.CleanMemory;
 begin
   FreeSectorLists;
-  gld_CleanTextures;
-  gld_CleanPatchTextures;
-  gld_CleanModelTextures;
+  TGlTextureRoutines.gld_CleanTextures;
+  TGlTextureRoutines.gld_CleanPatchTextures;
+  TGlModelRoutines.gld_CleanModelTextures;
 end;
 
 class procedure TEngineGlShutdown.ShutDown(const ADynamicLights: IDynLightRenderCache);
 begin
-  if GL_Initialized then
+  if TGlMainRoutines.GL_Initialized then
   begin
-    gld_SkyDone;
+    TGlSkyRoutines.gld_SkyDone;
     if ADynamicLights <> nil then
       ADynamicLights.Clear;
     TRendererDynLights.R_FreeDynamicLightItems;
-    gld_DynamicShadowsDone;
-    gld_ModelsDone;
-    gld_VoxelsDone;
-    gld_LightmapDone;
-    gld_ClipperDone;
-    gld_AmbientDone;
-    gld_ShutDownAutomap;
+    TGlShadowRoutines.gld_DynamicShadowsDone;
+    TGlModelRoutines.gld_ModelsDone;
+    TGlVoxelRoutines.gld_VoxelsDone;
+    TGlLightmapRoutines.gld_LightmapDone;
+    TGlClipperRoutines.gld_ClipperDone;
+    TGlAmbientRoutines.gld_AmbientDone;
+    TGlAutomapRoutines.gld_ShutDownAutomap;
   end;
 end;
 

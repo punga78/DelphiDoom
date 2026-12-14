@@ -60,7 +60,7 @@ begin
   try
     for LIndex := 0 to High(AItem.FrameMerge) do
       LItem.framemerge.Add(AItem.FrameMerge[LIndex]);
-    Result := gld_AddModel(LItem);
+    Result := TGlModelRoutines.gld_AddModel(LItem);
   finally
     LItem.framemerge.Free;
   end;
@@ -68,7 +68,7 @@ end;
 
 function TEngineModelDefinitionSink.AddTexture(const AName: string): Integer;
 begin
-  Result := gld_AddModelTexture(AName);
+  Result := TGlModelRoutines.gld_AddModelTexture(AName);
 end;
 
 procedure TEngineModelDefinitionSink.AddState(const AState: TModelDefinitionState);
@@ -82,7 +82,7 @@ begin
   LState.nextframe := AState.NextFrame;
   LState.state := AState.State;
   LState.transparency := AState.Transparency;
-  gld_AddModelState(LState);
+  TGlModelRoutines.gld_AddModelState(LState);
 end;
 
 end.

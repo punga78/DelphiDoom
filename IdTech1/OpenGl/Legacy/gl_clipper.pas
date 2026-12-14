@@ -30,9 +30,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_clipper;
+
+{$I Doom32.inc}
 
 interface
 
@@ -47,33 +47,23 @@ uses
 //==============================================================================
 procedure GL_ConfigureClipper(const AClipper: IGlAngleClipper);
 
-//==============================================================================
-//
-// gld_clipper_SafeCheckRange
-//
-//==============================================================================
-function gld_clipper_SafeCheckRange(const startAngle, endAngle: angle_t): boolean;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlClipperRoutines = class sealed
+  public
+    /// <summary>True if a range of view angles is still visible</summary>
+    class function gld_clipper_SafeCheckRange(const AStartAngle, AEndAngle: angle_t): boolean; static;
+    /// <summary>Marks a range of view angles as hidden</summary>
+    class procedure gld_clipper_SafeAddClipRange(const AStartAngle, AEndAngle: angle_t); static;
+    /// <summary>Hides the angles outside the view</summary>
+    class procedure gld_ClipperAddViewRange; static;
+    /// <summary>Releases the clipper</summary>
+    class procedure gld_ClipperDone; static;
+  end;
 
-//==============================================================================
-//
-// gld_clipper_SafeAddClipRange
-//
-//==============================================================================
-procedure gld_clipper_SafeAddClipRange(const startAngle, endAngle: angle_t);
-
-//==============================================================================
-//
-// gld_ClipperAddViewRange
-//
-//==============================================================================
-procedure gld_ClipperAddViewRange;
-
-//==============================================================================
-//
-// gld_ClipperDone
-//
-//==============================================================================
-procedure gld_ClipperDone;
 
 implementation
 
@@ -100,9 +90,9 @@ end;
 // gld_clipper_SafeCheckRange
 //
 //==============================================================================
-function gld_clipper_SafeCheckRange(const startAngle, endAngle: angle_t): boolean;
+class function TGlClipperRoutines.gld_clipper_SafeCheckRange(const AStartAngle, AEndAngle: angle_t): boolean;
 begin
-  result := clipper_service.SafeCheckRange(startAngle, endAngle);
+  result := clipper_service.SafeCheckRange(AStartAngle, AEndAngle);
 end;
 
 //==============================================================================
@@ -110,9 +100,9 @@ end;
 // gld_clipper_SafeAddClipRange
 //
 //==============================================================================
-procedure gld_clipper_SafeAddClipRange(const startAngle, endAngle: angle_t);
+class procedure TGlClipperRoutines.gld_clipper_SafeAddClipRange(const AStartAngle, AEndAngle: angle_t);
 begin
-  clipper_service.SafeAddRange(startAngle, endAngle);
+  clipper_service.SafeAddRange(AStartAngle, AEndAngle);
 end;
 
 //==============================================================================
@@ -120,17 +110,17 @@ end;
 // gld_ClipperAddViewRange
 //
 //==============================================================================
-procedure gld_ClipperAddViewRange;
+class procedure TGlClipperRoutines.gld_ClipperAddViewRange;
 var
-  a1: angle_t;
+  LA1: angle_t;
 begin
   if not Assigned(clipper_service) then
     I_Error('gld_ClipperAddViewRange(): the clipper is not configured (call ComposeEngine first)');
 
   // JVAL Smooth Look Up/Down: lookdir16 is in 1/32 of a degree
-  a1 := TGlViewAngle.FrustumAngle(viewplayer.lookdir16, monitor_relative_aspect);
+  LA1 := TGlViewAngle.FrustumAngle(viewplayer.lookdir16, monitor_relative_aspect);
   clipper_service.Clear;
-  clipper_service.SafeAddRange(viewangle + a1, viewangle - a1);
+  clipper_service.SafeAddRange(viewangle + LA1, viewangle - LA1);
 end;
 
 //==============================================================================
@@ -138,7 +128,7 @@ end;
 // gld_ClipperDone
 //
 //==============================================================================
-procedure gld_ClipperDone;
+class procedure TGlClipperRoutines.gld_ClipperDone;
 begin
   if Assigned(clipper_service) then
     clipper_service.Release;

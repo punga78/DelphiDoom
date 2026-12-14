@@ -10,6 +10,8 @@
 // lines of EventLog.
 unit gl_tex;
 
+{$I Doom32.inc}
+
 interface
 
 uses
@@ -27,12 +29,32 @@ var
   ShimTexture: PGLTexture = nil;
 
 procedure gld_InitPalettedTextures;
-function gld_RegisterPatch(lump: integer; cm: integer; const unload: boolean = true): PGLTexture;
-procedure gld_BindPatch(gltexture: PGLTexture; cm: integer);
-function gld_RegisterFlat(lump: integer; mipmap: boolean; flat: integer): PGLTexture;
-procedure gld_BindFlat(gltexture: PGLTexture; const ripple: integer);
+function gld_RegisterPatch(ALump: integer; ACm: integer; const AUnload: boolean = true): PGLTexture;
+procedure gld_BindPatch(AGltexture: PGLTexture; ACm: integer);
+function gld_RegisterFlat(ALump: integer; AMipmap: boolean; AFlat: integer): PGLTexture;
+procedure gld_BindFlat(AGltexture: PGLTexture; const ARipple: integer);
 function gld_GetCurrTexFiltering: gl_filter_t;
-procedure gld_SetCurrTexFiltering(const flt: gl_filter_t);
+procedure gld_SetCurrTexFiltering(const AFlt: gl_filter_t);
+
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlTextureRoutines = class sealed
+  public
+    /// <summary>Calls the shim routine of the same name</summary>
+    class procedure gld_InitPalettedTextures; static;
+    /// <summary>Calls the shim routine of the same name</summary>
+    class function gld_RegisterPatch(ALump: integer; ACm: integer; const AUnload: boolean = true): PGLTexture; static;
+    /// <summary>Calls the shim routine of the same name</summary>
+    class procedure gld_BindPatch(AGltexture: PGLTexture; ACm: integer); static;
+    /// <summary>Calls the shim routine of the same name</summary>
+    class function gld_RegisterFlat(ALump: integer; AMipmap: boolean; AFlat: integer): PGLTexture; static;
+    /// <summary>Calls the shim routine of the same name</summary>
+    class procedure gld_BindFlat(AGltexture: PGLTexture; const ARipple: integer); static;
+    /// <summary>Calls the shim routine of the same name</summary>
+    class function gld_GetCurrTexFiltering: gl_filter_t; static;
+    /// <summary>Calls the shim routine of the same name</summary>
+    class procedure gld_SetCurrTexFiltering(const AFlt: gl_filter_t); static;
+  end;
 
 implementation
 
@@ -40,26 +62,26 @@ uses
   System.SysUtils,
   d_delphi;
 
-function gld_RegisterPatch(lump: integer; cm: integer; const unload: boolean): PGLTexture;
+function gld_RegisterPatch(ALump: integer; ACm: integer; const AUnload: boolean): PGLTexture;
 begin
-  ShimEvent('gld_RegisterPatch ' + IntToStr(lump) + ' ' + IntToStr(cm) + ' ' + BoolToStr(unload, True));
+  ShimEvent('gld_RegisterPatch ' + IntToStr(ALump) + ' ' + IntToStr(ACm) + ' ' + BoolToStr(AUnload, True));
   Result := ShimTexture;
 end;
 
-procedure gld_BindPatch(gltexture: PGLTexture; cm: integer);
+procedure gld_BindPatch(AGltexture: PGLTexture; ACm: integer);
 begin
-  ShimEvent('gld_BindPatch ' + BoolToStr(Assigned(gltexture), True) + ' ' + IntToStr(cm));
+  ShimEvent('gld_BindPatch ' + BoolToStr(Assigned(AGltexture), True) + ' ' + IntToStr(ACm));
 end;
 
-function gld_RegisterFlat(lump: integer; mipmap: boolean; flat: integer): PGLTexture;
+function gld_RegisterFlat(ALump: integer; AMipmap: boolean; AFlat: integer): PGLTexture;
 begin
-  ShimEvent('gld_RegisterFlat ' + IntToStr(lump) + ' ' + BoolToStr(mipmap, True) + ' ' + IntToStr(flat));
+  ShimEvent('gld_RegisterFlat ' + IntToStr(ALump) + ' ' + BoolToStr(AMipmap, True) + ' ' + IntToStr(AFlat));
   Result := ShimTexture;
 end;
 
-procedure gld_BindFlat(gltexture: PGLTexture; const ripple: integer);
+procedure gld_BindFlat(AGltexture: PGLTexture; const ARipple: integer);
 begin
-  ShimEvent('gld_BindFlat ' + BoolToStr(Assigned(gltexture), True) + ' ' + IntToStr(ripple));
+  ShimEvent('gld_BindFlat ' + BoolToStr(Assigned(AGltexture), True) + ' ' + IntToStr(ARipple));
 end;
 
 procedure gld_InitPalettedTextures;
@@ -73,9 +95,44 @@ begin
   Result := ShimTexFilter;
 end;
 
-procedure gld_SetCurrTexFiltering(const flt: gl_filter_t);
+procedure gld_SetCurrTexFiltering(const AFlt: gl_filter_t);
 begin
-  ShimEvent('gld_SetCurrTexFiltering ' + gl_tex_filters[Ord(flt)]);
+  ShimEvent('gld_SetCurrTexFiltering ' + gl_tex_filters[Ord(AFlt)]);
+end;
+
+class procedure TGlTextureRoutines.gld_InitPalettedTextures;
+begin
+  gl_tex.gld_InitPalettedTextures;
+end;
+
+class function TGlTextureRoutines.gld_RegisterPatch(ALump: integer; ACm: integer; const AUnload: boolean): PGLTexture;
+begin
+  Result := gl_tex.gld_RegisterPatch(ALump, ACm, AUnload);
+end;
+
+class procedure TGlTextureRoutines.gld_BindPatch(AGltexture: PGLTexture; ACm: integer);
+begin
+  gl_tex.gld_BindPatch(AGltexture, ACm);
+end;
+
+class function TGlTextureRoutines.gld_RegisterFlat(ALump: integer; AMipmap: boolean; AFlat: integer): PGLTexture;
+begin
+  Result := gl_tex.gld_RegisterFlat(ALump, AMipmap, AFlat);
+end;
+
+class procedure TGlTextureRoutines.gld_BindFlat(AGltexture: PGLTexture; const ARipple: integer);
+begin
+  gl_tex.gld_BindFlat(AGltexture, ARipple);
+end;
+
+class function TGlTextureRoutines.gld_GetCurrTexFiltering: gl_filter_t;
+begin
+  Result := gl_tex.gld_GetCurrTexFiltering;
+end;
+
+class procedure TGlTextureRoutines.gld_SetCurrTexFiltering(const AFlt: gl_filter_t);
+begin
+  gl_tex.gld_SetCurrTexFiltering(AFlt);
 end;
 
 end.

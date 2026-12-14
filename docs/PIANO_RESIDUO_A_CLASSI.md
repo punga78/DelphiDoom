@@ -273,3 +273,13 @@ Con `-timedemo` su Doom (coppie, eseguibile di `8b2076c32` contro `master`): con
 **Per chi chiude (ondata 7)**: le deleghe con al piu' 5 file chiamanti si possono togliere; le altre restano (`printf`, `itoa`, `strupper`, `memfree`...). La delega di una routine con array aperto (`sprintf`, `sfmt`, `printf`, `fprintf`) costa una chiamata in piu', come le altre.
 
 **Verifica** (base `da498a63d`, nessun programma eseguito; confronto con build pulite di `Strife32`, `Radix32`, `SpeedHaste32` e dei quattro GL, piu' `Doom32` e `Hexen32` a Win64: nessuna chiamata passa da RTL/Windows a `d_delphi`; avvisi identici su sette programmi; in `Radix32` tre routine di unit che non usano `d_delphi` oscillano di 4 byte). `Controlla-Rebinding` segnala 48 voci B, false: i nomi erano gia' nell'interfaccia di `d_delphi` o sono i campi `FSize`. Le suite sono compilate (solo Win32), non eseguite. A Win32: `Prova-Costo` su `Doom32`, `Heretic32`, `Hexen32` nessuna routine di dimensione diversa dopo la qualifica (dopo lo stile la sola `TActorDefFlagReader.TryAdd` +4, gia' vista); confronto delle destinazioni di tutte le `call`/`jmp` rel32 per nome di routine: ogni chiamata va alla stessa routine di prima (le poche differenze sono byte di dati dentro i corpi di `r_wall32`, non chiamate). **Stile**: `d_delphi` ha solo `S16` (l'`asm` conservato) e righe lunghe; i chiamanti qualificati conservano le violazioni che avevano.
+
+## 10. Esito di F06 (OpenGL legacy)
+
+**Stato di #177**: le fette 1-13 sono fatte; `gl_setup` e `gl_slopes`, lasciate fuori li' per motivi di costo, sono entrate qui (la forma a metodi statici non aggiunge chiamate). Nessuna unit dell'area e' stata esclusa.
+
+**Portate** (circa 200 metodi statici, una classe `sealed` per unit, chiamanti qualificati sul posto, parametri `A*` e locali `L*`): `gl_ambient`, `gl_automap`, `gl_clipper`, `gl_lightmaps`, `gl_lights`, `gl_main`, `gl_misc`, `gl_models`, `gl_render`, `gl_setup`, `gl_shadows`, `gl_sky`, `gl_slopes`, `gl_tex`, `gl_voxels`, `mdl_script`, `mdl_script_functions`, `mdl_script_model`, `mdl_script_proclist`. `gl_setup`, `gl_voxels` e `mdl_script` hanno una seconda classe `T*LocalRoutines` nell'implementazione.
+
+**Restano libere**: `gld_Configure*`/`GL_Configure*` (composition root), i quattro accessori di `gl_render` usati solo da `Composition` (`gld_SceneItemSizes`, `gld_SceneDrawList`, `gld_LightTable`, `gld_FlatCollector`), le deleghe `I_ShutDownGraphics`, `I_SetPalette`, `I_FinishUpdate` e `I_ReadScreen32` di `gl_main` (gemello software in `i_video`, scelte dalla `uses`) e `DoomMain` (lo chiamano i `.dpr`).
+
+**Verifica**: solo build e controlli statici; giochi, test, golden e flusso GL **non eseguiti**. Harness: la patch di prima e' `hook-gl.pre266.patch`.

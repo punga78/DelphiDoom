@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_slopes;
+
+{$I Doom32.inc}
 
 interface
 
@@ -37,19 +37,22 @@ uses
   d_delphi,
   r_defs;
 
-//==============================================================================
-//
-// gld_FloorHeight
-//
-//==============================================================================
-function gld_FloorHeight(const sec: Psector_t; const x, y: float): float;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlSlopeRoutines = class sealed
+  strict private
+    class function gld_ZatPointFloor(const AString: Psector_t; const AX, AY: float): float; static;
+    class function gld_ZatPointCeiling(const AString: Psector_t; const AX, AY: float): float; static;
+  public
+    /// <summary>Height of the floor of a sector at a point, slopes included</summary>
+    class function gld_FloorHeight(const ASec: Psector_t; const AX, AY: float): float; static;
+    /// <summary>Height of the ceiling of a sector at a point, slopes included</summary>
+    class function gld_CeilingHeight(const ASec: Psector_t; const AX, AY: float): float; static;
+  end;
 
-//==============================================================================
-//
-// gld_CeilingHeight
-//
-//==============================================================================
-function gld_CeilingHeight(const sec: Psector_t; const x, y: float): float;
 
 implementation
 
@@ -61,9 +64,9 @@ uses
 // gld_ZatPointFloor
 //
 //==============================================================================
-function gld_ZatPointFloor(const s: Psector_t; const x, y: float): float;
+class function TGlSlopeRoutines.gld_ZatPointFloor(const AString: Psector_t; const AX, AY: float): float;
 begin
-  result := -(s.fa * (-x) + s.fb * (y) + s.fd / MAP_COEFF) * s.fic;
+  result := -(AString.fa * (-AX) + AString.fb * (AY) + AString.fd / MAP_COEFF) * AString.fic;
 end;
 
 //==============================================================================
@@ -71,9 +74,9 @@ end;
 // gld_ZatPointCeiling
 //
 //==============================================================================
-function gld_ZatPointCeiling(const s: Psector_t; const x, y: float): float;
+class function TGlSlopeRoutines.gld_ZatPointCeiling(const AString: Psector_t; const AX, AY: float): float;
 begin
-  result := -(s.ca * (-x) + s.cb * (y) + s.cd / MAP_COEFF) * s.cic;
+  result := -(AString.ca * (-AX) + AString.cb * (AY) + AString.cd / MAP_COEFF) * AString.cic;
 end;
 
 //==============================================================================
@@ -81,12 +84,12 @@ end;
 // gld_FloorHeight
 //
 //==============================================================================
-function gld_FloorHeight(const sec: Psector_t; const x, y: float): float;
+class function TGlSlopeRoutines.gld_FloorHeight(const ASec: Psector_t; const AX, AY: float): float;
 begin
-  if sec.renderflags and SRF_SLOPEFLOOR <> 0 then
-    result := gld_ZatPointFloor(sec, x, y)
+  if ASec.renderflags and SRF_SLOPEFLOOR <> 0 then
+    result := TGlSlopeRoutines.gld_ZatPointFloor(ASec, AX, AY)
   else
-    result := sec.floorheight / MAP_SCALE;
+    result := ASec.floorheight / MAP_SCALE;
 end;
 
 //==============================================================================
@@ -94,12 +97,12 @@ end;
 // gld_CeilingHeight
 //
 //==============================================================================
-function gld_CeilingHeight(const sec: Psector_t; const x, y: float): float;
+class function TGlSlopeRoutines.gld_CeilingHeight(const ASec: Psector_t; const AX, AY: float): float;
 begin
-  if sec.renderflags and SRF_SLOPECEILING <> 0 then
-    result := gld_ZatPointCeiling(sec, x, y)
+  if ASec.renderflags and SRF_SLOPECEILING <> 0 then
+    result := TGlSlopeRoutines.gld_ZatPointCeiling(ASec, AX, AY)
   else
-    result := sec.ceilingheight / MAP_SCALE;
+    result := ASec.ceilingheight / MAP_SCALE;
 end;
 
 end.

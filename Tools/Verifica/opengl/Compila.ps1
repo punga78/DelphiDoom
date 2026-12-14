@@ -36,6 +36,11 @@ if ($Which -eq 'Old') {
   New-Item -ItemType Directory -Force (Join-Path $tree $recorderFolder) | Out-Null
   New-Item -ItemType Directory -Force (Join-Path $tree 'Tools\Verifica\opengl') | Out-Null
   Copy-Item (Join-Path $here 'Framework\OpenGlBinding\Recorder\*.pas') (Join-Path $tree $recorderFolder) -Force
+  # prima di F06 del #266 (renderer OpenGL a classi) il contesto della patch nel preprocessore del livello era un altro
+  $render = Join-Path $tree 'IdTech1\OpenGl\Legacy\gl_render.pas'
+  if ((Test-Path $render) -and -not (Select-String -Path $render -Pattern 'TGlRenderRoutines' -Quiet)) {
+    $patch = Join-Path $PSScriptRoot 'hook-gl.pre266.patch'
+  }
   # prima dell'ondata 11 della #185 (w_wad e g_game in metodi statici: TWadRoutines, TGameSession) l'harness usa le routine libere
   $harness = 'HarnessGl.pas'
   $wadUnit = @('IdTech1\Base\w_wad.pas', 'Base\w_wad.pas') | ForEach-Object { Join-Path $tree $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1

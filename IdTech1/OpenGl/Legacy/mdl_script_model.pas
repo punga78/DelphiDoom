@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit mdl_script_model;
+
+{$I Doom32.inc}
 
 interface
 
@@ -39,124 +39,51 @@ uses
   dglOpenGL,
   DelphiDoom.Models.Intf;
 
-//==============================================================================
-//
-// MDL_AppendFromScript
-//
-//==============================================================================
-function MDL_AppendFromScript(const AStream: IModelCommandStream; const AScript: string): boolean;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TModelScriptModelRoutines = class sealed
+  strict private
+    class function MDLS_HasStream(const AProcname: string): boolean; static;
+  public
+    /// <summary>Adds to a stream the geometry drawn by the script of a model</summary>
+    class function MDL_AppendFromScript(const AStream: IModelCommandStream; const AScript: string): boolean; static;
+    /// <summary>Script glBegin: starts a primitive of the model being built</summary>
+    class procedure MDLS_glBegin(const AMode: GLenum); static;
+    /// <summary>Script glEnd: ends the primitive</summary>
+    class procedure MDLS_glEnd; static;
+    /// <summary>Script glTexCoord2f: texture coordinates of the next vertex</summary>
+    class procedure MDLS_glTexCoord2f(const AString, ATexture: GLfloat); static;
+    /// <summary>Script glVertex3f: a vertex</summary>
+    class procedure MDLS_glVertex3f(const AX, AY, AZ: GLfloat); static;
+    /// <summary>Script glColor3f: colour of the next vertices</summary>
+    class procedure MDLS_glColor3f(const AR, AG, AB: GLfloat); static;
+    /// <summary>Script glColor4f: colour with transparency of the next vertices</summary>
+    class procedure MDLS_glColor4f(const AR, AG, AB, AA: GLfloat); static;
+    /// <summary>Script glNormal3f: normal of the next vertex</summary>
+    class procedure MDLS_glNormal3f(const ANx, ANy, ANz: GLfloat); static;
+    /// <summary>Script glMatrixMode: the matrix the next calls change</summary>
+    class procedure MDLS_glMatrixMode(const AMode: LongWord); static;
+    /// <summary>Script glPushMatrix: saves the matrix</summary>
+    class procedure MDLS_glPushMatrix; static;
+    /// <summary>Script glPopMatrix: restores the matrix</summary>
+    class procedure MDLS_glPopMatrix; static;
+    /// <summary>Script glTranslatef: translation</summary>
+    class procedure MDLS_glTranslatef(const AX, AY, AZ: GLfloat); static;
+    /// <summary>Script glRotatef: rotation</summary>
+    class procedure MDLS_glRotatef(const AA, AX, AY, AZ: GLfloat); static;
+    /// <summary>Script glLoadIdentity: identity matrix</summary>
+    class procedure MDLS_glLoadIdentity; static;
+    /// <summary>Script glScalef: scaling</summary>
+    class procedure MDLS_glScalef(const AX, AY, AZ: GLfloat); static;
+    /// <summary>Script SetFrame: the frame that the next geometry belongs to</summary>
+    class procedure MDLS_SetFrame(const AFrm: integer); static;
+    /// <summary>Script CallFrame: draws another frame inside this one</summary>
+    class procedure MDLS_CallFrame(const AFrm: integer); static;
+  end;
 
-//==============================================================================
-//
-// MDLS_glBegin
-//
-//==============================================================================
-procedure MDLS_glBegin(const mode: GLenum);
-
-//==============================================================================
-//
-// MDLS_glEnd
-//
-//==============================================================================
-procedure MDLS_glEnd;
-
-//==============================================================================
-//
-// MDLS_glTexCoord2f
-//
-//==============================================================================
-procedure MDLS_glTexCoord2f(const s, t: GLfloat);
-
-//==============================================================================
-//
-// MDLS_glVertex3f
-//
-//==============================================================================
-procedure MDLS_glVertex3f(const x, y, z: GLfloat);
-
-//==============================================================================
-//
-// MDLS_glColor3f
-//
-//==============================================================================
-procedure MDLS_glColor3f(const r, g, b: GLfloat);
-
-//==============================================================================
-//
-// MDLS_glColor4f
-//
-//==============================================================================
-procedure MDLS_glColor4f(const r, g, b, a: GLfloat);
-
-//==============================================================================
-//
-// MDLS_glNormal3f
-//
-//==============================================================================
-procedure MDLS_glNormal3f(const nx, ny, nz: GLfloat);
-
-//==============================================================================
-//
-// MDLS_glMatrixMode
-//
-//==============================================================================
-procedure MDLS_glMatrixMode(const mode: LongWord);
-
-//==============================================================================
-//
-// MDLS_glPushMatrix
-//
-//==============================================================================
-procedure MDLS_glPushMatrix;
-
-//==============================================================================
-//
-// MDLS_glPopMatrix
-//
-//==============================================================================
-procedure MDLS_glPopMatrix;
-
-//==============================================================================
-//
-// MDLS_glTranslatef
-//
-//==============================================================================
-procedure MDLS_glTranslatef(const x, y, z: GLfloat);
-
-//==============================================================================
-//
-// MDLS_glRotatef
-//
-//==============================================================================
-procedure MDLS_glRotatef(const a, x, y, z: GLfloat);
-
-//==============================================================================
-//
-// MDLS_glLoadIdentity
-//
-//==============================================================================
-procedure MDLS_glLoadIdentity;
-
-//==============================================================================
-//
-// MDLS_glScalef
-//
-//==============================================================================
-procedure MDLS_glScalef(const x, y, z: GLfloat);
-
-//==============================================================================
-//
-// MDLS_SetFrame
-//
-//==============================================================================
-procedure MDLS_SetFrame(const frm: integer);
-
-//==============================================================================
-//
-// MDLS_CallFrame
-//
-//==============================================================================
-procedure MDLS_CallFrame(const frm: integer);
 
 implementation
 
@@ -174,11 +101,11 @@ var
 // Runs the script: its calls fill the list of commands, then the frames are found.
 //
 //==============================================================================
-function MDL_AppendFromScript(const AStream: IModelCommandStream; const AScript: string): boolean;
+class function TModelScriptModelRoutines.MDL_AppendFromScript(const AStream: IModelCommandStream; const AScript: string): boolean;
 begin
   currentcommandstream := AStream;
   try
-    Result := MDL_ExecuteScript(AScript);
+    Result := TModelScriptRoutines.MDL_ExecuteScript(AScript);
     AStream.IdentifyFrames;
   finally
     currentcommandstream := nil;
@@ -190,11 +117,11 @@ end;
 // MDLS_HasStream
 //
 //==============================================================================
-function MDLS_HasStream(const procname: string): boolean;
+class function TModelScriptModelRoutines.MDLS_HasStream(const AProcname: string): boolean;
 begin
   Result := Assigned(currentcommandstream);
   if not Result then
-    printf('%s(): No model loader available'#13#10, [procname]);
+    printf('%s(): No model loader available'#13#10, [AProcname]);
 end;
 
 //==============================================================================
@@ -203,11 +130,11 @@ end;
 //-------------------------- PascalScript Functions ----------------------------
 //
 //==============================================================================
-procedure MDLS_glBegin(const mode: GLenum);
+class procedure TModelScriptModelRoutines.MDLS_glBegin(const AMode: GLenum);
 begin
-  if not MDLS_HasStream('MDLS_glBegin') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glBegin') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_BEGIN, mode);
+  currentcommandstream.AddCommand(MODEL_CMD_BEGIN, AMode);
 end;
 
 //==============================================================================
@@ -215,9 +142,9 @@ end;
 // MDLS_glEnd
 //
 //==============================================================================
-procedure MDLS_glEnd;
+class procedure TModelScriptModelRoutines.MDLS_glEnd;
 begin
-  if not MDLS_HasStream('MDLS_glEnd') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glEnd') then
     Exit;
   currentcommandstream.AddCommand(MODEL_CMD_END);
 end;
@@ -227,11 +154,11 @@ end;
 // MDLS_glTexCoord2f
 //
 //==============================================================================
-procedure MDLS_glTexCoord2f(const s, t: GLfloat);
+class procedure TModelScriptModelRoutines.MDLS_glTexCoord2f(const AString, ATexture: GLfloat);
 begin
-  if not MDLS_HasStream('MDLS_glTexCoord2f') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glTexCoord2f') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_TEXCOORD2F, s, t);
+  currentcommandstream.AddCommand(MODEL_CMD_TEXCOORD2F, AString, ATexture);
 end;
 
 //==============================================================================
@@ -239,11 +166,11 @@ end;
 // MDLS_glVertex3f
 //
 //==============================================================================
-procedure MDLS_glVertex3f(const x, y, z: GLfloat);
+class procedure TModelScriptModelRoutines.MDLS_glVertex3f(const AX, AY, AZ: GLfloat);
 begin
-  if not MDLS_HasStream('MDLS_glVertex3f') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glVertex3f') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_VERTEX3F, x, y, z);
+  currentcommandstream.AddCommand(MODEL_CMD_VERTEX3F, AX, AY, AZ);
 end;
 
 //==============================================================================
@@ -251,11 +178,11 @@ end;
 // MDLS_glColor3f
 //
 //==============================================================================
-procedure MDLS_glColor3f(const r, g, b: GLfloat);
+class procedure TModelScriptModelRoutines.MDLS_glColor3f(const AR, AG, AB: GLfloat);
 begin
-  if not MDLS_HasStream('MDLS_glColor3f') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glColor3f') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_COLOR3F, r, g, b);
+  currentcommandstream.AddCommand(MODEL_CMD_COLOR3F, AR, AG, AB);
 end;
 
 //==============================================================================
@@ -263,11 +190,11 @@ end;
 // MDLS_glColor4f
 //
 //==============================================================================
-procedure MDLS_glColor4f(const r, g, b, a: GLfloat);
+class procedure TModelScriptModelRoutines.MDLS_glColor4f(const AR, AG, AB, AA: GLfloat);
 begin
-  if not MDLS_HasStream('MDLS_glColor4f') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glColor4f') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_COLOR4F, r, g, b, a);
+  currentcommandstream.AddCommand(MODEL_CMD_COLOR4F, AR, AG, AB, AA);
 end;
 
 //==============================================================================
@@ -275,11 +202,11 @@ end;
 // MDLS_glNormal3f
 //
 //==============================================================================
-procedure MDLS_glNormal3f(const nx, ny, nz: GLfloat);
+class procedure TModelScriptModelRoutines.MDLS_glNormal3f(const ANx, ANy, ANz: GLfloat);
 begin
-  if not MDLS_HasStream('MDLS_glNormal3f') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glNormal3f') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_NORMAL3F, nx, ny, nz);
+  currentcommandstream.AddCommand(MODEL_CMD_NORMAL3F, ANx, ANy, ANz);
 end;
 
 //==============================================================================
@@ -287,11 +214,11 @@ end;
 // MDLS_glMatrixMode
 //
 //==============================================================================
-procedure MDLS_glMatrixMode(const mode: LongWord);
+class procedure TModelScriptModelRoutines.MDLS_glMatrixMode(const AMode: LongWord);
 begin
-  if not MDLS_HasStream('MDLS_glMatrixMode') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glMatrixMode') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_MATRIXMODE, mode);
+  currentcommandstream.AddCommand(MODEL_CMD_MATRIXMODE, AMode);
 end;
 
 //==============================================================================
@@ -299,9 +226,9 @@ end;
 // MDLS_glPushMatrix
 //
 //==============================================================================
-procedure MDLS_glPushMatrix;
+class procedure TModelScriptModelRoutines.MDLS_glPushMatrix;
 begin
-  if not MDLS_HasStream('MDLS_glPushMatrix') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glPushMatrix') then
     Exit;
   currentcommandstream.AddCommand(MODEL_CMD_PUSHMATRIX);
 end;
@@ -311,9 +238,9 @@ end;
 // MDLS_glPopMatrix
 //
 //==============================================================================
-procedure MDLS_glPopMatrix;
+class procedure TModelScriptModelRoutines.MDLS_glPopMatrix;
 begin
-  if not MDLS_HasStream('MDLS_glPopMatrix') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glPopMatrix') then
     Exit;
   currentcommandstream.AddCommand(MODEL_CMD_POPMATRIX);
 end;
@@ -323,11 +250,11 @@ end;
 // MDLS_glTranslatef
 //
 //==============================================================================
-procedure MDLS_glTranslatef(const x, y, z: GLfloat);
+class procedure TModelScriptModelRoutines.MDLS_glTranslatef(const AX, AY, AZ: GLfloat);
 begin
-  if not MDLS_HasStream('MDLS_glTranslatef') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glTranslatef') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_TRANSLATEF, x, y, z);
+  currentcommandstream.AddCommand(MODEL_CMD_TRANSLATEF, AX, AY, AZ);
 end;
 
 //==============================================================================
@@ -335,11 +262,11 @@ end;
 // MDLS_glRotatef
 //
 //==============================================================================
-procedure MDLS_glRotatef(const a, x, y, z: GLfloat);
+class procedure TModelScriptModelRoutines.MDLS_glRotatef(const AA, AX, AY, AZ: GLfloat);
 begin
-  if not MDLS_HasStream('MDLS_glRotatef') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glRotatef') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_ROTATEF, a, x, y, z);
+  currentcommandstream.AddCommand(MODEL_CMD_ROTATEF, AA, AX, AY, AZ);
 end;
 
 //==============================================================================
@@ -347,9 +274,9 @@ end;
 // MDLS_glLoadIdentity
 //
 //==============================================================================
-procedure MDLS_glLoadIdentity;
+class procedure TModelScriptModelRoutines.MDLS_glLoadIdentity;
 begin
-  if not MDLS_HasStream('MDLS_glLoadIdentity') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glLoadIdentity') then
     Exit;
   currentcommandstream.AddCommand(MODEL_CMD_LOADIDENTITY);
 end;
@@ -359,11 +286,11 @@ end;
 // MDLS_glScalef
 //
 //==============================================================================
-procedure MDLS_glScalef(const x, y, z: GLfloat);
+class procedure TModelScriptModelRoutines.MDLS_glScalef(const AX, AY, AZ: GLfloat);
 begin
-  if not MDLS_HasStream('MDLS_glScalef') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glScalef') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_SCALEF, x, y, z);
+  currentcommandstream.AddCommand(MODEL_CMD_SCALEF, AX, AY, AZ);
 end;
 
 //==============================================================================
@@ -371,12 +298,12 @@ end;
 // MDLS_SetFrame
 //
 //==============================================================================
-procedure MDLS_SetFrame(const frm: integer);
+class procedure TModelScriptModelRoutines.MDLS_SetFrame(const AFrm: integer);
 begin
-  if not MDLS_HasStream('MDLS_SetFrame') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_SetFrame') then
     Exit;
-  currentcommandstream.CurrentFrame := frm;
-  currentcommandstream.AddCommand(MODEL_CMD_SETFRAME, frm);
+  currentcommandstream.CurrentFrame := AFrm;
+  currentcommandstream.AddCommand(MODEL_CMD_SETFRAME, AFrm);
 end;
 
 //==============================================================================
@@ -384,11 +311,11 @@ end;
 // MDLS_CallFrame
 //
 //==============================================================================
-procedure MDLS_CallFrame(const frm: integer);
+class procedure TModelScriptModelRoutines.MDLS_CallFrame(const AFrm: integer);
 begin
-  if not MDLS_HasStream('MDLS_CallFrame') then
+  if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_CallFrame') then
     Exit;
-  currentcommandstream.AddCommand(MODEL_CMD_CALLFRAME, frm);
+  currentcommandstream.AddCommand(MODEL_CMD_CALLFRAME, AFrm);
 end;
 
 end.

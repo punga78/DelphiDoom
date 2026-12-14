@@ -2049,7 +2049,7 @@ end;
 class procedure TRendererMainLocal.R_CmdClearCache;
 begin
 {$IFDEF OPENGL}
-  gld_ClearTextureMemory;
+  TGlTextureRoutines.gld_ClearTextureMemory;
 {$ELSE}
   R_Clear32Cache;
 {$ENDIF}
@@ -2236,7 +2236,7 @@ begin
 {$ENDIF}
 {$IFDEF OPENGL}
   printf(#13#10 + 'R_ShutDownOpenGL');
-  R_ShutDownOpenGL;
+  TGlRenderRoutines.R_ShutDownOpenGL;
 {$ENDIF}
   printf(#13#10);
 end;
@@ -2731,14 +2731,14 @@ begin
   TRendererThings.R_ClearSprites;
 
 {$IFDEF OPENGL}
-  gld_StartDrawScene; // JVAL OPENGL
+  TGlRenderRoutines.gld_StartDrawScene; // JVAL OPENGL
 {$ENDIF}
 
   // check for new console commands.
   R_NetGame.Update;
 
 {$IFDEF OPENGL}
-  gld_ClipperAddViewRange;
+  TGlClipperRoutines.gld_ClipperAddViewRange;
 {$ENDIF}
 
   // The head node is the last node output.
@@ -2750,11 +2750,11 @@ begin
   R_NetGame.Update;
 
 {$IFDEF OPENGL}
-  gld_DrawScene(APlayer);
+  TGlRenderRoutines.gld_DrawScene(APlayer);
 
   R_NetGame.Update;
 
-  gld_EndDrawScene;
+  TGlRenderRoutines.gld_EndDrawScene;
 
 {$ELSE}
   TRendererSegs2.R_SetUpDrawSegLists;

@@ -154,7 +154,7 @@ begin
       glVertex3f(FPoints[3].x, AWall.ymid, FPoints[3].z);
     glEnd;
 
-    gld_StaticLightAlpha(AWall.light2, AWall.alpha);
+    TGlRenderRoutines.gld_StaticLightAlpha(AWall.light2, AWall.alpha);
 
     glBegin(GL_TRIANGLE_STRIP);
       glTexCoord2f(FPoints[0].u, LMiddleV);
@@ -332,11 +332,11 @@ var
 begin
   if AWall.glseg.backsector <> nil then
   begin
-    LLight := gld_CalcLightLevel(AWall.glseg.backsector.lightlevel + (extralight shr 5));
-    gld_StaticLightAlpha(LLight, AWall.alpha);
+    LLight := TGlRenderRoutines.gld_CalcLightLevel(AWall.glseg.backsector.lightlevel + (extralight shr 5));
+    TGlRenderRoutines.gld_StaticLightAlpha(LLight, AWall.alpha);
   end
   else
-    gld_StaticLightAlpha(AWall.light, AWall.alpha);
+    TGlRenderRoutines.gld_StaticLightAlpha(AWall.light, AWall.alpha);
 end;
 
 class procedure TEngineGlSceneWallPainter.DrawTriangleStrip(const ACoords: PStripCoords);
@@ -377,7 +377,7 @@ begin
 
   if (AWall.flag = GLDWF_TOPFLUD) or (AWall.flag = GLDWF_BOTFLUD) then
   begin
-    gld_BindFlat(AWall.gltexture, -1);
+    TGlTextureRoutines.gld_BindFlat(AWall.gltexture, -1);
 
     SetupFloodStencil(AWall);
     SetupFloodedPlaneCoords(AWall, @LCoords);
@@ -390,7 +390,7 @@ begin
     Exit;
   end;
 
-  gld_BindTexture(AWall.gltexture);
+  TGlTextureRoutines.gld_BindTexture(AWall.gltexture);
   if AWall.flag >= GLDWF_SKY then
   begin
     glMatrixMode(GL_TEXTURE);
@@ -415,7 +415,7 @@ begin
   end
   else
   begin
-    gld_StaticLightAlpha(AWall.light, AWall.alpha);
+    TGlRenderRoutines.gld_StaticLightAlpha(AWall.light, AWall.alpha);
     LSeg := AWall.glseg;
 
     if AWall.blend then
@@ -435,8 +435,8 @@ begin
 
       FPointCount := 0;
 
-      LFloorHeight := gld_FloorHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
-      LCeilingHeight := gld_CeilingHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
+      LFloorHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
+      LCeilingHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
 
       if LCeilingHeight - LFloorHeight > GLEPSILON then
       begin
@@ -449,8 +449,8 @@ begin
       AddPosition(LSeg.x1, LFloorHeight, LSeg.z1);
       Inc(FPointCount);
 
-      LFloorHeight := gld_FloorHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
-      LCeilingHeight := gld_CeilingHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
+      LFloorHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
+      LCeilingHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
 
       if LCeilingHeight - LFloorHeight > GLEPSILON then
       begin
@@ -473,8 +473,8 @@ begin
 
       FPointCount := 0;
 
-      LFloorHeight := gld_FloorHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
-      LCeilingHeight := gld_FloorHeight(LSeg.backsector, LSeg.x1, LSeg.z1);
+      LFloorHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
+      LCeilingHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.backsector, LSeg.x1, LSeg.z1);
 
       if LCeilingHeight - LFloorHeight > GLEPSILON then
       begin
@@ -487,8 +487,8 @@ begin
       AddPosition(LSeg.x1, LFloorHeight, LSeg.z1);
       Inc(FPointCount);
 
-      LFloorHeight := gld_FloorHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
-      LCeilingHeight := gld_FloorHeight(LSeg.backsector, LSeg.x2, LSeg.z2);
+      LFloorHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
+      LCeilingHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.backsector, LSeg.x2, LSeg.z2);
 
       if LCeilingHeight - LFloorHeight > GLEPSILON then
       begin
@@ -511,16 +511,16 @@ begin
 
       WhiteFogFirst(AWall); // JVAL: Mars fog sectors
       glBegin(GL_TRIANGLE_STRIP);
-        LFloorHeight := gld_CeilingHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
-        LCeilingHeight := gld_CeilingHeight(LSeg.backsector, LSeg.x1, LSeg.z1);
+        LFloorHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
+        LCeilingHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.backsector, LSeg.x1, LSeg.z1);
 
         glTexCoord2f(AWall.ul, AWall.vt + (AWall.ytop - LCeilingHeight) / LTextureHeight);
         glVertex3f(LSeg.x1, LCeilingHeight, LSeg.z1);
         glTexCoord2f(AWall.ul, AWall.vt + (AWall.ytop - LFloorHeight) / LTextureHeight);
         glVertex3f(LSeg.x1, LFloorHeight, LSeg.z1);
 
-        LFloorHeight := gld_CeilingHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
-        LCeilingHeight := gld_CeilingHeight(LSeg.backsector, LSeg.x2, LSeg.z2);
+        LFloorHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
+        LCeilingHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.backsector, LSeg.x2, LSeg.z2);
 
         glTexCoord2f(AWall.ur, AWall.vt + (AWall.ytop - LCeilingHeight) / LTextureHeight);
         glVertex3f(LSeg.x2, LCeilingHeight, LSeg.z2);
@@ -568,7 +568,7 @@ begin
 
         WhiteFogSecond(AWall); // JVAL: Mars fog sectors
 
-        gld_StaticLightAlpha(AWall.light2, AWall.alpha);
+        TGlRenderRoutines.gld_StaticLightAlpha(AWall.light2, AWall.alpha);
 
         glBegin(GL_TRIANGLE_STRIP);
           glTexCoord2f(AWall.ul, LMiddleV);

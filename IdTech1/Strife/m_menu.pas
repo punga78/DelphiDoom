@@ -3474,7 +3474,7 @@ end;
 class procedure TMenuLocalRoutines.M_ChangeFullScreen(choice: integer);
 begin
 {$IFDEF OPENGL}
-  GL_ChangeFullScreen(not fullscreen);
+  TGlMainRoutines.GL_ChangeFullScreen(not fullscreen);
 {$ELSE}
   I_ChangeFullScreen((fullscreen + 1) mod NUMFULLSCREEN_MODES);
 {$ENDIF}
@@ -3840,8 +3840,8 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeTextureFiltering(choice: integer);
 begin
-  gld_SetCurrTexFiltering(gl_filter_t((Ord(gld_GetCurrTexFiltering) + 1) mod Ord(NUM_GL_FILTERS)));
-  gld_ClearTextureMemory;
+  TGlTextureRoutines.gld_SetCurrTexFiltering(gl_filter_t((Ord(TGlTextureRoutines.gld_GetCurrTexFiltering) + 1) mod Ord(NUM_GL_FILTERS)));
+  TGlTextureRoutines.gld_ClearTextureMemory;
 end;
 
 //==============================================================================
@@ -4684,7 +4684,7 @@ begin
           if m_altdown then
           begin
 {$IFDEF OPENGL}
-            GL_ChangeFullScreen(not fullscreen);
+            TGlMainRoutines.GL_ChangeFullScreen(not fullscreen);
 {$ELSE}
             I_ChangeFullScreen((fullscreen + 1) mod NUMFULLSCREEN_MODES);
 {$ENDIF}

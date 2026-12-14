@@ -101,13 +101,13 @@ var
 begin
   if AFlags and VPT_TRANS <> 0 then
   begin
-    gltexture := gld_RegisterPatch(ALump, AColorMap, AFlags and VPT_NOUNLOAD = 0);
-    gld_BindPatch(gltexture, AColorMap);
+    gltexture := TGlTextureRoutines.gld_RegisterPatch(ALump, AColorMap, AFlags and VPT_NOUNLOAD = 0);
+    TGlTextureRoutines.gld_BindPatch(gltexture, AColorMap);
   end
   else
   begin
-    gltexture := gld_RegisterPatch(ALump, Ord(CR_DEFAULT), AFlags and VPT_NOUNLOAD = 0);
-    gld_BindPatch(gltexture, Ord(CR_DEFAULT));
+    gltexture := TGlTextureRoutines.gld_RegisterPatch(ALump, Ord(CR_DEFAULT), AFlags and VPT_NOUNLOAD = 0);
+    TGlTextureRoutines.gld_BindPatch(gltexture, Ord(CR_DEFAULT));
   end;
   if gltexture = nil then
     exit;
@@ -158,8 +158,8 @@ var
   sbar: Integer;
 {$ENDIF}
 begin
-  gltexture := gld_RegisterFlat(TWadRoutines.W_GetNumForName(AName), false, -1);
-  gld_BindFlat(gltexture, -1);
+  gltexture := TGlTextureRoutines.gld_RegisterFlat(TWadRoutines.W_GetNumForName(AName), false, -1);
+  TGlTextureRoutines.gld_BindFlat(gltexture, -1);
   if gltexture = nil then
     exit;
   fU1 := 0;
@@ -227,10 +227,10 @@ var
   light: float;
   restoreblend: boolean;
 begin
-  gltexture := gld_RegisterPatch(firstspritelump + AWeaponLump, Ord(CR_DEFAULT));
+  gltexture := TGlTextureRoutines.gld_RegisterPatch(firstspritelump + AWeaponLump, Ord(CR_DEFAULT));
   if gltexture = nil then
     exit;
-  gld_BindPatch(gltexture, Ord(CR_DEFAULT));
+  TGlTextureRoutines.gld_BindPatch(gltexture, Ord(CR_DEFAULT));
   fU1 := 0.0;
   fV1 := 0.0;
   fU2 := gltexture.width / gltexture.tex_width;
@@ -240,7 +240,7 @@ begin
   scale := AVisSprite.scale / FRACUNIT;
   y1 := viewwindowy + centery - round((AVisSprite.texturemid / FRACUNIT) * scale);
   y2 := y1 + round(gltexture.realtexheight * scale) + 1;
-  light := gld_CalcLightLevel(ALightLevel);
+  light := TGlRenderRoutines.gld_CalcLightLevel(ALightLevel);
 
 // JVAL??  viewplayer.mo.renderstyle = mrs_translucent
   if viewplayer.mo.flags and MF_SHADOW <> 0 then
@@ -255,12 +255,12 @@ begin
     if (viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
        (viewplayer.mo.renderstyle = mrs_translucent) then
     begin
-      gld_StaticLightAlpha(light, tran_filter_pct / 100.0);
+      TGlRenderRoutines.gld_StaticLightAlpha(light, tran_filter_pct / 100.0);
       restoreblend := true;
     end
     else
     begin
-      gld_StaticLight(light);
+      TGlRenderRoutines.gld_StaticLight(light);
       restoreblend := false;
     end;
   end;

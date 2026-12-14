@@ -289,7 +289,7 @@ begin
   wipe_scr_start := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   I_ReadScreen32(wipe_scr_start);
 {$IFDEF OPENGL}
-  I_ReverseScreen(wipe_scr_start);
+  TGlMainRoutines.I_ReverseScreen(wipe_scr_start);
 {$ENDIF}
 end;
 
@@ -303,7 +303,7 @@ begin
   wipe_scr_end := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   I_ReadScreen32(wipe_scr_end);
 {$IFDEF OPENGL}
-  I_ReverseScreen(wipe_scr_end);
+  TGlMainRoutines.I_ReverseScreen(wipe_scr_end);
 {$ENDIF}
 end;
 
