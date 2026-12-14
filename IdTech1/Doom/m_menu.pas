@@ -3324,7 +3324,7 @@ begin
 
   if ((gamemode = commercial) and not EpiCustom) or (EpiDef.numitems = 0) then
   begin
-    if oldsharewareversion then
+    if TGameDefState.oldsharewareversion then
     begin
       NewDef.numitems := Ord(newg_nightmare); // No nightmare in old shareware
       if NewDef.lastOn = Ord(newg_nightmare) then
@@ -3481,7 +3481,7 @@ begin
       choice := 0;
     end;
 
-    if oldsharewareversion then
+    if TGameDefState.oldsharewareversion then
       NewDef.numitems := Ord(newg_nightmare); // No nightmare in old shareware shareware
   end;
 

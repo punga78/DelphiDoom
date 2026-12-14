@@ -94,13 +94,6 @@ var
 // Rendering Engine Screen Dimentions
   SCREENWIDTH: integer;
   SCREENHEIGHT: integer;
-{$IFNDEF OPENGL}
-// Window Screen Dimentions
-  WINDOWWIDTH: integer;
-  WINDOWHEIGHT: integer;
-{$ENDIF}
-
-  SCREENWIDTH32PITCH: integer;
 
   fullscreen:
 {$IFDEF OPENGL}boolean
@@ -126,9 +119,6 @@ type
     GS_FINALE,
     GS_DEMOSCREEN
   );
-
-var
-  gamedirectories: TDStringList;
 
 const
 //
@@ -418,7 +408,20 @@ const
 const
   MAX_INTRMSN_MESSAGE_SIZE = 1024;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
+  TGameDefState = class sealed
+  public
+    class var
+{$IFNDEF OPENGL}
+      // Window Screen Dimentions
+      WINDOWWIDTH: integer;
+      WINDOWHEIGHT: integer;
+{$ENDIF}
+      SCREENWIDTH32PITCH: integer;
+      gamedirectories: TDStringList;
+  end;
+
 implementation
 
 end.
-

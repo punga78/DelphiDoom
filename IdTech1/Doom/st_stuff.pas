@@ -931,7 +931,7 @@ begin
     else
     begin
       V_DrawPatch(ST_X, 0, SCN_ST, sbar, false);
-      if oldsharewareversion then
+      if TGameDefState.oldsharewareversion then
         V_DrawPatch(ST_X2, 0, SCN_ST, sbar2, false);
     end;
     if TGameSession.NetGame then
@@ -1807,7 +1807,7 @@ begin
   lump :=  TWadRoutines.W_CheckNumForName('STBAR');
   if lump = -1 then
   begin
-    oldsharewareversion := true;
+    TGameDefState.oldsharewareversion := true;
     lump :=  TWadRoutines.W_CheckNumForName('STMBARL');
     sbar := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
     lump :=  TWadRoutines.W_CheckNumForName('STMBARR');

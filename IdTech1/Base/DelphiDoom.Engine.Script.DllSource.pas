@@ -62,11 +62,11 @@ var
 begin
   // read at each call: d_main sets the folders after the start
   Result := nil;
-  if doomdef.gamedirectories = nil then
+  if TGameDefState.gamedirectories = nil then
     Exit;
-  SetLength(Result, doomdef.gamedirectories.Count);
-  for LIndex := 0 to doomdef.gamedirectories.Count - 1 do
-    Result[LIndex] := doomdef.gamedirectories[LIndex];
+  SetLength(Result, TGameDefState.gamedirectories.Count);
+  for LIndex := 0 to TGameDefState.gamedirectories.Count - 1 do
+    Result[LIndex] := TGameDefState.gamedirectories[LIndex];
 end;
 
 function TEngineScriptDllSource.KeyOf(const AName: string): string;

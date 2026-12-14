@@ -23,7 +23,7 @@ begin
 
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  swidth := SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
 
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;

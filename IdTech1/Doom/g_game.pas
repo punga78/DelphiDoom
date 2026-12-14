@@ -3153,7 +3153,7 @@ begin
   demo_p := demobuffer;
   demoend := @demo_p[LLen];
 
-  if oldsharewareversion then
+  if TGameDefState.oldsharewareversion then
   begin
     I_Warning('G_DoPlayDemo(): Demo is from an unsupported game version = 0.99'#13#10);
     exit;

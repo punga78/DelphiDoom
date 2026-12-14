@@ -461,8 +461,8 @@ begin
   // the frame goes to the client area of the window, stretched when the window has another size
   LDestrect.Left := 0;
   LDestrect.Top := 0;
-  LDestrect.Right := WINDOWWIDTH;
-  LDestrect.Bottom := WINDOWHEIGHT;
+  LDestrect.Right := TGameDefState.WINDOWWIDTH;
+  LDestrect.Bottom := TGameDefState.WINDOWHEIGHT;
 
   // the position of the window is saved in the configuration
   if fullscreen = FULLSCREEN_OFF then

@@ -3468,7 +3468,7 @@ var
   LGlsize: TVideoGlDrawSize;
 {$ENDIF}
 begin
-  SCREENWIDTH32PITCH := SCREENWIDTH * SizeOf(LongWord);
+  TGameDefState.SCREENWIDTH32PITCH := SCREENWIDTH * SizeOf(LongWord);
   LPal := V_ReadPalette(PU_STATIC);
   V_SetPalette(LPal);
   Z_ChangeTag(LPal, PU_CACHE);

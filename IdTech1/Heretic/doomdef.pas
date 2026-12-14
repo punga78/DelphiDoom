@@ -98,13 +98,6 @@ var
 // Rendering Engine Screen Dimentions
   SCREENWIDTH: integer;
   SCREENHEIGHT: integer;
-{$IFNDEF OPENGL}
-// Window Screen Dimentions
-  WINDOWWIDTH: integer;
-  WINDOWHEIGHT: integer;
-{$ENDIF}
-
-  SCREENWIDTH32PITCH: integer;
 
   fullscreen:
 {$IFDEF OPENGL}boolean
@@ -133,7 +126,6 @@ type
   );
 
 var
-  gamedirectories: TDStringList;
   // the end screen (ENDTEXT): the lump that is shown (DEHACKED can change it) and whether it is shown
   EndLumpName: string = 'ENDTEXT';
   displayendscreen: boolean;
@@ -373,7 +365,20 @@ const
     'BLUE KEY'
   );
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
+  TGameDefState = class sealed
+  public
+    class var
+{$IFNDEF OPENGL}
+      // Window Screen Dimentions
+      WINDOWWIDTH: integer;
+      WINDOWHEIGHT: integer;
+{$ENDIF}
+      SCREENWIDTH32PITCH: integer;
+      gamedirectories: TDStringList;
+  end;
+
 implementation
 
 end.
-

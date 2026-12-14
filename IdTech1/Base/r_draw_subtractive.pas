@@ -279,7 +279,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
 
   subfactor := TRendererColumnDrawers.dc_alpha;
 

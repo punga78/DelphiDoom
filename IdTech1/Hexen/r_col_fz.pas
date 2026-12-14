@@ -287,7 +287,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  LPitch := SCREENWIDTH32PITCH;
+  LPitch := TGameDefState.SCREENWIDTH32PITCH;
   if LFracStep > FRACUNIT * 3 div 4 then
   begin
     {$I R_DrawFuzzAverageHi1.inc}

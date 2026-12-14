@@ -1912,7 +1912,7 @@ begin
   end;
 
   // More hacks on minus sign.
-  if oldsharewareversion or oldversion then
+  if TGameDefState.oldsharewareversion or TGameDefState.oldversion then
     wiminus := TWadRoutines.W_CacheLumpName('STCFN046', PU_STATIC)
   else
     wiminus := TWadRoutines.W_CacheLumpName('WIMINUS', PU_STATIC);

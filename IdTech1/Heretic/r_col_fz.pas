@@ -233,7 +233,7 @@ begin
 
   LDest := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  LPitch := SCREENWIDTH32PITCH;
+  LPitch := TGameDefState.SCREENWIDTH32PITCH;
   for LIndex := 0 to LCount do
   begin
     LColor := LDest^;

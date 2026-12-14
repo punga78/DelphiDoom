@@ -243,7 +243,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor8, bf_r8, bf_g8, bf_b8, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := SCREENWIDTH32PITCH - (MAXBATCHWALLS - 1) * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - (MAXBATCHWALLS - 1) * SizeOf(LongWord);
 
   ypos := min_yl;
 
@@ -522,7 +522,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := SCREENWIDTH32PITCH - 6 * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - 6 * SizeOf(LongWord);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -780,7 +780,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := SCREENWIDTH32PITCH - 5 * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - 5 * SizeOf(LongWord);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -1018,7 +1018,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := SCREENWIDTH32PITCH - 4 * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - 4 * SizeOf(LongWord);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -1236,7 +1236,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -1441,7 +1441,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -1615,7 +1615,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors);
 
-  swidth := SCREENWIDTH32PITCH - SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - SizeOf(LongWord);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -1742,7 +1742,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors);
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
 
   ypos := w.dc_yl;
   if and_mask = 127 then

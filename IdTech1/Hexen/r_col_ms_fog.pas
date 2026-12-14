@@ -115,7 +115,7 @@ begin
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
   lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
@@ -164,7 +164,7 @@ begin
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
   lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
@@ -216,7 +216,7 @@ begin
   frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
   lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
@@ -277,7 +277,7 @@ begin
   frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
   lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin

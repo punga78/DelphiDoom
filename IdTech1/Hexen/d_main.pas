@@ -1786,10 +1786,10 @@ begin
     wadnames[i] := strupper(fname(wadfiles[i]));
   gamedirectorystring := TPakGameDirectories.Compose(gamedirectorystring, wadnames);
 
-  gamedirectories := TPakRoutines.PAK_GetDirectoryListFromString(gamedirectorystring);
-  for i := 0 to gamedirectories.Count - 1 do
+  TGameDefState.gamedirectories := TPakRoutines.PAK_GetDirectoryListFromString(gamedirectorystring);
+  for i := 0 to TGameDefState.gamedirectories.Count - 1 do
   begin
-    wad := gamedirectories[i];
+    wad := TGameDefState.gamedirectories[i];
     if wad <> '' then
       if wad[length(wad)] = '\' then
         printf(' %s'#13#10, [wad]);
@@ -1917,8 +1917,8 @@ begin
   D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
 
 {$IFNDEF OPENGL}
-  WINDOWWIDTH := SCREENWIDTH;
-  WINDOWHEIGHT := SCREENHEIGHT;
+  TGameDefState.WINDOWWIDTH := SCREENWIDTH;
+  TGameDefState.WINDOWHEIGHT := SCREENHEIGHT;
 {$ENDIF}
 
   singletics := M_CheckParm('-singletics') > 0;
@@ -2748,7 +2748,7 @@ begin
   printf('SV_ShutDownSerializers: Shut down serializers.'#13#10);
   SV_ShutDownSerializers;
 
-  gamedirectories.Free;
+  TGameDefState.gamedirectories.Free;
 
   if wadfiles <> nil then
   begin

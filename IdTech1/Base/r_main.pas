@@ -2018,7 +2018,7 @@ begin
 {$IFDEF OPENGL}
   printf('ScreenWidth = %d.'#13#10, [SCREENWIDTH]);
 {$ELSE}
-  printf('ScreenWidth = %d.'#13#10, [WINDOWWIDTH]);
+  printf('ScreenWidth = %d.'#13#10, [TGameDefState.WINDOWWIDTH]);
 {$ENDIF}
 end;
 
@@ -2032,7 +2032,7 @@ begin
 {$IFDEF OPENGL}
   printf('ScreenHeight = %d.'#13#10, [SCREENHEIGHT]);
 {$ELSE}
-  printf('ScreenHeight = %d.'#13#10, [WINDOWHEIGHT]);
+  printf('ScreenHeight = %d.'#13#10, [TGameDefState.WINDOWHEIGHT]);
 {$ENDIF}
 end;
 

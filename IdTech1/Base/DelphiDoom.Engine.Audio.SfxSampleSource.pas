@@ -106,7 +106,7 @@ begin
   for LIndex := 0 to High(LNames) do
   begin
     if preferewavnamesingamedirectory then
-      LStream := TPakStream.Create(LNames[LIndex], pm_prefered, gamedirectories)
+      LStream := TPakStream.Create(LNames[LIndex], pm_prefered, TGameDefState.gamedirectories)
     else
       LStream := TPakStream.Create(LNames[LIndex], pm_short, '', FOLDER_SOUNDS);
     LStream.OnBeginBusy := I_BeginDiskBusy;

@@ -477,7 +477,7 @@ begin
           player.health := p_maxsoulsphere;
         player.mo.health := player.health;
         player._message := ShortString(GOTSUPER);
-        if not oldsharewareversion then
+        if not TGameDefState.oldsharewareversion then
           sound := Ord(sfx_getpow);
       end;
 
@@ -489,7 +489,7 @@ begin
         player.mo.health := player.health;
         P_GiveArmor(player, p_bluearmorclass);
         player._message := ShortString(GOTMSPHERE);
-        if not oldsharewareversion then
+        if not TGameDefState.oldsharewareversion then
           sound := Ord(sfx_getpow);
       end;
 
@@ -628,7 +628,7 @@ begin
         if not TInterRoutines.P_GivePower(player, Ord(pw_invulnerability)) then
           exit;
         player._message := ShortString(GOTINVUL);
-        if not oldsharewareversion then
+        if not TGameDefState.oldsharewareversion then
           sound := Ord(sfx_getpow);
       end;
 
@@ -639,7 +639,7 @@ begin
         player._message := ShortString(GOTBERSERK);
         if player.readyweapon <> wp_fist then
           player.pendingweapon := wp_fist;
-        if not oldsharewareversion then
+        if not TGameDefState.oldsharewareversion then
           sound := Ord(sfx_getpow);
       end;
 
@@ -648,7 +648,7 @@ begin
         if not TInterRoutines.P_GivePower(player, Ord(pw_invisibility)) then
           exit;
         player._message := ShortString(GOTINVIS);
-        if not oldsharewareversion then
+        if not TGameDefState.oldsharewareversion then
           sound := Ord(sfx_getpow);
       end;
 
@@ -657,7 +657,7 @@ begin
         if not TInterRoutines.P_GivePower(player, Ord(pw_ironfeet)) then
           exit;
         player._message := ShortString(GOTSUIT);
-        if not oldsharewareversion then
+        if not TGameDefState.oldsharewareversion then
           sound := Ord(sfx_getpow);
       end;
 
@@ -666,7 +666,7 @@ begin
         if not TInterRoutines.P_GivePower(player, Ord(pw_allmap)) then
           exit;
         player._message := ShortString(GOTMAP);
-        if not oldsharewareversion then
+        if not TGameDefState.oldsharewareversion then
           sound := Ord(sfx_getpow);
       end;
 
@@ -675,7 +675,7 @@ begin
         if not TInterRoutines.P_GivePower(player, Ord(pw_infrared)) then
           exit;
         player._message := ShortString(GOTVISOR);
-        if not oldsharewareversion then
+        if not TGameDefState.oldsharewareversion then
           sound := Ord(sfx_getpow);
       end;
 
