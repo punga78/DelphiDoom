@@ -30,6 +30,9 @@ type
   ///   the names G_LookupMapinfo looks for
   /// </summary>
   TMapName = class sealed
+  strict private
+    class function NameNumber(const AText: string): Integer; static;
+    class function IsDecimalDigit(const AChar: Char): Boolean; static;
   public
     /// <summary>The rules of Doom: ExMy of 4 characters and MAPxx</summary>
     class function DoomRules: TMapNameRules; static;
@@ -74,7 +77,7 @@ uses
   System.SysUtils;
 
 // The atoi of the engine (d_delphi) for the few characters of a name: Val and the # prefix
-function NameNumber(const AText: string): Integer;
+class function TMapName.NameNumber(const AText: string): Integer;
 var
   LCode: Integer;
   LAlternative: Integer;
@@ -101,7 +104,7 @@ begin
   end;
 end;
 
-function IsDecimalDigit(const AChar: Char): Boolean;
+class function TMapName.IsDecimalDigit(const AChar: Char): Boolean;
 begin
   Result := CharInSet(AChar, ['0'..'9']);
 end;
