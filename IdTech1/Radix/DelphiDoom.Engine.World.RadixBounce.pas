@@ -16,7 +16,8 @@ interface
 
 uses
   m_fixed,
-  p_mobj_h;
+  p_mobj_h,
+  DelphiDoom.Radix.Physics.Bounce;
 
 type
   /// <summary>
@@ -29,6 +30,9 @@ type
   /// </summary>
   /// <remarks>Class of static methods: the path of every thing at every tic, no virtual call</remarks>
   TRadixBounceEngine = class sealed
+  strict private
+    class procedure LoadState(AMo: Pmobj_t; var AState: TRadixBounceState); static;
+    class procedure StoreState(AMo: Pmobj_t; const AState: TRadixBounceState); static;
   public
     /// <summary>
     ///   P_ZMovement, the thing is at or under the floor: the bounce on the floor. False when the
@@ -69,40 +73,39 @@ uses
   r_main,
   r_sky,
   radix_codepointers,
-  radix_walls,
-  DelphiDoom.Radix.Physics.Bounce;
+  radix_walls;
 
-procedure LoadState(mo: Pmobj_t; var AState: TRadixBounceState);
+class procedure TRadixBounceEngine.LoadState(AMo: Pmobj_t; var AState: TRadixBounceState);
 var
   LParameter: Pmobjcustomparam_t;
 begin
-  AState.Missile := mo.flags and MF_MISSILE <> 0;
-  AState.FloorBounce := mo.flags3_ex and MF3_EX_FLOORBOUNCE <> 0;
-  AState.CeilingBounce := mo.flags3_ex and MF3_EX_CEILINGBOUNCE <> 0;
-  AState.WallBounce := mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0;
-  LParameter := TMobjParamRoutines.P_GetMobjCustomParam(mo, S_PARAM_BOUNCECNT);
-  AState.Limited := LParameter <> nil;
+  AState.Missile := AMo.flags and MF_MISSILE <> 0;
+  AState.FloorBounce := AMo.flags3_ex and MF3_EX_FLOORBOUNCE <> 0;
+  AState.CeilingBounce := AMo.flags3_ex and MF3_EX_CEILINGBOUNCE <> 0;
+  AState.WallBounce := AMo.flags3_ex and MF3_EX_WALLBOUNCE <> 0;
+  LParameter := TMobjParamRoutines.P_GetMobjCustomParam(AMo, S_PARAM_BOUNCECNT);
+  AState.Limited := Assigned(LParameter);
   if AState.Limited then
     AState.Count := LParameter.value
   else
     AState.Count := 0;
-  AState.MomentumZ := mo.momz;
-  AState.ReactionTime := mo.reactiontime;
+  AState.MomentumZ := AMo.momz;
+  AState.ReactionTime := AMo.reactiontime;
 end;
 
-procedure StoreState(mo: Pmobj_t; const AState: TRadixBounceState);
+class procedure TRadixBounceEngine.StoreState(AMo: Pmobj_t; const AState: TRadixBounceState);
 begin
-  mo.flags3_ex := mo.flags3_ex and not MF3_EX_BOUNCE;
+  AMo.flags3_ex := AMo.flags3_ex and not MF3_EX_BOUNCE;
   if AState.FloorBounce then
-    mo.flags3_ex := mo.flags3_ex or MF3_EX_FLOORBOUNCE;
+    AMo.flags3_ex := AMo.flags3_ex or MF3_EX_FLOORBOUNCE;
   if AState.CeilingBounce then
-    mo.flags3_ex := mo.flags3_ex or MF3_EX_CEILINGBOUNCE;
+    AMo.flags3_ex := AMo.flags3_ex or MF3_EX_CEILINGBOUNCE;
   if AState.WallBounce then
-    mo.flags3_ex := mo.flags3_ex or MF3_EX_WALLBOUNCE;
+    AMo.flags3_ex := AMo.flags3_ex or MF3_EX_WALLBOUNCE;
   if AState.Limited then
-    TMobjParamRoutines.P_SetMobjCustomParam(mo, S_PARAM_BOUNCECNT, AState.Count);
-  mo.momz := AState.MomentumZ;
-  mo.reactiontime := AState.ReactionTime;
+    TMobjParamRoutines.P_SetMobjCustomParam(AMo, S_PARAM_BOUNCECNT, AState.Count);
+  AMo.momz := AState.MomentumZ;
+  AMo.reactiontime := AState.ReactionTime;
 end;
 
 class function TRadixBounceEngine.FloorBounce(mo: Pmobj_t; var ABouncing: Boolean): Boolean;

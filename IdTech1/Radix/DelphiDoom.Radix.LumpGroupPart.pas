@@ -35,6 +35,9 @@ type
   strict private
     FMappings: TArray<TRadixLumpMapping>;
     FFirstRequired: Boolean;
+    class function Mapping(const ARadixName, AWadName: string; AWithAlias: Boolean): TRadixLumpMapping; static;
+    class function Missions(const ARadixFormat, AWadFormat: string; AWithAlias: Boolean): TArray<TRadixLumpMapping>;
+      static;
   public
     /// <param name="AMappings">The lumps, in order</param>
     /// <param name="AFirstRequired">True: nothing is copied when the first lump is missing</param>
@@ -52,14 +55,15 @@ type
 
 implementation
 
-function Mapping(const ARadixName, AWadName: string; AWithAlias: Boolean): TRadixLumpMapping;
+class function TRadixLumpGroupPart.Mapping(const ARadixName, AWadName: string; AWithAlias: Boolean): TRadixLumpMapping;
 begin
   Result.RadixName := ARadixName;
   Result.WadName := AWadName;
   Result.WithAlias := AWithAlias;
 end;
 
-function Missions(const ARadixFormat, AWadFormat: string; AWithAlias: Boolean): TArray<TRadixLumpMapping>;
+class function TRadixLumpGroupPart.Missions(const ARadixFormat, AWadFormat: string;
+  AWithAlias: Boolean): TArray<TRadixLumpMapping>;
 var
   LEpisode: Integer;
   LMission: Integer;

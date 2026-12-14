@@ -65,13 +65,22 @@ type
     OpaqueIndex: Integer;
   end;
 
-function Plain(const AName: string; AOpaqueIndex: Integer = -1): TRadixPlainPicture;
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TRadixGraphicsPartLocalRoutines = class sealed
+  public
+    class function Plain(const AName: string; AOpaqueIndex: Integer = -1): TRadixPlainPicture; static;
+    class function PlainPictures: TArray<TRadixPlainPicture>; static;
+  end;
+
+class function TRadixGraphicsPartLocalRoutines.Plain(const AName: string;
+  AOpaqueIndex: Integer = -1): TRadixPlainPicture;
 begin
   Result.Name := AName;
   Result.OpaqueIndex := AOpaqueIndex;
 end;
 
-function PlainPictures: TArray<TRadixPlainPicture>;
+class function TRadixGraphicsPartLocalRoutines.PlainPictures: TArray<TRadixPlainPicture>;
 begin
   Result := [
     Plain('ArmourBar'), Plain('BackViewOn', 0), Plain('CockpitNumOn', 0),
@@ -248,7 +257,7 @@ begin
   for LName in WithPalette do
     AddNumbered(AContext, LName);
 
-  for LPicture in PlainPictures do
+  for LPicture in TRadixGraphicsPartLocalRoutines.PlainPictures do
   begin
     LWadName := 'RADIX' + Format('%.3d', [FPatchId]);
     if AddWithoutPalette(AContext, LPicture.Name, LWadName, False, LPicture.OpaqueIndex) then
