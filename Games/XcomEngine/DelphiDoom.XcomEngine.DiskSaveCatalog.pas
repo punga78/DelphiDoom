@@ -4,7 +4,8 @@
 {  Derived from OpenXcom (the OpenXcom Developers), GPL v3 or later: see        }
 {  Games\XcomFormats\README.md for the license of this unit                     }
 {                                                                              }
-{******************************************************************************}unit DelphiDoom.XcomEngine.DiskSaveCatalog;
+{******************************************************************************}
+unit DelphiDoom.XcomEngine.DiskSaveCatalog;
 
 interface
 
@@ -21,10 +22,6 @@ type
   /// </summary>
   TXcomDiskSaveCatalog = class(TInterfacedObject, IXcomSaveCatalog)
   strict private
-    const
-      QUICKSAVE = '_quick_.asav';
-      AUTOSAVE_GEOSCAPE = '_autogeo_.asav';
-      AUTOSAVE_BATTLESCAPE = '_autobattle_.asav';
     var
       FFolder: string;
       FActiveMaster: string;
@@ -32,19 +29,27 @@ type
     function ReadInfo(const AFileName: string; ALanguage: TXcomLanguage): TXcomSaveInfo;
     function MatchesMaster(const AInfo: TXcomSaveInfo): Boolean;
     function Details(const ADocument: IYamlNode; ALanguage: TXcomLanguage): string;
+    function ReservedName(const AFileName: string; ALanguage: TXcomLanguage; out ADisplayName: string): Boolean;
   public
+    /// <summary>The folder of the saves, the active master mod and the parser of the files</summary>
     constructor Create(const AFolder, AActiveMaster: string; const AParser: IYamlParser);
+    /// <summary>The saves of the folder that belong to the active master mod</summary>
     function List(ALanguage: TXcomLanguage; AAutoQuick: Boolean): TArray<TXcomSaveInfo>;
+    /// <summary>Deletes a file of the folder</summary>
     function DeleteSave(const AFileName: string): Boolean;
+    /// <summary>True when the folder has the file</summary>
     function SaveExists(const AFileName: string): Boolean;
+    /// <summary>Renames a file of the folder, over the new name if it is there</summary>
     function RenameSave(const AOldName, ANewName: string): Boolean;
+    /// <summary>The order of the names of the file explorer of Windows</summary>
     function NameBefore(const AFirst, ASecond: string): Boolean;
   end;
 
 implementation
 
 uses
-  DelphiDoom.XcomEngine.YamlFields, DelphiDoom.XcomEngine.LocalizedText, DelphiDoom.XcomEngine.Types;
+  DelphiDoom.XcomEngine.YamlFields, DelphiDoom.XcomEngine.LocalizedText, DelphiDoom.XcomEngine.Types,
+  DelphiDoom.XcomEngine.ReservedSaveNames;
 
 const
   SBadSaveMonth = 'the month %d is not between 1 and 12';
@@ -150,30 +155,44 @@ begin
     Result := Result + ' (' + ALanguage.GetString('STR_IRONMAN').Text + ')';
 end;
 
+function TXcomDiskSaveCatalog.ReservedName(const AFileName: string; ALanguage: TXcomLanguage;
+  out ADisplayName: string): Boolean;
+var
+  LCurrent: string;
+  LIndex: Integer;
+  LKey: string;
+begin
+  ADisplayName := '';
+  Result := TXcomReservedSaveNames.TryParse(AFileName, LCurrent, LIndex);
+  if not Result then
+    Exit;
+  if SameText(LCurrent, TXcomReservedSaveNames.QUICKSAVE) then
+    LKey := 'STR_QUICK_SAVE_SLOT'
+  else if SameText(LCurrent, TXcomReservedSaveNames.AUTOSAVE_GEOSCAPE) then
+    LKey := 'STR_AUTO_SAVE_GEOSCAPE_SLOT'
+  else
+    LKey := 'STR_AUTO_SAVE_BATTLESCAPE_SLOT';
+  ADisplayName := ALanguage.GetString(LKey).Text;
+  // an older copy of the rotation: the second save of the slot, the third...
+  if LIndex > 0 then
+    ADisplayName := ADisplayName + ' (' + IntToStr(LIndex + 1) + ')';
+end;
+
 function TXcomDiskSaveCatalog.ReadInfo(const AFileName: string; ALanguage: TXcomLanguage): TXcomSaveInfo;
 var
   LDocument: IYamlNode;
   LFull: string;
   LMods: TList<string>;
   LNode: IYamlNode;
+  LReservedName: string;
 begin
   LFull := FFolder + AFileName;
   LDocument := FParser.Load(TFile.ReadAllBytes(LFull));
   Result := Default(TXcomSaveInfo);
   Result.FileName := AFileName;
-  if SameText(AFileName, QUICKSAVE) then
+  if ReservedName(AFileName, ALanguage, LReservedName) then
   begin
-    Result.DisplayName := ALanguage.GetString('STR_QUICK_SAVE_SLOT').Text;
-    Result.Reserved := True;
-  end
-  else if SameText(AFileName, AUTOSAVE_GEOSCAPE) then
-  begin
-    Result.DisplayName := ALanguage.GetString('STR_AUTO_SAVE_GEOSCAPE_SLOT').Text;
-    Result.Reserved := True;
-  end
-  else if SameText(AFileName, AUTOSAVE_BATTLESCAPE) then
-  begin
-    Result.DisplayName := ALanguage.GetString('STR_AUTO_SAVE_BATTLESCAPE_SLOT').Text;
+    Result.DisplayName := LReservedName;
     Result.Reserved := True;
   end
   else

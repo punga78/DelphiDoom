@@ -99,6 +99,12 @@ type
     procedure DovrebbeInoltrareIPassiDelTempoAllaSimulazioneInterna;
     [Test]
     procedure DovrebbeInoltrareIlGeoscapeAgliEventi;
+    [Test]
+    [TestCase('normale', 'False,_autogeo_.asav')]
+    [TestCase('ironman', 'True,Iron.sav')]
+    procedure IlGiornoDellAutosalvataggioDovrebbeChiedereLaSchermata(AIronman: Boolean; const AFileName: string);
+    [Test]
+    procedure SenzaChiSalvaNonDovrebbeEsserciLAutosalvataggio;
   end;
 
 implementation
@@ -107,7 +113,8 @@ uses
   DelphiDoom.XcomGeoscape.LowFuelState, DelphiDoom.XcomGeoscape.CraftErrorState,
   DelphiDoom.XcomGeoscape.UfoLostState, DelphiDoom.XcomGeoscape.DogfightErrorState,
   DelphiDoom.XcomGeoscape.PopupEvents, DelphiDoom.XcomGeoscape.PopupSimulation,
-  DelphiDoom.XcomGeoscape.TargetNames, DelphiDoom.XcomStrategy.Events.Intf;
+  DelphiDoom.XcomGeoscape.TargetNames, DelphiDoom.XcomStrategy.Events.Intf, DelphiDoom.XcomMenu.SaveGameState,
+  DelphiDoom.Tests.XcomGeoscape.MonthlyReportState;
 
 { TFakeControl }
 
@@ -451,6 +458,41 @@ begin
   Assert.IsTrue(Supports(LSimulation, IXcomGeoscapeAware, LAware));
   LAware.AttachGeoscape(FControlRef);
   Assert.AreEqual(0, FControl.TimerResets, 'collegarsi non cambia il tempo');
+end;
+
+procedure TTestXcomGeoscapePopups.IlGiornoDellAutosalvataggioDovrebbeChiedereLaSchermata(AIronman: Boolean;
+  const AFileName: string);
+var
+  LSaver: TFakeSaver;
+  LEvents: TXcomPopupGeoscapeEvents;
+  LAware: IXcomGeoscapeAware;
+begin
+  LSaver := TFakeSaver.Create;
+  FWorld.Game.SetSavedGameSaver(LSaver);
+  try
+    LSaver.SetName('Iron');
+    LEvents := TXcomPopupGeoscapeEvents.Create(FWorld.Game);
+    // the reference keeps the events alive
+    LAware := LEvents;
+    LAware.AttachGeoscape(FControlRef);
+    LEvents.AutosaveDue(AIronman);
+    Assert.AreEqual(1, Integer(FControl.Popups.Count));
+    Assert.AreEqual(AFileName, (FControl.Popups[0] as TXcomSaveGameState).FileName);
+  finally
+    FWorld.Game.SetSavedGameSaver(nil);
+  end;
+end;
+
+procedure TTestXcomGeoscapePopups.SenzaChiSalvaNonDovrebbeEsserciLAutosalvataggio;
+var
+  LEvents: TXcomPopupGeoscapeEvents;
+  LAware: IXcomGeoscapeAware;
+begin
+  LEvents := TXcomPopupGeoscapeEvents.Create(FWorld.Game);
+  LAware := LEvents;
+  LAware.AttachGeoscape(FControlRef);
+  LEvents.AutosaveDue(False);
+  Assert.AreEqual(0, Integer(FControl.Popups.Count));
 end;
 
 initialization

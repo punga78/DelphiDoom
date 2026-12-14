@@ -59,6 +59,8 @@ type
     [Test]
     procedure LeSlotRiservateHannoIlNome;
     [Test]
+    procedure LeCopiePiuVecchieSonoSlotRiservati;
+    [Test]
     procedure SenzaAutoQuickNonCiSonoGliAutosalvataggi;
     [Test]
     procedure UnaCartellaSenzaFileDaLaListaVuota;
@@ -278,6 +280,18 @@ begin
   Assert.AreEqual('STR_AUTO_SAVE_BATTLESCAPE_SLOT', LList[0].DisplayName);
   Assert.AreEqual('STR_AUTO_SAVE_GEOSCAPE_SLOT', LList[1].DisplayName);
   Assert.AreEqual('STR_QUICK_SAVE_SLOT', LList[2].DisplayName);
+end;
+
+procedure TTestXcomDiskSaveCatalog.LeCopiePiuVecchieSonoSlotRiservati;
+var
+  LList: TArray<TXcomSaveInfo>;
+begin
+  // the name inside the file is the one the game gave: it must not pass for a save of the user
+  Put('_quick_.2.asav', 'name: _quick_.asav'#10'mods:'#10'  - xcom2'#10);
+  LList := Catalog.List(FLanguage, True);
+  Assert.AreEqual(1, Integer(Length(LList)));
+  Assert.IsTrue(LList[0].Reserved);
+  Assert.AreEqual('STR_QUICK_SAVE_SLOT (3)', LList[0].DisplayName);
 end;
 
 procedure TTestXcomDiskSaveCatalog.SenzaAutoQuickNonCiSonoGliAutosalvataggi;

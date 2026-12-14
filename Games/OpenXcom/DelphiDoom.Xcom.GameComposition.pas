@@ -88,6 +88,7 @@ type
         const ADevice: IXcomVideoDevice; const ASeed: IXcomFrameComposer): TXcomFrameComposerSource; static;
       class function CreateBattleScreens(AGame: TXcomGame; const AVersionText: string;
         const ABattleAudio: IXcomBattleAudio): IXcomBattleScreens; static;
+      class function RotationSetting(AOptions: TXcomOptions): TFunc<Boolean>; static;
   public
     /// <summary>The game, with the start state on top; the caller owns it. The devices are not freed by the game</summary>
     class function CreateGame(const ASettings: TXcomGameSettings; const ADevice: IXcomVideoDevice;
@@ -175,7 +176,9 @@ uses
   DelphiDoom.XcomEngine.PngSurfaceLoader, DelphiDoom.XcomEngine.FontRuleReader, DelphiDoom.XcomEngine.FontGridGenerator,
   DelphiDoom.Png.PaletteEncoder, DelphiDoom.Zlib.Provider, DelphiDoom.XcomEngine.FontChoices,
   DelphiDoom.XcomEngine.FontReloader, DelphiDoom.XcomEngine.ExtraOptionSet, DelphiDoom.XcomEngine.ExtraOptions.Intf,
-  DelphiDoom.Xcom.Win.GdiSystemFonts, DelphiDoom.XcomEngine.SystemFonts.Intf;
+  DelphiDoom.Xcom.Win.GdiSystemFonts, DelphiDoom.XcomEngine.SystemFonts.Intf,
+  DelphiDoom.XcomEngine.SaveCatalog.Intf, DelphiDoom.XcomEngine.RotatingSaver,
+  DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomEngine.ComfortRows;
 
 const
   KEY_FPS = 288;
@@ -192,6 +195,16 @@ begin
   LChoices := CreateFontChoices(ASettings, AFiles, AParser);
   LRasterizers := TXcomGdiGlyphRasterizerFactory.Create;
   Result := MakeFontOverlay(LChoices.Settings, ASettings.Log, LRasterizers, AComposer);
+end;
+
+class function TXcomGameComposition.RotationSetting(AOptions: TXcomOptions): TFunc<Boolean>;
+begin
+  // In a function of its own (see CreateBattleScreens): the closure keeps only the options
+  Result :=
+    function: Boolean
+    begin
+      Result := TXcomComfortOptions.RotateSaves(AOptions);
+    end;
 end;
 
 class function TXcomGameComposition.CreateOptionsStore(const ASettings: TXcomGameSettings;
@@ -450,6 +463,7 @@ var
   LFontChoices: IXcomFontSettingsSource;
   LRasterizers: IXcomGlyphRasterizerFactory;
   LFontRows: IXcomExtraOptions;
+  LCatalog: IXcomSaveCatalog;
 begin
   LFiles := TXcomDiskFileSystem.Create;
   LParser := TYamlFactory.CreateParser;
@@ -521,7 +535,8 @@ begin
     Result.SetShaderCatalog(CreateShaderCatalog(ASettings));
     // the settings OpenXcom does not have: rows at the end of the advanced options (32-bit drawing, the fonts)
     Supports(LFontChoices, IXcomExtraOptions, LFontRows);
-    Result.SetExtraOptions(TXcomExtraOptionSet.Create([TXcomTrueColorOption.Create(LOptions), LFontRows]));
+    Result.SetExtraOptions(TXcomExtraOptionSet.Create([TXcomTrueColorOption.Create(LOptions),
+      LFontRows, TXcomComfortRows.Create(LOptions)]));
     Result.SetFontReloader(CreateFontReloader(ASettings, LFontChoices, LRasterizers, LComposerSource));
     // the mods of the data folder and of the user (Options::refreshMods); the game that is installed is the master
     Result.SetModCatalog(TXcomDiskModCatalog.Create(
@@ -535,7 +550,8 @@ begin
       if Assigned(ASettings.OnAudio) then
         ASettings.OnAudio(LAudio as IXcomMixerMeter);
     end;
-    Result.SetSaveCatalog(TXcomDiskSaveCatalog.Create(LOptions.MasterUserFolder, ASettings.ModId, LParser));
+    LCatalog := TXcomDiskSaveCatalog.Create(LOptions.MasterUserFolder, ASettings.ModId, LParser);
+    Result.SetSaveCatalog(LCatalog);
     // the list of the modes of the monitor: always with the window (the screenshots of the tests ask for it)
     if ASettings.ListModes or ASettings.WindowMode then
       Result.SetDisplayModes(TXcomWinDisplayModes.Create);
@@ -599,7 +615,9 @@ begin
     LBrief.Version := '1.0';
     LBrief.Engine := '';
     LBrief.Build := '';
-    Result.SetSavedGameSaver(TXcomSavedGameSaver.Create(Result, LBrief, ASettings.VersionText));
+    // issue 215: the quick save and the autosaves can keep their older copies (off by default)
+    Result.SetSavedGameSaver(TXcomRotatingSavedGameSaver.Create(
+      TXcomSavedGameSaver.Create(Result, LBrief, ASettings.VersionText), LCatalog, RotationSetting(LOptions)));
     Result.SetState(TXcomStartState.Create(Result, LTask, LDosPath, ASettings.VersionText));
   except
     LOptions.Free;
