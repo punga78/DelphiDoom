@@ -52,6 +52,8 @@ type
     procedure IlCongedoDelServerDovrebbeFarTornareIlClient;
     [Test]
     procedure SenzaListenNonSiDovrebbeAprireNessunSocket;
+    [Test]
+    procedure LocalserversDovrebbeElencareIlServerDellaRete;
   end;
 
 implementation
@@ -217,6 +219,32 @@ begin
   FClient.Parts.Loop.RunFrame;
   Assert.IsFalse(FClient.Parts.Remote.IsActive);
   Assert.Contains(FClientOutput.ToString, 'Server disconnected');
+end;
+
+procedure TTestQ3NetPlay.LocalserversDovrebbeElencareIlServerDellaRete;
+var
+  LFolder, LAddress: string;
+  LText: AnsiString;
+  LTime: Integer;
+begin
+  LFolder := OpenArenaFolder;
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'g_gametype', '0', '+set',
+    'sv_hostname', 'prova', '+map', 'oa_dm1'], FServerOutput, 1);
+  FServer.Parts.Loop.RunFrame;
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+localservers'], FClientOutput, 2);
+  Step(3);
+  Assert.AreEqual<Integer>(1, FClient.Parts.LanServers.GetServerCount(0), FClientOutput.ToString);
+  Assert.AreEqual('10.0.0.1:27960', string(FClient.Parts.LanServers.GetServerAddressString(0, 0)));
+  Assert.Contains(FClientOutput.ToString, 'prova, map oa_dm1');
+  // the menus then ask each server how far it is
+  FClient.Parts.Console.Buffer.AddText('ping 10.0.0.1:27960'#10);
+  Step(3);
+  Assert.AreEqual<Integer>(1, FClient.Parts.LanServers.GetPingQueueCount);
+  FClient.Parts.LanServers.GetPing(0, LText, LTime);
+  LAddress := string(LText);
+  Assert.AreEqual('10.0.0.1:27960', LAddress);
+  Assert.IsTrue(LTime > 0);
+  Assert.Contains(string(FClient.Parts.LanServers.GetServerInfo(0, 0)), '\hostname\prova');
 end;
 
 procedure TTestQ3NetPlay.SenzaListenNonSiDovrebbeAprireNessunSocket;

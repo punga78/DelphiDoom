@@ -10,3 +10,5 @@ Quarta fetta della issue #225 (2026-11-15): il trasporto UDP e' stato separato d
 
 
 **Loopback (issue #254, 2026-11-17)**: `DelphiDoom.Net.LoopbackTransport` (`TNetLoopbackPair`): due `INetTransport` che sono i due capi di un filo in memoria (cio' che uno manda l'altro riceve, in ordine, senza perdite; due nodi, 0 e 1). Per un server e un client nello stesso processo (`IdTech4\Q3Host`) e per i test; non apre socket. Solo `System` (strato L0 invariato).
+
+**Datagrammi per indirizzo (issue #254, 2026-12-14)**: `INetTransport` ha nodi fissati dalla riga di comando e scarta chi non conosce; un server che accetta chiunque usa `DelphiDoom.Net.Datagram.*`: `Types` (`TNetDatagramAddress`), `Intf` (`INetDatagramSocket`, `INetUdp`: chi non riceve un `INetUdp` non puo' aprire socket), `WinsockSocket`, `WinsockUdp`, `PeerTransport` (`INetTransport` verso un solo server, per un client). Il socket Winsock **non ha un test**: e' provato solo a mano (`docs\PROVE_A_MANO.md`, M2).

@@ -1,6 +1,6 @@
 # Quake3 — il server dedicato di Quake III / OpenArena
 
-Primo eseguibile di Quake III (issue #254, fase 7, ondata 14): **`Quake3Server.exe`**, un server dedicato a console, senza socket; una finestra si apre (e gli effetti sonori si sentono) solo con `-cgame -glwindow`. Il motore e' quello delle librerie gia' fatte: `Framework\Wad` (file system sui `.pk3`), `Framework\Console` (cvar e comandi), `IdTech4\Qvm` (la macchina virtuale), `IdTech4\Q3Host` (le chiamate di sistema, il server in memoria `TQ3Server`, il ponte della botlib), `IdTech4\BotAi` e `IdTech4\Aas` (i bot), `IdTech4\NetQ3` (netchan e parser dei messaggi), `Framework\NetTransport` (il filo in memoria) e `Framework\Clock`.
+Primo eseguibile di Quake III (issue #254, fase 7, ondata 14): **`Quake3Server.exe`**, un server dedicato a console (un socket UDP si apre solo con `-listen`, `connect` o `localservers`, vedi "Rete"); una finestra si apre (e gli effetti sonori si sentono) solo con `-cgame -glwindow`. Il motore e' quello delle librerie gia' fatte: `Framework\Wad` (file system sui `.pk3`), `Framework\Console` (cvar e comandi), `IdTech4\Qvm` (la macchina virtuale), `IdTech4\Q3Host` (le chiamate di sistema, il server in memoria `TQ3Server`, il ponte della botlib), `IdTech4\BotAi` e `IdTech4\Aas` (i bot), `IdTech4\NetQ3` (netchan e parser dei messaggi), `Framework\NetTransport` (il filo in memoria) e `Framework\Clock`.
 
 I dati non sono nel repository: la cartella di OpenArena 0.8.8 (quella che ha `baseoa\pak0.pk3`) si dice con `-fs_basepath`.
 
@@ -29,6 +29,25 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 | `-help` | l'uso |
 
 **Codice di uscita**: 0 ok (i frame sono finiti o `quit` ha girato), 1 `Com_Error` di un modulo (il gioco o la botlib), 2 chiamata di sistema che l'host non serve, 3 altro (nessuna mappa, cartella assente, errore della macchina virtuale), 4 riga di comando sbagliata. Alla fine, se un server girava, scrive una riga di riepilogo: frame, millisecondi, mappa, giocatori e bot, stato del client e snapshot arrivati.
+
+## Rete
+
+Di default **nessun socket si apre**: il client del processo parla al server su un filo in memoria.
+
+| Cosa | Come |
+|---|---|
+| server raggiungibile via UDP | `-listen` (con `-noclient` e' un server dedicato vero); `+set net_port N` (27960, se occupata prova le 9 successive e riscrive la cvar), `+set net_ip a.b.c.d` (default `localhost` = tutti gli indirizzi, come nel C) |
+| entrare in un server | `+connect server[:porta]`, o `\connect`, `\reconnect`, `\disconnect` nella console della finestra (o le voci del menu). La partita del processo si chiude; lasciato il server si torna al menu |
+| server della LAN | `\localservers` (o `+localservers`, o il menu Multiplayer): `getinfo` in broadcast sulle porte 27960..27963; `\ping server[:porta]` |
+
+Il server risponde a `getinfo` e `getstatus` come `SVC_Info`/`SVC_Status`; non ci sono master server, autorizzazione, rcon, download, server puri. Il protocollo e' il 68: ci si collega solo a un altro `Quake3Server` (o a un motore 1.32 senza `sv_pure`, **non provato**), non a OpenArena 0.8.8 (71). Differenze dal C:
+
+- il tempo dei comandi di un client remoto e' quello dell'ultimo snapshot piu' il tempo reale trascorso (niente `CL_SetCGameTime`);
+- il nome e' la cvar `name` (`UnnamedPlayer` senza), il `cl_guid` e' fisso, il `qport` viene dall'orologio;
+- per la velocita' solo il loopback e' LAN (il C: anche gli indirizzi della rete locale), quindi vale il `rate` del client (25000);
+- ping 0 in `getstatus` e nella partita (niente `SV_CalcPings`);
+- `connect localhost` non fa nulla (e' la partita del processo); un indirizzo del menu "Specify server" con un nome e' risolto, `ping` no (solo numeri);
+- la scadenza di un server muto e' 200 s (`cl_timeout`), contata nei frame.
 
 ## Comandi della finestra
 
@@ -198,7 +217,11 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 | `SCR_UpdateScreen`: `RE_BeginFrame`, `RE_EndFrame` | `TQ3ClientGameDriver` con `IQ3RenderFrames` (`IdTech4\Q3Render`) |
 | `CL_InitUI`, `CL_ShutdownUI`, `UI_GameCommand` | `TQ3ClientUi` (`IdTech4\Q3Host`) |
 | `CL_MapLoading`, `CL_Disconnect_f`, `SV_Map_f` (`spmap`), "if disconnected, bring up the menu" | `TQ3LocalGame`, `TQ3ClientGameDriver` |
-| `SV_Shutdown` | `TQ3Server.Shutdown` (`IdTech4\Q3Host`) |
+| `SV_Shutdown` | `TQ3Server.Shutdown`, `TQ3ServerNetwork.Farewell` (`IdTech4\Q3Host`) |
+| `NET_OpenIP` | `TQ3NetListener` |
+| `CL_Connect_f`, `CL_Reconnect_f`, `CL_Disconnect`, `CL_CheckTimeout` | `TQ3RemoteSession` |
+| `CL_LocalServers_f`, `CL_Ping_f`, `CL_ServerInfoPacket`, `CL_GetPing` | `TQ3ServerBrowser`, `TQ3PingList` e `TQ3LanServers` (`IdTech4\Q3Host`) |
+| `SVC_Info`, `SVC_Status` | `TQ3ServerQueries` (`IdTech4\Q3Host`) |
 | `CL_KeyEvent`, `CL_CharEvent`, `CL_MouseEvent` verso `ui` | `TQ3MenuInput` |
 | `GetClientState` (`cl_ui.c`) | `TQ3MenuConnection` |
 | `SV_CheckPaused` | `TQuake3Factory.IsPaused` |
@@ -207,10 +230,10 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 ## Differenze dal C e cose non fatte
 
 - **Luminosita'**: il C riscrive in `r_gamma` e `r_intensity` i valori limitati (0.5..3, almeno 1); qui il limite agisce solo sui texel e la cvar resta come e' stata scritta (`r_intensity` e' `CVAR_LATCH` nel C, qui si legge comunque solo all'avvio).
-- **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
+- **Rete**: vedi "Rete". Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
 - **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); durante il caricamento Esc esce.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
-- **Niente `dedicated 0`, `connect` a un altro server, `rcon`, `kick` per nome, `devmap`** (il menu principale e `disconnect` sono solo della finestra), i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
+- **Niente `rcon`, `kick` per nome, `devmap`** (il menu principale e `disconnect` sono solo della finestra), i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
 - `Sys_Sleep(1)` a ogni giro che non e' ancora un frame: il C del 1.32 gira a vuoto.
 - I campi di `TQ3DedicatedParts` sono pubblici perche' la factory li riempie uno a uno e, se qualcosa fallisce, l'oggetto libera solo quelli fatti.

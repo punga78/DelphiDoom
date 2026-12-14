@@ -21,7 +21,7 @@ uses
   DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Net.Datagram.Intf,
-  DelphiDoom.Quake3.Remote.Session;
+  DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers;
 
 type
   /// <summary>
@@ -45,6 +45,10 @@ type
     ListenSocket: INetDatagramSocket;
     /// <summary>With a client and a network: "connect" to a server elsewhere</summary>
     Remote: TQ3RemoteSession;
+    /// <summary>With a client and a network: the search of the servers of the LAN and the list it fills</summary>
+    Browser: TQ3ServerBrowser;
+    LanServers: TQ3LanServers;
+    Lan: IQ3HostLan;
     Dummy: TQ3DummyClient;
     /// <summary>
     ///   With -cgame: the console of the client, its cgame, who drives it and its renderer. CgameRendererIntf is the
@@ -167,6 +171,9 @@ begin
   Parts.RenderSystem := nil;
   // it speaks through the client
   Parts.Remote.Free;
+  // before the list it fills
+  Parts.Browser.Free;
+  Parts.Lan := nil;
   // the builder of the client's commands (and the mouse it reads) goes with it; it does not touch the window
   Parts.Dummy.Free;
   Parts.Input := nil;

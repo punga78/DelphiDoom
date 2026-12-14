@@ -31,6 +31,14 @@ Issue #254, fase 7 (ondata 14): il primo eseguibile di Quake III, il **server de
 - **L'eco `broadcast:`** (`TQ3ServerSettings.EchoBroadcast`) e' acceso solo dalla factory (e solo senza `-glwindow`): i test di `Q3Host` non lo accendono (221 con i test di `ClientGame`).
 - Il tempo: `IQ3Clock.Sleep` e' la sola attesa. Nei test `TManualClock` (`Framework\Clock`) la fa avanzare: nessun `Sleep` vero, nessun test dipende dalla macchina.
 
+## Rete (UDP)
+
+- **Di default niente socket**: l'unica via e' `INetUdp` (`Framework\NetTransport`), che **solo `Quake3Server.dpr`** passa a `TQ3Application.Run`; nei test `TQ3FakeUdpNetwork` (rete in memoria con perdita a comando). Non dare mai a un test `TWinsockUdp`.
+- Il server parla per **indirizzi** (`IQ3PacketChannel` di `Q3Host`: nodi del filo, UDP, i due insieme), non per nodi di `INetTransport`; la porta di `TQ3NetAddress` e' in ordine di rete (`Swap`). Ci sono **due** `TQ3NetAddress` (`Net.Q3.Types` e `Q3Host.UiNetAddress`): qualificare.
+- `TQ3DummyClient` non conosce il server remoto: tempo, userinfo e qport vengono da `IQ3ServerLink` (locale o remoto). Sul filo restano `Dummy` e qport 1234.
+- `connect` e `disconnect` sono solo richieste: le esegue `TQ3RemoteSession.Frame` (stadio dopo la console del client) e il cambio di partita passa da `DisconnectGame`. Con la finestra `disconnect` e' di `TQ3LocalGame` (`RemoteActive`, `LeaveRemote`).
+- `+connect` e `+localservers` della riga di comando non vanno nel buffer del server: la factory li passa al client.
+
 ## Come si prova
 
 ```
@@ -46,4 +54,4 @@ Uscita 0; 300 frame in circa 15,5 s di tempo reale (frame da 50 ms come `sv_fps 
 
 ## Resta da fare
 
-Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), la lista dei server, demo, filmati e mod (oggi `Unknown command`), `kick` per nome; effetti e musica si sentono con `-glwindow`), la rete su socket (`TWinsockNetTransport` non e' mai stato collegato), `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.
+Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod (oggi `Unknown command`), `kick` per nome; effetti e musica si sentono con `-glwindow`), la prova con socket veri (M2), l'interpolazione del tempo di un server remoto, `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.

@@ -479,6 +479,20 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
 
 ---
 
+### M2. Rete su UDP (`-listen`, `connect`, `localservers`), **mai provata con socket veri**
+
+I test usano una rete in memoria: nessun socket vero e' mai stato aperto. `<OA>` e' la cartella di openarena-0.8.8.
+
+- [ ] **Server e client sullo stesso PC** (due console):
+  - A: `bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <OA> -noclient -listen +set sv_maxclients 8 +map oa_dm1 +addbot Sarge 3`
+  - B: `bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <OA> -cgame -glwindow +connect 127.0.0.1`
+  - **Riuscita**: A scrive `Quake3Server: listening on UDP port 27960` e `UnnamedPlayer entered the game`; B scrive `127.0.0.1 resolved to 127.0.0.1:27960`, si vede la mappa con il bot, ci si muove e si spara; `\disconnect` nella console di B torna al menu principale e `\reconnect` rientra; `/quit` in B libera il posto in A.
+  - Variante senza finestra in B (senza `-cgame -glwindow`, con `-frames 600`): il riepilogo di B non c'e' (il suo server non gira), ma A scrive l'ingresso.
+- [ ] **Due PC della LAN**: A come sopra (il firewall di Windows chiede il permesso: concederlo sulla rete privata); B con `+connect <IP di A>`. Annotare scatti e ritardo (l'interpolazione del tempo e' semplificata).
+- [ ] **Lista dei server**: B avviato senza `+connect` (`-cgame -glwindow`), menu `Multiplayer`: il server di A compare con nome, mappa, giocatori e ping; scegliendolo si entra. Dalla console: `\localservers`.
+- [ ] **Senza rete di default**: `Quake3Server.exe -fs_basepath <OA> +map oa_dm1` e in un'altra console `netstat -ano -p udp`: nessuna porta UDP del processo.
+- **Annotare**: `Can't bind`, `Server connection timed out`, client che non esce da "Awaiting challenge", pacchetti scartati, comportamento al cambio di mappa (`map_restart`, `map`) con il client collegato, una mappa che B non ha.
+
 ## Conteggio
 
-Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1) piu' le sotto-caselle di D6, G9, H1, F7. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.
+Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1-M2) piu' le sotto-caselle di D6, G9, H1, F7. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.

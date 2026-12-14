@@ -62,6 +62,8 @@ type
     class function LeaveRemoteOf(const AServer: TQ3DedicatedServer): TProc; static;
     class procedure AddRemoteSession(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
       const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
+    class procedure AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
+    class function MaxPingOf(const ACVars: IQ3CVarSystem): TFunc<Integer>; static;
     class function ServerRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
     class function LevelExistsOf(const AFiles: IGameFileSystem): TFunc<AnsiString, Boolean>; static;
     class function MapLoadingOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
@@ -115,6 +117,7 @@ uses
   DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Quake3.Menu.Input, DelphiDoom.Quake3.Menu.Connection,
   DelphiDoom.Quake3.LocalGame, DelphiDoom.Quake3.LocalGame.CvarMirror, DelphiDoom.Quake3.Net.Listener,
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PacketChannel.Node,
+  DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiPingList,
   DelphiDoom.Q3Host.Types, DelphiDoom.Net.Q3.Types,
   DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots;
 
@@ -289,6 +292,34 @@ begin
   AServer.Parts.Remote := TQ3RemoteSession.Create(LSettings);
   // with a window "disconnect" is of the local game, which hands it over
   AServer.Parts.Remote.Register(LConsole.Commands, not Assigned(AServer.Parts.Screen));
+end;
+
+// cl_maxPing of CL_Init; not archived here: it is made after the configuration was read, and an archived variable
+// made then would rewrite q3config.cfg with nothing changed
+class function TQuake3Factory.MaxPingOf(const ACVars: IQ3CVarSystem): TFunc<Integer>;
+begin
+  ACVars.Get('cl_maxPing', '800', 0);
+  Result :=
+    function: Integer
+    begin
+      Result := ACVars.VariableIntegerValue('cl_maxPing');
+    end;
+end;
+
+// the server lists of the menus and the search of the LAN that fills them
+class procedure TQuake3Factory.AddServerBrowser(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole);
+var
+  LConsole: TQ3Console;
+begin
+  LConsole := AServer.Parts.Console;
+  if Assigned(AServer.Parts.ClientConsole) then
+    LConsole := AServer.Parts.ClientConsole;
+  AServer.Parts.LanServers := TQ3LanServers.Create(TQ3PingList.Create(MillisecondsOf(AServer.Parts.Clock),
+    MaxPingOf(LConsole.CVars)));
+  AServer.Parts.Lan := AServer.Parts.LanServers;
+  AServer.Parts.Browser := TQ3ServerBrowser.Create(AServer.Parts.Udp, LConsole.Arguments, APrint,
+    AServer.Parts.LanServers);
+  AServer.Parts.Browser.Register(LConsole.Commands);
 end;
 
 class function TQuake3Factory.ServerRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>;
@@ -471,7 +502,10 @@ begin
   LSettings.Cinematics := TQ3NullCinematics.Create;
   LSettings.ClientSystem := TQ3NullClientSystem.Create;
   LSettings.Keys := AServer.Parts.ClientKeys;
-  LSettings.Lan := TQ3LanServers.Create;
+  if Assigned(AServer.Parts.Lan) then
+    LSettings.Lan := AServer.Parts.Lan
+  else
+    LSettings.Lan := TQ3LanServers.Create;
   LSettings.CdKey := AServer.Parts.CdKey;
   LSettings.Sources := AServer.Parts.Sources;
   LSettings.Print := APrint;
@@ -915,7 +949,10 @@ begin
         LServer.Parts.Config.Register(LServer.Parts.ClientConsole.Commands);
       end;
       if Assigned(AUdp) then
+      begin
         AddRemoteSession(LServer, LSettings, LCoder, LOutput);
+        AddServerBrowser(LServer, LOutput);
+      end;
       // the main menu and "map" from the menus need the window and the console of the client
       if Assigned(LServer.Parts.Screen) then
         AddLocalGame(LServer, LSettings, LCoder, LOutput);
@@ -987,6 +1024,7 @@ begin
         begin
           LMask := TQ3FloatMask.Enter;
           LServer.Parts.Remote.Frame;
+          LServer.Parts.Browser.Frame;
         end);
     if Assigned(LServer.Parts.Dummy) then
       LServer.Parts.Loop.AddStage(
@@ -1056,9 +1094,11 @@ begin
 
     // Com_AddStartupCommands: the commands of the command line run in the first frame
     for LLine in LServer.Parts.StartupLines do
-      // "connect" is of the client, which the console of the server does not know
+      // "connect" and "localservers" are of the client, which the console of the server does not know
       if Assigned(LServer.Parts.Remote) and TQ3CommandLine.IsConnectCommand(LLine, LServerName) then
         LServer.Parts.Remote.Request(LServerName)
+      else if Assigned(LServer.Parts.Browser) and SameText(string(LLine), 'localservers') then
+        LServer.Parts.Browser.LocalServers
       else
         LServer.Parts.Console.Buffer.AddText(LLine + #10);
   except

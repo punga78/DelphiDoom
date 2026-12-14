@@ -15,11 +15,13 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Q3Host.UiLanServers;
+{$I DelphiDoom.Q3Host.inc}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.UiNetAddress;
+  System.SysUtils, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.UiNetAddress,
+  DelphiDoom.Q3Host.UiPingList;
 
 type
   /// <summary>serverInfo_t of client.h (the strings are 32 characters with the terminator)</summary>
@@ -41,40 +43,73 @@ type
 
   /// <summary>
   ///   cls.localServers, mplayerServers, globalServers and favoriteServers with the LAN_* calls of the menus. The
-  ///   servers are filled by the one that answers the queries (SetServer: the tests, and later the client that
-  ///   receives the replies of the master server). There is no network here: the ping queue is always empty, no
-  ///   ping is ever sent and no server status ever arrives; the cache file servercache.dat is not read or written
-  ///   (LoadCachedServers finds it absent: every count goes to 0)
+  ///   servers are filled by the one that talks to the network (ClearLocalServers, AddLocalReply, StartPing,
+  ///   PingAnswered) or by SetServer. Nothing is sent from here; without a ping list the queue is always empty.
+  ///   No server status ever arrives; the cache file servercache.dat is not read or written (LoadCachedServers
+  ///   finds it absent: every count goes to 0)
   /// </summary>
+  // stile-ok: S05 record di una riga delle liste, usato solo da questa classe
   TQ3LanServers = class(TInterfacedObject, IQ3HostLan)
   strict private
     FLists: array[Q3_AS_LOCAL..Q3_AS_FAVORITES] of TArray<TQ3LanServer>;
     FCounts: array[Q3_AS_LOCAL..Q3_AS_FAVORITES] of Integer;
+    FPings: TQ3PingList;
     function Capacity(ASource: Integer): Integer;
+    procedure SetInfoByAddress(const AAddress: TQ3NetAddress; const AInfo: AnsiString; APing: Integer);
     function Slot(ASource, AIndex: Integer): Integer;
   public
-    constructor Create;
+    /// <summary>APings is the ping queue, which the list takes and frees (nil: no queue)</summary>
+    constructor Create(const APings: TQ3PingList = nil);
+    destructor Destroy; override;
+    /// <summary>CL_LocalServers_f: the local list is emptied (the visibility of the slots stays)</summary>
+    procedure ClearLocalServers;
+    /// <summary>A server that answered the scan of the LAN; False when it is in the list or the list is full</summary>
+    function AddLocalReply(const AAddress: TQ3NetAddress): Boolean;
+    /// <summary>CL_Ping_f: a ping is going to the address; nothing without a queue</summary>
+    procedure StartPing(const AAddress: TQ3NetAddress);
+    /// <summary>CL_ServerInfoPacket: True when a ping was waiting for the answer</summary>
+    function PingAnswered(const AFrom: TQ3NetAddress; const AInfo: AnsiString): Boolean;
     /// <summary>The slot of a list (the C keeps all of them, used or not); a source or index out of range raises</summary>
     procedure SetServer(ASource, AIndex: Integer; const AServer: TQ3LanServer);
+    /// <inheritdoc/>
     function GetServer(ASource, AIndex: Integer): TQ3LanServer;
+    /// <inheritdoc/>
     procedure SetServerCount(ASource, ACount: Integer);
+    /// <inheritdoc/>
     procedure LoadCachedServers;
+    /// <inheritdoc/>
     procedure SaveCachedServers;
+    /// <inheritdoc/>
     function AddServer(ASource: Integer; const AName, AAddress: AnsiString): Integer;
+    /// <inheritdoc/>
     procedure RemoveServer(ASource: Integer; const AAddress: AnsiString);
+    /// <inheritdoc/>
     function GetServerCount(ASource: Integer): Integer;
+    /// <inheritdoc/>
     function GetServerAddressString(ASource, AIndex: Integer): AnsiString;
+    /// <inheritdoc/>
     function GetServerInfo(ASource, AIndex: Integer): AnsiString;
+    /// <inheritdoc/>
     function GetServerPing(ASource, AIndex: Integer): Integer;
+    /// <inheritdoc/>
     procedure MarkServerVisible(ASource, AIndex: Integer; AVisible: Boolean);
+    /// <inheritdoc/>
     function ServerIsVisible(ASource, AIndex: Integer): Boolean;
+    /// <inheritdoc/>
     function UpdateVisiblePings(ASource: Integer): Boolean;
+    /// <inheritdoc/>
     procedure ResetPings(ASource: Integer);
+    /// <inheritdoc/>
     function CompareServers(ASource, ASortKey, ASortDirection, AServer1, AServer2: Integer): Integer;
+    /// <inheritdoc/>
     function GetPingQueueCount: Integer;
+    /// <inheritdoc/>
     procedure ClearPing(AIndex: Integer);
+    /// <inheritdoc/>
     procedure GetPing(AIndex: Integer; out AAddress: AnsiString; out APingTime: Integer);
+    /// <inheritdoc/>
     function GetPingInfo(AIndex: Integer): AnsiString;
+    /// <inheritdoc/>
     function ServerStatus(const AAddress: AnsiString; out AStatus: AnsiString): Integer;
   end;
 
@@ -126,11 +161,12 @@ end;
 
 { TQ3LanServers }
 
-constructor TQ3LanServers.Create;
+constructor TQ3LanServers.Create(const APings: TQ3PingList);
 var
   LSource: Integer;
 begin
   inherited Create;
+  FPings := APings;
   for LSource := Q3_AS_LOCAL to Q3_AS_FAVORITES do
     SetLength(FLists[LSource], Capacity(LSource));
 end;
@@ -141,6 +177,95 @@ begin
     Result := Q3_MAX_GLOBAL_SERVERS
   else
     Result := Q3_MAX_OTHER_SERVERS;
+end;
+
+destructor TQ3LanServers.Destroy;
+begin
+  FPings.Free;
+  inherited Destroy;
+end;
+
+// CL_SetServerInfo on the local list
+procedure TQ3LanServers.SetInfoByAddress(const AAddress: TQ3NetAddress; const AInfo: AnsiString; APing: Integer);
+var
+  LIndex: Integer;
+
+  function Number(const AKey: AnsiString): Integer;
+  begin
+    Result := StrToIntDef(string(TQ3InfoString.ValueForKey(AInfo, AKey)), 0);
+  end;
+
+begin
+  for LIndex := 0 to FCounts[Q3_AS_LOCAL] - 1 do
+    if TQ3NetAddresses.Same(FLists[Q3_AS_LOCAL][LIndex].Address, AAddress) then
+    begin
+      if AInfo <> '' then
+      begin
+        FLists[Q3_AS_LOCAL][LIndex].Clients := Number('clients');
+        FLists[Q3_AS_LOCAL][LIndex].HostName := Cut(TQ3InfoString.ValueForKey(AInfo, 'hostname'));
+        FLists[Q3_AS_LOCAL][LIndex].MapName := Cut(TQ3InfoString.ValueForKey(AInfo, 'mapname'));
+        FLists[Q3_AS_LOCAL][LIndex].MaxClients := Number('sv_maxclients');
+        FLists[Q3_AS_LOCAL][LIndex].Game := Cut(TQ3InfoString.ValueForKey(AInfo, 'game'));
+        FLists[Q3_AS_LOCAL][LIndex].GameType := Number('gametype');
+        FLists[Q3_AS_LOCAL][LIndex].NetType := Number('nettype');
+        FLists[Q3_AS_LOCAL][LIndex].MinPing := Number('minping');
+        FLists[Q3_AS_LOCAL][LIndex].MaxPing := Number('maxping');
+        FLists[Q3_AS_LOCAL][LIndex].PunkBuster := Number('punkbuster');
+      end;
+      FLists[Q3_AS_LOCAL][LIndex].Ping := APing;
+    end;
+end;
+
+procedure TQ3LanServers.ClearLocalServers;
+var
+  LIndex: Integer;
+  LVisible: Boolean;
+begin
+  FCounts[Q3_AS_LOCAL] := 0;
+  for LIndex := 0 to Capacity(Q3_AS_LOCAL) - 1 do
+  begin
+    LVisible := FLists[Q3_AS_LOCAL][LIndex].Visible;
+    FLists[Q3_AS_LOCAL][LIndex] := Default(TQ3LanServer);
+    FLists[Q3_AS_LOCAL][LIndex].Visible := LVisible;
+  end;
+end;
+
+function TQ3LanServers.AddLocalReply(const AAddress: TQ3NetAddress): Boolean;
+var
+  LIndex: Integer;
+  LVisible: Boolean;
+begin
+  for LIndex := 0 to FCounts[Q3_AS_LOCAL] - 1 do
+    if TQ3NetAddresses.Same(FLists[Q3_AS_LOCAL][LIndex].Address, AAddress) then
+      Exit(False);
+  if FCounts[Q3_AS_LOCAL] >= Capacity(Q3_AS_LOCAL) then
+    Exit(False);
+  LIndex := FCounts[Q3_AS_LOCAL];
+  LVisible := FLists[Q3_AS_LOCAL][LIndex].Visible;
+  FLists[Q3_AS_LOCAL][LIndex] := Default(TQ3LanServer);
+  FLists[Q3_AS_LOCAL][LIndex].Visible := LVisible;
+  FLists[Q3_AS_LOCAL][LIndex].Address := AAddress;
+  FLists[Q3_AS_LOCAL][LIndex].NetType := Ord(AAddress.AddressType);
+  FLists[Q3_AS_LOCAL][LIndex].Ping := -1;
+  Inc(FCounts[Q3_AS_LOCAL]);
+  Result := True;
+end;
+
+procedure TQ3LanServers.StartPing(const AAddress: TQ3NetAddress);
+begin
+  if not Assigned(FPings) then
+    Exit;
+  FPings.Add(AAddress);
+  SetInfoByAddress(AAddress, '', 0);
+end;
+
+function TQ3LanServers.PingAnswered(const AFrom: TQ3NetAddress; const AInfo: AnsiString): Boolean;
+var
+  LTime: Integer;
+begin
+  Result := Assigned(FPings) and FPings.Answer(AFrom, AInfo, LTime);
+  if Result then
+    SetInfoByAddress(AFrom, AInfo, LTime);
 end;
 
 // the index of the slot, or -1 when the source is unknown or the index is outside the whole list (the checks of
@@ -356,23 +481,34 @@ end;
 function TQ3LanServers.GetPingQueueCount: Integer;
 begin
   Result := 0;
+  if Assigned(FPings) then
+    Result := FPings.Count;
 end;
 
 procedure TQ3LanServers.ClearPing(AIndex: Integer);
 begin
-  // every slot of the queue is empty already
+  if Assigned(FPings) then
+    FPings.Clear(AIndex);
 end;
 
 procedure TQ3LanServers.GetPing(AIndex: Integer; out AAddress: AnsiString; out APingTime: Integer);
+var
+  LPing: TQ3Ping;
 begin
   // an empty slot
   AAddress := '';
   APingTime := 0;
+  if not Assigned(FPings) or not FPings.TryGet(AIndex, LPing, APingTime) then
+    Exit;
+  AAddress := TQ3NetAddresses.ToText(LPing.Address);
+  SetInfoByAddress(LPing.Address, LPing.Info, LPing.Time);
 end;
 
 function TQ3LanServers.GetPingInfo(AIndex: Integer): AnsiString;
 begin
   Result := '';
+  if Assigned(FPings) then
+    Result := FPings.Info(AIndex);
 end;
 
 function TQ3LanServers.ServerStatus(const AAddress: AnsiString; out AStatus: AnsiString): Integer;

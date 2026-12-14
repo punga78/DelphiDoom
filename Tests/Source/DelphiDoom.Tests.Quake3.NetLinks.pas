@@ -33,6 +33,8 @@ type
     procedure LaRigaDiComandoDovrebbeLeggereListenEConnect;
     [Test]
     procedure ListenSenzaReteDovrebbeFermareIlProgramma;
+    [Test]
+    procedure LaCodaDeiPingDovrebbeMisurareIlTempoDellaRisposta;
   end;
 
 implementation
@@ -44,7 +46,11 @@ uses
   DelphiDoom.Console.Q3.Intf, DelphiDoom.Console.Q3.CommandArguments, DelphiDoom.Quake3.ServerLink.Intf,
   DelphiDoom.Quake3.ServerLink.Remote, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.CommandLine,
   DelphiDoom.Quake3.Application, DelphiDoom.Clock.Intf, DelphiDoom.Clock.ManualClock,
-  DelphiDoom.Quake3.Clock.Adapter;
+  DelphiDoom.Quake3.Clock.Adapter, DelphiDoom.Q3Host.UiPingList, DelphiDoom.Q3Host.UiNetAddress;
+
+type
+  // Net.Q3.Types has a netadr_t of its own with the same name
+  TQ3UiAddress = DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress;
 
 procedure TTestQ3NetLinks.Setup;
 begin
@@ -81,7 +87,7 @@ procedure TTestQ3NetLinks.IlCanaleUdpDovrebbeTenereLaPortaNellOrdineDiRete;
 var
   LChannel: IQ3PacketChannel;
   LFirst, LSecond: INetDatagramSocket;
-  LAddress: TQ3NetAddress;
+  LAddress: DelphiDoom.Net.Q3.Types.TQ3NetAddress;
   LData: TBytes;
   LFrom: TNetDatagramAddress;
 begin
@@ -130,6 +136,47 @@ begin
   Assert.IsFalse(TQ3CommandLine.IsConnectCommand('map oa_dm1', LServerName));
   Assert.IsTrue(TQ3CommandLine.Parse(['+map', 'oa_dm1'], LOptions, LError), LError);
   Assert.IsFalse(LOptions.Listen, 'di default non si ascolta');
+end;
+
+procedure TTestQ3NetLinks.LaCodaDeiPingDovrebbeMisurareIlTempoDellaRisposta;
+var
+  LNow, LTime: Integer;
+  LList: TQ3PingList;
+  LAddress: TQ3UiAddress;
+  LPing: TQ3Ping;
+begin
+  LNow := 1000;
+  LList := TQ3PingList.Create(
+    function: Integer
+    begin
+      Result := LNow;
+    end,
+    function: Integer
+    begin
+      Result := 800;
+    end);
+  try
+    Assert.IsTrue(TQ3NetAddresses.Parse('10.0.0.1:27960', LAddress));
+    LList.Add(LAddress);
+    Assert.AreEqual<Integer>(1, LList.Count);
+    Assert.IsTrue(LList.TryGet(0, LPing, LTime));
+    Assert.AreEqual<Integer>(0, LTime, 'la risposta puo'' ancora arrivare');
+    LNow := 1040;
+    Assert.IsTrue(LList.Answer(LAddress, '\hostname\x', LTime));
+    Assert.AreEqual<Integer>(41, LTime);
+    Assert.Contains(string(LList.Info(0)), '\nettype\1');
+    Assert.IsFalse(LList.Answer(LAddress, '\hostname\x', LTime), 'gia'' risposto');
+    LList.Clear(0);
+    Assert.AreEqual<Integer>(0, LList.Count);
+    Assert.IsFalse(LList.TryGet(0, LPing, LTime));
+    // without an answer the ping ends at cl_maxPing
+    LList.Add(LAddress);
+    LNow := 2000;
+    Assert.IsTrue(LList.TryGet(0, LPing, LTime));
+    Assert.AreEqual<Integer>(960, LTime);
+  finally
+    LList.Free;
+  end;
 end;
 
 procedure TTestQ3NetLinks.ListenSenzaReteDovrebbeFermareIlProgramma;
