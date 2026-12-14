@@ -49,6 +49,7 @@ type
     class procedure AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALimits: TQvmLimits); static;
     class function MillisecondsOf(const AClock: IQ3Clock): TFunc<Integer>; static;
+    class function IntegerCVarOf(const ACVars: IQ3CVarSystem; const AName: AnsiString): TFunc<Integer>; static;
     class function NotifySecondsOf(const ACVars: IQ3CVarSystem): TFunc<Single>; static;
     class function PhaseOf(const AServer: TQ3DedicatedServer): TFunc<TQ3DummyClientPhase>; static;
     class function ReliableCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
@@ -84,6 +85,7 @@ implementation
 
 uses
   System.IOUtils, System.Math, DelphiDoom.Net.LoopbackTransport, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Factory,
+  DelphiDoom.Quake3.FramePacing,
   DelphiDoom.Console.Q3.Types, DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Console.Q3.UnhandledCommands, DelphiDoom.Console.Q3.GameFileSystem, DelphiDoom.Quake3.DeferredFiles,
   DelphiDoom.Scanner.Q3.GlobalDefines, DelphiDoom.Scanner.Q3.SourceHandles,
@@ -321,6 +323,16 @@ begin
   AServer.Parts.Browser := TQ3ServerBrowser.Create(AServer.Parts.Udp, LConsole.Arguments, APrint,
     AServer.Parts.LanServers);
   AServer.Parts.Browser.Register(LConsole.Commands);
+end;
+
+// a function of its own: the closure keeps only the variables
+class function TQuake3Factory.IntegerCVarOf(const ACVars: IQ3CVarSystem; const AName: AnsiString): TFunc<Integer>;
+begin
+  Result :=
+    function: Integer
+    begin
+      Result := ACVars.VariableIntegerValue(AName);
+    end;
 end;
 
 class function TQuake3Factory.ServerRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>;
@@ -746,6 +758,7 @@ var
   LTranscript: IQ3ConsoleTranscript;
   LExecFiles: TQ3DeferredFiles;
   LExecFilesIntf: IQ3FileSystem;
+  LMaxPackets, LTimeNudge: TFunc<Integer>;
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
@@ -858,6 +871,7 @@ begin
     LSettings.ClientRunning := not AOptions.NoClient;
     // the echo is of a dedicated server (com_dedicated): in a window cgame prints those messages itself
     LSettings.EchoBroadcast := not AOptions.GlWindow;
+    LSettings.CalcPings := True;
     if AOptions.Listen then
       LServer.Parts.ListenSocket := TQ3NetListener.Open(AUdp, LServer.Parts.Console.CVars, LOutput);
     AddServer(LServer, LSettings, LCoder);
@@ -926,8 +940,16 @@ begin
           LServer.Parts.Screen.GetContext.Describe]) + #10));
         LOutput.Print(AnsiString(SControls + #10));
       end;
+      // with a window the client goes faster than the server (com_maxfps)
+      LMaxPackets := nil;
+      LTimeNudge := nil;
+      if AOptions.GlWindow then
+      begin
+        LMaxPackets := IntegerCVarOf(LServer.Parts.ClientConsole.CVars, 'cl_maxpackets');
+        LTimeNudge := IntegerCVarOf(LServer.Parts.ClientConsole.CVars, 'cl_timeNudge');
+      end;
       LServer.Parts.Dummy := TQ3DummyClient.Create(LServer.Parts.Server, LServer.Parts.Wire.Right,
-        LClientArguments, LCoder, LCommandSource);
+        LClientArguments, LCoder, LCommandSource, LMaxPackets, LTimeNudge);
       // Com_Init: the configuration files, after the client is there (a line that is no command asks for its phase)
       // and before cgame registers its variables
       if AOptions.GlWindow then
@@ -942,6 +964,9 @@ begin
         // R_Register: the brightness of the textures, read once when the renderer is made
         LServer.Parts.ClientConsole.CVars.Get('r_gamma', '1', Q3_CVAR_ARCHIVE);
         LServer.Parts.ClientConsole.CVars.Get('r_intensity', '1', 0);
+        // Com_Init and CL_Init: how fast the client goes and how often it writes to a server elsewhere
+        LServer.Parts.ClientConsole.CVars.Get('com_maxfps', TQ3FramePacing.DEFAULT_MAX_FPS, Q3_CVAR_ARCHIVE);
+        LServer.Parts.ClientConsole.CVars.Get('cl_maxpackets', '30', Q3_CVAR_ARCHIVE);
         // CL_Init: S_Init, after the files and the command line have said s_initsound and s_volume
         if Assigned(ASoundOutput) then
         begin
@@ -973,9 +998,19 @@ begin
     LServer.Parts.Loop := TQ3DedicatedLoop.Create(AClock, LServer.Parts.Console.Buffer, LOutput,
       function: Integer
       begin
-        // SV_FrameMsec
-        Result := 1000 div Max(1, LServer.Parts.Console.CVars.VariableIntegerValue('sv_fps'));
+        if Assigned(LServer.Parts.Screen) then
+          Result := TQ3FramePacing.ClientMinMilliseconds(
+            LServer.Parts.ClientConsole.CVars.VariableIntegerValue('com_maxfps'))
+        else
+          Result := TQ3FramePacing.ServerMinMilliseconds(LServer.Parts.Console.CVars.VariableIntegerValue('sv_fps'));
       end, AOptions.Frames);
+    if Assigned(LServer.Parts.Screen) then
+      LServer.Parts.Loop.ClientClamp :=
+        function: Integer
+        begin
+          Result := TQ3FramePacing.ClientClampMilliseconds(
+            Assigned(LServer.Parts.Server) and LServer.Parts.Server.IsRunning);
+        end;
     // Com_Frame: "write config file if anything changed" comes first
     if Assigned(LServer.Parts.Config) then
       LServer.Parts.Loop.AddStage(

@@ -51,6 +51,10 @@ type
       PROTOCOL = 68;
       // RETRANSMIT_TIMEOUT of getchallenge and connect
       RETRANSMIT_MILLISECONDS = 3000;
+      // CL_ReadyToSendPacket: before the gamestate one packet a second; cl_maxpackets is held in these limits
+      LOADING_PACKET_MILLISECONDS = 1000;
+      MINIMUM_PACKETS = 15;
+      MAXIMUM_PACKETS = 125;
     var
       FLink: IQ3ServerLink;
       FWaitingAnswer: Integer;
@@ -75,6 +79,14 @@ type
       FDeltaPitch: Integer;
       FDeltaGamestate: Integer;
     FTimeWentBack: Boolean;
+      // set for a client that goes faster than its server
+      FMaxPackets: TFunc<Integer>;
+      FTimeNudge: TFunc<Integer>;
+      FLoopback: Boolean;
+      FSinceLastPacket: Integer;
+    function CreateLocalLink(const AServer: TQ3Server): IQ3ServerLink;
+    function IsReadyToSend(APrimed: Boolean): Boolean;
+    procedure SendPacket;
     procedure AddWalkCommand(AMilliseconds: Integer);
     procedure AddSourceCommand(AMilliseconds: Integer);
     procedure CountSnapshot;
@@ -87,11 +99,14 @@ type
     /// <summary>
     ///   The client speaks on ATransport (node 1 is the server) with the coder the server uses; it asks the server
     ///   only for its time. The arguments are the console's (the C has one tokenizer for everybody). Without
-    ///   ACommands the player walks forward and turns
+    ///   ACommands the player walks forward and turns. AMaxPackets (cl_maxpackets) is given for a client that goes
+    ///   faster than its server: the time of a server of this process is then cl.serverTime (with ATimeNudge,
+    ///   cl_timeNudge) and the packets to a server elsewhere are limited
     /// </summary>
     constructor Create(const AServer: TQ3Server; const ATransport: INetTransport;
       const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder;
-      const ACommands: IQ3UserCmdSource = nil);
+      const ACommands: IQ3UserCmdSource = nil; const AMaxPackets: TFunc<Integer> = nil;
+      const ATimeNudge: TFunc<Integer> = nil);
     destructor Destroy; override;
     /// <summary>CL_Disconnect: the connection goes, the state is cleared and the client waits for a server again</summary>
     procedure Disconnect;
@@ -142,15 +157,18 @@ uses
 { TQ3DummyClient }
 
 constructor TQ3DummyClient.Create(const AServer: TQ3Server; const ATransport: INetTransport;
-  const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder; const ACommands: IQ3UserCmdSource);
+  const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder; const ACommands: IQ3UserCmdSource;
+  const AMaxPackets, ATimeNudge: TFunc<Integer>);
 begin
   inherited Create;
   FCommands := ACommands;
-  FLink := TQ3LocalServerLink.Create(AServer);
+  FMaxPackets := AMaxPackets;
+  FTimeNudge := ATimeNudge;
   FCoder := ACoder;
   FArguments := AArguments;
   FState := TQ3ClientState.Create(AArguments);
   FStateIntf := FState;
+  FLink := CreateLocalLink(AServer);
   CreateConnection(ATransport, True);
   FLastSnapshot := -1;
   FPhase := TQ3DummyClientPhase.Waiting;
@@ -158,6 +176,8 @@ end;
 
 procedure TQ3DummyClient.CreateConnection(const ATransport: INetTransport; ALoopback: Boolean);
 begin
+  FLoopback := ALoopback;
+  FSinceLastPacket := 0;
   FSink := TQ3ClientMessageSink.Create(FState);
   FEntityCodec := TQ3NetFactory.CreateEntityStateCodec;
   FPlayerCodec := TQ3NetFactory.CreatePlayerStateCodec;
@@ -165,6 +185,37 @@ begin
     FSink as IQ3ServerMessageSink);
   FWriter := TQ3ClientPacketWriter.Create(FState, FCoder);
   FNetwork := TQ3ClientNetwork.Create(ATransport, 1, ALoopback, FState, FParser, FWriter, FArguments, FCoder);
+end;
+
+function TQ3DummyClient.CreateLocalLink(const AServer: TQ3Server): IQ3ServerLink;
+begin
+  if Assigned(FMaxPackets) then
+    Result := TQ3LocalServerLink.Create(AServer, FState, FTimeNudge)
+  else
+    Result := TQ3LocalServerLink.Create(AServer);
+end;
+
+function TQ3DummyClient.IsReadyToSend(APrimed: Boolean): Boolean;
+var
+  LPackets: Integer;
+begin
+  // a wire in memory takes every frame, and so does a client that goes at the rate of its server
+  if not Assigned(FMaxPackets) or FLoopback then
+    Exit(True);
+  if not APrimed then
+    Exit(FSinceLastPacket >= LOADING_PACKET_MILLISECONDS);
+  LPackets := FMaxPackets();
+  if LPackets < MINIMUM_PACKETS then
+    LPackets := MINIMUM_PACKETS
+  else if LPackets > MAXIMUM_PACKETS then
+    LPackets := MAXIMUM_PACKETS;
+  Result := FSinceLastPacket >= 1000 div LPackets;
+end;
+
+procedure TQ3DummyClient.SendPacket;
+begin
+  FSinceLastPacket := 0;
+  FNetwork.SendPacket;
 end;
 
 procedure TQ3DummyClient.FreeConnection;
@@ -195,7 +246,7 @@ end;
 
 procedure TQ3DummyClient.Connect(const AServer: TQ3Server; const ATransport: INetTransport);
 begin
-  ConnectLink(TQ3LocalServerLink.Create(AServer), ATransport, True);
+  ConnectLink(CreateLocalLink(AServer), ATransport, True);
 end;
 
 procedure TQ3DummyClient.ConnectLink(const ALink: IQ3ServerLink; const ATransport: INetTransport;
@@ -298,6 +349,7 @@ begin
   if not Assigned(FNetwork) then
     Exit;
   Inc(FSilent, AMilliseconds);
+  Inc(FSinceLastPacket, AMilliseconds);
   // CL_Frame: cls.realtime goes on also while the client is loading
   FLink.AddRealTime(AMilliseconds);
   case FPhase of
@@ -313,7 +365,7 @@ begin
       if FNetwork.Connection = TQ3ClientConnection.Connected then
       begin
         // the first packet has a server id that is not the server's: the gamestate comes back
-        FNetwork.SendPacket;
+        SendPacket;
         FPhase := TQ3DummyClientPhase.Loading;
       end
       else
@@ -328,7 +380,8 @@ begin
       end;
     TQ3DummyClientPhase.Loading:
       // a gamestate that is longer than a datagram comes in pieces, one for each frame of the server
-      FNetwork.SendPacket;
+      if IsReadyToSend(False) then
+        SendPacket;
     TQ3DummyClientPhase.Playing:
       begin
         Inc(FFrames);
@@ -336,7 +389,9 @@ begin
           AddSourceCommand(AMilliseconds)
         else
           AddWalkCommand(AMilliseconds);
-        FNetwork.SendPacket;
+        // a command that is not sent now goes with the next packet
+        if IsReadyToSend(True) then
+          SendPacket;
       end;
   end;
 end;

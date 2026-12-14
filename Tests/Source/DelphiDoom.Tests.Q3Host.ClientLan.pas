@@ -8,6 +8,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Host.ClientLan;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -42,6 +43,8 @@ type
     [Test]
     procedure IPingEIlVisibileDovrebberoSeguireLeRegoleDelC;
     [Test]
+    procedure UpdateVisiblePingsDovrebbeChiedereUnaVoltaIServerVisibiliSenzaPing;
+    [Test]
     procedure IlConfrontoDeiServerDovrebbeSeguireLaChiave;
     [Test]
     procedure LaCacheDeiServerDovrebbeAzzerareIConteggi;
@@ -60,8 +63,8 @@ implementation
 uses
   System.SysUtils, DelphiDoom.Qvm.Intf, DelphiDoom.Qvm.Factory, DelphiDoom.Q3Host.Types, DelphiDoom.Q3Host.Intf,
   DelphiDoom.Q3Host.Opcodes,
-  DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.UiNetAddress, DelphiDoom.Q3Host.UiLanServers,
-  DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Tests.Q3Host.Services;
+  DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.UiNetAddress, DelphiDoom.Q3Host.UiLanServers,
+  DelphiDoom.Q3Host.UiPingList, DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Tests.Q3Host.Services;
 
 const
   BUFFER = 4096;
@@ -208,6 +211,49 @@ begin
   Assert.IsTrue(FRig.Lan.ServerIsVisible(Q3_AS_LOCAL, 100));
   // no network: nothing is pinged
   Assert.IsFalse(FRig.Lan.UpdateVisiblePings(Q3_AS_LOCAL));
+end;
+
+// CL_UpdateVisiblePings_f
+procedure TTestQ3ClientLan.UpdateVisiblePingsDovrebbeChiedereUnaVoltaIServerVisibiliSenzaPing;
+var
+  LServers: TQ3LanServers;
+  LKeeper: IQ3HostLan;
+  LNow, LAsked: Integer;
+begin
+  LNow := 1000;
+  LAsked := 0;
+  LServers := TQ3LanServers.Create(TQ3PingList.Create(
+    function: Integer
+    begin
+      Result := LNow;
+    end,
+    function: Integer
+    begin
+      Result := 800;
+    end));
+  LKeeper := LServers;
+  LServers.UseGetInfo(
+    procedure(AAddress: DelphiDoom.Q3Host.UiNetAddress.TQ3NetAddress)
+    begin
+      Inc(LAsked);
+    end);
+  LServers.AddServer(Q3_AS_LOCAL, 'a', '1.1.1.1');
+  LServers.AddServer(Q3_AS_LOCAL, 'b', '2.2.2.2');
+  LServers.ResetPings(Q3_AS_LOCAL);
+  LServers.MarkServerVisible(Q3_AS_LOCAL, 1, False);
+  Assert.IsTrue(LServers.UpdateVisiblePings(Q3_AS_LOCAL));
+  Assert.AreEqual<Integer>(1, LAsked, 'solo il server visibile');
+  // the sweep at the end of the call (CL_GetPing) writes the time of a ping that waits: 0
+  Assert.AreEqual<Integer>(0, LServers.GetServerPing(Q3_AS_LOCAL, 0));
+  // the ping is waiting: the server is not asked again
+  Assert.IsTrue(LServers.UpdateVisiblePings(Q3_AS_LOCAL));
+  Assert.AreEqual<Integer>(1, LAsked);
+  // no answer within cl_maxPing: the time goes in the list and the slot is free
+  LNow := 2000;
+  Assert.IsTrue(LServers.UpdateVisiblePings(Q3_AS_LOCAL));
+  Assert.AreEqual<Integer>(0, LServers.GetPingQueueCount);
+  Assert.AreEqual<Integer>(0, LServers.GetServerPing(Q3_AS_LOCAL, 0));
+  Assert.IsFalse(LServers.UpdateVisiblePings(Q3_AS_LOCAL), 'nulla da chiedere');
 end;
 
 procedure TTestQ3ClientLan.IlConfrontoDeiServerDovrebbeSeguireLaChiave;

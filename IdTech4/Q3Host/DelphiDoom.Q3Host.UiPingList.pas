@@ -36,9 +36,12 @@ type
   /// <summary>cl_pinglist: the 32 pings the menus of the server browser wait for</summary>
   // stile-ok: S05 record di uno slot usato solo da questa classe
   TQ3PingList = class
+  public
+    const
+      /// <summary>MAX_PINGREQUESTS: the slots of the queue</summary>
+      MAX_PINGREQUESTS = 32;
   strict private
     const
-      MAX_PINGREQUESTS = 32;
       // a ping that waits less than this, or is not read yet, keeps its slot
       KEEP_MILLISECONDS = 500;
       MIN_MAX_PING = 100;
@@ -53,6 +56,12 @@ type
     constructor Create(const ANow, AMaxPing: TFunc<Integer>);
     /// <summary>CL_Ping_f: a slot for a ping that is being sent</summary>
     procedure Add(const AAddress: TQ3NetAddress);
+    /// <summary>
+    ///   CL_UpdateVisiblePings_f: a ping in the first free slot; nothing is thrown out, False when all are in use
+    /// </summary>
+    function AddIfFree(const AAddress: TQ3NetAddress): Boolean;
+    /// <summary>True when a ping to the address is in the queue</summary>
+    function Contains(const AAddress: TQ3NetAddress): Boolean;
     /// <summary>
     ///   CL_ServerInfoPacket: True when a ping was waiting for the address; its time is in ATime and the info
     ///   (with "nettype") is kept
@@ -132,6 +141,32 @@ begin
   FPings[LSlot].Used := True;
   FPings[LSlot].Address := AAddress;
   FPings[LSlot].Start := FNow();
+end;
+
+function TQ3PingList.AddIfFree(const AAddress: TQ3NetAddress): Boolean;
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to MAX_PINGREQUESTS - 1 do
+    if not FPings[LIndex].Used then
+    begin
+      FPings[LIndex] := Default(TQ3Ping);
+      FPings[LIndex].Used := True;
+      FPings[LIndex].Address := AAddress;
+      FPings[LIndex].Start := FNow();
+      Exit(True);
+    end;
+  Result := False;
+end;
+
+function TQ3PingList.Contains(const AAddress: TQ3NetAddress): Boolean;
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to MAX_PINGREQUESTS - 1 do
+    if FPings[LIndex].Used and TQ3NetAddresses.Same(AAddress, FPings[LIndex].Address) then
+      Exit(True);
+  Result := False;
 end;
 
 function TQ3PingList.Answer(const AFrom: TQ3NetAddress; const AInfo: AnsiString; out ATime: Integer): Boolean;

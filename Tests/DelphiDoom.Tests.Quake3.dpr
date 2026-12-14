@@ -31,6 +31,7 @@ uses
   DelphiDoom.Tests.Quake3.CommandLine in 'Source\DelphiDoom.Tests.Quake3.CommandLine.pas',
   DelphiDoom.Tests.Quake3.WriteFolder in 'Source\DelphiDoom.Tests.Quake3.WriteFolder.pas',
   DelphiDoom.Tests.Quake3.DedicatedLoop in 'Source\DelphiDoom.Tests.Quake3.DedicatedLoop.pas',
+  DelphiDoom.Tests.Quake3.FramePacing in 'Source\DelphiDoom.Tests.Quake3.FramePacing.pas',
   DelphiDoom.Tests.Quake3.Application in 'Source\DelphiDoom.Tests.Quake3.Application.pas',
   DelphiDoom.Tests.Quake3.Reach in 'Source\DelphiDoom.Tests.Quake3.Reach.pas',
   DelphiDoom.Tests.Quake3.ClientGameDriver in 'Source\DelphiDoom.Tests.Quake3.ClientGameDriver.pas',

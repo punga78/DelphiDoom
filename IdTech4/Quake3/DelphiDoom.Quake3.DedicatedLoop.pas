@@ -12,6 +12,7 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Quake3.DedicatedLoop;
+{$I DelphiDoom.Quake3.inc}
 
 // Overflow checks are off: the times are 32 bit ints of the C.
 
@@ -26,8 +27,8 @@ type
   TQ3FrameStage = reference to procedure(AMilliseconds: Integer);
 
   /// <summary>
-  ///   Com_Frame of a dedicated server with the time of the clock: the loop waits until a frame of the server has
-  ///   passed (minMsec is SV_FrameMsec, 1000 / sv_fps), runs the command buffer, takes the milliseconds through
+  ///   Com_Frame with the time of the clock: the loop waits until a frame has passed (AMinMilliseconds: that of
+  ///   sv_fps for a dedicated server, of com_maxfps for a client), runs the command buffer, takes the milliseconds through
   ///   Com_ModifyMsec (a warning over 500, a clamp at 5000) and runs the stages: the network of the client, the
   ///   packets of the server, SV_Frame, the packets for the client. The frame limit of the command line counts
   ///   these frames
@@ -47,6 +48,7 @@ type
       FFrames: Integer;
       FLastTime: Integer;
       FQuit: Boolean;
+      FClientClamp: TFunc<Integer>;
   public
     /// <summary>
     ///   AMinMilliseconds says how long a frame is at least (read at every frame: sv_fps may change); AFrameLimit
@@ -55,6 +57,7 @@ type
     constructor Create(const AClock: IQ3Clock; const ABuffer: IQ3CommandBuffer; const APrint: IQ3HostConsole;
       const AMinMilliseconds: TFunc<Integer>; AFrameLimit: Integer);
     destructor Destroy; override;
+    /// <summary>Adds a step that runs at every frame, after the ones already added</summary>
     procedure AddStage(const AStage: TQ3FrameStage);
     /// <summary>Com_Frame: one pass; the milliseconds that were given to the stages</summary>
     function RunFrame: Integer;
@@ -62,10 +65,20 @@ type
     function Run: Integer;
     /// <summary>"quit": the loop stops after the frame it is in</summary>
     procedure Quit;
-    /// <summary>Com_ModifyMsec for a dedicated server (the hitch warning goes to the print)</summary>
+    /// <summary>
+    ///   Com_ModifyMsec: of a dedicated server (the hitch warning goes to the print) or, with ClientClamp, of a
+    ///   client
+    /// </summary>
     function ModifyMilliseconds(AMilliseconds: Integer): Integer;
+    /// <summary>The frames that were run</summary>
     property Frames: Integer read FFrames;
+    /// <summary>True after Quit</summary>
     property IsQuitRequested: Boolean read FQuit;
+    /// <summary>
+    ///   When assigned the program is a client: no hitch warning, and a frame is cut at what this says (read at
+    ///   every frame)
+    /// </summary>
+    property ClientClamp: TFunc<Integer> read FClientClamp write FClientClamp;
   end;
 
 implementation
@@ -103,8 +116,17 @@ begin
 end;
 
 function TQ3DedicatedLoop.ModifyMilliseconds(AMilliseconds: Integer): Integer;
+var
+  LClamp: Integer;
 begin
   Result := AMilliseconds;
+  if Assigned(FClientClamp) then
+  begin
+    LClamp := FClientClamp();
+    if Result > LClamp then
+      Result := LClamp;
+    Exit;
+  end;
   // dedicated servers do not want to clamp for a much longer period: it would mess up the views of time of clients
   if (Result > HITCH_MILLISECONDS) and Assigned(FPrint) then
     FPrint.Print(AnsiString(Format('Hitch warning: %d msec frame time'#10, [Result])));

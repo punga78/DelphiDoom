@@ -7,6 +7,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Quake3.DedicatedLoop;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -45,6 +46,8 @@ type
     procedure UnFrameLungoDovrebbeDareIlHitchWarningEPassareIntero;
     [Test]
     procedure UnFrameLunghissimoDovrebbeEssereTagliatoACinquemila;
+    [Test]
+    procedure UnClientDovrebbeTagliareIlFrameSenzaHitchWarning;
     [Test]
     procedure GliStadiDovrebberoGirareNellOrdineAggiunto;
     [Test]
@@ -217,6 +220,31 @@ begin
     LLoop.Run;
     Assert.AreEqual(5000, FMilliseconds[1]);
     Assert.IsTrue(FPrinted.Contains('Hitch warning: 9000'), FPrinted);
+  finally
+    LLoop.Free;
+  end;
+end;
+
+procedure TTestQ3DedicatedLoop.UnClientDovrebbeTagliareIlFrameSenzaHitchWarning;
+var
+  LLoop: TQ3DedicatedLoop;
+begin
+  LLoop := CreateLoop(2, 11);
+  try
+    LLoop.ClientClamp :=
+      function: Integer
+      begin
+        Result := 200;
+      end;
+    LLoop.AddStage(
+      procedure(AMilliseconds: Integer)
+      begin
+        if FMilliseconds.Count = 1 then
+          FManual.Advance(900);
+      end);
+    LLoop.Run;
+    Assert.AreEqual(200, FMilliseconds[1]);
+    Assert.IsFalse(FPrinted.Contains('Hitch warning'), FPrinted);
   finally
     LLoop.Free;
   end;

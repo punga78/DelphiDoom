@@ -32,6 +32,7 @@ type
     FEvents: IGameHostEventSink;
     function Opener: TQ3ScreenOpener;
     function CreateServer(const AArguments: array of string; const AOpener: TQ3ScreenOpener): TQ3DedicatedServer;
+    function MillisecondsOfThreeFrames: Integer;
   public
     [Setup]
     procedure Setup;
@@ -43,6 +44,10 @@ type
     procedure SenzaOpzioneNonDovrebbeAprirsiNessunaFinestra;
     [Test]
     procedure SenzaAperturaDellaFinestraDovrebbeSollevare;
+    [Test]
+    procedure ConLaFinestraIlGiroDovrebbeSeguireComMaxFps;
+    [Test]
+    procedure SenzaFinestraIlGiroDovrebbeSeguireSvFps;
     [Test]
     procedure ChiudereLaFinestraDovrebbeFermareIlCiclo;
     [Test]
@@ -180,6 +185,34 @@ begin
     begin
       CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], nil).Free;
     end, EQ3ProgramException);
+end;
+
+// the manual clock moves only while the loop waits for its frame
+function TTestQ3GlWindow.MillisecondsOfThreeFrames: Integer;
+var
+  LStart: Integer;
+begin
+  LStart := FServer.Parts.Clock.Milliseconds;
+  Assert.AreEqual<Integer>(3, FServer.Parts.Loop.Run);
+  Result := FServer.Parts.Clock.Milliseconds - LStart;
+end;
+
+procedure TTestQ3GlWindow.ConLaFinestraIlGiroDovrebbeSeguireComMaxFps;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '-frames', '3'], Opener());
+  // 1000 div 85
+  Assert.AreEqual<Integer>(33, MillisecondsOfThreeFrames);
+  FreeAndNil(FServer);
+  // the "set" line wins over the default of the variable
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '-frames', '3', '+set', 'com_maxfps', '20'],
+    Opener());
+  Assert.AreEqual<Integer>(150, MillisecondsOfThreeFrames);
+end;
+
+procedure TTestQ3GlWindow.SenzaFinestraIlGiroDovrebbeSeguireSvFps;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-frames', '3'], nil);
+  Assert.AreEqual<Integer>(150, MillisecondsOfThreeFrames);
 end;
 
 procedure TTestQ3GlWindow.ChiudereLaFinestraDovrebbeFermareIlCiclo;
