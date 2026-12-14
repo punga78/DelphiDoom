@@ -499,3 +499,4 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - `stopMove` scrive i soli flag di `StopMove` (`AI_MOVE_DONE`, `AI_FORWARD`, `AI_DEST_UNREACHABLE`, `AI_OBSTACLE_IN_PATH`, `AI_BLOCKED`): non c'e' uno stato di movimento. `allowMovement` e `setBoneMod` tengono il valore, che nulla legge (niente movimento ne' messa a fuoco degli occhi).
 - `heardSound` risponde sempre nessuno: niente avvisa le AI (`GetAlertEntity` non e' portato).
 - Test in `D3Game.ActorScript` (attesi ricavati a mano); **nessuna parita' col C++**.
+- **Misurato in `mars_city1`** (Win32, 60 fotogrammi): spariti i 9 avvisi di eventi non supportati, avvisi 32 -> 29, 2048 entita', nessun `runaway loop` ne' script fermato. Restano senza gestore `setTalkState`, `getTurnDelta`, `turnTo`, `facingIdeal`, `moveToEntity`, `moveStatus` (chi aspetta `facingIdeal` non va avanti). `canBecomeSolid` non viene raggiunto in 60 fotogrammi: provato solo dai test.
