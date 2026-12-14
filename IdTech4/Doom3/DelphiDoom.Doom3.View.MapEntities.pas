@@ -33,7 +33,6 @@ type
     FByName: TDictionary<string, TD3ViewPlacement>;
     FStart: TD3ViewPose;
     FHasStart: Boolean;
-    function PlacementOf(const AEntity: TMapEntity): TD3ViewPlacement;
     procedure Add(const AEntity: TMapEntity);
     procedure FindStart(const AMap: TMapFile; const AClassName: string);
   public
@@ -45,6 +44,8 @@ type
     ///   else the identity: the areas of the world stay where they are
     /// </summary>
     function PlacementsFor(const AModelName: string): TArray<TD3ViewPlacement>;
+    /// <summary>Where the keys origin, rotation and angle put an entity</summary>
+    function PlacementOf(const AEntity: TMapEntity): TD3ViewPlacement;
     /// <summary>The pose of the eyes at <c>info_player_start</c>; False when the map has none</summary>
     function TryGetStart(out APose: TD3ViewPose): Boolean;
   end;

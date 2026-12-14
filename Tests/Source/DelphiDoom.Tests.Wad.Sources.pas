@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Wad.Sources;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
@@ -65,6 +67,9 @@ type
     procedure TestZipListsItsFilesWithoutFolders;
     [Test]
     procedure TestBrokenZipIsRefused;
+    /// <summary>Un archivio con molte voci si apre e si legge in tempo lineare (PK4 di Doom 3)</summary>
+    [Test]
+    procedure TestZipWithManyEntriesIsNotQuadratic;
     [Test]
     procedure TestOtherFileIsOneLump;
     [Test]
@@ -78,7 +83,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Wad.Factory, DelphiDoom.Tests.Wad.Helpers;
+  System.Diagnostics, DelphiDoom.Wad.Factory, DelphiDoom.Wad.Zip.Intf, DelphiDoom.Tests.Wad.Helpers;
 
 type
   H = TWadTestHelpers;
@@ -344,6 +349,42 @@ begin
   Assert.AreEqual('TEXTURES/WALL.TXT', LSource.Entries[0].Name);
   Assert.AreEqual(9, LSource.Entries[0].Size);
   Assert.AreEqual('hello pk3', TEncoding.ANSI.GetString(LSource.ReadEntry(0)));
+end;
+
+procedure TTestWadSources.TestZipWithManyEntriesIsNotQuadratic;
+const
+  CEntries = 20000;
+  // linear: well under a second; quadratic (the whole list of names at every entry): minutes
+  CLimitMilliseconds = 20000;
+var
+  LZip: TZipFile;
+  LPath: string;
+  LSource: IWadSource;
+  LArchive: IZipArchive;
+  LWatch: TStopwatch;
+  LIndex: Integer;
+begin
+  LPath := TPath.Combine(FFolder, 'many.pk3');
+  LZip := TZipFile.Create;
+  try
+    LZip.Open(LPath, TZipMode.zmWrite);
+    for LIndex := 0 to CEntries - 1 do
+      LZip.Add(H.Bytes('x'), Format('maps/file%d.txt', [LIndex]), TZipCompression.zcStored);
+  finally
+    LZip.Free;
+  end;
+  LWatch := TStopwatch.StartNew;
+  LSource := TWadFactory.OpenPath(LPath);
+  LArchive := LSource as IZipArchive;
+  for LIndex := 0 to LArchive.ArchiveEntryCount - 1 do
+  begin
+    LArchive.ArchiveEntryName(LIndex);
+    LArchive.ArchiveEntrySize(LIndex);
+    LArchive.ArchiveEntryCrc(LIndex);
+  end;
+  Assert.AreEqual(CEntries, LSource.Count);
+  Assert.IsTrue(LWatch.ElapsedMilliseconds < CLimitMilliseconds,
+    Format('%d ms for %d entries', [LWatch.ElapsedMilliseconds, CEntries]));
 end;
 
 procedure TTestWadSources.TestBrokenZipIsRefused;

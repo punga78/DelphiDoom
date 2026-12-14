@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Wad.Source.Zip;
 
+{$I DelphiDoom.Wad.inc}
+
 interface
 
 uses
@@ -21,7 +23,7 @@ type
   ///   with CRC and size), which is what the file system of id Tech 4 reads for a PK4.
   /// </summary>
   TZipFileSource = class(TInterfacedObject, IWadSource, IZipArchive)
-  private
+  strict private
     FName: string;
     FZip: TZipFile;
     FStream: TStream;
@@ -29,6 +31,7 @@ type
     FEntries: TArray<TWadEntry>;
     FZipIndex: TArray<Integer>;
     procedure BuildEntries;
+    procedure CheckArchiveIndex(AIndex: Integer);
   public
     /// <summary>Raises EWadException when AFileName is not a ZIP</summary>
     constructor Create(const AFileName: string); overload;
@@ -39,17 +42,29 @@ type
     /// </summary>
     constructor Create(AStream: TStream; AOwnsStream: Boolean; const AName: string); overload;
     destructor Destroy; override;
+    /// <summary>The name the archive was opened with</summary>
     function ArchiveName: string;
+    /// <summary>Every entry as stored, folders included</summary>
     function ArchiveEntryCount: Integer;
+    /// <summary>The name of an entry as stored; EWadException when out of range</summary>
     function ArchiveEntryName(AIndex: Integer): string;
+    /// <summary>The CRC32 of an entry</summary>
     function ArchiveEntryCrc(AIndex: Integer): Cardinal;
+    /// <summary>The uncompressed size of an entry</summary>
     function ArchiveEntrySize(AIndex: Integer): Int64;
+    /// <summary>The bytes of an entry</summary>
     function ReadArchiveEntry(AIndex: Integer): TBytes;
+    /// <summary>The name the source was opened with</summary>
     function GetName: string;
+    /// <summary>Always Zip</summary>
     function GetKind: TWadSourceKind;
+    /// <summary>The lumps: the entries that are not folders</summary>
     function GetCount: Integer;
+    /// <summary>A lump; EWadException when out of range</summary>
     function GetEntry(AIndex: Integer): TWadEntry;
+    /// <summary>The bytes of a lump</summary>
     function ReadEntry(AIndex: Integer): TBytes;
+    /// <summary>The bytes of a lump into a buffer of its size</summary>
     procedure ReadEntryInto(AIndex: Integer; ADestination: Pointer);
   end;
 
@@ -100,17 +115,19 @@ var
   LIndex, LCount: Integer;
   LName: string;
 begin
+  // TZipFile.FileNames and FileInfos build the whole array at every access: with them an archive of N files costs
+  // N squared, so only the indexed properties FileName and FileInfo are used
   SetLength(FEntries, FZip.FileCount);
   SetLength(FZipIndex, FZip.FileCount);
   LCount := 0;
   for LIndex := 0 to FZip.FileCount - 1 do
   begin
-    LName := StringReplace(FZip.FileNames[LIndex], '\', '/', [rfReplaceAll]);
+    LName := StringReplace(FZip.FileName[LIndex], '\', '/', [rfReplaceAll]);
     if (LName = '') or (LName[Length(LName)] = '/') then
       Continue;
     FEntries[LCount].Name := TWadLumpName.UpperCase(LName);
     FEntries[LCount].Offset := 0;
-    FEntries[LCount].Size := Integer(FZip.FileInfos[LIndex].UncompressedSize);
+    FEntries[LCount].Size := Integer(FZip.FileInfo[LIndex].UncompressedSize);
     FZipIndex[LCount] := LIndex;
     Inc(LCount);
   end;
@@ -136,28 +153,33 @@ begin
   Result := FZip.FileCount;
 end;
 
-function TZipFileSource.ArchiveEntryName(AIndex: Integer): string;
+procedure TZipFileSource.CheckArchiveIndex(AIndex: Integer);
 begin
   if (AIndex < 0) or (AIndex >= FZip.FileCount) then
     raise EWadException.CreateFmt(SBadZipIndex, [AIndex, FName, FZip.FileCount]);
-  Result := FZip.FileNames[AIndex];
+end;
+
+function TZipFileSource.ArchiveEntryName(AIndex: Integer): string;
+begin
+  CheckArchiveIndex(AIndex);
+  Result := FZip.FileName[AIndex];
 end;
 
 function TZipFileSource.ArchiveEntryCrc(AIndex: Integer): Cardinal;
 begin
-  ArchiveEntryName(AIndex);
-  Result := FZip.FileInfos[AIndex].CRC32;
+  CheckArchiveIndex(AIndex);
+  Result := FZip.FileInfo[AIndex].CRC32;
 end;
 
 function TZipFileSource.ArchiveEntrySize(AIndex: Integer): Int64;
 begin
-  ArchiveEntryName(AIndex);
-  Result := FZip.FileInfos[AIndex].UncompressedSize;
+  CheckArchiveIndex(AIndex);
+  Result := FZip.FileInfo[AIndex].UncompressedSize;
 end;
 
 function TZipFileSource.ReadArchiveEntry(AIndex: Integer): TBytes;
 begin
-  ArchiveEntryName(AIndex);
+  CheckArchiveIndex(AIndex);
   FZip.Read(AIndex, Result);
 end;
 

@@ -14,7 +14,8 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Doom3.Types,
   DelphiDoom.Doom3.View.Types, DelphiDoom.Doom3.View.Scene, DelphiDoom.Doom3.View.Screen.Intf,
-  DelphiDoom.Doom3.View.ImageLoader;
+  DelphiDoom.Doom3.View.ImageLoader, DelphiDoom.Decl.Intf, DelphiDoom.MapFile.Map,
+  DelphiDoom.Doom3.View.MapEntities, DelphiDoom.Doom3.View.SceneBuilder;
 
 type
   /// <summary>
@@ -27,6 +28,10 @@ type
     FOpener: TD3ViewScreenOpener;
     procedure Print(const AText: string);
     function StartFileSystem(const AOptions: TD3ViewOptions): IGameFileSystem;
+    function CreateDecls(const AFileSystem: IGameFileSystem): IDeclManager;
+    procedure AddEntityModels(const AFileSystem: IGameFileSystem; const ADecls: IDeclManager;
+      const ABuilder: TD3ViewSceneBuilder; const AScene: TD3ViewScene; const AMap: TMapFile;
+      const AEntities: TD3ViewMapEntities);
     function LoadScene(const AOptions: TD3ViewOptions; const AFileSystem: IGameFileSystem;
       out APose: TD3ViewPose): TD3ViewScene;
     function LoadTextures(const AScene: TD3ViewScene; const AImages: TD3ViewImageLoader;
@@ -46,11 +51,12 @@ type
 implementation
 
 uses
-  DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Factory, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Factory,
-  DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.Texture.IdImage.Intf,
+  DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Factory, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Types,
+  DelphiDoom.Decl.Base, DelphiDoom.Doom3.View.ModelDefs, DelphiDoom.Doom3.View.ModelLibrary,
+  DelphiDoom.Doom3.View.EntityModels, DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.Texture.IdImage.Intf,
   DelphiDoom.Texture.IdImage.Loader, DelphiDoom.Imaging.Rgba.Image, DelphiDoom.Doom3.View.CommandLine,
-  DelphiDoom.Doom3.View.LevelFiles, DelphiDoom.Doom3.View.MapEntities, DelphiDoom.Doom3.View.MaterialPicker,
-  DelphiDoom.Doom3.View.SceneBuilder, DelphiDoom.Doom3.View.ImageSource, DelphiDoom.Doom3.View.Camera,
+  DelphiDoom.Doom3.View.LevelFiles, DelphiDoom.Doom3.View.MaterialPicker, DelphiDoom.Doom3.View.ImageSource,
+  DelphiDoom.Doom3.View.Camera,
   DelphiDoom.Doom3.View.Loop, DelphiDoom.Doom3.View.Batch;
 
 const
@@ -61,6 +67,7 @@ const
   SEmpty = 'nothing to draw in %s';
   SFlat = 'flat color: %s';
   SSummary = 'materials: %d, textured: %d, flat color: %d, triangles: %d';
+  SEntityModels = 'entity models: %d, heads: %d, missing or damaged: %d';
   SNoStart = 'no info_player_start: the camera is in the middle of the level';
   SControls = 'W A S D move, mouse looks, Space up, C down, Shift fast, Esc leaves';
 
@@ -127,6 +134,48 @@ begin
   Result.Startup;
 end;
 
+function TD3ViewApplication.CreateDecls(const AFileSystem: IGameFileSystem): IDeclManager;
+begin
+  Result := TDeclFactory.CreateStandardManagerOnFileSystem(AFileSystem);
+  // the entity definitions and the model definitions are what the game adds: both live in def\*.def
+  Result.GetRegistry.RegisterDeclType('model', DECL_MODELDEF,
+    function: IDecl
+    begin
+      Result := TDecl.Create;
+    end);
+  // the "export" blocks of the .def files are not entity definitions
+  Result.GetRegistry.RegisterDeclType('export', DECL_MODELEXPORT,
+    function: IDecl
+    begin
+      Result := TDecl.Create;
+    end);
+  Result.GetRegistry.RegisterDeclFolder('def', '.def', DECL_ENTITYDEF);
+end;
+
+procedure TD3ViewApplication.AddEntityModels(const AFileSystem: IGameFileSystem; const ADecls: IDeclManager;
+  const ABuilder: TD3ViewSceneBuilder; const AScene: TD3ViewScene; const AMap: TMapFile;
+  const AEntities: TD3ViewMapEntities);
+var
+  LModelDefs: TD3ViewModelDefs;
+  LLibrary: TD3ViewModelLibrary;
+  LModels: TD3ViewEntityModels;
+begin
+  LModelDefs := nil;
+  LLibrary := nil;
+  LModels := nil;
+  try
+    LModelDefs := TD3ViewModelDefs.Create(ADecls);
+    LLibrary := TD3ViewModelLibrary.Create(AFileSystem);
+    LModels := TD3ViewEntityModels.Create(ADecls, LModelDefs, LLibrary, Print);
+    LModels.AddTo(AScene, ABuilder, AMap, AEntities);
+    Print(Format(SEntityModels, [LModels.ModelCount, LModels.HeadCount, LModels.FailureCount]));
+  finally
+    LModels.Free;
+    LLibrary.Free;
+    LModelDefs.Free;
+  end;
+end;
+
 function TD3ViewApplication.LoadScene(const AOptions: TD3ViewOptions; const AFileSystem: IGameFileSystem;
   out APose: TD3ViewPose): TD3ViewScene;
 var
@@ -150,11 +199,17 @@ begin
     LProc := LFiles.LoadProc(AOptions.MapName);
     LMap := LFiles.LoadMap(AOptions.MapName);
     LEntities := TD3ViewMapEntities.Create(LMap);
-    LDecls := TDeclFactory.CreateStandardManagerOnFileSystem(AFileSystem);
+    LDecls := CreateDecls(AFileSystem);
     LPicker := TD3ViewMaterialPicker.Create(LDecls);
     LBuilder := TD3ViewSceneBuilder.Create(LPicker);
     LHasStart := LEntities.TryGetStart(APose);
     Result := LBuilder.Build(LProc, LEntities);
+    try
+      AddEntityModels(AFileSystem, LDecls, LBuilder, Result, LMap, LEntities);
+    except
+      FreeAndNil(Result);
+      raise;
+    end;
     if not LHasStart then
     begin
       Print(SNoStart);

@@ -57,6 +57,16 @@ type
     PolygonOffset: Boolean;
   end;
 
+  /// <summary>The file a model name stands for, and what its modelDef adds to it</summary>
+  TD3ViewModelInfo = record
+    /// <summary>A .md5mesh, .ase or .lwo file of the game</summary>
+    MeshPath: string;
+    /// <summary>The skin of the modelDef; empty when it has none</summary>
+    Skin: string;
+    /// <summary>Where the modelDef moves the model, in its own coordinates</summary>
+    Offset: TGeoVec3;
+  end;
+
   /// <summary>Where the camera is and where it looks (degrees; Z is up, yaw 0 looks along +X)</summary>
   TD3ViewPose = record
     Position: TGeoVec3;

@@ -45,6 +45,7 @@ Non avvia il motore: file system di `Framework\Wad`, manager delle dichiarazioni
 |---|---|
 | `Application`, `Loop`, `CommandLine`, `LevelFiles` | programma, fotogrammi, argomenti, `.proc` e `.map` |
 | `SceneBuilder`, `Scene`, `Batch`, `MapEntities`, `Placement` | superfici per materiale, modelli al posto della loro entita' |
+| `EntityModels`, `ModelDefs`, `ModelLibrary`, `Model` | modelli delle entita': chiavi, `modelDef`, file `.md5mesh`/`.ase`/`.lwo` |
 | `MaterialPicker`, `ImageProgram`, `ImageLoader`, `ImageSource`, `FlatColor` | immagine di un materiale o colore |
 | `Camera`, `KeyMap`, `MouseLook` | telecamera libera |
 | `Screen.Intf`, `Cursor.Intf` | contratti verso la finestra |
@@ -54,11 +55,15 @@ Non avvia il motore: file system di `Framework\Wad`, manager delle dichiarazioni
 - `Gl.Context` ha un `class constructor` che rimette le maschere delle eccezioni in virgola mobile: senza, il solo
   linkare `dglOpenGL` le spegnerebbe anche per `-headless`.
 
+**Tempi di caricamento (issue #255).** `Doom3 -headless` su `game/mars_city1` (Win64): 10-16 s, erano 180-270 s;
+la causa era in `Framework\Wad` (vedi il suo `CLAUDE.md`). Quello che resta e' soprattutto la lettura del testo
+(`.md5anim`, `.cm`, dichiarazioni) con `TIdLexer`.
+
 ## Cosa non c'e' e cosa con i dati veri probabilmente non va
 
-- Mai provato con un `pak000.pk4`. Le dichiarazioni `scriptEvent` di tutti gli eventi del gioco sono ora nel
-  registro (`TD3EventCatalog`, `TD3SysWorldEvents`), ma gli script veri non sono mai stati compilati. Attesi
-  problemi: le classi non portate danno un avviso e l'entita' non nasce. Controllato sul sorgente e **non** un
+- Con i dati veri provati solo `-headless` su `game/mars_city1` e il caricamento di `-viewmap` senza finestra. Le
+  dichiarazioni `scriptEvent` di tutti gli eventi del gioco sono nel registro (`TD3EventCatalog`,
+  `TD3SysWorldEvents`). Le classi non portate danno un avviso e l'entita' non nasce. Controllato sul sorgente e **non** un
   problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
   dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
   `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
