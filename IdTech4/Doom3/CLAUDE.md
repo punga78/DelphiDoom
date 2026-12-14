@@ -61,9 +61,9 @@ la causa era in `Framework\Wad` (vedi il suo `CLAUDE.md`). Quello che resta e' s
 
 ## Cosa non c'e' e cosa con i dati veri probabilmente non va
 
-- Con i dati veri provati solo `-headless` su `game/mars_city1` e il caricamento di `-viewmap` senza finestra. Le dichiarazioni `scriptEvent` di tutti gli eventi del gioco sono ora nel
-  registro (`TD3EventCatalog`, `TD3SysWorldEvents`), Attesi
-  problemi: le classi non portate danno un avviso e l'entita' non nasce. Controllato sul sorgente e **non** un
+- Con i dati veri provati solo `-headless` su `game/mars_city1` e il caricamento di `-viewmap` senza finestra. Le
+  dichiarazioni `scriptEvent` di tutti gli eventi del gioco sono nel registro (`TD3EventCatalog`,
+  `TD3SysWorldEvents`). Le classi non portate danno un avviso e l'entita' non nasce. Controllato sul sorgente e **non** un
   problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
   dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
   `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
