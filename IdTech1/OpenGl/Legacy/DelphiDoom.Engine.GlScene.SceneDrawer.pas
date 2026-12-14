@@ -136,7 +136,7 @@ begin
           Continue;
         if gl_drawsky and (LKind >= GLDWF_SKY) then
         begin
-          gld_PauseLightmap;
+          TGlLightmapRoutines.gld_PauseLightmap;
           if gl_shared_texture_palette then
             glDisable(GL_SHARED_TEXTURE_PALETTE_EXT);
           glEnable(GL_TEXTURE_GEN_S);
@@ -156,7 +156,7 @@ begin
           end;
         if gl_drawsky and (LKind >= GLDWF_SKY) then
         begin
-          gld_ResumeLightmap;
+          TGlLightmapRoutines.gld_ResumeLightmap;
           TEngineGlSceneFog.Start;
           glDisable(GL_TEXTURE_GEN_Q);
           glDisable(GL_TEXTURE_GEN_T);
@@ -250,7 +250,7 @@ begin
   gl_uselightmaps := gl_uselightmaps and canuselightmaps;
 
   if gl_uselightmaps then
-    gld_ActivateLightmap;
+    TGlLightmapRoutines.gld_ActivateLightmap;
 
   glEnableClientState(GL_VERTEX_ARRAY);
   glEnableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -325,7 +325,7 @@ begin
   DrawWalls(GLDWF_BOTFLUD, True);
 
   if gl_uselightmaps then
-    gld_DeActivateLightmap;
+    TGlLightmapRoutines.gld_DeActivateLightmap;
 
   glDisable(GL_FOG);
 

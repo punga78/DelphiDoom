@@ -90,7 +90,7 @@ begin
     TGlShadowRoutines.gld_DynamicShadowsDone;
     gld_ModelsDone;
     gld_VoxelsDone;
-    gld_LightmapDone;
+    TGlLightmapRoutines.gld_LightmapDone;
     TGlClipperRoutines.gld_ClipperDone;
     TGlAmbientRoutines.gld_AmbientDone;
     TGlAutomapRoutines.gld_ShutDownAutomap;

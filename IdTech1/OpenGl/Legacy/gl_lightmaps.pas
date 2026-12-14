@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 //
 // JVAL
 //
@@ -33,6 +31,8 @@
 //
 
 unit gl_lightmaps;
+
+{$I Doom32.inc}
 
 interface
 
@@ -45,47 +45,28 @@ var
   gl_uselightmaps: boolean = true;
   canuselightmaps: boolean = true;
 
-//==============================================================================
-//
-// gld_InitLightmap
-//
-//==============================================================================
-procedure gld_InitLightmap;
-
-//==============================================================================
-//
-// gld_LightmapDone
-//
-//==============================================================================
-procedure gld_LightmapDone;
-
-//==============================================================================
-//
-// gld_ActivateLightmap
-//
-//==============================================================================
-procedure gld_ActivateLightmap;
-
-//==============================================================================
-//
-// gld_DeactivateLightmap
-//
-//==============================================================================
-procedure gld_DeactivateLightmap;
-
-//==============================================================================
-//
-// gld_PauseLightmap
-//
-//==============================================================================
-procedure gld_PauseLightmap;
-
-//==============================================================================
-//
-// gld_ResumeLightmap
-//
-//==============================================================================
-procedure gld_ResumeLightmap;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlLightmapRoutines = class sealed
+  strict private
+    class procedure Vox_ExportLightmap(const AFname: string); static;
+  public
+    /// <summary>Creates the dynamic lightmap and its 3D texture</summary>
+    class procedure gld_InitLightmap; static;
+    /// <summary>Releases the dynamic lightmap</summary>
+    class procedure gld_LightmapDone; static;
+    /// <summary>Computes the lightmap of the frame and binds it</summary>
+    class procedure gld_ActivateLightmap; static;
+    /// <summary>Stops the use of the lightmap</summary>
+    class procedure gld_DeactivateLightmap; static;
+    /// <summary>Suspends the lightmap for the things that must not receive it</summary>
+    class procedure gld_PauseLightmap; static;
+    /// <summary>Resumes the lightmap after gld_PauseLightmap</summary>
+    class procedure gld_ResumeLightmap; static;
+  end;
 
 
 implementation
@@ -106,9 +87,9 @@ var
 // Vox_ExportLightmap
 //
 //==============================================================================
-procedure Vox_ExportLightmap(const fname: string);
+class procedure TGlLightmapRoutines.Vox_ExportLightmap(const AFname: string);
 begin
-  FLightmap.Export(fname);
+  FLightmap.Export(AFname);
 end;
 
 //==============================================================================
@@ -116,13 +97,13 @@ end;
 // gld_InitLightmap
 //
 //==============================================================================
-procedure gld_InitLightmap;
+class procedure TGlLightmapRoutines.gld_InitLightmap;
 begin
   glGenTextures(1, @lightmap_tex_num);
 
   FLightmap := TEngineGlLightmapCalculator.Create;
 
-  C_AddCmd('vox_exportlightmap', @Vox_ExportLightmap);
+  C_AddCmd('vox_exportlightmap', @TGlLightmapRoutines.Vox_ExportLightmap);
 end;
 
 //==============================================================================
@@ -130,7 +111,7 @@ end;
 // gld_LightmapDone
 //
 //==============================================================================
-procedure gld_LightmapDone;
+class procedure TGlLightmapRoutines.gld_LightmapDone;
 begin
   FreeAndNil(FLightmap);
   glDeleteTextures(1, @lightmap_tex_num);
@@ -144,9 +125,9 @@ end;
 // Activate Lightmap 3D texture, calls gld_CalculateLightmap
 //
 //==============================================================================
-procedure gld_ActivateLightmap;
+class procedure TGlLightmapRoutines.gld_ActivateLightmap;
 var
-  TexGenSPlane, TexGenTPlane, TexGenRPlane: TVector4f;
+  LTexGenSPlane, LTexGenTPlane, LTexGenRPlane: TVector4f;
 begin
   glActiveTextureARB(GL_TEXTURE1_ARB);
   glEnable(GL_TEXTURE_3D);
@@ -170,24 +151,24 @@ begin
   glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
   glTexGeni(GL_R, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
 
-  TexGenSPlane[0] := MAP_COEFF / (LIGHTMAPSIZEX * LIGHTMAPUNIT);
-  TexGenSPlane[1] := 0.0;
-  TexGenSPlane[2] := 0.0;
-  TexGenSPlane[3] := 0.0;
+  LTexGenSPlane[0] := MAP_COEFF / (LIGHTMAPSIZEX * LIGHTMAPUNIT);
+  LTexGenSPlane[1] := 0.0;
+  LTexGenSPlane[2] := 0.0;
+  LTexGenSPlane[3] := 0.0;
 
-  TexGenTPlane[0] := 0.0;
-  TexGenTPlane[1] := MAP_COEFF / (LIGHTMAPSIZEY * LIGHTMAPUNIT);
-  TexGenTPlane[2] := 0.0;
-  TexGenTPlane[3] := 0.0;
+  LTexGenTPlane[0] := 0.0;
+  LTexGenTPlane[1] := MAP_COEFF / (LIGHTMAPSIZEY * LIGHTMAPUNIT);
+  LTexGenTPlane[2] := 0.0;
+  LTexGenTPlane[3] := 0.0;
 
-  TexGenRPlane[0] := 0.0;
-  TexGenRPlane[1] := 0.0;
-  TexGenRPlane[2] := MAP_COEFF / (LIGHTMAPSIZEZ * LIGHTMAPUNIT);
-  TexGenRPlane[3] := 0.0;
+  LTexGenRPlane[0] := 0.0;
+  LTexGenRPlane[1] := 0.0;
+  LTexGenRPlane[2] := MAP_COEFF / (LIGHTMAPSIZEZ * LIGHTMAPUNIT);
+  LTexGenRPlane[3] := 0.0;
 
-  glTexGenfv(GL_S, GL_OBJECT_PLANE, @TexGenSPlane);
-  glTexGenfv(GL_T, GL_OBJECT_PLANE, @TexGenTPlane);
-  glTexGenfv(GL_R, GL_OBJECT_PLANE, @TexGenRPlane);
+  glTexGenfv(GL_S, GL_OBJECT_PLANE, @LTexGenSPlane);
+  glTexGenfv(GL_T, GL_OBJECT_PLANE, @LTexGenTPlane);
+  glTexGenfv(GL_R, GL_OBJECT_PLANE, @LTexGenRPlane);
 
   if not FLightmap.Defined then
   begin
@@ -211,7 +192,7 @@ end;
 // Deactivate Lightmap
 //
 //==============================================================================
-procedure gld_DeactivateLightmap;
+class procedure TGlLightmapRoutines.gld_DeactivateLightmap;
 begin
   glActiveTextureARB(GL_TEXTURE1_ARB);
   glMatrixMode(GL_TEXTURE);
@@ -227,7 +208,7 @@ end;
 // gld_PauseLightmap
 //
 //==============================================================================
-procedure gld_PauseLightmap;
+class procedure TGlLightmapRoutines.gld_PauseLightmap;
 begin
   glActiveTextureARB(GL_TEXTURE1_ARB);
   glDisable(GL_TEXTURE_3D);
@@ -239,7 +220,7 @@ end;
 // gld_ResumeLightmap
 //
 //==============================================================================
-procedure gld_ResumeLightmap;
+class procedure TGlLightmapRoutines.gld_ResumeLightmap;
 begin
   glActiveTextureARB(GL_TEXTURE1_ARB);
   glEnable(GL_TEXTURE_3D);

@@ -290,7 +290,7 @@ begin
   TGlShadowRoutines.gld_InitDynamicShadows;
   gld_InitModels;
   gld_InitVoxels;
-  gld_InitLightmap;
+  TGlLightmapRoutines.gld_InitLightmap;
   TGlAmbientRoutines.gld_InitAmbient;
 end;
 

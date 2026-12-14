@@ -17,6 +17,13 @@ var
 
 procedure gld_InitLightmap;
 
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlLightmapRoutines = class sealed
+  public
+    class procedure gld_InitLightmap; static;
+  end;
+
 implementation
 
 uses
@@ -25,6 +32,11 @@ uses
 procedure gld_InitLightmap;
 begin
   ShimEvent('gld_InitLightmap');
+end;
+
+class procedure TGlLightmapRoutines.gld_InitLightmap;
+begin
+  gl_lightmaps.gld_InitLightmap;
 end;
 
 end.
