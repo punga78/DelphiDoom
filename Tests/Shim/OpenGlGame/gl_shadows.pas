@@ -10,19 +10,23 @@
 // tests see which radius the light marker asked for; the initialization call is a line of EventLog.
 unit gl_shadows;
 
+{$I Doom32.inc}
+
 interface
 
 uses
   r_dynlights;
 
-function gld_GetDynamicShadow(const radious: integer): PGLDRenderLight;
+function gld_GetDynamicShadow(const ARadious: integer): PGLDRenderLight;
 procedure gld_InitDynamicShadows;
 
 type
   /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
   TGlShadowRoutines = class sealed
   public
+    /// <summary>Calls the shim routine of the same name</summary>
     class function gld_GetDynamicShadow(const ARadious: integer): PGLDRenderLight; static;
+    /// <summary>Calls the shim routine of the same name</summary>
     class procedure gld_InitDynamicShadows; static;
   end;
 
@@ -34,10 +38,10 @@ uses
 var
   GShadows: array[0..255] of GLDRenderLight;
 
-function gld_GetDynamicShadow(const radious: integer): PGLDRenderLight;
+function gld_GetDynamicShadow(const ARadious: integer): PGLDRenderLight;
 begin
-  Result := @GShadows[radious and 255];
-  Result.Radius := radious;
+  Result := @GShadows[ARadious and 255];
+  Result.Radius := ARadious;
   Result.Shadow := True;
 end;
 

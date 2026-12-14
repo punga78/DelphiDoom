@@ -8,6 +8,8 @@
 // Stands in for IdTech1\OpenGl\Legacy\gl_render.pas in DelphiDoom.Tests.OpenGl.<Game> only: the light helpers the painters call, as lines of EventLog (floats as bits).
 unit gl_render;
 
+{$I Doom32.inc}
+
 interface
 
 uses
@@ -19,22 +21,27 @@ var
   extra_blue: float = 0.0;
   extra_alpha: float = 0.0;
 
-procedure gld_SetPalette(palette: integer);
+procedure gld_SetPalette(APalette: integer);
 procedure gld_DrawBackgroundFrame;
 
 /// <summary>A light that depends on the level only (the line shows the argument)</summary>
-function gld_CalcLightLevel(lightlevel: integer): float;
-procedure gld_StaticLight(light: float);
-procedure gld_StaticLightAlpha(light: float; alpha: float);
+function gld_CalcLightLevel(ALightlevel: integer): float;
+procedure gld_StaticLight(ALight: float);
+procedure gld_StaticLightAlpha(ALight: float; AAlpha: float);
 
 type
   /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
   TGlRenderRoutines = class sealed
   public
+    /// <summary>Calls the shim routine of the same name</summary>
     class procedure gld_SetPalette(APalette: integer); static;
+    /// <summary>Calls the shim routine of the same name</summary>
     class procedure gld_DrawBackgroundFrame; static;
+    /// <summary>Calls the shim routine of the same name</summary>
     class function gld_CalcLightLevel(ALightlevel: integer): float; static;
+    /// <summary>Calls the shim routine of the same name</summary>
     class procedure gld_StaticLight(ALight: float); static;
+    /// <summary>Calls the shim routine of the same name</summary>
     class procedure gld_StaticLightAlpha(ALight: float; AAlpha: float); static;
   end;
 
@@ -48,9 +55,9 @@ begin
   Result := IntToHex(PCardinal(@AValue)^, 8);
 end;
 
-procedure gld_SetPalette(palette: integer);
+procedure gld_SetPalette(APalette: integer);
 begin
-  ShimEvent('gld_SetPalette ' + IntToStr(palette));
+  ShimEvent('gld_SetPalette ' + IntToStr(APalette));
 end;
 
 procedure gld_DrawBackgroundFrame;
@@ -58,20 +65,20 @@ begin
   ShimEvent('gld_DrawBackgroundFrame');
 end;
 
-function gld_CalcLightLevel(lightlevel: integer): float;
+function gld_CalcLightLevel(ALightlevel: integer): float;
 begin
-  ShimEvent('gld_CalcLightLevel ' + IntToStr(lightlevel));
-  Result := (lightlevel and 255) / 255.0;
+  ShimEvent('gld_CalcLightLevel ' + IntToStr(ALightlevel));
+  Result := (ALightlevel and 255) / 255.0;
 end;
 
-procedure gld_StaticLight(light: float);
+procedure gld_StaticLight(ALight: float);
 begin
-  ShimEvent('gld_StaticLight ' + FloatBits(light));
+  ShimEvent('gld_StaticLight ' + FloatBits(ALight));
 end;
 
-procedure gld_StaticLightAlpha(light: float; alpha: float);
+procedure gld_StaticLightAlpha(ALight: float; AAlpha: float);
 begin
-  ShimEvent('gld_StaticLightAlpha ' + FloatBits(light) + ' ' + FloatBits(alpha));
+  ShimEvent('gld_StaticLightAlpha ' + FloatBits(ALight) + ' ' + FloatBits(AAlpha));
 end;
 
 class procedure TGlRenderRoutines.gld_SetPalette(APalette: integer);
