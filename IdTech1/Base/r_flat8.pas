@@ -594,23 +594,23 @@ begin
       LNumthreads := MAXFLATRENDERINGTHREADS8;
   end;
 
-  if viewheight < LNumthreads then
+  if TRendererDraw.viewheight < LNumthreads then
   begin
     TRendererFlats8Data.R[0].start := 0;
-    TRendererFlats8Data.R[0].stop := viewheight - 1;
+    TRendererFlats8Data.R[0].stop := TRendererDraw.viewheight - 1;
     TRendererFlats8Data.R[0].next := @TRendererFlats8Data.R[0];
     _flat3D_thread_worker8(@TRendererFlats8Data.R[0]);
     TRendererFlats8Data.flatcachesize8 := 0;
     exit;
   end;
 
-  LStep := viewheight / LNumthreads;
+  LStep := TRendererDraw.viewheight / LNumthreads;
   TRendererFlats8Data.R[0].start := 0;
   for LI := 1 to LNumthreads - 1 do
     TRendererFlats8Data.R[LI].start := Round(LStep * LI);
   for LI := 0 to LNumthreads - 2 do
     TRendererFlats8Data.R[LI].stop := TRendererFlats8Data.R[LI + 1].start - 1;
-  TRendererFlats8Data.R[LNumthreads - 1].stop := viewheight - 1;
+  TRendererFlats8Data.R[LNumthreads - 1].stop := TRendererDraw.viewheight - 1;
 
   for LI := 0 to LNumthreads - 2 do
     TRendererFlats8Data.R[LI].next := @TRendererFlats8Data.R[LI + 1];
@@ -844,7 +844,7 @@ begin
   LDs_scale := Pflatrenderinfo8_t(AFi).ds_scale;
   LDs_size := Pflatrenderinfo8_t(AFi).ds_size;
 
-  LDest := @((ylookup[LDs_y]^)[columnofs[LDs_x1]]);
+  LDest := @((TRendererDraw.ylookup[LDs_y]^)[TRendererDraw.columnofs[LDs_x1]]);
 
   case LDs_size of
   FS64x64:
@@ -1111,7 +1111,7 @@ begin
   ds_scale := Pflatrenderinfo8_t(fi).ds_scale;
   ds_size := Pflatrenderinfo8_t(fi).ds_size;
 
-  dest := @((ylookup[ds_y]^)[columnofs[ds_x1]]);
+  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
   count := ds_x2 - ds_x1;
@@ -1158,7 +1158,7 @@ begin
   ds_scale := Pflatrenderinfo8_t(fi).ds_scale;
   ds_size := Pflatrenderinfo8_t(fi).ds_size;
 
-  dest := @((ylookup[ds_y]^)[columnofs[ds_x1]]);
+  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
   count := ds_x2 - ds_x1;

@@ -52,17 +52,17 @@ begin
   repeat
     i := ALeft;
     j := ARight;
-    squaredist := dlbuffer[(ALeft + ARight) shr 1].squaredist;
+    squaredist := TRendererDynLights.dlbuffer[(ALeft + ARight) shr 1].squaredist;
     repeat
-      while dlbuffer[i].squaredist < squaredist do
+      while TRendererDynLights.dlbuffer[i].squaredist < squaredist do
         inc(i);
-      while dlbuffer[j].squaredist > squaredist do
+      while TRendererDynLights.dlbuffer[j].squaredist > squaredist do
         dec(j);
       if i <= j then
       begin
-        tmp := dlbuffer[i];
-        dlbuffer[i] := dlbuffer[j];
-        dlbuffer[j] := tmp;
+        tmp := TRendererDynLights.dlbuffer[i];
+        TRendererDynLights.dlbuffer[i] := TRendererDynLights.dlbuffer[j];
+        TRendererDynLights.dlbuffer[j] := tmp;
         inc(i);
         dec(j);
       end;
@@ -75,8 +75,8 @@ end;
 
 procedure TEngineGlSceneLightSorter.Sort;
 begin
-  if numdlitems > 0 then
-    QuickSort(0, numdlitems - 1);
+  if TRendererDynLights.numdlitems > 0 then
+    QuickSort(0, TRendererDynLights.numdlitems - 1);
 end;
 
 end.

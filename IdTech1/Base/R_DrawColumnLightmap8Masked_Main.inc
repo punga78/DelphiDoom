@@ -1,4 +1,4 @@
-  dest := @((ylookup[yl]^)[columnofs[x]]);
+  dest := @((TRendererDraw.ylookup[yl]^)[TRendererDraw.columnofs[x]]);
   pitch := SCREENWIDTH;
   for y := yl to yh do
   begin
@@ -63,7 +63,7 @@
             {$ENDIF}
             bb := bb shr FASTTABLESHIFT;
 
-            dest^ := approxcolorindexarray[rr shl (16 - FASTTABLESHIFT - FASTTABLESHIFT) + gg shl (8 - FASTTABLESHIFT) + bb];
+            dest^ := TRendererTrans8.approxcolorindexarray[rr shl (16 - FASTTABLESHIFT - FASTTABLESHIFT) + gg shl (8 - FASTTABLESHIFT) + bb];
           end;
 
         {  Slower code:

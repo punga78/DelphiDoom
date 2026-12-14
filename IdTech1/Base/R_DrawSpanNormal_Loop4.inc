@@ -39,7 +39,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        PLongWordArray(destl)[0] := precal32_ic[r1 + g1 + b1];
+        PLongWordArray(destl)[0] := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
 {$ELSE}
 {$IFDEF TRANSPARENTFLAT}
       PLongWordArray(destl)[0] := TRendererHires.R_ColorMidAverage(c, destl^);
@@ -93,7 +93,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        PLongWordArray(destl)[1] := precal32_ic[r1 + g1 + b1];
+        PLongWordArray(destl)[1] := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
 {$ELSE}
 {$IFDEF TRANSPARENTFLAT}
       PLongWordArray(destl)[1] := TRendererHires.R_ColorMidAverage(c, destl^);
@@ -147,7 +147,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        PLongWordArray(destl)[2] := precal32_ic[r1 + g1 + b1];
+        PLongWordArray(destl)[2] := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
 {$ELSE}
 {$IFDEF TRANSPARENTFLAT}
       PLongWordArray(destl)[2] := TRendererHires.R_ColorMidAverage(c, destl^);
@@ -201,7 +201,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        PLongWordArray(destl)[3] := precal32_ic[r1 + g1 + b1];
+        PLongWordArray(destl)[3] := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
 {$ELSE}
 {$IFDEF TRANSPARENTFLAT}
       PLongWordArray(destl)[3] := TRendererHires.R_ColorMidAverage(c, destl^);

@@ -119,8 +119,8 @@ begin
     TRendererColumnDrawers.dc_yl := 1;
 
   // .. and high.
-  if TRendererColumnDrawers.dc_yh = viewheight - 1 then
-    TRendererColumnDrawers.dc_yh := viewheight - 2;
+  if TRendererColumnDrawers.dc_yh = TRendererDraw.viewheight - 1 then
+    TRendererColumnDrawers.dc_yh := TRendererDraw.viewheight - 2;
 
   LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -129,7 +129,7 @@ begin
     exit;
 
   // Does not work with blocky mode.
-  LDest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   // Looks like an attempt at dithering,
   //  using the colormap #6 (of 0-31, a bit
@@ -140,7 +140,7 @@ begin
     //  a pixel that is either one column
     //  left or right of the current one.
     // Add index from colormap to index.
-    LDest[0] := colormaps[6 * 256 + LDest[sfuzzoffset[fuzzpos]]];
+    LDest[0] := TRendererData.colormaps[6 * 256 + LDest[sfuzzoffset[fuzzpos]]];
 
     // Clamp table lookup index.
     inc(fuzzpos);
@@ -168,8 +168,8 @@ begin
     TRendererColumnDrawers.dc_yl := 1;
 
   // .. and high.
-  if TRendererColumnDrawers.dc_yh = viewheight - 1 then
-    TRendererColumnDrawers.dc_yh := viewheight - 2;
+  if TRendererColumnDrawers.dc_yh = TRendererDraw.viewheight - 1 then
+    TRendererColumnDrawers.dc_yh := TRendererDraw.viewheight - 2;
 
   LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -178,7 +178,7 @@ begin
     exit;
 
   // Does not work with blocky mode.
-  LDest := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDest := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   // Looks like an attempt at dithering,
   //  using the colormap #6 (of 0-31, a bit
@@ -221,8 +221,8 @@ begin
     TRendererColumnDrawers.dc_yl := 1;
 
   // .. and high.
-  if TRendererColumnDrawers.dc_yh = viewheight - 1 then
-    TRendererColumnDrawers.dc_yh := viewheight - 2;
+  if TRendererColumnDrawers.dc_yh = TRendererDraw.viewheight - 1 then
+    TRendererColumnDrawers.dc_yh := TRendererDraw.viewheight - 2;
 
   LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -230,7 +230,7 @@ begin
   if LCount < 0 then
     exit;
 
-  LDest := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDest := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   LPitch := SCREENWIDTH32PITCH;
   for LIndex := 0 to LCount do

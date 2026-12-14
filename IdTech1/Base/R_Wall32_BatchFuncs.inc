@@ -84,7 +84,7 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
-  destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -111,7 +111,7 @@ begin
   lfactor1 := w.dc_lightlevel;
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
@@ -129,7 +129,7 @@ begin
   lfactor2 := w.dc_lightlevel;
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
@@ -147,7 +147,7 @@ begin
   lfactor3 := w.dc_lightlevel;
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
@@ -165,7 +165,7 @@ begin
   lfactor4 := w.dc_lightlevel;
   if lfactor4 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
     else
   {$ENDIF}
@@ -183,7 +183,7 @@ begin
   lfactor5 := w.dc_lightlevel;
   if lfactor5 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
     else
   {$ENDIF}
@@ -201,7 +201,7 @@ begin
   lfactor6 := w.dc_lightlevel;
   if lfactor6 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6)
     else
   {$ENDIF}
@@ -219,7 +219,7 @@ begin
   lfactor7 := w.dc_lightlevel;
   if lfactor7 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7)
     else
   {$ENDIF}
@@ -237,7 +237,7 @@ begin
   lfactor8 := w.dc_lightlevel;
   if lfactor8 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor8, bf_r8, bf_g8, bf_b8)
     else
   {$ENDIF}
@@ -381,7 +381,7 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
-  destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -408,7 +408,7 @@ begin
   lfactor1 := w.dc_lightlevel;
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
@@ -426,7 +426,7 @@ begin
   lfactor2 := w.dc_lightlevel;
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
@@ -444,7 +444,7 @@ begin
   lfactor3 := w.dc_lightlevel;
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
@@ -462,7 +462,7 @@ begin
   lfactor4 := w.dc_lightlevel;
   if lfactor4 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
     else
   {$ENDIF}
@@ -480,7 +480,7 @@ begin
   lfactor5 := w.dc_lightlevel;
   if lfactor5 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
     else
   {$ENDIF}
@@ -498,7 +498,7 @@ begin
   lfactor6 := w.dc_lightlevel;
   if lfactor6 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6)
     else
   {$ENDIF}
@@ -516,7 +516,7 @@ begin
   lfactor7 := w.dc_lightlevel;
   if lfactor7 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7)
     else
   {$ENDIF}
@@ -657,7 +657,7 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
-  destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -684,7 +684,7 @@ begin
   lfactor1 := w.dc_lightlevel;
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
@@ -702,7 +702,7 @@ begin
   lfactor2 := w.dc_lightlevel;
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
@@ -720,7 +720,7 @@ begin
   lfactor3 := w.dc_lightlevel;
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
@@ -738,7 +738,7 @@ begin
   lfactor4 := w.dc_lightlevel;
   if lfactor4 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
     else
   {$ENDIF}
@@ -756,7 +756,7 @@ begin
   lfactor5 := w.dc_lightlevel;
   if lfactor5 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
     else
   {$ENDIF}
@@ -774,7 +774,7 @@ begin
   lfactor6 := w.dc_lightlevel;
   if lfactor6 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6)
     else
   {$ENDIF}
@@ -913,7 +913,7 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
-  destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -940,7 +940,7 @@ begin
   lfactor1 := w.dc_lightlevel;
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
@@ -958,7 +958,7 @@ begin
   lfactor2 := w.dc_lightlevel;
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
@@ -976,7 +976,7 @@ begin
   lfactor3 := w.dc_lightlevel;
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
@@ -994,7 +994,7 @@ begin
   lfactor4 := w.dc_lightlevel;
   if lfactor4 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
     else
   {$ENDIF}
@@ -1012,7 +1012,7 @@ begin
   lfactor5 := w.dc_lightlevel;
   if lfactor5 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
     else
   {$ENDIF}
@@ -1149,7 +1149,7 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
-  destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -1176,7 +1176,7 @@ begin
   lfactor1 := w.dc_lightlevel;
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
@@ -1194,7 +1194,7 @@ begin
   lfactor2 := w.dc_lightlevel;
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
@@ -1212,7 +1212,7 @@ begin
   lfactor3 := w.dc_lightlevel;
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
@@ -1230,7 +1230,7 @@ begin
   lfactor4 := w.dc_lightlevel;
   if lfactor4 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
     else
   {$ENDIF}
@@ -1372,7 +1372,7 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
-  destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -1399,7 +1399,7 @@ begin
   lfactor1 := w.dc_lightlevel;
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
@@ -1417,7 +1417,7 @@ begin
   lfactor2 := w.dc_lightlevel;
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
@@ -1435,7 +1435,7 @@ begin
   lfactor3 := w.dc_lightlevel;
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
@@ -1564,7 +1564,7 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
   w := @AWalls.walls[0];
-  destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -1591,7 +1591,7 @@ begin
   lfactor1 := w.dc_lightlevel;
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
@@ -1609,7 +1609,7 @@ begin
   lfactor2 := w.dc_lightlevel;
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
@@ -1709,7 +1709,7 @@ begin
   else if w.dc_yl < 0 then
     w.dc_yl := 0;
 
-  destl := @((ylookupl[w.dc_yl]^)[columnofs[w.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[w.dc_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := w.dc_yl - centery;
 
@@ -1736,7 +1736,7 @@ begin
   lfactor1 := w.dc_lightlevel;
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
-    if LevelUseFog then
+    if TRendererData.LevelUseFog then
       TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}

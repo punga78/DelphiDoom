@@ -888,8 +888,8 @@ begin
 
   for LIndex := 0 to NUMCOLORMAPS * 256 - 1 do
   begin
-    colormaps32[LIndex] := curpal[colormaps[LIndex]];
-    fog_colormaps32[LIndex] := curpal[fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
+    TRendererData.colormaps32[LIndex] := curpal[TRendererData.colormaps[LIndex]];
+    TRendererData.fog_colormaps32[LIndex] := curpal[TRendererData.fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
   end;
 
   LTable := @hirestable[0, 0, 0];
@@ -1092,8 +1092,8 @@ begin
 
   for LIndex := 0 to NUMCOLORMAPS * 256 - 1 do
   begin
-    colormaps32[LIndex] := curpal[colormaps[LIndex]];
-    fog_colormaps32[LIndex] := curpal[fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
+    TRendererData.colormaps32[LIndex] := curpal[TRendererData.colormaps[LIndex]];
+    TRendererData.fog_colormaps32[LIndex] := curpal[TRendererData.fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
   end;
 
   LTable := @hirestable[0, 0, 0];

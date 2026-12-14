@@ -138,13 +138,13 @@ begin
     exit;
 
   // Does not work with blocky mode.
-  dest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
   for i := 0 to count do
   begin
-    dest[0] := xlatab[(dest[0] shl 8) +
+    dest[0] := TRendererDraw.xlatab[(dest[0] shl 8) +
       TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(frac shr FRACBITS) and 127]]];
 
     dest := @dest[SCREENWIDTH];
@@ -171,13 +171,13 @@ begin
     exit;
 
   // Does not work with blocky mode.
-  dest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
   for i := 0 to count do
   begin
-    dest[0] := xlatab[dest[0] +
+    dest[0] := TRendererDraw.xlatab[dest[0] +
       (TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(frac shr FRACBITS) and 127]] shl 8)];
 
     dest := @dest[SCREENWIDTH];
@@ -204,14 +204,14 @@ begin
     exit;
 
   // Does not work with blocky mode.
-  dest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
 
   for i := 0 to count do
   begin
-    dest[0] := xlatab[(dest[0] shl 8) +
-      TRendererColumnDrawers.dc_colormap[dc_translation[TRendererColumnDrawers.dc_source[(frac shr FRACBITS) and 127]]]];
+    dest[0] := TRendererDraw.xlatab[(dest[0] shl 8) +
+      TRendererColumnDrawers.dc_colormap[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(frac shr FRACBITS) and 127]]]];
 
     dest := @dest[SCREENWIDTH];
     inc(frac, fracstep);
@@ -245,7 +245,7 @@ begin
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
@@ -309,7 +309,7 @@ begin
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
@@ -373,7 +373,7 @@ begin
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
@@ -389,7 +389,7 @@ begin
   while frac < fraclimit do
   begin
     c1 := destl^;
-    c2 := TRendererColumnDrawers.dc_colormap32[dc_translation[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
 
     // Color averaging
     r1 := c1;

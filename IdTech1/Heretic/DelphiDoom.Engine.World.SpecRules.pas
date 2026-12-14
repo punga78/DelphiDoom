@@ -315,7 +315,7 @@ begin
       anims[lastanim].picnum := R_FlatNumForName(string(animdefs[i].endname));
       anims[lastanim].basepic := R_FlatNumForName(string(animdefs[i].startname));
       anims[lastanim].istexture := false;
-      anims[lastanim].numpics := flats[anims[lastanim].picnum].lump - flats[anims[lastanim].basepic].lump + 1;
+      anims[lastanim].numpics := TRendererData.flats[anims[lastanim].picnum].lump - TRendererData.flats[anims[lastanim].basepic].lump + 1;
       // JVAL
       // Create new flats as nessesary
       for j := anims[lastanim].basepic to anims[lastanim].basepic + anims[lastanim].numpics - 1 do
@@ -385,12 +385,12 @@ begin
     begin
       side := TSpecBaseRoutines.getSide(secnum, i, 0);
       if side.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
-        if textureheight[side.bottomtexture] < result then
-          result := textureheight[side.bottomtexture];
+        if TRendererData.textureheight[side.bottomtexture] < result then
+          result := TRendererData.textureheight[side.bottomtexture];
       side := TSpecBaseRoutines.getSide(secnum, i, 1);
       if side.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
-        if textureheight[side.bottomtexture] < result then
-          result := textureheight[side.bottomtexture];
+        if TRendererData.textureheight[side.bottomtexture] < result then
+          result := TRendererData.textureheight[side.bottomtexture];
     end;
 
 end;
@@ -1032,9 +1032,9 @@ begin
     begin
       pic := anim.basepic + ((TTickState.LevelTime div anim.speed + i) mod anim.numpics);
       if anim.istexture then
-        texturetranslation[i] := pic
+        TRendererData.texturetranslation[i] := pic
       else
-        flats[i].translation := pic;
+        TRendererData.flats[i].translation := pic;
     end;
   end;
 

@@ -92,7 +92,7 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  destl := @((ylookupl[TRendererSpanDrawers.ds_y]^)[columnofs[TRendererSpanDrawers.ds_x1]]);
+  destl := @((TRendererDraw.ylookupl[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
 
   count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
   if count < 0 then

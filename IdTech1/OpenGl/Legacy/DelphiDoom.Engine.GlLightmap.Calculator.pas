@@ -367,9 +367,9 @@ begin
   LBoundZ1 := LightmapToOpenGlZ(0);
   LBoundZ2 := LightmapToOpenGlZ(LIGHTMAPSIZEZ - 1);
 
-  LItem := @dlbuffer[numdlitems];
+  LItem := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
   ZeroMemory(@LLastItem, SizeOf(dlsortitem_t));
-  while NativeInt(LItem) <> NativeInt(dlbuffer) do
+  while NativeInt(LItem) <> NativeInt(TRendererDynLights.dlbuffer) do
   begin
     dec(LItem);
     if (LItem.l <> LLastItem.l) or

@@ -128,7 +128,7 @@ begin
   if not uselightboost then
     Exit;
 
-  if numdlitems = 0 then
+  if TRendererDynLights.numdlitems = 0 then
     Exit;
 
   glMatrixMode(GL_MODELVIEW);
@@ -139,9 +139,9 @@ begin
 
   FillChar(LLast, SizeOf(dlsortitem_t), 0);
   // the farthest light first; a light equal to the one just drawn (same record, same place) is skipped
-  for LIndex := numdlitems - 1 downto 0 do
+  for LIndex := TRendererDynLights.numdlitems - 1 downto 0 do
   begin
-    LItem := @dlbuffer[LIndex];
+    LItem := @TRendererDynLights.dlbuffer[LIndex];
     if (LItem.l <> LLast.l) or
        (LItem.x <> LLast.x) or
        (LItem.y <> LLast.y) or

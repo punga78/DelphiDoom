@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of the OpenGL scene - the old text of the dynamic lights  }
 {                                                                              }
@@ -103,17 +103,17 @@ procedure OldSortDlights;
     repeat
       i := l;
       j := r;
-      squaredist := dlbuffer[(l + r) shr 1].squaredist;
+      squaredist := TRendererDynLights.dlbuffer[(l + r) shr 1].squaredist;
       repeat
-        while dlbuffer[i].squaredist < squaredist do
+        while TRendererDynLights.dlbuffer[i].squaredist < squaredist do
           inc(i);
-        while dlbuffer[j].squaredist > squaredist do
+        while TRendererDynLights.dlbuffer[j].squaredist > squaredist do
           dec(j);
         if i <= j then
         begin
-          tmp := dlbuffer[i];
-          dlbuffer[i] := dlbuffer[j];
-          dlbuffer[j] := tmp;
+          tmp := TRendererDynLights.dlbuffer[i];
+          TRendererDynLights.dlbuffer[i] := TRendererDynLights.dlbuffer[j];
+          TRendererDynLights.dlbuffer[j] := tmp;
           inc(i);
           dec(j);
         end;
@@ -125,8 +125,8 @@ procedure OldSortDlights;
   end;
 
 begin
-  if numdlitems > 0 then
-    qsort(0, numdlitems - 1);
+  if TRendererDynLights.numdlitems > 0 then
+    qsort(0, TRendererDynLights.numdlitems - 1);
 end;
 
 procedure OldDrawDLights(const AInverseYaw: float);
@@ -137,7 +137,7 @@ begin
   if not uselightboost then
     exit;
 
-  if numdlitems = 0 then
+  if TRendererDynLights.numdlitems = 0 then
     exit;
 
   glMatrixMode(GL_MODELVIEW);
@@ -148,8 +148,8 @@ begin
 
   FillChar(lastitem, SizeOf(dlsortitem_t), 0);
   // Draw each light in order
-  pdls := @dlbuffer[numdlitems];
-  while NativeInt(pdls) <> NativeInt(dlbuffer) do
+  pdls := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
+  while NativeInt(pdls) <> NativeInt(TRendererDynLights.dlbuffer) do
   begin
     dec(pdls);
     if (pdls.l <> lastitem.l) or

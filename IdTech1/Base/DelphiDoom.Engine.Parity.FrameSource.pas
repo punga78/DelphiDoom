@@ -78,10 +78,10 @@ begin
   ALayout.Width := SCREENWIDTH;
   ALayout.Height := SCREENHEIGHT;
   // the view as it is on the screen, always inside it
-  ALayout.ViewX := viewwindowx;
-  ALayout.ViewY := viewwindowy;
-  ALayout.ViewWidth := scaledviewwidth;
-  ALayout.ViewHeight := viewheight;
+  ALayout.ViewX := TRendererDraw.viewwindowx;
+  ALayout.ViewY := TRendererDraw.viewwindowy;
+  ALayout.ViewWidth := TRendererDraw.scaledviewwidth;
+  ALayout.ViewHeight := TRendererDraw.viewheight;
   if (ALayout.ViewX < 0) or (ALayout.ViewY < 0) or (ALayout.ViewX + ALayout.ViewWidth > ALayout.Width) or
     (ALayout.ViewY + ALayout.ViewHeight > ALayout.Height) then
   begin

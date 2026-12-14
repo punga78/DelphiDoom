@@ -301,11 +301,11 @@ begin
       end;
       if LAnim._type = ANIM_FLAT then
       begin
-        flats[LAnim.index].translation := FrameDefs[LAnim.currentFrameDef].index; // JVAL SOS
+        TRendererData.flats[LAnim.index].translation := FrameDefs[LAnim.currentFrameDef].index; // JVAL SOS
       end
       else
       begin // Texture
-        texturetranslation[LAnim.index] := FrameDefs[LAnim.currentFrameDef].index;
+        TRendererData.texturetranslation[LAnim.index] := FrameDefs[LAnim.currentFrameDef].index;
       end;
     end;
   end;

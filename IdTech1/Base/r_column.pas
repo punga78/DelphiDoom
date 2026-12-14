@@ -123,7 +123,7 @@ begin
   if count < 0 then
     exit;
 
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  dest := @((TRendererDraw.ylookup[dc_yl]^)[TRendererDraw.columnofs[dc_x]]);
 
   frac := dc_texturemid + (dc_yl - centery) * dc_iscale;
   fracstep := 3 * dc_iscale;
@@ -178,7 +178,7 @@ begin
   if count < 0 then
     exit;
 
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  dest := @((TRendererDraw.ylookup[dc_yl]^)[TRendererDraw.columnofs[dc_x]]);
 
   frac := dc_texturemid + (dc_yl - centery) * dc_iscale;
   fracstep := 3 * dc_iscale;
@@ -235,7 +235,7 @@ begin
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  dest := @((TRendererDraw.ylookup[dc_yl]^)[TRendererDraw.columnofs[dc_x]]);
 
   // Determine scaling,
   //  which is the only mapping to be done.
@@ -365,7 +365,7 @@ begin
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((TRendererDraw.ylookupl[dc_yl]^)[TRendererDraw.columnofs[dc_x]]);
 
   fracstep := dc_iscale;
   frac := dc_texturemid + (dc_yl - centery) * fracstep;
@@ -500,7 +500,7 @@ begin
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((TRendererDraw.ylookupl[dc_yl]^)[TRendererDraw.columnofs[dc_x]]);
 
   fracstep := dc_iscale;
   frac := dc_texturemid + (dc_yl - centery) * fracstep;

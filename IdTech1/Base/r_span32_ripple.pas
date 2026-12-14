@@ -82,7 +82,7 @@ var
   bf_b: PIntegerArray;
   rpl: PIntegerArray;
 begin
-  destl := @((ylookupl[TRendererSpanDrawers.ds_y]^)[columnofs[TRendererSpanDrawers.ds_x1]]);
+  destl := @((TRendererDraw.ylookupl[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
 
   // We do not check for zero spans here?
   count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;

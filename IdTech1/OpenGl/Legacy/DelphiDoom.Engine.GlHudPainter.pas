@@ -195,13 +195,13 @@ class procedure TEngineGlHudPainter.DrawBackgroundFrame;
 var
   x1, x2, y1, y2: integer;
 begin
-  if (viewwindowx <= 0) and (viewwindowy <= 0) then
+  if (TRendererDraw.viewwindowx <= 0) and (TRendererDraw.viewwindowy <= 0) then
     Exit;
 
-  x1 := viewwindowx - 1;
-  x2 := x1 + viewwidth + 2;
-  y1 := viewwindowy - 1;
-  y2 := y1 + viewheight + 2;
+  x1 := TRendererDraw.viewwindowx - 1;
+  x2 := x1 + TRendererDraw.viewwidth + 2;
+  y1 := TRendererDraw.viewwindowy - 1;
+  y2 := y1 + TRendererDraw.viewheight + 2;
 
   glDisable(GL_TEXTURE_2D);
 
@@ -227,7 +227,7 @@ var
   light: float;
   restoreblend: boolean;
 begin
-  gltexture := TGlTextureRoutines.gld_RegisterPatch(firstspritelump + AWeaponLump, Ord(CR_DEFAULT));
+  gltexture := TGlTextureRoutines.gld_RegisterPatch(TRendererData.firstspritelump + AWeaponLump, Ord(CR_DEFAULT));
   if gltexture = nil then
     exit;
   TGlTextureRoutines.gld_BindPatch(gltexture, Ord(CR_DEFAULT));
@@ -235,10 +235,10 @@ begin
   fV1 := 0.0;
   fU2 := gltexture.width / gltexture.tex_width;
   fV2 := gltexture.height / gltexture.tex_height;
-  x1 := viewwindowx + AVisSprite.x1;
-  x2 := viewwindowx + AVisSprite.x2;
+  x1 := TRendererDraw.viewwindowx + AVisSprite.x1;
+  x2 := TRendererDraw.viewwindowx + AVisSprite.x2;
   scale := AVisSprite.scale / FRACUNIT;
-  y1 := viewwindowy + centery - round((AVisSprite.texturemid / FRACUNIT) * scale);
+  y1 := TRendererDraw.viewwindowy + centery - round((AVisSprite.texturemid / FRACUNIT) * scale);
   y2 := y1 + round(gltexture.realtexheight * scale) + 1;
   light := TGlRenderRoutines.gld_CalcLightLevel(ALightLevel);
 

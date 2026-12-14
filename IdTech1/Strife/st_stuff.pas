@@ -880,7 +880,7 @@ begin
       if st_showkeys or st_showobjective or st_showinvpop then
       begin
         st_displaypopup := true;
-        if viewheight = SCREENHEIGHT then
+        if TRendererDraw.viewheight = SCREENHEIGHT then
         begin
           TMenuRoutines.M_SizeDisplay(0);
           st_dosizedisplay := true;

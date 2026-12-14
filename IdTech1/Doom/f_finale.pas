@@ -822,7 +822,7 @@ begin
   lump := sprframe.lump[0];
   flip := sprframe.flip[0];
 
-  patch := TWadRoutines.W_CacheLumpNum(lump + firstspritelump, PU_STATIC);
+  patch := TWadRoutines.W_CacheLumpNum(lump + TRendererData.firstspritelump, PU_STATIC);
   if flip then
     TVideoRoutines.V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
   else

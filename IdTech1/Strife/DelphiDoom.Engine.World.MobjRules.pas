@@ -1177,7 +1177,7 @@ var
 begin
   ss := mobj.subsector;
   if mobj.z <= ss.sector.floorheight then
-    result := flats[ss.sector.floorpic].terraintype
+    result := TRendererData.flats[ss.sector.floorpic].terraintype
   else
     result := FLOOR_SOLID;
 end;

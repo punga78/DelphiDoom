@@ -370,13 +370,13 @@ begin
     if (dlights.Numbers[i].num1 = mo._type) or (dlights.Numbers[i].num1 = -1) then
     begin
       l := soft_dynlights.GetLight(dlights.Numbers[i].num2, TTickState.LevelTime);
-      if numdlitems >= realdlitems then
+      if TRendererDynLights.numdlitems >= TRendererDynLights.realdlitems then
       begin
-        realloc(pointer(dlbuffer), realdlitems * SizeOf(dlsortitem_t), (realdlitems + 32) * SizeOf(dlsortitem_t));
-        realdlitems := realdlitems + 32;
+        realloc(pointer(TRendererDynLights.dlbuffer), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t), (TRendererDynLights.realdlitems + 32) * SizeOf(dlsortitem_t));
+        TRendererDynLights.realdlitems := TRendererDynLights.realdlitems + 32;
       end;
 
-      psl := @dlbuffer[numdlitems];
+      psl := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
       psl.l := l;
       // Convert offset coordinates from LIGHTDEF lump
 {$IFDEF CPUX86}
@@ -395,7 +395,7 @@ begin
         psl.z := mo.z + trunc(FRACUNIT * l.y);
         psl.radius := trunc(l.radius * FRACUNIT);
         psl.mo := mo;
-        inc(numdlitems);
+        inc(TRendererDynLights.numdlitems);
       end;
     end;
 end;
@@ -498,7 +498,7 @@ begin
   x1 := TEngineFixedRoutines.FixedInt(centerxfrac + TEngineFixedRoutines.FixedMul(tx, xscale));
 
   // off the right side?
-  if x1 > viewwidth then
+  if x1 > TRendererDraw.viewwidth then
     exit;
 
   tx := tx + 2 * radius;
@@ -530,8 +530,8 @@ begin
     result.x1 := x1;
     result.startfrac := 0;
   end;
-  if x2 >= viewwidth then
-    result.x2 := viewwidth - 1
+  if x2 >= TRendererDraw.viewwidth then
+    result.x2 := TRendererDraw.viewwidth - 1
   else
     result.x2 := x2;
 
@@ -615,17 +615,17 @@ class procedure TRendererSoftLightsLocal.R_SortDlights;
     repeat
       i := l;
       j := r;
-      squaredist := dlbuffer[(l + r) shr 1].squaredist;
+      squaredist := TRendererDynLights.dlbuffer[(l + r) shr 1].squaredist;
       repeat
-        while dlbuffer[i].squaredist < squaredist do
+        while TRendererDynLights.dlbuffer[i].squaredist < squaredist do
           inc(i);
-        while dlbuffer[j].squaredist > squaredist do
+        while TRendererDynLights.dlbuffer[j].squaredist > squaredist do
           dec(j);
         if i <= j then
         begin
-          tmp := dlbuffer[i];
-          dlbuffer[i] := dlbuffer[j];
-          dlbuffer[j] := tmp;
+          tmp := TRendererDynLights.dlbuffer[i];
+          TRendererDynLights.dlbuffer[i] := TRendererDynLights.dlbuffer[j];
+          TRendererDynLights.dlbuffer[j] := tmp;
           inc(i);
           dec(j);
         end;
@@ -637,8 +637,8 @@ class procedure TRendererSoftLightsLocal.R_SortDlights;
   end;
 
 begin
-  if numdlitems > 0 then
-    qsort(0, numdlitems - 1);
+  if TRendererDynLights.numdlitems > 0 then
+    qsort(0, TRendererDynLights.numdlitems - 1);
 end;
 
 var
@@ -1575,8 +1575,8 @@ begin
     lcolumn.centery := lcolumn.dl_yl div 2 + lcolumn.dl_yh div 2;
     lcolumn.dl_texturemid := (lcolumn.centery - lcolumn.dl_yl) * lcolumn.dl_iscale;
 
-    if lcolumn.dl_yh >= viewheight then
-      lcolumn.dl_yh := viewheight - 1;
+    if lcolumn.dl_yh >= TRendererDraw.viewheight then
+      lcolumn.dl_yh := TRendererDraw.viewheight - 1;
     if lcolumn.dl_yl < 0 then
       lcolumn.dl_yl := 0;
 
@@ -1664,17 +1664,17 @@ var
 begin
   if fixedcolormapnum = INVERSECOLORMAP then
   begin
-    for i := numdlitems - 1 downto 0 do
+    for i := TRendererDynLights.numdlitems - 1 downto 0 do
     begin
-      psl := @dlbuffer[i];
+      psl := @TRendererDynLights.dlbuffer[i];
       psl.vis := R_GetVisLightProjection(psl.x, psl.y, psl.z, psl.radius * lightwidthfactor div DEFLIGHTWIDTHFACTOR, $FFFFFF, psl.mo);
     end;
   end
   else
   begin
-    for i := numdlitems - 1 downto 0 do
+    for i := TRendererDynLights.numdlitems - 1 downto 0 do
     begin
-      psl := @dlbuffer[i];
+      psl := @TRendererDynLights.dlbuffer[i];
       c := f2b(psl.l.b) + f2b(psl.l.g) shl 8 + f2b(psl.l.r) shl 16;
       psl.vis := R_GetVisLightProjection(psl.x, psl.y, psl.z, psl.radius * lightwidthfactor div DEFLIGHTWIDTHFACTOR, c, psl.mo);
     end;
@@ -1704,8 +1704,8 @@ begin
   TRendererSoftLightsLocal.R_SetUpLightEffects(pass);
   TRendererSoftLightsLocal.R_SortDlights;
   TRendererSoftLightsLocal.R_GetVisLightProjections;
-  for i := 0 to numdlitems - 1 do
-    TRendererSoftLightsLocal.R_DrawLightSingleThread(@dlbuffer[i]);
+  for i := 0 to TRendererDynLights.numdlitems - 1 do
+    TRendererSoftLightsLocal.R_DrawLightSingleThread(@TRendererDynLights.dlbuffer[i]);
 end;
 
 //==============================================================================
@@ -1728,8 +1728,8 @@ class function TRendererSoftLightsLocal._DrawLightsMultiThread_thr(p: iterator_p
 var
   i: integer;
 begin
-  for i := 0 to numdlitems - 1 do
-    R_DrawLightMultiThread(@dlbuffer[i], p.idx, p.numidxs);
+  for i := 0 to TRendererDynLights.numdlitems - 1 do
+    R_DrawLightMultiThread(@TRendererDynLights.dlbuffer[i], p.idx, p.numidxs);
   result := 0;
 end;
 

@@ -13,13 +13,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 4 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -51,7 +51,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -86,13 +86,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 5 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -126,7 +126,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -163,13 +163,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 6 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -205,7 +205,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -244,13 +244,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 7 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -288,7 +288,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -329,13 +329,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 8 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -375,7 +375,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -418,13 +418,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 9 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -466,7 +466,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -511,13 +511,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 10 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -561,7 +561,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -608,13 +608,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 11 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -660,7 +660,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -709,13 +709,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 12 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -763,7 +763,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -814,13 +814,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 13 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -870,7 +870,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -923,13 +923,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 14 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -981,7 +981,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -1036,13 +1036,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 15 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1096,7 +1096,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -1153,13 +1153,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 16 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1215,7 +1215,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -1274,13 +1274,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 17 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1338,7 +1338,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -1399,13 +1399,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 18 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1465,7 +1465,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -1528,13 +1528,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 19 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1596,7 +1596,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -1661,13 +1661,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 20 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1731,7 +1731,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -1798,13 +1798,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 21 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1870,7 +1870,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -1939,13 +1939,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 22 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -2013,7 +2013,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -2084,13 +2084,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 23 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -2160,7 +2160,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -2233,13 +2233,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 24 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -2311,7 +2311,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -2386,13 +2386,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 25 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -2466,7 +2466,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -2543,13 +2543,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 26 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -2625,7 +2625,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -2704,13 +2704,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 27 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -2788,7 +2788,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -2869,13 +2869,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 28 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -2955,7 +2955,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -3038,13 +3038,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 29 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -3126,7 +3126,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -3211,13 +3211,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 30 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -3301,7 +3301,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -3388,13 +3388,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 31 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -3480,7 +3480,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -3569,13 +3569,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 32 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -3663,7 +3663,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -3754,13 +3754,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 33 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -3850,7 +3850,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -3943,13 +3943,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 34 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -4041,7 +4041,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -4136,13 +4136,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 35 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -4236,7 +4236,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -4333,13 +4333,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 36 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -4435,7 +4435,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -4534,13 +4534,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 37 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -4638,7 +4638,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -4739,13 +4739,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 38 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -4845,7 +4845,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -4948,13 +4948,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 39 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -5056,7 +5056,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -5161,13 +5161,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 40 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -5271,7 +5271,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -5378,13 +5378,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 41 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -5490,7 +5490,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -5599,13 +5599,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 42 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -5713,7 +5713,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -5824,13 +5824,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 43 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -5940,7 +5940,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -6053,13 +6053,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 44 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -6171,7 +6171,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -6286,13 +6286,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 45 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -6406,7 +6406,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -6523,13 +6523,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 46 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -6645,7 +6645,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -6764,13 +6764,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 47 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -6888,7 +6888,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -7009,13 +7009,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 48 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -7135,7 +7135,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -7258,13 +7258,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 49 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -7386,7 +7386,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -7511,13 +7511,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 50 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -7641,7 +7641,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -7768,13 +7768,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 51 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -7900,7 +7900,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -8029,13 +8029,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 52 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -8163,7 +8163,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -8294,13 +8294,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 53 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -8430,7 +8430,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -8563,13 +8563,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 54 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -8701,7 +8701,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -8836,13 +8836,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 55 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -8976,7 +8976,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -9113,13 +9113,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 56 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -9255,7 +9255,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -9394,13 +9394,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 57 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -9538,7 +9538,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -9679,13 +9679,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 58 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -9825,7 +9825,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -9968,13 +9968,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 59 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -10116,7 +10116,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -10261,13 +10261,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 60 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -10411,7 +10411,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -10558,13 +10558,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 61 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -10710,7 +10710,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -10859,13 +10859,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 62 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -11013,7 +11013,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do
@@ -11164,13 +11164,13 @@ var
   pal: PLongWordArray;
 begin
   {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     pal := @cvideopal
   else
   {$ENDIF}
     pal := @curpal;
  
-  destl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := SCREENWIDTH32PITCH - 63 * SizeOf(LongWord);
  
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -11320,7 +11320,7 @@ begin
     r1 := c;
     g1 := c shr 8;
     b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    ldest := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
  
     cnt := ACount;
     while cnt > 0 do

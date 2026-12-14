@@ -369,13 +369,13 @@ begin
   curline := ds.curline;
   frontsector := curline.frontsector;
   backsector := curline.backsector;
-  texnum := texturetranslation[curline.sidedef.midtexture];
+  texnum := TRendererData.texturetranslation[curline.sidedef.midtexture];
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
-  use32bittexture := (videomode = vm32bit) and (integer(textures[texnum].texture32) > $1);
+  use32bittexture := (videomode = vm32bit) and (integer(TRendererData.textures[texnum].texture32) > $1);
   if use32bittexture then
   begin
-    mc2height := textures[texnum].height;
+    mc2height := TRendererData.textures[texnum].height;
 {$IFNDEF HEXEN}
     if curline.linedef.renderflags and LRF_TRANSPARENT <> 0 then
       colfunc := averagecolfunc
@@ -460,7 +460,7 @@ begin
       TRendererColumnDrawers.dc_texturemid := frontsector.floorheight
     else
       TRendererColumnDrawers.dc_texturemid := backsector.floorheight;
-    TRendererColumnDrawers.dc_texturemid := TRendererColumnDrawers.dc_texturemid + textureheight[texnum] - viewz;
+    TRendererColumnDrawers.dc_texturemid := TRendererColumnDrawers.dc_texturemid + TRendererData.textureheight[texnum] - viewz;
   end
   else
   begin
@@ -497,7 +497,7 @@ begin
 {$IFDEF HEXEN}
         if videomode = vm32bit then
         begin
-          if not forcecolormaps or LevelUseFog then
+          if not forcecolormaps or TRendererData.LevelUseFog then
 {$ELSE}
         if not forcecolormaps then
 {$ENDIF}
@@ -546,12 +546,12 @@ begin
 {$IFDEF CPUX86}
       spryscale_dbl := spryscale / FRACUNIT;
       t := centery - texturemid_dbl * spryscale_dbl;
-      if (t + (textureheight[texnum] / FRACUNIT) * spryscale_dbl < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
+      if (t + (TRendererData.textureheight[texnum] / FRACUNIT) * spryscale_dbl < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
 {$ELSE}
       // issue #40: the same t as the 32 bit FPU, which holds the product of two 16.16 numbers and the
       // difference without rounding (64 bits of mantissa): here they are exact as integers of 64 bits
       t := (Int64(centery) * 4294967296 - Int64(TRendererColumnDrawers.dc_texturemid) * spryscale) / 4294967296.0;
-      if (Round(t * 4294967296.0) + Int64(textureheight[texnum]) * spryscale < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
+      if (Round(t * 4294967296.0) + Int64(TRendererData.textureheight[texnum]) * spryscale < 0) or (t > SCREENHEIGHT * 2) or (t < -32000.0) then
 {$ENDIF}
       begin
         if ds.use_double then
@@ -721,8 +721,8 @@ begin
   if backsector = nil then
   begin
     // single sided line
-    midtexture := texturetranslation[sidedef.midtexture];
-    rw_midtextureheight := texturecolumnheight[midtexture];
+    midtexture := TRendererData.texturetranslation[sidedef.midtexture];
+    rw_midtextureheight := TRendererData.texturecolumnheight[midtexture];
     if rw_midtextureheight = 128 then
       midwallcolfunc := basewallcolfunc
     else
@@ -732,7 +732,7 @@ begin
     markceiling := true;
     if linedef.flags and ML_DONTPEGBOTTOM <> 0 then
     begin
-      vtop := frontsector.floorheight + textureheight[sidedef.midtexture];
+      vtop := frontsector.floorheight + TRendererData.textureheight[sidedef.midtexture];
       // bottom of texture at bottom
       rw_midtexturemid := vtop - viewz;
     end
@@ -741,8 +741,8 @@ begin
       // top of texture at top
       rw_midtexturemid := worldtop;
     end;
-    rw_midtexturemid := rw_midtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.midrowoffset, textureheight[midtexture]);
-    rw_midtexturemid := TEngineFixedRoutines.FixedMod(rw_midtexturemid, texturecolumnheightfrac[midtexture]);
+    rw_midtexturemid := rw_midtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.midrowoffset, TRendererData.textureheight[midtexture]);
+    rw_midtexturemid := TEngineFixedRoutines.FixedMod(rw_midtexturemid, TRendererData.texturecolumnheightfrac[midtexture]);
 
     pds.silhouette := SIL_BOTH;
     pds.sprtopclip := @screenheightarray;
@@ -871,8 +871,8 @@ begin
     if worldhigh < worldtop then
     begin
       // top texture
-      toptexture := texturetranslation[sidedef.toptexture];
-      rw_toptextureheight := texturecolumnheight[toptexture];
+      toptexture := TRendererData.texturetranslation[sidedef.toptexture];
+      rw_toptextureheight := TRendererData.texturecolumnheight[toptexture];
       if rw_toptextureheight = 128 then
         topwallcolfunc := basewallcolfunc
       else
@@ -884,7 +884,7 @@ begin
       end
       else
       begin
-        vtop := backsector.ceilingheight + textureheight[sidedef.toptexture];
+        vtop := backsector.ceilingheight + TRendererData.textureheight[sidedef.toptexture];
 
         // bottom of texture
         rw_toptexturemid := vtop - viewz;
@@ -894,8 +894,8 @@ begin
     if worldlow > worldbottom then
     begin
       // bottom texture
-      bottomtexture := texturetranslation[sidedef.bottomtexture];
-      rw_bottomtextureheight := texturecolumnheight[bottomtexture];
+      bottomtexture := TRendererData.texturetranslation[sidedef.bottomtexture];
+      rw_bottomtextureheight := TRendererData.texturecolumnheight[bottomtexture];
       if rw_bottomtextureheight = 128 then
         bottomwallcolfunc := basewallcolfunc
       else
@@ -909,10 +909,10 @@ begin
       else // top of texture at top
         rw_bottomtexturemid := worldlow;
     end;
-    rw_toptexturemid := rw_toptexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.toprowoffset, textureheight[toptexture]);
-    rw_toptexturemid := TEngineFixedRoutines.FixedMod(rw_toptexturemid, texturecolumnheightfrac[toptexture]);
-    rw_bottomtexturemid := rw_bottomtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.bottomrowoffset, textureheight[bottomtexture]);
-    rw_bottomtexturemid := TEngineFixedRoutines.FixedMod(rw_bottomtexturemid, texturecolumnheightfrac[bottomtexture]);
+    rw_toptexturemid := rw_toptexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.toprowoffset, TRendererData.textureheight[toptexture]);
+    rw_toptexturemid := TEngineFixedRoutines.FixedMod(rw_toptexturemid, TRendererData.texturecolumnheightfrac[toptexture]);
+    rw_bottomtexturemid := rw_bottomtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.bottomrowoffset, TRendererData.textureheight[bottomtexture]);
+    rw_bottomtexturemid := TEngineFixedRoutines.FixedMod(rw_bottomtexturemid, TRendererData.texturecolumnheightfrac[bottomtexture]);
 
     // JVAL: 3d Floors
     TRenderer3dFloors.R_StoreThickSideRange(pds, frontsector, backsector);
@@ -1445,8 +1445,8 @@ begin
   if backsector = nil then
   begin
     // single sided line
-    midtexture := texturetranslation[sidedef.midtexture];
-    rw_midtextureheight := texturecolumnheight[midtexture];
+    midtexture := TRendererData.texturetranslation[sidedef.midtexture];
+    rw_midtextureheight := TRendererData.texturecolumnheight[midtexture];
     if rw_midtextureheight = 128 then
       midwallcolfunc := basewallcolfunc
     else
@@ -1456,7 +1456,7 @@ begin
     markceiling := true;
     if linedef.flags and ML_DONTPEGBOTTOM <> 0 then
     begin
-      vtop := frontsector.floorheight + textureheight[sidedef.midtexture];
+      vtop := frontsector.floorheight + TRendererData.textureheight[sidedef.midtexture];
       // bottom of texture at bottom
       rw_midtexturemid := vtop - viewz;
     end
@@ -1465,8 +1465,8 @@ begin
       // top of texture at top
       rw_midtexturemid := worldtop;
     end;
-    rw_midtexturemid := rw_midtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.midrowoffset, textureheight[midtexture]);
-    rw_midtexturemid := TEngineFixedRoutines.FixedMod(rw_midtexturemid, texturecolumnheightfrac[midtexture]);
+    rw_midtexturemid := rw_midtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.midrowoffset, TRendererData.textureheight[midtexture]);
+    rw_midtexturemid := TEngineFixedRoutines.FixedMod(rw_midtexturemid, TRendererData.texturecolumnheightfrac[midtexture]);
 
     pds.silhouette := SIL_BOTH;
     pds.sprtopclip := @screenheightarray;
@@ -1595,8 +1595,8 @@ begin
     if worldhigh < worldtop then
     begin
       // top texture
-      toptexture := texturetranslation[sidedef.toptexture];
-      rw_toptextureheight := texturecolumnheight[toptexture];
+      toptexture := TRendererData.texturetranslation[sidedef.toptexture];
+      rw_toptextureheight := TRendererData.texturecolumnheight[toptexture];
       if rw_toptextureheight = 128 then
         topwallcolfunc := basewallcolfunc
       else
@@ -1608,7 +1608,7 @@ begin
       end
       else
       begin
-        vtop := backsector.ceilingheight + textureheight[sidedef.toptexture];
+        vtop := backsector.ceilingheight + TRendererData.textureheight[sidedef.toptexture];
 
         // bottom of texture
         rw_toptexturemid := vtop - viewz;
@@ -1618,8 +1618,8 @@ begin
     if worldlow > worldbottom then
     begin
       // bottom texture
-      bottomtexture := texturetranslation[sidedef.bottomtexture];
-      rw_bottomtextureheight := texturecolumnheight[bottomtexture];
+      bottomtexture := TRendererData.texturetranslation[sidedef.bottomtexture];
+      rw_bottomtextureheight := TRendererData.texturecolumnheight[bottomtexture];
       if rw_bottomtextureheight = 128 then
         bottomwallcolfunc := basewallcolfunc
       else
@@ -1633,10 +1633,10 @@ begin
       else // top of texture at top
         rw_bottomtexturemid := worldlow;
     end;
-    rw_toptexturemid := rw_toptexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.toprowoffset, textureheight[toptexture]);
-    rw_toptexturemid := TEngineFixedRoutines.FixedMod(rw_toptexturemid, texturecolumnheightfrac[toptexture]);
-    rw_bottomtexturemid := rw_bottomtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.bottomrowoffset, textureheight[bottomtexture]);
-    rw_bottomtexturemid := TEngineFixedRoutines.FixedMod(rw_bottomtexturemid, texturecolumnheightfrac[bottomtexture]);
+    rw_toptexturemid := rw_toptexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.toprowoffset, TRendererData.textureheight[toptexture]);
+    rw_toptexturemid := TEngineFixedRoutines.FixedMod(rw_toptexturemid, TRendererData.texturecolumnheightfrac[toptexture]);
+    rw_bottomtexturemid := rw_bottomtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.bottomrowoffset, TRendererData.textureheight[bottomtexture]);
+    rw_bottomtexturemid := TEngineFixedRoutines.FixedMod(rw_bottomtexturemid, TRendererData.texturecolumnheightfrac[bottomtexture]);
 
     // JVAL: 3d Floors
     TRenderer3dFloors.R_StoreThickSideRange(pds, frontsector, backsector);

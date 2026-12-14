@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of TEngineGlSceneLightSorter - the sort of the lights     }
 {                                                                              }
@@ -60,16 +60,16 @@ procedure TTestOpenGlSceneLightSorter.Setup;
 begin
   RandSeed := 249;
   FSorter := TEngineGlSceneLightSorter.Create;
-  GetMem(dlbuffer, BUFFER_CAPACITY * SizeOf(dlsortitem_t));
-  FillChar(dlbuffer^, BUFFER_CAPACITY * SizeOf(dlsortitem_t), 0);
-  numdlitems := 0;
+  GetMem(TRendererDynLights.dlbuffer, BUFFER_CAPACITY * SizeOf(dlsortitem_t));
+  FillChar(TRendererDynLights.dlbuffer^, BUFFER_CAPACITY * SizeOf(dlsortitem_t), 0);
+  TRendererDynLights.numdlitems := 0;
 end;
 
 procedure TTestOpenGlSceneLightSorter.TearDown;
 begin
-  FreeMem(dlbuffer);
-  dlbuffer := nil;
-  numdlitems := 0;
+  FreeMem(TRendererDynLights.dlbuffer);
+  TRendererDynLights.dlbuffer := nil;
+  TRendererDynLights.numdlitems := 0;
   FreeAndNil(FSorter);
 end;
 
@@ -79,14 +79,14 @@ var
 begin
   for LIndex := 0 to High(FLights) do
     FLights[LIndex].Radius := LIndex + 1;
-  numdlitems := ACount;
+  TRendererDynLights.numdlitems := ACount;
   for LIndex := 0 to ACount - 1 do
   begin
-    dlbuffer[LIndex].l := @FLights[Random(Length(FLights))];
-    dlbuffer[LIndex].squaredist := Random(ADistanceRange);
-    dlbuffer[LIndex].x := LIndex;
-    dlbuffer[LIndex].y := Random(1000);
-    dlbuffer[LIndex].z := Random(1000);
+    TRendererDynLights.dlbuffer[LIndex].l := @FLights[Random(Length(FLights))];
+    TRendererDynLights.dlbuffer[LIndex].squaredist := Random(ADistanceRange);
+    TRendererDynLights.dlbuffer[LIndex].x := LIndex;
+    TRendererDynLights.dlbuffer[LIndex].y := Random(1000);
+    TRendererDynLights.dlbuffer[LIndex].z := Random(1000);
   end;
 end;
 
@@ -101,51 +101,51 @@ begin
   SetLength(LOriginal, ACount + 1);
   SetLength(LExpected, ACount + 1);
   if ACount > 0 then
-    Move(dlbuffer^, LOriginal[0], ACount * SizeOf(dlsortitem_t));
+    Move(TRendererDynLights.dlbuffer^, LOriginal[0], ACount * SizeOf(dlsortitem_t));
   OldSortDlights;
   if ACount > 0 then
   begin
-    Move(dlbuffer^, LExpected[0], ACount * SizeOf(dlsortitem_t));
-    Move(LOriginal[0], dlbuffer^, ACount * SizeOf(dlsortitem_t));
+    Move(TRendererDynLights.dlbuffer^, LExpected[0], ACount * SizeOf(dlsortitem_t));
+    Move(LOriginal[0], TRendererDynLights.dlbuffer^, ACount * SizeOf(dlsortitem_t));
   end;
   FSorter.Sort;
   for LIndex := 0 to ACount - 1 do
   begin
-    Assert.IsTrue(LExpected[LIndex].l = dlbuffer[LIndex].l, 'light ' + IntToStr(LIndex));
-    Assert.AreEqual<Single>(LExpected[LIndex].squaredist, dlbuffer[LIndex].squaredist, 'dist ' + IntToStr(LIndex));
-    Assert.AreEqual<Single>(LExpected[LIndex].x, dlbuffer[LIndex].x, 'x ' + IntToStr(LIndex));
-    Assert.AreEqual<Single>(LExpected[LIndex].y, dlbuffer[LIndex].y, 'y ' + IntToStr(LIndex));
-    Assert.AreEqual<Single>(LExpected[LIndex].z, dlbuffer[LIndex].z, 'z ' + IntToStr(LIndex));
+    Assert.IsTrue(LExpected[LIndex].l = TRendererDynLights.dlbuffer[LIndex].l, 'light ' + IntToStr(LIndex));
+    Assert.AreEqual<Single>(LExpected[LIndex].squaredist, TRendererDynLights.dlbuffer[LIndex].squaredist, 'dist ' + IntToStr(LIndex));
+    Assert.AreEqual<Single>(LExpected[LIndex].x, TRendererDynLights.dlbuffer[LIndex].x, 'x ' + IntToStr(LIndex));
+    Assert.AreEqual<Single>(LExpected[LIndex].y, TRendererDynLights.dlbuffer[LIndex].y, 'y ' + IntToStr(LIndex));
+    Assert.AreEqual<Single>(LExpected[LIndex].z, TRendererDynLights.dlbuffer[LIndex].z, 'z ' + IntToStr(LIndex));
   end;
 end;
 
 procedure TTestOpenGlSceneLightSorter.DovrebbeNonFareNullaSeIlBufferEVuoto;
 begin
-  numdlitems := 0;
+  TRendererDynLights.numdlitems := 0;
   FSorter.Sort;
-  Assert.AreEqual(0, numdlitems);
+  Assert.AreEqual(0, TRendererDynLights.numdlitems);
 end;
 
 procedure TTestOpenGlSceneLightSorter.DovrebbeMettereLaLuceVicinaPerPrima;
 begin
-  numdlitems := 3;
-  dlbuffer[0].squaredist := 30;
-  dlbuffer[1].squaredist := 10;
-  dlbuffer[2].squaredist := 20;
+  TRendererDynLights.numdlitems := 3;
+  TRendererDynLights.dlbuffer[0].squaredist := 30;
+  TRendererDynLights.dlbuffer[1].squaredist := 10;
+  TRendererDynLights.dlbuffer[2].squaredist := 20;
   FSorter.Sort;
-  Assert.AreEqual<Single>(10, dlbuffer[0].squaredist);
-  Assert.AreEqual<Single>(20, dlbuffer[1].squaredist);
-  Assert.AreEqual<Single>(30, dlbuffer[2].squaredist);
+  Assert.AreEqual<Single>(10, TRendererDynLights.dlbuffer[0].squaredist);
+  Assert.AreEqual<Single>(20, TRendererDynLights.dlbuffer[1].squaredist);
+  Assert.AreEqual<Single>(30, TRendererDynLights.dlbuffer[2].squaredist);
 end;
 
 procedure TTestOpenGlSceneLightSorter.DovrebbeLasciareUnaSolaLuce;
 begin
-  numdlitems := 1;
-  dlbuffer[0].squaredist := 5;
-  dlbuffer[0].x := 7;
+  TRendererDynLights.numdlitems := 1;
+  TRendererDynLights.dlbuffer[0].squaredist := 5;
+  TRendererDynLights.dlbuffer[0].x := 7;
   FSorter.Sort;
-  Assert.AreEqual<Single>(5, dlbuffer[0].squaredist);
-  Assert.AreEqual<Single>(7, dlbuffer[0].x);
+  Assert.AreEqual<Single>(5, TRendererDynLights.dlbuffer[0].squaredist);
+  Assert.AreEqual<Single>(7, TRendererDynLights.dlbuffer[0].x);
 end;
 
 procedure TTestOpenGlSceneLightSorter.DovrebbeDareLoStessoOrdineDelVecchioConDistanzeTutteDiverse;

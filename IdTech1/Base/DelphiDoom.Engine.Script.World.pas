@@ -96,8 +96,8 @@ uses
 
 function FlatNameFromId(const AId: Integer): string;
 begin
-  if (AId >= 0) and (AId < numflats) then
-    Result := TWadRoutines.char8tostring(flats[AId].name)
+  if (AId >= 0) and (AId < TRendererData.numflats) then
+    Result := TWadRoutines.char8tostring(TRendererData.flats[AId].name)
   else
     Result := '';
 end;
@@ -376,7 +376,7 @@ var
   LFlat: Integer;
 begin
   LFlat := TRendererData.R_SafeFlatNumForName(AName);
-  if (LFlat >= 0) and (LFlat < numflats) then
+  if (LFlat >= 0) and (LFlat < TRendererData.numflats) then
     if APlane = splFloor then
       sectors[AIndex].floorpic := LFlat
     else

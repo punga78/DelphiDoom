@@ -203,7 +203,7 @@ uses
 //==============================================================================
 class procedure TRendererColorColumns.R_PutPixel8(const AX, AY: integer);
 begin
-  PByte(@((ylookup[AY]^)[columnofs[AX]]))^ := TRendererColumnDrawers.dc_colormap[dc_color];
+  PByte(@((TRendererDraw.ylookup[AY]^)[TRendererDraw.columnofs[AX]]))^ := TRendererColumnDrawers.dc_colormap[dc_color];
 end;
 
 //==============================================================================
@@ -221,7 +221,7 @@ var
   LBf_b: PIntegerArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     LPal := @cvideopal
   else
 {$ENDIF}
@@ -231,7 +231,7 @@ begin
   begin
     TRendererPrecalc.R_GetPrecalc32Tables(TRendererColumnDrawers.dc_lightlevel, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     LC := LPal[dc_color];
-    PLongWord(@((ylookup[AY]^)[columnofs[AX]]))^ := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
+    PLongWord(@((TRendererDraw.ylookup[AY]^)[TRendererDraw.columnofs[AX]]))^ := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
   end
   else
   begin
@@ -239,7 +239,7 @@ begin
     LR1 := LC;
     LG1 := LC shr 8;
     LB1 := LC shr 16;
-    PLongWord(@((ylookup[AY]^)[columnofs[AX]]))^ := precal32_ic[LR1 + LG1 + LB1];
+    PLongWord(@((TRendererDraw.ylookup[AY]^)[TRendererDraw.columnofs[AX]]))^ := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
   end;
 end;
 
@@ -260,7 +260,7 @@ begin
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  LDest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   LBdest := TRendererColumnDrawers.dc_colormap[dc_color];
 
@@ -272,47 +272,47 @@ begin
       end;
     2:
       begin
-        PWord(LDest)^ := precal8_toword[LBdest];
+        PWord(LDest)^ := TRendererPrecalc.precal8_toword[LBdest];
         exit;
       end;
     3:
       begin
         LDest^ := LBdest;
         inc(LDest);
-        PWord(LDest)^ := precal8_toword[LBdest];
+        PWord(LDest)^ := TRendererPrecalc.precal8_toword[LBdest];
         exit;
       end;
     4:
       begin
-        PLongWord(LDest)^ := precal8_tolong[LBdest];
+        PLongWord(LDest)^ := TRendererPrecalc.precal8_tolong[LBdest];
         exit;
       end;
     5:
       begin
         LDest^ := LBdest;
         inc(LDest);
-        PLongWord(LDest)^ := precal8_tolong[LBdest];
+        PLongWord(LDest)^ := TRendererPrecalc.precal8_tolong[LBdest];
         exit;
       end;
     6:
       begin
-        PWord(LDest)^ := precal8_toword[LBdest];
+        PWord(LDest)^ := TRendererPrecalc.precal8_toword[LBdest];
         inc(LDest, 2);
-        PLongWord(LDest)^ := precal8_tolong[LBdest];
+        PLongWord(LDest)^ := TRendererPrecalc.precal8_tolong[LBdest];
         exit;
       end;
     7:
       begin
         LDest^ := LBdest;
         inc(LDest);
-        PWord(LDest)^ := precal8_toword[LBdest];
+        PWord(LDest)^ := TRendererPrecalc.precal8_toword[LBdest];
         inc(LDest, 2);
-        PLongWord(LDest)^ := precal8_tolong[LBdest];
+        PLongWord(LDest)^ := TRendererPrecalc.precal8_tolong[LBdest];
         exit;
       end;
     8:
       begin
-        LLdest := precal8_tolong[LBdest];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
         PLongWord(LDest)^ := LLdest;
         inc(LDest, 4);
         PLongWord(LDest)^ := LLdest;
@@ -320,7 +320,7 @@ begin
       end;
   end;
 
-  LLdest := precal8_tolong[LBdest];
+  LLdest := TRendererPrecalc.precal8_tolong[LBdest];
 
   if TRendererBatchColumnDrawers.num_batch_columns > 4 then
   begin
@@ -388,7 +388,7 @@ begin
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  LDest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   LBdest := TRendererColumnDrawers.dc_colormap[dc_color];
 
@@ -402,7 +402,7 @@ begin
       end;
     2:
       begin
-        LWdest := precal8_toword[LBdest];
+        LWdest := TRendererPrecalc.precal8_toword[LBdest];
         PWord(LDest)^ := LWdest;
         inc(LDest, SCREENWIDTH);
         PWord(LDest)^ := LWdest;
@@ -410,7 +410,7 @@ begin
       end;
     3:
       begin
-        LWdest := precal8_toword[LBdest];
+        LWdest := TRendererPrecalc.precal8_toword[LBdest];
         LDest^ := LBdest;
         inc(LDest);
         PWord(LDest)^ := LWdest;
@@ -422,7 +422,7 @@ begin
       end;
     4:
       begin
-        LLdest := precal8_tolong[LBdest];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
         PLongWord(LDest)^ := LLdest;
         inc(LDest, SCREENWIDTH);
         PLongWord(LDest)^ := LLdest;
@@ -430,7 +430,7 @@ begin
       end;
   end;
 
-  LLdest := precal8_tolong[LBdest];
+  LLdest := TRendererPrecalc.precal8_tolong[LBdest];
 
   LSwidth := SCREENWIDTH - TRendererBatchColumnDrawers.num_batch_columns;
 
@@ -553,7 +553,7 @@ begin
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  LDest := @((ylookup[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   LBdest := TRendererColumnDrawers.dc_colormap[dc_color];
 
@@ -585,7 +585,7 @@ begin
     2:
       begin
         LSwidth := SCREENWIDTH;
-        LWdest := precal8_toword[LBdest];
+        LWdest := TRendererPrecalc.precal8_toword[LBdest];
         while LCount >= 4 do
         begin
           PWord(LDest)^ := LWdest;
@@ -609,7 +609,7 @@ begin
     3:
       begin
         LSwidth := SCREENWIDTH - 1;
-        LWdest := precal8_toword[LBdest];
+        LWdest := TRendererPrecalc.precal8_toword[LBdest];
         while LCount >= 4 do
         begin
           LDest^ := LBdest;
@@ -642,7 +642,7 @@ begin
       end;
     4:
       begin
-        LLdest := precal8_tolong[LBdest];
+        LLdest := TRendererPrecalc.precal8_tolong[LBdest];
         LSwidth := SCREENWIDTH;
         while LCount >= 4 do
         begin
@@ -666,7 +666,7 @@ begin
       end;
   end;
 
-  LLdest := precal8_tolong[LBdest];
+  LLdest := TRendererPrecalc.precal8_tolong[LBdest];
   LSwidth := SCREENWIDTH - TRendererBatchColumnDrawers.num_batch_columns;
 
   if TRendererBatchColumnDrawers.num_batch_columns > 4 then
@@ -1053,13 +1053,13 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     LPal := @cvideopal
   else
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1082,7 +1082,7 @@ begin
     LR1 := LC;
     LG1 := LC shr 8;
     LB1 := LC shr 16;
-    LLdest := precal32_ic[LR1 + LG1 + LB1];
+    LLdest := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
 
     LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
@@ -1114,13 +1114,13 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     LPal := @cvideopal
   else
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(LongWord);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1152,7 +1152,7 @@ begin
     LR1 := LC;
     LG1 := LC shr 8;
     LB1 := LC shr 16;
-    LLdest := precal32_ic[LR1 + LG1 + LB1];
+    LLdest := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
 
     LCnt := TRendererBatchColumnDrawers.num_batch_columns;
     while LCnt > 0 do
@@ -1192,13 +1192,13 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     LPal := @cvideopal
   else
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH;
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1222,7 +1222,7 @@ begin
     LR1 := LC;
     LG1 := LC shr 8;
     LB1 := LC shr 16;
-    LLdest := precal32_ic[LR1 + LG1 + LB1];
+    LLdest := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
 
     LCnt := ACount;
     while LCnt > 0 do
@@ -1254,13 +1254,13 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     LPal := @cvideopal
   else
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH - SizeOf(LongWord);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1286,7 +1286,7 @@ begin
     LR1 := LC;
     LG1 := LC shr 8;
     LB1 := LC shr 16;
-    LLdest := precal32_ic[LR1 + LG1 + LB1];
+    LLdest := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
 
     LCnt := ACount;
     while LCnt > 0 do
@@ -1320,13 +1320,13 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     LPal := @cvideopal
   else
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1354,7 +1354,7 @@ begin
     LR1 := LC;
     LG1 := LC shr 8;
     LB1 := LC shr 16;
-    LLdest := precal32_ic[LR1 + LG1 + LB1];
+    LLdest := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
 
     LCnt := ACount;
     while LCnt > 0 do
@@ -1390,13 +1390,13 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     LPal := @cvideopal
   else
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1426,7 +1426,7 @@ begin
     LR1 := LC;
     LG1 := LC shr 8;
     LB1 := LC shr 16;
-    LLdest := precal32_ic[LR1 + LG1 + LB1];
+    LLdest := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
 
     LCnt := ACount;
     while LCnt > 0 do
@@ -1479,13 +1479,13 @@ var
   LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     LPal := @cvideopal
   else
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   LSwidth := SCREENWIDTH32PITCH;
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1509,7 +1509,7 @@ begin
     LR1 := LC;
     LG1 := LC shr 8;
     LB1 := LC shr 16;
-    LLdest := precal32_ic[LR1 + LG1 + LB1];
+    LLdest := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
 
     LCnt := ACount;
     while LCnt > 0 do
@@ -1572,13 +1572,13 @@ begin
 {$ENDIF}
 
 {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
     LPal := @cvideopal
   else
 {$ENDIF}
     LPal := @curpal;
 
-  LDestl := @((ylookupl[TRendererColumnDrawers.dc_yl]^)[columnofs[TRendererColumnDrawers.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   LSwidth := SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(LongWord);
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -1677,7 +1677,7 @@ begin
     LR1 := LC;
     LG1 := LC shr 8;
     LB1 := LC shr 16;
-    LLdest := precal32_ic[LR1 + LG1 + LB1];
+    LLdest := TRendererPrecalc.precal32_ic[LR1 + LG1 + LB1];
 
     while LCount >= 8 do
     begin

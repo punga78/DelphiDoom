@@ -4931,13 +4931,13 @@ begin
 // Create the ds_slices ranges
   for i := 0 to NUM_DRAWSEGS_SLICES - 1 do
     sds_p[i] := 0;
-  ds_range := viewwidth div NUM_DRAWSEGS_SLICES;
+  ds_range := TRendererDraw.viewwidth div NUM_DRAWSEGS_SLICES;
   ds_slices[0].start := 0;
   for i := 1 to NUM_DRAWSEGS_SLICES - 1 do
     ds_slices[i].start := ds_range * i;
   for i := 0 to NUM_DRAWSEGS_SLICES - 2 do
     ds_slices[i].finish := ds_slices[i + 1].start - 1;
-  ds_slices[NUM_DRAWSEGS_SLICES - 1].finish := viewwidth;
+  ds_slices[NUM_DRAWSEGS_SLICES - 1].finish := TRendererDraw.viewwidth;
 
 // Create the ds2_slices & ds3_slices ranges
   if ds_p > MANY_DRAWSEGS then
@@ -4945,23 +4945,23 @@ begin
     //ds2_slices
     for i := 0 to NUM_DRAWSEGS_SLICES2 - 1 do
       s2ds_p[i] := 0;
-    ds2_range := viewwidth div NUM_DRAWSEGS_SLICES2;
+    ds2_range := TRendererDraw.viewwidth div NUM_DRAWSEGS_SLICES2;
     ds2_slices[0].start := 0;
     for i := 1 to NUM_DRAWSEGS_SLICES2 - 1 do
       ds2_slices[i].start := ds2_range * i;
     for i := 0 to NUM_DRAWSEGS_SLICES2 - 2 do
       ds2_slices[i].finish := ds2_slices[i + 1].start - 1;
-    ds2_slices[NUM_DRAWSEGS_SLICES2 - 1].finish := viewwidth;
+    ds2_slices[NUM_DRAWSEGS_SLICES2 - 1].finish := TRendererDraw.viewwidth;
     //ds3_slices
     for i := 0 to NUM_DRAWSEGS_SLICES3 - 1 do
       s3ds_p[i] := 0;
-    ds3_range := viewwidth div (NUM_DRAWSEGS_SLICES3 div 2);
+    ds3_range := TRendererDraw.viewwidth div (NUM_DRAWSEGS_SLICES3 div 2);
     ds3_slices[0].start := 0;
     for i := 1 to NUM_DRAWSEGS_SLICES3 - 1 do
       ds3_slices[i].start := (ds3_range div 2) * i;
     for i := 0 to NUM_DRAWSEGS_SLICES3 - 2 do
       ds3_slices[i].finish := ds3_slices[i].start + ds3_range;
-    ds3_slices[NUM_DRAWSEGS_SLICES3 - 1].finish := viewwidth;
+    ds3_slices[NUM_DRAWSEGS_SLICES3 - 1].finish := TRendererDraw.viewwidth;
   end
   else
   begin

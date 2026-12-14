@@ -71,14 +71,14 @@ class function TEngineGlSceneLightMarker.NewItem: Pdlsortitem_t;
 var
   LOldCount: Integer;
 begin
-  if numdlitems >= realdlitems then
+  if TRendererDynLights.numdlitems >= TRendererDynLights.realdlitems then
   begin
-    LOldCount := realdlitems;
-    realdlitems := numdlitems + 32;
-    realloc(pointer(dlbuffer), LOldCount * SizeOf(dlsortitem_t), realdlitems * SizeOf(dlsortitem_t));
+    LOldCount := TRendererDynLights.realdlitems;
+    TRendererDynLights.realdlitems := TRendererDynLights.numdlitems + 32;
+    realloc(pointer(TRendererDynLights.dlbuffer), LOldCount * SizeOf(dlsortitem_t), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t));
   end;
 
-  Result := @dlbuffer[numdlitems];
+  Result := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
 end;
 
 procedure TEngineGlSceneLightMarker.MarkShadow(const ASprite: PGLSprite);
@@ -100,7 +100,7 @@ begin
   LItem.x := ASprite.x;
   LItem.y := ASprite.mo.floorz / MAP_SCALE;
   LItem.z := ASprite.z;
-  inc(numdlitems);
+  inc(TRendererDynLights.numdlitems);
 end;
 
 procedure TEngineGlSceneLightMarker.MarkLights(const ASprite: PGLSprite);
@@ -131,7 +131,7 @@ begin
       LItem.x := ASprite.x + LLight.x;
       LItem.y := ASprite.y + LLight.y;
       LItem.z := ASprite.z + LLight.z;
-      inc(numdlitems);
+      inc(TRendererDynLights.numdlitems);
     end;
 end;
 

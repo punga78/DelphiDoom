@@ -62,10 +62,6 @@ type
   end;
   Pzbuffer_t = ^zbuffer_t;
 
-var
-  Zspans: array[0..MAXHEIGHT] of zbuffer_t;
-  Zcolumns: array[0..MAXWIDTH] of zbuffer_t;
-
 //==============================================================================
 //
 // R_StartZBuffer
@@ -81,6 +77,10 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererZBuffer = class sealed
+  public
+    class var
+      Zspans: array[0..MAXHEIGHT] of zbuffer_t;
+      Zcolumns: array[0..MAXWIDTH] of zbuffer_t;
   public
     //==============================================================================
     //
@@ -171,7 +171,6 @@ type
     class procedure R_CreateZColumnCache(const dbmin: LongWord; const x: integer; const yl, yh: integer; const cache: Pzbuffercolumncache_t); static;
   end;
 
-
 implementation
 
 uses
@@ -231,12 +230,12 @@ var
   item: Pzbufferitem_t;
 begin
 {$IFDEF DEBUG}
-  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_y, 0, viewheight - 1) then
-    I_Warning('R_DrawSpanToZBuffer(): ds_y=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_y, viewheight]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_x1, 0, viewwidth - 1) then
-    I_Warning('R_DrawSpanToZBuffer(): ds_x1=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_x1, viewwidth]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_x2, 0, viewwidth - 1) then
-    I_Warning('R_DrawSpanToZBuffer(): ds_x2=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_x2, viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_y, 0, TRendererDraw.viewheight - 1) then
+    I_Warning('R_DrawSpanToZBuffer(): ds_y=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_y, TRendererDraw.viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_x1, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawSpanToZBuffer(): ds_x1=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_x1, TRendererDraw.viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_x2, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawSpanToZBuffer(): ds_x2=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_x2, TRendererDraw.viewwidth]);
   if TRendererSpanDrawers.ds_x2 < TRendererSpanDrawers.ds_x1 then
     I_Warning('R_DrawSpanToZBuffer(): ds_x2=%d < ds_x1=%d'#13#10, [TRendererSpanDrawers.ds_x2, TRendererSpanDrawers.ds_x1]);
 {$ENDIF}
@@ -272,12 +271,12 @@ var
   ddy: integer;
 begin
 {$IFDEF DEBUG}
-  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_y, 0, viewheight - 1) then
-    I_Warning('R_DrawSlopeToZBuffer(): ds_y=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_y, viewheight]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_x1, 0, viewwidth - 1) then
-    I_Warning('R_DrawSlopeToZBuffer(): ds_x1=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_x1, viewwidth]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_x2, 0, viewwidth - 1) then
-    I_Warning('R_DrawSlopeToZBuffer(): ds_x2=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_x2, viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_y, 0, TRendererDraw.viewheight - 1) then
+    I_Warning('R_DrawSlopeToZBuffer(): ds_y=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_y, TRendererDraw.viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_x1, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawSlopeToZBuffer(): ds_x1=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_x1, TRendererDraw.viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererSpanDrawers.ds_x2, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawSlopeToZBuffer(): ds_x2=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererSpanDrawers.ds_x2, TRendererDraw.viewwidth]);
   if TRendererSpanDrawers.ds_x2 < TRendererSpanDrawers.ds_x1 then
     I_Warning('R_DrawSlopeToZBuffer(): ds_x2=%d < ds_x1=%d'#13#10, [TRendererSpanDrawers.ds_x2, TRendererSpanDrawers.ds_x1]);
 {$ENDIF}
@@ -316,12 +315,12 @@ var
   item: Pzbufferitem_t;
 begin
 {$IFDEF DEBUG}
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, viewwidth - 1) then
-    I_Warning('R_DrawColumnToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_x, viewwidth]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yl, 0, viewheight - 1) then
-    I_Warning('R_DrawColumnToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yl, viewheight]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yh, 0, viewwidth - 1) then
-    I_Warning('R_DrawColumnToZBuffer(): ds_yh=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yh, viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawColumnToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_x, TRendererDraw.viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yl, 0, TRendererDraw.viewheight - 1) then
+    I_Warning('R_DrawColumnToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yl, TRendererDraw.viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yh, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawColumnToZBuffer(): ds_yh=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yh, TRendererDraw.viewheight]);
   if TRendererColumnDrawers.dc_yh < TRendererColumnDrawers.dc_yl then
     I_Warning('R_DrawColumnToZBuffer(): dc_yh=%d < dc_yl=%d'#13#10, [TRendererColumnDrawers.dc_yh, TRendererColumnDrawers.dc_yl]);
 {$ENDIF}
@@ -351,12 +350,12 @@ var
   item: Pzbufferitem_t;
 begin
 {$IFDEF DEBUG}
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, viewwidth - 1) then
-    I_Warning('R_DrawMaskedColumnToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_x, viewwidth]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yl, 0, viewheight - 1) then
-    I_Warning('R_DrawMaskedColumnToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yl, viewheight]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yh, 0, viewwidth - 1) then
-    I_Warning('R_DrawMaskedColumnToZBuffer(): ds_yh=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yh, viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawMaskedColumnToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_x, TRendererDraw.viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yl, 0, TRendererDraw.viewheight - 1) then
+    I_Warning('R_DrawMaskedColumnToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yl, TRendererDraw.viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yh, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawMaskedColumnToZBuffer(): ds_yh=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yh, TRendererDraw.viewheight]);
   if TRendererColumnDrawers.dc_yh < TRendererColumnDrawers.dc_yl then
     I_Warning('R_DrawMaskedColumnToZBuffer(): dc_yh=%d < dc_yl=%d'#13#10, [TRendererColumnDrawers.dc_yh, TRendererColumnDrawers.dc_yl]);
 {$ENDIF}
@@ -383,12 +382,12 @@ var
   i: integer;
 begin
 {$IFDEF DEBUG}
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, viewwidth - 1) then
-    I_Warning('R_DrawBatchMaskedColumnToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_x, viewwidth]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yl, 0, viewheight - 1) then
-    I_Warning('R_DrawBatchMaskedColumnToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yl, viewheight]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yh, 0, viewwidth - 1) then
-    I_Warning('R_DrawBatchMaskedColumnToZBuffer(): ds_yh=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yh, viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawBatchMaskedColumnToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_x, TRendererDraw.viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yl, 0, TRendererDraw.viewheight - 1) then
+    I_Warning('R_DrawBatchMaskedColumnToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yl, TRendererDraw.viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yh, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawBatchMaskedColumnToZBuffer(): ds_yh=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yh, TRendererDraw.viewheight]);
   if TRendererColumnDrawers.dc_yh < TRendererColumnDrawers.dc_yl then
     I_Warning('R_DrawBatchMaskedColumnToZBuffer(): dc_yh=%d < dc_yl=%d'#13#10, [TRendererColumnDrawers.dc_yh, TRendererColumnDrawers.dc_yl]);
 {$ENDIF}
@@ -417,10 +416,10 @@ var
   item: Pzbufferitem_t;
 begin
 {$IFDEF DEBUG}
-  if not TDelphiRoutines.IsIntegerInRange(x, 0, viewwidth - 1) then
-    I_Warning('R_DrawVoxelPixelToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [x, viewwidth]);
-  if not TDelphiRoutines.IsIntegerInRange(y, 0, viewheight - 1) then
-    I_Warning('R_DrawVoxelPixelToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [y, viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(x, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawVoxelPixelToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [x, TRendererDraw.viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(y, 0, TRendererDraw.viewheight - 1) then
+    I_Warning('R_DrawVoxelPixelToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [y, TRendererDraw.viewheight]);
 {$ENDIF}
 
   item := TRendererZBufferLocal.R_NewZBufferItem(@Zcolumns[x]);
@@ -445,12 +444,12 @@ var
   item: Pzbufferitem_t;
 begin
 {$IFDEF DEBUG}
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, viewwidth - 1) then
-    I_Warning('R_DrawVoxelColumnToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_x, viewwidth]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yl, 0, viewheight - 1) then
-    I_Warning('R_DrawVoxelColumnToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yl, viewheight]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yh, 0, viewwidth - 1) then
-    I_Warning('R_DrawVoxelColumnToZBuffer(): ds_yh=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yh, viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawVoxelColumnToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_x, TRendererDraw.viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yl, 0, TRendererDraw.viewheight - 1) then
+    I_Warning('R_DrawVoxelColumnToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yl, TRendererDraw.viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yh, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawVoxelColumnToZBuffer(): ds_yh=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yh, TRendererDraw.viewheight]);
   if TRendererColumnDrawers.dc_yh < TRendererColumnDrawers.dc_yl then
     I_Warning('R_DrawVoxelColumnToZBuffer(): dc_yh=%d < dc_yl=%d'#13#10, [TRendererColumnDrawers.dc_yh, TRendererColumnDrawers.dc_yl]);
 {$ENDIF}
@@ -496,12 +495,12 @@ var
   merged: boolean;
 begin
 {$IFDEF DEBUG}
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, viewwidth - 1) then
-    I_Warning('R_DrawBatchVoxelColumnToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_x, viewwidth]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yl, 0, viewheight - 1) then
-    I_Warning('R_DrawBatchVoxelColumnToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yl, viewheight]);
-  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yh, 0, viewwidth - 1) then
-    I_Warning('R_DrawBatchVoxelColumnToZBuffer(): ds_yh=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yh, viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_x, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawBatchVoxelColumnToZBuffer(): ds_x=%d not in range [0..viewwidth(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_x, TRendererDraw.viewwidth]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yl, 0, TRendererDraw.viewheight - 1) then
+    I_Warning('R_DrawBatchVoxelColumnToZBuffer(): ds_yl=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yl, TRendererDraw.viewheight]);
+  if not TDelphiRoutines.IsIntegerInRange(TRendererColumnDrawers.dc_yh, 0, TRendererDraw.viewwidth - 1) then
+    I_Warning('R_DrawBatchVoxelColumnToZBuffer(): ds_yh=%d not in range [0..viewheight(=%d) - 1]'#13#10, [TRendererColumnDrawers.dc_yh, TRendererDraw.viewheight]);
   if TRendererColumnDrawers.dc_yh < TRendererColumnDrawers.dc_yl then
     I_Warning('R_DrawBatchVoxelColumnToZBuffer(): dc_yh=%d < dc_yl=%d'#13#10, [TRendererColumnDrawers.dc_yh, TRendererColumnDrawers.dc_yl]);
 {$ENDIF}
@@ -767,9 +766,9 @@ class procedure TRendererZBuffer.R_ClearZBuffer;
 var
   i: integer;
 begin
-  for i := 0 to viewwidth do
+  for i := 0 to TRendererDraw.viewwidth do
     Zcolumns[i].numitems := 0;
-  for i := 0 to viewheight do
+  for i := 0 to TRendererDraw.viewheight do
     Zspans[i].numitems := 0;
 end;
 
@@ -821,4 +820,3 @@ begin
 end;
 
 end.
-

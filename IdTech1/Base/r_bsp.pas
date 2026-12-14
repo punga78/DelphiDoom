@@ -584,7 +584,7 @@ begin
   newend.first := -$7fffffff;
   newend.last := -1;
   inc(newend);
-  newend.first := viewwidth;
+  newend.first := TRendererDraw.viewwidth;
   newend.last := $7fffffff;
   inc(newend);
   TDelphiRoutines.ZeroMemory(@solidcol, SCREENWIDTH);
@@ -805,7 +805,7 @@ begin
   else
   begin
     if line.frontsector = line.backsector then
-      if texturetranslation[line.sidedef.midtexture] = NO_TEXTURE then
+      if TRendererData.texturetranslation[line.sidedef.midtexture] = NO_TEXTURE then
         exit; //e6y: nothing to do here!
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
     if R_CheckClip(line) then

@@ -334,7 +334,7 @@ class function TEngineGlSceneWallCollector.SkyTexture(const AWall: PGLWall): Int
 begin
   Result := r_sky.skytexture;
   if AWall.glseg.frontsector.sky and PL_SKYFLAT <> 0 then
-    Result := texturetranslation[sides[lines[r_bsp.frontsector.sky and not PL_SKYFLAT].sidenum[0]].toptexture];
+    Result := TRendererData.texturetranslation[sides[lines[r_bsp.frontsector.sky and not PL_SKYFLAT].sidenum[0]].toptexture];
 end;
 {$ENDIF}
 
@@ -433,7 +433,7 @@ begin
   else
     Exit;
 
-  LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[LTextureId], true);
+  LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[LTextureId], true);
   if LTexture <> nil then
   begin
     LWall.gltexture := LTexture;
@@ -543,7 +543,7 @@ begin
     LWall.glseg.z2 :=  ASeg.v2.y / MAP_SCALE;
     LWall.ytop := ASector.ceilingheight / MAP_SCALE;
     LWall.ybottom := ASector.floorheight / MAP_SCALE;
-    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.midtexture], true);
     if LTexture <> nil then
     begin
       LWall.gltexture := LTexture;
@@ -572,7 +572,7 @@ begin
       SetSky(@LWall);
       Append(@LWall);
     end;
-    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.midtexture], true);
     if (LTexture <> nil) and (LFrontSector.ceilingheight > LFrontSector.floorheight) then
     begin
       LWall.gltexture := LTexture;
@@ -601,7 +601,7 @@ begin
       SetSky(@LWall);
       Append(@LWall);
     end;
-    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.toptexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.toptexture], true);
     if LTexture <> nil then
     begin
       LWall.gltexture := LTexture;
@@ -641,7 +641,7 @@ begin
       end
       else
       begin
-        if texturetranslation[ASeg.sidedef.toptexture] <> NO_TEXTURE then
+        if TRendererData.texturetranslation[ASeg.sidedef.toptexture] <> NO_TEXTURE then
         begin
           // e6y
           // It corrects some problem with sky, but I do not remember which one
@@ -670,7 +670,7 @@ begin
     begin
       if not ((LFrontSector.ceilingpic = skyflatnum) and (LBackSector.ceilingpic = skyflatnum)) then
       begin
-        LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.toptexture], true);
+        LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.toptexture], true);
         if LTexture <> nil then
         begin
           LWall.gltexture := LTexture;
@@ -699,7 +699,7 @@ begin
     end;
 
     // midtexture
-    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.midtexture], true);
     if LTexture <> nil then
     begin
       LWall.gltexture := LTexture;
@@ -764,7 +764,7 @@ bottomtexture:
       end
       else
       begin
-        if texturetranslation[ASeg.sidedef.bottomtexture] <> NO_TEXTURE then
+        if TRendererData.texturetranslation[ASeg.sidedef.bottomtexture] <> NO_TEXTURE then
         begin
           LWall.ytop := LFrontSector.floorheight / MAP_SCALE;
           SetSky(@LWall);
@@ -786,7 +786,7 @@ bottomtexture:
     begin
       if (LFrontSector.floorpic <> skyflatnum) and // JVAL 21/5/2011
          (LBackSector.floorheight > LFrontSector.floorheight) and
-         (texturetranslation[ASeg.sidedef.bottomtexture] = NO_TEXTURE) then
+         (TRendererData.texturetranslation[ASeg.sidedef.bottomtexture] = NO_TEXTURE) then
       begin
         LWall.ytop := LCeilingHeight / MAP_SCALE + SMALL_DELTA;
         LWall.ybottom := LFloorHeight / MAP_SCALE - SMALL_DELTA;
@@ -804,7 +804,7 @@ bottomtexture:
       end
       else
       begin
-        LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.bottomtexture], true);
+        LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.bottomtexture], true);
         if LTexture <> nil then
         begin
           LWall.gltexture := LTexture;

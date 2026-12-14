@@ -1,8 +1,8 @@
       LY := LF3d_ylookup[LI];
-      LIdx := viewwindowx + (LY + viewwindowy) * SCREENWIDTH + AStart;
+      LIdx := TRendererDraw.viewwindowx + (LY + TRendererDraw.viewwindowy) * SCREENWIDTH + AStart;
       LSrc := @screens[SCN_FG][LIdx];
       TDelphiRoutines.memcpy(ABuffer, LSrc, LRange);
-      LIdx := viewwindowx + (LI + viewwindowy) * SCREENWIDTH + AStart;
+      LIdx := TRendererDraw.viewwindowx + (LI + TRendererDraw.viewwindowy) * SCREENWIDTH + AStart;
       LDest := @screens[SCN_FG][LIdx];
       LFracstep := LF3d.fracstep[LY];
       LFrac := LF3d.left[LY] * FRACUNIT + AStart * (LFracstep - FRACUNIT);

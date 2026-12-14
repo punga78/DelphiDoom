@@ -48,8 +48,6 @@ const
 
 var
   lightboostfactor: LongWord = 128;
-  lighboostlookup: array[0..LIGHTBOOSTSIZE - 1] of lpost_t;
-  lightboost: PLongWordArray = nil;
   uselightboost: boolean;
   uselightboostgodmode: boolean;
 
@@ -82,6 +80,15 @@ type
     class procedure R_CmdLightBoostFactor(const AParm1: string = ''); static;
   end;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererLightsState = class sealed
+  public
+    class var
+      lighboostlookup: array[0..LIGHTBOOSTSIZE - 1] of lpost_t;
+      lightboost: PLongWordArray;
+  end;
+
 implementation
 
 {$IFDEF OPENGL}
@@ -110,32 +117,32 @@ var
   LDist: double;
   LC: LongWord;
 begin
-  if not Assigned(lightboost) then
-    lightboost := PLongWordArray(malloc(LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord)));
+  if not Assigned(TRendererLightsState.lightboost) then
+    TRendererLightsState.lightboost := PLongWordArray(malloc(LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord)));
   for LI := 0 to LIGHTBOOSTSIZE - 1 do
   begin
-    lighboostlookup[LI].topdelta := MAXINT;
-    lighboostlookup[LI].length := 0;
+    TRendererLightsState.lighboostlookup[LI].topdelta := MAXINT;
+    TRendererLightsState.lighboostlookup[LI].length := 0;
     for LJ := 0 to LIGHTBOOSTSIZE - 1 do
     begin
       LDist := sqrt(sqr(LI - (LIGHTBOOSTSIZE shr 1)) + sqr(LJ - (LIGHTBOOSTSIZE shr 1)));
       if LDist <= (LIGHTBOOSTSIZE shr 1) then
       begin
-        inc(lighboostlookup[LI].length);
+        inc(TRendererLightsState.lighboostlookup[LI].length);
         LC := round(LDist * 2);
         if LC > 255 then
           LC := 0
         else
           LC := 255 - LC;
-        lightboost[LI * LIGHTBOOSTSIZE + LJ] := $10000 + LC *
+        TRendererLightsState.lightboost[LI * LIGHTBOOSTSIZE + LJ] := $10000 + LC *
 {$IFDEF OPENGL}GL_LIGHTBOOSTFACTOR
 {$ELSE}lightboostfactor
 {$ENDIF};
-        if LJ < lighboostlookup[LI].topdelta then
-          lighboostlookup[LI].topdelta := LJ;
+        if LJ < TRendererLightsState.lighboostlookup[LI].topdelta then
+          TRendererLightsState.lighboostlookup[LI].topdelta := LJ;
       end
       else
-        lightboost[LI * LIGHTBOOSTSIZE + LJ] := $10000;
+        TRendererLightsState.lightboost[LI * LIGHTBOOSTSIZE + LJ] := $10000;
     end;
   end;
 end;
@@ -147,8 +154,8 @@ end;
 //==============================================================================
 class procedure TRendererLights.R_ShutDownLightBoost;
 begin
-  if Assigned(lightboost) then
-    memfree(pointer(lightboost), LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord));
+  if Assigned(TRendererLightsState.lightboost) then
+    memfree(pointer(TRendererLightsState.lightboost), LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord));
 end;
 
 //==============================================================================

@@ -1611,7 +1611,7 @@ begin
     LCombination := LCombination or $2;
   if useclassicfuzzeffect then
     LCombination := LCombination or $4;
-  if LevelUseFog then
+  if TRendererData.LevelUseFog then
     LCombination := LCombination or $8;
 {$ELSEIF DEFINED(STRIFE)}
   if usemultithread then

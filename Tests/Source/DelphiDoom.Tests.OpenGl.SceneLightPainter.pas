@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of TEngineGlSceneLightPainter - the discs of the lights   }
 {                                                                              }
@@ -84,9 +84,9 @@ begin
   FPainter := TEngineGlSceneLightPainter.Create;
   FFakeGl := TFakeGlLog.Create;
   FFakeGl.Install;
-  GetMem(dlbuffer, BUFFER_CAPACITY * SizeOf(dlsortitem_t));
-  FillChar(dlbuffer^, BUFFER_CAPACITY * SizeOf(dlsortitem_t), 0);
-  numdlitems := 0;
+  GetMem(TRendererDynLights.dlbuffer, BUFFER_CAPACITY * SizeOf(dlsortitem_t));
+  FillChar(TRendererDynLights.dlbuffer^, BUFFER_CAPACITY * SizeOf(dlsortitem_t), 0);
+  TRendererDynLights.numdlitems := 0;
   uselightboost := True;
   for LIndex := 0 to High(FLights) do
   begin
@@ -100,9 +100,9 @@ end;
 procedure TTestOpenGlSceneLightPainter.TearDown;
 begin
   uselightboost := False;
-  FreeMem(dlbuffer);
-  dlbuffer := nil;
-  numdlitems := 0;
+  FreeMem(TRendererDynLights.dlbuffer);
+  TRendererDynLights.dlbuffer := nil;
+  TRendererDynLights.numdlitems := 0;
   FFakeGl.Restore;
   FreeAndNil(FFakeGl);
   FreeAndNil(FPainter);
@@ -113,18 +113,18 @@ procedure TTestOpenGlSceneLightPainter.FillBuffer(ACount: Integer; ADuplicateEve
 var
   LIndex: Integer;
 begin
-  numdlitems := ACount;
+  TRendererDynLights.numdlitems := ACount;
   for LIndex := 0 to ACount - 1 do
   begin
     if (ADuplicateEvery > 0) and (LIndex > 0) and (LIndex mod ADuplicateEvery = 0) then
-      dlbuffer[LIndex] := dlbuffer[LIndex - 1]
+      TRendererDynLights.dlbuffer[LIndex] := TRendererDynLights.dlbuffer[LIndex - 1]
     else
     begin
-      dlbuffer[LIndex].l := @FLights[Random(Length(FLights))];
-      dlbuffer[LIndex].squaredist := LIndex;
-      dlbuffer[LIndex].x := Random(2000) - 1000;
-      dlbuffer[LIndex].y := Random(500);
-      dlbuffer[LIndex].z := Random(2000) - 1000;
+      TRendererDynLights.dlbuffer[LIndex].l := @FLights[Random(Length(FLights))];
+      TRendererDynLights.dlbuffer[LIndex].squaredist := LIndex;
+      TRendererDynLights.dlbuffer[LIndex].x := Random(2000) - 1000;
+      TRendererDynLights.dlbuffer[LIndex].y := Random(500);
+      TRendererDynLights.dlbuffer[LIndex].z := Random(2000) - 1000;
     end;
   end;
 end;
@@ -174,7 +174,7 @@ procedure TTestOpenGlSceneLightPainter.DovrebbeNonChiamareOpenGlConIlBufferVuoto
 var
   LLines: TStringList;
 begin
-  numdlitems := 0;
+  TRendererDynLights.numdlitems := 0;
   LLines := DrawnByClass(10);
   try
     Assert.AreEqual(0, LLines.Count);
@@ -240,8 +240,8 @@ begin
     Assert.AreEqual(3, CountOf(LLines, 'glTranslatef'));
     Assert.AreNotEqual(LFirstTranslate, LLastTranslate);
     Assert.AreEqual(
-      Format('glTranslatef %s %s %s', [IntToHex(PCardinal(@dlbuffer[2].x)^, 8),
-        IntToHex(PCardinal(@dlbuffer[2].y)^, 8), IntToHex(PCardinal(@dlbuffer[2].z)^, 8)]),
+      Format('glTranslatef %s %s %s', [IntToHex(PCardinal(@TRendererDynLights.dlbuffer[2].x)^, 8),
+        IntToHex(PCardinal(@TRendererDynLights.dlbuffer[2].y)^, 8), IntToHex(PCardinal(@TRendererDynLights.dlbuffer[2].z)^, 8)]),
       LFirstTranslate);
   finally
     LLines.Free;
@@ -253,7 +253,7 @@ var
   LLines: TStringList;
 begin
   FillBuffer(2, 0);
-  dlbuffer[1] := dlbuffer[0];
+  TRendererDynLights.dlbuffer[1] := TRendererDynLights.dlbuffer[0];
   LLines := DrawnByClass(0);
   try
     Assert.AreEqual(1, CountOf(LLines, 'glTranslatef'));
@@ -267,7 +267,7 @@ var
   LLines: TStringList;
 begin
   FillBuffer(3, 0);
-  dlbuffer[2] := dlbuffer[0];
+  TRendererDynLights.dlbuffer[2] := TRendererDynLights.dlbuffer[0];
   LLines := DrawnByClass(0);
   try
     Assert.AreEqual(3, CountOf(LLines, 'glTranslatef'));

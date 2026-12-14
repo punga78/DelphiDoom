@@ -1213,8 +1213,8 @@ begin
   begin
     StreamOutBuffer(LBuf, SectorSerializer.SaveToMem(LBuf, LSec, $FFFF));
 
-    StreamOutChar8t(flats[LSec.floorpic].name);
-    StreamOutChar8t(flats[LSec.ceilingpic].name);
+    StreamOutChar8t(TRendererData.flats[LSec.floorpic].name);
+    StreamOutChar8t(TRendererData.flats[LSec.ceilingpic].name);
 
     for LJ := 0 to LSec.num_saffectees - 1 do
       StreamOutLong(LSec.saffectees[LJ]);

@@ -620,23 +620,23 @@ begin
       LNumthreads := MAXFLATRENDERINGTHREADS32;
   end;
 
-  if viewheight < LNumthreads then
+  if TRendererDraw.viewheight < LNumthreads then
   begin
     TRendererFlats32Data.R[0].start := 0;
-    TRendererFlats32Data.R[0].stop := viewheight - 1;
+    TRendererFlats32Data.R[0].stop := TRendererDraw.viewheight - 1;
     TRendererFlats32Data.R[0].next := @TRendererFlats32Data.R[0];
     _flat3D_thread_worker32(@TRendererFlats32Data.R[0]);
     TRendererFlats32Data.flatcachesize32 := 0;
     exit;
   end;
 
-  LStep := viewheight / LNumthreads;
+  LStep := TRendererDraw.viewheight / LNumthreads;
   TRendererFlats32Data.R[0].start := 0;
   for LI := 1 to LNumthreads - 1 do
     TRendererFlats32Data.R[LI].start := Round(LStep * LI);
   for LI := 0 to LNumthreads - 2 do
     TRendererFlats32Data.R[LI].stop := TRendererFlats32Data.R[LI + 1].start - 1;
-  TRendererFlats32Data.R[LNumthreads - 1].stop := viewheight - 1;
+  TRendererFlats32Data.R[LNumthreads - 1].stop := TRendererDraw.viewheight - 1;
 
   for LI := 0 to LNumthreads - 2 do
     TRendererFlats32Data.R[LI].next := @TRendererFlats32Data.R[LI + 1];
@@ -873,7 +873,7 @@ begin
   ds_size := Pflatrenderinfo32_t(fi).ds_size;
   ds_fog := Pflatrenderinfo32_t(fi).ds_fog;  // JVAL: Mars fog sectors
 
-  destl := @((ylookupl[ds_y]^)[columnofs[ds_x1]]);
+  destl := @((TRendererDraw.ylookupl[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   count := ds_x2 - ds_x1;
 

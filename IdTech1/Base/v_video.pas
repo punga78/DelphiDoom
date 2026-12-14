@@ -1285,7 +1285,7 @@ begin
       LParams.IndexCount := 1;
 
       if LSwidth = 320 then
-        if TVideoRectCopy.ExpandRows8(widthintmultiplier, LParams, @precal8_toword[0], @precal8_tolong[0]) then
+        if TVideoRectCopy.ExpandRows8(widthintmultiplier, LParams, @TRendererPrecalc.precal8_toword[0], @TRendererPrecalc.precal8_tolong[0]) then
           Exit;
 
       LParams.FracXStep := FRACUNIT * AWidth div LDestw;
@@ -1363,7 +1363,7 @@ begin
       LParams.IndexCount := ANumidxs;
 
       if LSwidth = 320 then
-        if TVideoRectCopy.ExpandRows8(widthintmultiplier, LParams, @precal8_toword[0], @precal8_tolong[0]) then
+        if TVideoRectCopy.ExpandRows8(widthintmultiplier, LParams, @TRendererPrecalc.precal8_toword[0], @TRendererPrecalc.precal8_tolong[0]) then
           Exit;
 
       LParams.FracXStep := FRACUNIT * AWidth div LDestw;
@@ -2459,8 +2459,8 @@ begin
   else
   begin
     LCmap := @
-{$IFDEF DOOM_OR_STRIFE}def_colormaps
-{$ELSE}colormaps
+{$IFDEF DOOM_OR_STRIFE}TRendererData.def_colormaps
+{$ELSE}TRendererData.colormaps
 {$ENDIF}[(NUMCOLORMAPS div 2) * 256];
     TVideoScreenOps.ShadeIndexed(System.PByte(LSrc), System.PByte(LCmap), LCnt);
   end;
@@ -3412,7 +3412,7 @@ var
   LP: pointer;
   LPalette: PByteArray;
 begin
-  if not Assigned(customcolormap) then
+  if not Assigned(TRendererColormapsState.customcolormap) then
   begin
     TDelphiRoutines.memmove(@cvideopal, @curpal, SizeOf(cvideopal));
     exit;
@@ -3421,7 +3421,7 @@ begin
   LP := TWadRoutines.W_CacheLumpNum(lu_palette, PU_STATIC);
   LPalette := PByteArray(NativeInt(LP) + st_palette * 768);
 
-  TScreenPalette.ConvertThroughColormap(System.PByte(LPalette), System.PByte(customcolormap.colormap),
+  TScreenPalette.ConvertThroughColormap(System.PByte(LPalette), System.PByte(TRendererColormapsState.customcolormap.colormap),
     System.PByte(@gammatable[usegamma]), PCardinal(@cvideopal[0]), SCREEN_PALETTE_OPAQUE);
 
   cvideopal[0] := cvideopal[0] and $FFFFFF;

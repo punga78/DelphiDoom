@@ -388,7 +388,7 @@ begin
     0: Result := @usemultithread;
     1: Result := @diher8bittransparency;
     2: Result := @useclassicfuzzeffect;
-    3: Result := @LevelUseFog;
+    3: Result := @TRendererData.LevelUseFog;
   else
     Result := nil;
   end;

@@ -323,7 +323,7 @@ begin
   else
     dc32cache[hash] := mallocz(SizeOf(dc32cacheinfo_t));
 
-  ptex := textures[rtex];
+  ptex := TRendererData.textures[rtex];
   if cachemiss then
   begin
     if usemultithread then
@@ -387,7 +387,7 @@ begin
       begin
       // JVAL: Handle hi resolution texture
         tfactor := 1 shl ptex.factorbits;
-        columnsize := texturecolumnheight[rtex] * tfactor;
+        columnsize := TRendererData.texturecolumnheight[rtex] * tfactor;
         mod_c := (TRendererColumnDrawers.dc_texturemod  * tfactor) shr DC_HIRESBITS;
         mod_d := TRendererColumnDrawers.dc_texturemod - mod_c * (1 shl (DC_HIRESBITS - ptex.factorbits));
         col := col * tfactor + mod_c;
@@ -396,7 +396,7 @@ begin
       else
       begin
         TRendererColumnDrawers.dc_texturemod := TRendererColumnDrawers.dc_mod;
-        columnsize := texturecolumnheight[rtex];
+        columnsize := TRendererData.texturecolumnheight[rtex];
       end;
 {$IFDEF HEXEN}
       if (rtex = SkyTexture) or (rtex = Sky2Texture) then
@@ -415,7 +415,7 @@ begin
 
       c := 0;
       if (t.GetBytesPerPixel = 1)
-{$IFDEF DOOM_OR_STRIFE}and (customcolormap = nil)
+{$IFDEF DOOM_OR_STRIFE}and (TRendererColormapsState.customcolormap = nil)
 {$ENDIF} then
       begin
         r1 := pal_color;
@@ -431,7 +431,7 @@ begin
       if TRendererColumnDrawers.dc_texturemod <> 0 then
       begin
         if (t.GetBytesPerPixel = 1)
-{$IFDEF DOOM_OR_STRIFE}and (customcolormap = nil)
+{$IFDEF DOOM_OR_STRIFE}and (TRendererColormapsState.customcolormap = nil)
 {$ENDIF} then
           t.GetPalettedColumn32(col + 1, columnsize, @dc32_a, c)
         else
@@ -447,7 +447,7 @@ begin
       end;
 
       if (t.GetBytesPerPixel <> 1)
-{$IFDEF DOOM_OR_STRIFE}or (customcolormap <> nil)
+{$IFDEF DOOM_OR_STRIFE}or (TRendererColormapsState.customcolormap <> nil)
 {$ENDIF} then
       begin
 {$IFDEF FPC}
@@ -457,9 +457,9 @@ begin
         plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], columnsize)[0];
 {$ENDIF}
 {$IFDEF DOOM_OR_STRIFE}
-        if customcolormap <> nil then
+        if TRendererColormapsState.customcolormap <> nil then
         begin
-          dihertable := @customcolormap.dihertable;
+          dihertable := @TRendererColormapsState.customcolormap.dihertable;
           for i := 0 to columnsize - 1 do
           begin
             c := plw^;
@@ -572,7 +572,7 @@ begin
   TRendererColumnDrawers.dc_texturefactorbits := ptex.factorbits;
   dc32cache[hash][index].tic := TGameSession.GameTic;
   dc_source32 := PLongWordArray(dc32cache[hash][index].dc32);
-  TRendererTallColumnDrawers.dc_height := texturecolumnheight[rtex];
+  TRendererTallColumnDrawers.dc_height := TRendererData.texturecolumnheight[rtex];
 {$IFDEF HEXEN}
   dc_columnsize := dc32cache[hash][index].columnsize;
 {$ENDIF}
@@ -649,7 +649,7 @@ begin
 {$ELSE}
     plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], TRendererTallColumnDrawers.dc_height)[0];
 {$ENDIF}
-    textures[rtex].factorbits := 0;
+    TRendererData.textures[rtex].factorbits := 0;
     if TRendererColumnDrawers.dc_mod = 0 then
     begin
       TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(rtex, rcol);
@@ -1002,7 +1002,7 @@ begin
   TRendererColumnDrawers.dc_texturefactorbits := 0;
   dc32cache[hash][index].tic := TGameSession.GameTic;
   dc_source32 := PLongWordArray(dc32cache[hash][index].dc32);
-  TRendererTallColumnDrawers.dc_height := texturecolumnheight[rtex];
+  TRendererTallColumnDrawers.dc_height := TRendererData.texturecolumnheight[rtex];
 end;
 
 //==============================================================================
@@ -1059,13 +1059,13 @@ class procedure TRendererCacheWalls.R_ClearDC32Cache;
 var
   i, j: integer;
 begin
-  for i := 0 to numtextures - 1 do
-    if textures[i] <> nil then  // JVAL: This could happen if wrong IWAD used
+  for i := 0 to TRendererData.numtextures - 1 do
+    if TRendererData.textures[i] <> nil then  // JVAL: This could happen if wrong IWAD used
                                 //  with PWAD, eg sunlust.wad with DOOM.WAD
     begin
-      if LongWord(textures[i].texture32) > 1 then
-        dispose(textures[i].texture32, destroy);
-      textures[i].texture32 := nil;
+      if LongWord(TRendererData.textures[i].texture32) > 1 then
+        dispose(TRendererData.textures[i].texture32, destroy);
+      TRendererData.textures[i].texture32 := nil;
     end;
 
   for i := 0 to COL32CACHESIZE - 1 do

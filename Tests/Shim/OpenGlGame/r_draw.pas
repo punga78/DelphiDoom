@@ -17,11 +17,16 @@ type
     CR_TRANS7, CR_TRANS8, CR_TRANS9, CR_LIMIT
   );
 
-var
-  viewwindowx: integer = 0;
-  viewwindowy: integer = 0;
-  viewwidth: integer = 0;
-  viewheight: integer = 0;
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererDraw = class sealed
+  public
+    class var
+      viewwindowx: integer;
+      viewwindowy: integer;
+      viewwidth: integer;
+      viewheight: integer;
+  end;
 
 implementation
 

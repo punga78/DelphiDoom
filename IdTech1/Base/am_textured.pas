@@ -169,13 +169,13 @@ begin
 // JVAL Clip line if in overlay mode
   if amstate = am_overlay then
   begin
-    if yy <= viewwindowy then
+    if yy <= TRendererDraw.viewwindowy then
       exit;
-    if yy >= viewwindowy + viewheight then
+    if yy >= TRendererDraw.viewwindowy + TRendererDraw.viewheight then
       exit;
-    if xx <= viewwindowx then
+    if xx <= TRendererDraw.viewwindowx then
       exit;
-    if xx >= viewwindowx + viewwidth then
+    if xx >= TRendererDraw.viewwindowx + TRendererDraw.viewwidth then
       exit;
   end;
   fb[yy * f_w + xx] := amcolormap[cc];
@@ -193,17 +193,17 @@ begin
 // JVAL Clip line if in overlay mode
   if amstate = am_overlay then
   begin
-    if yy <= viewwindowy then
+    if yy <= TRendererDraw.viewwindowy then
       exit;
-    if yy >= viewwindowy + viewheight then
+    if yy >= TRendererDraw.viewwindowy + TRendererDraw.viewheight then
       exit;
-    if xx <= viewwindowx then
+    if xx <= TRendererDraw.viewwindowx then
       exit;
-    if xx >= viewwindowx + viewwidth then
+    if xx >= TRendererDraw.viewwindowx + TRendererDraw.viewwidth then
       exit;
   end;
   b := @fb[yy * f_w + xx];
-  b^ := averagetrans8table[b^ shl 8 + amcolormap[cc]];
+  b^ := TRendererTrans8.averagetrans8table[b^ shl 8 + amcolormap[cc]];
 end;
 
 //==============================================================================
@@ -216,13 +216,13 @@ begin
 // JVAL Clip line if in overlay mode
   if amstate = am_overlay then
   begin
-    if yy <= viewwindowy then
+    if yy <= TRendererDraw.viewwindowy then
       exit;
-    if yy >= viewwindowy + viewheight then
+    if yy >= TRendererDraw.viewwindowy + TRendererDraw.viewheight then
       exit;
-    if xx <= viewwindowx then
+    if xx <= TRendererDraw.viewwindowx then
       exit;
-    if xx >= viewwindowx + viewwidth then
+    if xx >= TRendererDraw.viewwindowx + TRendererDraw.viewwidth then
       exit;
   end;
   fb32[yy * f_w + xx] := amcolormap[cc];
@@ -240,13 +240,13 @@ begin
 // JVAL Clip line if in overlay mode
   if amstate = am_overlay then
   begin
-    if yy <= viewwindowy then
+    if yy <= TRendererDraw.viewwindowy then
       exit;
-    if yy >= viewwindowy + viewheight then
+    if yy >= TRendererDraw.viewwindowy + TRendererDraw.viewheight then
       exit;
-    if xx <= viewwindowx then
+    if xx <= TRendererDraw.viewwindowx then
       exit;
-    if xx >= viewwindowx + viewwidth then
+    if xx >= TRendererDraw.viewwindowx + TRendererDraw.viewwidth then
       exit;
   end;
   pl := @fb32[yy * f_w + xx];
@@ -602,10 +602,10 @@ begin
 {$IFNDEF OPENGL}
   flat := sec.floorpic;
 
-  if flats[flats[flat].translation].size <= 0 then
+  if TRendererData.flats[TRendererData.flats[flat].translation].size <= 0 then
     flat_width := 64
   else
-    flat_width := dsscalesize[flats[flats[flat].translation].size].flatsize;
+    flat_width := dsscalesize[TRendererData.flats[TRendererData.flats[flat].translation].size].flatsize;
 
   fang := sec.floorangle;
   if fang <> 0 then
@@ -636,7 +636,7 @@ begin
   fillLeftFlatTriangle(v1, v2, v4);
   fillRightFlatTriangle(v2, v4, v3);
 {$ELSE}
-  clight := precal8_tolong[TDelphiRoutines.ibetween(lightlevel, 0, 255)];
+  clight := TRendererPrecalc.precal8_tolong[TDelphiRoutines.ibetween(lightlevel, 0, 255)];
 
   TGlAutomapRoutines.gld_AddAutomapTriangle(
     v1.x, v1.y, du0, dv0,
@@ -741,16 +741,16 @@ begin
       if ssector.sector.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
       begin
         if videomode = vm32bit then
-          amcolormap := @fog_colormaps32[(31 - cmap) * 256]
+          amcolormap := @TRendererData.fog_colormaps32[(31 - cmap) * 256]
         else
-          amcolormap := @fog_colormaps[(31 - cmap) * 256];
+          amcolormap := @TRendererData.fog_colormaps[(31 - cmap) * 256];
       end
       else
       begin
         if videomode = vm32bit then
-          amcolormap := @colormaps32[(31 - cmap) * 256]
+          amcolormap := @TRendererData.colormaps32[(31 - cmap) * 256]
         else
-          amcolormap := @colormaps[(31 - cmap) * 256];
+          amcolormap := @TRendererData.colormaps[(31 - cmap) * 256];
       end;
 {$ENDIF}
 
@@ -831,9 +831,9 @@ begin
         else if cmap < 0 then
           cmap := 0;
         if videomode = vm32bit then
-          amcolormap := @colormaps32[(31 - cmap) * 256]
+          amcolormap := @TRendererData.colormaps32[(31 - cmap) * 256]
         else
-          amcolormap := @colormaps[(31 - cmap) * 256];
+          amcolormap := @TRendererData.colormaps[(31 - cmap) * 256];
 {$ENDIF}
 
         seg := @segs[ssector.firstline];

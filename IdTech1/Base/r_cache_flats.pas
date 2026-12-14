@@ -269,7 +269,7 @@ begin
 
     inc(c_smiss);
     pds.lump := lump;
-    t := flats[flats[flat].translation].flat32;
+    t := TRendererData.flats[TRendererData.flats[flat].translation].flat32;
     if useexternaltextures and (t = nil) then
     begin
       flatname := TWadRoutines.W_GetNameForNum(lump);
@@ -277,11 +277,11 @@ begin
       if t = nil then // JVAL: This allow to use Doomsday resource pack
         t := flat_texturefiles.LoadTexture('flat-' + flatname);
       if t = nil then
-        flats[flats[flat].translation].flat32 := pointer($1) // Mark as missing
+        TRendererData.flats[TRendererData.flats[flat].translation].flat32 := pointer($1) // Mark as missing
       else
       begin
-        if flats[flats[flat].translation].size > 0 then
-          fsize := dsscalesize[flats[flats[flat].translation].size].flatsize
+        if TRendererData.flats[TRendererData.flats[flat].translation].size > 0 then
+          fsize := dsscalesize[TRendererData.flats[TRendererData.flats[flat].translation].size].flatsize
         else
         begin
           if t.GetWidth <= 64 then
@@ -294,11 +294,11 @@ begin
             fsize := 512;
         end;
         t.ScaleTo(fsize, fsize);
-        flats[flats[flat].translation].flat32 := t;
+        TRendererData.flats[TRendererData.flats[flat].translation].flat32 := t;
       end;
     end;
 
-    pds.size := flats[flats[flat].translation].size;
+    pds.size := TRendererData.flats[TRendererData.flats[flat].translation].size;
     if useexternaltextures and (NativeInt(t) > $1) then // if we have a hi resolution flat
     begin
       fsize := t.GetWidth;
@@ -320,7 +320,7 @@ begin
       curgamma := @gammatable[usegamma]; // To Adjust gamma
 
       if (t.GetBytesPerPixel = 1)
-{$IFDEF DOOM_OR_STRIFE} and (customcolormap = nil)
+{$IFDEF DOOM_OR_STRIFE} and (TRendererColormapsState.customcolormap = nil)
 {$ENDIF} then
       begin
         r1 := pal_color;
@@ -361,9 +361,9 @@ begin
           end;
           dec(plw, numpixels);
         end;}
-        if customcolormap <> nil then
+        if TRendererColormapsState.customcolormap <> nil then
         begin
-          dihertable := @customcolormap.dihertable;
+          dihertable := @TRendererColormapsState.customcolormap.dihertable;
           for i := 0 to numpixels - 1 do
           begin
             c := plw^;
@@ -430,7 +430,7 @@ begin
     begin
       TRendererSpanDrawers.ds_source := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
       lumplen := TWadRoutines.W_LumpLength(lump);
-      pds.size := flats[flats[flat].translation].size;
+      pds.size := TRendererData.flats[TRendererData.flats[flat].translation].size;
       if pds.size = 0 then
         pds.scale := R_FlatScaleFromSize(flat, lumplen)
       else
@@ -594,11 +594,11 @@ class procedure TRendererCacheFlats.R_ClearDS32Cache;
 var
   i, j: integer;
 begin
-  for i := 0 to numflats - 1 do
+  for i := 0 to TRendererData.numflats - 1 do
   begin
-    if LongWord(flats[i].flat32) > 1 then
-      dispose(flats[i].flat32, destroy);
-    flats[i].flat32 := nil;
+    if LongWord(TRendererData.flats[i].flat32) > 1 then
+      dispose(TRendererData.flats[i].flat32, destroy);
+    TRendererData.flats[i].flat32 := nil;
   end;
 
   for i := 0 to FLAT32CACHESIZE - 1 do
@@ -623,7 +623,7 @@ begin
   // JVAL
   // Determine hi-resolution flats inside wad
   // The lump size of a hi resolution flat must fit dsscalesize
-  if flats[flats[flat].translation].size = 0 then
+  if TRendererData.flats[TRendererData.flats[flat].translation].size = 0 then
     for i := FS64x64 to FS4096x4096 do
       if size = dsscalesize[i].memsize then
       begin

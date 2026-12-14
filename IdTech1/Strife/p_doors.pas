@@ -416,7 +416,7 @@ begin
     if line.flags and ML_TWOSIDED = 0 then
       continue;
 
-    texture := textures[sides[line.sidenum[0]].toptexture];
+    texture := TRendererData.textures[sides[line.sidenum[0]].toptexture];
     name := TWadRoutines.char8tostring(texture.name);
 
     if not Pos1('DOR', name) then

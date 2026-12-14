@@ -1909,7 +1909,7 @@ begin
   end;
   TStatusBarRoutines.SB_SetClassData;
   TLevelInfoRoutines.P_LevelInfoChangeMusic;
-  borderneedsrefresh := true;
+  TRendererDraw.borderneedsrefresh := true;
 end;
 
 //==============================================================================
@@ -1939,7 +1939,7 @@ begin
   TGameSession.GameAction := ga_nothing;
   savedescription := '';
   TInterRoutines.P_SetMessage(@TGameSession.Players[TGameSession.ConsolePlayer], GGSAVED, true);
-  borderneedsrefresh := true;
+  TRendererDraw.borderneedsrefresh := true;
 end;
 
 //==============================================================================

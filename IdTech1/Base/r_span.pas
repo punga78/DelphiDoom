@@ -133,7 +133,7 @@ var
   rpl: PIntegerArray;
   rpl_shift, rpl_factor: Integer;
 begin
-  dest := @((ylookup[ds_y]^)[columnofs[ds_x1]]);
+  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   case ds_size of
   FS64x64:
@@ -377,7 +377,7 @@ var
   i: integer;
   spot: integer;
 begin
-  dest := @((ylookup[ds_y]^)[columnofs[ds_x1]]);
+  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
   count := ds_x2 - ds_x1;
@@ -405,7 +405,7 @@ var
   spot: integer;
   rpl: PIntegerArray;
 begin
-  dest := @((ylookup[ds_y]^)[columnofs[ds_x1]]);
+  dest := @((TRendererDraw.ylookup[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
   count := ds_x2 - ds_x1;

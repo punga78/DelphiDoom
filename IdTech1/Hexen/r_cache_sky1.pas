@@ -104,7 +104,7 @@ begin
 
   if cachemiss then
   begin
-    textures[rtex].factorbits := 0;
+    TRendererData.textures[rtex].factorbits := 0;
     if dc32cache[hash][index] = nil then
       dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t));
 
@@ -115,7 +115,7 @@ begin
 {$ELSE}
     plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], 256)[0];
 {$ENDIF}
-    textures[rtex].factorbits := 0;
+    TRendererData.textures[rtex].factorbits := 0;
 
     TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(rtex, rcol);
     src1 := @TRendererColumnDrawers.dc_source[0];

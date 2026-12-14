@@ -1131,7 +1131,7 @@ var
   dest: PByte;
   shades: PByteArray;
 begin
-  shades := @colormaps[9 * 256 + shade * 2 * 256];
+  shades := @TRendererData.colormaps[9 * 256 + shade * 2 * 256];
   dest := @screens[SCN_SB][y * 320 + x];
   while height > 0 do
   begin
@@ -1607,7 +1607,7 @@ begin
     CPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
     if not TRendererMain.R_StOff or (amstate = am_only) then
     begin
-      if (viewheight = SCREENHEIGHT) and (amstate <> am_only) then
+      if (TRendererDraw.viewheight = SCREENHEIGHT) and (amstate <> am_only) then
       begin
         TStatusBarLocalRoutines.SB_DrawFullScreenStuff;
         SB_state := -1;
@@ -1640,8 +1640,8 @@ begin
 
     TStatusBarLocalRoutines.SB_PaletteFlash;
 
-    icons_x := (viewwindowx + viewwidth) * 320 div SCREENWIDTH - 20;
-    icons_y := viewwindowy * 200 div SCREENHEIGHT + 25;
+    icons_x := (TRendererDraw.viewwindowx + TRendererDraw.viewwidth) * 320 div SCREENWIDTH - 20;
+    icons_y := TRendererDraw.viewwindowy * 200 div SCREENHEIGHT + 25;
 
     // Flight icons
     if CPlayer.powers[Ord(pw_flight)] <> 0 then

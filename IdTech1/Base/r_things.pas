@@ -594,9 +594,9 @@ begin
   tallpatch := false;
 
   if baseclip = -1 then
-    baseclip := viewheight - 1;
+    baseclip := TRendererDraw.viewheight - 1;
 
-  dodepthbuffer := depthbufferactive;
+  dodepthbuffer := TRendererDepthBuffer.depthbufferactive;
   while column.topdelta <> $ff do
   begin
     // calculate unclipped screen coordinates
@@ -690,7 +690,7 @@ begin
     //  or (SHADOW) R_DrawFuzzColumn
     //  or R_DrawColumnAverage
     //  or R_DrawTranslatedColumn
-    if depthbufferactive then                   // JVAL: 3d Floors
+    if TRendererDepthBuffer.depthbufferactive then                   // JVAL: 3d Floors
       TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(colfunc) // JVAL: 3d Floors
     else
       colfunc;
@@ -729,7 +729,7 @@ begin
   tallpatch := false;
 
   if baseclip = -1 then
-    baseclip := viewheight - 1;
+    baseclip := TRendererDraw.viewheight - 1;
 
   while column.topdelta <> $ff do
   begin
@@ -851,7 +851,7 @@ begin
   tallpatch := false;
 
   if baseclip = -1 then
-    baseclip := viewheight - 1;
+    baseclip := TRendererDraw.viewheight - 1;
 
   while column.topdelta <> $ff do
   begin
@@ -926,9 +926,9 @@ begin
   tallpatch := false;
 
   if baseclip = -1 then
-    baseclip := viewheight - 1;
+    baseclip := TRendererDraw.viewheight - 1;
 
-  dodepthbuffer := depthbufferactive;
+  dodepthbuffer := TRendererDepthBuffer.depthbufferactive;
   while column.topdelta <> $ff do
   begin
     // calculate unclipped screen coordinates
@@ -1023,9 +1023,9 @@ begin
   vismo := vis.mo;
   renderflags := vis.renderflags;
   if playerweapon then
-    patch := TSpriteTextureRoutines.W_CacheSpriteNum(vis.patch + firstspritelump, nil, PU_STATIC) // JVAL: Images as sprites
+    patch := TSpriteTextureRoutines.W_CacheSpriteNum(vis.patch + TRendererData.firstspritelump, nil, PU_STATIC) // JVAL: Images as sprites
   else
-    patch := TSpriteTextureRoutines.W_CacheSpriteNum(vis.patch + firstspritelump, vismo.translationtable, PU_STATIC); // JVAL: Images as sprites
+    patch := TSpriteTextureRoutines.W_CacheSpriteNum(vis.patch + TRendererData.firstspritelump, vismo.translationtable, PU_STATIC); // JVAL: Images as sprites
 
   TRendererColumnDrawers.dc_colormap := vis.colormap;
 
@@ -1080,7 +1080,7 @@ begin
     end
     else
     begin
-      dc_translation := PByteArray(NativeInt(translationtables) - 256 +
+      TRendererDraw.dc_translation := PByteArray(NativeInt(TRendererDraw.translationtables) - 256 +
         (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
       colfunc := fuzztranscolfunc;
       batchcolfunc := batchfuzztranscolfunc;
@@ -1096,7 +1096,7 @@ begin
   begin
     colfunc := transcolfunc;
     batchcolfunc := batchtranscolfunc;
-    dc_translation := PByteArray(NativeInt(translationtables) - 256 +
+    TRendererDraw.dc_translation := PByteArray(NativeInt(TRendererDraw.translationtables) - 256 +
 {$IFDEF HEXEN}vis._class * ((MAXPLAYERS - 1) * 256) +
 {$ENDIF}
       (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
@@ -1105,7 +1105,7 @@ begin
   begin
     TRendererColumnDrawers.dc_alpha := vismo.alpha;
 {$IFDEF DOOM_OR_STRIFE}
-    curtrans8table := TRendererTrans8.R_GetTransparency8table(TRendererColumnDrawers.dc_alpha);
+    TRendererTrans8.curtrans8table := TRendererTrans8.R_GetTransparency8table(TRendererColumnDrawers.dc_alpha);
 {$ENDIF}
     colfunc := alphacolfunc;
     spritefunc_mt := alphacolfunc_mt;
@@ -1115,7 +1115,7 @@ begin
   else if usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_add) then
   begin
     TRendererColumnDrawers.dc_alpha := vismo.alpha;
-    curadd8table := TRendererTrans8.R_GetAdditive8table(TRendererColumnDrawers.dc_alpha);
+    TRendererTrans8.curadd8table := TRendererTrans8.R_GetAdditive8table(TRendererColumnDrawers.dc_alpha);
     if vis.scale > FRACUNIT then
     begin
       colfunc := addcolfunc_smallstep;
@@ -1132,7 +1132,7 @@ begin
   else if usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_subtract) then
   begin
     TRendererColumnDrawers.dc_alpha := vismo.alpha;
-    cursubtract8table := TRendererTrans8.R_GetSubtractive8table(TRendererColumnDrawers.dc_alpha);
+    TRendererTrans8.cursubtract8table := TRendererTrans8.R_GetSubtractive8table(TRendererColumnDrawers.dc_alpha);
     colfunc := subtractcolfunc;
     spritefunc_mt := subtractcolfunc_mt;
     batchcolfunc := batchsubtractcolfunc;
@@ -1173,7 +1173,7 @@ begin
   if (vis.footclip <> 0) and not playerweapon then
     baseclip := TEngineFixedRoutines.FixedInt((sprtopscreen + TEngineFixedRoutines.FixedMul(patch.height * FRACUNIT, spryscale) - TEngineFixedRoutines.FixedMul(vis.footclip, spryscale)))
   else
-    baseclip := viewheight - 1;
+    baseclip := TRendererDraw.viewheight - 1;
 
   xiscale := vis.xiscale;
   TRendererColumnDrawers.dc_x := vis.x1;
@@ -1185,7 +1185,7 @@ begin
   else
     dmcproc := @TRendererThings.R_DrawMaskedColumn;
 
-  if depthbufferactive or (xiscale > FRACUNIT div 2) or (xiscale < -FRACUNIT div 2) or not optimizedthingsrendering or not Assigned(batchcolfunc) then
+  if TRendererDepthBuffer.depthbufferactive or (xiscale > FRACUNIT div 2) or (xiscale < -FRACUNIT div 2) or not optimizedthingsrendering or not Assigned(batchcolfunc) then
   begin
     while TRendererColumnDrawers.dc_x <= vis.x2 do
     begin
@@ -1272,7 +1272,7 @@ var
   ltopdelta: integer;
   llength: integer;
 begin
-  patch := TSpriteTextureRoutines.W_CacheSpriteNum(vis.patch + firstspritelump, nil, PU_STATIC); // JVAL: Images as sprites
+  patch := TSpriteTextureRoutines.W_CacheSpriteNum(vis.patch + TRendererData.firstspritelump, nil, PU_STATIC); // JVAL: Images as sprites
 
   frac := vis.startfrac * LIGHTBOOSTSIZE div patch.width;
   fracstep := vis.xiscale * (LIGHTBOOSTSIZE shr 1) div patch.width;
@@ -1326,16 +1326,16 @@ begin
   end;
 
   TRendererColumnDrawers.dc_x := x1;
-  if depthbufferactive or (fracstep > FRACUNIT div 2) or not optimizedthingsrendering or not Assigned(batchlightcolfunc) then
+  if TRendererDepthBuffer.depthbufferactive or (fracstep > FRACUNIT div 2) or not optimizedthingsrendering or not Assigned(batchlightcolfunc) then
   begin
     while TRendererColumnDrawers.dc_x <= x2 do
     begin
       texturecolumn := LongWord(frac) shr FRACBITS;
       if LongWord(texturecolumn) < LIGHTBOOSTSIZE then
       begin
-        ltopdelta := lighboostlookup[texturecolumn].topdelta;
-        llength := lighboostlookup[texturecolumn].length;
-        dc_source32 := @lightboost[texturecolumn * LIGHTBOOSTSIZE + ltopdelta];
+        ltopdelta := TRendererLightsState.lighboostlookup[texturecolumn].topdelta;
+        llength := TRendererLightsState.lighboostlookup[texturecolumn].length;
+        dc_source32 := @TRendererLightsState.lightboost[texturecolumn * LIGHTBOOSTSIZE + ltopdelta];
 
         basetexturemid := TRendererColumnDrawers.dc_texturemid;
 
@@ -1353,7 +1353,7 @@ begin
 
         if frac < 256 * FRACUNIT then
           if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
-            if depthbufferactive then                             // JVAL: 3d Floors
+            if TRendererDepthBuffer.depthbufferactive then                             // JVAL: 3d Floors
               TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckOnly(lightcolfunc)  // JVAL: 3d Floors
             else
               lightcolfunc;
@@ -1389,9 +1389,9 @@ begin
 
         if LongWord(texturecolumn) < LIGHTBOOSTSIZE then
         begin
-          ltopdelta := lighboostlookup[texturecolumn].topdelta;
-          llength := lighboostlookup[texturecolumn].length;
-          dc_source32 := @lightboost[texturecolumn * LIGHTBOOSTSIZE + ltopdelta];
+          ltopdelta := TRendererLightsState.lighboostlookup[texturecolumn].topdelta;
+          llength := TRendererLightsState.lighboostlookup[texturecolumn].length;
+          dc_source32 := @TRendererLightsState.lightboost[texturecolumn * LIGHTBOOSTSIZE + ltopdelta];
 
           basetexturemid := TRendererColumnDrawers.dc_texturemid;
 
@@ -1625,7 +1625,7 @@ begin
   end;
 
   infoscale := thing.scale;
-  soffset := TEngineFixedRoutines.FixedMul(spriteoffset[lump] + thing.spriteDX, infoscale);
+  soffset := TEngineFixedRoutines.FixedMul(TRendererData.spriteoffset[lump] + thing.spriteDX, infoscale);
   tx := tx - soffset;
   x1 := TEngineFixedRoutines.FixedInt(centerxfrac + TEngineFixedRoutines.FixedMul(tx, xscale));
 {$IFNDEF OPENGL}
@@ -1641,10 +1641,10 @@ begin
 {$ELSE}
   if voxelflag = 0 then
 {$ENDIF}
-    if x1 > viewwidth then
+    if x1 > TRendererDraw.viewwidth then
       exit;
 
-  swidth := TEngineFixedRoutines.FixedMul(spritewidth[lump], infoscale);
+  swidth := TEngineFixedRoutines.FixedMul(TRendererData.spritewidth[lump], infoscale);
   tx := tx + swidth;
   x2 := TEngineFixedRoutines.FixedInt(centerxfrac + TEngineFixedRoutines.FixedMul(tx, xscale)) - 1;
 {$IFNDEF OPENGL}
@@ -1669,7 +1669,7 @@ begin
     exit; // SOS
   sec := Psubsector_t(thing.subsector).sector;
 {$IFNDEF OPENGL}
-  scaledtop := TEngineFixedRoutines.FixedMul(spritetopoffset[lump] + thing.spriteDY, infoscale);
+  scaledtop := TEngineFixedRoutines.FixedMul(TRendererData.spritetopoffset[lump] + thing.spriteDY, infoscale);
   gzt := thing.z + scaledtop;
 {$IFDEF DOOM_OR_STRIFE}
   heightsec := sec.heightsec;
@@ -1751,22 +1751,22 @@ begin
 {$ELSE}
   vis.footclip := thing.floorclip;
 {$ENDIF}
-  vis.texturemid := TEngineFixedRoutines.FixedDiv(thing.z - viewz - vis.footclip, infoscale) + spritetopoffset[lump] + thing.spriteDY;
-  vis.texturemid2 := vis.texturemid + spritetopoffset[lump] + thing.spriteDY;
+  vis.texturemid := TEngineFixedRoutines.FixedDiv(thing.z - viewz - vis.footclip, infoscale) + TRendererData.spritetopoffset[lump] + thing.spriteDY;
+  vis.texturemid2 := vis.texturemid + TRendererData.spritetopoffset[lump] + thing.spriteDY;
   if x1 <= 0 then
     vis.x1 := 0
   else
     vis.x1 := x1;
-  if x2 >= viewwidth then
-    vis.x2 := viewwidth - 1
+  if x2 >= TRendererDraw.viewwidth then
+    vis.x2 := TRendererDraw.viewwidth - 1
   else
     vis.x2 := x2;
   if vx1 <= 0 then
     vis.vx1 := 0
   else
     vis.vx1 := vx1;
-  if vx2 >= viewwidth then
-    vis.vx2 := viewwidth - 1
+  if vx2 >= TRendererDraw.viewwidth then
+    vis.vx2 := TRendererDraw.viewwidth - 1
   else
     vis.vx2 := vx2;
 
@@ -1801,7 +1801,7 @@ begin
 
   if flip <> (thing.flags3_ex and MF3_EX_FLIPSPRITE <> 0) then
   begin
-    vis.startfrac := spritewidth[lump] - 1;
+    vis.startfrac := TRendererData.spritewidth[lump] - 1;
     vis.xiscale := -iscale;
   end
   else
@@ -1840,9 +1840,9 @@ begin
   begin
     // full bright
     if vis.fog then // JVAL: Mars fog sectors
-      vis.colormap := fog_colormaps
+      vis.colormap := TRendererData.fog_colormaps
     else
-      vis.colormap := colormaps;
+      vis.colormap := TRendererData.colormaps;
   end
   else
   begin
@@ -2033,16 +2033,16 @@ begin
   // calculate edges of the shape
   tx := psp.sx - 160 * FRACUNIT;
 
-  tx := tx - spriteoffset[lump];
+  tx := tx - TRendererData.spriteoffset[lump];
   if viewplayer.mo <> nil then
     tx := tx - viewplayer.mo.spriteDX;
   x1 := TEngineFixedRoutines.FixedInt(centerxfrac + centerxshift + TEngineFixedRoutines.FixedMul(tx, pspritescalep));
 
   // off the right side
-  if x1 > viewwidth then
+  if x1 > TRendererDraw.viewwidth then
     exit;
 
-  tx := tx + spritewidth[lump];
+  tx := tx + TRendererData.spritewidth[lump];
   x2 := TEngineFixedRoutines.FixedInt(centerxfrac + centerxshift + TEngineFixedRoutines.FixedMul(tx, pspritescalep)) - 1;
 
   // off the left side
@@ -2053,7 +2053,7 @@ begin
   vis := @avis;
   TDelphiRoutines.ZeroMemory(vis, SizeOf(vissprite_t));
   vis.mo := viewplayer.mo;
-  vis.texturemid := (BASEYCENTER * FRACUNIT) - (psp.sy - spritetopoffset[lump]);
+  vis.texturemid := (BASEYCENTER * FRACUNIT) - (psp.sy - TRendererData.spritetopoffset[lump]);
   if viewplayer.mo <> nil then
     vis.texturemid := vis.texturemid + viewplayer.mo.spriteDY;
 
@@ -2070,8 +2070,8 @@ begin
     vis.x1 := 0
   else
     vis.x1 := x1;
-  if x2 >= viewwidth then
-    vis.x2 := viewwidth - 1
+  if x2 >= TRendererDraw.viewwidth then
+    vis.x2 := TRendererDraw.viewwidth - 1
   else
     vis.x2 := x2;
 
@@ -2081,7 +2081,7 @@ begin
   if flip then
   begin
     vis.xiscale := -pspriteiscalep;
-    vis.startfrac := spritewidth[lump] - 1;
+    vis.startfrac := TRendererData.spritewidth[lump] - 1;
   end
   else
   begin
@@ -2120,7 +2120,7 @@ begin
   begin
     // full bright
 {$IFNDEF OPENGL}  // JVAL: 3d Floors
-    vis.colormap := colormaps;
+    vis.colormap := TRendererData.colormaps;
 {$ENDIF}
 {$IFDEF OPENGL}
     lightlevel := 255;
@@ -2186,9 +2186,9 @@ begin
 
   // add all active psprites
   if shiftangle < 128 then
-    centerxshift := shiftangle * FRACUNIT div 40 * viewwidth
+    centerxshift := shiftangle * FRACUNIT div 40 * TRendererDraw.viewwidth
   else
-    centerxshift := - (255 - shiftangle) * FRACUNIT div 40 * viewwidth;
+    centerxshift := - (255 - shiftangle) * FRACUNIT div 40 * TRendererDraw.viewwidth;
   for i := 0 to Ord(NUMPSPRITES) - 1 do
   begin
     if viewplayer.psprites[i].state <> nil then
@@ -2245,8 +2245,8 @@ begin
     sx2 := spr.x2 + x;
     if sx1 < 0 then
       sx1 := 0;
-    if sx2 >= viewwidth then
-      sx2 := viewwidth - 1;
+    if sx2 >= TRendererDraw.viewwidth then
+      sx2 := TRendererDraw.viewwidth - 1;
 
     if sx2 < sx1 then
     begin
@@ -2606,7 +2606,7 @@ begin
       if h >= 0 then
       begin
         h := h div FRACUNIT;
-        if h < viewheight then
+        if h < TRendererDraw.viewheight then
         begin
           if (mh <= 0) or ((plheightsec <> -1) and (viewz > sectors[plheightsec].floorheight)) then
           begin
@@ -2631,7 +2631,7 @@ begin
       if h >= 0 then
       begin
         h := h div FRACUNIT;
-        if h < viewheight then
+        if h < TRendererDraw.viewheight then
         begin
           if (plheightsec <> -1) and (viewz >= sectors[plheightsec].ceilingheight) then
           begin
@@ -2708,8 +2708,8 @@ begin
 
   if x1 < 0 then
     x1 := 0;
-  if x2 >= viewwidth then
-    x2 := viewwidth - 1;
+  if x2 >= TRendererDraw.viewwidth then
+    x2 := TRendererDraw.viewwidth - 1;
 
   if x2 < x1 then
     exit; // sos
@@ -2848,7 +2848,7 @@ class procedure TRendererThingsLocal.R_MarkLights;
 var
   i: integer;
 begin
-  numdlitems := 0;
+  TRendererDynLights.numdlitems := 0;
   vislight_p := 0;
   for i := 0 to vissprite_p - 1 do
     TRendererSoftLights.R_MarkDLights(vissprites[i].mo);
@@ -2886,7 +2886,7 @@ begin
           R_DrawSprite(spr);
       end;
     end
-    else if depthbufferactive then
+    else if TRendererDepthBuffer.depthbufferactive then
     begin
       restsprites := 0;
       for i := vissprite_p - 1 downto 0 do
@@ -2951,7 +2951,7 @@ begin
   if r_uselightmaps then
   begin
     TRendererThingsLocal.R_MarkLights;
-    if numdlitems > 0 then
+    if TRendererDynLights.numdlitems > 0 then
     begin
       // Draw lights - First pass - only world
       TRendererSoftLights.R_DrawLightsSingleThread(lp_solid);
@@ -2979,7 +2979,7 @@ begin
   if r_uselightmaps then
   begin
     TRendererThingsLocal.R_MarkLights;
-    if numdlitems > 0 then
+    if TRendererDynLights.numdlitems > 0 then
     begin
       // Draw lights - First pass - only world
       TRendererSoftLights.R_DrawLightsMultiThread(lp_solid);
@@ -3065,7 +3065,7 @@ begin
     begin
       old_centery := centery;
       old_centeryfrac := centeryfrac;
-      centery := viewheight div 2;
+      centery := TRendererDraw.viewheight div 2;
       centeryfrac := centery * FRACUNIT;
       TRendererThingsLocal.R_DrawPlayerSprites;
       centery := old_centery;

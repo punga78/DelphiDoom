@@ -182,7 +182,7 @@ begin
     exit;
   end;
 
-  LH1 := textures[ATex].height;
+  LH1 := TRendererData.textures[ATex].height;
   if LH1 = 128 then
   begin
     result := ASrc;

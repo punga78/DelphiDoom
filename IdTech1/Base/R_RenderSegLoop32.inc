@@ -42,8 +42,8 @@ begin
     {$ELSE}
     yl := (topfrac + (HEIGHTUNIT - 1)) shr HEIGHTBITS;
     {$ENDIF}
-    if yl > viewheight then
-      yl := viewheight + 1;
+    if yl > TRendererDraw.viewheight then
+      yl := TRendererDraw.viewheight + 1;
 
     // no space above wall?
     if yl <= pceilingclip^ then
@@ -68,8 +68,8 @@ begin
       // SoM: this should be set here
       // JVAL: Also prevent problems in multithreading rendering
 {$IFDEF TALL_WALL}
-  if bottom > viewheight then
-    pceilingclip^ := viewheight
+  if bottom > TRendererDraw.viewheight then
+    pceilingclip^ := TRendererDraw.viewheight
   else if bottom < 0 then
     pceilingclip^ := -1
   else
@@ -313,7 +313,7 @@ begin
 {$IFDEF FLOORS3DVIS}
       end;
 {$ENDIF}
-      pceilingclip^ := viewheight;
+      pceilingclip^ := TRendererDraw.viewheight;
       pfloorclip^ := -1;
     end
     else
@@ -415,8 +415,8 @@ begin
     {$ENDIF}
 
 {$IFDEF TALL_WALL}
-    if mid > viewheight then
-      pceilingclip^ := viewheight
+    if mid > TRendererDraw.viewheight then
+      pceilingclip^ := TRendererDraw.viewheight
     else if mid < 0 then
       pceilingclip^ := -1
     else
@@ -430,8 +430,8 @@ begin
         else
         begin
 {$IFDEF TALL_WALL}
-    if yl - 1 > viewheight then
-      pceilingclip^ := viewheight
+    if yl - 1 > TRendererDraw.viewheight then
+      pceilingclip^ := TRendererDraw.viewheight
     else if yl < 1 then
       pceilingclip^ := -1
     else
@@ -449,8 +449,8 @@ begin
         if markceiling then
         begin
 {$IFDEF TALL_WALL}
-    if yl - 1 > viewheight then
-      pceilingclip^ := viewheight
+    if yl - 1 > TRendererDraw.viewheight then
+      pceilingclip^ := TRendererDraw.viewheight
     else if yl < 1 then
       pceilingclip^ := -1
     else

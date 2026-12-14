@@ -572,8 +572,8 @@ begin
     LSec := Psector_t(@sectors[LI]);
     save_p := @save_p[SectorSerializer.SaveToMem(save_p, LSec, $FFFF)];
 
-    _put_char8(flats[LSec.floorpic].name);
-    _put_char8(flats[LSec.ceilingpic].name);
+    _put_char8(TRendererData.flats[LSec.floorpic].name);
+    _put_char8(TRendererData.flats[LSec.ceilingpic].name);
 
     for LJ := 0 to LSec.num_saffectees - 1 do
     begin

@@ -92,7 +92,7 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -554,7 +554,7 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -976,7 +976,7 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -1356,7 +1356,7 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -1691,7 +1691,7 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -1983,7 +1983,7 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -2298,7 +2298,7 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
 
@@ -2520,7 +2520,7 @@ begin
 {$IFDEF WALL8_TC}
   mod_height := AWalls.dc_height;
 {$ENDIF}
-  dest := @((ylookup[min_y]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_y]^)[TRendererDraw.columnofs[w.dc_x]]);
 
   xx := min_y - centery;
 

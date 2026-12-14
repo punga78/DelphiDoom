@@ -634,7 +634,7 @@ var
   end;
 
 begin
-  LCmap := @def_colormaps[(NUMCOLORMAPS div 2) * 256];
+  LCmap := @TRendererData.def_colormaps[(NUMCOLORMAPS div 2) * 256];
   for LY := ABy to ABy + ABh do
     for LX := ABx to ABx + ABw do
     begin

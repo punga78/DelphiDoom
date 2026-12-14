@@ -44,16 +44,6 @@ type
 const
   NUMTRANS8TABLES = 8; // Actual tables are NUMTRANS8TABLES + 1
 
-var
-  trans8tablescalced: boolean = false;
-  trans8tables: array[0..NUMTRANS8TABLES] of Ptrans8table_t;
-  additive8tables: array[0..NUMTRANS8TABLES] of Ptrans8table_t;
-  subtractive8tables: array[0..NUMTRANS8TABLES] of Ptrans8table_t;
-  averagetrans8table: Ptrans8table_t = nil;
-  curtrans8table: Ptrans8table_t = nil;
-  curadd8table: Ptrans8table_t = nil;
-  cursubtract8table: Ptrans8table_t = nil;
-
 //==============================================================================
 //
 // R_FastApproxColorIndex
@@ -76,9 +66,6 @@ type
   approxcolorindexarray_t = array[0..FASTTABLESIZE - 1] of byte;
   Papproxcolorindexarray_t = ^approxcolorindexarray_t;
 
-var
-  approxcolorindexarray: Papproxcolorindexarray_t;
-
 type
   approxparms_t = record
     pal: PByteArray;
@@ -91,6 +78,17 @@ type
   ///   The 8 bit transparency and approximate colour tables as static methods (issue #266)
   /// </summary>
   TRendererTrans8 = class sealed
+  public
+    class var
+      trans8tablescalced: boolean;
+      trans8tables: array[0..NUMTRANS8TABLES] of Ptrans8table_t;
+      additive8tables: array[0..NUMTRANS8TABLES] of Ptrans8table_t;
+      subtractive8tables: array[0..NUMTRANS8TABLES] of Ptrans8table_t;
+      averagetrans8table: Ptrans8table_t;
+      curtrans8table: Ptrans8table_t;
+      curadd8table: Ptrans8table_t;
+      cursubtract8table: Ptrans8table_t;
+      approxcolorindexarray: Papproxcolorindexarray_t;
   strict private
     class function R_GetPaletteHash(const AP: PLongWordArray): LongWord; static;
     class procedure R_ExpandPalette(const AInpal: PByteArray; const AOutpal: PLongWordArray; const AGamma: integer); static;
@@ -163,10 +161,17 @@ type
   approxcolorstructitem_tArray = array[0..$FF] of approxcolorstructitem_t;
   Papproxcolorstructitem_tArray = ^approxcolorstructitem_tArray;
 
-var
-  numapproxcolorstructitem: integer = 0;
-  approxcolorstruct: Papproxcolorstructitem_tArray;
-  currpalettehash: LongWord;
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererTrans8Data = class sealed
+  public
+    class var
+      numapproxcolorstructitem: integer;
+      approxcolorstruct: Papproxcolorstructitem_tArray;
+      currpalettehash: LongWord;
+      last8pal: array[0..255] of LongWord;
+      overflowapproxcolorindexarray: approxcolorindexarray_t;
+  end;
 
 //==============================================================================
 //
@@ -354,13 +359,13 @@ var
 begin
   LPal := AParms.pal;
   LGamma := AParms.id;
-  for LI := 0 to numapproxcolorstructitem - 1 do
+  for LI := 0 to TRendererTrans8Data.numapproxcolorstructitem - 1 do
   begin
-    LPalL := @approxcolorstruct[LI].palette[LGamma];
+    LPalL := @TRendererTrans8Data.approxcolorstruct[LI].palette[LGamma];
     R_ExpandPalette(@LPal[LI * 768], LPalL, LGamma);
-    approxcolorstruct[LI].hash[LGamma] := R_GetPaletteHash(LPalL);
+    TRendererTrans8Data.approxcolorstruct[LI].hash[LGamma] := R_GetPaletteHash(LPalL);
 
-    LPtrans8 := @approxcolorstruct[LI].table[LGamma];
+    LPtrans8 := @TRendererTrans8Data.approxcolorstruct[LI].table[LGamma];
     for LR := 0 to FASTTABLECHANNEL - 1 do
       for LG := 0 to FASTTABLECHANNEL - 1 do
         for LB := 0 to FASTTABLECHANNEL - 1 do
@@ -393,8 +398,8 @@ begin
 
 // Expand WAD palette to longword values
   LLump := TWadRoutines.W_GetNumForName('PLAYPAL');
-  numapproxcolorstructitem := TWadRoutines.W_LumpLength(LLump) div 768;
-  approxcolorstruct := mallocz(numapproxcolorstructitem * SizeOf(approxcolorstructitem_t));
+  TRendererTrans8Data.numapproxcolorstructitem := TWadRoutines.W_LumpLength(LLump) div 768;
+  TRendererTrans8Data.approxcolorstruct := mallocz(TRendererTrans8Data.numapproxcolorstructitem * SizeOf(approxcolorstructitem_t));
 
   LPal := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
   LR1.pal := LPal;
@@ -431,8 +436,8 @@ begin
     R_MakeApprox_thr(@LR5);
   end;
 
-  approxcolorindexarray := @approxcolorstruct[0].table[0];
-  currpalettehash := approxcolorstruct[0].hash[0];
+  approxcolorindexarray := @TRendererTrans8Data.approxcolorstruct[0].table[0];
+  TRendererTrans8Data.currpalettehash := TRendererTrans8Data.approxcolorstruct[0].hash[0];
 
   Z_ChangeTag(LPal, PU_CACHE);
   trans8tablescalced := true;
@@ -454,7 +459,7 @@ begin
     memfree(pointer(subtractive8tables[LI]), SizeOf(trans8table_t));
   end;
 
-  memfree(pointer(approxcolorstruct), numapproxcolorstructitem * SizeOf(approxcolorstructitem_t));
+  memfree(pointer(TRendererTrans8Data.approxcolorstruct), TRendererTrans8Data.numapproxcolorstructitem * SizeOf(approxcolorstructitem_t));
 
   averagetrans8table := nil;
 
@@ -516,10 +521,6 @@ begin
     result := subtractive8tables[LIdx];
 end;
 
-var
-  last8pal: array[0..255] of LongWord;
-  overflowapproxcolorindexarray: approxcolorindexarray_t;
-
 //==============================================================================
 //
 // R_PaletteEquals
@@ -563,7 +564,7 @@ begin
 
   LChanged := -1;
   for LI := 0 to 255 do
-    if LPal[LI] <> last8pal[LI] then
+    if LPal[LI] <> TRendererTrans8Data.last8pal[LI] then
     begin
       LChanged := LI;
       break;
@@ -573,19 +574,19 @@ begin
     exit;
 
   for LI := LChanged to 255 do
-    last8pal[LI] := LPal[LI];
+    TRendererTrans8Data.last8pal[LI] := LPal[LI];
 
-  currpalettehash := R_GetPaletteHash(LPal);
+  TRendererTrans8Data.currpalettehash := R_GetPaletteHash(LPal);
 
-  for LI := 0 to numapproxcolorstructitem - 1 do
-    if currpalettehash = approxcolorstruct[LI].hash[usegamma] then
-      if R_PaletteEquals(LPal, @approxcolorstruct[LI].palette[usegamma]) then
+  for LI := 0 to TRendererTrans8Data.numapproxcolorstructitem - 1 do
+    if TRendererTrans8Data.currpalettehash = TRendererTrans8Data.approxcolorstruct[LI].hash[usegamma] then
+      if R_PaletteEquals(LPal, @TRendererTrans8Data.approxcolorstruct[LI].palette[usegamma]) then
       begin
-        approxcolorindexarray := @approxcolorstruct[LI].table[usegamma];
+        approxcolorindexarray := @TRendererTrans8Data.approxcolorstruct[LI].table[usegamma];
         exit;
       end;
 
-  approxcolorindexarray := @overflowapproxcolorindexarray;
+  approxcolorindexarray := @TRendererTrans8Data.overflowapproxcolorindexarray;
 
   LPtrans8 := @approxcolorindexarray[0];
   for LR := 0 to FASTTABLECHANNEL - 1 do
@@ -602,4 +603,3 @@ begin
 end;
 
 end.
-

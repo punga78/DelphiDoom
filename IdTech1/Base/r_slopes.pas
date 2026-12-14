@@ -194,7 +194,7 @@ var
   i: integer;
   spot: integer;
 begin
-  dest := @((ylookup[TRendererSpanDrawers.ds_y]^)[columnofs[TRendererSpanDrawers.ds_x1]]);
+  dest := @((TRendererDraw.ylookup[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
 
   count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
 
@@ -219,7 +219,7 @@ var
   spot: integer;
   rpl: PIntegerArray;
 begin
-  dest := @((ylookup[TRendererSpanDrawers.ds_y]^)[columnofs[TRendererSpanDrawers.ds_x1]]);
+  dest := @((TRendererDraw.ylookup[TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
 
   count := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1;
 
@@ -371,7 +371,7 @@ var
   inv_zleft, inv_zright: float;
   xleft, xright: fixed_t;
 begin
-  if y >= viewheight then
+  if y >= TRendererDraw.viewheight then
     exit;
 
   if x2 - x1 < 0 then
@@ -537,7 +537,7 @@ var
   yfrac2: fixed_t;
   cnt: integer;
 begin
-  if y >= viewheight then
+  if y >= TRendererDraw.viewheight then
     exit;
 
   if x2 - x1 < 0 then
@@ -734,7 +734,7 @@ var
   cnt: integer;
   pviewsin, pviewcos: float;
 begin
-  if y >= viewheight then
+  if y >= TRendererDraw.viewheight then
     exit;
 
   if x2 - x1 < 0 then
@@ -1446,9 +1446,9 @@ begin
   if backsector = nil then
   begin
     // single sided line
-    midtexture := texturetranslation[sidedef.midtexture];
+    midtexture := TRendererData.texturetranslation[sidedef.midtexture];
 
-    rw_midtexturemid := frontsector.ceilingheight - textureheight[sidedef.midtexture] - viewz;
+    rw_midtexturemid := frontsector.ceilingheight - TRendererData.textureheight[sidedef.midtexture] - viewz;
 
     rw_midtexturemid := rw_midtexturemid + sidedef.rowoffset + sidedef.midrowoffset;
 
@@ -1463,13 +1463,13 @@ begin
 
     if (sc11 > sc1) or (sc22 > sc2) then
     begin
-      toptexture := texturetranslation[sidedef.toptexture];
+      toptexture := TRendererData.texturetranslation[sidedef.toptexture];
       rw_toptexturemid := frontsector.ceilingheight - viewz;
     end;
 
     if (sf11 < sf1) or (sf22 < sf2) then
     begin
-      bottomtexture := texturetranslation[sidedef.bottomtexture];
+      bottomtexture := TRendererData.texturetranslation[sidedef.bottomtexture];
       rw_bottomtexturemid := frontsector.floorheight - viewz;
     end;
 
@@ -2013,8 +2013,8 @@ begin
     y1 := Round(p1.screenY);
     if y1 < 0 then
       y1 := 0
-    else if y1 >= viewheight then
-      y1 := viewheight - 1;
+    else if y1 >= TRendererDraw.viewheight then
+      y1 := TRendererDraw.viewheight - 1;
 
     y2 := Round(p2.screenY);
     if y2 < 0 then
@@ -2022,9 +2022,9 @@ begin
       y2 := 0;
       y2stop := 0;
     end
-    else if y2 >= viewheight then
+    else if y2 >= TRendererDraw.viewheight then
     begin
-      y2 := viewheight;
+      y2 := TRendererDraw.viewheight;
       y2stop := y2;
     end
     else
@@ -2151,13 +2151,13 @@ begin
   end;
 
   // JVAL: MINZ correction
-  if plane.maxy = viewheight then
-    if plane.miny < viewheight - 2 then
+  if plane.maxy = TRendererDraw.viewheight then
+    if plane.miny < TRendererDraw.viewheight - 2 then
     begin
-      plane.screenleft[viewheight - 1] := 2 * plane.screenleft[viewheight - 2] - plane.screenleft[viewheight - 3];
-      plane.screenright[viewheight - 1] := 2 * plane.screenright[viewheight - 2] - plane.screenright[viewheight - 3];
-      plane.ds_zleft[viewheight - 1] := 2 * plane.ds_zleft[viewheight - 2] - plane.ds_zleft[viewheight - 3];
-      plane.ds_zright[viewheight - 1] := 2 * plane.ds_zright[viewheight - 2] - plane.ds_zright[viewheight - 3];
+      plane.screenleft[TRendererDraw.viewheight - 1] := 2 * plane.screenleft[TRendererDraw.viewheight - 2] - plane.screenleft[TRendererDraw.viewheight - 3];
+      plane.screenright[TRendererDraw.viewheight - 1] := 2 * plane.screenright[TRendererDraw.viewheight - 2] - plane.screenright[TRendererDraw.viewheight - 3];
+      plane.ds_zleft[TRendererDraw.viewheight - 1] := 2 * plane.ds_zleft[TRendererDraw.viewheight - 2] - plane.ds_zleft[TRendererDraw.viewheight - 3];
+      plane.ds_zright[TRendererDraw.viewheight - 1] := 2 * plane.ds_zright[TRendererDraw.viewheight - 2] - plane.ds_zright[TRendererDraw.viewheight - 3];
     end;
 
   if plane.miny = 0 then

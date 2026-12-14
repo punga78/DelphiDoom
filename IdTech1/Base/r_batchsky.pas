@@ -206,7 +206,7 @@ begin
     LMax_yh := SCREENHEIGHT - 1;
 
   LSk := @TRendererBatchSkyData.skies8.skies[0];
-  LDest := @((ylookup[LMin_yl]^)[columnofs[LSk.dc_x]]);
+  LDest := @((TRendererDraw.ylookup[LMin_yl]^)[TRendererDraw.columnofs[LSk.dc_x]]);
 
   LFracstep := TRendererColumnDrawers.dc_iscale;
   LFrac := TRendererColumnDrawers.dc_texturemid + (LMin_yl - centery) * LFracstep;
@@ -510,7 +510,7 @@ begin
     LMax_yh := SCREENHEIGHT - 1;
 
   LSk := @TRendererBatchSkyData.skies32.skies[0];
-  LDestl := @((ylookupl[LMin_yl]^)[columnofs[LSk.dc_x]]);
+  LDestl := @((TRendererDraw.ylookupl[LMin_yl]^)[TRendererDraw.columnofs[LSk.dc_x]]);
 
   LFracstep := TRendererColumnDrawers.dc_iscale;
   LFrac := TRendererColumnDrawers.dc_texturemid + (LMin_yl - centery) * LFracstep;

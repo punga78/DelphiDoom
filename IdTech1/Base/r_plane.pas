@@ -403,7 +403,7 @@ begin
   if x2 - x1 < 0 then
     exit;
 
-  if y >= viewheight then
+  if y >= TRendererDraw.viewheight then
     exit;
 
   if y = centery then
@@ -490,14 +490,14 @@ begin
   spanfunc;
 
   // JVAL: 3d Floors
-  if depthbufferactive then
+  if TRendererDepthBuffer.depthbufferactive then
   begin
 {$IFDEF CPUX86}
-    db_distance := Round(FRACUNIT / (planeheight / abs(centery - y)) * FRACUNIT);
+    TRendererDepthBuffer.db_distance := Round(FRACUNIT / (planeheight / abs(centery - y)) * FRACUNIT);
 {$ELSE}
-    db_distance := TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(centery - y));
+    TRendererDepthBuffer.db_distance := TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(centery - y));
 {$ENDIF}
-    spandepthbufferproc;
+    TRendererDepthBuffer.spandepthbufferproc();
   end;
 
   // JVAL: version 205
@@ -523,7 +523,7 @@ begin
   if x2 - x1 < 0 then
     exit;
 
-  if y >= viewheight then
+  if y >= TRendererDraw.viewheight then
     exit;
 
   if y = centery then
@@ -619,14 +619,14 @@ begin
   spanfunc;
 
   // JVAL: 3d Floors
-  if depthbufferactive then
+  if TRendererDepthBuffer.depthbufferactive then
   begin
 {$IFDEF CPUX86}
-    db_distance := Round(FRACUNIT / (planeheight / abs(centery - y)) * FRACUNIT);
+    TRendererDepthBuffer.db_distance := Round(FRACUNIT / (planeheight / abs(centery - y)) * FRACUNIT);
 {$ELSE}
-    db_distance := TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(centery - y));
+    TRendererDepthBuffer.db_distance := TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(centery - y));
 {$ENDIF}
-    spandepthbufferproc;
+    TRendererDepthBuffer.spandepthbufferproc();
   end;
 
   // JVAL: version 205
@@ -658,19 +658,19 @@ var
 begin
 {$IFNDEF OPENGL}
   // opening / clipping determination
-  ff.sm1 := viewheight;
-  ff.sm2 := viewheight;
+  ff.sm1 := TRendererDraw.viewheight;
+  ff.sm2 := TRendererDraw.viewheight;
   cc.sm1 := -1;
   cc.sm2 := -1;
   vv := PInteger(@ff)^;
-  TDelphiRoutines.FillDWord(@floorclip, viewwidth div 2, vv);
+  TDelphiRoutines.FillDWord(@floorclip, TRendererDraw.viewwidth div 2, vv);
   vv := PInteger(@cc)^;
-  TDelphiRoutines.FillDWord(@ceilingclip, viewwidth div 2, vv);
+  TDelphiRoutines.FillDWord(@ceilingclip, TRendererDraw.viewwidth div 2, vv);
 
-  if Odd(viewwidth) then // JVAL: This shouldn't happen
+  if Odd(TRendererDraw.viewwidth) then // JVAL: This shouldn't happen
   begin
-    floorclip[viewwidth - 1] := viewheight;
-    ceilingclip[viewwidth - 1] := -1;
+    floorclip[TRendererDraw.viewwidth - 1] := TRendererDraw.viewheight;
+    ceilingclip[TRendererDraw.viewwidth - 1] := -1;
   end;
 
 {$ENDIF}
@@ -745,7 +745,7 @@ begin
 {$IFDEF DEBUG}
 {$IFNDEF OPENGL}
   result.minx := 0;
-  result.maxx := viewwidth - 1;
+  result.maxx := TRendererDraw.viewwidth - 1;
   R_DebugCheckVisPlane(result);
 {$ENDIF}
 {$ENDIF}
@@ -879,7 +879,7 @@ begin
       result.picnum := picnum;
       result.lightlevel := lightlevel;
 {$IFNDEF OPENGL}
-      result.minx := viewwidth;
+      result.minx := TRendererDraw.viewwidth;
       result.maxx := -1;
 {$ENDIF}
 {$IF DEFINED(HERETIC)}
@@ -963,7 +963,7 @@ begin
   result.picnum := picnum;
   result.lightlevel := lightlevel;
 {$IFNDEF OPENGL}
-  result.minx := viewwidth;
+  result.minx := TRendererDraw.viewwidth;
   result.maxx := -1;
 {$ENDIF}
 {$IF DEFINED(HERETIC)}
@@ -1137,7 +1137,7 @@ begin
   while (t1 < t2) and (t1 <= b1) do
   begin
   // JVAL 9/7/05
-    if t1 < viewheight then
+    if t1 < TRendererDraw.viewheight then
       func(t1, spanstart[t1], x1)
     else
       Break;
@@ -1146,7 +1146,7 @@ begin
   while (b1 > b2) and (b1 >= t1) do
   begin
   // JVAL 9/7/05
-    if LongWord(b1) < LongWord(viewheight) then
+    if LongWord(b1) < LongWord(TRendererDraw.viewheight) then
       func(b1, spanstart[b1], x1)
     else
       Break;
@@ -1158,7 +1158,7 @@ begin
   while (t2 < t1) and (t2 <= b2) do
   begin
   // JVAL 9/7/05
-    if t2 < viewheight then
+    if t2 < TRendererDraw.viewheight then
       spanstart[t2] := x
     else
       Break;
@@ -1167,7 +1167,7 @@ begin
   while (b2 > b1) and (b2 >= t2) do
   begin
   // JVAL 9/7/05
-    if LongWord(b2) < LongWord(viewheight) then
+    if LongWord(b2) < LongWord(TRendererDraw.viewheight) then
       spanstart[b2] := x
     else
       Break;
@@ -1331,9 +1331,9 @@ begin
   begin
 {$IFDEF HEXEN}
     if videomode = vm8bit then
-      TRendererColumnDrawers.dc_iscale := (FRACUNIT * 200 * 61 div 50) div viewheight
+      TRendererColumnDrawers.dc_iscale := (FRACUNIT * 200 * 61 div 50) div TRendererDraw.viewheight
     else
-      TRendererColumnDrawers.dc_iscale := (FRACUNIT * 256 * 61 div 50) div viewheight;
+      TRendererColumnDrawers.dc_iscale := (FRACUNIT * 256 * 61 div 50) div TRendererDraw.viewheight;
 {$ELSE}
     TRendererFixedColumns.R_DisableFixedColumn;
 {$ENDIF}
@@ -1342,9 +1342,9 @@ begin
     TRendererColumnDrawers.dc_texturemid := skytexturemid;
 {$ELSE}
     if zaxisshift and (viewangleoffset = 0) then
-      TRendererColumnDrawers.dc_iscale := FRACUNIT * 93 div viewheight // JVAL adjust z axis shift also
+      TRendererColumnDrawers.dc_iscale := FRACUNIT * 93 div TRendererDraw.viewheight // JVAL adjust z axis shift also
     else
-      TRendererColumnDrawers.dc_iscale := FRACUNIT * 200 div viewheight;
+      TRendererColumnDrawers.dc_iscale := FRACUNIT * 200 div TRendererDraw.viewheight;
 {$ENDIF}
 
 {$IF DEFINED(HERETIC)}
@@ -1356,7 +1356,7 @@ begin
         for x := pl.minx to pl.maxx do
         begin
           TRendererColumnDrawers.dc_yl := pl.top[x];
-          if TRendererColumnDrawers.dc_yl < viewheight then
+          if TRendererColumnDrawers.dc_yl < TRendererDraw.viewheight then
           begin
             TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
@@ -1388,7 +1388,7 @@ begin
         for x := pl.minx to pl.maxx do
         begin
           TRendererColumnDrawers.dc_yl := pl.top[x];
-          if TRendererColumnDrawers.dc_yl < viewheight then
+          if TRendererColumnDrawers.dc_yl < TRendererDraw.viewheight then
           begin
             TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
@@ -1423,7 +1423,7 @@ begin
         for x := pl.minx to pl.maxx do
         begin
           TRendererColumnDrawers.dc_yl := pl.top[x];
-          if TRendererColumnDrawers.dc_yl < viewheight then
+          if TRendererColumnDrawers.dc_yl < TRendererDraw.viewheight then
           begin
             TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
@@ -1455,7 +1455,7 @@ begin
         for x := pl.minx to pl.maxx do
         begin
           TRendererColumnDrawers.dc_yl := pl.top[x];
-          if TRendererColumnDrawers.dc_yl < viewheight then
+          if TRendererColumnDrawers.dc_yl < TRendererDraw.viewheight then
           begin
             TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
@@ -1485,7 +1485,7 @@ begin
       s := @sides[l.sidenum[0]];
 
       // Texture comes from upper texture of reference sidedef
-      skytexture1 := texturetranslation[s.toptexture];
+      skytexture1 := TRendererData.texturetranslation[s.toptexture];
 
       // Horizontal offset is turned into an angle offset,
       // to allow sky rotation as well as careful positioning.
@@ -1513,7 +1513,7 @@ begin
         for x := pl.minx to pl.maxx do
         begin
           TRendererColumnDrawers.dc_yl := pl.top[x];
-          if TRendererColumnDrawers.dc_yl < viewheight then
+          if TRendererColumnDrawers.dc_yl < TRendererDraw.viewheight then
           begin
             TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
@@ -1551,7 +1551,7 @@ begin
         for x := pl.minx to pl.maxx do
         begin
           TRendererColumnDrawers.dc_yl := pl.top[x];
-          if TRendererColumnDrawers.dc_yl < viewheight then
+          if TRendererColumnDrawers.dc_yl < TRendererDraw.viewheight then
           begin
             TRendererColumnDrawers.dc_yh := pl.bottom[x];
 
@@ -1578,7 +1578,7 @@ begin
       for x := pl.minx to pl.maxx do
       begin
         TRendererColumnDrawers.dc_yl := pl.top[x];
-        if TRendererColumnDrawers.dc_yl < viewheight then
+        if TRendererColumnDrawers.dc_yl < TRendererDraw.viewheight then
         begin
           TRendererColumnDrawers.dc_yh := pl.bottom[x];
 {$IFNDEF HEXEN}
@@ -1710,7 +1710,7 @@ begin
     for x := pl.minx to pl.maxx do
     begin
       TRendererColumnDrawers.dc_yl := pl.top[x];
-      if TRendererColumnDrawers.dc_yl < viewheight then
+      if TRendererColumnDrawers.dc_yl < TRendererDraw.viewheight then
       begin
         TRendererColumnDrawers.dc_yh := pl.bottom[x];
 

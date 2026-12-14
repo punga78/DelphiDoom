@@ -1365,7 +1365,7 @@ begin
 
     mscale := mip.mipscale;
 
-    if depthbufferactive then
+    if TRendererDepthBuffer.depthbufferactive then
       // Obtain sorted front to back column list
       mipcols := mip.columnssortorder[(rot + 4) and 7]
     else
@@ -1420,7 +1420,7 @@ begin
               if top < mfloorclip[left] then
               begin
                 TRendererColorColumns.dc_color := col.dc_color;
-                if depthbufferactive then
+                if TRendererDepthBuffer.depthbufferactive then
                 begin
                   if depth >= TRendererDepthBuffer.R_DepthBufferAt(left, top) then
                     TRendererColorColumns.putpixelfunc(left, top);
@@ -1530,11 +1530,11 @@ begin
       right := right + centerx;
       if left < 0 then
         left := 0
-      else if left >= viewwidth then
+      else if left >= TRendererDraw.viewwidth then
         Continue;
 
-      if right >= viewwidth then
-        right := viewwidth - 1
+      if right >= TRendererDraw.viewwidth then
+        right := TRendererDraw.viewwidth - 1
       else if right < 0 then
         Continue;
 
@@ -1637,14 +1637,14 @@ begin
 
         if top < 0 then
           top := 0
-        else if top >= viewheight then
+        else if top >= TRendererDraw.viewheight then
         begin
           col := nil; // All columns ahead are below viewheight, set col = nil to advance
           Continue;
         end;
 
-        if bottom >= viewheight then
-          bottom := viewheight - 1
+        if bottom >= TRendererDraw.viewheight then
+          bottom := TRendererDraw.viewheight - 1
         else if bottom < 0 then
         begin
           col := col.next;
@@ -1674,7 +1674,7 @@ begin
 
           if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
           begin
-            if depthbufferactive then
+            if TRendererDepthBuffer.depthbufferactive then
             begin
               if renderflags and VSF_TRANSPARENCY <> 0 then
                 TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(batchcolfunc, scaley0)
@@ -1722,7 +1722,7 @@ begin
 
             if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
             begin
-              if depthbufferactive then
+              if TRendererDepthBuffer.depthbufferactive then
               begin
                 if renderflags and VSF_TRANSPARENCY <> 0 then
                   TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(batchcolfunc, scaley0)
@@ -1752,7 +1752,7 @@ begin
 
           if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
           begin
-            if depthbufferactive then
+            if TRendererDepthBuffer.depthbufferactive then
             begin
               if renderflags and VSF_TRANSPARENCY <> 0 then
                 TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(batchcolfunc, scaley0)
@@ -1938,7 +1938,7 @@ begin
       if h >= 0 then
       begin
         h := h div FRACUNIT;
-        if h < viewheight then
+        if h < TRendererDraw.viewheight then
         begin
           if (mh <= 0) or ((plheightsec <> -1) and (viewz > sectors[plheightsec].floorheight)) then
           begin
@@ -1963,7 +1963,7 @@ begin
       if h >= 0 then
       begin
         h := h div FRACUNIT;
-        if h < viewheight then
+        if h < TRendererDraw.viewheight then
         begin
           if (plheightsec <> -1) and (viewz >= sectors[plheightsec].ceilingheight) then
           begin
@@ -2046,7 +2046,7 @@ begin
     end
     else
     begin
-      dc_translation := PByteArray(NativeInt(translationtables) - 256 +
+      TRendererDraw.dc_translation := PByteArray(NativeInt(TRendererDraw.translationtables) - 256 +
         (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
       batchcolfunc := batchfuzztranscolfunc;
     end;
@@ -2059,7 +2059,7 @@ begin
   else if vis.mobjflags and MF_TRANSLATION <> 0 then
   begin
     batchcolfunc := batchtranscolfunc;
-    dc_translation := PByteArray(NativeInt(translationtables) - 256 +
+    TRendererDraw.dc_translation := PByteArray(NativeInt(TRendererDraw.translationtables) - 256 +
 {$IFDEF HEXEN}vis._class * ((MAXPLAYERS - 1) * 256) +
 {$ENDIF}
       (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
@@ -2067,19 +2067,19 @@ begin
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_translucent) then
   begin
     TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
-    curtrans8table := TRendererTrans8.R_GetTransparency8table(TRendererColumnDrawers.dc_alpha);
+    TRendererTrans8.curtrans8table := TRendererTrans8.R_GetTransparency8table(TRendererColumnDrawers.dc_alpha);
     batchcolfunc := batchtalphacolfunc;
   end
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_add) then
   begin
     TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
-    curadd8table := TRendererTrans8.R_GetAdditive8table(TRendererColumnDrawers.dc_alpha);
+    TRendererTrans8.curadd8table := TRendererTrans8.R_GetAdditive8table(TRendererColumnDrawers.dc_alpha);
     batchcolfunc := batchaddcolfunc;
   end
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_subtract) then
   begin
     TRendererColumnDrawers.dc_alpha := vis.mo.alpha;
-    cursubtract8table := TRendererTrans8.R_GetSubtractive8table(TRendererColumnDrawers.dc_alpha);
+    TRendererTrans8.cursubtract8table := TRendererTrans8.R_GetSubtractive8table(TRendererColumnDrawers.dc_alpha);
     batchcolfunc := batchsubtractcolfunc;
   end
   else if usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0) then

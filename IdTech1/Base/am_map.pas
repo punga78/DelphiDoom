@@ -1058,10 +1058,10 @@ begin
   LTarget.Width := f_w;
   // JVAL Clip line if in overlay mode
   LTarget.Clipped := amstate = am_overlay;
-  LTarget.ClipLeft := viewwindowx;
-  LTarget.ClipTop := viewwindowy;
-  LTarget.ClipRight := viewwindowx + viewwidth;
-  LTarget.ClipBottom := viewwindowy + viewheight;
+  LTarget.ClipLeft := TRendererDraw.viewwindowx;
+  LTarget.ClipTop := TRendererDraw.viewwindowy;
+  LTarget.ClipRight := TRendererDraw.viewwindowx + TRendererDraw.viewwidth;
+  LTarget.ClipBottom := TRendererDraw.viewwindowy + TRendererDraw.viewheight;
   if videomode = vm32bit then
   begin
     LTarget.Pixels := fb32;

@@ -1588,7 +1588,7 @@ begin
   // The tables are built by TRendererTextureMappingBuilder; here they are copied to the
   //  arrays that the renderer reads.
   try
-    LTables := texture_mapping.Build(LFocallength, centerxfrac, viewwidth, LTangents);
+    LTables := texture_mapping.Build(LFocallength, centerxfrac, TRendererDraw.viewwidth, LTangents);
   except
     on E: ERendererException do
       I_Error('%s', [E.Message]);
@@ -1596,7 +1596,7 @@ begin
 
   for LIndex := 0 to FINEANGLES div 2 - 1 do
     viewangletox[LIndex] := LTables.ViewAngleToX[LIndex];
-  for LX := 0 to viewwidth do
+  for LX := 0 to TRendererDraw.viewwidth do
     xtoviewangle[LX] := LTables.XToViewAngle[LX];
   clipangle := LTables.ClipAngle;
 end;
@@ -1654,10 +1654,10 @@ begin
 
   LSettings.ScreenWidth := SCREENWIDTH;
   LSettings.ScreenHeight := SCREENHEIGHT;
-  LSettings.ViewX := viewwindowx;
-  LSettings.ViewY := viewwindowy;
-  LSettings.ViewWidth := viewwidth;
-  LSettings.ViewHeight := viewheight;
+  LSettings.ViewX := TRendererDraw.viewwindowx;
+  LSettings.ViewY := TRendererDraw.viewwindowy;
+  LSettings.ViewWidth := TRendererDraw.viewwidth;
+  LSettings.ViewHeight := TRendererDraw.viewheight;
   LSettings.Width := MN_SCREENSHOTWIDTH;
   LSettings.Height := MN_SCREENSHOTHEIGHT;
   LSettings.BottomUp :=
@@ -1710,7 +1710,7 @@ begin
     begin
       LLevel := LZlightindex[LIndex * MAXLIGHTZ + LColumn];
       LZlighttable[LIndex][LColumn] := @LBasemap[LLevel * 256];
-      fog_zlight[LIndex][LColumn] := @fog_colormaps[LLevel * 256];
+      fog_zlight[LIndex][LColumn] := @TRendererData.fog_colormaps[LLevel * 256];
     end;
 
     for LColumn := 0 to HLL_MAXLIGHTZ - 1 do
@@ -1822,12 +1822,12 @@ begin
   LRules.ViewHeights(LFullviewheight, LBlockbase, LBlockdivisor);
   LDimensions := view_tables.Dimensions(setblocks, SCREENWIDTH, SCREENHEIGHT, LFullviewheight,
     LBlockbase, LBlockdivisor);
-  scaledviewwidth := LDimensions.ScaledViewWidth;
-  viewheight := LDimensions.ViewHeight;
+  TRendererDraw.scaledviewwidth := LDimensions.ScaledViewWidth;
+  TRendererDraw.viewheight := LDimensions.ViewHeight;
 
-  viewwidth := scaledviewwidth;
-  centery := viewheight div 2;
-  centerx := viewwidth div 2;
+  TRendererDraw.viewwidth := TRendererDraw.scaledviewwidth;
+  centery := TRendererDraw.viewheight div 2;
+  centerx := TRendererDraw.viewwidth div 2;
 {$IFNDEF OPENGL}
   xfocallen := centerx / tan(fov * ANGLE_T_TO_RAD / 2); // JVAL: Slopes
 {$ENDIF}
@@ -1862,7 +1862,7 @@ begin
 {$ENDIF}
   end;
 
-  TRendererDraw.R_InitBuffer(scaledviewwidth, viewheight);
+  TRendererDraw.R_InitBuffer(TRendererDraw.scaledviewwidth, TRendererDraw.viewheight);
 
   TRendererMainLocal.R_InitTextureMapping;
 
@@ -1873,7 +1873,7 @@ begin
 {$ELSE}
   pspritescale := TX87Double.RoundScaledQuotient(centerx, monitor_relative_aspect, FRACUNIT, 160);
 {$ENDIF}
-  pspriteyscale := Round((((SCREENHEIGHT * viewwidth) / SCREENWIDTH) * FRACUNIT) / 200);
+  pspriteyscale := Round((((SCREENHEIGHT * TRendererDraw.viewwidth) / SCREENWIDTH) * FRACUNIT) / 200);
   pspriteiscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, pspritescale);
 
   if excludewidescreenplayersprites then
@@ -1887,29 +1887,29 @@ begin
   pspriteiscalep := TEngineFixedRoutines.FixedDiv(FRACUNIT, pspritescalep);
 
   // thing clipping
-  for LIndex := 0 to viewwidth - 1 do
-    screenheightarray[LIndex] := viewheight;
+  for LIndex := 0 to TRendererDraw.viewwidth - 1 do
+    screenheightarray[LIndex] := TRendererDraw.viewheight;
 
 {$IFNDEF OPENGL}
   // planes: the tables are made by TRendererViewTables
-  LSlopes := view_tables.Slopes(projectiony, centeryfrac, viewheight);
-  for LIndex := 0 to viewheight - 1 do
+  LSlopes := view_tables.Slopes(projectiony, centeryfrac, TRendererDraw.viewheight);
+  for LIndex := 0 to TRendererDraw.viewheight - 1 do
   begin
     yslope[LIndex] := LSlopes.YSlope[LIndex]; // JVAL for correct aspect
     slyslope[LIndex] := LSlopes.LightYSlope[LIndex]; // JVAL: 20200430 - For slope lightmap
   end;
 
-  SetLength(LColumncosines, viewwidth);
-  for LIndex := 0 to viewwidth - 1 do
+  SetLength(LColumncosines, TRendererDraw.viewwidth);
+  for LIndex := 0 to TRendererDraw.viewwidth - 1 do
     LColumncosines[LIndex] := fixedcosine[xtoviewangle[LIndex] div FRACUNIT];
   LDistscales := view_tables.DistanceScales(LColumncosines);
-  for LIndex := 0 to viewwidth - 1 do
+  for LIndex := 0 to TRendererDraw.viewwidth - 1 do
     distscale[LIndex] := LDistscales[LIndex];
 {$ENDIF}
 
   // Calculate the light levels to use
   //  for each level / scale combination.
-  LScalelightindex := light_tables.ScaleLight(TLightTableConfig.Default, viewwidth, SCREENWIDTH);
+  LScalelightindex := light_tables.ScaleLight(TLightTableConfig.Default, TRendererDraw.viewwidth, SCREENWIDTH);
   LScaletable := Pscalelight_t(LRules.BaseScaleLight);
   LBasemap := LRules.BaseColormaps;
   for LIndex := 0 to LIGHTLEVELS - 1 do
@@ -1918,14 +1918,14 @@ begin
     begin
       LLevel := LScalelightindex[LIndex * MAXLIGHTSCALE + LColumn];
       LScaletable[LIndex][LColumn] := @LBasemap[LLevel * 256];
-      fog_scalelight[LIndex][LColumn] := @fog_colormaps[LLevel * 256];
+      fog_scalelight[LIndex][LColumn] := @TRendererData.fog_colormaps[LLevel * 256];
     end;
   end;
 
 
   if setdetail >= DL_NORMAL then
   begin
-    LHighlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, viewwidth, SCREENWIDTH,
+    LHighlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, TRendererDraw.viewwidth, SCREENWIDTH,
       TRendererData.R_RendererProfile.DoomLightLevelColumns);
     for LIndex := 0 to LIGHTLEVELS - 1 do
       for LColumn := 0 to HLL_MAXLIGHTSCALE - 1 do
@@ -2151,7 +2151,7 @@ begin
   if not Assigned(main_dynlights) then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   if main_dynlights.Load(gldefs_as_lightdef) then
-    lightdeflumppresent := true;
+    TRendererDynLights.lightdeflumppresent := true;
 {$ENDIF}
 
   framecount := 0;
@@ -2342,7 +2342,7 @@ begin
     LSblocks := screenblocks;
     if LSblocks > 11 then
       LSblocks := 11;
-    LCy := Round((viewheight + ((APlayer.lookdir16 * LSblocks) / 16) * SCREENHEIGHT / 1000) / 2);   // JVAL Smooth Look Up/Down
+    LCy := Round((TRendererDraw.viewheight + ((APlayer.lookdir16 * LSblocks) / 16) * SCREENHEIGHT / 1000) / 2);   // JVAL Smooth Look Up/Down
     if centery <> LCy then
     begin
       centery := LCy;
@@ -2351,7 +2351,7 @@ begin
       // Per frame while the player looks up or down: not through TRendererViewTables (it makes
       //  arrays), the same rows as there
       LDy := -centeryfrac - FRACUNIT div 2;
-      for LIndex := 0 to viewheight - 1 do
+      for LIndex := 0 to TRendererDraw.viewheight - 1 do
       begin
         LDy := LDy + FRACUNIT;
         LDy1 := abs(LDy);
@@ -2466,11 +2466,11 @@ begin
   else
   begin
     // JVAL: Mars fog sectors
-    LOffset := (NativeInt(ACmap) - NativeInt(colormaps));
+    LOffset := (NativeInt(ACmap) - NativeInt(TRendererData.colormaps));
     if (LOffset >= 0) and (LOffset <= NUMCOLORMAPS * 256) then
-      result := FRACUNIT - (NativeInt(ACmap) - NativeInt(colormaps)) div 256 * FRACUNIT div NUMCOLORMAPS
+      result := FRACUNIT - (NativeInt(ACmap) - NativeInt(TRendererData.colormaps)) div 256 * FRACUNIT div NUMCOLORMAPS
     else
-      result := FRACUNIT - (NativeInt(ACmap) - NativeInt(fog_colormaps)) div 256 * FRACUNIT div NUMCOLORMAPS;
+      result := FRACUNIT - (NativeInt(ACmap) - NativeInt(TRendererData.fog_colormaps)) div 256 * FRACUNIT div NUMCOLORMAPS;
   end;
 end;
 
@@ -2485,22 +2485,22 @@ var
 begin
 {$IFDEF DOOM}
   if fixedcolormapnum = INVERSECOLORMAP then
-    result := @inversecolormap32
+    result := @TRendererData.inversecolormap32
   else if not Assigned(ACmap) then
 {$ELSE}
   if not Assigned(ACmap) then
 {$ENDIF}
-    result := @colormaps32[6 * 256] // FuzzLight
+    result := @TRendererData.colormaps32[6 * 256] // FuzzLight
   else
   begin
     // JVAL: Mars fog sectors
-    LOffset := (NativeInt(ACmap) - NativeInt(colormaps));
+    LOffset := (NativeInt(ACmap) - NativeInt(TRendererData.colormaps));
     if (LOffset >= 0) and (LOffset <= NUMCOLORMAPS * 256) then
-      result := @colormaps32[LOffset]
+      result := @TRendererData.colormaps32[LOffset]
     else
     begin
-      LOffset := (NativeInt(ACmap) - NativeInt(fog_colormaps));
-      result := @fog_colormaps32[LOffset];
+      LOffset := (NativeInt(ACmap) - NativeInt(TRendererData.fog_colormaps));
+      result := @TRendererData.fog_colormaps32[LOffset];
     end;
   end;
 end;

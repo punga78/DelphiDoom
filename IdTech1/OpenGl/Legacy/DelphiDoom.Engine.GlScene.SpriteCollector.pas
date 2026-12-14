@@ -136,7 +136,7 @@ begin
   LSprite.cm := -1;
   if LMobj.translationtable <> nil then
     for LIndex := 0 to Ord(CR_LIMIT) - 1 do
-      if colorregions[LIndex] = LMobj.translationtable then
+      if TRendererDraw.colorregions[LIndex] = LMobj.translationtable then
       begin
         LSprite.cm := LIndex;
         break;
@@ -148,7 +148,7 @@ begin
       integer((LongWord(LMobj.flags) and LongWord(MF_TRANSLATION)) shr MF_TRANSSHIFT);
   if not IsIntegerInRange(LSprite.cm, 0, CR_INVUL) then
     LSprite.cm := Ord(CR_LIMIT);
-  LSprite.gltexture := TGlTextureRoutines.gld_RegisterPatch(AVisSprite.patch + firstspritelump, LSprite.cm);
+  LSprite.gltexture := TGlTextureRoutines.gld_RegisterPatch(AVisSprite.patch + TRendererData.firstspritelump, LSprite.cm);
   if LSprite.gltexture = nil then
     Exit;
 

@@ -21,8 +21,13 @@ type
   end;
   Pcustomcolormap_t = ^customcolormap_t;
 
-var
-  customcolormap: Pcustomcolormap_t = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererColormapsState = class sealed
+  public
+    class var
+      customcolormap: Pcustomcolormap_t;
+  end;
 
 implementation
 

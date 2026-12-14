@@ -858,7 +858,7 @@ begin
   LRedrawbkscn := false;
   LDrawhu := false;
 
-  if borderneedsrefresh then
+  if TRendererDraw.borderneedsrefresh then
     borderdrawcount := 3;
 
   // change the view size if needed
@@ -944,7 +944,7 @@ begin
   // see if the border needs to be updated to the screen
     if amstate <> am_only then
     begin
-      if scaledviewwidth <> SCREENWIDTH then
+      if TRendererDraw.scaledviewwidth <> SCREENWIDTH then
       begin
         if sbiconsactive or menuactive or menuactivestate or not viewactivestate or TMainLocalRoutines.D_Console.IsActive then
           borderdrawcount := 3;
@@ -970,7 +970,7 @@ begin
     if amstate = am_only then
       LY := 4
     else
-      LY := (viewwindowy * 200) div SCREENHEIGHT + 4;
+      LY := (TRendererDraw.viewwindowy * 200) div SCREENHEIGHT + 4;
     V_DrawPatch(160, LY, SCN_FG,
       'PAUSED', true);
   end;

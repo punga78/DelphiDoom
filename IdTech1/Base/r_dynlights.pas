@@ -48,9 +48,6 @@ type
   GLDRenderLight = TDynLightRender;
   PGLDRenderLight = PDynLightRender;
 
-var
-  lightdeflumppresent: boolean = false;
-
 type
   dlsortitem_t = record
     l: PGLDRenderLight;
@@ -69,11 +66,6 @@ type
   dlsortitem_tArray = array[0..$FFFF] of dlsortitem_t;
   Pdlsortitem_tArray = ^dlsortitem_tArray;
 
-var
-  dlbuffer: Pdlsortitem_tArray = nil;
-  numdlitems: integer = 0;
-  realdlitems: integer = 0;
-
 const
   DLIGHTSDRAWRANGE = 2048 * FRACUNIT;
 
@@ -87,6 +79,12 @@ type
   /// </summary>
   TRendererDynLights = class sealed
   public
+    class var
+      lightdeflumppresent: boolean;
+      dlbuffer: Pdlsortitem_tArray;
+      numdlitems: integer;
+      realdlitems: integer;
+  public
     //==============================================================================
     //
     // R_FreeDynamicLightItems
@@ -96,7 +94,6 @@ type
     //==============================================================================
     class procedure R_FreeDynamicLightItems; static;
   end;
-
 
 implementation
 

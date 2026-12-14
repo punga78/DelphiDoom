@@ -300,7 +300,7 @@ begin
   mid := ds.midsec;
   midside := ds.midside; //@sides[mid.midline.sidenum[0]];
   curline := ds.curline;
-  texnum := texturetranslation[midside.midtexture];
+  texnum := TRendererData.texturetranslation[midside.midtexture];
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
@@ -472,7 +472,7 @@ begin
         begin
           TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(texnum, texturecolumn);
         end;
-        if depthbufferactive then
+        if TRendererDepthBuffer.depthbufferactive then
           TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
         else
           wallcolfunc;
@@ -528,7 +528,7 @@ begin
 
   midside := ds.midside; //@sides[mid.midline.sidenum[0]];
   curline := ds.curline;
-  texnum := texturetranslation[midside.midtexture];
+  texnum := TRendererData.texturetranslation[midside.midtexture];
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
@@ -750,7 +750,7 @@ begin
       if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
       begin
         TRendererColumnDrawers.dc_fog := ds.midsiderange.fog[0]; // JVAL: Mars fog sectors
-        if depthbufferactive then
+        if TRendererDepthBuffer.depthbufferactive then
           TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
         else
           wallcolfunc;
@@ -791,7 +791,7 @@ begin
       begin
         TRendererColumnDrawers.dc_texturemid := texturemid[1];
         TRendererColumnDrawers.dc_fog := ds.midsiderange.fog[1]; // JVAL: Mars fog sectors
-        if depthbufferactive then
+        if TRendererDepthBuffer.depthbufferactive then
           TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
         else
           wallcolfunc;
@@ -856,7 +856,7 @@ begin
   mid := ds.midsec;
   midside := ds.midside; //@sides[mid.midline.sidenum[0]];
   curline := ds.curline;
-  texnum := texturetranslation[midside.midtexture];
+  texnum := TRendererData.texturetranslation[midside.midtexture];
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
@@ -966,7 +966,7 @@ begin
         begin
           TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(texnum, texturecolumn);
         end;
-        if depthbufferactive then
+        if TRendererDepthBuffer.depthbufferactive then
           TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
         else
           wallcolfunc;
@@ -1010,7 +1010,7 @@ begin
   mid := ds.midsec;
   midside := ds.midside; //@sides[mid.midline.sidenum[0]];
   curline := ds.curline;
-  texnum := texturetranslation[midside.midtexture];
+  texnum := TRendererData.texturetranslation[midside.midtexture];
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
@@ -1149,7 +1149,7 @@ begin
       if TRendererColumnDrawers.dc_yl <= TRendererColumnDrawers.dc_yh then
       begin
         TRendererColumnDrawers.dc_fog := ds.midsiderange.fog[0]; // JVAL: Mars fog sectors
-        if depthbufferactive then
+        if TRendererDepthBuffer.depthbufferactive then
           TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
         else
           wallcolfunc;
@@ -1179,7 +1179,7 @@ begin
       begin
         TRendererColumnDrawers.dc_texturemid := texturemid[1];
         TRendererColumnDrawers.dc_fog := ds.midsiderange.fog[1]; // JVAL: Mars fog sectors
-        if depthbufferactive then
+        if TRendererDepthBuffer.depthbufferactive then
           TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
         else
           wallcolfunc;
@@ -1511,8 +1511,8 @@ begin
     x1 := p1.x;
     if x1 < 0 then
       x1 := 0
-    else if x1 >= viewwidth then
-      x1 := viewwidth - 1;
+    else if x1 >= TRendererDraw.viewwidth then
+      x1 := TRendererDraw.viewwidth - 1;
 
     x2 := p2.x;
     if x2 < 0 then
@@ -1520,9 +1520,9 @@ begin
       x2 := 0;
       x2stop := 0;
     end
-    else if x2 >= viewwidth then
+    else if x2 >= TRendererDraw.viewwidth then
     begin
-      x2 := viewwidth - 1;
+      x2 := TRendererDraw.viewwidth - 1;
       x2stop := x2
     end
     else
@@ -1552,8 +1552,8 @@ begin
 
       if y < 0 then
         y := 0
-      else if y >= viewheight then
-        y := viewheight - 1;
+      else if y >= TRendererDraw.viewheight then
+        y := TRendererDraw.viewheight - 1;
 
       if y < vis.top[x1] then
         vis.top[x1] := y;
@@ -1606,17 +1606,17 @@ begin
     x1 := p1.x;
     if x1 < 0 then
       x1 := 0
-    else if x1 >= viewwidth then
-      x1 := viewwidth - 1;
+    else if x1 >= TRendererDraw.viewwidth then
+      x1 := TRendererDraw.viewwidth - 1;
 
     x2 := p2.x;
     if x2 < 0 then
     begin
       x2stop := 0;
     end
-    else if x2 >= viewwidth then
+    else if x2 >= TRendererDraw.viewwidth then
     begin
-      x2 := viewwidth - 1;
+      x2 := TRendererDraw.viewwidth - 1;
       x2stop := x2
     end
     else
@@ -1650,7 +1650,7 @@ begin
     begin
       if vis.top[x1] > 0 then
         Dec(vis.top[x1]);
-      if vis.bottom[x1] < viewheight - 1 then
+      if vis.bottom[x1] < TRendererDraw.viewheight - 1 then
         Inc(vis.bottom[x1]);
     end;
 
