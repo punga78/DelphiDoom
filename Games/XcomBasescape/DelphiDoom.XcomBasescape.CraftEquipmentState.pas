@@ -7,6 +7,7 @@
 {  the license of this unit                                                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBasescape.CraftEquipmentState;
 
 interface
@@ -22,7 +23,9 @@ type
   ///   The equipment of a craft: for each item the stores and the craft, with the arrows (the left one moves an
   ///   item to the base, the right one to the craft; the right button moves all, held down they repeat). A fixed
   ///   weapon is a vehicle that takes room and, if it uses ammunition, takes the ammunition from the stores.
-  ///   Not ported: the Inventory button (it needs the battlescape: it does nothing)
+  ///   Not ported: the Inventory button (it needs the battlescape: it does nothing). A comfort that OpenXcom does
+  ///   not have (issue 213): Ctrl with a digit 1..9 saves the equipment of the craft, the digit alone replaces the
+  ///   equipment with the saved one, as far as the stores and the craft allow
   /// </summary>
   TXcomCraftEquipmentState = class(TXcomState)
   strict private
@@ -51,12 +54,21 @@ type
     procedure ShowError(const AMessage: string);
     procedure OkClick(AAction: TXcomAction);
     procedure ClearClick(AAction: TXcomAction);
+    procedure LoadoutKey(AAction: TXcomAction);
+    procedure SaveLoadout(ASlot: Integer);
+    procedure ApplyLoadout(ASlot: Integer);
+    procedure UnloadAll;
+    procedure ShowLoadoutNote(const AFormat: string; ASlot: Integer);
   public
+    /// <summary>The screen of the equipment of a craft</summary>
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="ACraft">The index of the craft in the base</param>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ACraft: Integer);
+    /// <summary>Frees the screen</summary>
     destructor Destroy; override;
+    /// <summary>Advances the held arrows</summary>
     procedure Think; override;
+    /// <summary>The list of the items</summary>
     property List: TXcomTextList read FList;
   end;
 
@@ -66,7 +78,13 @@ uses
   DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomGeoscape.Strategy, DelphiDoom.XcomMenu.ErrorMessageState,
   DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomMod.RuleCraft, DelphiDoom.XcomMod.RuleUnit,
   DelphiDoom.XcomMod.Armor, DelphiDoom.XcomSave.Vehicle, DelphiDoom.XcomSave.SavedGame,
-  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.RulesetRules, DelphiDoom.XcomBasescape.Names;
+  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.RulesetRules, DelphiDoom.XcomBasescape.Names,
+  DelphiDoom.XcomSave.ItemContainer, DelphiDoom.XcomSave.CraftLoadouts;
+
+const
+  SLoadoutSaved = 'LOADOUT %d SAVED';
+  SLoadoutApplied = 'LOADOUT %d APPLIED';
+  SLoadoutEmpty = 'LOADOUT %d IS EMPTY';
 
 { TXcomCraftEquipmentState }
 
@@ -108,7 +126,7 @@ begin
   SetInterface('craftEquipment');
   LElement := Default(TXcomInterfaceElement);
   LInterface := Host.Resources.GetInterface('craftEquipment');
-  if LInterface <> nil then
+  if Assigned(LInterface) then
     LInterface.TryGetElement('ammoColor', LElement);
   FAmmoColor := Byte(LElement.Color);
   Add(FWindow, 'window', 'craftEquipment');
@@ -127,6 +145,8 @@ begin
   FBtnOk.SetText(Tr('STR_OK'));
   FBtnOk.OnMouseClick(OkClick);
   FBtnOk.OnKeyboardPress(OkClick, Host.Options.KeyCancel);
+  // every key: a key with Ctrl reaches only the handler of any key
+  FBtnOk.OnKeyboardPress(LoadoutKey);
   FBtnClear.SetText(Tr('STR_UNLOAD_CRAFT'));
   FBtnClear.OnMouseClick(ClearClick);
   FBtnClear.Visible := LNewBattle;
@@ -251,7 +271,7 @@ begin
   LPalette := Default(TXcomInterfaceElement);
   LPalette.Color := -1;
   LInterface := Host.Resources.GetInterface('craftEquipment');
-  if LInterface <> nil then
+  if Assigned(LInterface) then
   begin
     LInterface.TryGetElement('errorMessage', LMessage);
     LInterface.TryGetElement('errorPalette', LPalette);
@@ -425,6 +445,11 @@ begin
 end;
 
 procedure TXcomCraftEquipmentState.ClearClick(AAction: TXcomAction);
+begin
+  UnloadAll;
+end;
+
+procedure TXcomCraftEquipmentState.UnloadAll;
 var
   LIndex: Integer;
 begin
@@ -434,6 +459,71 @@ begin
     FArrows.SelectRow(LIndex);
     MoveToBase(MaxInt);
   end;
+end;
+
+procedure TXcomCraftEquipmentState.LoadoutKey(AAction: TXcomAction);
+var
+  LSlot, LModifiers: Integer;
+begin
+  LSlot := AAction.Details^.Key - Ord('0');
+  if (LSlot < 1) or (LSlot > TXcomCraftLoadouts.SLOT_COUNT) then
+    Exit;
+  LModifiers := AAction.Details^.Modifiers and (XCOM_KMOD_CTRL or XCOM_KMOD_ALT or XCOM_KMOD_SHIFT);
+  if LModifiers = 0 then
+    ApplyLoadout(LSlot)
+  else if LModifiers and not XCOM_KMOD_CTRL = 0 then
+    SaveLoadout(LSlot);
+end;
+
+procedure TXcomCraftEquipmentState.SaveLoadout(ASlot: Integer);
+var
+  LContents: TXcomItemContainer;
+  LItem: string;
+begin
+  LContents := TXcomItemContainer.Create;
+  try
+    for LItem in FItems do
+      if InCraft(LItem) > 0 then
+        LContents.AddItem(LItem, InCraft(LItem));
+    TXcomStrategy.SavedGame(Host).CraftLoadouts.Store(ASlot, LContents);
+    ShowLoadoutNote(SLoadoutSaved, ASlot);
+  finally
+    LContents.Free;
+  end;
+end;
+
+procedure TXcomCraftEquipmentState.ApplyLoadout(ASlot: Integer);
+var
+  LWanted: TXcomItemContainer;
+  LIndex, LQuantity: Integer;
+  LRule: TXcomRuleItem;
+begin
+  LWanted := TXcomStrategy.SavedGame(Host).CraftLoadouts.Items(ASlot);
+  if not Assigned(LWanted) then
+  begin
+    ShowLoadoutNote(SLoadoutEmpty, ASlot);
+    Exit;
+  end;
+  UnloadAll;
+  // the items that the list does not show are neither in the stores nor in the craft: they cannot be loaded
+  for LIndex := 0 to FItems.Count - 1 do
+  begin
+    LQuantity := LWanted.GetItem(FItems[LIndex]);
+    if LQuantity = 0 then
+      Continue;
+    LRule := TXcomStrategy.Ruleset(Host).Items.Find(FItems[LIndex]);
+    // a full craft takes no more items: one message is enough
+    if not LRule.FixedWeapon and (FCraft.Rules.MaxItems > 0) and (FTotalItems >= FCraft.Rules.MaxItems) then
+      Continue;
+    FArrows.SelectRow(LIndex);
+    MoveToCraft(LQuantity);
+  end;
+  ShowLoadoutNote(SLoadoutApplied, ASlot);
+end;
+
+procedure TXcomCraftEquipmentState.ShowLoadoutNote(const AFormat: string; ASlot: Integer);
+begin
+  FTxtTitle.SetText(Format(AFormat, [ASlot]));
 end;
 
 end.

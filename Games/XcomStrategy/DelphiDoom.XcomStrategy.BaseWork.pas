@@ -8,6 +8,7 @@
 {  Games\XcomFormats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomStrategy.BaseWork;
 
 interface
@@ -20,7 +21,7 @@ uses
   DelphiDoom.XcomSave.ResearchProject, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomSave.MissionSite,
   DelphiDoom.XcomSave.Settings.Intf, DelphiDoom.XcomStrategy.Types, DelphiDoom.XcomStrategy.Events.Intf,
   DelphiDoom.XcomStrategy.Settings.Intf, DelphiDoom.XcomStrategy.ProductionStepper,
-  DelphiDoom.XcomStrategy.ResearchCompletion;
+  DelphiDoom.XcomStrategy.ResearchCompletion, DelphiDoom.XcomStrategy.ProductionQueue;
 
 type
   /// <summary>
@@ -40,14 +41,17 @@ type
     FStepper: TXcomProductionStepper;
     FCapacity: TXcomBaseCapacity;
     FCompletion: TXcomResearchCompletion;
+    FQueue: TXcomProductionQueue;
     procedure AdvanceTransfer(const ATransfer: TXcomTransfer; const ABase: TXcomBase);
     procedure ReceiveArrivedTransfers;
     procedure StepProductions(const ABase: TXcomBase);
     procedure FinishResearch(const ABase: TXcomBase);
   public
+    /// <summary>The parts of the game that the work of the bases reads and changes (none is owned)</summary>
     constructor Create(const AGame: TXcomSavedGame; const ARuleset: TXcomRuleset; const ARandom: IXcomRandom;
       const AEvents: IXcomGeoscapeEvents; const ASettings: IXcomStrategySettings;
       const ASaveSettings: IXcomSaveSettings);
+    /// <summary>Frees the helpers</summary>
     destructor Destroy; override;
     /// <summary>
     ///   Turns the research cascade on: a finished project discovers its free topic and its lookup, and reports the new
@@ -57,7 +61,8 @@ type
     procedure EnableResearchCascade;
     /// <summary>
     ///   The base parts of time1Hour: the transfers advance (and what arrived is received), the productions
-    ///   step, a storage that is too full is announced, the first mission site that is not shown is announced
+    ///   step (and the first orders of the queue start if they can), a storage that is too full is announced, the
+    ///   first mission site that is not shown is announced
     /// </summary>
     procedure Hourly;
     /// <summary>The base part of time1Day: constructions, research, wounds and the daily psionic training</summary>
@@ -84,17 +89,19 @@ begin
   FSaveSettings := ASaveSettings;
   FStepper := TXcomProductionStepper.Create(ARuleset);
   FCapacity := TXcomBaseCapacity.Create(ARuleset);
+  FQueue := TXcomProductionQueue.Create(ARuleset);
 end;
 
 procedure TXcomBaseWork.EnableResearchCascade;
 begin
-  if FCompletion = nil then
+  if not Assigned(FCompletion) then
     FCompletion := TXcomResearchCompletion.Create(FGame, FRuleset, FRandom, FEvents);
 end;
 
 destructor TXcomBaseWork.Destroy;
 begin
   FCompletion.Free;
+  FQueue.Free;
   FCapacity.Free;
   FStepper.Free;
   inherited Destroy;
@@ -194,6 +201,9 @@ begin
       FEvents.ProductionFinished(ABase, LNames[LIndex], LResults[LIndex]);
       ABase.RemoveProduction(LProductions[LIndex]);
     end;
+  // the engineers that are free go to the orders that wait; without orders nothing happens
+  while Assigned(FQueue.StartNext(ABase, FGame)) do
+    ;
 end;
 
 procedure TXcomBaseWork.Hourly;

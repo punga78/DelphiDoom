@@ -7,6 +7,7 @@
 {  Games\XcomFormats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBasescape.ManufactureInfoState;
 
 interface
@@ -16,20 +17,25 @@ uses
   DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.InteractiveSurface, DelphiDoom.XcomUi.Types,
   DelphiDoom.XcomUi.Window, DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextButton, DelphiDoom.XcomUi.ToggleTextButton,
   DelphiDoom.XcomUi.ArrowButton, DelphiDoom.XcomSave.Base, DelphiDoom.XcomSave.Production,
-  DelphiDoom.XcomSave.BaseCapacity, DelphiDoom.XcomMod.RuleManufacture, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomBasescape.HoldRepeater;
+  DelphiDoom.XcomSave.BaseCapacity, DelphiDoom.XcomMod.RuleManufacture, DelphiDoom.XcomMod.Ruleset,
+  DelphiDoom.XcomBasescape.HoldRepeater;
 
 type
   /// <summary>
   ///   The engineers and the number of units of a production (more and less with the left button, all or infinite
   ///   with the right, repeating while held), the sale of what it produces and the profit of a month. For a new
   ///   production (made from an item) OK pays the first unit and starts it and closes this screen and the one
-  ///   below; for one that exists the button stops it
+  ///   below; for one that exists the button stops it. For an order of the queue (issue 213) OK adds the order
+  ///   without paying, the engineers are not chosen (it takes the free ones when it starts) and the other button,
+  ///   or the cancel key, gives it up
   /// </summary>
   TXcomManufactureInfoState = class(TXcomState)
   strict private
     FBase: TXcomBase;
     FItem: TXcomRuleManufacture;
     FProduction: TXcomProduction;
+    FQueued: Boolean;
+    FDraft: TXcomProduction;
     FCapacity: TXcomBaseCapacity;
     FProducedItemsValue: Integer;
     FWindow: TXcomWindow;
@@ -72,19 +78,31 @@ type
     procedure MoreUnitClick(AAction: TXcomAction);
     procedure LessUnitClick(AAction: TXcomAction);
     procedure ShowNoHangars;
+    procedure AddOrder;
   public
     /// <summary>A production that exists (not owned)</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AProduction: TXcomProduction);
-    /// <summary>A new production for an item: it is made, with one unit, and added to the base</summary>
-    constructor CreateForRule(AHost: TXcomStateHost; ABase: TXcomBase; AItem: TXcomRuleManufacture);
+    /// <summary>
+    ///   A new production for an item: it is made, with one unit, and added to the base. With AQueued it is an
+    ///   order of the queue of the base instead: the base does not have it and nothing is paid
+    /// </summary>
+    constructor CreateForRule(AHost: TXcomStateHost; ABase: TXcomBase; AItem: TXcomRuleManufacture;
+      AQueued: Boolean = False);
+    /// <summary>Frees the screen</summary>
     destructor Destroy; override;
+    /// <summary>Advances the held arrows</summary>
     procedure Think; override;
     /// <summary>getMonthlyNetFunds: the change in the funds in a month (not the net worth)</summary>
     function MonthlyNetFunds: Integer;
+    /// <summary>More engineers to the production</summary>
     procedure MoreEngineer(AChange: Integer);
+    /// <summary>Fewer engineers to the production</summary>
     procedure LessEngineer(AChange: Integer);
+    /// <summary>More units</summary>
     procedure MoreUnit(AChange: Integer);
+    /// <summary>Fewer units</summary>
     procedure LessUnit(AChange: Integer);
+    /// <summary>The production of the screen (for an order, a draft that the base does not have)</summary>
     property Production: TXcomProduction read FProduction;
   end;
 
@@ -92,10 +110,12 @@ implementation
 
 uses
   DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomGeoscape.Strategy,
-  DelphiDoom.XcomStrategy.ProductionStepper, DelphiDoom.XcomGeoscape.Funding, DelphiDoom.XcomMenu.ErrorMessageState;
+  DelphiDoom.XcomStrategy.ProductionStepper, DelphiDoom.XcomGeoscape.Funding, DelphiDoom.XcomMenu.ErrorMessageState,
+  DelphiDoom.XcomSave.ProductionOrder;
 
 const
   INFINITY_SIGN = #$221E;
+  SQueuedSuffix = ' (QUEUE)';
 
 { TXcomManufactureInfoState }
 
@@ -109,12 +129,13 @@ begin
 end;
 
 constructor TXcomManufactureInfoState.CreateForRule(AHost: TXcomStateHost; ABase: TXcomBase;
-  AItem: TXcomRuleManufacture);
+  AItem: TXcomRuleManufacture; AQueued: Boolean);
 begin
   inherited Create(AHost);
   FBase := ABase;
   FItem := AItem;
   FProduction := nil;
+  FQueued := AQueued;
   BuildUi;
 end;
 
@@ -126,6 +147,7 @@ begin
   FRepeatLessEngineer.Free;
   FRepeatMoreEngineer.Free;
   FCapacity.Free;
+  FDraft.Free;
 end;
 
 procedure TXcomManufactureInfoState.BuildUi;
@@ -181,7 +203,9 @@ begin
   Add(FBtnSell, 'button1', 'manufactureInfo');
   CenterAllSurfaces;
   FWindow.SetBackground(Host.Resources.GetSurface('BACK17.SCR'));
-  if Assigned(FItem) then
+  if FQueued then
+    FTxtTitle.SetText(Tr(FItem.Name).Text + SQueuedSuffix)
+  else if Assigned(FItem) then
     FTxtTitle.SetText(Tr(FItem.Name))
   else
     FTxtTitle.SetText(Tr(FProduction.Rules.Name));
@@ -210,13 +234,24 @@ begin
   FBtnOk.SetText(Tr('STR_OK'));
   FBtnOk.OnMouseClick(OkClick);
   FBtnOk.OnKeyboardPress(OkClick, Host.Options.KeyOk);
-  FBtnOk.OnKeyboardPress(OkClick, Host.Options.KeyCancel);
-  FBtnStop.SetText(Tr('STR_STOP_PRODUCTION'));
   FBtnStop.OnMouseClick(StopClick);
-  if FProduction = nil then
+  if FQueued then
+  begin
+    FBtnStop.SetText(Tr('STR_CANCEL_UC'));
+    FBtnStop.OnKeyboardPress(StopClick, Host.Options.KeyCancel);
+  end
+  else
+  begin
+    FBtnStop.SetText(Tr('STR_STOP_PRODUCTION'));
+    FBtnOk.OnKeyboardPress(OkClick, Host.Options.KeyCancel);
+  end;
+  if not Assigned(FProduction) then
   begin
     FProduction := TXcomProduction.Create(FItem, 1);
-    FBase.AddProduction(FProduction);
+    if FQueued then
+      FDraft := FProduction
+    else
+      FBase.AddProduction(FProduction);
   end;
   FBtnSell.SetPressed(FProduction.SellItems);
   InitProfitInfo;
@@ -297,7 +332,9 @@ end;
 
 procedure TXcomManufactureInfoState.StopClick(AAction: TXcomAction);
 begin
-  FBase.RemoveProduction(FProduction);
+  // the draft of an order is not in the base
+  if not FQueued then
+    FBase.RemoveProduction(FProduction);
   ExitState;
 end;
 
@@ -305,7 +342,9 @@ procedure TXcomManufactureInfoState.OkClick(AAction: TXcomAction);
 var
   LStepper: TXcomProductionStepper;
 begin
-  if Assigned(FItem) then
+  if FQueued then
+    AddOrder
+  else if Assigned(FItem) then
   begin
     LStepper := TXcomProductionStepper.Create(TXcomStrategy.Ruleset(Host));
     try
@@ -316,6 +355,16 @@ begin
   end;
   FProduction.SellItems := FBtnSell.GetPressed;
   ExitState;
+end;
+
+procedure TXcomManufactureInfoState.AddOrder;
+var
+  LOrder: TXcomProductionOrder;
+begin
+  LOrder := TXcomProductionOrder.Create(FItem, FProduction.AmountTotal);
+  LOrder.InfiniteAmount := FProduction.InfiniteAmount;
+  LOrder.SellItems := FBtnSell.GetPressed;
+  FBase.ProductionQueue.Add(LOrder);
 end;
 
 procedure TXcomManufactureInfoState.ExitState;
@@ -345,7 +394,8 @@ procedure TXcomManufactureInfoState.MoreEngineer(AChange: Integer);
 var
   LAvailableEngineer, LAvailableSpace: Integer;
 begin
-  if AChange <= 0 then
+  // an order takes the engineers when it starts
+  if FQueued or (AChange <= 0) then
     Exit;
   LAvailableEngineer := FCapacity.AvailableEngineers(FBase);
   LAvailableSpace := FCapacity.FreeWorkshops(FBase);
@@ -383,7 +433,7 @@ begin
   LPalette := Default(TXcomInterfaceElement);
   LPalette.Color := -1;
   LInterface := Host.Resources.GetInterface('basescape');
-  if LInterface <> nil then
+  if Assigned(LInterface) then
   begin
     LInterface.TryGetElement('errorMessage', LMessage);
     LInterface.TryGetElement('errorPalette', LPalette);
@@ -399,6 +449,9 @@ begin
   if AChange <= 0 then
     Exit;
   LFreeHangars := FCapacity.AvailableHangars(FBase) - FCapacity.UsedHangars(FBase);
+  // an order of crafts waits for the hangars: it can be as large as the hangars of the base
+  if FQueued then
+    LFreeHangars := FCapacity.AvailableHangars(FBase) - FProduction.AmountTotal;
   if (FProduction.Rules.Category = 'STR_CRAFT') and (LFreeHangars <= 0) then
   begin
     FRepeatMoreUnit.Stop;

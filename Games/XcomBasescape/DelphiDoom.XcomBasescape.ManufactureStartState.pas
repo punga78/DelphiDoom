@@ -7,6 +7,7 @@
 {  Games\XcomFormats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBasescape.ManufactureStartState;
 
 interface
@@ -20,7 +21,8 @@ uses
 type
   /// <summary>
   ///   The engineer hours, the cost, the workshop space and the special materials of an item: the button that starts
-  ///   the production is shown only when the money, the space and the materials are enough
+  ///   the production is shown only when the money, the space and the materials are enough. A comfort that OpenXcom
+  ///   does not have (issue 213): a key, "q", sets up an order of the queue of the base, that starts later
   /// </summary>
   TXcomManufactureStartState = class(TXcomState)
   strict private
@@ -41,11 +43,14 @@ type
     FLstRequiredItems: TXcomTextList;
     procedure CancelClick(AAction: TXcomAction);
     procedure StartClick(AAction: TXcomAction);
+    procedure QueueClick(AAction: TXcomAction);
     procedure ShowError(const AKey: string);
   public
+    /// <summary>The screen of the requirements of a new production</summary>
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="AItem">The item to produce (not owned)</param>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AItem: TXcomRuleManufacture);
+    /// <summary>Frees the screen</summary>
     destructor Destroy; override;
     /// <summary>Whether the start button is shown</summary>
     function ProductionPossible: Boolean;
@@ -56,7 +61,7 @@ implementation
 uses
   DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomGeoscape.Strategy,
   DelphiDoom.XcomStrategy.BaseCrafts, DelphiDoom.XcomGeoscape.Funding, DelphiDoom.XcomMenu.ErrorMessageState,
-  DelphiDoom.XcomBasescape.ManufactureInfoState;
+  DelphiDoom.XcomBasescape.ManufactureInfoState, DelphiDoom.XcomEngine.ComfortOptions;
 
 { TXcomManufactureStartState }
 
@@ -110,6 +115,8 @@ begin
   FBtnCancel.SetText(Tr('STR_CANCEL_UC'));
   FBtnCancel.OnMouseClick(CancelClick);
   FBtnCancel.OnKeyboardPress(CancelClick, Host.Options.KeyCancel);
+  // the key is on a button that is always visible: what cannot start now can still wait in the queue
+  FBtnCancel.OnKeyboardPress(QueueClick, TXcomComfortOptions.QueueProductionKey(Host.Options));
   LPossible := (TXcomStrategy.SavedGame(AHost).Funds >= FItem.ManufactureCost) and (FCapacity.FreeWorkshops(ABase) > 0);
   FTxtRequiredItemsTitle.SetText(Tr('STR_SPECIAL_MATERIALS_REQUIRED'));
   FTxtRequiredItemsTitle.SetAlign(haCenter);
@@ -167,6 +174,11 @@ begin
   Host.PopState;
 end;
 
+procedure TXcomManufactureStartState.QueueClick(AAction: TXcomAction);
+begin
+  Host.PushState(TXcomManufactureInfoState.CreateForRule(Host, FBase, FItem, True));
+end;
+
 procedure TXcomManufactureStartState.ShowError(const AKey: string);
 var
   LInterface: TXcomRuleInterface;
@@ -176,7 +188,7 @@ begin
   LPalette := Default(TXcomInterfaceElement);
   LPalette.Color := -1;
   LInterface := Host.Resources.GetInterface('basescape');
-  if LInterface <> nil then
+  if Assigned(LInterface) then
   begin
     LInterface.TryGetElement('errorMessage', LMessage);
     LInterface.TryGetElement('errorPalette', LPalette);

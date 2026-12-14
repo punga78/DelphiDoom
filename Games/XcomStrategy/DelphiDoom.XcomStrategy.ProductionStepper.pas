@@ -7,6 +7,7 @@
 {  Games\XcomFormats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomStrategy.ProductionStepper;
 
 interface
@@ -26,11 +27,13 @@ type
   TXcomProductionStepper = class
   strict private
     FRuleset: TXcomRuleset;
-    function HaveEnoughMaterialsForOneMoreUnit(const AProduction: TXcomProduction; const ABase: TXcomBase): Boolean;
     procedure Deliver(const AProduction: TXcomProduction; const ABase: TXcomBase; const AGame: TXcomSavedGame);
   public
+    /// <summary>A stepper of productions</summary>
     /// <param name="ARuleset">The ruleset of the game (not owned)</param>
     constructor Create(const ARuleset: TXcomRuleset);
+    /// <summary>True when the base has the materials and the crafts that one more unit needs</summary>
+    function HaveEnoughMaterialsForOneMoreUnit(const AProduction: TXcomProduction; const ABase: TXcomBase): Boolean;
     /// <summary>startItem: a unit starts: its cost leaves the funds and its materials leave the base (crafts included)</summary>
     procedure StartItem(const AProduction: TXcomProduction; const ABase: TXcomBase; const AGame: TXcomSavedGame);
     /// <summary>
