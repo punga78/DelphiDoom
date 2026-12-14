@@ -334,7 +334,7 @@ class function TEngineGlSceneWallCollector.SkyTexture(const AWall: PGLWall): Int
 begin
   Result := TRendererSky.skytexture;
   if AWall.glseg.frontsector.sky and PL_SKYFLAT <> 0 then
-    Result := TRendererData.texturetranslation[sides[lines[r_bsp.frontsector.sky and not PL_SKYFLAT].sidenum[0]].toptexture];
+    Result := TRendererData.texturetranslation[sides[lines[TRendererBsp.frontsector.sky and not PL_SKYFLAT].sidenum[0]].toptexture];
 end;
 {$ENDIF}
 
@@ -380,7 +380,7 @@ begin
   else
     LRelativeLight := 0;
 
-  LWall.light := LightLevel(ASector.lightlevel + LRelativeLight + (extralight shl 5));
+  LWall.light := LightLevel(ASector.lightlevel + LRelativeLight + (TRendererMain.extralight shl 5));
   LWall.whitefog := ASector.renderflags and SRF_FOG <> 0;
 
   if ASector = ASeg.frontsector then
@@ -402,7 +402,7 @@ begin
   else
   begin
     LOther := @sectors[LOther.midsec];
-    LWall.light2 := LightLevel(LOther.lightlevel + LRelativeLight + (extralight shl 5));
+    LWall.light2 := LightLevel(LOther.lightlevel + LRelativeLight + (TRendererMain.extralight shl 5));
     LWall.whitefog2 := LOther.renderflags and SRF_FOG <> 0;
     LWall.doublelight := true;
     LWall.ymid := (LOther.floorheight / MAP_SCALE + LOther.ceilingheight / MAP_SCALE) / 2;
@@ -497,7 +497,7 @@ begin
   else
     LRelativeLight := 0;
 
-  LWall.light := LightLevel(LFrontSector.lightlevel + LRelativeLight + (extralight shl 5));
+  LWall.light := LightLevel(LFrontSector.lightlevel + LRelativeLight + (TRendererMain.extralight shl 5));
   LWall.whitefog := LFrontSector.renderflags and SRF_FOG <> 0;
 
 // JVAL: 3d floors
@@ -505,7 +505,7 @@ begin
   begin
     LOther := @sectors[ASeg.frontsector.midsec];
     AddMidWall(ASeg, ASeg.frontsector, LOther);
-    LWall.light2 := LightLevel(LOther.lightlevel + LRelativeLight + (extralight shl 5));
+    LWall.light2 := LightLevel(LOther.lightlevel + LRelativeLight + (TRendererMain.extralight shl 5));
     LWall.whitefog2 := LOther.renderflags and SRF_FOG <> 0;
     LWall.doublelight := true;
     LWall.ymid := (LOther.floorheight / MAP_SCALE + LOther.ceilingheight / MAP_SCALE) / 2;

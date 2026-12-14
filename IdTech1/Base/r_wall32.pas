@@ -281,7 +281,7 @@ begin
   TRendererColumnDrawers.dc_texturemid := AW.dc_texturemid;
   TRendererColumnDrawers.dc_lightlevel := AW.dc_lightlevel;
   TRendererColumnDrawers.dc_fog := AW.dc_fog; // JVAL: Mars fog sectors
-  wallcolfunc;
+  TRendererMain.wallcolfunc();
 end;
 
 //==============================================================================

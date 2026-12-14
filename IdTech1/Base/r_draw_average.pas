@@ -114,7 +114,7 @@ begin
 
   dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * TRendererColumnDrawers.dc_iscale;
   swidth := SCREENWIDTH;
 
@@ -169,7 +169,7 @@ begin
 
   dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * TRendererColumnDrawers.dc_iscale;
   fracstep := 3 * TRendererColumnDrawers.dc_iscale;
   swidth := SCREENWIDTH;
 
@@ -227,7 +227,7 @@ begin
   // Determine scaling,
   //  which is the only mapping to be done.
   fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   swidth := SCREENWIDTH;
 
@@ -275,7 +275,7 @@ begin
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -330,7 +330,7 @@ begin
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   lspot := MAXINT;
   c1 := 0;

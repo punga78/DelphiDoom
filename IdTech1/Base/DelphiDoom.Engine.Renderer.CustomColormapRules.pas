@@ -102,12 +102,12 @@ end;
 
 function TRendererCustomColormapRules.BaseZLight: Pointer;
 begin
-  Result := @def_zlight;
+  Result := @TRendererMain.def_zlight;
 end;
 
 function TRendererCustomColormapRules.BaseScaleLight: Pointer;
 begin
-  Result := @def_scalelight;
+  Result := @TRendererMain.def_scalelight;
 end;
 
 procedure TRendererCustomColormapRules.SetupSectorColormap(const APlayer: Pplayer_t);
@@ -119,9 +119,9 @@ begin
   if Psubsector_t(APlayer.mo.subsector).sector.heightsec > -1 then
   begin
     LSector := @sectors[Psubsector_t(APlayer.mo.subsector).sector.heightsec];
-    if viewz < LSector.floorheight then
+    if TRendererMain.viewz < LSector.floorheight then
       LColormap := LSector.bottommap
-    else if viewz > LSector.ceilingheight then
+    else if TRendererMain.viewz > LSector.ceilingheight then
       LColormap := LSector.topmap
     else
       LColormap := LSector.midmap;
@@ -133,8 +133,8 @@ begin
     TRendererColormaps.R_RecalcColormaps;
     if LColormap <> FLastColormap then
     begin
-      zlight := @TRendererColormapsState.customcolormap.zlight;
-      scalelight := @TRendererColormapsState.customcolormap.scalelight;
+      TRendererMain.zlight := @TRendererColormapsState.customcolormap.zlight;
+      TRendererMain.scalelight := @TRendererColormapsState.customcolormap.scalelight;
       TRendererData.colormaps := TRendererColormapsState.customcolormap.colormap;
 {$IFNDEF OPENGL}
       TVideoRoutines.V_CalcColorMapPalette;
@@ -148,8 +148,8 @@ begin
     if LColormap <> FLastColormap then
     begin
       TRendererColormapsState.customcolormap := nil;
-      zlight := @def_zlight;
-      scalelight := @def_scalelight;
+      TRendererMain.zlight := @TRendererMain.def_zlight;
+      TRendererMain.scalelight := @TRendererMain.def_scalelight;
       TRendererData.colormaps := TRendererData.def_colormaps;
 {$IFNDEF OPENGL}
       TVideoRoutines.V_CalcColorMapPalette;

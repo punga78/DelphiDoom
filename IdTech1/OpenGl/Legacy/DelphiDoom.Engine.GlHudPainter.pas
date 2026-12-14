@@ -238,12 +238,12 @@ begin
   x1 := TRendererDraw.viewwindowx + AVisSprite.x1;
   x2 := TRendererDraw.viewwindowx + AVisSprite.x2;
   scale := AVisSprite.scale / FRACUNIT;
-  y1 := TRendererDraw.viewwindowy + centery - round((AVisSprite.texturemid / FRACUNIT) * scale);
+  y1 := TRendererDraw.viewwindowy + TRendererMain.centery - round((AVisSprite.texturemid / FRACUNIT) * scale);
   y2 := y1 + round(gltexture.realtexheight * scale) + 1;
   light := TGlRenderRoutines.gld_CalcLightLevel(ALightLevel);
 
 // JVAL??  viewplayer.mo.renderstyle = mrs_translucent
-  if viewplayer.mo.flags and MF_SHADOW <> 0 then
+  if TRendererMain.viewplayer.mo.flags and MF_SHADOW <> 0 then
   begin
     glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
     glAlphaFunc(GL_GEQUAL, 0.1);
@@ -252,8 +252,8 @@ begin
   end
   else
   begin
-    if (viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
-       (viewplayer.mo.renderstyle = mrs_translucent) then
+    if (TRendererMain.viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
+       (TRendererMain.viewplayer.mo.renderstyle = mrs_translucent) then
     begin
       TGlRenderRoutines.gld_StaticLightAlpha(light, tran_filter_pct / 100.0);
       restoreblend := true;

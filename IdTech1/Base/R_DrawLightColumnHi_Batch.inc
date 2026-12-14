@@ -26,7 +26,7 @@ begin
   swidth := SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
 
   fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   for i := 0 to count do
   begin

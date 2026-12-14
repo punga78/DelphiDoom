@@ -105,9 +105,9 @@ begin
 
   fracstep := 3 * TRendererColumnDrawers.dc_iscale;
 {$IFDEF HEXEN}
-  frac := TRendererColumnDrawers.dc_yl * TRendererColumnDrawers.dc_iscale + skytopy * FRACUNIT;
+  frac := TRendererColumnDrawers.dc_yl * TRendererColumnDrawers.dc_iscale + TRendererMain.skytopy * FRACUNIT;
 {$ELSE}
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * TRendererColumnDrawers.dc_iscale;
 {$ENDIF}
   swidth := SCREENWIDTH;
 
@@ -189,9 +189,9 @@ begin
 
   fracstep := TRendererColumnDrawers.dc_iscale;
 {$IFDEF HEXEN}
-  frac := TRendererColumnDrawers.dc_yl * fracstep + skytopy * FRACUNIT;
+  frac := TRendererColumnDrawers.dc_yl * fracstep + TRendererMain.skytopy * FRACUNIT;
 {$ELSE}
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 {$ENDIF}
   swidth := SCREENWIDTH;
 
@@ -232,7 +232,7 @@ begin
 
 {$IF DEFINED(HERETIC)}
   fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   factor := 1 shl TRendererColumnDrawers.dc_texturefactorbits;
   fracstep := fracstep * factor;
@@ -241,12 +241,12 @@ begin
 {$ELSEIF DEFINED(HEXEN)}
   shift := (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   fracstep := TRendererColumnDrawers.dc_iscale * shift;
-  frac := TRendererColumnDrawers.dc_yl * fracstep + skytopy * (FRACUNIT * 61 div 50) * shift;
+  frac := TRendererColumnDrawers.dc_yl * fracstep + TRendererMain.skytopy * (FRACUNIT * 61 div 50) * shift;
   sky_max := 256 * shift - 1;
   sky_sub := 512 * shift - 1;
 {$ELSE}
   fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
@@ -304,7 +304,7 @@ begin
 
 {$IF DEFINED(HERETIC)}
   fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep - FRACUNIT div 2;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
 
   factor := 1 shl TRendererColumnDrawers.dc_texturefactorbits;
   fracstep := fracstep * factor;
@@ -313,12 +313,12 @@ begin
 {$ELSEIF DEFINED(HEXEN)}
   shift := (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   fracstep := TRendererColumnDrawers.dc_iscale * shift;
-  frac := TRendererColumnDrawers.dc_yl * fracstep + skytopy * (FRACUNIT * 61 div 50) * shift;
+  frac := TRendererColumnDrawers.dc_yl * fracstep + TRendererMain.skytopy * (FRACUNIT * 61 div 50) * shift;
   sky_max := 256 * shift - 1;
   sky_sub := 512 * shift - 1;
 {$ELSE}
   fracstep := TRendererColumnDrawers.dc_iscale;
-  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - centery) * fracstep - FRACUNIT div 2;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
 
   fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);

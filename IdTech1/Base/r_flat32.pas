@@ -206,7 +206,7 @@ begin
   LFlat.ds_scale := ds_scale;
   LFlat.ds_size := ds_size;
   LFlat.ds_fog := TRendererSpan32Drawers.ds_fog;  // JVAL: Mars fog sectors
-  LFlat.func := spanfuncMT;
+  LFlat.func := TRendererMain.spanfuncMT;
   inc(TRendererFlats32Data.flatcachesize32);
 end;
 

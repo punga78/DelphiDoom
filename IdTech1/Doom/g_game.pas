@@ -2417,7 +2417,7 @@ begin
   if Assigned(game_loadgameextension) then
     game_loadgameextension(savename);
 
-  if setsizeneeded then
+  if TRendererMain.setsizeneeded then
     TRendererMain.R_ExecuteSetViewSize;
 
   TLevelInfoRoutines.P_LevelInfoChangeMusic;

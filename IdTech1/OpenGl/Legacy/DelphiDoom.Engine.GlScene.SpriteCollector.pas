@@ -127,11 +127,11 @@ begin
   begin
     LSector := Psubsector_t(LMobj.subsector).sector;
     if LSector.midsec < 0 then
-      LSprite.light := LightLevel(LSector.lightlevel + (extralight shl 5))
+      LSprite.light := LightLevel(LSector.lightlevel + (TRendererMain.extralight shl 5))
     else if T3dFloorRoutines.P_3dFloorNumber(LMobj) = 0 then
-      LSprite.light := LightLevel(sectors[LSector.midsec].lightlevel + (extralight shl 5))
+      LSprite.light := LightLevel(sectors[LSector.midsec].lightlevel + (TRendererMain.extralight shl 5))
     else
-      LSprite.light := LightLevel(LSector.lightlevel + (extralight shl 5));
+      LSprite.light := LightLevel(LSector.lightlevel + (TRendererMain.extralight shl 5));
   end;
   LSprite.cm := -1;
   if LMobj.translationtable <> nil then
@@ -210,7 +210,7 @@ begin
   LSprite.models := AVisSprite.mo.state.models;
   LSprite.voxels := AVisSprite.mo.state.voxels;
   LSprite.mo := LMobj;
-  LSprite.aproxdist := TMapUtilRoutines.P_AproxDistance(LMobj.x - viewx, LMobj.y - viewy);
+  LSprite.aproxdist := TMapUtilRoutines.P_AproxDistance(LMobj.x - TRendererMain.viewx, LMobj.y - TRendererMain.viewy);
 
   LSprite.x := -LMobj.x / MAP_SCALE;
   LSprite.y :=  (LMobj.z

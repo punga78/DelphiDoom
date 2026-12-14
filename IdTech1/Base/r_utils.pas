@@ -103,10 +103,10 @@ var
   LXscale: fixed_t;
 begin
   result := true;
-  LTr_x := AWx - viewx;
-  LTr_y := AWy - viewy;
-  LGxt := TEngineFixedRoutines.FixedMul(LTr_x, viewcos);
-  LGyt := -TEngineFixedRoutines.FixedMul(LTr_y, viewsin);
+  LTr_x := AWx - TRendererMain.viewx;
+  LTr_y := AWy - TRendererMain.viewy;
+  LGxt := TEngineFixedRoutines.FixedMul(LTr_x, TRendererMain.viewcos);
+  LGyt := -TEngineFixedRoutines.FixedMul(LTr_y, TRendererMain.viewsin);
   LTz := LGxt - LGyt;
   if LTz < 0 then
   begin
@@ -114,18 +114,18 @@ begin
     exit;
   end;
 
-  LXscale := TEngineFixedRoutines.FixedDiv(projection, LTz);
+  LXscale := TEngineFixedRoutines.FixedDiv(TRendererMain.projection, LTz);
   if LXscale <= 0 then
   begin
     result := false;
     exit;
   end;
 
-  LGxt := -TEngineFixedRoutines.FixedMul(LTr_x, viewsin);
-  LGyt := TEngineFixedRoutines.FixedMul(LTr_y, viewcos);
+  LGxt := -TEngineFixedRoutines.FixedMul(LTr_x, TRendererMain.viewsin);
+  LGyt := TEngineFixedRoutines.FixedMul(LTr_y, TRendererMain.viewcos);
   LTx := -(LGyt + LGxt);
 
-  AX := centerx + TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedMul(LTx, LXscale));
+  AX := TRendererMain.centerx + TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedMul(LTx, LXscale));
   if AX >= TRendererDraw.viewwidth then
   begin
     result := false;
@@ -137,8 +137,8 @@ begin
     exit;
   end;
 
-  LXscale := TEngineFixedRoutines.FixedDiv(projectiony, LTz);
-  AY := centery - TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedMul(AWz - viewz, LXscale));
+  LXscale := TEngineFixedRoutines.FixedDiv(TRendererMain.projectiony, LTz);
+  AY := TRendererMain.centery - TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedMul(AWz - TRendererMain.viewz, LXscale));
   if AY >= TRendererDraw.viewheight then
   begin
     result := false;
@@ -174,8 +174,8 @@ begin
 {$IFNDEF CPUX86}
   // issue #40: every intermediate value is a Single stored after an expression of the 32 bit FPU (64 bits of
   // mantissa); the old code below runs only where the class gives up (a point on the plane of the view)
-  if TRendererX87.ScreenPoint(AWx - viewx, AWy - viewy, AWz - viewz, viewcos, viewsin, projection, projectiony,
-    centerx, centery, TRendererDraw.viewwidth, TRendererDraw.viewheight, AX, AY, LInside) then
+  if TRendererX87.ScreenPoint(AWx - TRendererMain.viewx, AWy - TRendererMain.viewy, AWz - TRendererMain.viewz, TRendererMain.viewcos, TRendererMain.viewsin, TRendererMain.projection, TRendererMain.projectiony,
+    TRendererMain.centerx, TRendererMain.centery, TRendererDraw.viewwidth, TRendererDraw.viewheight, AX, AY, LInside) then
   begin
     result := LInside;
     while (abs(AX) > FRACUNIT) or (abs(AY) > FRACUNIT) do
@@ -187,23 +187,23 @@ begin
   end;
 {$ENDIF}
   result := true;
-  LTr_x := (AWx - viewx) / FRACUNIT;
-  LTr_y := (AWy - viewy) / FRACUNIT;
-  LTr_z := (AWz - viewz) / FRACUNIT;
-  LDcos := viewcos / FRACUNIT;
-  LDsin := viewsin / FRACUNIT;
+  LTr_x := (AWx - TRendererMain.viewx) / FRACUNIT;
+  LTr_y := (AWy - TRendererMain.viewy) / FRACUNIT;
+  LTr_z := (AWz - TRendererMain.viewz) / FRACUNIT;
+  LDcos := TRendererMain.viewcos / FRACUNIT;
+  LDsin := TRendererMain.viewsin / FRACUNIT;
   LTz := LTr_x * LDcos + LTr_y * LDsin;
 
-  LXscale := projection / FRACUNIT / LTz;
+  LXscale := TRendererMain.projection / FRACUNIT / LTz;
 
   LTx := LTr_x * LDsin - LTr_y * LDcos;
 
-  LX1 := centerx + LTx * LXscale;
+  LX1 := TRendererMain.centerx + LTx * LXscale;
 
   result := result and (LX1 < TRendererDraw.viewwidth) and (LX1 >= 0);
 
-  LYscale := projectiony / FRACUNIT / LTz;
-  LY1 := centery - LTr_z * LYscale;
+  LYscale := TRendererMain.projectiony / FRACUNIT / LTz;
+  LY1 := TRendererMain.centery - LTr_z * LYscale;
 
   result := result and (LY1 < TRendererDraw.viewheight) and (LY1 >= 0);
 

@@ -836,7 +836,7 @@ begin
     TRendererInterpolationLocal.R_AddInterpolationItem(@player.psprites[i].sx, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
     TRendererInterpolationLocal.R_AddInterpolationItem(@player.psprites[i].sy, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
   end;
-  sec := TRendererMain.R_PointInSubsector(viewx, viewy).sector;
+  sec := TRendererMain.R_PointInSubsector(TRendererMain.viewx, TRendererMain.viewy).sector;
   if sec.renderflags and SRF_NO_INTERPOLATE = 0 then
     TRendererInterpolationLocal.R_AddInterpolationItem(@player.viewz, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
 
@@ -844,7 +844,7 @@ begin
   sec := @sectors[0];
   for i := 0 to numsectors - 1 do
   begin
-    if sec.rendervalidcount = rendervalidcount then
+    if sec.rendervalidcount = TRendererMain.rendervalidcount then
       if sec.renderflags and SRF_NO_INTERPOLATE = 0 then
       begin
         TRendererInterpolationLocal.R_AddInterpolationItem(sec, isector, nil);
@@ -901,7 +901,7 @@ begin
       if Pmobj_t(th).flags2_ex and MF2_EX_JUSTAPPEARED = 0 then
 {$ENDIF}
     // JVAL: 20200105 - Interpolate only mobjs that the renderer touched
-      if (Pmobj_t(th).rendervalidcount = rendervalidcount) or (Pmobj_t(th).player <> nil) then
+      if (Pmobj_t(th).rendervalidcount = TRendererMain.rendervalidcount) or (Pmobj_t(th).player <> nil) then
         if Pmobj_t(th).flags3_ex and MF3_EX_NORENDERINTERPOLATION = 0 then
         begin
           TRendererInterpolationLocal.R_AddInterpolationItem(th, imobj, nil);

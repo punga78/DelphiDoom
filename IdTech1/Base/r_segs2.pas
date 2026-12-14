@@ -40,44 +40,8 @@ uses
   DelphiDoom.Renderer.Intf,
   DelphiDoom.Renderer.Types;
 
-var
-  rw_scale_dbl: double;
-  rw_scalestep_dbl: double;
-
-  worldhigh_dbl: double;
-  worldlow_dbl: double;
-
-  pixhigh_dbl: double;
-  pixlow_dbl: double;
-  pixhighstep_dbl: double;
-  pixlowstep_dbl: double;
-
-  topfrac_dbl: double;
-  topstep_dbl: double;
-
-  bottomfrac_dbl: double;
-  bottomstep_dbl: double;
-
 type
   drawsegfunc_t = procedure(const pds: Pdrawseg_t);
-
-var
-  f_RenderSegLoop_dbl_3dFloors_Vis: drawsegfunc_t;
-  f_RenderSegLoop_dbl_Vis: drawsegfunc_t;
-  f_RenderSegLoop_dbl_3dFloors: drawsegfunc_t;
-  f_RenderSegLoop_dbl: PProcedure;
-  f_RenderSegLoop_3dFloors_Vis: drawsegfunc_t;
-  f_RenderSegLoop_Vis: drawsegfunc_t;
-  f_RenderSegLoop_3dFloors: drawsegfunc_t;
-  f_RenderSegLoop: PProcedure;
-  f_RenderSegLoop_dbl_3dFloors_Vis_SO: drawsegfunc_t;
-  f_RenderSegLoop_dbl_Vis_SO: drawsegfunc_t;
-  f_RenderSegLoop_dbl_3dFloors_SO: drawsegfunc_t;
-  f_RenderSegLoop_dbl_SO: PProcedure;
-  f_RenderSegLoop_3dFloors_Vis_SO: drawsegfunc_t;
-  f_RenderSegLoop_Vis_SO: drawsegfunc_t;
-  f_RenderSegLoop_3dFloors_SO: drawsegfunc_t;
-  f_RenderSegLoop_SO: PProcedure;
 
 type
   /// <summary>
@@ -85,6 +49,36 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererSegs2 = class sealed
+  public
+    class var
+      rw_scale_dbl: double;
+      rw_scalestep_dbl: double;
+      worldhigh_dbl: double;
+      worldlow_dbl: double;
+      pixhigh_dbl: double;
+      pixlow_dbl: double;
+      pixhighstep_dbl: double;
+      pixlowstep_dbl: double;
+      topfrac_dbl: double;
+      topstep_dbl: double;
+      bottomfrac_dbl: double;
+      bottomstep_dbl: double;
+      f_RenderSegLoop_dbl_3dFloors_Vis: drawsegfunc_t;
+      f_RenderSegLoop_dbl_Vis: drawsegfunc_t;
+      f_RenderSegLoop_dbl_3dFloors: drawsegfunc_t;
+      f_RenderSegLoop_dbl: PProcedure;
+      f_RenderSegLoop_3dFloors_Vis: drawsegfunc_t;
+      f_RenderSegLoop_Vis: drawsegfunc_t;
+      f_RenderSegLoop_3dFloors: drawsegfunc_t;
+      f_RenderSegLoop: PProcedure;
+      f_RenderSegLoop_dbl_3dFloors_Vis_SO: drawsegfunc_t;
+      f_RenderSegLoop_dbl_Vis_SO: drawsegfunc_t;
+      f_RenderSegLoop_dbl_3dFloors_SO: drawsegfunc_t;
+      f_RenderSegLoop_dbl_SO: PProcedure;
+      f_RenderSegLoop_3dFloors_Vis_SO: drawsegfunc_t;
+      f_RenderSegLoop_Vis_SO: drawsegfunc_t;
+      f_RenderSegLoop_3dFloors_SO: drawsegfunc_t;
+      f_RenderSegLoop_SO: PProcedure;
   public
     //==============================================================================
     //
@@ -144,7 +138,6 @@ type
     class procedure R_SetDrawSegFunctions; static;
   end;
 
-
 implementation
 
 uses
@@ -191,12 +184,10 @@ const
   NUM_DRAWSEGS_SLICES3 = 32;
   MANY_DRAWSEGS = 2048;
 
-
 type
   ds_slice_t = record
     start, finish: integer;
   end;
-
 
 type
   /// <summary>
@@ -4774,7 +4765,7 @@ var
 begin
   if seg.v1.y = seg.v2.y then
   begin
-    result := viewy - seg.v1.y;
+    result := TRendererMain.viewy - seg.v1.y;
     if result < 0 then
       result := -result;
     exit;
@@ -4782,7 +4773,7 @@ begin
 
   if seg.v1.x = seg.v2.x then
   begin
-    result := viewx - seg.v1.x;
+    result := TRendererMain.viewx - seg.v1.x;
     if result < 0 then
       result := -result;
     exit;
@@ -4790,8 +4781,8 @@ begin
 
   dx := seg.v2.x - seg.v1.x;
   dy := seg.v2.y - seg.v1.y;
-  dx1 := viewx - seg.v1.x;
-  dy1 := viewy - seg.v1.y;
+  dx1 := TRendererMain.viewx - seg.v1.x;
+  dy1 := TRendererMain.viewy - seg.v1.y;
 {$IFDEF CPUX86}
   result := round((dy * dx1 - dx * dy1) * seg.inv_length);
 {$ELSE}
@@ -4813,8 +4804,8 @@ var
 begin
   dx := seg.v2.x - seg.v1.x;
   dy := seg.v2.y - seg.v1.y;
-  dx1 := viewx - seg.v1.x;
-  dy1 := viewy - seg.v1.y;
+  dx1 := TRendererMain.viewx - seg.v1.x;
+  dy1 := TRendererMain.viewy - seg.v1.y;
 {$IFDEF CPUX86}
   result := round((dx * dx1 + dy * dy1) * seg.inv_length);
 {$ELSE}
@@ -4862,14 +4853,14 @@ begin
     exit; // JVAL: nothing to do
 
 // Right screen list
-  if pds.x2 >= centerx then
+  if pds.x2 >= TRendererMain.centerx then
   begin
     rdrawsegs[rds_p] := pds;
     inc(rds_p);
   end;
 
 // Left screen list
-  if pds.x1 <= centerx then
+  if pds.x1 <= TRendererMain.centerx then
   begin
     ldrawsegs[lds_p] := pds;
     inc(lds_p);
@@ -4940,7 +4931,7 @@ begin
   ds_slices[NUM_DRAWSEGS_SLICES - 1].finish := TRendererDraw.viewwidth;
 
 // Create the ds2_slices & ds3_slices ranges
-  if ds_p > MANY_DRAWSEGS then
+  if TRendererBsp.ds_p > MANY_DRAWSEGS then
   begin
     //ds2_slices
     for i := 0 to NUM_DRAWSEGS_SLICES2 - 1 do
@@ -4970,8 +4961,8 @@ begin
   end;
 
 // Generate the drawseg lists
-  for i := 0 to ds_p - 1 do
-    TRendererSegs2Local.R_SetDrawSegToLists(drawsegs[i]);
+  for i := 0 to TRendererBsp.ds_p - 1 do
+    TRendererSegs2Local.R_SetDrawSegToLists(TRendererBsp.drawsegs[i]);
 end;
 
 //==============================================================================
@@ -5050,13 +5041,13 @@ begin
   end;
 
 // Check if we can fit to the left of right list
-  if x2 < centerx then
+  if x2 < TRendererMain.centerx then
   begin
     fdrawsegs := @ldrawsegs;
     fcnt := lds_p;
     exit;
   end;
-  if x1 > centerx then
+  if x1 > TRendererMain.centerx then
   begin
     fdrawsegs := @rdrawsegs;
     fcnt := rds_p;
@@ -5064,9 +5055,8 @@ begin
   end;
 
 // No fit, use the entire drawseg list :)
-  fdrawsegs := @drawsegs;
-  fcnt := ds_p;
+  fdrawsegs := @TRendererBsp.drawsegs;
+  fcnt := TRendererBsp.ds_p;
 end;
 
 end.
-

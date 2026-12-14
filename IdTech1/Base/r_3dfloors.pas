@@ -181,10 +181,10 @@ begin
     else if (frontmidsec.ceilingheight = backmidsec.ceilingheight) and (frontmidsec.floorheight = backmidsec.floorheight) then
     else
     begin
-      maskedtexture := true;
-      maskedtexturecol := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - rw_x]);
-      ds.thicksidecol := maskedtexturecol;
-      TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - rw_x;
+      TRendererSegs.maskedtexture := true;
+      TRendererSegs.maskedtexturecol := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - TRendererSegs.rw_x]);
+      ds.thicksidecol := TRendererSegs.maskedtexturecol;
+      TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - TRendererSegs.rw_x;
       ds.midsec := backmidsec;
       ds.midside := @sides[lines[backsector.midline].sidenum[0]];
       ceil1 := TDelphiRoutines.MinI(frontsector.ceilingheight, backmidsec.ceilingheight);
@@ -252,10 +252,10 @@ begin
     if (backmidsec.ceilingheight <= frontsector.floorheight) or (backmidsec.floorheight >= frontsector.ceilingheight) then
     else
     begin
-      maskedtexture := true;
-      maskedtexturecol := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - rw_x]);
-      ds.thicksidecol := maskedtexturecol;
-      TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - rw_x;
+      TRendererSegs.maskedtexture := true;
+      TRendererSegs.maskedtexturecol := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - TRendererSegs.rw_x]);
+      ds.thicksidecol := TRendererSegs.maskedtexturecol;
+      TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - TRendererSegs.rw_x;
       ds.midsec := backmidsec;
       ds.midside := @sides[lines[backsector.midline].sidenum[0]];
       ds.midsiderange.count := 1;
@@ -300,7 +300,7 @@ begin
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
-  lightnum := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
+  lightnum := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
   if r_fakecontrast then
     inc(lightnum, curline.fakecontrastlight);
@@ -312,9 +312,9 @@ begin
 
   TRendererColumnDrawers.dc_fog := ds.midsiderange.fog[0]; // JVAL: Mars fog sectors
   if TRendererColumnDrawers.dc_fog then // JVAL: Mars fog sectors
-    walllights := @fog_scalelight[lightnum]
+    TRendererSegs.walllights := @TRendererMain.fog_scalelight[lightnum]
   else
-    walllights := @scalelight[lightnum];
+    TRendererSegs.walllights := @TRendererMain.scalelight[lightnum];
 
   TRendererColumnDrawers.dc_llindex := lightnum;
 
@@ -325,18 +325,18 @@ begin
 {$ENDIF}
   TRendererThings.mfloorclip := ds.sprbottomclip;
   TRendererThings.mceilingclip := ds.sprtopclip;
-  maskedtexturecol := ds.thicksidecol;
+  TRendererSegs.maskedtexturecol := ds.thicksidecol;
 
   // find positioning
-  TRendererColumnDrawers.dc_texturemid := mid.ceilingheight - viewz;
+  TRendererColumnDrawers.dc_texturemid := mid.ceilingheight - TRendererMain.viewz;
 
-  if fixedcolormap <> nil then
-    TRendererColumnDrawers.dc_colormap := fixedcolormap;
+  if TRendererMain.fixedcolormap <> nil then
+    TRendererColumnDrawers.dc_colormap := TRendererMain.fixedcolormap;
 
   if TRendererHires.videomode = vm32bit then
   begin
     TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
-    if fixedcolormapnum = INVERSECOLORMAP then
+    if TRendererMain.fixedcolormapnum = INVERSECOLORMAP then
       TRendererColumnDrawers.dc_lightlevel := -1
     else
       TRendererColumnDrawers.dc_lightlevel := TRendererMain.R_GetColormapLightLevel(TRendererColumnDrawers.dc_colormap);
@@ -377,9 +377,9 @@ begin
   begin
     TRendererColumnDrawers.dc_x := i;
     // calculate lighting
-    if maskedtexturecol[TRendererColumnDrawers.dc_x] <> MAXSHORT then
+    if TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] <> MAXSHORT then
     begin
-      if fixedcolormap = nil then
+      if TRendererMain.fixedcolormap = nil then
       begin
         if not forcecolormaps then
         begin
@@ -391,7 +391,7 @@ begin
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
             index := 0;
-          TRendererColumnDrawers.dc_lightlevel := scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
+          TRendererColumnDrawers.dc_lightlevel := TRendererMain.scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
         end;
         index := TDelphiRoutines._SHR(trunc(spryscale_dbl), LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
@@ -400,15 +400,15 @@ begin
         else if index < 0 then
           index := 0;
 
-        TRendererColumnDrawers.dc_colormap := walllights[index];
+        TRendererColumnDrawers.dc_colormap := TRendererSegs.walllights[index];
         if TRendererHires.videomode = vm32bit then
           TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
       end;
 
 {$IFDEF CPUX86}
-      sprtopscreen_dbl := centeryfrac - texscale_dbl;
+      sprtopscreen_dbl := TRendererMain.centeryfrac - texscale_dbl;
 {$ELSE}
-      sprtopscreen_dbl := TX87Double.Add(centeryfrac, -texscale_dbl);
+      sprtopscreen_dbl := TX87Double.Add(TRendererMain.centeryfrac, -texscale_dbl);
 {$ENDIF}
 
       if (spryscale_dbl < 4) and (spryscale_dbl > -4) then
@@ -438,7 +438,7 @@ begin
           TRendererColumnDrawers.dc_iscale := -4
       end;
 
-      texturecolumn := maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
+      texturecolumn := TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
 {$IFDEF CPUX86}
       TRendererColumnDrawers.dc_yl := trunc((sprtopscreen_dbl + FRACUNIT) / FRACUNIT);
 {$ELSE}
@@ -461,7 +461,7 @@ begin
         if TRendererHires.videomode = vm32bit then
         begin
           TRendererColumnDrawers.dc_mod := 0;
-          TRendererColumnDrawers.dc_texturemod := maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
+          TRendererColumnDrawers.dc_texturemod := TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
           TRendererData.R_GetDCs(texnum, texturecolumn);
         end
         else
@@ -469,15 +469,15 @@ begin
           TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(texnum, texturecolumn);
         end;
         if TRendererDepthBuffer.depthbufferactive then
-          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
+          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(TRendererMain.wallcolfunc)
         else
-          wallcolfunc;
+          TRendererMain.wallcolfunc();
 
         if TRendererThings.domaskedzbuffer then
           TRendererZBuffer.R_DrawColumnToZBuffer;
       end;
 
-      maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
+      TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
     end;
 {$IFDEF CPUX86}
     spryscale_dbl := spryscale_dbl + ds.scalestep_dbl;
@@ -528,8 +528,8 @@ begin
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
-  lightnum[0] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
-  lightnum[1] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + extralight;
+  lightnum[0] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
+  lightnum[1] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
   if r_fakecontrast then
   begin
@@ -547,14 +547,14 @@ begin
     lightnum[1] := LIGHTLEVELS - 1;
 
   if ds.midsiderange.fog[0] then  // JVAL: Mars fog sectors
-    walllights := @fog_scalelight[lightnum[0]]
+    TRendererSegs.walllights := @TRendererMain.fog_scalelight[lightnum[0]]
   else
-    walllights := @scalelight[lightnum[0]];
+    TRendererSegs.walllights := @TRendererMain.scalelight[lightnum[0]];
 
   if ds.midsiderange.fog[1] then  // JVAL: Mars fog sectors
-    TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum[1]]
+    TRenderer3dFloors.walllights2 := @TRendererMain.fog_scalelight[lightnum[1]]
   else
-    TRenderer3dFloors.walllights2 := @scalelight[lightnum[1]];
+    TRenderer3dFloors.walllights2 := @TRendererMain.scalelight[lightnum[1]];
 
   TRendererColumnDrawers.dc_llindex := lightnum[0];
   TRenderer3dFloors.dc_llindex2 := lightnum[1];
@@ -566,19 +566,19 @@ begin
 {$ENDIF}
   TRendererThings.mfloorclip := ds.sprbottomclip;
   TRendererThings.mceilingclip := ds.sprtopclip;
-  maskedtexturecol := ds.thicksidecol;
+  TRendererSegs.maskedtexturecol := ds.thicksidecol;
 
   // find positioning
-  texturemid[0] := ds.midsiderange.ceilingheight[0] - viewz;
-  texturemid[1] := ds.midsiderange.ceilingheight[1] - viewz;
+  texturemid[0] := ds.midsiderange.ceilingheight[0] - TRendererMain.viewz;
+  texturemid[1] := ds.midsiderange.ceilingheight[1] - TRendererMain.viewz;
 
-  if fixedcolormap <> nil then
-    TRendererColumnDrawers.dc_colormap := fixedcolormap;
+  if TRendererMain.fixedcolormap <> nil then
+    TRendererColumnDrawers.dc_colormap := TRendererMain.fixedcolormap;
 
   if TRendererHires.videomode = vm32bit then
   begin
     TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
-    if fixedcolormapnum = INVERSECOLORMAP then
+    if TRendererMain.fixedcolormapnum = INVERSECOLORMAP then
       TRendererColumnDrawers.dc_lightlevel := -1
     else
       TRendererColumnDrawers.dc_lightlevel := TRendererMain.R_GetColormapLightLevel(TRendererColumnDrawers.dc_colormap);
@@ -647,9 +647,9 @@ begin
   begin
     TRendererColumnDrawers.dc_x := i;
     // calculate lighting
-    if maskedtexturecol[TRendererColumnDrawers.dc_x] <> MAXSHORT then
+    if TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] <> MAXSHORT then
     begin
-      if fixedcolormap = nil then
+      if TRendererMain.fixedcolormap = nil then
       begin
         if not forcecolormaps then
         begin
@@ -661,8 +661,8 @@ begin
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
             index := 0;
-          TRendererColumnDrawers.dc_lightlevel := scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
-          TRenderer3dFloors.dc_lightlevel2 := scalelightlevels[TRenderer3dFloors.dc_llindex2, index];
+          TRendererColumnDrawers.dc_lightlevel := TRendererMain.scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
+          TRenderer3dFloors.dc_lightlevel2 := TRendererMain.scalelightlevels[TRenderer3dFloors.dc_llindex2, index];
         end;
         index := TDelphiRoutines._SHR(trunc(spryscale_dbl), LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
@@ -671,7 +671,7 @@ begin
         else if index < 0 then
           index := 0;
 
-        TRendererColumnDrawers.dc_colormap := walllights[index];
+        TRendererColumnDrawers.dc_colormap := TRendererSegs.walllights[index];
         TRenderer3dFloors.dc_colormap2 := TRenderer3dFloors.walllights2[index];
         if TRendererHires.videomode = vm32bit then
         begin
@@ -681,9 +681,9 @@ begin
       end;
 
 {$IFDEF CPUX86}
-      sprtopscreen_dbl := centeryfrac - texscale_dbl[0];
+      sprtopscreen_dbl := TRendererMain.centeryfrac - texscale_dbl[0];
 {$ELSE}
-      sprtopscreen_dbl := TX87Double.Add(centeryfrac, -texscale_dbl[0]);
+      sprtopscreen_dbl := TX87Double.Add(TRendererMain.centeryfrac, -texscale_dbl[0]);
 {$ENDIF}
 
       if (spryscale_dbl < 4) and (spryscale_dbl > -4) then
@@ -713,7 +713,7 @@ begin
           TRendererColumnDrawers.dc_iscale := -4
       end;
 
-      texturecolumn := maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
+      texturecolumn := TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
 {$IFDEF CPUX86}
       TRendererColumnDrawers.dc_yl := trunc((sprtopscreen_dbl + FRACUNIT) / FRACUNIT);
 {$ELSE}
@@ -732,7 +732,7 @@ begin
       if TRendererHires.videomode = vm32bit then
       begin
         TRendererColumnDrawers.dc_mod := 0;
-        TRendererColumnDrawers.dc_texturemod := maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
+        TRendererColumnDrawers.dc_texturemod := TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
         TRendererData.R_GetDCs(texnum, texturecolumn);
       end
       else
@@ -747,24 +747,24 @@ begin
       begin
         TRendererColumnDrawers.dc_fog := ds.midsiderange.fog[0]; // JVAL: Mars fog sectors
         if TRendererDepthBuffer.depthbufferactive then
-          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
+          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(TRendererMain.wallcolfunc)
         else
-          wallcolfunc;
+          TRendererMain.wallcolfunc();
 
         if TRendererThings.domaskedzbuffer then
           TRendererZBuffer.R_DrawColumnToZBuffer;
       end;
 
-      if fixedcolormap = nil then
+      if TRendererMain.fixedcolormap = nil then
       begin
         TRendererColumnDrawers.dc_lightlevel := TRenderer3dFloors.dc_lightlevel2;
         TRendererColumnDrawers.dc_colormap := TRenderer3dFloors.dc_colormap2;
         TRendererColumnDrawers.dc_colormap32 := TRenderer3dFloors.dc_colormap322;
       end;
 {$IFDEF CPUX86}
-      sprtopscreen_dbl := centeryfrac - texscale_dbl[1];
+      sprtopscreen_dbl := TRendererMain.centeryfrac - texscale_dbl[1];
 {$ELSE}
-      sprtopscreen_dbl := TX87Double.Add(centeryfrac, -texscale_dbl[1]);
+      sprtopscreen_dbl := TX87Double.Add(TRendererMain.centeryfrac, -texscale_dbl[1]);
 {$ENDIF}
 {$IFDEF CPUX86}
       TRendererColumnDrawers.dc_yl := trunc((sprtopscreen_dbl + FRACUNIT) / FRACUNIT);
@@ -788,15 +788,15 @@ begin
         TRendererColumnDrawers.dc_texturemid := texturemid[1];
         TRendererColumnDrawers.dc_fog := ds.midsiderange.fog[1]; // JVAL: Mars fog sectors
         if TRendererDepthBuffer.depthbufferactive then
-          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
+          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(TRendererMain.wallcolfunc)
         else
-          wallcolfunc;
+          TRendererMain.wallcolfunc();
 
         if TRendererThings.domaskedzbuffer then
           TRendererZBuffer.R_DrawColumnToZBuffer;
       end;
 
-      maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
+      TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
     end;
 {$IFDEF CPUX86}
     spryscale_dbl := spryscale_dbl + ds.scalestep_dbl;
@@ -856,7 +856,7 @@ begin
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
-  lightnum := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
+  lightnum := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
   if r_fakecontrast then
     inc(lightnum, curline.fakecontrastlight);
@@ -868,28 +868,28 @@ begin
 
   TRendererColumnDrawers.dc_fog := ds.midsiderange.fog[0]; // JVAL: Mars fog sectors
   if TRendererColumnDrawers.dc_fog then // JVAL: Mars fog sectors
-    walllights := @fog_scalelight[lightnum]
+    TRendererSegs.walllights := @TRendererMain.fog_scalelight[lightnum]
   else
-    walllights := @scalelight[lightnum];
+    TRendererSegs.walllights := @TRendererMain.scalelight[lightnum];
 
   TRendererColumnDrawers.dc_llindex := lightnum;
 
-  rw_scalestep := ds.scalestep;
-  TRendererThings.spryscale := ds.scale1 + (x1 - ds.x1) * rw_scalestep;
+  TRendererSegs.rw_scalestep := ds.scalestep;
+  TRendererThings.spryscale := ds.scale1 + (x1 - ds.x1) * TRendererSegs.rw_scalestep;
   TRendererThings.mfloorclip := ds.sprbottomclip;
   TRendererThings.mceilingclip := ds.sprtopclip;
-  maskedtexturecol := ds.thicksidecol;
+  TRendererSegs.maskedtexturecol := ds.thicksidecol;
 
   // find positioning
-  TRendererColumnDrawers.dc_texturemid := mid.ceilingheight - viewz;
+  TRendererColumnDrawers.dc_texturemid := mid.ceilingheight - TRendererMain.viewz;
 
-  if fixedcolormap <> nil then
-    TRendererColumnDrawers.dc_colormap := fixedcolormap;
+  if TRendererMain.fixedcolormap <> nil then
+    TRendererColumnDrawers.dc_colormap := TRendererMain.fixedcolormap;
 
   if TRendererHires.videomode = vm32bit then
   begin
     TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
-    if fixedcolormapnum = INVERSECOLORMAP then
+    if TRendererMain.fixedcolormapnum = INVERSECOLORMAP then
       TRendererColumnDrawers.dc_lightlevel := -1
     else
       TRendererColumnDrawers.dc_lightlevel := TRendererMain.R_GetColormapLightLevel(TRendererColumnDrawers.dc_colormap);
@@ -909,9 +909,9 @@ begin
   begin
     TRendererColumnDrawers.dc_x := i;
     // calculate lighting
-    if maskedtexturecol[TRendererColumnDrawers.dc_x] <> MAXSHORT then
+    if TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] <> MAXSHORT then
     begin
-      if fixedcolormap = nil then
+      if TRendererMain.fixedcolormap = nil then
       begin
         if not forcecolormaps then
         begin
@@ -923,7 +923,7 @@ begin
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
             index := 0;
-          TRendererColumnDrawers.dc_lightlevel := scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
+          TRendererColumnDrawers.dc_lightlevel := TRendererMain.scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
         end;
         index := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
@@ -932,15 +932,15 @@ begin
         else if index < 0 then
           index := 0;
 
-        TRendererColumnDrawers.dc_colormap := walllights[index];
+        TRendererColumnDrawers.dc_colormap := TRendererSegs.walllights[index];
         if TRendererHires.videomode = vm32bit then
           TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
       end;
 
-      TRendererThings.sprtopscreen := centeryfrac - texscale;
+      TRendererThings.sprtopscreen := TRendererMain.centeryfrac - texscale;
       TRendererColumnDrawers.dc_iscale := LongWord($ffffffff) div LongWord(TRendererThings.spryscale);
 
-      texturecolumn := maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
+      texturecolumn := TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
       TRendererColumnDrawers.dc_yl := (TRendererThings.sprtopscreen + FRACUNIT) div FRACUNIT;  // JVAL: use  -FRACUNIT to prevent some glitches
       TRendererColumnDrawers.dc_yh := (TRendererThings.sprtopscreen + roverscale) div FRACUNIT; // JVAL: use  +FRACUNIT to prevent some glitches
       if TRendererColumnDrawers.dc_yh >= TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] then
@@ -955,7 +955,7 @@ begin
         if TRendererHires.videomode = vm32bit then
         begin
           TRendererColumnDrawers.dc_mod := 0;
-          TRendererColumnDrawers.dc_texturemod := maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
+          TRendererColumnDrawers.dc_texturemod := TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
           TRendererData.R_GetDCs(texnum, texturecolumn);
         end
         else
@@ -963,17 +963,17 @@ begin
           TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(texnum, texturecolumn);
         end;
         if TRendererDepthBuffer.depthbufferactive then
-          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
+          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(TRendererMain.wallcolfunc)
         else
-          wallcolfunc;
+          TRendererMain.wallcolfunc();
 
         if TRendererThings.domaskedzbuffer then
           TRendererZBuffer.R_DrawColumnToZBuffer;
       end;
 
-      maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
+      TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
     end;
-    TRendererThings.spryscale := TRendererThings.spryscale + rw_scalestep;
+    TRendererThings.spryscale := TRendererThings.spryscale + TRendererSegs.rw_scalestep;
     roverscale := roverscale + roverstep;
     texscale := texscale + texstep;
   end;
@@ -1010,8 +1010,8 @@ begin
 
   TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
-  lightnum[0] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
-  lightnum[1] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + extralight;
+  lightnum[0] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + TRendererMain.extralight;
+  lightnum[1] := TDelphiRoutines._SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + TRendererMain.extralight;
 
   if r_fakecontrast then
   begin
@@ -1029,35 +1029,35 @@ begin
     lightnum[1] := LIGHTLEVELS - 1;
 
   if ds.midsiderange.fog[0] then  // JVAL: Mars fog sectors
-    walllights := @fog_scalelight[lightnum[0]]
+    TRendererSegs.walllights := @TRendererMain.fog_scalelight[lightnum[0]]
   else
-    walllights := @scalelight[lightnum[0]];
+    TRendererSegs.walllights := @TRendererMain.scalelight[lightnum[0]];
 
   if ds.midsiderange.fog[1] then  // JVAL: Mars fog sectors
-    TRenderer3dFloors.walllights2 := @fog_scalelight[lightnum[1]]
+    TRenderer3dFloors.walllights2 := @TRendererMain.fog_scalelight[lightnum[1]]
   else
-    TRenderer3dFloors.walllights2 := @scalelight[lightnum[1]];
+    TRenderer3dFloors.walllights2 := @TRendererMain.scalelight[lightnum[1]];
 
   TRendererColumnDrawers.dc_llindex := lightnum[0];
   TRenderer3dFloors.dc_llindex2 := lightnum[1];
 
-  rw_scalestep := ds.scalestep;
-  TRendererThings.spryscale := ds.scale1 + (x1 - ds.x1) * rw_scalestep;
+  TRendererSegs.rw_scalestep := ds.scalestep;
+  TRendererThings.spryscale := ds.scale1 + (x1 - ds.x1) * TRendererSegs.rw_scalestep;
   TRendererThings.mfloorclip := ds.sprbottomclip;
   TRendererThings.mceilingclip := ds.sprtopclip;
-  maskedtexturecol := ds.thicksidecol;
+  TRendererSegs.maskedtexturecol := ds.thicksidecol;
 
   // find positioning
-  texturemid[0] := ds.midsiderange.ceilingheight[0] - viewz;
-  texturemid[1] := ds.midsiderange.ceilingheight[1] - viewz;
+  texturemid[0] := ds.midsiderange.ceilingheight[0] - TRendererMain.viewz;
+  texturemid[1] := ds.midsiderange.ceilingheight[1] - TRendererMain.viewz;
 
-  if fixedcolormap <> nil then
-    TRendererColumnDrawers.dc_colormap := fixedcolormap;
+  if TRendererMain.fixedcolormap <> nil then
+    TRendererColumnDrawers.dc_colormap := TRendererMain.fixedcolormap;
 
   if TRendererHires.videomode = vm32bit then
   begin
     TRendererColumnDrawers.dc_colormap32 := TRendererMain.R_GetColormap32(TRendererColumnDrawers.dc_colormap);
-    if fixedcolormapnum = INVERSECOLORMAP then
+    if TRendererMain.fixedcolormapnum = INVERSECOLORMAP then
       TRendererColumnDrawers.dc_lightlevel := -1
     else
       TRendererColumnDrawers.dc_lightlevel := TRendererMain.R_GetColormapLightLevel(TRendererColumnDrawers.dc_colormap);
@@ -1084,9 +1084,9 @@ begin
   begin
     TRendererColumnDrawers.dc_x := i;
     // calculate lighting
-    if maskedtexturecol[TRendererColumnDrawers.dc_x] <> MAXSHORT then
+    if TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] <> MAXSHORT then
     begin
-      if fixedcolormap = nil then
+      if TRendererMain.fixedcolormap = nil then
       begin
         if not forcecolormaps then
         begin
@@ -1098,8 +1098,8 @@ begin
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
             index := 0;
-          TRendererColumnDrawers.dc_lightlevel := scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
-          TRenderer3dFloors.dc_lightlevel2 := scalelightlevels[TRenderer3dFloors.dc_llindex2, index];
+          TRendererColumnDrawers.dc_lightlevel := TRendererMain.scalelightlevels[TRendererColumnDrawers.dc_llindex, index];
+          TRenderer3dFloors.dc_lightlevel2 := TRendererMain.scalelightlevels[TRenderer3dFloors.dc_llindex2, index];
         end;
         index := TDelphiRoutines._SHR(TRendererThings.spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
@@ -1108,7 +1108,7 @@ begin
         else if index < 0 then
           index := 0;
 
-        TRendererColumnDrawers.dc_colormap := walllights[index];
+        TRendererColumnDrawers.dc_colormap := TRendererSegs.walllights[index];
         TRenderer3dFloors.dc_colormap2 := TRenderer3dFloors.walllights2[index];
         if TRendererHires.videomode = vm32bit then
         begin
@@ -1117,10 +1117,10 @@ begin
         end;
       end;
 
-      TRendererThings.sprtopscreen := centeryfrac - texscale[0];
+      TRendererThings.sprtopscreen := TRendererMain.centeryfrac - texscale[0];
       TRendererColumnDrawers.dc_iscale := LongWord($ffffffff) div LongWord(TRendererThings.spryscale);
 
-      texturecolumn := maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
+      texturecolumn := TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
       TRendererColumnDrawers.dc_yl := (TRendererThings.sprtopscreen + FRACUNIT) div FRACUNIT;  // JVAL: use  -FRACUNIT to prevent some glitches
       TRendererColumnDrawers.dc_yh := (TRendererThings.sprtopscreen + roverscale[0]) div FRACUNIT;  // JVAL: use  +FRACUNIT to prevent some glitches
       if TRendererColumnDrawers.dc_yh >= TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x] then
@@ -1131,7 +1131,7 @@ begin
       if TRendererHires.videomode = vm32bit then
       begin
         TRendererColumnDrawers.dc_mod := 0;
-        TRendererColumnDrawers.dc_texturemod := maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
+        TRendererColumnDrawers.dc_texturemod := TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] and (DC_HIRESFACTOR - 1);
         TRendererData.R_GetDCs(texnum, texturecolumn);
       end
       else
@@ -1146,17 +1146,17 @@ begin
       begin
         TRendererColumnDrawers.dc_fog := ds.midsiderange.fog[0]; // JVAL: Mars fog sectors
         if TRendererDepthBuffer.depthbufferactive then
-          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
+          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(TRendererMain.wallcolfunc)
         else
-          wallcolfunc;
+          TRendererMain.wallcolfunc();
 
         if TRendererThings.domaskedzbuffer then
           TRendererZBuffer.R_DrawColumnToZBuffer;
       end;
 
-      TRendererThings.sprtopscreen := centeryfrac - texscale[1];
+      TRendererThings.sprtopscreen := TRendererMain.centeryfrac - texscale[1];
 
-      if fixedcolormap = nil then
+      if TRendererMain.fixedcolormap = nil then
       begin
         TRendererColumnDrawers.dc_lightlevel := TRenderer3dFloors.dc_lightlevel2;
         TRendererColumnDrawers.dc_colormap := TRenderer3dFloors.dc_colormap2;
@@ -1176,17 +1176,17 @@ begin
         TRendererColumnDrawers.dc_texturemid := texturemid[1];
         TRendererColumnDrawers.dc_fog := ds.midsiderange.fog[1]; // JVAL: Mars fog sectors
         if TRendererDepthBuffer.depthbufferactive then
-          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(wallcolfunc)
+          TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(TRendererMain.wallcolfunc)
         else
-          wallcolfunc;
+          TRendererMain.wallcolfunc();
 
         if TRendererThings.domaskedzbuffer then
           TRendererZBuffer.R_DrawColumnToZBuffer;
       end;
 
-      maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
+      TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] := MAXSHORT;
     end;
-    TRendererThings.spryscale := TRendererThings.spryscale + rw_scalestep;
+    TRendererThings.spryscale := TRendererThings.spryscale + TRendererSegs.rw_scalestep;
     roverscale[0] := roverscale[0] + roverstep[0];
     roverscale[1] := roverscale[1] + roverstep[1];
     texscale[0] := texscale[0] + texstep[0];
@@ -1317,13 +1317,13 @@ begin
 
   dodraw := true;
   virtualfloor := true;
-  if mid.floorheight > viewz then
+  if mid.floorheight > TRendererMain.viewz then
   begin
     h := mid.floorheight;
     pic := mid.floorpic;
     virtualfloor := false;
   end
-  else if mid.ceilingheight < viewz then
+  else if mid.ceilingheight < TRendererMain.viewz then
   begin
     h := mid.ceilingheight;
     pic := mid.ceilingpic;
@@ -1346,38 +1346,38 @@ begin
     Inc(seg);
   end;
 
-  fovhangle := fov * ANGLETOFINEUNIT div 2;
+  fovhangle := TRendererMain.fov * ANGLETOFINEUNIT div 2;
   // MOVE THIS TO R_RenderPlayerView ?
   SetLength(clipI, 1);
   SetLength(clipI[0], 4);
 {$IFDEF CPUX86}
   clipI[0][0] := TClipperUtils.R_MakeClipperPoint(
-    viewx + trunc(cos((viewangle + fovhangle + ANG1) * ANGLE_T_TO_RAD) * MINZ),
-    viewy + trunc(sin((viewangle + fovhangle + ANG1) * ANGLE_T_TO_RAD) * MINZ));
+    TRendererMain.viewx + trunc(cos((TRendererMain.viewangle + fovhangle + ANG1) * ANGLE_T_TO_RAD) * MINZ),
+    TRendererMain.viewy + trunc(sin((TRendererMain.viewangle + fovhangle + ANG1) * ANGLE_T_TO_RAD) * MINZ));
   clipI[0][1] := TClipperUtils.R_MakeClipperPoint(
-    viewx + trunc(cos((viewangle - fovhangle - ANG1) * ANGLE_T_TO_RAD) * MINZ),
-    viewy + trunc(sin((viewangle - fovhangle - ANG1) * ANGLE_T_TO_RAD) * MINZ));
+    TRendererMain.viewx + trunc(cos((TRendererMain.viewangle - fovhangle - ANG1) * ANGLE_T_TO_RAD) * MINZ),
+    TRendererMain.viewy + trunc(sin((TRendererMain.viewangle - fovhangle - ANG1) * ANGLE_T_TO_RAD) * MINZ));
   clipI[0][2] := TClipperUtils.R_MakeClipperPoint(
-    viewx + trunc(cos((viewangle - fovhangle) * ANGLE_T_TO_RAD) * MAXZ),
-    viewy + trunc(sin((viewangle - fovhangle) * ANGLE_T_TO_RAD) * MAXZ));
+    TRendererMain.viewx + trunc(cos((TRendererMain.viewangle - fovhangle) * ANGLE_T_TO_RAD) * MAXZ),
+    TRendererMain.viewy + trunc(sin((TRendererMain.viewangle - fovhangle) * ANGLE_T_TO_RAD) * MAXZ));
   clipI[0][3] := TClipperUtils.R_MakeClipperPoint(
-    viewx + trunc(cos((viewangle + fovhangle) * ANGLE_T_TO_RAD) * MAXZ),
-    viewy + trunc(sin((viewangle + fovhangle) * ANGLE_T_TO_RAD) * MAXZ));
+    TRendererMain.viewx + trunc(cos((TRendererMain.viewangle + fovhangle) * ANGLE_T_TO_RAD) * MAXZ),
+    TRendererMain.viewy + trunc(sin((TRendererMain.viewangle + fovhangle) * ANGLE_T_TO_RAD) * MAXZ));
 
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
   clipI[0][0] := TClipperUtils.R_MakeClipperPoint(
-    viewx + TRendererX87.TruncAngleProduct(angle_t(viewangle + fovhangle + ANG1), MINZ, true),
-    viewy + TRendererX87.TruncAngleProduct(angle_t(viewangle + fovhangle + ANG1), MINZ, false));
+    TRendererMain.viewx + TRendererX87.TruncAngleProduct(angle_t(TRendererMain.viewangle + fovhangle + ANG1), MINZ, true),
+    TRendererMain.viewy + TRendererX87.TruncAngleProduct(angle_t(TRendererMain.viewangle + fovhangle + ANG1), MINZ, false));
   clipI[0][1] := TClipperUtils.R_MakeClipperPoint(
-    viewx + TRendererX87.TruncAngleProduct(angle_t(viewangle - fovhangle - ANG1), MINZ, true),
-    viewy + TRendererX87.TruncAngleProduct(angle_t(viewangle - fovhangle - ANG1), MINZ, false));
+    TRendererMain.viewx + TRendererX87.TruncAngleProduct(angle_t(TRendererMain.viewangle - fovhangle - ANG1), MINZ, true),
+    TRendererMain.viewy + TRendererX87.TruncAngleProduct(angle_t(TRendererMain.viewangle - fovhangle - ANG1), MINZ, false));
   clipI[0][2] := TClipperUtils.R_MakeClipperPoint(
-    viewx + TRendererX87.TruncAngleProduct(angle_t(viewangle - fovhangle), MAXZ, true),
-    viewy + TRendererX87.TruncAngleProduct(angle_t(viewangle - fovhangle), MAXZ, false));
+    TRendererMain.viewx + TRendererX87.TruncAngleProduct(angle_t(TRendererMain.viewangle - fovhangle), MAXZ, true),
+    TRendererMain.viewy + TRendererX87.TruncAngleProduct(angle_t(TRendererMain.viewangle - fovhangle), MAXZ, false));
   clipI[0][3] := TClipperUtils.R_MakeClipperPoint(
-    viewx + TRendererX87.TruncAngleProduct(angle_t(viewangle + fovhangle), MAXZ, true),
-    viewy + TRendererX87.TruncAngleProduct(angle_t(viewangle + fovhangle), MAXZ, false));
+    TRendererMain.viewx + TRendererX87.TruncAngleProduct(angle_t(TRendererMain.viewangle + fovhangle), MAXZ, true),
+    TRendererMain.viewy + TRendererX87.TruncAngleProduct(angle_t(TRendererMain.viewangle + fovhangle), MAXZ, false));
 {$ENDIF}
 
   with TClipper.Create do
@@ -1407,8 +1407,8 @@ begin
     for j := 0 to cnt - 1 do
     begin
       TRendererProjections.R_PointToScreenBufferEx(
-        solutionI[0][j].x * POINTUNIT + viewx,
-        solutionI[0][j].y * POINTUNIT + viewy,
+        solutionI[0][j].x * POINTUNIT + TRendererMain.viewx,
+        solutionI[0][j].y * POINTUNIT + TRendererMain.viewy,
         h,
         ffpoints[numffpoints].x,
         ffpoints[numffpoints].y
@@ -1576,8 +1576,8 @@ begin
     for j := 0 to cnt - 1 do
     begin
       TRendererProjections.R_PointToScreenBufferEx(
-        solutionI[0][j].x * POINTUNIT + viewx,
-        solutionI[0][j].y * POINTUNIT + viewy,
+        solutionI[0][j].x * POINTUNIT + TRendererMain.viewx,
+        solutionI[0][j].y * POINTUNIT + TRendererMain.viewy,
         h,
         ffpoints[numffpoints].x,
         ffpoints[numffpoints].y

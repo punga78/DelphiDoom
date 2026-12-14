@@ -209,7 +209,7 @@ begin
   LDest := @((TRendererDraw.ylookup[LMin_yl]^)[TRendererDraw.columnofs[LSk.dc_x]]);
 
   LFracstep := TRendererColumnDrawers.dc_iscale;
-  LFrac := TRendererColumnDrawers.dc_texturemid + (LMin_yl - centery) * LFracstep;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (LMin_yl - TRendererMain.centery) * LFracstep;
   LDc_source1 := LSk.dc_source;
   inc(LSk);
 
@@ -407,7 +407,7 @@ begin
       TRendererColumnDrawers.dc_yh := LSk.dc_yh;
       TRendererColumnDrawers.dc_yl := LSk.dc_yl;
       TRendererColumnDrawers.dc_x := LSk.dc_x;
-      skycolfunc;
+      TRendererMain.skycolfunc();
       inc(LSk);
     end;
     TRendererColumnDrawers.dc_source := LOld_dc_source;
@@ -513,7 +513,7 @@ begin
   LDestl := @((TRendererDraw.ylookupl[LMin_yl]^)[TRendererDraw.columnofs[LSk.dc_x]]);
 
   LFracstep := TRendererColumnDrawers.dc_iscale;
-  LFrac := TRendererColumnDrawers.dc_texturemid + (LMin_yl - centery) * LFracstep;
+  LFrac := TRendererColumnDrawers.dc_texturemid + (LMin_yl - TRendererMain.centery) * LFracstep;
 
   LFracstep := LFracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
   LFrac := LFrac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
@@ -725,7 +725,7 @@ begin
       TRendererColumnDrawers.dc_yh := LSk.dc_yh;
       TRendererColumnDrawers.dc_yl := LSk.dc_yl;
       TRendererColumnDrawers.dc_x := LSk.dc_x;
-      skycolfunc;
+      TRendererMain.skycolfunc();
       inc(LSk);
     end;
     dc_source32 := LOld_dc_source32;

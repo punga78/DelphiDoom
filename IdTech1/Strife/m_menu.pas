@@ -3119,7 +3119,7 @@ begin
     widescreensupport := true;
     forcedaspectstr := straspectratios[aspectratioidx];
   end;
-  setsizeneeded := true;
+  TRendererMain.setsizeneeded := true;
 end;
 
 //==============================================================================
@@ -4310,7 +4310,7 @@ end;
 class procedure TMenuLocalRoutines.M_BoolCmdSetSize(choice: integer);
 begin
   M_BoolCmd(choice);
-  setsizeneeded := true;
+  TRendererMain.setsizeneeded := true;
 end;
 
 //==============================================================================
