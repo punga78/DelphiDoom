@@ -32,6 +32,7 @@ type
   TRendererX87 = class
   strict private
     class function AngleToRadians: TSoftExtended; static;
+    class function TrySingle(const AValue: TSoftExtended; out ASingle: Single): Boolean; static;
   public
     /// <summary>Sin(AAngle * ANGLE_T_TO_RAD) with 64 bits of mantissa (ANGLE_T_TO_RAD of tables.pas)</summary>
     class function AngleSine(AAngle: Cardinal): TSoftExtended; static;
@@ -398,7 +399,7 @@ begin
 end;
 
 // a value that a Single keeps without overflow or underflow
-function TrySingle(const AValue: TSoftExtended; out ASingle: Single): Boolean;
+class function TRendererX87.TrySingle(const AValue: TSoftExtended; out ASingle: Single): Boolean;
 begin
   Result := AValue.IsZero or ((AValue.BinaryExponent + 63 < 100) and (AValue.BinaryExponent + 63 > -100));
   if Result then

@@ -16,6 +16,9 @@ unit DelphiDoom.Renderer.SlopesX87;
 
 interface
 
+uses
+  DelphiDoom.MathCore.SoftExtended;
+
 type
   /// <summary>
   ///   The floating point expressions of r_slopes.pas (sloped floors and ceilings, sloped walls) with the result
@@ -30,6 +33,8 @@ type
   ///   Each function names the expression it replaces
   /// </remarks>
   TRendererSlopesX87 = class
+  strict private
+    class function IsFinite(const AValue: Double): Boolean; static;
   public
     /// <summary>
     ///   R_SlopesCalcSSPoint of r_slopes.pas: the world point (AWorldX, AWorldY, AWorldZ) on the screen
@@ -78,13 +83,10 @@ type
 
 implementation
 
-uses
-  DelphiDoom.MathCore.SoftExtended;
-
 { TRendererSlopesX87 }
 
 // an infinity or a NaN (what a division by zero leaves in a Double) is not a number for a TSoftExtended
-function IsFinite(const AValue: Double): Boolean;
+class function TRendererSlopesX87.IsFinite(const AValue: Double): Boolean;
 begin
   Result := ((PUInt64(@AValue)^ shr 52) and $7FF) <> $7FF;
 end;

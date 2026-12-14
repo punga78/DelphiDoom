@@ -14,7 +14,8 @@ unit DelphiDoom.Renderer.Fake3DTables;
 interface
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  DelphiDoom.MathCore.SoftExtended;
 
 type
   PFake3DInteger = ^Integer;
@@ -27,6 +28,10 @@ type
   ///   the last bit of 64)
   /// </summary>
   TRendererFake3DTables = class
+  strict private
+    class function Ext(AValue: Int64): TSoftExtended; inline; static;
+    class function Dbl(const AValue: Double): TSoftExtended; inline; static;
+    class function At(ABase: PFake3DInteger; AIndex: Integer): PFake3DInteger; inline; static;
   public
     /// <summary>The aspect of the table: 2 - ACosine stored in a Double</summary>
     class function Aspect(const ACosine: Double): Double; static;
@@ -49,23 +54,20 @@ type
 
 implementation
 
-uses
-  DelphiDoom.MathCore.SoftExtended;
-
 const
   FRACTION_UNIT = 65536;
 
-function Ext(AValue: Int64): TSoftExtended; inline;
+class function TRendererFake3DTables.Ext(AValue: Int64): TSoftExtended;
 begin
   Result := TSoftExtended.FromInt64(AValue);
 end;
 
-function Dbl(const AValue: Double): TSoftExtended; inline;
+class function TRendererFake3DTables.Dbl(const AValue: Double): TSoftExtended;
 begin
   Result := TSoftExtended.FromDouble(AValue);
 end;
 
-function At(ABase: PFake3DInteger; AIndex: Integer): PFake3DInteger; inline;
+class function TRendererFake3DTables.At(ABase: PFake3DInteger; AIndex: Integer): PFake3DInteger;
 begin
   Result := PFake3DInteger(PByte(ABase) + AIndex * SizeOf(Integer));
 end;

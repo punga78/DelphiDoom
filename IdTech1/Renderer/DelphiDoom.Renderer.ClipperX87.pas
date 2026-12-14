@@ -14,6 +14,9 @@ unit DelphiDoom.Renderer.ClipperX87;
 
 interface
 
+uses
+  DelphiDoom.MathCore.SoftExtended;
+
 type
   /// <summary>
   ///   The floating point expressions of the clipper of the slopes and of the 3D floors (r_clipper.pas, SetDx,
@@ -22,6 +25,9 @@ type
   ///   the points that come out are the integers that polygons are made of. The 32 bit clipper never links it
   /// </summary>
   TRendererClipperX87 = class
+  strict private
+    class function Ext(AValue: Int64): TSoftExtended; inline; static;
+    class function Dbl(const AValue: Double): TSoftExtended; inline; static;
   public
     /// <summary>Dx of SetDx: ADeltaX / ADeltaY stored in a Double</summary>
     class function InverseSlope(ADeltaX, ADeltaY: Int64): Double; static;
@@ -41,15 +47,12 @@ type
 
 implementation
 
-uses
-  DelphiDoom.MathCore.SoftExtended;
-
-function Ext(AValue: Int64): TSoftExtended; inline;
+class function TRendererClipperX87.Ext(AValue: Int64): TSoftExtended;
 begin
   Result := TSoftExtended.FromInt64(AValue);
 end;
 
-function Dbl(const AValue: Double): TSoftExtended; inline;
+class function TRendererClipperX87.Dbl(const AValue: Double): TSoftExtended;
 begin
   Result := TSoftExtended.FromDouble(AValue);
 end;
