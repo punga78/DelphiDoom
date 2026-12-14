@@ -6,7 +6,7 @@
 {  Event_BecomeSolid, Event_RandomPath, Event_StopMove, Event_HeardSound,      }
 {  Event_AllowMovement, the one of setBoneMod, Event_TurnTo, TurnToPos,        }
 {  TurnToEntity, FacingIdeal, GetTurnDelta, GetCurrentYaw, Get/SetTurnRate,    }
-{  AnimTurn and SetTalkState).                                                 }
+{  AnimTurn, SetTalkState, MoveToEntity and MoveStatus).                      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -30,7 +30,7 @@ uses
 
 type
   /// <summary>
-  ///   The events of <c>idAI</c> that a script needs to go on without perception and navigation:
+  ///   The events of <c>idAI</c> that a script needs to go on without perception:
   ///   <c>canBecomeSolid</c>, <c>becomeSolid</c>, <c>randomPath</c>, <c>stopMove</c>, <c>heardSound</c>,
   ///   <c>allowMovement</c>, <c>setBoneMod</c>, the turning ones and <c>setTalkState</c>. Nothing alerts the AIs here,
   ///   so <c>heardSound</c> answers nobody.

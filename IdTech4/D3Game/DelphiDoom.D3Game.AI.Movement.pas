@@ -99,6 +99,8 @@ const
   D3_REACHED_ABOVE: Single = 64.0;
   D3_REACHED_EXPAND: Single = 8.0;
   D3_SEARCH_HEIGHT: Single = 32.0;
+  // boundsScale of PointReachableAreaNum (the default of AI.h)
+  D3_SEARCH_SCALE: Single = 2.0;
   // the speed of MoveToEntity is the key fly_speed, which the walking moves do not read
   D3_DEFAULT_FLY_SPEED: Single = 100.0;
 
@@ -170,6 +172,7 @@ begin
   if not Assigned(FAas) then
     Exit(0);
   LSize := FAas.GetSettings.BoundingBoxes[0].Maxs;
+  LSize := TGeoVec3.Make(LSize.X * D3_SEARCH_SCALE, LSize.Y * D3_SEARCH_SCALE, LSize.Z * D3_SEARCH_SCALE);
   LBounds.Mins := TGeoVec3.Make(-LSize.X, -LSize.Y, -LSize.Z);
   LBounds.Maxs := TGeoVec3.Make(LSize.X, LSize.Y, D3_SEARCH_HEIGHT);
   Result := FAas.PointReachableAreaNum(TD3ClipConvert.ToGeo(APosition), LBounds, AREA_REACHABLE_WALK);

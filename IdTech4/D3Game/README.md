@@ -88,3 +88,5 @@ Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore inter
 **Ondata 41**: `TD3Actor` (`idActor`) e `TD3AI` (`idAI`), solo stato allo spawn e attivazione: visibili e solidi o nascosti come nell'originale, con i dati dell'oggetto di script ma senza eseguirlo. Niente percezione, navigazione, movimento, combattimento, testa, allegati ne' cinematiche. Si dichiarano con `TD3AIClasses.Declare` (lo fa il composition root). Test su dati sintetici; nessuna parita' col C++. Dettagli in `CLAUDE.md`.
 
 **Ondata 46**: le AI si girano (`turnTo`, `turnToPos`, `turnToEntity`, `facingIdeal`, `getTurnDelta`, `animTurn` e la velocita' di rotazione, `TD3AITurn`) e gli script cambiano lo stato del dialogo (`setTalkState`). La rotazione e' solo stato: nulla la disegna. Nessuna parita' col C++.
+
+**Ondata 47**: i personaggi camminano (`moveToEntity`, `moveStatus`): fisica dei mostri (`TD3PhysicsMonster`), movimento dall'animazione lungo il percorso AAS della mappa (`TD3AIMovement`, `TD3AasMaps`). Nessun aggiramento degli ostacoli; nessuna parita' col C++. Dettagli in `CLAUDE.md`.
