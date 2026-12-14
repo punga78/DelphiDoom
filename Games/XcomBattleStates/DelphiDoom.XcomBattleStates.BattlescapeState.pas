@@ -147,6 +147,7 @@ type
     function _AddRef: Integer; stdcall;
     function _Release: Integer; stdcall;
   public
+    /// <summary>The screen of a battle</summary>
     /// <param name="ASession">The battle to play, with its engines</param>
     /// <param name="AScreens">Makes the screens the buttons open; nil: they do nothing</param>
     /// <param name="AAudio">Plays the sounds of the battle; nil: none</param>
@@ -178,13 +179,17 @@ type
     function LeftHandItem(const AUnit: TXcomBattleUnit): TXcomBattleItem;
     /// <summary>getRightHandItem</summary>
     function RightHandItem(const AUnit: TXcomBattleUnit): TXcomBattleItem;
+    /// <summary>The battle and its engines, shared with the screens that are opened</summary>
     property Session: IXcomBattleSession read FSession;
+    /// <summary>What makes the screens the buttons open; nil: they do nothing</summary>
     property Screens: IXcomBattleScreens read FScreens;
     /// <summary>getBattleGame</summary>
     property Game: TXcomBattlescapeGame read FGame;
     /// <summary>getMap</summary>
     property Map: TXcomMapWidget read FMap;
+    /// <summary>The panel of the buttons at the bottom</summary>
     property Icons: TXcomInteractiveSurface read FIcons;
+    /// <summary>The message that fades over the panel</summary>
     property WarningMessage: TXcomWarningMessage read FWarning;
     /// <summary>The map is being scrolled by dragging (the drag button is down)</summary>
     property IsMouseScrolling: Boolean read FIsMouseScrolling;
@@ -199,40 +204,74 @@ type
     /// <summary>finishBattle was called: the debriefing took the place of this screen</summary>
     property Finished: Boolean read FFinished;
     // IXcomBattleView
+    /// <summary>IXcomBattleView.Warning: a message over the panel</summary>
     procedure Warning(const AMessage: string);
+    /// <summary>IXcomBattleView.Debug: the line of the debug mode</summary>
     procedure Debug(const AMessage: string);
+    /// <summary>IXcomBattleView.UpdateSoldierInfo</summary>
     procedure UpdateSoldierInfo;
+    /// <summary>IXcomBattleView.CenterOnPosition: the camera goes to a tile</summary>
     procedure CenterOnPosition(const APosition: TXcomPosition; AGraphic: Boolean = True);
+    /// <summary>IXcomBattleView.SetViewLevel</summary>
     procedure SetViewLevel(ALevel: Integer);
+    /// <summary>IXcomBattleView.IsOnScreen</summary>
     function IsOnScreen(const APosition: TXcomPosition; AUnitWalking: Boolean; AUnitSize: Integer;
       ABoundary: Boolean): Boolean;
+    /// <summary>IXcomBattleView.CacheUnits: draws the units again</summary>
     procedure CacheUnits;
+    /// <summary>IXcomBattleView.CacheUnit: draws one unit again</summary>
     procedure CacheUnit(const AUnit: TXcomBattleUnit);
+    /// <summary>IXcomBattleView.SetStateInterval: the time between two steps of the battle</summary>
     procedure SetStateInterval(AMilliseconds: Integer);
+    /// <summary>IXcomBattleView.ShowPsiButton</summary>
     procedure ShowPsiButton(AShow: Boolean);
+    /// <summary>IXcomBattleView.ShowLaunchButton</summary>
     procedure ShowLaunchButton(AShow: Boolean);
+    /// <summary>IXcomBattleView.SetUnitDying</summary>
     procedure SetUnitDying(ADying: Boolean);
+    /// <summary>IXcomBattleView.SetCursorType: the cursor of the tiles</summary>
     procedure SetCursorType(ACursorType: Integer; ASize: Integer = 1);
+    /// <summary>IXcomBattleView.PlaySound: a sound at a tile</summary>
     procedure PlaySound(ASound: Integer; const APosition: TXcomPosition);
+    /// <summary>IXcomBattleView.AddExplosion</summary>
     procedure AddExplosion(const ACenter: TXcomPosition; AStartFrame, AFrameDelay: Integer; ABig, AHit: Boolean);
+    /// <summary>IXcomBattleView.SetProjectile: the projectile in flight</summary>
     procedure SetProjectile(const AProjectile: TObject);
+    /// <summary>IXcomBattleView.AddVaporCloud</summary>
     procedure AddVaporCloud(const AVoxel: TXcomPosition; ADensity, AColor: Integer);
+    /// <summary>IXcomBattleView.ResetObstacles</summary>
     procedure ResetObstacles;
+    /// <summary>IXcomBattleView.EnableObstacles</summary>
     procedure EnableObstacles;
+    /// <summary>IXcomBattleView.DisableObstacles</summary>
     procedure DisableObstacles;
+    /// <summary>IXcomBattleView.SetBlastFlash</summary>
     procedure SetBlastFlash(AFlash: Boolean);
+    /// <summary>IXcomBattleView.BlastFlash</summary>
     function BlastFlash: Boolean;
+    /// <summary>IXcomBattleView.AnimateExplosions</summary>
     function AnimateExplosions: Boolean;
+    /// <summary>IXcomBattleView.SoldierKilled: the memorial</summary>
     procedure SoldierKilled(const AUnit: TXcomBattleUnit; ACause: TXcomBattleUnitKills);
+    /// <summary>IXcomBattleView.ShowUnitMessage</summary>
     procedure ShowUnitMessage(const AUnit: TXcomBattleUnit; const AMessage: string; ANeedsConfirmation: Boolean);
+    /// <summary>IXcomBattleView.FinishBattle: the battle is over</summary>
     procedure FinishBattle(AAbort: Boolean; AInExitArea: Integer);
+    /// <summary>IXcomBattleView.NextTurn</summary>
     procedure NextTurn;
+    /// <summary>IXcomBattleView.ShowCursor</summary>
     procedure ShowCursor(AVisible: Boolean);
+    /// <summary>IXcomBattleView.CameraOffset</summary>
     function CameraOffset: TXcomPosition;
+    /// <summary>IXcomBattleView.SetCameraOffset</summary>
     procedure SetCameraOffset(const AOffset: TXcomPosition);
+    /// <summary>IXcomBattleView.AddWaypoint</summary>
     procedure AddWaypoint(const APosition: TXcomPosition);
+    /// <summary>IXcomBattleView.RemoveLastWaypoint</summary>
     procedure RemoveLastWaypoint;
+    /// <summary>IXcomBattleView.ClearWaypoints</summary>
     procedure ClearWaypoints;
+    /// <summary>IXcomBattleView.ShowUnitInfo</summary>
     procedure ShowUnitInfo(const AUnit: TXcomBattleUnit);
   end;
 
@@ -241,7 +280,8 @@ implementation
 uses
   DelphiDoom.XcomSurface.Types, DelphiDoom.XcomSurface.SurfaceSet, DelphiDoom.XcomSurface.Shade, DelphiDoom.XcomEngine.RuleInterface,
   DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.Base, DelphiDoom.XcomSave.Soldier,
-  DelphiDoom.XcomSave.SoldierDeath, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Projectile;
+  DelphiDoom.XcomSave.SoldierDeath, DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Projectile,
+  DelphiDoom.XcomBattle.Action;
 
 const
   DEFAULT_ANIM_SPEED = 100;
@@ -525,6 +565,14 @@ begin
     begin
       Result := Assigned(FGame) and (FGame.CurrentAction.ActionType = BA_LAUNCH);
     end;
+  FMap.AimAction :=
+    function: TXcomBattleAction
+    begin
+      if Assigned(FGame) then
+        Result := FGame.CurrentAction
+      else
+        Result := nil;
+    end;
   // Palette::blockOffset(1) - 2
   FNumLayers.SetColor(14);
   FNumLayers.SetValue(1);
@@ -686,6 +734,7 @@ end;
 
 function TXcomBattlescapeState.IsIronman: Boolean;
 begin
+  // stile-ok: S14 risultato di una funzione
   Result := (Host.SavedGameSaver <> nil) and Host.SavedGameSaver.IsIronman;
 end;
 

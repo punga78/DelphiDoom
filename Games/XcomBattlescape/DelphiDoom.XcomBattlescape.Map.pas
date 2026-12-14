@@ -34,6 +34,12 @@ type
   /// </summary>
   TXcomMapNumberSource = reference to function(AValue, AColor: Integer; ABordered: Boolean): TXcomSurface;
 
+  /// <summary>
+  ///   Gives the picture of the accuracy of a shot against a tile (Map::_txtAccuracy), or nil when none is shown.
+  ///   The surface is the giver's and is valid until the next call
+  /// </summary>
+  TXcomMapAccuracySource = reference to function(const APosition: TXcomPosition): TXcomSurface;
+
   /// <summary>The numbers the map needs from the rules and the screen that are not in the saved battle</summary>
   TXcomBattleMapSettings = record
     /// <summary>The size of the map surface (the whole screen)</summary>
@@ -58,9 +64,10 @@ type
   ///   drawings of the units (the cache that BattleUnit holds in the C++) and the frame of the animation.
   ///   It also keeps the particles of the vapor of the shots under water (that the C++ keeps in the tiles) and
   ///   draws them through the transparency tables.
-  ///   Not drawn: the message of the hidden movement (Draw says when it is due) and the accuracy on the crosshair of
-  ///   Options::battleUFOExtenderAccuracy
+  ///   Not drawn: the message of the hidden movement (Draw says when it is due). The accuracy on the crosshair comes
+  ///   from AccuracySource
   /// </summary>
+  // stile-ok: S05 il record TXcomBattleMapSettings serve solo a TXcomBattleMap
   TXcomBattleMap = class
   strict private
     FSave: TXcomSavedBattleGame;
@@ -105,6 +112,7 @@ type
     FPreviewSetting: Integer;
     FPathPreviewed: Boolean;
     FNumberSource: TXcomMapNumberSource;
+    FAccuracySource: TXcomMapAccuracySource;
     FMessageColor: Integer;
     FBreathing: Boolean;
     procedure SetProjectile(const AValue: TXcomProjectile);
@@ -123,6 +131,7 @@ type
     procedure BlitShade(const ASource: TXcomSurface; AX, AY, AShade: Integer; AHalf: Boolean = False;
       ANewBaseColor: Integer = 0);
   public
+    /// <summary>The picture of a battle (the saved battle and the sprites are not owned)</summary>
     constructor Create(const ASave: TXcomSavedBattleGame; const ASprites: IXcomBattleSprites;
       const ASettings: TXcomBattleMapSettings);
     destructor Destroy; override;
@@ -137,7 +146,9 @@ type
     /// <summary>calculateWalkingOffset</summary>
     procedure CalculateWalkingOffset(const AUnit: TXcomBattleUnit; out AOffset: TXcomPosition;
       out AShadeOffset: Integer);
+    /// <summary>Map::setCursorType: the cursor of the tiles (CT_*)</summary>
     procedure SetCursorType(ACursorType: Integer; ASize: Integer = 1);
+    /// <summary>The tile of the cursor, in the coordinates of the map</summary>
     procedure SetSelectorPosition(AX, AY: Integer);
     /// <summary>
     ///   Map::setSelectorPosition: the tile under a point of the screen becomes the one of the cursor (the map is
@@ -155,6 +166,7 @@ type
     function SoundAngle(const APosition: TXcomPosition): Integer;
     /// <summary>Map::resetCameraSmoothing</summary>
     procedure ResetCameraSmoothing;
+    /// <summary>The next Draw draws the map again</summary>
     procedure Invalidate;
     /// <summary>Projectile::addVaporCloud: ADensity particles at the voxel, on the tile that holds it</summary>
     procedure AddVaporCloud(const AVoxel: TXcomPosition; ADensity, AColor: Integer);
@@ -173,6 +185,7 @@ type
     property ExplosionInFov: Boolean read FExplosionInFov write FExplosionInFov;
     /// <summary>The next draw is the flash of the blast (setBlastFlash): it is off again after the draw</summary>
     property FlashScreen: Boolean read FFlashScreen write FFlashScreen;
+    /// <summary>The explosions on the screen (owned)</summary>
     property Explosions: TObjectList<TXcomExplosion> read FExplosions;
     /// <summary>resetObstacles: clears the obstacle marks of the tiles and stops showing them</summary>
     procedure ResetObstacles;
@@ -180,6 +193,7 @@ type
     procedure EnableObstacles;
     /// <summary>disableObstacles</summary>
     procedure DisableObstacles;
+    /// <summary>The obstacle shade is on</summary>
     property ShowObstacles: Boolean read FShowObstacles;
     /// <summary>Removes every particle</summary>
     procedure ClearParticles;
@@ -187,15 +201,20 @@ type
     function ParticlesOf(const ATile: TXcomTile): TObjectList<TXcomParticle>;
     /// <summary>The generator of the jitter of the particles (RNG::seedless): a time seed unless it is replaced</summary>
     property ParticleRandom: IXcomRandom read FParticleRandom write FParticleRandom;
+    /// <summary>The camera of the map (owned)</summary>
     property Camera: TXcomCamera read FCamera;
+    /// <summary>The picture of the last Draw (owned)</summary>
     property Surface: TXcomSurface read FSurface;
     /// <summary>
     ///   Where the map says which pixels of its picture are blends (smoke and fire over what is behind them, the
     ///   shadows of the units): the picture itself is drawn as always. Not owned; nil: no blends are told
     /// </summary>
     property BlendOverlay: TXcomBlendOverlay read FOverlay write FOverlay;
+    /// <summary>The cursor of the tiles (CT_*)</summary>
     property CursorType: Integer read FCursorType;
+    /// <summary>The frame of the animation, 0 to 7</summary>
     property AnimFrame: Integer read FAnimFrame;
+    /// <summary>A unit is falling: the hidden movement is not shown</summary>
     property UnitDying: Boolean read FUnitDying write FUnitDying;
     /// <summary>For the tests that look for a difference: the draw skips the blit with this number (0 based), -1 none</summary>
     property SkipBlit: Integer read FSkipBlit write FSkipBlit;
@@ -223,6 +242,8 @@ type
     property PathPreviewed: Boolean read FPathPreviewed write FPathPreviewed;
     /// <summary>Draws the numbers of the previewed path and of the waypoints; nil draws none</summary>
     property NumberSource: TXcomMapNumberSource read FNumberSource write FNumberSource;
+    /// <summary>Draws the accuracy on the crosshair of a shot (cursor CT_AIM); nil draws none</summary>
+    property AccuracySource: TXcomMapAccuracySource read FAccuracySource write FAccuracySource;
     /// <summary>The color of the element messageWindows of the interface battlescape (the numbers of the path are one more)</summary>
     property MessageColor: Integer read FMessageColor write FMessageColor;
     /// <summary>
@@ -1049,6 +1070,7 @@ var
   LWaypointYOffset: Integer;
   LWaypoint: TXcomPosition;
   LNumber: TXcomSurface;
+  LAccuracy: TXcomSurface;
 
   function Shade(APart: Integer; ADefault: Integer): Integer;
   begin
@@ -1296,6 +1318,12 @@ begin
             else
               LFrameNumber := 6; // red static crosshairs
             BlitShade(FSprites.SurfaceSet('CURSOR.PCK').GetFrame(LFrameNumber), LScreen.X, LScreen.Y, 0);
+            if (FCursorType = CT_AIM) and Assigned(FAccuracySource) then
+            begin
+              LAccuracy := FAccuracySource(LMapPosition);
+              if Assigned(LAccuracy) then
+                BlitShade(LAccuracy, LScreen.X, LScreen.Y, 0);
+            end;
           end
           else if FCamera.ViewLevel > LItZ then
             BlitShade(FSprites.SurfaceSet('CURSOR.PCK').GetFrame(5), LScreen.X, LScreen.Y, 0); // blue box

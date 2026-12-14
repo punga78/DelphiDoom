@@ -1,7 +1,7 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: xcom engine library - the comforts that OpenXcom does not have  }
-{  as rows of the advanced options (issues 210 and 215)                        }
+{  as rows of the advanced options (issues 209, 210 and 215)                   }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 3 or later           }
 {                                                                              }
@@ -15,8 +15,8 @@ uses
 
 type
   /// <summary>
-  ///   IXcomExtraOptions with the two comforts that change what the game does: the older copies of the quick save
-  ///   and of the autosaves, and the undo of the last move in battle. The options are not owned
+  ///   IXcomExtraOptions with the comforts that change what the game does: the older copies of the quick save and of
+  ///   the autosaves, the undo of the last move in battle and the accuracy on the crosshair. The options are not owned
   /// </summary>
   TXcomComfortRows = class(TInterfacedObject, IXcomExtraOptions)
   strict private
@@ -27,7 +27,7 @@ type
     constructor Create(AOptions: TXcomOptions);
     /// <summary>The title of the section, shared with the other settings of the program</summary>
     function Heading: string;
-    /// <summary>Two rows: older autosaves and undo of the last move</summary>
+    /// <summary>Three rows: older autosaves, undo of the last move, accuracy on the crosshair</summary>
     function Count: Integer;
     /// <summary>The text of the row</summary>
     function Title(AIndex: Integer): string;
@@ -48,10 +48,15 @@ const
   SNoOptions = 'AOptions';
   SBadRow = 'Xcom: no such comfort option';
   SHeading = 'DELPHIDOOM';
-  SRotateTitle = 'Keep older autosaves';
-  SRotateDescription = 'The quick save and the autosaves keep the two saves before the last one.';
-  SUndoTitle = 'Undo last move';
-  SUndoDescription = 'In battle a key takes back the last move, if it showed nothing and nobody reacted.';
+  ROW_COUNT = 3;
+  ROW_IDS: array[0..ROW_COUNT - 1] of string = (TXcomComfortOptions.ROTATE_SAVES_ID,
+    TXcomComfortOptions.UNDO_MOVE_ID, TXcomComfortOptions.CROSSHAIR_ACCURACY_ID);
+  ROW_TITLES: array[0..ROW_COUNT - 1] of string = ('Keep older autosaves', 'Undo last move',
+    'Accuracy on crosshair');
+  ROW_DESCRIPTIONS: array[0..ROW_COUNT - 1] of string = (
+    'The quick save and the autosaves keep the two saves before the last one.',
+    'In battle a key takes back the last move, if it showed nothing and nobody reacted.',
+    'The aimed shot shows its accuracy for the distance, also without UFO Extender accuracy.');
 
 constructor TXcomComfortRows.Create(AOptions: TXcomOptions);
 begin
@@ -63,14 +68,9 @@ end;
 
 function TXcomComfortRows.IdOf(AIndex: Integer): string;
 begin
-  case AIndex of
-    0:
-      Result := TXcomComfortOptions.ROTATE_SAVES_ID;
-    1:
-      Result := TXcomComfortOptions.UNDO_MOVE_ID;
-  else
+  if (AIndex < 0) or (AIndex >= ROW_COUNT) then
     raise EArgumentOutOfRangeException.Create(SBadRow);
-  end;
+  Result := ROW_IDS[AIndex];
 end;
 
 function TXcomComfortRows.Heading: string;
@@ -80,31 +80,32 @@ end;
 
 function TXcomComfortRows.Count: Integer;
 begin
-  Result := 2;
+  Result := ROW_COUNT;
 end;
 
 function TXcomComfortRows.Title(AIndex: Integer): string;
 begin
-  if IdOf(AIndex) = TXcomComfortOptions.ROTATE_SAVES_ID then
-    Result := SRotateTitle
-  else
-    Result := SUndoTitle;
+  IdOf(AIndex);
+  Result := ROW_TITLES[AIndex];
 end;
 
 function TXcomComfortRows.Description(AIndex: Integer): string;
 begin
-  if IdOf(AIndex) = TXcomComfortOptions.ROTATE_SAVES_ID then
-    Result := SRotateDescription
-  else
-    Result := SUndoDescription;
+  IdOf(AIndex);
+  Result := ROW_DESCRIPTIONS[AIndex];
 end;
 
 function TXcomComfortRows.IsOn(AIndex: Integer): Boolean;
+var
+  LId: string;
 begin
-  if IdOf(AIndex) = TXcomComfortOptions.ROTATE_SAVES_ID then
+  LId := IdOf(AIndex);
+  if LId = TXcomComfortOptions.ROTATE_SAVES_ID then
     Result := TXcomComfortOptions.RotateSaves(FOptions)
+  else if LId = TXcomComfortOptions.UNDO_MOVE_ID then
+    Result := TXcomComfortOptions.UndoMove(FOptions)
   else
-    Result := TXcomComfortOptions.UndoMove(FOptions);
+    Result := TXcomComfortOptions.CrosshairAccuracy(FOptions);
 end;
 
 procedure TXcomComfortRows.SetOn(AIndex: Integer; AValue: Boolean);

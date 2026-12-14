@@ -79,6 +79,7 @@ type
   ///   counter of frames, the loader of the data and the first state, around the devices it is given (the window,
   ///   the clock and the events of Windows, or the ones of a screenshot)
   /// </summary>
+  // stile-ok: S05 il record TXcomGameSettings serve solo a TXcomGameComposition
   TXcomGameComposition = class
     strict private
       class function CreateFontReloader(const ASettings: TXcomGameSettings; const AChoices: IXcomFontSettingsSource;
@@ -178,7 +179,8 @@ uses
   DelphiDoom.XcomEngine.FontReloader, DelphiDoom.XcomEngine.ExtraOptionSet, DelphiDoom.XcomEngine.ExtraOptions.Intf,
   DelphiDoom.Xcom.Win.GdiSystemFonts, DelphiDoom.XcomEngine.SystemFonts.Intf,
   DelphiDoom.XcomEngine.SaveCatalog.Intf, DelphiDoom.XcomEngine.RotatingSaver,
-  DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomEngine.ComfortRows;
+  DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomEngine.ComfortRows, DelphiDoom.XcomGeoscape.EventPolicy,
+  DelphiDoom.XcomGeoscape.EventRows;
 
 const
   KEY_FPS = 288;
@@ -286,7 +288,7 @@ begin
   LFiles := TXcomDiskFileSystem.Create;
   LParser := TYamlFactory.CreateParser;
   LOverlay := CreateFontOverlay(ASettings, LFiles, LParser);
-  if LOverlay = nil then
+  if not Assigned(LOverlay) then
     raise EXcomEngineException.Create(SNoFontsToDraw);
   // only the common data: the folders of -modfolder are not read, so a folder can be made again over itself
   LMap := TXcomFileMap.Create(LFiles);
@@ -536,13 +538,13 @@ begin
     // the settings OpenXcom does not have: rows at the end of the advanced options (32-bit drawing, the fonts)
     Supports(LFontChoices, IXcomExtraOptions, LFontRows);
     Result.SetExtraOptions(TXcomExtraOptionSet.Create([TXcomTrueColorOption.Create(LOptions),
-      LFontRows, TXcomComfortRows.Create(LOptions)]));
+      LFontRows, TXcomComfortRows.Create(LOptions), TXcomGeoEventRows.Create(LOptions)]));
     Result.SetFontReloader(CreateFontReloader(ASettings, LFontChoices, LRasterizers, LComposerSource));
     // the mods of the data folder and of the user (Options::refreshMods); the game that is installed is the master
     Result.SetModCatalog(TXcomDiskModCatalog.Create(
       [TPath.Combine(ASettings.DataFolder, 'standard'), TPath.Combine(ASettings.UserFolder, 'mods')],
       [ASettings.ModId], LParser));
-    if ASettings.AudioOutput <> nil then
+    if Assigned(ASettings.AudioOutput) then
     begin
       TXcomAudioFactory.CreateAudio(LOptions, ASettings.AudioOutput, 0, LAudio, LMusic);
       Result.SetAudioDevice(LAudio);
@@ -557,13 +559,13 @@ begin
       Result.SetDisplayModes(TXcomWinDisplayModes.Create);
     // the battle: its sounds on the channels of the mixer, its screens and the way into a mission
     LBattleAudio := nil;
-    if LAudio <> nil then
+    if Assigned(LAudio) then
       LBattleAudio := TXcomBattleMixerAudio.Create(Result, LAudio as IXcomChannelMixer);
     if Assigned(ASettings.BattleSoundLog) then
       LBattleAudio := TXcomLoggingBattleAudio.Create(LBattleAudio, ASettings.BattleSoundLog);
     LBattleScreens := CreateBattleScreens(Result, ASettings.VersionText, LBattleAudio);
     LMissionLauncher := ASettings.MissionLauncher;
-    if LMissionLauncher = nil then
+    if not Assigned(LMissionLauncher) then
       LMissionLauncher := TXcomMissionLauncher.Create(Result, LBattleScreens, LBattleAudio);
     // the New Battle button of the main menu
     Result.SetNewBattleOpener(TXcomNewBattleNavigator.Create(Result, LMissionLauncher));
@@ -592,6 +594,8 @@ begin
           begin
             AHost.PushState(TXcomCommendationState.Create(AHost, ASoldiers, ARuleset.Commendations));
           end;
+        // which events stop the time and the summary (issue 214): everything off is OpenXcom
+        LEvents.Policy := TXcomGeoEventPolicy.Create(AHost.Options);
         LListener := LEvents;
         Result := TXcomPopupSimulation.Create(
           TXcomStrategyFactory.CreateSimulation(ASave, ARuleset, nil, ARandom, nil, LListener,

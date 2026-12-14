@@ -17,15 +17,24 @@ uses
   DelphiDoom.XcomSave.AlienBase, DelphiDoom.XcomSave.Waypoint, DelphiDoom.XcomSave.BaseFacility,
   DelphiDoom.XcomStrategy.Types, DelphiDoom.XcomStrategy.NullEvents, DelphiDoom.XcomGeoscape.Control.Intf,
   DelphiDoom.XcomGeoscape.MissionLauncher.Intf, DelphiDoom.XcomStrategy.BaseDefense.Intf,
-  System.Generics.Collections, DelphiDoom.XcomSave.Soldier;
+  System.Generics.Collections, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomGeoscape.Events.Types,
+  DelphiDoom.XcomGeoscape.Events.Intf;
 
 type
   /// <summary>
   ///   What GeoscapeState does with the things that the simulation reports: it creates the popup of each one (as the
   ///   C++ does when it notices the event) and gives it to the geoscape, which shows it and stops the time. Before a
-  ///   geoscape is attached (AttachGeoscape) the events go nowhere
+  ///   geoscape is attached (AttachGeoscape) the events go nowhere. With a policy (Policy) the informational events
+  ///   can leave the time running: their popup is made all the same (some constructors write into the saved game)
+  ///   and thrown away, and the events are kept for the summary
   /// </summary>
-  TXcomPopupGeoscapeEvents = class(TXcomNullGeoscapeEvents, IXcomGeoscapeAware, IXcomBaseDefenseEvents)
+  TXcomPopupGeoscapeEvents = class(TXcomNullGeoscapeEvents, IXcomGeoscapeAware, IXcomBaseDefenseEvents,
+    IXcomGeoSummarySource)
+  strict private
+    FPolicy: IXcomGeoEventPolicy;
+    function Announce(AKind: TXcomGeoEventKind; const ADetail: TFunc<string>): Boolean;
+    procedure Deliver(AState: TXcomState; AStops: Boolean);
+    function Stamp: string;
   strict private
     FHost: TXcomStateHost;
     FControl: IXcomGeoscapeControl;
@@ -37,17 +46,24 @@ type
     function Attached: Boolean;
     procedure HandleBaseDefense(const ABase: TXcomBase; const AUfo: TXcomUfo);
   public
+    /// <summary>The listener of the events of a game; without a geoscape attached it shows nothing</summary>
     /// <param name="AHost">The game that runs the states (not owned)</param>
     /// <param name="ALauncher">What "Yes" of the landing confirmation starts: the battle (the Battlescape's; nil: nothing)</param>
     /// <param name="AArticleOpener">What "View reports" of a finished research opens: the Ufopaedia articles with these ids, in order (nil: nothing)</param>
     constructor Create(AHost: TXcomStateHost; const ALauncher: IXcomMissionLauncher = nil;
       const AArticleOpener: TProc<TArray<string>> = nil);
+    /// <summary>What starts the battle of a mission (nil: no battle)</summary>
     property Launcher: IXcomMissionLauncher read FLauncher write FLauncher;
+    /// <summary>What the player chose about the events (issue 214); nil: every event stops the time</summary>
+    property Policy: IXcomGeoEventPolicy read FPolicy write FPolicy;
+    /// <summary>The screen of the summary when AKey is its key and the policy keeps one, else nil</summary>
+    function SummaryFor(AKey: Integer): TXcomState;
     /// <summary>
     ///   Shows the soldiers that the month of service gave a medal to (CommendationState, of another library); nil:
     ///   the medals of the end of the month are not awarded
     /// </summary>
     property OnMedals: TProc<TList<TXcomSoldier>> read FOnMedals write FOnMedals;
+    /// <summary>The geoscape that shows the popups and stops the time</summary>
     procedure AttachGeoscape(const AControl: IXcomGeoscapeControl);
     procedure UfoDetected(const AUfo: TXcomUfo; AHyperDetected: Boolean); override;
     procedure UfoLost(const AUfo: TXcomUfo); override;
@@ -101,7 +117,8 @@ uses
   DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomSave.RulesetDiaryRules, DelphiDoom.XcomMenu.ErrorMessageState,
   DelphiDoom.XcomMenu.OptionsTypes, DelphiDoom.XcomMod.RuleBaseFacility, DelphiDoom.XcomGeoscape.BaseDefenseState,
   DelphiDoom.XcomGeoscape.BaseDestroyedState, DelphiDoom.XcomMenu.SaveGameState,
-  DelphiDoom.XcomEngine.Session.Intf;
+  DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomSave.SavedGameHolder.Intf,
+  DelphiDoom.XcomGeoscape.EventSummaryState;
 
 { TXcomPopupGeoscapeEvents }
 
@@ -225,7 +242,7 @@ end;
 
 function TXcomPopupGeoscapeEvents.Attached: Boolean;
 begin
-  Result := FControl <> nil;
+  Result := Assigned(FControl);
 end;
 
 procedure TXcomPopupGeoscapeEvents.Show(AState: TXcomState);
@@ -233,22 +250,77 @@ begin
   FControl.Popup(AState);
 end;
 
-procedure TXcomPopupGeoscapeEvents.UfoDetected(const AUfo: TXcomUfo; AHyperDetected: Boolean);
+function TXcomPopupGeoscapeEvents.Stamp: string;
+var
+  LHolder: IXcomSavedGameHolder;
 begin
-  if Attached then
-    Show(FControl.Screens.MakeUfoDetected(AUfo, True, AHyperDetected));
+  Result := '';
+  if Supports(FHost.Session, IXcomSavedGameHolder, LHolder) and Assigned(LHolder.SavedGame) then
+    Result := Format('%d/%d %.2d:%.2d', [LHolder.SavedGame.Time.Day, LHolder.SavedGame.Time.Month,
+      LHolder.SavedGame.Time.Hour, LHolder.SavedGame.Time.Minute]);
+end;
+
+function TXcomPopupGeoscapeEvents.Announce(AKind: TXcomGeoEventKind; const ADetail: TFunc<string>): Boolean;
+begin
+  if not Assigned(FPolicy) then
+    Exit(True);
+  FPolicy.Notice(AKind, Stamp, ADetail());
+  Result := FPolicy.Stops(AKind);
+end;
+
+procedure TXcomPopupGeoscapeEvents.Deliver(AState: TXcomState; AStops: Boolean);
+begin
+  if AStops then
+    Show(AState)
+  else
+    AState.Free;
+end;
+
+function TXcomPopupGeoscapeEvents.SummaryFor(AKey: Integer): TXcomState;
+begin
+  if Assigned(FPolicy) and FPolicy.IsSummaryKey(AKey) then
+    Result := TXcomEventSummaryState.Create(FHost, FPolicy.TakeSummary)
+  else
+    Result := nil;
+end;
+
+procedure TXcomPopupGeoscapeEvents.UfoDetected(const AUfo: TXcomUfo; AHyperDetected: Boolean);
+var
+  LState: TXcomState;
+begin
+  if not Attached then
+    Exit;
+  // the state gives the UFO its number, which the name in the summary needs
+  LState := FControl.Screens.MakeUfoDetected(AUfo, True, AHyperDetected);
+  Deliver(LState, Announce(gekUfoDetected,
+    function: string
+    begin
+      Result := TXcomTargetNames.Name(AUfo, FHost.Language);
+    end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.UfoLost(const AUfo: TXcomUfo);
 begin
   if Attached then
-    Show(TXcomUfoLostState.Create(FHost, TXcomTargetNames.Name(AUfo, FHost.Language)));
+    Deliver(TXcomUfoLostState.Create(FHost, TXcomTargetNames.Name(AUfo, FHost.Language)), Announce(gekUfoLost,
+      function: string
+      begin
+        Result := TXcomTargetNames.Name(AUfo, FHost.Language);
+      end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.MissionDetected(const ASite: TXcomMissionSite);
+var
+  LState: TXcomState;
 begin
-  if Attached then
-    Show(FControl.Screens.MakeMissionDetected(ASite));
+  if not Attached then
+    Exit;
+  LState := FControl.Screens.MakeMissionDetected(ASite);
+  Deliver(LState, Announce(gekMissionDetected,
+    function: string
+    begin
+      Result := TXcomTargetNames.Name(ASite, FHost.Language);
+    end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.CraftNeedsOrders(const ACraft: TXcomCraft; const AWaypoint: TXcomWaypoint);
@@ -298,15 +370,28 @@ begin
 end;
 
 procedure TXcomPopupGeoscapeEvents.CraftPatrolling(const ACraft: TXcomCraft);
+var
+  LState: TXcomState;
 begin
-  if Attached then
-    Show(FControl.Screens.MakeCraftPatrol(ACraft));
+  if not Attached then
+    Exit;
+  LState := FControl.Screens.MakeCraftPatrol(ACraft);
+  Deliver(LState, Announce(gekCraftPatrol,
+    function: string
+    begin
+      Result := TXcomTargetNames.Name(ACraft, FHost.Language);
+    end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.LowFuel(const ACraft: TXcomCraft);
 begin
   if Attached then
-    Show(TXcomLowFuelState.Create(FHost, TXcomTargetNames.Name(ACraft, FHost.Language), FControl));
+    Deliver(TXcomLowFuelState.Create(FHost, TXcomTargetNames.Name(ACraft, FHost.Language), FControl),
+      Announce(gekLowFuel,
+      function: string
+      begin
+        Result := TXcomTargetNames.Name(ACraft, FHost.Language);
+      end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.CraftShortage(const ABase: TXcomBase; const ACraft: TXcomCraft;
@@ -320,14 +405,23 @@ begin
     LKey := 'STR_NOT_ENOUGH_ITEM_TO_REARM_CRAFT_AT_BASE'
   else
     LKey := 'STR_NOT_ENOUGH_ITEM_TO_REFUEL_CRAFT_AT_BASE';
-  Show(TXcomCraftErrorState.Create(FHost, FControl, FHost.Language.GetString(LKey)
-    .Arg(FHost.Language.GetString(AItem).Text).Arg(TXcomTargetNames.Name(ACraft, FHost.Language)).Arg(ABase.Name).Text));
+  Deliver(TXcomCraftErrorState.Create(FHost, FControl, FHost.Language.GetString(LKey)
+    .Arg(FHost.Language.GetString(AItem).Text).Arg(TXcomTargetNames.Name(ACraft, FHost.Language)).Arg(ABase.Name)
+    .Text), Announce(gekCraftShortage,
+    function: string
+    begin
+      Result := ABase.Name + ': ' + FHost.Language.GetString(AItem).Text;
+    end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.AlienBaseDiscovered(const ABase: TXcomAlienBase);
 begin
   if Attached then
-    Show(TXcomAlienBaseState.Create(FHost, ABase, FControl));
+    Deliver(TXcomAlienBaseState.Create(FHost, ABase, FControl), Announce(gekAlienBase,
+      function: string
+      begin
+        Result := TXcomTargetNames.Name(ABase, FHost.Language);
+      end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.LandingPossible(const ACraft: TXcomCraft; const ATarget: TXcomTarget);
@@ -342,7 +436,7 @@ begin
   LShade := 0;
   // a control without a globe (the fakes of the tests) has no texture to look up
   LGlobe := FControl.Globe;
-  if Assigned(ATarget) and (LGlobe <> nil) then
+  if Assigned(ATarget) and Assigned(LGlobe) then
   begin
     LGlobe.GetPolygonTextureAndShade(ATarget.Longitude, ATarget.Latitude, LTexture, LShade);
     if (ATarget is TXcomMissionSite) and LGlobe.HasTexture(TXcomMissionSite(ATarget).Texture) then
@@ -359,7 +453,11 @@ end;
 procedure TXcomPopupGeoscapeEvents.ItemsArriving;
 begin
   if Attached then
-    Show(TXcomItemsArrivingState.Create(FHost, FControl));
+    Deliver(TXcomItemsArrivingState.Create(FHost, FControl), Announce(gekItemsArriving,
+      function: string
+      begin
+        Result := '';
+      end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.ProductionFinished(const ABase: TXcomBase; const AProductionName: string;
@@ -369,21 +467,33 @@ const
     peNotEnoughMaterials);
 begin
   if Attached then
-    Show(TXcomProductionCompleteState.Create(FHost, ABase, FHost.Language.GetString(AProductionName).Text, FControl,
-      ENDS[AProgress]));
+    Deliver(TXcomProductionCompleteState.Create(FHost, ABase, FHost.Language.GetString(AProductionName).Text,
+      FControl, ENDS[AProgress]), Announce(gekProduction,
+      function: string
+      begin
+        Result := ABase.Name + ': ' + FHost.Language.GetString(AProductionName).Text;
+      end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.FacilityBuilt(const ABase: TXcomBase; const AFacility: TXcomBaseFacility);
 begin
   if Attached then
-    Show(TXcomProductionCompleteState.Create(FHost, ABase,
-      FHost.Language.GetString(AFacility.Rules.FacilityType).Text, FControl, peConstruction));
+    Deliver(TXcomProductionCompleteState.Create(FHost, ABase,
+      FHost.Language.GetString(AFacility.Rules.FacilityType).Text, FControl, peConstruction), Announce(gekProduction,
+      function: string
+      begin
+        Result := ABase.Name + ': ' + FHost.Language.GetString(AFacility.Rules.FacilityType).Text;
+      end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.ResearchFinished(const ABase: TXcomBase; const AResearchName: string);
 begin
   if Attached then
-    Show(TXcomResearchCompleteState.Create(FHost, AResearchName, ReportOf([AResearchName])));
+    Deliver(TXcomResearchCompleteState.Create(FHost, AResearchName, ReportOf([AResearchName])), Announce(gekResearch,
+      function: string
+      begin
+        Result := FHost.Language.GetString(AResearchName).Text;
+      end));
 end;
 
 procedure TXcomPopupGeoscapeEvents.ResearchCompleted(const ABase: TXcomBase; const AOutcome: TXcomResearchOutcome);
@@ -394,9 +504,15 @@ var
   LPossible: TList<TXcomRuleResearch>;
   LResearch: TXcomRuleResearch;
   LRule: TXcomRuleItem;
+  LStops: Boolean;
 begin
   if not Attached then
     Exit;
+  LStops := Announce(gekResearch,
+    function: string
+    begin
+      Result := FHost.Language.GetString(AOutcome.Research.Name).Text;
+    end);
   LRuleset := TXcomStrategy.Ruleset(FHost);
   // the cutscenes (research and bonus) are not ported
   // ResearchCompleteState::btnReportClick: the article of the bonus, then the one of the research over it
@@ -407,18 +523,19 @@ begin
     LNames := [AOutcome.Bonus.Lookup] + LNames
   else if Assigned(AOutcome.Bonus) then
     LNames := [AOutcome.Bonus.Name] + LNames;
-  Show(TXcomResearchCompleteState.Create(FHost, AOutcome.Research.Name, ReportOf(LNames)));
-  FControl.TimerReset;
+  Deliver(TXcomResearchCompleteState.Create(FHost, AOutcome.Research.Name, ReportOf(LNames)), LStops);
+  if LStops then
+    FControl.TimerReset;
   if AOutcome.WeaponNeedingAmmo <> '' then
   begin
     LRule := LRuleset.Items.Find(AOutcome.WeaponNeedingAmmo);
-    Show(TXcomResearchRequiredState.Create(FHost, LRule.ItemType, LRule.CompatibleAmmo[0]));
+    Deliver(TXcomResearchRequiredState.Create(FHost, LRule.ItemType, LRule.CompatibleAmmo[0]), LStops);
   end;
   LPossible := TList<TXcomRuleResearch>.Create;
   try
     for LResearch in AOutcome.NewPossibleResearch do
       LPossible.Add(LResearch);
-    Show(TXcomNewPossibleResearchState.Create(FHost, ABase, LPossible, FControl));
+    Deliver(TXcomNewPossibleResearchState.Create(FHost, ABase, LPossible, FControl), LStops);
   finally
     LPossible.Free;
   end;
@@ -427,7 +544,7 @@ begin
     SetLength(LNames, Length(AOutcome.NewPossibleManufacture));
     for LIndex := 0 to High(LNames) do
       LNames[LIndex] := AOutcome.NewPossibleManufacture[LIndex].Name;
-    Show(TXcomNewPossibleManufactureState.Create(FHost, ABase, LNames, FControl));
+    Deliver(TXcomNewPossibleManufactureState.Create(FHost, ABase, LNames, FControl), LStops);
   end;
 end;
 
