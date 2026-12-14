@@ -22,6 +22,8 @@ type
   ///   character
   /// </summary>
   THudTextLayout = class sealed
+  strict private
+    class function UpperCode(const ACode: Integer): Integer; inline; static;
   public
     /// <summary>
     ///   A text line (HUlib_drawTextLine): upper case, the glyph of a character is its code minus
@@ -57,7 +59,7 @@ const
   CARRIAGE_RETURN = 13;
   UNDERSCORE = Ord('_');
 
-function UpperCode(const ACode: Integer): Integer; inline;
+class function THudTextLayout.UpperCode(const ACode: Integer): Integer;
 begin
   if (ACode >= Ord('a')) and (ACode <= Ord('z')) then
     Result := ACode - 32

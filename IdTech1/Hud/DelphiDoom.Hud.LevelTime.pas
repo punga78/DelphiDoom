@@ -13,6 +13,8 @@ interface
 type
   /// <summary>The time of the level as the automap shows it</summary>
   THudLevelTime = class sealed
+  strict private
+    class function TwoDigits(const AValue: Integer): string; static;
   public
     /// <summary>"Time: HH:MM:SS" for the given tics from the start of the level</summary>
     class function Format(const ALevelTime, ATicRate: Integer): string; static;
@@ -23,7 +25,7 @@ implementation
 uses
   System.SysUtils;
 
-function TwoDigits(const AValue: Integer): string;
+class function THudLevelTime.TwoDigits(const AValue: Integer): string;
 begin
   Result := IntToStr(AValue);
   while Length(Result) < 2 do
