@@ -19,7 +19,7 @@ type
   /// <summary>
   ///   The keys of the section "options" of options.cfg that OpenXcom does not know: the options keep them among the
   ///   unknown ones and write them back, so an options file that never names them stays as OpenXcom writes it.
-  ///   Both rules are off by default; the keys have a default and can be changed by hand (an SDL 1.2 key code)
+  ///   The yes/no settings are off by default; the keys have a default and can be changed by hand (an SDL 1.2 key code)
   /// </summary>
   TXcomComfortOptions = class
   public

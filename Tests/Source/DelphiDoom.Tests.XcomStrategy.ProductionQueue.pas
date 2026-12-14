@@ -191,7 +191,10 @@ begin
   Build('STR_HANGAR');
   Assert.IsNotNull(FQueue.StartNext(FBase, FGame));
   Order('STR_BOAT', 1);
+  // free engineers again, so the hangar is the only reason to wait
+  FBase.Engineers := 8;
   Assert.IsNull(FQueue.StartNext(FBase, FGame), 'l''hangar e'' del velivolo in produzione');
+  Assert.AreEqual(8, FBase.Engineers);
 end;
 
 procedure TTestXcomProductionQueue.DovrebbePassareVenditaEQuantitaInfinita;
