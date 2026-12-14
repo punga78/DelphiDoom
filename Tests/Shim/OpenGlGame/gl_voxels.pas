@@ -15,6 +15,13 @@ uses
 
 procedure gld_InitVoxels;
 
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlVoxelRoutines = class sealed
+  public
+    class procedure gld_InitVoxels; static;
+  end;
+
 implementation
 
 uses
@@ -23,6 +30,11 @@ uses
 procedure gld_InitVoxels;
 begin
   ShimEvent('gld_InitVoxels');
+end;
+
+class procedure TGlVoxelRoutines.gld_InitVoxels;
+begin
+  gl_voxels.gld_InitVoxels;
 end;
 
 end.

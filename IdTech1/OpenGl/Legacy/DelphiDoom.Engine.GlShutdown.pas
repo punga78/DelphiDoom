@@ -89,7 +89,7 @@ begin
     TRendererDynLights.R_FreeDynamicLightItems;
     TGlShadowRoutines.gld_DynamicShadowsDone;
     TGlModelRoutines.gld_ModelsDone;
-    gld_VoxelsDone;
+    TGlVoxelRoutines.gld_VoxelsDone;
     TGlLightmapRoutines.gld_LightmapDone;
     TGlClipperRoutines.gld_ClipperDone;
     TGlAmbientRoutines.gld_AmbientDone;

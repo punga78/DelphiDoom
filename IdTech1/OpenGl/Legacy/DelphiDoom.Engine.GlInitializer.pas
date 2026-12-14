@@ -289,7 +289,7 @@ begin
     lightdeflumppresent := true;
   TGlShadowRoutines.gld_InitDynamicShadows;
   TGlModelRoutines.gld_InitModels;
-  gld_InitVoxels;
+  TGlVoxelRoutines.gld_InitVoxels;
   TGlLightmapRoutines.gld_InitLightmap;
   TGlAmbientRoutines.gld_InitAmbient;
 end;
