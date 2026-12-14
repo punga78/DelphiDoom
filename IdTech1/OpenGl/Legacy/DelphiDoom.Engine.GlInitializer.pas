@@ -291,7 +291,7 @@ begin
   gld_InitModels;
   gld_InitVoxels;
   gld_InitLightmap;
-  gld_InitAmbient;
+  TGlAmbientRoutines.gld_InitAmbient;
 end;
 
 end.

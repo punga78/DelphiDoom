@@ -92,7 +92,7 @@ begin
     gld_VoxelsDone;
     gld_LightmapDone;
     gld_ClipperDone;
-    gld_AmbientDone;
+    TGlAmbientRoutines.gld_AmbientDone;
     gld_ShutDownAutomap;
   end;
 end;
