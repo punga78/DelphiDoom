@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the Quake III host library (the system calls of   }
 {  qagame, cgame and ui, DUnitX)                                               }
@@ -82,6 +82,10 @@ uses
   DelphiDoom.Q3Host.Client.Intf in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.Client.Intf.pas',
   DelphiDoom.Q3Host.ClientState in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.ClientState.pas',
   DelphiDoom.Q3Host.ClientServerTime in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.ClientServerTime.pas',
+  DelphiDoom.Net.Q3.DemoWriter in '..\IdTech4\NetQ3\DelphiDoom.Net.Q3.DemoWriter.pas',
+  DelphiDoom.Q3Host.ClientDemo.Intf in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.ClientDemo.Intf.pas',
+  DelphiDoom.Q3Host.ClientDemoRecorder in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.ClientDemoRecorder.pas',
+  DelphiDoom.Q3Host.ClientDemoPlayer in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.ClientDemoPlayer.pas',
   DelphiDoom.Q3Host.ClientMessageSink in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.ClientMessageSink.pas',
   DelphiDoom.Q3Host.ServerSnapshots in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.ServerSnapshots.pas',
   DelphiDoom.Q3Host.Server.Intf in '..\IdTech4\Q3Host\DelphiDoom.Q3Host.Server.Intf.pas',
@@ -139,6 +143,7 @@ uses
   DelphiDoom.Tests.Q3Host.ClientSupport in 'Source\DelphiDoom.Tests.Q3Host.ClientSupport.pas',
   DelphiDoom.Tests.Q3Host.ClientState in 'Source\DelphiDoom.Tests.Q3Host.ClientState.pas',
   DelphiDoom.Tests.Q3Host.ClientServerTime in 'Source\DelphiDoom.Tests.Q3Host.ClientServerTime.pas',
+  DelphiDoom.Tests.Q3Host.ClientDemo in 'Source\DelphiDoom.Tests.Q3Host.ClientDemo.pas',
   DelphiDoom.Tests.Q3Host.ClientKeys in 'Source\DelphiDoom.Tests.Q3Host.ClientKeys.pas',
   DelphiDoom.Tests.Q3Host.ClientLan in 'Source\DelphiDoom.Tests.Q3Host.ClientLan.pas',
   DelphiDoom.Tests.Q3Host.PingHistory in 'Source\DelphiDoom.Tests.Q3Host.PingHistory.pas',

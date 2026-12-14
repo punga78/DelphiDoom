@@ -29,6 +29,7 @@ Issue #254, fase 7 (ondata 14): il primo eseguibile di Quake III, il **server de
 - **`exec`**: la console del server nasce prima del file system (le righe `set` dicono dove sta il gioco), quindi riceve `TQ3DeferredFiles`, collegato dopo `Files.Startup`; quella del client riceve direttamente `TQ3GameFileSystem`.
 - **`addbot` non si registra sulla console del server** (su quella del client, con la finestra, lo registra `TQ3LocalGame`, che lo passa li'): arriva a `qagame` come `GAME_CONSOLE_COMMAND` da `TQ3UnhandledCommands`. Funziona subito dopo `map` nello stesso buffer perche' `SpawnServer` ha gia' fatto 4 `BOTAI_START_FRAME` (la AAS e' inizializzata).
 - **L'eco `broadcast:`** (`TQ3ServerSettings.EchoBroadcast`) e' acceso solo dalla factory (e solo senza `-glwindow`): i test di `Q3Host` non lo accendono (221 con i test di `ClientGame`).
+- **Demo** (`DemoSession`, `TQ3DemoSession`; registratore e lettore sono `Q3Host.ClientDemo*`): `record`/`stoprecord` agiscono subito, `demo` e l'uscita sono richieste eseguite da `Frame` (stadio dopo la sessione remota). La registrazione la ferma `TQ3DummyClient.Disconnect`, quindi vale per ogni `CL_Disconnect`: chi stacca il client passi di li'. In riproduzione il `TQ3DummyClient` non ha rete (`Demo` assegnato): i comandi si costruiscono e non si mandano, `ReliableCommandOf` non aggiunge nulla (l'anello traboccherebbe). Per il gioco locale e la guida una demo e' come un server altrove (`RemoteActiveOf`, `LeaveRemoteOf`, `IsPaused`). Senza demo e senza registrazione nulla deve cambiare.
 - Il tempo: `IQ3Clock.Sleep` e' la sola attesa. Nei test `TManualClock` (`Framework\Clock`) la fa avanzare: nessun `Sleep` vero, nessun test dipende dalla macchina.
 
 ## Rete (UDP)
@@ -62,4 +63,4 @@ Uscita 0; 300 frame in circa 15,5 s di tempo reale (frame da 50 ms come `sv_fps 
 
 ## Resta da fare
 
-Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod (oggi `Unknown command`), `kick` per nome; effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete"), `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.
+Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo vere da provare (M1), filmati e mod (oggi `Unknown command`), `kick` per nome; effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete"), `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.

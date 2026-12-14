@@ -21,7 +21,8 @@ uses
   DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Net.Datagram.Intf,
-  DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers;
+  DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
+  DelphiDoom.Quake3.DemoSession;
 
 type
   /// <summary>
@@ -52,6 +53,8 @@ type
     LanServers: TQ3LanServers;
     Lan: IQ3HostLan;
     Dummy: TQ3DummyClient;
+    /// <summary>With a client: "record", "stoprecord" and "demo"</summary>
+    Demo: TQ3DemoSession;
     /// <summary>
     ///   With -cgame: the console of the client, its cgame, who drives it and its renderer. CgameRendererIntf is the
     ///   renderer without OpenGL that cgame calls, with the tables of RenderSystem; CgameRenderer is the recorder
@@ -173,6 +176,8 @@ begin
   Parts.RenderSystem := nil;
   // it speaks through the client
   Parts.Remote.Free;
+  // the closures of the factory ask whether it is there
+  FreeAndNil(Parts.Demo);
   // before the list it fills
   Parts.Browser.Free;
   Parts.Lan := nil;
@@ -288,6 +293,9 @@ begin
   LStart := Parts.Clock.Milliseconds;
   try
     LFrames := Parts.Loop.Run;
+    // CL_Disconnect: the demo being recorded gets its end
+    if Assigned(Parts.Dummy) then
+      Parts.Dummy.StopRecording;
     // CL_Disconnect and SV_Shutdown: the other ends of the network are told
     if Assigned(Parts.Remote) then
       Parts.Remote.Quit;

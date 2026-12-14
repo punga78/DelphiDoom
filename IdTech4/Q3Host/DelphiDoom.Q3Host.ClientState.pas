@@ -338,6 +338,7 @@ begin
   end;
   FServerCommandSequence := 0;
   FLastExecutedServerCommand := 0;
+  FDemoPlaying := False;
   FReliableSequence := 0;
   FReliableAcknowledge := 0;
   FBigConfigString := '';
