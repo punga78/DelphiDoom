@@ -1482,14 +1482,14 @@ begin
 
   // Determine subsector entries in REJECT table.
 {$IF DEFINED(HERETIC)}
-  s1 := pDiff(Psubsector_t(t1.subsector).sector, @sectors[0], SizeOf(sectors[0]));
-  s2 := pDiff(Psubsector_t(t2.subsector).sector, @sectors[0], SizeOf(sectors[0]));
+  s1 := TDelphiRoutines.pDiff(Psubsector_t(t1.subsector).sector, @sectors[0], SizeOf(sectors[0]));
+  s2 := TDelphiRoutines.pDiff(Psubsector_t(t2.subsector).sector, @sectors[0], SizeOf(sectors[0]));
 {$ELSEIF DEFINED(HEXEN)}
   s1 := (NativeInt(Psubsector_t(t1.subsector).sector) - NativeInt(sectors)) div SizeOf(sector_t);
   s2 := (NativeInt(Psubsector_t(t2.subsector).sector) - NativeInt(sectors)) div SizeOf(sector_t);
 {$ELSE}
-  s1 := pDiff(Psubsector_t(t1.subsector).sector, sectors, SizeOf(sector_t));
-  s2 := pDiff(Psubsector_t(t2.subsector).sector, sectors, SizeOf(sector_t));
+  s1 := TDelphiRoutines.pDiff(Psubsector_t(t1.subsector).sector, sectors, SizeOf(sector_t));
+  s2 := TDelphiRoutines.pDiff(Psubsector_t(t2.subsector).sector, sectors, SizeOf(sector_t));
 {$ENDIF}
 
   if numsectors > 1 then
@@ -1581,7 +1581,7 @@ begin
 //
 // check precisely
 //
-  sightzstart := t1.z + t1.height - _SHR2(t1.height);
+  sightzstart := t1.z + t1.height - TDelphiRoutines._SHR2(t1.height);
   topslope := (t2.z + t2.height) - sightzstart;
   bottomslope := t2.z - sightzstart;
 {$ELSE}
@@ -1932,7 +1932,7 @@ begin
 
   inc(validcount);
 
-  sightzstart := camz + mo.height - _SHR2(mo.height);
+  sightzstart := camz + mo.height - TDelphiRoutines._SHR2(mo.height);
   topslope := (mo.z + mo.height) - sightzstart;
   bottomslope := mo.z - sightzstart;
 

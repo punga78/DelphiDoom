@@ -715,7 +715,7 @@ begin
     // The actual changing of the weapon is done when the weapon
     // psprite can do it (A_WeaponReady), so it doesn't happen in
     // the middle of an attack.
-    newweapon := weapontype_t(_SHR(cmd.buttons and BT_WEAPONMASK, BT_WEAPONSHIFT));
+    newweapon := weapontype_t(TDelphiRoutines._SHR(cmd.buttons and BT_WEAPONMASK, BT_WEAPONSHIFT));
     if player.weaponowned[Ord(newweapon)] and (newweapon <> player.readyweapon) then
       player.pendingweapon := newweapon;
   end;
@@ -1109,7 +1109,7 @@ begin
     ang := ang shr ANGLETOFINESHIFT;
     x := victim.x + TEngineFixedRoutines.FixedMul(victim.radius + FRACUNIT, finecosine[ang]);
     y := victim.y + TEngineFixedRoutines.FixedMul(victim.radius + FRACUNIT, finesine[ang]);
-    z := victim.z - victim.floorclip + _SHR1(victim.height);
+    z := victim.z - victim.floorclip + TDelphiRoutines._SHR1(victim.height);
     mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLASTEFFECT));
     if mo <> nil then
     begin
@@ -1493,12 +1493,12 @@ begin
                             Ord(MT_THROWINGBOMB));
           if mo <> nil then
           begin
-            mo.angle := player.mo.angle + _SHLW((TEngineRandomRoutines.P_Random and 7) - 4, 24);
+            mo.angle := player.mo.angle + TDelphiRoutines._SHLW((TEngineRandomRoutines.P_Random and 7) - 4, 24);
             mo.momz := 4 * FRACUNIT + player.lookdir * 4096;
             mo.z := mo.z + player.lookdir * 4096;
             TCommonMovementActions.P_ThrustMobj(mo, mo.angle, mo.info.speed);
-            mo.momx := mo.momx + _SHR1(player.mo.momx);
-            mo.momy := mo.momy + _SHR1(player.mo.momy);
+            mo.momx := mo.momx + TDelphiRoutines._SHR1(player.mo.momx);
+            mo.momy := mo.momy + TDelphiRoutines._SHR1(player.mo.momy);
             mo.target := player.mo;
             mo.tics := mo.tics - TEngineRandomRoutines.P_Random and 3;
             TMobjBaseRoutines.P_CheckMissileSpawn(mo);
@@ -1767,7 +1767,7 @@ class procedure TUserGameRules.AfterMove(const player: Pplayer_t; const cmd: Pti
 var
   fly: integer;
 begin
-  fly := _SHR(cmd.lookfly, 4);
+  fly := TDelphiRoutines._SHR(cmd.lookfly, 4);
   if fly > 7 then
     fly := fly - 16;
 

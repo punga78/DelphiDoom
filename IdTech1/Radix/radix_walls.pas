@@ -372,7 +372,7 @@ begin
   if TMapUtilRoutines.P_BoxOnLineSide(@TMapCheck.BBox, ALd) <> -1 then
     exit;
 
-  if not RX_ShootableLine(pDiff(ALd, @lines[0], SizeOf(line_t))) then
+  if not RX_ShootableLine(TDelphiRoutines.pDiff(ALd, @lines[0], SizeOf(line_t))) then
     exit;
 
   if (Assigned(ALd.backsector)) and (Assigned(ALd.frontsector)) then
@@ -442,7 +442,7 @@ begin
     exit;
 
   LRnd := (TEngineRandomRoutines.P_Random mod 3) + 1;
-  RX_DamageLine(pDiff(ALine, @lines[0], SizeOf(line_t)), RX_ThingDamage(AMo) * LRnd);
+  RX_DamageLine(TDelphiRoutines.pDiff(ALine, @lines[0], SizeOf(line_t)), RX_ThingDamage(AMo) * LRnd);
 end;
 
 end.

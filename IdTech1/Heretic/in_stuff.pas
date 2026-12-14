@@ -319,9 +319,9 @@ begin
   else if TGameSession.NetGame and (TGameSession.DeathMatch = 0) then
   begin
     gametype := gt_cooperative;
-    memset(@killPercent, 0, MAXPLAYERS * SizeOf(integer));
-    memset(@bonusPercent, 0, MAXPLAYERS * SizeOf(integer));
-    memset(@secretPercent, 0, MAXPLAYERS * SizeOf(integer));
+    TDelphiRoutines.memset(@killPercent, 0, MAXPLAYERS * SizeOf(integer));
+    TDelphiRoutines.memset(@bonusPercent, 0, MAXPLAYERS * SizeOf(integer));
+    TDelphiRoutines.memset(@secretPercent, 0, MAXPLAYERS * SizeOf(integer));
     for i := 0 to MAXPLAYERS - 1 do
     begin
       if TGameSession.PlayerInGame[i] then
@@ -593,13 +593,13 @@ begin
     begin
       for x := 0 to (320 div 64) - 1 do
       begin
-        memcpy(@screens[SCN_TMP, dest], @src[_SHL(y and 63, 6)], 64);
+        TDelphiRoutines.memcpy(@screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 64);
         dest := dest + 64;
       end;
 
       if 320 and 63 <> 0 then
       begin
-        memcpy(@screens[SCN_TMP, dest], @src[_SHL(y and 63, 6)], 320 and 63);
+        TDelphiRoutines.memcpy(@screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 320 and 63);
         dest := dest + (320 and 63);
       end;
     end;

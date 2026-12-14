@@ -424,7 +424,7 @@ end;
 //==============================================================================
 class function TSpeedMenuRoutines.SH_MenuExtension: menuextension_t;
 begin
-  ZeroMemory(@Result, SizeOf(Result));
+  TDelphiRoutines.ZeroMemory(@Result, SizeOf(Result));
   Result.item := @SH_MenuItem;
   Result.cursor := @SH_MenuCursor;
   Result.patch := @SH_MenuPatch;

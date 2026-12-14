@@ -265,7 +265,7 @@ begin
   memfree(pointer(LCol), LH * SizeOf(LongWord));
 
   SetLength(LPalette, IMAGING_PALETTE_SIZE);
-  memcpy(@LPalette[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
+  TDelphiRoutines.memcpy(@LPalette[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
 
   try
     LPatch := sprite_patchbuilder.Build(LColors, LW, LH, ATex.LeftOffset, ATex.TopOffset, LPalette,
@@ -280,7 +280,7 @@ begin
   end;
 
   result := Z_Malloc(Length(LPatch), ATag, AUser);
-  memcpy(result, @LPatch[0], Length(LPatch));
+  TDelphiRoutines.memcpy(result, @LPatch[0], Length(LPatch));
 end;
 
 //==============================================================================
@@ -314,7 +314,7 @@ begin
   LStrm := TAttachableMemoryStream.Create;
   LStrm.Attach(result, TWadRoutines.W_LumpLength(ALump));
 
-  ZeroMemory(@LBuf, SizeOf(LBuf));
+  TDelphiRoutines.ZeroMemory(@LBuf, SizeOf(LBuf));
 
   LN := LStrm.Read(LBuf, 4);
   if LN <> 4 then
@@ -418,7 +418,7 @@ begin
 
   LSz := Z_Size(LPatch);
   LNewpatch := Z_Malloc(LSz, ATag, @LTrn.sprites[LFreespot].data);
-  memcpy(LNewpatch, LPatch, LSz);
+  TDelphiRoutines.memcpy(LNewpatch, LPatch, LSz);
 
   LFtrans := AFtranslation;
   LTrn.sprites[LFreespot].translation := AFtranslation;

@@ -157,8 +157,8 @@ begin
 
   for LIndex := 0 to 2 do
   begin
-    LEndpoints[LIndex * 2] := pDiff(LSector.lines[LIndex].v1, vertexes, SizeOf(vertex_t));
-    LEndpoints[LIndex * 2 + 1] := pDiff(LSector.lines[LIndex].v2, vertexes, SizeOf(vertex_t));
+    LEndpoints[LIndex * 2] := TDelphiRoutines.pDiff(LSector.lines[LIndex].v1, vertexes, SizeOf(vertex_t));
+    LEndpoints[LIndex * 2 + 1] := TDelphiRoutines.pDiff(LSector.lines[LIndex].v2, vertexes, SizeOf(vertex_t));
   end;
   // not closed, or with vertexes added by the node builder: no extra values
   if not TUdmfTriangleFinder.TryFind(LEndpoints, numudmfvertexes, LVertexes) then

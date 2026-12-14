@@ -256,7 +256,7 @@ begin
   begin
     // a championship begins at its first course: the table of before is forgotten
     if in_score.Map = 1 then
-      ZeroMemory(@champion, SizeOf(champion));
+      TDelphiRoutines.ZeroMemory(@champion, SizeOf(champion));
     champion[in_score.Map].done := true;
     champion[in_score.Map].position := in_score.RacePosition;
     champion[in_score.Map].time := in_score.TotalTime;

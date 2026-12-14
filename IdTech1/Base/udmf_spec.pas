@@ -312,7 +312,7 @@ var
   i: integer;
   b: Byte;
 begin
-  if IsIntegerInRange(tag, 0, 255) then
+  if TDelphiRoutines.IsIntegerInRange(tag, 0, 255) then
   begin
     b := tag;
     for i := start + 1 to numsectors - 1 do
@@ -565,19 +565,19 @@ begin
   if lock <> 0 then
   begin
 {$IFDEF DOOM_OR_STRIFE}
-    if not IsIntegerInRange(lock, 1, Ord(NUMCARDS)) or not Pplayer_t(mo.player).cards[lock - 1] then
+    if not TDelphiRoutines.IsIntegerInRange(lock, 1, Ord(NUMCARDS)) or not Pplayer_t(mo.player).cards[lock - 1] then
 {$ENDIF}
 {$IFDEF HERETIC}
-    if not IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) or not Pplayer_t(mo.player).keys[lock - 1] then
+    if not TDelphiRoutines.IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) or not Pplayer_t(mo.player).keys[lock - 1] then
 {$ENDIF}
     begin
 {$IFDEF DOOM_OR_STRIFE}
-      if not IsIntegerInRange(lock, 1, Ord(NUMCARDS)) then
+      if not TDelphiRoutines.IsIntegerInRange(lock, 1, Ord(NUMCARDS)) then
         LockedBuffer := 'YOU NEED A KEY'
       else
 {$ENDIF}
 {$IFDEF HERETIC}
-      if not IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) then
+      if not TDelphiRoutines.IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) then
         LockedBuffer := 'YOU NEED A KEY'
       else
 {$ENDIF}
@@ -683,7 +683,7 @@ begin
       P_LocalEarthQuakeEx(
         focus,
         args[1] * FRACUNIT,
-        QUAKEINTENSITIES[GetIntegerInRange(args[0], 2, 9)],
+        QUAKEINTENSITIES[TDelphiRoutines.GetIntegerInRange(args[0], 2, 9)],
         args[3] * FRACUNIT * 64,
         args[2] * FRACUNIT * 64
       );
@@ -2075,7 +2075,7 @@ var
   buttonSuccess: boolean;
   args: array[0..4] of Byte;
 begin
-  if not IsIntegerInRange(line.special and 1023, UDMF_SPECIAL_START, UDMF_SPECIAL_FINISH) then
+  if not TDelphiRoutines.IsIntegerInRange(line.special and 1023, UDMF_SPECIAL_START, UDMF_SPECIAL_FINISH) then
   begin
     result := false;
     exit;

@@ -291,7 +291,7 @@ begin
             if TSpecBaseRoutines.twoSided(secnum, i) then
             begin
               side := TSpecBaseRoutines.getSide(secnum, i, 0);
-              if pDiff(side.sector, @sectors[0], SizeOf(side.sector^)) = secnum then
+              if TDelphiRoutines.pDiff(side.sector, @sectors[0], SizeOf(side.sector^)) = secnum then
               begin
                 sec := TSpecRoutines.getSector(secnum, i, 1);
                 if sec.floorheight = floor.floordestheight then
@@ -354,7 +354,7 @@ begin
     // new floor thinker
     result := 1;
     floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-    ZeroMemory(floor, SizeOf(floormove_t));
+    TDelphiRoutines.ZeroMemory(floor, SizeOf(floormove_t));
     TTickRoutines.P_AddThinker(@floor.thinker);
     sec.specialdata := floor;
     height := sec.floorheight + step;
@@ -378,7 +378,7 @@ begin
           continue;
 
         tsec := sec.lines[i].frontsector;
-        newsecnum := pDiff(tsec, @sectors[0], SizeOf(sector_t));
+        newsecnum := TDelphiRoutines.pDiff(tsec, @sectors[0], SizeOf(sector_t));
 
         if secnum <> newsecnum then
           continue;
@@ -386,7 +386,7 @@ begin
         tsec := sec.lines[i].backsector;
         if tsec = nil then
           continue;
-        newsecnum := pDiff(tsec, @sectors[0], SizeOf(sector_t));
+        newsecnum := TDelphiRoutines.pDiff(tsec, @sectors[0], SizeOf(sector_t));
 
         if tsec.floorpic <> texture then
           continue;
@@ -399,7 +399,7 @@ begin
         sec := tsec;
         secnum := newsecnum;
         floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-        ZeroMemory(floor, SizeOf(floormove_t));
+        TDelphiRoutines.ZeroMemory(floor, SizeOf(floormove_t));
         TTickRoutines.P_AddThinker(@floor.thinker);
 
         sec.specialdata := floor;

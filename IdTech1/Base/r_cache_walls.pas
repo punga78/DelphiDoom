@@ -229,7 +229,7 @@ class function TRendererCacheWalls.R_GetUID(const tex, col, dmod: integer): Long
 // In fact a value of DC_HIRESBITS equal to 5 is far beyond the eye can see.
 // ->  UID := tex + _SHL(col and 1023, 15) + _SHL(dc_mod, 25);
 begin
-  result := tex + _SHL(col, CACHECOLSHIFT) + _SHL(dmod, CACHECOLSHIFT + CACHECOLBITS);
+  result := tex + TDelphiRoutines._SHL(col, CACHECOLSHIFT) + TDelphiRoutines._SHL(dmod, CACHECOLSHIFT + CACHECOLBITS);
 end;
 
 //==============================================================================

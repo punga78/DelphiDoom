@@ -139,7 +139,7 @@ begin
 
   p_in_ss_size := p_in_ss_width * p_in_ss_height;
   pointinsubsector := Z_Malloc(p_in_ss_size * SizeOf(Psubsector_t), PU_LEVEL, nil);
-  ZeroMemory(pointinsubsector, p_in_ss_size * SizeOf(Psubsector_t));
+  TDelphiRoutines.ZeroMemory(pointinsubsector, p_in_ss_size * SizeOf(Psubsector_t));
 
   // the lookup of the renderer keeps pointers: it is read for every object
   for i := 0 to p_in_ss_size - 1 do

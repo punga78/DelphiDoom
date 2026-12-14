@@ -777,7 +777,7 @@ begin
   if numstates >= numrealstates then
   begin
     realloc(pointer(states), numrealstates * SizeOf(state_t), (numrealstates + ST_GROWSTEP) * SizeOf(state_t));
-    ZeroMemory(@states[numrealstates], ST_GROWSTEP * SizeOf(state_t));
+    TDelphiRoutines.ZeroMemory(@states[numrealstates], ST_GROWSTEP * SizeOf(state_t));
     numrealstates := numrealstates + ST_GROWSTEP;
   end;
   states[numstates].sprite := Ord(SPR_NULL);
@@ -800,7 +800,7 @@ begin
   if nummobjtypes >= numrealmobjtypes then
   begin
     realloc(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t), (numrealmobjtypes + MI_GROWSTEP) * SizeOf(mobjinfo_t));
-    ZeroMemory(@mobjinfo[numrealmobjtypes], MI_GROWSTEP * SizeOf(mobjinfo_t));
+    TDelphiRoutines.ZeroMemory(@mobjinfo[numrealmobjtypes], MI_GROWSTEP * SizeOf(mobjinfo_t));
     numrealmobjtypes := numrealmobjtypes + MI_GROWSTEP;
   end;
 {$IFDEF STRIFE}

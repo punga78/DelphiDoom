@@ -2106,7 +2106,7 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
 begin
-  Result := pdiff(pointer(TRendererMain.R_PointInSubsector(AX, AY)), subsectors, SizeOf(subsector_t));
+  Result := TDelphiRoutines.pdiff(pointer(TRendererMain.R_PointInSubsector(AX, AY)), subsectors, SizeOf(subsector_t));
 end;
 
 function PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;

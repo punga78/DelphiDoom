@@ -1125,7 +1125,7 @@ begin
       actor.angle := TRendererMain.R_PointToAngle2(actor.x, actor.y, target.x, target.y);
       actor.momx := 0;
       actor.momy := 0;
-      TCommonMovementActions.P_ThrustMobj(actor, actor.angle, _SHR1(actor.info.speed));
+      TCommonMovementActions.P_ThrustMobj(actor, actor.angle, TDelphiRoutines._SHR1(actor.info.speed));
     end;
   end;
 end;
@@ -1685,7 +1685,7 @@ begin
       if ((TMapAim.LineTarget.player <> nil) or (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0)) and
          (TMapAim.LineTarget.flags2 and (MF2_DORMANT + MF2_INVULNERABLE) = 0) then
       begin
-        newLife := player.health + _SHR3(damage);
+        newLife := player.health + TDelphiRoutines._SHR3(damage);
         if newLife > 100 then
           newlife := 100;
         pmo.health := newLife;
@@ -1703,7 +1703,7 @@ begin
       pmo.angle := TRendererMain.R_PointToAngle2(pmo.x, pmo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
       if (TMapAim.LineTarget.player <> nil) or (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0) then
       begin
-        newLife := player.health + _SHR4(damage);
+        newLife := player.health + TDelphiRoutines._SHR4(damage);
         if newLife > 100 then
           newLife := 100;
         pmo.health := newLife;
@@ -1745,7 +1745,7 @@ end;
 //==============================================================================
 class procedure THexenWeaponActions.A_CStaffInitBlink(player: Pplayer_t; psp: Ppspdef_t);
 begin
-  player.mo.special1 := _SHR1(TEngineRandomRoutines.P_Random) + 20;
+  player.mo.special1 := TDelphiRoutines._SHR1(TEngineRandomRoutines.P_Random) + 20;
 end;
 
 //==============================================================================
@@ -1760,7 +1760,7 @@ begin
   if player.mo.special1 = 0 then
   begin
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_CSTAFFBLINK1);
-    player.mo.special1 := _SHR2(TEngineRandomRoutines.P_Random + 50);
+    player.mo.special1 := TDelphiRoutines._SHR2(TEngineRandomRoutines.P_Random + 50);
   end;
 end;
 
@@ -2064,7 +2064,7 @@ begin
   dir := TCommonMovementActions.P_FaceMobj(actor, target, delta);
   if delta > thresh then
   begin
-    delta := _SHR1(delta);
+    delta := TDelphiRoutines._SHR1(delta);
     if delta > turnMax then
       delta := turnMax;
   end;
@@ -2084,7 +2084,7 @@ begin
      (actor.z > target.z + target.height) or
      (actor.z + actor.height < target.z) then
   begin
-    newZ := target.z + _SHR8(TEngineRandomRoutines.P_Random * target.height);
+    newZ := target.z + TDelphiRoutines._SHR8(TEngineRandomRoutines.P_Random * target.height);
     deltaZ := newZ - actor.z;
     if abs(deltaZ) > 15 * FRACUNIT then
     begin
@@ -2146,8 +2146,8 @@ begin
   dec(actor.health);
   if actor.health <= 0 then
   begin
-    actor.momx := _SHR2(actor.momx);
-    actor.momy := _SHR2(actor.momy);
+    actor.momx := TDelphiRoutines._SHR2(actor.momx);
+    actor.momy := TDelphiRoutines._SHR2(actor.momy);
     actor.momz := 0;
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.deathstate));
     actor.tics := actor.tics - TEngineRandomRoutines.P_Random and 3;

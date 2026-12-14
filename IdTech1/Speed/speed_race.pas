@@ -439,7 +439,7 @@ begin
   race_effects_object := nil;
   race_settings := nil;
   race_ground_map := nil;
-  ZeroMemory(@race_cars, SizeOf(race_cars));
+  TDelphiRoutines.ZeroMemory(@race_cars, SizeOf(race_cars));
 end;
 
 //==============================================================================
@@ -631,7 +631,7 @@ begin
     end;
     LThinker := LThinker.next;
   end;
-  ZeroMemory(@race_cars, SizeOf(race_cars));
+  TDelphiRoutines.ZeroMemory(@race_cars, SizeOf(race_cars));
   LNextAi := 0;
   for LIndex := 0 to race_controller.Count - 1 do
     if race_controller.Cars[LIndex].IsPlayer then
@@ -655,7 +655,7 @@ class procedure TSpeedRaceRoutines.SH_NewCar(const AMobj: Pmobj_t; const ATrack:
 var
   LPath: PRacingPath;
 begin
-  ZeroMemory(@ACar, SizeOf(ACar));
+  TDelphiRoutines.ZeroMemory(@ACar, SizeOf(ACar));
   ACar.X := AMobj.x;
   ACar.Y := AMobj.y;
   ACar.Z := AMobj.z;

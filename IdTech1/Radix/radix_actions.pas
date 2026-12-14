@@ -1749,7 +1749,7 @@ begin
     LZ := round((AZ1 div AZlen) * (LZpos + 0.5) + (AZ2 div AZlen) * (AZlen - LZpos - 0.5));
   end;
 
-  LAn := AParms.baseangle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
+  LAn := AParms.baseangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
   LC := finecosine[LAn shr ANGLETOFINESHIFT];
   LS := finesine[LAn shr ANGLETOFINESHIFT];
   LX := LX + WALLMISSILEOFFSET * LC;
@@ -2618,12 +2618,12 @@ begin
       if RX_SectorIndex(Psubsector_t(LP.mo.subsector).sector) <> LParms.sector_id then
         continue;
       LRp := RX_PlayerState(LP);
-      LP.armorpoints := GetIntegerInRange(LP.armorpoints + LParms.armour_inc, 0, LLimits.MaxArmor);
-      LP.health := GetIntegerInRange(LP.health + LParms.shield_inc, 0, PLAYERMAXSHIELD);
+      LP.armorpoints := TDelphiRoutines.GetIntegerInRange(LP.armorpoints + LParms.armour_inc, 0, LLimits.MaxArmor);
+      LP.health := TDelphiRoutines.GetIntegerInRange(LP.health + LParms.shield_inc, 0, PLAYERMAXSHIELD);
       if LP.health < 1 then
         LP.health := 1; // the surface does not kill: the old code left a craft with no shield alive
       LP.mo.health := LP.health;
-      LRp.energy := GetIntegerInRange(LRp.energy + LParms.energy_inc, 0, LLimits.MaxEnergy);
+      LRp.energy := TDelphiRoutines.GetIntegerInRange(LRp.energy + LParms.energy_inc, 0, LLimits.MaxEnergy);
     end;
 end;
 

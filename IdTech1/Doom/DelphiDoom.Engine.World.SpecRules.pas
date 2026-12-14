@@ -360,7 +360,7 @@ begin
   begin
     animdefs := Z_Malloc(SizeOf(fixedanimdefs), PU_STATIC, nil);
     anims := Z_Malloc((NUMFIXEDANIMDEFS + 1) * SizeOf(anim_t), PU_STATIC, nil);
-    memcpy(animdefs, @fixedanimdefs, SizeOf(fixedanimdefs));
+    TDelphiRoutines.memcpy(animdefs, @fixedanimdefs, SizeOf(fixedanimdefs));
   end;
 
   //  Init animation
@@ -2116,16 +2116,16 @@ begin
      278: dec(sides[line.sidenum[0]].rowoffset, 2 * FRACUNIT);  // Scroll Texture Down Fast)
 
      UDMF_SPECIAL_START + 100: // Scroll_Texture_Left
-        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset + _SHL(line.arg1, 10);
+        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset + TDelphiRoutines._SHL(line.arg1, 10);
 
      UDMF_SPECIAL_START + 101: // Scroll_Texture_Right
-        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset - _SHL(line.arg1, 10);
+        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset - TDelphiRoutines._SHL(line.arg1, 10);
 
      UDMF_SPECIAL_START + 102: // Scroll_Texture_Up
-        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset + _SHL(line.arg1, 10);
+        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset + TDelphiRoutines._SHL(line.arg1, 10);
 
      UDMF_SPECIAL_START + 103: // Scroll_Texture_Down
-        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset - _SHL(line.arg1, 10);
+        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset - TDelphiRoutines._SHL(line.arg1, 10);
     end;
   end;
 
@@ -2159,7 +2159,7 @@ begin
             sides[button.line.sidenum[0]].bottomtexture := button.btexture;
         end;
         TSoundRoutines.S_StartSound(@button.soundorg, Ord(sfx_swtchn));
-        ZeroMemory(button, SizeOf(button_t));
+        TDelphiRoutines.ZeroMemory(button, SizeOf(button_t));
       end;
 
     end;
@@ -2329,7 +2329,7 @@ begin
   TTickRoutines.P_World.UdmfPlats.Clear;
 
   for i := 0 to MAXBUTTONS - 1 do
-    ZeroMemory(@buttonlist[i], SizeOf(button_t));
+    TDelphiRoutines.ZeroMemory(@buttonlist[i], SizeOf(button_t));
 
   TScrollRoutines.P_SpawnScrollers;
 
@@ -2343,7 +2343,7 @@ begin
       // support for drawn heights coming from different sector
       242:
         begin
-          sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
+          sec := TDelphiRoutines.pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
           while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].heightsec := sec;
@@ -2353,7 +2353,7 @@ begin
       // floor lighting independently (e.g. lava)
       213:
         begin
-          sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
+          sec := TDelphiRoutines.pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
           while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].floorlightsec := sec;
@@ -2363,7 +2363,7 @@ begin
       // ceiling lighting independently
       261:
         begin
-          sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
+          sec := TDelphiRoutines.pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
           while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].ceilinglightsec := sec;

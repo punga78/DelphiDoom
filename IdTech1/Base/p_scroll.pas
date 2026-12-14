@@ -303,7 +303,7 @@ begin
     else
       LAccel := 0;     // no acceleration
     if LKind <> TScrollControl.None then // displacement scrollers
-      LControl := pDiff(sides[LL.sidenum[0]].sector, sectors, SizeOf(sector_t))
+      LControl := TDelphiRoutines.pDiff(sides[LL.sidenum[0]].sector, sectors, SizeOf(sector_t))
     else
       LControl := -1;  // no control sector
 

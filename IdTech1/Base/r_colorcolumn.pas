@@ -1493,7 +1493,7 @@ begin
     LCnt := ACount;
     while LCnt > 0 do
     begin
-      FillDWord(LDestl, ALen, LLdest);
+      TDelphiRoutines.FillDWord(LDestl, ALen, LLdest);
       LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
       dec(LCnt);
     end;
@@ -1509,7 +1509,7 @@ begin
     LCnt := ACount;
     while LCnt > 0 do
     begin
-      FillDWord(LDestl, ALen, LLdest);
+      TDelphiRoutines.FillDWord(LDestl, ALen, LLdest);
       LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
       dec(LCnt);
     end;

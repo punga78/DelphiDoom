@@ -671,12 +671,12 @@ var
 
       sprite_idx := -1;
       sprite_val := ent.Number;
-      if IsIntegerInRange(sprite_val, 0, Ord(DO_NUMSPRITES) - 1) then
+      if TDelphiRoutines.IsIntegerInRange(sprite_val, 0, Ord(DO_NUMSPRITES) - 1) then
       begin
         sprite_idx := sprite_val;
         token1 := string(DO_sprnames[sprite_idx]);
       end
-      else if (numsprites >= Ord(DO_NUMSPRITES)) and IsIntegerInRange(sprite_val, Ord(DO_NUMSPRITES), numsprites) then
+      else if (numsprites >= Ord(DO_NUMSPRITES)) and TDelphiRoutines.IsIntegerInRange(sprite_val, Ord(DO_NUMSPRITES), numsprites) then
       begin
         sprite_idx := sprite_val;
         token1 := Chr(sprnames[sprite_idx] and $FF) +

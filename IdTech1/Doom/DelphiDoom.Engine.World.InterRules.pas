@@ -879,8 +879,8 @@ begin
       Pplayer_t(source.player).killcount := Pplayer_t(source.player).killcount + 1;
 
     if target.player <> nil then
-      Pplayer_t(source.player).frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
-        Pplayer_t(source.player).frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
+      Pplayer_t(source.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
+        Pplayer_t(source.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
   end
   else if not TGameSession.NetGame and (target.flags and MF_COUNTKILL <> 0) then
   begin
@@ -893,8 +893,8 @@ begin
   begin
     // count environment kills against you
     if source = nil then
-      Pplayer_t(target.player).frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
-        Pplayer_t(target.player).frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
+      Pplayer_t(target.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
+        Pplayer_t(target.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
 
     target.flags := target.flags and not MF_SOLID;
     Pplayer_t(target.player).playerstate := PST_DEAD;
@@ -933,7 +933,7 @@ begin
     target.tics := 1;
 
   if target.player <> nil then    // JVAL: Script Events
-    PS_EventPlayerDied(pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
+    PS_EventPlayerDied(TDelphiRoutines.pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
   PS_EventActorDied(target, source); // JVAL: Script Events
 
   // Drop stuff.
@@ -1040,13 +1040,13 @@ begin
     if TPhysicsExtension.Enabled then
       damage := TPhysicsExtension.PlayerDamage(target, inflictor, damage)
     else if TGameSession.GameSkill = sk_baby then
-      damage := _SHR1(damage); // take half damage in trainer mode
+      damage := TDelphiRoutines._SHR1(damage); // take half damage in trainer mode
   end;
 
   if (inflictor <> nil) and (target.flags_ex and MF_EX_FIRERESIST <> 0) then
   begin
     if damage > 1 then
-      damage := _SHR1(damage);
+      damage := TDelphiRoutines._SHR1(damage);
   end;
 
   // Some close combat weapons should not
@@ -1075,7 +1075,7 @@ begin
     end;
 
 {$IFDEF FPC}
-    ang := _SHRW(ang, ANGLETOFINESHIFT);
+    ang := TDelphiRoutines._SHRW(ang, ANGLETOFINESHIFT);
 {$ELSE}
     ang := ang shr ANGLETOFINESHIFT;
 {$ENDIF}

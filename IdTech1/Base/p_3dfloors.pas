@@ -379,7 +379,7 @@ begin
       281:
 {$ENDIF}
         begin
-          sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
+          sec := TDelphiRoutines.pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
           while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin

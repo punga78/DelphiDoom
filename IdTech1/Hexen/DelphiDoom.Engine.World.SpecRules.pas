@@ -210,7 +210,7 @@ uses
 //==============================================================================
 class procedure TSpecRoutines.P_InitLava;
 begin
-  memset(@LavaInflictor, 0, SizeOf(mobj_t));
+  TDelphiRoutines.memset(@LavaInflictor, 0, SizeOf(mobj_t));
   LavaInflictor._type := Ord(MT_CIRCLEFLAME);
   LavaInflictor.flags2 := MF2_FIREDAMAGE or MF2_NODMGTHRUST;
 end;
@@ -305,7 +305,7 @@ begin
     exit;
   end;
 
-  if Pplayer_t(mo.player).keys and _SHL(1, lock - 1) = 0 then
+  if Pplayer_t(mo.player).keys and TDelphiRoutines._SHL(1, lock - 1) = 0 then
   begin
     sprintf(LockedBuffer, 'YOU NEED THE %s', [TextKeyMessages[lock - 1]]);
     TInterRoutines.P_SetMessage(mo.player, LockedBuffer, true);
@@ -876,7 +876,7 @@ var
   dorepeat: boolean;
   buttonSuccess: boolean;
 begin
-  lineActivation := _SHR(line.flags and ML_SPAC_MASK, ML_SPAC_SHIFT);
+  lineActivation := TDelphiRoutines._SHR(line.flags and ML_SPAC_MASK, ML_SPAC_SHIFT);
   if lineActivation <> activationType then
   begin
     result := false;
@@ -1061,7 +1061,7 @@ begin
 
         end;
         //S_StartSound((mobj_t *)&buttonlist[i].soundorg, sfx_switch);
-        memset(@buttonlist[i], 0, SizeOf(button_t));
+        TDelphiRoutines.memset(@buttonlist[i], 0, SizeOf(button_t));
       end;
     end;
   end;
@@ -1149,7 +1149,7 @@ begin
   TTickRoutines.P_World.UdmfPlats.Clear;
 
   for i := 0 to MAXBUTTONS - 1 do
-    memset(@buttonlist[i], 0, SizeOf(button_t));
+    TDelphiRoutines.memset(@buttonlist[i], 0, SizeOf(button_t));
 
   // Initialize flat and texture animations
   P_InitFTAnims;

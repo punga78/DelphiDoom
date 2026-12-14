@@ -317,7 +317,7 @@ end;
 
 class function TMapGameRules.AimOriginZ(t1: Pmobj_t): fixed_t;
 begin
-  result := t1.z + _SHR1(t1.height) + 8 * FRACUNIT;
+  result := t1.z + TDelphiRoutines._SHR1(t1.height) + 8 * FRACUNIT;
 end;
 
 class function TMapGameRules.NoTargetSlope(t1: Pmobj_t): fixed_t;
@@ -327,7 +327,7 @@ end;
 
 class function TMapGameRules.AttackOriginZ(t1: Pmobj_t): fixed_t;
 begin
-  result := t1.z + _SHR1(t1.height) + 8 * FRACUNIT;
+  result := t1.z + TDelphiRoutines._SHR1(t1.height) + 8 * FRACUNIT;
   if t1.flags2 and MF2_FEETARECLIPPED <> 0 then
     result := result - FOOTCLIPSIZE;
 end;
@@ -579,7 +579,7 @@ end;
 
 class procedure TMapGameRules.CrossSpecialLine(ld: Pline_t; oldside: integer; thing: Pmobj_t);
 begin
-  TSpecRoutines.P_CrossSpecialLine(pDiff(ld, lines, SizeOf(line_t)), oldside, thing);
+  TSpecRoutines.P_CrossSpecialLine(TDelphiRoutines.pDiff(ld, lines, SizeOf(line_t)), oldside, thing);
   if thing.player <> nil then
   begin
     TUdmfSpecRoutines.P_ActivateLine(ld, thing, oldside, ULAC_CROSS);
@@ -874,8 +874,8 @@ begin
   // spray blood in a random direction
   mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
 
-  mo.momx := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
-  mo.momy := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
+  mo.momx := TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
+  mo.momy := TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
 end;
 
 end.

@@ -994,7 +994,7 @@ begin
         if check_cheat(@cheat_powerup[i], Chr(ev.data1)) then
         begin
           if plyr.powers[i] <> 0 then
-            plyr.powers[i] := intval(i <> 1)
+            plyr.powers[i] := TDelphiRoutines.intval(i <> 1)
           else
             TInterRoutines.P_GivePower(plyr, i);
           plyr._message := ShortString(STSTR_BEHOLDX);
@@ -1183,7 +1183,7 @@ begin
   if plyr.powers[Ord(pw_strength)] <> 0 then
   begin
     // slowly fade the berzerk out
-    bzc := 12 - _SHR(plyr.powers[Ord(pw_strength)], 6);
+    bzc := 12 - TDelphiRoutines._SHR(plyr.powers[Ord(pw_strength)], 6);
 
     if bzc > cnt then
       cnt := bzc;
@@ -1191,7 +1191,7 @@ begin
 
   if cnt <> 0 then
   begin
-    palette := _SHR(cnt + 7, 3);
+    palette := TDelphiRoutines._SHR(cnt + 7, 3);
 
     if palette >= NUMREDPALS then
       palette := NUMREDPALS - 1;
@@ -1200,7 +1200,7 @@ begin
   end
   else if plyr.bonuscount <> 0 then
   begin
-    palette := _SHR(plyr.bonuscount + 7, 3);
+    palette := TDelphiRoutines._SHR(plyr.bonuscount + 7, 3);
 
     if palette >= NUMBONUSPALS then
       palette := NUMBONUSPALS - 1;

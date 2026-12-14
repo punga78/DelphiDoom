@@ -333,7 +333,7 @@ begin
     exit;
 
   if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
-    playerkeys := playerkeys or _SHL(1, Ord(key));
+    playerkeys := playerkeys or TDelphiRoutines._SHL(1, Ord(key));
 
   player.bonuscount := BONUSADD;
   player.keys[Ord(key)] := true;
@@ -1134,7 +1134,7 @@ begin
 
   target.flags := target.flags or (MF_CORPSE or MF_DROPOFF);
   target.flags2 := target.flags2 and not MF2_PASSMOBJ;
-  target.height := _SHR(target.height, 2);
+  target.height := TDelphiRoutines._SHR(target.height, 2);
 
   TUdmfSpecRoutines.P_ExecuteActorSpecial(target.special, @target.args, target);
 
@@ -1147,12 +1147,12 @@ begin
     if target.player <> nil then
     begin // Frag stuff
       if target = source then // Self-frag
-        Pplayer_t(source.player).frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
-          Pplayer_t(source.player).frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] - 1
+        Pplayer_t(source.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
+          Pplayer_t(source.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] - 1
       else
       begin
-        Pplayer_t(source.player).frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
-          Pplayer_t(source.player).frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
+        Pplayer_t(source.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
+          Pplayer_t(source.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
         if source.player = @TGameSession.Players[TGameSession.ConsolePlayer] then
           TSoundRoutines.S_StartSound(nil, Ord(sfx_gfrag));
         if Pplayer_t(source.player).chickenTics <> 0 then // Make a super chicken
@@ -1171,8 +1171,8 @@ begin
   begin
     // count environment kills against you
     if source = nil then
-      Pplayer_t(target.player).frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
-        Pplayer_t(target.player).frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] - 1;
+      Pplayer_t(target.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
+        Pplayer_t(target.player).frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] - 1;
 
     target.flags := target.flags and not MF_SOLID;
     target.flags2 := target.flags2 and not MF2_FLY;
@@ -1215,7 +1215,7 @@ begin
 //  if target.tics < 1 then
 //    target.tics := 1;
   if target.player <> nil then    // JVAL: Script Events
-    PS_EventPlayerDied(pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
+    PS_EventPlayerDied(TDelphiRoutines.pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
   PS_EventActorDied(target, source); // JVAL: Script Events
 
   // Drop stuff.
@@ -1301,7 +1301,7 @@ begin
 
   player := target.player;
   if (player <> nil) and (TGameSession.GameSkill = sk_baby) then
-    damage := _SHR1(damage); // take half damage in trainer mode
+    damage := TDelphiRoutines._SHR1(damage); // take half damage in trainer mode
 
   // Special damage types
   if inflictor <> nil then
@@ -1385,7 +1385,7 @@ begin
     if target.flags_ex and MF_EX_FIRERESIST <> 0 then
     begin
       if damage > 1 then
-        damage := _SHR1(damage);
+        damage := TDelphiRoutines._SHR1(damage);
     end;
   end;
 
@@ -1416,7 +1416,7 @@ begin
     end;
 
 {$IFDEF FPC}
-    ang := _SHRW(ang, ANGLETOFINESHIFT);
+    ang := TDelphiRoutines._SHRW(ang, ANGLETOFINESHIFT);
 {$ELSE}
     ang := ang shr ANGLETOFINESHIFT;
 {$ENDIF}

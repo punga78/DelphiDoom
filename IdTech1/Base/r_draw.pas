@@ -308,7 +308,7 @@ begin
   for i := 0 to 3 * (MAXPLAYERS - 1) - 1 do
   begin
     transLump := TWadRoutines.W_CacheLumpNum(idx, PU_STATIC);
-    memcpy(@translationtables[i * 256], transLump, 256);
+    TDelphiRoutines.memcpy(@translationtables[i * 256], transLump, 256);
     Z_Free(transLump);
     // JVAL: Circle thru translation tables
     inc(idx);
@@ -327,7 +327,7 @@ begin
 {$ENDIF}
   // the color ramps of the players, mapped by Framework\Palette
   tables := player_translations.Build;
-  memcpy(translationtables, @tables[0], Length(tables));
+  TDelphiRoutines.memcpy(translationtables, @tables[0], Length(tables));
 {$ENDIF}
   // JVAL: Initialize ColorRegions
   lump := TWadRoutines.W_CheckNumForName('CR_START');
@@ -558,12 +558,12 @@ begin
   begin
     for x := 0 to 320 div 64 - 1 do
     begin
-      memcpy(dest, PByteArray(NativeInt(src) + _SHL(y and 63, 6)), 64);
+      TDelphiRoutines.memcpy(dest, PByteArray(NativeInt(src) + TDelphiRoutines._SHL(y and 63, 6)), 64);
       dest := @dest[64];
     end;
     if 320 and 63 <> 0 then
     begin
-      memcpy(dest, PByteArray(NativeInt(src) + _SHL(y and 63, 6)), 320 and 63);
+      TDelphiRoutines.memcpy(dest, PByteArray(NativeInt(src) + TDelphiRoutines._SHL(y and 63, 6)), 320 and 63);
       dest := @dest[64];
     end;
   end;
@@ -745,7 +745,7 @@ begin
   begin
     for x := 0 to 320 div 64 - 1 do
     begin
-      memcpy(dest, PByteArray(NativeInt(src) + _SHL(y and 63, 6)), 64);
+      TDelphiRoutines.memcpy(dest, PByteArray(NativeInt(src) + TDelphiRoutines._SHL(y and 63, 6)), 64);
       dest := @dest[64];
     end;
   end;
@@ -801,7 +801,7 @@ begin
 {$IFNDEF OPENGL}
   end
   else
-    memcpy(Pointer(NativeInt(screens[SCN_FG]) + ofs), Pointer(NativeInt(screens[SCN_BG]) + ofs), count);
+    TDelphiRoutines.memcpy(Pointer(NativeInt(screens[SCN_FG]) + ofs), Pointer(NativeInt(screens[SCN_BG]) + ofs), count);
 {$ENDIF}
 end;
 
@@ -832,7 +832,7 @@ begin
   else
   begin
     start := @screens[scn][ofs];
-    memset(start, black, count);
+    TDelphiRoutines.memset(start, black, count);
   end;
 end;
 

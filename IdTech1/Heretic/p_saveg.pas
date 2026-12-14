@@ -465,7 +465,7 @@ begin
     LDest := P_ReserveRecord(pointer(save_p), TypeInfo(player_t), @TGameSession.Players[LI]);
     for LJ := 0 to Ord(NUMPSPRITES) - 1 do
       if Assigned(LDest.psprites[LJ].state) then
-        LDest.psprites[LJ].state := Pstate_t(pDiff(LDest.psprites[LJ].state, @states[0], SizeOf(LDest.psprites[LJ].state^)));
+        LDest.psprites[LJ].state := Pstate_t(TDelphiRoutines.pDiff(LDest.psprites[LJ].state, @states[0], SizeOf(LDest.psprites[LJ].state^)));
 
     if Assigned(LDest.plinetarget) then
       LDest.plinetarget := Pmobj_t(LDest.plinetarget.key);
@@ -892,7 +892,7 @@ begin
     end;
 
     LSec.moreids := [];
-    if IsIntegerInRange(LSec.tag, 0, 255) then
+    if TDelphiRoutines.IsIntegerInRange(LSec.tag, 0, 255) then
       Include(LSec.moreids, LSec.tag);
     LSec.seqType := 0;
     LSec.lightninglightlevel := 255;
@@ -929,7 +929,7 @@ begin
     LLi.arg5 := 0;
     LLi.activators := 0;
     LLi.moreids := [];
-    if IsIntegerInRange(LLi.tag, 0, 255) then
+    if TDelphiRoutines.IsIntegerInRange(LLi.tag, 0, 255) then
       Include(LLi.moreids, LLi.tag);
 
     for LJ := 0 to 1 do
@@ -1161,8 +1161,8 @@ var
   LMobj: Pmobj_t206;
   LM: TDMemoryStream;
 begin
-  ZeroMemory(AMobj, SizeOf(mobj_t));
-  ZeroMemory(@LMobj206, SizeOf(mobj_t206));
+  TDelphiRoutines.ZeroMemory(AMobj, SizeOf(mobj_t));
+  TDelphiRoutines.ZeroMemory(@LMobj206, SizeOf(mobj_t206));
   LMobj := @LMobj206;
   if savegameversion = VERSION206 then
   begin
@@ -1542,7 +1542,7 @@ var
   function _savesector(const ASec: Psector_t): Psector_t;
   begin
     if Assigned(ASec) then
-      result := Psector_t(pDiff(LDoor.sector, sectors, SizeOf(sector_t)))
+      result := Psector_t(TDelphiRoutines.pDiff(LDoor.sector, sectors, SizeOf(sector_t)))
     else
       result := Psector_t(-1);
   end;
@@ -1565,7 +1565,7 @@ begin
         save_p := @save_p[1];
         TSaveGameRoutines.PADSAVEP;
         LCeiling := P_ReserveRecord(pointer(save_p), TypeInfo(ceiling_t), LTh);
-        LCeiling.sector := Psector_t(pDiff(LCeiling.sector, sectors, SizeOf(sector_t)));
+        LCeiling.sector := Psector_t(TDelphiRoutines.pDiff(LCeiling.sector, sectors, SizeOf(sector_t)));
         continue;
       end;
 
@@ -1588,7 +1588,7 @@ begin
       save_p := @save_p[1];
       TSaveGameRoutines.PADSAVEP;
       LCeiling := P_ReserveRecord(pointer(save_p), TypeInfo(ceiling_t), LTh);
-      LCeiling.sector := Psector_t(pDiff(LCeiling.sector, sectors, SizeOf(sector_t)));
+      LCeiling.sector := Psector_t(TDelphiRoutines.pDiff(LCeiling.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
@@ -1598,7 +1598,7 @@ begin
       save_p := @save_p[1];
       TSaveGameRoutines.PADSAVEP;
       LDoor := P_ReserveRecord(pointer(save_p), TypeInfo(vldoor_t), LTh);
-      LDoor.sector := Psector_t(pDiff(LDoor.sector, sectors, SizeOf(sector_t)));
+      LDoor.sector := Psector_t(TDelphiRoutines.pDiff(LDoor.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
@@ -1608,7 +1608,7 @@ begin
       save_p := @save_p[1];
       TSaveGameRoutines.PADSAVEP;
       LFloor := P_ReserveRecord(pointer(save_p), TypeInfo(floormove_t), LTh);
-      LFloor.sector := Psector_t(pDiff(LFloor.sector, sectors, SizeOf(sector_t)));
+      LFloor.sector := Psector_t(TDelphiRoutines.pDiff(LFloor.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
@@ -1618,7 +1618,7 @@ begin
       save_p := @save_p[1];
       TSaveGameRoutines.PADSAVEP;
       LPlat := P_ReserveRecord(pointer(save_p), TypeInfo(plat_t), LTh);
-      LPlat.sector := Psector_t(pDiff(LPlat.sector, sectors, SizeOf(sector_t)));
+      LPlat.sector := Psector_t(TDelphiRoutines.pDiff(LPlat.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
@@ -1628,7 +1628,7 @@ begin
       save_p := @save_p[1];
       TSaveGameRoutines.PADSAVEP;
       LFlash := P_ReserveRecord(pointer(save_p), TypeInfo(lightflash_t), LTh);
-      LFlash.sector := Psector_t(pDiff(LFlash.sector, sectors, SizeOf(sector_t)));
+      LFlash.sector := Psector_t(TDelphiRoutines.pDiff(LFlash.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
@@ -1638,7 +1638,7 @@ begin
       save_p := @save_p[1];
       TSaveGameRoutines.PADSAVEP;
       LStrobe := P_ReserveRecord(pointer(save_p), TypeInfo(strobe_t), LTh);
-      LStrobe.sector := Psector_t(pDiff(LStrobe.sector, sectors, SizeOf(sector_t)));
+      LStrobe.sector := Psector_t(TDelphiRoutines.pDiff(LStrobe.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
@@ -1731,7 +1731,7 @@ begin
       LAcs := P_ReserveRecord(pointer(save_p), TypeInfo(acs_t), LTh);
       LAcs.ip := PInteger(NativeUInt(LAcs.ip) - NativeUInt(ActionCodeBase));
       if Assigned(LAcs.line) then
-        LAcs.line := Pline_t(pDiff(LAcs.line, lines, SizeOf(line_t)))
+        LAcs.line := Pline_t(TDelphiRoutines.pDiff(LAcs.line, lines, SizeOf(line_t)))
       else
         LAcs.line := Pline_t(-1);
       if Assigned(LAcs.activator) then
@@ -1875,7 +1875,7 @@ begin
           begin
             LFloor206 := @LFloor206rec;
             P_GetRecord(pointer(save_p), TypeInfo(floormove_t206), LFloor206);
-            ZeroMemory(LFloor, SizeOf(floormove_t));
+            TDelphiRoutines.ZeroMemory(LFloor, SizeOf(floormove_t));
             LFloor.thinker := LFloor206.thinker;
             LFloor._type := LFloor206._type;
             LFloor.crush := LFloor206.crush;
@@ -2150,9 +2150,9 @@ var
 begin
   LSz := AVars.StructureSize;
   PInteger(save_p)^ := LSz;
-  incp(pointer(save_p), SizeOf(integer));
+  TDelphiRoutines.incp(pointer(save_p), SizeOf(integer));
   AVars.SaveToBuffer(save_p);
-  incp(pointer(save_p), LSz);
+  TDelphiRoutines.incp(pointer(save_p), LSz);
 end;
 
 //==============================================================================
@@ -2180,7 +2180,7 @@ begin
   PS_MapScriptSaveToFile(LFname);
   LSz := fsize(LFname);
   PInteger(save_p)^ := LSz;
-  incp(pointer(save_p), SizeOf(integer));
+  TDelphiRoutines.incp(pointer(save_p), SizeOf(integer));
   with TFile.Create(LFname, fOpenReadOnly) do
   try
     Read(save_p^, LSz);
@@ -2188,7 +2188,7 @@ begin
     Free;
   end;
   fdelete(LFname);
-  incp(Pointer(save_p), LSz);
+  TDelphiRoutines.incp(Pointer(save_p), LSz);
 end;
 
 //==============================================================================
@@ -2204,9 +2204,9 @@ begin
     Exit;
 
   LSz := PInteger(save_p)^;
-  incp(pointer(save_p), SizeOf(integer));
+  TDelphiRoutines.incp(pointer(save_p), SizeOf(integer));
   AVars.LoadFromBuffer(save_p);
-  incp(pointer(save_p), LSz);
+  TDelphiRoutines.incp(pointer(save_p), LSz);
 end;
 
 //==============================================================================
@@ -2234,7 +2234,7 @@ begin
     Exit;
 
   LSz := PInteger(save_p)^;
-  incp(pointer(save_p), SizeOf(integer));
+  TDelphiRoutines.incp(pointer(save_p), SizeOf(integer));
 
   LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
   with TFile.Create(LFname, fCreate) do
@@ -2245,7 +2245,7 @@ begin
   end;
   PS_MapScriptLoadFromFile(LFname);
   fdelete(LFname);
-  incp(Pointer(save_p), LSz);
+  TDelphiRoutines.incp(Pointer(save_p), LSz);
 end;
 
 //==============================================================================
@@ -2285,7 +2285,7 @@ begin
   for LI := 0 to MN_SCREENSHOTSIZE - 1 do
     save_p[MNSCREENSHOT_MAGIC_SIZE + LI] := mn_screenshotbuffer.data[LI];
 
-  incp(pointer(save_p), SizeOf(menuscreenbuffer_t));
+  TDelphiRoutines.incp(pointer(save_p), SizeOf(menuscreenbuffer_t));
 end;
 
 //==============================================================================
@@ -2297,7 +2297,7 @@ class procedure TSaveGameRoutines.P_UnArchiveScreenShot;
 begin
   // Nothing to do, just inc the buffer
   if savegameversion >= VERSION206 then
-    incp(pointer(save_p), SizeOf(menuscreenbuffer_t));
+    TDelphiRoutines.incp(pointer(save_p), SizeOf(menuscreenbuffer_t));
 end;
 
 end.

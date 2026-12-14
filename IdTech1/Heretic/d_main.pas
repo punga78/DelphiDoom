@@ -2303,7 +2303,7 @@ begin
   end;
 
   // get skill / episode / map from parms
-  startskill := skill_t(GetIntegerInRange(defaultskill, Ord(sk_baby), Ord(sk_nightmare)));
+  startskill := skill_t(TDelphiRoutines.GetIntegerInRange(defaultskill, Ord(sk_baby), Ord(sk_nightmare)));
   startepisode := 1;
   startmap := 1;
   autostart := false;

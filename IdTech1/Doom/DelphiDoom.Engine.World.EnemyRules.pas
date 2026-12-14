@@ -692,7 +692,7 @@ begin
     end;
 
   if actor.flags4_ex and MF4_EX_RANGEHALF <> 0 then
-    dist := _SHR1(dist);
+    dist := TDelphiRoutines._SHR1(dist);
 
   if dist > 200 then
     dist := 200;
@@ -967,7 +967,7 @@ begin
   else if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
 
     if delta > 0 then
       actor.angle := actor.angle - ANG90 div 2
@@ -1094,7 +1094,7 @@ begin
   if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
 
     if delta > 0 then
       actor.angle := actor.angle - ANG90 div 2
@@ -1209,7 +1209,7 @@ begin
   slope := TMapBaseRoutines.P_AimLineAttack(actor, angle, MISSILERANGE);
 
   TSoundRoutines.S_StartSound(actor, Ord(sfx_pistol));
-  angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+  angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
   damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
   TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
 end;
@@ -1237,7 +1237,7 @@ begin
 
   for i := 0 to 2 do
   begin
-    angle := bangle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+    angle := bangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
     damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
     TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
   end;
@@ -1264,7 +1264,7 @@ begin
 
   slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, MISSILERANGE);
 
-  angle := bangle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+  angle := bangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
   damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
   TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
 end;
@@ -1512,7 +1512,7 @@ begin
   end;
 
 {$IFDEF FPC}
-  exact := _SHRW(actor.angle, ANGLETOFINESHIFT);
+  exact := TDelphiRoutines._SHRW(actor.angle, ANGLETOFINESHIFT);
 {$ELSE}
   exact := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -1619,9 +1619,9 @@ begin
   corpsehit := thing;
   corpsehit.momx := 0;
   corpsehit.momy := 0;
-  corpsehit.height := _SHL(corpsehit.height, 2);
+  corpsehit.height := TDelphiRoutines._SHL(corpsehit.height, 2);
   check := TMapBaseRoutines.P_CheckPosition(corpsehit, corpsehit.x, corpsehit.y);
-  corpsehit.height := _SHR2(corpsehit.height);
+  corpsehit.height := TDelphiRoutines._SHR2(corpsehit.height);
 
   if not check then
     result := true    // doesn't fit here
@@ -1700,7 +1700,7 @@ begin
             corpsehit.radius := info.radius; // fix Ghost bug
           end
           else
-            corpsehit.height := _SHL(corpsehit.height, 2);
+            corpsehit.height := TDelphiRoutines._SHL(corpsehit.height, 2);
           corpsehit.flags := info.flags;
           corpsehit.flags_ex := info.flags_ex;
           corpsehit.flags2_ex := info.flags2_ex;
@@ -1755,7 +1755,7 @@ begin
     exit;
 
 {$IFDEF FPC}
-  an := _SHRW(dest.angle, ANGLETOFINESHIFT);
+  an := TDelphiRoutines._SHRW(dest.angle, ANGLETOFINESHIFT);
 {$ELSE}
   an := dest.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -1840,7 +1840,7 @@ begin
   actor.target.momz := 1000 * FRACUNIT div actor.target.mass;
 
 {$IFDEF FPC}
-  an := _SHRW(actor.angle, ANGLETOFINESHIFT);
+  an := TDelphiRoutines._SHRW(actor.angle, ANGLETOFINESHIFT);
 {$ELSE}
   an := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -1897,7 +1897,7 @@ begin
 
   mo.angle := mo.angle + FATSPREAD;
 {$IFDEF FPC}
-  an := _SHRW(mo.angle, ANGLETOFINESHIFT);
+  an := TDelphiRoutines._SHRW(mo.angle, ANGLETOFINESHIFT);
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -1926,7 +1926,7 @@ begin
 
   mo.angle := mo.angle - FATSPREAD * 2;
 {$IFDEF FPC}
-  an := _SHRW(mo.angle, ANGLETOFINESHIFT);
+  an := TDelphiRoutines._SHRW(mo.angle, ANGLETOFINESHIFT);
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -1952,7 +1952,7 @@ begin
 
   mo.angle := mo.angle - FATSPREAD div 2;
 {$IFDEF FPC}
-  an := _SHRW(mo.angle, ANGLETOFINESHIFT);
+  an := TDelphiRoutines._SHRW(mo.angle, ANGLETOFINESHIFT);
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -1965,7 +1965,7 @@ begin
 
   mo.angle := mo.angle + FATSPREAD div 2;
 {$IFDEF FPC}
-  an := _SHRW(mo.angle, ANGLETOFINESHIFT);
+  an := TDelphiRoutines._SHRW(mo.angle, ANGLETOFINESHIFT);
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -2000,7 +2000,7 @@ begin
   TMobjSoundRoutines.A_AttackSound(actor, actor);
   TEnemyBaseRoutines.A_FaceTarget(actor);
 {$IFDEF FPC}
-  an := _SHRW(actor.angle, ANGLETOFINESHIFT);
+  an := TDelphiRoutines._SHRW(actor.angle, ANGLETOFINESHIFT);
 {$ELSE}
   an := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -2011,7 +2011,7 @@ begin
 
   if dist < 1 then
     dist := 1;
-  actor.momz := (dest.z + _SHR1(dest.height) - actor.z) div dist;
+  actor.momz := (dest.z + TDelphiRoutines._SHR1(dest.height) - actor.z) div dist;
 end;
 
 //==============================================================================
@@ -2051,7 +2051,7 @@ begin
 
   // okay, there's playe for another one
 {$IFDEF FPC}
-  an := _SHRW(angle, ANGLETOFINESHIFT);
+  an := TDelphiRoutines._SHRW(angle, ANGLETOFINESHIFT);
 {$ELSE}
   an := angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -2707,7 +2707,7 @@ begin
 
   // shoot a cube at current target
   fbraintargeton := mapvars.IntVal[S_BRAINTARGETON];
-  fbraintargeton := GetIntegerInRange(fbraintargeton, 0, fnumbraintargets - 1);
+  fbraintargeton := TDelphiRoutines.GetIntegerInRange(fbraintargeton, 0, fnumbraintargets - 1);
   targ := TMobjBaseRoutines.P_FindMobjFromKey(mapvars.IntValArray[S_BRAINTARGETS, fbraintargeton]);
   if targ = nil then
   begin
@@ -2905,7 +2905,7 @@ begin
   if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
 
     if delta > 0 then
       actor.angle := actor.angle - ANG90 div 2
@@ -3000,7 +3000,7 @@ class procedure TEnemyGameRules.BlurAim(actor: Pmobj_t);
 begin
   if actor.target.flags and MF_SHADOW <> 0 then
     if actor.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
-      actor.angle := actor.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
+      actor.angle := actor.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
 end;
 
 //==============================================================================

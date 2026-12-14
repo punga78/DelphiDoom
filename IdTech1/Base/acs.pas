@@ -61,7 +61,7 @@ uses
 //==============================================================================
 class function TAcsLumpRoutines.acc_isscriptlump(const ALump: integer): boolean;
 begin
-  if IsIntegerInRange(ALump, 0, TWadRoutines.W_NumLumps - 1) then
+  if TDelphiRoutines.IsIntegerInRange(ALump, 0, TWadRoutines.W_NumLumps - 1) then
     if (TWadRoutines.W_GetNameForNum(ALump) = 'SCRIPT') or (TWadRoutines.W_GetNameForNum(ALump) = 'SCRIPTS') then
     begin
       Result := TWadRoutines.W_LumpLength(ALump) > 8;

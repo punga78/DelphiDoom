@@ -995,7 +995,7 @@ end;
 //==============================================================================
 class function TRadixMenuRoutines.RX_MenuExtension: menuextension_t;
 begin
-  ZeroMemory(@result, SizeOf(menuextension_t));
+  TDelphiRoutines.ZeroMemory(@result, SizeOf(menuextension_t));
   result.patch := @RX_MenuPatch;
   result.item := @RX_MenuItem;
   result.cursor := @RX_MenuCursor;

@@ -372,7 +372,7 @@ begin
   result := false;
   if not TRadixMessages.IsMessage(AMsgid) then
     exit;
-  LLp := @radixlevelplayers[pDiff(AP, @TGameSession.Players[0], SizeOf(player_t))];
+  LLp := @radixlevelplayers[TDelphiRoutines.pDiff(AP, @TGameSession.Players[0], SizeOf(player_t))];
   if not TRadixActionRules.CanShowMessage(LLp.messagetime[AMsgid], TTickState.LevelTime) then
     exit;
   AP._message := ShortString(TRadixMessages.Get(AMsgid).Text);
@@ -642,7 +642,7 @@ begin
   radixlogic := TRadixTriggerLogic.Create(LActions, LTriggers, MAXPLAYERS);
 
   levelhassecondaryobjective := radixlogic.HasActionOfKind(RADIX_ACTION_SECONDARY_OBJECTIVE);
-  ZeroMemory(@radixlevelplayers, SizeOf(radixlevelplayers));
+  TDelphiRoutines.ZeroMemory(@radixlevelplayers, SizeOf(radixlevelplayers));
   radixplayer := TGameSession.ConsolePlayer;
   radixnamedlevel := 0;
 

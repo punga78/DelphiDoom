@@ -339,8 +339,8 @@ begin
   end;
 
   // a level that starts (a saved game puts its count back after this)
-  ZeroMemory(@radixwallhits, SizeOf(radixwallhits));
-  ZeroMemory(@pilotlastmoves, SizeOf(pilotlastmoves));
+  TDelphiRoutines.ZeroMemory(@radixwallhits, SizeOf(radixwallhits));
+  TDelphiRoutines.ZeroMemory(@pilotlastmoves, SizeOf(pilotlastmoves));
   RX_PilotSoundsReset;
   RX_PhysicsReset;
 

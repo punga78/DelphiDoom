@@ -642,7 +642,7 @@ begin
     damage := damage * 10;
 
   angle := player.mo.angle;
-  angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
+  angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   if G_PlayingEngineVersion >= VERSION207 then
   begin
@@ -678,7 +678,7 @@ var
 begin
   damage := 2 * (TEngineRandomRoutines.P_Random mod 10 + 1);
   angle := player.mo.angle;
-  angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
+  angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
 
   // use meleerange + 1 so that the puff doesn't skip the flash
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
@@ -774,7 +774,7 @@ begin
   angle := mo.angle;
 
   if not accurate then
-    angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
+    angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
 
   TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
 end;
@@ -844,9 +844,9 @@ begin
   begin
     damage := 5 * ((TEngineRandomRoutines.P_Random mod 3) + 1);
     angle := player.mo.angle;
-    angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
+    angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
     TMapBaseRoutines.P_LineAttack(player.mo, angle, MISSILERANGE,
-      bulletslope + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 5), damage);
+      bulletslope + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 5), damage);
   end;
 end;
 
@@ -866,7 +866,7 @@ begin
 
   TWeaponLocalActions.P_SubtractAmmo(player, 1);
 
-  TWeaponLocalActions.A_FireSomething(player, pDiff(psp.state, @states[Ord(S_CHAIN1)], SizeOf(state_t))); // phares
+  TWeaponLocalActions.A_FireSomething(player, TDelphiRoutines.pDiff(psp.state, @states[Ord(S_CHAIN1)], SizeOf(state_t))); // phares
 
   TCommonAttackActions.P_BulletSlope(player.mo);
 
@@ -927,7 +927,7 @@ begin
       continue;
 
     TMobjBaseRoutines.P_SpawnMobj(
-      TMapAim.LineTarget.x, TMapAim.LineTarget.y, TMapAim.LineTarget.z + _SHR(TMapAim.LineTarget.height, 2), Ord(MT_EXTRABFG));
+      TMapAim.LineTarget.x, TMapAim.LineTarget.y, TMapAim.LineTarget.z + TDelphiRoutines._SHR(TMapAim.LineTarget.height, 2), Ord(MT_EXTRABFG));
 
     damage := 0;
     for j := 0 to 14 do

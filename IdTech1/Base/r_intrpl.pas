@@ -728,7 +728,7 @@ begin
   begin
     newrealsize := istruct.realsize + IGROWSTEP;
     realloc(pointer(istruct.items), istruct.realsize * SizeOf(iitem_t), newrealsize * SizeOf(iitem_t));
-    ZeroMemory(@istruct.items[istruct.realsize], IGROWSTEP * SizeOf(iitem_t));
+    TDelphiRoutines.ZeroMemory(@istruct.items[istruct.realsize], IGROWSTEP * SizeOf(iitem_t));
     istruct.realsize := newrealsize;
   end;
   pi := @istruct.items[istruct.numitems];

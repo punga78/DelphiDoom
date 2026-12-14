@@ -378,7 +378,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_floor;
   end;
@@ -575,7 +575,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_ceiling;
   end;
@@ -776,7 +776,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_lift;
   end;
@@ -924,7 +924,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_stair;
   end;
@@ -1000,13 +1000,13 @@ manual_stair:
           continue;
 
         LTsec := LSec.lines[LI].frontsector;
-        LNewsecnum := pDiff(LTsec, sectors, SizeOf(sector_t));
+        LNewsecnum := TDelphiRoutines.pDiff(LTsec, sectors, SizeOf(sector_t));
 
         if LSecnum <> LNewsecnum then
           continue;
 
         LTsec := LSec.lines[LI].backsector;
-        LNewsecnum := pDiff(LTsec, sectors, SizeOf(sector_t));
+        LNewsecnum := TDelphiRoutines.pDiff(LTsec, sectors, SizeOf(sector_t));
 
         if (LIgno = 0) and (LTsec.floorpic <> LTexture) then
           continue;
@@ -1101,7 +1101,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_crusher;
   end;
@@ -1196,7 +1196,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_locked;
   end;
@@ -1316,7 +1316,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_door;
   end;

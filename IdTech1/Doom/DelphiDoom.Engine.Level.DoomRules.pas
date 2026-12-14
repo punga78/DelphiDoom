@@ -207,7 +207,7 @@ begin
   Trace('P_InitVanillaBlockLinks');
   LCount := SizeOf(Pmobj_t) * bmapwidth * bmapheight;
   vanillablocklinks := Z_Malloc(LCount, PU_LEVEL, nil);
-  ZeroMemory(vanillablocklinks, LCount);
+  TDelphiRoutines.ZeroMemory(vanillablocklinks, LCount);
 end;
 
 procedure TDoomLevelRules.AfterNodes(AMapLump: Integer);

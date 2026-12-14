@@ -80,7 +80,7 @@ begin
     if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       LMo := Pmobj_t(LTh);
-      if IsIntegerInRange(LMo.spawnpoint._type, MT_WIND_5, MT_WIND_25) then
+      if TDelphiRoutines.IsIntegerInRange(LMo.spawnpoint._type, MT_WIND_5, MT_WIND_25) then
       begin
         Psubsector_t(LMo.subsector).sector.windthrust := EASYWINDTAB[LMo.spawnpoint._type - MT_WIND_5];
         Psubsector_t(LMo.subsector).sector.windangle := LMo.angle;

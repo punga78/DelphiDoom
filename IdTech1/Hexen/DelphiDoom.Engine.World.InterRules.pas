@@ -478,7 +478,7 @@ begin
   player.health := p_maxmorphhealth;
   beast.health := p_maxmorphhealth;
   player.mo := beast;
-  memset(@player.armorpoints[0], 0, Ord(NUMARMOR) * SizeOf(integer));
+  TDelphiRoutines.memset(@player.armorpoints[0], 0, Ord(NUMARMOR) * SizeOf(integer));
   player._class := PCLASS_PIG;
   if oldFlags2 and MF2_FLY <> 0 then
     beast.flags2 := beast.flags2 or MF2_FLY;
@@ -1548,7 +1548,7 @@ begin
   target.flags3_ex := target.flags3_ex and not MF3_EX_BOUNCE;
   target.flags := target.flags or MF_CORPSE or MF_DROPOFF;
   target.flags2 := target.flags2 and not MF2_PASSMOBJ;
-  target.height := _SHR2(target.height);
+  target.height := TDelphiRoutines._SHR2(target.height);
   if ((target.flags and MF_COUNTKILL <> 0) or (target._type = Ord(MT_ZBELL))) and
      (target.special <> 0) then
   begin // Initiate monster death actions
@@ -1648,7 +1648,7 @@ begin
     end;
     if target.flags2 and MF2_ICEDAMAGE <> 0 then
     begin // Player ice death
-      target.flags := target.flags and not _SHL(7, MF_TRANSSHIFT); //no translation
+      target.flags := target.flags and not TDelphiRoutines._SHL(7, MF_TRANSSHIFT); //no translation
       target.flags := target.flags or MF_ICECORPSE;
       case pl._class of
         PCLASS_FIGHTER:
@@ -1802,7 +1802,7 @@ begin
 
   gibhealth := target.info.gibhealth;
   if gibhealth >= 0 then
-    gibhealth := -_SHR1(target.info.spawnhealth);
+    gibhealth := -TDelphiRoutines._SHR1(target.info.spawnhealth);
 
   if (target.health < gibhealth) and
      (target.info.xdeathstate <> 0) then
@@ -1826,7 +1826,7 @@ begin
   target.tics := target.tics - TEngineRandomRoutines.P_Random and 3;
 
   if target.player <> nil then    // JVAL: Script Events
-    PS_EventPlayerDied(pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
+    PS_EventPlayerDied(TDelphiRoutines.pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
   PS_EventActorDied(target, source); // JVAL: Script Events
 
   // Drop stuff.
@@ -1956,7 +1956,7 @@ begin
   if (player <> nil) and (TGameSession.GameSkill = sk_baby) then
   begin
     // Take half damage in trainer mode
-    damage := _SHR1(damage);
+    damage := TDelphiRoutines._SHR1(damage);
   end;
   // Special damage types
   if inflictor <> nil then
@@ -2000,7 +2000,7 @@ begin
       Ord(MT_BISH_FX):
         begin
           // Bishops are just too nasty
-          damage := _SHR1(damage);
+          damage := TDelphiRoutines._SHR1(damage);
         end;
 
       Ord(MT_SHARDFX1):
@@ -2018,13 +2018,13 @@ begin
           if target.player <> nil then
           begin
             TInterRoutines.P_PoisonPlayer(target.player, source, 20);
-            damage := _SHR1(damage);
+            damage := TDelphiRoutines._SHR1(damage);
           end;
         end;
 
       Ord(MT_ICEGUY_FX2):
         begin
-          damage := _SHR1(damage);
+          damage := TDelphiRoutines._SHR1(damage);
         end;
 
       Ord(MT_POISONDART):
@@ -2032,7 +2032,7 @@ begin
           if player <> nil then
           begin
             TInterRoutines.P_PoisonPlayer(player, source, 20);
-            damage := _SHR1(damage);
+            damage := TDelphiRoutines._SHR1(damage);
           end;
         end;
 
@@ -2058,7 +2058,7 @@ begin
         begin
           if target.player <> nil then
           begin
-            damage := damage - _SHR2(damage);
+            damage := damage - TDelphiRoutines._SHR2(damage);
           end;
         end;
 
@@ -2334,7 +2334,7 @@ begin
     exit;
 
   if (player <> nil) and (TGameSession.GameSkill = sk_baby) then
-    damage := _SHR1(damage); // Take half damage in trainer mode
+    damage := TDelphiRoutines._SHR1(damage); // Take half damage in trainer mode
 
   if (damage < 1000) and
      ((player.cheats and CF_GODMODE <> 0) or (player.powers[Ord(pw_invulnerability)] <> 0)) then

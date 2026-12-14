@@ -169,7 +169,7 @@ var
   LScript: Pacs_t;
 begin
   LScript := FZone.Allocate(SizeOf(acs_t), ZONE_TAG_LEVSPEC, nil);
-  memset(LScript, 0, SizeOf(acs_t));
+  TDelphiRoutines.memset(LScript, 0, SizeOf(acs_t));
   LScript.thinker._function.acp1 := @TH_InterpretACS;
   TTickRoutines.P_AddThinker(@LScript.thinker);
   Result := PAcsScript(System.PByte(LScript) + SizeOf(thinker_t));
@@ -359,9 +359,9 @@ begin
   begin
     LLine.special := ASpecial;
 {$IFNDEF HEXEN}
-    if IsIntegerInRange(LLine.special and 1023, 1, UDMF_NORMAL_ADD) then
+    if TDelphiRoutines.IsIntegerInRange(LLine.special and 1023, 1, UDMF_NORMAL_ADD) then
       LLine.special := (LLine.special and 1023 + UDMF_SPECIAL_START) or (LLine.special and not 1023)
-    else if IsIntegerInRange(LLine.special and 1023, UDMF_NORMAL_ADD, UDMF_SPECIAL_START + UDMF_NORMAL_ADD) then
+    else if TDelphiRoutines.IsIntegerInRange(LLine.special and 1023, UDMF_NORMAL_ADD, UDMF_SPECIAL_START + UDMF_NORMAL_ADD) then
       LLine.special := (LLine.special and 1023 - UDMF_NORMAL_ADD) or (LLine.special and not 1023);
 {$ENDIF}
     LLine.arg1 := AArguments[0];

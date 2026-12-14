@@ -619,7 +619,7 @@ begin
 
   for i := 0 to numbullets - 1 do
   begin
-    angle := bangle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+    angle := bangle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
     damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
     TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
   end;

@@ -214,7 +214,7 @@ end;
 //==============================================================================
 class procedure TRadixPilotSoundRoutines.RX_PilotSoundsReset;
 begin
-  ZeroMemory(@enginetics, SizeOf(enginetics));
+  TDelphiRoutines.ZeroMemory(@enginetics, SizeOf(enginetics));
 end;
 
 //==============================================================================

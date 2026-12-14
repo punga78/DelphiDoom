@@ -79,7 +79,7 @@ begin
   end;
 
   vanillasegs := Z_Malloc(numvanillasegs * SizeOf(vanillaseg_t), PU_LEVEL, nil);
-  memset(vanillasegs, 0, numvanillasegs * SizeOf(vanillaseg_t));
+  TDelphiRoutines.memset(vanillasegs, 0, numvanillasegs * SizeOf(vanillaseg_t));
 
   for LIndex := 0 to numvanillasegs - 1 do
   begin
@@ -88,8 +88,8 @@ begin
     LSeg.v1 := @vertexes[LMapSeg.Vertex1];
     LSeg.v2 := @vertexes[LMapSeg.Vertex2];
 
-    LSeg.angle := _SHL(LMapSeg.Angle, 16);
-    LSeg.offset := _SHL(LMapSeg.Offset, 16);
+    LSeg.angle := TDelphiRoutines._SHL(LMapSeg.Angle, 16);
+    LSeg.offset := TDelphiRoutines._SHL(LMapSeg.Offset, 16);
     LLine := @lines[LMapSeg.Linedef];
     LSeg.linedef := LLine;
     LSide := LMapSeg.Side;
@@ -117,7 +117,7 @@ begin
   end;
 
   vanillasubsectors := Z_Malloc(numvanillasubsectors * SizeOf(vanillasubsector_t), PU_LEVEL, nil);
-  memset(vanillasubsectors, 0, numvanillasubsectors * SizeOf(vanillasubsector_t));
+  TDelphiRoutines.memset(vanillasubsectors, 0, numvanillasubsectors * SizeOf(vanillasubsector_t));
 
   for LIndex := 0 to numvanillasubsectors - 1 do
   begin

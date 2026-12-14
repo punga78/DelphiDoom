@@ -270,7 +270,7 @@ begin
   begin
     len := NUMSWITCHLIST;
     alphSwitchList := Z_Malloc(SizeOf(fixedalphSwitchList), PU_STATIC, nil);
-    memcpy(alphSwitchList, @fixedalphSwitchList, SizeOf(fixedalphSwitchList));
+    TDelphiRoutines.memcpy(alphSwitchList, @fixedalphSwitchList, SizeOf(fixedalphSwitchList));
   end;
 
   index := 0;

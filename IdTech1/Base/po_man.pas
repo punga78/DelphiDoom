@@ -393,7 +393,7 @@ begin
   end
   else
     pe.dist := -2;
-  pe.speed := _SHR(args[1] * direction * (ANG90 div 64), 3);
+  pe.speed := TDelphiRoutines._SHR(args[1] * direction * (ANG90 div 64), 3);
   poly.specialdata := pe;
 {$IFDEF HEXEN}
   S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
@@ -438,7 +438,7 @@ begin
       I_Error('EV_RotatePoly(): Invalid polyobj num: %d', [polyNum]);
     end;
     direction := -direction;
-    pe.speed := _SHR(args[1] * direction * (ANG90 div 64), 3);
+    pe.speed := TDelphiRoutines._SHR(args[1] * direction * (ANG90 div 64), 3);
     polyNum := mirror;
 {$IFDEF HEXEN}
     S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
@@ -733,7 +733,7 @@ begin
     I_Error('EV_OpenPolyDoor(): Invalid polyobj num: %d', [polyNum]);
 
   pd := Z_Malloc(SizeOf(polydoor_t), PU_LEVSPEC, nil);
-  memset(pd, 0, SizeOf(polydoor_t));
+  TDelphiRoutines.memset(pd, 0, SizeOf(polydoor_t));
   TTickRoutines.P_AddThinker(@pd.thinker);
   pd.thinker._function.acp1 := @TH_PolyDoor;
   pd._type := _type;
@@ -763,7 +763,7 @@ begin
       pd.direction := 1
     else
       pd.direction := -1;
-    pd.speed := _SHR3(args[1] * pd.direction * (ANG90 div 64));
+    pd.speed := TDelphiRoutines._SHR3(args[1] * pd.direction * (ANG90 div 64));
     pd.totalDist := args[2] * (ANG90 div 64);
     pd.dist := pd.totalDist;
 {$IFDEF HEXEN}
@@ -783,7 +783,7 @@ begin
       break;
     end;
     pd := Z_Malloc(SizeOf(polydoor_t), PU_LEVSPEC, nil);
-    memset(pd, 0, SizeOf(polydoor_t));
+    TDelphiRoutines.memset(pd, 0, SizeOf(polydoor_t));
     TTickRoutines.P_AddThinker(@pd.thinker);
     pd.thinker._function.acp1 := @TH_PolyDoor;
     pd.polyobj := mirror;
@@ -813,7 +813,7 @@ begin
         pd.direction := -1
       else
         pd.direction := 1;
-      pd.speed := _SHR(args[1] * pd.direction * (ANG90 div 64), 3);
+      pd.speed := TDelphiRoutines._SHR(args[1] * pd.direction * (ANG90 div 64), 3);
       pd.totalDist := args[2] * (ANG90 div 64);
       pd.dist := pd.totalDist;
 {$IFDEF HEXEN}
@@ -849,9 +849,9 @@ begin
   if pe <> nil then
   begin
     if @pe.thinker._function.acp1 = @TPolyobjRoutines.TH_RotatePoly then
-      force := _SHR(pe.speed, 8)
+      force := TDelphiRoutines._SHR(pe.speed, 8)
     else
-      force := _SHR(pe.speed, 3);
+      force := TDelphiRoutines._SHR(pe.speed, 3);
     if force < FRACUNIT then
       force := FRACUNIT
     else if force > 4 * FRACUNIT then
@@ -1609,7 +1609,7 @@ var
   v1: Pvertex_t;
 begin
   PolyBlockMap := Z_Malloc(bmapwidth * bmapheight * SizeOf(Ppolyblock_t), PU_LEVEL, nil);
-  memset(PolyBlockMap, 0, bmapwidth * bmapheight * SizeOf(Ppolyblock_t));
+  TDelphiRoutines.memset(PolyBlockMap, 0, bmapwidth * bmapheight * SizeOf(Ppolyblock_t));
 
   for i := 0 to po_NumPolyobjs - 1 do
   begin
@@ -1909,7 +1909,7 @@ var
   polyIndex: integer;
 begin
   polyobjs := Z_Malloc(po_NumPolyobjs * SizeOf(polyobj_t), PU_LEVEL, nil);
-  memset(polyobjs, 0, po_NumPolyobjs * SizeOf(polyobj_t));
+  TDelphiRoutines.memset(polyobjs, 0, po_NumPolyobjs * SizeOf(polyobj_t));
 
   data := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
   numthings := TWadRoutines.W_LumpLength(lump) div SizeOf(mapthing_t);

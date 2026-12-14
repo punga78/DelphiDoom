@@ -120,7 +120,7 @@ begin
       LM := Pmobj_t(LTh);
       if (@LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker) and
          (LM._type = Ord(MT_TELEPORTMAN)) and
-         (pDiff(Psubsector_t(LM.subsector).sector, sectors, SizeOf(sector_t)) = LI) then
+         (TDelphiRoutines.pDiff(Psubsector_t(LM.subsector).sector, sectors, SizeOf(sector_t)) = LI) then
         begin
           // Height of thing above ground, in of mid-air teleports:
           LZ := AThing.z - AThing.floorz;
@@ -279,7 +279,7 @@ begin
       // Adjust z position to be same height above ground as before.
       // Ground level at the exit is measured as the higher of the
       // two floor heights at the exit linedef.
-      AThing.z := LZ + sides[LL.sidenum[intval(LStepdown)]].sector.floorheight;
+      AThing.z := LZ + sides[LL.sidenum[TDelphiRoutines.intval(LStepdown)]].sector.floorheight;
 
       // Rotate thing's orientation according to difference in linedef angles
       AThing.angle := AThing.angle + LAngle;

@@ -155,7 +155,7 @@ end;
 //==============================================================================
 class procedure TRendererFixedColumns.R_InitFixedColumn;
 begin
-  ZeroMemory(@fixedcolumns, SizeOf(fixedcolumns));
+  TDelphiRoutines.ZeroMemory(@fixedcolumns, SizeOf(fixedcolumns));
 end;
 
 //==============================================================================
@@ -188,7 +188,7 @@ var
     LSource, LRepeated: TArray<Byte>;
   begin
     SetLength(LSource, LH1);
-    memcpy(@LSource[0], ASrc, LH1);
+    TDelphiRoutines.memcpy(@LSource[0], ASrc, LH1);
     try
       LRepeated := fixed_builder.Repeat128(LSource, 0, LH1);
     except
@@ -196,7 +196,7 @@ var
         I_Error('R_GetFixedColumn(): %s (texture %d, column %d)', [E.Message, ATex, ACol]);
     end;
     LItem.data := Z_Malloc(LH2, PU_LEVEL, nil);
-    memcpy(LItem.data, @LRepeated[0], LH2);
+    TDelphiRoutines.memcpy(LItem.data, @LRepeated[0], LH2);
   end;
 
   procedure _generatedataTL;
@@ -212,7 +212,7 @@ var
       LSize := LSize + LPosts[LSize + 1] + 4;
     inc(LSize);
     SetLength(LColumn, LSize);
-    memcpy(@LColumn[0], LPosts, LSize);
+    TDelphiRoutines.memcpy(@LColumn[0], LPosts, LSize);
     try
       LFixed := fixed_builder.FromPosts(LColumn, 0, LH2);
     except
@@ -221,7 +221,7 @@ var
     end;
     LItem.data := Z_Malloc(LH2, PU_LEVEL, nil);
     if LH2 > 0 then
-      memcpy(LItem.data, @LFixed[0], LH2);
+      TDelphiRoutines.memcpy(LItem.data, @LFixed[0], LH2);
   end;
 
 begin

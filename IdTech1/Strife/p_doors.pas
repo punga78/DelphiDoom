@@ -1020,7 +1020,7 @@ class procedure TDoorRoutines.P_InitSlidingDoorFrames;
 var
   i: integer;
 begin
-  ZeroMemory(@slideFrames, SizeOf(slideframe_t) * MAXSLIDEDOORS);
+  TDelphiRoutines.ZeroMemory(@slideFrames, SizeOf(slideframe_t) * MAXSLIDEDOORS);
 
   for i := 0 to MAXSLIDEDOORS - 1 do
   begin

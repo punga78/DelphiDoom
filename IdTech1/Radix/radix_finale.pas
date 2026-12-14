@@ -282,7 +282,7 @@ begin
   if not starsinitialized then
     RX_StarAnimationTicker;
 
-  ZeroMemory(screens[SCN_TMP], 320 * 200);
+  TDelphiRoutines.ZeroMemory(screens[SCN_TMP], 320 * 200);
   for LIndex := 0 to NUMSTARS - 1 do
   begin
     LPstar := @starinfo[LIndex];
@@ -291,9 +291,9 @@ begin
       LZ := 1;
     LScreenx := 160 + round(LPstar.x * (1 - LZ / STARS_MAX_Z));
     LScreeny := 100 + round(LPstar.y * (1 - LZ / STARS_MAX_Z));
-    if IsIntegerInRange(LScreenx, 0, 319) and IsIntegerInRange(LScreeny, 0, 199) then
+    if TDelphiRoutines.IsIntegerInRange(LScreenx, 0, 319) and TDelphiRoutines.IsIntegerInRange(LScreeny, 0, 199) then
       screens[SCN_TMP][LScreeny * 320 + LScreenx] :=
-        starcolors[GetIntegerInRange(round(LPstar.color + (1 - sqrt(LZ / STARS_MAX_Z)) * NUMSTARCOLORS),
+        starcolors[TDelphiRoutines.GetIntegerInRange(round(LPstar.color + (1 - sqrt(LZ / STARS_MAX_Z)) * NUMSTARCOLORS),
           0, NUMSTARCOLORS - 1)];
   end;
 end;

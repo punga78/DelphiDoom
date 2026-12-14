@@ -185,7 +185,7 @@ begin
     result := SLOPERANGE
   else
   begin
-    result := (ANumerator * 8) div _SHR8(ADenominator);
+    result := (ANumerator * 8) div TDelphiRoutines._SHR8(ADenominator);
     if result >= SLOPERANGE then
       result := SLOPERANGE;
   end;

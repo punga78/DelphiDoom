@@ -547,8 +547,8 @@ begin
     // Please do not change, the div and the _SHR1, problem with demo compatibility..
       LPtryx := AMo.x + LXmove div 2;
       LPtryy := AMo.y + LYmove div 2;
-      LXmove := _SHR1(LXmove);
-      LYmove := _SHR1(LYmove);
+      LXmove := TDelphiRoutines._SHR1(LXmove);
+      LYmove := TDelphiRoutines._SHR1(LYmove);
     end
     else
     begin
@@ -775,7 +775,7 @@ var
 begin
   LMobj := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
 
-  ZeroMemory(LMobj, SizeOf(mobj_t));
+  TDelphiRoutines.ZeroMemory(LMobj, SizeOf(mobj_t));
 
   LMobj.key := TMobjList.P_GenGlobalMobjKey;
 
@@ -1087,9 +1087,9 @@ begin
   end
   else
   begin
-    ATh.x := ATh.x + _SHR1(ATh.momx);
-    ATh.y := ATh.y + _SHR1(ATh.momy);
-    ATh.z := ATh.z + _SHR1(ATh.momz);
+    ATh.x := ATh.x + TDelphiRoutines._SHR1(ATh.momx);
+    ATh.y := ATh.y + TDelphiRoutines._SHR1(ATh.momy);
+    ATh.z := ATh.z + TDelphiRoutines._SHR1(ATh.momz);
   end;
 
   if not TMapBaseRoutines.P_TryMove(ATh, ATh.x, ATh.y) then

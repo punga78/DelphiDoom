@@ -6193,7 +6193,7 @@ begin
   if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
 
     if delta > 0 then
       actor.angle := actor.angle - ANG45
@@ -7008,7 +7008,7 @@ begin
   end;
 
 {$IFDEF FPC}
-  exact := _SHRW(actor.angle, ANGLETOFINESHIFT);
+  exact := TDelphiRoutines._SHRW(actor.angle, ANGLETOFINESHIFT);
 {$ELSE}
   exact := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -7492,7 +7492,7 @@ begin
   end;
 
   arg := actor.state.params.IntVal[0];
-  if not IsIntegerInRange(arg, 0, 4) then
+  if not TDelphiRoutines.IsIntegerInRange(arg, 0, 4) then
     exit;
 
   if actor.args[arg] = 0 then
@@ -7558,7 +7558,7 @@ begin
   end;
 
   arg := actor.state.params.IntVal[0];
-  if not IsIntegerInRange(arg, 0, 4) then
+  if not TDelphiRoutines.IsIntegerInRange(arg, 0, 4) then
     exit;
 
   actor.args[arg] := actor.state.params.IntVal[1];
@@ -7595,7 +7595,7 @@ begin
   end;
 
   arg := actor.state.params.IntVal[0];
-  if not IsIntegerInRange(arg, 0, 4) then
+  if not TDelphiRoutines.IsIntegerInRange(arg, 0, 4) then
     exit;
 
   actor.master.args[arg] := actor.state.params.IntVal[1];
@@ -7632,7 +7632,7 @@ begin
   end;
 
   arg := actor.state.params.IntVal[0];
-  if not IsIntegerInRange(arg, 0, 4) then
+  if not TDelphiRoutines.IsIntegerInRange(arg, 0, 4) then
     exit;
 
   actor.target.args[arg] := actor.state.params.IntVal[1];
@@ -7669,7 +7669,7 @@ begin
   end;
 
   arg := actor.state.params.IntVal[0];
-  if not IsIntegerInRange(arg, 0, 4) then
+  if not TDelphiRoutines.IsIntegerInRange(arg, 0, 4) then
     exit;
 
   actor.tracer.args[arg] := actor.state.params.IntVal[1];
@@ -8191,7 +8191,7 @@ begin
     exit;
 
   bob := actor.state.params.IntVal[0];
-  if IsIntegerInRange(bob, 0, FLOATBOBSIZE - 1) then
+  if TDelphiRoutines.IsIntegerInRange(bob, 0, FLOATBOBSIZE - 1) then
     actor.bob := bob;
 end;
 
@@ -8334,7 +8334,7 @@ begin
   if (psp <> nil) and (id >= 0) then
   begin
     if TEngineRandomRoutines.N_Random < psp.state.misc2 then
-      TPspriteRoutines.P_SetPSprite(player, pdiff(psp, @player.psprites[0], SizeOf(pspdef_t)), statenum_t(psp.state.misc1));
+      TPspriteRoutines.P_SetPSprite(player, TDelphiRoutines.pdiff(psp, @player.psprites[0], SizeOf(pspdef_t)), statenum_t(psp.state.misc1));
     exit;
   end;
 
@@ -8580,7 +8580,7 @@ begin
   actor.renderstyle := TRendererRenderStyles.R_GetRenderstyleForName(actor.state.params.StrVal[0]);
 
   if actor.state.params.Count > 1 then
-    actor.alpha := GetIntegerInRange(actor.state.params.FixedVal[1], 0, FRACUNIT);
+    actor.alpha := TDelphiRoutines.GetIntegerInRange(actor.state.params.FixedVal[1], 0, FRACUNIT);
 end;
 
 //==============================================================================
@@ -8621,7 +8621,7 @@ begin
     begin
       flags := actor.state.params.IntVal[2];
       if flags and FTF_CLAMP <> 0 then
-        actor.alpha := GetIntegerInRange(actor.alpha, 0, FRACUNIT);
+        actor.alpha := TDelphiRoutines.GetIntegerInRange(actor.alpha, 0, FRACUNIT);
     end;
     if (flags and FTF_REMOVE <> 0) and (actor.alpha = targ) then
       TMobjBaseRoutines.P_RemoveMobj(actor);
@@ -10825,9 +10825,9 @@ begin
   healcorpsehit := thing;
   healcorpsehit.momx := 0;
   healcorpsehit.momy := 0;
-  healcorpsehit.height := _SHL(healcorpsehit.height, 2);
+  healcorpsehit.height := TDelphiRoutines._SHL(healcorpsehit.height, 2);
   check := TMapBaseRoutines.P_CheckPosition(healcorpsehit, healcorpsehit.x, healcorpsehit.y);
-  healcorpsehit.height := _SHR2(healcorpsehit.height);
+  healcorpsehit.height := TDelphiRoutines._SHR2(healcorpsehit.height);
 
   if not check then
     result := true    // doesn't fit here
@@ -12087,7 +12087,7 @@ begin
   angle := player.mo.angle;
 
   t := TEngineRandomRoutines.N_Random;
-  angle := angle + _SHL((t - TEngineRandomRoutines.N_Random), 18);
+  angle := angle + TDelphiRoutines._SHL((t - TEngineRandomRoutines.N_Random), 18);
 
   // make autoaim prefer enemies
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, range, MF2_EX_FRIEND);
@@ -12187,7 +12187,7 @@ class procedure TCommonWeaponActionsLocal.P_SetPspritePtr(player: Pplayer_t; psp
 var
   position: integer;
 begin
-  position := pdiff(psp, @player.psprites[0], SizeOf(pspdef_t));
+  position := TDelphiRoutines.pdiff(psp, @player.psprites[0], SizeOf(pspdef_t));
   TPspriteRoutines.P_SetPsprite(player, position, stnum);
 end;
 
