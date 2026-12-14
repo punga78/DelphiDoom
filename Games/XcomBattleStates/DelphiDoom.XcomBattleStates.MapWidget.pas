@@ -8,6 +8,7 @@
 {  see Games\XcomFormats\README.md for the license of this unit                }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBattleStates.MapWidget;
 
 interface
@@ -18,7 +19,8 @@ uses
   DelphiDoom.XcomUi.NumberText, DelphiDoom.XcomBattlescape.Map, DelphiDoom.XcomBattlescape.Camera,
   DelphiDoom.XcomBattleStates.Session.Intf, DelphiDoom.XcomBattleStates.BattlescapeMessage,
   DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomEngine.TrueColor.Intf, DelphiDoom.XcomEngine.Screen,
-  DelphiDoom.XcomUi.Text, DelphiDoom.XcomBattle.Action, DelphiDoom.XcomMod.MapBlock;
+  DelphiDoom.XcomUi.Text, DelphiDoom.XcomBattle.Action, DelphiDoom.XcomMod.MapBlock,
+  DelphiDoom.XcomBattlescape.WalkSmoother;
 
 type
   /// <summary>
@@ -54,8 +56,12 @@ type
     FHiddenMovement: Boolean;
     /// <summary>The blends of the map, made when the screen composes in true color (nil otherwise)</summary>
     FOverlay: TXcomBlendOverlay;
+    /// <summary>The walking units between two steps, made when the option asks for it (nil otherwise)</summary>
+    FWalkSmoother: TXcomWalkSmoother;
     procedure PrepareOverlay;
+    procedure PrepareWalkSmoother;
     procedure LeaveBlends(ATarget: TXcomSurface);
+    procedure LeaveSmoothing(ATarget: TXcomSurface);
     procedure CameraMouseOver(AAction: TXcomAction);
     procedure UpdateKeyTimer;
     function Option(const AId: string): Integer;
@@ -109,8 +115,9 @@ type
 implementation
 
 uses
-  DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomBattle.Types,
-  DelphiDoom.XcomBattle.CrosshairAccuracy, DelphiDoom.XcomBattleStates.OffsetBlit;
+  System.Math, DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomBattle.Types,
+  DelphiDoom.XcomBattle.CrosshairAccuracy, DelphiDoom.XcomBattleStates.OffsetBlit,
+  DelphiDoom.XcomEngine.SmoothingOptions, DelphiDoom.XcomEngine.Ticks;
 
 const
   SCROLL_INTERVAL = 15;
@@ -204,6 +211,8 @@ destructor TXcomMapWidget.Destroy;
 begin
   FMap.BlendOverlay := nil;
   FOverlay.Free;
+  FMap.WalkSmoother := nil;
+  FWalkSmoother.Free;
   FObstacleTimer.Free;
   FScrollKeyTimer.Free;
   FScrollMouseTimer.Free;
@@ -295,6 +304,7 @@ procedure TXcomMapWidget.Draw;
 begin
   Redraw := False;
   PrepareOverlay;
+  PrepareWalkSmoother;
   FMap.UpdateFieldOfView;
   FMap.PathPreviewed := FSession.Pathfinding.PathPreviewed;
   FMap.NumberedWaypoints := Assigned(FIsLaunchAction) and FIsLaunchAction();
@@ -347,11 +357,41 @@ begin
     LLayers.AddBlendLayer(ATarget, X, Y, Width, Height, FOverlay.Valid, FOverlay.Colors, Width);
 end;
 
+procedure TXcomMapWidget.PrepareWalkSmoother;
+begin
+  if not TXcomSmoothingOptions.SmoothMovement(FState.Host.Options) then
+  begin
+    FMap.WalkSmoother := nil;
+    FreeAndNil(FWalkSmoother);
+    Exit;
+  end;
+  if not Assigned(FWalkSmoother) then
+    FWalkSmoother := TXcomWalkSmoother.Create;
+  FWalkSmoother.BeginFrame(TXcomTicks.Now(FState.Host.Clock));
+  FMap.WalkSmoother := FWalkSmoother;
+end;
+
+procedure TXcomMapWidget.LeaveSmoothing(ATarget: TXcomSurface);
+var
+  LScreen: TXcomScreen;
+  LLayers: IXcomSmoothLayers;
+begin
+  LScreen := FState.Host.Screen;
+  if FHiddenMovement or (not Visible) or Hidden or (not Assigned(LScreen)) or (ATarget <> LScreen.GetSurface)
+    or (not TXcomSmoothingOptions.SmoothSprites(FState.Host.Options)) then
+    Exit;
+  LLayers := LScreen.SmoothLayers;
+  // only the part the panel of the icons leaves free: the panel keeps its pixels
+  if Assigned(LLayers) then
+    LLayers.AddSmoothLayer(ATarget, X, Y, Width, Min(Height, FVisibleMapHeight));
+end;
+
 procedure TXcomMapWidget.Blit(ATarget: TXcomSurface);
 begin
   Redraw := True;
   inherited Blit(ATarget);
   LeaveBlends(ATarget);
+  LeaveSmoothing(ATarget);
   // the hidden movement: the window and its text on the target itself (a separate layer over the map), as the text
   // of a widget drawn on the screen leaves its ink only there
   if FHiddenMovement and Visible and not Hidden then

@@ -6,6 +6,7 @@
 {  Games\XcomFormats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.Xcom.GameComposition;
 
 interface
@@ -180,7 +181,7 @@ uses
   DelphiDoom.Xcom.Win.GdiSystemFonts, DelphiDoom.XcomEngine.SystemFonts.Intf,
   DelphiDoom.XcomEngine.SaveCatalog.Intf, DelphiDoom.XcomEngine.RotatingSaver,
   DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomEngine.ComfortRows, DelphiDoom.XcomGeoscape.EventPolicy,
-  DelphiDoom.XcomGeoscape.EventRows;
+  DelphiDoom.XcomGeoscape.EventRows, DelphiDoom.XcomEngine.SmoothingOptions;
 
 const
   KEY_FPS = 288;
@@ -538,7 +539,8 @@ begin
     // the settings OpenXcom does not have: rows at the end of the advanced options (32-bit drawing, the fonts)
     Supports(LFontChoices, IXcomExtraOptions, LFontRows);
     Result.SetExtraOptions(TXcomExtraOptionSet.Create([TXcomTrueColorOption.Create(LOptions),
-      LFontRows, TXcomComfortRows.Create(LOptions), TXcomGeoEventRows.Create(LOptions)]));
+      LFontRows, TXcomComfortRows.Create(LOptions), TXcomGeoEventRows.Create(LOptions),
+      TXcomSmoothingOptions.Create(LOptions)]));
     Result.SetFontReloader(CreateFontReloader(ASettings, LFontChoices, LRasterizers, LComposerSource));
     // the mods of the data folder and of the user (Options::refreshMods); the game that is installed is the master
     Result.SetModCatalog(TXcomDiskModCatalog.Create(

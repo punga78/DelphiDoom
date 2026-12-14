@@ -124,7 +124,9 @@ TXcomScreen.Flip ── senza strategia ──> Zoom a indici ──> IXcomVideo
   superficie con la sua palette" cambierebbe i pixel dove oggi un popup ricolora lo sfondo, cioè romperebbe la
   parità a scala 1. La composizione per strato serve solo agli strati di dettaglio, che usano la stessa palette.
 - **Filtri di ingrandimento (HQx, xBRZ) sul fotogramma composto**: inventano pixel; il mandato è immagini originali
-  col pixel più vicino e vettori veri.
+  col pixel più vicino e vettori veri. **Decisione cambiata con la issue #207** (§11): l'ingrandimento liscio c'e',
+  ma solo per la mappa del Battlescape, solo dietro un'opzione **spenta di default** e senza inventare colori
+  (Scale2x/3x ripetono i pixel vicini).
 - **Rasterizzare i vettori con l'antialiasing** in questa fase: richiede lo strato RGBA e cambia l'aspetto (linee
   grigie su terra a 256 colori). Prima la geometria vera a indici, poi (fetta 4) l'alpha.
 - **Riscrivere `DrawTexturedPolygon`/`XuLine` con coordinate in virgola mobile "più precise"** nel percorso a 8 bit:
@@ -265,3 +267,31 @@ Il punto "testo" del §2 (riga 4) e' chiuso: il testo nitido ha bisogno di tre c
 - **Se il font non entra** il giocatore vede una finestra con il motivo e il suggerimento (dimensione piu' piccola, restringimento); il log ha la riga tecnica. All'avvio, da un `fonts.cfg` scritto a mano, resta solo il log.
 - **Verifica**: percorso predefinito 18 PNG su 18 identici al binario di partenza (con e senza `-truecolor`); opzioni avanzate: righe di OpenXcom identiche, cambia la barra di scorrimento; XcomEngine 1048 -> 1092, XcomSurface 158 -> 171; le altre suite come prima (XcomGeoscape 104, XcomUfopaedia 82, XcomTour 179, XcomBattleStates 203 + 4 ignorati, Xcom 248, XcomMod 130, GameHost 41). Dettaglio, limiti e catture in `Games\XcomEngine\CLAUDE.md` e `Games\XcomSurface\CLAUDE.md`.
 - **Leggibilita'** (2x e 3x, Tahoma e Consolas, russo, giapponese, coreano, cinese tradizionale, `.ttc`, battaglia a 3x e 4x, OpenGL a 2x e 3x): Tahoma molto meglio dell'originale, Consolas leggibile ma largo; elenco aggiornato dei punti dove il testo non entra in `Games\XcomSurface\CLAUDE.md`.
+
+## 11. Bordi lisci e movimento fluido (issue #207 e #208)
+
+Due righe in piu' in fondo alle opzioni avanzate (sezione `DELPHIDOOM`), entrambe **spente di default**: `smoothSprites`
+e `smoothMovement` di `options.cfg`. La lista piu' lunga cambia il pollice della barra di scorrimento di quella
+schermata; con le opzioni spente tutto il resto e' il disegno di prima. La logica di gioco (tic, numeri casuali,
+salvataggi) non le legge.
+
+**Smooth sprites (#207)**. Solo con "32-bit drawing", a scala intera 2x, 3x o 4x senza bande (alle altre scale non
+cambia nulla). La mappa del Battlescape dichiara il suo rettangolo al compositore (`IXcomSmoothLayers`, solo la parte
+libera dal pannello delle icone) e il compositore ingrandisce quei pixel con Scale2x, Scale3x o Scale2x due volte
+(`TXcomEdgeScaler`, `Games\XcomSurface`) sui colori del fotogramma, sfumature di fumo, fuoco e ombre comprese. Cio'
+che e' disegnato dopo la mappa (cursore, finestre, testi) resta col pixel piu' vicino e non entra nel calcolo. Non
+nascono colori nuovi: ogni pixel dello schermo e' uno dei pixel vicini. Pannello, testi, geoscape e basi non cambiano.
+Uno strato con una riga da ricomporre si ricompone tutto. xBRZ non c'e'.
+
+**Smooth unit movement (#208), fatto in parte**. Il passo di un'unita' (una fase ogni 30 ms di default, 2 pixel di
+gioco alla volta) si disegna con un passo di ritardo, percorrendo l'ultima fase nel tempo che dura
+(`TXcomWalkSmoother`, `Games\XcomBattlescape`): a 60 fotogrammi al secondo il movimento e' di un pixel di gioco alla
+volta. Non si indovina il passo successivo: un'unita' che si ferma o gira non va mai oltre la sua posizione. Vale
+anche senza "32-bit drawing"; la risoluzione resta quella del gioco (320x200), quindi il guadagno e' di un passaggio
+intermedio per fase, di piu' con velocita' di battaglia lente. **Non fatti**: la camera (lo scorrimento ai bordi e con
+i tasti va gia' a 15 ms; i salti di centratura restano salti), la rotazione del globo e il movimento dei velivoli
+sul Geoscape, i fotogrammi delle gambe (restano quelli delle fasi).
+
+**Da misurare e guardare** (non eseguito in questa sessione): PNG identici a opzioni spente a 8 e 32 bit
+(`Tools\Verifica\176\Run-XcomBattleScene.ps1`), millisecondi per fotogramma a coppie con `smoothSprites` acceso a 2x,
+3x e 4x (`-Measure`), l'aspetto a occhio e il cammino nella finestra vera.
