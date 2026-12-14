@@ -12,7 +12,7 @@ unit DelphiDoom.Speed.SkyTextures;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.GameData.Intf;
+  System.SysUtils, DelphiDoom.GameData.Intf, System.Classes;
 
 type
   /// <summary>The sky texture that was made for a circuit</summary>
@@ -31,6 +31,9 @@ type
   ///   (with the name added to PNAMES)
   /// </summary>
   TSpeedSkyTextures = class
+  strict private
+    class procedure WriteName(AStream: TStream; const AName: string); static;
+    class function SourceRow(ARow, AHeight: Integer): Integer; static;
   public
     /// <summary>
     ///   Adds the pictures, a new PNAMES (the old names first, then the new ones: the last lump with a name
@@ -47,7 +50,7 @@ type
 implementation
 
 uses
-  System.Classes, System.Math, System.Generics.Collections, DelphiDoom.Speed.MapInfoReader, DelphiDoom.Racing.Types;
+  System.Math, System.Generics.Collections, DelphiDoom.Speed.MapInfoReader, DelphiDoom.Racing.Types;
 
 const
   MAPDATA_LUMP = 'MAPDATA';
@@ -71,7 +74,7 @@ type
     Pixels: TBytes;
   end;
 
-procedure WriteName(AStream: TStream; const AName: string);
+class procedure TSpeedSkyTextures.WriteName(AStream: TStream; const AName: string);
 var
   LBytes: TBytes;
 begin
@@ -82,7 +85,7 @@ end;
 
 // The row of the clouds that a row of the sky shows: below the last one they are mirrored, so that
 // the sky goes on down to the horizon without a seam
-function SourceRow(ARow, AHeight: Integer): Integer;
+class function TSpeedSkyTextures.SourceRow(ARow, AHeight: Integer): Integer;
 begin
   if ARow < AHeight then
     Result := ARow
@@ -90,9 +93,17 @@ begin
     Result := Max(0, 2 * AHeight - 1 - ARow);
 end;
 
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TSpeedSkyTexturesLocalRoutines = class sealed
+  public
+    class function DecodePatch(const AWad: IGameWadComposer; const AName: string; ATransparent: Byte;
+      out APicture: TPicture): Boolean; static;
+  end;
+
 // The picture of a patch lump (a column made of posts), the holes as ATransparent
-function DecodePatch(const AWad: IGameWadComposer; const AName: string; ATransparent: Byte;
-  out APicture: TPicture): Boolean;
+class function TSpeedSkyTexturesLocalRoutines.DecodePatch(const AWad: IGameWadComposer; const AName: string;
+  ATransparent: Byte; out APicture: TPicture): Boolean;
 var
   LIndex, LColumn, LOffset, LRow, LCount, LPixel: Integer;
   LData: TBytes;
@@ -185,8 +196,8 @@ begin
           if (LLump < AWad.Count) and SameText(AWad.LumpNames[LLump], MAPDATA_LUMP) then
           begin
             LInfo := TSpeedMapInfoReader.Parse(TEncoding.ASCII.GetString(AWad.LumpData[LLump]));
-            if DecodePatch(AWad, LInfo.SkyTexture, ATransparent, LSky) and
-               DecodePatch(AWad, LInfo.MountainTexture, ATransparent, LMountain) and
+            if TSpeedSkyTexturesLocalRoutines.DecodePatch(AWad, LInfo.SkyTexture, ATransparent, LSky) and
+               TSpeedSkyTexturesLocalRoutines.DecodePatch(AWad, LInfo.MountainTexture, ATransparent, LMountain) and
                (LSky.Height <= SKY_HEIGHT) and (LMountain.Height <= SKY_HEIGHT) then
             begin
               // the clouds, mirrored below their last row down to the horizon, and the mountains at the bottom
