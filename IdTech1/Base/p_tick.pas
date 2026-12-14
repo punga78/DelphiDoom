@@ -329,7 +329,7 @@ begin
     exit;
 
   // pause if in menu and at least one tic has been run
-  if not TGameSession.NetGame and menuactive and
+  if not TGameSession.NetGame and TMenuRoutines.menuactive and
      not TGameSession.DemoPlayback and (TGameSession.Players[TGameSession.ConsolePlayer].viewz <> 1) then
     exit;
 

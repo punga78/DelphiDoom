@@ -319,13 +319,13 @@ begin
       end;
     end;
 
-    LW := hu_font[LC1].width;
+    LW := THudRoutines.hu_font[LC1].width;
     if LCx + LW > 320 then
       continue;
     if LCommahack then
-      V_DrawPatch(LCx, LCy - 4, SCN_TMP, hu_font[LC1], false)
+      V_DrawPatch(LCx, LCy - 4, SCN_TMP, THudRoutines.hu_font[LC1], false)
     else
-      V_DrawPatch(LCx, LCy, SCN_TMP, hu_font[LC1], false);
+      V_DrawPatch(LCx, LCy, SCN_TMP, THudRoutines.hu_font[LC1], false);
     LCx := LCx + LW;
   end;
 

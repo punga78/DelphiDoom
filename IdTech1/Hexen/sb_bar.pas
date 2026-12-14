@@ -43,15 +43,9 @@ const
 // Public Data
 
 var
-  DebugSound: boolean; // debug flag for displaying sound info
 
-  inventory: boolean;
   curpos: integer;
   inv_ptr: integer;
-  ArtifactFlash: integer;
-
-var
-  sbiconsactive: boolean = false;
 
 type
   /// <summary>
@@ -59,6 +53,12 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TStatusBarRoutines = class sealed
+  public
+    class var
+      DebugSound: boolean; // debug flag for displaying sound info
+      inventory: boolean;
+      ArtifactFlash: integer;
+      sbiconsactive: boolean;
   public
     //==============================================================================
     //
@@ -159,56 +159,60 @@ uses
 
 // Private Data
 
-var
-  HealthMarker: integer;
-  CPlayer: Pplayer_t;
-  playpalette: integer;
-
-  PatchH2BAR: Ppatch_t;
-  PatchH2TOP: Ppatch_t;
-  PatchLFEDGE: Ppatch_t;
-  PatchRTEDGE: Ppatch_t;
-  PatchARMCLEAR: Ppatch_t;
-  PatchARTICLEAR: Ppatch_t;
-  PatchMANACLEAR: Ppatch_t;
-  PatchKILLS: Ppatch_t;
-  PatchMANAVIAL1: Ppatch_t;
-  PatchMANAVIAL2: Ppatch_t;
-  PatchMANAVIALDIM1: Ppatch_t;
-  PatchMANAVIALDIM2: Ppatch_t;
-  PatchMANADIM1: Ppatch_t;
-  PatchMANADIM2: Ppatch_t;
-  PatchMANABRIGHT1: Ppatch_t;
-  PatchMANABRIGHT2: Ppatch_t;
-  PatchCHAIN: Ppatch_t;
-  PatchSTATBAR: Ppatch_t;
-  PatchKEYBAR: Ppatch_t;
-  PatchLIFEGEM: Ppatch_t;
-  PatchSELECTBOX: Ppatch_t;
-  PatchINumbers: array[0..9] of Ppatch_t;
-  PatchNEGATIVE: Ppatch_t;
-  PatchSmNumbers: array[0..9] of Ppatch_t;
-  PatchINVBAR: Ppatch_t;
-  PatchWEAPONSLOT: Ppatch_t;
-  PatchWEAPONFULL: Ppatch_t;
-  PatchPIECE1: Ppatch_t;
-  PatchPIECE2: Ppatch_t;
-  PatchPIECE3: Ppatch_t;
-  PatchINVLFGEM1: Ppatch_t;
-  PatchINVLFGEM2: Ppatch_t;
-  PatchINVRTGEM1: Ppatch_t;
-  PatchINVRTGEM2: Ppatch_t;
-
-  FontBNumBase: integer;
-  SpinFlylump: integer;
-  SpinMinotaurLump: integer;
-  SpinSpeedLump: integer;
-  SpinDefenseLump: integer;
-
-var
-  lmp_useartia: integer;
-  lmp_keyslot1: integer;
-  lmp_armslot1: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TStatusBarData = class sealed
+  public
+    class var
+      HealthMarker: integer;
+      CPlayer: Pplayer_t;
+      playpalette: integer;
+      PatchH2BAR: Ppatch_t;
+      PatchH2TOP: Ppatch_t;
+      PatchLFEDGE: Ppatch_t;
+      PatchRTEDGE: Ppatch_t;
+      PatchARMCLEAR: Ppatch_t;
+      PatchARTICLEAR: Ppatch_t;
+      PatchMANACLEAR: Ppatch_t;
+      PatchKILLS: Ppatch_t;
+      PatchMANAVIAL1: Ppatch_t;
+      PatchMANAVIAL2: Ppatch_t;
+      PatchMANAVIALDIM1: Ppatch_t;
+      PatchMANAVIALDIM2: Ppatch_t;
+      PatchMANADIM1: Ppatch_t;
+      PatchMANADIM2: Ppatch_t;
+      PatchMANABRIGHT1: Ppatch_t;
+      PatchMANABRIGHT2: Ppatch_t;
+      PatchCHAIN: Ppatch_t;
+      PatchSTATBAR: Ppatch_t;
+      PatchKEYBAR: Ppatch_t;
+      PatchLIFEGEM: Ppatch_t;
+      PatchSELECTBOX: Ppatch_t;
+      PatchINumbers: array[0..9] of Ppatch_t;
+      PatchNEGATIVE: Ppatch_t;
+      PatchSmNumbers: array[0..9] of Ppatch_t;
+      PatchINVBAR: Ppatch_t;
+      PatchWEAPONSLOT: Ppatch_t;
+      PatchWEAPONFULL: Ppatch_t;
+      PatchPIECE1: Ppatch_t;
+      PatchPIECE2: Ppatch_t;
+      PatchPIECE3: Ppatch_t;
+      PatchINVLFGEM1: Ppatch_t;
+      PatchINVLFGEM2: Ppatch_t;
+      PatchINVRTGEM1: Ppatch_t;
+      PatchINVRTGEM2: Ppatch_t;
+      FontBNumBase: integer;
+      SpinFlylump: integer;
+      SpinMinotaurLump: integer;
+      SpinSpeedLump: integer;
+      SpinDefenseLump: integer;
+      lmp_useartia: integer;
+      lmp_keyslot1: integer;
+      lmp_armslot1: integer;
+      sb_topoffset: integer;
+      hitCenterFrame: boolean;
+      sb_palette: integer;
+  end;
 
 type
   /// <summary>
@@ -258,7 +262,7 @@ type
 //==============================================================================
 class function TStatusBarLocalRoutines.SB_CmdCheckPlayerStatus: boolean;
 begin
-  if (CPlayer = nil) or (CPlayer.mo = nil) or (CPlayer.mo = nil) or
+  if (TStatusBarData.CPlayer = nil) or (TStatusBarData.CPlayer.mo = nil) or (TStatusBarData.CPlayer.mo = nil) or
      (TGameSession.GameState <> GS_LEVEL) or TGameSession.DemoPlayback or TGameSession.NetGame then
   begin
     printf('You can''t specify the command at this time.'#13#10);
@@ -278,25 +282,25 @@ begin
   if not SB_CmdCheckPlayerStatus then
     exit;
 
-  if CPlayer.playerstate <> PST_DEAD then
+  if TStatusBarData.CPlayer.playerstate <> PST_DEAD then
   begin
-    CPlayer.cheats := CPlayer.cheats xor CF_GODMODE;
-    if CPlayer.cheats and CF_GODMODE <> 0 then
+    TStatusBarData.CPlayer.cheats := TStatusBarData.CPlayer.cheats xor CF_GODMODE;
+    if TStatusBarData.CPlayer.cheats and CF_GODMODE <> 0 then
     begin
-      CPlayer.health := TInterRoutines.P_MaxPlayerHealth(CPlayer);
+      TStatusBarData.CPlayer.health := TInterRoutines.P_MaxPlayerHealth(TStatusBarData.CPlayer);
 
-      if CPlayer.mo <> nil then
-        CPlayer.mo.health := CPlayer.health;
+      if TStatusBarData.CPlayer.mo <> nil then
+        TStatusBarData.CPlayer.mo.health := TStatusBarData.CPlayer.health;
 
-      CPlayer._message := ShortString(TXT_CHEATGODON);
+      TStatusBarData.CPlayer._message := ShortString(TXT_CHEATGODON);
     end
     else
-      CPlayer._message := ShortString(TXT_CHEATGODOFF);
+      TStatusBarData.CPlayer._message := ShortString(TXT_CHEATGODOFF);
   end
   else
   begin
     C_ExecuteCmd('closeconsole');
-    CPlayer.playerstate := PST_REBORN;
+    TStatusBarData.CPlayer.playerstate := PST_REBORN;
   end;
 end;
 
@@ -310,10 +314,10 @@ begin
   if not SB_CmdCheckPlayerStatus then
     exit;
 
-  if CPlayer.mo.health >= 0 then
+  if TStatusBarData.CPlayer.mo.health >= 0 then
   begin
-    TInteractionRoutines.P_DamageMobj(CPlayer.mo, nil, CPlayer.mo, 10000);
-    TInterRoutines.P_SetMessage(CPlayer, TXT_CHEATIDDQD, true);
+    TInteractionRoutines.P_DamageMobj(TStatusBarData.CPlayer.mo, nil, TStatusBarData.CPlayer.mo, 10000);
+    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATIDDQD, true);
   end;
 end;
 
@@ -327,11 +331,11 @@ begin
   if not SB_CmdCheckPlayerStatus then
     exit;
 
-  CPlayer.cheats := CPlayer.cheats xor CF_LOWGRAVITY;
-  if CPlayer.cheats and CF_LOWGRAVITY <> 0 then
-    CPlayer._message := STSTR_LGON
+  TStatusBarData.CPlayer.cheats := TStatusBarData.CPlayer.cheats xor CF_LOWGRAVITY;
+  if TStatusBarData.CPlayer.cheats and CF_LOWGRAVITY <> 0 then
+    TStatusBarData.CPlayer._message := STSTR_LGON
   else
-    CPlayer._message := ShortString(STSTR_LGOFF);
+    TStatusBarData.CPlayer._message := ShortString(STSTR_LGOFF);
 end;
 
 //==============================================================================
@@ -347,15 +351,15 @@ begin
     exit;
 
   for i := 0 to Ord(NUMARMOR) - 1 do
-    CPlayer.armorpoints[i] := ArmorIncrement[Ord(CPlayer._class), i];
+    TStatusBarData.CPlayer.armorpoints[i] := ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i];
 
   for i := 0 to Ord(NUMWEAPONS) - 1 do
-    CPlayer.weaponowned[i] := true;
+    TStatusBarData.CPlayer.weaponowned[i] := true;
 
   for i := 0 to Ord(NUMMANA) - 1 do
-    CPlayer.mana[i] := MAX_MANA;
+    TStatusBarData.CPlayer.mana[i] := MAX_MANA;
 
-  CPlayer._message := ShortString(TXT_CHEATWEAPONS);
+  TStatusBarData.CPlayer._message := ShortString(TXT_CHEATWEAPONS);
 end;
 
 //==============================================================================
@@ -371,17 +375,17 @@ begin
     exit;
 
   for i := 0 to Ord(NUMARMOR) - 1 do
-    CPlayer.armorpoints[i] := ArmorIncrement[Ord(CPlayer._class), i];
+    TStatusBarData.CPlayer.armorpoints[i] := ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i];
 
   for i := 0 to Ord(NUMWEAPONS) - 1 do
-    CPlayer.weaponowned[i] := true;
+    TStatusBarData.CPlayer.weaponowned[i] := true;
 
   for i := 0 to Ord(NUMMANA) - 1 do
-    CPlayer.mana[i] := MAX_MANA;
+    TStatusBarData.CPlayer.mana[i] := MAX_MANA;
 
-  CPlayer.keys := 2047;
+  TStatusBarData.CPlayer.keys := 2047;
 
-  CPlayer._message := ShortString(TXT_CHEATWEAPONS);
+  TStatusBarData.CPlayer._message := ShortString(TXT_CHEATWEAPONS);
 end;
 
 //==============================================================================
@@ -394,8 +398,8 @@ begin
   if not SB_CmdCheckPlayerStatus then
     exit;
 
-  CPlayer.keys := 2047;
-  CPlayer._message := ShortString(TXT_CHEATKEYS);
+  TStatusBarData.CPlayer.keys := 2047;
+  TStatusBarData.CPlayer._message := ShortString(TXT_CHEATKEYS);
 end;
 
 //==============================================================================
@@ -408,7 +412,7 @@ begin
   if not SB_CmdCheckPlayerStatus then
     exit;
 
-  am_cheating := (am_cheating + 1) mod 3;
+  TAutomapRoutines.am_cheating := (TAutomapRoutines.am_cheating + 1) mod 3;
 end;
 
 //==============================================================================
@@ -421,12 +425,12 @@ begin
   if not SB_CmdCheckPlayerStatus then
     exit;
 
-  CPlayer.cheats := CPlayer.cheats xor CF_NOCLIP;
+  TStatusBarData.CPlayer.cheats := TStatusBarData.CPlayer.cheats xor CF_NOCLIP;
 
-  if CPlayer.cheats and CF_NOCLIP <> 0 then
-    CPlayer._message := STSTR_NCON
+  if TStatusBarData.CPlayer.cheats and CF_NOCLIP <> 0 then
+    TStatusBarData.CPlayer._message := STSTR_NCON
   else
-    CPlayer._message := ShortString(STSTR_NCOFF);
+    TStatusBarData.CPlayer._message := ShortString(STSTR_NCOFF);
 end;
 
 //==============================================================================
@@ -442,7 +446,7 @@ begin
     exit;
 
   count := THexenMonsterActions.P_Massacre;
-  CPlayer._message := ShortString(itoa(count) + ' ' + TXT_CHEATMASSACRE);
+  TStatusBarData.CPlayer._message := ShortString(itoa(count) + ' ' + TXT_CHEATMASSACRE);
 end;
 
 //==============================================================================
@@ -455,11 +459,11 @@ begin
   if not SB_CmdCheckPlayerStatus then
     exit;
 
-  CPlayer.health := TInterRoutines.P_MaxPlayerHealth(CPlayer);
-  if CPlayer.mo <> nil then
-    CPlayer.mo.health := CPlayer.health;
+  TStatusBarData.CPlayer.health := TInterRoutines.P_MaxPlayerHealth(TStatusBarData.CPlayer);
+  if TStatusBarData.CPlayer.mo <> nil then
+    TStatusBarData.CPlayer.mo.health := TStatusBarData.CPlayer.health;
 
-  TInterRoutines.P_SetMessage(CPlayer, TXT_CHEATHEALTH, false);
+  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATHEALTH, false);
 end;
 
 //==============================================================================
@@ -472,11 +476,11 @@ begin
   if not SB_CmdCheckPlayerStatus then
     exit;
 
-  if CPlayer.morphTics > 0 then
-    TUserRoutines.P_UndoPlayerMorph(CPlayer)
+  if TStatusBarData.CPlayer.morphTics > 0 then
+    TUserRoutines.P_UndoPlayerMorph(TStatusBarData.CPlayer)
   else
-     TInterRoutines.P_MorphPlayer(CPlayer);
-  TInterRoutines.P_SetMessage(CPlayer, TXT_CHEATPIG, true);
+     TInterRoutines.P_MorphPlayer(TStatusBarData.CPlayer);
+  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATPIG, true);
 end;
 
 //==============================================================================
@@ -493,7 +497,7 @@ begin
   if not SB_CmdCheckPlayerStatus then
     exit;
 
-  if CPlayer.morphTics > 0 then
+  if TStatusBarData.CPlayer.morphTics > 0 then
   begin // don't change class if the player is morphed
     exit;
   end;
@@ -510,17 +514,17 @@ begin
     _class := atoi(cl, -1);
     if (_class < 0) or (_class > 2) then
     begin
-      TInterRoutines.P_SetMessage(CPlayer, 'INVALID PLAYER CLASS: ' + parm, true);
+      TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, 'INVALID PLAYER CLASS: ' + parm, true);
       exit;
     end;
   end;
 
-  CPlayer._class := pclass_t(_class);
+  TStatusBarData.CPlayer._class := pclass_t(_class);
   for i := 0 to Ord(NUMARMOR) - 1 do
-    CPlayer.armorpoints[i] := 0;
+    TStatusBarData.CPlayer.armorpoints[i] := 0;
 
   TGameSession.PlayerClass[TGameSession.ConsolePlayer] := pclass_t(_class);
-  THexenWeaponActions.P_PostMorphWeapon(CPlayer, WP_FIRST);
+  THexenWeaponActions.P_PostMorphWeapon(TStatusBarData.CPlayer, WP_FIRST);
   TStatusBarRoutines.SB_SetClassData;
 end;
 
@@ -531,11 +535,11 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.SB_CmdCheatSoundFunc;
 begin
-  DebugSound := not DebugSound;
-  if DebugSound then
-    TInterRoutines.P_SetMessage(CPlayer, TXT_CHEATSOUNDON, true)
+  TStatusBarRoutines.DebugSound := not TStatusBarRoutines.DebugSound;
+  if TStatusBarRoutines.DebugSound then
+    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATSOUNDON, true)
   else
-    TInterRoutines.P_SetMessage(CPlayer, TXT_CHEATSOUNDOFF, true);
+    TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_CHEATSOUNDOFF, true);
 end;
 
 //==============================================================================
@@ -551,7 +555,7 @@ begin
     exit;
 
   for i := 0 to num - 1 do
-    TInterRoutines.P_GiveArtifact(CPlayer, arti, nil);
+    TInterRoutines.P_GiveArtifact(TStatusBarData.CPlayer, arti, nil);
 end;
 
 //==============================================================================
@@ -576,13 +580,13 @@ begin
     begin
       for i := Ord(arti_none) + 1 to arti_firstpuzzitem - 1 do
         SB_GiveArtifacts(artitype_t(i), p_maxartifacts);
-      TInterRoutines.P_SetMessage(CPlayer, TXT_ARTIALL);
+      TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIALL);
     end
     else if strlower(art) = 'puzzle' then
     begin
       for i := arti_firstpuzzitem to Ord(NUMARTIFACTS) - 1 do
         SB_GiveArtifacts(artitype_t(i), p_maxartifacts);
-      TInterRoutines.P_SetMessage(CPlayer, TXT_ARTIALLPUZZLE);
+      TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIALLPUZZLE);
     end
     else
     begin
@@ -667,7 +671,7 @@ begin
     howmany := 1;
 
   SB_GiveArtifacts(arti, howmany);
-  TInterRoutines.P_SetMessage(CPlayer, artifactMessages[Ord(arti)]);
+  TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, artifactMessages[Ord(arti)]);
 end;
 
 const
@@ -846,19 +850,19 @@ var
   _class: integer;
 begin
   _class := Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]); // original player _class (not pig)
-  PatchWEAPONSLOT := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpslot0') + _class, PU_STATIC);
-  PatchWEAPONFULL := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpfull0') + _class, PU_STATIC);
-  PatchPIECE1 := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpiecef1') + _class, PU_STATIC);
-  PatchPIECE2 := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpiecef2') + _class, PU_STATIC);
-  PatchPIECE3 := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpiecef3') + _class, PU_STATIC);
-  PatchCHAIN := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('chain') + _class, PU_STATIC);
+  TStatusBarData.PatchWEAPONSLOT := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpslot0') + _class, PU_STATIC);
+  TStatusBarData.PatchWEAPONFULL := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpfull0') + _class, PU_STATIC);
+  TStatusBarData.PatchPIECE1 := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpiecef1') + _class, PU_STATIC);
+  TStatusBarData.PatchPIECE2 := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpiecef2') + _class, PU_STATIC);
+  TStatusBarData.PatchPIECE3 := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpiecef3') + _class, PU_STATIC);
+  TStatusBarData.PatchCHAIN := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('chain') + _class, PU_STATIC);
   if not TGameSession.NetGame then
   begin // single player game uses red life gem (the second gem)
-    PatchLIFEGEM := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('lifegem') + MAXPLAYERS * _class + 1, PU_STATIC);
+    TStatusBarData.PatchLIFEGEM := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('lifegem') + MAXPLAYERS * _class + 1, PU_STATIC);
   end
   else
   begin
-    PatchLIFEGEM := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('lifegem') + MAXPLAYERS * _class + TGameSession.ConsolePlayer, PU_STATIC);
+    TStatusBarData.PatchLIFEGEM := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('lifegem') + MAXPLAYERS * _class + TGameSession.ConsolePlayer, PU_STATIC);
   end;
 end;
 
@@ -926,53 +930,53 @@ begin
   cheat_nra.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_nra_seq);
   cheat_nra.p := TEngineCheatRoutines.get_cheatseq_string(0);
 
-  PatchH2BAR := TWadRoutines.W_CacheLumpName('H2BAR', PU_STATIC);
-  PatchH2TOP := TWadRoutines.W_CacheLumpName('H2TOP', PU_STATIC);
-  PatchINVBAR := TWadRoutines.W_CacheLumpName('INVBAR', PU_STATIC);
-  PatchLFEDGE := TWadRoutines.W_CacheLumpName('LFEDGE', PU_STATIC);
-  PatchRTEDGE := TWadRoutines.W_CacheLumpName('RTEDGE', PU_STATIC);
-  PatchSTATBAR := TWadRoutines.W_CacheLumpName('STATBAR', PU_STATIC);
-  PatchKEYBAR := TWadRoutines.W_CacheLumpName('KEYBAR', PU_STATIC);
-  PatchSELECTBOX := TWadRoutines.W_CacheLumpName('SELECTBO', PU_STATIC);
-  PatchARTICLEAR := TWadRoutines.W_CacheLumpName('ARTICLS', PU_STATIC);
-  PatchARMCLEAR := TWadRoutines.W_CacheLumpName('ARMCLS', PU_STATIC);
-  PatchMANACLEAR := TWadRoutines.W_CacheLumpName('MANACLS', PU_STATIC);
-  PatchMANAVIAL1 := TWadRoutines.W_CacheLumpName('MANAVL1', PU_STATIC);
-  PatchMANAVIAL2 := TWadRoutines.W_CacheLumpName('MANAVL2', PU_STATIC);
-  PatchMANAVIALDIM1 := TWadRoutines.W_CacheLumpName('MANAVL1D', PU_STATIC);
-  PatchMANAVIALDIM2 := TWadRoutines.W_CacheLumpName('MANAVL2D', PU_STATIC);
-  PatchMANADIM1 := TWadRoutines.W_CacheLumpName('MANADIM1', PU_STATIC);
-  PatchMANADIM2 := TWadRoutines.W_CacheLumpName('MANADIM2', PU_STATIC);
-  PatchMANABRIGHT1 := TWadRoutines.W_CacheLumpName('MANABRT1', PU_STATIC);
-  PatchMANABRIGHT2 := TWadRoutines.W_CacheLumpName('MANABRT2', PU_STATIC);
-  PatchINVLFGEM1 := TWadRoutines.W_CacheLumpName('invgeml1', PU_STATIC);
-  PatchINVLFGEM2 := TWadRoutines.W_CacheLumpName('invgeml2', PU_STATIC);
-  PatchINVRTGEM1 := TWadRoutines.W_CacheLumpName('invgemr1', PU_STATIC);
-  PatchINVRTGEM2 := TWadRoutines.W_CacheLumpName('invgemr2', PU_STATIC);
+  TStatusBarData.PatchH2BAR := TWadRoutines.W_CacheLumpName('H2BAR', PU_STATIC);
+  TStatusBarData.PatchH2TOP := TWadRoutines.W_CacheLumpName('H2TOP', PU_STATIC);
+  TStatusBarData.PatchINVBAR := TWadRoutines.W_CacheLumpName('INVBAR', PU_STATIC);
+  TStatusBarData.PatchLFEDGE := TWadRoutines.W_CacheLumpName('LFEDGE', PU_STATIC);
+  TStatusBarData.PatchRTEDGE := TWadRoutines.W_CacheLumpName('RTEDGE', PU_STATIC);
+  TStatusBarData.PatchSTATBAR := TWadRoutines.W_CacheLumpName('STATBAR', PU_STATIC);
+  TStatusBarData.PatchKEYBAR := TWadRoutines.W_CacheLumpName('KEYBAR', PU_STATIC);
+  TStatusBarData.PatchSELECTBOX := TWadRoutines.W_CacheLumpName('SELECTBO', PU_STATIC);
+  TStatusBarData.PatchARTICLEAR := TWadRoutines.W_CacheLumpName('ARTICLS', PU_STATIC);
+  TStatusBarData.PatchARMCLEAR := TWadRoutines.W_CacheLumpName('ARMCLS', PU_STATIC);
+  TStatusBarData.PatchMANACLEAR := TWadRoutines.W_CacheLumpName('MANACLS', PU_STATIC);
+  TStatusBarData.PatchMANAVIAL1 := TWadRoutines.W_CacheLumpName('MANAVL1', PU_STATIC);
+  TStatusBarData.PatchMANAVIAL2 := TWadRoutines.W_CacheLumpName('MANAVL2', PU_STATIC);
+  TStatusBarData.PatchMANAVIALDIM1 := TWadRoutines.W_CacheLumpName('MANAVL1D', PU_STATIC);
+  TStatusBarData.PatchMANAVIALDIM2 := TWadRoutines.W_CacheLumpName('MANAVL2D', PU_STATIC);
+  TStatusBarData.PatchMANADIM1 := TWadRoutines.W_CacheLumpName('MANADIM1', PU_STATIC);
+  TStatusBarData.PatchMANADIM2 := TWadRoutines.W_CacheLumpName('MANADIM2', PU_STATIC);
+  TStatusBarData.PatchMANABRIGHT1 := TWadRoutines.W_CacheLumpName('MANABRT1', PU_STATIC);
+  TStatusBarData.PatchMANABRIGHT2 := TWadRoutines.W_CacheLumpName('MANABRT2', PU_STATIC);
+  TStatusBarData.PatchINVLFGEM1 := TWadRoutines.W_CacheLumpName('invgeml1', PU_STATIC);
+  TStatusBarData.PatchINVLFGEM2 := TWadRoutines.W_CacheLumpName('invgeml2', PU_STATIC);
+  TStatusBarData.PatchINVRTGEM1 := TWadRoutines.W_CacheLumpName('invgemr1', PU_STATIC);
+  TStatusBarData.PatchINVRTGEM2 := TWadRoutines.W_CacheLumpName('invgemr2', PU_STATIC);
 
   startLump := TWadRoutines.W_GetNumForName('IN0');
   for i := 0 TO 9 do
-    PatchINumbers[i] := TWadRoutines.W_CacheLumpNum(startLump + i, PU_STATIC);
+    TStatusBarData.PatchINumbers[i] := TWadRoutines.W_CacheLumpNum(startLump + i, PU_STATIC);
 
-  PatchNEGATIVE := TWadRoutines.W_CacheLumpName('NEGNUM', PU_STATIC);
-  FontBNumBase := TWadRoutines.W_GetNumForName('FONTB16');
+  TStatusBarData.PatchNEGATIVE := TWadRoutines.W_CacheLumpName('NEGNUM', PU_STATIC);
+  TStatusBarData.FontBNumBase := TWadRoutines.W_GetNumForName('FONTB16');
 
   startLump := TWadRoutines.W_GetNumForName('SMALLIN0');
   for i := 0 to 9 do
-    PatchSmNumbers[i] := TWadRoutines.W_CacheLumpNum(startLump + i, PU_STATIC);
+    TStatusBarData.PatchSmNumbers[i] := TWadRoutines.W_CacheLumpNum(startLump + i, PU_STATIC);
 
-  PlayPalette := TWadRoutines.W_GetNumForName('PLAYPAL');
-  SpinFlylump := TWadRoutines.W_GetNumForName('SPFLY0');
-  SpinMinotaurLump := TWadRoutines.W_GetNumForName('SPMINO0');
-  SpinSpeedLump := TWadRoutines.W_GetNumForName('SPBOOT0');
-  SpinDefenseLump := TWadRoutines.W_GetNumForName('SPSHLD0');
+  TStatusBarData.PlayPalette := TWadRoutines.W_GetNumForName('PLAYPAL');
+  TStatusBarData.SpinFlylump := TWadRoutines.W_GetNumForName('SPFLY0');
+  TStatusBarData.SpinMinotaurLump := TWadRoutines.W_GetNumForName('SPMINO0');
+  TStatusBarData.SpinSpeedLump := TWadRoutines.W_GetNumForName('SPBOOT0');
+  TStatusBarData.SpinDefenseLump := TWadRoutines.W_GetNumForName('SPSHLD0');
 
-  lmp_useartia := TWadRoutines.W_GetNumForName('useartia');
-  lmp_keyslot1 := TWadRoutines.W_GetNumForName('keyslot1');
-  lmp_armslot1 := TWadRoutines.W_GetNumForName('armslot1');
+  TStatusBarData.lmp_useartia := TWadRoutines.W_GetNumForName('useartia');
+  TStatusBarData.lmp_keyslot1 := TWadRoutines.W_GetNumForName('keyslot1');
+  TStatusBarData.lmp_armslot1 := TWadRoutines.W_GetNumForName('armslot1');
 
   if TGameSession.DeathMatch <> 0 then
-    PatchKILLS := TWadRoutines.W_CacheLumpName('KILLS', PU_STATIC);
+    TStatusBarData.PatchKILLS := TWadRoutines.W_CacheLumpName('KILLS', PU_STATIC);
 
   SB_SetClassData;
 
@@ -1009,28 +1013,25 @@ begin
   if curHealth < 0 then
     curHealth := 0;
 
-  if curHealth < HealthMarker then
+  if curHealth < TStatusBarData.HealthMarker then
   begin
-    delta := (HealthMarker - curHealth) div 4;
+    delta := (TStatusBarData.HealthMarker - curHealth) div 4;
     if delta < 1 then
       delta := 1
     else if delta > 8 then
       delta := 8;
-    HealthMarker := HealthMarker - delta;
+    TStatusBarData.HealthMarker := TStatusBarData.HealthMarker - delta;
   end
-  else if curHealth > HealthMarker then
+  else if curHealth > TStatusBarData.HealthMarker then
   begin
-    delta := (curHealth - HealthMarker) div 4;
+    delta := (curHealth - TStatusBarData.HealthMarker) div 4;
     if delta < 1 then
       delta := 1
     else if delta > 8 then
       delta := 8;
-    HealthMarker := HealthMarker + delta;
+    TStatusBarData.HealthMarker := TStatusBarData.HealthMarker + delta;
   end;
 end;
-
-var
-  sb_topoffset: integer = 0;
 
 //==============================================================================
 //
@@ -1042,10 +1043,10 @@ var
   toffs: integer;
 begin
   toffs := y - patch.topoffset;
-  if toffs < sb_topoffset then
-    sb_topoffset := toffs;
-  if sb_topoffset < 0 then
-    sb_topoffset := 0;
+  if toffs < TStatusBarData.sb_topoffset then
+    TStatusBarData.sb_topoffset := toffs;
+  if TStatusBarData.sb_topoffset < 0 then
+    TStatusBarData.sb_topoffset := 0;
 
   V_DrawPatch(x, y, SCN_SB, patch, false);
 end;
@@ -1063,11 +1064,11 @@ begin
   patch := TWadRoutines.W_CacheLumpName(patchname, PU_STATIC);
 
   toffs := y + patch.topoffset;
-  if toffs < sb_topoffset then
-    sb_topoffset := toffs;
+  if toffs < TStatusBarData.sb_topoffset then
+    TStatusBarData.sb_topoffset := toffs;
 
-  if y < sb_topoffset then
-    sb_topoffset := y;
+  if y < TStatusBarData.sb_topoffset then
+    TStatusBarData.sb_topoffset := y;
 
   V_DrawPatch(x, y, SCN_SB, patch, false);
 
@@ -1094,32 +1095,32 @@ begin
       val := 99;
     if val > 9 then
     begin
-      patch := PatchINumbers[val div 10];
+      patch := TStatusBarData.PatchINumbers[val div 10];
       SB_DrawPatch(x + 8, y, patch);
-      SB_DrawPatch(x, y, PatchNEGATIVE);
+      SB_DrawPatch(x, y, TStatusBarData.PatchNEGATIVE);
     end
     else
     begin
-      SB_DrawPatch(x + 8, y, PatchNEGATIVE);
+      SB_DrawPatch(x + 8, y, TStatusBarData.PatchNEGATIVE);
     end;
     val := val mod 10;
-    patch := PatchINumbers[val];
+    patch := TStatusBarData.PatchINumbers[val];
     SB_DrawPatch(x + 16, y, patch);
     exit;
   end;
   if val > 99 then
   begin
-    patch := PatchINumbers[val div 100];
+    patch := TStatusBarData.PatchINumbers[val div 100];
     SB_DrawPatch(x, y, patch);
   end;
   val := val mod 100;
   if (val > 9) or (oldval > 99) then
   begin
-    patch := PatchINumbers[val div 10];
+    patch := TStatusBarData.PatchINumbers[val div 10];
     SB_DrawPatch(x + 8, y, patch);
   end;
   val := val mod 10;
-  patch := PatchINumbers[val];
+  patch := TStatusBarData.PatchINumbers[val];
   SB_DrawPatch(x + 16, y, patch);
 end;
 
@@ -1173,19 +1174,19 @@ begin
     val := 0;
   if val > 99 then
   begin
-    patch := TWadRoutines.W_CacheLumpNum(FontBNumBase + val div 100, PU_CACHE);
+    patch := TWadRoutines.W_CacheLumpNum(TStatusBarData.FontBNumBase + val div 100, PU_CACHE);
     SB_DrawPatch(xpos + 6 - patch.width div 2, y, patch); // V_DrawShadowedPatch
   end;
   val := val mod 100;
   xpos := xpos + 12;
   if (val > 9) or (oldval > 99) then
   begin
-    patch := TWadRoutines.W_CacheLumpNum(FontBNumBase + val div 10, PU_CACHE);
+    patch := TWadRoutines.W_CacheLumpNum(TStatusBarData.FontBNumBase + val div 10, PU_CACHE);
     SB_DrawPatch(xpos + 6 - patch.width div 2, y, patch); // V_DrawShadowedPatch
   end;
   val := val mod 10;
   xpos := xpos + 12;
-  patch := TWadRoutines.W_CacheLumpNum(FontBNumBase + val, PU_CACHE);
+  patch := TWadRoutines.W_CacheLumpNum(TStatusBarData.FontBNumBase + val, PU_CACHE);
   SB_DrawPatch(xpos + 6 - patch.width div 2, y, patch); // V_DrawShadowedPatch
 end;
 
@@ -1208,18 +1209,18 @@ begin
 
   if val > 99 then
   begin
-    patch := PatchSmNumbers[val div 100];
+    patch := TStatusBarData.PatchSmNumbers[val div 100];
     SB_DrawPatch(x, y, patch);
-    patch := PatchSmNumbers[(val mod 100) div 10];
+    patch := TStatusBarData.PatchSmNumbers[(val mod 100) div 10];
     SB_DrawPatch(x + 4, y, patch);
   end
   else if val > 9 then
   begin
-    patch := PatchSmNumbers[val div 10];
+    patch := TStatusBarData.PatchSmNumbers[val div 10];
     SB_DrawPatch(x + 4, y, patch);
   end;
   val := val mod 10;
-  patch := PatchSmNumbers[val];
+  patch := TStatusBarData.PatchSmNumbers[val];
   SB_DrawPatch(x + 8, y, patch);
 end;
 
@@ -1276,10 +1277,10 @@ begin
       continue;
     end;
 
-    w := hu_font[c].width;
+    w := THudRoutines.hu_font[c].width;
     if (cx + w) > 320 then
       break;
-    SB_DrawPatch(cx, cy, hu_font[c]);
+    SB_DrawPatch(cx, cy, THudRoutines.hu_font[c]);
     cx := cx + w;
   end;
 end;
@@ -1401,9 +1402,6 @@ const
 // SB_DrawAnimatedIcons
 //
 
-var
-  hitCenterFrame: boolean = false;
-
 //==============================================================================
 //
 // SB_DrawAnimatedIcons
@@ -1413,76 +1411,76 @@ class procedure TStatusBarLocalRoutines.SB_DrawAnimatedIcons;
 var
   frame: integer;
 begin
-  sbiconsactive := false;
+  TStatusBarRoutines.sbiconsactive := false;
   // Wings of wrath
-  if CPlayer.powers[Ord(pw_flight)] > 0 then
+  if TStatusBarData.CPlayer.powers[Ord(pw_flight)] > 0 then
   begin
-    if (CPlayer.powers[Ord(pw_flight)] > BLINKTHRESHOLD) or
-       (CPlayer.powers[Ord(pw_flight)] and 16 = 0) then
+    if (TStatusBarData.CPlayer.powers[Ord(pw_flight)] > BLINKTHRESHOLD) or
+       (TStatusBarData.CPlayer.powers[Ord(pw_flight)] and 16 = 0) then
     begin
       frame := (TTickState.LevelTime div 3) and 15;
-      if CPlayer.mo.flags2 and MF2_FLY <> 0 then
+      if TStatusBarData.CPlayer.mo.flags2 and MF2_FLY <> 0 then
       begin
-        if hitCenterFrame and (frame <> 15) and (frame <> 0) then
+        if TStatusBarData.hitCenterFrame and (frame <> 15) and (frame <> 0) then
         begin
-          SB_DrawPatch(20, 19, TWadRoutines.W_CacheLumpNum(SpinFlylump + 15, PU_CACHE));
-          sbiconsactive := true;
+          SB_DrawPatch(20, 19, TWadRoutines.W_CacheLumpNum(TStatusBarData.SpinFlylump + 15, PU_CACHE));
+          TStatusBarRoutines.sbiconsactive := true;
         end
         else
         begin
-          SB_DrawPatch(20, 19, TWadRoutines.W_CacheLumpNum(SpinFlylump + frame, PU_CACHE));
-          sbiconsactive := true;
-          hitCenterFrame := false;
+          SB_DrawPatch(20, 19, TWadRoutines.W_CacheLumpNum(TStatusBarData.SpinFlylump + frame, PU_CACHE));
+          TStatusBarRoutines.sbiconsactive := true;
+          TStatusBarData.hitCenterFrame := false;
         end;
       end
       else
       begin
-        if not hitCenterFrame and (frame <> 15) and (frame <> 0) then
+        if not TStatusBarData.hitCenterFrame and (frame <> 15) and (frame <> 0) then
         begin
-          SB_DrawPatch(20, 19, TWadRoutines.W_CacheLumpNum(SpinFlylump + frame, PU_CACHE));
-          sbiconsactive := true;
-          hitCenterFrame := false;
+          SB_DrawPatch(20, 19, TWadRoutines.W_CacheLumpNum(TStatusBarData.SpinFlylump + frame, PU_CACHE));
+          TStatusBarRoutines.sbiconsactive := true;
+          TStatusBarData.hitCenterFrame := false;
         end
         else
         begin
-          SB_DrawPatch(20, 19, TWadRoutines.W_CacheLumpNum(SpinFlylump + 15, PU_CACHE));
-          sbiconsactive := true;
-          hitCenterFrame := true;
+          SB_DrawPatch(20, 19, TWadRoutines.W_CacheLumpNum(TStatusBarData.SpinFlylump + 15, PU_CACHE));
+          TStatusBarRoutines.sbiconsactive := true;
+          TStatusBarData.hitCenterFrame := true;
         end;
       end;
     end;
   end;
 
   // Speed Boots
-  if CPlayer.powers[Ord(pw_speed)] > 0 then
+  if TStatusBarData.CPlayer.powers[Ord(pw_speed)] > 0 then
   begin
-    if (CPlayer.powers[Ord(pw_speed)] > BLINKTHRESHOLD) or (CPlayer.powers[Ord(pw_speed)] and 16 = 0) then
+    if (TStatusBarData.CPlayer.powers[Ord(pw_speed)] > BLINKTHRESHOLD) or (TStatusBarData.CPlayer.powers[Ord(pw_speed)] and 16 = 0) then
     begin
       frame := (TTickState.LevelTime div 3) and 15;
-      SB_DrawPatch(60, 19, TWadRoutines.W_CacheLumpNum(SpinSpeedLump + frame, PU_CACHE));
-      sbiconsactive := true;
+      SB_DrawPatch(60, 19, TWadRoutines.W_CacheLumpNum(TStatusBarData.SpinSpeedLump + frame, PU_CACHE));
+      TStatusBarRoutines.sbiconsactive := true;
     end;
   end;
 
   // Defensive power
-  if CPlayer.powers[Ord(pw_invulnerability)] > 0 then
+  if TStatusBarData.CPlayer.powers[Ord(pw_invulnerability)] > 0 then
   begin
-    if (CPlayer.powers[Ord(pw_invulnerability)] > BLINKTHRESHOLD) or (CPlayer.powers[Ord(pw_invulnerability)] and 16 = 0) then
+    if (TStatusBarData.CPlayer.powers[Ord(pw_invulnerability)] > BLINKTHRESHOLD) or (TStatusBarData.CPlayer.powers[Ord(pw_invulnerability)] and 16 = 0) then
     begin
       frame := (TTickState.LevelTime div 3) and 15;
-      SB_DrawPatch(260, 19, TWadRoutines.W_CacheLumpNum(SpinDefenseLump + frame, PU_CACHE));
-      sbiconsactive := true;
+      SB_DrawPatch(260, 19, TWadRoutines.W_CacheLumpNum(TStatusBarData.SpinDefenseLump + frame, PU_CACHE));
+      TStatusBarRoutines.sbiconsactive := true;
     end;
   end;
 
   // Minotaur Active
-  if CPlayer.powers[Ord(pw_minotaur)] > 0 then
+  if TStatusBarData.CPlayer.powers[Ord(pw_minotaur)] > 0 then
   begin
-    if (CPlayer.powers[Ord(pw_minotaur)] > BLINKTHRESHOLD) or (CPlayer.powers[Ord(pw_minotaur)] and 16 = 0) then
+    if (TStatusBarData.CPlayer.powers[Ord(pw_minotaur)] > BLINKTHRESHOLD) or (TStatusBarData.CPlayer.powers[Ord(pw_minotaur)] and 16 = 0) then
     begin
       frame := (TTickState.LevelTime div 3) and 15;
-      SB_DrawPatch(300, 19, TWadRoutines.W_CacheLumpNum(SpinMinotaurLump + frame, PU_CACHE));
-      sbiconsactive := true;
+      SB_DrawPatch(300, 19, TWadRoutines.W_CacheLumpNum(TStatusBarData.SpinMinotaurLump + frame, PU_CACHE));
+      TStatusBarRoutines.sbiconsactive := true;
     end;
   end;
 end;
@@ -1495,7 +1493,6 @@ end;
 //
 
 var
-  sb_palette: integer = 0;
   sb_gamma: integer = -1;
 
 //==============================================================================
@@ -1510,40 +1507,40 @@ var
 begin
   if forceChange then
   begin
-    sb_palette := -1;
+    TStatusBarData.sb_palette := -1;
   end;
 
   if TGameSession.GameState = GS_LEVEL then
   begin
-    CPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
-    if CPlayer.poisoncount > 0 then
+    TStatusBarData.CPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
+    if TStatusBarData.CPlayer.poisoncount > 0 then
     begin
-      palette := TDelphiRoutines._SHR3(CPlayer.poisoncount + 7);
+      palette := TDelphiRoutines._SHR3(TStatusBarData.CPlayer.poisoncount + 7);
       if palette >= NUMPOISONPALS then
       begin
         palette := NUMPOISONPALS - 1;
       end;
       palette := palette + STARTPOISONPALS;
     end
-    else if CPlayer.damagecount > 0 then
+    else if TStatusBarData.CPlayer.damagecount > 0 then
     begin
-      palette := TDelphiRoutines._SHR3(CPlayer.damagecount + 7);
+      palette := TDelphiRoutines._SHR3(TStatusBarData.CPlayer.damagecount + 7);
       if palette >= NUMREDPALS then
       begin
         palette := NUMREDPALS - 1;
       end;
       palette := palette + STARTREDPALS;
     end
-    else if CPlayer.bonuscount > 0 then
+    else if TStatusBarData.CPlayer.bonuscount > 0 then
     begin
-      palette := TDelphiRoutines._SHR3(CPlayer.bonuscount + 7);
+      palette := TDelphiRoutines._SHR3(TStatusBarData.CPlayer.bonuscount + 7);
       if palette >= NUMBONUSPALS then
       begin
         palette := NUMBONUSPALS - 1;
       end;
       palette := palette + STARTBONUSPALS;
     end
-    else if CPlayer.mo.flags2 and MF2_ICEDAMAGE <> 0 then
+    else if TStatusBarData.CPlayer.mo.flags2 and MF2_ICEDAMAGE <> 0 then
     begin // Frozen player
       palette := STARTICEPAL;
     end
@@ -1556,9 +1553,9 @@ begin
   begin
     palette := 0;
   end;
-  if (palette <> sb_palette) or (usegamma <> sb_gamma) then
+  if (palette <> TStatusBarData.sb_palette) or (usegamma <> sb_gamma) then
   begin
-    sb_palette := palette;
+    TStatusBarData.sb_palette := palette;
     sb_gamma := usegamma;
 {$IFDEF OPENGL}
     TGlRenderRoutines.gld_SetPalette(palette);
@@ -1581,17 +1578,17 @@ class procedure TStatusBarLocalRoutines.SB_DrawCommonBar;
 var
   healthPos: integer;
 begin
-  SB_DrawPatch(0, 134, PatchH2TOP);
+  SB_DrawPatch(0, 134, TStatusBarData.PatchH2TOP);
 
-  healthPos := HealthMarker;
+  healthPos := TStatusBarData.HealthMarker;
   if healthPos < 0 then
     healthPos := 0
   else if healthPos > 100 then
     healthPos := 100;
-  SB_DrawPatch(28 + (((healthPos * 196) div 100) mod 9), 193, PatchCHAIN);
-  SB_DrawPatch(7 + ((healthPos * 11) div 5), 193, PatchLIFEGEM);
-  SB_DrawPatch(0, 193, PatchLFEDGE);
-  SB_DrawPatch(277, 193, PatchRTEDGE);
+  SB_DrawPatch(28 + (((healthPos * 196) div 100) mod 9), 193, TStatusBarData.PatchCHAIN);
+  SB_DrawPatch(7 + ((healthPos * 11) div 5), 193, TStatusBarData.PatchLIFEGEM);
+  SB_DrawPatch(0, 193, TStatusBarData.PatchLFEDGE);
+  SB_DrawPatch(277, 193, TStatusBarData.PatchRTEDGE);
 end;
 
 //
@@ -1613,25 +1610,25 @@ const
 //==============================================================================
 class procedure TStatusBarLocalRoutines.SB_DrawWeaponPieces;
 begin
-  if CPlayer.pieces = 7 then
+  if TStatusBarData.CPlayer.pieces = 7 then
   begin
-    SB_DrawPatch(190, 162, PatchWEAPONFULL);
+    SB_DrawPatch(190, 162, TStatusBarData.PatchWEAPONFULL);
     exit;
   end;
 
-  SB_DrawPatch(190, 162, PatchWEAPONSLOT);
+  SB_DrawPatch(190, 162, TStatusBarData.PatchWEAPONSLOT);
 
-  if CPlayer.pieces and WPIECE1 <> 0 then
+  if TStatusBarData.CPlayer.pieces and WPIECE1 <> 0 then
   begin
-    SB_DrawPatch(PieceX[Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]), 0], 162, PatchPIECE1);
+    SB_DrawPatch(PieceX[Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]), 0], 162, TStatusBarData.PatchPIECE1);
   end;
-  if CPlayer.pieces and WPIECE2 <> 0 then
+  if TStatusBarData.CPlayer.pieces and WPIECE2 <> 0 then
   begin
-    SB_DrawPatch(PieceX[Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]), 1], 162, PatchPIECE2);
+    SB_DrawPatch(PieceX[Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]), 1], 162, TStatusBarData.PatchPIECE2);
   end;
-  if CPlayer.pieces and WPIECE3 <> 0 then
+  if TStatusBarData.CPlayer.pieces and WPIECE3 <> 0 then
   begin
-    SB_DrawPatch(PieceX[Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]), 2], 162, PatchPIECE3);
+    SB_DrawPatch(PieceX[Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]), 2], 162, TStatusBarData.PatchPIECE3);
   end;
 end;
 
@@ -1648,21 +1645,21 @@ var
   manaVialPatch1, manaVialPatch2: Ppatch_t;
 begin
   // Ready artifact
-  if ArtifactFlash > 0 then
+  if TStatusBarRoutines.ArtifactFlash > 0 then
   begin
-    SB_DrawPatch(144, 160, PatchARTICLEAR);
-    SB_DrawPatch(148, 164, TWadRoutines.W_CacheLumpNum(lmp_useartia + ArtifactFlash - 1, PU_CACHE));
-    dec(ArtifactFlash);
+    SB_DrawPatch(144, 160, TStatusBarData.PatchARTICLEAR);
+    SB_DrawPatch(148, 164, TWadRoutines.W_CacheLumpNum(TStatusBarData.lmp_useartia + TStatusBarRoutines.ArtifactFlash - 1, PU_CACHE));
+    dec(TStatusBarRoutines.ArtifactFlash);
   end
   else
   begin
-    SB_DrawPatch(144, 160, PatchARTICLEAR);
-    if Ord(CPlayer.readyArtifact) > 0 then
+    SB_DrawPatch(144, 160, TStatusBarData.PatchARTICLEAR);
+    if Ord(TStatusBarData.CPlayer.readyArtifact) > 0 then
     begin
-      SB_DrawPatch(143, 163, TWadRoutines.W_CacheLumpName(patcharti[Ord(CPlayer.readyArtifact)], PU_CACHE));
-      if CPlayer.inventory[inv_ptr].count > 1 then
+      SB_DrawPatch(143, 163, TWadRoutines.W_CacheLumpName(patcharti[Ord(TStatusBarData.CPlayer.readyArtifact)], PU_CACHE));
+      if TStatusBarData.CPlayer.inventory[inv_ptr].count > 1 then
       begin
-        SB_DrSmallNumber(CPlayer.inventory[inv_ptr].count, 162, 184);
+        SB_DrSmallNumber(TStatusBarData.CPlayer.inventory[inv_ptr].count, 162, 184);
       end;
     end;
   end;
@@ -1673,19 +1670,19 @@ begin
     temp := 0;
     for i := 0 to MAXPLAYERS - 1 do
     begin
-      temp := temp + CPlayer.frags[i];
+      temp := temp + TStatusBarData.CPlayer.frags[i];
     end;
-    SB_DrawPatch(38, 162, PatchKILLS);
+    SB_DrawPatch(38, 162, TStatusBarData.PatchKILLS);
     SB_DrINumber(temp, 40, 176);
   end
   else
   begin
-    temp := HealthMarker;
+    temp := TStatusBarData.HealthMarker;
     if temp < 0 then
       temp := 0
     else if temp > 100 then
       temp := 100;
-    SB_DrawPatch(41, 178, PatchARMCLEAR);
+    SB_DrawPatch(41, 178, TStatusBarData.PatchARMCLEAR);
     if temp >= 25 then
       SB_DrINumber(temp, 40, 176)
     else
@@ -1693,79 +1690,79 @@ begin
   end;
 
   // Mana
-  temp := CPlayer.mana[0];
-  SB_DrawPatch(77, 178, PatchMANACLEAR);
+  temp := TStatusBarData.CPlayer.mana[0];
+  SB_DrawPatch(77, 178, TStatusBarData.PatchMANACLEAR);
   SB_DrSmallNumber(temp, 79, 181);
   if temp = 0 then // Draw Dim Mana icon
-    manaPatch1 := PatchMANADIM1
+    manaPatch1 := TStatusBarData.PatchMANADIM1
   else
-    manaPatch1 := PatchMANABRIGHT1;
+    manaPatch1 := TStatusBarData.PatchMANABRIGHT1;
 
-  temp := CPlayer.mana[1];
-  SB_DrawPatch(109, 178, PatchMANACLEAR);
+  temp := TStatusBarData.CPlayer.mana[1];
+  SB_DrawPatch(109, 178, TStatusBarData.PatchMANACLEAR);
   SB_DrSmallNumber(temp, 111, 181);
   manaVialPatch1 := Ppatch_t(1); // force a vial update
   if temp = 0 then
   begin // Draw Dim Mana icon
-    manaPatch2 := PatchMANADIM2;
+    manaPatch2 := TStatusBarData.PatchMANADIM2;
   end
   else
   begin
-    manaPatch2 := PatchMANABRIGHT2;
+    manaPatch2 := TStatusBarData.PatchMANABRIGHT2;
   end;
   if (manaPatch1 <> nil) or (manaPatch2 <> nil) or (manaVialPatch1 <> nil) then
   begin // Update mana graphics based upon mana count/weapon type
-    if CPlayer.readyweapon = WP_FIRST then
+    if TStatusBarData.CPlayer.readyweapon = WP_FIRST then
     begin
-      manaPatch1 := PatchMANADIM1;
-      manaPatch2 := PatchMANADIM2;
-      manaVialPatch1 := PatchMANAVIALDIM1;
-      manaVialPatch2 := PatchMANAVIALDIM2;
+      manaPatch1 := TStatusBarData.PatchMANADIM1;
+      manaPatch2 := TStatusBarData.PatchMANADIM2;
+      manaVialPatch1 := TStatusBarData.PatchMANAVIALDIM1;
+      manaVialPatch2 := TStatusBarData.PatchMANAVIALDIM2;
     end
-    else if CPlayer.readyweapon = WP_SECOND then
+    else if TStatusBarData.CPlayer.readyweapon = WP_SECOND then
     begin
       if manaPatch1 = nil then
       begin
-        manaPatch1 := PatchMANABRIGHT1;
+        manaPatch1 := TStatusBarData.PatchMANABRIGHT1;
       end;
-      manaVialPatch1 := PatchMANAVIAL1;
-      manaPatch2 := PatchMANADIM2;
-      manaVialPatch2 := PatchMANAVIALDIM2;
+      manaVialPatch1 := TStatusBarData.PatchMANAVIAL1;
+      manaPatch2 := TStatusBarData.PatchMANADIM2;
+      manaVialPatch2 := TStatusBarData.PatchMANAVIALDIM2;
     end
-    else if CPlayer.readyweapon = WP_THIRD then
+    else if TStatusBarData.CPlayer.readyweapon = WP_THIRD then
     begin
-      manaPatch1 := PatchMANADIM1;
-      manaVialPatch1 := PatchMANAVIALDIM1;
+      manaPatch1 := TStatusBarData.PatchMANADIM1;
+      manaVialPatch1 := TStatusBarData.PatchMANAVIALDIM1;
       if manaPatch2 = nil then
       begin
-        manaPatch2 := PatchMANABRIGHT2;
+        manaPatch2 := TStatusBarData.PatchMANABRIGHT2;
       end;
-      manaVialPatch2 := PatchMANAVIAL2;
+      manaVialPatch2 := TStatusBarData.PatchMANAVIAL2;
     end
     else
     begin
-      manaVialPatch1 := PatchMANAVIAL1;
-      manaVialPatch2 := PatchMANAVIAL2;
+      manaVialPatch1 := TStatusBarData.PatchMANAVIAL1;
+      manaVialPatch2 := TStatusBarData.PatchMANAVIAL2;
       if manaPatch1 = nil then
       begin
-        manaPatch1 := PatchMANABRIGHT1;
+        manaPatch1 := TStatusBarData.PatchMANABRIGHT1;
       end;
       if manaPatch2 = nil then
       begin
-        manaPatch2 := PatchMANABRIGHT2;
+        manaPatch2 := TStatusBarData.PatchMANABRIGHT2;
       end;
     end;
     SB_DrawPatch(77, 164, manaPatch1);
     SB_DrawPatch(110, 164, manaPatch2);
     SB_DrawPatch(94, 164, manaVialPatch1);
-    for i := 165 to 186 - (22 * CPlayer.mana[0]) div MAX_MANA do
+    for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[0]) div MAX_MANA do
     begin
       screens[SCN_SB, i * 320 + 95] := aprox_black;
       screens[SCN_SB, i * 320 + 96] := aprox_black;
       screens[SCN_SB, i * 320 + 97] := aprox_black;
     end;
     SB_DrawPatch(102, 164, manaVialPatch2);
-    for i := 165 to 186 - (22 * CPlayer.mana[1]) div MAX_MANA do
+    for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[1]) div MAX_MANA do
     begin
       screens[SCN_SB, i * 320 + 103] := aprox_black;
       screens[SCN_SB, i * 320 + 104] := aprox_black;
@@ -1773,12 +1770,12 @@ begin
     end;
   end;
   // Armor
-  temp := AutoArmorSave[Ord(CPlayer._class)] +
-          CPlayer.armorpoints[Ord(ARMOR_ARMOR)] +
-          CPlayer.armorpoints[Ord(ARMOR_SHIELD)] +
-          CPlayer.armorpoints[Ord(ARMOR_HELMET)] +
-          CPlayer.armorpoints[Ord(ARMOR_AMULET)];
-  SB_DrawPatch(255, 178, PatchARMCLEAR);
+  temp := AutoArmorSave[Ord(TStatusBarData.CPlayer._class)] +
+          TStatusBarData.CPlayer.armorpoints[Ord(ARMOR_ARMOR)] +
+          TStatusBarData.CPlayer.armorpoints[Ord(ARMOR_SHIELD)] +
+          TStatusBarData.CPlayer.armorpoints[Ord(ARMOR_HELMET)] +
+          TStatusBarData.CPlayer.armorpoints[Ord(ARMOR_AMULET)];
+  SB_DrawPatch(255, 178, TStatusBarData.PatchARMCLEAR);
   SB_DrINumber(TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedDiv(temp, 5 * FRACUNIT)), 250, 176);
   // Weapon Pieces
   SB_DrawWeaponPieces;
@@ -1795,32 +1792,32 @@ var
   x: integer;
 begin
   x := inv_ptr - curpos;
-  SB_DrawPatch(38, 162, PatchINVBAR);
+  SB_DrawPatch(38, 162, TStatusBarData.PatchINVBAR);
   for i := 0 to 6 do
   begin
-    if (CPlayer.inventorySlotNum > x + i) and (CPlayer.inventory[x + i]._type <> Ord(arti_none)) then
+    if (TStatusBarData.CPlayer.inventorySlotNum > x + i) and (TStatusBarData.CPlayer.inventory[x + i]._type <> Ord(arti_none)) then
     begin
-      SB_DrawPatch(50 + i * 31, 163, patcharti[CPlayer.inventory[x + i]._type]);
-      if CPlayer.inventory[x + i].count > 1 then
+      SB_DrawPatch(50 + i * 31, 163, patcharti[TStatusBarData.CPlayer.inventory[x + i]._type]);
+      if TStatusBarData.CPlayer.inventory[x + i].count > 1 then
       begin
-        SB_DrSmallNumber(CPlayer.inventory[x + i].count, 68 + i * 31, 185);
+        SB_DrSmallNumber(TStatusBarData.CPlayer.inventory[x + i].count, 68 + i * 31, 185);
       end;
     end;
   end;
-  SB_DrawPatch(50 + curpos * 31, 163, PatchSELECTBOX);
+  SB_DrawPatch(50 + curpos * 31, 163, TStatusBarData.PatchSELECTBOX);
   if x <> 0 then
   begin
     if TTickState.LevelTime and 4 = 0 then
-      SB_DrawPatch(42, 163, PatchINVLFGEM1)
+      SB_DrawPatch(42, 163, TStatusBarData.PatchINVLFGEM1)
     else
-      SB_DrawPatch(42, 163, PatchINVLFGEM2);
+      SB_DrawPatch(42, 163, TStatusBarData.PatchINVLFGEM2);
   end;
-  if CPlayer.inventorySlotNum - x > 7 then
+  if TStatusBarData.CPlayer.inventorySlotNum - x > 7 then
   begin
     if TTickState.LevelTime and 4 = 0 then
-      SB_DrawPatch(269, 163, PatchINVRTGEM1)
+      SB_DrawPatch(269, 163, TStatusBarData.PatchINVRTGEM1)
     else
-      SB_DrawPatch(269, 163, PatchINVRTGEM2);
+      SB_DrawPatch(269, 163, TStatusBarData.PatchINVRTGEM2);
   end;
 end;
 
@@ -1838,9 +1835,9 @@ begin
   i := 0;
   while (i < Ord(NUMKEYCARDS)) and (xPosition <= 126) do
   begin
-    if CPlayer.keys and TDelphiRoutines._SHL(1, i) <> 0 then
+    if TStatusBarData.CPlayer.keys and TDelphiRoutines._SHL(1, i) <> 0 then
     begin
-      SB_DrawPatch(xPosition, 164, TWadRoutines.W_CacheLumpNum(lmp_keyslot1 + i, PU_CACHE));
+      SB_DrawPatch(xPosition, 164, TWadRoutines.W_CacheLumpNum(TStatusBarData.lmp_keyslot1 + i, PU_CACHE));
       xPosition := xPosition + 20;
     end;
     inc(i);
@@ -1848,22 +1845,22 @@ begin
 
   for i := 0 to Ord(NUMARMOR) - 1 do
   begin
-    if CPlayer.armorpoints[i] = 0 then
+    if TStatusBarData.CPlayer.armorpoints[i] = 0 then
       continue;
 
-    if CPlayer.armorpoints[i] <= TDelphiRoutines._SHR2(ArmorIncrement[Ord(CPlayer._class), i]) then
+    if TStatusBarData.CPlayer.armorpoints[i] <= TDelphiRoutines._SHR2(ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i]) then
     begin
 //        V_DrawFuzzPatch(150 + 31 * i, 164, W_CacheLumpNum(lmp_armslot1 + i));
-      SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(lmp_armslot1 + i, PU_CACHE));
+      SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(TStatusBarData.lmp_armslot1 + i, PU_CACHE));
     end
-    else if CPlayer.armorpoints[i] <= TDelphiRoutines._SHR1(ArmorIncrement[Ord(CPlayer._class), i]) then
+    else if TStatusBarData.CPlayer.armorpoints[i] <= TDelphiRoutines._SHR1(ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i]) then
     begin
 //        V_DrawAltFuzzPatch(150 + 31 * i, 164, W_CacheLumpNum(lmp_armslot1 + i, PU_CACHE);
-      SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(lmp_armslot1 + i, PU_CACHE));
+      SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(TStatusBarData.lmp_armslot1 + i, PU_CACHE));
     end
     else
     begin
-      SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(lmp_armslot1 + i, PU_CACHE));
+      SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(TStatusBarData.lmp_armslot1 + i, PU_CACHE));
     end;
   end;
 end;
@@ -1879,9 +1876,9 @@ var
   x: integer;
   temp: integer;
 begin
-  if CPlayer.mo.health > 0 then
+  if TStatusBarData.CPlayer.mo.health > 0 then
   begin
-    SB_DrBNumber(CPlayer.mo.health, 5, 180);
+    SB_DrBNumber(TStatusBarData.CPlayer.mo.health, 5, 180);
   end
   else
   begin
@@ -1895,21 +1892,21 @@ begin
     begin
       if TGameSession.PlayerInGame[i] then
       begin
-        temp := temp + CPlayer.frags[i];
+        temp := temp + TStatusBarData.CPlayer.frags[i];
       end;
     end;
     SB_DrINumber(temp, 45, 185);
   end;
-  if not inventory then
+  if not TStatusBarRoutines.inventory then
   begin
-    if Ord(CPlayer.readyArtifact) > 0 then
+    if Ord(TStatusBarData.CPlayer.readyArtifact) > 0 then
     begin
 //      V_DrawFuzzPatch(286, 170, 'ARTIBOX');
       SB_DrawPatch(286, 170, 'ARTIBOX');
-      SB_DrawPatch(284, 169, patcharti[Ord(CPlayer.readyArtifact)]);
-      if CPlayer.inventory[inv_ptr].count > 1 then
+      SB_DrawPatch(284, 169, patcharti[Ord(TStatusBarData.CPlayer.readyArtifact)]);
+      if TStatusBarData.CPlayer.inventory[inv_ptr].count > 1 then
       begin
-        SB_DrSmallNumber(CPlayer.inventory[inv_ptr].count, 302, 192);
+        SB_DrSmallNumber(TStatusBarData.CPlayer.inventory[inv_ptr].count, 302, 192);
       end;
     end;
   end
@@ -1920,29 +1917,29 @@ begin
     begin
 //      V_DrawFuzzPatch(50 + i * 31, 168, 'ARTIBOX');
       SB_DrawPatch(50 + i * 31, 168, 'ARTIBOX');
-      if (CPlayer.inventorySlotNum > x + i) and (CPlayer.inventory[x + i]._type <> Ord(arti_none)) then
+      if (TStatusBarData.CPlayer.inventorySlotNum > x + i) and (TStatusBarData.CPlayer.inventory[x + i]._type <> Ord(arti_none)) then
       begin
-        SB_DrawPatch(49 + i * 31, 167, patcharti[Ord(CPlayer.inventory[x + i]._type)]);
-        if CPlayer.inventory[x + i].count > 1 then
+        SB_DrawPatch(49 + i * 31, 167, patcharti[Ord(TStatusBarData.CPlayer.inventory[x + i]._type)]);
+        if TStatusBarData.CPlayer.inventory[x + i].count > 1 then
         begin
-          SB_DrSmallNumber(CPlayer.inventory[x + i].count, 66 + i * 31, 188);
+          SB_DrSmallNumber(TStatusBarData.CPlayer.inventory[x + i].count, 66 + i * 31, 188);
         end;
       end;
     end;
-    SB_DrawPatch(50 + curpos * 31, 167, PatchSELECTBOX);
+    SB_DrawPatch(50 + curpos * 31, 167, TStatusBarData.PatchSELECTBOX);
     if x <> 0 then
     begin
       if TTickState.LevelTime and 4 = 0 then
-        SB_DrawPatch(40, 167, PatchINVLFGEM1)
+        SB_DrawPatch(40, 167, TStatusBarData.PatchINVLFGEM1)
       else
-        SB_DrawPatch(40, 167, PatchINVLFGEM2);
+        SB_DrawPatch(40, 167, TStatusBarData.PatchINVLFGEM2);
     end;
-    if CPlayer.inventorySlotNum - x > 7 then
+    if TStatusBarData.CPlayer.inventorySlotNum - x > 7 then
     begin
       if TTickState.LevelTime and 4 = 0 then
-        SB_DrawPatch(268, 167, PatchINVRTGEM1)
+        SB_DrawPatch(268, 167, TStatusBarData.PatchINVRTGEM1)
       else
-        SB_DrawPatch(268, 167, PatchINVRTGEM2);
+        SB_DrawPatch(268, 167, TStatusBarData.PatchINVRTGEM2);
     end;
   end;
 end;
@@ -1956,19 +1953,19 @@ class procedure TStatusBarRoutines.SB_Drawer;
 begin
   if firstinterpolation then
   begin
-    MT_ZeroMemory(@screens[SCN_SB][sb_topoffset * 320], 320 * (200 - sb_topoffset));
-    sb_topoffset := 158;
+    MT_ZeroMemory(@screens[SCN_SB][TStatusBarData.sb_topoffset * 320], 320 * (200 - TStatusBarData.sb_topoffset));
+    TStatusBarData.sb_topoffset := 158;
 
     // Sound info debug stuff
-    if DebugSound then
+    if TStatusBarRoutines.DebugSound then
       TStatusBarLocalRoutines.SB_DrawSoundInfo;
 
-    CPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
+    TStatusBarData.CPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
 
-    if amstate = am_only then
+    if TAutomapRoutines.amstate = am_only then
     begin
-      TStatusBarLocalRoutines.SB_DrawPatch(0, 134, PatchH2BAR);
-      TStatusBarLocalRoutines.SB_DrawPatch(38, 162, PatchKEYBAR);
+      TStatusBarLocalRoutines.SB_DrawPatch(0, 134, TStatusBarData.PatchH2BAR);
+      TStatusBarLocalRoutines.SB_DrawPatch(38, 162, TStatusBarData.PatchKEYBAR);
       TStatusBarLocalRoutines.SB_DrawKeyBar;
     end
     else if TRendererMain.R_FullStOn then
@@ -1977,14 +1974,14 @@ begin
     end
     else if not TRendererMain.R_StOff then
     begin
-      TStatusBarLocalRoutines.SB_DrawPatch(0, 134, PatchH2BAR);
+      TStatusBarLocalRoutines.SB_DrawPatch(0, 134, TStatusBarData.PatchH2BAR);
       TStatusBarLocalRoutines.SB_DrawCommonBar;
-      if inventory then
+      if TStatusBarRoutines.inventory then
         TStatusBarLocalRoutines.SB_DrawInventoryBar
       else
       begin
         // Main interface
-        TStatusBarLocalRoutines.SB_DrawPatch(38, 162, PatchSTATBAR);
+        TStatusBarLocalRoutines.SB_DrawPatch(38, 162, TStatusBarData.PatchSTATBAR);
         TStatusBarLocalRoutines.SB_DrawMainBar;
       end;
     end;
@@ -1992,7 +1989,7 @@ begin
     TStatusBarLocalRoutines.SB_DrawAnimatedIcons;
   end;
 
-  V_CopyRectTransparent(0, sb_topoffset, SCN_SB, 320, 200 - sb_topoffset, 0, sb_topoffset, SCN_FG, true);
+  V_CopyRectTransparent(0, TStatusBarData.sb_topoffset, SCN_SB, 320, 200 - TStatusBarData.sb_topoffset, 0, TStatusBarData.sb_topoffset, SCN_FG, true);
 end;
 
 //==============================================================================
@@ -2030,13 +2027,13 @@ begin
   // if a user keypress...
   else if ev._type = ev_keydown then
   begin
-    if CPlayer = nil then
+    if TStatusBarData.CPlayer = nil then
     begin
       result := false;
       exit;
     end;
 
-    if CPlayer.mo = nil then
+    if TStatusBarData.CPlayer.mo = nil then
     begin
       result := false;
       exit;
@@ -2089,7 +2086,7 @@ begin
       // 'mus' cheat for changing music
       else if check_cheat(@cheat_mus, Chr(ev.data1)) then
       begin
-        CPlayer._message := ShortString(STSTR_MUS);
+        TStatusBarData.CPlayer._message := ShortString(STSTR_MUS);
         TEngineCheatRoutines.cht_GetParam(@cheat_mus, buf);
 
         musnum := Ord(mus_map01) + (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0') - 1;
@@ -2097,7 +2094,7 @@ begin
         if (musnum > 0) and (musnum < nummusic) then
           TSoundRoutines.S_ChangeMusic(musnum, true)
         else
-          CPlayer._message := ShortString(STSTR_NOMUS);
+          TStatusBarData.CPlayer._message := ShortString(STSTR_NOMUS);
       end
       // Simplified, accepting "kitty", "noclip" and "idspispopd".
       // no clipping mode cheat
@@ -2115,11 +2112,11 @@ begin
       else if check_cheat(@cheat_mypos, Chr(ev.data1)) then
       begin
         sprintf(buf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
-          CPlayer.mo.angle div $B60B60,
-          CPlayer.mo.x div FRACUNIT,
-          CPlayer.mo.y div FRACUNIT,
-          CPlayer.mo.z div FRACUNIT]);
-        CPlayer._message := ShortString(buf);
+          TStatusBarData.CPlayer.mo.angle div $B60B60,
+          TStatusBarData.CPlayer.mo.x div FRACUNIT,
+          TStatusBarData.CPlayer.mo.y div FRACUNIT,
+          TStatusBarData.CPlayer.mo.z div FRACUNIT]);
+        TStatusBarData.CPlayer._message := ShortString(buf);
       end;
     end;
 
@@ -2128,19 +2125,19 @@ begin
     begin
       TEngineCheatRoutines.cht_GetParam(@cheat_clev, buf);
 
-      CPlayer._message := ShortString(STSTR_WLEV);
+      TStatusBarData.CPlayer._message := ShortString(STSTR_WLEV);
 
       map := (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0');
 
       // So be it.
       if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(map)) > -1 then
       begin
-        CPlayer._message := ShortString(STSTR_CLEV);
+        TStatusBarData.CPlayer._message := ShortString(STSTR_CLEV);
         TGameRoutines.G_DeferedInitNewUntranslated(TGameSession.GameSkill, map);
       end;
     end;
   end;
-  if amstate <> am_only then
+  if TAutomapRoutines.amstate <> am_only then
     result := result or ateit;
 end;
 

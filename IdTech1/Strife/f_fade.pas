@@ -85,12 +85,16 @@ uses
 {$ENDIF}
   v_data;
 
-var
-  fade_scr_start: PLongWordArray;
-  fade_scr_end: PLongWordArray;
-
-var
-  fade: fixed_t = 0;
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TFadeData = class sealed
+  public
+    class var
+      fade_scr_start: PLongWordArray;
+      fade_scr_end: PLongWordArray;
+      fade: fixed_t;
+      fading: boolean;
+  end;
 
 type
   /// <summary>
@@ -142,11 +146,11 @@ begin
   // copy start screen to main screen
   for i := 0 to SCREENWIDTH - 1 do
     for r := 0 to SCREENHEIGHT - 1 do
-      w_screen32[r * WIPESCREENWIDTH + i] := fade_scr_start[r * SCREENWIDTH + i];
+      w_screen32[r * WIPESCREENWIDTH + i] := TFadeData.fade_scr_start[r * SCREENWIDTH + i];
 {$ELSE}
-  MT_memcpy(screen32, fade_scr_start, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  MT_memcpy(screen32, TFadeData.fade_scr_start, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 {$ENDIF}
-  fade := FRACUNIT;
+  TFadeData.fade := FRACUNIT;
 end;
 
 {$IFNDEF OPENGL}
@@ -161,7 +165,7 @@ var
   i: integer;
 begin
   for i := p.start to p.finish do
-    screen32[i] := TRendererHires.R_ColorAverage(fade_scr_end[i], fade_scr_start[i], fade);
+    screen32[i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[i], TFadeData.fade_scr_start[i], TFadeData.fade);
   result := 0;
 end;
 {$ENDIF}
@@ -182,17 +186,17 @@ var
 begin
   result := 1;
 
-  if fade = 0 then
+  if TFadeData.fade = 0 then
     exit;
 
-  fade := fade - ticks * 4096;
-  if fade < 0 then
-    fade := 0;
+  TFadeData.fade := TFadeData.fade - ticks * 4096;
+  if TFadeData.fade < 0 then
+    TFadeData.fade := 0;
 
 {$IFDEF OPENGL}
   for i := 0 to SCREENWIDTH - 1 do
     for j := 0 to SCREENHEIGHT - 1 do
-      w_screen32[j * WIPESCREENWIDTH  + i] := TRendererHires.R_ColorAverage(fade_scr_end[j * SCREENWIDTH + i], fade_scr_start[j * SCREENWIDTH + i], fade) or $FF000000;
+      w_screen32[j * WIPESCREENWIDTH  + i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[j * SCREENWIDTH + i], TFadeData.fade_scr_start[j * SCREENWIDTH + i], TFadeData.fade) or $FF000000;
 {$ELSE}
   if usemultithread then
   begin
@@ -213,9 +217,9 @@ begin
   end
   else
     for i := 0 to SCREENWIDTH * SCREENHEIGHT - 1 do
-      screen32[i] := TRendererHires.R_ColorAverage(fade_scr_end[i], fade_scr_start[i], fade);
+      screen32[i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[i], TFadeData.fade_scr_start[i], TFadeData.fade);
 {$ENDIF}
-  if fade > 0 then
+  if TFadeData.fade > 0 then
     result := 0;
 end;
 
@@ -226,8 +230,8 @@ end;
 //==============================================================================
 class procedure TFadeLocalRoutines.fade_exitFade;
 begin
-  memfree(pointer(fade_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-  memfree(pointer(fade_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  memfree(pointer(TFadeData.fade_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  memfree(pointer(TFadeData.fade_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 end;
 
 {$IFDEF OPENGL}
@@ -251,10 +255,10 @@ end;
 //==============================================================================
 class procedure TFadeRoutines.fade_StartScreen;
 begin
-  fade_scr_start := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-  I_ReadScreen32(fade_scr_start);
+  TFadeData.fade_scr_start := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  I_ReadScreen32(TFadeData.fade_scr_start);
 {$IFDEF OPENGL}
-  TGlMainRoutines.I_ReverseScreen(fade_scr_start);
+  TGlMainRoutines.I_ReverseScreen(TFadeData.fade_scr_start);
 {$ENDIF}
 end;
 
@@ -265,16 +269,14 @@ end;
 //==============================================================================
 class procedure TFadeRoutines.fade_EndScreen;
 begin
-  fade_scr_end := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-  I_ReadScreen32(fade_scr_end);
+  TFadeData.fade_scr_end := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  I_ReadScreen32(TFadeData.fade_scr_end);
 {$IFDEF OPENGL}
-  TGlMainRoutines.I_ReverseScreen(fade_scr_end);
+  TGlMainRoutines.I_ReverseScreen(TFadeData.fade_scr_end);
 {$ENDIF}
 end;
 
 // when zero, stop the fade
-var
-  fading: boolean = false;
 
 //==============================================================================
 //
@@ -284,9 +286,9 @@ var
 class function TFadeRoutines.fade_Ticker(ticks: integer): boolean;
 begin
   // initial stuff
-  if not fading then
+  if not TFadeData.fading then
   begin
-    fading := true;
+    TFadeData.fading := true;
     TFadeLocalRoutines.fade_initFade;
   end;
 
@@ -294,11 +296,11 @@ begin
   if TFadeLocalRoutines.fade_doFade(ticks) <> 0 then
   begin
     // final stuff
-    fading := false;
+    TFadeData.fading := false;
     TFadeLocalRoutines.fade_exitFade;
   end;
 
-  result := not fading;
+  result := not TFadeData.fading;
 end;
 
 end.

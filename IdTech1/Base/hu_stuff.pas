@@ -108,27 +108,6 @@ const
   HU_MSGTIMEOUT = 4 * TICRATE;
 {$ENDIF}
 
-var
-  hu_font: array[0..HU_FONTSIZE - 1] of Ppatch_t;
-{$IF DEFINED(HERETIC)}
-  hu_font2: array[0..HU_FONTSIZE - 2] of Ppatch_t;
-  hu_font3: array[0..HU_CFONTSIZE - 1] of Ppatch_t; // Console font
-  hu_font4: array[0..HU_FONTSIZE4 - 1] of Ppatch_t;  // Menu secondary font
-{$ELSEIF DEFINED(HEXEN)}
-  hu_fonty: array[0..HU_FONTSIZE - 1] of Ppatch_t;  // Yellow font
-  hu_font2: array[0..HU_FONTSIZE - 1] of Ppatch_t;
-  hu_font3: array[0..HU_CFONTSIZE - 1] of Ppatch_t; // Console font
-{$ELSEIF DEFINED(STRIFE)}
-  yfont: array[0..HU_FONTSIZE - 1] of Ppatch_t;  // haleyjd 09/18/10: [STRIFE]
-
-var
-  m_font3: array['A'..Chr(Ord('Z') + 1)] of Ppatch_t;
-{$ENDIF}
-
-  chat_on: boolean;
-
-  message_dontfuckwithme: boolean;
-
 {$IF DEFINED(HERETIC)}
 var
 // Heretic shareware/registered/extended names.
@@ -241,9 +220,6 @@ var
 {$ENDIF}
 
 var
-  shiftxform: array[0..127] of Char;
-
-var
   drawfps: boolean;
   drawcrosshair: boolean;
 {$IF DEFINED(DOOM)}
@@ -256,6 +232,24 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   THudRoutines = class sealed
+  public
+    class var
+      hu_font: array[0..HU_FONTSIZE - 1] of Ppatch_t;
+{$IF DEFINED(HERETIC)}
+      hu_font2: array[0..HU_FONTSIZE - 2] of Ppatch_t;
+      hu_font3: array[0..HU_CFONTSIZE - 1] of Ppatch_t; // Console font
+      hu_font4: array[0..HU_FONTSIZE4 - 1] of Ppatch_t;  // Menu secondary font
+{$ELSEIF DEFINED(HEXEN)}
+      hu_fonty: array[0..HU_FONTSIZE - 1] of Ppatch_t;  // Yellow font
+      hu_font2: array[0..HU_FONTSIZE - 1] of Ppatch_t;
+      hu_font3: array[0..HU_CFONTSIZE - 1] of Ppatch_t; // Console font
+{$ELSEIF DEFINED(STRIFE)}
+      yfont: array[0..HU_FONTSIZE - 1] of Ppatch_t;  // haleyjd 09/18/10: [STRIFE]
+      m_font3: array['A'..Chr(Ord('Z') + 1)] of Ppatch_t;
+{$ENDIF}
+      chat_on: boolean;
+      message_dontfuckwithme: boolean;
+      shiftxform: array[0..127] of Char;
   public
     //==============================================================================
     //
@@ -567,22 +561,22 @@ begin
   result :=
 {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 157 div 200
 {$ELSE}157
-{$ENDIF} - hu_font[0].height;
+{$ENDIF} - THudRoutines.hu_font[0].height;
 {$ELSEIF DEFINED(HEXEN)}
   result :=
 {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 150 div 200
 {$ELSE}150
-{$ENDIF} - hu_font[0].height;
+{$ENDIF} - THudRoutines.hu_font[0].height;
 {$ELSEIF DEFINED(STRIFE)}
   result :=
 {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 160 div 200
 {$ELSE}160
-{$ENDIF} - hu_font[0].height;
+{$ENDIF} - THudRoutines.hu_font[0].height;
 {$ELSE}
   result :=
 {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 167 div 200
 {$ELSE}167
-{$ENDIF} - hu_font[0].height;
+{$ENDIF} - THudRoutines.hu_font[0].height;
 {$ENDIF}
 end;
 
@@ -597,22 +591,22 @@ begin
   result :=
 {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 157 div 200
 {$ELSE}157
-{$ENDIF} - 2 * hu_font[0].height;
+{$ENDIF} - 2 * THudRoutines.hu_font[0].height;
 {$ELSEIF DEFINED(HEXEN)}
   result :=
 {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 150 div 200
 {$ELSE}150
-{$ENDIF} - 2 * hu_font[0].height - 1;
+{$ENDIF} - 2 * THudRoutines.hu_font[0].height - 1;
 {$ELSEIF DEFINED(STRIFE)}
   result :=
 {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 160 div 200
 {$ELSE}160
-{$ENDIF} - 2 * hu_font[0].height;
+{$ENDIF} - 2 * THudRoutines.hu_font[0].height;
 {$ELSE}
   result :=
 {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 167 div 200
 {$ELSE}167
-{$ENDIF} - 2 * hu_font[0].height;
+{$ENDIF} - 2 * THudRoutines.hu_font[0].height;
 {$ENDIF}
 end;
 
@@ -633,7 +627,7 @@ end;
 //==============================================================================
 class function THudLocalRoutines.HU_INPUTY: integer;
 begin
-  result := HU_MSGY + HU_MSGHEIGHT * (hu_font[0].height + 1)
+  result := HU_MSGY + HU_MSGHEIGHT * (THudRoutines.hu_font[0].height + 1)
 end;
 
 //==============================================================================
@@ -661,7 +655,7 @@ begin
   GHeadsUp.Initialize;
   shifttable := GHeadsUp.GetShiftTable;
   for i := 0 to 127 do
-    shiftxform[i] := shifttable[i];
+    THudRoutines.shiftxform[i] := shifttable[i];
 
   // load the heads-up font
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
@@ -673,13 +667,13 @@ begin
   begin
 {$IF DEFINED(HERETIC)}
     buffer := 'FONTA' + IntToStrZfill(2, i);
-    hu_font[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    THudRoutines.hu_font[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
   end;
 
   for i := 1 to HU_FONTSIZE - 1 do
   begin
     buffer := 'FONTB' + IntToStrZfill(2, i);
-    hu_font2[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    THudRoutines.hu_font2[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
   end;
 
   for i := 1 to HU_CFONTSIZE do
@@ -687,39 +681,39 @@ begin
     buffer := 'FONTC' + IntToStrZfill(2, i);
     lump := TWadRoutines.W_CheckNumForName(buffer);
     if lump >= 0 then
-      hu_font3[i - 1] := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC)
+      THudRoutines.hu_font3[i - 1] := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC)
     else if i < Ord(HU_FONTSIZE) then
-      hu_font3[i - 1] := hu_font[i - 1]
+      THudRoutines.hu_font3[i - 1] := THudRoutines.hu_font[i - 1]
     else if i = 59 then
-      hu_font3[58] := hu_font[7]
+      THudRoutines.hu_font3[58] := THudRoutines.hu_font[7]
     else if i = 60 then
-      hu_font3[59] := hu_font[14]
+      THudRoutines.hu_font3[59] := THudRoutines.hu_font[14]
     else if i = 61 then
-      hu_font3[60] := hu_font[8]
+      THudRoutines.hu_font3[60] := THudRoutines.hu_font[8]
     else
-      hu_font3[i - 1] := hu_font[HU_FONTSIZE - 1]
+      THudRoutines.hu_font3[i - 1] := THudRoutines.hu_font[HU_FONTSIZE - 1]
   end;
 
   for i := 1 to HU_FONTSIZE4 do
   begin
     buffer := 'STCFN' + IntToStrZfill(3, i + 32);
-    hu_font4[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    THudRoutines.hu_font4[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
 {$ELSEIF DEFINED(HEXEN)}
     buffer := 'FONTA' + IntToStrZfill(2, i);
-    hu_font[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    THudRoutines.hu_font[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
   end;
 
   // Yellow bold fonts
   for i := 1 to HU_FONTSIZE - 1 do
   begin
     buffer := 'FONTAY' + IntToStrZfill(2, i);
-    hu_fonty[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    THudRoutines.hu_fonty[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
   end;
 
   for i := 1 to HU_FONTSIZE - 1 do
   begin
     buffer := 'FONTB' + IntToStrZfill(2, i);
-    hu_font2[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    THudRoutines.hu_font2[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
   end;
 
   for i := 1 to HU_CFONTSIZE do
@@ -727,41 +721,41 @@ begin
     buffer := 'FONTC' + IntToStrZfill(2, i);
     lump := TWadRoutines.W_CheckNumForName(buffer);
     if lump >= 0 then
-      hu_font3[i - 1] := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC)
+      THudRoutines.hu_font3[i - 1] := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC)
     else if i < Ord(HU_FONTSIZE) then
-      hu_font3[i - 1] := hu_font[i - 1]
+      THudRoutines.hu_font3[i - 1] := THudRoutines.hu_font[i - 1]
     else if i = 59 then
-      hu_font3[58] := hu_font[7]
+      THudRoutines.hu_font3[58] := THudRoutines.hu_font[7]
     else if i = 60 then
-      hu_font3[59] := hu_font[14]
+      THudRoutines.hu_font3[59] := THudRoutines.hu_font[14]
     else if i = 61 then
-      hu_font3[60] := hu_font[8]
+      THudRoutines.hu_font3[60] := THudRoutines.hu_font[8]
     else
-      hu_font3[i - 1] := hu_font[HU_FONTSIZE - 1]
+      THudRoutines.hu_font3[i - 1] := THudRoutines.hu_font[HU_FONTSIZE - 1]
 {$ELSEIF DEFINED(STRIFE)}
     buffer := 'STCFN' + IntToStrZfill(3, j);
     inc(j);
-    hu_font[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    THudRoutines.hu_font[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
     // haleyjd 09/18/10: load yfont as well; and yes, this is exactly
     // how Rogue did it :P
     buffer[3] := 'B';
-    yfont[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    THudRoutines.yfont[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
 {$ELSEIF DEFINED(RADIX)}
     // the small font of RADIX.DAT; a character it does not have is the empty sprite
     buffer := 'FNTA';
-    hu_font[i] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_FontLumpNum(buffer, j), PU_STATIC);
+    THudRoutines.hu_font[i] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_FontLumpNum(buffer, j), PU_STATIC);
     inc(j);
 {$ELSE}
     buffer := 'STCFN' + IntToStrZfill(3, j);
     inc(j);
-    hu_font[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
+    THudRoutines.hu_font[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
 {$ENDIF}
   end;
 {$IFDEF STRIFE}
 
   for c := 'A' to 'Z' do
-    m_font3[c] := TWadRoutines.W_CacheLumpName('FONT3_' + c, PU_STATIC);
-  m_font3[Chr(Ord('Z') + 1)] := TWadRoutines.W_CacheLumpName('FONT3_!', PU_STATIC);
+    THudRoutines.m_font3[c] := TWadRoutines.W_CacheLumpName('FONT3_' + c, PU_STATIC);
+  THudRoutines.m_font3[Chr(Ord('Z') + 1)] := TWadRoutines.W_CacheLumpName('FONT3_!', PU_STATIC);
 {$ENDIF}
 {$IFDEF RADIX}
 
@@ -821,7 +815,7 @@ begin
   params.MessageX := HU_MSGX;
   params.MessageY := HU_MSGY;
   params.MessageHeight := HU_MSGHEIGHT;
-  params.LineHeight := hu_font[0].height + 1;
+  params.LineHeight := THudRoutines.hu_font[0].height + 1;
   params.StartChar := Ord(HU_FONTSTART);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   params.TitleX := HU_TITLEX

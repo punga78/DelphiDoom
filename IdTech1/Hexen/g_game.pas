@@ -1191,11 +1191,11 @@ begin
     end
     else
     begin
-      if inventory then
+      if TStatusBarRoutines.inventory then
       begin
         TGameSession.Players[TGameSession.ConsolePlayer].readyArtifact :=
           artitype_t(TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type);
-        inventory := false;
+        TStatusBarRoutines.inventory := false;
         ACommand.arti := 0;
         usearti := false;
       end
@@ -1361,7 +1361,7 @@ begin
 //  if (ev._type = ev_keyup) and (ev.data1 = key_useartifact) then
   if (AEvent._type = ev_keydown) and (AEvent.data1 = key_useartifact) then
   begin // flag to denote that it's okay to use an artifact
-    if not inventory then
+    if not TStatusBarRoutines.inventory then
       LPlr.readyArtifact := artitype_t(LPlr.inventory[inv_ptr]._type);
     usearti := true;
     TGameSession.gamekeydown[key_useartifact] := true;
@@ -1437,7 +1437,7 @@ begin
         if AEvent.data1 = key_invleft then
         begin
           TGameSessionData.inventoryTics := 5 * TICRATE;
-          if inventory then
+          if TStatusBarRoutines.inventory then
           begin
             dec(inv_ptr);
             if inv_ptr < 0 then
@@ -1452,13 +1452,13 @@ begin
             exit;
           end
           else
-            inventory := true;
+            TStatusBarRoutines.inventory := true;
         end;
 
         if AEvent.data1 = key_invright then
         begin
           TGameSessionData.inventoryTics := 5 * TICRATE;
-          if inventory then
+          if TStatusBarRoutines.inventory then
           begin
             inc(inv_ptr);
             if inv_ptr >= LPlr.inventorySlotNum then
@@ -1477,7 +1477,7 @@ begin
             exit;
           end
           else
-            inventory := true;
+            TStatusBarRoutines.inventory := true;
         end;
 
         if AEvent.data1 = KEY_PAUSE then
@@ -1808,9 +1808,9 @@ begin
     if TGameSession.PlayerInGame[LIndex] then
       G_PlayerExitMap(LIndex);
 
-  if amstate <> am_inactive then
+  if TAutomapRoutines.amstate <> am_inactive then
   begin
-    amstate := am_inactive;
+    TAutomapRoutines.amstate := am_inactive;
     AM_Stop;
   end;
 
@@ -2087,7 +2087,7 @@ begin
   TGameSession.UserGame := true;  // will be set false if a demo
   TGameSession.Paused := false;
   G_FinishedDemoPlayback;
-  amstate := am_inactive;
+  TAutomapRoutines.amstate := am_inactive;
   TGameSession.viewactive := true;
   TGameSession.GameEpisode := AEpisode;
   TGameSession.GameMap := AMap;
@@ -2223,12 +2223,12 @@ begin
       end;
 
       // turn inventory off after a certain amount of time
-      if inventory then
+      if TStatusBarRoutines.inventory then
       begin
         if TGameSessionData.inventoryTics = 0 then
         begin
           TGameSession.Players[TGameSession.ConsolePlayer].readyArtifact := artitype_t(TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type);
-          inventory := false;
+          TStatusBarRoutines.inventory := false;
           LPl.cmd.arti := 0;
         end;
         dec(TGameSessionData.inventoryTics);

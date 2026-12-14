@@ -150,7 +150,7 @@ var
       if (LGlyph < 0) or (LGlyph >= HU_FONTSIZE) then
         Result := Result + 4
       else
-        Result := Result + hu_font[LGlyph].width;
+        Result := Result + THudRoutines.hu_font[LGlyph].width;
     end;
   end;
 
@@ -222,7 +222,7 @@ class procedure TSimpleDialogRoutines.M_SimpleDialogChoice(AChoice: Integer);
 begin
   Inc(currentsimpledialog);
   if currentsimpledialog = numsimpledialogs then
-    menuactive := False
+    TMenuRoutines.menuactive := False
   else
     TMenuRoutines.M_SetupNextMenu(@simpledialogmenus[currentsimpledialog]);
 end;
@@ -252,7 +252,7 @@ var
   LMenuItem: Pmenuitem_t;
   LSoundId: integer;
 begin
-  if menuactive or TGameSession.NetGame then
+  if TMenuRoutines.menuactive or TGameSession.NetGame then
     exit;
 
   if TGameSession.DemoPlayback or TGameSession.DemoRecording then
@@ -306,7 +306,7 @@ begin
   LSoundId := Ord(SFX_DOOR_LIGHT_CLOSE);
 {$ENDIF}
   TSoundRoutines.S_StartSound(nil, LSoundId);
-  currentMenu := @simpledialogmenus[0];
+  TMenuRoutines.currentMenu := @simpledialogmenus[0];
 end;
 
 procedure A_SimpleDialog(AActor: Pmobj_t);

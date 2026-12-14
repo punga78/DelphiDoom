@@ -276,7 +276,7 @@ begin
         if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
         begin
           TSoundRoutines.S_StartSound(nil, Ord(sfx_artiuse));
-          ArtifactFlash := 4;
+          TStatusBarRoutines.ArtifactFlash := 4;
         end
       end
       else // Unable to use artifact, advance pointer

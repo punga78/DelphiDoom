@@ -111,9 +111,27 @@ type
 {$IFNDEF OPENGL}
   drawsegfunc_t = procedure(const xx, yy, cc: integer; const amcolormap: pointer);
 
-var
-  drawsegfunc: drawsegfunc_t;
+const
+  MAXDSSTHREADS = 14;
 {$ENDIF}
+
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TAutomapTexturedData = class sealed
+  public
+    class var
+{$IFNDEF OPENGL}
+      drawsegfunc: drawsegfunc_t;
+{$ENDIF}
+      pla, pla2: angle_t;
+      plx, ply: fixed_t;
+      amsin, amcos: fixed_t;
+      f_mx: integer;
+      amvalidcount: integer;
+{$IFNDEF OPENGL}
+      dssthreads: array[0..MAXDSSTHREADS - 2] of TDThread;
+{$ENDIF}
+  end;
 
 type
   seg_ap3 = array[0..2] of Pseg_t;
@@ -167,7 +185,7 @@ type
 class procedure TAutomapTexturedLocal.AM_DrawSeg8(xx, yy, cc: integer; const amcolormap: PByteArray);
 begin
 // JVAL Clip line if in overlay mode
-  if amstate = am_overlay then
+  if TAutomapRoutines.amstate = am_overlay then
   begin
     if yy <= TRendererDraw.viewwindowy then
       exit;
@@ -178,7 +196,7 @@ begin
     if xx >= TRendererDraw.viewwindowx + TRendererDraw.viewwidth then
       exit;
   end;
-  fb[yy * f_w + xx] := amcolormap[cc];
+  TAutomapRoutines.fb[yy * TAutomapRoutines.f_w + xx] := amcolormap[cc];
 end;
 
 //==============================================================================
@@ -191,7 +209,7 @@ var
   b: PByte;
 begin
 // JVAL Clip line if in overlay mode
-  if amstate = am_overlay then
+  if TAutomapRoutines.amstate = am_overlay then
   begin
     if yy <= TRendererDraw.viewwindowy then
       exit;
@@ -202,7 +220,7 @@ begin
     if xx >= TRendererDraw.viewwindowx + TRendererDraw.viewwidth then
       exit;
   end;
-  b := @fb[yy * f_w + xx];
+  b := @TAutomapRoutines.fb[yy * TAutomapRoutines.f_w + xx];
   b^ := TRendererTrans8.averagetrans8table[b^ shl 8 + amcolormap[cc]];
 end;
 
@@ -214,7 +232,7 @@ end;
 class procedure TAutomapTexturedLocal.AM_DrawSeg32(xx, yy, cc: integer; const amcolormap: PLongWordArray);
 begin
 // JVAL Clip line if in overlay mode
-  if amstate = am_overlay then
+  if TAutomapRoutines.amstate = am_overlay then
   begin
     if yy <= TRendererDraw.viewwindowy then
       exit;
@@ -225,7 +243,7 @@ begin
     if xx >= TRendererDraw.viewwindowx + TRendererDraw.viewwidth then
       exit;
   end;
-  fb32[yy * f_w + xx] := amcolormap[cc];
+  TAutomapRoutines.fb32[yy * TAutomapRoutines.f_w + xx] := amcolormap[cc];
 end;
 
 //==============================================================================
@@ -238,7 +256,7 @@ var
   pl: PLongWord;
 begin
 // JVAL Clip line if in overlay mode
-  if amstate = am_overlay then
+  if TAutomapRoutines.amstate = am_overlay then
   begin
     if yy <= TRendererDraw.viewwindowy then
       exit;
@@ -249,16 +267,10 @@ begin
     if xx >= TRendererDraw.viewwindowx + TRendererDraw.viewwidth then
       exit;
   end;
-  pl := @fb32[yy * f_w + xx];
+  pl := @TAutomapRoutines.fb32[yy * TAutomapRoutines.f_w + xx];
   pl^ := TRendererHires.R_ColorMean(pl^, amcolormap[cc]);
 end;
 {$ENDIF}
-
-var
-  pla, pla2: angle_t;
-  plx, ply: fixed_t;
-  amsin, amcos: fixed_t;
-  f_mx: integer;
 
 {$IFNDEF OPENGL}
 
@@ -273,13 +285,13 @@ var
 begin
   if allowautomaprotate then
   begin
-    tmpx := plx +
-      TEngineFixedRoutines.FixedMul(xx - plx, amcos) -
-      TEngineFixedRoutines.FixedMul(yy - ply, amsin);
+    tmpx := TAutomapTexturedData.plx +
+      TEngineFixedRoutines.FixedMul(xx - TAutomapTexturedData.plx, TAutomapTexturedData.amcos) -
+      TEngineFixedRoutines.FixedMul(yy - TAutomapTexturedData.ply, TAutomapTexturedData.amsin);
 
-    yy := ply +
-      TEngineFixedRoutines.FixedMul(xx - plx, amsin) +
-      TEngineFixedRoutines.FixedMul(yy - ply, amcos);
+    yy := TAutomapTexturedData.ply +
+      TEngineFixedRoutines.FixedMul(xx - TAutomapTexturedData.plx, TAutomapTexturedData.amsin) +
+      TEngineFixedRoutines.FixedMul(yy - TAutomapTexturedData.ply, TAutomapTexturedData.amcos);
 
     xx := tmpx;
   end;
@@ -299,13 +311,13 @@ var
 begin
   if allowautomaprotate then
   begin
-    tmpx := plx +
-      TEngineFixedRoutines.FixedMul(xx - plx, amcos) -
-      TEngineFixedRoutines.FixedMul(yy - ply, amsin);
+    tmpx := TAutomapTexturedData.plx +
+      TEngineFixedRoutines.FixedMul(xx - TAutomapTexturedData.plx, TAutomapTexturedData.amcos) -
+      TEngineFixedRoutines.FixedMul(yy - TAutomapTexturedData.ply, TAutomapTexturedData.amsin);
 
-    yy := ply +
-      TEngineFixedRoutines.FixedMul(xx - plx, amsin) +
-      TEngineFixedRoutines.FixedMul(yy - ply, amcos);
+    yy := TAutomapTexturedData.ply +
+      TEngineFixedRoutines.FixedMul(xx - TAutomapTexturedData.plx, TAutomapTexturedData.amsin) +
+      TEngineFixedRoutines.FixedMul(yy - TAutomapTexturedData.ply, TAutomapTexturedData.amcos);
 
     xx := tmpx;
   end;
@@ -381,19 +393,19 @@ var
       cury2 := cury2 + (idown - v1.x) * invslope2;
     end;
 
-    xx := (idown - f_x) * window.ScaleFrameToMap + window.MapX;
+    xx := (idown - TAutomapRoutines.f_x) * window.ScaleFrameToMap + window.MapX;
     for i := idown to iup do
     begin
       jup := cury2 div FRACUNIT + 1;
       if jup >= 0 then
       begin
-        if jup >= f_mx then
-          jup := f_mx - 1;
+        if jup >= TAutomapTexturedData.f_mx then
+          jup := TAutomapTexturedData.f_mx - 1;
         jdown := cury1 div FRACUNIT;
         if jdown < 0 then
           jdown := 0;
 
-        yy := window.MapY - (jdown - f_y - f_mx) * window.ScaleFrameToMap;
+        yy := window.MapY - (jdown - TAutomapRoutines.f_y - TAutomapTexturedData.f_mx) * window.ScaleFrameToMap;
         for j := jdown to jup do
         begin
           du := xx;
@@ -408,7 +420,7 @@ var
           if sec.floor_yoffs <> 0 then
             dv := (dv + (sec.floor_yoffs div FRACUNIT)) and (flat_width - 1);
 {$ENDIF}
-          drawsegfunc(i, j, data[du + dv * flat_width], amcolormap);
+          TAutomapTexturedData.drawsegfunc(i, j, data[du + dv * flat_width], amcolormap);
           yy := yy - window.ScaleFrameToMap;
         end;
       end;
@@ -455,7 +467,7 @@ var
       cury2 := cury2 - (v3.x - iup) * invslope2;
     end;
 
-    xx := (iup - f_x) * window.ScaleFrameToMap + window.MapX;
+    xx := (iup - TAutomapRoutines.f_x) * window.ScaleFrameToMap + window.MapX;
     for i := iup downto idown do
     begin
       cury1 := cury1 - invslope1;
@@ -464,13 +476,13 @@ var
       jup := cury2 div FRACUNIT + 1;
       if jup >= 0 then
       begin
-        if jup >= f_mx then
-          jup := f_mx - 1;
+        if jup >= TAutomapTexturedData.f_mx then
+          jup := TAutomapTexturedData.f_mx - 1;
         jdown := cury1 div FRACUNIT;
         if jdown < 0 then
           jdown := 0;
 
-        yy := window.MapY - (jdown - f_y - f_mx) * window.ScaleFrameToMap;
+        yy := window.MapY - (jdown - TAutomapRoutines.f_y - TAutomapTexturedData.f_mx) * window.ScaleFrameToMap;
         for j := jdown to jup do
         begin
           du := xx;
@@ -485,7 +497,7 @@ var
           if sec.floor_yoffs <> 0 then
             dv := (dv + (sec.floor_yoffs div FRACUNIT)) and (flat_width - 1);
 {$ENDIF}
-          drawsegfunc(i, j, data[du + dv * flat_width], amcolormap);
+          TAutomapTexturedData.drawsegfunc(i, j, data[du + dv * flat_width], amcolormap);
           yy := yy - window.ScaleFrameToMap;
         end;
       end;
@@ -529,7 +541,7 @@ begin
   for i := 0 to 2 do
   begin
     if allowautomaprotate then
-      TAutomapRotation.Rotate(t[i].x, t[i].y, pla2, plx, ply);
+      TAutomapRotation.Rotate(t[i].x, t[i].y, TAutomapTexturedData.pla2, TAutomapTexturedData.plx, TAutomapTexturedData.ply);
     t[i].x := TAutomapTransform.MapToFrameX(window, t[i].x);
     t[i].y := TAutomapTransform.MapToFrameY(window, t[i].y);
   end;
@@ -590,9 +602,9 @@ begin
       if t[2].y < 0 then
         Exit;
 
-  if t[0].y >= f_mx then
-    if t[1].y >= f_mx then
-      if t[2].y >= f_mx then
+  if t[0].y >= TAutomapTexturedData.f_mx then
+    if t[1].y >= TAutomapTexturedData.f_mx then
+      if t[2].y >= TAutomapTexturedData.f_mx then
         Exit;
 
   v1 := t[0];
@@ -657,25 +669,22 @@ end;
 class procedure TAutomapTextured.AM_setSubSectorDrawFuncs;
 begin
 {$IFNDEF OPENGL}
-  if amstate = am_overlay then
+  if TAutomapRoutines.amstate = am_overlay then
   begin
     if TRendererHires.videomode = vm32bit then
-      drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg32Transparent
+      TAutomapTexturedData.drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg32Transparent
     else
-      drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg8Transparent;
+      TAutomapTexturedData.drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg8Transparent;
   end
   else
   begin
     if TRendererHires.videomode = vm32bit then
-      drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg32
+      TAutomapTexturedData.drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg32
     else
-      drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg8;
+      TAutomapTexturedData.drawsegfunc := @TAutomapTexturedLocal.AM_DrawSeg8;
   end;
 {$ENDIF}
 end;
-
-var
-  amvalidcount: integer = 0;
 
 //==============================================================================
 //
@@ -710,7 +719,7 @@ begin
     if ssector.sector.renderflags and SRF_HIDDEN <> 0 then
       continue;
 
-    if am_cheating <> 0 then
+    if TAutomapRoutines.am_cheating <> 0 then
       drawit := true
     else
     begin
@@ -755,19 +764,19 @@ begin
 {$ENDIF}
 
       seg := @segs[ssector.firstline];
-      seg.v1.amvalidcount := amvalidcount;
-      seg.v2.amvalidcount := amvalidcount;
+      seg.v1.amvalidcount := TAutomapTexturedData.amvalidcount;
+      seg.v2.amvalidcount := TAutomapTexturedData.amvalidcount;
       lst[0] := seg;
       Inc(seg);
-      seg.v1.amvalidcount := amvalidcount;
-      seg.v2.amvalidcount := amvalidcount;
+      seg.v1.amvalidcount := TAutomapTexturedData.amvalidcount;
+      seg.v2.amvalidcount := TAutomapTexturedData.amvalidcount;
       lst[2] := seg;
       lump := TRendererData.R_GetLumpForFlat(ssector.sector.floorpic);
       for j := 2 to ssector.numlines - 1 do
       begin
         Inc(seg);
-        seg.v1.amvalidcount := amvalidcount;
-        seg.v2.amvalidcount := amvalidcount;
+        seg.v1.amvalidcount := TAutomapTexturedData.amvalidcount;
+        seg.v2.amvalidcount := TAutomapTexturedData.amvalidcount;
         lst[1] := lst[2];
         lst[2] := seg;
 
@@ -780,7 +789,7 @@ begin
 
   end;
 
-  if am_cheating = 0 then
+  if TAutomapRoutines.am_cheating = 0 then
     for i := 0 to numsubsectors - 1 do
     begin
       ssector := @subsectors[i];
@@ -811,8 +820,8 @@ begin
       for j := 0 to ssector.numlines - 1 do
       begin
         if seg.miniseg then
-          if seg.v1.amvalidcount = amvalidcount then
-            if seg.v2.amvalidcount = amvalidcount then
+          if seg.v1.amvalidcount = TAutomapTexturedData.amvalidcount then
+            if seg.v2.amvalidcount = TAutomapTexturedData.amvalidcount then
             begin
               drawit := True;
               Break;
@@ -859,11 +868,7 @@ begin
 end;
 
 {$IFNDEF OPENGL}
-const
-  MAXDSSTHREADS = 14;
-
 var
-  dssthreads: array[0..MAXDSSTHREADS - 2] of TDThread;
   numdssthreads: integer = 1;
 {$ENDIF}
 
@@ -882,18 +887,18 @@ var
   l, h: integer;
 {$ENDIF}
 begin
-  Inc(amvalidcount);
-  pla := plr.mo.angle - ANG90;
-  pla2 := ANG90 - plr.mo.angle;
-  plx := plr.mo.x div FRACTOMAPUNIT;
-  ply := plr.mo.y div FRACTOMAPUNIT;
-  amsin := fixedsine[pla shr FRACBITS];
-  amcos := fixedcosine[pla shr FRACBITS];
+  Inc(TAutomapTexturedData.amvalidcount);
+  TAutomapTexturedData.pla := TAutomapRoutines.plr.mo.angle - ANG90;
+  TAutomapTexturedData.pla2 := ANG90 - TAutomapRoutines.plr.mo.angle;
+  TAutomapTexturedData.plx := TAutomapRoutines.plr.mo.x div FRACTOMAPUNIT;
+  TAutomapTexturedData.ply := TAutomapRoutines.plr.mo.y div FRACTOMAPUNIT;
+  TAutomapTexturedData.amsin := fixedsine[TAutomapTexturedData.pla shr FRACBITS];
+  TAutomapTexturedData.amcos := fixedcosine[TAutomapTexturedData.pla shr FRACBITS];
 
-  f_mx := f_h;
-  if amstate = am_overlay then
+  TAutomapTexturedData.f_mx := TAutomapRoutines.f_h;
+  if TAutomapRoutines.amstate = am_overlay then
     if screenblocks >= 10 then
-      f_mx := SCREENWIDTH;
+      TAutomapTexturedData.f_mx := SCREENWIDTH;
 
 {$IFNDEF OPENGL}
   if usemultithread then
@@ -915,18 +920,18 @@ begin
       parms[i].minx := l;
       parms[i].window := AWindow;
       if i = numdssthreads - 1 then
-        parms[i].maxx := f_w - 1
+        parms[i].maxx := TAutomapRoutines.f_w - 1
       else
       begin
-        h := h + f_w div numdssthreads;
+        h := h + TAutomapRoutines.f_w div numdssthreads;
         parms[i].maxx := h;
         l := h;
-        dssthreads[i].Activate(@parms[i]);
+        TAutomapTexturedData.dssthreads[i].Activate(@parms[i]);
       end;
     end;
     TAutomapTexturedLocal.AM_dodrawSubSectors(@parms[numdssthreads - 1]);
     for i := 0 to numdssthreads - 2 do
-      dssthreads[i].Wait;
+      TAutomapTexturedData.dssthreads[i].Wait;
   end
   else
 {$ENDIF}
@@ -939,7 +944,7 @@ begin
 {$ENDIF}.window := AWindow;
     parms
 {$IFNDEF OPENGL}[0]
-{$ENDIF}.maxx := f_w - 1;
+{$ENDIF}.maxx := TAutomapRoutines.f_w - 1;
     TAutomapTexturedLocal.AM_dodrawSubSectors(@parms
 {$IFNDEF OPENGL}[0]
 {$ENDIF});
@@ -959,7 +964,7 @@ var
 begin
 {$IFNDEF OPENGL}
   for i := 0 to MAXDSSTHREADS - 2 do
-    dssthreads[i] := TDThread.Create(@TAutomapTexturedLocal.AM_dodrawSubSectors);
+    TAutomapTexturedData.dssthreads[i] := TDThread.Create(@TAutomapTexturedLocal.AM_dodrawSubSectors);
 {$ENDIF}
 end;
 
@@ -976,7 +981,7 @@ var
 begin
 {$IFNDEF OPENGL}
   for i := 0 to MAXDSSTHREADS - 2 do
-    dssthreads[i].Free;
+    TAutomapTexturedData.dssthreads[i].Free;
 {$ENDIF}
 end;
 

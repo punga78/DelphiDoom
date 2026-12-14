@@ -333,7 +333,7 @@ begin
     exit;
 
   if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
-    playerkeys := playerkeys or TDelphiRoutines._SHL(1, Ord(key));
+    TStatusBarRoutines.playerkeys := TStatusBarRoutines.playerkeys or TDelphiRoutines._SHL(1, Ord(key));
 
   player.bonuscount := BONUSADD;
   player.keys[Ord(key)] := true;
@@ -1192,11 +1192,11 @@ begin
       exit;
     end;
 
-    if (target.player = @TGameSession.Players[TGameSession.ConsolePlayer]) and (amstate = am_only) then
+    if (target.player = @TGameSession.Players[TGameSession.ConsolePlayer]) and (TAutomapRoutines.amstate = am_only) then
     begin
       // don't die in auto map,
       // switch view prior to dying
-      amstate := am_inactive;
+      TAutomapRoutines.amstate := am_inactive;
       AM_Stop;
     end;
 

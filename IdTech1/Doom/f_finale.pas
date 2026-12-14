@@ -148,12 +148,29 @@ uses
   doomstat,
   hu_stuff;
 
-var
-// Stage of animation:
-//  0 = text, 1 = art screen, 2 = character cast
-  finalestage: integer;
-
-  finalecount: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TFinaleData = class sealed
+  public
+    class var
+      // Stage of animation:
+      //  0 = text, 1 = art screen, 2 = character cast
+      finalestage: integer;
+      finalecount: integer;
+      using_FMI: boolean;
+      // the end of an episode of a game that does not have the one of Doom (F_ConfigureReplacement)
+      f_replacementstart: f_replacement_t;
+      f_replacementticker: f_replacement_t;
+      f_replacementdrawer: f_replacement_t;
+      castnum: integer;
+      casttics: integer;
+      caststate: Pstate_t;
+      castdeath: boolean;
+      castframes: integer;
+      castonmelee: integer;
+      castattacking: boolean;
+      laststage: integer;
+  end;
 
 const
   TEXTSPEED = 3;
@@ -162,12 +179,6 @@ const
 var
   finaletext: string;
   finaleflat: string;
-  using_FMI: boolean;
-
-  // the end of an episode of a game that does not have the one of Doom (F_ConfigureReplacement)
-  f_replacementstart: f_replacement_t = nil;
-  f_replacementticker: f_replacement_t = nil;
-  f_replacementdrawer: f_replacement_t = nil;
 
 type
   /// <summary>
@@ -194,9 +205,9 @@ type
 //==============================================================================
 class procedure TFinaleRoutines.F_ConfigureReplacement(const start, ticker, drawer: f_replacement_t);
 begin
-  f_replacementstart := start;
-  f_replacementticker := ticker;
-  f_replacementdrawer := drawer;
+  TFinaleData.f_replacementstart := start;
+  TFinaleData.f_replacementticker := ticker;
+  TFinaleData.f_replacementdrawer := drawer;
 end;
 
 //==============================================================================
@@ -235,12 +246,12 @@ begin
   TGameSession.GameAction := ga_nothing;
   TGameSession.GameState := GS_FINALE;
   TGameSession.viewactive := false;
-  amstate := am_inactive;
+  TAutomapRoutines.amstate := am_inactive;
   mus_changed := false;
 
-  if Assigned(f_replacementstart) then
+  if Assigned(TFinaleData.f_replacementstart) then
   begin
-    f_replacementstart;
+    TFinaleData.f_replacementstart();
     exit;
   end;
 
@@ -368,7 +379,7 @@ begin
     end;
   end;
 
-  using_FMI := false;
+  TFinaleData.using_FMI := false;
 
   if TGameSession.GameMapInfo <> nil then
   begin
@@ -386,11 +397,11 @@ begin
     if finaleflat = '' then
       finaleflat := 'FLOOR4_8'; // use a single fallback for all maps.
 
-    using_FMI := true;
+    TFinaleData.using_FMI := true;
   end;
 
-  finalestage := 0;
-  finalecount := 0;
+  TFinaleData.finalestage := 0;
+  TFinaleData.finalecount := 0;
 end;
 
 //==============================================================================
@@ -400,7 +411,7 @@ end;
 //==============================================================================
 class function TFinaleRoutines.F_Responder(ev: Pevent_t): boolean;
 begin
-  if finalestage = 2 then
+  if TFinaleData.finalestage = 2 then
     result := TFinaleLocalRoutines.F_CastResponder(ev)
   else
     result := false;
@@ -418,17 +429,17 @@ begin
     if TGameSession.GameMapInfo.endpic = '$CAST' then
     begin
       F_StartCast;
-      using_FMI := false;
+      TFinaleData.using_FMI := false;
     end
     else
     begin
-      finalecount := 0;
-      finalestage := 1;
+      TFinaleData.finalecount := 0;
+      TFinaleData.finalestage := 1;
       wipegamestate := -1;  // force a wipe
       if TGameSession.GameMapInfo.endpic = '$BUNNY' then
         TSoundRoutines.S_StartMusic(Ord(mus_bunny))
       else if TGameSession.GameMapInfo.endpic = '!' then
-        using_FMI := false;
+        TFinaleData.using_FMI := false;
     end;
   end
   else
@@ -444,14 +455,14 @@ class procedure TFinaleRoutines.F_Ticker;
 var
   i: integer;
 begin
-  if Assigned(f_replacementticker) then
+  if Assigned(TFinaleData.f_replacementticker) then
   begin
-    f_replacementticker;
+    TFinaleData.f_replacementticker();
     exit;
   end;
 
   // check for skipping
-  if (gamemode = commercial) and (finalecount > 50) then
+  if (gamemode = commercial) and (TFinaleData.finalecount > 50) then
   begin
     // go on to the next level
     i := 0;
@@ -464,7 +475,7 @@ begin
 
     if i < MAXPLAYERS then
     begin
-      if using_FMI then
+      if TFinaleData.using_FMI then
         TFinaleLocalRoutines.FMI_Ticker
       else if TGameSession.GameMap = 30 then
         TFinaleLocalRoutines.F_StartCast
@@ -474,22 +485,22 @@ begin
   end;
 
   // advance animation
-  inc(finalecount);
+  inc(TFinaleData.finalecount);
 
-  if finalestage = 2 then
+  if TFinaleData.finalestage = 2 then
   begin
     TFinaleLocalRoutines.F_CastTicker;
     exit;
   end;
 
-  if (finalestage = 0) and (finalecount > Length(finaletext) * TEXTSPEED + TEXTWAIT) then
+  if (TFinaleData.finalestage = 0) and (TFinaleData.finalecount > Length(finaletext) * TEXTSPEED + TEXTWAIT) then
   begin
-    if using_FMI then
+    if TFinaleData.using_FMI then
       TFinaleLocalRoutines.FMI_Ticker
     else if gamemode <> commercial then
     begin
-      finalecount := 0;
-      finalestage := 1;
+      TFinaleData.finalecount := 0;
+      TFinaleData.finalestage := 1;
       wipegamestate := -1;    // force a wipe
       if TGameSession.GameEpisode = 3 then
         TSoundRoutines.S_StartMusic(Ord(mus_bunny));
@@ -527,7 +538,7 @@ begin
   ch := finaletext;
   len := Length(ch);
 
-  count := (finalecount - 10) div TEXTSPEED;
+  count := (TFinaleData.finalecount - 10) div TEXTSPEED;
   if count < 0 then
     count := 0;
 
@@ -558,10 +569,10 @@ begin
       continue;
     end;
 
-    w := hu_font[c1].width;
+    w := THudRoutines.hu_font[c1].width;
     if cx + w > 320 then
       break;
-    V_DrawPatch(cx, cy, SCN_TMP, hu_font[c1], false);
+    V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
     cx := cx + w;
     dec(count);
   end;
@@ -570,15 +581,6 @@ begin
   V_FullScreenStretch;
 end;
 
-var
-  castnum: integer;
-  casttics: integer;
-  caststate: Pstate_t;
-  castdeath: boolean;
-  castframes: integer;
-  castonmelee: integer;
-  castattacking: boolean;
-
 //==============================================================================
 //
 // F_StartCast
@@ -586,17 +588,17 @@ var
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_StartCast;
 begin
-  if finalestage = 2 then
+  if TFinaleData.finalestage = 2 then
     exit;
   wipegamestate := -1;    // force a screen wipe
-  castnum := 0;
-  caststate := @states[mobjinfo[Ord(castorder[castnum]._type)].seestate];
-  casttics := caststate.tics;
-  castdeath := false;
-  finalestage := 2;
-  castframes := 0;
-  castonmelee := 0;
-  castattacking := false;
+  TFinaleData.castnum := 0;
+  TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+  TFinaleData.casttics := TFinaleData.caststate.tics;
+  TFinaleData.castdeath := false;
+  TFinaleData.finalestage := 2;
+  TFinaleData.castframes := 0;
+  TFinaleData.castonmelee := 0;
+  TFinaleData.castattacking := false;
   TSoundRoutines.S_ChangeMusic(Ord(mus_evil), true);
 end;
 
@@ -610,38 +612,38 @@ var
   st: integer;
   sfx: integer;
 begin
-  dec(casttics);
-  if casttics > 0 then
+  dec(TFinaleData.casttics);
+  if TFinaleData.casttics > 0 then
     exit; // not time to change state yet
 
-  if (caststate.tics = -1) or (caststate.nextstate = S_NULL) then
+  if (TFinaleData.caststate.tics = -1) or (TFinaleData.caststate.nextstate = S_NULL) then
   begin
     // switch from deathstate to next monster
-    inc(castnum);
-    castdeath := false;
-    if castorder[castnum].name = '' then
-      castnum := 0;
-    if mobjinfo[Ord(castorder[castnum]._type)].seesound <> 0 then
-      TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(castorder[castnum]._type)].seesound);
-    caststate := @states[mobjinfo[Ord(castorder[castnum]._type)].seestate];
-    castframes := 0;
+    inc(TFinaleData.castnum);
+    TFinaleData.castdeath := false;
+    if castorder[TFinaleData.castnum].name = '' then
+      TFinaleData.castnum := 0;
+    if mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seesound <> 0 then
+      TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seesound);
+    TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+    TFinaleData.castframes := 0;
   end
   else
   begin
   // just advance to next state in animation
-    if caststate = @states[Ord(S_PLAY_ATK1)] then
+    if TFinaleData.caststate = @states[Ord(S_PLAY_ATK1)] then
     begin
-      castattacking := false;
-      castframes := 0;
-      caststate := @states[mobjinfo[Ord(castorder[castnum]._type)].seestate];
-      casttics := caststate.tics;
-      if casttics = -1 then
-        casttics := 15;
+      TFinaleData.castattacking := false;
+      TFinaleData.castframes := 0;
+      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+      TFinaleData.casttics := TFinaleData.caststate.tics;
+      if TFinaleData.casttics = -1 then
+        TFinaleData.casttics := 15;
       exit;
     end;
-    st := Ord(caststate.nextstate);
-    caststate := @states[st];
-    inc(castframes);
+    st := Ord(TFinaleData.caststate.nextstate);
+    TFinaleData.caststate := @states[st];
+    inc(TFinaleData.castframes);
 
     // sound hacks....
     case statenum_t(st) of
@@ -678,38 +680,38 @@ begin
       TSoundRoutines.S_StartSound(nil, sfx);
   end;
 
-  if castframes = 12 then
+  if TFinaleData.castframes = 12 then
   begin
     // go into attack frame
-    castattacking := true;
-    if castonmelee <> 0 then
-      caststate := @states[mobjinfo[Ord(castorder[castnum]._type)].meleestate]
+    TFinaleData.castattacking := true;
+    if TFinaleData.castonmelee <> 0 then
+      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].meleestate]
     else
-      caststate := @states[mobjinfo[Ord(castorder[castnum]._type)].missilestate];
-    castonmelee := castonmelee xor 1;
-    if caststate = @states[Ord(S_NULL)] then
+      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].missilestate];
+    TFinaleData.castonmelee := TFinaleData.castonmelee xor 1;
+    if TFinaleData.caststate = @states[Ord(S_NULL)] then
     begin
-      if castonmelee <> 0 then
-        caststate := @states[mobjinfo[Ord(castorder[castnum]._type)].meleestate]
+      if TFinaleData.castonmelee <> 0 then
+        TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].meleestate]
       else
-        caststate := @states[mobjinfo[Ord(castorder[castnum]._type)].missilestate];
+        TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].missilestate];
     end;
   end;
 
-  if castattacking then
+  if TFinaleData.castattacking then
   begin
-    if (castframes = 24) or
-       (caststate = @states[mobjinfo[Ord(castorder[castnum]._type)].seestate]) then
+    if (TFinaleData.castframes = 24) or
+       (TFinaleData.caststate = @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate]) then
     begin
-      castattacking := false;
-      castframes := 0;
-      caststate := @states[mobjinfo[Ord(castorder[castnum]._type)].seestate];
+      TFinaleData.castattacking := false;
+      TFinaleData.castframes := 0;
+      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
     end;
   end;
 
-  casttics := caststate.tics;
-  if casttics = -1 then
-    casttics := 15;
+  TFinaleData.casttics := TFinaleData.caststate.tics;
+  if TFinaleData.casttics = -1 then
+    TFinaleData.casttics := 15;
 end;
 
 //==============================================================================
@@ -725,20 +727,20 @@ begin
     exit;
   end;
 
-  if castdeath then
+  if TFinaleData.castdeath then
   begin
     result := true; // already in dying frames
     exit;
   end;
 
   // go into death frame
-  castdeath := true;
-  caststate := @states[mobjinfo[Ord(castorder[castnum]._type)].deathstate];
-  casttics := caststate.tics;
-  castframes := 0;
-  castattacking := false;
-  if mobjinfo[Ord(castorder[castnum]._type)].deathsound <> 0 then
-    TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(castorder[castnum]._type)].deathsound);
+  TFinaleData.castdeath := true;
+  TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].deathstate];
+  TFinaleData.casttics := TFinaleData.caststate.tics;
+  TFinaleData.castframes := 0;
+  TFinaleData.castattacking := false;
+  if mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].deathsound <> 0 then
+    TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].deathsound);
 
   result := true;
 end;
@@ -774,7 +776,7 @@ begin
       width := width + 4
     else
     begin
-      w := hu_font[c1].width;
+      w := THudRoutines.hu_font[c1].width;
       width := width + w;
     end;
   end;
@@ -791,8 +793,8 @@ begin
       cx := cx + 4
     else
     begin
-      w := hu_font[c1].width;
-      V_DrawPatch(cx, 180, SCN_TMP, hu_font[c1], false);
+      w := THudRoutines.hu_font[c1].width;
+      V_DrawPatch(cx, 180, SCN_TMP, THudRoutines.hu_font[c1], false);
       cx := cx + w;
     end;
   end;
@@ -814,11 +816,11 @@ begin
   // erase the entire screen to a background
   V_DrawPatchFullScreenTMP320x200(bgcastcall);
 
-  F_CastPrint(castorder[castnum].name);
+  F_CastPrint(castorder[TFinaleData.castnum].name);
 
   // draw the current frame in the middle of the screen
-  sprdef := @TRendererThings.sprites[caststate.sprite];
-  sprframe := @sprdef.spriteframes[caststate.frame and FF_FRAMEMASK];
+  sprdef := @TRendererThings.sprites[TFinaleData.caststate.sprite];
+  sprframe := @sprdef.spriteframes[TFinaleData.caststate.frame and FF_FRAMEMASK];
   lump := sprframe.lump[0];
   flip := sprframe.flip[0];
 
@@ -885,8 +887,6 @@ end;
 //
 // F_BunnyScroll
 //
-var
-  laststage: integer;
 
 //==============================================================================
 //
@@ -905,7 +905,7 @@ begin
   p1 := TWadRoutines.W_CacheLumpName('PFUB2', PU_LEVEL);
   p2 := TWadRoutines.W_CacheLumpName('PFUB1', PU_LEVEL);
 
-  scrolled := 320 - (finalecount - 230) div 2;
+  scrolled := 320 - (TFinaleData.finalecount - 230) div 2;
   if scrolled > p1.width then
     scrolled := p1.width
   else if scrolled < 0 then
@@ -919,24 +919,24 @@ begin
       F_DrawPatchCol(x, p2, x + scrolled - p1.width);
   end;
 
-  if finalecount >= 1130 + p1.width - 320 then
+  if TFinaleData.finalecount >= 1130 + p1.width - 320 then
   begin
-    if finalecount < 1180 + p1.width - 320 then
+    if TFinaleData.finalecount < 1180 + p1.width - 320 then
     begin
       V_DrawPatch((320 - 13 * 8) div 2,
                   (200 - 8 * 8) div 2,
                    SCN_TMP, 'END0', false);
-      laststage := 0;
+      TFinaleData.laststage := 0;
     end
     else
     begin
-      stage := (finalecount - (1180 + p1.width - 320)) div 5;
+      stage := (TFinaleData.finalecount - (1180 + p1.width - 320)) div 5;
       if stage > 6 then
         stage := 6;
-      if stage > laststage then
+      if stage > TFinaleData.laststage then
       begin
         TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
-        laststage := stage;
+        TFinaleData.laststage := stage;
       end;
 
       sprintf(name,'END%d', [stage]);
@@ -958,19 +958,19 @@ end;
 //==============================================================================
 class procedure TFinaleRoutines.F_Drawer;
 begin
-  if Assigned(f_replacementdrawer) then
+  if Assigned(TFinaleData.f_replacementdrawer) then
   begin
-    f_replacementdrawer;
+    TFinaleData.f_replacementdrawer();
     exit;
   end;
 
-  if using_FMI then
+  if TFinaleData.using_FMI then
   begin
-    if finalestage = 0 then
+    if TFinaleData.finalestage = 0 then
     begin
       TFinaleLocalRoutines.F_TextWrite;
       if TGameSession.GameMapInfo.endpic = '' then
-        using_FMI := false;
+        TFinaleData.using_FMI := false;
     end
     else if TGameSession.GameMapInfo.endpic = '$BUNNY' then
       TFinaleLocalRoutines.F_BunnyScroll
@@ -979,13 +979,13 @@ begin
     exit;
   end;
 
-  if finalestage = 2 then
+  if TFinaleData.finalestage = 2 then
   begin
     TFinaleLocalRoutines.F_CastDrawer;
     exit;
   end;
 
-  if finalestage = 0 then
+  if TFinaleData.finalestage = 0 then
   begin
     TFinaleLocalRoutines.F_TextWrite;
     exit;
@@ -1070,7 +1070,7 @@ initialization
   castorder[17].name := '';
   castorder[17]._type := mobjtype_t(0);
 
-  laststage := 0;
+  TFinaleData.laststage := 0;
 
 end.
 

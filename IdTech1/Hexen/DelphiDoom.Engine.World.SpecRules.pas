@@ -363,7 +363,7 @@ begin
             TSoundRoutines.S_StartSound(nil, Ord(SFX_ARTIFACT_USE))
           else
             TSoundRoutines.S_StartSound(nil, Ord(SFX_PUZZLE_SUCCESS));
-          ArtifactFlash := 4;
+          TStatusBarRoutines.ArtifactFlash := 4;
         end;
         result := true;
         exit;

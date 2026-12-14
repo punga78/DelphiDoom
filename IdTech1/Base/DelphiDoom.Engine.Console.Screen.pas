@@ -672,7 +672,7 @@ begin
                  (Chr(LKey) in [' ', '.', '!', '-', '+', '=', '*', '/', '\']) then
               begin
                 if FShiftDown then
-                  LKey := Ord(shiftxform[LKey]);
+                  LKey := Ord(THudRoutines.shiftxform[LKey]);
                 FInput.AppendChar(Chr(LKey));
               end;
             end;
@@ -853,8 +853,8 @@ begin
 {$ENDIF}) then
           begin
             LPatch :=
-{$IFDEF DOOM_OR_STRIFE}hu_font
-{$ELSE}hu_font3
+{$IFDEF DOOM_OR_STRIFE}THudRoutines.hu_font
+{$ELSE}THudRoutines.hu_font3
 {$ENDIF}[Ord(LChar) - Ord(HU_FONTSTART)];
             if LChar in FIXED_PITCH_CHARS then
             begin
@@ -896,8 +896,8 @@ begin
 {$ENDIF}) and (LX < LXMax) then
       begin
         LPatch :=
-{$IFDEF DOOM_OR_STRIFE}hu_font
-{$ELSE}hu_font3
+{$IFDEF DOOM_OR_STRIFE}THudRoutines.hu_font
+{$ELSE}THudRoutines.hu_font3
 {$ENDIF}[Ord(LChar) - Ord(HU_FONTSTART)];
         if LChar in FIXED_PITCH_CHARS then
         begin
@@ -917,8 +917,8 @@ begin
     if FCursorOn and (LX < LXMax) then
     begin
       LPatch :=
-{$IFDEF DOOM_OR_STRIFE}hu_font
-{$ELSE}hu_font3
+{$IFDEF DOOM_OR_STRIFE}THudRoutines.hu_font
+{$ELSE}THudRoutines.hu_font3
 {$ENDIF}[Ord('_') - Ord(HU_FONTSTART)];
       V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
     end;
@@ -933,8 +933,8 @@ begin
     if FCursorOn and (FCursorX < LXMax) then
     begin
       LPatch :=
-{$IFDEF DOOM_OR_STRIFE}hu_font
-{$ELSE}hu_font3
+{$IFDEF DOOM_OR_STRIFE}THudRoutines.hu_font
+{$ELSE}THudRoutines.hu_font3
 {$ENDIF}[Ord('_') - Ord(HU_FONTSTART)];
       V_DrawPatch(FCursorX, FCursorY, SCN_CON, LPatch, false);
     end;

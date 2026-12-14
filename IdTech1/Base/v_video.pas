@@ -3418,7 +3418,7 @@ begin
     exit;
   end;
 
-  LP := TWadRoutines.W_CacheLumpNum(lu_palette, PU_STATIC);
+  LP := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
   LPalette := PByteArray(NativeInt(LP) + st_palette * 768);
 
   TScreenPalette.ConvertThroughColormap(System.PByte(LPalette), System.PByte(TRendererColormapsState.customcolormap.colormap),
@@ -3763,7 +3763,7 @@ begin
 
   memfree(Pointer(LBufl), LW * SizeOf(LongWord));
 
-  if amstate <> am_only then
+  if TAutomapRoutines.amstate <> am_only then
   begin
     V_CopyRect(0, 0, SCN_ST2, LL, ST_HEIGHT, 0, ST_Y, SCN_FG, true);
     V_CopyRect(320 - LL, 0, SCN_ST2, LL, ST_HEIGHT, 320 - LL, ST_Y, SCN_FG, true);
@@ -3836,7 +3836,7 @@ begin
     memfree(Pointer(LBufb), SCREENWIDTH * SizeOf(byte));
   end;
 
-  if amstate <> am_only then
+  if TAutomapRoutines.amstate <> am_only then
   begin
     V_CopyRect(0, 0, SCN_ST2, LL, ST_HEIGHT, 0, ST_Y, SCN_FG, true);
     V_CopyRect(320 - LL, 0, SCN_ST2, LL, ST_HEIGHT, 320 - LL, ST_Y, SCN_FG, true);

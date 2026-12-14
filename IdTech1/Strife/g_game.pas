@@ -2040,9 +2040,9 @@ begin
 
   TMainRoutines.stonecold := false;  // villsa [STRIFE]
 
-  if amstate <> am_inactive then
+  if TAutomapRoutines.amstate <> am_inactive then
   begin
-    amstate := am_inactive;
+    TAutomapRoutines.amstate := am_inactive;
     AM_Stop;
   end;
 
@@ -2719,7 +2719,7 @@ begin
   TGameSession.UserGame := true;  // will be set false if a demo
   TGameSession.Paused := false;
   TGameRoutines.G_FinishedDemoPlayback;
-  amstate := am_inactive;
+  TAutomapRoutines.amstate := am_inactive;
   TGameSession.viewactive := true;
   TGameSession.GameMap := AMap;
   TGameSession.GameSkill := ASkill;
