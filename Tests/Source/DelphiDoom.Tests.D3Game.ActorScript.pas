@@ -55,6 +55,8 @@ type
     [Test]
     procedure DovrebbeAvvisareUnaVoltaPerUnEventoNonSupportato;
     [Test]
+    procedure DovrebbeAspettareEChiamareFunzioniDagliEventiDellEntita;
+    [Test]
     procedure DovrebbeEseguireDestroyAllaRimozione;
     [Test]
     procedure NonDovrebbeEseguireDestroyAllaChiusuraDellaMappa;
@@ -70,6 +72,9 @@ uses
 const
   SScript =
     'scriptEvent void waitFrame();'#10 +
+    'scriptEvent void wait( float time );'#10 +
+    'scriptEvent float hasFunction( string name );'#10 +
+    'scriptEvent void callFunction( string name );'#10 +
     'scriptEvent void animState( float channel, string name, float blend );'#10 +
     'scriptEvent float playAnim( float channel, string name );'#10 +
     'scriptEvent float playCycle( float channel, string name );'#10 +
@@ -118,6 +123,14 @@ const
     'void pingpong::init() { setState( "state_Ping" ); }'#10 +
     'void pingpong::state_Ping() { setState( "state_Pong" ); }'#10 +
     'void pingpong::state_Pong() { setState( "state_Ping" ); }'#10 +
+    'object walker { void init(); void hello(); };'#10 +
+    'void walker::hello() { sys.println( "hello called" ); }'#10 +
+    'void walker::init() {'#10 +
+    '  if ( hasFunction( "hello" ) && !hasFunction( "nothing" ) ) { callFunction( "hello" ); }'#10 +
+    '  wait( 0.05 );'#10 +
+    '  sys.println( "waited" );'#10 +
+    '  while( 1 ) { waitFrame(); }'#10 +
+    '}'#10 +
     'object broken { void init(); };'#10 +
     'void broken::init() { setState( "state_Nothing" ); }'#10 +
     'object curious { void init(); };'#10 +
@@ -163,7 +176,7 @@ begin
   FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN + SScript);
   FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True) + MonsterText(3, 'ai1', 'monster') +
     MonsterText(4, 'ping1', 'pingpong') + MonsterText(5, 'broken1', 'broken') +
-    MonsterText(6, 'curious1', 'curious'));
+    MonsterText(6, 'curious1', 'curious') + MonsterText(7, 'walker1', 'walker'));
   SetDataFile('models/test/cube.md5mesh', 'cube.md5mesh');
   SetDataFile('models/test/cube.md5anim', 'cube.md5anim');
   FLog := TIdLibLogRecorder.Create;
@@ -294,6 +307,17 @@ procedure TTestD3GameActorScript.DovrebbeAvvisareUnaVoltaPerUnEventoNonSupportat
 begin
   Frames(3);
   Assert.AreEqual(1, Printed('script event ''getEnemy'' is not supported'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeAspettareEChiamareFunzioniDagliEventiDellEntita;
+begin
+  Frames(2);
+  Assert.AreEqual(1, Printed('hello called'), FLog.Entries.Text);
+  Assert.AreEqual(0, Printed('waited'), 'wait ferma il thread');
+  // 50 ms a 16 ms per fotogramma
+  Frames(5);
+  Assert.AreEqual(1, Printed('waited'), FLog.Entries.Text);
+  Assert.IsFalse(AI('walker1').ScriptFailed, FLog.Entries.Text);
 end;
 
 procedure TTestD3GameActorScript.DovrebbeEseguireDestroyAllaRimozione;

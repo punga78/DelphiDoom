@@ -160,6 +160,7 @@ uses
   DelphiDoom.D3Game.Actor in '..\IdTech4\D3Game\DelphiDoom.D3Game.Actor.pas',
   DelphiDoom.D3Game.ScriptThread in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptThread.pas',
   DelphiDoom.D3Game.ScriptActors in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptActors.pas',
+  DelphiDoom.D3Game.Entity.ThreadEvents in '..\IdTech4\D3Game\DelphiDoom.D3Game.Entity.ThreadEvents.pas',
   DelphiDoom.D3Game.AnimState in '..\IdTech4\D3Game\DelphiDoom.D3Game.AnimState.pas',
   DelphiDoom.D3Game.ActorScripts.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.ActorScripts.Intf.pas',
   DelphiDoom.D3Game.Actor.Script in '..\IdTech4\D3Game\DelphiDoom.D3Game.Actor.Script.pas',
