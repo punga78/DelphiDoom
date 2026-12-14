@@ -239,7 +239,9 @@ function V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFou
 procedure V_InitDrawTextures;
 
 var
-  usegamma: byte;
+  // Integer: m_defs reads and writes it through a PInteger (tInteger); as a byte the write ran over the
+  // following variable (since #266 wave 11 the first bytes of TVideoRoutines.gammatable)
+  usegamma: integer;
 
   videopal: array[0..255] of LongWord absolute DelphiDoom.Video.PatchZoomer.VideoZoomPalette;
 
