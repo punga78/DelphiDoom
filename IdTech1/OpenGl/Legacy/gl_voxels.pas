@@ -743,7 +743,7 @@ begin
 
   TGlVoxelLocalRoutines.gld_InitVoxelTexture;
   vx_membuffer := malloc(LSize);
-  VX_InitVoxels;
+  TVoxelRoutines.VX_InitVoxels;
   memfree(vx_membuffer, LSize);
 end;
 
@@ -754,7 +754,7 @@ end;
 //==============================================================================
 class procedure TGlVoxelRoutines.gld_VoxelsDone;
 begin
-  VX_VoxelsDone;
+  TVoxelRoutines.VX_VoxelsDone;
   glDeleteTextures(1, @voxeltexture);
 end;
 

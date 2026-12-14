@@ -38,51 +38,12 @@ uses
   d_delphi,
   DelphiDoom.Imaging.Intf;
 
-//==============================================================================
-//
-// wipe_Configure
-// The melt of LibsImaging, given by the composition root
-//
-//==============================================================================
-procedure wipe_Configure(const AMelt: IImagingMeltWipe);
-
-//==============================================================================
-//
-// wipe_StartScreen
-//
-//==============================================================================
-procedure wipe_StartScreen;
-
-//==============================================================================
-//
-// wipe_EndScreen
-//
-//==============================================================================
-procedure wipe_EndScreen;
-
-//==============================================================================
-//
-// wipe_Ticker
-//
-//==============================================================================
-function wipe_Ticker(ATicks: integer): boolean;
-
 type
   // The wipe of a game that does not melt the screen (Radix fades): it draws on dest (count pixels)
   // what the wipe shows after ticks more tics, between the screen before (scr_start) and the screen
   // after (scr_end); first is true at the first call of a wipe; true when the wipe is over
   wipe_custom_t = function(const scr_start, scr_end, dest: PLongWordArray; const count, ticks: integer;
     const first: boolean): boolean;
-
-//==============================================================================
-//
-// wipe_ConfigureCustom
-//
-// Given by the part of the composition of a game with its own wipe (software
-// renderer only). Without it, and for every other game, the screen melts.
-//
-//==============================================================================
-procedure wipe_ConfigureCustom(const ACustom: wipe_custom_t);
 
 type
   wipe_t = (
@@ -101,12 +62,6 @@ var
 var
   w_screen32: PLongWordArray = nil;
 
-//==============================================================================
-//
-// wipe_ClearMemory
-//
-//==============================================================================
-procedure wipe_ClearMemory;
 {$ENDIF}
 
 type
@@ -167,37 +122,7 @@ var
 var
   melt_wipe: IImagingMeltWipe = nil;
 
-procedure wipe_Configure(const AMelt: IImagingMeltWipe);
-begin
-  TWipeRoutines.wipe_Configure(AMelt);
-end;
-
-procedure wipe_StartScreen;
-begin
-  TWipeRoutines.wipe_StartScreen;
-end;
-
-procedure wipe_EndScreen;
-begin
-  TWipeRoutines.wipe_EndScreen;
-end;
-
-function wipe_Ticker(ATicks: integer): boolean;
-begin
-  Result := TWipeRoutines.wipe_Ticker(ATicks);
-end;
-
-procedure wipe_ConfigureCustom(const ACustom: wipe_custom_t);
-begin
-  TWipeRoutines.wipe_ConfigureCustom(ACustom);
-end;
-
 {$IFDEF OPENGL}
-procedure wipe_ClearMemory;
-begin
-  TWipeRoutines.wipe_ClearMemory;
-end;
-
 {$ENDIF}
 
 //==============================================================================

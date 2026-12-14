@@ -1743,7 +1743,7 @@ begin
       // Otherwise, update as little as possible
       else
         TStatusBarLocalRoutines.ST_DiffDraw;
-      V_StatusBarStretch;
+      TVideoRoutines.V_StatusBarStretch;
     end;
   end
   else

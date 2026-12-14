@@ -37,7 +37,7 @@ uses
 
 procedure TEngineDisplayModeApplier.ApplyDisplayMode(AWidth, AHeight: Integer);
 begin
-  V_SetDisplayMode(AWidth, AHeight);
+  TDisplayModeRoutines.V_SetDisplayMode(AWidth, AHeight);
 end;
 
 procedure TEngineDisplayModeApplier.ApplyGLDisplayMode;

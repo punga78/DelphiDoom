@@ -1553,10 +1553,10 @@ var
 begin
 {$IFNDEF OPENGL}
   if usemultithread then
-    V_DrawPatchTransparentMT(0, 56, SCN_FG, invpbak2, true)
+    TVideoRoutines.V_DrawPatchTransparentMT(0, 56, SCN_FG, invpbak2, true)
   else
 {$ENDIF}
-    V_DrawPatchTransparent(0, 56, SCN_FG, invpbak2, true);
+    TVideoRoutines.V_DrawPatchTransparent(0, 56, SCN_FG, invpbak2, true);
   V_DrawPatch(0, 56,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
@@ -1752,10 +1752,10 @@ begin
   begin
 {$IFNDEF OPENGL}
     if usemultithread then
-      V_DrawPatchTransparentMT(0, 56, SCN_FG, invpbak2, true)
+      TVideoRoutines.V_DrawPatchTransparentMT(0, 56, SCN_FG, invpbak2, true)
     else
 {$ENDIF}
-      V_DrawPatchTransparent(0, 56, SCN_FG, invpbak2, true);
+      TVideoRoutines.V_DrawPatchTransparent(0, 56, SCN_FG, invpbak2, true);
     V_DrawPatch(0, 56,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
@@ -1779,7 +1779,7 @@ begin
       exit;
     end;
 
-    V_DrawPatchTransparent(0, 56, SCN_FG, invpbak, true);
+    TVideoRoutines.V_DrawPatchTransparent(0, 56, SCN_FG, invpbak, true);
 {$IFNDEF OPENGL}
      V_DrawPatch(0, 56, SCN_FG, invpop, true);
 {$ENDIF}

@@ -215,7 +215,7 @@ begin
     begin
       if (y < viewwindowy) or (y >= viewwindowy + viewheight) then
 {$IFDEF OPENGL}
-        TRendererDraw.R_VideoErase(V_PreserveGLY(yoffset), GLDRAWWIDTH) // erase entire line
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset), GLDRAWWIDTH) // erase entire line
 {$ELSE}
         TRendererDraw.R_VideoErase(yoffset, SCREENWIDTH) // erase entire line
 {$ENDIF}
@@ -223,9 +223,9 @@ begin
       begin
         // erase left border
 {$IFDEF OPENGL}
-        TRendererDraw.R_VideoErase(V_PreserveGLY(yoffset), V_PreserveGLX(viewwindowx));
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset), TVideoRoutines.V_PreserveGLX(viewwindowx));
         // erase right border     asfa
-        TRendererDraw.R_VideoErase(V_PreserveGLY(yoffset + viewwindowx + viewwidth), V_PreserveGLX(viewwindowx));
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset + viewwindowx + viewwidth), TVideoRoutines.V_PreserveGLX(viewwindowx));
 {$ELSE}
         TRendererDraw.R_VideoErase(yoffset, viewwindowx);
         // erase right border
@@ -401,7 +401,7 @@ begin
 {$ENDIF}
   while i > 0 do
   begin
-    V_DrawPatchTransparent(x, y, SCN_FG, dp,
+    TVideoRoutines.V_DrawPatchTransparent(x, y, SCN_FG, dp,
 {$IFDEF OPENGL}true
 {$ELSE}false
 {$ENDIF});

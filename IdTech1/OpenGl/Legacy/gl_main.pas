@@ -432,7 +432,7 @@ begin
       begin
         wipe := true;
 {$IFDEF STRIFE}TFadeRoutines.fade_StartScreen
-{$ELSE}wipe_StartScreen
+{$ELSE}TWipeRoutines.wipe_StartScreen
 {$ENDIF};
         wipegamestate := Ord(TGameSession.GameState);
       end;
@@ -486,7 +486,7 @@ begin
 {$IFDEF STRIFE}
   TFadeRoutines.fade_EndScreen;
 {$ELSE}
-  wipe_EndScreen;
+  TWipeRoutines.wipe_EndScreen;
 {$ENDIF}
 
   wipedisplay := true;
@@ -503,7 +503,7 @@ begin
     LWipeStart := LNowTime;
     LDone :=
 {$IFDEF STRIFE}TFadeRoutines.fade_Ticker
-{$ELSE}wipe_Ticker
+{$ELSE}TWipeRoutines.wipe_Ticker
 {$ENDIF}(LTics);
     MT_ZeroMemory(screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
     TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
@@ -514,7 +514,7 @@ begin
 {$IFDEF STRIFE}
   TFadeRoutines.fade_ClearMemory;
 {$ELSE}
-  wipe_ClearMemory;
+  TWipeRoutines.wipe_ClearMemory;
 {$ENDIF}
   wipedisplay := false;
   wipe := false;
@@ -638,7 +638,7 @@ begin
     SCREENWIDTH := LWidth;
     SCREENHEIGHT := LHeight;
 
-    V_ReInit;
+    TVideoRoutines.V_ReInit;
     gl_frameender.DeleteOverlayTexture;
     gl_frameender.CreateOverlayTexture;
 
@@ -648,7 +648,7 @@ begin
     TEngineGlContext.InitState;
     glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
 
-    AM_Start;               // Start the automap
+    TAutomapRoutines.AM_Start;               // Start the automap
     TGlMainRoutines.GL_Console.AdjustScreenSize;
     TRendererMain.R_ExecuteSetViewSize;   // Set-up new SCREENWIDTH & SCREENHEIGHT
     overlay.ReCalcOverlayLookUp;

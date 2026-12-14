@@ -281,7 +281,7 @@ begin
         if (LI = 0) or (LI = 8) then
           LPtrans8^ := V_FindAproxColorIndex(@LPalL, LC) and $FF
         else
-          LPtrans8^ := V_FindAproxColorIndexExcluding(@LPalL, LC, 0, 255, LK) and $FF;
+          LPtrans8^ := TVideoRoutines.V_FindAproxColorIndexExcluding(@LPalL, LC, 0, 255, LK) and $FF;
         inc(LPtrans8);
       end;
     end;
@@ -329,7 +329,7 @@ begin
         if (LI = 0) or (LI = 8) then
           LPtrans8^ := V_FindAproxColorIndex(@LPalL, LC) and $FF
         else
-          LPtrans8^ := V_FindAproxColorIndexExcluding(@LPalL, LC, 0, 255, LK) and $FF;
+          LPtrans8^ := TVideoRoutines.V_FindAproxColorIndexExcluding(@LPalL, LC, 0, 255, LK) and $FF;
         inc(LPtrans8);
       end;
     end;

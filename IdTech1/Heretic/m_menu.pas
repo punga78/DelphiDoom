@@ -794,7 +794,7 @@ begin
     w := hu_font[c].width;
     if (cx + w) > 320 then
       break;
-    V_DrawPatchZoomed(cx, cy, SCN_TMP, hu_font[c], false, fraczoom);
+    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, hu_font[c], false, fraczoom);
     cx := cx + w * fraczoom div FRACUNIT;
   end;
 end;
@@ -876,7 +876,7 @@ begin
     w := hu_font2[c].width;
     if (cx + w) > 320 then
       break;
-    V_DrawPatchZoomed(cx, cy, SCN_TMP, hu_font2[c], false, fraczoom);
+    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, hu_font2[c], false, fraczoom);
     cx := cx + w * fraczoom div FRACUNIT;
   end;
 end;
@@ -4707,7 +4707,7 @@ begin
   V_ShadeBackground(half, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) - half);
 {$ELSE}
   half := SCREENWIDTH * SCREENHEIGHT div 2;
-  V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
+  TVideoRoutines.V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
 {$ENDIF}
   result := 0;
 end;
@@ -4732,7 +4732,7 @@ begin
 {$IFDEF OPENGL}
       V_ShadeBackground(0, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) div 2);
 {$ELSE}
-      V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
+      TVideoRoutines.V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
 {$ENDIF}
       // Wait for extra thread to terminate.
       threadmenushader.Wait;
@@ -4741,7 +4741,7 @@ begin
 {$IFDEF OPENGL}
       V_ShadeBackground;
 {$ELSE}
-      V_ShadeScreen(SCN_FG);
+      TVideoRoutines.V_ShadeScreen(SCN_FG);
 {$ENDIF}
   end;
 end;
@@ -4790,13 +4790,13 @@ begin
       desth := height * h div 200;
       if inhelpscreens then
       begin
-        V_CopyRectTransparentEx(srcx, srcy, SCN_TMP, srcw, 200, destx, desty, SCN_FG, destw, desth);
+        TVideoRoutines.V_CopyRectTransparentEx(srcx, srcy, SCN_TMP, srcw, 200, destx, desty, SCN_FG, destw, desth);
         inhelpscreens := false;
       end
       else
       begin
         M_MenuShader;
-        V_CopyRectTransparentEx(srcx, srcy, SCN_TMP, srcw, srch, destx, desty, SCN_FG, destw, desth);
+        TVideoRoutines.V_CopyRectTransparentEx(srcx, srcy, SCN_TMP, srcw, srch, destx, desty, SCN_FG, destw, desth);
       end;
       Exit;
     end;

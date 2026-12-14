@@ -59,7 +59,7 @@ var
   LItem: voxelmanageritem_t;
 begin
   LItem.name := ShortString(AItem.Name);
-  Result := VX_FindVoxel(string(LItem.name));
+  Result := TVoxelRoutines.VX_FindVoxel(string(LItem.name));
   if Result >= 0 then
     Exit;
 
@@ -68,7 +68,7 @@ begin
   LItem.placedspin := AItem.PlacedSpin;
   LItem.flags := AItem.Flags;
   FBuilder.Build(AItem, LItem);
-  Result := VX_AddVoxel(LItem);
+  Result := TVoxelRoutines.VX_AddVoxel(LItem);
 end;
 
 procedure TEngineVoxelDefinitionSink.AddState(const AState: TVoxelDefinitionState);
@@ -78,12 +78,12 @@ begin
   LState.voxelidx := AState.VoxelIndex;
   LState.frame := AState.Frame;
   LState.state := AState.State;
-  VX_AddVoxelState(LState);
+  TVoxelRoutines.VX_AddVoxelState(LState);
 end;
 
 procedure TEngineVoxelDefinitionSink.CheckSprite(const ASpriteName, AVoxelName: string);
 begin
-  VX_CheckVoxelSprite(ASpriteName, AVoxelName);
+  TVoxelRoutines.VX_CheckVoxelSprite(ASpriteName, AVoxelName);
 end;
 
 end.

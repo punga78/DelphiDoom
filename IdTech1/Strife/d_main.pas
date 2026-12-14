@@ -1002,7 +1002,7 @@ begin
         if TGameSession.GameTic <> 0 then
         begin
           if amstate = am_only then
-            AM_Drawer;
+            TAutomapRoutines.AM_Drawer;
           if
 {$IFNDEF OPENGL}LWipe or
 {$ENDIF}((viewheight <> SCREENHEIGHT) and viewfullscreen) then
@@ -1030,7 +1030,7 @@ begin
     begin
       TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[displayplayer]);
       if amstate = am_overlay then
-        AM_Drawer;
+        TAutomapRoutines.AM_Drawer;
     end;
 {$ENDIF}
     if TGameSession.GameTic <> 0 then
@@ -1213,7 +1213,7 @@ begin
   end;
   if TGameSession.GameState = GS_LEVEL then
     if amstate = am_overlay then
-      AM_Drawer;
+      TAutomapRoutines.AM_Drawer;
   D_DisplayHU;
   TMainLocalRoutines.D_FinishUpdate; // page flip or blit buffer
 end;
@@ -2685,12 +2685,12 @@ begin
   TStartupConsoleRoutines.SUC_Progress(55);
 
   printf('V_Init: allocate screens.'#13#10);
-  V_Init;
+  TVideoRoutines.V_Init;
 
   TStartupConsoleRoutines.SUC_Progress(56);
 
   printf('AM_Init: initializing automap.'#13#10);
-  AM_Init;
+  TAutomapRoutines.AM_Init;
 
   printf('MObj_Init: initializing mobj commands.'#13#10);
   TMobjBaseRoutines.MObj_Init;
@@ -2994,7 +2994,7 @@ begin
   printf('P_ACSShutDown: Shut down ACS script.'#13#10);
   P_ACSShutDown;
   printf('T_ShutDown: Shut down texture manager.'#13#10);
-  V_ShutDownDrawTextures;
+  TVideoRoutines.V_ShutDownDrawTextures;
   printf('SC_ShutDown: Shut down script engine.'#13#10);
   TMainLocalRoutines.D_ActorDef.ShutDown;
   printf('SC_ShutDownGameDefines: Shut down global defines.'#13#10);
@@ -3018,11 +3018,11 @@ begin
   printf('W_ShutDown: Shut down WAD file system.'#13#10);
   TWadRoutines.W_ShutDown;
   printf('V_ShutDown: Shut down screens.'#13#10);
-  V_ShutDown;
+  TVideoRoutines.V_ShutDown;
   printf('MT_ShutDown: Shut down multithreading utilities.'#13#10);
   TWorkerRoutines.MT_ShutDown;
   printf('AM_ShutDown: Shut down automap.'#13#10);
-  AM_ShutDown;
+  TAutomapRoutines.AM_ShutDown;
   printf('MObj_ShutDown: Shut down mobjs.'#13#10);
   TMobjBaseRoutines.MObj_ShutDown;
   printf('SV_ShutDownSerializers: Shut down serializers.'#13#10);

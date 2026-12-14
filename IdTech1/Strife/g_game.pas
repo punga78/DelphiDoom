@@ -1992,7 +1992,7 @@ begin
       begin
         TTickRoutines.P_Ticker;
         TStatusBarRoutines.ST_Ticker;
-        AM_Ticker;
+        TAutomapRoutines.AM_Ticker;
         THudRoutines.HU_Ticker;
       end;
     GS_FINALE:

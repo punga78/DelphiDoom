@@ -230,30 +230,6 @@ var
 function AM_Responder(AEv: Pevent_t): boolean;
 
 //==============================================================================
-// AM_Ticker
-//
-// Called by main loop.
-//
-//==============================================================================
-procedure AM_Ticker;
-
-//==============================================================================
-// AM_Drawer
-//
-// Called by main loop,
-// called instead of view drawer if automap active.
-//
-//==============================================================================
-procedure AM_Drawer;
-
-//==============================================================================
-//
-// AM_Init
-//
-//==============================================================================
-procedure AM_Init;
-
-//==============================================================================
 // AM_Stop
 //
 // Called to force the automap to quit
@@ -262,34 +238,10 @@ procedure AM_Init;
 //==============================================================================
 procedure AM_Stop;
 
-//==============================================================================
-//
-// AM_Start
-//
-//==============================================================================
-procedure AM_Start;
-
 var
   allowautomapoverlay: boolean;
   allowautomaprotate: boolean;
   texturedautomap: boolean;
-
-//==============================================================================
-//
-// AM_ShutDown
-//
-//==============================================================================
-procedure AM_ShutDown;
-
-//==============================================================================
-// AM_Configure
-//
-// Gives the automap the window on the map and the marks of IdTech1\Automap (done by
-// ComposeEngine). Without it the automap stops with I_Error.
-//
-//==============================================================================
-procedure AM_Configure(const AView: IAutomapView; const ANavigator: IAutomapNavigator;
-  const AMarks: IAutomapMarks);
 
 type
   /// <summary>
@@ -411,39 +363,9 @@ begin
   Result := TAutomapRoutines.AM_Responder(AEv);
 end;
 
-procedure AM_Ticker;
-begin
-  TAutomapRoutines.AM_Ticker;
-end;
-
-procedure AM_Drawer;
-begin
-  TAutomapRoutines.AM_Drawer;
-end;
-
-procedure AM_Init;
-begin
-  TAutomapRoutines.AM_Init;
-end;
-
 procedure AM_Stop;
 begin
   TAutomapRoutines.AM_Stop;
-end;
-
-procedure AM_Start;
-begin
-  TAutomapRoutines.AM_Start;
-end;
-
-procedure AM_ShutDown;
-begin
-  TAutomapRoutines.AM_ShutDown;
-end;
-
-procedure AM_Configure(const AView: IAutomapView; const ANavigator: IAutomapNavigator; const AMarks: IAutomapMarks);
-begin
-  TAutomapRoutines.AM_Configure(AView, ANavigator, AMarks);
 end;
 
 //==============================================================================
@@ -1566,7 +1488,7 @@ begin
 {$IFDEF OPENGL}
         TGlAutomapRoutines.gld_AddAutomapPatch(LFx, LFy, marknumsid[LI])
 {$ELSE}
-        V_DrawPatchZoomed(LFx, LFy, SCN_FG, marknums[LI], false, FRACUNIT * SCREENHEIGHT div 200);
+        TVideoRoutines.V_DrawPatchZoomed(LFx, LFy, SCN_FG, marknums[LI], false, FRACUNIT * SCREENHEIGHT div 200);
 {$ENDIF}
     end;
   end;

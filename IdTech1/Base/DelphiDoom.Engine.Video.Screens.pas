@@ -89,7 +89,7 @@ end;
 procedure TEngineScreens.CopyCustomScreen(const ASource: PByteArray; const AWidth: Integer;
   const AHeight: Integer; const ADestination: Integer);
 begin
-  V_CopyCustomScreen(ASource, AWidth, AHeight, ADestination);
+  TVideoRoutines.V_CopyCustomScreen(ASource, AWidth, AHeight, ADestination);
 end;
 
 end.

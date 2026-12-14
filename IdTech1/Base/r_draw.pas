@@ -679,7 +679,7 @@ begin
     'brdr_br', false);
 {$ENDIF}
 
-  V_RemoveTransparency(SCN_TMP, 0, -1);
+  TVideoRoutines.V_RemoveTransparency(SCN_TMP, 0, -1);
   V_CopyRect(0, 0, SCN_TMP, V_GetScreenWidth(SCN_TMP), V_GetScreenHeight(SCN_TMP), 0, 0, SCN_BG, true);
 
   TRendererDrawLocal.R_ScreenBlanc(SCN_BG);
@@ -764,7 +764,7 @@ begin
     Z_ChangeTag(patch, PU_CACHE);
   end;
 
-  V_RemoveTransparency(SCN_ST2, 0, -1);
+  TVideoRoutines.V_RemoveTransparency(SCN_ST2, 0, -1);
 end;
 {$ENDIF}
 {$ENDIF}
@@ -857,7 +857,7 @@ class procedure TRendererDraw.R_DrawViewBorder;
 begin
   if scaledviewwidth < SCREENWIDTH then
     if (TGameSession.GameState = GS_LEVEL) and (amstate <> am_only) then
-      V_CopyScreenTransparent(SCN_BG, SCN_FG);
+      TVideoRoutines.V_CopyScreenTransparent(SCN_BG, SCN_FG);
 end;
 
 var

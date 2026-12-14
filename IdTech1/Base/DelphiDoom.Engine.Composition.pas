@@ -1253,12 +1253,12 @@ var
 begin
 {$IFNDEF STRIFE}
   // Strife fades (f_fade) instead of melting
-  wipe_Configure(TImagingFactory.CreateMeltWipe(TEngineImagingRandom.Create(ARandom)));
+  TWipeRoutines.wipe_Configure(TImagingFactory.CreateMeltWipe(TEngineImagingRandom.Create(ARandom)));
 {$ENDIF}
 {$IFNDEF OPENGL}
   TRendererCacheFlats.R_ConfigureFlatCache(TImagingFactory.CreateSpanGrower);
 {$ENDIF}
-  V_ConfigureFlatShrink(TImagingFactory.CreateFlatShrinker);
+  TVideoRoutines.V_ConfigureFlatShrink(TImagingFactory.CreateFlatShrinker);
   R_ConfigureComposite(TImagingFactory.CreateColumnPainter, TImagingFactory.CreateColumnRebuilder);
 {$IFNDEF OPENGL}
   R_ConfigureFixedColumn(TImagingFactory.CreateFixedColumnBuilder);
@@ -1350,10 +1350,10 @@ begin
   // a material asks the files for the images it names: the resolver keeps them weakly
   LResolver.Attach(LFiles);
   LDrawTextures := TEngineDrawTextures.Create(LFiles);
-  V_ConfigureDrawTextures(LDrawTextures);
+  TVideoRoutines.V_ConfigureDrawTextures(LDrawTextures);
   // the full screen pages and the tiled screens read the lumps, the flats and the screens through one host
   LPageHost := TEngineVideoPageHost.Create(LDrawTextures);
-  V_ConfigurePages(TVideoFactory.CreatePageDrawer(LPageHost), TVideoFactory.CreateTileScreen(LPageHost as IVideoTileHost));
+  TVideoRoutines.V_ConfigurePages(TVideoFactory.CreatePageDrawer(LPageHost), TVideoFactory.CreateTileScreen(LPageHost as IVideoTileHost));
   W_ConfigureSpriteTextures(LFiles);
   R_ConfigurePK3Textures(LFiles, APakFiles, TRendererFactory.CreatePk3NameSelector,
     TEngineRendererPk3Catalog.Create(LFiles), TRendererFactory.CreatePk3TextHash);
@@ -1632,7 +1632,7 @@ var
   LNavigator: IAutomapNavigator;
 begin
   TAutomapFactory.CreateView(LView, LNavigator);
-  AM_Configure(LView, LNavigator, TAutomapFactory.CreateMarks);
+  TAutomapRoutines.AM_Configure(LView, LNavigator, TAutomapFactory.CreateMarks);
 end;
 
 procedure ComposeHud;
@@ -1793,7 +1793,7 @@ begin
 {$ELSE}
   LItemBuilder := TEngineVoxelItemBuilder.Create(LLoader, LCubes);
 {$ENDIF}
-  VX_ConfigureVoxels(
+  TVoxelRoutines.VX_ConfigureVoxels(
     TVoxelFactory.CreateDefinitionParser(TEngineVoxelDefinitionLookup.Create, ALog),
     TEngineVoxelDefinitionSink.Create(LItemBuilder), APreprocessor);
 end;

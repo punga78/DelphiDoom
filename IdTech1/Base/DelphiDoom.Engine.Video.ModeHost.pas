@@ -227,7 +227,7 @@ end;
 
 procedure TEngineVideoModeHost.ReinitializeScreens;
 begin
-  V_ReInit;
+  TVideoRoutines.V_ReInit;
 end;
 
 procedure TEngineVideoModeHost.RefreshDpi;

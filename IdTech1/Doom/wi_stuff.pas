@@ -531,7 +531,7 @@ begin
     name := wibackground;
 
   if wide_inter = 426 then
-    V_DrawPatchFullScreenTMP426x200(name)
+    TVideoRoutines.V_DrawPatchFullScreenTMP426x200(name)
   else
     V_DrawPatchFullScreenTMP320x200(name);
 end;

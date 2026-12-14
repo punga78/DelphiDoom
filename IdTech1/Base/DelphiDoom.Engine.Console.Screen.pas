@@ -941,7 +941,7 @@ begin
     FCursorNeedsUpdate := False;
   end;
 
-  V_CopyAddRect(0, V_GetScreenHeight(SCN_CON) - FPosition, SCN_CON,
+  TVideoRoutines.V_CopyAddRect(0, V_GetScreenHeight(SCN_CON) - FPosition, SCN_CON,
     V_GetScreenWidth(SCN_CON), FPosition, 0, 0, SCN_FG,
       false,
         (FMaxPosition - FPosition) * FRACUNIT div FMaxPosition);

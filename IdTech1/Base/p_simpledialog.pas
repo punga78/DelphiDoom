@@ -236,7 +236,7 @@ class procedure TSimpleDialogRoutines.M_SimpleDialogDrawer;
 var
   LMessage: string;
 begin
-  V_DrawPatchTransparent(20, 10, SCN_FG, TWadRoutines.W_CacheLumpName('M_DIALOG', PU_STATIC), true);
+  TVideoRoutines.V_DrawPatchTransparent(20, 10, SCN_FG, TWadRoutines.W_CacheLumpName('M_DIALOG', PU_STATIC), true);
   LMessage := M_SimpleDialogDimMsg(39, 17, P_SimpleDialogLoadText(simpledialoglumps[currentsimpledialog]));
   TMenuRoutines.M_WriteText(39, 17, LMessage);
 end;
