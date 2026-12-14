@@ -13,6 +13,8 @@ interface
 type
   /// <summary>The fixed point division of the engine (m_fixed.FixedDiv), without assembler</summary>
   TDynLightFixedMath = class
+  strict private
+    class function ShiftRight14(AValue: Integer): Integer; static;
   public
     /// <summary>
     ///   A / B with 16 bits of fraction, truncated toward zero; a result that does not fit is
@@ -24,7 +26,7 @@ type
 implementation
 
 /// <summary>An arithmetic shift to the right of 14 bits: the sign is kept (the old _SHR14)</summary>
-function ShiftRight14(AValue: Integer): Integer;
+class function TDynLightFixedMath.ShiftRight14(AValue: Integer): Integer;
 begin
   if AValue >= 0 then
     Result := AValue shr 14

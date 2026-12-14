@@ -23,6 +23,8 @@ type
   ///   light that is the last thing of a text is lost (a defect of the old code, kept)
   /// </summary>
   TDynLightParser = class(TInterfacedObject, IDynLightParser)
+  strict private
+    class function FirstWord(const AText: string): string; static;
   private
     FServices: TDynLightParserServices;
     FLog: ILog;
@@ -57,7 +59,7 @@ uses
 const
   SMustBeServed = 'TDynLightParser needs a registry, a random source, resolvers and a binder';
 
-function FirstWord(const AText: string): string;
+class function TDynLightParser.FirstWord(const AText: string): string;
 var
   LPosition: Integer;
 begin
