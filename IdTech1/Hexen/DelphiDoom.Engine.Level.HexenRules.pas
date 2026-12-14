@@ -192,7 +192,7 @@ end;
 
 procedure THexenLevelRules.AfterSpecials;
 begin
-  R_ChangeColormap(TWadRoutines.W_GetNameForNum(P_GetMapFadeTable(TGameSession.GameMap)));
+  TRendererData.R_ChangeColormap(TWadRoutines.W_GetNameForNum(P_GetMapFadeTable(TGameSession.GameMap)));
 end;
 
 procedure THexenLevelRules.AfterLevel;

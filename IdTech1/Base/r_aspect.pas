@@ -35,25 +35,10 @@ uses
 
 //==============================================================================
 //
-// R_ConfigureAspect
-// The chooser of the screen mode of the monitor, given by the composition root
-//
-//==============================================================================
-procedure R_ConfigureAspect(const AMonitor: IRendererMonitorAspect);
-
-//==============================================================================
-//
 // R_InitAspect
 //
 //==============================================================================
 procedure R_InitAspect;
-
-//==============================================================================
-//
-// R_ForcedAspect
-//
-//==============================================================================
-function R_ForcedAspect: Double;
 
 var
   widescreensupport: Boolean = true;
@@ -105,19 +90,9 @@ var
   relative_aspect: Double = 1.0;
   monitor_aspect: IRendererMonitorAspect = nil;
 
-procedure R_ConfigureAspect(const AMonitor: IRendererMonitorAspect);
-begin
-  TRendererAspect.R_ConfigureAspect(AMonitor);
-end;
-
 procedure R_InitAspect;
 begin
   TRendererAspect.R_InitAspect;
-end;
-
-function R_ForcedAspect: Double;
-begin
-  Result := TRendererAspect.R_ForcedAspect;
 end;
 
 //==============================================================================

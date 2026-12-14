@@ -51,28 +51,6 @@ procedure R_SortVisSprites;
 //==============================================================================
 procedure R_SortVisSpritesMT;
 
-//==============================================================================
-//
-// R_InitSpriteSort
-//
-//==============================================================================
-procedure R_InitSpriteSort;
-
-//==============================================================================
-//
-// R_ShutDownSpriteSort
-//
-//==============================================================================
-procedure R_ShutDownSpriteSort;
-
-//==============================================================================
-//
-// R_ConfigureSpriteSort
-// The chooser of the sorting of the sprites of IdTech1\Renderer, given by the composition root
-//
-//==============================================================================
-procedure R_ConfigureSpriteSort(const APolicy: IRendererSpriteSortPolicy);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -116,21 +94,6 @@ end;
 procedure R_SortVisSpritesMT;
 begin
   TRendererSpriteSort.R_SortVisSpritesMT;
-end;
-
-procedure R_InitSpriteSort;
-begin
-  TRendererSpriteSort.R_InitSpriteSort;
-end;
-
-procedure R_ShutDownSpriteSort;
-begin
-  TRendererSpriteSort.R_ShutDownSpriteSort;
-end;
-
-procedure R_ConfigureSpriteSort(const APolicy: IRendererSpriteSortPolicy);
-begin
-  TRendererSpriteSort.R_ConfigureSpriteSort(APolicy);
 end;
 
 //==============================================================================

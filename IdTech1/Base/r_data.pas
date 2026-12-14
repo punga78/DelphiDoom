@@ -73,84 +73,6 @@ procedure R_InitData;
 
 //==============================================================================
 //
-// R_ConfigureTextureDefs
-// ATeaserLoader reads the old TEXTURE1 of the Strife teaser (D_UseOldTexture1):
-// only Strife gives it
-//
-//==============================================================================
-procedure R_ConfigureTextureDefs(const ALoader: ITextureDefsLoader; const ATeaserLoader: ITextureDefsLoader = nil);
-
-//==============================================================================
-//
-// R_ConfigureFlatInfo
-// The parser of FLATINFO, the catalog of the flats and the PAK file system
-// (FLATINFO files), given by the composition root
-//
-//==============================================================================
-procedure R_ConfigureFlatInfo(const AParser: ITextureDefsFlatInfoParser; const ACatalog: ITextureDefsFlatCatalog;
-  const APakFiles: IPakFileSystem);
-
-//==============================================================================
-//
-// R_ConfigureColormaps
-//
-//==============================================================================
-procedure R_ConfigureColormaps(const AMatcher: IColorMatcher; const APreparer: IColormapPreparer;
-  const APalette: IEngineDefaultPalette);
-
-//==============================================================================
-//
-// R_ConfigureComposite
-//
-//==============================================================================
-procedure R_ConfigureComposite(const APainter: IImagingColumnPainter;
-  const ARebuilder: IImagingColumnRebuilder);
-
-//==============================================================================
-//
-// R_ConfigureVoxelSprites
-// The maker of the sprites of the voxels without a patch (R_InitSpriteLumps)
-//
-//==============================================================================
-procedure R_ConfigureVoxelSprites(const ASprites: IEngineVoxelSprites);
-
-//==============================================================================
-//
-// R_ConfigureNameHash
-//
-//==============================================================================
-procedure R_ConfigureNameHash(const ATable: IStringHashTable);
-
-//==============================================================================
-//
-// R_ConfigureTextureLookup
-// The builder of the column tables of the textures (R_GenerateLookup)
-//
-//==============================================================================
-procedure R_ConfigureTextureLookup(const ALookup: IRendererTextureLookup);
-
-//==============================================================================
-//
-// R_ConfigureLumpRanges
-// The finder of the ranges of the flats and of the sprites and the reader of the
-// sprite headers (R_InitFlats, R_InitSpriteLumps)
-//
-//==============================================================================
-procedure R_ConfigureLumpRanges(const ARanges: IRendererLumpRanges;
-  const ASpriteTable: IRendererSpriteTableBuilder);
-
-//==============================================================================
-//
-// R_ConfigurePrecache
-// The planner of what a level uses (R_PrecacheLevel) and the rules of the game for the
-// textures of the sides
-//
-//==============================================================================
-procedure R_ConfigurePrecache(const APlanner: IRendererPrecachePlanner;
-  const AProfile: TRendererProfile);
-
-//==============================================================================
-//
 // R_FreeMemory
 //
 //==============================================================================
@@ -172,13 +94,6 @@ procedure R_PrecacheLevel;
 //
 //==============================================================================
 function R_FlatNumForName(const AName: string): integer;
-
-//==============================================================================
-//
-// R_SafeFlatNumForName
-//
-//==============================================================================
-function R_SafeFlatNumForName(const AName: string): integer;
 
 //==============================================================================
 //
@@ -286,12 +201,6 @@ var
 var
   enableflatscrolling: boolean;
 
-//==============================================================================
-//
-// R_ChangeColormap
-//
-//==============================================================================
-procedure R_ChangeColormap(const ALumpName: string);
 {$ELSEIF DEFINED(STRIFE)}
   aprox_black: byte = 239;
   aprox_red: byte = 234;
@@ -496,53 +405,6 @@ begin
   TRendererData.R_InitData;
 end;
 
-procedure R_ConfigureTextureDefs(const ALoader: ITextureDefsLoader; const ATeaserLoader: ITextureDefsLoader);
-begin
-  TRendererData.R_ConfigureTextureDefs(ALoader, ATeaserLoader);
-end;
-
-procedure R_ConfigureFlatInfo(
-  const AParser: ITextureDefsFlatInfoParser; const ACatalog: ITextureDefsFlatCatalog; const APakFiles: IPakFileSystem);
-begin
-  TRendererData.R_ConfigureFlatInfo(AParser, ACatalog, APakFiles);
-end;
-
-procedure R_ConfigureColormaps(
-  const AMatcher: IColorMatcher; const APreparer: IColormapPreparer; const APalette: IEngineDefaultPalette);
-begin
-  TRendererData.R_ConfigureColormaps(AMatcher, APreparer, APalette);
-end;
-
-procedure R_ConfigureComposite(const APainter: IImagingColumnPainter; const ARebuilder: IImagingColumnRebuilder);
-begin
-  TRendererData.R_ConfigureComposite(APainter, ARebuilder);
-end;
-
-procedure R_ConfigureVoxelSprites(const ASprites: IEngineVoxelSprites);
-begin
-  TRendererData.R_ConfigureVoxelSprites(ASprites);
-end;
-
-procedure R_ConfigureNameHash(const ATable: IStringHashTable);
-begin
-  TRendererData.R_ConfigureNameHash(ATable);
-end;
-
-procedure R_ConfigureTextureLookup(const ALookup: IRendererTextureLookup);
-begin
-  TRendererData.R_ConfigureTextureLookup(ALookup);
-end;
-
-procedure R_ConfigureLumpRanges(const ARanges: IRendererLumpRanges; const ASpriteTable: IRendererSpriteTableBuilder);
-begin
-  TRendererData.R_ConfigureLumpRanges(ARanges, ASpriteTable);
-end;
-
-procedure R_ConfigurePrecache(const APlanner: IRendererPrecachePlanner; const AProfile: TRendererProfile);
-begin
-  TRendererData.R_ConfigurePrecache(APlanner, AProfile);
-end;
-
 procedure R_FreeMemory;
 begin
   TRendererData.R_FreeMemory;
@@ -556,11 +418,6 @@ end;
 function R_FlatNumForName(const AName: string): integer;
 begin
   Result := TRendererData.R_FlatNumForName(AName);
-end;
-
-function R_SafeFlatNumForName(const AName: string): integer;
-begin
-  Result := TRendererData.R_SafeFlatNumForName(AName);
 end;
 
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -597,11 +454,6 @@ end;
 
 {$IF DEFINED(HERETIC)}
 {$ELSEIF DEFINED(HEXEN)}
-procedure R_ChangeColormap(const ALumpName: string);
-begin
-  TRendererData.R_ChangeColormap(ALumpName);
-end;
-
 {$ELSEIF DEFINED(STRIFE)}
 {$ELSE}
 {$ENDIF}
@@ -1105,7 +957,7 @@ begin
     I_Error('R_InitTextures(): the texture definitions are not configured (ComposeEngine was not called)');
 
 {$IFNDEF OPENGL}
-  R_InitFixedColumn;
+  TRendererFixedColumns.R_InitFixedColumn;
 {$ENDIF}
 
   // The patch names from PNAMES and the definitions from TEXTURE1, TEXTURE2 and TEXTURE3
@@ -2037,7 +1889,7 @@ class procedure TRendererData.R_SetupLevel;
 begin
   maxvisplane := -1;
 {$IFNDEF OPENGL}
-  R_InitFixedColumn;
+  TRendererFixedColumns.R_InitFixedColumn;
   maxvisplane3d := -1;  // JVAL: 3d Floors
   maxvisslope := -1;  // JVAL: Slopes
 {$ENDIF}

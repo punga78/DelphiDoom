@@ -38,16 +38,6 @@ uses
 
 //==============================================================================
 //
-// S_ConfigurePK3Sounds
-//
-// The temporary files where the WAD of the sounds of the PK3 goes, given by the
-// composition root (ComposeEngine); without them W_InitPK3Sounds stops with I_Error.
-//
-//==============================================================================
-procedure S_ConfigurePK3Sounds(const ATempFiles: ITempFiles);
-
-//==============================================================================
-//
 // W_InitPK3Sounds
 //
 //==============================================================================
@@ -98,11 +88,6 @@ const
     $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80,
     $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80
   );
-
-procedure S_ConfigurePK3Sounds(const ATempFiles: ITempFiles);
-begin
-  TPk3SoundRoutines.S_ConfigurePK3Sounds(ATempFiles);
-end;
 
 procedure W_InitPK3Sounds;
 begin

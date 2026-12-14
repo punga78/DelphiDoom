@@ -45,34 +45,6 @@ var
 
 //==============================================================================
 //
-// R_ConfigureFake3D
-//
-//==============================================================================
-procedure R_ConfigureFake3D(const AAngles: IRendererFake3DAngles);
-
-//==============================================================================
-//
-// R_Set3DLookup
-//
-//==============================================================================
-procedure R_Set3DLookup(AP: Pplayer_t);
-
-//==============================================================================
-//
-// R_Wait3DLookup
-//
-//==============================================================================
-procedure R_Wait3DLookup;
-
-//==============================================================================
-//
-// R_Execute3DTransform
-//
-//==============================================================================
-procedure R_Execute3DTransform;
-
-//==============================================================================
-//
 // R_ShutDownFake3D
 //
 //==============================================================================
@@ -84,20 +56,6 @@ procedure R_ShutDownFake3D;
 //
 //==============================================================================
 procedure R_InitFake3D;
-
-//==============================================================================
-//
-// R_Fake3DAspectCorrection
-//
-//==============================================================================
-function R_Fake3DAspectCorrection(const AP: Pplayer_t): Double;
-
-//==============================================================================
-//
-// R_Fake3DAdjustPlanes
-//
-//==============================================================================
-procedure R_Fake3DAdjustPlanes(const AP: Pplayer_t);
 
 var
   fake3dspanpresent: PBooleanArray = nil;
@@ -185,26 +143,6 @@ var
 var
   fake3d_angles: IRendererFake3DAngles = nil;
 
-procedure R_ConfigureFake3D(const AAngles: IRendererFake3DAngles);
-begin
-  TRendererFake3D.R_ConfigureFake3D(AAngles);
-end;
-
-procedure R_Set3DLookup(AP: Pplayer_t);
-begin
-  TRendererFake3D.R_Set3DLookup(AP);
-end;
-
-procedure R_Wait3DLookup;
-begin
-  TRendererFake3D.R_Wait3DLookup;
-end;
-
-procedure R_Execute3DTransform;
-begin
-  TRendererFake3D.R_Execute3DTransform;
-end;
-
 procedure R_ShutDownFake3D;
 begin
   TRendererFake3D.R_ShutDownFake3D;
@@ -213,16 +151,6 @@ end;
 procedure R_InitFake3D;
 begin
   TRendererFake3D.R_InitFake3D;
-end;
-
-function R_Fake3DAspectCorrection(const AP: Pplayer_t): Double;
-begin
-  Result := TRendererFake3D.R_Fake3DAspectCorrection(AP);
-end;
-
-procedure R_Fake3DAdjustPlanes(const AP: Pplayer_t);
-begin
-  TRendererFake3D.R_Fake3DAdjustPlanes(AP);
 end;
 
 //==============================================================================

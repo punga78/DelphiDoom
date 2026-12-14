@@ -1067,17 +1067,17 @@ begin
 
         LSi.toptexture := R_SafeTextureNumForName(Pchar8_t(LGet)^);
         if LSi.toptexture = 0 then
-          LSi.toptexture := -1 - R_CustomColorMapForName(Pchar8_t(LGet)^);
+          LSi.toptexture := -1 - TRendererColormaps.R_CustomColorMapForName(Pchar8_t(LGet)^);
         LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
 
         LSi.bottomtexture := R_SafeTextureNumForName(Pchar8_t(LGet)^);
         if LSi.bottomtexture = 0 then
-          LSi.bottomtexture := -1 - R_CustomColorMapForName(Pchar8_t(LGet)^);
+          LSi.bottomtexture := -1 - TRendererColormaps.R_CustomColorMapForName(Pchar8_t(LGet)^);
         LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
 
         LSi.midtexture := R_SafeTextureNumForName(Pchar8_t(LGet)^);
         if LSi.midtexture = 0 then
-          LSi.midtexture := -1 - R_CustomColorMapForName(Pchar8_t(LGet)^);
+          LSi.midtexture := -1 - TRendererColormaps.R_CustomColorMapForName(Pchar8_t(LGet)^);
         LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
       end;
 
@@ -1191,17 +1191,17 @@ begin
     LTex := _get_char8;
     LSi.toptexture := R_SafeTextureNumForName(string(LTex));
     if LSi.toptexture = 0 then
-      LSi.toptexture := -1 - R_CustomColorMapForName(string(LTex));
+      LSi.toptexture := -1 - TRendererColormaps.R_CustomColorMapForName(string(LTex));
 
     LTex := _get_char8;
     LSi.bottomtexture := R_SafeTextureNumForName(string(LTex));
     if LSi.bottomtexture = 0 then
-      LSi.bottomtexture := -1 - R_CustomColorMapForName(string(LTex));
+      LSi.bottomtexture := -1 - TRendererColormaps.R_CustomColorMapForName(string(LTex));
 
     LTex := _get_char8;
     LSi.midtexture := R_SafeTextureNumForName(string(LTex));
     if LSi.midtexture = 0 then
-      LSi.midtexture := -1 - R_CustomColorMapForName(string(LTex));
+      LSi.midtexture := -1 - TRendererColormaps.R_CustomColorMapForName(string(LTex));
 
     inc(LI);
   end;

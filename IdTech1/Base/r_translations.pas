@@ -45,15 +45,6 @@ type
 
 //==============================================================================
 //
-// R_ConfigureTranslations
-// The names of the translations of Framework\Palette and the PAK file system (a table can be a
-// file of 256 bytes), given by the composition root. The blood colors are TTranslationBlood
-//
-//==============================================================================
-procedure R_ConfigureTranslations(const ANames: ITranslationNames; const APakFiles: IPakFileSystem);
-
-//==============================================================================
-//
 // R_InitTranslations
 //
 //==============================================================================
@@ -119,11 +110,6 @@ var
   translation_pakfiles: IPakFileSystem = nil;
   // the table of each slot of translation_names: the first ones are the color regions
   translation_tables: TList = nil;
-
-procedure R_ConfigureTranslations(const ANames: ITranslationNames; const APakFiles: IPakFileSystem);
-begin
-  TRendererTranslations.R_ConfigureTranslations(ANames, APakFiles);
-end;
 
 procedure R_InitTranslations;
 begin

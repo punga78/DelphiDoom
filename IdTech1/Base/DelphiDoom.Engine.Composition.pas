@@ -1058,17 +1058,17 @@ begin
   // one palette read once, for the colormaps and the voxels
   LDefaultPalette := TEngineDefaultPalette.Create(
     TPaletteFactory.CreatePaletteUnpacker(TVideoFactory.CreatePaletteConverter), AZone);
-  R_ConfigureColormaps(LMatcher, TPaletteFactory.CreateColormapPreparer, LDefaultPalette);
+  TRendererData.R_ConfigureColormaps(LMatcher, TPaletteFactory.CreateColormapPreparer, LDefaultPalette);
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  R_ConfigureCustomColormaps(TPaletteFactory.CreateColormapPreparer, LDefaultPalette, LLightTables);
+  TRendererColormaps.R_ConfigureCustomColormaps(TPaletteFactory.CreateColormapPreparer, LDefaultPalette, LLightTables);
 {$ENDIF}
 {$IFNDEF OPENGL}
   TRendererVoxels.R_ConfigureVoxelPalette(LDefaultPalette);
 {$ENDIF}
-  R_ConfigureTranslations(TPaletteFactory.CreateTranslationNames, APakFiles);
+  TRendererTranslations.R_ConfigureTranslations(TPaletteFactory.CreateTranslationNames, APakFiles);
   V_ConfigureGamma(TPaletteFactory.CreateGammaTables);
   TRendererMain.R_ConfigureLightTables(LLightTables);
-  R_ConfigurePrecalc(TPaletteFactory.CreatePrecalcTables);
+  TRendererPrecalc.R_ConfigurePrecalc(TPaletteFactory.CreatePrecalcTables);
 {$IF DEFINED(DOOM)}
   TRendererDraw.R_ConfigurePlayerTranslations(TPaletteFactory.CreateDoomPlayerTranslations);
 {$ELSEIF DEFINED(HERETIC)}
@@ -1088,14 +1088,14 @@ begin
 {$IFDEF STRIFE}
   LFormat := TTextureDefsFormat.Strife;
   // the TEXTURE1 of the teaser has the layout of Doom; TEXTURE0 is the one of R_InitPK3Textures
-  R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(LSource, LFormat),
+  TRendererData.R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(LSource, LFormat),
     TTextureDefsFactory.CreateLoader(LSource, TTextureDefsFormat.Standard, LFormat));
 {$ELSE}
   LFormat := TTextureDefsFormat.Standard;
-  R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(LSource, LFormat));
+  TRendererData.R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(LSource, LFormat));
 {$ENDIF}
-  R_ConfigurePK3Lumps(TTextureDefsFactory.CreatePk3Writer(LFormat));
-  R_ConfigureFlatInfo(TTextureDefsFactory.CreateFlatInfoParser(ALog), TEngineFlatCatalog.Create, APakFiles);
+  TRendererPk3Textures.R_ConfigurePK3Lumps(TTextureDefsFactory.CreatePk3Writer(LFormat));
+  TRendererData.R_ConfigureFlatInfo(TTextureDefsFactory.CreateFlatInfoParser(ALog), TEngineFlatCatalog.Create, APakFiles);
 end;
 
 // The console on the screen; it owns the objects of Framework\Console. ARegistry and AInterpreter
@@ -1259,9 +1259,9 @@ begin
   TRendererCacheFlats.R_ConfigureFlatCache(TImagingFactory.CreateSpanGrower);
 {$ENDIF}
   TVideoRoutines.V_ConfigureFlatShrink(TImagingFactory.CreateFlatShrinker);
-  R_ConfigureComposite(TImagingFactory.CreateColumnPainter, TImagingFactory.CreateColumnRebuilder);
+  TRendererData.R_ConfigureComposite(TImagingFactory.CreateColumnPainter, TImagingFactory.CreateColumnRebuilder);
 {$IFNDEF OPENGL}
-  R_ConfigureFixedColumn(TImagingFactory.CreateFixedColumnBuilder);
+  TRendererFixedColumns.R_ConfigureFixedColumn(TImagingFactory.CreateFixedColumnBuilder);
 {$ENDIF}
   TRendererMain.R_ConfigureMenuThumbnail(TImagingFactory.CreateThumbnailBuilder(
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher)));
@@ -1269,7 +1269,7 @@ begin
   LPatchBuilder := TImagingFactory.CreateColorPatchBuilder(
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher));
   W_ConfigureSpritePatches(LPatchBuilder);
-  R_ConfigurePK3Patches(LPatchBuilder);
+  TRendererPk3Textures.R_ConfigurePK3Patches(LPatchBuilder);
   R_ConfigurePK3Flats(TImagingFactory.CreateColorFlatBuilder(
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher)));
 end;
@@ -1292,15 +1292,15 @@ begin
 {$ELSE}
   TRendererData.R_ConfigureGameRules(TStrifeRendererRules.Create);
 {$ENDIF}
-  R_ConfigurePrecache(TRendererFactory.CreatePrecachePlanner, LProfile);
+  TRendererData.R_ConfigurePrecache(TRendererFactory.CreatePrecachePlanner, LProfile);
   TRendererSky.R_ConfigureSky(LProfile.SkyTextureMid);
-  R_ConfigureAspect(TRendererFactory.CreateMonitorAspect(
+  TRendererAspect.R_ConfigureAspect(TRendererFactory.CreateMonitorAspect(
     TVideoFactory.CreateWindowsDisplayModeSource));
 {$IFNDEF OPENGL}
-  R_ConfigureFake3D(TRendererFactory.CreateFake3DAngles);
-  R_ConfigureSpriteSort(TRendererFactory.CreateSpriteSortPolicy);
+  TRendererFake3D.R_ConfigureFake3D(TRendererFactory.CreateFake3DAngles);
+  TRendererSpriteSort.R_ConfigureSpriteSort(TRendererFactory.CreateSpriteSortPolicy);
 {$ENDIF}
-  R_ConfigureTextureLookup(TRendererFactory.CreateTextureLookup(
+  TRendererData.R_ConfigureTextureLookup(TRendererFactory.CreateTextureLookup(
     TEngineRendererPatchSource.Create, ALog));
   TRendererThings.R_ConfigureSpriteDefs(TRendererFactory.CreateSpriteDefs(
     TEngineRendererSpriteSource.Create, ALog));
@@ -1309,7 +1309,7 @@ begin
   TRendererMain.R_ConfigureTextureMapping(TRendererFactory.CreateTextureMappingBuilder);
   TRendererMain.R_ConfigureViewTables(TRendererFactory.CreateViewTables);
   LDirectory := TEngineRendererLumpDirectory.Create;
-  R_ConfigureLumpRanges(TRendererFactory.CreateLumpRanges(LDirectory, ALog),
+  TRendererData.R_ConfigureLumpRanges(TRendererFactory.CreateLumpRanges(LDirectory, ALog),
     TRendererFactory.CreateSpriteTableBuilder(LDirectory,
       TEngineRendererSpriteHeaders.Create));
 {$IFNDEF OPENGL}
@@ -1355,7 +1355,7 @@ begin
   LPageHost := TEngineVideoPageHost.Create(LDrawTextures);
   TVideoRoutines.V_ConfigurePages(TVideoFactory.CreatePageDrawer(LPageHost), TVideoFactory.CreateTileScreen(LPageHost as IVideoTileHost));
   W_ConfigureSpriteTextures(LFiles);
-  R_ConfigurePK3Textures(LFiles, APakFiles, TRendererFactory.CreatePk3NameSelector,
+  TRendererPk3Textures.R_ConfigurePK3Textures(LFiles, APakFiles, TRendererFactory.CreatePk3NameSelector,
     TEngineRendererPk3Catalog.Create(LFiles), TRendererFactory.CreatePk3TextHash);
 {$IFDEF OPENGL}
   gld_ConfigureTextureFiles(LFiles);
@@ -1506,7 +1506,7 @@ end;
 procedure ComposeMathCore(const ARandom: IGameRandom);
 begin
   M_ConfigureRandom(ARandom);
-  R_ConfigureNameHash(TMathCoreFactory.CreateStringHashTable);
+  TRendererData.R_ConfigureNameHash(TMathCoreFactory.CreateStringHashTable);
   ComposeLights(ARandom);
   ComposePlats(ARandom);
   ComposeTeleport(ARandom);
@@ -1776,7 +1776,7 @@ begin
   LLoader := TVoxelFactory.CreateLoader(TEngineVoxelFileSource.Create(APakFiles, ALumps), ALog);
   LCubes := TVoxelFactory.CreateCubeBuilder;
   LLumps := TEngineVoxelLumpNames.Create(ALumps);
-  R_ConfigureVoxelSprites(TEngineVoxelSpriteGenerator.Create(LLoader, LCubes,
+  TRendererData.R_ConfigureVoxelSprites(TEngineVoxelSpriteGenerator.Create(LLoader, LCubes,
     TVoxelFactory.CreatePatchBuilder(TEngineVoxelColorMapper.Create(AScreens)),
     function: IVoxelSpriteNames
     begin
@@ -1985,7 +1985,7 @@ begin
   LInput := ComposeInput(LLog, LParitySwitch);
   ComposeSound(LLog);
   ComposeMusic(LTempFiles, LCommandLine, LZone, LLog, LShutdown);
-  S_ConfigurePK3Sounds(LTempFiles);
+  TPk3SoundRoutines.S_ConfigurePK3Sounds(LTempFiles);
   LThingFields := TEngineDehackedThingFields.Create;
   ComposeDehacked(LLog, LEvaluator, LThingFields);
   ComposeImaging(LRandom);

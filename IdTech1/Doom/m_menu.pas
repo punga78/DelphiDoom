@@ -3159,7 +3159,7 @@ var
 begin
   result := 0;
 
-  asp := R_ForcedAspect;
+  asp := TRendererAspect.R_ForcedAspect;
   if asp < 1.0 then
     exit;
 

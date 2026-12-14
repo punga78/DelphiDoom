@@ -375,7 +375,7 @@ procedure TEngineScriptWorld.SetSectorPicture(const AIndex: Integer; const APlan
 var
   LFlat: Integer;
 begin
-  LFlat := R_SafeFlatNumForName(AName);
+  LFlat := TRendererData.R_SafeFlatNumForName(AName);
   if (LFlat >= 0) and (LFlat < numflats) then
     if APlane = splFloor then
       sectors[AIndex].floorpic := LFlat

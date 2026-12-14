@@ -55,13 +55,6 @@ var
 
 //==============================================================================
 //
-// R_InitLightBoost
-//
-//==============================================================================
-procedure R_InitLightBoost;
-
-//==============================================================================
-//
 // R_ShutDownLightBoost
 //
 //==============================================================================
@@ -95,11 +88,6 @@ implementation
 uses
   gl_lights;
 {$ENDIF}
-
-procedure R_InitLightBoost;
-begin
-  TRendererLights.R_InitLightBoost;
-end;
 
 procedure R_ShutDownLightBoost;
 begin

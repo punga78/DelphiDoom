@@ -43,17 +43,6 @@ uses
 
 //==============================================================================
 //
-// R_ConfigureCustomColormaps
-// The colormap preparer and the light tables of Framework\Palette and the default
-// palette, given by the composition root
-//
-//==============================================================================
-/// <summary>Gives the unit its services (composition root only).</summary>
-procedure R_ConfigureCustomColormaps(const APreparer: IColormapPreparer;
-  const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator);
-
-//==============================================================================
-//
 // R_InitCustomColormaps
 //
 //==============================================================================
@@ -67,22 +56,6 @@ procedure R_InitCustomColormaps;
 //==============================================================================
 /// <summary>Frees the list of the custom colormaps.</summary>
 procedure R_ShutDownCustomColormaps;
-
-//==============================================================================
-//
-// R_CustomColorMapForName
-//
-//==============================================================================
-/// <summary>The index of the custom colormap of a name, -1 if there is none.</summary>
-function R_CustomColorMapForName(const AName: string): integer;
-
-//==============================================================================
-//
-// R_RecalcColormaps
-//
-//==============================================================================
-/// <summary>Fills zlight (once) and scalelight (per view width) of the current custom colormap.</summary>
-procedure R_RecalcColormaps;
 
 type
   // stile-ok: S06 historical name, shared with the renderer and the savegames
@@ -158,12 +131,6 @@ var
   default_palette: IEngineDefaultPalette = nil;
   light_tables: ILightTableCalculator = nil;
 
-procedure R_ConfigureCustomColormaps(
-  const APreparer: IColormapPreparer; const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator);
-begin
-  TRendererColormaps.R_ConfigureCustomColormaps(APreparer, APalette, ALightTables);
-end;
-
 procedure R_InitCustomColormaps;
 begin
   TRendererColormaps.R_InitCustomColormaps;
@@ -172,16 +139,6 @@ end;
 procedure R_ShutDownCustomColormaps;
 begin
   TRendererColormaps.R_ShutDownCustomColormaps;
-end;
-
-function R_CustomColorMapForName(const AName: string): integer;
-begin
-  Result := TRendererColormaps.R_CustomColorMapForName(AName);
-end;
-
-procedure R_RecalcColormaps;
-begin
-  TRendererColormaps.R_RecalcColormaps;
 end;
 
 //==============================================================================

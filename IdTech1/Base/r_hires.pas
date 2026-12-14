@@ -655,7 +655,7 @@ begin
   begin
     dc_32bittexturepaletteeffects := LEffects;
 {$IFNDEF OPENGL}
-    R_Reset32Cache;
+    TRendererCacheMain.R_Reset32Cache;
 {$ENDIF}
   end;
   R_Cmd32bittexturepaletteeffects;
@@ -884,7 +884,7 @@ begin
 
   TRendererHiresLocal.R_SelectHiResPalette;
 
-  R_Reset32Cache;
+  TRendererCacheMain.R_Reset32Cache;
 
   for LIndex := 0 to NUMCOLORMAPS * 256 - 1 do
   begin
@@ -1088,7 +1088,7 @@ var
   LTable: PLongWord;
   LColor: LongWord;
 begin
-  R_Reset32Cache;
+  TRendererCacheMain.R_Reset32Cache;
 
   for LIndex := 0 to NUMCOLORMAPS * 256 - 1 do
   begin
@@ -1414,7 +1414,7 @@ end;
 //==============================================================================
 class procedure TRendererHires.R_InitHiRes;
 begin
-  R_InitLightBoost;
+  TRendererLights.R_InitLightBoost;
 {$IFNDEF OPENGL}
   TRendererSoftLights.R_InitLightTexture;
 {$ENDIF}

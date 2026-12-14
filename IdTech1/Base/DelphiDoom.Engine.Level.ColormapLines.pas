@@ -46,15 +46,15 @@ class procedure TLevelColormapLines.ReadSideTextures(AMapSide: Pmapsidedef_t; AS
 begin
   ASide.toptexture := R_SafeTextureNumForName(string(AMapSide.toptexture));
   if ASide.toptexture = 0 then
-    ASide.toptexture := -1 - R_CustomColorMapForName(string(AMapSide.toptexture));
+    ASide.toptexture := -1 - TRendererColormaps.R_CustomColorMapForName(string(AMapSide.toptexture));
 
   ASide.bottomtexture := R_SafeTextureNumForName(string(AMapSide.bottomtexture));
   if ASide.bottomtexture = 0 then
-    ASide.bottomtexture := -1 - R_CustomColorMapForName(string(AMapSide.bottomtexture));
+    ASide.bottomtexture := -1 - TRendererColormaps.R_CustomColorMapForName(string(AMapSide.bottomtexture));
 
   ASide.midtexture := R_SafeTextureNumForName(string(AMapSide.midtexture));
   if ASide.midtexture = 0 then
-    ASide.midtexture := -1 - R_CustomColorMapForName(string(AMapSide.midtexture));
+    ASide.midtexture := -1 - TRendererColormaps.R_CustomColorMapForName(string(AMapSide.midtexture));
 end;
 
 class procedure TLevelColormapLines.ApplyToSectors;
