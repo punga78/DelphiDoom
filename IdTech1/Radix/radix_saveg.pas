@@ -241,7 +241,7 @@ begin
   result := Default(TRadixSaveState);
   result.Episode := TGameSession.GameEpisode;
   result.Map := TGameSession.GameMap;
-  result.NamedLevel := radixnamedlevel;
+  result.NamedLevel := TRadixLogicRoutines.radixnamedlevel;
   result.RandomIndexes[0] := RX_Random.MenuIndex;
   result.RandomIndexes[1] := RX_Random.PlayIndex;
   result.RandomIndexes[2] := RX_Random.NonCompatibleIndex;
@@ -251,7 +251,7 @@ begin
   SetLength(result.LevelPlayers, MAXPLAYERS);
   for LIndex := 0 to MAXPLAYERS - 1 do
   begin
-    LRp := @radixplayers[LIndex];
+    LRp := @TRadixPlayerStateRoutines.radixplayers[LIndex];
     result.Players[LIndex].Energy := LRp.energy;
     result.Players[LIndex].EnergyReserve := LRp.energy_reserve;
     result.Players[LIndex].Threat := Ord(LRp.threat);
@@ -275,14 +275,14 @@ begin
     result.Players[LIndex].PlasmaBombCount := LRp.plasmabombcount;
     result.Players[LIndex].FloorSlideTics := LRp.floorslidetics;
 
-    LLp := @radixlevelplayers[LIndex];
+    LLp := @TRadixLogicRoutines.radixlevelplayers[LIndex];
     result.LevelPlayers[LIndex].HasBody := Ord(Assigned(LLp.mo));
     result.LevelPlayers[LIndex].SecondaryObjective := Ord(LLp.secondaryobjective);
     // the seconds of the hits against the walls (the debriefing counts seconds) in the spare word
-    if radixwallhits[LIndex] div TICRATE > High(Word) then
+    if TRadixPilotRoutines.radixwallhits[LIndex] div TICRATE > High(Word) then
       result.LevelPlayers[LIndex].Reserved := High(Word)
-    else if radixwallhits[LIndex] > 0 then
-      result.LevelPlayers[LIndex].Reserved := radixwallhits[LIndex] div TICRATE;
+    else if TRadixPilotRoutines.radixwallhits[LIndex] > 0 then
+      result.LevelPlayers[LIndex].Reserved := TRadixPilotRoutines.radixwallhits[LIndex] div TICRATE;
     for LSecondIndex := 0 to RADIX_SAVE_MESSAGES - 1 do
       result.LevelPlayers[LIndex].MessageTime[LSecondIndex] := LLp.messagetime[LSecondIndex];
     result.LevelPlayers[LIndex].TranspoStartX := LLp.planetranspo_start_x;
@@ -297,8 +297,8 @@ begin
     result.LevelPlayers[LIndex].TranspoTics := LLp.planetranspo_tics;
   end;
 
-  if Assigned(radixlogic) then
-    radixlogic.CopyState(result.Actions, result.Triggers, result.LastTriggers);
+  if Assigned(TRadixLogicRoutines.radixlogic) then
+    TRadixLogicRoutines.radixlogic.CopyState(result.Actions, result.Triggers, result.LastTriggers);
   // a level without logic still has a last trigger for each player in the file
   if Length(result.LastTriggers) <> MAXPLAYERS then
     SetLength(result.LastTriggers, MAXPLAYERS);
@@ -336,12 +336,12 @@ begin
       [Length(AState.Players), Length(AState.Walls), MAXPLAYERS, Length(radixwallinfo)]);
 
   // the only part that can refuse comes first
-  if Assigned(radixlogic) then
-    radixlogic.RestoreState(AState.Actions, AState.Triggers, AState.LastTriggers)
+  if Assigned(TRadixLogicRoutines.radixlogic) then
+    TRadixLogicRoutines.radixlogic.RestoreState(AState.Actions, AState.Triggers, AState.LastTriggers)
   else if (Length(AState.Actions) <> 0) or (Length(AState.Triggers) <> 0) then
     raise ERadixException.Create(SStateWithoutLogic);
 
-  radixnamedlevel := AState.NamedLevel;
+  TRadixLogicRoutines.radixnamedlevel := AState.NamedLevel;
   // the game goes on with the numbers it would have drawn
   RX_Random.MenuIndex := AState.RandomIndexes[0];
   RX_Random.PlayIndex := AState.RandomIndexes[1];
@@ -349,7 +349,7 @@ begin
   RX_Random.SystemIndex := AState.RandomIndexes[3];
   for LIndex := 0 to MAXPLAYERS - 1 do
   begin
-    LRp := @radixplayers[LIndex];
+    LRp := @TRadixPlayerStateRoutines.radixplayers[LIndex];
     LRp.energy := AState.Players[LIndex].Energy;
     LRp.energy_reserve := AState.Players[LIndex].EnergyReserve;
     LRp.threat := AState.Players[LIndex].Threat <> 0;
@@ -375,7 +375,7 @@ begin
     LRp.plasmabombcount := AState.Players[LIndex].PlasmaBombCount;
     LRp.floorslidetics := AState.Players[LIndex].FloorSlideTics;
 
-    LLp := @radixlevelplayers[LIndex];
+    LLp := @TRadixLogicRoutines.radixlevelplayers[LIndex];
     // the body that the engine has just loaded: with another one the logic would take the
     // pilot for one that is born again and forget its last trigger
     if (AState.LevelPlayers[LIndex].HasBody <> 0) and TGameSession.PlayerInGame[LIndex] then
@@ -383,7 +383,7 @@ begin
     else
       LLp.mo := nil;
     LLp.secondaryobjective := AState.LevelPlayers[LIndex].SecondaryObjective <> 0;
-    radixwallhits[LIndex] := AState.LevelPlayers[LIndex].Reserved * TICRATE;
+    TRadixPilotRoutines.radixwallhits[LIndex] := AState.LevelPlayers[LIndex].Reserved * TICRATE;
     for LSecondIndex := 0 to RADIX_SAVE_MESSAGES - 1 do
       LLp.messagetime[LSecondIndex] := AState.LevelPlayers[LIndex].MessageTime[LSecondIndex];
     LLp.planetranspo_start_x := AState.LevelPlayers[LIndex].TranspoStartX;

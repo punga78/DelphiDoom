@@ -85,16 +85,10 @@ var
   white_fog_density: integer = 200;
   gl_nearclip: integer = 5;
   gl_tex_filter_string: string;
-  gl_tex_filter: integer;
-  gl_mipmap_filter: integer;
   gl_drawsky: boolean = true;
   gl_stencilsky: boolean = true;
   gl_screensync: boolean = true;
   gl_texture_filter_anisotropic: boolean = false;
-  gl_use_paletted_texture: integer = 0;
-  gl_use_shared_texture_palette: integer = 0;
-  gl_paletted_texture: boolean = false;
-  gl_shared_texture_palette: boolean = false;
   gl_linear_hud: boolean = true;
   gl_add_all_lines: boolean = false;
   gl_renderwireframe: Boolean = false;
@@ -105,9 +99,6 @@ var
 
 type
   lp3DFXFUNC = procedure(i1, i2, i3, i4, i5: integer; const p: pointer);
-
-var
-  gld_ColorTableEXT: lp3DFXFUNC = nil;
 
 const
   NO_TEXTURE = 0;
@@ -172,8 +163,20 @@ type
     rotation: TGLVectorf3;
   end;
 
-var
-  camera: gld_camera_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TGlDefsState = class sealed
+  public
+    class var
+      gl_tex_filter: integer;
+      gl_mipmap_filter: integer;
+      gl_use_paletted_texture: integer;
+      gl_use_shared_texture_palette: integer;
+      gl_paletted_texture: boolean;
+      gl_shared_texture_palette: boolean;
+      gld_ColorTableEXT: lp3DFXFUNC;
+      camera: gld_camera_t;
+  end;
 
 const
   MAP_COEFF = 128.0; // If this is changed, must be changed and to r_softgl

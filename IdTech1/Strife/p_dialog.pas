@@ -552,7 +552,7 @@ class function TDialogRoutines.P_IdFromXlat(const AId: integer): integer;
 var
   LIndex: integer;
 begin
-  if teaser = 0 then
+  if TWadCheckRoutines.teaser = 0 then
   begin
     Result := AId;
     exit;
@@ -565,7 +565,7 @@ begin
   end;
 
   Result := AId;
-  if teaser = 1 then
+  if TWadCheckRoutines.teaser = 1 then
     for LIndex := 0 to TEASERXLATSIZE - 1 do
       if teaserxlat[LIndex].teaser1 = AId then
       begin
@@ -573,7 +573,7 @@ begin
         exit;
       end;
 
-  if teaser = 2 then
+  if TWadCheckRoutines.teaser = 2 then
     for LIndex := 0 to TEASERXLATSIZE - 1 do
       if teaserxlat[LIndex].teaser2 = AId then
       begin
@@ -628,36 +628,38 @@ const
 // Static Globals
 //
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TDialogData = class sealed
+  public
+    class var
+      // True if SCRIPT00 is loaded.
+      script0loaded: boolean;
+      // Number of dialogs defined in the current level's script.
+      numleveldialogs: integer;
+      // The actual level dialogs. This didn't exist in Strife, but is new to account
+      // for structure alignment/packing concerns, given that Chocolate Doom is
+      // multiplatform.
+      leveldialogs: mapdialog_pa;
+      // The actual script00 dialogs. As above.
+      script0dialogs: mapdialog_pa;
+      // Number of dialogs defined in the SCRIPT00 lump.
+      numscript0dialogs: integer;
+      // The player engaged in dialog. This is always player 1, though, since Rogue
+      // never completed the ability to use dialog outside of single-player mode.
+      dialogplayer: Pplayer_t;
+      // The object to which the player is speaking.
+      dialogtalker: Pmobj_t;
+      // The talker's current angle
+      dialogtalkerangle: angle_t;
+      // The currently active mapdialog object.
+      currentdialog: mapdialog_p;
+      // Current dialog talker state
+      dialogtalkerstates: dialogstateset_p;
+      dialogbgpiclumpnum: integer;
+  end;
+
 var
-// True if SCRIPT00 is loaded.
-  script0loaded: boolean;
-
-// Number of dialogs defined in the current level's script.
-  numleveldialogs: integer;
-
-// The actual level dialogs. This didn't exist in Strife, but is new to account
-// for structure alignment/packing concerns, given that Chocolate Doom is
-// multiplatform.
-  leveldialogs: mapdialog_pa;
-
-// The actual script00 dialogs. As above.
-  script0dialogs: mapdialog_pa;
-
-// Number of dialogs defined in the SCRIPT00 lump.
-  numscript0dialogs: integer;
-
-// The player engaged in dialog. This is always player 1, though, since Rogue
-// never completed the ability to use dialog outside of single-player mode.
-  dialogplayer: Pplayer_t;
-
-// The object to which the player is speaking.
-  dialogtalker: Pmobj_t;
-
-// The talker's current angle
-  dialogtalkerangle: angle_t;
-
-// The currently active mapdialog object.
-  currentdialog: mapdialog_p;
 
 // Text at the end of the choices
   dialoglastmsgbuffer: string;
@@ -684,9 +686,6 @@ var
     ( _type: MT_SHOPKEEPER_A; greet: S_MRGT_00; yes: S_MRYS_00; no: S_MRNO_00 ),
     ( _type: MT_SHOPKEEPER_M; greet: S_MRGT_00; yes: S_MRYS_00; no: S_MRNO_00 )
   );
-
-// Current dialog talker state
-  dialogtalkerstates: dialogstateset_p;
 
 //=============================================================================
 //
@@ -893,7 +892,6 @@ var
 
 // Lump number of the dialog background picture, if any.
 var
-  dialogbgpiclumpnum: integer;
 
 // Name of current speaking character.
   dialogname: string;
@@ -1008,12 +1006,12 @@ end;
 class procedure TDialogRoutines.P_DialogLoad;
 begin
   // load the SCRIPTxy lump corresponding to MAPxy, if it exists.
-  P_ParseDialogLump('SCRIPT' + IntToStrZFill(2, TGameSession.GameMap), PU_LEVEL, leveldialogs, numleveldialogs);
+  P_ParseDialogLump('SCRIPT' + IntToStrZFill(2, TGameSession.GameMap), PU_LEVEL, TDialogData.leveldialogs, TDialogData.numleveldialogs);
 
-  if not script0loaded then
+  if not TDialogData.script0loaded then
   begin
-    P_ParseDialogLump('SCRIPT00', PU_STATIC, script0dialogs, numscript0dialogs);
-    script0loaded := true;
+    P_ParseDialogLump('SCRIPT00', PU_STATIC, TDialogData.script0dialogs, TDialogData.numscript0dialogs);
+    TDialogData.script0loaded := true;
   end;
 end;
 
@@ -1085,12 +1083,12 @@ var
   LIndex: integer;
 begin
   // check the map-specific dialogs first
-  for LIndex := 0 to numleveldialogs - 1 do
-    if Ord(AType) = leveldialogs[LIndex].speakerid then
+  for LIndex := 0 to TDialogData.numleveldialogs - 1 do
+    if Ord(AType) = TDialogData.leveldialogs[LIndex].speakerid then
     begin
       if AJumpToConv <= 1 then
       begin
-        Result := @leveldialogs[LIndex];
+        Result := @TDialogData.leveldialogs[LIndex];
         exit;
       end
       else
@@ -1098,15 +1096,15 @@ begin
     end;
 
   // check SCRIPT00 dialogs next
-  for LIndex := 0 to numscript0dialogs - 1 do
-    if Ord(AType) = script0dialogs[LIndex].speakerid then
+  for LIndex := 0 to TDialogData.numscript0dialogs - 1 do
+    if Ord(AType) = TDialogData.script0dialogs[LIndex].speakerid then
     begin
-      Result := @script0dialogs[LIndex];
+      Result := @TDialogData.script0dialogs[LIndex];
       exit;
     end;
 
   // the default dialog is script 0 in the SCRIPT00 lump.
-  Result := @script0dialogs[0];
+  Result := @TDialogData.script0dialogs[0];
 end;
 
 //==============================================================================
@@ -1588,7 +1586,7 @@ begin
           MT_TOKEN_ALARM: // Alarm token - particularly from the Oracle.
             begin
               TEnemyBaseRoutines.P_NoiseAlert(APlayer.mo, APlayer.mo);
-              TStrifeMonsterActions.A_AlertSpectreC(dialogtalker); // BUG: assumes in a dialog o_O
+              TStrifeMonsterActions.A_AlertSpectreC(TDialogData.dialogtalker); // BUG: assumes in a dialog o_O
             end;
 
           MT_TOKEN_DOOR1: // Door special 1
@@ -1754,13 +1752,13 @@ begin
   if AChoice = -1 then
     AChoice := dialogmenu.numitems - 1;
 
-  LCurrentChoice := @currentdialog.choices[AChoice];
+  LCurrentChoice := @TDialogData.currentdialog.choices[AChoice];
 
   TSoundRoutines.S_StopSound(nil);
 
   // villsa 09/08/10: converted into for loop
   for LIndex := 0 to MDLG_MAXITEMS - 1 do
-    if P_PlayerHasItem(dialogplayer, mobjtype_t(LCurrentChoice.needitems[LIndex])) < LCurrentChoice.needamounts[LIndex] then
+    if P_PlayerHasItem(TDialogData.dialogplayer, mobjtype_t(LCurrentChoice.needitems[LIndex])) < LCurrentChoice.needamounts[LIndex] then
     begin
       LCanDoChoice := false; // nope, missing something
       break;
@@ -1769,16 +1767,16 @@ begin
   if (AChoice <> dialogmenu.numitems - 1) and LCanDoChoice then
   begin
     LMessage := TDelphiRoutines.PascalText(PAnsiChar(@LCurrentChoice.txtok), SizeOf(LCurrentChoice.txtok));
-    if Ord(dialogtalkerstates.yes) <> 0 then
-      TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.yes);
+    if Ord(TDialogData.dialogtalkerstates.yes) <> 0 then
+      TMobjBaseRoutines.P_SetMobjState(TDialogData.dialogtalker, TDialogData.dialogtalkerstates.yes);
 
     LItem := LCurrentChoice.giveitem;
-    if (LItem < 0) or P_GiveItemToPlayer(dialogplayer, states[mobjinfo[LItem].spawnstate].sprite, mobjtype_t(LItem)) then
+    if (LItem < 0) or P_GiveItemToPlayer(TDialogData.dialogplayer, states[mobjinfo[LItem].spawnstate].sprite, mobjtype_t(LItem)) then
     begin
       // if successful, take needed items
       // villsa 09/08/10: converted into for loop
       for LCount := 0 to MDLG_MAXITEMS - 1 do
-        P_TakeDialogItem(dialogplayer, LCurrentChoice.needitems[LCount], LCurrentChoice.needamounts[LCount]);
+        P_TakeDialogItem(TDialogData.dialogplayer, LCurrentChoice.needitems[LCount], LCurrentChoice.needamounts[LCount]);
     end
     else
       LMessage := TDehMainRoutines.DEH_GetString('You seem to have enough!');
@@ -1786,14 +1784,14 @@ begin
     // store next dialog into the talking actor
     LNextDialog := LCurrentChoice.next;
     if LNextDialog <> 0 then
-      dialogtalker.miscdata := abs(LNextDialog);
+      TDialogData.dialogtalker.miscdata := abs(LNextDialog);
   end
   else
   begin
     // not successful
     LMessage := TDelphiRoutines.PascalText(PAnsiChar(@LCurrentChoice.txtno), SizeOf(LCurrentChoice.txtno));
-    if Ord(dialogtalkerstates.no) <> 0 then
-      TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.no);
+    if Ord(TDialogData.dialogtalkerstates.no) <> 0 then
+      TMobjBaseRoutines.P_SetMobjState(TDialogData.dialogtalker, TDialogData.dialogtalkerstates.no);
   end;
 
   if AChoice <> dialogmenu.numitems - 1 then
@@ -1807,17 +1805,17 @@ begin
       if LMessage <> '' then
         if LMessage[1] = '.' then
           LMessage := '';
-    dialogplayer._message := ShortString(LMessage);
+    TDialogData.dialogplayer._message := ShortString(LMessage);
   end;
 
-  dialogtalker.angle := dialogtalkerangle;
-  dialogplayer.st_update := true;
+  TDialogData.dialogtalker.angle := TDialogData.dialogtalkerangle;
+  TDialogData.dialogplayer.st_update := true;
   TMenuRoutines.M_ClearMenus;
 
   if (LNextDialog >= 0) or (TGameSession.GameAction = ga_victory) then // Macil hack
     TMenuRoutines.menuindialog := false
   else
-    P_DialogStart(dialogplayer);
+    P_DialogStart(TDialogData.dialogplayer);
 end;
 
 //==============================================================================
@@ -1839,34 +1837,34 @@ begin
   MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
   // Run down bonuscount faster than usual so that flashes from being given
   // items are less obvious.
-  if dialogplayer.bonuscount <> 0 then
+  if TDialogData.dialogplayer.bonuscount <> 0 then
   begin
-    dialogplayer.bonuscount := dialogplayer.bonuscount - 3;
-    if dialogplayer.bonuscount < 0 then
-      dialogplayer.bonuscount := 0;
+    TDialogData.dialogplayer.bonuscount := TDialogData.dialogplayer.bonuscount - 3;
+    if TDialogData.dialogplayer.bonuscount < 0 then
+      TDialogData.dialogplayer.bonuscount := 0;
   end;
 
-  LAngle := TRendererMain.R_PointToAngle2(dialogplayer.mo.x,
-                           dialogplayer.mo.y,
-                           dialogtalker.x,
-                           dialogtalker.y);
-  LAngle := LAngle - dialogplayer.mo.angle;
+  LAngle := TRendererMain.R_PointToAngle2(TDialogData.dialogplayer.mo.x,
+                           TDialogData.dialogplayer.mo.y,
+                           TDialogData.dialogtalker.x,
+                           TDialogData.dialogtalker.y);
+  LAngle := LAngle - TDialogData.dialogplayer.mo.angle;
 
   // Dismiss the dialog if the player is out of alignment, or the thing he was
   // talking to is now engaged in battle.
   if ((LAngle > ANG45) and (LAngle < (ANG270 + ANG45))) or
-     ((dialogtalker.flags and MF_NODIALOG) <> 0) then
+     ((TDialogData.dialogtalker.flags and MF_NODIALOG) <> 0) then
     P_DialogDoChoice(dialogmenu.numitems - 1);
 
-  dialogtalker.reactiontime := 2;
+  TDialogData.dialogtalker.reactiontime := 2;
 
   // draw background
-  if dialogbgpiclumpnum <> -1 then
-    V_DrawPatch(0, 0, SCN_TMP, dialogbgpiclumpnum, false);
+  if TDialogData.dialogbgpiclumpnum <> -1 then
+    V_DrawPatch(0, 0, SCN_TMP, TDialogData.dialogbgpiclumpnum, false);
 
   // if there's a valid background pic, delay drawing the rest of the menu
   // for a while; otherwise, it will appear immediately
-  if (dialogbgpiclumpnum = -1) or (TMenuRoutines.menupausetime <= TGameSession.GameTic) then
+  if (TDialogData.dialogbgpiclumpnum = -1) or (TMenuRoutines.menupausetime <= TGameSession.GameTic) then
   begin
     if TMenuRoutines.menuindialog then
     begin
@@ -1880,7 +1878,7 @@ begin
     LY := 28;
 
     // show text (optional for dialogs with voices)
-    if dialogshowtext or (currentdialog.voice[0] = #0) then
+    if dialogshowtext or (TDialogData.currentdialog.voice[0] = #0) then
       LY := TMenuRoutines.M_WriteText(20, 28, dialogtext).y;
 
     LHeight := 20 * dialogmenu.numitems;
@@ -1898,11 +1896,11 @@ begin
     // draw the menu items
     for LIndex := 0 to dialogmenu.numitems - 2 do
     begin
-      LChoiceText := itoa(LIndex + 1) + ') ' + TDelphiRoutines.PascalText(currentdialog.choices[LIndex].txt, SizeOf(currentdialog.choices[LIndex].txt));
+      LChoiceText := itoa(LIndex + 1) + ') ' + TDelphiRoutines.PascalText(TDialogData.currentdialog.choices[LIndex].txt, SizeOf(TDialogData.currentdialog.choices[LIndex].txt));
 
       // alternate text for items that need money
-      if currentdialog.choices[LIndex].needamounts[0] > 0 then
-        LChoiceText := LChoiceText + ' for ' + itoa(currentdialog.choices[LIndex].needamounts[0]);
+      if TDialogData.currentdialog.choices[LIndex].needamounts[0] > 0 then
+        LChoiceText := LChoiceText + ' for ' + itoa(TDialogData.currentdialog.choices[LIndex].needamounts[0]);
 
       TMenuRoutines.M_WriteText(dialogmenu.x, dialogmenu.y + 3 + LY, LChoiceText);
       LY := LY + 19;
@@ -1963,28 +1961,28 @@ begin
     exit;
 
   // set pointer to the character talking
-  dialogtalker := TMapAim.LineTarget;
-  APlayer.lastdialogtalker := dialogtalker;
+  TDialogData.dialogtalker := TMapAim.LineTarget;
+  APlayer.lastdialogtalker := TDialogData.dialogtalker;
 
   // play a sound
   if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
     TSoundRoutines.S_StartSound(nil, Ord(sfx_radio));
 
   TMapAim.LineTarget.target := APlayer.mo;           // target the player
-  dialogtalker.reactiontime := 2;           // set reactiontime
-  dialogtalkerangle := dialogtalker.angle;  // remember original angle
+  TDialogData.dialogtalker.reactiontime := 2;           // set reactiontime
+  TDialogData.dialogtalkerangle := TDialogData.dialogtalker.angle;  // remember original angle
 
   // face talker towards player
-  TEnemyBaseRoutines.A_FaceTarget(dialogtalker);
+  TEnemyBaseRoutines.A_FaceTarget(TDialogData.dialogtalker);
 
   // face towards NPC's direction
   // JVAL: use DelphiDoom's P_PlayerFaceMobj function, turn towards dialogtalker in half second
-  TPlayerExtrasRoutines.P_PlayerFaceMobj(APlayer, dialogtalker, TICRATE div 2);
+  TPlayerExtrasRoutines.P_PlayerFaceMobj(APlayer, TDialogData.dialogtalker, TICRATE div 2);
 
   APlayer.nextfire := TTickState.LevelTime + TICRATE div 2;
 
   // set pointer to player talking
-  dialogplayer := APlayer;
+  TDialogData.dialogplayer := APlayer;
 
   // haleyjd 09/08/10: get any stored dialog state from this object
   LJumpToConv := TMapAim.LineTarget.miscdata;
@@ -1992,10 +1990,10 @@ begin
   // check item requirements
   while true do
   begin
-    currentdialog := P_DialogFind(mobjtype_t(TMapAim.LineTarget._type), LJumpToConv);
+    TDialogData.currentdialog := P_DialogFind(mobjtype_t(TMapAim.LineTarget._type), LJumpToConv);
 
     // dialog's jumptoconv equal to 0? There's nothing to jump to.
-    if currentdialog.jumptoconv = 0 then
+    if TDialogData.currentdialog.jumptoconv = 0 then
       break;
 
     // villsa 09/08/10: converted into for loop
@@ -2004,8 +2002,8 @@ begin
     begin
       // if the item is non-zero, the player must have at least one in his
       // or her inventory
-      if (currentdialog.checkitem[LIndex] <> 0) and
-         (P_PlayerHasItem(dialogplayer, mobjtype_t(currentdialog.checkitem[LIndex])) < 1) then
+      if (TDialogData.currentdialog.checkitem[LIndex] <> 0) and
+         (P_PlayerHasItem(TDialogData.dialogplayer, mobjtype_t(TDialogData.currentdialog.checkitem[LIndex])) < 1) then
         break;
       inc(LIndex);
     end;
@@ -2013,22 +2011,22 @@ begin
     if LIndex < MDLG_MAXITEMS then // didn't find them all? this is our dialog!
       break;
 
-    LJumpToConv := currentdialog.jumptoconv;
+    LJumpToConv := TDialogData.currentdialog.jumptoconv;
   end;
 
-  LText := TDelphiRoutines.PascalText(PAnsiChar(@currentdialog.txt), SizeOf(currentdialog.txt));
+  LText := TDelphiRoutines.PascalText(PAnsiChar(@TDialogData.currentdialog.txt), SizeOf(TDialogData.currentdialog.txt));
   LText := P_DialogGetMsg(LText);
   dialogtext := TMenuRoutines.M_DialogDimMsg(20, 28, LText, false);
 
   // get states
-  dialogtalkerstates := P_DialogGetStates(mobjtype_t(TMapAim.LineTarget._type));
+  TDialogData.dialogtalkerstates := P_DialogGetStates(mobjtype_t(TMapAim.LineTarget._type));
 
   // have talker greet the player
-  if dialogtalkerstates.greet <> S_NULL then
-    TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.greet);
+  if TDialogData.dialogtalkerstates.greet <> S_NULL then
+    TMobjBaseRoutines.P_SetMobjState(TDialogData.dialogtalker, TDialogData.dialogtalkerstates.greet);
 
   // get talker's name
-  dialogname := TDelphiRoutines.PascalText(PAnsiChar(@currentdialog.name), SizeOf(currentdialog.name));
+  dialogname := TDelphiRoutines.PascalText(PAnsiChar(@TDialogData.currentdialog.name), SizeOf(TDialogData.currentdialog.name));
 
   if dialogname = '' then
   begin
@@ -2043,7 +2041,7 @@ begin
   LIndex := 0;
   while LIndex < MDLG_MAXCHOICES do
   begin
-    if currentdialog.choices[LIndex].giveitem = 0 then
+    if TDialogData.currentdialog.choices[LIndex].giveitem = 0 then
       break;
     inc(LIndex);
   end;
@@ -2066,13 +2064,13 @@ begin
     TMenuRoutines.itemOn := 0;
 
   // get backdrop
-  LPic := TWadRoutines.W_CheckNumForName(string(currentdialog.backpic));
-  dialogbgpiclumpnum := LPic;
+  LPic := TWadRoutines.W_CheckNumForName(string(TDialogData.currentdialog.backpic));
+  TDialogData.dialogbgpiclumpnum := LPic;
   if LPic <> -1 then
     V_DrawPatch(0, 0, SCN_TMP, LPic, false);
 
   // get voice
-  TSoundRoutines.S_StartVoice(TDelphiRoutines.PascalText(PAnsiChar(@currentdialog.voice), SizeOf(currentdialog.voice)));
+  TSoundRoutines.S_StartVoice(TDelphiRoutines.PascalText(PAnsiChar(@TDialogData.currentdialog.voice), SizeOf(TDialogData.currentdialog.voice)));
 
   // get bye text
   if LRandom = 2 then

@@ -180,7 +180,7 @@ begin
   end;
 
   LFlat.sectornum := ASectorNum;
-  LSector := @sectors[ASectorNum];
+  LSector := @TSetupBaseRoutines.sectors[ASectorNum];
 {$IFDEF DOOM_OR_STRIFE}
   LSector := TRendererBsp.R_FakeFlat(LSector, @LTempSector, nil, nil, false); // for boom effects
 {$ENDIF}
@@ -246,7 +246,7 @@ begin
 
   LFlat.sectornum := ASectorNum;
 {$IFDEF DOOM_OR_STRIFE}
-  LSector := @sectors[ASectorNum];
+  LSector := @TSetupBaseRoutines.sectors[ASectorNum];
   LSector := TRendererBsp.R_FakeFlat(LSector, @LTempSector, nil, nil, false); // for boom effects
 {$ENDIF}
   LFlat.ceiling := true;
@@ -302,7 +302,7 @@ begin
     Exit;
 
   LFlat.sectornum := ASectorNum;
-  LSector := @sectors[ASectorNum];
+  LSector := @TSetupBaseRoutines.sectors[ASectorNum];
 {$IFDEF DOOM_OR_STRIFE}
   LSector := TRendererBsp.R_FakeFlat(LSector, @LTempSector, nil, nil, false); // for boom effects
 {$ENDIF}
@@ -364,7 +364,7 @@ begin
 
     if LSector.midsec >= 0 then  // JVAL: 3d Floors
     begin
-      LMidSector := @sectors[LSector.midsec];
+      LMidSector := @TSetupBaseRoutines.sectors[LSector.midsec];
       LFlat.light := LightLevel(
 {$IFDEF DOOM_OR_STRIFE}LMidSector.floorlightlevel
 {$ELSE}LMidSector.lightlevel
@@ -428,10 +428,10 @@ begin
   if FSectorAdded = nil then
     Exit;
 
-  LSectorId := subsectors[ASubsectorNum].sector.iSectorID;
+  LSectorId := TSetupBaseRoutines.subsectors[ASubsectorNum].sector.iSectorID;
   if FSectorAdded[LSectorId] <> FMarker then
   begin
-    LSector := @sectors[LSectorId];
+    LSector := @TSetupBaseRoutines.sectors[LSectorId];
     if AFloor <> nil then
       if (AFloor.height < TRendererMain.viewz) or (LSector.renderflags and SRF_SLOPEFLOOR <> 0) then
         Add(LSectorId, false, AFloor);
@@ -441,7 +441,7 @@ begin
 
     if LSector.midsec >= 0 then
     begin
-      LMidSector := @sectors[LSector.midsec];
+      LMidSector := @TSetupBaseRoutines.sectors[LSector.midsec];
       if TRendererMain.viewz < LMidSector.floorheight then
         AddMidFloor(
           LSectorId, LMidSector.floorpic, LMidSector.floorheight,

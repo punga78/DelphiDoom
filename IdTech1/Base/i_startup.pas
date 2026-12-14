@@ -121,19 +121,20 @@ uses
   i_io,
   i_system;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TStartupData = class sealed
+  public
+    class var
+      StartUpConsoleForm: TStartUpConsoleForm;
+      startupformactive: boolean;
+      suc_wasdisabled: boolean;
+      gamemodeset: boolean;
+      suc_progress2parm: integer;
+  end;
+
 var
-  StartUpConsoleForm: TStartUpConsoleForm;
-  startupformactive: boolean = false;
   suc_enabled: boolean = true;
-
-var
-  suc_wasdisabled: boolean = false;
-
-var
-  gamemodeset: boolean = false;
-
-var
-  suc_progress2parm: integer;
 
 procedure SUC_Outproc(const AText: string);
 begin
@@ -148,9 +149,9 @@ end;
 class procedure TStartupConsoleRoutines.SUC_Open;
 begin
   Screen.Cursor := crHourGlass;
-  StartUpConsoleForm := TStartUpConsoleForm.Create(nil);
-  StartUpConsoleForm.Show;
-  startupformactive := true;
+  TStartupData.StartUpConsoleForm := TStartUpConsoleForm.Create(nil);
+  TStartupData.StartUpConsoleForm.Show;
+  TStartupData.startupformactive := true;
 end;
 
 //==============================================================================
@@ -160,10 +161,10 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_Close;
 begin
-  if startupformactive then
+  if TStartupData.startupformactive then
   begin
-    startupformactive := false;
-    StartUpConsoleForm.Free;
+    TStartupData.startupformactive := false;
+    TStartupData.StartUpConsoleForm.Free;
     Screen.Cursor := crDefault;
   end;
 end;
@@ -191,39 +192,39 @@ begin
 
   if suc_enabled then
   begin
-    StartUpConsoleForm.Memo1.Lines.BeginUpdate;
+    TStartupData.StartUpConsoleForm.Memo1.Lines.BeginUpdate;
 
-    if suc_wasdisabled then
+    if TStartupData.suc_wasdisabled then
     begin
-      StartUpConsoleForm.Memo1.Lines.Text := stdoutbuffer.Text;
-      suc_wasdisabled := false;
+      TStartupData.StartUpConsoleForm.Memo1.Lines.Text := TIoRoutines.stdoutbuffer.Text;
+      TStartupData.suc_wasdisabled := false;
     end
     else
     begin
-      if StartUpConsoleForm.Memo1.Lines.Count > 0 then
+      if TStartupData.StartUpConsoleForm.Memo1.Lines.Count > 0 then
       begin
-        LIndex := StartUpConsoleForm.Memo1.Lines.Count - 1;
-        StartUpConsoleForm.Memo1.Lines.Delete(LIndex);
-        StartUpConsoleForm.Memo1.Lines.Add(stdoutbuffer[LIndex]);
+        LIndex := TStartupData.StartUpConsoleForm.Memo1.Lines.Count - 1;
+        TStartupData.StartUpConsoleForm.Memo1.Lines.Delete(LIndex);
+        TStartupData.StartUpConsoleForm.Memo1.Lines.Add(TIoRoutines.stdoutbuffer[LIndex]);
       end;
-      LIndex := StartUpConsoleForm.Memo1.Lines.Count;
-      while LIndex < stdoutbuffer.Count do
+      LIndex := TStartupData.StartUpConsoleForm.Memo1.Lines.Count;
+      while LIndex < TIoRoutines.stdoutbuffer.Count do
       begin
-        StartUpConsoleForm.Memo1.Lines.Add(stdoutbuffer[LIndex]);
+        TStartupData.StartUpConsoleForm.Memo1.Lines.Add(TIoRoutines.stdoutbuffer[LIndex]);
         inc(LIndex);
       end;
     end;
 
-    StartUpConsoleForm.Memo1.Lines.EndUpdate;
+    TStartupData.StartUpConsoleForm.Memo1.Lines.EndUpdate;
 
-    StartUpConsoleForm.Memo1.SelStart := Length(StartUpConsoleForm.Memo1.Lines.Text);
-    StartUpConsoleForm.Memo1.SelLength := 0;
+    TStartupData.StartUpConsoleForm.Memo1.SelStart := Length(TStartupData.StartUpConsoleForm.Memo1.Lines.Text);
+    TStartupData.StartUpConsoleForm.Memo1.SelLength := 0;
   end
-  else if not suc_wasdisabled then
+  else if not TStartupData.suc_wasdisabled then
   begin
-    suc_wasdisabled := true;
-    StartUpConsoleForm.Memo1.SelStart := Length(StartUpConsoleForm.Memo1.Lines.Text);
-    StartUpConsoleForm.Memo1.SelLength := 0;
+    TStartupData.suc_wasdisabled := true;
+    TStartupData.StartUpConsoleForm.Memo1.SelStart := Length(TStartupData.StartUpConsoleForm.Memo1.Lines.Text);
+    TStartupData.StartUpConsoleForm.Memo1.SelLength := 0;
   end;
 end;
 
@@ -234,8 +235,8 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_Progress(const APosition: integer);
 begin
-  StartUpConsoleForm.StartUpProgressBar.Position := APosition;
-  StartUpConsoleForm.StartUpProgressBar.Repaint;
+  TStartupData.StartUpConsoleForm.StartUpProgressBar.Position := APosition;
+  TStartupData.StartUpConsoleForm.StartUpProgressBar.Repaint;
 end;
 
 //==============================================================================
@@ -245,12 +246,12 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_SetGameMode(const AGameName: string);
 begin
-  if not gamemodeset then
+  if not TStartupData.gamemodeset then
   begin
-    gamemodeset := true;
-    StartUpConsoleForm.GameLabel.Caption := AGameName;
-    StartUpConsoleForm.GamePanel.Visible := true;
-    StartUpConsoleForm.GamePanel.Repaint;
+    TStartupData.gamemodeset := true;
+    TStartupData.StartUpConsoleForm.GameLabel.Caption := AGameName;
+    TStartupData.StartUpConsoleForm.GamePanel.Visible := true;
+    TStartupData.StartUpConsoleForm.GamePanel.Repaint;
   end;
 end;
 
@@ -261,8 +262,8 @@ end;
 //==============================================================================
 class function TStartupConsoleRoutines.SUC_GetHandle: HWND;
 begin
-  if startupformactive then
-    Result := StartUpConsoleForm.Handle
+  if TStartupData.startupformactive then
+    Result := TStartupData.StartUpConsoleForm.Handle
   else
     Result := 0;
 end;
@@ -326,10 +327,10 @@ begin
   if APosition = 0 then
     Exit;
 
-  suc_progress2parm := APosition;
-  StartUpConsoleForm.StartUpProgressBar2.Visible := true;
-  StartUpConsoleForm.StartUpProgressBar2.Position := 0;
-  StartUpConsoleForm.StartUpProgressBar2.Repaint;
+  TStartupData.suc_progress2parm := APosition;
+  TStartupData.StartUpConsoleForm.StartUpProgressBar2.Visible := true;
+  TStartupData.StartUpConsoleForm.StartUpProgressBar2.Position := 0;
+  TStartupData.StartUpConsoleForm.StartUpProgressBar2.Repaint;
 end;
 
 //==============================================================================
@@ -339,9 +340,9 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_SecondaryProgressDone;
 begin
-  StartUpConsoleForm.StartUpProgressBar2.Visible := false;
-  StartUpConsoleForm.Repaint;
-  suc_progress2parm := 0;
+  TStartupData.StartUpConsoleForm.StartUpProgressBar2.Visible := false;
+  TStartupData.StartUpConsoleForm.Repaint;
+  TStartupData.suc_progress2parm := 0;
 end;
 
 //==============================================================================
@@ -353,16 +354,16 @@ class procedure TStartupConsoleRoutines.SUC_SecondaryProgress(const APosition: i
 var
   LNewPosition: integer;
 begin
-  if suc_progress2parm = 0 then
+  if TStartupData.suc_progress2parm = 0 then
     Exit;
 
-  LNewPosition := round(APosition * StartUpConsoleForm.StartUpProgressBar2.Max / suc_progress2parm);
-  if LNewPosition > StartUpConsoleForm.StartUpProgressBar2.Max then
-    LNewPosition := StartUpConsoleForm.StartUpProgressBar2.Max;
-  if LNewPosition <> StartUpConsoleForm.StartUpProgressBar2.Position then
+  LNewPosition := round(APosition * TStartupData.StartUpConsoleForm.StartUpProgressBar2.Max / TStartupData.suc_progress2parm);
+  if LNewPosition > TStartupData.StartUpConsoleForm.StartUpProgressBar2.Max then
+    LNewPosition := TStartupData.StartUpConsoleForm.StartUpProgressBar2.Max;
+  if LNewPosition <> TStartupData.StartUpConsoleForm.StartUpProgressBar2.Position then
   begin
-    StartUpConsoleForm.StartUpProgressBar2.Position := LNewPosition;
-    StartUpConsoleForm.StartUpProgressBar2.Repaint;
+    TStartupData.StartUpConsoleForm.StartUpProgressBar2.Position := LNewPosition;
+    TStartupData.StartUpConsoleForm.StartUpProgressBar2.Repaint;
   end;
 end;
 
@@ -374,8 +375,8 @@ end;
 class procedure TStartupConsoleRoutines.SUC_StartingNetwork(const AMessage: string);
 begin
   printf(AMessage + #13#10);
-  StartUpConsoleForm.NetMsgLabel.Caption := AMessage;
-  StartUpConsoleForm.NetPanel.Visible := True;
+  TStartupData.StartUpConsoleForm.NetMsgLabel.Caption := AMessage;
+  TStartupData.StartUpConsoleForm.NetPanel.Visible := True;
 end;
 
 //==============================================================================
@@ -385,7 +386,7 @@ end;
 //==============================================================================
 class procedure TStartupConsoleRoutines.SUC_FinishedNetwork;
 begin
-  StartUpConsoleForm.NetPanel.Visible := False;
+  TStartupData.StartUpConsoleForm.NetPanel.Visible := False;
 end;
 
 end.

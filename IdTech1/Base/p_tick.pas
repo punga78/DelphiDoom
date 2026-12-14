@@ -181,7 +181,13 @@ uses
 var
   // given by the composition root
   p_tickerconsole_ref: IEngineConsole = nil;
-  p_world_ref: TEngineWorld = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TTickerData = class sealed
+  public
+    class var
+      p_world_ref: TEngineWorld;
+  end;
 
 type
   /// <summary>
@@ -239,9 +245,9 @@ end;
 //==============================================================================
 class procedure TTickRoutines.P_ConfigureWorld(const AWorld: TEngineWorld);
 begin
-  if p_world_ref <> AWorld then
-    p_world_ref.Free;
-  p_world_ref := AWorld;
+  if TTickerData.p_world_ref <> AWorld then
+    TTickerData.p_world_ref.Free;
+  TTickerData.p_world_ref := AWorld;
 end;
 
 //==============================================================================
@@ -251,9 +257,9 @@ end;
 //==============================================================================
 class function TTickRoutines.P_World: TEngineWorld;
 begin
-  if p_world_ref = nil then
+  if TTickerData.p_world_ref = nil then
     I_Error('P_ConfigureWorld() was not called: the world is missing');
-  result := p_world_ref;
+  result := TTickerData.p_world_ref;
 end;
 
 //==============================================================================
@@ -286,7 +292,7 @@ end;
 //==============================================================================
 class procedure TTickRoutines.P_AddThinker(thinker: Pthinker_t);
 begin
-  p_world_ref.Thinkers.Add(PThinkerNode(thinker));
+  TTickerData.p_world_ref.Thinkers.Add(PThinkerNode(thinker));
 end;
 
 //==============================================================================
@@ -301,7 +307,7 @@ end;
 //==============================================================================
 class procedure TTickRoutines.P_RemoveThinker(thinker: Pthinker_t);
 begin
-  p_world_ref.Thinkers.Remove(PThinkerNode(thinker));
+  TTickerData.p_world_ref.Thinkers.Remove(PThinkerNode(thinker));
 end;
 
 //==============================================================================
@@ -397,7 +403,7 @@ end;
 initialization
 
 finalization
-  p_world_ref.Free;
-  p_world_ref := nil;
+  TTickerData.p_world_ref.Free;
+  TTickerData.p_world_ref := nil;
 
 end.

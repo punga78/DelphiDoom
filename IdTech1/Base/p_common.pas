@@ -43,10 +43,6 @@ const
   CSP_AT_LEAST = 1;
   CSP_AT_MOST = 2;
 
-{$IFNDEF HEXEN}
-
-{$ENDIF}
-
 const
   FLOATBOBSIZE = 64;
   FLOATBOBMASK = FLOATBOBSIZE - 1;
@@ -155,9 +151,6 @@ const
 
   yspeed: array[0..7] of fixed_t =
     (0, 47000, FRACUNIT, 47000, 0, -47000, -FRACUNIT, -47000);
-
-var
-  bulletslope: fixed_t;
 
 //==============================================================================
 //
@@ -2189,6 +2182,9 @@ type
   /// </summary>
   TCommonAttackActions = class sealed
   public
+    class var
+      bulletslope: fixed_t;
+  public
     //==============================================================================
     //
     // A_MissileAttack
@@ -2591,6 +2587,13 @@ type
   /// </summary>
   TCommonAttackActionsLocal = class sealed
   public
+    class var
+      soundtargetex: Pmobj_t;
+      healtryx, healtryy: integer;
+      healerobj: Pmobj_t;
+      healcorpsehit: Pmobj_t;
+      healtryradius: integer;
+  public
     class procedure P_DoBulletSlope(mo: Pmobj_t; const igflags: integer); static;
     class procedure P_DoAttack(const actor: Pmobj_t; const domelee, domissile: boolean;
       const meleedamage: integer; const meleesound: integer; const missiletype: integer;
@@ -2611,19 +2614,19 @@ var
 begin
   // see which target is to be aimed at
   an := mo.angle;
-  bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
+  TCommonAttackActions.bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
 
   if TMapAim.LineTarget = nil then
   begin
     an := an + $4000000;
-    bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
+    TCommonAttackActions.bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
     if TMapAim.LineTarget = nil then
     begin
       an := an - $8000000;
-      bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
+      TCommonAttackActions.bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
       if mo.player <> nil then
         if zaxisshift and (TMapAim.LineTarget = nil) then
-          bulletslope := (Pplayer_t(mo.player).lookdir * FRACUNIT) div 173;
+          TCommonAttackActions.bulletslope := (Pplayer_t(mo.player).lookdir * FRACUNIT) div 173;
     end;
   end;
 end;
@@ -7048,9 +7051,9 @@ begin
   sflag := strupper(actor.state.params.StrVal[0]);
   change := actor.state.params.BoolVal[1];
 
-  idx := mobj_flags.IndexOf(sflag);
+  idx := TDehMainRoutines.mobj_flags.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags.IndexOf('MF_' + sflag);
+    idx := TDehMainRoutines.mobj_flags.IndexOf('MF_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -7062,9 +7065,9 @@ begin
   end;
 
 {$IFDEF HERETIC_OR_HEXEN}
-  idx := mobj_flags2.IndexOf(sflag);
+  idx := TDehMainRoutines.mobj_flags2.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags2.IndexOf('MF2_' + sflag);
+    idx := TDehMainRoutines.mobj_flags2.IndexOf('MF2_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -7076,9 +7079,9 @@ begin
   end;
 {$ENDIF}
 
-  idx := mobj_flags_ex.IndexOf(sflag);
+  idx := TDehMainRoutines.mobj_flags_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags_ex.IndexOf('MF_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags_ex.IndexOf('MF_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -7089,9 +7092,9 @@ begin
     exit;
   end;
 
-  idx := mobj_flags2_ex.IndexOf(sflag);
+  idx := TDehMainRoutines.mobj_flags2_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags2_ex.IndexOf('MF2_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags2_ex.IndexOf('MF2_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -7102,9 +7105,9 @@ begin
     exit;
   end;
 
-  idx := mobj_flags3_ex.IndexOf(sflag);
+  idx := TDehMainRoutines.mobj_flags3_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags3_ex.IndexOf('MF3_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags3_ex.IndexOf('MF3_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -7115,9 +7118,9 @@ begin
     exit;
   end;
 
-  idx := mobj_flags4_ex.IndexOf(sflag);
+  idx := TDehMainRoutines.mobj_flags4_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags4_ex.IndexOf('MF4_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags4_ex.IndexOf('MF4_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -7128,9 +7131,9 @@ begin
     exit;
   end;
 
-  idx := mobj_flags5_ex.IndexOf(sflag);
+  idx := TDehMainRoutines.mobj_flags5_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags5_ex.IndexOf('MF5_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags5_ex.IndexOf('MF5_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -7141,9 +7144,9 @@ begin
     exit;
   end;
 
-  idx := mobj_flags6_ex.IndexOf(sflag);
+  idx := TDehMainRoutines.mobj_flags6_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags6_ex.IndexOf('MF6_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags6_ex.IndexOf('MF6_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -7260,7 +7263,7 @@ var
   dist: fixed_t;
   offset: integer;
 begin
-  if ismbf21 then
+  if TDehMainRoutines.ismbf21 then
   begin
     A_JumpIfTracerCloserMBF21(actor);
     exit;
@@ -7735,9 +7738,9 @@ begin
   if mo = nil then
     exit;
 
-  idx := mobj_flags.IndexOf(sflag);
+  idx := TDehMainRoutines.mobj_flags.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags.IndexOf('MF_' + sflag);
+    idx := TDehMainRoutines.mobj_flags.IndexOf('MF_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -7747,9 +7750,9 @@ begin
 {$IFDEF HERETIC_OR_HEXEN}
   if not dojump then
   begin
-    idx := mobj_flags2.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags2.IndexOf(sflag);
     if idx < 0 then
-      idx := mobj_flags2.IndexOf('MF2_' + sflag);
+      idx := TDehMainRoutines.mobj_flags2.IndexOf('MF2_' + sflag);
     if idx >= 0 then
     begin
       flg := 1 shl idx;
@@ -7760,9 +7763,9 @@ begin
 
   if not dojump then
   begin
-    idx := mobj_flags_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags_ex.IndexOf(sflag);
     if idx < 0 then
-      idx := mobj_flags_ex.IndexOf('MF_EX_' + sflag);
+      idx := TDehMainRoutines.mobj_flags_ex.IndexOf('MF_EX_' + sflag);
     if idx >= 0 then
     begin
       flg := 1 shl idx;
@@ -7772,9 +7775,9 @@ begin
 
   if not dojump then
   begin
-    idx := mobj_flags2_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags2_ex.IndexOf(sflag);
     if idx < 0 then
-      idx := mobj_flags2_ex.IndexOf('MF2_EX_' + sflag);
+      idx := TDehMainRoutines.mobj_flags2_ex.IndexOf('MF2_EX_' + sflag);
     if idx >= 0 then
     begin
       flg := 1 shl idx;
@@ -7784,9 +7787,9 @@ begin
 
   if not dojump then
   begin
-    idx := mobj_flags3_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags3_ex.IndexOf(sflag);
     if idx < 0 then
-      idx := mobj_flags3_ex.IndexOf('MF3_EX_' + sflag);
+      idx := TDehMainRoutines.mobj_flags3_ex.IndexOf('MF3_EX_' + sflag);
     if idx >= 0 then
     begin
       flg := 1 shl idx;
@@ -7796,9 +7799,9 @@ begin
 
   if not dojump then
   begin
-    idx := mobj_flags4_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags4_ex.IndexOf(sflag);
     if idx < 0 then
-      idx := mobj_flags4_ex.IndexOf('MF4_EX_' + sflag);
+      idx := TDehMainRoutines.mobj_flags4_ex.IndexOf('MF4_EX_' + sflag);
     if idx >= 0 then
     begin
       flg := 1 shl idx;
@@ -7808,9 +7811,9 @@ begin
 
   if not dojump then
   begin
-    idx := mobj_flags5_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags5_ex.IndexOf(sflag);
     if idx < 0 then
-      idx := mobj_flags5_ex.IndexOf('MF5_EX_' + sflag);
+      idx := TDehMainRoutines.mobj_flags5_ex.IndexOf('MF5_EX_' + sflag);
     if idx >= 0 then
     begin
       flg := 1 shl idx;
@@ -7820,9 +7823,9 @@ begin
 
   if not dojump then
   begin
-    idx := mobj_flags6_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags6_ex.IndexOf(sflag);
     if idx < 0 then
-      idx := mobj_flags6_ex.IndexOf('MF6_EX_' + sflag);
+      idx := TDehMainRoutines.mobj_flags6_ex.IndexOf('MF6_EX_' + sflag);
     if idx >= 0 then
     begin
       flg := 1 shl idx;
@@ -8364,7 +8367,7 @@ begin
   if actor.flags3_ex and MF3_EX_LINEDONE <> 0 then            // Unless already used up
     exit;
 
-  junk := lines[0];                                           // Fake linedef set to 1st
+  junk := TSetupBaseRoutines.lines[0];                                           // Fake linedef set to 1st
   junk.special := actor.state.misc1;                          // Linedef type
   if junk.special <> 0 then
   begin
@@ -9199,9 +9202,6 @@ begin
   TActorPointerRoutines.ASSIGN_AAPTR(recipient, ptr_recipientfield, source, flags);
 end;
 
-var
-  soundtargetex: Pmobj_t;
-
 type
   /// <summary>
   ///   The routines that only this unit calls, as static methods with the text and the names of the old free routines
@@ -9232,10 +9232,10 @@ begin
   sec.validcount := validcount;
   sec.soundtraversed := soundblocks + 1;
 
-  if TMapUtilRoutines.P_AproxDistance(soundtargetex.x - sec.soundorg.x, soundtargetex.y - sec.soundorg.y) > maxdist then
+  if TMapUtilRoutines.P_AproxDistance(TCommonAttackActionsLocal.soundtargetex.x - sec.soundorg.x, TCommonAttackActionsLocal.soundtargetex.y - sec.soundorg.y) > maxdist then
     exit;
 
-  sec.soundtarget := soundtargetex;
+  sec.soundtarget := TCommonAttackActionsLocal.soundtargetex;
 
   for i := 0 to sec.linecount - 1 do
   begin
@@ -9248,13 +9248,13 @@ begin
 
     TMapUtilRoutines.P_LineOpening(check, false);
 
-    if openrange <= 0 then
+    if TMapUtilRoutines.openrange <= 0 then
       continue; // closed door
 
-    if sides[check.sidenum[0]].sector = sec then
-      other := sides[check.sidenum[1]].sector
+    if TSetupBaseRoutines.sides[check.sidenum[0]].sector = sec then
+      other := TSetupBaseRoutines.sides[check.sidenum[1]].sector
     else
-      other := sides[check.sidenum[0]].sector;
+      other := TSetupBaseRoutines.sides[check.sidenum[0]].sector;
 
     if check.flags and ML_SOUNDBLOCK <> 0 then
     begin
@@ -9273,7 +9273,7 @@ end;
 //==============================================================================
 class procedure TCommonSearchActions.P_NoiseAlertEx(target: Pmobj_t; emmiter: Pmobj_t; const maxdist: fixed_t);
 begin
-  soundtargetex := target;
+  TCommonAttackActionsLocal.soundtargetex := target;
   inc(validcount);
   TCommonSearchActionsLocal.P_RecursiveSoundEx(Psubsector_t(emmiter.subsector).sector, 0, maxdist);
 end;
@@ -9872,9 +9872,9 @@ begin
   idx := -1;
 
   if m then
-    idx := mobj_flags.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags.IndexOf('MF_' + sflag);
+    idx := TDehMainRoutines.mobj_flags.IndexOf('MF_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -9884,9 +9884,9 @@ begin
 
 {$IFDEF HERETIC_OR_HEXEN}
   if m then
-    idx := mobj_flags2.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags2.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags2.IndexOf('MF2_' + sflag);
+    idx := TDehMainRoutines.mobj_flags2.IndexOf('MF2_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -9896,9 +9896,9 @@ begin
 {$ENDIF}
 
   if m then
-    idx := mobj_flags_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags_ex.IndexOf('MF_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags_ex.IndexOf('MF_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -9907,9 +9907,9 @@ begin
   end;
 
   if m then
-    idx := mobj_flags2_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags2_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags2_ex.IndexOf('MF2_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags2_ex.IndexOf('MF2_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -9918,9 +9918,9 @@ begin
   end;
 
   if m then
-    idx := mobj_flags3_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags3_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags3_ex.IndexOf('MF3_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags3_ex.IndexOf('MF3_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -9929,9 +9929,9 @@ begin
   end;
 
   if m then
-    idx := mobj_flags4_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags4_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags4_ex.IndexOf('MF4_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags4_ex.IndexOf('MF4_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -9940,9 +9940,9 @@ begin
   end;
 
   if m then
-    idx := mobj_flags5_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags5_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags5_ex.IndexOf('MF5_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags5_ex.IndexOf('MF5_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -9951,9 +9951,9 @@ begin
   end;
 
   if m then
-    idx := mobj_flags6_ex.IndexOf(sflag);
+    idx := TDehMainRoutines.mobj_flags6_ex.IndexOf(sflag);
   if idx < 0 then
-    idx := mobj_flags6_ex.IndexOf('MF6_EX_' + sflag);
+    idx := TDehMainRoutines.mobj_flags6_ex.IndexOf('MF6_EX_' + sflag);
   if idx >= 0 then
   begin
     flg := 1 shl idx;
@@ -10147,7 +10147,7 @@ var
   link: Pblocklinkitem_t;
   i: integer;
 begin
-  link := @blocklinks[index];
+  link := @TSetupBaseRoutines.blocklinks[index];
 
   for i := 0 to link.size - 1 do
   begin
@@ -10203,20 +10203,20 @@ var
   finalStop: integer;
   count: integer;
 begin
-  if internalblockmapformat then
+  if TSetupBaseRoutines.internalblockmapformat then
   begin
-    startX := TEngineMapBlockRoutines.MapBlockIntX(int64(mo.x) - int64(bmaporgx));
-    startY := TEngineMapBlockRoutines.MapBlockIntY(int64(mo.y) - int64(bmaporgy));
+    startX := TEngineMapBlockRoutines.MapBlockIntX(int64(mo.x) - int64(TSetupBaseRoutines.bmaporgx));
+    startY := TEngineMapBlockRoutines.MapBlockIntY(int64(mo.y) - int64(TSetupBaseRoutines.bmaporgy));
   end
   else
   begin
-    startX := TEngineMapBlockRoutines.MapBlockInt(mo.x - bmaporgx);
-    startY := TEngineMapBlockRoutines.MapBlockInt(mo.y - bmaporgy);
+    startX := TEngineMapBlockRoutines.MapBlockInt(mo.x - TSetupBaseRoutines.bmaporgx);
+    startY := TEngineMapBlockRoutines.MapBlockInt(mo.y - TSetupBaseRoutines.bmaporgy);
   end;
 
-  if (startX >= 0) and (startX < bmapwidth) and (startY >= 0) and (startY < bmapheight) then
+  if (startX >= 0) and (startX < TSetupBaseRoutines.bmapwidth) and (startY >= 0) and (startY < TSetupBaseRoutines.bmapheight) then
   begin
-    result := TCommonSearchActionsLocal.RoughBlockCheck(mo, startY * bmapwidth + startX, ffov);
+    result := TCommonSearchActionsLocal.RoughBlockCheck(mo, startY * TSetupBaseRoutines.bmapwidth + startX, ffov);
     if result <> nil then
     begin // found a target right away
       exit;
@@ -10230,32 +10230,32 @@ begin
 
     if blockY < 0 then
       blockY := 0
-    else if blockY >= bmapheight then
-      blockY := bmapheight - 1;
+    else if blockY >= TSetupBaseRoutines.bmapheight then
+      blockY := TSetupBaseRoutines.bmapheight - 1;
 
     if blockX < 0 then
       blockX := 0
-    else if blockX >= bmapwidth then
-      blockX := bmapwidth - 1;
+    else if blockX >= TSetupBaseRoutines.bmapwidth then
+      blockX := TSetupBaseRoutines.bmapwidth - 1;
 
-    blockIndex := blockY * bmapwidth + blockX;
+    blockIndex := blockY * TSetupBaseRoutines.bmapwidth + blockX;
     firstStop := startX + count;
     if firstStop < 0 then
       continue;
 
-    if firstStop >= bmapwidth then
-      firstStop := bmapwidth - 1;
+    if firstStop >= TSetupBaseRoutines.bmapwidth then
+      firstStop := TSetupBaseRoutines.bmapwidth - 1;
 
     secondStop := startY + count;
     if secondStop < 0 then
       continue;
 
-    if secondStop >= bmapheight then
-      secondStop := bmapheight - 1;
+    if secondStop >= TSetupBaseRoutines.bmapheight then
+      secondStop := TSetupBaseRoutines.bmapheight - 1;
 
-    thirdStop := secondStop * bmapwidth + blockX;
-    secondStop := secondStop * bmapwidth + firstStop;
-    firstStop := firstStop + blockY * bmapwidth;
+    thirdStop := secondStop * TSetupBaseRoutines.bmapwidth + blockX;
+    secondStop := secondStop * TSetupBaseRoutines.bmapwidth + firstStop;
+    firstStop := firstStop + blockY * TSetupBaseRoutines.bmapwidth;
     finalStop := blockIndex;
 
     // Trace the first block section (along the top)
@@ -10278,11 +10278,11 @@ begin
       begin
         exit;
       end;
-      blockIndex := blockIndex + bmapwidth;
+      blockIndex := blockIndex + TSetupBaseRoutines.bmapwidth;
     end;
 
     // Trace the third block section (bottom edge)
-    blockIndex := blockIndex - bmapwidth;
+    blockIndex := blockIndex - TSetupBaseRoutines.bmapwidth;
     while blockIndex >= thirdStop do
     begin
       result := TCommonSearchActionsLocal.RoughBlockCheck(mo, blockIndex, ffov);
@@ -10302,7 +10302,7 @@ begin
       begin
         exit;
       end;
-      blockIndex := blockIndex - bmapwidth;
+      blockIndex := blockIndex - TSetupBaseRoutines.bmapwidth;
     end;
   end;
   result := nil;
@@ -10779,11 +10779,6 @@ end;
 // mbf21: P_HealCorpse
 // Check for ressurecting a body
 //
-var
-  healtryx, healtryy: integer;
-  healerobj: Pmobj_t;
-  healcorpsehit: Pmobj_t;
-  healtryradius: integer;
 
 //==============================================================================
 //
@@ -10813,21 +10808,21 @@ begin
     exit;
   end;
 
-  maxdist := thing.info.radius + healtryradius;
+  maxdist := thing.info.radius + TCommonAttackActionsLocal.healtryradius;
 
-  if (abs(thing.x - healtryx) > maxdist) or
-     (abs(thing.y - healtryy) > maxdist) then
+  if (abs(thing.x - TCommonAttackActionsLocal.healtryx) > maxdist) or
+     (abs(thing.y - TCommonAttackActionsLocal.healtryy) > maxdist) then
   begin
     result := true; // not actually touching
     exit;
   end;
 
-  healcorpsehit := thing;
-  healcorpsehit.momx := 0;
-  healcorpsehit.momy := 0;
-  healcorpsehit.height := TDelphiRoutines._SHL(healcorpsehit.height, 2);
-  check := TMapBaseRoutines.P_CheckPosition(healcorpsehit, healcorpsehit.x, healcorpsehit.y);
-  healcorpsehit.height := TDelphiRoutines._SHR2(healcorpsehit.height);
+  TCommonAttackActionsLocal.healcorpsehit := thing;
+  TCommonAttackActionsLocal.healcorpsehit.momx := 0;
+  TCommonAttackActionsLocal.healcorpsehit.momy := 0;
+  TCommonAttackActionsLocal.healcorpsehit.height := TDelphiRoutines._SHL(TCommonAttackActionsLocal.healcorpsehit.height, 2);
+  check := TMapBaseRoutines.P_CheckPosition(TCommonAttackActionsLocal.healcorpsehit, TCommonAttackActionsLocal.healcorpsehit.x, TCommonAttackActionsLocal.healcorpsehit.y);
+  TCommonAttackActionsLocal.healcorpsehit.height := TDelphiRoutines._SHR2(TCommonAttackActionsLocal.healcorpsehit.height);
 
   if not check then
     result := true    // doesn't fit here
@@ -10851,26 +10846,26 @@ begin
   if actor.movedir <> Ord(DI_NODIR) then
   begin
     // check for corpses to raise
-    healtryx := actor.x + actor.info.speed * xspeed[actor.movedir];
-    healtryy := actor.y + actor.info.speed * yspeed[actor.movedir];
+    TCommonAttackActionsLocal.healtryx := actor.x + actor.info.speed * xspeed[actor.movedir];
+    TCommonAttackActionsLocal.healtryy := actor.y + actor.info.speed * yspeed[actor.movedir];
 
-    if internalblockmapformat then
+    if TSetupBaseRoutines.internalblockmapformat then
     begin
-      xl := TEngineMapBlockRoutines.MapBlockIntX(int64(healtryx) - int64(bmaporgx) - MAXRADIUS * 2);
-      xh := TEngineMapBlockRoutines.MapBlockIntX(int64(healtryx) - int64(bmaporgx) + MAXRADIUS * 2);
-      yl := TEngineMapBlockRoutines.MapBlockIntY(int64(healtryy) - int64(bmaporgy) - MAXRADIUS * 2);
-      yh := TEngineMapBlockRoutines.MapBlockIntY(int64(healtryy) - int64(bmaporgy) + MAXRADIUS * 2);
+      xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TCommonAttackActionsLocal.healtryx) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS * 2);
+      xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TCommonAttackActionsLocal.healtryx) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS * 2);
+      yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TCommonAttackActionsLocal.healtryy) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS * 2);
+      yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TCommonAttackActionsLocal.healtryy) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS * 2);
     end
     else
     begin
-      xl := TEngineMapBlockRoutines.MapBlockInt(healtryx - bmaporgx - MAXRADIUS * 2);
-      xh := TEngineMapBlockRoutines.MapBlockInt(healtryx - bmaporgx + MAXRADIUS * 2);
-      yl := TEngineMapBlockRoutines.MapBlockInt(healtryy - bmaporgy - MAXRADIUS * 2);
-      yh := TEngineMapBlockRoutines.MapBlockInt(healtryy - bmaporgy + MAXRADIUS * 2);
+      xl := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryx - TSetupBaseRoutines.bmaporgx - MAXRADIUS * 2);
+      xh := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryx - TSetupBaseRoutines.bmaporgx + MAXRADIUS * 2);
+      yl := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryy - TSetupBaseRoutines.bmaporgy - MAXRADIUS * 2);
+      yh := TEngineMapBlockRoutines.MapBlockInt(TCommonAttackActionsLocal.healtryy - TSetupBaseRoutines.bmaporgy + MAXRADIUS * 2);
     end;
 
-    healerobj := actor;
-    healtryradius := radius;
+    TCommonAttackActionsLocal.healerobj := actor;
+    TCommonAttackActionsLocal.healtryradius := radius;
     for bx := xl to xh do
     begin
       for by := yl to yh do
@@ -10882,34 +10877,34 @@ begin
         begin
           // got one!
           temp := actor.target;
-          actor.target := healcorpsehit;
+          actor.target := TCommonAttackActionsLocal.healcorpsehit;
           TEnemyBaseRoutines.A_FaceTarget(actor);
           actor.target := temp;
 
           TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(healstate));
           if healsound > 0 then
-            TSoundRoutines.S_StartSound(healcorpsehit, healsound);
-          info := healcorpsehit.info;
+            TSoundRoutines.S_StartSound(TCommonAttackActionsLocal.healcorpsehit, healsound);
+          info := TCommonAttackActionsLocal.healcorpsehit.info;
 
-          TMobjBaseRoutines.P_SetMobjState(healcorpsehit, statenum_t(info.raisestate));
+          TMobjBaseRoutines.P_SetMobjState(TCommonAttackActionsLocal.healcorpsehit, statenum_t(info.raisestate));
 
           // phares
-          healcorpsehit.height := info.height; // fix Ghost bug
-          healcorpsehit.radius := info.radius; // fix Ghost bug
-          healcorpsehit.flags := info.flags;
-          healcorpsehit.flags_ex := info.flags_ex;
-          healcorpsehit.flags2_ex := info.flags2_ex;
+          TCommonAttackActionsLocal.healcorpsehit.height := info.height; // fix Ghost bug
+          TCommonAttackActionsLocal.healcorpsehit.radius := info.radius; // fix Ghost bug
+          TCommonAttackActionsLocal.healcorpsehit.flags := info.flags;
+          TCommonAttackActionsLocal.healcorpsehit.flags_ex := info.flags_ex;
+          TCommonAttackActionsLocal.healcorpsehit.flags2_ex := info.flags2_ex;
           // Inherit friend flag
           if actor.flags2_ex and MF2_EX_FRIEND = 0 then
-            healcorpsehit.flags2_ex := healcorpsehit.flags2_ex and not MF2_EX_FRIEND
+            TCommonAttackActionsLocal.healcorpsehit.flags2_ex := TCommonAttackActionsLocal.healcorpsehit.flags2_ex and not MF2_EX_FRIEND
           else
-            healcorpsehit.flags2_ex := healcorpsehit.flags2_ex or MF2_EX_FRIEND;
-          healcorpsehit.flags3_ex := info.flags3_ex;
-          healcorpsehit.flags4_ex := info.flags4_ex;
-          healcorpsehit.flags5_ex := info.flags5_ex;
-          healcorpsehit.flags6_ex := info.flags6_ex;
-          healcorpsehit.health := info.spawnhealth;
-          healcorpsehit.target := nil;
+            TCommonAttackActionsLocal.healcorpsehit.flags2_ex := TCommonAttackActionsLocal.healcorpsehit.flags2_ex or MF2_EX_FRIEND;
+          TCommonAttackActionsLocal.healcorpsehit.flags3_ex := info.flags3_ex;
+          TCommonAttackActionsLocal.healcorpsehit.flags4_ex := info.flags4_ex;
+          TCommonAttackActionsLocal.healcorpsehit.flags5_ex := info.flags5_ex;
+          TCommonAttackActionsLocal.healcorpsehit.flags6_ex := info.flags6_ex;
+          TCommonAttackActionsLocal.healcorpsehit.health := info.spawnhealth;
+          TCommonAttackActionsLocal.healcorpsehit.target := nil;
           result := true;
           exit;
         end;
@@ -12033,7 +12028,7 @@ begin
   begin
     damage := (TEngineRandomRoutines.N_Random mod damagemod + 1) * damagebase;
     angle := player.mo.angle + TEngineRandomRoutines.P_RandomHitscanAngle(hspread);
-    slope := bulletslope + TEngineRandomRoutines.P_RandomHitscanSlope(vspread);
+    slope := TCommonAttackActions.bulletslope + TEngineRandomRoutines.P_RandomHitscanSlope(vspread);
 
     TMapBaseRoutines.P_LineAttack(player.mo, angle, MISSILERANGE, slope, damage);
   end;

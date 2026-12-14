@@ -90,10 +90,16 @@ uses
 
 var
   plane_host: IPlaneSectorHost;
-  ceiling_profile: TCeilingProfile;
-  ceiling_configured: boolean = false;
-  floor_profile: TFloorProfile;
-  floor_configured: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPlaneServicesData = class sealed
+  public
+    class var
+      ceiling_profile: TCeilingProfile;
+      ceiling_configured: boolean;
+      floor_profile: TFloorProfile;
+      floor_configured: boolean;
+  end;
 
 //==============================================================================
 //
@@ -153,8 +159,8 @@ end;
 //==============================================================================
 procedure P_ConfigureCeilings(const AProfile: TCeilingProfile);
 begin
-  ceiling_profile := AProfile;
-  ceiling_configured := true;
+  TPlaneServicesData.ceiling_profile := AProfile;
+  TPlaneServicesData.ceiling_configured := true;
 end;
 
 //==============================================================================
@@ -164,9 +170,9 @@ end;
 //==============================================================================
 function CeilingProfile: TCeilingProfile;
 begin
-  if not ceiling_configured then
+  if not TPlaneServicesData.ceiling_configured then
     I_Error('P_ConfigureCeilings(): the rules of the ceilings were not given');
-  result := ceiling_profile;
+  result := TPlaneServicesData.ceiling_profile;
 end;
 
 //==============================================================================
@@ -176,8 +182,8 @@ end;
 //==============================================================================
 procedure P_ConfigureFloors(const AProfile: TFloorProfile);
 begin
-  floor_profile := AProfile;
-  floor_configured := true;
+  TPlaneServicesData.floor_profile := AProfile;
+  TPlaneServicesData.floor_configured := true;
 end;
 
 //==============================================================================
@@ -187,9 +193,9 @@ end;
 //==============================================================================
 function FloorProfile: TFloorProfile;
 begin
-  if not floor_configured then
+  if not TPlaneServicesData.floor_configured then
     I_Error('P_ConfigureFloors(): the rules of the floors were not given');
-  result := floor_profile;
+  result := TPlaneServicesData.floor_profile;
 end;
 
 end.

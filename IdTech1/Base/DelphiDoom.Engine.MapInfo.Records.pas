@@ -164,28 +164,28 @@ var
 begin
   FLoader.Load(ALumpName, AIsDefault);
 
-  FreeMaps(default_mapinfo);
-  default_mapinfo.mapcount := FCatalog.DefaultCount;
-  if default_mapinfo.mapcount > 0 then
+  FreeMaps(TUMapInfoState.default_mapinfo);
+  TUMapInfoState.default_mapinfo.mapcount := FCatalog.DefaultCount;
+  if TUMapInfoState.default_mapinfo.mapcount > 0 then
   begin
-    default_mapinfo.maps := Z_Malloc(SizeOf(mapentry_t) * default_mapinfo.mapcount, PU_LEVEL, nil);
-    for LIndex := 0 to default_mapinfo.mapcount - 1 do
-      MakeMapEntry(FCatalog.GetDefault(LIndex), @default_mapinfo.maps[LIndex]);
+    TUMapInfoState.default_mapinfo.maps := Z_Malloc(SizeOf(mapentry_t) * TUMapInfoState.default_mapinfo.mapcount, PU_LEVEL, nil);
+    for LIndex := 0 to TUMapInfoState.default_mapinfo.mapcount - 1 do
+      MakeMapEntry(FCatalog.GetDefault(LIndex), @TUMapInfoState.default_mapinfo.maps[LIndex]);
   end;
 
-  FreeMaps(u_mapinfo);
-  u_mapinfo.mapcount := FCatalog.MapCount;
-  if u_mapinfo.mapcount > 0 then
+  FreeMaps(TUMapInfoState.u_mapinfo);
+  TUMapInfoState.u_mapinfo.mapcount := FCatalog.MapCount;
+  if TUMapInfoState.u_mapinfo.mapcount > 0 then
   begin
-    u_mapinfo.maps := Z_Malloc(SizeOf(mapentry_t) * u_mapinfo.mapcount, PU_STATIC, nil);
-    for LIndex := 0 to u_mapinfo.mapcount - 1 do
-      MakeMapEntry(FCatalog.GetMap(LIndex), @u_mapinfo.maps[LIndex]);
+    TUMapInfoState.u_mapinfo.maps := Z_Malloc(SizeOf(mapentry_t) * TUMapInfoState.u_mapinfo.mapcount, PU_STATIC, nil);
+    for LIndex := 0 to TUMapInfoState.u_mapinfo.mapcount - 1 do
+      MakeMapEntry(FCatalog.GetMap(LIndex), @TUMapInfoState.u_mapinfo.maps[LIndex]);
   end;
 end;
 
 procedure TEngineMapInfoRecords.Release;
 begin
-  FreeMaps(u_mapinfo);
+  FreeMaps(TUMapInfoState.u_mapinfo);
   FCatalog.ClearMaps;
 end;
 

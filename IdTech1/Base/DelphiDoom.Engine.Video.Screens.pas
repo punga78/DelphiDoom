@@ -70,12 +70,12 @@ end;
 
 function TEngineScreens.NearestColorInCurrentPalette(const AColor: LongWord): Integer;
 begin
-  Result := V_FindAproxColorIndex(@curpal, AColor);
+  Result := V_FindAproxColorIndex(@TVideoRoutines.curpal, AColor);
 end;
 
 function TEngineScreens.NearestColorInDefaultPalette(const AColor: LongWord): Integer;
 begin
-  Result := V_FindAproxColorIndex(default_palette, AColor);
+  Result := V_FindAproxColorIndex(TVideoRoutines.default_palette, AColor);
 end;
 
 procedure TEngineScreens.CopyVideoPalette(const ADestination: PLongWordArray);

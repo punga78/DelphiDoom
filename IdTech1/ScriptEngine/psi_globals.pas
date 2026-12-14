@@ -636,13 +636,18 @@ begin
   CmdSetVar(AFirst, ASecond, mapvars, 'map');
 end;
 
-var
-  RTL_MapVarS: TMapStrings;
-  RTL_WorldVarS: TWorldStrings;
-  RTL_MapVarI: TMapIntegers;
-  RTL_WorldVarI: TWorldIntegers;
-  RTL_MapVarF: TMapFloats;
-  RTL_WorldVarF: TWorldFloats;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPsiGlobalsData = class sealed
+  public
+    class var
+      RTL_MapVarS: TMapStrings;
+      RTL_WorldVarS: TWorldStrings;
+      RTL_MapVarI: TMapIntegers;
+      RTL_WorldVarI: TWorldIntegers;
+      RTL_MapVarF: TMapFloats;
+      RTL_WorldVarF: TWorldFloats;
+  end;
 
 //==============================================================================
 //
@@ -654,12 +659,12 @@ begin
   mapvars := PS_NewVariables;
   worldvars := PS_NewVariables;
 
-  RTL_MapVarS := TMapStrings.Create;
-  RTL_WorldVarS := TWorldStrings.Create;
-  RTL_MapVarI := TMapIntegers.Create;
-  RTL_WorldVarI := TWorldIntegers.Create;
-  RTL_MapVarF := TMapFloats.Create;
-  RTL_WorldVarF := TWorldFloats.Create;
+  TPsiGlobalsData.RTL_MapVarS := TMapStrings.Create;
+  TPsiGlobalsData.RTL_WorldVarS := TWorldStrings.Create;
+  TPsiGlobalsData.RTL_MapVarI := TMapIntegers.Create;
+  TPsiGlobalsData.RTL_WorldVarI := TWorldIntegers.Create;
+  TPsiGlobalsData.RTL_MapVarF := TMapFloats.Create;
+  TPsiGlobalsData.RTL_WorldVarF := TWorldFloats.Create;
 
   C_AddCmd('getworldvar', @TScriptGlobalImports.CmdGetWorldVar);
   C_AddCmd('getmapvar', @TScriptGlobalImports.CmdGetMapVar);
@@ -674,12 +679,12 @@ end;
 //==============================================================================
 class procedure TScriptGlobalImports.PS_ShutDownGlobals;
 begin
-  RTL_MapVarS.Free;
-  RTL_WorldVarS.Free;
-  RTL_MapVarI.Free;
-  RTL_WorldVarI.Free;
-  RTL_MapVarF.Free;
-  RTL_WorldVarF.Free;
+  TPsiGlobalsData.RTL_MapVarS.Free;
+  TPsiGlobalsData.RTL_WorldVarS.Free;
+  TPsiGlobalsData.RTL_MapVarI.Free;
+  TPsiGlobalsData.RTL_WorldVarI.Free;
+  TPsiGlobalsData.RTL_MapVarF.Free;
+  TPsiGlobalsData.RTL_WorldVarF.Free;
 
   mapvars := nil;
   worldvars := nil;
@@ -983,7 +988,7 @@ begin
   LClass.AddVariable('MapStrings',
     function: TObject
     begin
-      Result := RTL_MapVarS;
+      Result := TPsiGlobalsData.RTL_MapVarS;
     end);
 
   LClass := ACatalog.AddClass('!TWorldStrings', TWorldStrings);
@@ -993,7 +998,7 @@ begin
   LClass.AddVariable('WorldStrings',
     function: TObject
     begin
-      Result := RTL_WorldVarS;
+      Result := TPsiGlobalsData.RTL_WorldVarS;
     end);
 
   LClass := ACatalog.AddClass('!TMapIntegers', TMapIntegers);
@@ -1003,7 +1008,7 @@ begin
   LClass.AddVariable('MapIntegers',
     function: TObject
     begin
-      Result := RTL_MapVarI;
+      Result := TPsiGlobalsData.RTL_MapVarI;
     end);
 
   LClass := ACatalog.AddClass('!TWorldIntegers', TWorldIntegers);
@@ -1013,7 +1018,7 @@ begin
   LClass.AddVariable('WorldIntegers',
     function: TObject
     begin
-      Result := RTL_WorldVarI;
+      Result := TPsiGlobalsData.RTL_WorldVarI;
     end);
 
   LClass := ACatalog.AddClass('!TMapFloats', TMapFloats);
@@ -1023,7 +1028,7 @@ begin
   LClass.AddVariable('MapFloats',
     function: TObject
     begin
-      Result := RTL_MapVarF;
+      Result := TPsiGlobalsData.RTL_MapVarF;
     end);
 
   LClass := ACatalog.AddClass('!TWorldFloats', TWorldFloats);
@@ -1033,7 +1038,7 @@ begin
   LClass.AddVariable('WorldFloats',
     function: TObject
     begin
-      Result := RTL_WorldVarF;
+      Result := TPsiGlobalsData.RTL_WorldVarF;
     end);
 end;
 

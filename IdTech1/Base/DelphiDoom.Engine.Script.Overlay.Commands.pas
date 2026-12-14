@@ -93,7 +93,7 @@ begin
   LX := atoi(LXText, -1);
   LY := atoi(LYText, -1);
 
-  overlay.AddText(LTicks, LMessage, AAlign, LX, LY);
+  TScriptOverlayImports.overlay.AddText(LTicks, LMessage, AAlign, LX, LY);
 end;
 
 //==============================================================================
@@ -140,7 +140,7 @@ begin
   LGreen := atoi(LGreenText, 0);
   LBlue := atoi(LBlueText, 0);
 
-  overlay.AddPixel(LTicks, LRed, LGreen, LBlue, LX, LY);
+  TScriptOverlayImports.overlay.AddPixel(LTicks, LRed, LGreen, LBlue, LX, LY);
 end;
 
 //==============================================================================
@@ -222,7 +222,7 @@ begin
   LBlue := LScanner.AsInteger;
   LScanner.Free;
 
-  overlay.AddRect(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
+  TScriptOverlayImports.overlay.AddRect(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
 end;
 
 //==============================================================================
@@ -274,7 +274,7 @@ begin
   LBlue := LScanner.AsInteger;
   LScanner.Free;
 
-  overlay.AddLine(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
+  TScriptOverlayImports.overlay.AddLine(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
 end;
 
 //==============================================================================
@@ -318,7 +318,7 @@ begin
   LPatchName := LScanner.AsString;
   LScanner.Free;
 
-  overlay.AddPatch(LTicks, LPatchName, LX, LY);
+  TScriptOverlayImports.overlay.AddPatch(LTicks, LPatchName, LX, LY);
 end;
 
 //==============================================================================
@@ -366,7 +366,7 @@ begin
   LPatchName := LScanner.AsString;
   LScanner.Free;
 
-  overlay.AddPatchStretched(LTicks, LPatchName, LX1, LY1, LX2, LY2);
+  TScriptOverlayImports.overlay.AddPatchStretched(LTicks, LPatchName, LX1, LY1, LX2, LY2);
 end;
 
 //==============================================================================

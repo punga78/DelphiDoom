@@ -130,8 +130,15 @@ uses
   i_midi_legacy,
   DelphiDoom.EngineSystem.MidiPlayerSelection;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TMidiData = class sealed
+  public
+    class var
+      uselegacymidiplayer: boolean;
+  end;
+
 var
-  uselegacymidiplayer: boolean = false;
   midiplayer: IEngineMidiSongPlayer = nil;
   // given by the composition root (I_ConfigureMidiOptions)
   midi_commandline: ICommandLine = nil;
@@ -190,7 +197,7 @@ end;
 //==============================================================================
 class procedure TMidiRoutines.I_PlayMidi(const AMidiFile: string);
 begin
-  if uselegacymidiplayer then
+  if TMidiData.uselegacymidiplayer then
   begin
     ClearMidiFilePlayList_Legacy;
     AddMidiFileToPlayList_Legacy(AMidiFile);
@@ -207,7 +214,7 @@ end;
 //==============================================================================
 class procedure TMidiRoutines.I_StopMidi;
 begin
-  if uselegacymidiplayer then
+  if TMidiData.uselegacymidiplayer then
     I_StopMidi_Legacy
   else
   begin
@@ -223,7 +230,7 @@ end;
 //==============================================================================
 class procedure TMidiRoutines.I_ResumeMidi;
 begin
-  if uselegacymidiplayer then
+  if TMidiData.uselegacymidiplayer then
     I_ResumeMidi_Legacy
   else
   begin
@@ -239,7 +246,7 @@ end;
 //==============================================================================
 class procedure TMidiRoutines.I_PauseMidi;
 begin
-  if uselegacymidiplayer then
+  if TMidiData.uselegacymidiplayer then
     I_PauseMidi_Legacy
   else
   begin
@@ -257,8 +264,8 @@ class procedure TMidiRoutines.I_InitMidi;
 begin
   if Assigned(midi_commandline) then
     snd_uselegacymidiplayer := TMidiPlayerSelection.ResolvePlayer(midi_commandline, snd_uselegacymidiplayer);
-  uselegacymidiplayer := TMidiPlayerSelection.IsLegacy(snd_uselegacymidiplayer);
-  if uselegacymidiplayer then
+  TMidiData.uselegacymidiplayer := TMidiPlayerSelection.IsLegacy(snd_uselegacymidiplayer);
+  if TMidiData.uselegacymidiplayer then
   begin
     printf('Using legacy midi playback'#13#10);
     I_InitMidi_Legacy;
@@ -277,7 +284,7 @@ end;
 //==============================================================================
 class procedure TMidiRoutines.I_ShutDownMidi;
 begin
-  if uselegacymidiplayer then
+  if TMidiData.uselegacymidiplayer then
     I_ShutDownMidi_Legacy
   else
   begin
@@ -293,7 +300,7 @@ end;
 //==============================================================================
 class procedure TMidiRoutines.I_SetMusicVolumeMidi(AVolume: integer);
 begin
-  if uselegacymidiplayer then
+  if TMidiData.uselegacymidiplayer then
     TLegacyMidiRoutines.I_SetMusicVolumeMidi_Legacy(AVolume)
   else
   begin
@@ -309,7 +316,7 @@ end;
 //==============================================================================
 class procedure TMidiRoutines.I_ProcessMidi;
 begin
-  if uselegacymidiplayer then
+  if TMidiData.uselegacymidiplayer then
     TLegacyMidiRoutines.I_ProcessMidi_Legacy
   else
   begin

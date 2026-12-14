@@ -898,7 +898,7 @@ end;
 //==============================================================================
 class function TRendererMain.R_PointOnSide(const AX: fixed_t; const AY: fixed_t; const ANode: Pnode_t): boolean;
 begin
-  if largemap then
+  if TSetupBaseRoutines.largemap then
     result := TRendererMainLocal.R_PointOnSide64(AX, AY, ANode)
   else
     result := TRendererMainLocal.R_PointOnSide32(AX, AY, ANode);
@@ -1065,7 +1065,7 @@ end;
 //==============================================================================
 class function TRendererMain.R_PointOnSegSide(AX: fixed_t; AY: fixed_t; ALine: Pseg_t): boolean;
 begin
-  if largemap then
+  if TSetupBaseRoutines.largemap then
     result := TRendererMainLocal.R_PointOnSegSide64(AX, AY, ALine)
   else
     result := TRendererMainLocal.R_PointOnSegSide32(AX, AY, ALine);
@@ -1176,7 +1176,7 @@ end;
 //==============================================================================
 class function TRendererMain.R_PointOnLineSide(AX: fixed_t; AY: fixed_t; ALine: Pline_t): boolean;
 begin
-  if largemap then
+  if TSetupBaseRoutines.largemap then
     result := TRendererMainLocal.R_PointOnLineSide64(AX, AY, ALine)
   else
     result := TRendererMainLocal.R_PointOnLineSide32(AX, AY, ALine)
@@ -2248,24 +2248,24 @@ var
   LNodenum: LongWord;
 begin
   // single subsector is a special case
-  if numnodes = 0 then
+  if TSetupBaseRoutines.numnodes = 0 then
   begin
-    result := @subsectors[0];
+    result := @TSetupBaseRoutines.subsectors[0];
     exit;
   end;
 
-  LNodenum := numnodes - 1;
+  LNodenum := TSetupBaseRoutines.numnodes - 1;
 
   while LNodenum and NF_SUBSECTOR_V5 = 0 do
   begin
-    LNode := @nodes[LNodenum];
+    LNode := @TSetupBaseRoutines.nodes[LNodenum];
     if R_PointOnSide(AX, AY, LNode) then
       LNodenum := LNode.children[1]
     else
       LNodenum := LNode.children[0]
   end;
 
-  result := @subsectors[LNodenum and not NF_SUBSECTOR_V5]; // JVAL: glbsp
+  result := @TSetupBaseRoutines.subsectors[LNodenum and not NF_SUBSECTOR_V5]; // JVAL: glbsp
 end;
 
 //==============================================================================
@@ -2331,7 +2331,7 @@ begin
   LRules.SetupSkyTop(APlayer);
 //******************************
 // JVAL Enabled z axis shift
-  if zaxisshift and ((APlayer.lookdir16 <> 0) or p_justspawned) and (TRendererMain.viewangleoffset = 0) then
+  if zaxisshift and ((APlayer.lookdir16 <> 0) or TSetupBaseRoutines.p_justspawned) and (TRendererMain.viewangleoffset = 0) then
   begin
     LSblocks := screenblocks;
     if LSblocks > 11 then
@@ -2370,7 +2370,7 @@ begin
 {$ENDIF}
   end
   else
-    p_justspawned := false;
+    TSetupBaseRoutines.p_justspawned := false;
 //******************************
 
   LVangle := TRendererMain.viewangle div FRACUNIT;
@@ -2564,7 +2564,7 @@ begin
   TRendererWall8.R_ClearWallsCache8;
 
   // The head node is the last node output.
-  TRendererBsp.R_RenderBSPNode(numnodes - 1);
+  TRendererBsp.R_RenderBSPNode(TSetupBaseRoutines.numnodes - 1);
 
   // Check for completed thread tasks
   TThreadRoutines.TestActiveThreads;
@@ -2644,7 +2644,7 @@ begin
   TRendererWall32.R_ClearWallsCache32;
 
   // The head node is the last node output.
-  TRendererBsp.R_RenderBSPNode(numnodes - 1);
+  TRendererBsp.R_RenderBSPNode(TSetupBaseRoutines.numnodes - 1);
 
   // Check for completed thread tasks
   TThreadRoutines.TestActiveThreads;
@@ -2736,7 +2736,7 @@ begin
 {$ENDIF}
 
   // The head node is the last node output.
-  TRendererBsp.R_RenderBSPNode(numnodes - 1);
+  TRendererBsp.R_RenderBSPNode(TSetupBaseRoutines.numnodes - 1);
 
   TRendererThings.R_ProjectAdditionalThings;
 

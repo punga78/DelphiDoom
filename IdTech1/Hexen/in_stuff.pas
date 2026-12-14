@@ -645,7 +645,7 @@ begin
   end
   else if travelpic = -1 then
   begin
-    r := V_FindAproxColorIndex(@curpal, $FF0000);
+    r := V_FindAproxColorIndex(@TVideoRoutines.curpal, $FF0000);
     TDelphiRoutines.memset(@screens[SCN_TMP][0], r, 320 * 200);
   end
   else

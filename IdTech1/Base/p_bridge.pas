@@ -76,7 +76,7 @@ begin
   LNumsr := 0;
   for LI := ASs.firstline to ASs.firstline + ASs.numlines - 1 do
   begin
-    LSeg := @segs[LI];
+    LSeg := @TSetupBaseRoutines.segs[LI];
     if LSeg.miniseg then
       Continue;
     if LSeg.linedef.frontsector = LSeg.linedef.backsector then
@@ -97,8 +97,8 @@ class procedure TBridgeRoutines.P_CalcSubSectorsBridge;
 var
   LI: integer;
 begin
-  for LI := 0 to numsubsectors - 1 do
-    TBridgeRoutinesLocal.P_CalcSubSectorBridge(@subsectors[LI]);
+  for LI := 0 to TSetupBaseRoutines.numsubsectors - 1 do
+    TBridgeRoutinesLocal.P_CalcSubSectorBridge(@TSetupBaseRoutines.subsectors[LI]);
 end;
 
 end.

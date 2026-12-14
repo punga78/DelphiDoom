@@ -1574,10 +1574,22 @@ end;
 // PIT_VileCheck
 // Detect a corpse that could be raised.
 //
-var
-  corpsehit: Pmobj_t;
-  viletryx: fixed_t;
-  viletryy: fixed_t;
+const
+  MAXBRAINTARGETS = 32;
+
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TEnemyRulesData = class sealed
+  public
+    class var
+      corpsehit: Pmobj_t;
+      viletryx: fixed_t;
+      viletryy: fixed_t;
+      braintargets: array[0..MAXBRAINTARGETS - 1] of Pmobj_t;
+      numbraintargets: integer;
+      braintargeton: integer;
+      easy: integer;
+  end;
 
 //==============================================================================
 //
@@ -1609,19 +1621,19 @@ begin
 
   maxdist := thing.info.radius + mobjinfo[Ord(MT_VILE)].radius;
 
-  if (abs(thing.x - viletryx) > maxdist) or
-     (abs(thing.y - viletryy) > maxdist) then
+  if (abs(thing.x - TEnemyRulesData.viletryx) > maxdist) or
+     (abs(thing.y - TEnemyRulesData.viletryy) > maxdist) then
   begin
     result := true; // not actually touching
     exit;
   end;
 
-  corpsehit := thing;
-  corpsehit.momx := 0;
-  corpsehit.momy := 0;
-  corpsehit.height := TDelphiRoutines._SHL(corpsehit.height, 2);
-  check := TMapBaseRoutines.P_CheckPosition(corpsehit, corpsehit.x, corpsehit.y);
-  corpsehit.height := TDelphiRoutines._SHR2(corpsehit.height);
+  TEnemyRulesData.corpsehit := thing;
+  TEnemyRulesData.corpsehit.momx := 0;
+  TEnemyRulesData.corpsehit.momy := 0;
+  TEnemyRulesData.corpsehit.height := TDelphiRoutines._SHL(TEnemyRulesData.corpsehit.height, 2);
+  check := TMapBaseRoutines.P_CheckPosition(TEnemyRulesData.corpsehit, TEnemyRulesData.corpsehit.x, TEnemyRulesData.corpsehit.y);
+  TEnemyRulesData.corpsehit.height := TDelphiRoutines._SHR2(TEnemyRulesData.corpsehit.height);
 
   if not check then
     result := true    // doesn't fit here
@@ -1651,22 +1663,22 @@ begin
   if actor.movedir <> Ord(DI_NODIR) then
   begin
     // check for corpses to raise
-    viletryx := actor.x + actor.info.speed * xspeed[actor.movedir];
-    viletryy := actor.y + actor.info.speed * yspeed[actor.movedir];
+    TEnemyRulesData.viletryx := actor.x + actor.info.speed * xspeed[actor.movedir];
+    TEnemyRulesData.viletryy := actor.y + actor.info.speed * yspeed[actor.movedir];
 
-    if internalblockmapformat then
+    if TSetupBaseRoutines.internalblockmapformat then
     begin
-      xl := TEngineMapBlockRoutines.MapBlockIntX(int64(viletryx) - int64(bmaporgx) - MAXRADIUS * 2);
-      xh := TEngineMapBlockRoutines.MapBlockIntX(int64(viletryx) - int64(bmaporgx) + MAXRADIUS * 2);
-      yl := TEngineMapBlockRoutines.MapBlockIntY(int64(viletryy) - int64(bmaporgy) - MAXRADIUS * 2);
-      yh := TEngineMapBlockRoutines.MapBlockIntY(int64(viletryy) - int64(bmaporgy) + MAXRADIUS * 2);
+      xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TEnemyRulesData.viletryx) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS * 2);
+      xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TEnemyRulesData.viletryx) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS * 2);
+      yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TEnemyRulesData.viletryy) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS * 2);
+      yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TEnemyRulesData.viletryy) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS * 2);
     end
     else
     begin
-      xl := TEngineMapBlockRoutines.MapBlockInt(viletryx - bmaporgx - MAXRADIUS * 2);
-      xh := TEngineMapBlockRoutines.MapBlockInt(viletryx - bmaporgx + MAXRADIUS * 2);
-      yl := TEngineMapBlockRoutines.MapBlockInt(viletryy - bmaporgy - MAXRADIUS * 2);
-      yh := TEngineMapBlockRoutines.MapBlockInt(viletryy - bmaporgy + MAXRADIUS * 2);
+      xl := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryx - TSetupBaseRoutines.bmaporgx - MAXRADIUS * 2);
+      xh := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryx - TSetupBaseRoutines.bmaporgx + MAXRADIUS * 2);
+      yl := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryy - TSetupBaseRoutines.bmaporgy - MAXRADIUS * 2);
+      yh := TEngineMapBlockRoutines.MapBlockInt(TEnemyRulesData.viletryy - TSetupBaseRoutines.bmaporgy + MAXRADIUS * 2);
     end;
 
     for bx := xl to xh do
@@ -1680,7 +1692,7 @@ begin
         begin
         // got one!
           temp := actor.target;
-          actor.target := corpsehit;
+          actor.target := TEnemyRulesData.corpsehit;
           TEnemyBaseRoutines.A_FaceTarget(actor);
           actor.target := temp;
 
@@ -1689,32 +1701,32 @@ begin
           else
             TMobjBaseRoutines.P_SetMobjState(actor, S_VILE_HEAL1);
 
-          TSoundRoutines.S_StartSound(corpsehit, Ord(sfx_slop));
-          info := corpsehit.info;
+          TSoundRoutines.S_StartSound(TEnemyRulesData.corpsehit, Ord(sfx_slop));
+          info := TEnemyRulesData.corpsehit.info;
 
-          TMobjBaseRoutines.P_SetMobjState(corpsehit, statenum_t(info.raisestate));
+          TMobjBaseRoutines.P_SetMobjState(TEnemyRulesData.corpsehit, statenum_t(info.raisestate));
 
           if G_PlayingEngineVersion >= VERSION205 then
           begin
-            corpsehit.height := info.height; // fix Ghost bug
-            corpsehit.radius := info.radius; // fix Ghost bug
+            TEnemyRulesData.corpsehit.height := info.height; // fix Ghost bug
+            TEnemyRulesData.corpsehit.radius := info.radius; // fix Ghost bug
           end
           else
-            corpsehit.height := TDelphiRoutines._SHL(corpsehit.height, 2);
-          corpsehit.flags := info.flags;
-          corpsehit.flags_ex := info.flags_ex;
-          corpsehit.flags2_ex := info.flags2_ex;
+            TEnemyRulesData.corpsehit.height := TDelphiRoutines._SHL(TEnemyRulesData.corpsehit.height, 2);
+          TEnemyRulesData.corpsehit.flags := info.flags;
+          TEnemyRulesData.corpsehit.flags_ex := info.flags_ex;
+          TEnemyRulesData.corpsehit.flags2_ex := info.flags2_ex;
           // Inherit friend flag
           if actor.flags2_ex and MF2_EX_FRIEND = 0 then
-            corpsehit.flags2_ex := corpsehit.flags2_ex and not MF2_EX_FRIEND
+            TEnemyRulesData.corpsehit.flags2_ex := TEnemyRulesData.corpsehit.flags2_ex and not MF2_EX_FRIEND
           else
-            corpsehit.flags2_ex := corpsehit.flags2_ex or MF2_EX_FRIEND;
-          corpsehit.flags3_ex := info.flags3_ex;
-          corpsehit.flags4_ex := info.flags4_ex;
-          corpsehit.flags5_ex := info.flags5_ex;
-          corpsehit.flags6_ex := info.flags6_ex;
-          corpsehit.health := info.spawnhealth;
-          corpsehit.target := nil;
+            TEnemyRulesData.corpsehit.flags2_ex := TEnemyRulesData.corpsehit.flags2_ex or MF2_EX_FRIEND;
+          TEnemyRulesData.corpsehit.flags3_ex := info.flags3_ex;
+          TEnemyRulesData.corpsehit.flags4_ex := info.flags4_ex;
+          TEnemyRulesData.corpsehit.flags5_ex := info.flags5_ex;
+          TEnemyRulesData.corpsehit.flags6_ex := info.flags6_ex;
+          TEnemyRulesData.corpsehit.health := info.spawnhealth;
+          TEnemyRulesData.corpsehit.target := nil;
           exit;
         end;
       end;
@@ -2262,7 +2274,7 @@ begin
     for i := 0 to TGameSession.GameMapInfo.numbossactions - 1 do
       if TGameSession.GameMapInfo.bossactions[i].typ = mo._type then
       begin
-        junk := lines[0];
+        junk := TSetupBaseRoutines.lines[0];
         junk.special := TGameSession.GameMapInfo.bossactions[i].special;
         junk.tag := TGameSession.GameMapInfo.bossactions[i].tag;
         // use special semantics for line activation to block problem types.
@@ -2468,14 +2480,6 @@ begin
   TPspriteRoutines.A_ReFire(player, psp);
 end;
 
-const
-  MAXBRAINTARGETS = 32;
-
-var
-  braintargets: array[0..MAXBRAINTARGETS - 1] of Pmobj_t;
-  numbraintargets: integer;
-  braintargeton: integer;
-
 //==============================================================================
 //
 // A_BrainAwakeVanilla
@@ -2487,8 +2491,8 @@ var
   m: Pmobj_t;
 begin
   // find all the target spots
-  numbraintargets := 0;
-  braintargeton := 0;
+  TEnemyRulesData.numbraintargets := 0;
+  TEnemyRulesData.braintargeton := 0;
 
   thinker := TTickState.ThinkerCap.next;
   while Pointer(thinker) <> Pointer(@TTickState.ThinkerCap) do
@@ -2498,10 +2502,10 @@ begin
       m := Pmobj_t(thinker);
       if m._type = Ord(MT_BOSSTARGET) then
       begin
-        if numbraintargets >= MAXBRAINTARGETS then
-          I_Error('A_BrainAwakeVanilla(): numbraintargets = %d >= MAXBRAINTARGETS', [numbraintargets]);
-        braintargets[numbraintargets] := m;
-        inc(numbraintargets);
+        if TEnemyRulesData.numbraintargets >= MAXBRAINTARGETS then
+          I_Error('A_BrainAwakeVanilla(): numbraintargets = %d >= MAXBRAINTARGETS', [TEnemyRulesData.numbraintargets]);
+        TEnemyRulesData.braintargets[TEnemyRulesData.numbraintargets] := m;
+        inc(TEnemyRulesData.numbraintargets);
       end;
     end;
     thinker := thinker.next;
@@ -2632,9 +2636,6 @@ begin
   G_ExitLevel;
 end;
 
-var
-  easy: integer = 0;
-
 //==============================================================================
 //
 // A_BrainSpitVanilla
@@ -2645,19 +2646,19 @@ var
   targ: Pmobj_t;
   newmobj: Pmobj_t;
 begin
-  easy := easy xor 1;
-  if (TGameSession.GameSkill <= sk_easy) and (easy = 0) then
+  TEnemyRulesData.easy := TEnemyRulesData.easy xor 1;
+  if (TGameSession.GameSkill <= sk_easy) and (TEnemyRulesData.easy = 0) then
     exit;
 
-  if numbraintargets = 0 then // JVAL
+  if TEnemyRulesData.numbraintargets = 0 then // JVAL
   begin
     A_BrainAwakeVanilla(mo);
     exit;
   end;
 
   // shoot a cube at current target
-  targ := braintargets[braintargeton];
-  braintargeton := (braintargeton + 1) mod numbraintargets;
+  targ := TEnemyRulesData.braintargets[TEnemyRulesData.braintargeton];
+  TEnemyRulesData.braintargeton := (TEnemyRulesData.braintargeton + 1) mod TEnemyRulesData.numbraintargets;
 
   // spawn brain missile
   newmobj := TMobjBaseRoutines.P_SpawnMissile(mo, targ, Ord(MT_SPAWNSHOT));

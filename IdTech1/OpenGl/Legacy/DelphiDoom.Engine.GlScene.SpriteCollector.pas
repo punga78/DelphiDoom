@@ -129,7 +129,7 @@ begin
     if LSector.midsec < 0 then
       LSprite.light := LightLevel(LSector.lightlevel + (TRendererMain.extralight shl 5))
     else if T3dFloorRoutines.P_3dFloorNumber(LMobj) = 0 then
-      LSprite.light := LightLevel(sectors[LSector.midsec].lightlevel + (TRendererMain.extralight shl 5))
+      LSprite.light := LightLevel(TSetupBaseRoutines.sectors[LSector.midsec].lightlevel + (TRendererMain.extralight shl 5))
     else
       LSprite.light := LightLevel(LSector.lightlevel + (TRendererMain.extralight shl 5));
   end;

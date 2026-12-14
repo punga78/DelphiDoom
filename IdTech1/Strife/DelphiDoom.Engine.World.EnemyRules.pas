@@ -847,6 +847,11 @@ type
   /// </summary>
   TMonsterLocalActions = class sealed
   public
+    class var
+      entity_pos_x: fixed_t;
+      entity_pos_y: fixed_t;
+      entity_pos_z: fixed_t;
+  public
     class procedure P_WakeUpThing(puncher: Pmobj_t; bystander: Pmobj_t); static;
     class function P_CheckMissileRange(actor: Pmobj_t): boolean; static;
     class function P_CheckRobotRange(actor: Pmobj_t): boolean; static;
@@ -3081,10 +3086,6 @@ begin
 end;
 
 // [STRIFE] New statics - Remember the Entity's spawning position.
-var
-  entity_pos_x: fixed_t = 0;
-  entity_pos_y: fixed_t = 0;
-  entity_pos_z: fixed_t = 0;
 
 //==============================================================================
 //
@@ -3101,9 +3102,9 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + 70 * FRACUNIT, Ord(MT_ENTITY));
   mo.momz := 5 * FRACUNIT;
 
-  entity_pos_x := mo.x;
-  entity_pos_y := mo.y;
-  entity_pos_z := mo.z;
+  TMonsterLocalActions.entity_pos_x := mo.x;
+  TMonsterLocalActions.entity_pos_y := mo.y;
+  TMonsterLocalActions.entity_pos_z := mo.z;
 end;
 
 //==============================================================================
@@ -3126,27 +3127,27 @@ begin
 
   // Subentity One
   an := actor.angle div ANGLETOFINEUNIT;
-  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(finecosine[an], dist) + entity_pos_x,
-                           TEngineFixedRoutines.FixedMul(finesine[an], dist) + entity_pos_y,
-                           entity_pos_z, Ord(MT_SUBENTITY));
+  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(finecosine[an], dist) + TMonsterLocalActions.entity_pos_x,
+                           TEngineFixedRoutines.FixedMul(finesine[an], dist) + TMonsterLocalActions.entity_pos_y,
+                           TMonsterLocalActions.entity_pos_z, Ord(MT_SUBENTITY));
   subentity.target := actor.target;
   TEnemyBaseRoutines.A_FaceTarget(subentity);
   TCommonMovementActions.P_ThrustMobj(subentity, subentity.angle, 5120000);
 
   // Subentity Two
   an := (actor.angle + ANG90) div ANGLETOFINEUNIT;
-  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(finecosine[an], dist) + entity_pos_x,
-                           TEngineFixedRoutines.FixedMul(finesine[an], dist) + entity_pos_y,
-                            entity_pos_z, Ord(MT_SUBENTITY));
+  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(finecosine[an], dist) + TMonsterLocalActions.entity_pos_x,
+                           TEngineFixedRoutines.FixedMul(finesine[an], dist) + TMonsterLocalActions.entity_pos_y,
+                            TMonsterLocalActions.entity_pos_z, Ord(MT_SUBENTITY));
   subentity.target := actor.target;
   TCommonMovementActions.P_ThrustMobj(subentity, actor.angle + ANG90, 4);
   TEnemyBaseRoutines.A_FaceTarget(subentity);
 
   // Subentity Three
   an := (actor.angle - ANG90) div ANGLETOFINEUNIT;
-  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(finecosine[an], dist) + entity_pos_x,
-                           TEngineFixedRoutines.FixedMul(finesine[an], dist) + entity_pos_y,
-                           entity_pos_z, Ord(MT_SUBENTITY));
+  subentity := TMobjBaseRoutines.P_SpawnMobj(TEngineFixedRoutines.FixedMul(finecosine[an], dist) + TMonsterLocalActions.entity_pos_x,
+                           TEngineFixedRoutines.FixedMul(finesine[an], dist) + TMonsterLocalActions.entity_pos_y,
+                           TMonsterLocalActions.entity_pos_z, Ord(MT_SUBENTITY));
   subentity.target := actor.target;
   TCommonMovementActions.P_ThrustMobj(subentity, actor.angle - ANG90, 4);
   TEnemyBaseRoutines.A_FaceTarget(subentity);
@@ -4067,10 +4068,10 @@ begin
     secline.special := 0;
     sn := secline.sidenum[0];
     if sn >= 0 then
-      sides[sn].midtexture := 0;
+      TSetupBaseRoutines.sides[sn].midtexture := 0;
     sn := secline.sidenum[1];
     if sn >= 0 then
-      sides[sn].midtexture := 0;
+      TSetupBaseRoutines.sides[sn].midtexture := 0;
   end;
 end;
 

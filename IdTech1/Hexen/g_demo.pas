@@ -467,7 +467,7 @@ begin
     demoname := demoname + '.lmp';
 
   LIndex := M_CheckParm ('-maxdemo');
-  if (LIndex <> 0) and (LIndex < myargc - 1) then
+  if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
     LMaxsize := atoi(myargv[LIndex + 1]) * 1024
   else
     LMaxsize := SAVEGAMESIZE;

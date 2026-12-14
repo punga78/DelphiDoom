@@ -851,7 +851,7 @@ begin
   if (TGameSessionData.joyxmove <> 0) or
      (TGameSession.gamekeydown[key_right]) or
      (TGameSession.gamekeydown[key_left]) then
-    TGameSessionData.turnheld := TGameSessionData.turnheld + ticdup
+    TGameSessionData.turnheld := TGameSessionData.turnheld + TNetLoopState.ticdup
   else
     TGameSessionData.turnheld := 0;
 
@@ -861,7 +861,7 @@ begin
     LTurnSpeed := LSpeed;
 
   if TGameSession.gamekeydown[key_lookdown] or TGameSession.gamekeydown[key_lookup] then
-    TGameSessionData.lookheld := TGameSessionData.lookheld + ticdup
+    TGameSessionData.lookheld := TGameSessionData.lookheld + TNetLoopState.ticdup
   else
     TGameSessionData.lookheld := 0;
 
@@ -872,7 +872,7 @@ begin
 
   if TGameSession.gamekeydown[key_lookleft] or TGameSession.gamekeydown[key_lookright] or
     (usejoystick and (TGameSession.joybuttons[joyblleft] or TGameSession.joybuttons[joyblright])) then
-    TGameSessionData.lookheld2 := TGameSessionData.lookheld2 + ticdup
+    TGameSessionData.lookheld2 := TGameSessionData.lookheld2 + TNetLoopState.ticdup
   else
     TGameSessionData.lookheld2 := 0;
 
@@ -996,7 +996,7 @@ begin
   end
   else
   begin
-    TGameSessionData.dclicktime := TGameSessionData.dclicktime + ticdup;
+    TGameSessionData.dclicktime := TGameSessionData.dclicktime + TNetLoopState.ticdup;
     if TGameSessionData.dclicktime > 20 then
     begin
       TGameSessionData.dclicks := 0;
@@ -1022,7 +1022,7 @@ begin
   end
   else
   begin
-    TGameSessionData.dclicktime2 := TGameSessionData.dclicktime2 + ticdup;
+    TGameSessionData.dclicktime2 := TGameSessionData.dclicktime2 + TNetLoopState.ticdup;
     if TGameSessionData.dclicktime2 > 20 then
     begin
       TGameSessionData.dclicks2 := 0;
@@ -1700,7 +1700,7 @@ begin
   LSettings.ClericHealth := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
   LSettings.MageHealth := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
   LSettings.MorphHealth := p_maxmorphhealth;
-  LSettings.QuakeHappening := @localQuakeHappening[APlayer];
+  LSettings.QuakeHappening := @THexenActionState.localQuakeHappening[APlayer];
   LSettings.IsConsolePlayer := APlayer = TGameSession.ConsolePlayer;
   LSettings.InventoryPointer := @inv_ptr;
   LSettings.InventoryCursor := @curpos;
@@ -2163,7 +2163,7 @@ begin
 
   // get commands, check consistancy,
   // and build new consistancy check
-  LBuf := (TGameSession.GameTic div ticdup) mod BACKUPTICS;
+  LBuf := (TGameSession.GameTic div TNetLoopState.ticdup) mod BACKUPTICS;
 
   for LIndex := 0 to MAXPLAYERS - 1 do
   begin
@@ -2179,7 +2179,7 @@ begin
       if TGameSession.DemoRecording then
         G_WriteDemoTiccmd(LCommand);
 
-      if TGameSession.NetGame and not TGameSession.NetDemo and ((TGameSession.GameTic mod ticdup) = 0) then
+      if TGameSession.NetGame and not TGameSession.NetDemo and ((TGameSession.GameTic mod TNetLoopState.ticdup) = 0) then
       begin
         if Assigned(LPl.mo) then
           TGameRoutines.G_NetGame.VerifyConsistency(LIndex, LCommand.consistency, LPl.mo.x)

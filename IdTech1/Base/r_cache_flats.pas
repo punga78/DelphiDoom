@@ -318,7 +318,7 @@ begin
       end;
       numpixels := fsize * fsize;
       pds32 := R_Get_ds32(pds);
-      curgamma := @gammatable[usegamma]; // To Adjust gamma
+      curgamma := @TVideoRoutines.gammatable[usegamma]; // To Adjust gamma
 
       if (t.GetBytesPerPixel = 1)
 {$IFDEF DOOM_OR_STRIFE} and (TRendererColormapsState.customcolormap = nil)

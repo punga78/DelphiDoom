@@ -84,9 +84,14 @@ const
   CHAR_SPACING = 1;
   FONT_LETTERS = 'ABCDE';
 
-var
-  glyphs: array[0..FONT_COUNT - 1, FIRST_CHAR..LAST_CHAR] of Ppatch_t;
-  glyphs_loaded: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSpeedTextData = class sealed
+  public
+    class var
+      glyphs: array[0..FONT_COUNT - 1, FIRST_CHAR..LAST_CHAR] of Ppatch_t;
+      glyphs_loaded: boolean;
+  end;
 
 //==============================================================================
 //
@@ -97,15 +102,15 @@ class procedure TSpeedTextRoutines.SH_LoadGlyphs;
 var
   LFontIndex, LCode, LLump: integer;
 begin
-  glyphs_loaded := true;
+  TSpeedTextData.glyphs_loaded := true;
   for LFontIndex := 0 to FONT_COUNT - 1 do
     for LCode := FIRST_CHAR to LAST_CHAR do
     begin
       LLump := TWadRoutines.W_CheckNumForName(Format('SFNT%s%.3d', [FONT_LETTERS[LFontIndex + 1], LCode]));
       if LLump >= 0 then
-        glyphs[LFontIndex, LCode] := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC)
+        TSpeedTextData.glyphs[LFontIndex, LCode] := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC)
       else
-        glyphs[LFontIndex, LCode] := nil;
+        TSpeedTextData.glyphs[LFontIndex, LCode] := nil;
     end;
 end;
 
@@ -119,12 +124,12 @@ var
   LCode: integer;
 begin
   Result := nil;
-  if not glyphs_loaded then
+  if not TSpeedTextData.glyphs_loaded then
     SH_LoadGlyphs;
   LCode := Ord(UpCase(AChar));
   if (LCode < FIRST_CHAR) or (LCode > LAST_CHAR) or (AFont < 0) or (AFont >= FONT_COUNT) then
     exit;
-  Result := glyphs[AFont, LCode];
+  Result := TSpeedTextData.glyphs[AFont, LCode];
 end;
 
 //==============================================================================

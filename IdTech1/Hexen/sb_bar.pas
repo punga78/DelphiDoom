@@ -1951,7 +1951,7 @@ end;
 //==============================================================================
 class procedure TStatusBarRoutines.SB_Drawer;
 begin
-  if firstinterpolation then
+  if TNetLoopState.firstinterpolation then
   begin
     MT_ZeroMemory(@screens[SCN_SB][TStatusBarData.sb_topoffset * 320], 320 * (200 - TStatusBarData.sb_topoffset));
     TStatusBarData.sb_topoffset := 158;

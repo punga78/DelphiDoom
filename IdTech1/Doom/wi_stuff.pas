@@ -506,7 +506,7 @@ class procedure TIntermissionLocalRoutines.WI_SlamBackground;
 var
   name: string;
 begin
-  if (TGameSession.GameMapInfo <> nil) or (u_mapinfo.mapcount > 0) then
+  if (TGameSession.GameMapInfo <> nil) or (TUMapInfoState.u_mapinfo.mapcount > 0) then
   begin
     if (TIntermissionData.state <> StatCount) and (enterpic <> '') then
       name := enterpic

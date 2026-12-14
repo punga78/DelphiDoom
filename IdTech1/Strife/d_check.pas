@@ -40,15 +40,15 @@ unit d_check;
 
 interface
 
-var
-  teaser: integer = 0;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TWadCheckRoutines = class sealed
+  public
+    class var
+      teaser: integer;
   public
     /// <summary>The lump of the first panel of the story</summary>
     class function D_Panel0Lump: integer; static;
@@ -151,7 +151,7 @@ begin
             if TWadRoutines.W_CheckNumForName('SCRIPT00') >= 0 then
               if TWadRoutines.W_LumpCRC32(TWadRoutines.W_CheckNumForName('SCRIPT00')) = '66042225' then
               begin
-                teaser := 1;
+                TWadCheckRoutines.teaser := 1;
                 Exit;
               end;
 
@@ -163,11 +163,11 @@ begin
             if TWadRoutines.W_CheckNumForName('SCRIPT00') >= 0 then
               if TWadRoutines.W_LumpCRC32(TWadRoutines.W_CheckNumForName('SCRIPT00')) = '4f407f19' then
               begin
-                teaser := 2;
+                TWadCheckRoutines.teaser := 2;
                 Exit;
               end;
 
-  teaser := 0;
+  TWadCheckRoutines.teaser := 0;
 end;
 
 end.

@@ -179,7 +179,7 @@ begin
 {$ELSE}
   LSettings.DestinationPitch := SCREENWIDTH;
   LSettings.AlphaMask := 0;
-  melt_wipe.StartOnBuffers(LSettings, @TWipeData.wipe_scr_start[0], @TWipeData.wipe_scr_end[0], @screen32[0]);
+  melt_wipe.StartOnBuffers(LSettings, @TWipeData.wipe_scr_start[0], @TWipeData.wipe_scr_end[0], @TVideoDataRoutines.screen32[0]);
 {$ENDIF}
 end;
 
@@ -263,7 +263,7 @@ begin
   begin
     LFirst := not TWipeData.wiping;
     TWipeData.wiping := true;
-    if TWipeData.wipe_custom(TWipeData.wipe_scr_start, TWipeData.wipe_scr_end, screen32, SCREENWIDTH * SCREENHEIGHT, ATicks, LFirst) then
+    if TWipeData.wipe_custom(TWipeData.wipe_scr_start, TWipeData.wipe_scr_end, TVideoDataRoutines.screen32, SCREENWIDTH * SCREENHEIGHT, ATicks, LFirst) then
     begin
       TWipeData.wiping := false;
       memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));

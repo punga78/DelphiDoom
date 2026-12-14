@@ -579,7 +579,7 @@ end;
 
 class procedure TMapGameRules.CrossSpecialLine(ld: Pline_t; oldside: integer; thing: Pmobj_t);
 begin
-  TSpecRoutines.P_CrossSpecialLine(TDelphiRoutines.pDiff(ld, lines, SizeOf(line_t)), oldside, thing);
+  TSpecRoutines.P_CrossSpecialLine(TDelphiRoutines.pDiff(ld, TSetupBaseRoutines.lines, SizeOf(line_t)), oldside, thing);
   if thing.player <> nil then
   begin
     TUdmfSpecRoutines.P_ActivateLine(ld, thing, oldside, ULAC_CROSS);

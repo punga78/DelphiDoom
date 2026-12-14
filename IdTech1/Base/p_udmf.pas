@@ -209,19 +209,25 @@ type
   Pextraside_tArray = ^extraside_tArray;
 
 var
-  udmfthings: Pextrathing_tArray;
-  numudmfthings: integer;
-  udmfsectors: Pextrasector_tArray;
-  numudmfsectors: integer;
-  udmfvertexes: Pextravertex_tArray;
-  numudmfvertexes: integer;
-  udmflinedefs: Pextraline_tArray;
-  numudmflinedefs: integer;
-  udmfsidedefs: Pextraside_tArray;
-  numudmfsidedefs: integer;
-  hasudmfdata: boolean;
   udmfnamespace: string;
-  udmflinetranslate: boolean;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TUdmfState = class sealed
+  public
+    class var
+      udmfthings: Pextrathing_tArray;
+      numudmfthings: integer;
+      udmfsectors: Pextrasector_tArray;
+      numudmfsectors: integer;
+      udmfvertexes: Pextravertex_tArray;
+      numudmfvertexes: integer;
+      udmflinedefs: Pextraline_tArray;
+      numudmflinedefs: integer;
+      udmfsidedefs: Pextraside_tArray;
+      numudmfsidedefs: integer;
+      hasudmfdata: boolean;
+      udmflinetranslate: boolean;
+  end;
 
 const
 {$IFNDEF HEXEN}

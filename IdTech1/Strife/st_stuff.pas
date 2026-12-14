@@ -669,8 +669,8 @@ begin
 
   ss := TRendererMain.R_PointInSubsector(TStatusBarData.plyr.mo.x, TStatusBarData.plyr.mo.y);
   sprintf(buf, 'ssector = %d, sector = %d'#13#10, [
-          (NativeInt(ss) - NativeInt(@subsectors[0])) div SizeOf(subsector_t),
-          (NativeInt(ss.sector) - NativeInt(@sectors[0])) div SizeOf(sector_t)]);
+          (NativeInt(ss) - NativeInt(@TSetupBaseRoutines.subsectors[0])) div SizeOf(subsector_t),
+          (NativeInt(ss.sector) - NativeInt(@TSetupBaseRoutines.sectors[0])) div SizeOf(sector_t)]);
   printf(buf);
 end;
 
@@ -1305,7 +1305,7 @@ class procedure TStatusBarLocalRoutines.ST_doRefreshSmall;
 var
   ammo: ammotype_t;
 begin
-  if firstinterpolation then
+  if TNetLoopState.firstinterpolation then
   begin
     TRendererDraw.R_VideoBlanc(SCN_ST, 320 * 194, 320 * 6);
 
@@ -1337,7 +1337,7 @@ var
   lifecolor2: integer;
 begin
   // draw status bar background to off-screen buff
-  if firstinterpolation then
+  if TNetLoopState.firstinterpolation then
   begin
     // TODO: only sometimes drawing?
 {$IFDEF OPENGL}
@@ -1779,7 +1779,7 @@ begin
      V_DrawPatch(0, 56, SCN_FG, TStatusBarData.invpop, true);
 {$ENDIF}
 
-    if firstinterpolation then
+    if TNetLoopState.firstinterpolation then
     begin
       TRendererDraw.R_VideoBlanc(SCN_ST, 75 * 320, 85 * 320);
 {$IFDEF OPENGL}

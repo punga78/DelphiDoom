@@ -145,17 +145,17 @@ begin
   FNodes[0].children[0] := LongWord(NF_SUBSECTOR_V5) or 1;
   FNodes[0].children[1] := LongWord(NF_SUBSECTOR_V5);
 
-  numsectors := 2;
-  sectors := @FSectors[0];
-  numsubsectors := 2;
-  subsectors := @FSubsectors[0];
-  numsegs := 2;
-  segs := @FSegs[0];
-  numnodes := 1;
-  nodes := @FNodes[0];
-  hasvanillanodes := False;
-  rejectmatrixsize := 0;
-  rejectmatrix := nil;
+  TSetupBaseRoutines.numsectors := 2;
+  TSetupBaseRoutines.sectors := @FSectors[0];
+  TSetupBaseRoutines.numsubsectors := 2;
+  TSetupBaseRoutines.subsectors := @FSubsectors[0];
+  TSetupBaseRoutines.numsegs := 2;
+  TSetupBaseRoutines.segs := @FSegs[0];
+  TSetupBaseRoutines.numnodes := 1;
+  TSetupBaseRoutines.nodes := @FNodes[0];
+  TSetupBaseRoutines.hasvanillanodes := False;
+  TSetupBaseRoutines.rejectmatrixsize := 0;
+  TSetupBaseRoutines.rejectmatrix := nil;
 end;
 
 procedure TTestRulesSight.PlaceThings(const AFirstFloor, ASecondFloor: fixed_t);
@@ -192,14 +192,14 @@ end;
 procedure TTestRulesSight.TearDown;
 begin
   shim_engineversion := 203;
-  numsectors := 0;
-  sectors := nil;
-  subsectors := nil;
-  segs := nil;
-  nodes := nil;
-  numnodes := 0;
-  rejectmatrix := nil;
-  rejectmatrixsize := 0;
+  TSetupBaseRoutines.numsectors := 0;
+  TSetupBaseRoutines.sectors := nil;
+  TSetupBaseRoutines.subsectors := nil;
+  TSetupBaseRoutines.segs := nil;
+  TSetupBaseRoutines.nodes := nil;
+  TSetupBaseRoutines.numnodes := 0;
+  TSetupBaseRoutines.rejectmatrix := nil;
+  TSetupBaseRoutines.rejectmatrixsize := 0;
 end;
 
 procedure TTestRulesSight.DovrebbeVedereAttraversoUnaLineaConLaStessaAltezzaDaiDueLati;
@@ -260,8 +260,8 @@ procedure TTestRulesSight.DovrebbeNonVedereSeLaTabellaRejectDiceCheNonSiVedono;
 begin
   // bit s1 * numsectors + s2 = 0 * 2 + 1 = 1 of the first byte
   FReject[0] := 2;
-  rejectmatrix := @FReject[0];
-  rejectmatrixsize := 1;
+  TSetupBaseRoutines.rejectmatrix := @FReject[0];
+  TSetupBaseRoutines.rejectmatrixsize := 1;
   Assert.IsFalse(TSightRoutines.P_CheckSight(@FFirst, @FSecond));
   // another bit: the pair is not rejected
   FReject[0] := 1;

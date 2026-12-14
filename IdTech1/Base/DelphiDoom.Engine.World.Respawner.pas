@@ -82,7 +82,7 @@ begin
   h := TMobjGameRules.RespawnFogFloor(ss, mo);
   if ss.midsec >= 0 then
     if mobj.spawnpoint.options and MTF_ONMIDSECTOR <> 0 then
-      h := sectors[ss.midsec].ceilingheight;
+      h := TSetupBaseRoutines.sectors[ss.midsec].ceilingheight;
 
   mo := TMobjBaseRoutines.P_SpawnMobj(x, y, h, Ord(MT_TFOG));
 

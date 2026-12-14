@@ -955,7 +955,7 @@ begin
       // JVAL: 3d Floors
       if TRendererBsp.frontsector.midsec >= 0 then
       begin
-        sec2 := @sectors[TRendererBsp.frontsector.midsec];
+        sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.frontsector.midsec];
         lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
         if r_fakecontrast then
           inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
@@ -1009,7 +1009,7 @@ begin
         begin
           if TRendererBsp.backsector.midsec >= 0 then
           begin
-            sec2 := @sectors[TRendererBsp.backsector.midsec];
+            sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.backsector.midsec];
             lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight
           end
           else
@@ -1679,7 +1679,7 @@ begin
       // JVAL: 3d Floors
       if TRendererBsp.frontsector.midsec >= 0 then
       begin
-        sec2 := @sectors[TRendererBsp.frontsector.midsec];
+        sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.frontsector.midsec];
         lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
         if r_fakecontrast then
           inc(lightnum2, TRendererBsp.curline.fakecontrastlight);
@@ -1736,7 +1736,7 @@ begin
         begin
           if TRendererBsp.backsector.midsec >= 0 then
           begin
-            sec2 := @sectors[TRendererBsp.backsector.midsec];
+            sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.backsector.midsec];
             lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight
           end
           else

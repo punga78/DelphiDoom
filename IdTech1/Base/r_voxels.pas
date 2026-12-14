@@ -1276,8 +1276,8 @@ var
   vx_localfloorclip: fixed_t;
   dovoxelzbuffer: boolean;
 begin
-  info := @voxelstates[vidx];
-  voxelinf := @voxelmanager.items[info.voxelidx];
+  info := @TVoxelRoutines.voxelstates[vidx];
+  voxelinf := @TVoxelRoutines.voxelmanager.items[info.voxelidx];
 
   // the model is made with the voxel (VX_AddVoxel): it is nil only after VX_VoxelsDone
   if voxelinf.voxel = nil then
@@ -1927,7 +1927,7 @@ begin
   if vis.heightsec <> -1 then  // only things in specially marked sectors
   begin
     plheightsec := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector.heightsec;
-    mh := sectors[vis.heightsec].floorheight;
+    mh := TSetupBaseRoutines.sectors[vis.heightsec].floorheight;
     if mh > vis.gz then
     begin
       mh := mh - TRendererMain.viewz;
@@ -1937,13 +1937,13 @@ begin
         h := h div FRACUNIT;
         if h < TRendererDraw.viewheight then
         begin
-          if (mh <= 0) or ((plheightsec <> -1) and (TRendererMain.viewz > sectors[plheightsec].floorheight)) then
+          if (mh <= 0) or ((plheightsec <> -1) and (TRendererMain.viewz > TSetupBaseRoutines.sectors[plheightsec].floorheight)) then
           begin
             for x := vis.vx1 to vis.vx2 do
               if (TRendererThings.clipbot[x] = -2) or (h < TRendererThings.clipbot[x]) then
                 TRendererThings.clipbot[x] := h;
           end
-          else if (plheightsec <> -1) and (TRendererMain.viewz <= sectors[plheightsec].floorheight) then
+          else if (plheightsec <> -1) and (TRendererMain.viewz <= TSetupBaseRoutines.sectors[plheightsec].floorheight) then
           begin
             for x := vis.vx1 to vis.vx2 do
               if (TRendererThings.cliptop[x] = -2) or (h > TRendererThings.cliptop[x]) then
@@ -1953,7 +1953,7 @@ begin
       end;
     end;
 
-    mh := sectors[vis.heightsec].ceilingheight;
+    mh := TSetupBaseRoutines.sectors[vis.heightsec].ceilingheight;
     if mh < vis.gzt then
     begin
       h := TRendererMain.centeryfrac - TEngineFixedRoutines.FixedMul(mh - TRendererMain.viewz, vis.scale);
@@ -1962,7 +1962,7 @@ begin
         h := h div FRACUNIT;
         if h < TRendererDraw.viewheight then
         begin
-          if (plheightsec <> -1) and (TRendererMain.viewz >= sectors[plheightsec].ceilingheight) then
+          if (plheightsec <> -1) and (TRendererMain.viewz >= TSetupBaseRoutines.sectors[plheightsec].ceilingheight) then
           begin
             for x := vis.vx1 to vis.vx2 do
               if (TRendererThings.clipbot[x] = -2) or (h < TRendererThings.clipbot[x]) then

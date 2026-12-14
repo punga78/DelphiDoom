@@ -1046,7 +1046,7 @@ begin
       case target._type of
         Ord(MT_GUARD5):
           begin
-            if teaser = 1 then
+            if TWadCheckRoutines.teaser = 1 then
               item := Ord(MT_KEY_TRAVEL);
           end;
         Ord(MT_ORACLE):

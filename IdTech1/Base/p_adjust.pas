@@ -64,8 +64,8 @@ var
   LLd, LSld: Pline_t;
   LSec: Psector_t;
 begin
-  LLd := @lines[0];
-  for LI := 0 to numlines - 1 do
+  LLd := @TSetupBaseRoutines.lines[0];
+  for LI := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
     if (Assigned(LLd.frontsector)) and (Assigned(LLd.backsector)) then
       if (LLd.sidenum[0] >= 0) and (LLd.sidenum[1] >= 0) then
@@ -73,21 +73,21 @@ begin
         // First pass: if missing toptexture/bottomtexture then
         // if the opposite sidedef has texture then use it!
         if (LLd.frontsector.ceilingheight < LLd.backsector.ceilingheight) then
-          if sides[LLd.sidenum[1]].toptexture = 0 then
-             sides[LLd.sidenum[1]].toptexture := sides[LLd.sidenum[0]].toptexture;
+          if TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture = 0 then
+             TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture := TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture;
         if (LLd.frontsector.floorheight > LLd.backsector.floorheight) then
-          if sides[LLd.sidenum[1]].bottomtexture = 0 then
-             sides[LLd.sidenum[1]].bottomtexture := sides[LLd.sidenum[0]].bottomtexture;
+          if TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture = 0 then
+             TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture := TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture;
         if (LLd.frontsector.ceilingheight > LLd.backsector.ceilingheight) then
-          if sides[LLd.sidenum[0]].toptexture = 0 then
-             sides[LLd.sidenum[0]].toptexture := sides[LLd.sidenum[1]].toptexture;
+          if TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture = 0 then
+             TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture := TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture;
         if (LLd.frontsector.floorheight < LLd.backsector.floorheight) then
-          if sides[LLd.sidenum[0]].bottomtexture = 0 then
-             sides[LLd.sidenum[0]].bottomtexture := sides[LLd.sidenum[1]].bottomtexture;
+          if TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture = 0 then
+             TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture := TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture;
 
         // Second pass, try to find a toptexture from other lines in sector
         if (LLd.frontsector.ceilingheight < LLd.backsector.ceilingheight) then
-          if sides[LLd.sidenum[1]].toptexture = 0 then
+          if TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture = 0 then
           begin
             LSec := LLd.backsector;
             for LJ := 0 to LSec.linecount - 1 do
@@ -95,43 +95,43 @@ begin
               LSld := LSec.lines[LJ];
               if LSld.frontsector = LLd.frontsector then
                 if LSld.sidenum[1] >= 0 then
-                  if sides[LSld.sidenum[1]].toptexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[1]].toptexture > 0 then
                   begin
-                    sides[LLd.sidenum[1]].toptexture := sides[LSld.sidenum[1]].toptexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture := TSetupBaseRoutines.sides[LSld.sidenum[1]].toptexture;
                     break;
                   end;
             end;
-            if sides[LLd.sidenum[1]].toptexture = 0 then
+            if TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture = 0 then
             begin
               for LJ := 0 to LSec.linecount - 1 do
               begin
                 LSld := LSec.lines[LJ];
                 if LSld.sidenum[1] >= 0 then
-                  if sides[LSld.sidenum[1]].toptexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[1]].toptexture > 0 then
                   begin
-                    sides[LLd.sidenum[1]].toptexture := sides[LSld.sidenum[1]].toptexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture := TSetupBaseRoutines.sides[LSld.sidenum[1]].toptexture;
                     break;
                   end;
                 if LSld.sidenum[0] >= 0 then
-                  if sides[LSld.sidenum[0]].toptexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[0]].toptexture > 0 then
                   begin
-                    sides[LLd.sidenum[1]].toptexture := sides[LSld.sidenum[0]].toptexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture := TSetupBaseRoutines.sides[LSld.sidenum[0]].toptexture;
                     break;
                   end;
               end;
             end;
-            if sides[LLd.sidenum[1]].toptexture = 0 then
-              sides[LLd.sidenum[1]].toptexture := sides[LLd.sidenum[1]].bottomtexture;
-            if sides[LLd.sidenum[1]].toptexture = 0 then
+            if TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture = 0 then
+              TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture := TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture;
+            if TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture = 0 then
               if LLd.sidenum[0] >= 0 then
-                sides[LLd.sidenum[1]].toptexture := sides[LLd.sidenum[0]].bottomtexture;
-            if sides[LLd.sidenum[1]].toptexture = 0 then
+                TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture := TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture;
+            if TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture = 0 then
               if LLd.sidenum[0] >= 0 then
-                sides[LLd.sidenum[1]].toptexture := sides[LLd.sidenum[0]].toptexture;
+                TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture := TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture;
           end;
 
         if (LLd.frontsector.floorheight > LLd.backsector.floorheight) then
-          if sides[LLd.sidenum[1]].bottomtexture = 0 then
+          if TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture = 0 then
           begin
             LSec := LLd.backsector;
             for LJ := 0 to LSec.linecount - 1 do
@@ -139,43 +139,43 @@ begin
               LSld := LSec.lines[LJ];
               if LSld.frontsector = LLd.frontsector then
                 if LSld.sidenum[1] >= 0 then
-                  if sides[LSld.sidenum[1]].bottomtexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[1]].bottomtexture > 0 then
                   begin
-                    sides[LLd.sidenum[1]].bottomtexture := sides[LSld.sidenum[1]].bottomtexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture := TSetupBaseRoutines.sides[LSld.sidenum[1]].bottomtexture;
                     break;
                   end;
             end;
-            if sides[LLd.sidenum[1]].bottomtexture = 0 then
+            if TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture = 0 then
             begin
               for LJ := 0 to LSec.linecount - 1 do
               begin
                 LSld := LSec.lines[LJ];
                 if LSld.sidenum[1] >= 0 then
-                  if sides[LSld.sidenum[1]].bottomtexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[1]].bottomtexture > 0 then
                   begin
-                    sides[LLd.sidenum[1]].bottomtexture := sides[LSld.sidenum[1]].bottomtexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture := TSetupBaseRoutines.sides[LSld.sidenum[1]].bottomtexture;
                     break;
                   end;
                 if LSld.sidenum[0] >= 0 then
-                  if sides[LSld.sidenum[0]].bottomtexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[0]].bottomtexture > 0 then
                   begin
-                    sides[LLd.sidenum[1]].bottomtexture := sides[LSld.sidenum[0]].bottomtexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture := TSetupBaseRoutines.sides[LSld.sidenum[0]].bottomtexture;
                     break;
                   end;
               end;
             end;
-            if sides[LLd.sidenum[1]].bottomtexture = 0 then
-              sides[LLd.sidenum[1]].bottomtexture := sides[LLd.sidenum[1]].toptexture;
-            if sides[LLd.sidenum[1]].bottomtexture = 0 then
+            if TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture = 0 then
+              TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture := TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture;
+            if TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture = 0 then
               if LLd.sidenum[0] >= 0 then
-                sides[LLd.sidenum[1]].bottomtexture := sides[LLd.sidenum[0]].toptexture;
-            if sides[LLd.sidenum[1]].bottomtexture = 0 then
+                TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture := TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture;
+            if TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture = 0 then
               if LLd.sidenum[0] >= 0 then
-                sides[LLd.sidenum[1]].bottomtexture := sides[LLd.sidenum[0]].bottomtexture;
+                TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture := TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture;
           end;
 
         if (LLd.frontsector.ceilingheight > LLd.backsector.ceilingheight) then
-          if sides[LLd.sidenum[0]].toptexture = 0 then
+          if TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture = 0 then
           begin
             LSec := LLd.frontsector;
             for LJ := 0 to LSec.linecount - 1 do
@@ -183,43 +183,43 @@ begin
               LSld := LSec.lines[LJ];
               if LSld.backsector = LLd.backsector then
                 if LSld.sidenum[0] >= 0 then
-                  if sides[LSld.sidenum[0]].toptexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[0]].toptexture > 0 then
                   begin
-                    sides[LLd.sidenum[0]].toptexture := sides[LSld.sidenum[0]].toptexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture := TSetupBaseRoutines.sides[LSld.sidenum[0]].toptexture;
                     break;
                   end;
             end;
-            if sides[LLd.sidenum[0]].toptexture = 0 then
+            if TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture = 0 then
             begin
               for LJ := 0 to LSec.linecount - 1 do
               begin
                 LSld := LSec.lines[LJ];
                 if LSld.sidenum[0] >= 0 then
-                  if sides[LSld.sidenum[0]].toptexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[0]].toptexture > 0 then
                   begin
-                    sides[LLd.sidenum[0]].toptexture := sides[LSld.sidenum[0]].toptexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture := TSetupBaseRoutines.sides[LSld.sidenum[0]].toptexture;
                     break;
                   end;
                 if LSld.sidenum[1] >= 0 then
-                  if sides[LSld.sidenum[1]].toptexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[1]].toptexture > 0 then
                   begin
-                    sides[LLd.sidenum[0]].toptexture := sides[LSld.sidenum[1]].toptexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture := TSetupBaseRoutines.sides[LSld.sidenum[1]].toptexture;
                     break;
                   end;
               end;
             end;
-            if sides[LLd.sidenum[0]].toptexture = 0 then
-              sides[LLd.sidenum[0]].toptexture := sides[LLd.sidenum[0]].bottomtexture;
-            if sides[LLd.sidenum[0]].toptexture = 0 then
+            if TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture = 0 then
+              TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture := TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture;
+            if TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture = 0 then
               if LLd.sidenum[1] > 0 then
-                sides[LLd.sidenum[0]].toptexture := sides[LLd.sidenum[1]].bottomtexture;
-            if sides[LLd.sidenum[0]].toptexture = 0 then
+                TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture := TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture;
+            if TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture = 0 then
               if LLd.sidenum[1] > 0 then
-                sides[LLd.sidenum[0]].toptexture := sides[LLd.sidenum[1]].toptexture;
+                TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture := TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture;
           end;
 
         if (LLd.frontsector.floorheight < LLd.backsector.floorheight) then
-          if sides[LLd.sidenum[0]].bottomtexture = 0 then
+          if TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture = 0 then
           begin
             LSec := LLd.frontsector;
             for LJ := 0 to LSec.linecount - 1 do
@@ -227,39 +227,39 @@ begin
               LSld := LSec.lines[LJ];
               if LSld.backsector = LLd.backsector then
                 if LSld.sidenum[0] >= 0 then
-                  if sides[LSld.sidenum[0]].bottomtexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[0]].bottomtexture > 0 then
                   begin
-                    sides[LLd.sidenum[0]].bottomtexture := sides[LSld.sidenum[0]].bottomtexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture := TSetupBaseRoutines.sides[LSld.sidenum[0]].bottomtexture;
                     break;
                   end;
             end;
-            if sides[LLd.sidenum[0]].bottomtexture = 0 then
+            if TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture = 0 then
             begin
               for LJ := 0 to LSec.linecount - 1 do
               begin
                 LSld := LSec.lines[LJ];
                 if LSld.sidenum[0] >= 0 then
-                  if sides[LSld.sidenum[0]].bottomtexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[0]].bottomtexture > 0 then
                   begin
-                    sides[LLd.sidenum[0]].bottomtexture := sides[LSld.sidenum[0]].bottomtexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture := TSetupBaseRoutines.sides[LSld.sidenum[0]].bottomtexture;
                     break;
                   end;
                 if LSld.sidenum[1] >= 0 then
-                  if sides[LSld.sidenum[1]].bottomtexture > 0 then
+                  if TSetupBaseRoutines.sides[LSld.sidenum[1]].bottomtexture > 0 then
                   begin
-                    sides[LLd.sidenum[0]].bottomtexture := sides[LSld.sidenum[1]].bottomtexture;
+                    TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture := TSetupBaseRoutines.sides[LSld.sidenum[1]].bottomtexture;
                     break;
                   end;
               end;
             end;
-            if sides[LLd.sidenum[0]].bottomtexture = 0 then
-              sides[LLd.sidenum[0]].bottomtexture := sides[LLd.sidenum[0]].toptexture;
-            if sides[LLd.sidenum[0]].bottomtexture = 0 then
+            if TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture = 0 then
+              TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture := TSetupBaseRoutines.sides[LLd.sidenum[0]].toptexture;
+            if TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture = 0 then
               if LLd.sidenum[1] >= 0 then
-                sides[LLd.sidenum[0]].bottomtexture := sides[LLd.sidenum[1]].toptexture;
-            if sides[LLd.sidenum[0]].bottomtexture = 0 then
+                TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture := TSetupBaseRoutines.sides[LLd.sidenum[1]].toptexture;
+            if TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture = 0 then
               if LLd.sidenum[1] >= 0 then
-                sides[LLd.sidenum[0]].bottomtexture := sides[LLd.sidenum[1]].bottomtexture;
+                TSetupBaseRoutines.sides[LLd.sidenum[0]].bottomtexture := TSetupBaseRoutines.sides[LLd.sidenum[1]].bottomtexture;
           end;
 
       end;

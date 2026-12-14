@@ -152,7 +152,7 @@ begin
   secnum := -1;
   while TSpecGameRules.PlatNextSector(line, secnum) do
   begin
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
 
     // don't start a second floor function if already moving
     if TSpecGameRules.PlatSectorBusy(sec) then
@@ -172,7 +172,7 @@ begin
 
     // only the two kinds that change the floor look at the side of the line
     if (kind = TPlatKind.RaiseToNearestAndChange) or (kind = TPlatKind.RaiseAndChange) then
-      picture := sides[line.sidenum[0]].sector.floorpic
+      picture := TSetupBaseRoutines.sides[line.sidenum[0]].sector.floorpic
     else
       picture := 0;
 

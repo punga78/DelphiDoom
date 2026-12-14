@@ -214,9 +214,14 @@ uses
   p_user,
   DelphiDoom.Engine.World.PlayerArtifacts;
 
-var
-  newtorch: integer; // used in the torch flicker effect.
-  newtorchdelta: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TUserRulesData = class sealed
+  public
+    class var
+      newtorch: integer; // used in the torch flicker effect.
+      newtorchdelta: integer;
+  end;
 
 //==============================================================================
 //
@@ -234,14 +239,14 @@ var
 begin
   TPspriteRoutines.P_MovePsprites(player);
 
-  onground := player.mo.z <= player.mo.floorz;
+  TPlayerThinkRoutines.onground := player.mo.z <= player.mo.floorz;
 
   if (player.mo._type = Ord(MT_BLOODYSKULL)) or (player.mo._type = Ord(MT_ICECHUNK)) then
   begin // Flying bloody skull or flying ice chunk
     player.viewheight := 6 * FRACUNIT;
     player.deltaviewheight := 0;
     //player.damagecount := 20;
-    if onground then
+    if TPlayerThinkRoutines.onground then
     begin
       if player.lookdir < 60 then
       begin
@@ -327,8 +332,8 @@ begin
 
       inv_ptr := 0;
       curpos := 0;
-      newtorch := 0;
-      newtorchdelta := 0;
+      TUserRulesData.newtorch := 0;
+      TUserRulesData.newtorchdelta := 0;
     end;
     player.playerstate := PST_REBORN;
     player.mo.special1 := Ord(player._class);
@@ -637,8 +642,8 @@ begin
   if sec.special <> 0 then
     TSpecRoutines.P_PlayerInSpecialSector(player, sec, TSlopeRoutines.P_FloorHeight(sec, player.mo.x, player.mo.y));    // JVAL: 3d Floors
   if sec.midsec >= 0 then
-    if sectors[sec.midsec].special <> 0 then
-      TSpecRoutines.P_PlayerInSpecialSector(player, @sectors[sec.midsec], sectors[sec.midsec].ceilingheight);  // JVAL: 3d Floors
+    if TSetupBaseRoutines.sectors[sec.midsec].special <> 0 then
+      TSpecRoutines.P_PlayerInSpecialSector(player, @TSetupBaseRoutines.sectors[sec.midsec], TSetupBaseRoutines.sectors[sec.midsec].ceilingheight);  // JVAL: 3d Floors
 
   floorType := TMobjBaseRoutines.P_GetThingFloorType(player.mo);
   if floorType <> FLOOR_SOLID then
@@ -677,7 +682,7 @@ begin
 
   if cmd.arti <> 0 then
   begin // Use an artifact
-    if (cmd.arti and AFLAG_JUMP <> 0) and onground and (player.jumpTics = 0) then
+    if (cmd.arti and AFLAG_JUMP <> 0) and TPlayerThinkRoutines.onground and (player.jumpTics = 0) then
     begin
       if player.morphTics <> 0 then
       begin
@@ -866,24 +871,24 @@ begin
     end
     else if (TTickState.LevelTime and 16 = 0) and (player = @TGameSession.Players[TGameSession.ConsolePlayer]) then
     begin
-      if newtorch <> 0 then
+      if TUserRulesData.newtorch <> 0 then
       begin
-        if (player.fixedcolormap + newtorchdelta > 7) or
-           (player.fixedcolormap + newtorchdelta < 1) or
-           (newtorch = player.fixedcolormap) then
-          newtorch := 0
+        if (player.fixedcolormap + TUserRulesData.newtorchdelta > 7) or
+           (player.fixedcolormap + TUserRulesData.newtorchdelta < 1) or
+           (TUserRulesData.newtorch = player.fixedcolormap) then
+          TUserRulesData.newtorch := 0
         else
-          player.fixedcolormap := player.fixedcolormap + newtorchdelta;
+          player.fixedcolormap := player.fixedcolormap + TUserRulesData.newtorchdelta;
       end
       else
       begin
-        newtorch := (TEngineRandomRoutines.M_Random and 7) + 1;
-        if newtorch = player.fixedcolormap then
-          newtorchdelta := 0
-        else if newtorch > player.fixedcolormap then
-          newtorchdelta := 1
+        TUserRulesData.newtorch := (TEngineRandomRoutines.M_Random and 7) + 1;
+        if TUserRulesData.newtorch = player.fixedcolormap then
+          TUserRulesData.newtorchdelta := 0
+        else if TUserRulesData.newtorch > player.fixedcolormap then
+          TUserRulesData.newtorchdelta := 1
         else
-          newtorchdelta := -1;
+          TUserRulesData.newtorchdelta := -1;
       end;
     end;
   end
@@ -909,25 +914,25 @@ var
 begin
   if TGameSession.DeathMatch <> 0 then
   begin
-    selections := deathmatch_p;
+    selections := TSetupBaseRoutines.deathmatch_p;
     i := TEngineRandomRoutines.P_Random mod selections;
-    destX := deathmatchstarts[i].x * FRACUNIT;
-    destY := deathmatchstarts[i].y * FRACUNIT;
-    mt := @deathmatchstarts[i];
+    destX := TSetupBaseRoutines.deathmatchstarts[i].x * FRACUNIT;
+    destY := TSetupBaseRoutines.deathmatchstarts[i].y * FRACUNIT;
+    mt := @TSetupBaseRoutines.deathmatchstarts[i];
     if player.mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-      destAngle := ANG1 * deathmatchstarts[i].angle
+      destAngle := ANG1 * TSetupBaseRoutines.deathmatchstarts[i].angle
     else
-      destAngle := ANG45 * (deathmatchstarts[i].angle div 45);
+      destAngle := ANG45 * (TSetupBaseRoutines.deathmatchstarts[i].angle div 45);
   end
   else
   begin
-    destX := playerstarts[0, 0].x * FRACUNIT;
-    destY := playerstarts[0, 0].y * FRACUNIT;
-    mt := @playerstarts[0, 0];
+    destX := TSetupBaseRoutines.playerstarts[0, 0].x * FRACUNIT;
+    destY := TSetupBaseRoutines.playerstarts[0, 0].y * FRACUNIT;
+    mt := @TSetupBaseRoutines.playerstarts[0, 0];
     if player.mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-      destAngle := ANG1 * playerstarts[0][0].angle
+      destAngle := ANG1 * TSetupBaseRoutines.playerstarts[0][0].angle
     else
-      destAngle := ANG45 * (playerstarts[0][0].angle div 45);
+      destAngle := ANG45 * (TSetupBaseRoutines.playerstarts[0][0].angle div 45);
   end;
   TUdmfTeleportRoutines.PH_Teleport(player.mo, destX, destY, destAngle, true, T3dFloorRoutines.P_3dFloorFindMapthingFloorZ(mt), T3dFloorRoutines.P_3dFloorFindMapthingCeilingZ(mt));
   if player.morphTics <> 0 then
@@ -969,13 +974,13 @@ begin
     if TGameSession.PlayerInGame[i] then
       inc(selections);
   i := TEngineRandomRoutines.P_Random mod selections;
-  destX := playerstarts[0][i].x * FRACUNIT;
-  destY := playerstarts[0][i].y * FRACUNIT;
+  destX := TSetupBaseRoutines.playerstarts[0][i].x * FRACUNIT;
+  destY := TSetupBaseRoutines.playerstarts[0][i].y * FRACUNIT;
   if victim.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-    destAngle := ANG1 * playerstarts[0][i].angle
+    destAngle := ANG1 * TSetupBaseRoutines.playerstarts[0][i].angle
   else
-    destAngle := ANG45 * (playerstarts[0][i].angle div 45);
-  TUdmfTeleportRoutines.PH_Teleport(victim, destX, destY, destAngle, true, T3dFloorRoutines.P_3dFloorFindMapthingFloorZ(@playerstarts[0][i]), T3dFloorRoutines.P_3dFloorFindMapthingCeilingZ(@playerstarts[0][i]));
+    destAngle := ANG45 * (TSetupBaseRoutines.playerstarts[0][i].angle div 45);
+  TUdmfTeleportRoutines.PH_Teleport(victim, destX, destY, destAngle, true, T3dFloorRoutines.P_3dFloorFindMapthingFloorZ(@TSetupBaseRoutines.playerstarts[0][i]), T3dFloorRoutines.P_3dFloorFindMapthingCeilingZ(@TSetupBaseRoutines.playerstarts[0][i]));
 end;
 
 //==============================================================================
@@ -989,17 +994,17 @@ var
   destX, destY: fixed_t;
   destAngle: angle_t;
 begin
-  selections := deathmatch_p;
+  selections := TSetupBaseRoutines.deathmatch_p;
   if selections > 0 then
   begin
     i := TEngineRandomRoutines.P_Random mod selections;
-    destX := deathmatchstarts[i].x * FRACUNIT;
-    destY := deathmatchstarts[i].y * FRACUNIT;
+    destX := TSetupBaseRoutines.deathmatchstarts[i].x * FRACUNIT;
+    destY := TSetupBaseRoutines.deathmatchstarts[i].y * FRACUNIT;
     if victim.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-      destAngle := ANG1 * deathmatchstarts[i].angle
+      destAngle := ANG1 * TSetupBaseRoutines.deathmatchstarts[i].angle
     else
-      destAngle := ANG45 * (deathmatchstarts[i].angle div 45);
-    TUdmfTeleportRoutines.PH_Teleport(victim, destX, destY, destAngle, true, T3dFloorRoutines.P_3dFloorFindMapthingFloorZ(@deathmatchstarts[i]), T3dFloorRoutines.P_3dFloorFindMapthingCeilingZ(@deathmatchstarts[i]));
+      destAngle := ANG45 * (TSetupBaseRoutines.deathmatchstarts[i].angle div 45);
+    TUdmfTeleportRoutines.PH_Teleport(victim, destX, destY, destAngle, true, T3dFloorRoutines.P_3dFloorFindMapthingFloorZ(@TSetupBaseRoutines.deathmatchstarts[i]), T3dFloorRoutines.P_3dFloorFindMapthingCeilingZ(@TSetupBaseRoutines.deathmatchstarts[i]));
   end
   else
     P_TeleportToPlayerStarts(victim);
@@ -1626,7 +1631,7 @@ end;
 //==============================================================================
 class function TUserGameRules.FlyBobs(const player: Pplayer_t): boolean;
 begin
-  result := (player.mo.flags2 and MF2_FLY <> 0) and not onground;
+  result := (player.mo.flags2 and MF2_FLY <> 0) and not TPlayerThinkRoutines.onground;
 end;
 
 //==============================================================================
@@ -1670,7 +1675,7 @@ end;
 //==============================================================================
 class procedure TUserGameRules.SetOnGround(const player: Pplayer_t);
 begin
-  onground := (player.mo.z <= player.mo.floorz) or (player.mo.flags2 and MF2_ONMOBJ <> 0);
+  TPlayerThinkRoutines.onground := (player.mo.z <= player.mo.floorz) or (player.mo.flags2 and MF2_ONMOBJ <> 0);
 end;
 
 //==============================================================================
@@ -1705,11 +1710,11 @@ begin
   onair := (player.cheats and CF_LOWGRAVITY <> 0) or (player.mo.flags2 and MF2_FLY <> 0);
 
   if (cmd.forwardmove <> 0) and
-     (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
+     (TPlayerThinkRoutines.onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
     TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * 2048);
 
   if (cmd.sidemove <> 0) and
-     (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
+     (TPlayerThinkRoutines.onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
     TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * 2048);
 
   // JVAL: Adjust speed while flying, bye-bye compatibility :(

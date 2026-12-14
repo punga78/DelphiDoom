@@ -60,9 +60,14 @@ uses
 const
   COMPLEXITY = 64;
 
-var
-  fSkyListUpper: GLuint;
-  fSkyListLower: GLuint;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TGlSkyData = class sealed
+  public
+    class var
+      fSkyListUpper: GLuint;
+      fSkyListLower: GLuint;
+  end;
 
 //==============================================================================
 //
@@ -92,9 +97,9 @@ const
   DUX = 0.5;
   DUY = 1.0;
 begin
-  fSkyListUpper := glGenLists(1);
+  TGlSkyData.fSkyListUpper := glGenLists(1);
 
-  glNewList(fSkyListUpper, GL_COMPILE);
+  glNewList(TGlSkyData.fSkyListUpper, GL_COMPILE);
 
     glColor4fv(@gl_whitecolor);
 
@@ -149,9 +154,9 @@ begin
 
   glEndList;
 
-  fSkyListLower := glGenLists(1);
+  TGlSkyData.fSkyListLower := glGenLists(1);
 
-  glNewList(fSkyListLower, GL_COMPILE);
+  glNewList(TGlSkyData.fSkyListLower, GL_COMPILE);
 
     glColor4fv(@gl_whitecolor);
 
@@ -268,9 +273,9 @@ begin
     LIStartPoint := LITemp;
   end;
 
-  fSkyListUpper := glGenLists(1);
+  TGlSkyData.fSkyListUpper := glGenLists(1);
 
-  glNewList(fSkyListUpper, GL_COMPILE);
+  glNewList(TGlSkyData.fSkyListUpper, GL_COMPILE);
 
   glColor4fv(@gl_whitecolor);
   for LII := 0 to (COMPLEXITY div 4) - 1 do
@@ -303,9 +308,9 @@ begin
   for LII := 0 to (COMPLEXITY div 4 + 1) * (COMPLEXITY + 1) - 1 do
     LIVertices[LII][1] := 1.0 -LIVertices[LII][1];
 
-  fSkyListLower := glGenLists(1);
+  TGlSkyData.fSkyListLower := glGenLists(1);
 
-  glNewList(fSkyListLower, GL_COMPILE);
+  glNewList(TGlSkyData.fSkyListLower, GL_COMPILE);
 
   glColor4fv(@gl_whitecolor);
   for LII := 0 to (COMPLEXITY div 4) - 1 do
@@ -351,9 +356,9 @@ begin
   LStex := TGlTextureRoutines.gld_RegisterTexture(TRendererSky.skytexture, false);
   TGlTextureRoutines.gld_BindTexture(LStex);
   if AUp then
-    glCallList(fSkyListUpper);
+    glCallList(TGlSkyData.fSkyListUpper);
   if ADown then
-    glCallList(fSkyListLower);
+    glCallList(TGlSkyData.fSkyListLower);
 end;
 
 //==============================================================================
@@ -363,8 +368,8 @@ end;
 //==============================================================================
 class procedure TGlSkyRoutines.gld_SkyDone;
 begin
-  glDeleteLists(fSkyListLower, 1);
-  glDeleteLists(fSkyListUpper, 1);
+  glDeleteLists(TGlSkyData.fSkyListLower, 1);
+  glDeleteLists(TGlSkyData.fSkyListUpper, 1);
 end;
 
 end.

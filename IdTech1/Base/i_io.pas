@@ -34,13 +34,6 @@ uses
   d_delphi,
   DelphiDoom.EngineSystem.StdoutBuffer;
 
-var
-  debugfile: TFile;
-  stderr: TFile;
-  stdout: TFile;
-  // what the engine printed, as lines (TStdoutBuffer of IdTech1\EngineSystem)
-  stdoutbuffer: TStdoutBuffer;
-
 //==============================================================================
 //
 // I_IOMessageBox
@@ -61,6 +54,13 @@ type
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TIoRoutines = class sealed
+  public
+    class var
+      debugfile: TFile;
+      stderr: TFile;
+      stdout: TFile;
+      // what the engine printed, as lines (TStdoutBuffer of IdTech1\EngineSystem)
+      stdoutbuffer: TStdoutBuffer;
   public
     /// <summary>Creates the log files of the run</summary>
     class procedure I_InitializeIO; static;
@@ -95,8 +95,13 @@ uses
   DelphiDoom.EngineSystem.Types,
   DelphiDoom.EngineSystem.LogFileNames;
 
-var
-  msghandle: NativeUInt = 0; // an HWND: pointer sized
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TIoData = class sealed
+  public
+    class var
+      msghandle: NativeUInt; // an HWND: pointer sized
+  end;
 
 const
 {$IFDEF DOOM}
@@ -129,7 +134,7 @@ end;
 //==============================================================================
 class procedure TIoRoutines.I_IOMessageBox(const AText: string);
 begin
-  MessageBox(msghandle, PChar(AText), AppTitle, MB_OK);
+  MessageBox(TIoData.msghandle, PChar(AText), AppTitle, MB_OK);
 end;
 
 //==============================================================================
@@ -139,7 +144,7 @@ end;
 //==============================================================================
 class procedure TIoRoutines.I_IOErrorMessageBox(const AText: string);
 begin
-  MessageBox(msghandle, PChar(AText), AppTitle, MB_OK or MB_ICONERROR or MB_APPLMODAL);
+  MessageBox(TIoData.msghandle, PChar(AText), AppTitle, MB_OK or MB_ICONERROR or MB_APPLMODAL);
 end;
 
 //==============================================================================
@@ -152,7 +157,7 @@ begin
   if Length(AText) = 0 then
     Exit;
 
-  stdoutbuffer.Append(AText);
+  TIoRoutines.stdoutbuffer.Append(AText);
 
   if IsConsole then
     write(AText);
@@ -183,11 +188,11 @@ begin
   MkDir(M_SaveFileName('DATA\LOGS'));
 
   printf(' error output to: %s'#13#10, [LNames.ErrorFile]);
-  stderr := TFile.Create(LNames.ErrorFile, fCreate);
+  TIoRoutines.stderr := TFile.Create(LNames.ErrorFile, fCreate);
   printf(' debug output to: %s'#13#10, [LNames.DebugFile]);
-  debugfile := TFile.Create(LNames.DebugFile, fCreate);
+  TIoRoutines.debugfile := TFile.Create(LNames.DebugFile, fCreate);
   printf(' standard output to: %s'#13#10, [LNames.StdoutFile]);
-  stdout := TFile.Create(LNames.StdoutFile, fCreate);
+  TIoRoutines.stdout := TFile.Create(LNames.StdoutFile, fCreate);
 end;
 
 //==============================================================================
@@ -197,9 +202,9 @@ end;
 //==============================================================================
 class procedure TIoRoutines.I_ShutDownIO;
 begin
-  stderr.Free;
-  debugfile.Free;
-  stdout.Free;
+  TIoRoutines.stderr.Free;
+  TIoRoutines.debugfile.Free;
+  TIoRoutines.stdout.Free;
 {$IFNDEF FPC}
   TStartupConsoleRoutines.SUC_Close;
 {$ENDIF}
@@ -213,17 +218,17 @@ end;
 class procedure TIoRoutines.I_IOSetWindowHandle(const AHandle: NativeUInt);
 begin
   if AHandle <> 0 then
-    msghandle := AHandle
+    TIoData.msghandle := AHandle
   else
-    msghandle := hMainWnd;
+    TIoData.msghandle := TGameWindowRoutines.hMainWnd;
 end;
 
 initialization
 
-  stdoutbuffer := TStdoutBuffer.Create;
+  TIoRoutines.stdoutbuffer := TStdoutBuffer.Create;
 
 finalization
 
-  stdoutbuffer.Free;
+  TIoRoutines.stdoutbuffer.Free;
 
 end.

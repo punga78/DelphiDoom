@@ -148,8 +148,8 @@ end;
 
 procedure THereticLevelRules.ClearLevelData;
 begin
-  po_NumPolyobjs := 0;
-  PolyBlockMap := nil;
+  TPolyobjRoutines.po_NumPolyobjs := 0;
+  TPolyobjRoutines.PolyBlockMap := nil;
 end;
 
 procedure THereticLevelRules.AfterBlockmap;

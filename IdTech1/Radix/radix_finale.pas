@@ -88,12 +88,19 @@ const
   NUMSTARS = 200;
   NUMSTARCOLORS = 32;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixFinaleData = class sealed
+  public
+    class var
+      finalecount: integer;
+      starsinitialized: boolean;
+      starinfo: array[0..NUMSTARS - 1] of starinfo_t;
+      starcolors: array[0..NUMSTARCOLORS - 1] of byte;
+  end;
+
 var
-  finalecount: integer;
   finaletext: string;
-  starsinitialized: boolean = false;
-  starinfo: array[0..NUMSTARS - 1] of starinfo_t;
-  starcolors: array[0..NUMSTARCOLORS - 1] of byte;
   starseed: LongWord = 20200502;
 
 //==============================================================================
@@ -127,7 +134,7 @@ begin
     finaletext := TWadRoutines.W_TextLumpNum(LLump)
   else
     finaletext := 'The End';
-  finalecount := 0;
+  TRadixFinaleData.finalecount := 0;
 end;
 
 //==============================================================================
@@ -194,23 +201,23 @@ var
   LIndex: integer;
   LPstar: Pstarinfo_t;
 begin
-  if not starsinitialized then
+  if not TRadixFinaleData.starsinitialized then
   begin
     for LIndex := 0 to NUMSTARCOLORS - 1 do
-      starcolors[LIndex] := V_FindAproxColorIndex(@videopal, (LIndex * 6) shl 16 + (LIndex * 6) shl 8 + (LIndex * 6), 1, 252);
+      TRadixFinaleData.starcolors[LIndex] := V_FindAproxColorIndex(@videopal, (LIndex * 6) shl 16 + (LIndex * 6) shl 8 + (LIndex * 6), 1, 252);
     for LIndex := 0 to NUMSTARS - 1 do
     begin
-      LPstar := @starinfo[LIndex];
+      LPstar := @TRadixFinaleData.starinfo[LIndex];
       RX_NewStar(LIndex, LPstar);
       LPstar.z := RX_StarRandom(STARS_MAX_Z) + 1;
     end;
-    starsinitialized := true;
+    TRadixFinaleData.starsinitialized := true;
   end;
 
   // JVAL: 20200502 - Animate flight simulation
   for LIndex := 0 to NUMSTARS - 1 do
   begin
-    LPstar := @starinfo[LIndex];
+    LPstar := @TRadixFinaleData.starinfo[LIndex];
     LPstar.z := LPstar.z - LPstar.velocity;
     if LPstar.z <= 0 then
     begin
@@ -227,7 +234,7 @@ end;
 //==============================================================================
 class procedure TRadixFinaleRoutines.RX_Finale_Ticker;
 begin
-  inc(finalecount);
+  inc(TRadixFinaleData.finalecount);
   RX_StarAnimationTicker;
 end;
 
@@ -243,13 +250,13 @@ var
   LZ: integer;
   LScreenx, LScreeny: integer;
 begin
-  if not starsinitialized then
+  if not TRadixFinaleData.starsinitialized then
     RX_StarAnimationTicker;
 
   TDelphiRoutines.ZeroMemory(screens[SCN_TMP], 320 * 200);
   for LIndex := 0 to NUMSTARS - 1 do
   begin
-    LPstar := @starinfo[LIndex];
+    LPstar := @TRadixFinaleData.starinfo[LIndex];
     LZ := LPstar.z;
     if LZ <= 0 then
       LZ := 1;
@@ -257,7 +264,7 @@ begin
     LScreeny := 100 + round(LPstar.y * (1 - LZ / STARS_MAX_Z));
     if TDelphiRoutines.IsIntegerInRange(LScreenx, 0, 319) and TDelphiRoutines.IsIntegerInRange(LScreeny, 0, 199) then
       screens[SCN_TMP][LScreeny * 320 + LScreenx] :=
-        starcolors[TDelphiRoutines.GetIntegerInRange(round(LPstar.color + (1 - sqrt(LZ / STARS_MAX_Z)) * NUMSTARCOLORS),
+        TRadixFinaleData.starcolors[TDelphiRoutines.GetIntegerInRange(round(LPstar.color + (1 - sqrt(LZ / STARS_MAX_Z)) * NUMSTARCOLORS),
           0, NUMSTARCOLORS - 1)];
   end;
 end;
@@ -285,7 +292,7 @@ begin
   LCx := 4;
   LCy := 4;
   LLen := Length(finaletext);
-  LCount := (finalecount - 10) div TEXTSPEED;
+  LCount := (TRadixFinaleData.finalecount - 10) div TEXTSPEED;
   if LCount < 0 then
     LCount := 0
   else if LCount > LLen then

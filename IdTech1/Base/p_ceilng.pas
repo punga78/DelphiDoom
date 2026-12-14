@@ -228,7 +228,7 @@ begin
     if LSecnum < 0 then
       break;
 
-    LSec := @sectors[LSecnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
     if TCeilingThinkerRoutines.CeilingSectorBusy(LSec) then
       continue;
 

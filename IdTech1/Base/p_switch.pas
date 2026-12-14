@@ -42,9 +42,6 @@ uses
   r_defs,
   p_spec_h;
 
-var
-  buttonlist: array[0..MAXBUTTONS - 1] of button_t;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
@@ -52,6 +49,9 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TButtonRoutines = class sealed
+  public
+    class var
+      buttonlist: array[0..MAXBUTTONS - 1] of button_t;
   public
     // Start a button counting down till it turns off.
     /// <summary>Starts a button, counting down until it turns off</summary>
@@ -75,18 +75,18 @@ var
 begin
   // See if button is already pressed
   for LI := 0 to MAXBUTTONS - 1 do
-    if (buttonlist[LI].btimer <> 0) and (buttonlist[LI].line = ALine) then
+    if (TButtonRoutines.buttonlist[LI].btimer <> 0) and (TButtonRoutines.buttonlist[LI].line = ALine) then
       exit;
 
   for LI := 0 to MAXBUTTONS - 1 do
   begin
-    if buttonlist[LI].btimer = 0 then
+    if TButtonRoutines.buttonlist[LI].btimer = 0 then
     begin
-      buttonlist[LI].line := ALine;
-      buttonlist[LI].where := AW;
-      buttonlist[LI].btexture := ATexture;
-      buttonlist[LI].btimer := ATime;
-      buttonlist[LI].soundorg := Pmobj_t(@ALine.frontsector.soundorg);
+      TButtonRoutines.buttonlist[LI].line := ALine;
+      TButtonRoutines.buttonlist[LI].where := AW;
+      TButtonRoutines.buttonlist[LI].btexture := ATexture;
+      TButtonRoutines.buttonlist[LI].btimer := ATime;
+      TButtonRoutines.buttonlist[LI].soundorg := Pmobj_t(@ALine.frontsector.soundorg);
       exit;
     end;
   end;

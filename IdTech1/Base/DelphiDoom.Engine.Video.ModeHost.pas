@@ -155,16 +155,16 @@ var
 begin
   if AMode = FULLSCREEN_OFF then
   begin
-    SetWindowLong(hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
-    SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.WINDOWWIDTH, TGameDefState.WINDOWHEIGHT, SWP_SHOWWINDOW);
+    SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.WINDOWWIDTH, TGameDefState.WINDOWHEIGHT, SWP_SHOWWINDOW);
     TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
-    SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.WINDOWWIDTH + LDeltaWidth,
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.WINDOWWIDTH + LDeltaWidth,
       TGameDefState.WINDOWHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
   else
   begin
-    SetWindowLong(hMainWnd, GWL_STYLE, WINDOW_STYLE_FS);
-    SetWindowPos(hMainWnd, HWND_TOP, 0, 0, TGameDefState.WINDOWWIDTH, TGameDefState.WINDOWHEIGHT, SWP_SHOWWINDOW);
+    SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, WINDOW_STYLE_FS);
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, 0, 0, TGameDefState.WINDOWWIDTH, TGameDefState.WINDOWHEIGHT, SWP_SHOWWINDOW);
   end;
 end;
 
@@ -232,7 +232,7 @@ end;
 
 procedure TEngineVideoModeHost.RefreshDpi;
 begin
-  FDpi := I_GetWindowDPI(hMainWnd);
+  FDpi := I_GetWindowDPI(TGameWindowRoutines.hMainWnd);
 end;
 
 procedure TEngineVideoModeHost.Warn(const AMessage: string);

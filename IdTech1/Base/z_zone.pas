@@ -301,12 +301,12 @@ var
   LImageSize: integer;
 begin
   LImageSize := I_GetExeImageSize;
-  printf('%6d KB total memory in use.'#13#10, [(memoryusage + LImageSize) div 1024]);
+  printf('%6d KB total memory in use.'#13#10, [(TDelphiRoutines.memoryusage + LImageSize) div 1024]);
   printf('%6d KB program image size.'#13#10, [LImageSize div 1024]);
 {$IFNDEF FPC}
   printf('%6d KB program memory allocation.'#13#10, [TDelphiRoutines.GetAllocMemSize div 1024]);
 {$ENDIF}
-  printf('%6d KB total memory dynamically allocated.'#13#10, [memoryusage div 1024]);
+  printf('%6d KB total memory dynamically allocated.'#13#10, [TDelphiRoutines.memoryusage div 1024]);
   printf(#13#10);
   Z_CmdZoneMem;
 end;

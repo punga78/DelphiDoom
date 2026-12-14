@@ -709,9 +709,9 @@ var
   amcolormap: pointer;
 {$ENDIF}
 begin
-  for i := 0 to numsubsectors - 1 do
+  for i := 0 to TSetupBaseRoutines.numsubsectors - 1 do
   begin
-    ssector := @subsectors[i];
+    ssector := @TSetupBaseRoutines.subsectors[i];
 
     if ssector.numlines < 3 then
       continue;
@@ -724,7 +724,7 @@ begin
     else
     begin
       drawit := false;
-      seg := @segs[ssector.firstline];
+      seg := @TSetupBaseRoutines.segs[ssector.firstline];
       for j := 0 to ssector.numlines - 1 do
       begin
         if not seg.miniseg then
@@ -763,7 +763,7 @@ begin
       end;
 {$ENDIF}
 
-      seg := @segs[ssector.firstline];
+      seg := @TSetupBaseRoutines.segs[ssector.firstline];
       seg.v1.amvalidcount := TAutomapTexturedData.amvalidcount;
       seg.v2.amvalidcount := TAutomapTexturedData.amvalidcount;
       lst[0] := seg;
@@ -790,9 +790,9 @@ begin
   end;
 
   if TAutomapRoutines.am_cheating = 0 then
-    for i := 0 to numsubsectors - 1 do
+    for i := 0 to TSetupBaseRoutines.numsubsectors - 1 do
     begin
-      ssector := @subsectors[i];
+      ssector := @TSetupBaseRoutines.subsectors[i];
 
       if ssector.numlines < 3 then
         continue;
@@ -801,7 +801,7 @@ begin
         continue;
 
       wasdrawned := false;
-      seg := @segs[ssector.firstline];
+      seg := @TSetupBaseRoutines.segs[ssector.firstline];
       for j := 0 to ssector.numlines - 1 do
       begin
         if not seg.miniseg then
@@ -816,7 +816,7 @@ begin
         continue;
 
       drawit := false;
-      seg := @segs[ssector.firstline];
+      seg := @TSetupBaseRoutines.segs[ssector.firstline];
       for j := 0 to ssector.numlines - 1 do
       begin
         if seg.miniseg then
@@ -845,7 +845,7 @@ begin
           amcolormap := @TRendererData.colormaps[(31 - cmap) * 256];
 {$ENDIF}
 
-        seg := @segs[ssector.firstline];
+        seg := @TSetupBaseRoutines.segs[ssector.firstline];
         lst[0] := seg;
         Inc(seg);
         lst[2] := seg;
@@ -904,8 +904,8 @@ begin
   if usemultithread then
   begin
     // Precache floor textures
-    for i := 0 to numsectors - 1 do
-      TWadRoutines.W_CacheLumpNum(TRendererData.R_GetLumpForFlat(sectors[i].floorpic), PU_LEVEL);
+    for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+      TWadRoutines.W_CacheLumpNum(TRendererData.R_GetLumpForFlat(TSetupBaseRoutines.sectors[i].floorpic), PU_LEVEL);
 
     numdssthreads := I_GetNumCPUs;
     if numdssthreads > MAXDSSTHREADS then

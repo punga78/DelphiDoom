@@ -459,25 +459,25 @@ begin
     LThinker := LThinker.next;
   end;
 
-  for LIndex := 0 to numsectors - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     FSink.BeginObject(FSectorCategory, LIndex);
     FFieldIndex := 0;
-    PutSector(sectors[LIndex]);
+    PutSector(TSetupBaseRoutines.sectors[LIndex]);
     FSink.EndObject;
   end;
-  for LIndex := 0 to numsides - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numsides - 1 do
   begin
     FSink.BeginObject(FSideCategory, LIndex);
     FFieldIndex := 0;
-    PutSide(sides[LIndex]);
+    PutSide(TSetupBaseRoutines.sides[LIndex]);
     FSink.EndObject;
   end;
-  for LIndex := 0 to numlines - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
     FSink.BeginObject(FLineCategory, LIndex);
     FFieldIndex := 0;
-    PutLine(lines[LIndex]);
+    PutLine(TSetupBaseRoutines.lines[LIndex]);
     FSink.EndObject;
   end;
   for LIndex := 0 to MAXPLAYERS - 1 do

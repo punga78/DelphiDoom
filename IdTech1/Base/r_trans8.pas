@@ -201,9 +201,9 @@ begin
   LDest := @AOutpal[0];
   while LSrc <> @AInpal[256 * 3] do
   begin
-    LDest^ := (LongWord(gammatable[AGamma][LSrc[0]]) shl 16) or
-             (LongWord(gammatable[AGamma][LSrc[1]]) shl 8) or
-             (LongWord(gammatable[AGamma][LSrc[2]]));
+    LDest^ := (LongWord(TVideoRoutines.gammatable[AGamma][LSrc[0]]) shl 16) or
+             (LongWord(TVideoRoutines.gammatable[AGamma][LSrc[1]]) shl 8) or
+             (LongWord(TVideoRoutines.gammatable[AGamma][LSrc[2]]));
     inc(LDest);
     LSrc := @LSrc[3];
   end;
@@ -557,9 +557,9 @@ begin
     exit;
 
 {$IFDEF DOOM_OR_STRIFE}
-  LPal := @cvideopal;
+  LPal := @TVideoRoutines.cvideopal;
 {$ELSE}
-  LPal := @curpal;
+  LPal := @TVideoRoutines.curpal;
 {$ENDIF}
 
   LChanged := -1;

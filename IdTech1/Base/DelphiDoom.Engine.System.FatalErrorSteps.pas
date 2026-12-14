@@ -59,7 +59,7 @@ end;
 
 function TEngineFatalErrorSteps.IsFailing: Boolean;
 begin
-  Result := in_i_error;
+  Result := TSystemRoutines.in_i_error;
 end;
 
 procedure TEngineFatalErrorSteps.FlashOutput;
@@ -69,7 +69,7 @@ end;
 
 procedure TEngineFatalErrorSteps.MarkFailing;
 begin
-  in_i_error := True;
+  TSystemRoutines.in_i_error := True;
 end;
 
 procedure TEngineFatalErrorSteps.FinishDemo;

@@ -91,13 +91,18 @@ uses
   DelphiDoom.Radix.Debriefing,
   DelphiDoom.Radix.Score.Table;
 
-var
-  in_tic: integer;
-  in_struct: Pwbstartstruct_t;
-  in_input: TRadixDebriefingInput;
-  in_score: TRadixDebriefingScore;
-  // the place in the top ten that the pilot would take flying the whole episode as this level
-  in_skillplace: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixIntermissionData = class sealed
+  public
+    class var
+      in_tic: integer;
+      in_struct: Pwbstartstruct_t;
+      in_input: TRadixDebriefingInput;
+      in_score: TRadixDebriefingScore;
+      // the place in the top ten that the pilot would take flying the whole episode as this level
+      in_skillplace: integer;
+  end;
 
 procedure RX_Intermission_Start(AWbstartstruct: Pwbstartstruct_t);
 begin
@@ -113,29 +118,29 @@ class procedure TRadixIntermissionRoutines.RX_Intermission_Start(AWbstartstruct:
 var
   LPl: ^wbplayerstruct_t;
 begin
-  in_struct := AWbstartstruct;
-  in_tic := 0;
+  TRadixIntermissionData.in_struct := AWbstartstruct;
+  TRadixIntermissionData.in_tic := 0;
   // the level that the end of this one named (G_DoWorldDone goes to wminfo.next + 1)
-  if radixnamedlevel > 0 then
-    in_struct.next := radixnamedlevel - 1;
-  LPl := @in_struct.plyr[TGameSession.ConsolePlayer];
+  if TRadixLogicRoutines.radixnamedlevel > 0 then
+    TRadixIntermissionData.in_struct.next := TRadixLogicRoutines.radixnamedlevel - 1;
+  LPl := @TRadixIntermissionData.in_struct.plyr[TGameSession.ConsolePlayer];
 
-  in_input.HasSecondaryObjective := levelhassecondaryobjective;
-  in_input.SecondaryObjectiveDone := radixlevelplayers[TGameSession.ConsolePlayer].secondaryobjective;
-  in_input.Kills := LPl.skills;
-  in_input.MaxKills := in_struct.maxkills;
-  in_input.Secrets := LPl.ssecret;
-  in_input.MaxSecrets := in_struct.maxsecret;
-  in_input.Tics := LPl.stime;
-  in_input.ParTics := in_struct.partime;
-  in_input.WallHitTics := radixwallhits[TGameSession.ConsolePlayer];
-  in_score := TRadixDebriefing.Score(in_input);
+  TRadixIntermissionData.in_input.HasSecondaryObjective := TRadixLogicRoutines.levelhassecondaryobjective;
+  TRadixIntermissionData.in_input.SecondaryObjectiveDone := TRadixLogicRoutines.radixlevelplayers[TGameSession.ConsolePlayer].secondaryobjective;
+  TRadixIntermissionData.in_input.Kills := LPl.skills;
+  TRadixIntermissionData.in_input.MaxKills := TRadixIntermissionData.in_struct.maxkills;
+  TRadixIntermissionData.in_input.Secrets := LPl.ssecret;
+  TRadixIntermissionData.in_input.MaxSecrets := TRadixIntermissionData.in_struct.maxsecret;
+  TRadixIntermissionData.in_input.Tics := LPl.stime;
+  TRadixIntermissionData.in_input.ParTics := TRadixIntermissionData.in_struct.partime;
+  TRadixIntermissionData.in_input.WallHitTics := TRadixPilotRoutines.radixwallhits[TGameSession.ConsolePlayer];
+  TRadixIntermissionData.in_score := TRadixDebriefing.Score(TRadixIntermissionData.in_input);
   printf('RX_Intermission_Start(): %d tics of hits (%d from floors, ceilings and landings), par %d tics'#13#10,
-    [in_input.WallHitTics, radiximpacttics[TGameSession.ConsolePlayer], in_input.ParTics]);
+    [TRadixIntermissionData.in_input.WallHitTics, TRadixPhysicsRoutines.radiximpacttics[TGameSession.ConsolePlayer], TRadixIntermissionData.in_input.ParTics]);
 
   // RX_StorePlayerScore of Rad-X: the place is asked before the level enters the table
-  in_skillplace := TRadixScoreRoutines.RX_ScoreTable.PositionOf(TRadixScoreTable.ProjectedRating(in_score));
-  TRadixScoreRoutines.RX_StoreLevelScore(in_score, TGameSession.GameEpisode, in_struct.last + 1, Ord(TGameSession.GameSkill), not TGameSession.NetGame and not TGameSession.DemoPlayback);
+  TRadixIntermissionData.in_skillplace := TRadixScoreRoutines.RX_ScoreTable.PositionOf(TRadixScoreTable.ProjectedRating(TRadixIntermissionData.in_score));
+  TRadixScoreRoutines.RX_StoreLevelScore(TRadixIntermissionData.in_score, TGameSession.GameEpisode, TRadixIntermissionData.in_struct.last + 1, Ord(TGameSession.GameSkill), not TGameSession.NetGame and not TGameSession.DemoPlayback);
 end;
 
 //==============================================================================
@@ -172,14 +177,14 @@ begin
     exit;
   end;
 
-  inc(in_tic);
+  inc(TRadixIntermissionData.in_tic);
 
-  if in_tic = 1 then
+  if TRadixIntermissionData.in_tic = 1 then
     // intermission music
     TSoundRoutines.S_ChangeMusic(Ord(mus_intro), true);
 
   // the key that ended the level is still down in the first tics
-  if in_tic > TICRATE div 2 then
+  if TRadixIntermissionData.in_tic > TICRATE div 2 then
     RX_CheckForInput;
 end;
 
@@ -198,32 +203,32 @@ begin
     exit;
   end;
 
-  if not Assigned(in_struct) then
+  if not Assigned(TRadixIntermissionData.in_struct) then
     exit;
 
   sprintf(LBackscreen, 'DebriefScreen%d', [TGameSession.GameEpisode]);
   if TWadRoutines.W_CheckNumForName(LBackscreen) >= 0 then
     V_DrawPatchFullScreenTMP320x200(LBackscreen);
 
-  TRadixMenuFontRoutines.M_WriteSmallTextCenter(30, 'MISSION ' + itoa(in_struct.last + 1) + ' COMPLETED', SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallTextCenter(30, 'MISSION ' + itoa(TRadixIntermissionData.in_struct.last + 1) + ' COMPLETED', SCN_TMP);
 
   TRadixMenuFontRoutines.M_WriteSmallTextCenter(52, 'AT YOUR CURRENT SKILL RATING', SCN_TMP);
-  if TDelphiRoutines.IsIntegerInRange(in_skillplace, 1, RADIX_SCORE_COUNT) then
-    TRadixMenuFontRoutines.M_WriteSmallTextCenter(60, 'YOU WILL ACHIEVE ' + SCOREPOSITIONTEXT[in_skillplace] + ' PLACE IN THE TOP TEN', SCN_TMP)
+  if TDelphiRoutines.IsIntegerInRange(TRadixIntermissionData.in_skillplace, 1, RADIX_SCORE_COUNT) then
+    TRadixMenuFontRoutines.M_WriteSmallTextCenter(60, 'YOU WILL ACHIEVE ' + SCOREPOSITIONTEXT[TRadixIntermissionData.in_skillplace] + ' PLACE IN THE TOP TEN', SCN_TMP)
   else
     TRadixMenuFontRoutines.M_WriteSmallTextCenter(60, 'YOU WILL NOT ACHIEVE A PLACE IN THE TOP TEN', SCN_TMP);
 
-  TRadixMenuFontRoutines.M_WriteSmallText(121, 71, TRadixDebriefing.PercentText(in_score.Mean), SCN_TMP);
-  TRadixMenuFontRoutines.M_WriteSmallText(157, 81, TRadixDebriefing.SecondaryText(in_input), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(121, 71, TRadixDebriefing.PercentText(TRadixIntermissionData.in_score.Mean), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(157, 81, TRadixDebriefing.SecondaryText(TRadixIntermissionData.in_input), SCN_TMP);
 
-  TRadixMenuFontRoutines.M_WriteSmallText(108, 91, TRadixDebriefing.CountText(in_input.Kills), SCN_TMP);
-  TRadixMenuFontRoutines.M_WriteSmallText(130, 91, itoa(in_input.MaxKills), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(108, 91, TRadixDebriefing.CountText(TRadixIntermissionData.in_input.Kills), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(130, 91, itoa(TRadixIntermissionData.in_input.MaxKills), SCN_TMP);
 
-  TRadixMenuFontRoutines.M_WriteSmallText(144, 101, TRadixDebriefing.PercentText(in_score.ProficientFlying), SCN_TMP);
-  TRadixMenuFontRoutines.M_WriteSmallText(114, 111, TRadixDebriefing.TimeText(in_input.Tics div TICRATE), SCN_TMP);
-  TRadixMenuFontRoutines.M_WriteSmallText(101, 121, TRadixDebriefing.TimeText(in_input.ParTics div TICRATE), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(144, 101, TRadixDebriefing.PercentText(TRadixIntermissionData.in_score.ProficientFlying), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(114, 111, TRadixDebriefing.TimeText(TRadixIntermissionData.in_input.Tics div TICRATE), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(101, 121, TRadixDebriefing.TimeText(TRadixIntermissionData.in_input.ParTics div TICRATE), SCN_TMP);
 
-  TRadixMenuFontRoutines.M_WriteSmallTextCenter(131, 'YOU HAVE FOUND ' + itoa(in_input.Secrets) + ' OF ' + itoa(in_input.MaxSecrets) +
+  TRadixMenuFontRoutines.M_WriteSmallTextCenter(131, 'YOU HAVE FOUND ' + itoa(TRadixIntermissionData.in_input.Secrets) + ' OF ' + itoa(TRadixIntermissionData.in_input.MaxSecrets) +
     ' SECRET AREAS', SCN_TMP);
 
   V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);

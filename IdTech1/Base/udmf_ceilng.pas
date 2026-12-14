@@ -240,7 +240,7 @@ begin
     if secnum < 0 then
       break;
 
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
     if sec.specialdata <> nil then
       continue;
 

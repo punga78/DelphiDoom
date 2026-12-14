@@ -137,7 +137,7 @@ var
   LThing: Pmobj_t;
   LNode: Pmsecnode_t;
 begin
-  LSec := @sectors[AF.affectee];
+  LSec := @TSetupBaseRoutines.sectors[AF.affectee];
 
   // Be sure the special sector type is still turned on. If so, proceed.
   // Else, bail out; the sector type has been changed on us.
@@ -209,8 +209,8 @@ var
   LFriction: integer;   // friction value to be applied during movement
   LMovefactor: integer; // applied to each player move to simulate inertia
 begin
-  LL := @lines[0];
-  LLe := @lines[numlines];
+  LL := @TSetupBaseRoutines.lines[0];
+  LLe := @TSetupBaseRoutines.lines[TSetupBaseRoutines.numlines];
 
   while LL <> LLe do
   begin
@@ -286,8 +286,13 @@ end;
 
 // tmpusher belongs to the point source (MT_PUSH/MT_PULL).
 //
-var
-  tmpusher: Ppusher_t = nil; // pusher structure for blockmap searches
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TFrictionPushersData = class sealed
+  public
+    class var
+      tmpusher: Ppusher_t; // pusher structure for blockmap searches
+  end;
 
 //==============================================================================
 //
@@ -314,18 +319,18 @@ begin
     exit;
   end;
 
-  LSx := tmpusher.x;
-  LSy := tmpusher.y;
+  LSx := TFrictionPushersData.tmpusher.x;
+  LSy := TFrictionPushersData.tmpusher.y;
   LDist := TMapUtilRoutines.P_AproxDistance(AThing.x - LSx,AThing.y - LSy);
-  LSpeed := (tmpusher.magnitude - (LDist div (2 * FRACUNIT))) * (1 shl (FRACBITS - PUSH_FACTOR - 1));
+  LSpeed := (TFrictionPushersData.tmpusher.magnitude - (LDist div (2 * FRACUNIT))) * (1 shl (FRACBITS - PUSH_FACTOR - 1));
 
   // If speed <= 0, you're outside the effective radius. You also have
   // to be able to see the push/pull source point.
 
-  if (LSpeed > 0) and TSightRoutines.P_CheckSight(AThing, tmpusher.source) then
+  if (LSpeed > 0) and TSightRoutines.P_CheckSight(AThing, TFrictionPushersData.tmpusher.source) then
   begin
     LPushangle := TRendererMain.R_PointToAngle2(AThing.x, AThing.y, LSx, LSy);
-    if tmpusher.source._type = Ord(MT_PUSH) then
+    if TFrictionPushersData.tmpusher.source._type = Ord(MT_PUSH) then
       LPushangle := LPushangle + ANG180;    // away
     LPushangle := LPushangle shr ANGLETOFINESHIFT;
     AThing.momx := AThing.momx + TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LPushangle]);
@@ -351,7 +356,7 @@ var
   LRadius: integer;
   LHt: integer;
 begin
-  LSec := @sectors[AP.affectee];
+  LSec := @TSetupBaseRoutines.sectors[AP.affectee];
 
   // Be sure the special sector type is still turned on. If so, proceed.
   // Else, bail out; the sector type has been changed on us.
@@ -382,26 +387,26 @@ begin
     // Seek out all pushable things within the force radius of this
     // point pusher. Crosses sectors, so use blockmap.
 
-    tmpusher := AP; // MT_PUSH/MT_PULL point source
+    TFrictionPushersData.tmpusher := AP; // MT_PUSH/MT_PULL point source
     LRadius := AP.radius; // where force goes to zero
     TMapCheck.BBox[BOX_TOP] := AP.y + LRadius;
     TMapCheck.BBox[BOX_BOTTOM] := AP.y - LRadius;
     TMapCheck.BBox[BOX_RIGHT] := AP.x + LRadius;
     TMapCheck.BBox[BOX_LEFT] := AP.x - LRadius;
 
-    if internalblockmapformat then
+    if TSetupBaseRoutines.internalblockmapformat then
     begin
-      LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-      LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
-      LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-      LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+      LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS);
+      LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS);
+      LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS);
+      LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS);
     end
     else
     begin
-      LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-      LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
-      LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-      LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
+      LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - TSetupBaseRoutines.bmaporgx - MAXRADIUS);
+      LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - TSetupBaseRoutines.bmaporgx + MAXRADIUS);
+      LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - TSetupBaseRoutines.bmaporgy - MAXRADIUS);
+      LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - TSetupBaseRoutines.bmaporgy + MAXRADIUS);
     end;
 
     LBx := LXl;
@@ -422,7 +427,7 @@ begin
   // constant pushers p_wind and p_current
 
   if LSec.heightsec <> -1 then // special water sector?
-    LHt := sectors[LSec.heightsec].floorheight
+    LHt := TSetupBaseRoutines.sectors[LSec.heightsec].floorheight
   else
     LHt := 0;
   LNode := LSec.touching_thinglist; // things touching this sector
@@ -545,7 +550,7 @@ var
   LThing: Pmobj_t;
   LSec: Psector_t;
 begin
-  LSec := @sectors[ASnum];
+  LSec := @TSetupBaseRoutines.sectors[ASnum];
   LThing := LSec.thinglist;
   while Assigned(LThing) do
   begin
@@ -576,8 +581,8 @@ var
   LS: integer;
   LThing: Pmobj_t;
 begin
-  LL := @lines[0];
-  LLe := @lines[numlines];
+  LL := @TSetupBaseRoutines.lines[0];
+  LLe := @TSetupBaseRoutines.lines[TSetupBaseRoutines.numlines];
   while LL <> LLe do
   begin
     case LL.special of

@@ -115,8 +115,8 @@ var
   LIndex: Integer;
   LSector: Psector_t;
 begin
-  LSector := @sectors[0];
-  for LIndex := 0 to numsectors - 1 do
+  LSector := @TSetupBaseRoutines.sectors[0];
+  for LIndex := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     // [kb] For R_WiggleFix
     LSector.cachedheight := 0;

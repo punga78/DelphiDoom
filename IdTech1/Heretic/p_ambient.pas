@@ -86,12 +86,18 @@ type
 
 // Data
 
-var
-  LevelAmbientSfx: array[0..MAX_AMBIENT_SFX - 1] of PIntegerArray;
-  AmbSfxPtr: PInteger;
-  AmbSfxCount: integer;
-  AmbSfxTics: integer;
-  AmbSfxVolume: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TAmbientData = class sealed
+  public
+    class var
+      LevelAmbientSfx: array[0..MAX_AMBIENT_SFX - 1] of PIntegerArray;
+      AmbSfxPtr: PInteger;
+      AmbSfxCount: integer;
+      AmbSfxTics: integer;
+      AmbSfxVolume: integer;
+      AmbientSfx: array[0..9] of PIntegerArray;
+  end;
 
 var
   AmbSndSeqInit: array[0..0] of integer = (
@@ -325,9 +331,6 @@ var
     Ord(afxcmd_end)
   );
 
-var
-  AmbientSfx: array[0..9] of PIntegerArray;
-
 //----------------------------------------------------------------------------
 //
 // PROC P_InitAmbientSound
@@ -337,21 +340,21 @@ var
 //==============================================================================
 class procedure TAmbientSoundRoutines.P_InitAmbientSound;
 begin
-  AmbSfxCount := 0;
-  AmbSfxVolume := 0;
-  AmbSfxTics := 10 * TICRATE;
-  AmbSfxPtr := @AmbSndSeqInit[0];
+  TAmbientData.AmbSfxCount := 0;
+  TAmbientData.AmbSfxVolume := 0;
+  TAmbientData.AmbSfxTics := 10 * TICRATE;
+  TAmbientData.AmbSfxPtr := @AmbSndSeqInit[0];
 
-  AmbientSfx[0] := @AmbSndSeq1;    // Scream
-  AmbientSfx[1] := @AmbSndSeq2;    // Squish
-  AmbientSfx[2] := @AmbSndSeq3;    // Drops
-  AmbientSfx[3] := @AmbSndSeq4;    // SlowFootsteps
-  AmbientSfx[4] := @AmbSndSeq5;    // Heartbeat
-  AmbientSfx[5] := @AmbSndSeq6;    // Bells
-  AmbientSfx[6] := @AmbSndSeq7;    // Growl
-  AmbientSfx[7] := @AmbSndSeq8;    // Magic
-  AmbientSfx[8] := @AmbSndSeq9;    // Laughter
-  AmbientSfx[9] := @AmbSndSeq10;   // FastFootsteps
+  TAmbientData.AmbientSfx[0] := @AmbSndSeq1;    // Scream
+  TAmbientData.AmbientSfx[1] := @AmbSndSeq2;    // Squish
+  TAmbientData.AmbientSfx[2] := @AmbSndSeq3;    // Drops
+  TAmbientData.AmbientSfx[3] := @AmbSndSeq4;    // SlowFootsteps
+  TAmbientData.AmbientSfx[4] := @AmbSndSeq5;    // Heartbeat
+  TAmbientData.AmbientSfx[5] := @AmbSndSeq6;    // Bells
+  TAmbientData.AmbientSfx[6] := @AmbSndSeq7;    // Growl
+  TAmbientData.AmbientSfx[7] := @AmbSndSeq8;    // Magic
+  TAmbientData.AmbientSfx[8] := @AmbSndSeq9;    // Laughter
+  TAmbientData.AmbientSfx[9] := @AmbSndSeq10;   // FastFootsteps
 end;
 
 //----------------------------------------------------------------------------
@@ -365,14 +368,14 @@ end;
 //==============================================================================
 class procedure TAmbientSoundRoutines.P_AddAmbientSfx(const ASequence: integer);
 begin
-  if AmbSfxCount = MAX_AMBIENT_SFX then
+  if TAmbientData.AmbSfxCount = MAX_AMBIENT_SFX then
   begin
-    I_DevError('P_AddAmbientSfx(): Too many ambient sound sequences: %d.'#13#10, [AmbSfxCount]);
+    I_DevError('P_AddAmbientSfx(): Too many ambient sound sequences: %d.'#13#10, [TAmbientData.AmbSfxCount]);
     exit;
   end;
 
-  LevelAmbientSfx[AmbSfxCount] := AmbientSfx[ASequence];
-  inc(AmbSfxCount);
+  TAmbientData.LevelAmbientSfx[TAmbientData.AmbSfxCount] := TAmbientData.AmbientSfx[ASequence];
+  inc(TAmbientData.AmbSfxCount);
 end;
 
 //----------------------------------------------------------------------------
@@ -390,61 +393,61 @@ var
   LSound: integer;
   LDone: boolean;
 begin
-  if AmbSfxCount = 0 then // No ambient sound sequences on current level
+  if TAmbientData.AmbSfxCount = 0 then // No ambient sound sequences on current level
     exit;
 
-  dec(AmbSfxTics);
-  if AmbSfxTics <> 0 then
+  dec(TAmbientData.AmbSfxTics);
+  if TAmbientData.AmbSfxTics <> 0 then
     exit;
 
   LDone := false;
 
   repeat
-    LCommand := AmbSfxPtr^;
-    inc(AmbSfxPtr);
+    LCommand := TAmbientData.AmbSfxPtr^;
+    inc(TAmbientData.AmbSfxPtr);
     case LCommand of
       Ord(afxcmd_play):
         begin
-          AmbSfxVolume := TEngineRandomRoutines.P_Random div 4;
-          TSoundRoutines.S_StartSoundAtVolume(nil, AmbSfxPtr^, AmbSfxVolume);
-          inc(AmbSfxPtr);
+          TAmbientData.AmbSfxVolume := TEngineRandomRoutines.P_Random div 4;
+          TSoundRoutines.S_StartSoundAtVolume(nil, TAmbientData.AmbSfxPtr^, TAmbientData.AmbSfxVolume);
+          inc(TAmbientData.AmbSfxPtr);
         end;
       Ord(afxcmd_playabsvol):
         begin
-          LSound := AmbSfxPtr^;
-          inc(AmbSfxPtr);
-          AmbSfxVolume := AmbSfxPtr^;
-          inc(AmbSfxPtr);
-          TSoundRoutines.S_StartSoundAtVolume(nil, LSound, AmbSfxVolume);
+          LSound := TAmbientData.AmbSfxPtr^;
+          inc(TAmbientData.AmbSfxPtr);
+          TAmbientData.AmbSfxVolume := TAmbientData.AmbSfxPtr^;
+          inc(TAmbientData.AmbSfxPtr);
+          TSoundRoutines.S_StartSoundAtVolume(nil, LSound, TAmbientData.AmbSfxVolume);
         end;
       Ord(afxcmd_playrelvol):
         begin
-          LSound := AmbSfxPtr^;
-          inc(AmbSfxPtr);
-          AmbSfxVolume := AmbSfxVolume + AmbSfxPtr^;
-          inc(AmbSfxPtr);
-          if AmbSfxVolume < 0 then
-            AmbSfxVolume := 0
-          else if AmbSfxVolume > 127 then
-            AmbSfxVolume := 127;
-          TSoundRoutines.S_StartSoundAtVolume(nil, LSound, AmbSfxVolume);
+          LSound := TAmbientData.AmbSfxPtr^;
+          inc(TAmbientData.AmbSfxPtr);
+          TAmbientData.AmbSfxVolume := TAmbientData.AmbSfxVolume + TAmbientData.AmbSfxPtr^;
+          inc(TAmbientData.AmbSfxPtr);
+          if TAmbientData.AmbSfxVolume < 0 then
+            TAmbientData.AmbSfxVolume := 0
+          else if TAmbientData.AmbSfxVolume > 127 then
+            TAmbientData.AmbSfxVolume := 127;
+          TSoundRoutines.S_StartSoundAtVolume(nil, LSound, TAmbientData.AmbSfxVolume);
         end;
       Ord(afxcmd_delay):
         begin
-          AmbSfxTics := AmbSfxPtr^;
-          inc(AmbSfxPtr);
+          TAmbientData.AmbSfxTics := TAmbientData.AmbSfxPtr^;
+          inc(TAmbientData.AmbSfxPtr);
           LDone := true;
         end;
       Ord(afxcmd_delayrand):
         begin
-          AmbSfxTics := TEngineRandomRoutines.P_Random and AmbSfxPtr^;
-          inc(AmbSfxPtr);
+          TAmbientData.AmbSfxTics := TEngineRandomRoutines.P_Random and TAmbientData.AmbSfxPtr^;
+          inc(TAmbientData.AmbSfxPtr);
           LDone := true;
         end;
       Ord(afxcmd_end):
         begin
-          AmbSfxTics := 6 * TICRATE + TEngineRandomRoutines.P_Random;
-          AmbSfxPtr := @LevelAmbientSfx[TEngineRandomRoutines.P_Random mod AmbSfxCount][0];
+          TAmbientData.AmbSfxTics := 6 * TICRATE + TEngineRandomRoutines.P_Random;
+          TAmbientData.AmbSfxPtr := @TAmbientData.LevelAmbientSfx[TEngineRandomRoutines.P_Random mod TAmbientData.AmbSfxCount][0];
           LDone := true;
         end;
       else

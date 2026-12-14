@@ -32,8 +32,8 @@ uses
 
 function TEngineInputGate.IsInputAllowed: Boolean;
 begin
-  Result := not (I_GameFinished or InBackground or IsIconic(hMainWnd) or
-    (GetForegroundWindow <> hMainWnd));
+  Result := not (I_GameFinished or InBackground or IsIconic(TGameWindowRoutines.hMainWnd) or
+    (GetForegroundWindow <> TGameWindowRoutines.hMainWnd));
 end;
 
 end.

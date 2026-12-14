@@ -177,7 +177,7 @@ begin
     LColor := 0
   else
   begin
-    LGamma := @gammatable[usegamma]; // To Adjust gamma
+    LGamma := @TVideoRoutines.gammatable[usegamma]; // To Adjust gamma
     LRed := TRendererHires.pal_color;
     LGreen := TRendererHires.pal_color shr 8;
     LBlue := TRendererHires.pal_color shr 16;

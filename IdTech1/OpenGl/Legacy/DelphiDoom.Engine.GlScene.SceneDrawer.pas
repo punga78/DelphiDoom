@@ -137,7 +137,7 @@ begin
         if gl_drawsky and (LKind >= GLDWF_SKY) then
         begin
           TGlLightmapRoutines.gld_PauseLightmap;
-          if gl_shared_texture_palette then
+          if TGlDefsState.gl_shared_texture_palette then
             glDisable(GL_SHARED_TEXTURE_PALETTE_EXT);
           glEnable(GL_TEXTURE_GEN_S);
           glEnable(GL_TEXTURE_GEN_T);
@@ -161,7 +161,7 @@ begin
           glDisable(GL_TEXTURE_GEN_Q);
           glDisable(GL_TEXTURE_GEN_T);
           glDisable(GL_TEXTURE_GEN_S);
-          if gl_shared_texture_palette then
+          if TGlDefsState.gl_shared_texture_palette then
             glEnable(GL_SHARED_TEXTURE_PALETTE_EXT);
         end;
       end;
@@ -263,8 +263,8 @@ begin
   FRenderedVissprites := 0;
 {$ENDIF}
 
-  glTexCoordPointer(2, GL_FLOAT, 0, gld_texcoords);
-  glVertexPointer(3, GL_FLOAT, 0, gld_vertexes);
+  glTexCoordPointer(2, GL_FLOAT, 0, TGlRenderRoutines.gld_texcoords);
+  glVertexPointer(3, GL_FLOAT, 0, TGlRenderRoutines.gld_vertexes);
 
   // Floors and ceilings
   glDisable(GL_BLEND);

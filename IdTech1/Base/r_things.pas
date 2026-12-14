@@ -1654,26 +1654,26 @@ begin
     plheightsec := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector.heightsec;
     if plheightsec <> -1 then
     begin
-      if TRendererMain.viewz < sectors[plheightsec].floorheight then
+      if TRendererMain.viewz < TSetupBaseRoutines.sectors[plheightsec].floorheight then
       begin
-        if thing.z >= sectors[heightsec].floorheight then
+        if thing.z >= TSetupBaseRoutines.sectors[heightsec].floorheight then
           Exit;
       end
       else
       begin
-        if gzt < sectors[heightsec].floorheight then
+        if gzt < TSetupBaseRoutines.sectors[heightsec].floorheight then
           Exit;
       end;
 
-      if TRendererMain.viewz > sectors[plheightsec].ceilingheight then
+      if TRendererMain.viewz > TSetupBaseRoutines.sectors[plheightsec].ceilingheight then
       begin
-        if (gzt < sectors[heightsec].ceilingheight) and
-           (TRendererMain.viewz >= sectors[heightsec].ceilingheight) then
+        if (gzt < TSetupBaseRoutines.sectors[heightsec].ceilingheight) and
+           (TRendererMain.viewz >= TSetupBaseRoutines.sectors[heightsec].ceilingheight) then
            Exit;
       end
       else
       begin
-        if thing.z >= sectors[heightsec].ceilingheight then
+        if thing.z >= TSetupBaseRoutines.sectors[heightsec].ceilingheight then
            Exit;
       end;
     end;
@@ -1768,7 +1768,7 @@ begin
     midn := sec.midsec;
     if midn >= 0 then
     begin
-      mid := @sectors[midn];
+      mid := @TSetupBaseRoutines.sectors[midn];
       if vis.gz < mid.floorheight then
         sprlights := TRenderer3dFloors.spritelights2;
     end;
@@ -1906,8 +1906,8 @@ begin
 {$IFNDEF OPENGL}
   if sec.midsec >= 0 then
   begin
-    lightnum2 := TDelphiRoutines._SHR(sectors[sec.midsec].lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
-    if sectors[sec.midsec].renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
+    lightnum2 := TDelphiRoutines._SHR(TSetupBaseRoutines.sectors[sec.midsec].lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
+    if TSetupBaseRoutines.sectors[sec.midsec].renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
     begin
       if lightnum2 <= 0 then
         TRenderer3dFloors.spritelights2 := @TRendererMain.fog_scalelight[0]
@@ -2136,10 +2136,10 @@ begin
   s := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector;
   if s.midsec >= 0 then
   begin
-    if TRendererMain.viewplayer.mo.z > sectors[s.midsec].floorheight then
+    if TRendererMain.viewplayer.mo.z > TSetupBaseRoutines.sectors[s.midsec].floorheight then
       playerlightlevel := s.lightlevel
     else
-      playerlightlevel := sectors[s.midsec].lightlevel;
+      playerlightlevel := TSetupBaseRoutines.sectors[s.midsec].lightlevel;
   end
   else
     playerlightlevel := s.lightlevel;
@@ -2573,7 +2573,7 @@ begin
   if spr.heightsec <> -1 then  // only things in specially marked sectors
   begin
     plheightsec := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector.heightsec;
-    mh := sectors[spr.heightsec].floorheight;
+    mh := TSetupBaseRoutines.sectors[spr.heightsec].floorheight;
     if mh > spr.gz then
     begin
       mh := mh - TRendererMain.viewz;
@@ -2583,13 +2583,13 @@ begin
         h := h div FRACUNIT;
         if h < TRendererDraw.viewheight then
         begin
-          if (mh <= 0) or ((plheightsec <> -1) and (TRendererMain.viewz > sectors[plheightsec].floorheight)) then
+          if (mh <= 0) or ((plheightsec <> -1) and (TRendererMain.viewz > TSetupBaseRoutines.sectors[plheightsec].floorheight)) then
           begin
             for x := sx1 to sx2 do
               if (TRendererThings.clipbot[x] = -2) or (h < TRendererThings.clipbot[x]) then
                 TRendererThings.clipbot[x] := h;
           end
-          else if (plheightsec <> -1) and (TRendererMain.viewz <= sectors[plheightsec].floorheight) then
+          else if (plheightsec <> -1) and (TRendererMain.viewz <= TSetupBaseRoutines.sectors[plheightsec].floorheight) then
           begin
             for x := sx1 to sx2 do
               if (TRendererThings.cliptop[x] = -2) or (h > TRendererThings.cliptop[x]) then
@@ -2599,7 +2599,7 @@ begin
       end;
     end;
 
-    mh := sectors[spr.heightsec].ceilingheight;
+    mh := TSetupBaseRoutines.sectors[spr.heightsec].ceilingheight;
     if mh < spr.gzt then
     begin
       h := TRendererMain.centeryfrac - TEngineFixedRoutines.FixedMul(mh - TRendererMain.viewz, spr.scale);
@@ -2608,7 +2608,7 @@ begin
         h := h div FRACUNIT;
         if h < TRendererDraw.viewheight then
         begin
-          if (plheightsec <> -1) and (TRendererMain.viewz >= sectors[plheightsec].ceilingheight) then
+          if (plheightsec <> -1) and (TRendererMain.viewz >= TSetupBaseRoutines.sectors[plheightsec].ceilingheight) then
           begin
             for x := sx1 to sx2 do
               if (TRendererThings.clipbot[x] = -2) or (h < TRendererThings.clipbot[x]) then
@@ -3001,19 +3001,19 @@ var
   yl: integer;
   yh: integer;
 begin
-  if internalblockmapformat then
+  if TSetupBaseRoutines.internalblockmapformat then
   begin
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) + MAXMODELRADIUS - int64(bmaporgy));
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) - MAXMODELRADIUS - int64(bmaporgy));
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) + MAXMODELRADIUS - int64(bmaporgx));
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) - MAXMODELRADIUS - int64(bmaporgx));
+    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) + MAXMODELRADIUS - int64(TSetupBaseRoutines.bmaporgy));
+    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) - MAXMODELRADIUS - int64(TSetupBaseRoutines.bmaporgy));
+    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) + MAXMODELRADIUS - int64(TSetupBaseRoutines.bmaporgx));
+    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) - MAXMODELRADIUS - int64(TSetupBaseRoutines.bmaporgx));
   end
   else
   begin
-    yh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy + MAXMODELRADIUS - bmaporgy);
-    yl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy - MAXMODELRADIUS - bmaporgy);
-    xh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx + MAXMODELRADIUS - bmaporgx);
-    xl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx - MAXMODELRADIUS - bmaporgx);
+    yh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy + MAXMODELRADIUS - TSetupBaseRoutines.bmaporgy);
+    yl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy - MAXMODELRADIUS - TSetupBaseRoutines.bmaporgy);
+    xh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx + MAXMODELRADIUS - TSetupBaseRoutines.bmaporgx);
+    xl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx - MAXMODELRADIUS - TSetupBaseRoutines.bmaporgx);
   end;
 
   for y := yl to yh do

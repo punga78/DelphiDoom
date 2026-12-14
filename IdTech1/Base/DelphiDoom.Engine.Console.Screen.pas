@@ -424,9 +424,9 @@ begin
   FInitialized := True;
   FQueue.Enabled := True;
 
-  AddText(stdoutbuffer.Text);
+  AddText(TIoRoutines.stdoutbuffer.Text);
   FOutputConsole := Self;
-  outproc := WriteOutput;
+  TDelphiRoutines.outproc := WriteOutput;
 
   RegisterCommands;
 end;
@@ -586,7 +586,7 @@ var
   LChar: Char;
 begin
   if mirror_stdout then
-    fprintf(stdout, AText);
+    fprintf(TIoRoutines.stdout, AText);
 
   if not FInitialized then
     Exit;

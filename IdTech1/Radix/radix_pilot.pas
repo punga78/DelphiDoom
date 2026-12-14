@@ -43,11 +43,6 @@ uses
   p_mobj_h,
   radix_playerstate;
 
-var
-  // For how many tics each craft was stopped by a wall in this level (wallhits of the player_t of
-  // Rad-X): the debriefing takes them from the "proficient flying" mark
-  radixwallhits: array[0..3] of integer;
-
 type
   radixpilot_t = record  // stile-ok: S05, S06 historic record beside the class of the routines
     thinker: thinker_t;
@@ -66,6 +61,11 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic records of the unit
   TRadixPilotRoutines = class sealed
+  public
+    class var
+      // For how many tics each craft was stopped by a wall in this level (wallhits of the player_t of
+      // Rad-X): the debriefing takes them from the "proficient flying" mark
+      radixwallhits: array[0..3] of integer;
   strict private
     class procedure RX_PilotStartup(const APnum: integer; const AP: Pplayer_t); static;
     class procedure RX_PlayerBecomesCraft(const AP: Pplayer_t); static;
@@ -113,8 +113,13 @@ uses
 const
   STARTUPMESSAGETICS = 2;
 
-var
-  pilotlastmoves: array[0..MAXPLAYERS - 1] of pilotlastmove_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixPilotData = class sealed
+  public
+    class var
+      pilotlastmoves: array[0..MAXPLAYERS - 1] of pilotlastmove_t;
+  end;
 
 //==============================================================================
 //
@@ -128,7 +133,7 @@ class procedure TRadixPilotRoutines.RX_PilotStartup(const APnum: integer; const 
 var
   LLast: ^pilotlastmove_t;
 begin
-  LLast := @pilotlastmoves[APnum];
+  LLast := @TRadixPilotData.pilotlastmoves[APnum];
   // a saved game that is loaded has a new body too, later in the level
   if (LLast.mo <> AP.mo) and (TTickState.LevelTime <= STARTUPMESSAGETICS) then
     AP._message := ShortString(TRadixMessages.StartUp(TGameSession.GameEpisode, TGameSession.GameMap));
@@ -158,7 +163,7 @@ begin
     AP.ammo[LIndex] := 0;
   // for the tests at runtime: at the skills of a script no plasma bomb of E1M1 can be reached
   LIndex := M_CheckParm('-radixbombs');
-  if (LIndex > 0) and (LIndex < myargc - 1) then
+  if (LIndex > 0) and (LIndex < TArgvRoutines.myargc - 1) then
     RX_PlayerState(AP).plasmabombs := atoi(myargv[LIndex + 1]);
 end;
 
@@ -324,8 +329,8 @@ begin
   end;
 
   // a level that starts (a saved game puts its count back after this)
-  TDelphiRoutines.ZeroMemory(@radixwallhits, SizeOf(radixwallhits));
-  TDelphiRoutines.ZeroMemory(@pilotlastmoves, SizeOf(pilotlastmoves));
+  TDelphiRoutines.ZeroMemory(@TRadixPilotRoutines.radixwallhits, SizeOf(TRadixPilotRoutines.radixwallhits));
+  TDelphiRoutines.ZeroMemory(@TRadixPilotData.pilotlastmoves, SizeOf(TRadixPilotData.pilotlastmoves));
   TRadixPilotSoundRoutines.RX_PilotSoundsReset;
   TRadixPhysicsRoutines.RX_PhysicsReset;
 

@@ -45,7 +45,6 @@ const
   MAXARGS = 1024;
 
 var
-  myargc: integer;
   myargv: array[0..MAXARGS] of string;
 
 { Returns the position of the given parameter }
@@ -99,6 +98,9 @@ type
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TArgvRoutines = class sealed
+  public
+    class var
+      myargc: integer;
   private
 {$IFDEF DEBUG}
     class procedure SaveQueriedParameters; static;
@@ -267,14 +269,14 @@ begin
   argv_queried.Attach(commandline);
 
   // myargv/myargc: the copy that the older code reads
-  myargc := commandline.Count;
-  for LIndex := 0 to myargc - 1 do
+  TArgvRoutines.myargc := commandline.Count;
+  for LIndex := 0 to TArgvRoutines.myargc - 1 do
     myargv[LIndex] := commandline[LIndex];
-  for LIndex := myargc to MAXARGS do
+  for LIndex := TArgvRoutines.myargc to MAXARGS do
     myargv[LIndex] := '';
 
   LCommandText := fname(myargv[0]);
-  for LIndex := 1 to myargc - 1 do
+  for LIndex := 1 to TArgvRoutines.myargc - 1 do
     LCommandText := LCommandText + ' ' + myargv[LIndex];
   printf('%s'#13#10, [LCommandText]);
 end;

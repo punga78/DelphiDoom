@@ -129,8 +129,13 @@ uses
 // sound blocking lines cut off traversal.
 //
 
-var
-  soundtarget: Pmobj_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TEnemyData = class sealed
+  public
+    class var
+      soundtarget: Pmobj_t;
+  end;
 
 const
   diags: array[0..3] of dirtype_t = (
@@ -167,7 +172,7 @@ begin
 
   ASec.validcount := validcount;
   ASec.soundtraversed := ASoundblocks + 1;
-  ASec.soundtarget := soundtarget;
+  ASec.soundtarget := TEnemyData.soundtarget;
 
   for LI := 0 to ASec.linecount - 1 do
   begin
@@ -180,13 +185,13 @@ begin
 
     TMapUtilRoutines.P_LineOpening(LCheck, false);
 
-    if openrange <= 0 then
+    if TMapUtilRoutines.openrange <= 0 then
       continue; // closed door
 
-    if sides[LCheck.sidenum[0]].sector = ASec then
-      LOther := sides[LCheck.sidenum[1]].sector
+    if TSetupBaseRoutines.sides[LCheck.sidenum[0]].sector = ASec then
+      LOther := TSetupBaseRoutines.sides[LCheck.sidenum[1]].sector
     else
-      LOther := sides[LCheck.sidenum[0]].sector;
+      LOther := TSetupBaseRoutines.sides[LCheck.sidenum[0]].sector;
 
     if LCheck.flags and ML_SOUNDBLOCK <> 0 then
     begin
@@ -205,7 +210,7 @@ end;
 //==============================================================================
 class procedure TEnemyBaseRoutines.P_NoiseAlert(ATarget: Pmobj_t; AEmmiter: Pmobj_t);
 begin
-  soundtarget := ATarget;
+  TEnemyData.soundtarget := ATarget;
   inc(validcount);
   TEnemyLocalRoutines.P_RecursiveSound(Psubsector_t(AEmmiter.subsector).sector, 0);
 end;

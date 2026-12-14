@@ -76,7 +76,7 @@ begin
   else if AKey = SCRIPT_INVALID_ID then
     Result := nil
   else
-    Result := mobjlist.FindMobjFromKey(AKey);
+    Result := TMobjListState.mobjlist.FindMobjFromKey(AKey);
 end;
 
 end.

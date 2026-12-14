@@ -99,6 +99,9 @@ type
   /// </summary>
   TEasySlopeRoutinesLocal = class sealed
   public
+    class var
+      numslopeitems: integer;
+  public
     /// <summary>The point of the lines of the sector closest to the given point</summary>
     class function P_FindClosestSectorPoint(const ASecid: integer; const AMo: Pmobj_t): Pvertex_t; static;
     /// <summary>Height of the plane of an equation at a point</summary>
@@ -133,9 +136,6 @@ begin
   result := false;
 end;
 
-var
-  numslopeitems: integer = 0;
-
 //==============================================================================
 //
 // P_EasySlopeInit
@@ -143,7 +143,7 @@ var
 //==============================================================================
 class procedure TEasySlopeRoutines.P_EasySlopeInit;
 begin
-  numslopeitems := 0;
+  TEasySlopeRoutinesLocal.numslopeitems := 0;
 end;
 
 //==============================================================================
@@ -168,7 +168,7 @@ var
 
 begin
   result := nil;
-  LSec := @sectors[ASecid];
+  LSec := @TSetupBaseRoutines.sectors[ASecid];
   LMindist := MAXINT;
   for LI := 0 to LSec.linecount - 1 do
   begin
@@ -202,7 +202,7 @@ begin
     exit;
   end;
   if ASecid >= 0 then
-    LSec := @sectors[ASecid]
+    LSec := @TSetupBaseRoutines.sectors[ASecid]
   else
     LSec := PsubSector_t(AMo.subsector).sector;
   case AMo.spawnpoint._type of
@@ -233,10 +233,10 @@ var
   LVV: array[0..2] of Pvertex_t;
   LFa, LFb, LFc, LFd: float;
 begin
-  if numslopeitems < 3 then
+  if TEasySlopeRoutinesLocal.numslopeitems < 3 then
     exit;
 
-  LSlopeinfo := mallocz(numsectors * SizeOf(slopeitem_t));
+  LSlopeinfo := mallocz(TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
 
   LTh := TTickState.ThinkerCap.next;
   while LTh <> @TTickState.ThinkerCap do
@@ -266,7 +266,7 @@ begin
     LTh := LTh.next;
   end;
 
-  for LSecid := 0 to numsectors - 1 do
+  for LSecid := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     if LSlopeinfo[LSecid].numfloorcontrols = 3 then
     begin
@@ -279,14 +279,14 @@ begin
         LVV[2].x / FRACUNIT, LVV[2].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].floorcontrols[2]) / FRACUNIT,
         LFa, LFb, LFc, LFd
       );
-      sectors[LSecid].fa := LFa;
-      sectors[LSecid].fb := LFb;
-      sectors[LSecid].fic := 1 / LFc;
-      sectors[LSecid].fd := LFd;
-      sectors[LSecid].renderflags := sectors[LSecid].renderflags or SRF_SLOPEFLOOR;
-      TSlopeRoutines.P_SlopesAlignPlane(@sectors[LSecid], nil, SRF_SLOPEFLOOR, false);
-      sectors[LSecid].slopeline := sectors[LSecid].lines[0];
-      sectors[LSecid].slopeline.renderflags := sectors[LSecid].slopeline.renderflags or LRF_SLOPED;
+      TSetupBaseRoutines.sectors[LSecid].fa := LFa;
+      TSetupBaseRoutines.sectors[LSecid].fb := LFb;
+      TSetupBaseRoutines.sectors[LSecid].fic := 1 / LFc;
+      TSetupBaseRoutines.sectors[LSecid].fd := LFd;
+      TSetupBaseRoutines.sectors[LSecid].renderflags := TSetupBaseRoutines.sectors[LSecid].renderflags or SRF_SLOPEFLOOR;
+      TSlopeRoutines.P_SlopesAlignPlane(@TSetupBaseRoutines.sectors[LSecid], nil, SRF_SLOPEFLOOR, false);
+      TSetupBaseRoutines.sectors[LSecid].slopeline := TSetupBaseRoutines.sectors[LSecid].lines[0];
+      TSetupBaseRoutines.sectors[LSecid].slopeline.renderflags := TSetupBaseRoutines.sectors[LSecid].slopeline.renderflags or LRF_SLOPED;
     end;
     if LSlopeinfo[LSecid].numceilingcontrols = 3 then
     begin
@@ -299,18 +299,18 @@ begin
         LVV[2].x / FRACUNIT, LVV[2].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].ceilingcontrols[2]) / FRACUNIT,
         LFa, LFb, LFc, LFd
       );
-      sectors[LSecid].ca := LFa;
-      sectors[LSecid].cb := LFb;
-      sectors[LSecid].cic := 1 / LFc;
-      sectors[LSecid].cd := LFd;
-      sectors[LSecid].renderflags := sectors[LSecid].renderflags or SRF_SLOPECEILING;
-      TSlopeRoutines.P_SlopesAlignPlane(@sectors[LSecid], nil, SRF_SLOPECEILING, false);
-      sectors[LSecid].slopeline := sectors[LSecid].lines[0];
-      sectors[LSecid].slopeline.renderflags := sectors[LSecid].slopeline.renderflags or LRF_SLOPED;
+      TSetupBaseRoutines.sectors[LSecid].ca := LFa;
+      TSetupBaseRoutines.sectors[LSecid].cb := LFb;
+      TSetupBaseRoutines.sectors[LSecid].cic := 1 / LFc;
+      TSetupBaseRoutines.sectors[LSecid].cd := LFd;
+      TSetupBaseRoutines.sectors[LSecid].renderflags := TSetupBaseRoutines.sectors[LSecid].renderflags or SRF_SLOPECEILING;
+      TSlopeRoutines.P_SlopesAlignPlane(@TSetupBaseRoutines.sectors[LSecid], nil, SRF_SLOPECEILING, false);
+      TSetupBaseRoutines.sectors[LSecid].slopeline := TSetupBaseRoutines.sectors[LSecid].lines[0];
+      TSetupBaseRoutines.sectors[LSecid].slopeline.renderflags := TSetupBaseRoutines.sectors[LSecid].slopeline.renderflags or LRF_SLOPED;
     end;
   end;
 
-  memfree(pointer(LSlopeinfo), numsectors * SizeOf(slopeitem_t));
+  memfree(pointer(LSlopeinfo), TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
 end;
 
 //==============================================================================
@@ -322,11 +322,11 @@ class function TEasySlopeRoutinesLocal.P_FindSectorFromVertex3(AV: Pvertex_t; va
 var
   LI, LJ: integer;
 begin
-  for LI := AStart + 1 to numsectors - 1 do
-    if sectors[LI].linecount = 3 then
+  for LI := AStart + 1 to TSetupBaseRoutines.numsectors - 1 do
+    if TSetupBaseRoutines.sectors[LI].linecount = 3 then
     begin
-      for LJ := 0 to sectors[LI].linecount - 1 do
-        if (sectors[LI].lines[LJ].v1 = AV) or (sectors[LI].lines[LJ].v2 = AV) then
+      for LJ := 0 to TSetupBaseRoutines.sectors[LI].linecount - 1 do
+        if (TSetupBaseRoutines.sectors[LI].lines[LJ].v1 = AV) or (TSetupBaseRoutines.sectors[LI].lines[LJ].v2 = AV) then
         begin
           result := LI;
           AStart := result;
@@ -440,10 +440,10 @@ var
   LFa, LFb, LFc, LFd: float;
   LI: integer;
 begin
-  if numslopeitems <= 0 then
+  if TEasySlopeRoutinesLocal.numslopeitems <= 0 then
     exit;
 
-  LSlopeinfo := mallocz(numsectors * SizeOf(slopeitem_t));
+  LSlopeinfo := mallocz(TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
 
   LTh := TTickState.ThinkerCap.next;
   while LTh <> @TTickState.ThinkerCap do
@@ -481,67 +481,67 @@ begin
     LTh := LTh.next;
   end;
 
-  for LSecid := 0 to numsectors - 1 do
+  for LSecid := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     if LSlopeinfo[LSecid].numfloorcontrols > 0 then
     begin
-      P_FillControlVertexesFloor(@sectors[LSecid], @LSlopeinfo[LSecid]);
+      P_FillControlVertexesFloor(@TSetupBaseRoutines.sectors[LSecid], @LSlopeinfo[LSecid]);
       if LSlopeinfo[LSecid].numfloorcontrols = 3 then
       begin
         LVV[0] := LSlopeinfo[LSecid].floorvertexes[0];
         LVV[1] := LSlopeinfo[LSecid].floorvertexes[1];
         LVV[2] := LSlopeinfo[LSecid].floorvertexes[2];
         TSlopeRoutines.calc_slope_plane(
-          LVV[0].x / FRACUNIT, LVV[0].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].floorcontrols[0], sectors[LSecid].floorheight) / FRACUNIT,
-          LVV[1].x / FRACUNIT, LVV[1].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].floorcontrols[1], sectors[LSecid].floorheight) / FRACUNIT,
-          LVV[2].x / FRACUNIT, LVV[2].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].floorcontrols[2], sectors[LSecid].floorheight) / FRACUNIT,
+          LVV[0].x / FRACUNIT, LVV[0].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].floorcontrols[0], TSetupBaseRoutines.sectors[LSecid].floorheight) / FRACUNIT,
+          LVV[1].x / FRACUNIT, LVV[1].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].floorcontrols[1], TSetupBaseRoutines.sectors[LSecid].floorheight) / FRACUNIT,
+          LVV[2].x / FRACUNIT, LVV[2].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].floorcontrols[2], TSetupBaseRoutines.sectors[LSecid].floorheight) / FRACUNIT,
           LFa, LFb, LFc, LFd
         );
-        sectors[LSecid].fa := LFa;
-        sectors[LSecid].fb := LFb;
-        sectors[LSecid].fic := 1 / LFc;
-        sectors[LSecid].fd := LFd;
-        sectors[LSecid].renderflags := sectors[LSecid].renderflags or SRF_SLOPEFLOOR;
-        TSlopeRoutines.P_SlopesAlignPlane(@sectors[LSecid], nil, SRF_SLOPEFLOOR, false);
-        sectors[LSecid].slopeline := sectors[LSecid].lines[0];
-        sectors[LSecid].slopeline.renderflags := sectors[LSecid].slopeline.renderflags or LRF_SLOPED;
-        for LI := 0 to sectors[LSecid].linecount - 1 do
-          if Assigned(sectors[LSecid].lines[LI].frontsector) then
-            if Assigned(sectors[LSecid].lines[LI].backsector) then
-              sectors[LSecid].lines[LI].flags := sectors[LSecid].lines[LI].flags or ML_NOCLIP;
+        TSetupBaseRoutines.sectors[LSecid].fa := LFa;
+        TSetupBaseRoutines.sectors[LSecid].fb := LFb;
+        TSetupBaseRoutines.sectors[LSecid].fic := 1 / LFc;
+        TSetupBaseRoutines.sectors[LSecid].fd := LFd;
+        TSetupBaseRoutines.sectors[LSecid].renderflags := TSetupBaseRoutines.sectors[LSecid].renderflags or SRF_SLOPEFLOOR;
+        TSlopeRoutines.P_SlopesAlignPlane(@TSetupBaseRoutines.sectors[LSecid], nil, SRF_SLOPEFLOOR, false);
+        TSetupBaseRoutines.sectors[LSecid].slopeline := TSetupBaseRoutines.sectors[LSecid].lines[0];
+        TSetupBaseRoutines.sectors[LSecid].slopeline.renderflags := TSetupBaseRoutines.sectors[LSecid].slopeline.renderflags or LRF_SLOPED;
+        for LI := 0 to TSetupBaseRoutines.sectors[LSecid].linecount - 1 do
+          if Assigned(TSetupBaseRoutines.sectors[LSecid].lines[LI].frontsector) then
+            if Assigned(TSetupBaseRoutines.sectors[LSecid].lines[LI].backsector) then
+              TSetupBaseRoutines.sectors[LSecid].lines[LI].flags := TSetupBaseRoutines.sectors[LSecid].lines[LI].flags or ML_NOCLIP;
       end;
     end;
     if LSlopeinfo[LSecid].numceilingcontrols > 0 then
     begin
-      P_FillControlVertexesCeiling(@sectors[LSecid], @LSlopeinfo[LSecid]);
+      P_FillControlVertexesCeiling(@TSetupBaseRoutines.sectors[LSecid], @LSlopeinfo[LSecid]);
       if LSlopeinfo[LSecid].numceilingcontrols = 3 then
       begin
         LVV[0] := LSlopeinfo[LSecid].ceilingvertexes[0];
         LVV[1] := LSlopeinfo[LSecid].ceilingvertexes[1];
         LVV[2] := LSlopeinfo[LSecid].ceilingvertexes[2];
         TSlopeRoutines.calc_slope_plane(
-          LVV[0].x / FRACUNIT, LVV[0].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].ceilingcontrols[0], sectors[LSecid].ceilingheight) / FRACUNIT,
-          LVV[1].x / FRACUNIT, LVV[1].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].ceilingcontrols[1], sectors[LSecid].ceilingheight) / FRACUNIT,
-          LVV[2].x / FRACUNIT, LVV[2].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].ceilingcontrols[2], sectors[LSecid].ceilingheight) / FRACUNIT,
+          LVV[0].x / FRACUNIT, LVV[0].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].ceilingcontrols[0], TSetupBaseRoutines.sectors[LSecid].ceilingheight) / FRACUNIT,
+          LVV[1].x / FRACUNIT, LVV[1].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].ceilingcontrols[1], TSetupBaseRoutines.sectors[LSecid].ceilingheight) / FRACUNIT,
+          LVV[2].x / FRACUNIT, LVV[2].y / FRACUNIT, calcz(LSecid, LSlopeinfo[LSecid].ceilingcontrols[2], TSetupBaseRoutines.sectors[LSecid].ceilingheight) / FRACUNIT,
           LFa, LFb, LFc, LFd
         );
-        sectors[LSecid].ca := LFa;
-        sectors[LSecid].cb := LFb;
-        sectors[LSecid].cic := 1 / LFc;
-        sectors[LSecid].cd := LFd;
-        sectors[LSecid].renderflags := sectors[LSecid].renderflags or SRF_SLOPECEILING;
-        TSlopeRoutines.P_SlopesAlignPlane(@sectors[LSecid], nil, SRF_SLOPECEILING, false);
-        sectors[LSecid].slopeline := sectors[LSecid].lines[0];
-        sectors[LSecid].slopeline.renderflags := sectors[LSecid].slopeline.renderflags or LRF_SLOPED;
-        for LI := 0 to sectors[LSecid].linecount - 1 do
-          if Assigned(sectors[LSecid].lines[LI].frontsector) then
-            if Assigned(sectors[LSecid].lines[LI].backsector) then
-              sectors[LSecid].lines[LI].flags := sectors[LSecid].lines[LI].flags or ML_NOCLIP;
+        TSetupBaseRoutines.sectors[LSecid].ca := LFa;
+        TSetupBaseRoutines.sectors[LSecid].cb := LFb;
+        TSetupBaseRoutines.sectors[LSecid].cic := 1 / LFc;
+        TSetupBaseRoutines.sectors[LSecid].cd := LFd;
+        TSetupBaseRoutines.sectors[LSecid].renderflags := TSetupBaseRoutines.sectors[LSecid].renderflags or SRF_SLOPECEILING;
+        TSlopeRoutines.P_SlopesAlignPlane(@TSetupBaseRoutines.sectors[LSecid], nil, SRF_SLOPECEILING, false);
+        TSetupBaseRoutines.sectors[LSecid].slopeline := TSetupBaseRoutines.sectors[LSecid].lines[0];
+        TSetupBaseRoutines.sectors[LSecid].slopeline.renderflags := TSetupBaseRoutines.sectors[LSecid].slopeline.renderflags or LRF_SLOPED;
+        for LI := 0 to TSetupBaseRoutines.sectors[LSecid].linecount - 1 do
+          if Assigned(TSetupBaseRoutines.sectors[LSecid].lines[LI].frontsector) then
+            if Assigned(TSetupBaseRoutines.sectors[LSecid].lines[LI].backsector) then
+              TSetupBaseRoutines.sectors[LSecid].lines[LI].flags := TSetupBaseRoutines.sectors[LSecid].lines[LI].flags or ML_NOCLIP;
       end;
     end;
   end;
 
-  memfree(pointer(LSlopeinfo), numsectors * SizeOf(slopeitem_t));
+  memfree(pointer(LSlopeinfo), TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
 end;
 
 //==============================================================================
@@ -564,7 +564,7 @@ class function TEasySlopeRoutines.P_SpawnEasySlopeThing(AMthing: Pmapthing_t): P
 begin
   result := TMobjBaseRoutines.P_SpawnMapThing(AMthing, nil);
   if Assigned(result) then
-    inc(numslopeitems);
+    inc(TEasySlopeRoutinesLocal.numslopeitems);
 end;
 
 end.

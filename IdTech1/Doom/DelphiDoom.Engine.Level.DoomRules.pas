@@ -185,19 +185,19 @@ end;
 
 procedure TDoomLevelRules.ClearLevelData;
 begin
-  po_NumPolyobjs := 0;
-  PolyBlockMap := nil;
+  TPolyobjRoutines.po_NumPolyobjs := 0;
+  TPolyobjRoutines.PolyBlockMap := nil;
 
-  numvanillasegs := 0;
-  vanillasegs := nil;
+  TSetupBaseRoutines.numvanillasegs := 0;
+  TSetupBaseRoutines.vanillasegs := nil;
 
-  numvanillasubsectors := 0;
-  vanillasubsectors := nil;
+  TSetupBaseRoutines.numvanillasubsectors := 0;
+  TSetupBaseRoutines.vanillasubsectors := nil;
 
-  numvanillanodes := 0;
-  vanillanodes := nil;
+  TSetupBaseRoutines.numvanillanodes := 0;
+  TSetupBaseRoutines.vanillanodes := nil;
 
-  hasvanillanodes := False;
+  TSetupBaseRoutines.hasvanillanodes := False;
 end;
 
 procedure TDoomLevelRules.AfterBlockmap;
@@ -205,15 +205,15 @@ var
   LCount: Integer;
 begin
   Trace('P_InitVanillaBlockLinks');
-  LCount := SizeOf(Pmobj_t) * bmapwidth * bmapheight;
-  vanillablocklinks := Z_Malloc(LCount, PU_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(vanillablocklinks, LCount);
+  LCount := SizeOf(Pmobj_t) * TSetupBaseRoutines.bmapwidth * TSetupBaseRoutines.bmapheight;
+  TSetupBaseRoutines.vanillablocklinks := Z_Malloc(LCount, PU_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.vanillablocklinks, LCount);
 end;
 
 procedure TDoomLevelRules.AfterNodes(AMapLump: Integer);
 begin
-  if TGameSession.PreparingDemoPlayback and (G_PlayingEngineVersion < VERSION110) and (numlines < 32768) and
-     (numsides < 32768) and not hasudmfdata then
+  if TGameSession.PreparingDemoPlayback and (G_PlayingEngineVersion < VERSION110) and (TSetupBaseRoutines.numlines < 32768) and
+     (TSetupBaseRoutines.numsides < 32768) and not TUdmfState.hasudmfdata then
     FVanillaNodes.Load(AMapLump);
 end;
 
@@ -309,11 +309,11 @@ var
   LVanillaSeg: Pvanillaseg_t;
 begin
   // look up sector number for each subsector - vanilla nodes
-  if hasvanillanodes then
-    for LIndex := 0 to numvanillasubsectors - 1 do
+  if TSetupBaseRoutines.hasvanillanodes then
+    for LIndex := 0 to TSetupBaseRoutines.numvanillasubsectors - 1 do
     begin
-      LVanillaSeg := @vanillasegs[vanillasubsectors[LIndex].firstline];
-      vanillasubsectors[LIndex].sector := LVanillaSeg.sidedef.sector;
+      LVanillaSeg := @TSetupBaseRoutines.vanillasegs[TSetupBaseRoutines.vanillasubsectors[LIndex].firstline];
+      TSetupBaseRoutines.vanillasubsectors[LIndex].sector := LVanillaSeg.sidedef.sector;
     end;
 end;
 
@@ -325,7 +325,7 @@ end;
 function TDoomLevelRules.UsesInternalBlockCoordinates: Boolean;
 begin
   // a blockmap read from the lump keeps the 32 bit arithmetic of the old engine
-  Result := internalblockmapformat;
+  Result := TSetupBaseRoutines.internalblockmapformat;
 end;
 
 procedure TDoomLevelRules.AfterGroupLines;

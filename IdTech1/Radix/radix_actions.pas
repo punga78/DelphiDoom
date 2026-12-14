@@ -176,7 +176,7 @@ const
 //==============================================================================
 class function TRadixActionsRoutines.RA_ValidSector(const ASecid: integer): boolean;
 begin
-  result := (ASecid >= 0) and (ASecid < numsectors);
+  result := (ASecid >= 0) and (ASecid < TSetupBaseRoutines.numsectors);
 end;
 
 //==============================================================================
@@ -195,11 +195,11 @@ begin
   result := TRadixWallsRoutines.RX_ValidLine(ALineid);
   if not result then
     exit;
-  LLi := @lines[ALineid];
+  LLi := @TSetupBaseRoutines.lines[ALineid];
   if LLi.sidenum[0] >= 0 then
-    AS1 := @sides[LLi.sidenum[0]];
+    AS1 := @TSetupBaseRoutines.sides[LLi.sidenum[0]];
   if LLi.sidenum[1] >= 0 then
-    AS2 := @sides[LLi.sidenum[1]];
+    AS2 := @TSetupBaseRoutines.sides[LLi.sidenum[1]];
 end;
 
 //==============================================================================
@@ -452,7 +452,7 @@ begin
 
   if not RA_ValidSector(LParms.surface) then
     exit;
-  LSec := @sectors[LParms.surface];
+  LSec := @TSetupBaseRoutines.sectors[LParms.surface];
 
   if LParms.direction = 1 then // Up
   begin
@@ -613,9 +613,9 @@ begin
     exit;
 
   if LParms.do_floor = 257 then  // floor texture
-    sectors[LParms.element_number].floorpic := LTexid
+    TSetupBaseRoutines.sectors[LParms.element_number].floorpic := LTexid
   else
-    sectors[LParms.element_number].ceilingpic := LTexid;
+    TSetupBaseRoutines.sectors[LParms.element_number].ceilingpic := LTexid;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -781,13 +781,13 @@ begin
 
   if LParms.do_floor = 257 then  // floor texture
   begin
-    LParms.new_switch_bitmap := sectors[LParms.element_number].floorpic;
-    sectors[LParms.element_number].floorpic := LTexid;
+    LParms.new_switch_bitmap := TSetupBaseRoutines.sectors[LParms.element_number].floorpic;
+    TSetupBaseRoutines.sectors[LParms.element_number].floorpic := LTexid;
   end
   else
   begin
-    LParms.new_switch_bitmap := sectors[LParms.element_number].ceilingpic;
-    sectors[LParms.element_number].ceilingpic := LTexid;
+    LParms.new_switch_bitmap := TSetupBaseRoutines.sectors[LParms.element_number].ceilingpic;
+    TSetupBaseRoutines.sectors[LParms.element_number].ceilingpic := LTexid;
   end;
 end;
 
@@ -1041,7 +1041,7 @@ begin
     exit;
   end;
 
-  LP := @TGameSession.Players[radixplayer];
+  LP := @TGameSession.Players[TRadixLogicRoutines.radixplayer];
   if not Assigned(LP.mo) then
     exit;
 
@@ -1132,8 +1132,8 @@ begin
 
   AAction.suspend := 1;
 
-  LPlayer := @TGameSession.Players[radixplayer];
-  LLp := @radixlevelplayers[radixplayer];
+  LPlayer := @TGameSession.Players[TRadixLogicRoutines.radixplayer];
+  LLp := @TRadixLogicRoutines.radixlevelplayers[TRadixLogicRoutines.radixplayer];
   if not Assigned(LPlayer.mo) then
     exit;
 
@@ -1239,7 +1239,7 @@ begin
     AAction.suspend := 1;
     exit;
   end;
-  LSec := @sectors[LParms.surface];
+  LSec := @TSetupBaseRoutines.sectors[LParms.surface];
 
   if not LParms.sound_initialized then
   begin
@@ -1476,7 +1476,7 @@ begin
   if not LParms.initialized then
   begin
     LParms.tics := TRadixLogicRoutines.RX_SoundDuration(TRadixMessages.SOUND_END_OF_LEVEL) + 1;
-    LMo := TGameSession.Players[radixplayer].mo;
+    LMo := TGameSession.Players[TRadixLogicRoutines.radixplayer].mo;
     if Assigned(LMo) then
       RA_Sound(LMo.x, LMo.y, TRadixMessages.SOUND_END_OF_LEVEL);
     LParms.initialized := true;
@@ -1597,7 +1597,7 @@ var
 begin
   LParms := radixdeactivatetrigger_p(@AAction.params);
 
-  radixlogic.DeactivateTrigger(LParms.trigger);
+  TRadixLogicRoutines.radixlogic.DeactivateTrigger(LParms.trigger);
 
   AAction.suspend := 1;  // JVAL: 202003 - Disable action
 end;
@@ -1621,7 +1621,7 @@ var
 begin
   LParms := radixactivatetrigger_p(@AAction.params);
 
-  radixlogic.ActivateTrigger(LParms.trigger);
+  TRadixLogicRoutines.radixlogic.ActivateTrigger(LParms.trigger);
 
   AAction.suspend := 1;  // JVAL: 202003 - Disable action
 end;
@@ -1771,13 +1771,13 @@ begin
   if not TRadixWallsRoutines.RX_ValidLine(LParms.wall_number) then
     exit;
 
-  LLi := @lines[LParms.wall_number];
+  LLi := @TSetupBaseRoutines.lines[LParms.wall_number];
   if (Assigned(LLi.backsector)) or (not Assigned(LLi.frontsector)) or (LLi.sidenum[0] < 0) then
     exit;
 
   if TRadixWallsRoutines.RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
   begin
-    RA_SwapDeadWallTexture(sides[LLi.sidenum[0]].midtexture);
+    RA_SwapDeadWallTexture(TSetupBaseRoutines.sides[LLi.sidenum[0]].midtexture);
     AAction.suspend := 1;
     exit;
   end;
@@ -1832,14 +1832,14 @@ begin
   if not TRadixWallsRoutines.RX_ValidLine(LParms.wall_number) then
     exit;
 
-  LLi := @lines[LParms.wall_number];
+  LLi := @TSetupBaseRoutines.lines[LParms.wall_number];
   if (not Assigned(LLi.backsector)) or (not Assigned(LLi.frontsector)) or (LLi.sidenum[0] < 0) or (LLi.sidenum[1] < 0) then
     exit;
 
   if TRadixWallsRoutines.RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
   begin
-    RA_SwapDeadWallTexture(sides[LLi.sidenum[0]].bottomtexture);
-    RA_SwapDeadWallTexture(sides[LLi.sidenum[1]].bottomtexture);
+    RA_SwapDeadWallTexture(TSetupBaseRoutines.sides[LLi.sidenum[0]].bottomtexture);
+    RA_SwapDeadWallTexture(TSetupBaseRoutines.sides[LLi.sidenum[1]].bottomtexture);
     AAction.suspend := 1;
     exit;
   end;
@@ -1889,14 +1889,14 @@ begin
   if not TRadixWallsRoutines.RX_ValidLine(LParms.wall_number) then
     exit;
 
-  LLi := @lines[LParms.wall_number];
+  LLi := @TSetupBaseRoutines.lines[LParms.wall_number];
   if (not Assigned(LLi.backsector)) or (not Assigned(LLi.frontsector)) or (LLi.sidenum[0] < 0) or (LLi.sidenum[1] < 0) then
     exit;
 
   if TRadixWallsRoutines.RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
   begin
-    RA_SwapDeadWallTexture(sides[LLi.sidenum[0]].toptexture);
-    RA_SwapDeadWallTexture(sides[LLi.sidenum[1]].toptexture);
+    RA_SwapDeadWallTexture(TSetupBaseRoutines.sides[LLi.sidenum[0]].toptexture);
+    RA_SwapDeadWallTexture(TSetupBaseRoutines.sides[LLi.sidenum[1]].toptexture);
     AAction.suspend := 1;
     exit;
   end;
@@ -1948,7 +1948,7 @@ var
 begin
   LParms := radixscannerjam_p(@AAction.params);
 
-  RX_PlayerState(@TGameSession.Players[radixplayer]).scannerjam := LParms.on_off = 1;
+  RX_PlayerState(@TGameSession.Players[TRadixLogicRoutines.radixplayer]).scannerjam := LParms.on_off = 1;
 end;
 
 //==============================================================================
@@ -1969,8 +1969,8 @@ begin
   if LSnd >= 0 then
   begin
     LName := TRadixLogicRoutines.RX_SoundName(LSnd);
-    if (LName <> '') and (Assigned(TGameSession.Players[radixplayer].mo)) then
-      TSoundRoutines.S_StartSound(TRadixPilotSoundRoutines.RX_PilotMessageOrigin(radixplayer, @TGameSession.Players[radixplayer]), LName);
+    if (LName <> '') and (Assigned(TGameSession.Players[TRadixLogicRoutines.radixplayer].mo)) then
+      TSoundRoutines.S_StartSound(TRadixPilotSoundRoutines.RX_PilotMessageOrigin(TRadixLogicRoutines.radixplayer, @TGameSession.Players[TRadixLogicRoutines.radixplayer]), LName);
   end;
   ANextsoundtime := TTickState.LevelTime + TRadixLogicRoutines.RX_SoundDuration(LSnd) + 1;
 end;
@@ -2007,7 +2007,7 @@ begin
 
   if TRadixMessages.IsMessage(LParms.message_id) then
     if not TRadixMessages.Get(LParms.message_id).AutoDisable or (LParms.playcount = 0) then  // Avoid repeating some messages
-      if TRadixLogicRoutines.RX_PlayerMessage(@TGameSession.Players[radixplayer], LParms.message_id) then
+      if TRadixLogicRoutines.RX_PlayerMessage(@TGameSession.Players[TRadixLogicRoutines.radixplayer], LParms.message_id) then
       begin
         inc(LParms.playcount);
         RA_MessageSound(LParms.message_id, LParms.nextsoundtime);
@@ -2189,8 +2189,8 @@ begin
     LParms.initialized := true;
   end;
 
-  radixlevelplayers[radixplayer].secondaryobjective := true;
-  if TRadixLogicRoutines.RX_PlayerMessage(@TGameSession.Players[radixplayer], TRadixMessages.SECONDARY_OBJECTIVE_COMPLETED) then
+  TRadixLogicRoutines.radixlevelplayers[TRadixLogicRoutines.radixplayer].secondaryobjective := true;
+  if TRadixLogicRoutines.RX_PlayerMessage(@TGameSession.Players[TRadixLogicRoutines.radixplayer], TRadixMessages.SECONDARY_OBJECTIVE_COMPLETED) then
     RA_MessageSound(TRadixMessages.SECONDARY_OBJECTIVE_COMPLETED, LParms.nextsoundtime);
 
   AAction.suspend := 1; // Disable action;
@@ -2368,8 +2368,8 @@ var
 begin
   LParms := radixkillratio_p(@AAction.params);
 
-  LRuntrigger := TRadixActionRules.KillRatioReached(totalradixkills, TTickRoutines.P_World.Totals.Kills,
-    TGameSession.Players[radixplayer].killcount, LParms.percentage);
+  LRuntrigger := TRadixActionRules.KillRatioReached(TRadixLogicRoutines.totalradixkills, TTickRoutines.P_World.Totals.Kills,
+    TGameSession.Players[TRadixLogicRoutines.radixplayer].killcount, LParms.percentage);
 
   if not LRuntrigger and (TTickState.LevelTime and 31 = 0) then
   begin
@@ -2387,7 +2387,7 @@ begin
       end;
       LThink := LThink.next;
     end;
-    LRuntrigger := TRadixActionRules.KillRatioReachedByLiving(totalradixkills, LLiving, TTickRoutines.P_World.Totals.Kills,
+    LRuntrigger := TRadixActionRules.KillRatioReachedByLiving(TRadixLogicRoutines.totalradixkills, LLiving, TTickRoutines.P_World.Totals.Kills,
       LParms.percentage);
   end;
 
@@ -2639,9 +2639,9 @@ begin
   begin
     LSecid := LParms.the_sectors[LIndex];
     if RA_ValidSector(LSecid) then
-      if sectors[LSecid].special and SECRET_MASK = 0 then
+      if TSetupBaseRoutines.sectors[LSecid].special and SECRET_MASK = 0 then
       begin
-        sectors[LSecid].special := sectors[LSecid].special or SECRET_MASK; // JVAL: 20200311 -> Use BOOM generalized type
+        TSetupBaseRoutines.sectors[LSecid].special := TSetupBaseRoutines.sectors[LSecid].special or SECRET_MASK; // JVAL: 20200311 -> Use BOOM generalized type
         TTickRoutines.P_World.Totals.CountSecret;
       end;
   end;
@@ -2740,7 +2740,7 @@ begin
   if not RA_ValidSector(LParms.sector) then
     exit;
 
-  LSec := @sectors[LParms.sector];
+  LSec := @TSetupBaseRoutines.sectors[LParms.sector];
   LSec.floor_xoffs := LSec.floor_xoffs + LParms.x_offs * FRACUNIT;
   LSec.floor_yoffs := LSec.floor_yoffs + LParms.y_offs * FRACUNIT;
 end;

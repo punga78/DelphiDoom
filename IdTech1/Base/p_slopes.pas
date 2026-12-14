@@ -225,10 +225,10 @@ class function TSlopeLocalRoutines.zvertex(const v: Pvertex_t; const A: Pzvertex
 var
   id: integer;
 begin
-  id := TDelphiRoutines.pDiff(v, vertexes, SizeOf(vertex_t));
+  id := TDelphiRoutines.pDiff(v, TSetupBaseRoutines.vertexes, SizeOf(vertex_t));
   if id < 0 then
     result := nil
-  else if id >= numvertexes then
+  else if id >= TSetupBaseRoutines.numvertexes then
     result := nil
   else
     result := @A[id];
@@ -282,7 +282,7 @@ begin
       sid := TSpecBaseRoutines.P_FindSectorFromLineTag2(line, start);
       if sid < 0 then
         exit;
-      refsec := @sectors[sid];
+      refsec := @TSetupBaseRoutines.sectors[sid];
     end
     else if line.flags and ML_TWOSIDED <> 0 then
     begin
@@ -396,22 +396,22 @@ begin
     end;
   end;
 
-  zvertexes := mallocz(numvertexes * SizeOf(zvertex_t));
+  zvertexes := mallocz(TSetupBaseRoutines.numvertexes * SizeOf(zvertex_t));
 
-  for i := numsubsectors - 1 downto 0 do
-    if subsectors[i].sector = sec then
-      for j := subsectors[i].firstline + subsectors[i].numlines - 1 downto subsectors[i].firstline do
+  for i := TSetupBaseRoutines.numsubsectors - 1 downto 0 do
+    if TSetupBaseRoutines.subsectors[i].sector = sec then
+      for j := TSetupBaseRoutines.subsectors[i].firstline + TSetupBaseRoutines.subsectors[i].numlines - 1 downto TSetupBaseRoutines.subsectors[i].firstline do
       begin
         if flag = SRF_SLOPEFLOOR then
-          TSlopeLocalRoutines.zvertex(segs[j].v1, zvertexes).zf := TSlopeLocalRoutines.ZatPointFloor(sec, segs[j].v1.x, segs[j].v1.y)
+          TSlopeLocalRoutines.zvertex(TSetupBaseRoutines.segs[j].v1, zvertexes).zf := TSlopeLocalRoutines.ZatPointFloor(sec, TSetupBaseRoutines.segs[j].v1.x, TSetupBaseRoutines.segs[j].v1.y)
         else
-          TSlopeLocalRoutines.zvertex(segs[j].v1, zvertexes).zc := TSlopeLocalRoutines.ZatPointCeiling(sec, segs[j].v1.x, segs[j].v1.y);
+          TSlopeLocalRoutines.zvertex(TSetupBaseRoutines.segs[j].v1, zvertexes).zc := TSlopeLocalRoutines.ZatPointCeiling(sec, TSetupBaseRoutines.segs[j].v1.x, TSetupBaseRoutines.segs[j].v1.y);
       end;
 
   for i := sec.linecount - 1 downto 0 do
   begin
     refline := sec.lines[i];
-    sd := @sides[refline.sidenum[0]];
+    sd := @TSetupBaseRoutines.sides[refline.sidenum[0]];
     if sd.sector = sec then
       side := 0
     else
@@ -518,52 +518,52 @@ class procedure TSlopeRoutines.P_SlopesSetup;
 var
   i: integer;
 begin
-  for i := 0 to numlines - 1 do
+  for i := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
 {$IFDEF HEXEN}
-    if lines[i].special = 252 then
+    if TSetupBaseRoutines.lines[i].special = 252 then
     begin
-      if lines[i].arg2 <> 0 then
+      if TSetupBaseRoutines.lines[i].arg2 <> 0 then
       begin
-        if lines[i].arg4 <> 0 then
-          P_SlopesAlignPlane(lines[i].frontsector, @lines[i], SRF_SLOPEFLOOR);
-        if lines[i].arg5 <> 0 then
-          P_SlopesAlignPlane(lines[i].frontsector, @lines[i], SRF_SLOPECEILING);
+        if TSetupBaseRoutines.lines[i].arg4 <> 0 then
+          P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].frontsector, @TSetupBaseRoutines.lines[i], SRF_SLOPEFLOOR);
+        if TSetupBaseRoutines.lines[i].arg5 <> 0 then
+          P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].frontsector, @TSetupBaseRoutines.lines[i], SRF_SLOPECEILING);
       end;
-      if lines[i].arg3 <> 0 then
+      if TSetupBaseRoutines.lines[i].arg3 <> 0 then
       begin
-        if lines[i].arg4 <> 0 then
-          P_SlopesAlignPlane(lines[i].backsector, @lines[i], SRF_SLOPEFLOOR);
-        if lines[i].arg5 <> 0 then
-          P_SlopesAlignPlane(lines[i].backsector, @lines[i], SRF_SLOPECEILING);
+        if TSetupBaseRoutines.lines[i].arg4 <> 0 then
+          P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].backsector, @TSetupBaseRoutines.lines[i], SRF_SLOPEFLOOR);
+        if TSetupBaseRoutines.lines[i].arg5 <> 0 then
+          P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].backsector, @TSetupBaseRoutines.lines[i], SRF_SLOPECEILING);
       end;
     end;
 {$ELSE}
-    case lines[i].special of
+    case TSetupBaseRoutines.lines[i].special of
     // JVAL: Use same specials as Eternity Engine
       386:  // The floor of the front sector is sloped to reach the height of
             // the back sector floor.
-        P_SlopesAlignPlane(lines[i].frontsector, @lines[i], SRF_SLOPEFLOOR);
+        P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].frontsector, @TSetupBaseRoutines.lines[i], SRF_SLOPEFLOOR);
       387:  // The ceiling of the front sector is sloped to reach the height of
             // the back sector ceiling.
-        P_SlopesAlignPlane(lines[i].frontsector, @lines[i], SRF_SLOPECEILING);
+        P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].frontsector, @TSetupBaseRoutines.lines[i], SRF_SLOPECEILING);
       388:  // The floor and the ceiling of the front sector are sloped to reach
             // the height of the back sector floor and ceiling respectively.
         begin
-          P_SlopesAlignPlane(lines[i].frontsector, @lines[i], SRF_SLOPEFLOOR);
-          P_SlopesAlignPlane(lines[i].frontsector, @lines[i], SRF_SLOPECEILING);
+          P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].frontsector, @TSetupBaseRoutines.lines[i], SRF_SLOPEFLOOR);
+          P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].frontsector, @TSetupBaseRoutines.lines[i], SRF_SLOPECEILING);
         end;
       389:  // The floor of the back sector is sloped to reach the height of
             // the front sector floor.
-        P_SlopesAlignPlane(lines[i].backsector, @lines[i], SRF_SLOPEFLOOR);
+        P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].backsector, @TSetupBaseRoutines.lines[i], SRF_SLOPEFLOOR);
       390:  // The ceiling of the front sector is sloped to reach the height of
             // the front sector ceiling.
-        P_SlopesAlignPlane(lines[i].backsector, @lines[i], SRF_SLOPECEILING);
+        P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].backsector, @TSetupBaseRoutines.lines[i], SRF_SLOPECEILING);
       391:  // The floor and the ceiling of the back sector are sloped to reach
             // the height of the front sector floor and ceiling respectively.
         begin
-          P_SlopesAlignPlane(lines[i].backsector, @lines[i], SRF_SLOPEFLOOR);
-          P_SlopesAlignPlane(lines[i].backsector, @lines[i], SRF_SLOPECEILING);
+          P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].backsector, @TSetupBaseRoutines.lines[i], SRF_SLOPEFLOOR);
+          P_SlopesAlignPlane(TSetupBaseRoutines.lines[i].backsector, @TSetupBaseRoutines.lines[i], SRF_SLOPECEILING);
         end;
     end
 {$ENDIF}
@@ -605,10 +605,10 @@ var
   fa, fb, fc, fd: float;
   sec: Psector_t;
 begin
-  if (secid < 0) or (secid >= numsectors) then
+  if (secid < 0) or (secid >= TSetupBaseRoutines.numsectors) then
     exit;
 
-  sec := @sectors[secid];
+  sec := @TSetupBaseRoutines.sectors[secid];
   if (z1 = z2) and (z2 = z3) then
   begin
     sec.renderflags := sec.renderflags and not SRF_SLOPEFLOOR;
@@ -659,10 +659,10 @@ var
   ca, cb, cc, cd: float;
   sec: Psector_t;
 begin
-  if (secid < 0) or (secid >= numsectors) then
+  if (secid < 0) or (secid >= TSetupBaseRoutines.numsectors) then
     exit;
 
-  sec := @sectors[secid];
+  sec := @TSetupBaseRoutines.sectors[secid];
   if (z1 = z2) and (z2 = z3) then
   begin
     sec.renderflags := sec.renderflags and not SRF_SLOPECEILING;

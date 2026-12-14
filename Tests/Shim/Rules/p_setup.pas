@@ -20,39 +20,6 @@ uses
   p_udmf,
   r_defs;
 
-var
-  bmaporgx: fixed_t;
-  bmaporgy: fixed_t;
-  numvertexes: integer;
-  vertexes: Pvertex_tArray;
-  numsegs: integer;
-  segs: Pseg_tArray;
-  numsectors: integer;
-  sectors: Psector_tArray;
-  numsubsectors: integer;
-  subsectors: Psubsector_tArray;
-  numnodes: integer;
-  nodes: Pnode_tArray;
-  numlines: integer;
-  lines: Pline_tArray;
-  numsides: integer;
-  sides: Pside_tArray;
-  numvanillasegs: integer;
-  vanillasegs: Pvanillaseg_tArray;
-  numvanillasubsectors: integer;
-  vanillasubsectors: Pvanillasubsector_tArray;
-  numvanillanodes: integer;
-  vanillanodes: Pvanillanode_tArray;
-  hasvanillanodes: boolean;
-  bmapwidth: integer;
-  bmapheight: integer;
-  bmapsize: integer;
-  blockmap: PIntegerArray;
-  blockmaplump: PIntegerArray;
-  blockmapxneg: integer;
-  blockmapyneg: integer;
-  internalblockmapformat: boolean;
-
 type
   blocklinkitem_t = record
     size: integer;
@@ -63,12 +30,48 @@ type
   blocklinkarray_t = array[0..$FFFF] of blocklinkitem_t;
   Pblocklinkarray_t = ^blocklinkarray_t;
 
-var
-  blocklinks: Pblocklinkarray_t;
-  vanillablocklinks: Pmobj_tPArray;
-  rejectmatrix: PByteArray;
-  rejectmatrixsize: integer;
-  largemap: boolean;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSetupBaseRoutines = class sealed
+  public
+    class var
+      bmaporgx: fixed_t;
+      bmaporgy: fixed_t;
+      numvertexes: integer;
+      vertexes: Pvertex_tArray;
+      numsegs: integer;
+      segs: Pseg_tArray;
+      numsectors: integer;
+      sectors: Psector_tArray;
+      numsubsectors: integer;
+      subsectors: Psubsector_tArray;
+      numnodes: integer;
+      nodes: Pnode_tArray;
+      numlines: integer;
+      lines: Pline_tArray;
+      numsides: integer;
+      sides: Pside_tArray;
+      numvanillasegs: integer;
+      vanillasegs: Pvanillaseg_tArray;
+      numvanillasubsectors: integer;
+      vanillasubsectors: Pvanillasubsector_tArray;
+      numvanillanodes: integer;
+      vanillanodes: Pvanillanode_tArray;
+      hasvanillanodes: boolean;
+      bmapwidth: integer;
+      bmapheight: integer;
+      bmapsize: integer;
+      blockmap: PIntegerArray;
+      blockmaplump: PIntegerArray;
+      blockmapxneg: integer;
+      blockmapyneg: integer;
+      internalblockmapformat: boolean;
+      blocklinks: Pblocklinkarray_t;
+      vanillablocklinks: Pmobj_tPArray;
+      rejectmatrix: PByteArray;
+      rejectmatrixsize: integer;
+      largemap: boolean;
+  end;
 
 implementation
 

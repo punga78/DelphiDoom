@@ -130,8 +130,15 @@ type
   switchlist_tArray = array[0..$FFFF] of switchlist_t;
   Pswitchlist_tArray = ^switchlist_tArray;
 
-var
-  alphSwitchList: Pswitchlist_tArray;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSwitchRulesData = class sealed
+  public
+    class var
+      alphSwitchList: Pswitchlist_tArray;
+      switchlist: PIntegerArray;
+      numswitches: integer;
+  end;
 
 type
   wad_switchlist_t = packed record
@@ -219,10 +226,6 @@ const
     (name1: '';         name2: '';         episode:-1; sound: Ord(sfx_None))
   );
 
-var
-  switchlist: PIntegerArray;
-  numswitches: integer;
-
 //==============================================================================
 //
 // P_InitSwitchList
@@ -252,55 +255,55 @@ begin
     wad_switchlist := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
     len := TWadRoutines.W_LumpLength(lump);
     len := len div SizeOf(wad_switchlist_t);
-    alphSwitchList := Z_Malloc((len + 1) * SizeOf(switchlist_t), PU_STATIC, nil);
+    TSwitchRulesData.alphSwitchList := Z_Malloc((len + 1) * SizeOf(switchlist_t), PU_STATIC, nil);
     for i := 0 to len - 1 do
     begin
-      alphSwitchList[i].name1 := wad_switchlist[i].name1;
-      alphSwitchList[i].name2 := wad_switchlist[i].name2;
-      alphSwitchList[i].episode := wad_switchlist[i].episode;
-      alphSwitchList[i].sound := wad_switchlist[i].sound;
+      TSwitchRulesData.alphSwitchList[i].name1 := wad_switchlist[i].name1;
+      TSwitchRulesData.alphSwitchList[i].name2 := wad_switchlist[i].name2;
+      TSwitchRulesData.alphSwitchList[i].episode := wad_switchlist[i].episode;
+      TSwitchRulesData.alphSwitchList[i].sound := wad_switchlist[i].sound;
     end;
     Z_Free(wad_switchlist);
-    alphSwitchList[len].name1 := '';
-    alphSwitchList[len].name2 := '';
-    alphSwitchList[len].episode := -1;
-    alphSwitchList[len].sound := Ord(sfx_None);
+    TSwitchRulesData.alphSwitchList[len].name1 := '';
+    TSwitchRulesData.alphSwitchList[len].name2 := '';
+    TSwitchRulesData.alphSwitchList[len].episode := -1;
+    TSwitchRulesData.alphSwitchList[len].sound := Ord(sfx_None);
   end
   else
   begin
     len := NUMSWITCHLIST;
-    alphSwitchList := Z_Malloc(SizeOf(fixedalphSwitchList), PU_STATIC, nil);
-    TDelphiRoutines.memcpy(alphSwitchList, @fixedalphSwitchList, SizeOf(fixedalphSwitchList));
+    TSwitchRulesData.alphSwitchList := Z_Malloc(SizeOf(fixedalphSwitchList), PU_STATIC, nil);
+    TDelphiRoutines.memcpy(TSwitchRulesData.alphSwitchList, @fixedalphSwitchList, SizeOf(fixedalphSwitchList));
   end;
 
   index := 0;
   i := 0;
   // JVAL: Removed size of switchlist limit
-  switchlist := Z_Malloc((len + 1) * 2 * SizeOf(integer), PU_STATIC, nil);
-  while (alphSwitchList[i].episode <> -1) and (alphSwitchList[i].name1 <> '') and (alphSwitchList[i].name2 <> '') do
+  TSwitchRulesData.switchlist := Z_Malloc((len + 1) * 2 * SizeOf(integer), PU_STATIC, nil);
+  while (TSwitchRulesData.alphSwitchList[i].episode <> -1) and (TSwitchRulesData.alphSwitchList[i].name1 <> '') and (TSwitchRulesData.alphSwitchList[i].name2 <> '') do
   begin
-    if alphSwitchList[i].episode <= episode then
+    if TSwitchRulesData.alphSwitchList[i].episode <= episode then
     begin
-      tex1 := R_CheckTextureNumForName(string(alphSwitchList[i].name1));
+      tex1 := R_CheckTextureNumForName(string(TSwitchRulesData.alphSwitchList[i].name1));
       if tex1 < 0 then
-        I_Warning('P_InitSwitchList(): Unknown texture "%s"'#13#10, [alphSwitchList[i].name1]);
-      tex2 := R_CheckTextureNumForName(string(alphSwitchList[i].name2));
+        I_Warning('P_InitSwitchList(): Unknown texture "%s"'#13#10, [TSwitchRulesData.alphSwitchList[i].name1]);
+      tex2 := R_CheckTextureNumForName(string(TSwitchRulesData.alphSwitchList[i].name2));
       if tex2 < 0 then
-        I_Warning('P_InitSwitchList(): Unknown texture "%s"'#13#10, [alphSwitchList[i].name2]);
+        I_Warning('P_InitSwitchList(): Unknown texture "%s"'#13#10, [TSwitchRulesData.alphSwitchList[i].name2]);
       if (tex1 >= 0) and (tex2 >= 0) then
       begin
-        switchlist[index] := tex1;
+        TSwitchRulesData.switchlist[index] := tex1;
         inc(index);
-        switchlist[index] := tex2;
+        TSwitchRulesData.switchlist[index] := tex2;
         inc(index);
       end;
     end;
     inc(i);
   end;
-  numswitches := index div 2;
-  switchlist[index] := -1;
+  TSwitchRulesData.numswitches := index div 2;
+  TSwitchRulesData.switchlist[index] := -1;
   // JVAL: Resize to needed size
-  switchlist := Z_ReAlloc(switchlist, (index + 1) * SizeOf(integer), PU_STATIC, nil);
+  TSwitchRulesData.switchlist := Z_ReAlloc(TSwitchRulesData.switchlist, (index + 1) * SizeOf(integer), PU_STATIC, nil);
 end;
 
 type
@@ -371,9 +374,9 @@ var
   sn: integer;
 begin
   sdnum := line.sidenum[0];
-  texTop := sides[sdnum].toptexture;
-  texMid := sides[sdnum].midtexture;
-  texBot := sides[sdnum].bottomtexture;
+  texTop := TSetupBaseRoutines.sides[sdnum].toptexture;
+  texMid := TSetupBaseRoutines.sides[sdnum].midtexture;
+  texBot := TSetupBaseRoutines.sides[sdnum].bottomtexture;
 
   sound := Ord(sfx_swtchn);
 
@@ -401,20 +404,20 @@ begin
   if not useAgain then
     line.special := 0;
 
-  for i := 0 to numswitches * 2 - 1 do
+  for i := 0 to TSwitchRulesData.numswitches * 2 - 1 do
   begin
-    sl := @alphSwitchList[i div 2]; // villsa [STRIFE]
-    if switchlist[i] = texTop then
+    sl := @TSwitchRulesData.alphSwitchList[i div 2]; // villsa [STRIFE]
+    if TSwitchRulesData.switchlist[i] = texTop then
     begin
       // villsa [STRIFE] set sound
       if sl.sound <> 0 then
         sound := sl.sound;
       // haleyjd 20141026: [STRIFE]: Rogue fixed wrong sound origin
       TSoundRoutines.S_StartSound(@line.frontsector.soundorg, sound);
-      sides[line.sidenum[0]].toptexture := switchlist[i xor 1];
+      TSetupBaseRoutines.sides[line.sidenum[0]].toptexture := TSwitchRulesData.switchlist[i xor 1];
 
       if useAgain then
-        TButtonRoutines.P_StartButton(line, top, switchlist[i], BUTTONTIME);
+        TButtonRoutines.P_StartButton(line, top, TSwitchRulesData.switchlist[i], BUTTONTIME);
 
       if breakglass then
         TSwitchLocalRoutines.P_SpawnBrokenGlass(line);
@@ -423,14 +426,14 @@ begin
     end
     else
     begin
-      if switchlist[i] = texMid then
+      if TSwitchRulesData.switchlist[i] = texMid then
       begin
         // villsa [STRIFE] set sound
         if sl.sound <> 0 then
           sound := sl.sound;
         // haleyjd 20141026: [STRIFE]: Rogue fixed wrong sound origin
         TSoundRoutines.S_StartSound(@line.frontsector.soundorg, sound);
-        sides[line.sidenum[0]].midtexture := switchlist[i xor 1];
+        TSetupBaseRoutines.sides[line.sidenum[0]].midtexture := TSwitchRulesData.switchlist[i xor 1];
 
         // villsa [STRIFE] affect second side of line
         // BUG: will crash if 1S line is marked with TWOSIDED flag!
@@ -438,11 +441,11 @@ begin
         begin
           sn := line.sidenum[1];
           if sn >= 0 then // JVAL: extra check
-            sides[sn].midtexture := switchlist[i xor 1];
+            TSetupBaseRoutines.sides[sn].midtexture := TSwitchRulesData.switchlist[i xor 1];
         end;
 
         if useAgain then
-          TButtonRoutines.P_StartButton(line, middle, switchlist[i], BUTTONTIME);
+          TButtonRoutines.P_StartButton(line, middle, TSwitchRulesData.switchlist[i], BUTTONTIME);
 
         // villsa [STRIFE]: Mines Transmitter hack
         if sound = Ord(sfx_firxpl) then
@@ -469,17 +472,17 @@ begin
       end
       else
       begin
-        if switchlist[i] = texBot then
+        if TSwitchRulesData.switchlist[i] = texBot then
         begin
           // villsa [STRIFE] set sound
           if sl.sound <> 0 then
             sound := sl.sound;
           // haleyjd 20141026: [STRIFE]: Rogue fixed wrong sound origin
           TSoundRoutines.S_StartSound(@line.frontsector.soundorg, sound);
-          sides[line.sidenum[0]].bottomtexture := switchlist[i xor 1];
+          TSetupBaseRoutines.sides[line.sidenum[0]].bottomtexture := TSwitchRulesData.switchlist[i xor 1];
 
           if useAgain then
-            TButtonRoutines.P_StartButton(line, bottom, switchlist[i], BUTTONTIME);
+            TButtonRoutines.P_StartButton(line, bottom, TSwitchRulesData.switchlist[i], BUTTONTIME);
 
           if breakglass then
             TSwitchLocalRoutines.P_SpawnBrokenGlass(line);
@@ -845,7 +848,7 @@ begin
       begin
         // Exit level - [STRIFE] Modified to take tag, etc.
         P_ChangeSwitchTexture(line, true);
-        if levelTimer and (levelTimeCount <> 0) then
+        if TSpecHeaderState.levelTimer and (TSpecHeaderState.levelTimeCount <> 0) then
         else
           G_ExitLevel(line.tag);
       end;

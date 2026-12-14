@@ -430,7 +430,7 @@ end;
 //==============================================================================
 class procedure TAutomapRoutines.AM_findMinMaxBoundaries;
 begin
-  am_navigator.FitToVertices(PAutomapPoint(@vertexes[0]), numvertexes, SizeOf(vertex_t));
+  am_navigator.FitToVertices(PAutomapPoint(@TSetupBaseRoutines.vertexes[0]), TSetupBaseRoutines.numvertexes, SizeOf(vertex_t));
 end;
 
 //==============================================================================
@@ -476,7 +476,7 @@ var
   LPlayerx, LPlayery: fixed_t;
 begin
   TAutomapRoutines.fb := screens[SCN_FG];
-  TAutomapRoutines.fb32 := screen32;
+  TAutomapRoutines.fb32 := TVideoDataRoutines.screen32;
 
   TAutomapRoutines.amclock := 0;
   TAutomapRoutines.lightlev := 0;
@@ -1121,9 +1121,9 @@ begin
 
   // Figure out start of vertical gridlines
   LStart := LWindow.MapX - LExtx;
-  if ((LStart - bmaporgx div FRACTOMAPUNIT) mod (MAPBLOCKUNITS * FRACUNIT)) <> 0 then
+  if ((LStart - TSetupBaseRoutines.bmaporgx div FRACTOMAPUNIT) mod (MAPBLOCKUNITS * FRACUNIT)) <> 0 then
     LStart := LStart {+ (MAPBLOCKUNITS * FRACUNIT)}
-          - ((LStart - bmaporgx div FRACTOMAPUNIT) mod (MAPBLOCKUNITS * FRACUNIT));
+          - ((LStart - TSetupBaseRoutines.bmaporgx div FRACTOMAPUNIT) mod (MAPBLOCKUNITS * FRACUNIT));
   LFinish := LMinx + LMinlen - LExtx;
 
   // draw vertical gridlines
@@ -1147,9 +1147,9 @@ begin
 
   // Figure out start of horizontal gridlines
   LStart := LMiny - LExty;
-  if ((LStart - bmaporgy) mod (MAPBLOCKUNITS * FRACUNIT)) <> 0 then
+  if ((LStart - TSetupBaseRoutines.bmaporgy) mod (MAPBLOCKUNITS * FRACUNIT)) <> 0 then
     LStart := LStart {+ (MAPBLOCKUNITS * FRACUNIT)}
-          - ((LStart - bmaporgy) mod (MAPBLOCKUNITS * FRACUNIT));
+          - ((LStart - TSetupBaseRoutines.bmaporgy) mod (MAPBLOCKUNITS * FRACUNIT));
   LFinish := LMiny + LMinlen - LExty;
 
   // draw horizontal gridlines
@@ -1200,8 +1200,8 @@ begin
   LPlrx := TAutomapRoutines.plr.mo.x div FRACTOMAPUNIT;
   LPlry := TAutomapRoutines.plr.mo.y div FRACTOMAPUNIT;
   LPlra := ANG90 - TAutomapRoutines.plr.mo.angle;
-  LPl := @lines[0];
-  for LI := 0 to numlines - 1 do
+  LPl := @TSetupBaseRoutines.lines[0];
+  for LI := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
     LL.a.x := LPl.v1.x div FRACTOMAPUNIT;
     LL.a.y := LPl.v1.y div FRACTOMAPUNIT;
@@ -1422,9 +1422,9 @@ begin
   LPlrx := TAutomapRoutines.plr.mo.x div FRACTOMAPUNIT;
   LPlry := TAutomapRoutines.plr.mo.y div FRACTOMAPUNIT;
   LPlra := ANG90 - TAutomapRoutines.plr.mo.angle;
-  for LI := 0 to numsectors - 1 do
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    LT := sectors[LI].thinglist;
+    LT := TSetupBaseRoutines.sectors[LI].thinglist;
     while Assigned(LT) do
     begin
       LX := LT.x div FRACTOMAPUNIT;

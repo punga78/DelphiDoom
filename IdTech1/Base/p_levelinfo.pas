@@ -70,8 +70,13 @@ uses
   s_sound,
   z_zone;
 
-var
-  levelinfo: Plevelinfo_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TLevelInfoData = class sealed
+  public
+    class var
+      levelinfo: Plevelinfo_t;
+  end;
 
 //==============================================================================
 //
@@ -83,7 +88,7 @@ var
   LCheck: string;
 begin
   LCheck := strupper(ALevelname);
-  result := levelinfo;
+  result := TLevelInfoData.levelinfo;
   while true do
   begin
     if not Assigned(result) then
@@ -91,8 +96,8 @@ begin
       result := Z_Malloc(SizeOf(levelinfo_t), PU_STATIC, nil);
       TDelphiRoutines.ZeroMemory(result, SizeOf(levelinfo_t));
       result.levelname := TWadRoutines.stringtochar8(LCheck);
-      result.next := levelinfo;
-      levelinfo := result;
+      result.next := TLevelInfoData.levelinfo;
+      TLevelInfoData.levelinfo := result;
     end;
     if TWadRoutines.char8tostring(result.levelname) = LCheck then
       break;

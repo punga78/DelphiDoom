@@ -200,7 +200,7 @@ begin
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
 {$ENDIF}P_FindSectorFromTag2(ATag, LSectorIndex) >= 0 do
   begin
-    if sectors[LSectorIndex].specialdata <> nil then
+    if TSetupBaseRoutines.sectors[LSectorIndex].specialdata <> nil then
     begin
       Result := True;
       Exit;
@@ -227,9 +227,9 @@ begin
 {$ENDIF}P_FindSectorFromTag2(ATag, LSectorIndex) >= 0 do
   begin
     if AFloor then
-      sectors[LSectorIndex].floorpic := LFlat
+      TSetupBaseRoutines.sectors[LSectorIndex].floorpic := LFlat
     else
-      sectors[LSectorIndex].ceilingpic := LFlat;
+      TSetupBaseRoutines.sectors[LSectorIndex].ceilingpic := LFlat;
   end;
 end;
 
@@ -311,11 +311,11 @@ begin
   while LLine <> nil do
   begin
     if APosition = ACS_TEXTURE_MIDDLE then
-      sides[LLine.sidenum[ASide]].midtexture := LTexture
+      TSetupBaseRoutines.sides[LLine.sidenum[ASide]].midtexture := LTexture
     else if APosition = ACS_TEXTURE_BOTTOM then
-      sides[LLine.sidenum[ASide]].bottomtexture := LTexture
+      TSetupBaseRoutines.sides[LLine.sidenum[ASide]].bottomtexture := LTexture
     else // the top
-      sides[LLine.sidenum[ASide]].toptexture := LTexture;
+      TSetupBaseRoutines.sides[LLine.sidenum[ASide]].toptexture := LTexture;
     LLine :=
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
 {$ENDIF}P_FindLine(ALineTag, @LSearcher);

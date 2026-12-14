@@ -123,8 +123,8 @@ begin
     Exit;
 
   LTextureScale := AFlat.gltexture.texturescale;
-  LGlSector := @sectorloops[AFlat.sectornum];
-  LSector := @sectors[AFlat.sectornum];
+  LGlSector := @TGlRenderRoutines.sectorloops[AFlat.sectornum];
+  LSector := @TSetupBaseRoutines.sectors[AFlat.sectornum];
   if LGlSector.list = 0 then
   begin
     if LGlSector.loopcount > 0 then
@@ -142,8 +142,8 @@ begin
           glBegin(LCurrentLoop.mode);
           for LIndex := LCurrentLoop.vertexindex to LCurrentLoop.vertexindex + LCurrentLoop.vertexcount - 1 do
           begin
-            glTexCoord2f(gld_texcoords[LIndex].u * LTextureScale, gld_texcoords[LIndex].v * LTextureScale);
-            glVertex3fv(@gld_vertexes[LIndex]);
+            glTexCoord2f(TGlRenderRoutines.gld_texcoords[LIndex].u * LTextureScale, TGlRenderRoutines.gld_texcoords[LIndex].v * LTextureScale);
+            glVertex3fv(@TGlRenderRoutines.gld_vertexes[LIndex]);
           end;
           glEnd;
         end;
@@ -239,10 +239,10 @@ begin
       glBegin(LCurrentLoop.mode);
       for LIndex := LCurrentLoop.vertexindex to LCurrentLoop.vertexindex + LCurrentLoop.vertexcount - 1 do
       begin
-        glTexCoord2f(gld_texcoords[LIndex].u * LTextureScale, gld_texcoords[LIndex].v * LTextureScale);
-        glVertex3f(gld_vertexes[LIndex].x,
-          TGlSlopeRoutines.gld_FloorHeight(LSector, gld_vertexes[LIndex].x, gld_vertexes[LIndex].z) - LFloorZ,
-          gld_vertexes[LIndex].z)
+        glTexCoord2f(TGlRenderRoutines.gld_texcoords[LIndex].u * LTextureScale, TGlRenderRoutines.gld_texcoords[LIndex].v * LTextureScale);
+        glVertex3f(TGlRenderRoutines.gld_vertexes[LIndex].x,
+          TGlSlopeRoutines.gld_FloorHeight(LSector, TGlRenderRoutines.gld_vertexes[LIndex].x, TGlRenderRoutines.gld_vertexes[LIndex].z) - LFloorZ,
+          TGlRenderRoutines.gld_vertexes[LIndex].z)
       end;
       glEnd;
     end;
@@ -256,10 +256,10 @@ begin
       glBegin(LCurrentLoop.mode);
       for LIndex := LCurrentLoop.vertexindex to LCurrentLoop.vertexindex + LCurrentLoop.vertexcount - 1 do
       begin
-        glTexCoord2f(gld_texcoords[LIndex].u * LTextureScale, gld_texcoords[LIndex].v * LTextureScale);
-        glVertex3f(gld_vertexes[LIndex].x,
-          TGlSlopeRoutines.gld_CeilingHeight(LSector, gld_vertexes[LIndex].x, gld_vertexes[LIndex].z) - LFloorZ,
-          gld_vertexes[LIndex].z)
+        glTexCoord2f(TGlRenderRoutines.gld_texcoords[LIndex].u * LTextureScale, TGlRenderRoutines.gld_texcoords[LIndex].v * LTextureScale);
+        glVertex3f(TGlRenderRoutines.gld_vertexes[LIndex].x,
+          TGlSlopeRoutines.gld_CeilingHeight(LSector, TGlRenderRoutines.gld_vertexes[LIndex].x, TGlRenderRoutines.gld_vertexes[LIndex].z) - LFloorZ,
+          TGlRenderRoutines.gld_vertexes[LIndex].z)
       end;
       glEnd;
     end;
@@ -287,8 +287,8 @@ begin
         glBegin(LCurrentLoop.mode);
         for LIndex := LCurrentLoop.vertexindex to LCurrentLoop.vertexindex + LCurrentLoop.vertexcount - 1 do
         begin
-          glTexCoord2f(gld_texcoords[LIndex].u * LTextureScale, gld_texcoords[LIndex].v * LTextureScale);
-          glVertex3fv(@gld_vertexes[LIndex]);
+          glTexCoord2f(TGlRenderRoutines.gld_texcoords[LIndex].u * LTextureScale, TGlRenderRoutines.gld_texcoords[LIndex].v * LTextureScale);
+          glVertex3fv(@TGlRenderRoutines.gld_vertexes[LIndex]);
         end;
         glEnd;
       end;

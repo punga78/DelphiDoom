@@ -125,7 +125,7 @@ uses
 //==============================================================================
 class function TSpecBaseRoutines.getSide(ACurrentSector: integer; ALine: integer; ASide: integer): Pside_t;
 begin
-  result := @sides[(sectors[ACurrentSector].lines[ALine]).sidenum[ASide]];
+  result := @TSetupBaseRoutines.sides[(TSetupBaseRoutines.sectors[ACurrentSector].lines[ALine]).sidenum[ASide]];
 end;
 
 //==============================================================================
@@ -136,9 +136,9 @@ end;
 class function TSpecBaseRoutines.twoSided(ASector: integer; ALine: integer): boolean;
 begin
   if TSpecGameRules.TwoSidedByFlag then
-    result := sectors[ASector].lines[ALine].flags and ML_TWOSIDED <> 0
+    result := TSetupBaseRoutines.sectors[ASector].lines[ALine].flags and ML_TWOSIDED <> 0
   else
-    result := sectors[ASector].lines[ALine].sidenum[1] <> -1;
+    result := TSetupBaseRoutines.sectors[ASector].lines[ALine].sidenum[1] <> -1;
 end;
 
 //==============================================================================
@@ -345,8 +345,8 @@ var
   LTag: integer;
 begin
   LTag := TSpecGameRules.LineSectorTag(ALine);
-  for LI := AStart + 1 to numsectors - 1 do
-    if sectors[LI].tag = LTag then
+  for LI := AStart + 1 to TSetupBaseRoutines.numsectors - 1 do
+    if TSetupBaseRoutines.sectors[LI].tag = LTag then
     begin
       result := LI;
       exit;
@@ -366,8 +366,8 @@ var
   LTag: integer;
 begin
   LTag := TSpecGameRules.LineSectorTag(ALine);
-  for LI := AStart + 1 to numsectors - 1 do
-    if sectors[LI].tag = LTag then
+  for LI := AStart + 1 to TSetupBaseRoutines.numsectors - 1 do
+    if TSetupBaseRoutines.sectors[LI].tag = LTag then
     begin
       result := LI;
       AStart := result;

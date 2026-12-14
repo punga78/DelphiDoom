@@ -508,7 +508,7 @@ begin
   LS := TRendererMain.R_PointInSubsector(AX, AY);
   if LS.sector.midsec >= 0 then
   begin
-    LSec := @sectors[LS.sector.midsec];
+    LSec := @TSetupBaseRoutines.sectors[LS.sector.midsec];
     result := (AZ >= LSec.floorheight - AStep) and (AZ <= LSec.ceilingheight + AStep);
   end
   else
@@ -517,10 +517,15 @@ begin
     result := (AZ + AStep > LS.sector.floorheight) and (AZ - AStep < LS.sector.ceilingheight);
 end;
 
-var
-  vsthing: Pmobj_t;
-  vsz1, vsz2: fixed_t;
-  vsradius: fixed_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixCodepointersData = class sealed
+  public
+    class var
+      vsthing: Pmobj_t;
+      vsz1, vsz2: fixed_t;
+      vsradius: fixed_t;
+  end;
 
 const
   VSRADIUSSTEP = 32;
@@ -540,24 +545,24 @@ var
 begin
   result := true;
 
-  if AThing = vsthing then
+  if AThing = TRadixCodepointersData.vsthing then
     exit; // Don't check against self
 
-  if (abs(AThing.x - vsthing.x) >= vsradius) or (abs(AThing.y - vsthing.y) >= vsradius) then
+  if (abs(AThing.x - TRadixCodepointersData.vsthing.x) >= TRadixCodepointersData.vsradius) or (abs(AThing.y - TRadixCodepointersData.vsthing.y) >= TRadixCodepointersData.vsradius) then
     exit; // Don't see thing
 
-  if AThing.z > TDelphiRoutines.MaxI(vsz1, vsz2) then
+  if AThing.z > TDelphiRoutines.MaxI(TRadixCodepointersData.vsz1, TRadixCodepointersData.vsz2) then
     exit
-  else if AThing.z + AThing.height < TDelphiRoutines.MinI(vsz1, vsz2) then
+  else if AThing.z + AThing.height < TDelphiRoutines.MinI(TRadixCodepointersData.vsz1, TRadixCodepointersData.vsz2) then
     exit; // under thing
 
   // JVAL: 20200424 - Trace to catch 3d floors or  sector obstacles
   LX1 := AThing.x;
   LY1 := AThing.y;
   LZ1 := AThing.z;
-  LX2 := vsthing.x;
-  LY2 := vsthing.y;
-  LZ2 := vsthing.z;
+  LX2 := TRadixCodepointersData.vsthing.x;
+  LY2 := TRadixCodepointersData.vsthing.y;
+  LZ2 := TRadixCodepointersData.vsthing.z;
   LDx := LX2 - LX1;
   LDy := LY2 - LY1;
   LDz := LZ2 - LZ1;
@@ -589,10 +594,10 @@ class function TRadixCodePointersRoutines.P_FindVericalPlayerTarget(AVthing: Pmo
 var
   LIndex: integer;
 begin
-  vsthing := AVthing;
-  vsz1 := AZ1;
-  vsz2 := AZ2;
-  vsradius := ARadius;
+  TRadixCodepointersData.vsthing := AVthing;
+  TRadixCodepointersData.vsz1 := AZ1;
+  TRadixCodepointersData.vsz2 := AZ2;
+  TRadixCodepointersData.vsradius := ARadius;
   for LIndex := 0 to MAXPLAYERS - 1 do
     if TGameSession.PlayerInGame[LIndex] then
       if Assigned(TGameSession.Players[LIndex].mo) then

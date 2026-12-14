@@ -87,9 +87,9 @@ var
   xdist, ydist, zdist: single;
   LItem: Pdlsortitem_t;
 begin
-  xdist := camera.position[0] - ASprite.x;
-  ydist := camera.position[1] - ASprite.y;
-  zdist := camera.position[2] - ASprite.z;
+  xdist := TGlDefsState.camera.position[0] - ASprite.x;
+  ydist := TGlDefsState.camera.position[1] - ASprite.y;
+  zdist := TGlDefsState.camera.position[2] - ASprite.z;
 
   LItem := NewItem;
   LItem.l := TGlShadowRoutines.gld_GetDynamicShadow(ASprite.mo.info.radius div FRACUNIT);
@@ -114,9 +114,9 @@ begin
   if ASprite.dlights = nil then
     Exit;
 
-  xdist := camera.position[0] - ASprite.x;
-  ydist := camera.position[1] - ASprite.y;
-  zdist := camera.position[2] - ASprite.z;
+  xdist := TGlDefsState.camera.position[0] - ASprite.x;
+  ydist := TGlDefsState.camera.position[1] - ASprite.y;
+  zdist := TGlDefsState.camera.position[2] - ASprite.z;
 
   for LIndex := 0 to ASprite.dlights.Count - 1 do
     if ASprite.dlights[LIndex].num1 = ASprite.mo._type then

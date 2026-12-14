@@ -89,27 +89,27 @@ begin
   // Count deathmatch start positions
   if mthing._type = 11 then
   begin
-    if deathmatch_p < MAX_DEATHMATCH_STARTS then
+    if TSetupBaseRoutines.deathmatch_p < MAX_DEATHMATCH_STARTS then
     begin
-      TDelphiRoutines.memcpy(@deathmatchstarts[deathmatch_p], mthing, SizeOf(mthing^));
+      TDelphiRoutines.memcpy(@TSetupBaseRoutines.deathmatchstarts[TSetupBaseRoutines.deathmatch_p], mthing, SizeOf(mthing^));
       if uthing <> nil then
-        TDelphiRoutines.memcpy(@udeathmatchstarts[deathmatch_p], uthing, SizeOf(uthing^))
+        TDelphiRoutines.memcpy(@TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p], uthing, SizeOf(uthing^))
       else
       begin
-        TDelphiRoutines.ZeroMemory(@udeathmatchstarts[deathmatch_p], SizeOf(uthing^));
+        TDelphiRoutines.ZeroMemory(@TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p], SizeOf(uthing^));
         if mthing.options and 1 <> 0 then
-          udeathmatchstarts[deathmatch_p].extraflags :=
-            udeathmatchstarts[deathmatch_p].extraflags or UDMF_TF_SKILL1 or UDMF_TF_SKILL2;
+          TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags :=
+            TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags or UDMF_TF_SKILL1 or UDMF_TF_SKILL2;
         if mthing.options and 2 <> 0 then
-          udeathmatchstarts[deathmatch_p].extraflags :=
-            udeathmatchstarts[deathmatch_p].extraflags or UDMF_TF_SKILL3;
+          TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags :=
+            TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags or UDMF_TF_SKILL3;
         if mthing.options and 4 <> 0 then
-          udeathmatchstarts[deathmatch_p].extraflags :=
-            udeathmatchstarts[deathmatch_p].extraflags or UDMF_TF_SKILL4 or UDMF_TF_SKILL5;
-        udeathmatchstarts[deathmatch_p].x := mthing.x * FRACUNIT;
-        udeathmatchstarts[deathmatch_p].y := mthing.y * FRACUNIT;
+          TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags :=
+            TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].extraflags or UDMF_TF_SKILL4 or UDMF_TF_SKILL5;
+        TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].x := mthing.x * FRACUNIT;
+        TSetupBaseRoutines.udeathmatchstarts[TSetupBaseRoutines.deathmatch_p].y := mthing.y * FRACUNIT;
       end;
-      inc(deathmatch_p);
+      inc(TSetupBaseRoutines.deathmatch_p);
     end;
     exit;
   end;
@@ -124,7 +124,7 @@ begin
   else if (mthing._type = PO_SPAWN_TYPE) or
           (mthing._type = PO_SPAWNCRUSH_TYPE) then
   begin // Polyobj Anchor Pt.
-    inc(po_NumPolyobjs);
+    inc(TPolyobjRoutines.po_NumPolyobjs);
     exit;
   end;
 
@@ -230,7 +230,7 @@ begin
   ss := TMapGameRules.PointInSector(x, y);
   if ss.midsec >= 0 then
   begin
-    msec := @sectors[ss.midsec];
+    msec := @TSetupBaseRoutines.sectors[ss.midsec];
     if mthing.options and MTF_ONMIDSECTOR <> 0 then
     begin
       if z = ONFLOATZ then

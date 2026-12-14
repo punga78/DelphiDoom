@@ -60,9 +60,6 @@ type
   end;
   Pplayertracehistory_t = ^playertracehistory_t;
 
-var
-  playerhistory: array[0..MAXPLAYERS - 1] of playertracehistory_t;
-
 const
   PLAYERFOLLOWDISTANCE = 256 * FRACUNIT;
 
@@ -73,6 +70,9 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic records of the unit
   TPlayerTraceRoutines = class sealed
+  public
+    class var
+      playerhistory: array[0..MAXPLAYERS - 1] of playertracehistory_t;
   public
     /// <summary>Records the position of the player in its trace</summary>
     class procedure P_PlayerHistoryNotify(const AP: Pplayer_t); static;
@@ -114,7 +114,7 @@ begin
   if (LPid < 0) or not TGameSession.PlayerInGame[LPid] then
     exit;
 
-  LHistory := @playerhistory[LPid];
+  LHistory := @TPlayerTraceRoutines.playerhistory[LPid];
 
   LPmo := AP.mo;
   if LHistory.numitems = 0 then
@@ -158,7 +158,7 @@ begin
   if (LPid < 0) or not TGameSession.PlayerInGame[LPid] then
     exit;
 
-  LHistory := @playerhistory[LPid];
+  LHistory := @TPlayerTraceRoutines.playerhistory[LPid];
   TDelphiRoutines.ZeroMemory(LHistory, SizeOf(playertracehistory_t));
 end;
 
@@ -247,7 +247,7 @@ begin
     end;
   end;
 
-  LHistory := @playerhistory[LPid];
+  LHistory := @TPlayerTraceRoutines.playerhistory[LPid];
   LBestitem := nil;
   LBestitem2 := nil;
   LBestitem3 := nil;
@@ -340,7 +340,7 @@ begin
     exit;
   end;
 
-  LHistory := @playerhistory[LPid];
+  LHistory := @TPlayerTraceRoutines.playerhistory[LPid];
   if LHistory.numitems = 0 then
   begin
     result := nil;

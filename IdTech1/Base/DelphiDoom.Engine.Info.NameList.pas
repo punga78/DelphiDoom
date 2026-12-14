@@ -71,10 +71,10 @@ end;
 function TEngineInfoNameList.List: TObject;
 begin
   case FKind of
-    igkInfighting: Result := infighting_groups;
-    igkProjectile: Result := projectile_groups;
+    igkInfighting: Result := TDehMainRoutines.infighting_groups;
+    igkProjectile: Result := TDehMainRoutines.projectile_groups;
   else
-    Result := splash_groups;
+    Result := TDehMainRoutines.splash_groups;
   end;
 end;
 

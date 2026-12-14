@@ -102,7 +102,13 @@ end;
 var
   brsnd: integer = -1;
   brsnd2: integer = -1;
-  rnd_breath: Integer = 0;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPlayerExtrasData = class sealed
+  public
+    class var
+      rnd_breath: Integer;
+  end;
 
 //==============================================================================
 //
@@ -119,7 +125,7 @@ begin
   if AP.playerstate = PST_DEAD then
     exit;
 
-  if TTickState.LevelTime - AP.lastbreath < 3 * TICRATE + (TEngineRandomRoutines.C_Random(rnd_breath) mod TICRATE) then
+  if TTickState.LevelTime - AP.lastbreath < 3 * TICRATE + (TEngineRandomRoutines.C_Random(TPlayerExtrasData.rnd_breath) mod TICRATE) then
     exit;
 
   AP.lastbreath := TTickState.LevelTime;

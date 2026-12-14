@@ -105,19 +105,19 @@ var
   LVertexes: TArray<TBlockmapPoint>;
   LLines: TArray<TBlockmapLine>;
 begin
-  SetLength(LVertexes, numvertexes);
-  for LIndex := 0 to numvertexes - 1 do
+  SetLength(LVertexes, TSetupBaseRoutines.numvertexes);
+  for LIndex := 0 to TSetupBaseRoutines.numvertexes - 1 do
   begin
-    LVertexes[LIndex].X := vertexes[LIndex].x;
-    LVertexes[LIndex].Y := vertexes[LIndex].y;
+    LVertexes[LIndex].X := TSetupBaseRoutines.vertexes[LIndex].x;
+    LVertexes[LIndex].Y := TSetupBaseRoutines.vertexes[LIndex].y;
   end;
-  SetLength(LLines, numlines);
-  for LIndex := 0 to numlines - 1 do
+  SetLength(LLines, TSetupBaseRoutines.numlines);
+  for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    LLines[LIndex].X1 := lines[LIndex].v1.x;
-    LLines[LIndex].Y1 := lines[LIndex].v1.y;
-    LLines[LIndex].X2 := lines[LIndex].v2.x;
-    LLines[LIndex].Y2 := lines[LIndex].v2.y;
+    LLines[LIndex].X1 := TSetupBaseRoutines.lines[LIndex].v1.x;
+    LLines[LIndex].Y1 := TSetupBaseRoutines.lines[LIndex].v1.y;
+    LLines[LIndex].X2 := TSetupBaseRoutines.lines[LIndex].v2.x;
+    LLines[LIndex].Y2 := TSetupBaseRoutines.lines[LIndex].v2.y;
   end;
   Result := FBuilder.Build(LVertexes, LLines);
 end;
@@ -130,7 +130,7 @@ var
 begin
   LFromLump := False;
   LCount := FLumps.LengthOf(ALump);
-  if (FCommandLine.IndexOf('-blockmap') = 0) and not largemap and (LCount > 0) then
+  if (FCommandLine.IndexOf('-blockmap') = 0) and not TSetupBaseRoutines.largemap and (LCount > 0) then
   begin
     SetLength(LLumpBytes, LCount);
     FLumps.Read(ALump, @LLumpBytes[0]);
@@ -154,23 +154,23 @@ var
   LCount: Integer;
 begin
   LSize := Length(AData.Lump) * SizeOf(Integer);
-  blockmaplump := FZone.Allocate(LSize, ZONE_TAG_LEVEL, nil);
-  Move(AData.Lump[0], blockmaplump[0], LSize);
-  blockmapxneg := AData.NegX;
-  blockmapyneg := AData.NegY;
-  internalblockmapformat := AData.Built;
+  TSetupBaseRoutines.blockmaplump := FZone.Allocate(LSize, ZONE_TAG_LEVEL, nil);
+  Move(AData.Lump[0], TSetupBaseRoutines.blockmaplump[0], LSize);
+  TSetupBaseRoutines.blockmapxneg := AData.NegX;
+  TSetupBaseRoutines.blockmapyneg := AData.NegY;
+  TSetupBaseRoutines.internalblockmapformat := AData.Built;
 
-  blockmap := @blockmaplump[4];
+  TSetupBaseRoutines.blockmap := @TSetupBaseRoutines.blockmaplump[4];
 
-  bmaporgx := blockmaplump[0] * FRACUNIT;
-  bmaporgy := blockmaplump[1] * FRACUNIT;
-  bmapwidth := blockmaplump[2];
-  bmapheight := blockmaplump[3];
-  bmapsize := bmapwidth * bmapheight;
+  TSetupBaseRoutines.bmaporgx := TSetupBaseRoutines.blockmaplump[0] * FRACUNIT;
+  TSetupBaseRoutines.bmaporgy := TSetupBaseRoutines.blockmaplump[1] * FRACUNIT;
+  TSetupBaseRoutines.bmapwidth := TSetupBaseRoutines.blockmaplump[2];
+  TSetupBaseRoutines.bmapheight := TSetupBaseRoutines.blockmaplump[3];
+  TSetupBaseRoutines.bmapsize := TSetupBaseRoutines.bmapwidth * TSetupBaseRoutines.bmapheight;
   // clear out mobj chains
-  LCount := SizeOf(blocklinkitem_t) * bmapwidth * bmapheight;
-  blocklinks := FZone.Allocate(LCount, ZONE_TAG_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(blocklinks, LCount);
+  LCount := SizeOf(blocklinkitem_t) * TSetupBaseRoutines.bmapwidth * TSetupBaseRoutines.bmapheight;
+  TSetupBaseRoutines.blocklinks := FZone.Allocate(LCount, ZONE_TAG_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.blocklinks, LCount);
 end;
 
 procedure TEngineLevelBlockmap.Load(ALump: Integer);
@@ -184,24 +184,24 @@ var
   LVertexes: TArray<TBlockmapPoint>;
   LSegs: TArray<TBlockmapSeg>;
 begin
-  SetLength(LVertexes, numvertexes);
-  for LIndex := 0 to numvertexes - 1 do
+  SetLength(LVertexes, TSetupBaseRoutines.numvertexes);
+  for LIndex := 0 to TSetupBaseRoutines.numvertexes - 1 do
   begin
-    LVertexes[LIndex].X := vertexes[LIndex].x;
-    LVertexes[LIndex].Y := vertexes[LIndex].y;
+    LVertexes[LIndex].X := TSetupBaseRoutines.vertexes[LIndex].x;
+    LVertexes[LIndex].Y := TSetupBaseRoutines.vertexes[LIndex].y;
   end;
-  SetLength(LSegs, numsegs);
-  for LIndex := 0 to numsegs - 1 do
+  SetLength(LSegs, TSetupBaseRoutines.numsegs);
+  for LIndex := 0 to TSetupBaseRoutines.numsegs - 1 do
   begin
-    LSegs[LIndex].Vertex1 := (NativeInt(segs[LIndex].v1) - NativeInt(vertexes)) div SizeOf(vertex_t);
-    LSegs[LIndex].Vertex2 := (NativeInt(segs[LIndex].v2) - NativeInt(vertexes)) div SizeOf(vertex_t);
-    LSegs[LIndex].Miniseg := segs[LIndex].miniseg;
-    if not segs[LIndex].miniseg then
+    LSegs[LIndex].Vertex1 := (NativeInt(TSetupBaseRoutines.segs[LIndex].v1) - NativeInt(TSetupBaseRoutines.vertexes)) div SizeOf(vertex_t);
+    LSegs[LIndex].Vertex2 := (NativeInt(TSetupBaseRoutines.segs[LIndex].v2) - NativeInt(TSetupBaseRoutines.vertexes)) div SizeOf(vertex_t);
+    LSegs[LIndex].Miniseg := TSetupBaseRoutines.segs[LIndex].miniseg;
+    if not TSetupBaseRoutines.segs[LIndex].miniseg then
     begin
-      LSegs[LIndex].LineVertex1 := (NativeInt(segs[LIndex].linedef.v1) - NativeInt(vertexes)) div SizeOf(vertex_t);
-      LSegs[LIndex].LineVertex2 := (NativeInt(segs[LIndex].linedef.v2) - NativeInt(vertexes)) div SizeOf(vertex_t);
-      LSegs[LIndex].LineDeltaX := segs[LIndex].linedef.dx;
-      LSegs[LIndex].LineDeltaY := segs[LIndex].linedef.dy;
+      LSegs[LIndex].LineVertex1 := (NativeInt(TSetupBaseRoutines.segs[LIndex].linedef.v1) - NativeInt(TSetupBaseRoutines.vertexes)) div SizeOf(vertex_t);
+      LSegs[LIndex].LineVertex2 := (NativeInt(TSetupBaseRoutines.segs[LIndex].linedef.v2) - NativeInt(TSetupBaseRoutines.vertexes)) div SizeOf(vertex_t);
+      LSegs[LIndex].LineDeltaX := TSetupBaseRoutines.segs[LIndex].linedef.dx;
+      LSegs[LIndex].LineDeltaY := TSetupBaseRoutines.segs[LIndex].linedef.dy;
     end;
   end;
 
@@ -212,10 +212,10 @@ begin
       FShutdown.Fail('P_RemoveSlimeTrails(): ' + E.Message);
   end;
 
-  for LIndex := 0 to numvertexes - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numvertexes - 1 do
   begin
-    vertexes[LIndex].x := LVertexes[LIndex].X;
-    vertexes[LIndex].y := LVertexes[LIndex].Y;
+    TSetupBaseRoutines.vertexes[LIndex].x := LVertexes[LIndex].X;
+    TSetupBaseRoutines.vertexes[LIndex].y := LVertexes[LIndex].Y;
   end;
 end;
 

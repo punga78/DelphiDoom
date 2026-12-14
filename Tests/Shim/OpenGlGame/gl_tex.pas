@@ -18,11 +18,8 @@ uses
   gl_defs;
 
 var
-  gld_max_texturesize: integer = 0;
-  gld_max_texturesize3d: integer = 0;
   /// <summary>The filter gld_GetCurrTexFiltering gives</summary>
   ShimTexFilter: gl_filter_t = FLT_LINEAR;
-  last_gltexture: PGLTexture = nil;
   last_cm: integer = -1;
 
 /// <summary>The texture gld_RegisterPatch and gld_RegisterFlat give (nil: the lump has no texture)</summary>
@@ -39,6 +36,11 @@ procedure gld_SetCurrTexFiltering(const AFlt: gl_filter_t);
 type
   /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
   TGlTextureRoutines = class sealed
+  public
+    class var
+      gld_max_texturesize: integer;
+      gld_max_texturesize3d: integer;
+      last_gltexture: PGLTexture;
   public
     /// <summary>Calls the shim routine of the same name</summary>
     class procedure gld_InitPalettedTextures; static;

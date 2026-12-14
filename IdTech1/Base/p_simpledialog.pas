@@ -210,8 +210,14 @@ var
   simpledialogmenuitems: array[0..MAXSIMPLEDIALOGMENUITEMS - 1] of menuitem_t;
   simpledialogmenus: array[0..MAXSIMPLEDIALOGMENUITEMS - 1] of menu_t;
   simpledialoglumps: array[0..MAXSIMPLEDIALOGMENUITEMS - 1] of string;
-  numsimpledialogs: Integer;
-  currentsimpledialog: Integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSimpleDialogData = class sealed
+  public
+    class var
+      numsimpledialogs: Integer;
+      currentsimpledialog: Integer;
+  end;
 
 //==============================================================================
 //
@@ -220,11 +226,11 @@ var
 //==============================================================================
 class procedure TSimpleDialogRoutines.M_SimpleDialogChoice(AChoice: Integer);
 begin
-  Inc(currentsimpledialog);
-  if currentsimpledialog = numsimpledialogs then
+  Inc(TSimpleDialogData.currentsimpledialog);
+  if TSimpleDialogData.currentsimpledialog = TSimpleDialogData.numsimpledialogs then
     TMenuRoutines.menuactive := False
   else
-    TMenuRoutines.M_SetupNextMenu(@simpledialogmenus[currentsimpledialog]);
+    TMenuRoutines.M_SetupNextMenu(@simpledialogmenus[TSimpleDialogData.currentsimpledialog]);
 end;
 
 //==============================================================================
@@ -237,7 +243,7 @@ var
   LMessage: string;
 begin
   TVideoRoutines.V_DrawPatchTransparent(20, 10, SCN_FG, TWadRoutines.W_CacheLumpName('M_DIALOG', PU_STATIC), true);
-  LMessage := M_SimpleDialogDimMsg(39, 17, P_SimpleDialogLoadText(simpledialoglumps[currentsimpledialog]));
+  LMessage := M_SimpleDialogDimMsg(39, 17, P_SimpleDialogLoadText(simpledialoglumps[TSimpleDialogData.currentsimpledialog]));
   TMenuRoutines.M_WriteText(39, 17, LMessage);
 end;
 
@@ -265,8 +271,8 @@ begin
   if LCount > MAXSIMPLEDIALOGMENUITEMS then
     LCount := MAXSIMPLEDIALOGMENUITEMS;
 
-  numsimpledialogs := LCount;
-  currentsimpledialog := 0;
+  TSimpleDialogData.numsimpledialogs := LCount;
+  TSimpleDialogData.currentsimpledialog := 0;
 
   // Generate the menu sequence
   LMenuItem := @simpledialogmenuitems[0];

@@ -25,16 +25,16 @@ uses
   DelphiDoom.Radix.LevelLogic.Types,
   DelphiDoom.Radix.TriggerGrid;
 
-var
-  // The grid of the level; nil before the first level is loaded
-  radixgrid: TRadixTriggerGrid = nil;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TRadixGridRoutines = class sealed
+  public
+    class var
+      // The grid of the level; nil before the first level is loaded
+      radixgrid: TRadixTriggerGrid;
   strict private
     class function RX_SectorPosition(const ASec: Psector_t): TRadixSectorPosition; static;
 
@@ -65,8 +65,8 @@ uses
 //==============================================================================
 class procedure TRadixGridRoutines.RX_InitRadixGrid(const AGrid: TRadixTriggerGridData; const AMappoints: TArray<TRadixLevelMapPoint>);
 begin
-  FreeAndNil(radixgrid);
-  radixgrid := TRadixTriggerGrid.Create(AGrid, AMappoints);
+  FreeAndNil(TRadixGridRoutines.radixgrid);
+  TRadixGridRoutines.radixgrid := TRadixTriggerGrid.Create(AGrid, AMappoints);
 end;
 
 //==============================================================================
@@ -108,13 +108,13 @@ var
   LIndex: integer;
 begin
   result := TRadixGridPositions.Empty;
-  if (not Assigned(radixgrid)) or not radixgrid.HasGrid or (not Assigned(AMo)) then
+  if (not Assigned(TRadixGridRoutines.radixgrid)) or not TRadixGridRoutines.radixgrid.HasGrid or (not Assigned(AMo)) then
     exit;
 
   if not TRadixTriggerGrid.IsMoving(AMo.momx, AMo.momy) then
   begin
     LSec := TRendererMain.R_PointInSubSector(AMo.x, AMo.y).sector;
-    result.Add(radixgrid.CellAt(RX_SectorPosition(LSec), AMo.x div FRACUNIT, AMo.y div FRACUNIT));
+    result.Add(TRadixGridRoutines.radixgrid.CellAt(RX_SectorPosition(LSec), AMo.x div FRACUNIT, AMo.y div FRACUNIT));
     exit;
   end;
 
@@ -126,7 +126,7 @@ begin
       LSec := Psubsector_t(AMo.subsector).sector // Current mo Position
     else
       LSec := TRendererMain.R_PointInSubSector(LSamples[LIndex].X * FRACUNIT, LSamples[LIndex].Y * FRACUNIT).sector;
-    result.Add(radixgrid.CellAt(RX_SectorPosition(LSec), LSamples[LIndex].X, LSamples[LIndex].Y));
+    result.Add(TRadixGridRoutines.radixgrid.CellAt(RX_SectorPosition(LSec), LSamples[LIndex].X, LSamples[LIndex].Y));
   end;
 end;
 
@@ -137,17 +137,17 @@ end;
 //==============================================================================
 class function TRadixGridRoutines.RX_GridToMap(const AGrid_id: integer; var AX, AY: integer): boolean;
 begin
-  if not Assigned(radixgrid) then
+  if not Assigned(TRadixGridRoutines.radixgrid) then
   begin
     result := false;
     exit;
   end;
-  result := radixgrid.TryCellToMap(AGrid_id, AX, AY);
+  result := TRadixGridRoutines.radixgrid.TryCellToMap(AGrid_id, AX, AY);
 end;
 
 initialization
 
 finalization
-  FreeAndNil(radixgrid);
+  FreeAndNil(TRadixGridRoutines.radixgrid);
 
 end.

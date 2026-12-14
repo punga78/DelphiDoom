@@ -150,12 +150,12 @@ begin
   SetLength(FSegs, ASegCount);
   for LIndex := 0 to ASegCount - 1 do
   begin
-    FSegs[LIndex].x1 := -segs[LIndex].v1.x / MAP_SCALE;
-    FSegs[LIndex].z1 :=  segs[LIndex].v1.y / MAP_SCALE;
-    FSegs[LIndex].x2 := -segs[LIndex].v2.x / MAP_SCALE;
-    FSegs[LIndex].z2 :=  segs[LIndex].v2.y / MAP_SCALE;
-    FSegs[LIndex].frontsector := segs[LIndex].frontsector;
-    FSegs[LIndex].backsector := segs[LIndex].backsector;
+    FSegs[LIndex].x1 := -TSetupBaseRoutines.segs[LIndex].v1.x / MAP_SCALE;
+    FSegs[LIndex].z1 :=  TSetupBaseRoutines.segs[LIndex].v1.y / MAP_SCALE;
+    FSegs[LIndex].x2 := -TSetupBaseRoutines.segs[LIndex].v2.x / MAP_SCALE;
+    FSegs[LIndex].z2 :=  TSetupBaseRoutines.segs[LIndex].v2.y / MAP_SCALE;
+    FSegs[LIndex].frontsector := TSetupBaseRoutines.segs[LIndex].frontsector;
+    FSegs[LIndex].backsector := TSetupBaseRoutines.segs[LIndex].backsector;
   end;
 end;
 
@@ -334,7 +334,7 @@ class function TEngineGlSceneWallCollector.SkyTexture(const AWall: PGLWall): Int
 begin
   Result := TRendererSky.skytexture;
   if AWall.glseg.frontsector.sky and PL_SKYFLAT <> 0 then
-    Result := TRendererData.texturetranslation[sides[lines[TRendererBsp.frontsector.sky and not PL_SKYFLAT].sidenum[0]].toptexture];
+    Result := TRendererData.texturetranslation[TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[TRendererBsp.frontsector.sky and not PL_SKYFLAT].sidenum[0]].toptexture];
 end;
 {$ENDIF}
 
@@ -401,7 +401,7 @@ begin
   end
   else
   begin
-    LOther := @sectors[LOther.midsec];
+    LOther := @TSetupBaseRoutines.sectors[LOther.midsec];
     LWall.light2 := LightLevel(LOther.lightlevel + LRelativeLight + (TRendererMain.extralight shl 5));
     LWall.whitefog2 := LOther.renderflags and SRF_FOG <> 0;
     LWall.doublelight := true;
@@ -424,12 +424,12 @@ begin
   LWall.ytop := AMidSector.floorheight / MAP_SCALE;
   LWall.ybottom := AMidSector.ceilingheight / MAP_SCALE;
 
-  LLine := @lines[ASector.midline];
+  LLine := @TSetupBaseRoutines.lines[ASector.midline];
 
   if LLine.sidenum[0] > -1 then
-    LTextureId := sides[LLine.sidenum[0]].midtexture
+    LTextureId := TSetupBaseRoutines.sides[LLine.sidenum[0]].midtexture
   else if LLine.sidenum[1] > -1 then
-    LTextureId := sides[LLine.sidenum[1]].midtexture
+    LTextureId := TSetupBaseRoutines.sides[LLine.sidenum[1]].midtexture
   else
     Exit;
 
@@ -503,7 +503,7 @@ begin
 // JVAL: 3d floors
   if ASeg.frontsector.midsec >= 0 then
   begin
-    LOther := @sectors[ASeg.frontsector.midsec];
+    LOther := @TSetupBaseRoutines.sectors[ASeg.frontsector.midsec];
     AddMidWall(ASeg, ASeg.frontsector, LOther);
     LWall.light2 := LightLevel(LOther.lightlevel + LRelativeLight + (TRendererMain.extralight shl 5));
     LWall.whitefog2 := LOther.renderflags and SRF_FOG <> 0;
@@ -519,7 +519,7 @@ begin
 
   if ASeg.backsector <> nil then
     if ASeg.backsector.midsec >= 0 then
-      AddMidWall(ASeg, ASeg.backsector, @sectors[ASeg.backsector.midsec]);
+      AddMidWall(ASeg, ASeg.backsector, @TSetupBaseRoutines.sectors[ASeg.backsector.midsec]);
 
 {$IFNDEF HEXEN}
   if ASeg.linedef.renderflags and LRF_TRANSPARENT <> 0 then

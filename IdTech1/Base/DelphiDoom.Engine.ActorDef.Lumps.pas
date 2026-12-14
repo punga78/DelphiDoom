@@ -154,7 +154,7 @@ end;
 
 procedure TEngineActorDefLumps.ShutDown;
 begin
-  statenames.Free;
+  TStateNamesRoutines.statenames.Free;
   TScriptConstRoutines.SC_ShutDownConsts;
   // the parser stays: an I_Error while a text is parsed comes here (I_Destroy, D_ShutDown)
   // with the parser still on the stack

@@ -973,8 +973,8 @@ begin
   cx := x;
   cy := y;
 
-  oldtranslation := v_translation;
-  v_translation := TWadRoutines.W_CacheLumpName('TRN_MENU', PU_STATIC);
+  oldtranslation := TVideoRoutines.v_translation;
+  TVideoRoutines.v_translation := TWadRoutines.W_CacheLumpName('TRN_MENU', PU_STATIC);
   while true do
   begin
     if ch > len then
@@ -1011,8 +1011,8 @@ begin
     V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c], false);
     cx := cx + w;
   end;
-  Z_ChangeTag(v_translation, PU_CACHE);
-  v_translation := oldtranslation;
+  Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
+  TVideoRoutines.v_translation := oldtranslation;
 
   result.x := cx;
   result.y := cy;

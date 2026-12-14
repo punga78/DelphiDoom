@@ -35,23 +35,21 @@ type
   radixfont_t = array[0..DOS_FONTSIZE - 1] of Ppatch_t;
   Pradixfont_t = ^radixfont_t;
 
-var
-  dos_fontA: radixfont_t; // Red DOS font
-  dos_fontB: radixfont_t; // White DOS font
-
-  big_fontA: radixfont_t; // Red BIG font
-  big_fontB: radixfont_t; // Gray BIG font
-  big_fontC: radixfont_t; // Orange BIG font
-
-  small_fontA: radixfont_t; // Red small font
-  small_fontB: radixfont_t; // White small font
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TRadixFontsRoutines = class sealed
+  public
+    class var
+      dos_fontA: radixfont_t; // Red DOS font
+      dos_fontB: radixfont_t; // White DOS font
+      big_fontA: radixfont_t; // Red BIG font
+      big_fontB: radixfont_t; // Gray BIG font
+      big_fontC: radixfont_t; // Orange BIG font
+      small_fontA: radixfont_t; // Red small font
+      small_fontB: radixfont_t; // White small font
   strict private
     class procedure RX_LoadFont(const APrefix: string; const AFont: Pradixfont_t); static;
 
@@ -124,13 +122,13 @@ end;
 //==============================================================================
 class procedure TRadixFontsRoutines.RX_InitFonts;
 begin
-  RX_LoadFont('DOSFA', @dos_fontA);
-  RX_LoadFont('DOSFB', @dos_fontB);
-  RX_LoadFont('BIGFA', @big_fontA);
-  RX_LoadFont('BIGFB', @big_fontB);
-  RX_LoadFont('BIGFC', @big_fontC);
-  RX_LoadFont('DOSSA', @small_fontA);
-  RX_LoadFont('DOSSB', @small_fontB);
+  RX_LoadFont('DOSFA', @TRadixFontsRoutines.dos_fontA);
+  RX_LoadFont('DOSFB', @TRadixFontsRoutines.dos_fontB);
+  RX_LoadFont('BIGFA', @TRadixFontsRoutines.big_fontA);
+  RX_LoadFont('BIGFB', @TRadixFontsRoutines.big_fontB);
+  RX_LoadFont('BIGFC', @TRadixFontsRoutines.big_fontC);
+  RX_LoadFont('DOSSA', @TRadixFontsRoutines.small_fontA);
+  RX_LoadFont('DOSSB', @TRadixFontsRoutines.small_fontB);
 end;
 
 end.

@@ -214,7 +214,7 @@ begin
     if secnum < 0 then
       break;
 
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
     if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
       continue;
 
@@ -307,7 +307,7 @@ begin
   end;
 
   // back sides
-  sec := sides[sd].sector;
+  sec := TSetupBaseRoutines.sides[sd].sector;
 
   if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
   begin

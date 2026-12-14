@@ -354,11 +354,23 @@ uses
 // directory changes: the rest of the engine reads it, nobody else writes it.
 // The bytes of the lumps are still read through the streams of the engine.
 //
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TWadData = class sealed
+  public
+    class var
+      lumpinfo: Plumpinfo_tArray; // a view of wad_directory, written only by W_SyncLumpInfo
+      lumpcache: PPointerArray;
+      numlumps: integer;
+      lumpinfoalloc: integer; // lumps that lumpinfo has room for
+      lumpcacherealsize: integer;
+      reloadlump: integer;
+      reloadsource: integer;
+      rtllist: TDStringList; // JVAL: Runtime wads
+      pendingwadsfrompak: TDStringList;
+  end;
+
 var
-  lumpinfo: Plumpinfo_tArray = nil; // a view of wad_directory, written only by W_SyncLumpInfo
-  lumpcache: PPointerArray;
-  numlumps: integer = 0;
-  lumpinfoalloc: integer = 0; // lumps that lumpinfo has room for
 
   wad_services: IEngineWadServices = nil;
   wad_converter: IEngineWadConverter = nil;
@@ -370,8 +382,6 @@ var
   wad_handles: array of TDStream;
 
 // Location of each lump on disk.
-var
-  lumpcacherealsize: integer;
 
 type
   /// <summary>
@@ -488,18 +498,18 @@ var
   lump_p: Plumpinfo_t;
 begin
   count := wad_directory.Count;
-  if count <> lumpinfoalloc then
+  if count <> TWadData.lumpinfoalloc then
   begin
-    realloc(pointer(lumpinfo), lumpinfoalloc * SizeOf(lumpinfo_t), count * SizeOf(lumpinfo_t));
-    lumpinfoalloc := count;
+    realloc(pointer(TWadData.lumpinfo), TWadData.lumpinfoalloc * SizeOf(lumpinfo_t), count * SizeOf(lumpinfo_t));
+    TWadData.lumpinfoalloc := count;
   end;
 
-  if (lumpinfo = nil) and (count > 0) then
+  if (TWadData.lumpinfo = nil) and (count > 0) then
     I_Error('W_SyncLumpInfo(): Couldn''t realloc lumpinfo');
 
   for i := 0 to count - 1 do
   begin
-    lump_p := @lumpinfo[i];
+    lump_p := @TWadData.lumpinfo[i];
     lump_p.handle := wad_handles[wad_directory.LumpSourceIndex(i)];
     lump_p.position := wad_directory.LumpOffset(i);
     lump_p.size := wad_directory.LumpSize(i);
@@ -507,7 +517,7 @@ begin
     lump_p.name := TWadRoutines.stringtochar8(wad_directory.LumpName(i));
   end;
 
-  numlumps := count;
+  TWadData.numlumps := count;
   if Assigned(wad_aliases) then
     wad_aliases.Reset;
 end;
@@ -542,8 +552,6 @@ end;
 //  specially to allow map reloads.
 // But: the reload feature is a fragile hack...
 var
-  reloadlump: integer;
-  reloadsource: integer;
   reloadname: string;
 
 //==============================================================================
@@ -568,8 +576,8 @@ begin
   begin
     reloadname := Copy(filename, 2, Length(filename) - 1);
     Delete(filename, 1, 1);
-    reloadlump := numlumps;
-    reloadsource := wad_directory.SourceCount;
+    TWadData.reloadlump := TWadData.numlumps;
+    TWadData.reloadsource := wad_directory.SourceCount;
   end
   else
     reloadname := '';
@@ -697,16 +705,16 @@ begin
   try
     source := TWadLocalRoutines.W_CreateWadSource(reloadname, handle, false);
     lumpcount := source.Count;
-    if lumpcount <> wad_directory.Sources[reloadsource].Count then
+    if lumpcount <> wad_directory.Sources[TWadData.reloadsource].Count then
       I_Error('W_Reload(): File %s has %d lumps, it had %d'#13#10,
-        [reloadname, lumpcount, wad_directory.Sources[reloadsource].Count]);
+        [reloadname, lumpcount, wad_directory.Sources[TWadData.reloadsource].Count]);
 
     // Flush the lumps that change
-    for i := reloadlump to reloadlump + lumpcount - 1 do
-      if lumpcache[i] <> nil then
-        Z_Free(lumpcache[i]);
+    for i := TWadData.reloadlump to TWadData.reloadlump + lumpcount - 1 do
+      if TWadData.lumpcache[i] <> nil then
+        Z_Free(TWadData.lumpcache[i]);
 
-    wad_directory.ReplaceSource(reloadsource, wad_services.MakeReloadable(reloadname, source));
+    wad_directory.ReplaceSource(TWadData.reloadsource, wad_services.MakeReloadable(reloadname, source));
   except
     on E: EWadException do
       I_Error('W_Reload(): %s'#13#10, [E.Message]);
@@ -717,9 +725,6 @@ begin
 
   TWadLocalRoutines.W_SyncLumpInfo;
 end;
-
-var
-  rtllist: TDStringList = nil; // JVAL: Runtime wads
 
 type
   rtlinfo_t = class
@@ -741,7 +746,7 @@ constructor rtlinfo_t.Create(const aname: string);
 begin
   filename := aname;
   startlump := -1;
-  numlumps := -1;
+  TWadData.numlumps := -1;
   sourceindex := -1;
   stream := nil;
 end;
@@ -785,8 +790,8 @@ begin
       exit;
     end;
 
-  if rtllist = nil then
-    rtllist := TDStringList.Create;
+  if TWadData.rtllist = nil then
+    TWadData.rtllist := TDStringList.Create;
 
   handle := nil;
   try
@@ -822,15 +827,15 @@ begin
   end;
   lumpcount := source.Count;
 
-  idx := rtllist.IndexOf(fname);
+  idx := TWadData.rtllist.IndexOf(fname);
   if idx < 0 then
   begin
-    idx := rtllist.Add(fname);
+    idx := TWadData.rtllist.Add(fname);
     rtlinf := rtlinfo_t.Create(fname);
-    rtllist.Objects[idx] := rtlinf;
+    TWadData.rtllist.Objects[idx] := rtlinf;
   end
   else
-    rtlinf := rtllist.Objects[idx] as rtlinfo_t;
+    rtlinf := TWadData.rtllist.Objects[idx] as rtlinfo_t;
 
   if (rtlinf.startlump >= 0) and (rtlinf.numlumps = lumpcount) then
   begin
@@ -842,21 +847,21 @@ begin
   end
   else
   begin
-    if lumpcacherealsize < numlumps + lumpcount then
+    if TWadData.lumpcacherealsize < TWadData.numlumps + lumpcount then
     begin
-      oldcache := @lumpcache[0];
-      realloc(pointer(lumpcache), lumpcacherealsize * SizeOf(pointer), (numlumps + lumpcount + 1024) * SizeOf(pointer));
-      lumpcacherealsize := numlumps + lumpcount + 1024;
+      oldcache := @TWadData.lumpcache[0];
+      realloc(pointer(TWadData.lumpcache), TWadData.lumpcacherealsize * SizeOf(pointer), (TWadData.numlumps + lumpcount + 1024) * SizeOf(pointer));
+      TWadData.lumpcacherealsize := TWadData.numlumps + lumpcount + 1024;
 
       // The blocks of the zone that are used by the lumps follow the table if it moved
-      if @lumpcache[0] <> oldcache then
-        TZoneRoutines.Z_MoveUsers(oldcache, numlumps * SizeOf(pointer), @lumpcache[0]);
+      if @TWadData.lumpcache[0] <> oldcache then
+        TZoneRoutines.Z_MoveUsers(oldcache, TWadData.numlumps * SizeOf(pointer), @TWadData.lumpcache[0]);
     end;
 
-    start := numlumps;
+    start := TWadData.numlumps;
     finish := start + lumpcount - 1;
     for i := start to finish do
-      lumpcache[i] := nil;
+      TWadData.lumpcache[i] := nil;
 
     rtlinf.startlump := start;
     rtlinf.numlumps := lumpcount;
@@ -871,14 +876,11 @@ begin
 
   // The lumps that were in memory are not the new ones
   for i := start to finish do
-    if lumpcache[i] <> nil then
-      Z_Free(lumpcache[i]);
+    if TWadData.lumpcache[i] <> nil then
+      Z_Free(TWadData.lumpcache[i]);
 
   TWadLocalRoutines.W_SyncLumpInfo;
 end;
-
-var
-  pendingwadsfrompak: TDStringList = nil;
 
 //==============================================================================
 //
@@ -887,9 +889,9 @@ var
 //==============================================================================
 class procedure TWadRoutines.W_AddPendingWADfromPAK(const fname: string);
 begin
-  if pendingwadsfrompak = nil then
-    pendingwadsfrompak := TDStringList.Create;
-  pendingwadsfrompak.Add(fname);
+  if TWadData.pendingwadsfrompak = nil then
+    TWadData.pendingwadsfrompak := TDStringList.Create;
+  TWadData.pendingwadsfrompak.Add(fname);
 end;
 
 //==============================================================================
@@ -943,8 +945,8 @@ var
   filename: string;
   i: integer;
 begin
-  if rtllist <> nil then
-    rtllist := TDStringList.Create;
+  if TWadData.rtllist <> nil then
+    TWadData.rtllist := TDStringList.Create;
 
   if wad_services = nil then
     I_Error('W_InitMultipleFiles(): the WAD services were not configured (W_Configure)');
@@ -954,7 +956,7 @@ begin
   SetLength(wad_handles, 0);
 
   // open all the files, load headers, and count lumps
-  numlumps := 0;
+  TWadData.numlumps := 0;
 
   for i := 0 to filenames.Count - 1 do
   begin
@@ -963,25 +965,25 @@ begin
     filenames[i] := filename;
   end;
 
-  result := numlumps;
+  result := TWadData.numlumps;
 
   if result > 0 then
   begin
     // set up caching
-    lumpcacherealsize := numlumps + 1024;
-    size := lumpcacherealsize * SizeOf(pointer);
-    lumpcache := mallocz(size);
+    TWadData.lumpcacherealsize := TWadData.numlumps + 1024;
+    size := TWadData.lumpcacherealsize * SizeOf(pointer);
+    TWadData.lumpcache := mallocz(size);
 
-    if lumpcache = nil then
+    if TWadData.lumpcache = nil then
       I_Error('W_InitMultipleFiles(): Couldn''t allocate lumpcache');
 
   end;
 
-  if pendingwadsfrompak <> nil then
+  if TWadData.pendingwadsfrompak <> nil then
   begin
-    for i := 0 to pendingwadsfrompak.Count - 1 do
-      W_RuntimeLoad(pendingwadsfrompak.Strings[i], F_ORIGIN_PAK);
-    pendingwadsfrompak.Clear;
+    for i := 0 to TWadData.pendingwadsfrompak.Count - 1 do
+      W_RuntimeLoad(TWadData.pendingwadsfrompak.Strings[i], F_ORIGIN_PAK);
+    TWadData.pendingwadsfrompak.Clear;
   end;
 end;
 
@@ -994,21 +996,21 @@ class procedure TWadRoutines.W_ShutDown;
 var
   i: integer;
 begin
-  if pendingwadsfrompak <> nil then
-    pendingwadsfrompak.Free;
+  if TWadData.pendingwadsfrompak <> nil then
+    TWadData.pendingwadsfrompak.Free;
 
-  memfree(pointer(lumpcache), lumpcacherealsize * SizeOf(pointer));
-  memfree(pointer(lumpinfo), lumpinfoalloc * SizeOf(lumpinfo_t));
-  lumpinfoalloc := 0;
+  memfree(pointer(TWadData.lumpcache), TWadData.lumpcacherealsize * SizeOf(pointer));
+  memfree(pointer(TWadData.lumpinfo), TWadData.lumpinfoalloc * SizeOf(lumpinfo_t));
+  TWadData.lumpinfoalloc := 0;
   wad_reader := nil;
   wad_finder := nil;
   wad_directory := nil;
   SetLength(wad_handles, 0);
-  if rtllist <> nil then
+  if TWadData.rtllist <> nil then
   begin
-    for i := 0 to rtllist.Count - 1 do
-      rtllist.Objects[i].Free;
-    rtllist.Free;
+    for i := 0 to TWadData.rtllist.Count - 1 do
+      TWadData.rtllist.Objects[i].Free;
+    TWadData.rtllist.Free;
   end;
 end;
 
@@ -1019,7 +1021,7 @@ end;
 //==============================================================================
 class function TWadRoutines.W_NumLumps: integer;
 begin
-  result := numlumps;
+  result := TWadData.numlumps;
 end;
 
 //==============================================================================
@@ -1126,7 +1128,7 @@ end;
 //==============================================================================
 class function TWadRoutines.W_GetNameForNum(const lump: integer): char8_t;
 begin
-  result := lumpinfo[lump].name;
+  result := TWadData.lumpinfo[lump].name;
 end;
 
 //==============================================================================
@@ -1136,10 +1138,10 @@ end;
 //==============================================================================
 class function TWadRoutines.W_LumpFlags(const lump: integer): LongWord;
 begin
-  if (lump < 0) or (lump >= numlumps) then
-    I_Error('W_LumpFlags(): %d is not a lump (numlumps = %d)', [lump, numlumps]);
+  if (lump < 0) or (lump >= TWadData.numlumps) then
+    I_Error('W_LumpFlags(): %d is not a lump (numlumps = %d)', [lump, TWadData.numlumps]);
 
-  result := lumpinfo[lump].flags;
+  result := TWadData.lumpinfo[lump].flags;
 end;
 
 //==============================================================================
@@ -1149,10 +1151,10 @@ end;
 //==============================================================================
 class function TWadRoutines.W_LumpLength(const lump: integer): integer;
 begin
-  if lump >= numlumps then
+  if lump >= TWadData.numlumps then
     I_Error('W_LumpLength(): %d >= numlumps', [lump]);
 
-  result := lumpinfo[lump].size;
+  result := TWadData.lumpinfo[lump].size;
 end;
 
 //==============================================================================
@@ -1185,7 +1187,7 @@ end;
 //==============================================================================
 class procedure TWadRoutines.W_ReadLump(const lump: integer; dest: pointer);
 begin
-  if lump >= numlumps then
+  if lump >= TWadData.numlumps then
     I_Error('W_ReadLump(): %d >= numlumps', [lump]);
 
   // straight from the source of the lump into dest: the library checks that the lump is in the file
@@ -1204,26 +1206,26 @@ end;
 //==============================================================================
 class function TWadRoutines.W_CacheLumpNum(const lump: integer; const tag: integer): pointer;
 begin
-  if lump >= numlumps then
+  if lump >= TWadData.numlumps then
     I_Error('W_CacheLumpNum(): lump = %d, >= numlumps', [lump]);
 
   if lump < 0 then
     I_Error('W_CacheLumpNum(): lump = %d, < 0', [lump]);
 
-  if lumpcache[lump] = nil then
+  if TWadData.lumpcache[lump] = nil then
   begin
     // read the lump in
     //printf ("cache miss on lump %i\n",lump);
-    Z_Malloc(W_LumpLength(lump), tag, @lumpcache[lump]);
-    W_ReadLump(lump, lumpcache[lump]);
+    Z_Malloc(W_LumpLength(lump), tag, @TWadData.lumpcache[lump]);
+    W_ReadLump(lump, TWadData.lumpcache[lump]);
   end
   else
   begin
     //printf ("cache hit on lump %i\n",lump);
-    Z_ChangeTag(lumpcache[lump], tag);
+    Z_ChangeTag(TWadData.lumpcache[lump], tag);
   end;
 
-  result := lumpcache[lump];
+  result := TWadData.lumpcache[lump];
 end;
 
 //==============================================================================

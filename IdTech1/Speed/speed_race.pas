@@ -157,20 +157,28 @@ const
 var
   race_log: ILog = nil;
   race_random: IGameRandom = nil;
-  // the objects and the services of the race of this level
-  race_controller: TRacingRaceController = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSpeedRaceData = class sealed
+  public
+    class var
+      // the objects and the services of the race of this level
+      race_controller: TRacingRaceController;
+      race_events_object: TEngineSpeedRaceEvents;
+      race_effects_object: TEngineSpeedEffects;
+      race_cars: array[0..RACING_MAX_CARS - 1] of Pmobj_t;
+      // the ground map is a lump of the level: the zone keeps it until the level ends
+      race_ground_map: System.PByte;
+      race_crashpointer: pointer;
+  end;
+
+var
   race_events: IRacingRaceEvents = nil;
-  race_events_object: TEngineSpeedRaceEvents = nil;
   race_effects: IRacingEffects = nil;
-  race_effects_object: TEngineSpeedEffects = nil;
   race_settings: IRacingRaceSettings = nil;
   race_scores: IRacingScoreTable = nil;
-  race_cars: array[0..RACING_MAX_CARS - 1] of Pmobj_t;
-  // the ground map is a lump of the level: the zone keeps it until the level ends
-  race_ground_map: System.PByte = nil;
   // -speedcrash tic: the tic of the level at which the thinker writes through a nil pointer, -1 for never
   race_crashtic: integer = -1;
-  race_crashpointer: pointer = nil;
 
 procedure SH_StartLevel(const APath: TArray<TRacingPathThing>);
 begin
@@ -200,7 +208,7 @@ end;
 //==============================================================================
 class function TSpeedRaceRoutines.SH_Race: TRacingRaceController;
 begin
-  Result := race_controller;
+  Result := TSpeedRaceData.race_controller;
 end;
 
 //==============================================================================
@@ -291,7 +299,7 @@ end;
 //==============================================================================
 class function TSpeedRaceRoutines.SH_RaceEvents: TEngineSpeedRaceEvents;
 begin
-  Result := race_events_object;
+  Result := TSpeedRaceData.race_events_object;
 end;
 
 //==============================================================================
@@ -301,14 +309,14 @@ end;
 //==============================================================================
 class procedure TSpeedRaceRoutines.SH_EndLevel;
 begin
-  FreeAndNil(race_controller);
+  FreeAndNil(TSpeedRaceData.race_controller);
   race_events := nil;
-  race_events_object := nil;
+  TSpeedRaceData.race_events_object := nil;
   race_effects := nil;
-  race_effects_object := nil;
+  TSpeedRaceData.race_effects_object := nil;
   race_settings := nil;
-  race_ground_map := nil;
-  TDelphiRoutines.ZeroMemory(@race_cars, SizeOf(race_cars));
+  TSpeedRaceData.race_ground_map := nil;
+  TDelphiRoutines.ZeroMemory(@TSpeedRaceData.race_cars, SizeOf(TSpeedRaceData.race_cars));
 end;
 
 //==============================================================================
@@ -340,7 +348,7 @@ var
 begin
   Result := ADefault;
   LParm := M_CheckParm(AOption);
-  if (LParm > 0) and (LParm < myargc - 1) then
+  if (LParm > 0) and (LParm < TArgvRoutines.myargc - 1) then
     Result := StrToIntDef(myargv[LParm + 1], ADefault);
 end;
 
@@ -376,38 +384,38 @@ var
   LMobj: Pmobj_t;
   LCar: PRacingCarState;
 begin
-  if not Assigned(race_controller) then
+  if not Assigned(TSpeedRaceData.race_controller) then
     exit;
 
   // a test of the report of the exceptions of the loop (-speedcrash tic): a real access violation
   if (race_crashtic >= 0) and (TTickState.LevelTime = race_crashtic) then
-    PInteger(race_crashpointer)^ := 1;
+    PInteger(TSpeedRaceData.race_crashpointer)^ := 1;
 
-  for LIndex := 0 to race_controller.Count - 1 do
+  for LIndex := 0 to TSpeedRaceData.race_controller.Count - 1 do
   begin
-    LMobj := race_cars[LIndex];
+    LMobj := TSpeedRaceData.race_cars[LIndex];
     if not Assigned(LMobj) then
       continue;
-    LCar := race_controller.Cars[LIndex];
+    LCar := TSpeedRaceData.race_controller.Cars[LIndex];
     LCar.X := LMobj.x;
     LCar.Y := LMobj.y;
     LCar.Z := LMobj.z;
   end;
 
-  race_controller.Tick(TTickState.LevelTime, SH_ControllerPlayerInput);
+  TSpeedRaceData.race_controller.Tick(TTickState.LevelTime, SH_ControllerPlayerInput);
 
-  for LIndex := 0 to race_controller.Count - 1 do
+  for LIndex := 0 to TSpeedRaceData.race_controller.Count - 1 do
   begin
-    LMobj := race_cars[LIndex];
+    LMobj := TSpeedRaceData.race_cars[LIndex];
     if not Assigned(LMobj) then
       continue;
-    LCar := race_controller.Cars[LIndex];
+    LCar := TSpeedRaceData.race_controller.Cars[LIndex];
     LMobj.momx := LCar.MomentumX;
     LMobj.momy := LCar.MomentumY;
     LMobj.angle := LCar.Angle;
   end;
 
-  TSpeedStateLogRoutines.SH_StateLogTick(race_controller);
+  TSpeedStateLogRoutines.SH_StateLogTick(TSpeedRaceData.race_controller);
 end;
 
 //==============================================================================
@@ -453,9 +461,9 @@ var
 begin
   Result := nil;
   for LIndex := 0 to RACING_MAX_CARS - 1 do
-    if Assigned(race_cars[LIndex]) and (race_cars[LIndex].key = AKey) then
+    if Assigned(TSpeedRaceData.race_cars[LIndex]) and (TSpeedRaceData.race_cars[LIndex].key = AKey) then
     begin
-      Result := race_cars[LIndex];
+      Result := TSpeedRaceData.race_cars[LIndex];
       exit;
     end;
 end;
@@ -483,7 +491,7 @@ var
   LAiCars: array[0..RACING_MAX_CARS - 1] of Pmobj_t;
   LAiCount, LIndex, LNextAi: integer;
 begin
-  if not Assigned(race_controller) then
+  if not Assigned(TSpeedRaceData.race_controller) then
     exit;
   LAiCount := 0;
   LThinker := TTickState.ThinkerCap.next;
@@ -500,14 +508,14 @@ begin
     end;
     LThinker := LThinker.next;
   end;
-  TDelphiRoutines.ZeroMemory(@race_cars, SizeOf(race_cars));
+  TDelphiRoutines.ZeroMemory(@TSpeedRaceData.race_cars, SizeOf(TSpeedRaceData.race_cars));
   LNextAi := 0;
-  for LIndex := 0 to race_controller.Count - 1 do
-    if race_controller.Cars[LIndex].IsPlayer then
-      race_cars[LIndex] := TGameSession.Players[TGameSession.ConsolePlayer].mo
+  for LIndex := 0 to TSpeedRaceData.race_controller.Count - 1 do
+    if TSpeedRaceData.race_controller.Cars[LIndex].IsPlayer then
+      TSpeedRaceData.race_cars[LIndex] := TGameSession.Players[TGameSession.ConsolePlayer].mo
     else if LNextAi < LAiCount then
     begin
-      race_cars[LIndex] := LAiCars[LNextAi];
+      TSpeedRaceData.race_cars[LIndex] := LAiCars[LNextAi];
       inc(LNextAi);
     end;
 end;
@@ -599,17 +607,17 @@ begin
   end;
 
   LGeometry := TEngineSpeedGeometry.Create;
-  race_effects_object := TEngineSpeedEffects.Create(SH_FindCarMobj);
-  race_effects := race_effects_object;
-  race_events_object := TEngineSpeedRaceEvents.Create(race_log, SH_FindCarMobj);
-  race_events := race_events_object;
+  TSpeedRaceData.race_effects_object := TEngineSpeedEffects.Create(SH_FindCarMobj);
+  race_effects := TSpeedRaceData.race_effects_object;
+  TSpeedRaceData.race_events_object := TEngineSpeedRaceEvents.Create(race_log, SH_FindCarMobj);
+  race_events := TSpeedRaceData.race_events_object;
 
   LGround := TRacingFactory.CreateGround(race_random);
   LLump := TWadRoutines.W_CheckNumForName(Format(GROUND_LUMP_FORMAT, [TGameSession.GameMap - 1]));
   if LLump >= 0 then
   begin
-    race_ground_map := System.PByte(TWadRoutines.W_CacheLumpNum(LLump, PU_LEVEL));
-    LGround.SetMap(race_ground_map, TWadRoutines.W_LumpLength(LLump));
+    TSpeedRaceData.race_ground_map := System.PByte(TWadRoutines.W_CacheLumpNum(LLump, PU_LEVEL));
+    LGround.SetMap(TSpeedRaceData.race_ground_map, TWadRoutines.W_LumpLength(LLump));
   end
   else
     race_log.Warning('Speed Haste: the level has no map of the ground: the cars drive on asphalt'#13#10);
@@ -624,7 +632,7 @@ begin
   LRelayRef := LRelay;
   if not Assigned(race_scores) then
     SH_LoadRecords;
-  race_controller := TRacingRaceController.Create(race_settings, LTrack, LPhysics, LAiDriver,
+  TSpeedRaceData.race_controller := TRacingRaceController.Create(race_settings, LTrack, LPhysics, LAiDriver,
     TRacingFactory.CreatePlayerDriver(race_settings, LTrack, LAiDriver, LRelayRef), LRelay,
     race_events, race_scores, 'PILOT');
 
@@ -655,8 +663,8 @@ begin
   if TGameSession.PlayerInGame[TGameSession.ConsolePlayer] and Assigned(LPlayer.mo) then
   begin
     SH_NewCar(LPlayer.mo, LTrack, LPlayerCar, 0, true, LState);
-    race_controller.AddCar(LState);
-    race_cars[LCount] := LPlayer.mo;
+    TSpeedRaceData.race_controller.AddCar(LState);
+    TSpeedRaceData.race_cars[LCount] := LPlayer.mo;
     inc(LCount);
   end;
   for LIndex := 0 to LAiCount - 1 do
@@ -664,8 +672,8 @@ begin
     LMobj := LAiCars[LIndex];
     LCarId := LCarIds[LIndex];
     SH_NewCar(LMobj, LTrack, LCarId, LCount, false, LState);
-    race_controller.AddCar(LState);
-    race_cars[LCount] := LMobj;
+    TSpeedRaceData.race_controller.AddCar(LState);
+    TSpeedRaceData.race_cars[LCount] := LMobj;
     // the picture of the car: the state after the first one, one for each car
     TMobjBaseRoutines.P_SetMobjState(LMobj, statenum_t(LMobj.info.spawnstate + LCarId));
     inc(LCount);

@@ -172,7 +172,7 @@ procedure OldStartDrawScene;
 var
   height: integer;
 begin
-  if gl_shared_texture_palette then
+  if TGlDefsState.gl_shared_texture_palette then
     glEnable(GL_SHARED_TEXTURE_PALETTE_EXT);
   gld_SetPalette(-1);
 
@@ -232,12 +232,12 @@ begin
   glRotatef(GOldPitch, 1.0, 0.0, 0.0);
   glRotatef(GOldYaw,   0.0, 1.0, 0.0);
   glTranslatef(-GOldCameraX, -GOldCameraZ, -GOldCameraY);
-  camera.rotation[0] := GOldPitch;
-  camera.rotation[1] := GOldYaw;
-  camera.rotation[2] := GOldRoll;
-  camera.position[0] := GOldCameraX;
-  camera.position[1] := GOldCameraZ;
-  camera.position[2] := GOldCameraY;
+  TGlDefsState.camera.rotation[0] := GOldPitch;
+  TGlDefsState.camera.rotation[1] := GOldYaw;
+  TGlDefsState.camera.rotation[2] := GOldRoll;
+  TGlDefsState.camera.position[0] := GOldCameraX;
+  TGlDefsState.camera.position[1] := GOldCameraZ;
+  TGlDefsState.camera.position[2] := GOldCameraY;
 
   inc(GOldRenderMarker);
   GOldDrawList.BeginFrame(GOldRenderMarker);
@@ -285,7 +285,7 @@ begin
     glBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ZERO);
     glColor4f(1.0, 1.0, 1.0, 1.0);
     glBindTexture(GL_TEXTURE_2D, 0);
-    last_gltexture := nil;
+    TGlTextureRoutines.last_gltexture := nil;
     last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
@@ -298,7 +298,7 @@ begin
     glDisable(GL_ALPHA_TEST);
     glColor4f(0.3, 0.3, 0.3, 0.3);
     glBindTexture(GL_TEXTURE_2D, 0);
-    last_gltexture := nil;
+    TGlTextureRoutines.last_gltexture := nil;
     last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
@@ -339,7 +339,7 @@ begin
 
     glColor4f(extra_red * 0.25, extra_green * 0.25, extra_blue * 0.25, extra_alpha);
     glBindTexture(GL_TEXTURE_2D, 0);
-    last_gltexture := nil;
+    TGlTextureRoutines.last_gltexture := nil;
     last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
@@ -358,7 +358,7 @@ begin
   glColor3f(1.0, 1.0, 1.0);
   glDisable(GL_SCISSOR_TEST);
   GOldScissorOn := false;
-  if gl_shared_texture_palette then
+  if TGlDefsState.gl_shared_texture_palette then
     glDisable(GL_SHARED_TEXTURE_PALETTE_EXT);
 end;
 
@@ -425,7 +425,7 @@ end;
 
 procedure TTestOpenGlSceneFrame.Apply(const AState: TFrameState);
 begin
-  gl_shared_texture_palette := AState.SharedPalette;
+  TGlDefsState.gl_shared_texture_palette := AState.SharedPalette;
   screenblocks := AState.ScreenBlocks;
   SCREENWIDTH := AState.ScreenWidth;
   SCREENHEIGHT := AState.ScreenHeight;
@@ -451,22 +451,22 @@ begin
   extra_green := AState.ExtraGreen;
   extra_blue := AState.ExtraBlue;
   extra_alpha := AState.ExtraAlpha;
-  last_gltexture := nil;
+  TGlTextureRoutines.last_gltexture := nil;
   last_cm := 7;
   TRendererDynLights.numdlitems := 99;
-  camera.position[0] := 0;
-  camera.position[1] := 0;
-  camera.position[2] := 0;
-  camera.rotation[0] := 0;
-  camera.rotation[1] := 0;
-  camera.rotation[2] := 0;
+  TGlDefsState.camera.position[0] := 0;
+  TGlDefsState.camera.position[1] := 0;
+  TGlDefsState.camera.position[2] := 0;
+  TGlDefsState.camera.rotation[0] := 0;
+  TGlDefsState.camera.rotation[1] := 0;
+  TGlDefsState.camera.rotation[2] := 0;
 end;
 
 function TTestOpenGlSceneFrame.Summary: string;
 begin
   Result := Format('camera %s %s %s %s %s %s extra %s %s %s %s dl=%d last_cm=%d',
-    [FloatBits(camera.position[0]), FloatBits(camera.position[1]), FloatBits(camera.position[2]),
-     FloatBits(camera.rotation[0]), FloatBits(camera.rotation[1]), FloatBits(camera.rotation[2]),
+    [FloatBits(TGlDefsState.camera.position[0]), FloatBits(TGlDefsState.camera.position[1]), FloatBits(TGlDefsState.camera.position[2]),
+     FloatBits(TGlDefsState.camera.rotation[0]), FloatBits(TGlDefsState.camera.rotation[1]), FloatBits(TGlDefsState.camera.rotation[2]),
      FloatBits(extra_red), FloatBits(extra_green), FloatBits(extra_blue), FloatBits(extra_alpha),
      TRendererDynLights.numdlitems, last_cm]);
 end;

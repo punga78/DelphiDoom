@@ -47,8 +47,6 @@ const
   MAP_SCALE = MAP_COEFF * FRACUNIT;
 
 var
-  camera: gld_camera_t;
-
   use_fog: boolean = false;
   fog_density: integer = 100;
   use_white_fog: boolean = true;
@@ -60,16 +58,22 @@ var
   gl_renderwireframe: Boolean = false;
   gl_no_glfinish_hack: Boolean = true;
   gl_texture_filter_anisotropic: boolean = false;
-  gl_use_paletted_texture: integer = 0;
-  gl_use_shared_texture_palette: integer = 0;
-  gl_paletted_texture: boolean = false;
-  gl_shared_texture_palette: boolean = false;
 
 type
   lp3DFXFUNC = procedure(i1, i2, i3, i4, i5: integer; const p: pointer);
 
-var
-  gld_ColorTableEXT: lp3DFXFUNC = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TGlDefsState = class sealed
+  public
+    class var
+      camera: gld_camera_t;
+      gl_use_paletted_texture: integer;
+      gl_use_shared_texture_palette: integer;
+      gl_paletted_texture: boolean;
+      gl_shared_texture_palette: boolean;
+      gld_ColorTableEXT: lp3DFXFUNC;
+  end;
 
 type
   gl_filter_t = (

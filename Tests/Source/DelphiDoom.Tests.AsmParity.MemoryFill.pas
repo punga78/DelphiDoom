@@ -91,16 +91,16 @@ end;
 
 procedure TTestAsmMemoryFill.Setup;
 begin
-  FSavedMmx := d_delphi.mmxMachine;
+  FSavedMmx := TDelphiRoutines.mmxMachine;
   // PF_MMX_INSTRUCTIONS_AVAILABLE = 3: without MMX the old functions fall back on the RTL
   FHasMmx := AsmIsProcessorFeaturePresent(3);
   if FHasMmx then
-    d_delphi.mmxMachine := 1;
+    TDelphiRoutines.mmxMachine := 1;
 end;
 
 procedure TTestAsmMemoryFill.TearDown;
 begin
-  d_delphi.mmxMachine := FSavedMmx;
+  TDelphiRoutines.mmxMachine := FSavedMmx;
 end;
 
 procedure TTestAsmMemoryFill.DovrebbeRiempireIByteCometMemset;

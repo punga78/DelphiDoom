@@ -87,9 +87,14 @@ type
     maps: Pmapentry_tArray;
   end;
 
-var
-  u_mapinfo: umapinfo_t;
-  default_mapinfo: umapinfo_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TUMapInfoState = class sealed
+  public
+    class var
+      u_mapinfo: umapinfo_t;
+      default_mapinfo: umapinfo_t;
+  end;
 
 // The records are made from the catalog of IdTech1\MapInfo by TEngineMapInfoRecords
 // (DelphiDoom.Engine.MapInfo.Records)

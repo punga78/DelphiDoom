@@ -122,12 +122,12 @@ begin
 
   printf('R_PrecalcPointInSubSector: Generating matrix.'#13#10);
 
-  SetLength(vertexx, numvertexes);
-  SetLength(vertexy, numvertexes);
-  for i := 0 to numvertexes - 1 do
+  SetLength(vertexx, TSetupBaseRoutines.numvertexes);
+  SetLength(vertexy, TSetupBaseRoutines.numvertexes);
+  for i := 0 to TSetupBaseRoutines.numvertexes - 1 do
   begin
-    vertexx[i] := vertexes[i].x;
-    vertexy[i] := vertexes[i].y;
+    vertexx[i] := TSetupBaseRoutines.vertexes[i].x;
+    vertexy[i] := TSetupBaseRoutines.vertexes[i].y;
   end;
 
   try
@@ -150,7 +150,7 @@ begin
   // the lookup of the renderer keeps pointers: it is read for every object
   for i := 0 to p_in_ss_size - 1 do
     if grid.Cells[i] >= 0 then
-      TRendererSubsectorsData.pointinsubsector[i] := @subsectors[grid.Cells[i]];
+      TRendererSubsectorsData.pointinsubsector[i] := @TSetupBaseRoutines.subsectors[grid.Cells[i]];
 
   printf('  Hit rate is %2.2f%s (%d/%d)'#13#10,
     [grid.HitCount / (TRendererSubsectorsData.p_in_ss_width * TRendererSubsectorsData.p_in_ss_height) * 100, '%', grid.HitCount, TRendererSubsectorsData.p_in_ss_width * TRendererSubsectorsData.p_in_ss_height]);

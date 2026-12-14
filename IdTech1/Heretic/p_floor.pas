@@ -181,7 +181,7 @@ begin
     if secnum < 0 then
       exit;
 
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
     if sec.specialdata <> nil then
@@ -291,7 +291,7 @@ begin
             if TSpecBaseRoutines.twoSided(secnum, i) then
             begin
               side := TSpecBaseRoutines.getSide(secnum, i, 0);
-              if TDelphiRoutines.pDiff(side.sector, @sectors[0], SizeOf(side.sector^)) = secnum then
+              if TDelphiRoutines.pDiff(side.sector, @TSetupBaseRoutines.sectors[0], SizeOf(side.sector^)) = secnum then
               begin
                 sec := TSpecRoutines.getSector(secnum, i, 1);
                 if sec.floorheight = floor.floordestheight then
@@ -345,7 +345,7 @@ begin
     if secnum < 0 then
       exit;
 
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
     if sec.specialdata <> nil then
@@ -378,7 +378,7 @@ begin
           continue;
 
         tsec := sec.lines[i].frontsector;
-        newsecnum := TDelphiRoutines.pDiff(tsec, @sectors[0], SizeOf(sector_t));
+        newsecnum := TDelphiRoutines.pDiff(tsec, @TSetupBaseRoutines.sectors[0], SizeOf(sector_t));
 
         if secnum <> newsecnum then
           continue;
@@ -386,7 +386,7 @@ begin
         tsec := sec.lines[i].backsector;
         if tsec = nil then
           continue;
-        newsecnum := TDelphiRoutines.pDiff(tsec, @sectors[0], SizeOf(sector_t));
+        newsecnum := TDelphiRoutines.pDiff(tsec, @TSetupBaseRoutines.sectors[0], SizeOf(sector_t));
 
         if tsec.floorpic <> texture then
           continue;

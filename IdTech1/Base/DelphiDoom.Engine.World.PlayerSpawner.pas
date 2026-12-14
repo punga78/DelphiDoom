@@ -99,7 +99,7 @@ begin
   ss := TMapGameRules.PointInSector(x, y);
   if ss.midsec >= 0 then
     if mthing.options and MTF_ONMIDSECTOR <> 0 then
-      z := sectors[ss.midsec].ceilingheight;
+      z := TSetupBaseRoutines.sectors[ss.midsec].ceilingheight;
 
   result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER), @mthing);
 

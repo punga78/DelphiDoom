@@ -103,21 +103,21 @@ begin
   gl_texture_filter_anisotropic := AExtensions.IndexOf('GL_EXT_TEXTURE_FILTER_ANISOTROPIC') > -1;
   if gl_texture_filter_anisotropic then
     printf('enabled anisotropic texture filtering'#13#10);
-  if gl_use_paletted_texture <> 0 then
+  if TGlDefsState.gl_use_paletted_texture <> 0 then
   begin
-    gl_paletted_texture := AExtensions.IndexOf('GL_EXT_PALETTED_TEXTURE') > -1;
-    gld_ColorTableEXT := lp3DFXFUNC(wglGetProcAddress('glColorTableEXT'));
-    if not Assigned(gld_ColorTableEXT) then
-      gl_paletted_texture := false
+    TGlDefsState.gl_paletted_texture := AExtensions.IndexOf('GL_EXT_PALETTED_TEXTURE') > -1;
+    TGlDefsState.gld_ColorTableEXT := lp3DFXFUNC(wglGetProcAddress('glColorTableEXT'));
+    if not Assigned(TGlDefsState.gld_ColorTableEXT) then
+      TGlDefsState.gl_paletted_texture := false
     else
       printf('using GL_EXT_paletted_texture'#13#10);
   end;
-  if gl_use_shared_texture_palette <> 0 then
+  if TGlDefsState.gl_use_shared_texture_palette <> 0 then
   begin
-    gl_shared_texture_palette := AExtensions.IndexOf('GL_EXT_SHARED_TEXTURE_PALETTE') > -1;
-    gld_ColorTableEXT := lp3DFXFUNC(wglGetProcAddress('glColorTableEXT'));
-    if not Assigned(gld_ColorTableEXT) then
-      gl_shared_texture_palette := false
+    TGlDefsState.gl_shared_texture_palette := AExtensions.IndexOf('GL_EXT_SHARED_TEXTURE_PALETTE') > -1;
+    TGlDefsState.gld_ColorTableEXT := lp3DFXFUNC(wglGetProcAddress('glColorTableEXT'));
+    if not Assigned(TGlDefsState.gld_ColorTableEXT) then
+      TGlDefsState.gl_shared_texture_palette := false
     else
       printf('using GL_EXT_shared_texture_palette'#13#10);
   end;
@@ -221,15 +221,15 @@ begin
   glClearDepth(1.0);
 {$ENDIF}
 
-  glGetIntegerv(GL_MAX_TEXTURE_SIZE, @gld_max_texturesize);
-  printf('GL_MAX_TEXTURE_SIZE=%d'#13#10, [gld_max_texturesize]);
-  glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, @gld_max_texturesize3d);
-  printf('GL_MAX_3D_TEXTURE_SIZE=%d'#13#10, [gld_max_texturesize3d]);
+  glGetIntegerv(GL_MAX_TEXTURE_SIZE, @TGlTextureRoutines.gld_max_texturesize);
+  printf('GL_MAX_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize]);
+  glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, @TGlTextureRoutines.gld_max_texturesize3d);
+  printf('GL_MAX_3D_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize3d]);
 
   if canuselightmaps then
-    canuselightmaps := (gld_max_texturesize3d >= LIGHTMAPSIZEX) and
-                       (gld_max_texturesize3d >= LIGHTMAPSIZEY) and
-                       (gld_max_texturesize3d >= LIGHTMAPSIZEZ);
+    canuselightmaps := (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEX) and
+                       (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEY) and
+                       (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEZ);
 
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

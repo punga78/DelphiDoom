@@ -42,9 +42,6 @@ uses
 
 // The pairs of the textures of the switches, ended by -1: TEngineSwitchListLoader writes them at
 // the start
-var
-  switchlist: PIntegerArray;
-  numswitches: integer;
 
 type
   /// <summary>
@@ -52,6 +49,10 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TSwitchRoutines = class sealed
+  public
+    class var
+      switchlist: PIntegerArray;
+      numswitches: integer;
   public
     //==============================================================================
     //
@@ -115,9 +116,9 @@ begin
     line.special := 0;
 
   sdnum := line.sidenum[0];
-  texTop := sides[sdnum].toptexture;
-  texMid := sides[sdnum].midtexture;
-  texBot := sides[sdnum].bottomtexture;
+  texTop := TSetupBaseRoutines.sides[sdnum].toptexture;
+  texMid := TSetupBaseRoutines.sides[sdnum].midtexture;
+  texBot := TSetupBaseRoutines.sides[sdnum].bottomtexture;
 
   sound := Ord(sfx_swtchn);
 
@@ -125,39 +126,39 @@ begin
   if line.special = 11 then
     sound := Ord(sfx_swtchx);
 
-  for i := 0 to numswitches * 2 - 1 do
+  for i := 0 to TSwitchRoutines.numswitches * 2 - 1 do
   begin
-    if switchlist[i] = texTop then
+    if TSwitchRoutines.switchlist[i] = texTop then
     begin
-      TSoundRoutines.S_StartSound(buttonlist[0].soundorg, sound);
-      sides[line.sidenum[0]].toptexture := switchlist[i xor 1];
+      TSoundRoutines.S_StartSound(TButtonRoutines.buttonlist[0].soundorg, sound);
+      TSetupBaseRoutines.sides[line.sidenum[0]].toptexture := TSwitchRoutines.switchlist[i xor 1];
 
       if useAgain then
-        TButtonRoutines.P_StartButton(line, top, switchlist[i], BUTTONTIME);
+        TButtonRoutines.P_StartButton(line, top, TSwitchRoutines.switchlist[i], BUTTONTIME);
 
       exit;
     end
     else
     begin
-      if switchlist[i] = texMid then
+      if TSwitchRoutines.switchlist[i] = texMid then
       begin
-        TSoundRoutines.S_StartSound(buttonlist[0].soundorg, sound);
-        sides[line.sidenum[0]].midtexture := switchlist[i xor 1];
+        TSoundRoutines.S_StartSound(TButtonRoutines.buttonlist[0].soundorg, sound);
+        TSetupBaseRoutines.sides[line.sidenum[0]].midtexture := TSwitchRoutines.switchlist[i xor 1];
 
         if useAgain then
-          TButtonRoutines.P_StartButton(line, middle, switchlist[i], BUTTONTIME);
+          TButtonRoutines.P_StartButton(line, middle, TSwitchRoutines.switchlist[i], BUTTONTIME);
 
         exit;
       end
       else
       begin
-        if switchlist[i] = texBot then
+        if TSwitchRoutines.switchlist[i] = texBot then
         begin
-          TSoundRoutines.S_StartSound(buttonlist[0].soundorg, sound);
-          sides[line.sidenum[0]].bottomtexture := switchlist[i xor 1];
+          TSoundRoutines.S_StartSound(TButtonRoutines.buttonlist[0].soundorg, sound);
+          TSetupBaseRoutines.sides[line.sidenum[0]].bottomtexture := TSwitchRoutines.switchlist[i xor 1];
 
           if useAgain then
-            TButtonRoutines.P_StartButton(line, bottom, switchlist[i], BUTTONTIME);
+            TButtonRoutines.P_StartButton(line, bottom, TSwitchRoutines.switchlist[i], BUTTONTIME);
 
           exit;
         end;

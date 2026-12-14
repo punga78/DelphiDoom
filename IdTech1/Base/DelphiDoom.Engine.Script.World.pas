@@ -134,36 +134,36 @@ end;
 
 function TEngineScriptWorld.VertexCount: Integer;
 begin
-  Result := numvertexes;
+  Result := TSetupBaseRoutines.numvertexes;
 end;
 
 function TEngineScriptWorld.VertexX(const AIndex: Integer): Integer;
 begin
-  Result := vertexes[AIndex].x;
+  Result := TSetupBaseRoutines.vertexes[AIndex].x;
 end;
 
 function TEngineScriptWorld.VertexY(const AIndex: Integer): Integer;
 begin
-  Result := vertexes[AIndex].y;
+  Result := TSetupBaseRoutines.vertexes[AIndex].y;
 end;
 
 function TEngineScriptWorld.SideCount: Integer;
 begin
-  Result := numsides;
+  Result := TSetupBaseRoutines.numsides;
 end;
 
 function TEngineScriptWorld.SideOffset(const AIndex: Integer; const AKind: TScriptSideOffset): Integer;
 begin
   case AKind of
-    sofTexture: Result := sides[AIndex].textureoffset;
-    sofTopTexture: Result := sides[AIndex].toptextureoffset;
-    sofBottomTexture: Result := sides[AIndex].bottomtextureoffset;
-    sofMiddleTexture: Result := sides[AIndex].midtextureoffset;
-    sofRow: Result := sides[AIndex].rowoffset;
-    sofTopRow: Result := sides[AIndex].toprowoffset;
+    sofTexture: Result := TSetupBaseRoutines.sides[AIndex].textureoffset;
+    sofTopTexture: Result := TSetupBaseRoutines.sides[AIndex].toptextureoffset;
+    sofBottomTexture: Result := TSetupBaseRoutines.sides[AIndex].bottomtextureoffset;
+    sofMiddleTexture: Result := TSetupBaseRoutines.sides[AIndex].midtextureoffset;
+    sofRow: Result := TSetupBaseRoutines.sides[AIndex].rowoffset;
+    sofTopRow: Result := TSetupBaseRoutines.sides[AIndex].toprowoffset;
   else
     // sofBottomRow (the library never gives sofMidRow)
-    Result := sides[AIndex].bottomrowoffset;
+    Result := TSetupBaseRoutines.sides[AIndex].bottomrowoffset;
   end;
 end;
 
@@ -171,24 +171,24 @@ procedure TEngineScriptWorld.SetSideOffset(const AIndex: Integer; const AKind: T
   const AValue: Integer);
 begin
   case AKind of
-    sofTexture: sides[AIndex].textureoffset := AValue;
-    sofTopTexture: sides[AIndex].toptextureoffset := AValue;
-    sofBottomTexture: sides[AIndex].bottomtextureoffset := AValue;
-    sofMiddleTexture: sides[AIndex].midtextureoffset := AValue;
-    sofRow: sides[AIndex].rowoffset := AValue;
-    sofTopRow: sides[AIndex].toprowoffset := AValue;
+    sofTexture: TSetupBaseRoutines.sides[AIndex].textureoffset := AValue;
+    sofTopTexture: TSetupBaseRoutines.sides[AIndex].toptextureoffset := AValue;
+    sofBottomTexture: TSetupBaseRoutines.sides[AIndex].bottomtextureoffset := AValue;
+    sofMiddleTexture: TSetupBaseRoutines.sides[AIndex].midtextureoffset := AValue;
+    sofRow: TSetupBaseRoutines.sides[AIndex].rowoffset := AValue;
+    sofTopRow: TSetupBaseRoutines.sides[AIndex].toprowoffset := AValue;
   else
-    sides[AIndex].bottomrowoffset := AValue;
+    TSetupBaseRoutines.sides[AIndex].bottomrowoffset := AValue;
   end;
 end;
 
 function TEngineScriptWorld.SideTexture(const AIndex: Integer; const APart: TScriptSidePart): string;
 begin
   case APart of
-    sspTop: Result := TextureNameFromId(sides[AIndex].toptexture);
-    sspBottom: Result := TextureNameFromId(sides[AIndex].bottomtexture);
+    sspTop: Result := TextureNameFromId(TSetupBaseRoutines.sides[AIndex].toptexture);
+    sspBottom: Result := TextureNameFromId(TSetupBaseRoutines.sides[AIndex].bottomtexture);
   else
-    Result := TextureNameFromId(sides[AIndex].midtexture);
+    Result := TextureNameFromId(TSetupBaseRoutines.sides[AIndex].midtexture);
   end;
 end;
 
@@ -201,60 +201,60 @@ begin
   if LId = TEXTURE_INVALID then
     Exit;
   case APart of
-    sspTop: sides[AIndex].toptexture := LId;
-    sspBottom: sides[AIndex].bottomtexture := LId;
+    sspTop: TSetupBaseRoutines.sides[AIndex].toptexture := LId;
+    sspBottom: TSetupBaseRoutines.sides[AIndex].bottomtexture := LId;
   else
-    sides[AIndex].midtexture := LId;
+    TSetupBaseRoutines.sides[AIndex].midtexture := LId;
   end;
 end;
 
 function TEngineScriptWorld.SideSectorId(const AIndex: Integer): Integer;
 begin
-  Result := sides[AIndex].sector.iSectorID;
+  Result := TSetupBaseRoutines.sides[AIndex].sector.iSectorID;
 end;
 
 function TEngineScriptWorld.LineCount: Integer;
 begin
-  Result := numlines;
+  Result := TSetupBaseRoutines.numlines;
 end;
 
 function TEngineScriptWorld.LineVertex(const AIndex: Integer; const ASecond: Boolean): Integer;
 begin
   if ASecond then
-    Result := TDelphiRoutines.pDiff(lines[AIndex].v2, @vertexes[0], SizeOf(vertex_t))
+    Result := TDelphiRoutines.pDiff(TSetupBaseRoutines.lines[AIndex].v2, @TSetupBaseRoutines.vertexes[0], SizeOf(vertex_t))
   else
-    Result := TDelphiRoutines.pDiff(lines[AIndex].v1, @vertexes[0], SizeOf(vertex_t));
+    Result := TDelphiRoutines.pDiff(TSetupBaseRoutines.lines[AIndex].v1, @TSetupBaseRoutines.vertexes[0], SizeOf(vertex_t));
 end;
 
 function TEngineScriptWorld.LineDeltaX(const AIndex: Integer): Integer;
 begin
-  Result := lines[AIndex].dx;
+  Result := TSetupBaseRoutines.lines[AIndex].dx;
 end;
 
 function TEngineScriptWorld.LineDeltaY(const AIndex: Integer): Integer;
 begin
-  Result := lines[AIndex].dy;
+  Result := TSetupBaseRoutines.lines[AIndex].dy;
 end;
 
 function TEngineScriptWorld.LineSpecial(const AIndex: Integer): Integer;
 begin
-  Result := lines[AIndex].special;
+  Result := TSetupBaseRoutines.lines[AIndex].special;
 end;
 
 procedure TEngineScriptWorld.SetLineSpecial(const AIndex: Integer; const AValue: Integer);
 begin
-  lines[AIndex].special := AValue;
+  TSetupBaseRoutines.lines[AIndex].special := AValue;
 end;
 
 function TEngineScriptWorld.LineArgument(const AIndex: Integer; const AArgument: Integer): Integer;
 begin
   case AArgument of
-    0: Result := lines[AIndex].arg1;
-    1: Result := lines[AIndex].arg2;
-    2: Result := lines[AIndex].arg3;
-    3: Result := lines[AIndex].arg4;
+    0: Result := TSetupBaseRoutines.lines[AIndex].arg1;
+    1: Result := TSetupBaseRoutines.lines[AIndex].arg2;
+    2: Result := TSetupBaseRoutines.lines[AIndex].arg3;
+    3: Result := TSetupBaseRoutines.lines[AIndex].arg4;
   else
-    Result := lines[AIndex].arg5;
+    Result := TSetupBaseRoutines.lines[AIndex].arg5;
   end;
 end;
 
@@ -262,12 +262,12 @@ procedure TEngineScriptWorld.SetLineArgument(const AIndex: Integer; const AArgum
   const AValue: Byte);
 begin
   case AArgument of
-    0: lines[AIndex].arg1 := AValue;
-    1: lines[AIndex].arg2 := AValue;
-    2: lines[AIndex].arg3 := AValue;
-    3: lines[AIndex].arg4 := AValue;
+    0: TSetupBaseRoutines.lines[AIndex].arg1 := AValue;
+    1: TSetupBaseRoutines.lines[AIndex].arg2 := AValue;
+    2: TSetupBaseRoutines.lines[AIndex].arg3 := AValue;
+    3: TSetupBaseRoutines.lines[AIndex].arg4 := AValue;
   else
-    lines[AIndex].arg5 := AValue;
+    TSetupBaseRoutines.lines[AIndex].arg5 := AValue;
   end;
 end;
 
@@ -276,14 +276,14 @@ begin
 {$IFDEF HEXEN}
   Result := 0; // the lines of Hexen have arguments and no tag
 {$ELSE}
-  Result := lines[AIndex].tag;
+  Result := TSetupBaseRoutines.lines[AIndex].tag;
 {$ENDIF}
 end;
 
 procedure TEngineScriptWorld.SetLineTag(const AIndex: Integer; const AValue: Integer);
 begin
 {$IFNDEF HEXEN}
-  lines[AIndex].tag := AValue;
+  TSetupBaseRoutines.lines[AIndex].tag := AValue;
 {$ENDIF}
 end;
 
@@ -292,11 +292,11 @@ begin
 {$IFNDEF HEXEN}
   if AFlag = slfTransparent then
   begin
-    Result := lines[AIndex].renderflags and LRF_TRANSPARENT <> 0;
+    Result := TSetupBaseRoutines.lines[AIndex].renderflags and LRF_TRANSPARENT <> 0;
     Exit;
   end;
 {$ENDIF}
-  Result := lines[AIndex].flags and LineFlagMask(AFlag) <> 0;
+  Result := TSetupBaseRoutines.lines[AIndex].flags and LineFlagMask(AFlag) <> 0;
 end;
 
 procedure TEngineScriptWorld.SetLineFlag(const AIndex: Integer; const AFlag: TScriptLineFlag;
@@ -306,24 +306,24 @@ begin
   if AFlag = slfTransparent then
   begin
     if AValue then
-      lines[AIndex].renderflags := lines[AIndex].renderflags or LRF_TRANSPARENT
+      TSetupBaseRoutines.lines[AIndex].renderflags := TSetupBaseRoutines.lines[AIndex].renderflags or LRF_TRANSPARENT
     else
-      lines[AIndex].renderflags := lines[AIndex].renderflags and not LRF_TRANSPARENT;
+      TSetupBaseRoutines.lines[AIndex].renderflags := TSetupBaseRoutines.lines[AIndex].renderflags and not LRF_TRANSPARENT;
     Exit;
   end;
 {$ENDIF}
   if AValue then
-    lines[AIndex].flags := lines[AIndex].flags or LineFlagMask(AFlag)
+    TSetupBaseRoutines.lines[AIndex].flags := TSetupBaseRoutines.lines[AIndex].flags or LineFlagMask(AFlag)
   else
-    lines[AIndex].flags := lines[AIndex].flags and not LineFlagMask(AFlag);
+    TSetupBaseRoutines.lines[AIndex].flags := TSetupBaseRoutines.lines[AIndex].flags and not LineFlagMask(AFlag);
 end;
 
 function TEngineScriptWorld.LineSideNumber(const AIndex: Integer; const ASecond: Boolean): Integer;
 begin
   if ASecond then
-    Result := lines[AIndex].sidenum[1]
+    Result := TSetupBaseRoutines.lines[AIndex].sidenum[1]
   else
-    Result := lines[AIndex].sidenum[0];
+    Result := TSetupBaseRoutines.lines[AIndex].sidenum[0];
 end;
 
 function TEngineScriptWorld.LineSectorId(const AIndex: Integer; const ASecond: Boolean): Integer;
@@ -331,9 +331,9 @@ var
   LSector: Psector_t;
 begin
   if ASecond then
-    LSector := lines[AIndex].backsector
+    LSector := TSetupBaseRoutines.lines[AIndex].backsector
   else
-    LSector := lines[AIndex].frontsector;
+    LSector := TSetupBaseRoutines.lines[AIndex].frontsector;
   if LSector <> nil then
     Result := LSector.iSectorID
   else
@@ -342,15 +342,15 @@ end;
 
 function TEngineScriptWorld.SectorCount: Integer;
 begin
-  Result := numsectors;
+  Result := TSetupBaseRoutines.numsectors;
 end;
 
 function TEngineScriptWorld.SectorHeight(const AIndex: Integer; const APlane: TScriptPlane): Integer;
 begin
   if APlane = splFloor then
-    Result := sectors[AIndex].floorheight
+    Result := TSetupBaseRoutines.sectors[AIndex].floorheight
   else
-    Result := sectors[AIndex].ceilingheight;
+    Result := TSetupBaseRoutines.sectors[AIndex].ceilingheight;
 end;
 
 procedure TEngineScriptWorld.SetSectorHeight(const AIndex: Integer; const APlane: TScriptPlane;
@@ -358,7 +358,7 @@ procedure TEngineScriptWorld.SetSectorHeight(const AIndex: Integer; const APlane
 var
   LSector: Psector_t;
 begin
-  LSector := @sectors[AIndex];
+  LSector := @TSetupBaseRoutines.sectors[AIndex];
   if APlane = splFloor then
     LSector.floorheight := AValue
   else
@@ -369,9 +369,9 @@ end;
 function TEngineScriptWorld.SectorPicture(const AIndex: Integer; const APlane: TScriptPlane): string;
 begin
   if APlane = splFloor then
-    Result := FlatNameFromId(sectors[AIndex].floorpic)
+    Result := FlatNameFromId(TSetupBaseRoutines.sectors[AIndex].floorpic)
   else
-    Result := FlatNameFromId(sectors[AIndex].ceilingpic);
+    Result := FlatNameFromId(TSetupBaseRoutines.sectors[AIndex].ceilingpic);
 end;
 
 procedure TEngineScriptWorld.SetSectorPicture(const AIndex: Integer; const APlane: TScriptPlane;
@@ -382,34 +382,34 @@ begin
   LFlat := TRendererData.R_SafeFlatNumForName(AName);
   if (LFlat >= 0) and (LFlat < TRendererData.numflats) then
     if APlane = splFloor then
-      sectors[AIndex].floorpic := LFlat
+      TSetupBaseRoutines.sectors[AIndex].floorpic := LFlat
     else
-      sectors[AIndex].ceilingpic := LFlat;
+      TSetupBaseRoutines.sectors[AIndex].ceilingpic := LFlat;
 end;
 
 function TEngineScriptWorld.SectorLightLevel(const AIndex: Integer): Integer;
 begin
-  Result := sectors[AIndex].lightlevel;
+  Result := TSetupBaseRoutines.sectors[AIndex].lightlevel;
 end;
 
 procedure TEngineScriptWorld.SetSectorLightLevel(const AIndex: Integer; const AValue: Integer);
 begin
-  sectors[AIndex].lightlevel := AValue;
+  TSetupBaseRoutines.sectors[AIndex].lightlevel := AValue;
 end;
 
 function TEngineScriptWorld.SectorSpecial(const AIndex: Integer): Integer;
 begin
-  Result := sectors[AIndex].special;
+  Result := TSetupBaseRoutines.sectors[AIndex].special;
 end;
 
 function TEngineScriptWorld.SectorTag(const AIndex: Integer): Integer;
 begin
-  Result := sectors[AIndex].tag;
+  Result := TSetupBaseRoutines.sectors[AIndex].tag;
 end;
 
 procedure TEngineScriptWorld.SetSectorTag(const AIndex: Integer; const AValue: Integer);
 begin
-  sectors[AIndex].tag := AValue;
+  TSetupBaseRoutines.sectors[AIndex].tag := AValue;
 end;
 
 function TEngineScriptWorld.SectorActorCount(const AIndex: Integer): Integer;
@@ -417,7 +417,7 @@ var
   LThing: Pmobj_t;
 begin
   Result := 0;
-  LThing := sectors[AIndex].thinglist;
+  LThing := TSetupBaseRoutines.sectors[AIndex].thinglist;
   while LThing <> nil do
   begin
     Inc(Result);
@@ -441,23 +441,23 @@ end;
 
 function TEngineScriptWorld.SectorLineCount(const AIndex: Integer): Integer;
 begin
-  Result := sectors[AIndex].linecount;
+  Result := TSetupBaseRoutines.sectors[AIndex].linecount;
 end;
 
 function TEngineScriptWorld.SectorLineNumber(const AIndex: Integer; const AOrder: Integer): Integer;
 begin
-  Result := TDelphiRoutines.pDiff(sectors[AIndex].lines[AOrder], lines, SizeOf(line_t));
+  Result := TDelphiRoutines.pDiff(TSetupBaseRoutines.sectors[AIndex].lines[AOrder], TSetupBaseRoutines.lines, SizeOf(line_t));
 end;
 
 function TEngineScriptWorld.SectorOffset(const AIndex: Integer; const AKind: TScriptSectorOffset): Integer;
 begin
 {$IFDEF DOOM_OR_STRIFE}
   case AKind of
-    ssoFloorX: Result := sectors[AIndex].floor_xoffs;
-    ssoFloorY: Result := sectors[AIndex].floor_yoffs;
-    ssoCeilingX: Result := sectors[AIndex].ceiling_xoffs;
+    ssoFloorX: Result := TSetupBaseRoutines.sectors[AIndex].floor_xoffs;
+    ssoFloorY: Result := TSetupBaseRoutines.sectors[AIndex].floor_yoffs;
+    ssoCeilingX: Result := TSetupBaseRoutines.sectors[AIndex].ceiling_xoffs;
   else
-    Result := sectors[AIndex].ceiling_yoffs;
+    Result := TSetupBaseRoutines.sectors[AIndex].ceiling_yoffs;
   end;
 {$ELSE}
   Result := 0; // Heretic and Hexen have no offsets of the textures of a sector
@@ -469,11 +469,11 @@ procedure TEngineScriptWorld.SetSectorOffset(const AIndex: Integer; const AKind:
 begin
 {$IFDEF DOOM_OR_STRIFE}
   case AKind of
-    ssoFloorX: sectors[AIndex].floor_xoffs := AValue;
-    ssoFloorY: sectors[AIndex].floor_yoffs := AValue;
-    ssoCeilingX: sectors[AIndex].ceiling_xoffs := AValue;
+    ssoFloorX: TSetupBaseRoutines.sectors[AIndex].floor_xoffs := AValue;
+    ssoFloorY: TSetupBaseRoutines.sectors[AIndex].floor_yoffs := AValue;
+    ssoCeilingX: TSetupBaseRoutines.sectors[AIndex].ceiling_xoffs := AValue;
   else
-    sectors[AIndex].ceiling_yoffs := AValue;
+    TSetupBaseRoutines.sectors[AIndex].ceiling_yoffs := AValue;
   end;
 {$ENDIF}
 end;
@@ -481,13 +481,13 @@ end;
 function TEngineScriptWorld.SectorAngle(const AIndex: Integer; const AKind: TScriptSectorAngle): Integer;
 begin
   case AKind of
-    ssaFloor: Result := Integer(sectors[AIndex].floorangle);
-    ssaFloorX: Result := sectors[AIndex].flooranglex;
-    ssaFloorY: Result := sectors[AIndex].floorangley;
-    ssaCeiling: Result := Integer(sectors[AIndex].ceilingangle);
-    ssaCeilingX: Result := sectors[AIndex].ceilinganglex;
+    ssaFloor: Result := Integer(TSetupBaseRoutines.sectors[AIndex].floorangle);
+    ssaFloorX: Result := TSetupBaseRoutines.sectors[AIndex].flooranglex;
+    ssaFloorY: Result := TSetupBaseRoutines.sectors[AIndex].floorangley;
+    ssaCeiling: Result := Integer(TSetupBaseRoutines.sectors[AIndex].ceilingangle);
+    ssaCeilingX: Result := TSetupBaseRoutines.sectors[AIndex].ceilinganglex;
   else
-    Result := sectors[AIndex].ceilingangley;
+    Result := TSetupBaseRoutines.sectors[AIndex].ceilingangley;
   end;
 end;
 
@@ -495,25 +495,25 @@ procedure TEngineScriptWorld.SetSectorAngle(const AIndex: Integer; const AKind: 
   const AValue: Integer);
 begin
   case AKind of
-    ssaFloor: sectors[AIndex].floorangle := LongWord(AValue);
-    ssaFloorX: sectors[AIndex].flooranglex := AValue;
-    ssaFloorY: sectors[AIndex].floorangley := AValue;
-    ssaCeiling: sectors[AIndex].ceilingangle := LongWord(AValue);
-    ssaCeilingX: sectors[AIndex].ceilinganglex := AValue;
+    ssaFloor: TSetupBaseRoutines.sectors[AIndex].floorangle := LongWord(AValue);
+    ssaFloorX: TSetupBaseRoutines.sectors[AIndex].flooranglex := AValue;
+    ssaFloorY: TSetupBaseRoutines.sectors[AIndex].floorangley := AValue;
+    ssaCeiling: TSetupBaseRoutines.sectors[AIndex].ceilingangle := LongWord(AValue);
+    ssaCeilingX: TSetupBaseRoutines.sectors[AIndex].ceilinganglex := AValue;
   else
-    sectors[AIndex].ceilingangley := AValue;
+    TSetupBaseRoutines.sectors[AIndex].ceilingangley := AValue;
   end;
-  sectors[AIndex].renderflags := sectors[AIndex].renderflags or SRF_INTERPOLATE_ROTATE;
+  TSetupBaseRoutines.sectors[AIndex].renderflags := TSetupBaseRoutines.sectors[AIndex].renderflags or SRF_INTERPOLATE_ROTATE;
 end;
 
 function TEngineScriptWorld.SectorFlag(const AIndex: Integer; const AFlag: TScriptSectorFlag): Boolean;
 begin
   case AFlag of
-    ssfRippleFloor: Result := sectors[AIndex].renderflags and SRF_RIPPLE_FLOOR <> 0;
-    ssfRippleCeiling: Result := sectors[AIndex].renderflags and SRF_RIPPLE_CEILING <> 0;
-    ssfInterpolate: Result := sectors[AIndex].renderflags and SRF_NO_INTERPOLATE = 0;
+    ssfRippleFloor: Result := TSetupBaseRoutines.sectors[AIndex].renderflags and SRF_RIPPLE_FLOOR <> 0;
+    ssfRippleCeiling: Result := TSetupBaseRoutines.sectors[AIndex].renderflags and SRF_RIPPLE_CEILING <> 0;
+    ssfInterpolate: Result := TSetupBaseRoutines.sectors[AIndex].renderflags and SRF_NO_INTERPOLATE = 0;
   else
-    Result := sectors[AIndex].renderflags and SRF_FOG = 0;
+    Result := TSetupBaseRoutines.sectors[AIndex].renderflags and SRF_FOG = 0;
   end;
 end;
 
@@ -537,18 +537,18 @@ begin
     LSet := not AValue; // the engine keeps the flag of the fog the other way round
   end;
   if LSet then
-    sectors[AIndex].renderflags := sectors[AIndex].renderflags or LMask
+    TSetupBaseRoutines.sectors[AIndex].renderflags := TSetupBaseRoutines.sectors[AIndex].renderflags or LMask
   else
-    sectors[AIndex].renderflags := sectors[AIndex].renderflags and not LMask;
+    TSetupBaseRoutines.sectors[AIndex].renderflags := TSetupBaseRoutines.sectors[AIndex].renderflags and not LMask;
 end;
 
 function TEngineScriptWorld.SectorValue(const AIndex: Integer; const AKind: TScriptSectorValue): Integer;
 begin
   case AKind of
-    ssvGravity: Result := sectors[AIndex].gravity;
-    ssvWindThrust: Result := sectors[AIndex].windthrust;
+    ssvGravity: Result := TSetupBaseRoutines.sectors[AIndex].gravity;
+    ssvWindThrust: Result := TSetupBaseRoutines.sectors[AIndex].windthrust;
   else
-    Result := Integer(sectors[AIndex].windangle);
+    Result := Integer(TSetupBaseRoutines.sectors[AIndex].windangle);
   end;
 end;
 
@@ -556,22 +556,22 @@ procedure TEngineScriptWorld.SetSectorValue(const AIndex: Integer; const AKind: 
   const AValue: Integer);
 begin
   case AKind of
-    ssvGravity: sectors[AIndex].gravity := AValue;
-    ssvWindThrust: sectors[AIndex].windthrust := AValue;
+    ssvGravity: TSetupBaseRoutines.sectors[AIndex].gravity := AValue;
+    ssvWindThrust: TSetupBaseRoutines.sectors[AIndex].windthrust := AValue;
   else
-    sectors[AIndex].windangle := LongWord(AValue);
+    TSetupBaseRoutines.sectors[AIndex].windangle := LongWord(AValue);
   end;
 end;
 
 function TEngineScriptWorld.SectorMidSector(const AIndex: Integer): Integer;
 begin
-  Result := sectors[AIndex].midsec;
+  Result := TSetupBaseRoutines.sectors[AIndex].midsec;
 end;
 
 function TEngineScriptWorld.SectorSlopeSectorId(const AIndex: Integer): Integer;
 begin
-  if sectors[AIndex].slopesec <> nil then
-    Result := sectors[AIndex].slopesec.iSectorID
+  if TSetupBaseRoutines.sectors[AIndex].slopesec <> nil then
+    Result := TSetupBaseRoutines.sectors[AIndex].slopesec.iSectorID
   else
     Result := SCRIPT_WORLD_NO_SECTOR;
 end;
@@ -585,7 +585,7 @@ procedure TEngineScriptWorld.MoveSectorZ(const AIndex: Integer; const ADelta: In
 var
   LSector: Psector_t;
 begin
-  LSector := @sectors[AIndex];
+  LSector := @TSetupBaseRoutines.sectors[AIndex];
   LSector.floorheight := LSector.floorheight + ADelta;
   LSector.ceilingheight := LSector.ceilingheight + ADelta;
   TMapBaseRoutines.P_ChangeSector(LSector, False);
@@ -593,7 +593,7 @@ end;
 
 procedure TEngineScriptWorld.PlaySectorSound(const AIndex: Integer; const AName: string);
 begin
-  TEngineScriptActors.PlaySoundAt(@sectors[AIndex].soundorg, AName);
+  TEngineScriptActors.PlaySoundAt(@TSetupBaseRoutines.sectors[AIndex].soundorg, AName);
 end;
 
 procedure TEngineScriptWorld.SetFloorSlope(const AIndex: Integer; const X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3: Integer);

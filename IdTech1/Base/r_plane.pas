@@ -1474,10 +1474,10 @@ begin
     if customskyflat then
     begin
       // Sky Linedef
-      l := @lines[pl.picnum and not PL_SKYFLAT];
+      l := @TSetupBaseRoutines.lines[pl.picnum and not PL_SKYFLAT];
 
       // Sky transferred from first sidedef
-      s := @sides[l.sidenum[0]];
+      s := @TSetupBaseRoutines.sides[l.sidenum[0]];
 
       // Texture comes from upper texture of reference sidedef
       skytexture1 := TRendererData.texturetranslation[s.toptexture];

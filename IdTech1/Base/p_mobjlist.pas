@@ -67,8 +67,13 @@ type
     class procedure P_NotifyMobjKey(const AMobj: Pmobj_t); static;
   end;
 
-var
-  mobjlist: TMobjList;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TMobjListState = class sealed
+  public
+    class var
+      mobjlist: TMobjList;
+  end;
 
 const
   MAXKEY = 2147483647;

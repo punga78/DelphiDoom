@@ -168,7 +168,7 @@ procedure TEngineGlSceneFrame.Start;
 var
   height: integer;
 begin
-  if gl_shared_texture_palette then
+  if TGlDefsState.gl_shared_texture_palette then
     glEnable(GL_SHARED_TEXTURE_PALETTE_EXT);
   TGlRenderRoutines.gld_SetPalette(-1);
 
@@ -228,12 +228,12 @@ begin
   glRotatef(FPitch, 1.0, 0.0, 0.0);
   glRotatef(FYaw,   0.0, 1.0, 0.0);
   glTranslatef(-FCameraX, -FCameraZ, -FCameraY);
-  camera.rotation[0] := FPitch;
-  camera.rotation[1] := FYaw;
-  camera.rotation[2] := FRoll;
-  camera.position[0] := FCameraX;
-  camera.position[1] := FCameraZ;
-  camera.position[2] := FCameraY;
+  TGlDefsState.camera.rotation[0] := FPitch;
+  TGlDefsState.camera.rotation[1] := FYaw;
+  TGlDefsState.camera.rotation[2] := FRoll;
+  TGlDefsState.camera.position[0] := FCameraX;
+  TGlDefsState.camera.position[1] := FCameraZ;
+  TGlDefsState.camera.position[2] := FCameraY;
 
   inc(FRenderMarker);
   FDrawList.BeginFrame(FRenderMarker);
@@ -283,7 +283,7 @@ begin
     glBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ZERO);
     glColor4f(1.0, 1.0, 1.0, 1.0);
     glBindTexture(GL_TEXTURE_2D, 0);
-    last_gltexture := nil;
+    TGlTextureRoutines.last_gltexture := nil;
     last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
@@ -296,7 +296,7 @@ begin
     glDisable(GL_ALPHA_TEST);
     glColor4f(0.3, 0.3, 0.3, 0.3);
     glBindTexture(GL_TEXTURE_2D, 0);
-    last_gltexture := nil;
+    TGlTextureRoutines.last_gltexture := nil;
     last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
@@ -337,7 +337,7 @@ begin
 
     glColor4f(extra_red * 0.25, extra_green * 0.25, extra_blue * 0.25, extra_alpha);
     glBindTexture(GL_TEXTURE_2D, 0);
-    last_gltexture := nil;
+    TGlTextureRoutines.last_gltexture := nil;
     last_cm := -1;
     glBegin(GL_TRIANGLE_STRIP);
       glVertex2f(0.0, 0.0);
@@ -356,7 +356,7 @@ begin
   glColor3f(1.0, 1.0, 1.0);
   glDisable(GL_SCISSOR_TEST);
   FScissorOn := false;
-  if gl_shared_texture_palette then
+  if TGlDefsState.gl_shared_texture_palette then
     glDisable(GL_SHARED_TEXTURE_PALETTE_EXT);
 end;
 

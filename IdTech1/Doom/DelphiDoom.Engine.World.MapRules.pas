@@ -619,7 +619,7 @@ end;
 
 class procedure TMapGameRules.CrossSpecialLine(ld: Pline_t; oldside: integer; thing: Pmobj_t);
 begin
-  TSpecRoutines.P_CrossSpecialLine(TDelphiRoutines.pDiff(ld, lines, SizeOf(line_t)), oldside, thing);
+  TSpecRoutines.P_CrossSpecialLine(TDelphiRoutines.pDiff(ld, TSetupBaseRoutines.lines, SizeOf(line_t)), oldside, thing);
   if thing.player <> nil then
   begin
     TUdmfSpecRoutines.P_ActivateLine(ld, thing, oldside, ULAC_CROSS);
@@ -1074,18 +1074,18 @@ var
   node: Pvanillanode_t;
   nodenum: LongWord;
 begin
-  nodenum := numvanillanodes - 1;
+  nodenum := TSetupBaseRoutines.numvanillanodes - 1;
 
   while nodenum and NF_SUBSECTOR = 0 do
   begin
-    node := @vanillanodes[nodenum];
+    node := @TSetupBaseRoutines.vanillanodes[nodenum];
     if TRendererMain.R_PointOnSideVanilla(x, y, node) then
       nodenum := node.children[1]
     else
       nodenum := node.children[0]
   end;
 
-  result := vanillasubsectors[nodenum and not NF_SUBSECTOR].sector; // JVAL: glbsp
+  result := TSetupBaseRoutines.vanillasubsectors[nodenum and not NF_SUBSECTOR].sector; // JVAL: glbsp
 end;
 
 //==============================================================================
@@ -1095,7 +1095,7 @@ end;
 //==============================================================================
 class function TMapRoutines.P_PointInSector(const x: fixed_t; const y: fixed_t): Psector_t;
 begin
-  if G_IsOldDemoPlaying and hasvanillanodes then
+  if G_IsOldDemoPlaying and TSetupBaseRoutines.hasvanillanodes then
     result := TMapLocalRoutines.P_PointInSectorVanilla(x, y)
   else
     result := TRendererMain.R_PointInSubSector(x, y).sector;

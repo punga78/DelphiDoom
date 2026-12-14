@@ -120,9 +120,9 @@ begin
   end;
 
   tag := line.tag;
-  for i := 0 to numsectors - 1 do
+  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    if sectors[i].tag = tag then
+    if TSetupBaseRoutines.sectors[i].tag = tag then
     begin
       thinker := TTickState.ThinkerCap.next;
       while thinker <> @TTickState.ThinkerCap do
@@ -145,7 +145,7 @@ begin
 
         sector := Psubsector_t(m.subsector).sector;
         // wrong sector
-        if sector <> @sectors[i] then
+        if sector <> @TSetupBaseRoutines.sectors[i] then
         begin
           thinker := thinker.next;
           continue;

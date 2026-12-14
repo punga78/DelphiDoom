@@ -37,7 +37,7 @@ uses
 
 function TEngineModelDefinitionLookup.FindState(const AName: string): Integer;
 begin
-  Result := statenames.IndexOfToken(AName);
+  Result := TStateNamesRoutines.statenames.IndexOfToken(AName);
 end;
 
 end.

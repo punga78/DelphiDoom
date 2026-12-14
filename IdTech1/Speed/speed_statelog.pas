@@ -66,10 +66,17 @@ const
   STATELOG_OPTION = '-speedstate';
   LOG_PERIOD = 35;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSpeedStatelogData = class sealed
+  public
+    class var
+      statelog_checked: boolean;
+      statelog_open: boolean;
+      statelog_file: TextFile;
+  end;
+
 var
-  statelog_checked: boolean = false;
-  statelog_open: boolean = false;
-  statelog_file: TextFile;
   statelog_lasttic: integer = -1;
 
 //==============================================================================
@@ -81,15 +88,15 @@ class procedure TSpeedStateLogRoutines.SH_StateLogOpen;
 var
   LParm: integer;
 begin
-  statelog_checked := true;
+  TSpeedStatelogData.statelog_checked := true;
   LParm := M_CheckParm(STATELOG_OPTION);
-  if (LParm <= 0) or (LParm >= myargc - 1) then
+  if (LParm <= 0) or (LParm >= TArgvRoutines.myargc - 1) then
     exit;
-  AssignFile(statelog_file, myargv[LParm + 1]);
+  AssignFile(TSpeedStatelogData.statelog_file, myargv[LParm + 1]);
   {$I-}
-  Rewrite(statelog_file);
+  Rewrite(TSpeedStatelogData.statelog_file);
   {$I+}
-  statelog_open := IOResult = 0;
+  TSpeedStatelogData.statelog_open := IOResult = 0;
 end;
 
 //==============================================================================
@@ -103,9 +110,9 @@ var
   LLine: string;
   LCar: PRacingCarState;
 begin
-  if not statelog_checked then
+  if not TSpeedStatelogData.statelog_checked then
     SH_StateLogOpen;
-  if not statelog_open then
+  if not TSpeedStatelogData.statelog_open then
     exit;
   if (TTickState.LevelTime mod LOG_PERIOD <> 0) or (TTickState.LevelTime = statelog_lasttic) then
     exit;
@@ -119,8 +126,8 @@ begin
       decide(LCar.IsPlayer, 'P', 'c'), LIndex, LCar.RacePosition, LCar.LapsCompleted,
       LCar.X div 65536, LCar.Y div 65536, LCar.EngineSpeed div RACING_KMH_TO_FIXED, LCar.Gear]);
   end;
-  writeln(statelog_file, LLine);
-  flush(statelog_file);
+  writeln(TSpeedStatelogData.statelog_file, LLine);
+  flush(TSpeedStatelogData.statelog_file);
 end;
 
 //==============================================================================
@@ -132,14 +139,14 @@ class procedure TSpeedStateLogRoutines.SH_StateLogPath(const APath: TArray<TRaci
 var
   LIndex: integer;
 begin
-  if not statelog_checked then
+  if not TSpeedStatelogData.statelog_checked then
     SH_StateLogOpen;
-  if not statelog_open then
+  if not TSpeedStatelogData.statelog_open then
     exit;
   for LIndex := 0 to High(APath) do
-    writeln(statelog_file, Format('path %d x %d y %d angle %d speed %d', [LIndex, APath[LIndex].X, APath[LIndex].Y,
+    writeln(TSpeedStatelogData.statelog_file, Format('path %d x %d y %d angle %d speed %d', [LIndex, APath[LIndex].X, APath[LIndex].Y,
       APath[LIndex].Angle, APath[LIndex].Speed]));
-  flush(statelog_file);
+  flush(TSpeedStatelogData.statelog_file);
 end;
 
 end.

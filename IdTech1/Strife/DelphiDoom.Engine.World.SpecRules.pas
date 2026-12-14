@@ -308,16 +308,23 @@ const
     (istexture: false; endname: '';          startname: '';          speed: 0)
   );
 
-var
-  animdefs: Panimdef_tArray;
-  anims: Panim_tArray;
-  lastanim: integer;
-
 const
 //
 //      Animating line specials
 //
   MAXLINEANIMS = 1024; // JVAL Originally was 64
+
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSpecRulesData = class sealed
+  public
+    class var
+      animdefs: Panimdef_tArray;
+      anims: Panim_tArray;
+      lastanim: integer;
+      numlinespecials: smallint;
+      linespeciallist: array[0..MAXLINEANIMS - 1] of Pline_t;
+  end;
 
 //==============================================================================
 //
@@ -335,16 +342,16 @@ var
 begin
 // JVAL
 // Check for 'ANIMATED' lump
-  animdefs := nil;
+  TSpecRulesData.animdefs := nil;
   lump := TWadRoutines.W_CheckNumForName('ANIMATED');
   if lump >= 0 then
   begin
     len := TWadRoutines.W_LumpLength(lump);
     len := len div SizeOf(wad_animdef_t);
     wadanims := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-    animdefs := Z_Malloc((len + 1) * SizeOf(animdef_t), PU_STATIC, nil);
-    anims := Z_Malloc((len + 1) * SizeOf(anim_t), PU_STATIC, nil);
-    ianimdef := @animdefs[0];
+    TSpecRulesData.animdefs := Z_Malloc((len + 1) * SizeOf(animdef_t), PU_STATIC, nil);
+    TSpecRulesData.anims := Z_Malloc((len + 1) * SizeOf(anim_t), PU_STATIC, nil);
+    ianimdef := @TSpecRulesData.animdefs[0];
     for i := 0 to len - 1 do
     begin
       ianimdef.istexture := wadanims[i].istexture <> 0;
@@ -359,20 +366,20 @@ begin
     ianimdef.startname := '';
     ianimdef.speed := 0;
   end;
-  if animdefs = nil then
+  if TSpecRulesData.animdefs = nil then
   begin
-    animdefs := Z_Malloc(SizeOf(fixedanimdefs), PU_STATIC, nil);
-    anims := Z_Malloc((NUMFIXEDANIMDEFS + 1) * SizeOf(anim_t), PU_STATIC, nil);
-    TDelphiRoutines.memcpy(animdefs, @fixedanimdefs, SizeOf(fixedanimdefs));
+    TSpecRulesData.animdefs := Z_Malloc(SizeOf(fixedanimdefs), PU_STATIC, nil);
+    TSpecRulesData.anims := Z_Malloc((NUMFIXEDANIMDEFS + 1) * SizeOf(anim_t), PU_STATIC, nil);
+    TDelphiRoutines.memcpy(TSpecRulesData.animdefs, @fixedanimdefs, SizeOf(fixedanimdefs));
   end;
 
   //  Init animation
-  lastanim := 0;
+  TSpecRulesData.lastanim := 0;
 
-  ianimdef := @animdefs[0];
+  ianimdef := @TSpecRulesData.animdefs[0];
   while ianimdef.speed <> 0 do
   begin
-    lanim := @anims[lastanim];
+    lanim := @TSpecRulesData.anims[TSpecRulesData.lastanim];
 
     if ianimdef.istexture then
     begin
@@ -411,11 +418,11 @@ begin
         [ianimdef.startname, ianimdef.endname]);
 
     lanim.speed := ianimdef.speed;
-    inc(lastanim);
+    inc(TSpecRulesData.lastanim);
     inc(ianimdef);
   end;
 
-  Z_Free(animdefs);
+  Z_Free(TSpecRulesData.animdefs);
 end;
 
 //==============================================================================
@@ -536,7 +543,7 @@ var
 //==============================================================================
 class procedure TSpecRoutines.P_CrossSpecialLine(linenum: integer; side: integer; thing: Pmobj_t);
 begin
-  P_CrossSpecialLinePtr(@lines[linenum], side, thing);
+  P_CrossSpecialLinePtr(@TSetupBaseRoutines.lines[linenum], side, thing);
 end;
 
 //==============================================================================
@@ -674,7 +681,7 @@ begin
     230:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Open Door if Quest
-        sidedef := @sides[line.sidenum[0]];
+        sidedef := @TSetupBaseRoutines.sides[line.sidenum[0]];
         flag := (sidedef.rowoffset div FRACUNIT) - 1;
 
         if Pplayer_t(thing.player).questflags and TDelphiRoutines._SHLW(1, flag) <> 0 then
@@ -695,7 +702,7 @@ begin
     227:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Close Door if Quest
-        sidedef := @sides[line.sidenum[0]];
+        sidedef := @TSetupBaseRoutines.sides[line.sidenum[0]];
         flag := (sidedef.rowoffset div FRACUNIT) - 1;
 
         if Pplayer_t(thing.player).questflags and TDelphiRoutines._SHLW(1, flag) <> 0 then
@@ -830,7 +837,7 @@ begin
     193:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Floor Lower to Lowest if Quest
-        sidedef := @sides[line.sidenum[0]];
+        sidedef := @TSetupBaseRoutines.sides[line.sidenum[0]];
         flag := (sidedef.rowoffset div FRACUNIT) - 1; // note is fixed_t
 
         // must have the questflag indicated in the line's y offset
@@ -1045,7 +1052,7 @@ begin
     187:
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Clear Force Fields if Quest
-        sidedef := @sides[line.sidenum[0]];
+        sidedef := @TSetupBaseRoutines.sides[line.sidenum[0]];
         flag := (sidedef.rowoffset div FRACUNIT) - 1; // note is fixed_t
 
         // must have the questflag indicated in the line's y offset
@@ -1293,7 +1300,7 @@ begin
     216:
       begin
         // haleyjd 09/21/10: [STRIFE] WR Raise Door if Quest
-        sidedef := @sides[line.sidenum[0]];
+        sidedef := @TSetupBaseRoutines.sides[line.sidenum[0]];
         flag := (sidedef.rowoffset div FRACUNIT) - 1; // note is fixed_t.
 
         if Pplayer_t(thing.player).questflags and TDelphiRoutines._SHLW(1, flag) <> 0 then
@@ -1428,9 +1435,9 @@ begin
 
           if TGameSession.NetGame and (TGameSession.DeathMatch <> 0) then
           begin
-            if levelTimer and (levelTimeCount <> 0) then
+            if TSpecHeaderState.levelTimer and (TSpecHeaderState.levelTimeCount <> 0) then
             begin
-              crosslinestr := itoa((levelTimeCount div TICRATE) div 60) + ' min left';
+              crosslinestr := itoa((TSpecHeaderState.levelTimeCount div TICRATE) div 60) + ' min left';
               exit;
             end;
 
@@ -2203,10 +2210,6 @@ begin
   end;
 end;
 
-var
-  numlinespecials: smallint;
-  linespeciallist: array[0..MAXLINEANIMS - 1] of Pline_t;
-
 //==============================================================================
 //
 // P_UpdateSpecials
@@ -2225,17 +2228,17 @@ var
   button: Pbutton_t;
 begin
   // LEVEL TIMER
-  if levelTimer then
+  if TSpecHeaderState.levelTimer then
   begin
-    if levelTimeCount > 0 then  // [STRIFE] Does not allow to go negative
-      dec(levelTimeCount);
+    if TSpecHeaderState.levelTimeCount > 0 then  // [STRIFE] Does not allow to go negative
+      dec(TSpecHeaderState.levelTimeCount);
 
   end;
 
   // ANIMATE FLATS AND TEXTURES GLOBALLY
-  for j := 0 to lastanim - 1 do
+  for j := 0 to TSpecRulesData.lastanim - 1 do
   begin
-    anim := @anims[j];
+    anim := @TSpecRulesData.anims[j];
     for i := anim.basepic to anim.basepic + anim.numpics - 1 do
     begin
       pic := anim.basepic + ((TTickState.LevelTime div anim.speed + i) mod anim.numpics);
@@ -2249,60 +2252,60 @@ begin
   TRendererRipple.curripple := @TRendererRipple.r_defripple[TTickState.LevelTime and 31];
 
   // ANIMATE LINE SPECIALS
-  for i := 0 to numlinespecials - 1 do
+  for i := 0 to TSpecRulesData.numlinespecials - 1 do
   begin
-    line := linespeciallist[i];
+    line := TSpecRulesData.linespeciallist[i];
     case line.special of
-      48: inc(sides[line.sidenum[0]].textureoffset, FRACUNIT);
+      48: inc(TSetupBaseRoutines.sides[line.sidenum[0]].textureoffset, FRACUNIT);
      142: // haleyjd 09/25/10 [STRIFE] Scroll Up Slow
-          inc(sides[line.sidenum[0]].rowoffset, FRACUNIT);
+          inc(TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset, FRACUNIT);
      143: // haleyjd 09/25/10 [STRIFE] Scroll Down Fast (3 Units/Tic)
-          dec(sides[line.sidenum[0]].rowoffset, 3 * FRACUNIT);
+          dec(TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset, 3 * FRACUNIT);
      149: // haleyjd 09/25/10 [STRIFE] Scroll Down Slow
-          dec(sides[line.sidenum[0]].rowoffset, FRACUNIT);
+          dec(TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset, FRACUNIT);
 
      UDMF_SPECIAL_START + 100: // Scroll_Texture_Left
-        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset + TDelphiRoutines._SHL(line.arg1, 10);
+        TSetupBaseRoutines.sides[line.sidenum[0]].textureoffset := TSetupBaseRoutines.sides[line.sidenum[0]].textureoffset + TDelphiRoutines._SHL(line.arg1, 10);
 
      UDMF_SPECIAL_START + 101: // Scroll_Texture_Right
-        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset - TDelphiRoutines._SHL(line.arg1, 10);
+        TSetupBaseRoutines.sides[line.sidenum[0]].textureoffset := TSetupBaseRoutines.sides[line.sidenum[0]].textureoffset - TDelphiRoutines._SHL(line.arg1, 10);
 
      UDMF_SPECIAL_START + 102: // Scroll_Texture_Up
-        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset + TDelphiRoutines._SHL(line.arg1, 10);
+        TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset := TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset + TDelphiRoutines._SHL(line.arg1, 10);
 
      UDMF_SPECIAL_START + 103: // Scroll_Texture_Down
-        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset - TDelphiRoutines._SHL(line.arg1, 10);
+        TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset := TSetupBaseRoutines.sides[line.sidenum[0]].rowoffset - TDelphiRoutines._SHL(line.arg1, 10);
     end;
   end;
 
   // HANDLE LIGHTNING
-  if LevelHasLightning then
+  if TUdmfSpecRoutines.LevelHasLightning then
   begin
-    if (NextLightningFlash = 0) or (LightningFlash <> 0) then
+    if (TUdmfSpecRoutines.NextLightningFlash = 0) or (TUdmfSpecRoutines.LightningFlash <> 0) then
       TUdmfSpecRoutines.P_LightningFlash
     else
-      dec(NextLightningFlash);
+      dec(TUdmfSpecRoutines.NextLightningFlash);
   end;
 
   // DO BUTTONS
-  button := @buttonlist[0];
+  button := @TButtonRoutines.buttonlist[0];
   for i := 0 to MAXBUTTONS - 1 do
   begin
     if button.btimer <> 0 then
     begin
-      button.btimer := buttonlist[i].btimer - 1;
+      button.btimer := TButtonRoutines.buttonlist[i].btimer - 1;
 
       if button.btimer = 0 then
       begin
         case button.where of
           top:
-            sides[button.line.sidenum[0]].toptexture := button.btexture;
+            TSetupBaseRoutines.sides[button.line.sidenum[0]].toptexture := button.btexture;
 
           middle:
-            sides[button.line.sidenum[0]].midtexture := button.btexture;
+            TSetupBaseRoutines.sides[button.line.sidenum[0]].midtexture := button.btexture;
 
           bottom:
-            sides[button.line.sidenum[0]].bottomtexture := button.btexture;
+            TSetupBaseRoutines.sides[button.line.sidenum[0]].bottomtexture := button.btexture;
         end;
         TSoundRoutines.S_StartSound(@button.soundorg, Ord(sfx_swtchn));
         TDelphiRoutines.ZeroMemory(button, SizeOf(button_t));
@@ -2333,7 +2336,7 @@ var
   ang: angle_t;
 begin
   // See if -TIMER needs to be used.
-  levelTimer := false;
+  TSpecHeaderState.levelTimer := false;
 
   // JVAL: Reformated
   if TGameSession.DeathMatch <> 0 then
@@ -2342,23 +2345,23 @@ begin
     i := M_CheckParm('-avg');
     if i <> 0 then
     begin
-      levelTimer := true;
-      levelTimeCount := 20 * 60 * TICRATE;
+      TSpecHeaderState.levelTimer := true;
+      TSpecHeaderState.levelTimeCount := 20 * 60 * TICRATE;
     end;
 
     i := M_CheckParm('-timer');
     if i <> 0 then
     begin
       time := atoi(myargv[i + 1]) * 60 * TICRATE;
-      levelTimer := true;
-      levelTimeCount := time;
+      TSpecHeaderState.levelTimer := true;
+      TSpecHeaderState.levelTimeCount := time;
     end;
   end;
 
   //  Init special SECTORs.
-  sector := @sectors[0];
+  sector := @TSetupBaseRoutines.sectors[0];
   dec(sector);
-  for i := 0 to numsectors - 1 do
+  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     inc(sector);
     if sector.special = 0 then
@@ -2445,10 +2448,10 @@ begin
   end;
 
     //  Init line EFFECTs
-  numlinespecials := 0;
-  for i := 0 to numlines - 1 do
+  TSpecRulesData.numlinespecials := 0;
+  for i := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    case lines[i].special of
+    case TSetupBaseRoutines.lines[i].special of
       48, 142, 143, 149,  // JVAL: Strife Scrolling specials
       UDMF_SPECIAL_START + 100,
       UDMF_SPECIAL_START + 101,
@@ -2456,10 +2459,10 @@ begin
       UDMF_SPECIAL_START + 103: // JVAL: Scrolling specials
         begin
           // EFFECT FIRSTCOL SCROLL+
-          if numlinespecials < MAXLINEANIMS then
+          if TSpecRulesData.numlinespecials < MAXLINEANIMS then
           begin
-            linespeciallist[numlinespecials] := @lines[i];
-            inc(numlinespecials);
+            TSpecRulesData.linespeciallist[TSpecRulesData.numlinespecials] := @TSetupBaseRoutines.lines[i];
+            inc(TSpecRulesData.numlinespecials);
           end;
         end;
     end;
@@ -2472,7 +2475,7 @@ begin
   TTickRoutines.P_World.UdmfPlats.Clear;
 
   for i := 0 to MAXBUTTONS - 1 do
-    TDelphiRoutines.ZeroMemory(@buttonlist[i], SizeOf(button_t));
+    TDelphiRoutines.ZeroMemory(@TButtonRoutines.buttonlist[i], SizeOf(button_t));
 
   TScrollRoutines.P_SpawnScrollers;
 
@@ -2480,105 +2483,105 @@ begin
 
   TFrictionPusherRoutines.P_SpawnPushers;   // phares 3/20/98: New pusher model using linedefs
 
-  for i := 0 to numlines - 1 do
-    case lines[i].special of
+  for i := 0 to TSetupBaseRoutines.numlines - 1 do
+    case TSetupBaseRoutines.lines[i].special of
       // killough 3/7/98:
       // support for drawn heights coming from different sector
       242:
         begin
-          sec := TDelphiRoutines.pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
+          sec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[i].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
-            sectors[s].heightsec := sec;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+            TSetupBaseRoutines.sectors[s].heightsec := sec;
         end;
 
       // killough 3/16/98: Add support for setting
       // floor lighting independently (e.g. lava)
       213:
         begin
-          sec := TDelphiRoutines.pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
+          sec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[i].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
-            sectors[s].floorlightsec := sec;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+            TSetupBaseRoutines.sectors[s].floorlightsec := sec;
         end;
 
       // killough 4/11/98: Add support for setting
       // ceiling lighting independently
       261:
         begin
-          sec := TDelphiRoutines.pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
+          sec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[i].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
-            sectors[s].ceilinglightsec := sec;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+            TSetupBaseRoutines.sectors[s].ceilinglightsec := sec;
         end;
       // JVAL: ripple effect to tagged sectors floor
       279:
         begin
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
-            sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_FLOOR;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+            TSetupBaseRoutines.sectors[s].renderflags := TSetupBaseRoutines.sectors[s].renderflags or SRF_RIPPLE_FLOOR;
         end;
       // JVAL: ripple effect to tagged sectors ceiling
       280:
         begin
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
-            sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_CEILING;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+            TSetupBaseRoutines.sectors[s].renderflags := TSetupBaseRoutines.sectors[s].renderflags or SRF_RIPPLE_CEILING;
         end;
       // JVAL: ladder to tagged sectors (when sliding)
       282:
         begin
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
-            sectors[s].flags := sectors[s].flags or SF_LADDER;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+            TSetupBaseRoutines.sectors[s].flags := TSetupBaseRoutines.sectors[s].flags or SF_LADDER;
         end;
       // JVAL: Slip while descenting a sloped sector
       283:
         begin
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
-            sectors[s].flags := sectors[s].flags or SF_SLIPSLOPEDESCENT;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+            TSetupBaseRoutines.sectors[s].flags := TSetupBaseRoutines.sectors[s].flags or SF_SLIPSLOPEDESCENT;
         end;
       // JVAL: 20200517 - Rotate sector floor
       284:
         begin
-          ang := TRendererMain.R_PointToAngle2(lines[i].v1.x, lines[i].v1.y, lines[i].v2.x, lines[i].v2.y);
+          ang := TRendererMain.R_PointToAngle2(TSetupBaseRoutines.lines[i].v1.x, TSetupBaseRoutines.lines[i].v1.y, TSetupBaseRoutines.lines[i].v2.x, TSetupBaseRoutines.lines[i].v2.y);
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
           begin
-            sectors[s].floorangle := ang;
-            sectors[s].flooranglex := lines[i].v1.x;
-            sectors[s].floorangley := lines[i].v1.y;
+            TSetupBaseRoutines.sectors[s].floorangle := ang;
+            TSetupBaseRoutines.sectors[s].flooranglex := TSetupBaseRoutines.lines[i].v1.x;
+            TSetupBaseRoutines.sectors[s].floorangley := TSetupBaseRoutines.lines[i].v1.y;
           end;
         end;
       // JVAL: 20200517 - Rotate sector ceiling
       285:
         begin
-          ang := TRendererMain.R_PointToAngle2(lines[i].v1.x, lines[i].v1.y, lines[i].v2.x, lines[i].v2.y);
+          ang := TRendererMain.R_PointToAngle2(TSetupBaseRoutines.lines[i].v1.x, TSetupBaseRoutines.lines[i].v1.y, TSetupBaseRoutines.lines[i].v2.x, TSetupBaseRoutines.lines[i].v2.y);
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
           begin
-            sectors[s].ceilingangle := ang;
-            sectors[s].ceilinganglex := lines[i].v1.x;
-            sectors[s].ceilingangley := lines[i].v1.y;
+            TSetupBaseRoutines.sectors[s].ceilingangle := ang;
+            TSetupBaseRoutines.sectors[s].ceilinganglex := TSetupBaseRoutines.lines[i].v1.x;
+            TSetupBaseRoutines.sectors[s].ceilingangley := TSetupBaseRoutines.lines[i].v1.y;
           end;
         end;
       291:  // JVAL: 20200521 - Offset floor texture to vector
         begin
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
           begin
-            sectors[s].floor_xoffs := lines[i].dx;
-            sectors[s].floor_yoffs := lines[i].dy;
+            TSetupBaseRoutines.sectors[s].floor_xoffs := TSetupBaseRoutines.lines[i].dx;
+            TSetupBaseRoutines.sectors[s].floor_yoffs := TSetupBaseRoutines.lines[i].dy;
           end;
         end;
       292:  // JVAL: 20200521 - Offset ceiling texture to vector
         begin
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
           begin
-            sectors[s].ceiling_xoffs := lines[i].dx;
-            sectors[s].ceiling_yoffs := lines[i].dy;
+            TSetupBaseRoutines.sectors[s].ceiling_xoffs := TSetupBaseRoutines.lines[i].dx;
+            TSetupBaseRoutines.sectors[s].ceiling_yoffs := TSetupBaseRoutines.lines[i].dy;
           end;
         end;
     end;

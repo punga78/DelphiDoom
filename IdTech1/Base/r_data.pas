@@ -1344,7 +1344,7 @@ class procedure TRendererData.R_FreeMemory;
 var
   LIndex: integer;
 begin
-  if in_i_error then
+  if TSystemRoutines.in_i_error then
   begin
     R_SafeFreeMemory;
     exit;
@@ -1460,7 +1460,7 @@ begin
   TWadRoutines.W_ReadLump(LLump, @LBytes[0]);
   LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
   TDelphiRoutines.memcpy(colormaps, @LBytes[0], LLength);
-  v_translation := colormaps;
+  TVideoRoutines.v_translation := colormaps;
 {$IFNDEF OPENGL}
   TRendererMain.R_SetRenderingFunctions;
   TRendererMain.R_SetPalette64;
@@ -1752,21 +1752,21 @@ begin
   LPlaninput.TextureCount := numtextures;
   LPlaninput.SpriteCount := TRendererThings.numspritespresent;
 
-  SetLength(LPlaninput.SectorFlats, numsectors * 2);
-  for LIndex := 0 to numsectors - 1 do
+  SetLength(LPlaninput.SectorFlats, TSetupBaseRoutines.numsectors * 2);
+  for LIndex := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    LPlaninput.SectorFlats[LIndex * 2] := sectors[LIndex].floorpic;
-    LPlaninput.SectorFlats[LIndex * 2 + 1] := sectors[LIndex].ceilingpic;
+    LPlaninput.SectorFlats[LIndex * 2] := TSetupBaseRoutines.sectors[LIndex].floorpic;
+    LPlaninput.SectorFlats[LIndex * 2 + 1] := TSetupBaseRoutines.sectors[LIndex].ceilingpic;
   end;
   // JVAL: Precaching animated flats
   LPlaninput.ExtraFlats := R_GameRules.AnimatedFlats;
 
-  SetLength(LPlaninput.SideTextures, numsides * 3);
-  for LIndex := 0 to numsides - 1 do
+  SetLength(LPlaninput.SideTextures, TSetupBaseRoutines.numsides * 3);
+  for LIndex := 0 to TSetupBaseRoutines.numsides - 1 do
   begin
-    LPlaninput.SideTextures[LIndex * 3] := sides[LIndex].toptexture;
-    LPlaninput.SideTextures[LIndex * 3 + 1] := sides[LIndex].midtexture;
-    LPlaninput.SideTextures[LIndex * 3 + 2] := sides[LIndex].bottomtexture;
+    LPlaninput.SideTextures[LIndex * 3] := TSetupBaseRoutines.sides[LIndex].toptexture;
+    LPlaninput.SideTextures[LIndex * 3 + 1] := TSetupBaseRoutines.sides[LIndex].midtexture;
+    LPlaninput.SideTextures[LIndex * 3 + 2] := TSetupBaseRoutines.sides[LIndex].bottomtexture;
   end;
   // Sky texture is always present.
   // Note that F_SKY1 is the name used to

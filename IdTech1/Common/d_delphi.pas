@@ -125,9 +125,6 @@ type
 
   TOutProc = procedure (const s: string);
 
-var
-  outproc: TOutProc = nil;
-
 //==============================================================================
 //
 // sprintf
@@ -239,9 +236,6 @@ procedure realloc(var APointer: pointer; const AOldSize, ANewSize: integer);
 //
 //==============================================================================
 procedure memfree(var APointer: pointer; const ASize: integer);
-
-var
-  memoryusage: integer = 0;
 
 //==============================================================================
 //
@@ -1094,10 +1088,6 @@ function IsExtendedInRange(const ATest, ABound1, ABound2: Extended): boolean;
 //==============================================================================
 function GetIntegerInRange(const AValue, ABound1, ABound2: integer): integer;
 
-var
-  mmxMachine: byte = 0;
-  AMD3DNowMachine: byte = 0;
-
 type
   union_8b = record
     case integer of
@@ -1203,6 +1193,12 @@ type
   ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
   /// </summary>
   TDelphiRoutines = class sealed
+  public
+    class var
+      outproc: TOutProc;
+      memoryusage: integer;
+      mmxMachine: byte;
+      AMD3DNowMachine: byte;
   strict private
     /// <summary>The mask itself, or "*.*" when it is empty.</summary>
     class function fmask(const AMask: string): string; static;
@@ -1971,8 +1967,8 @@ end;
 //==============================================================================
 class procedure TDelphiRoutines.printf(const AText: string);
 begin
-  if Assigned(outproc) then
-    outproc(AText)
+  if Assigned(TDelphiRoutines.outproc) then
+    TDelphiRoutines.outproc(AText)
   else if IsConsole then
     write(AText);
 end;
@@ -2310,7 +2306,7 @@ var
 {$ENDIF}
 begin
 {$IFNDEF FPC}
-  if mmxMachine = 0 then
+  if TDelphiRoutines.mmxMachine = 0 then
   begin
 {$ENDIF}
     FillChar(ADestination^, ACount, AValue);
@@ -2451,7 +2447,7 @@ var
 {$ENDIF}
 begin
 {$IFNDEF FPC}
-  if mmxMachine = 0 then
+  if TDelphiRoutines.mmxMachine = 0 then
   begin
 {$ENDIF}
     for LIndex := 0 to ACount - 1 do
@@ -2592,7 +2588,7 @@ begin
   LDestination := PByte(ADestination);
   LCount := ACount;
 
-  if mmxMachine = 0 then
+  if TDelphiRoutines.mmxMachine = 0 then
   begin
     for LIndex := 0 to LCount - 1 do
       PIntegerArray(LDestination)[LIndex] := AValue;
@@ -2719,7 +2715,7 @@ begin
   else
   begin
     GetMem(result, ASize);
-    memoryusage := memoryusage + ASize;
+    TDelphiRoutines.memoryusage := TDelphiRoutines.memoryusage + ASize;
   end;
 end;
 
@@ -2761,7 +2757,7 @@ begin
   else if ANewSize <> AOldSize then
   begin
     reallocmem(APointer, ANewSize);
-    memoryusage := memoryusage - AOldSize + ANewSize;
+    TDelphiRoutines.memoryusage := TDelphiRoutines.memoryusage - AOldSize + ANewSize;
   end;
 end;
 
@@ -2776,7 +2772,7 @@ begin
   begin
     FreeMem(APointer, ASize);
     APointer := nil;
-    memoryusage := memoryusage - ASize;
+    TDelphiRoutines.memoryusage := TDelphiRoutines.memoryusage - ASize;
   end;
 end;
 
@@ -5891,7 +5887,7 @@ var
 {$ENDIF}
 begin
 {$IFNDEF FPC}
-  if mmxMachine = 0 then
+  if TDelphiRoutines.mmxMachine = 0 then
   begin
 {$ENDIF}
     FillChar(ADestination^, ACount, 0);

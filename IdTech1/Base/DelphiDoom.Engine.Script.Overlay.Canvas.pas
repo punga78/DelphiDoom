@@ -120,7 +120,7 @@ begin
   LLookup := AParameters.Data.Lookup;
 
   LStart := AParameters.Data.FirstLookup[AParameters.Start];
-  LDestination := @screen32[LStart];
+  LDestination := @TVideoDataRoutines.screen32[LStart];
 
   LFinish := AParameters.Data.LastLookup[AParameters.Finish];
 
@@ -440,7 +440,7 @@ end;
 
 function TEngineOverlayCanvas.IsFirstInterpolation: Boolean;
 begin
-  Result := d_net.firstinterpolation;
+  Result := TNetLoopState.firstinterpolation;
 end;
 
 procedure TEngineOverlayCanvas.Warning(const AText: string);

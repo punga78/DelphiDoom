@@ -339,8 +339,8 @@ end;
 procedure TLevelLoader.SpawnThings(AMapLump: Integer);
 begin
   TTickRoutines.P_World.ClearCorpses;
-  po_NumPolyobjs := 0;
-  deathmatch_p := 0;
+  TPolyobjRoutines.po_NumPolyobjs := 0;
+  TSetupBaseRoutines.deathmatch_p := 0;
   FRules.BeforeThings;
 
   if FGame.IsDeveloperMode then

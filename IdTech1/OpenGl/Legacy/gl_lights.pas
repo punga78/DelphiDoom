@@ -60,8 +60,13 @@ uses
   r_lights,
   z_zone;
 
-var
-  lighttexture: PGLTexture;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TGlLightsData = class sealed
+  public
+    class var
+      lighttexture: PGLTexture;
+  end;
 
 //==============================================================================
 //
@@ -74,68 +79,68 @@ var
   LI: integer;
   LC: byte;
 begin
-  last_gltexture := nil;
-  if not Assigned(lighttexture) then
+  TGlTextureRoutines.last_gltexture := nil;
+  if not Assigned(TGlLightsData.lighttexture) then
   begin
-    lighttexture := Z_Malloc(SizeOf(GLTexture), PU_STATIC, nil);
-    ZeroMemory(lighttexture, SizeOf(GLTexture));
-    lighttexture.mipmap := use_mipmapping;
-    lighttexture.realtexwidth := LIGHTBOOSTSIZE;
-    lighttexture.realtexheight := LIGHTBOOSTSIZE;
-    lighttexture.leftoffset := 0;
-    lighttexture.topoffset := 0;
-    lighttexture.tex_width := LIGHTBOOSTSIZE;
-    lighttexture.tex_height := LIGHTBOOSTSIZE;
-    lighttexture.width := LIGHTBOOSTSIZE;
-    lighttexture.height := LIGHTBOOSTSIZE;
-    lighttexture.buffer_width := LIGHTBOOSTSIZE;
-    lighttexture.buffer_height := LIGHTBOOSTSIZE;
-    if lighttexture.buffer_width <> 0 then
-      lighttexture.inv_buffer_width := 1.0 / lighttexture.buffer_width
+    TGlLightsData.lighttexture := Z_Malloc(SizeOf(GLTexture), PU_STATIC, nil);
+    ZeroMemory(TGlLightsData.lighttexture, SizeOf(GLTexture));
+    TGlLightsData.lighttexture.mipmap := TGlTextureRoutines.use_mipmapping;
+    TGlLightsData.lighttexture.realtexwidth := LIGHTBOOSTSIZE;
+    TGlLightsData.lighttexture.realtexheight := LIGHTBOOSTSIZE;
+    TGlLightsData.lighttexture.leftoffset := 0;
+    TGlLightsData.lighttexture.topoffset := 0;
+    TGlLightsData.lighttexture.tex_width := LIGHTBOOSTSIZE;
+    TGlLightsData.lighttexture.tex_height := LIGHTBOOSTSIZE;
+    TGlLightsData.lighttexture.width := LIGHTBOOSTSIZE;
+    TGlLightsData.lighttexture.height := LIGHTBOOSTSIZE;
+    TGlLightsData.lighttexture.buffer_width := LIGHTBOOSTSIZE;
+    TGlLightsData.lighttexture.buffer_height := LIGHTBOOSTSIZE;
+    if TGlLightsData.lighttexture.buffer_width <> 0 then
+      TGlLightsData.lighttexture.inv_buffer_width := 1.0 / TGlLightsData.lighttexture.buffer_width
     else
-      lighttexture.inv_buffer_width := 0.0;
-    if lighttexture.buffer_height <> 0 then
-      lighttexture.inv_buffer_height := 1.0 / lighttexture.buffer_height
+      TGlLightsData.lighttexture.inv_buffer_width := 0.0;
+    if TGlLightsData.lighttexture.buffer_height <> 0 then
+      TGlLightsData.lighttexture.inv_buffer_height := 1.0 / TGlLightsData.lighttexture.buffer_height
     else
-      lighttexture.inv_buffer_height := 0.0;
-    lighttexture.buffer_size := LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord);
-    lighttexture.textype := GLDT_LIGHT;
-    glGenTextures(1, @lighttexture.glTexID[Ord(CR_DEFAULT)]);
-    glBindTexture(GL_TEXTURE_2D, lighttexture.glTexID[Ord(CR_DEFAULT)]);
+      TGlLightsData.lighttexture.inv_buffer_height := 0.0;
+    TGlLightsData.lighttexture.buffer_size := LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord);
+    TGlLightsData.lighttexture.textype := GLDT_LIGHT;
+    glGenTextures(1, @TGlLightsData.lighttexture.glTexID[Ord(CR_DEFAULT)]);
+    glBindTexture(GL_TEXTURE_2D, TGlLightsData.lighttexture.glTexID[Ord(CR_DEFAULT)]);
     if not Assigned(TRendererLightsState.lightboost) then
       TRendererLights.R_InitLightBoost;
-    LBuffer := malloc(lighttexture.buffer_size);
+    LBuffer := malloc(TGlLightsData.lighttexture.buffer_size);
     // JVAL: Translate lightboost to texture
     for LI := 0 to LIGHTBOOSTSIZE * LIGHTBOOSTSIZE - 1 do
     begin
       LC := (TRendererLightsState.lightboost[LI] - FRACUNIT) shr 8;
       LBuffer[LI] := LC + LC shl 8 + LC shl 16 + LC shl 24;
     end;
-    if use_mipmapping then
+    if TGlTextureRoutines.use_mipmapping then
     begin
       gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
-                        lighttexture.buffer_width, lighttexture.buffer_height,
+                        TGlLightsData.lighttexture.buffer_width, TGlLightsData.lighttexture.buffer_height,
                         GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
-      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_mipmap_filter);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_mipmap_filter);
       if gl_texture_filter_anisotropic then
         glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, 2.0);
     end
     else
     begin
       glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
-                   lighttexture.buffer_width, lighttexture.buffer_height,
+                   TGlLightsData.lighttexture.buffer_width, TGlLightsData.lighttexture.buffer_height,
                    0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
-      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_tex_filter);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_tex_filter);
     end;
-    memfree(pointer(LBuffer), lighttexture.buffer_size);
+    memfree(pointer(LBuffer), TGlLightsData.lighttexture.buffer_size);
   end;
-  glBindTexture(GL_TEXTURE_2D, lighttexture.glTexID[Ord(CR_DEFAULT)]);
+  glBindTexture(GL_TEXTURE_2D, TGlLightsData.lighttexture.glTexID[Ord(CR_DEFAULT)]);
 end;
 
 //==============================================================================

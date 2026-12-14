@@ -157,7 +157,15 @@ var
   // the Radix part of each mobjinfo; hasinfo tells the ones that have one
   radixmobjinfo: array of TRadixActorInfo;
   radixmobjhasinfo: array of boolean;
-  altdamageoption: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixPickupsData = class sealed
+  public
+    class var
+      altdamageoption: boolean;
+      pickuptoucher: Pmobj_t;
+      pickupfound: Pmobj_t;
+  end;
 
 procedure RX_InitActors;
 begin
@@ -191,7 +199,7 @@ begin
   // On, as in Rad-X, now that the damage to the craft is the scale of P_DamageMobj of Rad-X (the
   // option turns it off, for the comparison)
   LThruspecies := M_CheckParm(THRUSPECIES_OPTION) = 0;
-  altdamageoption := M_CheckParm(ALTDAMAGE_OPTION) > 0;
+  TRadixPickupsData.altdamageoption := M_CheckParm(ALTDAMAGE_OPTION) > 0;
 
   SetLength(radixmobjinfo, nummobjtypes);
   SetLength(radixmobjhasinfo, nummobjtypes);
@@ -243,7 +251,7 @@ end;
 class function TRadixPickupsRoutines.RX_ThingDamage(const ATh: Pmobj_t): integer;
 begin
   result := ATh.info.damage;
-  if not altdamageoption then
+  if not TRadixPickupsData.altdamageoption then
     exit;
   if (ATh._type < 0) or (ATh._type >= Length(radixmobjhasinfo)) then
     exit;
@@ -360,10 +368,6 @@ begin
   result.SpawnEnergy := PLAYERSPAWNENERGY;
 end;
 
-var
-  pickuptoucher: Pmobj_t;
-  pickupfound: Pmobj_t;
-
 //==============================================================================
 //
 // PIT_FindRadixPickup
@@ -383,15 +387,15 @@ begin
   if not (TRadixActorFlag.CustomPickup in radixmobjinfo[AThing._type].Flags) then
     exit;
 
-  LBlockdist := AThing.radius + pickuptoucher.radius;
-  if (abs(AThing.x - pickuptoucher.x) >= LBlockdist) or (abs(AThing.y - pickuptoucher.y) >= LBlockdist) then
+  LBlockdist := AThing.radius + TRadixPickupsData.pickuptoucher.radius;
+  if (abs(AThing.x - TRadixPickupsData.pickuptoucher.x) >= LBlockdist) or (abs(AThing.y - TRadixPickupsData.pickuptoucher.y) >= LBlockdist) then
     exit;
 
-  LDelta := AThing.z - pickuptoucher.z;
-  if (LDelta > pickuptoucher.height) or (LDelta < -AThing.height) then
+  LDelta := AThing.z - TRadixPickupsData.pickuptoucher.z;
+  if (LDelta > TRadixPickupsData.pickuptoucher.height) or (LDelta < -AThing.height) then
     exit; // out of reach
 
-  pickupfound := AThing;
+  TRadixPickupsData.pickupfound := AThing;
   result := false;
 end;
 
@@ -413,23 +417,23 @@ begin
   if ARp.lastbonustime = TTickState.LevelTime then
     exit;
 
-  pickuptoucher := AP.mo;
-  pickupfound := nil;
+  TRadixPickupsData.pickuptoucher := AP.mo;
+  TRadixPickupsData.pickupfound := nil;
   LR := AP.mo.radius + MAXRADIUS;
-  LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) - LR - int64(bmaporgx));
-  LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) + LR - int64(bmaporgx));
-  LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) - LR - int64(bmaporgy));
-  LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) + LR - int64(bmaporgy));
+  LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) - LR - int64(TSetupBaseRoutines.bmaporgx));
+  LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) + LR - int64(TSetupBaseRoutines.bmaporgx));
+  LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) - LR - int64(TSetupBaseRoutines.bmaporgy));
+  LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) + LR - int64(TSetupBaseRoutines.bmaporgy));
   for LBx := LXl to LXh do
   begin
     for LBy := LYl to LYh do
       if not TMapUtilRoutines.P_BlockThingsIterator(LBx, LBy, PIT_FindRadixPickup) then
         break;
-    if Assigned(pickupfound) then
+    if Assigned(TRadixPickupsData.pickupfound) then
       break;
   end;
 
-  LSpecial := pickupfound;
+  LSpecial := TRadixPickupsData.pickupfound;
   if not Assigned(LSpecial) then
     exit;
 

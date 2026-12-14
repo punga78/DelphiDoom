@@ -39,10 +39,6 @@ uses
   DelphiDoom.ScriptHost.Overlay.Drawer,
   DelphiDoom.ScriptHost.Overlay.Intf;
 
-var
-  /// the overlay of the game (the class Overlay of the scripts is this same object)
-  overlay: TOverlayDrawer;
-
 //==============================================================================
 //
 // PS_OverlayFunctions
@@ -65,10 +61,6 @@ function PS_CreateOverlayDrawer: TOverlayDrawer;
 //
 //==============================================================================
 procedure OVR_Drawer;
-
-{$IFDEF OPENGL}
-
-{$ENDIF}
 
 //==============================================================================
 procedure A_OverlayClear;
@@ -145,6 +137,10 @@ type
   /// </summary>
   TScriptOverlayImports = class sealed
   public
+    class var
+      /// the overlay of the game (the class Overlay of the scripts is this same object)
+      overlay: TOverlayDrawer;
+  public
     /// <summary>Gives the overlay the screen, the lumps and the font of the engine (composition root)</summary>
     class procedure PS_ConfigureOverlay(const ACanvas: IOverlayCanvas); static;
     /// <summary>The functions of the unit PS_OVERLAY</summary>
@@ -211,7 +207,7 @@ begin
   ps_overlay_functions := TScriptHostFactory.CreateOverlayFunctions(
     function: TOverlayDrawer
     begin
-      Result := overlay;
+      Result := TScriptOverlayImports.overlay;
     end);
 end;
 
@@ -256,7 +252,7 @@ end;
 //==============================================================================
 class procedure TScriptOverlayImports.PS_InitOverlay;
 begin
-  overlay := PS_CreateOverlayDrawer;
+  TScriptOverlayImports.overlay := PS_CreateOverlayDrawer;
 end;
 
 //==============================================================================
@@ -266,7 +262,7 @@ end;
 //==============================================================================
 class procedure TScriptOverlayImports.PS_ShutDownOverlay;
 begin
-  FreeAndNil(overlay);
+  FreeAndNil(TScriptOverlayImports.overlay);
 end;
 
 //==============================================================================
@@ -277,7 +273,7 @@ end;
 class procedure TScriptOverlayImports.OVR_Drawer;
 begin
   if TGameSession.GameState = GS_LEVEL then
-    overlay.FlashToScreen;
+    TScriptOverlayImports.overlay.FlashToScreen;
 end;
 
 procedure OVR_Drawer;
@@ -295,7 +291,7 @@ end;
 class function TScriptOverlayImports.OVR_OverlayHeight: Integer;
 begin
   if TGameSession.GameState = GS_LEVEL then
-    Result := overlay.GetOverlayHeight
+    Result := TScriptOverlayImports.overlay.GetOverlayHeight
   else
     Result := 0;
 end;
@@ -327,7 +323,7 @@ begin
   LClass.AddVariable('Overlay',
     function: TObject
     begin
-      Result := overlay;
+      Result := TScriptOverlayImports.overlay;
     end);
 end;
 
@@ -339,8 +335,8 @@ end;
 //==============================================================================
 class procedure TScriptOverlayImports.A_OverlayClear;
 begin
-  if Assigned(overlay) then
-    overlay.Clear;
+  if Assigned(TScriptOverlayImports.overlay) then
+    TScriptOverlayImports.overlay.Clear;
 end;
 
 procedure A_OverlayClear;
@@ -367,8 +363,8 @@ begin
   LX := AActor.state.params.IntVal[2];
   LY := AActor.state.params.IntVal[3];
 
-  if Assigned(overlay) then
-    overlay.AddPatch(LTicks, LPatchName, LX, LY);
+  if Assigned(TScriptOverlayImports.overlay) then
+    TScriptOverlayImports.overlay.AddPatch(LTicks, LPatchName, LX, LY);
 end;
 
 procedure A_OverlayDrawPatch(AActor: Pmobj_t);
@@ -397,8 +393,8 @@ begin
   LX2 := AActor.state.params.IntVal[4];
   LY2 := AActor.state.params.IntVal[5];
 
-  if Assigned(overlay) then
-    overlay.AddPatchStretched(LTicks, LPatchName, LX1, LY1, LX2, LY2);
+  if Assigned(TScriptOverlayImports.overlay) then
+    TScriptOverlayImports.overlay.AddPatchStretched(LTicks, LPatchName, LX1, LY1, LX2, LY2);
 end;
 
 procedure A_OverlayDrawPatchStretched(AActor: Pmobj_t);
@@ -427,8 +423,8 @@ begin
   LX := AActor.state.params.IntVal[4];
   LY := AActor.state.params.IntVal[5];
 
-  if Assigned(overlay) then
-    overlay.AddPixel(LTicks, LRed, LGreen, LBlue, LX, LY);
+  if Assigned(TScriptOverlayImports.overlay) then
+    TScriptOverlayImports.overlay.AddPixel(LTicks, LRed, LGreen, LBlue, LX, LY);
 end;
 
 procedure A_OverlayDrawPixel(AActor: Pmobj_t);
@@ -459,8 +455,8 @@ begin
   LX2 := AActor.state.params.IntVal[6];
   LY2 := AActor.state.params.IntVal[7];
 
-  if Assigned(overlay) then
-    overlay.AddRect(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
+  if Assigned(TScriptOverlayImports.overlay) then
+    TScriptOverlayImports.overlay.AddRect(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
 end;
 
 procedure A_OverlayDrawRect(AActor: Pmobj_t);
@@ -491,8 +487,8 @@ begin
   LX2 := AActor.state.params.IntVal[6];
   LY2 := AActor.state.params.IntVal[7];
 
-  if Assigned(overlay) then
-    overlay.AddLine(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
+  if Assigned(TScriptOverlayImports.overlay) then
+    TScriptOverlayImports.overlay.AddLine(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
 end;
 
 procedure A_OverlayDrawLine(AActor: Pmobj_t);
@@ -521,8 +517,8 @@ begin
   LX := AActor.state.params.IntVal[3];
   LY := AActor.state.params.IntVal[4];
 
-  if Assigned(overlay) then
-    overlay.AddText(LTicks, LText, LAlign, LX, LY);
+  if Assigned(TScriptOverlayImports.overlay) then
+    TScriptOverlayImports.overlay.AddText(LTicks, LText, LAlign, LX, LY);
 end;
 
 procedure A_OverlayDrawText(AActor: Pmobj_t);
@@ -549,8 +545,8 @@ begin
   LX := AActor.state.params.IntVal[2];
   LY := AActor.state.params.IntVal[3];
 
-  if Assigned(overlay) then
-    overlay.AddLeftText(LTicks, LText, LX, LY);
+  if Assigned(TScriptOverlayImports.overlay) then
+    TScriptOverlayImports.overlay.AddLeftText(LTicks, LText, LX, LY);
 end;
 
 procedure A_OverlayDrawLeftText(AActor: Pmobj_t);
@@ -577,8 +573,8 @@ begin
   LX := AActor.state.params.IntVal[2];
   LY := AActor.state.params.IntVal[3];
 
-  if Assigned(overlay) then
-    overlay.AddRightText(LTicks, LText, LX, LY);
+  if Assigned(TScriptOverlayImports.overlay) then
+    TScriptOverlayImports.overlay.AddRightText(LTicks, LText, LX, LY);
 end;
 
 procedure A_OverlayDrawRightText(AActor: Pmobj_t);
@@ -605,8 +601,8 @@ begin
   LX := AActor.state.params.IntVal[2];
   LY := AActor.state.params.IntVal[3];
 
-  if Assigned(overlay) then
-    overlay.AddCenterText(LTicks, LText, LX, LY);
+  if Assigned(TScriptOverlayImports.overlay) then
+    TScriptOverlayImports.overlay.AddCenterText(LTicks, LText, LX, LY);
 end;
 
 procedure A_OverlayDrawCenterText(AActor: Pmobj_t);

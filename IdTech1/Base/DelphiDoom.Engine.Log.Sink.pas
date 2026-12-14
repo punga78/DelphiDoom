@@ -37,7 +37,7 @@ begin
     TLogChannel.Output:
       printf(AText);
     TLogChannel.ErrorFile:
-      fprintf(stderr, AText);
+      fprintf(TIoRoutines.stderr, AText);
     TLogChannel.Dialog:
       TIoRoutines.I_IOErrorMessageBox(AText);
   end;

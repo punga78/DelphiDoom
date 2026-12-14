@@ -101,16 +101,16 @@ type
     SEQTYPE_NUMSEQ
   );
 
-var
-  ActiveSequences: integer;
-  SequenceListHead: Pseqnode_t;
-
 type
   /// <summary>
   ///   The sound sequences of Hexen (SNDSEQ) as static methods with the names of the old free routines (issue #266): no
   ///   virtual call and no interface. The old names stay in the interface as delegates
   /// </summary>
   TSoundSequenceRoutines = class sealed // stile-ok: S05 la unit tiene i record storici
+  public
+    class var
+      ActiveSequences: integer;
+      SequenceListHead: Pseqnode_t;
   strict private
     /// <summary>Stops the program when a script is longer than the temporary buffer</summary>
     class procedure VerifySequencePtr(ABase: PIntegerArray; APtr: PInteger); static;
@@ -217,8 +217,13 @@ var
     (name: 'Wind'; scriptNum: 0; stopSound: 0;)
   );
 
-var
-  SequenceData: array[0..SS_MAX_SCRIPTS - 1] of PIntegerArray;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSoundSequenceData = class sealed
+  public
+    class var
+      SequenceData: array[0..SS_MAX_SCRIPTS - 1] of PIntegerArray;
+  end;
 
 // CODE --------------------------------------------------------------------
 
@@ -276,13 +281,13 @@ var
   LDataSize: integer;
 begin
   LInSequence := -1;
-  ActiveSequences := 0;
+  TSoundSequenceRoutines.ActiveSequences := 0;
   LTempDataStart := nil; // Avoid compiler warning
   LTempDataPtr := nil;
   LFreeSequence := 0;
 
   for LIndex := 0 to SS_MAX_SCRIPTS - 1 do
-    SequenceData[LIndex] := nil;
+    TSoundSequenceData.SequenceData[LIndex] := nil;
 
   LScanner := TScriptScanner.Create(TWadRoutines.W_TextLumpName(SS_SCRIPT_NAME), TEngineScannerLog.Create);
   while LScanner.GetString do
@@ -298,7 +303,7 @@ begin
       LIndex := 0;
       while LIndex < SS_MAX_SCRIPTS do
       begin
-        if not Assigned(SequenceData[LIndex]) then
+        if not Assigned(TSoundSequenceData.SequenceData[LIndex]) then
         begin
           LFreeSequence := LIndex;
           break;
@@ -403,8 +408,8 @@ begin
       LTempDataPtr^ := Ord(SS_CMD_END);
       inc(LTempDataPtr);
       LDataSize := NativeInt(LTempDataPtr) - NativeInt(LTempDataStart);
-      SequenceData[LFreeSequence] := PIntegerArray(Z_Malloc(LDataSize, PU_STATIC, nil));
-      TDelphiRoutines.memcpy(SequenceData[LFreeSequence], LTempDataStart, LDataSize);
+      TSoundSequenceData.SequenceData[LFreeSequence] := PIntegerArray(Z_Malloc(LDataSize, PU_STATIC, nil));
+      TDelphiRoutines.memcpy(TSoundSequenceData.SequenceData[LFreeSequence], LTempDataStart, LDataSize);
       Z_Free(LTempDataStart);
       LInSequence := -1;
     end
@@ -434,27 +439,27 @@ var
 begin
   S_StopSequence(AMobj); // Stop any previous sequence
   LNode := Pseqnode_t(Z_Malloc(SizeOf(seqnode_t), PU_STATIC, nil));
-  LNode.sequencePtr := @SequenceData[SequenceTranslate[ASequence].scriptNum][0];
+  LNode.sequencePtr := @TSoundSequenceData.SequenceData[SequenceTranslate[ASequence].scriptNum][0];
   LNode.sequence := ASequence;
   LNode.mobj := AMobj;
   LNode.delayTics := 0;
   LNode.stopSound := SequenceTranslate[ASequence].stopSound;
   LNode.volume := 127; // Start at max volume
 
-  if not Assigned(SequenceListHead) then
+  if not Assigned(TSoundSequenceRoutines.SequenceListHead) then
   begin
-    SequenceListHead := LNode;
+    TSoundSequenceRoutines.SequenceListHead := LNode;
     LNode.next := nil;
     LNode.prev := nil;
   end
   else
   begin
-    SequenceListHead.prev := LNode;
-    LNode.next := SequenceListHead;
+    TSoundSequenceRoutines.SequenceListHead.prev := LNode;
+    LNode.next := TSoundSequenceRoutines.SequenceListHead;
     LNode.prev := nil;
-    SequenceListHead := LNode;
+    TSoundSequenceRoutines.SequenceListHead := LNode;
   end;
-  inc(ActiveSequences);
+  inc(TSoundSequenceRoutines.ActiveSequences);
 end;
 
 //==============================================================================
@@ -486,7 +491,7 @@ class procedure TSoundSequenceRoutines.S_StopSequence(AMobj: Pmobj_t);
 var
   LNode: Pseqnode_t;
 begin
-  LNode := SequenceListHead;
+  LNode := TSoundSequenceRoutines.SequenceListHead;
   while Assigned(LNode) do
   begin
     if LNode.mobj = AMobj then
@@ -495,8 +500,8 @@ begin
       if LNode.stopSound <> 0 then
         TSoundRoutines.S_StartSoundAtVolume(AMobj, LNode.stopSound, LNode.volume);
 
-      if SequenceListHead = LNode then
-        SequenceListHead := LNode.next;
+      if TSoundSequenceRoutines.SequenceListHead = LNode then
+        TSoundSequenceRoutines.SequenceListHead := LNode.next;
 
       if Assigned(LNode.prev) then
         LNode.prev.next := LNode.next;
@@ -505,7 +510,7 @@ begin
         LNode.next.prev := LNode.prev;
 
       Z_Free(LNode);
-      dec(ActiveSequences);
+      dec(TSoundSequenceRoutines.ActiveSequences);
     end;
     LNode := LNode.next;
   end;
@@ -522,10 +527,10 @@ var
   LSndPlaying: boolean;
   LParm1, LParm2: integer;
 begin
-  if (ActiveSequences = 0) or TGameSession.Paused then
+  if (TSoundSequenceRoutines.ActiveSequences = 0) or TGameSession.Paused then
     exit; // No sequences currently playing/game is paused
 
-  LNode := SequenceListHead;
+  LNode := TSoundSequenceRoutines.SequenceListHead;
   while Assigned(LNode) do
   begin
     if LNode.delayTics <> 0 then
@@ -609,7 +614,7 @@ class procedure TSoundSequenceRoutines.S_StopAllSequences;
 var
   LNode: Pseqnode_t;
 begin
-  LNode := SequenceListHead;
+  LNode := TSoundSequenceRoutines.SequenceListHead;
   while Assigned(LNode) do
   begin
     LNode.stopSound := 0; // don't play any stop sounds
@@ -626,7 +631,7 @@ end;
 class function TSoundSequenceRoutines.S_GetSequenceOffset(ASequence: integer; ASequencePtr: PInteger): integer;
 begin
   // integer(pointer) cut the address of the 64 bit program: the offset written in a saved game was garbage
-  Result := (NativeInt(ASequencePtr) - NativeInt(SequenceData[SequenceTranslate[ASequence].scriptNum])) div SizeOf(integer);
+  Result := (NativeInt(ASequencePtr) - NativeInt(TSoundSequenceData.SequenceData[SequenceTranslate[ASequence].scriptNum])) div SizeOf(integer);
 end;
 
 //==============================================================================
@@ -643,7 +648,7 @@ var
   LNode: Pseqnode_t;
 begin
   LIndex := 0;
-  LNode := SequenceListHead;
+  LNode := TSoundSequenceRoutines.SequenceListHead;
 
   while (Assigned(LNode)) and (LIndex < ANodeNum) do
   begin

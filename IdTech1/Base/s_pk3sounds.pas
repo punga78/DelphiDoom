@@ -70,8 +70,15 @@ uses
   w_wad,
   w_wadwriter;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPk3SoundsData = class sealed
+  public
+    class var
+      s_names: TPk3SoundNames;
+  end;
+
 var
-  s_names: TPk3SoundNames;
   // given by the composition root (S_ConfigurePK3Sounds)
   s_tempfiles: ITempFiles = nil;
 
@@ -111,7 +118,7 @@ end;
 //==============================================================================
 class procedure TPk3SoundRoutines.S_AddFileName(const AFilename: string);
 begin
-  s_names.AddFile(AFilename);
+  TPk3SoundsData.s_names.AddFile(AFilename);
 end;
 
 //==============================================================================
@@ -130,7 +137,7 @@ begin
   if not Assigned(s_tempfiles) then
     I_Error('W_InitPK3Sounds(): the temporary files were not configured');
 
-  s_names := TPk3SoundNames.Create(
+  TPk3SoundsData.s_names := TPk3SoundNames.Create(
     function(const AName: string): Integer
     begin
       Result := TWadRoutines.W_CheckNumForName(AName);
@@ -138,7 +145,7 @@ begin
 
   TPakRoutines.PAK_FileNameIterator(@TPk3SoundRoutines.S_AddFileName);
 
-  LLumpNames := s_names.Names;
+  LLumpNames := TPk3SoundsData.s_names.Names;
   if Length(LLumpNames) > 0 then
   begin
     LWad := TWadWriter.Create;
@@ -166,7 +173,7 @@ begin
     s_tempfiles.Declare(LWadFileName);
   end;
 
-  s_names.Free;
+  TPk3SoundsData.s_names.Free;
 end;
 
 end.

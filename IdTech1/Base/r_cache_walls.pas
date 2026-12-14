@@ -409,7 +409,7 @@ begin
       plw := @TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], columnsize)[0];
 {$ENDIF}
 
-      curgamma := @gammatable[usegamma]; // To Adjust gamma
+      curgamma := @TVideoRoutines.gammatable[usegamma]; // To Adjust gamma
 
       c := 0;
       if (t.GetBytesPerPixel = 1)

@@ -174,7 +174,7 @@ var
   LMobj: Pmobj_t;
 begin
   // a body at the start of the player while the random start is chosen
-  LMobj := TMobjBaseRoutines.P_SpawnMobj(playerstarts[0][APlayer].x * FRACUNIT, playerstarts[0][APlayer].y * FRACUNIT, 0,
+  LMobj := TMobjBaseRoutines.P_SpawnMobj(TSetupBaseRoutines.playerstarts[0][APlayer].x * FRACUNIT, TSetupBaseRoutines.playerstarts[0][APlayer].y * FRACUNIT, 0,
     Ord(MT_PLAYER_FIGHTER));
   TGameSession.Players[APlayer].mo := LMobj;
   G_DeathMatchSpawnPlayer(APlayer);
@@ -270,8 +270,8 @@ begin
     if TGameSession.PlayerInGame[LPlayer] then
       Inc(LPlayerCount);
 
-  if deathmatch_p < LPlayerCount then
-    I_Error('P_LoadThings(): Player count (%d) exceeds deathmatch spots (%d)', [LPlayerCount, deathmatch_p]);
+  if TSetupBaseRoutines.deathmatch_p < LPlayerCount then
+    I_Error('P_LoadThings(): Player count (%d) exceeds deathmatch spots (%d)', [LPlayerCount, TSetupBaseRoutines.deathmatch_p]);
 end;
 
 end.

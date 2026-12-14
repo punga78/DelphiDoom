@@ -656,9 +656,14 @@ const
   ORIG_FRICTION_FACTOR = 2048;    // original value
   CROUCH_FRICTION_FACTOR = 1536;  // JVAL: 20211101 - Crouch
 
-var
-  levelTimer: boolean;
-  levelTimeCount: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSpecHeaderState = class sealed
+  public
+    class var
+      levelTimer: boolean;
+      levelTimeCount: integer;
+  end;
 
 implementation
 

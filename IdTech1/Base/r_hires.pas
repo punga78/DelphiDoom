@@ -329,7 +329,7 @@ var
 class procedure TRendererHiresLocal.R_SelectHiResPalette;
 begin
   if TRendererData.R_RendererProfile.HiResFromCorrectedPalette then
-    hires_palette := @cvideopal
+    hires_palette := @TVideoRoutines.cvideopal
   else
     hires_palette := @videopal;
 end;
@@ -883,8 +883,8 @@ begin
 
   for LIndex := 0 to NUMCOLORMAPS * 256 - 1 do
   begin
-    TRendererData.colormaps32[LIndex] := curpal[TRendererData.colormaps[LIndex]];
-    TRendererData.fog_colormaps32[LIndex] := curpal[TRendererData.fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
+    TRendererData.colormaps32[LIndex] := TVideoRoutines.curpal[TRendererData.colormaps[LIndex]];
+    TRendererData.fog_colormaps32[LIndex] := TVideoRoutines.curpal[TRendererData.fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
   end;
 
   LTable := @hirestable[0, 0, 0];
@@ -1087,8 +1087,8 @@ begin
 
   for LIndex := 0 to NUMCOLORMAPS * 256 - 1 do
   begin
-    TRendererData.colormaps32[LIndex] := curpal[TRendererData.colormaps[LIndex]];
-    TRendererData.fog_colormaps32[LIndex] := curpal[TRendererData.fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
+    TRendererData.colormaps32[LIndex] := TVideoRoutines.curpal[TRendererData.colormaps[LIndex]];
+    TRendererData.fog_colormaps32[LIndex] := TVideoRoutines.curpal[TRendererData.fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
   end;
 
   LTable := @TRendererHires.hirestable[0, 0, 0];

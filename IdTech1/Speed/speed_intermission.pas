@@ -116,15 +116,20 @@ type
     time: integer;
   end;
 
-var
-  in_tic: integer = 0;
-  in_stage: integer = 0;
-  in_stage_tic: integer = 0;
-  in_score: TRacingScore;
-  in_hasscore: boolean = false;
-  in_struct: Pwbstartstruct_t = nil;
-  // what the player did in the courses of the championship so far
-  champion: array[1..RACING_MAX_MAPS] of TChampionshipCourse;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSpeedIntermissionData = class sealed
+  public
+    class var
+      in_tic: integer;
+      in_stage: integer;
+      in_stage_tic: integer;
+      in_score: TRacingScore;
+      in_hasscore: boolean;
+      in_struct: Pwbstartstruct_t;
+      // what the player did in the courses of the championship so far
+      champion: array[1..RACING_MAX_MAPS] of TChampionshipCourse;
+  end;
 
 procedure SH_Intermission_Start(AStartStruct: Pwbstartstruct_t);
 begin
@@ -168,7 +173,7 @@ end;
 class function TSpeedIntermissionRoutines.SH_ChampionshipGoesOn: boolean;
 begin
   Result := SH_IsChampionship and
-    (TWadRoutines.W_CheckNumForName(Format('E%dM%d', [in_score.Episode, in_score.Map + 1])) >= 0);
+    (TWadRoutines.W_CheckNumForName(Format('E%dM%d', [TSpeedIntermissionData.in_score.Episode, TSpeedIntermissionData.in_score.Map + 1])) >= 0);
 end;
 
 //==============================================================================
@@ -214,26 +219,26 @@ class procedure TSpeedIntermissionRoutines.SH_Intermission_Start(AStartStruct: P
 var
   LRace: TRacingRaceController;
 begin
-  in_tic := 0;
-  in_stage := STAGE_RESULT;
-  in_stage_tic := 0;
-  in_hasscore := false;
+  TSpeedIntermissionData.in_tic := 0;
+  TSpeedIntermissionData.in_stage := STAGE_RESULT;
+  TSpeedIntermissionData.in_stage_tic := 0;
+  TSpeedIntermissionData.in_hasscore := false;
   LRace := TSpeedRaceRoutines.SH_Race;
   if Assigned(LRace) then
     if LRace.HasFinalScore then
     begin
-      in_score := LRace.FinalScore;
-      in_hasscore := true;
+      TSpeedIntermissionData.in_score := LRace.FinalScore;
+      TSpeedIntermissionData.in_hasscore := true;
     end;
-  in_struct := AStartStruct;
-  if in_hasscore and SH_IsChampionship and (in_score.Map >= 1) and (in_score.Map <= RACING_MAX_MAPS) then
+  TSpeedIntermissionData.in_struct := AStartStruct;
+  if TSpeedIntermissionData.in_hasscore and SH_IsChampionship and (TSpeedIntermissionData.in_score.Map >= 1) and (TSpeedIntermissionData.in_score.Map <= RACING_MAX_MAPS) then
   begin
     // a championship begins at its first course: the table of before is forgotten
-    if in_score.Map = 1 then
-      TDelphiRoutines.ZeroMemory(@champion, SizeOf(champion));
-    champion[in_score.Map].done := true;
-    champion[in_score.Map].position := in_score.RacePosition;
-    champion[in_score.Map].time := in_score.TotalTime;
+    if TSpeedIntermissionData.in_score.Map = 1 then
+      TDelphiRoutines.ZeroMemory(@TSpeedIntermissionData.champion, SizeOf(TSpeedIntermissionData.champion));
+    TSpeedIntermissionData.champion[TSpeedIntermissionData.in_score.Map].done := true;
+    TSpeedIntermissionData.champion[TSpeedIntermissionData.in_score.Map].position := TSpeedIntermissionData.in_score.RacePosition;
+    TSpeedIntermissionData.champion[TSpeedIntermissionData.in_score.Map].time := TSpeedIntermissionData.in_score.TotalTime;
   end;
   // the table has already taken the result when the race ended
   TSpeedRaceRoutines.SH_SaveRecords;
@@ -246,16 +251,16 @@ end;
 //==============================================================================
 class procedure TSpeedIntermissionRoutines.SH_Intermission_Next;
 begin
-  if (in_stage < SH_LastStage) and in_hasscore then
+  if (TSpeedIntermissionData.in_stage < SH_LastStage) and TSpeedIntermissionData.in_hasscore then
   begin
-    inc(in_stage);
-    in_stage_tic := 0;
+    inc(TSpeedIntermissionData.in_stage);
+    TSpeedIntermissionData.in_stage_tic := 0;
   end
-  else if in_hasscore and SH_ChampionshipGoesOn and Assigned(in_struct) then
+  else if TSpeedIntermissionData.in_hasscore and SH_ChampionshipGoesOn and Assigned(TSpeedIntermissionData.in_struct) then
   begin
     // the next course of the championship: the level after this one
     printf('SH_Intermission_Next: the next course of the championship'#13#10);
-    in_struct.next := in_score.Map;
+    TSpeedIntermissionData.in_struct.next := TSpeedIntermissionData.in_score.Map;
     TGameRoutines.G_WorldDone;
   end
   else
@@ -275,9 +280,9 @@ var
   LIndex: integer;
   LPlayer: Pplayer_t;
 begin
-  inc(in_tic);
-  inc(in_stage_tic);
-  if in_tic <= INPUT_DELAY_TICS then
+  inc(TSpeedIntermissionData.in_tic);
+  inc(TSpeedIntermissionData.in_stage_tic);
+  if TSpeedIntermissionData.in_tic <= INPUT_DELAY_TICS then
     exit;
   for LIndex := 0 to MAXPLAYERS - 1 do
   begin
@@ -286,7 +291,7 @@ begin
       if (LPlayer.cmd.buttons and BT_ATTACK <> 0) or (LPlayer.cmd.buttons and BT_USE <> 0) then
       begin
         // one press, one screen
-        if in_stage_tic > INPUT_DELAY_TICS then
+        if TSpeedIntermissionData.in_stage_tic > INPUT_DELAY_TICS then
           SH_Intermission_Next;
         exit;
       end;
@@ -303,9 +308,9 @@ var
   LX: integer;
 begin
   LX := TSpeedTextRoutines.SH_DrawText(18, AY, 'Course: ', LABEL_FONT, SCN_TMP);
-  LX := TSpeedTextRoutines.SH_DrawText(LX, AY, SH_MapNameOf(in_score.Episode, in_score.Map), VALUE_FONT, SCN_TMP);
+  LX := TSpeedTextRoutines.SH_DrawText(LX, AY, SH_MapNameOf(TSpeedIntermissionData.in_score.Episode, TSpeedIntermissionData.in_score.Map), VALUE_FONT, SCN_TMP);
   LX := TSpeedTextRoutines.SH_DrawText(LX, AY, ' (', LABEL_FONT, SCN_TMP);
-  LX := TSpeedTextRoutines.SH_DrawText(LX, AY, Format('E%dM%d', [in_score.Episode, in_score.Map]), VALUE_FONT, SCN_TMP);
+  LX := TSpeedTextRoutines.SH_DrawText(LX, AY, Format('E%dM%d', [TSpeedIntermissionData.in_score.Episode, TSpeedIntermissionData.in_score.Map]), VALUE_FONT, SCN_TMP);
   TSpeedTextRoutines.SH_DrawText(LX, AY, ')', LABEL_FONT, SCN_TMP);
 end;
 
@@ -319,7 +324,7 @@ var
   LX, LIndex: integer;
 begin
   V_DrawPatchFullScreenTMP320x200('MBG_RESU');
-  if not in_hasscore then
+  if not TSpeedIntermissionData.in_hasscore then
   begin
     TSpeedTextRoutines.SH_DrawTextCenter(160, 90, 'No race to show', LABEL_FONT, SCN_TMP);
     exit;
@@ -329,21 +334,21 @@ begin
   LX := TSpeedTextRoutines.SH_DrawText(18, 65, 'Player: ', LABEL_FONT, SCN_TMP);
   LX := TSpeedTextRoutines.SH_DrawText(LX, 65, 'PILOT', VALUE_FONT, SCN_TMP);
   LX := TSpeedTextRoutines.SH_DrawText(LX, 65, '  Rank: ', LABEL_FONT, SCN_TMP);
-  TSpeedTextRoutines.SH_DrawText(LX, 65, TRacingTextFormat.RacePosition(in_score.RacePosition), VALUE_FONT, SCN_TMP);
+  TSpeedTextRoutines.SH_DrawText(LX, 65, TRacingTextFormat.RacePosition(TSpeedIntermissionData.in_score.RacePosition), VALUE_FONT, SCN_TMP);
 
   LX := TSpeedTextRoutines.SH_DrawText(18, 75, 'Car: ', LABEL_FONT, SCN_TMP);
-  TSpeedTextRoutines.SH_DrawText(LX, 75, RACING_CAR_DATA[in_score.CarInfo].Name, VALUE_FONT, SCN_TMP);
+  TSpeedTextRoutines.SH_DrawText(LX, 75, RACING_CAR_DATA[TSpeedIntermissionData.in_score.CarInfo].Name, VALUE_FONT, SCN_TMP);
 
   LX := TSpeedTextRoutines.SH_DrawText(18, 85, 'Total time: ', LABEL_FONT, SCN_TMP);
-  LX := TSpeedTextRoutines.SH_DrawText(LX, 85, TRacingTextFormat.TicsToTime(in_score.TotalTime), VALUE_FONT, SCN_TMP);
+  LX := TSpeedTextRoutines.SH_DrawText(LX, 85, TRacingTextFormat.TicsToTime(TSpeedIntermissionData.in_score.TotalTime), VALUE_FONT, SCN_TMP);
   LX := TSpeedTextRoutines.SH_DrawText(LX, 85, ' (', LABEL_FONT, SCN_TMP);
-  LX := TSpeedTextRoutines.SH_DrawText(LX, 85, Format('%d Laps', [in_score.NumLaps]), VALUE_FONT, SCN_TMP);
+  LX := TSpeedTextRoutines.SH_DrawText(LX, 85, Format('%d Laps', [TSpeedIntermissionData.in_score.NumLaps]), VALUE_FONT, SCN_TMP);
   TSpeedTextRoutines.SH_DrawText(LX, 85, ')', LABEL_FONT, SCN_TMP);
 
-  for LIndex := 0 to in_score.NumLaps - 1 do
+  for LIndex := 0 to TSpeedIntermissionData.in_score.NumLaps - 1 do
   begin
     LX := TSpeedTextRoutines.SH_DrawText(18, 95 + 10 * LIndex, Format('Lap #%d: ', [LIndex + 1]), LABEL_FONT, SCN_TMP);
-    TSpeedTextRoutines.SH_DrawText(LX, 95 + 10 * LIndex, TRacingTextFormat.TicsToTime(in_score.LapTimes[LIndex]), VALUE_FONT, SCN_TMP);
+    TSpeedTextRoutines.SH_DrawText(LX, 95 + 10 * LIndex, TRacingTextFormat.TicsToTime(TSpeedIntermissionData.in_score.LapTimes[LIndex]), VALUE_FONT, SCN_TMP);
   end;
 end;
 
@@ -381,10 +386,10 @@ var
   LCarType: TRacingCarType;
 begin
   V_DrawPatchFullScreenTMP320x200('MBG_RECO');
-  if not in_hasscore then
+  if not TSpeedIntermissionData.in_hasscore then
     exit;
   SH_DrawCourse(55);
-  LCarType := RACING_CAR_DATA[in_score.CarInfo].CarType;
+  LCarType := RACING_CAR_DATA[TSpeedIntermissionData.in_score.CarInfo].CarType;
   if LCarType = TRacingCarType.Formula then
     LX := TSpeedTextRoutines.SH_DrawText(18, 65, 'Formula 1: ', LABEL_FONT, SCN_TMP)
   else if LCarType = TRacingCarType.Stock then
@@ -394,13 +399,13 @@ begin
   if not ACourse then
   begin
     TSpeedTextRoutines.SH_DrawText(LX, 65, 'lap records', VALUE_FONT, SCN_TMP);
-    SH_DrawTable(@SH_ScoreTable.Records.LapRecords[in_score.Episode, in_score.Map, LCarType]);
+    SH_DrawTable(@SH_ScoreTable.Records.LapRecords[TSpeedIntermissionData.in_score.Episode, TSpeedIntermissionData.in_score.Map, LCarType]);
   end
   else
   begin
     LX := TSpeedTextRoutines.SH_DrawText(LX, 65, 'course records ', VALUE_FONT, SCN_TMP);
-    TSpeedTextRoutines.SH_DrawText(LX, 65, Format('(%d Laps)', [in_score.NumLaps]), LABEL_FONT, SCN_TMP);
-    SH_DrawTable(@SH_ScoreTable.Records.CourseRecords[in_score.NumLaps][in_score.Episode, in_score.Map, LCarType]);
+    TSpeedTextRoutines.SH_DrawText(LX, 65, Format('(%d Laps)', [TSpeedIntermissionData.in_score.NumLaps]), LABEL_FONT, SCN_TMP);
+    SH_DrawTable(@SH_ScoreTable.Records.CourseRecords[TSpeedIntermissionData.in_score.NumLaps][TSpeedIntermissionData.in_score.Episode, TSpeedIntermissionData.in_score.Map, LCarType]);
   end;
 end;
 
@@ -423,15 +428,15 @@ begin
   LTotal := 0;
   LY := 68;
   for LIndex := 1 to RACING_MAX_MAPS do
-    if champion[LIndex].done then
+    if TSpeedIntermissionData.champion[LIndex].done then
     begin
-      LName := SH_MapNameOf(in_score.Episode, LIndex);
+      LName := SH_MapNameOf(TSpeedIntermissionData.in_score.Episode, LIndex);
       if Length(LName) > 20 then
         SetLength(LName, 20);
       TSpeedTextRoutines.SH_DrawText(18, LY, IntToStr(LIndex) + ' ' + LName, VALUE_FONT, SCN_TMP);
-      TSpeedTextRoutines.SH_DrawTextRight(215, LY, TRacingTextFormat.RacePosition(champion[LIndex].position), VALUE_FONT, SCN_TMP);
-      TSpeedTextRoutines.SH_DrawText(232, LY, TRacingTextFormat.TicsToTime(champion[LIndex].time), VALUE_FONT, SCN_TMP);
-      LTotal := LTotal + champion[LIndex].time;
+      TSpeedTextRoutines.SH_DrawTextRight(215, LY, TRacingTextFormat.RacePosition(TSpeedIntermissionData.champion[LIndex].position), VALUE_FONT, SCN_TMP);
+      TSpeedTextRoutines.SH_DrawText(232, LY, TRacingTextFormat.TicsToTime(TSpeedIntermissionData.champion[LIndex].time), VALUE_FONT, SCN_TMP);
+      LTotal := LTotal + TSpeedIntermissionData.champion[LIndex].time;
       LY := LY + 10;
     end;
   TSpeedTextRoutines.SH_DrawText(18, LY + 6, 'Total time', LABEL_FONT, SCN_TMP);
@@ -485,7 +490,7 @@ end;
 //==============================================================================
 class procedure TSpeedIntermissionRoutines.SH_Intermission_Drawer;
 begin
-  case in_stage of
+  case TSpeedIntermissionData.in_stage of
     STAGE_CLASSIFICATION: SH_DrawClassification;
     STAGE_CHAMPIONSHIP: SH_DrawChampionship;
     STAGE_LAP_RECORDS: SH_DrawRecords(false);

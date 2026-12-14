@@ -378,7 +378,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, TSetupBaseRoutines.sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_floor;
   end;
@@ -387,7 +387,7 @@ begin
   // if not manual do all sectors tagged the same as the line
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    LSec := @sectors[LSecnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
 
 manual_floor:
     // Do not start another function if floor already moving
@@ -575,7 +575,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, TSetupBaseRoutines.sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_ceiling;
   end;
@@ -584,7 +584,7 @@ begin
   // if not manual do all sectors tagged the same as the line
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    LSec := @sectors[LSecnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
 
 manual_ceiling:
     // Do not start another function if ceiling already moving
@@ -776,7 +776,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, TSetupBaseRoutines.sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_lift;
   end;
@@ -784,7 +784,7 @@ begin
   // if not manual do all sectors tagged the same as the line
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    LSec := @sectors[LSecnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
 
 manual_lift:
     // Do not start another function if floor already moving
@@ -924,7 +924,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, TSetupBaseRoutines.sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_stair;
   end;
@@ -933,7 +933,7 @@ begin
   // if not manual do all sectors tagged the same as the line
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    LSec := @sectors[LSecnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
 
 manual_stair:
     //Do not start another function if floor already moving
@@ -1000,13 +1000,13 @@ manual_stair:
           continue;
 
         LTsec := LSec.lines[LI].frontsector;
-        LNewsecnum := TDelphiRoutines.pDiff(LTsec, sectors, SizeOf(sector_t));
+        LNewsecnum := TDelphiRoutines.pDiff(LTsec, TSetupBaseRoutines.sectors, SizeOf(sector_t));
 
         if LSecnum <> LNewsecnum then
           continue;
 
         LTsec := LSec.lines[LI].backsector;
-        LNewsecnum := TDelphiRoutines.pDiff(LTsec, sectors, SizeOf(sector_t));
+        LNewsecnum := TDelphiRoutines.pDiff(LTsec, TSetupBaseRoutines.sectors, SizeOf(sector_t));
 
         if (LIgno = 0) and (LTsec.floorpic <> LTexture) then
           continue;
@@ -1101,7 +1101,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, TSetupBaseRoutines.sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_crusher;
   end;
@@ -1110,7 +1110,7 @@ begin
   // if not manual do all sectors tagged the same as the line
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    LSec := @sectors[LSecnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
 
 manual_crusher:
     // Do not start another function if ceiling already moving
@@ -1196,7 +1196,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, TSetupBaseRoutines.sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_locked;
   end;
@@ -1207,7 +1207,7 @@ begin
   // if not manual do all sectors tagged the same as the line
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    LSec := @sectors[LSecnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
 
 manual_locked:
     // Do not start another function if ceiling already moving
@@ -1316,7 +1316,7 @@ begin
     LSec := ALine.backsector;
     if not Assigned(LSec) then
       exit;
-    LSecnum := TDelphiRoutines.pDiff(LSec, sectors, SizeOf(sector_t));
+    LSecnum := TDelphiRoutines.pDiff(LSec, TSetupBaseRoutines.sectors, SizeOf(sector_t));
     LManual := true;
     goto manual_door;
   end;
@@ -1326,7 +1326,7 @@ begin
   // if not manual do all sectors tagged the same as the line
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    LSec := @sectors[LSecnum];
+    LSec := @TSetupBaseRoutines.sectors[LSecnum];
 
 manual_door:
     // Do not start another function if ceiling already moving

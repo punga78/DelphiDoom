@@ -841,14 +841,14 @@ begin
   angle := player.mo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
-  PuffType := MT_SNOUTPUFF;
-  PuffSpawned := nil;
+  TMobjRoutines.PuffType := MT_SNOUTPUFF;
+  TMapRoutines.PuffSpawned := nil;
   TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   TSoundRoutines.S_StartSound(player.mo, Ord(SFX_PIG_ACTIVE1) + (TEngineRandomRoutines.P_Random and 1));
   if TMapAim.LineTarget <> nil then
   begin
     P_AdjustPlayerAngle(player.mo);
-    if PuffSpawned <> nil then
+    if TMapRoutines.PuffSpawned <> nil then
     begin // Bit something
       TSoundRoutines.S_StartSound(player.mo, Ord(SFX_PIG_ATTACK));
     end;
@@ -907,7 +907,7 @@ begin
   pmo := player.mo;
   damage := 60 + (TEngineRandomRoutines.P_Random and 63);
   power := 10 * FRACUNIT;
-  PuffType := MT_HAMMERPUFF;
+  TMobjRoutines.PuffType := MT_HAMMERPUFF;
   d_an := 0;
   for i := 0 to 15 do
   begin
@@ -943,11 +943,11 @@ begin
   end;
 
   // didn't find any targets in meleerange, so set to throw out a hammer
-  PuffSpawned := nil;
+  TMapRoutines.PuffSpawned := nil;
   angle := pmo.angle;
   slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player));
   TMapBaseRoutines.P_LineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player), slope, damage);
-  if PuffSpawned <> nil then
+  if TMapRoutines.PuffSpawned <> nil then
   begin
     pmo.special1 := 0;
   end
@@ -1456,7 +1456,7 @@ begin
   pmo := player.mo;
   damage := 40 + (TEngineRandomRoutines.P_Random and 15);
   power := 2 * FRACUNIT;
-  PuffType := MT_PUNCHPUFF;
+  TMobjRoutines.PuffType := MT_PUNCHPUFF;
   d_an := 0;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   for i := 0 to 15 do
@@ -1470,7 +1470,7 @@ begin
       begin
         damage := damage * 2;
         power := 6 * FRACUNIT;
-        PuffType := MT_HAMMERPUFF;
+        TMobjRoutines.PuffType := MT_HAMMERPUFF;
       end;
       TMapBaseRoutines.P_LineAttack(pmo, angle, 2 * mrange, slope, damage);
       if (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0) or (TMapAim.LineTarget.player <> nil) then
@@ -1488,7 +1488,7 @@ begin
       begin
         damage := damage * 2;
         power := 6 * FRACUNIT;
-        PuffType := MT_HAMMERPUFF;
+        TMobjRoutines.PuffType := MT_HAMMERPUFF;
       end;
       TMapBaseRoutines.P_LineAttack(pmo, angle, 2 * mrange, slope, damage);
       if (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0) or (TMapAim.LineTarget.player <> nil) then
@@ -1558,12 +1558,12 @@ begin
   begin
     damage := damage * 2;
     power := 6 * FRACUNIT;
-    PuffType := MT_AXEPUFF_GLOW;
+    TMobjRoutines.PuffType := MT_AXEPUFF_GLOW;
     useMana := 1;
   end
   else
   begin
-    PuffType := MT_AXEPUFF;
+    TMobjRoutines.PuffType := MT_AXEPUFF;
     useMana := 0;
   end;
 
@@ -1622,7 +1622,7 @@ var
   mrange: integer;
 begin
   damage := 25 + (TEngineRandomRoutines.P_Random and 15);
-  PuffType := MT_HAMMERPUFF;
+  TMobjRoutines.PuffType := MT_HAMMERPUFF;
   d_an := 0;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   for i := 0 to 15 do
@@ -1671,7 +1671,7 @@ var
 begin
   pmo := player.mo;
   damage := 20 + (TEngineRandomRoutines.P_Random and 15);
-  PuffType := MT_CSTAFFPUFF;
+  TMobjRoutines.PuffType := MT_CSTAFFPUFF;
   d_an := 0;
   mrange := 3 * TCommonGameDependentActions.P_GetPlayerMeleeRange(player) div 2;
   for i := 0 to 2 do
@@ -1820,16 +1820,16 @@ var
 begin
   THexenActions.A_UnHideThing(actor);
   TSoundRoutines.S_StartSound(actor, Ord(SFX_CLERIC_FLAME_EXPLODE));
-  if (BlockingMobj <> nil) and (BlockingMobj.flags and MF_SHOOTABLE <> 0) then
+  if (TMapRoutines.BlockingMobj <> nil) and (TMapRoutines.BlockingMobj.flags and MF_SHOOTABLE <> 0) then
   begin // Hit something, so spawn the flame circle around the thing
-    dist := BlockingMobj.radius + 18 * FRACUNIT;
+    dist := TMapRoutines.BlockingMobj.radius + 18 * FRACUNIT;
     for i := 0 to 3 do
     begin
       an := (i * ANG45) shr ANGLETOFINESHIFT;
 
-      mo := TMobjBaseRoutines.P_SpawnMobj(BlockingMobj.x + TEngineFixedRoutines.FixedMul(dist, finecosine[an]),
-                        BlockingMobj.y + TEngineFixedRoutines.FixedMul(dist, finesine[an]),
-                        BlockingMobj.z + 5 * FRACUNIT,
+      mo := TMobjBaseRoutines.P_SpawnMobj(TMapRoutines.BlockingMobj.x + TEngineFixedRoutines.FixedMul(dist, finecosine[an]),
+                        TMapRoutines.BlockingMobj.y + TEngineFixedRoutines.FixedMul(dist, finesine[an]),
+                        TMapRoutines.BlockingMobj.z + 5 * FRACUNIT,
                         Ord(MT_CIRCLEFLAME));
       if mo <> nil then
       begin
@@ -1842,9 +1842,9 @@ begin
         mo.tics := mo.tics - (TEngineRandomRoutines.P_Random and 3);
       end;
 
-      mo := TMobjBaseRoutines.P_SpawnMobj(BlockingMobj.x - TEngineFixedRoutines.FixedMul(dist, finecosine[an]),
-                        BlockingMobj.y - TEngineFixedRoutines.FixedMul(dist, finesine[an]),
-                        BlockingMobj.z + 5 * FRACUNIT,
+      mo := TMobjBaseRoutines.P_SpawnMobj(TMapRoutines.BlockingMobj.x - TEngineFixedRoutines.FixedMul(dist, finecosine[an]),
+                        TMapRoutines.BlockingMobj.y - TEngineFixedRoutines.FixedMul(dist, finesine[an]),
+                        TMapRoutines.BlockingMobj.z + 5 * FRACUNIT,
                         Ord(MT_CIRCLEFLAME));
       if mo <> nil then
       begin

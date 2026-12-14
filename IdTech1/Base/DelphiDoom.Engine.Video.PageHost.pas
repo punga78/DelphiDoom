@@ -94,7 +94,7 @@ begin
   if
 {$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} useexternaltextures then
-    Result := FDrawTextures.Draw(AName, screen32);
+    Result := FDrawTextures.Draw(AName, TVideoDataRoutines.screen32);
 end;
 
 function TEngineVideoPageHost.CachePatch(const AName: string; out AWidth, AHeight: Integer): Pointer;
@@ -125,10 +125,10 @@ end;
 procedure TEngineVideoPageHost.OpenTemporaryPage(const AWidth, AHeight: Integer);
 begin
   FOldScreen := screens[SCN_TMP];
-  FOldWidth := screendimentions[SCN_TMP].width;
-  FOldHeight := screendimentions[SCN_TMP].height;
-  screendimentions[SCN_TMP].width := AWidth;
-  screendimentions[SCN_TMP].height := AHeight;
+  FOldWidth := TVideoDataRoutines.screendimentions[SCN_TMP].width;
+  FOldHeight := TVideoDataRoutines.screendimentions[SCN_TMP].height;
+  TVideoDataRoutines.screendimentions[SCN_TMP].width := AWidth;
+  TVideoDataRoutines.screendimentions[SCN_TMP].height := AHeight;
   screens[SCN_TMP] := mallocz(AWidth * AHeight);
 end;
 
@@ -140,22 +140,22 @@ end;
 procedure TEngineVideoPageHost.ScaleTemporaryPage(const AWidth, AHeight, ANewWidth, ANewHeight: Integer);
 begin
   TVideoRoutines.V_ScaleBuffer8(pointer(screens[SCN_TMP]), AWidth, AHeight, ANewWidth, ANewHeight);
-  screendimentions[SCN_TMP].width := ANewWidth;
-  screendimentions[SCN_TMP].height := ANewHeight;
+  TVideoDataRoutines.screendimentions[SCN_TMP].width := ANewWidth;
+  TVideoDataRoutines.screendimentions[SCN_TMP].height := ANewHeight;
 end;
 
 procedure TEngineVideoPageHost.CopyTemporaryPageToScreen;
 begin
-  V_CopyRect(0, 0, SCN_TMP, screendimentions[SCN_TMP].width, screendimentions[SCN_TMP].height,
+  V_CopyRect(0, 0, SCN_TMP, TVideoDataRoutines.screendimentions[SCN_TMP].width, TVideoDataRoutines.screendimentions[SCN_TMP].height,
     0, 0, SCN_FG, true);
 end;
 
 procedure TEngineVideoPageHost.CloseTemporaryPage;
 begin
-  memfree(pointer(screens[SCN_TMP]), screendimentions[SCN_TMP].width * screendimentions[SCN_TMP].height);
+  memfree(pointer(screens[SCN_TMP]), TVideoDataRoutines.screendimentions[SCN_TMP].width * TVideoDataRoutines.screendimentions[SCN_TMP].height);
   screens[SCN_TMP] := FOldScreen;
-  screendimentions[SCN_TMP].width := FOldWidth;
-  screendimentions[SCN_TMP].height := FOldHeight;
+  TVideoDataRoutines.screendimentions[SCN_TMP].width := FOldWidth;
+  TVideoDataRoutines.screendimentions[SCN_TMP].height := FOldHeight;
 end;
 
 procedure TEngineVideoPageHost.CopyStandardPageToScreen;

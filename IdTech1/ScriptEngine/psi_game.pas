@@ -780,13 +780,18 @@ begin
   Result := TScriptGameImports.PS_ActorContext;
 end;
 
-var
-  rtlactors: TRTLActors;
-  rtlvertexes: TRTLVertexes;
-  rtlsides: TRTLSides;
-  rtllines: TRTLLines;
-  rtlsectors: TRTLSectors;
-  rtlmobjinfo: TRTLMobjInfo;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPsiGameData = class sealed
+  public
+    class var
+      rtlactors: TRTLActors;
+      rtlvertexes: TRTLVertexes;
+      rtlsides: TRTLSides;
+      rtllines: TRTLLines;
+      rtlsectors: TRTLSectors;
+      rtlmobjinfo: TRTLMobjInfo;
+  end;
 
 // ---------------------------- ACTORS -----------------------------------------
 
@@ -1218,7 +1223,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSector_R(Self: TRTLActor; var AValue: TRTLSector);
 begin
-  AValue := rtlsectors[PS_Actors.GetNumber(LongWord(Self), acfSector)];
+  AValue := TPsiGameData.rtlsectors[PS_Actors.GetNumber(LongWord(Self), acfSector)];
 end;
 
 //==============================================================================
@@ -1945,8 +1950,8 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_P_PointOnLineSide(AX: Integer; AY: Integer; ALine: integer): Integer;
 begin
-  if (ALine >= 0) and (ALine < numlines) then
-    Result := TMapUtilRoutines.P_PointOnLineSide(AX, AY, @lines[ALine])
+  if (ALine >= 0) and (ALine < TSetupBaseRoutines.numlines) then
+    Result := TMapUtilRoutines.P_PointOnLineSide(AX, AY, @TSetupBaseRoutines.lines[ALine])
   else
     Result := 0;
 end;
@@ -1978,7 +1983,7 @@ end;
 //==============================================================================
 class function TScriptGameImports.PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
 begin
-  Result := TDelphiRoutines.pdiff(pointer(TRendererMain.R_PointInSubsector(AX, AY)), subsectors, SizeOf(subsector_t));
+  Result := TDelphiRoutines.pdiff(pointer(TRendererMain.R_PointInSubsector(AX, AY)), TSetupBaseRoutines.subsectors, SizeOf(subsector_t));
 end;
 
 function PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
@@ -2314,7 +2319,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLSideSector_R(Self: TRTLSide; var AValue: TRTLSector);
 begin
-  AValue := rtlsectors[PS_Sides.GetSideSector(Integer(Self) - 1)];
+  AValue := TPsiGameData.rtlsectors[PS_Sides.GetSideSector(Integer(Self) - 1)];
 end;
 
 //==============================================================================
@@ -2372,7 +2377,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLLineBackSector_R(Self: TRTLLine; var AValue: TRTLSector);
 begin
-  AValue := rtlsectors[PS_Lines.GetLineBackSector(Integer(Self) - 1)];
+  AValue := TPsiGameData.rtlsectors[PS_Lines.GetLineBackSector(Integer(Self) - 1)];
 end;
 
 //==============================================================================
@@ -2382,7 +2387,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLLineFrontSector_R(Self: TRTLLine; var AValue: TRTLSector);
 begin
-  AValue := rtlsectors[PS_Lines.GetLineFrontSector(Integer(Self) - 1)];
+  AValue := TPsiGameData.rtlsectors[PS_Lines.GetLineFrontSector(Integer(Self) - 1)];
 end;
 
 //==============================================================================
@@ -2392,7 +2397,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLLineBackSide_R(Self: TRTLLine; var AValue: TRTLSide);
 begin
-  AValue := rtlsides[PS_Lines.GetLineBackSide(Integer(Self) - 1)];
+  AValue := TPsiGameData.rtlsides[PS_Lines.GetLineBackSide(Integer(Self) - 1)];
 end;
 
 //==============================================================================
@@ -2402,7 +2407,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLLineFrontSide_R(Self: TRTLLine; var AValue: TRTLSide);
 begin
-  AValue := rtlsides[PS_Lines.GetLineFrontSide(Integer(Self) - 1)];
+  AValue := TPsiGameData.rtlsides[PS_Lines.GetLineFrontSide(Integer(Self) - 1)];
 end;
 
 
@@ -2655,7 +2660,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLLineVertex2_R(Self: TRTLLine; var AValue: TRTLVertex);
 begin
-  AValue := rtlvertexes[PS_Lines.GetLineVertex2(Integer(Self) - 1)];
+  AValue := TPsiGameData.rtlvertexes[PS_Lines.GetLineVertex2(Integer(Self) - 1)];
 end;
 
 //==============================================================================
@@ -2665,7 +2670,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLLineVertex1_R(Self: TRTLLine; var AValue: TRTLVertex);
 begin
-  AValue := rtlvertexes[PS_Lines.GetLineVertex1(Integer(Self) - 1)];
+  AValue := TPsiGameData.rtlvertexes[PS_Lines.GetLineVertex1(Integer(Self) - 1)];
 end;
 
 //==============================================================================
@@ -2753,7 +2758,7 @@ end;
 //==============================================================================
 function TRTLSectors.GetSector(id: Integer): TRTLSector;
 begin
-  if (id >= 0) and (id < numsectors) then
+  if (id >= 0) and (id < TSetupBaseRoutines.numsectors) then
     Result := TRTLSector(id + 1)
   else
     Result := TRTLSector(SECTOR_INVALID);
@@ -2766,7 +2771,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLSectorSlopeSector_R(Self: TRTLSector; var AValue: TRTLSector);
 begin
-  AValue := rtlsectors[PS_Sectors.GetSectorSlopeSector(Integer(Self) - 1)];
+  AValue := TPsiGameData.rtlsectors[PS_Sectors.GetSectorSlopeSector(Integer(Self) - 1)];
 end;
 
 //==============================================================================
@@ -2776,7 +2781,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLSectorMidSector_R(Self: TRTLSector; var AValue: TRTLSector);
 begin
-  AValue := rtlsectors[PS_Sectors.GetSectorMidSector(Integer(Self) - 1)];
+  AValue := TPsiGameData.rtlsectors[PS_Sectors.GetSectorMidSector(Integer(Self) - 1)];
 end;
 
 
@@ -3311,7 +3316,7 @@ end;
 class procedure TScriptGameImports.TRTLSectorID_R(Self: TRTLSector; var AValue: Integer);
 begin
   AValue := Integer(Self) - 1;
-  if (AValue < 0) or (AValue >= numsectors) then
+  if (AValue < 0) or (AValue >= TSetupBaseRoutines.numsectors) then
     AValue := SECTOR_INVALID;
 end;
 
@@ -3322,7 +3327,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLSectorsCount_R(Self: TRTLSectors; var AValue: Integer);
 begin
-  AValue := numsectors;
+  AValue := TSetupBaseRoutines.numsectors;
 end;
 
 //==============================================================================
@@ -4438,32 +4443,32 @@ begin
   LActorsClass.AddVariable('Actors',
     function: TObject
     begin
-      Result := rtlactors;
+      Result := TPsiGameData.rtlactors;
     end);
   LVertexesClass.AddVariable('Vertexes',
     function: TObject
     begin
-      Result := rtlvertexes;
+      Result := TPsiGameData.rtlvertexes;
     end);
   LSidesClass.AddVariable('Sides',
     function: TObject
     begin
-      Result := rtlsides;
+      Result := TPsiGameData.rtlsides;
     end);
   LLinesClass.AddVariable('Lines',
     function: TObject
     begin
-      Result := rtllines;
+      Result := TPsiGameData.rtllines;
     end);
   LSectorsClass.AddVariable('Sectors',
     function: TObject
     begin
-      Result := rtlsectors;
+      Result := TPsiGameData.rtlsectors;
     end);
   LMobjInfoClass.AddVariable('MobjInfo',
     function: TObject
     begin
-      Result := rtlmobjinfo;
+      Result := TPsiGameData.rtlmobjinfo;
     end);
 end;
 
@@ -4474,12 +4479,12 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.PS_InitGameImport;
 begin
-  rtlactors := TRTLActors.Create;
-  rtlvertexes := TRTLVertexes.Create;
-  rtlsides := TRTLSides.Create;
-  rtllines := TRTLLines.Create;
-  rtlsectors := TRTLSectors.Create;
-  rtlmobjinfo := TRTLMobjInfo.Create;
+  TPsiGameData.rtlactors := TRTLActors.Create;
+  TPsiGameData.rtlvertexes := TRTLVertexes.Create;
+  TPsiGameData.rtlsides := TRTLSides.Create;
+  TPsiGameData.rtllines := TRTLLines.Create;
+  TPsiGameData.rtlsectors := TRTLSectors.Create;
+  TPsiGameData.rtlmobjinfo := TRTLMobjInfo.Create;
 end;
 
 procedure PS_InitGameImport;
@@ -4494,12 +4499,12 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.PS_ShutDownGameImport;
 begin
-  rtlactors.Free;
-  rtlvertexes.Free;
-  rtlsides.Free;
-  rtllines.Free;
-  rtlsectors.Free;
-  rtlmobjinfo.Free;
+  TPsiGameData.rtlactors.Free;
+  TPsiGameData.rtlvertexes.Free;
+  TPsiGameData.rtlsides.Free;
+  TPsiGameData.rtllines.Free;
+  TPsiGameData.rtlsectors.Free;
+  TPsiGameData.rtlmobjinfo.Free;
 end;
 
 end.

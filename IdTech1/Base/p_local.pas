@@ -281,7 +281,7 @@ end;
 class function TEngineMapBlockRoutines.MapBlockIntX(const ACoordinate: int64): integer;
 begin
   result := ACoordinate shr MAPBLOCKSHIFT;
-  if result <= blockmapxneg then
+  if result <= TSetupBaseRoutines.blockmapxneg then
     result := result and $1FF;
 end;
 
@@ -293,7 +293,7 @@ end;
 class function TEngineMapBlockRoutines.MapBlockIntY(const ACoordinate: int64): integer;
 begin
   result := ACoordinate shr MAPBLOCKSHIFT;
-  if result <= blockmapyneg then
+  if result <= TSetupBaseRoutines.blockmapyneg then
     result := result and $1FF;
 end;
 

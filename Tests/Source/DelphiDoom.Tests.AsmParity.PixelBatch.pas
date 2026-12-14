@@ -90,21 +90,21 @@ end;
 
 procedure TTestAsmPixelBatch.Setup;
 begin
-  FSavedMmx := d_delphi.mmxMachine;
-  FSaved3DNow := d_delphi.AMD3DNowMachine;
+  FSavedMmx := TDelphiRoutines.mmxMachine;
+  FSaved3DNow := TDelphiRoutines.AMD3DNowMachine;
   // PF_MMX_INSTRUCTIONS_AVAILABLE = 3, PF_3DNOW_INSTRUCTIONS_AVAILABLE = 7
   FHasMmx := AsmIsProcessorFeaturePresent(3);
   FHas3DNow := AsmIsProcessorFeaturePresent(7);
   if FHasMmx then
-    d_delphi.mmxMachine := 1;
+    TDelphiRoutines.mmxMachine := 1;
   if FHas3DNow then
-    d_delphi.AMD3DNowMachine := 1;
+    TDelphiRoutines.AMD3DNowMachine := 1;
 end;
 
 procedure TTestAsmPixelBatch.TearDown;
 begin
-  d_delphi.mmxMachine := FSavedMmx;
-  d_delphi.AMD3DNowMachine := FSaved3DNow;
+  TDelphiRoutines.mmxMachine := FSavedMmx;
+  TDelphiRoutines.AMD3DNowMachine := FSaved3DNow;
 end;
 
 procedure TTestAsmPixelBatch.DovrebbeSommareConSaturazioneCometMmx;

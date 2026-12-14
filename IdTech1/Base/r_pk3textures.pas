@@ -176,7 +176,7 @@ end;
 class function TRendererPk3Textures.R_DefaultPalette: TImagingPixels;
 begin
   SetLength(Result, IMAGING_PALETTE_SIZE);
-  TDelphiRoutines.memcpy(@Result[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
+  TDelphiRoutines.memcpy(@Result[0], TVideoRoutines.default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
 end;
 
 //==============================================================================

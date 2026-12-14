@@ -1,8 +1,8 @@
     spot := (LongWord(frac) shr FRACBITS) and 127;
 {$IFDEF CUSTOMCOLORMAP}
-    c := cvideopal[dc_local[spot]];
+    c := TVideoRoutines.cvideopal[dc_local[spot]];
 {$ELSE}
-    c := curpal[dc_local[spot]];
+    c := TVideoRoutines.curpal[dc_local[spot]];
 {$ENDIF}
 {$IFDEF INVERSECOLORMAPS}
     r1 := c;

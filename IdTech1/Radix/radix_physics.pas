@@ -50,17 +50,17 @@ uses
   m_fixed,
   p_mobj_h;
 
-var
-  // The part of radixwallhits of each craft that comes from the hits against floors and ceilings and
-  // from the landings of this level (tics): for the log of the debriefing
-  radiximpacttics: array[0..3] of integer;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TRadixPhysicsRoutines = class sealed
+  public
+    class var
+      // The part of radixwallhits of each craft that comes from the hits against floors and ceilings and
+      // from the landings of this level (tics): for the log of the debriefing
+      radiximpacttics: array[0..3] of integer;
   strict private
     class procedure RX_ImpactSound(const APnum: integer; const APmo: Pmobj_t; const AImpact: TRadixImpact); static;
     class procedure RX_InitSmokeIds; static;
@@ -150,17 +150,24 @@ type
   end;
   idlemissile_tArray = array of idlemissile_t;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixPhysicsData = class sealed
+  public
+    class var
+      pilotimpacts: array[0..MAXPLAYERS - 1] of pilotimpact_t;
+      impactorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
+      numidlemissiles: integer;
+      numprevidlemissiles: integer;
+  end;
+
 var
-  pilotimpacts: array[0..MAXPLAYERS - 1] of pilotimpact_t;
-  impactorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
   id_hitsmoke1: integer = -2;
   id_hitsmoke2: integer = -2;
   snd_scrape_id: integer = -2;
   snd_planehit_id: integer = -2;
   idlemissiles: idlemissile_tArray;
-  numidlemissiles: integer = 0;
   previdlemissiles: idlemissile_tArray;
-  numprevidlemissiles: integer = 0;
 
 //==============================================================================
 //
@@ -169,10 +176,10 @@ var
 //==============================================================================
 class procedure TRadixPhysicsRoutines.RX_PhysicsReset;
 begin
-  TDelphiRoutines.ZeroMemory(@pilotimpacts, SizeOf(pilotimpacts));
-  TDelphiRoutines.ZeroMemory(@radiximpacttics, SizeOf(radiximpacttics));
-  numidlemissiles := 0;
-  numprevidlemissiles := 0;
+  TDelphiRoutines.ZeroMemory(@TRadixPhysicsData.pilotimpacts, SizeOf(TRadixPhysicsData.pilotimpacts));
+  TDelphiRoutines.ZeroMemory(@TRadixPhysicsRoutines.radiximpacttics, SizeOf(TRadixPhysicsRoutines.radiximpacttics));
+  TRadixPhysicsData.numidlemissiles := 0;
+  TRadixPhysicsData.numprevidlemissiles := 0;
 end;
 
 //==============================================================================
@@ -200,10 +207,10 @@ begin
 
   if (AImpact.Sound <> TRadixImpactSound.None) and (LSndid >= 0) then
   begin
-    impactorigins[APnum].x := APmo.x;
-    impactorigins[APnum].y := APmo.y;
-    impactorigins[APnum].z := APmo.z;
-    TSoundRoutines.S_StartSound(@impactorigins[APnum], TRadixLogicRoutines.RX_SoundName(LSndid));
+    TRadixPhysicsData.impactorigins[APnum].x := APmo.x;
+    TRadixPhysicsData.impactorigins[APnum].y := APmo.y;
+    TRadixPhysicsData.impactorigins[APnum].z := APmo.z;
+    TSoundRoutines.S_StartSound(@TRadixPhysicsData.impactorigins[APnum], TRadixLogicRoutines.RX_SoundName(LSndid));
   end;
 
   if AImpact.StartsSoundTimer then
@@ -211,7 +218,7 @@ begin
     LDuration := TRadixLogicRoutines.RX_SoundDuration(LSndid);
     if LDuration <= 0 then
       LDuration := UNKNOWNDURATIONTICS;
-    pilotimpacts[APnum].planehittics := LDuration;
+    TRadixPhysicsData.pilotimpacts[APnum].planehittics := LDuration;
   end;
 end;
 
@@ -350,7 +357,7 @@ var
   LImpact: TRadixImpact;
   LPenalty: integer;
 begin
-  LLast := @pilotimpacts[APnum];
+  LLast := @TRadixPhysicsData.pilotimpacts[APnum];
   LPmo := AP.mo;
 
   if LLast.mo <> LPmo then
@@ -386,8 +393,8 @@ begin
       else
         RX_SpawnHitSmoke(LPmo, LVelx, LVely, 1, LImpact.Smokes);
     end;
-    inc(radixwallhits[APnum], LPenalty);
-    inc(radiximpacttics[APnum], LPenalty);
+    inc(TRadixPilotRoutines.radixwallhits[APnum], LPenalty);
+    inc(TRadixPhysicsRoutines.radiximpacttics[APnum], LPenalty);
   end;
 
   LLast.x := LPmo.x;
@@ -412,7 +419,7 @@ var
   LVelocity: fixed_t;
   LTmp: idlemissile_tArray;
 begin
-  numidlemissiles := 0;
+  TRadixPhysicsData.numidlemissiles := 0;
   LThink := TTickState.ThinkerCap.next;
   while LThink <> @TTickState.ThinkerCap do
   begin
@@ -424,15 +431,15 @@ begin
         LIdlespeed := TMobjParamRoutines.P_GetMobjCustomParamValue(LMo, S_PARAM_IDLEEXPLODESPEED);
         if LIdlespeed > 0 then
         begin
-          if numidlemissiles >= Length(idlemissiles) then
-            SetLength(idlemissiles, numidlemissiles + 64);
-          idlemissiles[numidlemissiles].key := LMo.key;
-          idlemissiles[numidlemissiles].x := LMo.x;
-          idlemissiles[numidlemissiles].y := LMo.y;
-          idlemissiles[numidlemissiles].z := LMo.z;
-          inc(numidlemissiles);
+          if TRadixPhysicsData.numidlemissiles >= Length(idlemissiles) then
+            SetLength(idlemissiles, TRadixPhysicsData.numidlemissiles + 64);
+          idlemissiles[TRadixPhysicsData.numidlemissiles].key := LMo.key;
+          idlemissiles[TRadixPhysicsData.numidlemissiles].x := LMo.x;
+          idlemissiles[TRadixPhysicsData.numidlemissiles].y := LMo.y;
+          idlemissiles[TRadixPhysicsData.numidlemissiles].z := LMo.z;
+          inc(TRadixPhysicsData.numidlemissiles);
 
-          for LIndex := 0 to numprevidlemissiles - 1 do
+          for LIndex := 0 to TRadixPhysicsData.numprevidlemissiles - 1 do
             if previdlemissiles[LIndex].key = LMo.key then
             begin
               LVelocity := TRadixMovementRules.ApproximateDistance(
@@ -443,7 +450,7 @@ begin
                   begin
                     // Explode in very low speeds
                     TMobjParamRoutines.P_SetMobjCustomParam(LMo, S_PARAM_IDLEEXPLODESPEED, 0);
-                    dec(numidlemissiles);
+                    dec(TRadixPhysicsData.numidlemissiles);
                     TMobjBaseRoutines.P_ExplodeMissile(LMo);
                   end;
                 TRadixIdleAction.Accelerate:
@@ -465,8 +472,8 @@ begin
   LTmp := previdlemissiles;
   previdlemissiles := idlemissiles;
   idlemissiles := LTmp;
-  numprevidlemissiles := numidlemissiles;
-  numidlemissiles := 0;
+  TRadixPhysicsData.numprevidlemissiles := TRadixPhysicsData.numidlemissiles;
+  TRadixPhysicsData.numidlemissiles := 0;
 end;
 
 //==============================================================================
@@ -499,7 +506,7 @@ begin
   if not Assigned(LPmo) then
     exit;
 
-  LLast := @pilotimpacts[LPnum];
+  LLast := @TRadixPhysicsData.pilotimpacts[LPnum];
   if LLast.mo <> LPmo then
   begin
     // a new body: where it is now is where it was
@@ -513,7 +520,7 @@ begin
   LGate := TEngineRandomRoutines.Sys_Random;
   LImpact := TRadixCraftImpactRules.WallHit(LLast.planehittics, false,
     RX_InRadixSector(Psubsector_t(LPmo.subsector).sector), LGate);
-  inc(radixwallhits[LPnum], LImpact.Penalty);
+  inc(TRadixPilotRoutines.radixwallhits[LPnum], LImpact.Penalty);
   RX_ImpactSound(LPnum, LPmo, LImpact);
 
   if LImpact.Smokes <= 0 then

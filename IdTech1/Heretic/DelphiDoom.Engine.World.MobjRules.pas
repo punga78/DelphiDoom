@@ -220,16 +220,16 @@ type
     class procedure FootClipOnFloor(mobj: Pmobj_t; sec: Psector_t); static;
   end;
 
-var
-  PuffType: mobjtype_t;
-  MissileMobj: Pmobj_t;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMobjRoutines = class sealed
+  public
+    class var
+      PuffType: mobjtype_t;
+      MissileMobj: Pmobj_t;
   public
     //==============================================================================
     //
@@ -830,7 +830,7 @@ begin
     // wake up the heads up text
     THudRoutines.HU_Start;
 
-    p_justspawned := true;
+    TSetupBaseRoutines.p_justspawned := true;
   end;
 end;
 
@@ -863,7 +863,7 @@ begin
   if mthing._type <= 4 then
   begin
     // save spots for respawning in network games
-    playerstarts[mthing._type - 1] := mthing^;
+    TSetupBaseRoutines.playerstarts[mthing._type - 1] := mthing^;
     if TGameSession.DeathMatch = 0 then
       spawned := TMobjBaseRoutines.P_SpawnPlayer(mthing, uthing);
     result := True;
@@ -950,11 +950,11 @@ var
 begin
   z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
 
-  puff := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(PuffType));
+  puff := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(TMobjRoutines.PuffType));
   if puff.info.attacksound <> 0 then
     TSoundRoutines.S_StartSound(puff, puff.info.attacksound);
 
-  case PuffType of
+  case TMobjRoutines.PuffType of
     MT_BEAKPUFF,
     MT_STAFFPUFF:
       puff.momz := FRACUNIT;
@@ -1182,49 +1182,49 @@ begin
   if source.flags2 and MF2_FEETARECLIPPED <> 0 then
     z := z - FOOTCLIPSIZE;
 
-  MissileMobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
+  TMobjRoutines.MissileMobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
 
-  if MissileMobj <> nil then
+  if TMobjRoutines.MissileMobj <> nil then
   begin
-    if MissileMobj.info.seesound <> 0 then
+    if TMobjRoutines.MissileMobj.info.seesound <> 0 then
     begin
-      if MissileMobj.flags_ex and MF_EX_RANDOMSEESOUND <> 0 then
-        TCommonSoundActions.P_RandomSound(MissileMobj, MissileMobj.info.seesound)
+      if TMobjRoutines.MissileMobj.flags_ex and MF_EX_RANDOMSEESOUND <> 0 then
+        TCommonSoundActions.P_RandomSound(TMobjRoutines.MissileMobj, TMobjRoutines.MissileMobj.info.seesound)
       else
-        TSoundRoutines.S_StartSound(MissileMobj, MissileMobj.info.seesound);
+        TSoundRoutines.S_StartSound(TMobjRoutines.MissileMobj, TMobjRoutines.MissileMobj.info.seesound);
     end;
 
-    MissileMobj.target := source;
-    MissileMobj.angle := an;
-    MissileMobj.momx := TEngineFixedRoutines.FixedMul(MissileMobj.info.speed, finecosine[
+    TMobjRoutines.MissileMobj.target := source;
+    TMobjRoutines.MissileMobj.angle := an;
+    TMobjRoutines.MissileMobj.momx := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, finecosine[
 {$IFDEF FPC}TDelphiRoutines._SHRW(an, ANGLETOFINESHIFT)
 {$ELSE}an shr ANGLETOFINESHIFT
 {$ENDIF}]);
-    MissileMobj.momy := TEngineFixedRoutines.FixedMul(MissileMobj.info.speed, finesine[
+    TMobjRoutines.MissileMobj.momy := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, finesine[
 {$IFDEF FPC}TDelphiRoutines._SHRW(an, ANGLETOFINESHIFT)
 {$ELSE}an shr ANGLETOFINESHIFT
 {$ENDIF}]);
-    MissileMobj.momz := TEngineFixedRoutines.FixedMul(MissileMobj.info.speed, slope);
+    TMobjRoutines.MissileMobj.momz := TEngineFixedRoutines.FixedMul(TMobjRoutines.MissileMobj.info.speed, slope);
 
-    if MissileMobj._type = Ord(MT_BLASTERFX1) then
+    if TMobjRoutines.MissileMobj._type = Ord(MT_BLASTERFX1) then
     begin // Ultra-fast ripper spawning missile
-      MissileMobj.x := MissileMobj.x + (MissileMobj.momx div 8);
-      MissileMobj.y := MissileMobj.y + (MissileMobj.momy div 8);
-      MissileMobj.z := MissileMobj.z + (MissileMobj.momz div 8);
+      TMobjRoutines.MissileMobj.x := TMobjRoutines.MissileMobj.x + (TMobjRoutines.MissileMobj.momx div 8);
+      TMobjRoutines.MissileMobj.y := TMobjRoutines.MissileMobj.y + (TMobjRoutines.MissileMobj.momy div 8);
+      TMobjRoutines.MissileMobj.z := TMobjRoutines.MissileMobj.z + (TMobjRoutines.MissileMobj.momz div 8);
     end
     else
     begin // Normal missile
-      MissileMobj.x := MissileMobj.x + (MissileMobj.momx div 2);
-      MissileMobj.y := MissileMobj.y + (MissileMobj.momy div 2);
-      MissileMobj.z := MissileMobj.z + (MissileMobj.momz div 2);
+      TMobjRoutines.MissileMobj.x := TMobjRoutines.MissileMobj.x + (TMobjRoutines.MissileMobj.momx div 2);
+      TMobjRoutines.MissileMobj.y := TMobjRoutines.MissileMobj.y + (TMobjRoutines.MissileMobj.momy div 2);
+      TMobjRoutines.MissileMobj.z := TMobjRoutines.MissileMobj.z + (TMobjRoutines.MissileMobj.momz div 2);
     end;
-    if not TMapBaseRoutines.P_TryMove(MissileMobj, MissileMobj.x, MissileMobj.y) then
+    if not TMapBaseRoutines.P_TryMove(TMobjRoutines.MissileMobj, TMobjRoutines.MissileMobj.x, TMobjRoutines.MissileMobj.y) then
     begin // Exploded immediately
-      TMobjBaseRoutines.P_ExplodeMissile(MissileMobj);
+      TMobjBaseRoutines.P_ExplodeMissile(TMobjRoutines.MissileMobj);
       result := nil;
       exit;
     end;
-    result := MissileMobj;
+    result := TMobjRoutines.MissileMobj;
   end
   else
     result := nil;

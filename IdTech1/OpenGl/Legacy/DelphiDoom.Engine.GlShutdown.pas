@@ -66,9 +66,9 @@ class procedure TEngineGlShutdown.FreeSectorLists;
 var
   i: integer;
 begin
-  for i := 0 to numsectors - 1 do
-    if (sectorloops[i].list <> 0) and (sectorloops[i].list <> GL_BAD_LIST) then
-      glDeleteLists(sectorloops[i].list, 1);
+  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+    if (TGlRenderRoutines.sectorloops[i].list <> 0) and (TGlRenderRoutines.sectorloops[i].list <> GL_BAD_LIST) then
+      glDeleteLists(TGlRenderRoutines.sectorloops[i].list, 1);
 end;
 
 class procedure TEngineGlShutdown.CleanMemory;

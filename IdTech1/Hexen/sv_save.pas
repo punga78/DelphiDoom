@@ -409,9 +409,22 @@ begin
   result := sv_files_ref;
 end;
 
-var
-  saveptr: pointer;
-  LOADVERSION: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  THexenSaveData = class sealed
+  public
+    class var
+      saveptr: pointer;
+      LOADVERSION: integer;
+      SavingFP: TFile;
+      MapMobjCount: integer;
+      MapMobjList: Pmobj_tPArray;
+      TargetPlayerAddrs: PTargetPlayerAddrs_t;
+      TargetPlayerCount: integer;
+      SaveBuffer: PByteArray;
+      SavingPlayers: boolean;
+      ThinkerInfo: array[0..SVNUMTHINKINFO - 1] of thinkInfo_t;
+  end;
 
 //==============================================================================
 //
@@ -459,8 +472,8 @@ end;
 //==============================================================================
 class function THexenSaveRoutines.GET_BYTE: byte;
 begin
-  result := PByte(saveptr)^;
-  saveptr := pointer(NativeInt(saveptr) + SizeOf(byte));
+  result := PByte(THexenSaveData.saveptr)^;
+  THexenSaveData.saveptr := pointer(NativeInt(THexenSaveData.saveptr) + SizeOf(byte));
 end;
 
 //==============================================================================
@@ -470,9 +483,9 @@ end;
 //==============================================================================
 class function THexenSaveRoutines.GET_BYTE(AB: PByte): byte;
 begin
-  result := PByte(saveptr)^;
+  result := PByte(THexenSaveData.saveptr)^;
   AB^ := result;
-  saveptr := pointer(NativeInt(saveptr) + SizeOf(byte));
+  THexenSaveData.saveptr := pointer(NativeInt(THexenSaveData.saveptr) + SizeOf(byte));
 end;
 
 //==============================================================================
@@ -482,8 +495,8 @@ end;
 //==============================================================================
 class function THexenSaveRoutines.GET_BOOLEAN: boolean;
 begin
-  result := PBoolean(saveptr)^;
-  saveptr := pointer(NativeInt(saveptr) + SizeOf(boolean));
+  result := PBoolean(THexenSaveData.saveptr)^;
+  THexenSaveData.saveptr := pointer(NativeInt(THexenSaveData.saveptr) + SizeOf(boolean));
 end;
 
 //==============================================================================
@@ -493,8 +506,8 @@ end;
 //==============================================================================
 class function THexenSaveRoutines.GET_WORD: word;
 begin
-  result := PWord(saveptr)^;
-  saveptr := pointer(NativeInt(saveptr) + SizeOf(word));
+  result := PWord(THexenSaveData.saveptr)^;
+  THexenSaveData.saveptr := pointer(NativeInt(THexenSaveData.saveptr) + SizeOf(word));
 end;
 
 //==============================================================================
@@ -504,8 +517,8 @@ end;
 //==============================================================================
 class function THexenSaveRoutines.GET_LONG: integer;
 begin
-  result := PInteger(saveptr)^;
-  saveptr := pointer(NativeInt(saveptr) + SizeOf(integer));
+  result := PInteger(THexenSaveData.saveptr)^;
+  THexenSaveData.saveptr := pointer(NativeInt(THexenSaveData.saveptr) + SizeOf(integer));
 end;
 
 //==============================================================================
@@ -515,8 +528,8 @@ end;
 //==============================================================================
 class function THexenSaveRoutines.GET_LONGWORD: LongWord;
 begin
-  result := PLongWord(saveptr)^;
-  saveptr := pointer(NativeInt(saveptr) + SizeOf(LongWord));
+  result := PLongWord(THexenSaveData.saveptr)^;
+  THexenSaveData.saveptr := pointer(NativeInt(THexenSaveData.saveptr) + SizeOf(LongWord));
 end;
 
 //==============================================================================
@@ -547,7 +560,7 @@ var
   LI: integer;
   LCh: AnsiChar;
 begin
-  if LOADVERSION >= VERSION207 then
+  if THexenSaveData.LOADVERSION >= VERSION207 then
   begin
     for LI := 0 to 7 do
       result[LI] := #0;
@@ -573,16 +586,13 @@ end;
 //==============================================================================
 class function THexenSaveRoutines.GET_FLOAT: float;
 begin
-  result := Pfloat(saveptr)^;
-  saveptr := pointer(NativeInt(saveptr) + SizeOf(float));
+  result := Pfloat(THexenSaveData.saveptr)^;
+  THexenSaveData.saveptr := pointer(NativeInt(THexenSaveData.saveptr) + SizeOf(float));
 end;
 
 //
 // Saving to stream helpers
 //
-
-var
-  SavingFP: TFile;
 
 //==============================================================================
 //
@@ -591,7 +601,7 @@ var
 //==============================================================================
 class procedure THexenSaveRoutines.StreamOutBuffer(ABuffer: pointer; ASize: integer);
 begin
-  SavingFP.Write(ABuffer^, ASize);
+  THexenSaveData.SavingFP.Write(ABuffer^, ASize);
 end;
 
 //==============================================================================
@@ -610,7 +620,7 @@ begin
   LSize := TSerializer.P_RecordDiskSize(ATyp);
   LDisk := malloc(LSize);
   TSerializer.P_PackRecord(ATyp, ARec, LDisk);
-  SavingFP.Write(LDisk^, LSize);
+  THexenSaveData.SavingFP.Write(LDisk^, LSize);
   memfree(LDisk, LSize);
 end;
 
@@ -621,7 +631,7 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.StreamOutByte(AVal: byte);
 begin
-  SavingFP.Write(AVal, SizeOf(byte));
+  THexenSaveData.SavingFP.Write(AVal, SizeOf(byte));
 end;
 
 //==============================================================================
@@ -632,7 +642,7 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.StreamOutBoolean(AVal: boolean);
 begin
-  SavingFP.Write(AVal, SizeOf(boolean));
+  THexenSaveData.SavingFP.Write(AVal, SizeOf(boolean));
 end;
 
 //==============================================================================
@@ -642,7 +652,7 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.StreamOutWord(AVal: word);
 begin
-  SavingFP.Write(AVal, SizeOf(word));
+  THexenSaveData.SavingFP.Write(AVal, SizeOf(word));
 end;
 
 //==============================================================================
@@ -652,7 +662,7 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.StreamOutLong(AVal: integer);
 begin
-  SavingFP.Write(AVal, SizeOf(integer));
+  THexenSaveData.SavingFP.Write(AVal, SizeOf(integer));
 end;
 
 //==============================================================================
@@ -668,10 +678,10 @@ begin
   for LI := 1 to length(AText) do
   begin
     LB := Ord(AText[LI]);
-    SavingFP.Write(LB, SizeOf(byte));
+    THexenSaveData.SavingFP.Write(LB, SizeOf(byte));
   end;
   LB := 0;
-  SavingFP.Write(LB, SizeOf(byte));
+  THexenSaveData.SavingFP.Write(LB, SizeOf(byte));
 end;
 
 //==============================================================================
@@ -687,19 +697,11 @@ begin
   for LI := 0 to 7 do
   begin
     LB := Ord(AText[LI]);
-    SavingFP.Write(LB, SizeOf(byte));
+    THexenSaveData.SavingFP.Write(LB, SizeOf(byte));
     if LB = 0 then
       exit;
   end;
 end;
-
-var
-  MapMobjCount: integer;
-  MapMobjList: Pmobj_tPArray;
-  TargetPlayerAddrs: PTargetPlayerAddrs_t;
-  TargetPlayerCount: integer;
-  SaveBuffer: PByteArray;
-  SavingPlayers: boolean;
 
 //==============================================================================
 //
@@ -714,7 +716,7 @@ begin
     exit;
   end;
 
-  if (Assigned(AMobj.player)) and not SavingPlayers then
+  if (Assigned(AMobj.player)) and not THexenSaveData.SavingPlayers then
   begin
     result := MOBJ_XX_PLAYER;
     exit;
@@ -742,16 +744,16 @@ begin
 
   if LNumber = MOBJ_XX_PLAYER then
   begin
-    if TargetPlayerCount = MAX_TARGET_PLAYERS then
+    if THexenSaveData.TargetPlayerCount = MAX_TARGET_PLAYERS then
       I_Error('RestoreMobj(): exceeded MAX_TARGET_PLAYERS');
 
-    TargetPlayerAddrs[TargetPlayerCount] := AArchiveNum;
-    inc(TargetPlayerCount);
+    THexenSaveData.TargetPlayerAddrs[THexenSaveData.TargetPlayerCount] := AArchiveNum;
+    inc(THexenSaveData.TargetPlayerCount);
     AArchiveNum^ := 0;
     exit;
   end;
-  if LNumber < MapMobjCount then
-    AArchiveNum^ := NativeInt(MapMobjList[LNumber])
+  if LNumber < THexenSaveData.MapMobjCount then
+    AArchiveNum^ := NativeInt(THexenSaveData.MapMobjList[LNumber])
   else
     AArchiveNum^ := 0;
 end;
@@ -825,7 +827,7 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.MangleSSThinker(ASst: Pssthinker_t);
 begin
-  ASst.sector := Psector_t((NativeUInt(ASst.sector) - NativeUInt(@sectors[0])) div SizeOf(sector_t));
+  ASst.sector := Psector_t((NativeUInt(ASst.sector) - NativeUInt(@TSetupBaseRoutines.sectors[0])) div SizeOf(sector_t));
 end;
 
 //==============================================================================
@@ -835,7 +837,7 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.RestoreSSThinker(ASst: Pssthinker_t);
 begin
-  ASst.sector := @sectors[NativeInt(ASst.sector)];
+  ASst.sector := @TSetupBaseRoutines.sectors[NativeInt(ASst.sector)];
   ASst.sector.specialdata := @ASst.thinker._function.acp1;
 end;
 
@@ -846,7 +848,7 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.RestoreSSThinkerNoSD(ASst: Pssthinker_t);
 begin
-  ASst.sector := @sectors[NativeInt(ASst.sector)];
+  ASst.sector := @TSetupBaseRoutines.sectors[NativeInt(ASst.sector)];
 end;
 
 //==============================================================================
@@ -856,9 +858,9 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.MangleScript(AScript: Pacs_t);
 begin
-  AScript.ip := PInteger(NativeUInt(AScript.ip) - NativeUInt(ActionCodeBase));
+  AScript.ip := PInteger(NativeUInt(AScript.ip) - NativeUInt(TAcsScriptRoutines.ActionCodeBase));
   if Assigned(AScript.line) then
-    AScript.line :=  Pline_t((NativeUInt(AScript.line) - NativeUInt(@lines[0])) div SizeOf(line_t))
+    AScript.line :=  Pline_t((NativeUInt(AScript.line) - NativeUInt(@TSetupBaseRoutines.lines[0])) div SizeOf(line_t))
   else
     AScript.line := Pline_t(-1);
   AScript.activator := Pmobj_t(GetMobjNum(AScript.activator));
@@ -871,11 +873,11 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.RestoreScript(AScript: Pacs_t);
 begin
-  AScript.ip := @ActionCodeBase[NativeInt(AScript.ip)];
+  AScript.ip := @TAcsScriptRoutines.ActionCodeBase[NativeInt(AScript.ip)];
   if NativeInt(AScript.line) = -1 then
     AScript.line := nil
   else
-    AScript.line := @lines[NativeInt(AScript.line)];
+    AScript.line := @TSetupBaseRoutines.lines[NativeInt(AScript.line)];
   SetMobjPtr(PNativeInt(@AScript.activator));
 end;
 
@@ -886,7 +888,7 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.RestorePlatRaise(APlat: Pplat_t);
 begin
-  APlat.sector := @sectors[NativeInt(APlat.sector)];
+  APlat.sector := @TSetupBaseRoutines.sectors[NativeInt(APlat.sector)];
   APlat.sector.specialdata := @TUdmfPlatRoutines.TH_PlatRaise;
   TUdmfPlatRoutines.PH_AddActivePlat(APlat);
 end;
@@ -898,13 +900,10 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.RestoreMoveCeiling(ACeiling: Pceiling_t);
 begin
-  ACeiling.sector := @sectors[NativeInt(ACeiling.sector)];
+  ACeiling.sector := @TSetupBaseRoutines.sectors[NativeInt(ACeiling.sector)];
   ACeiling.sector.specialdata := @TUdmfCeilingRoutines.TH_MoveCeiling;
   TUdmfCeilingRoutines.PH_AddActiveCeiling(ACeiling);
 end;
-
-var
-  ThinkerInfo: array[0..SVNUMTHINKINFO - 1] of thinkInfo_t;
 
 //==============================================================================
 //
@@ -916,7 +915,7 @@ var
   LPti: PthinkInfo_t;
 begin
 // This list has been prioritized using frequency estimates
-  LPti := @ThinkerInfo[0];
+  LPti := @THexenSaveData.ThinkerInfo[0];
   LPti.tClass := TC_MOVE_FLOOR;
   LPti.thinkerFunc.acp1 := @TUdmfFloorRoutines.TH_MoveFloor;
   LPti.mangleFunc := @THexenSaveRoutines.MangleSSThinker;
@@ -1029,7 +1028,7 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.OpenStreamOut(const AFileName: string);
 begin
-  SavingFP := TFile.Create(AFileName, fCreate);
+  THexenSaveData.SavingFP := TFile.Create(AFileName, fCreate);
 end;
 
 //==============================================================================
@@ -1039,10 +1038,10 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.CloseStreamOut;
 begin
-  if Assigned(SavingFP) then
+  if Assigned(THexenSaveData.SavingFP) then
   begin
-    SavingFP.Free;
-    SavingFP := nil;
+    THexenSaveData.SavingFP.Free;
+    THexenSaveData.SavingFP := nil;
   end;
 end;
 
@@ -1077,7 +1076,7 @@ begin
       LTempPlayer.plinetarget := Pmobj_t(LTempPlayer.plinetarget.key);
     StreamOutRecord(TypeInfo(player_t), @LTempPlayer);
     // JVAL: 20211224 - Save player history
-    StreamOutRecord(TypeInfo(playertracehistory_t), @playerhistory[LI]);
+    StreamOutRecord(TypeInfo(playertracehistory_t), @TPlayerTraceRoutines.playerhistory[LI]);
   end;
 end;
 
@@ -1112,10 +1111,10 @@ begin
       continue;
     end;
     TGameSession.PlayerClass[LI] := pclass_t(GET_BYTE);
-    if LOADVERSION <= VERSION141 then
+    if THexenSaveData.LOADVERSION <= VERSION141 then
     begin
       TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
-      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t141));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), THexenSaveData.saveptr, @TGameSession.Players[LI], TypeInfo(player_t141));
       TGameSession.Players[LI].laddertics := 0;
       TGameSession.Players[LI].viewbob := TGameSession.Players[LI].bob;
       TGameSession.Players[LI].slopetics := 0; // JVAL: Slopes
@@ -1127,12 +1126,12 @@ begin
       Pticcmd_t202(@TGameSession.Players[LI].cmd)^ := TGameSession.Players[LI].cmd202;
       TGameSession.Players[LI].cmd.lookupdown16 := (TGameSession.Players[LI].cmd.lookfly and 15) * 256;
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t141)));
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t141)));
     end
-    else if LOADVERSION <= VERSION142 then
+    else if THexenSaveData.LOADVERSION <= VERSION142 then
     begin
       TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
-      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t142));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), THexenSaveData.saveptr, @TGameSession.Players[LI], TypeInfo(player_t142));
       if TGameSession.Players[LI].quaketics > 0 then
         TGameSession.Players[LI].quakeintensity := FRACUNIT
       else
@@ -1141,35 +1140,35 @@ begin
       Pticcmd_t202(@TGameSession.Players[LI].cmd)^ := TGameSession.Players[LI].cmd202;
       TGameSession.Players[LI].cmd.lookupdown16 := (TGameSession.Players[LI].cmd.lookfly and 15) * 256;
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t142)));
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t142)));
     end
-    else if LOADVERSION <= VERSION205 then
+    else if THexenSaveData.LOADVERSION <= VERSION205 then
     begin
       TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
-      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t205));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), THexenSaveData.saveptr, @TGameSession.Players[LI], TypeInfo(player_t205));
       if TGameSession.Players[LI].quaketics > 0 then
         TGameSession.Players[LI].quakeintensity := FRACUNIT
       else
         TGameSession.Players[LI].quakeintensity := 0;
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t205)));
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t205)));
     end
-    else if LOADVERSION <= VERSION206 then
+    else if THexenSaveData.LOADVERSION <= VERSION206 then
     begin
       TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
-      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t206));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(player_t), THexenSaveData.saveptr, @TGameSession.Players[LI], TypeInfo(player_t206));
       TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t206)));
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t206)));
     end
     else
     begin
-      TSerializer.P_UnpackRecord(TypeInfo(player_t), saveptr, @TGameSession.Players[LI]);
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t)));
+      TSerializer.P_UnpackRecord(TypeInfo(player_t), THexenSaveData.saveptr, @TGameSession.Players[LI]);
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(player_t)));
     end;
-    if LOADVERSION >= VERSION207 then
+    if THexenSaveData.LOADVERSION >= VERSION207 then
     begin
-      TSerializer.P_UnpackRecord(TypeInfo(playertracehistory_t), saveptr, @playerhistory[LI]);
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(playertracehistory_t)));
+      TSerializer.P_UnpackRecord(TypeInfo(playertracehistory_t), THexenSaveData.saveptr, @TPlayerTraceRoutines.playerhistory[LI]);
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(playertracehistory_t)));
     end;
     TGameSession.Players[LI].mo := nil; // Will be set when unarc thinker
     TInterRoutines.P_ClearMessage(@TGameSession.Players[LI]);
@@ -1208,10 +1207,10 @@ begin
   StreamOutChar8t(LLevelinf.musname);
   StreamOutChar8t(LLevelinf.skyflat);
 
-  LSec := @sectors[0];
-  for LI := 0 to numsectors - 1 do
+  LSec := @TSetupBaseRoutines.sectors[0];
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    StreamOutBuffer(LBuf, SectorSerializer.SaveToMem(LBuf, LSec, $FFFF));
+    StreamOutBuffer(LBuf, TWorldSerializerRoutines.SectorSerializer.SaveToMem(LBuf, LSec, $FFFF));
 
     StreamOutChar8t(TRendererData.flats[LSec.floorpic].name);
     StreamOutChar8t(TRendererData.flats[LSec.ceilingpic].name);
@@ -1222,18 +1221,18 @@ begin
     inc(LSec);
   end;
 
-  LLi := @lines[0];
-  for LI := 0 to numlines -  1 do
+  LLi := @TSetupBaseRoutines.lines[0];
+  for LI := 0 to TSetupBaseRoutines.numlines -  1 do
   begin
-    StreamOutBuffer(LBuf, LineSerializer.SaveToMem(LBuf, LLi, $FFFF));
+    StreamOutBuffer(LBuf, TWorldSerializerRoutines.LineSerializer.SaveToMem(LBuf, LLi, $FFFF));
 
     inc(LLi);
   end;
 
-  LSi := @sides[0];
-  for LI := 0 to numsides -  1 do
+  LSi := @TSetupBaseRoutines.sides[0];
+  for LI := 0 to TSetupBaseRoutines.numsides -  1 do
   begin
-    StreamOutBuffer(LBuf, SideSerializer.SaveToMem(LBuf, LSi, $FFFF));
+    StreamOutBuffer(LBuf, TWorldSerializerRoutines.SideSerializer.SaveToMem(LBuf, LSi, $FFFF));
 
     StreamOutChar8t(R_NameForSideTexture(LSi.toptexture));
     StreamOutChar8t(R_NameForSideTexture(LSi.bottomtexture));
@@ -1261,19 +1260,19 @@ var
 begin
   AssertSegment(ASEG_WORLD);
 
-  if LOADVERSION >= VERSION205 then
+  if THexenSaveData.LOADVERSION >= VERSION205 then
   begin
     LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(TGameSession.GameMap));
     LLevelinf.musname := GET_CHAR8T;
     LLevelinf.skyflat := GET_CHAR8T;
   end;
 
-  LSec := @sectors[0];
-  for LI := 0 to numsectors - 1 do
+  LSec := @TSetupBaseRoutines.sectors[0];
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     LSec.floorheight := GET_LONG;
     LSec.ceilingheight := GET_LONG;
-    if LOADVERSION <= VERSION141 then
+    if THexenSaveData.LOADVERSION <= VERSION141 then
     begin
       LSec.floorpic := GET_WORD;
       LSec.ceilingpic := GET_WORD;
@@ -1287,7 +1286,7 @@ begin
     LSec.special := GET_WORD;
     LSec.tag := GET_WORD;
     LSec.seqType := seqtype_t(GET_BYTE);
-    if LOADVERSION >= VERSION142 then
+    if THexenSaveData.LOADVERSION >= VERSION142 then
     begin
       LSec.renderflags := GET_LONGWORD;
       LSec.flags := GET_LONGWORD;
@@ -1299,11 +1298,11 @@ begin
       LSec.midsec := -1;
       LSec.midline := -1;
     end;
-    if LOADVERSION >= VERSION204 then
+    if THexenSaveData.LOADVERSION >= VERSION204 then
       LSec.gravity := GET_LONGWORD
     else
       LSec.gravity := GRAVITY;
-    if LOADVERSION >= VERSION206 then
+    if THexenSaveData.LOADVERSION >= VERSION206 then
     begin
       LSec.floorangle := GET_LONGWORD;
       LSec.flooranglex := GET_LONG;
@@ -1332,7 +1331,7 @@ begin
       LSec.ceilingangley := 0;
     end;
 
-    if LOADVERSION >= VERSION142 then
+    if THexenSaveData.LOADVERSION >= VERSION142 then
     begin
       LSec.num_saffectees := GET_LONG;
       LSec.saffectees := Z_Realloc(LSec.saffectees, LSec.num_saffectees * SizeOf(integer), PU_LEVEL, nil);
@@ -1352,8 +1351,8 @@ begin
     inc(LSec);
   end;
 
-  LLi := @lines[0];
-  for LI := 0 to numlines - 1 do
+  LLi := @TSetupBaseRoutines.lines[0];
+  for LI := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
     LLi.flags := GET_WORD;
     LLi.special := GET_BYTE;
@@ -1369,11 +1368,11 @@ begin
       if LLi.sidenum[LJ] = -1 then
         continue;
 
-      LSi := @sides[LLi.sidenum[LJ]];
+      LSi := @TSetupBaseRoutines.sides[LLi.sidenum[LJ]];
       LSi.textureoffset := GET_LONG;
       LSi.rowoffset := GET_LONG;
 
-      if LOADVERSION <= VERSION141 then
+      if THexenSaveData.LOADVERSION <= VERSION141 then
       begin
         LSi.toptexture := GET_WORD;
         LSi.bottomtexture := GET_WORD;
@@ -1412,7 +1411,7 @@ var
   LSi: Pside_t;
   LLevelinf: Plevelinfo_t;
 begin
-  if LOADVERSION <= VERSION206 then
+  if THexenSaveData.LOADVERSION <= VERSION206 then
   begin
     UnarchiveWorld206;
     exit;
@@ -1424,10 +1423,10 @@ begin
   LLevelinf.musname := GET_CHAR8T;
   LLevelinf.skyflat := GET_CHAR8T;
 
-  LSec := @sectors[0];
-  for LI := 0 to numsectors - 1 do
+  LSec := @TSetupBaseRoutines.sectors[0];
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    TDelphiRoutines.incp(saveptr, SectorSerializer.LoadFromMem(saveptr, LSec, $FFFF));
+    TDelphiRoutines.incp(THexenSaveData.saveptr, TWorldSerializerRoutines.SectorSerializer.LoadFromMem(THexenSaveData.saveptr, LSec, $FFFF));
 
     LSec.floorpic := R_FlatNumForName(string(GET_CHAR8T));
     LSec.ceilingpic := R_FlatNumForName(string(GET_CHAR8T));
@@ -1443,18 +1442,18 @@ begin
     inc(LSec);
   end;
 
-  LLi := @lines[0];
-  for LI := 0 to numlines - 1 do
+  LLi := @TSetupBaseRoutines.lines[0];
+  for LI := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    TDelphiRoutines.incp(saveptr, LineSerializer.LoadFromMem(saveptr, LLi, $FFFF));
+    TDelphiRoutines.incp(THexenSaveData.saveptr, TWorldSerializerRoutines.LineSerializer.LoadFromMem(THexenSaveData.saveptr, LLi, $FFFF));
 
     inc(LLi);
   end;
 
-  LSi := @sides[0];
-  for LI := 0 to numsides - 1 do
+  LSi := @TSetupBaseRoutines.sides[0];
+  for LI := 0 to TSetupBaseRoutines.numsides - 1 do
   begin
-    TDelphiRoutines.incp(saveptr, SideSerializer.LoadFromMem(saveptr, LSi, $FFFF));
+    TDelphiRoutines.incp(THexenSaveData.saveptr, TWorldSerializerRoutines.SideSerializer.LoadFromMem(THexenSaveData.saveptr, LSi, $FFFF));
 
     LSi.toptexture := R_SafeTextureNumForName(string(GET_CHAR8T));
     LSi.bottomtexture := R_SafeTextureNumForName(string(GET_CHAR8T));
@@ -1477,20 +1476,20 @@ var
   LMobj: Pmobj_t;
   LThinker: Pthinker_t;
 begin
-  MapMobjCount := 0;
+  THexenSaveData.MapMobjCount := 0;
   LThinker := TTickRoutines.P_ThinkerHead.next;
   while LThinker <> TTickRoutines.P_ThinkerHead do
   begin
     if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       LMobj := Pmobj_t(LThinker);
-      if (Assigned(LMobj.player)) and not SavingPlayers then
+      if (Assigned(LMobj.player)) and not THexenSaveData.SavingPlayers then
       begin // Skipping player mobjs
         LThinker := LThinker.next;
         continue;
       end;
-      LMobj.archiveNum := MapMobjCount;
-      inc(MapMobjCount);
+      LMobj.archiveNum := THexenSaveData.MapMobjCount;
+      inc(THexenSaveData.MapMobjCount);
     end;
     LThinker := LThinker.next;
   end;
@@ -1602,7 +1601,7 @@ var
   LM: TDMemoryStream;
 begin
   StreamOutLong(ASEG_MOBJS);
-  StreamOutLong(MapMobjCount);
+  StreamOutLong(THexenSaveData.MapMobjCount);
   LCount := 0;
   LThinker := TTickRoutines.P_ThinkerHead.next;
   while LThinker <> TTickRoutines.P_ThinkerHead do
@@ -1612,7 +1611,7 @@ begin
       LThinker := LThinker.next;
       continue;
     end;
-    if (Assigned(Pmobj_t(LThinker).player)) and not SavingPlayers then
+    if (Assigned(Pmobj_t(LThinker).player)) and not THexenSaveData.SavingPlayers then
     begin // Skipping player mobjs
       LThinker := LThinker.next;
       continue;
@@ -1622,7 +1621,7 @@ begin
     MangleMobj(@LTempMobj);
 
     LM := TDMemoryStream.Create;
-    MobjSerializer.SaveToStream(LM, @LTempMobj, $FFFF);
+    TWorldSerializerRoutines.MobjSerializer.SaveToStream(LM, @LTempMobj, $FFFF);
     StreamOutBuffer(LM.Memory, LM.Size);
     LM.Free;
 
@@ -1635,7 +1634,7 @@ begin
 
     LThinker := LThinker.next;
   end;
-  if LCount <> MapMobjCount then
+  if LCount <> THexenSaveData.MapMobjCount then
   begin
     I_Error('ArchiveMobjs(): bad mobj count');
   end;
@@ -1653,24 +1652,24 @@ var
   LParm: mobjcustomparam_t;
 begin
   AssertSegment(ASEG_MOBJS);
-  TargetPlayerAddrs := Z_Malloc(MAX_TARGET_PLAYERS * SizeOf(PNativeInt), PU_STATIC, nil);
-  TargetPlayerCount := 0;
-  MapMobjCount := GET_LONG;
-  MapMobjList := Z_Malloc(MapMobjCount * SizeOf(Pmobj_t), PU_STATIC, nil);
-  for LI := 0 to MapMobjCount - 1 do
+  THexenSaveData.TargetPlayerAddrs := Z_Malloc(MAX_TARGET_PLAYERS * SizeOf(PNativeInt), PU_STATIC, nil);
+  THexenSaveData.TargetPlayerCount := 0;
+  THexenSaveData.MapMobjCount := GET_LONG;
+  THexenSaveData.MapMobjList := Z_Malloc(THexenSaveData.MapMobjCount * SizeOf(Pmobj_t), PU_STATIC, nil);
+  for LI := 0 to THexenSaveData.MapMobjCount - 1 do
   begin
-    MapMobjList[LI] := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
+    THexenSaveData.MapMobjList[LI] := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
   end;
-  for LI := 0 to MapMobjCount - 1 do
+  for LI := 0 to THexenSaveData.MapMobjCount - 1 do
   begin
-    LMobj := MapMobjList[LI];
+    LMobj := THexenSaveData.MapMobjList[LI];
 
-    if LOADVERSION >= VERSION207 then
-      TDelphiRoutines.incp(saveptr, MobjSerializer.LoadFromMem(saveptr, LMobj, $FFFF))
-    else if LOADVERSION = VERSION140 then
+    if THexenSaveData.LOADVERSION >= VERSION207 then
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TWorldSerializerRoutines.MobjSerializer.LoadFromMem(THexenSaveData.saveptr, LMobj, $FFFF))
+    else if THexenSaveData.LOADVERSION = VERSION140 then
     begin
-      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t140));
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t140)));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), THexenSaveData.saveptr, LMobj, TypeInfo(mobj_t140));
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t140)));
       LMobj.prevx := LMobj.x;
       LMobj.prevy := LMobj.y;
       LMobj.prevz := LMobj.z;
@@ -1719,10 +1718,10 @@ begin
       LMobj.translationname := mobjinfo[Ord(LMobj._type)].translationname;
       LMobj.translationtable := nil;
     end
-    else if LOADVERSION = VERSION141 then
+    else if THexenSaveData.LOADVERSION = VERSION141 then
     begin
-      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t141));
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t141)));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), THexenSaveData.saveptr, LMobj, TypeInfo(mobj_t141));
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t141)));
 
       LMobj.dropitem := 0;
 
@@ -1760,10 +1759,10 @@ begin
       LMobj.translationname := mobjinfo[Ord(LMobj._type)].translationname;
       LMobj.translationtable := nil;
     end
-    else if LOADVERSION <= VERSION204 then
+    else if THexenSaveData.LOADVERSION <= VERSION204 then
     begin
-      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t204));
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t204)));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), THexenSaveData.saveptr, LMobj, TypeInfo(mobj_t204));
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t204)));
 
       LMobj.lightvalidcount := 0;
       LMobj.scale := FRACUNIT;
@@ -1799,10 +1798,10 @@ begin
       LMobj.translationname := mobjinfo[Ord(LMobj._type)].translationname;
       LMobj.translationtable := nil;
     end
-    else if LOADVERSION <= VERSION205 then
+    else if THexenSaveData.LOADVERSION <= VERSION205 then
     begin
-      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t205));
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t205)));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), THexenSaveData.saveptr, LMobj, TypeInfo(mobj_t205));
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t205)));
 
       LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
       LMobj.master := nil;
@@ -1828,10 +1827,10 @@ begin
       LMobj.translationname := mobjinfo[Ord(LMobj._type)].translationname;
       LMobj.translationtable := nil;
     end
-    else if LOADVERSION <= VERSION206 then
+    else if THexenSaveData.LOADVERSION <= VERSION206 then
     begin
-      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), saveptr, LMobj, TypeInfo(mobj_t206));
-      TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t206)));
+      TSerializer.P_UnpackRecordPrefix(TypeInfo(mobj_t), THexenSaveData.saveptr, LMobj, TypeInfo(mobj_t206));
+      TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobj_t206)));
 
       // version 207
       LMobj.painchance := mobjinfo[Ord(LMobj._type)].painchance;
@@ -1853,7 +1852,7 @@ begin
       LMobj.translationtable := nil;
     end
     else // Unreachable code
-      I_Error('UnarchiveMobjs(): Unsupported saved game version: %d', [LOADVERSION]);
+      I_Error('UnarchiveMobjs(): Unsupported saved game version: %d', [THexenSaveData.LOADVERSION]);
 
     LMobj.thinker._function.acp1 := @TMobjBaseRoutines.P_MobjThinker;
 
@@ -1865,8 +1864,8 @@ begin
     begin
       LMobj.customparams := nil;
       repeat
-        TSerializer.P_UnpackRecord(TypeInfo(mobjcustomparam_t), saveptr, @LParm);
-        TDelphiRoutines.incp(saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobjcustomparam_t)));
+        TSerializer.P_UnpackRecord(TypeInfo(mobjcustomparam_t), THexenSaveData.saveptr, @LParm);
+        TDelphiRoutines.incp(THexenSaveData.saveptr, TSerializer.P_RecordDiskSize(TypeInfo(mobjcustomparam_t)));
         TMobjParamRoutines.P_SetMobjCustomParam(LMobj, LParm.name, LParm.value);
       until not Assigned(LParm.next);
     end;
@@ -1900,7 +1899,7 @@ begin
   begin
     if @LThinker._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then // JVAL Speed up, leave out P_MobjThinker
     begin
-      LInfo := @ThinkerInfo[0];
+      LInfo := @THexenSaveData.ThinkerInfo[0];
       while LInfo.tClass <> TC_NULL do
       begin
         if @LThinker._function.acp1 = @LInfo.thinkerFunc.acp1 then
@@ -1937,13 +1936,13 @@ begin
   AssertSegment(ASEG_THINKERS);
   while GET_BYTE(@LTClass) <> byte(TC_NULL) do
   begin
-    LInfo := @ThinkerInfo[0];
+    LInfo := @THexenSaveData.ThinkerInfo[0];
     while LInfo.tClass <> TC_NULL do
     begin
       if thinkClass_t(LTClass) = LInfo.tClass then
       begin
         LThinker := Z_Malloc(LInfo.size, PU_LEVEL, nil);
-        TSerializer.P_GetRecord(saveptr, LInfo.typ, LThinker);
+        TSerializer.P_GetRecord(THexenSaveData.saveptr, LInfo.typ, LThinker);
         LThinker._function.acp1 := @LInfo.thinkerFunc.acp1;
         if Assigned(LInfo.restoreFunc) then
           LInfo.restoreFunc(LThinker);
@@ -1987,13 +1986,13 @@ class procedure THexenSaveRoutines.SV_UnArchiveGlobalVariables(const AVars: TGlo
 var
   LLen: integer;
 begin
-  if LOADVERSION < VERSION142 then
+  if THexenSaveData.LOADVERSION < VERSION142 then
     Exit;
 
-  LLen := PInteger(saveptr)^;
-  TDelphiRoutines.incp(saveptr, SizeOf(integer));
-  AVars.LoadFromBuffer(saveptr);
-  TDelphiRoutines.incp(saveptr, LLen);
+  LLen := PInteger(THexenSaveData.saveptr)^;
+  TDelphiRoutines.incp(THexenSaveData.saveptr, SizeOf(integer));
+  AVars.LoadFromBuffer(THexenSaveData.saveptr);
+  TDelphiRoutines.incp(THexenSaveData.saveptr, LLen);
 end;
 
 //==============================================================================
@@ -2034,22 +2033,22 @@ var
   LFname: string;
   LSz: Integer;
 begin
-  if LOADVERSION < VERSION142 then
+  if THexenSaveData.LOADVERSION < VERSION142 then
     Exit;
 
-  LSz := PInteger(saveptr)^;
-  TDelphiRoutines.incp(Pointer(saveptr), SizeOf(Integer));
+  LSz := PInteger(THexenSaveData.saveptr)^;
+  TDelphiRoutines.incp(Pointer(THexenSaveData.saveptr), SizeOf(Integer));
 
   LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
   with TFile.Create(LFname, fCreate) do
   try
-    Write(saveptr^, LSz);
+    Write(THexenSaveData.saveptr^, LSz);
   finally
     Free;
   end;
   TScriptMainRoutines.PS_MapScriptLoadFromFile(LFname);
   TDelphiRoutines.fdelete(LFname);
-  TDelphiRoutines.incp(Pointer(saveptr), LSz);
+  TDelphiRoutines.incp(Pointer(THexenSaveData.saveptr), LSz);
 end;
 
 //==============================================================================
@@ -2062,10 +2061,10 @@ var
   LBuf, LBuf1: pointer;
   LSz: integer;
 begin
-  LSz := overlay.SaveSize;
+  LSz := TScriptOverlayImports.overlay.SaveSize;
   LBuf := malloc(LSz);
   LBuf1 := LBuf;
-  overlay.SaveToBuffer(Pointer(LBuf));
+  TScriptOverlayImports.overlay.SaveToBuffer(Pointer(LBuf));
   StreamOutBuffer(LBuf1, LSz);
   memfree(LBuf1, LSz);
 end;
@@ -2077,10 +2076,10 @@ end;
 //==============================================================================
 class procedure THexenSaveRoutines.SV_UnArchiveOverlay;
 begin
-  if LOADVERSION < VERSION142 then
+  if THexenSaveData.LOADVERSION < VERSION142 then
     Exit;
 
-  overlay.LoadFromBuffer(Pointer(saveptr));
+  TScriptOverlayImports.overlay.LoadFromBuffer(Pointer(THexenSaveData.saveptr));
 end;
 
 //==============================================================================
@@ -2122,8 +2121,8 @@ begin
     TAcsScriptRoutines.P_ACSMachine.ScriptState[LI] := TAcsScriptState(GET_BYTE);
     TAcsScriptRoutines.P_ACSMachine.ScriptWaitValue[LI] := GET_WORD;
   end;
-  TDelphiRoutines.memcpy(@LMapvars_buffer, saveptr, SizeOf(LMapvars_buffer));
-  TDelphiRoutines.incp(saveptr, SizeOf(LMapvars_buffer));
+  TDelphiRoutines.memcpy(@LMapvars_buffer, THexenSaveData.saveptr, SizeOf(LMapvars_buffer));
+  TDelphiRoutines.incp(THexenSaveData.saveptr, SizeOf(LMapvars_buffer));
   TAcsScriptRoutines.P_ACSMachine.MapVariables := LMapvars_buffer;
   SV_UnArchiveGlobalVariables(mapvars);
   SV_UnArchivePSMapScript;
@@ -2141,7 +2140,7 @@ var
 begin
   StreamOutLong(ASEG_MISC);
   for LIx := 0 to MAXPLAYERS - 1 do
-    StreamOutLong(localQuakeHappening[LIx]);
+    StreamOutLong(THexenActionState.localQuakeHappening[LIx]);
 end;
 
 //==============================================================================
@@ -2155,7 +2154,7 @@ var
 begin
   AssertSegment(ASEG_MISC);
   for LIx := 0 to MAXPLAYERS - 1 do
-    localQuakeHappening[LIx] := GET_LONG;
+    THexenActionState.localQuakeHappening[LIx] := GET_LONG;
 end;
 
 //==============================================================================
@@ -2200,8 +2199,8 @@ begin
   StreamOutLong(ASEG_SOUNDS);
 
   // Save the sound sequences
-  StreamOutLong(ActiveSequences);
-  LNode := SequenceListHead;
+  StreamOutLong(TSoundSequenceRoutines.ActiveSequences);
+  LNode := TSoundSequenceRoutines.SequenceListHead;
   while Assigned(LNode) do
   begin
     StreamOutLong(LNode.sequence);
@@ -2212,18 +2211,18 @@ begin
     // not a for: with no polyobj the loop did not run and i was left with what the register had, so the
     // sound was saved as the one of a polyobj with a number at random (and the saved game did not load)
     LI := 0;
-    while LI < po_NumPolyobjs do
+    while LI < TPolyobjRoutines.po_NumPolyobjs do
     begin
-      if LNode.mobj = Pmobj_t(@polyobjs[LI].startSpot) then
+      if LNode.mobj = Pmobj_t(@TPolyobjRoutines.polyobjs[LI].startSpot) then
       begin
         break;
       end;
       inc(LI);
     end;
-    if LI = po_NumPolyobjs then
+    if LI = TPolyobjRoutines.po_NumPolyobjs then
     begin // Sound is attached to a sector, not a polyobj
       LSec := TRendererMain.R_PointInSubsector(LNode.mobj.x, LNode.mobj.y).sector;
-      LDifference := (NativeUInt(LSec) - NativeUInt(@sectors[0])) div SizeOf(sector_t);
+      LDifference := (NativeUInt(LSec) - NativeUInt(@TSetupBaseRoutines.sectors[0])) div SizeOf(sector_t);
       StreamOutLong(0); // 0 -- sector sound origin
     end
     else
@@ -2276,21 +2275,21 @@ begin
     // the game is not
     if LPolySnd = 0 then
     begin
-      if (LSecNum < 0) or (LSecNum >= numsectors) then
+      if (LSecNum < 0) or (LSecNum >= TSetupBaseRoutines.numsectors) then
       begin
         I_Warning('UnarchiveSounds(): sound sequence of sector %d skipped'#13#10, [LSecNum]);
         continue;
       end;
-      LSndMobj := Pmobj_t(@sectors[LSecNum].soundorg);
+      LSndMobj := Pmobj_t(@TSetupBaseRoutines.sectors[LSecNum].soundorg);
     end
     else
     begin
-      if (LSecNum < 0) or (LSecNum >= po_NumPolyobjs) then
+      if (LSecNum < 0) or (LSecNum >= TPolyobjRoutines.po_NumPolyobjs) then
       begin
         I_Warning('UnarchiveSounds(): sound sequence of polyobj %d skipped'#13#10, [LSecNum]);
         continue;
       end;
-      LSndMobj := Pmobj_t(@polyobjs[LSecNum].startSpot);
+      LSndMobj := Pmobj_t(@TPolyobjRoutines.polyobjs[LSecNum].startSpot);
     end;
     S_StartSequence(LSndMobj, LSequence);
     TSoundSequenceRoutines.S_ChangeNodeData(LStarted, LSeqOffset, LDelayTics, LVolume, LSoundID);
@@ -2308,13 +2307,13 @@ var
   LI: integer;
 begin
   StreamOutLong(ASEG_POLYOBJS);
-  StreamOutLong(po_NumPolyobjs);
-  for LI := 0 to po_NumPolyobjs - 1 do
+  StreamOutLong(TPolyobjRoutines.po_NumPolyobjs);
+  for LI := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
   begin
-    StreamOutLong(polyobjs[LI].tag);
-    StreamOutLong(polyobjs[LI].angle);
-    StreamOutLong(polyobjs[LI].startSpot.x);
-    StreamOutLong(polyobjs[LI].startSpot.y);
+    StreamOutLong(TPolyobjRoutines.polyobjs[LI].tag);
+    StreamOutLong(TPolyobjRoutines.polyobjs[LI].angle);
+    StreamOutLong(TPolyobjRoutines.polyobjs[LI].startSpot.x);
+    StreamOutLong(TPolyobjRoutines.polyobjs[LI].startSpot.y);
   end;
 end;
 
@@ -2330,23 +2329,23 @@ var
   LDeltaY: fixed_t;
 begin
   AssertSegment(ASEG_POLYOBJS);
-  if GET_LONG <> po_NumPolyobjs then
+  if GET_LONG <> TPolyobjRoutines.po_NumPolyobjs then
   begin
     I_Error('UnarchivePolyobjs(): Bad polyobj count');
   end;
-  for LI := 0 to po_NumPolyobjs - 1 do
+  for LI := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
   begin
-    if GET_LONG <> polyobjs[LI].tag then
+    if GET_LONG <> TPolyobjRoutines.polyobjs[LI].tag then
     begin
       I_Error('UnarchivePolyobjs(): Invalid polyobj tag');
     end;
-    TPolyobjRoutines.PO_RotatePolyobj(polyobjs[LI].tag, angle_t(GET_LONG));
-    LDeltaX := GET_LONG - polyobjs[LI].startSpot.x;
-    LDeltaY := GET_LONG - polyobjs[LI].startSpot.y;
-    TPolyobjRoutines.PO_MovePolyobj(polyobjs[LI].tag, LDeltaX, LDeltaY);
-    polyobjs[LI].prevangle := polyobjs[LI].angle; // Interpolation
-    polyobjs[LI].prevx := polyobjs[LI].startSpot.x;
-    polyobjs[LI].prevy := polyobjs[LI].startSpot.y;
+    TPolyobjRoutines.PO_RotatePolyobj(TPolyobjRoutines.polyobjs[LI].tag, angle_t(GET_LONG));
+    LDeltaX := GET_LONG - TPolyobjRoutines.polyobjs[LI].startSpot.x;
+    LDeltaY := GET_LONG - TPolyobjRoutines.polyobjs[LI].startSpot.y;
+    TPolyobjRoutines.PO_MovePolyobj(TPolyobjRoutines.polyobjs[LI].tag, LDeltaX, LDeltaY);
+    TPolyobjRoutines.polyobjs[LI].prevangle := TPolyobjRoutines.polyobjs[LI].angle; // Interpolation
+    TPolyobjRoutines.polyobjs[LI].prevx := TPolyobjRoutines.polyobjs[LI].startSpot.x;
+    TPolyobjRoutines.polyobjs[LI].prevy := TPolyobjRoutines.polyobjs[LI].startSpot.y;
   end;
 end;
 
@@ -2427,7 +2426,7 @@ class procedure THexenSaveRoutines.SV_SaveMap(ASavePlayers: boolean);
 var
   LFileName: string;
 begin
-  SavingPlayers := ASavePlayers;
+  THexenSaveData.SavingPlayers := ASavePlayers;
 
   // Open the output file
   sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, IntToStrZFill(2, TGameSession.GameMap)]);
@@ -2545,14 +2544,14 @@ begin
   LFileName := M_SaveFileName(LFileName);
 
   // Load the file
-  SV_Files.ReadFile(LFileName, pointer(SaveBuffer));
-  saveptr := SaveBuffer;
+  SV_Files.ReadFile(LFileName, pointer(THexenSaveData.SaveBuffer));
+  THexenSaveData.saveptr := THexenSaveData.SaveBuffer;
 
   LVer := GET_LONG;
   if LVer <> ASEG_MAP_HEADER then
-    LOADVERSION := LVer
-  else if LOADVERSION >= VERSION142 then
-    LOADVERSION := VERSION141;
+    THexenSaveData.LOADVERSION := LVer
+  else if THexenSaveData.LOADVERSION >= VERSION142 then
+    THexenSaveData.LOADVERSION := VERSION141;
 
   // Read the level timer
   TTickRoutines.P_World.Time.LevelTime^ := GET_LONG;
@@ -2568,8 +2567,8 @@ begin
   AssertSegment(ASEG_END);
 
   // Free mobj list and save buffer
-  Z_Free(MapMobjList);
-  Z_Free(SaveBuffer);
+  Z_Free(THexenSaveData.MapMobjList);
+  Z_Free(THexenSaveData.SaveBuffer);
 end;
 
 //==============================================================================
@@ -2599,30 +2598,30 @@ begin
   LFileName := M_SaveFileName(LFileName);
 
   // Load the file
-  THexenSaveRoutines.SV_Files.ReadFile(LFileName, pointer(SaveBuffer));
+  THexenSaveRoutines.SV_Files.ReadFile(LFileName, pointer(THexenSaveData.SaveBuffer));
 
-  saveptr := SaveBuffer;
+  THexenSaveData.saveptr := THexenSaveData.SaveBuffer;
   // Set the save pointer and skip the description field
   THexenSaveRoutines.GET_STRING; // Description
 
   // Check the version text
   LVstring := THexenSaveRoutines.GET_STRING;
   if LVstring = HXS_VERSION_TEXT_140 then
-    LOADVERSION := VERSION140
+    THexenSaveData.LOADVERSION := VERSION140
   else if LVstring = HXS_VERSION_TEXT_141 then
-    LOADVERSION := VERSION141
+    THexenSaveData.LOADVERSION := VERSION141
   else if LVstring = HXS_VERSION_TEXT_142 then
-    LOADVERSION := VERSION142
+    THexenSaveData.LOADVERSION := VERSION142
   else if LVstring = HXS_VERSION_TEXT_203 then
-    LOADVERSION := VERSION203
+    THexenSaveData.LOADVERSION := VERSION203
   else if LVstring = HXS_VERSION_TEXT_204 then
-    LOADVERSION := VERSION204
+    THexenSaveData.LOADVERSION := VERSION204
   else if LVstring = HXS_VERSION_TEXT_205 then
-    LOADVERSION := VERSION205
+    THexenSaveData.LOADVERSION := VERSION205
   else if LVstring = HXS_VERSION_TEXT_206 then
-    LOADVERSION := VERSION206
+    THexenSaveData.LOADVERSION := VERSION206
   else if LVstring = HXS_VERSION_TEXT_207 then
-    LOADVERSION := VERSION207
+    THexenSaveData.LOADVERSION := VERSION207
   else
   begin // Bad version
     I_Warning('SV_LoadGame(): Game is from unsupported version'#13#10);
@@ -2639,10 +2638,10 @@ begin
   defaultskill := Ord(TGameSession.GameSkill);
 
   // Read global script info
-  TDelphiRoutines.memcpy(@LWorldvars_buffer, saveptr, SizeOf(LWorldvars_buffer));
-  TDelphiRoutines.incp(saveptr, SizeOf(LWorldvars_buffer));
-  TDelphiRoutines.memcpy(@LAcsstore_buffer, saveptr, SizeOf(LAcsstore_buffer));
-  TDelphiRoutines.incp(saveptr, SizeOf(LAcsstore_buffer));
+  TDelphiRoutines.memcpy(@LWorldvars_buffer, THexenSaveData.saveptr, SizeOf(LWorldvars_buffer));
+  TDelphiRoutines.incp(THexenSaveData.saveptr, SizeOf(LWorldvars_buffer));
+  TDelphiRoutines.memcpy(@LAcsstore_buffer, THexenSaveData.saveptr, SizeOf(LAcsstore_buffer));
+  TDelphiRoutines.incp(THexenSaveData.saveptr, SizeOf(LAcsstore_buffer));
   TAcsScriptRoutines.P_ACSMachine.WorldVariables := LWorldvars_buffer;
   TAcsScriptRoutines.P_ACSMachine.Store := LAcsstore_buffer;
 
@@ -2651,7 +2650,7 @@ begin
 
   THexenSaveRoutines.AssertSegment(ASEG_END);
 
-  Z_Free(SaveBuffer);
+  Z_Free(THexenSaveData.SaveBuffer);
 
   // Save player structs
   for LI := 0 to MAXPLAYERS - 1 do
@@ -2661,7 +2660,7 @@ begin
   THexenSaveRoutines.SV_LoadMap;
 
   // Don't need the player mobj relocation info for load game
-  Z_Free(TargetPlayerAddrs);
+  Z_Free(THexenSaveData.TargetPlayerAddrs);
 
   // Restore player structs
   inv_ptr := 0;
@@ -2748,7 +2747,7 @@ begin
 
   // Only SV_LoadMap uses TargetPlayerAddrs, so it's niled here
   // for the following check (player mobj redirection)
-  TargetPlayerAddrs := nil;
+  THexenSaveData.TargetPlayerAddrs := nil;
 
   TGameSession.GameMap := AMap;
   sprintf(LFileName, THexenSaveRoutines._SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, IntToStrZFill(2, TGameSession.GameMap)]);
@@ -2803,8 +2802,8 @@ begin
     if TGameSession.DeathMatch <> 0 then
     begin
       TDelphiRoutines.memset(@TGameSession.Players[LI].frags, 0, SizeOf(TGameSession.Players[LI].frags));
-      LMobj := TMobjBaseRoutines.P_SpawnMobj(playerstarts[0, LI].x * FRACUNIT,
-                          playerstarts[0][LI].y * FRACUNIT,
+      LMobj := TMobjBaseRoutines.P_SpawnMobj(TSetupBaseRoutines.playerstarts[0, LI].x * FRACUNIT,
+                          TSetupBaseRoutines.playerstarts[0][LI].y * FRACUNIT,
                           0,
                           Ord(MT_PLAYER_FIGHTER));
       TGameSession.Players[LI].mo := LMobj;
@@ -2813,7 +2812,7 @@ begin
     end
     else
     begin
-      TMobjBaseRoutines.P_SpawnPlayer(@playerstarts[APosition, LI], @uplayerstarts[APosition, LI]);
+      TMobjBaseRoutines.P_SpawnPlayer(@TSetupBaseRoutines.playerstarts[APosition, LI], @TSetupBaseRoutines.uplayerstarts[APosition, LI]);
     end;
 
     if LPlayerWasReborn and TGameSession.NetGame and (TGameSession.DeathMatch = 0) then
@@ -2845,11 +2844,11 @@ begin
   TMainRoutines.randomclass := LRClass;
 
   // Redirect anything targeting a player mobj
-  if Assigned(TargetPlayerAddrs) then
+  if Assigned(THexenSaveData.TargetPlayerAddrs) then
   begin
-    for LI := 0 to TargetPlayerCount - 1 do
-      TargetPlayerAddrs[LI]^ := NativeInt(LTargetPlayerMobj);
-    Z_Free(TargetPlayerAddrs);
+    for LI := 0 to THexenSaveData.TargetPlayerCount - 1 do
+      THexenSaveData.TargetPlayerAddrs[LI]^ := NativeInt(LTargetPlayerMobj);
+    Z_Free(THexenSaveData.TargetPlayerAddrs);
   end;
 
   // Destroy all things touching players
@@ -2973,8 +2972,8 @@ end;
 class procedure THexenSaveRoutines.P_UnArchiveScreenShot;
 begin
   // Nothing to do, just inc the buffer
-  if LOADVERSION >= VERSION206 then
-    saveptr := pointer(NativeInt(saveptr) + SizeOf(menuscreenbuffer_t));
+  if THexenSaveData.LOADVERSION >= VERSION206 then
+    THexenSaveData.saveptr := pointer(NativeInt(THexenSaveData.saveptr) + SizeOf(menuscreenbuffer_t));
 end;
 
 end.

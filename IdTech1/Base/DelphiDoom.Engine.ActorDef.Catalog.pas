@@ -66,25 +66,25 @@ begin
   LList := nil;
   case ACategory of
     TActorDefFlagCategory.Flags:
-      LList := mobj_flags;
+      LList := TDehMainRoutines.mobj_flags;
 {$IFDEF HERETIC_OR_HEXEN}
     TActorDefFlagCategory.Flags2:
-      LList := mobj_flags2;
+      LList := TDehMainRoutines.mobj_flags2;
 {$ENDIF}
     TActorDefFlagCategory.FlagsEx:
-      LList := mobj_flags_ex;
+      LList := TDehMainRoutines.mobj_flags_ex;
     TActorDefFlagCategory.Flags2Ex:
-      LList := mobj_flags2_ex;
+      LList := TDehMainRoutines.mobj_flags2_ex;
     TActorDefFlagCategory.Flags3Ex:
-      LList := mobj_flags3_ex;
+      LList := TDehMainRoutines.mobj_flags3_ex;
     TActorDefFlagCategory.Flags4Ex:
-      LList := mobj_flags4_ex;
+      LList := TDehMainRoutines.mobj_flags4_ex;
     TActorDefFlagCategory.Flags5Ex:
-      LList := mobj_flags5_ex;
+      LList := TDehMainRoutines.mobj_flags5_ex;
     TActorDefFlagCategory.Flags6Ex:
-      LList := mobj_flags6_ex;
+      LList := TDehMainRoutines.mobj_flags6_ex;
     TActorDefFlagCategory.Weapon:
-      LList := weapon_flags_mbf21;
+      LList := TDehMainRoutines.weapon_flags_mbf21;
   end;
   if not Assigned(LList) then
     Exit(nil);
@@ -137,7 +137,7 @@ end;
 
 function TEngineActorDefCatalog.RenderStyleToken(const AName: string): string;
 begin
-  Result := renderstyle_tokens[Ord(TRendererRenderStyles.R_GetRenderstyleForName(AName))];
+  Result := TDehMainRoutines.renderstyle_tokens[Ord(TRendererRenderStyles.R_GetRenderstyleForName(AName))];
 end;
 
 function TEngineActorDefCatalog.GenderName(const AName: string): string;
@@ -271,12 +271,12 @@ end;
 
 function TEngineActorDefCatalog.IndexOfToken(const AToken: string): Integer;
 begin
-  Result := statenames.IndexOfToken(AToken);
+  Result := TStateNamesRoutines.statenames.IndexOfToken(AToken);
 end;
 
 procedure TEngineActorDefCatalog.Add(const AEntry: string);
 begin
-  statenames.Add(AEntry);
+  TStateNamesRoutines.statenames.Add(AEntry);
 end;
 
 end.

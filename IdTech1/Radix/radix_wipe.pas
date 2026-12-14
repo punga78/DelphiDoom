@@ -70,8 +70,13 @@ const
   FADESPEED = 2048;
   FADECOLOR = $16;
 
-var
-  fadefactor: fixed_t = 0;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixWipeData = class sealed
+  public
+    class var
+      fadefactor: fixed_t;
+  end;
 
 function RX_WipeFade(
   const AScr_start, AScr_end, ADest: PLongWordArray; const ACount, ATicks: integer; const AFirst: boolean): boolean;
@@ -114,28 +119,28 @@ var
   LFfade: fixed_t;
 begin
   if AFirst then
-    fadefactor := FRACUNIT;
+    TRadixWipeData.fadefactor := FRACUNIT;
 
-  fadefactor := fadefactor - ATicks * FADESPEED;
-  if fadefactor < 0 then
-    fadefactor := 0;
+  TRadixWipeData.fadefactor := TRadixWipeData.fadefactor - ATicks * FADESPEED;
+  if TRadixWipeData.fadefactor < 0 then
+    TRadixWipeData.fadefactor := 0;
 
-  if fadefactor > FRACUNIT div 2 then
+  if TRadixWipeData.fadefactor > FRACUNIT div 2 then
   begin
     // the first half: the old screen goes to the gray
-    LFfade := (FRACUNIT - fadefactor) * 2;
+    LFfade := (FRACUNIT - TRadixWipeData.fadefactor) * 2;
     for LIndex := 0 to ACount - 1 do
       ADest[LIndex] := RX_FadeColor(AScr_start[LIndex], LFfade);
   end
   else
   begin
     // the second half: the new screen comes out of the gray
-    LFfade := fadefactor * 2;
+    LFfade := TRadixWipeData.fadefactor * 2;
     for LIndex := 0 to ACount - 1 do
       ADest[LIndex] := RX_FadeColor(AScr_end[LIndex], LFfade);
   end;
 
-  result := fadefactor = 0;
+  result := TRadixWipeData.fadefactor = 0;
 end;
 
 end.

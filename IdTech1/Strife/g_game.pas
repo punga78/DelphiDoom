@@ -1123,7 +1123,7 @@ begin
   if (TGameSessionData.joyxmove <> 0) or
      (TGameSession.gamekeydown[key_right]) or
      (TGameSession.gamekeydown[key_left]) then
-    TGameSessionData.turnheld := TGameSessionData.turnheld + ticdup
+    TGameSessionData.turnheld := TGameSessionData.turnheld + TNetLoopState.ticdup
   else
     TGameSessionData.turnheld := 0;
 
@@ -1133,7 +1133,7 @@ begin
     LTurnSpeed := LSpeed;
 
   if TGameSession.gamekeydown[key_lookdown] or TGameSession.gamekeydown[key_lookup] then
-    TGameSessionData.lookheld := TGameSessionData.lookheld + ticdup
+    TGameSessionData.lookheld := TGameSessionData.lookheld + TNetLoopState.ticdup
   else
     TGameSessionData.lookheld := 0;
 
@@ -1144,7 +1144,7 @@ begin
 
   if TGameSession.gamekeydown[key_lookleft] or TGameSession.gamekeydown[key_lookright] or
     (usejoystick and (TGameSession.joybuttons[joyblleft] or TGameSession.joybuttons[joyblright])) then
-    TGameSessionData.lookheld2 := TGameSessionData.lookheld2 + ticdup
+    TGameSessionData.lookheld2 := TGameSessionData.lookheld2 + TNetLoopState.ticdup
   else
     TGameSessionData.lookheld2 := 0;
 
@@ -1265,7 +1265,7 @@ begin
   end
   else
   begin
-    TGameSessionData.dclicktime := TGameSessionData.dclicktime + ticdup;
+    TGameSessionData.dclicktime := TGameSessionData.dclicktime + TNetLoopState.ticdup;
     if TGameSessionData.dclicktime > 20 then
     begin
       TGameSessionData.dclicks := 0;
@@ -1291,7 +1291,7 @@ begin
   end
   else
   begin
-    TGameSessionData.dclicktime2 := TGameSessionData.dclicktime2 + ticdup;
+    TGameSessionData.dclicktime2 := TGameSessionData.dclicktime2 + TNetLoopState.ticdup;
     if TGameSessionData.dclicktime2 > 20 then
     begin
       TGameSessionData.dclicks2 := 0;
@@ -1756,7 +1756,7 @@ begin
 
   // get commands, check consistancy,
   // and build new consistancy check
-  LBuf := (TGameSession.GameTic div ticdup) mod BACKUPTICS;
+  LBuf := (TGameSession.GameTic div TNetLoopState.ticdup) mod BACKUPTICS;
 
   for LIndex := 0 to MAXPLAYERS - 1 do
   begin
@@ -1782,7 +1782,7 @@ begin
         TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(LMsg);
       end;
 
-      if TGameSession.NetGame and not TGameSession.NetDemo and (TGameSession.GameTic mod ticdup = 0) then
+      if TGameSession.NetGame and not TGameSession.NetDemo and (TGameSession.GameTic mod TNetLoopState.ticdup = 0) then
       begin
         if Assigned(LPl.mo) then
           TGameRoutines.G_NetGame.VerifyConsistency(LIndex, LCommand.consistency, LPl.mo.x)
@@ -2069,8 +2069,8 @@ begin
   begin
     TMapBaseRoutines.P_TeleportMove(
       TGameSession.Players[0].mo,
-      riftSpots[TGameSessionData.riftdest - 1].x * FRACUNIT,
-      riftSpots[TGameSessionData.riftdest - 1].y * FRACUNIT
+      TSetupBaseRoutines.riftSpots[TGameSessionData.riftdest - 1].x * FRACUNIT,
+      TSetupBaseRoutines.riftSpots[TGameSessionData.riftdest - 1].y * FRACUNIT
     );
     TGameSession.Players[0].mo.angle := TGameSessionData.riftangle;
     TGameSession.Players[0].mo.health := TGameSession.Players[0].health;
@@ -2088,8 +2088,8 @@ end;
 class function TGameRoutines.G_RiftCheat(ARiftSpotNum: integer): boolean;
 begin
   result := TMapBaseRoutines.P_TeleportMove(TGameSession.Players[0].mo,
-                           riftSpots[ARiftSpotNum - 1].x * FRACUNIT,
-                           riftSpots[ARiftSpotNum - 1].y * FRACUNIT);
+                           TSetupBaseRoutines.riftSpots[ARiftSpotNum - 1].x * FRACUNIT,
+                           TSetupBaseRoutines.riftSpots[ARiftSpotNum - 1].y * FRACUNIT);
 end;
 
 //==============================================================================
@@ -2224,8 +2224,8 @@ begin
     LVersions.Free;
   end;
 
-  savegameversion := LLoadedversion;
-  savegameversionhack := LHack;
+  TSaveGameRoutines.savegameversion := LLoadedversion;
+  TSaveGameRoutines.savegameversionhack := LHack;
   result := true;
   if LStatus = sgvTooShort then
   begin
@@ -2260,31 +2260,31 @@ begin
     exit;
   end;
 
-  savegameversion := VERSION; // Assume current version
-  savegameversionhack := 0;
+  TSaveGameRoutines.savegameversion := VERSION; // Assume current version
+  TSaveGameRoutines.savegameversionhack := 0;
 
   LLen := TGameRoutines.G_Files.ReadFile(loadpath, pointer(TGameSessionData.savebuffer));
-  save_p := PByteArray(NativeInt(TGameSessionData.savebuffer) + SAVESTRINGSIZE);
+  TSaveGameRoutines.save_p := PByteArray(NativeInt(TGameSessionData.savebuffer) + SAVESTRINGSIZE);
 
-  if not TGameRoutines.G_ReadSaveVersion(System.PByte(save_p), LLen) then
+  if not TGameRoutines.G_ReadSaveVersion(System.PByte(TSaveGameRoutines.save_p), LLen) then
   begin
     Z_Free(TGameSessionData.savebuffer);
     exit; // bad version
   end;
 
-  save_p := PByteArray(NativeInt(save_p) + VERSIONSIZE);
+  TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + VERSIONSIZE);
 
-  TSaveGameSessionBlock.Read(System.PByte(save_p), False, LSkill, LEpisode, LMap, TGameSession.PlayerInGame);
+  TSaveGameSessionBlock.Read(System.PByte(TSaveGameRoutines.save_p), False, LSkill, LEpisode, LMap, TGameSession.PlayerInGame);
   TGameSession.GameSkill := skill_t(LSkill);
   defaultskill := LSkill;
   TGameSession.GameMap := LMap;
-  save_p := PByteArray(NativeInt(save_p) + TSaveGameSessionBlock.BlockSize(MAXPLAYERS, False));
+  TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + TSaveGameSessionBlock.BlockSize(MAXPLAYERS, False));
 
   TGameSession.GameMapInfo := G_LookupMapinfo(0, TGameSession.GameMap);
 
   // get the times
-  LSavedleveltime := TSaveGameHeader.ReadLevelTime(System.PByte(save_p));
-  save_p := PByteArray(NativeInt(save_p) + 3);
+  LSavedleveltime := TSaveGameHeader.ReadLevelTime(System.PByte(TSaveGameRoutines.save_p));
+  TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + 3);
 
   // load a base level
 
@@ -2305,7 +2305,7 @@ begin
   TSaveGameRoutines.P_UnArchivePSMapScript;
   TSaveGameRoutines.P_UnArchiveOverlay;
 
-  if save_p[0] <> $1d then
+  if TSaveGameRoutines.save_p[0] <> $1d then
     I_Error('G_DoLoadGame(): Bad savegame');
 
   // done
@@ -2400,70 +2400,70 @@ begin
       LMaxsize := LMaxsize * 3 div 4;
   until Assigned(TGameSessionData.savebuffer);
 
-  save_p := TGameSessionData.savebuffer;
+  TSaveGameRoutines.save_p := TGameSessionData.savebuffer;
 
   // The description is stored as 8 bit text
-  TSaveGameHeader.WriteDescription(System.PByte(save_p), SAVESTRINGSIZE, LDescription, Ord(' '));
+  TSaveGameHeader.WriteDescription(System.PByte(TSaveGameRoutines.save_p), SAVESTRINGSIZE, LDescription, Ord(' '));
 
-  save_p := PByteArray(NativeInt(save_p) + SAVESTRINGSIZE);
+  TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + SAVESTRINGSIZE);
 
-  savegameversion := VERSION;
+  TSaveGameRoutines.savegameversion := VERSION;
   // The version is stored as 8 bit text
-  TSaveGameHeader.WriteVersion(System.PByte(save_p), VERSION, VERSIONSIZE);
-  save_p := PByteArray(NativeInt(save_p) + VERSIONSIZE);
+  TSaveGameHeader.WriteVersion(System.PByte(TSaveGameRoutines.save_p), VERSION, VERSIONSIZE);
+  TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + VERSIONSIZE);
 
-  TSaveGameSessionBlock.Write(System.PByte(save_p), Ord(TGameSession.GameSkill), 0,
+  TSaveGameSessionBlock.Write(System.PByte(TSaveGameRoutines.save_p), Ord(TGameSession.GameSkill), 0,
     TGameSession.GameMap, False, TGameSession.PlayerInGame);
-  save_p := PByteArray(NativeInt(save_p) + TSaveGameSessionBlock.BlockSize(MAXPLAYERS, False));
+  TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + TSaveGameSessionBlock.BlockSize(MAXPLAYERS, False));
 
-  TSaveGameHeader.WriteLevelTime(System.PByte(save_p), TTickRoutines.P_World.Time.LevelTime^);
-  save_p := PByteArray(NativeInt(save_p) + 3);
+  TSaveGameHeader.WriteLevelTime(System.PByte(TSaveGameRoutines.save_p), TTickRoutines.P_World.Time.LevelTime^);
+  TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + 3);
 
-  LLen := NativeInt(save_p) - NativeInt(TGameSessionData.savebuffer);
+  LLen := NativeInt(TSaveGameRoutines.save_p) - NativeInt(TGameSessionData.savebuffer);
   G_Files.WriteFile(LSavegame_file, TGameSessionData.savebuffer, LLen);
-  save_p := TGameSessionData.savebuffer;
+  TSaveGameRoutines.save_p := TGameSessionData.savebuffer;
 
   TSaveGameRoutines.P_ArchivePlayers;
 
-  LLen := NativeInt(save_p) - NativeInt(TGameSessionData.savebuffer);
+  LLen := NativeInt(TSaveGameRoutines.save_p) - NativeInt(TGameSessionData.savebuffer);
   G_Files.AppendFile(LSavegame_file, TGameSessionData.savebuffer, LLen);
-  save_p := TGameSessionData.savebuffer;
+  TSaveGameRoutines.save_p := TGameSessionData.savebuffer;
 
   TSaveGameRoutines.P_ArchiveWorld;
 
-  LLen := NativeInt(save_p) - NativeInt(TGameSessionData.savebuffer);
+  LLen := NativeInt(TSaveGameRoutines.save_p) - NativeInt(TGameSessionData.savebuffer);
   G_Files.AppendFile(LSavegame_file, TGameSessionData.savebuffer, LLen);
-  save_p := TGameSessionData.savebuffer;
+  TSaveGameRoutines.save_p := TGameSessionData.savebuffer;
 
   TSaveGameRoutines.P_ArchiveThinkers;
 
-  LLen := NativeInt(save_p) - NativeInt(TGameSessionData.savebuffer);
+  LLen := NativeInt(TSaveGameRoutines.save_p) - NativeInt(TGameSessionData.savebuffer);
   G_Files.AppendFile(LSavegame_file, TGameSessionData.savebuffer, LLen);
-  save_p := TGameSessionData.savebuffer;
+  TSaveGameRoutines.save_p := TGameSessionData.savebuffer;
 
   TSaveGameRoutines.P_ArchiveSpecials;
 
-  LLen := NativeInt(save_p) - NativeInt(TGameSessionData.savebuffer);
+  LLen := NativeInt(TSaveGameRoutines.save_p) - NativeInt(TGameSessionData.savebuffer);
   G_Files.AppendFile(LSavegame_file, TGameSessionData.savebuffer, LLen);
-  save_p := TGameSessionData.savebuffer;
+  TSaveGameRoutines.save_p := TGameSessionData.savebuffer;
 
   TSaveGameRoutines.P_ArchiveMapVariables;
 
-  LLen := NativeInt(save_p) - NativeInt(TGameSessionData.savebuffer);
+  LLen := NativeInt(TSaveGameRoutines.save_p) - NativeInt(TGameSessionData.savebuffer);
   G_Files.AppendFile(LSavegame_file, TGameSessionData.savebuffer, LLen);
-  save_p := TGameSessionData.savebuffer;
+  TSaveGameRoutines.save_p := TGameSessionData.savebuffer;
 
   TSaveGameRoutines.P_ArchivePSMapScript;
 
-  LLen := NativeInt(save_p) - NativeInt(TGameSessionData.savebuffer);
+  LLen := NativeInt(TSaveGameRoutines.save_p) - NativeInt(TGameSessionData.savebuffer);
   G_Files.AppendFile(LSavegame_file, TGameSessionData.savebuffer, LLen);
-  save_p := TGameSessionData.savebuffer;
+  TSaveGameRoutines.save_p := TGameSessionData.savebuffer;
 
   TSaveGameRoutines.P_ArchiveOverlay;
 
-  save_p[0] := $1d; // consistancy marker
+  TSaveGameRoutines.save_p[0] := $1d; // consistancy marker
 
-  LLen := NativeInt(save_p) - NativeInt(TGameSessionData.savebuffer) + 1;
+  LLen := NativeInt(TSaveGameRoutines.save_p) - NativeInt(TGameSessionData.savebuffer) + 1;
   if LLen > LMaxsize then
     I_Error('G_DoSaveGame(): Savegame buffer overrun');
   G_Files.AppendFile(LSavegame_file, TGameSessionData.savebuffer, LLen);
@@ -2882,7 +2882,7 @@ begin
     demoname := demoname + '.lmp';
 
   LIndex := M_CheckParm ('-maxdemo');
-  if (LIndex <> 0) and (LIndex < myargc - 1) then
+  if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
     LMaxsize := atoi(myargv[LIndex + 1]) * 1024
   else
     LMaxsize := SAVEGAMESIZE;
@@ -3277,17 +3277,17 @@ var
 begin
   LLumpname := TMapName.NumberedName(AMap);
 
-  for LIndex := 0 to u_mapinfo.mapcount - 1 do
-    if LLumpname = u_mapinfo.maps[LIndex].mapname then
+  for LIndex := 0 to TUMapInfoState.u_mapinfo.mapcount - 1 do
+    if LLumpname = TUMapInfoState.u_mapinfo.maps[LIndex].mapname then
     begin
-      result := @u_mapinfo.maps[LIndex];
+      result := @TUMapInfoState.u_mapinfo.maps[LIndex];
       exit;
     end;
 
-  for LIndex := 0 to default_mapinfo.mapcount - 1 do
-    if LLumpname = default_mapinfo.maps[LIndex].mapname then
+  for LIndex := 0 to TUMapInfoState.default_mapinfo.mapcount - 1 do
+    if LLumpname = TUMapInfoState.default_mapinfo.maps[LIndex].mapname then
     begin
-      result := @default_mapinfo.maps[LIndex];
+      result := @TUMapInfoState.default_mapinfo.maps[LIndex];
       exit;
     end;
 

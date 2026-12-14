@@ -302,12 +302,25 @@ begin
 end;
 {$ENDIF}
 
-var
-  s_alttab_disabled: boolean = false;
-
-var
-  screen: PLongWordArray;
-  oscreen: pointer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TGlMainData = class sealed
+  public
+    class var
+      s_alttab_disabled: boolean;
+      screen: PLongWordArray;
+      oscreen: pointer;
+      allocscreensize: integer;
+      // the window and the rendering context: created by GL_InitGraphics, released by I_ShutDownGraphics, freed
+      // when the program ends (R_ShutDownOpenGL still asks GL_Initialized after the context was released)
+      gl_context: TEngineGlContext;
+      // the end of a frame (overlay, wipe, ENDOOM): created by GL_InitGraphics, freed when the program ends
+      gl_frameender: TEngineGlFrameEnder;
+{$IFNDEF HEXEN}
+      enterendoom: boolean;
+{$ENDIF}
+      wipe: boolean;
+  end;
 
 //==============================================================================
 //
@@ -320,16 +333,16 @@ var
 begin
   if not fullscreen then
   begin
-    SetWindowLong(hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
-    SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
+    SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
     TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
-    SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH + LDeltaWidth,
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH + LDeltaWidth,
       SCREENHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
   else
   begin
-    SetWindowLong(hMainWnd, GWL_STYLE, WINDOW_STYLE_FS);
-    SetWindowPos(hMainWnd, HWND_NOTOPMOST, 0, 0, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
+    SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, WINDOW_STYLE_FS);
+    SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_NOTOPMOST, 0, 0, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
   end;
 end;
 
@@ -342,7 +355,7 @@ class procedure TGlMainRoutines.I_EnableAltTab;
 var
   LOld: Boolean;
 begin
-  if s_alttab_disabled then
+  if TGlMainData.s_alttab_disabled then
   begin
     if Win32Platform = VER_PLATFORM_WIN32_NT then
     begin
@@ -354,17 +367,9 @@ begin
     else
       SystemParametersInfo(SPI_SCREENSAVERRUNNING, 0, @LOld, 0);
 
-    s_alttab_disabled := false;
+    TGlMainData.s_alttab_disabled := false;
   end;
 end;
-
-var
-  allocscreensize: integer;
-
-var
-  // the window and the rendering context: created by GL_InitGraphics, released by I_ShutDownGraphics, freed
-  // when the program ends (R_ShutDownOpenGL still asks GL_Initialized after the context was released)
-  gl_context: TEngineGlContext = nil;
 
 //==============================================================================
 //
@@ -373,7 +378,7 @@ var
 //==============================================================================
 class function TGlMainRoutines.GL_Initialized: boolean;
 begin
-  result := Assigned(gl_context) and gl_context.Initialized;
+  result := Assigned(TGlMainData.gl_context) and TGlMainData.gl_context.Initialized;
 end;
 
 //==============================================================================
@@ -383,12 +388,8 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.GL_SwapBuffers;
 begin
-  gl_context.SwapBuffers;
+  TGlMainData.gl_context.SwapBuffers;
 end;
-
-var
-  // the end of a frame (overlay, wipe, ENDOOM): created by GL_InitGraphics, freed when the program ends
-  gl_frameender: TEngineGlFrameEnder = nil;
 
 //==============================================================================
 //
@@ -398,23 +399,15 @@ var
 class procedure TGlMainRoutines.I_ShutDownGraphics;
 begin
   TGlTextureRoutines.gld_ShutDownTextures;
-  if Assigned(gl_frameender) then
-    gl_frameender.ReleaseTextures;
-  if Assigned(gl_context) then
-    gl_context.Close;
+  if Assigned(TGlMainData.gl_frameender) then
+    TGlMainData.gl_frameender.ReleaseTextures;
+  if Assigned(TGlMainData.gl_context) then
+    TGlMainData.gl_context.Close;
   TGlMainRoutines.I_EnableAltTab;
   if Assigned(gl_displaymodes) then
     gl_displaymodes.Clear;
-  memfree(oscreen, allocscreensize);
+  memfree(TGlMainData.oscreen, TGlMainData.allocscreensize);
 end;
-
-{$IFNDEF HEXEN}
-var
-  enterendoom: boolean = false;
-{$ENDIF}
-
-var
-  wipe: boolean = false;
 
 //==============================================================================
 //
@@ -423,14 +416,14 @@ var
 //==============================================================================
 class procedure TGlMainRoutines.I_StartUpdate;
 begin
-  if not wipe then
+  if not TGlMainData.wipe then
   begin
     if Ord(TGameSession.GameState) <> wipegamestate then
 {$IFNDEF HEXEN}
       if TGameSession.GameState <> GS_ENDOOM then
 {$ENDIF}
       begin
-        wipe := true;
+        TGlMainData.wipe := true;
 {$IFDEF STRIFE}TFadeRoutines.fade_StartScreen
 {$ELSE}TWipeRoutines.wipe_StartScreen
 {$ENDIF};
@@ -456,7 +449,7 @@ var
   LTics: integer;
   LDone: boolean;
 begin
-  if (hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(screen32) then
+  if (TGameWindowRoutines.hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(TVideoDataRoutines.screen32) then
     exit;
 
   if intval(fullscreen) <> oldfullscreen then
@@ -469,17 +462,17 @@ begin
     TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
 
 {$IFNDEF HEXEN}
-  if (TGameSession.GameState = GS_ENDOOM) or enterendoom then
+  if (TGameSession.GameState = GS_ENDOOM) or TGlMainData.enterendoom then
   begin
-    enterendoom := true;
-    gl_frameender.FinishEndoom;
+    TGlMainData.enterendoom := true;
+    TGlMainData.gl_frameender.FinishEndoom;
     exit;
   end;
 {$ENDIF}
 
-  gl_frameender.FinishOverlay(not wipe);  // Will also flush
+  TGlMainData.gl_frameender.FinishOverlay(not TGlMainData.wipe);  // Will also flush
 
-  if not wipe then
+  if not TGlMainData.wipe then
     exit;
 
   // wipe update
@@ -492,7 +485,7 @@ begin
   TMainRoutines.wipedisplay := true;
   LWipeStart := I_GetTime - 1;
 
-  firstinterpolation := true;
+  TNetLoopState.firstinterpolation := true;
 
   repeat
     repeat
@@ -505,10 +498,10 @@ begin
 {$IFDEF STRIFE}TFadeRoutines.fade_Ticker
 {$ELSE}TWipeRoutines.wipe_Ticker
 {$ENDIF}(LTics);
-    MT_ZeroMemory(screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
+    MT_ZeroMemory(TVideoDataRoutines.screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
     TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
     TGlMainRoutines.GL_Console.Draw;         // Console draw on top of wipes and menus
-    gl_frameender.FinishWipe;
+    TGlMainData.gl_frameender.FinishWipe;
     THudRoutines.HU_DoFPSStuff;
   until LDone;
 {$IFDEF STRIFE}
@@ -517,7 +510,7 @@ begin
   TWipeRoutines.wipe_ClearMemory;
 {$ENDIF}
   TMainRoutines.wipedisplay := false;
-  wipe := false;
+  TGlMainData.wipe := false;
 end;
 
 //==============================================================================
@@ -529,8 +522,8 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.I_SetPalette(const APalette: PByteArray);
 begin
-  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]),
-    System.PCardinal(@curpal[0]));
+  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[usegamma]),
+    System.PCardinal(@TVideoRoutines.curpal[0]));
 end;
 
 //==============================================================================
@@ -567,12 +560,12 @@ begin
     I_Error('GL_ConfigureDisplayModes() was not called: the display modes are missing');
   gl_displaymodes.Refresh(MAXWIDTH, MAXHEIGHT);
 
-  if not Assigned(gl_context) then
-    gl_context := TEngineGlContext.Create;
-  gl_context.Open(TFNWndProc(@TGlMainRoutines.WindowProc));
+  if not Assigned(TGlMainData.gl_context) then
+    TGlMainData.gl_context := TEngineGlContext.Create;
+  TGlMainData.gl_context.Open(TFNWndProc(@TGlMainRoutines.WindowProc));
 
-  if not Assigned(gl_frameender) then
-    gl_frameender := TEngineGlFrameEnder.Create(TGlMainRoutines.GL_Console
+  if not Assigned(TGlMainData.gl_frameender) then
+    TGlMainData.gl_frameender := TEngineGlFrameEnder.Create(TGlMainRoutines.GL_Console
 {$IFNDEF HEXEN}, gl_endoom
 {$ENDIF});
 
@@ -582,16 +575,16 @@ begin
 
   TGlRenderRoutines.gld_Init(SCREENWIDTH, SCREENHEIGHT);
 
-  allocscreensize := 2048 * (1536 + ERROR_OFFSET) * SizeOf(LongWord) and not (4095);
-  screen := TDelphiRoutines.mallocA(allocscreensize, $10000, oscreen); // JVAL: Memory padding may increase performance until 4%
-  screen32 := screen;
+  TGlMainData.allocscreensize := 2048 * (1536 + ERROR_OFFSET) * SizeOf(LongWord) and not (4095);
+  TGlMainData.screen := TDelphiRoutines.mallocA(TGlMainData.allocscreensize, $10000, TGlMainData.oscreen); // JVAL: Memory padding may increase performance until 4%
+  TVideoDataRoutines.screen32 := TGlMainData.screen;
   // malloc does not clear the memory: the overlay texture (GLDRAWTEXWIDTH x GLDRAWTEXHEIGHT) is uploaded
   // from the start of this buffer and its size is bigger than the part the engine draws on, so
   // the rest of the texture was whatever the heap had (it changed from a run to another)
-  ZeroMemory(screen, allocscreensize - $10000);
+  ZeroMemory(TGlMainData.screen, TGlMainData.allocscreensize - $10000);
 
-  gl_frameender.CreateOverlayTexture;
-  gl_frameender.ResetHudFilter;
+  TGlMainData.gl_frameender.CreateOverlayTexture;
+  TGlMainData.gl_frameender.ResetHudFilter;
 
   GL_NotifyDisplayMode;
 end;
@@ -604,7 +597,7 @@ end;
 class procedure TGlMainRoutines.GL_ChangeFullScreen(const AFull: boolean);
 begin
   I_RestoreWindowPos;
-  gl_context.ApplyFullScreen(AFull);
+  TGlMainData.gl_context.ApplyFullScreen(AFull);
   I_RestoreWindowPos;
 end;
 
@@ -639,8 +632,8 @@ begin
     SCREENHEIGHT := LHeight;
 
     TVideoRoutines.V_ReInit;
-    gl_frameender.DeleteOverlayTexture;
-    gl_frameender.CreateOverlayTexture;
+    TGlMainData.gl_frameender.DeleteOverlayTexture;
+    TGlMainData.gl_frameender.CreateOverlayTexture;
 
     GL_ChangeFullScreen(fullscreen);
 
@@ -651,7 +644,7 @@ begin
     TAutomapRoutines.AM_Start;               // Start the automap
     TGlMainRoutines.GL_Console.AdjustScreenSize;
     TRendererMain.R_ExecuteSetViewSize;   // Set-up new SCREENWIDTH & SCREENHEIGHT
-    overlay.ReCalcOverlayLookUp;
+    TScriptOverlayImports.overlay.ReCalcOverlayLookUp;
     result := true;
   end;
 end;
@@ -722,7 +715,7 @@ end;
 initialization
 
 finalization
-  FreeAndNil(gl_frameender);
-  FreeAndNil(gl_context);
+  FreeAndNil(TGlMainData.gl_frameender);
+  FreeAndNil(TGlMainData.gl_context);
 
 end.

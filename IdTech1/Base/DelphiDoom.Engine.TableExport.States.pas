@@ -46,12 +46,12 @@ end;
 
 function TEngineExportStates.NameCount: Integer;
 begin
-  Result := statenames.Count;
+  Result := TStateNamesRoutines.statenames.Count;
 end;
 
 function TEngineExportStates.StateName(AIndex: Integer): string;
 begin
-  Result := statenames.Strings[AIndex];
+  Result := TStateNamesRoutines.statenames.Strings[AIndex];
 end;
 
 function TEngineExportStates.SpriteCount: Integer;

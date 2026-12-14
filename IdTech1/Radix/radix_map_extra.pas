@@ -37,17 +37,17 @@ var
 //==============================================================================
 procedure RX_LoadRadixMapInfo(const ALumpnum: integer);
 
-var
-  // True for the level with two halves (E3M2): a point of RADIX.DAT past the split goes to
-  // the second half of the Doom map (level_position_hack of Rad-X)
-  radix_levelpositionhack: boolean = false;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TRadixMapExtraRoutines = class sealed
+  public
+    class var
+      // True for the level with two halves (E3M2): a point of RADIX.DAT past the split goes to
+      // the second half of the Doom map (level_position_hack of Rad-X)
+      radix_levelpositionhack: boolean;
   strict private
     class procedure RX_SlopeSector(const ASec: Psector_t; const APlane: TRadixSlopePlane; const AFlag: LongWord); static;
 
@@ -123,7 +123,7 @@ end;
 //==============================================================================
 class function TRadixMapExtraRoutines.RX_RadixX2Doom(const AX, AY: integer): integer;
 begin
-  result := TRadixActionRules.RadixToDoomX(AX, radix_levelpositionhack);
+  result := TRadixActionRules.RadixToDoomX(AX, TRadixMapExtraRoutines.radix_levelpositionhack);
 end;
 
 //==============================================================================
@@ -133,7 +133,7 @@ end;
 //==============================================================================
 class function TRadixMapExtraRoutines.RX_RadixY2Doom(const AX, AY: integer): integer;
 begin
-  result := TRadixActionRules.RadixToDoomY(AX, AY, radix_levelpositionhack);
+  result := TRadixActionRules.RadixToDoomY(AX, AY, TRadixMapExtraRoutines.radix_levelpositionhack);
 end;
 
 //==============================================================================
@@ -143,7 +143,7 @@ end;
 //==============================================================================
 class function TRadixMapExtraRoutines.RX_SectorIndex(const ASec: Psector_t): integer;
 begin
-  result := TDelphiRoutines.pDiff(ASec, @sectors[0], SizeOf(sector_t));
+  result := TDelphiRoutines.pDiff(ASec, @TSetupBaseRoutines.sectors[0], SizeOf(sector_t));
 end;
 
 //==============================================================================
@@ -153,9 +153,9 @@ end;
 //==============================================================================
 class procedure TRadixMapExtraRoutines.RX_SetSectorLight(const ASecid: integer; const AL: integer);
 begin
-  if (ASecid < 0) or (ASecid >= numsectors) or (ASecid >= Length(radixsectorinfo)) then
+  if (ASecid < 0) or (ASecid >= TSetupBaseRoutines.numsectors) or (ASecid >= Length(radixsectorinfo)) then
     exit;
-  sectors[ASecid].lightlevel := TRadixActionRules.LightLevel(AL, radixsectorinfo[ASecid].Flags);
+  TSetupBaseRoutines.sectors[ASecid].lightlevel := TRadixActionRules.LightLevel(AL, radixsectorinfo[ASecid].Flags);
 end;
 
 //==============================================================================
@@ -249,14 +249,14 @@ begin
   if not Assigned(radix_mapinforeader) then
     I_Error('RX_LoadRadixMapInfo(): RX_ConfigureMapInfo was not called');
 
-  SetLength(radixsectorinfo, numsectors);
-  for LIndex := 0 to numsectors - 1 do
+  SetLength(radixsectorinfo, TSetupBaseRoutines.numsectors);
+  for LIndex := 0 to TSetupBaseRoutines.numsectors - 1 do
     radixsectorinfo[LIndex] := TRadixMapInfoReader.DefaultSector(LIndex);
   SetLength(radixwallinfo, 0); // clears the entries of the previous level
-  SetLength(radixwallinfo, numlines);
-  for LIndex := 0 to numlines - 1 do
+  SetLength(radixwallinfo, TSetupBaseRoutines.numlines);
+  for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
     radixwallinfo[LIndex].WallId := LIndex;
-  radix_levelpositionhack := false;
+  TRadixMapExtraRoutines.radix_levelpositionhack := false;
 
   if ALumpnum < 0 then
     exit;
@@ -274,7 +274,7 @@ begin
   for LIndex := 0 to Length(LInfo.Walls) - 1 do
   begin
     LId := LInfo.Walls[LIndex].WallId;
-    if (LId >= 0) and (LId < numlines) then
+    if (LId >= 0) and (LId < TSetupBaseRoutines.numlines) then
       radixwallinfo[LId] := LInfo.Walls[LIndex]
     else
       I_Warning('RX_LoadRadixMapInfo(): Wall %d is not a line of the map'#13#10, [LId]);
@@ -283,15 +283,15 @@ begin
   for LIndex := 0 to Length(LInfo.Sectors) - 1 do
   begin
     LId := LInfo.Sectors[LIndex].SectorId;
-    if (LId < 0) or (LId >= numsectors) then
+    if (LId < 0) or (LId >= TSetupBaseRoutines.numsectors) then
     begin
       I_Warning('RX_LoadRadixMapInfo(): Sector %d is not a sector of the map'#13#10, [LId]);
       continue;
     end;
     radixsectorinfo[LId] := LInfo.Sectors[LIndex];
     if LInfo.Sectors[LIndex].YAdd = RADIX_MAP_Y_ADD2 then
-      radix_levelpositionhack := true;
-    LSec := @sectors[LId];
+      TRadixMapExtraRoutines.radix_levelpositionhack := true;
+    LSec := @TSetupBaseRoutines.sectors[LId];
 
     if rssFloorAngle in LInfo.Sectors[LIndex].Statements then
       LSec.floorangle := TRadixSlopePlanes.ToEngineAngle(LInfo.Sectors[LIndex].FloorAngle);

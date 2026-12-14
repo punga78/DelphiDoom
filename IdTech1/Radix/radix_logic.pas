@@ -59,17 +59,6 @@ type
   end;
   Pradixlevelplayer_t = ^radixlevelplayer_t;
 
-var
-  // The triggers and the actions of the level; nil before the first level is loaded
-  radixlogic: TRadixTriggerLogic = nil;
-  radixplayer: integer; // The player that activates a radix trigger
-  radixlevelplayers: array[0..MAXPLAYERS - 1] of radixlevelplayer_t;
-  levelhassecondaryobjective: boolean = false; // JVAL: 20200314 - Radix secondary objective
-  totalradixkills: integer = 0; // JVAL: 20200429 - The enemies of the map of Radix
-  // The level (1 based) that the action that ended this one named (E1M9 names the fifth);
-  // 0 when the next level is the one the engine goes to
-  radixnamedlevel: integer = 0;
-
 const
   // the places of the lumps of Radix after the lumps of a map of Doom (ML_R???? of Rad-X)
   RADIX_LUMP_RMAP = 1;
@@ -110,6 +99,17 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic records of the unit
   TRadixLogicRoutines = class sealed
+  public
+    class var
+      // The triggers and the actions of the level; nil before the first level is loaded
+      radixlogic: TRadixTriggerLogic;
+      radixplayer: integer; // The player that activates a radix trigger
+      radixlevelplayers: array[0..MAXPLAYERS - 1] of radixlevelplayer_t;
+      levelhassecondaryobjective: boolean; // JVAL: 20200314 - Radix secondary objective
+      totalradixkills: integer; // JVAL: 20200429 - The enemies of the map of Radix
+      // The level (1 based) that the action that ended this one named (E1M9 names the fifth);
+      // 0 when the next level is the one the engine goes to
+      radixnamedlevel: integer;
   strict private
     class function RX_LumpBytes(const ALumpnum: integer; const ALumpname: string): TBytes; static;
     class procedure RX_PlaneTranspoMove(const AP: Pplayer_t; const ALp: Pradixlevelplayer_t); static;
@@ -193,7 +193,13 @@ const
 var
   radix_levellumpreader: IRadixLevelLumpReader = nil;
   radixsoundnames: TArray<string>;
-  radixsounddurations: array[0..TRadixMessages.SOUND_COUNT - 1] of integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixLogicData = class sealed
+  public
+    class var
+      radixsounddurations: array[0..TRadixMessages.SOUND_COUNT - 1] of integer;
+  end;
 
 function RX_ReadThingExtras(const ALastdoomlump: integer): TArray<TRadixDoomThingExtra>;
 begin
@@ -260,8 +266,8 @@ end;
 //==============================================================================
 class procedure TRadixLogicRoutines.RX_ActivateAndRunTrigger(const ATrig_id: integer);
 begin
-  if Assigned(radixlogic) then
-    radixlogic.ActivateAndRunTrigger(ATrig_id);
+  if Assigned(TRadixLogicRoutines.radixlogic) then
+    TRadixLogicRoutines.radixlogic.ActivateAndRunTrigger(ATrig_id);
 end;
 
 //==============================================================================
@@ -276,7 +282,7 @@ begin
   result := false;
   if not TRadixMessages.IsMessage(AMsgid) then
     exit;
-  LLp := @radixlevelplayers[TDelphiRoutines.pDiff(AP, @TGameSession.Players[0], SizeOf(player_t))];
+  LLp := @TRadixLogicRoutines.radixlevelplayers[TDelphiRoutines.pDiff(AP, @TGameSession.Players[0], SizeOf(player_t))];
   if not TRadixActionRules.CanShowMessage(LLp.messagetime[AMsgid], TTickState.LevelTime) then
     exit;
   AP._message := ShortString(TRadixMessages.Get(AMsgid).Text);
@@ -315,7 +321,7 @@ begin
     exit;
   end;
 
-  result := radixsounddurations[ARadix_snd];
+  result := TRadixLogicData.radixsounddurations[ARadix_snd];
   if result <> SOUND_DURATION_UNKNOWN then
     exit;
 
@@ -330,7 +336,7 @@ begin
       result := TRadixActionRules.WaveDurationTics(LWave);
     end;
   end;
-  radixsounddurations[ARadix_snd] := result;
+  TRadixLogicData.radixsounddurations[ARadix_snd] := result;
 end;
 
 //==============================================================================
@@ -355,7 +361,7 @@ begin
       begin
         // G_DoCompleted knows only the levels of Doom (from the secret level of the first
         // episode it goes back to the fourth): the debriefing puts this level in its place
-        radixnamedlevel := LEx.Map;
+        TRadixLogicRoutines.radixnamedlevel := LEx.Map;
         G_ExitLevel;
       end;
   else
@@ -411,16 +417,16 @@ begin
   for LIndex := 0 to MAXPLAYERS - 1 do
     if TGameSession.PlayerInGame[LIndex] and (Assigned(TGameSession.Players[LIndex].mo)) then
     begin
-      LLp := @radixlevelplayers[LIndex];
+      LLp := @TRadixLogicRoutines.radixlevelplayers[LIndex];
       if LLp.mo <> TGameSession.Players[LIndex].mo then
       begin
         // a new body: what P_SpawnPlayer of Rad-X cleared
         LLp.mo := TGameSession.Players[LIndex].mo;
         LLp.planetranspo_tics := 0;
-        radixlogic.ResetPlayer(LIndex);
+        TRadixLogicRoutines.radixlogic.ResetPlayer(LIndex);
       end;
-      radixplayer := LIndex;
-      radixlogic.PlayerCrosses(LIndex, radixgrid, TRadixGridRoutines.RX_PosInGrid(TGameSession.Players[LIndex].mo));
+      TRadixLogicRoutines.radixplayer := LIndex;
+      TRadixLogicRoutines.radixlogic.PlayerCrosses(LIndex, TRadixGridRoutines.radixgrid, TRadixGridRoutines.RX_PosInGrid(TGameSession.Players[LIndex].mo));
       if LLp.planetranspo_tics > 0 then
         RX_PlaneTranspoMove(@TGameSession.Players[LIndex], LLp);
     end;
@@ -436,12 +442,12 @@ var
   LIndex: integer;
   LCnt: integer;
 begin
-  LCnt := radixlogic.ActionCount;
-  LIndex := radixlogic.NextRunnable(0);
+  LCnt := TRadixLogicRoutines.radixlogic.ActionCount;
+  LIndex := TRadixLogicRoutines.radixlogic.NextRunnable(0);
   while LIndex < LCnt do
   begin
-    TRadixActionsRoutines.RX_RunAction(radixlogic.Action(LIndex));
-    LIndex := radixlogic.NextRunnable(LIndex + 1);
+    TRadixActionsRoutines.RX_RunAction(TRadixLogicRoutines.radixlogic.Action(LIndex));
+    LIndex := TRadixLogicRoutines.radixlogic.NextRunnable(LIndex + 1);
   end;
 end;
 
@@ -452,7 +458,7 @@ end;
 //==============================================================================
 class procedure TRadixLogicRoutines.T_RadixLevelLogic(ATh: Pradixlevellogic_t);
 begin
-  if (not Assigned(radixlogic)) or (not Assigned(radixgrid)) then
+  if (not Assigned(TRadixLogicRoutines.radixlogic)) or (not Assigned(TRadixGridRoutines.radixgrid)) then
     exit;
 
   TRadixForceFieldRoutines.RX_RunForceFields; // JVAL: 20200429 - Forcefields
@@ -473,7 +479,7 @@ var
   LIndex: integer;
   LLl: integer;
 begin
-  LWalls := radixlogic.MissileWalls;
+  LWalls := TRadixLogicRoutines.radixlogic.MissileWalls;
   for LIndex := 0 to Length(LWalls) - 1 do
   begin
     LLl := LWalls[LIndex];
@@ -542,13 +548,13 @@ begin
   end;
 
   TRadixGridRoutines.RX_InitRadixGrid(LGrid, LMappoints);
-  FreeAndNil(radixlogic);
-  radixlogic := TRadixTriggerLogic.Create(LActions, LTriggers, MAXPLAYERS);
+  FreeAndNil(TRadixLogicRoutines.radixlogic);
+  TRadixLogicRoutines.radixlogic := TRadixTriggerLogic.Create(LActions, LTriggers, MAXPLAYERS);
 
-  levelhassecondaryobjective := radixlogic.HasActionOfKind(RADIX_ACTION_SECONDARY_OBJECTIVE);
-  TDelphiRoutines.ZeroMemory(@radixlevelplayers, SizeOf(radixlevelplayers));
-  radixplayer := TGameSession.ConsolePlayer;
-  radixnamedlevel := 0;
+  TRadixLogicRoutines.levelhassecondaryobjective := TRadixLogicRoutines.radixlogic.HasActionOfKind(RADIX_ACTION_SECONDARY_OBJECTIVE);
+  TDelphiRoutines.ZeroMemory(@TRadixLogicRoutines.radixlevelplayers, SizeOf(TRadixLogicRoutines.radixlevelplayers));
+  TRadixLogicRoutines.radixplayer := TGameSession.ConsolePlayer;
+  TRadixLogicRoutines.radixnamedlevel := 0;
 
   RX_MarkMissileWalls;
   TRadixForceFieldRoutines.RX_InitForceFields; // JVAL: 20200429 - Initalize forcefields
@@ -557,11 +563,11 @@ begin
 
   if TMainRoutines.devparm then
     printf('RX_LoadLevelLogic(): %d actions, %d triggers, grid %d x %d'#13#10,
-      [radixlogic.ActionCount, radixlogic.TriggerCount, LGrid.Width, LGrid.Height]);
-  for LIndex := 0 to radixlogic.ActionCount - 1 do
-    if (radixlogic.Action(LIndex).ActionType < 0) or (radixlogic.Action(LIndex).ActionType >= RADIX_ACTION_KINDS) then
+      [TRadixLogicRoutines.radixlogic.ActionCount, TRadixLogicRoutines.radixlogic.TriggerCount, LGrid.Width, LGrid.Height]);
+  for LIndex := 0 to TRadixLogicRoutines.radixlogic.ActionCount - 1 do
+    if (TRadixLogicRoutines.radixlogic.Action(LIndex).ActionType < 0) or (TRadixLogicRoutines.radixlogic.Action(LIndex).ActionType >= RADIX_ACTION_KINDS) then
       I_Warning('RX_LoadLevelLogic(): The action %d has the unknown kind %d'#13#10,
-        [LIndex, radixlogic.Action(LIndex).ActionType]);
+        [LIndex, TRadixLogicRoutines.radixlogic.Action(LIndex).ActionType]);
 end;
 
 var
@@ -569,9 +575,9 @@ var
 
 initialization
   for sndinit := 0 to TRadixMessages.SOUND_COUNT - 1 do
-    radixsounddurations[sndinit] := SOUND_DURATION_UNKNOWN;
+    TRadixLogicData.radixsounddurations[sndinit] := SOUND_DURATION_UNKNOWN;
 
 finalization
-  FreeAndNil(radixlogic);
+  FreeAndNil(TRadixLogicRoutines.radixlogic);
 
 end.

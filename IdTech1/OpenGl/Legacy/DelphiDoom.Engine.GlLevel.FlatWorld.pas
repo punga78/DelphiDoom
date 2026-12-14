@@ -41,33 +41,33 @@ uses
 
 function TEngineGlFlatWorld.GetSubsectorCount: Integer;
 begin
-  Result := numsubsectors;
+  Result := TSetupBaseRoutines.numsubsectors;
 end;
 
 function TEngineGlFlatWorld.GetNode(const AIndex: Integer): TGlCarverNode;
 begin
-  Result.Line.X := nodes[AIndex].x;
-  Result.Line.Y := nodes[AIndex].y;
-  Result.Line.DX := nodes[AIndex].dx;
-  Result.Line.DY := nodes[AIndex].dy;
+  Result.Line.X := TSetupBaseRoutines.nodes[AIndex].x;
+  Result.Line.Y := TSetupBaseRoutines.nodes[AIndex].y;
+  Result.Line.DX := TSetupBaseRoutines.nodes[AIndex].dx;
+  Result.Line.DY := TSetupBaseRoutines.nodes[AIndex].dy;
   // the children are 32 bit words: the old code passed them as integers
-  Result.Children[0] := Integer(nodes[AIndex].children[0]);
-  Result.Children[1] := Integer(nodes[AIndex].children[1]);
+  Result.Children[0] := Integer(TSetupBaseRoutines.nodes[AIndex].children[0]);
+  Result.Children[1] := Integer(TSetupBaseRoutines.nodes[AIndex].children[1]);
 end;
 
 function TEngineGlFlatWorld.GetSubsector(const AIndex: Integer): TGlCarverSubsector;
 begin
-  Result.SectorId := subsectors[AIndex].sector.iSectorID;
-  Result.FirstLine := subsectors[AIndex].firstline;
-  Result.LineCount := subsectors[AIndex].numlines;
+  Result.SectorId := TSetupBaseRoutines.subsectors[AIndex].sector.iSectorID;
+  Result.FirstLine := TSetupBaseRoutines.subsectors[AIndex].firstline;
+  Result.LineCount := TSetupBaseRoutines.subsectors[AIndex].numlines;
 end;
 
 function TEngineGlFlatWorld.GetSeg(const AIndex: Integer): TGlCarverSeg;
 begin
-  Result.Start.X := segs[AIndex].v1.x;
-  Result.Start.Y := segs[AIndex].v1.y;
-  Result.Finish.X := segs[AIndex].v2.x;
-  Result.Finish.Y := segs[AIndex].v2.y;
+  Result.Start.X := TSetupBaseRoutines.segs[AIndex].v1.x;
+  Result.Start.Y := TSetupBaseRoutines.segs[AIndex].v1.y;
+  Result.Finish.X := TSetupBaseRoutines.segs[AIndex].v2.x;
+  Result.Finish.Y := TSetupBaseRoutines.segs[AIndex].v2.y;
 end;
 
 end.

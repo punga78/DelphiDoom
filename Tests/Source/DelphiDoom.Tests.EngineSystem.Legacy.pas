@@ -699,17 +699,17 @@ end;
 procedure TLegacyCpu.I_DetectCPU(const cpu: ICpuInfo; confignotfound: boolean);
 begin
   if cpu.HasMmx then
-    mmxMachine := 1
+    TDelphiRoutines.mmxMachine := 1
   else
-    mmxMachine := 0;
+    TDelphiRoutines.mmxMachine := 0;
   if cpu.Has3DNow then
-    AMD3DNowMachine := 1
+    TDelphiRoutines.AMD3DNowMachine := 1
   else
-    AMD3DNowMachine := 0;
+    TDelphiRoutines.AMD3DNowMachine := 0;
 
-  if mmxMachine <> 0 then
+  if TDelphiRoutines.mmxMachine <> 0 then
     Output := Output + ' MMX extentions detected'#13#10;
-  if AMD3DNowMachine <> 0 then
+  if TDelphiRoutines.AMD3DNowMachine <> 0 then
     Output := Output + ' AMD 3D Now! extentions detected'#13#10;
 
   numcpus := cpu.ProcessorCount;

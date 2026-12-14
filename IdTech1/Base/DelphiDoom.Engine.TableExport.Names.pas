@@ -80,19 +80,19 @@ end;
 function TEngineExportNames.Names(ASet: TExportFlagSet): TArray<string>;
 begin
   case ASet of
-    fsMobjFlags: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags);
+    fsMobjFlags: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.mobj_flags);
 {$IFDEF HERETIC_OR_HEXEN}
-    fsMobjFlags2: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags2);
+    fsMobjFlags2: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.mobj_flags2);
 {$ENDIF}
-    fsMobjFlagsEx: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags_ex);
-    fsMobjFlags2Ex: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags2_ex);
-    fsMobjFlags3Ex: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags3_ex);
-    fsMobjFlags4Ex: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags4_ex);
-    fsMobjFlags5Ex: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags5_ex);
-    fsMobjFlags6Ex: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags6_ex);
-    fsStateFlagsEx: Result := TTableExportNamesLocalRoutines.ListToArray(state_flags_ex);
-    fsStateFlagsMbf21: Result := TTableExportNamesLocalRoutines.ListToArray(state_flags_mbf21);
-    fsWeaponFlagsMbf21: Result := TTableExportNamesLocalRoutines.ListToArray(weapon_flags_mbf21);
+    fsMobjFlagsEx: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.mobj_flags_ex);
+    fsMobjFlags2Ex: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.mobj_flags2_ex);
+    fsMobjFlags3Ex: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.mobj_flags3_ex);
+    fsMobjFlags4Ex: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.mobj_flags4_ex);
+    fsMobjFlags5Ex: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.mobj_flags5_ex);
+    fsMobjFlags6Ex: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.mobj_flags6_ex);
+    fsStateFlagsEx: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.state_flags_ex);
+    fsStateFlagsMbf21: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.state_flags_mbf21);
+    fsWeaponFlagsMbf21: Result := TTableExportNamesLocalRoutines.ListToArray(TDehMainRoutines.weapon_flags_mbf21);
   else
     Result := nil;
   end;
@@ -179,7 +179,7 @@ end;
 
 function TEngineExportNames.RenderStyleToken(AValue: Integer): string;
 begin
-  Result := renderstyle_tokens[AValue];
+  Result := TDehMainRoutines.renderstyle_tokens[AValue];
 end;
 
 function TEngineExportNames.GenderToken(AValue: Integer): string;
@@ -189,18 +189,18 @@ end;
 
 function TEngineExportNames.AmmoToken(AIndex: Integer): string;
 begin
-  Result := ammotype_tokens.Strings[AIndex];
+  Result := TDehMainRoutines.ammotype_tokens.Strings[AIndex];
 end;
 
 function TEngineExportNames.WeaponToken(AIndex: Integer): string;
 begin
-  Result := weapontype_tokens.Strings[AIndex];
+  Result := TDehMainRoutines.weapontype_tokens.Strings[AIndex];
 end;
 
 function TEngineExportNames.PlayerClassToken(AIndex: Integer): string;
 begin
 {$IFDEF HEXEN}
-  Result := playerclass_tokens.Strings[AIndex];
+  Result := TDehMainRoutines.playerclass_tokens.Strings[AIndex];
 {$ELSE}
   Result := '';
 {$ENDIF}

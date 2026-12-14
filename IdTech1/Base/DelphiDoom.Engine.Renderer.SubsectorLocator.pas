@@ -42,12 +42,12 @@ var
 begin
   LSubsector := TRendererMain.R_PointInSubSectorClassic(AX, AY);
   for LIndex := 0 to LSubsector.numlines - 1 do
-    if TRendererMain.R_PointOnSegSide(AX, AY, @segs[LSubsector.firstline + LIndex]) then
+    if TRendererMain.R_PointOnSegSide(AX, AY, @TSetupBaseRoutines.segs[LSubsector.firstline + LIndex]) then
     begin
       Result := -1;
       Exit;
     end;
-  Result := (NativeInt(LSubsector) - NativeInt(@subsectors[0])) div SizeOf(subsector_t);
+  Result := (NativeInt(LSubsector) - NativeInt(@TSetupBaseRoutines.subsectors[0])) div SizeOf(subsector_t);
 end;
 
 end.

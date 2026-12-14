@@ -124,19 +124,19 @@ uses
 
 class procedure TEngineWorld.WorldThinkersCleared;
 begin
-  mobjlist.Clear;
+  TMobjListState.mobjlist.Clear;
 end;
 
 class procedure TEngineWorld.WorldThinkerAdded(ANode: PThinkerNode);
 begin
   if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
-    mobjlist.Add(Pmobj_t(ANode));
+    TMobjListState.mobjlist.Add(Pmobj_t(ANode));
 end;
 
 class procedure TEngineWorld.WorldThinkerRemoved(ANode: PThinkerNode);
 begin
   if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
-    mobjlist.Remove(Pmobj_t(ANode));
+    TMobjListState.mobjlist.Remove(Pmobj_t(ANode));
 end;
 
 // The thinkers are blocks of the zone memory

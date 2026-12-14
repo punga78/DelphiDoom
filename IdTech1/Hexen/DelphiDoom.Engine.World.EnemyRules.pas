@@ -2651,9 +2651,14 @@ end;
 const
   CORPSEQUEUESIZE = 64;
 
-var
-  corpseQueue: array[0..CORPSEQUEUESIZE - 1] of Pmobj_t;
-  corpseQueueSlot: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TEnemyRulesData = class sealed
+  public
+    class var
+      corpseQueue: array[0..CORPSEQUEUESIZE - 1] of Pmobj_t;
+      corpseQueueSlot: integer;
+  end;
 
 //==============================================================================
 // A_QueueCorpse
@@ -2665,14 +2670,14 @@ class procedure THexenMonsterActions.A_QueueCorpse(actor: Pmobj_t);
 var
   corpse: Pmobj_t;
 begin
-  if corpseQueueSlot >= CORPSEQUEUESIZE then
+  if TEnemyRulesData.corpseQueueSlot >= CORPSEQUEUESIZE then
   begin // Too many corpses - remove an old one
-    corpse := corpseQueue[corpseQueueSlot mod CORPSEQUEUESIZE];
+    corpse := TEnemyRulesData.corpseQueue[TEnemyRulesData.corpseQueueSlot mod CORPSEQUEUESIZE];
     if corpse <> nil then
       TMobjBaseRoutines.P_RemoveMobj(corpse);
   end;
-  corpseQueue[corpseQueueSlot mod CORPSEQUEUESIZE] := actor;
-  inc(corpseQueueSlot);
+  TEnemyRulesData.corpseQueue[TEnemyRulesData.corpseQueueSlot mod CORPSEQUEUESIZE] := actor;
+  inc(TEnemyRulesData.corpseQueueSlot);
 end;
 
 //==============================================================================
@@ -2687,9 +2692,9 @@ var
 begin
   for slot := 0 to CORPSEQUEUESIZE - 1 do
   begin
-    if corpseQueue[slot] = actor then
+    if TEnemyRulesData.corpseQueue[slot] = actor then
     begin
-      corpseQueue[slot] := nil;
+      TEnemyRulesData.corpseQueue[slot] := nil;
       exit;
     end;
   end;
@@ -2706,8 +2711,8 @@ var
   mo: Pmobj_t;
 begin
   // Initialize queue
-  corpseQueueSlot := 0;
-  TDelphiRoutines.memset(@corpseQueue, 0, SizeOf(Pmobj_t) * CORPSEQUEUESIZE);
+  TEnemyRulesData.corpseQueueSlot := 0;
+  TDelphiRoutines.memset(@TEnemyRulesData.corpseQueue, 0, SizeOf(Pmobj_t) * CORPSEQUEUESIZE);
 
   if not corpseScan then
     exit;
@@ -6267,7 +6272,7 @@ begin
 
       if ld.flags and ML_TRIGGERSCRIPTS <> 0 then
         if actor.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-          PS_EventUseLine(actor, TDelphiRoutines.pDiff(ld, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(actor.x, actor.y, ld));
+          PS_EventUseLine(actor, TDelphiRoutines.pDiff(ld, TSetupBaseRoutines.lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(actor.x, actor.y, ld));
 
       // if the special isn't a door that can be opened, return false
       if TSpecRoutines.P_ActivateLine(ld, actor, 0, SPAC_USE) then

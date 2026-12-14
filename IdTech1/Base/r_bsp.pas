@@ -235,7 +235,7 @@ begin
     if sec.floorlightsec = -1 then
       floorlightlevel^ := sec.lightlevel
     else
-      floorlightlevel^ := sectors[sec.floorlightsec].lightlevel;
+      floorlightlevel^ := TSetupBaseRoutines.sectors[sec.floorlightsec].lightlevel;
   end;
 
   if ceilinglightlevel <> nil then
@@ -243,14 +243,14 @@ begin
     if sec.ceilinglightsec = -1 then
       ceilinglightlevel^ := sec.lightlevel
     else
-      ceilinglightlevel^ := sectors[sec.ceilinglightsec].lightlevel;
+      ceilinglightlevel^ := TSetupBaseRoutines.sectors[sec.ceilinglightsec].lightlevel;
   end;
 
   if sec.heightsec <> -1 then
   begin
-    ss := @sectors[sec.heightsec];
+    ss := @TSetupBaseRoutines.sectors[sec.heightsec];
     heightsec := Psubsector_t(TRendererMain.viewplayer.mo.subsector).sector.heightsec;
-    underwater := (heightsec <> -1) and (TRendererMain.viewz <= sectors[heightsec].floorheight);
+    underwater := (heightsec <> -1) and (TRendererMain.viewz <= TSetupBaseRoutines.sectors[heightsec].floorheight);
 
     // Replace sector being drawn, with a copy to be hacked
     tempsec^ := sec^;
@@ -298,7 +298,7 @@ begin
         if ss.floorlightsec = -1 then
           floorlightlevel^ := ss.lightlevel
         else
-          floorlightlevel^ := sectors[ss.floorlightsec].lightlevel; // killough 3/16/98
+          floorlightlevel^ := TSetupBaseRoutines.sectors[ss.floorlightsec].lightlevel; // killough 3/16/98
       end;
 
       if ceilinglightlevel <> nil then
@@ -306,13 +306,13 @@ begin
         if ss.ceilinglightsec = -1 then
           ceilinglightlevel^ := ss.lightlevel
         else
-          ceilinglightlevel^ := sectors[ss.ceilinglightsec].lightlevel; // killough 4/11/98
+          ceilinglightlevel^ := TSetupBaseRoutines.sectors[ss.ceilinglightsec].lightlevel; // killough 4/11/98
       end;
 
     end
     else
     begin
-      if (heightsec <> -1) and (TRendererMain.viewz >= sectors[heightsec].ceilingheight) and
+      if (heightsec <> -1) and (TRendererMain.viewz >= TSetupBaseRoutines.sectors[heightsec].ceilingheight) and
          (sec.ceilingheight > ss.ceilingheight) then
       begin   // Above-ceiling hack
         tempsec.ceilingheight := ss.ceilingheight;
@@ -352,7 +352,7 @@ begin
           if ss.floorlightsec = -1 then
             floorlightlevel^ := ss.lightlevel
           else
-            floorlightlevel^ := sectors[ss.floorlightsec].lightlevel; // killough 3/16/98
+            floorlightlevel^ := TSetupBaseRoutines.sectors[ss.floorlightsec].lightlevel; // killough 3/16/98
         end;
 
         if ceilinglightlevel <> nil then
@@ -360,7 +360,7 @@ begin
           if ss.ceilinglightsec = -1 then
             ceilinglightlevel^ := ss.lightlevel
           else
-            ceilinglightlevel^ := sectors[ss.ceilinglightsec].lightlevel; // killough 4/11/98
+            ceilinglightlevel^ := TSetupBaseRoutines.sectors[ss.ceilinglightsec].lightlevel; // killough 4/11/98
         end;
 
       end;
@@ -1144,14 +1144,14 @@ var
 {$ENDIF}
 {$ENDIF}
 begin
-  sub := @subsectors[num];
+  sub := @TSetupBaseRoutines.subsectors[num];
 
   TRendererBsp.frontsector := sub.sector;
   TRendererBsp.frontsector.rendervalidcount := TRendererMain.rendervalidcount;
 
   count := sub.numlines;
   i_line := sub.firstline;
-  line := @segs[i_line];
+  line := @TSetupBaseRoutines.segs[i_line];
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   floorlightlevel := TRendererBsp.frontsector.lightlevel;
@@ -1175,14 +1175,14 @@ begin
 {$ELSE}
   if (TSlopeRoutines.P_FloorHeight(TRendererBsp.frontsector, TRendererMain.viewx, TRendererMain.viewy) < TRendererMain.viewz) or  // JVAL: Slopes
      ((TRendererBsp.frontsector.heightsec <> -1) and
-     (sectors[TRendererBsp.frontsector.heightsec].ceilingpic = TRendererSky.skyflatnum)) then
+     (TSetupBaseRoutines.sectors[TRendererBsp.frontsector.heightsec].ceilingpic = TRendererSky.skyflatnum)) then
 {$ENDIF}
   begin
     if TRendererBsp.frontsector.midsec >= 0 then // JVAL: Mars fog sectors
     begin
       // Transfer fog in lower floor from control sector (midsec).
       floorrenderflags := TRendererBsp.frontsector.renderflags and not SRF_FOG;
-      if sectors[TRendererBsp.frontsector.midsec].renderflags and SRF_FOG <> 0 then
+      if TSetupBaseRoutines.sectors[TRendererBsp.frontsector.midsec].renderflags and SRF_FOG <> 0 then
         floorrenderflags := floorrenderflags or SRF_FOG;
     end
     else
@@ -1255,7 +1255,7 @@ begin
      (TRendererBsp.frontsector.ceilingpic = TRendererSky.skyflatnum) then
 {$ELSE}
      (TRendererBsp.frontsector.ceilingpic = TRendererSky.skyflatnum) or
-     ((TRendererBsp.frontsector.heightsec <> -1) and (sectors[TRendererBsp.frontsector.heightsec].floorpic = TRendererSky.skyflatnum)) then
+     ((TRendererBsp.frontsector.heightsec <> -1) and (TSetupBaseRoutines.sectors[TRendererBsp.frontsector.heightsec].floorpic = TRendererSky.skyflatnum)) then
 {$ENDIF}
   begin
     if TRendererBsp.frontsector.renderflags and SRF_SLOPECEILING <> 0 then // JVAL: Slopes
@@ -1596,11 +1596,11 @@ begin
     exit;
   end;
 {$ELSE}
-    bsp := @nodes[bspnum];
+    bsp := @TSetupBaseRoutines.nodes[bspnum];
 {$ENDIF}
 
 {$IFDEF HEXEN}
-  bsp := @nodes[bspnum];
+  bsp := @TSetupBaseRoutines.nodes[bspnum];
 
   // Decide which side the view point is on.
 

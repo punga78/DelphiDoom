@@ -186,17 +186,17 @@ end;
 
 procedure TEngineUdmfMapLoader.ClearExtraData;
 begin
-  hasudmfdata := False;
+  TUdmfState.hasudmfdata := False;
   udmfnamespace := '';
-  udmflinetranslate := False;
-  udmfthings := nil;
-  numudmfthings := 0;
-  udmfsectors := nil;
-  numudmfsectors := 0;
-  udmfvertexes := nil;
-  numudmfvertexes := 0;
-  udmflinedefs := nil;
-  numudmflinedefs := 0;
+  TUdmfState.udmflinetranslate := False;
+  TUdmfState.udmfthings := nil;
+  TUdmfState.numudmfthings := 0;
+  TUdmfState.udmfsectors := nil;
+  TUdmfState.numudmfsectors := 0;
+  TUdmfState.udmfvertexes := nil;
+  TUdmfState.numudmfvertexes := 0;
+  TUdmfState.udmflinedefs := nil;
+  TUdmfState.numudmflinedefs := 0;
 end;
 
 procedure TEngineUdmfMapLoader.ReadExtraLumps(AMapLump: Integer);
@@ -204,41 +204,41 @@ begin
   if AMapLump + ML_THINGS2 < FLumps.Count then
     if LumpIsNamed(AMapLump + ML_THINGS2, MLN_THINGS2) then
     begin
-      udmfthings := FLumps.Cache(AMapLump + ML_THINGS2, ZONE_TAG_LEVEL);
-      numudmfthings := FLumps.LengthOf(AMapLump + ML_THINGS2) div SizeOf(extrathing_t);
+      TUdmfState.udmfthings := FLumps.Cache(AMapLump + ML_THINGS2, ZONE_TAG_LEVEL);
+      TUdmfState.numudmfthings := FLumps.LengthOf(AMapLump + ML_THINGS2) div SizeOf(extrathing_t);
     end;
   if AMapLump + ML_SECTORS2 < FLumps.Count then
     if LumpIsNamed(AMapLump + ML_SECTORS2, MLN_SECTORS2) then
     begin
-      udmfsectors := FLumps.Cache(AMapLump + ML_SECTORS2, ZONE_TAG_LEVEL);
-      numudmfsectors := FLumps.LengthOf(AMapLump + ML_SECTORS2) div SizeOf(extrasector_t);
+      TUdmfState.udmfsectors := FLumps.Cache(AMapLump + ML_SECTORS2, ZONE_TAG_LEVEL);
+      TUdmfState.numudmfsectors := FLumps.LengthOf(AMapLump + ML_SECTORS2) div SizeOf(extrasector_t);
     end;
   if AMapLump + ML_VERTEX2 < FLumps.Count then
     if LumpIsNamed(AMapLump + ML_VERTEX2, MLN_VERTEX2) then
     begin
-      udmfvertexes := FLumps.Cache(AMapLump + ML_VERTEX2, ZONE_TAG_LEVEL);
-      numudmfvertexes := FLumps.LengthOf(AMapLump + ML_VERTEX2) div SizeOf(extravertex_t);
+      TUdmfState.udmfvertexes := FLumps.Cache(AMapLump + ML_VERTEX2, ZONE_TAG_LEVEL);
+      TUdmfState.numudmfvertexes := FLumps.LengthOf(AMapLump + ML_VERTEX2) div SizeOf(extravertex_t);
     end;
   if AMapLump + ML_LINEDEF2 < FLumps.Count then
     if LumpIsNamed(AMapLump + ML_LINEDEF2, MLN_LINEDEF2) then
     begin
-      udmflinedefs := FLumps.Cache(AMapLump + ML_LINEDEF2, ZONE_TAG_LEVEL);
-      numudmflinedefs := FLumps.LengthOf(AMapLump + ML_LINEDEF2) div SizeOf(extraline_t);
+      TUdmfState.udmflinedefs := FLumps.Cache(AMapLump + ML_LINEDEF2, ZONE_TAG_LEVEL);
+      TUdmfState.numudmflinedefs := FLumps.LengthOf(AMapLump + ML_LINEDEF2) div SizeOf(extraline_t);
     end;
   if AMapLump + ML_SIDEDEF2 < FLumps.Count then
     if LumpIsNamed(AMapLump + ML_SIDEDEF2, MLN_SIDEDEF2) then
     begin
-      udmfsidedefs := FLumps.Cache(AMapLump + ML_SIDEDEF2, ZONE_TAG_LEVEL);
-      numudmfsidedefs := FLumps.LengthOf(AMapLump + ML_SIDEDEF2) div SizeOf(extraside_t);
+      TUdmfState.udmfsidedefs := FLumps.Cache(AMapLump + ML_SIDEDEF2, ZONE_TAG_LEVEL);
+      TUdmfState.numudmfsidedefs := FLumps.LengthOf(AMapLump + ML_SIDEDEF2) div SizeOf(extraside_t);
     end;
   if AMapLump + ML_NSPACE < FLumps.Count then
     if LumpIsNamed(AMapLump + ML_NSPACE, MLN_NSPACE) then
     begin
       udmfnamespace := FLumps.TextOf(AMapLump + ML_NSPACE);
-      udmflinetranslate := TUdmfNamespaces.TranslatesLines(udmfnamespace, _GAME);
+      TUdmfState.udmflinetranslate := TUdmfNamespaces.TranslatesLines(udmfnamespace, _GAME);
     end;
-  hasudmfdata := (numudmfthings <> 0) and (numudmfsectors <> 0) and (numudmfvertexes <> 0) and
-    (numudmflinedefs <> 0) and (numudmfsidedefs <> 0);
+  TUdmfState.hasudmfdata := (TUdmfState.numudmfthings <> 0) and (TUdmfState.numudmfsectors <> 0) and (TUdmfState.numudmfvertexes <> 0) and
+    (TUdmfState.numudmflinedefs <> 0) and (TUdmfState.numudmfsidedefs <> 0);
 end;
 
 function TEngineUdmfMapLoader.FindLumpOfMap(AMapLump: Integer; const AName: string): Integer;
@@ -275,25 +275,25 @@ end;
 
 procedure TEngineUdmfMapLoader.StoreExtraRecords(const AConverted: IUdmfConvertedMap);
 begin
-  numudmfthings := AConverted.ThingCount;
-  if numudmfthings > 0 then
-    udmfthings := ExtraToMemory(AConverted.ExtraThings);
+  TUdmfState.numudmfthings := AConverted.ThingCount;
+  if TUdmfState.numudmfthings > 0 then
+    TUdmfState.udmfthings := ExtraToMemory(AConverted.ExtraThings);
 
-  numudmfsectors := AConverted.SectorCount;
-  if numudmfsectors > 0 then
-    udmfsectors := ExtraToMemory(AConverted.ExtraSectors);
+  TUdmfState.numudmfsectors := AConverted.SectorCount;
+  if TUdmfState.numudmfsectors > 0 then
+    TUdmfState.udmfsectors := ExtraToMemory(AConverted.ExtraSectors);
 
-  numudmfvertexes := AConverted.VertexCount;
-  if numudmfvertexes > 0 then
-    udmfvertexes := ExtraToMemory(AConverted.ExtraVertexes);
+  TUdmfState.numudmfvertexes := AConverted.VertexCount;
+  if TUdmfState.numudmfvertexes > 0 then
+    TUdmfState.udmfvertexes := ExtraToMemory(AConverted.ExtraVertexes);
 
-  numudmflinedefs := AConverted.LineCount;
-  if numudmflinedefs > 0 then
-    udmflinedefs := ExtraToMemory(AConverted.ExtraLines);
+  TUdmfState.numudmflinedefs := AConverted.LineCount;
+  if TUdmfState.numudmflinedefs > 0 then
+    TUdmfState.udmflinedefs := ExtraToMemory(AConverted.ExtraLines);
 
-  numudmfsidedefs := AConverted.SideCount;
-  if numudmfsidedefs > 0 then
-    udmfsidedefs := ExtraToMemory(AConverted.ExtraSides);
+  TUdmfState.numudmfsidedefs := AConverted.SideCount;
+  if TUdmfState.numudmfsidedefs > 0 then
+    TUdmfState.udmfsidedefs := ExtraToMemory(AConverted.ExtraSides);
 end;
 
 procedure TEngineUdmfMapLoader.SaveToVanilla(const AConverted: IUdmfConvertedMap;
@@ -346,11 +346,11 @@ begin
   StoreExtraRecords(LConverted);
   SaveToVanilla(LConverted, AMapName, LWadFileName, LBehaviorLump, LScriptLump);
   udmfnamespace := LConverted.Namespace;
-  udmflinetranslate := TUdmfNamespaces.TranslatesLines(udmfnamespace, _GAME);
+  TUdmfState.udmflinetranslate := TUdmfNamespaces.TranslatesLines(udmfnamespace, _GAME);
 
   FLumps.RuntimeLoadFile(LWadFileName);
 
-  hasudmfdata := True;
+  TUdmfState.hasudmfdata := True;
   Result := True;
 end;
 
