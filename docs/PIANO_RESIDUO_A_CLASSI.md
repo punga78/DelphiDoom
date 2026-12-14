@@ -308,3 +308,17 @@ Con `-timedemo` su Doom (coppie, eseguibile di `8b2076c32` contro `master`): con
 Le inizializzate esplicitamente a zero (`= nil`, `= 0`) sono portate e passano da `.data` a `.bss`: gli indirizzi dei dati si spostano, quindi `Prova-Costo` segnala byte diversi quasi ovunque. La prova usata confronta routine per routine e accetta un operando diverso solo se punta allo stesso simbolo (o sempre alla stessa coppia di indirizzi per le variabili senza nome nel `.map`).
 
 **Costo** (Win32 Release contro `e3e012dbd`, `build clean`, `Doom32`, `Heretic32`, `Hexen32`, `Strife32`, `GLDoom32`): da 1 a 7 routine di dimensione diversa, da -28 a +12 byte: `R_StoreWallRange` e `R_StoreWallRange_DBL` (l'`or` tra un booleano `class var` e un altro usa un salto invece di `or al,[mem]`), `R_DrawThingVoxel`, `R_DrawVisSpriteLight`, `R_FindPlane`, `R_SetupFrame`, `R_ChangeColormap` (registri e forma del ciclo). Colonne e span: dimensioni invariate. Misura a coppie **non eseguita**.
+
+## 13. Esito dell'ondata 9 (variabili globali di `g_game`, `d_main`, `doomstat`, `doomdef`)
+
+**Portate** 251 delle 594 dichiarazioni di unit (quattro giochi, `g_demo` di Hexen compreso, una riga per gioco e per ramo): stato dell'interfaccia in `TGameSession` (`g_game`), `TMainRoutines` (`d_main`), `TGameDemoRoutines` (`g_demo`), `TGameStatState` (`doomstat`) e `TGameDefState` (`doomdef`); stato di sola implementazione in `TGameSessionData` e `TGameDemoData`. Lettori qualificati in `IdTech1` (compresi `.inc` e `OpenGl`), `Tests` e shim. `NUMKEYS` ora e' dichiarata prima di `TGameSession`.
+
+**Restano dati** 343. Un nome di interfaccia si porta solo se si puo' portare in tutti i giochi che lo dichiarano (i lettori comuni di `Base` hanno un testo solo).
+
+| Motivo | N | Quali |
+|---|---:|---|
+| legate per indirizzo (`m_defs`, menu, `Configuration.Locations`, `GlConfiguration.Locations`, `Script.Keyboard`) | 266 | comandi di tastiera, mouse e joystick, `usemouse`/`usejoystick`, opzioni di ricerca e autoload, `SCREENWIDTH`, `SCREENHEIGHT`, `fullscreen`, `zaxisshift` e simili |
+| stringhe e interfacce | 50 | `demoname`, `savename`, `savedescription`, `basedefault`, `EndLumpName`, i servizi dati con `*_Configure*` |
+| inizializzate a un valore diverso da zero | 27 | `gamemode`, `gameversion`, `wipegamestate`, `p_initialbullets`, `usearti`, `MAX_MANA`, `forwardmove`, `sidemove`, `angleturn`, `weapon_order_table` |
+
+**Costo** (Win32 Release contro `4f34e9f52`, `Doom32`, `Heretic32`, `Hexen32`, `Strife32`, `GLDoom32`, `Radix32`, `SpeedHaste32`; confronto del par. 12): di dimensione diversa solo `D_DoomMain` (da +4 a +8 byte), `IdentifyVersion` in Hexen (-4), `RX_InitActors` (-4), `TNetTicSync.TryReceivePacket` (+4) e `V_ShrinkFlatTo64x64` (+4). Nessuna routine per tic, colonna o span cambia dimensione; le differenze di byte non spiegate sono in decodificatori, `TList<>.Extract` e routine di avvio (rumore noto del par. 4.2 e forma `setg`/`mov` di un booleano `class var`). Misura a coppie **non eseguita**.
