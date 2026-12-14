@@ -40,14 +40,6 @@ uses
   DelphiDoom.Racing.Types,
   DelphiDoom.Engine.Speed.RaceEvents;
 
-//==============================================================================
-//
-// SH_HudDrawer
-// Draws the display of the car of the console player over the view
-//
-//==============================================================================
-procedure SH_HudDrawer;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods (issue #266): same unit, no virtual call and no interface.
@@ -120,11 +112,6 @@ var
   hud_youwin: Ppatch_t;
   hud_gameover: Ppatch_t;
   hud_needlecolor: byte;
-
-procedure SH_HudDrawer;
-begin
-  TSpeedHudRoutines.SH_HudDrawer;
-end;
 
 //==============================================================================
 //
@@ -331,7 +318,7 @@ var
   LRace: IRacingRaceState;
   LLap, LX: integer;
 begin
-  LRace := SH_RaceSettings;
+  LRace := TSpeedRaceRoutines.SH_RaceSettings;
   if not Assigned(LRace) then
     exit;
 
@@ -343,16 +330,16 @@ begin
 
   if Assigned(hud_labellap) then
     V_DrawPatch(8 + hud_labellap.leftoffset, 26 + hud_labellap.topoffset, SCN_HUD, hud_labellap, false);
-  SH_DrawText(60, 24, Format('%d/%d', [LLap, LRace.NumLaps]), SPEED_FONT_B, SCN_HUD);
+  TSpeedTextRoutines.SH_DrawText(60, 24, Format('%d/%d', [LLap, LRace.NumLaps]), SPEED_FONT_B, SCN_HUD);
 
   if Assigned(hud_labelpos) then
     V_DrawPatch(8 + hud_labelpos.leftoffset, 38 + hud_labelpos.topoffset, SCN_HUD, hud_labelpos, false);
-  LX := SH_DrawText(86, 36, TRacingTextFormat.RacePosition(ACar.RacePosition), SPEED_FONT_B, SCN_HUD);
-  SH_DrawText(LX, 36, Format(' of %d', [SH_Race.Count]), SPEED_FONT_A, SCN_HUD);
+  LX := TSpeedTextRoutines.SH_DrawText(86, 36, TRacingTextFormat.RacePosition(ACar.RacePosition), SPEED_FONT_B, SCN_HUD);
+  TSpeedTextRoutines.SH_DrawText(LX, 36, Format(' of %d', [TSpeedRaceRoutines.SH_Race.Count]), SPEED_FONT_A, SCN_HUD);
 
   if Assigned(hud_labeltime) then
     V_DrawPatch(8 + hud_labeltime.leftoffset, 50 + hud_labeltime.topoffset, SCN_HUD, hud_labeltime, false);
-  SH_DrawText(56, 48, TRacingTextFormat.TicsToTime(LRace.RaceTime), SPEED_FONT_B, SCN_HUD);
+  TSpeedTextRoutines.SH_DrawText(56, 48, TRacingTextFormat.TicsToTime(LRace.RaceTime), SPEED_FONT_B, SCN_HUD);
 end;
 
 //==============================================================================
@@ -376,7 +363,7 @@ begin
   end;
 
   if (AEvents.LapCompletedTic >= 0) and (TTickState.LevelTime - AEvents.LapCompletedTic < FINAL_LAP_TICS) and
-     (SH_Race.Cars[SH_Race.PlayerIndex].LapsCompleted = SH_RaceSettings.NumLaps - 1) and Assigned(hud_finallap) then
+     (TSpeedRaceRoutines.SH_Race.Cars[TSpeedRaceRoutines.SH_Race.PlayerIndex].LapsCompleted = TSpeedRaceRoutines.SH_RaceSettings.NumLaps - 1) and Assigned(hud_finallap) then
     V_DrawPatch(HUD_WIDTH div 2 + hud_finallap.leftoffset, 60 + hud_finallap.topoffset, SCN_HUD, hud_finallap, false);
 
   case AEvents.Outcome of
@@ -400,10 +387,10 @@ var
   LEvents: TEngineSpeedRaceEvents;
   LCar: PRacingCarState;
 begin
-  LRace := SH_Race;
+  LRace := TSpeedRaceRoutines.SH_Race;
   if not Assigned(LRace) or (LRace.PlayerIndex < 0) then
     exit;
-  LEvents := SH_RaceEvents;
+  LEvents := TSpeedRaceRoutines.SH_RaceEvents;
   if not Assigned(LEvents) or (TGameSession.GameState <> GS_LEVEL) then
     exit;
   if not hud_loaded then

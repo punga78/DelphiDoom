@@ -965,9 +965,9 @@ begin
   LSpeedRules := TSpeedLevelRules.Create(Result, Result as ILevelGeometryRules,
     Result as ILevelThingRules, ALumps, ALog);
   // the race is built when the level is loaded and forgotten when the next one starts
-  SH_ConfigureRace(ALog, ARandom);
+  TSpeedRaceRoutines.SH_ConfigureRace(ALog, ARandom);
   LSpeedRules.OnTrackReady := SH_StartLevel;
-  LSpeedRules.OnLevelCleared := SH_EndLevel;
+  LSpeedRules.OnLevelCleared := TSpeedRaceRoutines.SH_EndLevel;
   Result := LSpeedRules;
 {$ENDIF}
 {$ELSEIF DEFINED(HERETIC)}

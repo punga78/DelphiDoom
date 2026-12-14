@@ -39,22 +39,6 @@ interface
 uses
   m_menu;
 
-//==============================================================================
-//
-// SH_MenuExtension
-// What the game gives to M_ConfigureExtension
-//
-//==============================================================================
-function SH_MenuExtension: menuextension_t;
-
-//==============================================================================
-//
-// SH_MenuCourseCount
-// How many courses the data have (E1M1, E1M2...)
-//
-//==============================================================================
-function SH_MenuCourseCount: integer;
-
 var
   // the course that the menu has chosen (the map of the episode 1)
   speed_course: integer = 1;
@@ -160,16 +144,6 @@ var
   speedmenu: array[0..NUM_ITEMS - 1] of menuitem_t;
   speedskill: integer = Ord(sk_medium);
   menus: menuset_t;
-
-function SH_MenuExtension: menuextension_t;
-begin
-  Result := TSpeedMenuRoutines.SH_MenuExtension;
-end;
-
-function SH_MenuCourseCount: integer;
-begin
-  Result := TSpeedMenuRoutines.SH_MenuCourseCount;
-end;
 
 //==============================================================================
 //
@@ -327,15 +301,15 @@ begin
     // an item of the menus of Doom whose picture is not in the data: its words
     Result := TWadRoutines.W_CheckNumForName(AMenu.menuitems[AItem].name) < 0;
     if Result then
-      SH_DrawText(AX, AY, SH_MenuWord(AMenu.menuitems[AItem].name), LFont, SCN_TMP);
+      TSpeedTextRoutines.SH_DrawText(AX, AY, SH_MenuWord(AMenu.menuitems[AItem].name), LFont, SCN_TMP);
     exit;
   end;
   if AItem = ITEM_START then
-    SH_DrawText(AX, AY, LABELS[AItem], LFont, SCN_TMP)
+    TSpeedTextRoutines.SH_DrawText(AX, AY, LABELS[AItem], LFont, SCN_TMP)
   else
   begin
-    SH_DrawText(AX, AY, LABELS[AItem], LFont, SCN_TMP);
-    SH_DrawText(AX + 100, AY, SH_MenuValue(AItem), LFont, SCN_TMP);
+    TSpeedTextRoutines.SH_DrawText(AX, AY, LABELS[AItem], LFont, SCN_TMP);
+    TSpeedTextRoutines.SH_DrawText(AX + 100, AY, SH_MenuValue(AItem), LFont, SCN_TMP);
   end;
 end;
 
@@ -349,7 +323,7 @@ class function TSpeedMenuRoutines.SH_MenuCursor(const AMenu: Pmenu_t; const AIte
 begin
   Result := (AMenu = menus.newgame) or (TWadRoutines.W_CheckNumForName('M_SKULL1') < 0);
   if Result and (AMenu <> menus.newgame) then
-    SH_DrawText(AMenu.x - 14, AMenu.y + AItem * AMenu.itemheight, '>', SPEED_FONT_A, SCN_TMP);
+    TSpeedTextRoutines.SH_DrawText(AMenu.x - 14, AMenu.y + AItem * AMenu.itemheight, '>', SPEED_FONT_A, SCN_TMP);
 end;
 
 //==============================================================================
@@ -363,13 +337,13 @@ begin
   Result := (AName = 'M_NEWG') or (AName = 'M_SKILL');
   if Result then
   begin
-    SH_DrawTextCenter(160, 28, 'NEW RACE', SPEED_FONT_A, SCN_TMP);
+    TSpeedTextRoutines.SH_DrawTextCenter(160, 28, 'NEW RACE', SPEED_FONT_A, SCN_TMP);
     exit;
   end;
   // a title or a picture of the menus of Doom that the data do not have: its words, centered
   Result := (Length(AName) > 2) and (Copy(AName, 1, 2) = 'M_') and (TWadRoutines.W_CheckNumForName(AName) < 0);
   if Result and (SH_MenuWord(AName) <> AName) then
-    SH_DrawTextCenter(160, AY + 8, SH_MenuWord(AName), SPEED_FONT_A, SCN_TMP);
+    TSpeedTextRoutines.SH_DrawTextCenter(160, AY + 8, SH_MenuWord(AName), SPEED_FONT_A, SCN_TMP);
 end;
 
 //==============================================================================

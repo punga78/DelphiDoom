@@ -38,23 +38,6 @@ uses
   DelphiDoom.Racing.Types,
   DelphiDoom.Racing.RaceController;
 
-//==============================================================================
-//
-// SH_StateLogTick
-// To call once at every tic of a level, after the race has ticked
-//
-//==============================================================================
-procedure SH_StateLogTick(const AController: TRacingRaceController);
-
-//==============================================================================
-//
-// SH_StateLogPath
-// The points of the path of the level, one line each: the tool that writes the
-// scripts of a race reads them
-//
-//==============================================================================
-procedure SH_StateLogPath(const APath: TArray<TRacingPathThing>);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods (issue #266): same unit, no virtual call and no interface.
@@ -88,16 +71,6 @@ var
   statelog_open: boolean = false;
   statelog_file: TextFile;
   statelog_lasttic: integer = -1;
-
-procedure SH_StateLogTick(const AController: TRacingRaceController);
-begin
-  TSpeedStateLogRoutines.SH_StateLogTick(AController);
-end;
-
-procedure SH_StateLogPath(const APath: TArray<TRacingPathThing>);
-begin
-  TSpeedStateLogRoutines.SH_StateLogPath(APath);
-end;
 
 //==============================================================================
 //
