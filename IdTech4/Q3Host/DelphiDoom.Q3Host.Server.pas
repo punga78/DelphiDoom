@@ -238,6 +238,14 @@ type
     function ClientChallenge(AClient: Integer): Integer;
     /// <summary>client->lastClientCommandString</summary>
     function ClientLastCommand(AClient: Integer): AnsiString;
+    /// <summary>The value of a variable of the console of the server ("" when there is none)</summary>
+    function CVarString(const AName: AnsiString): AnsiString;
+    /// <summary>The value of a variable of the console of the server as a number (0 when there is none)</summary>
+    function CVarInteger(const AName: AnsiString): Integer;
+    /// <summary>client->name</summary>
+    function ClientName(AClient: Integer): AnsiString;
+    /// <summary>ps->persistant[PERS_SCORE] of the player of a slot; 0 without a game</summary>
+    function ClientScore(AClient: Integer): Integer;
     /// <summary>com_sv_running: a level runs</summary>
     property IsRunning: Boolean read FRunning;
     /// <summary>svs.time</summary>
@@ -505,6 +513,33 @@ begin
   for LIndex := 0 to MaxClients - 1 do
     if FSnaps.Phase(LIndex) >= TQ3ServerClientPhase.Connected then
       Inc(Result);
+end;
+
+function TQ3Server.CVarString(const AName: AnsiString): AnsiString;
+begin
+  Result := FSettings.Console.CVars.VariableString(AName);
+end;
+
+function TQ3Server.CVarInteger(const AName: AnsiString): Integer;
+begin
+  Result := IntegerCVar(AName);
+end;
+
+function TQ3Server.ClientName(AClient: Integer): AnsiString;
+begin
+  Result := FClients[AClient].Name;
+end;
+
+function TQ3Server.ClientScore(AClient: Integer): Integer;
+var
+  LOffset: Integer;
+begin
+  Result := 0;
+  if not Assigned(FGame) or not Assigned(FWorld) then
+    Exit;
+  // persistant[0] is PERS_SCORE
+  LOffset := Integer(NativeUInt(@PQ3PlayerState(nil).Persistant));
+  Result := FGame.Memory.ReadInt32(FWorld.ClientAddressOf(AClient) + LOffset);
 end;
 
 function TQ3Server.ClientQPort(AClient: Integer): Integer;

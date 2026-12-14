@@ -20,7 +20,8 @@ uses
   DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Quake3.Screen.Intf,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf,
   DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
-  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf;
+  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf,
+  DelphiDoom.Net.Datagram.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -38,7 +39,7 @@ type
     class function CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
       const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil;
       const AClipboard: IClipboardText = nil;
-      const ASoundOutput: IGameHostPcmOutput = nil): TQ3DedicatedServer; static;
+      const ASoundOutput: IGameHostPcmOutput = nil; const AUdp: INetUdp = nil): TQ3DedicatedServer; static;
   strict private
     class procedure AddClientSound(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AOutput: IGameHostPcmOutput); static;
@@ -56,6 +57,11 @@ type
     class function ClientUiOf(const AServer: TQ3DedicatedServer): TFunc<IQ3ClientUi>; static;
     class function KeyStateOf(const AServer: TQ3DedicatedServer): TProc<Integer, Boolean>; static;
     class function IsPaused(const AServer: TQ3DedicatedServer): Boolean; static;
+    class function IsRemote(const AServer: TQ3DedicatedServer): Boolean; static;
+    class function RemoteActiveOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
+    class function LeaveRemoteOf(const AServer: TQ3DedicatedServer): TProc; static;
+    class procedure AddRemoteSession(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
+      const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
     class function ServerRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
     class function LevelExistsOf(const AFiles: IGameFileSystem): TFunc<AnsiString, Boolean>; static;
     class function MapLoadingOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
@@ -107,9 +113,13 @@ uses
   DelphiDoom.Quake3.Sound.Clock, DelphiDoom.Quake3.Sound.PakFiles, DelphiDoom.Quake3.Sound.Client,
   DelphiDoom.Q3Host.ClientUi, DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Q3Host.UiLanServers,
   DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Quake3.Menu.Input, DelphiDoom.Quake3.Menu.Connection,
-  DelphiDoom.Quake3.LocalGame, DelphiDoom.Quake3.LocalGame.CvarMirror;
+  DelphiDoom.Quake3.LocalGame, DelphiDoom.Quake3.LocalGame.CvarMirror, DelphiDoom.Quake3.Net.Listener,
+  DelphiDoom.Quake3.Remote.Session, DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PacketChannel.Node,
+  DelphiDoom.Q3Host.Types, DelphiDoom.Net.Q3.Types,
+  DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots;
 
 resourcestring
+  SNoNetwork = 'This program cannot open sockets (-listen)';
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
   SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
   SNoUiFile = 'vm/ui.qvm is not in the game folder';
@@ -212,11 +222,73 @@ begin
     end;
 end;
 
-// SV_CheckPaused and CL_SendCmd: the menu of the game sets cl_paused, and the only player is the one of the process
+// SV_CheckPaused and CL_SendCmd: the menu of the game sets cl_paused; the game stops only when the only player
+// is the one of the process
 class function TQuake3Factory.IsPaused(const AServer: TQ3DedicatedServer): Boolean;
+var
+  LIndex, LCount: Integer;
 begin
   Result := Assigned(AServer.Parts.ClientUi) and
-    (AServer.Parts.ClientConsole.CVars.VariableIntegerValue('cl_paused') <> 0);
+    (AServer.Parts.ClientConsole.CVars.VariableIntegerValue('cl_paused') <> 0) and not IsRemote(AServer);
+  if not Result or not Assigned(AServer.Parts.Server) or not AServer.Parts.Server.IsRunning then
+    Exit;
+  LCount := 0;
+  for LIndex := 0 to AServer.Parts.Server.ServerState.MaxClients - 1 do
+    if (AServer.Parts.Server.ClientPhase[LIndex] >= TQ3ServerClientPhase.Connected) and
+      not AServer.Parts.Server.ClientIsBot[LIndex] then
+      Inc(LCount);
+  Result := LCount <= 1;
+end;
+
+class function TQuake3Factory.IsRemote(const AServer: TQ3DedicatedServer): Boolean;
+begin
+  Result := Assigned(AServer.Parts.Remote) and AServer.Parts.Remote.IsActive;
+end;
+
+class function TQuake3Factory.RemoteActiveOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>;
+begin
+  Result :=
+    function: Boolean
+    begin
+      Result := IsRemote(AServer);
+    end;
+end;
+
+class function TQuake3Factory.LeaveRemoteOf(const AServer: TQ3DedicatedServer): TProc;
+begin
+  Result :=
+    procedure
+    begin
+      if Assigned(AServer.Parts.Remote) then
+        AServer.Parts.Remote.RequestLeave;
+    end;
+end;
+
+// "connect" of the client: the game in progress ends with DisconnectGame, as "Leave arena"
+class procedure TQuake3Factory.AddRemoteSession(const AServer: TQ3DedicatedServer;
+  const ASettings: TQ3ServerSettings; const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole);
+var
+  LSettings: TQ3RemoteSessionSettings;
+  LConsole: TQ3Console;
+begin
+  LConsole := AServer.Parts.Console;
+  if Assigned(AServer.Parts.ClientConsole) then
+    LConsole := AServer.Parts.ClientConsole;
+  LSettings := Default(TQ3RemoteSessionSettings);
+  LSettings.Udp := AServer.Parts.Udp;
+  LSettings.Arguments := LConsole.Arguments;
+  LSettings.CVars := LConsole.CVars;
+  LSettings.Print := APrint;
+  LSettings.Client := AServer.Parts.Dummy;
+  LSettings.Milliseconds := MillisecondsOf(AServer.Parts.Clock);
+  LSettings.Leave :=
+    procedure
+    begin
+      DisconnectGame(AServer, ASettings, ACoder, APrint);
+    end;
+  AServer.Parts.Remote := TQ3RemoteSession.Create(LSettings);
+  // with a window "disconnect" is of the local game, which hands it over
+  AServer.Parts.Remote.Register(LConsole.Commands, not Assigned(AServer.Parts.Screen));
 end;
 
 class function TQuake3Factory.ServerRunningOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>;
@@ -277,14 +349,30 @@ end;
 // SV_Init: the server, and with a client the wire to it
 class procedure TQuake3Factory.AddServer(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
   const ACoder: IQ3HuffmanCoder);
+var
+  LChannel, LRemote: IQ3PacketChannel;
 begin
   AServer.Parts.Server := TQ3Server.Create(ASettings);
-  // the network of the process: the server on one end of a wire in memory, the client on the other
-  if not ASettings.ClientRunning then
+  // the network of the process: the server on one end of a wire in memory, the client on the other; with -listen
+  // the UDP socket as well
+  LChannel := nil;
+  if ASettings.ClientRunning then
+  begin
+    AServer.Parts.Wire := TNetLoopbackPair.Create;
+    LChannel := TQ3NodePacketChannel.Create(AServer.Parts.Wire.Left, True);
+  end;
+  if Assigned(AServer.Parts.ListenSocket) then
+  begin
+    LRemote := TQ3UdpPacketChannel.Create(AServer.Parts.ListenSocket);
+    if Assigned(LChannel) then
+      LChannel := TQ3MergedPacketChannel.Create(LChannel, LRemote)
+    else
+      LChannel := LRemote;
+  end;
+  if not Assigned(LChannel) then
     Exit;
-  AServer.Parts.Wire := TNetLoopbackPair.Create;
-  AServer.Parts.ServerNetwork := TQ3ServerNetwork.Create(AServer.Parts.Server, AServer.Parts.Wire.Left,
-    AServer.Parts.Console.Arguments, ACoder, True);
+  AServer.Parts.ServerNetwork := TQ3ServerNetwork.CreateOnChannel(AServer.Parts.Server, LChannel,
+    AServer.Parts.Console.Arguments, ACoder);
   AServer.Parts.ServerNetworkIntf := AServer.Parts.ServerNetwork;
   AServer.Parts.Server.SetOutput(AServer.Parts.ServerNetworkIntf);
 end;
@@ -310,6 +398,8 @@ begin
   if Assigned(AServer.Parts.Sound) then
     AServer.Parts.Sound.BeginLevel;
   AServer.Parts.Dummy.Disconnect;
+  if Assigned(AServer.Parts.ServerNetwork) then
+    AServer.Parts.ServerNetwork.Farewell;
   // a server that was shut down is not used again: a new one waits for the next "map"
   FreeAndNil(AServer.Parts.Commands);
   AServer.Parts.Server.SetOutput(nil);
@@ -346,6 +436,8 @@ begin
       DisconnectGame(AServer, ASettings, ACoder, APrint);
     end;
   LSettings.Quit := QuitOf(AServer);
+  LSettings.RemoteActive := RemoteActiveOf(AServer);
+  LSettings.LeaveRemote := LeaveRemoteOf(AServer);
   LSettings.HasMainMenu := AServer.Parts.Files.ReadFile('vm/ui.qvm', LUi);
   // the C has one console: the menus of the game read sv_running, bot_enable and g_gametype of the server
   LSettings.Mirror := TQ3ServerCvarMirror.Create(AServer.Parts.ClientConsole.CVars, AServer.Parts.Console.CVars,
@@ -587,8 +679,10 @@ end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
   const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener;
-  const AClipboard: IClipboardText; const ASoundOutput: IGameHostPcmOutput): TQ3DedicatedServer;
+  const AClipboard: IClipboardText; const ASoundOutput: IGameHostPcmOutput;
+  const AUdp: INetUdp): TQ3DedicatedServer;
 var
+  LServerName: string;
   LServer: TQ3DedicatedServer;
   LOutput: TQ3ConsoleOutput;
   LUnhandled: IQ3UnhandledCommands;
@@ -619,6 +713,8 @@ var
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
+  if AOptions.Listen and not Assigned(AUdp) then
+    raise EQ3ProgramException.Create(SNoNetwork);
   LMenuState := nil;
   LServer := TQ3DedicatedServer.Create;
   try
@@ -637,6 +733,7 @@ begin
     // the interface keeps the output alive; every other holder takes its own reference
     LServer.Parts.Print := LOutput;
     LServer.Parts.Clock := AClock;
+    LServer.Parts.Udp := AUdp;
 
     // Cmd_ExecuteString ends here for a line that is not a command: the game of the server may take it ("addbot")
     LUnhandled := TQ3UnhandledCommands.Create(nil,
@@ -719,6 +816,8 @@ begin
     LSettings.ClientRunning := not AOptions.NoClient;
     // the echo is of a dedicated server (com_dedicated): in a window cgame prints those messages itself
     LSettings.EchoBroadcast := not AOptions.GlWindow;
+    if AOptions.Listen then
+      LServer.Parts.ListenSocket := TQ3NetListener.Open(AUdp, LServer.Parts.Console.CVars, LOutput);
     AddServer(LServer, LSettings, LCoder);
 
     if not AOptions.NoClient then
@@ -815,6 +914,8 @@ begin
         LServer.Parts.Config.ForgetChanges;
         LServer.Parts.Config.Register(LServer.Parts.ClientConsole.Commands);
       end;
+      if Assigned(AUdp) then
+        AddRemoteSession(LServer, LSettings, LCoder, LOutput);
       // the main menu and "map" from the menus need the window and the console of the client
       if Assigned(LServer.Parts.Screen) then
         AddLocalGame(LServer, LSettings, LCoder, LOutput);
@@ -877,6 +978,16 @@ begin
         begin
           LServer.Parts.LocalGame.Frame;
         end);
+    // "connect" and "disconnect" asked while the commands ran
+    if Assigned(LServer.Parts.Remote) then
+      LServer.Parts.Loop.AddStage(
+        procedure(AMilliseconds: Integer)
+        var
+          LMask: IInterface;
+        begin
+          LMask := TQ3FloatMask.Enter;
+          LServer.Parts.Remote.Frame;
+        end);
     if Assigned(LServer.Parts.Dummy) then
       LServer.Parts.Loop.AddStage(
         procedure(AMilliseconds: Integer)
@@ -900,7 +1011,16 @@ begin
       LServer.Parts.Loop.AddStage(
         procedure(AMilliseconds: Integer)
         begin
-          LServer.Parts.Dummy.ReceiveFrame;
+          try
+            LServer.Parts.Dummy.ReceiveFrame;
+          except
+            // a broken message of a server elsewhere is ERR_DROP, not the end of the program
+            on E: EQ3NetException do
+              if IsRemote(LServer) then
+                LServer.Parts.Remote.Drop(E.Message)
+              else
+                raise;
+          end;
         end);
     // CL_Frame ends with the screen: cgame draws what came
     if Assigned(LServer.Parts.ClientDriver) then
@@ -911,7 +1031,16 @@ begin
         begin
           // the renderer of Quake III never traps on an infinity or a NaN (the patches of some maps give them)
           LMask := TQ3FloatMask.Enter;
-          LServer.Parts.ClientDriver.Update(LServer.Parts.Dummy.ServerMessageSequence);
+          try
+            LServer.Parts.ClientDriver.Update(LServer.Parts.Dummy.ServerMessageSequence);
+          except
+            // Com_Error(ERR_DROP): the server said "disconnect", or its level is not here
+            on E: EQ3HostException do
+              if IsRemote(LServer) then
+                LServer.Parts.Remote.Drop(E.Message)
+              else
+                raise;
+          end;
         end);
     // CL_Frame: S_Update comes after the screen
     if Assigned(LServer.Parts.Sound) then
@@ -927,7 +1056,11 @@ begin
 
     // Com_AddStartupCommands: the commands of the command line run in the first frame
     for LLine in LServer.Parts.StartupLines do
-      LServer.Parts.Console.Buffer.AddText(LLine + #10);
+      // "connect" is of the client, which the console of the server does not know
+      if Assigned(LServer.Parts.Remote) and TQ3CommandLine.IsConnectCommand(LLine, LServerName) then
+        LServer.Parts.Remote.Request(LServerName)
+      else
+        LServer.Parts.Console.Buffer.AddText(LLine + #10);
   except
     LServer.Free;
     raise;

@@ -1,0 +1,232 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: unit tests - two Quake III programs across a network in memory  }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.Quake3.NetPlay;
+{$I DelphiDoom.Tests.inc}
+
+interface
+
+uses
+  DUnitX.TestFramework, System.SysUtils, DelphiDoom.Clock.Intf, DelphiDoom.Quake3.DedicatedServer,
+  DelphiDoom.Tests.Quake3.UdpFake;
+
+type
+  /// <summary>
+  ///   A server (10.0.0.1) and a client (10.0.0.2) as two programs stepped in turns on one manual clock; the data
+  ///   are OpenArena's
+  /// </summary>
+  [TestFixture]
+  [Category('Quake3')]
+  [Category('OpenArena')]
+  TTestQ3NetPlay = class
+  strict private
+    FNetwork: TQ3FakeUdpNetwork;
+    FClock: IClock;
+    FServer: TQ3DedicatedServer;
+    FClient: TQ3DedicatedServer;
+    FServerOutput: TStringBuilder;
+    FClientOutput: TStringBuilder;
+    function OpenArenaFolder: string;
+    function CreateProgram(const AArguments: array of string; const AOutput: TStringBuilder;
+      AHost: Byte): TQ3DedicatedServer;
+    procedure CreateBoth;
+    procedure Step(AFrames: Integer);
+    procedure StepUntilPlaying;
+  public
+    [Setup]
+    procedure Setup;
+    [TearDown]
+    procedure TearDown;
+    [Test]
+    procedure IlClientDovrebbeEntrareNelGiocoDelServer;
+    [Test]
+    procedure IlClientDovrebbeRitrasmettereLaRichiestaPersa;
+    [Test]
+    procedure IlServerDovrebbeRispondereAGetinfoEGetstatus;
+    [Test]
+    procedure DisconnectDovrebbeLiberareIlPostoSulServer;
+    [Test]
+    procedure IlCongedoDelServerDovrebbeFarTornareIlClient;
+    [Test]
+    procedure SenzaListenNonSiDovrebbeAprireNessunSocket;
+  end;
+
+implementation
+
+uses
+  System.IOUtils, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter, DelphiDoom.Quake3.Types,
+  DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory, DelphiDoom.Quake3.DummyClient,
+  DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Q3Host.ServerSnapshots,
+  DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Shared.Skip;
+
+procedure TTestQ3NetPlay.Setup;
+begin
+  FNetwork := TQ3FakeUdpNetwork.Create;
+  FClock := TManualClock.Create;
+  FServerOutput := TStringBuilder.Create;
+  FClientOutput := TStringBuilder.Create;
+end;
+
+procedure TTestQ3NetPlay.TearDown;
+begin
+  FreeAndNil(FClient);
+  FreeAndNil(FServer);
+  FClientOutput.Free;
+  FServerOutput.Free;
+  FClock := nil;
+  FNetwork.Free;
+end;
+
+function TTestQ3NetPlay.OpenArenaFolder: string;
+begin
+  Result := GetEnvironmentVariable('DELPHIDOOM_OPENARENA');
+  if (Result = '') or not TDirectory.Exists(Result) then
+    Result := TTestFiles.FindFolderUp('Reference\openarena\openarena-0.8.8');
+  if (Result = '') or not TFile.Exists(TPath.Combine(Result, 'baseoa\pak0.pk3')) then
+    TTestSkip.Ignore('OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena)');
+end;
+
+function TTestQ3NetPlay.CreateProgram(const AArguments: array of string; const AOutput: TStringBuilder;
+  AHost: Byte): TQ3DedicatedServer;
+var
+  LOptions: TQ3ProgramOptions;
+  LError: string;
+begin
+  Assert.IsTrue(TQ3CommandLine.Parse(AArguments, LOptions, LError), LError);
+  Result := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(FClock),
+    procedure(AText: string)
+    begin
+      AOutput.Append(AText);
+    end, nil, nil, nil, FNetwork.Machine(AHost));
+end;
+
+procedure TTestQ3NetPlay.CreateBoth;
+var
+  LFolder: string;
+begin
+  LFolder := OpenArenaFolder;
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'g_gametype', '0', '+map',
+    'oa_dm1'], FServerOutput, 1);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+connect', '10.0.0.1'], FClientOutput, 2);
+end;
+
+procedure TTestQ3NetPlay.Step(AFrames: Integer);
+var
+  LFrame: Integer;
+begin
+  for LFrame := 1 to AFrames do
+  begin
+    FServer.Parts.Loop.RunFrame;
+    FClient.Parts.Loop.RunFrame;
+  end;
+end;
+
+procedure TTestQ3NetPlay.StepUntilPlaying;
+var
+  LFrame: Integer;
+begin
+  LFrame := 0;
+  while (LFrame < 300) and ((FClient.Parts.Dummy.Phase <> TQ3DummyClientPhase.Playing) or
+    (FClient.Parts.Dummy.Snapshots < 5)) do
+  begin
+    Step(1);
+    Inc(LFrame);
+  end;
+  Assert.AreEqual<Integer>(Ord(TQ3DummyClientPhase.Playing), Ord(FClient.Parts.Dummy.Phase),
+    FServerOutput.ToString + FClientOutput.ToString);
+  Assert.IsTrue(FClient.Parts.Dummy.Snapshots >= 5, 'snapshot: ' + IntToStr(FClient.Parts.Dummy.Snapshots));
+end;
+
+procedure TTestQ3NetPlay.IlClientDovrebbeEntrareNelGiocoDelServer;
+begin
+  CreateBoth;
+  StepUntilPlaying;
+  Step(20);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
+  Assert.IsFalse(FServer.Parts.Server.ClientIsLocal[0]);
+  Assert.Contains(FServerOutput.ToString, 'UnnamedPlayer entered the game');
+  Assert.IsFalse(FClient.Parts.Server.IsRunning, 'il server del client non gira');
+end;
+
+procedure TTestQ3NetPlay.IlClientDovrebbeRitrasmettereLaRichiestaPersa;
+begin
+  CreateBoth;
+  FNetwork.DropNext := 1;
+  Step(30);
+  Assert.AreEqual<Integer>(Ord(TQ3DummyClientPhase.Connecting), Ord(FClient.Parts.Dummy.Phase));
+  StepUntilPlaying;
+end;
+
+procedure TTestQ3NetPlay.IlServerDovrebbeRispondereAGetinfoEGetstatus;
+var
+  LProbe: INetDatagramSocket;
+  LServerAddress, LFrom: TNetDatagramAddress;
+  LData: TBytes;
+
+  function Ask(const AText: AnsiString): string;
+  var
+    LPacket: TBytes;
+  begin
+    SetLength(LPacket, 4 + Length(AText));
+    FillChar(LPacket[0], 4, $FF);
+    Move(AText[1], LPacket[4], Length(AText));
+    LProbe.Send(LServerAddress, LPacket);
+    FServer.Parts.Loop.RunFrame;
+    Assert.IsTrue(LProbe.Receive(LFrom, LData), 'nessuna risposta a ' + string(AText));
+    Result := string(Copy(AnsiString(PAnsiChar(@LData[4])), 1, Length(LData) - 4));
+  end;
+
+var
+  LAnswer: string;
+begin
+  FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '-noclient', '-listen', '+set', 'g_gametype', '0',
+    '+set', 'sv_hostname', 'prova', '+map', 'oa_dm1'], FServerOutput, 1);
+  FServer.Parts.Loop.RunFrame;
+  LProbe := FNetwork.Open(9, 0);
+  LServerAddress := TNetDatagramAddress.Create(10, 0, 0, 1, 27960);
+  LAnswer := Ask('getinfo xyz');
+  Assert.StartsWith('infoResponse'#10, LAnswer);
+  Assert.Contains(LAnswer, '\mapname\oa_dm1');
+  Assert.Contains(LAnswer, '\hostname\prova');
+  Assert.Contains(LAnswer, '\challenge\xyz');
+  Assert.Contains(LAnswer, '\clients\0');
+  LAnswer := Ask('getstatus abc');
+  Assert.StartsWith('statusResponse'#10, LAnswer);
+  Assert.Contains(LAnswer, '\challenge\abc');
+end;
+
+procedure TTestQ3NetPlay.DisconnectDovrebbeLiberareIlPostoSulServer;
+begin
+  CreateBoth;
+  StepUntilPlaying;
+  FClient.Parts.Console.Buffer.AddText('disconnect'#10);
+  Step(5);
+  Assert.IsFalse(FClient.Parts.Remote.IsActive);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] < TQ3ServerClientPhase.Connected, FServerOutput.ToString);
+end;
+
+procedure TTestQ3NetPlay.IlCongedoDelServerDovrebbeFarTornareIlClient;
+begin
+  CreateBoth;
+  StepUntilPlaying;
+  FServer.Parts.ServerNetwork.Farewell;
+  FClient.Parts.Loop.RunFrame;
+  FClient.Parts.Loop.RunFrame;
+  Assert.IsFalse(FClient.Parts.Remote.IsActive);
+  Assert.Contains(FClientOutput.ToString, 'Server disconnected');
+end;
+
+procedure TTestQ3NetPlay.SenzaListenNonSiDovrebbeAprireNessunSocket;
+var
+  LFrame: Integer;
+begin
+  FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '+map', 'oa_dm1'], FServerOutput, 1);
+  for LFrame := 1 to 20 do
+    FServer.Parts.Loop.RunFrame;
+  Assert.AreEqual<Integer>(0, FNetwork.Opened);
+end;
+
+end.

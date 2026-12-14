@@ -49,6 +49,8 @@ type
     Cgame: Boolean;
     /// <summary>-glwindow: cgame is drawn with OpenGL in a window (never without this option)</summary>
     GlWindow: Boolean;
+    /// <summary>-listen: the server is reached over UDP too (never without this option)</summary>
+    Listen: Boolean;
     /// <summary>-help: print the usage and stop</summary>
     Help: Boolean;
   end;

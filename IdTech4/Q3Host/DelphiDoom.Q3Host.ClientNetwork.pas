@@ -15,6 +15,7 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Q3Host.ClientNetwork;
+{$I DelphiDoom.Q3Host.inc}
 
 interface
 
@@ -59,6 +60,7 @@ type
     FPrints: TArray<AnsiString>;
     procedure OutOfBand(const AText: AnsiString);
     procedure OutOfBandData(const AText: AnsiString);
+    procedure SendConnect;
     procedure ConnectionlessPacket(AMessage: TQ3Message);
     procedure SequencedPacket(AMessage: TQ3Message);
     function ServerIdOfSystemInfo: Integer;
@@ -73,18 +75,28 @@ type
     ///   The first getchallenge goes at once
     /// </summary>
     procedure Connect(const AUserinfo: AnsiString; AProtocol, AQPort: Integer);
+    /// <summary>
+    ///   CL_CheckForResend once the time to wait has passed: getchallenge or connect again, according to how far
+    ///   the connection is; nothing once connected
+    /// </summary>
+    procedure Resend;
     /// <summary>CL_PacketEvent for every datagram that is waiting; how many there were</summary>
     function Poll: Integer;
     /// <summary>CL_WritePacket and CL_Netchan_Transmit: one packet of commands to the server</summary>
     procedure SendPacket;
     /// <summary>The "print" and "disconnect" texts the server sent out of band</summary>
     function Prints: TArray<AnsiString>;
+    /// <summary>How far the connection is</summary>
     property Connection: TQ3ClientConnection read FConnection;
     /// <summary>clc.serverMessageSequence: the number of the last message that arrived</summary>
     property ServerMessageSequence: Integer read FServerMessageSequence;
+    /// <summary>The channel to the server</summary>
     property Netchan: TQ3Netchan read FNetchan;
+    /// <summary>The challenge the server gave</summary>
     property Challenge: Integer read FChallenge;
+    /// <summary>cl_packetdup: how many old commands a packet repeats</summary>
     property PacketDup: Integer read FPacketDup write FPacketDup;
+    /// <summary>cl_nodelta: ask for full snapshots</summary>
     property NoDelta: Boolean read FNoDelta write FNoDelta;
   end;
 
@@ -200,6 +212,26 @@ begin
   OutOfBand('getchallenge');
 end;
 
+// CL_CheckForResend: connect "userinfo"
+procedure TQ3ClientNetwork.SendConnect;
+var
+  LInfo: AnsiString;
+begin
+  LInfo := FUserinfo;
+  TQ3InfoString.SetValueForKey(LInfo, 'protocol', AnsiString(IntToStr(FProtocol)));
+  TQ3InfoString.SetValueForKey(LInfo, 'qport', AnsiString(IntToStr(FQPort)));
+  TQ3InfoString.SetValueForKey(LInfo, 'challenge', AnsiString(IntToStr(FChallenge)));
+  OutOfBandData('connect "' + LInfo + '"');
+end;
+
+procedure TQ3ClientNetwork.Resend;
+begin
+  if FConnection = TQ3ClientConnection.Connecting then
+    OutOfBand('getchallenge')
+  else if FConnection = TQ3ClientConnection.Challenging then
+    SendConnect;
+end;
+
 function TQ3ClientNetwork.ServerIdOfSystemInfo: Integer;
 begin
   // CL_SystemInfoChanged: cl.serverId = atoi( Info_ValueForKey( systemInfo, "sv_serverid" ) )
@@ -214,7 +246,7 @@ end;
 // CL_ConnectionlessPacket
 procedure TQ3ClientNetwork.ConnectionlessPacket(AMessage: TQ3Message);
 var
-  LText, LCommand, LInfo: AnsiString;
+  LText, LCommand: AnsiString;
 begin
   AMessage.BeginReadingOOB;
   // skip the -1
@@ -228,12 +260,7 @@ begin
     begin
       FChallenge := CAtoi(FArguments.Argv(1));
       FConnection := TQ3ClientConnection.Challenging;
-      // CL_CheckForResend: connect "userinfo"
-      LInfo := FUserinfo;
-      TQ3InfoString.SetValueForKey(LInfo, 'protocol', AnsiString(IntToStr(FProtocol)));
-      TQ3InfoString.SetValueForKey(LInfo, 'qport', AnsiString(IntToStr(FQPort)));
-      TQ3InfoString.SetValueForKey(LInfo, 'challenge', AnsiString(IntToStr(FChallenge)));
-      OutOfBandData('connect "' + LInfo + '"');
+      SendConnect;
     end;
   end
   else if SameText(string(LCommand), 'connectResponse') then

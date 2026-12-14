@@ -20,7 +20,8 @@ uses
   DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf,
   DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
-  DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf;
+  DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Net.Datagram.Intf,
+  DelphiDoom.Quake3.Remote.Session;
 
 type
   /// <summary>
@@ -38,6 +39,12 @@ type
     Wire: TNetLoopbackPair;
     ServerNetwork: TQ3ServerNetwork;
     ServerNetworkIntf: IQ3ServerOutput;
+    /// <summary>The network of the machine; nil: the program cannot open sockets</summary>
+    Udp: INetUdp;
+    /// <summary>With -listen: the socket of the server</summary>
+    ListenSocket: INetDatagramSocket;
+    /// <summary>With a client and a network: "connect" to a server elsewhere</summary>
+    Remote: TQ3RemoteSession;
     Dummy: TQ3DummyClient;
     /// <summary>
     ///   With -cgame: the console of the client, its cgame, who drives it and its renderer. CgameRendererIntf is the
@@ -158,6 +165,8 @@ begin
   Parts.Screen := nil;
   // the tables of the renderer read the files: they go before the file system
   Parts.RenderSystem := nil;
+  // it speaks through the client
+  Parts.Remote.Free;
   // the builder of the client's commands (and the mouse it reads) goes with it; it does not touch the window
   Parts.Dummy.Free;
   Parts.Input := nil;
@@ -178,6 +187,8 @@ begin
   Parts.ServerNetworkIntf := nil;
   Parts.ServerNetwork := nil;
   Parts.Wire.Free;
+  Parts.ListenSocket := nil;
+  Parts.Udp := nil;
   Parts.Loop.Free;
   Parts.Commands.Free;
   Parts.Server.Free;
@@ -266,6 +277,11 @@ begin
   LStart := Parts.Clock.Milliseconds;
   try
     LFrames := Parts.Loop.Run;
+    // CL_Disconnect and SV_Shutdown: the other ends of the network are told
+    if Assigned(Parts.Remote) then
+      Parts.Remote.Quit;
+    if Assigned(Parts.ServerNetwork) then
+      Parts.ServerNetwork.Farewell;
     // CL_Shutdown
     if Assigned(Parts.ClientGame) then
       Parts.ClientGame.Stop;
