@@ -241,7 +241,7 @@ begin
       begin
         glTexCoord2f(gld_texcoords[LIndex].u * LTextureScale, gld_texcoords[LIndex].v * LTextureScale);
         glVertex3f(gld_vertexes[LIndex].x,
-          gld_FloorHeight(LSector, gld_vertexes[LIndex].x, gld_vertexes[LIndex].z) - LFloorZ,
+          TGlSlopeRoutines.gld_FloorHeight(LSector, gld_vertexes[LIndex].x, gld_vertexes[LIndex].z) - LFloorZ,
           gld_vertexes[LIndex].z)
       end;
       glEnd;
@@ -258,7 +258,7 @@ begin
       begin
         glTexCoord2f(gld_texcoords[LIndex].u * LTextureScale, gld_texcoords[LIndex].v * LTextureScale);
         glVertex3f(gld_vertexes[LIndex].x,
-          gld_CeilingHeight(LSector, gld_vertexes[LIndex].x, gld_vertexes[LIndex].z) - LFloorZ,
+          TGlSlopeRoutines.gld_CeilingHeight(LSector, gld_vertexes[LIndex].x, gld_vertexes[LIndex].z) - LFloorZ,
           gld_vertexes[LIndex].z)
       end;
       glEnd;

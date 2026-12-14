@@ -435,8 +435,8 @@ begin
 
       FPointCount := 0;
 
-      LFloorHeight := gld_FloorHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
-      LCeilingHeight := gld_CeilingHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
+      LFloorHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
+      LCeilingHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
 
       if LCeilingHeight - LFloorHeight > GLEPSILON then
       begin
@@ -449,8 +449,8 @@ begin
       AddPosition(LSeg.x1, LFloorHeight, LSeg.z1);
       Inc(FPointCount);
 
-      LFloorHeight := gld_FloorHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
-      LCeilingHeight := gld_CeilingHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
+      LFloorHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
+      LCeilingHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
 
       if LCeilingHeight - LFloorHeight > GLEPSILON then
       begin
@@ -473,8 +473,8 @@ begin
 
       FPointCount := 0;
 
-      LFloorHeight := gld_FloorHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
-      LCeilingHeight := gld_FloorHeight(LSeg.backsector, LSeg.x1, LSeg.z1);
+      LFloorHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
+      LCeilingHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.backsector, LSeg.x1, LSeg.z1);
 
       if LCeilingHeight - LFloorHeight > GLEPSILON then
       begin
@@ -487,8 +487,8 @@ begin
       AddPosition(LSeg.x1, LFloorHeight, LSeg.z1);
       Inc(FPointCount);
 
-      LFloorHeight := gld_FloorHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
-      LCeilingHeight := gld_FloorHeight(LSeg.backsector, LSeg.x2, LSeg.z2);
+      LFloorHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
+      LCeilingHeight := TGlSlopeRoutines.gld_FloorHeight(LSeg.backsector, LSeg.x2, LSeg.z2);
 
       if LCeilingHeight - LFloorHeight > GLEPSILON then
       begin
@@ -511,16 +511,16 @@ begin
 
       WhiteFogFirst(AWall); // JVAL: Mars fog sectors
       glBegin(GL_TRIANGLE_STRIP);
-        LFloorHeight := gld_CeilingHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
-        LCeilingHeight := gld_CeilingHeight(LSeg.backsector, LSeg.x1, LSeg.z1);
+        LFloorHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.frontsector, LSeg.x1, LSeg.z1);
+        LCeilingHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.backsector, LSeg.x1, LSeg.z1);
 
         glTexCoord2f(AWall.ul, AWall.vt + (AWall.ytop - LCeilingHeight) / LTextureHeight);
         glVertex3f(LSeg.x1, LCeilingHeight, LSeg.z1);
         glTexCoord2f(AWall.ul, AWall.vt + (AWall.ytop - LFloorHeight) / LTextureHeight);
         glVertex3f(LSeg.x1, LFloorHeight, LSeg.z1);
 
-        LFloorHeight := gld_CeilingHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
-        LCeilingHeight := gld_CeilingHeight(LSeg.backsector, LSeg.x2, LSeg.z2);
+        LFloorHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.frontsector, LSeg.x2, LSeg.z2);
+        LCeilingHeight := TGlSlopeRoutines.gld_CeilingHeight(LSeg.backsector, LSeg.x2, LSeg.z2);
 
         glTexCoord2f(AWall.ur, AWall.vt + (AWall.ytop - LCeilingHeight) / LTextureHeight);
         glVertex3f(LSeg.x2, LCeilingHeight, LSeg.z2);
