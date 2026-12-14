@@ -262,7 +262,7 @@ Dove le firme delle routine solo-implementazione usano tipi che non sono nelle `
 ## Misura del 2026-12-14: A8 e le luci morbide di A9 annullati
 
 Con `-timedemo` su Doom (coppie, eseguibile di `8b2076c32` contro `master`): con tutte le conversioni +7,8% a 32 bit e +9,2% a 8 bit; annullati `4f0d16d5e` (`ASM_CalcFactor` in `r_softlights`) e `048f107cc` (`m_fixed` in Pascal) si torna a **+0,0%** in entrambi. La conversione a classi non ha costo misurabile; `r_mmx` e `p_local` in Pascal restano. **A8 e la parte di A9 sulle luci morbide restano aperte**: il Pascal attuale e' troppo lento. Heretic, Hexen e Strife non sono misurati: l'eseguibile di riferimento non completa la demo.
-### Ricerca di una forma Pascal alla pari (2026-12-14): nessuna, motore invariato
+### Ricerca di una forma Pascal alla pari (2026-12-14): nessuna; applicata la migliore ai prodotti, da misurare
 
 Programma di misura a console fuori dal repository (dcc32 35.0, `{$O+,Q-,R-}`, i7-11800H, varianti alternate 400 volte, minimo; due giri di operandi). Parita' al bit con l'`asm` di `FixedMul`, `MulDiv8/16/256`, `Mul88`, `Mul8`, `IntMul`, `IntegerMul`, `IntegerOfMul` e `FixedInt` provata su 576 coppie limite e 40 milioni di coppie casuali (0 differenze).
 
@@ -300,7 +300,9 @@ L'ultima e' esatta solo per dividendo e divisore positivi (`q := PInteger` di `a
 
 **Dominio di `ASM_CalcFactor`**: le due `div` a 32 bit sono alla pari solo con il dividendo sotto 2^16, e il motore va oltre. Il dividendo e' `|depth - scale|` e `depth` e' una scala 16.16 (`r_zbuffer`: `FRACUNIT / dc_iscale * FRACUNIT`; `DEPTHBUFFER_NEAR` = `$3FFF * FRACUNIT`): 2^16 e' la scala 1,0, e il limite (`dbdmin`, `dbdmax` = differenze di `projectiony / tz`) la supera per le luci vicine. Quanto spesso in una partita non e' misurato.
 
-**Esito**: nessuna variante e' alla pari dell'`asm` su tutto il dominio, quindi `m_fixed` e `ASM_CalcFactor` restano come sono; A8 e le luci di A9 restano aperte. Non provato sul gioco: la forma a 3 `imul` costa da un quinto a un terzo del sovraccarico di `__llmul` nei cicli misurati e potrebbe stare sotto il 5% su `-timedemo`, ma ingrandisce i cicli dei circa 700 punti che chiamano `FixedMul`; provarla richiede di decidere che basta il limite del 5% invece della parita'. `FixedInt` (`SmallInt(LongWord(x) shr 16)`, `inline`) e' esatta ma non e' stata misurata da sola.
+**Esito della ricerca**: nessuna variante e' alla pari dell'`asm` su tutto il dominio (vedi sotto per cio' che e' stato applicato dopo); `ASM_CalcFactor` resta com'e', A8 e le luci di A9 restano aperte. Non provato sul gioco: la forma a 3 `imul` costa da un quinto a un terzo del sovraccarico di `__llmul` nei cicli misurati e potrebbe stare sotto il 5% su `-timedemo`, ma ingrandisce i cicli dei circa 700 punti che chiamano `FixedMul`; provarla richiede di decidere che basta il limite del 5% invece della parita'. `FixedInt` (`SmallInt(LongWord(x) shr 16)`, `inline`) e' esatta ma non e' stata misurata da sola.
+
+**Applicata la forma a 3 `imul` (2026-12-14, da misurare sul gioco)**: la soglia del progetto e' il 5% su `-timedemo`, non la parita' sul singolo calcolo. A Win32 `FixedMul`, `FixedMulShl3/4/5/8/10/14`, `FixedMul88`, `FixedMul8`, `FixedIntMul`, `IntFixedMul` e `FixedInt_FixedMul` sono Pascal `inline` in `m_fixed` (Win64 invariato); restano in `asm` `FixedMulDiv8/16/256` (servono 4 `imul`, non misurati), `FixedInt`, le divisioni e `ASM_CalcFactor`. Nei quattro giochi software non resta nessuna `call` a `FixedMul`. Commit a se': se la misura supera il 5% si annulla da solo. Parita': `Tests\DelphiDoom.Tests.AsmParity` (unit `EngineFixed`, stesse impronte di `asm.golden.txt`; compilata, **non eseguita**) e un programma di verifica fuori dal repository con la `m_fixed` del motore (0 differenze su 576 coppie limite e 40 milioni casuali, chiamante con `{$Q+}{$R+}`).
 
 ## 9. Esito di F09 (`d_delphi`)
 
