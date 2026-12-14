@@ -20,7 +20,7 @@ interface
 
 uses
   DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Input.Intf,
-  DelphiDoom.Quake3.Console.Intf;
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Menu.Intf;
 
 type
   /// <summary>
@@ -37,6 +37,7 @@ type
     FChat: IQ3ChatState;
     FSettings: IQ3MoveSettings;
     FCentering: IQ3ViewCentering;
+    FMenu: IQ3MenuState;
     // the settings of the command being made
     FMove: TQ3MoveSettings;
     FPreviousX: Integer;
@@ -59,11 +60,12 @@ type
     ///   AKeys says whether any key is down, AButtons what the bindings pressed; AMouse may be nil (no mouse);
     ///   AConsole is the console of the window and AChat its chat line (nil: there is none); both make the player
     ///   "talking", only the console stops the mouse. ASettings are the cvars (nil: the values they are born with)
-    ///   and ACentering the "centerview" command (nil: none). EArgumentNilException if AKeys or AButtons is nil
+    ///   and ACentering the "centerview" command (nil: none). A menu (AMenu) makes the player "talking" too.
+    ///   EArgumentNilException if AKeys or AButtons is nil
     /// </summary>
     constructor Create(const AKeys: IQ3KeyInput; const AButtons: IQ3ButtonState; const AMouse: IQ3MouseLook;
       const AConsole: IQ3ConsoleState = nil; const AChat: IQ3ChatState = nil; const ASettings: IQ3MoveSettings = nil;
-      const ACentering: IQ3ViewCentering = nil);
+      const ACentering: IQ3ViewCentering = nil; const AMenu: IQ3MenuState = nil);
     /// <summary>The view angles start from 0 again with every gamestate (CL_ClearState)</summary>
     function CreateCommand(const AContext: TQ3CommandContext): TQ3HostUserCmd;
   end;
@@ -89,7 +91,7 @@ const
 
 constructor TQ3UserCmdBuilder.Create(const AKeys: IQ3KeyInput; const AButtons: IQ3ButtonState;
   const AMouse: IQ3MouseLook; const AConsole: IQ3ConsoleState; const AChat: IQ3ChatState;
-  const ASettings: IQ3MoveSettings; const ACentering: IQ3ViewCentering);
+  const ASettings: IQ3MoveSettings; const ACentering: IQ3ViewCentering; const AMenu: IQ3MenuState);
 begin
   inherited Create;
   if not Assigned(AKeys) then
@@ -103,12 +105,13 @@ begin
   FChat := AChat;
   FSettings := ASettings;
   FCentering := ACentering;
+  FMenu := AMenu;
 end;
 
-// cls.keyCatchers of the window: the console or the chat line
+// cls.keyCatchers of the window: the console, the chat line or a menu
 function TQ3UserCmdBuilder.IsTalking: Boolean;
 begin
-  Result := IsConsoleOpen or (Assigned(FChat) and FChat.IsActive);
+  Result := IsConsoleOpen or (Assigned(FChat) and FChat.IsActive) or (Assigned(FMenu) and FMenu.IsActive);
 end;
 
 function TQ3UserCmdBuilder.IsConsoleOpen: Boolean;

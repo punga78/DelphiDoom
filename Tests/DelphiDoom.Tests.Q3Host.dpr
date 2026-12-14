@@ -149,7 +149,8 @@ uses
   DelphiDoom.Tests.Q3Host.NetworkLoop in 'Source\DelphiDoom.Tests.Q3Host.NetworkLoop.pas',
   DelphiDoom.Tests.Q3Host.NetCrypt in 'Source\DelphiDoom.Tests.Q3Host.NetCrypt.pas',
   DelphiDoom.Tests.Q3Host.ClientMessageSink in 'Source\DelphiDoom.Tests.Q3Host.ClientMessageSink.pas',
-  DelphiDoom.Tests.Q3Host.ClientGame in 'Source\DelphiDoom.Tests.Q3Host.ClientGame.pas';
+  DelphiDoom.Tests.Q3Host.ClientGame in 'Source\DelphiDoom.Tests.Q3Host.ClientGame.pas',
+  DelphiDoom.Tests.Q3Host.ClientUi in 'Source\DelphiDoom.Tests.Q3Host.ClientUi.pas';
 
 var
   Runner: ITestRunner;

@@ -25,7 +25,7 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 | `-frames <n>` | si ferma dopo n frame del ciclo principale (senza: fino a `quit`) |
 | `-noclient` | niente client nel processo: girano solo il server e i bot |
 | `-cgame` | il client del processo fa girare `cgame.qvm` (`CG_INIT` sul gamestate, un `CG_DRAW_ACTIVE_FRAME` per snapshot) col renderer senza OpenGL di `Q3Render` (shader, immagini, modelli e mondo caricati davvero, fronte e backend a ogni frame, le chiamate GL solo contate) e senza suono; il riepilogo aggiunge frame, scene e `DrawStretchPic`, e una seconda riga dice cosa ha caricato il renderer (immagini, modelli, shader e quanti difettosi, superfici del mondo) e cosa ha disegnato (frame, drawSurf, batch, chiamate GL, totali). Non va con `-noclient` |
-| `-glwindow` | solo con `-cgame`: cgame e' disegnato con OpenGL in una finestra di 640x480 (mai senza questa opzione). Chiudere la finestra termina il programma con il codice 0; se la finestra o il contesto non si creano scrive `Fatal: <ragione>` ed esce con 3. Con le texture (`R_CreateImage` di `Q3Render`), creata ognuna al primo disegno. Il giocatore si muove con la tastiera e il mouse (vedi "Comandi della finestra"); Esc esce con il codice 0. Si sentono gli effetti sonori di `cgame` (vedi "Suono"); `+set s_initsound 0` li spegne |
+| `-glwindow` | solo con `-cgame`: cgame e' disegnato con OpenGL in una finestra di 640x480 (mai senza questa opzione). Chiudere la finestra termina il programma con il codice 0; se la finestra o il contesto non si creano scrive `Fatal: <ragione>` ed esce con 3. Con le texture (`R_CreateImage` di `Q3Render`), creata ognuna al primo disegno. Il giocatore si muove con la tastiera e il mouse (vedi "Comandi della finestra"); Esc in partita apre il menu di gioco di `ui.qvm` (vedi "Il menu di gioco"). Si sentono gli effetti sonori di `cgame` (vedi "Suono"); `+set s_initsound 0` li spegne |
 | `-help` | l'uso |
 
 **Codice di uscita**: 0 ok (i frame sono finiti o `quit` ha girato), 1 `Com_Error` di un modulo (il gioco o la botlib), 2 chiamata di sistema che l'host non serve, 3 altro (nessuna mappa, cartella assente, errore della macchina virtuale), 4 riga di comando sbagliata. Alla fine, se un server girava, scrive una riga di riepilogo: frame, millisecondi, mappa, giocatori e bot, stato del client e snapshot arrivati.
@@ -49,7 +49,8 @@ Solo con `-glwindow`. I tasti passano dai **bind** (vedi "Bind e file di configu
 | Invio | usa l'oggetto tenuto |
 | tasto sotto Esc (`\` sulla tastiera italiana, `` ` `` su quella US) | apre e chiude la console |
 | T | chat a tutti (`messagemode`, dal `default.cfg` del gioco; vedi "La chat") |
-| Esc | chiude la chat, poi la console; a console chiusa esce |
+| Esc | chiude la chat, poi la console; in partita apre e chiude il menu di gioco; fuori partita (caricamento) esce |
+| `/quit`, X della finestra, Alt+F4 | escono con il codice 0 |
 
 La finestra attiva tiene il cursore (nascosto, chiuso nell'immagine); Alt+Tab lo libera. Si legge un comando per frame del server (`sv_fps`, 20 al secondo).
 
@@ -89,6 +90,14 @@ A chat aperta (`KEYCATCH_MESSAGE`, che `cgame` legge con `trap_Key_GetCatcher`) 
 
 `messagemode3` apre `say:` verso il giocatore che si ha (o si e' avuto nell'ultimo secondo) nel mirino (`CG_CROSSHAIR_PLAYER`), `messagemode4` verso chi ha colpito per ultimo (`CG_LAST_ATTACKER`): **Invio** manda `tell N "testo"` con il numero di client chiesto a `cgame` quando la riga si apre. Non hanno tasti nel `default.cfg` (`bind y messagemode3`, `bind u messagemode4`). Senza un numero tra 0 e 63 il comando non apre e non chiude nulla, ma, come nel C, una riga gia' aperta perde il destinatario di `tell` (va a tutti, o alla squadra se era `say_team:`). Differenza dal C: senza `cgame` non fanno nulla (il C chiama una macchina che non c'e').
 
+### Il menu di gioco
+
+L'host di `ui.qvm` e' `TQ3ClientUi` (`IdTech4\Q3Host`: `CL_InitUI`, `CL_ShutdownUI`, `UI_GameCommand`); solo con `-glwindow`. Parte col primo gamestate, prima di `cgame` (e riparte a ogni mappa). **Esc** in partita fa `UI_SET_ACTIVE_MENU(UIMENU_INGAME)`; col menu aperto (`KEYCATCH_UI`) i tasti, i caratteri (`K_CHAR_FLAG`), la rotella e il moto del mouse vanno a `UI_KEY_EVENT` e `UI_MOUSE_EVENT` (`TQ3MenuInput`), i rilasci sia al menu sia ai bind; il menu si disegna con `UI_REFRESH` dopo `cgame` (che non si disegna sotto un menu a schermo intero) e prima della console. `cl_paused 1` messo dal menu **ferma il gioco** (`SV_CheckPaused`: il solo giocatore e' quello del processo); il fotogramma si ridisegna a ogni giro (20 al secondo).
+
+**Come si esce**: la voce di uscita del menu (`quit`), `/quit` in console, la X della finestra o Alt+F4. Anche `disconnect` ("Leave arena") esce, perche' non c'e' un menu principale a cui tornare. Esc esce solo fuori partita, durante il caricamento.
+
+Differenze dal C: client e server hanno due console, quindi il menu vede `sv_running` 0 e tiene grigie le voci per aggiungere e togliere bot e riavviare l'arena; il menu principale (`UIMENU_MAIN`), la schermata di connessione (`UI_DRAW_CONNECT_SCREEN`), la lista dei server e la cd key non sono provati; chiudendo il menu i tasti tenuti non vengono rilasciati (`trap_Key_ClearStates` nel C manda il rilascio: qui un W tenuto continua a camminare finche' non lo si lascia); le combinazioni con Ctrl non danno il carattere di controllo (Ctrl+A, Ctrl+E nei campi); il conteggio `cgame N frames` del riepilogo comprende i ridisegni a menu aperto; gli eventi della finestra vanno a `ui` dopo la procedura della finestra, una volta per giro.
+
 ### La console
 
 Come `Console_Key` e i `Field_*` di `cl_keys.c`: il tasto si riconosce dallo **scan code** (0x29, quello di `win_wndproc.c`), non dal carattere, quindi vale su ogni tastiera. Aprire o chiudere svuota la riga. Si scrive con Backspace, Canc, frecce, Home e Fine (solo inserimento, 255 caratteri). **Invio** stampa `]<riga>` e la esegue: con `\` o `/` davanti e' un comando della console del client (quelli di `cgame`, poi il server: `/kill`, `/say ciao`, `/team s`); senza, in partita e' **chat** (`cmd say <riga>`), fuori partita un comando. La console resta aperta. A console aperta tasti, tasti del mouse e rotella non arrivano al gioco (i rilasci si'), il mouse non muove e il comando utente porta `BUTTON_TALK`.
@@ -107,7 +116,7 @@ Si disegna la meta' alta con sfondo (`console`), linea rossa, le ultime righe st
 
 **Testo stampato** (`CL_ConsolePrint`, `Con_DrawSolidConsole`, `Con_DrawNotify` di `cl_console.c`): tutto quello che va sul terminale entra anche in un anello di 420 righe di 78 caratteri (a capo tra le parole, codici `^0`..`^7` come colore della cella, byte da 128 in su sempre bianchi come nel C con `char` col segno). A console chiusa le ultime 4 righe (l'ultima e' di solito quella vuota dopo l'a capo) si vedono in alto per `con_notifytime` secondi (3; cvar della console del client). Le righe in alto si azzerano quando `cgame` parte (`CL_InitCGame`) e quando la console si apre o si chiude. Chat, morti e risposte del server le stampa `cgame` con `CG_PRINT` e non le disegna altrove (la chat di squadra va anche nel riquadro di `cgame` solo con `cg_teamChatHeight` diverso da 0, come nel C; non verificato sul `cgame` di OpenArena, di cui non c'e' il sorgente). Con la finestra l'eco `broadcast:` del server e' spento (nel C c'e' solo sul dedicato): quei messaggi compaiono una volta, da `cgame`, anche sul terminale.
 
-Differenze dal C: `exec` scritto nella console della finestra gira nella console del **client**: i `set` di un file cambiano le variabili del client e non quelle del server (`g_gametype`, `sv_maxclients`), e `map` o `kick` vanno al server come comandi del giocatore, che li rifiuta (per il server si usa `+exec` sulla riga di comando; nel C la console e' una). Tab e l'elenco delle corrispondenze vedono solo i comandi e le variabili della console del client (compresi quelli di `cgame`): client e server hanno due console, mentre nel C l'elenco e' uno e completa anche `map`, `status` e le `sv_*` del server dello stesso processo; `clear` c'e' solo con `-glwindow`; Esc chiude la console (nel 1.32 apre il menu); il carattere del tasto della console non entra mai nella riga; il cursore del mouse resta catturato (Alt+Tab lo libera); `cgame` non vede `KEYCATCH_CONSOLE`; il conteggio `stretch pics` del riepilogo comprende i caratteri della console. La console e le notifiche si disegnano solo quando `cgame` disegna uno snapshot nuovo: durante il caricamento, o se gli snapshot si fermano, non si vedono e non si aggiornano.
+Differenze dal C: `exec` scritto nella console della finestra gira nella console del **client**: i `set` di un file cambiano le variabili del client e non quelle del server (`g_gametype`, `sv_maxclients`), e `map` o `kick` vanno al server come comandi del giocatore, che li rifiuta (per il server si usa `+exec` sulla riga di comando; nel C la console e' una). Tab e l'elenco delle corrispondenze vedono solo i comandi e le variabili della console del client (compresi quelli di `cgame`): client e server hanno due console, mentre nel C l'elenco e' uno e completa anche `map`, `status` e le `sv_*` del server dello stesso processo; `clear` c'e' solo con `-glwindow`; Esc chiude la console (nel 1.32 apre il menu sopra la console); il carattere del tasto della console non entra mai nella riga; il cursore del mouse resta catturato (Alt+Tab lo libera); `cgame` non vede `KEYCATCH_CONSOLE`; il conteggio `stretch pics` del riepilogo comprende i caratteri della console. La console e le notifiche si disegnano solo quando si disegna un fotogramma (uno snapshot nuovo di `cgame`, o ogni giro con un menu aperto): durante il caricamento, o se gli snapshot si fermano, non si vedono e non si aggiornano.
 
 ## Suono
 
@@ -179,15 +188,19 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 | `FS_ReadFile` dei suoni | `TQ3PakSoundFiles` |
 | `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame` (`IdTech4\Q3Host`), `TQ3ClientGameDriver` |
 | `SCR_UpdateScreen`: `RE_BeginFrame`, `RE_EndFrame` | `TQ3ClientGameDriver` con `IQ3RenderFrames` (`IdTech4\Q3Render`) |
+| `CL_InitUI`, `CL_ShutdownUI`, `UI_GameCommand` | `TQ3ClientUi` (`IdTech4\Q3Host`) |
+| `CL_KeyEvent`, `CL_CharEvent`, `CL_MouseEvent` verso `ui` | `TQ3MenuInput` |
+| `GetClientState` (`cl_ui.c`) | `TQ3MenuConnection` |
+| `SV_CheckPaused` | `TQuake3Factory.IsPaused` |
 | `SV_SendServerCommand` (eco del dedicato) | `TQ3Server.SendServerCommand` con `TQ3ServerSettings.EchoBroadcast` |
 
 ## Differenze dal C e cose non fatte
 
 - **Luminosita'**: il C riscrive in `r_gamma` e `r_intensity` i valori limitati (0.5..3, almeno 1); qui il limite agisce solo sui texel e la cvar resta come e' stata scritta (`r_intensity` e' `CVAR_LATCH` nel C, qui si legge comunque solo all'avvio).
 - **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
-- **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc a console chiusa esce invece di aprire il menu.
+- **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); fuori partita Esc esce (il C torna al menu principale).
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
-- **Niente `dedicated 0`, menu, `connect`, `disconnect`, `rcon`, `kick`, `devmap`**, i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
+- **Niente `dedicated 0`, menu principale, `connect`, `disconnect` (nella finestra esce), `rcon`, `kick`, `devmap`**, i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
 - `Sys_Sleep(1)` a ogni giro che non e' ancora un frame: il C del 1.32 gira a vuoto.
 - I campi di `TQ3DedicatedParts` sono pubblici perche' la factory li riempie uno a uno e, se qualcosa fallisce, l'oggetto libera solo quelli fatti.

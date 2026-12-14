@@ -50,6 +50,8 @@ type
     [Test]
     procedure EscDovrebbeFermareIlCiclo;
     [Test]
+    procedure QuitEDisconnectDellaFinestraDovrebberoFermareIlCiclo;
+    [Test]
     procedure UnTastoNumericoDovrebbeEssereEseguitoNellaConsoleDelClient;
     [Test]
     procedure ConLaConsoleApertaITastiNonDovrebberoArrivareAlGiocatore;
@@ -212,6 +214,18 @@ begin
   LEvent.VirtualKey := VK_ESCAPE;
   FEvents.Post(LEvent);
   Assert.AreEqual<Integer>(1, FServer.Parts.Loop.Run);
+end;
+
+// the console of the window and the menus: "quit" and "Leave arena"
+procedure TTestQ3GlWindow.QuitEDisconnectDellaFinestraDovrebberoFermareIlCiclo;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
+  FServer.Parts.ClientConsole.Commands.ExecuteString('quit');
+  Assert.IsTrue(FServer.Parts.Loop.IsQuitRequested);
+  FreeAndNil(FServer);
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
+  FServer.Parts.ClientConsole.Commands.ExecuteString('disconnect');
+  Assert.IsTrue(FServer.Parts.Loop.IsQuitRequested);
 end;
 
 // no map: the client is not connected, so the line that nobody takes is said to be unknown

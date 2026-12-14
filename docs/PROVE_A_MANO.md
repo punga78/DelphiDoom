@@ -395,13 +395,13 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - il mouse gira la vista (a destra gira a destra, in avanti guarda in alto), senza scatti all'indietro e senza deriva a mouse fermo; frecce sinistra/destra girano, PagSu/PagGiu inclinano; Alt trasforma il mouse in movimento laterale e avanti;
   - Ctrl e il tasto sinistro sparano (anche un tocco brevissimo); dopo la morte lo sparo fa rinascere;
   - il cursore e' nascosto e non esce dalla finestra; Alt+Tab lo libera, al ritorno la vista non fa un salto e nessun tasto resta "premuto"; Alt da solo non apre il menu della finestra;
-  - **Esc** esce subito (uscita 0, riepilogo stampato); anche Alt+F4. Dopo l'uscita il cursore si muove liberamente in tutto lo schermo.
+  - **Esc** in partita apre il menu di gioco (vedi 'Menu di gioco'); **Alt+F4**, la X della finestra e `/quit` in console escono (uscita 0, riepilogo stampato). Dopo l'uscita il cursore si muove liberamente in tutto lo schermo.
 - **Annotare** per i comandi: il ritardo percepito (un comando per frame del server, 20 al secondo: lo scatto della vista a 20 Hz e' atteso), la sensibilita' troppo alta o bassa, il risultato con scala DPI diversa da 100% (cursore che esce, vista che deriva).
 - [ ] **Musica** (stessa esecuzione, **mai ascoltata**): nella console della finestra (tasto sotto Esc):
   - `/music music/OA01` parte il brano (il `.ogg` si trova anche senza estensione; il caricamento puo' fermare il gioco per un momento; atteso l'avviso `is not 22k stereo` se il file non e' a 22050 Hz stereo); suona alla velocita' e all'altezza giuste, senza scatti, ripetizioni di un frammento o fruscii, insieme agli effetti, e una volta sola;
   - `/music music/OA02 music/OA06`: alla fine di `OA02` parte `OA06` e poi si ripete; annotare la durata della pausa al passaggio;
   - `/set s_musicvolume 0` la spegne dopo circa un secondo (quello che era gia' nell'anello, 0,75 s, si sente ancora, come nel C), `0.25` la riporta con lo stesso ritardo, `1` e' piu' forte e non distorce; `s_volume` non la cambia; il valore resta in `q3config.cfg`;
-  - uscendo (Esc) la musica si ferma subito;
+  - uscendo (`/quit`) la musica si ferma subito;
   - **se fallisce**: `WARNING: the music file ... is not a sound` o `Fatal:`: annotare il messaggio.
 - [ ] **Cambio arma e comandi al server** (stessa esecuzione): raccogliere una o due armi, poi:
   - se la rotella non fa nulla: annotare il mouse (scatti sotto 120 non contano);
@@ -420,7 +420,7 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - all'avvio `couldn't exec q3config.cfg`; chiudendo senza aver cambiato nulla `C:\Temp\q3home\baseoa\q3config.cfg` **non** compare;
   - in console `/sensitivity` risponde 5; `/set sensitivity 15` rende il mouse tre volte piu' veloce, `/set sensitivity 5` torna come prima; `/set m_pitch -0.022` inverte su e giu' (poi `0.022`); `/set cl_run 0` fa camminare e Shift correre (poi `1`);
   - **Fine** (`centerview`) con la vista inclinata la riporta all'orizzonte; con `/set cl_freelook 0` il mouse in avanti fa avanzare invece di inclinare (poi `1`);
-  - `/bind x +moveup`, `/unbind d`, `/set sensitivity 8`, **Esc**: il file c'e', comincia con `unbindall`, ha `bind x "+moveup"`, nessun `bind d` e `seta sensitivity "8"`;
+  - `/bind x +moveup`, `/unbind d`, `/set sensitivity 8`, `/quit`: il file c'e', comincia con `unbindall`, ha `bind x "+moveup"`, nessun `bind d` e `seta sensitivity "8"`;
   - riavviando lo stesso comando: `execing q3config.cfg`, X salta, D **non** fa nulla (scelta salvata), la sensibilita' e' 8; tutti gli altri tasti come nelle prove sopra;
   - aggiungendo `+safe`: D torna a funzionare, X non salta, sensibilita' 5; cancellare il file per tornare come all'inizio;
   - senza `-fs_homepath` il file sta in `%TEMP%\Quake3Server\baseoa\`; **nessun** `q3config.cfg` nella cartella dei dati di OpenArena.
@@ -430,16 +430,25 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - a console aperta W A S D, mouse, sparo, numeri e rotella **non fanno nulla** (un tasto gia' premuto all'apertura continua finche' non lo si lascia, come in Quake III); chiudendola la vista non fa un salto;
   - **`/kill`** + Invio: il giocatore muore (rinasce con Ctrl a console chiusa); **`/say ciao`** e la riga **`ciao`** senza barra mandano la chat: il messaggio del giocatore compare nel terminale, nella console aperta e, a console chiusa, in alto; attenzione: `kill` senza barra e' **chat**, non il comando;
   - `/team s`, `/team f`, `/give all` (rifiutato: senza `sv_cheats`, messaggio nel terminale e nella console), `/weapon 2`; un comando inventato (`/pippo`) va al server;
-  - **Esc** a console aperta la chiude **senza uscire** dal programma, anche tenuto un secondo; un secondo Esc esce.
+  - **Esc** a console aperta la chiude **senza aprire il menu**, anche tenuto un secondo; un secondo Esc apre il menu di gioco.
 - [ ] **Chat con T** (stessa esecuzione, senza `-frames`):
   - **T** apre in alto, sotto le righe stampate, `say:` in caratteri grandi con l'ombra e il cursore lampeggiante; la lettera `t` non entra nella riga (se entra, annotarlo); i tasti W A S D, spazio, sparo, numeri e rotella scrivono o non fanno nulla, ma il **mouse gira ancora la vista** (come in Quake III);
   - scrivere `ciao` + **Invio**: la riga sparisce e il messaggio `Dummy: ciao` compare nel terminale e in alto; Invio su riga vuota chiude senza mandare nulla;
-  - riaprire con T, scrivere qualcosa, **Esc**: la riga sparisce, il programma **non esce** (anche tenendo Esc un secondo); un secondo Esc esce;
+  - riaprire con T, scrivere qualcosa, **Esc**: la riga sparisce, il menu **non** si apre (anche tenendo Esc un secondo); un secondo Esc apre il menu;
   - tenendo W premuto aprire la chat con T e poi lasciare W: il giocatore si ferma;
   - **chat a un giocatore** (serve un bersaglio: `+addbot Sarge 1`): `/bind y messagemode3` e `/bind u messagemode4`; con il bot nel mirino Y apre `say:` e Invio manda un messaggio privato al bot (`tell`); senza nessuno nel mirino da piu' di un secondo Y non fa nulla; U non fa nulla finche' nessuno ha colpito il giocatore, dopo un colpo del bot apre `say:` e il messaggio va a lui; nessun `Unknown command` per `tell`;
   - `/bind y messagemode2` in console, poi Y: compare `say_team:`; Invio manda la chat di squadra (in `g_gametype 0` qagame la tratta come chat a tutti);
   - una riga lunga (oltre 30 caratteri) scorre; Backspace, frecce, Home, Fine e Ctrl+V funzionano; `^1rosso` si disegna in rosso e il cursore resta dopo l'ultima lettera;
   - con la chat aperta il tasto sotto Esc apre la console (la riga di chat non si vede finche' la console e' aperta); Esc chiude **prima la chat**, un secondo Esc la console.
+- [ ] **Menu di gioco** (`ui.qvm`; stessa esecuzione, senza `-frames`, con `+addbot Sarge 1`; **mai visto**):
+  - in partita **Esc** apre il menu di gioco sopra la scena: scritte e riquadri leggibili, il cursore del menu si muove col mouse senza scatti all'indietro, le voci si illuminano passandoci sopra e con le frecce; si sentono i suoni del menu;
+  - col menu aperto il gioco e' **fermo** (il bot non si muove, non si muore); W A S D, sparo e rotella non muovono il giocatore;
+  - **Esc** (o la voce per riprendere) chiude il menu e la partita riparte senza salti della vista e senza tasti rimasti premuti (provare anche tenendo W mentre si apre e si chiude);
+  - entrare in **Setup** e nei sottomenu (a schermo intero la scena non si vede), tornare indietro con Esc; in Controls cambiare un tasto e verificare che il nuovo bind valga; nel campo del nome del giocatore scrivere e cancellare con Backspace;
+  - il tasto sotto Esc apre la console anche col menu aperto, Esc chiude prima la console;
+  - **uscite**: la voce di uscita del menu (con la conferma e la schermata dei crediti, un tasto) chiude il programma con codice 0; anche la voce che lascia l'arena esce (non c'e' un menu principale);
+  - attese e non difetti: **Add bots**, **Remove bots** e **Restart arena** grigie (la console del client non ha le variabili del server);
+  - **annotare**: voci che non fanno nulla, `Fatal:` (in particolare `system trap`), testo storto, menu lento (si ridisegna a 20 Hz).
 - [ ] **Testo stampato nella finestra** (stessa esecuzione):
   - a console aperta, sopra la riga `]` si vedono le ultime righe stampate (fino a 13), le piu' recenti in basso: quelle dell'avvio, i comandi scritti (`]/kill`), le risposte; le righe lunghe vanno a capo tra le parole entro la larghezza dello schermo; i nomi colorati hanno il loro colore e non si leggono `^1`, `^7`;
   - a console chiusa i messaggi (morti, `X entered the game`, chat) compaiono in alto a sinistra, al massimo 3 o 4 righe, e spariscono dopo circa **3 secondi**; `/set con_notifytime 8` li tiene 8 secondi, `/set con_notifytime 0` li toglie;

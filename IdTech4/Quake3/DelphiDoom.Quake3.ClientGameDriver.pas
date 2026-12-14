@@ -16,12 +16,13 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Render.Intf,
-  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Sound.Intf;
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Q3Host.ClientUi.Intf;
 
 type
   /// <summary>
   ///   Looks at the state of the client after the messages of the server were read: a new gamestate (a new level)
-  ///   starts cgame again, a new valid snapshot is drawn once
+  ///   starts ui and cgame again, a new valid snapshot is drawn once. While a menu is up the frame is drawn at
+  ///   every call, so that the menu moves also when no snapshot comes (the game is paused)
   /// </summary>
   TQ3ClientGameDriver = class
   strict private
@@ -31,22 +32,24 @@ type
     FOverlay: IQ3ConsoleOverlay;
     FNotify: IQ3ConsoleNotify;
     FSound: IQ3ClientSound;
+    FUi: IQ3ClientUi;
     FGamestate: Integer;
     FLastSnapshot: Integer;
     FStarts: Integer;
     FDraws: Integer;
     procedure DrawFrame;
     procedure DrawPicture;
+    function IsMenuUp: Boolean;
   public
     /// <summary>
     ///   The state is not owned: it must live as long as the driver. With AFrames every drawing of cgame is a frame
     ///   of the renderer (SCR_UpdateScreen); a drawing that raises aborts its frame. AOverlay (the console) is drawn
     ///   over the picture of cgame, inside the frame. ANotify are the notify lines, cleared when cgame has started.
-    ///   ASound begins a level before cgame starts on a new gamestate
+    ///   ASound begins a level before cgame starts on a new gamestate; AUi (the menus) starts again before it
     /// </summary>
     constructor Create(const AState: TQ3ClientState; const AGame: IQ3ClientGame;
       const AFrames: IQ3RenderFrames = nil; const AOverlay: IQ3ConsoleOverlay = nil;
-      const ANotify: IQ3ConsoleNotify = nil; const ASound: IQ3ClientSound = nil);
+      const ANotify: IQ3ConsoleNotify = nil; const ASound: IQ3ClientSound = nil; const AUi: IQ3ClientUi = nil);
     /// <summary>AServerMessageNumber is the number of the last message of the server that was read</summary>
     procedure Update(AServerMessageNumber: Integer);
     /// <summary>How many times cgame was started</summary>
@@ -61,7 +64,7 @@ implementation
 
 constructor TQ3ClientGameDriver.Create(const AState: TQ3ClientState; const AGame: IQ3ClientGame;
   const AFrames: IQ3RenderFrames; const AOverlay: IQ3ConsoleOverlay; const ANotify: IQ3ConsoleNotify;
-  const ASound: IQ3ClientSound);
+  const ASound: IQ3ClientSound; const AUi: IQ3ClientUi);
 begin
   inherited Create;
   if not Assigned(AState) then
@@ -74,13 +77,22 @@ begin
   FOverlay := AOverlay;
   FNotify := ANotify;
   FSound := ASound;
+  FUi := AUi;
   FLastSnapshot := -1;
 end;
 
-// SCR_DrawScreenField: cgame, then the console over it
+function TQ3ClientGameDriver.IsMenuUp: Boolean;
+begin
+  Result := Assigned(FUi) and FUi.IsActive;
+end;
+
+// SCR_DrawScreenField: cgame (not under a menu that hides it), the menu, then the console over them
 procedure TQ3ClientGameDriver.DrawPicture;
 begin
-  FGame.Draw;
+  if not (IsMenuUp and FUi.IsFullscreen) then
+    FGame.Draw;
+  if IsMenuUp then
+    FUi.Refresh;
   if Assigned(FOverlay) then
     FOverlay.Draw;
 end;
@@ -113,6 +125,9 @@ begin
     // CL_FlushMemory: the sound starts again before CL_InitCGame
     if Assigned(FSound) then
       FSound.BeginLevel;
+    // CL_StartHunkUsers comes before CL_InitCGame, while the client is loading
+    if Assigned(FUi) then
+      FUi.Start(True);
     FGame.Start(AServerMessageNumber);
     // CL_InitCGame: what was printed while loading is not shown over the game
     if Assigned(FNotify) then
@@ -123,7 +138,7 @@ begin
   if not FGame.IsRunning then
     Exit;
   FState.CurrentSnapshotNumber(LNumber, LServerTime);
-  if FState.SnapshotValid and (LNumber <> FLastSnapshot) then
+  if FState.SnapshotValid and ((LNumber <> FLastSnapshot) or IsMenuUp) then
   begin
     FLastSnapshot := LNumber;
     DrawFrame;
