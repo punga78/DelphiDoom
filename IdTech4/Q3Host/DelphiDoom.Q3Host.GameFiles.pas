@@ -12,6 +12,7 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Q3Host.GameFiles;
+{$I DelphiDoom.Q3Host.inc}
 
 // Overflow and range checks are off: the arguments are 32 bit words, as in the C.
 
@@ -28,7 +29,8 @@ type
   ///   file of a pak starts again from the beginning of the file and reads the offset (as the unzip based
   ///   FS_Seek does: the origin is ignored unless the offset is 0 and the origin FS_SEEK_SET) and an offset of
   ///   65536 or more is a fatal error. Differences: the names of the files listed from a pak are in lower case
-  ///   (the file system of Framework\Wad lists them so)
+  ///   (the file system of Framework\Wad lists them so); a name that could leave the folder of the writer is not
+  ///   opened for writing (see Open)
   /// </summary>
   TQ3GameHostFiles = class(TInterfacedObject, IQ3HostFileSystem)
   strict private
@@ -46,14 +48,27 @@ type
       FWriter: IGameFileWriter;
       FSlots: array[1..63] of TSlot;
     function Allocate: Integer;
+    class function IsWritableName(const AName: AnsiString): Boolean; static;
   public
+    /// <summary>The handles of the files of one module</summary>
     /// <param name="AWriter">May be nil: nothing can be opened for writing</param>
     constructor Create(const AFiles: IGameFileSystem; const AWriter: IGameFileWriter);
+    /// <summary>
+    ///   FS_FOpenFileByMode. A file opened for writing or appending goes to the writer, which puts it below its
+    ///   save folder and the game folder. A name that is empty, has "..", has a ":" (a drive or an NTFS stream) or
+    ///   starts with a slash (a rooted or UNC path) gives -1 without reaching the writer: the C refuses only ".."
+    ///   and "::"
+    /// </summary>
     function Open(const AName: AnsiString; AMode: Integer; out AHandle: Integer): Integer;
+    /// <summary>FS_Read: how many bytes were copied; 0 on the handle 0 and on a file open for writing</summary>
     function Read(AHandle: Integer; ABuffer: PByte; ALength: Integer): Integer;
+    /// <summary>FS_Write: how many bytes went to the writer; 0 on the handle 0 and on a file open for reading</summary>
     function Write(AHandle: Integer; ABuffer: PByte; ALength: Integer): Integer;
+    /// <summary>FS_FCloseFile: a written file is flushed and the handle is free again</summary>
     procedure Close(AHandle: Integer);
+    /// <summary>FS_Seek; -1 on a file open for writing or a position before the start</summary>
     function Seek(AHandle, AOffset, AOrigin: Integer): Integer;
+    /// <summary>FS_ListFiles of a folder of the game, with the extension asked for</summary>
     function ListFiles(const APath, AExtension: AnsiString): TArray<AnsiString>;
   end;
 
@@ -90,6 +105,12 @@ begin
   raise EQ3HostException.Create(SNoFreeHandle);
 end;
 
+class function TQ3GameHostFiles.IsWritableName(const AName: AnsiString): Boolean;
+begin
+  Result := (AName <> '') and not (AName[1] in ['/', '\']) and (Pos(AnsiString('..'), AName) = 0) and
+    (Pos(AnsiString(':'), AName) = 0);
+end;
+
 function TQ3GameHostFiles.Open(const AName: AnsiString; AMode: Integer; out AHandle: Integer): Integer;
 var
   LFile: IGameFile;
@@ -110,7 +131,7 @@ begin
     1, 2, 3:
       begin
         LWriter := nil;
-        if Assigned(FWriter) then
+        if Assigned(FWriter) and IsWritableName(AName) then
         begin
           if AMode = 1 then
             LWriter := FWriter.OpenFileWrite(string(AName))

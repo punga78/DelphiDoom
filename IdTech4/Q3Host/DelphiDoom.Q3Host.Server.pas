@@ -26,7 +26,8 @@ unit DelphiDoom.Q3Host.Server;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Qvm.Types, DelphiDoom.Qvm.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Console.Q3.Factory,
+  System.SysUtils, DelphiDoom.Qvm.Types, DelphiDoom.Qvm.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf,
+  DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Console.Q3.Types, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Message, DelphiDoom.Scanner.Q3.SourceHandles,
   DelphiDoom.Q3Host.Types, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Services.Intf, DelphiDoom.Q3Host.ClipMap,
   DelphiDoom.Q3Host.ServerState, DelphiDoom.Q3Host.GameWorld, DelphiDoom.Q3Host.EntityTokens, DelphiDoom.Q3Host.ServerSnapshots,
@@ -39,6 +40,8 @@ type
   /// </summary>
   TQ3ServerSettings = record
     Files: IGameFileSystem;
+    /// <summary>Where qagame writes (FS_FOpenFileByMode with FS_WRITE and FS_APPEND); nil: it cannot write</summary>
+    Writer: IGameFileWriter;
     Console: TQ3Console;
     /// <summary>Com_Printf of the game and of the server</summary>
     Print: IQ3HostConsole;
@@ -672,7 +675,7 @@ begin
   LServices.Arguments := FSettings.Console.Arguments;
   LServices.Buffer := FSettings.Console.Buffer;
   LServices.Commands := FSettings.Console.Commands;
-  LServices.Files := TQ3GameHostFiles.Create(FSettings.Files, nil);
+  LServices.Files := TQ3GameHostFiles.Create(FSettings.Files, FSettings.Writer);
   LServices.ClipMap := FClipMap;
   LServices.State := FStateIntf;
   LServices.ServerCommands := FCommandsIntf;

@@ -57,6 +57,8 @@ type
     FConnectedClientNumber: Integer;
     FChecksumFeed: Integer;
     FGamestateCount: Integer;
+    FServerTime: Integer;
+    FHasServerTime: Boolean;
     function StringAt(AIndex: Integer): AnsiString;
   public
     /// <summary>AArguments is where a server command is tokenized for CG_ARGC and CG_ARGV</summary>
@@ -70,6 +72,17 @@ type
     procedure CurrentSnapshotNumber(out ANumber, AServerTime: Integer);
     /// <summary>cl.snap.valid</summary>
     function SnapshotValid: Boolean;
+    /// <summary>cl.snap.snapFlags</summary>
+    function SnapshotFlags: Integer;
+    /// <summary>
+    ///   cl.serverTime, set by CL_SetCGameTime (TQ3ClientServerTime) for a server across the network; from then
+    ///   cgame draws at this time. ClearState forgets it
+    /// </summary>
+    procedure SetServerTime(ATime: Integer);
+    /// <summary>cl.serverTime; 0 until SetServerTime</summary>
+    property ServerTime: Integer read FServerTime;
+    /// <summary>True from SetServerTime to ClearState</summary>
+    property HasServerTime: Boolean read FHasServerTime;
     /// <inheritdoc/>
     function TryGetSnapshot(ANumber: Integer; out ASnapshot: TQ3HostSnapshot): Boolean;
     /// <inheritdoc/>
@@ -345,6 +358,8 @@ begin
   FillChar(FParseEntities[0], Length(FParseEntities), 0);
   FUserCmdValue := 0;
   FSensitivity := 0;
+  FServerTime := 0;
+  FHasServerTime := False;
 end;
 
 function TQ3ClientState.StoreServerCommand(ASequence: Integer; const AText: AnsiString): Boolean;
@@ -517,6 +532,17 @@ end;
 function TQ3ClientState.SnapshotValid: Boolean;
 begin
   Result := FSnapshot.Valid;
+end;
+
+function TQ3ClientState.SnapshotFlags: Integer;
+begin
+  Result := FSnapshot.SnapFlags;
+end;
+
+procedure TQ3ClientState.SetServerTime(ATime: Integer);
+begin
+  FServerTime := ATime;
+  FHasServerTime := True;
 end;
 
 procedure TQ3ClientState.CurrentSnapshotNumber(out ANumber, AServerTime: Integer);

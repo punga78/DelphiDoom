@@ -109,6 +109,8 @@ type
     [Test]
     procedure DrawDovrebbePassareIlTempoDellUltimoSnapshot;
     [Test]
+    procedure DrawConUnServerTimeDovrebbePassareQuello;
+    [Test]
     procedure StopDovrebbeFareCgShutdownUnaVoltaSola;
     [Test]
     procedure UnSecondoStartDovrebbeSpegnereIlCgamePrecedente;
@@ -362,6 +364,22 @@ begin
   FCalls.Clear;
   FGame.Draw;
   Assert.AreEqual(Format('%d 1234 0 0', [CG_DRAW_ACTIVE_FRAME]), Trim(FCalls.Text));
+end;
+
+procedure TTestQ3ClientGame.DrawConUnServerTimeDovrebbePassareQuello;
+var
+  LSnapshot: TQ3ClientSnapshot;
+begin
+  GiveGamestate('\mapname\oa_dm1');
+  FGame.Start(1);
+  LSnapshot := Default(TQ3ClientSnapshot);
+  LSnapshot.MessageNum := 5;
+  LSnapshot.ServerTime := 1234;
+  FState.AddSnapshot(LSnapshot, nil);
+  FState.SetServerTime(1210);
+  FCalls.Clear;
+  FGame.Draw;
+  Assert.AreEqual(Format('%d 1210 0 0', [CG_DRAW_ACTIVE_FRAME]), Trim(FCalls.Text));
 end;
 
 procedure TTestQ3ClientGame.StopDovrebbeFareCgShutdownUnaVoltaSola;

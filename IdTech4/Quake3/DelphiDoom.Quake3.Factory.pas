@@ -98,7 +98,7 @@ uses
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
   DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
   DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.Input.State, DelphiDoom.Quake3.Input.UserCmdBuilder,
-  DelphiDoom.Quake3.Input.Cvars, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Quake3.Config.Writer,
+  DelphiDoom.Quake3.Input.Cvars, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Quake3.WriteFolder, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.EventFanOut, DelphiDoom.Quake3.Input.KeyBindings,
   DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Input.ButtonSet, DelphiDoom.Quake3.Input.StartupConfig,
   DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf,
@@ -125,6 +125,7 @@ resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
   SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
+  SHomeInData = 'Quake3Server: fs_homepath is in the data of the game: writing in %s';
   SNoUiFile = 'vm/ui.qvm is not in the game folder';
   SNoScreen = 'This program cannot open a window (-glwindow)';
   SScreenOpened = 'Quake3Server: window of %dx%d, %s';
@@ -496,7 +497,7 @@ begin
   LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
   LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
   LSettings.Commands := AServer.Parts.ClientConsole.Commands;
-  LSettings.Files := TQ3GameHostFiles.Create(LFiles, nil);
+  LSettings.Files := TQ3GameHostFiles.Create(LFiles, AServer.Parts.Writer);
   // one renderer, sound and key table for cgame and ui, as in the C
   LSettings.Renderer := AServer.Parts.CgameRendererIntf;
   LSettings.Sound := ASound;
@@ -671,7 +672,7 @@ begin
   LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
   LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
   LSettings.Commands := AServer.Parts.ClientConsole.Commands;
-  LSettings.Files := TQ3GameHostFiles.Create(LFiles, nil);
+  LSettings.Files := TQ3GameHostFiles.Create(LFiles, AServer.Parts.Writer);
   // the client has a clipmap of its own: the one of the server is inside the server
   LSettings.ClipMap := TQ3HostClipMap.Create(TQ3HostMapLoader.Create(LFiles));
   LSettings.Renderer := AServer.Parts.CgameRendererIntf;
@@ -727,7 +728,7 @@ var
   LSettings: TQ3ServerSettings;
   LLines: TArray<AnsiString>;
   LLine: AnsiString;
-  LBasePath, LGame: string;
+  LBasePath, LHomePath, LGame: string;
   LCount: Integer;
   LInputState: TQ3InputState;
   LButtons: TQ3ButtonSet;
@@ -819,14 +820,19 @@ begin
       LGame := 'baseoa';
     LFsSettings := Default(TGameFsSettings);
     LFsSettings.BasePath := LBasePath;
-    LFsSettings.SavePath := string(LServer.Parts.Console.CVars.VariableString('fs_homepath'));
-    if LFsSettings.SavePath = '' then
-      LFsSettings.SavePath := TPath.Combine(TPath.GetTempPath, 'Quake3Server');
     LFsSettings.GameBase := 'baseoa';
     LFsSettings.Game := LGame;
+    // nothing is written in the data of the game
+    LHomePath := string(LServer.Parts.Console.CVars.VariableString('fs_homepath'));
+    LFsSettings.SavePath := TQ3WriteFolder.Resolve(LHomePath, LBasePath, LFsSettings.GameBase, LGame,
+      TPath.Combine(TPath.GetTempPath, 'Quake3Server'));
+    if (LHomePath <> '') and (LFsSettings.SavePath <> LHomePath) then
+      LOutput.Print(AnsiString(Format(SHomeInData, [LFsSettings.SavePath]) + #10));
     LFsSettings.PakExtension := '.pk3';
     LServer.Parts.Files := TGameFileSystemFactory.CreateOnDisk(LFsSettings);
     LServer.Parts.Files.Startup;
+    // FS_FOpenFileWrite and FS_FOpenFileAppend write below fs_homepath and the game folder, never the data
+    LServer.Parts.Writer := TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings);
     LExecFiles.Connect(TQ3GameFileSystem.Create(LServer.Parts.Files));
 
     // the precompiler of the botlib reads its scripts from the paks
@@ -839,6 +845,7 @@ begin
     // SV_Init: the server and the host of qagame
     LSettings := Default(TQ3ServerSettings);
     LSettings.Files := LServer.Parts.Files;
+    LSettings.Writer := LServer.Parts.Writer;
     LSettings.Console := LServer.Parts.Console;
     LSettings.Print := LOutput;
     LSettings.Calendar := TQ3SystemCalendar.Create;
@@ -944,8 +951,7 @@ begin
         end;
         // Com_WriteConfiguration: only what changes from here on is written, in fs_homepath
         LServer.Parts.Config := TQ3ConfigWriter.Create(LServer.Parts.ClientConsole.CVars, LServer.Parts.ClientKeys,
-          TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings),
-          LServer.Parts.ClientConsole.Arguments, LOutput);
+          LServer.Parts.Writer, LServer.Parts.ClientConsole.Arguments, LOutput);
         LServer.Parts.Config.ForgetChanges;
         LServer.Parts.Config.Register(LServer.Parts.ClientConsole.Commands);
       end;

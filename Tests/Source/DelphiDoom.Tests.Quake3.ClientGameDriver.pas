@@ -149,6 +149,8 @@ type
     [Test]
     procedure OgniSnapshotNuovoDovrebbeEssereDisegnatoUnaVolta;
     [Test]
+    procedure ConUnServerTimeDovrebbeDisegnareAOgniGiro;
+    [Test]
     procedure UnNuovoGamestateDovrebbeRiavviareCgame;
     [Test]
     procedure IlDisegnoDovrebbeStareDentroUnFrameDelRenderer;
@@ -425,6 +427,19 @@ begin
   FDriver.Update(5);
   Assert.AreEqual('start 4', Calls, 'senza snapshot non si disegna');
   Assert.AreEqual<Integer>(1, FDriver.Starts);
+end;
+
+procedure TTestQ3ClientGameDriver.ConUnServerTimeDovrebbeDisegnareAOgniGiro;
+begin
+  GiveGamestate;
+  GiveSnapshot(1);
+  FDriver.Update(1);
+  Assert.AreEqual<Integer>(1, FDriver.Draws);
+  // a server across the network: the time runs between the snapshots and every frame is drawn
+  FState.SetServerTime(60);
+  FDriver.Update(1);
+  FDriver.Update(1);
+  Assert.AreEqual<Integer>(3, FDriver.Draws);
 end;
 
 procedure TTestQ3ClientGameDriver.OgniSnapshotNuovoDovrebbeEssereDisegnatoUnaVolta;

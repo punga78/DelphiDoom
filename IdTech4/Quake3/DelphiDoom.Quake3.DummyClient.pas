@@ -74,6 +74,7 @@ type
       // ps.delta_angles[PITCH] of the last snapshot and the gamestate it came with
       FDeltaPitch: Integer;
       FDeltaGamestate: Integer;
+    FTimeWentBack: Boolean;
     procedure AddWalkCommand(AMilliseconds: Integer);
     procedure AddSourceCommand(AMilliseconds: Integer);
     procedure CountSnapshot;
@@ -105,6 +106,8 @@ type
     ///   CL_Disconnect of a connected client: "disconnect", sent three times as a datagram may be lost
     /// </summary>
     procedure LeaveServer;
+    /// <summary>CL_SetCGameTime found the time of the snapshots going back (the ERR_DROP of the C)</summary>
+    property TimeWentBack: Boolean read FTimeWentBack;
     /// <summary>The server has said "disconnect"</summary>
     property IsDropped: Boolean read GetIsDropped;
     /// <summary>The texts the server sent out of band (why it refuses, "disconnect")</summary>
@@ -185,6 +188,7 @@ begin
   FLastSnapshot := -1;
   FDeltaPitch := 0;
   FDeltaGamestate := 0;
+  FTimeWentBack := False;
   FWaitingAnswer := 0;
   FSilent := 0;
 end;
@@ -294,6 +298,8 @@ begin
   if not Assigned(FNetwork) then
     Exit;
   Inc(FSilent, AMilliseconds);
+  // CL_Frame: cls.realtime goes on also while the client is loading
+  FLink.AddRealTime(AMilliseconds);
   case FPhase of
     TQ3DummyClientPhase.Waiting:
       if FLink.IsReady then
@@ -344,7 +350,12 @@ begin
   if (FPhase = TQ3DummyClientPhase.Loading) and (FState.ConfigString(1) <> '') then
     FPhase := TQ3DummyClientPhase.Playing;
   if FPhase = TQ3DummyClientPhase.Playing then
+  begin
     CountSnapshot;
+    // CL_Frame: CL_SetCGameTime comes after the messages of the server and before the screen
+    if not FLink.SetGameTime then
+      FTimeWentBack := True;
+  end;
 end;
 
 end.

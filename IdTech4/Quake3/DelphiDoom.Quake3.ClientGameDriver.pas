@@ -23,7 +23,8 @@ type
   /// <summary>
   ///   Looks at the state of the client after the messages of the server were read: a new gamestate (a new level)
   ///   starts ui and cgame again, a new valid snapshot is drawn once. While a menu is up the frame is drawn at
-  ///   every call, so that the menu moves also when no snapshot comes (the game is paused). Out of a game the local
+  ///   every call, so that the menu moves also when no snapshot comes (the game is paused). The same when the state
+  ///   has a cl.serverTime (a server across the network): as in the C, every frame is drawn. Out of a game the local
   ///   game says what is drawn: the main menu (opened when it is not up) or the connection screen
   /// </summary>
   TQ3ClientGameDriver = class
@@ -205,7 +206,7 @@ begin
   if not FGame.IsRunning then
     Exit;
   FState.CurrentSnapshotNumber(LNumber, LServerTime);
-  if FState.SnapshotValid and ((LNumber <> FLastSnapshot) or IsMenuUp) then
+  if FState.SnapshotValid and ((LNumber <> FLastSnapshot) or IsMenuUp or FState.HasServerTime) then
   begin
     FLastSnapshot := LNumber;
     DrawFrame(DrawPicture);

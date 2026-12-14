@@ -8,6 +8,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Host.Files;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -52,6 +53,10 @@ type
     [Test]
     procedure SenzaWriterLaScritturaDovrebbeDareMenoUno;
     [Test]
+    procedure UnNomeFuoriDallaCartellaNonDovrebbeArrivareAlWriter;
+    [Test]
+    procedure SulDiscoSiDovrebbeScrivereSoloSottoHomepathEGioco;
+    [Test]
     procedure UnModoNonValidoDovrebbeEssereUnErrore;
     [Test]
     procedure LaListaDeiFileDovrebbeEssereImpacchettataComeFsGetFileList;
@@ -66,7 +71,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Qvm.Types, DelphiDoom.Qvm.Factory, DelphiDoom.Q3Host.Opcodes, DelphiDoom.Q3Host.Factory,
+  System.SysUtils, System.IOUtils, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Factory, DelphiDoom.Qvm.Types,
+  DelphiDoom.Qvm.Factory, DelphiDoom.Q3Host.Opcodes, DelphiDoom.Q3Host.Factory,
   DelphiDoom.Q3Host.Services.Intf, DelphiDoom.Q3Host.GameFiles, DelphiDoom.Tests.Qvm.Programs,
   DelphiDoom.Tests.Qvm.Support, DelphiDoom.Tests.Q3Host.Support;
 
@@ -258,6 +264,65 @@ begin
   FMachine := TQvmFactory.CreateMachine('files2', TQvmPrograms.AnySystemCall(LHandle), FHost);
   Assert.AreEqual(-1, Open('out.txt', 1, LHandle));
   Assert.AreEqual(0, LHandle);
+end;
+
+procedure TTestQ3FileSyscalls.UnNomeFuoriDallaCartellaNonDovrebbeArrivareAlWriter;
+const
+  NAMES: array[0..10] of AnsiString = ('', '..\fuori.dat', '../fuori.dat', 'maps/../../fuori.dat', 'a..b',
+    'C:\fuori.dat', 'c:fuori.dat', 'dati.txt:flusso', '\fuori.dat', '/fuori.dat', '\\server\condivisa\fuori.dat');
+var
+  LName: AnsiString;
+  LHandle, LMode: Integer;
+begin
+  for LName in NAMES do
+    for LMode := 1 to 3 do
+    begin
+      Assert.AreEqual(-1, Open(LName, LMode, LHandle), string(LName));
+      Assert.AreEqual(0, LHandle, string(LName));
+    end;
+  Assert.AreEqual<Integer>(0, FWriterObject.Modes.Count);
+  // a name in a folder of the game is fine
+  Assert.AreEqual(0, Open('maps/nuovo.dat', 1, LHandle));
+  Assert.AreEqual<Integer>(1, FWriterObject.Modes.Count);
+end;
+
+procedure TTestQ3FileSyscalls.SulDiscoSiDovrebbeScrivereSoloSottoHomepathEGioco;
+var
+  LRoot, LBase, LHome: string;
+  LSettings: TGameFsSettings;
+  LFiles: IGameFileSystem;
+  LHostFiles: IQ3HostFileSystem;
+  LData: TBytes;
+  LHandle: Integer;
+begin
+  LRoot := TPath.Combine(TPath.GetTempPath, 'ddq3wr_' + TGUID.NewGuid.ToString.Substring(1, 8));
+  LBase := TPath.Combine(LRoot, 'base');
+  LHome := TPath.Combine(LRoot, 'home');
+  TDirectory.CreateDirectory(TPath.Combine(LBase, 'baseoa'));
+  try
+    LSettings := Default(TGameFsSettings);
+    LSettings.BasePath := LBase;
+    LSettings.SavePath := LHome;
+    LSettings.GameBase := 'baseoa';
+    LSettings.Game := 'baseoa';
+    LSettings.PakExtension := '.pk3';
+    LFiles := TGameFileSystemFactory.CreateOnDisk(LSettings);
+    LFiles.Startup;
+    LHostFiles := TQ3GameHostFiles.Create(LFiles, TGameFileSystemFactory.CreateWriterOnDisk(LFiles, LSettings));
+    LData := BytesOf('abc');
+    Assert.AreEqual(0, LHostFiles.Open('challenges.dat', 1, LHandle));
+    Assert.AreEqual(3, LHostFiles.Write(LHandle, @LData[0], 3));
+    LHostFiles.Close(LHandle);
+    Assert.AreEqual(-1, LHostFiles.Open('..\fuori.dat', 1, LHandle));
+    Assert.AreEqual('abc', TFile.ReadAllText(TPath.Combine(LHome, 'baseoa\challenges.dat')));
+    Assert.IsFalse(TFile.Exists(TPath.Combine(LHome, 'fuori.dat')), 'fuori dalla cartella del gioco');
+    Assert.AreEqual<Integer>(0, Length(TDirectory.GetFiles(LBase, '*', TSearchOption.soAllDirectories)),
+      'nella cartella dei dati non si scrive');
+  finally
+    LHostFiles := nil;
+    LFiles := nil;
+    TDirectory.Delete(LRoot, True);
+  end;
 end;
 
 procedure TTestQ3FileSyscalls.UnModoNonValidoDovrebbeEssereUnErrore;

@@ -22,6 +22,7 @@ type
   TTestQ3Reach = class
   strict private
     FOutput: TStringBuilder;
+    FHome: string;
     function OpenArenaFolder: string;
   public
     [Setup]
@@ -51,11 +52,15 @@ uses
 procedure TTestQ3Reach.Setup;
 begin
   FOutput := TStringBuilder.Create;
+  // qagame writes its files (games.log): never in the folder of the machine
+  FHome := TPath.Combine(TPath.GetTempPath, 'ddq3reach_' + TGUID.NewGuid.ToString.Substring(1, 8));
 end;
 
 procedure TTestQ3Reach.TearDown;
 begin
   FOutput.Free;
+  if TDirectory.Exists(FHome) then
+    TDirectory.Delete(FHome, True);
 end;
 
 function TTestQ3Reach.OpenArenaFolder: string;
@@ -81,7 +86,8 @@ var
   end;
 
 begin
-  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '+set', 'g_gametype', '0', '+map', 'oa_dm1',
+  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '-fs_homepath', FHome,
+    '+set', 'g_gametype', '0', '+map', 'oa_dm1',
     '+addbot', 'Sarge', '3', '-frames', '60'], LOptions, LError), LError);
   LClock := TManualClock.Create;
   LServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
@@ -125,7 +131,8 @@ var
   LClock: IClock;
   LPlayers, LBots: Integer;
 begin
-  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '+set', 'g_gametype', '0', '+map', 'oa_dm1',
+  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '-fs_homepath', FHome,
+    '+set', 'g_gametype', '0', '+map', 'oa_dm1',
     '+addbot', 'Sarge', '3', '+addbot', 'Major', '3', '-frames', '300'], LOptions, LError), LError);
   LClock := TManualClock.Create;
   LServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
@@ -149,6 +156,8 @@ begin
     Assert.IsTrue(FOutput.ToString.Contains('Dummy entered the game'), 'il client entra in partita');
     Assert.IsFalse(FOutput.ToString.Contains('Com_Error'), FOutput.ToString);
     Assert.IsFalse(FOutput.ToString.Contains('Fatal'), FOutput.ToString);
+    Assert.IsFalse(FOutput.ToString.Contains('Couldn''t open logfile'), FOutput.ToString);
+    Assert.IsTrue(TFile.Exists(TPath.Combine(FHome, 'baseoa\games.log')), 'qagame scrive in fs_homepath');
   finally
     LServer.Free;
   end;
@@ -162,7 +171,8 @@ var
   LClock: IClock;
   LPlayers, LBots: Integer;
 begin
-  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '+map', 'oa_dm1', '+addbot', 'Sarge', '3',
+  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '-fs_homepath', FHome,
+    '+map', 'oa_dm1', '+addbot', 'Sarge', '3',
     '-frames', '60', '-noclient'], LOptions, LError), LError);
   LClock := TManualClock.Create;
   LServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
@@ -188,7 +198,8 @@ var
   LError: string;
   LClock: IClock;
 begin
-  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '+map', 'oa_dm1', '+addbot', 'Sarge', '3',
+  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '-fs_homepath', FHome,
+    '+map', 'oa_dm1', '+addbot', 'Sarge', '3',
     '+addbot', 'Major', '3', '-frames', '300', '-cgame'], LOptions, LError), LError);
   LClock := TManualClock.Create;
   LServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
