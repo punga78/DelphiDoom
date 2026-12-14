@@ -79,7 +79,7 @@ begin
   ambient_tex := new(PTexture, Create);
   ambient_tex.ScaleTo(AMBIENTPRECISION, AMBIENTPRECISION);
   ambient_tex.ConvertTo32bit;
-  tex := gld_LoadExternalTexture(ambient_tex, True, GL_CLAMP);
+  tex := TGlTextureRoutines.gld_LoadExternalTexture(ambient_tex, True, GL_CLAMP);
 end;
 
 //==============================================================================

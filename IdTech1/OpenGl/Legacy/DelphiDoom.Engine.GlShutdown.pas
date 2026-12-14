@@ -74,8 +74,8 @@ end;
 class procedure TEngineGlShutdown.CleanMemory;
 begin
   FreeSectorLists;
-  gld_CleanTextures;
-  gld_CleanPatchTextures;
+  TGlTextureRoutines.gld_CleanTextures;
+  TGlTextureRoutines.gld_CleanPatchTextures;
   TGlModelRoutines.gld_CleanModelTextures;
 end;
 

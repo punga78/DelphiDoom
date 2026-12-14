@@ -209,7 +209,7 @@ begin
     ext_lst.Free;
   end;
 
-  gld_InitPalettedTextures;
+  TGlTextureRoutines.gld_InitPalettedTextures;
 
   glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
 
@@ -259,7 +259,7 @@ begin
   glHint(GL_POLYGON_SMOOTH_HINT, GL_NICEST);
 
 // Texture filtering and mipmaping
-  gld_SetCurrTexFiltering(gld_GetCurrTexFiltering);
+  TGlTextureRoutines.gld_SetCurrTexFiltering(TGlTextureRoutines.gld_GetCurrTexFiltering);
 
 // Texture format
   gl_tex_format := DEF_TEX_FORMAT;

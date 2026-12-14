@@ -188,7 +188,7 @@ begin
     LTexture := @modeltexturemanager.items[LInfo.texture];
     if LTexture.tex = 0 then
     begin
-      LTexture.tex := gld_LoadExternalTexture(string(LTexture.name), True, GL_REPEAT);
+      LTexture.tex := TGlTextureRoutines.gld_LoadExternalTexture(string(LTexture.name), True, GL_REPEAT);
       if LTexture.tex = 0 then
         I_DevError('gld_DrawModel(): Can not load texture %s'#13#10, [LTexture.name]);
     end;

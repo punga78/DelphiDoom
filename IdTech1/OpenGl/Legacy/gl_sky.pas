@@ -347,9 +347,9 @@ class procedure TGlSkyRoutines.gld_DrawSky(const AUp, ADown: boolean);
 var
   LStex: PGLTexture;
 begin
-  gld_ResetLastTexture;
-  LStex := gld_RegisterTexture(skytexture, false);
-  gld_BindTexture(LStex);
+  TGlTextureRoutines.gld_ResetLastTexture;
+  LStex := TGlTextureRoutines.gld_RegisterTexture(skytexture, false);
+  TGlTextureRoutines.gld_BindTexture(LStex);
   if AUp then
     glCallList(fSkyListUpper);
   if ADown then

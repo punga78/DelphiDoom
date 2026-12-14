@@ -3704,8 +3704,8 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeTextureFiltering(choice: integer);
 begin
-  gld_SetCurrTexFiltering(gl_filter_t((Ord(gld_GetCurrTexFiltering) + 1) mod Ord(NUM_GL_FILTERS)));
-  gld_ClearTextureMemory;
+  TGlTextureRoutines.gld_SetCurrTexFiltering(gl_filter_t((Ord(TGlTextureRoutines.gld_GetCurrTexFiltering) + 1) mod Ord(NUM_GL_FILTERS)));
+  TGlTextureRoutines.gld_ClearTextureMemory;
 end;
 
 //==============================================================================

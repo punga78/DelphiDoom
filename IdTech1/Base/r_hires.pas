@@ -682,7 +682,7 @@ begin
   begin
     useexternaltextures := LExternal;
 {$IFDEF OPENGL}
-    gld_ClearTextureMemory;
+    TGlTextureRoutines.gld_ClearTextureMemory;
 {$ELSE}
     R_Clear32Cache;
 {$ENDIF}

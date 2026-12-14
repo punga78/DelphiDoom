@@ -232,7 +232,7 @@ begin
   SkyTextureHack;
 {$ENDIF}
   if TGameSession.Precache or externalpakspresent then
-    gld_Precache;
+    TGlTextureRoutines.gld_Precache;
   PreprocessSectors(ACarver, ASectors);
   FWalls.BeginLevel(numsegs);
   FDrawList.Release;

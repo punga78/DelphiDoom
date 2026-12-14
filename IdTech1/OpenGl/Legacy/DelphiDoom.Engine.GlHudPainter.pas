@@ -101,13 +101,13 @@ var
 begin
   if AFlags and VPT_TRANS <> 0 then
   begin
-    gltexture := gld_RegisterPatch(ALump, AColorMap, AFlags and VPT_NOUNLOAD = 0);
-    gld_BindPatch(gltexture, AColorMap);
+    gltexture := TGlTextureRoutines.gld_RegisterPatch(ALump, AColorMap, AFlags and VPT_NOUNLOAD = 0);
+    TGlTextureRoutines.gld_BindPatch(gltexture, AColorMap);
   end
   else
   begin
-    gltexture := gld_RegisterPatch(ALump, Ord(CR_DEFAULT), AFlags and VPT_NOUNLOAD = 0);
-    gld_BindPatch(gltexture, Ord(CR_DEFAULT));
+    gltexture := TGlTextureRoutines.gld_RegisterPatch(ALump, Ord(CR_DEFAULT), AFlags and VPT_NOUNLOAD = 0);
+    TGlTextureRoutines.gld_BindPatch(gltexture, Ord(CR_DEFAULT));
   end;
   if gltexture = nil then
     exit;
@@ -158,8 +158,8 @@ var
   sbar: Integer;
 {$ENDIF}
 begin
-  gltexture := gld_RegisterFlat(TWadRoutines.W_GetNumForName(AName), false, -1);
-  gld_BindFlat(gltexture, -1);
+  gltexture := TGlTextureRoutines.gld_RegisterFlat(TWadRoutines.W_GetNumForName(AName), false, -1);
+  TGlTextureRoutines.gld_BindFlat(gltexture, -1);
   if gltexture = nil then
     exit;
   fU1 := 0;
@@ -227,10 +227,10 @@ var
   light: float;
   restoreblend: boolean;
 begin
-  gltexture := gld_RegisterPatch(firstspritelump + AWeaponLump, Ord(CR_DEFAULT));
+  gltexture := TGlTextureRoutines.gld_RegisterPatch(firstspritelump + AWeaponLump, Ord(CR_DEFAULT));
   if gltexture = nil then
     exit;
-  gld_BindPatch(gltexture, Ord(CR_DEFAULT));
+  TGlTextureRoutines.gld_BindPatch(gltexture, Ord(CR_DEFAULT));
   fU1 := 0.0;
   fV1 := 0.0;
   fU2 := gltexture.width / gltexture.tex_width;

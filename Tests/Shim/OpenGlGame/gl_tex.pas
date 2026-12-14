@@ -34,6 +34,19 @@ procedure gld_BindFlat(gltexture: PGLTexture; const ripple: integer);
 function gld_GetCurrTexFiltering: gl_filter_t;
 procedure gld_SetCurrTexFiltering(const flt: gl_filter_t);
 
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlTextureRoutines = class sealed
+  public
+    class procedure gld_InitPalettedTextures; static;
+    class function gld_RegisterPatch(ALump: integer; ACm: integer; const AUnload: boolean = true): PGLTexture; static;
+    class procedure gld_BindPatch(AGltexture: PGLTexture; ACm: integer); static;
+    class function gld_RegisterFlat(ALump: integer; AMipmap: boolean; AFlat: integer): PGLTexture; static;
+    class procedure gld_BindFlat(AGltexture: PGLTexture; const ARipple: integer); static;
+    class function gld_GetCurrTexFiltering: gl_filter_t; static;
+    class procedure gld_SetCurrTexFiltering(const AFlt: gl_filter_t); static;
+  end;
+
 implementation
 
 uses
@@ -76,6 +89,41 @@ end;
 procedure gld_SetCurrTexFiltering(const flt: gl_filter_t);
 begin
   ShimEvent('gld_SetCurrTexFiltering ' + gl_tex_filters[Ord(flt)]);
+end;
+
+class procedure TGlTextureRoutines.gld_InitPalettedTextures;
+begin
+  gl_tex.gld_InitPalettedTextures;
+end;
+
+class function TGlTextureRoutines.gld_RegisterPatch(ALump: integer; ACm: integer; const AUnload: boolean): PGLTexture;
+begin
+  Result := gl_tex.gld_RegisterPatch(ALump, ACm, AUnload);
+end;
+
+class procedure TGlTextureRoutines.gld_BindPatch(AGltexture: PGLTexture; ACm: integer);
+begin
+  gl_tex.gld_BindPatch(AGltexture, ACm);
+end;
+
+class function TGlTextureRoutines.gld_RegisterFlat(ALump: integer; AMipmap: boolean; AFlat: integer): PGLTexture;
+begin
+  Result := gl_tex.gld_RegisterFlat(ALump, AMipmap, AFlat);
+end;
+
+class procedure TGlTextureRoutines.gld_BindFlat(AGltexture: PGLTexture; const ARipple: integer);
+begin
+  gl_tex.gld_BindFlat(AGltexture, ARipple);
+end;
+
+class function TGlTextureRoutines.gld_GetCurrTexFiltering: gl_filter_t;
+begin
+  Result := gl_tex.gld_GetCurrTexFiltering;
+end;
+
+class procedure TGlTextureRoutines.gld_SetCurrTexFiltering(const AFlt: gl_filter_t);
+begin
+  gl_tex.gld_SetCurrTexFiltering(AFlt);
 end;
 
 end.

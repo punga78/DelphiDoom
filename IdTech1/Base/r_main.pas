@@ -2049,7 +2049,7 @@ end;
 class procedure TRendererMainLocal.R_CmdClearCache;
 begin
 {$IFDEF OPENGL}
-  gld_ClearTextureMemory;
+  TGlTextureRoutines.gld_ClearTextureMemory;
 {$ELSE}
   R_Clear32Cache;
 {$ENDIF}

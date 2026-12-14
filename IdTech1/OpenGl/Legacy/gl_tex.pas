@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_tex;
+
+{$I Doom32.inc}
 
 interface
 
@@ -36,6 +36,7 @@ uses
   r_defs,
   DelphiDoom.Engine.Texture.Item,
   DelphiDoom.Engine.Texture.Intf,
+  DelphiDoom.GlTexture.Types,
   gl_defs,
   w_wad,
   z_zone;
@@ -68,156 +69,6 @@ procedure gld_ConfigureTextureFiles(const AFiles: IEngineTextureFiles);
 
 //==============================================================================
 //
-// gld_InitPalettedTextures
-//
-//==============================================================================
-procedure gld_InitPalettedTextures;
-
-//==============================================================================
-//
-// gld_GetTexDimension
-//
-//==============================================================================
-function gld_GetTexDimension(value: integer): integer;
-
-//==============================================================================
-//
-// gld_AddNewGLTexture
-//
-//==============================================================================
-function gld_AddNewGLTexture(texture_num: integer): PGLTexture;
-
-//==============================================================================
-//
-// gld_AddNewGLPatchTexture
-//
-//==============================================================================
-function gld_AddNewGLPatchTexture(lump: integer): PGLTexture;
-
-//==============================================================================
-//
-// gld_SetTexturePalette
-//
-//==============================================================================
-procedure gld_SetTexturePalette(target: TGLenum);
-
-//==============================================================================
-//
-// gld_AddPatchToTexture_UnTranslated
-//
-//==============================================================================
-procedure gld_AddPatchToTexture_UnTranslated(gltexture: PGLTexture; buffer: PByteArray;
-  const patch: Ppatch_t; originx, originy: integer; paletted: boolean);
-
-//==============================================================================
-//
-// gld_AddPatchToTexture
-//
-//==============================================================================
-procedure gld_AddPatchToTexture(gltexture: PGLTexture; buffer: PByteArray;
-  const patch: Ppatch_t; originx, originy: integer; cm: integer; paletted: boolean);
-
-//==============================================================================
-//
-// gld_AddFlatToTexture
-//
-//==============================================================================
-procedure gld_AddFlatToTexture(gltexture: PGLTexture; buffer: PByteArray; const flat: PByteArray;
-  paletted: boolean; const ripple: integer);
-
-//==============================================================================
-//
-// gld_RegisterTexture
-//
-//==============================================================================
-function gld_RegisterTexture(texture_num: integer; mipmap: boolean): PGLTexture;
-
-//==============================================================================
-//
-// gld_BindTexture
-//
-//==============================================================================
-procedure gld_BindTexture(gltexture: PGLTexture);
-
-//==============================================================================
-//
-// gld_RegisterPatch
-//
-//==============================================================================
-function gld_RegisterPatch(lump: integer; cm: integer; const unload: boolean = true): PGLTexture;
-
-//==============================================================================
-//
-// gld_BindPatch
-//
-//==============================================================================
-procedure gld_BindPatch(gltexture: PGLTexture; cm: integer);
-
-//==============================================================================
-//
-// gld_RegisterFlat
-//
-//==============================================================================
-function gld_RegisterFlat(lump: integer; mipmap: boolean; flat: integer): PGLTexture;
-
-//==============================================================================
-//
-// gld_BindFlat
-//
-//==============================================================================
-procedure gld_BindFlat(gltexture: PGLTexture; const ripple: integer);
-
-//==============================================================================
-//
-// gld_CleanTextures
-//
-//==============================================================================
-procedure gld_CleanTextures;
-
-//==============================================================================
-//
-// gld_CleanPatchTextures
-//
-//==============================================================================
-procedure gld_CleanPatchTextures;
-
-//==============================================================================
-//
-// gld_ShutDownTextures
-//
-//==============================================================================
-procedure gld_ShutDownTextures;
-
-//==============================================================================
-//
-// gld_Precache
-//
-//==============================================================================
-procedure gld_Precache;
-
-//==============================================================================
-//
-// gld_ResetLastTexture
-//
-//==============================================================================
-procedure gld_ResetLastTexture;
-
-//==============================================================================
-//
-// gld_LoadExternalTexture
-//
-//==============================================================================
-function gld_LoadExternalTexture(const texname: string; const transparent: boolean; const texmode: GLUint): GLUint; overload;
-
-//==============================================================================
-//
-// gld_LoadExternalTexture
-//
-//==============================================================================
-function gld_LoadExternalTexture(const t: PTexture; const transparent: boolean; const texmode: GLUint): GLUint; overload;
-
-//==============================================================================
-//
 // gld_LoadExternalTextureAlpha
 //
 //==============================================================================
@@ -228,26 +79,71 @@ function gld_LoadExternalTexture(const t: PTexture; const transparent: boolean; 
 //
 //==============================================================================
 
-//==============================================================================
-//
-// gld_ClearTextureMemory
-//
-//==============================================================================
-procedure gld_ClearTextureMemory;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlTextureRoutines = class sealed
+  strict private
+    class function gld_MakeTextureTarget(const AGltexture: PGLTexture; const ABuffer: PByteArray): TGlTextureTarget; static;
+    class procedure gld_RippleTransform(const ABuffer: pointer; const AW, AH: integer; const ABytepp: integer; const ARipple: integer); static;
+    class function gld_CheckTextureTransparency(AGltexture: PGLTexture): boolean; static;
+    class function gld_LoadHiresTexture(AGltexture: PGLTexture; const ATexname: string; const ARipple: integer): boolean; static;
+  public
+    /// <summary>Builds the colour map of the paletted textures</summary>
+    class procedure gld_InitPalettedTextures; static;
+    /// <summary>Size of the texture that holds a picture of the given size</summary>
+    class function gld_GetTexDimension(AValue: integer): integer; static;
+    /// <summary>Gets the record of a wall texture, creating it the first time</summary>
+    class function gld_AddNewGLTexture(ATexture_num: integer): PGLTexture; static;
+    /// <summary>Gets the record of a patch or flat texture, creating it the first time</summary>
+    class function gld_AddNewGLPatchTexture(ALump: integer): PGLTexture; static;
+    /// <summary>Loads the palette of a paletted texture</summary>
+    class procedure gld_SetTexturePalette(ATarget: TGLenum); static;
+    /// <summary>Paints a patch into the buffer of a texture without colour translation</summary>
+    class procedure gld_AddPatchToTexture_UnTranslated(AGltexture: PGLTexture; ABuffer: PByteArray;
+      const APatch: Ppatch_t; AOriginx, AOriginy: integer; APaletted: boolean); static;
+    /// <summary>Paints a patch into the buffer of a texture with a colour translation</summary>
+    class procedure gld_AddPatchToTexture(AGltexture: PGLTexture; ABuffer: PByteArray;
+      const APatch: Ppatch_t; AOriginx, AOriginy: integer; ACm: integer; APaletted: boolean); static;
+    /// <summary>Paints a flat into the buffer of a texture</summary>
+    class procedure gld_AddFlatToTexture(AGltexture: PGLTexture; ABuffer: PByteArray; const AFlat: PByteArray;
+      APaletted: boolean; const ARipple: integer); static;
+    /// <summary>Gets the OpenGL record of a wall texture</summary>
+    class function gld_RegisterTexture(ATexture_num: integer; AMipmap: boolean): PGLTexture; static;
+    /// <summary>Binds a wall texture, building it the first time</summary>
+    class procedure gld_BindTexture(AGltexture: PGLTexture); static;
+    /// <summary>Gets the OpenGL record of a patch</summary>
+    class function gld_RegisterPatch(ALump: integer; ACm: integer; const AUnload: boolean = true): PGLTexture; static;
+    /// <summary>Binds a patch texture, building it the first time</summary>
+    class procedure gld_BindPatch(AGltexture: PGLTexture; ACm: integer); static;
+    /// <summary>Gets the OpenGL record of a flat</summary>
+    class function gld_RegisterFlat(ALump: integer; AMipmap: boolean; AFlat: integer): PGLTexture; static;
+    /// <summary>Binds a flat texture, building it the first time</summary>
+    class procedure gld_BindFlat(AGltexture: PGLTexture; const ARipple: integer); static;
+    /// <summary>Deletes the wall textures from the driver</summary>
+    class procedure gld_CleanTextures; static;
+    /// <summary>Deletes the patch and flat textures from the driver</summary>
+    class procedure gld_CleanPatchTextures; static;
+    /// <summary>Releases every texture and the arrays that hold them</summary>
+    class procedure gld_ShutDownTextures; static;
+    /// <summary>Loads the textures of the level before it starts</summary>
+    class procedure gld_Precache; static;
+    /// <summary>Forgets the last bound texture</summary>
+    class procedure gld_ResetLastTexture; static;
+    /// <summary>Creates the OpenGL texture of an external image file</summary>
+    class function gld_LoadExternalTexture(const ATexname: string; const ATransparent: boolean; const ATexmode: GLUint): GLUint; overload; static;
+    /// <summary>Creates the OpenGL texture of an external image file</summary>
+    class function gld_LoadExternalTexture(const ATexture: PTexture; const ATransparent: boolean; const ATexmode: GLUint): GLUint; overload; static;
+    /// <summary>Releases all the textures, so that they are built again</summary>
+    class procedure gld_ClearTextureMemory; static;
+    /// <summary>Texture filtering in use</summary>
+    class function gld_GetCurrTexFiltering: gl_filter_t; static;
+    /// <summary>Sets the texture filtering</summary>
+    class procedure gld_SetCurrTexFiltering(const AFlt: gl_filter_t); static;
+  end;
 
-//==============================================================================
-//
-// gld_GetCurrTexFiltering
-//
-//==============================================================================
-function gld_GetCurrTexFiltering: gl_filter_t;
-
-//==============================================================================
-//
-// gld_SetCurrTexFiltering
-//
-//==============================================================================
-procedure gld_SetCurrTexFiltering(const flt: gl_filter_t);
 
 implementation
 
@@ -273,7 +169,6 @@ uses
   r_things,
   r_hires,
   v_data,
-  DelphiDoom.GlTexture.Types,
   DelphiDoom.GlTexture.Palette,
   DelphiDoom.GlTexture.PatchPainter,
   DelphiDoom.GlTexture.FlatPainter,
@@ -300,12 +195,12 @@ end;
 // gld_InitPalettedTextures
 //
 //==============================================================================
-procedure gld_InitPalettedTextures;
+class procedure TGlTextureRoutines.gld_InitPalettedTextures;
 var
-  playpal: PByteArray;
+  LPlaypal: PByteArray;
 begin
-  playpal := V_ReadPalette(PU_STATIC);
-  transparent_pal_index := TGlTexturePalette.BuildColorMap(System.PByte(playpal), gld_palmap);
+  LPlaypal := V_ReadPalette(PU_STATIC);
+  transparent_pal_index := TGlTexturePalette.BuildColorMap(System.PByte(LPlaypal), gld_palmap);
 //  Z_ChangeTag(playpal, PU_CACHE);
 end;
 
@@ -314,10 +209,10 @@ end;
 // gld_GetTexDimension
 //
 //==============================================================================
-function gld_GetTexDimension(value: integer): integer;
+class function TGlTextureRoutines.gld_GetTexDimension(AValue: integer): integer;
 begin
   result := 1;
-  while result < value do
+  while result < AValue do
     result := result * 2;
   if result > gld_max_texturesize then
     result := gld_max_texturesize;
@@ -328,22 +223,22 @@ end;
 // gld_AddNewGLTexture
 //
 //==============================================================================
-function gld_AddNewGLTexture(texture_num: integer): PGLTexture;
+class function TGlTextureRoutines.gld_AddNewGLTexture(ATexture_num: integer): PGLTexture;
 begin
-  if (texture_num < 0) or (texture_num >= numtextures) then
+  if (ATexture_num < 0) or (ATexture_num >= numtextures) then
   begin
     result := nil;
     exit;
   end;
-  if gld_GLTextures = nil then
+  if not Assigned(gld_GLTextures) then
     gld_GLTextures := mallocz(numtextures * SizeOf(PGLTexture));
-  if gld_GLTextures[texture_num] = nil then
+  if not Assigned(gld_GLTextures[ATexture_num]) then
   begin
-    gld_GLTextures[texture_num] := mallocz(SizeOf(GLTexture));
-    gld_GLTextures[texture_num].textype := GLDT_UNREGISTERED;
-    gld_GLTextures[texture_num].texturescale := 1.0;
+    gld_GLTextures[ATexture_num] := mallocz(SizeOf(GLTexture));
+    gld_GLTextures[ATexture_num].textype := GLDT_UNREGISTERED;
+    gld_GLTextures[ATexture_num].texturescale := 1.0;
   end;
-  result := gld_GLTextures[texture_num];
+  result := gld_GLTextures[ATexture_num];
 end;
 
 //==============================================================================
@@ -351,25 +246,25 @@ end;
 // gld_AddNewGLPatchTexture
 //
 //==============================================================================
-function gld_AddNewGLPatchTexture(lump: integer): PGLTexture;
+class function TGlTextureRoutines.gld_AddNewGLPatchTexture(ALump: integer): PGLTexture;
 var
-  numlumps: integer;
+  LNumlumps: integer;
 begin
-  numlumps := TWadRoutines.W_NumLumps;
-  if (lump < 0) or (lump >= numlumps) then
+  LNumlumps := TWadRoutines.W_NumLumps;
+  if (ALump < 0) or (ALump >= LNumlumps) then
   begin
     result := nil;
     exit;
   end;
-  if gld_GLPatchTextures = nil then
-    gld_GLPatchTextures := mallocz(numlumps * SizeOf(PGLTexture));
-  if gld_GLPatchTextures[lump] = nil then
+  if not Assigned(gld_GLPatchTextures) then
+    gld_GLPatchTextures := mallocz(LNumlumps * SizeOf(PGLTexture));
+  if not Assigned(gld_GLPatchTextures[ALump]) then
   begin
-    gld_GLPatchTextures[lump] := mallocz(SizeOf(GLTexture));
-    gld_GLPatchTextures[lump].textype := GLDT_UNREGISTERED;
-    gld_GLPatchTextures[lump].texturescale := 1.0;
+    gld_GLPatchTextures[ALump] := mallocz(SizeOf(GLTexture));
+    gld_GLPatchTextures[ALump].textype := GLDT_UNREGISTERED;
+    gld_GLPatchTextures[ALump].texturescale := 1.0;
   end;
-  result := gld_GLPatchTextures[lump];
+  result := gld_GLPatchTextures[ALump];
 end;
 
 //==============================================================================
@@ -377,16 +272,16 @@ end;
 // gld_SetTexturePalette
 //
 //==============================================================================
-procedure gld_SetTexturePalette(target: TGLenum);
+class procedure TGlTextureRoutines.gld_SetTexturePalette(ATarget: TGLenum);
 var
-  playpal: PByteArray;
-  pal: TGlTextureRgbaPalette;
+  LPlaypal: PByteArray;
+  LPal: TGlTextureRgbaPalette;
 begin
   // JVAL: 28/9/2009 - General routine optimization
-  playpal := V_ReadPalette(PU_STATIC);
-  TGlTexturePalette.BuildRgba(System.PByte(playpal), transparent_pal_index, pal);
-  Z_ChangeTag(playpal, PU_CACHE);
-  gld_ColorTableEXT(target, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, @pal);
+  LPlaypal := V_ReadPalette(PU_STATIC);
+  TGlTexturePalette.BuildRgba(System.PByte(LPlaypal), transparent_pal_index, LPal);
+  Z_ChangeTag(LPlaypal, PU_CACHE);
+  gld_ColorTableEXT(ATarget, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, @LPal);
 end;
 
 //==============================================================================
@@ -396,12 +291,12 @@ end;
 // The buffer of a texture as the classes of IdTech1\GlTexture see it (issue #177)
 //
 //==============================================================================
-function gld_MakeTextureTarget(const gltexture: PGLTexture; const buffer: PByteArray): TGlTextureTarget;
+class function TGlTextureRoutines.gld_MakeTextureTarget(const AGltexture: PGLTexture; const ABuffer: PByteArray): TGlTextureTarget;
 begin
-  result.Pixels := System.PByte(buffer);
-  result.BufferWidth := gltexture.buffer_width;
-  result.RealWidth := gltexture.realtexwidth;
-  result.RealHeight := gltexture.realtexheight;
+  result.Pixels := System.PByte(ABuffer);
+  result.BufferWidth := AGltexture.buffer_width;
+  result.RealWidth := AGltexture.realtexwidth;
+  result.RealHeight := AGltexture.realtexheight;
 end;
 
 //==============================================================================
@@ -409,21 +304,21 @@ end;
 // gld_AddPatchToTexture_UnTranslated
 //
 //==============================================================================
-procedure gld_AddPatchToTexture_UnTranslated(gltexture: PGLTexture; buffer: PByteArray;
-  const patch: Ppatch_t; originx, originy: integer; paletted: boolean);
+class procedure TGlTextureRoutines.gld_AddPatchToTexture_UnTranslated(AGltexture: PGLTexture; ABuffer: PByteArray;
+  const APatch: Ppatch_t; AOriginx, AOriginy: integer; APaletted: boolean);
 var
-  playpal: PByteArray;
-  palette: TGlTexturePaletteData;
+  LPlaypal: PByteArray;
+  LPalette: TGlTexturePaletteData;
 begin
-  if (gltexture = nil) or (patch = nil) then
+  if (not Assigned(AGltexture)) or (not Assigned(APatch)) then
     exit;
 
-  playpal := V_ReadPalette(PU_STATIC);
-  palette.Colors := System.PByte(playpal);
-  palette.ColorMap := @gld_palmap[0];
-  TGlTexturePatchPainter.Paint(gld_MakeTextureTarget(gltexture, buffer), System.PByte(patch),
-    originx, originy, palette, nil, paletted);
-  Z_ChangeTag(playpal, PU_CACHE);
+  LPlaypal := V_ReadPalette(PU_STATIC);
+  LPalette.Colors := System.PByte(LPlaypal);
+  LPalette.ColorMap := @gld_palmap[0];
+  TGlTexturePatchPainter.Paint(TGlTextureRoutines.gld_MakeTextureTarget(AGltexture, ABuffer), System.PByte(APatch),
+    AOriginx, AOriginy, LPalette, nil, APaletted);
+  Z_ChangeTag(LPlaypal, PU_CACHE);
 end;
 
 //==============================================================================
@@ -431,32 +326,32 @@ end;
 // gld_AddPatchToTexture
 //
 //==============================================================================
-procedure gld_AddPatchToTexture(gltexture: PGLTexture; buffer: PByteArray;
-  const patch: Ppatch_t; originx, originy: integer; cm: integer; paletted: boolean);
+class procedure TGlTextureRoutines.gld_AddPatchToTexture(AGltexture: PGLTexture; ABuffer: PByteArray;
+  const APatch: Ppatch_t; AOriginx, AOriginy: integer; ACm: integer; APaletted: boolean);
 var
-  playpal: PByteArray;
-  trans: PByteArray;
-  palette: TGlTexturePaletteData;
+  LPlaypal: PByteArray;
+  LTrans: PByteArray;
+  LPalette: TGlTexturePaletteData;
 begin
-  if cm = Ord(CR_LIMIT) then
+  if ACm = Ord(CR_LIMIT) then
   begin
-    gld_AddPatchToTexture_Untranslated(gltexture, buffer, patch, originx, originy, paletted);
+    gld_AddPatchToTexture_Untranslated(AGltexture, ABuffer, APatch, AOriginx, AOriginy, APaletted);
     exit;
   end;
 
-  if (gltexture = nil) or (patch = nil) then
+  if (not Assigned(AGltexture)) or (not Assigned(APatch)) then
     exit;
 
-  playpal := V_ReadPalette(PU_STATIC);
-  if cm < Ord(CR_LIMIT) then
-    trans := colorregions[cm]
+  LPlaypal := V_ReadPalette(PU_STATIC);
+  if ACm < Ord(CR_LIMIT) then
+    LTrans := colorregions[ACm]
   else
-    trans := @translationtables[256 * (cm - Ord(CR_LIMIT) - 1)];
-  palette.Colors := System.PByte(playpal);
-  palette.ColorMap := @gld_palmap[0];
-  TGlTexturePatchPainter.Paint(gld_MakeTextureTarget(gltexture, buffer), System.PByte(patch),
-    originx, originy, palette, System.PByte(trans), paletted);
-  Z_ChangeTag(playpal, PU_CACHE);
+    LTrans := @translationtables[256 * (ACm - Ord(CR_LIMIT) - 1)];
+  LPalette.Colors := System.PByte(LPlaypal);
+  LPalette.ColorMap := @gld_palmap[0];
+  TGlTexturePatchPainter.Paint(TGlTextureRoutines.gld_MakeTextureTarget(AGltexture, ABuffer), System.PByte(APatch),
+    AOriginx, AOriginy, LPalette, System.PByte(LTrans), APaletted);
+  Z_ChangeTag(LPlaypal, PU_CACHE);
 end;
 
 //==============================================================================
@@ -464,11 +359,11 @@ end;
 // gld_RippleTransform
 //
 //==============================================================================
-procedure gld_RippleTransform(const buffer: pointer; const w, h: integer; const bytepp: integer; const ripple: integer);
+class procedure TGlTextureRoutines.gld_RippleTransform(const ABuffer: pointer; const AW, AH: integer; const ABytepp: integer; const ARipple: integer);
 begin
-  if ripple < 0 then
+  if ARipple < 0 then
     exit;
-  TGlTextureRipple.Transform(buffer, w, h, bytepp, PGlRippleRow(@r_defripple[ripple]));
+  TGlTextureRipple.Transform(ABuffer, AW, AH, ABytepp, PGlRippleRow(@r_defripple[ARipple]));
 end;
 
 //==============================================================================
@@ -476,31 +371,31 @@ end;
 // gld_AddFlatToTexture
 //
 //==============================================================================
-procedure gld_AddFlatToTexture(gltexture: PGLTexture; buffer: PByteArray; const flat: PByteArray;
-  paletted: boolean; const ripple: integer);
+class procedure TGlTextureRoutines.gld_AddFlatToTexture(AGltexture: PGLTexture; ABuffer: PByteArray; const AFlat: PByteArray;
+  APaletted: boolean; const ARipple: integer);
 var
-  playpal: PByteArray;
-  palette: TGlTexturePaletteData;
+  LPlaypal: PByteArray;
+  LPalette: TGlTexturePaletteData;
 begin
-  if (gltexture = nil) or (flat = nil) then
+  if (not Assigned(AGltexture)) or (not Assigned(AFlat)) then
     exit;
 
-  palette.ColorMap := @gld_palmap[0];
-  if paletted then
+  LPalette.ColorMap := @gld_palmap[0];
+  if APaletted then
   begin
-    palette.Colors := nil;
-    TGlTextureFlatPainter.Paint(gld_MakeTextureTarget(gltexture, buffer), System.PByte(flat), palette, true);
-    if ripple >= 0 then
-      gld_RippleTransform(buffer, gltexture.buffer_width, gltexture.buffer_height, 1, ripple);
+    LPalette.Colors := nil;
+    TGlTextureFlatPainter.Paint(TGlTextureRoutines.gld_MakeTextureTarget(AGltexture, ABuffer), System.PByte(AFlat), LPalette, true);
+    if ARipple >= 0 then
+      TGlTextureRoutines.gld_RippleTransform(ABuffer, AGltexture.buffer_width, AGltexture.buffer_height, 1, ARipple);
   end
   else
   begin
-    playpal := V_ReadPalette(PU_STATIC);
-    palette.Colors := System.PByte(playpal);
-    TGlTextureFlatPainter.Paint(gld_MakeTextureTarget(gltexture, buffer), System.PByte(flat), palette, false);
-    Z_ChangeTag(playpal, PU_CACHE);
-    if ripple >= 0 then
-      gld_RippleTransform(buffer, gltexture.buffer_width, gltexture.buffer_height, 4, ripple);
+    LPlaypal := V_ReadPalette(PU_STATIC);
+    LPalette.Colors := System.PByte(LPlaypal);
+    TGlTextureFlatPainter.Paint(TGlTextureRoutines.gld_MakeTextureTarget(AGltexture, ABuffer), System.PByte(AFlat), LPalette, false);
+    Z_ChangeTag(LPlaypal, PU_CACHE);
+    if ARipple >= 0 then
+      TGlTextureRoutines.gld_RippleTransform(ABuffer, AGltexture.buffer_width, AGltexture.buffer_height, 4, ARipple);
   end;
 end;
 
@@ -509,51 +404,51 @@ end;
 // gld_CheckTextureTransparency
 //
 //==============================================================================
-function gld_CheckTextureTransparency(gltexture: PGLTexture): boolean;
+class function TGlTextureRoutines.gld_CheckTextureTransparency(AGltexture: PGLTexture): boolean;
 var
-  buffer: PByteArray;
-  bufsize: integer;
-  i: integer;
-  patch: Ppatch_t;
-  texpatch: Ptexpatch_t;
+  LBuffer: PByteArray;
+  LBufsize: integer;
+  LI: integer;
+  LPatch: Ppatch_t;
+  LTexpatch: Ptexpatch_t;
 begin
   // JVAL: GLDT_LIGHT unused, light texture has default handling
   // Patches are always transparent
-  if gltexture.textype in [GLDT_LIGHT, GLDT_PATCH] then
+  if AGltexture.textype in [GLDT_LIGHT, GLDT_PATCH] then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: Flats are never transparent
-  if gltexture.textype in [GLDT_FLAT, GLDT_SKY] then
+  if AGltexture.textype in [GLDT_FLAT, GLDT_SKY] then
   begin
     result := false;
     exit;
   end;
 
   // JVAL SKY is never transparent
-  if gltexture.index = skytexture then
+  if AGltexture.index = skytexture then
   begin
     result := false;
     exit;
   end;
 
-  bufsize := gltexture.realtexwidth * gltexture.realtexheight;
-  buffer := mallocz(bufsize);
+  LBufsize := AGltexture.realtexwidth * AGltexture.realtexheight;
+  LBuffer := mallocz(LBufsize);
 
-  for i := 0 to textures[gltexture.index].patchcount - 1 do
+  for LI := 0 to textures[AGltexture.index].patchcount - 1 do
   begin
-    texpatch := @textures[gltexture.index].patches[i];
-    patch := TWadRoutines.W_CacheLumpNum(texpatch.patch, PU_STATIC);
-    TGlTextureTransparency.MarkPatch(System.PByte(buffer), gltexture.realtexwidth, gltexture.realtexheight,
-      System.PByte(patch), texpatch.originx, texpatch.originy);
-    Z_ChangeTag(patch, PU_CACHE);
+    LTexpatch := @textures[AGltexture.index].patches[LI];
+    LPatch := TWadRoutines.W_CacheLumpNum(LTexpatch.patch, PU_STATIC);
+    TGlTextureTransparency.MarkPatch(System.PByte(LBuffer), AGltexture.realtexwidth, AGltexture.realtexheight,
+      System.PByte(LPatch), LTexpatch.originx, LTexpatch.originy);
+    Z_ChangeTag(LPatch, PU_CACHE);
   end;
 
-  result := TGlTextureTransparency.HasHoles(System.PByte(buffer), bufsize);
+  result := TGlTextureTransparency.HasHoles(System.PByte(LBuffer), LBufsize);
 
-  memfree(pointer(buffer), bufsize);
+  memfree(pointer(LBuffer), LBufsize);
 end;
 
 //==============================================================================
@@ -561,35 +456,35 @@ end;
 // gld_LoadExternalTexture
 //
 //==============================================================================
-function gld_LoadExternalTexture(const texname: string; const transparent: boolean; const texmode: GLUint): GLUint;
+class function TGlTextureRoutines.gld_LoadExternalTexture(const ATexname: string; const ATransparent: boolean; const ATexmode: GLUint): GLUint;
 var
-  t: PTexture;
-  twidth: integer;
-  theight: integer;
+  LT: PTexture;
+  LTwidth: integer;
+  LTheight: integer;
 begin
-  t := gld_texturefiles.LoadTexture(texname);
-  if t = nil then
+  LT := gld_texturefiles.LoadTexture(ATexname);
+  if not Assigned(LT) then
   begin
     result := 0;
     exit;
   end;
 
-  t.ConvertTo32bit;
-  t.SwapRGB;
-  if not t.ExternalAlphaPresent then
+  LT.ConvertTo32bit;
+  LT.SwapRGB;
+  if not LT.ExternalAlphaPresent then
   begin
-    if transparent then
-      t.SetDefaultAlphaChannel
+    if ATransparent then
+      LT.SetDefaultAlphaChannel
     else
     begin
-      t.Adjust32bitTransparency;
-      t.SetAlphaChannel($FF);
+      LT.Adjust32bitTransparency;
+      LT.SetAlphaChannel($FF);
     end;
   end;
 
-  twidth := gld_GetTexDimension(t.GetWidth);
-  theight := gld_GetTexDimension(t.GetHeight);
-  t.ScaleTo(twidth, theight);
+  LTwidth := gld_GetTexDimension(LT.GetWidth);
+  LTheight := gld_GetTexDimension(LT.GetHeight);
+  LT.ScaleTo(LTwidth, LTheight);
 
   glGenTextures(1, @result);
   glBindTexture(GL_TEXTURE_2D, result);
@@ -597,10 +492,10 @@ begin
   if use_mipmapping then
   begin
     gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
-                      twidth, theight,
-                      GL_RGBA, GL_UNSIGNED_BYTE, t.GetImage);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, texmode);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, texmode);
+                      LTwidth, LTheight,
+                      GL_RGBA, GL_UNSIGNED_BYTE, LT.GetImage);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, ATexmode);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, ATexmode);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_mipmap_filter);
     if gl_texture_filter_anisotropic then
@@ -609,14 +504,14 @@ begin
   else
   begin
     glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
-                 twidth, theight,
-                 0, GL_RGBA, GL_UNSIGNED_BYTE, t.GetImage);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, texmode);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, texmode);
+                 LTwidth, LTheight,
+                 0, GL_RGBA, GL_UNSIGNED_BYTE, LT.GetImage);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, ATexmode);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, ATexmode);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_tex_filter);
   end;
-  dispose(t, destroy);
+  dispose(LT, destroy);
 end;
 
 //==============================================================================
@@ -624,32 +519,32 @@ end;
 // gld_LoadExternalTexture
 //
 //==============================================================================
-function gld_LoadExternalTexture(const t: PTexture; const transparent: boolean; const texmode: GLUint): GLUint; overload;
+class function TGlTextureRoutines.gld_LoadExternalTexture(const ATexture: PTexture; const ATransparent: boolean; const ATexmode: GLUint): GLUint;
 var
-  twidth: integer;
-  theight: integer;
+  LTwidth: integer;
+  LTheight: integer;
 begin
-  if t = nil then
+  if not Assigned(ATexture) then
   begin
     result := 0;
     exit;
   end;
 
-  t.ConvertTo32bit;
-  t.SwapRGB;
-  if not t.ExternalAlphaPresent then
+  ATexture.ConvertTo32bit;
+  ATexture.SwapRGB;
+  if not ATexture.ExternalAlphaPresent then
   begin
-    if transparent then
-      t.SetDefaultAlphaChannel
+    if ATransparent then
+      ATexture.SetDefaultAlphaChannel
     else
     begin
-      t.Adjust32bitTransparency;
-      t.SetAlphaChannel($FF);
+      ATexture.Adjust32bitTransparency;
+      ATexture.SetAlphaChannel($FF);
     end;
   end;
-  twidth := gld_GetTexDimension(t.GetWidth);
-  theight := gld_GetTexDimension(t.GetHeight);
-  t.ScaleTo(twidth, theight);
+  LTwidth := gld_GetTexDimension(ATexture.GetWidth);
+  LTheight := gld_GetTexDimension(ATexture.GetHeight);
+  ATexture.ScaleTo(LTwidth, LTheight);
 
   glGenTextures(1, @result);
   glBindTexture(GL_TEXTURE_2D, result);
@@ -657,10 +552,10 @@ begin
   if use_mipmapping then
   begin
     gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
-                      twidth, theight,
-                      GL_RGBA, GL_UNSIGNED_BYTE, t.GetImage);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, texmode);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, texmode);
+                      LTwidth, LTheight,
+                      GL_RGBA, GL_UNSIGNED_BYTE, ATexture.GetImage);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, ATexmode);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, ATexmode);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_mipmap_filter);
     if gl_texture_filter_anisotropic then
@@ -669,10 +564,10 @@ begin
   else
   begin
     glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
-                 twidth, theight,
-                 0, GL_RGBA, GL_UNSIGNED_BYTE, t.GetImage);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, texmode);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, texmode);
+                 LTwidth, LTheight,
+                 0, GL_RGBA, GL_UNSIGNED_BYTE, ATexture.GetImage);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, ATexmode);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, ATexmode);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_tex_filter);
   end;
@@ -683,23 +578,23 @@ end;
 // gld_LoadHiresTexture
 //
 //==============================================================================
-function gld_LoadHiresTexture(gltexture: PGLTexture; const texname: string; const ripple: integer): boolean;
+class function TGlTextureRoutines.gld_LoadHiresTexture(AGltexture: PGLTexture; const ATexname: string; const ARipple: integer): boolean;
 var
-  t: PTexture;
-  buffer: PByteArray;
-  twidth: integer;
-  theight: integer;
-  tfactor: integer;
-  i: integer;
-  gltexture_width: integer;
-  gltexture_height: integer;
-  gltexture_realtexwidth: integer;
-  gltexture_realtexheight: integer;
-  gltexture_tex_width: integer;
-  gltexture_tex_height: integer;
-  gltexture_buffer_width: integer;
-  gltexture_buffer_height: integer;
-  gltexture_buffer_size: integer;
+  LT: PTexture;
+  LBuffer: PByteArray;
+  LTwidth: integer;
+  LTheight: integer;
+  LTfactor: integer;
+  LI: integer;
+  LGltexture_width: integer;
+  LGltexture_height: integer;
+  LGltexture_realtexwidth: integer;
+  LGltexture_realtexheight: integer;
+  LGltexture_tex_width: integer;
+  LGltexture_tex_height: integer;
+  LGltexture_buffer_width: integer;
+  LGltexture_buffer_height: integer;
+  LGltexture_buffer_size: integer;
 begin
   if not useexternaltextures then
   begin
@@ -707,98 +602,98 @@ begin
     exit;
   end;
 
-  t := gld_texturefiles.LoadTexture(texname);
-  if t = nil then
+  LT := gld_texturefiles.LoadTexture(ATexname);
+  if not Assigned(LT) then
   begin
     result := false;
     exit;
   end;
 
-  t.ConvertTo32bit;
-  t.SwapRGB;
-  if gltexture.textype in [GLDT_FLAT, GLDT_SKY] then
+  LT.ConvertTo32bit;
+  LT.SwapRGB;
+  if AGltexture.textype in [GLDT_FLAT, GLDT_SKY] then
   begin
-    t.RemoveTransparency;
+    LT.RemoveTransparency;
   end
-  else if not t.ExternalAlphaPresent then
+  else if not LT.ExternalAlphaPresent then
   begin
-    if gld_CheckTextureTransparency(gltexture) then
-      t.SetDefaultAlphaChannel
+    if gld_CheckTextureTransparency(AGltexture) then
+      LT.SetDefaultAlphaChannel
     else
     begin
-      t.Adjust32bitTransparency;
+      LT.Adjust32bitTransparency;
       // JVAL:
       //  Set non transparent texture, setting Alpha Value to a lower value
       //  makes the texture transparent
-      t.SetAlphaChannel($FF);
+      LT.SetAlphaChannel($FF);
     end;
   end;
 
-  if ripple >= 0 then
-    gld_RippleTransform(t.GetImage, t.GetWidth, t.GetHeight, 4, ripple);
+  if ARipple >= 0 then
+    gld_RippleTransform(LT.GetImage, LT.GetWidth, LT.GetHeight, 4, ARipple);
 
-  theight := t.GetHeight;
-  tfactor := theight div gltexture.height; // Scaling
-  i := 0;
-  while 1 shl i < gld_max_texturesize do
+  LTheight := LT.GetHeight;
+  LTfactor := LTheight div AGltexture.height; // Scaling
+  LI := 0;
+  while 1 shl LI < gld_max_texturesize do
   begin
-    if tfactor <= 1 shl i then
+    if LTfactor <= 1 shl LI then
       break;
-    inc(i);
+    inc(LI);
   end;
   // JVAL Final adjustment of hi resolution textures
-  twidth := (1 shl i) * gltexture.width;
-  theight := (1 shl i) * gltexture.height;
-  while (twidth > gld_max_texturesize) or (theight > gld_max_texturesize) do
+  LTwidth := (1 shl LI) * AGltexture.width;
+  LTheight := (1 shl LI) * AGltexture.height;
+  while (LTwidth > gld_max_texturesize) or (LTheight > gld_max_texturesize) do
   begin
-    dec(i);
-    twidth := (1 shl i) * gltexture.width;
-    theight := (1 shl i) * gltexture.height;
+    dec(LI);
+    LTwidth := (1 shl LI) * AGltexture.width;
+    LTheight := (1 shl LI) * AGltexture.height;
   end;
-  t.ScaleTo(twidth, theight); // JVAL Scale the texture if needed
+  LT.ScaleTo(LTwidth, LTheight); // JVAL Scale the texture if needed
 
-  gltexture_width := t.GetWidth;
-  gltexture_height := t.GetHeight;
-  gltexture_realtexwidth := gltexture_width;
-  gltexture_realtexheight := gltexture_height;
-  gltexture_tex_width := gld_GetTexDimension(gltexture_realtexwidth);
-  gltexture_tex_height := gld_GetTexDimension(gltexture_realtexheight);
-  if gltexture.mipmap and use_mipmapping then
+  LGltexture_width := LT.GetWidth;
+  LGltexture_height := LT.GetHeight;
+  LGltexture_realtexwidth := LGltexture_width;
+  LGltexture_realtexheight := LGltexture_height;
+  LGltexture_tex_width := TGlTextureRoutines.gld_GetTexDimension(LGltexture_realtexwidth);
+  LGltexture_tex_height := TGlTextureRoutines.gld_GetTexDimension(LGltexture_realtexheight);
+  if AGltexture.mipmap and use_mipmapping then
   begin
-    gltexture_width := gltexture_tex_width;
-    gltexture_height := gltexture_tex_height;
-    gltexture_buffer_width := gltexture_realtexwidth;
-    gltexture_buffer_height := gltexture_realtexheight;
+    LGltexture_width := LGltexture_tex_width;
+    LGltexture_height := LGltexture_tex_height;
+    LGltexture_buffer_width := LGltexture_realtexwidth;
+    LGltexture_buffer_height := LGltexture_realtexheight;
   end
   else
   begin
-    gltexture_width := TGlMathRoutines.gl_i_min(gltexture_realtexwidth, gltexture_tex_width);
-    gltexture_height := TGlMathRoutines.gl_i_min(gltexture_realtexheight, gltexture_tex_height);
-    gltexture_buffer_width := gltexture_tex_width;
-    gltexture_buffer_height := gltexture_tex_height;
+    LGltexture_width := TGlMathRoutines.gl_i_min(LGltexture_realtexwidth, LGltexture_tex_width);
+    LGltexture_height := TGlMathRoutines.gl_i_min(LGltexture_realtexheight, LGltexture_tex_height);
+    LGltexture_buffer_width := LGltexture_tex_width;
+    LGltexture_buffer_height := LGltexture_tex_height;
   end;
-  gltexture_buffer_size := gltexture_buffer_width * gltexture_buffer_height * 4;
+  LGltexture_buffer_size := LGltexture_buffer_width * LGltexture_buffer_height * 4;
 
-  if ripple < 0 then
+  if ARipple < 0 then
   begin
-    if gltexture.glTexID[Ord(CR_DEFAULT)] = 0 then
-      glGenTextures(1, @gltexture.glTexID[Ord(CR_DEFAULT)]);
-    glBindTexture(GL_TEXTURE_2D, gltexture.glTexID[Ord(CR_DEFAULT)]);
+    if AGltexture.glTexID[Ord(CR_DEFAULT)] = 0 then
+      glGenTextures(1, @AGltexture.glTexID[Ord(CR_DEFAULT)]);
+    glBindTexture(GL_TEXTURE_2D, AGltexture.glTexID[Ord(CR_DEFAULT)]);
   end
   else
   begin
-    if gltexture.glRippleTexID[ripple] = 0 then
-      glGenTextures(1, @gltexture.glRippleTexID[ripple]);
-    glBindTexture(GL_TEXTURE_2D, gltexture.glRippleTexID[ripple]);
+    if AGltexture.glRippleTexID[ARipple] = 0 then
+      glGenTextures(1, @AGltexture.glRippleTexID[ARipple]);
+    glBindTexture(GL_TEXTURE_2D, AGltexture.glRippleTexID[ARipple]);
   end;
 
-  if (gltexture_tex_width = gltexture_width) and (gltexture_tex_height = gltexture_height) then
+  if (LGltexture_tex_width = LGltexture_width) and (LGltexture_tex_height = LGltexture_height) then
   begin
-    if gltexture.mipmap and use_mipmapping then
+    if AGltexture.mipmap and use_mipmapping then
     begin
       gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
-                        gltexture_buffer_width, gltexture_buffer_height,
-                        GL_RGBA, GL_UNSIGNED_BYTE, t.GetImage);
+                        LGltexture_buffer_width, LGltexture_buffer_height,
+                        GL_RGBA, GL_UNSIGNED_BYTE, LT.GetImage);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
@@ -809,8 +704,8 @@ begin
     else
     begin
       glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
-                   gltexture_buffer_width, gltexture_buffer_height,
-                   0, GL_RGBA, GL_UNSIGNED_BYTE, t.GetImage);
+                   LGltexture_buffer_width, LGltexture_buffer_height,
+                   0, GL_RGBA, GL_UNSIGNED_BYTE, LT.GetImage);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
@@ -819,25 +714,25 @@ begin
   end
   else
   begin
-    if gltexture_buffer_width = gltexture_width then
+    if LGltexture_buffer_width = LGltexture_width then
     begin
-      buffer := malloc(gltexture_buffer_size);
-      memcpy(buffer, t.GetImage, gltexture_width * gltexture_height * 4);
+      LBuffer := malloc(LGltexture_buffer_size);
+      memcpy(LBuffer, LT.GetImage, LGltexture_width * LGltexture_height * 4);
     end
     else
     begin
-      buffer := mallocz(gltexture_buffer_size);
-      theight := t.GetHeight;
-      twidth := t.GetWidth;
-      for i := 0 to theight - 1 do
-        t.GetRow32(i, tWidth, @buffer[i * gltexture_buffer_width * 4]);
+      LBuffer := mallocz(LGltexture_buffer_size);
+      LTheight := LT.GetHeight;
+      LTwidth := LT.GetWidth;
+      for LI := 0 to LTheight - 1 do
+        LT.GetRow32(LI, LTwidth, @LBuffer[LI * LGltexture_buffer_width * 4]);
     end;
 
-    if gltexture.mipmap and use_mipmapping then
+    if AGltexture.mipmap and use_mipmapping then
     begin
       gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
-                        gltexture_buffer_width, gltexture_buffer_height,
-                        GL_RGBA, GL_UNSIGNED_BYTE, buffer);
+                        LGltexture_buffer_width, LGltexture_buffer_height,
+                        GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
@@ -848,17 +743,17 @@ begin
     else
     begin
       glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
-                   gltexture_buffer_width, gltexture_buffer_height,
-                   0, GL_RGBA, GL_UNSIGNED_BYTE, buffer);
+                   LGltexture_buffer_width, LGltexture_buffer_height,
+                   0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_tex_filter);
     end;
 
-    memfree(pointer(buffer), gltexture_buffer_size);
+    memfree(pointer(LBuffer), LGltexture_buffer_size);
   end;
-  dispose(t, destroy);
+  dispose(LT, destroy);
 
   result := true;
 end;
@@ -868,25 +763,25 @@ end;
 // gld_RegisterTexture
 //
 //==============================================================================
-function gld_RegisterTexture(texture_num: integer; mipmap:  boolean): PGLTexture;
+class function TGlTextureRoutines.gld_RegisterTexture(ATexture_num: integer; AMipmap:  boolean): PGLTexture;
 var
-  texture: Ptexture_t;
+  LTexture: Ptexture_t;
 begin
-  result := gld_AddNewGLTexture(texture_num);
-  if result = nil then
+  result := gld_AddNewGLTexture(ATexture_num);
+  if not Assigned(result) then
     exit;
 
   if result.textype = GLDT_UNREGISTERED then
   begin
-    if (texture_num >= 0) or (texture_num < numtextures) then
-      texture := textures[texture_num]
+    if (ATexture_num >= 0) or (ATexture_num < numtextures) then
+      LTexture := textures[ATexture_num]
     else
       exit;
     result.textype := GLDT_BROKEN;
-    result.index := texture_num;
-    result.mipmap := mipmap;
-    result.realtexwidth := texture.width;
-    result.realtexheight := texture.height;
+    result.index := ATexture_num;
+    result.mipmap := AMipmap;
+    result.realtexwidth := LTexture.width;
+    result.realtexheight := LTexture.height;
     result.leftoffset := 0;
     result.topoffset := 0;
     result.tex_width := gld_GetTexDimension(result.realtexwidth);
@@ -928,20 +823,20 @@ end;
 // gld_BindTexture
 //
 //==============================================================================
-procedure gld_BindTexture(gltexture: PGLTexture);
+class procedure TGlTextureRoutines.gld_BindTexture(AGltexture: PGLTexture);
 var
-  patch: Ppatch_t;
-  texpatch: Ptexpatch_t;
-  i: integer;
-  buffer: PByteArray;
-  skyhack: boolean;
+  LPatch: Ppatch_t;
+  LTexpatch: Ptexpatch_t;
+  LI: integer;
+  LBuffer: PByteArray;
+  LSkyhack: boolean;
 begin
-  if (gltexture = last_gltexture) and (last_cm = -1) and (last_ripple = -1)  then
+  if (AGltexture = last_gltexture) and (last_cm = -1) and (last_ripple = -1)  then
     exit;
-  last_gltexture := gltexture;
+  last_gltexture := AGltexture;
   last_cm := -1;
   last_ripple := -1;
-  if gltexture = nil then
+  if not Assigned(AGltexture) then
   begin
     glBindTexture(GL_TEXTURE_2D, 0);
 {$IFDEF DEBUG}
@@ -950,61 +845,61 @@ begin
     last_cm := -1;
     exit;
   end;
-  if gltexture.textype <> GLDT_TEXTURE then
-    if gltexture.textype <> GLDT_SKY then
+  if AGltexture.textype <> GLDT_TEXTURE then
+    if AGltexture.textype <> GLDT_SKY then
     begin
       glBindTexture(GL_TEXTURE_2D, 0);
       last_gltexture := nil;
       last_cm := -1;
       exit;
     end;
-  if gltexture.glTexID[Ord(CR_DEFAULT)] <> 0 then
+  if AGltexture.glTexID[Ord(CR_DEFAULT)] <> 0 then
   begin
-    glBindTexture(GL_TEXTURE_2D, gltexture.glTexID[Ord(CR_DEFAULT)]);
-    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_RESIDENT, @i);
+    glBindTexture(GL_TEXTURE_2D, AGltexture.glTexID[Ord(CR_DEFAULT)]);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_RESIDENT, @LI);
 {    if i = GL_TRUE then    }
       exit;
   end;
 
-  if gld_LoadHiresTexture(gltexture, string(textures[gltexture.index].name), -1) then
+  if TGlTextureRoutines.gld_LoadHiresTexture(AGltexture, string(textures[AGltexture.index].name), -1) then
     exit;
 
-  buffer := malloc(gltexture.buffer_size);
-  if (not (gltexture.mipmap and use_mipmapping)) and gl_paletted_texture then
-    memset(buffer, transparent_pal_index, gltexture.buffer_size)
+  LBuffer := malloc(AGltexture.buffer_size);
+  if (not (AGltexture.mipmap and use_mipmapping)) and gl_paletted_texture then
+    memset(LBuffer, transparent_pal_index, AGltexture.buffer_size)
   else
-    MT_ZeroMemory(buffer, gltexture.buffer_size);
+    MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
 
   // JVAL: This fixes originx <> 0 or originy <> 0 for sky textures.
-  skyhack := false;
-  if (gltexture.index = skytexture) and (textures[skytexture].patchcount = 1) then
+  LSkyhack := false;
+  if (AGltexture.index = skytexture) and (textures[skytexture].patchcount = 1) then
     if (textures[skytexture].patches[0].originx <> 0) or (textures[skytexture].patches[0].originy <> 0) then
     begin
-      patch := TWadRoutines.W_CacheLumpNum(textures[skytexture].patches[0].patch, PU_STATIC);
-      gld_AddPatchToTexture_Untranslated(gltexture, buffer, patch, 0, 0,
-                                         not (gltexture.mipmap and use_mipmapping) and gl_paletted_texture);
-      Z_ChangeTag(patch, PU_CACHE);
-      skyhack := true;
+      LPatch := TWadRoutines.W_CacheLumpNum(textures[skytexture].patches[0].patch, PU_STATIC);
+      gld_AddPatchToTexture_Untranslated(AGltexture, LBuffer, LPatch, 0, 0,
+                                         not (AGltexture.mipmap and use_mipmapping) and gl_paletted_texture);
+      Z_ChangeTag(LPatch, PU_CACHE);
+      LSkyhack := true;
     end;
 
-  if not skyhack then
-    for i := 0 to textures[gltexture.index].patchcount - 1 do
+  if not LSkyhack then
+    for LI := 0 to textures[AGltexture.index].patchcount - 1 do
     begin
-      texpatch := @textures[gltexture.index].patches[i];
-      patch := TWadRoutines.W_CacheLumpNum(texpatch.patch, PU_STATIC);
-      gld_AddPatchToTexture_Untranslated(gltexture, buffer, patch, texpatch.originx, texpatch.originy, {13,}
-                                         not (gltexture.mipmap and use_mipmapping) and gl_paletted_texture);
-      Z_ChangeTag(patch, PU_CACHE);
+      LTexpatch := @textures[AGltexture.index].patches[LI];
+      LPatch := TWadRoutines.W_CacheLumpNum(LTexpatch.patch, PU_STATIC);
+      gld_AddPatchToTexture_Untranslated(AGltexture, LBuffer, LPatch, LTexpatch.originx, LTexpatch.originy, {13,}
+                                         not (AGltexture.mipmap and use_mipmapping) and gl_paletted_texture);
+      Z_ChangeTag(LPatch, PU_CACHE);
     end;
 
-  if gltexture.glTexID[Ord(CR_DEFAULT)] = 0 then
-    glGenTextures(1, @gltexture.glTexID[Ord(CR_DEFAULT)]);
-  glBindTexture(GL_TEXTURE_2D, gltexture.glTexID[Ord(CR_DEFAULT)]);
-  if gltexture.mipmap and use_mipmapping then
+  if AGltexture.glTexID[Ord(CR_DEFAULT)] = 0 then
+    glGenTextures(1, @AGltexture.glTexID[Ord(CR_DEFAULT)]);
+  glBindTexture(GL_TEXTURE_2D, AGltexture.glTexID[Ord(CR_DEFAULT)]);
+  if AGltexture.mipmap and use_mipmapping then
   begin
     gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
-                      gltexture.buffer_width, gltexture.buffer_height,
-                      GL_RGBA, GL_UNSIGNED_BYTE, buffer);
+                      AGltexture.buffer_width, AGltexture.buffer_height,
+                      GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
@@ -1018,19 +913,19 @@ begin
     begin
       gld_SetTexturePalette(GL_TEXTURE_2D);
       glTexImage2D(GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT,
-                   gltexture.buffer_width, gltexture.buffer_height,
-                   0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, buffer);
+                   AGltexture.buffer_width, AGltexture.buffer_height,
+                   0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, LBuffer);
     end
     else
       glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
-                   gltexture.buffer_width, gltexture.buffer_height,
-                   0, GL_RGBA, GL_UNSIGNED_BYTE, buffer);
+                   AGltexture.buffer_width, AGltexture.buffer_height,
+                   0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_tex_filter);
   end;
-  memfree(pointer(buffer), gltexture.buffer_size);
+  memfree(pointer(LBuffer), AGltexture.buffer_size);
 end;
 
 //==============================================================================
@@ -1038,28 +933,28 @@ end;
 // gld_RegisterPatch
 //
 //==============================================================================
-function gld_RegisterPatch(lump: integer; cm: integer; const unload: boolean = true): PGLTexture;
+class function TGlTextureRoutines.gld_RegisterPatch(ALump: integer; ACm: integer; const AUnload: boolean = true): PGLTexture;
 var
-  patch: Ppatch_t;
+  LPatch: Ppatch_t;
 begin
-  result := gld_AddNewGLPatchTexture(lump);
-  if result = nil then
+  result := gld_AddNewGLPatchTexture(ALump);
+  if not Assigned(result) then
     exit;
   if result.textype = GLDT_UNREGISTERED then
   begin
-    patch := TSpriteTextureRoutines.W_CacheSpriteNum(lump, nil, PU_STATIC);
-    if patch = nil then
+    LPatch := TSpriteTextureRoutines.W_CacheSpriteNum(ALump, nil, PU_STATIC);
+    if not Assigned(LPatch) then
     begin
       result := nil;
       exit;
     end;
     result.textype := GLDT_BROKEN;
-    result.index := lump;
+    result.index := ALump;
     result.mipmap := false;
-    result.realtexwidth := patch.width;
-    result.realtexheight := patch.height;
-    result.leftoffset := patch.leftoffset;
-    result.topoffset := patch.topoffset;
+    result.realtexwidth := LPatch.width;
+    result.realtexheight := LPatch.height;
+    result.leftoffset := LPatch.leftoffset;
+    result.topoffset := LPatch.topoffset;
     result.tex_width := gld_GetTexDimension(result.realtexwidth);
     result.tex_height := gld_GetTexDimension(result.realtexheight);
     result.width := TGlMathRoutines.gl_i_min(result.realtexwidth, result.tex_width);
@@ -1076,8 +971,8 @@ begin
       result.inv_buffer_height := 0.0;
     result.buffer_size := result.buffer_width * result.buffer_height * 4;
     result.heightscale := result.height / result.tex_height;
-    if unload then
-      Z_ChangeTag(patch, PU_CACHE);
+    if AUnload then
+      Z_ChangeTag(LPatch, PU_CACHE);
     if result.realtexwidth > result.buffer_width then
       exit;
     if result.realtexheight > result.buffer_height then
@@ -1091,88 +986,88 @@ end;
 // gld_BindPatch
 //
 //==============================================================================
-procedure gld_BindPatch(gltexture: PGLTexture; cm: integer);
+class procedure TGlTextureRoutines.gld_BindPatch(AGltexture: PGLTexture; ACm: integer);
 var
-  patch: Ppatch_t;
-  i: integer;
-  buffer: PByteArray;
-  trans: PByteArray;
+  LPatch: Ppatch_t;
+  LI: integer;
+  LBuffer: PByteArray;
+  LTrans: PByteArray;
 
-  function _fix_sprite_name(const sname: string): string;
+  function _fix_sprite_name(const ASname: string): string;
   var
-    x: integer;
+    LX: integer;
   begin
-    result := sname;
-    for x := 1 to Length(result) do
-      if result[x] = '\' then
-        result[x] := '^';
+    result := ASname;
+    for LX := 1 to Length(result) do
+      if result[LX] = '\' then
+        result[LX] := '^';
   end;
 
 begin
-  if (gltexture = last_gltexture) and (cm = last_cm) and (last_ripple = -1) then
+  if (AGltexture = last_gltexture) and (ACm = last_cm) and (last_ripple = -1) then
     exit;
-  last_gltexture := gltexture;
-  last_cm := cm;
+  last_gltexture := AGltexture;
+  last_cm := ACm;
   last_ripple := -1;
-  if gltexture = nil then
+  if not Assigned(AGltexture) then
     exit;
-  if gltexture.textype <> GLDT_PATCH then
+  if AGltexture.textype <> GLDT_PATCH then
   begin
     glBindTexture(GL_TEXTURE_2D, 0);
     last_gltexture := nil;
     last_cm := -1;
     exit;
   end;
-  if gltexture.glTexID[cm] <> 0 then
+  if AGltexture.glTexID[ACm] <> 0 then
   begin
-    glBindTexture(GL_TEXTURE_2D, gltexture.glTexID[cm]);
-    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_RESIDENT, @i);
+    glBindTexture(GL_TEXTURE_2D, AGltexture.glTexID[ACm]);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_RESIDENT, @LI);
 {    if i = GL_TRUE then   }
       exit;
   end;
 
-  if cm = Ord(CR_DEFAULT) then
+  if ACm = Ord(CR_DEFAULT) then
   begin
-    if gld_LoadHiresTexture(gltexture, _fix_sprite_name(string(TWadRoutines.W_GetNameForNum(gltexture.index))), -1) then
+    if TGlTextureRoutines.gld_LoadHiresTexture(AGltexture, _fix_sprite_name(string(TWadRoutines.W_GetNameForNum(AGltexture.index))), -1) then
       exit;
-    trans := nil;
+    LTrans := nil;
   end
   else
   begin
-    if cm < Ord(CR_LIMIT) then
-      trans := colorregions[cm]
+    if ACm < Ord(CR_LIMIT) then
+      LTrans := colorregions[ACm]
     else
-      trans := @translationtables[256 * (cm - Ord(CR_LIMIT) - 1)];
+      LTrans := @translationtables[256 * (ACm - Ord(CR_LIMIT) - 1)];
   end;
 
-  patch := TSpriteTextureRoutines.W_CacheSpriteNum(gltexture.index, trans, PU_STATIC);
-  buffer := malloc(gltexture.buffer_size);
+  LPatch := TSpriteTextureRoutines.W_CacheSpriteNum(AGltexture.index, LTrans, PU_STATIC);
+  LBuffer := malloc(AGltexture.buffer_size);
   if gl_paletted_texture then
-    memset(buffer, transparent_pal_index, gltexture.buffer_size)
+    memset(LBuffer, transparent_pal_index, AGltexture.buffer_size)
   else
-    MT_ZeroMemory(buffer, gltexture.buffer_size);
-  gld_AddPatchToTexture(gltexture, buffer, patch, 0, 0, cm, gl_paletted_texture); // JVAL SOS
-  if gltexture.glTexID[cm] = 0 then
-    glGenTextures(1, @gltexture.glTexID[cm]);
-  glBindTexture(GL_TEXTURE_2D, gltexture.glTexID[cm]);
+    MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
+  gld_AddPatchToTexture(AGltexture, LBuffer, LPatch, 0, 0, ACm, gl_paletted_texture); // JVAL SOS
+  if AGltexture.glTexID[ACm] = 0 then
+    glGenTextures(1, @AGltexture.glTexID[ACm]);
+  glBindTexture(GL_TEXTURE_2D, AGltexture.glTexID[ACm]);
 
   if gl_paletted_texture then
   begin
     gld_SetTexturePalette(GL_TEXTURE_2D);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT,
-                 gltexture.buffer_width, gltexture.buffer_height,
-                 0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, buffer);
+                 AGltexture.buffer_width, AGltexture.buffer_height,
+                 0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, LBuffer);
   end
   else
     glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
-                 gltexture.buffer_width, gltexture.buffer_height,
-                 0, GL_RGBA, GL_UNSIGNED_BYTE, buffer);
+                 AGltexture.buffer_width, AGltexture.buffer_height,
+                 0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_tex_filter);
-  memfree(pointer(buffer), gltexture.buffer_size);
-  Z_ChangeTag(patch, PU_CACHE);
+  memfree(pointer(LBuffer), AGltexture.buffer_size);
+  Z_ChangeTag(LPatch, PU_CACHE);
 end;
 
 //==============================================================================
@@ -1180,43 +1075,43 @@ end;
 // gld_RegisterFlat
 //
 //==============================================================================
-function gld_RegisterFlat(lump: integer; mipmap: boolean; flat: integer): PGLTexture;
+class function TGlTextureRoutines.gld_RegisterFlat(ALump: integer; AMipmap: boolean; AFlat: integer): PGLTexture;
 var
-  lumplen: integer;
+  LLumplen: integer;
 begin
-  result := gld_AddNewGLPatchTexture(lump);
-  if result = nil then
+  result := gld_AddNewGLPatchTexture(ALump);
+  if not Assigned(result) then
     exit;
   if result.textype = GLDT_UNREGISTERED then
   begin
     result.textype := GLDT_BROKEN;
-    result.index := lump;
-    result.mipmap := mipmap;
-    lumplen := TWadRoutines.W_LumpLength(lump);
+    result.index := ALump;
+    result.mipmap := AMipmap;
+    LLumplen := TWadRoutines.W_LumpLength(ALump);
     // JVAL
     // Use 8192 to preserve Heretic and Hexen scrolling flats :)
-    if lumplen <= 8192 then
+    if LLumplen <= 8192 then
     begin
       result.realtexwidth := 64;
       result.realtexheight := 64;
     end
     else
     begin
-      result.realtexwidth := round(sqrt(lumplen));
+      result.realtexwidth := round(sqrt(LLumplen));
       result.realtexheight := result.realtexwidth;
     end;
     result.leftoffset := 0;
     result.topoffset := 0;
     result.tex_width := gld_GetTexDimension(result.realtexwidth);
     result.tex_height := gld_GetTexDimension(result.realtexheight);
-    if flat < 0 then
+    if AFlat < 0 then
       result.texturescale := 1.0
     else
     begin
-      if flats[flats[flat].translation].size = 0 then
+      if flats[flats[AFlat].translation].size = 0 then
         result.texturescale := 1.0
       else
-        result.texturescale := 64 / dsscalesize[flats[flats[flat].translation].size].flatsize;
+        result.texturescale := 64 / dsscalesize[flats[flats[AFlat].translation].size].flatsize;
     end;
     if result.mipmap and use_mipmapping then
     begin
@@ -1255,73 +1150,73 @@ end;
 // gld_BindFlat
 //
 //==============================================================================
-procedure gld_BindFlat(gltexture: PGLTexture; const ripple: integer);
+class procedure TGlTextureRoutines.gld_BindFlat(AGltexture: PGLTexture; const ARipple: integer);
 var
-  flat: PByteArray;
-  i: integer;
-  buffer: PByteArray;
+  LFlat: PByteArray;
+  LI: integer;
+  LBuffer: PByteArray;
 begin
-  if (gltexture = last_gltexture) and (last_cm = -1) and (last_ripple = ripple) then
+  if (AGltexture = last_gltexture) and (last_cm = -1) and (last_ripple = ARipple) then
     exit;
-  last_gltexture := gltexture;
+  last_gltexture := AGltexture;
   last_cm := -1;
-  last_ripple := ripple;
-  if gltexture = nil then
+  last_ripple := ARipple;
+  if not Assigned(AGltexture) then
     exit;
-  if gltexture.textype <> GLDT_FLAT then
+  if AGltexture.textype <> GLDT_FLAT then
   begin
     glBindTexture(GL_TEXTURE_2D, 0);
     last_gltexture := nil;
     exit;
   end;
-  if ripple = -1 then
+  if ARipple = -1 then
   begin
-    if gltexture.glTexID[Ord(CR_DEFAULT)] <> 0 then
+    if AGltexture.glTexID[Ord(CR_DEFAULT)] <> 0 then
     begin
-      glBindTexture(GL_TEXTURE_2D, gltexture.glTexID[Ord(CR_DEFAULT)]);
-      glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_RESIDENT, @i);
+      glBindTexture(GL_TEXTURE_2D, AGltexture.glTexID[Ord(CR_DEFAULT)]);
+      glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_RESIDENT, @LI);
       exit;
     end;
   end
   else
   begin
-    if gltexture.glRippleTexID[ripple] <> 0 then
+    if AGltexture.glRippleTexID[ARipple] <> 0 then
     begin
-      glBindTexture(GL_TEXTURE_2D, gltexture.glRippleTexID[ripple]);
-      glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_RESIDENT, @i);
+      glBindTexture(GL_TEXTURE_2D, AGltexture.glRippleTexID[ARipple]);
+      glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_RESIDENT, @LI);
       exit;
     end;
   end;
 
-  if gld_LoadHiresTexture(gltexture, string(TWadRoutines.W_GetNameForNum(gltexture.index)), ripple) then
+  if TGlTextureRoutines.gld_LoadHiresTexture(AGltexture, string(TWadRoutines.W_GetNameForNum(AGltexture.index)), ARipple) then
     exit;
 
-  flat := TWadRoutines.W_CacheLumpNum(gltexture.index, PU_STATIC);
-  buffer := malloc(gltexture.buffer_size);
-  if (not (gltexture.mipmap and use_mipmapping)) and gl_paletted_texture then
-    memset(buffer, transparent_pal_index, gltexture.buffer_size)
+  LFlat := TWadRoutines.W_CacheLumpNum(AGltexture.index, PU_STATIC);
+  LBuffer := malloc(AGltexture.buffer_size);
+  if (not (AGltexture.mipmap and use_mipmapping)) and gl_paletted_texture then
+    memset(LBuffer, transparent_pal_index, AGltexture.buffer_size)
   else
-    MT_ZeroMemory(buffer, gltexture.buffer_size);
-  gld_AddFlatToTexture(gltexture, buffer, flat, not (gltexture.mipmap and use_mipmapping) and gl_paletted_texture, ripple);
+    MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
+  gld_AddFlatToTexture(AGltexture, LBuffer, LFlat, not (AGltexture.mipmap and use_mipmapping) and gl_paletted_texture, ARipple);
 
-  if ripple = -1 then
+  if ARipple = -1 then
   begin
-    if gltexture.glTexID[Ord(CR_DEFAULT)] = 0 then
-      glGenTextures(1, @gltexture.glTexID[Ord(CR_DEFAULT)]);
-    glBindTexture(GL_TEXTURE_2D, gltexture.glTexID[Ord(CR_DEFAULT)]);
+    if AGltexture.glTexID[Ord(CR_DEFAULT)] = 0 then
+      glGenTextures(1, @AGltexture.glTexID[Ord(CR_DEFAULT)]);
+    glBindTexture(GL_TEXTURE_2D, AGltexture.glTexID[Ord(CR_DEFAULT)]);
   end
   else
   begin
-    if gltexture.glRippleTexID[ripple] = 0 then
-      glGenTextures(1, @gltexture.glRippleTexID[ripple]);
-    glBindTexture(GL_TEXTURE_2D, gltexture.glRippleTexID[ripple]);
+    if AGltexture.glRippleTexID[ARipple] = 0 then
+      glGenTextures(1, @AGltexture.glRippleTexID[ARipple]);
+    glBindTexture(GL_TEXTURE_2D, AGltexture.glRippleTexID[ARipple]);
   end;
 
-  if gltexture.mipmap and use_mipmapping then
+  if AGltexture.mipmap and use_mipmapping then
   begin
     gluBuild2DMipmaps(GL_TEXTURE_2D, gl_tex_format,
-                      gltexture.buffer_width, gltexture.buffer_height,
-                      GL_RGBA, GL_UNSIGNED_BYTE, buffer);
+                      AGltexture.buffer_width, AGltexture.buffer_height,
+                      GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
@@ -1335,20 +1230,20 @@ begin
     begin
       gld_SetTexturePalette(GL_TEXTURE_2D);
       glTexImage2D(GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT,
-                   gltexture.buffer_width, gltexture.buffer_height,
-                   0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, buffer);
+                   AGltexture.buffer_width, AGltexture.buffer_height,
+                   0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, LBuffer);
     end
     else
       glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
-                   gltexture.buffer_width, gltexture.buffer_height,
-                   0, GL_RGBA, GL_UNSIGNED_BYTE, buffer);
+                   AGltexture.buffer_width, AGltexture.buffer_height,
+                   0, GL_RGBA, GL_UNSIGNED_BYTE, LBuffer);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_tex_filter);
   end;
-  memfree(pointer(buffer), gltexture.buffer_size);
-  Z_ChangeTag(flat, PU_CACHE);
+  memfree(pointer(LBuffer), AGltexture.buffer_size);
+  Z_ChangeTag(LFlat, PU_CACHE);
 end;
 
 //==============================================================================
@@ -1356,19 +1251,19 @@ end;
 // gld_CleanTextures
 //
 //==============================================================================
-procedure gld_CleanTextures;
+class procedure TGlTextureRoutines.gld_CleanTextures;
 var
-  i, j: integer;
+  LI, LJ: integer;
 begin
-  if gld_GLTextures = nil then
+  if not Assigned(gld_GLTextures) then
     exit;
-  for i := 0 to numtextures - 1 do
+  for LI := 0 to numtextures - 1 do
   begin
-    if gld_GLTextures[i] <> nil then
+    if Assigned(gld_GLTextures[LI]) then
     begin
-      for j := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
-        glDeleteTextures(1, @gld_GLTextures[i].glTexID[j]);
-      memfree(pointer(gld_GLTextures[i]), SizeOf(GLTexture));
+      for LJ := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
+        glDeleteTextures(1, @gld_GLTextures[LI].glTexID[LJ]);
+      memfree(pointer(gld_GLTextures[LI]), SizeOf(GLTexture));
     end;
   end;
   ZeroMemory(gld_GLTextures, numtextures * SizeOf(PGLTexture));
@@ -1379,24 +1274,24 @@ end;
 // gld_CleanPatchTextures
 //
 //==============================================================================
-procedure gld_CleanPatchTextures;
+class procedure TGlTextureRoutines.gld_CleanPatchTextures;
 var
-  i, j: integer;
-  numlumps: integer;
+  LI, LJ: integer;
+  LNumlumps: integer;
 begin
-  if gld_GLPatchTextures = nil then
+  if not Assigned(gld_GLPatchTextures) then
     exit;
-  numlumps := TWadRoutines.W_NumLumps;
-  for i := 0 to numlumps - 1 do
+  LNumlumps := TWadRoutines.W_NumLumps;
+  for LI := 0 to LNumlumps - 1 do
   begin
-    if gld_GLPatchTextures[i] <> nil then
+    if Assigned(gld_GLPatchTextures[LI]) then
     begin
-      for j := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
-        glDeleteTextures(1, @gld_GLPatchTextures[i].glTexID[j]);
-      memfree(pointer(gld_GLPatchTextures[i]), SizeOf(GLTexture));
+      for LJ := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
+        glDeleteTextures(1, @gld_GLPatchTextures[LI].glTexID[LJ]);
+      memfree(pointer(gld_GLPatchTextures[LI]), SizeOf(GLTexture));
     end;
   end;
-  ZeroMemory(gld_GLPatchTextures, numlumps * SizeOf(PGLTexture));
+  ZeroMemory(gld_GLPatchTextures, LNumlumps * SizeOf(PGLTexture));
 end;
 
 //==============================================================================
@@ -1404,39 +1299,39 @@ end;
 // gld_ShutDownTextures
 //
 //==============================================================================
-procedure gld_ShutDownTextures;
+class procedure TGlTextureRoutines.gld_ShutDownTextures;
 var
-  i, j: integer;
-  numlumps: integer;
+  LI, LJ: integer;
+  LNumlumps: integer;
 begin
 
-  if gld_GLTextures <> nil then
+  if Assigned(gld_GLTextures) then
   begin
-    for i := 0 to numtextures - 1 do
+    for LI := 0 to numtextures - 1 do
     begin
-      if gld_GLTextures[i] <> nil then
+      if Assigned(gld_GLTextures[LI]) then
       begin
-        for j := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
-          glDeleteTextures(1, @gld_GLTextures[i].glTexID[j]);
-        memfree(pointer(gld_GLTextures[i]), SizeOf(GLTexture));
+        for LJ := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
+          glDeleteTextures(1, @gld_GLTextures[LI].glTexID[LJ]);
+        memfree(pointer(gld_GLTextures[LI]), SizeOf(GLTexture));
       end;
     end;
     memfree(pointer(gld_GLTextures), numtextures * SizeOf(PGLTexture));
   end;
 
-  if gld_GLPatchTextures <> nil then
+  if Assigned(gld_GLPatchTextures) then
   begin
-    numlumps := TWadRoutines.W_NumLumps;
-    for i := 0 to numlumps - 1 do
+    LNumlumps := TWadRoutines.W_NumLumps;
+    for LI := 0 to LNumlumps - 1 do
     begin
-      if gld_GLPatchTextures[i] <> nil then
+      if Assigned(gld_GLPatchTextures[LI]) then
       begin
-        for j := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
-          glDeleteTextures(1, @gld_GLPatchTextures[i].glTexID[j]);
-        memfree(pointer(gld_GLPatchTextures[i]), SizeOf(GLTexture));
+        for LJ := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
+          glDeleteTextures(1, @gld_GLPatchTextures[LI].glTexID[LJ]);
+        memfree(pointer(gld_GLPatchTextures[LI]), SizeOf(GLTexture));
       end;
     end;
-    memfree(pointer(gld_GLPatchTextures), numlumps * SizeOf(PGLTexture));
+    memfree(pointer(gld_GLPatchTextures), LNumlumps * SizeOf(PGLTexture));
   end;
 end;
 
@@ -1445,55 +1340,55 @@ end;
 // gld_Precache
 //
 //==============================================================================
-procedure gld_Precache;
+class procedure TGlTextureRoutines.gld_Precache;
 var
-  i, j, k: integer;
-  hitlist: PBooleanArray;
-  size: integer;
-  th: Pthinker_t;
-  sflump: PIntegerArray;
-  psd: Pside_t;
-  psec: Psector_t;
+  LI, LJ, LK: integer;
+  LHitlist: PBooleanArray;
+  LSize: integer;
+  LTh: Pthinker_t;
+  LSflump: PIntegerArray;
+  LPsd: Pside_t;
+  LPsec: Psector_t;
 begin
   if TGameSession.DemoPlayback then
     exit;
 
   if numflats > numsprites then
-    size := numflats
+    LSize := numflats
   else
-    size := numsprites;
-  if numtextures > size then
-    size := numtextures;
+    LSize := numsprites;
+  if numtextures > LSize then
+    LSize := numtextures;
 
-  hitlist := malloc(size);
+  LHitlist := malloc(LSize);
 
   // Precache flats.
 
-  ZeroMemory(hitlist, numflats);
+  ZeroMemory(LHitlist, numflats);
 
-  psec := @sectors[numsectors];
-  while NativeInt(psec) <> NativeInt(sectors) do
+  LPsec := @sectors[numsectors];
+  while NativeInt(LPsec) <> NativeInt(sectors) do
   begin
-    dec(psec);
-    hitlist[psec.floorpic] := true;
-    hitlist[psec.ceilingpic] := true;
+    dec(LPsec);
+    LHitlist[LPsec.floorpic] := true;
+    LHitlist[LPsec.ceilingpic] := true;
   end;
 
-  for i := numflats - 1 downto 0 do
-    if hitlist[i] then
-      gld_BindFlat(gld_RegisterFlat(flats[i].lump, true, i), -1);
+  for LI := numflats - 1 downto 0 do
+    if LHitlist[LI] then
+      gld_BindFlat(gld_RegisterFlat(flats[LI].lump, true, LI), -1);
 
   // Precache textures.
 
-  ZeroMemory(hitlist, numtextures);
+  ZeroMemory(LHitlist, numtextures);
 
-  psd := @sides[numsides];
-  while NativeInt(psd) <> NativeInt(sides) do
+  LPsd := @sides[numsides];
+  while NativeInt(LPsd) <> NativeInt(sides) do
   begin
-    dec(psd);
-    hitlist[psd.bottomtexture] := true;
-    hitlist[psd.toptexture] := true;
-    hitlist[psd.midtexture] := true;
+    dec(LPsd);
+    LHitlist[LPsd.bottomtexture] := true;
+    LHitlist[LPsd.toptexture] := true;
+    LHitlist[LPsd.midtexture] := true;
   end;
 
   // Sky texture is always present.
@@ -1503,38 +1398,38 @@ begin
   //  a wall texture, with an episode dependend
   //  name.
 
-  hitlist[skytexture] := true;
+  LHitlist[skytexture] := true;
 
-  for i := numtextures - 1 downto 0 do
-    if hitlist[i] then
-      gld_BindTexture(gld_RegisterTexture(i, true));
+  for LI := numtextures - 1 downto 0 do
+    if LHitlist[LI] then
+      gld_BindTexture(gld_RegisterTexture(LI, true));
 
   // Precache sprites.
-  ZeroMemory(hitlist, numsprites);
+  ZeroMemory(LHitlist, numsprites);
 
-  th := TTickState.ThinkerCap.next;
-  while th <> @TTickState.ThinkerCap do
+  LTh := TTickState.ThinkerCap.next;
+  while LTh <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
-      hitlist[Ord(Pmobj_t(th).sprite)] := true;
-    th := th.next;
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+      LHitlist[Ord(Pmobj_t(LTh).sprite)] := true;
+    LTh := LTh.next;
   end;
 
-  for i := numsprites - 1 downto 0 do
-    if hitlist[i] then
+  for LI := numsprites - 1 downto 0 do
+    if LHitlist[LI] then
     begin
-      for j := sprites[i].numframes - 1 downto 0 do
+      for LJ := sprites[LI].numframes - 1 downto 0 do
       begin
-        if sprites[i].spriteframes[j].rotate >= 0 then
+        if sprites[LI].spriteframes[LJ].rotate >= 0 then
         begin
-          sflump := @sprites[i].spriteframes[j].lump;
-          for k := 7 downto 0 do
-            gld_BindPatch(gld_RegisterPatch(firstspritelump + sflump[k], Ord(CR_DEFAULT)), Ord(CR_DEFAULT));
+          LSflump := @sprites[LI].spriteframes[LJ].lump;
+          for LK := 7 downto 0 do
+            gld_BindPatch(gld_RegisterPatch(firstspritelump + LSflump[LK], Ord(CR_DEFAULT)), Ord(CR_DEFAULT));
         end;
       end;
     end;
 
-  memfree(pointer(hitlist), size);
+  memfree(pointer(LHitlist), LSize);
 end;
 
 //==============================================================================
@@ -1542,7 +1437,7 @@ end;
 // gld_ResetLastTexture
 //
 //==============================================================================
-procedure gld_ResetLastTexture;
+class procedure TGlTextureRoutines.gld_ResetLastTexture;
 begin
   last_gltexture := nil;
 end;
@@ -1552,7 +1447,7 @@ end;
 // gld_ClearTextureMemory
 //
 //==============================================================================
-procedure gld_ClearTextureMemory;
+class procedure TGlTextureRoutines.gld_ClearTextureMemory;
 begin
   gld_CleanTextures;
   gld_CleanPatchTextures;
@@ -1563,7 +1458,7 @@ end;
 // gld_GetCurrTexFiltering
 //
 //==============================================================================
-function gld_GetCurrTexFiltering: gl_filter_t;
+class function TGlTextureRoutines.gld_GetCurrTexFiltering: gl_filter_t;
 begin
   gl_tex_filter_string := strupper(gl_tex_filter_string);
   if gl_tex_filter_string = gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_NEAREST)] then
@@ -1585,9 +1480,9 @@ end;
 // gld_SetCurrTexFiltering
 //
 //==============================================================================
-procedure gld_SetCurrTexFiltering(const flt: gl_filter_t);
+class procedure TGlTextureRoutines.gld_SetCurrTexFiltering(const AFlt: gl_filter_t);
 begin
-  if flt = FLT_NEAREST_MIPMAP_NEAREST then
+  if AFlt = FLT_NEAREST_MIPMAP_NEAREST then
   begin
     use_mipmapping := true;
     gl_shared_texture_palette := false;
@@ -1597,7 +1492,7 @@ begin
     gl_mipmap_filter := GL_NEAREST_MIPMAP_NEAREST;
     gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_NEAREST)];
   end
-  else if flt = FLT_LINEAR_MIPMAP_NEAREST then
+  else if AFlt = FLT_LINEAR_MIPMAP_NEAREST then
   begin
     use_mipmapping := true;
     gl_shared_texture_palette := false;
@@ -1607,7 +1502,7 @@ begin
     gl_mipmap_filter := GL_LINEAR_MIPMAP_NEAREST;
     gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_NEAREST)];
   end
-  else if flt = FLT_NEAREST_MIPMAP_LINEAR then
+  else if AFlt = FLT_NEAREST_MIPMAP_LINEAR then
   begin
     use_mipmapping := true;
     gl_shared_texture_palette := false;
@@ -1617,7 +1512,7 @@ begin
     gl_mipmap_filter := GL_NEAREST_MIPMAP_LINEAR;
     gl_tex_filter_string := gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_LINEAR)];
   end
-  else if flt = FLT_LINEAR_MIPMAP_LINEAR then
+  else if AFlt = FLT_LINEAR_MIPMAP_LINEAR then
   begin
     use_mipmapping := true;
     gl_shared_texture_palette := false;
@@ -1627,7 +1522,7 @@ begin
     gl_mipmap_filter := GL_LINEAR_MIPMAP_LINEAR;
     gl_tex_filter_string := gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_LINEAR)];
   end
-  else if flt = FLT_NEAREST then
+  else if AFlt = FLT_NEAREST then
   begin
     use_mipmapping := false;
     printf('Using GL_NEAREST for textures.'#13#10);

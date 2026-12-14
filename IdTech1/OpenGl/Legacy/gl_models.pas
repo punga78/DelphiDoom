@@ -307,7 +307,7 @@ begin
   result := modeltexturemanager.size;
   modeltexturemanager.items[result].name := ShortString(ATexturename);
   if gl_precachemodeltextures then
-    modeltexturemanager.items[result].tex := gld_LoadExternalTexture(ATexturename, true, GL_REPEAT)
+    modeltexturemanager.items[result].tex := TGlTextureRoutines.gld_LoadExternalTexture(ATexturename, true, GL_REPEAT)
   else
     modeltexturemanager.items[result].tex := 0;
   inc(modeltexturemanager.size);

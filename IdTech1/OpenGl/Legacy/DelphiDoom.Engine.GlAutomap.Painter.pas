@@ -109,11 +109,11 @@ begin
 
   glColor4f(AItem.Red, AItem.Green, AItem.Blue, 1.0);
 
-  LTexture := gld_RegisterFlat(AItem.Lump, True, AItem.Flat);
+  LTexture := TGlTextureRoutines.gld_RegisterFlat(AItem.Lump, True, AItem.Flat);
   if AItem.Ripples then
-    gld_BindFlat(LTexture, TTickState.LevelTime and 31)
+    TGlTextureRoutines.gld_BindFlat(LTexture, TTickState.LevelTime and 31)
   else
-    gld_BindFlat(LTexture, -1);
+    TGlTextureRoutines.gld_BindFlat(LTexture, -1);
 
   LHasOffsets := (AItem.OffsetX <> 0) or (AItem.OffsetY <> 0);
   if LHasOffsets then

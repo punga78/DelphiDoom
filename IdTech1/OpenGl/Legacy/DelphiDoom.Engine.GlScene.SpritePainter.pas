@@ -178,7 +178,7 @@ begin
           glAlphaFunc(GL_GEQUAL, 0.5);
         end;
 
-  gld_BindPatch(ASprite.gltexture, ASprite.cm);
+  TGlTextureRoutines.gld_BindPatch(ASprite.gltexture, ASprite.cm);
 
   if ASprite.flags and GLS_SHADOW <> 0 then
   begin

@@ -377,7 +377,7 @@ begin
 
   if (AWall.flag = GLDWF_TOPFLUD) or (AWall.flag = GLDWF_BOTFLUD) then
   begin
-    gld_BindFlat(AWall.gltexture, -1);
+    TGlTextureRoutines.gld_BindFlat(AWall.gltexture, -1);
 
     SetupFloodStencil(AWall);
     SetupFloodedPlaneCoords(AWall, @LCoords);
@@ -390,7 +390,7 @@ begin
     Exit;
   end;
 
-  gld_BindTexture(AWall.gltexture);
+  TGlTextureRoutines.gld_BindTexture(AWall.gltexture);
   if AWall.flag >= GLDWF_SKY then
   begin
     glMatrixMode(GL_TEXTURE);

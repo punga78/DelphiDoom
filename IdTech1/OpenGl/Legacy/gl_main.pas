@@ -392,7 +392,7 @@ var
 //==============================================================================
 procedure I_ShutDownGraphics;
 begin
-  gld_ShutDownTextures;
+  TGlTextureRoutines.gld_ShutDownTextures;
   if Assigned(gl_frameender) then
     gl_frameender.ReleaseTextures;
   if Assigned(gl_context) then
