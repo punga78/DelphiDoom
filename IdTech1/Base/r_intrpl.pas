@@ -824,7 +824,7 @@ begin
   TRendererInterpolationLocal.numismobjs := 0;
 
   // Interpolate player
-  player := @TGameSession.Players[displayplayer];
+  player := @TGameSession.Players[TGameSession.displayplayer];
 
   TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
   TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir16, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]); // JVAL Smooth Look Up/Down

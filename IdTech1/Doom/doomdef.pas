@@ -64,10 +64,6 @@ const
   VERSIONSLOPES = VERSION122;
 {$ENDIF}
 
-var
-  oldsharewareversion: boolean = false;
-  oldversion: boolean = false;
-
 type
 // Game mode handling - identify IWAD version
 //  to handle IWAD dependend animations etc.
@@ -131,13 +127,6 @@ var
 // Rendering Engine Screen Dimentions
   SCREENWIDTH: integer;
   SCREENHEIGHT: integer;
-{$IFNDEF OPENGL}
-// Window Screen Dimentions
-  WINDOWWIDTH: integer;
-  WINDOWHEIGHT: integer;
-{$ENDIF}
-
-  SCREENWIDTH32PITCH: integer;
 
   fullscreen:
 {$IFDEF OPENGL}boolean
@@ -167,7 +156,6 @@ type
   );
 
 var
-  gamedirectories: TDStringList;
   // the end screen (ENDOOM): the lump that is shown (DEHACKED can change it) and whether it is shown
   EndLumpName: string = 'ENDOOM';
   displayendscreen: boolean;
@@ -333,7 +321,22 @@ const
     'RED SKULL KEY'
   );
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
+  TGameDefState = class sealed
+  public
+    class var
+      oldsharewareversion: boolean;
+      oldversion: boolean;
+{$IFNDEF OPENGL}
+      // Window Screen Dimentions
+      WINDOWWIDTH: integer;
+      WINDOWHEIGHT: integer;
+{$ENDIF}
+      SCREENWIDTH32PITCH: integer;
+      gamedirectories: TDStringList;
+  end;
+
 implementation
 
 end.
-

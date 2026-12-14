@@ -287,8 +287,8 @@ begin
 {$ENDIF}
 {$ENDIF}
   defaultskill := TDelphiRoutines.GetIntegerInRange(defaultskill, Ord(sk_baby), Ord(sk_nightmare));
-  startskill := skill_t(defaultskill);
-  TGameSession.GameSkill := startskill;
+  TMainRoutines.startskill := skill_t(defaultskill);
+  TGameSession.GameSkill := TMainRoutines.startskill;
 end;
 
 function TEngineDefaults.ForceBoolean(const AName: string; const AValue: Boolean): Boolean;

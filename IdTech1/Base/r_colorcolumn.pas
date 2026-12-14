@@ -1121,7 +1121,7 @@ begin
     LPal := @curpal;
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  LSwidth := SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(LongWord);
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(LongWord);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1199,7 +1199,7 @@ begin
     LPal := @curpal;
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  LSwidth := SCREENWIDTH32PITCH;
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1261,7 +1261,7 @@ begin
     LPal := @curpal;
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  LSwidth := SCREENWIDTH32PITCH - SizeOf(LongWord);
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH - SizeOf(LongWord);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1327,7 +1327,7 @@ begin
     LPal := @curpal;
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  LSwidth := SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1397,7 +1397,7 @@ begin
     LPal := @curpal;
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  LSwidth := SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1486,7 +1486,7 @@ begin
     LPal := @curpal;
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  LSwidth := SCREENWIDTH32PITCH;
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH;
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1580,7 +1580,7 @@ begin
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  LSwidth := SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(LongWord);
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(LongWord);
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   LBatch_pitch := (TRendererBatchColumnDrawers.num_batch_columns - 1) * SizeOf(LongWord);
   if LLfactor >= 0 then

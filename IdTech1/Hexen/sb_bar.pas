@@ -519,7 +519,7 @@ begin
   for i := 0 to Ord(NUMARMOR) - 1 do
     CPlayer.armorpoints[i] := 0;
 
-  PlayerClass[TGameSession.ConsolePlayer] := pclass_t(_class);
+  TGameSession.PlayerClass[TGameSession.ConsolePlayer] := pclass_t(_class);
   THexenWeaponActions.P_PostMorphWeapon(CPlayer, WP_FIRST);
   TStatusBarRoutines.SB_SetClassData;
 end;
@@ -845,7 +845,7 @@ class procedure TStatusBarRoutines.SB_SetClassData;
 var
   _class: integer;
 begin
-  _class := Ord(PlayerClass[TGameSession.ConsolePlayer]); // original player _class (not pig)
+  _class := Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]); // original player _class (not pig)
   PatchWEAPONSLOT := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpslot0') + _class, PU_STATIC);
   PatchWEAPONFULL := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpfull0') + _class, PU_STATIC);
   PatchPIECE1 := TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('wpiecef1') + _class, PU_STATIC);
@@ -1623,15 +1623,15 @@ begin
 
   if CPlayer.pieces and WPIECE1 <> 0 then
   begin
-    SB_DrawPatch(PieceX[Ord(PlayerClass[TGameSession.ConsolePlayer]), 0], 162, PatchPIECE1);
+    SB_DrawPatch(PieceX[Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]), 0], 162, PatchPIECE1);
   end;
   if CPlayer.pieces and WPIECE2 <> 0 then
   begin
-    SB_DrawPatch(PieceX[Ord(PlayerClass[TGameSession.ConsolePlayer]), 1], 162, PatchPIECE2);
+    SB_DrawPatch(PieceX[Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]), 1], 162, PatchPIECE2);
   end;
   if CPlayer.pieces and WPIECE3 <> 0 then
   begin
-    SB_DrawPatch(PieceX[Ord(PlayerClass[TGameSession.ConsolePlayer]), 2], 162, PatchPIECE3);
+    SB_DrawPatch(PieceX[Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]), 2], 162, PatchPIECE3);
   end;
 end;
 

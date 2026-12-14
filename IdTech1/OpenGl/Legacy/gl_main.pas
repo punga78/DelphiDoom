@@ -489,7 +489,7 @@ begin
   TWipeRoutines.wipe_EndScreen;
 {$ENDIF}
 
-  wipedisplay := true;
+  TMainRoutines.wipedisplay := true;
   LWipeStart := I_GetTime - 1;
 
   firstinterpolation := true;
@@ -516,7 +516,7 @@ begin
 {$ELSE}
   TWipeRoutines.wipe_ClearMemory;
 {$ENDIF}
-  wipedisplay := false;
+  TMainRoutines.wipedisplay := false;
   wipe := false;
 end;
 

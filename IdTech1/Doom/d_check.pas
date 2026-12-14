@@ -432,7 +432,7 @@ begin
       if iwadtbl[LIndex].crc32 = LCrc then
       begin
         gameversion := iwadtbl[LIndex].version;
-        customgame := iwadtbl[LIndex].customgame;
+        TGameStatState.customgame := iwadtbl[LIndex].customgame;
         savepath := string(iwadtbl[LIndex].savepath);
         Exit;
       end;
@@ -441,17 +441,17 @@ begin
   LName := strupper(fname(AFileName));
   // JVAL: Chex Support
   if LName = 'CHEX.WAD' then
-    if customgame <> cg_chex2 then
+    if TGameStatState.customgame <> cg_chex2 then
     begin
       gameversion := exe_chex;
-      customgame := cg_chex;
+      TGameStatState.customgame := cg_chex;
       savepath := 'chex';
       Exit;
     end;
   if LName = 'CHEX2.WAD' then
   begin
     gameversion := exe_chex;
-    customgame := cg_chex2;
+    TGameStatState.customgame := cg_chex2;
     savepath := 'chex2';
     Exit;
   end;
@@ -459,7 +459,7 @@ begin
   if LName = 'HACX.WAD' then
   begin
     gameversion := exe_hacx;
-    customgame := cg_hacx;
+    TGameStatState.customgame := cg_hacx;
     savepath := 'hacx';
     Exit;
   end;
@@ -467,25 +467,25 @@ begin
   // Doomworld post -> https://www.doomworld.com/vb/freedoom/66965-source-port-support-for-new-iwad-names/
   if LName = 'FREEDOOM.WAD' then
   begin
-    customgame := cg_freedoom;
+    TGameStatState.customgame := cg_freedoom;
     savepath := 'freedoom';
     Exit;
   end;
   if LName = 'FREEDOOM1.WAD' then
   begin
-    customgame := cg_freedoom;
+    TGameStatState.customgame := cg_freedoom;
     savepath := 'freedoom1';
     Exit;
   end;
   if LName = 'FREEDOOM2.WAD' then
   begin
-    customgame := cg_freedoom;
+    TGameStatState.customgame := cg_freedoom;
     savepath := 'freedoom2';
     Exit;
   end;
   if LName = 'FREEDM.WAD' then
   begin
-    customgame := cg_freedoom;
+    TGameStatState.customgame := cg_freedoom;
     savepath := 'freedm';
     Exit;
   end;

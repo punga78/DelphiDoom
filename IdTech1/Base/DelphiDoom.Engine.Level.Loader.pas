@@ -378,7 +378,7 @@ begin
   // preload graphics
   // JVAL
   // Precache if we have external textures
-  if TGameSession.Precache or externalpakspresent then
+  if TGameSession.Precache or TGameStatState.externalpakspresent then
   begin
     if FGame.IsDeveloperMode then
       printf('R_PrecacheLevel()'#13#10);

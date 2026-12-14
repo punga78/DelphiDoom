@@ -38,19 +38,23 @@ uses
 var
 // Game Mode - identify IWAD as shareware, retail etc.
   gamemode: GameMode_t = indetermined;
-  gamemission: GameMission_t = doom;
   gameversion: GameVersion_t = exe_final2;
-  customgame: CustomGame_t = cg_none;
 
-// Language.
-  language: Language_t = english;
-
-// Set if homebrew PWAD stuff has been added.
-  modifiedgame: boolean = false;
-  externalpakspresent: boolean = false;
-  externaldehspresent: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
+  TGameStatState = class sealed
+  public
+    class var
+      gamemission: GameMission_t;
+      customgame: CustomGame_t;
+      // Language.
+      language: Language_t;
+      // Set if homebrew PWAD stuff has been added.
+      modifiedgame: boolean;
+      externalpakspresent: boolean;
+      externaldehspresent: boolean;
+  end;
 
 implementation
 
 end.
-

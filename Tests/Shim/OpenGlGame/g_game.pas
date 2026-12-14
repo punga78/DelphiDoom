@@ -20,11 +20,11 @@ const
 type
   TGameSession = class sealed
   public
+    class var
+      displayplayer: integer;
+  public
     class var Players: array[0..MAXPLAYERS - 1] of player_t;
   end;
-
-var
-  displayplayer: integer = 0;
 
 implementation
 

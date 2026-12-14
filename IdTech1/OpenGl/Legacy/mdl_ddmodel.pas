@@ -130,7 +130,7 @@ var
   bytes: TBytes;
 begin
   // JVAL: the file opened is always the one of the model, not fn (as the old code did)
-  strm := TPakStream.Create(fname, pm_prefered, gamedirectories);
+  strm := TPakStream.Create(fname, pm_prefered, TGameDefState.gamedirectories);
   if strm.IOResult <> 0 then
   begin
     strm.Free;

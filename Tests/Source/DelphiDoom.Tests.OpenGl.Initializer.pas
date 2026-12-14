@@ -237,7 +237,7 @@ begin
   printf('GL_RENDERER: %s'#13#10, [glGetString(GL_RENDERER)]);
   printf('GL_VERSION: %s'#13#10, [glGetString(GL_VERSION)]);
 
-  if devparm then
+  if TMainRoutines.devparm then
     printf('GL_EXTENSIONS:'#13#10);
 
   extensions := StringVal(glGetString(GL_EXTENSIONS));
@@ -253,7 +253,7 @@ begin
   ext_lst := TDStringList.Create;
   try
     ext_lst.Text := extensions_l;
-    if devparm then
+    if TMainRoutines.devparm then
       for i := 0 to ext_lst.count - 1 do
         printf('  %s'#13#10, [ext_lst.strings[i]]);
     OldInitExtensions(ext_lst);
@@ -374,7 +374,7 @@ begin
   GOldLightTable := nil;
   FFakeGl.Restore;
   FreeAndNil(FFakeGl);
-  devparm := False;
+  TMainRoutines.devparm := False;
   gld_ColorTableEXT := nil;
   w_wad.ShimGlGammaLump := -1;
 end;
@@ -406,7 +406,7 @@ begin
     TFakeGlLog.ExtensionProc := nil;
   gl_use_paletted_texture := ACase.UsePaletted;
   gl_use_shared_texture_palette := ACase.UseSharedPalette;
-  devparm := ACase.DeveloperMode;
+  TMainRoutines.devparm := ACase.DeveloperMode;
   gl_tex_format_string := ACase.TextureFormat;
   gl_screensync := ACase.ScreenSync;
   gl_texture_filter_anisotropic := False;

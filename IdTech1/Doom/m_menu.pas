@@ -1799,7 +1799,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawBindings3;
 begin
-  case customgame of
+  case TGameStatState.customgame of
     cg_hacx:
       begin
         KeyBindingsInfo[Ord(kb_weapon0)].text := 'Kick/Hoig Reznator';
@@ -2035,9 +2035,9 @@ begin
     exit;
   end;
 
-  if customgame = cg_hacx then
+  if TGameStatState.customgame = cg_hacx then
     result := TWadRoutines.W_CheckNumForName('M_SSHOTH')
-  else if customgame in [cg_chex, cg_chex2] then
+  else if TGameStatState.customgame in [cg_chex, cg_chex2] then
     result := TWadRoutines.W_CheckNumForName('M_SSHOTC')
   else
     result := TWadRoutines.W_CheckNumForName('M_SSHOT');
@@ -3324,7 +3324,7 @@ begin
 
   if ((gamemode = commercial) and not EpiCustom) or (EpiDef.numitems = 0) then
   begin
-    if oldsharewareversion then
+    if TGameDefState.oldsharewareversion then
     begin
       NewDef.numitems := Ord(newg_nightmare); // No nightmare in old shareware
       if NewDef.lastOn = Ord(newg_nightmare) then
@@ -3335,7 +3335,7 @@ begin
   else
   begin
       // JVAL: Chex Support
-    if customgame in [cg_chex, cg_chex2] then
+    if TGameStatState.customgame in [cg_chex, cg_chex2] then
       TMenuRoutines.M_SetupNextMenu(@NewDef)
     else
       TMenuRoutines.M_SetupNextMenu(@EpiDef);
@@ -3481,7 +3481,7 @@ begin
       choice := 0;
     end;
 
-    if oldsharewareversion then
+    if TGameDefState.oldsharewareversion then
       NewDef.numitems := Ord(newg_nightmare); // No nightmare in old shareware shareware
   end;
 
@@ -4260,7 +4260,7 @@ var
 begin
   sl := TDStringList.Create;
 
-  if gamemission = doom then
+  if TGameStatState.gamemission = doom then
   begin
     sl.Add(endmsg[0]);
     sl.Add(endmsg[1]);
@@ -4308,7 +4308,7 @@ class procedure TMenuLocalRoutines.M_QuitDOOM(choice: integer);
 begin
   // We pick index 0 which is language sensitive,
   //  or one at random, between 1 and maximum number.
-  if language <> english then
+  if TGameStatState.language <> english then
     sprintf(endstring, '%s'#13#10#13#10 + DOSY, [endmsg[0]])
   else
     sprintf(endstring,'%s'#13#10#13#10 + DOSY, [M_SelectEndMessage]);
@@ -5128,7 +5128,7 @@ var
 class procedure TMenuLocalRoutines.M_MenuShader;
 begin
   shademenubackground := shademenubackground mod 3;
-  if not wipedisplay and ((shademenubackground = 1) or ((shademenubackground > 1) and not currentMenu.texturebk)) then
+  if not TMainRoutines.wipedisplay and ((shademenubackground = 1) or ((shademenubackground > 1) and not currentMenu.texturebk)) then
   begin
     if usemultithread then
     begin

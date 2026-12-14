@@ -102,7 +102,7 @@ var
   LContent: TBytes;
 begin
   Result := nil;
-  LStream := TPakStream.Create(AFileName, pm_prefered, gamedirectories);
+  LStream := TPakStream.Create(AFileName, pm_prefered, TGameDefState.gamedirectories);
   try
     if LStream.IOResult <> 0 then
       Exit;

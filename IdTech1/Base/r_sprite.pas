@@ -758,7 +758,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
 
   addfactor := {p.}TRendererColumnDrawers.dc_alpha;
 
@@ -835,7 +835,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
 
   addfactor := {p.}TRendererColumnDrawers.dc_alpha;
 
@@ -1118,7 +1118,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
 
   subfactor := {p.}TRendererColumnDrawers.dc_alpha;
 
@@ -1349,7 +1349,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
 
   while count >= 0 do
   begin
@@ -1401,7 +1401,7 @@ begin
   fracstep := {p.}TRendererColumnDrawers.dc_iscale;
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * fracstep;
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
   lfactor := TRendererColumnDrawers.dc_lightlevel;
   dc_local := p.dc_source;
 {$IFDEF DOOM_OR_STRIFE}
@@ -2546,7 +2546,7 @@ begin
   destl := @((TRendererDraw.ylookupl[p.dc_yl]^)[TRendererDraw.columnofs[p.dc_x]]);
   pitch := p.num_batch_columns * SizeOf(LongWord);
   deststop := PLongWord(NativeInt(destl) + pitch);
-  swidth := SCREENWIDTH32PITCH - pitch;
+  swidth := TGameDefState.SCREENWIDTH32PITCH - pitch;
   fracstep := {p.}TRendererColumnDrawers.dc_iscale;
   frac := p.dc_texturemid + (p.dc_yl - TRendererMain.centery) * fracstep;
   lfactor := TRendererColumnDrawers.dc_lightlevel;
@@ -2771,7 +2771,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := SCREENWIDTH32PITCH - p.num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - p.num_batch_columns * SizeOf(LongWord);
 
   while count >= 0 do
   begin
@@ -2836,7 +2836,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := SCREENWIDTH32PITCH - p.num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - p.num_batch_columns * SizeOf(LongWord);
   cfrac2 := {p.}TRendererColumnDrawers.dc_alpha;
   factor1 := FRACUNIT - 1 - cfrac2;
 
@@ -2910,7 +2910,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := SCREENWIDTH32PITCH - p.num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - p.num_batch_columns * SizeOf(LongWord);
 
   addfactor := {p.}TRendererColumnDrawers.dc_alpha;
 
@@ -2993,7 +2993,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := SCREENWIDTH32PITCH - p.num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - p.num_batch_columns * SizeOf(LongWord);
 
   subfactor := {p.}TRendererColumnDrawers.dc_alpha;
 

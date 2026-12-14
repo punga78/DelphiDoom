@@ -3190,7 +3190,7 @@ begin
 
   defaultskill := choice;
   
-  PlayerClass[TGameSession.ConsolePlayer] := MenuPClass;
+  TGameSession.PlayerClass[TGameSession.ConsolePlayer] := MenuPClass;
   TStatusBarRoutines.SB_SetClassData;
   G_DeferedInitNew(skill_t(choice), 1);
   M_ClearMenus;
@@ -4847,7 +4847,7 @@ var
 class procedure TMenuLocalRoutines.M_MenuShader;
 begin
   shademenubackground := shademenubackground mod 3;
-  if not wipedisplay and ((shademenubackground = 1) or ((shademenubackground > 1) and not currentMenu.texturebk)) then
+  if not TMainRoutines.wipedisplay and ((shademenubackground = 1) or ((shademenubackground > 1) and not currentMenu.texturebk)) then
   begin
     if usemultithread then
     begin

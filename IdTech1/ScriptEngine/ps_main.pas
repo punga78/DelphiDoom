@@ -379,7 +379,7 @@ begin
   ps_manager_ref := TScriptManager.Create(PS_HostServices, PS_ActorContext, PS_StateLog, ScriptOnExportCheck,
     function: Boolean
     begin
-      Result := devparm;
+      Result := TMainRoutines.devparm;
     end);
   C_AddCmd('compile, compilescript, pscomp', @TScriptMainRoutines.CmdCompileScript);
 end;

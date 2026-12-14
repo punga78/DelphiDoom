@@ -115,7 +115,7 @@ begin
   placement.ScaleX := xscale / MAP_COEFF;
   placement.ScaleY := yscale / MAP_COEFF;
   placement.ScaleZ := zscale / MAP_COEFF;
-  strm := TPakStream.Create(fname, pm_prefered, gamedirectories);
+  strm := TPakStream.Create(fname, pm_prefered, TGameDefState.gamedirectories);
   if strm.IOResult <> 0 then
   begin
     strm.Free;

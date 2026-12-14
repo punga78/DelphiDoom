@@ -253,7 +253,7 @@ begin
   and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 {$ENDIF}
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
 {$IFDEF HEXEN}
 
 {$ENDIF}
@@ -325,7 +325,7 @@ begin
   and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
 {$ENDIF}
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
 
   {$I R_DrawSkyColumnUltra.inc}
 end;

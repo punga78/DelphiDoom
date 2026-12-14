@@ -276,9 +276,9 @@ var
 begin
   lump := TWadRoutines.W_CheckNumForName('STTMINUS');
   if lump = -1 then
-    oldversion := true;
+    TGameDefState.oldversion := true;
 
-  if oldsharewareversion or oldversion then
+  if TGameDefState.oldsharewareversion or TGameDefState.oldversion then
 {$IFDEF RADIX}
     // the minus of the small font of Radix (FNTAnnn stands for STCFNnnn)
     sttminus := TWadRoutines.W_CacheLumpName('FNTA045', PU_STATIC)

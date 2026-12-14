@@ -92,11 +92,11 @@ var
 begin
   // the folders and the option are read at each call: d_main and the .ini set them after the start
   Result := nil;
-  if doomdef.gamedirectories = nil then
+  if TGameDefState.gamedirectories = nil then
     Exit;
-  SetLength(Result, doomdef.gamedirectories.Count);
-  for LIndex := 0 to doomdef.gamedirectories.Count - 1 do
-    Result[LIndex] := doomdef.gamedirectories[LIndex];
+  SetLength(Result, TGameDefState.gamedirectories.Count);
+  for LIndex := 0 to TGameDefState.gamedirectories.Count - 1 do
+    Result[LIndex] := TGameDefState.gamedirectories[LIndex];
 end;
 
 function TEngineTextureFiles.LoadImage(const AFileName: string; ASilent: Boolean): TTextureImage;

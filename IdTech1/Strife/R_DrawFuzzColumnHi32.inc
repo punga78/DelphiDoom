@@ -35,7 +35,7 @@ begin
   else
     and_mask := 127;
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
   lfactor := TRendererColumnDrawers.dc_lightlevel;
 
   if lfactor >= 0 then

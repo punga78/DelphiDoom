@@ -68,19 +68,8 @@ const
 // wipegamestate can be set to -1 to force a wipe on the next draw
 var
   wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
-  wipedisplay: boolean = false;
 
-  devparm: boolean;             // started game with -devparm
-  hackshareware: boolean;       // started game with -hackshareware (undocumented)
-  debugmode: boolean = false;   // JVAL: Debug mode, extended checks, setable only with -debugmode
-  singletics: boolean;          // debug flag to cancel adaptiveness
-  autostart: boolean;
-  startskill: skill_t;
   defaultskill: integer = 2;
-
-  startepisode: integer;
-  startmap: integer;
-  advancedemo: boolean;
 
   basedefault: string;          // default file
 
@@ -95,10 +84,6 @@ var
   wads_autoload: string = '';
   paks_autoload: string = '';
 
-{$IFDEF OPENGL}
-
-{$ENDIF}
-
 var
   showmessageboxonmodified: boolean = false;
 {$IFNDEF OPENGL}
@@ -111,6 +96,19 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMainRoutines = class sealed
+  public
+    class var
+      wipedisplay: boolean;
+      devparm: boolean;             // started game with -devparm
+      hackshareware: boolean;       // started game with -hackshareware (undocumented)
+      debugmode: boolean;   // JVAL: Debug mode, extended checks, setable only with -debugmode
+      singletics: boolean;          // debug flag to cancel adaptiveness
+      autostart: boolean;
+      startskill: skill_t;
+      startepisode: integer;
+      startmap: integer;
+      advancedemo: boolean;
+  public
 {$IFDEF OPENGL}
   strict private
     /// <summary>The part of D_Display that draws the screen with the HUD (OpenGL only)</summary>
@@ -363,7 +361,6 @@ type
     //==============================================================================
     class procedure D_ConfigureLevel(const ALoader: ILevelLoader); static;
   end;
-
 
 implementation
 
@@ -758,7 +755,6 @@ begin
   result := main_endoom;
 end;
 
-
 const
   BGCOLOR = 7;
   FGCOLOR = 8;
@@ -1021,7 +1017,7 @@ begin
 {$IFNDEF OPENGL}
     if (amstate <> am_only) and (TGameSession.GameTic <> 0) then
     begin
-      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[displayplayer]);
+      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
       if amstate = am_overlay then
         TAutomapRoutines.AM_Drawer;
     end;
@@ -1075,7 +1071,7 @@ begin
   end;
 
   menuactivestate := menuactive;
-  viewactivestate := viewactive;
+  viewactivestate := TGameSession.viewactive;
   inhelpscreensstate := inhelpscreens;
   TGameSession.OldGameState := Ord(TGameSession.GameState);
 {$IFNDEF OPENGL}
@@ -1193,7 +1189,7 @@ begin
     if (amstate <> am_only) and (TGameSession.GameTic <> 0) then
     begin
       TRendererDraw.R_FillBackScreen; // draw the pattern into the back screen
-      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[displayplayer]);
+      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
     end;
   end;
   if TGameSession.GameState = GS_LEVEL then
@@ -1238,13 +1234,13 @@ begin
     TSystemRoutines.I_StartFrame;
 
 {$IFNDEF DEBUG}
-    iscritical := not usemultithread and not devparm and criticalcpupriority;
+    iscritical := not usemultithread and not TMainRoutines.devparm and criticalcpupriority;
     if iscritical then
       TSystemRoutines.I_SetCriticalCPUPriority;
 {$ENDIF}
 
     // process one or more tics
-    if singletics then
+    if TMainRoutines.singletics then
       D_NetGame.RunSingleTic // will run only one tick
     else
       D_NetGame.RunMultipleTics; // will run at least one tick
@@ -1368,7 +1364,7 @@ begin
         else
           pagetic := (TICRATE * 170) div 35;
         TGameSession.GameState := GS_DEMOSCREEN;
-        pagename := decide(customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE);
+        pagename := decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE);
         if gamemode = commercial then
           TSoundRoutines.S_StartMusic(Ord(mus_dm2ttl))
         else
@@ -1394,7 +1390,7 @@ begin
         if gamemode = commercial then
         begin
           pagetic := TICRATE * 11;
-          pagename := decide(customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE);
+          pagename := decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE);
           TSoundRoutines.S_StartMusic(Ord(mus_dm2ttl));
         end
         else
@@ -1643,7 +1639,7 @@ begin
   if M_CheckParm('-shdev') > 0 then
   begin
     gamemode := shareware;
-    devparm := true;
+    TMainRoutines.devparm := true;
     TMainRoutines.D_AddFile(DEVDATA + 'doom1.wad');
     TMainRoutines.D_AddFile(DEVMAPS + 'data_se/texture1.lmp');
     TMainRoutines.D_AddFile(DEVMAPS + 'data_se/pnames.lmp');
@@ -1653,7 +1649,7 @@ begin
   if M_CheckParm('-regdev') > 0 then
   begin
     gamemode := registered;
-    devparm := true;
+    TMainRoutines.devparm := true;
     TMainRoutines.D_AddFile(DEVDATA + 'doom.wad');
     TMainRoutines.D_AddFile(DEVMAPS + 'data_se/texture1.lmp');
     TMainRoutines.D_AddFile(DEVMAPS + 'data_se/texture2.lmp');
@@ -1664,7 +1660,7 @@ begin
   if M_CheckParm('-comdev') > 0 then
   begin
     gamemode := commercial;
-    devparm := true;
+    TMainRoutines.devparm := true;
     TMainRoutines.D_AddFile(DEVDATA + 'doom2.wad');
 
     TMainRoutines.D_AddFile(DEVMAPS + 'cdata/texture1.lmp');
@@ -1688,18 +1684,18 @@ begin
     igmIndetermined: gamemode := indetermined; // Will check if retail or register mode later
   end;
   case ident.Mission of
-    imsDoom: gamemission := doom;
-    imsDoom2: gamemission := doom2;
-    imsPlutonia: gamemission := pack_plutonia;
-    imsTnt: gamemission := pack_tnt;
+    imsDoom: TGameStatState.gamemission := doom;
+    imsDoom2: TGameStatState.gamemission := doom2;
+    imsPlutonia: TGameStatState.gamemission := pack_plutonia;
+    imsTnt: TGameStatState.gamemission := pack_tnt;
   end;
   if ident.IsBfg2 then
-    customgame := cg_bfg2;
+    TGameStatState.customgame := cg_bfg2;
   if ident.IsFrench then
   begin
     // C'est ridicule!
     // Let's handle languages in config files, okay?
-    language := french;
+    TGameStatState.language := french;
     printf('French version'#13#10);
   end;
   TMainRoutines.D_AddFile(ident.Files[0]);
@@ -1893,7 +1889,7 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
+    TGameStatState.modifiedgame := true; // homebrew levels
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -1917,8 +1913,8 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
-    externalpakspresent := true;
+    TGameStatState.modifiedgame := true; // homebrew levels
+    TGameStatState.externalpakspresent := true;
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -1942,8 +1938,8 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
-    externaldehspresent := true;
+    TGameStatState.modifiedgame := true; // homebrew levels
+    TGameStatState.externaldehspresent := true;
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -1965,7 +1961,7 @@ var
   i: integer;
   wad: string;
 begin
-  case gamemission of
+  case TGameStatState.gamemission of
     doom2: gamedirectorystring := 'DOOM2,DOOM.DOOM2,DOOM1,DOOM';
     pack_tnt: gamedirectorystring := 'DOOM2-TNT,DOOM.DOOM2.TNT,TNT,DOOM2,DOOM1,DOOM';
     pack_plutonia: gamedirectorystring := 'DOOM2-PLUT,DOOM.DOOM2.PLUTONIA,PLUTONIA,DOOM2,DOOM1,DOOM';
@@ -1977,10 +1973,10 @@ begin
     wadnames[i] := strupper(fname(wadfiles[i]));
   gamedirectorystring := TPakGameDirectories.Compose(gamedirectorystring, wadnames);
 
-  gamedirectories := TPakRoutines.PAK_GetDirectoryListFromString(gamedirectorystring);
-  for i := 0 to gamedirectories.Count - 1 do
+  TGameDefState.gamedirectories := TPakRoutines.PAK_GetDirectoryListFromString(gamedirectorystring);
+  for i := 0 to TGameDefState.gamedirectories.Count - 1 do
   begin
-    wad := gamedirectories[i];
+    wad := TGameDefState.gamedirectories[i];
     if wad <> '' then
       if wad[length(wad)] = '\' then
         printf(' %s'#13#10, [wad]);
@@ -2115,11 +2111,11 @@ begin
   D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
 
 {$IFNDEF OPENGL}
-  WINDOWWIDTH := SCREENWIDTH;
-  WINDOWHEIGHT := SCREENHEIGHT;
+  TGameDefState.WINDOWWIDTH := SCREENWIDTH;
+  TGameDefState.WINDOWHEIGHT := SCREENHEIGHT;
 {$ENDIF}
 
-  singletics := M_CheckParm('-singletics') > 0;
+  TMainRoutines.singletics := M_CheckParm('-singletics') > 0;
 
   p := M_CheckParm('-autoscreenshot');
   autoscreenshot := p > 0;
@@ -2161,15 +2157,15 @@ end;
 //==============================================================================
 class procedure TMainLocalRoutines.D_CheckInteterminedMode;
 begin
-  if customgame = cg_chex then
+  if TGameStatState.customgame = cg_chex then
     TStartupConsoleRoutines.SUC_SetGameMode('Chex Quest')
-  else if customgame = cg_chex2 then
+  else if TGameStatState.customgame = cg_chex2 then
     TStartupConsoleRoutines.SUC_SetGameMode('Chex Quest 2')
-  else if customgame = cg_freedoom then
+  else if TGameStatState.customgame = cg_freedoom then
     TStartupConsoleRoutines.SUC_SetGameMode('FREEDOOM')
-  else if customgame = cg_bfg2 then
+  else if TGameStatState.customgame = cg_bfg2 then
     TStartupConsoleRoutines.SUC_SetGameMode('DOOM2: BFG Edition')
-  else if customgame = cg_hacx then
+  else if TGameStatState.customgame = cg_hacx then
     TStartupConsoleRoutines.SUC_SetGameMode('HACX');
 {$IFDEF RADIX}
   // the lumps of Radix come from RADIX.DAT (IdTech1\Radix): RADIXINF says so. The edition (shareware
@@ -2177,7 +2173,7 @@ begin
   // not have is registered when it has the third episode, as Rad-X did
   if (gamemode = indetermined) and (TWadRoutines.W_CheckNumForName('RADIXINF') <> -1) then
   begin
-    gamemission := doom;
+    TGameStatState.gamemission := doom;
     gamemode := TRadixVersionRoutines.RX_GameMode;
     if gamemode <> indetermined then
       TStartupConsoleRoutines.SUC_SetGameMode(TRadixVersionRoutines.RX_VersionString)
@@ -2199,7 +2195,7 @@ begin
   // (shareware or registered) is told by the circuits: not done yet, the shareware rules are used
   if (gamemode = indetermined) and (TWadRoutines.W_CheckNumForName('SPEEDINF') <> -1) then
   begin
-    gamemission := doom;
+    TGameStatState.gamemission := doom;
     gamemode := shareware;
     TStartupConsoleRoutines.SUC_SetGameMode('Speed Haste');
   end;
@@ -2208,19 +2204,19 @@ begin
   begin
     if TWadRoutines.W_CheckNumForName('e4m1') <> -1 then
     begin
-      gamemission := doom;
+      TGameStatState.gamemission := doom;
       gamemode := retail;
       TStartupConsoleRoutines.SUC_SetGameMode('Ultimate Doom');
     end
     else if TWadRoutines.W_CheckNumForName('e3m1') <> -1 then
     begin
-      gamemission := doom;
+      TGameStatState.gamemission := doom;
       gamemode := registered;
       TStartupConsoleRoutines.SUC_SetGameMode('Registered Doom');
     end
     else if TWadRoutines.W_CheckNumForName('e1m1') <> -1 then
     begin
-      gamemission := doom;
+      TGameStatState.gamemission := doom;
       gamemode := shareware;
       TStartupConsoleRoutines.SUC_SetGameMode('Shareware Doom');
     end
@@ -2229,18 +2225,18 @@ begin
       gamemode := commercial;
       if Pos('TNT.WAD', strupper(doomcwad)) > 0 then
       begin
-        gamemission := pack_tnt;
+        TGameStatState.gamemission := pack_tnt;
         TStartupConsoleRoutines.SUC_SetGameMode('TNT Evilution');
       end
       else if Pos('PLUTONIA.WAD', strupper(doomcwad)) > 0 then
       begin
-        gamemission := pack_plutonia;
+        TGameStatState.gamemission := pack_plutonia;
         TStartupConsoleRoutines.SUC_SetGameMode('The Plutonia Experiment');
       end
       else
       begin
-        gamemission := doom2;
-        if customgame = cg_freedoom then
+        TGameStatState.gamemission := doom2;
+        if TGameStatState.customgame = cg_freedoom then
           TStartupConsoleRoutines.SUC_SetGameMode('FREEDOOM')
         else
           TStartupConsoleRoutines.SUC_SetGameMode('DOOM2: Hell On Earth');
@@ -2251,34 +2247,34 @@ begin
   end
   else
   begin
-    if customgame = cg_chex then
+    if TGameStatState.customgame = cg_chex then
       TStartupConsoleRoutines.SUC_SetGameMode('Chex Quest')
-    else if customgame = cg_chex2 then
+    else if TGameStatState.customgame = cg_chex2 then
        TStartupConsoleRoutines.SUC_SetGameMode('Chex Quest 2')
-    else if customgame = cg_freedoom then
+    else if TGameStatState.customgame = cg_freedoom then
        TStartupConsoleRoutines.SUC_SetGameMode('FREEDOOM')
-    else if customgame = cg_bfg2 then
+    else if TGameStatState.customgame = cg_bfg2 then
        TStartupConsoleRoutines.SUC_SetGameMode('DOOM2: BFG Edition')
-    else if customgame = cg_hacx then
+    else if TGameStatState.customgame = cg_hacx then
        TStartupConsoleRoutines.SUC_SetGameMode('HACX')
-    else if (gamemission = doom) and (gamemode = retail) then
+    else if (TGameStatState.gamemission = doom) and (gamemode = retail) then
       TStartupConsoleRoutines.SUC_SetGameMode('Ultimate Doom')
-    else if (gamemission = doom) and (gamemode = registered) then
+    else if (TGameStatState.gamemission = doom) and (gamemode = registered) then
       TStartupConsoleRoutines.SUC_SetGameMode('Registered Doom')
-    else if (gamemission = doom) and (gamemode = shareware) then
+    else if (TGameStatState.gamemission = doom) and (gamemode = shareware) then
       TStartupConsoleRoutines.SUC_SetGameMode('Shareware Doom')
     else if gamemode = commercial then
     begin
-      if gamemission = pack_tnt then
+      if TGameStatState.gamemission = pack_tnt then
         TStartupConsoleRoutines.SUC_SetGameMode('TNT Evilution')
-      else if gamemission = pack_plutonia then
+      else if TGameStatState.gamemission = pack_plutonia then
         TStartupConsoleRoutines.SUC_SetGameMode('The Plutonia Experiment')
-      else if gamemission = doom2 then
+      else if TGameStatState.gamemission = doom2 then
         TStartupConsoleRoutines.SUC_SetGameMode('DOOM2: Hell On Earth');
     end;
   end;
 
-  if customgame = cg_hacx then
+  if TGameStatState.customgame = cg_hacx then
     D_Defaults.ForceBoolean('decorate_as_actordef', false);
 end;
 
@@ -2314,7 +2310,7 @@ begin
       end;
   end;
 
-  case gamemission of
+  case TGameStatState.gamemission of
     doom2: D_GameDefines.Add('doom2');
     pack_tnt:
       begin
@@ -2328,7 +2324,7 @@ begin
       end;
   end;
 
-  case customgame of
+  case TGameStatState.customgame of
     cg_chex: D_GameDefines.Add('chex');
     cg_chex2:
       begin
@@ -2465,7 +2461,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(5);
 
-  modifiedgame := false;
+  TGameStatState.modifiedgame := false;
 
   TGameSession.NoMonsters := M_CheckParm('-nomonsters') > 0;
   TGameSession.RespawnParm := M_CheckParm('-respawn') > 0;
@@ -2715,8 +2711,8 @@ begin
        (uext = '.ZIP') or
        (uext = '.PAK') then
     begin
-      modifiedgame := true;
-      externalpakspresent := true;
+      TGameStatState.modifiedgame := true;
+      TGameStatState.externalpakspresent := true;
       TPakRoutines.PAK_AddFile(myargv[p]);
     end;
   end;
@@ -2806,11 +2802,11 @@ begin
       I_Warning('DEH_ParseLumpName(): GAMEDEF lump not found, using defaults.'#13#10);
   end;
 
-  if customgame in [cg_chex, cg_chex2] then
+  if TGameStatState.customgame in [cg_chex, cg_chex2] then
     if not DEH_ParseLumpName('CHEX.DEH') then
       I_Warning('DEH_ParseLumpName(): GAMEDEF lump for CHEX QUEST not found, using defaults.'#13#10);
 
-  if customgame = cg_hacx then
+  if TGameStatState.customgame = cg_hacx then
     if not DEH_ParseLumpName('HACX.DEH') then
       I_Warning('DEH_ParseLumpName(): GAMEDEF lump for HACX not found, using defaults.'#13#10);
 
@@ -2933,7 +2929,7 @@ begin
   // Check for -file in shareware
   // JVAL
   // Allow modified games if -devparm is specified, for debuging reasons
-  if modifiedgame and not devparm then
+  if TGameStatState.modifiedgame and not devparm then
   begin
     err_shown := false;
     if gamemode = shareware then
@@ -3081,7 +3077,7 @@ begin
   if (p > 0) and (p < myargc - 1) then
   begin
   // for statistics driver
-    statcopy := pointer(atoi(myargv[p + 1]));
+    TGameSession.statcopy := pointer(atoi(myargv[p + 1]));
     printf('External statistics registered.'#13#10);
   end;
 
@@ -3234,7 +3230,7 @@ begin
   printf('SV_ShutDownSerializers: Shut down serializers.'#13#10);
   SV_ShutDownSerializers;
 
-  gamedirectories.Free;
+  TGameDefState.gamedirectories.Free;
 
   if wadfiles <> nil then
   begin
@@ -3248,4 +3244,3 @@ begin
 end;
 
 end.
-

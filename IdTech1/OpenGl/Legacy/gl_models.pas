@@ -331,7 +331,7 @@ begin
     I_Error('SC_ParseModelDefinition(): the parser is not configured (ComposeEngine was not called)');
   LText := modeldef_preprocessor.Preprocess(AIn_text, false);
 
-  if devparm then
+  if TMainRoutines.devparm then
   begin
     printf('--------'#13#10);
     printf('SC_ParseModelDefinition(): Parsing %s lump:'#13#10, [MODELDEFLUMPNAME]);

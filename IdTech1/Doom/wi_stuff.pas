@@ -1912,7 +1912,7 @@ begin
   end;
 
   // More hacks on minus sign.
-  if oldsharewareversion or oldversion then
+  if TGameDefState.oldsharewareversion or TGameDefState.oldversion then
     wiminus := TWadRoutines.W_CacheLumpName('STCFN046', PU_STATIC)
   else
     wiminus := TWadRoutines.W_CacheLumpName('WIMINUS', PU_STATIC);
@@ -1943,7 +1943,7 @@ begin
   sp_secret := TWadRoutines.W_CacheLumpName('WISCRT2', PU_STATIC);
 
   // Yuck.
-  if language = french then
+  if TGameStatState.language = french then
   begin
     // "items"
     if TGameSession.NetGame and (TGameSession.DeathMatch = 0) then

@@ -95,18 +95,18 @@ end;
 
 function TEngineVideoModeHost.GetWindowWidth: Integer;
 begin
-  Result := WINDOWWIDTH;
+  Result := TGameDefState.WINDOWWIDTH;
 end;
 
 function TEngineVideoModeHost.GetWindowHeight: Integer;
 begin
-  Result := WINDOWHEIGHT;
+  Result := TGameDefState.WINDOWHEIGHT;
 end;
 
 procedure TEngineVideoModeHost.SetWindowSize(const AWidth, AHeight: Integer);
 begin
-  WINDOWWIDTH := AWidth;
-  WINDOWHEIGHT := AHeight;
+  TGameDefState.WINDOWWIDTH := AWidth;
+  TGameDefState.WINDOWHEIGHT := AHeight;
 end;
 
 function TEngineVideoModeHost.GetScreenWidth: Integer;
@@ -127,25 +127,25 @@ var
 begin
   if AMode = FULLSCREEN_SHARED then
   begin
-    WINDOWWIDTH := NATIVEWIDTH;
-    WINDOWHEIGHT := NATIVEHEIGHT;
+    TGameDefState.WINDOWWIDTH := NATIVEWIDTH;
+    TGameDefState.WINDOWHEIGHT := NATIVEHEIGHT;
     Exit;
   end;
 
   if FModes.FindWindowSize(SCREENWIDTH, SCREENHEIGHT, LWidth, LHeight) then
   begin
-    WINDOWWIDTH := LWidth;
-    WINDOWHEIGHT := LHeight;
+    TGameDefState.WINDOWWIDTH := LWidth;
+    TGameDefState.WINDOWHEIGHT := LHeight;
     Exit;
   end;
 
-  WINDOWWIDTH := GetSystemMetrics(SM_CXSCREEN);
-  WINDOWHEIGHT := GetSystemMetrics(SM_CYSCREEN);
+  TGameDefState.WINDOWWIDTH := GetSystemMetrics(SM_CXSCREEN);
+  TGameDefState.WINDOWHEIGHT := GetSystemMetrics(SM_CYSCREEN);
 end;
 
 procedure TEngineVideoModeHost.AdjustWindowMode;
 begin
-  TSystemRoutines.I_VideoServices.SizeLimiter.Limit(WINDOWWIDTH, WINDOWHEIGHT);
+  TSystemRoutines.I_VideoServices.SizeLimiter.Limit(TGameDefState.WINDOWWIDTH, TGameDefState.WINDOWHEIGHT);
 end;
 
 procedure TEngineVideoModeHost.RestoreWindowPosition(const AMode: Integer);
@@ -156,15 +156,15 @@ begin
   if AMode = FULLSCREEN_OFF then
   begin
     SetWindowLong(hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
-    SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, WINDOWWIDTH, WINDOWHEIGHT, SWP_SHOWWINDOW);
+    SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.WINDOWWIDTH, TGameDefState.WINDOWHEIGHT, SWP_SHOWWINDOW);
     TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
-    SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, WINDOWWIDTH + LDeltaWidth,
-      WINDOWHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
+    SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.WINDOWWIDTH + LDeltaWidth,
+      TGameDefState.WINDOWHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
   else
   begin
     SetWindowLong(hMainWnd, GWL_STYLE, WINDOW_STYLE_FS);
-    SetWindowPos(hMainWnd, HWND_TOP, 0, 0, WINDOWWIDTH, WINDOWHEIGHT, SWP_SHOWWINDOW);
+    SetWindowPos(hMainWnd, HWND_TOP, 0, 0, TGameDefState.WINDOWWIDTH, TGameDefState.WINDOWHEIGHT, SWP_SHOWWINDOW);
   end;
 end;
 

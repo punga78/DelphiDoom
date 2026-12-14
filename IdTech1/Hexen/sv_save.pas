@@ -420,7 +420,7 @@ var
 //==============================================================================
 class function THexenSaveRoutines._SAVEGAMENAME: string;
 begin
-  if hexdd_pack then
+  if TMainRoutines.hexdd_pack then
     Result := SAVEGAMENAMEDD
   else
     Result := SAVEGAMENAME
@@ -433,7 +433,7 @@ end;
 //==============================================================================
 class function THexenSaveRoutines._SAVEGAMEMAP: string;
 begin
-  if hexdd_pack then
+  if TMainRoutines.hexdd_pack then
     Result := SAVEGAMEMAPDD
   else
     Result := SAVEGAMEMAP
@@ -446,7 +446,7 @@ end;
 //==============================================================================
 class function THexenSaveRoutines._SAVEGLOBALSNAME: string;
 begin
-  if hexdd_pack then
+  if TMainRoutines.hexdd_pack then
     Result := SAVEGLOBALSNAMEDD
   else
     Result := SAVEGLOBALSNAME
@@ -1064,7 +1064,7 @@ begin
   begin
     if not TGameSession.PlayerInGame[LI] then
       continue;
-    StreamOutByte(Ord(PlayerClass[LI]));
+    StreamOutByte(Ord(TGameSession.PlayerClass[LI]));
     LTempPlayer := TGameSession.Players[LI];
     for LJ := 0 to Ord(NUMPSPRITES) - 1 do
     begin
@@ -1111,7 +1111,7 @@ begin
     begin
       continue;
     end;
-    PlayerClass[LI] := pclass_t(GET_BYTE);
+    TGameSession.PlayerClass[LI] := pclass_t(GET_BYTE);
     if LOADVERSION <= VERSION141 then
     begin
       TDelphiRoutines.ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
@@ -2737,8 +2737,8 @@ begin
   end;
 
   // Store player structs for later
-  LRClass := randomclass;
-  randomclass := false;
+  LRClass := TMainRoutines.randomclass;
+  TMainRoutines.randomclass := false;
   for LI := 0 to MAXPLAYERS - 1 do
     LPlayerBackup[LI] := TGameSession.Players[LI];
 
@@ -2842,7 +2842,7 @@ begin
       LTargetPlayerMobj := TGameSession.Players[LI].mo;
     end;
   end;
-  randomclass := LRClass;
+  TMainRoutines.randomclass := LRClass;
 
   // Redirect anything targeting a player mobj
   if Assigned(TargetPlayerAddrs) then

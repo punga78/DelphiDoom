@@ -110,7 +110,7 @@ begin
   else
     and_mask := 127;
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
   lfactor := TRendererColumnDrawers.dc_lightlevel;
   if fracstep > 2 * FRACUNIT div 5 then
   begin
@@ -204,7 +204,7 @@ begin
   else
     and_mask := 127;
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
   lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin

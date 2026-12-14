@@ -69,18 +69,8 @@ const
 // wipegamestate can be set to -1 to force a wipe on the next draw
 var
   wipegamestate: integer = -1;   // JVAL was gamestate_t = GS_DEMOSCREEN;
-  wipedisplay: boolean = false;
 
-  devparm: boolean;             // started game with -devparm
-  singletics: boolean;          // debug flag to cancel adaptiveness
-  noartiskip: boolean;          // whether shift-enter skips an artifact
-  autostart: boolean;
-  startskill: skill_t;
   defaultskill: integer = 2;
-
-  startepisode: integer;
-  startmap: integer;
-  advancedemo: boolean;
 
   basedefault: string;          // default file
 
@@ -95,10 +85,6 @@ var
   wads_autoload: string = '';
   paks_autoload: string = '';
 
-{$IFDEF OPENGL}
-
-{$ENDIF}
-
 var
   showmessageboxonmodified: boolean = false;
 {$IFNDEF OPENGL}
@@ -111,6 +97,18 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMainRoutines = class sealed
+  public
+    class var
+      wipedisplay: boolean;
+      devparm: boolean;             // started game with -devparm
+      singletics: boolean;          // debug flag to cancel adaptiveness
+      noartiskip: boolean;          // whether shift-enter skips an artifact
+      autostart: boolean;
+      startskill: skill_t;
+      startepisode: integer;
+      startmap: integer;
+      advancedemo: boolean;
+  public
 {$IFDEF OPENGL}
   strict private
     /// <summary>The part of D_Display that draws the screen with the HUD (OpenGL only)</summary>
@@ -363,7 +361,6 @@ type
     //==============================================================================
     class procedure D_ConfigureLevel(const ALoader: ILevelLoader); static;
   end;
-
 
 implementation
 
@@ -752,7 +749,6 @@ begin
   result := main_endoom;
 end;
 
-
 const
   BGCOLOR = 7;
   FGCOLOR = 8;
@@ -991,7 +987,7 @@ begin
 {$IFNDEF OPENGL}
     if (amstate <> am_only) and (TGameSession.GameTic <> 0) then
     begin
-      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[displayplayer]);
+      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
       if amstate = am_overlay then
         TAutomapRoutines.AM_Drawer;
     end;
@@ -1039,7 +1035,7 @@ begin
   end;
 
   menuactivestate := menuactive;
-  viewactivestate := viewactive;
+  viewactivestate := TGameSession.viewactive;
   inhelpscreensstate := inhelpscreens;
   TGameSession.OldGameState := Ord(TGameSession.GameState);
   wipegamestate := Ord(TGameSession.GameState);
@@ -1155,7 +1151,7 @@ begin
     if (amstate <> am_only) and (TGameSession.GameTic <> 0) then
     begin
       TRendererDraw.R_FillBackScreen; // draw the pattern into the back screen
-      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[displayplayer]);
+      TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
     end;
   end;
   if TGameSession.GameState = GS_LEVEL then
@@ -1198,13 +1194,13 @@ begin
     TSystemRoutines.I_StartFrame;
 
 {$IFNDEF DEBUG}
-    iscritical := not usemultithread and not devparm and criticalcpupriority;
+    iscritical := not usemultithread and not TMainRoutines.devparm and criticalcpupriority;
     if iscritical then
       TSystemRoutines.I_SetCriticalCPUPriority;
 {$ENDIF}
 
     // process one or more tics
-    if singletics then
+    if TMainRoutines.singletics then
       D_NetGame.RunSingleTic // will run only one tick
     else
       D_NetGame.RunMultipleTics; // will run at least one tick
@@ -1775,7 +1771,7 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
+    TGameStatState.modifiedgame := true; // homebrew levels
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -1799,8 +1795,8 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
-    externalpakspresent := true;
+    TGameStatState.modifiedgame := true; // homebrew levels
+    TGameStatState.externalpakspresent := true;
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -1824,8 +1820,8 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
-    externaldehspresent := true;
+    TGameStatState.modifiedgame := true; // homebrew levels
+    TGameStatState.externaldehspresent := true;
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -1860,10 +1856,10 @@ begin
     wadnames[i] := strupper(fname(wadfiles[i]));
   gamedirectorystring := TPakGameDirectories.Compose(gamedirectorystring, wadnames);
 
-  gamedirectories := TPakRoutines.PAK_GetDirectoryListFromString(gamedirectorystring);
-  for i := 0 to gamedirectories.Count - 1 do
+  TGameDefState.gamedirectories := TPakRoutines.PAK_GetDirectoryListFromString(gamedirectorystring);
+  for i := 0 to TGameDefState.gamedirectories.Count - 1 do
   begin
-    wad := gamedirectories[i];
+    wad := TGameDefState.gamedirectories[i];
     if wad <> '' then
       if wad[length(wad)] = '\' then
         printf(' %s'#13#10, [wad]);
@@ -1990,12 +1986,12 @@ begin
   D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
 
 {$IFNDEF OPENGL}
-  WINDOWWIDTH := SCREENWIDTH;
-  WINDOWHEIGHT := SCREENHEIGHT;
+  TGameDefState.WINDOWWIDTH := SCREENWIDTH;
+  TGameDefState.WINDOWHEIGHT := SCREENHEIGHT;
 {$ENDIF}
 
-  singletics := M_CheckParm('-singletics') > 0;
-  noartiskip := M_CheckParm('-noartiskip') > 0;
+  TMainRoutines.singletics := M_CheckParm('-singletics') > 0;
+  TMainRoutines.noartiskip := M_CheckParm('-noartiskip') > 0;
 
   p := M_CheckParm('-autoscreenshot');
   autoscreenshot := p > 0;
@@ -2056,13 +2052,13 @@ begin
   if TWadRoutines.W_CheckNumForName('e1m4') = -1 then
   begin
     gamemode := shareware;
-    customgame := cg_beta;
+    TGameStatState.customgame := cg_beta;
   end;
 
   case gamemode of
     extendedwad: TStartupConsoleRoutines.SUC_SetGameMode('Heretic: Extented Version');
     registered: TStartupConsoleRoutines.SUC_SetGameMode('Registered Heretic');
-    shareware: if customgame = cg_beta then TStartupConsoleRoutines.SUC_SetGameMode('HERETIC - WIDE AREA BETA') else TStartupConsoleRoutines.SUC_SetGameMode('Shareware Heretic');
+    shareware: if TGameStatState.customgame = cg_beta then TStartupConsoleRoutines.SUC_SetGameMode('HERETIC - WIDE AREA BETA') else TStartupConsoleRoutines.SUC_SetGameMode('Shareware Heretic');
   end;
 end;
 
@@ -2190,13 +2186,13 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(5);
 
-  modifiedgame := false;
+  TGameStatState.modifiedgame := false;
 
   TGameSession.NoMonsters := M_CheckParm('-nomonsters') > 0;
   TGameSession.RespawnParm := M_CheckParm('-respawn') > 0;
   TGameSession.FastParm := M_CheckParm('-fast') > 0;
   devparm := M_CheckParm('-devparm') > 0;
-  wandstart := M_CheckParm('-wandstart') > 0;
+  TGameSession.wandstart := M_CheckParm('-wandstart') > 0;
 
   TStartupConsoleRoutines.SUC_Progress(6);
 
@@ -2395,8 +2391,8 @@ begin
        (uext = '.ZIP') or
        (uext = '.PAK') then
     begin
-      modifiedgame := true;
-      externalpakspresent := true;
+      TGameStatState.modifiedgame := true;
+      TGameStatState.externalpakspresent := true;
       TPakRoutines.PAK_AddFile(myargv[p]);
     end;
   end;
@@ -2547,7 +2543,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(58);
 
-  if customgame = cg_beta then
+  if TGameStatState.customgame = cg_beta then
     if not DEH_ParseLumpName('BETA.DEH') then
       I_Warning('DEH_ParseLumpName(): BETA.DEH lump not found.'#13#10);
 
@@ -2575,7 +2571,7 @@ begin
   // Check for -file in shareware
   // JVAL
   // Allow modified games if -devparm is specified, for debuging reasons
-  if modifiedgame and not devparm then
+  if TGameStatState.modifiedgame and not devparm then
   begin
     if gamemode = shareware then
       I_DevError(#13#10 + 'D_DoomMain(): You cannot use external files with the shareware version. Register!')
@@ -2705,7 +2701,7 @@ begin
   if (p > 0) and (p < myargc - 1) then
   begin
   // for statistics driver
-    statcopy := pointer(atoi(myargv[p + 1]));
+    TGameSession.statcopy := pointer(atoi(myargv[p + 1]));
     printf('External statistics registered.'#13#10);
   end;
 
@@ -2858,7 +2854,7 @@ begin
   printf('SV_ShutDownSerializers: Shut down serializers.'#13#10);
   SV_ShutDownSerializers;
 
-  gamedirectories.Free;
+  TGameDefState.gamedirectories.Free;
 
   if wadfiles <> nil then
   begin
@@ -2872,4 +2868,3 @@ begin
 end;
 
 end.
-

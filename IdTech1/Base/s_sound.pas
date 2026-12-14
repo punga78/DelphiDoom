@@ -1746,7 +1746,7 @@ begin
       begin
         mp3filename := externalmusicfilenames[i];
         if preferemp3namesingamedirectory then
-          music.mp3stream := TPakStream.Create(mp3filename, pm_prefered, gamedirectories)
+          music.mp3stream := TPakStream.Create(mp3filename, pm_prefered, TGameDefState.gamedirectories)
         else
           music.mp3stream := TPakStream.Create(mp3filename, pm_short, '', FOLDER_MUSIC);
         music.mp3stream.OnBeginBusy := I_BeginDiskBusy;

@@ -46,7 +46,7 @@ uses
 
 function TEngineGameContext.IsDeveloperMode: Boolean;
 begin
-  Result := devparm;
+  Result := TMainRoutines.devparm;
 end;
 
 function TEngineGameContext.IsNetGame: Boolean;

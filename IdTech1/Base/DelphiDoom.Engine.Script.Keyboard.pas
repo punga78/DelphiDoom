@@ -145,17 +145,17 @@ end;
 
 function TEngineScriptKeyboard.IsKeyDown(const AIndex: Integer): Boolean;
 begin
-  Result := gamekeydown[AIndex];
+  Result := TGameSession.gamekeydown[AIndex];
 end;
 
 function TEngineScriptKeyboard.IsMouseButtonDown(const AIndex: Integer): Boolean;
 begin
-  Result := mousebuttons[AIndex];
+  Result := TGameSession.mousebuttons[AIndex];
 end;
 
 function TEngineScriptKeyboard.IsJoyButtonDown(const AIndex: Integer): Boolean;
 begin
-  Result := joybuttons[AIndex];
+  Result := TGameSession.joybuttons[AIndex];
 end;
 
 end.

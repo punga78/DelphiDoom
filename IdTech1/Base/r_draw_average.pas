@@ -280,7 +280,7 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
   if fracstep > FRACUNIT * 3 div 4 then
   begin
     {$I R_DrawColumnAverageHi1.inc}
@@ -336,7 +336,7 @@ begin
   c1 := 0;
   c2 := 0;
 
-  swidth := SCREENWIDTH32PITCH;
+  swidth := TGameDefState.SCREENWIDTH32PITCH;
   {$I R_DrawColumnAverageUltra.inc}
 end;
 

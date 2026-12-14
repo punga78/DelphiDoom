@@ -114,7 +114,7 @@ end;
 
 procedure TEngineNetServices.Trace(const AText: string);
 begin
-  if devparm and (debugfile <> nil) then
+  if TMainRoutines.devparm and (debugfile <> nil) then
     fprintf(debugfile, '%s', [AText]);
 end;
 

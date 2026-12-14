@@ -217,7 +217,7 @@ class procedure TFinaleRoutines.F_StartFinale;
 begin
   TGameSession.GameAction := ga_nothing;
   TGameSession.GameState := GS_FINALE;
-  viewactive := false;
+  TGameSession.viewactive := false;
   amstate := am_inactive;
   TInterRoutines.P_ClearMessage(@TGameSession.Players[TGameSession.ConsolePlayer]);
 
@@ -337,9 +337,9 @@ begin
     begin
       V_DrawPatch(20, 0, SCN_TMP, 'chessall', false);
     end
-    else if Ord(PlayerClass[TGameSession.ConsolePlayer]) <> 0 then
+    else if Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]) <> 0 then
     begin
-      V_DrawPatch(60, 0, SCN_TMP, TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('chessc') + Ord(PlayerClass[TGameSession.ConsolePlayer]) - 1, PU_CACHE), false);
+      V_DrawPatch(60, 0, SCN_TMP, TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('chessc') + Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]) - 1, PU_CACHE), false);
     end;
   end;
   // Draw the actual text
@@ -416,9 +416,9 @@ begin
     begin
       V_DrawPatch(20, 0, SCN_TMP, TWadRoutines.W_CacheLumpName('chessall', PU_CACHE), false);
     end
-    else if Ord(PlayerClass[TGameSession.ConsolePlayer]) <> 0 then
+    else if Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]) <> 0 then
     begin
-      V_DrawPatch(60, 0, SCN_TMP, TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('chessc') + Ord(PlayerClass[TGameSession.ConsolePlayer]) - 1, PU_CACHE), false);
+      V_DrawPatch(60, 0, SCN_TMP, TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('chessc') + Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]) - 1, PU_CACHE), false);
     end;
   end;
 end;

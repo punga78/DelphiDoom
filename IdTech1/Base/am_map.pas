@@ -774,7 +774,7 @@ begin
           amstate := am_inactive
       end;
       AM_Start;
-      viewactive := false;
+      TGameSession.viewactive := false;
       result := true;
     end;
   end
@@ -821,7 +821,7 @@ begin
           if amstate <> am_only then
           begin
             bigstate := false;
-            viewactive := true;
+            TGameSession.viewactive := true;
             if amstate = am_inactive then
               AM_Stop;
           end;

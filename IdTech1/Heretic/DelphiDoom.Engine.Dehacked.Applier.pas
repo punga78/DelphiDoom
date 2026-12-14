@@ -168,7 +168,7 @@ var
   begin
     if section.Reference.IsNew then
     begin
-      if devparm then
+      if TMainRoutines.devparm then
       begin
         printf('DEH_Parse(): Expanding mobjinfo table...'#13#10);
         if section.Reference.Name <> '' then
@@ -364,7 +364,7 @@ var
     if newstate then
     begin
       state_no := section.Reference.Number + deh_initialstates;
-      if devparm then
+      if TMainRoutines.devparm then
         printf('DEH_Parse(): Expanding states table, new state number found: %d'#13#10, [state_no]);
     end
     else
@@ -799,7 +799,7 @@ var
         if par_episode in [1, 2, 3, 4, 5] then
           if par_map in [1..9] then
             if par_time >= 0 then // JVAL =0 ????
-              pars[par_episode, par_map] := par_time;
+              TGameSession.pars[par_episode, par_map] := par_time;
       end
       else if Length(ent.Numbers) = 2 then
       begin

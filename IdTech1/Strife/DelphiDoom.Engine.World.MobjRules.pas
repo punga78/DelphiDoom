@@ -741,7 +741,7 @@ var
   i: integer;
 begin
   // villsa [STRIFE]
-  stonecold := false;
+  TMainRoutines.stonecold := false;
 
   // villsa [STRIFE] what a nasty hack...
   if TGameSession.GameMap = 10 then
@@ -759,7 +759,7 @@ begin
   end;
 
   // villsa [STRIFE] set godmode?
-  if workparm then
+  if TMainRoutines.workparm then
     p.cheats := p.cheats or CF_GODMODE;
 
   if plnum = TGameSession.ConsolePlayer then
@@ -1257,7 +1257,7 @@ begin
 
     // [STRIFE] haleyjd 20130915
     // -random parameter affects the behavior of respawning items here.
-    if randomparm and not queue.IsEmpty then
+    if TMainRoutines.randomparm and not queue.IsEmpty then
     begin
       oldest := queue.Oldest;
       _type := newest._type;
@@ -1586,7 +1586,7 @@ end;
 class procedure TMobjGameRules.BeforeStateCycle(mobj: Pmobj_t);
 begin
   // villsa [STRIFE] stonecold cheat
-  if stonecold then
+  if TMainRoutines.stonecold then
     if mobj.flags and MF_COUNTKILL <> 0 then
       TInteractionRoutines.P_DamageMobj(mobj, mobj, mobj, 10);
 end;

@@ -141,7 +141,7 @@ class procedure TFinaleRoutines.F_StartFinale;
 begin
   TGameSession.GameAction := ga_nothing;
   TGameSession.GameState := GS_FINALE;
-  viewactive := false;
+  TGameSession.viewactive := false;
   amstate := am_inactive;
 
   if (TGameSession.GameMapInfo <> nil) and (TGameSession.GameMapInfo.intermusicnum > 0) then

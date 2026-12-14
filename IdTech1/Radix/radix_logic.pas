@@ -555,7 +555,7 @@ begin
 
   RX_SpawnLevelLogicThinker;
 
-  if devparm then
+  if TMainRoutines.devparm then
     printf('RX_LoadLevelLogic(): %d actions, %d triggers, grid %d x %d'#13#10,
       [radixlogic.ActionCount, radixlogic.TriggerCount, LGrid.Width, LGrid.Height]);
   for LIndex := 0 to radixlogic.ActionCount - 1 do
