@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit mdl_script_proclist;
+
+{$I Doom32.inc}
 
 interface
 
@@ -41,6 +41,7 @@ uses
 type
   // the function of the model scripts (it was in ps_proclist.pas, that the other scripts do not use any more:
   // their functions are in the registry of Framework\ScriptHost)
+  // stile-ok: S06 historic name
   procitem_t = record
     proc: Pointer;
     decl: TString;
@@ -52,55 +53,54 @@ type
   procitem_tArray = array[0..$FFF] of procitem_t;
   Pprocitem_tArray = ^procitem_tArray;
 
+  // stile-ok: S05 historic list class of the unit
   TMDLProcedureList = class(TObject)
   private
-    fList: Pprocitem_tArray;
-    fNumItems: integer;
-    fRealSize: integer;
+    FList: Pprocitem_tArray;
+    FNumItems: integer;
+    FRealSize: integer;
   public
+    /// <summary>Creates an empty list</summary>
     constructor Create; virtual;
     destructor Destroy; override;
-    procedure Add(const decl: string; const proc: pointer); virtual;
-    procedure RegisterProcsComp(Sender: TPSPascalCompiler); virtual;
-    procedure RegisterProcsExec(Sender: TPSExec); virtual;
+    /// <summary>Adds a function, with its declaration for the scripts</summary>
+    procedure Add(const ADecl: string; const AProc: pointer); virtual;
+    /// <summary>Declares all the functions to the compiler</summary>
+    procedure RegisterProcsComp(ASender: TPSPascalCompiler); virtual;
+    /// <summary>Gives all the addresses to the executer</summary>
+    procedure RegisterProcsExec(ASender: TPSExec); virtual;
+    /// <summary>Empties the list</summary>
     procedure Reset;
+    /// <summary>Text of all the declarations</summary>
     function GetDeclarations: string;
-    property Count: integer read fNumItems;
+    /// <summary>Number of functions in the list</summary>
+    property Count: integer read FNumItems;
   end;
-
-//==============================================================================
-//
-// MDL_InitProcList
-//
-//==============================================================================
-procedure MDL_InitProcList;
-
-//==============================================================================
-//
-// MDL_ShutDownProcList
-//
-//==============================================================================
-procedure MDL_ShutDownProcList;
-
-//==============================================================================
-//
-// MDL_RegisterProcsCompiler
-//
-//==============================================================================
-procedure MDL_RegisterProcsCompiler(const C: TPSPascalCompiler);
-
-//==============================================================================
-//
-// MDL_RegisterProcsExec
-//
-//==============================================================================
-procedure MDL_RegisterProcsExec(const E: TPSExec);
 
 //==============================================================================
 //
 // MDL_Procs
 //
 //==============================================================================
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic list class
+  TModelScriptProcRoutines = class sealed
+  public
+    /// <summary>Creates the list of the functions that the model scripts can call</summary>
+    class procedure MDL_InitProcList; static;
+    /// <summary>Releases the list of the script functions</summary>
+    class procedure MDL_ShutDownProcList; static;
+    /// <summary>Declares the script functions to the compiler</summary>
+    class procedure MDL_RegisterProcsCompiler(const AC: TPSPascalCompiler); static;
+    /// <summary>Gives the addresses of the script functions to the executer</summary>
+    class procedure MDL_RegisterProcsExec(const AE: TPSExec); static;
+  end;
+
 
 implementation
 
@@ -116,9 +116,9 @@ uses
 //==============================================================================
 constructor TMDLProcedureList.Create;
 begin
-  fList := nil;
-  fNumItems := 0;
-  fRealSize := 0;
+  FList := nil;
+  FNumItems := 0;
+  FRealSize := 0;
   inherited Create;
 end;
 
@@ -129,17 +129,17 @@ end;
 //==============================================================================
 destructor TMDLProcedureList.Destroy;
 var
-  i: integer;
+  LI: integer;
 begin
-  if fRealSize > 0 then
+  if FRealSize > 0 then
   begin
-    for i := 0 to fRealSize - 1 do
+    for LI := 0 to FRealSize - 1 do
     begin
-      fList[i].decl.Free;
-      fList[i].name.Free;
-      fList[i].exportdecl.Free;
+      FList[LI].decl.Free;
+      FList[LI].name.Free;
+      FList[LI].exportdecl.Free;
     end;
-    ReallocMem(fList, 0);
+    ReallocMem(FList, 0);
   end;
 
   inherited;
@@ -150,35 +150,35 @@ end;
 // TMDLProcedureList.Add
 //
 //==============================================================================
-procedure TMDLProcedureList.Add(const decl: string; const proc: pointer);
+procedure TMDLProcedureList.Add(const ADecl: string; const AProc: pointer);
 const
   REALLOCSTEP = 16;
 var
-  i: integer;
-  decl1: string;
+  LI: integer;
+  LDecl1: string;
 begin
-  decl1 := Trim(decl);
-  if decl1 = '' then
+  LDecl1 := Trim(ADecl);
+  if LDecl1 = '' then
     Exit;
 
-  if decl1[Length(decl1)] <> ';' then
-    decl1 := decl1 + ';';
-  if fNumItems >= fRealSize then
+  if LDecl1[Length(LDecl1)] <> ';' then
+    LDecl1 := LDecl1 + ';';
+  if FNumItems >= FRealSize then
   begin
-    ReallocMem(fList, (fRealSize + REALLOCSTEP) * SizeOf(procitem_t));
-    for i := fRealSize to fRealSize + REALLOCSTEP - 1 do
+    ReallocMem(FList, (FRealSize + REALLOCSTEP) * SizeOf(procitem_t));
+    for LI := FRealSize to FRealSize + REALLOCSTEP - 1 do
     begin
-      fList[i].decl := TString.Create('');
-      fList[i].name := TString.Create('');
-      fList[i].exportdecl := TString.Create('');
+      FList[LI].decl := TString.Create('');
+      FList[LI].name := TString.Create('');
+      FList[LI].exportdecl := TString.Create('');
     end;
-    fRealSize := fRealSize + REALLOCSTEP;
+    FRealSize := FRealSize + REALLOCSTEP;
   end;
-  fList[fNumItems].proc := proc;
-  fList[fNumItems].decl.str := decl1;
-  fList[fNumItems].exportdecl.str := decl1;
-  fList[fNumItems].iscomputed := true;
-  inc(fNumItems);
+  FList[FNumItems].proc := AProc;
+  FList[FNumItems].decl.str := LDecl1;
+  FList[FNumItems].exportdecl.str := LDecl1;
+  FList[FNumItems].iscomputed := true;
+  inc(FNumItems);
 end;
 
 //==============================================================================
@@ -186,18 +186,18 @@ end;
 // TMDLProcedureList.RegisterProcsComp
 //
 //==============================================================================
-procedure TMDLProcedureList.RegisterProcsComp(Sender: TPSPascalCompiler);
+procedure TMDLProcedureList.RegisterProcsComp(ASender: TPSPascalCompiler);
 var
-  i: integer;
-  reg: TPSRegProc;
+  LI: integer;
+  LReg: TPSRegProc;
 begin
-  for i := 0 to fNumItems - 1 do
+  for LI := 0 to FNumItems - 1 do
   begin
-    reg := Sender.AddDelphiFunction(AnsiString(fList[i].decl.str));
-    if reg <> nil then
+    LReg := ASender.AddDelphiFunction(AnsiString(FList[LI].decl.str));
+    if Assigned(LReg) then
     begin
-      fList[i].name.str := string(reg.Name);
-      fList[i].iscomputed := true;
+      FList[LI].name.str := string(LReg.Name);
+      FList[LI].iscomputed := true;
     end;
   end;
 end;
@@ -207,13 +207,13 @@ end;
 // TMDLProcedureList.RegisterProcsExec
 //
 //==============================================================================
-procedure TMDLProcedureList.RegisterProcsExec(Sender: TPSExec);
+procedure TMDLProcedureList.RegisterProcsExec(ASender: TPSExec);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to fNumItems - 1 do
-    if fList[i].iscomputed then
-      Sender.RegisterDelphiFunction(fList[i].proc, AnsiString(fList[i].name.str), cdRegister);
+  for LI := 0 to FNumItems - 1 do
+    if FList[LI].iscomputed then
+      ASender.RegisterDelphiFunction(FList[LI].proc, AnsiString(FList[LI].name.str), cdRegister);
 end;
 
 //==============================================================================
@@ -223,10 +223,10 @@ end;
 //==============================================================================
 procedure TMDLProcedureList.Reset;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to fNumItems - 1 do
-    fList[i].iscomputed := false;
+  for LI := 0 to FNumItems - 1 do
+    FList[LI].iscomputed := false;
 end;
 
 //==============================================================================
@@ -236,11 +236,11 @@ end;
 //==============================================================================
 function TMDLProcedureList.GetDeclarations: string;
 var
-  i: integer;
+  LI: integer;
 begin
   Result := '';
-  for i := 0 to fNumItems - 1 do
-    Result := Result + flist[i].exportdecl.str + #13#10;
+  for LI := 0 to FNumItems - 1 do
+    Result := Result + FList[LI].exportdecl.str + #13#10;
 end;
 
 var
@@ -251,7 +251,7 @@ var
 // MDL_InitProcList
 //
 //==============================================================================
-procedure MDL_InitProcList;
+class procedure TModelScriptProcRoutines.MDL_InitProcList;
 begin
   proclist := TMDLProcedureList.Create;
 
@@ -332,7 +332,7 @@ end;
 // MDL_ShutDownProcList
 //
 //==============================================================================
-procedure MDL_ShutDownProcList;
+class procedure TModelScriptProcRoutines.MDL_ShutDownProcList;
 begin
   proclist.Free;
 end;
@@ -342,9 +342,9 @@ end;
 // MDL_RegisterProcsCompiler
 //
 //==============================================================================
-procedure MDL_RegisterProcsCompiler(const C: TPSPascalCompiler);
+class procedure TModelScriptProcRoutines.MDL_RegisterProcsCompiler(const AC: TPSPascalCompiler);
 begin
-  proclist.RegisterProcsComp(C);
+  proclist.RegisterProcsComp(AC);
 end;
 
 //==============================================================================
@@ -352,9 +352,9 @@ end;
 // MDL_RegisterProcsExec
 //
 //==============================================================================
-procedure MDL_RegisterProcsExec(const E: TPSExec);
+class procedure TModelScriptProcRoutines.MDL_RegisterProcsExec(const AE: TPSExec);
 begin
-  proclist.RegisterProcsExec(E);
+  proclist.RegisterProcsExec(AE);
 end;
 
 end.

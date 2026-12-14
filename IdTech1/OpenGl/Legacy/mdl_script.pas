@@ -132,7 +132,7 @@ begin
     ASender.AddConstant('GL_TEXTURE', LUT_longword).Value.tu32 := $1702;
     ASender.AddConstant('GL_COLOR', LUT_longword).Value.tu32 := $1800;
 
-    MDL_RegisterProcsCompiler(ASender);
+    TModelScriptProcRoutines.MDL_RegisterProcsCompiler(ASender);
 
     Result := True;
   end
@@ -154,7 +154,7 @@ var
 {$ELSE}LData: string;
 {$ENDIF}
 begin
-  MDL_InitProcList;
+  TModelScriptProcRoutines.MDL_InitProcList;
 
   LCompiler := TPSPascalCompiler.Create(@DDModelScriptLookupTable, DDMODELSCRIPT_KEYWORD_COUNT); // create an instance of the compiler.
   LCompiler.OnUses := TModelScriptLocalRoutines.ScriptOnUses; // assign the OnUses event.
@@ -164,7 +164,7 @@ begin
       I_Warning(Format('MDL_ExecuteScript(): Pos: %.*d, "%s"', [6,  LCompiler.Msg[LI].Pos, LCompiler.Msg[LI].MessageToString]));
 
     LCompiler.Free;
-    MDL_ShutDownProcList;
+    TModelScriptProcRoutines.MDL_ShutDownProcList;
     Result := False;
     Exit;
   end;
@@ -176,7 +176,7 @@ begin
 
   LExec := TPSExec.Create;  // Create an instance of the executer.
 
-  MDL_RegisterProcsExec(LExec);
+  TModelScriptProcRoutines.MDL_RegisterProcsExec(LExec);
 
   if not LExec.LoadData(LData) then // Load the data from the Data string.
   begin
@@ -185,7 +185,7 @@ begin
       library that has been used at compile time isn't registered at runtime. }
     LExec.Free;
      // You could raise an exception here.
-    MDL_ShutDownProcList;
+    TModelScriptProcRoutines.MDL_ShutDownProcList;
     Result := False;
     Exit;
   end;
@@ -194,7 +194,7 @@ begin
   LExec.RunScript; // Run the script.
   LExec.Free; // Free the executer.
 
-  MDL_ShutDownProcList;
+  TModelScriptProcRoutines.MDL_ShutDownProcList;
 
   Result := True;
 
