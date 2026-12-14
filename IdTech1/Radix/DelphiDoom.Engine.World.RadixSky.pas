@@ -55,7 +55,7 @@ var
   LMiddleLimit: fixed_t;
   LIsSky: Boolean;
 begin
-  RX_ActorSkyFlight(mo._type, LThruSky, LPrevent);
+  TRadixPickupsRoutines.RX_ActorSkyFlight(mo._type, LThruSky, LPrevent);
   LMiddleLimit := 0;
   if sector.midsec >= 0 then
   begin
@@ -83,7 +83,7 @@ begin
   // nearly every thing asks: only a missile or a thing that flies through skies has anything to do
   if LThing.flags and MF_MISSILE = 0 then
   begin
-    RX_ActorSkyFlight(LThing._type, LThruSky, LPrevent);
+    TRadixPickupsRoutines.RX_ActorSkyFlight(LThing._type, LThruSky, LPrevent);
     if not LThruSky then
       Exit;
   end;

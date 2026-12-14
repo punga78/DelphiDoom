@@ -69,40 +69,6 @@ procedure RX_LoadScoreTable;
 //==============================================================================
 procedure RX_SaveScoreTable;
 
-//==============================================================================
-//
-// RX_SavePilotName
-//
-//==============================================================================
-procedure RX_SavePilotName;
-
-//==============================================================================
-//
-// RX_ScoreTable
-// The table of the game (made empty at the first call)
-//
-//==============================================================================
-function RX_ScoreTable: TRadixScoreTable;
-
-//==============================================================================
-//
-// RX_ClearLevelScores
-// A new game: the pilot has flown no level yet
-//
-//==============================================================================
-procedure RX_ClearLevelScores;
-
-//==============================================================================
-//
-// RX_StoreLevelScore
-// The marks of the level that has just ended. With update the pilot is put in
-// the table (and the table is saved) if the sum of the levels of the episode
-// is good enough: the place taken, or TRadixScoreTable.NO_POSITION
-//
-//==============================================================================
-function RX_StoreLevelScore(const AScore: TRadixDebriefingScore; const AEpi, AMap, ASkill: integer;
-  const AUpdate: boolean): integer;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -168,27 +134,6 @@ end;
 procedure RX_SaveScoreTable;
 begin
   TRadixScoreRoutines.RX_SaveScoreTable;
-end;
-
-procedure RX_SavePilotName;
-begin
-  TRadixScoreRoutines.RX_SavePilotName;
-end;
-
-function RX_ScoreTable: TRadixScoreTable;
-begin
-  Result := TRadixScoreRoutines.RX_ScoreTable;
-end;
-
-procedure RX_ClearLevelScores;
-begin
-  TRadixScoreRoutines.RX_ClearLevelScores;
-end;
-
-function RX_StoreLevelScore(
-  const AScore: TRadixDebriefingScore; const AEpi, AMap, ASkill: integer; const AUpdate: boolean): integer;
-begin
-  Result := TRadixScoreRoutines.RX_StoreLevelScore(AScore, AEpi, AMap, ASkill, AUpdate);
 end;
 
 //==============================================================================

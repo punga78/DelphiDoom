@@ -43,48 +43,6 @@ uses
   d_player,
   radix_playerstate;
 
-//==============================================================================
-//
-// RX_PilotSoundsReset
-// A level starts: the engines play from their beginning
-//
-//==============================================================================
-procedure RX_PilotSoundsReset;
-
-//==============================================================================
-//
-// RX_PilotEngineSound
-// To call at every tic for a living craft
-//
-//==============================================================================
-procedure RX_PilotEngineSound(const APnum: integer; const AP: Pplayer_t; const ARp: Pradixplayer_t);
-
-//==============================================================================
-//
-// RX_PilotSiren
-// To call at every tic for a living craft
-//
-//==============================================================================
-procedure RX_PilotSiren(const APnum: integer; const AP: Pplayer_t; const ARp: Pradixplayer_t);
-
-//==============================================================================
-//
-// RX_PilotMessageOrigin
-// The place of the voice of a message, where the craft is now (messagesoundtarget
-// of Rad-X): a place of its own, so that the voice and the weapons of the craft
-// do not cut each other
-//
-//==============================================================================
-function RX_PilotMessageOrigin(const APnum: integer; const AP: Pplayer_t): pointer;
-
-//==============================================================================
-//
-// RX_PilotSoundIndex
-// The number of a sound of RADIX.DAT; -1 when the table does not have it
-//
-//==============================================================================
-function RX_PilotSoundIndex(const AName: string): integer;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -147,31 +105,6 @@ var
   snd_engine_id: integer = -2;
   snd_engineafter_id: integer = -2;
   snd_siren_id: integer = -2;
-
-procedure RX_PilotSoundsReset;
-begin
-  TRadixPilotSoundRoutines.RX_PilotSoundsReset;
-end;
-
-procedure RX_PilotEngineSound(const APnum: integer; const AP: Pplayer_t; const ARp: Pradixplayer_t);
-begin
-  TRadixPilotSoundRoutines.RX_PilotEngineSound(APnum, AP, ARp);
-end;
-
-procedure RX_PilotSiren(const APnum: integer; const AP: Pplayer_t; const ARp: Pradixplayer_t);
-begin
-  TRadixPilotSoundRoutines.RX_PilotSiren(APnum, AP, ARp);
-end;
-
-function RX_PilotMessageOrigin(const APnum: integer; const AP: Pplayer_t): pointer;
-begin
-  Result := TRadixPilotSoundRoutines.RX_PilotMessageOrigin(APnum, AP);
-end;
-
-function RX_PilotSoundIndex(const AName: string): integer;
-begin
-  Result := TRadixPilotSoundRoutines.RX_PilotSoundIndex(AName);
-end;
 
 //==============================================================================
 //
@@ -241,8 +174,8 @@ begin
       LSndid := snd_engine_id;
 
     if LSndid >= 0 then
-      TSoundRoutines.S_StartSound(@engineorigins[APnum], RX_SoundName(LSndid));
-    LDuration := RX_SoundDuration(LSndid);
+      TSoundRoutines.S_StartSound(@engineorigins[APnum], TRadixLogicRoutines.RX_SoundName(LSndid));
+    LDuration := TRadixLogicRoutines.RX_SoundDuration(LSndid);
     if LDuration <= 0 then
       LDuration := UNKNOWNDURATIONTICS;
     enginetics[APnum] := LDuration;
@@ -310,7 +243,7 @@ begin
   RX_PilotSoundIds;
   if snd_siren_id < 0 then
     exit;
-  LDuration := RX_SoundDuration(snd_siren_id);
+  LDuration := TRadixLogicRoutines.RX_SoundDuration(snd_siren_id);
   if LDuration < 0 then
     LDuration := UNKNOWNDURATIONTICS;
   if TTickState.LevelTime mod (LDuration + 1) <> 0 then
@@ -321,7 +254,7 @@ begin
     sirenorigins[APnum].x := AP.mo.x;
     sirenorigins[APnum].y := AP.mo.y;
     sirenorigins[APnum].z := AP.mo.z;
-    TSoundRoutines.S_StartSound(@sirenorigins[APnum], RX_SoundName(snd_siren_id));
+    TSoundRoutines.S_StartSound(@sirenorigins[APnum], TRadixLogicRoutines.RX_SoundName(snd_siren_id));
   end;
 end;
 

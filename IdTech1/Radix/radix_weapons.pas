@@ -136,29 +136,6 @@ procedure A_PhaseTorpedoSplit(AActor: Pmobj_t);
 //==============================================================================
 procedure A_FireRadixGravityWave(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
-//==============================================================================
-//
-// A_FireALDS
-//
-//==============================================================================
-procedure A_FireALDS(const APlayer: Pplayer_t);
-
-//==============================================================================
-//
-// RX_FirePlasmaBomb
-//
-//==============================================================================
-procedure RX_FirePlasmaBomb(const APlayer: Pplayer_t);
-
-//==============================================================================
-//
-// RX_PilotWeaponsTick
-// A tic of the weapons of a craft that is alive: the target under the
-// crosshair, the ALDS, the flash of the plasma bomb (RX_PlayerThink of Rad-X)
-//
-//==============================================================================
-procedure RX_PilotWeaponsTick(const AP: Pplayer_t);
-
 var
   // gameplay options of Rad-X (g_gameplay.pas)
   g_vanillalevel1neutroncannon: boolean = false;
@@ -342,21 +319,6 @@ end;
 procedure A_FireRadixGravityWave(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
   TRadixWeaponsRoutines.A_FireRadixGravityWave(APlayer, APsp);
-end;
-
-procedure A_FireALDS(const APlayer: Pplayer_t);
-begin
-  TRadixWeaponsRoutines.A_FireALDS(APlayer);
-end;
-
-procedure RX_FirePlasmaBomb(const APlayer: Pplayer_t);
-begin
-  TRadixWeaponsRoutines.RX_FirePlasmaBomb(APlayer);
-end;
-
-procedure RX_PilotWeaponsTick(const AP: Pplayer_t);
-begin
-  TRadixWeaponsRoutines.RX_PilotWeaponsTick(AP);
 end;
 
 //==============================================================================
@@ -1219,7 +1181,7 @@ begin
   LRp.plasmabombcount := TRadixWeaponRules.PLASMA_BOMB_TICS;
 
   RX_PlasmaBombAttack(APlayer);
-  RX_AmbientSound(APlayer.mo.x, APlayer.mo.y, 'radix/SndPlasmaBomb');
+  TRadixCodePointersRoutines.RX_AmbientSound(APlayer.mo.x, APlayer.mo.y, 'radix/SndPlasmaBomb');
 
   dec(LRp.plasmabombs);
 end;

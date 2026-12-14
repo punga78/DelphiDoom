@@ -749,7 +749,7 @@ begin
 {$ELSEIF DEFINED(RADIX)}
     // the small font of RADIX.DAT; a character it does not have is the empty sprite
     buffer := 'FNTA';
-    hu_font[i] := TWadRoutines.W_CacheLumpNum(RX_FontLumpNum(buffer, j), PU_STATIC);
+    hu_font[i] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_FontLumpNum(buffer, j), PU_STATIC);
     inc(j);
 {$ELSE}
     buffer := 'STCFN' + IntToStrZfill(3, j);
@@ -765,7 +765,7 @@ begin
 {$ENDIF}
 {$IFDEF RADIX}
 
-  RX_InitFonts;
+  TRadixFontsRoutines.RX_InitFonts;
 {$ENDIF}
 
 

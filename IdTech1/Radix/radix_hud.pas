@@ -38,22 +38,6 @@ uses
   p_mobj_h,
   r_defs;
 
-//==============================================================================
-//
-// RX_InitRadixHud
-// Loads the pictures. Idempotent: the first drawing calls it
-//
-//==============================================================================
-procedure RX_InitRadixHud;
-
-//==============================================================================
-//
-// RX_HudDrawer
-// Draws the display of the craft of the console player over the view
-//
-//==============================================================================
-procedure RX_HudDrawer;
-
 var
   radix_drawcrosshair: boolean = true;
   radix_drawkeybar: boolean = true;
@@ -171,16 +155,6 @@ var
   hud_blue: byte;
   hud_yellow: byte;
   hud_lightblue: byte;
-
-procedure RX_InitRadixHud;
-begin
-  TRadixHudRoutines.RX_InitRadixHud;
-end;
-
-procedure RX_HudDrawer;
-begin
-  TRadixHudRoutines.RX_HudDrawer;
-end;
 
 //==============================================================================
 //
@@ -324,11 +298,11 @@ var
 begin
   LClock := TRadixHudGauges.Clock(TTickState.LevelTime);
   if LClock.Overflow then
-    M_WriteSmallText(AX, AY, 'SUCKS', SCN_HUD) // JVAL 20200316 - SUCKS easter egg
+    TRadixMenuFontRoutines.M_WriteSmallText(AX, AY, 'SUCKS', SCN_HUD) // JVAL 20200316 - SUCKS easter egg
   else
   begin
-    M_WriteSmallText(AX, AY, IntToStrZfill(2, LClock.Minutes) + ':', SCN_HUD);
-    M_WriteSmallText(AX + 14, AY, IntToStrZfill(2, LClock.Seconds), SCN_HUD);
+    TRadixMenuFontRoutines.M_WriteSmallText(AX, AY, IntToStrZfill(2, LClock.Minutes) + ':', SCN_HUD);
+    TRadixMenuFontRoutines.M_WriteSmallText(AX + 14, AY, IntToStrZfill(2, LClock.Seconds), SCN_HUD);
   end;
 end;
 
@@ -529,7 +503,7 @@ end;
 class procedure TRadixHudRoutines.RX_HudDrawPlasmaBall;
 begin
   V_DrawPatch(282, 0, SCN_HUD, PlasmaIcon, false);
-  M_WriteSmallText(305, 4, IntToStrZfill(2, hud_radix.plasmabombs), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(305, 4, IntToStrZfill(2, hud_radix.plasmabombs), SCN_HUD);
 end;
 
 //==============================================================================
@@ -540,7 +514,7 @@ end;
 class procedure TRadixHudRoutines.RX_HudDrawRestartMessage;
 begin
   if hud_player.playerstate = PST_DEAD then
-    M_WriteSmallTextCenter(76, S_PRESS_SPACE_RESTART, SCN_HUD);
+    TRadixMenuFontRoutines.M_WriteSmallTextCenter(76, S_PRESS_SPACE_RESTART, SCN_HUD);
 end;
 
 //==============================================================================
@@ -605,8 +579,8 @@ end;
 //==============================================================================
 class procedure TRadixHudRoutines.RX_HudDrawKills(const AX1, AX2, AY: integer);
 begin
-  M_WriteSmallText(AX1, AY, IntToStrZfill(3, TDelphiRoutines.GetIntegerInRange(hud_player.killcount, 0, 999)), SCN_HUD);
-  M_WriteSmallText(AX2, AY, IntToStrZfill(3, TDelphiRoutines.GetIntegerInRange(TTickRoutines.P_World.Totals.Kills, 0, 999)), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(AX1, AY, IntToStrZfill(3, TDelphiRoutines.GetIntegerInRange(hud_player.killcount, 0, 999)), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(AX2, AY, IntToStrZfill(3, TDelphiRoutines.GetIntegerInRange(TTickRoutines.P_World.Totals.Kills, 0, 999)), SCN_HUD);
 end;
 
 //==============================================================================
@@ -683,10 +657,10 @@ begin
   RX_DrawRadar(269, SB_Y + 19, 12);
 
   // Draw ammo
-  M_WriteSmallText(96, SB_Y + 8, itoa(hud_player.ammo[0]), SCN_HUD);
-  M_WriteSmallText(145, SB_Y + 8, itoa(hud_player.ammo[1]), SCN_HUD);
-  M_WriteSmallText(96, SB_Y + 19, itoa(hud_player.ammo[2]), SCN_HUD);
-  M_WriteSmallText(145, SB_Y + 19, itoa(hud_player.ammo[3]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(96, SB_Y + 8, itoa(hud_player.ammo[0]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 8, itoa(hud_player.ammo[1]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(96, SB_Y + 19, itoa(hud_player.ammo[2]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 19, itoa(hud_player.ammo[3]), SCN_HUD);
   case Ord(weaponinfo[RX_HudReadyWeapon].ammo) of
     0: V_DrawPatch(75, SB_Y + 8, SCN_HUD, statammo[0], false);
     1: V_DrawPatch(124, SB_Y + 8, SCN_HUD, statammo[1], false);
@@ -702,7 +676,7 @@ begin
 
   // Gravity wave shots left
   if RX_HudReadyWeapon = Ord(rwp_gravitywave) then
-    M_WriteSmallText(55, SB_Y + 16, IntToStrZfill(2, hud_radix.gravitywave), SCN_HUD);
+    TRadixMenuFontRoutines.M_WriteSmallText(55, SB_Y + 16, IntToStrZfill(2, hud_radix.gravitywave), SCN_HUD);
 
   // Draw restart message if the player is dead
   RX_HudDrawRestartMessage;
@@ -767,10 +741,10 @@ begin
   RX_DrawRadar(163, 171, 15);
 
   // Draw ammo
-  M_WriteSmallText(31, 174, itoa(hud_player.ammo[0]), SCN_HUD);
-  M_WriteSmallText(74, 174, itoa(hud_player.ammo[1]), SCN_HUD);
-  M_WriteSmallText(31, 185, itoa(hud_player.ammo[2]), SCN_HUD);
-  M_WriteSmallText(74, 185, itoa(hud_player.ammo[3]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(31, 174, itoa(hud_player.ammo[0]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(74, 174, itoa(hud_player.ammo[1]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(31, 185, itoa(hud_player.ammo[2]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(74, 185, itoa(hud_player.ammo[3]), SCN_HUD);
   case Ord(weaponinfo[RX_HudReadyWeapon].ammo) of
     0: RX_HudDrawPatchStencil(10, 174, statammo[0]);
     1: RX_HudDrawPatchStencil(53, 174, statammo[1]);
@@ -786,7 +760,7 @@ begin
 
   // Gravity wave shots left
   if RX_HudReadyWeapon = Ord(rwp_gravitywave) then
-    M_WriteSmallText(73, 154, IntToStrZfill(2, hud_radix.gravitywave), SCN_HUD);
+    TRadixMenuFontRoutines.M_WriteSmallText(73, 154, IntToStrZfill(2, hud_radix.gravitywave), SCN_HUD);
 
   // Draw restart message if the player is dead
   RX_HudDrawRestartMessage;

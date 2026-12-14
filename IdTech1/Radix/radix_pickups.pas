@@ -48,65 +48,12 @@ uses
 
 //==============================================================================
 //
-// RX_ConfigureActors
-// The Radix part of the definitions of the actors (given by ComposeRadix)
-//
-//==============================================================================
-procedure RX_ConfigureActors(const ATable: IRadixActorTable);
-
-//==============================================================================
-//
 // RX_InitActors
 // Binds the Radix part of the actors to the mobjinfo of the engine. A level
 // that starts calls it: definitions can be added until then
 //
 //==============================================================================
 procedure RX_InitActors;
-
-//==============================================================================
-//
-// RX_PilotInventoryTick
-// A tic of what the craft carries: regeneration, power ups, pickups
-//
-//==============================================================================
-procedure RX_PilotInventoryTick(const AP: Pplayer_t);
-
-//==============================================================================
-//
-// RX_ActorTouchDamage
-// The touch damage of the definition of a kind of thing (touchdamage of the
-// mobjinfo_t of Rad-X); 0 for a thing without a Radix part
-//
-//==============================================================================
-function RX_ActorTouchDamage(const AMobjtype: integer): integer;
-
-//==============================================================================
-//
-// RX_ActorCanDamageWalls
-// MF3_EX_CANDAMAGEWALLS of Rad-X: the missile of this kind of thing damages the
-// walls that it explodes against
-//
-//==============================================================================
-function RX_ActorCanDamageWalls(const AMobjtype: integer): boolean;
-
-//==============================================================================
-//
-// RX_ActorSkyFlight
-// MF3_EX_THRUSKY and MF3_EX_PREVENTTHRYSKY of Rad-X: whether a thing of this kind
-// flies through a sky (a missile always does, unless it has PREVENTTHRYSKY)
-//
-//==============================================================================
-procedure RX_ActorSkyFlight(const AMobjtype: integer; out AThrusky, APreventthrusky: boolean);
-
-//==============================================================================
-//
-// RX_ThingDamage
-// P_GetThingDamage of Rad-X: the damage of a missile (or of a skull): the one of
-// its definition, or its alternate one (MF3_EX_USEALTDAMAGE) with the option
-// "vanilla player weapon damage" (-radixaltdamage), never in a demo
-//
-//==============================================================================
-function RX_ThingDamage(const ATh: Pmobj_t): integer;
 
 type
   /// <summary>
@@ -212,39 +159,9 @@ var
   radixmobjhasinfo: array of boolean;
   altdamageoption: boolean = false;
 
-procedure RX_ConfigureActors(const ATable: IRadixActorTable);
-begin
-  TRadixPickupsRoutines.RX_ConfigureActors(ATable);
-end;
-
 procedure RX_InitActors;
 begin
   TRadixPickupsRoutines.RX_InitActors;
-end;
-
-procedure RX_PilotInventoryTick(const AP: Pplayer_t);
-begin
-  TRadixPickupsRoutines.RX_PilotInventoryTick(AP);
-end;
-
-function RX_ActorTouchDamage(const AMobjtype: integer): integer;
-begin
-  Result := TRadixPickupsRoutines.RX_ActorTouchDamage(AMobjtype);
-end;
-
-function RX_ActorCanDamageWalls(const AMobjtype: integer): boolean;
-begin
-  Result := TRadixPickupsRoutines.RX_ActorCanDamageWalls(AMobjtype);
-end;
-
-procedure RX_ActorSkyFlight(const AMobjtype: integer; out AThrusky, APreventthrusky: boolean);
-begin
-  TRadixPickupsRoutines.RX_ActorSkyFlight(AMobjtype, AThrusky, APreventthrusky);
-end;
-
-function RX_ThingDamage(const ATh: Pmobj_t): integer;
-begin
-  Result := TRadixPickupsRoutines.RX_ThingDamage(ATh);
 end;
 
 //==============================================================================

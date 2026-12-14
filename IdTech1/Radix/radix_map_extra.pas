@@ -30,24 +30,6 @@ var
 
 //==============================================================================
 //
-// RX_ConfigureMapInfo
-// Gives the unit the reader of RMAP. The composition root calls it; without it
-// RX_LoadRadixMapInfo is an I_Error
-//
-//==============================================================================
-procedure RX_ConfigureMapInfo(const AReader: IRadixMapInfoReader);
-
-//==============================================================================
-//
-// RX_RadixLump
-// The lump of a level of Radix (RMAP, RTHINGS, RGRID...) at its place after the
-// lumps of Doom; -1 when the lump there has another name (P_RadixLump of Rad-X)
-//
-//==============================================================================
-function RX_RadixLump(const ALumpnum: integer; const ALumpname: string): integer;
-
-//==============================================================================
-//
 // RX_LoadRadixMapInfo
 // Reads RMAP and makes the sloped floors and ceilings of the level. To call
 // after the lines are grouped in the sectors and the nodes are loaded
@@ -59,41 +41,6 @@ var
   // True for the level with two halves (E3M2): a point of RADIX.DAT past the split goes to
   // the second half of the Doom map (level_position_hack of Rad-X)
   radix_levelpositionhack: boolean = false;
-
-//==============================================================================
-//
-// RX_RadixX2Doom, RX_RadixY2Doom
-// A point of RADIX.DAT (the parameters of the actions) in the Doom map, map units
-//
-//==============================================================================
-function RX_RadixX2Doom(const AX, AY: integer): integer;
-
-function RX_RadixY2Doom(const AX, AY: integer): integer;
-
-//==============================================================================
-//
-// RX_SectorIndex
-// The number of a sector of the level
-//
-//==============================================================================
-function RX_SectorIndex(const ASec: Psector_t): integer;
-
-//==============================================================================
-//
-// RX_SetSectorLight
-// Gives a sector the light level of Radix l (0..63, more with fog). A sector
-// that the level does not have is left alone (the old code did not check)
-//
-//==============================================================================
-procedure RX_SetSectorLight(const ASecid: integer; const AL: integer);
-
-//==============================================================================
-//
-// RX_LineLengthf
-// The length of a line in map units
-//
-//==============================================================================
-function RX_LineLengthf(const ALi: Pline_t): double;
 
 type
   /// <summary>
@@ -164,44 +111,9 @@ uses
 var
   radix_mapinforeader: IRadixMapInfoReader = nil;
 
-procedure RX_ConfigureMapInfo(const AReader: IRadixMapInfoReader);
-begin
-  TRadixMapExtraRoutines.RX_ConfigureMapInfo(AReader);
-end;
-
-function RX_RadixLump(const ALumpnum: integer; const ALumpname: string): integer;
-begin
-  Result := TRadixMapExtraRoutines.RX_RadixLump(ALumpnum, ALumpname);
-end;
-
 procedure RX_LoadRadixMapInfo(const ALumpnum: integer);
 begin
   TRadixMapExtraRoutines.RX_LoadRadixMapInfo(ALumpnum);
-end;
-
-function RX_RadixX2Doom(const AX, AY: integer): integer;
-begin
-  Result := TRadixMapExtraRoutines.RX_RadixX2Doom(AX, AY);
-end;
-
-function RX_RadixY2Doom(const AX, AY: integer): integer;
-begin
-  Result := TRadixMapExtraRoutines.RX_RadixY2Doom(AX, AY);
-end;
-
-function RX_SectorIndex(const ASec: Psector_t): integer;
-begin
-  Result := TRadixMapExtraRoutines.RX_SectorIndex(ASec);
-end;
-
-procedure RX_SetSectorLight(const ASecid: integer; const AL: integer);
-begin
-  TRadixMapExtraRoutines.RX_SetSectorLight(ASecid, AL);
-end;
-
-function RX_LineLengthf(const ALi: Pline_t): double;
-begin
-  Result := TRadixMapExtraRoutines.RX_LineLengthf(ALi);
 end;
 
 //==============================================================================

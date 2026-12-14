@@ -172,7 +172,7 @@ begin
   for LIndex := 0 to 4 do
 {$IFDEF RADIX}
     // the system WAD of Radix has no crosshairs of the engine (the cockpit draws its own)
-    FCrosshairs[LIndex] := TWadRoutines.W_CacheLumpNum(RX_LumpNumOrEmpty('XCROSS' + itoa(LIndex)), PU_STATIC);
+    FCrosshairs[LIndex] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_LumpNumOrEmpty('XCROSS' + itoa(LIndex)), PU_STATIC);
 {$ELSE}
     FCrosshairs[LIndex] := TWadRoutines.W_CacheLumpName('XCROSS' + itoa(LIndex), PU_STATIC);
 {$ENDIF}

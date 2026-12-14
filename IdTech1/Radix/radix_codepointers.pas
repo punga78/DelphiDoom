@@ -47,30 +47,6 @@ uses
 
 //==============================================================================
 //
-// RX_RegisterActions
-// Adds the codepointers of Radix to the actions of the engine. To call after
-// DEH_Init and before GAMEDEF and the ACTORDEF lumps are parsed
-//
-//==============================================================================
-procedure RX_RegisterActions;
-
-//==============================================================================
-//
-// RX_AmbientSound
-// S_AmbientSound of Rad-X: a sound at a place of the map
-//
-//==============================================================================
-function RX_AmbientSound(const AX, AY: fixed_t; const ASndname: string): Pmobj_t;
-
-//==============================================================================
-//
-// RX_SpawnRadixBigExplosion
-//
-//==============================================================================
-function RX_SpawnRadixBigExplosion(const AX, AY, AZ: fixed_t): Pmobj_t;
-
-//==============================================================================
-//
 // A_AmbientSound(x, y, sound)
 //
 //==============================================================================
@@ -331,21 +307,6 @@ var
 
 const
   STR_AMBIENTSOUND = 'AMBIENTSOUND';
-
-procedure RX_RegisterActions;
-begin
-  TRadixCodePointersRoutines.RX_RegisterActions;
-end;
-
-function RX_AmbientSound(const AX, AY: fixed_t; const ASndname: string): Pmobj_t;
-begin
-  Result := TRadixCodePointersRoutines.RX_AmbientSound(AX, AY, ASndname);
-end;
-
-function RX_SpawnRadixBigExplosion(const AX, AY, AZ: fixed_t): Pmobj_t;
-begin
-  Result := TRadixCodePointersRoutines.RX_SpawnRadixBigExplosion(AX, AY, AZ);
-end;
 
 procedure A_AmbientSound(AActor: Pmobj_t);
 begin

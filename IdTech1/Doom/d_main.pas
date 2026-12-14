@@ -2178,9 +2178,9 @@ begin
   if (gamemode = indetermined) and (TWadRoutines.W_CheckNumForName('RADIXINF') <> -1) then
   begin
     gamemission := doom;
-    gamemode := RX_GameMode;
+    gamemode := TRadixVersionRoutines.RX_GameMode;
     if gamemode <> indetermined then
-      TStartupConsoleRoutines.SUC_SetGameMode(RX_VersionString)
+      TStartupConsoleRoutines.SUC_SetGameMode(TRadixVersionRoutines.RX_VersionString)
     else if TWadRoutines.W_CheckNumForName('e3m1') <> -1 then
     begin
       gamemode := registered;
@@ -2191,7 +2191,7 @@ begin
       gamemode := shareware;
       TStartupConsoleRoutines.SUC_SetGameMode('Radix Shareware');
     end;
-    printf('%s'#13#10, [RX_VersionString]);
+    printf('%s'#13#10, [TRadixVersionRoutines.RX_VersionString]);
   end;
 {$ENDIF}
 {$IFDEF SPEED}
@@ -2791,7 +2791,7 @@ begin
   TDehMainRoutines.DEH_Init;
 {$IFDEF RADIX}
   // the codepointers of Radix, before GAMEDEF and the ACTORDEF lumps name them
-  RX_RegisterActions;
+  TRadixCodePointersRoutines.RX_RegisterActions;
 {$ENDIF}
 
   if M_CheckParm('-internalgamedef') = 0 then

@@ -224,7 +224,7 @@ var
   LIndex: integer;
 begin
   for LIndex := 0 to MAXPLAYERS - 1 do
-    RX_ResetPlayerState(@TGameSession.Players[LIndex]);
+    TRadixPlayerStateRoutines.RX_ResetPlayerState(@TGameSession.Players[LIndex]);
 end;
 
 //==============================================================================
@@ -442,10 +442,10 @@ var
   LF: TFileStream;
 begin
   // the engine has loaded the level again and its briefing has started: a saved game is in the level
-  RB_Exit;
+  TRadixBriefingRoutines.RB_Exit;
   // the level that the engine has loaded again has them, its saved game has freed them
-  RX_SpawnPilotThinker;
-  RX_SpawnLevelLogicThinker;
+  TRadixPilotRoutines.RX_SpawnPilotThinker;
+  TRadixLogicRoutines.RX_SpawnLevelLogicThinker;
 
   if not FileExists(AFilename + RADIXSAVEEXTENSION) then
   begin
@@ -524,6 +524,6 @@ begin
 end;
 
 initialization
-  RX_StateLogAddSource(@TRadixSaveGameRoutines.RX_StateLogLine);
+  TRadixStateLogRoutines.RX_StateLogAddSource(@TRadixSaveGameRoutines.RX_StateLogLine);
 
 end.

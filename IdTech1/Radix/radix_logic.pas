@@ -81,15 +81,6 @@ const
 
 //==============================================================================
 //
-// RX_ConfigureLevelLogic
-// Gives the unit the reader of the lumps of Radix of a level. The composition
-// root calls it; without it RX_LoadLevelLogic is an I_Error
-//
-//==============================================================================
-procedure RX_ConfigureLevelLogic(const AReader: IRadixLevelLumpReader);
-
-//==============================================================================
-//
 // RX_ReadThingExtras
 // The lump RTHINGS of the level whose last lump of Doom (BLOCKMAP) is
 // lastdoomlump; nothing when the lump is not there or is not good
@@ -105,58 +96,6 @@ function RX_ReadThingExtras(const ALastdoomlump: integer): TArray<TRadixDoomThin
 //
 //==============================================================================
 procedure RX_LoadLevelLogic(const ALastdoomlump: integer);
-
-//==============================================================================
-//
-// RX_SpawnLevelLogicThinker
-// Adds the thinker that runs the triggers and the actions; nothing when the
-// level already has it. RX_LoadLevelLogic calls it, and the loading of a saved
-// game after the engine has freed the thinkers it does not know
-//
-//==============================================================================
-procedure RX_SpawnLevelLogicThinker;
-
-//==============================================================================
-//
-// RX_ActivateAndRunTrigger
-// What a wall, a kill count or a moving surface do to a trigger
-//
-//==============================================================================
-procedure RX_ActivateAndRunTrigger(const ATrig_id: integer);
-
-//==============================================================================
-//
-// RX_PlayerMessage
-// Shows the message of a level to a player; false when it was shown a moment ago
-//
-//==============================================================================
-function RX_PlayerMessage(const AP: Pplayer_t; const AMsgid: integer): boolean;
-
-//==============================================================================
-//
-// RX_SoundName
-// The name of SNDINFO of the sound of RADIX.DAT with that number; '' when the
-// number is not a sound
-//
-//==============================================================================
-function RX_SoundName(const ARadix_snd: integer): string;
-
-//==============================================================================
-//
-// RX_SoundDuration
-// Returns duration of sound in tics, -1 when it is not known
-//
-//==============================================================================
-function RX_SoundDuration(const ARadix_snd: integer): integer;
-
-//==============================================================================
-//
-// RX_ExitLevel
-// G_ExitRadixLevel of Rad-X: -1 ends the episode, 0 goes to the next level,
-// 9 to the secret level, another number to that level
-//
-//==============================================================================
-procedure RX_ExitLevel(const ANextlevel: integer);
 
 type
   radixlevellogic_t = record  // stile-ok: S05, S06 historic record beside the class of the routines
@@ -256,11 +195,6 @@ var
   radixsoundnames: TArray<string>;
   radixsounddurations: array[0..TRadixMessages.SOUND_COUNT - 1] of integer;
 
-procedure RX_ConfigureLevelLogic(const AReader: IRadixLevelLumpReader);
-begin
-  TRadixLogicRoutines.RX_ConfigureLevelLogic(AReader);
-end;
-
 function RX_ReadThingExtras(const ALastdoomlump: integer): TArray<TRadixDoomThingExtra>;
 begin
   Result := TRadixLogicRoutines.RX_ReadThingExtras(ALastdoomlump);
@@ -269,36 +203,6 @@ end;
 procedure RX_LoadLevelLogic(const ALastdoomlump: integer);
 begin
   TRadixLogicRoutines.RX_LoadLevelLogic(ALastdoomlump);
-end;
-
-procedure RX_SpawnLevelLogicThinker;
-begin
-  TRadixLogicRoutines.RX_SpawnLevelLogicThinker;
-end;
-
-procedure RX_ActivateAndRunTrigger(const ATrig_id: integer);
-begin
-  TRadixLogicRoutines.RX_ActivateAndRunTrigger(ATrig_id);
-end;
-
-function RX_PlayerMessage(const AP: Pplayer_t; const AMsgid: integer): boolean;
-begin
-  Result := TRadixLogicRoutines.RX_PlayerMessage(AP, AMsgid);
-end;
-
-function RX_SoundName(const ARadix_snd: integer): string;
-begin
-  Result := TRadixLogicRoutines.RX_SoundName(ARadix_snd);
-end;
-
-function RX_SoundDuration(const ARadix_snd: integer): integer;
-begin
-  Result := TRadixLogicRoutines.RX_SoundDuration(ARadix_snd);
-end;
-
-procedure RX_ExitLevel(const ANextlevel: integer);
-begin
-  TRadixLogicRoutines.RX_ExitLevel(ANextlevel);
 end;
 
 //==============================================================================
@@ -323,7 +227,7 @@ var
   LLump: integer;
 begin
   result := nil;
-  LLump := RX_RadixLump(ALumpnum, ALumpname);
+  LLump := TRadixMapExtraRoutines.RX_RadixLump(ALumpnum, ALumpname);
   if LLump < 0 then
     exit;
   SetLength(result, TWadRoutines.W_LumpLength(LLump));
@@ -516,7 +420,7 @@ begin
         radixlogic.ResetPlayer(LIndex);
       end;
       radixplayer := LIndex;
-      radixlogic.PlayerCrosses(LIndex, radixgrid, RX_PosInGrid(TGameSession.Players[LIndex].mo));
+      radixlogic.PlayerCrosses(LIndex, radixgrid, TRadixGridRoutines.RX_PosInGrid(TGameSession.Players[LIndex].mo));
       if LLp.planetranspo_tics > 0 then
         RX_PlaneTranspoMove(@TGameSession.Players[LIndex], LLp);
     end;
@@ -536,7 +440,7 @@ begin
   LIndex := radixlogic.NextRunnable(0);
   while LIndex < LCnt do
   begin
-    RX_RunAction(radixlogic.Action(LIndex));
+    TRadixActionsRoutines.RX_RunAction(radixlogic.Action(LIndex));
     LIndex := radixlogic.NextRunnable(LIndex + 1);
   end;
 end;
@@ -551,8 +455,8 @@ begin
   if (not Assigned(radixlogic)) or (not Assigned(radixgrid)) then
     exit;
 
-  RX_RunForceFields; // JVAL: 20200429 - Forcefields
-  RX_IdleExplodeTick; // JVAL: 20200503 - P_VelocityHandler
+  TRadixForceFieldRoutines.RX_RunForceFields; // JVAL: 20200429 - Forcefields
+  TRadixPhysicsRoutines.RX_IdleExplodeTick; // JVAL: 20200503 - P_VelocityHandler
   RX_RunTriggers; // JVAL: 20200305 - Run radix triggers
   RX_RunActions;  // JVAL: 20200305 - Run radix actions
 end;
@@ -573,7 +477,7 @@ begin
   for LIndex := 0 to Length(LWalls) - 1 do
   begin
     LLl := LWalls[LIndex];
-    if not RX_ValidLine(LLl) then
+    if not TRadixWallsRoutines.RX_ValidLine(LLl) then
       continue;
     radixwallinfo[LLl].Flags := radixwallinfo[LLl].Flags or RWF_MISSILEWALL;
     if radixwallinfo[LLl].HitPoints <= 0 then
@@ -637,7 +541,7 @@ begin
     end;
   end;
 
-  RX_InitRadixGrid(LGrid, LMappoints);
+  TRadixGridRoutines.RX_InitRadixGrid(LGrid, LMappoints);
   FreeAndNil(radixlogic);
   radixlogic := TRadixTriggerLogic.Create(LActions, LTriggers, MAXPLAYERS);
 
@@ -647,7 +551,7 @@ begin
   radixnamedlevel := 0;
 
   RX_MarkMissileWalls;
-  RX_InitForceFields; // JVAL: 20200429 - Initalize forcefields
+  TRadixForceFieldRoutines.RX_InitForceFields; // JVAL: 20200429 - Initalize forcefields
 
   RX_SpawnLevelLogicThinker;
 

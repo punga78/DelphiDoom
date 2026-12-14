@@ -29,30 +29,6 @@ var
   // The grid of the level; nil before the first level is loaded
   radixgrid: TRadixTriggerGrid = nil;
 
-//==============================================================================
-//
-// RX_InitRadixGrid
-// The grid of the level that is being loaded (RGRID and RMAPGRID read)
-//
-//==============================================================================
-procedure RX_InitRadixGrid(const AGrid: TRadixTriggerGridData; const AMappoints: TArray<TRadixLevelMapPoint>);
-
-//==============================================================================
-//
-// RX_PosInGrid
-// The cells of the grid that a craft is in during this tic
-//
-//==============================================================================
-function RX_PosInGrid(const AMo: Pmobj_t): TRadixGridPositions;
-
-//==============================================================================
-//
-// RX_GridToMap
-// Returns the upper-left corner of the grid rect in map coordinates
-//
-//==============================================================================
-function RX_GridToMap(const AGrid_id: integer; var AX, AY: integer): boolean;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -82,21 +58,6 @@ uses
   r_main,
   radix_map_extra;
 
-procedure RX_InitRadixGrid(const AGrid: TRadixTriggerGridData; const AMappoints: TArray<TRadixLevelMapPoint>);
-begin
-  TRadixGridRoutines.RX_InitRadixGrid(AGrid, AMappoints);
-end;
-
-function RX_PosInGrid(const AMo: Pmobj_t): TRadixGridPositions;
-begin
-  Result := TRadixGridRoutines.RX_PosInGrid(AMo);
-end;
-
-function RX_GridToMap(const AGrid_id: integer; var AX, AY: integer): boolean;
-begin
-  Result := TRadixGridRoutines.RX_GridToMap(AGrid_id, AX, AY);
-end;
-
 //==============================================================================
 //
 // RX_InitRadixGrid
@@ -118,7 +79,7 @@ class function TRadixGridRoutines.RX_SectorPosition(const ASec: Psector_t): TRad
 var
   LId: integer;
 begin
-  LId := RX_SectorIndex(ASec);
+  LId := TRadixMapExtraRoutines.RX_SectorIndex(ASec);
   if (LId >= 0) and (LId < Length(radixsectorinfo)) then
   begin
     result.XMul := radixsectorinfo[LId].XMul;
