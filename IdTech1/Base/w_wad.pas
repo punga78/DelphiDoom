@@ -746,7 +746,7 @@ constructor rtlinfo_t.Create(const aname: string);
 begin
   filename := aname;
   startlump := -1;
-  TWadData.numlumps := -1;
+  numlumps := -1;
   sourceindex := -1;
   stream := nil;
 end;
