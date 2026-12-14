@@ -54,6 +54,8 @@ type
     ScriptFunctions: ID3ScriptFunctions;
     /// <summary>The thread that runs an event handler (return values, <c>waitFor</c>); may be nil</summary>
     ScriptThreads: ID3ScriptThreads;
+    /// <summary>The script objects of the entities; may be nil (no entity then has one)</summary>
+    ScriptObjects: ID3ScriptObjects;
     /// <summary>
     ///   gameLocal.clip (not owned; built on the collision manager by the composition root and initialised with the
     ///   world by the caller); nil for a game with no clipping. The game becomes its <c>ID3ClipEntities</c>.
@@ -256,6 +258,8 @@ type
     function GetSpawnFunctions: ID3SpawnFunctions;
     /// <summary>The thread that runs an event handler; may be nil</summary>
     function GetScriptThreads: ID3ScriptThreads;
+    /// <summary>The script objects of the entities; may be nil</summary>
+    function GetScriptObjects: ID3ScriptObjects;
     /// <summary>declManager->FindSound; may be nil</summary>
     function GetSoundShaders: ID3SoundShaders;
     /// <summary>gameLocal.isMultiplayer</summary>
@@ -400,6 +404,7 @@ uses
 const
   SSpawnCountOverflow = 'idGameLocal::RegisterEntity: spawn count overflow';
   SNoFreeEntities = 'no free entities';
+  SAIClassName = 'idAI';
   SNonEntityClass = 'Attempted to spawn non-entity class ''%s''';
   SUnknownClassname = 'Unknown classname ''%s''%s.';
   SClassNotFound = 'Could not spawn ''%s''.  Class ''%s'' not found%s.';
@@ -636,6 +641,11 @@ end;
 function TD3GameLocal.IsMultiplayer: Boolean;
 begin
   Result := Assigned(FServices.Settings) and FServices.Settings.GetIsMultiplayer;
+end;
+
+function TD3GameLocal.GetScriptObjects: ID3ScriptObjects;
+begin
+  Result := FServices.ScriptObjects;
 end;
 
 function TD3GameLocal.GetScriptThreads: ID3ScriptThreads;
@@ -1181,13 +1191,16 @@ end;
 procedure TD3GameLocal.RemoveForCinematic;
 var
   LEntity: TD3Entity;
+  LAIType: TD3TypeInfo;
 begin
+  LAIType := FClasses.GetClass(SAIClassName);
   LEntity := FSpawnedEntities.Next;
   while Assigned(LEntity) do
   begin
-    // the entities that are needed for cinematics stay (there is no dormancy)
-    if (not LEntity.Cinematic) and LEntity.SpawnArgs.GetBool('cinematic_remove') and
-      Assigned(FServices.Events) then
+    // the entities that are needed for cinematics stay (there is no dormancy). An idAI is removed only if it has an
+    // enemy and thinks, and there are no enemies here, so it always stays
+    if (not LEntity.Cinematic) and not (Assigned(LAIType) and LEntity.IsType(LAIType)) and
+      LEntity.SpawnArgs.GetBool('cinematic_remove') and Assigned(FServices.Events) then
       LEntity.PostEventMS(FServices.Events.Remove, 0);
     LEntity := LEntity.SpawnNode.Next;
   end;
