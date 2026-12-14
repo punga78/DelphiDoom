@@ -776,7 +776,7 @@ begin
       Result := TAudioFactory.CreateSfxPlayer(LDevice, TEngineSfxSampleSource.Create(ALog), ALog);
     end);
   // the rules of the numbers of the songs on the table of the engine
-  S_ConfigureMusicNumbers(
+  TSoundsRoutines.S_ConfigureMusicNumbers(
     TMusicNumberResolver.Create(
       TEngineMusicTable.Create,
       function(const AName: string): Integer
@@ -868,9 +868,9 @@ begin
   // AThingFields knows no field until a game with things of its own fills it (ComposeRadix)
   // the names of the fields and of the flags: the library is their one source (DEH_Init fills the lists of deh_main)
   TDehMainRoutines.DEH_ConfigureTokens(TDehackedGames.DataOf(LGame));
-  DEH_ConfigureApplier(TEngineDehackedApplier.Create(TDehackedFactory.CreateParser(LGame, ALog, AThingFields),
+  TDehBaseRoutines.DEH_ConfigureApplier(TEngineDehackedApplier.Create(TDehackedFactory.CreateParser(LGame, ALog, AThingFields),
     AEvaluator));
-  DEH_ConfigureActions(TActionsFactory.CreateRegistry);
+  TDehBaseRoutines.DEH_ConfigureActions(TActionsFactory.CreateRegistry);
 end;
 
 procedure ComposeDynLights(const ALog: ILog; const AContext: IGameContext;
@@ -1712,7 +1712,7 @@ begin
   TMainRoutines.D_ConfigureActorDef(LLumps);
   // the rules of the numbers of the sounds: the table of the game (its own unit in the folder
   // of each game) and the aliases that the ACTORDEF lumps fill
-  S_ConfigureSoundNumbers(
+  TSoundsRoutines.S_ConfigureSoundNumbers(
     TSfxNumberResolver.Create(
       TEngineSfxTable.Create,
       function(const AName: string): string
@@ -1748,7 +1748,7 @@ begin
     TTableExportFactory.CreateActorDefWriter(LThings, LStates, LNames, LNames, LNames),
     TTableExportFactory.CreateWeaponDefWriter(LGame, LWeapons, LStates, LNames, LNames),
     TTableExportFactory.CreateStateOwnersWriter(LStates, LNames), LSaver);
-  Info_ConfigureExport(
+  TInfoExportRoutines.Info_ConfigureExport(
     TTableExportFactory.CreatePascalWriter(LGame, LThings, TEngineExportThings.Create(True), LStates,
       LNames, LNames, LNames), LSaver);
 end;
@@ -1830,12 +1830,12 @@ begin
   LSprites := LTables;
   LThings := TEngineInfoThings.Create(LMobjs);
   LThingNames := LThings as IInfoThingNames;
-  Info_ConfigureThings(LThings);
-  Info_ConfigureStates(TEngineInfoStates.Create(LMobjs, LStates, LSprites));
-  Info_ConfigureGroups(TEngineInfoGroups.Create);
+  TInfoCommonRoutines.Info_ConfigureThings(LThings);
+  TInfoCommonRoutines.Info_ConfigureStates(TEngineInfoStates.Create(LMobjs, LStates, LSprites));
+  TInfoCommonRoutines.Info_ConfigureGroups(TEngineInfoGroups.Create);
   LInfoRandom := TEngineParamRandom.Create;
-  Info_ConfigureRandom(TEngineInfoRandom.Create(LMobjs, TEngineInfoRandomRules.Create, LInfoRandom));
-  SC_ConfigureStateNames(TEngineStateNames.Create(LMobjs, TEngineInfoStateTokens.Create, LThingNames,
+  TInfoRandomRoutines.Info_ConfigureRandom(TEngineInfoRandom.Create(LMobjs, TEngineInfoRandomRules.Create, LInfoRandom));
+  TStateNamesRoutines.SC_ConfigureStateNames(TEngineStateNames.Create(LMobjs, TEngineInfoStateTokens.Create, LThingNames,
     TEngineInfoStateText.Create));
 end;
 

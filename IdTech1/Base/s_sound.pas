@@ -1041,7 +1041,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_ShutDownSound;
 begin
-  S_FreeRandomSoundLists;
+  TSoundsRoutines.S_FreeRandomSoundLists;
   if sound_externalmusic <> nil then
     sound_externalmusic.Clear;
 end;

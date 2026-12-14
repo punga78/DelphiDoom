@@ -131,13 +131,6 @@ type
     class function SC_EvalString(const AToken: string): string; static;
   end;
 
-//==============================================================================
-//
-// SC_EvalString
-//
-//==============================================================================
-function SC_EvalString(const AToken: string): string;
-
 implementation
 
 uses
@@ -148,11 +141,6 @@ uses
 var
   // N_Random for RANDOM and FRANDOM; made when the first list needs it
   paramrandom: IActorDefParamRandom = nil;
-
-function SC_EvalString(const AToken: string): string;
-begin
-  Result := TCustomParamList.SC_EvalString(AToken);
-end;
 
 //==============================================================================
 //

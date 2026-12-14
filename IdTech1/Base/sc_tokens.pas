@@ -58,22 +58,10 @@ type
     class function SC_EvalueateIntToken(const AToken: string; const ANames: array of string): integer; static;
   end;
 
-//==============================================================================
-//
-// SC_EvalueateIntToken
-//
-//==============================================================================
-function SC_EvalueateIntToken(const AToken: string; const ANames: array of string): integer;
-
 implementation
 
 uses
   DelphiDoom.Scanner.TokenEntry;
-
-function SC_EvalueateIntToken(const AToken: string; const ANames: array of string): integer;
-begin
-  Result := TTokenList.SC_EvalueateIntToken(AToken, ANames);
-end;
 
 //==============================================================================
 //

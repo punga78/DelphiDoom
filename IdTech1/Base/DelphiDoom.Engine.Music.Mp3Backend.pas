@@ -79,7 +79,7 @@ end;
 procedure TMp3MusicBackend.Shutdown;
 begin
   StopPlayer;
-  S_FreeMP3Streams;
+  TSoundsRoutines.S_FreeMP3Streams;
 end;
 
 function TMp3MusicBackend.Register(AData: Pointer; ASize: Integer;

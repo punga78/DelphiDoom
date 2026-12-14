@@ -40,16 +40,6 @@ uses
 
 //==============================================================================
 //
-// DEH_ConfigureApplier
-//
-// What reads a patch and applies it to the tables of the game (the class of the
-// game, with the parser of IdTech1\Dehacked): ComposeEngine gives it
-//
-//==============================================================================
-procedure DEH_ConfigureApplier(const AApplier: IEngineDehackedApplier);
-
-//==============================================================================
-//
 // DEH_ConfigureExport
 //
 // The writers of the current tables (patch, ACTORDEF, WEAPONDEF, owners of the
@@ -89,20 +79,6 @@ function DEH_ParseLumpName(const ALumpName: string): boolean;
 
 //==============================================================================
 //
-// DEH_ParseLumpNames
-//
-//==============================================================================
-function DEH_ParseLumpNames(const ALumpName: string): boolean;
-
-//==============================================================================
-//
-// DEH_ParseLumpNum
-//
-//==============================================================================
-procedure DEH_ParseLumpNum(const ALump: integer);
-
-//==============================================================================
-//
 // DEH_ParseFile
 //
 //==============================================================================
@@ -113,20 +89,6 @@ procedure DEH_ParseFile(const AFileName: string);
 // DEH_StringToCString
 //
 //==============================================================================
-
-//==============================================================================
-//
-// DEH_CStringToString
-//
-//==============================================================================
-function DEH_CStringToString(const AText: string): string;
-
-//==============================================================================
-//
-// DEH_StringValue
-//
-//==============================================================================
-function DEH_StringValue(const AText: string): string;
 
 //==============================================================================
 //
@@ -151,38 +113,10 @@ function DEH_CurrentActordef: string;
 
 //==============================================================================
 //
-// DEH_PrintActordef
-//
-//==============================================================================
-procedure DEH_PrintActordef;
-
-//==============================================================================
-//
-// DEH_SaveActordef
-//
-//==============================================================================
-procedure DEH_SaveActordef(const AFileName: string);
-
-//==============================================================================
-//
 // DEH_CurrentWeapondef
 //
 //==============================================================================
 function DEH_CurrentWeapondef: string;
-
-//==============================================================================
-//
-// DEH_PrintWeapondef
-//
-//==============================================================================
-procedure DEH_PrintWeapondef;
-
-//==============================================================================
-//
-// DEH_SaveWeapondef
-//
-//==============================================================================
-procedure DEH_SaveWeapondef(const AFileName: string);
 
 //==============================================================================
 //
@@ -193,20 +127,6 @@ function DEH_CurrentStateOwners: string;
 
 //==============================================================================
 //
-// DEH_PrintStateOwners
-//
-//==============================================================================
-procedure DEH_PrintStateOwners;
-
-//==============================================================================
-//
-// DEH_SaveStateOwners
-//
-//==============================================================================
-procedure DEH_SaveStateOwners(const AFileName: string);
-
-//==============================================================================
-//
 // DEH_PrintActions
 //
 //==============================================================================
@@ -214,24 +134,10 @@ procedure DEH_PrintActions;
 
 //==============================================================================
 //
-// DEH_MobjInfoCSV
-//
-//==============================================================================
-function DEH_MobjInfoCSV: TDStringList;
-
-//==============================================================================
-//
 // DEH_SaveMobjInfoCSV
 //
 //==============================================================================
 procedure DEH_SaveMobjInfoCSV(const AFileName: string);
-
-//==============================================================================
-//
-// DEH_StatesCSV
-//
-//==============================================================================
-function DEH_StatesCSV: TDStringList;
 
 //==============================================================================
 //
@@ -256,83 +162,6 @@ procedure DEH_SaveSpritesCSV(const AFileName: string);
 
 //==============================================================================
 //
-// DEH_ActionName
-//
-//==============================================================================
-function DEH_ActionName(AAction: actionf_t): string;
-
-//==============================================================================
-//
-// DEH_ConfigureActions
-//
-//==============================================================================
-procedure DEH_ConfigureActions(const ARegistry: IActionRegistry);
-
-//==============================================================================
-//
-// DEH_AddNullAction
-//
-//==============================================================================
-procedure DEH_AddNullAction;
-
-//==============================================================================
-//
-// DEH_ActionCount
-//
-//==============================================================================
-function DEH_ActionCount: integer;
-
-//==============================================================================
-//
-// DEH_ActionProc
-//
-//==============================================================================
-function DEH_ActionProc(const AIndex: integer): actionf_p1;
-
-//==============================================================================
-//
-// DEH_ActionDeclaration
-//
-//==============================================================================
-function DEH_ActionDeclaration(const AIndex: integer): string;
-
-//==============================================================================
-//
-// DEH_ActionEntry
-//
-//==============================================================================
-function DEH_ActionEntry(const AAction: actionf_t; var AEntry: TActionEntry): boolean;
-
-//==============================================================================
-//
-// DEH_SearchActionFromHash
-//
-//==============================================================================
-function DEH_SearchActionFromHash(const AActionName: string): integer;
-
-//==============================================================================
-//
-// DEH_FindActionByName
-//
-//==============================================================================
-function DEH_FindActionByName(const AName: string): integer;
-
-//==============================================================================
-//
-// DEH_AmmoType
-//
-//==============================================================================
-function DEH_AmmoType(const AText: string): integer;
-
-//==============================================================================
-//
-// DEH_WeaponType
-//
-//==============================================================================
-function DEH_WeaponType(const AText: string): integer;
-
-//==============================================================================
-//
 // DEH_AddAction
 //
 //==============================================================================
@@ -347,12 +176,6 @@ procedure DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string; 
 
 {$IFDEF  HEXEN}
 
-//==============================================================================
-//
-// DEH_PlayerClass
-//
-//==============================================================================
-function DEH_PlayerClass(const AText: string): integer;
 {$ENDIF}
 
 type
@@ -603,11 +426,6 @@ var
   // given by ComposeEngine (DEH_ConfigureActions)
   dehactions: IActionRegistry = nil;
 
-procedure DEH_ConfigureApplier(const AApplier: IEngineDehackedApplier);
-begin
-  TDehBaseRoutines.DEH_ConfigureApplier(AApplier);
-end;
-
 procedure DEH_ConfigureExport(
   const ADeh: IExportDehWriter; const ACsv: IExportCsvWriter; const AActorDef: IExportActorDefWriter;
   const AWeaponDef: IExportWeaponDefWriter; const AOwners: IExportStateOwnersWriter; const ASaver: ITableExportSaver);
@@ -635,29 +453,9 @@ begin
   Result := TDehBaseRoutines.DEH_ParseLumpName(ALumpName);
 end;
 
-function DEH_ParseLumpNames(const ALumpName: string): boolean;
-begin
-  Result := TDehBaseRoutines.DEH_ParseLumpNames(ALumpName);
-end;
-
-procedure DEH_ParseLumpNum(const ALump: integer);
-begin
-  TDehBaseRoutines.DEH_ParseLumpNum(ALump);
-end;
-
 procedure DEH_ParseFile(const AFileName: string);
 begin
   TDehBaseRoutines.DEH_ParseFile(AFileName);
-end;
-
-function DEH_CStringToString(const AText: string): string;
-begin
-  Result := TDehBaseRoutines.DEH_CStringToString(AText);
-end;
-
-function DEH_StringValue(const AText: string): string;
-begin
-  Result := TDehBaseRoutines.DEH_StringValue(AText);
 end;
 
 procedure DEH_PrintCurrentSettings;
@@ -675,29 +473,9 @@ begin
   Result := TDehBaseRoutines.DEH_CurrentActordef;
 end;
 
-procedure DEH_PrintActordef;
-begin
-  TDehBaseRoutines.DEH_PrintActordef;
-end;
-
-procedure DEH_SaveActordef(const AFileName: string);
-begin
-  TDehBaseRoutines.DEH_SaveActordef(AFileName);
-end;
-
 function DEH_CurrentWeapondef: string;
 begin
   Result := TDehBaseRoutines.DEH_CurrentWeapondef;
-end;
-
-procedure DEH_PrintWeapondef;
-begin
-  TDehBaseRoutines.DEH_PrintWeapondef;
-end;
-
-procedure DEH_SaveWeapondef(const AFileName: string);
-begin
-  TDehBaseRoutines.DEH_SaveWeapondef(AFileName);
 end;
 
 function DEH_CurrentStateOwners: string;
@@ -705,34 +483,14 @@ begin
   Result := TDehBaseRoutines.DEH_CurrentStateOwners;
 end;
 
-procedure DEH_PrintStateOwners;
-begin
-  TDehBaseRoutines.DEH_PrintStateOwners;
-end;
-
-procedure DEH_SaveStateOwners(const AFileName: string);
-begin
-  TDehBaseRoutines.DEH_SaveStateOwners(AFileName);
-end;
-
 procedure DEH_PrintActions;
 begin
   TDehBaseRoutines.DEH_PrintActions;
 end;
 
-function DEH_MobjInfoCSV: TDStringList;
-begin
-  Result := TDehBaseRoutines.DEH_MobjInfoCSV;
-end;
-
 procedure DEH_SaveMobjInfoCSV(const AFileName: string);
 begin
   TDehBaseRoutines.DEH_SaveMobjInfoCSV(AFileName);
-end;
-
-function DEH_StatesCSV: TDStringList;
-begin
-  Result := TDehBaseRoutines.DEH_StatesCSV;
 end;
 
 procedure DEH_SaveStatesCSV(const AFileName: string);
@@ -750,61 +508,6 @@ begin
   TDehBaseRoutines.DEH_SaveSpritesCSV(AFileName);
 end;
 
-function DEH_ActionName(AAction: actionf_t): string;
-begin
-  Result := TDehBaseRoutines.DEH_ActionName(AAction);
-end;
-
-procedure DEH_ConfigureActions(const ARegistry: IActionRegistry);
-begin
-  TDehBaseRoutines.DEH_ConfigureActions(ARegistry);
-end;
-
-procedure DEH_AddNullAction;
-begin
-  TDehBaseRoutines.DEH_AddNullAction;
-end;
-
-function DEH_ActionCount: integer;
-begin
-  Result := TDehBaseRoutines.DEH_ActionCount;
-end;
-
-function DEH_ActionProc(const AIndex: integer): actionf_p1;
-begin
-  Result := TDehBaseRoutines.DEH_ActionProc(AIndex);
-end;
-
-function DEH_ActionDeclaration(const AIndex: integer): string;
-begin
-  Result := TDehBaseRoutines.DEH_ActionDeclaration(AIndex);
-end;
-
-function DEH_ActionEntry(const AAction: actionf_t; var AEntry: TActionEntry): boolean;
-begin
-  Result := TDehBaseRoutines.DEH_ActionEntry(AAction, AEntry);
-end;
-
-function DEH_SearchActionFromHash(const AActionName: string): integer;
-begin
-  Result := TDehBaseRoutines.DEH_SearchActionFromHash(AActionName);
-end;
-
-function DEH_FindActionByName(const AName: string): integer;
-begin
-  Result := TDehBaseRoutines.DEH_FindActionByName(AName);
-end;
-
-function DEH_AmmoType(const AText: string): integer;
-begin
-  Result := TDehBaseRoutines.DEH_AmmoType(AText);
-end;
-
-function DEH_WeaponType(const AText: string): integer;
-begin
-  Result := TDehBaseRoutines.DEH_WeaponType(AText);
-end;
-
 procedure DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string);
 begin
   TDehBaseRoutines.DEH_AddAction(AHandler, ADeclaration);
@@ -816,11 +519,6 @@ begin
 end;
 
 {$IFDEF  HEXEN}
-function DEH_PlayerClass(const AText: string): integer;
-begin
-  Result := TDehBaseRoutines.DEH_PlayerClass(AText);
-end;
-
 {$ENDIF}
 //==============================================================================
 //

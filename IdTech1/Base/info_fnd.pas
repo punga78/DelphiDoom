@@ -35,13 +35,6 @@ interface
 uses
   d_delphi;
 
-//==============================================================================
-//
-// Info_FindStatesFromSprite
-//
-//==============================================================================
-function Info_FindStatesFromSprite(const ASpriteName: string): TDNumberList;
-
 type
   /// <summary>
   ///   Search routines of the info tables, as static methods
@@ -59,11 +52,6 @@ implementation
 
 uses
   info_common;
-
-function Info_FindStatesFromSprite(const ASpriteName: string): TDNumberList;
-begin
-  Result := TInfoFindRoutines.Info_FindStatesFromSprite(ASpriteName);
-end;
 
 //==============================================================================
 //

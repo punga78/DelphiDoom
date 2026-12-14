@@ -225,7 +225,7 @@ begin
 
   deh_initialized := true;
 
-  SC_FillStateNames;
+  TStateNamesRoutines.SC_FillStateNames;
 
   mobj_tokens := TDTextList.Create;
   TEngineDehackedTokenLists.Fill(mobj_tokens, deh_tokens.ThingFields);
@@ -289,7 +289,7 @@ begin
   state_tokens := TDTextList.Create;
   TEngineDehackedTokenLists.Fill(state_tokens, deh_tokens.FrameFields);
 
-  DEH_AddNullAction;
+  TDehBaseRoutines.DEH_AddNullAction;
 
   DEH_AddAction(@TPspriteRoutines.A_Light0, 'A_Light0()'); // 1
   DEH_AddAction(@TDoomWeaponActions.A_WeaponReady, 'A_WeaponReady()'); // 2

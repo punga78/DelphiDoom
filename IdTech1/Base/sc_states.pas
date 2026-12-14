@@ -49,48 +49,10 @@ var
 
 //==============================================================================
 //
-// SC_ConfigureStateNames
-//
-// What finds the state that a script names for an actor (the rules are in
-// IdTech1\Info\DelphiDoom.Info.StateNames): ComposeEngine gives it
-//
-//==============================================================================
-procedure SC_ConfigureStateNames(const AResolver: IEngineStateNames);
-
-//==============================================================================
-//
-// SC_ParseStatedefLump
-//
-//==============================================================================
-procedure SC_ParseStatedefLump;
-
-//==============================================================================
-//
-// SC_DefaultStatedefLump
-//
-//==============================================================================
-procedure SC_DefaultStatedefLump;
-
-//==============================================================================
-//
 // P_GetStateFromName
 //
 //==============================================================================
 function P_GetStateFromName(const AActor: Pmobj_t; const AStateName: string): integer;
-
-//==============================================================================
-//
-// P_GetStateFromNameWithOffsetCheck
-//
-//==============================================================================
-function P_GetStateFromNameWithOffsetCheck(const AActor: Pmobj_t; const AStateName: string): integer;
-
-//==============================================================================
-//
-// SC_FillStateNames
-//
-//==============================================================================
-procedure SC_FillStateNames;
 
 type
   /// <summary>
@@ -150,34 +112,9 @@ var
   // given by ComposeEngine (SC_ConfigureStateNames)
   statenames_service: IEngineStateNames = nil;
 
-procedure SC_ConfigureStateNames(const AResolver: IEngineStateNames);
-begin
-  TStateNamesRoutines.SC_ConfigureStateNames(AResolver);
-end;
-
-procedure SC_ParseStatedefLump;
-begin
-  TStateNamesRoutines.SC_ParseStatedefLump;
-end;
-
-procedure SC_DefaultStatedefLump;
-begin
-  TStateNamesRoutines.SC_DefaultStatedefLump;
-end;
-
 function P_GetStateFromName(const AActor: Pmobj_t; const AStateName: string): integer;
 begin
   Result := TStateNamesRoutines.P_GetStateFromName(AActor, AStateName);
-end;
-
-function P_GetStateFromNameWithOffsetCheck(const AActor: Pmobj_t; const AStateName: string): integer;
-begin
-  Result := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AStateName);
-end;
-
-procedure SC_FillStateNames;
-begin
-  TStateNamesRoutines.SC_FillStateNames;
 end;
 
 //==============================================================================

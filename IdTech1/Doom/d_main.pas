@@ -2787,7 +2787,7 @@ begin
   TSoundRoutines.S_InitDEHExtraSounds;
 
   printf('DEH_Init: Initializing dehacked subsystem.'#13#10);
-  SC_DefaultStatedefLump;
+  TStateNamesRoutines.SC_DefaultStatedefLump;
   TDehMainRoutines.DEH_Init;
 {$IFDEF RADIX}
   // the codepointers of Radix, before GAMEDEF and the ACTORDEF lumps name them
@@ -2800,7 +2800,7 @@ begin
     if lump >= 0 then
     begin
       if strupper(TWadRoutines.W_LumpCRC32(lump)) <> 'AA33FCB2' then
-        DEH_ParseLumpNum(lump);
+        TDehBaseRoutines.DEH_ParseLumpNum(lump);
     end
     else
       I_Warning('DEH_ParseLumpName(): GAMEDEF lump not found, using defaults.'#13#10);
@@ -2837,7 +2837,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(45);
 
   if M_CheckParm('-nowaddehacked') = 0 then
-    if not DEH_ParseLumpNames('DEHACKED') then
+    if not TDehBaseRoutines.DEH_ParseLumpNames('DEHACKED') then
       printf('DEH_ParseLumpName: DEHACKED lump(s) not found.'#13#10);
 
   // JVAL Adding dehached files
@@ -2845,13 +2845,13 @@ begin
   TMainLocalRoutines.D_AddDEHFiles('-bex');
 
   // JVAL: 20210108 - Must be called after parsing ACTORDEF lumps
-  Info_ResolveActordefActors;
+  TInfoRoutines.Info_ResolveActordefActors;
 
   printf('Info_CheckStates: Check states tables'#13#10);
   Info_CheckStates;
 
   printf('Info_CheckStatesArgs: Checking states arguments'#13#10);
-  Info_CheckStatesArgs;
+  TInfoCommonRoutines.Info_CheckStatesArgs;
 
   printf('Info_SaveActions: Saving state actions'#13#10);
   Info_SaveActions;
@@ -3009,7 +3009,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(66);
 
   printf('Info_InitRandom: Initializing randomizers.'#13#10);
-  Info_InitRandom;
+  TInfoRandomRoutines.Info_InitRandom;
 
   TStartupConsoleRoutines.SUC_Progress(67);
 
@@ -3196,7 +3196,7 @@ begin
   printf('R_ShutDown: Shut down %s refresh daemon.', [strupper(_GAME)]);
   TRendererMain.R_ShutDown;
   printf('Info_ShutDownRandom: Shut down randomizers.'#13#10);
-  Info_ShutDownRandom;
+  TInfoRandomRoutines.Info_ShutDownRandom;
   printf('P_ACSShutDown: Shut down ACS script.'#13#10);
   P_ACSShutDown;
   printf('T_ShutDown: Shut down texture manager.'#13#10);
@@ -3211,7 +3211,7 @@ begin
   printf('DEH_ShutDown: Shut down dehacked subsystem.'#13#10);
   TDehMainRoutines.DEH_ShutDown;
   printf('Info_ShutDown: Shut down game definition.'#13#10);
-  Info_ShutDown;
+  TInfoCommonRoutines.Info_ShutDown;
   printf('PAK_ShutDown: Shut down PAK/ZIP/PK3/PK4 file system.'#13#10);
   TPakRoutines.PAK_ShutDown;
   printf('E_ShutDown: Shut down ENDOOM screen.'#13#10);

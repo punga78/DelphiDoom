@@ -118,18 +118,18 @@ end;
 
 function TEngineActorDefCatalog.WeaponType(const AName: string): Integer;
 begin
-  Result := DEH_WeaponType(AName);
+  Result := TDehBaseRoutines.DEH_WeaponType(AName);
 end;
 
 function TEngineActorDefCatalog.AmmoType(const AName: string): Integer;
 begin
-  Result := DEH_AmmoType(AName);
+  Result := TDehBaseRoutines.DEH_AmmoType(AName);
 end;
 
 function TEngineActorDefCatalog.PlayerClass(const AName: string): Integer;
 begin
 {$IFDEF HEXEN}
-  Result := DEH_PlayerClass(AName);
+  Result := TDehBaseRoutines.DEH_PlayerClass(AName);
 {$ELSE}
   Result := -1;
 {$ENDIF}
@@ -266,7 +266,7 @@ end;
 
 function TEngineActorDefCatalog.AddAlias(const AName, AOtherName: string): Boolean;
 begin
-  Result := Info_AddMobjNameAlias(AName, AOtherName);
+  Result := TInfoCommonRoutines.Info_AddMobjNameAlias(AName, AOtherName);
 end;
 
 function TEngineActorDefCatalog.IndexOfToken(const AToken: string): Integer;

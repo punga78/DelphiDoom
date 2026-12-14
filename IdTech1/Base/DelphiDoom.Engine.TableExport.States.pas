@@ -94,7 +94,7 @@ begin
   Result.Numbers[sfFlagsEx] := LState.flags_ex;
   Result.Numbers[sfMbf21Bits] := LState.mbf21bits;
   Result.HasAction := Assigned(LState.action.acv);
-  Result.ActionName := DEH_ActionName(LState.action);
+  Result.ActionName := TDehBaseRoutines.DEH_ActionName(LState.action);
   Result.HasParams := LState.params <> nil;
   if Result.HasParams then
     Result.Params := LState.params.Declaration;

@@ -38,34 +38,6 @@ uses
 
 //==============================================================================
 //
-// Info_ConfigureThings
-//
-// What finds the things by editor number and by name, and their ancestors: ComposeEngine
-// gives it (issue #185, the rules are in IdTech1\Info)
-//
-//==============================================================================
-procedure Info_ConfigureThings(const AThings: IEngineInfoThings);
-
-//==============================================================================
-//
-// Info_ConfigureStates
-//
-// What walks the chains of states
-//
-//==============================================================================
-procedure Info_ConfigureStates(const AStates: IEngineInfoStates);
-
-//==============================================================================
-//
-// Info_ConfigureGroups
-//
-// The names of the MBF21 groups
-//
-//==============================================================================
-procedure Info_ConfigureGroups(const AGroups: IEngineInfoGroups);
-
-//==============================================================================
-//
 // Info_States
 //
 // The configured walker of the chains of states (info_fnd uses it)
@@ -82,20 +54,6 @@ function Info_GetMobjNumForDoomNum(const ADoomedNumber: integer): integer;
 
 //==============================================================================
 //
-// Info_InitDnLookUp
-//
-//==============================================================================
-procedure Info_InitDnLookUp;
-
-//==============================================================================
-//
-// Info_ShutDownDnLookUp
-//
-//==============================================================================
-procedure Info_ShutDownDnLookUp;
-
-//==============================================================================
-//
 // Info_CheckStates
 //
 //==============================================================================
@@ -103,38 +61,10 @@ procedure Info_CheckStates;
 
 //==============================================================================
 //
-// Info_CheckStatesArgs
-//
-//==============================================================================
-procedure Info_CheckStatesArgs;
-
-//==============================================================================
-//
-// Info_GetNewState
-//
-//==============================================================================
-function Info_GetNewState: integer;
-
-//==============================================================================
-//
-// Info_GetNewMobjInfo
-//
-//==============================================================================
-function Info_GetNewMobjInfo: integer;
-
-//==============================================================================
-//
 // Info_GetSpriteNumForName
 //
 //==============================================================================
 function Info_GetSpriteNumForName(const AName: string): integer;
-
-//==============================================================================
-//
-// Info_GetSpriteNameForNum
-//
-//==============================================================================
-function Info_GetSpriteNameForNum(const ASpriteNumber: integer): string;
 
 //==============================================================================
 //
@@ -152,13 +82,6 @@ function Info_GetMobjNumForName(const AName: string): integer;
 
 //==============================================================================
 //
-// Info_SetMobjName
-//
-//==============================================================================
-procedure Info_SetMobjName(const AMobjNo: integer; const AName: string);
-
-//==============================================================================
-//
 // Info_GetMobjName
 //
 //==============================================================================
@@ -173,38 +96,10 @@ function Info_GetMobjName(const AMobjInfo: Pmobjinfo_t): string; overload;
 
 //==============================================================================
 //
-// Info_ShutDown
-//
-//==============================================================================
-procedure Info_ShutDown;
-
-//==============================================================================
-//
 // Info_GetInheritance
 //
 //==============================================================================
 function Info_GetInheritance(const AMobjInfo: Pmobjinfo_t): integer;
-
-//==============================================================================
-//
-// Info_AddMobjNameAlias
-//
-//==============================================================================
-function Info_AddMobjNameAlias(const AAlias: string; const ATarget: string): boolean;
-
-//==============================================================================
-//
-// Info_GetStatesForMobjInfo
-//
-//==============================================================================
-function Info_GetStatesForMobjInfo(const AMobjNo: integer): TDNumberList;
-
-//==============================================================================
-//
-// Info_AddStateOwner
-//
-//==============================================================================
-procedure Info_AddStateOwner(const AState: Pstate_t; const AMobjIndex: integer);
 
 //==============================================================================
 //
@@ -215,24 +110,10 @@ procedure Info_InitStateOwners;
 
 //==============================================================================
 //
-// Info_ResolveMobjType
-//
-//==============================================================================
-function Info_ResolveMobjType(const AName: string; const AMobjType: PInteger): boolean;
-
-//==============================================================================
-//
 // Info_SaveActions
 //
 //==============================================================================
 procedure Info_SaveActions;
-
-//==============================================================================
-//
-// Info_RestoreActions
-//
-//==============================================================================
-function Info_RestoreActions: boolean;
 
 // MBF21 groups
 const
@@ -254,48 +135,6 @@ const
   SG_INVALID = MININT;
   SG_DEFAULT = 0;
   SG_END = 1;
-
-//==============================================================================
-//
-// Info_InfightingGroupToString
-//
-//==============================================================================
-function Info_InfightingGroupToString(const AGroup: integer): string;
-
-//==============================================================================
-//
-// Info_InfightingGroupToInt
-//
-//==============================================================================
-function Info_InfightingGroupToInt(const AText: string): integer;
-
-//==============================================================================
-//
-// Info_ProjectileGroupToString
-//
-//==============================================================================
-function Info_ProjectileGroupToString(const AGroup: integer): string;
-
-//==============================================================================
-//
-// Info_ProjectileGroupToInt
-//
-//==============================================================================
-function Info_ProjectileGroupToInt(const AText: string): integer;
-
-//==============================================================================
-//
-// Info_SplashGroupToString
-//
-//==============================================================================
-function Info_SplashGroupToString(const AGroup: integer): string;
-
-//==============================================================================
-//
-// Info_SplashGroupToInt
-//
-//==============================================================================
-function Info_SplashGroupToInt(const AText: string): integer;
 
 type
   /// <summary>
@@ -465,21 +304,6 @@ var
   states_service: IEngineInfoStates = nil;
   groups_service: IEngineInfoGroups = nil;
 
-procedure Info_ConfigureThings(const AThings: IEngineInfoThings);
-begin
-  TInfoCommonRoutines.Info_ConfigureThings(AThings);
-end;
-
-procedure Info_ConfigureStates(const AStates: IEngineInfoStates);
-begin
-  TInfoCommonRoutines.Info_ConfigureStates(AStates);
-end;
-
-procedure Info_ConfigureGroups(const AGroups: IEngineInfoGroups);
-begin
-  TInfoCommonRoutines.Info_ConfigureGroups(AGroups);
-end;
-
 function Info_States: IEngineInfoStates;
 begin
   Result := TInfoCommonRoutines.Info_States;
@@ -490,44 +314,14 @@ begin
   Result := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(ADoomedNumber);
 end;
 
-procedure Info_InitDnLookUp;
-begin
-  TInfoCommonRoutines.Info_InitDnLookUp;
-end;
-
-procedure Info_ShutDownDnLookUp;
-begin
-  TInfoCommonRoutines.Info_ShutDownDnLookUp;
-end;
-
 procedure Info_CheckStates;
 begin
   TInfoCommonRoutines.Info_CheckStates;
 end;
 
-procedure Info_CheckStatesArgs;
-begin
-  TInfoCommonRoutines.Info_CheckStatesArgs;
-end;
-
-function Info_GetNewState: integer;
-begin
-  Result := TInfoCommonRoutines.Info_GetNewState;
-end;
-
-function Info_GetNewMobjInfo: integer;
-begin
-  Result := TInfoCommonRoutines.Info_GetNewMobjInfo;
-end;
-
 function Info_GetSpriteNumForName(const AName: string): integer;
 begin
   Result := TInfoCommonRoutines.Info_GetSpriteNumForName(AName);
-end;
-
-function Info_GetSpriteNameForNum(const ASpriteNumber: integer): string;
-begin
-  Result := TInfoCommonRoutines.Info_GetSpriteNameForNum(ASpriteNumber);
 end;
 
 function Info_CheckSpriteNumForName(const AName: string): integer;
@@ -540,11 +334,6 @@ begin
   Result := TInfoCommonRoutines.Info_GetMobjNumForName(AName);
 end;
 
-procedure Info_SetMobjName(const AMobjNo: integer; const AName: string);
-begin
-  TInfoCommonRoutines.Info_SetMobjName(AMobjNo, AName);
-end;
-
 function Info_GetMobjName(const AMobjNo: integer): string;
 begin
   Result := TInfoCommonRoutines.Info_GetMobjName(AMobjNo);
@@ -555,29 +344,9 @@ begin
   Result := TInfoCommonRoutines.Info_GetMobjName(AMobjInfo);
 end;
 
-procedure Info_ShutDown;
-begin
-  TInfoCommonRoutines.Info_ShutDown;
-end;
-
 function Info_GetInheritance(const AMobjInfo: Pmobjinfo_t): integer;
 begin
   Result := TInfoCommonRoutines.Info_GetInheritance(AMobjInfo);
-end;
-
-function Info_AddMobjNameAlias(const AAlias: string; const ATarget: string): boolean;
-begin
-  Result := TInfoCommonRoutines.Info_AddMobjNameAlias(AAlias, ATarget);
-end;
-
-function Info_GetStatesForMobjInfo(const AMobjNo: integer): TDNumberList;
-begin
-  Result := TInfoCommonRoutines.Info_GetStatesForMobjInfo(AMobjNo);
-end;
-
-procedure Info_AddStateOwner(const AState: Pstate_t; const AMobjIndex: integer);
-begin
-  TInfoCommonRoutines.Info_AddStateOwner(AState, AMobjIndex);
 end;
 
 procedure Info_InitStateOwners;
@@ -585,49 +354,9 @@ begin
   TInfoCommonRoutines.Info_InitStateOwners;
 end;
 
-function Info_ResolveMobjType(const AName: string; const AMobjType: PInteger): boolean;
-begin
-  Result := TInfoCommonRoutines.Info_ResolveMobjType(AName, AMobjType);
-end;
-
 procedure Info_SaveActions;
 begin
   TInfoCommonRoutines.Info_SaveActions;
-end;
-
-function Info_RestoreActions: boolean;
-begin
-  Result := TInfoCommonRoutines.Info_RestoreActions;
-end;
-
-function Info_InfightingGroupToString(const AGroup: integer): string;
-begin
-  Result := TInfoCommonRoutines.Info_InfightingGroupToString(AGroup);
-end;
-
-function Info_InfightingGroupToInt(const AText: string): integer;
-begin
-  Result := TInfoCommonRoutines.Info_InfightingGroupToInt(AText);
-end;
-
-function Info_ProjectileGroupToString(const AGroup: integer): string;
-begin
-  Result := TInfoCommonRoutines.Info_ProjectileGroupToString(AGroup);
-end;
-
-function Info_ProjectileGroupToInt(const AText: string): integer;
-begin
-  Result := TInfoCommonRoutines.Info_ProjectileGroupToInt(AText);
-end;
-
-function Info_SplashGroupToString(const AGroup: integer): string;
-begin
-  Result := TInfoCommonRoutines.Info_SplashGroupToString(AGroup);
-end;
-
-function Info_SplashGroupToInt(const AText: string): integer;
-begin
-  Result := TInfoCommonRoutines.Info_SplashGroupToInt(AText);
 end;
 
 //==============================================================================

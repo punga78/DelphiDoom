@@ -44,27 +44,6 @@ uses
 
 //==============================================================================
 //
-// S_ConfigureSoundNumbers
-//
-// The rules of the numbers of the sounds (TSfxNumberResolver of Framework\Audio, on the
-// table of the game and the aliases of SNDINFO that the ACTORDEF lumps fill), given
-// by the composition root; without them S_GetSoundNumForName stops with I_Error
-//
-//==============================================================================
-procedure S_ConfigureSoundNumbers(const AResolver: ISfxNumberResolver);
-
-//==============================================================================
-//
-// S_ConfigureMusicNumbers
-//
-// The rules of the numbers of the songs (TMusicNumberResolver of Framework\Audio), given by
-// the composition root; without them S_GetMusicNumForName stops with I_Error
-//
-//==============================================================================
-procedure S_ConfigureMusicNumbers(const AResolver: IMusicNumberResolver);
-
-//==============================================================================
-//
 // S_GetSoundNumForName
 //
 //==============================================================================
@@ -83,20 +62,6 @@ function S_GetSoundNameForNum(const ASfxNumber: integer): string;
 //
 //==============================================================================
 function S_GetRandomSoundList(const ASfxNumber: integer): TDNumberList;
-
-//==============================================================================
-//
-// S_FreeRandomSoundLists
-//
-//==============================================================================
-procedure S_FreeRandomSoundLists;
-
-//==============================================================================
-//
-// S_FreeMP3Streams
-//
-//==============================================================================
-procedure S_FreeMP3Streams;
 
 //==============================================================================
 //
@@ -160,16 +125,6 @@ var
   // given by the composition root (S_ConfigureMusicNumbers)
   music_numbers: IMusicNumberResolver = nil;
 
-procedure S_ConfigureSoundNumbers(const AResolver: ISfxNumberResolver);
-begin
-  TSoundsRoutines.S_ConfigureSoundNumbers(AResolver);
-end;
-
-procedure S_ConfigureMusicNumbers(const AResolver: IMusicNumberResolver);
-begin
-  TSoundsRoutines.S_ConfigureMusicNumbers(AResolver);
-end;
-
 function S_GetSoundNumForName(const ASfxName: string): integer;
 begin
   Result := TSoundsRoutines.S_GetSoundNumForName(ASfxName);
@@ -183,16 +138,6 @@ end;
 function S_GetRandomSoundList(const ASfxNumber: integer): TDNumberList;
 begin
   Result := TSoundsRoutines.S_GetRandomSoundList(ASfxNumber);
-end;
-
-procedure S_FreeRandomSoundLists;
-begin
-  TSoundsRoutines.S_FreeRandomSoundLists;
-end;
-
-procedure S_FreeMP3Streams;
-begin
-  TSoundsRoutines.S_FreeMP3Streams;
 end;
 
 function S_GetMusicNumForName(const AMusicName: string): integer;

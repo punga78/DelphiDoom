@@ -49,7 +49,7 @@ uses
 
 function TEngineInfoStateText.Evaluate(const AText: string): string;
 begin
-  Result := SC_EvalString(AText);
+  Result := TCustomParamList.SC_EvalString(AText);
 end;
 
 end.

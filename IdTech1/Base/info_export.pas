@@ -34,43 +34,6 @@ uses
   DelphiDoom.TableExport.Intf,
   DelphiDoom.TableExport.Saver.Intf;
 
-//==============================================================================
-//
-// Info_ConfigureExport
-//
-// The writer of the Pascal tables and what saves it to a file: ComposeEngine gives them
-//
-//==============================================================================
-procedure Info_ConfigureExport(const AWriter: IExportPascalWriter; const ASaver: ITableExportSaver);
-
-//==============================================================================
-//
-// Info_GetMobjinfoPascal
-//
-//==============================================================================
-function Info_GetMobjinfoPascal(const AStart: integer = 0; const AFinish: integer = -1): string;
-
-//==============================================================================
-//
-// Info_GetMobjinfoPascalConst
-//
-//==============================================================================
-function Info_GetMobjinfoPascalConst(const AStart: integer = 0; const AFinish: integer = -1): string;
-
-//==============================================================================
-//
-// Info_GetStatesPascal
-//
-//==============================================================================
-function Info_GetStatesPascal(const AStart: integer = 0; const AFinish: integer = -1): string;
-
-//==============================================================================
-//
-// Info_InitExportCommands
-//
-//==============================================================================
-procedure Info_InitExportCommands;
-
 type
   /// <summary>
   ///   The export of the info tables as Pascal source, as static methods
@@ -137,31 +100,6 @@ uses
 var
   pascal_writer: IExportPascalWriter;
   pascal_saver: ITableExportSaver;
-
-procedure Info_ConfigureExport(const AWriter: IExportPascalWriter; const ASaver: ITableExportSaver);
-begin
-  TInfoExportRoutines.Info_ConfigureExport(AWriter, ASaver);
-end;
-
-function Info_GetMobjinfoPascal(const AStart: integer; const AFinish: integer): string;
-begin
-  Result := TInfoExportRoutines.Info_GetMobjinfoPascal(AStart, AFinish);
-end;
-
-function Info_GetMobjinfoPascalConst(const AStart: integer; const AFinish: integer): string;
-begin
-  Result := TInfoExportRoutines.Info_GetMobjinfoPascalConst(AStart, AFinish);
-end;
-
-function Info_GetStatesPascal(const AStart: integer; const AFinish: integer): string;
-begin
-  Result := TInfoExportRoutines.Info_GetStatesPascal(AStart, AFinish);
-end;
-
-procedure Info_InitExportCommands;
-begin
-  TInfoExportRoutines.Info_InitExportCommands;
-end;
 
 //==============================================================================
 //

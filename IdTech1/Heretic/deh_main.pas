@@ -291,7 +291,7 @@ begin
   state_tokens := TDTextList.Create;
   TEngineDehackedTokenLists.Fill(state_tokens, deh_tokens.FrameFields);
 
-  DEH_AddNullAction;
+  TDehBaseRoutines.DEH_AddNullAction;
 
   DEH_AddAction(@THereticMonsterActions.A_AccTeleGlitter, 'A_AccTeleGlitter()'); // 1
   DEH_AddAction(@THereticMonsterActions.A_AddPlayerCorpse, 'A_AddPlayerCorpse()'); // 2

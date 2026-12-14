@@ -317,14 +317,14 @@ begin
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(AThing._type) then
+  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and TInfoRandomRoutines.Info_IsMonster(AThing._type) then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (AThing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(TMapCheck.Thing._type) then
+  if (AThing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and TInfoRandomRoutines.Info_IsMonster(TMapCheck.Thing._type) then
   begin
     result := true;
     exit;
@@ -810,14 +810,14 @@ begin
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(AThing._type) then
+  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and TInfoRandomRoutines.Info_IsMonster(AThing._type) then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (AThing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(TMapCheck.Thing._type) then
+  if (AThing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and TInfoRandomRoutines.Info_IsMonster(TMapCheck.Thing._type) then
   begin
     result := true;
     exit;

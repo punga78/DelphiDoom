@@ -36,31 +36,10 @@ interface
 
 //==============================================================================
 //
-// SC_InitConsts
-//
-//==============================================================================
-procedure SC_InitConsts;
-
-//==============================================================================
-//
-// SC_ShutDownConsts
-//
-//==============================================================================
-procedure SC_ShutDownConsts;
-
-//==============================================================================
-//
 // SC_AddConst
 //
 //==============================================================================
 function SC_AddConst(const AName: string; const AValue: integer): boolean;
-
-//==============================================================================
-//
-// SC_GetConst
-//
-//==============================================================================
-function SC_GetConst(const AName: string; var AValue: integer): boolean;
 
 type
   /// <summary>
@@ -102,24 +81,9 @@ var
   // the rules of the table (names, buckets, duplicates) are in Framework\Scanner
   consts: TScannerConstTable = nil;
 
-procedure SC_InitConsts;
-begin
-  TScriptConstRoutines.SC_InitConsts;
-end;
-
-procedure SC_ShutDownConsts;
-begin
-  TScriptConstRoutines.SC_ShutDownConsts;
-end;
-
 function SC_AddConst(const AName: string; const AValue: integer): boolean;
 begin
   Result := TScriptConstRoutines.SC_AddConst(AName, AValue);
-end;
-
-function SC_GetConst(const AName: string; var AValue: integer): boolean;
-begin
-  Result := TScriptConstRoutines.SC_GetConst(AName, AValue);
 end;
 
 //==============================================================================

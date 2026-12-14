@@ -40,7 +40,7 @@ function TEngineActorExpressionVariables.Contains(const AName: string): Boolean;
 var
   LValue: Integer;
 begin
-  Result := SC_GetConst(AName, LValue);
+  Result := TScriptConstRoutines.SC_GetConst(AName, LValue);
   if Result then
   begin
     FLastName := AName;
@@ -54,7 +54,7 @@ var
 begin
   if AName = FLastName then
     Result := FLastValue
-  else if SC_GetConst(AName, LValue) then
+  else if TScriptConstRoutines.SC_GetConst(AName, LValue) then
     Result := itoa(LValue)
   else
     Result := '0';

@@ -1380,7 +1380,7 @@ begin
       if plyr.numinventory <= numdrawn then
         break;
 
-      iconname := 'I_' + Info_GetSpriteNameForNum(Ord(plyr.inventory[i].sprite));
+      iconname := 'I_' + TInfoCommonRoutines.Info_GetSpriteNameForNum(Ord(plyr.inventory[i].sprite));
 
       lumpnum := TWadRoutines.W_CheckNumForName(iconname);
       if lumpnum = -1 then
@@ -1684,7 +1684,7 @@ begin
         V_DrawPatch(x, y,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
-{$ENDIF}, 'I_' + Info_GetSpriteNameForNum(states[info.spawnstate].sprite),
+{$ENDIF}, 'I_' + TInfoCommonRoutines.Info_GetSpriteNameForNum(states[info.spawnstate].sprite),
 {$IFDEF OPENGL}false
 {$ELSE}true
 {$ENDIF});
