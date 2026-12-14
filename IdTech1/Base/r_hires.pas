@@ -568,7 +568,7 @@ begin
   LFullScreen := TConsoleNumbers.EvaluateBoolean(AParm, fullscreen);
 
   if LFullScreen <> fullscreen then
-    GL_ChangeFullScreen(LFullScreen);
+    TGlMainRoutines.GL_ChangeFullScreen(LFullScreen);
   R_CmdFullScreen;
 end;
 {$ELSE}

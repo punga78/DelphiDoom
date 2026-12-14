@@ -2721,7 +2721,7 @@ begin
   SUC_Progress(93);
 
 {$IFDEF OPENGL}
-  GL_InitGraphics;
+  TGlMainRoutines.GL_InitGraphics;
 {$ELSE}
   I_InitGraphics;
 {$ENDIF}

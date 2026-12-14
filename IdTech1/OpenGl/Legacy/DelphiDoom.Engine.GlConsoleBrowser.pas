@@ -39,7 +39,7 @@ uses
 procedure TEngineGlConsoleBrowser.OpenWebPage(const AAddress: string);
 begin
   if fullscreen then
-    GL_ChangeFullScreen(False);
+    TGlMainRoutines.GL_ChangeFullScreen(False);
   I_GoToWebPage(AAddress);
 end;
 

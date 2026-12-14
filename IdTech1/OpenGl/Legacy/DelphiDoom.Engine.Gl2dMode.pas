@@ -103,7 +103,7 @@ begin
   if not gl_no_glfinish_hack then
     glFinish;
   glFlush;
-  GL_SwapBuffers;
+  TGlMainRoutines.GL_SwapBuffers;
 end;
 
 end.

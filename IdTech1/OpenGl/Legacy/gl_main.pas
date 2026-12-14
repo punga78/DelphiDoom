@@ -74,37 +74,6 @@ procedure GL_ConfigureEndoom(const AScreen: IEngineEndoomScreen);
 {$ENDIF}
 
 //==============================================================================
-// GL_InitGraphics
-//
-// Called by D_DoomMain,
-// determines the hardware configuration
-// and sets up the video mode
-//
-//==============================================================================
-procedure GL_InitGraphics;
-
-//==============================================================================
-//
-// GL_ChangeFullScreen
-//
-//==============================================================================
-procedure GL_ChangeFullScreen(const AFull: boolean);
-
-//==============================================================================
-//
-// GL_SetDisplayMode
-//
-//==============================================================================
-function GL_SetDisplayMode(const ANewWidth, ANewHeight: integer; const AForce: boolean = false): boolean;
-
-//==============================================================================
-//
-// GL_NotifyDisplayMode
-//
-//==============================================================================
-procedure GL_NotifyDisplayMode;
-
-//==============================================================================
 //
 // I_ShutDownGraphics
 //
@@ -159,22 +128,6 @@ var
 
 //==============================================================================
 //
-// GL_Initialized
-// True once OpenGL was loaded by GL_InitGraphics (the renderer has resources to release)
-//
-//==============================================================================
-function GL_Initialized: boolean;
-
-//==============================================================================
-//
-// GL_SwapBuffers
-// Shows the frame that was drawn
-//
-//==============================================================================
-procedure GL_SwapBuffers;
-
-//==============================================================================
-//
 // DoomMain
 //
 //==============================================================================
@@ -191,6 +144,49 @@ var
 //
 //==============================================================================
 procedure GL_ConfigureConsole(const AConsole: IEngineConsole);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The I_ names stay in the interface as delegates, chosen by the uses like i_video
+  /// </summary>
+  TGlMainRoutines = class sealed
+  strict private
+    class function GL_Console: IEngineConsole; static;
+    class procedure I_EnableAltTab; static;
+    class function WindowProc(AWindow: HWND; AMessage: UINT; AWParam: WPARAM;
+      ALParam: LPARAM): LRESULT; stdcall; export; static;
+  public
+    /// <summary>Creates the window and the OpenGL context and loads the renderer</summary>
+    class procedure GL_InitGraphics; static;
+    /// <summary>Switches between window and full screen</summary>
+    class procedure GL_ChangeFullScreen(const AFull: boolean); static;
+    /// <summary>Changes the screen size while the game runs</summary>
+    class function GL_SetDisplayMode(const ANewWidth, ANewHeight: integer; const AForce: boolean = false): boolean; static;
+    /// <summary>Tells the user the screen size in use</summary>
+    class procedure GL_NotifyDisplayMode; static;
+    /// <summary>Closes the graphics</summary>
+    class procedure I_ShutDownGraphics; static;
+    /// <summary>Sets the video palette</summary>
+    class procedure I_SetPalette(const APalette: PByteArray); static;
+    /// <summary>Ends the frame: overlay, wipe and buffer swap</summary>
+    class procedure I_FinishUpdate; static;
+    /// <summary>Starts a frame</summary>
+    class procedure I_StartUpdate; static;
+    /// <summary>Copies the screen as 32 bit pixels</summary>
+    class procedure I_ReadScreen32(ADest: pointer); static;
+    /// <summary>Turns a copy of the screen upside down</summary>
+    class procedure I_ReverseScreen(const APixels: PLongWordArray); static;
+    /// <summary>Puts the window back in its saved position</summary>
+    class procedure I_RestoreWindowPos; static;
+    /// <summary>True when the OpenGL context exists</summary>
+    class function GL_Initialized: boolean; static;
+    /// <summary>Shows the back buffer</summary>
+    class procedure GL_SwapBuffers; static;
+    /// <summary>Entry point of the OpenGL program</summary>
+    class procedure DoomMain; static;
+  end;
+
 
 implementation
 
@@ -234,6 +230,51 @@ var
   // given by the composition root
   gl_console_ref: IEngineConsole = nil;
 
+const
+  ERROR_OFFSET = 20;
+  SMissingWindowMessages = 'GL_ConfigureWindowMessages() was not called: the window messages are missing';
+
+
+procedure I_ShutDownGraphics;
+begin
+  TGlMainRoutines.I_ShutDownGraphics;
+end;
+
+procedure I_SetPalette(const APalette: PByteArray);
+begin
+  TGlMainRoutines.I_SetPalette(APalette);
+end;
+
+procedure I_FinishUpdate;
+begin
+  TGlMainRoutines.I_FinishUpdate;
+end;
+
+procedure I_StartUpdate;
+begin
+  TGlMainRoutines.I_StartUpdate;
+end;
+
+procedure I_ReadScreen32(ADest: pointer);
+begin
+  TGlMainRoutines.I_ReadScreen32(ADest);
+end;
+
+procedure I_ReverseScreen(const APixels: PLongWordArray);
+begin
+  TGlMainRoutines.I_ReverseScreen(APixels);
+end;
+
+procedure I_RestoreWindowPos;
+begin
+  TGlMainRoutines.I_RestoreWindowPos;
+end;
+
+procedure DoomMain;
+begin
+  TGlMainRoutines.DoomMain;
+end;
+
 //==============================================================================
 //
 // GL_ConfigureConsole
@@ -249,7 +290,7 @@ end;
 // GL_Console
 //
 //==============================================================================
-function GL_Console: IEngineConsole;
+class function TGlMainRoutines.GL_Console: IEngineConsole;
 begin
   if not Assigned(gl_console_ref) then
     I_Error('GL_ConfigureConsole() was not called: the console is missing');
@@ -309,7 +350,7 @@ var
 // I_RestoreWindowPos
 //
 //==============================================================================
-procedure I_RestoreWindowPos;
+class procedure TGlMainRoutines.I_RestoreWindowPos;
 var
   LDeltaWidth, LDeltaHeight: integer;
 begin
@@ -333,7 +374,7 @@ end;
 // I_EnableAltTab
 //
 //==============================================================================
-procedure I_EnableAltTab;
+class procedure TGlMainRoutines.I_EnableAltTab;
 var
   LOld: Boolean;
 begin
@@ -366,7 +407,7 @@ var
 // GL_Initialized
 //
 //==============================================================================
-function GL_Initialized: boolean;
+class function TGlMainRoutines.GL_Initialized: boolean;
 begin
   result := Assigned(gl_context) and gl_context.Initialized;
 end;
@@ -376,7 +417,7 @@ end;
 // GL_SwapBuffers
 //
 //==============================================================================
-procedure GL_SwapBuffers;
+class procedure TGlMainRoutines.GL_SwapBuffers;
 begin
   gl_context.SwapBuffers;
 end;
@@ -390,14 +431,14 @@ var
 // I_ShutDownGraphics
 //
 //==============================================================================
-procedure I_ShutDownGraphics;
+class procedure TGlMainRoutines.I_ShutDownGraphics;
 begin
   TGlTextureRoutines.gld_ShutDownTextures;
   if Assigned(gl_frameender) then
     gl_frameender.ReleaseTextures;
   if Assigned(gl_context) then
     gl_context.Close;
-  I_EnableAltTab;
+  TGlMainRoutines.I_EnableAltTab;
   if Assigned(gl_displaymodes) then
     gl_displaymodes.Clear;
   memfree(oscreen, allocscreensize);
@@ -416,7 +457,7 @@ var
 // I_StartUpdate
 //
 //==============================================================================
-procedure I_StartUpdate;
+class procedure TGlMainRoutines.I_StartUpdate;
 begin
   if not wipe then
   begin
@@ -444,7 +485,7 @@ var
 // I_FinishUpdate
 //
 //==============================================================================
-procedure I_FinishUpdate;
+class procedure TGlMainRoutines.I_FinishUpdate;
 var
   LWipeStart: integer;
   LNowTime: integer;
@@ -502,7 +543,7 @@ begin
 {$ENDIF}(LTics);
     MT_ZeroMemory(screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
     TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
-    GL_Console.Draw;         // Console draw on top of wipes and menus
+    TGlMainRoutines.GL_Console.Draw;         // Console draw on top of wipes and menus
     gl_frameender.FinishWipe;
     THudRoutines.HU_DoFPSStuff;
   until LDone;
@@ -522,22 +563,18 @@ end;
 // I_SetPalette
 //
 //==============================================================================
-procedure I_SetPalette(const APalette: PByteArray);
+class procedure TGlMainRoutines.I_SetPalette(const APalette: PByteArray);
 begin
   I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]),
     System.PCardinal(@curpal[0]));
 end;
-
-const
-  ERROR_OFFSET = 20;
-  SMissingWindowMessages = 'GL_ConfigureWindowMessages() was not called: the window messages are missing';
 
 //==============================================================================
 //
 // WindowProc
 //
 //==============================================================================
-function WindowProc(AWindow: HWND; AMessage: UINT; AWParam: WPARAM;
+class function TGlMainRoutines.WindowProc(AWindow: HWND; AMessage: UINT; AWParam: WPARAM;
   ALParam: LPARAM): LRESULT; stdcall; export;
 begin
   // no handler only after the finalization of the units: the window behaves like any other
@@ -556,7 +593,7 @@ end;
 // and sets up the video mode
 //
 //==============================================================================
-procedure GL_InitGraphics;
+class procedure TGlMainRoutines.GL_InitGraphics;
 begin
   printf('GL_InitGraphics: Initializing OpenGL.'#13#10);
 
@@ -568,10 +605,10 @@ begin
 
   if not Assigned(gl_context) then
     gl_context := TEngineGlContext.Create;
-  gl_context.Open(TFNWndProc(@WindowProc));
+  gl_context.Open(TFNWndProc(@TGlMainRoutines.WindowProc));
 
   if not Assigned(gl_frameender) then
-    gl_frameender := TEngineGlFrameEnder.Create(GL_Console
+    gl_frameender := TEngineGlFrameEnder.Create(TGlMainRoutines.GL_Console
 {$IFNDEF HEXEN}, gl_endoom
 {$ENDIF});
 
@@ -600,7 +637,7 @@ end;
 // GL_ChangeFullScreen
 //
 //==============================================================================
-procedure GL_ChangeFullScreen(const AFull: boolean);
+class procedure TGlMainRoutines.GL_ChangeFullScreen(const AFull: boolean);
 begin
   I_RestoreWindowPos;
   gl_context.ApplyFullScreen(AFull);
@@ -612,7 +649,7 @@ end;
 // GL_SetDisplayMode
 //
 //==============================================================================
-function GL_SetDisplayMode(const ANewWidth, ANewHeight: integer; const AForce: boolean = false): boolean;
+class function TGlMainRoutines.GL_SetDisplayMode(const ANewWidth, ANewHeight: integer; const AForce: boolean = false): boolean;
 var
   LWidth, LHeight: integer;
   LLimits: TGlDisplayModeLimits;
@@ -648,7 +685,7 @@ begin
     glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
 
     AM_Start;               // Start the automap
-    GL_Console.AdjustScreenSize;
+    TGlMainRoutines.GL_Console.AdjustScreenSize;
     TRendererMain.R_ExecuteSetViewSize;   // Set-up new SCREENWIDTH & SCREENHEIGHT
     overlay.ReCalcOverlayLookUp;
     result := true;
@@ -660,7 +697,7 @@ end;
 // GL_NotifyDisplayMode
 //
 //==============================================================================
-procedure GL_NotifyDisplayMode;
+class procedure TGlMainRoutines.GL_NotifyDisplayMode;
 begin
   GL_ChangeFullScreen(fullscreen);
 
@@ -674,7 +711,7 @@ end;
 // I_ReadScreen32
 //
 //==============================================================================
-procedure I_ReadScreen32(ADest: pointer);
+class procedure TGlMainRoutines.I_ReadScreen32(ADest: pointer);
 begin
   glReadPixels(0, 0, SCREENWIDTH, SCREENHEIGHT, GL_BGRA, GL_UNSIGNED_BYTE, ADest);
 end;
@@ -684,7 +721,7 @@ end;
 // I_ReverseScreen
 //
 //==============================================================================
-procedure I_ReverseScreen(const APixels: PLongWordArray);
+class procedure TGlMainRoutines.I_ReverseScreen(const APixels: PLongWordArray);
 var
   LSource, LTarget: PLongWordArray;
   LPixel: LongWord;
@@ -708,7 +745,7 @@ end;
 // DoomMain
 //
 //==============================================================================
-procedure DoomMain;
+class procedure TGlMainRoutines.DoomMain;
 begin
   I_SetDPIAwareness;
 

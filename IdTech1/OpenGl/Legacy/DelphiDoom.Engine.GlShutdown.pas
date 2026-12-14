@@ -81,7 +81,7 @@ end;
 
 class procedure TEngineGlShutdown.ShutDown(const ADynamicLights: IDynLightRenderCache);
 begin
-  if GL_Initialized then
+  if TGlMainRoutines.GL_Initialized then
   begin
     TGlSkyRoutines.gld_SkyDone;
     if ADynamicLights <> nil then

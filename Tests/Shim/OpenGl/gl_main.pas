@@ -16,12 +16,24 @@ var
 
 procedure GL_SwapBuffers;
 
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlMainRoutines = class sealed
+  public
+    class procedure GL_SwapBuffers; static;
+  end;
+
 implementation
 
 procedure GL_SwapBuffers;
 begin
   if Assigned(SwapBuffersHook) then
     SwapBuffersHook;
+end;
+
+class procedure TGlMainRoutines.GL_SwapBuffers;
+begin
+  gl_main.GL_SwapBuffers;
 end;
 
 end.
