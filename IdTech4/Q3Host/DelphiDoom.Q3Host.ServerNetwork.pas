@@ -14,41 +14,43 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Q3Host.ServerNetwork;
+{$I DelphiDoom.Q3Host.inc}
 
 interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf, DelphiDoom.Net.Transport.Intf,
   DelphiDoom.Console.Q3.Intf, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Message, DelphiDoom.Net.Q3.Netchan,
-  DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.ServerSnapshots, DelphiDoom.Q3Host.Server;
+  DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.ServerSnapshots, DelphiDoom.Q3Host.Server,
+  DelphiDoom.Q3Host.PacketChannel.Intf;
 
 type
   /// <summary>
-  ///   Gives a <c>TQ3Server</c> a network: the datagrams that arrive on the transport (SV_PacketEvent: the
+  ///   Gives a <c>TQ3Server</c> a network: the datagrams that arrive on the channel (SV_PacketEvent: the
   ///   connectionless ones are answered, a sequenced one goes through the netchan of its client, is decoded and
   ///   reaches the server), and what the server sends (a netchan for each client slot, the xor encoding, the
   ///   fragments of the messages that are too long and the queue of the messages that wait for them). It is the
-  ///   output of the server. Nothing here opens a socket: the transport is whatever the owner passes
+  ///   output of the server. Nothing here opens a socket: the channel is whatever the owner passes. While no level
+  ///   runs the datagrams are thrown away; a broken one of the network is logged and dropped
   /// </summary>
   TQ3ServerNetwork = class(TInterfacedObject, IQ3ServerOutput)
   strict private
     const
       MAX_CLIENTS = 64;
     var
-      FTransport: INetTransport;
+      FChannel: IQ3PacketChannel;
       FNetTransport: IQ3NetTransport;
       FServer: TQ3Server;
       FArguments: IQ3CommandArguments;
       FCoder: IQ3HuffmanCoder;
       FLog: ILog;
-      FLoopback: Boolean;
       FNetchans: array[0..MAX_CLIENTS - 1] of TQ3Netchan;
       FQueues: array[0..MAX_CLIENTS - 1] of TQueue<TBytes>;
-    procedure SendDatagram(ANode: Integer; const AData: TBytes);
-    procedure ConnectionlessPacket(ANode: Integer; const AFrom: TQ3NetAddress; AMessage: TQ3Message);
-    procedure SequencedPacket(ANode: Integer; const AFrom: TQ3NetAddress; AMessage: TQ3Message);
+    class function SamePeer(const AFirst, ASecond: TQ3NetAddress): Boolean; static;
+    procedure PacketEvent(const AFrom: TQ3NetAddress; const AData: TBytes);
+    procedure ConnectionlessPacket(const AFrom: TQ3NetAddress; AMessage: TQ3Message);
+    procedure SequencedPacket(const AFrom: TQ3NetAddress; AMessage: TQ3Message);
     procedure TransmitEncoded(AClient: Integer; const AMessage: TBytes);
-    procedure InfoResponse(const AFrom: TQ3NetAddress; AStatus: Boolean);
   public
     /// <summary>
     ///   The server, the transport and the coder are not owned. ALoopback: the nodes of the transport are on the
@@ -56,13 +58,25 @@ type
     /// </summary>
     constructor Create(const AServer: TQ3Server; const ATransport: INetTransport; const AArguments: IQ3CommandArguments;
       const ACoder: IQ3HuffmanCoder; ALoopback: Boolean; const ALog: ILog = nil);
+    /// <summary>The same on a channel of addresses (UDP, or a wire and UDP together)</summary>
+    constructor CreateOnChannel(const AServer: TQ3Server; const AChannel: IQ3PacketChannel;
+      const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder; const ALog: ILog = nil);
     destructor Destroy; override;
-    /// <summary>The datagrams that are waiting on the transport, one after the other; the number of them</summary>
+    /// <summary>The datagrams that are waiting on the channel, one after the other; the number of them</summary>
     function Poll: Integer;
+    /// <summary>
+    ///   The server goes: "disconnect" (twice, a datagram may be lost) to every client that is not the one of the
+    ///   process
+    /// </summary>
+    procedure Farewell;
     { IQ3ServerOutput }
+    /// <inheritdoc/>
     procedure SendMessage(AClient: Integer; const AMessage: TBytes; ASequence: Integer);
+    /// <inheritdoc/>
     procedure SendOutOfBand(const AAddress: TQ3NetAddress; const AText: AnsiString);
+    /// <inheritdoc/>
     function HasUnsentFragments(AClient: Integer): Boolean;
+    /// <inheritdoc/>
     procedure TransmitNextFragment(AClient: Integer);
     /// <summary>The channel of a client slot (nil if the slot never had one)</summary>
     function Netchan(AClient: Integer): TQ3Netchan;
@@ -72,19 +86,28 @@ implementation
 
 uses
   System.Classes, DelphiDoom.Net.Q3.Factory, DelphiDoom.Net.Q3.HuffmanCompressor,
-  DelphiDoom.Net.Q3.InfoString, DelphiDoom.Net.Q3.PacketCrypt, DelphiDoom.Q3Host.NetTransportAdapter;
+  DelphiDoom.Net.Q3.PacketCrypt, DelphiDoom.Net.Transport.Types, DelphiDoom.Q3Host.PacketChannel.Node,
+  DelphiDoom.Q3Host.PacketChannel.Netchan, DelphiDoom.Q3Host.ServerQueries;
+
+resourcestring
+  SBadDatagram = 'A bad datagram was dropped: %s';
 
 constructor TQ3ServerNetwork.Create(const AServer: TQ3Server; const ATransport: INetTransport;
   const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder; ALoopback: Boolean; const ALog: ILog);
 begin
+  CreateOnChannel(AServer, TQ3NodePacketChannel.Create(ATransport, ALoopback), AArguments, ACoder, ALog);
+end;
+
+constructor TQ3ServerNetwork.CreateOnChannel(const AServer: TQ3Server; const AChannel: IQ3PacketChannel;
+  const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder; const ALog: ILog);
+begin
   inherited Create;
   FServer := AServer;
-  FTransport := ATransport;
+  FChannel := AChannel;
   FArguments := AArguments;
   FCoder := ACoder;
-  FLoopback := ALoopback;
   FLog := ALog;
-  FNetTransport := TQ3NetTransportAdapter.Create(ATransport);
+  FNetTransport := TQ3ChannelNetTransport.Create(AChannel);
 end;
 
 destructor TQ3ServerNetwork.Destroy;
@@ -97,11 +120,6 @@ begin
     FQueues[LIndex].Free;
   end;
   inherited Destroy;
-end;
-
-procedure TQ3ServerNetwork.SendDatagram(ANode: Integer; const AData: TBytes);
-begin
-  FTransport.Send(ANode, AData);
 end;
 
 function TQ3ServerNetwork.Netchan(AClient: Integer): TQ3Netchan;
@@ -121,7 +139,7 @@ begin
   LData[3] := $FF;
   if Length(AText) > 0 then
     Move(AText[1], LData[4], Length(AText));
-  SendDatagram(TQ3NodeAddresses.ToNode(AAddress), LData);
+  FChannel.Send(AAddress, LData);
 end;
 
 // the connect command of a client that the server accepted gets its channel (Netchan_Setup in SV_DirectConnect)
@@ -148,7 +166,8 @@ end;
 
 procedure TQ3ServerNetwork.SendMessage(AClient: Integer; const AMessage: TBytes; ASequence: Integer);
 begin
-  if not Assigned(FNetchans[AClient]) then
+  // a bot may have taken the slot of a client whose channel is still there: nothing goes to NA_BOT
+  if not Assigned(FNetchans[AClient]) or FServer.ClientIsBot[AClient] then
     Exit;
   if not Assigned(FQueues[AClient]) then
     FQueues[AClient] := TQueue<TBytes>.Create;
@@ -178,37 +197,11 @@ begin
     TransmitEncoded(AClient, FQueues[AClient].Dequeue);
 end;
 
-// SVC_Info and SVC_Status
-procedure TQ3ServerNetwork.InfoResponse(const AFrom: TQ3NetAddress; AStatus: Boolean);
-var
-  LInfo, LText: AnsiString;
-  LIndex, LCount: Integer;
-begin
-  if AStatus then
-  begin
-    LInfo := FServer.ServerState.GetConfigstring(0);
-    LText := 'statusResponse'#10 + LInfo + #10;
-    SendOutOfBand(AFrom, LText);
-    Exit;
-  end;
-  LCount := 0;
-  for LIndex := 0 to FServer.ServerState.MaxClients - 1 do
-    if FServer.ClientPhase[LIndex] >= TQ3ServerClientPhase.Connected then
-      Inc(LCount);
-  LInfo := '';
-  TQ3InfoString.SetValueForKey(LInfo, 'challenge', FArguments.Argv(1));
-  TQ3InfoString.SetValueForKey(LInfo, 'protocol', AnsiString(IntToStr(FServer.Protocol)));
-  TQ3InfoString.SetValueForKey(LInfo, 'mapname', FServer.MapName);
-  TQ3InfoString.SetValueForKey(LInfo, 'clients', AnsiString(IntToStr(LCount)));
-  TQ3InfoString.SetValueForKey(LInfo, 'sv_maxclients', AnsiString(IntToStr(FServer.ServerState.MaxClients)));
-  SendOutOfBand(AFrom, 'infoResponse'#10 + LInfo);
-end;
-
 // SV_ConnectionlessPacket
-procedure TQ3ServerNetwork.ConnectionlessPacket(ANode: Integer; const AFrom: TQ3NetAddress; AMessage: TQ3Message);
+procedure TQ3ServerNetwork.ConnectionlessPacket(const AFrom: TQ3NetAddress; AMessage: TQ3Message);
 var
   LMessage: TQ3Message;
-  LText, LName: AnsiString;
+  LText, LName, LAnswer: AnsiString;
   LClient: Integer;
 begin
   LMessage := AMessage;
@@ -221,9 +214,15 @@ begin
   FArguments.Tokenize(LText);
   LName := FArguments.Argv(0);
   if SameText(string(LName), 'getstatus') then
-    InfoResponse(AFrom, True)
+  begin
+    if TQ3ServerQueries.Status(FServer, FArguments.Argv(1), LAnswer) then
+      SendOutOfBand(AFrom, LAnswer);
+  end
   else if SameText(string(LName), 'getinfo') then
-    InfoResponse(AFrom, False)
+  begin
+    if TQ3ServerQueries.Info(FServer, FArguments.Argv(1), LAnswer) then
+      SendOutOfBand(AFrom, LAnswer);
+  end
   else if SameText(string(LName), 'getchallenge') then
     FServer.GetChallenge(AFrom)
   else if SameText(string(LName), 'connect') then
@@ -241,8 +240,19 @@ begin
   // "disconnect", "rcon" and the others: nothing (no remote console)
 end;
 
+// NET_CompareBaseAdr; on a wire in memory the port is the node
+class function TQ3ServerNetwork.SamePeer(const AFirst, ASecond: TQ3NetAddress): Boolean;
+begin
+  if AFirst.AddressType <> ASecond.AddressType then
+    Exit(False);
+  if AFirst.AddressType = Ord(natIp) then
+    Result := CompareMem(@AFirst.Ip[0], @ASecond.Ip[0], SizeOf(AFirst.Ip))
+  else
+    Result := AFirst.Port = ASecond.Port;
+end;
+
 // SV_PacketEvent for a datagram that is not connectionless
-procedure TQ3ServerNetwork.SequencedPacket(ANode: Integer; const AFrom: TQ3NetAddress; AMessage: TQ3Message);
+procedure TQ3ServerNetwork.SequencedPacket(const AFrom: TQ3NetAddress; AMessage: TQ3Message);
 var
   LMessage: TQ3Message;
   LQPort, LIndex: Integer;
@@ -255,14 +265,17 @@ begin
   LQPort := LMessage.ReadShort and $FFFF;
   for LIndex := 0 to FServer.ServerState.MaxClients - 1 do
   begin
-    if (FServer.ClientPhase[LIndex] = TQ3ServerClientPhase.Free) or not Assigned(FNetchans[LIndex]) then
+    if (FServer.ClientPhase[LIndex] = TQ3ServerClientPhase.Free) or not Assigned(FNetchans[LIndex]) or
+      FServer.ClientIsBot[LIndex] then
       Continue;
-    if (FNetchans[LIndex].RemoteAddress.AddressType <> AFrom.AddressType) or
-      (TQ3NodeAddresses.ToNode(FNetchans[LIndex].RemoteAddress) <> ANode) then
+    if not SamePeer(FNetchans[LIndex].RemoteAddress, AFrom) then
       Continue;
     // clients from a single address are told apart by their qport
     if FNetchans[LIndex].QPort <> LQPort then
       Continue;
+    // some address translating routers change the UDP port now and then
+    if FNetchans[LIndex].RemoteAddress.Port <> AFrom.Port then
+      FNetchans[LIndex].SetRemotePort(AFrom.Port);
     // make sure it is a valid, in sequence packet
     if FNetchans[LIndex].Process(LMessage) then
     begin
@@ -284,37 +297,68 @@ begin
   SendOutOfBand(AFrom, 'disconnect');
 end;
 
+procedure TQ3ServerNetwork.PacketEvent(const AFrom: TQ3NetAddress; const AData: TBytes);
+var
+  LBuffer: TBytes;
+  LMessage: TQ3Message;
+begin
+  // a buffer that can take a message put together from fragments (4 bytes for the sequence number)
+  SetLength(LBuffer, Q3_MAX_MSGLEN + 4);
+  if Length(AData) > Length(LBuffer) then
+    Exit;
+  if Length(AData) > 0 then
+    Move(AData[0], LBuffer[0], Length(AData));
+  LMessage := TQ3NetFactory.CreateMessage(FCoder);
+  try
+    LMessage.Init(LBuffer, Length(LBuffer));
+    LMessage.CurSize := Length(AData);
+    // check for connectionless packet (0xffffffff) first
+    if (Length(AData) >= 4) and (AData[0] = $FF) and (AData[1] = $FF) and (AData[2] = $FF) and (AData[3] = $FF) then
+      ConnectionlessPacket(AFrom, LMessage)
+    else if Length(AData) >= 6 then
+      SequencedPacket(AFrom, LMessage);
+  finally
+    LMessage.Free;
+  end;
+end;
+
 function TQ3ServerNetwork.Poll: Integer;
 var
-  LNode: Integer;
-  LData, LBuffer: TBytes;
-  LMessage: TQ3Message;
+  LData: TBytes;
   LFrom: TQ3NetAddress;
 begin
   Result := 0;
-  while FTransport.Receive(LNode, LData) do
+  while FChannel.Receive(LFrom, LData) do
   begin
     Inc(Result);
-    LFrom := TQ3NodeAddresses.FromNode(LNode, FLoopback);
-    // a buffer that can take a message put together from fragments (4 bytes for the sequence number)
-    SetLength(LBuffer, Q3_MAX_MSGLEN + 4);
-    if Length(LData) > Length(LBuffer) then
+    // SV_PacketEvent is only called while com_sv_running
+    if not FServer.IsRunning then
       Continue;
-    if Length(LData) > 0 then
-      Move(LData[0], LBuffer[0], Length(LData));
-    LMessage := TQ3NetFactory.CreateMessage(FCoder);
     try
-      LMessage.Init(LBuffer, Length(LBuffer));
-      LMessage.CurSize := Length(LData);
-      // check for connectionless packet (0xffffffff) first
-      if (Length(LData) >= 4) and (LData[0] = $FF) and (LData[1] = $FF) and (LData[2] = $FF) and (LData[3] = $FF) then
-        ConnectionlessPacket(LNode, LFrom, LMessage)
-      else if Length(LData) >= 6 then
-        SequencedPacket(LNode, LFrom, LMessage);
-    finally
-      LMessage.Free;
+      PacketEvent(LFrom, LData);
+    except
+      // what anybody on the network sends must not stop the server
+      on E: Exception do
+      begin
+        if (LFrom.AddressType = Ord(natLoopback)) or not ((E is EQ3NetException) or (E is ENetException)) then
+          raise;
+        if Assigned(FLog) then
+          FLog.Info(Format(SBadDatagram, [E.Message]));
+      end;
     end;
   end;
+end;
+
+procedure TQ3ServerNetwork.Farewell;
+var
+  LIndex, LTime: Integer;
+begin
+  for LIndex := 0 to MAX_CLIENTS - 1 do
+    if Assigned(FNetchans[LIndex]) and (LIndex < FServer.ServerState.MaxClients) and
+      (FServer.ClientPhase[LIndex] >= TQ3ServerClientPhase.Connected) and not FServer.ClientIsBot[LIndex] and
+      (FNetchans[LIndex].RemoteAddress.AddressType <> Ord(natLoopback)) then
+      for LTime := 1 to 2 do
+        SendOutOfBand(FNetchans[LIndex].RemoteAddress, 'disconnect');
 end;
 
 end.

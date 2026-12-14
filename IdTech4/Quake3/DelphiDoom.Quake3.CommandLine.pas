@@ -21,8 +21,8 @@ type
   /// <summary>
   ///   The command line as Quake III reads it: every word that starts with "+" begins a console command and the
   ///   words after it, up to the next "+", are its arguments ("+set fs_game baseoa +map oa_dm1 +addbot Sarge 3").
-  ///   Added here: -frames N, -noclient, -cgame, -glwindow, -help and the shortcuts -fs_basepath, -fs_homepath
-  ///   and -fs_game that stand for "+set name value"
+  ///   Added here: -frames N, -noclient, -cgame, -glwindow, -listen, -help and the shortcuts -fs_basepath,
+  ///   -fs_homepath and -fs_game that stand for "+set name value"
   /// </summary>
   TQ3CommandLine = class sealed
   strict private
@@ -41,6 +41,8 @@ type
     class function IsSetCommand(const ALine: AnsiString): Boolean; static;
     /// <summary>True for "safe" and "cvar_restart" (Com_SafeMode): q3config.cfg is not run</summary>
     class function IsSafeCommand(const ALine: AnsiString): Boolean; static;
+    /// <summary>True for "connect server": the server is AServerName</summary>
+    class function IsConnectCommand(const ALine: AnsiString; out AServerName: string): Boolean; static;
     /// <summary>The usage text, one line per entry</summary>
     class function Usage: TArray<string>; static;
   end;
@@ -89,6 +91,20 @@ begin
   else
     LName := Copy(string(ALine), 1, LSpace - 1);
   Result := SameText(LName, 'safe') or SameText(LName, 'cvar_restart');
+end;
+
+class function TQ3CommandLine.IsConnectCommand(const ALine: AnsiString; out AServerName: string): Boolean;
+const
+  PREFIX = 'connect ';
+var
+  LLine: string;
+begin
+  LLine := string(ALine);
+  Result := SameText(Copy(LLine, 1, Length(PREFIX)), PREFIX);
+  AServerName := '';
+  if Result then
+    AServerName := Trim(Copy(LLine, Length(PREFIX) + 1, MaxInt)).DeQuotedString('"');
+  Result := Result and (AServerName <> '');
 end;
 
 class function TQ3CommandLine.IsSetCommand(const ALine: AnsiString): Boolean;
@@ -146,6 +162,8 @@ begin
       AOptions.Cgame := True
     else if SameText(LWord, '-glwindow') then
       AOptions.GlWindow := True
+    else if SameText(LWord, '-listen') then
+      AOptions.Listen := True
     else if SameText(LWord, '-help') or SameText(LWord, '-?') then
       AOptions.Help := True
     else if SameText(LWord, '-frames') or IsShortcut(LWord) then
@@ -212,6 +230,8 @@ begin
     '  -cgame                   the client runs cgame.qvm on the snapshots (renderer that records, no sound)',
     '  -glwindow                with -cgame: draw with OpenGL in a 640x480 window and play the sound effects',
     '                           (+set s_initsound 0: none); closing the window ends the program',
+    '  -listen                  the server is reached over UDP too: port net_port (27960), address net_ip',
+    '  +connect <server[:port]> join a server across the network (needs the client)',
     '  -help                    this text',
     '',
     'Exit code: 0 ok, 1 Com_Error of a module, 2 system call not served, 3 other failure, 4 bad command line'];

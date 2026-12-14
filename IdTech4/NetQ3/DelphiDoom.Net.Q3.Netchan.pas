@@ -9,6 +9,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Net.Q3.Netchan;
+{$I DelphiDoom.Net.Q3.inc}
 
 {$Q-}
 {$R-}
@@ -54,6 +55,8 @@ type
     constructor Create(const ATransport: IQ3NetTransport; const ALog: ILog = nil);
     /// <summary>Netchan_Setup: opens the channel to a remote system (everything starts again)</summary>
     procedure Setup(ASource: TQ3NetSource; const AAddress: TQ3NetAddress; AQPort: Integer);
+    /// <summary>A translating router changed the port of the other end (SV_PacketEvent)</summary>
+    procedure SetRemotePort(APort: Word);
     /// <summary>
     ///   Netchan_Transmit: sends a message, fragmenting it if it is FRAGMENT_SIZE bytes or more (only the
     ///   first fragment goes now; the others with <c>TransmitNextFragment</c>). A zero length still makes a
@@ -70,19 +73,31 @@ type
     /// </summary>
     function Process(AMessage: TQ3Message): Boolean;
 
+    /// <summary>Who owns the channel</summary>
     property Source: TQ3NetSource read FSource;
     /// <summary>Packets lost between the last packet and the previous one</summary>
     property Dropped: Integer read FDropped;
+    /// <summary>Where the other end is</summary>
     property RemoteAddress: TQ3NetAddress read FRemoteAddress;
+    /// <summary>net_qport of the client</summary>
     property QPort: Integer read FQPort;
+    /// <summary>The sequence of the last message that arrived</summary>
     property IncomingSequence: Integer read FIncomingSequence write FIncomingSequence;
+    /// <summary>The sequence of the next message that goes</summary>
     property OutgoingSequence: Integer read FOutgoingSequence write FOutgoingSequence;
+    /// <summary>The sequence of the message being put together</summary>
     property FragmentSequence: Integer read FFragmentSequence;
+    /// <summary>The bytes of that message that have arrived</summary>
     property FragmentLength: Integer read FFragmentLength;
+    /// <summary>True while a long message is still going out</summary>
     property UnsentFragments: Boolean read FUnsentFragments;
+    /// <summary>Where the next fragment to send starts</summary>
     property UnsentFragmentStart: Integer read FUnsentFragmentStart;
+    /// <summary>The length of the message that is going out</summary>
     property UnsentLength: Integer read FUnsentLength;
+    /// <summary>The cvar showpackets</summary>
     property ShowPackets: Boolean read FShowPackets write FShowPackets;
+    /// <summary>The cvar showdrop</summary>
     property ShowDrop: Boolean read FShowDrop write FShowDrop;
   end;
 
@@ -128,6 +143,11 @@ begin
   FUnsentLength := 0;
   FillChar(FFragmentBuffer[0], Length(FFragmentBuffer), 0);
   FillChar(FUnsentBuffer[0], Length(FUnsentBuffer), 0);
+end;
+
+procedure TQ3Netchan.SetRemotePort(APort: Word);
+begin
+  FRemoteAddress.Port := APort;
 end;
 
 procedure TQ3Netchan.TransmitNextFragment;

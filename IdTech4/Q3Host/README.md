@@ -127,3 +127,13 @@ Parita' sul vero C: `Com_HashKey`, `CL_WritePacket` e i quattro codificatori (`n
 | `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame.Start`, `Draw`, `Stop` (`IQ3ClientGame`) |
 | `CL_GameCommand` | `TQ3ClientGame.ConsoleCommand` |
 | `VM_Call( cgvm, CG_CROSSHAIR_PLAYER )`, `CG_LAST_ATTACKER` | `TQ3ClientGame.CrosshairPlayer`, `LastAttacker` (-1 senza cgame) |
+
+## La rete su UDP (issue #254)
+
+| C | Pascal |
+|---|---|
+| `NET_SendPacket`, `Sys_GetPacket` | `IQ3PacketChannel`: `PacketChannel.Node` (filo in memoria), `.Udp`, `.Merged` (i due insieme), `.Netchan` (per il netchan) |
+| `SVC_Info`, `SVC_Status` | `TQ3ServerQueries` |
+| `cl_pinglist`, `CL_Ping_f`, `CL_GetPing` | `TQ3PingList` (`UiPingList`), usata da `TQ3LanServers` |
+
+`TQ3ServerNetwork.CreateOnChannel` ragiona per indirizzi (`SV_PacketEvent`: base address e qport, porta corretta se un router la cambia), butta i datagrammi mentre nessuna mappa gira e saluta i client remoti con `Farewell`. La coda dei ping di `TQ3LanServers` e' vuota solo senza una `TQ3PingList`; `UpdateVisiblePings` risponde sempre False (il menu di Team Arena). Il socket vero sta in `Framework\NetTransport`.

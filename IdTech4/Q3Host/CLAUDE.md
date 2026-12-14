@@ -92,3 +92,7 @@ Un solo cambio per il programma `IdTech4\Quake3`: `TQ3Server.SendServerCommand` 
 ## cgame di un client (`ClientGame`)
 
 `ClientGame.Intf` (`IQ3ClientGame`, `TQ3CgameLoader`), `ClientGame` (`TQ3ClientGame` + `TQ3ClientGameSettings`: `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame`; `CL_GameCommand` e' `ConsoleCommand`, `CG_CONSOLE_COMMAND` sulla riga che sta negli argomenti della console, falso senza cgame), `ClientNullSound`, `ClientNullCinematics`, `ClientNullSystem`; `TQ3ClientState.GamestateCount` dice quando e' arrivato un gamestate nuovo. Lo usa `IdTech4\Quake3` con `-cgame`. `Math = True` registra `CG_ACOS`. L'host di programma di `ui` e' `ClientUi.Intf` / `ClientUi` (`TQ3ClientUi` + `TQ3ClientUiSettings`: `CL_InitUI`, `CL_ShutdownUI`, `UI_GameCommand`; nessun clipmap, i gruppi sono quelli di `TQ3ClientGroups` per `ui`); lo usa `IdTech4\Quake3` con `-glwindow`. Include delle unit toccate: `DelphiDoom.Q3Host.inc`.
+
+## La rete su UDP (2026-12-14)
+
+Unit `PacketChannel.*`, `ServerQueries`, `UiPingList` (README, "La rete su UDP"): superano il "socket vero" tra le cose non fatte della fase 4. `TQ3ServerNetwork.Create` (su `INetTransport`) resta per il filo e i golden `reach-net`: avvolge un `TQ3NodePacketChannel`, che da' gli stessi indirizzi di prima.

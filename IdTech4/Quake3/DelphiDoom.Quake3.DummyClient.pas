@@ -22,7 +22,8 @@ uses
   System.SysUtils, DelphiDoom.Net.Transport.Intf, DelphiDoom.Console.Q3.Intf, DelphiDoom.Net.Q3.Intf,
   DelphiDoom.Net.Q3.EntityStateCodec, DelphiDoom.Net.Q3.PlayerStateCodec, DelphiDoom.Net.Q3.ServerMessageParser,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientPacketWriter,
-  DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.Input.Intf;
+  DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.Input.Intf,
+  DelphiDoom.Quake3.ServerLink.Intf;
 
 type
   /// <summary>Where the dummy client is on its way into the game</summary>
@@ -37,8 +38,8 @@ type
     Playing);
 
   /// <summary>
-  ///   The client of a server in the same process, without a screen, a sound or a cgame: it joins over the
-  ///   network of the process (the netchan of both sides on a wire in memory), takes the gamestate and the
+  ///   The client of a server, without a screen, a sound or a cgame: it joins over the network of the process
+  ///   (the netchan of both sides on a wire in memory) or over a transport to a server elsewhere, takes the gamestate and the
   ///   snapshots through the parser of the messages and every frame sends a user command: the one of the source it
   ///   is given (the keyboard and mouse of the window), otherwise one that walks forward and turns, so the player
   ///   is in the game and the bots have somebody to see. What the C does in CL_Frame splits in two calls to be put
@@ -47,12 +48,13 @@ type
   TQ3DummyClient = class
   strict private
     const
-      // cl_guid: OpenArena refuses a connect without one
-      USERINFO = '\name\Dummy\model\sarge\rate\25000\cl_voip\0\cl_guid\0123456789ABCDEF0123456789ABCDEF';
       PROTOCOL = 68;
-      QPORT = 1234;
+      // RETRANSMIT_TIMEOUT of getchallenge and connect
+      RETRANSMIT_MILLISECONDS = 3000;
     var
-      FServer: TQ3Server;
+      FLink: IQ3ServerLink;
+      FWaitingAnswer: Integer;
+      FSilent: Integer;
       FState: TQ3ClientState;
       FStateIntf: IQ3HostClientState;
       FSink: IInterface;
@@ -72,12 +74,14 @@ type
       // ps.delta_angles[PITCH] of the last snapshot and the gamestate it came with
       FDeltaPitch: Integer;
       FDeltaGamestate: Integer;
-    procedure AddWalkCommand;
+    procedure AddWalkCommand(AMilliseconds: Integer);
     procedure AddSourceCommand(AMilliseconds: Integer);
     procedure CountSnapshot;
     function GetServerMessageSequence: Integer;
-    procedure CreateConnection(const ATransport: INetTransport);
+    procedure CreateConnection(const ATransport: INetTransport; ALoopback: Boolean);
     procedure FreeConnection;
+    function GetIsDropped: Boolean;
+    function GetPrints: TArray<AnsiString>;
   public
     /// <summary>
     ///   The client speaks on ATransport (node 1 is the server) with the coder the server uses; it asks the server
@@ -92,6 +96,21 @@ type
     procedure Disconnect;
     /// <summary>After Disconnect: the server the client joins when it runs, and the wire to it</summary>
     procedure Connect(const AServer: TQ3Server; const ATransport: INetTransport);
+    /// <summary>
+    ///   The connection starts again with another server: ATransport reaches it (node 1), ALoopback says if that
+    ///   is a wire in memory
+    /// </summary>
+    procedure ConnectLink(const ALink: IQ3ServerLink; const ATransport: INetTransport; ALoopback: Boolean);
+    /// <summary>
+    ///   CL_Disconnect of a connected client: "disconnect", sent three times as a datagram may be lost
+    /// </summary>
+    procedure LeaveServer;
+    /// <summary>The server has said "disconnect"</summary>
+    property IsDropped: Boolean read GetIsDropped;
+    /// <summary>The texts the server sent out of band (why it refuses, "disconnect")</summary>
+    property Prints: TArray<AnsiString> read GetPrints;
+    /// <summary>The milliseconds since the last datagram of the server</summary>
+    property SilentMilliseconds: Integer read FSilent;
     /// <summary>The first half of the frame: the connection goes on, or a packet with a command goes to the server</summary>
     procedure SendFrame(AMilliseconds: Integer = 0);
     /// <summary>The second half of the frame: what the server sent is read</summary>
@@ -115,7 +134,7 @@ implementation
 uses
   DelphiDoom.Net.Q3.Factory, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.Client.Types,
   DelphiDoom.Q3Host.ClientMessageSink,
-  DelphiDoom.Net.Q3.ServerMessage.Intf, DelphiDoom.Quake3.Types;
+  DelphiDoom.Net.Q3.ServerMessage.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ServerLink.Local;
 
 { TQ3DummyClient }
 
@@ -124,17 +143,17 @@ constructor TQ3DummyClient.Create(const AServer: TQ3Server; const ATransport: IN
 begin
   inherited Create;
   FCommands := ACommands;
-  FServer := AServer;
+  FLink := TQ3LocalServerLink.Create(AServer);
   FCoder := ACoder;
   FArguments := AArguments;
   FState := TQ3ClientState.Create(AArguments);
   FStateIntf := FState;
-  CreateConnection(ATransport);
+  CreateConnection(ATransport, True);
   FLastSnapshot := -1;
   FPhase := TQ3DummyClientPhase.Waiting;
 end;
 
-procedure TQ3DummyClient.CreateConnection(const ATransport: INetTransport);
+procedure TQ3DummyClient.CreateConnection(const ATransport: INetTransport; ALoopback: Boolean);
 begin
   FSink := TQ3ClientMessageSink.Create(FState);
   FEntityCodec := TQ3NetFactory.CreateEntityStateCodec;
@@ -142,7 +161,7 @@ begin
   FParser := TQ3NetFactory.CreateServerMessageParser(FCoder, FEntityCodec, FPlayerCodec,
     FSink as IQ3ServerMessageSink);
   FWriter := TQ3ClientPacketWriter.Create(FState, FCoder);
-  FNetwork := TQ3ClientNetwork.Create(ATransport, 1, True, FState, FParser, FWriter, FArguments, FCoder);
+  FNetwork := TQ3ClientNetwork.Create(ATransport, 1, ALoopback, FState, FParser, FWriter, FArguments, FCoder);
 end;
 
 procedure TQ3DummyClient.FreeConnection;
@@ -166,13 +185,47 @@ begin
   FLastSnapshot := -1;
   FDeltaPitch := 0;
   FDeltaGamestate := 0;
+  FWaitingAnswer := 0;
+  FSilent := 0;
 end;
 
 procedure TQ3DummyClient.Connect(const AServer: TQ3Server; const ATransport: INetTransport);
 begin
-  FreeConnection;
-  FServer := AServer;
-  CreateConnection(ATransport);
+  ConnectLink(TQ3LocalServerLink.Create(AServer), ATransport, True);
+end;
+
+procedure TQ3DummyClient.ConnectLink(const ALink: IQ3ServerLink; const ATransport: INetTransport;
+  ALoopback: Boolean);
+begin
+  if not Assigned(ALink) then
+    raise EArgumentNilException.Create('ALink');
+  Disconnect;
+  FLink := ALink;
+  CreateConnection(ATransport, ALoopback);
+end;
+
+procedure TQ3DummyClient.LeaveServer;
+var
+  LTime: Integer;
+begin
+  if not Assigned(FNetwork) or (FNetwork.Connection <> TQ3ClientConnection.Connected) then
+    Exit;
+  FState.AddReliableCommand('disconnect');
+  for LTime := 1 to 3 do
+    FNetwork.SendPacket;
+end;
+
+function TQ3DummyClient.GetIsDropped: Boolean;
+begin
+  Result := Assigned(FNetwork) and (FPhase <> TQ3DummyClientPhase.Waiting) and
+    (FNetwork.Connection = TQ3ClientConnection.Disconnected);
+end;
+
+function TQ3DummyClient.GetPrints: TArray<AnsiString>;
+begin
+  Result := nil;
+  if Assigned(FNetwork) then
+    Result := FNetwork.Prints;
 end;
 
 destructor TQ3DummyClient.Destroy;
@@ -189,13 +242,13 @@ begin
     Result := FNetwork.ServerMessageSequence;
 end;
 
-procedure TQ3DummyClient.AddWalkCommand;
+procedure TQ3DummyClient.AddWalkCommand(AMilliseconds: Integer);
 var
   LCommand: TQ3HostUserCmd;
 begin
   LCommand := Default(TQ3HostUserCmd);
   // usercmd_t: serverTime, angles[3], buttons, weapon, forwardmove, rightmove, upmove
-  PInteger(@LCommand[0])^ := FServer.Time + 50;
+  PInteger(@LCommand[0])^ := FLink.CommandTime(AMilliseconds);
   // the yaw turns about 1.4 degrees a frame
   PInteger(@LCommand[8])^ := (FFrames * 256) and $FFFF;
   LCommand[21] := 100;
@@ -207,7 +260,7 @@ var
   LContext: TQ3CommandContext;
 begin
   LContext := Default(TQ3CommandContext);
-  LContext.ServerTime := FServer.Time + 50;
+  LContext.ServerTime := FLink.CommandTime(AMilliseconds);
   LContext.Milliseconds := AMilliseconds;
   LContext.Weapon := FState.UserCmdValue;
   LContext.Sensitivity := FState.Sensitivity;
@@ -240,12 +293,15 @@ procedure TQ3DummyClient.SendFrame(AMilliseconds: Integer);
 begin
   if not Assigned(FNetwork) then
     Exit;
+  Inc(FSilent, AMilliseconds);
   case FPhase of
     TQ3DummyClientPhase.Waiting:
-      if FServer.IsRunning then
+      if FLink.IsReady then
       begin
-        FNetwork.Connect(AnsiString(USERINFO), PROTOCOL, QPORT);
+        FNetwork.Connect(FLink.Userinfo, PROTOCOL, FLink.QPort);
         FPhase := TQ3DummyClientPhase.Connecting;
+        FWaitingAnswer := 0;
+        FSilent := 0;
       end;
     TQ3DummyClientPhase.Connecting:
       if FNetwork.Connection = TQ3ClientConnection.Connected then
@@ -253,6 +309,16 @@ begin
         // the first packet has a server id that is not the server's: the gamestate comes back
         FNetwork.SendPacket;
         FPhase := TQ3DummyClientPhase.Loading;
+      end
+      else
+      begin
+        // CL_CheckForResend: a datagram of the network may be lost
+        Inc(FWaitingAnswer, AMilliseconds);
+        if FWaitingAnswer >= RETRANSMIT_MILLISECONDS then
+        begin
+          FWaitingAnswer := 0;
+          FNetwork.Resend;
+        end;
       end;
     TQ3DummyClientPhase.Loading:
       // a gamestate that is longer than a datagram comes in pieces, one for each frame of the server
@@ -263,7 +329,7 @@ begin
         if Assigned(FCommands) then
           AddSourceCommand(AMilliseconds)
         else
-          AddWalkCommand;
+          AddWalkCommand(AMilliseconds);
         FNetwork.SendPacket;
       end;
   end;
@@ -273,7 +339,8 @@ procedure TQ3DummyClient.ReceiveFrame;
 begin
   if not Assigned(FNetwork) then
     Exit;
-  FNetwork.Poll;
+  if FNetwork.Poll > 0 then
+    FSilent := 0;
   if (FPhase = TQ3DummyClientPhase.Loading) and (FState.ConfigString(1) <> '') then
     FPhase := TQ3DummyClientPhase.Playing;
   if FPhase = TQ3DummyClientPhase.Playing then

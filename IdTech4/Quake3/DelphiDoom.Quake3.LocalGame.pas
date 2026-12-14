@@ -46,6 +46,10 @@ type
     HasMainMenu: Boolean;
     /// <summary>May be nil: the variables of the server are then not copied to the client</summary>
     Mirror: IQ3ServerCvarMirror;
+    /// <summary>May be nil: true while the game is on a server across the network</summary>
+    RemoteActive: TFunc<Boolean>;
+    /// <summary>Asks to leave the server across the network; given with RemoteActive</summary>
+    LeaveRemote: TProc;
   end;
 
   /// <summary>IQ3LocalGame over the two consoles of the process</summary>
@@ -63,6 +67,7 @@ type
     procedure ForwardToServer(const AName: AnsiString);
     procedure Disconnect;
     procedure StartMap(ASinglePlayer: Boolean);
+    function IsRemote: Boolean;
     procedure CarryVariables;
     procedure SetServerVariable(const AName, AValue: AnsiString);
     class function Quote(const AWord: AnsiString): AnsiString; static;
@@ -123,10 +128,23 @@ begin
   ACommands.AddCommand('disconnect', Disconnect);
 end;
 
+function TQ3LocalGame.IsRemote: Boolean;
+begin
+  Result := Assigned(FSettings.RemoteActive) and FSettings.RemoteActive();
+end;
+
 function TQ3LocalGame.Situation: TQ3Situation;
 var
   LRunning: Boolean;
 begin
+  // on a server across the network the client is in the game or on its way there
+  if IsRemote then
+  begin
+    FMapPending := False;
+    if FSettings.Phase() = TQ3DummyClientPhase.Playing then
+      Exit(TQ3Situation.Session);
+    Exit(TQ3Situation.Connecting);
+  end;
   LRunning := FSettings.ServerRunning();
   // the line ran: the server is up, or the level was not there
   if FMapPending and (LRunning or (FSettings.ServerBuffer.Pending = '')) then
@@ -193,6 +211,9 @@ begin
     FSettings.Print.Print('Can''t find map maps/' + LName + '.bsp'#10);
     Exit;
   end;
+  // SV_Map_f of a client of another server: it leaves it (the server of the process is new before "map" runs)
+  if IsRemote then
+    FSettings.LeaveRemote();
   LUi := FSettings.Ui();
   // cls.keyCatchers = 0: the menu goes
   if Assigned(LUi) and LUi.IsRunning then
@@ -249,7 +270,9 @@ end;
 // "Leave arena": it may run while cgame draws, so only the request is noted here
 procedure TQ3LocalGame.Disconnect;
 begin
-  if not FSettings.HasMainMenu then
+  if IsRemote then
+    FSettings.LeaveRemote()
+  else if not FSettings.HasMainMenu then
     FSettings.Quit()
   else if FSettings.ServerRunning() then
     FDisconnectRequested := True;

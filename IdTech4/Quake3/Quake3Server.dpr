@@ -1,8 +1,9 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Quake III Arena / OpenArena dedicated server, console program   }
-{  (no socket: the client of the process speaks to the server on a wire in     }
-{  memory; a window and the sound effects only with -cgame -glwindow)          }
+{  (the client of the process speaks to the server on a wire in memory; UDP    }
+{  only with -listen or "connect"; a window and the sound effects only with    }
+{  -cgame -glwindow)                                                           }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -25,7 +26,8 @@ uses
   DelphiDoom.Quake3.Clock.Adapter,
   DelphiDoom.Quake3.Application,
   DelphiDoom.Quake3.Screen.Intf,
-  DelphiDoom.Quake3.Screen.Gl;
+  DelphiDoom.Quake3.Screen.Gl,
+  DelphiDoom.Net.Datagram.WinsockUdp;
 
 var
   LArguments: TArray<string>;
@@ -55,7 +57,9 @@ begin
         Result := TQ3GlScreen.Create('DelphiDoom - Quake III', Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT, AEvents);
       end,
       // Ctrl+V in the console of the window
-      TWindowsClipboardText.Create, LSoundOutput);
+      TWindowsClipboardText.Create, LSoundOutput,
+      // the only place that can open a socket, and only "-listen" or "connect" ask for it
+      TWinsockUdp.Create);
   except
     on E: Exception do
     begin
