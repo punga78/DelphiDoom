@@ -38,8 +38,14 @@ Issue #254, fase 7 (ondata 14): il primo eseguibile di Quake III, il **server de
 - `TQ3DummyClient` non conosce il server remoto: tempo, userinfo e qport vengono da `IQ3ServerLink` (locale o remoto). Sul filo restano `Dummy` e qport 1234.
 - `connect` e `disconnect` sono solo richieste: le esegue `TQ3RemoteSession.Frame` (stadio dopo la console del client) e il cambio di partita passa da `DisconnectGame`. Con la finestra `disconnect` e' di `TQ3LocalGame` (`RemoteActive`, `LeaveRemote`).
 - `+connect` e `+localservers` della riga di comando non vanno nel buffer del server: la factory li passa al client.
-- **Tempo** (`IQ3ServerLink.AddRealTime`, `SetGameTime`): solo il link remoto ha `cl.serverTime` (`TQ3ClientServerTime`), scritto in `TQ3ClientState`; `cgame` e la guida lo usano solo se `HasServerTime`, quindi la partita del processo non cambia. L'ordine e' quello di `CL_Frame`: `AddRealTime` in `SendFrame` (ogni giro), comando col tempo del giro prima, `SetGameTime` dopo i messaggi. Prima del primo snapshot di gioco il tempo dei comandi e' 0, come nel C (il primo comando fa entrare il client).
+- **Tempo** (`IQ3ServerLink.AddRealTime`, `SetGameTime`): `cl.serverTime` (`TQ3ClientServerTime`), scritto in `TQ3ClientState`, c'e' per il link remoto e, con la finestra, per quello locale; `cgame` e la guida lo usano solo se `HasServerTime`, quindi la partita senza finestra non cambia. L'ordine e' quello di `CL_Frame`: `AddRealTime` in `SendFrame` (ogni giro), comando col tempo del giro prima, `SetGameTime` dopo i messaggi. Prima del primo snapshot di gioco il tempo dei comandi e' 0, come nel C (il primo comando fa entrare il client).
 - **Scrittura**: `Parts.Writer` (unico, `fs_homepath`) va a `qagame` (`TQ3ServerSettings.Writer`), `cgame`, `ui` e `q3config.cfg`. **Nei test che caricano una mappa vera si passa sempre `-fs_homepath` in una cartella del test**: `qagame` scrive `games.log`.
+
+## Ritmo del giro (com_maxfps)
+
+- `TQ3FramePacing` decide: con `Parts.Screen` il ciclo dura `1000 div com_maxfps` e il taglio e' quello di un client (`TQ3DedicatedLoop.ClientClamp`), senza resta `sv_fps`. Il solo segnale per "il client va piu' forte del server" e' `AMaxPackets` del `TQ3DummyClient` (dato con `-glwindow`): da' il link locale con `cl.serverTime` (senza, i comandi fra due frame del server avrebbero lo stesso `serverTime` e il server li butterebbe) e il limite `cl_maxpackets` ai server in rete. Il link locale si crea in due punti (`Create`, `Connect`): sempre con `CreateLocalLink`.
+- Chi aggiunge uno stadio del ciclo sa che con la finestra gira circa 85 volte al secondo, il server 20.
+- Le cvar `com_maxfps` e `cl_maxpackets` si registrano prima di `Config.ForgetChanges`, come le `s_*`.
 
 ## Come si prova
 
@@ -56,4 +62,4 @@ Uscita 0; 300 frame in circa 15,5 s di tempo reale (frame da 50 ms come `sv_fps 
 
 ## Resta da fare
 
-Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod (oggi `Unknown command`), `kick` per nome; effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete"), un ritmo del giro del client piu' alto di `sv_fps` (`com_maxfps`), `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.
+Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod (oggi `Unknown command`), `kick` per nome; effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete"), `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.

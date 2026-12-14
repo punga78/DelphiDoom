@@ -159,7 +159,7 @@ begin
   if not Assigned(FMachine) then
     Exit;
   FSettings.State.CurrentSnapshotNumber(LNumber, LServerTime);
-  // a server across the network: cl.serverTime, which runs between the snapshots
+  // cl.serverTime (a server across the network, or a client with a window) runs between the snapshots
   if FSettings.State.HasServerTime then
     LServerTime := FSettings.State.ServerTime;
   // stereo frame 0, not a demo
