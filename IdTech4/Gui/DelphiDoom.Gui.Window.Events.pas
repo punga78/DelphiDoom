@@ -74,6 +74,7 @@ var
 begin
   LContext := AWindow.Context;
   Result := '';
+  // stile-ok: S14 Assigned() non vale per il risultato di una funzione
   if (AWindow.GetCaptureChild <> nil) then
     // FIXME of the original: unkludge this whole mechanism
     Exit(AWindow.GetCaptureChild.RouteMouseCoords(AX, AY));
@@ -194,6 +195,7 @@ var
   function FocusedChildAnswers: Boolean;
   begin
     Result := False;
+    // stile-ok: S14 Assigned() non vale per il risultato di una funzione
     if (AWindow.GetFocusedChild <> nil) then
     begin
       LReturn := AWindow.GetFocusedChild.HandleEvent(AEvent, AUpdateVisuals);
@@ -224,6 +226,7 @@ begin
       AUpdateVisuals := True;
       if AEvent.Value = GUI_K_MOUSE1 then
       begin
+        // stile-ok: S14 Assigned() non vale per il risultato di una funzione
         if (AEvent.Value2 = 0) and (AWindow.GetCaptureChild <> nil) then
         begin
           AWindow.GetCaptureChild.LoseCapture;
@@ -273,6 +276,7 @@ begin
       end
       else if AEvent.Value = GUI_K_MOUSE2 then
       begin
+        // stile-ok: S14 Assigned() non vale per il risultato di una funzione
         if (AEvent.Value2 = 0) and (AWindow.GetCaptureChild <> nil) then
         begin
           AWindow.GetCaptureChild.LoseCapture;
@@ -329,6 +333,7 @@ begin
       end
       else if (AEvent.Value = GUI_K_TAB) and (AEvent.Value2 <> 0) then
       begin
+        // stile-ok: S14 Assigned() non vale per il risultato di una funzione
         if (AWindow.GetFocusedChild <> nil) then
         begin
           if FocusedChildAnswers then
@@ -340,12 +345,14 @@ begin
       end
       else if (AEvent.Value = GUI_K_ESCAPE) and (AEvent.Value2 <> 0) then
       begin
+        // stile-ok: S14 Assigned() non vale per il risultato di una funzione
         if (AWindow.GetFocusedChild <> nil) and FocusedChildAnswers then
           Exit(LReturn);
         AWindow.RunScript(seEsc);
       end
       else if AEvent.Value = GUI_K_ENTER then
       begin
+        // stile-ok: S14 Assigned() non vale per il risultato di una funzione
         if (AWindow.GetFocusedChild <> nil) and FocusedChildAnswers then
           Exit(LReturn);
         if (AWindow.Flags and WIN_WANTENTER) <> 0 then
@@ -358,6 +365,7 @@ begin
       end
       else
       begin
+        // stile-ok: S14 Assigned() non vale per il risultato di una funzione
         if (AWindow.GetFocusedChild <> nil) and FocusedChildAnswers then
           Exit(LReturn);
       end;
@@ -374,6 +382,7 @@ begin
     end
     else if AEvent.EventType = GUI_SE_CHAR then
     begin
+      // stile-ok: S14 Assigned() non vale per il risultato di una funzione
       if (AWindow.GetFocusedChild <> nil) and FocusedChildAnswers then
         Exit(LReturn);
     end;

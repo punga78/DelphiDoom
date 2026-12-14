@@ -118,6 +118,7 @@ begin
     LDigits := '-' + LDigits;
   Result := LDigits;
 end;
+
 class function TGuiWindowPainter.SkipShaders(const AContext: TGuiContext): Integer;
 begin
   if Assigned(AContext.Cvars) then

@@ -49,8 +49,7 @@ resourcestring
   SNodeChild = 'node %d: child %d is not a node (1..%d) nor an area (0..%d)';
 
 class procedure TProcFileValidator.CheckSurface(const AModelName: string; const ASurfaceIndex: Integer;
-  const ASurface: TProcSurface;
-  const AProblems: TList<string>);
+  const ASurface: TProcSurface; const AProblems: TList<string>);
 var
   LIndex: Integer;
 begin

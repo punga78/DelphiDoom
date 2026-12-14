@@ -448,6 +448,7 @@ begin
         LStats[LIndex].Combat := 0;
     end;
   end;
+  // stile-ok: S14 Assigned() non vale per il risultato di una funzione
   if (FNumStats > 1) and (GetBackground <> nil) then
   begin
     if Assigned(Context.FileLister) then
