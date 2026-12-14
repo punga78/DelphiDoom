@@ -229,7 +229,9 @@ begin
   Assert.AreEqual(CONTENTS_BODY, LThing.GetPhysics.GetContents);
   Assert.IsTrue(LThing.GetPhysics.GetClipModel.IsLinked);
   Assert.IsTrue((LThing.ThinkFlags and D3_TH_THINK) <> 0);
-  Assert.AreEqual(Double(40) + CM_CLIP_EPSILON, Double(LThing.GetPhysics.GetOrigin.Z), 0.001);
+  // idAI::Spawn lifts the body by CM_CLIP_EPSILON and gives it the monster physics, which falls as in the original:
+  // in the three frames of the setup the speed grows by 1066 * 0.016 and the body goes down 0.273 and 0.546
+  Assert.AreEqual(Double(40) + CM_CLIP_EPSILON - 0.8187, Double(LThing.GetPhysics.GetOrigin.Z), 0.001);
   Assert.AreEqual(CONTENTS_BODY or CONTENTS_SOLID, AI('ai4').GetPhysics.GetContents);
 end;
 
@@ -244,8 +246,11 @@ begin
     Assert.IsTrue(LThing.IsHidden, string(LName));
     Assert.IsFalse(LThing.TakeDamage, string(LName));
     Assert.AreEqual(0, LThing.GetPhysics.GetContents, string(LName));
-    Assert.IsFalse(LThing.GetPhysics.GetClipModel.IsLinked, string(LName));
   end;
+  Assert.IsFalse(AI('ai2').GetPhysics.GetClipModel.IsLinked, 'ai2');
+  // idAI::Think runs the physics of a cinematic AI also when it is hidden, and idPhysics_Monster::Evaluate links
+  // the clip model again: with no contents nothing can touch it
+  Assert.IsTrue(AI('ai3').GetPhysics.GetClipModel.IsLinked, 'ai3');
 end;
 
 procedure TTestD3GameAI.DovrebbeTornareSolidaConShow;
