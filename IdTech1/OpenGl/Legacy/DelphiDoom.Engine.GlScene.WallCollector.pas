@@ -707,29 +707,29 @@ begin
       begin
         if ASeg.backsector.ceilingheight <= ASeg.frontsector.floorheight then
           goto bottomtexture;
-        LFloorHeight := gl_i_max(ASeg.frontsector.floorheight, ASeg.backsector.floorheight) + ASeg.sidedef.rowoffset;
+        LFloorHeight := TGlMathRoutines.gl_i_max(ASeg.frontsector.floorheight, ASeg.backsector.floorheight) + ASeg.sidedef.rowoffset;
         LCeilingHeight := LFloorHeight + (LTexture.realtexheight * FRACUNIT);
       end
       else
       begin
         if ASeg.backsector.ceilingheight <= ASeg.frontsector.floorheight then
           goto bottomtexture;
-        LCeilingHeight := gl_i_min(ASeg.frontsector.ceilingheight, ASeg.backsector.ceilingheight) + ASeg.sidedef.rowoffset;
+        LCeilingHeight := TGlMathRoutines.gl_i_min(ASeg.frontsector.ceilingheight, ASeg.backsector.ceilingheight) + ASeg.sidedef.rowoffset;
         LFloorHeight := LCeilingHeight - (LTexture.realtexheight * FRACUNIT);
       end;
 
       LMip := LTexture.realtexheight * LTexture.inv_buffer_height;
       if ASeg.sidedef.bottomtexture <> 0 then
-        LFloorMax := gl_i_max(ASeg.frontsector.floorheight, ASeg.backsector.floorheight)
+        LFloorMax := TGlMathRoutines.gl_i_max(ASeg.frontsector.floorheight, ASeg.backsector.floorheight)
       else
         LFloorMax := LFloorHeight;
       if ASeg.sidedef.toptexture <> 0 then
-        LCeilingMin := gl_i_min(ASeg.frontsector.ceilingheight, ASeg.backsector.ceilingheight)
+        LCeilingMin := TGlMathRoutines.gl_i_min(ASeg.frontsector.ceilingheight, ASeg.backsector.ceilingheight)
       else
         LCeilingMin := LCeilingHeight;
       LLineLength := abs(LCeilingHeight - LFloorHeight);
-      LWall.ytop := gl_i_min(LCeilingMin, LCeilingHeight) / MAP_SCALE;
-      LWall.ybottom := gl_i_max(LFloorMax, LFloorHeight) / MAP_SCALE;
+      LWall.ytop := TGlMathRoutines.gl_i_min(LCeilingMin, LCeilingHeight) / MAP_SCALE;
+      LWall.ybottom := TGlMathRoutines.gl_i_max(LFloorMax, LFloorHeight) / MAP_SCALE;
       LWall.flag := GLDWF_M2S;
       LWall.ul := OffsetUMiddle(LTexture, ASeg);
       LWall.ur := LWall.ul + (ASeg.length * LTexture.inv_buffer_width);

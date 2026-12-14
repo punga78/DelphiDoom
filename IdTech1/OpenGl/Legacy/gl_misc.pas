@@ -24,31 +24,31 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_misc;
 
+{$I Doom32.inc}
+
 interface
-
-//==============================================================================
-//
-// gl_i_min
-//
-//==============================================================================
-function gl_i_min(const a, b: integer): integer;
-
-//==============================================================================
-//
-// gl_i_max
-//
-//==============================================================================
-function gl_i_max(const a, b: integer): integer;
 
 //==============================================================================
 //
 // gl_f_max
 //
 //==============================================================================
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlMathRoutines = class sealed
+  public
+    /// <summary>Smaller of two integers</summary>
+    class function gl_i_min(const AA, AB: integer): integer; static;
+    /// <summary>Larger of two integers</summary>
+    class function gl_i_max(const AA, AB: integer): integer; static;
+  end;
+
 
 implementation
 
@@ -57,12 +57,12 @@ implementation
 // gl_i_min
 //
 //==============================================================================
-function gl_i_min(const a, b: integer): integer;
+class function TGlMathRoutines.gl_i_min(const AA, AB: integer): integer;
 begin
-  if a > b then
-    result := b
+  if AA > AB then
+    result := AB
   else
-    result := a;
+    result := AA;
 end;
 
 //==============================================================================
@@ -70,12 +70,12 @@ end;
 // gl_i_max
 //
 //==============================================================================
-function gl_i_max(const a, b: integer): integer;
+class function TGlMathRoutines.gl_i_max(const AA, AB: integer): integer;
 begin
-  if a > b then
-    result := a
+  if AA > AB then
+    result := AA
   else
-    result := b;
+    result := AB;
 end;
 
 end.

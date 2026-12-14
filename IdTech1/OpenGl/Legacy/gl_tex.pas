@@ -772,8 +772,8 @@ begin
   end
   else
   begin
-    gltexture_width := gl_i_min(gltexture_realtexwidth, gltexture_tex_width);
-    gltexture_height := gl_i_min(gltexture_realtexheight, gltexture_tex_height);
+    gltexture_width := TGlMathRoutines.gl_i_min(gltexture_realtexwidth, gltexture_tex_width);
+    gltexture_height := TGlMathRoutines.gl_i_min(gltexture_realtexheight, gltexture_tex_height);
     gltexture_buffer_width := gltexture_tex_width;
     gltexture_buffer_height := gltexture_tex_height;
   end;
@@ -900,8 +900,8 @@ begin
     end
     else
     begin
-      result.width := gl_i_min(result.realtexwidth, result.tex_width);
-      result.height := gl_i_min(result.realtexheight, result.tex_height);
+      result.width := TGlMathRoutines.gl_i_min(result.realtexwidth, result.tex_width);
+      result.height := TGlMathRoutines.gl_i_min(result.realtexheight, result.tex_height);
       result.buffer_width := result.tex_width;
       result.buffer_height := result.tex_height;
     end;
@@ -1062,8 +1062,8 @@ begin
     result.topoffset := patch.topoffset;
     result.tex_width := gld_GetTexDimension(result.realtexwidth);
     result.tex_height := gld_GetTexDimension(result.realtexheight);
-    result.width := gl_i_min(result.realtexwidth, result.tex_width);
-    result.height := gl_i_min(result.realtexheight, result.tex_height);
+    result.width := TGlMathRoutines.gl_i_min(result.realtexwidth, result.tex_width);
+    result.height := TGlMathRoutines.gl_i_min(result.realtexheight, result.tex_height);
     result.buffer_width := result.tex_width;
     result.buffer_height := result.tex_height;
     if result.buffer_width <> 0 then
@@ -1227,8 +1227,8 @@ begin
     end
     else
     begin
-      result.width := gl_i_min(result.realtexwidth, result.tex_width);
-      result.height := gl_i_min(result.realtexheight, result.tex_height);
+      result.width := TGlMathRoutines.gl_i_min(result.realtexwidth, result.tex_width);
+      result.height := TGlMathRoutines.gl_i_min(result.realtexheight, result.tex_height);
       result.buffer_width := result.tex_width;
       result.buffer_height := result.tex_height;
     end;
