@@ -258,3 +258,7 @@ Provati uno per uno in `Doom32` (aggiunti alle `uses` del `.dpr` e poi tolti): `
 Dove le firme delle routine solo-implementazione usano tipi che non sono nelle `uses` di interfaccia (`p_bridge`, `p_scroll`, `w_sprite`, `p_easyslope`) c'e' una seconda classe `T*Local` nell'implementazione.
 
 **Verifica** (Win32 Release, nessun programma eseguito): `Prova-Costo` su `Doom32` e `Heretic32` fra la base `b6f5943ca` e il ramo dopo lo stile: tre dimensioni diverse in `Doom32` e due in `Heretic32`, che sono dati spostati dopo una routine (`w_sprite`, `r_camera`) e `TActorDefFlagReader.TryAdd` +4 (gia' vista nella sonda del par. 4.2); ordine di inizializzazione invariato; nessun avviso nuovo.
+
+## Misura del 2026-12-14: A8 e le luci morbide di A9 annullati
+
+Con `-timedemo` su Doom (coppie, eseguibile di `8b2076c32` contro `master`): con tutte le conversioni +7,8% a 32 bit e +9,2% a 8 bit; annullati `4f0d16d5e` (`ASM_CalcFactor` in `r_softlights`) e `048f107cc` (`m_fixed` in Pascal) si torna a **+0,0%** in entrambi. La conversione a classi non ha costo misurabile; `r_mmx` e `p_local` in Pascal restano. **A8 e la parte di A9 sulle luci morbide restano aperte**: il Pascal attuale e' troppo lento. Heretic, Hexen e Strife non sono misurati: l'eseguibile di riferimento non completa la demo.
