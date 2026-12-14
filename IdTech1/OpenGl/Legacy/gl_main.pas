@@ -97,31 +97,10 @@ procedure I_FinishUpdate;
 
 //==============================================================================
 //
-// I_StartUpdate
-//
-//==============================================================================
-procedure I_StartUpdate;
-
-//==============================================================================
-//
 // I_ReadScreen32
 //
 //==============================================================================
 procedure I_ReadScreen32(ADest: pointer);
-
-//==============================================================================
-//
-// I_ReverseScreen
-//
-//==============================================================================
-procedure I_ReverseScreen(const APixels: PLongWordArray);
-
-//==============================================================================
-//
-// I_RestoreWindowPos
-//
-//==============================================================================
-procedure I_RestoreWindowPos;
 
 var
   fixstallhack: boolean = true;
@@ -250,24 +229,9 @@ begin
   TGlMainRoutines.I_FinishUpdate;
 end;
 
-procedure I_StartUpdate;
-begin
-  TGlMainRoutines.I_StartUpdate;
-end;
-
 procedure I_ReadScreen32(ADest: pointer);
 begin
   TGlMainRoutines.I_ReadScreen32(ADest);
-end;
-
-procedure I_ReverseScreen(const APixels: PLongWordArray);
-begin
-  TGlMainRoutines.I_ReverseScreen(APixels);
-end;
-
-procedure I_RestoreWindowPos;
-begin
-  TGlMainRoutines.I_RestoreWindowPos;
 end;
 
 procedure DoomMain;
