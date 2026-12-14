@@ -183,6 +183,7 @@ type
     class function AddressText(const AAddress: TQ3NetAddress): AnsiString; static;
     function GetClientPhase(AClient: Integer): TQ3ServerClientPhase;
     function GetClientIsBot(AClient: Integer): Boolean;
+    function GetClientIsLocal(AClient: Integer): Boolean;
   public
     /// <summary>SV_Init: the variables of the server are made on the console of the settings; no level runs yet</summary>
     constructor Create(const ASettings: TQ3ServerSettings);
@@ -257,6 +258,8 @@ type
     property ClientPhase[AClient: Integer]: TQ3ServerClientPhase read GetClientPhase;
     /// <summary>True for the slot of a bot</summary>
     property ClientIsBot[AClient: Integer]: Boolean read GetClientIsBot;
+    /// <summary>True for a client that came over the loopback (NA_LOOPBACK): the player of the process</summary>
+    property ClientIsLocal[AClient: Integer]: Boolean read GetClientIsLocal;
   end;
 
 implementation
@@ -468,6 +471,11 @@ end;
 function TQ3Server.GetClientIsBot(AClient: Integer): Boolean;
 begin
   Result := FClients[AClient].IsBot;
+end;
+
+function TQ3Server.GetClientIsLocal(AClient: Integer): Boolean;
+begin
+  Result := FClients[AClient].Address.AddressType = Ord(natLoopback);
 end;
 
 function TQ3Server.FindClient(const AAddress: TQ3NetAddress; AQPort: Integer): Integer;

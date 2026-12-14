@@ -26,17 +26,30 @@ type
     /// <summary>A level is being loaded or joined: the connection screen (CA_CHALLENGING to CA_PRIMED)</summary>
     Connecting);
 
+  /// <summary>The variables of the server that the menus of the client read</summary>
+  IQ3ServerCvarMirror = interface
+    ['{9B0D6C27-4A8E-4F33-B1C5-7E2A90D4186F}']
+    /// <summary>Copies what has changed on the server into the console of the client</summary>
+    procedure Update;
+  end;
+
   /// <summary>
   ///   The server of the process as the console of the client and the menus see it: "map" starts it, "disconnect"
   ///   ends the game and goes back to the main menu
   /// </summary>
+  // stile-ok: S05 il contratto IQ3ServerCvarMirror, di una sola procedura, serve solo al gioco locale
   IQ3LocalGame = interface
     ['{4C1E9A75-83D2-4B16-9F0A-E6B52D7C3148}']
     /// <summary>Where the client is now</summary>
     function Situation: TQ3Situation;
-    /// <summary>Adds "map", "spmap", "addbot" and "disconnect" to the console of the client</summary>
+    /// <summary>
+    ///   Adds "map", "spmap", "addbot", "map_restart", "clientkick" and "disconnect" to the console of the client
+    /// </summary>
     procedure Register(const ACommands: IQ3CommandRegistry);
-    /// <summary>A stage of the main loop: the "disconnect" that was asked for is done here, outside any module</summary>
+    /// <summary>
+    ///   A stage of the main loop: the "disconnect" that was asked for is done here, outside any module, and the
+    ///   variables of the server go to the client
+    /// </summary>
     procedure Frame;
   end;
 

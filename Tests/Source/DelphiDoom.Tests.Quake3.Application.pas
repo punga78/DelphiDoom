@@ -43,6 +43,8 @@ type
     [Test]
     procedure StatusSenzaMappaDovrebbeDirloEDarZero;
     [Test]
+    procedure ClientKickSenzaMappaDovrebbeDirlo;
+    [Test]
     procedure UnaMappaCheNonCEDovrebbeDareIlCodiceDiFallimento;
     [Test]
     procedure IComandiSetDovrebberoEssereEseguitiPrimaDelServer;
@@ -151,6 +153,12 @@ end;
 procedure TTestQ3Application.StatusSenzaMappaDovrebbeDirloEDarZero;
 begin
   Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '+status', '-frames', '2']));
+  Assert.IsTrue(Text.Contains('Server is not running.'), Text);
+end;
+
+procedure TTestQ3Application.ClientKickSenzaMappaDovrebbeDirlo;
+begin
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '+clientkick', '1', '-frames', '2']));
   Assert.IsTrue(Text.Contains('Server is not running.'), Text);
 end;
 

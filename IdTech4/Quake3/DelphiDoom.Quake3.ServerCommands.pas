@@ -10,6 +10,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Quake3.ServerCommands;
+{$I DelphiDoom.Quake3.inc}
 
 interface
 
@@ -18,8 +19,8 @@ uses
 
 type
   /// <summary>
-  ///   The commands a dedicated server needs: map, map_restart, status and quit. "addbot" and the other commands
-  ///   of the game are not here: they reach qagame as GAME_CONSOLE_COMMAND when nobody else takes the line.
+  ///   The commands a dedicated server needs: map, map_restart, clientkick, status and quit. "addbot" and the other
+  ///   commands of the game are not here: they reach qagame as GAME_CONSOLE_COMMAND when nobody else takes the line.
   ///   The commands are methods because the registry takes a procedure of object
   /// </summary>
   TQ3ServerCommands = class
@@ -41,12 +42,15 @@ type
     procedure Map;
     /// <summary>SV_MapRestart_f: with the delay in seconds that is the first argument (default 5)</summary>
     procedure MapRestart;
+    /// <summary>SV_KickNum_f: the client of the slot goes; the one of the process cannot be kicked</summary>
+    procedure ClientKick;
     /// <summary>SV_Status_f: the level and how many players and bots are in</summary>
     procedure Status;
     /// <summary>How many players and how many bots are connected (zombies and free slots are not counted)</summary>
     procedure CountClients(out APlayers, ABots: Integer);
     /// <summary>Com_Quit_f</summary>
     procedure Quit;
+    /// <summary>True once "quit" has run</summary>
     property QuitRequested: Boolean read FQuitRequested;
     /// <summary>True when a "map" command named a level that is not in the game files</summary>
     property MapFailed: Boolean read FMapFailed;
@@ -60,6 +64,13 @@ uses
 const
   // MAX_CLIENTS of the server
   MAX_CLIENTS = 64;
+  SServerNotRunning: AnsiString = 'Server is not running.'#10;
+  SKickUsage: AnsiString = 'Usage: kicknum <client number>'#10;
+  SBadSlotNumber: AnsiString = 'Bad slot number: ';
+  SBadClientSlot: AnsiString = 'Bad client slot: ';
+  SClientNotActive: AnsiString = 'Client %d is not active'#10;
+  SCannotKickHost: AnsiString = 'Cannot kick host player'#10;
+  SWasKicked: AnsiString = 'was kicked';
 
 { TQ3ServerCommands }
 
@@ -75,6 +86,7 @@ begin
   FOnQuit := AOnQuit;
   FRegistry.AddCommand('map', Map);
   FRegistry.AddCommand('map_restart', MapRestart);
+  FRegistry.AddCommand('clientkick', ClientKick);
   FRegistry.AddCommand('status', Status);
   FRegistry.AddCommand('quit', Quit);
 end;
@@ -83,6 +95,7 @@ destructor TQ3ServerCommands.Destroy;
 begin
   FRegistry.RemoveCommand('map');
   FRegistry.RemoveCommand('map_restart');
+  FRegistry.RemoveCommand('clientkick');
   FRegistry.RemoveCommand('status');
   FRegistry.RemoveCommand('quit');
   inherited Destroy;
@@ -109,6 +122,49 @@ begin
   FServer.MapRestart(LDelay);
 end;
 
+// SV_KickNum_f with the checks of SV_GetPlayerByNum
+procedure TQ3ServerCommands.ClientKick;
+var
+  LText: AnsiString;
+  LSlot, LIndex: Integer;
+begin
+  if not FServer.IsRunning then
+  begin
+    FPrint.Print(SServerNotRunning);
+    Exit;
+  end;
+  if FArguments.Count <> 2 then
+  begin
+    FPrint.Print(SKickUsage);
+    Exit;
+  end;
+  LText := FArguments.Argv(1);
+  for LIndex := 1 to Length(LText) do
+    if not (LText[LIndex] in ['0'..'9']) then
+    begin
+      FPrint.Print(SBadSlotNumber + LText + #10);
+      Exit;
+    end;
+  LSlot := StrToIntDef(string(LText), -1);
+  if (LSlot < 0) or (LSlot >= Min(MAX_CLIENTS, FCVars.VariableIntegerValue('sv_maxclients'))) then
+  begin
+    FPrint.Print(SBadClientSlot + LText + #10);
+    Exit;
+  end;
+  if FServer.ClientPhase[LSlot] = TQ3ServerClientPhase.Free then
+  begin
+    FPrint.Print(AnsiString(Format(string(SClientNotActive), [LSlot])));
+    Exit;
+  end;
+  // NA_LOOPBACK: the player of the process
+  if FServer.ClientIsLocal[LSlot] then
+  begin
+    FPrint.Print(SCannotKickHost);
+    Exit;
+  end;
+  FServer.DropClient(LSlot, SWasKicked);
+end;
+
 procedure TQ3ServerCommands.CountClients(out APlayers, ABots: Integer);
 var
   LSlot: Integer;
@@ -131,7 +187,7 @@ var
 begin
   if not FServer.IsRunning then
   begin
-    FPrint.Print('Server is not running.'#10);
+    FPrint.Print(SServerNotRunning);
     Exit;
   end;
   CountClients(LPlayers, LBots);

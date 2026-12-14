@@ -107,7 +107,7 @@ uses
   DelphiDoom.Quake3.Sound.Clock, DelphiDoom.Quake3.Sound.PakFiles, DelphiDoom.Quake3.Sound.Client,
   DelphiDoom.Q3Host.ClientUi, DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Q3Host.UiLanServers,
   DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Quake3.Menu.Input, DelphiDoom.Quake3.Menu.Connection,
-  DelphiDoom.Quake3.LocalGame;
+  DelphiDoom.Quake3.LocalGame, DelphiDoom.Quake3.LocalGame.CvarMirror;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
@@ -347,6 +347,9 @@ begin
     end;
   LSettings.Quit := QuitOf(AServer);
   LSettings.HasMainMenu := AServer.Parts.Files.ReadFile('vm/ui.qvm', LUi);
+  // the C has one console: the menus of the game read sv_running, bot_enable and g_gametype of the server
+  LSettings.Mirror := TQ3ServerCvarMirror.Create(AServer.Parts.ClientConsole.CVars, AServer.Parts.Console.CVars,
+    ServerRunningOf(AServer));
   AServer.Parts.LocalGame := TQ3LocalGame.Create(LSettings);
 end;
 

@@ -35,7 +35,7 @@ uses
   DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory, DelphiDoom.Quake3.DedicatedServer,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Tests.Quake3.ScreenFake,
   DelphiDoom.Tests.Q3Render.GlApiFake, DelphiDoom.Tests.Q3Render.GlContextFake, DelphiDoom.Tests.Shared.Files,
-  DelphiDoom.Tests.Shared.Skip;
+  DelphiDoom.Tests.Shared.Skip, DelphiDoom.Q3Host.ServerSnapshots;
 
 function OpenArenaFolder: string;
 begin
@@ -101,6 +101,9 @@ begin
     PressEsc;
     Assert.IsTrue(LServer.Parts.ClientUi.IsActive, 'Esc apre il menu');
     Assert.AreEqual<Integer>(1, LServer.Parts.ClientConsole.CVars.VariableIntegerValue('cl_paused'));
+    // ADD BOTS, REMOVE BOTS and RESTART ARENA are not grey
+    Assert.AreEqual<Integer>(1, LServer.Parts.ClientConsole.CVars.VariableIntegerValue('sv_running'));
+    Assert.AreEqual<Integer>(1, LServer.Parts.ClientConsole.CVars.VariableIntegerValue('bot_enable'));
     // a frame of the menu over the paused game
     LServer.Parts.Loop.RunFrame;
     PressEsc;
@@ -143,6 +146,25 @@ var
     Assert.IsTrue(LServer.Parts.Dummy.Phase = TQ3DummyClientPhase.Playing, 'il client non e'' in partita');
   end;
 
+  function Bots: Integer;
+  var
+    LSlot: Integer;
+  begin
+    Result := 0;
+    for LSlot := 0 to 7 do
+      if (LServer.Parts.Server.ClientPhase[LSlot] >= TQ3ServerClientPhase.Connected) and
+        LServer.Parts.Server.ClientIsBot[LSlot] then
+        Inc(Result);
+  end;
+
+  // what the menu of the game runs: the lines go from the console of the client to the server
+  procedure RunFromMenu(const ALine: AnsiString);
+  begin
+    LServer.Parts.ClientConsole.Commands.ExecuteString(ALine);
+    LServer.Parts.Loop.RunFrame;
+    LServer.Parts.Loop.RunFrame;
+  end;
+
   procedure CheckMainMenu;
   begin
     LServer.Parts.Loop.RunFrame;
@@ -174,8 +196,13 @@ begin
     CheckMainMenu;
     Assert.IsTrue(LServer.Parts.Dummy.Phase = TQ3DummyClientPhase.Waiting);
     Assert.IsFalse(LServer.Parts.ClientGame.IsRunning);
-    // a second game after the first
+    // a second game after the first, with a new botlib
     PlayMap;
+    RunFromMenu('addbot Sarge 3');
+    Assert.AreEqual(1, Bots, 'il bot non c''e''');
+    RunFromMenu('map_restart 0');
+    Assert.AreEqual(1, Bots, 'il bot non c''e'' dopo il riavvio');
+    Assert.IsTrue(LServer.Parts.Dummy.Phase = TQ3DummyClientPhase.Playing);
     Assert.IsFalse(LServer.Parts.Loop.IsQuitRequested);
   finally
     LServer.Free;

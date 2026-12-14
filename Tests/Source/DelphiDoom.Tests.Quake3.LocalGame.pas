@@ -18,8 +18,20 @@ uses
   DelphiDoom.Quake3.LocalGame, DelphiDoom.Tests.Quake3.ClientUiFake;
 
 type
+  /// <summary>Records that it was asked to copy the variables</summary>
+  TQ3FakeCvarMirror = class(TInterfacedObject, IQ3ServerCvarMirror)
+  strict private
+    FCalls: TStrings;
+  public
+    /// <summary>The lines are not owned</summary>
+    constructor Create(const ACalls: TStrings);
+    /// <inheritdoc/>
+    procedure Update;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
+  // stile-ok: S05 il finto TQ3FakeCvarMirror serve solo a questa fixture
   TTestQ3LocalGame = class
   strict private
     FClient: TQ3Console;
@@ -31,6 +43,7 @@ type
     FRunning: Boolean;
     FLevelExists: Boolean;
     FPhase: TQ3DummyClientPhase;
+    FMirror: IQ3ServerCvarMirror;
     procedure CreateGame(AHasMainMenu: Boolean);
     function Calls: string;
     function ServerLines: string;
@@ -61,12 +74,31 @@ type
     procedure DisconnectDovrebbeChiudereLaPartitaSoloAlloStadio;
     [Test]
     procedure SenzaMenuPrincipaleDisconnectDovrebbeUscire;
+    [Test]
+    procedure MapRestartEClientKickDovrebberoPassareAlServer;
+    [Test]
+    procedure SenzaServerMapRestartEClientKickDovrebberoDirlo;
+    [Test]
+    procedure IlFrameDovrebbeAggiornareLeVariabiliDopoLaDisconnessione;
   end;
 
 implementation
 
 uses
   DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Tests.Quake3.CommandForwarder;
+
+{ TQ3FakeCvarMirror }
+
+constructor TQ3FakeCvarMirror.Create(const ACalls: TStrings);
+begin
+  inherited Create;
+  FCalls := ACalls;
+end;
+
+procedure TQ3FakeCvarMirror.Update;
+begin
+  FCalls.Add('mirror');
+end;
 
 { TTestQ3LocalGame }
 
@@ -88,6 +120,7 @@ end;
 procedure TTestQ3LocalGame.TearDown;
 begin
   FGame := nil;
+  FMirror := nil;
   FUiKeeper := nil;
   FServer.Free;
   FClient.Free;
@@ -140,6 +173,7 @@ begin
       FCalls.Add('quit');
     end;
   LSettings.HasMainMenu := AHasMainMenu;
+  LSettings.Mirror := FMirror;
   FGame := TQ3LocalGame.Create(LSettings);
   FGame.Register(FClient.Commands);
 end;
@@ -248,6 +282,34 @@ begin
   CreateGame(False);
   FClient.Commands.ExecuteString('disconnect');
   Assert.AreEqual('quit', Calls);
+end;
+
+procedure TTestQ3LocalGame.MapRestartEClientKickDovrebberoPassareAlServer;
+begin
+  CreateGame(True);
+  FRunning := True;
+  FClient.Commands.ExecuteString('map_restart 0');
+  FClient.Commands.ExecuteString('clientkick 2');
+  Assert.AreEqual('map_restart 0'#10'clientkick 2'#10, ServerLines);
+end;
+
+procedure TTestQ3LocalGame.SenzaServerMapRestartEClientKickDovrebberoDirlo;
+begin
+  CreateGame(True);
+  FClient.Commands.ExecuteString('map_restart 0');
+  FClient.Commands.ExecuteString('clientkick 2');
+  Assert.AreEqual('', ServerLines);
+  Assert.IsTrue(Calls.Contains('Server is not running.'), Calls);
+end;
+
+procedure TTestQ3LocalGame.IlFrameDovrebbeAggiornareLeVariabiliDopoLaDisconnessione;
+begin
+  FMirror := TQ3FakeCvarMirror.Create(FCalls);
+  CreateGame(True);
+  FRunning := True;
+  FClient.Commands.ExecuteString('disconnect');
+  FGame.Frame;
+  Assert.AreEqual('shutdown,mirror', Calls);
 end;
 
 initialization

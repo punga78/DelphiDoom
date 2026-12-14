@@ -447,7 +447,7 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - entrare in **Setup** e nei sottomenu (a schermo intero la scena non si vede), tornare indietro con Esc; in Controls cambiare un tasto e verificare che il nuovo bind valga; nel campo del nome del giocatore scrivere e cancellare con Backspace;
   - il tasto sotto Esc apre la console anche col menu aperto, Esc chiude prima la console;
   - **uscite**: la voce di uscita del menu (con la conferma e la schermata dei crediti, un tasto) chiude il programma con codice 0; la voce che lascia l'arena **non** esce (vedi 'Menu principale');
-  - attese e non difetti: **Add bots**, **Remove bots** e **Restart arena** grigie (la console del client non ha le variabili del server);
+  - **Add bots** (non grigia; grigia solo in Single Player): sceglierne uno e **Accept**: il bot entra; **Remove bots**: la lista lo mostra, toglierlo: esce e il terminale lo dice (`was kicked`); **Restart arena** (con conferma): la partita ricomincia (punteggi a zero, bot presenti), si continua a giocare e la vista non resta storta; tutto questo anche dopo "Leave arena" e una seconda mappa;
   - **annotare**: voci che non fanno nulla, `Fatal:` (in particolare `system trap`), testo storto, menu lento (si ridisegna a 20 Hz).
 - [ ] **Menu principale** (`bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <cartella> -cgame -glwindow`, **senza `+map`** e senza `-frames`; **mai visto**):
   - la finestra mostra il menu principale di OpenArena (sfondo, voci, cursore che segue il mouse, suoni del menu), non un'immagine nera; Esc non esce, nemmeno premuto due volte di fila o tenuto;
@@ -456,7 +456,8 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - dal menu avviare **una seconda mappa**, diversa: si gioca come la prima (texture giuste, bot, sparo, chat);
   - nella console della finestra al menu principale `/map oa_dm1` fa lo stesso; `/map manca` scrive `Can't find map` e il menu torna;
   - la voce di uscita del menu principale chiude con codice 0;
-  - **annotare**: ogni voce che ferma il programma (`Fatal:`, in particolare `system trap`: Demos, Cinematics, Mods, lista dei server), limiti di frag/tempo scelti nel menu che non valgono, bot mancanti.
+  - **Demos**, **Cinematics**, **Mods** e la lista dei server (**Multiplayer**: aggiornare, scegliere "Specify", connettere) non sono serviti: non fanno nulla di quello che promettono, la console scrive `Unknown command "..."` (o nulla) e si torna o si resta nel menu principale; il programma **non** si ferma;
+  - **annotare**: ogni voce che ferma il programma (`Fatal:`, in particolare `system trap`), limiti di frag/tempo scelti nel menu che non valgono, bot mancanti, porte o piattaforme invisibili nella seconda mappa.
 - [ ] **Testo stampato nella finestra** (stessa esecuzione):
   - a console aperta, sopra la riga `]` si vedono le ultime righe stampate (fino a 13), le piu' recenti in basso: quelle dell'avvio, i comandi scritti (`]/kill`), le risposte; le righe lunghe vanno a capo tra le parole entro la larghezza dello schermo; i nomi colorati hanno il loro colore e non si leggono `^1`, `^7`;
   - a console chiusa i messaggi (morti, `X entered the game`, chat) compaiono in alto a sinistra, al massimo 3 o 4 righe, e spariscono dopo circa **3 secondi**; `/set con_notifytime 8` li tiene 8 secondi, `/set con_notifytime 0` li toglie;

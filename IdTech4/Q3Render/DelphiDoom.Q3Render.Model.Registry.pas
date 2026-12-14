@@ -11,6 +11,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Model.Registry;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -52,18 +53,29 @@ type
     FMissing: TList<string>;
     function LoadFile(const AFileName, AName: AnsiString; out AModel: IMd3Model): Boolean;
   public
+    /// <summary>EArgumentNilException when one of the first four is nil</summary>
     constructor Create(const AFiles: IQ3RenderFiles; const AReader: IMd3Reader; const AShaders: IQ3ShaderRegistry;
       const ATags: IQ3TagLerper; const ALog: ILog = nil);
     destructor Destroy; override;
+    /// <inheritdoc/>
     function Register(const AName: AnsiString): Integer;
+    /// <inheritdoc/>
     procedure SetWorld(const AWorld: IQ3RenderWorld);
+    /// <inheritdoc/>
     function GetModel(AHandle: Integer): IMd3Model;
+    /// <inheritdoc/>
     function LodCount(AHandle: Integer): Integer;
+    /// <inheritdoc/>
     function GetModelLod(AHandle, ALod: Integer): IMd3Model;
+    /// <inheritdoc/>
     function LoadedCount: Integer;
+    /// <inheritdoc/>
     function MissingNames: TArray<string>;
+    /// <inheritdoc/>
     function BrushIndex(AHandle: Integer): Integer;
+    /// <inheritdoc/>
     function ModelBounds(AHandle: Integer; out AMins, AMaxs: TQ3RenderVec3): Boolean;
+    /// <inheritdoc/>
     function LerpTag(AHandle, AStartFrame, AEndFrame: Integer; AFraction: Single; const ATagName: AnsiString;
       out AOrigin: TQ3RenderVec3; out AAxis: TQ3RenderAxis): Boolean;
   end;
@@ -104,8 +116,17 @@ begin
 end;
 
 procedure TQ3ModelRegistry.SetWorld(const AWorld: IQ3RenderWorld);
+var
+  LKey: string;
 begin
   FWorld := AWorld;
+  // R_Init clears tr.models at every level: an inline model that the world before did not have is asked again
+  for LKey in FHandles.Keys.ToArray do
+    if LKey.StartsWith('*') and (FHandles[LKey] = 0) then
+    begin
+      FHandles.Remove(LKey);
+      FMissing.Remove(LKey);
+    end;
 end;
 
 function TQ3ModelRegistry.LoadFile(const AFileName, AName: AnsiString; out AModel: IMd3Model): Boolean;
