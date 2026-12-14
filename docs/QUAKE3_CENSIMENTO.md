@@ -161,6 +161,10 @@ La console del client di `-cgame` finisce come `Cmd_ExecuteString`: `CL_GameComm
 
 Con `-glwindow` gli effetti di `cgame` suonano: `TQ3SoundSystem` di `Framework\Audio` su `TQ3PcmSoundDevice` (`IdTech4\Quake3`) e `TGameHostWinPcmOutput` (nominato solo dal `.dpr`); `+set s_initsound 0` li spegne. La **musica di sottofondo** (`S_StartBackgroundTrack`, `s_musicvolume`, arresto; `TQ3BackgroundTrack`, `.wav` e `.ogg` dai `.pk3`) e il comando `music` sono stati aggiunti dopo. Dettaglio: `IdTech4\Quake3\README.md`, "Suono". **Provato solo con la compilazione**; test con un'uscita finta da eseguire e ascolto in M1. Restano: `ui` e i suoi suoni, `s_stop`/`play`.
 
+## 19. Il menu di gioco di `ui` nella finestra (2026-12-14)
+
+L'host di programma di `ui` (`TQ3ClientUi` in `IdTech4\Q3Host`) e il suo collegamento in `IdTech4\Quake3` (`Menu.*`): **Esc** in partita apre il menu di gioco, tasti, caratteri, rotella e mouse vanno a `ui`, `UI_REFRESH` si disegna sopra `cgame`, `cl_paused` ferma il gioco. Si esce dal menu, con `/quit` o chiudendo la finestra. Dettaglio: `IdTech4\Quake3\README.md`, "Il menu di gioco". **Provato solo con la compilazione**; test con finti e un test su OpenArena da eseguire, prova a mano M1. Mancano: menu principale (`connect`, `disconnect`, `map` dal menu), schermata di connessione, le voci del menu che vogliono `sv_running` (bot, riavvio), `CG_KEY_EVENT`/`CG_MOUSE_EVENT`.
+
 ## 14. R1 nel programma (2026-12-11)
 
 Il passo del par. 13: `Quake3Server -cgame` crea il renderer con `CreateRenderingHostRenderer` (fronte e backend), `TQ3ClientGameDriver` apre e chiude un frame del renderer (`IQ3RenderFrames`) attorno a ogni disegno di cgame (se il disegno fallisce il frame si abbandona) e le chiamate GL vanno a `TQ3GlCallCounter`, che le conta senza tenere testo. La riga del renderer aggiunge frame disegnati, drawSurf, batch e chiamate GL (totali dell'esecuzione). Differenza dal C: `SCR_UpdateScreen` di `CG_INIT` (le schermate di caricamento) non apre frame (`ClientNullSystem` non fa nulla): le sue chiamate 2D si disegnano col primo frame. **Provato solo con la compilazione** (Win32 e Win64): test e programma non eseguiti.

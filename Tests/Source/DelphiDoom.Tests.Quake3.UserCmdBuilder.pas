@@ -13,7 +13,7 @@ interface
 
 uses
   DUnitX.TestFramework, DelphiDoom.Net.Q3.Types, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Input.Intf,
-  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Tests.Quake3.InputRig;
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Tests.Quake3.InputRig;
 
 type
   /// <summary>A mouse that moved what it was told, once</summary>
@@ -59,6 +59,14 @@ type
     function Current: TQ3MoveSettings;
   end;
 
+  /// <summary>A menu that is up</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeMenuState = class(TInterfacedObject, IQ3MenuState)
+  public
+    /// <inheritdoc/>
+    function IsActive: Boolean;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 la fixture e il suo finto
@@ -86,6 +94,8 @@ type
     procedure TearDown;
     [Test]
     procedure UnBindCambiatoDovrebbeCambiareIlComando;
+    [Test]
+    procedure ConUnMenuDovrebbeDareIlPulsanteDellaChat;
     [Test]
     procedure SenzaTastiDovrebbeAvereSoloTempoEArma;
     [Test]
@@ -506,6 +516,18 @@ begin
   Assert.AreEqual<Integer>(64536, Command.Angles[ANGLE_PITCH]);
   FMouse.Y := 100;
   CheckAngle(Trunc((11.0 - 1000 * 360 / 65536) * 65536 / 360), Command.Angles[ANGLE_PITCH]);
+end;
+
+function TQ3FakeMenuState.IsActive: Boolean;
+begin
+  Result := True;
+end;
+
+// CL_CmdButtons: any key catcher gives BUTTON_TALK (2)
+procedure TTestQ3UserCmdBuilder.ConUnMenuDovrebbeDareIlPulsanteDellaChat;
+begin
+  FSource := TQ3UserCmdBuilder.Create(FRig.State, FRig.Buttons, nil, nil, nil, nil, nil, TQ3FakeMenuState.Create);
+  Assert.AreEqual<Integer>(2, Command.Buttons);
 end;
 
 initialization

@@ -19,7 +19,8 @@ uses
   System.SysUtils, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.DedicatedServer,
   DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Quake3.Screen.Intf,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf,
-  DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf;
+  DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
+  DelphiDoom.Q3Host.Client.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -52,6 +53,11 @@ type
     class function ReliableCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
     class function CrosshairPlayerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
     class function LastAttackerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
+    class function ClientUiOf(const AServer: TQ3DedicatedServer): TFunc<IQ3ClientUi>; static;
+    class function KeyStateOf(const AServer: TQ3DedicatedServer): TProc<Integer, Boolean>; static;
+    class function IsPaused(const AServer: TQ3DedicatedServer): Boolean; static;
+    class procedure AddClientUi(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+      const ALimits: TQvmLimits; const ASound: IQ3HostSound); static;
   end;
 
 implementation
@@ -75,7 +81,7 @@ uses
   DelphiDoom.Quake3.Input.Cvars, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.EventFanOut, DelphiDoom.Quake3.Input.KeyBindings,
   DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Input.ButtonSet, DelphiDoom.Quake3.Input.StartupConfig,
-  DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf,
+  DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf,
   DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.Gl.DispatchSink, DelphiDoom.Q3Render.Backend.Gl.CountingSink,
@@ -86,11 +92,14 @@ uses
   DelphiDoom.Audio.Q3.SoundSystem, DelphiDoom.Audio.Q3.Factory, DelphiDoom.Sound.Factory,
   DelphiDoom.Audio.Q3.BackgroundTrack, DelphiDoom.Audio.Q3.Intf, DelphiDoom.Sndfile.Intf,
   DelphiDoom.Q3Host.ClientSoundAdapter, DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Sound.Device,
-  DelphiDoom.Quake3.Sound.Clock, DelphiDoom.Quake3.Sound.PakFiles, DelphiDoom.Quake3.Sound.Client;
+  DelphiDoom.Quake3.Sound.Clock, DelphiDoom.Quake3.Sound.PakFiles, DelphiDoom.Quake3.Sound.Client,
+  DelphiDoom.Q3Host.ClientUi, DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Q3Host.UiLanServers,
+  DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Quake3.Menu.Input, DelphiDoom.Quake3.Menu.Connection;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
   SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
+  SNoUiFile = 'vm/ui.qvm is not in the game folder';
   SNoScreen = 'This program cannot open a window (-glwindow)';
   SScreenOpened = 'Quake3Server: window of %dx%d, %s';
   SSoundOpened = 'Quake3Server: sound effects at %d Hz and music (+set s_initsound 0 turns the sound off)';
@@ -98,7 +107,7 @@ resourcestring
   SSoundNoDevice = 'Quake3Server: no sound device: the game goes on without sound';
   SControls = 'Quake3Server: W A S D move, mouse look, Space jump, C crouch, Ctrl or left button fire, ' +
     'Shift walk, 1-9 0 or wheel weapon, key below Esc console (/kill, /say text; Enter runs, Esc closes), ' +
-    'T chat (Enter sends, Esc cancels), Esc quit';
+    'T chat (Enter sends, Esc cancels), Esc menu of the game, /quit or closing the window leaves';
 
 const
   // the protocol that the server and the client of this process speak (Quake III 1.32)
@@ -170,6 +179,76 @@ begin
     end;
 end;
 
+// ui is made after the input chain: it is looked for when an event or a command comes
+class function TQuake3Factory.ClientUiOf(const AServer: TQ3DedicatedServer): TFunc<IQ3ClientUi>;
+begin
+  Result :=
+    function: IQ3ClientUi
+    begin
+      Result := AServer.Parts.ClientUi;
+    end;
+end;
+
+// keys[].down, which Key_IsDown of the modules reads
+class function TQuake3Factory.KeyStateOf(const AServer: TQ3DedicatedServer): TProc<Integer, Boolean>;
+begin
+  Result :=
+    procedure(AKey: Integer; ADown: Boolean)
+    begin
+      (AServer.Parts.ClientKeys as TQ3ClientKeys).SetDown(AKey, ADown);
+    end;
+end;
+
+// SV_CheckPaused and CL_SendCmd: the menu of the game sets cl_paused, and the only player is the one of the process
+class function TQuake3Factory.IsPaused(const AServer: TQ3DedicatedServer): Boolean;
+begin
+  Result := Assigned(AServer.Parts.ClientUi) and
+    (AServer.Parts.ClientConsole.CVars.VariableIntegerValue('cl_paused') <> 0);
+end;
+
+// CL_InitUI: the module starts with the first gamestate (TQ3ClientGameDriver)
+class procedure TQuake3Factory.AddClientUi(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+  const ALimits: TQvmLimits; const ASound: IQ3HostSound);
+var
+  LSettings: TQ3ClientUiSettings;
+  LFiles: IGameFileSystem;
+  LLimits: TQvmLimits;
+begin
+  LFiles := AServer.Parts.Files;
+  LLimits := ALimits;
+  AServer.Parts.CdKey := TQ3ClientCdKey.Create;
+  LSettings := Default(TQ3ClientUiSettings);
+  LSettings.State := AServer.Parts.Dummy.State;
+  LSettings.Connection := TQ3MenuConnection.Create(AServer.Parts.Dummy.State, PhaseOf(AServer));
+  LSettings.CVars := AServer.Parts.ClientConsole.CVars;
+  LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
+  LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
+  LSettings.Commands := AServer.Parts.ClientConsole.Commands;
+  LSettings.Files := TQ3GameHostFiles.Create(LFiles, nil);
+  // one renderer, sound and key table for cgame and ui, as in the C
+  LSettings.Renderer := AServer.Parts.CgameRendererIntf;
+  LSettings.Sound := ASound;
+  LSettings.Cinematics := TQ3NullCinematics.Create;
+  LSettings.ClientSystem := TQ3NullClientSystem.Create;
+  LSettings.Keys := AServer.Parts.ClientKeys;
+  LSettings.Lan := TQ3LanServers.Create;
+  LSettings.CdKey := AServer.Parts.CdKey;
+  LSettings.Sources := AServer.Parts.Sources;
+  LSettings.Print := APrint;
+  LSettings.Time := TQ3ClockHostTime.Create(AServer.Parts.Clock);
+  LSettings.Calendar := TQ3SystemCalendar.Create;
+  LSettings.Loader :=
+    function(const AHost: IQvmHost): IQvmMachine
+    var
+      LData: TBytes;
+    begin
+      if not LFiles.ReadFile('vm/ui.qvm', LData) then
+        raise EQ3ProgramException.Create(SNoUiFile);
+      Result := TQvmFactory.CreateMachine('ui', LData, AHost, LLimits);
+    end;
+  AServer.Parts.ClientUi := TQ3ClientUi.Create(LSettings);
+end;
+
 // a client that runs cgame has cvars and commands of its own, as a client in another process: the commands cgame
 // registers (addbot, say ...) must not hide the ones of the server
 class procedure TQuake3Factory.AddClientConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
@@ -179,7 +258,7 @@ var
   LForwarderObject: TQ3CommandForwarder;
   LUnhandled: IQ3UnhandledCommands;
 begin
-  // the end of Cmd_ExecuteString: CL_GameCommand, then CL_ForwardCommandToServer (no server game and no ui here)
+  // the end of Cmd_ExecuteString: CL_GameCommand, UI_GameCommand, then CL_ForwardCommandToServer (no server game)
   LUnhandled := TQ3UnhandledCommands.Create(
     function: Boolean
     begin
@@ -190,7 +269,11 @@ begin
     begin
       Result := Assigned(AServer.Parts.ClientGame) and AServer.Parts.ClientGame.ConsoleCommand;
     end,
-    nil, nil,
+    nil,
+    function: Boolean
+    begin
+      Result := Assigned(AServer.Parts.ClientUi) and AServer.Parts.ClientUi.ConsoleCommand;
+    end,
     procedure(AText: AnsiString)
     begin
       LForwarder.Forward(AText);
@@ -339,6 +422,9 @@ begin
       Result := TQvmFactory.CreateMachine('cgame', LData, AHost, LLimits);
     end;
   AServer.Parts.ClientGame := TQ3ClientGame.Create(LSettings);
+  // the menus need the keys and the mouse of a window
+  if Assigned(AServer.Parts.Menu) then
+    AddClientUi(AServer, APrint, ALimits, LSettings.Sound);
   LOverlay := nil;
   if Assigned(AServer.Parts.ConsoleLine) then
     LOverlay := TQ3ConsoleDrawer.Create(AServer.Parts.ConsoleLine,
@@ -347,7 +433,7 @@ begin
       MillisecondsOf(AServer.Parts.Clock), NotifySecondsOf(AServer.Parts.ClientConsole.CVars),
       AServer.Parts.ChatLine);
   AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame,
-    AServer.Parts.CgameFrames, LOverlay, AServer.Parts.ConsoleText, AServer.Parts.Sound);
+    AServer.Parts.CgameFrames, LOverlay, AServer.Parts.ConsoleText, AServer.Parts.Sound, AServer.Parts.ClientUi);
 end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
@@ -374,6 +460,8 @@ var
   LSafe: Boolean;
   LConsoleInput: TQ3ConsoleInput;
   LChatInput: TQ3ChatInput;
+  LMenuInput: TQ3MenuInput;
+  LMenuState: IQ3MenuState;
   LScrollBuffer: TQ3ConsoleScrollBuffer;
   LScrolling: IQ3ConsoleScrolling;
   LTranscript: IQ3ConsoleTranscript;
@@ -382,6 +470,7 @@ var
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
+  LMenuState := nil;
   LServer := TQ3DedicatedServer.Create;
   try
     // the console of the window shows what is printed from the start
@@ -514,6 +603,11 @@ begin
           LButtons.Register(LServer.Parts.ClientConsole.Commands);
           LEvents := TGameHostEventFanOut.Create([LEvents,
             TQ3KeyBindings.Create(LServer.Parts.ClientConsole.Buffer, LServer.Parts.ClientKeys)]);
+          // CL_KeyEvent: the menus come after the console and before the game
+          LMenuInput := TQ3MenuInput.Create(LEvents, ClientUiOf(LServer), PhaseOf(LServer), KeyStateOf(LServer));
+          LServer.Parts.Menu := LMenuInput;
+          LMenuState := LMenuInput;
+          LEvents := LMenuInput;
           // Con_Init: "clear"; the text of the window is there with the console of the client
           if Assigned(LScrollBuffer) then
             LServer.Parts.ClientConsole.Commands.AddCommand('clear', LScrollBuffer.Clear);
@@ -543,7 +637,7 @@ begin
         LServer.Parts.ClientConsole.Commands.AddCommand('centerview', LCenterView.CenterView);
         LCommandSource := TQ3UserCmdBuilder.Create(LServer.Parts.Input, LServer.Parts.Buttons,
           LServer.Parts.Screen.GetMouseLook, LServer.Parts.ConsoleLine, LServer.Parts.ChatLine,
-          TQ3InputCvars.Create(LServer.Parts.ClientConsole.CVars), LServer.Parts.CenterView);
+          TQ3InputCvars.Create(LServer.Parts.ClientConsole.CVars), LServer.Parts.CenterView, LMenuState);
         LOutput.Print(AnsiString(Format(SScreenOpened, [Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT,
           LServer.Parts.Screen.GetContext.Describe]) + #10));
         LOutput.Print(AnsiString(SControls + #10));
@@ -604,14 +698,30 @@ begin
         begin
           LServer.Parts.Config.WriteConfiguration;
         end);
-    // the messages of the window; closing it (or Esc) ends the loop after this frame
+    // "quit" typed in the window or in the menus, and "disconnect" (Leave arena): there is no main menu to go back
+    // to, so both leave the program
+    if Assigned(LServer.Parts.Screen) then
+    begin
+      LServer.Parts.ClientConsole.Commands.AddCommand('quit', LServer.Parts.Loop.Quit);
+      LServer.Parts.ClientConsole.Commands.AddCommand('disconnect', LServer.Parts.Loop.Quit);
+    end;
+    // the messages of the window; closing it ends the loop after this frame (as Esc does out of a game)
     if Assigned(LServer.Parts.Screen) then
       LServer.Parts.Loop.AddStage(
         procedure(AMilliseconds: Integer)
         var
           LMask: IInterface;
+          LOpen: Boolean;
         begin
-          if not LServer.Parts.Screen.Pump or LServer.Parts.Input.IsQuitRequested then
+          LOpen := LServer.Parts.Screen.Pump;
+          // the events of the menus run in ui.qvm, after the window procedure has returned
+          if Assigned(LServer.Parts.Menu) then
+          begin
+            LMask := TQ3FloatMask.Enter;
+            LServer.Parts.Menu.Deliver(LServer.Parts.Screen.GetMouseLook);
+            LMask := nil;
+          end;
+          if not LOpen or LServer.Parts.Input.IsQuitRequested then
             LServer.Parts.Loop.Quit;
           // Com_Frame: Cbuf_Execute after the events, before the command of the client is made
           if Assigned(LServer.Parts.ClientConsole) then
@@ -624,7 +734,8 @@ begin
       LServer.Parts.Loop.AddStage(
         procedure(AMilliseconds: Integer)
         begin
-          LServer.Parts.Dummy.SendFrame(AMilliseconds);
+          if not IsPaused(LServer) then
+            LServer.Parts.Dummy.SendFrame(AMilliseconds);
         end);
     if Assigned(LServer.Parts.ServerNetwork) then
       LServer.Parts.Loop.AddStage(
@@ -635,7 +746,8 @@ begin
     LServer.Parts.Loop.AddStage(
       procedure(AMilliseconds: Integer)
       begin
-        LServer.Parts.Server.Frame(AMilliseconds);
+        if not IsPaused(LServer) then
+          LServer.Parts.Server.Frame(AMilliseconds);
       end);
     if Assigned(LServer.Parts.Dummy) then
       LServer.Parts.Loop.AddStage(

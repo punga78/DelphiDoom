@@ -19,7 +19,8 @@ uses
   DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer, DelphiDoom.Q3Host.Client.Intf,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf,
   DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Config.Writer,
-  DelphiDoom.Quake3.Sound.Intf;
+  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
+  DelphiDoom.Q3Host.ClientCdKey;
 
 type
   /// <summary>
@@ -49,6 +50,11 @@ type
     ClientKeys: IQ3HostKeys;
     BindCommands: TQ3BindCommands;
     ClientGame: IQ3ClientGame;
+    /// <summary>With -glwindow: the menus of ui and the CD key they read and write (not owned by the ui)</summary>
+    ClientUi: IQ3ClientUi;
+    CdKey: TQ3ClientCdKey;
+    /// <summary>With -glwindow: hands the keys and the mouse of the window to the menus</summary>
+    Menu: IQ3MenuPump;
     ClientDriver: TQ3ClientGameDriver;
     CgameRenderer: TQ3RecordingRenderer;
     CgameRendererIntf: IQ3HostRenderer;
@@ -137,6 +143,9 @@ begin
   // cgame goes before the client whose state it reads
   Parts.ClientDriver.Free;
   Parts.ClientGame := nil;
+  // ui uses the sound, the renderer, the keys and the console of the client: it goes before them
+  Parts.ClientUi := nil;
+  Parts.CdKey.Free;
   // after cgame, which calls it, and before the file system it reads and the variables it looks at
   Parts.Sound := nil;
   Parts.CgameFrames := nil;
@@ -153,6 +162,8 @@ begin
   Parts.ChatLine := nil;
   // it holds the command buffer of the console of the client and, for Tab, its arguments, commands and cvars
   Parts.ConsoleLine := nil;
+  // it stands after the console line
+  Parts.Menu := nil;
   Parts.ClientKeys := nil;
   // it reads the variables of the console of the client and writes through the file system
   FreeAndNil(Parts.Config);
@@ -255,6 +266,8 @@ begin
     // CL_Shutdown
     if Assigned(Parts.ClientGame) then
       Parts.ClientGame.Stop;
+    if Assigned(Parts.ClientUi) then
+      Parts.ClientUi.Stop;
     if Assigned(Parts.Commands) and Parts.Commands.MapFailed then
       Result := Q3_EXIT_FAILURE;
   except

@@ -139,12 +139,19 @@ type
     procedure LeNotificheDovrebberoSparireDopoLAvvioDiCgame;
     [Test]
     procedure IlSuonoDovrebbeRicominciarePrimaDiCgameAOgniGamestate;
+    [Test]
+    procedure IMenuDovrebberoPartirePrimaDiCgame;
+    [Test]
+    procedure ConIlMenuOgniGiroDovrebbeDisegnareGiocoMenuEConsole;
+    [Test]
+    procedure UnMenuCheCopreNonDovrebbeDisegnareCgame;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Q3Host.Client.Types;
+  DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.ClientUi.Intf,
+  DelphiDoom.Tests.Quake3.ClientUiFake;
 
 { TQ3FakeClientGame }
 
@@ -425,6 +432,53 @@ begin
   GiveGamestate;
   FDriver.Update(8);
   Assert.AreEqual('sound,start 4,sound,start 8', Calls);
+end;
+
+procedure TTestQ3ClientGameDriver.IMenuDovrebberoPartirePrimaDiCgame;
+begin
+  FDriver.Free;
+  FDriver := TQ3ClientGameDriver.Create(FState, TQ3FakeClientGame.Create(FCalls), nil, nil, nil, nil,
+    TQ3FakeClientUi.Create(FCalls));
+  GiveGamestate;
+  FDriver.Update(4);
+  Assert.AreEqual('ui start 1,start 4', Calls);
+end;
+
+// a paused game sends no snapshot: the menu moves all the same
+procedure TTestQ3ClientGameDriver.ConIlMenuOgniGiroDovrebbeDisegnareGiocoMenuEConsole;
+var
+  LUi: TQ3FakeClientUi;
+begin
+  LUi := TQ3FakeClientUi.Create(FCalls);
+  FDriver.Free;
+  FDriver := TQ3ClientGameDriver.Create(FState, TQ3FakeClientGame.Create(FCalls), nil,
+    TQ3FakeConsoleOverlay.Create(FCalls), nil, nil, LUi);
+  GiveGamestate;
+  FDriver.Update(4);
+  GiveSnapshot(5);
+  FDriver.Update(5);
+  FCalls.Clear;
+  LUi.Active := True;
+  FDriver.Update(5);
+  FDriver.Update(5);
+  Assert.AreEqual('draw,refresh,console,draw,refresh,console', Calls);
+end;
+
+procedure TTestQ3ClientGameDriver.UnMenuCheCopreNonDovrebbeDisegnareCgame;
+var
+  LUi: TQ3FakeClientUi;
+begin
+  LUi := TQ3FakeClientUi.Create(FCalls);
+  FDriver.Free;
+  FDriver := TQ3ClientGameDriver.Create(FState, TQ3FakeClientGame.Create(FCalls), nil, nil, nil, nil, LUi);
+  GiveGamestate;
+  FDriver.Update(4);
+  GiveSnapshot(5);
+  FCalls.Clear;
+  LUi.Active := True;
+  LUi.Fullscreen := True;
+  FDriver.Update(5);
+  Assert.AreEqual('refresh', Calls);
 end;
 
 initialization
