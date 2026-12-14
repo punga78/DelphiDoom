@@ -18,6 +18,9 @@ uses
 type
   /// <summary>atof, atoi and sscanf("%lf %lf %lf") of the C library: the longest prefix that is a number</summary>
   TAasCNumbers = class sealed
+  strict private
+    class function SkipSpaces(const AText: AnsiString; const AFrom: Integer): Integer; static;
+    class function ScanFloat(const AText: AnsiString; const AFrom: Integer; out AValue: Double): Integer; static;
   public
     /// <summary>atof; 0 if the text does not begin with a number</summary>
     class function AtoF(const AText: AnsiString): Double; static;
@@ -35,7 +38,7 @@ implementation
 uses
   System.SysUtils;
 
-function SkipSpaces(const AText: AnsiString; const AFrom: Integer): Integer;
+class function TAasCNumbers.SkipSpaces(const AText: AnsiString; const AFrom: Integer): Integer;
 begin
   Result := AFrom;
   while (Result <= Length(AText)) and (AText[Result] in [#9 .. #13, ' ']) do
@@ -43,7 +46,7 @@ begin
 end;
 
 // Scans the longest prefix of a decimal floating point number; the position after it (the start if none)
-function ScanFloat(const AText: AnsiString; const AFrom: Integer; out AValue: Double): Integer;
+class function TAasCNumbers.ScanFloat(const AText: AnsiString; const AFrom: Integer; out AValue: Double): Integer;
 var
   LPos, LMantissaEnd: Integer;
   LNumber: string;

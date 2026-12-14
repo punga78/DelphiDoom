@@ -23,13 +23,15 @@ uses
 type
   /// <summary>The range of the closest points of two edges</summary>
   TAasReachEdgePoints = class sealed
+  strict private
+    class procedure WidenRange(var ARange1, ARange2: TVec3; const APoint: TVec3); static;
   public
     /// <summary>
     ///   AAS_ClosestEdgePoints: v1-v2 is an edge of the first area (ground plane APlane1), v3-v4 an edge of the second
     ///   (APlane2). The range of the closest points is BestStart1..BestStart2 on the first edge and BestEnd1..BestEnd2
     ///   on the second; the result is the distance (the best distance so far if the new one is not better)
     /// </summary>
-    class function Closest(const V1, V2, V3, V4: TVec3; const APlane1, APlane2: TAasPlane; var ABestStart1, ABestEnd1,
+    class function Closest(const AV1, AV2, AV3, AV4: TVec3; const APlane1, APlane2: TAasPlane; var ABestStart1, ABestEnd1,
       ABestStart2, ABestEnd2: TVec3; const ABestDistance: Single): Single; static;
   end;
 
@@ -42,7 +44,7 @@ const
   CHalf: Double = 0.5;
 
 // a point of the new range that is as close as the best one: it widens the range if it is further from both ends
-procedure WidenRange(var ARange1, ARange2: TVec3; const APoint: TVec3);
+class procedure TAasReachEdgePoints.WidenRange(var ARange1, ARange2: TVec3; const APoint: TVec3);
 var
   LDistance1, LDistance2, LLength: Single;
 begin
@@ -64,7 +66,7 @@ end;
 
 { TAasReachEdgePoints }
 
-class function TAasReachEdgePoints.Closest(const V1, V2, V3, V4: TVec3; const APlane1, APlane2: TAasPlane;
+class function TAasReachEdgePoints.Closest(const AV1, AV2, AV3, AV4: TVec3; const APlane1, APlane2: TAasPlane;
   var ABestStart1, ABestEnd1, ABestStart2, ABestEnd2: TVec3; const ABestDistance: Single): Single;
 var
   LDir1, LDir2, LP1, LP2, LP3, LP4: TVec3;
@@ -113,8 +115,8 @@ var
 begin
   LBestDist := ABestDistance;
   // the edge vectors, with the horizontal directions
-  TAasVectorMath.Subtract(V2, V1, LDir1);
-  TAasVectorMath.Subtract(V4, V3, LDir2);
+  TAasVectorMath.Subtract(AV2, AV1, LDir1);
+  TAasVectorMath.Subtract(AV4, AV3, LDir2);
   LDir1[2] := 0;
   LDir2[2] := 0;
   // p1 and p2 are the points on the edge vector of the second area that are closest to v1 and v2, p3 and p4 the points
@@ -124,38 +126,38 @@ begin
   if LDir2[0] <> 0 then
   begin
     LA2 := LDir2[1] / LDir2[0];
-    LTerm := LA2 * V3[0];
-    LB2 := V3[1] - LTerm;
-    LP1[0] := PointOnLine(V1, LDir2, LA2, LB2);
+    LTerm := LA2 * AV3[0];
+    LB2 := AV3[1] - LTerm;
+    LP1[0] := PointOnLine(AV1, LDir2, LA2, LB2);
     LineY(LP1, LA2, LB2);
-    LP2[0] := PointOnLine(V2, LDir2, LA2, LB2);
+    LP2[0] := PointOnLine(AV2, LDir2, LA2, LB2);
     LineY(LP2, LA2, LB2);
   end
   else
   begin
-    LP1[0] := V3[0];
-    LP1[1] := V1[1];
-    LP2[0] := V3[0];
-    LP2[1] := V2[1];
+    LP1[0] := AV3[0];
+    LP1[1] := AV1[1];
+    LP2[0] := AV3[0];
+    LP2[1] := AV2[1];
   end;
   LA1 := 0;
   LB1 := 0;
   if LDir1[0] <> 0 then
   begin
     LA1 := LDir1[1] / LDir1[0];
-    LTerm := LA1 * V1[0];
-    LB1 := V1[1] - LTerm;
-    LP3[0] := PointOnLine(V3, LDir1, LA1, LB1);
+    LTerm := LA1 * AV1[0];
+    LB1 := AV1[1] - LTerm;
+    LP3[0] := PointOnLine(AV3, LDir1, LA1, LB1);
     LineY(LP3, LA1, LB1);
-    LP4[0] := PointOnLine(V4, LDir1, LA1, LB1);
+    LP4[0] := PointOnLine(AV4, LDir1, LA1, LB1);
     LineY(LP4, LA1, LB1);
   end
   else
   begin
-    LP3[0] := V1[0];
-    LP3[1] := V3[1];
-    LP4[0] := V1[0];
-    LP4[1] := V4[1];
+    LP3[0] := AV1[0];
+    LP3[1] := AV3[1];
+    LP4[0] := AV1[0];
+    LP4[1] := AV4[1];
   end;
   // the z coordinates from the ground planes
   LP1[2] := 0;
@@ -167,69 +169,69 @@ begin
   LP3[2] := PlaneZ(APlane1, LP3);
   LP4[2] := PlaneZ(APlane1, LP4);
   LFound := False;
-  if TAasReachVectors.Between(LP1, V3, V4) then
+  if TAasReachVectors.Between(LP1, AV3, AV4) then
   begin
-    LDist := TAasReachVectors.Distance(V1, LP1);
+    LDist := TAasReachVectors.Distance(AV1, LP1);
     if Near(LDist) then
     begin
-      WidenRange(ABestStart1, ABestStart2, V1);
+      WidenRange(ABestStart1, ABestStart2, AV1);
       WidenRange(ABestEnd1, ABestEnd2, LP1);
     end
     else if LDist < LBestDist then
-      Better(V1, V1, LP1, LP1, LDist);
+      Better(AV1, AV1, LP1, LP1, LDist);
     LFound := True;
   end;
-  if TAasReachVectors.Between(LP2, V3, V4) then
+  if TAasReachVectors.Between(LP2, AV3, AV4) then
   begin
-    LDist := TAasReachVectors.Distance(V2, LP2);
+    LDist := TAasReachVectors.Distance(AV2, LP2);
     if Near(LDist) then
     begin
-      WidenRange(ABestStart1, ABestStart2, V2);
+      WidenRange(ABestStart1, ABestStart2, AV2);
       WidenRange(ABestEnd1, ABestEnd2, LP2);
     end
     else if LDist < LBestDist then
-      Better(V2, V2, LP2, LP2, LDist);
+      Better(AV2, AV2, LP2, LP2, LDist);
     LFound := True;
   end;
-  if TAasReachVectors.Between(LP3, V1, V2) then
+  if TAasReachVectors.Between(LP3, AV1, AV2) then
   begin
-    LDist := TAasReachVectors.Distance(V3, LP3);
+    LDist := TAasReachVectors.Distance(AV3, LP3);
     if Near(LDist) then
     begin
       WidenRange(ABestStart1, ABestStart2, LP3);
-      WidenRange(ABestEnd1, ABestEnd2, V3);
+      WidenRange(ABestEnd1, ABestEnd2, AV3);
     end
     else if LDist < LBestDist then
-      Better(LP3, LP3, V3, V3, LDist);
+      Better(LP3, LP3, AV3, AV3, LDist);
     LFound := True;
   end;
-  if TAasReachVectors.Between(LP4, V1, V2) then
+  if TAasReachVectors.Between(LP4, AV1, AV2) then
   begin
-    LDist := TAasReachVectors.Distance(V4, LP4);
+    LDist := TAasReachVectors.Distance(AV4, LP4);
     if Near(LDist) then
     begin
       WidenRange(ABestStart1, ABestStart2, LP4);
-      WidenRange(ABestEnd1, ABestEnd2, V4);
+      WidenRange(ABestEnd1, ABestEnd2, AV4);
     end
     else if LDist < LBestDist then
-      Better(LP4, LP4, V4, V4, LDist);
+      Better(LP4, LP4, AV4, AV4, LDist);
     LFound := True;
   end;
   // if no shortest distance was found it is between one of the vertexes of the first edge and one of the second
   if not LFound then
   begin
-    LDist := TAasReachVectors.Distance(V1, V3);
+    LDist := TAasReachVectors.Distance(AV1, AV3);
     if LDist < LBestDist then
-      Better(V1, V1, V3, V3, LDist);
-    LDist := TAasReachVectors.Distance(V1, V4);
+      Better(AV1, AV1, AV3, AV3, LDist);
+    LDist := TAasReachVectors.Distance(AV1, AV4);
     if LDist < LBestDist then
-      Better(V1, V1, V4, V4, LDist);
-    LDist := TAasReachVectors.Distance(V2, V3);
+      Better(AV1, AV1, AV4, AV4, LDist);
+    LDist := TAasReachVectors.Distance(AV2, AV3);
     if LDist < LBestDist then
-      Better(V2, V2, V3, V3, LDist);
-    LDist := TAasReachVectors.Distance(V2, V4);
+      Better(AV2, AV2, AV3, AV3, LDist);
+    LDist := TAasReachVectors.Distance(AV2, AV4);
     if LDist < LBestDist then
-      Better(V2, V2, V4, V4, LDist);
+      Better(AV2, AV2, AV4, AV4, LDist);
   end;
   Result := LBestDist;
 end;

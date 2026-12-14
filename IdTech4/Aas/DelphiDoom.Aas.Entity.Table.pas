@@ -44,6 +44,7 @@ type
     function InRange(const AEntNum: Integer): Boolean;
     procedure CheckIndex(const AEntNum: Integer);
     procedure DoUnlink(const AHead: Integer);
+    class function SameVector(const AFirst, ASecond: TVec3): Boolean; static;
   public
     /// <summary>AAS_Setup allocated maxentities entities and invalidated them</summary>
     constructor Create(const AImport: IBotImport; const AState: IAasFrameState;
@@ -98,7 +99,7 @@ resourcestring
   SOutOfRange = '%s: entnum %d out of range'#10;
   SBadEntity = 'AAS entity table: the entity %d is not in the table';
 
-function SameVector(const AFirst, ASecond: TVec3): Boolean;
+class function TAasEntityTable.SameVector(const AFirst, ASecond: TVec3): Boolean;
 begin
   Result := (AFirst[0] = ASecond[0]) and (AFirst[1] = ASecond[1]) and (AFirst[2] = ASecond[2]);
 end;
@@ -160,7 +161,7 @@ begin
     Exit(AAS_BLERR_NOAASFILE);
   end;
   CheckIndex(AEntNum);
-  if AState = nil then
+  if not Assigned(AState) then
   begin
     // unlink the entity from the areas (the BSP leaves are not linked)
     DoUnlink(FAreas[AEntNum]);
