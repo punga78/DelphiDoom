@@ -298,7 +298,9 @@ Divisioni (`FixedDiv2` e `ASM_CalcFactor`, ns per chiamata, divisore fino a 2^24
 
 L'ultima e' esatta solo per dividendo e divisore positivi (`q := PInteger` di `a / b * 65536.0 + 6755399441055744.0`; se `(a shl 16) - q * b < 0` allora `Dec(q)`): sugli operandi misurati da' le stesse somme dell'`asm`, senza la prova sui limiti; `FixedDiv2` avrebbe in piu' la gestione del segno.
 
-**Esito**: nessuna variante e' alla pari dell'`asm`, quindi `m_fixed` e `ASM_CalcFactor` restano come sono; A8 e le luci di A9 restano aperte. Non provato sul gioco: la forma a 3 `imul` costa da un quinto a un terzo del sovraccarico di `__llmul` nei cicli misurati e potrebbe stare sotto il 5% su `-timedemo`, ma ingrandisce i cicli dei circa 700 punti che chiamano `FixedMul`; provarla richiede di decidere che basta il limite del 5% invece della parita'. `FixedInt` (`SmallInt(LongWord(x) shr 16)`, `inline`) e' esatta ma non e' stata misurata da sola.
+**Dominio di `ASM_CalcFactor`**: le due `div` a 32 bit sono alla pari solo con il dividendo sotto 2^16, e il motore va oltre. Il dividendo e' `|depth - scale|` e `depth` e' una scala 16.16 (`r_zbuffer`: `FRACUNIT / dc_iscale * FRACUNIT`; `DEPTHBUFFER_NEAR` = `$3FFF * FRACUNIT`): 2^16 e' la scala 1,0, e il limite (`dbdmin`, `dbdmax` = differenze di `projectiony / tz`) la supera per le luci vicine. Quanto spesso in una partita non e' misurato.
+
+**Esito**: nessuna variante e' alla pari dell'`asm` su tutto il dominio, quindi `m_fixed` e `ASM_CalcFactor` restano come sono; A8 e le luci di A9 restano aperte. Non provato sul gioco: la forma a 3 `imul` costa da un quinto a un terzo del sovraccarico di `__llmul` nei cicli misurati e potrebbe stare sotto il 5% su `-timedemo`, ma ingrandisce i cicli dei circa 700 punti che chiamano `FixedMul`; provarla richiede di decidere che basta il limite del 5% invece della parita'. `FixedInt` (`SmallInt(LongWord(x) shr 16)`, `inline`) e' esatta ma non e' stata misurata da sola.
 
 ## 9. Esito di F09 (`d_delphi`)
 
