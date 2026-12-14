@@ -1,10 +1,11 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Doom 3 game library - idAI, spawn state and activation only     }
+{  DelphiDoom: Doom 3 game library - idAI: spawn, activation and its scripts }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.h, AI.cpp, AI_events.cpp (idAI:    }
-{  Spawn, Think, SetChatSound, Hide, Show, Activate). No perception, no AAS    }
-{  navigation, no movement, no combat, no script and no cinematics.            }
+{  Spawn, Think, SetChatSound, Hide, Show, Activate, UpdateAIScript, the      }
+{  script variables). No perception, no AAS navigation, no movement, no       }
+{  combat and no cinematics.                                                  }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -28,7 +29,8 @@ uses
 type
   /// <summary>
   ///   idAI: a monster or a character as a spawned, animated entity. It is hidden or visible and solid as the original
-  ///   at the spawn and remembers that it was activated. Its mind (script, senses, movement, combat) is not ported.
+  ///   at the spawn. When visible or hidden it runs the script of its object (a hidden one without the animation
+  ///   states). Its senses, movement and combat are not ported.
   /// </summary>
   TD3AI = class(TD3Actor)
   strict private
@@ -40,12 +42,16 @@ type
     procedure SetChatSound;
     procedure StartAmbientSound;
     procedure EventActivate;
+    procedure SetFlag(const AName: AnsiString; const AValue: Boolean);
+    function GetFlag(const AName: AnsiString): Boolean;
+    procedure UpdateAIScript;
+    procedure ClearFrameFlags;
   public
     /// <summary>idAI::Spawn (the classes above it have run)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The <c>EVENT</c> line of <c>activate</c></summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
-    /// <summary>idAI::Think without the script and the movement: physics, animation, presentation</summary>
+    /// <summary>idAI::Think without the movement: the scripts, physics, the blink, animation, presentation</summary>
     procedure Think; override;
     /// <summary>idAI::Hide: not solid, no damage, silent</summary>
     procedure Hide; override;
@@ -63,13 +69,18 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types, DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types,
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
   DelphiDoom.D3Game.Entity;
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
   SNoHealth = 'entity ''%s'' doesn''t have health set';
   SAmbientKey = 'snd_ambient';
+  SActivated = 'AI_ACTIVATED';
+  SDead = 'AI_DEAD';
+  SPain = 'AI_PAIN';
+  SSpecialDamage = 'AI_SPECIAL_DAMAGE';
+  SPushed = 'AI_PUSHED';
   MILLISECONDS_PER_SECOND = 1000;
 
 class procedure TD3AI.SpawnClass(const AInstance: TD3Class);
@@ -159,6 +170,9 @@ end;
 
 procedure TD3AI.EventActivate;
 begin
+  // ignore it when it is dead
+  if GetFlag(SDead) then
+    Exit;
   // idAI::Activate: a cinematic AI plays its next animation and activates its targets at the end of the last one;
   // without the length of the animations that chain would run far earlier than in the original
   if FNumCinematics <> 0 then
@@ -168,15 +182,79 @@ begin
     Exit;
   end;
   FActivated := True;
+  SetFlag(SActivated, True);
+  // in a cinematic the script runs now, so that nothing starts a frame late
+  if Cinematic then
+  begin
+    UpdateAIScript;
+    Animator.ForceUpdate;
+    UpdateAnimation;
+    UpdateVisuals;
+    Present;
+  end;
+end;
+
+procedure TD3AI.SetFlag(const AName: AnsiString; const AValue: Boolean);
+var
+  LScripts: ID3ActorScripts;
+begin
+  // a variable of the script object (idScriptBool): without it there is nothing to write
+  if not Assigned(Game) then
+    Exit;
+  LScripts := Game.GetActorScripts;
+  if Assigned(LScripts) then
+    LScripts.SetBoolean(EntityNumber, AName, AValue);
+end;
+
+function TD3AI.GetFlag(const AName: AnsiString): Boolean;
+var
+  LScripts: ID3ActorScripts;
+begin
+  LScripts := nil;
+  if Assigned(Game) then
+    LScripts := Game.GetActorScripts;
+  Result := Assigned(LScripts) and LScripts.GetBoolean(EntityNumber, AName);
+end;
+
+procedure TD3AI.UpdateAIScript;
+begin
+  UpdateScript;
+  if not IsHidden then
+    UpdateAnimState;
+end;
+
+procedure TD3AI.ClearFrameFlags;
+var
+  LScripts: ID3ActorScripts;
+begin
+  // so that the next run of the script sees what happens from now on
+  if not Assigned(Game) then
+    Exit;
+  LScripts := Game.GetActorScripts;
+  if not Assigned(LScripts) then
+    Exit;
+  LScripts.SetBoolean(EntityNumber, SPain, False);
+  LScripts.SetFloat(EntityNumber, SSpecialDamage, 0);
+  LScripts.SetBoolean(EntityNumber, SPushed, False);
 end;
 
 procedure TD3AI.Think;
 begin
   if (ThinkFlags and D3_TH_THINK) <> 0 then
   begin
-    // the script and the movement of the original are here: a hidden AI that is in no cinematic only runs the script
-    if (FNumCinematics <> 0) or not IsHidden then
+    // the cinematics are not played; a hidden AI only runs its script
+    if FNumCinematics <> 0 then
+      RunPhysics
+    else if IsHidden then
+      UpdateAIScript
+    else
+    begin
+      UpdateAIScript;
+      // the movement of the original is here
       RunPhysics;
+      CheckBlink;
+    end;
+    ClearFrameFlags;
   end
   else if (ThinkFlags and D3_TH_PHYSICS) <> 0 then
     RunPhysics;

@@ -47,7 +47,7 @@ type
     [Test]
     procedure DovrebbeNascondereCioCheELegatoALei;
     [Test]
-    procedure DovrebbeAvereLOggettoDiScriptSenzaEseguireIlCostruttore;
+    procedure DovrebbeEseguireIlCostruttoreDellOggettoQuandoPensa;
     [Test]
     procedure DovrebbeRifiutareUnTipoDiOggettoSconosciuto;
     [Test]
@@ -272,7 +272,7 @@ begin
   Assert.IsFalse(LChair.IsHidden);
 end;
 
-procedure TTestD3GameAI.DovrebbeAvereLOggettoDiScriptSenzaEseguireIlCostruttore;
+procedure TTestD3GameAI.DovrebbeEseguireIlCostruttoreDellOggettoQuandoPensa;
 var
   LObject: TDoomScriptObject;
 begin
@@ -280,7 +280,8 @@ begin
   Assert.IsTrue(LObject.HasObject);
   Assert.AreEqual('character', string(LObject.GetTypeName));
   Assert.IsFalse(FComposition.Machine.Entities.ObjectOf(AI('ai2').EntityNumber).HasObject, 'senza scriptobject');
-  Assert.IsFalse(FLog.Entries.Text.Contains('init ran'), FLog.Entries.Text);
+  // the frames of the setup: the constructor runs at the first think
+  Assert.IsTrue(FLog.Entries.Text.Contains('init ran'), FLog.Entries.Text);
 end;
 
 procedure TTestD3GameAI.DovrebbeRifiutareUnTipoDiOggettoSconosciuto;

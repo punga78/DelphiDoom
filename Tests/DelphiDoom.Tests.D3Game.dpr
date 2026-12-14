@@ -26,6 +26,7 @@ uses
   DelphiDoom.D3Game.PlayerJournal in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.pas',
   DelphiDoom.D3Game.PlayerJournal.Types in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.Types.pas',
   DelphiDoom.D3Game.Local in '..\IdTech4\D3Game\DelphiDoom.D3Game.Local.pas',
+  DelphiDoom.D3Game.ActorScripts.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.ActorScripts.Intf.pas',
   DelphiDoom.D3Game.Camera in '..\IdTech4\D3Game\DelphiDoom.D3Game.Camera.pas',
   DelphiDoom.D3Game.Camera.Types in '..\IdTech4\D3Game\DelphiDoom.D3Game.Camera.Types.pas',
   DelphiDoom.D3Game.ViewFov in '..\IdTech4\D3Game\DelphiDoom.D3Game.ViewFov.pas',

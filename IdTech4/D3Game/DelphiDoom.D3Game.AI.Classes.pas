@@ -22,7 +22,8 @@ unit DelphiDoom.D3Game.AI.Classes;
 interface
 
 uses
-  DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local,
+  DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
+  DelphiDoom.D3Game.Local,
   DelphiDoom.D3Game.Animation.Intf;
 
 type
@@ -34,14 +35,14 @@ type
   public
     /// <summary>The three classes with their events, spawn functions and factories</summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents; const AGame: TD3GameLocal;
-      const AAnimation: ID3Animation); static;
+      const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation); static;
   end;
 
 implementation
 
 uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor,
-  DelphiDoom.D3Game.AI;
+  DelphiDoom.D3Game.AI, DelphiDoom.D3Game.Actor.Events;
 
 const
   SGibbableClass = 'idAFEntity_Gibbable';
@@ -51,7 +52,7 @@ const
   SAIClass = 'idAI';
 
 class procedure TD3AIClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-  const AGame: TD3GameLocal; const AAnimation: ID3Animation);
+  const AGame: TD3GameLocal; const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation);
 var
   LGame: TD3GameLocal;
   LAnimation: ID3Animation;
@@ -63,11 +64,11 @@ begin
     begin
       Result := TD3AFAttachment.Create(LGame, LGame, LAnimation);
     end, TD3Entity.SpawnClass);
-  AClasses.Declare(SActorClass, SGibbableClass,
+  TD3ActorEvents.Declare(AClasses.Declare(SActorClass, SGibbableClass,
     function: TD3Class
     begin
       Result := TD3Actor.Create(LGame, LGame, LAnimation);
-    end, TD3Actor.SpawnClass);
+    end, TD3Actor.SpawnClass), ADefinitions);
   TD3AI.DeclareEvents(AClasses.Declare(SAIClass, SActorClass,
     function: TD3Class
     begin

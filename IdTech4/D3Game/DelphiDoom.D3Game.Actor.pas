@@ -1,11 +1,12 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Doom 3 game library - idActor, the spawn state only             }
+{  DelphiDoom: Doom 3 game library - idActor: spawn, script and animations    }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Actor.h, Actor.cpp (idActor: Spawn,      }
-{  FinishSetup, SetupBody, SetupHead, Attach, Hide, Show, the destructor). The }
-{  joints copied to the head, the articulated figure, the IK, the vision, the  }
-{  pain, the animation states and the script thread are not ported.            }
+{  FinishSetup, SetupBody, SetupHead, Attach, Hide, Show, CheckBlink, the    }
+{  script object with its thread, the destructor). The joints copied to the   }
+{  head, the articulated figure, the IK, the vision and the pain are not      }
+{  ported.                                                                    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -26,14 +27,16 @@ interface
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.AFAttachment;
+  DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor.Anims, DelphiDoom.D3Game.Actor.Script,
+  DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Intf;
 
 type
   /// <summary>
   ///   idActor: an animated creature. It has the state that <c>Spawn</c> reads from its arguments, spawns its head
   ///   (<c>def_head</c>) and its attachments (<c>def_attach</c>) and binds them to its joints, hides and shows what is
-  ///   bound to it and gets the data of its script object. The script of the object does not run: its constructor is
-  ///   for the state machine, which is not ported.
+  ///   bound to it. With a script object it has the thread of the script and the three animation states, which
+  ///   <c>idAI::Think</c> (or whoever owns the mind) runs. A script error stops the scripts of that actor with a
+  ///   warning, where the original drops the map.
   /// </summary>
   TD3Actor = class(TD3AFEntityGibbable)
   strict private
@@ -48,6 +51,22 @@ type
     FFinalBoss: Boolean;
     FHead: TD3EntityPtr;
     FAttachments: TArray<TD3EntityPtr>;
+    FAnims: TD3ActorAnims;
+    FScript: TD3ActorScript;
+    FScriptFailed: Boolean;
+    FBlinkAnim: Integer;
+    FBlinkTime: Integer;
+    FBlinkMinimum: Integer;
+    FBlinkMaximum: Integer;
+    FPainTime: Integer;
+    function AnimSource: TD3ActorAnimSource;
+    procedure ConstructScript;
+    procedure SetupBody;
+    function HasScriptFunction(const AName: AnsiString): Boolean;
+    procedure MissingFunction(const AName: AnsiString);
+    procedure FailScript(const AText: string);
+    procedure DeconstructScript;
+    function NextBlinkTime: Integer;
     procedure SpawnActor;
     procedure ReadSpawnState;
     procedure CheckSoundJoint;
@@ -65,13 +84,46 @@ type
     procedure SetTeam(const ATeam: Integer);
     /// <summary>idActor::rank; idAI reads it again</summary>
     procedure SetRank(const ARank: Integer);
+    /// <summary>idActor::UpdateScript: the state function of the script</summary>
+    procedure UpdateScript;
+    /// <summary>idActor::UpdateAnimState: the functions of the animation states</summary>
+    procedure UpdateAnimState;
+    /// <summary>idActor::CheckBlink</summary>
+    procedure CheckBlink;
   public
+    /// <summary>An actor with idle animation states and no script</summary>
+    constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
+      const AAnimation: ID3Animation);
     /// <summary>idActor::Spawn (the classes above it have run)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>idActor::~idActor: the head and the attachments are removed, also the ones that are not bound</summary>
     destructor Destroy; override;
     /// <summary>The head of <c>def_head</c>; nil if there is none or it is gone</summary>
     function GetHead: TD3AFAttachment;
+    /// <summary>idActor::SetAnimState: an error if the object has no such function or the channel is unknown</summary>
+    procedure SetAnimState(const AChannel: Integer; const AName: AnsiString; const ABlendFrames: Integer);
+    /// <summary><c>setState</c> (which stops the thread) and <c>setNextState</c>: an error for a missing one</summary>
+    procedure SetNextState(const AName: AnsiString; const AStop: Boolean);
+    /// <summary>The thread that runs an event handler, for the return values; may be nil</summary>
+    function ScriptThreads: ID3ScriptThreads;
+    /// <summary>The state function of the script; empty before the first one</summary>
+    function ScriptState: AnsiString;
+    /// <summary>An error of the game if the channel is not head, torso or legs</summary>
+    procedure CheckAnimGroup(const AChannel: Integer);
+    /// <summary>gameLocal.Error for the events of the actor</summary>
+    procedure ScriptError(const AText: AnsiString);
+    /// <summary>idActor::Event_EnableEyeFocus: draws the time of the next blink</summary>
+    procedure EnableEyeFocus;
+    /// <summary>idActor::Event_DisableEyeFocus: the eyelids are cleared</summary>
+    procedure DisableEyeFocus;
+    /// <summary>idActor::Event_PreventPain</summary>
+    procedure PreventPain(const ASeconds: Single);
+    /// <summary>The animation states of head, torso and legs</summary>
+    property Anims: TD3ActorAnims read FAnims;
+    /// <summary>A script error has stopped the scripts of the actor</summary>
+    property ScriptFailed: Boolean read FScriptFailed;
+    /// <summary>idActor::painTime: no pain animation before it (the pain itself is not ported)</summary>
+    property PainTime: Integer read FPainTime;
     /// <summary>The number of entities attached by <c>def_attach</c></summary>
     function NumAttachments: Integer;
     /// <summary>The attached entity of that place; nil if it is gone</summary>
@@ -104,8 +156,8 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Animator,
-  DelphiDoom.Models.Anim.Types, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
-  DelphiDoom.D3Game.Light;
+  DelphiDoom.Models.Anim.Types, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
+  DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.Light, DelphiDoom.Models.Anim.Blend.Types;
 
 const
   SScriptObjectMissing = 'Script object ''%s'' not found on entity ''%s''.';
@@ -121,12 +173,26 @@ const
   SPoseAnim = 'ik_pose';
   SBlinkAnim = 'blink';
   SHeadAnim = 'def_head';
-  MILLISECONDS_PER_SECOND = 1000;
+  SIdleAnim = 'idle';
+  SMissingConstructor = 'Missing constructor on ''%s'' for entity ''%s''';
+  SMissingFunction = 'Can''t find function ''%s'' in object ''%s''';
+  SUnknownAnimGroup = 'idActor: Unknown anim group';
+  SScriptStopped = 'the scripts of ''%s'' are stopped by an error: %s';
+  SDestructorFailed = 'the script destructor of ''%s'' failed: %s';
+  SLockup = 'idActor::UpdateScript: exited loop to prevent lockup';
   DEGREES_TO_RADIANS = Pi / 180;
 
 class procedure TD3Actor.SpawnClass(const AInstance: TD3Class);
 begin
   TD3Actor(AInstance).SpawnActor;
+end;
+
+constructor TD3Actor.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
+  const AAnimation: ID3Animation);
+begin
+  inherited Create(AWorld, AEventCanceller, AAnimation);
+  FAnims := TD3ActorAnims.Create(AnimSource);
+  FScript := TD3ActorScript.Create;
 end;
 
 procedure TD3Actor.SpawnActor;
@@ -143,9 +209,7 @@ begin
   CheckSoundJoint;
   FFinalBoss := SpawnArgs.GetBool('finalBoss');
   FinishSetup;
-  // idActor::SetupBody: the poses of the spawn are cleared
-  Animator.ClearAllAnims(CurrentTime, 0);
-  Animator.ClearAllJoints;
+  SetupBody;
 end;
 
 function TD3Actor.CurrentTime: Integer;
@@ -173,7 +237,8 @@ begin
   FViewAxis := GetPhysics.GetAxis;
   LFieldOfView := SpawnArgs.GetFloat('fov', '90');
   FFovDot := Cos(LFieldOfView * 0.5 * DEGREES_TO_RADIANS);
-  FPainDelay := Trunc(SpawnArgs.GetFloat('pain_delay') * MILLISECONDS_PER_SECOND);
+  // SEC2MS: idMath::FtoiFast rounds to the nearest
+  FPainDelay := Round(SpawnArgs.GetFloat('pain_delay') * D3_SEC2MS);
   FPainThreshold := SpawnArgs.GetInt('pain_threshold');
 end;
 
@@ -309,8 +374,11 @@ begin
     LTarget := LHead
   else
     LTarget := Self;
-  // the blinking is not ported: the look up draws a number of the game as the original does
-  LTarget.FindAnim(SBlinkAnim);
+  FBlinkAnim := LTarget.FindAnim(SBlinkAnim);
+  // it is ok to blink right away
+  FBlinkTime := 0;
+  FBlinkMinimum := Round(SpawnArgs.GetFloat('blink_min', '0.5') * D3_SEC2MS);
+  FBlinkMaximum := Round(SpawnArgs.GetFloat('blink_max', '8') * D3_SEC2MS);
   LAnim := LTarget.FindAnim(SHeadAnim);
   if LAnim = 0 then
     Exit;
@@ -337,9 +405,277 @@ begin
   if not (SpawnArgs.GetString('scriptobject', '', LType) and (Length(LType) > 0) and Assigned(Game)) then
     Exit;
   LObjects := Game.GetScriptObjects;
-  // the data of the object only: the thread that would run its constructor belongs to the state machine
   if Assigned(LObjects) and not LObjects.SetType(EntityNumber, LType) then
     World.Error(AnsiString(Format(SScriptObjectMissing, [string(LType), string(GetName)])));
+  if Assigned(LObjects) then
+    ConstructScript;
+end;
+
+procedure TD3Actor.ConstructScript;
+var
+  LScripts: ID3ActorScripts;
+begin
+  LScripts := Game.GetActorScripts;
+  if not Assigned(LScripts) then
+    Exit;
+  if not LScripts.HasFunction(EntityNumber, 'init') then
+    World.Error(AnsiString(Format(SMissingConstructor, [string(LScripts.GetTypeName(EntityNumber)),
+      string(GetName)])));
+  // init the data of the object; the constructor runs at the first update of the script
+  LScripts.ClearObject(EntityNumber);
+  FScript.Construct(EntityNumber, LScripts.CreateThread(GetName));
+end;
+
+function TD3Actor.AnimSource: TD3ActorAnimSource;
+var
+  LSelf: TD3Actor;
+begin
+  // a local: a closure that captures the implicit Self is fragile at 64 bit
+  LSelf := Self;
+  Result.Body :=
+    function: TAnimator
+    begin
+      Result := LSelf.Animator;
+    end;
+  Result.Head :=
+    function: TAnimator
+    var
+      LHead: TD3AFAttachment;
+    begin
+      LHead := LSelf.GetHead;
+      if Assigned(LHead) then
+        Result := LHead.Animator
+      else
+        Result := nil;
+    end;
+  Result.FindBodyAnim :=
+    function(AName: AnsiString): Integer
+    begin
+      Result := LSelf.FindAnim(AName);
+    end;
+  Result.FindHeadAnim :=
+    function(AName: AnsiString): Integer
+    var
+      LHead: TD3AFAttachment;
+    begin
+      LHead := LSelf.GetHead;
+      if Assigned(LHead) then
+        Result := LHead.FindAnim(AName)
+      else
+        Result := 0;
+    end;
+  Result.Time :=
+    function: Integer
+    begin
+      Result := LSelf.CurrentTime;
+    end;
+end;
+
+procedure TD3Actor.SetupBody;
+var
+  LHead: TD3AFAttachment;
+  LScripts: ID3ActorScripts;
+  LSource: TD3ActorAnimSource;
+  LEyeHeight: AnsiString;
+
+  function NewThread: ID3ScriptThread;
+  begin
+    Result := nil;
+    if Assigned(LScripts) then
+      Result := LScripts.CreateThread('');
+  end;
+
+begin
+  // the poses of the spawn are cleared
+  Animator.ClearAllAnims(CurrentTime, 0);
+  Animator.ClearAllJoints;
+  LHead := GetHead;
+  // without the key the original bases the eyes on the idle animation: the search draws a number of the game
+  if not SpawnArgs.GetString('eye_height', '', LEyeHeight) then
+    if Assigned(LHead) then
+      LHead.FindAnim(SIdleAnim)
+    else
+      FindAnim(SIdleAnim);
+
+  LScripts := nil;
+  if Assigned(Game) then
+    LScripts := Game.GetActorScripts;
+  LSource := AnimSource;
+  if Assigned(LHead) then
+    FAnims.Head.Init(EntityNumber, ANIMCHANNEL_ALL, LSource.Head, LSource.Time, NewThread)
+  else
+    FAnims.Head.Init(EntityNumber, ANIMCHANNEL_HEAD, LSource.Body, LSource.Time, NewThread);
+  FAnims.WaitState := '';
+  FAnims.Torso.Init(EntityNumber, ANIMCHANNEL_TORSO, LSource.Body, LSource.Time, NewThread);
+  FAnims.Legs.Init(EntityNumber, ANIMCHANNEL_LEGS, LSource.Body, LSource.Time, NewThread);
+end;
+
+procedure TD3Actor.FailScript(const AText: string);
+begin
+  FScriptFailed := True;
+  Warn(Format(SScriptStopped, [string(GetName), Trim(AText)]));
+  FScript.Stop;
+  FAnims.Head.Disable;
+  FAnims.Torso.Disable;
+  FAnims.Legs.Disable;
+end;
+
+procedure TD3Actor.UpdateScript;
+begin
+  if FScriptFailed then
+    Exit;
+  try
+    if not FScript.Update then
+      FScript.Warning(SLockup);
+  except
+    on LError: EDoomScriptError do
+      FailScript(LError.Message);
+    on LError: ED3GameException do
+      FailScript(LError.Message);
+  end;
+end;
+
+procedure TD3Actor.UpdateAnimState;
+begin
+  if FScriptFailed then
+    Exit;
+  try
+    FAnims.UpdateStates;
+  except
+    on LError: EDoomScriptError do
+      FailScript(LError.Message);
+    on LError: ED3GameException do
+      FailScript(LError.Message);
+  end;
+end;
+
+procedure TD3Actor.DeconstructScript;
+var
+  LScripts: ID3ActorScripts;
+begin
+  // the destructor of the script object does not run when the map goes
+  LScripts := Game.GetActorScripts;
+  if Game.IsShuttingDown or not Assigned(LScripts) or not FScript.IsActive then
+    Exit;
+  try
+    LScripts.Deconstruct(EntityNumber);
+  except
+    // a destructor does not raise
+    on LError: EDoomScriptError do
+      Warn(Format(SDestructorFailed, [string(GetName), Trim(LError.Message)]));
+    on LError: ED3GameException do
+      Warn(Format(SDestructorFailed, [string(GetName), Trim(LError.Message)]));
+  end;
+end;
+
+function TD3Actor.NextBlinkTime: Integer;
+begin
+  Result := Trunc(CurrentTime + FBlinkMinimum + Game.RandomFloat * (FBlinkMaximum - FBlinkMinimum));
+end;
+
+procedure TD3Actor.CheckBlink;
+var
+  LHead: TD3AFAttachment;
+  LAnimator: TAnimator;
+begin
+  if (FBlinkAnim = 0) or (Health <= 0) or not FAnims.AllowEyeFocus or (FBlinkTime > CurrentTime) then
+    Exit;
+  LHead := GetHead;
+  if Assigned(LHead) then
+    LAnimator := LHead.Animator
+  else
+    LAnimator := Animator;
+  LAnimator.PlayAnim(ANIMCHANNEL_EYELIDS, FBlinkAnim, CurrentTime, 1);
+  FBlinkTime := NextBlinkTime;
+end;
+
+procedure TD3Actor.EnableEyeFocus;
+begin
+  FAnims.AllowEyeFocus := True;
+  if Assigned(Game) then
+    FBlinkTime := NextBlinkTime;
+end;
+
+procedure TD3Actor.DisableEyeFocus;
+var
+  LHead: TD3AFAttachment;
+  LAnimator: TAnimator;
+begin
+  FAnims.AllowEyeFocus := False;
+  LHead := GetHead;
+  if Assigned(LHead) then
+    LAnimator := LHead.Animator
+  else
+    LAnimator := Animator;
+  LAnimator.Clear(ANIMCHANNEL_EYELIDS, CurrentTime, AnimFrameToMilliseconds(2));
+end;
+
+procedure TD3Actor.PreventPain(const ASeconds: Single);
+begin
+  FPainTime := CurrentTime + Round(ASeconds * D3_SEC2MS);
+end;
+
+procedure TD3Actor.ScriptError(const AText: AnsiString);
+begin
+  World.Error(AText);
+end;
+
+procedure TD3Actor.CheckAnimGroup(const AChannel: Integer);
+begin
+  if not Assigned(FAnims.StateOf(AChannel)) then
+    World.Error(SUnknownAnimGroup);
+end;
+
+function TD3Actor.HasScriptFunction(const AName: AnsiString): Boolean;
+var
+  LScripts: ID3ActorScripts;
+begin
+  LScripts := nil;
+  if Assigned(Game) then
+    LScripts := Game.GetActorScripts;
+  Result := Assigned(LScripts) and LScripts.HasFunction(EntityNumber, AName);
+end;
+
+procedure TD3Actor.MissingFunction(const AName: AnsiString);
+var
+  LScripts: ID3ActorScripts;
+  LType: AnsiString;
+begin
+  LType := '';
+  if Assigned(Game) then
+  begin
+    LScripts := Game.GetActorScripts;
+    if Assigned(LScripts) then
+      LType := LScripts.GetTypeName(EntityNumber);
+  end;
+  World.Error(AnsiString(Format(SMissingFunction, [string(AName), string(LType)])));
+end;
+
+procedure TD3Actor.SetAnimState(const AChannel: Integer; const AName: AnsiString; const ABlendFrames: Integer);
+begin
+  if not HasScriptFunction(AName) then
+    MissingFunction(AName);
+  CheckAnimGroup(AChannel);
+  FAnims.SetAnimState(AChannel, AName, ABlendFrames);
+end;
+
+procedure TD3Actor.SetNextState(const AName: AnsiString; const AStop: Boolean);
+begin
+  if not HasScriptFunction(AName) then
+    MissingFunction(AName);
+  FScript.SetNextState(AName, AStop);
+end;
+
+function TD3Actor.ScriptThreads: ID3ScriptThreads;
+begin
+  Result := nil;
+  if Assigned(Game) then
+    Result := Game.GetScriptThreads;
+end;
+
+function TD3Actor.ScriptState: AnsiString;
+begin
+  Result := FScript.State;
 end;
 
 procedure TD3Actor.SetTeam(const ATeam: Integer);
@@ -382,6 +718,8 @@ var
   LEntity: TD3Entity;
   LIndex: Integer;
 begin
+  if Assigned(Game) then
+    DeconstructScript;
   if Assigned(Game) and Assigned(Game.GetEvents) then
   begin
     LHead := GetHead;
@@ -398,6 +736,11 @@ begin
         LEntity.PostEventMS(Game.GetEvents.Remove, 0);
     end;
   end;
+  // idActor::ShutdownThreads: the animation states, then the script
+  FreeAndNil(FAnims);
+  if Assigned(FScript) then
+    FScript.Shutdown;
+  FreeAndNil(FScript);
   inherited Destroy;
 end;
 

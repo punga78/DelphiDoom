@@ -1,0 +1,315 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: unit tests of the scripts of the actors of the Doom 3 game      }
+{  library: constructor, states, animation states and events (synthetic data)  }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.D3Game.ActorScript;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Decl.Intf,
+  DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Game.Composition, DelphiDoom.D3Game.AI,
+  DelphiDoom.Tests.IdLib.Fakes;
+
+type
+  [TestFixture]
+  [Category('D3Game')]
+  TTestD3GameActorScript = class
+  strict private
+    FFiles: TIdLibMemoryFileSystem;
+    FFilesRef: IIdLibFileSystem;
+    FLog: TIdLibLogRecorder;
+    FLogRef: IIdLibLog;
+    FManager: IDeclManager;
+    FConsole: TIdTech4Console;
+    FComposition: TD3GameComposition;
+    FFrame: Integer;
+    procedure SetDataFile(const AName, AFile: string);
+    procedure Frames(const ACount: Integer);
+    function AI(const AName: AnsiString): TD3AI;
+    procedure Activate(const AName: AnsiString);
+    function Printed(const AText: string): Integer;
+  public
+    [Setup]
+    procedure Setup;
+    [TearDown]
+    procedure TearDown;
+    [Test]
+    procedure NonDovrebbeEseguireIlCostruttoreAlloSpawn;
+    [Test]
+    procedure DovrebbeEntrareNelloStatoAlPrimoPensiero;
+    [Test]
+    procedure DovrebbeSvegliarsiQuandoAttivata;
+    [Test]
+    procedure DovrebbeFinireLAnimazioneERiavviareLoStatoRiabilitato;
+    [Test]
+    procedure DovrebbeFermarsiConUnAvvisoDopoVentiCambiDiStato;
+    [Test]
+    procedure DovrebbeFermareGliScriptDiUnAttoreConUnErrore;
+    [Test]
+    procedure DovrebbeAvvisareUnaVoltaPerUnEventoNonSupportato;
+    [Test]
+    procedure DovrebbeEseguireDestroyAllaRimozione;
+    [Test]
+    procedure NonDovrebbeEseguireDestroyAllaChiusuraDellaMappa;
+  end;
+
+implementation
+
+uses
+  System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.DoomScript.Types,
+  DelphiDoom.D3Game.Entity, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.Tests.D3Game.SyntheticData;
+
+const
+  SScript =
+    'scriptEvent void waitFrame();'#10 +
+    'scriptEvent void animState( float channel, string name, float blend );'#10 +
+    'scriptEvent float playAnim( float channel, string name );'#10 +
+    'scriptEvent float playCycle( float channel, string name );'#10 +
+    'scriptEvent float animDone( float channel, float blend );'#10 +
+    'scriptEvent float hasAnim( float channel, string name );'#10 +
+    'scriptEvent float inAnimState( float channel, string name );'#10 +
+    'scriptEvent void overrideAnim( float channel );'#10 +
+    'scriptEvent void enableAnim( float channel, float blend );'#10 +
+    'scriptEvent void setState( string name );'#10 +
+    'scriptEvent string getState();'#10 +
+    'scriptEvent entity getEnemy();'#10 +
+    'object monster {'#10 +
+    '  boolean AI_ACTIVATED;'#10 +
+    '  void init();'#10 +
+    '  void destroy();'#10 +
+    '  void state_Begin();'#10 +
+    '  void state_Active();'#10 +
+    '  void Torso_Idle();'#10 +
+    '};'#10 +
+    'void monster::init() {'#10 +
+    '  sys.println( "init ran" );'#10 +
+    '  animState( 1, "Torso_Idle", 0 );'#10 +
+    '  setState( "state_Begin" );'#10 +
+    '}'#10 +
+    'void monster::destroy() { sys.println( "destroy ran" ); }'#10 +
+    'void monster::Torso_Idle() {'#10 +
+    '  sys.println( "torso idle" );'#10 +
+    '  playCycle( 1, "idle" );'#10 +
+    '  while( 1 ) { sys.waitFrame(); }'#10 +
+    '}'#10 +
+    'void monster::state_Begin() {'#10 +
+    '  sys.println( "monster begins" );'#10 +
+    '  while( !AI_ACTIVATED ) { sys.waitFrame(); }'#10 +
+    '  setState( "state_Active" );'#10 +
+    '}'#10 +
+    'void monster::state_Active() {'#10 +
+    '  if ( !hasAnim( 1, "nothing" ) && inAnimState( 1, "Torso_Idle" ) ) { sys.println( "queries ok" ); }'#10 +
+    '  if ( playAnim( 1, "idle" ) ) { sys.println( "playing" ); }'#10 +
+    '  while( !animDone( 1, 0 ) ) { sys.waitFrame(); }'#10 +
+    '  sys.println( "anim done" );'#10 +
+    '  overrideAnim( 1 );'#10 +
+    '  enableAnim( 1, 0 );'#10 +
+    '  while( 1 ) { sys.waitFrame(); }'#10 +
+    '}'#10 +
+    'object pingpong { void init(); void state_Ping(); void state_Pong(); };'#10 +
+    'void pingpong::init() { setState( "state_Ping" ); }'#10 +
+    'void pingpong::state_Ping() { setState( "state_Pong" ); }'#10 +
+    'void pingpong::state_Pong() { setState( "state_Ping" ); }'#10 +
+    'object broken { void init(); };'#10 +
+    'void broken::init() { setState( "state_Nothing" ); }'#10 +
+    'object curious { void init(); };'#10 +
+    'void curious::init() {'#10 +
+    '  getEnemy();'#10 +
+    '  getEnemy();'#10 +
+    '  while( 1 ) { sys.waitFrame(); }'#10 +
+    '}'#10;
+  SDefinitions =
+    'model test_cube {'#10 +
+    '  mesh models/test/cube.md5mesh'#10 +
+    '  anim idle models/test/cube.md5anim'#10 +
+    '}'#10 +
+    'entityDef ai_thing { "spawnclass" "idAI" "model" "test_cube" "size" "16 16 64" "health" "20" }'#10;
+  // at 16 ms a frame: far more than the 83 ms of the three frames of the cube
+  ANIM_FRAMES = 30;
+
+function MonsterText(const ANumber: Integer; const AName, AObject: AnsiString): AnsiString;
+begin
+  Result := AnsiString(Format(
+    '// entity %d'#10'{'#10'"classname" "ai_thing"'#10'"name" "%s"'#10'"origin" "0 %d 40"'#10 +
+    '"scriptobject" "%s"'#10'}'#10, [ANumber, string(AName), ANumber * 100, string(AObject)]));
+end;
+
+procedure TTestD3GameActorScript.SetDataFile(const AName, AFile: string);
+var
+  LBytes: TBytes;
+  LData: AnsiString;
+begin
+  LBytes := TFile.ReadAllBytes(TTestFiles.DataFile('Models\md5', AFile));
+  SetString(LData, PAnsiChar(@LBytes[0]), Length(LBytes));
+  FFiles.SetFile(AnsiString(AName), LData);
+end;
+
+procedure TTestD3GameActorScript.Setup;
+var
+  LSource: TDeclMemorySource;
+  LSourceRef: IInterface;
+begin
+  FFiles := TIdLibMemoryFileSystem.Create;
+  FFilesRef := FFiles;
+  FFiles.SetFile('script/doom_defs.script', TD3SyntheticData.DOOM_DEFS);
+  FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN + SScript);
+  FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True) + MonsterText(3, 'ai1', 'monster') +
+    MonsterText(4, 'ping1', 'pingpong') + MonsterText(5, 'broken1', 'broken') +
+    MonsterText(6, 'curious1', 'curious'));
+  SetDataFile('models/test/cube.md5mesh', 'cube.md5mesh');
+  SetDataFile('models/test/cube.md5anim', 'cube.md5anim');
+  FLog := TIdLibLogRecorder.Create;
+  FLogRef := FLog;
+  LSource := TDeclMemorySource.Create;
+  LSourceRef := LSource;
+  LSource.Add('def/maps.def', TD3SyntheticData.DECLS);
+  LSource.Add('def/ai.def', SDefinitions);
+  LSource.Add('materials/test.mtr', TD3SyntheticData.MATERIALS);
+  FManager := TDeclFactory.CreateStandardManager(LSource, FLogRef, True);
+  FConsole := TIdTech4Console.Create(FLogRef);
+  FConsole.Init;
+  FComposition := TD3GameComposition.Create(FFilesRef, FLogRef, FManager, FConsole.CVars);
+  FComposition.Loader.LoadMap('maps/a');
+  FFrame := 0;
+end;
+
+procedure TTestD3GameActorScript.TearDown;
+begin
+  FreeAndNil(FComposition);
+  FManager := nil;
+  FConsole.Shutdown;
+  FreeAndNil(FConsole);
+  FLogRef := nil;
+  FFilesRef := nil;
+end;
+
+procedure TTestD3GameActorScript.Frames(const ACount: Integer);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 1 to ACount do
+  begin
+    Inc(FFrame);
+    FComposition.Runner.RunFrame(FFrame);
+  end;
+end;
+
+function TTestD3GameActorScript.AI(const AName: AnsiString): TD3AI;
+var
+  LEntity: TD3Entity;
+begin
+  LEntity := FComposition.Game.FindEntity(AName);
+  Assert.IsNotNull(LEntity, string(AName) + ' ' + FLog.Entries.Text);
+  Result := LEntity as TD3AI;
+end;
+
+procedure TTestD3GameActorScript.Activate(const AName: AnsiString);
+var
+  LArgs: TDoomScriptEventArgs;
+  LEntity: TD3AI;
+begin
+  LEntity := AI(AName);
+  LArgs := Default(TDoomScriptEventArgs);
+  LArgs[0] := TD3Entity.EntityArg(nil);
+  Assert.IsTrue(LEntity.ProcessEvent(FComposition.Game.GetEvents.Activate, LArgs), 'activate');
+end;
+
+function TTestD3GameActorScript.Printed(const AText: string): Integer;
+var
+  LAll: string;
+  LPosition: Integer;
+begin
+  LAll := FLog.Entries.Text;
+  Result := 0;
+  LPosition := Pos(AText, LAll);
+  while LPosition > 0 do
+  begin
+    Inc(Result);
+    LPosition := Pos(AText, LAll, LPosition + Length(AText));
+  end;
+end;
+
+procedure TTestD3GameActorScript.NonDovrebbeEseguireIlCostruttoreAlloSpawn;
+begin
+  Assert.AreEqual(0, Printed('init ran'), FLog.Entries.Text);
+  Assert.AreEqual('', string(AI('ai1').ScriptState));
+end;
+
+procedure TTestD3GameActorScript.DovrebbeEntrareNelloStatoAlPrimoPensiero;
+begin
+  Frames(3);
+  Assert.AreEqual(1, Printed('init ran'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('monster begins'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('torso idle'), FLog.Entries.Text);
+  Assert.AreEqual('state_Begin', string(AI('ai1').ScriptState));
+  Assert.AreEqual('Torso_Idle', string(AI('ai1').Anims.Torso.State));
+  Assert.IsFalse(AI('ai1').Anims.Torso.Disabled);
+  Assert.IsFalse(AI('ai1').ScriptFailed, FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeSvegliarsiQuandoAttivata;
+begin
+  Frames(3);
+  Activate('ai1');
+  Frames(2);
+  Assert.AreEqual('state_Active', string(AI('ai1').ScriptState), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('queries ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('playing'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeFinireLAnimazioneERiavviareLoStatoRiabilitato;
+begin
+  Frames(3);
+  Activate('ai1');
+  Frames(ANIM_FRAMES);
+  Assert.AreEqual(1, Printed('anim done'), FLog.Entries.Text);
+  Assert.AreEqual(2, Printed('torso idle'), 'enableAnim riavvia la funzione dello stato');
+  Assert.IsFalse(AI('ai1').Anims.Torso.Disabled);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeFermarsiConUnAvvisoDopoVentiCambiDiStato;
+begin
+  Frames(2);
+  Assert.IsTrue(Printed('exited loop to prevent lockup') > 0, FLog.Entries.Text);
+  Assert.IsFalse(AI('ping1').ScriptFailed);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeFermareGliScriptDiUnAttoreConUnErrore;
+begin
+  Frames(5);
+  Assert.IsTrue(AI('broken1').ScriptFailed, FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('the scripts of ''broken1'' are stopped by an error'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('init ran'), 'gli altri attori continuano');
+end;
+
+procedure TTestD3GameActorScript.DovrebbeAvvisareUnaVoltaPerUnEventoNonSupportato;
+begin
+  Frames(3);
+  Assert.AreEqual(1, Printed('script event ''getEnemy'' is not supported'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeEseguireDestroyAllaRimozione;
+begin
+  Frames(3);
+  AI('ai1').PostEventMS(FComposition.Game.GetEvents.Remove, 0);
+  Frames(2);
+  Assert.IsNull(FComposition.Game.FindEntity('ai1'));
+  Assert.AreEqual(1, Printed('destroy ran'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.NonDovrebbeEseguireDestroyAllaChiusuraDellaMappa;
+begin
+  Frames(3);
+  FComposition.Loader.UnloadMap;
+  Assert.AreEqual(0, Printed('destroy ran'), FLog.Entries.Text);
+end;
+
+end.

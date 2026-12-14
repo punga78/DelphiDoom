@@ -465,3 +465,23 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Non portati**: `copy_joint` (la testa non copia i giunti del corpo), `SetupDamageGroups` (il danno della testa va al suo giunto), `modelOffset`/`viewAxis` nella trasformazione visiva dell'attore (`idActor::GetPhysicsToVisualTransform`: le parti legate non hanno lo scostamento che il C++ aggiunge a `renderEntity.origin`), combat model, effetti del danno, la figura articolata del genitore (i giunti dei lampadari `idAFEntity_Generic` sono quelli della posa di partenza), `idMoveableItem`/`idMoveablePDAItem`.
 - `GetEntityByNumber` risponde nil mentre il gioco viene liberato (le entita' restano in tabella dopo essere sparite): il distruttore di `idActor` lo richiede.
 - **Parita': nessuna.** Test `D3Game.Bind` (progetto `Tests.D3Host`), attesi ricavati a mano sul cubo md5. **Golden**: nessuna riga deve cambiare (nessuno scenario di `Tests\Data` usa giunti, teste o allegati). In `mars_city1` (dati letti: 84 `bindToJoint`, 55 attori con `def_head`, allegati `idAnimated` e 7 `idMoveablePDAItem`; **mappa non eseguita**) cambiano: numero di entita' (teste e allegati), numeri delle entita' dopo ogni attore, sequenza casuale (`ik_pose`, `bindanim`, `blink`, spawn degli allegati), posizioni delle parti legate, avvisi (spariscono gli 84 del bind, compaiono quelli delle PDA).
+
+**Ondata 43**: lo script degli attori. Il costruttore (`init`) e le funzioni di stato di `idActor` girano sul loro thread, con i tre `idAnimState` (testa, busto, gambe) e gli eventi di animazione; `idAI::Think` fa `UpdateAIScript`.
+
+| C++ | Pascal |
+|---|---|
+| `idActor::ConstructScriptObject`, `SetState`, `UpdateScript`, `ShutdownThreads` | `TD3ActorScript` (`Actor.Script`) e `TD3Actor` |
+| `idAnimState` | `TD3AnimState` (`AnimState`) |
+| `SetAnimState`, `GetAnim`, `SyncAnimChannels`, `Event_PlayAnim/PlayCycle/IdleAnim/OverrideAnim/SetSyncedAnimWeight`, `waitState`, `animPrefix` | `TD3ActorAnims` (`Actor.Anims`) |
+| le righe `EVENT` di `idActor` | `TD3ActorEvents` (`Actor.Events`) |
+| `idThread` e `idScriptObject` visti dall'attore, `idScriptBool` | `ID3ActorScripts`, `ID3ScriptThread` (`ActorScripts.Intf`); `TD3ScriptActors`, `TD3ScriptThread` sopra la macchina; `TD3GameServices.ActorScripts` (nil: nessuno script, come prima) |
+| `idActor::CheckBlink`, `SetupBody` (i thread), `LinkScriptVariables` (`AI_ACTIVATED`, `AI_DEAD`, `AI_PAIN`, `AI_SPECIAL_DAMAGE`, `AI_PUSHED`) | `TD3Actor`, `TD3AI` |
+
+- **Ordine**: come nel C++ il costruttore non gira allo spawn ma al primo `Think` della AI (nessun cambio dei caricamenti); i thread nascono nell'ordine script, testa, busto, gambe (la numerazione dei thread cambia: quattro per attore con oggetto, tre senza).
+- **Scostamento: errori di script**. Un errore (runaway, funzione mancante, `checkAnim` su un modello non caricato) in `UpdateScript`/`UpdateAnimState` ferma gli script di **quell'attore** con un avviso; il C++ chiude la mappa. Gli errori dei dati allo spawn (tipo o costruttore mancante) restano errori.
+- **Eventi non portati**: rispondono il valore neutro (come il C++), e `IDoomScriptUnsupportedEvents` (`DoomScript`, nuova, facoltativa per l'host) fa dare a `TD3ScriptHost` un avviso la prima volta per nome di evento, per ogni entita'.
+- **`destroy`** gira alla rimozione di un attore, non alla chiusura della mappa (`ID3EntityGame.IsShuttingDown`). Le entita' non attori restano senza oggetto.
+- **Scostamenti**: `AI_ONGROUND`, `AI_MOVE_DONE` e gli altri flag di movimento e percezione non sono scritti; i nemici sono sempre nessuno; `getPainAnim` e' `pain`; passi e IK rispondono senza fare nulla; `waitAction` e gli altri eventi di `idAI` non sono portati (uno script che aspetta un'azione prosegue subito); niente dormienza per PVS, quindi girano tutte le AI; le cinematiche di `idAI` (`num_cinematics`) restano non giocate; `PlayChatter` non portato.
+- **Numeri casuali**: ora si estraggono anche la ricerca di `idle` di `SetupBody` (senza `eye_height`), `CheckBlink` ed `enableEyeFocus`, oltre a cio' che estraggono gli script.
+- `pain_delay` era troncato: `SEC2MS` arrotonda (`FtoiFast`).
+- **Parita': nessuna** (attesi ricavati a mano). Test `D3Game.ActorScript` (progetto `Tests.D3Host`), sul cubo md5. **Golden**: nessuna riga di `Tests\Data` deve cambiare. In `mars_city1` (non eseguita) cambiano numeri dei thread, sequenza casuale, avvisi (eventi non portati, script fermati) e durata della corsa.
