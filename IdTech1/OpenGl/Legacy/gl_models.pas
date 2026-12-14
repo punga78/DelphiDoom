@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_models;
+
+{$I Doom32.inc}
 
 // JVAL: Support for MD2 models
 
@@ -60,39 +60,23 @@ type
 type
   TModel = class
   protected
-    fmodel: TBaseModel;
-    fmodeltype: modeltype_t;
-    flastdrawframe: integer;
+    FModel: TBaseModel;
+    FModelType: modeltype_t;
+    FLastDrawFrame: integer;
   public
-    constructor Create(const name, proc: string; const xoffset, yoffset, zoffset,
-      xscale, yscale, zscale: float; const additionalframes: TDStringList); virtual;
+    /// <summary>Loads a model of any supported format</summary>
+    constructor Create(const AName, AProc: string; const AXoffset, AYoffset, AZoffset,
+      AXscale, AYscale, AZscale: float; const AAdditionalframes: TDStringList); virtual;
     destructor Destroy; override;
-    procedure Draw(const frm1, frm2: integer; const offset: float);
-    procedure DrawSimple(const frm: integer);
-    property modeltype: modeltype_t read fmodeltype;
-    property lastdrawframe: integer read flastdrawframe;
+    /// <summary>Draws the model between two frames</summary>
+    procedure Draw(const AFrm1, AFrm2: integer; const AOffset: float);
+    /// <summary>Draws one frame of the model</summary>
+    procedure DrawSimple(const AFrm: integer);
+    /// <summary>Format of the model</summary>
+    property modeltype: modeltype_t read FModelType;
+    /// <summary>Last frame in which the model was drawn</summary>
+    property lastdrawframe: integer read FLastDrawFrame;
   end;
-
-//==============================================================================
-//
-// gld_InitModels
-//
-//==============================================================================
-procedure gld_InitModels;
-
-//==============================================================================
-//
-// gld_CleanModelTextures
-//
-//==============================================================================
-procedure gld_CleanModelTextures;
-
-//==============================================================================
-//
-// gld_ModelsDone
-//
-//==============================================================================
-procedure gld_ModelsDone;
 
 //==============================================================================
 //
@@ -109,6 +93,7 @@ const
   MDPROCLEN = 48;
 
 type
+  // stile-ok: S05, S06 historic records of the unit, shared with the definition sink
   modelmanageritem_t = record
     name: string[MDSTRLEN];
     proc: string[MDPROCLEN]; // JVAL 20181117 - For dll models
@@ -125,12 +110,14 @@ type
   modelmanageritem_tArray = array[0..$FFF] of modelmanageritem_t;
   Pmodelmanageritem_tArray = ^modelmanageritem_tArray;
 
+  // stile-ok: S06 historic name
   modelmanager_t = record
     size: integer;
     items: Pmodelmanageritem_tArray;
   end;
 
 type
+  // stile-ok: S06 historic name
   texturemanagetitem_t = record
     name: string[MDSTRLEN];
     tex: GLUint;
@@ -139,12 +126,14 @@ type
   texturemanagetitem_tArray = array[0..$FFF] of texturemanagetitem_t;
   Ptexturemanagetitem_tArray = ^texturemanagetitem_tArray;
 
+  // stile-ok: S06 historic name
   modeltexturemanager_t = record
     size: integer;
     items: Ptexturemanagetitem_tArray;
   end;
 
 type
+  // stile-ok: S06 historic name, shared with the definition sink
   modelstate_t = record
     modelidx: integer;  // index to modelmanager item
     texture: integer;   // index to modeltexturemanager item
@@ -164,31 +153,34 @@ var
   modelstates: Pmodelstate_tArray;
   nummodelstates: integer;
 
-//==============================================================================
-//
-// gld_AddModel
-//
-// The registry of the models: a model with the name it already has gives its index
-//
-//==============================================================================
-function gld_AddModel(const item: modelmanageritem_t): integer;
-
-//==============================================================================
-//
-// gld_AddModelState
-//
-//==============================================================================
-procedure gld_AddModelState(const item: modelstate_t);
-
-//==============================================================================
-//
-// gld_AddModelTexture
-//
-//==============================================================================
-function gld_AddModelTexture(const texturename: string): integer;
-
 const
   MODELINTERPOLATERANGE = 512 * FRACUNIT;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlModelRoutines = class sealed
+  strict private
+    class procedure SC_ParseModelDefinition(const AIn_text: string); static;
+    class procedure SC_ParseModelDefinitions; static;
+    class procedure Cmd_ModelMapping; static;
+  public
+    /// <summary>Reads the model definitions and creates the registries</summary>
+    class procedure gld_InitModels; static;
+    /// <summary>Deletes the textures of the models</summary>
+    class procedure gld_CleanModelTextures; static;
+    /// <summary>Releases the models</summary>
+    class procedure gld_ModelsDone; static;
+    /// <summary>Adds a model to the registry; a name already there gives its index</summary>
+    class function gld_AddModel(const AItem: modelmanageritem_t): integer; static;
+    /// <summary>Links a game state to a model</summary>
+    class procedure gld_AddModelState(const AItem: modelstate_t); static;
+    /// <summary>Adds a texture to the registry of the model textures</summary>
+    class function gld_AddModelTexture(const ATexturename: string): integer; static;
+  end;
+
 
 implementation
 
@@ -210,6 +202,10 @@ var
   modeldef_parser: IModelDefinitionParser;
   modeldef_sink: IModelDefinitionSink;
 
+const
+  MODELDEFLUMPNAME = 'MODELDEF';
+
+
 //==============================================================================
 //
 // gld_ConfigureModelDefinitions
@@ -228,44 +224,44 @@ end;
 // gld_AddModel
 //
 //==============================================================================
-function gld_AddModel(const item: modelmanageritem_t): integer;
+class function TGlModelRoutines.gld_AddModel(const AItem: modelmanageritem_t): integer;
 var
-  i: integer;
-  modelinf: Pmodelmanageritem_t;
+  LI: integer;
+  LModelinf: Pmodelmanageritem_t;
 begin
-  i := 0;
-  while i < modelmanager.size do
+  LI := 0;
+  while LI < modelmanager.size do
   begin
-    if modelmanager.items[i].name = item.name then
+    if modelmanager.items[LI].name = AItem.name then
     begin
-      result := i;
+      result := LI;
       exit;
     end;
-    inc(i);
+    inc(LI);
   end;
 
   realloc(pointer(modelmanager.items), modelmanager.size * SizeOf(modelmanageritem_t), (1 + modelmanager.size) * SizeOf(modelmanageritem_t));
   result := modelmanager.size;
-  modelinf := @modelmanager.items[result];
-  modelinf.name := item.name;
-  modelinf.proc := item.proc;
-  modelinf.xoffset := item.xoffset;
-  modelinf.yoffset := item.yoffset;
-  modelinf.zoffset := item.zoffset;
-  modelinf.xscale := item.xscale;
-  modelinf.yscale := item.yscale;
-  modelinf.zscale := item.zscale;
-  if item.framemerge.Count > 0 then
+  LModelinf := @modelmanager.items[result];
+  LModelinf.name := AItem.name;
+  LModelinf.proc := AItem.proc;
+  LModelinf.xoffset := AItem.xoffset;
+  LModelinf.yoffset := AItem.yoffset;
+  LModelinf.zoffset := AItem.zoffset;
+  LModelinf.xscale := AItem.xscale;
+  LModelinf.yscale := AItem.yscale;
+  LModelinf.zscale := AItem.zscale;
+  if AItem.framemerge.Count > 0 then
   begin
-    modelinf.framemerge := TDStringList.Create;
-    modelinf.framemerge.AddStrings(item.framemerge);
+    LModelinf.framemerge := TDStringList.Create;
+    LModelinf.framemerge.AddStrings(AItem.framemerge);
   end
   else
-    modelinf.framemerge := nil;
-  modelinf.model := TModel.Create(string(modelinf.name), string(modelinf.proc),
-    modelinf.xoffset, modelinf.yoffset, modelinf.zoffset,
-    modelinf.xscale, modelinf.yscale, modelinf.zscale,
-    modelinf.framemerge);
+    LModelinf.framemerge := nil;
+  LModelinf.model := TModel.Create(string(LModelinf.name), string(LModelinf.proc),
+    LModelinf.xoffset, LModelinf.yoffset, LModelinf.zoffset,
+    LModelinf.xscale, LModelinf.yscale, LModelinf.zscale,
+    LModelinf.framemerge);
 
   inc(modelmanager.size);
 end;
@@ -275,16 +271,16 @@ end;
 // gld_AddModelState
 //
 //==============================================================================
-procedure gld_AddModelState(const item: modelstate_t);
+class procedure TGlModelRoutines.gld_AddModelState(const AItem: modelstate_t);
 begin
-  if item.state < 0 then
+  if AItem.state < 0 then
     exit;
 
   realloc(pointer(modelstates), nummodelstates * SizeOf(modelstate_t), (1 + nummodelstates) * SizeOf(modelstate_t));
-  modelstates[nummodelstates] := item;
-  if states[item.state].models = nil then
-    states[item.state].models := TDNumberList.Create;
-  states[item.state].models.Add(nummodelstates);
+  modelstates[nummodelstates] := AItem;
+  if not Assigned(states[AItem.state].models) then
+    states[AItem.state].models := TDNumberList.Create;
+  states[AItem.state].models.Add(nummodelstates);
   inc(nummodelstates);
 end;
 
@@ -293,32 +289,29 @@ end;
 // gld_AddModelTexture
 //
 //==============================================================================
-function gld_AddModelTexture(const texturename: string): integer;
+class function TGlModelRoutines.gld_AddModelTexture(const ATexturename: string): integer;
 var
-  i: integer;
+  LI: integer;
 begin
-  i := 0;
-  while i < modeltexturemanager.size do
+  LI := 0;
+  while LI < modeltexturemanager.size do
   begin
-    if string(modeltexturemanager.items[i].name) = texturename then
+    if string(modeltexturemanager.items[LI].name) = ATexturename then
     begin
-      result := i;
+      result := LI;
       exit;
     end;
-    inc(i);
+    inc(LI);
   end;
   realloc(pointer(modeltexturemanager.items), modeltexturemanager.size * SizeOf(texturemanagetitem_t), (1 + modeltexturemanager.size) * SizeOf(texturemanagetitem_t));
   result := modeltexturemanager.size;
-  modeltexturemanager.items[result].name := ShortString(texturename);
+  modeltexturemanager.items[result].name := ShortString(ATexturename);
   if gl_precachemodeltextures then
-    modeltexturemanager.items[result].tex := gld_LoadExternalTexture(texturename, true, GL_REPEAT)
+    modeltexturemanager.items[result].tex := gld_LoadExternalTexture(ATexturename, true, GL_REPEAT)
   else
     modeltexturemanager.items[result].tex := 0;
   inc(modeltexturemanager.size);
 end;
-
-const
-  MODELDEFLUMPNAME = 'MODELDEF';
 
 //==============================================================================
 //
@@ -328,34 +321,34 @@ const
 // (issue #177), the models, textures and states go to modeldef_sink.
 //
 //==============================================================================
-procedure SC_ParseModelDefinition(const in_text: string);
+class procedure TGlModelRoutines.SC_ParseModelDefinition(const AIn_text: string);
 var
-  text: string;
-  slist: TDStringList;
-  i: integer;
+  LText: string;
+  LSlist: TDStringList;
+  LI: integer;
 begin
-  if (modeldef_preprocessor = nil) or (modeldef_parser = nil) or (modeldef_sink = nil) then
+  if (not Assigned(modeldef_preprocessor)) or (not Assigned(modeldef_parser)) or (not Assigned(modeldef_sink)) then
     I_Error('SC_ParseModelDefinition(): the parser is not configured (ComposeEngine was not called)');
-  text := modeldef_preprocessor.Preprocess(in_text, false);
+  LText := modeldef_preprocessor.Preprocess(AIn_text, false);
 
   if devparm then
   begin
     printf('--------'#13#10);
     printf('SC_ParseModelDefinition(): Parsing %s lump:'#13#10, [MODELDEFLUMPNAME]);
 
-    slist := TDStringList.Create;
+    LSlist := TDStringList.Create;
     try
-      slist.Text := text;
-      for i := 0 to slist.Count - 1 do
-        printf('%s: %s'#13#10, [IntToStrZFill(6, i + 1), slist[i]]);
+      LSlist.Text := LText;
+      for LI := 0 to LSlist.Count - 1 do
+        printf('%s: %s'#13#10, [IntToStrZFill(6, LI + 1), LSlist[LI]]);
     finally
-      slist.Free;
+      LSlist.Free;
     end;
 
     printf('--------'#13#10);
   end;
 
-  modeldef_parser.Parse(text, modeldef_sink);
+  modeldef_parser.Parse(LText, modeldef_sink);
 end;
 
 //==============================================================================
@@ -364,14 +357,14 @@ end;
 // JVAL: Parse all MODELDEF lumps
 //
 //==============================================================================
-procedure SC_ParseModelDefinitions;
+class procedure TGlModelRoutines.SC_ParseModelDefinitions;
 var
-  i: integer;
+  LI: integer;
 begin
 // Retrive modeldef lumps
-  for i := 0 to TWadRoutines.W_NumLumps - 1 do
-    if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(i)) = MODELDEFLUMPNAME then
-      SC_ParseModelDefinition(TWadRoutines.W_TextLumpNum(i));
+  for LI := 0 to TWadRoutines.W_NumLumps - 1 do
+    if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LI)) = MODELDEFLUMPNAME then
+      SC_ParseModelDefinition(TWadRoutines.W_TextLumpNum(LI));
 
   TPakRoutines.PAK_StringIterator(MODELDEFLUMPNAME, SC_ParseModelDefinition);
   TPakRoutines.PAK_StringIterator(MODELDEFLUMPNAME + '.txt', SC_ParseModelDefinition);
@@ -382,22 +375,22 @@ end;
 // Cmd_ModelMapping
 //
 //==============================================================================
-procedure Cmd_ModelMapping;
+class procedure TGlModelRoutines.Cmd_ModelMapping;
 var
-  i: integer;
-  mapped: boolean;
+  LI: integer;
+  LMapped: boolean;
 begin
-  for i := 0 to nummobjtypes - 1 do
+  for LI := 0 to nummobjtypes - 1 do
   begin
-    mapped := false;
-    if mobjinfo[i].spawnstate > 0 then
-      if states[mobjinfo[i].spawnstate].models <> nil then
-        if states[mobjinfo[i].spawnstate].models.Count > 0 then
-          mapped := True;
-    if mapped then
-      printf('%s -> model mapped'#13#10, [mobjinfo[i].name])
+    LMapped := false;
+    if mobjinfo[LI].spawnstate > 0 then
+      if Assigned(states[mobjinfo[LI].spawnstate].models) then
+        if states[mobjinfo[LI].spawnstate].models.Count > 0 then
+          LMapped := True;
+    if LMapped then
+      printf('%s -> model mapped'#13#10, [mobjinfo[LI].name])
     else
-      printf('%s -> model unmapped'#13#10, [mobjinfo[i].name]);
+      printf('%s -> model unmapped'#13#10, [mobjinfo[LI].name]);
   end;
 end;
 
@@ -406,7 +399,7 @@ end;
 // gld_InitModels
 //
 //==============================================================================
-procedure gld_InitModels;
+class procedure TGlModelRoutines.gld_InitModels;
 begin
   modelmanager.size := 0;
   modelmanager.items := nil;
@@ -415,8 +408,8 @@ begin
   nummodelstates := 0;
   modelstates := nil;
   printf('SC_ParseModelDefinitions: Parsing MODELDEF lumps.'#13#10);
-  SC_ParseModelDefinitions;
-  C_AddCmd('modelmapping', @Cmd_ModelMapping);
+  TGlModelRoutines.SC_ParseModelDefinitions;
+  C_AddCmd('modelmapping', @TGlModelRoutines.Cmd_ModelMapping);
 end;
 
 //==============================================================================
@@ -424,19 +417,19 @@ end;
 // gld_CleanModelTextures
 //
 //==============================================================================
-procedure gld_CleanModelTextures;
+class procedure TGlModelRoutines.gld_CleanModelTextures;
 var
-  i: integer;
+  LI: integer;
 begin
   if gl_precachemodeltextures then
     exit;
 
-  for i := 0 to modeltexturemanager.size - 1 do
+  for LI := 0 to modeltexturemanager.size - 1 do
   begin
-    if modeltexturemanager.items[i].tex <> 0 then
+    if modeltexturemanager.items[LI].tex <> 0 then
     begin
-      glDeleteTextures(1, @modeltexturemanager.items[i].tex);
-      modeltexturemanager.items[i].tex := 0;
+      glDeleteTextures(1, @modeltexturemanager.items[LI].tex);
+      modeltexturemanager.items[LI].tex := 0;
     end;
   end;
 end;
@@ -446,29 +439,29 @@ end;
 // gld_ModelsDone
 //
 //==============================================================================
-procedure gld_ModelsDone;
+class procedure TGlModelRoutines.gld_ModelsDone;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to modelmanager.size - 1 do
+  for LI := 0 to modelmanager.size - 1 do
   begin
-    if modelmanager.items[i].model <> nil then
+    if Assigned(modelmanager.items[LI].model) then
     begin
-      modelmanager.items[i].model.Free;
-      modelmanager.items[i].model := nil;
+      modelmanager.items[LI].model.Free;
+      modelmanager.items[LI].model := nil;
     end;
-    modelmanager.items[i].framemerge.Free;
+    modelmanager.items[LI].framemerge.Free;
   end;
 
   memfree(pointer(modelmanager.items), modelmanager.size * SizeOf(modelmanageritem_t));
   modelmanager.size := 0;
 
-  for i := 0 to modeltexturemanager.size - 1 do
+  for LI := 0 to modeltexturemanager.size - 1 do
   begin
-    if modeltexturemanager.items[i].tex <> 0 then
+    if modeltexturemanager.items[LI].tex <> 0 then
     begin
-      glDeleteTextures(1, @modeltexturemanager.items[i].tex);
-      modeltexturemanager.items[i].tex := 0;
+      glDeleteTextures(1, @modeltexturemanager.items[LI].tex);
+      modeltexturemanager.items[LI].tex := 0;
     end;
   end;
   memfree(pointer(modeltexturemanager.items), modeltexturemanager.size * SizeOf(texturemanagetitem_t));
@@ -490,36 +483,36 @@ end;
 // TModel.Create
 //
 //==============================================================================
-constructor TModel.Create(const name, proc: string; const xoffset, yoffset, zoffset,
-  xscale, yscale, zscale: float; const additionalframes: TDStringList);
+constructor TModel.Create(const AName, AProc: string; const AXoffset, AYoffset, AZoffset,
+  AXscale, AYscale, AZscale: float; const AAdditionalframes: TDStringList);
 var
-  ext: string;
+  LExt: string;
 begin
-  fmodeltype := mt_unknown;
-  ext := strupper(fext(name));
-  if ext = '.MD2' then
+  FModelType := mt_unknown;
+  LExt := strupper(fext(AName));
+  if LExt = '.MD2' then
   begin
-    fmodel := TMD2Model.Create(name, xoffset, yoffset, zoffset, xscale, yscale, zscale, additionalframes);
-    fmodeltype := mt_md2;
+    FModel := TMD2Model.Create(AName, AXoffset, AYoffset, AZoffset, AXscale, AYscale, AZscale, AAdditionalframes);
+    FModelType := mt_md2;
   end
-  else if (ext = '.DDMODEL') or (ext = '.TXT') then
+  else if (LExt = '.DDMODEL') or (LExt = '.TXT') then
   begin
-    fmodel := TDDModel.Create(name, xoffset, yoffset, zoffset, xscale, yscale, zscale, additionalframes);
-    fmodeltype := mt_ddmodel;
+    FModel := TDDModel.Create(AName, AXoffset, AYoffset, AZoffset, AXscale, AYscale, AZscale, AAdditionalframes);
+    FModelType := mt_ddmodel;
   end
-  else if ext = '.DMX' then
+  else if LExt = '.DMX' then
   begin
-    fmodel := TDDModel.Create(name, xoffset, yoffset, zoffset, xscale, yscale, zscale, additionalframes);
-    fmodeltype := mt_dmx;
+    FModel := TDDModel.Create(AName, AXoffset, AYoffset, AZoffset, AXscale, AYscale, AZscale, AAdditionalframes);
+    FModelType := mt_dmx;
   end
-  else if ext = '.DLL' then
+  else if LExt = '.DLL' then
   begin
-    fmodel := TDLLModel.CreateWithProc(name, proc, xoffset, yoffset, zoffset, xscale, yscale, zscale, additionalframes);
-    fmodeltype := mt_dll;
+    FModel := TDLLModel.CreateWithProc(AName, AProc, AXoffset, AYoffset, AZoffset, AXscale, AYscale, AZscale, AAdditionalframes);
+    FModelType := mt_dll;
   end
   else
-    I_Error('TModel.Create(): Invalid model type "%s"', [ext]);
-  flastdrawframe := 0;
+    I_Error('TModel.Create(): Invalid model type "%s"', [LExt]);
+  FLastDrawFrame := 0;
 end;
 
 //==============================================================================
@@ -529,7 +522,7 @@ end;
 //==============================================================================
 destructor TModel.Destroy;
 begin
-  fmodel.Free;
+  FModel.Free;
 end;
 
 //==============================================================================
@@ -537,10 +530,10 @@ end;
 // TModel.Draw
 //
 //==============================================================================
-procedure TModel.Draw(const frm1, frm2: integer; const offset: float);
+procedure TModel.Draw(const AFrm1, AFrm2: integer; const AOffset: float);
 begin
-  fmodel.Draw(frm1, frm2, offset);
-  flastdrawframe := Round(frm1 * (1.0 - offset) + frm2 * offset);
+  FModel.Draw(AFrm1, AFrm2, AOffset);
+  FLastDrawFrame := Round(AFrm1 * (1.0 - AOffset) + AFrm2 * AOffset);
 end;
 
 //==============================================================================
@@ -548,10 +541,10 @@ end;
 // TModel.DrawSimple
 //
 //==============================================================================
-procedure TModel.DrawSimple(const frm: integer);
+procedure TModel.DrawSimple(const AFrm: integer);
 begin
-  fmodel.DrawSimple(frm);
-  flastdrawframe := frm;
+  FModel.DrawSimple(AFrm);
+  FLastDrawFrame := AFrm;
 end;
 
 //------------------------------------------------------------------------------

@@ -288,7 +288,7 @@ begin
   if ADynamicLights.Load(gldefs_as_lightdef) then
     lightdeflumppresent := true;
   TGlShadowRoutines.gld_InitDynamicShadows;
-  gld_InitModels;
+  TGlModelRoutines.gld_InitModels;
   gld_InitVoxels;
   TGlLightmapRoutines.gld_InitLightmap;
   TGlAmbientRoutines.gld_InitAmbient;

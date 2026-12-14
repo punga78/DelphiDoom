@@ -15,6 +15,13 @@ uses
 
 procedure gld_InitModels;
 
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlModelRoutines = class sealed
+  public
+    class procedure gld_InitModels; static;
+  end;
+
 implementation
 
 uses
@@ -23,6 +30,11 @@ uses
 procedure gld_InitModels;
 begin
   ShimEvent('gld_InitModels');
+end;
+
+class procedure TGlModelRoutines.gld_InitModels;
+begin
+  gl_models.gld_InitModels;
 end;
 
 end.
