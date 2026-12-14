@@ -37,6 +37,8 @@ type
     FNumCinematics: Integer;
     FActivated: Boolean;
     FChatTime: Integer;
+    FAllowMovement: Boolean;
+    FAllowJointMod: Boolean;
     procedure SpawnAI;
     procedure SetBodyContents;
     procedure SetChatSound;
@@ -57,6 +59,16 @@ type
     procedure Hide; override;
     /// <summary>idAI::Show</summary>
     procedure Show; override;
+    /// <summary>idAI::Event_CanBecomeSolid: nothing that takes damage stands where the body would be</summary>
+    function CanBecomeSolid: Boolean;
+    /// <summary>idAI::Event_BecomeSolid</summary>
+    procedure BecomeSolid;
+    /// <summary>idAI::StopMove( MOVE_STATUS_DONE ): the movement flags of the script object</summary>
+    procedure StopMove;
+    /// <summary>idAI::allowMove</summary>
+    property AllowMovement: Boolean read FAllowMovement write FAllowMovement;
+    /// <summary>idAI::allowJointMod</summary>
+    property AllowJointMod: Boolean read FAllowJointMod write FAllowJointMod;
     /// <summary>The <c>num_cinematics</c> key: the cinematics themselves are not played</summary>
     property NumCinematics: Integer read FNumCinematics;
     /// <summary>idAI::AI_ACTIVATED</summary>
@@ -68,7 +80,10 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Collision.Types, DelphiDoom.DoomScript.Types,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.Geometry.Bounds,
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Collision.Types,
+  DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
   DelphiDoom.D3Game.Entity;
 
@@ -81,6 +96,12 @@ const
   SPain = 'AI_PAIN';
   SSpecialDamage = 'AI_SPECIAL_DAMAGE';
   SPushed = 'AI_PUSHED';
+  SMoveDone = 'AI_MOVE_DONE';
+  SForward = 'AI_FORWARD';
+  SDestinationUnreachable = 'AI_DEST_UNREACHABLE';
+  SObstacleInPath = 'AI_OBSTACLE_IN_PATH';
+  SBlocked = 'AI_BLOCKED';
+  MASK_MONSTERSOLID = CONTENTS_SOLID or CONTENTS_MONSTERCLIP or CONTENTS_BODY;
   MILLISECONDS_PER_SECOND = 1000;
 
 class procedure TD3AI.SpawnClass(const AInstance: TD3Class);
@@ -106,6 +127,8 @@ begin
   FNumCinematics := SpawnArgs.GetInt('num_cinematics', '0');
   TakeDamage := not SpawnArgs.GetBool('noDamage');
   Animator.SetRemoveOriginOffset(True);
+  FAllowMovement := True;
+  FAllowJointMod := True;
 
   SetBodyContents;
   // move up to make sure the monster is at least an epsilon above the floor
@@ -270,6 +293,51 @@ begin
   GetPhysics.UnlinkClip;
   StopSound(D3_SND_CHANNEL_AMBIENT);
   SetChatSound;
+end;
+
+function TD3AI.CanBecomeSolid: Boolean;
+var
+  LClip: TD3Clip;
+  LBounds: TGeoBounds;
+  LModels: TList<TD3ClipModel>;
+  LModel: TD3ClipModel;
+  LHit: TD3Entity;
+begin
+  Result := True;
+  if not (Assigned(Game) and Assigned(Game.GetClip)) then
+    Exit;
+  LClip := Game.GetClip;
+  LBounds.Mins := TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMin);
+  LBounds.Maxs := TD3ClipConvert.ToGeo(GetPhysics.GetAbsBoundsMax);
+  LModels := TList<TD3ClipModel>.Create;
+  try
+    LClip.ClipModelsTouchingBounds(LBounds, MASK_MONSTERSOLID, LModels, D3_MAX_GENTITIES);
+    for LModel in LModels do
+    begin
+      LHit := TD3Entity(LModel.Entity);
+      if (not Assigned(LHit)) or (LHit = Self) or (not LHit.TakeDamage) then
+        Continue;
+      if GetPhysics.ClipContents(LModel) <> 0 then
+        Exit(False);
+    end;
+  finally
+    LModels.Free;
+  end;
+end;
+
+procedure TD3AI.BecomeSolid;
+begin
+  GetPhysics.EnableClip;
+  SetBodyContents;
+end;
+
+procedure TD3AI.StopMove;
+begin
+  SetFlag(SMoveDone, True);
+  SetFlag(SForward, False);
+  SetFlag(SDestinationUnreachable, False);
+  SetFlag(SObstacleInPath, False);
+  SetFlag(SBlocked, False);
 end;
 
 procedure TD3AI.Show;

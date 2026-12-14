@@ -42,7 +42,7 @@ implementation
 
 uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor,
-  DelphiDoom.D3Game.AI, DelphiDoom.D3Game.Actor.Events;
+  DelphiDoom.D3Game.AI, DelphiDoom.D3Game.AI.Events, DelphiDoom.D3Game.Actor.Events;
 
 const
   SGibbableClass = 'idAFEntity_Gibbable';
@@ -56,6 +56,7 @@ class procedure TD3AIClasses.Declare(const AClasses: TD3ClassSystem; const AEven
 var
   LGame: TD3GameLocal;
   LAnimation: ID3Animation;
+  LType: TD3TypeInfo;
 begin
   LGame := AGame;
   LAnimation := AAnimation;
@@ -69,11 +70,13 @@ begin
     begin
       Result := TD3Actor.Create(LGame, LGame, LAnimation);
     end, TD3Actor.SpawnClass), ADefinitions);
-  TD3AI.DeclareEvents(AClasses.Declare(SAIClass, SActorClass,
+  LType := AClasses.Declare(SAIClass, SActorClass,
     function: TD3Class
     begin
       Result := TD3AI.Create(LGame, LGame, LAnimation);
-    end, TD3AI.SpawnClass), AEvents);
+    end, TD3AI.SpawnClass);
+  TD3AI.DeclareEvents(LType, AEvents);
+  TD3AIEvents.Declare(LType, ADefinitions, AGame);
 end;
 
 end.

@@ -108,7 +108,7 @@ uses
   DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
-  DelphiDoom.D3Game.Entity.ThreadEvents,
+  DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
@@ -301,6 +301,7 @@ begin
     end, TD3Entity.SpawnClass);
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
+  TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
 end;
