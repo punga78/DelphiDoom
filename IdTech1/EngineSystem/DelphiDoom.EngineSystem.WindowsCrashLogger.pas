@@ -32,6 +32,10 @@ const
 type
   /// <summary>Installs the unhandled exception filter that writes the crash report</summary>
   TWindowsCrashLogger = class
+  strict private
+{$IFNDEF CPUX86}
+    class procedure CollectFrames(AContext: PContext; var ASnapshot: TCrashSnapshot64); static;
+{$ENDIF}
   public
     /// <summary>
     ///   Installs the filter; the report goes to AFileName, or to crash.txt in the folder of the
@@ -89,7 +93,7 @@ function RtlVirtualUnwind(AHandlerType: DWORD; AImageBase, AControlPc: UInt64;
 // The return addresses of the crashed code, innermost first, by unwinding a copy of the context
 // with the unwind data of the executable. A function without unwind data is a leaf: its return
 // address is at the top of the stack. Nothing is allocated.
-procedure CollectFrames(AContext: PContext; var ASnapshot: TCrashSnapshot64);
+class procedure TWindowsCrashLogger.CollectFrames(AContext: PContext; var ASnapshot: TCrashSnapshot64);
 var
   LContext: TContext;
   LEntry: PRuntimeFunctionEntry;
@@ -106,7 +110,7 @@ begin
     LPreviousStack := LContext.Rsp;
     LUnwindBase := 0;
     LEntry := RtlLookupFunctionEntry(LContext.Rip, LUnwindBase, nil);
-    if LEntry = nil then
+    if not Assigned(LEntry) then
     begin
       if not GMemory.IsReadable(LContext.Rsp, 8) then
         Break;
