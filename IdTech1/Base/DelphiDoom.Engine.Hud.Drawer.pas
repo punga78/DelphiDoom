@@ -57,6 +57,7 @@ type
     procedure WriteText(const AX, AY: Integer; const AText: string; const AHighlightDigits: Boolean);
     procedure DrawAutomapStatistics;
 {$ENDIF}
+    class function ScreenWidthOfLines: Integer; inline; static;
   public
     /// <summary>A drawing that reads the model through AView and the player through AEnvironment</summary>
     constructor Create(const AView: IHudView; const AEnvironment: TEngineHudEnvironment);
@@ -111,7 +112,7 @@ const
   LINE_LAST_CHAR = Ord('_');
 {$ENDIF}
 
-function ScreenWidthOfLines: Integer; inline;
+class function TEngineHudDrawer.ScreenWidthOfLines: Integer;
 begin
 {$IFDEF OPENGL}
   Result := V_GetScreenWidth(SCN_FG);

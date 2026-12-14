@@ -68,12 +68,19 @@ var
   light_sequence_profile: TLightSequenceProfile;
   light_phase_spawner: ILightPhaseSpawner;
 
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TLightServicesLocalRoutines = class sealed
+  public
+    class procedure LightsNotConfigured; static;
+  end;
+
 //==============================================================================
 //
 // LightsNotConfigured
 //
 //==============================================================================
-procedure LightsNotConfigured;
+class procedure TLightServicesLocalRoutines.LightsNotConfigured;
 begin
   I_Error('P_ConfigureLights(): the services of the lights were not given');
 end;
@@ -100,7 +107,7 @@ end;
 function LightRandom: IGameRandom;
 begin
   if light_random = nil then
-    LightsNotConfigured;
+    TLightServicesLocalRoutines.LightsNotConfigured;
   result := light_random;
 end;
 
@@ -112,7 +119,7 @@ end;
 function LightFlickerRules: ILightFlickerRules;
 begin
   if light_flicker_rules = nil then
-    LightsNotConfigured;
+    TLightServicesLocalRoutines.LightsNotConfigured;
   result := light_flicker_rules;
 end;
 
@@ -124,7 +131,7 @@ end;
 function LightSequenceProfile: TLightSequenceProfile;
 begin
   if light_phase_spawner = nil then
-    LightsNotConfigured;
+    TLightServicesLocalRoutines.LightsNotConfigured;
   result := light_sequence_profile;
 end;
 
@@ -136,7 +143,7 @@ end;
 function LightPhaseSpawner: ILightPhaseSpawner;
 begin
   if light_phase_spawner = nil then
-    LightsNotConfigured;
+    TLightServicesLocalRoutines.LightsNotConfigured;
   result := light_phase_spawner;
 end;
 

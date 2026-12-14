@@ -90,7 +90,7 @@ var
 begin
   FillChar(LCommand, SizeOf(LCommand), 0);
   TGameRoutines.G_BuildTiccmd(@LCommand);
-  Parity_BuildTicCmd(@LCommand);
+  TEngineParityCalls.Parity_BuildTicCmd(@LCommand);
   SetLength(Result, SizeOf(ticcmd_t));
   Move(LCommand, Result[0], SizeOf(ticcmd_t));
 end;

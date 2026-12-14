@@ -22,7 +22,8 @@ uses
   System.SysUtils,
   DelphiDoom.Voxel.Intf,
   DelphiDoom.Pak.Intf,
-  DelphiDoom.Engine.Wad.Lumps.Intf;
+  DelphiDoom.Engine.Wad.Lumps.Intf,
+  d_delphi;
 
 type
   /// <summary>
@@ -34,6 +35,7 @@ type
     FPakFiles: IPakFileSystem;
     FLumps: IEngineLumps;
     class function GameFolders: TArray<string>; static;
+    class function ReadAll(const AStream: TDStream; out ABytes: TBytes): Boolean; static;
   public
     /// <summary>Raises EArgumentNilException when APakFiles or ALumps is nil</summary>
     constructor Create(const APakFiles: IPakFileSystem; const ALumps: IEngineLumps);
@@ -45,7 +47,6 @@ type
 implementation
 
 uses
-  d_delphi,
   doomdef,
   w_folders,
   DelphiDoom.Wad.Types,
@@ -81,7 +82,7 @@ begin
     Result[LIndex] := doomdef.gamedirectories[LIndex];
 end;
 
-function ReadAll(const AStream: TDStream; out ABytes: TBytes): Boolean;
+class function TEngineVoxelFileSource.ReadAll(const AStream: TDStream; out ABytes: TBytes): Boolean;
 var
   LSize: Integer;
 begin

@@ -32,7 +32,8 @@ interface
 
 uses
   DelphiDoom.Engine.Info.Intf,
-  DelphiDoom.Info.GroupNames;
+  DelphiDoom.Info.GroupNames,
+  DelphiDoom.Info.Types;
 
 type
   /// <summary>
@@ -44,6 +45,7 @@ type
     FInfighting: TInfoGroupNames;
     FProjectile: TInfoGroupNames;
     FSplash: TInfoGroupNames;
+    class function Fixed(const AName: string; const AValue: Integer): TInfoGroupName; static;
   public
     constructor Create;
     destructor Destroy; override;
@@ -61,10 +63,9 @@ uses
   DelphiDoom.Engine.Info.ConstSink,
   DelphiDoom.Engine.Info.NameList,
   DelphiDoom.Info.Intf,
-  DelphiDoom.Info.Types,
   info_common;
 
-function Fixed(const AName: string; const AValue: Integer): TInfoGroupName;
+class function TEngineInfoGroups.Fixed(const AName: string; const AValue: Integer): TInfoGroupName;
 begin
   Result.Name := AName;
   Result.Value := AValue;

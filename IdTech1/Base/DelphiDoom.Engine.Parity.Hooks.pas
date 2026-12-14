@@ -32,26 +32,18 @@ var
   /// <summary>nil as long as no option of the tools is on: this is the only thing that the engine reads</summary>
   parity_hooks: IEngineParityHooks = nil;
 
-//==============================================================================
-//
-// Parity_AfterTick
-//
-//==============================================================================
-procedure Parity_AfterTick;
-
-//==============================================================================
-//
-// Parity_AfterFrame
-//
-//==============================================================================
-procedure Parity_AfterFrame;
-
-//==============================================================================
-//
-// Parity_BuildTicCmd
-//
-//==============================================================================
-procedure Parity_BuildTicCmd(ACommand: Pticcmd_t);
+type
+  /// <summary>The calls of the engine to the parity tools, as static methods (issue #266)</summary>
+  // stile-ok: S05 the calls of the engine stay with the contract of the hooks
+  TEngineParityCalls = class sealed
+  public
+    /// <summary>The end of a tic of the game, when the tools are on</summary>
+    class procedure Parity_AfterTick; static;
+    /// <summary>The end of a frame, when the tools are on</summary>
+    class procedure Parity_AfterFrame; static;
+    /// <summary>The command of a tic has been built, when the tools are on</summary>
+    class procedure Parity_BuildTicCmd(ACommand: Pticcmd_t); static;
+  end;
 
 implementation
 
@@ -60,9 +52,9 @@ implementation
 // Parity_AfterTick
 //
 //==============================================================================
-procedure Parity_AfterTick;
+class procedure TEngineParityCalls.Parity_AfterTick;
 begin
-  if parity_hooks <> nil then
+  if Assigned(parity_hooks) then
     parity_hooks.AfterTick;
 end;
 
@@ -71,9 +63,9 @@ end;
 // Parity_AfterFrame
 //
 //==============================================================================
-procedure Parity_AfterFrame;
+class procedure TEngineParityCalls.Parity_AfterFrame;
 begin
-  if parity_hooks <> nil then
+  if Assigned(parity_hooks) then
     parity_hooks.AfterFrame;
 end;
 
@@ -82,9 +74,9 @@ end;
 // Parity_BuildTicCmd
 //
 //==============================================================================
-procedure Parity_BuildTicCmd(ACommand: Pticcmd_t);
+class procedure TEngineParityCalls.Parity_BuildTicCmd(ACommand: Pticcmd_t);
 begin
-  if parity_hooks <> nil then
+  if Assigned(parity_hooks) then
     parity_hooks.BuildTicCmd(ACommand);
 end;
 
@@ -92,7 +84,7 @@ initialization
 
 finalization
   // the program ends with Halt: what the logs still keep must reach the files
-  if parity_hooks <> nil then
+  if Assigned(parity_hooks) then
     parity_hooks.Flush;
 
 end.

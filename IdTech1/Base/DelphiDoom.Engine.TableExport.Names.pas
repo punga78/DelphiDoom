@@ -13,7 +13,8 @@ interface
 
 uses
   DelphiDoom.TableExport.Types,
-  DelphiDoom.TableExport.Intf;
+  DelphiDoom.TableExport.Intf,
+  d_delphi;
 
 type
   /// <summary>
@@ -21,6 +22,8 @@ type
   ///   the engine has for things, sounds and tokens
   /// </summary>
   TEngineExportNames = class(TInterfacedObject, IExportFlagNames, IExportEnumNames, IExportLookups)
+  strict private
+    class function ListToArray(const AList: TDTextList): TArray<string>; static;
   public
     function Names(ASet: TExportFlagSet): TArray<string>;
     function Count(AKind: TExportEnum): Integer;
@@ -40,7 +43,6 @@ implementation
 
 uses
   TypInfo,
-  d_delphi,
   deh_main,
   doomdef,
 {$IFDEF DOOM_OR_STRIFE}
@@ -57,11 +59,11 @@ uses
   sounddata,
   sounds;
 
-function ListToArray(const AList: TDTextList): TArray<string>;
+class function TEngineExportNames.ListToArray(const AList: TDTextList): TArray<string>;
 var
   LIndex: Integer;
 begin
-  if AList = nil then
+  if not Assigned(AList) then
     Exit(nil);
   SetLength(Result, AList.Count);
   for LIndex := 0 to AList.Count - 1 do

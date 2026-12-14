@@ -15,24 +15,17 @@ uses
   p_spec_h,
   DelphiDoom.Thinkers.Door.Types;
 
-//==============================================================================
-//
-// DoorKindToNeutral
-//
-// vldoor_e of the game -> the kind of the library
-//
-//==============================================================================
-function DoorKindToNeutral(AKind: vldoor_e): TDoorKind;
-
-//==============================================================================
-//
-// DoorKindFromNeutral
-//
-// The kind of the library -> vldoor_e of the game (a kind that the game does
-// not have gives the normal door)
-//
-//==============================================================================
-function DoorKindFromNeutral(AKind: TDoorKind): vldoor_e;
+type
+  /// <summary>The translation of the kinds of door, as static methods (issue #266)</summary>
+  TEngineDoorKinds = class sealed
+  public
+    /// <summary>vldoor_e of the game -> the kind of the library</summary>
+    class function DoorKindToNeutral(AKind: vldoor_e): TDoorKind; static;
+    /// <summary>
+    ///   The kind of the library -> vldoor_e of the game (a kind that the game does not have gives the normal door)
+    /// </summary>
+    class function DoorKindFromNeutral(AKind: TDoorKind): vldoor_e; static;
+  end;
 
 implementation
 
@@ -41,7 +34,7 @@ implementation
 // DoorKindToNeutral
 //
 //==============================================================================
-function DoorKindToNeutral(AKind: vldoor_e): TDoorKind;
+class function TEngineDoorKinds.DoorKindToNeutral(AKind: vldoor_e): TDoorKind;
 begin
 {$IFDEF HEXEN}
   result := TDoorKind.UdmfNormal;
@@ -109,7 +102,7 @@ end;
 // DoorKindFromNeutral
 //
 //==============================================================================
-function DoorKindFromNeutral(AKind: TDoorKind): vldoor_e;
+class function TEngineDoorKinds.DoorKindFromNeutral(AKind: TDoorKind): vldoor_e;
 begin
 {$IFDEF HEXEN}
   result := DREV_NORMAL;

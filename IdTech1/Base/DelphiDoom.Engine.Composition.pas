@@ -1622,7 +1622,7 @@ begin
       LLimits,
       function(AText: string): Integer
       begin
-        Result := EngineParseNumber(AText);
+        Result := TEngineStartupNumbers.EngineParseNumber(AText);
       end));
 end;
 

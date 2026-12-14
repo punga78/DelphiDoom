@@ -142,12 +142,19 @@ begin
   until LStart > LFinish;
 end;
 
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TEngineOverlayFlashLocalRoutines = class sealed
+  public
+    class procedure FlashParts(const AData: TOverlayFlashData; const AThread: threadfunc_t); static;
+  end;
+
 // the overlay is flashed by the threads of the engine when it covers more than 8 rows of 320 pixels
-procedure FlashParts(const AData: TOverlayFlashData; const AThread: threadfunc_t);
+class procedure TEngineOverlayFlashLocalRoutines.FlashParts(const AData: TOverlayFlashData; const AThread: threadfunc_t);
 var
   LParts: array[0..16] of TOverlayFlashPart;
   LThread: threadfunc_t;
-  I: Integer;
+  LIndex: Integer;
   LThreads: Integer;
   LSize: Integer;
 begin
@@ -163,11 +170,11 @@ begin
     LSize := LSize div LThreads;
     LParts[0].Data := @AData;
     LParts[0].Start := AData.Start;
-    for I := 1 to LThreads - 1 do
+    for LIndex := 1 to LThreads - 1 do
     begin
-      LParts[I].Data := @AData;
-      LParts[I - 1].Finish := AData.Start + LSize * I;
-      LParts[I].Start := LParts[I - 1].Finish + 1;
+      LParts[LIndex].Data := @AData;
+      LParts[LIndex - 1].Finish := AData.Start + LSize * LIndex;
+      LParts[LIndex].Start := LParts[LIndex - 1].Finish + 1;
     end;
     LParts[LThreads - 1].Finish := AData.Finish;
     case LThreads of
@@ -449,12 +456,12 @@ end;
 procedure TEngineOverlayCanvas.Flash(const AData: TOverlayFlashData);
 begin
 {$IFDEF OPENGL}
-  FlashParts(AData, @OverlayFlashThread32);
+  TEngineOverlayFlashLocalRoutines.FlashParts(AData, @OverlayFlashThread32);
 {$ELSE}
   if videomode = vm32bit then
-    FlashParts(AData, @OverlayFlashThread32)
+    TEngineOverlayFlashLocalRoutines.FlashParts(AData, @OverlayFlashThread32)
   else
-    FlashParts(AData, @OverlayFlashThread8);
+    TEngineOverlayFlashLocalRoutines.FlashParts(AData, @OverlayFlashThread8);
 {$ENDIF}
 end;
 

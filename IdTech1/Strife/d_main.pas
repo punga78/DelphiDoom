@@ -867,7 +867,7 @@ var
 //==============================================================================
 class procedure TMainLocalRoutines.D_FinishUpdate;
 begin
-  Parity_AfterFrame; // the parity tools (nothing when they are off)
+  TEngineParityCalls.Parity_AfterFrame; // the parity tools (nothing when they are off)
   if not noblit then
     I_FinishUpdate; // page flip or blit buffer
   if autoscreenshot then

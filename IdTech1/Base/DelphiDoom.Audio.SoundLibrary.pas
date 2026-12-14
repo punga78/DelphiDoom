@@ -36,21 +36,17 @@ interface
 uses
   d_delphi;
 
-//==============================================================================
-//
-// Audiolib_SearchSoundPAK
-//
-//==============================================================================
-function Audiolib_SearchSoundPAK(const sndname: string; var streamout: TDStream;
-  const normalize: integer): boolean;
-
-//==============================================================================
-//
-// Audiolib_DecodeSoundWAD
-//
-//==============================================================================
-function Audiolib_DecodeSoundWAD(memin: Pointer; meminsize: integer;
-  memout: PPointer; var memoutsize: integer; const normalize: integer): boolean;
+type
+  /// <summary>The external and the in WAD sounds that are not in DMX format, as static methods (issue #266)</summary>
+  TEngineSoundLibrary = class sealed
+  public
+    /// <summary>Looks for the external file of a sound and converts it to WAV; False when there is none</summary>
+    class function Audiolib_SearchSoundPAK(const ASoundName: string; var AStreamOut: TDStream;
+      const ANormalize: Integer): Boolean; static;
+    /// <summary>Converts to WAV the sound that is in memory, allocating the result in the zone</summary>
+    class function Audiolib_DecodeSoundWAD(AMemIn: Pointer; AMemInSize: Integer;
+      AMemOut: PPointer; var AMemOutSize: Integer; const ANormalize: Integer): Boolean; static;
+  end;
 
 implementation
 
@@ -69,84 +65,84 @@ uses
 // Audiolib_SearchSoundPAK
 //
 //==============================================================================
-function Audiolib_SearchSoundPAK(const sndname: string; var streamout: TDStream;
-  const normalize: integer): boolean;
+class function TEngineSoundLibrary.Audiolib_SearchSoundPAK(const ASoundName: string; var AStreamOut: TDStream;
+  const ANormalize: Integer): Boolean;
 var
-  streamin: TPakStream;
-  externalsoundfilenames: TDStringList;
-  i: integer;
-  foundsound: boolean;
-  soundfilename: string;
-  source: pointer;
-  sourcesize: integer;
-  wav: TArray<Byte>;
+  LStreamIn: TPakStream;
+  LFileNames: TDStringList;
+  LIndex: Integer;
+  LFound: Boolean;
+  LFileName: string;
+  LSource: Pointer;
+  LSourceSize: Integer;
+  LWav: TArray<Byte>;
 begin
-  externalsoundfilenames := TDStringList.Create;
-  externalsoundfilenames.Add('%s.ogg', [sndname]);
-  externalsoundfilenames.Add('%s.oga', [sndname]);
-  externalsoundfilenames.Add('%s.flac', [sndname]);
-  externalsoundfilenames.Add('%s.voc', [sndname]);
-  externalsoundfilenames.Add('%s.au', [sndname]);
-  externalsoundfilenames.Add('%s.snd', [sndname]);
-  externalsoundfilenames.Add('ds%s.ogg', [sndname]);
-  externalsoundfilenames.Add('ds%s.oga', [sndname]);
-  externalsoundfilenames.Add('ds%s.flac', [sndname]);
-  externalsoundfilenames.Add('ds%s.voc', [sndname]);
-  externalsoundfilenames.Add('ds%s.au', [sndname]);
-  externalsoundfilenames.Add('ds%s.snd', [sndname]);
+  LFileNames := TDStringList.Create;
+  LFileNames.Add('%s.ogg', [ASoundName]);
+  LFileNames.Add('%s.oga', [ASoundName]);
+  LFileNames.Add('%s.flac', [ASoundName]);
+  LFileNames.Add('%s.voc', [ASoundName]);
+  LFileNames.Add('%s.au', [ASoundName]);
+  LFileNames.Add('%s.snd', [ASoundName]);
+  LFileNames.Add('ds%s.ogg', [ASoundName]);
+  LFileNames.Add('ds%s.oga', [ASoundName]);
+  LFileNames.Add('ds%s.flac', [ASoundName]);
+  LFileNames.Add('ds%s.voc', [ASoundName]);
+  LFileNames.Add('ds%s.au', [ASoundName]);
+  LFileNames.Add('ds%s.snd', [ASoundName]);
 
-  foundsound := false;
-  streamin := nil;
+  LFound := false;
+  LStreamIn := nil;
 
-  for i := 0 to externalsoundfilenames.Count - 1 do
+  for LIndex := 0 to LFileNames.Count - 1 do
   begin
-    soundfilename := externalsoundfilenames[i];
+    LFileName := LFileNames[LIndex];
     if preferewavnamesingamedirectory then
-      streamin := TPakStream.Create(soundfilename, pm_prefered, gamedirectories)
+      LStreamIn := TPakStream.Create(LFileName, pm_prefered, gamedirectories)
     else
-      streamin := TPakStream.Create(soundfilename, pm_short, '', FOLDER_SOUNDS);
-    streamin.OnBeginBusy := I_BeginDiskBusy;
-    foundsound := streamin.IOResult = 0;
-    if foundsound then
+      LStreamIn := TPakStream.Create(LFileName, pm_short, '', FOLDER_SOUNDS);
+    LStreamIn.OnBeginBusy := I_BeginDiskBusy;
+    LFound := LStreamIn.IOResult = 0;
+    if LFound then
       break
     else
-      streamin.Free;
+      LStreamIn.Free;
   end;
 
-  externalsoundfilenames.Free;
+  LFileNames.Free;
 
-  streamout := nil;
-  if not foundsound then
+  AStreamOut := nil;
+  if not LFound then
   begin
     Result := false;
     Exit;
   end;
 
-  sourcesize := streamin.Size;
-  source := malloc(sourcesize);
+  LSourceSize := LStreamIn.Size;
+  LSource := malloc(LSourceSize);
   try
-    streamin.Seek(0, sFromBeginning);
-    streamin.Read(source^, sourcesize);
+    LStreamIn.Seek(0, sFromBeginning);
+    LStreamIn.Read(LSource^, LSourceSize);
     try
-      wav := TSoundConverter.ToWav(source, sourcesize, normalize <> 0);
+      LWav := TSoundConverter.ToWav(LSource, LSourceSize, ANormalize <> 0);
     except
       on ESndfileException do
-        wav := nil;
+        LWav := nil;
     end;
   finally
-    memfree(source, sourcesize);
-    streamin.Free;
+    memfree(LSource, LSourceSize);
+    LStreamIn.Free;
   end;
 
-  Result := Length(wav) > 0;
+  Result := Length(LWav) > 0;
   if not Result then
     Exit;
 
-  streamout := TDMemoryStream.Create;
-  streamout.OnBeginBusy := I_BeginDiskBusy;
-  streamout.Write(wav[0], Length(wav));
-  streamout.Seek(0, sFromBeginning);
-  printf('Audiolib_SearchSoundPAK(): Found external sound %s'#13#10, [soundfilename]);
+  AStreamOut := TDMemoryStream.Create;
+  AStreamOut.OnBeginBusy := I_BeginDiskBusy;
+  AStreamOut.Write(LWav[0], Length(LWav));
+  AStreamOut.Seek(0, sFromBeginning);
+  printf('Audiolib_SearchSoundPAK(): Found external sound %s'#13#10, [LFileName]);
 end;
 
 //==============================================================================
@@ -154,29 +150,29 @@ end;
 // Audiolib_DecodeSoundWAD
 //
 //==============================================================================
-function Audiolib_DecodeSoundWAD(memin: Pointer; meminsize: integer;
-  memout: PPointer; var memoutsize: integer; const normalize: integer): boolean;
+class function TEngineSoundLibrary.Audiolib_DecodeSoundWAD(AMemIn: Pointer; AMemInSize: Integer;
+  AMemOut: PPointer; var AMemOutSize: Integer; const ANormalize: Integer): Boolean;
 var
-  wav: TArray<Byte>;
+  LWav: TArray<Byte>;
 begin
   try
-    wav := TSoundConverter.ToWav(memin, meminsize, normalize <> 0);
+    LWav := TSoundConverter.ToWav(AMemIn, AMemInSize, ANormalize <> 0);
   except
     on ESndfileException do
-      wav := nil;
+      LWav := nil;
   end;
 
-  Result := Length(wav) > 0;
+  Result := Length(LWav) > 0;
   if not Result then
   begin
-    memout^ := nil;
-    memoutsize := 0;
+    AMemOut^ := nil;
+    AMemOutSize := 0;
     Exit;
   end;
 
-  memoutsize := Length(wav);
-  memout^ := Z_Malloc(memoutsize, PU_SOUND, memout);
-  Move(wav[0], memout^^, memoutsize);
+  AMemOutSize := Length(LWav);
+  AMemOut^ := Z_Malloc(AMemOutSize, PU_SOUND, AMemOut);
+  Move(LWav[0], AMemOut^^, AMemOutSize);
 end;
 
 end.

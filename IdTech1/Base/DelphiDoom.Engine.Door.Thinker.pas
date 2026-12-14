@@ -91,7 +91,7 @@ uses
 class procedure TDoorThinkerRoutines.DoorLoadState(ADoor: Pvldoor_t; out AState: TDoorState);
 begin
   AState := Default(TDoorState);
-  AState.Kind := DoorKindToNeutral(ADoor._type);
+  AState.Kind := TEngineDoorKinds.DoorKindToNeutral(ADoor._type);
   AState.Direction := ADoor.direction;
   AState.TopHeight := ADoor.topheight;
   AState.Speed := ADoor.speed;
@@ -224,7 +224,7 @@ begin
   LOutcome := DoorRunner(AUdmf).Tick(LState, ADoor.sector, ADoor.sector.floorheight);
   DoorStoreState(LState, ADoor);
   if LOutcome.KindChanged then
-    ADoor._type := DoorKindFromNeutral(LState.Kind);
+    ADoor._type := TEngineDoorKinds.DoorKindFromNeutral(LState.Kind);
 {$IF DEFINED(DOOM) OR DEFINED(STRIFE)}
   if LOutcome.TurnLightsOff then
     DoorLinkedLightsOff(ADoor);
@@ -265,7 +265,7 @@ var
   LState: TDoorState;
 begin
   LState := DoorSpawner(AUdmf).SpawnTagged(ADoor.sector, ADoor.sector.ceilingheight,
-    DoorKindToNeutral(AKind), TDoorThinkerRoutines.DoorSpawnInput(ADoor, ASpeed, ATopWait));
+    TEngineDoorKinds.DoorKindToNeutral(AKind), TDoorThinkerRoutines.DoorSpawnInput(ADoor, ASpeed, ATopWait));
   TDoorThinkerRoutines.DoorStoreState(LState, ADoor);
   ADoor._type := AKind;
 end;
@@ -284,7 +284,7 @@ begin
   LState := DoorSpawner(AUdmf).SpawnManual(ADoor.sector, ASpecial,
     TDoorThinkerRoutines.DoorSpawnInput(ADoor, ASpeed, ATopWait), LConsume);
   TDoorThinkerRoutines.DoorStoreState(LState, ADoor);
-  ADoor._type := DoorKindFromNeutral(LState.Kind);
+  ADoor._type := TEngineDoorKinds.DoorKindFromNeutral(LState.Kind);
   result := LConsume;
 end;
 
@@ -310,7 +310,7 @@ var
 begin
   LState := DoorSpawner(false).CloseInThirtySeconds;
   TDoorThinkerRoutines.DoorStoreState(LState, ADoor);
-  ADoor._type := DoorKindFromNeutral(LState.Kind);
+  ADoor._type := TEngineDoorKinds.DoorKindFromNeutral(LState.Kind);
 end;
 
 //==============================================================================
@@ -324,7 +324,7 @@ var
 begin
   LState := DoorSpawner(false).RaiseInFiveMinutes(ADoor.sector);
   TDoorThinkerRoutines.DoorStoreState(LState, ADoor);
-  ADoor._type := DoorKindFromNeutral(LState.Kind);
+  ADoor._type := TEngineDoorKinds.DoorKindFromNeutral(LState.Kind);
 end;
 
 end.

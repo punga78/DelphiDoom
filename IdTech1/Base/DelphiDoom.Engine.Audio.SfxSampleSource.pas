@@ -12,6 +12,7 @@ unit DelphiDoom.Engine.Audio.SfxSampleSource;
 interface
 
 uses
+  System.SysUtils,
   d_delphi,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Audio.Types,
@@ -34,6 +35,7 @@ type
     function ParametersOf(ASoundId: Integer): Integer;
     function OpenExternalFile(const AName: string; out AStream: TDStream): Boolean;
     procedure Cache(ASoundId: Integer);
+    class function ReadAll(AStream: TDStream): TBytes; static;
   public
     /// <summary>The problems of the headers go to ALog; EArgumentNilException if it is nil</summary>
     constructor Create(const ALog: ILog);
@@ -46,7 +48,6 @@ type
 implementation
 
 uses
-  System.SysUtils,
 {$IFNDEF DLL}
   DelphiDoom.Audio.SoundLibrary, // JVAL: 20210117 - Search for various sound formats
 {$ENDIF}
@@ -96,7 +97,7 @@ var
 begin
   // JVAL: 20210117 - Search for various sound formats
 {$IFNDEF DLL}
-  if Audiolib_SearchSoundPAK(AName, AStream, 0) then
+  if TEngineSoundLibrary.Audiolib_SearchSoundPAK(AName, AStream, 0) then
     Exit(True);
 {$ENDIF}
   AStream := nil;
@@ -119,7 +120,7 @@ begin
   Result := False;
 end;
 
-function ReadAll(AStream: TDStream): TBytes;
+class function TEngineSfxSampleSource.ReadAll(AStream: TDStream): TBytes;
 begin
   SetLength(Result, AStream.Size);
   AStream.Seek(0, sFromBeginning);
@@ -200,7 +201,7 @@ begin
 {$IFNDEF DLL}
   if (LLength >= SizeOf(Cardinal)) and ((PCardinal(LSfx.data)^ = CS_fLac) or
     (PCardinal(LSfx.data)^ = CS_OggS) or (PCardinal(LSfx.data)^ = CS_CVoc)) then
-    Audiolib_DecodeSoundWAD(LSfx.data, LLength, @LSfx.data, LLength, 1);
+    TEngineSoundLibrary.Audiolib_DecodeSoundWAD(LSfx.data, LLength, @LSfx.data, LLength, 1);
 {$ENDIF}
   LFound := TSfxWaveParser.ParseLump(LSfx.data, LLength, LSfx.name, FLog, LChunks);
   FParameters[LIndex].ApplyLump(LChunks, LFound);

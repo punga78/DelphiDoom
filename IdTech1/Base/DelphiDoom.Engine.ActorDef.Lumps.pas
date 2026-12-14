@@ -33,6 +33,8 @@ type
     FCommands: ICommandRegistry;
     FLumps: IEngineLumps;
     procedure ParsePakTexts(const AFileName: string);
+    class procedure CollectText(const AText: string); static;
+    class function PakTexts(const AFileName: string): TArray<string>; static;
   public
     /// <param name="AParser">The parser of ACTORDEF, with the sinks of the engine</param>
     /// <param name="AParseSoundInfo">Reads the whole text of SNDINFO into the sound aliases</param>
@@ -75,13 +77,13 @@ var
   // PAK_StringIterator takes a plain procedure: what it gives is kept here until it returns
   GCollectedTexts: TArray<string>;
 
-procedure CollectText(const AText: string);
+class procedure TEngineActorDefLumps.CollectText(const AText: string);
 begin
   SetLength(GCollectedTexts, Length(GCollectedTexts) + 1);
   GCollectedTexts[High(GCollectedTexts)] := AText;
 end;
 
-function PakTexts(const AFileName: string): TArray<string>;
+class function TEngineActorDefLumps.PakTexts(const AFileName: string): TArray<string>;
 begin
   GCollectedTexts := nil;
   TPakRoutines.PAK_StringIterator(AFileName, @CollectText);
