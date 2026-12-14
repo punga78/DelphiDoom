@@ -106,11 +106,21 @@ uses
   w_wad,
   z_zone;
 
-var
-// Stage of animation:
-//  0 = text, 1 = art screen, 2 = character cast
-  FinaleStage: integer;
-  FinaleCount: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TFinaleData = class sealed
+  public
+    class var
+      // Stage of animation:
+      //  0 = text, 1 = art screen, 2 = character cast
+      FinaleStage: integer;
+      FinaleCount: integer;
+      FinaleEndCount: integer;
+      FinaleLumpNum: integer;
+      Palette: Pfixed_tArray;
+      PaletteDelta: Pfixed_tArray;
+      RealPalette: PByteArray;
+  end;
 
 const
   TEXTSPEED = 3;
@@ -118,11 +128,6 @@ const
 
 var
   finaletext: string;
-  FinaleEndCount: integer;
-  FinaleLumpNum: integer;
-  Palette: Pfixed_tArray;
-  PaletteDelta: Pfixed_tArray;
-  RealPalette: PByteArray;
 
 const
   winMsgLumpNames: array[0..2] of string = (
@@ -168,31 +173,31 @@ var
   i: integer;
   pal: PByteArray;
 begin
-  Palette := Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
-  PaletteDelta := Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
-  RealPalette := Z_Malloc(768 * SizeOf(byte), PU_STATIC, nil);
+  TFinaleData.Palette := Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
+  TFinaleData.PaletteDelta := Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
+  TFinaleData.RealPalette := Z_Malloc(768 * SizeOf(byte), PU_STATIC, nil);
 
   pal := TWadRoutines.W_CacheLumpName('playpal', PU_STATIC);
 
   if fadeIn then
   begin
-    TDelphiRoutines.memset(RealPalette, 0, 768 * SizeOf(byte));
+    TDelphiRoutines.memset(TFinaleData.RealPalette, 0, 768 * SizeOf(byte));
     for i := 0 to 767 do
     begin
-      Palette[i] := 0;
-      PaletteDelta[i] := TEngineFixedRoutines.FixedDiv(pal[i] * FRACUNIT, 70 * FRACUNIT);
+      TFinaleData.Palette[i] := 0;
+      TFinaleData.PaletteDelta[i] := TEngineFixedRoutines.FixedDiv(pal[i] * FRACUNIT, 70 * FRACUNIT);
     end;
   end
   else
   begin
     for i := 0 to 767 do
     begin
-      RealPalette[i] := pal[i];
-      Palette[i] := RealPalette[i] * FRACUNIT;
-      PaletteDelta[i] := TEngineFixedRoutines.FixedDiv(Palette[i], -70 * FRACUNIT);
+      TFinaleData.RealPalette[i] := pal[i];
+      TFinaleData.Palette[i] := TFinaleData.RealPalette[i] * FRACUNIT;
+      TFinaleData.PaletteDelta[i] := TEngineFixedRoutines.FixedDiv(TFinaleData.Palette[i], -70 * FRACUNIT);
     end;
   end;
-  I_SetPalette(RealPalette);
+  I_SetPalette(TFinaleData.RealPalette);
   Z_ChangeTag(pal, PU_CACHE);
 end;
 
@@ -203,9 +208,9 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_DeInitializeFade;
 begin
-  Z_Free(Palette);
-  Z_Free(PaletteDelta);
-  Z_Free(RealPalette);
+  Z_Free(TFinaleData.Palette);
+  Z_Free(TFinaleData.PaletteDelta);
+  Z_Free(TFinaleData.RealPalette);
 end;
 
 //==============================================================================
@@ -218,14 +223,14 @@ begin
   TGameSession.GameAction := ga_nothing;
   TGameSession.GameState := GS_FINALE;
   TGameSession.viewactive := false;
-  amstate := am_inactive;
+  TAutomapRoutines.amstate := am_inactive;
   TInterRoutines.P_ClearMessage(@TGameSession.Players[TGameSession.ConsolePlayer]);
 
-  FinaleStage := 0;
-  FinaleCount := 0;
+  TFinaleData.FinaleStage := 0;
+  TFinaleData.FinaleCount := 0;
   FinaleText := TFinaleLocalRoutines.F_GetFinaleText(0);
-  FinaleEndCount := 70;
-  FinaleLumpNum := TWadRoutines.W_GetNumForName('FINALE1');
+  TFinaleData.FinaleEndCount := 70;
+  TFinaleData.FinaleLumpNum := TWadRoutines.W_GetNumForName('FINALE1');
   TFinaleLocalRoutines.F_InitializeFade(true);
 
   TSoundRoutines.S_ChangeMusic(Ord(mus_hall), false); // don't loop the song
@@ -253,10 +258,10 @@ var
 begin
   for i := 0 to 767 do
   begin
-    Palette[i] := Palette[i] + PaletteDelta[i];
-    RealPalette[i] := TEngineFixedRoutines.FixedInt(Palette[i]);
+    TFinaleData.Palette[i] := TFinaleData.Palette[i] + TFinaleData.PaletteDelta[i];
+    TFinaleData.RealPalette[i] := TEngineFixedRoutines.FixedInt(TFinaleData.Palette[i]);
   end;
-  I_SetPalette(RealPalette);
+  I_SetPalette(TFinaleData.RealPalette);
 end;
 
 //==============================================================================
@@ -266,33 +271,33 @@ end;
 //==============================================================================
 class procedure TFinaleRoutines.F_Ticker;
 begin
-  inc(FinaleCount);
-  if (FinaleStage < 5) and (FinaleCount >= FinaleEndCount) then
+  inc(TFinaleData.FinaleCount);
+  if (TFinaleData.FinaleStage < 5) and (TFinaleData.FinaleCount >= TFinaleData.FinaleEndCount) then
   begin
-    FinaleCount := 0;
-    inc(FinaleStage);
-    case FinaleStage of
+    TFinaleData.FinaleCount := 0;
+    inc(TFinaleData.FinaleStage);
+    case TFinaleData.FinaleStage of
       1: // Text 1
         begin
-          FinaleEndCount := Length(FinaleText) * TEXTSPEED + TEXTWAIT;
+          TFinaleData.FinaleEndCount := Length(FinaleText) * TEXTSPEED + TEXTWAIT;
         end;
       2: // Pic 2, Text 2
         begin
           FinaleText := TFinaleLocalRoutines.F_GetFinaleText(1);
-          FinaleEndCount := Length(FinaleText) * TEXTSPEED + TEXTWAIT;
-          FinaleLumpNum := TWadRoutines.W_GetNumForName('FINALE2');
+          TFinaleData.FinaleEndCount := Length(FinaleText) * TEXTSPEED + TEXTWAIT;
+          TFinaleData.FinaleLumpNum := TWadRoutines.W_GetNumForName('FINALE2');
           TSoundRoutines.S_ChangeMusic(Ord(mus_orb), false);
         end;
       3: // Pic 2 -- Fade out
         begin
-          FinaleEndCount := 70;
+          TFinaleData.FinaleEndCount := 70;
           TFinaleLocalRoutines.F_DeInitializeFade;
           TFinaleLocalRoutines.F_InitializeFade(false);
         end;
       4: // Pic 3 -- Fade in
         begin
-          FinaleLumpNum := TWadRoutines.W_GetNumForName('FINALE3');
-          FinaleEndCount := 71;
+          TFinaleData.FinaleLumpNum := TWadRoutines.W_GetNumForName('FINALE3');
+          TFinaleData.FinaleEndCount := 71;
           TFinaleLocalRoutines.F_DeInitializeFade;
           TFinaleLocalRoutines.F_InitializeFade(true);
           TSoundRoutines.S_ChangeMusic(Ord(mus_chess), true);
@@ -306,7 +311,7 @@ begin
     exit;
   end;
 
-  if (FinaleStage = 0) or (FinaleStage = 3) or (FinaleStage = 4) then
+  if (TFinaleData.FinaleStage = 0) or (TFinaleData.FinaleStage = 3) or (TFinaleData.FinaleStage = 4) then
     TFinaleLocalRoutines.F_FadePic;
 end;
 
@@ -329,9 +334,9 @@ var
 begin
   // erase the entire screen to a tiled background
 
-  TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(FinaleLumpNum, PU_CACHE), 320 * 200);
+  TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TFinaleData.FinaleLumpNum, PU_CACHE), 320 * 200);
 
-  if FinaleStage = 5 then
+  if TFinaleData.FinaleStage = 5 then
   begin // Chess pic, draw the correct character graphic
     if TGameSession.NetGame then
     begin
@@ -343,7 +348,7 @@ begin
     end;
   end;
   // Draw the actual text
-  if FinaleStage = 5 then
+  if TFinaleData.FinaleStage = 5 then
   begin
     cy := 135;
   end
@@ -358,7 +363,7 @@ begin
   ch := finaletext;
   len := Length(ch);
 
-  count := (finalecount - 10) div TEXTSPEED;
+  count := (TFinaleData.finalecount - 10) div TEXTSPEED;
   if count < 0 then
     count := 0;
 
@@ -389,10 +394,10 @@ begin
       continue;
     end;
 
-    w := hu_font[c1].width;
+    w := THudRoutines.hu_font[c1].width;
     if cx + w > 320 then
       break;
-    V_DrawPatch(cx, cy, SCN_TMP, hu_font[c1], false);
+    V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
     cx := cx + w;
     dec(count);
   end;
@@ -408,9 +413,9 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_DrawPic;
 begin
-  TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(FinaleLumpNum, PU_CACHE), 320 * 200);
+  TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(TFinaleData.FinaleLumpNum, PU_CACHE), 320 * 200);
 
-  if (FinaleStage = 4) or (FinaleStage = 5) then
+  if (TFinaleData.FinaleStage = 4) or (TFinaleData.FinaleStage = 5) then
   begin // Chess pic, draw the correct character graphic
     if TGameSession.NetGame then
     begin
@@ -430,7 +435,7 @@ end;
 //==============================================================================
 class procedure TFinaleRoutines.F_Drawer;
 begin
-  case FinaleStage of
+  case TFinaleData.FinaleStage of
     0: // Fade in initial finale screen
       TFinaleLocalRoutines.F_DrawPic;
     1,

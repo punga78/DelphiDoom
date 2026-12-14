@@ -2103,9 +2103,9 @@ begin
     if TGameSession.PlayerInGame[LIndex] then
       G_PlayerFinishLevel(@TGameSession.Players[LIndex]); // take away cards and stuff
 
-  if amstate <> am_inactive then
+  if TAutomapRoutines.amstate <> am_inactive then
   begin
-    amstate := am_inactive;
+    TAutomapRoutines.amstate := am_inactive;
     AM_Stop;
   end;
 
@@ -2195,7 +2195,7 @@ begin
 
   TGameSession.GameState := GS_INTERMISSION;
   TGameSession.viewactive := false;
-  amstate := am_inactive;
+  TAutomapRoutines.amstate := am_inactive;
 
   if Assigned(TGameSession.statcopy) then
     TDelphiRoutines.memcpy(TGameSession.statcopy, @TGameSession.WmInfo, SizeOf(TGameSession.WmInfo));
@@ -2720,9 +2720,9 @@ begin
 
   // The episode is brought to 1 first, then the edition limits apply if the map is not in the WADs
   if AEpisode < 1 then
-    LMapMissing := not EpiCustom and (TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(1, AMap)) < 0)
+    LMapMissing := not TMenuRoutines.EpiCustom and (TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(1, AMap)) < 0)
   else
-    LMapMissing := not EpiCustom and (TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(AEpisode, AMap)) < 0);
+    LMapMissing := not TMenuRoutines.EpiCustom and (TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(AEpisode, AMap)) < 0);
 
   case gamemode of
     shareware: LEdition := ngeShareware;
@@ -2782,7 +2782,7 @@ begin
   TGameSession.UserGame := true;  // will be set false if a demo
   TGameSession.Paused := false;
   TGameRoutines.G_FinishedDemoPlayback;
-  amstate := am_inactive;
+  TAutomapRoutines.amstate := am_inactive;
   TGameSession.viewactive := true;
   TGameSession.GameEpisode := AEpisode;
   TGameSession.GameMap := AMap;

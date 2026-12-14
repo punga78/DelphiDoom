@@ -340,107 +340,98 @@ const
 // in seconds
   SHOWNEXTLOCDELAY = 4;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TIntermissionData = class sealed
+  public
+    class var
+      // used to accelerate or skip a stage
+      acceleratestage: integer;
+      // wbs->pnum
+      me: integer;
+      // specifies current state
+      state: stateenum_t;
+      // contains information passed into intermission
+      wbs: Pwbstartstruct_t;
+      plrs: Pwbplayerstruct_tArray;  // wbs->plyr[]
+      // used for general timing
+      cnt: integer;
+      // used for timing of background animation
+      bcnt: integer;
+      // signals to refresh everything for one frame
+      firstrefresh: integer;
+      cnt_kills: array[0..MAXPLAYERS - 1] of integer;
+      cnt_items: array[0..MAXPLAYERS - 1] of integer;
+      cnt_secret: array[0..MAXPLAYERS - 1] of integer;
+      cnt_time: integer;
+      cnt_par: integer;
+      cnt_pause: integer;
+      // # of commercial levels
+      NUMCMAPS: integer;
+      // You Are Here graphic
+      yah: array[0..1] of Ppatch_t;
+      // splat
+      splat: Ppatch_t;
+      // %, : graphics
+      percent: Ppatch_t;
+      colon: Ppatch_t;
+      // 0-9 graphic
+      num: array[0..9] of Ppatch_t;
+      // minus sign
+      wiminus: Ppatch_t;
+      // "Finished!" graphics
+      finished: Ppatch_t;
+      // "Entering" graphic
+      entering: Ppatch_t;
+      // "secret"
+      sp_secret: Ppatch_t;
+      // "Kills", "Scrt", "Items", "Frags"
+      kills: Ppatch_t;
+      secret: Ppatch_t;
+      items: Ppatch_t;
+      frags: Ppatch_t;
+      // Time sucks.
+      time: Ppatch_t;
+      par: Ppatch_t;
+      sucks: Ppatch_t;
+      // "killers", "victims"
+      killers: Ppatch_t;
+      victims: Ppatch_t;
+      // "Total", your face, your dead face
+      total: Ppatch_t;
+      star: Ppatch_t;
+      bstar: Ppatch_t;
+      // "red P[1..MAXPLAYERS]"
+      p: array[0..MAXPLAYERS - 1] of Ppatch_t;
+      // "gray P[1..MAXPLAYERS]"
+      bp: array[0..MAXPLAYERS - 1] of Ppatch_t;
+      // Name graphics of each level (centered)
+      lnames: Ppatch_tPArray;
+      lnamessize: integer;
+      // the screen of a game that does not have the intermission of Doom (WI_ConfigureReplacement)
+      wi_replacementstart: wi_replacementstart_t;
+      wi_replacementticker: wi_replacement_t;
+      wi_replacementdrawer: wi_replacement_t;
+      snl_pointeron: boolean;
+      dm_state: integer;
+      dm_frags: array[0..MAXPLAYERS - 1, 0..MAXPLAYERS - 1] of integer;
+      dm_totals: array[0..MAXPLAYERS - 1] of integer;
+      cnt_frags: array[0..MAXPLAYERS - 1] of integer;
+      dofrags: integer;
+      ng_state: integer;
+      sp_state: integer;
+      wi_loaded: boolean;
+  end;
+
 var
-// used to accelerate or skip a stage
-  acceleratestage: integer = 0;
-
-// wbs->pnum
-  me: integer = 0;
-
-// specifies current state
-  state: stateenum_t;
-
-// contains information passed into intermission
-  wbs: Pwbstartstruct_t = nil;
-
-  plrs: Pwbplayerstruct_tArray = nil;  // wbs->plyr[]
-
-// used for general timing
-  cnt: integer = 0;
-
-// used for timing of background animation
-  bcnt: integer;
-
-// signals to refresh everything for one frame
-  firstrefresh: integer = 0;
-
-  cnt_kills: array[0..MAXPLAYERS - 1] of integer;
-  cnt_items: array[0..MAXPLAYERS - 1] of integer;
-  cnt_secret: array[0..MAXPLAYERS - 1] of integer;
-  cnt_time: integer = 0;
-  cnt_par: integer = 0;
-  cnt_pause: integer = 0;
-
-// # of commercial levels
-  NUMCMAPS: integer = 0;
 
 //
 //  GRAPHICS
 //
 
-// You Are Here graphic
-  yah: array[0..1] of Ppatch_t;
-
-// splat
-  splat: Ppatch_t = nil;
-
-// %, : graphics
-  percent: Ppatch_t;
-  colon: Ppatch_t;
-
-// 0-9 graphic
-  num: array[0..9] of Ppatch_t;
-
-// minus sign
-  wiminus: Ppatch_t = nil;
-
-// "Finished!" graphics
-  finished: Ppatch_t = nil;
-
-// "Entering" graphic
-  entering: Ppatch_t = nil;
-
-// "secret"
-  sp_secret: Ppatch_t = nil;
-
- // "Kills", "Scrt", "Items", "Frags"
-  kills: Ppatch_t = nil;
-  secret: Ppatch_t = nil;
-  items: Ppatch_t = nil;
-  frags: Ppatch_t = nil;
-
-// Time sucks.
-  time: Ppatch_t = nil;
-  par: Ppatch_t = nil;
-  sucks: Ppatch_t = nil;
-
-// "killers", "victims"
-  killers: Ppatch_t = nil;
-  victims: Ppatch_t = nil;
-
-// "Total", your face, your dead face
-  total: Ppatch_t = nil;
-  star: Ppatch_t = nil;
-  bstar: Ppatch_t = nil;
-
-// "red P[1..MAXPLAYERS]"
-  p: array[0..MAXPLAYERS - 1] of Ppatch_t;
-
-// "gray P[1..MAXPLAYERS]"
-  bp: array[0..MAXPLAYERS - 1] of Ppatch_t;
-
- // Name graphics of each level (centered)
-  lnames: Ppatch_tPArray;
-  lnamessize: integer = 0;
-
   wibackground: string;
 
   exitpic, enterpic: string; // UMAPINFO
-
-  // the screen of a game that does not have the intermission of Doom (WI_ConfigureReplacement)
-  wi_replacementstart: wi_replacementstart_t = nil;
-  wi_replacementticker: wi_replacement_t = nil;
-  wi_replacementdrawer: wi_replacement_t = nil;
 
   wide_inter: integer = 320;
 
@@ -517,15 +508,15 @@ var
 begin
   if (TGameSession.GameMapInfo <> nil) or (u_mapinfo.mapcount > 0) then
   begin
-    if (state <> StatCount) and (enterpic <> '') then
+    if (TIntermissionData.state <> StatCount) and (enterpic <> '') then
       name := enterpic
     else if exitpic <> '' then
       name := exitpic
     // with UMAPINFO it is possible that wbs->epsd > 3
-    else if (gamemode = commercial) or (wbs.epsd >= 3) then
+    else if (gamemode = commercial) or (TIntermissionData.wbs.epsd >= 3) then
       name := 'INTERPIC'
     else
-      sprintf(name, 'WIMAP%d', [wbs.epsd]);
+      sprintf(name, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
   end
   else
     name := wibackground;
@@ -550,15 +541,15 @@ begin
   y := WI_TITLEY;
 
   // The level defines a new name but no texture for the name.
-  if (wbs.lastmapinfo <> nil) and (wbs.lastmapinfo.levelname <> '') and (wbs.lastmapinfo.levelpic = '') then
+  if (TIntermissionData.wbs.lastmapinfo <> nil) and (TIntermissionData.wbs.lastmapinfo.levelname <> '') and (TIntermissionData.wbs.lastmapinfo.levelpic = '') then
   begin
-    TMenuRoutines.M_WriteText(160 - TMenuRoutines.M_StringWidth(wbs.lastmapinfo.levelname), y, wbs.lastmapinfo.levelname);
+    TMenuRoutines.M_WriteText(160 - TMenuRoutines.M_StringWidth(TIntermissionData.wbs.lastmapinfo.levelname), y, TIntermissionData.wbs.lastmapinfo.levelname);
 
-    y := y + (5 * TMenuRoutines.M_StringHeight(wbs.lastmapinfo.levelname) div 4);
+    y := y + (5 * TMenuRoutines.M_StringHeight(TIntermissionData.wbs.lastmapinfo.levelname) div 4);
   end
-  else if (wbs.lastmapinfo <> nil) and (wbs.lastmapinfo.levelpic <> '') then
+  else if (TIntermissionData.wbs.lastmapinfo <> nil) and (TIntermissionData.wbs.lastmapinfo.levelpic <> '') then
   begin
-    lpic := TWadRoutines.W_CacheLumpName(string(wbs.lastmapinfo.levelpic), PU_CACHE);
+    lpic := TWadRoutines.W_CacheLumpName(string(TIntermissionData.wbs.lastmapinfo.levelpic), PU_CACHE);
 
     WI_DrawPatch((320 - lpic.width) div 2, y, lpic);
 
@@ -566,15 +557,15 @@ begin
   end
   else
   // draw <LevelName>
-  if wbs.last < lnamessize then // JVAL: 20170826 Avoid crash when missing levelname patches
+  if TIntermissionData.wbs.last < TIntermissionData.lnamessize then // JVAL: 20170826 Avoid crash when missing levelname patches
   begin
-    WI_DrawPatch((320 - lnames[wbs.last].width) div 2, y, lnames[wbs.last]);
-    y := y + (5 * lnames[wbs.last].height) div 4;
-    if y + finished.height > 200 then
-      y := 200 - finished.height;
+    WI_DrawPatch((320 - TIntermissionData.lnames[TIntermissionData.wbs.last].width) div 2, y, TIntermissionData.lnames[TIntermissionData.wbs.last]);
+    y := y + (5 * TIntermissionData.lnames[TIntermissionData.wbs.last].height) div 4;
+    if y + TIntermissionData.finished.height > 200 then
+      y := 200 - TIntermissionData.finished.height;
   end;
 
-  WI_DrawPatch((320 - finished.width) div 2, y, finished);
+  WI_DrawPatch((320 - TIntermissionData.finished.width) div 2, y, TIntermissionData.finished);
 end;
 
 //==============================================================================
@@ -591,18 +582,18 @@ begin
   y := WI_TITLEY;
 
   // draw "Entering"
-  WI_DrawPatch((320 - entering.width) div 2, y, entering);
+  WI_DrawPatch((320 - TIntermissionData.entering.width) div 2, y, TIntermissionData.entering);
 
   // The level defines a new name but no texture for the name
-  if (wbs.nextmapinfo <> nil) and (wbs.nextmapinfo.levelname <> '') and (wbs.nextmapinfo.levelpic = '') then
+  if (TIntermissionData.wbs.nextmapinfo <> nil) and (TIntermissionData.wbs.nextmapinfo.levelname <> '') and (TIntermissionData.wbs.nextmapinfo.levelpic = '') then
   begin
-    y := y + (5 * entering.height) div 4;
+    y := y + (5 * TIntermissionData.entering.height) div 4;
 
-    TMenuRoutines.M_WriteText(160 - TMenuRoutines.M_StringWidth(wbs.nextmapinfo.levelname), y, wbs.nextmapinfo.levelname);
+    TMenuRoutines.M_WriteText(160 - TMenuRoutines.M_StringWidth(TIntermissionData.wbs.nextmapinfo.levelname), y, TIntermissionData.wbs.nextmapinfo.levelname);
   end
-  else if (wbs.nextmapinfo <> nil) and (wbs.nextmapinfo.levelpic <> '') then
+  else if (TIntermissionData.wbs.nextmapinfo <> nil) and (TIntermissionData.wbs.nextmapinfo.levelpic <> '') then
   begin
-    lpic := TWadRoutines.W_CacheLumpName(string(wbs.nextmapinfo.levelpic), PU_CACHE);
+    lpic := TWadRoutines.W_CacheLumpName(string(TIntermissionData.wbs.nextmapinfo.levelpic), PU_CACHE);
 
     y := y + (5 * lpic.height) div 4;
 
@@ -610,13 +601,13 @@ begin
   end
   else
   // draw level
-  if wbs.next < lnamessize then // JVAL: 20170826 Avoid crash when missing levelname patches
+  if TIntermissionData.wbs.next < TIntermissionData.lnamessize then // JVAL: 20170826 Avoid crash when missing levelname patches
   begin
-    y := y + (5 * lnames[wbs.next].height) div 4;
-    if y + lnames[wbs.next].height > 200 then
-      y := 200 - lnames[wbs.next].height;
+    y := y + (5 * TIntermissionData.lnames[TIntermissionData.wbs.next].height) div 4;
+    if y + TIntermissionData.lnames[TIntermissionData.wbs.next].height > 200 then
+      y := 200 - TIntermissionData.lnames[TIntermissionData.wbs.next].height;
 
-    WI_DrawPatch((320 - lnames[wbs.next].width) div 2, y, lnames[wbs.next]);
+    WI_DrawPatch((320 - TIntermissionData.lnames[TIntermissionData.wbs.next].width) div 2, y, TIntermissionData.lnames[TIntermissionData.wbs.next]);
   end;
 end;
 
@@ -638,8 +629,8 @@ begin
 
   i := 0;
   repeat
-    left := lnodes[wbs.epsd][n].x - c[i].leftoffset;
-    top := lnodes[wbs.epsd][n].y - c[i].topoffset;
+    left := lnodes[TIntermissionData.wbs.epsd][n].x - c[i].leftoffset;
+    top := lnodes[TIntermissionData.wbs.epsd][n].y - c[i].topoffset;
     right := left + c[i].width;
     bottom := top + c[i].height;
 
@@ -653,7 +644,7 @@ begin
   until not ((not fits) and (i <> 2));
 
   if fits and (i < 2) then
-    WI_DrawPatch(lnodes[wbs.epsd][n].x, lnodes[wbs.epsd][n].y, c[i])
+    WI_DrawPatch(lnodes[TIntermissionData.wbs.epsd][n].x, lnodes[TIntermissionData.wbs.epsd][n].y, c[i])
   else
     // DEBUG
     I_Warning('WI_DrawOnLnode(): Could not place patch on level %d'#13#10, [n + 1]);
@@ -672,29 +663,29 @@ begin
   if exitpic <> '' then
     exit;
 
-  if (enterpic <> '') and (entering <> nil) then
+  if (enterpic <> '') and (TIntermissionData.entering <> nil) then
     exit;
 
   if gamemode = commercial then
     exit;
 
-  if wbs.epsd > 2 then
+  if TIntermissionData.wbs.epsd > 2 then
     exit;
 
-  for i := 0 to NUMANIMS[wbs.epsd] - 1 do
+  for i := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
   begin
-    a := @anims[wbs.epsd, i];
+    a := @anims[TIntermissionData.wbs.epsd, i];
 
     // init variables
     a.ctr := -1;
 
     // specify the next time to draw it
     if a._type = ANIM_ALWAYS then
-      a.nexttic := bcnt + 1 + (TEngineRandomRoutines.M_Random mod a.period)
+      a.nexttic := TIntermissionData.bcnt + 1 + (TEngineRandomRoutines.M_Random mod a.period)
     else if a._type = ANIM_RANDOM then
-      a.nexttic := bcnt + 1 + a.data2 + (TEngineRandomRoutines.M_Random mod a.data1)
+      a.nexttic := TIntermissionData.bcnt + 1 + a.data2 + (TEngineRandomRoutines.M_Random mod a.data1)
     else if a._type = ANIM_LEVEL then
-      a.nexttic := bcnt + 1;
+      a.nexttic := TIntermissionData.bcnt + 1;
   end;
 end;
 
@@ -711,20 +702,20 @@ begin
   if exitpic <> '' then
     exit;
 
-  if (enterpic <> '') and (state <> StatCount) then
+  if (enterpic <> '') and (TIntermissionData.state <> StatCount) then
     exit;
 
   if gamemode = commercial then
     exit;
 
-  if wbs.epsd > 2 then
+  if TIntermissionData.wbs.epsd > 2 then
     exit;
 
-  for i := 0 to NUMANIMS[wbs.epsd] - 1 do
+  for i := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
   begin
-    a := @anims[wbs.epsd, i];
+    a := @anims[TIntermissionData.wbs.epsd, i];
 
-    if bcnt = a.nexttic then
+    if TIntermissionData.bcnt = a.nexttic then
     begin
       case a._type of
         ANIM_ALWAYS:
@@ -732,7 +723,7 @@ begin
             a.ctr := a.ctr + 1;
             if a.ctr >= a.nanims then
               a.ctr := 0;
-            a.nexttic := bcnt + a.period;
+            a.nexttic := TIntermissionData.bcnt + a.period;
           end;
         ANIM_RANDOM:
           begin
@@ -740,21 +731,21 @@ begin
             if a.ctr = a.nanims then
             begin
               a.ctr := -1;
-              a.nexttic := bcnt + a.data2 + (TEngineRandomRoutines.M_Random mod a.data1);
+              a.nexttic := TIntermissionData.bcnt + a.data2 + (TEngineRandomRoutines.M_Random mod a.data1);
             end
             else
-              a.nexttic := bcnt + a.period;
+              a.nexttic := TIntermissionData.bcnt + a.period;
           end;
         ANIM_LEVEL:
           begin
             // gawd-awful hack for level anims
-            if (not ((state = StatCount) and (i = 7))) and
-               (wbs.next = a.data1) then
+            if (not ((TIntermissionData.state = StatCount) and (i = 7))) and
+               (TIntermissionData.wbs.next = a.data1) then
             begin
               a.ctr := a.ctr + 1;
               if a.ctr = a.nanims then
                 a.ctr := a.ctr - 1;
-              a.nexttic := bcnt + a.period;
+              a.nexttic := TIntermissionData.bcnt + a.period;
             end;
           end;
       end;
@@ -775,18 +766,18 @@ begin
   if exitpic <> '' then
     exit;
 
-  if (enterpic <> '') and (state <> StatCount) then
+  if (enterpic <> '') and (TIntermissionData.state <> StatCount) then
     exit;
 
   if gamemode = commercial then
     exit;
 
-  if wbs.epsd > 2 then
+  if TIntermissionData.wbs.epsd > 2 then
     exit;
 
-  for i := 0 to NUMANIMS[wbs.epsd] - 1 do
+  for i := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
   begin
-    a := @anims[wbs.epsd, i];
+    a := @anims[TIntermissionData.wbs.epsd, i];
 
     if a.ctr >= 0 then
       WI_DrawPatch(a.loc.x, a.loc.y, a.p[a.ctr]);
@@ -808,7 +799,7 @@ var
   neg: boolean;
   temp: integer;
 begin
-  fontwidth := num[0].width;
+  fontwidth := TIntermissionData.num[0].width;
   if digits < 0 then
   begin
     if n = 0 then
@@ -844,7 +835,7 @@ begin
   while digits > 0 do
   begin
     x := x - fontwidth;
-    WI_DrawPatch(x, y, num[n mod 10]);
+    WI_DrawPatch(x, y, TIntermissionData.num[n mod 10]);
     n := n div 10;
     dec(digits);
   end;
@@ -853,7 +844,7 @@ begin
   if neg then
   begin
     x := x - 8;
-    WI_DrawPatch(x, y, wiminus);
+    WI_DrawPatch(x, y, TIntermissionData.wiminus);
   end;
 
   result := x;
@@ -869,7 +860,7 @@ begin
   if p < 0 then
     exit;
 
-  WI_DrawPatch(x, y, percent);
+  WI_DrawPatch(x, y, TIntermissionData.percent);
   WI_DrawNum(x, y, p, -1);
 end;
 
@@ -894,17 +885,17 @@ begin
 
     repeat
       n := (t div _div) mod 60;
-      x := WI_DrawNum(x, y, n, 2) - colon.width;
+      x := WI_DrawNum(x, y, n, 2) - TIntermissionData.colon.width;
       _div := _div * 60;
 
       // draw
       if (_div = 60) or (t div _div <> 0) then
-        WI_DrawPatch(x, y, colon);
+        WI_DrawPatch(x, y, TIntermissionData.colon);
     until t div _div = 0;
   end
   else
     // "sucks"
-    WI_DrawPatch(x - sucks.width, y, sucks);
+    WI_DrawPatch(x - TIntermissionData.sucks.width, y, TIntermissionData.sucks);
 end;
 
 //==============================================================================
@@ -930,9 +921,9 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_InitNoState;
 begin
-  state := NoState;
-  acceleratestage := 0;
-  cnt := 10;
+  TIntermissionData.state := NoState;
+  TIntermissionData.acceleratestage := 0;
+  TIntermissionData.cnt := 10;
 end;
 
 //==============================================================================
@@ -944,16 +935,13 @@ class procedure TIntermissionLocalRoutines.WI_UpdateNoState;
 begin
   WI_UpdateAnimatedBack;
 
-  dec(cnt);
-  if cnt = 0 then
+  dec(TIntermissionData.cnt);
+  if TIntermissionData.cnt = 0 then
   begin
     WI_End;
     TGameRoutines.G_WorldDone;
   end;
 end;
-
-var
-  snl_pointeron: boolean = false;
 
 //==============================================================================
 //
@@ -975,20 +963,20 @@ begin
       TGameRoutines.G_WorldDone;
       exit;
     end;
-    state := ShowNextLoc;
+    TIntermissionData.state := ShowNextLoc;
 
     // episode change
-    if wbs.epsd <> wbs.nextep then
+    if TIntermissionData.wbs.epsd <> TIntermissionData.wbs.nextep then
     begin
-      wbs.epsd := wbs.nextep;
-      wbs.last := wbs.next - 1;
+      TIntermissionData.wbs.epsd := TIntermissionData.wbs.nextep;
+      TIntermissionData.wbs.last := TIntermissionData.wbs.next - 1;
       WI_loadData;
     end;
   end;
 
-  state := ShowNextLoc;
-  acceleratestage := 0;
-  cnt := SHOWNEXTLOCDELAY * TICRATE;
+  TIntermissionData.state := ShowNextLoc;
+  TIntermissionData.acceleratestage := 0;
+  TIntermissionData.cnt := SHOWNEXTLOCDELAY * TICRATE;
 
   WI_InitAnimatedBack;
 end;
@@ -1002,11 +990,11 @@ class procedure TIntermissionLocalRoutines.WI_UpdateShowNextLoc;
 begin
   WI_UpdateAnimatedBack;
 
-  dec(cnt);
-  if (cnt = 0) or (acceleratestage <> 0) then
+  dec(TIntermissionData.cnt);
+  if (TIntermissionData.cnt = 0) or (TIntermissionData.acceleratestage <> 0) then
     WI_InitNoState
   else
-    snl_pointeron := (cnt and 31) < 20;
+    TIntermissionData.snl_pointeron := (TIntermissionData.cnt and 31) < 20;
 end;
 
 //==============================================================================
@@ -1030,7 +1018,7 @@ begin
   WI_DrawAnimatedBack;
 
   // custom interpic.
-  if (exitpic <> '') or ((enterpic <> '') and (state <> StatCount)) then
+  if (exitpic <> '') or ((enterpic <> '') and (TIntermissionData.state <> StatCount)) then
   begin
     WI_drawEL;
     exit;
@@ -1038,33 +1026,33 @@ begin
 
   if gamemode <> commercial then
   begin
-    if wbs.epsd > 2 then
+    if TIntermissionData.wbs.epsd > 2 then
     begin
       WI_DrawEL;
       exit;
     end;
 
-    if wbs.last = 8 then
-      last := wbs.next - 1
+    if TIntermissionData.wbs.last = 8 then
+      last := TIntermissionData.wbs.next - 1
     else
-      last := wbs.last;
+      last := TIntermissionData.wbs.last;
 
     // draw a splat on taken cities.
     for i := 0 to last do
-      WI_DrawOnLnode(i, @splat);
+      WI_DrawOnLnode(i, @TIntermissionData.splat);
 
     // splat the secret level?
-    if wbs.didsecret then
-      WI_DrawOnLnode(8, @splat);
+    if TIntermissionData.wbs.didsecret then
+      WI_DrawOnLnode(8, @TIntermissionData.splat);
 
     // draw flashing ptr
-    if snl_pointeron then
-      WI_DrawOnLnode(wbs.next, @yah);
+    if TIntermissionData.snl_pointeron then
+      WI_DrawOnLnode(TIntermissionData.wbs.next, @TIntermissionData.yah);
   end;
 
   // draws which level you are entering..
   if (gamemode <> commercial) or
-     (wbs.next <> 30) then
+     (TIntermissionData.wbs.next <> 30) then
     WI_DrawEL;
 end;
 
@@ -1075,7 +1063,7 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_DrawNoState;
 begin
-  snl_pointeron := true;
+  TIntermissionData.snl_pointeron := true;
   WI_DrawShowNextLoc;
 end;
 
@@ -1093,19 +1081,14 @@ begin
   for i := 0 to MAXPLAYERS - 1 do
   begin
     if TGameSession.PlayerInGame[i] and (i <> playernum) then
-      result := result + plrs[playernum].frags[i];
+      result := result + TIntermissionData.plrs[playernum].frags[i];
   end;
 
   // JDC hack - negative frags.
-  result := result - plrs[playernum].frags[playernum];
+  result := result - TIntermissionData.plrs[playernum].frags[playernum];
     // UNUSED if (result < 0)
     //   result = 0;
 end;
-
-var
-  dm_state: integer;
-  dm_frags: array[0..MAXPLAYERS - 1, 0..MAXPLAYERS - 1] of integer;
-  dm_totals: array[0..MAXPLAYERS - 1] of integer;
 
 //==============================================================================
 //
@@ -1117,11 +1100,11 @@ var
   i: integer;
   j: integer;
 begin
-  state := StatCount;
-  acceleratestage := 0;
-  dm_state := 1;
+  TIntermissionData.state := StatCount;
+  TIntermissionData.acceleratestage := 0;
+  TIntermissionData.dm_state := 1;
 
-  cnt_pause := TICRATE;
+  TIntermissionData.cnt_pause := TICRATE;
 
   for i := 0 to MAXPLAYERS - 1 do
   begin
@@ -1129,9 +1112,9 @@ begin
     begin
       for j := 0 to MAXPLAYERS - 1 do
         if TGameSession.PlayerInGame[j] then
-          dm_frags[i, j] := 0;
+          TIntermissionData.dm_frags[i, j] := 0;
 
-      dm_totals[i] := 0;
+      TIntermissionData.dm_totals[i] := 0;
     end;
   end;
 
@@ -1151,9 +1134,9 @@ var
 begin
   WI_UpdateAnimatedBack;
 
-  if (acceleratestage <> 0) and (dm_state <> 4) then
+  if (TIntermissionData.acceleratestage <> 0) and (TIntermissionData.dm_state <> 4) then
   begin
-    acceleratestage := 0;
+    TIntermissionData.acceleratestage := 0;
 
     for i := 0 to MAXPLAYERS - 1 do
     begin
@@ -1161,19 +1144,19 @@ begin
       begin
         for j := 0 to MAXPLAYERS - 1 do
           if TGameSession.PlayerInGame[j] then
-            dm_frags[i, j] := plrs[i].frags[j];
+            TIntermissionData.dm_frags[i, j] := TIntermissionData.plrs[i].frags[j];
 
-        dm_totals[i] := WI_FragSum(i);
+        TIntermissionData.dm_totals[i] := WI_FragSum(i);
       end;
     end;
 
     TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-    dm_state := 4;
+    TIntermissionData.dm_state := 4;
   end;
 
-  if dm_state = 2 then
+  if TIntermissionData.dm_state = 2 then
   begin
-    if bcnt and 3 = 0 then
+    if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
     stillticking := false;
@@ -1184,37 +1167,37 @@ begin
       begin
         for j := 0 to MAXPLAYERS - 1 do
         begin
-          if TGameSession.PlayerInGame[j] and (dm_frags[i, j] <> plrs[i].frags[j]) then
+          if TGameSession.PlayerInGame[j] and (TIntermissionData.dm_frags[i, j] <> TIntermissionData.plrs[i].frags[j]) then
           begin
-            if plrs[i].frags[j] < 0 then
-              dm_frags[i, j] := dm_frags[i, j] - 1
+            if TIntermissionData.plrs[i].frags[j] < 0 then
+              TIntermissionData.dm_frags[i, j] := TIntermissionData.dm_frags[i, j] - 1
             else
-              dm_frags[i, j] := dm_frags[i, j] + 1;
+              TIntermissionData.dm_frags[i, j] := TIntermissionData.dm_frags[i, j] + 1;
 
-            if dm_frags[i, j] > 99 then
-              dm_frags[i, j] := 99
-            else if dm_frags[i, j] < -99 then
-              dm_frags[i, j] := -99;
+            if TIntermissionData.dm_frags[i, j] > 99 then
+              TIntermissionData.dm_frags[i, j] := 99
+            else if TIntermissionData.dm_frags[i, j] < -99 then
+              TIntermissionData.dm_frags[i, j] := -99;
             stillticking := true;
           end;
         end;
-        dm_totals[i] := WI_FragSum(i);
+        TIntermissionData.dm_totals[i] := WI_FragSum(i);
 
-        if dm_totals[i] > 99 then
-          dm_totals[i] := 99
-        else if dm_totals[i] < -99 then
-          dm_totals[i] := -99;
+        if TIntermissionData.dm_totals[i] > 99 then
+          TIntermissionData.dm_totals[i] := 99
+        else if TIntermissionData.dm_totals[i] < -99 then
+          TIntermissionData.dm_totals[i] := -99;
       end;
     end;
     if not stillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-      inc(dm_state);
+      inc(TIntermissionData.dm_state);
     end;
   end
-  else if dm_state = 4 then
+  else if TIntermissionData.dm_state = 4 then
   begin
-    if acceleratestage <> 0 then
+    if TIntermissionData.acceleratestage <> 0 then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_slop));
 
@@ -1224,13 +1207,13 @@ begin
         WI_InitShowNextLoc;
     end;
   end
-  else if dm_state and 1 <> 0 then
+  else if TIntermissionData.dm_state and 1 <> 0 then
   begin
-    dec(cnt_pause);
-    if cnt_pause = 0 then
+    dec(TIntermissionData.cnt_pause);
+    if TIntermissionData.cnt_pause = 0 then
     begin
-      inc(dm_state);
-      cnt_pause := TICRATE;
+      inc(TIntermissionData.dm_state);
+      TIntermissionData.cnt_pause := TICRATE;
     end;
   end;
 end;
@@ -1252,10 +1235,10 @@ begin
   WI_DrawLF;
 
   // draw stat titles (top line)
-  WI_DrawPatch(DM_TOTALSX - total.width div 2, DM_MATRIXY - WI_SPACINGY + 10, total);
+  WI_DrawPatch(DM_TOTALSX - TIntermissionData.total.width div 2, DM_MATRIXY - WI_SPACINGY + 10, TIntermissionData.total);
 
-  WI_DrawPatch(DM_KILLERSX, DM_KILLERSY, killers);
-  WI_DrawPatch(DM_VICTIMSX, DM_VICTIMSY, victims);
+  WI_DrawPatch(DM_KILLERSX, DM_KILLERSY, TIntermissionData.killers);
+  WI_DrawPatch(DM_VICTIMSX, DM_VICTIMSY, TIntermissionData.victims);
 
   // draw P?
   x := DM_MATRIXX + DM_SPACINGX;
@@ -1265,13 +1248,13 @@ begin
   begin
     if TGameSession.PlayerInGame[i] then
     begin
-      WI_DrawPatch(x - p[i].width div 2, DM_MATRIXY - WI_SPACINGY, p[i]);
-      WI_DrawPatch(DM_MATRIXX - p[i].width div 2, y, p[i]);
+      WI_DrawPatch(x - TIntermissionData.p[i].width div 2, DM_MATRIXY - WI_SPACINGY, TIntermissionData.p[i]);
+      WI_DrawPatch(DM_MATRIXX - TIntermissionData.p[i].width div 2, y, TIntermissionData.p[i]);
 
-      if i = me then
+      if i = TIntermissionData.me then
       begin
-        WI_DrawPatch(x - p[i].width div 2, DM_MATRIXY - WI_SPACINGY, bstar);
-        WI_DrawPatch(DM_MATRIXX - p[i].width div 2, y, star);
+        WI_DrawPatch(x - TIntermissionData.p[i].width div 2, DM_MATRIXY - WI_SPACINGY, TIntermissionData.bstar);
+        WI_DrawPatch(DM_MATRIXX - TIntermissionData.p[i].width div 2, y, TIntermissionData.star);
       end;
     end
     else
@@ -1287,7 +1270,7 @@ begin
 
   // draw stats
   y := DM_MATRIXY + 10;
-  w := num[0].width;
+  w := TIntermissionData.num[0].width;
 
   for i := 0 to MAXPLAYERS - 1 do
   begin
@@ -1298,19 +1281,14 @@ begin
       for j := 0 to MAXPLAYERS - 1 do
       begin
         if TGameSession.PlayerInGame[j] then
-          WI_DrawNum(x + w, y, dm_frags[i, j], 2);
+          WI_DrawNum(x + w, y, TIntermissionData.dm_frags[i, j], 2);
         x := x + DM_SPACINGX;
       end;
-      WI_DrawNum(DM_TOTALSX + w, y, dm_totals[i], 2);
+      WI_DrawNum(DM_TOTALSX + w, y, TIntermissionData.dm_totals[i], 2);
     end;
     y := y + WI_SPACINGY;
   end;
 end;
-
-var
-  cnt_frags: array[0..MAXPLAYERS - 1] of integer;
-  dofrags: integer = 0;
-  ng_state: integer = 0;
 
 //==============================================================================
 //
@@ -1319,7 +1297,7 @@ var
 //==============================================================================
 class function TIntermissionLocalRoutines.NG_STATSX: integer;
 begin
-  result := 64 + star.width div 2 + 32 * (not TDelphiRoutines.intval(dofrags <> 0)); // JVAL ???
+  result := 64 + TIntermissionData.star.width div 2 + 32 * (not TDelphiRoutines.intval(TIntermissionData.dofrags <> 0)); // JVAL ???
 end;
 
 //==============================================================================
@@ -1331,26 +1309,26 @@ class procedure TIntermissionLocalRoutines.WI_InitNetgameStats;
 var
   i: integer;
 begin
-  state := StatCount;
-  acceleratestage := 0;
-  ng_state := 1;
+  TIntermissionData.state := StatCount;
+  TIntermissionData.acceleratestage := 0;
+  TIntermissionData.ng_state := 1;
 
-  cnt_pause := TICRATE;
+  TIntermissionData.cnt_pause := TICRATE;
 
   for i := 0 to MAXPLAYERS - 1 do
   begin
     if not TGameSession.PlayerInGame[i] then
       continue;
 
-    cnt_kills[i] := 0;
-    cnt_items[i] := 0;
-    cnt_secret[i] := 0;
-    cnt_frags[i] := 0;
+    TIntermissionData.cnt_kills[i] := 0;
+    TIntermissionData.cnt_items[i] := 0;
+    TIntermissionData.cnt_secret[i] := 0;
+    TIntermissionData.cnt_frags[i] := 0;
 
-    dofrags := dofrags + WI_FragSum(i);
+    TIntermissionData.dofrags := TIntermissionData.dofrags + WI_FragSum(i);
   end;
 
-  dofrags := TDelphiRoutines.intval(dofrags <> 0);
+  TIntermissionData.dofrags := TDelphiRoutines.intval(TIntermissionData.dofrags <> 0);
 
   WI_InitAnimatedBack;
 end;
@@ -1368,29 +1346,29 @@ var
 begin
   WI_UpdateAnimatedBack;
 
-  if (acceleratestage <> 0) and (ng_state <> 10) then
+  if (TIntermissionData.acceleratestage <> 0) and (TIntermissionData.ng_state <> 10) then
   begin
-    acceleratestage := 0;
+    TIntermissionData.acceleratestage := 0;
 
     for i := 0 to MAXPLAYERS - 1 do
     begin
       if not TGameSession.PlayerInGame[i] then
         continue;
 
-      cnt_kills[i] := (plrs[i].skills * 100) div wbs.maxkills;
-      cnt_items[i] := (plrs[i].sitems * 100) div wbs.maxitems;
-      cnt_secret[i] := (plrs[i].ssecret * 100) div wbs.maxsecret;
+      TIntermissionData.cnt_kills[i] := (TIntermissionData.plrs[i].skills * 100) div TIntermissionData.wbs.maxkills;
+      TIntermissionData.cnt_items[i] := (TIntermissionData.plrs[i].sitems * 100) div TIntermissionData.wbs.maxitems;
+      TIntermissionData.cnt_secret[i] := (TIntermissionData.plrs[i].ssecret * 100) div TIntermissionData.wbs.maxsecret;
 
-      if dofrags <> 0 then
-        cnt_frags[i] := WI_FragSum(i);
+      if TIntermissionData.dofrags <> 0 then
+        TIntermissionData.cnt_frags[i] := WI_FragSum(i);
     end;
     TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-    ng_state := 10;
+    TIntermissionData.ng_state := 10;
   end;
 
-  if ng_state = 2 then
+  if TIntermissionData.ng_state = 2 then
   begin
-    if bcnt and 3 = 0 then
+    if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
     stillticking := false;
@@ -1400,10 +1378,10 @@ begin
       if not TGameSession.PlayerInGame[i] then
         continue;
 
-      cnt_kills[i] := cnt_kills[i] + 2;
+      TIntermissionData.cnt_kills[i] := TIntermissionData.cnt_kills[i] + 2;
 
-      if cnt_kills[i] >= (plrs[i].skills * 100) div wbs.maxkills then
-        cnt_kills[i] := (plrs[i].skills * 100) div wbs.maxkills
+      if TIntermissionData.cnt_kills[i] >= (TIntermissionData.plrs[i].skills * 100) div TIntermissionData.wbs.maxkills then
+        TIntermissionData.cnt_kills[i] := (TIntermissionData.plrs[i].skills * 100) div TIntermissionData.wbs.maxkills
       else
         stillticking := true;
     end;
@@ -1411,12 +1389,12 @@ begin
     if not stillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-      inc(ng_state);
+      inc(TIntermissionData.ng_state);
     end;
   end
-  else if ng_state = 4 then
+  else if TIntermissionData.ng_state = 4 then
   begin
-    if bcnt and 3 = 0 then
+    if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
     stillticking := false;
@@ -1426,21 +1404,21 @@ begin
       if not TGameSession.PlayerInGame[i] then
         continue;
 
-      cnt_items[i] := cnt_items[i] + 2;
-      if cnt_items[i] >= (plrs[i].sitems * 100) div wbs.maxitems then
-        cnt_items[i] := (plrs[i].sitems * 100) div wbs.maxitems
+      TIntermissionData.cnt_items[i] := TIntermissionData.cnt_items[i] + 2;
+      if TIntermissionData.cnt_items[i] >= (TIntermissionData.plrs[i].sitems * 100) div TIntermissionData.wbs.maxitems then
+        TIntermissionData.cnt_items[i] := (TIntermissionData.plrs[i].sitems * 100) div TIntermissionData.wbs.maxitems
       else
         stillticking := true;
     end;
     if not stillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-      inc(ng_state);
+      inc(TIntermissionData.ng_state);
     end;
   end
-  else if ng_state = 6 then
+  else if TIntermissionData.ng_state = 6 then
   begin
-    if bcnt and 3 = 0 then
+    if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
     stillticking := false;
@@ -1450,22 +1428,22 @@ begin
       if not TGameSession.PlayerInGame[i] then
         continue;
 
-      cnt_secret[i] := cnt_secret[i] + 2;
+      TIntermissionData.cnt_secret[i] := TIntermissionData.cnt_secret[i] + 2;
 
-      if cnt_secret[i] >= (plrs[i].ssecret * 100) div wbs.maxsecret then
-        cnt_secret[i] := (plrs[i].ssecret * 100) div wbs.maxsecret
+      if TIntermissionData.cnt_secret[i] >= (TIntermissionData.plrs[i].ssecret * 100) div TIntermissionData.wbs.maxsecret then
+        TIntermissionData.cnt_secret[i] := (TIntermissionData.plrs[i].ssecret * 100) div TIntermissionData.wbs.maxsecret
       else
         stillticking := true;
     end;
     if not stillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-      ng_state := ng_state + 1 + 2 * TDelphiRoutines.intval(dofrags <> 0);
+      TIntermissionData.ng_state := TIntermissionData.ng_state + 1 + 2 * TDelphiRoutines.intval(TIntermissionData.dofrags <> 0);
     end;
   end
-  else if ng_state = 8 then
+  else if TIntermissionData.ng_state = 8 then
   begin
-    if bcnt and 3 = 0 then
+    if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
     stillticking := false;
@@ -1475,23 +1453,23 @@ begin
       if not TGameSession.PlayerInGame[i] then
         continue;
 
-      cnt_frags[i] := cnt_frags[i] + 1;
+      TIntermissionData.cnt_frags[i] := TIntermissionData.cnt_frags[i] + 1;
 
       fsum := WI_FragSum(i);
-      if cnt_frags[i] >= fsum then
-        cnt_frags[i] := fsum
+      if TIntermissionData.cnt_frags[i] >= fsum then
+        TIntermissionData.cnt_frags[i] := fsum
       else
         stillticking := true;
     end;
     if not stillticking then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pldeth));
-      inc(ng_state);
+      inc(TIntermissionData.ng_state);
     end;
   end
-  else if ng_state = 10 then
+  else if TIntermissionData.ng_state = 10 then
   begin
-    if acceleratestage <> 0 then
+    if TIntermissionData.acceleratestage <> 0 then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_sgcock));
       if gamemode = commercial then
@@ -1500,13 +1478,13 @@ begin
         WI_InitShowNextLoc;
     end;
   end
-  else if ng_state and 1 <> 0 then
+  else if TIntermissionData.ng_state and 1 <> 0 then
   begin
-    dec(cnt_pause);
-    if cnt_pause = 0 then
+    dec(TIntermissionData.cnt_pause);
+    if TIntermissionData.cnt_pause = 0 then
     begin
-      inc(ng_state);
-      cnt_pause := TICRATE;
+      inc(TIntermissionData.ng_state);
+      TIntermissionData.cnt_pause := TICRATE;
     end;
   end;
 end;
@@ -1523,22 +1501,22 @@ var
   y: integer;
   pwidth: integer;
 begin
-  pwidth := percent.width;
+  pwidth := TIntermissionData.percent.width;
 
   WI_DrawLF;
 
   // draw stat titles (top line)
-  WI_DrawPatch(NG_STATSX + NG_SPACINGX - kills.width, NG_STATSY, kills);
+  WI_DrawPatch(NG_STATSX + NG_SPACINGX - TIntermissionData.kills.width, NG_STATSY, TIntermissionData.kills);
 
-  WI_DrawPatch(NG_STATSX + 2 * NG_SPACINGX - items.width, NG_STATSY, items);
+  WI_DrawPatch(NG_STATSX + 2 * NG_SPACINGX - TIntermissionData.items.width, NG_STATSY, TIntermissionData.items);
 
-  WI_DrawPatch(NG_STATSX + 3 * NG_SPACINGX - secret.width, NG_STATSY, secret);
+  WI_DrawPatch(NG_STATSX + 3 * NG_SPACINGX - TIntermissionData.secret.width, NG_STATSY, TIntermissionData.secret);
 
-  if dofrags <> 0 then
-    WI_DrawPatch(NG_STATSX + 4 * NG_SPACINGX - frags.width, NG_STATSY, frags);
+  if TIntermissionData.dofrags <> 0 then
+    WI_DrawPatch(NG_STATSX + 4 * NG_SPACINGX - TIntermissionData.frags.width, NG_STATSY, TIntermissionData.frags);
 
   // draw stats
-  y := NG_STATSY + kills.height;
+  y := NG_STATSY + TIntermissionData.kills.height;
 
   for i := 0 to MAXPLAYERS - 1 do
   begin
@@ -1546,28 +1524,25 @@ begin
       continue;
 
     x := NG_STATSX;
-    WI_DrawPatch(x - p[i].width, y, p[i]);
+    WI_DrawPatch(x - TIntermissionData.p[i].width, y, TIntermissionData.p[i]);
 
-    if i = me then
-      WI_DrawPatch(x - p[i].width, y, star);
+    if i = TIntermissionData.me then
+      WI_DrawPatch(x - TIntermissionData.p[i].width, y, TIntermissionData.star);
 
     x := x + NG_SPACINGX;
-    WI_DrawPercent(x - pwidth, y + 10, cnt_kills[i]);
+    WI_DrawPercent(x - pwidth, y + 10, TIntermissionData.cnt_kills[i]);
     x := x + NG_SPACINGX;
-    WI_DrawPercent(x - pwidth, y + 10, cnt_items[i]);
+    WI_DrawPercent(x - pwidth, y + 10, TIntermissionData.cnt_items[i]);
     x := x + NG_SPACINGX;
-    WI_DrawPercent(x - pwidth, y + 10, cnt_secret[i]);
+    WI_DrawPercent(x - pwidth, y + 10, TIntermissionData.cnt_secret[i]);
     x := x + NG_SPACINGX;
 
-    if dofrags <> 0 then
-      WI_DrawNum(x, y + 10, cnt_frags[i], -1);
+    if TIntermissionData.dofrags <> 0 then
+      WI_DrawNum(x, y + 10, TIntermissionData.cnt_frags[i], -1);
 
     y := y + WI_SPACINGY;
   end;
 end;
-
-var
-  sp_state: integer = 0;
 
 //==============================================================================
 //
@@ -1576,15 +1551,15 @@ var
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_InitStats;
 begin
-  state := StatCount;
-  acceleratestage := 0;
-  sp_state := 1;
-  cnt_kills[0] := -1;
-  cnt_items[0] := -1;
-  cnt_secret[0] := -1;
-  cnt_time := -1;
-  cnt_par := -1;
-  cnt_pause := TICRATE;
+  TIntermissionData.state := StatCount;
+  TIntermissionData.acceleratestage := 0;
+  TIntermissionData.sp_state := 1;
+  TIntermissionData.cnt_kills[0] := -1;
+  TIntermissionData.cnt_items[0] := -1;
+  TIntermissionData.cnt_secret[0] := -1;
+  TIntermissionData.cnt_time := -1;
+  TIntermissionData.cnt_par := -1;
+  TIntermissionData.cnt_pause := TICRATE;
 
   WI_InitAnimatedBack;
 end;
@@ -1598,86 +1573,86 @@ class procedure TIntermissionLocalRoutines.WI_UpdateStats;
 begin
   WI_UpdateAnimatedBack;
 
-  if (acceleratestage <> 0) and (sp_state <> 10) then
+  if (TIntermissionData.acceleratestage <> 0) and (TIntermissionData.sp_state <> 10) then
   begin
-    acceleratestage := 0;
-    cnt_kills[0] := (plrs[me].skills * 100) div wbs.maxkills;
-    cnt_items[0] := (plrs[me].sitems * 100) div wbs.maxitems;
-    cnt_secret[0] := (plrs[me].ssecret * 100) div wbs.maxsecret;
-    cnt_time := plrs[me].stime div TICRATE;
-    cnt_par := wbs.partime div TICRATE;
+    TIntermissionData.acceleratestage := 0;
+    TIntermissionData.cnt_kills[0] := (TIntermissionData.plrs[TIntermissionData.me].skills * 100) div TIntermissionData.wbs.maxkills;
+    TIntermissionData.cnt_items[0] := (TIntermissionData.plrs[TIntermissionData.me].sitems * 100) div TIntermissionData.wbs.maxitems;
+    TIntermissionData.cnt_secret[0] := (TIntermissionData.plrs[TIntermissionData.me].ssecret * 100) div TIntermissionData.wbs.maxsecret;
+    TIntermissionData.cnt_time := TIntermissionData.plrs[TIntermissionData.me].stime div TICRATE;
+    TIntermissionData.cnt_par := TIntermissionData.wbs.partime div TICRATE;
     TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-    sp_state := 10;
+    TIntermissionData.sp_state := 10;
   end;
 
-  if sp_state = 2 then
+  if TIntermissionData.sp_state = 2 then
   begin
-    cnt_kills[0] := cnt_kills[0] + 2;
+    TIntermissionData.cnt_kills[0] := TIntermissionData.cnt_kills[0] + 2;
 
-    if bcnt and 3 = 0 then
+    if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
-    if cnt_kills[0] >= (plrs[me].skills * 100) div wbs.maxkills then
+    if TIntermissionData.cnt_kills[0] >= (TIntermissionData.plrs[TIntermissionData.me].skills * 100) div TIntermissionData.wbs.maxkills then
     begin
-      cnt_kills[0] := (plrs[me].skills * 100) div wbs.maxkills;
+      TIntermissionData.cnt_kills[0] := (TIntermissionData.plrs[TIntermissionData.me].skills * 100) div TIntermissionData.wbs.maxkills;
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-      inc(sp_state);
+      inc(TIntermissionData.sp_state);
     end;
   end
-  else if sp_state = 4 then
+  else if TIntermissionData.sp_state = 4 then
   begin
-    cnt_items[0] := cnt_items[0] + 2;
+    TIntermissionData.cnt_items[0] := TIntermissionData.cnt_items[0] + 2;
 
-    if bcnt and 3 <> 0 then
+    if TIntermissionData.bcnt and 3 <> 0 then
       TSoundRoutines.S_StartSound(nil, OrD(sfx_pistol));
 
-    if cnt_items[0] >= (plrs[me].sitems * 100) div wbs.maxitems then
+    if TIntermissionData.cnt_items[0] >= (TIntermissionData.plrs[TIntermissionData.me].sitems * 100) div TIntermissionData.wbs.maxitems then
     begin
-      cnt_items[0] := (plrs[me].sitems * 100) div wbs.maxitems;
+      TIntermissionData.cnt_items[0] := (TIntermissionData.plrs[TIntermissionData.me].sitems * 100) div TIntermissionData.wbs.maxitems;
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-      inc(sp_state);
+      inc(TIntermissionData.sp_state);
     end;
   end
-  else if sp_state = 6 then
+  else if TIntermissionData.sp_state = 6 then
   begin
-    cnt_secret[0] := cnt_secret[0] + 2;
+    TIntermissionData.cnt_secret[0] := TIntermissionData.cnt_secret[0] + 2;
 
-    if bcnt and 3 = 0 then
+    if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
-    if cnt_secret[0] >= (plrs[me].ssecret * 100) div wbs.maxsecret then
+    if TIntermissionData.cnt_secret[0] >= (TIntermissionData.plrs[TIntermissionData.me].ssecret * 100) div TIntermissionData.wbs.maxsecret then
     begin
-      cnt_secret[0] := (plrs[me].ssecret * 100) div wbs.maxsecret;
+      TIntermissionData.cnt_secret[0] := (TIntermissionData.plrs[TIntermissionData.me].ssecret * 100) div TIntermissionData.wbs.maxsecret;
       TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-      inc(sp_state);
+      inc(TIntermissionData.sp_state);
     end;
   end
-  else if sp_state = 8 then
+  else if TIntermissionData.sp_state = 8 then
   begin
-    if bcnt and 3 = 0 then
+    if TIntermissionData.bcnt and 3 = 0 then
       TSoundRoutines.S_StartSound(nil, Ord(sfx_pistol));
 
-    cnt_time := cnt_time + 3;
+    TIntermissionData.cnt_time := TIntermissionData.cnt_time + 3;
 
-    if cnt_time >= plrs[me].stime div TICRATE then
-      cnt_time := plrs[me].stime div TICRATE;
+    if TIntermissionData.cnt_time >= TIntermissionData.plrs[TIntermissionData.me].stime div TICRATE then
+      TIntermissionData.cnt_time := TIntermissionData.plrs[TIntermissionData.me].stime div TICRATE;
 
-    cnt_par := cnt_par + 3;
+    TIntermissionData.cnt_par := TIntermissionData.cnt_par + 3;
 
-    if cnt_par >= wbs.partime div TICRATE then
+    if TIntermissionData.cnt_par >= TIntermissionData.wbs.partime div TICRATE then
     begin
-      cnt_par := wbs.partime div TICRATE;
+      TIntermissionData.cnt_par := TIntermissionData.wbs.partime div TICRATE;
 
-      if cnt_time >= plrs[me].stime div TICRATE then
+      if TIntermissionData.cnt_time >= TIntermissionData.plrs[TIntermissionData.me].stime div TICRATE then
       begin
         TSoundRoutines.S_StartSound(nil, Ord(sfx_barexp));
-        inc(sp_state);
+        inc(TIntermissionData.sp_state);
       end;
     end;
   end
-  else if sp_state = 10 then
+  else if TIntermissionData.sp_state = 10 then
   begin
-    if acceleratestage <> 0 then
+    if TIntermissionData.acceleratestage <> 0 then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_sgcock));
 
@@ -1687,13 +1662,13 @@ begin
         WI_InitShowNextLoc;
     end;
   end
-  else if sp_state and 1 <> 0 then
+  else if TIntermissionData.sp_state and 1 <> 0 then
   begin
-    dec(cnt_pause);
-    if cnt_pause = 0 then
+    dec(TIntermissionData.cnt_pause);
+    if TIntermissionData.cnt_pause = 0 then
     begin
-      inc(sp_state);
-      cnt_pause := TICRATE;
+      inc(TIntermissionData.sp_state);
+      TIntermissionData.cnt_pause := TICRATE;
     end;
   end;
 end;
@@ -1708,26 +1683,26 @@ var
   // line height
   lh: integer;
 begin
-  lh := (3 * num[0].height) div 2;
+  lh := (3 * TIntermissionData.num[0].height) div 2;
 
   WI_DrawLF;
 
-  WI_DrawPatch(SP_STATSX, SP_STATSY, kills);
-  WI_DrawPercent(320 - SP_STATSX, SP_STATSY, cnt_kills[0]);
+  WI_DrawPatch(SP_STATSX, SP_STATSY, TIntermissionData.kills);
+  WI_DrawPercent(320 - SP_STATSX, SP_STATSY, TIntermissionData.cnt_kills[0]);
 
-  WI_DrawPatch(SP_STATSX, SP_STATSY + lh, items);
-  WI_DrawPercent(320 - SP_STATSX, SP_STATSY + lh, cnt_items[0]);
+  WI_DrawPatch(SP_STATSX, SP_STATSY + lh, TIntermissionData.items);
+  WI_DrawPercent(320 - SP_STATSX, SP_STATSY + lh, TIntermissionData.cnt_items[0]);
 
-  WI_DrawPatch(SP_STATSX, SP_STATSY + 2 * lh, sp_secret);
-  WI_DrawPercent(320 - SP_STATSX, SP_STATSY + 2 * lh, cnt_secret[0]);
+  WI_DrawPatch(SP_STATSX, SP_STATSY + 2 * lh, TIntermissionData.sp_secret);
+  WI_DrawPercent(320 - SP_STATSX, SP_STATSY + 2 * lh, TIntermissionData.cnt_secret[0]);
 
-  WI_DrawPatch(SP_TIMEX, SP_TIMEY, time);
-  WI_DrawTime(160 - SP_TIMEX, SP_TIMEY, cnt_time);
+  WI_DrawPatch(SP_TIMEX, SP_TIMEY, TIntermissionData.time);
+  WI_DrawTime(160 - SP_TIMEX, SP_TIMEY, TIntermissionData.cnt_time);
 
-  if wbs.epsd < 3 then
+  if TIntermissionData.wbs.epsd < 3 then
   begin
-    WI_DrawPatch(160 + SP_TIMEX, SP_TIMEY, par);
-    WI_DrawTime(320 - SP_TIMEX, SP_TIMEY, cnt_par);
+    WI_DrawPatch(160 + SP_TIMEX, SP_TIMEY, TIntermissionData.par);
+    WI_DrawTime(320 - SP_TIMEX, SP_TIMEY, TIntermissionData.cnt_par);
   end;
 end;
 
@@ -1752,7 +1727,7 @@ begin
       if player.cmd.buttons and BT_ATTACK <> 0 then
       begin
         if not player.attackdown then
-          acceleratestage := 1;
+          TIntermissionData.acceleratestage := 1;
         player.attackdown := true;
       end
       else
@@ -1761,7 +1736,7 @@ begin
       if player.cmd.buttons and BT_USE <> 0 then
       begin
         if not player.usedown then
-          acceleratestage := 1;
+          TIntermissionData.acceleratestage := 1;
         player.usedown := true;
       end
       else
@@ -1778,16 +1753,16 @@ end;
 //==============================================================================
 class procedure TIntermissionRoutines.WI_Ticker;
 begin
-  if Assigned(wi_replacementticker) then
+  if Assigned(TIntermissionData.wi_replacementticker) then
   begin
-    wi_replacementticker;
+    TIntermissionData.wi_replacementticker();
     exit;
   end;
 
   // counter for general background animation
-  inc(bcnt);
+  inc(TIntermissionData.bcnt);
 
-  if bcnt = 1 then
+  if TIntermissionData.bcnt = 1 then
   begin
     // intermission music
     if gamemode = commercial then
@@ -1798,7 +1773,7 @@ begin
 
   TIntermissionLocalRoutines.WI_checkForAccelerate;
 
-  case state of
+  case TIntermissionData.state of
     StatCount:
       begin
         if TGameSession.DeathMatch <> 0 then
@@ -1821,9 +1796,6 @@ begin
   end;
 end;
 
-var
-  wi_loaded: boolean = false;
-
 //==============================================================================
 //
 // WI_LoadData
@@ -1837,16 +1809,16 @@ var
   name: string;
   ptc: Ppatch_t;
 begin
-  if wi_loaded then
+  if TIntermissionData.wi_loaded then
     exit;
 
   if gamemode = commercial then
     wibackground := 'INTERPIC'
   else
-    sprintf(wibackground, 'WIMAP%d', [wbs.epsd]);
+    sprintf(wibackground, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
 
   if gamemode = retail then
-    if wbs.epsd = 3 then
+    if TIntermissionData.wbs.epsd = 3 then
       wibackground := 'INTERPIC';
 
   ptc := TWadRoutines.W_CacheLumpName(wibackground, PU_STATIC);
@@ -1855,50 +1827,50 @@ begin
 
   if gamemode = commercial then
   begin
-    NUMCMAPS := 32;
-    lnamessize := NUMCMAPS; // JVAL: VERSION 204
-    lnames :=
+    TIntermissionData.NUMCMAPS := 32;
+    TIntermissionData.lnamessize := TIntermissionData.NUMCMAPS; // JVAL: VERSION 204
+    TIntermissionData.lnames :=
       Ppatch_tPArray(
-        Z_Malloc(SizeOf(Ppatch_t) * NUMCMAPS, PU_STATIC, nil));
-    for i := 0 to NUMCMAPS - 1 do
+        Z_Malloc(SizeOf(Ppatch_t) * TIntermissionData.NUMCMAPS, PU_STATIC, nil));
+    for i := 0 to TIntermissionData.NUMCMAPS - 1 do
     begin
       name := 'CWILV' + IntToStrZfill(2, i); // JVAL: was sprintf(name, 'CWILV%2.2d', i);
-      lnames[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+      TIntermissionData.lnames[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
     end;
   end
   else
   begin
-    lnamessize := NUMMAPS; // JVAL: VERSION 204
-    lnames :=
+    TIntermissionData.lnamessize := NUMMAPS; // JVAL: VERSION 204
+    TIntermissionData.lnames :=
       Ppatch_tPArray(
         Z_Malloc(SizeOf(Ppatch_t) * NUMMAPS, PU_STATIC, nil));
     for i := 0 to NUMMAPS - 1 do
     begin
-      sprintf(name, 'WILV%d%d', [wbs.epsd, i]);
-      lnames[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+      sprintf(name, 'WILV%d%d', [TIntermissionData.wbs.epsd, i]);
+      TIntermissionData.lnames[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
     end;
 
     // you are here
-    yah[0] := TWadRoutines.W_CacheLumpName('WIURH0', PU_STATIC);
+    TIntermissionData.yah[0] := TWadRoutines.W_CacheLumpName('WIURH0', PU_STATIC);
 
     // you are here (alt.)
-    yah[1] := TWadRoutines.W_CacheLumpName('WIURH1', PU_STATIC);
+    TIntermissionData.yah[1] := TWadRoutines.W_CacheLumpName('WIURH1', PU_STATIC);
 
     // splat
-    splat := TWadRoutines.W_CacheLumpName('WISPLAT', PU_STATIC);
+    TIntermissionData.splat := TWadRoutines.W_CacheLumpName('WISPLAT', PU_STATIC);
 
-    if wbs.epsd < 3 then
+    if TIntermissionData.wbs.epsd < 3 then
     begin
-      for j := 0 to NUMANIMS[wbs.epsd] - 1 do
+      for j := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
       begin
-        a := @anims[wbs.epsd, j];
+        a := @anims[TIntermissionData.wbs.epsd, j];
         for i := 0 to a.nanims - 1 do
         begin
           // MONDO HACK!
-          if (wbs.epsd <> 1) or (j <> 8) then
+          if (TIntermissionData.wbs.epsd <> 1) or (j <> 8) then
           begin
             // animations
-            sprintf(name, 'WIA%d%.2d%.2d', [wbs.epsd, j, i]); // JVAL ????
+            sprintf(name, 'WIA%d%.2d%.2d', [TIntermissionData.wbs.epsd, j, i]); // JVAL ????
             a.p[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
           end
           else
@@ -1913,89 +1885,89 @@ begin
 
   // More hacks on minus sign.
   if TGameDefState.oldsharewareversion or TGameDefState.oldversion then
-    wiminus := TWadRoutines.W_CacheLumpName('STCFN046', PU_STATIC)
+    TIntermissionData.wiminus := TWadRoutines.W_CacheLumpName('STCFN046', PU_STATIC)
   else
-    wiminus := TWadRoutines.W_CacheLumpName('WIMINUS', PU_STATIC);
+    TIntermissionData.wiminus := TWadRoutines.W_CacheLumpName('WIMINUS', PU_STATIC);
 
   for i := 0 to 9 do
   begin
     // numbers 0-9
     sprintf(name, 'WINUM%d', [i]);
-    num[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+    TIntermissionData.num[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
   end;
 
   // percent sign
-  percent := TWadRoutines.W_CacheLumpName('WIPCNT', PU_STATIC);
+  TIntermissionData.percent := TWadRoutines.W_CacheLumpName('WIPCNT', PU_STATIC);
 
   // "finished"
-  finished := TWadRoutines.W_CacheLumpName('WIF', PU_STATIC);
+  TIntermissionData.finished := TWadRoutines.W_CacheLumpName('WIF', PU_STATIC);
 
   // "entering"
-  entering := TWadRoutines.W_CacheLumpName('WIENTER', PU_STATIC);
+  TIntermissionData.entering := TWadRoutines.W_CacheLumpName('WIENTER', PU_STATIC);
 
   // "kills"
-  kills := TWadRoutines.W_CacheLumpName('WIOSTK', PU_STATIC);
+  TIntermissionData.kills := TWadRoutines.W_CacheLumpName('WIOSTK', PU_STATIC);
 
   // "scrt"
-  secret := TWadRoutines.W_CacheLumpName('WIOSTS', PU_STATIC);
+  TIntermissionData.secret := TWadRoutines.W_CacheLumpName('WIOSTS', PU_STATIC);
 
   // "secret"
-  sp_secret := TWadRoutines.W_CacheLumpName('WISCRT2', PU_STATIC);
+  TIntermissionData.sp_secret := TWadRoutines.W_CacheLumpName('WISCRT2', PU_STATIC);
 
   // Yuck.
   if TGameStatState.language = french then
   begin
     // "items"
     if TGameSession.NetGame and (TGameSession.DeathMatch = 0) then
-      items := TWadRoutines.W_CacheLumpName('WIOBJ', PU_STATIC)
+      TIntermissionData.items := TWadRoutines.W_CacheLumpName('WIOBJ', PU_STATIC)
     else
-      items := TWadRoutines.W_CacheLumpName('WIOSTI', PU_STATIC);
+      TIntermissionData.items := TWadRoutines.W_CacheLumpName('WIOSTI', PU_STATIC);
   end
   else
-    items := TWadRoutines.W_CacheLumpName('WIOSTI', PU_STATIC);
+    TIntermissionData.items := TWadRoutines.W_CacheLumpName('WIOSTI', PU_STATIC);
 
   // "frgs"
-  frags := TWadRoutines.W_CacheLumpName('WIFRGS', PU_STATIC);
+  TIntermissionData.frags := TWadRoutines.W_CacheLumpName('WIFRGS', PU_STATIC);
 
   // ":"
-  colon := TWadRoutines.W_CacheLumpName('WICOLON', PU_STATIC);
+  TIntermissionData.colon := TWadRoutines.W_CacheLumpName('WICOLON', PU_STATIC);
 
   // "time"
-  time := TWadRoutines.W_CacheLumpName('WITIME', PU_STATIC);
+  TIntermissionData.time := TWadRoutines.W_CacheLumpName('WITIME', PU_STATIC);
 
   // "sucks"
-  sucks := TWadRoutines.W_CacheLumpName('WISUCKS', PU_STATIC);
+  TIntermissionData.sucks := TWadRoutines.W_CacheLumpName('WISUCKS', PU_STATIC);
 
   // "par"
-  par := TWadRoutines.W_CacheLumpName('WIPAR', PU_STATIC);
+  TIntermissionData.par := TWadRoutines.W_CacheLumpName('WIPAR', PU_STATIC);
 
   // "killers" (vertical)
-  killers := TWadRoutines.W_CacheLumpName('WIKILRS', PU_STATIC);
+  TIntermissionData.killers := TWadRoutines.W_CacheLumpName('WIKILRS', PU_STATIC);
 
   // "victims" (horiz)
-  victims := TWadRoutines.W_CacheLumpName('WIVCTMS', PU_STATIC);
+  TIntermissionData.victims := TWadRoutines.W_CacheLumpName('WIVCTMS', PU_STATIC);
 
   // "total"
-  total := TWadRoutines.W_CacheLumpName('WIMSTT', PU_STATIC);
+  TIntermissionData.total := TWadRoutines.W_CacheLumpName('WIMSTT', PU_STATIC);
 
   // your face
-  star := TWadRoutines.W_CacheLumpName('STFST01', PU_STATIC);
+  TIntermissionData.star := TWadRoutines.W_CacheLumpName('STFST01', PU_STATIC);
 
   // dead face
-  bstar := TWadRoutines.W_CacheLumpName('STFDEAD0', PU_STATIC);
+  TIntermissionData.bstar := TWadRoutines.W_CacheLumpName('STFDEAD0', PU_STATIC);
 
   for i := 0 to MAXPLAYERS - 1 do
   begin
     // "1,2,3,4"
     sprintf(name, 'STPB%d', [i]);
-    p[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+    TIntermissionData.p[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
 
     // "1,2,3,4"
     sprintf(name, 'WIBP%d', [i + 1]);
-    bp[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+    TIntermissionData.bp[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
   end;
 
-  wi_loaded := true;
+  TIntermissionData.wi_loaded := true;
 end;
 
 //==============================================================================
@@ -2008,65 +1980,65 @@ var
   i: integer;
   j: integer;
 begin
-  Z_ChangeTag(wiminus, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.wiminus, PU_CACHE);
 
   for i := 0 to 9 do
-    Z_ChangeTag(num[i], PU_CACHE);
+    Z_ChangeTag(TIntermissionData.num[i], PU_CACHE);
 
   if gamemode = commercial then
   begin
-    for i := 0 to NUMCMAPS - 1 do
-      Z_ChangeTag(lnames[i], PU_CACHE);
+    for i := 0 to TIntermissionData.NUMCMAPS - 1 do
+      Z_ChangeTag(TIntermissionData.lnames[i], PU_CACHE);
   end
   else
   begin
-    Z_ChangeTag(yah[0], PU_CACHE);
-    Z_ChangeTag(yah[1], PU_CACHE);
+    Z_ChangeTag(TIntermissionData.yah[0], PU_CACHE);
+    Z_ChangeTag(TIntermissionData.yah[1], PU_CACHE);
 
-    Z_ChangeTag(splat, PU_CACHE);
+    Z_ChangeTag(TIntermissionData.splat, PU_CACHE);
 
     for i := 0 to NUMMAPS - 1 do
-      Z_ChangeTag(lnames[i], PU_CACHE);
+      Z_ChangeTag(TIntermissionData.lnames[i], PU_CACHE);
 
-    if wbs.epsd < 3 then
+    if TIntermissionData.wbs.epsd < 3 then
     begin
-      for j := 0 to NUMANIMS[wbs.epsd] - 1 do
+      for j := 0 to NUMANIMS[TIntermissionData.wbs.epsd] - 1 do
       begin
-        if (wbs.epsd <> 1) or (j <> 8) then
-          for i := 0 to anims[wbs.epsd, j].nanims - 1 do
-            Z_ChangeTag(anims[wbs.epsd, j].p[i], PU_CACHE);
+        if (TIntermissionData.wbs.epsd <> 1) or (j <> 8) then
+          for i := 0 to anims[TIntermissionData.wbs.epsd, j].nanims - 1 do
+            Z_ChangeTag(anims[TIntermissionData.wbs.epsd, j].p[i], PU_CACHE);
       end;
     end;
   end;
 
-  Z_Free(lnames);
+  Z_Free(TIntermissionData.lnames);
 
-  Z_ChangeTag(percent, PU_CACHE);
-  Z_ChangeTag(colon, PU_CACHE);
-  Z_ChangeTag(finished, PU_CACHE);
-  Z_ChangeTag(entering, PU_CACHE);
-  Z_ChangeTag(kills, PU_CACHE);
-  Z_ChangeTag(secret, PU_CACHE);
-  Z_ChangeTag(sp_secret, PU_CACHE);
-  Z_ChangeTag(items, PU_CACHE);
-  Z_ChangeTag(frags, PU_CACHE);
-  Z_ChangeTag(time, PU_CACHE);
-  Z_ChangeTag(sucks, PU_CACHE);
-  Z_ChangeTag(par, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.percent, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.colon, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.finished, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.entering, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.kills, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.secret, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.sp_secret, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.items, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.frags, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.time, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.sucks, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.par, PU_CACHE);
 
-  Z_ChangeTag(victims, PU_CACHE);
-  Z_ChangeTag(killers, PU_CACHE);
-  Z_ChangeTag(total, PU_CACHE);
-  Z_ChangeTag(star, PU_CACHE);
-  Z_ChangeTag(bstar, PU_CACHE);
-
-  for i := 0 to MAXPLAYERS - 1 do
-    Z_ChangeTag(p[i], PU_CACHE);
+  Z_ChangeTag(TIntermissionData.victims, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.killers, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.total, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.star, PU_CACHE);
+  Z_ChangeTag(TIntermissionData.bstar, PU_CACHE);
 
   for i := 0 to MAXPLAYERS - 1 do
-    Z_ChangeTag(bp[i], PU_CACHE);
+    Z_ChangeTag(TIntermissionData.p[i], PU_CACHE);
 
-  wi_loaded := false;
+  for i := 0 to MAXPLAYERS - 1 do
+    Z_ChangeTag(TIntermissionData.bp[i], PU_CACHE);
+
+  TIntermissionData.wi_loaded := false;
 end;
 
 //==============================================================================
@@ -2076,13 +2048,13 @@ end;
 //==============================================================================
 class procedure TIntermissionRoutines.WI_Drawer;
 begin
-  if Assigned(wi_replacementdrawer) then
+  if Assigned(TIntermissionData.wi_replacementdrawer) then
   begin
-    wi_replacementdrawer;
+    TIntermissionData.wi_replacementdrawer();
     exit;
   end;
 
-  if not wi_loaded then
+  if not TIntermissionData.wi_loaded then
     TIntermissionLocalRoutines.WI_LoadData;
 
   TIntermissionLocalRoutines.WI_SlamBackground;
@@ -2090,7 +2062,7 @@ begin
   // draw animated background
   TIntermissionLocalRoutines.WI_DrawAnimatedBack;
 
-  case state of
+  case TIntermissionData.state of
     StatCount:
       begin
         if TGameSession.DeathMatch <> 0 then
@@ -2128,27 +2100,27 @@ end;
 //==============================================================================
 class procedure TIntermissionLocalRoutines.WI_InitVariables(wbstartstruct: Pwbstartstruct_t);
 begin
-  wbs := wbstartstruct;
+  TIntermissionData.wbs := wbstartstruct;
 
-  acceleratestage := 0;
-  cnt := 0;
-  bcnt := 0;
-  firstrefresh := 1;
-  me := wbs.pnum;
-  plrs := @wbs.plyr;
+  TIntermissionData.acceleratestage := 0;
+  TIntermissionData.cnt := 0;
+  TIntermissionData.bcnt := 0;
+  TIntermissionData.firstrefresh := 1;
+  TIntermissionData.me := TIntermissionData.wbs.pnum;
+  TIntermissionData.plrs := @TIntermissionData.wbs.plyr;
 
-  if wbs.maxkills = 0 then
-    wbs.maxkills := 1;
+  if TIntermissionData.wbs.maxkills = 0 then
+    TIntermissionData.wbs.maxkills := 1;
 
-  if wbs.maxitems = 0 then
-    wbs.maxitems := 1;
+  if TIntermissionData.wbs.maxitems = 0 then
+    TIntermissionData.wbs.maxitems := 1;
 
-  if wbs.maxsecret = 0 then
-    wbs.maxsecret := 1;
+  if TIntermissionData.wbs.maxsecret = 0 then
+    TIntermissionData.wbs.maxsecret := 1;
 
   if gamemode <> retail then
-    if wbs.epsd > 2 then
-      wbs.epsd := wbs.epsd - 3;
+    if TIntermissionData.wbs.epsd > 2 then
+      TIntermissionData.wbs.epsd := TIntermissionData.wbs.epsd - 3;
 end;
 
 //==============================================================================
@@ -2158,21 +2130,21 @@ end;
 //==============================================================================
 class procedure TIntermissionRoutines.WI_Start(wbstartstruct: Pwbstartstruct_t);
 begin
-  if Assigned(wi_replacementstart) then
+  if Assigned(TIntermissionData.wi_replacementstart) then
   begin
-    wi_replacementstart(wbstartstruct);
+    TIntermissionData.wi_replacementstart(wbstartstruct);
     exit;
   end;
 
   TIntermissionLocalRoutines.WI_InitVariables(wbstartstruct);
 
-  if (wbs.lastmapinfo <> nil) and (wbs.lastmapinfo.exitpic <> '') then
-    exitpic := wbs.lastmapinfo.exitpic
+  if (TIntermissionData.wbs.lastmapinfo <> nil) and (TIntermissionData.wbs.lastmapinfo.exitpic <> '') then
+    exitpic := TIntermissionData.wbs.lastmapinfo.exitpic
   else
     exitpic := '';
 
-  if (wbs.nextmapinfo <> nil) and (wbs.nextmapinfo.enterpic <> '') then
-    enterpic := wbs.nextmapinfo.enterpic
+  if (TIntermissionData.wbs.nextmapinfo <> nil) and (TIntermissionData.wbs.nextmapinfo.enterpic <> '') then
+    enterpic := TIntermissionData.wbs.nextmapinfo.enterpic
   else
     enterpic := '';
 
@@ -2194,9 +2166,9 @@ end;
 class procedure TIntermissionRoutines.WI_ConfigureReplacement(const start: wi_replacementstart_t;
   const ticker, drawer: wi_replacement_t);
 begin
-  wi_replacementstart := start;
-  wi_replacementticker := ticker;
-  wi_replacementdrawer := drawer;
+  TIntermissionData.wi_replacementstart := start;
+  TIntermissionData.wi_replacementticker := ticker;
+  TIntermissionData.wi_replacementdrawer := drawer;
 end;
 
 initialization

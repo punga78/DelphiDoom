@@ -431,8 +431,8 @@ begin
 {$ELSE}HU_CFONTEND
 {$ENDIF}) then
     Result :=
-{$IFDEF DOOM_OR_STRIFE}hu_font
-{$ELSE}hu_font3
+{$IFDEF DOOM_OR_STRIFE}THudRoutines.hu_font
+{$ELSE}THudRoutines.hu_font3
 {$ENDIF}[Ord(AChar) - Ord(HU_FONTSTART)]
   else
     Result := nil;

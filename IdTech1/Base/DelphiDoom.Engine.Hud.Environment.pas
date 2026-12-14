@@ -85,22 +85,22 @@ uses
 
 function TEngineHudEnvironment.GetChatOn: Boolean;
 begin
-  Result := chat_on;
+  Result := THudRoutines.chat_on;
 end;
 
 procedure TEngineHudEnvironment.SetChatOn(const AValue: Boolean);
 begin
-  chat_on := AValue;
+  THudRoutines.chat_on := AValue;
 end;
 
 function TEngineHudEnvironment.GetMessageForced: Boolean;
 begin
-  Result := message_dontfuckwithme;
+  Result := THudRoutines.message_dontfuckwithme;
 end;
 
 procedure TEngineHudEnvironment.SetMessageForced(const AValue: Boolean);
 begin
-  message_dontfuckwithme := AValue;
+  THudRoutines.message_dontfuckwithme := AValue;
 end;
 
 function TEngineHudEnvironment.IsNetGame: Boolean;

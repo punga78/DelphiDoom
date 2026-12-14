@@ -115,15 +115,19 @@ uses
 // buffers and the state of the wipe in progress.
 //
 
-var
-  wipe_scr_start: PLongWordArray;
-  wipe_scr_end: PLongWordArray;
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TWipeData = class sealed
+  public
+    class var
+      wipe_scr_start: PLongWordArray;
+      wipe_scr_end: PLongWordArray;
+      wiping: boolean;
+      wipe_custom: wipe_custom_t;
+  end;
 
 var
   melt_wipe: IImagingMeltWipe = nil;
-
-{$IFDEF OPENGL}
-{$ENDIF}
 
 //==============================================================================
 //
@@ -171,11 +175,11 @@ begin
     w_screen32 := malloc(WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
   LSettings.DestinationPitch := WIPESCREENWIDTH;
   LSettings.AlphaMask := $FF000000;
-  melt_wipe.StartOnBuffers(LSettings, @wipe_scr_start[0], @wipe_scr_end[0], @w_screen32[0]);
+  melt_wipe.StartOnBuffers(LSettings, @TWipeData.wipe_scr_start[0], @TWipeData.wipe_scr_end[0], @w_screen32[0]);
 {$ELSE}
   LSettings.DestinationPitch := SCREENWIDTH;
   LSettings.AlphaMask := 0;
-  melt_wipe.StartOnBuffers(LSettings, @wipe_scr_start[0], @wipe_scr_end[0], @screen32[0]);
+  melt_wipe.StartOnBuffers(LSettings, @TWipeData.wipe_scr_start[0], @TWipeData.wipe_scr_end[0], @screen32[0]);
 {$ENDIF}
 end;
 
@@ -186,8 +190,8 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_exitMelt;
 begin
-  memfree(pointer(wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-  memfree(pointer(wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 end;
 
 {$IFDEF OPENGL}
@@ -211,10 +215,10 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_StartScreen;
 begin
-  wipe_scr_start := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-  I_ReadScreen32(wipe_scr_start);
+  TWipeData.wipe_scr_start := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  I_ReadScreen32(TWipeData.wipe_scr_start);
 {$IFDEF OPENGL}
-  TGlMainRoutines.I_ReverseScreen(wipe_scr_start);
+  TGlMainRoutines.I_ReverseScreen(TWipeData.wipe_scr_start);
 {$ENDIF}
 end;
 
@@ -225,16 +229,12 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_EndScreen;
 begin
-  wipe_scr_end := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-  I_ReadScreen32(wipe_scr_end);
+  TWipeData.wipe_scr_end := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  I_ReadScreen32(TWipeData.wipe_scr_end);
 {$IFDEF OPENGL}
-  TGlMainRoutines.I_ReverseScreen(wipe_scr_end);
+  TGlMainRoutines.I_ReverseScreen(TWipeData.wipe_scr_end);
 {$ENDIF}
 end;
-
-var
-  wiping: boolean = false;
-  wipe_custom: wipe_custom_t = nil;
 
 //==============================================================================
 //
@@ -243,7 +243,7 @@ var
 //==============================================================================
 class procedure TWipeRoutines.wipe_ConfigureCustom(const ACustom: wipe_custom_t);
 begin
-  wipe_custom := ACustom;
+  TWipeData.wipe_custom := ACustom;
 end;
 
 //==============================================================================
@@ -259,25 +259,25 @@ var
 {$ENDIF}
 begin
 {$IFNDEF OPENGL}
-  if Assigned(wipe_custom) then
+  if Assigned(TWipeData.wipe_custom) then
   begin
-    LFirst := not wiping;
-    wiping := true;
-    if wipe_custom(wipe_scr_start, wipe_scr_end, screen32, SCREENWIDTH * SCREENHEIGHT, ATicks, LFirst) then
+    LFirst := not TWipeData.wiping;
+    TWipeData.wiping := true;
+    if TWipeData.wipe_custom(TWipeData.wipe_scr_start, TWipeData.wipe_scr_end, screen32, SCREENWIDTH * SCREENHEIGHT, ATicks, LFirst) then
     begin
-      wiping := false;
-      memfree(pointer(wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-      memfree(pointer(wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+      TWipeData.wiping := false;
+      memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+      memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
     end;
-    result := not wiping;
+    result := not TWipeData.wiping;
     exit;
   end;
 {$ENDIF}
 
   // initial stuff
-  if not wiping then
+  if not TWipeData.wiping then
   begin
-    wiping := true;
+    TWipeData.wiping := true;
     TWipeRoutines.wipe_initMelt;
   end;
 
@@ -285,11 +285,11 @@ begin
   if melt_wipe.Advance(ATicks) then
   begin
     // final stuff
-    wiping := false;
+    TWipeData.wiping := false;
     TWipeRoutines.wipe_exitMelt;
   end;
 
-  result := not wiping;
+  result := not TWipeData.wiping;
 end;
 
 end.

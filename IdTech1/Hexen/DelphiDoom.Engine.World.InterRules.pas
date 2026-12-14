@@ -1615,11 +1615,11 @@ begin
 
     TPspriteRoutines.P_DropWeapon(target.player);
 
-    if (pl = @TGameSession.Players[TGameSession.ConsolePlayer]) and (amstate = am_only) then
+    if (pl = @TGameSession.Players[TGameSession.ConsolePlayer]) and (TAutomapRoutines.amstate = am_only) then
     begin
       // don't die in auto map,
       // switch view prior to dying
-      amstate := am_inactive;
+      TAutomapRoutines.amstate := am_inactive;
       AM_Stop;
     end;
 

@@ -1815,7 +1815,7 @@ begin
   TMenuRoutines.M_ClearMenus;
 
   if (LNextDialog >= 0) or (TGameSession.GameAction = ga_victory) then // Macil hack
-    menuindialog := false
+    TMenuRoutines.menuindialog := false
   else
     P_DialogStart(dialogplayer);
 end;
@@ -1866,13 +1866,13 @@ begin
 
   // if there's a valid background pic, delay drawing the rest of the menu
   // for a while; otherwise, it will appear immediately
-  if (dialogbgpiclumpnum = -1) or (menupausetime <= TGameSession.GameTic) then
+  if (dialogbgpiclumpnum = -1) or (TMenuRoutines.menupausetime <= TGameSession.GameTic) then
   begin
-    if menuindialog then
+    if TMenuRoutines.menuindialog then
     begin
       // time to pause the game?
-      if menupausetime + 3 < TGameSession.GameTic then
-        menupause := true;
+      if TMenuRoutines.menupausetime + 3 < TGameSession.GameTic then
+        TMenuRoutines.menupause := true;
     end;
 
     // draw character name
@@ -1943,7 +1943,7 @@ var
   LJumpToConv: integer;
   LText: string;
 begin
-  if menuactive or TGameSession.NetGame then
+  if TMenuRoutines.menuactive or TGameSession.NetGame then
     exit;
 
   // are we facing towards our NPC?
@@ -2055,15 +2055,15 @@ begin
 
   // setup dialog menu
   TMenuRoutines.M_StartControlPanel;
-  menupause := false;
-  menuindialog := true;
-  menupausetime := TGameSession.GameTic + 17;
-  currentMenu := @dialogmenu;
+  TMenuRoutines.menupause := false;
+  TMenuRoutines.menuindialog := true;
+  TMenuRoutines.menupausetime := TGameSession.GameTic + 17;
+  TMenuRoutines.currentMenu := @dialogmenu;
 
   if LIndex >= dialogmenu.lastOn then
-    itemOn := dialogmenu.lastOn
+    TMenuRoutines.itemOn := dialogmenu.lastOn
   else
-    itemOn := 0;
+    TMenuRoutines.itemOn := 0;
 
   // get backdrop
   LPic := TWadRoutines.W_CheckNumForName(string(currentdialog.backpic));

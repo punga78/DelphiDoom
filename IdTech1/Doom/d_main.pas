@@ -988,13 +988,13 @@ begin
       begin
         if TGameSession.GameTic <> 0 then
         begin
-          if amstate = am_only then
+          if TAutomapRoutines.amstate = am_only then
             TAutomapRoutines.AM_Drawer;
           if
 {$IFNDEF OPENGL}LWipe or
 {$ENDIF}((TRendererDraw.viewheight <> SCREENHEIGHT) and viewfullscreen) then
             LRedrawsbar := true;
-          if inhelpscreensstate and not inhelpscreens then
+          if inhelpscreensstate and not TMenuRoutines.inhelpscreens then
             LRedrawsbar := true; // just put away the help screen
           viewfullscreen := TRendererDraw.viewheight = SCREENHEIGHT;
           if viewfullscreen then
@@ -1015,10 +1015,10 @@ begin
   if TGameSession.GameState = GS_LEVEL then
   begin
 {$IFNDEF OPENGL}
-    if (amstate <> am_only) and (TGameSession.GameTic <> 0) then
+    if (TAutomapRoutines.amstate <> am_only) and (TGameSession.GameTic <> 0) then
     begin
       TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
-      if amstate = am_overlay then
+      if TAutomapRoutines.amstate = am_overlay then
         TAutomapRoutines.AM_Drawer;
     end;
 {$ENDIF}
@@ -1049,11 +1049,11 @@ begin
     end;
 {$ENDIF}
   // see if the border needs to be updated to the screen
-    if amstate <> am_only then
+    if TAutomapRoutines.amstate <> am_only then
     begin
       if TRendererDraw.scaledviewwidth <> SCREENWIDTH then
       begin
-        if menuactive or menuactivestate or not viewactivestate or TMainLocalRoutines.D_Console.IsActive then
+        if TMenuRoutines.menuactive or menuactivestate or not viewactivestate or TMainLocalRoutines.D_Console.IsActive then
           borderdrawcount := 3;
         if borderdrawcount > 0 then
         begin
@@ -1070,9 +1070,9 @@ begin
       TStatusBarRoutines.ST_OverlayDrawer;
   end;
 
-  menuactivestate := menuactive;
+  menuactivestate := TMenuRoutines.menuactive;
   viewactivestate := TGameSession.viewactive;
-  inhelpscreensstate := inhelpscreens;
+  inhelpscreensstate := TMenuRoutines.inhelpscreens;
   TGameSession.OldGameState := Ord(TGameSession.GameState);
 {$IFNDEF OPENGL}
   wipegamestate := Ord(TGameSession.GameState);
@@ -1081,7 +1081,7 @@ begin
   // draw pause pic
   if TGameSession.Paused then
   begin
-    if amstate = am_only then
+    if TAutomapRoutines.amstate = am_only then
       LY := 4
     else
       LY := (TRendererDraw.viewwindowy * 200) div SCREENHEIGHT + 4;
@@ -1186,14 +1186,14 @@ begin
     MT_ZeroMemory(screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
   if TGameSession.GameState = GS_LEVEL then
   begin
-    if (amstate <> am_only) and (TGameSession.GameTic <> 0) then
+    if (TAutomapRoutines.amstate <> am_only) and (TGameSession.GameTic <> 0) then
     begin
       TRendererDraw.R_FillBackScreen; // draw the pattern into the back screen
       TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[TGameSession.displayplayer]);
     end;
   end;
   if TGameSession.GameState = GS_LEVEL then
-    if amstate = am_overlay then
+    if TAutomapRoutines.amstate = am_overlay then
       TAutomapRoutines.AM_Drawer;
   D_DisplayHU;
   TMainLocalRoutines.D_FinishUpdate; // page flip or blit buffer

@@ -679,7 +679,7 @@ begin
   result := false;
   if not pilotStringEnter then
     exit;
-  if currentMenu <> @PilotNameDef then
+  if TMenuRoutines.currentMenu <> @PilotNameDef then
   begin
     // the menu was left another way (a console command): the edit is over
     pilotStringEnter := false;

@@ -529,7 +529,7 @@ begin
   if not radix_drawcrosshair then
     exit;
 
-  if amstate = am_only then
+  if TAutomapRoutines.amstate = am_only then
     exit;
 
   if hud_player.playerstate = PST_DEAD then
@@ -809,7 +809,7 @@ begin
   hud_player := @TGameSession.Players[TGameSession.ConsolePlayer];
   hud_radix := RX_PlayerState(hud_player);
 
-  LMode := TRadixHudGauges.Mode(screenblocks, amstate = am_only, hud_player.playerstate = PST_DEAD);
+  LMode := TRadixHudGauges.Mode(screenblocks, TAutomapRoutines.amstate = am_only, hud_player.playerstate = PST_DEAD);
   if LMode = rhmNone then
     exit;
 

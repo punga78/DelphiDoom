@@ -67,19 +67,10 @@ var
 
   keepsavegamename: boolean;
 
-  menuactive: boolean;
-
-  inhelpscreens: boolean;
-
   menubackgroundflat: string = 'F_TILE02';
 
 const
   DEFMENUBACKGROUNDFLAT = 'F_TILE02';
-
-var
-  menupause: boolean;     // haleyjd 08/29/10: [STRIFE] New global
-  menupausetime: integer; // haleyjd 09/04/10: [STRIFE] New global
-  menuindialog: boolean;  // haleyjd 09/04/10: ditto
 
 type
   menupos_t = record
@@ -130,11 +121,6 @@ type
     runonselect: boolean;
   end;
 
-var
-  itemOn: smallint;             // menu item skull is on
-// current menudef
-  currentMenu: Pmenu_t;
-
 type
 //
 // DOOM MENU
@@ -158,6 +144,16 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMenuRoutines = class sealed
+  public
+    class var
+      menuactive: boolean;
+      inhelpscreens: boolean;
+      menupause: boolean;     // haleyjd 08/29/10: [STRIFE] New global
+      menupausetime: integer; // haleyjd 09/04/10: [STRIFE] New global
+      menuindialog: boolean;  // haleyjd 09/04/10: ditto
+      itemOn: smallint;             // menu item skull is on
+      // current menudef
+      currentMenu: Pmenu_t;
   public
     //==============================================================================
     //
@@ -407,6 +403,39 @@ type
   ///   (issue #185, wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMenuLocalRoutines = class sealed
+  public
+    class var
+      // temp for screenblocks (0-9)
+      m_screensize: integer;
+      // -1 = no quicksave slot picked!
+      quickSaveSlot: integer;
+      // 1 = message to be printed
+      messageToPrint: integer;
+      messageLastMenuActive: boolean;
+      // timed message = no input from user
+      messageNeedsInput: boolean;
+      messageRoutine: PmessageRoutine;
+      // we are going to be entering a savegame string
+      saveStringEnter: integer;
+      saveSlot: integer;  // which slot to save in
+      saveCharIndex: integer; // which char we're editing
+      savegameshots: array[0..Ord(load_end) - 1] of menuscreenbuffer_t;
+      cursorAnimCounter: smallint;  // skull animation counter
+      whichCursor: smallint;        // which skull to draw
+      extrahelpscreens: TDNumberList;
+      bindkeyEnter: boolean;
+      bindkeySlot: integer;
+      saveOldkey: integer;
+      mdisplaymode_idx: integer;
+      aspectratioidx: integer;
+      joywait: integer;
+      mousewait: integer;
+      mmousex: integer;
+      mmousey: integer;
+      mlastx: integer;
+      mlasty: integer;
+      m_altdown: boolean;
+      threadmenushader: TDThread;
   public
     class function M_Screenshot: IEngineScreenshot; static;
     class function M_Files: IEngineFiles; static;
@@ -662,24 +691,9 @@ end;
 
 
 var
-// temp for screenblocks (0-9)
-  m_screensize: integer;
 
-// -1 = no quicksave slot picked!
-  quickSaveSlot: integer;
-
- // 1 = message to be printed
-  messageToPrint: integer;
 // ...and here is the message string!
   messageString: string;
-
-  messageLastMenuActive: boolean;
-
-// timed message = no input from user
-  messageNeedsInput: boolean;
-
-var
-  messageRoutine: PmessageRoutine;
 
 const
   SAVESTRINGSIZE = 24;
@@ -689,10 +703,6 @@ var
 
   cursorname: array[0..7] of string;
 
-// we are going to be entering a savegame string
-  saveStringEnter: integer = 0;
-  saveSlot: integer;  // which slot to save in
-  saveCharIndex: integer; // which char we're editing
 // old save description before edit
   saveOldString: string;
 
@@ -707,13 +717,9 @@ const
 
 var
   savegamestrings: array[0..9] of string;
-  savegameshots: array[0..Ord(load_end) - 1] of menuscreenbuffer_t;
   endstring: string;
 
 // haleyjd 08/27/10: [STRIFE] skull* stuff changed to cursor* stuff
-var
-  cursorAnimCounter: smallint;  // skull animation counter
-  whichCursor: smallint;        // which skull to draw
 
 //==============================================================================
 // M_DrawThermo
@@ -758,16 +764,16 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_StartMessage(const str: string; routine: PmessageRoutine; const input: boolean);
 begin
-  messageLastMenuActive := menuactive;
-  messageToPrint := 1;
+  TMenuLocalRoutines.messageLastMenuActive := TMenuRoutines.menuactive;
+  TMenuLocalRoutines.messageToPrint := 1;
   messageString := str;
   if Assigned(routine) then
-    @messageRoutine := @routine
+    @TMenuLocalRoutines.messageRoutine := @routine
   else
-    messageRoutine := nil;
-  messageNeedsInput := input;
-  mn_makescreenshot := true;
-  menuactive := true;
+    TMenuLocalRoutines.messageRoutine := nil;
+  TMenuLocalRoutines.messageNeedsInput := input;
+  TScreenshotMenuState.mn_makescreenshot := true;
+  TMenuRoutines.menuactive := true;
 end;
 
 //==============================================================================
@@ -788,7 +794,7 @@ begin
     if (c < 0) or (c >= HU_FONTSIZE) then
       result := result + 4
     else
-      result := result + hu_font[c].width;
+      result := result + THudRoutines.hu_font[c].width;
   end;
 end;
 
@@ -803,7 +809,7 @@ var
   i: integer;
   height: integer;
 begin
-  height := hu_font[0].height;
+  height := THudRoutines.hu_font[0].height;
 
   result := height;
   for i := 1 to Length(str) do
@@ -868,10 +874,10 @@ begin
       continue;
     end;
 
-    w := hu_font[c].width;
+    w := THudRoutines.hu_font[c].width;
     if (cx + w) > 320 then
       break;
-    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, hu_font[c], false, fraczoom);
+    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, THudRoutines.hu_font[c], false, fraczoom);
     cx := cx + w * fraczoom div FRACUNIT;
   end;
 
@@ -938,10 +944,10 @@ begin
       continue;
     end;
 
-    w := hu_font[c].width;
+    w := THudRoutines.hu_font[c].width;
     if (cx + w) > 320 then
       break;
-    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, hu_font[c], false, fraczoom);
+    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, THudRoutines.hu_font[c], false, fraczoom);
     cx := cx + w * fraczoom div FRACUNIT;
   end;
   Z_ChangeTag(v_translation, PU_CACHE);
@@ -969,7 +975,7 @@ begin
     if (c < 0) or (c >= HU_FONTSIZE) then
       result := result + 8
     else
-      result := result + yfont[c].width;
+      result := result + THudRoutines.yfont[c].width;
   end;
 end;
 
@@ -1025,10 +1031,10 @@ begin
       continue;
     end;
 
-    w := yfont[c].width;
+    w := THudRoutines.yfont[c].width;
     if (cx + w) > 320 then
       break;
-    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, yfont[c], false, fraczoom);
+    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, THudRoutines.yfont[c], false, fraczoom);
     cx := cx + w * fraczoom div FRACUNIT;
   end;
 end;
@@ -1065,7 +1071,7 @@ begin
       result := result + 12;
       continue;
     end;
-    result := result + m_font3[c].width;
+    result := result + THudRoutines.m_font3[c].width;
   end;
 end;
 
@@ -1127,10 +1133,10 @@ begin
       end;
     end;
 
-    w := m_font3[c].width;
+    w := THudRoutines.m_font3[c].width;
     if (cx + w) > 320 then
       break;
-    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, m_font3[c], false, fraczoom);
+    TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, THudRoutines.m_font3[c], false, fraczoom);
     cx := cx + w * fraczoom div FRACUNIT;
   end;
 end;
@@ -1152,8 +1158,8 @@ end;
 //==============================================================================
 class procedure TMenuRoutines.M_ClearMenus;
 begin
-  menuactive := false;
-  menupause := false;
+  TMenuRoutines.menuactive := false;
+  TMenuRoutines.menupause := false;
 end;
 
 //==============================================================================
@@ -1163,8 +1169,8 @@ end;
 //==============================================================================
 class procedure TMenuRoutines.M_SetupNextMenu(menudef: Pmenu_t);
 begin
-  currentMenu := menudef;
-  itemOn := currentMenu.lastOn;
+  TMenuRoutines.currentMenu := menudef;
+  TMenuRoutines.itemOn := TMenuRoutines.currentMenu.lastOn;
 end;
 
 //
@@ -1541,7 +1547,6 @@ var
 //  https://www.doomworld.com/forum/topic/111465-boom-extended-help-screens-an-undocumented-feature/
 // JVAL 20200122 - Extended help screens
 var
-  extrahelpscreens: TDNumberList;
   extrahelpscreens_idx: integer = -1;
 
 type
@@ -1784,11 +1789,6 @@ const
     (text: 'Automap clear mark'; pkey: @AM_CLEARMARKKEY)
   );
 
-var
-  bindkeyEnter: boolean;
-  bindkeySlot: integer;
-  saveOldkey: integer;
-
 //==============================================================================
 //
 // M_KeyToString
@@ -1866,8 +1866,8 @@ begin
   begin
     ppos := TMenuRoutines.M_WriteText(m.x, m.y + m.itemheight * i, KeyBindingsInfo[start + i].text + ': ');
     drawkey := true;
-    if bindkeyEnter then
-      if i = bindkeySlot - start then
+    if TMenuLocalRoutines.bindkeyEnter then
+      if i = TMenuLocalRoutines.bindkeySlot - start then
         if (TGameSession.GameTic div 18) mod 2 <> 0 then
           drawkey := false;
     if drawkey then
@@ -1933,11 +1933,11 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_KeyBindingSelect1(choice: integer);
 begin
-  bindkeyEnter := true;
+  TMenuLocalRoutines.bindkeyEnter := true;
 
-  bindkeySlot := choice;
+  TMenuLocalRoutines.bindkeySlot := choice;
 
-  saveOldkey := KeyBindingsInfo[choice].pkey^;
+  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[choice].pkey^;
 end;
 
 //==============================================================================
@@ -1947,11 +1947,11 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_KeyBindingSelect2(choice: integer);
 begin
-  bindkeyEnter := true;
+  TMenuLocalRoutines.bindkeyEnter := true;
 
-  bindkeySlot := Ord(kb_lookup) + choice;
+  TMenuLocalRoutines.bindkeySlot := Ord(kb_lookup) + choice;
 
-  saveOldkey := KeyBindingsInfo[Ord(kb_lookup) + choice].pkey^;
+  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_lookup) + choice].pkey^;
 end;
 
 //==============================================================================
@@ -1961,11 +1961,11 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_KeyBindingSelect3(choice: integer);
 begin
-  bindkeyEnter := true;
+  TMenuLocalRoutines.bindkeyEnter := true;
 
-  bindkeySlot := Ord(kb_usehealth) + choice;
+  TMenuLocalRoutines.bindkeySlot := Ord(kb_usehealth) + choice;
 
-  saveOldkey := KeyBindingsInfo[Ord(kb_usehealth) + choice].pkey^;
+  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_usehealth) + choice].pkey^;
 end;
 
 //==============================================================================
@@ -1975,11 +1975,11 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_KeyBindingSelect4(choice: integer);
 begin
-  bindkeyEnter := true;
+  TMenuLocalRoutines.bindkeyEnter := true;
 
-  bindkeySlot := Ord(kb_weapon0) + choice;
+  TMenuLocalRoutines.bindkeySlot := Ord(kb_weapon0) + choice;
 
-  saveOldkey := KeyBindingsInfo[Ord(kb_weapon0) + choice].pkey^;
+  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_weapon0) + choice].pkey^;
 end;
 
 //==============================================================================
@@ -1989,11 +1989,11 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_KeyBindingSelect5(choice: integer);
 begin
-  bindkeyEnter := true;
+  TMenuLocalRoutines.bindkeyEnter := true;
 
-  bindkeySlot := Ord(kb_am_gobigkey) + choice;
+  TMenuLocalRoutines.bindkeySlot := Ord(kb_am_gobigkey) + choice;
 
-  saveOldkey := KeyBindingsInfo[Ord(kb_am_gobigkey) + choice].pkey^;
+  TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_am_gobigkey) + choice].pkey^;
 end;
 
 type
@@ -2033,7 +2033,7 @@ var
 begin
   for i := 0 to Ord(load_end) - 1 do
   begin
-    TDelphiRoutines.ZeroMemory(@savegameshots[i], SizeOf(menuscreenbuffer_t));
+    TDelphiRoutines.ZeroMemory(@TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t));
     fname := TSaveSlotRoutines.M_SafeFilePath(M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(i, '\name'));
     LoadMenu[i].status := 0;
     if fexists(fname) then
@@ -2055,9 +2055,9 @@ begin
           Z_Free(buf);
           len := M_Files.ReadFile(fname, pointer(buf));
           if len = SizeOf(menuscreenbuffer_t) then
-            TDelphiRoutines.memcpy(@savegameshots[i], buf, SizeOf(menuscreenbuffer_t))
+            TDelphiRoutines.memcpy(@TMenuLocalRoutines.savegameshots[i], buf, SizeOf(menuscreenbuffer_t))
           else
-            TDelphiRoutines.ZeroMemory(@savegameshots[i], SizeOf(menuscreenbuffer_t));
+            TDelphiRoutines.ZeroMemory(@TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t));
         end;
 
       end;
@@ -2148,8 +2148,8 @@ begin
   begin
     M_DrawSaveLoadBorder(LoadDef.x, LoadDef.y + 18 * i);
     TMenuRoutines.M_WriteText(LoadDef.x, LoadDef.y + 18 * i, savegamestrings[i]);
-    if itemon = i then
-      M_DrawSaveLoadScreenShot(@savegameshots[i], i);
+    if TMenuRoutines.itemon = i then
+      M_DrawSaveLoadScreenShot(@TMenuLocalRoutines.savegameshots[i], i);
   end;
 end;
 
@@ -2170,7 +2170,7 @@ begin
   name := TSaveSlotRoutines.M_SafeFilePath(M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(choice, ''));
 
   TGameRoutines.G_ReadCurrent(name);
-  quickSaveSlot := choice;
+  TMenuLocalRoutines.quickSaveSlot := choice;
   TMenuRoutines.M_ClearMenus;
 end;
 
@@ -2207,15 +2207,15 @@ begin
   begin
     M_DrawSaveLoadBorder(LoadDef.x, LoadDef.y + 18 * i);
     TMenuRoutines.M_WriteText(LoadDef.x, LoadDef.y + 18 * i, savegamestrings[i]);
-    if itemon = i then
+    if TMenuRoutines.itemon = i then
       M_DrawSaveLoadScreenShot(@mn_screenshotbuffer, i);
   end;
 
-  if saveStringEnter <> 0 then
+  if TMenuLocalRoutines.saveStringEnter <> 0 then
   begin
-    i := TMenuRoutines.M_StringWidth(savegamestrings[saveSlot]);
+    i := TMenuRoutines.M_StringWidth(savegamestrings[TMenuLocalRoutines.saveSlot]);
     if (TGameSession.GameTic div 18) mod 2 = 0 then
-      TMenuRoutines.M_WriteText(LoadDef.x + i, LoadDef.y + LoadDef.itemheight * saveSlot, '_');
+      TMenuRoutines.M_WriteText(LoadDef.x + i, LoadDef.y + LoadDef.itemheight * TMenuLocalRoutines.saveSlot, '_');
   end;
 end;
 
@@ -2232,7 +2232,7 @@ begin
     TGameSession.sendsave := true;
     TGameRoutines.G_WriteSaveName(slot, savegamestrings[slot]);
     TMenuRoutines.M_ClearMenus;
-    quickSaveSlot := slot;
+    TMenuLocalRoutines.quickSaveSlot := slot;
     TSaveSlotRoutines.M_ClearSlot;
     TSaveSlotRoutines.M_FromCurr;
   end
@@ -2253,10 +2253,10 @@ var
   c: char;
 begin
   // we are going to be intercepting all chars
-  saveStringEnter := 1;
+  TMenuLocalRoutines.saveStringEnter := 1;
 
-  saveSlot := choice;
-  quickSaveSlot := choice;
+  TMenuLocalRoutines.saveSlot := choice;
+  TMenuLocalRoutines.quickSaveSlot := choice;
   saveOldString := savegamestrings[choice];
   // JVAL 21/4/2017
   if keepsavegamename then
@@ -2274,7 +2274,7 @@ begin
   end
   else if savegamestrings[choice] <> '' then
     savegamestrings[choice] := '';
-  saveCharIndex := Length(savegamestrings[choice]);
+  TMenuLocalRoutines.saveCharIndex := Length(savegamestrings[choice]);
 end;
 
 //==============================================================================
@@ -2329,7 +2329,7 @@ class procedure TMenuLocalRoutines.M_QuickSaveResponse(ch: integer);
 begin
   if ch = Ord('y') then
   begin
-    M_DoSave(quickSaveSlot);
+    M_DoSave(TMenuLocalRoutines.quickSaveSlot);
     M_StartSound(nil, Ord(sfx_mtalht)); // [STRIFE] sound
   end;
 end;
@@ -2358,16 +2358,16 @@ begin
   if TGameSession.GameState <> GS_LEVEL then
     exit;
 
-  if quickSaveSlot < 0 then
+  if TMenuLocalRoutines.quickSaveSlot < 0 then
   begin
     TMenuRoutines.M_StartControlPanel;
     M_ReadSaveStrings;
     TMenuRoutines.M_SetupNextMenu(@SaveDef);
-    quickSaveSlot := -2;  // means to pick a slot now
+    TMenuLocalRoutines.quickSaveSlot := -2;  // means to pick a slot now
     exit;
   end;
 
-  sprintf(tempstring, QSPROMPT + #13#10 + PRESSYN, [savegamestrings[quickSaveSlot]]);
+  sprintf(tempstring, QSPROMPT + #13#10 + PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
   M_StartMessage(tempstring, @M_QuickSaveResponse, true);
 end;
 
@@ -2381,7 +2381,7 @@ class procedure TMenuLocalRoutines.M_QuickLoadResponse(ch: integer);
 begin
   if ch = Ord('y') then
   begin
-    M_LoadSelect(quickSaveSlot);
+    M_LoadSelect(TMenuLocalRoutines.quickSaveSlot);
     M_StartSound(nil, Ord(sfx_mtalht)); // [STRIFE] sound
   end;
 end;
@@ -2401,13 +2401,13 @@ begin
     exit;
   end;
 
-  if quickSaveSlot < 0 then
+  if TMenuLocalRoutines.quickSaveSlot < 0 then
   begin
     M_StartMessage(QSAVESPOT + #13#10 + PRESSKEY, nil, false);
     exit;
   end;
 
-  sprintf(tempstring, QLPROMPT + #13#10 + PRESSYN, [savegamestrings[quickSaveSlot]]);
+  sprintf(tempstring, QLPROMPT + #13#10 + PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
   M_StartMessage(tempstring, @M_QuickLoadResponse, true);
 end;
 
@@ -2420,7 +2420,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawReadThis1;
 begin
-  inhelpscreens := true;
+  TMenuRoutines.inhelpscreens := true;
   V_PageDrawer(pg_HELP1);
 end;
 
@@ -2432,7 +2432,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawReadThis2;
 begin
-  inhelpscreens := true;
+  TMenuRoutines.inhelpscreens := true;
   V_PageDrawer(pg_HELP2);
 end;
 
@@ -2443,8 +2443,8 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawReadThisExt;
 begin
-  inhelpscreens := true;
-  V_PageDrawer(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(extrahelpscreens.Numbers[extrahelpscreens_idx])));
+  TMenuRoutines.inhelpscreens := true;
+  V_PageDrawer(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TMenuLocalRoutines.extrahelpscreens.Numbers[extrahelpscreens_idx])));
 end;
 
 //==============================================================================
@@ -2456,7 +2456,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawReadThis3;
 begin
-  inhelpscreens := true;
+  TMenuRoutines.inhelpscreens := true;
   V_PageDrawer(pg_HELP3);
 end;
 
@@ -2985,9 +2985,6 @@ begin
   TMenuRoutines.M_SetupNextMenu(@OptionsDisplayDetailDef);
 end;
 
-var
-  mdisplaymode_idx: integer = 0;
-
 //==============================================================================
 //
 // M_SetVideoMode
@@ -2999,9 +2996,9 @@ var
 begin
   idx := M_DisplayModes.NearestIndex(SCREENWIDTH, SCREENHEIGHT);
   if idx >= 0 then
-    mdisplaymode_idx := idx;
+    TMenuLocalRoutines.mdisplaymode_idx := idx;
   OptionsDisplayVideoModeDef.lastOn := 0;
-  itemOn := 0;
+  TMenuRoutines.itemOn := 0;
   TMenuRoutines.M_SetupNextMenu(@OptionsDisplayVideoModeDef);
 end;
 
@@ -3101,9 +3098,6 @@ const
   straspectratios: array[0..NUMSTRASPECTRATIOS - 1] of string =
     ('AUTO', '4:3', '16:10', '16:9', '1.85:1');
 
-var
-  aspectratioidx: integer;
-
 //==============================================================================
 //
 // M_SwitchForcedAspectRatio
@@ -3111,13 +3105,13 @@ var
 //==============================================================================
 class procedure TMenuLocalRoutines.M_SwitchForcedAspectRatio(choice: integer);
 begin
-  aspectratioidx := (aspectratioidx + 1) mod NUMSTRASPECTRATIOS;
-  if aspectratioidx = 0 then
+  TMenuLocalRoutines.aspectratioidx := (TMenuLocalRoutines.aspectratioidx + 1) mod NUMSTRASPECTRATIOS;
+  if TMenuLocalRoutines.aspectratioidx = 0 then
     forcedaspectstr := '0'
   else
   begin
     widescreensupport := true;
-    forcedaspectstr := straspectratios[aspectratioidx];
+    forcedaspectstr := straspectratios[TMenuLocalRoutines.aspectratioidx];
   end;
   TRendererMain.setsizeneeded := true;
 end;
@@ -3408,7 +3402,7 @@ begin
   TMenuRoutines.M_WriteText3(OptionsGeneralDef.x, OptionsGeneralDef.y + OptionsGeneralDef.itemheight * Ord(messages), stmp);
 
   M_DrawThermo(
-    OptionsGeneralDef.x, OptionsGeneralDef.y + OptionsGeneralDef.itemheight * (Ord(scrnsize) + 1), 9, m_screensize);
+    OptionsGeneralDef.x, OptionsGeneralDef.y + OptionsGeneralDef.itemheight * (Ord(scrnsize) + 1), 9, TMenuLocalRoutines.m_screensize);
 
   M_DrawThermo(
     OptionsGeneralDef.x, OptionsGeneralDef.y + OptionsGeneralDef.itemheight * (Ord(mousesens) + 1), 20, mouseSensitivity);
@@ -3506,21 +3500,21 @@ begin
 {$ELSE}strfullscreenmodes[fullscreen]
 {$ENDIF});
 
-  if mdisplaymode_idx < 0 then
-    mdisplaymode_idx := 0
-  else if mdisplaymode_idx >= M_DisplayModes.Count then
-    mdisplaymode_idx := M_DisplayModes.Count - 1;
+  if TMenuLocalRoutines.mdisplaymode_idx < 0 then
+    TMenuLocalRoutines.mdisplaymode_idx := 0
+  else if TMenuLocalRoutines.mdisplaymode_idx >= M_DisplayModes.Count then
+    TMenuLocalRoutines.mdisplaymode_idx := M_DisplayModes.Count - 1;
   ppos := TMenuRoutines.M_WriteText(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_screensize), 'Screen Size: ');
-  sprintf(stmp, '(%dx%d)', [M_DisplayModes.Modes[mdisplaymode_idx].Width, M_DisplayModes.Modes[mdisplaymode_idx].Height]);
+  sprintf(stmp, '(%dx%d)', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
   M_WriteWhiteText(ppos.x, ppos.y, stmp);
 
   M_DrawThermo(
-    OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * (Ord(odm_screensize) + 1), 30, mdisplaymode_idx, M_DisplayModes.Count);
+    OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * (Ord(odm_screensize) + 1), 30, TMenuLocalRoutines.mdisplaymode_idx, M_DisplayModes.Count);
 
-  if (M_DisplayModes.Modes[mdisplaymode_idx].Width = SCREENWIDTH) and (M_DisplayModes.Modes[mdisplaymode_idx].Height = SCREENHEIGHT) then
+  if (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width = SCREENWIDTH) and (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height = SCREENHEIGHT) then
     stmp := 'No change'
   else
-    sprintf(stmp, 'Set video mode to %dx%d...', [M_DisplayModes.Modes[mdisplaymode_idx].Width, M_DisplayModes.Modes[mdisplaymode_idx].Height]);
+    sprintf(stmp, 'Set video mode to %dx%d...', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
   TMenuRoutines.M_WriteText(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_setvideomode), stmp);
 end;
 
@@ -3603,7 +3597,7 @@ var
 begin
   M_DrawDisplayOptions;
 
-  aspectratioidx := _nearest_aspect_index;
+  TMenuLocalRoutines.aspectratioidx := _nearest_aspect_index;
   ppos := TMenuRoutines.M_WriteText(OptionsDisplayAspectRatioDef.x, OptionsDisplayAspectRatioDef.y + OptionsDisplayAspectRatioDef.itemheight * Ord(oda_forceaspectratio), 'Force Aspect Ratio: ');
   M_WriteWhiteText(ppos.x, ppos.y, straspectratios[_nearest_aspect_index]);
 end;
@@ -3979,7 +3973,7 @@ begin
   else
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(MSGON);
 
-  message_dontfuckwithme := true;
+  THudRoutines.message_dontfuckwithme := true;
 
   M_StartSound(nil, Ord(sfx_swtchn));
 end;
@@ -3995,7 +3989,7 @@ begin
   if ch <> Ord('y') then
     exit;
 
-  currentMenu.lastOn := itemOn;
+  TMenuRoutines.currentMenu.lastOn := TMenuRoutines.itemOn;
   TMenuRoutines.M_ClearMenus;
   TMainRoutines.D_StartTitle;
 end;
@@ -4070,7 +4064,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_FinishReadThis(choice: integer);
 begin
-  if extrahelpscreens.Count > 0 then
+  if TMenuLocalRoutines.extrahelpscreens.Count > 0 then
   begin
     extrahelpscreens_idx := 0;
     TMenuRoutines.M_SetupNextMenu(@ReadDefExt);
@@ -4087,7 +4081,7 @@ end;
 class procedure TMenuLocalRoutines.M_FinishReadExtThis(choice: integer);
 begin
   inc(extrahelpscreens_idx);
-  if extrahelpscreens_idx >= extrahelpscreens.Count then
+  if extrahelpscreens_idx >= TMenuLocalRoutines.extrahelpscreens.Count then
   begin
     extrahelpscreens_idx := 0;
     TMenuRoutines.M_SetupNextMenu(@MainDef);
@@ -4251,11 +4245,11 @@ class procedure TMenuLocalRoutines.M_ChangeScreenSize(choice: integer);
 begin
   case choice of
     0:
-      if mdisplaymode_idx > 0 then
-        dec(mdisplaymode_idx);
+      if TMenuLocalRoutines.mdisplaymode_idx > 0 then
+        dec(TMenuLocalRoutines.mdisplaymode_idx);
     1:
-      if mdisplaymode_idx < M_DisplayModes.Count - 1 then
-        inc(mdisplaymode_idx);
+      if TMenuLocalRoutines.mdisplaymode_idx < M_DisplayModes.Count - 1 then
+        inc(TMenuLocalRoutines.mdisplaymode_idx);
   end;
 end;
 
@@ -4266,15 +4260,15 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ApplyScreenSize(choice: integer);
 begin
-  if mdisplaymode_idx < 0 then
-    mdisplaymode_idx := 0
-  else if mdisplaymode_idx >= M_DisplayModes.Count then
-    mdisplaymode_idx := M_DisplayModes.Count - 1;
+  if TMenuLocalRoutines.mdisplaymode_idx < 0 then
+    TMenuLocalRoutines.mdisplaymode_idx := 0
+  else if TMenuLocalRoutines.mdisplaymode_idx >= M_DisplayModes.Count then
+    TMenuLocalRoutines.mdisplaymode_idx := M_DisplayModes.Count - 1;
 
   OptionsDisplayVideoModeDef.lastOn := 0;
-  itemOn := 0;
+  TMenuRoutines.itemOn := 0;
 
-  D_NotifyVideoModeChange(M_DisplayModes.Modes[mdisplaymode_idx].Width, M_DisplayModes.Modes[mdisplaymode_idx].Height);
+  D_NotifyVideoModeChange(M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height);
 end;
 
 //==============================================================================
@@ -4296,10 +4290,10 @@ class procedure TMenuLocalRoutines.M_BoolCmd(choice: integer);
 var
   s: string;
 begin
-  s := currentMenu.menuitems[choice].cmd;
+  s := TMenuRoutines.currentMenu.menuitems[choice].cmd;
   if length(s) = 0 then
     I_Error('M_BoolCmd(): Unknown option');
-  C_ExecuteCmd(s, yesnoStrings[not currentMenu.menuitems[choice].pBoolVal^]);
+  C_ExecuteCmd(s, yesnoStrings[not TMenuRoutines.currentMenu.menuitems[choice].pBoolVal^]);
 end;
 
 //==============================================================================
@@ -4323,18 +4317,18 @@ begin
   case choice of
     0:
       begin
-        if m_screensize > 0 then
+        if TMenuLocalRoutines.m_screensize > 0 then
         begin
           dec(screenblocks);
-          dec(m_screensize);
+          dec(TMenuLocalRoutines.m_screensize);
         end;
       end;
     1:
       begin
-        if m_screensize < 8 then
+        if TMenuLocalRoutines.m_screensize < 8 then
         begin
           inc(screenblocks);
-          inc(m_screensize);
+          inc(TMenuLocalRoutines.m_screensize);
         end;
       end;
   end;
@@ -4349,14 +4343,6 @@ end;
 //
 // M_Responder
 //
-var
-  joywait: integer;
-  mousewait: integer;
-  mmousex: integer;
-  mmousey: integer;
-  mlastx: integer;
-  mlasty: integer;
-  m_altdown: boolean = false;
 
 //==============================================================================
 //
@@ -4377,92 +4363,92 @@ begin
 
   if (ev.data1 = KEY_RALT) or (ev.data1 = KEY_LALT) then
   begin
-    m_altdown := ev._type = ev_keydown;
+    TMenuLocalRoutines.m_altdown := ev._type = ev_keydown;
     result := false;
     exit;
   end;
 
   ch := -1;
 
-  if (ev._type = ev_joystick) and (joywait < I_GetTime) then
+  if (ev._type = ev_joystick) and (TMenuLocalRoutines.joywait < I_GetTime) then
   begin
     if ev.data3 < 0 then
     begin
       ch := KEY_UPARROW;
-      joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := I_GetTime + 5;
     end
     else if ev.data3 > 0 then
     begin
       ch := KEY_DOWNARROW;
-      joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := I_GetTime + 5;
     end;
 
     if ev.data2 < 0 then
     begin
       ch := KEY_LEFTARROW;
-      joywait := I_GetTime + 2;
+      TMenuLocalRoutines.joywait := I_GetTime + 2;
     end
     else if ev.data2 > 0 then
     begin
       ch := KEY_RIGHTARROW;
-      joywait := I_GetTime + 2;
+      TMenuLocalRoutines.joywait := I_GetTime + 2;
     end;
 
     if ev.data1 and 1 <> 0 then
     begin
       ch := KEY_ENTER;
-      joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := I_GetTime + 5;
     end;
     if ev.data1 and 2 <> 0 then
     begin
       ch := KEY_BACKSPACE;
-      joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := I_GetTime + 5;
     end;
   end
-  else if (ev._type = ev_mouse) and (mousewait < I_GetTime) then
+  else if (ev._type = ev_mouse) and (TMenuLocalRoutines.mousewait < I_GetTime) then
   begin
-    mmousey := mmousey + ev.data3;
-    if mmousey < mlasty - 30 then
+    TMenuLocalRoutines.mmousey := TMenuLocalRoutines.mmousey + ev.data3;
+    if TMenuLocalRoutines.mmousey < TMenuLocalRoutines.mlasty - 30 then
     begin
       ch := KEY_DOWNARROW;
-      mousewait := I_GetTime + 5;
-      mlasty := mlasty - 30;
-      mmousey := mlasty;
+      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mlasty := TMenuLocalRoutines.mlasty - 30;
+      TMenuLocalRoutines.mmousey := TMenuLocalRoutines.mlasty;
     end
-    else if mmousey > mlasty + 30 then
+    else if TMenuLocalRoutines.mmousey > TMenuLocalRoutines.mlasty + 30 then
     begin
       ch := KEY_UPARROW;
-      mousewait := I_GetTime + 5;
-      mlasty := mlasty + 30;
-      mmousey := mlasty;
+      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mlasty := TMenuLocalRoutines.mlasty + 30;
+      TMenuLocalRoutines.mmousey := TMenuLocalRoutines.mlasty;
     end;
 
-    mmousex := mmousex + ev.data2;
-    if mmousex < mlastx - 30 then
+    TMenuLocalRoutines.mmousex := TMenuLocalRoutines.mmousex + ev.data2;
+    if TMenuLocalRoutines.mmousex < TMenuLocalRoutines.mlastx - 30 then
     begin
       ch := KEY_LEFTARROW;
-      mousewait := I_GetTime + 5;
-      mlastx := mlastx - 30;
-      mmousex := mlastx;
+      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mlastx := TMenuLocalRoutines.mlastx - 30;
+      TMenuLocalRoutines.mmousex := TMenuLocalRoutines.mlastx;
     end
-    else if mmousex > mlastx + 30 then
+    else if TMenuLocalRoutines.mmousex > TMenuLocalRoutines.mlastx + 30 then
     begin
       ch := KEY_RIGHTARROW;
-      mousewait := I_GetTime + 5;
-      mlastx := mlastx + 30;
-      mmousex := mlastx;
+      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mlastx := TMenuLocalRoutines.mlastx + 30;
+      TMenuLocalRoutines.mmousex := TMenuLocalRoutines.mlastx;
     end;
 
     if ev.data1 and 1 <> 0 then
     begin
       ch := KEY_ENTER;
-      mousewait := I_GetTime + 15;
+      TMenuLocalRoutines.mousewait := I_GetTime + 15;
     end;
 
     if ev.data1 and 2 <> 0 then
     begin
       ch := KEY_BACKSPACE;
-      mousewait := I_GetTime + 15;
+      TMenuLocalRoutines.mousewait := I_GetTime + 15;
     end
   end
   else if ev._type = ev_keydown then
@@ -4475,27 +4461,27 @@ begin
   end;
 
   // Save Game string input
-  if saveStringEnter <> 0 then
+  if TMenuLocalRoutines.saveStringEnter <> 0 then
   begin
     case ch of
       KEY_BACKSPACE:
         begin
-          if saveCharIndex > 0 then
+          if TMenuLocalRoutines.saveCharIndex > 0 then
           begin
-            dec(saveCharIndex);
-            SetLength(savegamestrings[saveSlot], saveCharIndex);
+            dec(TMenuLocalRoutines.saveCharIndex);
+            SetLength(savegamestrings[TMenuLocalRoutines.saveSlot], TMenuLocalRoutines.saveCharIndex);
           end;
         end;
       KEY_ESCAPE:
         begin
-          saveStringEnter := 0;
-          savegamestrings[saveSlot] := saveOldString;
+          TMenuLocalRoutines.saveStringEnter := 0;
+          savegamestrings[TMenuLocalRoutines.saveSlot] := saveOldString;
         end;
       KEY_ENTER:
         begin
-          saveStringEnter := 0;
-          if savegamestrings[saveSlot] <> '' then
-            TMenuLocalRoutines.M_DoSave(saveSlot);
+          TMenuLocalRoutines.saveStringEnter := 0;
+          if savegamestrings[TMenuLocalRoutines.saveSlot] <> '' then
+            TMenuLocalRoutines.M_DoSave(TMenuLocalRoutines.saveSlot);
         end
     else
       begin
@@ -4505,11 +4491,11 @@ begin
         else
         begin
           if (ch >= 32) and (ch <= 127) and
-             (saveCharIndex < SAVESTRINGSIZE - 1) and
-             (M_StringWidth(savegamestrings[saveSlot]) < (SAVESTRINGSIZE - 2) * 8) then
+             (TMenuLocalRoutines.saveCharIndex < SAVESTRINGSIZE - 1) and
+             (M_StringWidth(savegamestrings[TMenuLocalRoutines.saveSlot]) < (SAVESTRINGSIZE - 2) * 8) then
           begin
-            inc(saveCharIndex);
-            savegamestrings[saveSlot] := savegamestrings[saveSlot] + Chr(ch);
+            inc(TMenuLocalRoutines.saveCharIndex);
+            savegamestrings[TMenuLocalRoutines.saveSlot] := savegamestrings[TMenuLocalRoutines.saveSlot] + Chr(ch);
           end;
         end;
       end;
@@ -4519,58 +4505,58 @@ begin
   end;
 
   // Key bindings
-  if bindkeyEnter then
+  if TMenuLocalRoutines.bindkeyEnter then
   begin
     case ch of
       KEY_ESCAPE:
         begin
-          bindkeyEnter := false;
-          KeyBindingsInfo[bindkeySlot].pkey^ := saveOldkey;
+          TMenuLocalRoutines.bindkeyEnter := false;
+          KeyBindingsInfo[TMenuLocalRoutines.bindkeySlot].pkey^ := TMenuLocalRoutines.saveOldkey;
         end;
       KEY_ENTER:
         begin
-          bindkeyEnter := false;
+          TMenuLocalRoutines.bindkeyEnter := false;
         end;
     else
-      TMenuLocalRoutines.M_SetKeyBinding(bindkeySlot, ch);
-      bindkeyEnter := false;
+      TMenuLocalRoutines.M_SetKeyBinding(TMenuLocalRoutines.bindkeySlot, ch);
+      TMenuLocalRoutines.bindkeyEnter := false;
     end;
     result := true;
     exit;
   end;
 
   // Take care of any messages that need input
-  if messageToPrint <> 0 then
+  if TMenuLocalRoutines.messageToPrint <> 0 then
   begin
-    if messageNeedsInput and ( not(
+    if TMenuLocalRoutines.messageNeedsInput and ( not(
       (ch = Ord(' ')) or (ch = Ord('n')) or (ch = Ord('y')) or (ch = KEY_ESCAPE))) then
     begin
       result := false;
       exit;
     end;
 
-    menuactive := messageLastMenuActive;
-    messageToPrint := 0;
-    if Assigned(messageRoutine) then
-      messageRoutine(ch);
+    TMenuRoutines.menuactive := TMenuLocalRoutines.messageLastMenuActive;
+    TMenuLocalRoutines.messageToPrint := 0;
+    if Assigned(TMenuLocalRoutines.messageRoutine) then
+      TMenuLocalRoutines.messageRoutine(ch);
 
     result := true;
 
     if I_GameFinished then
       exit;
 
-    menupause := false;
-    menuactive := false;
+    TMenuRoutines.menupause := false;
+    TMenuRoutines.menuactive := false;
     TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
     exit;
   end;
 
   // F-Keys
-  if not menuactive then
+  if not TMenuRoutines.menuactive then
     case ch of
       KEY_MINUS:    // Screen size down
         begin
-          if (amstate = am_only) or chat_on then
+          if (TAutomapRoutines.amstate = am_only) or THudRoutines.chat_on then
           begin
             result := false;
             exit;
@@ -4582,7 +4568,7 @@ begin
         end;
       KEY_EQUALS, Ord('+'):   // Screen size up
         begin
-          if (amstate = am_only) or chat_on then
+          if (TAutomapRoutines.amstate = am_only) or THudRoutines.chat_on then
           begin
             result := false;
             exit;
@@ -4595,8 +4581,8 @@ begin
       KEY_F1:      // Help key
         begin
           M_StartControlPanel;
-          currentMenu := @ReadDef1;
-          itemOn := 0;
+          TMenuRoutines.currentMenu := @ReadDef1;
+          TMenuRoutines.itemOn := 0;
           result := true;
           exit;
         end;
@@ -4619,8 +4605,8 @@ begin
       KEY_F4:   // Sound Volume
         begin
           M_StartControlPanel;
-          currentMenu := @SoundVolDef;
-          itemOn := Ord(sfx_vol);
+          TMenuRoutines.currentMenu := @SoundVolDef;
+          TMenuRoutines.itemOn := Ord(sfx_vol);
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
           result := true;
           exit;
@@ -4681,7 +4667,7 @@ begin
         end;
       KEY_ENTER:
         begin
-          if m_altdown then
+          if TMenuLocalRoutines.m_altdown then
           begin
 {$IFDEF OPENGL}
             TGlMainRoutines.GL_ChangeFullScreen(not fullscreen);
@@ -4695,7 +4681,7 @@ begin
     end;
 
   // Pop-up menu?
-  if not menuactive then
+  if not TMenuRoutines.menuactive then
   begin
     if ch = KEY_ESCAPE then
     begin
@@ -4712,61 +4698,61 @@ begin
   case ch of
     KEY_PAGEUP:
       begin
-        itemOn := -1;
+        TMenuRoutines.itemOn := -1;
         repeat
-          inc(itemOn);
+          inc(TMenuRoutines.itemOn);
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
-        until currentMenu.menuitems[itemOn].status <> -1;
+        until TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].status <> -1;
         result := true;
         exit;
       end;
     KEY_PAGEDOWN:
       begin
-        itemOn := currentMenu.numitems;
+        TMenuRoutines.itemOn := TMenuRoutines.currentMenu.numitems;
         repeat
-          dec(itemOn);
+          dec(TMenuRoutines.itemOn);
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
-        until currentMenu.menuitems[itemOn].status <> -1;
+        until TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].status <> -1;
         result := true;
         exit;
       end;
     KEY_DOWNARROW:
       begin
         repeat
-          if itemOn + 1 > currentMenu.numitems - 1 then
-            itemOn := 0
+          if TMenuRoutines.itemOn + 1 > TMenuRoutines.currentMenu.numitems - 1 then
+            TMenuRoutines.itemOn := 0
           else
-            inc(itemOn);
+            inc(TMenuRoutines.itemOn);
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
-        until currentMenu.menuitems[itemOn].status <> -1;
+        until TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].status <> -1;
         result := true;
         exit;
       end;
     KEY_UPARROW:
       begin
         repeat
-          if itemOn = 0 then
-            itemOn := currentMenu.numitems - 1
+          if TMenuRoutines.itemOn = 0 then
+            TMenuRoutines.itemOn := TMenuRoutines.currentMenu.numitems - 1
           else
-            dec(itemOn);
+            dec(TMenuRoutines.itemOn);
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
-        until currentMenu.menuitems[itemOn].status <> -1;
+        until TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].status <> -1;
         result := true;
         exit;
       end;
     KEY_LEFTARROW:
       begin
-        if Assigned(currentMenu.menuitems[itemOn].routine) and
-          (currentMenu.menuitems[itemOn].status = 2) then
+        if Assigned(TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine) and
+          (TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].status = 2) then
         begin
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
-          currentMenu.menuitems[itemOn].routine(0);
+          TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine(0);
         end
-        else if (currentMenu.leftMenu <> nil) and not (ev._type in [ev_mouse, ev_joystick]) then
+        else if (TMenuRoutines.currentMenu.leftMenu <> nil) and not (ev._type in [ev_mouse, ev_joystick]) then
         begin
-          currentMenu.lastOn := itemOn;
-          currentMenu := currentMenu.leftMenu;
-          itemOn := currentMenu.lastOn;
+          TMenuRoutines.currentMenu.lastOn := TMenuRoutines.itemOn;
+          TMenuRoutines.currentMenu := TMenuRoutines.currentMenu.leftMenu;
+          TMenuRoutines.itemOn := TMenuRoutines.currentMenu.lastOn;
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
         end;
         result := true;
@@ -4774,17 +4760,17 @@ begin
       end;
     KEY_RIGHTARROW:
       begin
-        if Assigned(currentMenu.menuitems[itemOn].routine) and
-          (currentMenu.menuitems[itemOn].status = 2) then
+        if Assigned(TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine) and
+          (TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].status = 2) then
         begin
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
-          currentMenu.menuitems[itemOn].routine(1);
+          TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine(1);
         end
-        else if (currentMenu.rightMenu <> nil) and not (ev._type in [ev_mouse, ev_joystick]) then
+        else if (TMenuRoutines.currentMenu.rightMenu <> nil) and not (ev._type in [ev_mouse, ev_joystick]) then
         begin
-          currentMenu.lastOn := itemOn;
-          currentMenu := currentMenu.rightMenu;
-          itemOn := currentMenu.lastOn;
+          TMenuRoutines.currentMenu.lastOn := TMenuRoutines.itemOn;
+          TMenuRoutines.currentMenu := TMenuRoutines.currentMenu.rightMenu;
+          TMenuRoutines.itemOn := TMenuRoutines.currentMenu.lastOn;
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
         end;
         result := true;
@@ -4792,17 +4778,17 @@ begin
       end;
     KEY_ENTER:
       begin
-        if Assigned(currentMenu.menuitems[itemOn].routine) and
-          (currentMenu.menuitems[itemOn].status <> 0) then
+        if Assigned(TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine) and
+          (TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].status <> 0) then
         begin
-          currentMenu.lastOn := itemOn;
-          if currentMenu.menuitems[itemOn].status = 2 then
+          TMenuRoutines.currentMenu.lastOn := TMenuRoutines.itemOn;
+          if TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].status = 2 then
           begin
-            currentMenu.menuitems[itemOn].routine(1); // right arrow
+            TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine(1); // right arrow
           end
           else
           begin
-            currentMenu.menuitems[itemOn].routine(itemOn);
+            TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine(TMenuRoutines.itemOn);
           end;
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
         end;
@@ -4811,7 +4797,7 @@ begin
       end;
     KEY_ESCAPE:
       begin
-        currentMenu.lastOn := itemOn;
+        TMenuRoutines.currentMenu.lastOn := TMenuRoutines.itemOn;
         M_ClearMenus;
         TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
         result := true;
@@ -4819,17 +4805,17 @@ begin
       end;
     KEY_BACKSPACE:
       begin
-        currentMenu.lastOn := itemOn;
+        TMenuRoutines.currentMenu.lastOn := TMenuRoutines.itemOn;
         // JVAL 20200122 - Extended help screens
-        if (currentMenu = @ReadDefExt) and (extrahelpscreens_idx > 0) then
+        if (TMenuRoutines.currentMenu = @ReadDefExt) and (extrahelpscreens_idx > 0) then
         begin
           dec(extrahelpscreens_idx);
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
         end
-        else if currentMenu.prevMenu <> nil then
+        else if TMenuRoutines.currentMenu.prevMenu <> nil then
         begin
-          currentMenu := currentMenu.prevMenu;
-          itemOn := currentMenu.lastOn;
+          TMenuRoutines.currentMenu := TMenuRoutines.currentMenu.prevMenu;
+          TMenuRoutines.itemOn := TMenuRoutines.currentMenu.lastOn;
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
         end;
         result := true;
@@ -4837,38 +4823,38 @@ begin
       end;
   else
     begin
-      for i := itemOn + 1 to currentMenu.numitems - 1 do
-        if currentMenu.menuitems[i].alphaKey = Chr(ch) then
+      for i := TMenuRoutines.itemOn + 1 to TMenuRoutines.currentMenu.numitems - 1 do
+        if TMenuRoutines.currentMenu.menuitems[i].alphaKey = Chr(ch) then
         begin
-          itemOn := i;
+          TMenuRoutines.itemOn := i;
 
           // JVAL: 20211126 - Handle runonselect flag
           // This is for simple dialogs, or any other use in the future
-          if currentMenu.runonselect then
-            if Assigned(currentMenu.menuitems[itemOn].routine) and
-              (currentMenu.menuitems[itemOn].status = 1) then
+          if TMenuRoutines.currentMenu.runonselect then
+            if Assigned(TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine) and
+              (TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].status = 1) then
             begin
-              currentMenu.lastOn := itemOn;
-              currentMenu.menuitems[itemOn].routine(itemOn);
+              TMenuRoutines.currentMenu.lastOn := TMenuRoutines.itemOn;
+              TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine(TMenuRoutines.itemOn);
             end;
 
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
           result := true;
           exit;
         end;
-      for i := 0 to itemOn do
-        if currentMenu.menuitems[i].alphaKey = Chr(ch) then
+      for i := 0 to TMenuRoutines.itemOn do
+        if TMenuRoutines.currentMenu.menuitems[i].alphaKey = Chr(ch) then
         begin
-          itemOn := i;
+          TMenuRoutines.itemOn := i;
 
           // JVAL: 20211126 - Handle runonselect flag
           // This is for simple dialogs, or any other use in the future
-          if currentMenu.runonselect then
-            if Assigned(currentMenu.menuitems[itemOn].routine) and
-              (currentMenu.menuitems[itemOn].status = 1) then
+          if TMenuRoutines.currentMenu.runonselect then
+            if Assigned(TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine) and
+              (TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].status = 1) then
             begin
-              currentMenu.lastOn := itemOn;
-              currentMenu.menuitems[itemOn].routine(itemOn);
+              TMenuRoutines.currentMenu.lastOn := TMenuRoutines.itemOn;
+              TMenuRoutines.currentMenu.menuitems[TMenuRoutines.itemOn].routine(TMenuRoutines.itemOn);
             end;
 
           TMenuLocalRoutines.M_StartSound(nil, Ord(sfx_swtchn));
@@ -4889,14 +4875,14 @@ end;
 class procedure TMenuRoutines.M_StartControlPanel;
 begin
   // intro might call this repeatedly
-  if menuactive then
+  if TMenuRoutines.menuactive then
     exit;
 
-  mn_makescreenshot := true;
-  menuactive := true;
-  menupause := true;
-  currentMenu := @MainDef;// JDC
-  itemOn := currentMenu.lastOn; // JDC
+  TScreenshotMenuState.mn_makescreenshot := true;
+  TMenuRoutines.menuactive := true;
+  TMenuRoutines.menupause := true;
+  TMenuRoutines.currentMenu := @MainDef;// JDC
+  TMenuRoutines.itemOn := TMenuRoutines.currentMenu.lastOn; // JDC
 end;
 
 //==============================================================================
@@ -4920,9 +4906,6 @@ begin
   result := 0;
 end;
 
-var
-  threadmenushader: TDThread;
-
 //==============================================================================
 //
 // M_MenuShader
@@ -4931,19 +4914,19 @@ var
 class procedure TMenuLocalRoutines.M_MenuShader;
 begin
   shademenubackground := shademenubackground mod 3;
-  if not TMainRoutines.wipedisplay and ((shademenubackground = 1) or ((shademenubackground > 1) and not currentMenu.texturebk)) then
+  if not TMainRoutines.wipedisplay and ((shademenubackground = 1) or ((shademenubackground > 1) and not TMenuRoutines.currentMenu.texturebk)) then
   begin
     if usemultithread then
     begin
     // JVAL
-      threadmenushader.Activate(nil);
+      TMenuLocalRoutines.threadmenushader.Activate(nil);
 {$IFDEF OPENGL}
       V_ShadeBackground(0, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) div 2);
 {$ELSE}
       TVideoRoutines.V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
 {$ENDIF}
       // Wait for extra thread to terminate.
-      threadmenushader.Wait;
+      TMenuLocalRoutines.threadmenushader.Wait;
     end
     else
 {$IFDEF OPENGL}
@@ -4996,10 +4979,10 @@ begin
       desty := 0;
       destw := w - 2 * destx;
       desth := height * h div 200;
-      if inhelpscreens then
+      if TMenuRoutines.inhelpscreens then
       begin
         TVideoRoutines.V_CopyRectTransparentEx(srcx, srcy, SCN_TMP, srcw, 200, destx, desty, SCN_FG, destw, desth);
-        inhelpscreens := false;
+        TMenuRoutines.inhelpscreens := false;
       end
       else
       begin
@@ -5010,10 +4993,10 @@ begin
     end;
   end;
 
-  if inhelpscreens then
+  if TMenuRoutines.inhelpscreens then
   begin
     V_CopyRectTransparent(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-    inhelpscreens := false;
+    TMenuRoutines.inhelpscreens := false;
   end
   else
   begin
@@ -5083,7 +5066,7 @@ var
   rlen: integer;
 begin
   // Horiz. & Vertically center string and print it.
-  if messageToPrint <> 0 then
+  if TMenuLocalRoutines.messageToPrint <> 0 then
   begin
 
     mheight := TMenuLocalRoutines.M_StringHeight(messageString);
@@ -5099,7 +5082,7 @@ begin
     for i := 1 to len do
     begin
       if messageString[i] = #13 then
-        y := y + hu_font[0].height
+        y := y + THudRoutines.hu_font[0].height
       else if messageString[i] = #10 then
       begin
         x := (320 - M_StringWidth(str)) div 2;
@@ -5112,7 +5095,7 @@ begin
     if str <> '' then
     begin
       x := (320 - M_StringWidth(str)) div 2;
-      y := y + hu_font[0].height;
+      y := y + THudRoutines.hu_font[0].height;
       M_WriteText(x, y, str);
     end;
 
@@ -5120,10 +5103,10 @@ begin
     exit;
   end;
 
-  if not menuactive then
+  if not TMenuRoutines.menuactive then
     exit;
 
-  if (shademenubackground = 2) and currentMenu.texturebk then
+  if (shademenubackground = 2) and TMenuRoutines.currentMenu.texturebk then
   begin
     TMenuLocalRoutines.M_DrawFlatBackground(menubackgroundflat);
     TMenuLocalRoutines.M_FinishUpdate(200, false);
@@ -5131,17 +5114,17 @@ begin
 
   MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
 
-  if Assigned(currentMenu.drawproc) then
-    currentMenu.drawproc; // call Draw routine
+  if Assigned(TMenuRoutines.currentMenu.drawproc) then
+    TMenuRoutines.currentMenu.drawproc; // call Draw routine
 
   // DRAW MENU
-  x := currentMenu.x;
-  y := currentMenu.y;
-  max := currentMenu.numitems;
+  x := TMenuRoutines.currentMenu.x;
+  y := TMenuRoutines.currentMenu.y;
+  max := TMenuRoutines.currentMenu.numitems;
 
   for i := 0 to max - 1 do
   begin
-    str := currentMenu.menuitems[i].name;
+    str := TMenuRoutines.currentMenu.menuitems[i].name;
     if str <> '' then
     begin
       if str[1] = '@' then // Draw text
@@ -5162,46 +5145,46 @@ begin
       else if str[1] = '!' then // Draw small text with Yes/No
       begin
         delete(str, 1, 1);
-        if currentMenu.menuitems[i].pBoolVal <> nil then
+        if TMenuRoutines.currentMenu.menuitems[i].pBoolVal <> nil then
         begin
           ppos := M_WriteText(x, y, str + ': ');
-          TMenuLocalRoutines.M_WriteWhiteText(ppos.x, ppos.y, yesnoStrings[currentMenu.menuitems[i].pBoolVal^]);
+          TMenuLocalRoutines.M_WriteWhiteText(ppos.x, ppos.y, yesnoStrings[TMenuRoutines.currentMenu.menuitems[i].pBoolVal^]);
         end
         else
           M_WriteText(x, y, str);
       end
       else // Else name holds the patch name of the menu item
         V_DrawPatch(x, y, SCN_TMP,
-          currentMenu.menuitems[i].name, false);
+          TMenuRoutines.currentMenu.menuitems[i].name, false);
     end;
-    y := y + currentMenu.itemheight;
+    y := y + TMenuRoutines.currentMenu.itemheight;
   end;
 
-  if currentMenu.leftMenu <> nil then
+  if TMenuRoutines.currentMenu.leftMenu <> nil then
   begin
-    if currentMenu.lefttext = '' then
+    if TMenuRoutines.currentMenu.lefttext = '' then
       lstr := '<<'
     else
-      lstr := string(currentMenu.lefttext);
+      lstr := string(TMenuRoutines.currentMenu.lefttext);
     TMenuLocalRoutines.M_WriteWhiteText(5, 158, lstr);
   end;
 
-  if currentMenu.rightMenu <> nil then
+  if TMenuRoutines.currentMenu.rightMenu <> nil then
   begin
-    if currentMenu.righttext = '' then
+    if TMenuRoutines.currentMenu.righttext = '' then
       rstr := '>>'
     else
-      rstr := string(currentMenu.righttext);
+      rstr := string(TMenuRoutines.currentMenu.righttext);
     rlen := M_StringWidth(rstr);
     TMenuLocalRoutines.M_WriteWhiteText(315 - rlen, 158, rstr);
   end;
 
-  if currentMenu.itemheight <= LINEHEIGHT2 then
-    TMenuLocalRoutines.M_WriteWhiteText(x + LINESELECTXOFF, currentMenu.y + itemOn * currentMenu.itemheight, '-')
+  if TMenuRoutines.currentMenu.itemheight <= LINEHEIGHT2 then
+    TMenuLocalRoutines.M_WriteWhiteText(x + LINESELECTXOFF, TMenuRoutines.currentMenu.y + TMenuRoutines.itemOn * TMenuRoutines.currentMenu.itemheight, '-')
   else
     // DRAW SKULL
-    V_DrawPatch(x + CURSORXOFF, currentMenu.y + CURSORYOFF + itemOn * currentMenu.itemheight, SCN_TMP,
-      cursorname[whichCursor], false);
+    V_DrawPatch(x + CURSORXOFF, TMenuRoutines.currentMenu.y + CURSORYOFF + TMenuRoutines.itemOn * TMenuRoutines.currentMenu.itemheight, SCN_TMP,
+      cursorname[TMenuLocalRoutines.whichCursor], false);
 
   TMenuLocalRoutines.M_FinishUpdate(200, true);
 end;
@@ -5213,11 +5196,11 @@ end;
 //==============================================================================
 class procedure TMenuRoutines.M_Ticker;
 begin
-  dec(cursorAnimCounter);
-  if cursorAnimCounter <= 0 then
+  dec(TMenuLocalRoutines.cursorAnimCounter);
+  if TMenuLocalRoutines.cursorAnimCounter <= 0 then
   begin
-    whichCursor := (whichCursor + 1) mod 8;
-    cursorAnimCounter := 5;
+    TMenuLocalRoutines.whichCursor := (TMenuLocalRoutines.whichCursor + 1) mod 8;
+    TMenuLocalRoutines.cursorAnimCounter := 5;
   end;
 end;
 
@@ -5228,7 +5211,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdSetupNextMenu(menudef: Pmenu_t);
 begin
-  menuactive := true;
+  TMenuRoutines.menuactive := true;
   if (menudef = @LoadDef) or (menudef = @SaveDef) then
     M_ReadSaveStrings;
   TMenuRoutines.M_SetupNextMenu(menudef);
@@ -5428,25 +5411,25 @@ var
   i: integer;
   lump: integer;
 begin
-  currentMenu := @MainDef;
-  menuactive := false;
-  itemOn := currentMenu.lastOn;
-  whichCursor := 0;
-  m_screensize := screenblocks - 4;
-  messageToPrint := 0;
+  TMenuRoutines.currentMenu := @MainDef;
+  TMenuRoutines.menuactive := false;
+  TMenuRoutines.itemOn := TMenuRoutines.currentMenu.lastOn;
+  TMenuLocalRoutines.whichCursor := 0;
+  TMenuLocalRoutines.m_screensize := screenblocks - 4;
+  TMenuLocalRoutines.messageToPrint := 0;
   messageString := '';
-  messageLastMenuActive := menuactive;
-  quickSaveSlot := -1;
+  TMenuLocalRoutines.messageLastMenuActive := TMenuRoutines.menuactive;
+  TMenuLocalRoutines.quickSaveSlot := -1;
 
   C_AddCmd('keyboardmovemode', @TMenuLocalRoutines.M_CmdKeyboardMoveMode);
 
   // JVAL 20200122 - Extended help screens
-  extrahelpscreens := TDNumberList.Create;
+  TMenuLocalRoutines.extrahelpscreens := TDNumberList.Create;
   for i := 1 to 99 do
   begin
     lump := TWadRoutines.W_CheckNumForName('HELP' + IntToStrzFill(2, i));
     if lump >= 0 then
-      extrahelpscreens.Add(lump);
+      TMenuLocalRoutines.extrahelpscreens.Add(lump);
   end;
   extrahelpscreens_idx := 0;
   C_AddCmd('exit, quit', @TMenuLocalRoutines.M_CmdQuit);
@@ -5482,8 +5465,8 @@ end;
 //==============================================================================
 class procedure TMenuRoutines.M_ShutDownMenus;
 begin
-  threadmenushader.Free;
-  extrahelpscreens.Free;
+  TMenuLocalRoutines.threadmenushader.Free;
+  TMenuLocalRoutines.extrahelpscreens.Free;
 end;
 
 //==============================================================================
@@ -5496,7 +5479,7 @@ var
   i: integer;
   pmi: Pmenuitem_t;
 begin
-  threadmenushader := TDThread.Create(TMenuLocalRoutines.M_Thr_ShadeScreen);
+  TMenuLocalRoutines.threadmenushader := TDThread.Create(TMenuLocalRoutines.M_Thr_ShadeScreen);
 
 ////////////////////////////////////////////////////////////////////////////////
 //gammamsg
@@ -7587,12 +7570,12 @@ begin
   SaveDef.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
-  joywait := 0;
-  mousewait := 0;
-  mmousex := 0;
-  mmousey := 0;
-  mlastx := 0;
-  mlasty := 0;
+  TMenuLocalRoutines.joywait := 0;
+  TMenuLocalRoutines.mousewait := 0;
+  TMenuLocalRoutines.mmousex := 0;
+  TMenuLocalRoutines.mmousey := 0;
+  TMenuLocalRoutines.mlastx := 0;
+  TMenuLocalRoutines.mlasty := 0;
 
 end;
 

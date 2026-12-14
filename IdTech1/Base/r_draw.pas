@@ -843,7 +843,7 @@ end;
 class procedure TRendererDraw.R_DrawViewBorder;
 begin
   if scaledviewwidth < SCREENWIDTH then
-    if (TGameSession.GameState = GS_LEVEL) and (amstate <> am_only) then
+    if (TGameSession.GameState = GS_LEVEL) and (TAutomapRoutines.amstate <> am_only) then
       TVideoRoutines.V_CopyScreenTransparent(SCN_BG, SCN_FG);
 end;
 

@@ -164,11 +164,11 @@ begin
   // the text lines reach the glyph of the underscore even if the font is shorter (Heretic and
   // Hexen: the old code read the pointers that follow the array, the next fonts)
   if HU_FONTSIZE > LINE_GLYPHS then
-    ReadWidths(@hu_font, HU_FONTSIZE, FWidths)
+    ReadWidths(@THudRoutines.hu_font, HU_FONTSIZE, FWidths)
   else
-    ReadWidths(@hu_font, LINE_GLYPHS, FWidths);
+    ReadWidths(@THudRoutines.hu_font, LINE_GLYPHS, FWidths);
 {$IFDEF STRIFE}
-  ReadWidths(@yfont, HU_FONTSIZE, FYellowWidths);
+  ReadWidths(@THudRoutines.yfont, HU_FONTSIZE, FYellowWidths);
 {$ENDIF}
   for LIndex := 0 to 4 do
 {$IFDEF RADIX}
@@ -187,14 +187,14 @@ begin
   THudTextLayout.Line(ALine, FWidths, ScreenWidthOfLines, LINE_LAST_CHAR, ACursor, FLayout);
   LGlyphs := FLayout.Glyphs;
   for LIndex := 0 to FLayout.Count - 1 do
-    V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, hu_font[LGlyphs[LIndex].Index],
+    V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, THudRoutines.hu_font[LGlyphs[LIndex].Index],
 {$IFDEF OPENGL}false
 {$ELSE}true
 {$ENDIF});
   // draw the cursor if requested
   if FLayout.CursorFits then
     V_DrawPatch(FLayout.CursorX, FLayout.CursorY, SCN_FG,
-      Ppatch_tPArray(@hu_font)[Ord('_') - ALine.StartChar], true);
+      Ppatch_tPArray(@THudRoutines.hu_font)[Ord('_') - ALine.StartChar], true);
 end;
 
 procedure TEngineHudDrawer.EraseTextLine(const ALine: THudTextLine);
@@ -206,9 +206,9 @@ begin
   // Only erases when NOT in automap and the screen is reduced,
   // and the text must either need updating or refreshing
   // (because of a recent change back from the automap)
-  if (amstate <> am_only) and (TRendererDraw.viewwindowx <> 0) and (ALine.NeedsUpdate <> 0) then
+  if (TAutomapRoutines.amstate <> am_only) and (TRendererDraw.viewwindowx <> 0) and (ALine.NeedsUpdate <> 0) then
   begin
-    lh := hu_font[0].height + 1;
+    lh := THudRoutines.hu_font[0].height + 1;
     lh := lh * HUD_MAX_LINE_ROWS;
     y := V_PreserveY(ALine.Y);
     yoffset := y * SCREENWIDTH;
@@ -286,7 +286,7 @@ begin
     if LText[i] <> ' ' then
     begin
       c := Ord(toupper(LText[i])) - Ord(HU_FONTSTART);
-      V_DrawPatch(x, y, SCN_FG, hu_font[c], false);
+      V_DrawPatch(x, y, SCN_FG, THudRoutines.hu_font[c], false);
       x := x - 8;
     end
     else
@@ -296,7 +296,7 @@ begin
   FHeight := FHeight + 9;
 {$ENDIF}
 {$ELSE}
-  if amstate = am_only then
+  if TAutomapRoutines.amstate = am_only then
   begin
     x := 311;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
@@ -319,7 +319,7 @@ begin
     if LText[i] <> ' ' then
     begin
       c := Ord(toupper(LText[i])) - Ord(HU_FONTSTART);
-      V_DrawPatch(x, y, SCN_FG, hu_font[c], true);
+      V_DrawPatch(x, y, SCN_FG, THudRoutines.hu_font[c], true);
       x := x - 8;
     end
     else
@@ -339,7 +339,7 @@ begin
   if not drawcrosshair then
     exit;
 
-  if (amstate = am_only) or (amstate = am_overlay) then
+  if (TAutomapRoutines.amstate = am_only) or (TAutomapRoutines.amstate = am_overlay) then
     exit;
 
   plr := FEnvironment.Player;
@@ -447,7 +447,7 @@ begin
     else
       v_translation := oldtranslation;
 
-    V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, hu_font[LGlyphs[LIndex].Index], true);
+    V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, THudRoutines.hu_font[LGlyphs[LIndex].Index], true);
   end;
 
   Z_ChangeTag(newtranslation, PU_CACHE);
@@ -504,7 +504,7 @@ begin
   DrawMessages;
   if FView.ChatVisible then
     DrawTextLine(FView.ChatLine.Line, true); // draw the line w/ cursor
-  if amstate = am_only then
+  if TAutomapRoutines.amstate = am_only then
   begin
     FView.UpdateLevelTime(TTickState.LevelTime);
     DrawTextLine(FView.LevelTime, false);
@@ -546,7 +546,7 @@ begin
   THudTextLayout.Wrapped(AText, AX, AY, FYellowWidths, Ord(HU_FONTSTART), 12, 320 - 20, FLayout);
   LGlyphs := FLayout.Glyphs;
   for LIndex := 0 to FLayout.Count - 1 do
-    V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, AScreen, yfont[LGlyphs[LIndex].Index],
+    V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, AScreen, THudRoutines.yfont[LGlyphs[LIndex].Index],
       AScreen = SCN_FG);
 end;
 {$ENDIF}

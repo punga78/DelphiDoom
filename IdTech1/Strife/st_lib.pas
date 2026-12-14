@@ -174,8 +174,13 @@ uses
 // Hack display negative frags.
 //  Loads and store the stminus lump.
 //
-var
-  sttminus: Ppatch_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TStatusLibData = class sealed
+  public
+    class var
+      sttminus: Ppatch_t;
+  end;
 
 type
   /// <summary>
@@ -194,7 +199,7 @@ type
 //==============================================================================
 class procedure TStatusLibRoutines.STlib_init;
 begin
-  sttminus := TWadRoutines.W_CacheLumpName('STCFN045', PU_STATIC);
+  TStatusLibData.sttminus := TWadRoutines.W_CacheLumpName('STCFN045', PU_STATIC);
 end;
 
 //==============================================================================
@@ -270,7 +275,7 @@ begin
 
   // draw a minus sign if necessary
   if neg then
-    V_DrawPatch(x - 8, n.y, screen, sttminus, screen = SCN_FG);
+    V_DrawPatch(x - 8, n.y, screen, TStatusLibData.sttminus, screen = SCN_FG);
 end;
 
 //==============================================================================

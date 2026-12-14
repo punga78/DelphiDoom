@@ -131,7 +131,7 @@ begin
     if (LC < 0) or (LC >= HU_FONTSIZE) then
       result := result + 4
     else
-      result := result + hu_font[LC].width;
+      result := result + THudRoutines.hu_font[LC].width;
   end;
 end;
 
@@ -152,7 +152,7 @@ begin
     if (LC < 0) or (LC >= HU_FONTSIZE) then
       result := result + 3
     else
-      result := result + hu_font[LC].width;
+      result := result + THudRoutines.hu_font[LC].width;
   end;
 end;
 
@@ -167,7 +167,7 @@ var
   LIndex: integer;
   LHeight: integer;
 begin
-  LHeight := hu_font[0].height;
+  LHeight := THudRoutines.hu_font[0].height;
 
   result := LHeight;
   for LIndex := 1 to Length(AStr) do
@@ -232,10 +232,10 @@ begin
       continue;
     end;
 
-    LW := hu_font[LC].width;
+    LW := THudRoutines.hu_font[LC].width;
     if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(LCx, LCy, AScn, hu_font[LC], false);
+    V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
     LCx := LCx + LW;
   end;
 
@@ -299,10 +299,10 @@ begin
       continue;
     end;
 
-    LW := hu_font[LC].width;
+    LW := THudRoutines.hu_font[LC].width;
     if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(LCx, LCy, AScn, hu_font[LC], false);
+    V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
     LCx := LCx + LW;
   end;
 
@@ -391,10 +391,10 @@ begin
       continue;
     end;
 
-    LW := hu_font[LC].width;
+    LW := THudRoutines.hu_font[LC].width;
     if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(LCx, LCy, AScn, hu_font[LC], false);
+    V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
     LCx := LCx + LW;
   end;
   Z_ChangeTag(v_translation, PU_CACHE);

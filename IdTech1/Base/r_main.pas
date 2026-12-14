@@ -1666,7 +1666,7 @@ begin
 
   TImagingSaveThumbnailFormat.Fill(mn_screenshotbuffer,
     menu_thumbnails.Build(LSettings, Pointer(LBuf), LPalette));
-  mn_makescreenshot := false;
+  TScreenshotMenuState.mn_makescreenshot := false;
 end;
 
 //==============================================================================
@@ -2804,7 +2804,7 @@ begin
   if zbufferactive then
     TRendererZBuffer.R_StopZBuffer;
 {$ENDIF}
-  if mn_makescreenshot then
+  if TScreenshotMenuState.mn_makescreenshot then
     TRendererMainLocal.R_MakeMenuThumbnail;
 end;
 

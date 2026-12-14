@@ -54,7 +54,13 @@ type
 
 var
   mn_screenshotbuffer: menuscreenbuffer_t;
-  mn_makescreenshot: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TScreenshotMenuState = class sealed
+  public
+    class var
+      mn_makescreenshot: boolean;
+  end;
 
 implementation
 

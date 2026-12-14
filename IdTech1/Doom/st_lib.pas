@@ -252,8 +252,13 @@ uses
 // Hack display negative frags.
 //  Loads and store the stminus lump.
 //
-var
-  sttminus: Ppatch_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TStatusLibData = class sealed
+  public
+    class var
+      sttminus: Ppatch_t;
+  end;
 
 type
   /// <summary>
@@ -281,12 +286,12 @@ begin
   if TGameDefState.oldsharewareversion or TGameDefState.oldversion then
 {$IFDEF RADIX}
     // the minus of the small font of Radix (FNTAnnn stands for STCFNnnn)
-    sttminus := TWadRoutines.W_CacheLumpName('FNTA045', PU_STATIC)
+    TStatusLibData.sttminus := TWadRoutines.W_CacheLumpName('FNTA045', PU_STATIC)
 {$ELSE}
-    sttminus := TWadRoutines.W_CacheLumpName('STCFN046', PU_STATIC)
+    TStatusLibData.sttminus := TWadRoutines.W_CacheLumpName('STCFN046', PU_STATIC)
 {$ENDIF}
   else
-    sttminus := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
+    TStatusLibData.sttminus := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
 end;
 
 //==============================================================================
@@ -376,7 +381,7 @@ begin
 
   // draw a minus sign if necessary
   if neg then
-    TStatusLibRoutines.ST_DrawPatch(x - 8, n.y - ST_Y, sttminus);
+    TStatusLibRoutines.ST_DrawPatch(x - 8, n.y - ST_Y, TStatusLibData.sttminus);
 end;
 
 //==============================================================================
@@ -504,7 +509,7 @@ var
 begin
   if wide_stbar = 426 then
   begin
-    if st_drawoptions = stdo_small then
+    if TStatusBarRoutines.st_drawoptions = stdo_small then
     begin
       if x < 160 then
         x1 := x

@@ -114,15 +114,19 @@ uses
   doomstat,
   hu_stuff;
 
-var
-// Stage of animation:
-//  0 = text, 1 = art screen, 2 = character cast
-  finalestage: integer;
-  finalecount: integer;
-  using_FMI: boolean;
-
-  yval: integer = 0;
-  nextscroll: integer = 0;
+type
+  /// <summary>Global state of the unit (issue #266, wave 10)</summary>
+  TFinaleData = class sealed
+  public
+    class var
+      // Stage of animation:
+      //  0 = text, 1 = art screen, 2 = character cast
+      finalestage: integer;
+      finalecount: integer;
+      using_FMI: boolean;
+      yval: integer;
+      nextscroll: integer;
+  end;
 
 const
   TEXTSPEED = 3;
@@ -142,7 +146,7 @@ begin
   TGameSession.GameAction := ga_nothing;
   TGameSession.GameState := GS_FINALE;
   TGameSession.viewactive := false;
-  amstate := am_inactive;
+  TAutomapRoutines.amstate := am_inactive;
 
   if (TGameSession.GameMapInfo <> nil) and (TGameSession.GameMapInfo.intermusicnum > 0) then
     TSoundRoutines.S_ChangeMusic(TGameSession.GameMapInfo.intermusicnum, true)
@@ -182,7 +186,7 @@ begin
     finaletext := 'The End';  // this is to avoid a crash on a missing text in the last map.
   end;
 
-  using_FMI := false;
+  TFinaleData.using_FMI := false;
 
   if TGameSession.GameMapInfo <> nil then
   begin
@@ -197,13 +201,13 @@ begin
     if finaleflat = '' then
       finaleflat := bgflatE1; // use a single fallback for all maps.
 
-    using_FMI := true;
+    TFinaleData.using_FMI := true;
   end;
 
-  finalestage := 0;
-  finalecount := 0;
-  yval := 0;
-  nextscroll := 0;
+  TFinaleData.finalestage := 0;
+  TFinaleData.finalecount := 0;
+  TFinaleData.yval := 0;
+  TFinaleData.nextscroll := 0;
 end;
 
 //==============================================================================
@@ -219,36 +223,36 @@ begin
     exit;
   end;
 
-  if using_FMI then
+  if TFinaleData.using_FMI then
   begin
-    if finalestage = 0 then
+    if TFinaleData.finalestage = 0 then
     begin
-      finalecount := finalecount + 3 * TICRATE;
-      if finalecount > Length(finaletext) * TEXTSPEED + TEXTWAIT then
+      TFinaleData.finalecount := TFinaleData.finalecount + 3 * TICRATE;
+      if TFinaleData.finalecount > Length(finaletext) * TEXTSPEED + TEXTWAIT then
       begin
         if TGameSession.GameMapInfo.endpic = '' then
           TGameSession.GameAction := ga_worlddone  // next level
         else
         begin
-          finalestage := 1;
-          finalecount := 0;
+          TFinaleData.finalestage := 1;
+          TFinaleData.finalecount := 0;
         end;
       end;
       result := true;
       exit;
     end;
 
-    if finalestage = 1 then
-      if finalecount > TICRATE then
+    if TFinaleData.finalestage = 1 then
+      if TFinaleData.finalecount > TICRATE then
         TGameSession.GameAction := ga_worlddone; // next level
 
     result := true;
     exit;
   end;
 
-  if (finalestage = 1) and (TGameSession.GameEpisode = 2) then
+  if (TFinaleData.finalestage = 1) and (TGameSession.GameEpisode = 2) then
   begin // we're showing the water pic, make any key kick to demo mode
-    inc(finalestage);
+    inc(TFinaleData.finalestage);
     result := true;
   end
   else
@@ -278,11 +282,11 @@ class procedure TFinaleLocalRoutines.FMI_Ticker;
 begin
   if (TGameSession.GameMapInfo.endpic <> '') and (TGameSession.GameMapInfo.endpic <> '-') then
   begin
-    finalecount := 0;
-    finalestage := 1;
+    TFinaleData.finalecount := 0;
+    TFinaleData.finalestage := 1;
     wipegamestate := -1;  // force a wipe
     if TGameSession.GameMapInfo.endpic = '!' then
-      using_FMI := false;
+      TFinaleData.using_FMI := false;
   end
   else
     TGameSession.GameAction := ga_worlddone; // next level, e.g. MAP07
@@ -296,16 +300,16 @@ end;
 class procedure TFinaleRoutines.F_Ticker;
 begin
   // advance animation
-  inc(finalecount);
+  inc(TFinaleData.finalecount);
 
-  if (finalestage = 0) and (finalecount > Length(finaletext) * TEXTSPEED + TEXTWAIT) then
+  if (TFinaleData.finalestage = 0) and (TFinaleData.finalecount > Length(finaletext) * TEXTSPEED + TEXTWAIT) then
   begin
-    if using_FMI then
+    if TFinaleData.using_FMI then
       TFinaleLocalRoutines.FMI_Ticker
     else
     begin
-      finalecount := 0;
-      finalestage := 1;
+      TFinaleData.finalecount := 0;
+      TFinaleData.finalestage := 1;
       wipegamestate := -1;    // force a wipe
     end;
   end;
@@ -341,7 +345,7 @@ begin
   ch := finaletext;
   len := Length(ch);
 
-  count := (finalecount - 10) div TEXTSPEED;
+  count := (TFinaleData.finalecount - 10) div TEXTSPEED;
   if count < 0 then
     count := 0;
 
@@ -372,9 +376,9 @@ begin
       continue;
     end;
 
-    w := hu_font[c1].width;
+    w := THudRoutines.hu_font[c1].width;
     if cx + w < 320 then
-      V_DrawPatch(cx, cy, SCN_TMP, hu_font[c1], false);
+      V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
     cx := cx + w;
     dec(count);
   end;
@@ -392,26 +396,26 @@ class procedure TFinaleLocalRoutines.F_DemonScroll;
 var
   p1, p2: PByteArray;
 begin
-  if finalecount < nextscroll then
+  if TFinaleData.finalecount < TFinaleData.nextscroll then
     exit;
 
-  if finalecount < 70 then
+  if TFinaleData.finalecount < 70 then
   begin
     p1 := TWadRoutines.W_CacheLumpName('FINAL1', PU_STATIC);
     TDelphiRoutines.memcpy(screens[SCN_TMP], p1, 320 * 200);
     Z_ChangeTag(p1, PU_CACHE);
-    nextscroll := finalecount;
+    TFinaleData.nextscroll := TFinaleData.finalecount;
   end
-  else if yval < 64000 then
+  else if TFinaleData.yval < 64000 then
   begin
     p1 := TWadRoutines.W_CacheLumpName('FINAL1', PU_STATIC);
     p2 := TWadRoutines.W_CacheLumpName('FINAL2', PU_STATIC);
-    TDelphiRoutines.memcpy(screens[SCN_TMP], @p2[320 * 200 - yval], yval);
-    TDelphiRoutines.memcpy(@screens[SCN_TMP][yval], p1, 320 * 200 - yval);
+    TDelphiRoutines.memcpy(screens[SCN_TMP], @p2[320 * 200 - TFinaleData.yval], TFinaleData.yval);
+    TDelphiRoutines.memcpy(@screens[SCN_TMP][TFinaleData.yval], p1, 320 * 200 - TFinaleData.yval);
     Z_ChangeTag(p1, PU_CACHE);
     Z_ChangeTag(p2, PU_CACHE);
-    yval := yval + 320;
-    nextscroll := finalecount + 3;
+    TFinaleData.yval := TFinaleData.yval + 320;
+    TFinaleData.nextscroll := TFinaleData.finalecount + 3;
   end
   else  //else, we'll just sit here and wait, for now
   begin
@@ -474,12 +478,12 @@ class procedure TFinaleLocalRoutines.F_DrawUnderwater;
 var
   pal: PByteArray;
 begin
-  case finalestage of
+  case TFinaleData.finalestage of
     1:
       begin
-        menuactive := false;
+        TMenuRoutines.menuactive := false;
         TGameSession.Paused := false;
-        messageToPrint := 0;
+        TMenuRoutines.messageToPrint := 0;
         F_DrawUnderwaterPic;
       end;
     2:
@@ -500,16 +504,16 @@ end;
 //==============================================================================
 class procedure TFinaleRoutines.F_Drawer;
 begin
-  if using_FMI then
+  if TFinaleData.using_FMI then
   begin
-    if finalestage = 0 then
+    if TFinaleData.finalestage = 0 then
       TFinaleLocalRoutines.F_TextWrite
     else
       V_PageDrawer(string(TGameSession.GameMapInfo.endpic));
     exit;
   end;
 
-  if finalestage = 0 then
+  if TFinaleData.finalestage = 0 then
   begin
     TFinaleLocalRoutines.F_TextWrite;
     exit;
