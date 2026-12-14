@@ -946,7 +946,7 @@ begin
   begin
     // JVAL: Support for Chex Quest
     // Note: We allow the dropitems to custom defined actors
-    if customgame in [cg_chex, cg_chex2] then
+    if TGameStatState.customgame in [cg_chex, cg_chex2] then
       item := 0
     else
     begin

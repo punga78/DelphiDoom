@@ -231,7 +231,7 @@ begin
 {$IFDEF DOOM}
   SkyTextureHack;
 {$ENDIF}
-  if TGameSession.Precache or externalpakspresent then
+  if TGameSession.Precache or TGameStatState.externalpakspresent then
     TGlTextureRoutines.gld_Precache;
   PreprocessSectors(ACarver, ASectors);
   FWalls.BeginLevel(numsegs);

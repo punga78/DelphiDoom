@@ -1775,7 +1775,7 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
+    TGameStatState.modifiedgame := true; // homebrew levels
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -1799,8 +1799,8 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
-    externalpakspresent := true;
+    TGameStatState.modifiedgame := true; // homebrew levels
+    TGameStatState.externalpakspresent := true;
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -1824,8 +1824,8 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
-    externaldehspresent := true;
+    TGameStatState.modifiedgame := true; // homebrew levels
+    TGameStatState.externaldehspresent := true;
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -2056,13 +2056,13 @@ begin
   if TWadRoutines.W_CheckNumForName('e1m4') = -1 then
   begin
     gamemode := shareware;
-    customgame := cg_beta;
+    TGameStatState.customgame := cg_beta;
   end;
 
   case gamemode of
     extendedwad: TStartupConsoleRoutines.SUC_SetGameMode('Heretic: Extented Version');
     registered: TStartupConsoleRoutines.SUC_SetGameMode('Registered Heretic');
-    shareware: if customgame = cg_beta then TStartupConsoleRoutines.SUC_SetGameMode('HERETIC - WIDE AREA BETA') else TStartupConsoleRoutines.SUC_SetGameMode('Shareware Heretic');
+    shareware: if TGameStatState.customgame = cg_beta then TStartupConsoleRoutines.SUC_SetGameMode('HERETIC - WIDE AREA BETA') else TStartupConsoleRoutines.SUC_SetGameMode('Shareware Heretic');
   end;
 end;
 
@@ -2190,7 +2190,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(5);
 
-  modifiedgame := false;
+  TGameStatState.modifiedgame := false;
 
   TGameSession.NoMonsters := M_CheckParm('-nomonsters') > 0;
   TGameSession.RespawnParm := M_CheckParm('-respawn') > 0;
@@ -2395,8 +2395,8 @@ begin
        (uext = '.ZIP') or
        (uext = '.PAK') then
     begin
-      modifiedgame := true;
-      externalpakspresent := true;
+      TGameStatState.modifiedgame := true;
+      TGameStatState.externalpakspresent := true;
       TPakRoutines.PAK_AddFile(myargv[p]);
     end;
   end;
@@ -2547,7 +2547,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(58);
 
-  if customgame = cg_beta then
+  if TGameStatState.customgame = cg_beta then
     if not DEH_ParseLumpName('BETA.DEH') then
       I_Warning('DEH_ParseLumpName(): BETA.DEH lump not found.'#13#10);
 
@@ -2575,7 +2575,7 @@ begin
   // Check for -file in shareware
   // JVAL
   // Allow modified games if -devparm is specified, for debuging reasons
-  if modifiedgame and not devparm then
+  if TGameStatState.modifiedgame and not devparm then
   begin
     if gamemode = shareware then
       I_DevError(#13#10 + 'D_DoomMain(): You cannot use external files with the shareware version. Register!')

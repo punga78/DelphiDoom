@@ -298,7 +298,7 @@ begin
           6:
             begin
               finaleflat := bgflat06;
-              case gamemission of
+              case TGameStatState.gamemission of
                 pack_tnt: finaletext := T1TEXT;
                 pack_plutonia: finaletext := P1TEXT;
               else
@@ -308,7 +308,7 @@ begin
          11:
             begin
               finaleflat := bgflat11;
-              case gamemission of
+              case TGameStatState.gamemission of
                 pack_tnt: finaletext := T2TEXT;
                 pack_plutonia: finaletext := P2TEXT;
               else
@@ -318,7 +318,7 @@ begin
          20:
             begin
               finaleflat := bgflat20;
-              case gamemission of
+              case TGameStatState.gamemission of
                 pack_tnt: finaletext := T3TEXT;
                 pack_plutonia: finaletext := P3TEXT;
               else
@@ -328,7 +328,7 @@ begin
          30:
             begin
               finaleflat := bgflat30;
-              case gamemission of
+              case TGameStatState.gamemission of
                 pack_tnt: finaletext := T4TEXT;
                 pack_plutonia: finaletext := P4TEXT;
               else
@@ -338,7 +338,7 @@ begin
          15:
             begin
               finaleflat := bgflat15;
-              case gamemission of
+              case TGameStatState.gamemission of
                 pack_tnt: finaletext := T5TEXT;
                 pack_plutonia: finaletext := P5TEXT;
               else
@@ -348,7 +348,7 @@ begin
          31:
             begin
               finaleflat := bgflat31;
-              case gamemission of
+              case TGameStatState.gamemission of
                 pack_tnt: finaletext := T6TEXT;
                 pack_plutonia: finaletext := P6TEXT;
               else

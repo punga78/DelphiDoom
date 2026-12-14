@@ -1178,7 +1178,7 @@ begin
         exit;
 
       // JVAL: Chex Support
-      if customgame in [cg_chex, cg_chex2] then
+      if TGameStatState.customgame in [cg_chex, cg_chex2] then
       begin
         epsd := 1;
         if map > 5 then
@@ -1537,7 +1537,7 @@ begin
   else
     palette := 0;
 
-  if customgame in [cg_chex, cg_chex2] then
+  if TGameStatState.customgame in [cg_chex, cg_chex2] then
     if (palette >= STARTREDPALS) and (palette < STARTREDPALS + NUMREDPALS) then
       palette := RADIATIONPAL;
 

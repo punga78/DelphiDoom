@@ -928,7 +928,7 @@ begin
     if thing.flags4_ex and MF4_EX_DONTGIB = 0 then
     begin
       // JVAL: 20220113 - No gibs in Chex Quest
-      if not (customgame in [cg_chex, cg_chex2]) or (thing.info.crushstate > 0) then
+      if not (TGameStatState.customgame in [cg_chex, cg_chex2]) or (thing.info.crushstate > 0) then
       begin
         if thing.info.crushstate > 0 then
         begin

@@ -45,15 +45,19 @@ var
 // Game Mode - identify IWAD as shareware, retail etc.
   gamemode: GameMode_t = indetermined;
 
-// Language.
-  language: Language_t = english;
-
-// Set if homebrew PWAD stuff has been added.
-  modifiedgame: boolean = false;
-  externalpakspresent: boolean = false;
-  externaldehspresent: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 9)</summary>
+  TGameStatState = class sealed
+  public
+    class var
+      // Language.
+      language: Language_t;
+      // Set if homebrew PWAD stuff has been added.
+      modifiedgame: boolean;
+      externalpakspresent: boolean;
+      externaldehspresent: boolean;
+  end;
 
 implementation
 
 end.
-

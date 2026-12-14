@@ -1535,8 +1535,8 @@ begin
     // DOOM determines the sky texture to be used
     // depending on the current episode, and the game version.
     if (gamemode = commercial) or
-       (gamemission = pack_tnt) or
-       (gamemission = pack_plutonia) then
+       (TGameStatState.gamemission = pack_tnt) or
+       (TGameStatState.gamemission = pack_plutonia) then
     begin
       if TGameSession.GameMap < 12 then
         TRendererSky.skytexture := R_CheckTextureNumForName('SKY1')
@@ -2119,15 +2119,15 @@ begin
     AM_Stop;
   end;
 
-  if customgame in [cg_chex, cg_chex2] then
+  if TGameStatState.customgame in [cg_chex, cg_chex2] then
     LExitcustom := lecChex
-  else if customgame = cg_hacx then
+  else if TGameStatState.customgame = cg_hacx then
     LExitcustom := lecHacx
   else
     LExitcustom := lecNone;
   LRequest.Game := legDoom;
   LRequest.IsCommercial := gamemode = commercial;
-  LRequest.IsBfgSecondEdition := customgame = cg_bfg2;
+  LRequest.IsBfgSecondEdition := TGameStatState.customgame = cg_bfg2;
   LRequest.Custom := LExitcustom;
   LRequest.SecretExit := TGameSession.SecretExit;
   LRequest.Episode := TGameSession.GameEpisode;
@@ -2745,7 +2745,7 @@ begin
   else
     LEdition := ngeRegistered;
   end;
-  case customgame of
+  case TGameStatState.customgame of
     cg_chex, cg_chex2: LCustom := ngcChex;
     cg_hacx: LCustom := ngcHacx;
   else

@@ -2174,7 +2174,7 @@ begin
     AM_Stop;
   end;
 
-  if customgame = cg_beta then
+  if TGameStatState.customgame = cg_beta then
     LExitcustom := lecBeta
   else
     LExitcustom := lecNone;

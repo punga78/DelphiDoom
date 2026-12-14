@@ -68,7 +68,7 @@ end;
 
 function TEngineRendererSpriteSource.PatchedLump(ALump: Integer): Integer;
 begin
-  if modifiedgame then
+  if TGameStatState.modifiedgame then
     Result := TWadRoutines.W_GetNumForName(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(ALump)))
   else
     Result := ALump;

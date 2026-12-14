@@ -1935,7 +1935,7 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
+    TGameStatState.modifiedgame := true; // homebrew levels
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -1959,8 +1959,8 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
-    externalpakspresent := true;
+    TGameStatState.modifiedgame := true; // homebrew levels
+    TGameStatState.externalpakspresent := true;
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -1984,8 +1984,8 @@ begin
   begin
   // the parms after p are wadfile/lump names,
   // until end of parms or another - preceded parm
-    modifiedgame := true; // homebrew levels
-    externaldehspresent := true;
+    TGameStatState.modifiedgame := true; // homebrew levels
+    TGameStatState.externaldehspresent := true;
     inc(p);
     while (p < myargc) and (myargv[p][1] <> '-') do
     begin
@@ -2363,7 +2363,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(5);
 
-  modifiedgame := false;
+  TGameStatState.modifiedgame := false;
 
   TGameSession.NoMonsters := M_CheckParm('-nomonsters') > 0;
   TGameSession.RespawnParm := M_CheckParm('-respawn') > 0;
@@ -2554,8 +2554,8 @@ begin
        (uext = '.ZIP') or
        (uext = '.PAK') then
     begin
-      modifiedgame := true;
-      externalpakspresent := true;
+      TGameStatState.modifiedgame := true;
+      TGameStatState.externalpakspresent := true;
       TPakRoutines.PAK_AddFile(myargv[p]);
     end;
   end;
@@ -2734,7 +2734,7 @@ begin
   // Check for -file in shareware
   // JVAL
   // Allow modified games if -devparm is specified, for debuging reasons
-  if modifiedgame and not devparm then
+  if TGameStatState.modifiedgame and not devparm then
   begin
     err_shown := false;
     if gamemode = shareware then

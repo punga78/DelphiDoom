@@ -1943,7 +1943,7 @@ begin
   sp_secret := TWadRoutines.W_CacheLumpName('WISCRT2', PU_STATIC);
 
   // Yuck.
-  if language = french then
+  if TGameStatState.language = french then
   begin
     // "items"
     if TGameSession.NetGame and (TGameSession.DeathMatch = 0) then

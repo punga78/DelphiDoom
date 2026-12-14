@@ -1799,7 +1799,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawBindings3;
 begin
-  case customgame of
+  case TGameStatState.customgame of
     cg_hacx:
       begin
         KeyBindingsInfo[Ord(kb_weapon0)].text := 'Kick/Hoig Reznator';
@@ -2035,9 +2035,9 @@ begin
     exit;
   end;
 
-  if customgame = cg_hacx then
+  if TGameStatState.customgame = cg_hacx then
     result := TWadRoutines.W_CheckNumForName('M_SSHOTH')
-  else if customgame in [cg_chex, cg_chex2] then
+  else if TGameStatState.customgame in [cg_chex, cg_chex2] then
     result := TWadRoutines.W_CheckNumForName('M_SSHOTC')
   else
     result := TWadRoutines.W_CheckNumForName('M_SSHOT');
@@ -3335,7 +3335,7 @@ begin
   else
   begin
       // JVAL: Chex Support
-    if customgame in [cg_chex, cg_chex2] then
+    if TGameStatState.customgame in [cg_chex, cg_chex2] then
       TMenuRoutines.M_SetupNextMenu(@NewDef)
     else
       TMenuRoutines.M_SetupNextMenu(@EpiDef);
@@ -4260,7 +4260,7 @@ var
 begin
   sl := TDStringList.Create;
 
-  if gamemission = doom then
+  if TGameStatState.gamemission = doom then
   begin
     sl.Add(endmsg[0]);
     sl.Add(endmsg[1]);
@@ -4308,7 +4308,7 @@ class procedure TMenuLocalRoutines.M_QuitDOOM(choice: integer);
 begin
   // We pick index 0 which is language sensitive,
   //  or one at random, between 1 and maximum number.
-  if language <> english then
+  if TGameStatState.language <> english then
     sprintf(endstring, '%s'#13#10#13#10 + DOSY, [endmsg[0]])
   else
     sprintf(endstring,'%s'#13#10#13#10 + DOSY, [M_SelectEndMessage]);

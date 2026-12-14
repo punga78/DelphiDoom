@@ -128,9 +128,9 @@ begin
   if AFileName = '' then
   begin
 {$IFDEF DOOM}
-    if customgame in [cg_chex, cg_chex2] then
+    if TGameStatState.customgame in [cg_chex, cg_chex2] then
       LGame := 'CHEX'
-    else if customgame = cg_hacx then
+    else if TGameStatState.customgame = cg_hacx then
       LGame := 'HACX'
     else
 {$ENDIF}

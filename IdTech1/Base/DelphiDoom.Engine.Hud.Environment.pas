@@ -149,7 +149,7 @@ end;
 
 function TEngineHudEnvironment.IsFrench: Boolean;
 begin
-  Result := language = french;
+  Result := TGameStatState.language = french;
 end;
 
 function TEngineHudEnvironment.AreMessagesShown: Boolean;

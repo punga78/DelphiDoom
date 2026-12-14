@@ -799,7 +799,7 @@ begin
       retail: s := HU_TITLE;
     else
       begin
-        case gamemission of
+        case TGameStatState.gamemission of
           pack_tnt: s := THudLocalRoutines.HU_TITLET;
           pack_plutonia: s := THudLocalRoutines.HU_TITLEP;
         else
