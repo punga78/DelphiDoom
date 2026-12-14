@@ -20,7 +20,8 @@ type
   /// <summary>
   ///   Hides the battle while the side changes and waits for a key or a click (or half a second with
   ///   Options::skipNextTurnScreen). When it closes, a battle without aliens or without soldiers is over; otherwise
-  ///   the camera goes to the selected unit. Not ported: the autosave
+  ///   the camera goes to the selected unit; on the first turn and every Options::autosaveFrequency turns the
+  ///   battlescape is asked for the autosave
   /// </summary>
   TXcomNextTurnState = class(TXcomState)
   strict private

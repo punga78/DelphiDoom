@@ -77,6 +77,11 @@ type
     procedure ResearchCompleted(const ABase: TXcomBase; const AOutcome: TXcomResearchOutcome); override;
     procedure StorageExceeded(const ABase: TXcomBase); override;
     procedure MonthlyReport(APsiTraining: Boolean); override;
+    /// <summary>
+    ///   GeoscapeState::time1Day, the autosave of the days 10 and 20: the "Saving game" screen (the ironman game is
+    ///   saved in its own file). A host that cannot save has no autosave
+    /// </summary>
+    procedure AutosaveDue(AIronman: Boolean); override;
   end;
 
 implementation
@@ -95,7 +100,7 @@ uses
   DelphiDoom.XcomStrategy.MonthlyReport, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomMod.RuleResearch,
   DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomSave.RulesetDiaryRules, DelphiDoom.XcomMenu.ErrorMessageState,
   DelphiDoom.XcomMenu.OptionsTypes, DelphiDoom.XcomMod.RuleBaseFacility, DelphiDoom.XcomGeoscape.BaseDefenseState,
-  DelphiDoom.XcomGeoscape.BaseDestroyedState;
+  DelphiDoom.XcomGeoscape.BaseDestroyedState, DelphiDoom.XcomMenu.SaveGameState;
 
 { TXcomPopupGeoscapeEvents }
 
@@ -446,6 +451,19 @@ begin
   finally
     LReport.Free;
   end;
+end;
+
+procedure TXcomPopupGeoscapeEvents.AutosaveDue(AIronman: Boolean);
+var
+  LType: TXcomSaveType;
+begin
+  if not Attached or (FHost.SavedGameSaver = nil) then
+    Exit;
+  if AIronman then
+    LType := stIronman
+  else
+    LType := stAutoGeoscape;
+  Show(TXcomSaveGameState.Create(FHost, ooGeoscape, LType, FControl.Palette));
 end;
 
 procedure TXcomPopupGeoscapeEvents.StorageExceeded(const ABase: TXcomBase);
