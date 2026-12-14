@@ -500,3 +500,19 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - `heardSound` risponde sempre nessuno: niente avvisa le AI (`GetAlertEntity` non e' portato).
 - Test in `D3Game.ActorScript` (attesi ricavati a mano); **nessuna parita' col C++**.
 - **Misurato in `mars_city1`** (Win32, 60 fotogrammi): spariti i 9 avvisi di eventi non supportati, avvisi 32 -> 29, 2048 entita', nessun `runaway loop` ne' script fermato. Restano senza gestore `setTalkState`, `getTurnDelta`, `turnTo`, `facingIdeal`, `moveToEntity`, `moveStatus` (chi aspetta `facingIdeal` non va avanti). `canBecomeSolid` non viene raggiunto in 60 fotogrammi: provato solo dai test.
+
+**Ondata 46**: la rotazione di `idAI` e lo stato del dialogo.
+
+| C++ | Pascal |
+|---|---|
+| `idAI::Turn`, `FacingIdeal`, `TurnToward`, `Event_AnimTurn`, `Event_GetTurnDelta`, `current_yaw`, `ideal_yaw`, `turnRate` (`turn_rate`), `turnVel` | `TD3AITurn` (`AI.Turn`: solo numeri), usata da `TD3AI` (`Turning`, `Think`) |
+| `Event_TurnTo/TurnToPos/TurnToEntity/FacingIdeal/GetTurnDelta/GetCurrentYaw/GetTurnRate/SetTurnRate/AnimTurn/SetTalkState` | `TD3AIEvents` |
+| `talk_state` (chiavi `npc_name`, `talks`), `GetTalkState` | `TD3AI.GetTalkState`/`SetTalkState`, `TD3TalkState` |
+| `viewAxis` scritto dalla mente | `TD3Actor.SetViewYaw` |
+
+- L'AI visibile e viva gira dopo il suo script e prima della fisica (il posto di `AnimMove`); le nascoste e le cinematiche no. Il passo e' `D3_USERCMD_MSEC`.
+- Il solo tempo di `Turn` con un'animazione `anim_turn` segue la rotazione della radice (`GetDeltaRotation`) e pesa le due animazioni sincronizzate di gambe e busto.
+- **Solo stato**: `viewAxis` non arriva alla trasformazione visiva (`GetPhysicsToVisualTransform` non e' portato): il modello, la testa e i giunti restano orientati come allo spawn.
+- **Non portati**: `deltaViewAngles` (rotazione imposta dai mover), `FlyTurn`, `faceEnemy`/`faceEntity`, `Event_SetAngles`/`GetAngles` di `idAI`, `TalkTo`/`setTalkTarget`. Senza nemici `TurnToward( pos )` ha sempre la soglia di 0.1 unita'.
+- **`moveToEntity`/`moveStatus` non portati** (nessun `moveStatus` finto: cambierebbe il flusso degli script). Servono: `idPhysics_Monster` (la fisica delle AI e' quella statica), `AnimMove` (spostamento dall'animazione), lo stato `move` (comando, stato, destinazione; `MoveToEntity`, `ReachedPos`, `GetMovePos`, `StopMove` intero), `SetAAS` col caricamento del file `maps/<nome>.aas<dimensione>` e il percorso verso `TD3AasNavigator`/`Router` di `IdTech4\Aas`, e in un secondo tempo `CheckObstacleAvoidance`.
+- Test `D3Game.AITurn` e due in `D3Game.ActorScript` (progetto `Tests.D3Host`), attesi ricavati a mano; **nessuna parita' col C++**.

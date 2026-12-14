@@ -66,13 +66,18 @@ type
     procedure DovrebbeLeggereEScrivereLeChiaviConGliEventiDellEntita;
     [Test]
     procedure DovrebbeRispondereAgliEventiDellaAI;
+    [Test]
+    procedure DovrebbeRuotareFinoAllImbardataIdealeConGliEventiDellaAI;
+    [Test]
+    procedure DovrebbeImpostareLoStatoDelDialogo;
   end;
 
 implementation
 
 uses
   System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.DoomScript.Types,
-  DelphiDoom.D3Game.Entity, DelphiDoom.Collision.Types, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types, DelphiDoom.Tests.Shared.Files,
+  DelphiDoom.Tests.D3Game.MapRig,
   DelphiDoom.Tests.D3Game.SyntheticData;
 
 const
@@ -185,6 +190,35 @@ const
     '  allowMovement( 0 );'#10 +
     '  setBoneMod( 0 );'#10 +
     '  while( 1 ) { waitFrame(); }'#10 +
+    '}'#10 +
+    'scriptEvent void turnTo( float yaw );'#10 +
+    'scriptEvent void turnToPos( vector pos );'#10 +
+    'scriptEvent void turnToEntity( entity ent );'#10 +
+    'scriptEvent float facingIdeal();'#10 +
+    'scriptEvent float getTurnDelta();'#10 +
+    'scriptEvent float getCurrentYaw();'#10 +
+    'scriptEvent float getTurnRate();'#10 +
+    'scriptEvent void setTurnRate( float rate );'#10 +
+    'scriptEvent void animTurn( float angles );'#10 +
+    'scriptEvent void setTalkState( float state );'#10 +
+    'object turner { void init(); };'#10 +
+    'void turner::init() {'#10 +
+    '  setTalkState( 3 );'#10 +
+    '  animTurn( 0 );'#10 +
+    '  turnTo( 90 );'#10 +
+    '  if ( !facingIdeal() && getTurnDelta() == 90 ) { sys.println( "turning ok" ); }'#10 +
+    '  while( !facingIdeal() ) { waitFrame(); }'#10 +
+    '  if ( getCurrentYaw() == 90 && getTurnDelta() == 0 ) { sys.println( "faced ok" ); }'#10 +
+    '  turnToPos( ''100 1500 0'' );'#10 +
+    '  if ( getTurnDelta() == -90 ) { sys.println( "position ok" ); }'#10 +
+    '  while( !facingIdeal() ) { waitFrame(); }'#10 +
+    '  turnToEntity( getEntityKey( "friend" ) );'#10 +
+    '  if ( getTurnDelta() < -89 && getTurnDelta() > -91 ) { sys.println( "entity yaw ok" ); }'#10 +
+    '  while( !facingIdeal() ) { waitFrame(); }'#10 +
+    '  setTurnRate( 0 );'#10 +
+    '  turnTo( 10 );'#10 +
+    '  if ( facingIdeal() && getTurnDelta() == 0 && getTurnRate() == 0 ) { sys.println( "still ok" ); }'#10 +
+    '  while( 1 ) { waitFrame(); }'#10 +
     '}'#10;
   SDefinitions =
     'model test_cube {'#10 +
@@ -199,7 +233,9 @@ const
     '"hide" "1"'#10'"scriptobject" "shy"'#10'}'#10 +
     '// entity 9'#10'{'#10'"classname" "ai_thing"'#10'"name" "keeper1"'#10'"origin" "0 900 40"'#10 +
     '"target" "corner1"'#10'"scriptobject" "keeper"'#10'}'#10 +
-    '// entity 10'#10'{'#10'"classname" "corner"'#10'"name" "corner1"'#10'"origin" "0 1200 40"'#10'}'#10;
+    '// entity 10'#10'{'#10'"classname" "corner"'#10'"name" "corner1"'#10'"origin" "0 1200 40"'#10'}'#10 +
+    '// entity 11'#10'{'#10'"classname" "ai_thing"'#10'"name" "turner1"'#10'"origin" "0 1500 40"'#10 +
+    '"npc_name" ""'#10'"talks" "1"'#10'"friend" "walker1"'#10'"scriptobject" "turner"'#10'}'#10;
   // at 16 ms a frame: far more than the 83 ms of the three frames of the cube
   ANIM_FRAMES = 30;
 
@@ -421,6 +457,35 @@ begin
   Assert.IsFalse(AI('keeper1').AllowMovement);
   Assert.IsFalse(AI('keeper1').AllowJointMod);
   Assert.AreEqual(1, Printed('is not supported'), 'solo getEnemy: ' + FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeRuotareFinoAllImbardataIdealeConGliEventiDellaAI;
+begin
+  Frames(200);
+  Assert.AreEqual(1, Printed('turning ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('faced ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('position ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('entity yaw ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('still ok'), FLog.Entries.Text);
+  Assert.AreEqual(Single(-90), AI('turner1').Turning.CurrentYaw, Single(0.001));
+  // the view axis follows the yaw: facing -90 degrees it looks along -Y
+  Assert.AreEqual(Single(-1), AI('turner1').ViewAxis.Rows[0].Y, Single(0.001));
+  Assert.IsFalse(AI('turner1').ScriptFailed, FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeImpostareLoStatoDelDialogo;
+begin
+  Assert.IsTrue(AI('ai1').GetTalkState = TD3TalkState.Never, 'senza npc_name');
+  Assert.IsTrue(AI('turner1').GetTalkState = TD3TalkState.Ok, 'npc_name vuoto e talks');
+  Frames(3);
+  Assert.IsTrue(AI('turner1').GetTalkState = TD3TalkState.Busy, FLog.Entries.Text);
+  Assert.WillRaise(
+    procedure
+    begin
+      AI('turner1').SetTalkState(4);
+    end, ED3GameException);
+  AI('turner1').Hide;
+  Assert.IsTrue(AI('turner1').GetTalkState = TD3TalkState.Never, 'nascosta');
 end;
 
 end.
