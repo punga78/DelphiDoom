@@ -7,6 +7,7 @@
 {  the license of this unit                                                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBasescape.ManufactureState;
 
 interface
@@ -19,7 +20,8 @@ uses
 type
   /// <summary>
   ///   "Current production": item, engineers, units produced, cost per unit and the time left of each production of
-  ///   the base, with the engineers and the workshop space that are free and the funds
+  ///   the base, with the engineers and the workshop space that are free and the funds. The orders of the queue
+  ///   (issue 213) follow the productions, marked as waiting; a right click takes one out
   /// </summary>
   TXcomManufactureState = class(TXcomState)
   strict private
@@ -43,11 +45,17 @@ type
     procedure NewProductionClick(AAction: TXcomAction);
     procedure ManufactureClick(AAction: TXcomAction);
     procedure FillProductionList;
+    procedure FillQueueRows;
+    procedure QueueRightClick(AAction: TXcomAction);
   public
+    /// <summary>The screen of the current production of a base</summary>
     /// <param name="ABase">The base (not owned)</param>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase);
+    /// <summary>Frees the screen</summary>
     destructor Destroy; override;
+    /// <summary>Fills the list again when the screen comes back</summary>
     procedure Init; override;
+    /// <summary>The list of the productions</summary>
     property List: TXcomTextList read FLstManufacture;
   end;
 
@@ -56,10 +64,12 @@ implementation
 uses
   DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.Production, DelphiDoom.XcomGeoscape.Strategy,
   DelphiDoom.XcomGeoscape.Funding, DelphiDoom.XcomBasescape.NewManufactureListState,
-  DelphiDoom.XcomBasescape.ManufactureInfoState;
+  DelphiDoom.XcomBasescape.ManufactureInfoState, DelphiDoom.XcomSave.ProductionOrder;
 
 const
   INFINITY_SIGN = #$221E;
+  SWaiting = 'QUEUED';
+  SNoEngineers = '-';
 
 { TXcomManufactureState }
 
@@ -124,6 +134,7 @@ begin
   FLstManufacture.SetMargin(2);
   FLstManufacture.SetWordWrap(True);
   FLstManufacture.OnMouseClick(ManufactureClick);
+  FLstManufacture.OnMouseClick(QueueRightClick, XCOM_BUTTON_RIGHT);
   FillProductionList;
 end;
 
@@ -153,6 +164,36 @@ procedure TXcomManufactureState.ManufactureClick(AAction: TXcomAction);
 begin
   if (FLstManufacture.GetSelectedRow >= 0) and (FLstManufacture.GetSelectedRow < FBase.Productions.Count) then
     Host.PushState(TXcomManufactureInfoState.Create(Host, FBase, FBase.Productions[FLstManufacture.GetSelectedRow]));
+end;
+
+procedure TXcomManufactureState.FillQueueRows;
+var
+  LOrder: TXcomProductionOrder;
+  LUnits: string;
+begin
+  for LOrder in FBase.ProductionQueue do
+  begin
+    if LOrder.InfiniteAmount then
+      LUnits := '0/' + INFINITY_SIGN
+    else
+      LUnits := '0/' + IntToStr(LOrder.Amount);
+    if LOrder.SellItems then
+      LUnits := LUnits + ' $';
+    FLstManufacture.AddRow([Tr(LOrder.Rules.Name).Text, SNoEngineers, LUnits,
+      TXcomFunding.Format(LOrder.Rules.ManufactureCost), SWaiting]);
+  end;
+end;
+
+procedure TXcomManufactureState.QueueRightClick(AAction: TXcomAction);
+var
+  LIndex: Integer;
+begin
+  LIndex := FLstManufacture.GetSelectedRow - FBase.Productions.Count;
+  if (LIndex >= 0) and (LIndex < FBase.ProductionQueue.Count) then
+  begin
+    FBase.ProductionQueue.Delete(LIndex);
+    FillProductionList;
+  end;
 end;
 
 procedure TXcomManufactureState.FillProductionList;
@@ -194,6 +235,7 @@ begin
   FTxtAllocated.SetText(Tr('STR_ENGINEERS_ALLOCATED').Arg(LAllocated));
   FTxtSpace.SetText(Tr('STR_WORKSHOP_SPACE_AVAILABLE').Arg(FCapacity.FreeWorkshops(FBase)));
   FTxtFunds.SetText(Tr('STR_CURRENT_FUNDS').Arg(TXcomFunding.Format(TXcomStrategy.SavedGame(Host).Funds)));
+  FillQueueRows;
 end;
 
 end.

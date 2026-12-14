@@ -77,7 +77,8 @@ uses
   DelphiDoom.XcomSave.RulesetDiaryRules in '..\Games\XcomSave\DelphiDoom.XcomSave.RulesetDiaryRules.pas',
   DelphiDoom.Tests.XcomSave.FakeDiaryRules in 'Source\DelphiDoom.Tests.XcomSave.FakeDiaryRules.pas',
   DelphiDoom.Tests.XcomSave.DiaryScenario in 'Source\DelphiDoom.Tests.XcomSave.DiaryScenario.pas',
-  DelphiDoom.Tests.XcomSave.Diary in 'Source\DelphiDoom.Tests.XcomSave.Diary.pas';
+  DelphiDoom.Tests.XcomSave.Diary in 'Source\DelphiDoom.Tests.XcomSave.Diary.pas',
+  DelphiDoom.Tests.XcomSave.Comforts in 'Source\DelphiDoom.Tests.XcomSave.Comforts.pas';
 
 var
   Runner: ITestRunner;

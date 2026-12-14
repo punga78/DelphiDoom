@@ -7,6 +7,7 @@
 {  unit                                                                        }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomSave.SavedGame;
 
 interface
@@ -21,7 +22,7 @@ uses
   DelphiDoom.XcomSave.Base, DelphiDoom.XcomSave.Ufo, DelphiDoom.XcomSave.Waypoint,
   DelphiDoom.XcomSave.MissionSite, DelphiDoom.XcomSave.AlienBase, DelphiDoom.XcomSave.AlienMission,
   DelphiDoom.XcomSave.AlienStrategy, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomSave.MissionStatistics,
-  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.Types;
+  DelphiDoom.XcomSave.Rules.Intf, DelphiDoom.XcomSave.Types, DelphiDoom.XcomSave.CraftLoadouts;
 
 type
   /// <summary>
@@ -42,6 +43,7 @@ type
   ///   queries (research available, promotions...) are not ported; the "battleGame" document is kept as it is read
   ///   (BattleGame) and Libs.XcomBattle turns it into a battle
   /// </summary>
+  // stile-ok: S05 the brief header is a parameter of Save only, its consumers already use it from here
   TXcomSavedGame = class
   strict private
     FName: string;
@@ -78,13 +80,16 @@ type
     FPoppedResearch: TList<TXcomRuleResearch>;
     FIds: TXcomStringMap<Integer>;
     FLastSelectedArmor: string;
+    FCraftLoadouts: TXcomCraftLoadouts;
     class function ReadInt64s(const ANode: IYamlNode; const AKey: string; const ADefault: TArray<Int64>)
       : TArray<Int64>; static;
     class function Int64Sequence(const AValues: TArray<Int64>): IYamlNode; static;
     class procedure DropFirst(var AValues: TArray<Int64>); overload; static;
     class procedure DropFirst(var AValues: TArray<Integer>); overload; static;
   public
+    /// <summary>A new game with nothing in it</summary>
     constructor Create;
+    /// <summary>Frees what the game owns</summary>
     destructor Destroy; override;
     /// <summary>
     ///   load: AFile is the two documents of a .sav (the brief header and the data). The rules are the
@@ -100,30 +105,53 @@ type
     /// </summary>
     function Save(const AInfo: TXcomSaveBriefInfo; const ASettings: IXcomSaveSettings;
       const ARandom: IXcomRandom): TYamlText;
+    /// <summary>The name of the save</summary>
     property Name: string read FName write FName;
+    /// <summary>The difficulty level, 0 to 4</summary>
     property Difficulty: Integer read FDifficulty write FDifficulty;
+    /// <summary>How the game ended, 0 while it goes on</summary>
     property EndingKind: Integer read FEnd write FEnd;
+    /// <summary>True for an ironman game</summary>
     property Ironman: Boolean read FIronman write FIronman;
+    /// <summary>The longitude the globe looks at</summary>
     property GlobeLongitude: Double read FGlobeLon write FGlobeLon;
+    /// <summary>The latitude the globe looks at</summary>
     property GlobeLatitude: Double read FGlobeLat write FGlobeLat;
+    /// <summary>The zoom of the globe</summary>
     property GlobeZoom: Integer read FGlobeZoom write FGlobeZoom;
+    /// <summary>True after the warning about the funding</summary>
     property Warned: Boolean read FWarned write FWarned;
+    /// <summary>The months of the game, -1 in a new battle</summary>
     property MonthsPassed: Integer read FMonthsPassed write FMonthsPassed;
     /// <summary>getGraphRegionToggles: one '0' or '1' per region and the total (the buttons of GraphsState)</summary>
     property GraphRegionToggles: string read FGraphRegionToggles write FGraphRegionToggles;
+    /// <summary>The buttons of the country graphs</summary>
     property GraphCountryToggles: string read FGraphCountryToggles write FGraphCountryToggles;
+    /// <summary>The buttons of the finance graphs</summary>
     property GraphFinanceToggles: string read FGraphFinanceToggles write FGraphFinanceToggles;
+    /// <summary>The date and time of the game</summary>
     property Time: TXcomGameTime read FTime;
+    /// <summary>The countries</summary>
     property Countries: TObjectList<TXcomCountry> read FCountries;
+    /// <summary>The regions</summary>
     property Regions: TObjectList<TXcomRegion> read FRegions;
+    /// <summary>The bases of the player</summary>
     property Bases: TObjectList<TXcomBase> read FBases;
+    /// <summary>The UFOs</summary>
     property Ufos: TObjectList<TXcomUfo> read FUfos;
+    /// <summary>The waypoints of the crafts</summary>
     property Waypoints: TObjectList<TXcomWaypoint> read FWaypoints;
+    /// <summary>The mission sites</summary>
     property MissionSites: TObjectList<TXcomMissionSite> read FMissionSites;
+    /// <summary>The alien bases</summary>
     property AlienBases: TObjectList<TXcomAlienBase> read FAlienBases;
+    /// <summary>The alien missions that go on</summary>
     property ActiveMissions: TObjectList<TXcomAlienMission> read FActiveMissions;
+    /// <summary>What the aliens choose their missions with</summary>
     property AlienStrategy: TXcomAlienStrategy read FAlienStrategy;
+    /// <summary>The soldiers that died</summary>
     property DeadSoldiers: TObjectList<TXcomSoldier> read FDeadSoldiers;
+    /// <summary>The statistics of the battles</summary>
     property MissionStatistics: TObjectList<TXcomMissionStatistics> read FMissionStatistics;
     /// <summary>
     ///   The "battleGame" document of a saved game in a battle (SavedBattleGame::save), kept as read and written
@@ -131,15 +159,26 @@ type
     ///   depend on it)
     /// </summary>
     property BattleGame: IYamlNode read FBattleGame write FBattleGame;
+    /// <summary>The topics that are researched (not owned)</summary>
     property Discovered: TList<TXcomRuleResearch> read FDiscovered;
+    /// <summary>The topics already announced (not owned)</summary>
     property PoppedResearch: TList<TXcomRuleResearch> read FPoppedResearch;
+    /// <summary>The next number of each kind of object</summary>
     property Ids: TXcomStringMap<Integer> read FIds;
+    /// <summary>The armor chosen last</summary>
     property LastSelectedArmor: string read FLastSelectedArmor write FLastSelectedArmor;
+    /// <summary>The funds of each month</summary>
     property FundsList: TArray<Int64> read FFunds;
+    /// <summary>The incomes of each month</summary>
     property IncomesList: TArray<Int64> read FIncomes;
+    /// <summary>The expenditures of each month</summary>
     property ExpendituresList: TArray<Int64> read FExpenditures;
+    /// <summary>The maintenance of each month</summary>
     property MaintenanceList: TArray<Int64> read FMaintenance;
+    /// <summary>The research score of each month</summary>
     property ResearchScores: TArray<Integer> read FResearchScores;
+    /// <summary>The saved equipments of the crafts (a key that OpenXcom ignores, written only when used)</summary>
+    property CraftLoadouts: TXcomCraftLoadouts read FCraftLoadouts;
     /// <summary>getFunds: the funds of the current month</summary>
     function Funds: Int64;
     /// <summary>setFunds: the difference counts as income or expenditure of the month</summary>
@@ -153,10 +192,13 @@ type
     ///   facilities, not ported) is given by the caller
     /// </summary>
     procedure MonthlyFunding(ABaseMaintenance: Integer);
+    /// <summary>addMonth: one more month has passed</summary>
     procedure AddMonth;
     /// <summary>addPoppedResearch / wasResearchPopped / removePoppedResearch</summary>
     procedure AddPoppedResearch(const AResearch: TXcomRuleResearch);
+    /// <summary>wasResearchPopped</summary>
     function WasResearchPopped(const AResearch: TXcomRuleResearch): Boolean;
+    /// <summary>removePoppedResearch</summary>
     procedure RemovePoppedResearch(const AResearch: TXcomRuleResearch);
     /// <summary>addResearchScore: the points of a finished topic go to the score of the current month</summary>
     procedure AddResearchScore(AScore: Integer);
@@ -281,6 +323,7 @@ begin
   SetLength(FIncomes, 1);
   SetLength(FExpenditures, 1);
   FLastSelectedArmor := 'STR_NONE_UC';
+  FCraftLoadouts := TXcomCraftLoadouts.Create;
 end;
 
 destructor TXcomSavedGame.Destroy;
@@ -301,6 +344,7 @@ begin
   FDiscovered.Free;
   FPoppedResearch.Free;
   FIds.Free;
+  FCraftLoadouts.Free;
   inherited Destroy;
 end;
 
@@ -538,6 +582,7 @@ begin
   end;
   if TXcomNodeReader.Field(LDoc, 'battleGame').IsDefined then
     FBattleGame := TXcomNodeReader.Field(LDoc, 'battleGame');
+  FCraftLoadouts.Load(LDoc);
 end;
 
 function TXcomSavedGame.Save(const AInfo: TXcomSaveBriefInfo; const ASettings: IXcomSaveSettings;
@@ -635,6 +680,7 @@ begin
       TXcomNodeWriter.PushBack(LNode, 'missionStatistics', LStatistics.Save);
   if Assigned(FBattleGame) then
     TXcomNodeWriter.SetNode(LNode, 'battleGame', FBattleGame);
+  FCraftLoadouts.Save(LNode);
   LEmitter := TYamlFactory.CreateEmitter;
   LEmitter.WriteNode(LBrief);
   LEmitter.Manip(ymBeginDoc);

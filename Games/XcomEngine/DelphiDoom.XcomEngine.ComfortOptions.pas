@@ -2,11 +2,12 @@
 {                                                                              }
 {  DelphiDoom: xcom engine library - the settings of the comforts that         }
 {  OpenXcom does not have (older autosaves, undo of the last move, the keys),  }
-{  issues 210 and 215                                                          }
+{  issues 210, 213 and 215                                                     }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 3 or later           }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomEngine.ComfortOptions;
 
 interface
@@ -28,10 +29,16 @@ type
       CROSSHAIR_ACCURACY_ID = 'crosshairAccuracy';
       NEXT_UNMOVED_KEY_ID = 'keyBattleNextUnmoved';
       UNDO_MOVE_KEY_ID = 'keyBattleUndoMove';
+      QUEUE_PRODUCTION_KEY_ID = 'keyBasescapeQueueProduction';
+      TRANSFER_FILTER_KEY_ID = 'keyBasescapeTransferFilter';
       /// <summary>"n": no action of the battlescape uses it</summary>
       DEFAULT_NEXT_UNMOVED_KEY = 110;
       /// <summary>"u": no action of the battlescape uses it</summary>
       DEFAULT_UNDO_MOVE_KEY = 117;
+      /// <summary>"q": the screen of a new production has no other letter key</summary>
+      DEFAULT_QUEUE_PRODUCTION_KEY = 113;
+      /// <summary>"f": the screen of the transfers has no other letter key</summary>
+      DEFAULT_TRANSFER_FILTER_KEY = 102;
     /// <summary>True when the older copies of the automatic saves are kept</summary>
     class function RotateSaves(AOptions: TXcomOptions): Boolean; static;
     /// <summary>True when the last move can be taken back</summary>
@@ -42,6 +49,10 @@ type
     class function NextUnmovedKey(AOptions: TXcomOptions): Integer; static;
     /// <summary>The key of the undo of the last move</summary>
     class function UndoMoveKey(AOptions: TXcomOptions): Integer; static;
+    /// <summary>The key that puts a production in the queue of the base</summary>
+    class function QueueProductionKey(AOptions: TXcomOptions): Integer; static;
+    /// <summary>The key that changes the filter of the transfers</summary>
+    class function TransferFilterKey(AOptions: TXcomOptions): Integer; static;
     /// <summary>Writes one of the yes/no settings</summary>
     class procedure SetFlag(AOptions: TXcomOptions; const AId: string; AValue: Boolean); static;
   strict private
@@ -100,6 +111,16 @@ end;
 class function TXcomComfortOptions.UndoMoveKey(AOptions: TXcomOptions): Integer;
 begin
   Result := Key(AOptions, UNDO_MOVE_KEY_ID, DEFAULT_UNDO_MOVE_KEY);
+end;
+
+class function TXcomComfortOptions.QueueProductionKey(AOptions: TXcomOptions): Integer;
+begin
+  Result := Key(AOptions, QUEUE_PRODUCTION_KEY_ID, DEFAULT_QUEUE_PRODUCTION_KEY);
+end;
+
+class function TXcomComfortOptions.TransferFilterKey(AOptions: TXcomOptions): Integer;
+begin
+  Result := Key(AOptions, TRANSFER_FILTER_KEY_ID, DEFAULT_TRANSFER_FILTER_KEY);
 end;
 
 class procedure TXcomComfortOptions.SetFlag(AOptions: TXcomOptions; const AId: string; AValue: Boolean);

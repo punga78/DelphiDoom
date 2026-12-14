@@ -6,6 +6,7 @@
 {  Games\XcomFormats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomSave.Base;
 
 interface
@@ -17,7 +18,8 @@ uses
   DelphiDoom.XcomSave.Target, DelphiDoom.XcomSave.RulesetRules, DelphiDoom.XcomSave.BaseFacility,
   DelphiDoom.XcomSave.Craft, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomSave.ItemContainer,
   DelphiDoom.XcomSave.Transfer, DelphiDoom.XcomSave.ResearchProject, DelphiDoom.XcomSave.Production,
-  DelphiDoom.XcomSave.TargetLookup.Intf, DelphiDoom.XcomSave.Settings.Intf, DelphiDoom.XcomSave.Rules.Intf;
+  DelphiDoom.XcomSave.TargetLookup.Intf, DelphiDoom.XcomSave.Settings.Intf, DelphiDoom.XcomSave.Rules.Intf,
+  DelphiDoom.XcomSave.ProductionOrder;
 
 type
   /// <summary>
@@ -39,8 +41,15 @@ type
     FResearch: TObjectList<TXcomResearchProject>;
     FProductions: TObjectList<TXcomProduction>;
     FRetaliationTarget: Boolean;
+    FProductionQueue: TObjectList<TXcomProductionOrder>;
+    procedure LoadProductionQueue(const ANode: IYamlNode; const ARuleset: TXcomRuleset);
   public
+    const
+      /// <summary>The key of the queue in the node of the base; OpenXcom ignores it</summary>
+      PRODUCTION_QUEUE_NAME = 'delphiDoomProductionQueue';
+    /// <summary>An empty base</summary>
     constructor Create;
+    /// <summary>Frees what the base owns</summary>
     destructor Destroy; override;
     /// <summary>
     ///   load: facilities, crafts, soldiers, items, transfers, research and production of types the ruleset does
@@ -51,20 +60,35 @@ type
     procedure Load(const ANode: IYamlNode; const ARuleset: TXcomRuleset; const ARules: TXcomRulesetRules;
       const ATargets: IXcomTargetLookup; const ASettings: IXcomSaveSettings; ANewGame, ACustomInitialBase,
       ANewBattleGame: Boolean); reintroduce;
+    /// <summary>save: the node of the base, with the queue of productions only when it has orders</summary>
     function Save(const ASettings: IXcomSaveSettings): IYamlNode; reintroduce;
+    /// <summary>STR_BASE</summary>
     function TargetType: string; override;
     /// <summary>getMarker: a base that is at 0, 0 (not placed yet) is hidden</summary>
     function Marker: Integer; override;
+    /// <summary>The facilities</summary>
     property Facilities: TObjectList<TXcomBaseFacility> read FFacilities;
+    /// <summary>The soldiers that are here</summary>
     property Soldiers: TObjectList<TXcomSoldier> read FSoldiers;
+    /// <summary>The crafts of the base</summary>
     property Crafts: TObjectList<TXcomCraft> read FCrafts;
+    /// <summary>What is on the way to the base</summary>
     property Transfers: TObjectList<TXcomTransfer> read FTransfers;
+    /// <summary>The stores</summary>
     property StorageItems: TXcomItemContainer read FItems;
+    /// <summary>The scientists with no project</summary>
     property Scientists: Integer read FScientists write FScientists;
+    /// <summary>The engineers with no production</summary>
     property Engineers: Integer read FEngineers write FEngineers;
+    /// <summary>The research projects</summary>
     property Research: TObjectList<TXcomResearchProject> read FResearch;
+    /// <summary>The productions that go on</summary>
     property Productions: TObjectList<TXcomProduction> read FProductions;
+    /// <summary>The productions that wait for room in the workshop, the first is the next to start</summary>
+    property ProductionQueue: TObjectList<TXcomProductionOrder> read FProductionQueue;
+    /// <summary>True while a battle of the base goes on</summary>
     property InBattlescape: Boolean read FInBattlescape write FInBattlescape;
+    /// <summary>True when the aliens look for this base</summary>
     property RetaliationTarget: Boolean read FRetaliationTarget write FRetaliationTarget;
     /// <summary>getAvailableSoldiers: soldiers with no craft, or (combat readiness) in a craft that is not out or healthy with none</summary>
     function AvailableSoldiers(ACheckCombatReadiness: Boolean = False): Integer;
@@ -74,6 +98,7 @@ type
     function AssignedEngineers: Integer;
     /// <summary>addResearch / addProduction: the base owns the project from now on</summary>
     procedure AddResearch(const AProject: TXcomResearchProject);
+    /// <summary>addProduction: the base owns the production from now on</summary>
     procedure AddProduction(const AProduction: TXcomProduction);
     /// <summary>
     ///   removeResearch: the scientists come back; an unfinished project that needs an item that it destroys
@@ -102,6 +127,7 @@ begin
   FTransfers := TObjectList<TXcomTransfer>.Create(True);
   FResearch := TObjectList<TXcomResearchProject>.Create(True);
   FProductions := TObjectList<TXcomProduction>.Create(True);
+  FProductionQueue := TObjectList<TXcomProductionOrder>.Create(True);
   FItems := TXcomItemContainer.Create;
 end;
 
@@ -113,6 +139,7 @@ begin
   FCrafts.Free;
   FTransfers.Free;
   FProductions.Free;
+  FProductionQueue.Free;
   FItems.Free;
   FResearch.Free;
   inherited Destroy;
@@ -257,6 +284,27 @@ begin
       Inc(FEngineers, TXcomNodeReader.ReadInteger(LItem, 'assigned', 0));
   end;
   FRetaliationTarget := TXcomNodeReader.ReadBoolean(ANode, 'retaliationTarget', FRetaliationTarget);
+  LoadProductionQueue(ANode, ARuleset);
+end;
+
+procedure TXcomBase.LoadProductionQueue(const ANode: IYamlNode; const ARuleset: TXcomRuleset);
+var
+  LItem, LTypeNode: IYamlNode;
+  LManufacture: TXcomRuleManufacture;
+begin
+  // an order of something that the ruleset does not know is dropped, as the productions
+  for LItem in TXcomNodeReader.Field(ANode, PRODUCTION_QUEUE_NAME).Items do
+  begin
+    LTypeNode := TXcomNodeReader.Field(LItem, 'item');
+    if not LTypeNode.IsDefined then
+      raise TXcomNodeReader.BadConversion(LItem);
+    LManufacture := ARuleset.Manufacture.Find(TXcomNodeReader.TextOf(LTypeNode));
+    if Assigned(LManufacture) then
+    begin
+      FProductionQueue.Add(TXcomProductionOrder.Create(LManufacture, 1));
+      FProductionQueue.Last.Load(LItem);
+    end;
+  end;
 end;
 
 function TXcomBase.Save(const ASettings: IXcomSaveSettings): IYamlNode;
@@ -267,6 +315,7 @@ var
   LTransfer: TXcomTransfer;
   LResearch: TXcomResearchProject;
   LProduction: TXcomProduction;
+  LOrder: TXcomProductionOrder;
 begin
   Result := inherited Save;
   for LFacility in FFacilities do
@@ -288,6 +337,9 @@ begin
     TXcomNodeWriter.PushBack(Result, 'productions', LProduction.Save);
   if FRetaliationTarget then
     TXcomNodeWriter.SetBoolean(Result, 'retaliationTarget', True);
+  // only the orders that exist create the key: without them the save is the one of OpenXcom
+  for LOrder in FProductionQueue do
+    TXcomNodeWriter.PushBack(Result, PRODUCTION_QUEUE_NAME, LOrder.Save);
 end;
 
 function TXcomBase.AvailableSoldiers(ACheckCombatReadiness: Boolean): Integer;

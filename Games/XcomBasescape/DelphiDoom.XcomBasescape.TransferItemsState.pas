@@ -7,6 +7,7 @@
 {  of this unit                                                                }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBasescape.TransferItemsState;
 
 interface
@@ -16,13 +17,15 @@ uses
   DelphiDoom.XcomEngine.Action, DelphiDoom.XcomEngine.State, DelphiDoom.XcomUi.Types, DelphiDoom.XcomUi.Window,
   DelphiDoom.XcomUi.Text, DelphiDoom.XcomUi.TextButton, DelphiDoom.XcomUi.TextList, DelphiDoom.XcomUi.ComboBox,
   DelphiDoom.XcomSave.Base, DelphiDoom.XcomSave.BaseCapacity, DelphiDoom.XcomMod.Ruleset,
-  DelphiDoom.XcomBasescape.TransferRow, DelphiDoom.XcomBasescape.ListArrowTimers;
+  DelphiDoom.XcomBasescape.TransferRow, DelphiDoom.XcomBasescape.ListArrowTimers,
+  DelphiDoom.XcomBasescape.TransferFilter;
 
 type
   /// <summary>
   ///   What to send from a base to another: soldiers and crafts (with their crew) that are at home, scientists,
   ///   engineers and items, with the room that the destination has for them. The cost grows with the distance
-  ///   between the bases; the transfers are made when the confirmation is given
+  ///   between the bases; the transfers are made when the confirmation is given. A comfort that OpenXcom does not
+  ///   have (issue 213): a key, "f", shows only what the destination does not have, or only what is chosen
   /// </summary>
   TXcomTransferItemsState = class(TXcomState)
   strict private
@@ -52,6 +55,7 @@ type
     FDistance: Double;
     FAmmoColor: Byte;
     FArrows: TXcomListArrowTimers;
+    FFilter: TXcomTransferFilter;
     function ComputeDistance: Double;
     procedure AddRowOf(const ARow: TXcomTransferRow);
     function CategoryOf(const ARow: TXcomTransferRow): string;
@@ -61,21 +65,29 @@ type
     procedure OkClick(AAction: TXcomAction);
     procedure CancelClick(AAction: TXcomAction);
     procedure CategoryChange(AAction: TXcomAction);
+    procedure FilterClick(AAction: TXcomAction);
     procedure Increase(AChange: Integer);
     procedure Decrease(AChange: Integer);
     procedure UpdateItemStrings;
     procedure ShowError(const AKey: string);
   public
+    /// <summary>The screen of what to send to another base</summary>
     /// <param name="ABaseFrom">The base that sends (not owned)</param>
     /// <param name="ABaseTo">The base that receives (not owned)</param>
     constructor Create(AHost: TXcomStateHost; ABaseFrom, ABaseTo: TXcomBase);
+    /// <summary>Frees the screen</summary>
     destructor Destroy; override;
+    /// <summary>Advances the held arrows</summary>
     procedure Think; override;
+    /// <summary>Fills the list with the rows of the category and of the filter</summary>
     procedure UpdateList;
     /// <summary>completeTransfer: pays and makes the transfers of everything that was chosen</summary>
     procedure CompleteTransfer;
+    /// <summary>The cost of what is chosen</summary>
     property Total: Int64 read FTotal;
+    /// <summary>The distance between the two bases</summary>
     property Distance: Double read FDistance;
+    /// <summary>The list of the rows</summary>
     property List: TXcomTextList read FLstItems;
   end;
 
@@ -87,7 +99,7 @@ uses
   DelphiDoom.XcomGeoscape.Strategy, DelphiDoom.XcomStrategy.BaseCrafts, DelphiDoom.XcomBasescape.SpaceText,
   DelphiDoom.XcomBasescape.Names, DelphiDoom.XcomBasescape.ItemSizes, DelphiDoom.XcomMenu.ErrorMessageState,
   DelphiDoom.XcomBasescape.TransferConfirmState, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomMod.RuleCraftWeapon,
-  DelphiDoom.XcomMod.Armor;
+  DelphiDoom.XcomMod.Armor, DelphiDoom.XcomEngine.ComfortOptions;
 
 { TXcomTransferItemsState }
 
@@ -126,7 +138,7 @@ begin
   FLstItems := TXcomTextList.Create(Host.Options, Host.Clock, 287, 128, 8, 44);
   SetInterface('transferMenu');
   LInterface := Host.Resources.GetInterface('transferMenu');
-  if (LInterface <> nil) and LInterface.TryGetElement('ammoColor', LElement) then
+  if Assigned(LInterface) and LInterface.TryGetElement('ammoColor', LElement) then
     FAmmoColor := Byte(LElement.Color);
   Add(FWindow, 'window', 'transferMenu');
   Add(FBtnOk, 'button', 'transferMenu');
@@ -173,7 +185,7 @@ begin
     FArmors.AddOrSetValue(LArmor.StoreItem, True);
   end;
   for LSoldier in FBaseFrom.Soldiers do
-    if LSoldier.Craft = nil then
+    if not Assigned(LSoldier.Craft) then
     begin
       LRow := Default(TXcomTransferRow);
       LRow.Kind := tkSoldier;
@@ -234,6 +246,8 @@ begin
   end;
   FCbxCategory.SetOptions(FCategories.ToArray, True);
   FCbxCategory.OnChange(CategoryChange);
+  FFilter := TXcomTransferFilter.Create;
+  FBtnCancel.OnKeyboardPress(FilterClick, TXcomComfortOptions.TransferFilterKey(Host.Options));
   UpdateList;
 end;
 
@@ -241,6 +255,7 @@ destructor TXcomTransferItemsState.Destroy;
 begin
   inherited Destroy;
   FArrows.Free;
+  FFilter.Free;
   FCapacityTo.Free;
   FItems.Free;
   FRows.Free;
@@ -355,6 +370,8 @@ begin
     LCategory := FCategories[FCbxCategory.GetSelected];
     if (LCategory <> 'STR_ALL_ITEMS') and (LCategory <> CategoryOf(LRow)) then
       Continue;
+    if not FFilter.Accepts(LRow.QtyDst, LRow.Amount) then
+      Continue;
     LName := LRow.Name;
     LAmmo := IsAmmo(LRow);
     if LAmmo then
@@ -381,6 +398,16 @@ end;
 
 procedure TXcomTransferItemsState.CategoryChange(AAction: TXcomAction);
 begin
+  UpdateList;
+end;
+
+procedure TXcomTransferItemsState.FilterClick(AAction: TXcomAction);
+begin
+  FFilter.Next;
+  if FFilter.Caption = '' then
+    FTxtTitle.SetText(Tr('STR_TRANSFER'))
+  else
+    FTxtTitle.SetText(Tr('STR_TRANSFER').Text + ' - ' + FFilter.Caption);
   UpdateList;
 end;
 
@@ -495,7 +522,7 @@ begin
   LPalette := Default(TXcomInterfaceElement);
   LPalette.Color := -1;
   LInterface := Host.Resources.GetInterface('transferMenu');
-  if LInterface <> nil then
+  if Assigned(LInterface) then
   begin
     LInterface.TryGetElement('errorMessage', LMessage);
     LInterface.TryGetElement('errorPalette', LPalette);
