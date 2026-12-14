@@ -48,7 +48,7 @@ type
     [Test]
     procedure SenzaScelteDovrebbeFermarsiOgniEvento;
     [Test]
-    procedure UnEventoEscluzoNonDovrebbeAprireNulla;
+    procedure UnEventoEsclusoNonDovrebbeAprireNulla;
     [Test]
     procedure IlRiepilogoDovrebbeTenereGliEventiAncheSeFermanoIlTempo;
     [Test]
@@ -193,7 +193,7 @@ begin
   Assert.IsTrue(FControl.Popups[0] is TXcomLowFuelState);
 end;
 
-procedure TTestXcomGeoscapeEvents.UnEventoEscluzoNonDovrebbeAprireNulla;
+procedure TTestXcomGeoscapeEvents.UnEventoEsclusoNonDovrebbeAprireNulla;
 begin
   UsePolicy;
   TXcomGeoEventOptions.SetFlag(FWorld.Game.Options, TXcomGeoEventOptions.RunOnId(gekLowFuel), True);

@@ -67,6 +67,7 @@ type
     procedure KeyboardPress(AAction: TXcomAction); override;
     procedure KeyboardRelease(AAction: TXcomAction); override;
   public
+    /// <summary>The map of a battle on a state</summary>
     /// <param name="AState">The state of the battle (the clock, the options and the interface come from its host)</param>
     /// <param name="AVisibleMapHeight">The height of the screen that the panel of the icons leaves free</param>
     constructor Create(AState: TXcomState; const ASession: IXcomBattleSession; AWidth, AHeight, AX, AY,
@@ -86,8 +87,11 @@ type
     procedure StopMouseScrolling;
     /// <summary>The picture of the battle (camera, cursor, projectile, explosions)</summary>
     property Map: TXcomBattleMap read FMap;
+    /// <summary>The camera of the map</summary>
     function Camera: TXcomCamera;
+    /// <summary>The width of the panel of the icons</summary>
     property IconWidth: Integer read FIconWidth;
+    /// <summary>The height of the panel of the icons</summary>
     property IconHeight: Integer read FIconHeight;
     /// <summary>Map::getMessageY: where the window of the hidden movement starts</summary>
     function MessageY: Integer;
@@ -266,6 +270,7 @@ begin
   FMessage.SetPalette(AColors, AFirst, ACount);
   FMessage.SetBackground(FSession.Graphics.Surface('TAC00.SCR'));
   FAccuracyText.SetPalette(AColors, AFirst, ACount);
+  // stile-ok: S14 risultato di una funzione
   if FState.Host.Language <> nil then
   begin
     FAccuracyText.SetSmall;
@@ -311,7 +316,8 @@ var
   LScreen: TXcomScreen;
 begin
   LScreen := FState.Host.Screen;
-  if (LScreen = nil) or (LScreen.BlendLayers = nil) then
+  // stile-ok: S14 risultato di una funzione
+  if (not Assigned(LScreen)) or (LScreen.BlendLayers = nil) then
   begin
     // the 8 bit path: the map draws what it always drew and tells nobody
     FMap.BlendOverlay := nil;
@@ -333,8 +339,8 @@ var
   LLayers: IXcomBlendLayers;
 begin
   LScreen := FState.Host.Screen;
-  if (FOverlay = nil) or (FMap.BlendOverlay = nil) or (not FOverlay.HasBlends) or FHiddenMovement or (not Visible)
-    or Hidden or (LScreen = nil) or (ATarget <> LScreen.GetSurface) then
+  if (not Assigned(FOverlay)) or (not Assigned(FMap.BlendOverlay)) or (not FOverlay.HasBlends) or FHiddenMovement
+    or (not Visible) or Hidden or (not Assigned(LScreen)) or (ATarget <> LScreen.GetSurface) then
     Exit;
   LLayers := LScreen.BlendLayers;
   if Assigned(LLayers) then

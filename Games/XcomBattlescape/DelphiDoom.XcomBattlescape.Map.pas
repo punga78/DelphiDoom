@@ -67,6 +67,7 @@ type
   ///   Not drawn: the message of the hidden movement (Draw says when it is due). The accuracy on the crosshair comes
   ///   from AccuracySource
   /// </summary>
+  // stile-ok: S05 il record TXcomBattleMapSettings serve solo a TXcomBattleMap
   TXcomBattleMap = class
   strict private
     FSave: TXcomSavedBattleGame;
@@ -130,6 +131,7 @@ type
     procedure BlitShade(const ASource: TXcomSurface; AX, AY, AShade: Integer; AHalf: Boolean = False;
       ANewBaseColor: Integer = 0);
   public
+    /// <summary>The picture of a battle (the saved battle and the sprites are not owned)</summary>
     constructor Create(const ASave: TXcomSavedBattleGame; const ASprites: IXcomBattleSprites;
       const ASettings: TXcomBattleMapSettings);
     destructor Destroy; override;
@@ -144,7 +146,9 @@ type
     /// <summary>calculateWalkingOffset</summary>
     procedure CalculateWalkingOffset(const AUnit: TXcomBattleUnit; out AOffset: TXcomPosition;
       out AShadeOffset: Integer);
+    /// <summary>Map::setCursorType: the cursor of the tiles (CT_*)</summary>
     procedure SetCursorType(ACursorType: Integer; ASize: Integer = 1);
+    /// <summary>The tile of the cursor, in the coordinates of the map</summary>
     procedure SetSelectorPosition(AX, AY: Integer);
     /// <summary>
     ///   Map::setSelectorPosition: the tile under a point of the screen becomes the one of the cursor (the map is
@@ -162,6 +166,7 @@ type
     function SoundAngle(const APosition: TXcomPosition): Integer;
     /// <summary>Map::resetCameraSmoothing</summary>
     procedure ResetCameraSmoothing;
+    /// <summary>The next Draw draws the map again</summary>
     procedure Invalidate;
     /// <summary>Projectile::addVaporCloud: ADensity particles at the voxel, on the tile that holds it</summary>
     procedure AddVaporCloud(const AVoxel: TXcomPosition; ADensity, AColor: Integer);
@@ -180,6 +185,7 @@ type
     property ExplosionInFov: Boolean read FExplosionInFov write FExplosionInFov;
     /// <summary>The next draw is the flash of the blast (setBlastFlash): it is off again after the draw</summary>
     property FlashScreen: Boolean read FFlashScreen write FFlashScreen;
+    /// <summary>The explosions on the screen (owned)</summary>
     property Explosions: TObjectList<TXcomExplosion> read FExplosions;
     /// <summary>resetObstacles: clears the obstacle marks of the tiles and stops showing them</summary>
     procedure ResetObstacles;
@@ -187,6 +193,7 @@ type
     procedure EnableObstacles;
     /// <summary>disableObstacles</summary>
     procedure DisableObstacles;
+    /// <summary>The obstacle shade is on</summary>
     property ShowObstacles: Boolean read FShowObstacles;
     /// <summary>Removes every particle</summary>
     procedure ClearParticles;
@@ -194,15 +201,20 @@ type
     function ParticlesOf(const ATile: TXcomTile): TObjectList<TXcomParticle>;
     /// <summary>The generator of the jitter of the particles (RNG::seedless): a time seed unless it is replaced</summary>
     property ParticleRandom: IXcomRandom read FParticleRandom write FParticleRandom;
+    /// <summary>The camera of the map (owned)</summary>
     property Camera: TXcomCamera read FCamera;
+    /// <summary>The picture of the last Draw (owned)</summary>
     property Surface: TXcomSurface read FSurface;
     /// <summary>
     ///   Where the map says which pixels of its picture are blends (smoke and fire over what is behind them, the
     ///   shadows of the units): the picture itself is drawn as always. Not owned; nil: no blends are told
     /// </summary>
     property BlendOverlay: TXcomBlendOverlay read FOverlay write FOverlay;
+    /// <summary>The cursor of the tiles (CT_*)</summary>
     property CursorType: Integer read FCursorType;
+    /// <summary>The frame of the animation, 0 to 7</summary>
     property AnimFrame: Integer read FAnimFrame;
+    /// <summary>A unit is falling: the hidden movement is not shown</summary>
     property UnitDying: Boolean read FUnitDying write FUnitDying;
     /// <summary>For the tests that look for a difference: the draw skips the blit with this number (0 based), -1 none</summary>
     property SkipBlit: Integer read FSkipBlit write FSkipBlit;

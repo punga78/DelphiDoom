@@ -92,6 +92,7 @@ type
     procedure TimeAdvance;
     procedure GlobeClick(AAction: TXcomAction);
   public
+    /// <summary>The geoscape of the game in progress</summary>
     /// <param name="ASimulation">What runs with the time; nil: the date advances and nothing else happens</param>
     /// <param name="ANavigator">The screens of the buttons; nil: the buttons do nothing</param>
     constructor Create(AHost: TXcomStateHost; const ASimulation: IXcomGeoscapeSimulation;
@@ -110,6 +111,7 @@ type
     procedure StartDogfight(ACraft: TXcomCraft; AUfo: TXcomUfo);
     /// <summary>The dogfight of the craft waits minimized (the craft cannot engage yet)</summary>
     procedure DogfightImpossible(ACraft: TXcomCraft; const AReason: string);
+    /// <summary>The dogfights that are open or waiting to open</summary>
     function DogfightCount: Integer;
     /// <summary>The dogfights with the UFO end (it is about to be deleted)</summary>
     procedure UfoRemoving(AUfo: TXcomUfo);
@@ -121,8 +123,11 @@ type
     procedure TimerReset;
     /// <summary>The basescape of a base, through the navigator (nothing without one)</summary>
     procedure OpenBase(ABase: TXcomBase);
+    /// <summary>A screen of the basescape for a base, through the navigator</summary>
     procedure OpenBaseScreen(AScreen: TXcomBaseScreen; ABase: TXcomBase);
+    /// <summary>The screen where the access lift of a new base is placed, through the navigator</summary>
     procedure PlaceLift(ABase: TXcomBase; AFirst: Boolean);
+    /// <summary>The globe (owned)</summary>
     property Globe: TXcomGlobe read FGlobe;
     /// <summary>What the popups ask of this geoscape (valid while the geoscape lives)</summary>
     property Control: IXcomGeoscapeControl read FControl;
@@ -213,7 +218,7 @@ end;
 
 function TXcomGeoscapeControl.Screens: IXcomGeoscapeScreens;
 begin
-  if (FScreens = nil) and Assigned(FState) then
+  if (not Assigned(FScreens)) and Assigned(FState) then
     FScreens := TXcomGeoscapeScreens.Create(FState.Host, Self);
   Result := FScreens;
 end;

@@ -79,6 +79,7 @@ type
   ///   counter of frames, the loader of the data and the first state, around the devices it is given (the window,
   ///   the clock and the events of Windows, or the ones of a screenshot)
   /// </summary>
+  // stile-ok: S05 il record TXcomGameSettings serve solo a TXcomGameComposition
   TXcomGameComposition = class
     strict private
       class function CreateFontReloader(const ASettings: TXcomGameSettings; const AChoices: IXcomFontSettingsSource;
@@ -287,7 +288,7 @@ begin
   LFiles := TXcomDiskFileSystem.Create;
   LParser := TYamlFactory.CreateParser;
   LOverlay := CreateFontOverlay(ASettings, LFiles, LParser);
-  if LOverlay = nil then
+  if not Assigned(LOverlay) then
     raise EXcomEngineException.Create(SNoFontsToDraw);
   // only the common data: the folders of -modfolder are not read, so a folder can be made again over itself
   LMap := TXcomFileMap.Create(LFiles);
@@ -543,7 +544,7 @@ begin
     Result.SetModCatalog(TXcomDiskModCatalog.Create(
       [TPath.Combine(ASettings.DataFolder, 'standard'), TPath.Combine(ASettings.UserFolder, 'mods')],
       [ASettings.ModId], LParser));
-    if ASettings.AudioOutput <> nil then
+    if Assigned(ASettings.AudioOutput) then
     begin
       TXcomAudioFactory.CreateAudio(LOptions, ASettings.AudioOutput, 0, LAudio, LMusic);
       Result.SetAudioDevice(LAudio);
@@ -558,13 +559,13 @@ begin
       Result.SetDisplayModes(TXcomWinDisplayModes.Create);
     // the battle: its sounds on the channels of the mixer, its screens and the way into a mission
     LBattleAudio := nil;
-    if LAudio <> nil then
+    if Assigned(LAudio) then
       LBattleAudio := TXcomBattleMixerAudio.Create(Result, LAudio as IXcomChannelMixer);
     if Assigned(ASettings.BattleSoundLog) then
       LBattleAudio := TXcomLoggingBattleAudio.Create(LBattleAudio, ASettings.BattleSoundLog);
     LBattleScreens := CreateBattleScreens(Result, ASettings.VersionText, LBattleAudio);
     LMissionLauncher := ASettings.MissionLauncher;
-    if LMissionLauncher = nil then
+    if not Assigned(LMissionLauncher) then
       LMissionLauncher := TXcomMissionLauncher.Create(Result, LBattleScreens, LBattleAudio);
     // the New Battle button of the main menu
     Result.SetNewBattleOpener(TXcomNewBattleNavigator.Create(Result, LMissionLauncher));
