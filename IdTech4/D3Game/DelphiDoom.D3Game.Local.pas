@@ -404,6 +404,7 @@ uses
 const
   SSpawnCountOverflow = 'idGameLocal::RegisterEntity: spawn count overflow';
   SNoFreeEntities = 'no free entities';
+  SAIClassName = 'idAI';
   SNonEntityClass = 'Attempted to spawn non-entity class ''%s''';
   SUnknownClassname = 'Unknown classname ''%s''%s.';
   SClassNotFound = 'Could not spawn ''%s''.  Class ''%s'' not found%s.';
@@ -1190,13 +1191,16 @@ end;
 procedure TD3GameLocal.RemoveForCinematic;
 var
   LEntity: TD3Entity;
+  LAIType: TD3TypeInfo;
 begin
+  LAIType := FClasses.GetClass(SAIClassName);
   LEntity := FSpawnedEntities.Next;
   while Assigned(LEntity) do
   begin
-    // the entities that are needed for cinematics stay (there is no dormancy)
-    if (not LEntity.Cinematic) and LEntity.SpawnArgs.GetBool('cinematic_remove') and
-      Assigned(FServices.Events) then
+    // the entities that are needed for cinematics stay (there is no dormancy). An idAI is removed only if it has an
+    // enemy and thinks, and there are no enemies here, so it always stays
+    if (not LEntity.Cinematic) and not (Assigned(LAIType) and LEntity.IsType(LAIType)) and
+      LEntity.SpawnArgs.GetBool('cinematic_remove') and Assigned(FServices.Events) then
       LEntity.PostEventMS(FServices.Events.Remove, 0);
     LEntity := LEntity.SpawnNode.Next;
   end;

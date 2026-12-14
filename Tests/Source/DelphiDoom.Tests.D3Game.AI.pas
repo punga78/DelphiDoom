@@ -58,6 +58,8 @@ type
     procedure DovrebbeRicordareLAttivazione;
     [Test]
     procedure NonDovrebbeGiocareLeCinematiche;
+    [Test]
+    procedure NonDovrebbeEssereToltaDaUnaCinematica;
   end;
 
 implementation
@@ -73,7 +75,8 @@ const
     'void character::init() { sys.println( "init ran" ); }'#10;
   SDefinitions =
     'entityDef ai_thing { "spawnclass" "idAI" "size" "16 16 64" "health" "20" }'#10 +
-    'entityDef func_static { "spawnclass" "idStaticEntity" }'#10;
+    'entityDef func_static { "spawnclass" "idStaticEntity" }'#10 +
+    'entityDef func_cameraview { "spawnclass" "idCameraView" }'#10;
   SEntities =
     '// entity 3'#10 +
     '{'#10 +
@@ -117,6 +120,24 @@ const
     '"name" "chair1"'#10 +
     '"origin" "0 200 40"'#10 +
     '"bind" "ai1"'#10 +
+    '}'#10 +
+    '// entity 8'#10 +
+    '{'#10 +
+    '"classname" "func_cameraview"'#10 +
+    '"name" "camera1"'#10 +
+    '}'#10 +
+    '// entity 9'#10 +
+    '{'#10 +
+    '"classname" "ai_thing"'#10 +
+    '"name" "ai5"'#10 +
+    '"origin" "200 200 40"'#10 +
+    '"cinematic_remove" "1"'#10 +
+    '}'#10 +
+    '// entity 10'#10 +
+    '{'#10 +
+    '"classname" "func_static"'#10 +
+    '"name" "crate1"'#10 +
+    '"cinematic_remove" "1"'#10 +
     '}'#10;
   SUnknownType =
     '// entity 3'#10 +
@@ -299,6 +320,14 @@ begin
   Assert.IsFalse(AI('ai3').Activated);
   Assert.IsTrue(AI('ai3').IsHidden);
   Assert.IsTrue(FLog.Entries.Text.Contains('cinematics (''num_cinematics'') are not ported'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameAI.NonDovrebbeEssereToltaDaUnaCinematica;
+begin
+  FComposition.Game.SetCamera(FComposition.Game.FindEntity('camera1'));
+  FComposition.Runner.RunFrame(4);
+  Assert.IsNull(FComposition.Game.FindEntity('crate1'), 'cinematic_remove toglie le altre entita''');
+  Assert.IsNotNull(FComposition.Game.FindEntity('ai5'), 'una idAI senza nemico resta');
 end;
 
 end.
