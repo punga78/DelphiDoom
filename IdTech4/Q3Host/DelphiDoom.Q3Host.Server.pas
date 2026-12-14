@@ -31,7 +31,7 @@ uses
   DelphiDoom.Console.Q3.Types, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Message, DelphiDoom.Scanner.Q3.SourceHandles,
   DelphiDoom.Q3Host.Types, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Services.Intf, DelphiDoom.Q3Host.ClipMap,
   DelphiDoom.Q3Host.ServerState, DelphiDoom.Q3Host.GameWorld, DelphiDoom.Q3Host.EntityTokens, DelphiDoom.Q3Host.ServerSnapshots,
-  DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server;
+  DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server, DelphiDoom.Q3Host.PingHistory;
 
 type
   /// <summary>
@@ -67,6 +67,11 @@ type
     ///   the messages of the game like "X entered the game"
     /// </summary>
     EchoBroadcast: Boolean;
+    /// <summary>
+    ///   SV_CalcPings at every frame: cl->ping for getstatus and ps.ping of the game (the scoreboard). Off, every
+    ///   ping is 0
+    /// </summary>
+    CalcPings: Boolean;
   end;
 
   /// <summary>
@@ -110,6 +115,8 @@ type
         SnapshotMsec: Integer;
         Rate: Integer;
         TimeoutCount: Integer;
+        Pings: TQ3PingHistory;
+        Ping: Integer;
       end;
       TChallenge = record
         Address: TQ3NetAddress;
@@ -176,6 +183,8 @@ type
     function ClientCommand(AClient: Integer; AMessage: TQ3Message): Boolean;
     procedure UserMove(AClient: Integer; AMessage: TQ3Message; ADelta: Boolean);
     procedure ClientThink(AClient: Integer; const ACommand: TQ3UserCmd);
+    procedure CalcPings;
+    function GetClientPing(AClient: Integer): Integer;
     procedure SendMessageToClient(AClient: Integer; const AMessage: TBytes; ASequence: Integer);
     function RateMsec(AClient, AMessageSize: Integer): Integer;
     procedure SendClientSnapshot(AClient: Integer);
@@ -269,6 +278,8 @@ type
     property ClientPhase[AClient: Integer]: TQ3ServerClientPhase read GetClientPhase;
     /// <summary>True for the slot of a bot</summary>
     property ClientIsBot[AClient: Integer]: Boolean read GetClientIsBot;
+    /// <summary>cl->ping of SV_CalcPings; 0 without TQ3ServerSettings.CalcPings</summary>
+    property ClientPing[AClient: Integer]: Integer read GetClientPing;
     /// <summary>True for a client that came over the loopback (NA_LOOPBACK): the player of the process</summary>
     property ClientIsLocal[AClient: Integer]: Boolean read GetClientIsLocal;
   end;
@@ -1273,6 +1284,8 @@ begin
     TQ3UserCmdCodec.ReadDeltaKey(LMessage, LKey, LOld, LCommands[LIndex]);
     LOld := LCommands[LIndex];
   end;
+  // save time for ping calculation
+  FClients[AClient].Pings.MessageAcknowledged(FClients[AClient].MessageAcknowledge, FTime);
   // if this is the first usercmd we have received this gamestate, put the client into the world
   if FSnaps.Phase(AClient) = TQ3ServerClientPhase.Primed then
     ClientEnterWorld(AClient, LCommands[0]);
@@ -1377,10 +1390,40 @@ begin
   Result := (AMessageSize * 1000) div LRate;
 end;
 
+function TQ3Server.GetClientPing(AClient: Integer): Integer;
+begin
+  Result := FClients[AClient].Ping;
+end;
+
+// SV_CalcPings; ps.ping is not sent over the net: qagame reads it for the scoreboard
+procedure TQ3Server.CalcPings;
+var
+  LIndex, LOffset: Integer;
+begin
+  LOffset := Integer(NativeUInt(@PQ3PlayerState(nil).Ping));
+  for LIndex := 0 to MaxClients - 1 do
+  begin
+    if FSnaps.Phase(LIndex) <> TQ3ServerClientPhase.Active then
+    begin
+      FClients[LIndex].Ping := TQ3PingHistory.NO_PING;
+      Continue;
+    end;
+    if FClients[LIndex].IsBot then
+    begin
+      FClients[LIndex].Ping := 0;
+      Continue;
+    end;
+    FClients[LIndex].Ping := FClients[LIndex].Pings.Average;
+    // let the game module know about the ping
+    FGame.Memory.WriteInt32(FWorld.ClientAddressOf(LIndex) + LOffset, FClients[LIndex].Ping);
+  end;
+end;
+
 procedure TQ3Server.SendMessageToClient(AClient: Integer; const AMessage: TBytes; ASequence: Integer);
 var
   LRateMsec, LFps: Integer;
 begin
+  FClients[AClient].Pings.MessageSent(ASequence, FTime);
   if Assigned(FSettings.Output) then
     FSettings.Output.SendMessage(AClient, AMessage, ASequence);
   // set nextSnapshotTime based on rate and requested number of updates: local clients get snapshots every frame
@@ -1537,6 +1580,9 @@ begin
     FSettings.Console.CVars.ModifiedFlags := FSettings.Console.CVars.ModifiedFlags and not Q3_CVAR_SYSTEMINFO;
   end;
   SyncBots;
+  // update ping based on the all received frames
+  if FSettings.CalcPings then
+    CalcPings;
   // run the game simulation in chunks
   while FTimeResidual >= LFrameMsec do
   begin

@@ -16,13 +16,14 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Console.Q3.Intf,
-  DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.UiLanServers;
+  DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.UiLanServers, DelphiDoom.Q3Host.UiNetAddress;
 
 type
   /// <summary>
   ///   "localservers" broadcasts "getinfo" on the ports of the servers and "ping" asks one of them; the answers
-  ///   fill the local list and the ping queue the menus read. Only the servers of this protocol are listed. The
-  ///   socket is opened by the first command
+  ///   fill the local list and the ping queue the menus read. It also asks the servers the menus want a ping of
+  ///   (TQ3LanServers.UpdateVisiblePings). Only the servers of this protocol are listed. The socket is opened by
+  ///   the first thing that is sent
   /// </summary>
   TQ3ServerBrowser = class
   strict private
@@ -40,11 +41,13 @@ type
       FScanning: Boolean;
     function OpenSocket: Boolean;
     procedure Send(const AAddress: TNetDatagramAddress; const AText: AnsiString);
+    procedure SendGetInfo(AAddress: TQ3NetAddress);
     procedure Receive(const AFrom: TNetDatagramAddress; const AData: TBytes);
   public
     /// <summary>EArgumentNilException when something is missing</summary>
     constructor Create(const AUdp: INetUdp; const AArguments: IQ3CommandArguments; const APrint: IQ3HostConsole;
       const ALan: TQ3LanServers);
+    destructor Destroy; override;
     /// <summary>Adds "localservers" and "ping"</summary>
     procedure Register(const ACommands: IQ3CommandRegistry);
     /// <summary>CL_LocalServers_f</summary>
@@ -58,7 +61,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Net.Transport.Types, DelphiDoom.Net.Q3.InfoString, DelphiDoom.Q3Host.UiNetAddress;
+  DelphiDoom.Net.Transport.Types, DelphiDoom.Net.Q3.InfoString;
 
 resourcestring
   SScanning = 'Scanning for servers on the local network...';
@@ -81,6 +84,21 @@ begin
   FArguments := AArguments;
   FPrint := APrint;
   FLan := ALan;
+  FLan.UseGetInfo(SendGetInfo);
+end;
+
+destructor TQ3ServerBrowser.Destroy;
+begin
+  if Assigned(FLan) then
+    FLan.UseGetInfo(nil);
+  inherited Destroy;
+end;
+
+procedure TQ3ServerBrowser.SendGetInfo(AAddress: TQ3NetAddress);
+begin
+  if OpenSocket then
+    Send(TNetDatagramAddress.Create(AAddress.Ip[0], AAddress.Ip[1], AAddress.Ip[2], AAddress.Ip[3], AAddress.Port),
+      'getinfo xxx');
 end;
 
 procedure TQ3ServerBrowser.Register(const ACommands: IQ3CommandRegistry);

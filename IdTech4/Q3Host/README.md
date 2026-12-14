@@ -136,4 +136,6 @@ Parita' sul vero C: `Com_HashKey`, `CL_WritePacket` e i quattro codificatori (`n
 | `SVC_Info`, `SVC_Status` | `TQ3ServerQueries` |
 | `cl_pinglist`, `CL_Ping_f`, `CL_GetPing` | `TQ3PingList` (`UiPingList`), usata da `TQ3LanServers` |
 
-`TQ3ServerNetwork.CreateOnChannel` ragiona per indirizzi (`SV_PacketEvent`: base address e qport, porta corretta se un router la cambia), butta i datagrammi mentre nessuna mappa gira e saluta i client remoti con `Farewell`. La coda dei ping di `TQ3LanServers` e' vuota solo senza una `TQ3PingList`; `UpdateVisiblePings` risponde sempre False (il menu di Team Arena). Il socket vero sta in `Framework\NetTransport`.
+`TQ3ServerNetwork.CreateOnChannel` ragiona per indirizzi (`SV_PacketEvent`: base address e qport, porta corretta se un router la cambia), butta i datagrammi mentre nessuna mappa gira e saluta i client remoti con `Farewell`. La coda dei ping di `TQ3LanServers` e' vuota solo senza una `TQ3PingList`; `UpdateVisiblePings` (`CL_UpdateVisiblePings_f`, il menu di Team Arena) manda `getinfo` con chi gli si da' (`UseGetInfo`: il programma da' il suo socket; senza, False come prima). `SetInfoByAddress` aggiorna tutte le liste, come `CL_SetServerInfoByAddress`.
+
+I ping dei client sono `SV_CalcPings` (`PingHistory`, `TQ3ServerSettings.CalcPings`, spento per default: i golden non cambiano; acceso dal programma): `ClientPing` per `getstatus`, `ps.ping` nella memoria del gioco per il tabellone. Il socket vero sta in `Framework\NetTransport`.

@@ -871,6 +871,7 @@ begin
     LSettings.ClientRunning := not AOptions.NoClient;
     // the echo is of a dedicated server (com_dedicated): in a window cgame prints those messages itself
     LSettings.EchoBroadcast := not AOptions.GlWindow;
+    LSettings.CalcPings := True;
     if AOptions.Listen then
       LServer.Parts.ListenSocket := TQ3NetListener.Open(AUdp, LServer.Parts.Console.CVars, LOutput);
     AddServer(LServer, LSettings, LCoder);

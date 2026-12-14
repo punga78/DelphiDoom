@@ -20,7 +20,7 @@ uses
 type
   /// <summary>
   ///   The answers to "getinfo" and "getstatus", the packets the browsers of the servers send. A single player
-  ///   game does not answer. Difference from the C: the pings are 0 (the server does not calculate them)
+  ///   game does not answer. The pings are 0 unless the server calculates them (TQ3ServerSettings.CalcPings)
   /// </summary>
   TQ3ServerQueries = class sealed
   strict private
@@ -109,7 +109,8 @@ begin
   for LIndex := 0 to AServer.ServerState.MaxClients - 1 do
     if AServer.ClientPhase[LIndex] >= TQ3ServerClientPhase.Connected then
     begin
-      LPlayer := Number(AServer.ClientScore(LIndex)) + ' 0 "' + AServer.ClientName(LIndex) + '"'#10;
+      LPlayer := Number(AServer.ClientScore(LIndex)) + ' ' + Number(AServer.ClientPing[LIndex]) + ' "' +
+        AServer.ClientName(LIndex) + '"'#10;
       // cannot hold any more
       if Length(LPlayers) + Length(LPlayer) >= MAX_STATUS then
         Break;
