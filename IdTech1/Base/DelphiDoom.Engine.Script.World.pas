@@ -217,9 +217,9 @@ end;
 function TEngineScriptWorld.LineVertex(const AIndex: Integer; const ASecond: Boolean): Integer;
 begin
   if ASecond then
-    Result := pDiff(lines[AIndex].v2, @vertexes[0], SizeOf(vertex_t))
+    Result := TDelphiRoutines.pDiff(lines[AIndex].v2, @vertexes[0], SizeOf(vertex_t))
   else
-    Result := pDiff(lines[AIndex].v1, @vertexes[0], SizeOf(vertex_t));
+    Result := TDelphiRoutines.pDiff(lines[AIndex].v1, @vertexes[0], SizeOf(vertex_t));
 end;
 
 function TEngineScriptWorld.LineDeltaX(const AIndex: Integer): Integer;
@@ -442,7 +442,7 @@ end;
 
 function TEngineScriptWorld.SectorLineNumber(const AIndex: Integer; const AOrder: Integer): Integer;
 begin
-  Result := pDiff(sectors[AIndex].lines[AOrder], lines, SizeOf(line_t));
+  Result := TDelphiRoutines.pDiff(sectors[AIndex].lines[AOrder], lines, SizeOf(line_t));
 end;
 
 function TEngineScriptWorld.SectorOffset(const AIndex: Integer; const AKind: TScriptSectorOffset): Integer;

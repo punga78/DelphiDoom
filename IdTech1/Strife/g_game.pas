@@ -1224,7 +1224,7 @@ var
 begin
   LBase := I_BaseTiccmd;    // empty, or external driver
 
-  memcpy(ACommand, LBase, SizeOf(ACommand^));
+  TDelphiRoutines.memcpy(ACommand, LBase, SizeOf(ACommand^));
 
   ACommand.consistency := TGameRoutines.G_NetGame.ExpectedConsistency;
 
@@ -1263,7 +1263,7 @@ begin
     LSpeed := 0
   else
   begin
-    LSpeed := intval(gamekeydown[key_speed] or joybuttons[joybspeed]);
+    LSpeed := TDelphiRoutines.intval(gamekeydown[key_speed] or joybuttons[joybspeed]);
     if autorunmode = 0 then
     else if autorunmode = 1 then
       LSpeed := 1 - LSpeed
@@ -1400,7 +1400,7 @@ begin
     if gamekeydown[KEY_WEAPONS[LIndex]^] then
     begin
       ACommand.buttons := ACommand.buttons or BT_CHANGE;
-      ACommand.buttons := ACommand.buttons or _SHL(LIndex, BT_WEAPONSHIFT);
+      ACommand.buttons := ACommand.buttons or TDelphiRoutines._SHL(LIndex, BT_WEAPONSHIFT);
       break;
     end;
 
@@ -1585,7 +1585,7 @@ begin
   if sendsave then
   begin
     sendsave := false;
-    ACommand.buttons := BT_SPECIAL or BTS_SAVEGAME or _SHL(savegameslot, BTS_SAVESHIFT);
+    ACommand.buttons := BT_SPECIAL or BTS_SAVEGAME or TDelphiRoutines._SHL(savegameslot, BTS_SAVESHIFT);
   end;
   if sendcmdsave then
   begin
@@ -1664,7 +1664,7 @@ begin
   begin
     if TGameSession.PlayerInGame[LIndex] and ((TGameSession.Players[LIndex].playerstate = PST_DEAD) or (TGameSession.Players[LIndex].health <= 0)) then
       TGameSession.Players[LIndex].playerstate := PST_REBORN;
-    ZeroMemory(@TGameSession.Players[LIndex].frags, SizeOf(TGameSession.Players[LIndex].frags));
+    TDelphiRoutines.ZeroMemory(@TGameSession.Players[LIndex].frags, SizeOf(TGameSession.Players[LIndex].frags));
   end;
 
   PS_NewMap;
@@ -1690,7 +1690,7 @@ begin
     Z_CheckMemory;
 
   // clear cmd building stuff
-  ZeroMemory(@gamekeydown, SizeOf(gamekeydown));
+  TDelphiRoutines.ZeroMemory(@gamekeydown, SizeOf(gamekeydown));
   joyxmove := 0;
   joyymove := 0;
   mousex := 0;
@@ -1699,8 +1699,8 @@ begin
   sendsave := false;
   sendcmdsave := false;
   TGameSession.Paused := false;
-  ZeroMemory(mousebuttons, SizeOf(mousebuttons));
-  ZeroMemory(joybuttons, SizeOf(joybuttons));
+  TDelphiRoutines.ZeroMemory(mousebuttons, SizeOf(mousebuttons));
+  TDelphiRoutines.ZeroMemory(joybuttons, SizeOf(joybuttons));
 
   P_DialogLoad; // villsa [STRIFE]
 end;
@@ -1935,7 +1935,7 @@ begin
       // check for turbo cheats
       if (LCommand.forwardmove > TURBOTHRESHOLD) and
          ((TGameSession.GameTic and 31) = 0) and
-         (((_SHR(TGameSession.GameTic, 5)) and 3) = LIndex) then
+         (((TDelphiRoutines._SHR(TGameSession.GameTic, 5)) and 3) = LIndex) then
       begin
         sprintf(LMsg, '%s is turbo!', [player_names[LIndex]]);
         TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(LMsg);
@@ -1978,7 +1978,7 @@ begin
               if savedescription = '' then
                 savedescription := 'NET GAME';
               savegameslot :=
-                _SHR((LPl.cmd.buttons and BTS_SAVEMASK), BTS_SAVESHIFT);
+                TDelphiRoutines._SHR((LPl.cmd.buttons and BTS_SAVEMASK), BTS_SAVESHIFT);
               TGameSession.GameAction := ga_savegame;
             end;
         end;
@@ -2995,7 +2995,7 @@ begin
 
   // Copy over the old data
 
-  memcpy(LNew_demobuffer, demobuffer, LCurrent_length);
+  TDelphiRoutines.memcpy(LNew_demobuffer, demobuffer, LCurrent_length);
 
   // Free the old buffer and point the demo pointers at the new buffer.
 
@@ -3390,7 +3390,7 @@ begin
     demo_p[0] := DEMOMARKER;
     demo_p := @demo_p[1];
 
-    TGameRoutines.G_Files.WriteFile(demoname, demobuffer, pDiff(demo_p, demobuffer, SizeOf(byte)));
+    TGameRoutines.G_Files.WriteFile(demoname, demobuffer, TDelphiRoutines.pDiff(demo_p, demobuffer, SizeOf(byte)));
     Z_Free(demobuffer);
     TGameSession.DemoRecording := false;
     I_Error('G_CheckDemoStatus(): Demo %s recorded', [demoname]);

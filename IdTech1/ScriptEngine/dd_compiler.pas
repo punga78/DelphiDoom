@@ -421,11 +421,11 @@ begin
   LMessages := '';
   Result := DD_Compile(LInput, LOutput, LMessages);
   LOutputLength := Length(LOutput);
-  for LIndex := 0 to MinI(LOutputLength, AOutputSize) - 1 do
+  for LIndex := 0 to TDelphiRoutines.MinI(LOutputLength, AOutputSize) - 1 do
     AOutput[LIndex] := LOutput[LIndex + 1];
   AOutputSize := LOutputLength;
   LMessagesLength := Length(LMessages);
-  for LIndex := 0 to MinI(LMessagesLength, AMessagesSize) - 1 do
+  for LIndex := 0 to TDelphiRoutines.MinI(LMessagesLength, AMessagesSize) - 1 do
     AMessages[LIndex] := LMessages[LIndex + 1];
   AMessagesSize := LMessagesLength;
 end;
@@ -1178,7 +1178,7 @@ var
   LDeclaration: string;
 begin
   try
-    if IsIntegerInRange(AIndex, 0, Ord(DO_NUMMOBJTYPES) - 1) then
+    if TDelphiRoutines.IsIntegerInRange(AIndex, 0, Ord(DO_NUMMOBJTYPES) - 1) then
     begin
       LDeclaration := DEH_ActorDeclaration(AIndex);
       DD_CopyStringToPChar(LDeclaration, AOutput, AOutputSize);

@@ -443,7 +443,7 @@ begin
         loops := lumplen div 64
       else
 {$IFNDEF NO_INLINE_LOOPS}
-        loops := dsscalesize[MaxI(Ord(pds.scale), pds.size)].memsize div 64;
+        loops := dsscalesize[TDelphiRoutines.MaxI(Ord(pds.scale), pds.size)].memsize div 64;
       for i := 0 to loops - 1 do
       begin
         {$UNDEF LASTLOOP}
@@ -512,7 +512,7 @@ begin
         {$I R_ReadDC32Cache_Loop1.inc}
         {$I R_ReadDC32Cache_Loop1.inc}
 {$ELSE}
-        loops := dsscalesize[MaxI(Ord(pds.scale), pds.size)].memsize;
+        loops := dsscalesize[TDelphiRoutines.MaxI(Ord(pds.scale), pds.size)].memsize;
       for i := 0 to loops - 1 do
       begin
         {$UNDEF LASTLOOP}
@@ -563,11 +563,11 @@ end;
 //==============================================================================
 class function TRendererCacheFlats.R_Get_ds32(p: Pds32cacheinfo_t): Pds32_t;
 begin
-  result := p.ds32[MaxI(Ord(p.scale), p.size)];
+  result := p.ds32[TDelphiRoutines.MaxI(Ord(p.scale), p.size)];
   if result = nil then
   begin
-    result := malloc(dsscalesize[MaxI(Ord(p.scale), p.size)].memsize * SizeOf(LongWord));
-    p.ds32[MaxI(Ord(p.scale), p.size)] := result;
+    result := malloc(dsscalesize[TDelphiRoutines.MaxI(Ord(p.scale), p.size)].memsize * SizeOf(LongWord));
+    p.ds32[TDelphiRoutines.MaxI(Ord(p.scale), p.size)] := result;
   end;
 end;
 

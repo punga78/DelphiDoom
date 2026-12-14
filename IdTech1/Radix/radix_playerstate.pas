@@ -167,7 +167,7 @@ end;
 //==============================================================================
 class function TRadixPlayerStateRoutines.RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t;
 begin
-  result := @radixplayers[pDiff(AP, @TGameSession.Players[0], SizeOf(player_t))];
+  result := @radixplayers[TDelphiRoutines.pDiff(AP, @TGameSession.Players[0], SizeOf(player_t))];
 end;
 
 //==============================================================================
@@ -180,7 +180,7 @@ var
   LRp: Pradixplayer_t;
 begin
   LRp := RX_PlayerState(AP);
-  ZeroMemory(LRp, SizeOf(radixplayer_t));
+  TDelphiRoutines.ZeroMemory(LRp, SizeOf(radixplayer_t));
   LRp.energy := PLAYERSPAWNENERGY;
 end;
 

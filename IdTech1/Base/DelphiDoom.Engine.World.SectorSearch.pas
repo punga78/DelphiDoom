@@ -366,7 +366,7 @@ begin
   begin
     if TSpecBaseRoutines.twoSided(ASecnum, LI) then
     begin
-      if pDiff(TSpecBaseRoutines.getSide(ASecnum, LI, 0).sector, sectors, SizeOf(sector_t)) = ASecnum then
+      if TDelphiRoutines.pDiff(TSpecBaseRoutines.getSide(ASecnum, LI, 0).sector, sectors, SizeOf(sector_t)) = ASecnum then
         result := TSectorSearchRoutines.getSector(ASecnum, LI, 1)
       else
         result := TSectorSearchRoutines.getSector(ASecnum, LI, 0);
@@ -422,7 +422,7 @@ begin
   begin
     if TSpecBaseRoutines.twoSided(ASecnum, LI) then
     begin
-      if pDiff(TSpecBaseRoutines.getSide(ASecnum, LI, 0).sector, sectors, SizeOf(sector_t)) = ASecnum then
+      if TDelphiRoutines.pDiff(TSpecBaseRoutines.getSide(ASecnum, LI, 0).sector, sectors, SizeOf(sector_t)) = ASecnum then
         result := TSectorSearchRoutines.getSector(ASecnum, LI, 1)
       else
         result := TSectorSearchRoutines.getSector(ASecnum, LI, 0);

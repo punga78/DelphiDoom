@@ -1361,7 +1361,7 @@ begin
   for LLevel := 0 to GAMMASIZE - 1 do
   begin
     LRow := ATables.Table(LLevel);
-    memcpy(@gammatable[LLevel, 0], @LRow[0], 256);
+    TDelphiRoutines.memcpy(@gammatable[LLevel, 0], @LRow[0], 256);
   end;
 end;
 
@@ -1745,7 +1745,7 @@ begin
 
     while AHeight > 0 do
     begin
-      memcpy(LDestA, LSrc, AWidth);
+      TDelphiRoutines.memcpy(LDestA, LSrc, AWidth);
       LSrc := PByteArray(NativeInt(LSrc) + LSwidth);
       LDestA := PByteArray(NativeInt(LDestA) + LDwidth);
       dec(AHeight);
@@ -1824,7 +1824,7 @@ begin
     while AHeight > 0 do
     begin
       if AHeight mod ANumidxs = AIdx then
-        memcpy(LDestA, LSrc, AWidth);
+        TDelphiRoutines.memcpy(LDestA, LSrc, AWidth);
       LSrc := PByteArray(NativeInt(LSrc) + LSwidth);
       LDestA := PByteArray(NativeInt(LDestA) + LDwidth);
       dec(AHeight);
@@ -3000,7 +3000,7 @@ begin
   end;
 
   LLmpdata := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
-  memcpy(@screens[AScrn][0], LLmpdata, LLen);
+  TDelphiRoutines.memcpy(@screens[AScrn][0], LLmpdata, LLen);
   Z_ChangeTag(LLmpdata, PU_CACHE);
 
 {$IFNDEF OPENGL}
@@ -3633,7 +3633,7 @@ begin
   V_DrawPatch(0, 0, SCN_TMP, AP, false);
 
   V_ScaleBuffer8(pointer(screens[SCN_TMP]), AP.width, AP.height, 320, 200);
-  memcpy(LOldscreen, screens[SCN_TMP], 320 * 200);
+  TDelphiRoutines.memcpy(LOldscreen, screens[SCN_TMP], 320 * 200);
 
   memfree(pointer(screens[SCN_TMP]), AP.width * AP.height);
   screens[SCN_TMP] := LOldscreen;
@@ -3694,7 +3694,7 @@ begin
   V_DrawPatch(0, 0, SCN_TMP426, AP, false);
 
   V_ScaleBuffer8(pointer(screens[SCN_TMP426]), AP.width, AP.height, 426, 200);
-  memcpy(LOldscreen, screens[SCN_TMP426], 426 * 200);
+  TDelphiRoutines.memcpy(LOldscreen, screens[SCN_TMP426], 426 * 200);
 
   memfree(pointer(screens[SCN_TMP426]), AP.width * AP.height);
   screens[SCN_TMP426] := LOldscreen;
@@ -3774,7 +3774,7 @@ begin
     I_DevError('V_PageDrawer(): Lump "%s" has invalid size: %d (does not have 320x200 size).'#13#10, [APagename, LLen]);
 
   LLmpdata := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
-  memcpy(screens[SCN_TMP], LLmpdata, LLen);
+  TDelphiRoutines.memcpy(screens[SCN_TMP], LLmpdata, LLen);
   Z_ChangeTag(LLmpdata, PU_CACHE);
 
   TVideoRoutines.V_CopyRect32(0, 0, SCN_TMP, 320, 200, 0, 0, true);
@@ -3828,7 +3828,7 @@ begin
     SCREEN_PALETTE_OPAQUE);
 {$IFNDEF OPENGL}
 {$IFDEF HEXEN}
-  memcpy(@skvideopal[0], @videopal[0], SizeOf(skvideopal));
+  TDelphiRoutines.memcpy(@skvideopal[0], @videopal[0], SizeOf(skvideopal));
   skvideopal[0] := 0;
 {$ENDIF}
 {$ENDIF}
@@ -3859,7 +3859,7 @@ var
 begin
   if not Assigned(customcolormap) then
   begin
-    memmove(@cvideopal, @curpal, SizeOf(cvideopal));
+    TDelphiRoutines.memmove(@cvideopal, @curpal, SizeOf(cvideopal));
     exit;
   end;
 
@@ -4091,7 +4091,7 @@ begin
     TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), LW, LStart, LStop);
     for LY := LStop + 1 to LW - 1 do
       LBufl[LY] := $FF000000;
-    memcpy(LPl, LBufl, LW * SizeOf(LongWord));
+    TDelphiRoutines.memcpy(LPl, LBufl, LW * SizeOf(LongWord));
   end;
 
   memfree(pointer(LBufl), LW * SizeOf(LongWord));
@@ -4130,7 +4130,7 @@ begin
     begin
       LPl := @screen32[LX * SCREENWIDTH];
       TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), SCREENWIDTH, LStart, LStop);
-      memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
+      TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
     end;
 
     memfree(pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
@@ -4148,7 +4148,7 @@ begin
     begin
       LPb := @screens[SCN_FG][LX * SCREENWIDTH];
       TVideoStretch.StretchRow8(PVideoByteRow(LPb), PVideoByteRow(LBufb), SCREENWIDTH, LStart, LStop);
-      memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
+      TDelphiRoutines.memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
     end;
 
     memfree(pointer(LBufb), SCREENWIDTH * SizeOf(byte));
@@ -4203,7 +4203,7 @@ begin
     TVideoStretch.StretchRow32Opaque(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), LW, LStart, LStop);
     for LY := LStop + 1 to LW - 1 do
       LBufl[LY] := $FF000000;
-    memcpy(LPl, LBufl, LW * SizeOf(LongWord));
+    TDelphiRoutines.memcpy(LPl, LBufl, LW * SizeOf(LongWord));
   end;
 
   memfree(Pointer(LBufl), LW * SizeOf(LongWord));
@@ -4257,7 +4257,7 @@ begin
     begin
       LPl := @screen32[LX * SCREENWIDTH];
       TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), SCREENWIDTH, LStart, LStop);
-      memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
+      TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
     end;
 
     memfree(Pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
@@ -4275,7 +4275,7 @@ begin
     begin
       LPb := @screens[SCN_FG][LX * SCREENWIDTH];
       TVideoStretch.StretchRow8(PVideoByteRow(LPb), PVideoByteRow(LBufb), SCREENWIDTH, LStart, LStop);
-      memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
+      TDelphiRoutines.memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
     end;
 
     memfree(Pointer(LBufb), SCREENWIDTH * SizeOf(byte));

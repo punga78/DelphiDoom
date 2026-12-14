@@ -410,7 +410,7 @@ begin
     I_Error('R_InitSpriteDefs(): R_ConfigureSpriteDefs() was not called');
 
   sprites := Z_Malloc(numspritespresent * SizeOf(spritedef_t), PU_STATIC, nil);
-  ZeroMemory(sprites, numspritespresent * SizeOf(spritedef_t));
+  TDelphiRoutines.ZeroMemory(sprites, numspritespresent * SizeOf(spritedef_t));
 
   SetLength(names, numspritespresent);
   for i := 0 to numspritespresent - 1 do
@@ -1081,7 +1081,7 @@ begin
     else
     begin
       dc_translation := PByteArray(NativeInt(translationtables) - 256 +
-        (_SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
+        (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
       colfunc := fuzztranscolfunc;
       batchcolfunc := batchfuzztranscolfunc;
     end;
@@ -1099,7 +1099,7 @@ begin
     dc_translation := PByteArray(NativeInt(translationtables) - 256 +
 {$IFDEF HEXEN}vis._class * ((MAXPLAYERS - 1) * 256) +
 {$ENDIF}
-      (_SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
+      (TDelphiRoutines._SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
   end
   else if usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_translucent) then
   begin
@@ -1561,7 +1561,7 @@ begin
   else
   begin
     frm := thing.frame and FF_FRAMEMASK;
-    if IsIntegerInRange(frm, 0, sprdef.numframes) then
+    if TDelphiRoutines.IsIntegerInRange(frm, 0, sprdef.numframes) then
       sprframe := @sprdef.spriteframes[frm]
     else
     begin
@@ -1847,7 +1847,7 @@ begin
   else
   begin
     // diminished light
-    index := _SHR(xscale, LIGHTSCALESHIFT);
+    index := TDelphiRoutines._SHR(xscale, LIGHTSCALESHIFT);
 
     if index >= MAXLIGHTSCALE then
       index := MAXLIGHTSCALE - 1
@@ -1900,7 +1900,7 @@ begin
   hasExtraFloors := hasExtraFloors or (sec.midsec >= 0);  // JVAL: 3d Floors
 {$ENDIF}
 
-  lightnum := _SHR(sec.lightlevel, LIGHTSEGSHIFT) + extralight;
+  lightnum := TDelphiRoutines._SHR(sec.lightlevel, LIGHTSEGSHIFT) + extralight;
 
   if sec.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
   begin
@@ -1931,7 +1931,7 @@ begin
 {$IFNDEF OPENGL}
   if sec.midsec >= 0 then
   begin
-    lightnum2 := _SHR(sectors[sec.midsec].lightlevel, LIGHTSEGSHIFT) + extralight;
+    lightnum2 := TDelphiRoutines._SHR(sectors[sec.midsec].lightlevel, LIGHTSEGSHIFT) + extralight;
     if sectors[sec.midsec].renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
     begin
       if lightnum2 <= 0 then
@@ -2051,7 +2051,7 @@ begin
 
   // store information in a vissprite
   vis := @avis;
-  ZeroMemory(vis, SizeOf(vissprite_t));
+  TDelphiRoutines.ZeroMemory(vis, SizeOf(vissprite_t));
   vis.mo := viewplayer.mo;
   vis.texturemid := (BASEYCENTER * FRACUNIT) - (psp.sy - spritetopoffset[lump]);
   if viewplayer.mo <> nil then
@@ -2170,7 +2170,7 @@ begin
     playerlightlevel := s.lightlevel;
 
   lightnum :=
-    _SHR(playerlightlevel, LIGHTSEGSHIFT) + // JVAL: 3d Floors
+    TDelphiRoutines._SHR(playerlightlevel, LIGHTSEGSHIFT) + // JVAL: 3d Floors
     extralight;
 
   if lightnum <= 0 then
@@ -2486,8 +2486,8 @@ begin
   sx1 := spr.x1;
   sx2 := spr.x2;
   size := sx2 - sx1 + 1;
-  memsetsi(@clipbot[sx1], - 2, size);
-  memsetsi(@cliptop[sx1], - 2, size);
+  TDelphiRoutines.memsetsi(@clipbot[sx1], - 2, size);
+  TDelphiRoutines.memsetsi(@cliptop[sx1], - 2, size);
 
   if spr.cache <> nil then
   begin
@@ -2714,8 +2714,8 @@ begin
   if x2 < x1 then
     exit; // sos
   size := x2 - x1 + 1;
-  memsetsi(@clipbot[x1], - 2, size);
-  memsetsi(@cliptop[x1], - 2, size);
+  TDelphiRoutines.memsetsi(@clipbot[x1], - 2, size);
+  TDelphiRoutines.memsetsi(@cliptop[x1], - 2, size);
 
   if spr.lightcache <> nil then
   begin

@@ -587,7 +587,7 @@ begin
   newend.first := viewwidth;
   newend.last := $7fffffff;
   inc(newend);
-  ZeroMemory(@solidcol, SCREENWIDTH);
+  TDelphiRoutines.ZeroMemory(@solidcol, SCREENWIDTH);
 end;
 {$ENDIF}
 
@@ -855,8 +855,8 @@ begin
   // The seg is in the view range,
   // but not necessarily visible.
 {$IFDEF FPC}
-  angle1 := _SHRW(angle1 + ANG90, ANGLETOFINESHIFT);
-  angle2 := _SHRW(angle2 + ANG90, ANGLETOFINESHIFT);
+  angle1 := TDelphiRoutines._SHRW(angle1 + ANG90, ANGLETOFINESHIFT);
+  angle2 := TDelphiRoutines._SHRW(angle2 + ANG90, ANGLETOFINESHIFT);
 {$ELSE}
   angle1 := (angle1 + ANG90) shr ANGLETOFINESHIFT;
   angle2 := (angle2 + ANG90) shr ANGLETOFINESHIFT;
@@ -1061,8 +1061,8 @@ begin
   //  that touches the source post
   //  (adjacent pixels are touching).
 {$IFDEF FPC}
-  angle1 := _SHRW(angle1 + ANG90, ANGLETOFINESHIFT);
-  angle2 := _SHRW(angle2 + ANG90, ANGLETOFINESHIFT);
+  angle1 := TDelphiRoutines._SHRW(angle1 + ANG90, ANGLETOFINESHIFT);
+  angle2 := TDelphiRoutines._SHRW(angle2 + ANG90, ANGLETOFINESHIFT);
 {$ELSE}
   angle1 := (angle1 + ANG90) shr ANGLETOFINESHIFT;
   angle2 := (angle2 + ANG90) shr ANGLETOFINESHIFT;

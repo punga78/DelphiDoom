@@ -300,7 +300,7 @@ begin
     // new floor thinker
     result := true;
     floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-    memset(floor, 0, sizeof(floormove_t));
+    TDelphiRoutines.memset(floor, 0, sizeof(floormove_t));
     TTickRoutines.P_AddThinker(@floor.thinker);
     sec.specialdata := floor;
     floor.thinker._function.acp1 := @TH_MoveFloor;
@@ -614,7 +614,7 @@ begin
   //
   height := height + StepDelta;
   floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-  memset(floor, 0, SizeOf(floormove_t));
+  TDelphiRoutines.memset(floor, 0, SizeOf(floormove_t));
   TTickRoutines.P_AddThinker(@floor.thinker);
   sec.specialdata := floor;
   floor.thinker._function.acp1 := @TUdmfFloorRoutines.TH_MoveFloor;
@@ -1046,9 +1046,9 @@ begin
     waggle.sector := sector;
     waggle.originalHeight := sector.floorheight;
     waggle.accumulator := offset * FRACUNIT;
-    waggle.accDelta := _SHL(speed, 10);
+    waggle.accDelta := TDelphiRoutines._SHL(speed, 10);
     waggle.scale := 0;
-    waggle.targetScale := _SHL(height, 10);
+    waggle.targetScale := TDelphiRoutines._SHL(height, 10);
     waggle.scaleDelta := waggle.targetScale div (35 + ((3 * 35) * height) div 255);
     if timer <> 0 then
       waggle.ticker := timer * TICRATE

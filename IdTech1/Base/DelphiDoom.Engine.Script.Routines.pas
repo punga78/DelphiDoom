@@ -78,7 +78,7 @@ begin
   Result[ssrTan360] := @PS_Tan360;
   Result[ssrP_Random] := @TEngineRandomRoutines.P_Random;
   Result[ssrFormat] := @PS_Format;
-  Result[ssrIsIntegerInRange] := @IsIntegerInRange;
+  Result[ssrIsIntegerInRange] := @TDelphiRoutines.IsIntegerInRange;
   Result[ssrIsLongWordInRange] := @IsLongWordInRange;
   Result[ssrIsSingleInRange] := @IsFloatInRange;
   Result[ssrIsFloatInRange] := @IsFloatInRange;

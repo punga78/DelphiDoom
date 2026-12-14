@@ -231,7 +231,7 @@ end;
 //==============================================================================
 class function TRadixMapExtraRoutines.RX_SectorIndex(const ASec: Psector_t): integer;
 begin
-  result := pDiff(ASec, @sectors[0], SizeOf(sector_t));
+  result := TDelphiRoutines.pDiff(ASec, @sectors[0], SizeOf(sector_t));
 end;
 
 //==============================================================================

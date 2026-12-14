@@ -219,7 +219,7 @@ end;
 class function TRendererPk3Textures.R_DefaultPalette: TImagingPixels;
 begin
   SetLength(Result, IMAGING_PALETTE_SIZE);
-  memcpy(@Result[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
+  TDelphiRoutines.memcpy(@Result[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
 end;
 
 //==============================================================================
@@ -265,7 +265,7 @@ begin
 
   ASize := Length(LBytes);
   APatch := malloc(ASize);
-  memcpy(APatch, @LBytes[0], ASize);
+  TDelphiRoutines.memcpy(APatch, @LBytes[0], ASize);
   Result := True;
 end;
 
@@ -289,7 +289,7 @@ begin
   LHeight := ATexture.GetHeight;
   SetLength(LColors, LWidth * LHeight);
   if Length(LColors) > 0 then
-    memcpy(@LColors[0], ATexture.GetImage, Length(LColors) * SizeOf(LongWord));
+    TDelphiRoutines.memcpy(@LColors[0], ATexture.GetImage, Length(LColors) * SizeOf(LongWord));
 
   try
     if not pk3_flatbuilder.Build(LColors, LWidth, LHeight, R_DefaultPalette, LBytes) then
@@ -304,7 +304,7 @@ begin
 
   ASize := Length(LBytes);
   AFlat := malloc(ASize);
-  memcpy(AFlat, @LBytes[0], ASize);
+  TDelphiRoutines.memcpy(AFlat, @LBytes[0], ASize);
   Result := True;
 end;
 

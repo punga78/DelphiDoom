@@ -363,7 +363,7 @@ begin
     // The actual changing of the weapon is done
     //  when the weapon psprite can do it
     //  (read: not in the middle of an attack).
-    newweapon := weapontype_t(_SHR(cmd.buttons and BT_WEAPONMASK, BT_WEAPONSHIFT));
+    newweapon := weapontype_t(TDelphiRoutines._SHR(cmd.buttons and BT_WEAPONMASK, BT_WEAPONSHIFT));
 
     if (newweapon = wp_fist) and
        (player.weaponowned[Ord(wp_chainsaw)] <> 0) and (not (

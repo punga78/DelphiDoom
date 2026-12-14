@@ -119,7 +119,7 @@ begin
   if not TSetupBaseRoutines.P_GameValidThing(AThing._type) then
     Exit;
 
-  ZeroMemory(@LExtra, SizeOf(LExtra));
+  TDelphiRoutines.ZeroMemory(@LExtra, SizeOf(LExtra));
   LExtra.extraflags := UDMF_TF_SKILL_MASK or UDMF_TF_SINGLE or UDMF_TF_DM or UDMF_TF_COOP or UDMF_TF_HASZ;
   LExtra.x := AThing.x * FRACUNIT;
   LExtra.y := AThing.y * FRACUNIT;

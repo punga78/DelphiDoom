@@ -1478,8 +1478,8 @@ begin
   // turn to a new angle
   if actor.movedir < Ord(DI_NODIR) then
   begin
-    actor.angle := actor.angle and _SHLW(7, 29);
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    actor.angle := actor.angle and TDelphiRoutines._SHLW(7, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
 
     if delta < 0 then
       actor.angle := actor.angle + ANG90 div 2
@@ -1616,7 +1616,7 @@ begin
   else if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
 
     if delta > 0 then
       actor.angle := actor.angle - ANG90 div 2
@@ -1787,7 +1787,7 @@ begin
   for i := 0 to 2 do
   begin
     t := TEngineRandomRoutines.P_Random;
-    shootangle := actor.angle + _SHLW(t - TEngineRandomRoutines.P_Random, 20);
+    shootangle := actor.angle + TDelphiRoutines._SHLW(t - TEngineRandomRoutines.P_Random, 20);
     damage := 3 * (TEngineRandomRoutines.P_Random and 7) + 1;
 
     TMapBaseRoutines.P_LineAttack(actor, shootangle, 2048 * FRACUNIT, slope, damage);
@@ -1817,7 +1817,7 @@ begin
 
   slope := TMapBaseRoutines.P_AimLineAttack(actor, actor.angle, 2048 * FRACUNIT);
   t := TEngineRandomRoutines.P_Random;
-  shootangle := actor.angle + _SHLW(t - TEngineRandomRoutines.P_Random, 19);
+  shootangle := actor.angle + TDelphiRoutines._SHLW(t - TEngineRandomRoutines.P_Random, 19);
   damage := 3 * (TEngineRandomRoutines.P_Random mod 5 + 1);
 
   TMapBaseRoutines.P_LineAttack(actor, shootangle, 2048 * FRACUNIT, slope, damage);
@@ -2064,7 +2064,7 @@ begin
     // haleyjd 09/06/10: Very carefully preserved order of P_Random calls
     damage := (TEngineRandomRoutines.P_Random and 4) * 2;
     t := TEngineRandomRoutines.P_Random;
-    angle := bangle + _SHLW(t - TEngineRandomRoutines.P_Random, 19);
+    angle := bangle + TDelphiRoutines._SHLW(t - TEngineRandomRoutines.P_Random, 19);
     t := TEngineRandomRoutines.P_Random;
     slope := (t - TEngineRandomRoutines.P_Random) * 32 + slope;
     TMapBaseRoutines.P_LineAttack(actor, angle, 2112 * FRACUNIT, slope, damage);
@@ -2795,7 +2795,7 @@ begin
   end;
 
 {$IFDEF FPC}
-  exact := _SHRW(actor.angle, ANGLETOFINESHIFT);
+  exact := TDelphiRoutines._SHRW(actor.angle, ANGLETOFINESHIFT);
 {$ELSE}
   exact := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -2961,7 +2961,7 @@ begin
 
   // haleyjd 20110223: fix add w/ANG180
   r := TEngineRandomRoutines.P_Random;
-  an := _SHLW(r - TEngineRandomRoutines.P_Random, 22) + actor.angle + ANG180;
+  an := TDelphiRoutines._SHLW(r - TEngineRandomRoutines.P_Random, 22) + actor.angle + ANG180;
   mo.angle := an;
 
   TCommonMovementActions.P_ThrustMobj(mo, an, mo.info.speed);  // inlined in asm
@@ -2986,7 +2986,7 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + (24 * FRACUNIT), Ord(MT_INQARM));
 
   r := TEngineRandomRoutines.P_Random;
-  an := _SHLW(r - TEngineRandomRoutines.P_Random, 22) + actor.angle - ANG90;
+  an := TDelphiRoutines._SHLW(r - TEngineRandomRoutines.P_Random, 22) + actor.angle - ANG90;
   mo.angle := an;
 
   TCommonMovementActions.P_ThrustMobj(mo, an, mo.info.speed);  // inlined in asm
@@ -3188,7 +3188,7 @@ begin
   begin
     tagval := sector.tag - 100;
     force := (tagval mod 10) * 4096;
-    angle := _SHLW(tagval div 10, 29);
+    angle := TDelphiRoutines._SHLW(tagval div 10, 29);
     TCommonMovementActions.P_ThrustMobj(actor, angle, force);  // inlined in asm
   end;
 end;
@@ -3293,7 +3293,7 @@ begin
   name := TDehMainRoutines.DEH_GetString(mobjinfo[Ord(MT_TOKEN_QUEST1) - 1 + actor.info.speed].name2);
 
   // give quest and display message to players
-  quest := _SHLW(1, actor.info.speed - 1);
+  quest := TDelphiRoutines._SHLW(1, actor.info.speed - 1);
   for i := 0 to MAXPLAYERS - 1 do
   begin
     TGameSession.Players[i]._message := ShortString(name);
@@ -4125,9 +4125,9 @@ begin
   if actor.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
   begin
     if actor.target.flags and MF_SHADOW <> 0 then
-      actor.angle := actor.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 22)
+      actor.angle := actor.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 22)
     else if actor.target.flags and MF_MVIS <> 0 then
-      actor.angle := actor.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 23);
+      actor.angle := actor.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 23);
   end;
 end;
 

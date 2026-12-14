@@ -108,7 +108,7 @@ var
   LInfo: Pmobjinfo_t;
 begin
   LMobj := AStruct;
-  if not IsIntegerInRange(LMobj._type, 0, nummobjtypes - 1) then
+  if not TDelphiRoutines.IsIntegerInRange(LMobj._type, 0, nummobjtypes - 1) then
     exit;
 
   // Default values

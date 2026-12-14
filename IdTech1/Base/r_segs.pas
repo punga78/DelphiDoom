@@ -407,7 +407,7 @@ begin
       colfunc := maskedcolfunc;
   end;
 
-  lightnum := _SHR(
+  lightnum := TDelphiRoutines._SHR(
 {$IFDEF DOOM_OR_STRIFE}TRendererBsp.R_FakeFlat(frontsector, @tempsec, nil, nil, False).lightlevel
 {$ELSE}frontsector.lightlevel
 {$ENDIF},
@@ -503,9 +503,9 @@ begin
 {$ENDIF}
         begin
           if spryscale > 256 * FRACUNIT then
-            index := (_SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
+            index := (TDelphiRoutines._SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
           else
-            index := (_SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
+            index := (TDelphiRoutines._SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) * 320) div SCREENWIDTH;
           if index >= HLL_MAXLIGHTSCALE then
             index := HLL_MAXLIGHTSCALE - 1
           else if index < 0 then
@@ -515,7 +515,7 @@ begin
 {$IFDEF HEXEN}
         end;
 {$ENDIF}
-        index := _SHR(spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
+        index := TDelphiRoutines._SHR(spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
           index := MAXLIGHTSCALE - 1
@@ -955,7 +955,7 @@ begin
     if fixedcolormap = nil then
     begin
       sec2 := frontsector;
-      lightnum := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+      lightnum := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
 
       if r_fakecontrast then
         inc(lightnum, curline.fakecontrastlight);
@@ -982,7 +982,7 @@ begin
       if frontsector.midsec >= 0 then
       begin
         sec2 := @sectors[frontsector.midsec];
-        lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         if r_fakecontrast then
           inc(lightnum2, curline.fakecontrastlight);
 
@@ -1007,7 +1007,7 @@ begin
       else if pds.midsec <> nil then
       begin
         sec2 := pds.midsec;
-        lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         if r_fakecontrast then
           inc(lightnum2, curline.fakecontrastlight);
 
@@ -1036,18 +1036,18 @@ begin
           if backsector.midsec >= 0 then
           begin
             sec2 := @sectors[backsector.midsec];
-            lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight
+            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight
           end
           else
           begin
             sec2 := backsector;
-            lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
           end;
         end
         else
         begin
           sec2 := PSubsector_t(pds.midvis.ssector).sector; // JVAL: 20211112 - Fix lightlevel
-          lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+          lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         end;
         if r_fakecontrast then
           inc(lightnum2, curline.fakecontrastlight);
@@ -1295,7 +1295,7 @@ begin
   if ((pds.silhouette and SIL_TOP <> 0) or maskedtexture) and
      (pds.sprtopclip = nil) then
   begin
-    memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
+    TDelphiRoutines.memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
     R_CheckClipTable(@ceilingclip, start, rw_stopx - 1);
 {$ENDIF}
@@ -1306,7 +1306,7 @@ begin
   if ((pds.silhouette and SIL_BOTTOM <> 0) or maskedtexture) and
      (pds.sprbottomclip = nil) then
   begin
-    memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
+    TDelphiRoutines.memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
     R_CheckClipTable(@floorclip, start, rw_stopx - 1);
 {$ENDIF}
@@ -1679,7 +1679,7 @@ begin
     if fixedcolormap = nil then
     begin
       sec2 := frontsector;
-      lightnum := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+      lightnum := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
 
       if r_fakecontrast then
         inc(lightnum, curline.fakecontrastlight);
@@ -1706,7 +1706,7 @@ begin
       if frontsector.midsec >= 0 then
       begin
         sec2 := @sectors[frontsector.midsec];
-        lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         if r_fakecontrast then
           inc(lightnum2, curline.fakecontrastlight);
 
@@ -1734,7 +1734,7 @@ begin
       if pds.midsec <> nil then
       begin
         sec2 := pds.midsec;
-        lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+        lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         if r_fakecontrast then
           inc(lightnum2, curline.fakecontrastlight);
 
@@ -1763,18 +1763,18 @@ begin
           if backsector.midsec >= 0 then
           begin
             sec2 := @sectors[backsector.midsec];
-            lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight
+            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight
           end
           else
           begin
             sec2 := backsector;
-            lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+            lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
           end;
         end
         else
         begin
           sec2 := PSubsector_t(pds.midvis.ssector).sector; // JVAL: 20211112 - Fix lightlevel
-          lightnum2 := _SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
+          lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + extralight;
         end;
         if r_fakecontrast then
           inc(lightnum2, curline.fakecontrastlight);
@@ -1970,7 +1970,7 @@ begin
   if ((pds.silhouette and SIL_TOP <> 0) or maskedtexture) and
      (pds.sprtopclip = nil) then
   begin
-    memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
+    TDelphiRoutines.memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
     R_CheckClipTable(@ceilingclip, start, rw_stopx - 1);
 {$ENDIF}
@@ -1981,7 +1981,7 @@ begin
   if ((pds.silhouette and SIL_BOTTOM <> 0) or maskedtexture) and
      (pds.sprbottomclip = nil) then
   begin
-    memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
+    TDelphiRoutines.memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
     R_CheckClipTable(@floorclip, start, rw_stopx - 1);
 {$ENDIF}

@@ -1507,7 +1507,7 @@ begin
   if plyr.powers[Ord(pw_strength)] <> 0 then
   begin
     // slowly fade the berzerk out
-    bzc := 12 - _SHR(plyr.powers[Ord(pw_strength)], 6);
+    bzc := 12 - TDelphiRoutines._SHR(plyr.powers[Ord(pw_strength)], 6);
 
     if bzc > cnt then
       cnt := bzc;
@@ -1515,7 +1515,7 @@ begin
 
   if cnt <> 0 then
   begin
-    palette := _SHR(cnt + 7, 3);
+    palette := TDelphiRoutines._SHR(cnt + 7, 3);
 
     if palette >= NUMREDPALS then
       palette := NUMREDPALS - 1;
@@ -1524,7 +1524,7 @@ begin
   end
   else if plyr.bonuscount <> 0 then
   begin
-    palette := _SHR(plyr.bonuscount + 7, 3);
+    palette := TDelphiRoutines._SHR(plyr.bonuscount + 7, 3);
 
     if palette >= NUMBONUSPALS then
       palette := NUMBONUSPALS - 1;

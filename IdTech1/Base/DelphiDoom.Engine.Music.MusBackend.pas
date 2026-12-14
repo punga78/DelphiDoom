@@ -151,7 +151,7 @@ begin
   if FStream <> 0 then
     exit;
 
-  ZeroMemory(@FCapabilities, SizeOf(FCapabilities));
+  TDelphiRoutines.ZeroMemory(@FCapabilities, SizeOf(FCapabilities));
   FDevice := I_SelectDefaultMidiDevice;
 
   // First try midi mapper
@@ -297,7 +297,7 @@ begin
   AContext := 0;
   New(LSong);
   LSong.NextEvent := 0;
-  ZeroMemory(@LSong.Headers, SizeOf(LSong.Headers));
+  TDelphiRoutines.ZeroMemory(@LSong.Headers, SizeOf(LSong.Headers));
 
   if not (TryConvertMidiFile(AData, ASize, LSong) or TryConvert(AData, ASize, LSong)) then
   begin
@@ -415,7 +415,7 @@ begin
     if FCapabilities.dwSupport and MIDICAPS_VOLUME <> 0 then
     begin
       rc := midiOutSetVolume(HMIDIOUT(FStream),
-        _SHLW($FFFF * AVolume div 16, 16) or _SHLW(($FFFF * AVolume div 16), 0));
+        TDelphiRoutines._SHLW($FFFF * AVolume div 16, 16) or TDelphiRoutines._SHLW(($FFFF * AVolume div 16), 0));
       if rc <> MMSYSERR_NOERROR then
         FLog.Warning(Format('I_SetMusicVolume(): midiOutSetVolume failed, return value = %d'#13#10, [rc]));
     end

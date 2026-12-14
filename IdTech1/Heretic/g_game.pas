@@ -1167,14 +1167,14 @@ var
 begin
   LBase := I_BaseTiccmd;    // empty, or external driver
 
-  memcpy(ACommand, LBase, SizeOf(ACommand^));
+  TDelphiRoutines.memcpy(ACommand, LBase, SizeOf(ACommand^));
 
   ACommand.consistency := TGameRoutines.G_NetGame.ExpectedConsistency;
 
   LStrafe := gamekeydown[key_strafe] or
             (usemouse and mousebuttons[mousebstrafe]) or
             (usejoystick and joybuttons[joybstrafe]);
-  LSpeed := intval(gamekeydown[key_speed] or joybuttons[joybspeed]);
+  LSpeed := TDelphiRoutines.intval(gamekeydown[key_speed] or joybuttons[joybspeed]);
   if autorunmode = 0 then
   else if autorunmode = 1 then
     LSpeed := 1 - LSpeed
@@ -1314,7 +1314,7 @@ begin
     if gamekeydown[KEY_WEAPONS[LIndex]^] then
     begin
       ACommand.buttons := ACommand.buttons or BT_CHANGE;
-      ACommand.buttons := ACommand.buttons or _SHL(LIndex, BT_WEAPONSHIFT);
+      ACommand.buttons := ACommand.buttons or TDelphiRoutines._SHL(LIndex, BT_WEAPONSHIFT);
       break;
     end;
 
@@ -1509,7 +1509,7 @@ begin
   if LFlyheight < 0 then
     LFlyheight := LFlyheight + 16;
 
-  ACommand.lookfly := ACommand.lookfly or _SHL(LFlyheight, 4);
+  ACommand.lookfly := ACommand.lookfly or TDelphiRoutines._SHL(LFlyheight, 4);
 
   // Use artifact key
   if gamekeydown[key_useartifact] then
@@ -1549,7 +1549,7 @@ begin
   if sendsave then
   begin
     sendsave := false;
-    ACommand.buttons := BT_SPECIAL or BTS_SAVEGAME or _SHL(savegameslot, BTS_SAVESHIFT);
+    ACommand.buttons := BT_SPECIAL or BTS_SAVEGAME or TDelphiRoutines._SHL(savegameslot, BTS_SAVESHIFT);
   end;
 
   if sendcmdsave then
@@ -1648,7 +1648,7 @@ begin
   begin
     if TGameSession.PlayerInGame[LIndex] and (TGameSession.Players[LIndex].playerstate = PST_DEAD) then
       TGameSession.Players[LIndex].playerstate := PST_REBORN;
-    ZeroMemory(@TGameSession.Players[LIndex].frags, SizeOf(TGameSession.Players[LIndex].frags));
+    TDelphiRoutines.ZeroMemory(@TGameSession.Players[LIndex].frags, SizeOf(TGameSession.Players[LIndex].frags));
   end;
 
   // automatic wand start when advancing from one level to the next
@@ -1689,7 +1689,7 @@ begin
   Z_CheckHeap;
 
   // clear cmd building stuff
-  ZeroMemory(@gamekeydown, SizeOf(gamekeydown));
+  TDelphiRoutines.ZeroMemory(@gamekeydown, SizeOf(gamekeydown));
   joyxmove := 0;
   joyymove := 0;
   mousex := 0;
@@ -1698,8 +1698,8 @@ begin
   sendsave := false;
   sendcmdsave := false;
   TGameSession.Paused := false;
-  ZeroMemory(mousebuttons, SizeOf(mousebuttons));
-  ZeroMemory(joybuttons, SizeOf(joybuttons));
+  TDelphiRoutines.ZeroMemory(mousebuttons, SizeOf(mousebuttons));
+  TDelphiRoutines.ZeroMemory(joybuttons, SizeOf(joybuttons));
 end;
 
 var
@@ -1981,7 +1981,7 @@ begin
       // check for turbo cheats
       if (LCommand.forwardmove > TURBOTHRESHOLD) and
          ((TGameSession.GameTic and 31) = 0) and
-         (((_SHR(TGameSession.GameTic, 5)) and 3) = LIndex) then
+         (((TDelphiRoutines._SHR(TGameSession.GameTic, 5)) and 3) = LIndex) then
       begin
         sprintf(LMsg, '%s is turbo!', [player_names[LIndex]]);
         TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(LMsg);
@@ -2024,7 +2024,7 @@ begin
               if savedescription = '' then
                 savedescription := 'NET GAME';
               savegameslot :=
-                _SHR((LPl.cmd.buttons and BTS_SAVEMASK), BTS_SAVESHIFT);
+                TDelphiRoutines._SHR((LPl.cmd.buttons and BTS_SAVEMASK), BTS_SAVESHIFT);
               TGameSession.GameAction := ga_savegame;
             end;
         end;
@@ -2103,8 +2103,8 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_PlayerFinishLevel(APlayer: Pplayer_t);
 begin
-  ZeroMemory(@APlayer.powers, SizeOf(APlayer.powers));
-  ZeroMemory(@APlayer.keys, SizeOf(APlayer.keys));
+  TDelphiRoutines.ZeroMemory(@APlayer.powers, SizeOf(APlayer.powers));
+  TDelphiRoutines.ZeroMemory(@APlayer.keys, SizeOf(APlayer.keys));
   if Assigned(APlayer.mo) then
     APlayer.mo.flags := APlayer.mo.flags and not MF_SHADOW; // cancel invisibility
   APlayer.lookdir := 0;       // JVAL cancel lookdir Up/Down
@@ -2371,7 +2371,7 @@ begin
     TGameSession.WmInfo.plyr[LIndex].sitems := TGameSession.Players[LIndex].itemcount;
     TGameSession.WmInfo.plyr[LIndex].ssecret := TGameSession.Players[LIndex].secretcount;
     TGameSession.WmInfo.plyr[LIndex].stime := TTickState.LevelTime;
-    memcpy(@TGameSession.WmInfo.plyr[LIndex].frags, @TGameSession.Players[LIndex].frags, SizeOf(TGameSession.WmInfo.plyr[LIndex].frags));
+    TDelphiRoutines.memcpy(@TGameSession.WmInfo.plyr[LIndex].frags, @TGameSession.Players[LIndex].frags, SizeOf(TGameSession.WmInfo.plyr[LIndex].frags));
   end;
 
   TGameSession.GameState := GS_INTERMISSION;
@@ -2379,7 +2379,7 @@ begin
   amstate := am_inactive;
 
   if Assigned(statcopy) then
-    memcpy(statcopy, @TGameSession.WmInfo, SizeOf(TGameSession.WmInfo));
+    TDelphiRoutines.memcpy(statcopy, @TGameSession.WmInfo, SizeOf(TGameSession.WmInfo));
 
   TIntermissionRoutines.IN_Start(@TGameSession.WmInfo);
 end;
@@ -2997,7 +2997,7 @@ begin
 
   // Copy over the old data
 
-  memcpy(LNew_demobuffer, demobuffer, LCurrent_length);
+  TDelphiRoutines.memcpy(LNew_demobuffer, demobuffer, LCurrent_length);
 
   // Free the old buffer and point the demo pointers at the new buffer.
 
@@ -3362,7 +3362,7 @@ begin
     demo_p[0] := DEMOMARKER;
     demo_p := @demo_p[1];
 
-    TGameRoutines.G_Files.WriteFile(demoname, demobuffer, pDiff(demo_p, demobuffer, SizeOf(byte)));
+    TGameRoutines.G_Files.WriteFile(demoname, demobuffer, TDelphiRoutines.pDiff(demo_p, demobuffer, SizeOf(byte)));
     Z_Free(demobuffer);
     TGameSession.DemoRecording := false;
     I_Error('G_CheckDemoStatus(): Demo %s recorded', [demoname]);
@@ -3493,7 +3493,7 @@ initialization
   mousebuttons := PBooleanArray(@mousearray[0]);
   joybuttons := PBooleanArray(@joyarray[0]);
 
-  ZeroMemory(@pars, SizeOf(pars));
+  TDelphiRoutines.ZeroMemory(@pars, SizeOf(pars));
 
   pars[1, 1] := 30;
   pars[1, 2] := 75;

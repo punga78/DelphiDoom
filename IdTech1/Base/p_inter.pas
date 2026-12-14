@@ -120,7 +120,7 @@ begin
         exit;
       if ATarget.flags3_ex and MF3_EX_FREEZEDAMAGERESIST <> 0 then
         if ADamage > 1 then
-          ADamage := _SHR1(ADamage);
+          ADamage := TDelphiRoutines._SHR1(ADamage);
     end;
     if AInflictor.flags3_ex and MF3_EX_FLAMEDAMAGE <> 0 then
     begin
@@ -128,7 +128,7 @@ begin
         exit;
       if ATarget.flags4_ex and MF4_EX_FLAMEDAMAGERESIST <> 0 then
         if ADamage > 1 then
-          ADamage := _SHR1(ADamage);
+          ADamage := TDelphiRoutines._SHR1(ADamage);
     end;
   end;
 

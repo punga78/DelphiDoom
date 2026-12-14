@@ -800,7 +800,7 @@ begin
       LLumpSize := TWadRoutines.W_LumpLength(LPatch.patch);
       SetLength(LPatchbytes, LLumpSize);
       if LLumpSize > 0 then
-        memcpy(@LPatchbytes[0], LRealpatch, LLumpSize);
+        TDelphiRoutines.memcpy(@LPatchbytes[0], LRealpatch, LLumpSize);
       Z_ChangeTag(LRealpatch, PU_CACHE);
 
       LX1 := LPatch.originx;
@@ -835,7 +835,7 @@ begin
   end;
 
   if Length(LComposite) > 0 then
-    memcpy(ABlock, @LComposite[0], Length(LComposite));
+    TDelphiRoutines.memcpy(ABlock, @LComposite[0], Length(LComposite));
 end;
 
 //==============================================================================
@@ -1584,7 +1584,7 @@ begin
   SetLength(LFogbytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LFogbytes[0]);
   LFogdata := colormap_preparer.PrepareFog(LFogbytes, LColormapbytes, aprox_black, LColors);
-  memcpy(fog_colormaps, @LFogdata.Indexes[0], LLength);
+  TDelphiRoutines.memcpy(fog_colormaps, @LFogdata.Indexes[0], LLength);
   for LIndex := 0 to LLength - 1 do
     fog_colormaps32[LIndex] := LFogdata.Colors[LIndex]; // JVAL: Mars fog sectors
 end;
@@ -1610,7 +1610,7 @@ begin
   SetLength(LBytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LBytes[0]);
   LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
-  memcpy(colormaps, @LBytes[0], LLength);
+  TDelphiRoutines.memcpy(colormaps, @LBytes[0], LLength);
   v_translation := colormaps;
 {$IFNDEF OPENGL}
   TRendererMain.R_SetRenderingFunctions;
@@ -1848,7 +1848,7 @@ end;
 //==============================================================================
 class function TRendererData.R_NameForSideTexture(const ASide: SmallInt): char8_t;
 begin
-  ZeroMemory(@result, SizeOf(Result));
+  TDelphiRoutines.ZeroMemory(@result, SizeOf(Result));
   Result[0] := '-';
 
   if TRendererProfiles.IsNoSideTexture(R_RendererProfile, ASide) then

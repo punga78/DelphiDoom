@@ -419,7 +419,7 @@ begin
     LD := LAy - LAx div 2;
     while true do
     begin
-      mapscreen[ibetween(LY, 0, MAPY - 1), ibetween(LX, 0, MAPX - 1)] := LColor;
+      mapscreen[TDelphiRoutines.ibetween(LY, 0, MAPY - 1), TDelphiRoutines.ibetween(LX, 0, MAPX - 1)] := LColor;
       if LX = LX2 then
         exit;
       if LD >= 0 then
@@ -436,7 +436,7 @@ begin
     LD := LAx - LAy div 2;
     while true do
     begin
-      mapscreen[ibetween(LY, 0, MAPY - 1), ibetween(LX, 0, MAPX - 1)] := LColor;
+      mapscreen[TDelphiRoutines.ibetween(LY, 0, MAPY - 1), TDelphiRoutines.ibetween(LX, 0, MAPX - 1)] := LColor;
       if LY = LY2 then
         exit;
       if LD >= 0 then
@@ -465,7 +465,7 @@ begin
   RB_FindBoundaries;
   maplightblue := V_FindAproxColorIndex(@curpal, $8080FF, 1, 255);
 
-  ZeroMemory(@mapscreen, SizeOf(mapscreen));
+  TDelphiRoutines.ZeroMemory(@mapscreen, SizeOf(mapscreen));
   for LIndex := 0 to numlines - 1 do
     RB_DrawLine(@lines[LIndex], LIndex, true);   // Two-sided lines first
   for LIndex := 0 to numlines - 1 do
@@ -491,7 +491,7 @@ begin
   for LDrow := 6 to 179 do
   begin
     LSrow := RB_RadixYToMapX(briefing.MapPosition) + LDrow - 87;
-    if IsIntegerInRange(LSrow, 0, MAPY - 1) then
+    if TDelphiRoutines.IsIntegerInRange(LSrow, 0, MAPY - 1) then
     begin
       LSrc := @mapscreen[LSrow][0];
       LDest := @screens[SCN_TMP][LDrow * 320 + 9];
@@ -522,8 +522,8 @@ begin
   LC := V_FindAproxColorIndex(@curpal, LB + LG shl 8 + LR shl 16, 1, 255);
   for LIndex := -2 to 2 do
   begin
-    mapscreen[ibetween(LY + LIndex, 0, MAPY - 1), ibetween(LX + LIndex, 0, MAPX - 1)] := LC;
-    mapscreen[ibetween(LY + LIndex, 0, MAPY - 1), ibetween(LX - LIndex, 0, MAPX - 1)] := LC;
+    mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1), TDelphiRoutines.ibetween(LX + LIndex, 0, MAPX - 1)] := LC;
+    mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1), TDelphiRoutines.ibetween(LX - LIndex, 0, MAPX - 1)] := LC;
   end;
 end;
 
@@ -537,9 +537,9 @@ begin
   // the text is written on the spare screen of the status bar and its pixels go on the map
   LSwidth := V_GetScreenWidth(SCN_ST);
   LSheight := V_ScreensSize(SCN_ST) div LSwidth;
-  ZeroMemory(screens[SCN_ST], V_ScreensSize(SCN_ST));
+  TDelphiRoutines.ZeroMemory(screens[SCN_ST], V_ScreensSize(SCN_ST));
   LY := TRadixBriefingRoutines.RB_RadixYToMapX(AX);
-  LX := ibetween(TRadixBriefingRoutines.RB_RadixXToMapY(AY), 1, MAPX - 1);
+  LX := TDelphiRoutines.ibetween(TRadixBriefingRoutines.RB_RadixXToMapY(AY), 1, MAPX - 1);
   LW := M_SmallStringWidthNarrow(AText);
   LH := M_SmallStringHeight(AText);
   M_WriteSmallTextNarrow(LX, 1, AText, SCN_ST);
@@ -553,7 +553,7 @@ begin
     begin
       if (LMx >= MAPX) or (LX - 1 + LSecondIndex >= LSwidth) then
         break;
-      mapscreen[ibetween(LY + LIndex, 0, MAPY - 1)][LMx] := LSrc[LSecondIndex];
+      mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1)][LMx] := LSrc[LSecondIndex];
       inc(LMx);
     end;
   end;
@@ -841,7 +841,7 @@ begin
   if TWadRoutines.W_CheckNumForName('BACKIMG') >= 0 then
     V_DrawPatchFullScreenTMP320x200('BACKIMG')
   else
-    ZeroMemory(screens[SCN_TMP], 320 * 200);
+    TDelphiRoutines.ZeroMemory(screens[SCN_TMP], 320 * 200);
 
   RB_DrawFrame(2, 2, 110, 178);
   RB_DrawMap;

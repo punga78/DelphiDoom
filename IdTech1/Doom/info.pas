@@ -24695,11 +24695,11 @@ begin
   if not Assigned(states) then
   begin
     states := malloc(Ord(DO_NUMSTATES) * SizeOf(state_t));
-    memcpy(states, @DO_states, Ord(DO_NUMSTATES) * SizeOf(state_t));
+    TDelphiRoutines.memcpy(states, @DO_states, Ord(DO_NUMSTATES) * SizeOf(state_t));
     if M_CheckParm('-NODEHEXTRA') = 0 then
     begin
       realloc(pointer(states), Ord(DO_NUMSTATES) * SizeOf(state_t), EXTRANUMSTATES * SizeOf(state_t));
-      ZeroMemory(@states[Ord(DO_NUMSTATES)], SizeOf(state_t) * (EXTRANUMSTATES - Ord(DO_NUMSTATES)));
+      TDelphiRoutines.ZeroMemory(@states[Ord(DO_NUMSTATES)], SizeOf(state_t) * (EXTRANUMSTATES - Ord(DO_NUMSTATES)));
       for LIndex := Ord(DO_NUMSTATES) to EXTRANUMSTATES - 1 do
       begin
         states[LIndex].sprite := Ord(SPR_NULL);
@@ -24726,7 +24726,7 @@ begin
   if not Assigned(mobjinfo) then
   begin
     mobjinfo := malloc(Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
-    memcpy(mobjinfo, @DO_mobjinfo, Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
+    TDelphiRoutines.memcpy(mobjinfo, @DO_mobjinfo, Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
     for LIndex := 0 to Ord(DO_NUMMOBJTYPES) - 1 do
       if mobjinfo[LIndex].normalspeed = 0 then
         mobjinfo[LIndex].normalspeed := mobjinfo[LIndex].speed;

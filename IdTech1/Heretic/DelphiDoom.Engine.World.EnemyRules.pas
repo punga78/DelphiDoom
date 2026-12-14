@@ -921,7 +921,7 @@ begin
     end;
 
   if actor.flags4_ex and MF4_EX_RANGEHALF <> 0 then
-    dist := _SHR1(dist);
+    dist := TDelphiRoutines._SHR1(dist);
 
   if dist > 200 then
     dist := 200;
@@ -1120,7 +1120,7 @@ begin
   else if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
-    delta := actor.angle - _SHLW(actor.movedir, 29);
+    delta := actor.angle - TDelphiRoutines._SHLW(actor.movedir, 29);
 
     if delta > 0 then
       actor.angle := actor.angle - ANG90 div 2
@@ -3153,7 +3153,7 @@ class procedure TEnemyGameRules.BlurAim(actor: Pmobj_t);
 begin
   if actor.target.flags and MF_SHADOW <> 0 then
     if actor.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
-      actor.angle := actor.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
+      actor.angle := actor.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
 end;
 
 //==============================================================================

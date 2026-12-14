@@ -223,7 +223,7 @@ var
   destl: PLongWord;
 begin
   destl := @((ylookupdb[curbuffer][ds_y]^)[columnofs[ds_x1]]);
-  FillDWord(destl, ds_x2 - ds_x1 + 1, db_distance);
+  TDelphiRoutines.FillDWord(destl, ds_x2 - ds_x1 + 1, db_distance);
 end;
 
 var
@@ -288,7 +288,7 @@ begin
   begin
     info := @dbspancacheinfo[i];
     if (info.y >= p.start) and (info.y <= p.finish) then
-      FillDWord(info.destl, info.len, info.distance);
+      TDelphiRoutines.FillDWord(info.destl, info.len, info.distance);
   end;
   result := 0;
 end;
@@ -716,7 +716,7 @@ var
 //==============================================================================
 class function TRendererDepthBufferLocal._cleardb_thread_worker(parms: Pdbclear_t): integer; stdcall;
 begin
-  ZeroMemory(depthbuffer[parms.curbuffer], SCREENWIDTH * viewheight * SizeOf(LongWord));
+  TDelphiRoutines.ZeroMemory(depthbuffer[parms.curbuffer], SCREENWIDTH * viewheight * SizeOf(LongWord));
   dbspan_y_min := MAXHEIGHT + 1;
   dbspan_y_max := -1;
   result := 0;
@@ -735,7 +735,7 @@ begin
   for i := 0 to NUMDEPTHBUFFERS - 1 do
   begin
     depthbuffer[i] := mallocA(dbsize, $10000, depthbuffertmp[i]); // JVAL: Memory padding may increase performance until 4%
-    ZeroMemory(depthbuffer[i], SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+    TDelphiRoutines.ZeroMemory(depthbuffer[i], SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   end;
   dbspan_y_min := MAXHEIGHT + 1;
   dbspan_y_max := -1;

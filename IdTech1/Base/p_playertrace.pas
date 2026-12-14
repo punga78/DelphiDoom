@@ -159,7 +159,7 @@ begin
     exit;
 
   LHistory := @playerhistory[LPid];
-  ZeroMemory(LHistory, SizeOf(playertracehistory_t));
+  TDelphiRoutines.ZeroMemory(LHistory, SizeOf(playertracehistory_t));
 end;
 
 //==============================================================================

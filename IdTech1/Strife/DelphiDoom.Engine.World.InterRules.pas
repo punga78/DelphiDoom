@@ -574,7 +574,7 @@ begin
     // bullets
     Ord(SPR_BLIT): // haleyjd: fixed missing MF_DROPPED check
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_bullets, intval(special.flags and MF_DROPPED = 0)) then
+        if not TInterRoutines.P_GiveAmmo(player, am_bullets, TDelphiRoutines.intval(special.flags and MF_DROPPED = 0)) then
           exit;
       end;
 
@@ -856,7 +856,7 @@ begin
     // broken coupling object's speed is NOT 8... it is 512*FRACUNIT. For
     // strict portability beyond the x86, we need to AND the operand by 31.
     if (special.info.speed <> 8) or (player.questflags and QF_QUEST6 = 0) then
-      player.questflags := player.questflags or _SHLW(1, (special.info.speed - 1) and 31);
+      player.questflags := player.questflags or TDelphiRoutines._SHLW(1, (special.info.speed - 1) and 31);
   end;
 
   if special.special <> 0 then
@@ -910,8 +910,8 @@ begin
 
     if target.player <> nil then
     begin
-      p.frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
-        p.frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
+      p.frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
+        p.frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
       if TGameSession.NetGame then
       begin
         sprintf(plrkilledmsg, TDehMainRoutines.DEH_GetString('%s killed %s'),
@@ -932,8 +932,8 @@ begin
   begin
     // count environment kills against you
     if source = nil then
-      p.frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
-        p.frags[pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
+      p.frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] :=
+        p.frags[TDelphiRoutines.pDiff(target.player, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]))] + 1;
 
     if (TGameSession.GameMap = 29) and not TGameSession.NetGame then
     begin
@@ -1015,7 +1015,7 @@ begin
     end;
   end;
   if target.player <> nil then    // JVAL: Script Events
-    PS_EventPlayerDied(pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
+    PS_EventPlayerDied(TDelphiRoutines.pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
   PS_EventActorDied(target, source); // JVAL: Script Events
 
   // Drop stuff.
@@ -1118,7 +1118,7 @@ begin
             P_GiveVoiceObjective('VOC13', 'LOG13', 0);
 
             item := Ord(MT_COUPLING_BROKEN);
-            TGameSession.Players[0].questflags := TGameSession.Players[0].questflags or _SHLW(1, mobjinfo[Ord(MT_COUPLING)].speed - 1);
+            TGameSession.Players[0].questflags := TGameSession.Players[0].questflags or TDelphiRoutines._SHLW(1, mobjinfo[Ord(MT_COUPLING)].speed - 1);
           end;
 
         else
@@ -1295,7 +1295,7 @@ begin
     end;
 
 {$IFDEF FPC}
-    ang := _SHRW(ang, ANGLETOFINESHIFT);
+    ang := TDelphiRoutines._SHRW(ang, ANGLETOFINESHIFT);
 {$ELSE}
     ang := ang shr ANGLETOFINESHIFT;
 {$ENDIF}

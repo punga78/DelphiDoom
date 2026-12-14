@@ -2016,7 +2016,7 @@ var
 begin
   for i := 0 to Ord(load_end) - 1 do
   begin
-    ZeroMemory(@savegameshots[i], SizeOf(menuscreenbuffer_t));
+    TDelphiRoutines.ZeroMemory(@savegameshots[i], SizeOf(menuscreenbuffer_t));
     if fexists(SV_GetSaveGameName(i)) then
     begin
       savegamestrings[i] := SV_GetSaveGameDescription(i);
@@ -2027,12 +2027,12 @@ begin
           seek(handle, Length(savegamestrings[i]) + Length(HXS_VERSION_TEXT) + 2);
           BlockRead(handle, savegameshots[i], SizeOf(menuscreenbuffer_t), numread);
           if numread <> SizeOf(menuscreenbuffer_t) then
-            ZeroMemory(@savegameshots[i], SizeOf(menuscreenbuffer_t));
+            TDelphiRoutines.ZeroMemory(@savegameshots[i], SizeOf(menuscreenbuffer_t));
         finally
           close(handle);
         end;
       except
-        ZeroMemory(@savegameshots[i], SizeOf(menuscreenbuffer_t));
+        TDelphiRoutines.ZeroMemory(@savegameshots[i], SizeOf(menuscreenbuffer_t));
       end;
     end
     else
@@ -2641,7 +2641,7 @@ var
 begin
   M_WriteCenterText2('Controls', 15);
 
-  autorunmode := GetIntegerInRange(autorunmode, 0, 2);
+  autorunmode := TDelphiRoutines.GetIntegerInRange(autorunmode, 0, 2);
   ppos := M_WriteText3(ControlsDef.x, ControlsDef.y + ControlsDef.itemheight * Ord(ctrl_autorun), 'Always run: ');
   M_WriteWhiteText3(ppos.x, ppos.y, mautorunstrings[autorunmode]);
 
@@ -2722,7 +2722,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsAutorun(choice: integer);
 begin
-  autorunmode := GetIntegerInRange(autorunmode, 0, 2);
+  autorunmode := TDelphiRoutines.GetIntegerInRange(autorunmode, 0, 2);
   inc(autorunmode);
   if autorunmode = 3 then
     autorunmode := 0;
@@ -2872,7 +2872,7 @@ begin
     0: chasecamera_viewxy := chasecamera_viewxy - 8;
     1: chasecamera_viewxy := chasecamera_viewxy + 8;
   end;
-  chasecamera_viewxy := ibetween(chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
+  chasecamera_viewxy := TDelphiRoutines.ibetween(chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
 end;
 
 //==============================================================================
@@ -2886,7 +2886,7 @@ begin
     0: chasecamera_viewz := chasecamera_viewz - 4;
     1: chasecamera_viewz := chasecamera_viewz + 4;
   end;
-  chasecamera_viewz := ibetween(chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
+  chasecamera_viewz := TDelphiRoutines.ibetween(chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
 end;
 
 const
@@ -3429,7 +3429,7 @@ begin
     1: automaptraceplayer := automaptraceplayer + 64;
   end;
 
-  automaptraceplayer := ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
+  automaptraceplayer := TDelphiRoutines.ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
 end;
 
 //==============================================================================
@@ -3441,7 +3441,7 @@ class procedure TMenuLocalRoutines.M_DrawDisplayAutomapOptions;
 begin
   M_DrawDisplayOptions;
 
-  automaptraceplayer := ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
+  automaptraceplayer := TDelphiRoutines.ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
   M_DrawThermo(
     OptionsDisplayAutomapDef.x, OptionsDisplayAutomapDef.y + OptionsDisplayAutomapDef.itemheight * (Ord(od_automapplayertrace) + 1), 16, (automaptraceplayer + 31) div 64);
 end;
@@ -3483,11 +3483,11 @@ var
 begin
   M_DrawDisplayOptions;
 
-  chasecamera_viewxy := ibetween(chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
+  chasecamera_viewxy := TDelphiRoutines.ibetween(chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
   ppos := M_WriteText3(OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraxy), 'Chase Camera XY position: ');
   M_WriteWhiteText3(ppos.x, ppos.y, itoa(chasecamera_viewxy));
 
-  chasecamera_viewz := ibetween(chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
+  chasecamera_viewz := TDelphiRoutines.ibetween(chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
   ppos := M_WriteText3(OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraz), 'Chase Camera Z position: ');
   M_WriteWhiteText3(ppos.x, ppos.y, itoa(chasecamera_viewz));
 
@@ -3591,12 +3591,12 @@ var
 begin
   M_DrawDisplayOptions;
 
-  r_voxellightmapaccuracy := ibetween(r_voxellightmapaccuracy, 0, 2);
+  r_voxellightmapaccuracy := TDelphiRoutines.ibetween(r_voxellightmapaccuracy, 0, 2);
 
   ppos := M_WriteText3(OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * Ord(ol_lightmapvoxelaccuracy), 'Voxel illumination accuracy: ');
   M_WriteWhiteText3(ppos.x, ppos.y, strlightmapvoxelaccuracy[r_voxellightmapaccuracy]);
 
-  r_lightmapfadeoutfunc := ibetween(r_lightmapfadeoutfunc, 0, NUMLIGHTMAPFADEOUTFUNCS - 1);
+  r_lightmapfadeoutfunc := TDelphiRoutines.ibetween(r_lightmapfadeoutfunc, 0, NUMLIGHTMAPFADEOUTFUNCS - 1);
   lightmapcolorintensityidx := (lightmapcolorintensity - 32) div 8;
 
   ppos := M_WriteText3(OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * Ord(ol_lightmapfunc), 'Fadeout function: ');
@@ -3669,7 +3669,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeVoxelOptimization(choice: integer);
 begin
-  vx_maxoptimizerpasscount := GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
+  vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
   if vx_maxoptimizerpasscount = MAX_VX_OPTIMIZE then
     vx_maxoptimizerpasscount := 0
   else
@@ -3692,7 +3692,7 @@ var
 begin
   M_DrawDisplayOptions;
 
-  vx_maxoptimizerpasscount := GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
+  vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
   ppos := M_WriteText3(OptionsDisplayOpenGLVoxelsDef.x, OptionsDisplayOpenGLVoxelsDef.y + OptionsDisplayOpenGLVoxelsDef.itemheight * Ord(od_glv_optimize), 'Voxel mesh optimization: ');
   M_WriteWhiteText3(ppos.x, ppos.y, str_voxeloptimizemethod[vx_maxoptimizerpasscount]);
 end;
@@ -3738,12 +3738,12 @@ var
 //==============================================================================
 class procedure TMenuLocalRoutines._ChangeFogDensity(choice: integer; var density: integer);
 begin
-  density := GetIntegerInRange(density, fogdensities[0], fogdensities[NUMFOGDENSITIES - 1]);
+  density := TDelphiRoutines.GetIntegerInRange(density, fogdensities[0], fogdensities[NUMFOGDENSITIES - 1]);
   if choice = 0 then
     density := density - 25
   else
     density := density + 25;
-  density := GetIntegerInRange(density, fogdensities[0], fogdensities[NUMFOGDENSITIES - 1]);
+  density := TDelphiRoutines.GetIntegerInRange(density, fogdensities[0], fogdensities[NUMFOGDENSITIES - 1]);
 end;
 
 //==============================================================================
@@ -4965,13 +4965,13 @@ begin
   begin
     for x := 0 to (320 div 64) - 1 do
     begin
-      memcpy(@screens[SCN_TMP, dest], @src[_SHL(y and 63, 6)], 64);
+      TDelphiRoutines.memcpy(@screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 64);
       dest := dest + 64;
     end;
 
     if 320 and 63 <> 0 then
     begin
-      memcpy(@screens[SCN_TMP, dest], @src[_SHL(y and 63, 6)], 320 and 63);
+      TDelphiRoutines.memcpy(@screens[SCN_TMP, dest], @src[TDelphiRoutines._SHL(y and 63, 6)], 320 and 63);
       dest := dest + (320 and 63);
     end;
   end;

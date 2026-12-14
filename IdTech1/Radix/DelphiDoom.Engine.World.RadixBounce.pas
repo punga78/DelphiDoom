@@ -186,7 +186,7 @@ begin
       if LBack.floorheight > LOpeningBottom then
         LOpeningBottom := LBack.floorheight;
     end;
-    LBounced := TRadixBounceRules.BouncesOnLine(LSolid, RX_ShootableLine(pDiff(LLine, @lines[0], SizeOf(line_t))),
+    LBounced := TRadixBounceRules.BouncesOnLine(LSolid, RX_ShootableLine(TDelphiRoutines.pDiff(LLine, @lines[0], SizeOf(line_t))),
       mo.z, LOpeningBottom, LOpeningTop);
     if LBounced then
       TBouncingRoutines.P_WallBounceMobj(mo, LLine);

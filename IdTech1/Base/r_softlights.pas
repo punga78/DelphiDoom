@@ -289,8 +289,8 @@ var
     else
     begin
       f := (x - 128) / 128 * 4.9065;
-      result := ibetween(127 + trunc(164 * arctan(tanh(f / 2)) + 0.778), -255, 255);
-      result := ibetween(round(sqrt(255 * 255 - sqr(255 - result))), 0, 255);
+      result := TDelphiRoutines.ibetween(127 + trunc(164 * arctan(tanh(f / 2)) + 0.778), -255, 255);
+      result := TDelphiRoutines.ibetween(round(sqrt(255 * 255 - sqr(255 - result))), 0, 255);
     end;
   end;
 
@@ -313,13 +313,13 @@ begin
         else if r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_LINEAR then
           c := 255 - c
         else if r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_CURVED then
-          c := ibetween(round(255 - c * sqrt(c) / 16), 0, 255)
+          c := TDelphiRoutines.ibetween(round(255 - c * sqrt(c) / 16), 0, 255)
         else if r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_PERSIST then
-          c := ibetween(round(255 - c * c / 256), 0, 255)
+          c := TDelphiRoutines.ibetween(round(255 - c * c / 256), 0, 255)
         else if r_lightmapfadeoutfunc = LIGHTMAPFADEOUT_SIGMOID then
           c := _sigmoid(255 - c)
         else
-          c := ibetween(round(255 * cos(c / 256 * pi / 2)), 0, 255);
+          c := TDelphiRoutines.ibetween(round(255 * cos(c / 256 * pi / 2)), 0, 255);
         lighttexture[i * LIGHTTEXTURESIZE + j] := c * lightmapcolorintensity;
         if j < lightexturelookup[i].topdelta then
           lightexturelookup[i].topdelta := j;
@@ -1597,9 +1597,9 @@ var
 //==============================================================================
 class procedure TRendererSoftLightsLocal.R_SetUpLightEffects(const pass: lightmappass_t);
 begin
-  lightmapcolorintensity := ibetween(lightmapcolorintensity, MINLMCOLORSENSITIVITY, MAXLMCOLORSENSITIVITY);
-  lightwidthfactor := ibetween(lightwidthfactor, MINLIGHTWIDTHFACTOR, MAXLIGHTWIDTHFACTOR);
-  r_lightmapfadeoutfunc := ibetween(r_lightmapfadeoutfunc, 0, NUMLIGHTMAPFADEOUTFUNCS - 1);
+  lightmapcolorintensity := TDelphiRoutines.ibetween(lightmapcolorintensity, MINLMCOLORSENSITIVITY, MAXLMCOLORSENSITIVITY);
+  lightwidthfactor := TDelphiRoutines.ibetween(lightwidthfactor, MINLIGHTWIDTHFACTOR, MAXLIGHTWIDTHFACTOR);
+  r_lightmapfadeoutfunc := TDelphiRoutines.ibetween(r_lightmapfadeoutfunc, 0, NUMLIGHTMAPFADEOUTFUNCS - 1);
   if (old_lightmapcolorintensity <> lightmapcolorintensity) or (old_lightmapfadeoutfunc <> r_lightmapfadeoutfunc) then
   begin
     old_lightmapcolorintensity := lightmapcolorintensity;

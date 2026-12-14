@@ -91,12 +91,12 @@ begin
   begin
     if deathmatch_p < MAX_DEATHMATCH_STARTS then
     begin
-      memcpy(@deathmatchstarts[deathmatch_p], mthing, SizeOf(mthing^));
+      TDelphiRoutines.memcpy(@deathmatchstarts[deathmatch_p], mthing, SizeOf(mthing^));
       if uthing <> nil then
-        memcpy(@udeathmatchstarts[deathmatch_p], uthing, SizeOf(uthing^))
+        TDelphiRoutines.memcpy(@udeathmatchstarts[deathmatch_p], uthing, SizeOf(uthing^))
       else
       begin
-        ZeroMemory(@udeathmatchstarts[deathmatch_p], SizeOf(uthing^));
+        TDelphiRoutines.ZeroMemory(@udeathmatchstarts[deathmatch_p], SizeOf(uthing^));
         if mthing.options and 1 <> 0 then
           udeathmatchstarts[deathmatch_p].extraflags :=
             udeathmatchstarts[deathmatch_p].extraflags or UDMF_TF_SKILL1 or UDMF_TF_SKILL2;
@@ -157,7 +157,7 @@ begin
 
   if uthing <> nil then
   begin
-    bit := _SHL(1, Ord(TGameSession.GameSkill));
+    bit := TDelphiRoutines._SHL(1, Ord(TGameSession.GameSkill));
     if bit and uthing.extraflags = 0 then
       exit;
   end
@@ -168,7 +168,7 @@ begin
     else if TGameSession.GameSkill = sk_nightmare then
       bit := 4
     else
-      bit := _SHL(1, Ord(TGameSession.GameSkill) - 1);
+      bit := TDelphiRoutines._SHL(1, Ord(TGameSession.GameSkill) - 1);
 
     if mthing.options and bit = 0 then
       exit;

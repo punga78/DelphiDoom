@@ -243,7 +243,7 @@ begin
       LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
       LBytes := colormap_preparer.ExpandRows(LBytes, NUMCOLORMAPS, LMaps);
       customcolormaps[LIndex].colormap := Z_Malloc(Length(LBytes), PU_STATIC, nil);
-      memcpy(customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));
+      TDelphiRoutines.memcpy(customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));
       customcolormaps[LIndex].lump := LLumps[LIndex];
       customcolormaps[LIndex].name := ShortString(LNames[LLumps[LIndex]]);
       customcolormaps[LIndex].nummaps := LMaps;

@@ -788,7 +788,7 @@ class procedure TWorkerRoutines.MT_ZeroMemory(const ADest: pointer;
   const ACount: integer; AThreadsUse: integer);
 begin
   if not Assigned(mt_memory) then
-    ZeroMemory(ADest, ACount)
+    TDelphiRoutines.ZeroMemory(ADest, ACount)
   else
     mt_memory.ZeroMemory(ADest, ACount, AThreadsUse);
 end;
@@ -802,7 +802,7 @@ class procedure TWorkerRoutines.MT_memset(const ADest: pointer; const AValue: in
   const ACount: integer; AThreadsUse: integer);
 begin
   if not Assigned(mt_memory) then
-    memset(ADest, AValue, ACount)
+    TDelphiRoutines.memset(ADest, AValue, ACount)
   else
     mt_memory.Fill(ADest, AValue, ACount, AThreadsUse);
 end;
@@ -816,7 +816,7 @@ class procedure TWorkerRoutines.MT_memseti(const ADest: pointer; const AValue: i
   const ACount: integer; AThreadsUse: integer);
 begin
   if not Assigned(mt_memory) then
-    memseti(ADest, AValue, ACount)
+    TDelphiRoutines.memseti(ADest, AValue, ACount)
   else
     mt_memory.FillInteger(ADest, AValue, ACount, AThreadsUse);
 end;
@@ -830,7 +830,7 @@ class procedure TWorkerRoutines.MT_memcpy(const ADest: pointer; const ASource: p
   const ACount: integer; AThreadsUse: integer);
 begin
   if not Assigned(mt_memory) then
-    memcpy(ADest, ASource, ACount)
+    TDelphiRoutines.memcpy(ADest, ASource, ACount)
   else
     mt_memory.Copy(ADest, ASource, ACount, AThreadsUse);
 end;

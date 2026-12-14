@@ -123,7 +123,7 @@ end;
 class procedure TPlayerThinkRoutines.P_Thrust(APlayer: Pplayer_t; AAngle: angle_t; const AMove: fixed_t);
 begin
 {$IFDEF FPC}
-  AAngle := _SHRW(AAngle, ANGLETOFINESHIFT);
+  AAngle := TDelphiRoutines._SHRW(AAngle, ANGLETOFINESHIFT);
 {$ELSE}
   AAngle := AAngle shr ANGLETOFINESHIFT;
 {$ENDIF}
@@ -588,7 +588,7 @@ var
 begin
   LCmd := @APlayer.cmd;
 
-  APlayer.mo.angle := APlayer.mo.angle + _SHLW(LCmd.angleturn, 16);
+  APlayer.mo.angle := APlayer.mo.angle + TDelphiRoutines._SHLW(LCmd.angleturn, 16);
 
   // Do not let the player control movement
   //  if not onground.

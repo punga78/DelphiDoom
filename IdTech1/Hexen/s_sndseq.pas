@@ -336,7 +336,7 @@ begin
         I_Warning('S_InitSequenceScript():  Nested Script Error'#13#10);
 
       LTempDataStart := PIntegerArray(Z_Malloc(SS_TEMPBUFFER_SIZE, PU_STATIC, nil));
-      memset(LTempDataStart, 0, SS_TEMPBUFFER_SIZE);
+      TDelphiRoutines.memset(LTempDataStart, 0, SS_TEMPBUFFER_SIZE);
       LTempDataPtr := @LTempDataStart[0];
       LIndex := 0;
       while LIndex < SS_MAX_SCRIPTS do
@@ -447,7 +447,7 @@ begin
       inc(LTempDataPtr);
       LDataSize := NativeInt(LTempDataPtr) - NativeInt(LTempDataStart);
       SequenceData[LFreeSequence] := PIntegerArray(Z_Malloc(LDataSize, PU_STATIC, nil));
-      memcpy(SequenceData[LFreeSequence], LTempDataStart, LDataSize);
+      TDelphiRoutines.memcpy(SequenceData[LFreeSequence], LTempDataStart, LDataSize);
       Z_Free(LTempDataStart);
       LInSequence := -1;
     end

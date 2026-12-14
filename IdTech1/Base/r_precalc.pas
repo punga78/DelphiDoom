@@ -162,7 +162,7 @@ begin
   for LI := 0 to 255 do
   begin
     LP := malloc(256 * SizeOf(Integer));
-    memcpy(LP, @AValues[LI * 256], 256 * SizeOf(Integer));
+    TDelphiRoutines.memcpy(LP, @AValues[LI * 256], 256 * SizeOf(Integer));
     ARows[LI] := LP;
   end;
 end;

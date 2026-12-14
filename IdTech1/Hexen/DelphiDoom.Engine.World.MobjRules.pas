@@ -537,7 +537,7 @@ begin
   if (pl <> nil) and (mo.z < mo.floorz) and (laddertics = 0) then
   begin
     pl.viewheight := pl.viewheight - mo.floorz - mo.z;
-    pl.deltaviewheight := _SHR3(PVIEWHEIGHT - pl.crouchheight - pl.viewheight);
+    pl.deltaviewheight := TDelphiRoutines._SHR3(PVIEWHEIGHT - pl.crouchheight - pl.viewheight);
   end;
   result := laddertics;
 end;
@@ -566,7 +566,7 @@ begin
     if (mo.flags and MF_SKULLFLY = 0) and (mo.flags and MF_INFLOAT = 0) then
     begin
       dist := TMapUtilRoutines.P_AproxDistance(mo.x - mo.target.x, mo.y - mo.target.y);
-      delta := mo.target.z + _SHR1(mo.height) - mo.z;
+      delta := mo.target.z + TDelphiRoutines._SHR1(mo.height) - mo.z;
       if (delta < 0) and (dist < -(delta * 3)) then
         mo.z := mo.z - TCommonMovementActions.P_FloatSpeed(mo)
       else if (delta > 0) and (dist < (delta * 3)) then
@@ -578,7 +578,7 @@ begin
      (mo.z > mo.floorz) and
      (TTickState.LevelTime and 2 <> 0) then
   begin
-    mo.z := mo.z + finesine[(FINEANGLES div 20 * _SHR2(TTickState.LevelTime)) and FINEMASK];
+    mo.z := mo.z + finesine[(FINEANGLES div 20 * TDelphiRoutines._SHR2(TTickState.LevelTime)) and FINEMASK];
   end;
 end;
 
@@ -650,7 +650,7 @@ begin
         pl.jumpTics := 7;// delay any jumping for a short time
         if (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 8) and (mo.flags2 and MF2_FLY = 0) then
         begin // squat down
-          pl.deltaviewheight := _SHR3(mo.momz);
+          pl.deltaviewheight := TDelphiRoutines._SHR3(mo.momz);
           // JVAL: 20211101 - Crouch
           if G_PlayingEngineVersion >= VERSION207 then
             pl.deltaviewheight := TEngineFixedRoutines.FixedMul(pl.deltaviewheight, TEngineFixedRoutines.FixedDiv(mo.height, mo.info.height));
@@ -847,9 +847,9 @@ begin
   if (mobj.momx <> 0) or (mobj.momy <> 0) or
      (mobj.z <> mobj.floorz) or (mobj.momz <> 0) then
   begin
-    xfrac := _SHR3(mobj.momx);
-    yfrac := _SHR3(mobj.momy);
-    zfrac := _SHR3(mobj.momz);
+    xfrac := TDelphiRoutines._SHR3(mobj.momx);
+    yfrac := TDelphiRoutines._SHR3(mobj.momy);
+    zfrac := TDelphiRoutines._SHR3(mobj.momz);
     changexy := (xfrac <> 0) or (yfrac <> 0);
 
     for i := 0 to 7 do
@@ -938,7 +938,7 @@ begin
   if pl = nil then
     exit;
 
-  pl.deltaviewheight := _SHR3(mo.momz);
+  pl.deltaviewheight := TDelphiRoutines._SHR3(mo.momz);
   if mo.momz < -23 * FRACUNIT then
   begin
     TInterRoutines.P_FallingDamage(mo.player);
@@ -1066,7 +1066,7 @@ begin
   end
   else if mthing._type > 1 then
   begin // Set color translation bits for player sprites
-    result.flags := result.flags or _SHL(mthing._type - 1, MF_TRANSSHIFT);
+    result.flags := result.flags or TDelphiRoutines._SHL(mthing._type - 1, MF_TRANSSHIFT);
   end;
 
   if result.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
@@ -1184,12 +1184,12 @@ begin
   begin
     if deathmatch_p < MAX_DEATHMATCH_STARTS then
     begin
-      memcpy(@deathmatchstarts[deathmatch_p], mthing, SizeOf(mthing^));
+      TDelphiRoutines.memcpy(@deathmatchstarts[deathmatch_p], mthing, SizeOf(mthing^));
       if uthing <> nil then
-        memcpy(@udeathmatchstarts[deathmatch_p], uthing, SizeOf(uthing^))
+        TDelphiRoutines.memcpy(@udeathmatchstarts[deathmatch_p], uthing, SizeOf(uthing^))
       else
       begin
-        ZeroMemory(@udeathmatchstarts[deathmatch_p], SizeOf(uthing^));
+        TDelphiRoutines.ZeroMemory(@udeathmatchstarts[deathmatch_p], SizeOf(uthing^));
         if mthing.options and 1 <> 0 then
           udeathmatchstarts[deathmatch_p].extraflags :=
             udeathmatchstarts[deathmatch_p].extraflags or UDMF_TF_SKILL1 or UDMF_TF_SKILL2;
@@ -1227,7 +1227,7 @@ begin
       uplayerstarts[mthing.arg1, mthing._type - 1] := uthing^
     else
     begin
-      ZeroMemory(@uplayerstarts[mthing.arg1, mthing._type - 1], SizeOf(extrathing_t));
+      TDelphiRoutines.ZeroMemory(@uplayerstarts[mthing.arg1, mthing._type - 1], SizeOf(extrathing_t));
       uplayerstarts[mthing.arg1, mthing._type - 1].x := mthing.x * FRACUNIT;
       uplayerstarts[mthing.arg1, mthing._type - 1].y := mthing.y * FRACUNIT;
     end;
@@ -1245,7 +1245,7 @@ begin
       uplayerstarts[mthing.arg1, mthing._type - 1] := uthing^
     else
     begin
-      ZeroMemory(@uplayerstarts[mthing.arg1, mthing._type - 1], SizeOf(extrathing_t));
+      TDelphiRoutines.ZeroMemory(@uplayerstarts[mthing.arg1, mthing._type - 1], SizeOf(extrathing_t));
       uplayerstarts[mthing.arg1, mthing._type - 1].x := mthing.x * FRACUNIT;
       uplayerstarts[mthing.arg1, mthing._type - 1].y := mthing.y * FRACUNIT;
     end;
@@ -1279,7 +1279,7 @@ begin
 
   if uthing <> nil then
   begin
-    bit := _SHL(1, Ord(TGameSession.GameSkill));
+    bit := TDelphiRoutines._SHL(1, Ord(TGameSession.GameSkill));
     if bit and uthing.extraflags = 0 then
     begin
       result := nil;
@@ -1450,7 +1450,7 @@ begin
   else
   begin
     // Scale angle correctly (source is 0..359)
-    result.angle := _SHL((mthing.angle * 256) div 360, 24);
+    result.angle := TDelphiRoutines._SHL((mthing.angle * 256) div 360, 24);
   end;
 
   if mthing.options and MTF_DONOTTRIGGERSCRIPTS <> 0 then
@@ -1692,8 +1692,8 @@ var
   LX, LY: fixed_t;
 begin
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
-  LY := y + _SHL(TEngineRandomRoutines.P_Random - 128, 11);
-  LX := x + _SHL(TEngineRandomRoutines.P_Random - 128, 11);
+  LY := y + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - 128, 11);
+  LX := x + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - 128, 11);
   mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, z, Ord(MT_AXEBLOOD));
 
   if originator.bloodcolor <> 0 then
@@ -1902,7 +1902,7 @@ begin
     an := TRendererMain.R_PointToAngle2(source.x, source.y, dest.x, dest.y);
     if dest.flags and MF_SHADOW <> 0 then
     begin // Invisible target
-      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
+      an := an + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
     end;
     th.angle := an;
     an := an shr ANGLETOFINESHIFT;
@@ -1974,7 +1974,7 @@ begin
   an := TRendererMain.R_PointToAngle2(source.x, source.y, dest.x, dest.y);
   if dest.flags and MF_SHADOW <> 0 then
   begin // Invisible target
-    an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
+    an := an + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
   end;
 
   th.angle := an;
@@ -2168,15 +2168,15 @@ begin
     MissileMobj.momz := TEngineFixedRoutines.FixedMul(MissileMobj.info.speed, slope);
     if (MissileMobj._type = Ord(MT_MWAND_MISSILE)) or (MissileMobj._type = Ord(MT_CFLAME_MISSILE)) then
     begin // Ultra-fast ripper spawning missile
-      MissileMobj.x := MissileMobj.x + _SHR3(MissileMobj.momx);
-      MissileMobj.y := MissileMobj.y + _SHR3(MissileMobj.momy);
-      MissileMobj.z := MissileMobj.z + _SHR3(MissileMobj.momz);
+      MissileMobj.x := MissileMobj.x + TDelphiRoutines._SHR3(MissileMobj.momx);
+      MissileMobj.y := MissileMobj.y + TDelphiRoutines._SHR3(MissileMobj.momy);
+      MissileMobj.z := MissileMobj.z + TDelphiRoutines._SHR3(MissileMobj.momz);
     end
     else
     begin // Normal missile
-      MissileMobj.x := MissileMobj.x + _SHR1(MissileMobj.momx);
-      MissileMobj.y := MissileMobj.y + _SHR1(MissileMobj.momy);
-      MissileMobj.z := MissileMobj.z + _SHR1(MissileMobj.momz);
+      MissileMobj.x := MissileMobj.x + TDelphiRoutines._SHR1(MissileMobj.momx);
+      MissileMobj.y := MissileMobj.y + TDelphiRoutines._SHR1(MissileMobj.momy);
+      MissileMobj.z := MissileMobj.z + TDelphiRoutines._SHR1(MissileMobj.momz);
     end;
     if not TMapBaseRoutines.P_TryMove(MissileMobj, MissileMobj.x, MissileMobj.y) then
     begin // Exploded immediately
@@ -2328,7 +2328,7 @@ begin
     an := TRendererMain.R_PointToAngle2(x, y, dest.x, dest.y);
     if dest.flags and MF_SHADOW <> 0 then
     begin // Invisible target
-      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
+      an := an + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
     end;
     th.angle := an;
     an := an shr ANGLETOFINESHIFT;
@@ -2710,8 +2710,8 @@ begin
         // Reflect the missile along angle
         mo.angle := angle;
         angle := angle shr ANGLETOFINESHIFT;
-        mo.momx := TEngineFixedRoutines.FixedMul(_SHR1(mo.info.speed), finecosine[angle]);
-        mo.momy := TEngineFixedRoutines.FixedMul(_SHR1(mo.info.speed), finesine[angle]);
+        mo.momx := TEngineFixedRoutines.FixedMul(TDelphiRoutines._SHR1(mo.info.speed), finecosine[angle]);
+        mo.momy := TEngineFixedRoutines.FixedMul(TDelphiRoutines._SHR1(mo.info.speed), finesine[angle]);
         if mo.flags2 and MF2_SEEKERMISSILE <> 0 then
         begin
           mo.special1 := NativeInt(mo.target);
@@ -2844,7 +2844,7 @@ begin
           if onmo.z + onmo.height - mobj.z <= 24 * FRACUNIT then
           begin
             pl.viewheight := pl.viewheight - onmo.z + onmo.height - mobj.z;
-            pl.deltaviewheight := _SHR3(PVIEWHEIGHT - pl.viewheight);
+            pl.deltaviewheight := TDelphiRoutines._SHR3(PVIEWHEIGHT - pl.viewheight);
             mobj.z := onmo.z + onmo.height;
             mobj.flags2 := mobj.flags2 or MF2_ONMOBJ;
             mobj.momz := 0;
@@ -2915,7 +2915,7 @@ end;
 
 class function TMobjGameRules.RandomFloatHeight(space: fixed_t): fixed_t;
 begin
-  result := _SHR8(space * TEngineRandomRoutines.P_Random);
+  result := TDelphiRoutines._SHR8(space * TEngineRandomRoutines.P_Random);
 end;
 
 class function TMobjGameRules.SpawnZIsHeight(mobj: Pmobj_t): boolean;

@@ -286,7 +286,7 @@ begin
   gl_drawsky := true;
 {$ENDIF}
 {$ENDIF}
-  defaultskill := GetIntegerInRange(defaultskill, Ord(sk_baby), Ord(sk_nightmare));
+  defaultskill := TDelphiRoutines.GetIntegerInRange(defaultskill, Ord(sk_baby), Ord(sk_nightmare));
   startskill := skill_t(defaultskill);
   TGameSession.GameSkill := startskill;
 end;

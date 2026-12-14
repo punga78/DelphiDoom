@@ -1033,7 +1033,7 @@ begin
   begin
     LOldDialogs := Z_Malloc(LLumpLength, PU_STATIC, nil);
     TWadRoutines.W_ReadLump(LLumpNumber, LOldDialogs);
-    ZeroMemory(ADialogs, ANumDialogs * SizeOf(mapdialog_t));
+    TDelphiRoutines.ZeroMemory(ADialogs, ANumDialogs * SizeOf(mapdialog_t));
     for LIndex := 0 to ANumDialogs - 1 do
     begin
       ADialogs[LIndex].speakerid := P_IdFromXlat(LOldDialogs[LIndex].speakerid);
@@ -1125,7 +1125,7 @@ begin
     // check quest tokens
     if (AType >= MT_TOKEN_QUEST1) and (AType <= MT_TOKEN_QUEST31) then
     begin
-      Result := APlayer.questflags and _SHLW(1, Ord(AType) - Ord(MT_TOKEN_QUEST1));
+      Result := APlayer.questflags and TDelphiRoutines._SHLW(1, Ord(AType) - Ord(MT_TOKEN_QUEST1));
       exit;
     end;
 
@@ -1339,7 +1339,7 @@ begin
 
   // set quest if mf_givequest flag is set
   if mobjinfo[Ord(AType)].flags and MF_GIVEQUEST <> 0 then
-    APlayer.questflags := APlayer.questflags or _SHLW(1, mobjinfo[Ord(AType)].speed - 1);
+    APlayer.questflags := APlayer.questflags or TDelphiRoutines._SHLW(1, mobjinfo[Ord(AType)].speed - 1);
 
   // check for keys
   if (AType >= MT_KEY_BASE) and (AType <= MT_NEWKEY5) then
@@ -1357,7 +1357,7 @@ begin
       pickupstring := TDehMainRoutines.DEH_GetString(mobjinfo[Ord(AType)].name2);
       APlayer._message := ShortString(pickupstring);
     end;
-    APlayer.questflags := APlayer.questflags or _SHLW(1, Ord(AType) - Ord(MT_TOKEN_QUEST1));
+    APlayer.questflags := APlayer.questflags or TDelphiRoutines._SHLW(1, Ord(AType) - Ord(MT_TOKEN_QUEST1));
 
     if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
       TSoundRoutines.S_StartSound(nil, LSound);

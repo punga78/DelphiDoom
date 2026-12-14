@@ -176,7 +176,7 @@ begin
 
   if fadeIn then
   begin
-    memset(RealPalette, 0, 768 * SizeOf(byte));
+    TDelphiRoutines.memset(RealPalette, 0, 768 * SizeOf(byte));
     for i := 0 to 767 do
     begin
       Palette[i] := 0;
@@ -329,7 +329,7 @@ var
 begin
   // erase the entire screen to a tiled background
 
-  memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(FinaleLumpNum, PU_CACHE), 320 * 200);
+  TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(FinaleLumpNum, PU_CACHE), 320 * 200);
 
   if FinaleStage = 5 then
   begin // Chess pic, draw the correct character graphic
@@ -408,7 +408,7 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_DrawPic;
 begin
-  memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(FinaleLumpNum, PU_CACHE), 320 * 200);
+  TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(FinaleLumpNum, PU_CACHE), 320 * 200);
 
   if (FinaleStage = 4) or (FinaleStage = 5) then
   begin // Chess pic, draw the correct character graphic

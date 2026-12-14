@@ -394,7 +394,7 @@ begin
   else
   begin
     LIdx := (AEp - 1) * 9 + AMap - 1;
-    if IsIntegerInRange(LIdx, 0, 44) then
+    if TDelphiRoutines.IsIntegerInRange(LIdx, 0, 44) then
       result := mapnames[LIdx]
     else
       result := P_GetMapName(AEp, AMap);

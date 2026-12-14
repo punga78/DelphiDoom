@@ -82,7 +82,7 @@ var
   LIndex: Integer;
   LLength: Integer;
 begin
-  ZeroMemory(@Result, SizeOf(Result));
+  TDelphiRoutines.ZeroMemory(@Result, SizeOf(Result));
   LLength := Length(AText);
   if LLength > BIGSTRINGSIZE - 1 then
     LLength := BIGSTRINGSIZE - 1;
@@ -117,7 +117,7 @@ class procedure TEngineMapInfoRecords.MakeMapEntry(const AEntry: TMapInfoEntry;
 var
   LIndex: Integer;
 begin
-  ZeroMemory(AEngineEntry, SizeOf(mapentry_t));
+  TDelphiRoutines.ZeroMemory(AEngineEntry, SizeOf(mapentry_t));
   AEngineEntry.mapname := ShortString(AEntry.MapName);
   AEngineEntry.levelname := ShortString(AEntry.LevelName);
   AEngineEntry.mlabel := ShortString(AEntry.MapLabel);

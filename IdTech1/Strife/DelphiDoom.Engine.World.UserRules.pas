@@ -269,7 +269,7 @@ begin
 
     angle := player.mo.angle;
     r := TEngineRandomRoutines.P_Random;
-    angle := (angle + _SHLW(r - TEngineRandomRoutines.P_Random, 18)) div ANGLETOFINEUNIT;
+    angle := (angle + TDelphiRoutines._SHLW(r - TEngineRandomRoutines.P_Random, 18)) div ANGLETOFINEUNIT;
 
     if (angle < 7618) and (angle >= 6718) then
       angle := 7618
@@ -330,7 +330,7 @@ var
 begin
   angle := player.mo.angle;
   r := TEngineRandomRoutines.P_Random();
-  angle := (angle + _SHLW(r - TEngineRandomRoutines.P_Random, 18)) div ANGLETOFINEUNIT;
+  angle := (angle + TDelphiRoutines._SHLW(r - TEngineRandomRoutines.P_Random, 18)) div ANGLETOFINEUNIT;
 
   if (angle < 7618) and (angle >= 6718) then
     angle := 7618
@@ -733,7 +733,7 @@ begin
     // The actual changing of the weapon is done
     //  when the weapon psprite can do it
     //  (read: not in the middle of an attack).
-    newweapon := weapontype_t(_SHR(cmd.buttons and BT_WEAPONMASK, BT_WEAPONSHIFT));
+    newweapon := weapontype_t(TDelphiRoutines._SHR(cmd.buttons and BT_WEAPONMASK, BT_WEAPONSHIFT));
 
     // villsa [STRIFE] select poison bow
     if newweapon = wp_elecbow then

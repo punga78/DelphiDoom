@@ -1047,11 +1047,11 @@ begin
 {$ENDIF}
   begin
 {$IF DEFINED(HERETIC)}
-    memcpy(screens[SCN_TMP], maplump, maplumpsize);
+    TDelphiRoutines.memcpy(screens[SCN_TMP], maplump, maplumpsize);
     V_CopyRect(0, 0, SCN_TMP, 320, maplumpheight, 0, 0, SCN_FG, true);
 {$ELSEIF DEFINED(HEXEN)}
     LRemain := SB_Y;
-    memcpy(screens[SCN_TMP], maplump, maplumpsize);
+    TDelphiRoutines.memcpy(screens[SCN_TMP], maplump, maplumpsize);
     LY := 0;
     while LRemain > 0 do
     begin
@@ -1395,7 +1395,7 @@ begin
   LX2 := LPlrx;
   LY2 := LPlry;
 
-  automaptraceplayer := ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
+  automaptraceplayer := TDelphiRoutines.ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
   for LI := 1 to automaptraceplayer do
   begin
     LTrace := TPlayerTraceRoutines.P_GetPlayerTraceAtPos(AP, LI);
@@ -1660,12 +1660,12 @@ begin
   cheat_amap.p := TEngineCheatRoutines.get_cheatseq_string(0);
 
 ////////////////////////////////////////////////////////////////////////////////
-  ZeroMemory(@st_notify_AM_initVariables, SizeOf(st_notify_AM_initVariables));
+  TDelphiRoutines.ZeroMemory(@st_notify_AM_initVariables, SizeOf(st_notify_AM_initVariables));
   st_notify_AM_initVariables._type := ev_keyup;
   st_notify_AM_initVariables.data1 := AM_MSGENTERED;
 
 ////////////////////////////////////////////////////////////////////////////////
-  ZeroMemory(@st_notify_AM_Stop, SizeOf(st_notify_AM_Stop));
+  TDelphiRoutines.ZeroMemory(@st_notify_AM_Stop, SizeOf(st_notify_AM_Stop));
   st_notify_AM_Stop._type := ev_keyup;
   st_notify_AM_Stop.data1 := AM_MSGEXITED;
 

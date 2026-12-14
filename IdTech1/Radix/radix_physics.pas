@@ -239,8 +239,8 @@ end;
 //==============================================================================
 class procedure TRadixPhysicsRoutines.RX_PhysicsReset;
 begin
-  ZeroMemory(@pilotimpacts, SizeOf(pilotimpacts));
-  ZeroMemory(@radiximpacttics, SizeOf(radiximpacttics));
+  TDelphiRoutines.ZeroMemory(@pilotimpacts, SizeOf(pilotimpacts));
+  TDelphiRoutines.ZeroMemory(@radiximpacttics, SizeOf(radiximpacttics));
   numidlemissiles := 0;
   numprevidlemissiles := 0;
 end;
@@ -562,7 +562,7 @@ var
   LVelx, LVely, LVelz: fixed_t;
   LMo: Pmobj_t;
 begin
-  LPnum := pDiff(AP, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]));
+  LPnum := TDelphiRoutines.pDiff(AP, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]));
   if (LPnum < 0) or (LPnum >= MAXPLAYERS) then
     exit;
   LPmo := AP.mo;

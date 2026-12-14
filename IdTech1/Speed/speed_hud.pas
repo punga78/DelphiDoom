@@ -410,7 +410,7 @@ begin
     SH_HudLoad;
 
   // SCN_HUD is the temporary screen of the engine: the display is drawn again at every frame
-  ZeroMemory(screens[SCN_HUD], HUD_WIDTH * HUD_HEIGHT);
+  TDelphiRoutines.ZeroMemory(screens[SCN_HUD], HUD_WIDTH * HUD_HEIGHT);
   LCar := LRace.Cars[LRace.PlayerIndex];
   SH_HudDrawGauge(LCar);
   SH_HudDrawRaceInfo(LCar);

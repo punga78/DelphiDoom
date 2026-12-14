@@ -469,22 +469,22 @@ begin
   if LLock <> 0 then
   begin
 {$IFDEF DOOM_OR_STRIFE}
-    if not IsIntegerInRange(LLock, 1, Ord(NUMCARDS)) or not Pplayer_t(AMobj.player).cards[LLock - 1] then
+    if not TDelphiRoutines.IsIntegerInRange(LLock, 1, Ord(NUMCARDS)) or not Pplayer_t(AMobj.player).cards[LLock - 1] then
 {$ENDIF}
 {$IFDEF HERETIC}
-    if not IsIntegerInRange(LLock, 1, Ord(NUMKEYCARDS)) or not Pplayer_t(AMobj.player).keys[LLock - 1] then
+    if not TDelphiRoutines.IsIntegerInRange(LLock, 1, Ord(NUMKEYCARDS)) or not Pplayer_t(AMobj.player).keys[LLock - 1] then
 {$ENDIF}
 {$IFDEF HEXEN}
-    if Pplayer_t(AMobj.player).keys and _SHL(1, LLock - 1) = 0 then
+    if Pplayer_t(AMobj.player).keys and TDelphiRoutines._SHL(1, LLock - 1) = 0 then
 {$ENDIF}
     begin
 {$IFDEF DOOM_OR_STRIFE}
-      if not IsIntegerInRange(LLock, 1, Ord(NUMCARDS)) then
+      if not TDelphiRoutines.IsIntegerInRange(LLock, 1, Ord(NUMCARDS)) then
         LLockedBuffer := 'YOU NEED A KEY'
       else
 {$ENDIF}
 {$IFDEF HERETIC}
-      if not IsIntegerInRange(LLock, 1, Ord(NUMKEYCARDS)) then
+      if not TDelphiRoutines.IsIntegerInRange(LLock, 1, Ord(NUMKEYCARDS)) then
         LLockedBuffer := 'YOU NEED A KEY'
       else
 {$ENDIF}

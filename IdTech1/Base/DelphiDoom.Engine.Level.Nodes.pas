@@ -362,7 +362,7 @@ begin
   LGlSubsectors := AGwa.Subsectors;
   numsubsectors := Length(LGlSubsectors);
   subsectors := FZone.Allocate(numsubsectors * SizeOf(subsector_t), ZONE_TAG_LEVEL, nil);
-  ZeroMemory(subsectors, numsubsectors * SizeOf(subsector_t));
+  TDelphiRoutines.ZeroMemory(subsectors, numsubsectors * SizeOf(subsector_t));
 
   LSubsector := @subsectors[0];
   for LIndex := 0 to numsubsectors - 1 do
@@ -383,7 +383,7 @@ begin
   LGlNodes := AGwa.Nodes;
   numnodes := Length(LGlNodes);
   nodes := FZone.Allocate(numnodes * SizeOf(node_t), ZONE_TAG_LEVEL, nil);
-  ZeroMemory(nodes, numnodes * SizeOf(node_t));
+  TDelphiRoutines.ZeroMemory(nodes, numnodes * SizeOf(node_t));
 
   LNode := @nodes[0];
   for LIndex := 0 to numnodes - 1 do
@@ -416,7 +416,7 @@ begin
   LGlSegs := AGwa.Segs;
   numsegs := Length(LGlSegs);
   segs := FZone.Allocate(numsegs * SizeOf(seg_t), ZONE_TAG_LEVEL, nil);
-  ZeroMemory(segs, numsegs * SizeOf(seg_t));
+  TDelphiRoutines.ZeroMemory(segs, numsegs * SizeOf(seg_t));
 
   LSeg := @segs[0];
   for LIndex := 0 to numsegs - 1 do

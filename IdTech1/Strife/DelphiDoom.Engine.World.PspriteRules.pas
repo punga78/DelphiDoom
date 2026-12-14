@@ -510,7 +510,7 @@ begin
     damage := damage * 10;
 
   angle := player.mo.angle;
-  angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
+  angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
@@ -550,7 +550,7 @@ var
 begin
   TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
-  player.mo.angle := player.mo.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
+  player.mo.angle := player.mo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
 
   mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SFIREBALL));
   mo.momz := mo.momz + (5 * FRACUNIT);
@@ -570,7 +570,7 @@ begin
   // haleyjd 09/19/10: I previously missed an add op that meant it should be
   // accuracy * 5, not 4. Checks out with other sources.
   an := player.mo.angle;
-  player.mo.angle := player.mo.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19 - (player.accuracy * 5) div 100);
+  player.mo.angle := player.mo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19 - (player.accuracy * 5) div 100);
   TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_MINIMISSLE));
@@ -666,7 +666,7 @@ var
 begin
   an := player.mo.angle;
   // haleyjd 09/19/10: Use 5 mul on accuracy here as well
-  player.mo.angle := player.mo.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18 - (player.accuracy * 5) div 100);
+  player.mo.angle := player.mo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18 - (player.accuracy * 5) div 100);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_ELECARROW));
   player.mo.angle := an;
@@ -685,7 +685,7 @@ var
 begin
   an := player.mo.angle;
   // haleyjd 09/19/10: Use 5 mul on accuracy here as well
-  player.mo.angle := player.mo.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18 - (player.accuracy * 5) div 100);
+  player.mo.angle := player.mo.angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18 - (player.accuracy * 5) div 100);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_POISARROW));
   player.mo.angle := an;
@@ -720,7 +720,7 @@ begin
   // haleyjd 09/18/10: made some corrections: use 5x accuracy;
   // eliminated order-of-evaluation dependency
   if not accurate then
-    angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20 - (Pplayer_t(mo.player).accuracy * 5) div 100);
+    angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20 - (Pplayer_t(mo.player).accuracy * 5) div 100);
 
   // haleyjd 09/18/10 [STRIFE] corrected damage formula and moved down to
   // preserve proper P_Random call order.
@@ -777,7 +777,7 @@ begin
     begin
       damage := 5 * ((TEngineRandomRoutines.P_Random and 3) + 1);
       angle := player.mo.angle;
-      angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
+      angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
       TMapBaseRoutines.P_LineAttack(player.mo, angle, 2112 * FRACUNIT,
                          bulletslope + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 32, damage);
     end;

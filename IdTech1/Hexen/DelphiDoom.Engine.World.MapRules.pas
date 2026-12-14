@@ -351,7 +351,7 @@ end;
 
 class function TMapGameRules.AimOriginZ(t1: Pmobj_t): fixed_t;
 begin
-  result := t1.z + _SHR1(t1.height) + 8 * FRACUNIT;
+  result := t1.z + TDelphiRoutines._SHR1(t1.height) + 8 * FRACUNIT;
 end;
 
 class function TMapGameRules.NoTargetSlope(t1: Pmobj_t): fixed_t;
@@ -361,7 +361,7 @@ end;
 
 class function TMapGameRules.AttackOriginZ(t1: Pmobj_t): fixed_t;
 begin
-  result := t1.z + _SHR1(t1.height) + 8 * FRACUNIT - t1.floorclip ;
+  result := t1.z + TDelphiRoutines._SHR1(t1.height) + 8 * FRACUNIT - t1.floorclip ;
 end;
 
 class function TMapGameRules.LineAttackFlags(const damage: integer): integer;
@@ -480,7 +480,7 @@ begin
   // OK to damage, target is in direct path
   result := (bombdamage * (bombdistance - dist) div bombdistance) + 1;
   if thing.player <> nil then
-    result := _SHR2(result);
+    result := TDelphiRoutines._SHR2(result);
 end;
 
 class procedure TMapGameRules.AfterRadiusAttack(spot: Pmobj_t; dist: fixed_t);
@@ -506,7 +506,7 @@ end;
 class procedure TMapGameRules.BlastedHitsWall(mo: Pmobj_t);
 begin
   if mo.flags2 and MF2_BLASTED <> 0 then
-    TInteractionRoutines.P_DamageMobj(mo, nil, nil, _SHR(mo.mass, 5));
+    TInteractionRoutines.P_DamageMobj(mo, nil, nil, TDelphiRoutines._SHR(mo.mass, 5));
 end;
 
 class function TMapGameRules.CheckLineBlocking(ld: Pline_t): boolean;
@@ -518,7 +518,7 @@ begin
       if TMapCheck.Thing.flags3_ex and MF3_EX_NOBLOCKMONST = 0 then
       begin
         if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, TDelphiRoutines._SHR(TMapCheck.Thing.mass, 5));
         TMapRoutines.P_CheckForPushSpecial(ld, 0, TMapCheck.Thing);
         result := false;  // explicitly blocking everything
         TMapCheck.BounceLine := ld;
@@ -529,7 +529,7 @@ begin
     if (TMapCheck.Thing.player = nil) and (ld.flags and ML_BLOCKMONSTERS <> 0) then
     begin
       if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, TDelphiRoutines._SHR(TMapCheck.Thing.mass, 5));
       result := false;  // block monsters only
       TMapCheck.BounceLine := ld;
       exit;
@@ -540,7 +540,7 @@ begin
     if ld.flags and ML_BLOCKING <> 0 then
     begin
       if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, TDelphiRoutines._SHR(TMapCheck.Thing.mass, 5));
       TMapRoutines.P_CheckForPushSpecial(ld, 0, TMapCheck.Thing);
       result := false;  // explicitly blocking everything
       TMapCheck.BounceLine := ld;
@@ -551,7 +551,7 @@ begin
       if (TMapCheck.Thing.player = nil) and (ld.flags and ML_BLOCKMONSTERS <> 0) then
       begin
         if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, TDelphiRoutines._SHR(TMapCheck.Thing.mass, 5));
         result := false;  // block monsters only
         TMapCheck.BounceLine := ld;
         exit;
@@ -569,7 +569,7 @@ begin
       if TMapCheck.Thing.flags3_ex and MF3_EX_NOBLOCKMONST = 0 then
       begin
         if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, TDelphiRoutines._SHR(TMapCheck.Thing.mass, 5));
         TMapRoutines.P_CheckForPushSpecial(ld, 0, TMapCheck.Thing);
         result := false;  // explicitly blocking everything
         TMapCheck.BounceLine := ld;
@@ -579,7 +579,7 @@ begin
     if (TMapCheck.Thing.player = nil) and (ld.flags and ML_BLOCKMONSTERS <> 0) then
     begin
       if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, TDelphiRoutines._SHR(TMapCheck.Thing.mass, 5));
       result := false;  // block monsters only
       TMapCheck.BounceLine := ld;
       exit;
@@ -590,7 +590,7 @@ begin
     if ld.flags and ML_BLOCKING <> 0 then
     begin
       if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, TDelphiRoutines._SHR(TMapCheck.Thing.mass, 5));
       TMapRoutines.P_CheckForPushSpecial(ld, 0, TMapCheck.Thing);
       result := false;  // explicitly blocking everything
       TMapCheck.BounceLine := ld;
@@ -601,7 +601,7 @@ begin
       if (TMapCheck.Thing.player = nil) and (ld.flags and ML_BLOCKMONSTERS <> 0) then
       begin
         if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, TDelphiRoutines._SHR(TMapCheck.Thing.mass, 5));
         result := false;  // block monsters only
         TMapCheck.BounceLine := ld;
         exit;
@@ -839,7 +839,7 @@ begin
         damage := (TMapCheck.Thing.mass div 100) + 1;
         TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
         damage := (thing.mass div 100) + 1;
-        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, thing, thing, _SHR2(damage));
+        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, thing, thing, TDelphiRoutines._SHR2(damage));
       end;
       result := false;
       exit;
@@ -903,8 +903,8 @@ begin
       begin
         if thing.mass <> MAXINT then
         begin
-          thing.momx := thing.momx + _SHR(TMapCheck.Thing.momx, 4);
-          thing.momy := thing.momy + _SHR(TMapCheck.Thing.momy, 4);
+          thing.momx := thing.momx + TDelphiRoutines._SHR(TMapCheck.Thing.momx, 4);
+          thing.momy := thing.momy + TDelphiRoutines._SHR(TMapCheck.Thing.momy, 4);
         end;
 
         if (thing.player = nil) and
@@ -1088,7 +1088,7 @@ end;
 
 class function TMapGameRules.QuarterMomentum(const momentum: fixed_t): fixed_t;
 begin
-  result := _SHR2(momentum);
+  result := TDelphiRoutines._SHR2(momentum);
 end;
 
 class function TMapGameRules.PicksUpOnContact: boolean;
@@ -1223,8 +1223,8 @@ begin
     // spray blood in a random direction
     mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
 
-    mo.momx := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
-    mo.momy := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
+    mo.momx := TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
+    mo.momy := TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
   end;
 end;
 

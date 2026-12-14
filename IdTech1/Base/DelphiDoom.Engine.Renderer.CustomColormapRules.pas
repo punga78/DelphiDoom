@@ -79,7 +79,7 @@ end;
 procedure TRendererCustomColormapRules.StoreBaseColormaps(const ABytes: Pointer; const ALength: Integer);
 begin
   def_colormaps := Z_Malloc(ALength, PU_STATIC, nil);
-  memcpy(def_colormaps, ABytes, ALength);
+  TDelphiRoutines.memcpy(def_colormaps, ABytes, ALength);
   v_translation := def_colormaps;
 end;
 

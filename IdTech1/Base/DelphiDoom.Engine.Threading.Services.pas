@@ -56,17 +56,17 @@ end;
 
 procedure TEngineThreadServices.Fill(ADest: Pointer; AValue, ACount: Integer);
 begin
-  memset(ADest, AValue, ACount);
+  TDelphiRoutines.memset(ADest, AValue, ACount);
 end;
 
 procedure TEngineThreadServices.FillInteger(ADest: Pointer; AValue, ACount: Integer);
 begin
-  memseti(ADest, AValue, ACount);
+  TDelphiRoutines.memseti(ADest, AValue, ACount);
 end;
 
 procedure TEngineThreadServices.Copy(ADest, ASource: Pointer; ACount: Integer);
 begin
-  memcpy(ADest, ASource, ACount);
+  TDelphiRoutines.memcpy(ADest, ASource, ACount);
 end;
 
 end.

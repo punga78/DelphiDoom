@@ -500,7 +500,7 @@ end;
 //==============================================================================
 class function TEngineFixedRoutines.FixedDiv(const ADividend, ADivisor: fixed_t): fixed_t;
 begin
-  if _SHR14(abs(ADividend)) >= abs(ADivisor) then
+  if TDelphiRoutines._SHR14(abs(ADividend)) >= abs(ADivisor) then
   begin
     if ADividend xor ADivisor < 0 then
       result := MININT
