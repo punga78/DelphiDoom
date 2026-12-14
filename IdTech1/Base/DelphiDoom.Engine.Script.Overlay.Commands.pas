@@ -16,8 +16,6 @@ unit DelphiDoom.Engine.Script.Overlay.Commands;
 interface
 
 /// <summary>Adds the commands of the overlay to the console</summary>
-procedure OVR_RegisterCommands;
-
 type
   /// <summary>
   ///   The console commands of the overlay, as static methods with the names of the old free routines (issue #266). The
@@ -386,11 +384,6 @@ begin
   C_AddCmd('overlaydrawline', @TScriptOverlayCommands.CmdOverlayDrawLine);
   C_AddCmd('overlaydrawpatch', @TScriptOverlayCommands.CmdOverlayDrawPatch);
   C_AddCmd('overlaydrawpatchstretched', @TScriptOverlayCommands.CmdOverlayDrawPatchStretched);
-end;
-
-procedure OVR_RegisterCommands;
-begin
-  TScriptOverlayCommands.OVR_RegisterCommands;
 end;
 
 end.

@@ -2651,7 +2651,7 @@ begin
 
   // JVAL: PascalScript
   printf('PS_CompileAllScripts: Compiling all scripts.'#13#10);
-  PS_CompileAllScripts;
+  TScriptMainRoutines.PS_CompileAllScripts;
 
   TStartupConsoleRoutines.SUC_Progress(100);
 
@@ -2726,7 +2726,7 @@ begin
   TMainLocalRoutines.D_GameDefines.Clear;
   // JVAL: PascalScript
   printf('PS_ShutDown: Shut down pascal script compiler.'#13#10);
-  PS_ShutDown;
+  TScriptMainRoutines.PS_ShutDown;
   printf('DEH_ShutDown: Shut down dehacked subsystem.'#13#10);
   TDehMainRoutines.DEH_ShutDown;
   printf('Info_ShutDown: Shut down game definition.'#13#10);

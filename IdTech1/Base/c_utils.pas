@@ -35,14 +35,6 @@ uses
 
 //==============================================================================
 //
-// C_ConfigureUtilityCommands
-// The group of the commands dir, cd, cat and the web pages (composition root)
-//
-//==============================================================================
-procedure C_ConfigureUtilityCommands(const AGroup: IConsoleCommandGroup);
-
-//==============================================================================
-//
 // C_RegisterUtilityCommands
 //
 //==============================================================================
@@ -69,11 +61,6 @@ uses
 
 var
   utility_commands: IConsoleCommandGroup = nil;
-
-procedure C_ConfigureUtilityCommands(const AGroup: IConsoleCommandGroup);
-begin
-  TConsoleUtilityRoutines.C_ConfigureUtilityCommands(AGroup);
-end;
 
 procedure C_RegisterUtilityCommands;
 begin

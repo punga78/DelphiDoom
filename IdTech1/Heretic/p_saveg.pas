@@ -2055,7 +2055,7 @@ var
   LSz: Integer;
 begin
   LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
-  PS_MapScriptSaveToFile(LFname);
+  TScriptMainRoutines.PS_MapScriptSaveToFile(LFname);
   LSz := fsize(LFname);
   PInteger(save_p)^ := LSz;
   TDelphiRoutines.incp(pointer(save_p), SizeOf(integer));
@@ -2121,7 +2121,7 @@ begin
   finally
     Free;
   end;
-  PS_MapScriptLoadFromFile(LFname);
+  TScriptMainRoutines.PS_MapScriptLoadFromFile(LFname);
   TDelphiRoutines.fdelete(LFname);
   TDelphiRoutines.incp(Pointer(save_p), LSz);
 end;

@@ -339,7 +339,7 @@ begin
   FormatSettings.ThousandSeparator := #0;
   FormatSettings.DecimalSeparator := '.';
 
-  PS_InitProcLists;
+  TScriptImportRoutines.PS_InitProcLists;
   TStateNamesRoutines.SC_DefaultStatedefLump;
   Info_Init(true);
   TDehMainRoutines.DEH_Init;
@@ -364,7 +364,7 @@ begin
   TScriptConstRoutines.SC_ShutDownConsts;
   TDehMainRoutines.DEH_ShutDown;
   TInfoCommonRoutines.Info_ShutDown;
-  PS_ShutDownProcLists;
+  TScriptImportRoutines.PS_ShutDownProcLists;
 end;
 
 //==============================================================================

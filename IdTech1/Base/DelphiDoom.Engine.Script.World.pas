@@ -193,7 +193,7 @@ procedure TEngineScriptWorld.SetSideTexture(const AIndex: Integer; const APart: 
 var
   LId: Integer;
 begin
-  LId := psi_game._textureidfromname(AName);
+  LId := TScriptGameImports._textureidfromname(AName);
   if LId = TEXTURE_INVALID then
     Exit;
   case APart of

@@ -45,35 +45,11 @@ var
 
 //==============================================================================
 //
-// PS_ConfigureOverlay
-// Gives the overlay the screen, the lumps and the font of the engine (ComposeScriptHost)
-//
-//==============================================================================
-procedure PS_ConfigureOverlay(const ACanvas: IOverlayCanvas);
-
-//==============================================================================
-//
 // PS_OverlayFunctions
 // The functions of the unit PS_OVERLAY (OverlayClear, OverlayDrawPatch...)
 //
 //==============================================================================
 function PS_OverlayFunctions: IScriptFunctionSection;
-
-//==============================================================================
-//
-// PS_InitOverlay
-// The overlay of the game; it needs PS_ConfigureOverlay
-//
-//==============================================================================
-procedure PS_InitOverlay;
-
-//==============================================================================
-// PS_ShutDownOverlay
-//
-// --------------------- FINALIZATION -----------------------------------------
-//
-//==============================================================================
-procedure PS_ShutDownOverlay;
 
 //==============================================================================
 //
@@ -92,21 +68,7 @@ procedure OVR_Drawer;
 
 {$IFDEF OPENGL}
 
-//==============================================================================
-//
-// OVR_OverlayHeight
-//
-//==============================================================================
-function OVR_OverlayHeight: Integer;
 {$ENDIF}
-
-//==============================================================================
-//
-// PS_DescribeOverlayClasses
-// The class Overlay of the scripts, for the compiler and the interpreter
-//
-//==============================================================================
-procedure PS_DescribeOverlayClasses(const ACatalog: IScriptClassCatalog);
 
 //==============================================================================
 procedure A_OverlayClear;
@@ -253,11 +215,6 @@ begin
     end);
 end;
 
-procedure PS_ConfigureOverlay(const ACanvas: IOverlayCanvas);
-begin
-  TScriptOverlayImports.PS_ConfigureOverlay(ACanvas);
-end;
-
 //==============================================================================
 //
 // PS_OverlayFunctions
@@ -302,11 +259,6 @@ begin
   overlay := PS_CreateOverlayDrawer;
 end;
 
-procedure PS_InitOverlay;
-begin
-  TScriptOverlayImports.PS_InitOverlay;
-end;
-
 //==============================================================================
 //
 // PS_ShutDownOverlay
@@ -315,11 +267,6 @@ end;
 class procedure TScriptOverlayImports.PS_ShutDownOverlay;
 begin
   FreeAndNil(overlay);
-end;
-
-procedure PS_ShutDownOverlay;
-begin
-  TScriptOverlayImports.PS_ShutDownOverlay;
 end;
 
 //==============================================================================
@@ -353,10 +300,6 @@ begin
     Result := 0;
 end;
 
-function OVR_OverlayHeight: Integer;
-begin
-  Result := TScriptOverlayImports.OVR_OverlayHeight;
-end;
 {$ENDIF}
 
 //==============================================================================
@@ -386,11 +329,6 @@ begin
     begin
       Result := overlay;
     end);
-end;
-
-procedure PS_DescribeOverlayClasses(const ACatalog: IScriptClassCatalog);
-begin
-  TScriptOverlayImports.PS_DescribeOverlayClasses(ACatalog);
 end;
 
 //==============================================================================

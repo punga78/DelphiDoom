@@ -1331,7 +1331,7 @@ begin
   end;
 
   TSoundSequenceRoutines.S_StopAllSequences;
-  PS_NewMap;
+  TScriptMainRoutines.PS_NewMap;
   G_LevelLoader.SetupLevel(0, TGameSession.GameMap, 0, TGameSession.GameSkill);
 
   // JVAL: Prevent erroneous demos
@@ -2082,7 +2082,7 @@ begin
   TRendererInterpolation.R_ResetInterpolationBuffer;
 
   TEngineRandomRoutines.M_ClearRandom;
-  PS_NewWorld;
+  TScriptMainRoutines.PS_NewWorld;
 
   TGameSession.RespawnMonsters := TSkillSpeed.RespawnMonsters(ASkill = sk_nightmare, TGameSession.RespawnParm);
 

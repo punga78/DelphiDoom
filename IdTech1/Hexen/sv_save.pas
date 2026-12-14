@@ -2009,7 +2009,7 @@ var
 begin
   LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
 
-  PS_MapScriptSaveToFile(LFname);
+  TScriptMainRoutines.PS_MapScriptSaveToFile(LFname);
   LSz := fsize(LFname);
   StreamOutLong(LSz);
   LPp := malloc(LSz);
@@ -2047,7 +2047,7 @@ begin
   finally
     Free;
   end;
-  PS_MapScriptLoadFromFile(LFname);
+  TScriptMainRoutines.PS_MapScriptLoadFromFile(LFname);
   TDelphiRoutines.fdelete(LFname);
   TDelphiRoutines.incp(Pointer(saveptr), LSz);
 end;

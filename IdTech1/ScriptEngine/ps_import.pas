@@ -43,20 +43,6 @@ uses
 
 //==============================================================================
 //
-// PS_InitProcLists
-//
-//==============================================================================
-procedure PS_InitProcLists;
-
-//==============================================================================
-//
-// PS_ShutDownProcLists
-//
-//==============================================================================
-procedure PS_ShutDownProcLists;
-
-//==============================================================================
-//
 // PS_ConfigureHostServices
 // What the compiler and the interpreter of the scripts use (the functions, the
 // classes and the constants that scripts see, the files they include, the game):
@@ -188,9 +174,9 @@ begin
   if Assigned(AServices) then
   begin
     // the order of the registration of the compiler: the variables, then the game
-    PS_DescribeGlobalClasses(AServices.Classes);
-    PS_DescribeGameClasses(AServices.Classes);
-    PS_DescribeOverlayClasses(AServices.Classes);
+    TScriptGlobalImports.PS_DescribeGlobalClasses(AServices.Classes);
+    TScriptGameImports.PS_DescribeGameClasses(AServices.Classes);
+    TScriptOverlayImports.PS_DescribeOverlayClasses(AServices.Classes);
   end;
 end;
 
@@ -242,22 +228,22 @@ begin
   if (not Assigned(ps_gameinfo_ref)) or (not Assigned(ps_textures_ref)) or (not Assigned(ps_keys_ref)) then
     I_Error('PS_ConfigureGameFunctions() was not called: the functions of the game are missing');
   // --------------------------- Actors ----------------------------------------
-  PS_Actors.Describe(ATable);
+  TScriptGameImports.PS_Actors.Describe(ATable);
   ATable.Add('function MergeActorArrays(const A1, A2: TActorArray): TActorArray;', @PS_MergeLongWordArrays);
   // ------------------------- Vertexes ----------------------------------------
-  PS_Vertices.Describe(ATable);
+  TScriptGameImports.PS_Vertices.Describe(ATable);
   // ---------------------------- Sides ----------------------------------------
-  PS_Sides.Describe(ATable);
+  TScriptGameImports.PS_Sides.Describe(ATable);
   // ---------------------------- Lines ----------------------------------------
-  PS_Lines.Describe(ATable);
+  TScriptGameImports.PS_Lines.Describe(ATable);
 // --------------------------- SECTORS -----------------------------------------
-  PS_Sectors.Describe(ATable);
+  TScriptGameImports.PS_Sectors.Describe(ATable);
 // --------------------------- PLAYERS -----------------------------------------
-  PS_Players.Describe(ATable);
+  TScriptGameImports.PS_Players.Describe(ATable);
 // -------------------------- TEXTURES -----------------------------------------
   ps_textures_ref.Describe(ATable);
 // ----------------------------- MOBJS -----------------------------------------
-  PS_MobjInfo.Describe(ATable);
+  TScriptGameImports.PS_MobjInfo.Describe(ATable);
 // ------------------------------ GAME -----------------------------------------
 {$IFDEF HEXEN}
   ATable.Add('procedure G_Completed(map, position: integer);', @G_Completed);
@@ -385,11 +371,6 @@ begin
   PS_ScriptRegistry.AddGroup(TScriptHostFactory.CreateCallbackGroup('PS_OVERLAY', PS_DescribeOverlayFunctions));
 end;
 
-procedure PS_InitProcLists;
-begin
-  TScriptImportRoutines.PS_InitProcLists;
-end;
-
 //==============================================================================
 //
 // PS_ShutDownProcLists
@@ -403,11 +384,6 @@ begin
     ps_services_ref.Registry.RemoveGroup('PS_GAME');
     ps_services_ref.Registry.RemoveGroup('PS_OVERLAY');
   end;
-end;
-
-procedure PS_ShutDownProcLists;
-begin
-  TScriptImportRoutines.PS_ShutDownProcLists;
 end;
 
 end.

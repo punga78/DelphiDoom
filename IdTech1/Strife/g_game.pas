@@ -1510,7 +1510,7 @@ begin
     TDelphiRoutines.ZeroMemory(@TGameSession.Players[LIndex].frags, SizeOf(TGameSession.Players[LIndex].frags));
   end;
 
-  PS_NewMap;
+  TScriptMainRoutines.PS_NewMap;
   G_LevelLoader.SetupLevel(0, TGameSession.GameMap, 0, TGameSession.GameSkill);
 
   // JVAL: Prevent erroneous demos
@@ -2399,7 +2399,7 @@ begin
 
   LDescription := savedescription;
 
-  LMaxsize := SAVEGAMESIZE + PS_MapScriptSaveSize;
+  LMaxsize := SAVEGAMESIZE + TScriptMainRoutines.PS_MapScriptSaveSize;
   repeat
     savebuffer := TZoneRoutines.Z_Malloc2(LMaxsize, PU_STATIC, nil);
     if not Assigned(savebuffer) then
@@ -2632,7 +2632,7 @@ begin
   TRendererInterpolation.R_ResetInterpolationBuffer;
 
   TEngineRandomRoutines.M_ClearRandom;
-  PS_NewWorld;
+  TScriptMainRoutines.PS_NewWorld;
   TAcsScriptRoutines.P_ACSInitNewGame;
 
   TGameSession.RespawnMonsters := TSkillSpeed.RespawnMonsters(ASkill = sk_nightmare, TGameSession.RespawnParm);

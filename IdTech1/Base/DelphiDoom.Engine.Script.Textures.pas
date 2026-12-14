@@ -38,7 +38,7 @@ uses
 
 function TEngineScriptTextures.TextureId(const AName: string): Integer;
 begin
-  Result := psi_game._textureidfromname(AName);
+  Result := TScriptGameImports._textureidfromname(AName);
 end;
 
 function TEngineScriptTextures.TextureCount: Integer;

@@ -1112,14 +1112,14 @@ var
 begin
   ARegistry := TConsoleFactory.CreateRegistry;
   AInterpreter := TConsoleFactory.CreateInterpreter(ARegistry);
-  C_ConfigureCommands(ARegistry, AInterpreter);
+  TConsoleCommandRoutines.C_ConfigureCommands(ARegistry, AInterpreter);
   LOutput := TEngineConsoleOutput.Create;
 {$IFDEF OPENGL}
   LBrowser := TEngineGlConsoleBrowser.Create;
 {$ELSE}
   LBrowser := TEngineConsoleBrowser.Create;
 {$ENDIF}
-  C_ConfigureUtilityCommands(TConsoleFactory.CreateUtilityCommands(ARegistry, LOutput,
+  TConsoleUtilityRoutines.C_ConfigureUtilityCommands(TConsoleFactory.CreateUtilityCommands(ARegistry, LOutput,
     TEngineConsoleFileLister.Create, LBrowser, AInterpreter));
   LRunner := TConsoleFactory.CreateScriptRunner(AInterpreter, TEngineConsoleFileSystem.Create,
     LOutput, ALog);
@@ -1202,7 +1202,7 @@ begin
       LPlayers, LGame),
     LActorContext);
   // PS_OVERLAY: the overlay is made by PS_Init with this canvas (screen, lumps, font and level time of the engine)
-  PS_ConfigureOverlay(TEngineOverlayCanvas.Create);
+  TScriptOverlayImports.PS_ConfigureOverlay(TEngineOverlayCanvas.Create);
   // PS_GAME is a group of the unit ps_import: it asks these parts for the functions that are classes
   PS_ConfigureGameFunctions(
     TScriptHostFactory.CreateGameInfo(TEngineScriptGameInfo.Create, LGame),
