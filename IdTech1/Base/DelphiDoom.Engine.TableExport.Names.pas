@@ -13,8 +13,7 @@ interface
 
 uses
   DelphiDoom.TableExport.Types,
-  DelphiDoom.TableExport.Intf,
-  d_delphi;
+  DelphiDoom.TableExport.Intf;
 
 type
   /// <summary>
@@ -22,8 +21,6 @@ type
   ///   the engine has for things, sounds and tokens
   /// </summary>
   TEngineExportNames = class(TInterfacedObject, IExportFlagNames, IExportEnumNames, IExportLookups)
-  strict private
-    class function ListToArray(const AList: TDTextList): TArray<string>; static;
   public
     function Names(ASet: TExportFlagSet): TArray<string>;
     function Count(AKind: TExportEnum): Integer;
@@ -43,6 +40,7 @@ implementation
 
 uses
   TypInfo,
+  d_delphi,
   deh_main,
   doomdef,
 {$IFDEF DOOM_OR_STRIFE}
@@ -59,7 +57,14 @@ uses
   sounddata,
   sounds;
 
-class function TEngineExportNames.ListToArray(const AList: TDTextList): TArray<string>;
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TTableExportNamesLocalRoutines = class sealed
+  public
+    class function ListToArray(const AList: TDTextList): TArray<string>; static;
+  end;
+
+class function TTableExportNamesLocalRoutines.ListToArray(const AList: TDTextList): TArray<string>;
 var
   LIndex: Integer;
 begin
@@ -75,19 +80,19 @@ end;
 function TEngineExportNames.Names(ASet: TExportFlagSet): TArray<string>;
 begin
   case ASet of
-    fsMobjFlags: Result := ListToArray(mobj_flags);
+    fsMobjFlags: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags);
 {$IFDEF HERETIC_OR_HEXEN}
-    fsMobjFlags2: Result := ListToArray(mobj_flags2);
+    fsMobjFlags2: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags2);
 {$ENDIF}
-    fsMobjFlagsEx: Result := ListToArray(mobj_flags_ex);
-    fsMobjFlags2Ex: Result := ListToArray(mobj_flags2_ex);
-    fsMobjFlags3Ex: Result := ListToArray(mobj_flags3_ex);
-    fsMobjFlags4Ex: Result := ListToArray(mobj_flags4_ex);
-    fsMobjFlags5Ex: Result := ListToArray(mobj_flags5_ex);
-    fsMobjFlags6Ex: Result := ListToArray(mobj_flags6_ex);
-    fsStateFlagsEx: Result := ListToArray(state_flags_ex);
-    fsStateFlagsMbf21: Result := ListToArray(state_flags_mbf21);
-    fsWeaponFlagsMbf21: Result := ListToArray(weapon_flags_mbf21);
+    fsMobjFlagsEx: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags_ex);
+    fsMobjFlags2Ex: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags2_ex);
+    fsMobjFlags3Ex: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags3_ex);
+    fsMobjFlags4Ex: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags4_ex);
+    fsMobjFlags5Ex: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags5_ex);
+    fsMobjFlags6Ex: Result := TTableExportNamesLocalRoutines.ListToArray(mobj_flags6_ex);
+    fsStateFlagsEx: Result := TTableExportNamesLocalRoutines.ListToArray(state_flags_ex);
+    fsStateFlagsMbf21: Result := TTableExportNamesLocalRoutines.ListToArray(state_flags_mbf21);
+    fsWeaponFlagsMbf21: Result := TTableExportNamesLocalRoutines.ListToArray(weapon_flags_mbf21);
   else
     Result := nil;
   end;

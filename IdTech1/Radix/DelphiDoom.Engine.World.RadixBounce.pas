@@ -16,8 +16,7 @@ interface
 
 uses
   m_fixed,
-  p_mobj_h,
-  DelphiDoom.Radix.Physics.Bounce;
+  p_mobj_h;
 
 type
   /// <summary>
@@ -30,9 +29,6 @@ type
   /// </summary>
   /// <remarks>Class of static methods: the path of every thing at every tic, no virtual call</remarks>
   TRadixBounceEngine = class sealed
-  strict private
-    class procedure LoadState(AMo: Pmobj_t; var AState: TRadixBounceState); static;
-    class procedure StoreState(AMo: Pmobj_t; const AState: TRadixBounceState); static;
   public
     /// <summary>
     ///   P_ZMovement, the thing is at or under the floor: the bounce on the floor. False when the
@@ -73,9 +69,18 @@ uses
   r_main,
   r_sky,
   radix_codepointers,
-  radix_walls;
+  radix_walls,
+  DelphiDoom.Radix.Physics.Bounce;
 
-class procedure TRadixBounceEngine.LoadState(AMo: Pmobj_t; var AState: TRadixBounceState);
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TWorldRadixBounceLocalRoutines = class sealed
+  public
+    class procedure LoadState(AMo: Pmobj_t; var AState: TRadixBounceState); static;
+    class procedure StoreState(AMo: Pmobj_t; const AState: TRadixBounceState); static;
+  end;
+
+class procedure TWorldRadixBounceLocalRoutines.LoadState(AMo: Pmobj_t; var AState: TRadixBounceState);
 var
   LParameter: Pmobjcustomparam_t;
 begin
@@ -93,7 +98,7 @@ begin
   AState.ReactionTime := AMo.reactiontime;
 end;
 
-class procedure TRadixBounceEngine.StoreState(AMo: Pmobj_t; const AState: TRadixBounceState);
+class procedure TWorldRadixBounceLocalRoutines.StoreState(AMo: Pmobj_t; const AState: TRadixBounceState);
 begin
   AMo.flags3_ex := AMo.flags3_ex and not MF3_EX_BOUNCE;
   if AState.FloorBounce then
@@ -118,12 +123,12 @@ begin
     Result := True;
     Exit;
   end;
-  LoadState(mo, LState);
+  TWorldRadixBounceLocalRoutines.LoadState(mo, LState);
   LState.Bouncing := ABouncing;
   Result := TRadixBounceRules.FloorImpact(LState,
     Psubsector_t(mo.subsector).sector.floorpic = skyflatnum, TMobjBaseRoutines.P_GetThingFloorType(mo) <> FLOOR_SOLID);
   ABouncing := LState.Bouncing;
-  StoreState(mo, LState);
+  TWorldRadixBounceLocalRoutines.StoreState(mo, LState);
   if not Result then
     TMobjBaseRoutines.P_ExplodeMissile(mo);
 end;
@@ -150,12 +155,12 @@ begin
       TMobjBaseRoutines.P_ExplodeMissile(mo);
     Exit;
   end;
-  LoadState(mo, LState);
+  TWorldRadixBounceLocalRoutines.LoadState(mo, LState);
   LState.Bouncing := ABouncing;
   Result := TRadixBounceRules.CeilingImpact(LState, Psubsector_t(mo.subsector).sector.ceilingpic = skyflatnum);
   ABouncing := LState.Bouncing;
   if Result then
-    StoreState(mo, LState)
+    TWorldRadixBounceLocalRoutines.StoreState(mo, LState)
   else
     TMobjBaseRoutines.P_ExplodeMissile(mo);
 end;
@@ -214,11 +219,11 @@ begin
   end;
 
   // read after the movement: P_WallBounceMobj and P_TryMove ran
-  LoadState(mo, LState);
+  TWorldRadixBounceLocalRoutines.LoadState(mo, LState);
   if LBounced then
   begin
     TRadixBounceRules.Resolve(LState);
-    StoreState(mo, LState);
+    TWorldRadixBounceLocalRoutines.StoreState(mo, LState);
     xmove := 0;
     ymove := 0;
   end

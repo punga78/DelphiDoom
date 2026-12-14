@@ -12,12 +12,12 @@ unit DelphiDoom.Engine.Audio.SfxSampleSource;
 interface
 
 uses
-  System.SysUtils,
   d_delphi,
   DelphiDoom.Logging.Intf,
   DelphiDoom.Audio.Types,
   DelphiDoom.Audio.Intf,
-  DelphiDoom.Audio.SoundParameters;
+  DelphiDoom.Audio.SoundParameters,
+  System.SysUtils;
 
 type
   /// <summary>
