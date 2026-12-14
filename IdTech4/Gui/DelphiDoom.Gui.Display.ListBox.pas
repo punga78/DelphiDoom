@@ -24,6 +24,7 @@ type
   TGuiListBoxLogic = class
   strict private
     FState: TGuiDisplayState;
+    class function FarEdge(const AStart, ALength: Single): Single; static;
   public
     constructor Create(const AState: TGuiDisplayState);
     /// <summary>Item_ListBox_MaxScroll</summary>
@@ -49,7 +50,7 @@ uses
   DelphiDoom.Gui.Keys, DelphiDoom.Gui.Display.FloatMask;
 
 // ( a + b ) - SCROLLBAR_SIZE: the sum is a float, the constant a double
-function FarEdge(const AStart, ALength: Single): Single;
+class function TGuiListBoxLogic.FarEdge(const AStart, ALength: Single): Single;
 var
   LSum: Single;
 begin

@@ -175,6 +175,10 @@ type
     function VariableOfKind(const AKind: Integer): TGuiWinVar;
     function ChildIdOf(const AWindow: TGuiWindow): Integer;
     function ChildById(const AId: Integer): TGuiWindow;
+    class procedure WriteVar(const AWriter: TGuiSaveWriter; const AVariable: TGuiWinVar); static;
+    class procedure ReadVar(const AReader: TGuiSaveReader; const AVariable: TGuiWinVar); static;
+    class procedure WriteRect(const AWriter: TGuiSaveWriter; const ARect: TGuiRectangle); static;
+    class function ReadRect(const AReader: TGuiSaveReader): TGuiRectangle; static;
   protected
     /// <summary>idWindow::ParseInternalVar: the keys that are not registers; the subclasses add their own</summary>
     function ParseInternalVar(const AName: AnsiString; const ASource: TIdParser): Boolean; virtual;
@@ -373,6 +377,11 @@ uses
   DelphiDoom.Scanner.IdCNumbers, DelphiDoom.Gui.WinVar.Int, DelphiDoom.Gui.Regs.Register,
   DelphiDoom.Gui.Window.Painter, DelphiDoom.Gui.Window.Events, DelphiDoom.Gui.WinVar.Vec2, DelphiDoom.Gui.WinVar.Vec3,
   DelphiDoom.IdLib.Math.Vec3;
+
+resourcestring
+  SSaveTransitions = 'the save game has %d transitions in a window';
+  SSaveTransitionKind = 'the save game has a transition of kind %d';
+  SSaveRegisters = 'the save game has %d registers in a window of %d';
 
 type
   TGuiRegisterEntry = record
@@ -2038,7 +2047,7 @@ const
   // the variables a transition can move, in the order of GetWinVarOffset
   TRANSITION_KINDS = 7;
 
-procedure WriteVar(const AWriter: TGuiSaveWriter; const AVariable: TGuiWinVar);
+class procedure TGuiWindow.WriteVar(const AWriter: TGuiSaveWriter; const AVariable: TGuiWinVar);
 begin
   AWriter.WriteBool(AVariable.Eval);
   if AVariable is TGuiWinStr then
@@ -2076,7 +2085,7 @@ begin
   end;
 end;
 
-procedure ReadVar(const AReader: TGuiSaveReader; const AVariable: TGuiWinVar);
+class procedure TGuiWindow.ReadVar(const AReader: TGuiSaveReader; const AVariable: TGuiWinVar);
 var
   LVec4: TIdVec4;
   LVec3: TIdVec3;
@@ -2123,7 +2132,7 @@ begin
   end;
 end;
 
-procedure WriteRect(const AWriter: TGuiSaveWriter; const ARect: TGuiRectangle);
+class procedure TGuiWindow.WriteRect(const AWriter: TGuiSaveWriter; const ARect: TGuiRectangle);
 begin
   AWriter.WriteFloat(ARect.X);
   AWriter.WriteFloat(ARect.Y);
@@ -2131,7 +2140,7 @@ begin
   AWriter.WriteFloat(ARect.H);
 end;
 
-function ReadRect(const AReader: TGuiSaveReader): TGuiRectangle;
+class function TGuiWindow.ReadRect(const AReader: TGuiSaveReader): TGuiRectangle;
 begin
   Result.X := AReader.ReadFloat;
   Result.Y := AReader.ReadFloat;
@@ -2344,14 +2353,14 @@ begin
   end;
   LCount := AReader.ReadInt;
   if (LCount < 0) or (LCount > 100000) then
-    raise EGuiSaveException.CreateFmt('the save game has %d transitions in a window', [LCount]);
+    raise EGuiSaveException.CreateFmt(SSaveTransitions, [LCount]);
   for LIndex := 0 to LCount - 1 do
   begin
     LKind := AReader.ReadInt;
     if LKind <> -1 then
     begin
       if (LKind < 0) or (LKind >= TRANSITION_KINDS) then
-        raise EGuiSaveException.CreateFmt('the save game has a transition of kind %d', [LKind]);
+        raise EGuiSaveException.CreateFmt(SSaveTransitionKind, [LKind]);
       LPending.Kind := LKind;
       LPending.WindowName := AReader.ReadString;
       LPending.Interpolator := TGuiInterpolator.Create;
@@ -2364,7 +2373,7 @@ begin
   end;
   LRegCount := AReader.ReadInt;
   if LRegCount <> FRegList.Count then
-    raise EGuiSaveException.CreateFmt('the save game has %d registers in a window of %d', [LRegCount, FRegList.Count]);
+    raise EGuiSaveException.CreateFmt(SSaveRegisters, [LRegCount, FRegList.Count]);
   for LIndex := 0 to LRegCount - 1 do
     FRegList[LIndex].Enabled := AReader.ReadBool;
   for LIndex := 0 to FDrawWindows.Count - 1 do

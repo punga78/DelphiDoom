@@ -24,9 +24,9 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Math.Vec4,
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Gui.Rectangle, DelphiDoom.Gui.Cvars.Intf,
-  DelphiDoom.Gui.Material.Intf, DelphiDoom.Gui.DeviceContext.Intf, DelphiDoom.Gui.Font.Doom,
-  DelphiDoom.Gui.Font.DoomEx, DelphiDoom.Gui.Window.Intf, DelphiDoom.Gui.UncountedObject;
+  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Gui.Rectangle, DelphiDoom.Gui.Cvars.Intf, DelphiDoom.Gui.Material.Intf,
+  DelphiDoom.Gui.DeviceContext.Intf, DelphiDoom.Gui.Font.Doom, DelphiDoom.Gui.Font.DoomEx, DelphiDoom.Gui.Window.Intf,
+  DelphiDoom.Gui.UncountedObject, DelphiDoom.MathCore.Float.Mat4;
 
 const
   /// <summary>VIRTUAL_WIDTH and VIRTUAL_HEIGHT: the screen of a gui is 640 by 480</summary>
@@ -106,6 +106,14 @@ type
     procedure SetOverStrike(const AValue: Boolean);
     function GetFontCount: Integer;
     function GetClipCount: Integer;
+    class function ColorForIndex(const AIndex: Integer): TIdVec4; static;
+    class function CText(const AText: AnsiString): AnsiString; static;
+    class function CharAt(const AText: AnsiString; const APosition: Integer): Integer; static; inline;
+    class function IsColorAt(const AText: AnsiString; const APosition: Integer): Boolean; static; inline;
+    class function RowTimesVec3(const AX, AY, AZ: Single; const AVec: TIdVec3): Single; static;
+    class procedure Mat3TimesVec3(const AMat: TIdMat3; var AVec: TIdVec3); static;
+    class procedure Mat4TimesVec3(const AMat: TIdMat4; var AVec: TIdVec3); static;
+    class function InterpolateTexture(const AFirst, ASecond, AU: Single): Single; static;
   public
     constructor Create(const ASurface: IGuiDeviceContext; const AMaterials: IGuiMaterialLookup;
       const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog; const ACvars: IGuiCvars);
@@ -185,8 +193,13 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Mat4,
-  DelphiDoom.Gui.Window.Types, DelphiDoom.Gui.Font.Types, DelphiDoom.Gui.Font.DoomLoader, DelphiDoom.Gui.Types;
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Text.Strings, DelphiDoom.Gui.Window.Types,
+  DelphiDoom.Gui.Font.Types, DelphiDoom.Gui.Font.DoomLoader, DelphiDoom.Gui.Types;
+
+resourcestring
+  SNoFont = 'the device context has no font (Initialize was not called)';
+  SLayoutStuck = 'the layout of the text does not advance';
+  SLineTooLong = 'a line of %d characters or more does not fit the buffer of the text';
 
 const
   // gui_smallFontLimit and gui_mediumFontLimit when the host has not the variables
@@ -199,14 +212,14 @@ const
     (0, 1, 1), (1, 0, 1), (1, 1, 1), (0.5, 0.5, 0.5), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
     (0, 0, 0));
 
-function ColorForIndex(const AIndex: Integer): TIdVec4;
+class function TGuiDrawContext.ColorForIndex(const AIndex: Integer): TIdVec4;
 begin
   Result := TIdVec4.Create(COLOR_TABLE[AIndex and 15][0], COLOR_TABLE[AIndex and 15][1], COLOR_TABLE[AIndex and 15][2],
     1.0);
 end;
 
 // the text up to the first zero, as the char pointer of the original would see it
-function CText(const AText: AnsiString): AnsiString;
+class function TGuiDrawContext.CText(const AText: AnsiString): AnsiString;
 var
   LPosition: Integer;
 begin
@@ -218,7 +231,7 @@ begin
 end;
 
 // the character at a 1-based position, zero past the end (the terminator of a C string)
-function CharAt(const AText: AnsiString; const APosition: Integer): Integer; inline;
+class function TGuiDrawContext.CharAt(const AText: AnsiString; const APosition: Integer): Integer;
 begin
   if (APosition >= 1) and (APosition <= Length(AText)) then
     Result := Ord(AText[APosition])
@@ -226,7 +239,7 @@ begin
     Result := 0;
 end;
 
-function IsColorAt(const AText: AnsiString; const APosition: Integer): Boolean; inline;
+class function TGuiDrawContext.IsColorAt(const AText: AnsiString; const APosition: Integer): Boolean;
 begin
   Result := (CharAt(AText, APosition) = Ord('^')) and (CharAt(AText, APosition + 1) <> 0) and
     (CharAt(AText, APosition + 1) <> Ord(' '));
@@ -374,7 +387,7 @@ end;
 function TGuiDrawContext.RequireFont: TGuiDoomFontEx;
 begin
   if not Assigned(FActiveFont) then
-    raise EGuiDrawException.Create('the device context has no font (Initialize was not called)');
+    raise EGuiDrawException.Create(SNoFont);
   Result := FActiveFont;
 end;
 
@@ -385,7 +398,7 @@ begin
   else if FFonts.Count > 0 then
     FActiveFont := FFonts[0]
   else
-    raise EGuiDrawException.Create('the device context has no font (Initialize was not called)');
+    raise EGuiDrawException.Create(SNoFont);
 end;
 
 procedure TGuiDrawContext.SetFontByScale(const AScale: Single);
@@ -484,7 +497,7 @@ begin
 end;
 
 // A row of a matrix times a vector, with every product and sum rounded to a float (Win32 and Win64 alike)
-function RowTimesVec3(const AX, AY, AZ: Single; const AVec: TIdVec3): Single;
+class function TGuiDrawContext.RowTimesVec3(const AX, AY, AZ: Single; const AVec: TIdVec3): Single;
 var
   LFirst, LSecond, LThird: Single;
 begin
@@ -496,7 +509,7 @@ begin
 end;
 
 // operator*=(idVec3 &, const idMat3 &): the columns of the matrix (the product of idMat3 and a vector)
-procedure Mat3TimesVec3(const AMat: TIdMat3; var AVec: TIdVec3);
+class procedure TGuiDrawContext.Mat3TimesVec3(const AMat: TIdMat3; var AVec: TIdVec3);
 var
   LResult: TIdVec3;
 begin
@@ -507,7 +520,7 @@ begin
 end;
 
 // idMat4::operator*(idVec3): the vector as a point, divided by the w of the result
-procedure Mat4TimesVec3(const AMat: TIdMat4; var AVec: TIdVec3);
+class procedure TGuiDrawContext.Mat4TimesVec3(const AMat: TIdMat4; var AVec: TIdVec3);
 var
   LScale, LInverse, LX, LY, LZ: Single;
 begin
@@ -534,7 +547,7 @@ begin
   AVec.SetValues(LX, LY, LZ);
 end;
 
-function InterpolateTexture(const AFirst, ASecond, AU: Single): Single;
+class function TGuiDrawContext.InterpolateTexture(const AFirst, ASecond, AU: Single): Single;
 var
   LInverse: Single;
   LLeft: Single;
@@ -1066,7 +1079,7 @@ begin
   begin
     Inc(LIterations);
     if LIterations > LMaxIterations then
-      raise EGuiDrawException.Create('the layout of the text does not advance');
+      raise EGuiDrawException.Create(SLayoutStuck);
     LChar := CharAt(LText, LPointer);
     if (LChar = 10) or (LChar = 13) or (LChar = 0) then
     begin
@@ -1147,7 +1160,7 @@ begin
       Continue;
     end;
     if LLength > TEXT_BUFFER_SIZE - 2 then
-      raise EGuiDrawException.CreateFmt('a line of %d characters or more does not fit the buffer of the text',
+      raise EGuiDrawException.CreateFmt(SLineTooLong,
         [TEXT_BUFFER_SIZE - 1]);
     LBuffer[LLength] := Byte(LChar);
     Inc(LPointer);

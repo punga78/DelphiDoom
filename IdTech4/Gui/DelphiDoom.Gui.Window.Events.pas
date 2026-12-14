@@ -23,11 +23,16 @@ unit DelphiDoom.Gui.Window.Events;
 interface
 
 uses
-  DelphiDoom.Gui.Window, DelphiDoom.Gui.Window.Keys;
+  DelphiDoom.Gui.Window, DelphiDoom.Gui.Window.Keys, DelphiDoom.Gui.Context;
 
 type
   /// <summary>The events of the windows; the methods of TGuiWindow call these</summary>
   TGuiWindowEvents = class
+  strict private
+    class function GuiEdit(const AContext: TGuiContext): Boolean; static;
+    class function DesktopOf(const AWindow: TGuiWindow): TGuiWindow; static;
+    class procedure PassCommand(const AChild: TGuiWindow); static;
+    class procedure MoveFocus(const AWindow: TGuiWindow); static;
   public
     /// <summary>idWindow::HandleEvent</summary>
     class function HandleEvent(const AWindow: TGuiWindow; const AEvent: TGuiSysEvent;
@@ -39,20 +44,20 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Gui.Context, DelphiDoom.Gui.DrawContext, DelphiDoom.Gui.Window.Types;
+  System.SysUtils, DelphiDoom.Gui.DrawContext, DelphiDoom.Gui.Window.Types;
 
-function GuiEdit(const AContext: TGuiContext): Boolean;
+class function TGuiWindowEvents.GuiEdit(const AContext: TGuiContext): Boolean;
 begin
   Result := Assigned(AContext.Cvars) and AContext.Cvars.GetBool('gui_edit');
 end;
 
-function DesktopOf(const AWindow: TGuiWindow): TGuiWindow;
+class function TGuiWindowEvents.DesktopOf(const AWindow: TGuiWindow): TGuiWindow;
 begin
   Result := AWindow.Context.Desktop as TGuiWindow;
 end;
 
 // the command a child left is handed to the desktop
-procedure PassCommand(const AChild: TGuiWindow);
+class procedure TGuiWindowEvents.PassCommand(const AChild: TGuiWindow);
 begin
   if AChild.Command <> '' then
   begin
@@ -110,7 +115,7 @@ begin
 end;
 
 // the tab key: the focus goes to the next (or with shift the previous) window that can have it
-procedure MoveFocus(const AWindow: TGuiWindow);
+class procedure TGuiWindowEvents.MoveFocus(const AWindow: TGuiWindow);
 var
   LDirection, LIndex: Integer;
   LCurrent, LChild, LParent, LTest: TGuiWindow;
