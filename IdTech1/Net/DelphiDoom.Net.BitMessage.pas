@@ -64,6 +64,8 @@ type
     procedure WriteDeltaCounter(AOldValue, ANewValue, AMaxBit, ACountBits: Integer);
     function ReadDeltaCounter(AOldValue, ACountBits: Integer): Integer;
     procedure WarnOverflow(AValue, ANumBits: Integer);
+    class function FloatBits(const AValue: Single): Integer; inline; static;
+    class function BitsFloat(const AValue: Integer): Single; inline; static;
   public
     /// <summary>The log gets the "value overflow" warnings of WriteBits; nil keeps the message silent</summary>
     constructor Create(const ALog: IIdLibLog = nil);
@@ -185,12 +187,12 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Text.Strings;
 
-function FloatBits(const AValue: Single): Integer; inline;
+class function TBitMessage.FloatBits(const AValue: Single): Integer;
 begin
   Result := PInteger(@AValue)^;
 end;
 
-function BitsFloat(const AValue: Integer): Single; inline;
+class function TBitMessage.BitsFloat(const AValue: Integer): Single;
 begin
   Result := PSingle(@AValue)^;
 end;
