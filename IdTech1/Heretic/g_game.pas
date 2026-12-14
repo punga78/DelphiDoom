@@ -2460,7 +2460,7 @@ begin
   // done
   Z_Free(savebuffer);
 
-  if setsizeneeded then
+  if TRendererMain.setsizeneeded then
     TRendererMain.R_ExecuteSetViewSize;
 
   TLevelInfoRoutines.P_LevelInfoChangeMusic;

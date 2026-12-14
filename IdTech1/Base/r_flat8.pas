@@ -200,7 +200,7 @@ begin
   LFlat.ds_ripple := TRendererRipple.ds_ripple;
   LFlat.ds_scale := ds_scale;
   LFlat.ds_size := ds_size;
-  LFlat.func := spanfuncMT;
+  LFlat.func := TRendererMain.spanfuncMT;
   inc(flatcachesize8);
 end;
 

@@ -116,7 +116,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   swidth := SCREENWIDTH32PITCH;
   lfactor := dc_lightlevel;
@@ -204,7 +204,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   swidth := SCREENWIDTH32PITCH;
   lfactor := dc_lightlevel;
@@ -251,7 +251,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   fracstep := fracstep * (1 shl dc_texturefactorbits);
   frac := frac * (1 shl dc_texturefactorbits);
@@ -311,7 +311,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep - FRACUNIT div 2;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
 
   fracstep := fracstep * (1 shl dc_texturefactorbits);
   frac := frac * (1 shl dc_texturefactorbits);

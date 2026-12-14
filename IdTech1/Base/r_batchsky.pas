@@ -190,7 +190,7 @@ begin
   LDest := @((ylookup[LMin_yl]^)[columnofs[LSk.dc_x]]);
 
   LFracstep := dc_iscale;
-  LFrac := dc_texturemid + (LMin_yl - centery) * LFracstep;
+  LFrac := dc_texturemid + (LMin_yl - TRendererMain.centery) * LFracstep;
   LDc_source1 := LSk.dc_source;
   inc(LSk);
 
@@ -388,7 +388,7 @@ begin
       dc_yh := LSk.dc_yh;
       dc_yl := LSk.dc_yl;
       dc_x := LSk.dc_x;
-      skycolfunc;
+      TRendererMain.skycolfunc();
       inc(LSk);
     end;
     dc_source := LOld_dc_source;
@@ -510,7 +510,7 @@ begin
   LDestl := @((ylookupl[LMin_yl]^)[columnofs[LSk.dc_x]]);
 
   LFracstep := dc_iscale;
-  LFrac := dc_texturemid + (LMin_yl - centery) * LFracstep;
+  LFrac := dc_texturemid + (LMin_yl - TRendererMain.centery) * LFracstep;
 
   LFracstep := LFracstep * (1 shl dc_texturefactorbits);
   LFrac := LFrac * (1 shl dc_texturefactorbits);
@@ -722,7 +722,7 @@ begin
       dc_yh := LSk.dc_yh;
       dc_yl := LSk.dc_yl;
       dc_x := LSk.dc_x;
-      skycolfunc;
+      TRendererMain.skycolfunc();
       inc(LSk);
     end;
     dc_source32 := LOld_dc_source32;

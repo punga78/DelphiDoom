@@ -24,7 +24,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   if dc_texturefactorbits > 0 then
   begin

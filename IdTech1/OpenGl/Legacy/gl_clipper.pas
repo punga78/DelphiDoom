@@ -118,9 +118,9 @@ begin
     I_Error('gld_ClipperAddViewRange(): the clipper is not configured (call ComposeEngine first)');
 
   // JVAL Smooth Look Up/Down: lookdir16 is in 1/32 of a degree
-  LA1 := TGlViewAngle.FrustumAngle(viewplayer.lookdir16, monitor_relative_aspect);
+  LA1 := TGlViewAngle.FrustumAngle(TRendererMain.viewplayer.lookdir16, monitor_relative_aspect);
   clipper_service.Clear;
-  clipper_service.SafeAddRange(viewangle + LA1, viewangle - LA1);
+  clipper_service.SafeAddRange(TRendererMain.viewangle + LA1, TRendererMain.viewangle - LA1);
 end;
 
 //==============================================================================

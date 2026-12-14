@@ -1893,7 +1893,7 @@ begin
   maxvisplane3d := -1;  // JVAL: 3d Floors
   maxvisslope := -1;  // JVAL: Slopes
 {$ENDIF}
-  max_ds_p := -1;
+  TRendererBsp.max_ds_p := -1;
   maxvissprite := -1;
 end;
 

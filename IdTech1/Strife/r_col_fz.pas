@@ -140,7 +140,7 @@ begin
   // Does not work with blocky mode.
   dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   for i := 0 to count do
   begin
@@ -173,7 +173,7 @@ begin
   // Does not work with blocky mode.
   dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   for i := 0 to count do
   begin
@@ -206,7 +206,7 @@ begin
   // Does not work with blocky mode.
   dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   for i := 0 to count do
   begin
@@ -248,7 +248,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -312,7 +312,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -376,7 +376,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.

@@ -289,7 +289,7 @@ begin
 
   dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
 
-  frac := dc_texturemid + (dc_yl - centery) * dc_iscale;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * dc_iscale;
   fracstep := 3 * dc_iscale;
   swidth := SCREENWIDTH - num_batch_columns;
 
@@ -380,7 +380,7 @@ begin
   // Determine scaling,
   //  which is the only mapping to be done.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   fraclimit2 := frac + (count - 16) * fracstep;
   swidth := SCREENWIDTH - num_batch_columns;
@@ -1189,7 +1189,7 @@ begin
   deststop := PLongWord(NativeInt(destl) + pitch);
   swidth := SCREENWIDTH32PITCH - pitch;
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
   lfactor := dc_lightlevel;
 
   if num_batch_columns > 4 then
@@ -1518,7 +1518,7 @@ begin
 
   // Looks familiar.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Here we do an additional index re-mapping.
   for i := 0 to count do
@@ -1570,7 +1570,7 @@ begin
 
   // Looks familiar.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   swidth := SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
   // Here we do an additional index re-mapping.
@@ -1629,7 +1629,7 @@ begin
   // Determine scaling,
   //  which is the only mapping to be done.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   swidth := SCREENWIDTH - num_batch_columns;
 
@@ -1684,7 +1684,7 @@ begin
   destb := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -1748,7 +1748,7 @@ begin
   // Determine scaling,
   //  which is the only mapping to be done.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   swidth := SCREENWIDTH - num_batch_columns;
 
@@ -1807,7 +1807,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -1882,7 +1882,7 @@ begin
   // Determine scaling,
   //  which is the only mapping to be done.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   swidth := SCREENWIDTH - num_batch_columns;
 
@@ -1939,7 +1939,7 @@ begin
   // Determine scaling,
   //  which is the only mapping to be done.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   swidth := SCREENWIDTH - num_batch_columns;
 
@@ -1996,7 +1996,7 @@ begin
   // Determine scaling,
   //  which is the only mapping to be done.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   swidth := SCREENWIDTH - num_batch_columns;
 
@@ -2052,7 +2052,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -2123,7 +2123,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -2194,7 +2194,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -2317,7 +2317,7 @@ begin
   // Determine scaling,
   //  which is the only mapping to be done.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   swidth := SCREENWIDTH - num_batch_columns;
 
@@ -2375,7 +2375,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -2458,7 +2458,7 @@ begin
   // Determine scaling,
   //  which is the only mapping to be done.
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
   fraclimit := frac + count * fracstep;
   swidth := SCREENWIDTH - num_batch_columns;
 
@@ -2516,7 +2516,7 @@ begin
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.

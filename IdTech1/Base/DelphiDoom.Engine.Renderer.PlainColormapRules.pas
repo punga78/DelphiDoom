@@ -66,12 +66,12 @@ end;
 
 function TRendererPlainColormapRules.BaseZLight: Pointer;
 begin
-  Result := @zlight;
+  Result := @TRendererMain.zlight;
 end;
 
 function TRendererPlainColormapRules.BaseScaleLight: Pointer;
 begin
-  Result := @scalelight;
+  Result := @TRendererMain.scalelight;
 end;
 
 procedure TRendererPlainColormapRules.ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);

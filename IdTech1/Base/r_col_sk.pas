@@ -105,9 +105,9 @@ begin
 
   fracstep := 3 * dc_iscale;
 {$IFDEF HEXEN}
-  frac := dc_yl * dc_iscale + skytopy * FRACUNIT;
+  frac := dc_yl * dc_iscale + TRendererMain.skytopy * FRACUNIT;
 {$ELSE}
-  frac := dc_texturemid + (dc_yl - centery) * dc_iscale;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * dc_iscale;
 {$ENDIF}
   swidth := SCREENWIDTH;
 
@@ -189,9 +189,9 @@ begin
 
   fracstep := dc_iscale;
 {$IFDEF HEXEN}
-  frac := dc_yl * fracstep + skytopy * FRACUNIT;
+  frac := dc_yl * fracstep + TRendererMain.skytopy * FRACUNIT;
 {$ELSE}
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 {$ENDIF}
   swidth := SCREENWIDTH;
 
@@ -232,7 +232,7 @@ begin
 
 {$IF DEFINED(HERETIC)}
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   factor := 1 shl dc_texturefactorbits;
   fracstep := fracstep * factor;
@@ -241,12 +241,12 @@ begin
 {$ELSEIF DEFINED(HEXEN)}
   shift := (1 shl dc_texturefactorbits);
   fracstep := dc_iscale * shift;
-  frac := dc_yl * fracstep + skytopy * (FRACUNIT * 61 div 50) * shift;
+  frac := dc_yl * fracstep + TRendererMain.skytopy * (FRACUNIT * 61 div 50) * shift;
   sky_max := 256 * shift - 1;
   sky_sub := 512 * shift - 1;
 {$ELSE}
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   fracstep := fracstep * (1 shl dc_texturefactorbits);
   frac := frac * (1 shl dc_texturefactorbits);
@@ -304,7 +304,7 @@ begin
 
 {$IF DEFINED(HERETIC)}
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep - FRACUNIT div 2;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
 
   factor := 1 shl dc_texturefactorbits;
   fracstep := fracstep * factor;
@@ -313,12 +313,12 @@ begin
 {$ELSEIF DEFINED(HEXEN)}
   shift := (1 shl dc_texturefactorbits);
   fracstep := dc_iscale * shift;
-  frac := dc_yl * fracstep + skytopy * (FRACUNIT * 61 div 50) * shift;
+  frac := dc_yl * fracstep + TRendererMain.skytopy * (FRACUNIT * 61 div 50) * shift;
   sky_max := 256 * shift - 1;
   sky_sub := 512 * shift - 1;
 {$ELSE}
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep - FRACUNIT div 2;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep - FRACUNIT div 2;
 
   fracstep := fracstep * (1 shl dc_texturefactorbits);
   frac := frac * (1 shl dc_texturefactorbits);

@@ -22,7 +22,7 @@ begin
   swidth := SCREENWIDTH32PITCH;
 
   fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  frac := dc_texturemid + (dc_yl - TRendererMain.centery) * fracstep;
 
   while count > 8 do
   begin

@@ -85,12 +85,12 @@ begin
   rnd1b := TEngineRandomRoutines.C_Random(seed1);
   rnd2a := TEngineRandomRoutines.C_Random(seed2);
   rnd2b := TEngineRandomRoutines.C_Random(seed2);
-  vx1 := viewx + (4 - (rnd1a mod 8)) * player.quakeintensity;
-  vy1 := viewy + (4 - (rnd1b mod 8)) * player.quakeintensity;
-  vx2 := viewx + (4 - (rnd2a mod 8)) * player.quakeintensity;
-  vy2 := viewy + (4 - (rnd2b mod 8)) * player.quakeintensity;
-  viewx := Round(vx1 / FRACUNIT * frac1 + vx2 / FRACUNIT * frac2);
-  viewy := Round(vy1 / FRACUNIT * frac1 + vy2 / FRACUNIT * frac2);
+  vx1 := TRendererMain.viewx + (4 - (rnd1a mod 8)) * player.quakeintensity;
+  vy1 := TRendererMain.viewy + (4 - (rnd1b mod 8)) * player.quakeintensity;
+  vx2 := TRendererMain.viewx + (4 - (rnd2a mod 8)) * player.quakeintensity;
+  vy2 := TRendererMain.viewy + (4 - (rnd2b mod 8)) * player.quakeintensity;
+  TRendererMain.viewx := Round(vx1 / FRACUNIT * frac1 + vx2 / FRACUNIT * frac2);
+  TRendererMain.viewy := Round(vy1 / FRACUNIT * frac1 + vy2 / FRACUNIT * frac2);
 end;
 
 end.

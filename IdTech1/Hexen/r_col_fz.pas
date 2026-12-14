@@ -242,7 +242,7 @@ begin
   // Does not work with blocky mode.
   LDest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
   LFracStep := dc_iscale;
-  LFrac := dc_texturemid + (dc_yl - centery) * LFracStep;
+  LFrac := dc_texturemid + (dc_yl - TRendererMain.centery) * LFracStep;
 
   for LIndex := 0 to LCount do
   begin
@@ -284,7 +284,7 @@ begin
   LDest := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   LFracStep := dc_iscale;
-  LFrac := dc_texturemid + (dc_yl - centery) * LFracStep;
+  LFrac := dc_texturemid + (dc_yl - TRendererMain.centery) * LFracStep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.

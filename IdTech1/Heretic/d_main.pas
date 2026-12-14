@@ -938,7 +938,7 @@ begin
   LDrawhu := false;
 
   // change the view size if needed
-  if setsizeneeded then
+  if TRendererMain.setsizeneeded then
   begin
     TRendererMain.R_ExecuteSetViewSize;
     TGameSession.OldGameState := -1; // force background redraw

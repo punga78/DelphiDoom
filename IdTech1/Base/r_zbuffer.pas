@@ -243,13 +243,13 @@ begin
 
   item := TRendererZBufferLocal.R_NewZBufferItem(@Zspans[ds_y]);
 
-  if ds_y = centery then
+  if ds_y = TRendererMain.centery then
     item.depth := 0
   else
 {$IFDEF CPUX86}
-    item.depth := Round(FRACUNIT / (planeheight / abs(centery - ds_y)) * FRACUNIT);
+    item.depth := Round(FRACUNIT / (planeheight / abs(TRendererMain.centery - ds_y)) * FRACUNIT);
 {$ELSE}
-    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(centery - ds_y)));
+    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, planeheight, abs(TRendererMain.centery - ds_y)));
 {$ENDIF}
 
   item.seg := nil;
@@ -284,7 +284,7 @@ begin
 
   item := TRendererZBufferLocal.R_NewZBufferItem(@Zspans[ds_y]);
 
-  ddy := abs(centery - ds_y);
+  ddy := abs(TRendererMain.centery - ds_y);
 {$IFDEF CPUX86}
   if ddy < 4 then
     item.depth := Round(FRACUNIT / (planeheight / 4) * FRACUNIT)
@@ -333,7 +333,7 @@ begin
 {$ELSE}
   item.depth := LongWord(TX87Double.TruncFixedReciprocal(dc_iscale));
 {$ENDIF}
-  item.seg := curline;
+  item.seg := TRendererBsp.curline;
   item.mo := nil;
   item.pass := 0;
 
