@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit mdl_script_functions;
+
+{$I Doom32.inc}
 
 interface
 
@@ -43,355 +43,115 @@ type
   TDynamicDoubleArray = array of double;
   TDynamicExtendedArray = array of extended;
 
-//==============================================================================
-//
-// MDLS_Write
-//
-//==============================================================================
-procedure MDLS_Write(const parm: string);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TModelScriptFunctionRoutines = class sealed
+  public
+    /// <summary>Script Write: prints a text</summary>
+    class procedure MDLS_Write(const AParm: string); static;
+    /// <summary>Script WriteFmt: prints a formatted text</summary>
+    class procedure MDLS_WriteFmt(const AFmt: string; const AArgs: array of const); static;
+    /// <summary>Script Writeln: prints a line</summary>
+    class procedure MDLS_Writeln(const AParm: string); static;
+    /// <summary>Script WritelnFmt: prints a formatted line</summary>
+    class procedure MDLS_WritelnFmt(const AFmt: string; const AArgs: array of const); static;
+    /// <summary>Script BreakPoint: breaks into the debugger</summary>
+    class procedure MDLS_BreakPoint(const AMsg: string); static;
+    /// <summary>Script Tan: tangent of an angle in radians</summary>
+    class function MDLS_Tan(const AParm: Extended): Extended; static;
+    /// <summary>Script Sin360: sine of an angle in degrees</summary>
+    class function MDLS_Sin360(const AParm: Extended): Extended; static;
+    /// <summary>Script Cos360: cosine of an angle in degrees</summary>
+    class function MDLS_Cos360(const AParm: Extended): Extended; static;
+    /// <summary>Script Tan360: tangent of an angle in degrees</summary>
+    class function MDLS_Tan360(const AParm: Extended): Extended; static;
+    /// <summary>Script Format: formats a text</summary>
+    class function MDLS_Format(const AFmt: string; const AArgs: array of const): string; static;
+    /// <summary>Script IFI: one of two integers by a condition</summary>
+    class function MDLS_IFI(const ACondition: boolean; const AIftrue, AIffalse: Int64): Int64; static;
+    /// <summary>Script IFF: one of two numbers by a condition</summary>
+    class function MDLS_IFF(const ACondition: boolean; const AIftrue, AIffalse: Extended): Extended; static;
+    /// <summary>Script IFS: one of two texts by a condition</summary>
+    class function MDLS_IFS(const ACondition: boolean; const AIftrue, AIffalse: string): string; static;
+    /// <summary>Script Odd: true for an odd number</summary>
+    class function MDLS_Odd(const AX: integer): boolean; static;
+    /// <summary>Script Even: true for an even number</summary>
+    class function MDLS_Even(const AX: integer): boolean; static;
+    /// <summary>Script MergeIntegerArrays: two integer arrays one after the other</summary>
+    class function MDLS_MergeIntegerArrays(const A1, A2: TDynamicIntegerArray): TDynamicIntegerArray; static;
+    /// <summary>Script MergeInt64Arrays: two int64 arrays one after the other</summary>
+    class function MDLS_MergeInt64Arrays(const A1, A2: TDynamicInt64Array): TDynamicInt64Array; static;
+    /// <summary>Script MergeLongWordArrays: two longword arrays one after the other</summary>
+    class function MDLS_MergeLongWordArrays(const A1, A2: TDynamicLongWordArray): TDynamicLongWordArray; static;
+    /// <summary>Script MergeSingleArrays: two single arrays one after the other</summary>
+    class function MDLS_MergeSingleArrays(const A1, A2: TDynamicSingleArray): TDynamicSingleArray; static;
+    /// <summary>Script MergeDoubleArrays: two double arrays one after the other</summary>
+    class function MDLS_MergeDoubleArrays(const A1, A2: TDynamicDoubleArray): TDynamicDoubleArray; static;
+    /// <summary>Script MergeExtendedArrays: two extended arrays one after the other</summary>
+    class function MDLS_MergeExtendedArrays(const A1, A2: TDynamicExtendedArray): TDynamicExtendedArray; static;
+    /// <summary>Script IsPrime: true for a prime number</summary>
+    class function MDLS_IsPrime(const AN: Int64): Boolean; static;
+    /// <summary>Script IsIntegerInRange: true if an integer is between two values</summary>
+    class function MDLS_IsIntegerInRange(const ATest, AF1, AF2: integer): boolean; static;
+    /// <summary>Script IsLongWordInRange: true if a longword is between two values</summary>
+    class function MDLS_IsLongWordInRange(const ATest, AF1, AF2: LongWord): boolean; static;
+    /// <summary>Script IsFloatInRange: true if a single is between two values</summary>
+    class function MDLS_IsFloatInRange(const ATest, AF1, AF2: single): boolean; static;
+    /// <summary>Script IsDoubleInRange: true if a double is between two values</summary>
+    class function MDLS_IsDoubleInRange(const ATest, AF1, AF2: double): boolean; static;
+    /// <summary>Script IsExtendedInRange: true if an extended is between two values</summary>
+    class function MDLS_IsExtendedInRange(const ATest, AF1, AF2: Extended): boolean; static;
+    /// <summary>Script Sqr: square</summary>
+    class function MDLS_Sqr(const AX: Extended): Extended; static;
+    /// <summary>Script Sqrt: square root</summary>
+    class function MDLS_Sqrt(const AX: Extended): Extended; static;
+    /// <summary>Script Cube: third power</summary>
+    class function MDLS_Cube(const AX: Extended): Extended; static;
+    /// <summary>Script ArcCos: inverse cosine</summary>
+    class function MDLS_ArcCos(const AX: Extended): Extended; static;
+    /// <summary>Script ArcSin: inverse sine</summary>
+    class function MDLS_ArcSin(const AX: Extended): Extended; static;
+    /// <summary>Script ArcTan2: angle of a point</summary>
+    class function MDLS_ArcTan2(const AY, AX: Extended): Extended; static;
+    /// <summary>Script SinCosE: sine and cosine as extended</summary>
+    class procedure MDLS_SinCosE(const ATheta: Extended; var AString, AC: Extended); static;
+    /// <summary>Script SinCosD: sine and cosine as double</summary>
+    class procedure MDLS_SinCosD(const ATheta: Extended; var AString, AC: Double); static;
+    /// <summary>Script SinCosF: sine and cosine as single</summary>
+    class procedure MDLS_SinCosF(const ATheta: Extended; var AString, AC: Single); static;
+    /// <summary>Script Cosh: hyperbolic cosine</summary>
+    class function MDLS_Cosh(const AX: Extended): Extended; static;
+    /// <summary>Script Sinh: hyperbolic sine</summary>
+    class function MDLS_Sinh(const AX: Extended): Extended; static;
+    /// <summary>Script Tanh: hyperbolic tangent</summary>
+    class function MDLS_Tanh(const AX: Extended): Extended; static;
+    /// <summary>Script ArcCosh: inverse hyperbolic cosine</summary>
+    class function MDLS_ArcCosh(const AX: Extended): Extended; static;
+    /// <summary>Script ArcSinh: inverse hyperbolic sine</summary>
+    class function MDLS_ArcSinh(const AX: Extended): Extended; static;
+    /// <summary>Script ArcTanh: inverse hyperbolic tangent</summary>
+    class function MDLS_ArcTanh(const AX: Extended): Extended; static;
+    /// <summary>Script Log10: base ten logarithm</summary>
+    class function MDLS_Log10(const AX: Extended): Extended; static;
+    /// <summary>Script Log2: base two logarithm</summary>
+    class function MDLS_Log2(const AX: Extended): Extended; static;
+    /// <summary>Script Ln: natural logarithm</summary>
+    class function MDLS_Ln(const AX: Extended): Extended; static;
+    /// <summary>Script LogN: logarithm in any base</summary>
+    class function MDLS_LogN(const ABase, AX: Extended): Extended; static;
+    /// <summary>Script IntPower: power with an integer exponent</summary>
+    class function MDLS_IntPower(const ABase: Extended; const AExponent: Integer): Extended; static;
+    /// <summary>Script Power: power</summary>
+    class function MDLS_Power(const ABase, AExponent: Extended): Extended; static;
+    /// <summary>Script Ceil: rounding up</summary>
+    class function MDLS_Ceil(const AX: Extended): Integer; static;
+    /// <summary>Script Floor: rounding down</summary>
+    class function MDLS_Floor(const AX: Extended): Integer; static;
+  end;
 
-//==============================================================================
-//
-// MDLS_WriteFmt
-//
-//==============================================================================
-procedure MDLS_WriteFmt(const Fmt: string; const args: array of const);
-
-//==============================================================================
-//
-// MDLS_Writeln
-//
-//==============================================================================
-procedure MDLS_Writeln(const parm: string);
-
-//==============================================================================
-//
-// MDLS_WritelnFmt
-//
-//==============================================================================
-procedure MDLS_WritelnFmt(const Fmt: string; const args: array of const);
-
-//==============================================================================
-//
-// MDLS_BreakPoint
-//
-//==============================================================================
-procedure MDLS_BreakPoint(const msg: string);
-
-//==============================================================================
-//
-// MDLS_Tan
-//
-//==============================================================================
-function MDLS_Tan(const parm: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Sin360
-//
-//==============================================================================
-function MDLS_Sin360(const parm: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Cos360
-//
-//==============================================================================
-function MDLS_Cos360(const parm: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Tan360
-//
-//==============================================================================
-function MDLS_Tan360(const parm: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Format
-//
-//==============================================================================
-function MDLS_Format(const Fmt: string; const args: array of const): string;
-
-//==============================================================================
-//
-// MDLS_IFI
-//
-//==============================================================================
-function MDLS_IFI(const condition: boolean; const iftrue, iffalse: Int64): Int64;
-
-//==============================================================================
-//
-// MDLS_IFF
-//
-//==============================================================================
-function MDLS_IFF(const condition: boolean; const iftrue, iffalse: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_IFS
-//
-//==============================================================================
-function MDLS_IFS(const condition: boolean; const iftrue, iffalse: string): string;
-
-//==============================================================================
-//
-// MDLS_Odd
-//
-//==============================================================================
-function MDLS_Odd(const x: integer): boolean;
-
-//==============================================================================
-//
-// MDLS_Even
-//
-//==============================================================================
-function MDLS_Even(const x: integer): boolean;
-
-//==============================================================================
-//
-// MDLS_MergeIntegerArrays
-//
-//==============================================================================
-function MDLS_MergeIntegerArrays(const A1, A2: TDynamicIntegerArray): TDynamicIntegerArray;
-
-//==============================================================================
-//
-// MDLS_MergeInt64Arrays
-//
-//==============================================================================
-function MDLS_MergeInt64Arrays(const A1, A2: TDynamicInt64Array): TDynamicInt64Array;
-
-//==============================================================================
-//
-// MDLS_MergeLongWordArrays
-//
-//==============================================================================
-function MDLS_MergeLongWordArrays(const A1, A2: TDynamicLongWordArray): TDynamicLongWordArray;
-
-//==============================================================================
-//
-// MDLS_MergeSingleArrays
-//
-//==============================================================================
-function MDLS_MergeSingleArrays(const A1, A2: TDynamicSingleArray): TDynamicSingleArray;
-
-//==============================================================================
-//
-// MDLS_MergeDoubleArrays
-//
-//==============================================================================
-function MDLS_MergeDoubleArrays(const A1, A2: TDynamicDoubleArray): TDynamicDoubleArray;
-
-//==============================================================================
-//
-// MDLS_MergeExtendedArrays
-//
-//==============================================================================
-function MDLS_MergeExtendedArrays(const A1, A2: TDynamicExtendedArray): TDynamicExtendedArray;
-
-//==============================================================================
-//
-// MDLS_IsPrime
-//
-//==============================================================================
-function MDLS_IsPrime(const N: Int64): Boolean;
-
-//==============================================================================
-//
-// MDLS_IsIntegerInRange
-//
-//==============================================================================
-function MDLS_IsIntegerInRange(const test, f1, f2: integer): boolean;
-
-//==============================================================================
-//
-// MDLS_IsLongWordInRange
-//
-//==============================================================================
-function MDLS_IsLongWordInRange(const test, f1, f2: LongWord): boolean;
-
-//==============================================================================
-//
-// MDLS_IsFloatInRange
-//
-//==============================================================================
-function MDLS_IsFloatInRange(const test, f1, f2: single): boolean;
-
-//==============================================================================
-//
-// MDLS_IsDoubleInRange
-//
-//==============================================================================
-function MDLS_IsDoubleInRange(const test, f1, f2: double): boolean;
-
-//==============================================================================
-//
-// MDLS_IsExtendedInRange
-//
-//==============================================================================
-function MDLS_IsExtendedInRange(const test, f1, f2: Extended): boolean;
-
-//==============================================================================
-//
-// MDLS_Sqr
-//
-//==============================================================================
-function MDLS_Sqr(const x: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Sqrt
-//
-//==============================================================================
-function MDLS_Sqrt(const x: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Cube
-//
-//==============================================================================
-function MDLS_Cube(const x: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_ArcCos
-//
-//==============================================================================
-function MDLS_ArcCos(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_ArcSin
-//
-//==============================================================================
-function MDLS_ArcSin(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_ArcTan2
-//
-//==============================================================================
-function MDLS_ArcTan2(const Y, X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_SinCosE
-//
-//==============================================================================
-procedure MDLS_SinCosE(const Theta: Extended; var S, C: Extended);
-
-//==============================================================================
-//
-// MDLS_SinCosD
-//
-//==============================================================================
-procedure MDLS_SinCosD(const Theta: Extended; var S, C: Double);
-
-//==============================================================================
-//
-// MDLS_SinCosF
-//
-//==============================================================================
-procedure MDLS_SinCosF(const Theta: Extended; var S, C: Single);
-
-//==============================================================================
-//
-// MDLS_Cosh
-//
-//==============================================================================
-function MDLS_Cosh(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Sinh
-//
-//==============================================================================
-function MDLS_Sinh(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Tanh
-//
-//==============================================================================
-function MDLS_Tanh(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_ArcCosh
-//
-//==============================================================================
-function MDLS_ArcCosh(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_ArcSinh
-//
-//==============================================================================
-function MDLS_ArcSinh(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_ArcTanh
-//
-//==============================================================================
-function MDLS_ArcTanh(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Log10
-//
-//==============================================================================
-function MDLS_Log10(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Log2
-//
-//==============================================================================
-function MDLS_Log2(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Ln
-//
-//==============================================================================
-function MDLS_Ln(const X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_LogN
-//
-//==============================================================================
-function MDLS_LogN(const Base, X: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_IntPower
-//
-//==============================================================================
-function MDLS_IntPower(const Base: Extended; const Exponent: Integer): Extended;
-
-//==============================================================================
-//
-// MDLS_Power
-//
-//==============================================================================
-function MDLS_Power(const Base, Exponent: Extended): Extended;
-
-//==============================================================================
-//
-// MDLS_Ceil
-//
-//==============================================================================
-function MDLS_Ceil(const X: Extended): Integer;
-
-//==============================================================================
-//
-// MDLS_Floor
-//
-//==============================================================================
-function MDLS_Floor(const X: Extended): Integer;
 
 implementation
 
@@ -405,9 +165,9 @@ uses
 // MDLS_Write
 //
 //==============================================================================
-procedure MDLS_Write(const parm: string);
+class procedure TModelScriptFunctionRoutines.MDLS_Write(const AParm: string);
 begin
-  printf(parm);
+  printf(AParm);
 end;
 
 //==============================================================================
@@ -415,9 +175,9 @@ end;
 // MDLS_WriteFmt
 //
 //==============================================================================
-procedure MDLS_WriteFmt(const Fmt: string; const args: array of const);
+class procedure TModelScriptFunctionRoutines.MDLS_WriteFmt(const AFmt: string; const AArgs: array of const);
 begin
-  MDLS_Write(MDLS_Format(Fmt, args));
+  MDLS_Write(MDLS_Format(AFmt, AArgs));
 end;
 
 //==============================================================================
@@ -425,9 +185,9 @@ end;
 // MDLS_Writeln
 //
 //==============================================================================
-procedure MDLS_Writeln(const parm: string);
+class procedure TModelScriptFunctionRoutines.MDLS_Writeln(const AParm: string);
 begin
-  printf(parm + #13#10);
+  printf(AParm + #13#10);
 end;
 
 //==============================================================================
@@ -435,9 +195,9 @@ end;
 // MDLS_WritelnFmt
 //
 //==============================================================================
-procedure MDLS_WritelnFmt(const Fmt: string; const args: array of const);
+class procedure TModelScriptFunctionRoutines.MDLS_WritelnFmt(const AFmt: string; const AArgs: array of const);
 begin
-  MDLS_Writeln(MDLS_Format(Fmt, args));
+  MDLS_Writeln(MDLS_Format(AFmt, AArgs));
 end;
 
 var
@@ -449,9 +209,9 @@ var
 // Actually for debuging the engine, not script
 //
 //==============================================================================
-procedure MDLS_BreakPoint(const msg: string);
+class procedure TModelScriptFunctionRoutines.MDLS_BreakPoint(const AMsg: string);
 begin
-  bpmsg := msg;
+  bpmsg := AMsg;
 end;
 
 //==============================================================================
@@ -459,9 +219,9 @@ end;
 // MDLS_Tan
 //
 //==============================================================================
-function MDLS_Tan(const parm: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Tan(const AParm: Extended): Extended;
 begin
-  Result := tan(parm);
+  Result := tan(AParm);
 end;
 
 //==============================================================================
@@ -469,9 +229,9 @@ end;
 // MDLS_Sin360
 //
 //==============================================================================
-function MDLS_Sin360(const parm: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Sin360(const AParm: Extended): Extended;
 begin
-  Result := sin(parm / 360 * 2 * pi);
+  Result := sin(AParm / 360 * 2 * pi);
 end;
 
 //==============================================================================
@@ -479,9 +239,9 @@ end;
 // MDLS_Cos360
 //
 //==============================================================================
-function MDLS_Cos360(const parm: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Cos360(const AParm: Extended): Extended;
 begin
-  Result := cos(parm / 360 * 2 * pi);
+  Result := cos(AParm / 360 * 2 * pi);
 end;
 
 //==============================================================================
@@ -489,9 +249,9 @@ end;
 // MDLS_Tan360
 //
 //==============================================================================
-function MDLS_Tan360(const parm: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Tan360(const AParm: Extended): Extended;
 begin
-  Result := tan(parm / 360 * 2 * pi);
+  Result := tan(AParm / 360 * 2 * pi);
 end;
 
 //==============================================================================
@@ -499,12 +259,12 @@ end;
 // MDLS_Format
 //
 //==============================================================================
-function MDLS_Format(const Fmt: string; const args: array of const): string;
+class function TModelScriptFunctionRoutines.MDLS_Format(const AFmt: string; const AArgs: array of const): string;
 begin
   try
-    Result := Format(Fmt, Args);
+    Result := Format(AFmt, AArgs);
   except
-    Result := Fmt;
+    Result := AFmt;
   end;
 end;
 
@@ -513,12 +273,12 @@ end;
 // MDLS_IFI
 //
 //==============================================================================
-function MDLS_IFI(const condition: boolean; const iftrue, iffalse: Int64): Int64;
+class function TModelScriptFunctionRoutines.MDLS_IFI(const ACondition: boolean; const AIftrue, AIffalse: Int64): Int64;
 begin
-  if condition then
-    Result := iftrue
+  if ACondition then
+    Result := AIftrue
   else
-    Result := iffalse;
+    Result := AIffalse;
 end;
 
 //==============================================================================
@@ -526,12 +286,12 @@ end;
 // MDLS_IFF
 //
 //==============================================================================
-function MDLS_IFF(const condition: boolean; const iftrue, iffalse: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_IFF(const ACondition: boolean; const AIftrue, AIffalse: Extended): Extended;
 begin
-  if condition then
-    Result := iftrue
+  if ACondition then
+    Result := AIftrue
   else
-    Result := iffalse;
+    Result := AIffalse;
 end;
 
 //==============================================================================
@@ -539,12 +299,12 @@ end;
 // MDLS_IFS
 //
 //==============================================================================
-function MDLS_IFS(const condition: boolean; const iftrue, iffalse: string): string;
+class function TModelScriptFunctionRoutines.MDLS_IFS(const ACondition: boolean; const AIftrue, AIffalse: string): string;
 begin
-  if condition then
-    Result := iftrue
+  if ACondition then
+    Result := AIftrue
   else
-    Result := iffalse;
+    Result := AIffalse;
 end;
 
 //==============================================================================
@@ -552,9 +312,9 @@ end;
 // MDLS_Odd
 //
 //==============================================================================
-function MDLS_Odd(const x: integer): boolean;
+class function TModelScriptFunctionRoutines.MDLS_Odd(const AX: integer): boolean;
 begin
-  Result := Odd(x);
+  Result := Odd(AX);
 end;
 
 //==============================================================================
@@ -562,9 +322,9 @@ end;
 // MDLS_Even
 //
 //==============================================================================
-function MDLS_Even(const x: integer): boolean;
+class function TModelScriptFunctionRoutines.MDLS_Even(const AX: integer): boolean;
 begin
-  Result := not Odd(x);
+  Result := not Odd(AX);
 end;
 
 //==============================================================================
@@ -572,18 +332,18 @@ end;
 // MDLS_MergeIntegerArrays
 //
 //==============================================================================
-function MDLS_MergeIntegerArrays(const A1, A2: TDynamicIntegerArray): TDynamicIntegerArray;
+class function TModelScriptFunctionRoutines.MDLS_MergeIntegerArrays(const A1, A2: TDynamicIntegerArray): TDynamicIntegerArray;
 var
-  l1, l2: integer;
-  i: integer;
+  LL1, LL2: integer;
+  LI: integer;
 begin
-  l1 := Length(A1);
-  l2 := Length(A2);
-  SetLength(Result, l1 + l2);
-  for i := 0 to l1 - 1 do
-    Result[i] := A1[i];
-  for i := 0 to l2 - 1 do
-    Result[l1 + i] := A2[i];
+  LL1 := Length(A1);
+  LL2 := Length(A2);
+  SetLength(Result, LL1 + LL2);
+  for LI := 0 to LL1 - 1 do
+    Result[LI] := A1[LI];
+  for LI := 0 to LL2 - 1 do
+    Result[LL1 + LI] := A2[LI];
 end;
 
 //==============================================================================
@@ -591,18 +351,18 @@ end;
 // MDLS_MergeInt64Arrays
 //
 //==============================================================================
-function MDLS_MergeInt64Arrays(const A1, A2: TDynamicInt64Array): TDynamicInt64Array;
+class function TModelScriptFunctionRoutines.MDLS_MergeInt64Arrays(const A1, A2: TDynamicInt64Array): TDynamicInt64Array;
 var
-  l1, l2: integer;
-  i: integer;
+  LL1, LL2: integer;
+  LI: integer;
 begin
-  l1 := Length(A1);
-  l2 := Length(A2);
-  SetLength(Result, l1 + l2);
-  for i := 0 to l1 - 1 do
-    Result[i] := A1[i];
-  for i := 0 to l2 - 1 do
-    Result[l1 + i] := A2[i];
+  LL1 := Length(A1);
+  LL2 := Length(A2);
+  SetLength(Result, LL1 + LL2);
+  for LI := 0 to LL1 - 1 do
+    Result[LI] := A1[LI];
+  for LI := 0 to LL2 - 1 do
+    Result[LL1 + LI] := A2[LI];
 end;
 
 //==============================================================================
@@ -610,18 +370,18 @@ end;
 // MDLS_MergeLongWordArrays
 //
 //==============================================================================
-function MDLS_MergeLongWordArrays(const A1, A2: TDynamicLongWordArray): TDynamicLongWordArray;
+class function TModelScriptFunctionRoutines.MDLS_MergeLongWordArrays(const A1, A2: TDynamicLongWordArray): TDynamicLongWordArray;
 var
-  l1, l2: integer;
-  i: integer;
+  LL1, LL2: integer;
+  LI: integer;
 begin
-  l1 := Length(A1);
-  l2 := Length(A2);
-  SetLength(Result, l1 + l2);
-  for i := 0 to l1 - 1 do
-    Result[i] := A1[i];
-  for i := 0 to l2 - 1 do
-    Result[l1 + i] := A2[i];
+  LL1 := Length(A1);
+  LL2 := Length(A2);
+  SetLength(Result, LL1 + LL2);
+  for LI := 0 to LL1 - 1 do
+    Result[LI] := A1[LI];
+  for LI := 0 to LL2 - 1 do
+    Result[LL1 + LI] := A2[LI];
 end;
 
 //==============================================================================
@@ -629,18 +389,18 @@ end;
 // MDLS_MergeSingleArrays
 //
 //==============================================================================
-function MDLS_MergeSingleArrays(const A1, A2: TDynamicSingleArray): TDynamicSingleArray;
+class function TModelScriptFunctionRoutines.MDLS_MergeSingleArrays(const A1, A2: TDynamicSingleArray): TDynamicSingleArray;
 var
-  l1, l2: integer;
-  i: integer;
+  LL1, LL2: integer;
+  LI: integer;
 begin
-  l1 := Length(A1);
-  l2 := Length(A2);
-  SetLength(Result, l1 + l2);
-  for i := 0 to l1 - 1 do
-    Result[i] := A1[i];
-  for i := 0 to l2 - 1 do
-    Result[l1 + i] := A2[i];
+  LL1 := Length(A1);
+  LL2 := Length(A2);
+  SetLength(Result, LL1 + LL2);
+  for LI := 0 to LL1 - 1 do
+    Result[LI] := A1[LI];
+  for LI := 0 to LL2 - 1 do
+    Result[LL1 + LI] := A2[LI];
 end;
 
 //==============================================================================
@@ -648,18 +408,18 @@ end;
 // MDLS_MergeDoubleArrays
 //
 //==============================================================================
-function MDLS_MergeDoubleArrays(const A1, A2: TDynamicDoubleArray): TDynamicDoubleArray;
+class function TModelScriptFunctionRoutines.MDLS_MergeDoubleArrays(const A1, A2: TDynamicDoubleArray): TDynamicDoubleArray;
 var
-  l1, l2: integer;
-  i: integer;
+  LL1, LL2: integer;
+  LI: integer;
 begin
-  l1 := Length(A1);
-  l2 := Length(A2);
-  SetLength(Result, l1 + l2);
-  for i := 0 to l1 - 1 do
-    Result[i] := A1[i];
-  for i := 0 to l2 - 1 do
-    Result[l1 + i] := A2[i];
+  LL1 := Length(A1);
+  LL2 := Length(A2);
+  SetLength(Result, LL1 + LL2);
+  for LI := 0 to LL1 - 1 do
+    Result[LI] := A1[LI];
+  for LI := 0 to LL2 - 1 do
+    Result[LL1 + LI] := A2[LI];
 end;
 
 //==============================================================================
@@ -667,18 +427,18 @@ end;
 // MDLS_MergeExtendedArrays
 //
 //==============================================================================
-function MDLS_MergeExtendedArrays(const A1, A2: TDynamicExtendedArray): TDynamicExtendedArray;
+class function TModelScriptFunctionRoutines.MDLS_MergeExtendedArrays(const A1, A2: TDynamicExtendedArray): TDynamicExtendedArray;
 var
-  l1, l2: integer;
-  i: integer;
+  LL1, LL2: integer;
+  LI: integer;
 begin
-  l1 := Length(A1);
-  l2 := Length(A2);
-  SetLength(Result, l1 + l2);
-  for i := 0 to l1 - 1 do
-    Result[i] := A1[i];
-  for i := 0 to l2 - 1 do
-    Result[l1 + i] := A2[i];
+  LL1 := Length(A1);
+  LL2 := Length(A2);
+  SetLength(Result, LL1 + LL2);
+  for LI := 0 to LL1 - 1 do
+    Result[LI] := A1[LI];
+  for LI := 0 to LL2 - 1 do
+    Result[LL1 + LI] := A2[LI];
 end;
 
 //==============================================================================
@@ -686,29 +446,29 @@ end;
 // MDLS_IsPrime
 //
 //==============================================================================
-function MDLS_IsPrime(const N: Int64): Boolean;
+class function TModelScriptFunctionRoutines.MDLS_IsPrime(const AN: Int64): Boolean;
 var
-  Test, k: Int64;
-  ee: Extended;
+  LTest, LK: Int64;
+  LEe: Extended;
 begin
-  if N <= 3 then
-    Result := N > 1
-  else if ((N mod 2) = 0) or ((N mod 3) = 0) then
+  if AN <= 3 then
+    Result := AN > 1
+  else if ((AN mod 2) = 0) or ((AN mod 3) = 0) then
     Result := False
   else
   begin
     Result := True;
-    ee := N;
-    k := Trunc(Sqrt(ee));
-    Test := 5;
-    while Test <= k do
+    LEe := AN;
+    LK := Trunc(Sqrt(LEe));
+    LTest := 5;
+    while LTest <= LK do
     begin
-      if ((N mod Test) = 0) or ((N mod (Test + 2)) = 0) then
+      if ((AN mod LTest) = 0) or ((AN mod (LTest + 2)) = 0) then
       begin
         Result := False;
         break; // jump out of the for loop
       end;
-      Test := Test + 6;
+      LTest := LTest + 6;
     end;
   end;
 end;
@@ -718,12 +478,12 @@ end;
 // MDLS_IsIntegerInRange
 //
 //==============================================================================
-function MDLS_IsIntegerInRange(const test, f1, f2: integer): boolean;
+class function TModelScriptFunctionRoutines.MDLS_IsIntegerInRange(const ATest, AF1, AF2: integer): boolean;
 begin
-  if f1 < f2 then
-    result := (test >= f1) and (test <= f2)
+  if AF1 < AF2 then
+    result := (ATest >= AF1) and (ATest <= AF2)
   else
-    result := (test >= f2) and (test <= f1)
+    result := (ATest >= AF2) and (ATest <= AF1)
 end;
 
 //==============================================================================
@@ -731,12 +491,12 @@ end;
 // MDLS_IsLongWordInRange
 //
 //==============================================================================
-function MDLS_IsLongWordInRange(const test, f1, f2: LongWord): boolean;
+class function TModelScriptFunctionRoutines.MDLS_IsLongWordInRange(const ATest, AF1, AF2: LongWord): boolean;
 begin
-  if f1 < f2 then
-    result := (test >= f1) and (test <= f2)
+  if AF1 < AF2 then
+    result := (ATest >= AF1) and (ATest <= AF2)
   else
-    result := (test >= f2) and (test <= f1)
+    result := (ATest >= AF2) and (ATest <= AF1)
 end;
 
 //==============================================================================
@@ -744,12 +504,12 @@ end;
 // MDLS_IsFloatInRange
 //
 //==============================================================================
-function MDLS_IsFloatInRange(const test, f1, f2: single): boolean;
+class function TModelScriptFunctionRoutines.MDLS_IsFloatInRange(const ATest, AF1, AF2: single): boolean;
 begin
-  if f1 < f2 then
-    result := (test >= f1) and (test <= f2)
+  if AF1 < AF2 then
+    result := (ATest >= AF1) and (ATest <= AF2)
   else
-    result := (test >= f2) and (test <= f1)
+    result := (ATest >= AF2) and (ATest <= AF1)
 end;
 
 //==============================================================================
@@ -757,12 +517,12 @@ end;
 // MDLS_IsDoubleInRange
 //
 //==============================================================================
-function MDLS_IsDoubleInRange(const test, f1, f2: double): boolean;
+class function TModelScriptFunctionRoutines.MDLS_IsDoubleInRange(const ATest, AF1, AF2: double): boolean;
 begin
-  if f1 < f2 then
-    result := (test >= f1) and (test <= f2)
+  if AF1 < AF2 then
+    result := (ATest >= AF1) and (ATest <= AF2)
   else
-    result := (test >= f2) and (test <= f1)
+    result := (ATest >= AF2) and (ATest <= AF1)
 end;
 
 //==============================================================================
@@ -770,12 +530,12 @@ end;
 // MDLS_IsExtendedInRange
 //
 //==============================================================================
-function MDLS_IsExtendedInRange(const test, f1, f2: Extended): boolean;
+class function TModelScriptFunctionRoutines.MDLS_IsExtendedInRange(const ATest, AF1, AF2: Extended): boolean;
 begin
-  if f1 < f2 then
-    result := (test >= f1) and (test <= f2)
+  if AF1 < AF2 then
+    result := (ATest >= AF1) and (ATest <= AF2)
   else
-    result := (test >= f2) and (test <= f1)
+    result := (ATest >= AF2) and (ATest <= AF1)
 end;
 
 //==============================================================================
@@ -783,9 +543,9 @@ end;
 // MDLS_Sqr
 //
 //==============================================================================
-function MDLS_Sqr(const x: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Sqr(const AX: Extended): Extended;
 begin
-  Result := x * x;
+  Result := AX * AX;
 end;
 
 //==============================================================================
@@ -793,9 +553,9 @@ end;
 // MDLS_Sqrt
 //
 //==============================================================================
-function MDLS_Sqrt(const x: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Sqrt(const AX: Extended): Extended;
 begin
-  Result := Sqrt(x);
+  Result := Sqrt(AX);
 end;
 
 //==============================================================================
@@ -803,9 +563,9 @@ end;
 // MDLS_Cube
 //
 //==============================================================================
-function MDLS_Cube(const x: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Cube(const AX: Extended): Extended;
 begin
-  Result := x * x * x;
+  Result := AX * AX * AX;
 end;
 
 //==============================================================================
@@ -813,9 +573,9 @@ end;
 // MDLS_ArcCos
 //
 //==============================================================================
-function MDLS_ArcCos(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_ArcCos(const AX: Extended): Extended;
 begin
-  Result := ArcCos(X);
+  Result := ArcCos(AX);
 end;
 
 //==============================================================================
@@ -823,9 +583,9 @@ end;
 // MDLS_ArcSin
 //
 //==============================================================================
-function MDLS_ArcSin(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_ArcSin(const AX: Extended): Extended;
 begin
-  Result := ArcSin(X);
+  Result := ArcSin(AX);
 end;
 
 //==============================================================================
@@ -833,9 +593,9 @@ end;
 // MDLS_ArcTan2
 //
 //==============================================================================
-function MDLS_ArcTan2(const Y, X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_ArcTan2(const AY, AX: Extended): Extended;
 begin
-  Result := ArcTan2(Y, X);
+  Result := ArcTan2(AY, AX);
 end;
 
 //==============================================================================
@@ -843,9 +603,9 @@ end;
 // MDLS_SinCosE
 //
 //==============================================================================
-procedure MDLS_SinCosE(const Theta: Extended; var S, C: Extended);
+class procedure TModelScriptFunctionRoutines.MDLS_SinCosE(const ATheta: Extended; var AString, AC: Extended);
 begin
-  SinCos(Theta, S, C);
+  SinCos(ATheta, AString, AC);
 end;
 
 //==============================================================================
@@ -853,13 +613,13 @@ end;
 // MDLS_SinCosD
 //
 //==============================================================================
-procedure MDLS_SinCosD(const Theta: Extended; var S, C: Double);
+class procedure TModelScriptFunctionRoutines.MDLS_SinCosD(const ATheta: Extended; var AString, AC: Double);
 var
-  S1, C1: Extended;
+  LS1, LC1: Extended;
 begin
-  SinCos(Theta, S1, C1);
-  S := S1;
-  C := C1;
+  SinCos(ATheta, LS1, LC1);
+  AString := LS1;
+  AC := LC1;
 end;
 
 //==============================================================================
@@ -867,13 +627,13 @@ end;
 // MDLS_SinCosF
 //
 //==============================================================================
-procedure MDLS_SinCosF(const Theta: Extended; var S, C: Single);
+class procedure TModelScriptFunctionRoutines.MDLS_SinCosF(const ATheta: Extended; var AString, AC: Single);
 var
-  S1, C1: Extended;
+  LS1, LC1: Extended;
 begin
-  SinCos(Theta, S1, C1);
-  S := S1;
-  C := C1;
+  SinCos(ATheta, LS1, LC1);
+  AString := LS1;
+  AC := LC1;
 end;
 
 //==============================================================================
@@ -881,9 +641,9 @@ end;
 // MDLS_Cosh
 //
 //==============================================================================
-function MDLS_Cosh(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Cosh(const AX: Extended): Extended;
 begin
-  Result := Cosh(X);
+  Result := Cosh(AX);
 end;
 
 //==============================================================================
@@ -891,9 +651,9 @@ end;
 // MDLS_Sinh
 //
 //==============================================================================
-function MDLS_Sinh(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Sinh(const AX: Extended): Extended;
 begin
-  Result := Sinh(X);
+  Result := Sinh(AX);
 end;
 
 //==============================================================================
@@ -901,9 +661,9 @@ end;
 // MDLS_Tanh
 //
 //==============================================================================
-function MDLS_Tanh(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Tanh(const AX: Extended): Extended;
 begin
-  Result := Tanh(X);
+  Result := Tanh(AX);
 end;
 
 //==============================================================================
@@ -911,9 +671,9 @@ end;
 // MDLS_ArcCosh
 //
 //==============================================================================
-function MDLS_ArcCosh(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_ArcCosh(const AX: Extended): Extended;
 begin
-  Result := ArcCosh(X);
+  Result := ArcCosh(AX);
 end;
 
 //==============================================================================
@@ -921,9 +681,9 @@ end;
 // MDLS_ArcSinh
 //
 //==============================================================================
-function MDLS_ArcSinh(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_ArcSinh(const AX: Extended): Extended;
 begin
-  Result := ArcSinh(X);
+  Result := ArcSinh(AX);
 end;
 
 //==============================================================================
@@ -931,9 +691,9 @@ end;
 // MDLS_ArcTanh
 //
 //==============================================================================
-function MDLS_ArcTanh(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_ArcTanh(const AX: Extended): Extended;
 begin
-  Result := ArcTanh(X);
+  Result := ArcTanh(AX);
 end;
 
 //==============================================================================
@@ -941,9 +701,9 @@ end;
 // MDLS_Log10
 //
 //==============================================================================
-function MDLS_Log10(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Log10(const AX: Extended): Extended;
 begin
-  Result := Log10(X);
+  Result := Log10(AX);
 end;
 
 //==============================================================================
@@ -951,9 +711,9 @@ end;
 // MDLS_Log2
 //
 //==============================================================================
-function MDLS_Log2(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Log2(const AX: Extended): Extended;
 begin
-  Result := Log2(X);
+  Result := Log2(AX);
 end;
 
 //==============================================================================
@@ -961,9 +721,9 @@ end;
 // MDLS_Ln
 //
 //==============================================================================
-function MDLS_Ln(const X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Ln(const AX: Extended): Extended;
 begin
-  Result := Ln(X);
+  Result := Ln(AX);
 end;
 
 //==============================================================================
@@ -971,9 +731,9 @@ end;
 // MDLS_LogN
 //
 //==============================================================================
-function MDLS_LogN(const Base, X: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_LogN(const ABase, AX: Extended): Extended;
 begin
-  Result := LogN(Base, X);
+  Result := LogN(ABase, AX);
 end;
 
 //==============================================================================
@@ -981,9 +741,9 @@ end;
 // MDLS_IntPower
 //
 //==============================================================================
-function MDLS_IntPower(const Base: Extended; const Exponent: Integer): Extended;
+class function TModelScriptFunctionRoutines.MDLS_IntPower(const ABase: Extended; const AExponent: Integer): Extended;
 begin
-  Result := IntPower(Base, Exponent);
+  Result := IntPower(ABase, AExponent);
 end;
 
 //==============================================================================
@@ -991,9 +751,9 @@ end;
 // MDLS_Power
 //
 //==============================================================================
-function MDLS_Power(const Base, Exponent: Extended): Extended;
+class function TModelScriptFunctionRoutines.MDLS_Power(const ABase, AExponent: Extended): Extended;
 begin
-  Result := Power(Base, Exponent);
+  Result := Power(ABase, AExponent);
 end;
 
 //==============================================================================
@@ -1001,9 +761,9 @@ end;
 // MDLS_Ceil
 //
 //==============================================================================
-function MDLS_Ceil(const X: Extended): Integer;
+class function TModelScriptFunctionRoutines.MDLS_Ceil(const AX: Extended): Integer;
 begin
-  Result := Ceil(X);
+  Result := Ceil(AX);
 end;
 
 //==============================================================================
@@ -1011,9 +771,9 @@ end;
 // MDLS_Floor
 //
 //==============================================================================
-function MDLS_Floor(const X: Extended): Integer;
+class function TModelScriptFunctionRoutines.MDLS_Floor(const AX: Extended): Integer;
 begin
-  Result := Floor(X);
+  Result := Floor(AX);
 end;
 
 end.
