@@ -98,7 +98,7 @@ uses
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
   DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
   DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.Input.State, DelphiDoom.Quake3.Input.UserCmdBuilder,
-  DelphiDoom.Quake3.Input.Cvars, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Quake3.Config.Writer,
+  DelphiDoom.Quake3.Input.Cvars, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Quake3.WriteFolder, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.EventFanOut, DelphiDoom.Quake3.Input.KeyBindings,
   DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Input.ButtonSet, DelphiDoom.Quake3.Input.StartupConfig,
   DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf,
@@ -125,6 +125,7 @@ resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
   SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
+  SHomeInData = 'Quake3Server: fs_homepath is in the data of the game: writing in %s';
   SNoUiFile = 'vm/ui.qvm is not in the game folder';
   SNoScreen = 'This program cannot open a window (-glwindow)';
   SScreenOpened = 'Quake3Server: window of %dx%d, %s';
@@ -727,7 +728,7 @@ var
   LSettings: TQ3ServerSettings;
   LLines: TArray<AnsiString>;
   LLine: AnsiString;
-  LBasePath, LGame: string;
+  LBasePath, LHomePath, LGame: string;
   LCount: Integer;
   LInputState: TQ3InputState;
   LButtons: TQ3ButtonSet;
@@ -819,15 +820,18 @@ begin
       LGame := 'baseoa';
     LFsSettings := Default(TGameFsSettings);
     LFsSettings.BasePath := LBasePath;
-    LFsSettings.SavePath := string(LServer.Parts.Console.CVars.VariableString('fs_homepath'));
-    if LFsSettings.SavePath = '' then
-      LFsSettings.SavePath := TPath.Combine(TPath.GetTempPath, 'Quake3Server');
     LFsSettings.GameBase := 'baseoa';
     LFsSettings.Game := LGame;
+    // nothing is written in the data of the game
+    LHomePath := string(LServer.Parts.Console.CVars.VariableString('fs_homepath'));
+    LFsSettings.SavePath := TQ3WriteFolder.Resolve(LHomePath, LBasePath, LFsSettings.GameBase, LGame,
+      TPath.Combine(TPath.GetTempPath, 'Quake3Server'));
+    if (LHomePath <> '') and (LFsSettings.SavePath <> LHomePath) then
+      LOutput.Print(AnsiString(Format(SHomeInData, [LFsSettings.SavePath]) + #10));
     LFsSettings.PakExtension := '.pk3';
     LServer.Parts.Files := TGameFileSystemFactory.CreateOnDisk(LFsSettings);
     LServer.Parts.Files.Startup;
-    // FS_FOpenFileWrite and FS_FOpenFileAppend write below fs_homepath and the game folder, never fs_basepath
+    // FS_FOpenFileWrite and FS_FOpenFileAppend write below fs_homepath and the game folder, never the data
     LServer.Parts.Writer := TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings);
     LExecFiles.Connect(TQ3GameFileSystem.Create(LServer.Parts.Files));
 

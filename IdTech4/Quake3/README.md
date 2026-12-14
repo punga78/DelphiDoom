@@ -32,7 +32,7 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 
 ## File scritti
 
-Si scrive solo in **`fs_homepath\<gioco>`** (default `%TEMP%\Quake3Server\baseoa`), mai in `fs_basepath`: `q3config.cfg` e i file che `qagame`, `cgame` e `ui` aprono in scrittura o in coda (`games.log` di `g_log`, `challenges.dat` ...). Un nome di un modulo con `..`, con `:` (unita' o flusso NTFS) o che comincia con `\` o `/` e' rifiutato (`-1`); il C rifiuta solo `..` e `::`. Se `-fs_homepath` e' la cartella dei dati si scrive li', come nel C. Due programmi aperti sulla stessa `fs_homepath` si contendono `games.log`: il secondo scrive `Couldn't open logfile` e va avanti.
+Si scrive solo in **`fs_homepath\<gioco>`** (default `%TEMP%\Quake3Server\baseoa`), mai in `fs_basepath`: `q3config.cfg` e i file che `qagame`, `cgame` e `ui` aprono in scrittura o in coda (`games.log` di `g_log`, `challenges.dat` ...). Un nome di un modulo con `..`, con `:` (unita' o flusso NTFS) o che comincia con `\` o `/` e' rifiutato (`-1`); il C rifiuta solo `..` e `::`. Nella cartella dei dati non si scrive: se `fs_homepath` (con il gioco) cade in `fs_basepath\baseoa` o `fs_basepath\<fs_game>`, si scrive in `%TEMP%\Quake3Server` e una riga lo dice (il C non ha la regola). Due programmi aperti sulla stessa `fs_homepath` si contendono `games.log`: il secondo scrive `Couldn't open logfile` e va avanti.
 
 ## Rete
 

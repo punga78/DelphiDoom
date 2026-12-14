@@ -205,6 +205,8 @@ begin
   Parts.Globals.Free;
   if Assigned(Parts.Files) then
     Parts.Files.Shutdown;
+  // the writer asks the file system for the game folder: it goes first
+  Parts.Writer := nil;
   Parts.Files := nil;
   Parts.Console.Free;
   Parts.Clock := nil;

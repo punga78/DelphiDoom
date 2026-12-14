@@ -52,6 +52,8 @@ type
     procedure ExecDovrebbeEseguireUnCfgDellaCartellaDelGioco;
     [Test]
     procedure ExecDiUnFileCheNonCEDovrebbeDirlo;
+    [Test]
+    procedure ConHomepathNellaCartellaDeiDatiNonSiDovrebbeScrivereLi;
   end;
 
 implementation
@@ -201,7 +203,7 @@ begin
   TDirectory.CreateDirectory(LGame);
   TFile.WriteAllText(TPath.Combine(LGame, 'prova.cfg'), 'echo dal file'#13#10'quit'#13#10, TEncoding.ASCII);
   // senza il quit del file il ciclo si fermerebbe solo al limite
-  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', FFolder, '+exec', 'prova',
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'), '+exec', 'prova',
     '-frames', '5']));
   Assert.IsTrue(Text.Contains('execing prova'), Text);
   Assert.IsTrue(Text.Contains('dal file'), Text);
@@ -209,9 +211,33 @@ end;
 
 procedure TTestQ3Application.ExecDiUnFileCheNonCEDovrebbeDirlo;
 begin
-  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', FFolder, '+exec', 'manca',
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'), '+exec', 'manca',
     '-frames', '2']));
   Assert.IsTrue(Text.Contains('couldn''t exec manca'), Text);
+end;
+
+procedure TTestQ3Application.ConHomepathNellaCartellaDeiDatiNonSiDovrebbeScrivereLi;
+var
+  LServer: TQ3DedicatedServer;
+  LOptions: TQ3ProgramOptions;
+  LError, LWritten: string;
+  LClock: IClock;
+begin
+  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', FFolder, '-fs_homepath', FFolder, '-frames', '1'], LOptions,
+    LError), LError);
+  LClock := TManualClock.Create;
+  LServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
+    procedure(AText: string)
+    begin
+      FOutput.Append(AText);
+    end);
+  try
+    LWritten := LServer.Parts.Writer.RelativePathToOSPath('games.log');
+    Assert.IsFalse(LWritten.StartsWith(FFolder, True), LWritten);
+    Assert.IsTrue(Text.Contains('fs_homepath is in the data of the game'), Text);
+  finally
+    LServer.Free;
+  end;
 end;
 
 initialization
