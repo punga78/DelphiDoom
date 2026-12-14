@@ -102,6 +102,7 @@ type
     procedure LeaveFunction(const AReturnDef: TDoomScriptVarDef);
     function BuildEventArgs(const AFunction: TDoomScriptFunction; const AStart, AFirstPos, AArgSize: Integer;
       out AArgs: TDoomScriptEventArgs): Boolean;
+    procedure ReportUnsupportedEvent(const AEventName: AnsiString; const AHandle: Integer);
     procedure CallEvent(const AFunction: TDoomScriptFunction; const AArgSize: Integer);
     procedure CallSysEvent(const AFunction: TDoomScriptFunction; const AArgSize: Integer);
     procedure Print(const AText: string);
@@ -877,6 +878,15 @@ begin
   end;
 end;
 
+procedure TDoomScriptInterpreter.ReportUnsupportedEvent(const AEventName: AnsiString; const AHandle: Integer);
+var
+  LReporter: IDoomScriptUnsupportedEvents;
+begin
+  // the handle of the script stack is the entity number plus one
+  if Supports(FHost, IDoomScriptUnsupportedEvents, LReporter) then
+    LReporter.EventNotSupported(AEventName, FEntities.NameOf(AHandle - 1));
+end;
+
 procedure TDoomScriptInterpreter.CallEvent(const AFunction: TDoomScriptFunction; const AArgSize: Integer);
 var
   LStart: Integer;
@@ -896,6 +906,8 @@ begin
       // give a warning in developer mode
       Warning(Format('Function ''%s'' not supported on entity ''%s''', [string(LEvent.Name),
         string(FEntities.NameOf(LEntity - 1))]));
+    if Assigned(FEventEntity) then
+      ReportUnsupportedEvent(LEvent.Name, LEntity);
     // always return a safe value when an object doesn't exist
     case LEvent.ReturnType of
       DS_EVENT_INTEGER:

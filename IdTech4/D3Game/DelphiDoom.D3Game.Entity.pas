@@ -29,7 +29,7 @@ uses
   DelphiDoom.D3Game.RefSound, DelphiDoom.D3Game.SoundEmitter, DelphiDoom.D3Game.SoundShaders.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
-  DelphiDoom.IdLib.Math.Vec4;
+  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf;
 
 type
   TD3Entity = class;
@@ -113,6 +113,10 @@ type
     function SpawnEntityDef(const AArgs: TIdDict; out AEntity: TD3Entity): Boolean;
     /// <summary>idGameLocal::SpawnEntityType of the class of that name; nil if the class is not declared</summary>
     function SpawnEntityClass(const AClassName: AnsiString; const AArgs: TIdDict): TD3Entity;
+    /// <summary>The script objects and threads of the actors; nil for a game with no script machine</summary>
+    function GetActorScripts: ID3ActorScripts;
+    /// <summary>Whether the map is being cleared or the game freed: no script destructor runs then</summary>
+    function IsShuttingDown: Boolean;
   end;
 
   /// <summary>

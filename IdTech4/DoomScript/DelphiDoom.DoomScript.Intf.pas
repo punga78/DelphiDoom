@@ -73,6 +73,16 @@ type
     procedure ClearSignalThread(const AEntityNumber, ASignal, AThreadNum: Integer);
   end;
 
+  /// <summary>
+  ///   Optional, asked to the host: told when a script calls an event that the entity does not answer. The script goes on
+  ///   with the neutral value of the type, as in the original; a host that lacks events of the game warns here.
+  /// </summary>
+  IDoomScriptUnsupportedEvents = interface
+    ['{2F4A8D17-6C3B-4E59-A0D2-9B71C5E83F46}']
+    /// <summary>The name of the event and of the entity it was sent to</summary>
+    procedure EventNotSupported(const AEventName, AEntityName: AnsiString);
+  end;
+
 implementation
 
 end.

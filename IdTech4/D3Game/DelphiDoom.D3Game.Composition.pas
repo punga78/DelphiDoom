@@ -107,7 +107,7 @@ uses
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
   DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls,
-  DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders,
+  DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
@@ -246,6 +246,7 @@ begin
   LServices.ScriptFunctions := FBridge;
   LServices.ScriptThreads := FBridge;
   LServices.ScriptObjects := FBridge;
+  LServices.ActorScripts := TD3ScriptActors.Create(FMachine);
   LServices.Clip := FClip;
   LServices.LevelScripts := TD3LevelScripts.Create(AFiles, FMachine.ScriptProgram);
   LServices.WorldCVars := LWorldCVars;
@@ -288,7 +289,7 @@ begin
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3CameraClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, AFiles);
   TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation);
-  TD3AIClasses.Declare(FClasses, FEvents, FGame, FAnimation);
+  TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;

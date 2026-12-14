@@ -23,7 +23,8 @@ unit DelphiDoom.D3Game.ScriptHost;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.DoomScript.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ScriptCVars.Intf,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.DoomScript.Intf, DelphiDoom.D3Game.Intf,
+  DelphiDoom.D3Game.ScriptCVars.Intf,
   DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Game.Local;
 
 type
@@ -34,13 +35,14 @@ type
   ///   entities draw from one generator.
   ///   <para>The machine is built before the game: <c>Attach</c> gives the game, which is not owned.</para>
   /// </summary>
-  TD3ScriptHost = class(TInterfacedObject, IDoomScriptHost, ID3ScriptClock)
+  TD3ScriptHost = class(TInterfacedObject, IDoomScriptHost, ID3ScriptClock, IDoomScriptUnsupportedEvents)
   strict private
     FCVars: ID3ScriptCVars;
     FPrinter: ID3GamePrinter;
     FBasePath: AnsiString;
     FGame: TD3GameLocal;
     FTime: Integer;
+    FUnsupported: TDictionary<AnsiString, Boolean>;
   public
     /// <summary>
     ///   <c>ACVars</c> may be nil (every cvar is off). <c>ABasePath</c> is the folder of the OS paths of the scripts;
@@ -48,6 +50,10 @@ type
     /// </summary>
     constructor Create(const ACVars: ID3ScriptCVars; const APrinter: ID3GamePrinter;
       const ABasePath: AnsiString = '');
+    /// <summary>Releases the names already warned about</summary>
+    destructor Destroy; override;
+    /// <summary>A warning the first time a script calls an event that the entity does not answer</summary>
+    procedure EventNotSupported(const AEventName, AEntityName: AnsiString);
     /// <summary>The game of the machine (nil to detach)</summary>
     procedure Attach(const AGame: TD3GameLocal);
     /// <summary>gameLocal.time and realClientTime</summary>
@@ -81,6 +87,7 @@ uses
 
 const
   SNoGame = 'TD3ScriptHost: no game is attached';
+  SEventNotSupported = 'script event ''%s'' is not supported (first on entity ''%s'')';
 
 constructor TD3ScriptHost.Create(const ACVars: ID3ScriptCVars; const APrinter: ID3GamePrinter;
   const ABasePath: AnsiString);
@@ -88,9 +95,24 @@ begin
   inherited Create;
   FCVars := ACVars;
   FPrinter := APrinter;
+  FUnsupported := TDictionary<AnsiString, Boolean>.Create;
   FBasePath := ABasePath;
   if (FBasePath <> '') and not CharInSet(FBasePath[Length(FBasePath)], ['/', '\']) then
     FBasePath := FBasePath + '/';
+end;
+
+destructor TD3ScriptHost.Destroy;
+begin
+  FUnsupported.Free;
+  inherited Destroy;
+end;
+
+procedure TD3ScriptHost.EventNotSupported(const AEventName, AEntityName: AnsiString);
+begin
+  if FUnsupported.ContainsKey(AEventName) then
+    Exit;
+  FUnsupported.Add(AEventName, True);
+  FPrinter.Warning(AnsiString(Format(SEventNotSupported, [string(AEventName), string(AEntityName)])));
 end;
 
 procedure TD3ScriptHost.Attach(const AGame: TD3GameLocal);

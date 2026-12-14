@@ -31,7 +31,7 @@ uses
   DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf, DelphiDoom.D3Game.ScriptClock.Intf,
-  DelphiDoom.D3Game.Camera;
+  DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.ActorScripts.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -56,6 +56,8 @@ type
     ScriptThreads: ID3ScriptThreads;
     /// <summary>The script objects of the entities; may be nil (no entity then has one)</summary>
     ScriptObjects: ID3ScriptObjects;
+    /// <summary>The script threads of the actors; may be nil (their scripts then do not run)</summary>
+    ActorScripts: ID3ActorScripts;
     /// <summary>
     ///   gameLocal.clip (not owned; built on the collision manager by the composition root and initialised with the
     ///   world by the caller); nil for a game with no clipping. The game becomes its <c>ID3ClipEntities</c>.
@@ -126,6 +128,7 @@ type
     FFrameNum: Integer;
     FObjects: TObjectList<TD3Class>;
     FDisposing: Boolean;
+    FClearing: Boolean;
     function GetEntity(const ANumber: Integer): TD3Entity;
     function GetSpawnId(const ANumber: Integer): Integer;
     procedure Warning(const AText: AnsiString);
@@ -262,6 +265,10 @@ type
     function GetScriptThreads: ID3ScriptThreads;
     /// <summary>The script objects of the entities; may be nil</summary>
     function GetScriptObjects: ID3ScriptObjects;
+    /// <summary>The script threads of the actors; may be nil</summary>
+    function GetActorScripts: ID3ActorScripts;
+    /// <summary>The map is being cleared or the game freed</summary>
+    function IsShuttingDown: Boolean;
     /// <summary>declManager->FindSound; may be nil</summary>
     function GetSoundShaders: ID3SoundShaders;
     /// <summary>gameLocal.isMultiplayer</summary>
@@ -660,6 +667,16 @@ begin
   Result := Assigned(FServices.Settings) and FServices.Settings.GetIsMultiplayer;
 end;
 
+function TD3GameLocal.GetActorScripts: ID3ActorScripts;
+begin
+  Result := FServices.ActorScripts;
+end;
+
+function TD3GameLocal.IsShuttingDown: Boolean;
+begin
+  Result := FDisposing or FClearing;
+end;
+
 function TD3GameLocal.GetScriptObjects: ID3ScriptObjects;
 begin
   Result := FServices.ScriptObjects;
@@ -773,6 +790,8 @@ procedure TD3GameLocal.MapClear;
 var
   LNumber: Integer;
 begin
+  // no script destructor runs when the map goes
+  FClearing := True;
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
   begin
     // ~idEntity takes the entity out of the table and cancels its events
@@ -780,6 +799,7 @@ begin
     FSpawnIds[LNumber] := -1;
   end;
   FEntityHash.Clear(1024, D3_MAX_GENTITIES);
+  FClearing := False;
 end;
 
 procedure TD3GameLocal.RegisterEntity(const AEntity: TD3Entity);
