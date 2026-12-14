@@ -486,14 +486,14 @@ type
     FPosition: integer;
     FMemory: pointer;
   protected
-    procedure Resize(newsize: integer); virtual;
+    procedure Resize(ANewsize: integer); virtual;
   public
     OnBeginBusy: PProcedure;
     OnEndBusy: PProcedure;
     constructor Create;
     destructor Destroy; override;
-    function Read(var Buffer; Count: Longint): Longint; override;
-    function Write(const Buffer; Count: Longint): Longint; override;
+    function Read(var ABuffer; ACount: Longint): Longint; override;
+    function Write(const ABuffer; ACount: Longint): Longint; override;
     function Seek(Offset: Longint; Origin: Word): Longint; override;
     function Size: Longint; override;
     function Position: integer; override;
@@ -511,8 +511,8 @@ type
     constructor Create;
     destructor Destroy; override;
     procedure Attach(const amemory: pointer; const asize: integer); virtual;
-    function Read(var Buffer; Count: Longint): Longint; override;
-    function Write(const Buffer; Count: Longint): Longint; override;
+    function Read(var ABuffer; ACount: Longint): Longint; override;
+    function Write(const ABuffer; ACount: Longint): Longint; override;
     function Seek(Offset: Longint; Origin: Word): Longint; override;
     function Size: Longint; override;
     function Position: integer; override;
@@ -564,7 +564,8 @@ type
   public
     constructor Create; virtual;
     destructor Destroy; override;
-    function Add(const value: byte): integer; overload; virtual;
+    /// <summary>Appends a value and returns its index.</summary>
+    function Add(const AValue: byte): integer; overload; virtual;
     function Delete(const Index: integer): boolean;
     function IndexOf(const value: byte): integer; virtual;
     procedure Clear;
@@ -585,7 +586,8 @@ type
   public
     constructor Create; virtual;
     destructor Destroy; override;
-    function Add(const value: integer): integer; overload; virtual;
+    /// <summary>Appends a value and returns its index.</summary>
+    function Add(const AValue: integer): integer; overload; virtual;
     procedure Add(const nlist: TDNumberList); overload; virtual;
     function Delete(const Index: integer): boolean;
     function IndexOf(const value: integer): integer; virtual;
@@ -616,7 +618,8 @@ type
   public
     constructor Create; virtual;
     destructor Destroy; override;
-    function Add(const value1, value2: integer): integer; overload; virtual;
+    /// <summary>Appends a pair of values and returns its index.</summary>
+    function Add(const AValue1, AValue2: integer): integer; overload; virtual;
     function Add(const value: twointeger_t): integer; overload; virtual;
     procedure Add(const nlist: T2DNumberList); overload; virtual;
     function Delete(const Index: integer): boolean;
@@ -647,9 +650,11 @@ type
   public
     constructor Create; virtual;
     destructor Destroy; override;
-    function Add(const value: float): integer; overload; virtual;
+    /// <summary>Appends a value and returns its index.</summary>
+    function Add(const AValue: float): integer; overload; virtual;
     procedure Add(const nlist: TDFloatList); overload; virtual;
-    function Delete(const Index: integer): boolean; virtual;
+    /// <summary>Removes the item at AIndex; false when the index is out of range.</summary>
+    function Delete(const AIndex: integer): boolean; virtual;
     function IndexOf(const value: float): integer; virtual;
     procedure Clear; virtual;
     procedure Sort; virtual;
@@ -670,7 +675,8 @@ type
   public
     constructor Create; virtual;
     destructor Destroy; override;
-    function Add(const value: pointer): integer; overload; virtual;
+    /// <summary>Appends a pointer and returns its index.</summary>
+    function Add(const AValue: pointer): integer; overload; virtual;
     procedure Add(const nlist: TDPointerList); overload; virtual;
     function Delete(const Index: integer): boolean;
     function IndexOf(const value: pointer): integer; virtual;
@@ -714,9 +720,11 @@ type
   public
     constructor Create; virtual;
     destructor Destroy; override;
-    function Add(const value: string): integer; overload; virtual;
+    /// <summary>Appends a text and returns its index.</summary>
+    function Add(const AValue: string): integer; overload; virtual;
     procedure Add(const nlist: TDTextList); overload; virtual;
-    function Delete(const Index: integer): boolean;
+    /// <summary>Removes the item at AIndex; false when the index is out of range.</summary>
+    function Delete(const AIndex: integer): boolean;
     function IndexOf(const value: string): integer;
     procedure Clear;
     property Count: integer read fNumItems;
@@ -737,9 +745,9 @@ type
   TDStrings = class
   private
     function GetCommaText: string;
-    function GetName(Index: Integer): string;
+    function GetName(AIndex: Integer): string;
     function GetValue(const Name: string): string;
-    function GetValueIdx(const idx: integer): string;
+    function GetValueIdx(const AIdx: integer): string;
     /// <summary>Turns the UTF-16 text after a byte order mark into 8 bit text (the low byte of each character).</summary>
     class procedure BufferUtf16ToAnsi(const AInput: PByteArray; const AInputSize: integer;
       var AOutput: PByteArray; var AOutputSize: integer); static;
@@ -758,7 +766,8 @@ type
     procedure SetByteStr(const A: PByteArray; const Size: integer); virtual;
   public
     function Add(const S: string): Integer; overload; virtual;
-    function Add(const Fmt: string; const Args: array of const): Integer; overload; virtual;
+    /// <summary>Appends the text formatted with AFmt and returns its index.</summary>
+    function Add(const AFmt: string; const AArgs: array of const): Integer; overload; virtual;
     function AddObject(const S: string; AObject: TObject): Integer; virtual;
     procedure Append(const S: string);
     procedure AddStrings(Strings: TDStrings); virtual;
@@ -768,15 +777,19 @@ type
     procedure Exchange(Index1, Index2: Integer); virtual;
     function GetText: PChar; virtual;
     function IndexOf(const S: string): Integer; virtual;
-    function IndexOfName(const Name: string): Integer;
+    /// <summary>The index of the first "name=value" line with the name, -1 when it is missing.</summary>
+    function IndexOfName(const AName: string): Integer;
     function IndexOfObject(AObject: TObject): Integer;
     procedure Insert(Index: Integer; const S: string); virtual; abstract;
     procedure InsertObject(Index: Integer; const S: string;
       AObject: TObject);
-    function LoadFromFile(const FileName: string): boolean; virtual;
-    function LoadFromStream(const strm: TDStream): boolean; virtual;
+    /// <summary>Replaces the lines with the content of a file; false when it cannot be read.</summary>
+    function LoadFromFile(const AFileName: string): boolean; virtual;
+    /// <summary>Replaces the lines with the content of a stream; false when it cannot be read.</summary>
+    function LoadFromStream(const AStream: TDStream): boolean; virtual;
     procedure Move(CurIndex, NewIndex: Integer); virtual;
-    function SaveToFile(const FileName: string): boolean; virtual;
+    /// <summary>Writes the lines to a file; false when it fails.</summary>
+    function SaveToFile(const AFileName: string): boolean; virtual;
     procedure SetText(Text: PChar); virtual;
     property Capacity: Integer read GetCapacity write SetCapacity;
     property CommaText: string read GetCommaText write SetCommaText;
@@ -817,7 +830,7 @@ type
     function GetObject(Index: Integer): TObject; override;
     procedure Put(Index: Integer; const S: string); override;
     procedure PutObject(Index: Integer; AObject: TObject); override;
-    procedure SetCapacity(NewCapacity: Integer); override;
+    procedure SetCapacity(ANewCapacity: Integer); override;
   public
     destructor Destroy; override;
     function Add(const S: string): Integer; override;
@@ -3471,24 +3484,24 @@ end;
 // TDMemoryStream.Resize
 //
 //==============================================================================
-procedure TDMemoryStream.Resize(newsize: integer);
+procedure TDMemoryStream.Resize(ANewsize: integer);
 var
-  newrealsize: integer;
+  LNewrealsize: integer;
 begin
-  if FSize <> newsize then
+  if FSize <> ANewsize then
   begin
-    if newsize = 0 then
-      newrealsize := 0
-    else if newsize < 64 then
-      newrealsize := 64
+    if ANewsize = 0 then
+      LNewrealsize := 0
+    else if ANewsize < 64 then
+      LNewrealsize := 64
     else
-      newrealsize := newsize and not $FF + $100;
-    if newrealsize <> FRealSize then
+      LNewrealsize := ANewsize and not $FF + $100;
+    if LNewrealsize <> FRealSize then
     begin
-      TDelphiRoutines.realloc(FMemory, FRealSize, newrealsize);
-      FRealSize := newrealsize;
+      TDelphiRoutines.realloc(FMemory, FRealSize, LNewrealsize);
+      FRealSize := LNewrealsize;
     end;
-    FSize := newsize;
+    FSize := ANewsize;
     if FPosition > FSize then
       FPosition := FSize;
   end;
@@ -3499,14 +3512,14 @@ end;
 // TDMemoryStream.Read
 //
 //==============================================================================
-function TDMemoryStream.Read(var Buffer; Count: Longint): Longint;
+function TDMemoryStream.Read(var ABuffer; ACount: Longint): Longint;
 begin
-  if Count + FPosition > FSize then
+  if ACount + FPosition > FSize then
     result := FSize - FPosition
   else
-    result := Count;
+    result := ACount;
 
-  TDelphiRoutines.memcpy(@Buffer, pointer(NativeInt(FMemory) + FPosition), result);
+  TDelphiRoutines.memcpy(@ABuffer, pointer(NativeInt(FMemory) + FPosition), result);
   FPosition := FPosition + result;
 end;
 
@@ -3515,13 +3528,13 @@ end;
 // TDMemoryStream.Write
 //
 //==============================================================================
-function TDMemoryStream.Write(const Buffer; Count: Longint): Longint;
+function TDMemoryStream.Write(const ABuffer; ACount: Longint): Longint;
 begin
-  if Count + FPosition > FSize then
-    resize(Count + FPosition);
-  TDelphiRoutines.memcpy(pointer(NativeInt(FMemory) + FPosition), @Buffer, Count);
-  FPosition := FPosition + Count;
-  result := Count;
+  if ACount + FPosition > FSize then
+    resize(ACount + FPosition);
+  TDelphiRoutines.memcpy(pointer(NativeInt(FMemory) + FPosition), @ABuffer, ACount);
+  FPosition := FPosition + ACount;
+  result := ACount;
 end;
 
 //==============================================================================
@@ -3606,14 +3619,14 @@ end;
 // TAttachableMemoryStream.Read
 //
 //==============================================================================
-function TAttachableMemoryStream.Read(var Buffer; Count: Longint): Longint;
+function TAttachableMemoryStream.Read(var ABuffer; ACount: Longint): Longint;
 begin
-  if Count + FPosition > FSize then
+  if ACount + FPosition > FSize then
     result := FSize - FPosition
   else
-    result := Count;
+    result := ACount;
 
-  TDelphiRoutines.memcpy(@Buffer, pointer(NativeInt(FMemory) + FPosition), result);
+  TDelphiRoutines.memcpy(@ABuffer, pointer(NativeInt(FMemory) + FPosition), result);
   FPosition := FPosition + result;
 end;
 
@@ -3622,17 +3635,17 @@ end;
 // TAttachableMemoryStream.Write
 //
 //==============================================================================
-function TAttachableMemoryStream.Write(const Buffer; Count: Longint): Longint;
+function TAttachableMemoryStream.Write(const ABuffer; ACount: Longint): Longint;
 begin
-  if Count + FPosition > FSize then
+  if ACount + FPosition > FSize then
     result := FSize - FPosition
   else
-    result := Count;
+    result := ACount;
 
   if result <= 0 then
     Exit;
 
-  TDelphiRoutines.memcpy(pointer(NativeInt(FMemory) + FPosition), @Buffer, result);
+  TDelphiRoutines.memcpy(pointer(NativeInt(FMemory) + FPosition), @ABuffer, result);
   FPosition := FPosition + result;
 end;
 
@@ -3980,24 +3993,24 @@ end;
 // TDByteList.Add
 //
 //==============================================================================
-function TDByteList.Add(const value: byte): integer;
+function TDByteList.Add(const AValue: byte): integer;
 var
-  newrealitems: integer;
+  LNewrealitems: integer;
 begin
   if fNumItems >= fRealNumItems then
   begin
     if fRealNumItems < 8 then
-      newrealitems := 8
+      LNewrealitems := 8
     else if fRealNumItems < 32 then
-      newrealitems := 32
+      LNewrealitems := 32
     else if fRealNumItems < 128 then
-      newrealitems := fRealNumItems + 32
+      LNewrealitems := fRealNumItems + 32
     else
-      newrealitems := fRealNumItems + 64;
-    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(byte), newrealitems * SizeOf(byte));
-    fRealNumItems := newrealitems;
+      LNewrealitems := fRealNumItems + 64;
+    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(byte), LNewrealitems * SizeOf(byte));
+    fRealNumItems := LNewrealitems;
   end;
-  Put(fNumItems, value);
+  Put(fNumItems, AValue);
   result := fNumItems;
   inc(fNumItems);
 end;
@@ -4118,24 +4131,24 @@ end;
 // TDNumberList.Add
 //
 //==============================================================================
-function TDNumberList.Add(const value: integer): integer;
+function TDNumberList.Add(const AValue: integer): integer;
 var
-  newrealitems: integer;
+  LNewrealitems: integer;
 begin
   if fNumItems >= fRealNumItems then
   begin
     if fRealNumItems < 8 then
-      newrealitems := 8
+      LNewrealitems := 8
     else if fRealNumItems < 32 then
-      newrealitems := 32
+      LNewrealitems := 32
     else if fRealNumItems < 128 then
-      newrealitems := fRealNumItems + 32
+      LNewrealitems := fRealNumItems + 32
     else
-      newrealitems := fRealNumItems + 64;
-    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(integer), newrealitems * SizeOf(integer));
-    fRealNumItems := newrealitems;
+      LNewrealitems := fRealNumItems + 64;
+    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(integer), LNewrealitems * SizeOf(integer));
+    fRealNumItems := LNewrealitems;
   end;
-  Put(fNumItems, value);
+  Put(fNumItems, AValue);
   result := fNumItems;
   inc(fNumItems);
 end;
@@ -4296,29 +4309,29 @@ end;
 // T2DNumberList.Add
 //
 //==============================================================================
-function T2DNumberList.Add(const value1, value2: integer): integer;
+function T2DNumberList.Add(const AValue1, AValue2: integer): integer;
 var
-  newrealitems: integer;
-  value: twointeger_t;
+  LNewrealitems: integer;
+  LValue: twointeger_t;
 begin
   if fNumItems >= fRealNumItems then
   begin
     if fRealNumItems < 4 then
-      newrealitems := 4
+      LNewrealitems := 4
     else if fRealNumItems < 8 then
-      newrealitems := 8
+      LNewrealitems := 8
     else if fRealNumItems < 32 then
-      newrealitems := 32
+      LNewrealitems := 32
     else if fRealNumItems < 128 then
-      newrealitems := fRealNumItems + 32
+      LNewrealitems := fRealNumItems + 32
     else
-      newrealitems := fRealNumItems + 64;
-    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(twointeger_t), newrealitems * SizeOf(twointeger_t));
-    fRealNumItems := newrealitems;
+      LNewrealitems := fRealNumItems + 64;
+    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(twointeger_t), LNewrealitems * SizeOf(twointeger_t));
+    fRealNumItems := LNewrealitems;
   end;
-  value.num1 := value1;
-  value.num2 := value2;
-  Put(fNumItems, value);
+  LValue.num1 := AValue1;
+  LValue.num2 := AValue2;
+  Put(fNumItems, LValue);
   result := fNumItems;
   inc(fNumItems);
 end;
@@ -4506,10 +4519,10 @@ end;
 // TDFloatList.Add
 //
 //==============================================================================
-function TDFloatList.Add(const value: float): integer;
+function TDFloatList.Add(const AValue: float): integer;
 begin
   TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(float), (fNumItems + 1) * SizeOf(float));
-  Put(fNumItems, value);
+  Put(fNumItems, AValue);
   result := fNumItems;
   inc(fNumItems);
 end;
@@ -4532,18 +4545,18 @@ end;
 // TDFloatList.Delete
 //
 //==============================================================================
-function TDFloatList.Delete(const Index: integer): boolean;
+function TDFloatList.Delete(const AIndex: integer): boolean;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  if (Index < 0) or (Index >= fNumItems) then
+  if (AIndex < 0) or (AIndex >= fNumItems) then
   begin
     result := false;
     exit;
   end;
 
-  for i := Index + 1 to fNumItems - 1 do
-    fList[i - 1] := fList[i];
+  for LIndex := AIndex + 1 to fNumItems - 1 do
+    fList[LIndex - 1] := fList[LIndex];
 
   TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(float), (fNumItems - 1) * SizeOf(float));
   dec(fNumItems);
@@ -4657,24 +4670,24 @@ end;
 // TDPointerList.Add
 //
 //==============================================================================
-function TDPointerList.Add(const value: pointer): integer;
+function TDPointerList.Add(const AValue: pointer): integer;
 var
-  newrealitems: integer;
+  LNewrealitems: integer;
 begin
   if fNumItems >= fRealNumItems then
   begin
     if fRealNumItems < 8 then
-      newrealitems := 8
+      LNewrealitems := 8
     else if fRealNumItems < 32 then
-      newrealitems := 32
+      LNewrealitems := 32
     else if fRealNumItems < 128 then
-      newrealitems := fRealNumItems + 32
+      LNewrealitems := fRealNumItems + 32
     else
-      newrealitems := fRealNumItems + 64;
-    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(pointer), newrealitems * SizeOf(pointer));
-    fRealNumItems := newrealitems;
+      LNewrealitems := fRealNumItems + 64;
+    TDelphiRoutines.realloc(pointer(fList), fRealNumItems * SizeOf(pointer), LNewrealitems * SizeOf(pointer));
+    fRealNumItems := LNewrealitems;
   end;
-  Put(fNumItems, value);
+  Put(fNumItems, AValue);
   result := fNumItems;
   inc(fNumItems);
 end;
@@ -4912,10 +4925,10 @@ end;
 // TDTextList.Add
 //
 //==============================================================================
-function TDTextList.Add(const value: string): integer;
+function TDTextList.Add(const AValue: string): integer;
 begin
   TDelphiRoutines.realloc(pointer(fList), fNumItems * 256, (fNumItems + 1) * 256);
-  Put(fNumItems, value);
+  Put(fNumItems, AValue);
   result := fNumItems;
   inc(fNumItems);
 end;
@@ -4938,18 +4951,18 @@ end;
 // TDTextList.Delete
 //
 //==============================================================================
-function TDTextList.Delete(const Index: integer): boolean;
+function TDTextList.Delete(const AIndex: integer): boolean;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  if (Index < 0) or (Index >= fNumItems) then
+  if (AIndex < 0) or (AIndex >= fNumItems) then
   begin
     result := false;
     exit;
   end;
 
-  for i := Index + 1 to fNumItems - 1 do
-    fList[i - 1] := fList[i];
+  for LIndex := AIndex + 1 to fNumItems - 1 do
+    fList[LIndex - 1] := fList[LIndex];
 
   TDelphiRoutines.realloc(pointer(fList), fNumItems * 256, (fNumItems - 1) * 256);
   dec(fNumItems);
@@ -5005,12 +5018,12 @@ end;
 // TDStrings.Add
 //
 //==============================================================================
-function TDStrings.Add(const Fmt: string; const Args: array of const): integer;
+function TDStrings.Add(const AFmt: string; const AArgs: array of const): integer;
 var
-  str: string;
+  LText: string;
 begin
-  TDelphiRoutines.sprintf(str, Fmt, Args);
-  result := Add(str);
+  TDelphiRoutines.sprintf(LText, AFmt, AArgs);
+  result := Add(LText);
 end;
 
 //==============================================================================
@@ -5128,14 +5141,14 @@ end;
 // TDStrings.GetName
 //
 //==============================================================================
-function TDStrings.GetName(Index: Integer): string;
+function TDStrings.GetName(AIndex: Integer): string;
 var
-  P: Integer;
+  LPosition: Integer;
 begin
-  result := Get(Index);
-  P := TDelphiRoutines.CharPos('=', result);
-  if P <> 0 then
-    SetLength(result, P - 1)
+  result := Get(AIndex);
+  LPosition := TDelphiRoutines.CharPos('=', result);
+  if LPosition <> 0 then
+    SetLength(result, LPosition - 1)
   else
     SetLength(result, 0);
 end;
@@ -5212,11 +5225,11 @@ end;
 // TDStrings.GetValueIdx
 //
 //==============================================================================
-function TDStrings.GetValueIdx(const idx: integer): string;
+function TDStrings.GetValueIdx(const AIdx: integer): string;
 var
-  tmp: string;
+  LTmp: string;
 begin
-  TDelphiRoutines.splitstring_ch(Get(idx), tmp, result, '=');
+  TDelphiRoutines.splitstring_ch(Get(AIdx), LTmp, result, '=');
 end;
 
 //==============================================================================
@@ -5237,16 +5250,16 @@ end;
 // TDStrings.IndexOfName
 //
 //==============================================================================
-function TDStrings.IndexOfName(const Name: string): Integer;
+function TDStrings.IndexOfName(const AName: string): Integer;
 var
-  s: string;
-  check: string;
+  LText: string;
+  LCheck: string;
 begin
-  check := name + '=';
+  LCheck := AName + '=';
   for result := 0 to GetCount - 1 do
   begin
-    s := Get(result);
-    if TDelphiRoutines.Pos1(check, s) then
+    LText := Get(result);
+    if TDelphiRoutines.Pos1(LCheck, LText) then
       Exit;
   end;
   result := -1;
@@ -5307,36 +5320,36 @@ end;
 // TDStrings.LoadFromFile
 //
 //==============================================================================
-function TDStrings.LoadFromFile(const FileName: string): boolean;
+function TDStrings.LoadFromFile(const AFileName: string): boolean;
 var
-  f: file;
-  Size: Integer;
-  S, S2: AnsiString; // file contents are 8 bit text
-  p: integer;
+  LFile: file;
+  LSize: Integer;
+  LText, LText2: AnsiString; // file contents are 8 bit text
+  LPosition: integer;
 begin
-  if TDelphiRoutines.fopen(f, FileName, fOpenReadOnly) then
+  if TDelphiRoutines.fopen(LFile, AFileName, fOpenReadOnly) then
   begin
     {$I-}
-    Size := FileSize(f);
-    SetLength(S, Size);
-    if Size > 0 then
-      BlockRead(f, Pointer(S)^, Size);
-    if Size > 1 then
-      if S[1] = AnsiChar($FF) then
-        if S[2] = AnsiChar($FE) then
+    LSize := FileSize(LFile);
+    SetLength(LText, LSize);
+    if LSize > 0 then
+      BlockRead(LFile, Pointer(LText)^, LSize);
+    if LSize > 1 then
+      if LText[1] = AnsiChar($FF) then
+        if LText[2] = AnsiChar($FE) then
         begin
-          S2 := '';
-          p := 3;
-          while p < Size do
+          LText2 := '';
+          LPosition := 3;
+          while LPosition < LSize do
           begin
-            S2 := S2 + S[p];
-            inc(p, 2);
+            LText2 := LText2 + LText[LPosition];
+            inc(LPosition, 2);
           end;
-          S := S2;
+          LText := LText2;
         end;
 
-    SetTextStr(string(S));
-    close(f);
+    SetTextStr(string(LText));
+    close(LFile);
     {$I+}
     result := IOresult = 0;
   end
@@ -5349,41 +5362,41 @@ end;
 // TDStrings.LoadFromStream
 //
 //==============================================================================
-function TDStrings.LoadFromStream(const strm: TDStream): boolean;
+function TDStrings.LoadFromStream(const AStream: TDStream): boolean;
 var
-  SizeA, SizeB: Integer;
-  A, B: PByteArray;
+  LSizeA, LSizeB: Integer;
+  LBytesA, LBytesB: PByteArray;
 
-  isUTF16: boolean;
+  LIsUTF16: boolean;
 begin
   {$I-}
-  strm.Seek(0, sFromBeginning);
-  SizeA := strm.Size;
+  AStream.Seek(0, sFromBeginning);
+  LSizeA := AStream.Size;
   {$I+}
-  if SizeA = 0 then
+  if LSizeA = 0 then
   begin
     Clear;
     result := IOresult = 0;
     Exit;
   end;
   {$I-}
-  A := TDelphiRoutines.malloc(SizeA + 1);
-  A[SizeA] := 0;
-  strm.Read(A^, SizeA);
-  isUTF16 := False;
-  if SizeA > 1 then
-    isUTF16 := (A[0] = $FF) and (A[1] = $FE);
+  LBytesA := TDelphiRoutines.malloc(LSizeA + 1);
+  LBytesA[LSizeA] := 0;
+  AStream.Read(LBytesA^, LSizeA);
+  LIsUTF16 := False;
+  if LSizeA > 1 then
+    LIsUTF16 := (LBytesA[0] = $FF) and (LBytesA[1] = $FE);
 
-  if isUTF16 then
+  if LIsUTF16 then
   begin
-    BufferUtf16ToAnsi(A, SizeA, B, SizeB);
-    TDelphiRoutines.memfree(pointer(A), SizeA + 1);
-    A := B;
-    SizeA := SizeB;
+    BufferUtf16ToAnsi(LBytesA, LSizeA, LBytesB, LSizeB);
+    TDelphiRoutines.memfree(pointer(LBytesA), LSizeA + 1);
+    LBytesA := LBytesB;
+    LSizeA := LSizeB;
   end;
 
-  SetByteStr(A, SizeA);
-  TDelphiRoutines.memfree(pointer(A), SizeA + 1);
+  SetByteStr(LBytesA, LSizeA);
+  TDelphiRoutines.memfree(pointer(LBytesA), LSizeA + 1);
   {$I+}
   result := IOresult = 0;
 end;
@@ -5435,18 +5448,18 @@ end;
 // TDStrings.SaveToFile
 //
 //==============================================================================
-function TDStrings.SaveToFile(const FileName: string): boolean;
+function TDStrings.SaveToFile(const AFileName: string): boolean;
 var
-  f: file;
-  S: AnsiString; // files are written as 8 bit text
+  LFile: file;
+  LText: AnsiString; // files are written as 8 bit text
 begin
-  if TDelphiRoutines.fopen(f, FileName, fCreate) then
+  if TDelphiRoutines.fopen(LFile, AFileName, fCreate) then
   begin
     {$I-}
-    S := AnsiString(GetTextStr);
-    if Length(S) > 0 then
-      BlockWrite(f, Pointer(S)^, Length(S));
-    close(f);
+    LText := AnsiString(GetTextStr);
+    if Length(LText) > 0 then
+      BlockWrite(LFile, Pointer(LText)^, Length(LText));
+    close(LFile);
     {$I+}
     result := IOresult = 0;
   end
@@ -5787,10 +5800,10 @@ end;
 // TDStringList.SetCapacity
 //
 //==============================================================================
-procedure TDStringList.SetCapacity(NewCapacity: Integer);
+procedure TDStringList.SetCapacity(ANewCapacity: Integer);
 begin
-  TDelphiRoutines.realloc(pointer(FList), FCapacity * SizeOf(TStringItem), NewCapacity * SizeOf(TStringItem));
-  FCapacity := NewCapacity;
+  TDelphiRoutines.realloc(pointer(FList), FCapacity * SizeOf(TStringItem), ANewCapacity * SizeOf(TStringItem));
+  FCapacity := ANewCapacity;
 end;
 
 //==============================================================================
