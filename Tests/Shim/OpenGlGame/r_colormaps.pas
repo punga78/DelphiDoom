@@ -23,7 +23,7 @@ type
 
 type
   /// <summary>Global state of the unit (issue #266, wave 8)</summary>
-  TRendererColormapsState = class sealed
+  TRendererColormapsState = class sealed // stile-ok: S05 test shim, same class as the real unit
   public
     class var
       customcolormap: Pcustomcolormap_t;

@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of TEngineGlSceneFog - OpenGL call flow against the text   }
 {  of gl_render.pas of before the class, for each game                          }

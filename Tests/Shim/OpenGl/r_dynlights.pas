@@ -30,7 +30,7 @@ type
 
 type
   /// <summary>Global state of the unit (issue #266, wave 8)</summary>
-  TRendererDynLights = class sealed
+  TRendererDynLights = class sealed // stile-ok: S05 test shim, same class as the real unit
   public
     class var
       dlbuffer: Pdlsortitem_tArray;

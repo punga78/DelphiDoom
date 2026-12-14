@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of TEngineGlInitializer - OpenGL call flow, driver         }
 {  strings, extensions and light table against the text of gl_render.pas of    }
