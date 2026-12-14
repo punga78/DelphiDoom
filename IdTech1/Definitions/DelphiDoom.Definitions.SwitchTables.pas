@@ -21,6 +21,8 @@ type
   ///   the name of the constant of the engine (SoundName): the engine knows its number
   /// </summary>
   TSwitchTables = class
+  strict private
+    class function CopyRows(const ARows: array of TDefSwitchPair): TArray<TDefSwitchPair>; static;
   public
     class function ForGame(AGame: TDefGame): TArray<TDefSwitchPair>; static;
   end;
@@ -165,7 +167,7 @@ const
     (Name1: 'BRNSCN01'; Name2: 'BRNSCN05'; Episode: 2; Sound: 0; SoundName: 'sfx_firxpl')
   );
 
-function CopyRows(const ARows: array of TDefSwitchPair): TArray<TDefSwitchPair>;
+class function TSwitchTables.CopyRows(const ARows: array of TDefSwitchPair): TArray<TDefSwitchPair>;
 var
   LIndex: Integer;
 begin

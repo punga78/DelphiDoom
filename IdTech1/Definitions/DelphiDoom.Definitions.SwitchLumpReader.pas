@@ -21,6 +21,8 @@ type
   ///   is dropped, as the old integer division did
   /// </summary>
   TSwitchLumpReader = class(TInterfacedObject, IDefSwitchLumpReader)
+  strict private
+    class function ReadUnsigned(const ABytes: TBytes; AOffset, ASize: Integer): Cardinal; static;
   private
     FHasSound: Boolean;
     function NameAt(const ABytes: TBytes; AOffset: Integer): string;
@@ -43,7 +45,7 @@ begin
   FHasSound := AHasSound;
 end;
 
-function ReadUnsigned(const ABytes: TBytes; AOffset, ASize: Integer): Cardinal;
+class function TSwitchLumpReader.ReadUnsigned(const ABytes: TBytes; AOffset, ASize: Integer): Cardinal;
 var
   LIndex: Integer;
 begin
