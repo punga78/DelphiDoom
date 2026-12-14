@@ -562,7 +562,7 @@ begin
 
   // The frame is always 32 bits: GDI converts it to the depth of the desktop
   allocscreensize := TVideoScreenLayout.FrameBufferSize(SCREENWIDTH, SCREENHEIGHT);
-  screen := mallocA(allocscreensize, $10000, oscreen); // JVAL: Memory padding may increase performance until 4%
+  screen := TDelphiRoutines.mallocA(allocscreensize, $10000, oscreen); // JVAL: Memory padding may increase performance until 4%
   screen32 := screen;
 
   graphics_started := true;

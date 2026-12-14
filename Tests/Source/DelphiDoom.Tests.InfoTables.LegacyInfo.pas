@@ -239,11 +239,11 @@ begin
     exit;
   end;
 
-  check := strupper(strremovespaces(name));
+  check := strupper(TDelphiRoutines.strremovespaces(name));
   if Pos1(DEH_ACTOR_PREFIX, check) then
   begin
     snum := Copy(check, Length(DEH_ACTOR_PREFIX) + 1, Length(check) - Length(DEH_ACTOR_PREFIX));
-    if StrIsLongWord(snum) then
+    if TDelphiRoutines.StrIsLongWord(snum) then
     begin
       result := atoi(snum);
       if IsIntegerInRange(result, 0, nummobjtypes - 1) then
@@ -279,14 +279,14 @@ begin
   num1 := Legacy_Info_GetMobjNumForName(alias1);
   if num1 >= 0 then
   begin
-    str := strupper(strremovespaces(alias2)) + '=' + itoa(num1);
+    str := strupper(TDelphiRoutines.strremovespaces(alias2)) + '=' + itoa(num1);
     if mobjinfo_aliases.IndexOf(str) < 0 then
       mobjinfo_aliases.Add(str);
   end;
   num2 := Legacy_Info_GetMobjNumForName(alias2);
   if num2 >= 0 then
   begin
-    str := strupper(strremovespaces(alias1)) + '=' + itoa(num2);
+    str := strupper(TDelphiRoutines.strremovespaces(alias1)) + '=' + itoa(num2);
     if mobjinfo_aliases.IndexOf(str) < 0 then
       mobjinfo_aliases.Add(str);
   end;
@@ -478,7 +478,7 @@ begin
   for i := nummobjtypes - 1 downto 0 do
   begin
     check := Legacy_Info_GetMobjName(i);
-    trimprocU(check);
+    TDelphiRoutines.trimprocU(check);
     if check = mobj_name then
     begin
       result := i;
@@ -486,13 +486,13 @@ begin
     end;
   end;
 
-  mobj_name := strremovespaces(strupper(strtrim(name)));
+  mobj_name := TDelphiRoutines.strremovespaces(strupper(strtrim(name)));
   if Length(mobj_name) > MOBJINFONAMESIZE then
     SetLength(mobj_name, MOBJINFONAMESIZE);
   for i := nummobjtypes - 1 downto 0 do
   begin
     check := Legacy_Info_GetMobjName(i);
-    check := strremovespaces(strupper(strtrim(check)));
+    check := TDelphiRoutines.strremovespaces(strupper(strtrim(check)));
     if check = mobj_name then
     begin
       result := i;
@@ -1065,7 +1065,7 @@ var
     sss1 := 'S_' + strupper(actor.info.name) + '_' + sss;
     result := legacy_statenames.IndexOfToken(sss1);
     if result < 0 then
-      if StrIsLongWord(s1) then
+      if TDelphiRoutines.StrIsLongWord(s1) then
         result := atoi(s1);
   end;
 
@@ -1084,7 +1084,7 @@ begin
   // JVAL: 20170927 evaluate small expressions
   //       20191003 rewritten, fixed
   begin
-    st := strremovespaces(st);
+    st := TDelphiRoutines.strremovespaces(st);
     pps := CharPos('+', st);
     ppp := CharPos('-', st);
     if pps > 0 then
@@ -1120,7 +1120,7 @@ begin
   if check[1] in ['-', '+'] then
     Delete(check, 1, 1);
 
-  if StrIsLongWord(check) then
+  if TDelphiRoutines.StrIsLongWord(check) then
     Result := ((integer(actor.state) - integer(states)) div SizeOf(state_t)) + atoi(s)
   else
     Result := Legacy_P_GetStateFromName(actor, s);

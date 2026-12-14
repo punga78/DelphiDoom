@@ -2808,7 +2808,7 @@ begin
   finally
     Free;
   end;
-  fdelete(LFname);
+  TDelphiRoutines.fdelete(LFname);
   TDelphiRoutines.incp(Pointer(save_p), LSz);
 end;
 
@@ -2865,7 +2865,7 @@ begin
     Free;
   end;
   PS_MapScriptLoadFromFile(LFname);
-  fdelete(LFname);
+  TDelphiRoutines.fdelete(LFname);
   TDelphiRoutines.incp(Pointer(save_p), LSz);
 end;
 

@@ -60,7 +60,7 @@ end;
 
 function TEngineProgramEnvironment.ExpandFileName(const AFileName: string): string;
 begin
-  Result := fexpand(AFileName);
+  Result := TDelphiRoutines.fexpand(AFileName);
 end;
 
 function TEngineProgramEnvironment.FileNameOf(const APath: string): string;

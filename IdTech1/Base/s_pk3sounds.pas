@@ -169,7 +169,7 @@ begin
     MkDir(LWadFileName);
     LWadFileName := LWadFileName + 'TMP\';
     MkDir(LWadFileName);
-    LWadFileName := LWadFileName + 'pk3sounds_' + readablestring(TSha1.ToRawString(TSha1.Calculate(LStream.memory^, LStream.Size))) + '.wad';
+    LWadFileName := LWadFileName + 'pk3sounds_' + TDelphiRoutines.readablestring(TSha1.ToRawString(TSha1.Calculate(LStream.memory^, LStream.Size))) + '.wad';
     LStream.Free;
 
     LWad.SaveToFile(LWadFileName);

@@ -146,7 +146,7 @@ begin
         LExpected := MakeBuffer(LCount * 2 + 16);
         LActual := MakeBuffer(LCount * 2 + 16);
         TMemoryFill.FillWords(@LExpected[GUARD_BYTES + LOffset], LValue, LCount);
-        d_delphi.memsetsi(@LActual[GUARD_BYTES + LOffset], LValue, LCount);
+        TDelphiRoutines.memsetsi(@LActual[GUARD_BYTES + LOffset], LValue, LCount);
         AssertSameBytes(LExpected, LActual,
           System.SysUtils.Format('memsetsi count=%d value=%d offset=%d', [LCount, LValue, LOffset]));
       end;
@@ -170,7 +170,7 @@ begin
         LExpected := MakeBuffer(LCount * 4 + 16);
         LActual := MakeBuffer(LCount * 4 + 16);
         TMemoryFill.FillDWords(@LExpected[GUARD_BYTES + LOffset], LCount, Cardinal(LValue));
-        d_delphi.memseti(@LActual[GUARD_BYTES + LOffset], LValue, LCount);
+        TDelphiRoutines.memseti(@LActual[GUARD_BYTES + LOffset], LValue, LCount);
         AssertSameBytes(LExpected, LActual,
           System.SysUtils.Format('memseti count=%d value=%d offset=%d', [LCount, LValue, LOffset]));
       end;
@@ -187,7 +187,7 @@ begin
   for LIndex := 0 to 7 do
   begin
     LBuffer := MakeBuffer(64);
-    d_delphi.memseti(@LBuffer[GUARD_BYTES + LIndex], $11223344, 1);
+    TDelphiRoutines.memseti(@LBuffer[GUARD_BYTES + LIndex], $11223344, 1);
     Assert.AreEqual($44, Integer(LBuffer[GUARD_BYTES + LIndex]), 'memseti with count 1, byte 0');
     Assert.AreEqual($11, Integer(LBuffer[GUARD_BYTES + LIndex + 3]), 'memseti with count 1, byte 3');
     Assert.AreEqual(SENTINEL, Integer(LBuffer[GUARD_BYTES + LIndex + 4]),
@@ -246,7 +246,7 @@ begin
           Move(LValue, LExpected[GUARD_BYTES + LOffset + LIndex * SizeOf(LValue)], SizeOf(LValue));
 {$ENDIF}
         TMemoryFill.FillDWords(@LPascal[GUARD_BYTES + LOffset], LCount, LValue);
-        d_delphi.FillDWord(@LActual[GUARD_BYTES + LOffset], LCount, LValue);
+        TDelphiRoutines.FillDWord(@LActual[GUARD_BYTES + LOffset], LCount, LValue);
         AssertSameBytes(LExpected, LPascal,
           System.SysUtils.Format('TMemoryFill.FillDWords count=%d offset=%d', [LCount, LOffset]));
         AssertSameBytes(LExpected, LActual,

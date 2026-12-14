@@ -71,7 +71,7 @@ end;
 
 function TEngineScriptDllSource.KeyOf(const AName: string): string;
 begin
-  Result := strupper(fshortname(AName));
+  Result := strupper(TDelphiRoutines.fshortname(AName));
 end;
 
 function TEngineScriptDllSource.Extract(const AName: string; out APath: string): Boolean;
@@ -80,7 +80,7 @@ var
   LShortName: string;
 begin
   APath := '';
-  LShortName := fshortname(AName);
+  LShortName := TDelphiRoutines.fshortname(AName);
   LStream := FPakFiles.Open(AName, TPakLookupMode.Preferred, GameFolders, '');
   if LStream.IOResult <> 0 then
   begin
@@ -96,7 +96,7 @@ begin
 
   try
     APath := FTempFiles.NewTempFile(LShortName);
-    SaveStreamToFile(LStream, APath);
+    TDelphiRoutines.SaveStreamToFile(LStream, APath);
   finally
     LStream.Free;
   end;

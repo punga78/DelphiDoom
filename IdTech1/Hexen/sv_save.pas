@@ -2139,7 +2139,7 @@ begin
   finally
     Free;
   end;
-  fdelete(LFname);
+  TDelphiRoutines.fdelete(LFname);
   StreamOutBuffer(LPp, LSz);
   memfree(LPp, LSz);
 end;
@@ -2168,7 +2168,7 @@ begin
     Free;
   end;
   PS_MapScriptLoadFromFile(LFname);
-  fdelete(LFname);
+  TDelphiRoutines.fdelete(LFname);
   TDelphiRoutines.incp(Pointer(saveptr), LSz);
 end;
 
@@ -2486,14 +2486,14 @@ begin
   begin
     sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, ASlot, IntToStrZFill(2, LI)]);
     LFileName := M_SaveFileName(LFileName);
-    fdelete(LFileName);
+    TDelphiRoutines.fdelete(LFileName);
   end;
   sprintf(LFileName, _SAVEGAMENAME, [SAVEPATH, ASlot]);
   LFileName := M_SaveFileName(LFileName);
-  fdelete(LFileName);
+  TDelphiRoutines.fdelete(LFileName);
   sprintf(LFileName, _SAVEGLOBALSNAME, [SAVEPATH, ASlot]);
   LFileName := M_SaveFileName(LFileName);
-  fdelete(LFileName);
+  TDelphiRoutines.fdelete(LFileName);
 end;
 
 //==============================================================================

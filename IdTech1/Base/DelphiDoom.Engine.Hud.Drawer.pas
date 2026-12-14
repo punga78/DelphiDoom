@@ -473,7 +473,7 @@ begin
   sprintf(s2, 'Items: %d/%d', [plr.itemcount, TTickRoutines.P_World.Totals.Items]);
   sprintf(s3, 'Secrets: %d/%d', [plr.secretcount, TTickRoutines.P_World.Totals.Secrets]);
 
-  x := XOFFS - Max3I(TMenuRoutines.M_StringWidth(s1), TMenuRoutines.M_StringWidth(s2), TMenuRoutines.M_StringWidth(s3));
+  x := XOFFS - TDelphiRoutines.Max3I(TMenuRoutines.M_StringWidth(s1), TMenuRoutines.M_StringWidth(s2), TMenuRoutines.M_StringWidth(s3));
   y := YOFFS - TMenuRoutines.M_StringHeight(s3);
   WriteText(x, y, s3, True);
 

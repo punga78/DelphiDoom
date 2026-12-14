@@ -1838,7 +1838,7 @@ begin
 
   if (AChoice <> dialogmenu.numitems - 1) and LCanDoChoice then
   begin
-    LMessage := PascalText(PAnsiChar(@LCurrentChoice.txtok), SizeOf(LCurrentChoice.txtok));
+    LMessage := TDelphiRoutines.PascalText(PAnsiChar(@LCurrentChoice.txtok), SizeOf(LCurrentChoice.txtok));
     if Ord(dialogtalkerstates.yes) <> 0 then
       TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.yes);
 
@@ -1861,7 +1861,7 @@ begin
   else
   begin
     // not successful
-    LMessage := PascalText(PAnsiChar(@LCurrentChoice.txtno), SizeOf(LCurrentChoice.txtno));
+    LMessage := TDelphiRoutines.PascalText(PAnsiChar(@LCurrentChoice.txtno), SizeOf(LCurrentChoice.txtno));
     if Ord(dialogtalkerstates.no) <> 0 then
       TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.no);
   end;
@@ -1968,7 +1968,7 @@ begin
     // draw the menu items
     for LIndex := 0 to dialogmenu.numitems - 2 do
     begin
-      LChoiceText := itoa(LIndex + 1) + ') ' + PascalText(currentdialog.choices[LIndex].txt, SizeOf(currentdialog.choices[LIndex].txt));
+      LChoiceText := itoa(LIndex + 1) + ') ' + TDelphiRoutines.PascalText(currentdialog.choices[LIndex].txt, SizeOf(currentdialog.choices[LIndex].txt));
 
       // alternate text for items that need money
       if currentdialog.choices[LIndex].needamounts[0] > 0 then
@@ -2086,7 +2086,7 @@ begin
     LJumpToConv := currentdialog.jumptoconv;
   end;
 
-  LText := PascalText(PAnsiChar(@currentdialog.txt), SizeOf(currentdialog.txt));
+  LText := TDelphiRoutines.PascalText(PAnsiChar(@currentdialog.txt), SizeOf(currentdialog.txt));
   LText := P_DialogGetMsg(LText);
   dialogtext := TMenuRoutines.M_DialogDimMsg(20, 28, LText, false);
 
@@ -2098,7 +2098,7 @@ begin
     TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.greet);
 
   // get talker's name
-  dialogname := PascalText(PAnsiChar(@currentdialog.name), SizeOf(currentdialog.name));
+  dialogname := TDelphiRoutines.PascalText(PAnsiChar(@currentdialog.name), SizeOf(currentdialog.name));
 
   if dialogname = '' then
   begin
@@ -2142,7 +2142,7 @@ begin
     V_DrawPatch(0, 0, SCN_TMP, LPic, false);
 
   // get voice
-  TSoundRoutines.S_StartVoice(PascalText(PAnsiChar(@currentdialog.voice), SizeOf(currentdialog.voice)));
+  TSoundRoutines.S_StartVoice(TDelphiRoutines.PascalText(PAnsiChar(@currentdialog.voice), SizeOf(currentdialog.voice)));
 
   // get bye text
   if LRandom = 2 then

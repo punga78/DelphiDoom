@@ -601,7 +601,7 @@ begin
   LDy := LY2 - LY1;
   LDz := LZ2 - LZ1;
 
-  LMaxstep := Max3I(abs(LDx), abs(LDy), abs(LDz));
+  LMaxstep := TDelphiRoutines.Max3I(abs(LDx), abs(LDy), abs(LDz));
   LIters := (LMaxstep div VSRADIUSSTEP) div FRACUNIT + 1;
   LDx := LDx div LIters;
   LDy := LDy div LIters;

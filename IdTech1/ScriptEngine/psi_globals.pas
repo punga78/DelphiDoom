@@ -632,7 +632,7 @@ begin
   begin
     if StrIsInteger(ASecond) then
       AVariables.IntVal[AFirst] := atoi(ASecond)
-    else if StrIsFloat(ASecond) then
+    else if TDelphiRoutines.StrIsFloat(ASecond) then
       AVariables.FloatVal[AFirst] := atof(ASecond)
     else
       AVariables.StrVal[AFirst] := ASecond

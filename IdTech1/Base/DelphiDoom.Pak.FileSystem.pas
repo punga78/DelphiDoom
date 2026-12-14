@@ -391,7 +391,7 @@ begin
       LComment := Pos('//', LLine);
       if LComment > 0 then
         SetLength(LLine, LComment - 1);
-      LLine := strremovespaces(LLine);
+      LLine := TDelphiRoutines.strremovespaces(LLine);
       if LLine <> '' then
         LAlias := LAlias + LLine + #13#10;
     end;

@@ -363,7 +363,7 @@ begin
     MkDir(LPatchFileName);
     LPatchFileName := LPatchFileName + 'WADS\';
     MkDir(LPatchFileName);
-    LPatchFileName := LPatchFileName + 'pk3tex_' + uitoa(pk3_pakfiles.GlobalHash) + '_' +
+    LPatchFileName := LPatchFileName + 'pk3tex_' + TDelphiRoutines.uitoa(pk3_pakfiles.GlobalHash) + '_' +
       itoa(pk3_hash.Compute(LTextureNames.Text)) + '.wad';
     // Check if the texture cache exists
     // (a PK3 with only flats has no texture WAD)
@@ -382,7 +382,7 @@ begin
     MkDir(LFlatFileName);
     LFlatFileName := LFlatFileName + 'WADS\';
     MkDir(LFlatFileName);
-    LFlatFileName := LFlatFileName + 'pk3flat_' + uitoa(pk3_pakfiles.GlobalHash) + '_' +
+    LFlatFileName := LFlatFileName + 'pk3flat_' + TDelphiRoutines.uitoa(pk3_pakfiles.GlobalHash) + '_' +
       itoa(pk3_hash.Compute(LFlatNames.Text)) + '.wad';
     // Check if the flat cache exists
     LFlatsCached := False;

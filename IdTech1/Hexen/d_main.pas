@@ -1794,7 +1794,7 @@ begin
       if wad[length(wad)] = '\' then
         printf(' %s'#13#10, [wad]);
   end;
-  MakeDir(SAVEPATH);
+  TDelphiRoutines.MakeDir(SAVEPATH);
 end;
 
 //==============================================================================

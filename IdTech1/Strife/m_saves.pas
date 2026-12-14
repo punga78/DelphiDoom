@@ -214,7 +214,7 @@ begin
 
     // haleyjd: use M_SafeFilePath, not sprintf
     filepath := M_SafeFilePath(path, files.Strings[i]);
-    fdelete(filepath);
+    TDelphiRoutines.fdelete(filepath);
   end;
   files.Free;
 end;
@@ -247,7 +247,7 @@ begin
 
     // haleyjd: use M_SafeFilePath, not sprintf
     filepath := M_SafeFilePath(savepathtemp, files.Strings[i]);
-    fdelete(filepath);
+    TDelphiRoutines.fdelete(filepath);
   end;
   files.Free;
 end;
@@ -280,7 +280,7 @@ begin
 
     // haleyjd: use M_SafeFilePath, not sprintf
     filepath := M_SafeFilePath(savepath, files.Strings[i]);
-    fdelete(filepath);
+    TDelphiRoutines.fdelete(filepath);
   end;
   files.Free;
 end;
@@ -312,7 +312,7 @@ begin
     // haleyjd: use M_SafeFilePath, not sprintf
     srcfilename := M_SafeFilePath(savepathtemp, files.Strings[i]);
     dstfilename := M_SafeFilePath(savepath, files.Strings[i]);
-    CopyFile2(srcfilename, dstfilename);
+    TDelphiRoutines.CopyFile2(srcfilename, dstfilename);
   end;
   files.Free;
 end;
@@ -345,7 +345,7 @@ begin
     // haleyjd: use M_SafeFilePath, not sprintf
     srcfilename := M_SafeFilePath(savepath,     files.Strings[i]);
     dstfilename := M_SafeFilePath(savepathtemp, files.Strings[i]);
-    CopyFile2(srcfilename, dstfilename);
+    TDelphiRoutines.CopyFile2(srcfilename, dstfilename);
   end;
   files.Free;
 end;
@@ -366,7 +366,7 @@ begin
   mapsave := M_SafeFilePath(savepath, itoa(TGameSession.GameMap));
   heresave := M_SafeFilePath(savepath, 'here');
 
-  frename(mapsave, heresave);
+  TDelphiRoutines.frename(mapsave, heresave);
 end;
 
 //==============================================================================
@@ -385,7 +385,7 @@ begin
   mapsave := M_SafeFilePath(savepathtemp, itoa(TGameSession.GameMap));
   heresave := M_SafeFilePath(savepathtemp, 'here');
 
-  frename(mapsave, heresave);
+  TDelphiRoutines.frename(mapsave, heresave);
 end;
 
 //==============================================================================

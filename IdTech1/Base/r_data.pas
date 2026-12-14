@@ -1952,7 +1952,7 @@ begin
 
   // Precache flats.
   LFlatmemory := 0;
-  LAllocmemory := GetAllocMemSize;
+  LAllocmemory := TDelphiRoutines.GetAllocMemSize;
 
   printf(' Precaching flats'#13#10);
   for LIndex := 0 to numflats - 1 do
@@ -1971,12 +1971,12 @@ begin
     end;
   end;
 
-  LAllocmemory := GetAllocMemSize - LAllocmemory;
+  LAllocmemory := TDelphiRoutines.GetAllocMemSize - LAllocmemory;
   printf('%6d KB memory usage for flats'#13#10, [(LFlatmemory + LAllocmemory) div 1024]);
 
   // Precache textures.
   LTexturememory := 0;
-  LAllocmemory := GetAllocMemSize;
+  LAllocmemory := TDelphiRoutines.GetAllocMemSize;
 
   printf(' Precaching textures'#13#10);
 {$IFNDEF OPENGL}
@@ -2000,12 +2000,12 @@ begin
     TRendererCacheWalls.R_Precache32bittexture(LIndex);
 {$ENDIF}
   end;
-  LAllocmemory := GetAllocMemSize - LAllocmemory;
+  LAllocmemory := TDelphiRoutines.GetAllocMemSize - LAllocmemory;
   printf('%6d KB memory usage for textures'#13#10, [(LTexturememory + LAllocmemory) div 1024]);
 
   // Precache sprites.
   LSpritememory := 0;
-  LAllocmemory := GetAllocMemSize;
+  LAllocmemory := TDelphiRoutines.GetAllocMemSize;
 
   printf(' Precaching sprites'#13#10);
   for LIndex := 0 to numspritespresent - 1 do
@@ -2024,7 +2024,7 @@ begin
       end;
     end;
   end;
-  LAllocmemory := GetAllocMemSize - LAllocmemory;
+  LAllocmemory := TDelphiRoutines.GetAllocMemSize - LAllocmemory;
   printf('%6d KB memory usage for sprites'#13#10, [(LSpritememory + LAllocmemory) div 1024]);
 end;
 

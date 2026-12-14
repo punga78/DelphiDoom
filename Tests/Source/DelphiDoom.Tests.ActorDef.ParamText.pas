@@ -119,11 +119,11 @@ begin
   begin
     LText := RandomText;
     Assert.AreEqual(StrIsInteger(LText), TActorDefParamText.IsInteger(LText), 'IsInteger ' + LText);
-    Assert.AreEqual(StrIsFloat(LText), TActorDefParamText.IsFloat(LText), 'IsFloat ' + LText);
+    Assert.AreEqual(TDelphiRoutines.StrIsFloat(LText), TActorDefParamText.IsFloat(LText), 'IsFloat ' + LText);
     Assert.AreEqual(atoi(LText, 31), TActorDefParamText.ToInteger(LText, 31), 'atoi ' + LText);
     Assert.AreEqual(atoi(LText), TActorDefParamText.ToInteger(LText, 0), 'atoi0 ' + LText);
     Assert.AreEqual(atof(LText, 2.5), TActorDefParamText.ToFloat(LText, 2.5), 'atof ' + LText);
-    Assert.AreEqual(RemoveQuotesFromString(LText), TActorDefParamText.RemoveQuotes(LText));
+    Assert.AreEqual(TDelphiRoutines.RemoveQuotesFromString(LText), TActorDefParamText.RemoveQuotes(LText));
     LOldList := wordstolist(LText, [' ', #9, '(', ')', ',', '-']);
     try
       LNewList := TActorDefParamText.WordsToList(LText, [' ', #9, '(', ')', ',', '-']);

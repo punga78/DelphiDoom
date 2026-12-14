@@ -209,7 +209,7 @@ begin
 
   if result < 1.0 then
     result := 0.0;
-  forcedaspectstr := ftoa(result);
+  forcedaspectstr := TDelphiRoutines.ftoa(result);
 end;
 
 //==============================================================================

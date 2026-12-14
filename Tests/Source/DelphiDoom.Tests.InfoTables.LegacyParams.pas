@@ -218,7 +218,7 @@ begin
     begin
       AddParam(0, lst[i])
     end
-    else if StrIsFloat(lst[i]) then
+    else if TDelphiRoutines.StrIsFloat(lst[i]) then
     begin
       AddParam(0, lst[i])
     end
@@ -255,7 +255,7 @@ begin
           begin
             ok := true;
             for j := 1 to lstparam.Count - 1 do
-              ok := ok and StrIsFloat(lstparam[j]);
+              ok := ok and TDelphiRoutines.StrIsFloat(lstparam[j]);
             if ok then
               AddParam(GLBF_FRANDOM, 'FRANDOM ' + lstparam[1] + ' ' + lstparam[2])
             else
@@ -284,25 +284,25 @@ begin
           if ok then
           begin
             if utoken = 'MAPSTR' then
-              AddParam(GLBF_MAP_STRING, 'MAPSTR ' + RemoveQuotesFromString(lstparam[1]))
+              AddParam(GLBF_MAP_STRING, 'MAPSTR ' + TDelphiRoutines.RemoveQuotesFromString(lstparam[1]))
             else if utoken = 'WORLDSTR' then
-              AddParam(GLBF_WORLD_STRING, 'WORLDSTR ' + RemoveQuotesFromString(lstparam[1]))
+              AddParam(GLBF_WORLD_STRING, 'WORLDSTR ' + TDelphiRoutines.RemoveQuotesFromString(lstparam[1]))
             else if utoken = 'MAPINT' then
-              AddParam(GLBF_MAP_INTEGER, 'MAPINT ' + RemoveQuotesFromString(lstparam[1]))
+              AddParam(GLBF_MAP_INTEGER, 'MAPINT ' + TDelphiRoutines.RemoveQuotesFromString(lstparam[1]))
             else if utoken = 'WORLDINT' then
-              AddParam(GLBF_WORLD_INTEGER, 'WORLDINT ' + RemoveQuotesFromString(lstparam[1]))
+              AddParam(GLBF_WORLD_INTEGER, 'WORLDINT ' + TDelphiRoutines.RemoveQuotesFromString(lstparam[1]))
             else if utoken = 'MAPFLOAT' then
-              AddParam(GLBF_MAP_FLOAT, 'MAPFLOAT ' + RemoveQuotesFromString(lstparam[1]))
+              AddParam(GLBF_MAP_FLOAT, 'MAPFLOAT ' + TDelphiRoutines.RemoveQuotesFromString(lstparam[1]))
             else if utoken = 'WORLDFLOAT' then
-              AddParam(GLBF_WORLD_FLOAT, 'WORLDFLOAT ' + RemoveQuotesFromString(lstparam[1]))
+              AddParam(GLBF_WORLD_FLOAT, 'WORLDFLOAT ' + TDelphiRoutines.RemoveQuotesFromString(lstparam[1]))
             else if utoken = 'CUSTOMPARAM' then
-              AddParam(GLBF_MOBJ_CUSTOMPARM, 'CUSTOMPARAM ' + RemoveQuotesFromString(lstparam[1]))
+              AddParam(GLBF_MOBJ_CUSTOMPARM, 'CUSTOMPARAM ' + TDelphiRoutines.RemoveQuotesFromString(lstparam[1]))
             else if utoken = 'TARGETCUSTOMPARAM' then
-              AddParam(GLBF_MOBJ_TARGETCUSTOMPARM, 'TARGETCUSTOMPARAM ' + RemoveQuotesFromString(lstparam[1]))
+              AddParam(GLBF_MOBJ_TARGETCUSTOMPARM, 'TARGETCUSTOMPARAM ' + TDelphiRoutines.RemoveQuotesFromString(lstparam[1]))
             else if utoken = 'MASTERCUSTOMPARAM' then
-              AddParam(GLBF_MOBJ_MASTERCUSTOMPARM, 'MASTERCUSTOMPARAM ' + RemoveQuotesFromString(lstparam[1]))
+              AddParam(GLBF_MOBJ_MASTERCUSTOMPARM, 'MASTERCUSTOMPARAM ' + TDelphiRoutines.RemoveQuotesFromString(lstparam[1]))
             else if utoken = 'TRACERCUSTOMPARAM' then
-              AddParam(GLBF_MOBJ_TRACERCUSTOMPARM, 'TRACERCUSTOMPARAM ' + RemoveQuotesFromString(lstparam[1]))
+              AddParam(GLBF_MOBJ_TRACERCUSTOMPARM, 'TRACERCUSTOMPARAM ' + TDelphiRoutines.RemoveQuotesFromString(lstparam[1]))
           end
           else
           begin
@@ -464,7 +464,7 @@ begin
     begin
       fList[fNumItems].globalidx := parmtype;
       fList[fNumItems].s_param := ShortString(value);
-      if StrIsFloat(value) then
+      if TDelphiRoutines.StrIsFloat(value) then
         if not StrIsInteger(value) then
           fList[fNumItems].flags := fList[fNumItems].flags or CPFLG_FLOATSTRING;
     end;
@@ -484,7 +484,7 @@ begin
         fval := atof(value);
         fList[fNumItems].f_param := fval;
         fList[fNumItems].fx_param := round(fval * FRACUNIT);
-        fList[fNumItems].computed := ftoa(ival) = value;
+        fList[fNumItems].computed := TDelphiRoutines.ftoa(ival) = value;
       end;
     end
     else
@@ -825,7 +825,7 @@ begin
   if (index >= 0) and (index < fNumItems) then
   begin
     ret := Evaluator.Evaluate(fActor, string(fList[index].s_param));
-    result := strupper(RemoveQuotesFromString(ret)) = 'TRUE';
+    result := strupper(TDelphiRoutines.RemoveQuotesFromString(ret)) = 'TRUE';
   end
   else
     result := false;
@@ -844,19 +844,19 @@ begin
   begin
     case fList[index].globalidx of
       GLBF_FORCE_EVALUATE:
-        result := RemoveQuotesFromString(Evaluator.Evaluate(fActor, string(fList[index].s_param)));
+        result := TDelphiRoutines.RemoveQuotesFromString(Evaluator.Evaluate(fActor, string(fList[index].s_param)));
       GLBF_MAP_STRING:
         result := PS_GetMapStr(string(fList[index].s_param));
       GLBF_MAP_INTEGER:
         result := itoa(PS_GetMapInt(string(fList[index].s_param)));
       GLBF_MAP_FLOAT:
-        result := ftoa(PS_GetMapFloat(string(fList[index].s_param)));
+        result := TDelphiRoutines.ftoa(PS_GetMapFloat(string(fList[index].s_param)));
       GLBF_WORLD_STRING:
         result := PS_GetWorldStr(string(fList[index].s_param));
       GLBF_WORLD_INTEGER:
         result := itoa(PS_GetWorldInt(string(fList[index].s_param)));
       GLBF_WORLD_FLOAT:
-        result := ftoa(PS_GetWorldFloat(string(fList[index].s_param)));
+        result := TDelphiRoutines.ftoa(PS_GetWorldFloat(string(fList[index].s_param)));
       GLBF_MOBJ_CUSTOMPARM:
         begin
           result := '';
@@ -901,7 +901,7 @@ begin
             end;
         end;
       else
-        result := RemoveQuotesFromString(string(fList[index].s_param));
+        result := TDelphiRoutines.RemoveQuotesFromString(string(fList[index].s_param));
     end;
   end
   else
@@ -922,19 +922,19 @@ begin
     case fList[index].globalidx of
       GLBF_EVALUATE,
       GLBF_FORCE_EVALUATE:
-        result := RemoveQuotesFromString(Evaluator.Evaluate(fActor, string(fList[index].s_param)));
+        result := TDelphiRoutines.RemoveQuotesFromString(Evaluator.Evaluate(fActor, string(fList[index].s_param)));
       GLBF_MAP_STRING:
         result := PS_GetMapStr(string(fList[index].s_param));
       GLBF_MAP_INTEGER:
         result := itoa(PS_GetMapInt(string(fList[index].s_param)));
       GLBF_MAP_FLOAT:
-        result := ftoa(PS_GetMapFloat(string(fList[index].s_param)));
+        result := TDelphiRoutines.ftoa(PS_GetMapFloat(string(fList[index].s_param)));
       GLBF_WORLD_STRING:
         result := PS_GetWorldStr(string(fList[index].s_param));
       GLBF_WORLD_INTEGER:
         result := itoa(PS_GetWorldInt(string(fList[index].s_param)));
       GLBF_WORLD_FLOAT:
-        result := ftoa(PS_GetWorldFloat(string(fList[index].s_param)));
+        result := TDelphiRoutines.ftoa(PS_GetWorldFloat(string(fList[index].s_param)));
       GLBF_MOBJ_CUSTOMPARM:
         begin
           result := '';
@@ -979,7 +979,7 @@ begin
             end;
         end;
       else
-        result := RemoveQuotesFromString(string(fList[index].s_param));
+        result := TDelphiRoutines.RemoveQuotesFromString(string(fList[index].s_param));
     end;
   end
   else
@@ -1010,7 +1010,7 @@ begin
       if strupper(sl.strings[0]) = 'RANDOMPICK' then
       begin
         sl.Delete(0);
-        Result := RemoveQuotesFromString(sl.Strings[Legacy_NRandom mod sl.Count]);
+        Result := TDelphiRoutines.RemoveQuotesFromString(sl.Strings[Legacy_NRandom mod sl.Count]);
         sl.Free;
         Exit;
       end
@@ -1039,7 +1039,7 @@ begin
     sl.Free;
   end;
 
-  Result := RemoveQuotesFromString(token);
+  Result := TDelphiRoutines.RemoveQuotesFromString(token);
 end;
 
 end.

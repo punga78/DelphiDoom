@@ -409,7 +409,7 @@ begin
     printf('Please specify the output file.'#13#10);
     Exit;
   end;
-  if strupper(fexpand(ASource)) = strupper(fexpand(ADestination)) then
+  if strupper(TDelphiRoutines.fexpand(ASource)) = strupper(TDelphiRoutines.fexpand(ADestination)) then
   begin
     printf('Source file and destination file can not be the same.'#13#10);
     Exit;

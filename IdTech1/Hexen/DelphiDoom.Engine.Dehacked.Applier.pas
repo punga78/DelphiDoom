@@ -691,8 +691,8 @@ var
         Continue;
       end;
 
-      strupperproc(token1);
-      strupperproc(token2);
+      TDelphiRoutines.strupperproc(token1);
+      TDelphiRoutines.strupperproc(token2);
 
       // JVAL: Check the original sprite names (https://eternity.youfailit.net/wiki/DeHackEd_/_BEX_Reference/Eternity_Extension:_SPRITES_Block)
       if sprite_idx < 0 then

@@ -232,7 +232,7 @@ begin
   LPath := LPath + 'BSP\';
   MkDir(LPath);
 
-  Result := fexpand(TNodesFileNames.GwaFileName(LPath, AMapName, LAdler32));
+  Result := TDelphiRoutines.fexpand(TNodesFileNames.GwaFileName(LPath, AMapName, LAdler32));
   if fexists(Result) then
     Exit;
 
