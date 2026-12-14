@@ -97,11 +97,18 @@ const
   UNKNOWNDURATIONTICS = TICRATE;
   ATTACKINGWARNRANGE = 2048;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixPilotsoundData = class sealed
+  public
+    class var
+      engineorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
+      sirenorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
+      messageorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
+      enginetics: array[0..MAXPLAYERS - 1] of integer;
+  end;
+
 var
-  engineorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
-  sirenorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
-  messageorigins: array[0..MAXPLAYERS - 1] of degenmobj_t;
-  enginetics: array[0..MAXPLAYERS - 1] of integer;
   snd_engine_id: integer = -2;
   snd_engineafter_id: integer = -2;
   snd_siren_id: integer = -2;
@@ -147,7 +154,7 @@ end;
 //==============================================================================
 class procedure TRadixPilotSoundRoutines.RX_PilotSoundsReset;
 begin
-  TDelphiRoutines.ZeroMemory(@enginetics, SizeOf(enginetics));
+  TDelphiRoutines.ZeroMemory(@TRadixPilotsoundData.enginetics, SizeOf(TRadixPilotsoundData.enginetics));
 end;
 
 //==============================================================================
@@ -162,11 +169,11 @@ var
 begin
   RX_PilotSoundIds;
 
-  engineorigins[APnum].x := AP.mo.x;
-  engineorigins[APnum].y := AP.mo.y;
-  engineorigins[APnum].z := AP.mo.z;
+  TRadixPilotsoundData.engineorigins[APnum].x := AP.mo.x;
+  TRadixPilotsoundData.engineorigins[APnum].y := AP.mo.y;
+  TRadixPilotsoundData.engineorigins[APnum].z := AP.mo.z;
 
-  if enginetics[APnum] <= 0 then
+  if TRadixPilotsoundData.enginetics[APnum] <= 0 then
   begin
     if (ARp.radixpowers[Ord(rpu_maneuverjets)] > 0) or ARp.afterburner then
       LSndid := snd_engineafter_id
@@ -174,14 +181,14 @@ begin
       LSndid := snd_engine_id;
 
     if LSndid >= 0 then
-      TSoundRoutines.S_StartSound(@engineorigins[APnum], TRadixLogicRoutines.RX_SoundName(LSndid));
+      TSoundRoutines.S_StartSound(@TRadixPilotsoundData.engineorigins[APnum], TRadixLogicRoutines.RX_SoundName(LSndid));
     LDuration := TRadixLogicRoutines.RX_SoundDuration(LSndid);
     if LDuration <= 0 then
       LDuration := UNKNOWNDURATIONTICS;
-    enginetics[APnum] := LDuration;
+    TRadixPilotsoundData.enginetics[APnum] := LDuration;
   end;
 
-  dec(enginetics[APnum]);
+  dec(TRadixPilotsoundData.enginetics[APnum]);
 end;
 
 //==============================================================================
@@ -191,10 +198,10 @@ end;
 //==============================================================================
 class function TRadixPilotSoundRoutines.RX_PilotMessageOrigin(const APnum: integer; const AP: Pplayer_t): pointer;
 begin
-  messageorigins[APnum].x := AP.mo.x;
-  messageorigins[APnum].y := AP.mo.y;
-  messageorigins[APnum].z := AP.mo.z;
-  result := @messageorigins[APnum];
+  TRadixPilotsoundData.messageorigins[APnum].x := AP.mo.x;
+  TRadixPilotsoundData.messageorigins[APnum].y := AP.mo.y;
+  TRadixPilotsoundData.messageorigins[APnum].z := AP.mo.z;
+  result := @TRadixPilotsoundData.messageorigins[APnum];
 end;
 
 //==============================================================================
@@ -251,10 +258,10 @@ begin
 
   if RX_AttackingEnemyNear(AP.mo) then
   begin
-    sirenorigins[APnum].x := AP.mo.x;
-    sirenorigins[APnum].y := AP.mo.y;
-    sirenorigins[APnum].z := AP.mo.z;
-    TSoundRoutines.S_StartSound(@sirenorigins[APnum], TRadixLogicRoutines.RX_SoundName(snd_siren_id));
+    TRadixPilotsoundData.sirenorigins[APnum].x := AP.mo.x;
+    TRadixPilotsoundData.sirenorigins[APnum].y := AP.mo.y;
+    TRadixPilotsoundData.sirenorigins[APnum].z := AP.mo.z;
+    TSoundRoutines.S_StartSound(@TRadixPilotsoundData.sirenorigins[APnum], TRadixLogicRoutines.RX_SoundName(snd_siren_id));
   end;
 end;
 

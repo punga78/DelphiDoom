@@ -90,7 +90,7 @@ begin
     exit;
   end;
 
-  LIdx := renderstyle_tokens.IndexOf(LCheck);
+  LIdx := TDehMainRoutines.renderstyle_tokens.IndexOf(LCheck);
   if LIdx >= 0 then
   begin
     result := mobjrenderstyle_t(LIdx);

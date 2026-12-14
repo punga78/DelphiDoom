@@ -141,7 +141,7 @@ begin
     if secnum < 0 then
       break;
 
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
     if sec.specialdata <> nil then
       continue;
 
@@ -219,7 +219,7 @@ begin
   end;
 
   // if the sector has an active thinker, use it
-  sec := sides[line.sidenum[side xor 1]].sector;
+  sec := TSetupBaseRoutines.sides[line.sidenum[side xor 1]].sector;
 
   if sec.specialdata <> nil then
   begin

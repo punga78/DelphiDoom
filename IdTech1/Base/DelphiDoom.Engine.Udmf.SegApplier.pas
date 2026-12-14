@@ -47,7 +47,7 @@ procedure TEngineUdmfSegApplier.ApplySeg(const ASegIndex: Integer);
 var
   LSeg: Pseg_t;
 begin
-  LSeg := @segs[ASegIndex];
+  LSeg := @TSetupBaseRoutines.segs[ASegIndex];
   if LSeg.miniseg then
     Exit;
 
@@ -60,11 +60,11 @@ function TEngineUdmfSegApplier.Apply: Boolean;
 var
   LIndex: Integer;
 begin
-  Result := hasudmfdata;
+  Result := TUdmfState.hasudmfdata;
   if not Result then
     Exit;
 
-  for LIndex := 0 to numsegs - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numsegs - 1 do
     ApplySeg(LIndex);
 end;
 

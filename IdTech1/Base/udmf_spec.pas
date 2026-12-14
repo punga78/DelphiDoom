@@ -52,12 +52,6 @@ const
   LIGHTNING_SPECIAL_MASK = 255;
 {$ENDIF}
 
-var
-  LevelHasLightning: boolean;
-  NextLightningFlash: integer;
-  LightningFlash: integer;
-
-  
 
 type
   /// <summary>
@@ -65,6 +59,11 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TUdmfSpecRoutines = class sealed
+  public
+    class var
+      LevelHasLightning: boolean;
+      NextLightningFlash: integer;
+      LightningFlash: integer;
   public
     //==============================================================================
     //
@@ -315,15 +314,15 @@ begin
   if TDelphiRoutines.IsIntegerInRange(tag, 0, 255) then
   begin
     b := tag;
-    for i := start + 1 to numsectors - 1 do
+    for i := start + 1 to TSetupBaseRoutines.numsectors - 1 do
     begin
-      if b in sectors[i].moreids then
+      if b in TSetupBaseRoutines.sectors[i].moreids then
       begin
         result := i;
         start := result;
         exit;
       end;
-      if sectors[i].tag = tag then
+      if TSetupBaseRoutines.sectors[i].tag = tag then
       begin
         result := i;
         start := result;
@@ -333,8 +332,8 @@ begin
   end
   else
   begin
-    for i := start + 1 to numsectors - 1 do
-      if sectors[i].tag = tag then
+    for i := start + 1 to TSetupBaseRoutines.numsectors - 1 do
+      if TSetupBaseRoutines.sectors[i].tag = tag then
       begin
         result := i;
         start := result;
@@ -355,10 +354,10 @@ class function TUdmfSpecRoutines.P_FindLine(lineTag: integer; searchPosition: PI
 var
   i: integer;
 begin
-  for i := searchPosition^ + 1 to numlines - 1 do
-    if lines[i].tag = lineTag then
+  for i := searchPosition^ + 1 to TSetupBaseRoutines.numlines - 1 do
+    if TSetupBaseRoutines.lines[i].tag = lineTag then
     begin
-      result := @lines[i];
+      result := @TSetupBaseRoutines.lines[i];
       searchPosition^ := i;
       exit;
     end;
@@ -380,13 +379,13 @@ var
   foundSec: boolean;
   flashLight: integer;
 begin
-  if LightningFlash <> 0 then
+  if TUdmfSpecRoutines.LightningFlash <> 0 then
   begin
-    dec(LightningFlash);
-    if LightningFlash <> 0 then
+    dec(TUdmfSpecRoutines.LightningFlash);
+    if TUdmfSpecRoutines.LightningFlash <> 0 then
     begin
-      tempSec := @sectors[0];
-      for i := 0 to numsectors - 1 do
+      tempSec := @TSetupBaseRoutines.sectors[0];
+      for i := 0 to TSetupBaseRoutines.numsectors - 1 do
       begin
         if (tempSec.ceilingpic = TRendererSky.skyflatnum) or
            (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
@@ -400,8 +399,8 @@ begin
     end
     else
     begin // remove the alternate lightning flash special
-      tempSec := @sectors[0];
-      for i := 0 to numsectors - 1 do
+      tempSec := @TSetupBaseRoutines.sectors[0];
+      for i := 0 to TSetupBaseRoutines.numsectors - 1 do
       begin
         if (tempSec.ceilingpic = TRendererSky.skyflatnum) or
            (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
@@ -415,11 +414,11 @@ begin
     end;
     exit;
   end;
-  LightningFlash := (TEngineRandomRoutines.P_Random and 7) + 8;
+  TUdmfSpecRoutines.LightningFlash := (TEngineRandomRoutines.P_Random and 7) + 8;
   flashLight := 200 + (TEngineRandomRoutines.P_Random and 31);
-  tempSec := @sectors[0];
+  tempSec := @TSetupBaseRoutines.sectors[0];
   foundSec := false;
-  for i := 0 to numsectors - 1 do
+  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     if (tempSec.ceilingpic = TRendererSky.skyflatnum) or
        (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
@@ -454,18 +453,18 @@ begin
     TSoundRoutines.S_StartSound(nil, SND_THUNDR);
   end;
   // Calculate the next lighting flash
-  if NextLightningFlash = 0 then
+  if TUdmfSpecRoutines.NextLightningFlash = 0 then
   begin
     if TEngineRandomRoutines.P_Random < 50 then
     begin // Immediate Quick flash
-      NextLightningFlash := (TEngineRandomRoutines.P_Random and 15) + 16;
+      TUdmfSpecRoutines.NextLightningFlash := (TEngineRandomRoutines.P_Random and 15) + 16;
     end
     else
     begin
       if (TEngineRandomRoutines.P_Random < 128) and (TTickState.LevelTime and 32 = 0) then
-        NextLightningFlash := ((TEngineRandomRoutines.P_Random and 7) + 2) * TICRATE
+        TUdmfSpecRoutines.NextLightningFlash := ((TEngineRandomRoutines.P_Random and 7) + 2) * TICRATE
       else
-        NextLightningFlash := ((TEngineRandomRoutines.P_Random and 15) + 5) * TICRATE;
+        TUdmfSpecRoutines.NextLightningFlash := ((TEngineRandomRoutines.P_Random and 15) + 5) * TICRATE;
     end;
   end;
 end;
@@ -477,7 +476,7 @@ end;
 //==============================================================================
 class procedure TUdmfSpecRoutines.P_ForceLightning(const tics: Integer = 0);
 begin
-  NextLightningFlash := tics;
+  TUdmfSpecRoutines.NextLightningFlash := tics;
 end;
 
 //==============================================================================
@@ -492,34 +491,34 @@ var
 begin
   if (TGameSession.GameMapInfo <> nil) and not TGameSession.GameMapInfo.lightning then
   begin
-    LevelHasLightning := false;
-    LightningFlash := 0;
+    TUdmfSpecRoutines.LevelHasLightning := false;
+    TUdmfSpecRoutines.LightningFlash := 0;
     exit;
   end
   else if TGameSession.GameMapInfo = nil then
   begin
-    LevelHasLightning := false;
-    LightningFlash := 0;
+    TUdmfSpecRoutines.LevelHasLightning := false;
+    TUdmfSpecRoutines.LightningFlash := 0;
     exit;
   end;
 
-  LightningFlash := 0;
+  TUdmfSpecRoutines.LightningFlash := 0;
   secCount := 0;
-  for i := 0 to numsectors - 1 do
-    if (sectors[i].ceilingpic = TRendererSky.skyflatnum) or
-       (sectors[i].special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
-       (sectors[i].special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
+  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
+    if (TSetupBaseRoutines.sectors[i].ceilingpic = TRendererSky.skyflatnum) or
+       (TSetupBaseRoutines.sectors[i].special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
+       (TSetupBaseRoutines.sectors[i].special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
       inc(secCount);
 
   if secCount > 0 then
-    LevelHasLightning := true
+    TUdmfSpecRoutines.LevelHasLightning := true
   else
   begin
-    LevelHasLightning := false;
+    TUdmfSpecRoutines.LevelHasLightning := false;
     exit;
   end;
 
-  NextLightningFlash := ((TEngineRandomRoutines.P_Random and 15) + 5) * TICRATE; // don't flash at level start
+  TUdmfSpecRoutines.NextLightningFlash := ((TEngineRandomRoutines.P_Random and 15) + 5) * TICRATE; // don't flash at level start
 end;
 
 //==============================================================================
@@ -542,7 +541,7 @@ begin
   secNum := -1;
   while TUdmfSpecRoutines.P_FindSectorFromTag2(args[0], secNum) >= 0 do
   begin
-    sectors[secNum].seqType := args[1];
+    TSetupBaseRoutines.sectors[secNum].seqType := args[1];
     result := true;
   end;
 end;

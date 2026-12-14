@@ -210,8 +210,18 @@ var
 
   rxmainmenu: array[0..MAXMAINITEMS - 1] of menuitem_t;
   rxoptionsmenu: array[0..MAXOPTIONSITEMS - 1] of menuitem_t;
-  // the routine of "New Game" of the engine: it runs after the name of the pilot
-  rxnewgameroutine: PmessageRoutine = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixMenuData = class sealed
+  public
+    class var
+      // the routine of "New Game" of the engine: it runs after the name of the pilot
+      rxnewgameroutine: PmessageRoutine;
+      // the name of the pilot is being typed
+      pilotStringEnter: boolean;
+  end;
+
+var
 
   PilotNameMenu: array[0..0] of menuitem_t;
   PilotNameDef: menu_t;
@@ -220,8 +230,6 @@ var
   GameplayMenu: array[0..4] of menuitem_t;
   GameplayDef: menu_t;
 
-  // the name of the pilot is being typed
-  pilotStringEnter: boolean = false;
   // the name before the edit
   pilotOldString: AnsiString;
 
@@ -612,12 +620,12 @@ end;
 class function TRadixMenuRoutines.RX_MenuPilotNameDone(AChoice: integer): pointer;
 begin
   result := nil;
-  pilotStringEnter := false;
+  TRadixMenuData.pilotStringEnter := false;
   TRadixScoreRoutines.RX_SavePilotName;
   // a new pilot has flown no level yet
   TRadixScoreRoutines.RX_ClearLevelScores;
-  if Assigned(rxnewgameroutine) then
-    rxnewgameroutine(0);
+  if Assigned(TRadixMenuData.rxnewgameroutine) then
+    TRadixMenuData.rxnewgameroutine(0);
 end;
 
 //==============================================================================
@@ -632,12 +640,12 @@ begin
   if TGameSession.NetGame and not TGameSession.DemoPlayback then
   begin
     // the engine tells why a new game cannot start
-    if Assigned(rxnewgameroutine) then
-      rxnewgameroutine(AChoice);
+    if Assigned(TRadixMenuData.rxnewgameroutine) then
+      TRadixMenuData.rxnewgameroutine(AChoice);
     exit;
   end;
 
-  pilotStringEnter := true;
+  TRadixMenuData.pilotStringEnter := true;
   pilotOldString := pilotname;
   TMenuRoutines.M_SetupNextMenu(@PilotNameDef);
 end;
@@ -660,7 +668,7 @@ begin
   LName := string(pilotname);
   TRadixMenuFontRoutines.M_WriteSmallText(PilotNameDef.x + XPILOT, PilotNameDef.y + YPILOT, LName, SCN_TMP);
 
-  if pilotStringEnter then
+  if TRadixMenuData.pilotStringEnter then
     if Length(LName) < PILOTNAMESIZE then
       if (TGameSession.GameTic div 18) mod 2 = 0 then
         TRadixMenuFontRoutines.M_WriteSmallText(PilotNameDef.x + XPILOT + TRadixMenuFontRoutines.M_SmallStringWidth(LName), PilotNameDef.y + YPILOT, '_', SCN_TMP);
@@ -677,12 +685,12 @@ var
   LC: integer;
 begin
   result := false;
-  if not pilotStringEnter then
+  if not TRadixMenuData.pilotStringEnter then
     exit;
   if TMenuRoutines.currentMenu <> @PilotNameDef then
   begin
     // the menu was left another way (a console command): the edit is over
-    pilotStringEnter := false;
+    TRadixMenuData.pilotStringEnter := false;
     exit;
   end;
 
@@ -928,7 +936,7 @@ begin
     rxmainmenu[LIndex] := AMenus.main.menuitems[LIndex];
   RX_MenuSetItem(@rxmainmenu[LN - 1], 'Top Ten', @RX_MenuTopTen, nil, 't');
   rxmainmenu[LN] := AMenus.main.menuitems[LN - 1];
-  rxnewgameroutine := rxmainmenu[0].routine;
+  TRadixMenuData.rxnewgameroutine := rxmainmenu[0].routine;
   rxmainmenu[0].routine := @RX_MenuNewGame;
   AMenus.main.menuitems := Pmenuitem_tArray(@rxmainmenu);
   AMenus.main.numitems := LN + 1;

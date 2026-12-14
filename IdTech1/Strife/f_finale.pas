@@ -396,7 +396,7 @@ begin
       end;
     34: // For the demo version ending
       begin
-        if teaser > 0 then
+        if TWadCheckRoutines.teaser > 0 then
         begin
           TFinaleData.slideshow_state := SLIDE_TEXT
         end
@@ -416,7 +416,7 @@ begin
       end;
   end;
 
-  if teaser > 0 then
+  if TWadCheckRoutines.teaser > 0 then
     TSoundRoutines.S_ChangeMusic(Ord(mus_drone), true)
   else
     TSoundRoutines.S_ChangeMusic(Ord(mus_dark), true);

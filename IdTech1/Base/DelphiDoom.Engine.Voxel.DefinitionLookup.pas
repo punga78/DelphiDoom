@@ -40,7 +40,7 @@ uses
 
 function TEngineVoxelDefinitionLookup.FindState(const AName: string): Integer;
 begin
-  Result := statenames.IndexOfToken(AName);
+  Result := TStateNamesRoutines.statenames.IndexOfToken(AName);
 end;
 
 function TEngineVoxelDefinitionLookup.FindStatesOfSprite(const ASpriteName: string): TArray<Integer>;

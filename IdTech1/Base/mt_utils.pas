@@ -474,10 +474,15 @@ const
 
 // The runners of Framework\Threading: the job runner (MT_Execute, MT_Iterate), the memory
 // runner (MT_memXXX) and the task scheduler. They exist between MT_Init and MT_ShutDown.
-var
-  mt_jobs: TWorkerJobRunner = nil;
-  mt_memory: TWorkerMemoryRunner = nil;
-  mt_tasks: TWorkerTaskScheduler = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TWorkerUtilityData = class sealed
+  public
+    class var
+      mt_jobs: TWorkerJobRunner;
+      mt_memory: TWorkerMemoryRunner;
+      mt_tasks: TWorkerTaskScheduler;
+  end;
 
 var
   poolfactory: IWorkerPoolFactory = nil;
@@ -745,9 +750,9 @@ end;
 //==============================================================================
 class function TWorkerRoutines.MT_Runner: TWorkerJobRunner;
 begin
-  if not Assigned(mt_jobs) then
+  if not Assigned(TWorkerUtilityData.mt_jobs) then
     I_Error('MT_Execute(): Threads are not initialized');
-  Result := mt_jobs;
+  Result := TWorkerUtilityData.mt_jobs;
 end;
 
 //==============================================================================
@@ -758,10 +763,10 @@ end;
 class procedure TWorkerRoutines.MT_ZeroMemory(const ADest: pointer;
   const ACount: integer; AThreadsUse: integer);
 begin
-  if not Assigned(mt_memory) then
+  if not Assigned(TWorkerUtilityData.mt_memory) then
     TDelphiRoutines.ZeroMemory(ADest, ACount)
   else
-    mt_memory.ZeroMemory(ADest, ACount, AThreadsUse);
+    TWorkerUtilityData.mt_memory.ZeroMemory(ADest, ACount, AThreadsUse);
 end;
 
 //==============================================================================
@@ -772,10 +777,10 @@ end;
 class procedure TWorkerRoutines.MT_memset(const ADest: pointer; const AValue: integer;
   const ACount: integer; AThreadsUse: integer);
 begin
-  if not Assigned(mt_memory) then
+  if not Assigned(TWorkerUtilityData.mt_memory) then
     TDelphiRoutines.memset(ADest, AValue, ACount)
   else
-    mt_memory.Fill(ADest, AValue, ACount, AThreadsUse);
+    TWorkerUtilityData.mt_memory.Fill(ADest, AValue, ACount, AThreadsUse);
 end;
 
 //==============================================================================
@@ -786,10 +791,10 @@ end;
 class procedure TWorkerRoutines.MT_memseti(const ADest: pointer; const AValue: integer;
   const ACount: integer; AThreadsUse: integer);
 begin
-  if not Assigned(mt_memory) then
+  if not Assigned(TWorkerUtilityData.mt_memory) then
     TDelphiRoutines.memseti(ADest, AValue, ACount)
   else
-    mt_memory.FillInteger(ADest, AValue, ACount, AThreadsUse);
+    TWorkerUtilityData.mt_memory.FillInteger(ADest, AValue, ACount, AThreadsUse);
 end;
 
 //==============================================================================
@@ -800,10 +805,10 @@ end;
 class procedure TWorkerRoutines.MT_memcpy(const ADest: pointer; const ASource: pointer;
   const ACount: integer; AThreadsUse: integer);
 begin
-  if not Assigned(mt_memory) then
+  if not Assigned(TWorkerUtilityData.mt_memory) then
     TDelphiRoutines.memcpy(ADest, ASource, ACount)
   else
-    mt_memory.Copy(ADest, ASource, ACount, AThreadsUse);
+    TWorkerUtilityData.mt_memory.Copy(ADest, ASource, ACount, AThreadsUse);
 end;
 
 //==============================================================================
@@ -830,9 +835,9 @@ begin
   LGeneralThreads := poolfactory.CreatePool(LGeneralThreadCount);
   LExecThreads := poolfactory.CreatePool(NUMEXECTHREADS);
   LTaskThreads := poolfactory.CreatePool(NUMTASKTHREADS);
-  mt_memory := TThreadingFactory.CreateMemoryRunner(LGeneralThreads, threadmemory);
-  mt_jobs := TThreadingFactory.CreateJobRunner(LExecThreads, threadmessages, LCpuCount);
-  mt_tasks := TThreadingFactory.CreateTaskScheduler(LTaskThreads);
+  TWorkerUtilityData.mt_memory := TThreadingFactory.CreateMemoryRunner(LGeneralThreads, threadmemory);
+  TWorkerUtilityData.mt_jobs := TThreadingFactory.CreateJobRunner(LExecThreads, threadmessages, LCpuCount);
+  TWorkerUtilityData.mt_tasks := TThreadingFactory.CreateTaskScheduler(LTaskThreads);
 end;
 
 //==============================================================================
@@ -844,9 +849,9 @@ end;
 //==============================================================================
 class procedure TWorkerRoutines.MT_ShutDown;
 begin
-  FreeAndNil(mt_memory);
-  FreeAndNil(mt_jobs);
-  FreeAndNil(mt_tasks);
+  FreeAndNil(TWorkerUtilityData.mt_memory);
+  FreeAndNil(TWorkerUtilityData.mt_jobs);
+  FreeAndNil(TWorkerUtilityData.mt_tasks);
 end;
 
 class procedure TWorkerRoutines.MT_Execute(
@@ -1134,13 +1139,13 @@ end;
 //==============================================================================
 class function TWorkerRoutines.MT_ScheduleTask(const AProc: PProcedure): integer;
 begin
-  if not Assigned(mt_tasks) then
+  if not Assigned(TWorkerUtilityData.mt_tasks) then
   begin
     AProc;
     Result := -1;
   end
   else
-    Result := mt_tasks.Schedule(AProc);
+    Result := TWorkerUtilityData.mt_tasks.Schedule(AProc);
 end;
 
 //==============================================================================
@@ -1150,8 +1155,8 @@ end;
 //==============================================================================
 class procedure TWorkerRoutines.MT_ExecutePendingTask(const AId: integer);
 begin
-  if Assigned(mt_tasks) then
-    mt_tasks.ExecutePending(AId);
+  if Assigned(TWorkerUtilityData.mt_tasks) then
+    TWorkerUtilityData.mt_tasks.ExecutePending(AId);
 end;
 
 //==============================================================================
@@ -1161,8 +1166,8 @@ end;
 //==============================================================================
 class procedure TWorkerRoutines.MT_WaitTask(const AId: integer);
 begin
-  if Assigned(mt_tasks) then
-    mt_tasks.Wait(AId);
+  if Assigned(TWorkerUtilityData.mt_tasks) then
+    TWorkerUtilityData.mt_tasks.Wait(AId);
 end;
 
 //==============================================================================
@@ -1172,8 +1177,8 @@ end;
 //==============================================================================
 class procedure TWorkerRoutines.MT_WaitTasks;
 begin
-  if Assigned(mt_tasks) then
-    mt_tasks.WaitAll;
+  if Assigned(TWorkerUtilityData.mt_tasks) then
+    TWorkerUtilityData.mt_tasks.WaitAll;
 end;
 
 end.

@@ -252,18 +252,22 @@ begin
   result := video_displaymodes;
 end;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TVideoOutputData = class sealed
+  public
+    class var
+      graphics_started: boolean;
+      screen: PLongWordArray;
+      oscreen: pointer;
+      allocscreensize: integer;
+      curpal64: array[0..$FFFF] of Int64;
+  end;
+
 var
-  graphics_started: boolean = false;
   // the sequences of the full screen modes (DelphiDoom.Video.ModeChanger): made at the first use, they need the
   // display modes and the resolution given by the composition root
   video_modechanger: IVideoModeChanger = nil;
-
-var
-  screen: PLongWordArray;
-  oscreen: pointer;
-
-var
-  allocscreensize: integer;
 
 //==============================================================================
 //
@@ -296,14 +300,11 @@ begin
   // the screen goes back to the resolution of the desktop
   if Assigned(video_modechanger) then
     video_modechanger.Release;
-  graphics_started := false;
+  TVideoOutputData.graphics_started := false;
   if Assigned(video_displaymodes) then
     video_displaymodes.Clear;
-  memfree(oscreen, allocscreensize);
+  memfree(TVideoOutputData.oscreen, TVideoOutputData.allocscreensize);
 end;
-
-var
-  curpal64: array[0..$FFFF] of Int64;
 
 //==============================================================================
 // I_SetPalette64
@@ -320,12 +321,12 @@ begin
   for LI := 0 to 255 do
   begin
     LIdx.byte1 := LI;
-    LPitem.longword1 := curpal[LI];
+    LPitem.longword1 := TVideoRoutines.curpal[LI];
     for LJ := 0 to 255 do
     begin
       LIdx.byte2 := LJ;
-      LPitem.longword2 := curpal[LJ];
-      curpal64[PWord(@LIdx)^] := PInt64(@LPitem)^;
+      LPitem.longword2 := TVideoRoutines.curpal[LJ];
+      TVideoOutputData.curpal64[PWord(@LIdx)^] := PInt64(@LPitem)^;
     end;
   end;
 end;
@@ -344,10 +345,10 @@ begin
   LSrc := @(screens[SCN_FG][0]);
   LSrcstop := @(screens[SCN_FG][SCREENWIDTH * SCREENHEIGHT - 1]);
 
-  LDest := @screen[0];
+  LDest := @TVideoOutputData.screen[0];
   while NativeInt(LSrc) < NativeInt(LSrcstop) do
   begin
-    LDest^ := curpal64[LSrc^];
+    LDest^ := TVideoOutputData.curpal64[LSrc^];
     inc(LDest);
     inc(LSrc);
   end;
@@ -367,10 +368,10 @@ begin
   LSrc := @(screens[SCN_FG][Pfinishupdate8param_t(AP).start]);
   LSrcstop := @(screens[SCN_FG][Pfinishupdate8param_t(AP).finish]);
 
-  LDest := @screen[Pfinishupdate8param_t(AP).start];
+  LDest := @TVideoOutputData.screen[Pfinishupdate8param_t(AP).start];
   while NativeInt(LSrc) < NativeInt(LSrcstop) do
   begin
-    LDest^ := curpal64[LSrc^];
+    LDest^ := TVideoOutputData.curpal64[LSrc^];
     inc(LDest);
     inc(LSrc);
   end;
@@ -389,7 +390,7 @@ var
   LSlice: TVideoBlitSlice;
   LI: integer;
 begin
-  if (hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(screen32) then
+  if (TGameWindowRoutines.hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(TVideoDataRoutines.screen32) then
     exit;
 
   // In 32 bit mode the renderer draws directly in the frame: nothing to do.
@@ -468,7 +469,7 @@ begin
   if fullscreen = FULLSCREEN_OFF then
     TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
 
-  video_presenter.Present(screen32, SCREENWIDTH, SCREENHEIGHT, LDestrect, r_blitmultiplier);
+  video_presenter.Present(TVideoDataRoutines.screen32, SCREENWIDTH, SCREENHEIGHT, LDestrect, r_blitmultiplier);
 end;
 
 //==============================================================================
@@ -480,7 +481,7 @@ end;
 //==============================================================================
 class procedure TVideoOutputRoutines.I_SetPalette(const APalette: PByteArray);
 begin
-  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
+  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[usegamma]), System.PCardinal(@TVideoRoutines.curpal[0]));
   if TRendererHires.videomode = vm8bit then
     I_SetPalette64;
 end;
@@ -492,7 +493,7 @@ end;
 //==============================================================================
 class procedure TVideoOutputRoutines.IV_SetPalette(const APalette: PByteArray);
 begin
-  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
+  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[usegamma]), System.PCardinal(@TVideoRoutines.curpal[0]));
   if TRendererHires.videomode = vm8bit then
     I_SetPalette64;
   V_SetPalette(APalette);
@@ -508,14 +509,14 @@ end;
 //==============================================================================
 class procedure TVideoOutputRoutines.I_InitGraphics;
 begin
-  if graphics_started then
+  if TVideoOutputData.graphics_started then
     exit;
 
   if not Assigned(video_presenter) or not Assigned(video_resolution) then
     I_Error('I_ConfigureVideoOutput() was not called: the video output is missing');
 
-  ShowWindow(hMainWnd, SW_SHOW);
-  UpdateWindow(hMainWnd);
+  ShowWindow(TGameWindowRoutines.hMainWnd, SW_SHOW);
+  UpdateWindow(TGameWindowRoutines.hMainWnd);
 
   printf('I_InitGraphics: Initializing the GDI display.'#13#10);
 
@@ -525,11 +526,11 @@ begin
   TVideoOutputRoutines.I_ModeChanger.Initialize(fullscreen);
 
   // The frame is always 32 bits: GDI converts it to the depth of the desktop
-  allocscreensize := TVideoScreenLayout.FrameBufferSize(SCREENWIDTH, SCREENHEIGHT);
-  screen := TDelphiRoutines.mallocA(allocscreensize, $10000, oscreen); // JVAL: Memory padding may increase performance until 4%
-  screen32 := screen;
+  TVideoOutputData.allocscreensize := TVideoScreenLayout.FrameBufferSize(SCREENWIDTH, SCREENHEIGHT);
+  TVideoOutputData.screen := TDelphiRoutines.mallocA(TVideoOutputData.allocscreensize, $10000, TVideoOutputData.oscreen); // JVAL: Memory padding may increase performance until 4%
+  TVideoDataRoutines.screen32 := TVideoOutputData.screen;
 
-  graphics_started := true;
+  TVideoOutputData.graphics_started := true;
 end;
 
 //==============================================================================
@@ -559,13 +560,13 @@ begin
     LDestl := ADest;
     for LI := 0 to SCREENWIDTH * SCREENHEIGHT - 1 do
     begin
-      LDestl^ := curpal[LSrc^];
+      LDestl^ := TVideoRoutines.curpal[LSrc^];
       inc(LDestl);
       inc(LSrc);
     end;
   end
   else
-    MT_memcpy(ADest, screen32, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+    MT_memcpy(ADest, TVideoDataRoutines.screen32, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 end;
 
 end.

@@ -167,7 +167,7 @@ begin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
   end;
-  glTexImage2D(GL_TEXTURE_2D, 0, 4, GLDRAWTEXWIDTH, GLDRAWTEXHEIGHT, 0, GL_BGRA, GL_UNSIGNED_BYTE, screen32);
+  glTexImage2D(GL_TEXTURE_2D, 0, 4, GLDRAWTEXWIDTH, GLDRAWTEXHEIGHT, 0, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
 end;
 
 procedure TEngineGlFrameEnder.DeleteOverlayTexture;
@@ -235,7 +235,7 @@ begin
   glBindTexture(GL_TEXTURE_2D, FOverlayTexture);
   ApplyHudFilter;
 
-  glTexImage2D(GL_TEXTURE_2D, 0, 4, GLDRAWTEXWIDTH, GLDRAWTEXHEIGHT, 0, GL_BGRA, GL_UNSIGNED_BYTE, screen32);
+  glTexImage2D(GL_TEXTURE_2D, 0, 4, GLDRAWTEXWIDTH, GLDRAWTEXHEIGHT, 0, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
 
   glColor4f(1.0, 1.0, 1.0, 1.0);
   glEnable(GL_ALPHA_TEST);
@@ -322,7 +322,7 @@ begin
   glBindTexture(GL_TEXTURE_2D, FOverlayTexture);
   ApplyHudFilter;
 
-  if firstinterpolation then
+  if TNetLoopState.firstinterpolation then
   begin
 {$IFDEF DOOM}
     Dec(FOverlayUpdateTic);
@@ -333,7 +333,7 @@ begin
         if FFullHudTics > 0 then
         begin
           Dec(FFullHudTics);
-          glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, GLDRAWWIDTH, GLDRAWHEIGHT, GL_BGRA, GL_UNSIGNED_BYTE, screen32);
+          glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, GLDRAWWIDTH, GLDRAWHEIGHT, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
         end
         else
         begin
@@ -350,9 +350,9 @@ begin
           if FLastY1 = MAXINT then
             FLastY1 := GLDRAWTEXHEIGHT;
           if FLastY1 > y1 then
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, GLDRAWWIDTH, FLastY1, GL_BGRA, GL_UNSIGNED_BYTE, screen32)
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, GLDRAWWIDTH, FLastY1, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32)
           else
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, GLDRAWWIDTH, y1, GL_BGRA, GL_UNSIGNED_BYTE, screen32);
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, GLDRAWWIDTH, y1, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
           FLastY1 := y1;
           if (screenblocks < 12) or (FOverlayUpdateTic = 0) then
             y2 := FSubY2
@@ -360,13 +360,13 @@ begin
             y2 := GLDRAWHEIGHT;
           if TGameSession.DemoPlayback then
             y2 := y2 - V_PreserveY(10);
-          glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y2, GLDRAWWIDTH, GLDRAWHEIGHT - y2, GL_BGRA, GL_UNSIGNED_BYTE, @screen32[y2 * GLDRAWWIDTH]);
+          glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y2, GLDRAWWIDTH, GLDRAWHEIGHT - y2, GL_BGRA, GL_UNSIGNED_BYTE, @TVideoDataRoutines.screen32[y2 * GLDRAWWIDTH]);
         end;
       end
       else
       begin
         FFullHudTics := TICRATE;
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, GLDRAWWIDTH, GLDRAWHEIGHT, GL_BGRA, GL_UNSIGNED_BYTE, screen32);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, GLDRAWWIDTH, GLDRAWHEIGHT, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
       end;
       if FOverlayUpdateTic = 0 then
         FOverlayUpdateTic := 30;
@@ -375,10 +375,10 @@ begin
     begin
       FOverlayCreated := True;
       FSubY2 := V_PreserveY(ST_Y);
-      glTexImage2D(GL_TEXTURE_2D, 0, 4, GLDRAWTEXWIDTH, GLDRAWTEXHEIGHT, 0, GL_BGRA, GL_UNSIGNED_BYTE, screen32);
+      glTexImage2D(GL_TEXTURE_2D, 0, 4, GLDRAWTEXWIDTH, GLDRAWTEXHEIGHT, 0, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
     end;
 {$ELSE}
-    glTexImage2D(GL_TEXTURE_2D, 0, 4, GLDRAWTEXWIDTH, GLDRAWTEXHEIGHT, 0, GL_BGRA, GL_UNSIGNED_BYTE, screen32);
+    glTexImage2D(GL_TEXTURE_2D, 0, 4, GLDRAWTEXWIDTH, GLDRAWTEXHEIGHT, 0, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
 {$ENDIF}
   end;
 

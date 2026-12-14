@@ -110,9 +110,6 @@ type
   end;
   Pradixplayer_t = ^radixplayer_t;
 
-var
-  radixplayers: array[0..MAXPLAYERS - 1] of radixplayer_t;
-
 //==============================================================================
 //
 // RX_PlayerState
@@ -128,6 +125,9 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic records of the unit
   TRadixPlayerStateRoutines = class sealed
+  public
+    class var
+      radixplayers: array[0..MAXPLAYERS - 1] of radixplayer_t;
   public
     /// <summary>The Radix part of a player of the engine</summary>
     class function RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t; static;
@@ -154,7 +154,7 @@ end;
 //==============================================================================
 class function TRadixPlayerStateRoutines.RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t;
 begin
-  result := @radixplayers[TDelphiRoutines.pDiff(AP, @TGameSession.Players[0], SizeOf(player_t))];
+  result := @TRadixPlayerStateRoutines.radixplayers[TDelphiRoutines.pDiff(AP, @TGameSession.Players[0], SizeOf(player_t))];
 end;
 
 //==============================================================================

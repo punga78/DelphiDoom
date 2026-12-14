@@ -805,9 +805,14 @@ begin
   result := AMobjType^ >= 0;
 end;
 
-var
-  save_actions: array[0..Ord(DO_NUMSTATES) - 1] of actionf_t;
-  actions_saved: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TInfoCommonData = class sealed
+  public
+    class var
+      save_actions: array[0..Ord(DO_NUMSTATES) - 1] of actionf_t;
+      actions_saved: boolean;
+  end;
 
 //==============================================================================
 //
@@ -819,8 +824,8 @@ var
   LIndex: integer;
 begin
   for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
-    save_actions[LIndex] := states[LIndex].action;
-  actions_saved := true;
+    TInfoCommonData.save_actions[LIndex] := states[LIndex].action;
+  TInfoCommonData.actions_saved := true;
 end;
 
 //==============================================================================
@@ -832,12 +837,12 @@ class function TInfoCommonRoutines.Info_RestoreActions: boolean;
 var
   LIndex: integer;
 begin
-  result := actions_saved;
+  result := TInfoCommonData.actions_saved;
   if not result then
     exit;
 
   for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
-    states[LIndex].action := save_actions[LIndex];
+    states[LIndex].action := TInfoCommonData.save_actions[LIndex];
 end;
 
 //==============================================================================

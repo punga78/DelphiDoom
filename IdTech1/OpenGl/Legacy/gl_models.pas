@@ -147,12 +147,6 @@ type
   modelstate_tArray = array[0..$FFF] of modelstate_t;
   Pmodelstate_tArray = ^modelstate_tArray;
 
-var
-  modelmanager: modelmanager_t;
-  modeltexturemanager: modeltexturemanager_t;
-  modelstates: Pmodelstate_tArray;
-  nummodelstates: integer;
-
 const
   MODELINTERPOLATERANGE = 512 * FRACUNIT;
 
@@ -162,6 +156,12 @@ type
   ///   no virtual call and no interface
   /// </summary>
   TGlModelRoutines = class sealed
+  public
+    class var
+      modelmanager: modelmanager_t;
+      modeltexturemanager: modeltexturemanager_t;
+      modelstates: Pmodelstate_tArray;
+      nummodelstates: integer;
   strict private
     class procedure SC_ParseModelDefinition(const AIn_text: string); static;
     class procedure SC_ParseModelDefinitions; static;
@@ -230,9 +230,9 @@ var
   LModelinf: Pmodelmanageritem_t;
 begin
   LI := 0;
-  while LI < modelmanager.size do
+  while LI < TGlModelRoutines.modelmanager.size do
   begin
-    if modelmanager.items[LI].name = AItem.name then
+    if TGlModelRoutines.modelmanager.items[LI].name = AItem.name then
     begin
       result := LI;
       exit;
@@ -240,9 +240,9 @@ begin
     inc(LI);
   end;
 
-  realloc(pointer(modelmanager.items), modelmanager.size * SizeOf(modelmanageritem_t), (1 + modelmanager.size) * SizeOf(modelmanageritem_t));
-  result := modelmanager.size;
-  LModelinf := @modelmanager.items[result];
+  realloc(pointer(TGlModelRoutines.modelmanager.items), TGlModelRoutines.modelmanager.size * SizeOf(modelmanageritem_t), (1 + TGlModelRoutines.modelmanager.size) * SizeOf(modelmanageritem_t));
+  result := TGlModelRoutines.modelmanager.size;
+  LModelinf := @TGlModelRoutines.modelmanager.items[result];
   LModelinf.name := AItem.name;
   LModelinf.proc := AItem.proc;
   LModelinf.xoffset := AItem.xoffset;
@@ -263,7 +263,7 @@ begin
     LModelinf.xscale, LModelinf.yscale, LModelinf.zscale,
     LModelinf.framemerge);
 
-  inc(modelmanager.size);
+  inc(TGlModelRoutines.modelmanager.size);
 end;
 
 //==============================================================================
@@ -276,12 +276,12 @@ begin
   if AItem.state < 0 then
     exit;
 
-  realloc(pointer(modelstates), nummodelstates * SizeOf(modelstate_t), (1 + nummodelstates) * SizeOf(modelstate_t));
-  modelstates[nummodelstates] := AItem;
+  realloc(pointer(TGlModelRoutines.modelstates), TGlModelRoutines.nummodelstates * SizeOf(modelstate_t), (1 + TGlModelRoutines.nummodelstates) * SizeOf(modelstate_t));
+  TGlModelRoutines.modelstates[TGlModelRoutines.nummodelstates] := AItem;
   if not Assigned(states[AItem.state].models) then
     states[AItem.state].models := TDNumberList.Create;
-  states[AItem.state].models.Add(nummodelstates);
-  inc(nummodelstates);
+  states[AItem.state].models.Add(TGlModelRoutines.nummodelstates);
+  inc(TGlModelRoutines.nummodelstates);
 end;
 
 //==============================================================================
@@ -294,23 +294,23 @@ var
   LI: integer;
 begin
   LI := 0;
-  while LI < modeltexturemanager.size do
+  while LI < TGlModelRoutines.modeltexturemanager.size do
   begin
-    if string(modeltexturemanager.items[LI].name) = ATexturename then
+    if string(TGlModelRoutines.modeltexturemanager.items[LI].name) = ATexturename then
     begin
       result := LI;
       exit;
     end;
     inc(LI);
   end;
-  realloc(pointer(modeltexturemanager.items), modeltexturemanager.size * SizeOf(texturemanagetitem_t), (1 + modeltexturemanager.size) * SizeOf(texturemanagetitem_t));
-  result := modeltexturemanager.size;
-  modeltexturemanager.items[result].name := ShortString(ATexturename);
+  realloc(pointer(TGlModelRoutines.modeltexturemanager.items), TGlModelRoutines.modeltexturemanager.size * SizeOf(texturemanagetitem_t), (1 + TGlModelRoutines.modeltexturemanager.size) * SizeOf(texturemanagetitem_t));
+  result := TGlModelRoutines.modeltexturemanager.size;
+  TGlModelRoutines.modeltexturemanager.items[result].name := ShortString(ATexturename);
   if gl_precachemodeltextures then
-    modeltexturemanager.items[result].tex := TGlTextureRoutines.gld_LoadExternalTexture(ATexturename, true, GL_REPEAT)
+    TGlModelRoutines.modeltexturemanager.items[result].tex := TGlTextureRoutines.gld_LoadExternalTexture(ATexturename, true, GL_REPEAT)
   else
-    modeltexturemanager.items[result].tex := 0;
-  inc(modeltexturemanager.size);
+    TGlModelRoutines.modeltexturemanager.items[result].tex := 0;
+  inc(TGlModelRoutines.modeltexturemanager.size);
 end;
 
 //==============================================================================
@@ -401,12 +401,12 @@ end;
 //==============================================================================
 class procedure TGlModelRoutines.gld_InitModels;
 begin
-  modelmanager.size := 0;
-  modelmanager.items := nil;
-  modeltexturemanager.size := 0;
-  modeltexturemanager.items := nil;
-  nummodelstates := 0;
-  modelstates := nil;
+  TGlModelRoutines.modelmanager.size := 0;
+  TGlModelRoutines.modelmanager.items := nil;
+  TGlModelRoutines.modeltexturemanager.size := 0;
+  TGlModelRoutines.modeltexturemanager.items := nil;
+  TGlModelRoutines.nummodelstates := 0;
+  TGlModelRoutines.modelstates := nil;
   printf('SC_ParseModelDefinitions: Parsing MODELDEF lumps.'#13#10);
   TGlModelRoutines.SC_ParseModelDefinitions;
   C_AddCmd('modelmapping', @TGlModelRoutines.Cmd_ModelMapping);
@@ -424,12 +424,12 @@ begin
   if gl_precachemodeltextures then
     exit;
 
-  for LI := 0 to modeltexturemanager.size - 1 do
+  for LI := 0 to TGlModelRoutines.modeltexturemanager.size - 1 do
   begin
-    if modeltexturemanager.items[LI].tex <> 0 then
+    if TGlModelRoutines.modeltexturemanager.items[LI].tex <> 0 then
     begin
-      glDeleteTextures(1, @modeltexturemanager.items[LI].tex);
-      modeltexturemanager.items[LI].tex := 0;
+      glDeleteTextures(1, @TGlModelRoutines.modeltexturemanager.items[LI].tex);
+      TGlModelRoutines.modeltexturemanager.items[LI].tex := 0;
     end;
   end;
 end;
@@ -443,34 +443,34 @@ class procedure TGlModelRoutines.gld_ModelsDone;
 var
   LI: integer;
 begin
-  for LI := 0 to modelmanager.size - 1 do
+  for LI := 0 to TGlModelRoutines.modelmanager.size - 1 do
   begin
-    if Assigned(modelmanager.items[LI].model) then
+    if Assigned(TGlModelRoutines.modelmanager.items[LI].model) then
     begin
-      modelmanager.items[LI].model.Free;
-      modelmanager.items[LI].model := nil;
+      TGlModelRoutines.modelmanager.items[LI].model.Free;
+      TGlModelRoutines.modelmanager.items[LI].model := nil;
     end;
-    modelmanager.items[LI].framemerge.Free;
+    TGlModelRoutines.modelmanager.items[LI].framemerge.Free;
   end;
 
-  memfree(pointer(modelmanager.items), modelmanager.size * SizeOf(modelmanageritem_t));
-  modelmanager.size := 0;
+  memfree(pointer(TGlModelRoutines.modelmanager.items), TGlModelRoutines.modelmanager.size * SizeOf(modelmanageritem_t));
+  TGlModelRoutines.modelmanager.size := 0;
 
-  for LI := 0 to modeltexturemanager.size - 1 do
+  for LI := 0 to TGlModelRoutines.modeltexturemanager.size - 1 do
   begin
-    if modeltexturemanager.items[LI].tex <> 0 then
+    if TGlModelRoutines.modeltexturemanager.items[LI].tex <> 0 then
     begin
-      glDeleteTextures(1, @modeltexturemanager.items[LI].tex);
-      modeltexturemanager.items[LI].tex := 0;
+      glDeleteTextures(1, @TGlModelRoutines.modeltexturemanager.items[LI].tex);
+      TGlModelRoutines.modeltexturemanager.items[LI].tex := 0;
     end;
   end;
-  memfree(pointer(modeltexturemanager.items), modeltexturemanager.size * SizeOf(texturemanagetitem_t));
-  modeltexturemanager.size := 0;
+  memfree(pointer(TGlModelRoutines.modeltexturemanager.items), TGlModelRoutines.modeltexturemanager.size * SizeOf(texturemanagetitem_t));
+  TGlModelRoutines.modeltexturemanager.size := 0;
 
-  if nummodelstates > 0 then
+  if TGlModelRoutines.nummodelstates > 0 then
   begin
-    memfree(pointer(modelstates), nummodelstates * SizeOf(modelstate_t));
-    nummodelstates := 0;
+    memfree(pointer(TGlModelRoutines.modelstates), TGlModelRoutines.nummodelstates * SizeOf(modelstate_t));
+    TGlModelRoutines.nummodelstates := 0;
   end;
 end;
 

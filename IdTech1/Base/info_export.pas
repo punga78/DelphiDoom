@@ -212,8 +212,13 @@ begin
   Info_SavePascal(AFileName, TInfoExportRoutines.Info_GetMobjinfoPascalConst(0, Ord(DO_NUMMOBJTYPES) - 1));
 end;
 
-var
-  export_commands_registered: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TInfoExportData = class sealed
+  public
+    class var
+      export_commands_registered: boolean;
+  end;
 
 //==============================================================================
 //
@@ -222,7 +227,7 @@ var
 //==============================================================================
 class procedure TInfoExportRoutines.Info_InitExportCommands;
 begin
-  if export_commands_registered then
+  if TInfoExportData.export_commands_registered then
     exit;
   C_AddCmd('ExportInfoPascal, InfoExportPascal', @CmdExportInfoPascal);
   C_AddCmd('SaveInfoPascal, InfoSavePascal', @CmdExportInfoPascal);
@@ -231,7 +236,7 @@ begin
   C_AddCmd('ExportInfoPascalConst, InfoExportPascalConst, SaveInfoPascalConst, InfoSavePascalConst', @CmdExportInfoPascalConst);
   C_AddCmd('ExportInfoPascalConstBI, InfoExportPascalConstBI, SaveInfoPascalConstBI, InfoSavePascalConstBI', @CmdExportInfoPascalConstBI);
 
-  export_commands_registered := true;
+  TInfoExportData.export_commands_registered := true;
 end;
 
 end.

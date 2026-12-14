@@ -185,8 +185,8 @@ begin
     LOpeningTop := 0;
     if not LSolid then
     begin
-      LFront := sides[LLine.sidenum[0]].sector;
-      LBack := sides[LLine.sidenum[1]].sector;
+      LFront := TSetupBaseRoutines.sides[LLine.sidenum[0]].sector;
+      LBack := TSetupBaseRoutines.sides[LLine.sidenum[1]].sector;
       LOpeningTop := LFront.ceilingheight;
       if LBack.ceilingheight < LOpeningTop then
         LOpeningTop := LBack.ceilingheight;
@@ -194,7 +194,7 @@ begin
       if LBack.floorheight > LOpeningBottom then
         LOpeningBottom := LBack.floorheight;
     end;
-    LBounced := TRadixBounceRules.BouncesOnLine(LSolid, TRadixWallsRoutines.RX_ShootableLine(TDelphiRoutines.pDiff(LLine, @lines[0], SizeOf(line_t))),
+    LBounced := TRadixBounceRules.BouncesOnLine(LSolid, TRadixWallsRoutines.RX_ShootableLine(TDelphiRoutines.pDiff(LLine, @TSetupBaseRoutines.lines[0], SizeOf(line_t))),
       mo.z, LOpeningBottom, LOpeningTop);
     if LBounced then
       TBouncingRoutines.P_WallBounceMobj(mo, LLine);

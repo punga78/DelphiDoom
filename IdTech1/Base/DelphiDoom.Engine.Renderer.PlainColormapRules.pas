@@ -56,7 +56,7 @@ procedure TRendererPlainColormapRules.StoreBaseColormaps(const ABytes: Pointer; 
 begin
   TRendererData.colormaps := Z_Malloc(ALength, PU_STATIC, nil);
   TDelphiRoutines.memcpy(TRendererData.colormaps, ABytes, ALength);
-  v_translation := TRendererData.colormaps;
+  TVideoRoutines.v_translation := TRendererData.colormaps;
 end;
 
 function TRendererPlainColormapRules.BaseColormaps: PByteArray;

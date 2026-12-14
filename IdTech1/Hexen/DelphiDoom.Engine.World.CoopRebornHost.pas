@@ -102,19 +102,19 @@ var
   LThing: Pmapthing_t;
 begin
   // G_CheckSpot of g_game
-  LThing := @playerstarts[FRebornPosition^, AIndex];
+  LThing := @TSetupBaseRoutines.playerstarts[FRebornPosition^, AIndex];
   Result := TSpawnSpot.Check(TPlayerRespawnHost.Create(FConsolePlayer), APlayer,
     LThing.x * FRACUNIT, LThing.y * FRACUNIT, LThing.angle);
 end;
 
 procedure TCoopRebornHost.Spawn(const AIndex: Integer);
 begin
-  TMobjBaseRoutines.P_SpawnPlayer(@playerstarts[FRebornPosition^, AIndex], @uplayerstarts[FRebornPosition^, AIndex]);
+  TMobjBaseRoutines.P_SpawnPlayer(@TSetupBaseRoutines.playerstarts[FRebornPosition^, AIndex], @TSetupBaseRoutines.uplayerstarts[FRebornPosition^, AIndex]);
 end;
 
 procedure TCoopRebornHost.SetSpotType(const AIndex, AType: Integer);
 begin
-  playerstarts[FRebornPosition^, AIndex]._type := AType;
+  TSetupBaseRoutines.playerstarts[FRebornPosition^, AIndex]._type := AType;
 end;
 
 function TCoopRebornHost.Keys(const APlayer: Integer): Integer;

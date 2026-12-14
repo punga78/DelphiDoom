@@ -64,15 +64,15 @@ begin
     APixels := screens[SCN_FG];
     ABytesPerPixel := 1;
     LHasher.Reset;
-    for LIndex := 0 to High(curpal) do
-      LHasher.AddInteger(Integer(curpal[LIndex]));
+    for LIndex := 0 to High(TVideoRoutines.curpal) do
+      LHasher.AddInteger(Integer(TVideoRoutines.curpal[LIndex]));
     APaletteHash := LHasher.Value;
   end
   else
   begin
-    if not Assigned(screen32) then
+    if not Assigned(TVideoDataRoutines.screen32) then
       Exit;
-    APixels := screen32;
+    APixels := TVideoDataRoutines.screen32;
     ABytesPerPixel := 4;
   end;
   ALayout.Width := SCREENWIDTH;

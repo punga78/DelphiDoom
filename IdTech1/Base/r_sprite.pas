@@ -2538,10 +2538,10 @@ begin
 
 {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
 {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
 
   destl := @((TRendererDraw.ylookupl[p.dc_yl]^)[TRendererDraw.columnofs[p.dc_x]]);
   pitch := p.num_batch_columns * SizeOf(LongWord);

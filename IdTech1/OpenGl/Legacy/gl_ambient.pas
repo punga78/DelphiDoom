@@ -62,10 +62,15 @@ uses
 const
   AMBIENTPRECISION = 8;
 
-var
-  xstep, ystep: float;
-  ambient_tex: PTexture;
-  tex: GLUint;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TGlAmbientData = class sealed
+  public
+    class var
+      xstep, ystep: float;
+      ambient_tex: PTexture;
+      tex: GLUint;
+  end;
 
 //==============================================================================
 //
@@ -74,12 +79,12 @@ var
 //==============================================================================
 class procedure TGlAmbientRoutines.gld_InitAmbient;
 begin
-  xstep := SCREENWIDTH / (AMBIENTPRECISION - 1);
-  ystep := SCREENHEIGHT / (AMBIENTPRECISION - 1);
-  ambient_tex := new(PTexture, Create);
-  ambient_tex.ScaleTo(AMBIENTPRECISION, AMBIENTPRECISION);
-  ambient_tex.ConvertTo32bit;
-  tex := TGlTextureRoutines.gld_LoadExternalTexture(ambient_tex, True, GL_CLAMP);
+  TGlAmbientData.xstep := SCREENWIDTH / (AMBIENTPRECISION - 1);
+  TGlAmbientData.ystep := SCREENHEIGHT / (AMBIENTPRECISION - 1);
+  TGlAmbientData.ambient_tex := new(PTexture, Create);
+  TGlAmbientData.ambient_tex.ScaleTo(AMBIENTPRECISION, AMBIENTPRECISION);
+  TGlAmbientData.ambient_tex.ConvertTo32bit;
+  TGlAmbientData.tex := TGlTextureRoutines.gld_LoadExternalTexture(TGlAmbientData.ambient_tex, True, GL_CLAMP);
 end;
 
 //==============================================================================
@@ -89,9 +94,9 @@ end;
 //==============================================================================
 class procedure TGlAmbientRoutines.gld_AmbientDone;
 begin
-  glDeleteTextures(1, @tex);
-  if Assigned(ambient_tex) then
-    Dispose(ambient_tex, destroy);
+  glDeleteTextures(1, @TGlAmbientData.tex);
+  if Assigned(TGlAmbientData.ambient_tex) then
+    Dispose(TGlAmbientData.ambient_tex, destroy);
 end;
 
 end.

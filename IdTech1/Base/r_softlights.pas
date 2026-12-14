@@ -426,19 +426,19 @@ var
   yl: integer;
   yh: integer;
 begin
-  if internalblockmapformat then
+  if TSetupBaseRoutines.internalblockmapformat then
   begin
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) + MAXLIGHTRADIUS - int64(bmaporgy));
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) - MAXLIGHTRADIUS - int64(bmaporgy));
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) + MAXLIGHTRADIUS - int64(bmaporgx));
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) - MAXLIGHTRADIUS - int64(bmaporgx));
+    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) + MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgy));
+    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) - MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgy));
+    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) + MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgx));
+    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) - MAXLIGHTRADIUS - int64(TSetupBaseRoutines.bmaporgx));
   end
   else
   begin
-    yh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy + MAXLIGHTRADIUS - bmaporgy);
-    yl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy - MAXLIGHTRADIUS - bmaporgy);
-    xh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx + MAXLIGHTRADIUS - bmaporgx);
-    xl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx - MAXLIGHTRADIUS - bmaporgx);
+    yh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy + MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgy);
+    yl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy - MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgy);
+    xh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx + MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgx);
+    xl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx - MAXLIGHTRADIUS - TSetupBaseRoutines.bmaporgx);
   end;
 
   for y := yl to yh do

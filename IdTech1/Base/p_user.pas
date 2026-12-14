@@ -48,12 +48,6 @@ uses
   p_mobj_h,
   d_player;
 
-var
-  /// The player stands on the floor or on a thing: written by P_MovePlayer and
-  /// P_DeathThink, read by the P_CalcHeight routines (the state of the old
-  /// unit, moved as it was: there is no other copy)
-  onground: boolean;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
@@ -61,6 +55,12 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TPlayerThinkRoutines = class sealed
+  public
+    class var
+      /// The player stands on the floor or on a thing: written by P_MovePlayer and
+      /// P_DeathThink, read by the P_CalcHeight routines (the state of the old
+      /// unit, moved as it was: there is no other copy)
+      onground: boolean;
   strict private
     class procedure P_CalcHeight205(APlayer: Pplayer_t); static;
     class procedure P_JumpAndCrouch(APlayer: Pplayer_t; const ACmd_jump, ACmd_crouch: byte); static;
@@ -191,7 +191,7 @@ begin
     end;
   end;
 
-  if (APlayer.cheats and CF_NOMOMENTUM <> 0) or not onground then
+  if (APlayer.cheats and CF_NOMOMENTUM <> 0) or not TPlayerThinkRoutines.onground then
   begin
     APlayer.viewz := APlayer.mo.z + PVIEWHEIGHT - APlayer.crouchheight;  // JVAL: 20211101 - Crouch
 
@@ -274,7 +274,7 @@ begin
 
   APlayer.oldviewz := APlayer.viewz;  // JVAL: Slopes
 
-  if (APlayer.cheats and CF_NOMOMENTUM <> 0) or not onground then
+  if (APlayer.cheats and CF_NOMOMENTUM <> 0) or not TPlayerThinkRoutines.onground then
   begin
     APlayer.viewz := APlayer.mo.z + PVIEWHEIGHT;
 
@@ -373,7 +373,7 @@ begin
 
   LOldviewz := APlayer.viewz;
 
-  if (APlayer.cheats and CF_NOMOMENTUM <> 0) or not onground then
+  if (APlayer.cheats and CF_NOMOMENTUM <> 0) or not TPlayerThinkRoutines.onground then
   begin
     APlayer.viewz := APlayer.mo.z + PVIEWHEIGHT;
 
@@ -501,7 +501,7 @@ begin
     end;
 
   APlayer.deltaviewheight := 0;
-  onground := APlayer.mo.z <= APlayer.mo.floorz;
+  TPlayerThinkRoutines.onground := APlayer.mo.z <= APlayer.mo.floorz;
   P_SlopesCalcHeight(APlayer); // JVAL: Slopes
 
   if (Assigned(APlayer.attacker)) and (APlayer.attacker <> APlayer.mo) then
@@ -542,7 +542,7 @@ end;
 //==============================================================================
 class procedure TPlayerThinkRoutines.P_JumpAndCrouch(APlayer: Pplayer_t; const ACmd_jump, ACmd_crouch: byte);
 begin
-  if (onground or (APlayer.cheats and CF_LOWGRAVITY <> 0)) and (ACmd_jump > 1) then
+  if (TPlayerThinkRoutines.onground or (APlayer.cheats and CF_LOWGRAVITY <> 0)) and (ACmd_jump > 1) then
   begin
     // JVAL: 20211101 - Crouch
     if ACmd_crouch > 0 then
@@ -564,7 +564,7 @@ begin
     if APlayer.crouchheight < 0 then
       APlayer.crouchheight := 0;
   end;
-  if not onground and (ACmd_crouch <> 0) then
+  if not TPlayerThinkRoutines.onground and (ACmd_crouch <> 0) then
     if APlayer.mo.momz > -4 * FRACUNIT then
     begin
       APlayer.mo.momz := APlayer.mo.momz - FRACUNIT div 2;
@@ -594,7 +594,7 @@ begin
   //  if not onground.
   TUserGameRules.SetOnGround(APlayer);
 
-  if onground then
+  if TPlayerThinkRoutines.onground then
     APlayer.lastongroundtime := TTickState.LevelTime; // JVAL: 20211101 - Crouch
 
   // JVAL: 20220225 - NOJUMP sector flag (UDMF)

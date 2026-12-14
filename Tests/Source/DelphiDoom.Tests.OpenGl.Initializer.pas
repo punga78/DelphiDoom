@@ -122,21 +122,21 @@ begin
   gl_texture_filter_anisotropic := ext_list.IndexOf('GL_EXT_TEXTURE_FILTER_ANISOTROPIC') > -1;
   if gl_texture_filter_anisotropic then
     printf('enabled anisotropic texture filtering'#13#10);
-  if gl_use_paletted_texture <> 0 then
+  if TGlDefsState.gl_use_paletted_texture <> 0 then
   begin
-    gl_paletted_texture := ext_list.IndexOf('GL_EXT_PALETTED_TEXTURE') > -1;
-    gld_ColorTableEXT := lp3DFXFUNC(wglGetProcAddress('glColorTableEXT'));
-    if not Assigned(gld_ColorTableEXT) then
-      gl_paletted_texture := false
+    TGlDefsState.gl_paletted_texture := ext_list.IndexOf('GL_EXT_PALETTED_TEXTURE') > -1;
+    TGlDefsState.gld_ColorTableEXT := lp3DFXFUNC(wglGetProcAddress('glColorTableEXT'));
+    if not Assigned(TGlDefsState.gld_ColorTableEXT) then
+      TGlDefsState.gl_paletted_texture := false
     else
       printf('using GL_EXT_paletted_texture'#13#10);
   end;
-  if gl_use_shared_texture_palette <> 0 then
+  if TGlDefsState.gl_use_shared_texture_palette <> 0 then
   begin
-    gl_shared_texture_palette := ext_list.IndexOf('GL_EXT_SHARED_TEXTURE_PALETTE') > -1;
-    gld_ColorTableEXT := lp3DFXFUNC(wglGetProcAddress('glColorTableEXT'));
-    if not Assigned(gld_ColorTableEXT) then
-      gl_shared_texture_palette := false
+    TGlDefsState.gl_shared_texture_palette := ext_list.IndexOf('GL_EXT_SHARED_TEXTURE_PALETTE') > -1;
+    TGlDefsState.gld_ColorTableEXT := lp3DFXFUNC(wglGetProcAddress('glColorTableEXT'));
+    if not Assigned(TGlDefsState.gld_ColorTableEXT) then
+      TGlDefsState.gl_shared_texture_palette := false
     else
       printf('using GL_EXT_shared_texture_palette'#13#10);
   end;
@@ -273,15 +273,15 @@ begin
   glClearDepth(1.0);
 {$ENDIF}
 
-  glGetIntegerv(GL_MAX_TEXTURE_SIZE, @gld_max_texturesize);
-  printf('GL_MAX_TEXTURE_SIZE=%d'#13#10, [gld_max_texturesize]);
-  glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, @gld_max_texturesize3d);
-  printf('GL_MAX_3D_TEXTURE_SIZE=%d'#13#10, [gld_max_texturesize3d]);
+  glGetIntegerv(GL_MAX_TEXTURE_SIZE, @TGlTextureRoutines.gld_max_texturesize);
+  printf('GL_MAX_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize]);
+  glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, @TGlTextureRoutines.gld_max_texturesize3d);
+  printf('GL_MAX_3D_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize3d]);
 
   if canuselightmaps then
-    canuselightmaps := (gld_max_texturesize3d >= LIGHTMAPSIZEX) and
-                       (gld_max_texturesize3d >= LIGHTMAPSIZEY) and
-                       (gld_max_texturesize3d >= LIGHTMAPSIZEZ);
+    canuselightmaps := (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEX) and
+                       (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEY) and
+                       (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEZ);
 
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -375,7 +375,7 @@ begin
   FFakeGl.Restore;
   FreeAndNil(FFakeGl);
   TMainRoutines.devparm := False;
-  gld_ColorTableEXT := nil;
+  TGlDefsState.gld_ColorTableEXT := nil;
   w_wad.ShimGlGammaLump := -1;
 end;
 
@@ -404,20 +404,20 @@ begin
     TFakeGlLog.ExtensionProc := @TFakeGlLog.Clear
   else
     TFakeGlLog.ExtensionProc := nil;
-  gl_use_paletted_texture := ACase.UsePaletted;
-  gl_use_shared_texture_palette := ACase.UseSharedPalette;
+  TGlDefsState.gl_use_paletted_texture := ACase.UsePaletted;
+  TGlDefsState.gl_use_shared_texture_palette := ACase.UseSharedPalette;
   TMainRoutines.devparm := ACase.DeveloperMode;
   gl_tex_format_string := ACase.TextureFormat;
   gl_screensync := ACase.ScreenSync;
   gl_texture_filter_anisotropic := False;
-  gl_paletted_texture := False;
-  gl_shared_texture_palette := False;
-  gld_ColorTableEXT := nil;
+  TGlDefsState.gl_paletted_texture := False;
+  TGlDefsState.gl_shared_texture_palette := False;
+  TGlDefsState.gld_ColorTableEXT := nil;
   canuselightmaps := True;
   gl_uselightmaps := True;
   TRendererDynLights.lightdeflumppresent := False;
-  gld_max_texturesize := 0;
-  gld_max_texturesize3d := 0;
+  TGlTextureRoutines.gld_max_texturesize := 0;
+  TGlTextureRoutines.gld_max_texturesize3d := 0;
   gl_tex_format := GL_RGBA8;
   ShimTexFilter := FLT_LINEAR_MIPMAP_NEAREST;
   if ACase.GammaLump then
@@ -437,10 +437,10 @@ end;
 function TTestOpenGlInitializer.Summary: string;
 begin
   Result := Format('aniso=%s pal=%s shared=%s colortable=%s lightmaps=%s/%s max=%d/%d format=%d "%s" lightdef=%s',
-    [BoolToStr(gl_texture_filter_anisotropic, True), BoolToStr(gl_paletted_texture, True),
-     BoolToStr(gl_shared_texture_palette, True), BoolToStr(Assigned(gld_ColorTableEXT), True),
-     BoolToStr(canuselightmaps, True), BoolToStr(gl_uselightmaps, True), gld_max_texturesize,
-     gld_max_texturesize3d, gl_tex_format, gl_tex_format_string, BoolToStr(TRendererDynLights.lightdeflumppresent, True)]);
+    [BoolToStr(gl_texture_filter_anisotropic, True), BoolToStr(TGlDefsState.gl_paletted_texture, True),
+     BoolToStr(TGlDefsState.gl_shared_texture_palette, True), BoolToStr(Assigned(TGlDefsState.gld_ColorTableEXT), True),
+     BoolToStr(canuselightmaps, True), BoolToStr(gl_uselightmaps, True), TGlTextureRoutines.gld_max_texturesize,
+     TGlTextureRoutines.gld_max_texturesize3d, gl_tex_format, gl_tex_format_string, BoolToStr(TRendererDynLights.lightdeflumppresent, True)]);
 end;
 
 function TTestOpenGlInitializer.RunOld(const ACase: TInitializerCase): string;

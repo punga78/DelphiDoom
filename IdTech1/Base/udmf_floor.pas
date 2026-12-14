@@ -291,7 +291,7 @@ begin
 
   while _FindSectorFromTag >= 0 do
   begin
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
     if sec.specialdata <> nil then
@@ -509,7 +509,7 @@ begin
     secnum := -1;
     while _FindSectorFromTag >= 0 do
     begin
-      sec := @sectors[secnum];
+      sec := @TSetupBaseRoutines.sectors[secnum];
       sec.specialdata := nil;
     end;
     ceiling := TUdmfCeilingRoutines.EVH_DoCeiling(line, args, CLEV_RAISEBYVALUE);
@@ -520,7 +520,7 @@ begin
     secnum := -1;
     while _FindSectorFromTag >= 0 do
     begin
-      sec := @sectors[secnum];
+      sec := @TSetupBaseRoutines.sectors[secnum];
       sec.specialdata := nil;
     end;
     ceiling := TUdmfCeilingRoutines.EVH_DoCeiling(line, args, CLEV_LOWERBYVALUE);
@@ -545,21 +545,23 @@ type
     height: integer;
   end;
 
-var
-  StairQueue: array[0..STAIR_QUEUE_SIZE - 1] of stairqueueitem_t;
-
-var
-  QueueHead: integer;
-  QueueTail: integer;
-
-  StepDelta: integer;
-  Direction: integer;
-  Speed: integer;
-  Texture: integer;
-  StartDelay: integer;
-  StartDelayDelta: integer;
-  TextureChange: integer;
-  StartHeight: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TUdmfFloorData = class sealed
+  public
+    class var
+      StairQueue: array[0..STAIR_QUEUE_SIZE - 1] of stairqueueitem_t;
+      QueueHead: integer;
+      QueueTail: integer;
+      StepDelta: integer;
+      Direction: integer;
+      Speed: integer;
+      Texture: integer;
+      StartDelay: integer;
+      StartDelayDelta: integer;
+      TextureChange: integer;
+      StartHeight: integer;
+  end;
 
 //==============================================================================
 //
@@ -568,14 +570,14 @@ var
 //==============================================================================
 class procedure TUdmfFloorLocalRoutines.QueueStairSector(sec: Psector_t; _type: integer; height: integer);
 begin
-  if (QueueTail + 1) mod STAIR_QUEUE_SIZE = QueueHead then
+  if (TUdmfFloorData.QueueTail + 1) mod STAIR_QUEUE_SIZE = TUdmfFloorData.QueueHead then
     I_Error('BuildStairs(): Too many branches located.');
 
-  StairQueue[QueueTail].sector := sec;
-  StairQueue[QueueTail]._type := _type;
-  StairQueue[QueueTail].height := height;
+  TUdmfFloorData.StairQueue[TUdmfFloorData.QueueTail].sector := sec;
+  TUdmfFloorData.StairQueue[TUdmfFloorData.QueueTail]._type := _type;
+  TUdmfFloorData.StairQueue[TUdmfFloorData.QueueTail].height := height;
 
-  QueueTail := (QueueTail + 1) mod STAIR_QUEUE_SIZE;
+  TUdmfFloorData.QueueTail := (TUdmfFloorData.QueueTail + 1) mod STAIR_QUEUE_SIZE;
 end;
 
 //==============================================================================
@@ -585,16 +587,16 @@ end;
 //==============================================================================
 class function TUdmfFloorLocalRoutines.DequeueStairSector(_type: PInteger; height: PInteger): Psector_t;
 begin
-  if QueueHead = QueueTail then
+  if TUdmfFloorData.QueueHead = TUdmfFloorData.QueueTail then
   begin // queue is empty
     result := nil;
     exit;
   end;
 
-  _type^ := StairQueue[QueueHead]._type;
-  height^ := StairQueue[QueueHead].height;
-  result := StairQueue[QueueHead].sector;
-  QueueHead := (QueueHead + 1) mod STAIR_QUEUE_SIZE;
+  _type^ := TUdmfFloorData.StairQueue[TUdmfFloorData.QueueHead]._type;
+  height^ := TUdmfFloorData.StairQueue[TUdmfFloorData.QueueHead].height;
+  result := TUdmfFloorData.StairQueue[TUdmfFloorData.QueueHead].sector;
+  TUdmfFloorData.QueueHead := (TUdmfFloorData.QueueHead + 1) mod STAIR_QUEUE_SIZE;
 end;
 
 //==============================================================================
@@ -612,25 +614,25 @@ begin
   //
   // new floor thinker
   //
-  height := height + StepDelta;
+  height := height + TUdmfFloorData.StepDelta;
   floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
   TDelphiRoutines.memset(floor, 0, SizeOf(floormove_t));
   TTickRoutines.P_AddThinker(@floor.thinker);
   sec.specialdata := floor;
   floor.thinker._function.acp1 := @TUdmfFloorRoutines.TH_MoveFloor;
   floor._type := FLEV_RAISEBUILDSTEP;
-  floor.direction := Direction;
+  floor.direction := TUdmfFloorData.Direction;
   floor.sector := sec;
   floor.floordestheight := height;
   case stairsType of
     STAIRS_NORMAL:
       begin
-        floor.speed := Speed;
+        floor.speed := TUdmfFloorData.Speed;
         if delay <> 0 then
         begin
           floor.delayTotal := delay;
-          floor.stairsDelayHeight := sec.floorheight+StepDelta;
-          floor.stairsDelayHeightDelta := StepDelta;
+          floor.stairsDelayHeight := sec.floorheight+TUdmfFloorData.StepDelta;
+          floor.stairsDelayHeightDelta := TUdmfFloorData.StepDelta;
         end;
         floor.resetDelay := resetDelay;
         floor.resetDelayCount := resetDelay;
@@ -638,7 +640,7 @@ begin
       end;
     STAIRS_SYNC:
       begin
-        floor.speed := TEngineFixedRoutines.FixedMul(Speed, TEngineFixedRoutines.FixedDiv(height - StartHeight, StepDelta));
+        floor.speed := TEngineFixedRoutines.FixedMul(TUdmfFloorData.Speed, TEngineFixedRoutines.FixedDiv(height - TUdmfFloorData.StartHeight, TUdmfFloorData.StepDelta));
         floor.resetDelay := delay; //arg4
         floor.resetDelayCount := delay;
         floor.resetHeight := sec.floorheight;
@@ -661,14 +663,14 @@ begin
 
     tsec := sec.lines[i].frontsector;
     if (tsec.special = _type + STAIR_SECTOR_TYPE) and (tsec.specialdata = nil) and
-       (tsec.floorpic = Texture) and (tsec.validcount <> validcount) then
+       (tsec.floorpic = TUdmfFloorData.Texture) and (tsec.validcount <> validcount) then
     begin
       QueueStairSector(tsec, _type xor 1, height);
       tsec.validcount := validcount;
     end;
     tsec := sec.lines[i].backsector;
     if (tsec.special = _type + STAIR_SECTOR_TYPE) and (tsec.specialdata = nil) and
-       (tsec.floorpic = Texture) and (tsec.validcount <> validcount) then
+       (tsec.floorpic = TUdmfFloorData.Texture) and (tsec.validcount <> validcount) then
     begin
       QueueStairSector(tsec, _type xor 1, height);
       tsec.validcount := validcount;
@@ -712,19 +714,19 @@ var
 
 begin
   // Set global stairs variables
-  TextureChange := 0;
-  Direction := dir;
-  StepDelta := Direction * (args[2] * FRACUNIT);
-  Speed := args[1] * (FRACUNIT div 8);
+  TUdmfFloorData.TextureChange := 0;
+  TUdmfFloorData.Direction := dir;
+  TUdmfFloorData.StepDelta := TUdmfFloorData.Direction * (args[2] * FRACUNIT);
+  TUdmfFloorData.Speed := args[1] * (FRACUNIT div 8);
   resetDelay := args[4];
   delay := args[3];
   if stairsType = STAIRS_PHASED then
   begin
-    StartDelayDelta := args[3];
-    StartDelay := StartDelayDelta;
-    resetDelay := StartDelayDelta;
+    TUdmfFloorData.StartDelayDelta := args[3];
+    TUdmfFloorData.StartDelay := TUdmfFloorData.StartDelayDelta;
+    resetDelay := TUdmfFloorData.StartDelayDelta;
     delay := 0;
-    TextureChange := args[4];
+    TUdmfFloorData.TextureChange := args[4];
   end;
 
   secnum := -1;
@@ -732,10 +734,10 @@ begin
   inc(validcount);
   while _FindSectorFromTag >= 0 do
   begin
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
 
-    Texture := sec.floorpic;
-    StartHeight := sec.floorheight;
+    TUdmfFloorData.Texture := sec.floorpic;
+    TUdmfFloorData.StartHeight := sec.floorheight;
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
     if sec.specialdata <> nil then
@@ -804,7 +806,7 @@ begin
   secnum := -1;
   while _FindSectorFromTag >= 0 do
   begin
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
     if sec.specialdata <> nil then
       continue; // already moving
 
@@ -875,7 +877,7 @@ begin
   secnum := -1;
   while _FindSectorFromTag >= 0 do
   begin
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
     if sec.specialdata <> nil then
       continue; // already moving
 
@@ -1035,7 +1037,7 @@ begin
 
   while _FindSectorFromTag >= 0 do
   begin
-    sector := @sectors[sectorIndex];
+    sector := @TSetupBaseRoutines.sectors[sectorIndex];
     if sector.specialdata <> nil then
       continue; // Already busy with another thinker
 

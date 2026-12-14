@@ -49,8 +49,8 @@ var
   LLine: Pline_t;
   LExtra: Pextraline_t;
 begin
-  LLine := @lines[ALineIndex];
-  LExtra := @udmflinedefs[ALineIndex];
+  LLine := @TSetupBaseRoutines.lines[ALineIndex];
+  LExtra := @TUdmfState.udmflinedefs[ALineIndex];
 
 {$IFNDEF HEXEN}
   LLine.arg1 := LExtra.arg1;
@@ -59,7 +59,7 @@ begin
   LLine.arg4 := LExtra.arg4;
   LLine.arg5 := LExtra.arg5;
   LLine.activators := LExtra.activators;
-  if udmflinetranslate then
+  if TUdmfState.udmflinetranslate then
     LLine.special := FSpecialTranslator.Translate(LLine.special);
 {$ENDIF}
   LLine.moreids := LExtra.moreids;
@@ -69,11 +69,11 @@ function TEngineUdmfLineApplier.Apply: Boolean;
 var
   LIndex: Integer;
 begin
-  Result := hasudmfdata and (numudmflinedefs = numlines);
+  Result := TUdmfState.hasudmfdata and (TUdmfState.numudmflinedefs = TSetupBaseRoutines.numlines);
   if not Result then
     Exit;
 
-  for LIndex := 0 to numudmflinedefs - 1 do
+  for LIndex := 0 to TUdmfState.numudmflinedefs - 1 do
     ApplyLine(LIndex);
 end;
 

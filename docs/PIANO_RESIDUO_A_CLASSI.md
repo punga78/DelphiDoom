@@ -344,3 +344,53 @@ Il `@` passato a una routine e non conservato (``, ``, ``, i widget `w_*`) non e
 **Costo** (Win32 Release, build pulite, contro `b6b236bc3`: `Doom32`, `Heretic32`, `Hexen32`, `Strife32`, `GLDoom32`, `Radix32`, `SpeedHaste32`; confronto del par. 12): di dimensione diversa solo `fillLeftFlatTriangle` e `fillRightFlatTriangle` di `am_textured` (-4: cornice sullo stack piu' piccola di 4 byte, stesso numero di istruzioni; per triangolo dell'automap con texture), `M_Responder` in Doom, Strife, Radix e Speed (+4; fra le istruzioni cambiate `sete al` + `mov` per i booleani `class var`, il resto del disassemblato non e' confrontabile per la tabella dei salti in mezzo al codice) e le oscillazioni di 4 byte in routine non toccate (`V_ShrinkFlatTo64x64` in Strife, `TNetTicSync.TryReceivePacket` e un `TList<>.Extract` in Radix). `GLDoom32` nessuna. Nessuna routine per tic, colonna o span cambia dimensione. Ordine delle unit in `.itext` invariato. Confronto degli operandi: restano 14-21 routine per programma non spiegate, delle quali nelle unit toccate solo `WI_UpdateShowNextLoc` (`setl al` + `mov`) e `M_Responder` in Heretic e Hexen (stessa forma, dimensione uguale per l'allineamento; voci della tabella dei salti del `case` spostate di un byte); le altre sono decodificatori, `TList<>.Extract` e conversioni (rumore del par. 4.2). Il confronto si ferma alla prima differenza di ogni routine; `M_Responder` e le due di `am_textured` sono escluse perche' di dimensione diversa. Misura a coppie **non eseguita**.
 
 **Prova sul testo**: tolte le qualifiche di classe, le unit cambiate in `IdTech1` differiscono dalla base solo per le dichiarazioni spostate e per le sei chiamate a variabili procedurali, ora con `()`; nessun nome portato ha un omonimo in un'altra unit della `uses` dei lettori, ne' un `{$IF DECLARED}`.
+
+## 15. Esito dell'ondata 11 (variabili globali di logica, avvio, video, audio, wad, deh, OpenGL, Radix, Speed e script)
+
+**Portate** 672 delle 1254 dichiarazioni di unit dell'area (una riga per gioco e per ramo): `p_*`, `udmf_*`, `po_man`, le regole per gioco, `i_*`, `s_*`, `v_*`, `w_*`, `deh_main`, salvataggi, `d_delphi`, OpenGl `Legacy`, `Radix`, `Speed`, `ScriptEngine`. Stato dell'interfaccia nella classe che la unit aveva gia'; stato di sola implementazione nella classe locale quando e' dichiarata prima delle variabili e dei tipi che usano; altrimenti classe nuova `T*State` (interfaccia) o `T*Data` (implementazione). Lettori qualificati in `IdTech1`, `Tests` e negli shim delle suite `Rules` e `OpenGl`.
+
+**Restano dati** 582 dell'area:
+
+| Motivo | N |
+|---|---:|
+| stringhe, interfacce, array gestiti (una `class var` gestita cambia l'ordine di rilascio) | 192 |
+| inizializzate a un valore diverso da zero | 165 |
+| legate per indirizzo (`m_defs`, menu, `Configuration.Locations`, `RegisterExtraKey`, stringhe DEH) | 158 |
+| tabelle (`tables`, `info`, `info_h`, `sounddata`, `sounds`, `d_items`, `p_pspr_h`, voci di menu) | 44 |
+| ganci di sistema (`WindowsCrashLogger`, `Parity.MemoryZeroing`) | 10 |
+| nome con piu' significati, classe diversa secondo la `uses` (`NATIVEWIDTH`, `NATIVEHEIGHT`, `fixstallhack`) o omonime con altro motivo | 8 |
+| `threadvar` | 3 |
+| `absolute` (`videopal`) | 1 |
+| controllo di un `for` (`sndinit` di `radix_logic`) | 1 |
+
+### 15.1 Quante globali restano in tutto
+
+Conteggio su **tutto `IdTech1`** (compresi Radix, Speed, OpenGl e ScriptEngine; il 4010 del par. 1.2 contava solo `Base`, `Common` e i giochi), una riga per dichiarazione, gioco e ramo, fatto dopo l'ondata 11 con lo stesso criterio per le unit di tutte le ondate; dove uno script non riconosce i motivi delle ondate 8-10 (puntatori dei widget della barra, omonimi nei `.inc`, tabelle dell'automap) sono stati riportati a mano.
+
+| Motivo | N |
+|---|---:|
+| legate per indirizzo | 572 |
+| testi modificabili da DEH (`d_englsh`, `h_strings`, `xn_strings`, `dstrings`) | 512 |
+| stringhe, interfacce, array gestiti | 419 |
+| tabelle | 410 |
+| inizializzate a un valore diverso da zero | 303 |
+| **non contate dalle ondate 8-9 (aperte)** | **152** |
+| classe diversa per gioco o variante | 24 |
+| ganci di sistema | 10 |
+| nominate in un `.inc` con locali omonime (`ds_*`, `dc_source32`, `ds_source32`) | 8 |
+| `threadvar` | 3 |
+| controllo di un `for` | 1 |
+| `absolute` | 1 |
+| **Totale** | **2415** |
+
+**Le 152 aperte** sono variabili di stato senza nessuno dei motivi qui sopra, sfuggite al censimento delle ondate 8 e 9 (blocchi `var` in mezzo all'`implementation`, spesso dopo il commento di una routine): 68 in `d_main` dei quattro giochi (lo stato "statico" di `D_Display` e affini) e 84 in `r_*` (`r_segs2` 16, `r_depthbuffer` 8, `r_wall8` 7, `r_wall32` 7, `r_bsp` 6 con `solidsegs` e `ftempsec`, `r_softlights` 6, `r_defs` 5, `r_things` 5, `r_main` 4, `r_sprite` 4, altre 16). Non sono state convertite qui: stanno fuori dall'area e in buona parte sul percorso caldo del renderer, da fare con la misura a coppie.
+
+### 15.2 Verifica
+
+**Costo** (Win32 Release, build pulite, contro `8dd00da25`: `Doom32`, `Heretic32`, `Hexen32`, `Strife32`, `GLDoom32`, `Radix32`, `SpeedHaste32`). Nessuna routine nuova (nessun distruttore di classe aggiunto), ordine delle unit in `.itext` invariato. `Prova-Costo` segnala byte diversi in circa 17000 routine perche' i dati passano da `.data` a `.bss`; di dimensione diversa da 6 a 12 routine per programma (misura prima della correzione di `rtlinfo_t.Create`, rifatta poi su `Doom32`). Per tic: `P_PathTraverse64` +4, `P_DeathThink` +4, `TUserGameRules.SetOnGround` +8, `DeathThink` di Hexen +4, `D_ProcessEvents` -4, `ReleaseSectorList` -4: nelle routine disassemblate (`SetOnGround`, `P_DeathThink`, `P_PathTraverse32`) la differenza e' la forma `setcc al` + `mov` al posto di `setcc [mem]` per i booleani `class var`, con registri e allineamento. In `P_ArchiveWorld` (-24), `D_ProcessEvents` e `ReleaseSectorList` il controllo di ingresso di un `while` diventa un `jmp` alla condizione in fondo al ciclo (o al corpo, dove un `if` l'ha appena verificata) invece di una copia della condizione: stesso flusso. A freddo: `P_UnArchiveWorld*` da -20 a -24 e `ArchiveSounds` (non disassemblate), `InitExtensions` +4, `RX_StateLogOpen` +4 e le oscillazioni gia' viste (`V_ShrinkFlatTo64x64`, `TList<>.Extract`, `TryReceivePacket`). Nessuna routine per colonna, span o pixel cambia dimensione. Confronto degli operandi: 16-33 routine per programma non spiegate (decodificatori, `TList<>`, finalizzazioni, conversioni); `P_AdjustEasyWind` ha le stesse istruzioni, `R_VisSlopeFromSubsector` una sola istruzione scambiata (gia' vista nell'ondata 9). Misura a coppie **non eseguita**.
+
+**Build**: gli 8 giochi, `Radix32`, `SpeedHaste32` e i quattro `ddc_*` a Win32 e Win64 senza errori e senza avvisi nuovi (uno in meno: H2164 su `emptycmd202`); `Speed32`, `ParityTool`, `ddc`, `DD_IDE`, `DD_Tools`, `Launcher` e le suite a Win32. Giochi, test e golden **non eseguiti**.
+
+**Due errori della qualifica automatica, corretti** (un nome portato che e' anche un campo: la build non li segnala): `rtlinfo_t.Create` scriveva `TWadData.numlumps` al posto del proprio campo (ogni WAD caricato a runtime azzerava il numero dei lump) e la copia storica `TLegacyCpu` del test `EngineSystem` scriveva le variabili del motore.
+
+**Banchi di prova**: `HarnessGl` compila con la nuova `hook-gl.patch` (provato su `GLDoom32` con `GLRECORD`); la patch di prima resta come `hook-gl.pre266w11.patch`. `HarnessScriptHost` legge le variabili spostate ma **continua a non compilare** per nomi spostati da passi precedenti (`thinkercap`, `players`, `char8tostring`, `R_GetLumpForFlat`, `W_GetNameForNum`), come detto nel par. 4.4.

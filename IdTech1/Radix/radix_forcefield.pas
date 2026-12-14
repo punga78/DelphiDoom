@@ -60,8 +60,15 @@ type
     trigger: integer;
   end;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixForcefieldData = class sealed
+  public
+    class var
+      numforcefielditems: integer;
+  end;
+
 var
-  numforcefielditems: integer = 0;
   forcefield: array of forcefielditem_t;
   radixforcefield_id: integer = -1;
 
@@ -79,30 +86,30 @@ var
   LX, LY: integer;
   LTrig_id: integer;
 begin
-  numforcefielditems := 0;
+  TRadixForcefieldData.numforcefielditems := 0;
   SetLength(forcefield, 0);
   radixforcefield_id := Info_GetMobjNumForName('MT_FORCEFIELD');
-  if (not Assigned(radixgrid)) or (not Assigned(radixlogic)) or not radixgrid.HasGrid then
+  if (not Assigned(TRadixGridRoutines.radixgrid)) or (not Assigned(TRadixLogicRoutines.radixlogic)) or not TRadixGridRoutines.radixgrid.HasGrid then
     exit;
 
   LX := 0;
   LY := 0;
   for LIndex := 0 to RADIX_GRID_SIZE - 1 do
   begin
-    LTrig_id := radixgrid.TriggerAt(LIndex);
+    LTrig_id := TRadixGridRoutines.radixgrid.TriggerAt(LIndex);
     if LTrig_id < 0 then
       continue;
-    if not radixlogic.TriggerHasActionOfKind(LTrig_id, RADIX_ACTION_PLANE_TRANSPO) then
+    if not TRadixLogicRoutines.radixlogic.TriggerHasActionOfKind(LTrig_id, RADIX_ACTION_PLANE_TRANSPO) then
       continue;
     if not TRadixGridRoutines.RX_GridToMap(LIndex, LX, LY) then
       continue;
-    if numforcefielditems >= Length(forcefield) then
-      SetLength(forcefield, numforcefielditems + 16);
-    forcefield[numforcefielditems].xpos := LX * FRACUNIT;
-    forcefield[numforcefielditems].ypos := LY * FRACUNIT;
-    forcefield[numforcefielditems].sector := TRendererMain.R_PointInSubSector(LX * FRACUNIT, LY * FRACUNIT).sector;
-    forcefield[numforcefielditems].trigger := LTrig_id;
-    inc(numforcefielditems);
+    if TRadixForcefieldData.numforcefielditems >= Length(forcefield) then
+      SetLength(forcefield, TRadixForcefieldData.numforcefielditems + 16);
+    forcefield[TRadixForcefieldData.numforcefielditems].xpos := LX * FRACUNIT;
+    forcefield[TRadixForcefieldData.numforcefielditems].ypos := LY * FRACUNIT;
+    forcefield[TRadixForcefieldData.numforcefielditems].sector := TRendererMain.R_PointInSubSector(LX * FRACUNIT, LY * FRACUNIT).sector;
+    forcefield[TRadixForcefieldData.numforcefielditems].trigger := LTrig_id;
+    inc(TRadixForcefieldData.numforcefielditems);
   end;
 end;
 
@@ -122,7 +129,7 @@ var
   LRnd: integer;
 begin
   LItem := @forcefield[AIdx];
-  if radixlogic.IsTriggerSuspended(LItem.trigger) then
+  if TRadixLogicRoutines.radixlogic.IsTriggerSuspended(LItem.trigger) then
     exit;
 
   LZstep := (RADIX_GRID_CELL_SIZE * FRACUNIT) div FF_DENSITY;
@@ -156,10 +163,10 @@ var
   LIndex: integer;
 begin
   // without the actors of Radix there is nothing to spawn
-  if (radixforcefield_id < 0) or (not Assigned(radixlogic)) then
+  if (radixforcefield_id < 0) or (not Assigned(TRadixLogicRoutines.radixlogic)) then
     exit;
 
-  for LIndex := 0 to numforcefielditems - 1 do
+  for LIndex := 0 to TRadixForcefieldData.numforcefielditems - 1 do
     RX_SpawnForceFields(LIndex);
 end;
 

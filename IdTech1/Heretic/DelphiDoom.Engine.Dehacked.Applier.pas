@@ -198,7 +198,7 @@ var
       token2 := entry.Text;
       mobj_val := entry.Number;
       if entry.Mbf21 then
-        ismbf21 := true;
+        TDehMainRoutines.ismbf21 := true;
 
       case entry.Field of
          0: mobjinfo[mobj_no].doomednum := mobj_val;
@@ -371,7 +371,7 @@ var
     begin
       state_no := section.Reference.Number;
       if state_no < 0 then
-        state_no := statenames.IndexOfToken(section.Reference.Name);
+        state_no := TStateNamesRoutines.statenames.IndexOfToken(section.Reference.Name);
       if state_no < 0 then
       begin
         I_Warning('DEH_Parse(): Wrong state number = %s'#13#10, [section.Reference.Name]);
@@ -398,8 +398,8 @@ var
                 states[state_no].nextstate := statenum_t(ent.StateRef.Number)
               else if ent.StateRef.Kind = srNew then
                 states[state_no].nextstate := statenum_t(deh_initialstates + ent.StateRef.Number)
-              else if statenames.IndexOfToken(ent.Text) >= 0 then
-                states[state_no].nextstate := statenum_t(statenames.IndexOfToken(ent.Text))
+              else if TStateNamesRoutines.statenames.IndexOfToken(ent.Text) >= 0 then
+                states[state_no].nextstate := statenum_t(TStateNamesRoutines.statenames.IndexOfToken(ent.Text))
               else if newstate then
                 states[state_no].nextstate := statenum_t(deh_initialstates + ent.Number)
               else
@@ -479,7 +479,7 @@ var
 
     // MBF21
     if states[state_no].mbf21bits <> 0 then
-      ismbf21 := true;
+      TDehMainRoutines.ismbf21 := true;
   end;
 
   procedure ApplyText;
@@ -493,11 +493,11 @@ var
     token2 := section.NewText;
 
     foundtext := false;
-    for j := 0 to deh_strings.numstrings - 1 do
-      if TDehBaseRoutines.DEH_StringValue(deh_strings._array[j].pstr^) = token1 then
+    for j := 0 to TDehMainRoutines.deh_strings.numstrings - 1 do
+      if TDehBaseRoutines.DEH_StringValue(TDehMainRoutines.deh_strings._array[j].pstr^) = token1 then
       begin
         foundtext := true;
-        deh_strings._array[j].pstr^ := TDehBaseRoutines.DEH_CStringToString(token2);
+        TDehMainRoutines.deh_strings._array[j].pstr^ := TDehBaseRoutines.DEH_CStringToString(token2);
         break;
       end;
 
@@ -817,10 +817,10 @@ var
     for sidx := 0 to section.Count - 1 do
     begin
       ent := section[sidx];
-      for j := 0 to deh_strings.numstrings - 1 do
-        if deh_strings._array[j].name = ent.Key then
+      for j := 0 to TDehMainRoutines.deh_strings.numstrings - 1 do
+        if TDehMainRoutines.deh_strings._array[j].name = ent.Key then
         begin
-          deh_strings._array[j].pstr^ := TDehBaseRoutines.DEH_CStringToString(ent.Text);
+          TDehMainRoutines.deh_strings._array[j].pstr^ := TDehBaseRoutines.DEH_CStringToString(ent.Text);
           break;
         end;
     end;

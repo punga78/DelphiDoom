@@ -150,8 +150,8 @@ end;
 
 procedure TStrifeLevelRules.ClearLevelData;
 begin
-  po_NumPolyobjs := 0;
-  PolyBlockMap := nil;
+  TPolyobjRoutines.po_NumPolyobjs := 0;
+  TPolyobjRoutines.PolyBlockMap := nil;
 end;
 
 procedure TStrifeLevelRules.AfterBlockmap;
@@ -260,7 +260,7 @@ begin
     // initialize riftSpots
     LRift := AThing._type - FIRST_RIFT_THING;
     AThing._type := 1;
-    riftSpots[LRift] := AThing^;
+    TSetupBaseRoutines.riftSpots[LRift] := AThing^;
   end
   else if (AThing._type >= FIRST_MYSTERY_THING) and (AThing._type <= LAST_MYSTERY_THING) then
   begin

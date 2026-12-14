@@ -43,7 +43,6 @@ uses
   DelphiDoom.Engine.Info.Intf;
 
 var
-  statenames: TTokenList;
   // the DECORATE lumps are read as ACTORDEF (an option of the .ini and of the menu; it was in sc_actordef)
   decorate_as_actordef: boolean = true;
 
@@ -60,6 +59,9 @@ type
   ///   (issue #266): same unit, no virtual call and no interface. The old names stay as one line delegates
   /// </summary>
   TStateNamesRoutines = class sealed
+  public
+    class var
+      statenames: TTokenList;
   strict private
     /// <summary>
     ///   The configured resolver of the state names; I_Error without configuration
@@ -107,8 +109,15 @@ uses
 const
   STATEDEFLUMPNAME = 'STATEDEF';
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TStateNamesData = class sealed
+  public
+    class var
+      default_states_added: boolean;
+  end;
+
 var
-  default_states_added: boolean = false;
   // given by ComposeEngine (SC_ConfigureStateNames)
   statenames_service: IEngineStateNames = nil;
 
@@ -148,13 +157,13 @@ class procedure TStateNamesRoutines.SC_DefaultStatedefLump;
 var
   LState: statenum_t;
 begin
-  if not Assigned(statenames) then
-    statenames := TTokenList.Create;
-  if not default_states_added then
+  if not Assigned(TStateNamesRoutines.statenames) then
+    TStateNamesRoutines.statenames := TTokenList.Create;
+  if not TStateNamesData.default_states_added then
   begin
     for LState := statenum_t(0) to statenum_t(Ord(DO_NUMSTATES) - 1) do
-      statenames.Add(strupper(GetENumName(TypeInfo(statenum_t), Ord(LState))));
-    default_states_added := true;
+      TStateNamesRoutines.statenames.Add(strupper(GetENumName(TypeInfo(statenum_t), Ord(LState))));
+    TStateNamesData.default_states_added := true;
   end;
 end;
 
@@ -174,15 +183,15 @@ var
   var
     LTokenId: integer;
   begin
-    if statenames.Count > AStateId then
+    if TStateNamesRoutines.statenames.Count > AStateId then
     begin
-      if strupper(statenames.Strings[AStateId]) = strupper(AAlias) then
+      if strupper(TStateNamesRoutines.statenames.Strings[AStateId]) = strupper(AAlias) then
         exit;
-      LTokenId := statenames.IndexOfToken(AAlias);
+      LTokenId := TStateNamesRoutines.statenames.IndexOfToken(AAlias);
       if LTokenId = AStateId then
         exit;
     end;
-    statenames.Add(AAlias);
+    TStateNamesRoutines.statenames.Add(AAlias);
   end;
 
 begin
@@ -235,8 +244,8 @@ end;
 //==============================================================================
 class procedure TStateNamesRoutines.SC_FillStateNames;
 begin
-  while statenames.Count < numstates do
-    statenames.Add('S_' + itoa(statenames.Count));
+  while TStateNamesRoutines.statenames.Count < numstates do
+    TStateNamesRoutines.statenames.Add('S_' + itoa(TStateNamesRoutines.statenames.Count));
 end;
 
 end.

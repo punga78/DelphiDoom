@@ -122,9 +122,14 @@ const
   PILOTFILEEXT = '.pilot';
   SCOREFILEEXT = '.sco';
 
-var
-  scoretable: TRadixScoreTable = nil;
-  levelscores: array[1..MAXEPISODES, 1..TRadixScoreTable.LEVELS_PER_EPISODE] of integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixScoreData = class sealed
+  public
+    class var
+      scoretable: TRadixScoreTable;
+      levelscores: array[1..MAXEPISODES, 1..TRadixScoreTable.LEVELS_PER_EPISODE] of integer;
+  end;
 
 procedure RX_LoadScoreTable;
 begin
@@ -143,9 +148,9 @@ end;
 //==============================================================================
 class function TRadixScoreRoutines.RX_ScoreTable: TRadixScoreTable;
 begin
-  if not Assigned(scoretable) then
-    scoretable := TRadixScoreTable.Create;
-  result := scoretable;
+  if not Assigned(TRadixScoreData.scoretable) then
+    TRadixScoreData.scoretable := TRadixScoreTable.Create;
+  result := TRadixScoreData.scoretable;
 end;
 
 //==============================================================================
@@ -234,7 +239,7 @@ end;
 //==============================================================================
 class procedure TRadixScoreRoutines.RX_ClearLevelScores;
 begin
-  TDelphiRoutines.ZeroMemory(@levelscores, SizeOf(levelscores));
+  TDelphiRoutines.ZeroMemory(@TRadixScoreData.levelscores, SizeOf(TRadixScoreData.levelscores));
 end;
 
 //==============================================================================
@@ -253,13 +258,13 @@ begin
      not TDelphiRoutines.IsIntegerInRange(AMap, 1, TRadixScoreTable.LEVELS_PER_EPISODE) then
     exit;
 
-  levelscores[AEpi, AMap] := TRadixScoreTable.LevelScore(AScore);
+  TRadixScoreData.levelscores[AEpi, AMap] := TRadixScoreTable.LevelScore(AScore);
   if not AUpdate then
     exit;
 
   LTotal := 0;
   for LIndex := 1 to TRadixScoreTable.LEVELS_PER_EPISODE do
-    LTotal := LTotal + levelscores[AEpi, LIndex];
+    LTotal := LTotal + TRadixScoreData.levelscores[AEpi, LIndex];
 
   result := RX_ScoreTable.Add(pilotname, AEpi, AMap, ASkill, LTotal);
   if result <> TRadixScoreTable.NO_POSITION then
@@ -273,6 +278,6 @@ end;
 initialization
 
 finalization
-  scoretable.Free;
+  TRadixScoreData.scoretable.Free;
 
 end.

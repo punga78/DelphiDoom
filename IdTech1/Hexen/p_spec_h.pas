@@ -315,8 +315,13 @@ type
     STAIRS_PHASED
   );
 
-var
-  LavaInflictor: mobj_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSpecHeaderState = class sealed
+  public
+    class var
+      LavaInflictor: mobj_t;
+  end;
 
 const
   ORIG_FRICTION = $E800;          // original value

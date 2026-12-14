@@ -79,8 +79,13 @@ uses
 const
   MAXFRIENDRADIUS = 128 * FRACUNIT;
 
-var
-  dplayermo: Pmobj_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TFriendsData = class sealed
+  public
+    class var
+      dplayermo: Pmobj_t;
+  end;
 
 //==============================================================================
 //
@@ -102,14 +107,14 @@ begin
   if AMo.health <= 0 then
     exit;
 
-  LDist1 := TMapUtilRoutines.P_AproxDistance(AMo.x - dplayermo.x, AMo.y - dplayermo.y);
+  LDist1 := TMapUtilRoutines.P_AproxDistance(AMo.x - TFriendsData.dplayermo.x, AMo.y - TFriendsData.dplayermo.y);
   if LDist1 > MAXFRIENDRADIUS then
     exit;
 
   if AMo.health < AMo.info.spawnhealth then
     inc(AMo.health);
 
-  LDist2 := TMapUtilRoutines.P_AproxDistance(AMo.x + AMo.momx - dplayermo.x - dplayermo.momx, AMo.y + AMo.momx - dplayermo.y - dplayermo.momx);
+  LDist2 := TMapUtilRoutines.P_AproxDistance(AMo.x + AMo.momx - TFriendsData.dplayermo.x - TFriendsData.dplayermo.momx, AMo.y + AMo.momx - TFriendsData.dplayermo.y - TFriendsData.dplayermo.momx);
   if LDist2 > LDist1 then // Going away
   begin
     AMo.momx := AMo.momx * 15 div 16;
@@ -120,11 +125,11 @@ begin
 
   if LDist1 < MAXFRIENDRADIUS div 2 then
   begin
-    if AMo.x < dplayermo.x then
+    if AMo.x < TFriendsData.dplayermo.x then
       AMo.momx := -AMo.info.speed * FRACUNIT
     else
       AMo.momx := AMo.info.speed * FRACUNIT;
-    if AMo.y < dplayermo.y then
+    if AMo.y < TFriendsData.dplayermo.y then
       AMo.momy := -AMo.info.speed * FRACUNIT
     else
       AMo.momy := AMo.info.speed * FRACUNIT;
@@ -133,7 +138,7 @@ begin
 
   LSpeed := AMo.info.speed * FRACUNIT;
 
-  LRealangle := TRendererMain.R_PointToAngle2(AMo.x, AMo.y, dplayermo.x, dplayermo.y) - ANG180;
+  LRealangle := TRendererMain.R_PointToAngle2(AMo.x, AMo.y, TFriendsData.dplayermo.x, TFriendsData.dplayermo.y) - ANG180;
 
   AMo.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LRealangle shr ANGLETOFINESHIFT]);
   AMo.momy := TEngineFixedRoutines.FixedMul(LSpeed, finesine[LRealangle shr ANGLETOFINESHIFT]);
@@ -153,23 +158,23 @@ var
   LYl: integer;
   LYh: integer;
 begin
-  dplayermo := AP.mo;
-  if not Assigned(dplayermo) then
+  TFriendsData.dplayermo := AP.mo;
+  if not Assigned(TFriendsData.dplayermo) then
     exit;
 
-  if internalblockmapformat then
+  if TSetupBaseRoutines.internalblockmapformat then
   begin
-    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) + MAXFRIENDRADIUS - int64(bmaporgy));
-    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) - MAXFRIENDRADIUS - int64(bmaporgy));
-    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) + MAXFRIENDRADIUS - int64(bmaporgx));
-    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) - MAXFRIENDRADIUS - int64(bmaporgx));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) + MAXFRIENDRADIUS - int64(TSetupBaseRoutines.bmaporgy));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TRendererMain.viewy) - MAXFRIENDRADIUS - int64(TSetupBaseRoutines.bmaporgy));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) + MAXFRIENDRADIUS - int64(TSetupBaseRoutines.bmaporgx));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TRendererMain.viewx) - MAXFRIENDRADIUS - int64(TSetupBaseRoutines.bmaporgx));
   end
   else
   begin
-    LYh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy + MAXFRIENDRADIUS - bmaporgy);
-    LYl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy - MAXFRIENDRADIUS - bmaporgy);
-    LXh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx + MAXFRIENDRADIUS - bmaporgx);
-    LXl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx - MAXFRIENDRADIUS - bmaporgx);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy + MAXFRIENDRADIUS - TSetupBaseRoutines.bmaporgy);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewy - MAXFRIENDRADIUS - TSetupBaseRoutines.bmaporgy);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx + MAXFRIENDRADIUS - TSetupBaseRoutines.bmaporgx);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TRendererMain.viewx - MAXFRIENDRADIUS - TSetupBaseRoutines.bmaporgx);
   end;
 
   for LY := LYl to LYh do

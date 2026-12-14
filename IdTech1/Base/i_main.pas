@@ -170,7 +170,7 @@ begin
 
   LCaption := TMainRoutines.D_Version + ' - ' + TMainRoutines.D_VersionBuilt;
 
-  hMainWnd := CreateWindowEx(
+  TGameWindowRoutines.hMainWnd := CreateWindowEx(
     LExStyle,
     LWindowClass.lpszClassName,
     PChar(LCaption),
@@ -181,7 +181,7 @@ begin
     HInstance,
     nil);
 
-  SetWindowLong(hMainWnd, GWL_STYLE, 0);
+  SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, 0);
 
   SetCursor(0);
   TMainRoutines.D_DoomMain;

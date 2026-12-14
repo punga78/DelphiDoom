@@ -37,8 +37,13 @@ uses
   p_mobj_h,
   doomdef;
 
-var
-  localQuakeHappening: array[0..MAXPLAYERS - 1] of integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  THexenActionState = class sealed // stile-ok: S05 state of the unit, next to its historic types
+  public
+    class var
+      localQuakeHappening: array[0..MAXPLAYERS - 1] of integer;
+  end;
 
 type
   /// <summary>
@@ -1156,7 +1161,7 @@ begin
       dist := TDelphiRoutines._SHR(TMapUtilRoutines.P_AproxDistance(actor.x - victim.x, actor.y - victim.y), FRACBITS + 6);
       // Tested in tile units (64 pixels)
       if dist < actor.args[3] then    // In tremor radius
-        localQuakeHappening[playnum] := richters;
+        THexenActionState.localQuakeHappening[playnum] := richters;
 
       // Check if in damage radius
       if (dist < actor.args[2]) and (victim.z <= victim.floorz) then
@@ -1173,7 +1178,7 @@ begin
   else
   begin
     for playnum := 0 to MAXPLAYERS - 1 do
-      localQuakeHappening[playnum] := 0;
+      THexenActionState.localQuakeHappening[playnum] := 0;
     TMobjBaseRoutines.P_SetMobjState(actor, S_NULL);
   end;
 end;

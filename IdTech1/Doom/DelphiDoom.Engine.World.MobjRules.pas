@@ -732,7 +732,7 @@ begin
     // wake up the heads up text
     THudRoutines.HU_Start;
 
-    p_justspawned := true;
+    TSetupBaseRoutines.p_justspawned := true;
   end;
 end;
 
@@ -785,7 +785,7 @@ begin
     end
     else
     begin
-      playerstarts[mthing._type - 1] := mthing^;
+      TSetupBaseRoutines.playerstarts[mthing._type - 1] := mthing^;
       if TGameSession.DeathMatch = 0 then
         spawned := TMobjBaseRoutines.P_SpawnPlayer(mthing, uthing)
       else
@@ -1095,9 +1095,9 @@ end;
 
 class procedure TMobjGameRules.ReleaseSectorList;
 begin
-  if sector_list <> nil then
-    while sector_list <> nil do
-      sector_list := TSecnodeRoutines.P_DelSecnode(sector_list);
+  if TSecnodeRoutines.sector_list <> nil then
+    while TSecnodeRoutines.sector_list <> nil do
+      TSecnodeRoutines.sector_list := TSecnodeRoutines.P_DelSecnode(TSecnodeRoutines.sector_list);
 end;
 
 class function TMobjGameRules.ItemRespawnWaits(const AQueuedTime: integer): boolean;

@@ -99,9 +99,9 @@ function THexenRendererRules.AnimatedFlats: TArray<Integer>;
 var
   LIndex: Integer;
 begin
-  SetLength(Result, animatedflatslist.Count);
-  for LIndex := 0 to animatedflatslist.Count - 1 do
-    Result[LIndex] := animatedflatslist[LIndex];
+  SetLength(Result, THexenAnimationRoutines.animatedflatslist.Count);
+  for LIndex := 0 to THexenAnimationRoutines.animatedflatslist.Count - 1 do
+    Result[LIndex] := THexenAnimationRoutines.animatedflatslist[LIndex];
 end;
 
 function THexenRendererRules.ExtraTextures: TArray<Integer>;
@@ -109,10 +109,10 @@ var
   LIndex: Integer;
   LCount: Integer;
 begin
-  LCount := animatedtextureslist.Count;
+  LCount := THexenAnimationRoutines.animatedtextureslist.Count;
   SetLength(Result, LCount + 2);
   for LIndex := 0 to LCount - 1 do
-    Result[LIndex] := animatedtextureslist[LIndex];
+    Result[LIndex] := THexenAnimationRoutines.animatedtextureslist[LIndex];
   Result[LCount] := TRendererSky.skytexture;
   Result[LCount + 1] := TRendererSky.Sky2Texture;
 end;
@@ -133,9 +133,9 @@ procedure THexenRendererRules.ApplyQuake(const APlayer: Pplayer_t);
 var
   LIntensity: Integer;
 begin
-  if (localQuakeHappening[TPlayerArtifactRoutines.P_GetPlayerNum(APlayer)] <> 0) and not TGameSession.Paused then
+  if (THexenActionState.localQuakeHappening[TPlayerArtifactRoutines.P_GetPlayerNum(APlayer)] <> 0) and not TGameSession.Paused then
   begin
-    LIntensity := localQuakeHappening[TGameSession.displayplayer];
+    LIntensity := THexenActionState.localQuakeHappening[TGameSession.displayplayer];
     TRendererMain.viewx := TRendererMain.viewx + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
     TRendererMain.viewy := TRendererMain.viewy + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic + 1) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
   end;

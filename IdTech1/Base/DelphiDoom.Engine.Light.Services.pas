@@ -65,7 +65,15 @@ uses
 var
   light_random: IGameRandom;
   light_flicker_rules: ILightFlickerRules;
-  light_sequence_profile: TLightSequenceProfile;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TLightServicesData = class sealed
+  public
+    class var
+      light_sequence_profile: TLightSequenceProfile;
+  end;
+
+var
   light_phase_spawner: ILightPhaseSpawner;
 
 type
@@ -95,7 +103,7 @@ procedure P_ConfigureLights(const ARandom: IGameRandom; const AFlickerRules: ILi
 begin
   light_random := ARandom;
   light_flicker_rules := AFlickerRules;
-  light_sequence_profile := AProfile;
+  TLightServicesData.light_sequence_profile := AProfile;
   light_phase_spawner := APhaseSpawner;
 end;
 
@@ -132,7 +140,7 @@ function LightSequenceProfile: TLightSequenceProfile;
 begin
   if light_phase_spawner = nil then
     TLightServicesLocalRoutines.LightsNotConfigured;
-  result := light_sequence_profile;
+  result := TLightServicesData.light_sequence_profile;
 end;
 
 //==============================================================================

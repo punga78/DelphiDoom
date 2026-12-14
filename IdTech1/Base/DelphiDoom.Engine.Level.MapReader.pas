@@ -131,20 +131,20 @@ var
   LMinX, LMaxX, LMinY, LMaxY: Integer;
   LDeltaX, LDeltaY: Integer;
 begin
-  numvertexes := FLumps.LengthOf(ALump) div SizeOf(mapvertex_t);
-  vertexes := FZone.Allocate(numvertexes * SizeOf(vertex_t), ZONE_TAG_LEVEL, nil);
+  TSetupBaseRoutines.numvertexes := FLumps.LengthOf(ALump) div SizeOf(mapvertex_t);
+  TSetupBaseRoutines.vertexes := FZone.Allocate(TSetupBaseRoutines.numvertexes * SizeOf(vertex_t), ZONE_TAG_LEVEL, nil);
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
   LMapVertex := Pmapvertex_t(LData);
 
   // internal representation as fixed
-  LVertex := @vertexes[0];
+  LVertex := @TSetupBaseRoutines.vertexes[0];
 
   // JVAL: 20200414 -> Find map boundaries
   LMinX := 100000;
   LMaxX := -100000;
   LMinY := 100000;
   LMaxY := -100000;
-  for LIndex := 0 to numvertexes - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numvertexes - 1 do
   begin
     if LMapVertex.x > LMaxX then
       LMaxX := LMapVertex.x;
@@ -164,7 +164,7 @@ begin
 
   LDeltaX := LMaxX - LMinX;
   LDeltaY := LMaxY - LMinY;
-  largemap := (LDeltaX < -32767) or (LDeltaX > 32767) or (LDeltaY < -32767) or (LDeltaY > 32767);
+  TSetupBaseRoutines.largemap := (LDeltaX < -32767) or (LDeltaX > 32767) or (LDeltaY < -32767) or (LDeltaY > 32767);
 
   FZone.FreeBlock(LData);
 end;
@@ -180,25 +180,25 @@ var
   LSide: Integer;
   LSideNumber: Integer;
 begin
-  numsegs := FLumps.LengthOf(ALump) div SizeOf(mapseg_t);
-  segs := FZone.Allocate(numsegs * SizeOf(seg_t), ZONE_TAG_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(segs, numsegs * SizeOf(seg_t));
+  TSetupBaseRoutines.numsegs := FLumps.LengthOf(ALump) div SizeOf(mapseg_t);
+  TSetupBaseRoutines.segs := FZone.Allocate(TSetupBaseRoutines.numsegs * SizeOf(seg_t), ZONE_TAG_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.segs, TSetupBaseRoutines.numsegs * SizeOf(seg_t));
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
   LMapSeg := Pmapseg_t(LData);
-  LSeg := @segs[0];
-  for LIndex := 0 to numsegs - 1 do
+  LSeg := @TSetupBaseRoutines.segs[0];
+  for LIndex := 0 to TSetupBaseRoutines.numsegs - 1 do
   begin
-    LSeg.v1 := @vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapSeg.v1)];
-    LSeg.v2 := @vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapSeg.v2)];
+    LSeg.v1 := @TSetupBaseRoutines.vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapSeg.v1)];
+    LSeg.v2 := @TSetupBaseRoutines.vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapSeg.v2)];
 
     LSeg.angle := LMapSeg.angle * FRACUNIT;
     LSeg.offset := LMapSeg.offset * FRACUNIT;
     LLineNumber := TEngineSmallIntRoutines.smallintwarp2(LMapSeg.linedef);
-    LLine := @lines[LLineNumber];
+    LLine := @TSetupBaseRoutines.lines[LLineNumber];
     LSeg.linedef := LLine;
     LSide := TEngineSmallIntRoutines.smallintwarp2(LMapSeg.side);
-    LSeg.sidedef := @sides[LLine.sidenum[LSide]];
+    LSeg.sidedef := @TSetupBaseRoutines.sides[LLine.sidenum[LSide]];
     LSeg.frontsector := LSeg.sidedef.sector;
     if LLine.flags and ML_TWOSIDED <> 0 then
     begin
@@ -210,7 +210,7 @@ begin
         LSeg.backsector := nil;
       end
       else
-        LSeg.backsector := sides[LSideNumber].sector
+        LSeg.backsector := TSetupBaseRoutines.sides[LSideNumber].sector
     end
     else
       LSeg.backsector := nil;
@@ -229,15 +229,15 @@ var
   LMapSubsector: Pmapsubsector_t;
   LSubsector: Psubsector_t;
 begin
-  numsubsectors := FLumps.LengthOf(ALump) div SizeOf(mapsubsector_t);
-  subsectors := FZone.Allocate(numsubsectors * SizeOf(subsector_t), ZONE_TAG_LEVEL, nil);
+  TSetupBaseRoutines.numsubsectors := FLumps.LengthOf(ALump) div SizeOf(mapsubsector_t);
+  TSetupBaseRoutines.subsectors := FZone.Allocate(TSetupBaseRoutines.numsubsectors * SizeOf(subsector_t), ZONE_TAG_LEVEL, nil);
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
   LMapSubsector := Pmapsubsector_t(LData);
-  TDelphiRoutines.ZeroMemory(subsectors, numsubsectors * SizeOf(subsector_t));
+  TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.subsectors, TSetupBaseRoutines.numsubsectors * SizeOf(subsector_t));
 
-  LSubsector := @subsectors[0];
-  for LIndex := 0 to numsubsectors - 1 do
+  LSubsector := @TSetupBaseRoutines.subsectors[0];
+  for LIndex := 0 to TSetupBaseRoutines.numsubsectors - 1 do
   begin
     LSubsector.numlines := LMapSubsector.numsegs;
     LSubsector.firstline := LMapSubsector.firstseg;
@@ -255,14 +255,14 @@ var
   LMapSector: Pmapsector_t;
   LSector: Psector_t;
 begin
-  numsectors := FLumps.LengthOf(ALump) div SizeOf(mapsector_t);
-  sectors := FZone.Allocate(numsectors * SizeOf(sector_t), ZONE_TAG_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(sectors, numsectors * SizeOf(sector_t));
+  TSetupBaseRoutines.numsectors := FLumps.LengthOf(ALump) div SizeOf(mapsector_t);
+  TSetupBaseRoutines.sectors := FZone.Allocate(TSetupBaseRoutines.numsectors * SizeOf(sector_t), ZONE_TAG_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.sectors, TSetupBaseRoutines.numsectors * SizeOf(sector_t));
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
   LMapSector := Pmapsector_t(LData);
-  LSector := @sectors[0];
-  for LIndex := 0 to numsectors - 1 do
+  LSector := @TSetupBaseRoutines.sectors[0];
+  for LIndex := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     LSector.floorheight := LMapSector.floorheight * FRACUNIT;
     LSector.ceilingheight := LMapSector.ceilingheight * FRACUNIT;
@@ -314,13 +314,13 @@ var
   LMapNode: Pmapnode_t;
   LNode: Pnode_t;
 begin
-  numnodes := FLumps.LengthOf(ALump) div SizeOf(mapnode_t);
-  nodes := FZone.Allocate(numnodes * SizeOf(node_t), ZONE_TAG_LEVEL, nil);
+  TSetupBaseRoutines.numnodes := FLumps.LengthOf(ALump) div SizeOf(mapnode_t);
+  TSetupBaseRoutines.nodes := FZone.Allocate(TSetupBaseRoutines.numnodes * SizeOf(node_t), ZONE_TAG_LEVEL, nil);
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
   LMapNode := Pmapnode_t(LData);
-  LNode := @nodes[0];
-  for LIndex := 0 to numnodes - 1 do
+  LNode := @TSetupBaseRoutines.nodes[0];
+  for LIndex := 0 to TSetupBaseRoutines.numnodes - 1 do
   begin
     LNode.x := LMapNode.x * FRACUNIT;
     LNode.y := LMapNode.y * FRACUNIT;
@@ -359,23 +359,23 @@ var
   LSize: Integer;
 begin
   LSize := FLumps.LengthOf(ALump);
-  numlines := LSize div SizeOf(maplinedef_t);
-  lines := FZone.Allocate(numlines * SizeOf(line_t), ZONE_TAG_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(lines, numlines * SizeOf(line_t));
+  TSetupBaseRoutines.numlines := LSize div SizeOf(maplinedef_t);
+  TSetupBaseRoutines.lines := FZone.Allocate(TSetupBaseRoutines.numlines * SizeOf(line_t), ZONE_TAG_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.lines, TSetupBaseRoutines.numlines * SizeOf(line_t));
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
-  FRules.FixLineDefs(LData, LSize, numlines);
+  FRules.FixLineDefs(LData, LSize, TSetupBaseRoutines.numlines);
 
   LMapLine := Pmaplinedef_t(LData);
-  LLine := @lines[0];
-  for LIndex := 0 to numlines - 1 do
+  LLine := @TSetupBaseRoutines.lines[0];
+  for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
     LLine.flags := LMapLine.flags;
     LLine.special := LMapLine.special;
     FRules.ReadLineArguments(LMapLine, LLine);
-    LLine.v1 := @vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapLine.v1)];
+    LLine.v1 := @TSetupBaseRoutines.vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapLine.v1)];
     LVertex1 := LLine.v1;
-    LLine.v2 := @vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapLine.v2)];
+    LLine.v2 := @TSetupBaseRoutines.vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapLine.v2)];
     LVertex2 := LLine.v2;
     LLine.dx := LVertex2.x - LVertex1.x;
     LLine.dy := LVertex2.y - LVertex1.y;
@@ -414,23 +414,23 @@ begin
     LLine.sidenum[0] := TEngineSmallIntRoutines.smallintwarp1(LMapLine.sidenum[0]);
     LLine.sidenum[1] := TEngineSmallIntRoutines.smallintwarp1(LMapLine.sidenum[1]);
 
-    if (LLine.sidenum[0] >= 0) and (LLine.sidenum[0] < numsides) then
-      LLine.frontsector := sides[LLine.sidenum[0]].sector
+    if (LLine.sidenum[0] >= 0) and (LLine.sidenum[0] < TSetupBaseRoutines.numsides) then
+      LLine.frontsector := TSetupBaseRoutines.sides[LLine.sidenum[0]].sector
     else
     begin
       if FGame.IsDeveloperMode then
         printf('P_LoadLineDefs(): Line %d does has invalid front sidedef %d'#13#10, [LIndex, LLine.sidenum[0]]);
       LLine.sidenum[0] := 0;
-      LLine.frontsector := sides[0].sector;
+      LLine.frontsector := TSetupBaseRoutines.sides[0].sector;
     end;
 
-    if (LLine.sidenum[1] >= 0) and (LLine.sidenum[1] < numsides) then
-      LLine.backsector := sides[LLine.sidenum[1]].sector
+    if (LLine.sidenum[1] >= 0) and (LLine.sidenum[1] < TSetupBaseRoutines.numsides) then
+      LLine.backsector := TSetupBaseRoutines.sides[LLine.sidenum[1]].sector
     else
     begin
       LLine.backsector := nil;
       if FGame.IsDeveloperMode then
-        if LLine.sidenum[1] >= numsides then
+        if LLine.sidenum[1] >= TSetupBaseRoutines.numsides then
           printf('P_LoadLineDefs(): Line %d does has invalid back sidedef %d'#13#10, [LIndex, LLine.sidenum[0]]);
     end;
 
@@ -450,19 +450,19 @@ var
   LMapSide: Pmapsidedef_t;
   LSide: Pside_t;
 begin
-  numsides := FLumps.LengthOf(ALump) div SizeOf(mapsidedef_t);
-  sides := FZone.Allocate(numsides * SizeOf(side_t), ZONE_TAG_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(sides, numsides * SizeOf(side_t));
+  TSetupBaseRoutines.numsides := FLumps.LengthOf(ALump) div SizeOf(mapsidedef_t);
+  TSetupBaseRoutines.sides := FZone.Allocate(TSetupBaseRoutines.numsides * SizeOf(side_t), ZONE_TAG_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.sides, TSetupBaseRoutines.numsides * SizeOf(side_t));
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
 
   LMapSide := Pmapsidedef_t(LData);
-  LSide := @sides[0];
-  for LIndex := 0 to numsides - 1 do
+  LSide := @TSetupBaseRoutines.sides[0];
+  for LIndex := 0 to TSetupBaseRoutines.numsides - 1 do
   begin
     LSide.textureoffset := LMapSide.textureoffset * FRACUNIT;
     LSide.rowoffset := LMapSide.rowoffset * FRACUNIT;
     FRules.ReadSideTextures(LMapSide, LSide);
-    LSide.sector := @sectors[TEngineSmallIntRoutines.smallintwarp2(LMapSide.sector)];
+    LSide.sector := @TSetupBaseRoutines.sectors[TEngineSmallIntRoutines.smallintwarp2(LMapSide.sector)];
     Inc(LMapSide);
     Inc(LSide);
   end;
@@ -472,8 +472,8 @@ end;
 
 procedure TEngineLevelMapReader.LoadReject(ALump: Integer);
 begin
-  rejectmatrix := FLumps.Cache(ALump, ZONE_TAG_LEVEL);
-  rejectmatrixsize := FLumps.LengthOf(ALump);
+  TSetupBaseRoutines.rejectmatrix := FLumps.Cache(ALump, ZONE_TAG_LEVEL);
+  TSetupBaseRoutines.rejectmatrixsize := FLumps.LengthOf(ALump);
 end;
 
 procedure TEngineLevelMapReader.FindSubsectorSectors;
@@ -483,10 +483,10 @@ var
   LSubsector: Psubsector_t;
   LSeg: Pseg_t;
 begin
-  LSubsector := @subsectors[0];
-  for LIndex := 0 to numsubsectors - 1 do
+  LSubsector := @TSetupBaseRoutines.subsectors[0];
+  for LIndex := 0 to TSetupBaseRoutines.numsubsectors - 1 do
   begin
-    LSeg := @segs[LSubsector.firstline];
+    LSeg := @TSetupBaseRoutines.segs[LSubsector.firstline];
     LSubsector.sector := nil;
     for LInner := 0 to LSubsector.numlines - 1 do
     begin
@@ -509,9 +509,9 @@ var
   LLine: Pline_t;
 begin
   ATotal := 0;
-  for LIndex := 0 to numlines - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    LLine := @lines[LIndex];
+    LLine := @TSetupBaseRoutines.lines[LIndex];
     Inc(ATotal);
     if Assigned(LLine.frontsector) then
       LLine.frontsector.linecount := LLine.frontsector.linecount + 1
@@ -546,13 +546,13 @@ begin
   LInternal := FRules.UsesInternalBlockCoordinates;
 
   LLineBuffer := FZone.Allocate(ATotal * SizeOf(Pline_t), ZONE_TAG_LEVEL, nil);
-  LSector := @sectors[0];
-  for LIndex := 0 to numsectors - 1 do
+  LSector := @TSetupBaseRoutines.sectors[0];
+  for LIndex := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     TBoundingBoxMath.Clear(LBox);
     LSector.lines := LLineBuffer;
-    LLine := @lines[0];
-    for LInner := 0 to numlines - 1 do
+    LLine := @TSetupBaseRoutines.lines[0];
+    for LInner := 0 to TSetupBaseRoutines.numlines - 1 do
     begin
       if (LLine.frontsector = LSector) or (LLine.backsector = LSector) then
       begin
@@ -567,7 +567,7 @@ begin
       FShutdown.Fail('P_GroupLines(): miscounted');
 
     // set the degenmobj_t to the middle of the bounding box
-    if largemap then
+    if TSetupBaseRoutines.largemap then
     begin
       LSector.soundorg.x := LBox[BOX_RIGHT] div 2 + LBox[BOX_LEFT] div 2;
       LSector.soundorg.y := LBox[BOX_TOP] div 2 + LBox[BOX_BOTTOM] div 2;
@@ -580,33 +580,33 @@ begin
 
     // adjust bounding box to map blocks
     if LInternal then
-      LBlock := TEngineMapBlockRoutines.MapBlockIntY(Int64(LBox[BOX_TOP]) - Int64(bmaporgy) + MAXRADIUS)
+      LBlock := TEngineMapBlockRoutines.MapBlockIntY(Int64(LBox[BOX_TOP]) - Int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS)
     else
-      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_TOP] - bmaporgy + MAXRADIUS);
-    if LBlock >= bmapheight then
-      LBlock := bmapheight - 1;
+      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_TOP] - TSetupBaseRoutines.bmaporgy + MAXRADIUS);
+    if LBlock >= TSetupBaseRoutines.bmapheight then
+      LBlock := TSetupBaseRoutines.bmapheight - 1;
     LSector.blockbox[BOX_TOP] := LBlock;
 
     if LInternal then
-      LBlock := TEngineMapBlockRoutines.MapBlockIntY(Int64(LBox[BOX_BOTTOM]) - Int64(bmaporgy) - MAXRADIUS)
+      LBlock := TEngineMapBlockRoutines.MapBlockIntY(Int64(LBox[BOX_BOTTOM]) - Int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS)
     else
-      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_BOTTOM] - TSetupBaseRoutines.bmaporgy - MAXRADIUS);
     if LBlock < 0 then
       LBlock := 0;
     LSector.blockbox[BOX_BOTTOM] := LBlock;
 
     if LInternal then
-      LBlock := TEngineMapBlockRoutines.MapBlockIntX(Int64(LBox[BOX_RIGHT]) - Int64(bmaporgx) + MAXRADIUS)
+      LBlock := TEngineMapBlockRoutines.MapBlockIntX(Int64(LBox[BOX_RIGHT]) - Int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS)
     else
-      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
-    if LBlock >= bmapwidth then
-      LBlock := bmapwidth - 1;
+      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_RIGHT] - TSetupBaseRoutines.bmaporgx + MAXRADIUS);
+    if LBlock >= TSetupBaseRoutines.bmapwidth then
+      LBlock := TSetupBaseRoutines.bmapwidth - 1;
     LSector.blockbox[BOX_RIGHT] := LBlock;
 
     if LInternal then
-      LBlock := TEngineMapBlockRoutines.MapBlockIntX(Int64(LBox[BOX_LEFT]) - Int64(bmaporgx) - MAXRADIUS)
+      LBlock := TEngineMapBlockRoutines.MapBlockIntX(Int64(LBox[BOX_LEFT]) - Int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS)
     else
-      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_LEFT] - TSetupBaseRoutines.bmaporgx - MAXRADIUS);
     if LBlock < 0 then
       LBlock := 0;
     LSector.blockbox[BOX_LEFT] := LBlock;

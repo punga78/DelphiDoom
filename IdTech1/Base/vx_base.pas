@@ -89,14 +89,6 @@ type
   voxelstate_tArray = array[0..$FFF] of voxelstate_t;
   Pvoxelstate_tArray = ^voxelstate_tArray;
 
-var
-  voxelmanager: voxelmanager_t;
-  voxelstates: Pvoxelstate_tArray;
-  numvoxelstates: integer;
-
-var
-  voxelspritenames: TDStringList;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
@@ -104,6 +96,12 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic records of the unit
   TVoxelRoutines = class sealed
+  public
+    class var
+      voxelmanager: voxelmanager_t;
+      voxelstates: Pvoxelstate_tArray;
+      numvoxelstates: integer;
+      voxelspritenames: TDStringList;
   strict private
     class procedure SC_DoParseVoxelDefinition(const AInText: string); static;
     class procedure SC_ParseVoxelDefinition(const AInText: string); static;
@@ -162,8 +160,8 @@ var
 begin
   // the names are kept as string[64]: the comparison is the one of the old VX_AddVoxel
   LCheck := ShortString(AName);
-  for result := 0 to voxelmanager.size - 1 do
-    if voxelmanager.items[result].name = LCheck then
+  for result := 0 to TVoxelRoutines.voxelmanager.size - 1 do
+    if TVoxelRoutines.voxelmanager.items[result].name = LCheck then
       exit;
   result := -1;
 end;
@@ -177,9 +175,9 @@ class function TVoxelRoutines.VX_AddVoxel(const AItem: voxelmanageritem_t): inte
 var
   LVoxelInfo: Pvoxelmanageritem_t;
 begin
-  realloc(pointer(voxelmanager.items), voxelmanager.size * SizeOf(voxelmanageritem_t), (1 + voxelmanager.size) * SizeOf(voxelmanageritem_t));
-  result := voxelmanager.size;
-  LVoxelInfo := @voxelmanager.items[result];
+  realloc(pointer(TVoxelRoutines.voxelmanager.items), TVoxelRoutines.voxelmanager.size * SizeOf(voxelmanageritem_t), (1 + TVoxelRoutines.voxelmanager.size) * SizeOf(voxelmanageritem_t));
+  result := TVoxelRoutines.voxelmanager.size;
+  LVoxelInfo := @TVoxelRoutines.voxelmanager.items[result];
   LVoxelInfo.name := AItem.name;
   LVoxelInfo.offset := AItem.offset;
   LVoxelInfo.scale := AItem.scale;
@@ -189,7 +187,7 @@ begin
   LVoxelInfo.flags := AItem.flags;
   LVoxelInfo.voxel := AItem.voxel;
 
-  inc(voxelmanager.size);
+  inc(TVoxelRoutines.voxelmanager.size);
 end;
 
 //==============================================================================
@@ -202,12 +200,12 @@ begin
   if AItem.state < 0 then
     exit;
 
-  realloc(pointer(voxelstates), numvoxelstates * SizeOf(voxelstate_t), (1 + numvoxelstates) * SizeOf(voxelstate_t));
-  voxelstates[numvoxelstates] := AItem;
+  realloc(pointer(TVoxelRoutines.voxelstates), TVoxelRoutines.numvoxelstates * SizeOf(voxelstate_t), (1 + TVoxelRoutines.numvoxelstates) * SizeOf(voxelstate_t));
+  TVoxelRoutines.voxelstates[TVoxelRoutines.numvoxelstates] := AItem;
   if not Assigned(states[AItem.state].voxels) then
     states[AItem.state].voxels := TDNumberList.Create;
-  states[AItem.state].voxels.Add(numvoxelstates);
-  inc(numvoxelstates);
+  states[AItem.state].voxels.Add(TVoxelRoutines.numvoxelstates);
+  inc(TVoxelRoutines.numvoxelstates);
 end;
 
 //==============================================================================
@@ -228,19 +226,19 @@ begin
   if Length(LCheck) = 4 then
   begin
     for LI := 1 to Length(SPRITEFRAMECHARS) do
-      if voxelspritenames.IndexOfName(LCheck + SPRITEFRAMECHARS[LI]) < 0 then
-        voxelspritenames.Add(LCheck + SPRITEFRAMECHARS[LI] + '0' + '=' + strupper(AVoxelsrc));
+      if TVoxelRoutines.voxelspritenames.IndexOfName(LCheck + SPRITEFRAMECHARS[LI]) < 0 then
+        TVoxelRoutines.voxelspritenames.Add(LCheck + SPRITEFRAMECHARS[LI] + '0' + '=' + strupper(AVoxelsrc));
   end
   else if Length(LCheck) = 5 then
   begin
-    if voxelspritenames.IndexOfName(LCheck) < 0 then
-      voxelspritenames.Add(LCheck + '0' + '=' + strupper(AVoxelsrc));
+    if TVoxelRoutines.voxelspritenames.IndexOfName(LCheck) < 0 then
+      TVoxelRoutines.voxelspritenames.Add(LCheck + '0' + '=' + strupper(AVoxelsrc));
   end
   else if Length(LCheck) = 6 then
   begin
     if LCheck[6] = '0' then
-      if voxelspritenames.IndexOfName(LCheck) < 0 then
-        voxelspritenames.Add(LCheck + '=' + strupper(AVoxelsrc));
+      if TVoxelRoutines.voxelspritenames.IndexOfName(LCheck) < 0 then
+        TVoxelRoutines.voxelspritenames.Add(LCheck + '=' + strupper(AVoxelsrc));
   end;
 end;
 
@@ -332,8 +330,8 @@ begin
     LRadius := 0;
     if Assigned(states[LI].voxels) then
       for LJ := 0 to states[LI].voxels.Count - 1 do
-        if voxelmanager.items[voxelstates[states[LI].voxels.Numbers[LJ]].voxelidx].voxel.radius > LRadius then
-          LRadius := voxelmanager.items[voxelstates[states[LI].voxels.Numbers[LJ]].voxelidx].voxel.radius;
+        if TVoxelRoutines.voxelmanager.items[TVoxelRoutines.voxelstates[states[LI].voxels.Numbers[LJ]].voxelidx].voxel.radius > LRadius then
+          LRadius := TVoxelRoutines.voxelmanager.items[TVoxelRoutines.voxelstates[states[LI].voxels.Numbers[LJ]].voxelidx].voxel.radius;
     states[LI].voxelradius := 2 * LRadius;
   end;
 {$ENDIF}
@@ -370,11 +368,11 @@ end;
 //==============================================================================
 class procedure TVoxelRoutines.VX_InitVoxels;
 begin
-  voxelmanager.size := 0;
-  voxelmanager.items := nil;
-  numvoxelstates := 0;
-  voxelstates := nil;
-  voxelspritenames := TDStringList.Create;
+  TVoxelRoutines.voxelmanager.size := 0;
+  TVoxelRoutines.voxelmanager.items := nil;
+  TVoxelRoutines.numvoxelstates := 0;
+  TVoxelRoutines.voxelstates := nil;
+  TVoxelRoutines.voxelspritenames := TDStringList.Create;
   printf('SC_ParseVoxelDefinitions: Parsing VOXELDEF lumps.'#13#10);
   TVoxelRoutines.SC_ParseVoxelDefinitions;
   C_AddCmd('voxelmapping', @TVoxelRoutines.Cmd_VoxelMapping);
@@ -389,25 +387,25 @@ class procedure TVoxelRoutines.VX_VoxelsDone;
 var
   LI: integer;
 begin
-  for LI := 0 to voxelmanager.size - 1 do
+  for LI := 0 to TVoxelRoutines.voxelmanager.size - 1 do
   begin
-    if Assigned(voxelmanager.items[LI].voxel) then
+    if Assigned(TVoxelRoutines.voxelmanager.items[LI].voxel) then
     begin
-      voxelmanager.items[LI].voxel.Free;
-      voxelmanager.items[LI].voxel := nil;
+      TVoxelRoutines.voxelmanager.items[LI].voxel.Free;
+      TVoxelRoutines.voxelmanager.items[LI].voxel := nil;
     end;
   end;
 
-  memfree(pointer(voxelmanager.items), voxelmanager.size * SizeOf(voxelmanageritem_t));
-  voxelmanager.size := 0;
+  memfree(pointer(TVoxelRoutines.voxelmanager.items), TVoxelRoutines.voxelmanager.size * SizeOf(voxelmanageritem_t));
+  TVoxelRoutines.voxelmanager.size := 0;
 
-  if numvoxelstates > 0 then
+  if TVoxelRoutines.numvoxelstates > 0 then
   begin
-    memfree(pointer(voxelstates), numvoxelstates * SizeOf(voxelstate_t));
-    numvoxelstates := 0;
+    memfree(pointer(TVoxelRoutines.voxelstates), TVoxelRoutines.numvoxelstates * SizeOf(voxelstate_t));
+    TVoxelRoutines.numvoxelstates := 0;
   end;
 
-  voxelspritenames.Free;
+  TVoxelRoutines.voxelspritenames.Free;
 end;
 
 end.

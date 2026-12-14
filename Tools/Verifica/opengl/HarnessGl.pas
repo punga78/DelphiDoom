@@ -77,6 +77,99 @@ uses
   DelphiDoom.OpenGl.Recorder.CallRecorder,
   DelphiDoom.OpenGl.Recorder.Hook;
 
+// Wave 11 of issue #266: these globals are class vars now; the harness keeps the old names, so it compiles
+// both with the old code and with the new one (they are only read)
+{$IF NOT DECLARED(numvertexes)}
+function numvertexes: integer;
+begin
+  Result := TSetupBaseRoutines.numvertexes;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(vertexes)}
+function vertexes: Pvertex_tArray;
+begin
+  Result := TSetupBaseRoutines.vertexes;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(numsegs)}
+function numsegs: integer;
+begin
+  Result := TSetupBaseRoutines.numsegs;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(segs)}
+function segs: Pseg_tArray;
+begin
+  Result := TSetupBaseRoutines.segs;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(numsectors)}
+function numsectors: integer;
+begin
+  Result := TSetupBaseRoutines.numsectors;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(sectors)}
+function sectors: Psector_tArray;
+begin
+  Result := TSetupBaseRoutines.sectors;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(numsubsectors)}
+function numsubsectors: integer;
+begin
+  Result := TSetupBaseRoutines.numsubsectors;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(subsectors)}
+function subsectors: Psubsector_tArray;
+begin
+  Result := TSetupBaseRoutines.subsectors;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(numnodes)}
+function numnodes: integer;
+begin
+  Result := TSetupBaseRoutines.numnodes;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(nodes)}
+function nodes: Pnode_tArray;
+begin
+  Result := TSetupBaseRoutines.nodes;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(numlines)}
+function numlines: integer;
+begin
+  Result := TSetupBaseRoutines.numlines;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(lines)}
+function lines: Pline_tArray;
+begin
+  Result := TSetupBaseRoutines.lines;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(sides)}
+function sides: Pside_tArray;
+begin
+  Result := TSetupBaseRoutines.sides;
+end;
+{$IFEND}
+
 var
   GEnabled: Boolean = False;
   GArmed: Boolean = False;

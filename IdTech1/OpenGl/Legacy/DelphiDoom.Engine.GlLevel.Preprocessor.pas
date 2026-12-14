@@ -108,8 +108,8 @@ begin
   if (FNumVertexes + ACount) >= FMaxVertexes then
   begin
     FMaxVertexes := FMaxVertexes + ACount + 1024;
-    gld_vertexes := Z_Realloc(gld_vertexes, FMaxVertexes * SizeOf(GLVertex), PU_LEVEL, nil);
-    gld_texcoords := Z_Realloc(gld_texcoords, FMaxVertexes * SizeOf(GLTexcoord), PU_LEVEL, nil);
+    TGlRenderRoutines.gld_vertexes := Z_Realloc(TGlRenderRoutines.gld_vertexes, FMaxVertexes * SizeOf(GLVertex), PU_LEVEL, nil);
+    TGlRenderRoutines.gld_texcoords := Z_Realloc(TGlRenderRoutines.gld_texcoords, FMaxVertexes * SizeOf(GLTexcoord), PU_LEVEL, nil);
   end;
 end;
 
@@ -123,9 +123,9 @@ var
   LVertex: PGLVertex;
 begin
   AddGlobalVertexes(ACount);
-  if (gld_vertexes <> nil) and (gld_texcoords <> nil) then
+  if (TGlRenderRoutines.gld_vertexes <> nil) and (TGlRenderRoutines.gld_texcoords <> nil) then
   begin
-    LSector := @sectorloops[ASectorId];
+    LSector := @TGlRenderRoutines.sectorloops[ASectorId];
     LSector.loops := Z_Realloc(LSector.loops, SizeOf(GLLoopDef) * (LSector.loopcount + 1), PU_LEVEL, nil);
     LLoop := @LSector.loops[LSector.loopcount];
     LLoop.mode := GL_TRIANGLE_FAN;
@@ -136,9 +136,9 @@ begin
     LPoint := APoints;
     for LIndex := 0 to ACount - 1 do
     begin
-      gld_texcoords[FNumVertexes].u := (LPoint.X / FRACUNIT) / 64.0;
-      gld_texcoords[FNumVertexes].v := (-LPoint.Y / FRACUNIT) / 64.0;
-      LVertex := @gld_vertexes[FNumVertexes];
+      TGlRenderRoutines.gld_texcoords[FNumVertexes].u := (LPoint.X / FRACUNIT) / 64.0;
+      TGlRenderRoutines.gld_texcoords[FNumVertexes].v := (-LPoint.Y / FRACUNIT) / 64.0;
+      LVertex := @TGlRenderRoutines.gld_vertexes[FNumVertexes];
       LVertex.x := -LPoint.X / MAP_SCALE;
       LVertex.y := 0.0;
       LVertex.z := LPoint.Y / MAP_SCALE;
@@ -155,29 +155,29 @@ procedure TEngineGlLevelPreprocessor.PreprocessSectors(const ACarver: IGlFlatCar
 var
   LSectorClosed: PBooleanArray;
 begin
-  LSectorClosed := TZoneRoutines.Z_Malloc2(numsectors * SizeOf(Boolean), PU_LEVEL, nil);
+  LSectorClosed := TZoneRoutines.Z_Malloc2(TSetupBaseRoutines.numsectors * SizeOf(Boolean), PU_LEVEL, nil);
   if LSectorClosed = nil then
     I_Error('gld_PreprocessSectors(): Not enough memory for array sectorclosed');
-  ZeroMemory(LSectorClosed, SizeOf(Boolean) * numsectors);
+  ZeroMemory(LSectorClosed, SizeOf(Boolean) * TSetupBaseRoutines.numsectors);
 
-  sectorloops := TZoneRoutines.Z_Malloc2(numsectors * SizeOf(GLSector), PU_LEVEL, nil);
-  if sectorloops = nil then
+  TGlRenderRoutines.sectorloops := TZoneRoutines.Z_Malloc2(TSetupBaseRoutines.numsectors * SizeOf(GLSector), PU_LEVEL, nil);
+  if TGlRenderRoutines.sectorloops = nil then
     I_Error('gld_PreprocessSectors(): Not enough memory for array sectorloops');
-  ZeroMemory(sectorloops, numsectors * SizeOf(GLSector));
+  ZeroMemory(TGlRenderRoutines.sectorloops, TSetupBaseRoutines.numsectors * SizeOf(GLSector));
 
-  FFlats.BeginLevel(numsectors);
+  FFlats.BeginLevel(TSetupBaseRoutines.numsectors);
 
-  gld_vertexes := nil;
-  gld_texcoords := nil;
+  TGlRenderRoutines.gld_vertexes := nil;
+  TGlRenderRoutines.gld_texcoords := nil;
   FMaxVertexes := 0;
   FNumVertexes := 0;
-  AddGlobalVertexes(numvertexes * 2);
+  AddGlobalVertexes(TSetupBaseRoutines.numvertexes * 2);
 
   ASectors.Preprocess;
 
   // figgi -- adapted for glnodes // JVAL
-  if glnodesver = 0 then
-    ACarver.CarveFlats(numnodes - 1,
+  if TNodesBuilderState.glnodesver = 0 then
+    ACarver.CarveFlats(TSetupBaseRoutines.numnodes - 1,
       function(const sectorid: Integer): Boolean
       begin
         Result := LSectorClosed[sectorid];
@@ -198,18 +198,18 @@ var
   LIndex: Integer;
   LSide, LLine: Integer;
 begin
-  for LIndex := 0 to numsectors - 1 do
-    if sectors[LIndex].sky and PL_SKYFLAT <> 0 then
+  for LIndex := 0 to TSetupBaseRoutines.numsectors - 1 do
+    if TSetupBaseRoutines.sectors[LIndex].sky and PL_SKYFLAT <> 0 then
     begin
-      LLine := sectors[LIndex].sky and not PL_SKYFLAT;
+      LLine := TSetupBaseRoutines.sectors[LIndex].sky and not PL_SKYFLAT;
       if LLine >= 0 then
-        if LLine < numlines then
+        if LLine < TSetupBaseRoutines.numlines then
         begin
-          LSide := lines[LLine].sidenum[0];
+          LSide := TSetupBaseRoutines.lines[LLine].sidenum[0];
           if LSide >= 0 then
-            if LSide < numsides then
+            if LSide < TSetupBaseRoutines.numsides then
             begin
-              TRendererSky.skytexture := sides[LSide].toptexture;
+              TRendererSky.skytexture := TSetupBaseRoutines.sides[LSide].toptexture;
               Exit;
             end;
         end;
@@ -234,10 +234,10 @@ begin
   if TGameSession.Precache or TGameStatState.externalpakspresent then
     TGlTextureRoutines.gld_Precache;
   PreprocessSectors(ACarver, ASectors);
-  FWalls.BeginLevel(numsegs);
+  FWalls.BeginLevel(TSetupBaseRoutines.numsegs);
   FDrawList.Release;
-  glTexCoordPointer(2, GL_FLOAT, 0, gld_texcoords);
-  glVertexPointer(3, GL_FLOAT, 0, gld_vertexes);
+  glTexCoordPointer(2, GL_FLOAT, 0, TGlRenderRoutines.gld_texcoords);
+  glVertexPointer(3, GL_FLOAT, 0, TGlRenderRoutines.gld_vertexes);
 end;
 
 end.

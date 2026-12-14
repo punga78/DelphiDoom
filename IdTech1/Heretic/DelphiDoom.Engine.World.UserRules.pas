@@ -227,23 +227,23 @@ var
 begin
   if TGameSession.DeathMatch <> 0 then
   begin
-    selections := deathmatch_p;
+    selections := TSetupBaseRoutines.deathmatch_p;
     i := TEngineRandomRoutines.P_Random mod selections;
-    destX := deathmatchstarts[i].x * FRACUNIT;
-    destY := deathmatchstarts[i].y * FRACUNIT;
+    destX := TSetupBaseRoutines.deathmatchstarts[i].x * FRACUNIT;
+    destY := TSetupBaseRoutines.deathmatchstarts[i].y * FRACUNIT;
     if player.mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-      destAngle := ANG1 * deathmatchstarts[i].angle
+      destAngle := ANG1 * TSetupBaseRoutines.deathmatchstarts[i].angle
     else
-      destAngle := ANG45 * (deathmatchstarts[i].angle div 45);
+      destAngle := ANG45 * (TSetupBaseRoutines.deathmatchstarts[i].angle div 45);
   end
   else
   begin
-    destX := playerstarts[0].x * FRACUNIT;
-    destY := playerstarts[0].y * FRACUNIT;
+    destX := TSetupBaseRoutines.playerstarts[0].x * FRACUNIT;
+    destY := TSetupBaseRoutines.playerstarts[0].y * FRACUNIT;
     if player.mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-      destAngle := ANG1 * playerstarts[0].angle
+      destAngle := ANG1 * TSetupBaseRoutines.playerstarts[0].angle
     else
-      destAngle := ANG45 * (playerstarts[0].angle div 45);
+      destAngle := ANG45 * (TSetupBaseRoutines.playerstarts[0].angle div 45);
   end;
   TTeleportRoutines.P_Teleport(player.mo, destX, destY, destAngle);
   TSoundRoutines.S_StartSound(nil, Ord(sfx_wpnup)); // Full volume laugh
@@ -512,7 +512,7 @@ end;
 //==============================================================================
 class function TUserGameRules.FlyBobs(const player: Pplayer_t): boolean;
 begin
-  result := (player.mo.flags2 and MF2_FLY <> 0) and not onground;
+  result := (player.mo.flags2 and MF2_FLY <> 0) and not TPlayerThinkRoutines.onground;
 end;
 
 //==============================================================================
@@ -561,7 +561,7 @@ end;
 //==============================================================================
 class procedure TUserGameRules.SetOnGround(const player: Pplayer_t);
 begin
-  onground := (player.mo.z <= player.mo.floorz) or (player.mo.flags2 and MF2_ONMOBJ <> 0);
+  TPlayerThinkRoutines.onground := (player.mo.z <= player.mo.floorz) or (player.mo.flags2 and MF2_ONMOBJ <> 0);
 end;
 
 //==============================================================================
@@ -601,11 +601,11 @@ begin
     mfactor := 2048;
 
   if (cmd.forwardmove <> 0) and
-     (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
+     (TPlayerThinkRoutines.onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
     TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * mfactor);
 
   if (cmd.sidemove <> 0) and
-     (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
+     (TPlayerThinkRoutines.onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
     TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * mfactor);
 
   // JVAL: Adjust speed while flying, bye-bye compatibility :(

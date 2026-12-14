@@ -53,11 +53,8 @@ uses
 procedure I_InitNetwork;
 
 var
-  // What the command line says: this node is node 0 and the hosts are the other nodes
-  net_consoleplayer: integer = 0;
   net_numnodes: integer = 1;
   net_ticdup: integer = 1;
-  net_extratics: integer = 0;
   net_port: integer = 5000 + $1d;
   net_peers: TArray<TNetNodeAddress>;
 
@@ -67,6 +64,11 @@ type
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TNetOptionRoutines = class sealed
+  public
+    class var
+      // What the command line says: this node is node 0 and the hosts are the other nodes
+      net_consoleplayer: integer;
+      net_extratics: integer;
   public
     /// <summary>Gives the reader of the options of the network game (composition root)</summary>
     class procedure I_ConfigureNetOptions(const AReader: INetCommandLineReader); static;
@@ -118,7 +120,7 @@ begin
   LOptions := net_reader.Read(net_port);
 
   net_ticdup := LOptions.TicDup;
-  net_extratics := LOptions.ExtraTics;
+  TNetOptionRoutines.net_extratics := LOptions.ExtraTics;
   net_port := LOptions.Port;
 
   case LOptions.Drone of
@@ -128,7 +130,7 @@ begin
   end;
 
   TGameSession.NetGame := LOptions.IsNetGame;
-  net_consoleplayer := LOptions.ConsolePlayer;
+  TNetOptionRoutines.net_consoleplayer := LOptions.ConsolePlayer;
   net_numnodes := LOptions.NumNodes;
   net_peers := LOptions.Peers;
 end;

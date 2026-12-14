@@ -39,9 +39,6 @@ uses
   p_mobj_h,
   r_defs;
 
-var
-  sector_list: Pmsecnode_t;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
@@ -49,6 +46,9 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TSecnodeRoutines = class sealed
+  public
+    class var
+      sector_list: Pmsecnode_t;
   strict private
     /// <summary>Adds a sector node to the lists of a sector and of a thing</summary>
     class function P_AddSecnode(ASector: Psector_t; AThing: Pmobj_t; ANextnode: Pmsecnode_t): Pmsecnode_t; static;
@@ -209,7 +209,7 @@ begin
   // allowed to move to this position, then the sector_list
   // will be attached to the Thing's mobj_t at touching_sectorlist.
 
-  sector_list := P_AddSecnode(ALd.frontsector, TMapCheck.Thing, sector_list);
+  TSecnodeRoutines.sector_list := P_AddSecnode(ALd.frontsector, TMapCheck.Thing, TSecnodeRoutines.sector_list);
 
   // Don't assume all lines are 2-sided, since some Things
   // like MT_TFOG are allowed regardless of whether their radius takes
@@ -220,7 +220,7 @@ begin
 
   if Assigned(ALd.backsector) then
     if ALd.backsector <> ALd.frontsector then
-      sector_list := P_AddSecnode(ALd.backsector, TMapCheck.Thing, sector_list);
+      TSecnodeRoutines.sector_list := P_AddSecnode(ALd.backsector, TMapCheck.Thing, TSecnodeRoutines.sector_list);
 
   result := true;
 end;
@@ -247,7 +247,7 @@ begin
   // finished, delete all nodes where m_thing is still nil. These
   // represent the sectors the Thing has vacated.
 
-  LNode := sector_list;
+  LNode := TSecnodeRoutines.sector_list;
   while Assigned(LNode) do
   begin
     LNode.m_thing := nil;
@@ -268,19 +268,19 @@ begin
 
   inc(validcount); // used to make sure we only process a line once
 
-  if internalblockmapformat then
+  if TSetupBaseRoutines.internalblockmapformat then
   begin
-    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
-    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
-    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
-    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(TSetupBaseRoutines.bmaporgx));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(TSetupBaseRoutines.bmaporgx));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(TSetupBaseRoutines.bmaporgy));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(TSetupBaseRoutines.bmaporgy));
   end
   else
   begin
-    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
-    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
-    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
-    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - TSetupBaseRoutines.bmaporgx);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - TSetupBaseRoutines.bmaporgx);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - TSetupBaseRoutines.bmaporgy);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - TSetupBaseRoutines.bmaporgy);
   end;
 
   for LBx := LXl to LXh do
@@ -289,18 +289,18 @@ begin
 
   // Add the sector of the (x,y) point to sector_list.
 
-  sector_list := TSecnodeRoutines.P_AddSecnode(Psubsector_t(AThing.subsector).sector, AThing, sector_list);
+  TSecnodeRoutines.sector_list := TSecnodeRoutines.P_AddSecnode(Psubsector_t(AThing.subsector).sector, AThing, TSecnodeRoutines.sector_list);
 
   // Now delete any nodes that won't be used. These are the ones where
   // m_thing is still nil.
 
-  LNode := sector_list;
+  LNode := TSecnodeRoutines.sector_list;
   while Assigned(LNode) do
   begin
     if not Assigned(LNode.m_thing) then
     begin
-      if LNode = sector_list then
-        sector_list := LNode.m_tnext;
+      if LNode = TSecnodeRoutines.sector_list then
+        TSecnodeRoutines.sector_list := LNode.m_tnext;
       LNode := P_DelSecnode(LNode);
     end
     else

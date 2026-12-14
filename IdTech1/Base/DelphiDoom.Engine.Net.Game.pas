@@ -289,9 +289,9 @@ begin
   // I_InitNetwork sets netgame and what the command line says
   I_InitNetwork;
 
-  TGameSession.ConsolePlayer := net_consoleplayer;
-  TGameSession.displayplayer := net_consoleplayer;
-  ticdup := net_ticdup;
+  TGameSession.ConsolePlayer := TNetOptionRoutines.net_consoleplayer;
+  TGameSession.displayplayer := TNetOptionRoutines.net_consoleplayer;
+  TNetLoopState.ticdup := net_ticdup;
 
   FServices := TEngineNetServices.Create(FClock, FShutdown);
   FServicesReference := FServices;
@@ -302,13 +302,13 @@ begin
       LTransport := TNetFactory.CreateWinsockTransport(net_port, net_peers);
 
     LSettings := TNetSyncSettings.Make(net_numnodes, MAXPLAYERS, TGameSession.ConsolePlayer);
-    LSettings.TicDup := ticdup;
-    LSettings.ExtraTics := net_extratics;
+    LSettings.TicDup := TNetLoopState.ticdup;
+    LSettings.ExtraTics := TNetOptionRoutines.net_extratics;
     LSettings.TicRate := TICRATE;
     FSync := TNetFactory.CreateTicSync(LSettings, LTransport, TNetFactory.CreateCodec(SizeOf(ticcmd_t)),
       FClock, FLog, FGame, FServices, FServices, FServices);
     FPlanner := FSync as INetTicPlanner;
-    FConsistency := TNetFactory.CreateConsistencyTracker(MAXPLAYERS, ticdup);
+    FConsistency := TNetFactory.CreateConsistencyTracker(MAXPLAYERS, TNetLoopState.ticdup);
 
     if TGameSession.NetGame then
     begin
@@ -386,7 +386,7 @@ begin
 
     TRendererInterpolation.didinterpolations := false;
     TRendererInterpolation.storedpolyinterpolations := false;
-    firstinterpolation := true;
+    TNetLoopState.firstinterpolation := true;
 
     // wait for new tics if needed
     repeat
@@ -407,22 +407,22 @@ begin
         if interpolate then
         begin
           if not TRendererInterpolation.didinterpolations then
-            TRendererInterpolation.R_StoreInterpolationData(LEnterTime, LCounts * ticdup);
+            TRendererInterpolation.R_StoreInterpolationData(LEnterTime, LCounts * TNetLoopState.ticdup);
           if TRendererInterpolation.R_Interpolate then
           begin
             TRendererInterpolation.didinterpolations := true;
             TMainRoutines.D_Display;
-            firstinterpolation := false;
+            TNetLoopState.firstinterpolation := false;
           end;
         end
-        else if interpolateoncapped and firstinterpolation then
+        else if interpolateoncapped and TNetLoopState.firstinterpolation then
         begin
-          TRendererInterpolation.R_StoreInterpolationData(LEnterTime, LCounts * ticdup);
+          TRendererInterpolation.R_StoreInterpolationData(LEnterTime, LCounts * TNetLoopState.ticdup);
           if TRendererInterpolation.R_Interpolate then
           begin
             TRendererInterpolation.didinterpolations := true;
             TMainRoutines.D_Display;
-            firstinterpolation := false;
+            TNetLoopState.firstinterpolation := false;
           end;
         end;
       end;
@@ -440,7 +440,7 @@ begin
     begin
       Dec(LCounts);
 
-      for LDuplicate := 0 to ticdup - 1 do
+      for LDuplicate := 0 to TNetLoopState.ticdup - 1 do
       begin
         FPlanner.VerifyCanRunTic;
         if TMainRoutines.advancedemo then
@@ -454,9 +454,9 @@ begin
         Inc(TGameSession.GameTic);
 
         // modify command for duplicated tics
-        if LDuplicate <> ticdup - 1 then
+        if LDuplicate <> TNetLoopState.ticdup - 1 then
         begin
-          LBuffer := (TGameSession.GameTic div ticdup) mod BACKUPTICS;
+          LBuffer := (TGameSession.GameTic div TNetLoopState.ticdup) mod BACKUPTICS;
           for LPlayer := 0 to MAXPLAYERS - 1 do
             ClearDuplicatedCommand(LPlayer, LBuffer);
         end;
@@ -467,7 +467,7 @@ begin
     // Update display, next frame, with current state.
     if not TRendererInterpolation.didinterpolations or (Ord(TGameSession.GameState) <> wipegamestate) then
     begin
-      firstinterpolation := true;
+      TNetLoopState.firstinterpolation := true;
       TMainRoutines.D_Display;
     end;
   except
@@ -490,7 +490,7 @@ begin
     G_Ticker;
     Inc(TGameSession.GameTic);
     FSync.EndSingleTic;
-    firstinterpolation := true;
+    TNetLoopState.firstinterpolation := true;
     TMainRoutines.D_Display;
   except
     on E: ENetException do

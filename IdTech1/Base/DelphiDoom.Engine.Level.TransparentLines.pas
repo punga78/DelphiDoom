@@ -39,18 +39,18 @@ var
   LInner: Integer;
   LLine: Pline_t;
 begin
-  for LIndex := 0 to numlines - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    LLine := @lines[LIndex];
+    LLine := @TSetupBaseRoutines.lines[LIndex];
     if LLine.special <> TRANSPARENT_LINE_SPECIAL then
       Continue;
     if LLine.tag = 0 then
       LLine.renderflags := LLine.renderflags or LRF_TRANSPARENT
     else
     begin
-      for LInner := 0 to numlines - 1 do
-        if lines[LInner].tag = LLine.tag then
-          lines[LInner].renderflags := lines[LInner].renderflags or LRF_TRANSPARENT
+      for LInner := 0 to TSetupBaseRoutines.numlines - 1 do
+        if TSetupBaseRoutines.lines[LInner].tag = LLine.tag then
+          TSetupBaseRoutines.lines[LInner].renderflags := TSetupBaseRoutines.lines[LInner].renderflags or LRF_TRANSPARENT
     end;
   end;
 end;

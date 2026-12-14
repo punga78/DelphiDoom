@@ -97,8 +97,14 @@ uses
   DelphiDoom.Voxel.MeshDdvoxMap,
   DelphiDoom.Engine.Voxel.MeshRenderer;
 
-var
-  vx_membuffer: pointer = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TGlVoxelsData = class sealed
+  public
+    class var
+      vx_membuffer: pointer;
+      voxeltexture: TGLuint;
+  end;
 
 const
   FLG_SKIPX0 = 1;
@@ -260,7 +266,7 @@ begin
   LVoxelsize := ACube.Size;
   LCells := ACube.Cells;
 
-  LVoxelbuffer := vx_membuffer;
+  LVoxelbuffer := TGlVoxelsData.vx_membuffer;
   gld_ClearVoxelBuffer(LVoxelbuffer, LVoxelsize);
   LIdx := 0;
   for LXx := 0 to LVoxelsize - 1 do
@@ -670,9 +676,6 @@ begin
       glDeleteLists(FPrecalc[LI], 1);
 end;
 
-var
-  voxeltexture: TGLuint;
-
 //==============================================================================
 //
 // TVoxelModel.Draw
@@ -680,7 +683,7 @@ var
 //==============================================================================
 procedure TVoxelModel.Draw(const AFrm: Integer; const ARot: angle_t);
 begin
-  glBindTexture(GL_TEXTURE_2D, voxeltexture);
+  glBindTexture(GL_TEXTURE_2D, TGlVoxelsData.voxeltexture);
   if ARot = 0 then
     glCallList(FPrecalc[AFrm])
   else
@@ -716,8 +719,8 @@ begin
         inc(LDest);
       end;
 
-  glGenTextures(1, @voxeltexture);
-  glBindTexture(GL_TEXTURE_2D, voxeltexture);
+  glGenTextures(1, @TGlVoxelsData.voxeltexture);
+  glBindTexture(GL_TEXTURE_2D, TGlVoxelsData.voxeltexture);
 
   glTexImage2D(GL_TEXTURE_2D, 0, gl_tex_format,
                512, 512,
@@ -742,9 +745,9 @@ begin
   LSize := SizeOf(voxelbuffer_t);
 
   TGlVoxelLocalRoutines.gld_InitVoxelTexture;
-  vx_membuffer := malloc(LSize);
+  TGlVoxelsData.vx_membuffer := malloc(LSize);
   TVoxelRoutines.VX_InitVoxels;
-  memfree(vx_membuffer, LSize);
+  memfree(TGlVoxelsData.vx_membuffer, LSize);
 end;
 
 //==============================================================================
@@ -755,7 +758,7 @@ end;
 class procedure TGlVoxelRoutines.gld_VoxelsDone;
 begin
   TVoxelRoutines.VX_VoxelsDone;
-  glDeleteTextures(1, @voxeltexture);
+  glDeleteTextures(1, @TGlVoxelsData.voxeltexture);
 end;
 
 end.

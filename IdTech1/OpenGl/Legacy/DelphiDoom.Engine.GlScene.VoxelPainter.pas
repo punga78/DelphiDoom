@@ -80,7 +80,7 @@ var
   LRestoreEquation: Boolean;
   LAngleDifference, LSpinAngle: angle_t;
 begin
-  LInfo := @voxelstates[AIndex];
+  LInfo := @TVoxelRoutines.voxelstates[AIndex];
 
   LRestoreBlend := False;
   LRestoreEquation := False;
@@ -120,9 +120,9 @@ begin
       TGlRenderRoutines.gld_StaticLight(ASprite.light);
   end;
 
-  last_gltexture := nil;
+  TGlTextureRoutines.last_gltexture := nil;
 
-  LVoxelItem := @voxelmanager.items[LInfo.voxelidx];
+  LVoxelItem := @TVoxelRoutines.voxelmanager.items[LInfo.voxelidx];
   // the model is made with the voxel (VX_AddVoxel): it is nil only after VX_VoxelsDone
   if LVoxelItem.voxel = nil then
   begin

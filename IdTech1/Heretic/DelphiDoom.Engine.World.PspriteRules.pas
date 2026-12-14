@@ -487,16 +487,19 @@ const
 const
   MAX_MACE_SPOTS = 8;
 
-var
-  MaceSpotCount: integer;
-
 type
   macespot_t = record
     x, y: fixed_t;
   end;
 
-var
-  MaceSpots: array[0..MAX_MACE_SPOTS - 1] of macespot_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPspriteRulesData = class sealed
+  public
+    class var
+      MaceSpotCount: integer;
+      MaceSpots: array[0..MAX_MACE_SPOTS - 1] of macespot_t;
+  end;
 
 //---------------------------------------------------------------------------
 //
@@ -509,7 +512,7 @@ var
 //==============================================================================
 class procedure THereticWeaponActions.P_OpenWeapons;
 begin
-  MaceSpotCount := 0;
+  TPspriteRulesData.MaceSpotCount := 0;
 end;
 
 //---------------------------------------------------------------------------
@@ -521,12 +524,12 @@ end;
 //==============================================================================
 class procedure THereticWeaponActions.P_AddMaceSpot(mthing: Pmapthing_t);
 begin
-  if MaceSpotCount = MAX_MACE_SPOTS then
-    I_Error('P_AddMaceSpot: Too many mace spots: %d.', [MaceSpotCount]);
+  if TPspriteRulesData.MaceSpotCount = MAX_MACE_SPOTS then
+    I_Error('P_AddMaceSpot: Too many mace spots: %d.', [TPspriteRulesData.MaceSpotCount]);
 
-  MaceSpots[MaceSpotCount].x := mthing.x * FRACUNIT;
-  MaceSpots[MaceSpotCount].y := mthing.y * FRACUNIT;
-  inc(MaceSpotCount);
+  TPspriteRulesData.MaceSpots[TPspriteRulesData.MaceSpotCount].x := mthing.x * FRACUNIT;
+  TPspriteRulesData.MaceSpots[TPspriteRulesData.MaceSpotCount].y := mthing.y * FRACUNIT;
+  inc(TPspriteRulesData.MaceSpotCount);
 end;
 
 //---------------------------------------------------------------------------
@@ -544,9 +547,9 @@ var
   ss: Psubsector_t;
 begin
   TMapUtilRoutines.P_UnsetThingPosition(mo);
-  spot := TEngineRandomRoutines.P_Random mod MaceSpotCount;
-  mo.x := MaceSpots[spot].x;
-  mo.y := MaceSpots[spot].y;
+  spot := TEngineRandomRoutines.P_Random mod TPspriteRulesData.MaceSpotCount;
+  mo.x := TPspriteRulesData.MaceSpots[spot].x;
+  mo.y := TPspriteRulesData.MaceSpots[spot].y;
   ss := TRendererMain.R_PointInSubsector(mo.x, mo.y);
   mo.z := ss.sector.floorheight;
   mo.floorz := mo.z;
@@ -567,7 +570,7 @@ class procedure THereticWeaponActions.P_CloseWeapons;
 var
   spot: integer;
 begin
-  if MaceSpotCount = 0 then // No maces placed
+  if TPspriteRulesData.MaceSpotCount = 0 then // No maces placed
     exit;
 
   if (TGameSession.DeathMatch <> 0) and (TEngineRandomRoutines.P_Random < 64) then
@@ -575,8 +578,8 @@ begin
     exit;
   end;
 
-  spot := TEngineRandomRoutines.P_Random mod MaceSpotCount;
-  TMobjBaseRoutines.P_SpawnMobj(MaceSpots[spot].x, MaceSpots[spot].y, ONFLOORZ, Ord(MT_WMACE));
+  spot := TEngineRandomRoutines.P_Random mod TPspriteRulesData.MaceSpotCount;
+  TMobjBaseRoutines.P_SpawnMobj(TPspriteRulesData.MaceSpots[spot].x, TPspriteRulesData.MaceSpots[spot].y, ONFLOORZ, Ord(MT_WMACE));
 end;
 
 //==============================================================================
@@ -811,7 +814,7 @@ begin
   angle := player.mo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
-  PuffType := MT_BEAKPUFF;
+  TMobjRoutines.PuffType := MT_BEAKPUFF;
   TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   if TMapAim.LineTarget <> nil then
   begin
@@ -840,7 +843,7 @@ begin
   angle := player.mo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
-  PuffType := MT_BEAKPUFF;
+  TMobjRoutines.PuffType := MT_BEAKPUFF;
   TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   if TMapAim.LineTarget <> nil then
     player.mo.angle := TRendererMain.R_PointToAngle2(player.mo.x,  player.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
@@ -868,7 +871,7 @@ begin
   angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
-  PuffType := MT_STAFFPUFF;
+  TMobjRoutines.PuffType := MT_STAFFPUFF;
   TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   if TMapAim.LineTarget <> nil then
   begin
@@ -898,7 +901,7 @@ begin
   angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
-  PuffType := MT_STAFFPUFF2;
+  TMobjRoutines.PuffType := MT_STAFFPUFF2;
   TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   if TMapAim.LineTarget <> nil then
   begin
@@ -930,8 +933,8 @@ begin
   if player.refire <> 0 then
     angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
 
-  PuffType := MT_BLASTERPUFF1;
-  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+  TMobjRoutines.PuffType := MT_BLASTERPUFF1;
+  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, TCommonAttackActions.bulletslope, damage);
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_blssht));
 end;
 
@@ -979,8 +982,8 @@ begin
   angle := mo.angle;
   if player.refire <> 0 then
     angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
-  PuffType := MT_GOLDWANDPUFF1;
-  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+  TMobjRoutines.PuffType := MT_GOLDWANDPUFF1;
+  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, TCommonAttackActions.bulletslope, damage);
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gldhit));
 end;
 
@@ -1004,16 +1007,16 @@ begin
     player.ammo[Ord(am_goldwand)] := player.ammo[Ord(am_goldwand)] - USE_GWND_AMMO_1
   else
     player.ammo[Ord(am_goldwand)] := player.ammo[Ord(am_goldwand)] - USE_GWND_AMMO_2;
-  PuffType := MT_GOLDWANDPUFF2;
+  TMobjRoutines.PuffType := MT_GOLDWANDPUFF2;
   TCommonAttackActions.P_BulletSlope(mo);
-  momz := TEngineFixedRoutines.FixedMul(mobjinfo[Ord(MT_GOLDWANDFX2)].speed, bulletslope);
+  momz := TEngineFixedRoutines.FixedMul(mobjinfo[Ord(MT_GOLDWANDFX2)].speed, TCommonAttackActions.bulletslope);
   TMobjRoutines.P_SpawnMissileAngle(mo, Ord(MT_GOLDWANDFX2), mo.angle - (ANG45 div 8), momz);
   TMobjRoutines.P_SpawnMissileAngle(mo, Ord(MT_GOLDWANDFX2), mo.angle + (ANG45 div 8), momz);
   angle := mo.angle - (ANG45 div 8);
   for i := 0 to 4 do
   begin
     damage := 1 + (TEngineRandomRoutines.P_Random and 7);
-    TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+    TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, TCommonAttackActions.bulletslope, damage);
     angle := angle + ((ANG45 div 8) * 2) div 4;
   end;
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gldhit));
@@ -1424,14 +1427,14 @@ begin
   // even if it exploded immediately.
 
   if TGameSession.NetGame then // Multi-player game
-    MissileMobj.special2 := TPlayerArtifactRoutines.P_GetPlayerNum(player)
+    TMobjRoutines.MissileMobj.special2 := TPlayerArtifactRoutines.P_GetPlayerNum(player)
   else // Always use red missiles in single player games
-    MissileMobj.special2 := 2;
+    TMobjRoutines.MissileMobj.special2 := 2;
 
   if TMapAim.LineTarget <> nil then
-    MissileMobj.special1 := NativeInt(TMapAim.LineTarget);
+    TMobjRoutines.MissileMobj.special1 := NativeInt(TMapAim.LineTarget);
 
-  TSoundRoutines.S_StartSound(MissileMobj, Ord(sfx_hrnpow));
+  TSoundRoutines.S_StartSound(TMobjRoutines.MissileMobj, Ord(sfx_hrnpow));
 end;
 
 //----------------------------------------------------------------------------
@@ -1737,14 +1740,14 @@ begin
     damage := TEngineMapBlockRoutines.HITDICE(2);
     dist := 4 * TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
     angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $20000);
-    PuffType := MT_GAUNTLETPUFF2;
+    TMobjRoutines.PuffType := MT_GAUNTLETPUFF2;
   end
   else
   begin
     damage := TEngineMapBlockRoutines.HITDICE(2);
     dist := TCommonGameDependentActions.P_GetPlayerMeleeRange(player) + 1;
     angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
-    PuffType := MT_GAUNTLETPUFF1;
+    TMobjRoutines.PuffType := MT_GAUNTLETPUFF1;
   end;
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, dist);
   TMapBaseRoutines.P_LineAttack(player.mo, angle, dist, slope, damage);

@@ -38,8 +38,13 @@ uses
   r_defs,
   m_fixed;
 
-var
-  glnodesver: integer = 0;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TNodesBuilderState = class sealed
+  public
+    class var
+      glnodesver: integer;
+  end;
 
 const
   gNd2 = $32644E67;

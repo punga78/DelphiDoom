@@ -4697,12 +4697,12 @@ var
   ceilingheights: TArray<Integer>;
   heights: TRendererHeightRange;
 begin
-  SetLength(floorheights, numsectors);
-  SetLength(ceilingheights, numsectors);
-  for i := 0 to numsectors - 1 do
+  SetLength(floorheights, TSetupBaseRoutines.numsectors);
+  SetLength(ceilingheights, TSetupBaseRoutines.numsectors);
+  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    floorheights[i] := sectors[i].floorheight;
-    ceilingheights[i] := sectors[i].ceilingheight;
+    floorheights[i] := TSetupBaseRoutines.sectors[i].floorheight;
+    ceilingheights[i] := TSetupBaseRoutines.sectors[i].ceilingheight;
   end;
 
   heights := TRendererSegs2Local.R_LevelPrecalc.MeasureHeights(floorheights, ceilingheights);
@@ -4727,15 +4727,15 @@ var
   invlength: TArray<Double>;
   li: Pseg_t;
 begin
-  SetLength(startx, numsegs);
-  SetLength(starty, numsegs);
-  SetLength(endx, numsegs);
-  SetLength(endy, numsegs);
-  SetLength(maplength, numsegs);
-  SetLength(invlength, numsegs);
-  for i := 0 to numsegs - 1 do
+  SetLength(startx, TSetupBaseRoutines.numsegs);
+  SetLength(starty, TSetupBaseRoutines.numsegs);
+  SetLength(endx, TSetupBaseRoutines.numsegs);
+  SetLength(endy, TSetupBaseRoutines.numsegs);
+  SetLength(maplength, TSetupBaseRoutines.numsegs);
+  SetLength(invlength, TSetupBaseRoutines.numsegs);
+  for i := 0 to TSetupBaseRoutines.numsegs - 1 do
   begin
-    li := @segs[i];
+    li := @TSetupBaseRoutines.segs[i];
     startx[i] := li.v1.x;
     starty[i] := li.v1.y;
     endx[i] := li.v2.x;
@@ -4744,9 +4744,9 @@ begin
 
   TRendererSegs2Local.R_LevelPrecalc.MeasureSegments(startx, starty, endx, endy, maplength, invlength);
 
-  for i := 0 to numsegs - 1 do
+  for i := 0 to TSetupBaseRoutines.numsegs - 1 do
   begin
-    li := @segs[i];
+    li := @TSetupBaseRoutines.segs[i];
     li.map_length := maplength[i];
     li.inv_length := invlength[i];
   end;

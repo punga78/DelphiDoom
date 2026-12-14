@@ -114,8 +114,8 @@ end;
 
 procedure TEngineNetServices.Trace(const AText: string);
 begin
-  if TMainRoutines.devparm and (debugfile <> nil) then
-    fprintf(debugfile, '%s', [AText]);
+  if TMainRoutines.devparm and (TIoRoutines.debugfile <> nil) then
+    fprintf(TIoRoutines.debugfile, '%s', [AText]);
 end;
 
 // Called while the game waits for the other players: the key ESC aborts
@@ -134,12 +134,12 @@ begin
 
   TSystemRoutines.I_StartTic;
   repeat
-    LEvent := @events[eventtail];
+    LEvent := @TEventQueueState.events[TEventQueueState.eventtail];
     if (LEvent._type = ev_keydown) and (LEvent.data1 = KEY_ESCAPE) then
       FShutdown.Fail('D_CheckAbort(): Network game synchronization aborted.');
 
-    eventtail := (eventtail + 1) and (MAXEVENTS - 1);
-  until eventtail = eventhead;
+    TEventQueueState.eventtail := (TEventQueueState.eventtail + 1) and (MAXEVENTS - 1);
+  until TEventQueueState.eventtail = TEventQueueState.eventhead;
 end;
 
 end.

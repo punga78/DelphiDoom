@@ -80,7 +80,7 @@ procedure TRendererCustomColormapRules.StoreBaseColormaps(const ABytes: Pointer;
 begin
   TRendererData.def_colormaps := Z_Malloc(ALength, PU_STATIC, nil);
   TDelphiRoutines.memcpy(TRendererData.def_colormaps, ABytes, ALength);
-  v_translation := TRendererData.def_colormaps;
+  TVideoRoutines.v_translation := TRendererData.def_colormaps;
 end;
 
 function TRendererCustomColormapRules.IsColormapName(const AName: string): Boolean;
@@ -118,7 +118,7 @@ begin
   LColormap := -1;
   if Psubsector_t(APlayer.mo.subsector).sector.heightsec > -1 then
   begin
-    LSector := @sectors[Psubsector_t(APlayer.mo.subsector).sector.heightsec];
+    LSector := @TSetupBaseRoutines.sectors[Psubsector_t(APlayer.mo.subsector).sector.heightsec];
     if TRendererMain.viewz < LSector.floorheight then
       LColormap := LSector.bottommap
     else if TRendererMain.viewz > LSector.ceilingheight then

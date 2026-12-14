@@ -77,9 +77,14 @@ uses
   p_common,
   DelphiDoom.Scanner.ConstTable;
 
-var
-  // the rules of the table (names, buckets, duplicates) are in Framework\Scanner
-  consts: TScannerConstTable = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TScriptConstsData = class sealed
+  public
+    class var
+      // the rules of the table (names, buckets, duplicates) are in Framework\Scanner
+      consts: TScannerConstTable;
+  end;
 
 function SC_AddConst(const AName: string; const AValue: integer): boolean;
 begin
@@ -93,8 +98,8 @@ end;
 //==============================================================================
 class procedure TScriptConstRoutines.SC_InitConsts;
 begin
-  FreeAndNil(consts);
-  consts := TScannerConstTable.Create;
+  FreeAndNil(TScriptConstsData.consts);
+  TScriptConstsData.consts := TScannerConstTable.Create;
 
   SC_AddConst('C_ARG1', 0);
   SC_AddConst('C_ARG2', 1);
@@ -246,7 +251,7 @@ end;
 //==============================================================================
 class procedure TScriptConstRoutines.SC_ShutDownConsts;
 begin
-  FreeAndNil(consts);
+  FreeAndNil(TScriptConstsData.consts);
 end;
 
 //==============================================================================
@@ -257,10 +262,10 @@ end;
 class function TScriptConstRoutines.SC_AddConst(const AName: string; const AValue: integer): boolean;
 begin
   // without SC_InitConsts the old table was nil and the call crashed
-  if not Assigned(consts) then
-    consts := TScannerConstTable.Create;
+  if not Assigned(TScriptConstsData.consts) then
+    TScriptConstsData.consts := TScannerConstTable.Create;
 
-  case consts.Add(AName, AValue) of
+  case TScriptConstsData.consts.Add(AName, AValue) of
     carEmptyName:
       begin
         I_Warning('SC_AddConst(): Trying to add const in hash without a name, value="%d"'#13#10, [AValue]);
@@ -285,13 +290,13 @@ class function TScriptConstRoutines.SC_GetConst(const AName: string; var AValue:
 var
   LFound: integer;
 begin
-  if not Assigned(consts) then
+  if not Assigned(TScriptConstsData.consts) then
   begin
     result := false;
     exit;
   end;
 
-  result := consts.TryGet(AName, LFound);
+  result := TScriptConstsData.consts.TryGet(AName, LFound);
   if result then
     AValue := LFound;
 end;

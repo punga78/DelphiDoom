@@ -111,22 +111,22 @@ end;
 function TEngineGlLevelRendererSteps.FindOwnNodes(AMapLump: Integer): Boolean;
 begin
   Result := False;
-  if useglnodesifavailable and not G_NeedsCompatibilityMode and not hasudmfdata then
+  if useglnodesifavailable and not G_NeedsCompatibilityMode and not TUdmfState.hasudmfdata then
   begin
-    glmapnum := FNodes.FindGlMapLump(AMapLump);
-    glnodesver := FNodes.DetectGlNodesVersion(glmapnum);
-    Result := glnodesver > 0;
+    TGlSetupRoutines.glmapnum := FNodes.FindGlMapLump(AMapLump);
+    TNodesBuilderState.glnodesver := FNodes.DetectGlNodesVersion(TGlSetupRoutines.glmapnum);
+    Result := TNodesBuilderState.glnodesver > 0;
   end
   else
   begin
-    glmapnum := -1;
-    glnodesver := 0;
+    TGlSetupRoutines.glmapnum := -1;
+    TNodesBuilderState.glnodesver := 0;
   end;
 end;
 
 procedure TEngineGlLevelRendererSteps.LoadVertexes(ALump: Integer);
 begin
-  TGlSetupRoutines.P_GLLoadVertexes(ALump, glmapnum + Ord(ML_GL_VERTS));
+  TGlSetupRoutines.P_GLLoadVertexes(ALump, TGlSetupRoutines.glmapnum + Ord(ML_GL_VERTS));
 end;
 
 procedure TEngineGlLevelRendererSteps.CompleteSectors;
@@ -138,8 +138,8 @@ var
   LIndex: Integer;
   LSeg: Pseg_t;
 begin
-  LSeg := @segs[0];
-  for LIndex := 0 to numsegs - 1 do
+  LSeg := @TSetupBaseRoutines.segs[0];
+  for LIndex := 0 to TSetupBaseRoutines.numsegs - 1 do
   begin
     LSeg.iSegID := LIndex;
     if LSeg.miniseg then
@@ -155,21 +155,21 @@ var
   LGlMapName: string;
 begin
   // glnodesver is read again: the GWA built after FindOwnNodes writes it too
-  Result := (glnodesver > 0) and (glmapnum <> -1);
+  Result := (TNodesBuilderState.glnodesver > 0) and (TGlSetupRoutines.glmapnum <> -1);
   if not Result then
     Exit;
 
-  LGlMapName := FLumps.NameOf(glmapnum);
-  printf(' GL nodes v%d found (%s)'#13#10, [glnodesver, LGlMapName]);
-  if glnodesver >= 3 then
-    TGlSetupRoutines.P_LoadSubsectorsV3V5(glmapnum + Ord(ML_GL_SSECT))
+  LGlMapName := FLumps.NameOf(TGlSetupRoutines.glmapnum);
+  printf(' GL nodes v%d found (%s)'#13#10, [TNodesBuilderState.glnodesver, LGlMapName]);
+  if TNodesBuilderState.glnodesver >= 3 then
+    TGlSetupRoutines.P_LoadSubsectorsV3V5(TGlSetupRoutines.glmapnum + Ord(ML_GL_SSECT))
   else
-    FMap.LoadSubsectors(glmapnum + Ord(ML_GL_SSECT));
-  if glnodesver >= 4 then
-    TGlSetupRoutines.P_LoadNodesV4V5(glmapnum + Ord(ML_GL_NODES))
+    FMap.LoadSubsectors(TGlSetupRoutines.glmapnum + Ord(ML_GL_SSECT));
+  if TNodesBuilderState.glnodesver >= 4 then
+    TGlSetupRoutines.P_LoadNodesV4V5(TGlSetupRoutines.glmapnum + Ord(ML_GL_NODES))
   else
-    FMap.LoadNodes(glmapnum + Ord(ML_GL_NODES));
-  TGlSetupRoutines.P_LoadGLSegs(glmapnum + Ord(ML_GL_SEGS));
+    FMap.LoadNodes(TGlSetupRoutines.glmapnum + Ord(ML_GL_NODES));
+  TGlSetupRoutines.P_LoadGLSegs(TGlSetupRoutines.glmapnum + Ord(ML_GL_SEGS));
 end;
 
 procedure TEngineGlLevelRendererSteps.ReportStandardNodes;

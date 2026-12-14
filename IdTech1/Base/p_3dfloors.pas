@@ -142,7 +142,7 @@ begin
   ss := TRendererMain.R_PointInSubsector(m.x, m.y);
   if ss.sector.midsec >= 0 then
   begin
-    msec := @sectors[ss.sector.midsec];
+    msec := @TSetupBaseRoutines.sectors[ss.sector.midsec];
     if m.z <= msec.floorheight then
       result := 0
     else
@@ -163,7 +163,7 @@ var
 begin
   if s.midsec >= 0 then
   begin
-    msec := @sectors[s.midsec];
+    msec := @TSetupBaseRoutines.sectors[s.midsec];
     if z <= msec.floorheight then
       result := 0
     else
@@ -195,7 +195,7 @@ begin
 
   if ss.sector.midsec >= 0 then
   begin
-    msec := @sectors[ss.sector.midsec];
+    msec := @TSetupBaseRoutines.sectors[ss.sector.midsec];
     result := msec.ceilingheight;
   end
   else
@@ -224,7 +224,7 @@ begin
 
   if ss.sector.midsec >= 0 then
   begin
-    msec := @sectors[ss.sector.midsec];
+    msec := @TSetupBaseRoutines.sectors[ss.sector.midsec];
     result := msec.floorheight;
   end
   else
@@ -244,7 +244,7 @@ begin
   ss := TRendererMain.R_PointInSubsector(x, y);
   if ss.sector.midsec >= 0 then
   begin
-    msec := @sectors[ss.sector.midsec];
+    msec := @TSetupBaseRoutines.sectors[ss.sector.midsec];
     if z <= msec.floorheight then
       result := TSlopeRoutines.P_FloorHeight(ss.sector, x, y)
     else
@@ -267,7 +267,7 @@ begin
   ss := TRendererMain.R_PointInSubsector(x, y);
   if ss.sector.midsec >= 0 then
   begin
-    msec := @sectors[ss.sector.midsec];
+    msec := @TSetupBaseRoutines.sectors[ss.sector.midsec];
     if z > msec.floorheight then
       result := TSlopeRoutines.P_CeilingHeight(ss.sector, x, y)
     else
@@ -308,7 +308,7 @@ var
 begin
   if s.midsec >= 0 then
   begin
-    msec := @sectors[s.midsec];
+    msec := @TSetupBaseRoutines.sectors[s.midsec];
     if z <= msec.floorheight then
       result := TSlopeRoutines.P_FloorHeight(s, x, y)
     else
@@ -329,7 +329,7 @@ var
 begin
   if s.midsec >= 0 then
   begin
-    msec := @sectors[s.midsec];
+    msec := @TSetupBaseRoutines.sectors[s.midsec];
     if z > msec.floorheight then
       result := TSlopeRoutines.P_CeilingHeight(s, x, y)
     else
@@ -352,7 +352,7 @@ begin
   s := TRendererMain.R_PointInSubsector(x, y);
   if s.sector.midsec >= 0 then
   begin
-    sec := @sectors[s.sector.midsec];
+    sec := @TSetupBaseRoutines.sectors[s.sector.midsec];
     result := (z >= sec.floorheight - radious) and (z <= sec.ceilingheight + radious);
   end
   else
@@ -369,9 +369,9 @@ var
   i: integer;
   s, sec: integer;
 begin
-  for i := 0 to numlines - 1 do
+  for i := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    case lines[i].special of
+    case TSetupBaseRoutines.lines[i].special of
       // JVAL: Middle sector (3d floor)
 {$IFDEF HEXEN}
       253:
@@ -379,12 +379,12 @@ begin
       281:
 {$ENDIF}
         begin
-          sec := TDelphiRoutines.pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
+          sec := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[i].sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t));
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
           begin
-            sectors[s].midsec := sec;
-            sectors[s].midline := i;
+            TSetupBaseRoutines.sectors[s].midsec := sec;
+            TSetupBaseRoutines.sectors[s].midline := i;
           end;
         end;
     end;

@@ -316,20 +316,20 @@ begin
 
 // -----------------------------------------------------------------------------
 // Calculate the starting point of lightmap
-  FOriginX := LightmapToOpenGlX(OpenGlToLightmapX(camera.position[0] - LIGHTMAPSIZEX * LIGHTMAPUNIT / MAP_COEFF / 2));
-  FOriginY := LightmapToOpenGlY(OpenGlToLightmapY(camera.position[1] - LIGHTMAPSIZEY * LIGHTMAPUNIT / MAP_COEFF / 2));
-  FOriginZ := LightmapToOpenGlZ(OpenGlToLightmapZ(camera.position[2] - LIGHTMAPSIZEZ * LIGHTMAPUNIT / MAP_COEFF / 2));
+  FOriginX := LightmapToOpenGlX(OpenGlToLightmapX(TGlDefsState.camera.position[0] - LIGHTMAPSIZEX * LIGHTMAPUNIT / MAP_COEFF / 2));
+  FOriginY := LightmapToOpenGlY(OpenGlToLightmapY(TGlDefsState.camera.position[1] - LIGHTMAPSIZEY * LIGHTMAPUNIT / MAP_COEFF / 2));
+  FOriginZ := LightmapToOpenGlZ(OpenGlToLightmapZ(TGlDefsState.camera.position[2] - LIGHTMAPSIZEZ * LIGHTMAPUNIT / MAP_COEFF / 2));
 
-  if camera.rotation[0] >= 25.0 then
+  if TGlDefsState.camera.rotation[0] >= 25.0 then
     FOriginY := FOriginY - LIGHTMAPSIZEY * LIGHTMAPUNIT / MAP_COEFF / 2 + 1.0
-  else if camera.rotation[0] <= -25.0 then
+  else if TGlDefsState.camera.rotation[0] <= -25.0 then
     FOriginY := FOriginY + LIGHTMAPSIZEY * LIGHTMAPUNIT / MAP_COEFF / 2 - 1.0;
 
-  if (camera.rotation[1] <= 45.0) and (camera.rotation[1] >= -45.0) then
+  if (TGlDefsState.camera.rotation[1] <= 45.0) and (TGlDefsState.camera.rotation[1] >= -45.0) then
     FOriginZ := FOriginZ - LIGHTMAPSIZEZ * LIGHTMAPUNIT / MAP_COEFF / 2 + 1.0
-  else if (camera.rotation[1] <= 135.0) and (camera.rotation[1] > 45.0) then
+  else if (TGlDefsState.camera.rotation[1] <= 135.0) and (TGlDefsState.camera.rotation[1] > 45.0) then
     FOriginX := FOriginX + LIGHTMAPSIZEX * LIGHTMAPUNIT / MAP_COEFF / 2 - 1.0
-  else if (camera.rotation[1] <= 225.0) and (camera.rotation[1] > 135.0) then
+  else if (TGlDefsState.camera.rotation[1] <= 225.0) and (TGlDefsState.camera.rotation[1] > 135.0) then
     FOriginZ := FOriginZ + LIGHTMAPSIZEZ * LIGHTMAPUNIT / MAP_COEFF / 2 - 1.0
   else
     FOriginX := FOriginX - LIGHTMAPSIZEX * LIGHTMAPUNIT / MAP_COEFF / 2 + 1.0;

@@ -129,31 +129,31 @@ var
   LThing: Pmapthing_t;
 begin
   if AKind = pskPlayerStart then
-    LThing := @playerstarts[AIndex]
+    LThing := @TSetupBaseRoutines.playerstarts[AIndex]
   else
-    LThing := @deathmatchstarts[AIndex];
+    LThing := @TSetupBaseRoutines.deathmatchstarts[AIndex];
   Result := TSpawnSpot.Check(Self, APlayer, LThing.x * FRACUNIT, LThing.y * FRACUNIT, LThing.angle);
 end;
 
 procedure TPlayerRespawnHost.Spawn(const AKind: TPlayerSpotKind; const AIndex: Integer);
 begin
   if AKind = pskPlayerStart then
-    TMobjBaseRoutines.P_SpawnPlayer(@playerstarts[AIndex], @uplayerstarts[AIndex])
+    TMobjBaseRoutines.P_SpawnPlayer(@TSetupBaseRoutines.playerstarts[AIndex], @TSetupBaseRoutines.uplayerstarts[AIndex])
   else
-    TMobjBaseRoutines.P_SpawnPlayer(@deathmatchstarts[AIndex], @udeathmatchstarts[AIndex]);
+    TMobjBaseRoutines.P_SpawnPlayer(@TSetupBaseRoutines.deathmatchstarts[AIndex], @TSetupBaseRoutines.udeathmatchstarts[AIndex]);
 end;
 
 procedure TPlayerRespawnHost.SetSpotType(const AKind: TPlayerSpotKind; const AIndex, AType: Integer);
 begin
   if AKind = pskPlayerStart then
-    playerstarts[AIndex]._type := AType
+    TSetupBaseRoutines.playerstarts[AIndex]._type := AType
   else
-    deathmatchstarts[AIndex]._type := AType;
+    TSetupBaseRoutines.deathmatchstarts[AIndex]._type := AType;
 end;
 
 function TPlayerRespawnHost.DeathMatchSpotCount: Integer;
 begin
-  Result := deathmatch_p; // JVAL - deathmatchstarts;
+  Result := TSetupBaseRoutines.deathmatch_p; // JVAL - deathmatchstarts;
 end;
 
 function TPlayerRespawnHost.NextRandom: Integer;
@@ -200,7 +200,7 @@ begin
   Result := LSubsector.sector.floorheight;
   if LSubsector.sector.midsec >= 0 then
     if TGameSession.Players[APlayer].mo.spawnpoint.options and MTF_ONMIDSECTOR <> 0 then
-      Result := sectors[LSubsector.sector.midsec].ceilingheight;
+      Result := TSetupBaseRoutines.sectors[LSubsector.sector.midsec].ceilingheight;
 end;
 
 function TPlayerRespawnHost.PositionFree(const APlayer, AX, AY: Integer): Boolean;

@@ -776,7 +776,7 @@ begin
   if not accurate then
     angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
 
-  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, TCommonAttackActions.bulletslope, damage);
 end;
 
 //==============================================================================
@@ -846,7 +846,7 @@ begin
     angle := player.mo.angle;
     angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
     TMapBaseRoutines.P_LineAttack(player.mo, angle, MISSILERANGE,
-      bulletslope + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 5), damage);
+      TCommonAttackActions.bulletslope + TDelphiRoutines._SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 5), damage);
   end;
 end;
 

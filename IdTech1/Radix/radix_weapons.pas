@@ -1108,8 +1108,13 @@ end;
 //
 // Plasma bomb fire
 //
-var
-  pbplayer: Pplayer_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixWeaponsData = class sealed
+  public
+    class var
+      pbplayer: Pplayer_t;
+  end;
 
 //==============================================================================
 //
@@ -1125,15 +1130,15 @@ begin
   if Assigned(AThing.player) then
     exit;
 
-  LDist := TMapUtilRoutines.P_AproxDistance(AThing.x - pbplayer.mo.x, AThing.y - pbplayer.mo.y);
+  LDist := TMapUtilRoutines.P_AproxDistance(AThing.x - TRadixWeaponsData.pbplayer.mo.x, AThing.y - TRadixWeaponsData.pbplayer.mo.y);
 
   if LDist >= TRadixWeaponRules.PLASMA_BOMB_RADIUS then
     exit; // out of range
 
-  if TSightRoutines.P_CheckSight(AThing, pbplayer.mo) then
+  if TSightRoutines.P_CheckSight(AThing, TRadixWeaponsData.pbplayer.mo) then
   begin
     // must be in direct path
-    TInteractionRoutines.P_DamageMobj(AThing, pbplayer.mo, pbplayer.mo, TRadixWeaponRules.PLASMA_BOMB_DAMAGE);
+    TInteractionRoutines.P_DamageMobj(AThing, TRadixWeaponsData.pbplayer.mo, TRadixWeaponsData.pbplayer.mo, TRadixWeaponRules.PLASMA_BOMB_DAMAGE);
   end;
 end;
 
@@ -1153,11 +1158,11 @@ var
   LDist: fixed_t;
 begin
   LDist := TRadixWeaponRules.PLASMA_BOMB_RADIUS;
-  LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) + int64(LDist) - int64(bmaporgy));
-  LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) - int64(LDist) - int64(bmaporgy));
-  LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) + int64(LDist) - int64(bmaporgx));
-  LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) - int64(LDist) - int64(bmaporgx));
-  pbplayer := AP;
+  LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) + int64(LDist) - int64(TSetupBaseRoutines.bmaporgy));
+  LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) - int64(LDist) - int64(TSetupBaseRoutines.bmaporgy));
+  LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) + int64(LDist) - int64(TSetupBaseRoutines.bmaporgx));
+  LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) - int64(LDist) - int64(TSetupBaseRoutines.bmaporgx));
+  TRadixWeaponsData.pbplayer := AP;
 
   for LY := LYl to LYh do
     for LX := LXl to LXh do

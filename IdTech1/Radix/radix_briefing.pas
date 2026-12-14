@@ -141,17 +141,22 @@ type
     procedure Print(AX, AY: Integer; const AText: string);
   end;
 
-var
-  briefing: TRadixBriefingPlayer = nil;
-  briefingactive: boolean = false;
-  briefingfiredown: boolean = false;
-  mapcreated: boolean = false;
-  mapscreen: array[0..MAPY - 1] of array[0..MAPX - 1] of byte;
-  mapscale: int64;
-  mapleft: integer;
-  maptop: integer;
-  // the color of the lines between two sectors (aprox_lightblue of Rad-X)
-  maplightblue: byte;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixBriefingData = class sealed
+  public
+    class var
+      briefing: TRadixBriefingPlayer;
+      briefingactive: boolean;
+      briefingfiredown: boolean;
+      mapcreated: boolean;
+      mapscreen: array[0..MAPY - 1] of array[0..MAPX - 1] of byte;
+      mapscale: int64;
+      mapleft: integer;
+      maptop: integer;
+      // the color of the lines between two sectors (aprox_lightblue of Rad-X)
+      maplightblue: byte;
+  end;
 
 //==============================================================================
 //
@@ -185,7 +190,7 @@ end;
 //==============================================================================
 class function TRadixBriefingRoutines.RB_RadixYToMapX(const AX: integer): integer;
 begin
-  result := MAPY - Trunc((AX - mapleft) / mapscale * FRACUNIT) - 1;
+  result := MAPY - Trunc((AX - TRadixBriefingData.mapleft) / TRadixBriefingData.mapscale * FRACUNIT) - 1;
 end;
 
 //==============================================================================
@@ -195,7 +200,7 @@ end;
 //==============================================================================
 class function TRadixBriefingRoutines.RB_RadixXToMapY(const AY: integer): integer;
 begin
-  result := Trunc((AY - maptop) / mapscale * FRACUNIT);
+  result := Trunc((AY - TRadixBriefingData.maptop) / TRadixBriefingData.mapscale * FRACUNIT);
 end;
 
 //==============================================================================
@@ -251,9 +256,9 @@ begin
   LMax_x := -MAXINT;
   LMax_y := -MAXINT;
 
-  for LIndex := 0 to numlines - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    LPl := @lines[LIndex];
+    LPl := @TSetupBaseRoutines.lines[LIndex];
     if not RB_LineIsHidden(LPl, LIndex) then
       for LSecondIndex := 0 to 1 do
       begin
@@ -273,17 +278,17 @@ begin
       end;
   end;
 
-  mapleft := LMin_x;
-  maptop := LMin_y;
+  TRadixBriefingData.mapleft := LMin_x;
+  TRadixBriefingData.maptop := LMin_y;
   LI64 := int64(LMax_x) - LMin_x + 1;
-  mapscale := LI64 * FRACUNIT div MAPY;
+  TRadixBriefingData.mapscale := LI64 * FRACUNIT div MAPY;
   LI64 := int64(LMax_y) - LMin_y + 1;
   LI64 := LI64 * FRACUNIT div MAPX;
-  if mapscale < LI64 then
-    mapscale := LI64;
+  if TRadixBriefingData.mapscale < LI64 then
+    TRadixBriefingData.mapscale := LI64;
   // a level without lines to show
-  if mapscale <= 0 then
-    mapscale := FRACUNIT;
+  if TRadixBriefingData.mapscale <= 0 then
+    TRadixBriefingData.mapscale := FRACUNIT;
 end;
 
 //==============================================================================
@@ -314,7 +319,7 @@ begin
 
   if ATwosided and (APl.flags and ML_TWOSIDED <> 0) then
   begin
-    LColor := maplightblue;
+    LColor := TRadixBriefingData.maplightblue;
     if (Assigned(APl.frontsector)) and (Assigned(APl.backsector)) then
       if RB_SectorIsHidden(APl.frontsector) or RB_SectorIsHidden(APl.backsector) then
         LColor := aprox_red;
@@ -353,7 +358,7 @@ begin
     LD := LAy - LAx div 2;
     while true do
     begin
-      mapscreen[TDelphiRoutines.ibetween(LY, 0, MAPY - 1), TDelphiRoutines.ibetween(LX, 0, MAPX - 1)] := LColor;
+      TRadixBriefingData.mapscreen[TDelphiRoutines.ibetween(LY, 0, MAPY - 1), TDelphiRoutines.ibetween(LX, 0, MAPX - 1)] := LColor;
       if LX = LX2 then
         exit;
       if LD >= 0 then
@@ -370,7 +375,7 @@ begin
     LD := LAx - LAy div 2;
     while true do
     begin
-      mapscreen[TDelphiRoutines.ibetween(LY, 0, MAPY - 1), TDelphiRoutines.ibetween(LX, 0, MAPX - 1)] := LColor;
+      TRadixBriefingData.mapscreen[TDelphiRoutines.ibetween(LY, 0, MAPY - 1), TDelphiRoutines.ibetween(LX, 0, MAPX - 1)] := LColor;
       if LY = LY2 then
         exit;
       if LD >= 0 then
@@ -393,19 +398,19 @@ class procedure TRadixBriefingRoutines.RB_CreateMap;
 var
   LIndex: integer;
 begin
-  if mapcreated then
+  if TRadixBriefingData.mapcreated then
     exit;
 
   RB_FindBoundaries;
-  maplightblue := V_FindAproxColorIndex(@curpal, $8080FF, 1, 255);
+  TRadixBriefingData.maplightblue := V_FindAproxColorIndex(@TVideoRoutines.curpal, $8080FF, 1, 255);
 
-  TDelphiRoutines.ZeroMemory(@mapscreen, SizeOf(mapscreen));
-  for LIndex := 0 to numlines - 1 do
-    RB_DrawLine(@lines[LIndex], LIndex, true);   // Two-sided lines first
-  for LIndex := 0 to numlines - 1 do
-    RB_DrawLine(@lines[LIndex], LIndex, false);  // Single-sided lines
+  TDelphiRoutines.ZeroMemory(@TRadixBriefingData.mapscreen, SizeOf(TRadixBriefingData.mapscreen));
+  for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
+    RB_DrawLine(@TSetupBaseRoutines.lines[LIndex], LIndex, true);   // Two-sided lines first
+  for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
+    RB_DrawLine(@TSetupBaseRoutines.lines[LIndex], LIndex, false);  // Single-sided lines
 
-  mapcreated := true;
+  TRadixBriefingData.mapcreated := true;
 end;
 
 //==============================================================================
@@ -419,15 +424,15 @@ var
   LSrc: PByteArray;
   LIndex, LDrow, LSrow: integer;
 begin
-  if not mapcreated then
+  if not TRadixBriefingData.mapcreated then
     exit;
 
   for LDrow := 6 to 179 do
   begin
-    LSrow := RB_RadixYToMapX(briefing.MapPosition) + LDrow - 87;
+    LSrow := RB_RadixYToMapX(TRadixBriefingData.briefing.MapPosition) + LDrow - 87;
     if TDelphiRoutines.IsIntegerInRange(LSrow, 0, MAPY - 1) then
     begin
-      LSrc := @mapscreen[LSrow][0];
+      LSrc := @TRadixBriefingData.mapscreen[LSrow][0];
       LDest := @screens[SCN_TMP][LDrow * 320 + 9];
       for LIndex := 0 to MAPX - 1 do
         if LSrc[LIndex] <> 0 then
@@ -440,7 +445,7 @@ end;
 
 function TBriefingMap.IsReady: Boolean;
 begin
-  Result := mapcreated;
+  Result := TRadixBriefingData.mapcreated;
 end;
 
 procedure TBriefingMap.MarkPoint(AX, AY, ARed, AGreen, ABlue: Integer);
@@ -453,11 +458,11 @@ begin
   LR := (ARed * 4 + 2) and $FF;
   LG := (AGreen * 4 + 2) and $FF;
   LB := (ABlue * 4 + 2) and $FF;
-  LC := V_FindAproxColorIndex(@curpal, LB + LG shl 8 + LR shl 16, 1, 255);
+  LC := V_FindAproxColorIndex(@TVideoRoutines.curpal, LB + LG shl 8 + LR shl 16, 1, 255);
   for LIndex := -2 to 2 do
   begin
-    mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1), TDelphiRoutines.ibetween(LX + LIndex, 0, MAPX - 1)] := LC;
-    mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1), TDelphiRoutines.ibetween(LX - LIndex, 0, MAPX - 1)] := LC;
+    TRadixBriefingData.mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1), TDelphiRoutines.ibetween(LX + LIndex, 0, MAPX - 1)] := LC;
+    TRadixBriefingData.mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1), TDelphiRoutines.ibetween(LX - LIndex, 0, MAPX - 1)] := LC;
   end;
 end;
 
@@ -487,7 +492,7 @@ begin
     begin
       if (LMx >= MAPX) or (LX - 1 + LSecondIndex >= LSwidth) then
         break;
-      mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1)][LMx] := LSrc[LSecondIndex];
+      TRadixBriefingData.mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1)][LMx] := LSrc[LSecondIndex];
       inc(LMx);
     end;
   end;
@@ -506,9 +511,9 @@ var
   LCommands: TArray<TRadixBriefingCommand>;
 begin
   result := false;
-  FreeAndNil(briefing);
-  mapcreated := false;
-  briefingfiredown := true; // the key that chose the skill, or ended the debriefing, is still down
+  FreeAndNil(TRadixBriefingData.briefing);
+  TRadixBriefingData.mapcreated := false;
+  TRadixBriefingData.briefingfiredown := true; // the key that chose the skill, or ended the debriefing, is still down
 
   sprintf(LLumpname, 'MissionBrief[%d][%d]', [AEpi, AMap]);
   LLump := TWadRoutines.W_CheckNumForName(LLumpname);
@@ -527,7 +532,7 @@ begin
   if Length(LCommands) = 0 then
     exit;
 
-  briefing := TRadixBriefingPlayer.Create(LCommands, TBriefingMap.Create);
+  TRadixBriefingData.briefing := TRadixBriefingPlayer.Create(LCommands, TBriefingMap.Create);
   result := true;
 end;
 
@@ -538,7 +543,7 @@ end;
 //==============================================================================
 class procedure TRadixBriefingRoutines.RB_LevelLoaded(const AEpi, AMap: integer);
 begin
-  briefingactive := false;
+  TRadixBriefingData.briefingactive := false;
   if TGameSession.DemoPlayback or TGameSession.DemoRecording or TGameSession.NetGame or not showbriefingscreen then
     exit;
   if (Assigned(parity_hooks)) and (M_CheckParm(BRIEFING_OPTION) <= 0) then
@@ -546,7 +551,7 @@ begin
   if not RB_Start(AEpi, AMap) then
     exit;
 
-  briefingactive := true;
+  TRadixBriefingData.briefingactive := true;
   // the ticker and the drawer of this state are the ones of Radix (radix_intermission)
   TGameSession.GameState := GS_INTERMISSION;
   wipegamestate := -1; // force a wipe
@@ -559,7 +564,7 @@ end;
 //==============================================================================
 class function TRadixBriefingRoutines.RB_Active: boolean;
 begin
-  result := briefingactive;
+  result := TRadixBriefingData.briefingactive;
 end;
 
 //==============================================================================
@@ -569,10 +574,10 @@ end;
 //==============================================================================
 class procedure TRadixBriefingRoutines.RB_Exit;
 begin
-  if not briefingactive then
+  if not TRadixBriefingData.briefingactive then
     exit;
-  briefingactive := false;
-  FreeAndNil(briefing);
+  TRadixBriefingData.briefingactive := false;
+  FreeAndNil(TRadixBriefingData.briefing);
   wipegamestate := -1;
   TGameSession.GameState := GS_LEVEL;
 end;
@@ -587,7 +592,7 @@ var
   LIndex: integer;
   LDown, LActs: boolean;
 begin
-  if not briefingactive then
+  if not TRadixBriefingData.briefingactive then
     exit;
 
   RB_CreateMap;
@@ -598,17 +603,17 @@ begin
     if TGameSession.PlayerInGame[LIndex] then
       if TGameSession.Players[LIndex].cmd.buttons and (BT_ATTACK or BT_USE) <> 0 then
         LDown := true;
-  LActs := LDown and not briefingfiredown;
-  briefingfiredown := LDown;
+  LActs := LDown and not TRadixBriefingData.briefingfiredown;
+  TRadixBriefingData.briefingfiredown := LDown;
 
-  if briefing.Finished then
+  if TRadixBriefingData.briefing.Finished then
   begin
     if LActs then
       RB_Exit;
     exit;
   end;
 
-  briefing.Tick(LActs);
+  TRadixBriefingData.briefing.Tick(LActs);
 end;
 
 //==============================================================================
@@ -769,7 +774,7 @@ end;
 //==============================================================================
 class procedure TRadixBriefingRoutines.RB_Drawer;
 begin
-  if not briefingactive then
+  if not TRadixBriefingData.briefingactive then
     exit;
 
   if TWadRoutines.W_CheckNumForName('BACKIMG') >= 0 then
@@ -781,10 +786,10 @@ begin
   RB_DrawMap;
   RB_DrawFrame(136, 2, 170, 80);
   RB_DrawFrame(136, 94, 170, 86);
-  if briefing.Picture <> '' then
-    RB_DrawPictureHalf(briefing.Picture);
-  TRadixMenuFontRoutines.M_WriteSmallTextNarrow(140, 100, briefing.Message, SCN_TMP);
-  if briefing.Finished then
+  if TRadixBriefingData.briefing.Picture <> '' then
+    RB_DrawPictureHalf(TRadixBriefingData.briefing.Picture);
+  TRadixMenuFontRoutines.M_WriteSmallTextNarrow(140, 100, TRadixBriefingData.briefing.Message, SCN_TMP);
+  if TRadixBriefingData.briefing.Finished then
     TRadixMenuFontRoutines.M_WriteSmallWhiteTextCenter(189, 'PRESS "CTRL" OR "SPACE" TO PLAY', SCN_TMP)
   else
     TRadixMenuFontRoutines.M_WriteSmallWhiteTextCenter(189, 'PRESS "CTRL" OR "SPACE" TO CONTINUE', SCN_TMP);
@@ -797,6 +802,6 @@ end;
 initialization
 
 finalization
-  briefing.Free;
+  TRadixBriefingData.briefing.Free;
 
 end.

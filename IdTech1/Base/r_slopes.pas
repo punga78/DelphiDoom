@@ -294,7 +294,7 @@ class function TRendererSlopesLocal.R_FindExistingVisSlope(const sectorID: Integ
 var
   sec: Psector_t;
 begin
-  sec := @sectors[sectorID];
+  sec := @TSetupBaseRoutines.sectors[sectorID];
   if virtualfloor then
   begin
     if (sec.floorvisslope >= 0) and (sec.floorvisslope < TRendererSlopes.lastvisslope) then
@@ -334,9 +334,9 @@ begin
 
     // JVAL: 20201225 - Save vislope information in sector structure
     if virtualfloor then
-      sectors[sectorID].floorvisslope := TRendererSlopes.lastvisslope - 1
+      TSetupBaseRoutines.sectors[sectorID].floorvisslope := TRendererSlopes.lastvisslope - 1
     else
-      sectors[sectorID].ceilingvisslope := TRendererSlopes.lastvisslope - 1;
+      TSetupBaseRoutines.sectors[sectorID].ceilingvisslope := TRendererSlopes.lastvisslope - 1;
   end;
 end;
 
@@ -1128,7 +1128,7 @@ begin
 
     if TRendererBsp.frontsector.midsec >= 0 then
     begin
-      sec2 := @sectors[TRendererBsp.frontsector.midsec];
+      sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.frontsector.midsec];
       lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight;
 
       if r_fakecontrast then
@@ -1187,7 +1187,7 @@ begin
       begin
         if TRendererBsp.backsector.midsec >= 0 then
         begin
-          sec2 := @sectors[TRendererBsp.backsector.midsec];
+          sec2 := @TSetupBaseRoutines.sectors[TRendererBsp.backsector.midsec];
           lightnum2 := TDelphiRoutines._SHR(sec2.lightlevel, LIGHTSEGSHIFT) + TRendererMain.extralight
         end
         else
@@ -1255,7 +1255,7 @@ begin
       sc11 := sc1;
       sc22 := sc2;
     end;
-    side := TDelphiRoutines.intval(@sides[TRendererBsp.linedef.sidenum[0]] = TRendererBsp.sidedef);
+    side := TDelphiRoutines.intval(@TSetupBaseRoutines.sides[TRendererBsp.linedef.sidenum[0]] = TRendererBsp.sidedef);
     if TRendererBsp.linedef.clslopestep[side] <> 0.0 then
     begin
 {$IFDEF CPUX86}
@@ -1343,7 +1343,7 @@ begin
 {$ENDIF}
   end;
 
-  side := TDelphiRoutines.intval(@sides[TRendererBsp.linedef.sidenum[0]] <> TRendererBsp.sidedef);
+  side := TDelphiRoutines.intval(@TSetupBaseRoutines.sides[TRendererBsp.linedef.sidenum[0]] <> TRendererBsp.sidedef);
 
   if TRendererBsp.linedef.clslopestep[side] <> 0.0 then
   begin
@@ -1783,7 +1783,7 @@ begin
   SetLength(subjI, 1);
   SetLength(subjI[0], ssector.numlines * splitfactor);
   k := 0;
-  seg := @segs[ssector.firstline];
+  seg := @TSetupBaseRoutines.segs[ssector.firstline];
   for j := 0 to ssector.numlines - 1 do
   begin
     subjI[0][k] := TClipperUtils.R_MakeClipperPoint(seg.v1);

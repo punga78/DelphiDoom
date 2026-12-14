@@ -841,8 +841,8 @@ begin
     TRendererInterpolationLocal.R_AddInterpolationItem(@player.viewz, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
 
   // Interpolate Sectors
-  sec := @sectors[0];
-  for i := 0 to numsectors - 1 do
+  sec := @TSetupBaseRoutines.sectors[0];
+  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     if sec.rendervalidcount = TRendererMain.rendervalidcount then
       if sec.renderflags and SRF_NO_INTERPOLATE = 0 then
@@ -856,8 +856,8 @@ begin
   end;
 
   // Interpolate Lines
-  li := @lines[0];
-  for i := 0 to numlines - 1 do
+  li := @TSetupBaseRoutines.lines[0];
+  for i := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
     if (li.special <> 0)
 {$IFDEF DOOM_OR_STRIFE} or (li.tag <> 0)
@@ -866,7 +866,7 @@ begin
       begin
         if li.sidenum[j] > -1 then
         begin
-          si := @sides[li.sidenum[j]];
+          si := @TSetupBaseRoutines.sides[li.sidenum[j]];
           TRendererInterpolationLocal.R_AddInterpolationItem(@si.textureoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
           TRendererInterpolationLocal.R_AddInterpolationItem(@si.rowoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
         end;
@@ -878,14 +878,14 @@ begin
   if interpolatepolyobjs then
     // JVAL: Polyobj interpolation may cause desync, needs verification
     if not TGameSession.DemoPlayback and not TGameSession.DemoRecording then
-      for i := 0 to po_NumPolyobjs - 1 do
-        if polyobjs[i].specialdata <> nil then
+      for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
+        if TPolyobjRoutines.polyobjs[i].specialdata <> nil then
         begin
-          if (@Ppolyevent_t(polyobjs[i].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_MovePoly) or
-             ((@Ppolydoor_t(polyobjs[i].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_PolyDoor) and (Ppolydoor_t(polyobjs[i].specialdata)._type = PODOOR_SLIDE)) then
-            TRendererInterpolationLocal.R_AddInterpolationItem(@polyobjs[i], ipolymove, @TRendererInterpolationLocal.istructs[IDS_POLYS])
+          if (@Ppolyevent_t(TPolyobjRoutines.polyobjs[i].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_MovePoly) or
+             ((@Ppolydoor_t(TPolyobjRoutines.polyobjs[i].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_PolyDoor) and (Ppolydoor_t(TPolyobjRoutines.polyobjs[i].specialdata)._type = PODOOR_SLIDE)) then
+            TRendererInterpolationLocal.R_AddInterpolationItem(@TPolyobjRoutines.polyobjs[i], ipolymove, @TRendererInterpolationLocal.istructs[IDS_POLYS])
           else
-            TRendererInterpolationLocal.R_AddInterpolationItem(@polyobjs[i], ipolyrotate, @TRendererInterpolationLocal.istructs[IDS_POLYS]);
+            TRendererInterpolationLocal.R_AddInterpolationItem(@TPolyobjRoutines.polyobjs[i], ipolyrotate, @TRendererInterpolationLocal.istructs[IDS_POLYS]);
           storedpolyinterpolations := true;
         end;
 

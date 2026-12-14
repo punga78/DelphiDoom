@@ -46,8 +46,8 @@ var
 begin
   SetLength(Result, TEXTURE_PALETTE_SIZE);
   for LIndex := 0 to TEXTURE_PALETTE_SIZE - 1 do
-    if default_palette <> nil then
-      Result[LIndex] := default_palette[LIndex]
+    if TVideoRoutines.default_palette <> nil then
+      Result[LIndex] := TVideoRoutines.default_palette[LIndex]
     else
       Result[LIndex] := 0;
 end;

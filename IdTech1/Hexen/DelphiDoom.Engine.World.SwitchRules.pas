@@ -99,9 +99,14 @@ const
     (name1: '';         name2: '';         soundID: -1)
   );
 
-var
-  switchlist: array[0..2 * MAXSWITCHES - 1] of integer;
-  numswitches: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSwitchRulesData = class sealed
+  public
+    class var
+      switchlist: array[0..2 * MAXSWITCHES - 1] of integer;
+      numswitches: integer;
+  end;
 
 //==============================================================================
 //
@@ -120,14 +125,14 @@ begin
   begin
     if alphSwitchList[i].soundID = -1 then
     begin
-      numswitches := index div 2;
-      switchlist[index] := -1;
+      TSwitchRulesData.numswitches := index div 2;
+      TSwitchRulesData.switchlist[index] := -1;
       break;
     end;
 
-    switchlist[index] := R_CheckTextureNumForName(string(alphSwitchList[i].name1)); // JVAL: was R_TextureNumForName
+    TSwitchRulesData.switchlist[index] := R_CheckTextureNumForName(string(alphSwitchList[i].name1)); // JVAL: was R_TextureNumForName
     inc(index);
-    switchlist[index] := R_CheckTextureNumForName(string(alphSwitchList[i].name2)); // JVAL: was R_TextureNumForName
+    TSwitchRulesData.switchlist[index] := R_CheckTextureNumForName(string(alphSwitchList[i].name2)); // JVAL: was R_TextureNumForName
     inc(index);
   end;
 end;
@@ -151,43 +156,43 @@ begin
     line.special := 0;
 
   sdnum := line.sidenum[0];
-  texTop := sides[sdnum].toptexture;
-  texMid := sides[sdnum].midtexture;
-  texBot := sides[sdnum].bottomtexture;
+  texTop := TSetupBaseRoutines.sides[sdnum].toptexture;
+  texMid := TSetupBaseRoutines.sides[sdnum].midtexture;
+  texBot := TSetupBaseRoutines.sides[sdnum].bottomtexture;
 
-  for i := 0 to numswitches * 2 - 1 do
+  for i := 0 to TSwitchRulesData.numswitches * 2 - 1 do
   begin
-    if switchlist[i] = texTop then
+    if TSwitchRulesData.switchlist[i] = texTop then
     begin
       TSoundRoutines.S_StartSound(@line.frontsector.soundorg, alphSwitchList[i div 2].soundID);
-      sides[line.sidenum[0]].toptexture := switchlist[i xor 1];
+      TSetupBaseRoutines.sides[line.sidenum[0]].toptexture := TSwitchRulesData.switchlist[i xor 1];
 
       if useAgain then
-        TButtonRoutines.P_StartButton(line, SWTCH_TOP, switchlist[i], BUTTONTIME);
+        TButtonRoutines.P_StartButton(line, SWTCH_TOP, TSwitchRulesData.switchlist[i], BUTTONTIME);
 
       exit;
     end
     else
     begin
-      if switchlist[i] = texMid then
+      if TSwitchRulesData.switchlist[i] = texMid then
       begin
         TSoundRoutines.S_StartSound(@line.frontsector.soundorg, alphSwitchList[i div 2].soundID);
-        sides[line.sidenum[0]].midtexture := switchlist[i xor 1];
+        TSetupBaseRoutines.sides[line.sidenum[0]].midtexture := TSwitchRulesData.switchlist[i xor 1];
 
         if useAgain then
-          TButtonRoutines.P_StartButton(line, SWTCH_MIDDLE, switchlist[i], BUTTONTIME);
+          TButtonRoutines.P_StartButton(line, SWTCH_MIDDLE, TSwitchRulesData.switchlist[i], BUTTONTIME);
 
         exit;
       end
       else
       begin
-        if switchlist[i] = texBot then
+        if TSwitchRulesData.switchlist[i] = texBot then
         begin
           TSoundRoutines.S_StartSound(@line.frontsector.soundorg, alphSwitchList[i div 2].soundID);
-          sides[line.sidenum[0]].bottomtexture := switchlist[i xor 1];
+          TSetupBaseRoutines.sides[line.sidenum[0]].bottomtexture := TSwitchRulesData.switchlist[i xor 1];
 
           if useAgain then
-            TButtonRoutines.P_StartButton(line, SWTCH_BOTTOM, switchlist[i], BUTTONTIME);
+            TButtonRoutines.P_StartButton(line, SWTCH_BOTTOM, TSwitchRulesData.switchlist[i], BUTTONTIME);
 
           exit;
         end;

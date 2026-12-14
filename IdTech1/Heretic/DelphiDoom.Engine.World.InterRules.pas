@@ -192,6 +192,9 @@ type
   /// </summary>
   TInterLocalRoutines = class sealed
   public
+    class var
+      ultimatemsg: boolean;
+  public
     class function P_GiveAmmo(player: Pplayer_t; ammo: ammotype_t; num: integer): boolean; static;
     class function P_GiveWeapon(player: Pplayer_t; weapon: weapontype_t): boolean; static;
     class procedure P_GiveKey(player: Pplayer_t; key: keytype_t); static;
@@ -1540,9 +1543,6 @@ begin
   end;
 end;
 
-var
-  ultimatemsg: boolean;
-
 //==============================================================================
 //
 // P_SetMessage
@@ -1550,14 +1550,14 @@ var
 //==============================================================================
 class procedure TInterRoutines.P_SetMessage(player: Pplayer_t; const msg: string; ultmsg: boolean = false);
 begin
-  if (ultimatemsg or (showMessages = 0)) and not ultmsg then
+  if (TInterLocalRoutines.ultimatemsg or (showMessages = 0)) and not ultmsg then
     exit;
 
   player._message := ShortString(msg);
 //  player.messageTics := MESSAGETICS;
 //  BorderTopRefresh = true;
   if ultmsg then
-    ultimatemsg := true;
+    TInterLocalRoutines.ultimatemsg := true;
 end;
 
 //==============================================================================

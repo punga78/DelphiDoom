@@ -43,8 +43,8 @@ end;
 
 procedure TEngineScriptOutput.WriteDebug(const AText: string);
 begin
-  if debugfile <> nil then
-    fprintf(debugfile, AText);
+  if TIoRoutines.debugfile <> nil then
+    fprintf(TIoRoutines.debugfile, AText);
 end;
 
 function TEngineScriptOutput.FormatText(const AFormat: string;

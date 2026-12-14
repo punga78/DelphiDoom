@@ -130,7 +130,7 @@ begin
   caption := TMainRoutines.D_Version + ' - ' + TMainRoutines.D_VersionBuilt;
 
   // Attempt to create the actual window
-  hMainWnd := CreateWindowEx(
+  TGameWindowRoutines.hMainWnd := CreateWindowEx(
     dwExStyle,      // Extended window styles
     WindowClass.lpszClassName,
     PChar(caption),
@@ -144,7 +144,7 @@ begin
     nil             // Pass nothing to WM_CREATE
   );
 
-  if hMainWnd = 0 then
+  if TGameWindowRoutines.hMainWnd = 0 then
   begin
     Close;                    // Undo all the settings we've changed
     I_Error('GL_InitGraphics(): Unable to create window!');
@@ -152,7 +152,7 @@ begin
   end;
 
   // Try to get a device context
-  FDeviceContext := GetDC(hMainWnd);
+  FDeviceContext := GetDC(TGameWindowRoutines.hMainWnd);
   if FDeviceContext = 0 then
   begin
     Close;
@@ -201,9 +201,9 @@ begin
   ReadImplementationProperties;
 
   // Settings to ensure that the window is the topmost window
-  ShowWindow(hMainWnd, SW_SHOW);
-  SetForegroundWindow(hMainWnd);
-  SetFocus(hMainWnd);
+  ShowWindow(TGameWindowRoutines.hMainWnd, SW_SHOW);
+  SetForegroundWindow(TGameWindowRoutines.hMainWnd);
+  SetFocus(TGameWindowRoutines.hMainWnd);
 end;
 
 procedure TEngineGlContext.Close;
@@ -227,7 +227,7 @@ begin
   end;
 
   // Attemps to release the device context
-  if (FDeviceContext > 0) and (ReleaseDC(hMainWnd, FDeviceContext) = 0) then
+  if (FDeviceContext > 0) and (ReleaseDC(TGameWindowRoutines.hMainWnd, FDeviceContext) = 0) then
   begin
     I_Warning('glKillWnd(): Release of device context failed!'#13#10);
     FDeviceContext := 0;

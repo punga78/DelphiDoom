@@ -208,17 +208,17 @@ end;
 
 function TEngineExportSettings.StringCount: Integer;
 begin
-  Result := deh_strings.numstrings;
+  Result := TDehMainRoutines.deh_strings.numstrings;
 end;
 
 function TEngineExportSettings.StringName(AIndex: Integer): string;
 begin
-  Result := string(deh_strings._array[AIndex].name);
+  Result := string(TDehMainRoutines.deh_strings._array[AIndex].name);
 end;
 
 function TEngineExportSettings.StringValue(AIndex: Integer): string;
 begin
-  Result := deh_strings._array[AIndex].pstr^;
+  Result := TDehMainRoutines.deh_strings._array[AIndex].pstr^;
 end;
 
 function TEngineExportSettings.MusicCount: Integer;

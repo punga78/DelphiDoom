@@ -37,7 +37,6 @@ uses
   Windows;
 
 var
-  hMainWnd: HWND = 0;
   windowxpos: integer = 0;
   windowypos: integer = 0;
 
@@ -51,6 +50,9 @@ type
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TGameWindowRoutines = class sealed
+  public
+    class var
+      hMainWnd: HWND;
   public
     /// <summary>Width and height of the frame of the main window around its client area</summary>
     class procedure I_GetWindowClientOffset(var ADw, ADh: integer); static;
@@ -70,8 +72,8 @@ class procedure TGameWindowRoutines.I_GetWindowClientOffset(var ADw, ADh: intege
 var
   LWindow, LClient: TRect;
 begin
-  GetClientRect(hMainWnd, LClient);
-  GetWindowRect(hMainWnd, LWindow);
+  GetClientRect(TGameWindowRoutines.hMainWnd, LClient);
+  GetWindowRect(TGameWindowRoutines.hMainWnd, LWindow);
   ADw := (LWindow.Right - LWindow.Left) - (LClient.Right - LClient.Left);
   ADh := (LWindow.Bottom - LWindow.Top) - (LClient.Bottom - LClient.Top);
 end;
@@ -85,7 +87,7 @@ class procedure TGameWindowRoutines.I_GetWindowPosition(var ADw, ADh: integer);
 var
   LWindow: TRect;
 begin
-  GetWindowRect(hMainWnd, LWindow);
+  GetWindowRect(TGameWindowRoutines.hMainWnd, LWindow);
   ADw := LWindow.Left;
   ADh := LWindow.Top;
 end;

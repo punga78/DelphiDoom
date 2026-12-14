@@ -89,12 +89,12 @@ const
 procedure TTestRulesMapUtil.Setup;
 begin
   FSeed := SeedStart;
-  largemap := False;
+  TSetupBaseRoutines.largemap := False;
 end;
 
 procedure TTestRulesMapUtil.TearDown;
 begin
-  largemap := False;
+  TSetupBaseRoutines.largemap := False;
 end;
 
 function TTestRulesMapUtil.NextRandom(const ARange: Integer): Integer;
@@ -192,7 +192,7 @@ end;
 
 procedure TTestRulesMapUtil.DovrebbeSaturareLaDistanzaSuUnaMappaGrande;
 begin
-  largemap := True;
+  TSetupBaseRoutines.largemap := True;
   // the 64 bit sum is not cut: 3 + 4 / 2 for the larger and half the smaller
   Assert.AreEqual(5, TMapUtilRoutines.P_AproxDistance(3, 4));
   Assert.AreEqual(MaxInt, TMapUtilRoutines.P_AproxDistance(MaxInt, MaxInt));
@@ -320,9 +320,9 @@ begin
   MakeLine(0, 0, 64 * FRACUNIT, 0);
   FLine.sidenum[0] := 0;
   FLine.sidenum[1] := -1;
-  openrange := 77;
+  TMapUtilRoutines.openrange := 77;
   TMapUtilRoutines.P_LineOpening(@FLine, False);
-  Assert.AreEqual(0, openrange);
+  Assert.AreEqual(0, TMapUtilRoutines.openrange);
 end;
 
 procedure TTestRulesMapUtil.DovrebbeUsareIlSoffittoPiuBassoEIlPavimentoPiuAltoNellApertura;
@@ -331,17 +331,17 @@ begin
   MakeSector(1, 16 * FRACUNIT, 96 * FRACUNIT, 6);
   MakeTwoSidedLine(0, 1);
   TMapUtilRoutines.P_LineOpening(@FLine, False);
-  Assert.AreEqual(96 * FRACUNIT, opentop);
-  Assert.AreEqual(16 * FRACUNIT, openbottom);
-  Assert.AreEqual(0, lowfloor);
-  Assert.AreEqual(80 * FRACUNIT, openrange);
+  Assert.AreEqual(96 * FRACUNIT, TMapUtilRoutines.opentop);
+  Assert.AreEqual(16 * FRACUNIT, TMapUtilRoutines.openbottom);
+  Assert.AreEqual(0, TMapUtilRoutines.lowfloor);
+  Assert.AreEqual(80 * FRACUNIT, TMapUtilRoutines.openrange);
   // the same line seen from the other side gives the same opening
   MakeTwoSidedLine(1, 0);
   TMapUtilRoutines.P_LineOpening(@FLine, False);
-  Assert.AreEqual(96 * FRACUNIT, opentop);
-  Assert.AreEqual(16 * FRACUNIT, openbottom);
-  Assert.AreEqual(0, lowfloor);
-  Assert.AreEqual(80 * FRACUNIT, openrange);
+  Assert.AreEqual(96 * FRACUNIT, TMapUtilRoutines.opentop);
+  Assert.AreEqual(16 * FRACUNIT, TMapUtilRoutines.openbottom);
+  Assert.AreEqual(0, TMapUtilRoutines.lowfloor);
+  Assert.AreEqual(80 * FRACUNIT, TMapUtilRoutines.openrange);
 end;
 
 procedure TTestRulesMapUtil.DovrebbeSceglierePavimentoEFlatDelLatoPiuAlto;
@@ -350,19 +350,19 @@ begin
   MakeSector(1, 8 * FRACUNIT, 128 * FRACUNIT, 6);
   MakeTwoSidedLine(0, 1);
   TMapUtilRoutines.P_LineOpening(@FLine, False);
-  Assert.AreEqual(24 * FRACUNIT, openbottom);
-  Assert.AreEqual(8 * FRACUNIT, lowfloor);
+  Assert.AreEqual(24 * FRACUNIT, TMapUtilRoutines.openbottom);
+  Assert.AreEqual(8 * FRACUNIT, TMapUtilRoutines.lowfloor);
   Assert.AreEqual(5, TMapCheck.FloorPic);
   MakeTwoSidedLine(1, 0);
   TMapUtilRoutines.P_LineOpening(@FLine, False);
-  Assert.AreEqual(24 * FRACUNIT, openbottom);
+  Assert.AreEqual(24 * FRACUNIT, TMapUtilRoutines.openbottom);
   Assert.AreEqual(5, TMapCheck.FloorPic);
   // equal floors: the back sector wins (the engine takes the back floor when the front is not higher)
   MakeSector(1, 24 * FRACUNIT, 128 * FRACUNIT, 6);
   MakeTwoSidedLine(0, 1);
   TMapUtilRoutines.P_LineOpening(@FLine, False);
   Assert.AreEqual(6, TMapCheck.FloorPic);
-  Assert.AreEqual(24 * FRACUNIT, lowfloor);
+  Assert.AreEqual(24 * FRACUNIT, TMapUtilRoutines.lowfloor);
 end;
 
 procedure TTestRulesMapUtil.DovrebbeAbbassareIlSoffittoConUnPianoIntermedioSopraLaCosa;
@@ -374,14 +374,14 @@ begin
   MakeSector(2, 40 * FRACUNIT, 56 * FRACUNIT, 5);
   FSectors[0].midsec := 2;
   MakeTwoSidedLine(0, 1);
-  sectors := @FSectors[0];
+  TSetupBaseRoutines.sectors := @FSectors[0];
   FThing.z := 0;
   FThing.height := 56 * FRACUNIT;
   TMapCheck.Thing := @FThing;
   TMapUtilRoutines.P_LineOpening(@FLine, True);
-  Assert.AreEqual(40 * FRACUNIT, opentop);
-  Assert.AreEqual(0, openbottom);
-  Assert.AreEqual(40 * FRACUNIT, openrange);
+  Assert.AreEqual(40 * FRACUNIT, TMapUtilRoutines.opentop);
+  Assert.AreEqual(0, TMapUtilRoutines.openbottom);
+  Assert.AreEqual(40 * FRACUNIT, TMapUtilRoutines.openrange);
 end;
 
 procedure TTestRulesMapUtil.DovrebbeAlzareIlPavimentoConUnPianoIntermedioSottoLaCosa;
@@ -392,15 +392,15 @@ begin
   MakeSector(2, 40 * FRACUNIT, 56 * FRACUNIT, 5);
   FSectors[0].midsec := 2;
   MakeTwoSidedLine(0, 1);
-  sectors := @FSectors[0];
+  TSetupBaseRoutines.sectors := @FSectors[0];
   FThing.z := 48 * FRACUNIT;
   FThing.height := 8 * FRACUNIT;
   TMapCheck.Thing := @FThing;
   TMapUtilRoutines.P_LineOpening(@FLine, True);
-  Assert.AreEqual(56 * FRACUNIT, openbottom);
-  Assert.AreEqual(128 * FRACUNIT, opentop);
-  Assert.AreEqual(72 * FRACUNIT, openrange);
-  Assert.AreEqual(0, lowfloor);
+  Assert.AreEqual(56 * FRACUNIT, TMapUtilRoutines.openbottom);
+  Assert.AreEqual(128 * FRACUNIT, TMapUtilRoutines.opentop);
+  Assert.AreEqual(72 * FRACUNIT, TMapUtilRoutines.openrange);
+  Assert.AreEqual(0, TMapUtilRoutines.lowfloor);
 end;
 
 procedure TTestRulesMapUtil.DovrebbeAlzareIlPavimentoBassoConUnPianoIntermedioQuandoQuelloAltoEPiuInAlto;
@@ -411,13 +411,13 @@ begin
   MakeSector(2, 40 * FRACUNIT, 56 * FRACUNIT, 5);
   FSectors[0].midsec := 2;
   MakeTwoSidedLine(0, 1);
-  sectors := @FSectors[0];
+  TSetupBaseRoutines.sectors := @FSectors[0];
   FThing.z := 48 * FRACUNIT;
   FThing.height := 8 * FRACUNIT;
   TMapCheck.Thing := @FThing;
   TMapUtilRoutines.P_LineOpening(@FLine, True);
-  Assert.AreEqual(64 * FRACUNIT, openbottom);
-  Assert.AreEqual(56 * FRACUNIT, lowfloor);
+  Assert.AreEqual(64 * FRACUNIT, TMapUtilRoutines.openbottom);
+  Assert.AreEqual(56 * FRACUNIT, TMapUtilRoutines.lowfloor);
 end;
 
 procedure TTestRulesMapUtil.DovrebbeIgnorareIPianiIntermediSenzaIlControlloDei3dFloor;
@@ -427,9 +427,9 @@ begin
   MakeSector(2, 40 * FRACUNIT, 56 * FRACUNIT, 5);
   FSectors[0].midsec := 2;
   MakeTwoSidedLine(0, 1);
-  sectors := @FSectors[0];
+  TSetupBaseRoutines.sectors := @FSectors[0];
   TMapUtilRoutines.P_LineOpening(@FLine, False);
-  Assert.AreEqual(128 * FRACUNIT, opentop);
-  Assert.AreEqual(0, openbottom);
+  Assert.AreEqual(128 * FRACUNIT, TMapUtilRoutines.opentop);
+  Assert.AreEqual(0, TMapUtilRoutines.openbottom);
 end;
 end.

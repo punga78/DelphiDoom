@@ -360,7 +360,7 @@ end;
 //==============================================================================
 class procedure TScriptCompilerRoutines.DD_ShutDownDoomEngine;
 begin
-  statenames.Free;
+  TStateNamesRoutines.statenames.Free;
   TScriptConstRoutines.SC_ShutDownConsts;
   TDehMainRoutines.DEH_ShutDown;
   TInfoCommonRoutines.Info_ShutDown;

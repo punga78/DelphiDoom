@@ -173,8 +173,8 @@ begin
       hicut := frontsector.ceilingheight
     else
       hicut := backsector.ceilingheight;
-    backmidsec := @sectors[backsector.midsec];
-    frontmidsec := @sectors[frontsector.midsec];
+    backmidsec := @TSetupBaseRoutines.sectors[backsector.midsec];
+    frontmidsec := @TSetupBaseRoutines.sectors[frontsector.midsec];
     if (backmidsec.ceilingheight < lowcut) or (backmidsec.floorheight > hicut) then
     else if (frontmidsec.ceilingheight < lowcut) or (frontmidsec.floorheight > hicut) then
     else if (backmidsec.ceilingheight > frontsector.ceilingheight) or (backmidsec.floorheight < frontsector.floorheight) then
@@ -186,7 +186,7 @@ begin
       ds.thicksidecol := TRendererSegs.maskedtexturecol;
       TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - TRendererSegs.rw_x;
       ds.midsec := backmidsec;
-      ds.midside := @sides[lines[backsector.midline].sidenum[0]];
+      ds.midside := @TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[backsector.midline].sidenum[0]];
       ceil1 := TDelphiRoutines.MinI(frontsector.ceilingheight, backmidsec.ceilingheight);
       floor1 := TDelphiRoutines.MaxI(frontsector.floorheight, backmidsec.floorheight);
       // Store clipping info. (In case of multiple midfloors -> overlapping ranges intersection problem)
@@ -248,7 +248,7 @@ begin
   end
   else if backsector.midsec >= 0 then
   begin
-    backmidsec := @sectors[backsector.midsec];
+    backmidsec := @TSetupBaseRoutines.sectors[backsector.midsec];
     if (backmidsec.ceilingheight <= frontsector.floorheight) or (backmidsec.floorheight >= frontsector.ceilingheight) then
     else
     begin
@@ -257,7 +257,7 @@ begin
       ds.thicksidecol := TRendererSegs.maskedtexturecol;
       TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - TRendererSegs.rw_x;
       ds.midsec := backmidsec;
-      ds.midside := @sides[lines[backsector.midline].sidenum[0]];
+      ds.midside := @TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[backsector.midline].sidenum[0]];
       ds.midsiderange.count := 1;
       ds.midsiderange.ceilingheight[0] := TDelphiRoutines.MaxI(frontsector.ceilingheight, backmidsec.ceilingheight);
       ds.midsiderange.floorheight[0] := TDelphiRoutines.MinI(frontsector.floorheight, backmidsec.floorheight);
@@ -1310,7 +1310,7 @@ begin
   if ssector.sector.midsec < 0 then
     exit;
 
-  mid := @sectors[ssector.sector.midsec];
+  mid := @TSetupBaseRoutines.sectors[ssector.sector.midsec];
 
   // JVAL: Control sector transfer light to lower floor
   floorlightlevel^ := mid.lightlevel;
@@ -1339,7 +1339,7 @@ begin
   // SPEEDUP -> TO BE MOVED IN P_SETUP, ALONG WITH TClipper contruction ?
   SetLength(subjI, 1);
   SetLength(subjI[0], ssector.numlines);
-  seg := @segs[ssector.firstline];
+  seg := @TSetupBaseRoutines.segs[ssector.firstline];
   for j := 0 to ssector.numlines - 1 do
   begin
     subjI[0][j] := TClipperUtils.R_MakeClipperPoint(seg.v1);

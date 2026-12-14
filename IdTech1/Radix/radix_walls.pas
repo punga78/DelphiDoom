@@ -110,7 +110,7 @@ const
 //==============================================================================
 class function TRadixWallsRoutines.RX_ValidLine(const ALineid: integer): boolean;
 begin
-  result := (ALineid >= 0) and (ALineid < numlines) and (ALineid < Length(radixwallinfo));
+  result := (ALineid >= 0) and (ALineid < TSetupBaseRoutines.numlines) and (ALineid < Length(radixwallinfo));
 end;
 
 //==============================================================================
@@ -261,15 +261,20 @@ begin
       TRadixLogicRoutines.RX_ActivateAndRunTrigger(radixwallinfo[ALineid].Trigger);
     end;
 
-    RX_LineExplosion(@lines[ALineid], LEF_DELAY);
+    RX_LineExplosion(@TSetupBaseRoutines.lines[ALineid], LEF_DELAY);
 
     radixwallinfo[ALineid].Flags := LFlags and not (RWF_MISSILEWALL or RWF_SHOOTABLE);
   end;
 end;
 
-var
-  targetmissile: Pmobj_t;
-  targetline: Pline_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TRadixWallsData = class sealed
+  public
+    class var
+      targetmissile: Pmobj_t;
+      targetline: Pline_t;
+  end;
 
 //==============================================================================
 //
@@ -291,18 +296,18 @@ begin
   if TMapUtilRoutines.P_BoxOnLineSide(@TMapCheck.BBox, ALd) <> -1 then
     exit;
 
-  if not RX_ShootableLine(TDelphiRoutines.pDiff(ALd, @lines[0], SizeOf(line_t))) then
+  if not RX_ShootableLine(TDelphiRoutines.pDiff(ALd, @TSetupBaseRoutines.lines[0], SizeOf(line_t))) then
     exit;
 
   if (Assigned(ALd.backsector)) and (Assigned(ALd.frontsector)) then
   begin
-    if not TRadixContactRules.LineStopsMissile(true, targetmissile.z, targetmissile.height,
+    if not TRadixContactRules.LineStopsMissile(true, TRadixWallsData.targetmissile.z, TRadixWallsData.targetmissile.height,
       ALd.frontsector.floorheight, ALd.backsector.floorheight,
       ALd.frontsector.ceilingheight, ALd.backsector.ceilingheight) then
       exit; // the missile is in the opening
   end;
 
-  targetline := ALd;
+  TRadixWallsData.targetline := ALd;
   result := false;
 end;
 
@@ -320,21 +325,21 @@ var
   LXl, LXh, LYl, LYh: integer;
   LBx, LBy: integer;
 begin
-  targetmissile := AMo;
-  targetline := nil;
-  if internalblockmapformat then
+  TRadixWallsData.targetmissile := AMo;
+  TRadixWallsData.targetline := nil;
+  if TSetupBaseRoutines.internalblockmapformat then
   begin
-    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
-    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
-    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
-    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(TSetupBaseRoutines.bmaporgx));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(TSetupBaseRoutines.bmaporgx));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(TSetupBaseRoutines.bmaporgy));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(TSetupBaseRoutines.bmaporgy));
   end
   else
   begin
-    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
-    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
-    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
-    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - TSetupBaseRoutines.bmaporgx);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - TSetupBaseRoutines.bmaporgx);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - TSetupBaseRoutines.bmaporgy);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - TSetupBaseRoutines.bmaporgy);
   end;
 
   inc(validcount);
@@ -342,7 +347,7 @@ begin
     for LBy := LYl to LYh do
       if not TMapUtilRoutines.P_BlockLinesIterator(LBx, LBy, PIT_RadixTargetLine) then
       begin
-        result := targetline;
+        result := TRadixWallsData.targetline;
         exit;
       end;
   result := nil;
@@ -361,7 +366,7 @@ begin
     exit;
 
   LRnd := (TEngineRandomRoutines.P_Random mod 3) + 1;
-  RX_DamageLine(TDelphiRoutines.pDiff(ALine, @lines[0], SizeOf(line_t)), TRadixPickupsRoutines.RX_ThingDamage(AMo) * LRnd);
+  RX_DamageLine(TDelphiRoutines.pDiff(ALine, @TSetupBaseRoutines.lines[0], SizeOf(line_t)), TRadixPickupsRoutines.RX_ThingDamage(AMo) * LRnd);
 end;
 
 end.

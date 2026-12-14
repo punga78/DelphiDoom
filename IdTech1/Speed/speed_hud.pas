@@ -97,21 +97,26 @@ const
   GAUGE_SWEEP_DEGREES = 270;
   NEEDLE_COLOR_RGB = $0000FF;
 
-var
-  hud_loaded: boolean = false;
-  hud_gauge: Ppatch_t;
-  hud_digits: array[0..9] of Ppatch_t;
-  hud_gearmarks: array[0..7] of Ppatch_t;
-  hud_gearcolumn: Ppatch_t;
-  hud_labellap: Ppatch_t;
-  hud_labelpos: Ppatch_t;
-  hud_labeltime: Ppatch_t;
-  hud_positions: array[0..4] of Ppatch_t;
-  hud_countdown: array[0..3] of Ppatch_t;
-  hud_finallap: Ppatch_t;
-  hud_youwin: Ppatch_t;
-  hud_gameover: Ppatch_t;
-  hud_needlecolor: byte;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSpeedHudData = class sealed
+  public
+    class var
+      hud_loaded: boolean;
+      hud_gauge: Ppatch_t;
+      hud_digits: array[0..9] of Ppatch_t;
+      hud_gearmarks: array[0..7] of Ppatch_t;
+      hud_gearcolumn: Ppatch_t;
+      hud_labellap: Ppatch_t;
+      hud_labelpos: Ppatch_t;
+      hud_labeltime: Ppatch_t;
+      hud_positions: array[0..4] of Ppatch_t;
+      hud_countdown: array[0..3] of Ppatch_t;
+      hud_finallap: Ppatch_t;
+      hud_youwin: Ppatch_t;
+      hud_gameover: Ppatch_t;
+      hud_needlecolor: byte;
+  end;
 
 //==============================================================================
 //
@@ -169,24 +174,24 @@ class procedure TSpeedHudRoutines.SH_HudLoad;
 var
   LIndex: integer;
 begin
-  hud_loaded := true;
-  hud_gauge := SH_HudPatch('MREVO1');
+  TSpeedHudData.hud_loaded := true;
+  TSpeedHudData.hud_gauge := SH_HudPatch('MREVO1');
   for LIndex := 0 to 9 do
-    hud_digits[LIndex] := SH_HudPatch('MFMW' + IntToStr(LIndex));
+    TSpeedHudData.hud_digits[LIndex] := SH_HudPatch('MFMW' + IntToStr(LIndex));
   for LIndex := 0 to 7 do
-    hud_gearmarks[LIndex] := SH_HudPatch('MG' + IntToStr(LIndex));
-  hud_gearcolumn := SH_HudPatch('MGEAR');
-  hud_labellap := SH_HudPatch('MLAP');
-  hud_labelpos := SH_HudPatch('MPOS');
-  hud_labeltime := SH_HudPatch('MTIME');
+    TSpeedHudData.hud_gearmarks[LIndex] := SH_HudPatch('MG' + IntToStr(LIndex));
+  TSpeedHudData.hud_gearcolumn := SH_HudPatch('MGEAR');
+  TSpeedHudData.hud_labellap := SH_HudPatch('MLAP');
+  TSpeedHudData.hud_labelpos := SH_HudPatch('MPOS');
+  TSpeedHudData.hud_labeltime := SH_HudPatch('MTIME');
   for LIndex := 0 to 4 do
-    hud_positions[LIndex] := SH_HudPatch('RACEPOS' + IntToStr(LIndex));
+    TSpeedHudData.hud_positions[LIndex] := SH_HudPatch('RACEPOS' + IntToStr(LIndex));
   for LIndex := 0 to 3 do
-    hud_countdown[LIndex] := SH_HudPatch('RACE_' + IntToStr(LIndex));
-  hud_finallap := SH_HudPatch('RFINLAP');
-  hud_youwin := SH_HudPatch('YOUWIN');
-  hud_gameover := SH_HudPatch('GAMEOVER');
-  hud_needlecolor := SH_HudNearestColor(NEEDLE_COLOR_RGB);
+    TSpeedHudData.hud_countdown[LIndex] := SH_HudPatch('RACE_' + IntToStr(LIndex));
+  TSpeedHudData.hud_finallap := SH_HudPatch('RFINLAP');
+  TSpeedHudData.hud_youwin := SH_HudPatch('YOUWIN');
+  TSpeedHudData.hud_gameover := SH_HudPatch('GAMEOVER');
+  TSpeedHudData.hud_needlecolor := SH_HudNearestColor(NEEDLE_COLOR_RGB);
 end;
 
 //==============================================================================
@@ -207,7 +212,7 @@ begin
   LTotal := 0;
   for LIndex := 1 to Length(LText) do
   begin
-    LPatch := hud_digits[Ord(LText[LIndex]) - Ord('0')];
+    LPatch := TSpeedHudData.hud_digits[Ord(LText[LIndex]) - Ord('0')];
     if Assigned(LPatch) then
       LTotal := LTotal + LPatch.width;
   end;
@@ -215,7 +220,7 @@ begin
   Result := LCursorX;
   for LIndex := 1 to Length(LText) do
   begin
-    LPatch := hud_digits[Ord(LText[LIndex]) - Ord('0')];
+    LPatch := TSpeedHudData.hud_digits[Ord(LText[LIndex]) - Ord('0')];
     if Assigned(LPatch) then
     begin
       V_DrawPatch(LCursorX, AY, SCN_HUD, LPatch, false);
@@ -277,8 +282,8 @@ var
   LDegrees: double;
   LNeedleX, LNeedleY, LMark: integer;
 begin
-  if Assigned(hud_gauge) then
-    V_DrawPatch(GAUGE_X + hud_gauge.leftoffset, GAUGE_Y + hud_gauge.topoffset, SCN_HUD, hud_gauge, false);
+  if Assigned(TSpeedHudData.hud_gauge) then
+    V_DrawPatch(GAUGE_X + TSpeedHudData.hud_gauge.leftoffset, GAUGE_Y + TSpeedHudData.hud_gauge.topoffset, SCN_HUD, TSpeedHudData.hud_gauge, false);
 
   LFraction := ACar.Rpm / RACING_MAX_RPM;
   if LFraction < 0 then
@@ -288,23 +293,23 @@ begin
   LDegrees := GAUGE_START_DEGREES - GAUGE_SWEEP_DEGREES * LFraction;
   LNeedleX := GAUGE_X + GAUGE_CENTER_X + Round(GAUGE_RADIUS * Cos(LDegrees * Pi / 180));
   LNeedleY := GAUGE_Y + GAUGE_CENTER_Y - Round(GAUGE_RADIUS * Sin(LDegrees * Pi / 180));
-  SH_HudDrawLine(GAUGE_X + GAUGE_CENTER_X, GAUGE_Y + GAUGE_CENTER_Y, LNeedleX, LNeedleY, hud_needlecolor);
+  SH_HudDrawLine(GAUGE_X + GAUGE_CENTER_X, GAUGE_Y + GAUGE_CENTER_Y, LNeedleX, LNeedleY, TSpeedHudData.hud_needlecolor);
 
   // the speed in the box under the gauge
   SH_HudDrawNumber(GAUGE_X + 62, GAUGE_Y + 46, abs(ACar.EngineSpeed) div RACING_KMH_TO_FIXED);
 
   // the gear: the column of the numbers and the mark at the one in use (reverse, neutral, 1..6)
-  if Assigned(hud_gearcolumn) then
-    V_DrawPatch(GAUGE_X - 24 + hud_gearcolumn.leftoffset, GAUGE_Y - 10 + hud_gearcolumn.topoffset, SCN_HUD,
-      hud_gearcolumn, false);
+  if Assigned(TSpeedHudData.hud_gearcolumn) then
+    V_DrawPatch(GAUGE_X - 24 + TSpeedHudData.hud_gearcolumn.leftoffset, GAUGE_Y - 10 + TSpeedHudData.hud_gearcolumn.topoffset, SCN_HUD,
+      TSpeedHudData.hud_gearcolumn, false);
   // the marks MG0..MG6 are the boxes of N and of the gears, MG7 the one of reverse
   if ACar.Gear >= 0 then
     LMark := ACar.Gear
   else
     LMark := 7;
-  if (LMark >= 0) and (LMark <= 7) and Assigned(hud_gearmarks[LMark]) then
-    V_DrawPatch(GAUGE_X - 24 + 1 + hud_gearmarks[LMark].leftoffset,
-      GAUGE_Y - 10 + (ACar.Gear + 1) * 9 + hud_gearmarks[LMark].topoffset, SCN_HUD, hud_gearmarks[LMark], false);
+  if (LMark >= 0) and (LMark <= 7) and Assigned(TSpeedHudData.hud_gearmarks[LMark]) then
+    V_DrawPatch(GAUGE_X - 24 + 1 + TSpeedHudData.hud_gearmarks[LMark].leftoffset,
+      GAUGE_Y - 10 + (ACar.Gear + 1) * 9 + TSpeedHudData.hud_gearmarks[LMark].topoffset, SCN_HUD, TSpeedHudData.hud_gearmarks[LMark], false);
 end;
 
 //==============================================================================
@@ -328,17 +333,17 @@ begin
   if LLap > LRace.NumLaps then
     LLap := LRace.NumLaps;
 
-  if Assigned(hud_labellap) then
-    V_DrawPatch(8 + hud_labellap.leftoffset, 26 + hud_labellap.topoffset, SCN_HUD, hud_labellap, false);
+  if Assigned(TSpeedHudData.hud_labellap) then
+    V_DrawPatch(8 + TSpeedHudData.hud_labellap.leftoffset, 26 + TSpeedHudData.hud_labellap.topoffset, SCN_HUD, TSpeedHudData.hud_labellap, false);
   TSpeedTextRoutines.SH_DrawText(60, 24, Format('%d/%d', [LLap, LRace.NumLaps]), SPEED_FONT_B, SCN_HUD);
 
-  if Assigned(hud_labelpos) then
-    V_DrawPatch(8 + hud_labelpos.leftoffset, 38 + hud_labelpos.topoffset, SCN_HUD, hud_labelpos, false);
+  if Assigned(TSpeedHudData.hud_labelpos) then
+    V_DrawPatch(8 + TSpeedHudData.hud_labelpos.leftoffset, 38 + TSpeedHudData.hud_labelpos.topoffset, SCN_HUD, TSpeedHudData.hud_labelpos, false);
   LX := TSpeedTextRoutines.SH_DrawText(86, 36, TRacingTextFormat.RacePosition(ACar.RacePosition), SPEED_FONT_B, SCN_HUD);
   TSpeedTextRoutines.SH_DrawText(LX, 36, Format(' of %d', [TSpeedRaceRoutines.SH_Race.Count]), SPEED_FONT_A, SCN_HUD);
 
-  if Assigned(hud_labeltime) then
-    V_DrawPatch(8 + hud_labeltime.leftoffset, 50 + hud_labeltime.topoffset, SCN_HUD, hud_labeltime, false);
+  if Assigned(TSpeedHudData.hud_labeltime) then
+    V_DrawPatch(8 + TSpeedHudData.hud_labeltime.leftoffset, 50 + TSpeedHudData.hud_labeltime.topoffset, SCN_HUD, TSpeedHudData.hud_labeltime, false);
   TSpeedTextRoutines.SH_DrawText(56, 48, TRacingTextFormat.TicsToTime(LRace.RaceTime), SPEED_FONT_B, SCN_HUD);
 end;
 
@@ -357,18 +362,18 @@ begin
   // the start: Engines (0) has no picture, then 3, 2, 1 and GO (RACE_0 .. RACE_3 of the game are 3, 2, 1, GO!)
   if (LStep >= Ord(TRacingCountdownStep.Three)) and (TTickState.LevelTime - AEvents.CountdownTic < COUNTDOWN_TICS) then
   begin
-    LPatch := hud_countdown[4 - LStep];
+    LPatch := TSpeedHudData.hud_countdown[4 - LStep];
     if Assigned(LPatch) then
       V_DrawPatch(HUD_WIDTH div 2 + LPatch.leftoffset, HUD_HEIGHT div 2 + LPatch.topoffset, SCN_HUD, LPatch, false);
   end;
 
   if (AEvents.LapCompletedTic >= 0) and (TTickState.LevelTime - AEvents.LapCompletedTic < FINAL_LAP_TICS) and
-     (TSpeedRaceRoutines.SH_Race.Cars[TSpeedRaceRoutines.SH_Race.PlayerIndex].LapsCompleted = TSpeedRaceRoutines.SH_RaceSettings.NumLaps - 1) and Assigned(hud_finallap) then
-    V_DrawPatch(HUD_WIDTH div 2 + hud_finallap.leftoffset, 60 + hud_finallap.topoffset, SCN_HUD, hud_finallap, false);
+     (TSpeedRaceRoutines.SH_Race.Cars[TSpeedRaceRoutines.SH_Race.PlayerIndex].LapsCompleted = TSpeedRaceRoutines.SH_RaceSettings.NumLaps - 1) and Assigned(TSpeedHudData.hud_finallap) then
+    V_DrawPatch(HUD_WIDTH div 2 + TSpeedHudData.hud_finallap.leftoffset, 60 + TSpeedHudData.hud_finallap.topoffset, SCN_HUD, TSpeedHudData.hud_finallap, false);
 
   case AEvents.Outcome of
-    soWon: LPatch := hud_youwin;
-    soLost: LPatch := hud_gameover;
+    soWon: LPatch := TSpeedHudData.hud_youwin;
+    soLost: LPatch := TSpeedHudData.hud_gameover;
   else
     LPatch := nil;
   end;
@@ -393,7 +398,7 @@ begin
   LEvents := TSpeedRaceRoutines.SH_RaceEvents;
   if not Assigned(LEvents) or (TGameSession.GameState <> GS_LEVEL) then
     exit;
-  if not hud_loaded then
+  if not TSpeedHudData.hud_loaded then
     SH_HudLoad;
 
   // SCN_HUD is the temporary screen of the engine: the display is drawn again at every frame

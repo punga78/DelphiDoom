@@ -82,19 +82,19 @@ var
   LInner: Integer;
 begin
   // the lists exist even when the game has no ANIMDEFS (r_data reads them)
-  if animatedflatslist = nil then
-    animatedflatslist := TDNumberList.Create;
-  if animatedtextureslist = nil then
-    animatedtextureslist := TDNumberList.Create;
+  if TAnimDefsRoutines.animatedflatslist = nil then
+    TAnimDefsRoutines.animatedflatslist := TDNumberList.Create;
+  if TAnimDefsRoutines.animatedtextureslist = nil then
+    TAnimDefsRoutines.animatedtextureslist := TDNumberList.Create;
   LLump := FLumps.CheckNumForName(ANIM_SCRIPT_NAME);
   if LLump < 0 then
     Exit;
 
-  animatedflatslist.Clear;
-  animatedtextureslist.Clear;
+  TAnimDefsRoutines.animatedflatslist.Clear;
+  TAnimDefsRoutines.animatedtextureslist.Clear;
   LFrameIndex := 0;
-  LAnimation := @AnimDefs[0];
-  AnimDefCount := 0;
+  LAnimation := @TAnimDefsRoutines.AnimDefs[0];
+  TAnimDefsRoutines.AnimDefCount := 0;
 
   try
     LAnimations := FParser.Parse(FLumps.TextOf(LLump));
@@ -121,30 +121,30 @@ begin
     // The list of the animated pictures: the first one and the one of every pic line
     for LInner := 0 to Length(LDefinition.AnimatedOffsets) - 1 do
       if LAnimation._type = ANIM_FLAT then
-        animatedflatslist.Add(LBase + LDefinition.AnimatedOffsets[LInner])
+        TAnimDefsRoutines.animatedflatslist.Add(LBase + LDefinition.AnimatedOffsets[LInner])
       else
-        animatedtextureslist.Add(LBase + LDefinition.AnimatedOffsets[LInner]);
+        TAnimDefsRoutines.animatedtextureslist.Add(LBase + LDefinition.AnimatedOffsets[LInner]);
 
     LAnimation.startFrameDef := LFrameIndex;
     for LInner := 0 to Length(LDefinition.Frames) - 1 do
     begin
       LFrame := LDefinition.Frames[LInner];
-      FrameDefs[LFrameIndex].index := LBase + LFrame.PicNumber - 1;
-      FrameDefs[LFrameIndex].tics := LFrame.PackedTics;
+      TAnimDefsRoutines.FrameDefs[LFrameIndex].index := LBase + LFrame.PicNumber - 1;
+      TAnimDefsRoutines.FrameDefs[LFrameIndex].tics := LFrame.PackedTics;
       Inc(LFrameIndex);
     end;
     LAnimation.endFrameDef := LFrameIndex - 1;
     LAnimation.currentFrameDef := LAnimation.endFrameDef;
     LAnimation.tics := 1; // Force 1st game tic to animate
-    Inc(AnimDefCount);
+    Inc(TAnimDefsRoutines.AnimDefCount);
     Inc(LAnimation);
   end;
 end;
 
 procedure TEngineAnimDefsLoader.Release;
 begin
-  FreeAndNil(animatedflatslist);
-  FreeAndNil(animatedtextureslist);
+  FreeAndNil(TAnimDefsRoutines.animatedflatslist);
+  FreeAndNil(TAnimDefsRoutines.animatedtextureslist);
 end;
 
 end.

@@ -269,8 +269,8 @@ begin
     end;
   end;
 
-  glnodesver := Result.Version;
-  printf('ND_ReadGwa(): GL v%d nodes found.'#13#10, [glnodesver]);
+  TNodesBuilderState.glnodesver := Result.Version;
+  printf('ND_ReadGwa(): GL v%d nodes found.'#13#10, [TNodesBuilderState.glnodesver]);
 end;
 
 function TEngineLevelNodes.FindGwa(const AMapName: string): INodesGwa;
@@ -304,9 +304,9 @@ begin
   end;
 
   FFirstGlVertex := FLumps.LengthOf(ALump) div SizeOf(mapvertex_t);
-  numvertexes := FFirstGlVertex + LGlVertexCount;
+  TSetupBaseRoutines.numvertexes := FFirstGlVertex + LGlVertexCount;
 
-  vertexes := FZone.Allocate(numvertexes * SizeOf(vertex_t), ZONE_TAG_LEVEL, nil);
+  TSetupBaseRoutines.vertexes := FZone.Allocate(TSetupBaseRoutines.numvertexes * SizeOf(vertex_t), ZONE_TAG_LEVEL, nil);
 
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
   LMapVertex := Pmapvertex_t(LData);
@@ -318,7 +318,7 @@ begin
   LMaxY := -100000;
 
   // internal representation as fixed
-  LVertex := @vertexes[0];
+  LVertex := @TSetupBaseRoutines.vertexes[0];
   for LIndex := 0 to FFirstGlVertex - 1 do
   begin
     if LMapVertex.x > LMaxX then
@@ -339,7 +339,7 @@ begin
 
   LDeltaX := LMaxX - LMinX;
   LDeltaY := LMaxY - LMinY;
-  largemap := (LDeltaX < -32767) or (LDeltaX > 32767) or (LDeltaY < -32767) or (LDeltaY > 32767);
+  TSetupBaseRoutines.largemap := (LDeltaX < -32767) or (LDeltaX > 32767) or (LDeltaY < -32767) or (LDeltaY > 32767);
 
   FZone.FreeBlock(LData);
 
@@ -360,12 +360,12 @@ var
   LGlSubsectors: TArray<TNodesGlSubsector>;
 begin
   LGlSubsectors := AGwa.Subsectors;
-  numsubsectors := Length(LGlSubsectors);
-  subsectors := FZone.Allocate(numsubsectors * SizeOf(subsector_t), ZONE_TAG_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(subsectors, numsubsectors * SizeOf(subsector_t));
+  TSetupBaseRoutines.numsubsectors := Length(LGlSubsectors);
+  TSetupBaseRoutines.subsectors := FZone.Allocate(TSetupBaseRoutines.numsubsectors * SizeOf(subsector_t), ZONE_TAG_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.subsectors, TSetupBaseRoutines.numsubsectors * SizeOf(subsector_t));
 
-  LSubsector := @subsectors[0];
-  for LIndex := 0 to numsubsectors - 1 do
+  LSubsector := @TSetupBaseRoutines.subsectors[0];
+  for LIndex := 0 to TSetupBaseRoutines.numsubsectors - 1 do
   begin
     LSubsector.numlines := LGlSubsectors[LIndex].Count;
     LSubsector.firstline := LGlSubsectors[LIndex].FirstSeg;
@@ -381,12 +381,12 @@ var
   LGlNodes: TArray<TNodesGlNode>;
 begin
   LGlNodes := AGwa.Nodes;
-  numnodes := Length(LGlNodes);
-  nodes := FZone.Allocate(numnodes * SizeOf(node_t), ZONE_TAG_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(nodes, numnodes * SizeOf(node_t));
+  TSetupBaseRoutines.numnodes := Length(LGlNodes);
+  TSetupBaseRoutines.nodes := FZone.Allocate(TSetupBaseRoutines.numnodes * SizeOf(node_t), ZONE_TAG_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.nodes, TSetupBaseRoutines.numnodes * SizeOf(node_t));
 
-  LNode := @nodes[0];
-  for LIndex := 0 to numnodes - 1 do
+  LNode := @TSetupBaseRoutines.nodes[0];
+  for LIndex := 0 to TSetupBaseRoutines.numnodes - 1 do
   begin
     LNode.x := LGlNodes[LIndex].X * FRACUNIT;
     LNode.y := LGlNodes[LIndex].Y * FRACUNIT;
@@ -414,16 +414,16 @@ var
   LSideNumber: Integer;
 begin
   LGlSegs := AGwa.Segs;
-  numsegs := Length(LGlSegs);
-  segs := FZone.Allocate(numsegs * SizeOf(seg_t), ZONE_TAG_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(segs, numsegs * SizeOf(seg_t));
+  TSetupBaseRoutines.numsegs := Length(LGlSegs);
+  TSetupBaseRoutines.segs := FZone.Allocate(TSetupBaseRoutines.numsegs * SizeOf(seg_t), ZONE_TAG_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.segs, TSetupBaseRoutines.numsegs * SizeOf(seg_t));
 
-  LSeg := @segs[0];
-  for LIndex := 0 to numsegs - 1 do
+  LSeg := @TSetupBaseRoutines.segs[0];
+  for LIndex := 0 to TSetupBaseRoutines.numsegs - 1 do
   begin
     LGlSeg := LGlSegs[LIndex];
-    LSeg.v1 := @vertexes[TNodesGlVertexIndex.Resolve(glnodesver, LGlSeg.StartVertex, FFirstGlVertex)];
-    LSeg.v2 := @vertexes[TNodesGlVertexIndex.Resolve(glnodesver, LGlSeg.EndVertex, FFirstGlVertex)];
+    LSeg.v1 := @TSetupBaseRoutines.vertexes[TNodesGlVertexIndex.Resolve(TNodesBuilderState.glnodesver, LGlSeg.StartVertex, FFirstGlVertex)];
+    LSeg.v2 := @TSetupBaseRoutines.vertexes[TNodesGlVertexIndex.Resolve(TNodesBuilderState.glnodesver, LGlSeg.EndVertex, FFirstGlVertex)];
 
     if LGlSeg.Linedef = Word(1 shl 16 - 1) then
     begin
@@ -440,14 +440,14 @@ begin
       LSeg.miniseg := False;
       LSeg.angle := TRendererMain.R_PointToAngle2(LSeg.v1.x, LSeg.v1.y, LSeg.v2.x, LSeg.v2.y);
       LLineNumber := LGlSeg.Linedef;
-      LLine := @lines[LLineNumber];
+      LLine := @TSetupBaseRoutines.lines[LLineNumber];
       if LGlSeg.Side <> 0 then
         LSeg.offset := OffsetOf(LSeg.v1, LLine.v2)
       else
         LSeg.offset := OffsetOf(LSeg.v1, LLine.v1);
       LSeg.linedef := LLine;
       LSide := LGlSeg.Side;
-      LSeg.sidedef := @sides[LLine.sidenum[LSide]];
+      LSeg.sidedef := @TSetupBaseRoutines.sides[LLine.sidenum[LSide]];
       LSeg.frontsector := LSeg.sidedef.sector;
       if LLine.flags and ML_TWOSIDED <> 0 then
       begin
@@ -459,7 +459,7 @@ begin
           LSeg.backsector := nil;
         end
         else
-          LSeg.backsector := sides[LSideNumber].sector;
+          LSeg.backsector := TSetupBaseRoutines.sides[LSideNumber].sector;
       end
       else
         LSeg.backsector := nil;

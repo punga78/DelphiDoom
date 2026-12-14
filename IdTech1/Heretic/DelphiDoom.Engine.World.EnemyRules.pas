@@ -728,10 +728,14 @@ type
     angle: angle_t;
   end;
 
-var
-  BossSpotCount: integer;
-
-  BossSpots: array[0..MAX_BOSS_SPOTS - 1] of BossSpot_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TEnemyRulesData = class sealed
+  public
+    class var
+      BossSpotCount: integer;
+      BossSpots: array[0..MAX_BOSS_SPOTS - 1] of BossSpot_t;
+  end;
 
 //==============================================================================
 //
@@ -742,7 +746,7 @@ var
 //==============================================================================
 class procedure THereticMonsterActions.P_InitMonsters;
 begin
-  BossSpotCount := 0;
+  TEnemyRulesData.BossSpotCount := 0;
 end;
 
 //==============================================================================
@@ -752,13 +756,13 @@ end;
 //==============================================================================
 class procedure THereticMonsterActions.P_AddBossSpot(x, y: fixed_t; angle: angle_t);
 begin
-  if BossSpotCount = MAX_BOSS_SPOTS then
+  if TEnemyRulesData.BossSpotCount = MAX_BOSS_SPOTS then
     I_Error('P_AddBossSpot(): Too many boss spots.');
 
-  BossSpots[BossSpotCount].x := x;
-  BossSpots[BossSpotCount].y := y;
-  BossSpots[BossSpotCount].angle := angle;
-  inc(BossSpotCount);
+  TEnemyRulesData.BossSpots[TEnemyRulesData.BossSpotCount].x := x;
+  TEnemyRulesData.BossSpots[TEnemyRulesData.BossSpotCount].y := y;
+  TEnemyRulesData.BossSpots[TEnemyRulesData.BossSpotCount].angle := angle;
+  inc(TEnemyRulesData.BossSpotCount);
 end;
 
 //==============================================================================
@@ -1758,7 +1762,7 @@ var
   prevZ: fixed_t;
   mo: Pmobj_t;
 begin
-  if BossSpotCount = 0 then
+  if TEnemyRulesData.BossSpotCount = 0 then
   begin // No spots
     exit;
   end;
@@ -1766,8 +1770,8 @@ begin
   i := TEngineRandomRoutines.P_Random;
   repeat
     inc(i);
-    x := BossSpots[i mod BossSpotCount].x;
-    y := BossSpots[i mod BossSpotCount].y;
+    x := TEnemyRulesData.BossSpots[i mod TEnemyRulesData.BossSpotCount].x;
+    y := TEnemyRulesData.BossSpots[i mod TEnemyRulesData.BossSpotCount].y;
   until TMapUtilRoutines.P_AproxDistance(actor.x - x, actor.y - y) >= 128 * FRACUNIT;
 
   prevX := actor.x;
@@ -1780,7 +1784,7 @@ begin
     TMobjBaseRoutines.P_SetMobjState(actor, S_SOR2_TELE1);
     TSoundRoutines.S_StartSound(actor, Ord(sfx_telept));
     actor.z := actor.floorz;
-    actor.angle := BossSpots[i mod BossSpotCount].angle;
+    actor.angle := TEnemyRulesData.BossSpots[i mod TEnemyRulesData.BossSpotCount].angle;
     actor.momx := 0;
     actor.momy := 0;
     actor.momz := 0;
@@ -1799,7 +1803,7 @@ const
 //==============================================================================
 class procedure THereticMonsterActions.A_Srcr2Decide(actor: Pmobj_t);
 begin
-  if BossSpotCount = 0 then
+  if TEnemyRulesData.BossSpotCount = 0 then
   begin // No spots
     exit;
   end;
@@ -2767,7 +2771,7 @@ begin
     for i := 0 to TGameSession.GameMapInfo.numbossactions - 1 do
       if TGameSession.GameMapInfo.bossactions[i].typ = actor._type then
       begin
-        dummyLine := lines[0];
+        dummyLine := TSetupBaseRoutines.lines[0];
         dummyLine.special := TGameSession.GameMapInfo.bossactions[i].special;
         dummyLine.tag := TGameSession.GameMapInfo.bossactions[i].tag;
         // use special semantics for line activation to block problem types.

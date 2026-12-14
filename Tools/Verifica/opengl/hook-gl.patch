@@ -1,5 +1,5 @@
 diff --git a/IdTech1/Base/DelphiDoom.Engine.Composition.pas b/IdTech1/Base/DelphiDoom.Engine.Composition.pas
-index 665c92ab6..138f6514c 100644
+index c84a79f55..a8f5ddc98 100644
 --- a/IdTech1/Base/DelphiDoom.Engine.Composition.pas
 +++ b/IdTech1/Base/DelphiDoom.Engine.Composition.pas
 @@ -22,6 +22,7 @@ procedure ComposeEngine;
@@ -28,7 +28,7 @@ index 665c92ab6..138f6514c 100644
    I_ConfigureVideo(TVideoFactory.CreateServices);
    ComposeDisplayModes;
 diff --git a/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas b/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas
-index 542b1d923..cac221900 100644
+index a36f1938a..c5c541437 100644
 --- a/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas
 +++ b/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas
 @@ -82,6 +82,7 @@ type
@@ -120,7 +120,7 @@ index f5d286148..5bba52f0c 100644
    gl_misc in '..\OpenGl\Legacy\gl_misc.pas',
    gl_render in '..\OpenGl\Legacy\gl_render.pas',
 diff --git a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas
-index 733d4e9a0..91026a6ed 100644
+index 3006eae4a..936bba5a8 100644
 --- a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas
 +++ b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas
 @@ -62,6 +62,7 @@ type
@@ -138,7 +138,7 @@ index 733d4e9a0..91026a6ed 100644
 +  HarnessGl_AfterExtensions;
  
    // Settings to ensure that the window is the topmost window
-   ShowWindow(hMainWnd, SW_SHOW);
+   ShowWindow(TGameWindowRoutines.hMainWnd, SW_SHOW);
 @@ -277,6 +279,7 @@ end;
  procedure TEngineGlContext.SwapBuffers;
  begin
@@ -148,7 +148,7 @@ index 733d4e9a0..91026a6ed 100644
  
  end.
 diff --git a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas
-index 3bfb5e8d8..f4b89c8a5 100644
+index a1fa10b2e..6443ccd40 100644
 --- a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas
 +++ b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas
 @@ -65,6 +65,7 @@ type
@@ -162,11 +162,11 @@ index 3bfb5e8d8..f4b89c8a5 100644
 @@ -235,6 +236,7 @@ begin
      TGlTextureRoutines.gld_Precache;
    PreprocessSectors(ACarver, ASectors);
-   FWalls.BeginLevel(numsegs);
-+  HarnessGl_AfterPreprocess(gld_vertexes, gld_texcoords, FNumVertexes, sectorloops);
+   FWalls.BeginLevel(TSetupBaseRoutines.numsegs);
++  HarnessGl_AfterPreprocess(TGlRenderRoutines.gld_vertexes, TGlRenderRoutines.gld_texcoords, FNumVertexes, TGlRenderRoutines.sectorloops);
    FDrawList.Release;
-   glTexCoordPointer(2, GL_FLOAT, 0, gld_texcoords);
-   glVertexPointer(3, GL_FLOAT, 0, gld_vertexes);
+   glTexCoordPointer(2, GL_FLOAT, 0, TGlRenderRoutines.gld_texcoords);
+   glVertexPointer(3, GL_FLOAT, 0, TGlRenderRoutines.gld_vertexes);
 diff --git a/IdTech1/Strife/GLStrife32.dpr b/IdTech1/Strife/GLStrife32.dpr
 index 2d1b067f5..a53509d51 100644
 --- a/IdTech1/Strife/GLStrife32.dpr

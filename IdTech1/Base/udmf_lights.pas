@@ -194,14 +194,14 @@ begin
 {$ENDIF}P_FindSectorFromTag2(arg[0], secNum) >= 0 do
   begin
     outcome := TLightScripted.Spawn(TLightKind(Ord(_type)),
-      TEngineLightSector.Wrap(@sectors[secNum]), arguments, LightRandom, state);
+      TEngineLightSector.Wrap(@TSetupBaseRoutines.sectors[secNum]), arguments, LightRandom, state);
     result := outcome <> TLightScriptedOutcome.Invalid;
 
     if outcome = TLightScriptedOutcome.Thinker then
     begin
       light := Z_Malloc(sizeof(light_t), PU_LEVSPEC, nil);
       light._type := _type;
-      light.sector := @sectors[secNum];
+      light.sector := @TSetupBaseRoutines.sectors[secNum];
       light.value1 := state.Value1;
       light.value2 := state.Value2;
       light.tics1 := state.Tics1;

@@ -173,7 +173,7 @@ begin
   R_InitFake3D;            // Initialize fake 3d
   TRendererData.R_GameRules.InitFuzzTable;         // Re-calculate fuzz tabble offsets
   TRendererThings.R_InitNegoArray;         // Re-calculate the nego-array
-  overlay.ReCalcOverlayLookUp;
+  TScriptOverlayImports.overlay.ReCalcOverlayLookUp;
   result := true;
 end;
 

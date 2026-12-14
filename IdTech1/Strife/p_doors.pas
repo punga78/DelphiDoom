@@ -163,6 +163,9 @@ type
   /// </summary>
   TDoorLocalRoutines = class sealed
   public
+    class var
+      slideFrames: array[0..MAXSLIDEDOORS - 1] of slideframe_t;
+  public
     class procedure P_SoundNumForDoor(door: Pvldoor_t); static;
     class function P_FindSlidingDoorType(line: Pline_t): integer; static;
   end;
@@ -416,7 +419,7 @@ begin
     if line.flags and ML_TWOSIDED = 0 then
       continue;
 
-    texture := TRendererData.textures[sides[line.sidenum[0]].toptexture];
+    texture := TRendererData.textures[TSetupBaseRoutines.sides[line.sidenum[0]].toptexture];
     name := TWadRoutines.char8tostring(texture.name);
 
     if not Pos1('DOR', name) then
@@ -496,7 +499,7 @@ begin
     if secnum < 0 then
       break;
 
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
     if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
       continue;
 
@@ -542,7 +545,7 @@ begin
     if secnum < 0 then
       break;
 
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
 
     line.special := 0;
     result := 1;
@@ -561,10 +564,10 @@ begin
 
       sn := secline.sidenum[0];
       if sn >= 0 then
-        sides[sn].midtexture := 0;
+        TSetupBaseRoutines.sides[sn].midtexture := 0;
       sn := secline.sidenum[1];
       if sn >= 0 then
-        sides[sn].midtexture := 0;
+        TSetupBaseRoutines.sides[sn].midtexture := 0;
     end;
   end;
 end;
@@ -788,7 +791,7 @@ begin
 
   // if the sector has an active thinker, use it
   // back sides
-  sec := sides[line.sidenum[1]].sector;
+  sec := TSetupBaseRoutines.sides[line.sidenum[1]].sector;
 
   if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
   begin
@@ -1004,9 +1007,6 @@ var
     sfx_drchnc, sfx_airlck, sfx_airlck, sfx_None
   );
 
-var
-  slideFrames: array[0..MAXSLIDEDOORS - 1] of slideframe_t;
-
 //==============================================================================
 //
 // P_InitSlidingDoorFrames
@@ -1020,30 +1020,30 @@ class procedure TDoorRoutines.P_InitSlidingDoorFrames;
 var
   i: integer;
 begin
-  TDelphiRoutines.ZeroMemory(@slideFrames, SizeOf(slideframe_t) * MAXSLIDEDOORS);
+  TDelphiRoutines.ZeroMemory(@TDoorLocalRoutines.slideFrames, SizeOf(slideframe_t) * MAXSLIDEDOORS);
 
   for i := 0 to MAXSLIDEDOORS - 1 do
   begin
-    slideFrames[i].frames[0] := R_CheckTextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame1));
-    if slideFrames[i].frames[0] = -1 then
+    TDoorLocalRoutines.slideFrames[i].frames[0] := R_CheckTextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame1));
+    if TDoorLocalRoutines.slideFrames[i].frames[0] = -1 then
     begin
-      slideFrames[i].frames[1] := -1;
-      slideFrames[i].frames[2] := -1;
-      slideFrames[i].frames[3] := -1;
-      slideFrames[i].frames[4] := -1;
-      slideFrames[i].frames[5] := -1;
-      slideFrames[i].frames[6] := -1;
-      slideFrames[i].frames[7] := -1;
+      TDoorLocalRoutines.slideFrames[i].frames[1] := -1;
+      TDoorLocalRoutines.slideFrames[i].frames[2] := -1;
+      TDoorLocalRoutines.slideFrames[i].frames[3] := -1;
+      TDoorLocalRoutines.slideFrames[i].frames[4] := -1;
+      TDoorLocalRoutines.slideFrames[i].frames[5] := -1;
+      TDoorLocalRoutines.slideFrames[i].frames[6] := -1;
+      TDoorLocalRoutines.slideFrames[i].frames[7] := -1;
     end
     else
     begin
-      slideFrames[i].frames[1] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame2));
-      slideFrames[i].frames[2] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame3));
-      slideFrames[i].frames[3] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame4));
-      slideFrames[i].frames[4] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame5));
-      slideFrames[i].frames[5] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame6));
-      slideFrames[i].frames[6] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame7));
-      slideFrames[i].frames[7] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame8));
+      TDoorLocalRoutines.slideFrames[i].frames[1] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame2));
+      TDoorLocalRoutines.slideFrames[i].frames[2] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame3));
+      TDoorLocalRoutines.slideFrames[i].frames[3] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame4));
+      TDoorLocalRoutines.slideFrames[i].frames[4] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame5));
+      TDoorLocalRoutines.slideFrames[i].frames[5] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame6));
+      TDoorLocalRoutines.slideFrames[i].frames[6] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame7));
+      TDoorLocalRoutines.slideFrames[i].frames[7] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame8));
     end;
   end;
 end;
@@ -1063,7 +1063,7 @@ var
   i: integer;
 begin
   for i := 0 to MAXSLIDEDOORS - 1 do
-    if sides[line.sidenum[0]].toptexture = slideFrames[i].frames[0] then
+    if TSetupBaseRoutines.sides[line.sidenum[0]].toptexture = TDoorLocalRoutines.slideFrames[i].frames[0] then
     begin
       result := i;
       exit;
@@ -1115,17 +1115,17 @@ begin
             // IF DOOR NEEDS TO ANIMATE TO NEXT FRAME...
             door.timer := SWAITTICS;
 
-            sides[door.line2.sidenum[0]].midtexture :=
-                    slideFrames[door.whichDoorIndex].frames[door.frame];
+            TSetupBaseRoutines.sides[door.line2.sidenum[0]].midtexture :=
+                    TDoorLocalRoutines.slideFrames[door.whichDoorIndex].frames[door.frame];
 
-            sides[door.line2.sidenum[1]].midtexture :=
-                    slideFrames[door.whichDoorIndex].frames[door.frame];
+            TSetupBaseRoutines.sides[door.line2.sidenum[1]].midtexture :=
+                    TDoorLocalRoutines.slideFrames[door.whichDoorIndex].frames[door.frame];
 
-            sides[door.line1.sidenum[0]].midtexture :=
-                    slideFrames[door.whichDoorIndex].frames[door.frame];
+            TSetupBaseRoutines.sides[door.line1.sidenum[0]].midtexture :=
+                    TDoorLocalRoutines.slideFrames[door.whichDoorIndex].frames[door.frame];
 
-            sides[door.line1.sidenum[1]].midtexture :=
-                    slideFrames[door.whichDoorIndex].frames[door.frame];
+            TSetupBaseRoutines.sides[door.line1.sidenum[1]].midtexture :=
+                    TDoorLocalRoutines.slideFrames[door.whichDoorIndex].frames[door.frame];
           end;
         end;
       end;
@@ -1193,17 +1193,17 @@ begin
             // IF DOOR NEEDS TO ANIMATE TO NEXT FRAME...
             door.timer := SWAITTICS;
 
-            sides[door.line2.sidenum[0]].midtexture :=
-                    slideFrames[door.whichDoorIndex].frames[door.frame];
+            TSetupBaseRoutines.sides[door.line2.sidenum[0]].midtexture :=
+                    TDoorLocalRoutines.slideFrames[door.whichDoorIndex].frames[door.frame];
 
-            sides[door.line2.sidenum[1]].midtexture :=
-                    slideFrames[door.whichDoorIndex].frames[door.frame];
+            TSetupBaseRoutines.sides[door.line2.sidenum[1]].midtexture :=
+                    TDoorLocalRoutines.slideFrames[door.whichDoorIndex].frames[door.frame];
 
-            sides[door.line1.sidenum[0]].midtexture :=
-                    slideFrames[door.whichDoorIndex].frames[door.frame];
+            TSetupBaseRoutines.sides[door.line1.sidenum[0]].midtexture :=
+                    TDoorLocalRoutines.slideFrames[door.whichDoorIndex].frames[door.frame];
 
-            sides[door.line1.sidenum[1]].midtexture :=
-                    slideFrames[door.whichDoorIndex].frames[door.frame];
+            TSetupBaseRoutines.sides[door.line1.sidenum[1]].midtexture :=
+                    TDoorLocalRoutines.slideFrames[door.whichDoorIndex].frames[door.frame];
           end;
         end;
       end;
@@ -1230,7 +1230,7 @@ begin
   secnum := -1;
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
     if sec.ceilingdata <> nil then
       continue;
 
@@ -1268,7 +1268,7 @@ var
   side1, side2: Pside_t;
 begin
   // Make sure door isn't already being animated
-  sec := sides[line.sidenum[1]].sector;
+  sec := TSetupBaseRoutines.sides[line.sidenum[1]].sector;
   door := nil;
   if sec.ceilingdata <> nil then
   begin
@@ -1307,7 +1307,7 @@ begin
     if door.whichDoorIndex < 0 then
       I_Error('EV_SlidingDoor(): Textures are not defined for sliding door!');
 
-    sides[line.sidenum[0]].midtexture := sides[line.sidenum[0]].toptexture;
+    TSetupBaseRoutines.sides[line.sidenum[0]].midtexture := TSetupBaseRoutines.sides[line.sidenum[0]].toptexture;
 
     // villsa [STRIFE]
     door.line1 := line;
@@ -1320,8 +1320,8 @@ begin
       secline := sec.lines[i];
       if secline <> line then
       begin
-        side1 := @sides[secline.sidenum[0]];
-        side2 := @sides[line.sidenum[0]];
+        side1 := @TSetupBaseRoutines.sides[secline.sidenum[0]];
+        side2 := @TSetupBaseRoutines.sides[line.sidenum[0]];
 
         if side1.toptexture = side2.toptexture then
           door.line2 := secline;

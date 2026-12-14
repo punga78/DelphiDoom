@@ -47,33 +47,33 @@ uses
 
 function TEngineGlSectorWorld.GetSectorCount: Integer;
 begin
-  Result := numsectors;
+  Result := TSetupBaseRoutines.numsectors;
 end;
 
 function TEngineGlSectorWorld.GetVertexCount: Integer;
 begin
-  Result := numvertexes;
+  Result := TSetupBaseRoutines.numvertexes;
 end;
 
 function TEngineGlSectorWorld.GetLineCount(const ASector: Integer): Integer;
 begin
-  Result := sectors[ASector].linecount;
+  Result := TSetupBaseRoutines.sectors[ASector].linecount;
 end;
 
 function TEngineGlSectorWorld.GetLine(const ASector, ALine: Integer): TGlSectorLine;
 var
   LLine: Pline_t;
 begin
-  LLine := sectors[ASector].lines[ALine];
-  Result.Vertex1 := (NativeInt(LLine.v1) - NativeInt(vertexes)) div SizeOf(vertex_t);
-  Result.Vertex2 := (NativeInt(LLine.v2) - NativeInt(vertexes)) div SizeOf(vertex_t);
+  LLine := TSetupBaseRoutines.sectors[ASector].lines[ALine];
+  Result.Vertex1 := (NativeInt(LLine.v1) - NativeInt(TSetupBaseRoutines.vertexes)) div SizeOf(vertex_t);
+  Result.Vertex2 := (NativeInt(LLine.v2) - NativeInt(TSetupBaseRoutines.vertexes)) div SizeOf(vertex_t);
   Result.HasBothSides := (LLine.sidenum[0] <> -1) and (LLine.sidenum[1] <> -1);
   if Result.HasBothSides then
   begin
-    Result.FrontTopTexture := sides[LLine.sidenum[0]].toptexture;
-    Result.FrontBottomTexture := sides[LLine.sidenum[0]].bottomtexture;
-    Result.BackTopTexture := sides[LLine.sidenum[1]].toptexture;
-    Result.BackBottomTexture := sides[LLine.sidenum[1]].bottomtexture;
+    Result.FrontTopTexture := TSetupBaseRoutines.sides[LLine.sidenum[0]].toptexture;
+    Result.FrontBottomTexture := TSetupBaseRoutines.sides[LLine.sidenum[0]].bottomtexture;
+    Result.BackTopTexture := TSetupBaseRoutines.sides[LLine.sidenum[1]].toptexture;
+    Result.BackBottomTexture := TSetupBaseRoutines.sides[LLine.sidenum[1]].bottomtexture;
   end
   else
   begin
@@ -86,15 +86,15 @@ end;
 
 procedure TEngineGlSectorWorld.SetNoTextures(const ASector: Integer; const ANoTop, ANoBottom: Boolean);
 begin
-  sectors[ASector].no_toptextures := ANoTop;
-  sectors[ASector].no_bottomtextures := ANoBottom;
+  TSetupBaseRoutines.sectors[ASector].no_toptextures := ANoTop;
+  TSetupBaseRoutines.sectors[ASector].no_bottomtextures := ANoBottom;
 end;
 
 procedure TEngineGlSectorWorld.MarkIsolated(const ASector, ALine: Integer);
 var
   LLine: Pline_t;
 begin
-  LLine := sectors[ASector].lines[ALine];
+  LLine := TSetupBaseRoutines.sectors[ASector].lines[ALine];
   LLine.renderflags := LLine.renderflags or LRF_ISOLATED;
 end;
 

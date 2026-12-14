@@ -436,22 +436,22 @@ begin
   if FTranslationLump < 0 then
     FTranslationLump := TWadRoutines.W_GetNumForName('TRN_MENU');
 
-  oldtranslation := v_translation;
+  oldtranslation := TVideoRoutines.v_translation;
   newtranslation := TWadRoutines.W_CacheLumpNum(FTranslationLump, PU_STATIC);
 
   LGlyphs := FLayout.Glyphs;
   for LIndex := 0 to FLayout.Count - 1 do
   begin
     if LGlyphs[LIndex].Highlighted then
-      v_translation := newtranslation
+      TVideoRoutines.v_translation := newtranslation
     else
-      v_translation := oldtranslation;
+      TVideoRoutines.v_translation := oldtranslation;
 
     V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, THudRoutines.hu_font[LGlyphs[LIndex].Index], true);
   end;
 
   Z_ChangeTag(newtranslation, PU_CACHE);
-  v_translation := oldtranslation;
+  TVideoRoutines.v_translation := oldtranslation;
 end;
 
 procedure TEngineHudDrawer.DrawAutomapStatistics;

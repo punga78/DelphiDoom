@@ -95,9 +95,9 @@ class function TSectorSearchRoutines.getSector(ACurrentSector: integer; ALine: i
 var
   LSidenum: integer;
 begin
-  LSidenum := (sectors[ACurrentSector].lines[ALine]).sidenum[ASide];
+  LSidenum := (TSetupBaseRoutines.sectors[ACurrentSector].lines[ALine]).sidenum[ASide];
   if LSidenum >= 0 then
-    result := sides[LSidenum].sector
+    result := TSetupBaseRoutines.sides[LSidenum].sector
   else
     result := nil;
 end;
@@ -266,7 +266,7 @@ var
   LI: integer;
   LSec: Psector_t;
 begin
-  LSec := @sectors[ASecnum];
+  LSec := @TSetupBaseRoutines.sectors[ASecnum];
 
   result := 32000 * FRACUNIT; //jff 3/13/98 prevent overflow in height calcs
 
@@ -306,7 +306,7 @@ var
   LI: integer;
   LSec: Psector_t;
 begin
-  LSec := @sectors[ASecnum];
+  LSec := @TSetupBaseRoutines.sectors[ASecnum];
 
   result := 32000 * FRACUNIT; //jff 3/13/98 prevent overflow in height calcs
 
@@ -357,7 +357,7 @@ var
   end;
 
 begin
-  result := @sectors[ASecnum]; //jff 3/2/98 woops! better do this
+  result := @TSetupBaseRoutines.sectors[ASecnum]; //jff 3/2/98 woops! better do this
   //jff 5/23/98 don't disturb sec->linecount while searching
   // but allow early exit in old demos
   LLinecount := result.linecount;
@@ -366,7 +366,7 @@ begin
   begin
     if TSpecBaseRoutines.twoSided(ASecnum, LI) then
     begin
-      if TDelphiRoutines.pDiff(TSpecBaseRoutines.getSide(ASecnum, LI, 0).sector, sectors, SizeOf(sector_t)) = ASecnum then
+      if TDelphiRoutines.pDiff(TSpecBaseRoutines.getSide(ASecnum, LI, 0).sector, TSetupBaseRoutines.sectors, SizeOf(sector_t)) = ASecnum then
         result := TSectorSearchRoutines.getSector(ASecnum, LI, 1)
       else
         result := TSectorSearchRoutines.getSector(ASecnum, LI, 0);
@@ -413,7 +413,7 @@ var
   end;
 
 begin
-  result := @sectors[ASecnum]; //jff 3/2/98 woops! better do this
+  result := @TSetupBaseRoutines.sectors[ASecnum]; //jff 3/2/98 woops! better do this
   //jff 5/23/98 don't disturb sec->linecount while searching
   // but allow early exit in old demos
   LLinecount := result.linecount;
@@ -422,7 +422,7 @@ begin
   begin
     if TSpecBaseRoutines.twoSided(ASecnum, LI) then
     begin
-      if TDelphiRoutines.pDiff(TSpecBaseRoutines.getSide(ASecnum, LI, 0).sector, sectors, SizeOf(sector_t)) = ASecnum then
+      if TDelphiRoutines.pDiff(TSpecBaseRoutines.getSide(ASecnum, LI, 0).sector, TSetupBaseRoutines.sectors, SizeOf(sector_t)) = ASecnum then
         result := TSectorSearchRoutines.getSector(ASecnum, LI, 1)
       else
         result := TSectorSearchRoutines.getSector(ASecnum, LI, 0);
@@ -445,8 +445,8 @@ class function TSectorSearchRoutines.P_FindLineFromLineTag2(ALine: Pline_t; var 
 var
   LI: integer;
 begin
-  for LI := AStart + 1 to numlines - 1 do
-    if lines[LI].tag = ALine.tag then
+  for LI := AStart + 1 to TSetupBaseRoutines.numlines - 1 do
+    if TSetupBaseRoutines.lines[LI].tag = ALine.tag then
     begin
       result := LI;
       AStart := result;

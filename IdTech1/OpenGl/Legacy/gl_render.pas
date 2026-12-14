@@ -241,12 +241,6 @@ var
   extra_blue: float = 0.0;
   extra_alpha: float = 0.0;
 
-  // the vertexes and texture coordinates of the flats, and the list of the loops of all the sectors:
-  // filled when the level is loaded, read by the painters of the scene
-  gld_vertexes: PGLVertexArray = nil;
-  gld_texcoords: PGLTexcoordArray = nil;
-  sectorloops: PGLSectorArray = nil;
-
 //==============================================================================
 //
 // gld_DrawLine
@@ -259,6 +253,13 @@ type
   ///   no virtual call and no interface
   /// </summary>
   TGlRenderRoutines = class sealed
+  public
+    class var
+      // the vertexes and texture coordinates of the flats, and the list of the loops of all the sectors:
+      // filled when the level is loaded, read by the painters of the scene
+      gld_vertexes: PGLVertexArray;
+      gld_texcoords: PGLTexcoordArray;
+      sectorloops: PGLSectorArray;
   public
     /// <summary>Light of the renderer for a light level of the map</summary>
     class function gld_CalcLightLevel(ALightlevel: integer): float; static;
@@ -381,8 +382,39 @@ uses
 var
   // given by the composition root (gld_ConfigureDynamicLights)
   gl_dynlights: IDynLightRenderCache = nil;
-  // given by the composition root (gld_ConfigureInitializer)
-  gld_initializer: TEngineGlInitializer = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TGlRenderData = class sealed
+  public
+    class var
+      // given by the composition root (gld_ConfigureInitializer)
+      gld_initializer: TEngineGlInitializer;
+      last_palette: integer;
+      // the walls, flats and sprites of the frame (IdTech1\GlScene), given by the composition root (gld_ConfigureDrawList)
+      gld_drawlist: TGlSceneDrawList;
+      // collects the flats of the frame, given by the composition root (gld_ConfigureFlatCollector)
+      gld_flats: TEngineGlSceneFlatCollector;
+      // collects the walls of the frame, given by the composition root (gld_ConfigureWallCollector)
+      gld_walls: TEngineGlSceneWallCollector;
+      // draws the walls of the frame, given by the composition root (gld_ConfigureWallPainter)
+      gld_wallpainter: TEngineGlSceneWallPainter;
+      // draws the flats of the frame, given by the composition root (gld_ConfigureFlatPainter)
+      gld_flatpainter: TEngineGlSceneFlatPainter;
+      // draws the sprites of the frame, given by the composition root (gld_ConfigureSpritePainter)
+      gld_spritepainter: TEngineGlSceneSpritePainter;
+      // draws the scene of the frame with the painters, given by the composition root (gld_ConfigureSceneDrawer)
+      gld_scenedrawer: TEngineGlSceneDrawer;
+      // sorts the dynamic lights of the frame, given by the composition root (gld_ConfigureLightSorter)
+      gld_lightsorter: TEngineGlSceneLightSorter;
+      // draws the dynamic lights of the frame, given by the composition root (gld_ConfigureLightPainter)
+      gld_lightpainter: TEngineGlSceneLightPainter;
+      // collects the sprites of the frame, given by the composition root (gld_ConfigureSpriteCollector)
+      gld_sprites: TEngineGlSceneSpriteCollector;
+      // the preparation of the level (IdTech1\OpenGl), given by the composition root (gld_ConfigureLevelPreprocessor)
+      gld_levelpreprocessor: TEngineGlLevelPreprocessor;
+      // given by the composition root (gld_ConfigureSceneFrame)
+      gld_sceneframe: TEngineGlSceneFrame;
+  end;
 
 //==============================================================================
 //
@@ -619,9 +651,9 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_Init(AWidth, AHeight: integer);
 begin
-  if not Assigned(gld_initializer) then
+  if not Assigned(TGlRenderData.gld_initializer) then
     I_Error('gld_Init(): the initializer is not configured (ComposeEngine was not called)');
-  gld_initializer.Initialize(AWidth, AHeight, gl_dynlights);
+  TGlRenderData.gld_initializer.Initialize(AWidth, AHeight, gl_dynlights);
 end;
 
 //==============================================================================
@@ -664,8 +696,6 @@ class procedure TGlRenderRoutines.gld_DrawWeapon(AWeaponlump: integer; AVis: Pvi
 begin
   TEngineGlHudPainter.DrawWeapon(AWeaponlump, AVis, ALightlevel);
 end;
-var
-  last_palette: integer = 0;
 
 //==============================================================================
 //
@@ -684,18 +714,18 @@ begin
   extra_blue := 0.0;
   extra_alpha := 0.0;
   if APalette < 0 then
-    APalette := last_palette;
-  last_palette := APalette;
-  if gl_shared_texture_palette then
+    APalette := TGlRenderData.last_palette;
+  TGlRenderData.last_palette := APalette;
+  if TGlDefsState.gl_shared_texture_palette then
   begin
 
     LPlaypal := V_ReadPalette(PU_STATIC);
     LPlpal := @LPlaypal[768];
-    TGlSceneSharedPalette.Build(System.PByte(LPlpal), System.PByte(TRendererMain.fixedcolormap), transparent_pal_index,
+    TGlSceneSharedPalette.Build(System.PByte(LPlpal), System.PByte(TRendererMain.fixedcolormap), TGlTextureRoutines.transparent_pal_index,
       System.PByte(@LPal));
 
     Z_ChangeTag(LPlaypal, PU_CACHE);
-    gld_ColorTableEXT(GL_SHARED_TEXTURE_PALETTE_EXT, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, @LPal);
+    TGlDefsState.gld_ColorTableEXT(GL_SHARED_TEXTURE_PALETTE_EXT, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, @LPal);
   end
   else
   begin
@@ -740,29 +770,6 @@ begin
   TEngineGl2dMode.Finish;
 end;
 
-var
-  // the walls, flats and sprites of the frame (IdTech1\GlScene), given by the composition root (gld_ConfigureDrawList)
-  gld_drawlist: TGlSceneDrawList = nil;
-  // collects the flats of the frame, given by the composition root (gld_ConfigureFlatCollector)
-  gld_flats: TEngineGlSceneFlatCollector = nil;
-  // collects the walls of the frame, given by the composition root (gld_ConfigureWallCollector)
-  gld_walls: TEngineGlSceneWallCollector = nil;
-  // draws the walls of the frame, given by the composition root (gld_ConfigureWallPainter)
-  gld_wallpainter: TEngineGlSceneWallPainter = nil;
-  // draws the flats of the frame, given by the composition root (gld_ConfigureFlatPainter)
-  gld_flatpainter: TEngineGlSceneFlatPainter = nil;
-  // draws the sprites of the frame, given by the composition root (gld_ConfigureSpritePainter)
-  gld_spritepainter: TEngineGlSceneSpritePainter = nil;
-  // draws the scene of the frame with the painters, given by the composition root (gld_ConfigureSceneDrawer)
-  gld_scenedrawer: TEngineGlSceneDrawer = nil;
-  // sorts the dynamic lights of the frame, given by the composition root (gld_ConfigureLightSorter)
-  gld_lightsorter: TEngineGlSceneLightSorter = nil;
-  // draws the dynamic lights of the frame, given by the composition root (gld_ConfigureLightPainter)
-  gld_lightpainter: TEngineGlSceneLightPainter = nil;
-  // collects the sprites of the frame, given by the composition root (gld_ConfigureSpriteCollector)
-  gld_sprites: TEngineGlSceneSpriteCollector = nil;
-
-
 {*****************************
  *
  * FLATS
@@ -779,8 +786,6 @@ var
   gld_flatcarver: IGlFlatCarver = nil;
   // the checks on the sectors (IdTech1\GlLevel), given by the composition root (gld_ConfigureSectorPreprocessor)
   gld_sectorpreprocessor: IGlSectorPreprocessor = nil;
-  // the preparation of the level (IdTech1\OpenGl), given by the composition root (gld_ConfigureLevelPreprocessor)
-  gld_levelpreprocessor: TEngineGlLevelPreprocessor = nil;
 
 //==============================================================================
 //
@@ -821,9 +826,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureDrawList(const ADrawList: TGlSceneDrawList);
 begin
-  if gld_drawlist <> ADrawList then
-    gld_drawlist.Free;
-  gld_drawlist := ADrawList;
+  if TGlRenderData.gld_drawlist <> ADrawList then
+    TGlRenderData.gld_drawlist.Free;
+  TGlRenderData.gld_drawlist := ADrawList;
 end;
 
 //==============================================================================
@@ -833,7 +838,7 @@ end;
 //==============================================================================
 function gld_SceneDrawList: TGlSceneDrawList;
 begin
-  result := gld_drawlist;
+  result := TGlRenderData.gld_drawlist;
 end;
 
 //==============================================================================
@@ -853,9 +858,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureFlatCollector(const ACollector: TEngineGlSceneFlatCollector);
 begin
-  if gld_flats <> ACollector then
-    gld_flats.Free;
-  gld_flats := ACollector;
+  if TGlRenderData.gld_flats <> ACollector then
+    TGlRenderData.gld_flats.Free;
+  TGlRenderData.gld_flats := ACollector;
 end;
 
 //==============================================================================
@@ -865,7 +870,7 @@ end;
 //==============================================================================
 function gld_FlatCollector: TEngineGlSceneFlatCollector;
 begin
-  result := gld_flats;
+  result := TGlRenderData.gld_flats;
 end;
 
 //==============================================================================
@@ -875,9 +880,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureWallCollector(const ACollector: TEngineGlSceneWallCollector);
 begin
-  if gld_walls <> ACollector then
-    gld_walls.Free;
-  gld_walls := ACollector;
+  if TGlRenderData.gld_walls <> ACollector then
+    TGlRenderData.gld_walls.Free;
+  TGlRenderData.gld_walls := ACollector;
 end;
 
 //==============================================================================
@@ -887,9 +892,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureWallPainter(const APainter: TEngineGlSceneWallPainter);
 begin
-  if gld_wallpainter <> APainter then
-    gld_wallpainter.Free;
-  gld_wallpainter := APainter;
+  if TGlRenderData.gld_wallpainter <> APainter then
+    TGlRenderData.gld_wallpainter.Free;
+  TGlRenderData.gld_wallpainter := APainter;
 end;
 
 //==============================================================================
@@ -899,9 +904,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureFlatPainter(const APainter: TEngineGlSceneFlatPainter);
 begin
-  if gld_flatpainter <> APainter then
-    gld_flatpainter.Free;
-  gld_flatpainter := APainter;
+  if TGlRenderData.gld_flatpainter <> APainter then
+    TGlRenderData.gld_flatpainter.Free;
+  TGlRenderData.gld_flatpainter := APainter;
 end;
 
 //==============================================================================
@@ -911,9 +916,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureSpritePainter(const APainter: TEngineGlSceneSpritePainter);
 begin
-  if gld_spritepainter <> APainter then
-    gld_spritepainter.Free;
-  gld_spritepainter := APainter;
+  if TGlRenderData.gld_spritepainter <> APainter then
+    TGlRenderData.gld_spritepainter.Free;
+  TGlRenderData.gld_spritepainter := APainter;
 end;
 
 //==============================================================================
@@ -923,9 +928,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureSceneDrawer(const ADrawer: TEngineGlSceneDrawer);
 begin
-  if gld_scenedrawer <> ADrawer then
-    gld_scenedrawer.Free;
-  gld_scenedrawer := ADrawer;
+  if TGlRenderData.gld_scenedrawer <> ADrawer then
+    TGlRenderData.gld_scenedrawer.Free;
+  TGlRenderData.gld_scenedrawer := ADrawer;
 end;
 
 //==============================================================================
@@ -935,9 +940,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureLightSorter(const ASorter: TEngineGlSceneLightSorter);
 begin
-  if gld_lightsorter <> ASorter then
-    gld_lightsorter.Free;
-  gld_lightsorter := ASorter;
+  if TGlRenderData.gld_lightsorter <> ASorter then
+    TGlRenderData.gld_lightsorter.Free;
+  TGlRenderData.gld_lightsorter := ASorter;
 end;
 
 //==============================================================================
@@ -947,9 +952,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureLightPainter(const APainter: TEngineGlSceneLightPainter);
 begin
-  if gld_lightpainter <> APainter then
-    gld_lightpainter.Free;
-  gld_lightpainter := APainter;
+  if TGlRenderData.gld_lightpainter <> APainter then
+    TGlRenderData.gld_lightpainter.Free;
+  TGlRenderData.gld_lightpainter := APainter;
 end;
 
 //==============================================================================
@@ -959,9 +964,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureInitializer(const AInitializer: TEngineGlInitializer);
 begin
-  if gld_initializer <> AInitializer then
-    gld_initializer.Free;
-  gld_initializer := AInitializer;
+  if TGlRenderData.gld_initializer <> AInitializer then
+    TGlRenderData.gld_initializer.Free;
+  TGlRenderData.gld_initializer := AInitializer;
 end;
 
 //==============================================================================
@@ -971,9 +976,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureSpriteCollector(const ACollector: TEngineGlSceneSpriteCollector);
 begin
-  if gld_sprites <> ACollector then
-    gld_sprites.Free;
-  gld_sprites := ACollector;
+  if TGlRenderData.gld_sprites <> ACollector then
+    TGlRenderData.gld_sprites.Free;
+  TGlRenderData.gld_sprites := ACollector;
 end;
 
 //==============================================================================
@@ -986,12 +991,8 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_AddFlatLoop(const ASectorid: integer; const APoints: PGlFixedPoint; const ACount: integer);
 begin
-  gld_levelpreprocessor.AddFlatLoop(ASectorid, APoints, ACount);
+  TGlRenderData.gld_levelpreprocessor.AddFlatLoop(ASectorid, APoints, ACount);
 end;
-
-var
-  // given by the composition root (gld_ConfigureSceneFrame)
-  gld_sceneframe: TEngineGlSceneFrame = nil;
 
 //==============================================================================
 //
@@ -1000,9 +1001,9 @@ var
 //==============================================================================
 procedure gld_ConfigureLevelPreprocessor(const APreprocessor: TEngineGlLevelPreprocessor);
 begin
-  if gld_levelpreprocessor <> APreprocessor then
-    gld_levelpreprocessor.Free;
-  gld_levelpreprocessor := APreprocessor;
+  if TGlRenderData.gld_levelpreprocessor <> APreprocessor then
+    TGlRenderData.gld_levelpreprocessor.Free;
+  TGlRenderData.gld_levelpreprocessor := APreprocessor;
 end;
 
 //==============================================================================
@@ -1012,9 +1013,9 @@ end;
 //==============================================================================
 procedure gld_ConfigureSceneFrame(const AFrame: TEngineGlSceneFrame);
 begin
-  if gld_sceneframe <> AFrame then
-    gld_sceneframe.Free;
-  gld_sceneframe := AFrame;
+  if TGlRenderData.gld_sceneframe <> AFrame then
+    TGlRenderData.gld_sceneframe.Free;
+  TGlRenderData.gld_sceneframe := AFrame;
 end;
 
 //==============================================================================
@@ -1024,7 +1025,7 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_StartDrawScene;
 begin
-  gld_sceneframe.Start;
+  TGlRenderData.gld_sceneframe.Start;
 end;
 
 //==============================================================================
@@ -1034,7 +1035,7 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_EndDrawScene;
 begin
-  gld_sceneframe.Finish;
+  TGlRenderData.gld_sceneframe.Finish;
 end;
 
 //==============================================================================
@@ -1044,7 +1045,7 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_AddWall(ASeg: Pseg_t; const AIspolyobj: boolean = false; const ASsec: Psector_t = nil);
 begin
-  gld_walls.Add(ASeg, AIspolyobj, ASsec);
+  TGlRenderData.gld_walls.Add(ASeg, AIspolyobj, ASsec);
 end;
 
 //==============================================================================
@@ -1054,7 +1055,7 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_AddPlane(ASubsectornum: integer; AFloor, ACeiling: Pvisplane_t);
 begin
-  gld_flats.AddPlane(ASubsectornum, AFloor, ACeiling);
+  TGlRenderData.gld_flats.AddPlane(ASubsectornum, AFloor, ACeiling);
 end;
 
 (*****************
@@ -1070,7 +1071,7 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_AddSprite(AVspr: Pvissprite_t);
 begin
-  gld_sprites.Add(AVspr);
+  TGlRenderData.gld_sprites.Add(AVspr);
 end;
 
 (*****************
@@ -1086,7 +1087,7 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_DrawScene(APlayer: Pplayer_t);
 begin
-  gld_scenedrawer.Draw(gld_sceneframe.Pitch);
+  TGlRenderData.gld_scenedrawer.Draw(TGlRenderData.gld_sceneframe.Pitch);
 end;
 
 //==============================================================================
@@ -1096,33 +1097,33 @@ end;
 //==============================================================================
 class procedure TGlRenderRoutines.gld_PreprocessLevel;
 begin
-  if not Assigned(gld_drawlist) then
+  if not Assigned(TGlRenderData.gld_drawlist) then
     I_Error('gld_PreprocessLevel(): the draw list is not configured (ComposeEngine was not called)');
-  if not Assigned(gld_flats) then
+  if not Assigned(TGlRenderData.gld_flats) then
     I_Error('gld_PreprocessLevel(): the flat collector is not configured (ComposeEngine was not called)');
-  if not Assigned(gld_walls) then
+  if not Assigned(TGlRenderData.gld_walls) then
     I_Error('gld_PreprocessLevel(): the wall collector is not configured (ComposeEngine was not called)');
-  if not Assigned(gld_sprites) then
+  if not Assigned(TGlRenderData.gld_sprites) then
     I_Error('gld_PreprocessLevel(): the sprite collector is not configured (ComposeEngine was not called)');
-  if not Assigned(gld_wallpainter) then
+  if not Assigned(TGlRenderData.gld_wallpainter) then
     I_Error('gld_PreprocessLevel(): the wall painter is not configured (ComposeEngine was not called)');
-  if not Assigned(gld_flatpainter) then
+  if not Assigned(TGlRenderData.gld_flatpainter) then
     I_Error('gld_PreprocessLevel(): the flat painter is not configured (ComposeEngine was not called)');
-  if not Assigned(gld_spritepainter) then
+  if not Assigned(TGlRenderData.gld_spritepainter) then
     I_Error('gld_PreprocessLevel(): the sprite painter is not configured (ComposeEngine was not called)');
-  if not Assigned(gld_lightsorter) then
+  if not Assigned(TGlRenderData.gld_lightsorter) then
     I_Error('gld_PreprocessLevel(): the light sorter is not configured (ComposeEngine was not called)');
-  if not Assigned(gld_lightpainter) then
+  if not Assigned(TGlRenderData.gld_lightpainter) then
     I_Error('gld_PreprocessLevel(): the light painter is not configured (ComposeEngine was not called)');
-  if not Assigned(gld_scenedrawer) then
+  if not Assigned(TGlRenderData.gld_scenedrawer) then
     I_Error('gld_PreprocessLevel(): the scene drawer is not configured (ComposeEngine was not called)');
-  if not Assigned(gld_sceneframe) then
+  if not Assigned(TGlRenderData.gld_sceneframe) then
     I_Error('gld_PreprocessLevel(): the scene frame is not configured (ComposeEngine was not called)');
 
-  if not Assigned(gld_levelpreprocessor) then
+  if not Assigned(TGlRenderData.gld_levelpreprocessor) then
     I_Error('gld_PreprocessLevel(): the level preprocessor is not configured (ComposeEngine was not called)');
 
-  gld_levelpreprocessor.Preprocess(gld_flatcarver, gld_sectorpreprocessor);
+  TGlRenderData.gld_levelpreprocessor.Preprocess(gld_flatcarver, gld_sectorpreprocessor);
 end;
 
 //==============================================================================

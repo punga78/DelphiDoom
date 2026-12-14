@@ -84,8 +84,8 @@ begin
   LThing := Pmapthing_t(LData);
   for LIndex := 0 to LCount - 1 do
   begin
-    if hasudmfdata then
-      FRules.SpawnMapThing(LThing, @udmfthings[LIndex])
+    if TUdmfState.hasudmfdata then
+      FRules.SpawnMapThing(LThing, @TUdmfState.udmfthings[LIndex])
     else
       FRules.SpawnMapThing(LThing, nil);
     Inc(LThing);

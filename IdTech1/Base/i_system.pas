@@ -165,9 +165,7 @@ function I_GameFinished: boolean;
 
 var
   zonesize: integer;
-  mb_used: integer;
   InBackground: boolean = true;
-  in_i_error: boolean = false;
 
 //==============================================================================
 //
@@ -237,12 +235,6 @@ type
   osplatform_t = (os_unknown, os_Win95, os_WinNT4, os_Win2k); // stile-ok: S06 nome storico
 
 var
-  osplatform: osplatform_t;
-
-var
-  isdiskbusy: boolean = false;
-
-var
   safemode: boolean = false;
   usemmx: boolean = true;
   usemultithread: boolean;
@@ -283,6 +275,12 @@ type
   ///   the old names stay in the interface as one line delegates
   /// </summary>
   TSystemRoutines = class sealed // stile-ok: S05 process_t e osplatform_t sono alias
+  public
+    class var
+      mb_used: integer;
+      in_i_error: boolean;
+      osplatform: osplatform_t;
+      isdiskbusy: boolean;
   strict private
     class procedure I_CmdUseMMX(const AParm: string = ''); static;
     class function I_PlatformServices: IPlatformServices; static;
@@ -465,18 +463,20 @@ var
   system_shutdown: IShutdownSequence = nil;
   system_fatalerror: IFatalErrorHandler = nil;
 
-var
-  finished: boolean = false;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSystemData = class sealed
+  public
+    class var
+      finished: boolean;
+      emptycmd: ticcmd_t;
+      emptycmd202: ticcmd_t202;
+      numcpus: Integer;
+  end;
 
 var
   // given by the composition root (I_ConfigureInput)
   system_input: IInputPoller = nil;
-
-var
-  emptycmd: ticcmd_t;
-
-var
-  emptycmd202: ticcmd_t202;
 
 var
   // given by the composition root (I_ConfigureClock)
@@ -493,9 +493,6 @@ var
 var
   // given by the composition root (I_ConfigurePlatform)
   engine_platform: IPlatformServices = nil;
-
-var
-  numcpus: Integer = 0;
 
 type
   shellexecute_t = function (hWnd: HWND; Operation, FileName, Parameters,
@@ -678,7 +675,7 @@ end;
 //==============================================================================
 class function TSystemRoutines.I_GameFinished: boolean;
 begin
-  Result := finished or (Assigned(system_shutdown) and system_shutdown.IsFinished);
+  Result := TSystemData.finished or (Assigned(system_shutdown) and system_shutdown.IsFinished);
 end;
 
 //==============================================================================
@@ -724,7 +721,7 @@ end;
 //==============================================================================
 class function TSystemRoutines.I_BaseTiccmd: Pticcmd_t;
 begin
-  Result := @emptycmd;
+  Result := @TSystemData.emptycmd;
 end;
 
 //==============================================================================
@@ -811,8 +808,8 @@ begin
       I_DetectCPU
     else
     begin
-      mmxmachine := 0;
-      AMD3DNowMachine := 0;
+      TDelphiRoutines.mmxmachine := 0;
+      TDelphiRoutines.AMD3DNowMachine := 0;
     end;
   end;
   I_CmdUseMMX;
@@ -851,7 +848,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_Quit;
 begin
-  PostMessage(hMainWnd, WM_DESTROY, 0, 0);
+  PostMessage(TGameWindowRoutines.hMainWnd, WM_DESTROY, 0, 0);
 end;
 
 //==============================================================================
@@ -873,7 +870,7 @@ class procedure TSystemRoutines.I_Destroy(const ACode: integer);
 begin
   // the sequence of IdTech1\EngineSystem writes what it does and ends the process; without it (an error
   // before ComposeEngine) there is nothing to shut down
-  finished := true;
+  TSystemData.finished := true;
   if Assigned(system_shutdown) then
     system_shutdown.Run(ACode);
   Halt(ACode);
@@ -886,8 +883,8 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_FlashCachedOutput;
 begin
-  if Assigned(stdoutbuffer) then
-    stdoutbuffer.SaveToFile(
+  if Assigned(TIoRoutines.stdoutbuffer) then
+    TIoRoutines.stdoutbuffer.SaveToFile(
 {$IFDEF OPENGL}'GL' +
 {$ENDIF}_GAME + '_stdout.cachedbuffer.txt');
 end;
@@ -912,7 +909,7 @@ var
   LMessage: string;
 begin
 // JVAL: Avoid recursive calls
-  if in_i_error then
+  if TSystemRoutines.in_i_error then
     Exit;
 
   sprintf(LMessage, AError, AArgs);
@@ -923,7 +920,7 @@ begin
     system_fatalerror.Handle(LMessage)
   else
   begin
-    in_i_error := true;
+    TSystemRoutines.in_i_error := true;
     printf('I_Error: ' + LMessage + #13#10);
     I_Destroy(1);
   end;
@@ -1047,7 +1044,7 @@ end;
 //==============================================================================
 class procedure TSystemRoutines.I_BeginDiskBusy;
 begin
-  isdiskbusy := true;
+  TSystemRoutines.isdiskbusy := true;
 end;
 
 //==============================================================================
@@ -1160,11 +1157,11 @@ var
 begin
   LDescription := I_PlatformServices.OperatingSystem.Describe;
   case LDescription.Kind of
-    oskWindows95: osplatform := os_Win95;
-    oskWindowsNT4: osplatform := os_WinNT4;
-    oskWindows2000: osplatform := os_Win2k;
+    oskWindows95: TSystemRoutines.osplatform := os_Win95;
+    oskWindowsNT4: TSystemRoutines.osplatform := os_WinNT4;
+    oskWindows2000: TSystemRoutines.osplatform := os_Win2k;
   else
-    osplatform := os_unknown;
+    TSystemRoutines.osplatform := os_unknown;
   end;
   win_vista_or_newer := LDescription.IsVistaOrNewer;
   for LIndex := 0 to Length(LDescription.Lines) - 1 do
@@ -1184,14 +1181,14 @@ begin
   LProfile := TMachineProfileBuilder.Detect(I_PlatformServices.Cpu,
     (not Assigned(i_defaults_ref)) or i_defaults_ref.ConfigNotFound, usemultithread);
   if LProfile.HasMmx then
-    mmxMachine := 1
+    TDelphiRoutines.mmxMachine := 1
   else
-    mmxMachine := 0;
+    TDelphiRoutines.mmxMachine := 0;
   if LProfile.Has3DNow then
-    AMD3DNowMachine := 1
+    TDelphiRoutines.AMD3DNowMachine := 1
   else
-    AMD3DNowMachine := 0;
-  numcpus := LProfile.ProcessorCount;
+    TDelphiRoutines.AMD3DNowMachine := 0;
+  TSystemData.numcpus := LProfile.ProcessorCount;
   usemultithread := LProfile.UseMultithread;
   for LIndex := 0 to Length(LProfile.Lines) - 1 do
     printf('%s', [LProfile.Lines[LIndex]]);
@@ -1204,7 +1201,7 @@ end;
 //==============================================================================
 class function TSystemRoutines.I_GetNumCPUs: integer;
 begin
-  Result := numcpus;
+  Result := TSystemData.numcpus;
 end;
 
 //==============================================================================

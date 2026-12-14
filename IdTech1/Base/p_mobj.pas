@@ -326,7 +326,7 @@ end;
 //==============================================================================
 class procedure TMobjBaseRoutines.MObj_Init;
 begin
-  mobjlist := TMobjList.Create;
+  TMobjListState.mobjlist := TMobjList.Create;
   C_AddCmd('spawnmobj, p_spawnmobj', @CmdSpawnMobj);
   C_AddCmd('summon', @CmdSummon);
 end;
@@ -338,7 +338,7 @@ end;
 //==============================================================================
 class procedure TMobjBaseRoutines.MObj_ShutDown;
 begin
-  mobjlist.Free;
+  TMobjListState.mobjlist.Free;
 end;
 
 //==============================================================================
@@ -848,7 +848,7 @@ begin
 // JVAL: 3d floors
   if LSec.midsec >= 0 then
   begin
-    LMsec := @sectors[LSec.midsec];
+    LMsec := @TSetupBaseRoutines.sectors[LSec.midsec];
     if Assigned(AMthing) then
       if AMthing.options and MTF_ONMIDSECTOR <> 0 then
         LOnmidfloor := true;

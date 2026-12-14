@@ -102,7 +102,7 @@ begin
   // Issue #40: only on a processor with 3DNow. pavgusb rounds the half up, the plain code of
   // the caller rounds it down: on the same machine the two programs must shade the screen alike (a
   // processor without 3DNow, that is every recent one, gave a pixel one unit brighter at 64 bit)
-  if AMD3DNowMachine = 0 then
+  if TDelphiRoutines.AMD3DNowMachine = 0 then
   begin
     result := false;
     exit;

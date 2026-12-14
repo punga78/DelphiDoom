@@ -41,9 +41,9 @@
             if factor > 0 then
             begin
               {$IFDEF DOOM_OR_STRIFE}
-              c := cvideopal[dest^];
+              c := TVideoRoutines.cvideopal[dest^];
               {$ELSE}
-              c := curpal[dest^];
+              c := TVideoRoutines.curpal[dest^];
               {$ENDIF}
 
               rr := (c shr 16) and $FF;

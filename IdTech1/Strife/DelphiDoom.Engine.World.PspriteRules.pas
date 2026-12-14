@@ -726,7 +726,7 @@ begin
   // preserve proper P_Random call order.
   damage := 4 * ((TEngineRandomRoutines.P_Random mod 3) + 1);
 
-  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, TCommonAttackActions.bulletslope, damage);
 end;
 
 //==============================================================================
@@ -779,7 +779,7 @@ begin
       angle := player.mo.angle;
       angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
       TMapBaseRoutines.P_LineAttack(player.mo, angle, 2112 * FRACUNIT,
-                         bulletslope + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 32, damage);
+                         TCommonAttackActions.bulletslope + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 32, damage);
     end;
   end;
 end;

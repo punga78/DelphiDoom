@@ -41,13 +41,18 @@ interface
 uses
   m_base;
 
-var
-  // the tics run for each command (-dup), set when the network starts
-  ticdup: integer;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TNetLoopState = class sealed
+  public
+    class var
+      // the tics run for each command (-dup), set when the network starts
+      ticdup: integer;
+      // the first display of a series of interpolated frames: the status bars draw it again
+      firstinterpolation: boolean;
+  end;
 
 var
-  // the first display of a series of interpolated frames: the status bars draw it again
-  firstinterpolation: boolean;
 
   S_ERR_DIF_NET: string = 'Different ' + APPNAME + ' versions cannot play a net game!';
 

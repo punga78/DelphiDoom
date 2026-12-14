@@ -137,6 +137,9 @@ type
   /// </summary>
   TSpriteTextureRoutinesLocal = class sealed
   public
+    class var
+      spritecache: TSpriteLumpCache;
+  public
     /// <summary>Converts an external image to the patch format of the engine</summary>
     class function W_TextureAsPatch(const ATex: PTexture; const ATag: integer; const AUser: pointer): pointer; static;
     /// <summary>The patch of a sprite lump without colour translation</summary>
@@ -194,9 +197,6 @@ begin
   FSize := ALastsprite;
 end;
 
-var
-  spritecache: TSpriteLumpCache;
-
 //==============================================================================
 //
 // W_InitSprites
@@ -204,8 +204,8 @@ var
 //==============================================================================
 class procedure TSpriteTextureRoutines.W_InitSprites;
 begin
-  spritecache := TSpriteLumpCache.Create;
-  spritecache.NotifySize(TWadRoutines.W_NumLumps);
+  TSpriteTextureRoutinesLocal.spritecache := TSpriteLumpCache.Create;
+  TSpriteTextureRoutinesLocal.spritecache.NotifySize(TWadRoutines.W_NumLumps);
 end;
 
 //==============================================================================
@@ -215,7 +215,7 @@ end;
 //==============================================================================
 class procedure TSpriteTextureRoutines.W_ShutDownSprites;
 begin
-  spritecache.Free;
+  TSpriteTextureRoutinesLocal.spritecache.Free;
 end;
 
 var
@@ -265,7 +265,7 @@ begin
   memfree(pointer(LCol), LH * SizeOf(LongWord));
 
   SetLength(LPalette, IMAGING_PALETTE_SIZE);
-  TDelphiRoutines.memcpy(@LPalette[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
+  TDelphiRoutines.memcpy(@LPalette[0], TVideoRoutines.default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
 
   try
     LPatch := sprite_patchbuilder.Build(LColors, LW, LH, ATex.LeftOffset, ATex.TopOffset, LPalette,
@@ -297,7 +297,7 @@ var
   LData: pointer;
   LN: integer;
 begin
-  LData := spritecache.Items[ALump];
+  LData := TSpriteTextureRoutinesLocal.spritecache.Items[ALump];
   if NativeInt(LData) > 1 then
   begin
     result := LData;
@@ -309,7 +309,7 @@ begin
   if NativeInt(LData) = 1 then
     Exit;
 
-  spritecache.Items[ALump] := Pointer($1);
+  TSpriteTextureRoutinesLocal.spritecache.Items[ALump] := Pointer($1);
 
   LStrm := TAttachableMemoryStream.Create;
   LStrm.Attach(result, TWadRoutines.W_LumpLength(ALump));
@@ -340,7 +340,7 @@ begin
 
   LTex := new(PTexture, Create);
   if sprite_texturefiles.Decode(LStrm, LExt, LTex) then
-    result := W_TextureAsPatch(LTex, ATag, @spritecache.Items[ALump])
+    result := W_TextureAsPatch(LTex, ATag, @TSpriteTextureRoutinesLocal.spritecache.Items[ALump])
   else
     result := nil;
   Dispose(LTex, Destroy);
@@ -372,7 +372,7 @@ begin
     exit;
   end;
 
-  LTrn := @spritecache.Trasnlatedsprites[ALump];
+  LTrn := @TSpriteTextureRoutinesLocal.spritecache.Trasnlatedsprites[ALump];
   for LI := 0 to LTrn.numsprites - 1 do
   begin
     if LTrn.sprites[LI].translation = AFtranslation then

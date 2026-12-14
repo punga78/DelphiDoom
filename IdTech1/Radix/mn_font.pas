@@ -359,8 +359,8 @@ begin
   LCx := AX;
   LCy := AY;
 
-  LOldtranslation := v_translation;
-  v_translation := TWadRoutines.W_CacheLumpName('TRN_MENU', PU_STATIC);
+  LOldtranslation := TVideoRoutines.v_translation;
+  TVideoRoutines.v_translation := TWadRoutines.W_CacheLumpName('TRN_MENU', PU_STATIC);
   while true do
   begin
     if LCh > LLen then
@@ -397,8 +397,8 @@ begin
     V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
     LCx := LCx + LW;
   end;
-  Z_ChangeTag(v_translation, PU_CACHE);
-  v_translation := LOldtranslation;
+  Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
+  TVideoRoutines.v_translation := LOldtranslation;
 
   result.x := LCx;
   result.y := LCy;
@@ -544,7 +544,7 @@ end;
 //==============================================================================
 class function TRadixMenuFontRoutines.M_WriteBigTextRed(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigText(AX, AY, @big_fontA, AStr, AScn);
+  result := M_WriteBigText(AX, AY, @TRadixFontsRoutines.big_fontA, AStr, AScn);
 end;
 
 //==============================================================================
@@ -554,7 +554,7 @@ end;
 //==============================================================================
 class function TRadixMenuFontRoutines.M_WriteBigTextRedCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigTextCenter(AY, @big_fontA, AStr, AScn);
+  result := M_WriteBigTextCenter(AY, @TRadixFontsRoutines.big_fontA, AStr, AScn);
 end;
 
 //==============================================================================
@@ -564,7 +564,7 @@ end;
 //==============================================================================
 class function TRadixMenuFontRoutines.M_WriteBigTextGray(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigText(AX, AY, @big_fontB, AStr, AScn);
+  result := M_WriteBigText(AX, AY, @TRadixFontsRoutines.big_fontB, AStr, AScn);
 end;
 
 //==============================================================================
@@ -574,7 +574,7 @@ end;
 //==============================================================================
 class function TRadixMenuFontRoutines.M_WriteBigTextGrayCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigTextCenter(AY, @big_fontB, AStr, AScn);
+  result := M_WriteBigTextCenter(AY, @TRadixFontsRoutines.big_fontB, AStr, AScn);
 end;
 
 //==============================================================================
@@ -584,7 +584,7 @@ end;
 //==============================================================================
 class function TRadixMenuFontRoutines.M_WriteBigTextOrange(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigText(AX, AY, @big_fontC, AStr, AScn);
+  result := M_WriteBigText(AX, AY, @TRadixFontsRoutines.big_fontC, AStr, AScn);
 end;
 
 //==============================================================================
@@ -594,7 +594,7 @@ end;
 //==============================================================================
 class function TRadixMenuFontRoutines.M_WriteBigTextOrangeCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigTextCenter(AY, @big_fontC, AStr, AScn);
+  result := M_WriteBigTextCenter(AY, @TRadixFontsRoutines.big_fontC, AStr, AScn);
 end;
 
 end.

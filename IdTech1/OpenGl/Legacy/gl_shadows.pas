@@ -72,8 +72,13 @@ const
   SHADOWSTEP = 16;
   NUMSHADOWS = 16;
 
-var
-  shadows: array[0..NUMSHADOWS - 1] of GLDRenderLight;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TGlShadowsData = class sealed
+  public
+    class var
+      shadows: array[0..NUMSHADOWS - 1] of GLDRenderLight;
+  end;
 
 //==============================================================================
 //
@@ -84,17 +89,17 @@ class procedure TGlShadowRoutines.gld_InitDynamicShadows;
 var
   LI: integer;
 begin
-  ZeroMemory(@shadows, SizeOf(shadows));
+  ZeroMemory(@TGlShadowsData.shadows, SizeOf(TGlShadowsData.shadows));
   for LI := 0 to NUMSHADOWS - 1 do
   begin
-    shadows[LI].r := 0.0;
-    shadows[LI].g := 0.0;
-    shadows[LI].b := 0.0;
-    shadows[LI].radius := (1 + LI) * SHADOWSTEP / MAP_COEFF;
-    shadows[LI].x := 0.0;
-    shadows[LI].y := 0.0;
-    shadows[LI].z := 0.0;
-    shadows[LI].shadow := true;
+    TGlShadowsData.shadows[LI].r := 0.0;
+    TGlShadowsData.shadows[LI].g := 0.0;
+    TGlShadowsData.shadows[LI].b := 0.0;
+    TGlShadowsData.shadows[LI].radius := (1 + LI) * SHADOWSTEP / MAP_COEFF;
+    TGlShadowsData.shadows[LI].x := 0.0;
+    TGlShadowsData.shadows[LI].y := 0.0;
+    TGlShadowsData.shadows[LI].z := 0.0;
+    TGlShadowsData.shadows[LI].shadow := true;
   end;
 end;
 
@@ -121,7 +126,7 @@ begin
     LIdx := 0
   else if LIdx >= NUMSHADOWS then
     LIdx := NUMSHADOWS - 1;
-  result := @shadows[LIdx];
+  result := @TGlShadowsData.shadows[LIdx];
 end;
 
 end.

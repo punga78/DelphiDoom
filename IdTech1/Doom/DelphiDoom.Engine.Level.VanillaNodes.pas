@@ -71,32 +71,32 @@ var
   LSide: Integer;
 begin
   LMapSegs := TNodesVanillaParser.ParseSegs(FSource.ReadLump(ALump));
-  numvanillasegs := Length(LMapSegs);
-  if numvanillasegs >= MAX_VANILLA_RECORDS then
+  TSetupBaseRoutines.numvanillasegs := Length(LMapSegs);
+  if TSetupBaseRoutines.numvanillasegs >= MAX_VANILLA_RECORDS then
   begin
-    numvanillasegs := 0;
+    TSetupBaseRoutines.numvanillasegs := 0;
     Exit;
   end;
 
-  vanillasegs := Z_Malloc(numvanillasegs * SizeOf(vanillaseg_t), PU_LEVEL, nil);
-  TDelphiRoutines.memset(vanillasegs, 0, numvanillasegs * SizeOf(vanillaseg_t));
+  TSetupBaseRoutines.vanillasegs := Z_Malloc(TSetupBaseRoutines.numvanillasegs * SizeOf(vanillaseg_t), PU_LEVEL, nil);
+  TDelphiRoutines.memset(TSetupBaseRoutines.vanillasegs, 0, TSetupBaseRoutines.numvanillasegs * SizeOf(vanillaseg_t));
 
-  for LIndex := 0 to numvanillasegs - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numvanillasegs - 1 do
   begin
     LMapSeg := LMapSegs[LIndex];
-    LSeg := @vanillasegs[LIndex];
-    LSeg.v1 := @vertexes[LMapSeg.Vertex1];
-    LSeg.v2 := @vertexes[LMapSeg.Vertex2];
+    LSeg := @TSetupBaseRoutines.vanillasegs[LIndex];
+    LSeg.v1 := @TSetupBaseRoutines.vertexes[LMapSeg.Vertex1];
+    LSeg.v2 := @TSetupBaseRoutines.vertexes[LMapSeg.Vertex2];
 
     LSeg.angle := TDelphiRoutines._SHL(LMapSeg.Angle, 16);
     LSeg.offset := TDelphiRoutines._SHL(LMapSeg.Offset, 16);
-    LLine := @lines[LMapSeg.Linedef];
+    LLine := @TSetupBaseRoutines.lines[LMapSeg.Linedef];
     LSeg.linedef := LLine;
     LSide := LMapSeg.Side;
-    LSeg.sidedef := @sides[LLine.sidenum[LSide]];
-    LSeg.frontsector := sides[LLine.sidenum[LSide]].sector;
+    LSeg.sidedef := @TSetupBaseRoutines.sides[LLine.sidenum[LSide]];
+    LSeg.frontsector := TSetupBaseRoutines.sides[LLine.sidenum[LSide]].sector;
     if LLine.flags and ML_TWOSIDED <> 0 then
-      LSeg.backsector := sides[LLine.sidenum[LSide xor 1]].sector
+      LSeg.backsector := TSetupBaseRoutines.sides[LLine.sidenum[LSide xor 1]].sector
     else
       LSeg.backsector := nil;
   end;
@@ -109,19 +109,19 @@ var
   LSubsector: Pvanillasubsector_t;
 begin
   LMapSubsectors := TNodesVanillaParser.ParseSubsectors(FSource.ReadLump(ALump));
-  numvanillasubsectors := Length(LMapSubsectors);
-  if numvanillasubsectors >= MAX_VANILLA_RECORDS then
+  TSetupBaseRoutines.numvanillasubsectors := Length(LMapSubsectors);
+  if TSetupBaseRoutines.numvanillasubsectors >= MAX_VANILLA_RECORDS then
   begin
-    numvanillasubsectors := 0;
+    TSetupBaseRoutines.numvanillasubsectors := 0;
     Exit;
   end;
 
-  vanillasubsectors := Z_Malloc(numvanillasubsectors * SizeOf(vanillasubsector_t), PU_LEVEL, nil);
-  TDelphiRoutines.memset(vanillasubsectors, 0, numvanillasubsectors * SizeOf(vanillasubsector_t));
+  TSetupBaseRoutines.vanillasubsectors := Z_Malloc(TSetupBaseRoutines.numvanillasubsectors * SizeOf(vanillasubsector_t), PU_LEVEL, nil);
+  TDelphiRoutines.memset(TSetupBaseRoutines.vanillasubsectors, 0, TSetupBaseRoutines.numvanillasubsectors * SizeOf(vanillasubsector_t));
 
-  for LIndex := 0 to numvanillasubsectors - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numvanillasubsectors - 1 do
   begin
-    LSubsector := @vanillasubsectors[LIndex];
+    LSubsector := @TSetupBaseRoutines.vanillasubsectors[LIndex];
     LSubsector.numlines := LMapSubsectors[LIndex].SegCount;
     LSubsector.firstline := LMapSubsectors[LIndex].FirstSeg;
   end;
@@ -136,18 +136,18 @@ var
   LNode: Pvanillanode_t;
 begin
   LMapNodes := TNodesVanillaParser.ParseNodes(FSource.ReadLump(ALump));
-  numvanillanodes := Length(LMapNodes);
-  if numvanillanodes >= MAX_VANILLA_RECORDS then
+  TSetupBaseRoutines.numvanillanodes := Length(LMapNodes);
+  if TSetupBaseRoutines.numvanillanodes >= MAX_VANILLA_RECORDS then
   begin
-    numvanillanodes := 0;
+    TSetupBaseRoutines.numvanillanodes := 0;
     Exit;
   end;
 
-  vanillanodes := Z_Malloc(numvanillanodes * SizeOf(vanillanode_t), PU_LEVEL, nil);
+  TSetupBaseRoutines.vanillanodes := Z_Malloc(TSetupBaseRoutines.numvanillanodes * SizeOf(vanillanode_t), PU_LEVEL, nil);
 
-  for LIndex := 0 to numvanillanodes - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numvanillanodes - 1 do
   begin
-    LNode := @vanillanodes[LIndex];
+    LNode := @TSetupBaseRoutines.vanillanodes[LIndex];
     LNode.x := LMapNodes[LIndex].X * FRACUNIT;
     LNode.y := LMapNodes[LIndex].Y * FRACUNIT;
     LNode.dx := LMapNodes[LIndex].DeltaX * FRACUNIT;
@@ -170,7 +170,7 @@ begin
     LoadNodes(AMapLump + Ord(ML_NODES));
   if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(AMapLump + Ord(ML_SEGS))) = 'SEGS' then
     LoadSegs(AMapLump + Ord(ML_SEGS));
-  hasvanillanodes := (vanillasubsectors <> nil) and (vanillanodes <> nil) and (vanillasegs <> nil);
+  TSetupBaseRoutines.hasvanillanodes := (TSetupBaseRoutines.vanillasubsectors <> nil) and (TSetupBaseRoutines.vanillanodes <> nil) and (TSetupBaseRoutines.vanillasegs <> nil);
 end;
 
 end.

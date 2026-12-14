@@ -14,10 +14,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 4 * SizeOf(LongWord);
@@ -87,10 +87,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 5 * SizeOf(LongWord);
@@ -164,10 +164,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 6 * SizeOf(LongWord);
@@ -245,10 +245,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 7 * SizeOf(LongWord);
@@ -330,10 +330,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 8 * SizeOf(LongWord);
@@ -419,10 +419,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 9 * SizeOf(LongWord);
@@ -512,10 +512,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 10 * SizeOf(LongWord);
@@ -609,10 +609,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 11 * SizeOf(LongWord);
@@ -710,10 +710,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 12 * SizeOf(LongWord);
@@ -815,10 +815,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 13 * SizeOf(LongWord);
@@ -924,10 +924,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 14 * SizeOf(LongWord);
@@ -1037,10 +1037,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 15 * SizeOf(LongWord);
@@ -1154,10 +1154,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 16 * SizeOf(LongWord);
@@ -1275,10 +1275,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 17 * SizeOf(LongWord);
@@ -1400,10 +1400,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 18 * SizeOf(LongWord);
@@ -1529,10 +1529,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 19 * SizeOf(LongWord);
@@ -1662,10 +1662,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 20 * SizeOf(LongWord);
@@ -1799,10 +1799,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 21 * SizeOf(LongWord);
@@ -1940,10 +1940,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 22 * SizeOf(LongWord);
@@ -2085,10 +2085,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 23 * SizeOf(LongWord);
@@ -2234,10 +2234,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 24 * SizeOf(LongWord);
@@ -2387,10 +2387,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 25 * SizeOf(LongWord);
@@ -2544,10 +2544,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 26 * SizeOf(LongWord);
@@ -2705,10 +2705,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 27 * SizeOf(LongWord);
@@ -2870,10 +2870,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 28 * SizeOf(LongWord);
@@ -3039,10 +3039,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 29 * SizeOf(LongWord);
@@ -3212,10 +3212,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 30 * SizeOf(LongWord);
@@ -3389,10 +3389,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 31 * SizeOf(LongWord);
@@ -3570,10 +3570,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 32 * SizeOf(LongWord);
@@ -3755,10 +3755,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 33 * SizeOf(LongWord);
@@ -3944,10 +3944,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 34 * SizeOf(LongWord);
@@ -4137,10 +4137,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 35 * SizeOf(LongWord);
@@ -4334,10 +4334,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 36 * SizeOf(LongWord);
@@ -4535,10 +4535,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 37 * SizeOf(LongWord);
@@ -4740,10 +4740,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 38 * SizeOf(LongWord);
@@ -4949,10 +4949,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 39 * SizeOf(LongWord);
@@ -5162,10 +5162,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 40 * SizeOf(LongWord);
@@ -5379,10 +5379,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 41 * SizeOf(LongWord);
@@ -5600,10 +5600,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 42 * SizeOf(LongWord);
@@ -5825,10 +5825,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 43 * SizeOf(LongWord);
@@ -6054,10 +6054,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 44 * SizeOf(LongWord);
@@ -6287,10 +6287,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 45 * SizeOf(LongWord);
@@ -6524,10 +6524,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 46 * SizeOf(LongWord);
@@ -6765,10 +6765,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 47 * SizeOf(LongWord);
@@ -7010,10 +7010,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 48 * SizeOf(LongWord);
@@ -7259,10 +7259,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 49 * SizeOf(LongWord);
@@ -7512,10 +7512,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 50 * SizeOf(LongWord);
@@ -7769,10 +7769,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 51 * SizeOf(LongWord);
@@ -8030,10 +8030,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 52 * SizeOf(LongWord);
@@ -8295,10 +8295,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 53 * SizeOf(LongWord);
@@ -8564,10 +8564,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 54 * SizeOf(LongWord);
@@ -8837,10 +8837,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 55 * SizeOf(LongWord);
@@ -9114,10 +9114,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 56 * SizeOf(LongWord);
@@ -9395,10 +9395,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 57 * SizeOf(LongWord);
@@ -9680,10 +9680,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 58 * SizeOf(LongWord);
@@ -9969,10 +9969,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 59 * SizeOf(LongWord);
@@ -10262,10 +10262,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 60 * SizeOf(LongWord);
@@ -10559,10 +10559,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 61 * SizeOf(LongWord);
@@ -10860,10 +10860,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 62 * SizeOf(LongWord);
@@ -11165,10 +11165,10 @@ var
 begin
   {$IFDEF DOOM_OR_STRIFE}
   if TRendererColormapsState.customcolormap <> nil then
-    pal := @cvideopal
+    pal := @TVideoRoutines.cvideopal
   else
   {$ENDIF}
-    pal := @curpal;
+    pal := @TVideoRoutines.curpal;
  
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
   swidth := TGameDefState.SCREENWIDTH32PITCH - 63 * SizeOf(LongWord);

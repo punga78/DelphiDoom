@@ -62,10 +62,10 @@ var
   LIndex: Integer;
   LSide: Pside_t;
 begin
-  for LIndex := 0 to numlines - 1 do
-    if lines[LIndex].special = COLORMAP_LINE_SPECIAL then
+  for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
+    if TSetupBaseRoutines.lines[LIndex].special = COLORMAP_LINE_SPECIAL then
     begin
-      LSide := @sides[lines[LIndex].sidenum[0]];
+      LSide := @TSetupBaseRoutines.sides[TSetupBaseRoutines.lines[LIndex].sidenum[0]];
       if LSide.toptexture < 0 then
         LSide.sector.topmap := -LSide.toptexture - 1;
       if LSide.bottomtexture < 0 then
@@ -74,14 +74,14 @@ begin
         LSide.sector.midmap := -LSide.midtexture - 1;
     end;
 
-  for LIndex := 0 to numsides - 1 do
+  for LIndex := 0 to TSetupBaseRoutines.numsides - 1 do
   begin
-    if sides[LIndex].toptexture < 0 then
-      sides[LIndex].toptexture := 0;
-    if sides[LIndex].bottomtexture < 0 then
-      sides[LIndex].bottomtexture := 0;
-    if sides[LIndex].midtexture < 0 then
-      sides[LIndex].midtexture := 0;
+    if TSetupBaseRoutines.sides[LIndex].toptexture < 0 then
+      TSetupBaseRoutines.sides[LIndex].toptexture := 0;
+    if TSetupBaseRoutines.sides[LIndex].bottomtexture < 0 then
+      TSetupBaseRoutines.sides[LIndex].bottomtexture := 0;
+    if TSetupBaseRoutines.sides[LIndex].midtexture < 0 then
+      TSetupBaseRoutines.sides[LIndex].midtexture := 0;
   end;
 end;
 

@@ -72,7 +72,6 @@ var
 {$ELSE}
   screens: array[SCN_FG..SCN_ST] of PByteArray;
 {$ENDIF}
-  screen32: PLongWordArray;
 
 type
   screendimention_t = record // stile-ok: S05, S06 historic record shared with the original project
@@ -129,13 +128,6 @@ const
 {$ENDIF}
   );
 
-var
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  screendimentions: array[SCN_FG..SCN_TMP] of screendimention_t;
-{$ELSE}
-  screendimentions: array[SCN_FG..SCN_ST] of screendimention_t;
-{$ENDIF}
-
 const
   PLAYPAL = 'PLAYPAL';
 
@@ -176,6 +168,16 @@ type
   ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
   /// </summary>
   TVideoDataRoutines = class sealed // stile-ok: S05 the routines of the historic unit, next to its historic record
+  public
+    class var
+      screen32: PLongWordArray;
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+      screendimentions: array[SCN_FG..SCN_TMP] of screendimention_t;
+{$ENDIF}
+{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+{$ELSE}
+      screendimentions: array[SCN_FG..SCN_ST] of screendimention_t;
+{$ENDIF}
   public
     /// <summary>Returns the PLAYPAL lump, cached with the given zone tag</summary>
     class function V_ReadPalette(ATag: integer): PByteArray; static;

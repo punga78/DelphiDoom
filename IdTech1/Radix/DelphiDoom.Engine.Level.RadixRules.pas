@@ -88,7 +88,7 @@ begin
   FMapLump := AMapLump;
   FUndefinedThings := 0;
   FThingIndex := 0;
-  totalradixkills := 0;
+  TRadixLogicRoutines.totalradixkills := 0;
   // RTHINGS goes with THINGS record by record: another count is not the data of this map
   FThingExtras := RX_ReadThingExtras(FMapLump + LAST_DOOM_LUMP_OFFSET);
   LThingCount := TWadRoutines.W_LumpLength(FMapLump + Ord(ML_THINGS)) div SizeOf(mapthing_t);
@@ -129,7 +129,7 @@ begin
 
   LMobj := TMobjBaseRoutines.P_SpawnMapThing(AThing, @LExtra);
   if Assigned(LMobj) and not Assigned(LMobj.player) and (LMobj.flags and MF_COUNTKILL <> 0) then
-    Inc(totalradixkills);
+    Inc(TRadixLogicRoutines.totalradixkills);
 end;
 
 procedure TRadixLevelRules.SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);

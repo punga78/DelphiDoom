@@ -202,19 +202,19 @@ begin
        sec := floor.sector;
         sec.stairlock := -1;              // thinker done, promote lock to -1
 
-      while (sec.prevsec <> -1) and (sectors[sec.prevsec].stairlock <> -2) do
-        sec := @sectors[sec.prevsec]; // search for a non-done thinker
+      while (sec.prevsec <> -1) and (TSetupBaseRoutines.sectors[sec.prevsec].stairlock <> -2) do
+        sec := @TSetupBaseRoutines.sectors[sec.prevsec]; // search for a non-done thinker
       if sec.prevsec = -1 then           // if all thinkers previous are done
       begin
         sec := floor.sector;          // search forward
-        while (sec.nextsec <> -1) and (sectors[sec.nextsec].stairlock <> -2) do
-          sec := @sectors[sec.nextsec];
+        while (sec.nextsec <> -1) and (TSetupBaseRoutines.sectors[sec.nextsec].stairlock <> -2) do
+          sec := @TSetupBaseRoutines.sectors[sec.nextsec];
         if sec.nextsec = -1 then         // if all thinkers ahead are done too
         begin
           while sec.prevsec <> -1 do    // clear all locks
           begin
             sec.stairlock := 0;
-            sec := @sectors[sec.prevsec];
+            sec := @TSetupBaseRoutines.sectors[sec.prevsec];
           end;
           sec.stairlock := 0;
         end;
@@ -332,7 +332,7 @@ begin
     if secnum < 0 then
       exit;
 
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
     if TSectorSearchRoutines.P_SectorActive(floor_special, sec) then
@@ -419,7 +419,7 @@ begin
         floor.oldspecial := sec.oldspecial;
 
         //jff 5/23/98 use model subroutine to unify fixes and handling
-        sec := TSectorSearchRoutines.P_FindModelFloorSector(floor.floordestheight, TDelphiRoutines.pDiff(sec, sectors, SizeOf(sector_t)));
+        sec := TSectorSearchRoutines.P_FindModelFloorSector(floor.floordestheight, TDelphiRoutines.pDiff(sec, TSetupBaseRoutines.sectors, SizeOf(sector_t)));
         if sec <> nil then
         begin
           floor.texture := sec.floorpic;
@@ -457,7 +457,7 @@ begin
   // change all sectors with the same tag as the linedef
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
 
     result := 1;
 
@@ -512,7 +512,7 @@ begin
     if secnum < 0 then
       exit;
 
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
     if TSectorSearchRoutines.P_SectorActive(floor_special, sec) then
@@ -555,7 +555,7 @@ begin
           continue;
 
         tsec := sec.lines[i].frontsector;
-        newsecnum := TDelphiRoutines.pDiff(tsec, @sectors[0], SizeOf(sector_t));
+        newsecnum := TDelphiRoutines.pDiff(tsec, @TSetupBaseRoutines.sectors[0], SizeOf(sector_t));
 
         if secnum <> newsecnum then
           continue;
@@ -563,7 +563,7 @@ begin
         tsec := sec.lines[i].backsector;
         if tsec = nil then
           continue;
-        newsecnum := TDelphiRoutines.pDiff(tsec, @sectors[0], SizeOf(sector_t));
+        newsecnum := TDelphiRoutines.pDiff(tsec, @TSetupBaseRoutines.sectors[0], SizeOf(sector_t));
 
         if tsec.floorpic <> texture then
           continue;
@@ -619,7 +619,7 @@ begin
   // do function on all sectors with same tag as linedef
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
-    s1 := @sectors[secnum];                // s1 is pillar's sector
+    s1 := @TSetupBaseRoutines.sectors[secnum];                // s1 is pillar's sector
 
     // do not start the donut if the pillar is already moving
     if TSectorSearchRoutines.P_SectorActive(floor_special, s1) then //jff 2/22/98
@@ -698,7 +698,7 @@ begin
   secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, -1);
   while secnum >= 0 do
   begin
-    s1 := @sectors[secnum];
+    s1 := @TSetupBaseRoutines.sectors[secnum];
     secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
@@ -769,7 +769,7 @@ begin
   // act on all sectors with the same tag as the triggering linedef
   while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
-    sec := @sectors[secnum];
+    sec := @TSetupBaseRoutines.sectors[secnum];
 
     // If either floor or ceiling is already activated, skip it
     if (sec.floordata <> nil) or (sec.ceilingdata <> nil) then //jff 2/22/98

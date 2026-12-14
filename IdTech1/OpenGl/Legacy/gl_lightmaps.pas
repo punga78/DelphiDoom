@@ -77,10 +77,15 @@ uses
   gl_defs,
   DelphiDoom.Engine.GlLightmap.Calculator;
 
-var
-  // The state and the calculation of the lightmap (DelphiDoom.Engine.GlLightmap.Calculator)
-  FLightmap: TEngineGlLightmapCalculator;
-  lightmap_tex_num: GLUint;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TGlLightmapsData = class sealed
+  public
+    class var
+      // The state and the calculation of the lightmap (DelphiDoom.Engine.GlLightmap.Calculator)
+      FLightmap: TEngineGlLightmapCalculator;
+      lightmap_tex_num: GLUint;
+  end;
 
 //==============================================================================
 //
@@ -89,7 +94,7 @@ var
 //==============================================================================
 class procedure TGlLightmapRoutines.Vox_ExportLightmap(const AFname: string);
 begin
-  FLightmap.Export(AFname);
+  TGlLightmapsData.FLightmap.Export(AFname);
 end;
 
 //==============================================================================
@@ -99,9 +104,9 @@ end;
 //==============================================================================
 class procedure TGlLightmapRoutines.gld_InitLightmap;
 begin
-  glGenTextures(1, @lightmap_tex_num);
+  glGenTextures(1, @TGlLightmapsData.lightmap_tex_num);
 
-  FLightmap := TEngineGlLightmapCalculator.Create;
+  TGlLightmapsData.FLightmap := TEngineGlLightmapCalculator.Create;
 
   C_AddCmd('vox_exportlightmap', @TGlLightmapRoutines.Vox_ExportLightmap);
 end;
@@ -113,8 +118,8 @@ end;
 //==============================================================================
 class procedure TGlLightmapRoutines.gld_LightmapDone;
 begin
-  FreeAndNil(FLightmap);
-  glDeleteTextures(1, @lightmap_tex_num);
+  FreeAndNil(TGlLightmapsData.FLightmap);
+  glDeleteTextures(1, @TGlLightmapsData.lightmap_tex_num);
 end;
 
 //==============================================================================
@@ -170,15 +175,15 @@ begin
   glTexGenfv(GL_T, GL_OBJECT_PLANE, @LTexGenTPlane);
   glTexGenfv(GL_R, GL_OBJECT_PLANE, @LTexGenRPlane);
 
-  if not FLightmap.Defined then
+  if not TGlLightmapsData.FLightmap.Defined then
   begin
-    glBindTexture(GL_TEXTURE_3D, lightmap_tex_num);
+    glBindTexture(GL_TEXTURE_3D, TGlLightmapsData.lightmap_tex_num);
     glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_BASE_LEVEL, 0);
     glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAX_LEVEL, 0);
   end;
 
-  FLightmap.Calculate;
-  FLightmap.PlaceTexture;
+  TGlLightmapsData.FLightmap.Calculate;
+  TGlLightmapsData.FLightmap.PlaceTexture;
 
   glActiveTextureARB(GL_TEXTURE0_ARB);
   glEnable(GL_TEXTURE_2D);

@@ -50,10 +50,10 @@ uses
 function TEngineInfoStateTokens.IndexOfToken(const AToken: string): Integer;
 begin
   // statenames is made by the first reading of the script states; before that nothing is named
-  if statenames = nil then
+  if TStateNamesRoutines.statenames = nil then
     Result := -1
   else
-    Result := statenames.IndexOfToken(AToken);
+    Result := TStateNamesRoutines.statenames.IndexOfToken(AToken);
 end;
 
 end.

@@ -1234,7 +1234,7 @@ class function TDehBaseRoutines.DEH_AmmoType(const AText: string): integer;
 var
   LToken: string;
 begin
-  if not Assigned(ammotype_tokens) then
+  if not Assigned(TDehMainRoutines.ammotype_tokens) then
   begin
     result := atoi(AText, -1);
     exit;
@@ -1252,7 +1252,7 @@ begin
   LToken := strupper(AText);
 {$ENDIF}
 
-  result := ammotype_tokens.IndexOf(LToken);
+  result := TDehMainRoutines.ammotype_tokens.IndexOf(LToken);
 end;
 
 //==============================================================================
@@ -1264,7 +1264,7 @@ class function TDehBaseRoutines.DEH_WeaponType(const AText: string): integer;
 var
   LToken: string;
 begin
-  if not Assigned(weapontype_tokens) then
+  if not Assigned(TDehMainRoutines.weapontype_tokens) then
   begin
     result := atoi(AText, -1);
     exit;
@@ -1278,7 +1278,7 @@ begin
 
   LToken := TDehackedTokenName.Canonical(AText, 'WP_');
 
-  result := weapontype_tokens.IndexOf(LToken);
+  result := TDehMainRoutines.weapontype_tokens.IndexOf(LToken);
 end;
 
 //==============================================================================
@@ -1322,7 +1322,7 @@ class function TDehBaseRoutines.DEH_PlayerClass(const AText: string): integer;
 var
   LToken: string;
 begin
-  if not Assigned(playerclass_tokens) then
+  if not Assigned(TDehMainRoutines.playerclass_tokens) then
   begin
     result := atoi(AText, -1);
     exit;
@@ -1336,7 +1336,7 @@ begin
 
   LToken := TDehackedTokenName.Canonical(AText, 'PCLASS_');
 
-  result := playerclass_tokens.IndexOf(LToken);
+  result := TDehMainRoutines.playerclass_tokens.IndexOf(LToken);
 end;
 {$ENDIF}
 

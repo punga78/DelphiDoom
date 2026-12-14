@@ -190,11 +190,11 @@ end;
 //==============================================================================
 class procedure TUserGameRules.SetOnGround(const player: Pplayer_t);
 begin
-  onground := player.mo.z <= player.mo.floorz;
+  TPlayerThinkRoutines.onground := player.mo.z <= player.mo.floorz;
 
-  if not onground then
+  if not TPlayerThinkRoutines.onground then
     if G_PlayingEngineVersion > VERSION120 then
-      onground := player.mo.flags2_ex and MF2_EX_ONMOBJ <> 0;
+      TPlayerThinkRoutines.onground := player.mo.flags2_ex and MF2_EX_ONMOBJ <> 0;
 end;
 
 //==============================================================================
@@ -228,7 +228,7 @@ var
 begin
   // villsa [STRIFE] allows player to climb over things by jumping
   // haleyjd 20110205: air control thrust should be 256, not cmd.forwardmove
-  if (G_PlayingEngineVersion >= VERSION121) and not onground and (player.cheats and CF_LOWGRAVITY = 0) and (cmd.forwardmove <> 0) then
+  if (G_PlayingEngineVersion >= VERSION121) and not TPlayerThinkRoutines.onground and (player.cheats and CF_LOWGRAVITY = 0) and (cmd.forwardmove <> 0) then
   begin
     TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, 256);
   end
@@ -247,12 +247,12 @@ begin
 
     if (player.cheats and CF_LOWGRAVITY <> 0) or
       ((cmd.forwardmove <> 0) and
-       (onground or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0)))) then
+       (TPlayerThinkRoutines.onground or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0)))) then
       TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * movefactor);
 
     if (player.cheats and CF_LOWGRAVITY <> 0) or
       ((cmd.sidemove <> 0) and
-       (onground or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0)))) then
+       (TPlayerThinkRoutines.onground or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0)))) then
       TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * movefactor);
   end;
 

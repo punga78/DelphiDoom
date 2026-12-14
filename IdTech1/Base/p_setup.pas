@@ -48,10 +48,6 @@ uses
 const
   MAXRIFTSPOTS = 16;
 
-var
-// haleyjd 08/24/10: [STRIFE] rift spots for player spawning
-  riftSpots: array[0..MAXRIFTSPOTS - 1] of mapthing_t;
-
 {$ENDIF}
 //==============================================================================
 //
@@ -64,71 +60,10 @@ var
 {$ELSE}
 {$ENDIF}
 
-var
-// origin of block map
-  bmaporgx: fixed_t;
-  bmaporgy: fixed_t;
-
-  numvertexes: integer;
-  vertexes: Pvertex_tArray;
-
-  numsegs: integer;
-  segs: Pseg_tArray;
-
-  numsectors: integer;
-  sectors: Psector_tArray;
-
-  numsubsectors: integer;
-  subsectors: Psubsector_tArray;
-
-  numnodes: integer;
-  nodes: Pnode_tArray;
-
-  numlines: integer;
-  lines: Pline_tArray;
-
-  numsides: integer;
-  sides: Pside_tArray;
-
-{$IFDEF DOOM}
-  // Vanilla nodes
-  numvanillasegs: integer;
-  vanillasegs: Pvanillaseg_tArray;
-
-  numvanillasubsectors: integer;
-  vanillasubsectors: Pvanillasubsector_tArray;
-
-  numvanillanodes: integer;
-  vanillanodes: Pvanillanode_tArray;
-
-  hasvanillanodes: boolean;
-
-{$ENDIF}
 //
 // MAP related Lookup tables.
 // Store VERTEXES, LINEDEFS, SIDEDEFS, etc.
 //
-var
-
-// BLOCKMAP
-// Created from axis aligned bounding box
-// of the map, a rectangular array of
-// blocks of size ...
-// Used to speed up collision detection
-// by spatial subdivision in 2D.
-//
-// Blockmap size.
-  bmapwidth: integer;
-  bmapheight: integer; // size in mapblocks
-  bmapsize: integer;
-  blockmap: PIntegerArray; // int for larger maps
-// offsets in blockmap are from here
-  blockmaplump: PIntegerArray;
-
-  blockmapxneg: integer;
-  blockmapyneg: integer;
-
-  internalblockmapformat: boolean;
 
 // for thing chains
 type
@@ -142,25 +77,6 @@ type
   blocklinkarray_t = array[0..$FFFF] of blocklinkitem_t;
   Pblocklinkarray_t = ^blocklinkarray_t;
 
-var
-  blocklinks: Pblocklinkarray_t;
-{$IFDEF DOOM}
-  // for thing chains
-  vanillablocklinks: Pmobj_tPArray;
-{$ENDIF}
-
-// REJECT
-// For fast sight rejection.
-// Speeds up enemy AI by skipping detailed
-//  LineOf Sight calculation.
-// Without special effect, this could be
-//  used as a PVS lookup as well.
-//
-  rejectmatrix: PByteArray;
-  rejectmatrixsize: integer;
-
-  p_justspawned: boolean = false;
-
 const
 // Maintain single and multi player starting spots.
 {$IFDEF HEXEN}
@@ -171,30 +87,12 @@ const
 {$ENDIF}
 
 var
-  deathmatchstarts: array[0..MAX_DEATHMATCH_STARTS - 1] of mapthing_t;
-  udeathmatchstarts: array[0..MAX_DEATHMATCH_STARTS - 1] of extrathing_t;
-  deathmatch_p: integer;
-
-{$IF DEFINED(HEXEN)}
-  playerstarts: array[0..MAX_PLAYER_STARTS - 1, 0..MAXPLAYERS - 1] of mapthing_t;
-  uplayerstarts: array[0..MAX_PLAYER_STARTS - 1, 0..MAXPLAYERS - 1] of extrathing_t;
-{$ELSEIF DEFINED(STRIFE)}
-  playerstarts: array[0..MAXPLAYERS - 1] of mapthing_t;
-  uplayerstarts: array[0..MAXPLAYERS - 1] of extrathing_t;
-{$ELSE}
-  playerstarts: array[0..MAXPLAYERS - 1] of mapthing_t;
-{$ENDIF}
-
-var
   useglnodesifavailable: boolean;
 
-var
 {$IFDEF DOOM}
-  hidedoublicatedbarrels: boolean = true;
-
 var
+  hidedoublicatedbarrels: boolean = true;
 {$ENDIF}
-  largemap: boolean;
 
 type
   /// <summary>
@@ -203,6 +101,89 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TSetupBaseRoutines = class sealed
+  public
+    class var
+{$IFDEF STRIFE}
+      // haleyjd 08/24/10: [STRIFE] rift spots for player spawning
+      riftSpots: array[0..MAXRIFTSPOTS - 1] of mapthing_t;
+{$ENDIF}
+      // origin of block map
+      bmaporgx: fixed_t;
+      bmaporgy: fixed_t;
+      numvertexes: integer;
+      vertexes: Pvertex_tArray;
+      numsegs: integer;
+      segs: Pseg_tArray;
+      numsectors: integer;
+      sectors: Psector_tArray;
+      numsubsectors: integer;
+      subsectors: Psubsector_tArray;
+      numnodes: integer;
+      nodes: Pnode_tArray;
+      numlines: integer;
+      lines: Pline_tArray;
+      numsides: integer;
+      sides: Pside_tArray;
+{$IFDEF DOOM}
+      // Vanilla nodes
+      numvanillasegs: integer;
+      vanillasegs: Pvanillaseg_tArray;
+      numvanillasubsectors: integer;
+      vanillasubsectors: Pvanillasubsector_tArray;
+      numvanillanodes: integer;
+      vanillanodes: Pvanillanode_tArray;
+      hasvanillanodes: boolean;
+{$ENDIF}
+      // BLOCKMAP
+      // Created from axis aligned bounding box
+      // of the map, a rectangular array of
+      // blocks of size ...
+      // Used to speed up collision detection
+      // by spatial subdivision in 2D.
+      //
+      // Blockmap size.
+      bmapwidth: integer;
+      bmapheight: integer; // size in mapblocks
+      bmapsize: integer;
+      blockmap: PIntegerArray; // int for larger maps
+      // offsets in blockmap are from here
+      blockmaplump: PIntegerArray;
+      blockmapxneg: integer;
+      blockmapyneg: integer;
+      internalblockmapformat: boolean;
+      blocklinks: Pblocklinkarray_t;
+{$IFDEF DOOM}
+      // for thing chains
+      vanillablocklinks: Pmobj_tPArray;
+{$ENDIF}
+      // REJECT
+      // For fast sight rejection.
+      // Speeds up enemy AI by skipping detailed
+      //  LineOf Sight calculation.
+      // Without special effect, this could be
+      //  used as a PVS lookup as well.
+      //
+      rejectmatrix: PByteArray;
+      rejectmatrixsize: integer;
+      p_justspawned: boolean;
+      deathmatchstarts: array[0..MAX_DEATHMATCH_STARTS - 1] of mapthing_t;
+      udeathmatchstarts: array[0..MAX_DEATHMATCH_STARTS - 1] of extrathing_t;
+      deathmatch_p: integer;
+{$IF DEFINED(HEXEN)}
+      playerstarts: array[0..MAX_PLAYER_STARTS - 1, 0..MAXPLAYERS - 1] of mapthing_t;
+      uplayerstarts: array[0..MAX_PLAYER_STARTS - 1, 0..MAXPLAYERS - 1] of extrathing_t;
+{$ENDIF}
+{$IF DEFINED(HEXEN)}
+{$ELSEIF DEFINED(STRIFE)}
+      playerstarts: array[0..MAXPLAYERS - 1] of mapthing_t;
+      uplayerstarts: array[0..MAXPLAYERS - 1] of extrathing_t;
+{$ENDIF}
+{$IF DEFINED(HEXEN)}
+{$ELSEIF DEFINED(STRIFE)}
+{$ELSE}
+      playerstarts: array[0..MAXPLAYERS - 1] of mapthing_t;
+{$ENDIF}
+      largemap: boolean;
   public
 {$IF DEFINED(DOOM)}
     /// <summary>The name of the lump of a map</summary>

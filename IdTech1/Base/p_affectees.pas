@@ -63,16 +63,16 @@ var
   LSec: Psector_t;
 begin
   LL := TDStringList.Create;
-  for LI := 0 to numsectors - 1 do
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
     LN := TDNumberList.Create;
     LN.Add(LI);
     LL.AddObject('', LN);
   end;
 
-  for LI := 0 to numsectors - 1 do
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    LSec := @sectors[LI];
+    LSec := @TSetupBaseRoutines.sectors[LI];
     if LSec.midsec >= 0 then
     begin
       LN := LL.Objects[LSec.midsec] as TDNumberList;
@@ -87,9 +87,9 @@ begin
     end;
   end;
 
-  for LI := 0 to numsectors - 1 do
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    LSec := @sectors[LI];
+    LSec := @TSetupBaseRoutines.sectors[LI];
     LN := LL.Objects[LI] as TDNumberList;
     LSec.num_saffectees := LN.Count;
     LSec.saffectees := Z_Realloc(LSec.saffectees, LN.Count * SizeOf(Integer), PU_LEVEL, nil);

@@ -60,9 +60,9 @@ begin
   if sector.midsec >= 0 then
   begin
     if ACeiling then
-      LMiddleLimit := sectors[sector.midsec].floorheight
+      LMiddleLimit := TSetupBaseRoutines.sectors[sector.midsec].floorheight
     else
-      LMiddleLimit := sectors[sector.midsec].ceilingheight;
+      LMiddleLimit := TSetupBaseRoutines.sectors[sector.midsec].ceilingheight;
   end;
   if ACeiling then
     LIsSky := sector.ceilingpic = TRendererSky.skyflatnum

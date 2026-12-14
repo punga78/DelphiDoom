@@ -69,12 +69,6 @@ type
 
 // The animations of ANIMDEFS: TEngineAnimDefsLoader writes them at the start, P_AnimateSurfaces
 // plays them at every tic
-var
-  animatedflatslist: TDNumberList;
-  animatedtextureslist: TDNumberList;
-  AnimDefs: array[0..MAX_ANIM_DEFS - 1] of animDef_t;
-  FrameDefs: array[0..MAX_FRAME_DEFS - 1] of frameDef_t;
-  AnimDefCount: integer;
 
 type
   /// <summary>
@@ -82,6 +76,13 @@ type
   ///   call and no interface. The old names stay in the interface as delegates
   /// </summary>
   TAnimDefsRoutines = class sealed // stile-ok: S05 la unit tiene i record storici
+  public
+    class var
+      animatedflatslist: TDNumberList;
+      animatedtextureslist: TDNumberList;
+      AnimDefs: array[0..MAX_ANIM_DEFS - 1] of animDef_t;
+      FrameDefs: array[0..MAX_FRAME_DEFS - 1] of frameDef_t;
+      AnimDefCount: integer;
   public
     /// <summary>Plays one tic of the animated flats and textures of ANIMDEFS</summary>
     class procedure P_AnimateSurfaces; static;
@@ -106,9 +107,9 @@ var
   LAnim: PanimDef_t;
 begin
   // Animate flats and textures
-  for LIndex := 0 to AnimDefCount - 1 do
+  for LIndex := 0 to TAnimDefsRoutines.AnimDefCount - 1 do
   begin
-    LAnim := @AnimDefs[LIndex];
+    LAnim := @TAnimDefsRoutines.AnimDefs[LIndex];
     dec(LAnim.tics);
     if LAnim.tics = 0 then
     begin
@@ -116,18 +117,18 @@ begin
         LAnim.currentFrameDef := LAnim.startFrameDef
       else
         inc(LAnim.currentFrameDef);
-      LAnim.tics := FrameDefs[LAnim.currentFrameDef].tics;
+      LAnim.tics := TAnimDefsRoutines.FrameDefs[LAnim.currentFrameDef].tics;
       if LAnim.tics > 255 then
       begin // Random tics
         LAnim.tics := TDelphiRoutines._SHR(LAnim.tics, 16) + TEngineRandomRoutines.P_Random mod TDelphiRoutines._SHR(LAnim.tics and $ff00, 8);
       end;
       if LAnim._type = ANIM_FLAT then
       begin
-        TRendererData.flats[LAnim.index].translation := FrameDefs[LAnim.currentFrameDef].index; // JVAL SOS
+        TRendererData.flats[LAnim.index].translation := TAnimDefsRoutines.FrameDefs[LAnim.currentFrameDef].index; // JVAL SOS
       end
       else
       begin // Texture
-        TRendererData.texturetranslation[LAnim.index] := FrameDefs[LAnim.currentFrameDef].index;
+        TRendererData.texturetranslation[LAnim.index] := TAnimDefsRoutines.FrameDefs[LAnim.currentFrameDef].index;
       end;
     end;
   end;

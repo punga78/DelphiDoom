@@ -45,7 +45,7 @@ uses
 procedure TStrifeRendererRules.ReportMissingPatch(const APatchName: string; var APatchLump: Integer);
 begin
   // JVAL: Display warning only if not teaser
-  if teaser = 0 then
+  if TWadCheckRoutines.teaser = 0 then
     I_Warning('R_InitTextures(): Can not find patch "%s"'#13#10, [APatchName]);
 end;
 

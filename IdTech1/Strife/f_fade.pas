@@ -148,7 +148,7 @@ begin
     for r := 0 to SCREENHEIGHT - 1 do
       w_screen32[r * WIPESCREENWIDTH + i] := TFadeData.fade_scr_start[r * SCREENWIDTH + i];
 {$ELSE}
-  MT_memcpy(screen32, TFadeData.fade_scr_start, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  MT_memcpy(TVideoDataRoutines.screen32, TFadeData.fade_scr_start, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 {$ENDIF}
   TFadeData.fade := FRACUNIT;
 end;
@@ -165,7 +165,7 @@ var
   i: integer;
 begin
   for i := p.start to p.finish do
-    screen32[i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[i], TFadeData.fade_scr_start[i], TFadeData.fade);
+    TVideoDataRoutines.screen32[i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[i], TFadeData.fade_scr_start[i], TFadeData.fade);
   result := 0;
 end;
 {$ENDIF}
@@ -217,7 +217,7 @@ begin
   end
   else
     for i := 0 to SCREENWIDTH * SCREENHEIGHT - 1 do
-      screen32[i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[i], TFadeData.fade_scr_start[i], TFadeData.fade);
+      TVideoDataRoutines.screen32[i] := TRendererHires.R_ColorAverage(TFadeData.fade_scr_end[i], TFadeData.fade_scr_start[i], TFadeData.fade);
 {$ENDIF}
   if TFadeData.fade > 0 then
     result := 0;

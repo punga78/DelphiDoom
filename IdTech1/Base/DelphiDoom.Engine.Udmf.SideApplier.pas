@@ -37,8 +37,8 @@ var
   LSide: Pside_t;
   LExtra: Pextraside_t;
 begin
-  LSide := @sides[ASideIndex];
-  LExtra := @udmfsidedefs[ASideIndex];
+  LSide := @TSetupBaseRoutines.sides[ASideIndex];
+  LExtra := @TUdmfState.udmfsidedefs[ASideIndex];
 
   LSide.textureoffset := LExtra.textureoffset;
   LSide.toptextureoffset := LExtra.toptextureoffset;
@@ -55,11 +55,11 @@ function TEngineUdmfSideApplier.Apply: Boolean;
 var
   LIndex: Integer;
 begin
-  Result := hasudmfdata and (numudmfsidedefs = numsides);
+  Result := TUdmfState.hasudmfdata and (TUdmfState.numudmfsidedefs = TSetupBaseRoutines.numsides);
   if not Result then
     Exit;
 
-  for LIndex := 0 to numudmfsidedefs - 1 do
+  for LIndex := 0 to TUdmfState.numudmfsidedefs - 1 do
     ApplySide(LIndex);
 end;
 

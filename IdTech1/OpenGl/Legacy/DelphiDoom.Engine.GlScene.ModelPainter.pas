@@ -96,7 +96,7 @@ begin
   if LState.models = nil then
   begin
     I_DevWarning('gld_FindNextModelFrame(): Missing model information on state %s'#13#10,
-      [statenames.Strings[LStateNumber]]);
+      [TStateNamesRoutines.statenames.Strings[LStateNumber]]);
     Result := -1;
     Exit;
   end;
@@ -105,9 +105,9 @@ begin
     for LIndex := 0 to LState.models.Count - 1 do
     begin
       LStateModel := LState.models.Numbers[LIndex];
-      if modelstates[LStateModel].modelidx = AModelIndex then
+      if TGlModelRoutines.modelstates[LStateModel].modelidx = AModelIndex then
       begin
-        Result := modelstates[LStateModel].endframe;
+        Result := TGlModelRoutines.modelstates[LStateModel].endframe;
         Exit;
       end;
     end;
@@ -117,9 +117,9 @@ begin
     for LIndex := 0 to LState.models.Count - 1 do
     begin
       LStateModel := LState.models.Numbers[LIndex];
-      if modelstates[LStateModel].modelidx = AModelIndex then
+      if TGlModelRoutines.modelstates[LStateModel].modelidx = AModelIndex then
       begin
-        Result := modelstates[LStateModel].startframe;
+        Result := TGlModelRoutines.modelstates[LStateModel].startframe;
         Exit;
       end;
     end;
@@ -136,7 +136,7 @@ var
   LRestoreBlend: Boolean;
   LRestoreEquation: Boolean;
 begin
-  LInfo := @modelstates[AIndex];
+  LInfo := @TGlModelRoutines.modelstates[AIndex];
 
   LRestoreBlend := False;
   LRestoreEquation := False;
@@ -182,10 +182,10 @@ begin
       TGlRenderRoutines.gld_StaticLight(ASprite.light);
   end;
 
-  last_gltexture := nil;
+  TGlTextureRoutines.last_gltexture := nil;
   if LInfo.texture >= 0 then
   begin
-    LTexture := @modeltexturemanager.items[LInfo.texture];
+    LTexture := @TGlModelRoutines.modeltexturemanager.items[LInfo.texture];
     if LTexture.tex = 0 then
     begin
       LTexture.tex := TGlTextureRoutines.gld_LoadExternalTexture(string(LTexture.name), True, GL_REPEAT);
@@ -198,7 +198,7 @@ begin
   else
     glBindTexture(GL_TEXTURE_2D, 0);
 
-  LModelItem := @modelmanager.items[LInfo.modelidx];
+  LModelItem := @TGlModelRoutines.modelmanager.items[LInfo.modelidx];
   if LModelItem.model = nil then
   begin
     LModelItem.model :=

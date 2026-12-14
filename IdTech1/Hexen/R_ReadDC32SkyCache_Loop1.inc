@@ -1,5 +1,5 @@
 {$IFDEF DOUBLESKY}
-        plw^ := skvideopal[src1^];
+        plw^ := TVideoRoutines.skvideopal[src1^];
 {$ELSE}
         plw^ := videopal[src1^];
 {$ENDIF}

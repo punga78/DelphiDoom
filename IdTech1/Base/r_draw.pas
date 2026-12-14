@@ -413,7 +413,7 @@ begin
   for i := 0 to height - 1 do
   begin
     ylookup[i] := PByteArray(NativeInt(screens[SCN_FG]) + (i + viewwindowy) * SCREENWIDTH);
-    ylookupl[i] := PLongWordArray(@screen32[(i + viewwindowy) * SCREENWIDTH]);
+    ylookupl[i] := PLongWordArray(@TVideoDataRoutines.screen32[(i + viewwindowy) * SCREENWIDTH]);
   end;
 {$ENDIF}
 end;
@@ -778,7 +778,7 @@ begin
   begin
 {$ENDIF}
     src := PByte(NativeInt(screens[SCN_BG]) + ofs);
-    dest := @screen32[ofs];
+    dest := @TVideoDataRoutines.screen32[ofs];
     for i := 1 to count do
     begin
       dest^ := videopal[src^];
@@ -808,8 +808,8 @@ begin
 {$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (scn = SCN_FG) then
   begin
-    lblack := curpal[black];
-    lstrart := @screen32[ofs];
+    lblack := TVideoRoutines.curpal[black];
+    lstrart := @TVideoDataRoutines.screen32[ofs];
     for i := 0 to count - 1 do
     begin
       lstrart^ := lblack;

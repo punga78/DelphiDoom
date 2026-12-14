@@ -769,7 +769,7 @@ begin
     // wake up the heads up text
     THudRoutines.HU_Start;
 
-    p_justspawned := true;
+    TSetupBaseRoutines.p_justspawned := true;
   end;
 end;
 
@@ -810,14 +810,14 @@ begin
   if mthing._type <= 8 then
   begin
     // save spots for respawning in network games
-    playerstarts[mthing._type - 1] := mthing^;
+    TSetupBaseRoutines.playerstarts[mthing._type - 1] := mthing^;
     if uthing <> nil then
-      uplayerstarts[mthing._type - 1] := uthing^
+      TSetupBaseRoutines.uplayerstarts[mthing._type - 1] := uthing^
     else
     begin
-      TDelphiRoutines.ZeroMemory(@uplayerstarts[mthing._type - 1], SizeOf(uplayerstarts[mthing._type - 1]));
-      uplayerstarts[mthing._type - 1].x := mthing.x * FRACUNIT;
-      uplayerstarts[mthing._type - 1].y := mthing.y * FRACUNIT;
+      TDelphiRoutines.ZeroMemory(@TSetupBaseRoutines.uplayerstarts[mthing._type - 1], SizeOf(TSetupBaseRoutines.uplayerstarts[mthing._type - 1]));
+      TSetupBaseRoutines.uplayerstarts[mthing._type - 1].x := mthing.x * FRACUNIT;
+      TSetupBaseRoutines.uplayerstarts[mthing._type - 1].y := mthing.y * FRACUNIT;
     end;
     if TGameSession.DeathMatch = 0 then
       spawned := TMobjBaseRoutines.P_SpawnPlayer(mthing, uthing)
@@ -1276,9 +1276,9 @@ end;
 
 class procedure TMobjGameRules.ReleaseSectorList;
 begin
-  if sector_list <> nil then
-    while sector_list <> nil do
-      sector_list := TSecnodeRoutines.P_DelSecnode(sector_list);
+  if TSecnodeRoutines.sector_list <> nil then
+    while TSecnodeRoutines.sector_list <> nil do
+      TSecnodeRoutines.sector_list := TSecnodeRoutines.P_DelSecnode(TSecnodeRoutines.sector_list);
 end;
 
 class function TMobjGameRules.ItemRespawnWaits(const AQueuedTime: integer): boolean;
@@ -1434,21 +1434,21 @@ begin
     // when it is, this accesses TMapCheck.SpecHit[-2]. This always causes the
     // DOS exe to read from NULL, and the 'special' value there (in
     // DOS 6.22 at least) is 0x70, which does nothing.
-    if blockingline <> nil then
+    if TMapRoutines.blockingline <> nil then
     begin
-      if blockingline.flags and ML_TRIGGERSCRIPTS <> 0 then
+      if TMapRoutines.blockingline.flags and ML_TRIGGERSCRIPTS <> 0 then
         if mo.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-          TScriptMainRoutines.PS_EventShootLine(mo, TDelphiRoutines.pDiff(blockingline, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, blockingline));
+          TScriptMainRoutines.PS_EventShootLine(mo, TDelphiRoutines.pDiff(TMapRoutines.blockingline, TSetupBaseRoutines.lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, TMapRoutines.blockingline));
 
-      if blockingline.special <> 0 then
-        TSpecRoutines.P_ShootSpecialLine(mo, blockingline);
+      if TMapRoutines.blockingline.special <> 0 then
+        TSpecRoutines.P_ShootSpecialLine(mo, TMapRoutines.blockingline);
     end;
 
     if TMapCheck.NumSpecHit > 0 then
     begin
       if TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1].flags and ML_TRIGGERSCRIPTS <> 0 then
         if mo.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-          TScriptMainRoutines.PS_EventShootLine(mo, TDelphiRoutines.pDiff(TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1], lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1]));
+          TScriptMainRoutines.PS_EventShootLine(mo, TDelphiRoutines.pDiff(TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1], TSetupBaseRoutines.lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(mo.x, mo.y, TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1]));
 
       TSpecRoutines.P_ShootSpecialLine(mo, TMapCheck.SpecHit[TMapCheck.NumSpecHit - 1]);
     end;

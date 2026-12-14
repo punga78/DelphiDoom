@@ -633,7 +633,7 @@ begin
     TEngineGdiFramePresenter.Create(
       function: THandle
       begin
-        Result := hMainWnd;
+        Result := TGameWindowRoutines.hMainWnd;
       end),
     TEngineDisplaySettingsResolution.Create);
   LApplier := TEngineDisplayModeApplier.Create;
@@ -733,7 +733,7 @@ begin
   LWindow :=
     function: THandle
     begin
-      Result := hMainWnd;
+      Result := TGameWindowRoutines.hMainWnd;
     end;
   // One poller for the whole program, idle until I_Init starts it. The keyboard is the one of
   // Windows: the choice of DirectInput (usedirectinput) was never set by anything
@@ -803,7 +803,7 @@ begin
   TMikRoutines.I_ConfigureMik(TEngineSystemFactory.CreateModuleMusicPlayer(ALog,
     function: NativeUInt
     begin
-      Result := hMainWnd;
+      Result := TGameWindowRoutines.hMainWnd;
     end));
   // the midi stream of the MUS songs is closed by the backends of the MIDI files
   LMidiStream := TMusMusicBackend.Create(TM2mEngine.Create, ACommandLine, ALog, AShutdown);

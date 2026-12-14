@@ -210,9 +210,9 @@ uses
 //==============================================================================
 class procedure TSpecRoutines.P_InitLava;
 begin
-  TDelphiRoutines.memset(@LavaInflictor, 0, SizeOf(mobj_t));
-  LavaInflictor._type := Ord(MT_CIRCLEFLAME);
-  LavaInflictor.flags2 := MF2_FIREDAMAGE or MF2_NODMGTHRUST;
+  TDelphiRoutines.memset(@TSpecHeaderState.LavaInflictor, 0, SizeOf(mobj_t));
+  TSpecHeaderState.LavaInflictor._type := Ord(MT_CIRCLEFLAME);
+  TSpecHeaderState.LavaInflictor.flags2 := MF2_FIREDAMAGE or MF2_NODMGTHRUST;
 end;
 
 //==============================================================================
@@ -224,8 +224,8 @@ function P_FindSectorFromTag(tag: integer; start: integer): integer;
 var
   i: integer;
 begin
-  for i := start + 1 to numsectors - 1 do
-    if sectors[i].tag = tag then
+  for i := start + 1 to TSetupBaseRoutines.numsectors - 1 do
+    if TSetupBaseRoutines.sectors[i].tag = tag then
     begin
       result := i;
       exit;
@@ -255,9 +255,14 @@ type
     lineTag: integer;
   end;
 
-var
-  TaggedLines: array[0..MAX_TAGGED_LINES - 1] of taggedlineitem_t;
-  TaggedLineCount: integer = 0;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSpecRulesData = class sealed
+  public
+    class var
+      TaggedLines: array[0..MAX_TAGGED_LINES - 1] of taggedlineitem_t;
+      TaggedLineCount: integer;
+  end;
 
 //==============================================================================
 //
@@ -279,7 +284,7 @@ begin
   secNum := -1;
   while P_FindSectorFromTag2(args[0], secNum) >= 0 do
   begin
-    sectors[secNum].seqType := seqtype_t(args[1]);
+    TSetupBaseRoutines.sectors[secNum].seqType := seqtype_t(args[1]);
     result := true;
   end;
 end;
@@ -1023,7 +1028,7 @@ begin
   begin
     if TTickState.LevelTime and 31 = 0 then
     begin
-      TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 10);
+      TInteractionRoutines.P_DamageMobj(player.mo, @TSpecHeaderState.LavaInflictor, nil, 10);
       TSoundRoutines.S_StartSound(player.mo, Ord(SFX_LAVA_SIZZLE));
     end;
   end;
@@ -1044,24 +1049,24 @@ begin
   // Handle buttons
   for i := 0 to MAXBUTTONS - 1 do
   begin
-    if buttonlist[i].btimer > 0 then
+    if TButtonRoutines.buttonlist[i].btimer > 0 then
     begin
-      dec(buttonlist[i].btimer);
-      if buttonlist[i].btimer = 0 then
+      dec(TButtonRoutines.buttonlist[i].btimer);
+      if TButtonRoutines.buttonlist[i].btimer = 0 then
       begin
-        case buttonlist[i].where of
+        case TButtonRoutines.buttonlist[i].where of
           SWTCH_TOP:
-            sides[buttonlist[i].line.sidenum[0]].toptexture := buttonlist[i].btexture;
+            TSetupBaseRoutines.sides[TButtonRoutines.buttonlist[i].line.sidenum[0]].toptexture := TButtonRoutines.buttonlist[i].btexture;
 
           SWTCH_MIDDLE:
-            sides[buttonlist[i].line.sidenum[0]].midtexture := buttonlist[i].btexture;
+            TSetupBaseRoutines.sides[TButtonRoutines.buttonlist[i].line.sidenum[0]].midtexture := TButtonRoutines.buttonlist[i].btexture;
 
           SWTCH_BOTTOM:
-            sides[buttonlist[i].line.sidenum[0]].bottomtexture := buttonlist[i].btexture;
+            TSetupBaseRoutines.sides[TButtonRoutines.buttonlist[i].line.sidenum[0]].bottomtexture := TButtonRoutines.buttonlist[i].btexture;
 
         end;
         //S_StartSound((mobj_t *)&buttonlist[i].soundorg, sfx_switch);
-        TDelphiRoutines.memset(@buttonlist[i], 0, SizeOf(button_t));
+        TDelphiRoutines.memset(@TButtonRoutines.buttonlist[i], 0, SizeOf(button_t));
       end;
     end;
   end;
@@ -1087,9 +1092,9 @@ begin
   //
   //      Init special SECTORs
   //
-  for i := 0 to numsectors - 1 do
+  for i := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    sector := @sectors[i];
+    sector := @TSetupBaseRoutines.sectors[i];
     if sector.special = 0 then
       continue;
 
@@ -1109,33 +1114,33 @@ begin
   //
   //      Init line EFFECTs
   //
-  numlinespecials := 0;
-  TaggedLineCount := 0;
-  for i := 0 to numlines - 1 do
+  THexenAnimationRoutines.numlinespecials := 0;
+  TSpecRulesData.TaggedLineCount := 0;
+  for i := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    case lines[i].special of
+    case TSetupBaseRoutines.lines[i].special of
       100, // Scroll_Texture_Left
       101, // Scroll_Texture_Right
       102, // Scroll_Texture_Up
       103: // Scroll_Texture_Down
         begin
-          if numlinespecials < MAXLINEANIMS then
+          if THexenAnimationRoutines.numlinespecials < MAXLINEANIMS then
           begin
-            linespeciallist[numlinespecials] := @lines[i];
-            inc(numlinespecials);
+            THexenAnimationRoutines.linespeciallist[THexenAnimationRoutines.numlinespecials] := @TSetupBaseRoutines.lines[i];
+            inc(THexenAnimationRoutines.numlinespecials);
           end;
         end;
       121: // Line_SetIdentification
         begin
-          if lines[i].arg1 <> 0 then
+          if TSetupBaseRoutines.lines[i].arg1 <> 0 then
           begin
-            if TaggedLineCount = MAX_TAGGED_LINES then
+            if TSpecRulesData.TaggedLineCount = MAX_TAGGED_LINES then
               I_Error('P_SpawnSpecials(): MAX_TAGGED_LINES (%d) exceeded.', [MAX_TAGGED_LINES]);
-            TaggedLines[TaggedLineCount].line := @lines[i];
-            TaggedLines[TaggedLineCount].lineTag := lines[i].arg1;
-            inc(TaggedLineCount);
+            TSpecRulesData.TaggedLines[TSpecRulesData.TaggedLineCount].line := @TSetupBaseRoutines.lines[i];
+            TSpecRulesData.TaggedLines[TSpecRulesData.TaggedLineCount].lineTag := TSetupBaseRoutines.lines[i].arg1;
+            inc(TSpecRulesData.TaggedLineCount);
           end;
-          lines[i].special := 0;
+          TSetupBaseRoutines.lines[i].special := 0;
         end;
     end;
   end;
@@ -1149,37 +1154,37 @@ begin
   TTickRoutines.P_World.UdmfPlats.Clear;
 
   for i := 0 to MAXBUTTONS - 1 do
-    TDelphiRoutines.memset(@buttonlist[i], 0, SizeOf(button_t));
+    TDelphiRoutines.memset(@TButtonRoutines.buttonlist[i], 0, SizeOf(button_t));
 
   // Initialize flat and texture animations
   P_InitFTAnims;
 
-  for i := 0 to numlines - 1 do
-    case lines[i].special of
+  for i := 0 to TSetupBaseRoutines.numlines - 1 do
+    case TSetupBaseRoutines.lines[i].special of
       // JVAL: Slip while descenting a sloped sector
       251:
         begin
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
-            sectors[s].flags := sectors[s].flags or SF_SLIPSLOPEDESCENT;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+            TSetupBaseRoutines.sectors[s].flags := TSetupBaseRoutines.sectors[s].flags or SF_SLIPSLOPEDESCENT;
         end;
       // JVAL: Ladder
       254:
         begin
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
-            sectors[s].flags := sectors[s].flags or SF_LADDER;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
+            TSetupBaseRoutines.sectors[s].flags := TSetupBaseRoutines.sectors[s].flags or SF_LADDER;
         end;
       // JVAL: ripple effect to tagged sectors floor/Ceiling
       255:
         begin
           s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@TSetupBaseRoutines.lines[i], s) >= 0 do
           begin
-            if lines[i].arg2 <> 0 then
-              sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_FLOOR;
-            if lines[i].arg3 <> 0 then
-              sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_CEILING;
+            if TSetupBaseRoutines.lines[i].arg2 <> 0 then
+              TSetupBaseRoutines.sectors[s].renderflags := TSetupBaseRoutines.sectors[s].renderflags or SRF_RIPPLE_FLOOR;
+            if TSetupBaseRoutines.lines[i].arg3 <> 0 then
+              TSetupBaseRoutines.sectors[s].renderflags := TSetupBaseRoutines.sectors[s].renderflags or SRF_RIPPLE_CEILING;
           end;
         end;
     end;
@@ -1194,12 +1199,12 @@ function P_FindLine(lineTag: integer; searchPosition: PInteger): Pline_t;
 var
   i: integer;
 begin
-  for i := searchPosition^ + 1 to TaggedLineCount - 1 do
+  for i := searchPosition^ + 1 to TSpecRulesData.TaggedLineCount - 1 do
   begin
-    if TaggedLines[i].lineTag = lineTag then
+    if TSpecRulesData.TaggedLines[i].lineTag = lineTag then
     begin
       searchPosition^ := i;
-      result := TaggedLines[i].line;
+      result := TSpecRulesData.TaggedLines[i].line;
       exit;
     end;
   end;

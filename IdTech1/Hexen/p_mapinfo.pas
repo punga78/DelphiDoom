@@ -157,9 +157,6 @@ const
     MCMD_NOCROUCH
   );
 
-var
-  cd_NonLevelTracks: array[0..5] of integer;
-
 const
   UNKNOWN_MAP_NAME = 'DEVELOPMENT MAP';
   DEFAULT_SKY_NAME = 'SKY1';
@@ -185,11 +182,15 @@ type
   end;
   Pmapinfo_t = ^mapinfo_t;
 
-var
-  mapcount: integer;
-
-var
-  MapInfo: array[0..99] of mapinfo_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  THexenMapInfoData = class sealed
+  public
+    class var
+      cd_NonLevelTracks: array[0..5] of integer;
+      mapcount: integer;
+      MapInfo: array[0..99] of mapinfo_t;
+  end;
 
 //==============================================================================
 //
@@ -198,7 +199,7 @@ var
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapDescName(const AMap: integer): string;
 begin
-  Result := string(MapInfo[AMap].name);
+  Result := string(THexenMapInfoData.MapInfo[AMap].name);
 end;
 
 //==============================================================================
@@ -237,7 +238,7 @@ begin
   LMapMax := 1;
 
   // Put defaults into MapInfo[0]
-  LInfo := @MapInfo[0];
+  LInfo := @THexenMapInfoData.MapInfo[0];
   LInfo.cluster := 0;
   LInfo.warpTrans := 0;
   LInfo.nextMap := 1; // Always go to map 1 if not specified
@@ -266,10 +267,10 @@ begin
     end;
     LMap := LScanner.AsInteger;
 
-    LInfo := @MapInfo[LMap];
+    LInfo := @THexenMapInfoData.MapInfo[LMap];
 
     // Copy defaults to current map definition
-    TDelphiRoutines.memcpy(LInfo, @MapInfo[0], SizeOf(mapinfo_t));
+    TDelphiRoutines.memcpy(LInfo, @THexenMapInfoData.MapInfo[0], SizeOf(mapinfo_t));
 
     // The warp translation defaults to the map number
     LInfo.warpTrans := LMap;
@@ -351,7 +352,7 @@ begin
         MCMD_CD_TITLETRACK:
           begin
             LScanner.MustGetInteger;
-            cd_NonLevelTracks[LCommandValue - MCMD_CD_STARTTRACK] := LScanner.AsInteger;
+            THexenMapInfoData.cd_NonLevelTracks[LCommandValue - MCMD_CD_STARTTRACK] := LScanner.AsInteger;
           end;
       end;
     end;
@@ -359,7 +360,7 @@ begin
       LMapMax := LMap;
   end;
   LScanner.Free;
-  MapCount := LMapMax;
+  THexenMapInfoData.MapCount := LMapMax;
 end;
 
 //==============================================================================
@@ -369,7 +370,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_QualifyMap(AMap: integer): integer;
 begin
-  if (AMap < 1) or (AMap > MapCount) then
+  if (AMap < 1) or (AMap > THexenMapInfoData.MapCount) then
     Result := 0
   else
     Result := AMap;
@@ -382,7 +383,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapCluster(AMap: integer): integer;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].cluster;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].cluster;
 end;
 
 //==============================================================================
@@ -392,7 +393,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapNextMap(AMap: integer): integer;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].nextMap;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].nextMap;
 end;
 
 //==============================================================================
@@ -408,7 +409,7 @@ var
 begin
   for LI := 1 to 98 do // Make this a macro
   begin
-    if MapInfo[LI].warpTrans = AMap then
+    if THexenMapInfoData.MapInfo[LI].warpTrans = AMap then
     begin
       Result := LI;
       exit;
@@ -425,7 +426,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapSky1Texture(AMap: integer): integer;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].sky1Texture;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].sky1Texture;
 end;
 
 //==============================================================================
@@ -435,7 +436,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapSky2Texture(AMap: integer): integer;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].sky2Texture;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].sky2Texture;
 end;
 
 //==============================================================================
@@ -445,7 +446,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapSky1ScrollDelta(AMap: integer): fixed_t;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].sky1ScrollDelta;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].sky1ScrollDelta;
 end;
 
 //==============================================================================
@@ -455,7 +456,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapSky2ScrollDelta(AMap: integer): fixed_t;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].sky2ScrollDelta;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].sky2ScrollDelta;
 end;
 
 //==============================================================================
@@ -465,7 +466,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapDoubleSky(AMap: integer): boolean;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].doubleSky;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].doubleSky;
 end;
 
 //==============================================================================
@@ -475,7 +476,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapLightning(AMap: integer): boolean;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].lightning;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].lightning;
 end;
 
 //==============================================================================
@@ -485,7 +486,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapNoJump(AMap: integer): boolean;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].nojump;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].nojump;
 end;
 
 //==============================================================================
@@ -495,7 +496,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapNoCrouch(AMap: integer): boolean;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].nocrouch;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].nocrouch;
 end;
 
 //==============================================================================
@@ -505,7 +506,7 @@ end;
 //==============================================================================
 class function TMapInfoRoutines.P_GetMapFadeTable(AMap: integer): integer;
 begin
-  Result := MapInfo[P_QualifyMap(AMap)].fadetable;
+  Result := THexenMapInfoData.MapInfo[P_QualifyMap(AMap)].fadetable;
 end;
 
 function P_GetMapNextMap(AMap: integer): integer;

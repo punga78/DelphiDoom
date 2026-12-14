@@ -74,10 +74,6 @@ function P_StartACS(ANumber: integer; AMap: integer; AArgs: PByteArray;
 //==============================================================================
 procedure P_LoadACScripts(const ALump: integer);
 
-var
-  // where the object code of the map is: the saved scripts keep their position as an offset from here
-  ActionCodeBase: PByteArray;
-
 //==============================================================================
 //
 // TH_InterpretACS
@@ -100,6 +96,10 @@ type
   ///   and no interface. The old names stay in the interface as delegates, whose address identifies the thinker of a script
   /// </summary>
   TAcsScriptRoutines = class sealed // stile-ok: S05 la unit tiene i record storici
+  public
+    class var
+      // where the object code of the map is: the saved scripts keep their position as an offset from here
+      ActionCodeBase: PByteArray;
   strict private
     /// <summary>The machine given by the composition root</summary>
     class function ACS_Machine: IAcsMachine; static;
@@ -304,7 +304,7 @@ var
   LSize: integer;
   LNeedsCompile: boolean;
 begin
-  ActionCodeBase := nil;
+  TAcsScriptRoutines.ActionCodeBase := nil;
 
   if ALump >= TWadRoutines.W_NumLumps then
   begin
@@ -334,7 +334,7 @@ begin
   end;
 
   ACS_Machine.Load(System.PByte(LHeader), LSize);
-  ActionCodeBase := PByteArray(ACS_Machine.CodeBase);
+  TAcsScriptRoutines.ActionCodeBase := PByteArray(ACS_Machine.CodeBase);
 end;
 
 //==============================================================================

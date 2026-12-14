@@ -624,9 +624,9 @@ var
   var
     LThing: Pmobj_t;
   begin
-    if (AIndex < 0) or (AIndex >= numsectors) then
+    if (AIndex < 0) or (AIndex >= TSetupBaseRoutines.numsectors) then
       Exit;
-    LThing := sectors[AIndex].thinglist;
+    LThing := TSetupBaseRoutines.sectors[AIndex].thinglist;
     while LThing <> nil do
     begin
       AKeys.Add(LThing.key);
@@ -639,8 +639,8 @@ begin
     acsSector:
       AddSector(AArgument);
     acsSectorTag:
-      for LSector := 0 to numsectors - 1 do
-        if sectors[LSector].tag = AArgument then
+      for LSector := 0 to TSetupBaseRoutines.numsectors - 1 do
+        if TSetupBaseRoutines.sectors[LSector].tag = AArgument then
           AddSector(LSector);
   else
     LThinker := TTickState.ThinkerCap.next;

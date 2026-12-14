@@ -71,11 +71,6 @@ var
 //  by the defaults code in M_misc:
 // number of channels available
   numChannels: integer;
-{$IFDEF STRIFE}
-
-var
-  disable_voices: boolean = false;
-{$ENDIF}
 
 const
   MIN_NUMCHANNELS = 8;
@@ -140,6 +135,11 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TSoundRoutines = class sealed
+  public
+    class var
+{$IFDEF STRIFE}
+      disable_voices: boolean;
+{$ENDIF}
   public
     //==============================================================================
     //
@@ -807,24 +807,25 @@ type
   {$MESSAGE ERROR 'channel_t and TSfxChannelSlot must have the same layout'}
 {$IFEND}
 
-var
-  // The constants and the tables of S_AdjustSoundParams, for TSfxAttenuation
-  // (filled by S_Init)
-  sound_attenuation: TSfxAttenuationRules;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TSoundData = class sealed
+  public
+    class var
+      // The constants and the tables of S_AdjustSoundParams, for TSfxAttenuation
+      // (filled by S_Init)
+      sound_attenuation: TSfxAttenuationRules;
+      channels: Pchannel_tArray;
+      // From Woof: [FG] removed map objects may finish their sounds
+      sobjs: Pdegenmobj_tArray;
+      // whether songs are mus_paused
+      mus_paused: boolean;
+      // music currently being played
+      mus_playing: Pmusicinfo_t;
+      looping_playing: boolean;
+  end;
 
 // the set of channels available
-var
-  channels: Pchannel_tArray;
-  // From Woof: [FG] removed map objects may finish their sounds
-  sobjs: Pdegenmobj_tArray;
-
-var
-// whether songs are mus_paused
-  mus_paused: boolean;
-
-// music currently being played
-  mus_playing: Pmusicinfo_t = nil;
-  looping_playing: boolean;
 
 //==============================================================================
 // S_GetChannel
@@ -870,8 +871,8 @@ begin
   if newu <> usemp3 then
   begin
     usemp3 := newu;
-    if mus_playing <> nil then
-      S_DoChangeMusic(mus_playing, looping_playing);
+    if TSoundData.mus_playing <> nil then
+      S_DoChangeMusic(TSoundData.mus_playing, TSoundData.looping_playing);
   end;
   S_CmdUseMP3;
 end;
@@ -914,8 +915,8 @@ begin
     if newt <> miditempo then
     begin
       miditempo := newt;
-      if mus_playing <> nil then
-        S_DoChangeMusic(mus_playing, looping_playing);
+      if TSoundData.mus_playing <> nil then
+        S_DoChangeMusic(TSoundData.mus_playing, TSoundData.looping_playing);
     end;
     S_CmdMidiTempo;
   end
@@ -963,13 +964,13 @@ begin
   S_SetVoiceVolume(voiceVolume);
 {$ENDIF}
 
-  sound_attenuation.ClippingDistance := S_CLIPPING_DIST;
-  sound_attenuation.CloseDistance := S_CLOSE_DIST;
-  sound_attenuation.Attenuator := S_ATTENUATOR;
-  sound_attenuation.NormalSeparation := NORM_SEP;
-  sound_attenuation.StereoSwing := S_STEREO_SWING;
-  sound_attenuation.PointToAngle := @TRendererMain.R_PointToAngle2;
-  sound_attenuation.FineSine := PSfxSineTable(finesine);
+  TSoundData.sound_attenuation.ClippingDistance := S_CLIPPING_DIST;
+  TSoundData.sound_attenuation.CloseDistance := S_CLOSE_DIST;
+  TSoundData.sound_attenuation.Attenuator := S_ATTENUATOR;
+  TSoundData.sound_attenuation.NormalSeparation := NORM_SEP;
+  TSoundData.sound_attenuation.StereoSwing := S_STEREO_SWING;
+  TSoundData.sound_attenuation.PointToAngle := @TRendererMain.R_PointToAngle2;
+  TSoundData.sound_attenuation.FineSine := PSfxSineTable(finesine);
 
   // Allocating the internal channels for mixing
   // (the maximum numer of sounds rendered
@@ -980,23 +981,23 @@ begin
   if numChannels > MAX_NUMCHANNELS then
     numChannels := MAX_NUMCHANNELS; // JVAL: Set the maximum number of channels
 
-  channels := Z_Malloc(numChannels * SizeOf(channel_t), PU_STATIC, nil);
+  TSoundData.channels := Z_Malloc(numChannels * SizeOf(channel_t), PU_STATIC, nil);
   // From Woof: [FG] removed map objects may finish their sounds
-  sobjs := Z_Malloc(numChannels * SizeOf(degenmobj_t), PU_STATIC, nil);
+  TSoundData.sobjs := Z_Malloc(numChannels * SizeOf(degenmobj_t), PU_STATIC, nil);
 
   // Free all channels for use
   for i := 0 to numChannels - 1 do
 {$IFDEF HEXEN}
   begin
 {$ENDIF}
-    channels[i].sfxinfo := nil;
+    TSoundData.channels[i].sfxinfo := nil;
 {$IFDEF HEXEN}
-    channels[i].origin := nil;
+    TSoundData.channels[i].origin := nil;
   end;
 {$ENDIF}
 
   // no sounds are playing, and they are not mus_paused
-  mus_paused := false;
+  TSoundData.mus_paused := false;
 
   // Note that sounds have not been cached (yet).
   for i := 1 to numsfx - 1 do
@@ -1094,11 +1095,11 @@ begin
   // kill all playing sounds at start of level
   //  (trust me - a good idea)
   for cnum := 0 to numChannels - 1 do
-    if channels[cnum].sfxinfo <> nil then
+    if TSoundData.channels[cnum].sfxinfo <> nil then
       TSoundLocalRoutines.S_StopChannel(cnum);
 
   // start new music for the level
-  mus_paused := false;
+  TSoundData.mus_paused := false;
 
 {$IF DEFINED(HEXEN) OR DEFINED(STRIFE)}
   mnum := S_DefaultMusicForMap(TGameSession.GameMap);
@@ -1247,7 +1248,7 @@ begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   pitch := 127 - (TEngineRandomRoutines.M_Random and 3) + (TEngineRandomRoutines.M_Random and 3);
 {$ENDIF}
-  channels[cnum].handle := TSoundLocalRoutines.S_StartSfx(sfx_id, volume, sep, pitch, priority);
+  TSoundData.channels[cnum].handle := TSoundLocalRoutines.S_StartSfx(sfx_id, volume, sep, pitch, priority);
 end;
 
 //==============================================================================
@@ -1286,7 +1287,7 @@ var
   cnum: integer;
   origin: Pmobj_t;
 begin
-  if disable_voices then
+  if TSoundRoutines.disable_voices then
     exit;
 
 // Disable voices in net game
@@ -1378,7 +1379,7 @@ begin
 
   // Assigns the handle to one of the channels in the
   //  mix/output buffer.
-  channels[cnum].handle := TSoundLocalRoutines.S_StartSfx(sfx_id, volume, sep, pitch, priority);
+  TSoundData.channels[cnum].handle := TSoundLocalRoutines.S_StartSfx(sfx_id, volume, sep, pitch, priority);
 end;
 
 //==============================================================================
@@ -1390,7 +1391,7 @@ class procedure TSoundRoutines.S_StartVoice(const sndname: string);
 var
   id: integer;
 begin
-  if disable_voices then
+  if TSoundRoutines.disable_voices then
     exit;
 
   id := S_GetSoundNumForName(sndname);
@@ -1420,12 +1421,12 @@ begin
     exit;
 
   for cnum := 0 to numChannels - 1 do
-    if (channels[cnum].sfxinfo <> nil) and (channels[cnum].origin = origin) then
+    if (TSoundData.channels[cnum].sfxinfo <> nil) and (TSoundData.channels[cnum].origin = origin) then
     begin
-      sobjs[cnum].x := origin.x;
-      sobjs[cnum].y := origin.y;
-      sobjs[cnum].z := origin.z;
-      channels[cnum].origin := @sobjs[cnum];
+      TSoundData.sobjs[cnum].x := origin.x;
+      TSoundData.sobjs[cnum].y := origin.y;
+      TSoundData.sobjs[cnum].z := origin.z;
+      TSoundData.channels[cnum].origin := @TSoundData.sobjs[cnum];
       exit;
     end;
 end;
@@ -1441,7 +1442,7 @@ var
 begin
   for cnum := 0 to numChannels - 1 do
   begin
-    if (channels[cnum].sfxinfo <> nil) and (channels[cnum].origin = origin) then
+    if (TSoundData.channels[cnum].sfxinfo <> nil) and (TSoundData.channels[cnum].origin = origin) then
     begin
       TSoundLocalRoutines.S_StopChannel(cnum);
       break;
@@ -1472,11 +1473,11 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_PauseSound;
 begin
-  if (mus_playing <> nil) and not mus_paused then
+  if (TSoundData.mus_playing <> nil) and not TSoundData.mus_paused then
   begin
     if sound_music <> nil then
-      sound_music.Pause(mus_playing.handle);
-    mus_paused := true;
+      sound_music.Pause(TSoundData.mus_playing.handle);
+    TSoundData.mus_paused := true;
   end;
 end;
 
@@ -1487,11 +1488,11 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_ResumeSound;
 begin
-  if (mus_playing <> nil) and mus_paused then
+  if (TSoundData.mus_playing <> nil) and TSoundData.mus_paused then
   begin
     if sound_music <> nil then
-      sound_music.Resume(mus_playing.handle);
-    mus_paused := false;
+      sound_music.Resume(TSoundData.mus_playing.handle);
+    TSoundData.mus_paused := false;
   end;
 end;
 
@@ -1522,7 +1523,7 @@ begin
 
   for cnum := 0 to numChannels - 1 do
   begin
-    c := @channels[cnum];
+    c := @TSoundData.channels[cnum];
 {$IFNDEF HEXEN}
     sfx := c.sfxinfo;
 {$ENDIF}
@@ -1782,8 +1783,8 @@ begin
   if sound_music <> nil then
     sound_music.Play(music.handle, looping);
 
-  mus_playing := music;
-  looping_playing := looping;
+  TSoundData.mus_playing := music;
+  TSoundData.looping_playing := looping;
 end;
 
 //==============================================================================
@@ -1801,11 +1802,11 @@ begin
 
   music := @S_music[musicnum];
 
-  if mus_playing = music then
+  if TSoundData.mus_playing = music then
     exit;
 
-  if mus_playing <> nil then
-    if music.name = mus_playing.name then
+  if TSoundData.mus_playing <> nil then
+    if music.name = TSoundData.mus_playing.name then
       exit;
 
   TSoundLocalRoutines.S_DoChangeMusic(music, looping);
@@ -1818,24 +1819,24 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_StopMusic;
 begin
-  if mus_playing <> nil then
+  if TSoundData.mus_playing <> nil then
   begin
-    if mus_paused then
+    if TSoundData.mus_paused then
       if sound_music <> nil then
-        sound_music.Resume(mus_playing.handle);
+        sound_music.Resume(TSoundData.mus_playing.handle);
 
     if sound_music <> nil then
-      sound_music.Unregister(mus_playing.handle);
-    if mus_playing.mp3stream <> nil then
+      sound_music.Unregister(TSoundData.mus_playing.handle);
+    if TSoundData.mus_playing.mp3stream <> nil then
     begin
-      FreeAndNil(mus_playing.mp3stream);
-      Z_Free(mus_playing.data);
+      FreeAndNil(TSoundData.mus_playing.mp3stream);
+      Z_Free(TSoundData.mus_playing.data);
     end
     else
-      Z_ChangeTag(mus_playing.data, PU_CACHE);
+      Z_ChangeTag(TSoundData.mus_playing.data, PU_CACHE);
 
-    mus_playing.data := nil;
-    mus_playing := nil;
+    TSoundData.mus_playing.data := nil;
+    TSoundData.mus_playing := nil;
   end;
 end;
 
@@ -1849,7 +1850,7 @@ var
   i: integer;
   c: Pchannel_t;
 begin
-  c := @channels[cnum];
+  c := @TSoundData.channels[cnum];
 
   if c.sfxinfo <> nil then
   begin
@@ -1864,7 +1865,7 @@ begin
     for i := 0 to numChannels - 1 do
     begin
       if (cnum <> i) and
-         (c.sfxinfo = channels[i].sfxinfo) then
+         (c.sfxinfo = TSoundData.channels[i].sfxinfo) then
         break;
     end;
 
@@ -1907,7 +1908,7 @@ begin
 
   // The rule (distance, clipping, stereo separation, volume) is
   // TSfxAttenuation of Framework\Audio
-  result := TSfxAttenuation.Adjust(sound_attenuation, listener.x, listener.y,
+  result := TSfxAttenuation.Adjust(TSoundData.sound_attenuation, listener.x, listener.y,
     listener.angle + listener.viewangle, source.x, source.y, snd_SfxVolume,
     fullvolumelevel, vol^, sep^);
 end;
@@ -1936,7 +1937,7 @@ var
 begin
   // The choice is TSfxChannelPicker of Framework\Audio: a free channel, the one
   // of the same origin, or one that matters less
-  choice := TSfxChannelPicker.Pick(PSfxChannelSlot(channels), numChannels, origin,
+  choice := TSfxChannelPicker.Pick(PSfxChannelSlot(TSoundData.channels), numChannels, origin,
     TGameSession.Players[TGameSession.ConsolePlayer].mo, sfxinfo.priority, @S_ChannelPriority);
 
   if choice.Channel < 0 then
@@ -1949,7 +1950,7 @@ begin
   if choice.MustStop then
     S_StopChannel(choice.Channel);
 
-  c := @channels[choice.Channel];
+  c := @TSoundData.channels[choice.Channel];
 
   // channel is decided to be cnum.
   c.sfxinfo := sfxinfo;
@@ -1975,12 +1976,12 @@ begin
   for i := 0 to numChannels - 1 do
   begin
     c := @s.chan[i];
-    if channels[i].sfxinfo <> nil then
+    if TSoundData.channels[i].sfxinfo <> nil then
     begin
-      c.id := channels[i].sfxinfo.lumpnum;  // JVAL: check!
-      c.priority := channels[i].sfxinfo.priority;
-      c.name := channels[i].sfxinfo.name;
-      c.mo := channels[i].origin;
+      c.id := TSoundData.channels[i].sfxinfo.lumpnum;  // JVAL: check!
+      c.priority := TSoundData.channels[i].sfxinfo.priority;
+      c.name := TSoundData.channels[i].sfxinfo.name;
+      c.mo := TSoundData.channels[i].origin;
       if c.mo <> nil then
         c.distance := TMapUtilRoutines.P_AproxDistance(c.mo.x - TRendererMain.viewx, c.mo.y - TRendererMain.viewy) div FRACUNIT
       else
@@ -2014,12 +2015,12 @@ begin
   for i := 0 to numChannels - 1 do
   begin
     c := @s.chan[i];
-    if channels[i].sfxinfo <> nil then
+    if TSoundData.channels[i].sfxinfo <> nil then
     begin
-      c.id := channels[i].sfxinfo.lumpnum;  // JVAL: check!
-      c.priority := channels[i].sfxinfo.priority;
-      c.name := channels[i].sfxinfo.name;
-      c.mo := channels[i].origin;
+      c.id := TSoundData.channels[i].sfxinfo.lumpnum;  // JVAL: check!
+      c.priority := TSoundData.channels[i].sfxinfo.priority;
+      c.name := TSoundData.channels[i].sfxinfo.name;
+      c.mo := TSoundData.channels[i].origin;
       if c.mo <> nil then
         c.distance := TMapUtilRoutines.P_AproxDistance(c.mo.x - TRendererMain.viewx, c.mo.y - TRendererMain.viewy) div FRACUNIT
       else
@@ -2048,11 +2049,11 @@ var
 begin
   for i := 0 to numChannels - 1 do
   begin
-    if channels[i].origin = mobj then
+    if TSoundData.channels[i].origin = mobj then
     begin
-      c_id := (NativeInt(channels[i].sfxinfo) - NativeInt(@S_sfx[0])) div SizeOf(sfxinfo_t); // JVAL SOS
+      c_id := (NativeInt(TSoundData.channels[i].sfxinfo) - NativeInt(@S_sfx[0])) div SizeOf(sfxinfo_t); // JVAL SOS
       if c_id = sound_id then
-        if TSoundLocalRoutines.S_SfxIsPlaying(channels[i].handle) then
+        if TSoundLocalRoutines.S_SfxIsPlaying(TSoundData.channels[i].handle) then
         begin
           result := true;
           exit;

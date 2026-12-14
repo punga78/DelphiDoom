@@ -141,7 +141,7 @@ begin
 
   // compute scroll amounts based on a sector's height changes
   if AScroller.control <> -1 then
-    LHeight := sectors[AScroller.control].floorheight + sectors[AScroller.control].ceilingheight
+    LHeight := TSetupBaseRoutines.sectors[AScroller.control].floorheight + TSetupBaseRoutines.sectors[AScroller.control].ceilingheight
   else
     LHeight := 0;
 
@@ -154,21 +154,21 @@ begin
   case AScroller._type of
     sc_side:                   // killough 3/7/98: Scroll wall texture
       begin
-        LSide := @sides[AScroller.affectee];
+        LSide := @TSetupBaseRoutines.sides[AScroller.affectee];
         LSide.textureoffset := LSide.textureoffset + LDx;
         LSide.rowoffset := LSide.rowoffset + LDy;
       end;
 
     sc_floor:                  // killough 3/7/98: Scroll floor texture
       begin
-        LSec := @sectors[AScroller.affectee];
+        LSec := @TSetupBaseRoutines.sectors[AScroller.affectee];
         LSec.floor_xoffs := LSec.floor_xoffs + LDx;
         LSec.floor_yoffs := LSec.floor_yoffs + LDy;
       end;
 
     sc_ceiling:               // killough 3/7/98: Scroll ceiling texture
       begin
-        LSec := @sectors[AScroller.affectee];
+        LSec := @TSetupBaseRoutines.sectors[AScroller.affectee];
         LSec.ceiling_xoffs := LSec.ceiling_xoffs + LDx;
         LSec.ceiling_yoffs := LSec.ceiling_yoffs + LDy;
       end;
@@ -180,10 +180,10 @@ begin
         // killough 3/27/98: fix carrier bug
         // killough 4/4/98: Underwater, carry things even w/o gravity
 
-        LSec := @sectors[AScroller.affectee];
+        LSec := @TSetupBaseRoutines.sectors[AScroller.affectee];
         LHeight := LSec.floorheight;
         if LSec.heightsec > -1 then
-          LWaterheight := TScrollStep.WaterHeight(true, sectors[LSec.heightsec].floorheight, LHeight)
+          LWaterheight := TScrollStep.WaterHeight(true, TSetupBaseRoutines.sectors[LSec.heightsec].floorheight, LHeight)
         else
           LWaterheight := TScrollStep.WaterHeight(false, 0, LHeight);
 
@@ -240,7 +240,7 @@ begin
   LS.vdy := 0;
   LS.control := AControl;
   if AControl <> -1 then
-    LS.last_height := sectors[AControl].floorheight + sectors[AControl].ceilingheight;
+    LS.last_height := TSetupBaseRoutines.sectors[AControl].floorheight + TSetupBaseRoutines.sectors[AControl].ceilingheight;
   LS.affectee := AAffectee;
   TTickRoutines.P_AddThinker(@LS.thinker);
 end;
@@ -282,9 +282,9 @@ var
   LS: integer;
   LKind: TScrollControl;
 begin
-  for LI := 0 to numlines - 1 do
+  for LI := 0 to TSetupBaseRoutines.numlines - 1 do
   begin
-    LL := @lines[LI];
+    LL := @TSetupBaseRoutines.lines[LI];
     LDx := TScrollSpawner.LineSpeed(LL.dx);  // direction and speed of scrolling
     LDy := TScrollSpawner.LineSpeed(LL.dy);
     LSpecial := LL.special;
@@ -303,7 +303,7 @@ begin
     else
       LAccel := 0;     // no acceleration
     if LKind <> TScrollControl.None then // displacement scrollers
-      LControl := TDelphiRoutines.pDiff(sides[LL.sidenum[0]].sector, sectors, SizeOf(sector_t))
+      LControl := TDelphiRoutines.pDiff(TSetupBaseRoutines.sides[LL.sidenum[0]].sector, TSetupBaseRoutines.sectors, SizeOf(sector_t))
     else
       LControl := -1;  // no control sector
 
@@ -351,14 +351,14 @@ begin
           LS := -1;
           while TSectorSearchRoutines.P_FindLineFromLineTag2(LL, LS) >= 0 do
             if LS <> LI then
-              TScrollRoutinesLocal.P_AddWallScroller(LDx, LDy, @lines[LS], LControl, LAccel);
+              TScrollRoutinesLocal.P_AddWallScroller(LDx, LDy, @TSetupBaseRoutines.lines[LS], LControl, LAccel);
         end;
 
       255:    // killough 3/2/98: scroll according to sidedef offsets
         begin
-          LS := lines[LI].sidenum[0];
-          TScrollRoutinesLocal.P_AddScroller(sc_side, -sides[LS].textureoffset,
-                        sides[LS].rowoffset, -1, LS, LAccel);
+          LS := TSetupBaseRoutines.lines[LI].sidenum[0];
+          TScrollRoutinesLocal.P_AddScroller(sc_side, -TSetupBaseRoutines.sides[LS].textureoffset,
+                        TSetupBaseRoutines.sides[LS].rowoffset, -1, LS, LAccel);
         end;
 
      1024, // special 255 with tag control
@@ -369,20 +369,20 @@ begin
             I_Warning('P_SpawnScrollers(): Line %d with special %d is missing a tag!'#13#10, [LI, LSpecial])
           else
           begin
-            LS := lines[LI].sidenum[0];
+            LS := TSetupBaseRoutines.lines[LI].sidenum[0];
             if LSpecial > 1024 then
-              LControl := sides[LS].sector.iSectorID;
+              LControl := TSetupBaseRoutines.sides[LS].sector.iSectorID;
 
             if LSpecial = 1026 then
               LAccel := 1;
 
-            LDx := -sides[LS].textureoffset div 8;
-            LDy := sides[LS].rowoffset div 8;
+            LDx := -TSetupBaseRoutines.sides[LS].textureoffset div 8;
+            LDy := TSetupBaseRoutines.sides[LS].rowoffset div 8;
 
             LS := -1;
             while TSectorSearchRoutines.P_FindLineFromLineTag2(LL, LS) >= 0 do
               if LS <> LI then
-                TScrollRoutinesLocal.P_AddScroller(sc_side, LDx, LDy, LControl, lines[LS].sidenum[0], LAccel);
+                TScrollRoutinesLocal.P_AddScroller(sc_side, LDx, LDy, LControl, TSetupBaseRoutines.lines[LS].sidenum[0], LAccel);
           end;
         end;
     end;

@@ -89,8 +89,8 @@ var
   LPlane: TUdmfPlane;
   LEffects: TUdmfSectorEffects;
 begin
-  LSector := @sectors[ASectorIndex];
-  LExtra := @udmfsectors[ASectorIndex];
+  LSector := @TSetupBaseRoutines.sectors[ASectorIndex];
+  LExtra := @TUdmfState.udmfsectors[ASectorIndex];
 
 {$IFDEF DOOM_OR_STRIFE}
   LSector.floor_xoffs := LExtra.xpanningfloor;
@@ -151,26 +151,26 @@ var
   LSlopes: TUdmfSurfaceSlopes;
   LIndex: Integer;
 begin
-  LSector := @sectors[ASectorIndex];
+  LSector := @TSetupBaseRoutines.sectors[ASectorIndex];
   if LSector.linecount <> 3 then
     Exit;
 
   for LIndex := 0 to 2 do
   begin
-    LEndpoints[LIndex * 2] := TDelphiRoutines.pDiff(LSector.lines[LIndex].v1, vertexes, SizeOf(vertex_t));
-    LEndpoints[LIndex * 2 + 1] := TDelphiRoutines.pDiff(LSector.lines[LIndex].v2, vertexes, SizeOf(vertex_t));
+    LEndpoints[LIndex * 2] := TDelphiRoutines.pDiff(LSector.lines[LIndex].v1, TSetupBaseRoutines.vertexes, SizeOf(vertex_t));
+    LEndpoints[LIndex * 2 + 1] := TDelphiRoutines.pDiff(LSector.lines[LIndex].v2, TSetupBaseRoutines.vertexes, SizeOf(vertex_t));
   end;
   // not closed, or with vertexes added by the node builder: no extra values
-  if not TUdmfTriangleFinder.TryFind(LEndpoints, numudmfvertexes, LVertexes) then
+  if not TUdmfTriangleFinder.TryFind(LEndpoints, TUdmfState.numudmfvertexes, LVertexes) then
     Exit;
 
   for LIndex := 0 to 2 do
   begin
-    LTriangle[LIndex].X := vertexes[LVertexes[LIndex]].x;
-    LTriangle[LIndex].Y := vertexes[LVertexes[LIndex]].y;
-    LTriangle[LIndex].ZFloor := udmfvertexes[LVertexes[LIndex]].zfloor;
-    LTriangle[LIndex].ZCeiling := udmfvertexes[LVertexes[LIndex]].zceiling;
-    LTriangle[LIndex].Flags := udmfvertexes[LVertexes[LIndex]].extraflags;
+    LTriangle[LIndex].X := TSetupBaseRoutines.vertexes[LVertexes[LIndex]].x;
+    LTriangle[LIndex].Y := TSetupBaseRoutines.vertexes[LVertexes[LIndex]].y;
+    LTriangle[LIndex].ZFloor := TUdmfState.udmfvertexes[LVertexes[LIndex]].zfloor;
+    LTriangle[LIndex].ZCeiling := TUdmfState.udmfvertexes[LVertexes[LIndex]].zceiling;
+    LTriangle[LIndex].Flags := TUdmfState.udmfvertexes[LVertexes[LIndex]].extraflags;
   end;
 
   LSlopes := FTriangleSlopes.Solve(LTriangle, LSector.floorheight, LSector.ceilingheight);
@@ -184,11 +184,11 @@ function TEngineUdmfSectorApplier.Apply: Boolean;
 var
   LIndex: Integer;
 begin
-  Result := hasudmfdata and (numudmfsectors = numsectors);
+  Result := TUdmfState.hasudmfdata and (TUdmfState.numudmfsectors = TSetupBaseRoutines.numsectors);
   if not Result then
     Exit;
 
-  for LIndex := 0 to numudmfsectors - 1 do
+  for LIndex := 0 to TUdmfState.numudmfsectors - 1 do
   begin
     ApplySector(LIndex);
     ApplyTriangleSlopes(LIndex);

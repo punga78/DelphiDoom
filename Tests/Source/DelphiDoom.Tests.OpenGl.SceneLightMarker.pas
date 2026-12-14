@@ -158,9 +158,9 @@ var
   xdist, ydist, zdist: single;
   psl: Pdlsortitem_t;
 begin
-  xdist := camera.position[0] - sprite.x;
-  ydist := camera.position[1] - sprite.y;
-  zdist := camera.position[2] - sprite.z;
+  xdist := TGlDefsState.camera.position[0] - sprite.x;
+  ydist := TGlDefsState.camera.position[1] - sprite.y;
+  zdist := TGlDefsState.camera.position[2] - sprite.z;
 
   if TRendererDynLights.numdlitems >= TRendererDynLights.realdlitems then
   begin
@@ -193,9 +193,9 @@ begin
   if sprite.dlights = nil then
     exit;
 
-  xdist := camera.position[0] - sprite.x;
-  ydist := camera.position[1] - sprite.y;
-  zdist := camera.position[2] - sprite.z;
+  xdist := TGlDefsState.camera.position[0] - sprite.x;
+  ydist := TGlDefsState.camera.position[1] - sprite.y;
+  zdist := TGlDefsState.camera.position[2] - sprite.z;
 
   for i := 0 to sprite.dlights.Count - 1 do
     if sprite.dlights[i].num1 = sprite.mo._type then
@@ -234,9 +234,9 @@ begin
   FCacheIntf := FCache;
   GOldCache := FCacheIntf;
   FMarker := TEngineGlSceneLightMarker.Create(FCacheIntf);
-  camera.position[0] := 1.25;
-  camera.position[1] := -3.5;
-  camera.position[2] := 7.0;
+  TGlDefsState.camera.position[0] := 1.25;
+  TGlDefsState.camera.position[1] := -3.5;
+  TGlDefsState.camera.position[2] := 7.0;
   TTickState.LevelTime := 123;
   FInfos[0].Radius := 20 * FRACUNIT;
   FInfos[1].Radius := 31 * FRACUNIT;
@@ -347,9 +347,9 @@ begin
     LLight := FCache.GetLight(6, 123);
     Assert.AreEqual(1, TRendererDynLights.numdlitems);
     Assert.IsTrue(TRendererDynLights.dlbuffer[0].l = LLight, 'la luce e quella della cache');
-    LDx := (camera.position[0] - LSprite.x) - LLight.X;
-    LDy := (camera.position[1] - LSprite.y) - LLight.Y;
-    LDz := (camera.position[2] - LSprite.z) - LLight.Z;
+    LDx := (TGlDefsState.camera.position[0] - LSprite.x) - LLight.X;
+    LDy := (TGlDefsState.camera.position[1] - LSprite.y) - LLight.Y;
+    LDz := (TGlDefsState.camera.position[2] - LSprite.z) - LLight.Z;
     LExpected := LDx * LDx + LDy * LDy + LDz * LDz;
     Assert.AreEqual(FloatBits(LExpected), FloatBits(TRendererDynLights.dlbuffer[0].squaredist));
     Assert.AreEqual(FloatBits(LSprite.x + LLight.X), FloatBits(TRendererDynLights.dlbuffer[0].x));
@@ -436,9 +436,9 @@ begin
       LKind := Random(3);
       if LKind > 0 then
         LSprite.dlights := LLists[LKind];
-      camera.position[0] := (Random(4000) - 2000) / 8.0;
-      camera.position[1] := (Random(4000) - 2000) / 8.0;
-      camera.position[2] := (Random(4000) - 2000) / 8.0;
+      TGlDefsState.camera.position[0] := (Random(4000) - 2000) / 8.0;
+      TGlDefsState.camera.position[1] := (Random(4000) - 2000) / 8.0;
+      TGlDefsState.camera.position[2] := (Random(4000) - 2000) / 8.0;
       TTickState.LevelTime := Random(100000);
 
       ResetBuffer;

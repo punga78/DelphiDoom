@@ -281,8 +281,13 @@ begin
   Result := TScriptMainRoutines.ScriptOnExportCheck(ASender, AProc, AProcDecl);
 end;
 
-var
-  ps_manager_ref: TScriptManager = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPsMainData = class sealed
+  public
+    class var
+      ps_manager_ref: TScriptManager;
+  end;
 
 //==============================================================================
 //
@@ -291,9 +296,9 @@ var
 //==============================================================================
 class function TScriptMainRoutines.PS_Manager: TScriptManager;
 begin
-  if not Assigned(ps_manager_ref) then
+  if not Assigned(TPsMainData.ps_manager_ref) then
     I_Error('PS_Init() was not called: the manager of the scripts is missing');
-  Result := ps_manager_ref;
+  Result := TPsMainData.ps_manager_ref;
 end;
 
 //==============================================================================
@@ -329,7 +334,7 @@ begin
     Exit;
   end;
 
-  if not Assigned(ps_manager_ref) then
+  if not Assigned(TPsMainData.ps_manager_ref) then
   begin
     printf('Compiler not initialized.'#13#10);
     Exit;
@@ -376,7 +381,7 @@ begin
   TScriptImportRoutines.PS_InitProcLists;
   TScriptGlobalImports.PS_InitGlobals;
   PS_InitGameImport;
-  ps_manager_ref := TScriptManager.Create(PS_HostServices, PS_ActorContext, PS_StateLog, ScriptOnExportCheck,
+  TPsMainData.ps_manager_ref := TScriptManager.Create(PS_HostServices, PS_ActorContext, PS_StateLog, ScriptOnExportCheck,
     function: Boolean
     begin
       Result := TMainRoutines.devparm;
@@ -396,7 +401,7 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_ShutDown;
 begin
-  FreeAndNil(ps_manager_ref);
+  FreeAndNil(TPsMainData.ps_manager_ref);
   TScriptGameImports.PS_ShutDownGameImport;
   TScriptOverlayImports.PS_ShutDownOverlay;
   TScriptGlobalImports.PS_ShutDownGlobals;
@@ -498,7 +503,7 @@ class procedure TScriptMainRoutines.PS_NewWorld;
 begin
   worldvars.Clear;
   mapvars.Clear;
-  overlay.Clear;
+  TScriptOverlayImports.overlay.Clear;
   PS_Manager.Events.Clear;
 end;
 
@@ -510,7 +515,7 @@ end;
 class procedure TScriptMainRoutines.PS_NewMap;
 begin
   mapvars.Clear;
-  overlay.Clear;
+  TScriptOverlayImports.overlay.Clear;
   PS_Manager.Events.Clear;
 end;
 

@@ -16,11 +16,11 @@ uses
   m_fixed,
   p_mobj_h;
 
-var
-  sector_list: pointer;
-
 type
   TSecnodeRoutines = class sealed
+  public
+    class var
+      sector_list: pointer;
   public
     /// <summary>Does nothing: the tests do not keep the sector lists of the things</summary>
     class procedure P_CreateSecNodeList(AThing: Pmobj_t; AX, AY: fixed_t); static;

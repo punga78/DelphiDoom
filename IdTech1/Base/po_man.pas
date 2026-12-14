@@ -45,10 +45,6 @@ type
     PODOOR_SWING
   );
 
-var
-  PolyBlockMap: Ppolyblock_tPArray;
-  po_NumPolyobjs: integer;
-
 const
 {$IFDEF HEXEN}
   PO_ANCHOR_TYPE = 3000;
@@ -88,15 +84,17 @@ type
   end;
   Ppolydoor_t = ^polydoor_t;
 
-var
-  polyobjs: Ppolyobj_tArray; // list of all poly-objects on the level
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TPolyobjRoutines = class sealed
+  public
+    class var
+      PolyBlockMap: Ppolyblock_tPArray;
+      po_NumPolyobjs: integer;
+      polyobjs: Ppolyobj_tArray; // list of all poly-objects on the level
   public
     //==============================================================================
     //
@@ -234,10 +232,15 @@ const
   PO_MAXPOLYSEGS = 64;
 
 // PRIVATE DATA DEFINITIONS ------------------------------------------------
-var
-  PolySegCount: integer;
-  PolyStartX: fixed_t;
-  PolyStartY: fixed_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPoManData = class sealed
+  public
+    class var
+      PolySegCount: integer;
+      PolyStartX: fixed_t;
+      PolyStartY: fixed_t;
+  end;
 
 // CODE --------------------------------------------------------------------
 
@@ -274,11 +277,11 @@ class function TPolyobjLocalRoutines.GetPolyobj(polyNum: integer): Ppolyobj_t;
 var
   i: integer;
 begin
-  for i := 0 to po_NumPolyobjs - 1 do
+  for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
   begin
-    if polyobjs[i].tag = polyNum then
+    if TPolyobjRoutines.polyobjs[i].tag = polyNum then
     begin
-      result := @polyobjs[i];
+      result := @TPolyobjRoutines.polyobjs[i];
       exit;
     end;
   end;
@@ -294,11 +297,11 @@ class function TPolyobjLocalRoutines.GetPolyobjMirror(poly: integer; mir: PInteg
 var
   i: integer;
 begin
-  for i := 0 to po_NumPolyobjs - 1 do
+  for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
   begin
-    if polyobjs[i].tag = poly then
+    if TPolyobjRoutines.polyobjs[i].tag = poly then
     begin
-      result := polyobjs[i].segs^.linedef.arg2; // JVAL SOS
+      result := TPolyobjRoutines.polyobjs[i].segs^.linedef.arg2; // JVAL SOS
       mir^ := result;
       exit;
     end;
@@ -934,13 +937,13 @@ begin
   j := po.bbox[BOX_BOTTOM];
   while j <= po.bbox[BOX_TOP] do
   begin
-    index := j * bmapwidth;
+    index := j * TSetupBaseRoutines.bmapwidth;
     i := po.bbox[BOX_LEFT];
     while i <= po.bbox[BOX_RIGHT] do
     begin
-      if (i >= 0) and (i < bmapwidth) and (j >= 0) and (j < bmapheight) then
+      if (i >= 0) and (i < TSetupBaseRoutines.bmapwidth) and (j >= 0) and (j < TSetupBaseRoutines.bmapheight) then
       begin
-        link := PolyBlockMap[index + i];
+        link := TPolyobjRoutines.PolyBlockMap[index + i];
         while (link <> nil) and (link.polyobj <> po) do
           link := link.next;
         if link = nil then
@@ -992,30 +995,30 @@ begin
     end;
     inc(tempSeg);
   end;
-  if internalblockmapformat then
+  if TSetupBaseRoutines.internalblockmapformat then
   begin
-    po.bbox[BOX_RIGHT] := TEngineMapBlockRoutines.MapBlockIntX(int64(rightX) - int64(bmaporgx));
-    po.bbox[BOX_LEFT] := TEngineMapBlockRoutines.MapBlockIntX(int64(leftX) - int64(bmaporgx));
-    po.bbox[BOX_TOP] := TEngineMapBlockRoutines.MapBlockIntY(int64(topY) - int64(bmaporgy));
-    po.bbox[BOX_BOTTOM] := TEngineMapBlockRoutines.MapBlockIntY(int64(bottomY) - int64(bmaporgy));
+    po.bbox[BOX_RIGHT] := TEngineMapBlockRoutines.MapBlockIntX(int64(rightX) - int64(TSetupBaseRoutines.bmaporgx));
+    po.bbox[BOX_LEFT] := TEngineMapBlockRoutines.MapBlockIntX(int64(leftX) - int64(TSetupBaseRoutines.bmaporgx));
+    po.bbox[BOX_TOP] := TEngineMapBlockRoutines.MapBlockIntY(int64(topY) - int64(TSetupBaseRoutines.bmaporgy));
+    po.bbox[BOX_BOTTOM] := TEngineMapBlockRoutines.MapBlockIntY(int64(bottomY) - int64(TSetupBaseRoutines.bmaporgy));
   end
   else
   begin
-    po.bbox[BOX_RIGHT] := TEngineMapBlockRoutines.MapBlockInt(rightX - bmaporgx);
-    po.bbox[BOX_LEFT] := TEngineMapBlockRoutines.MapBlockInt(leftX - bmaporgx);
-    po.bbox[BOX_TOP] := TEngineMapBlockRoutines.MapBlockInt(topY - bmaporgy);
-    po.bbox[BOX_BOTTOM] := TEngineMapBlockRoutines.MapBlockInt(bottomY - bmaporgy);
+    po.bbox[BOX_RIGHT] := TEngineMapBlockRoutines.MapBlockInt(rightX - TSetupBaseRoutines.bmaporgx);
+    po.bbox[BOX_LEFT] := TEngineMapBlockRoutines.MapBlockInt(leftX - TSetupBaseRoutines.bmaporgx);
+    po.bbox[BOX_TOP] := TEngineMapBlockRoutines.MapBlockInt(topY - TSetupBaseRoutines.bmaporgy);
+    po.bbox[BOX_BOTTOM] := TEngineMapBlockRoutines.MapBlockInt(bottomY - TSetupBaseRoutines.bmaporgy);
   end;
   // add the polyobj to each blockmap section
-  j := po.bbox[BOX_BOTTOM] * bmapwidth;
-  while j <= po.bbox[BOX_TOP] * bmapwidth do
+  j := po.bbox[BOX_BOTTOM] * TSetupBaseRoutines.bmapwidth;
+  while j <= po.bbox[BOX_TOP] * TSetupBaseRoutines.bmapwidth do
   begin
     i := po.bbox[BOX_LEFT];
     while i <= po.bbox[BOX_RIGHT] do
     begin
-      if (i >= 0) and (i < bmapwidth) and (j >= 0) and (j < bmapheight * bmapwidth) then
+      if (i >= 0) and (i < TSetupBaseRoutines.bmapwidth) and (j >= 0) and (j < TSetupBaseRoutines.bmapheight * TSetupBaseRoutines.bmapwidth) then
       begin
-        link := @PolyBlockMap[j + i];
+        link := @TPolyobjRoutines.PolyBlockMap[j + i];
         if link^ = nil then
         begin // Create a new link at the current block cell
           link^ := Z_Malloc(SizeOf(polyblock_t), PU_LEVEL, nil);
@@ -1045,7 +1048,7 @@ begin
       inc(i);
       // else, don't link the polyobj, since it's off the map
     end;
-    j := j + bmapwidth;
+    j := j + TSetupBaseRoutines.bmapwidth;
   end;
 end;
 
@@ -1068,47 +1071,47 @@ begin
 
   ld := seg.linedef;
 
-  if internalblockmapformat then
+  if TSetupBaseRoutines.internalblockmapformat then
   begin
-    top := TEngineMapBlockRoutines.MapBlockIntY(int64(ld.bbox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
-    bottom := TEngineMapBlockRoutines.MapBlockIntY(int64(ld.bbox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-    left := TEngineMapBlockRoutines.MapBlockIntX(int64(ld.bbox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-    right := TEngineMapBlockRoutines.MapBlockIntX(int64(ld.bbox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+    top := TEngineMapBlockRoutines.MapBlockIntY(int64(ld.bbox[BOX_TOP]) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS);
+    bottom := TEngineMapBlockRoutines.MapBlockIntY(int64(ld.bbox[BOX_BOTTOM]) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS);
+    left := TEngineMapBlockRoutines.MapBlockIntX(int64(ld.bbox[BOX_LEFT]) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS);
+    right := TEngineMapBlockRoutines.MapBlockIntX(int64(ld.bbox[BOX_RIGHT]) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS);
   end
   else
   begin
-    top := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_TOP] - bmaporgy + MAXRADIUS);
-    bottom := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-    left := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-    right := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+    top := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_TOP] - TSetupBaseRoutines.bmaporgy + MAXRADIUS);
+    bottom := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_BOTTOM] - TSetupBaseRoutines.bmaporgy - MAXRADIUS);
+    left := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_LEFT] - TSetupBaseRoutines.bmaporgx - MAXRADIUS);
+    right := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_RIGHT] - TSetupBaseRoutines.bmaporgx + MAXRADIUS);
   end;
 
   blocked := false;
 
   if bottom < 0 then
     bottom := 0;
-  if bottom >= bmapheight then
-    bottom := bmapheight - 1;
+  if bottom >= TSetupBaseRoutines.bmapheight then
+    bottom := TSetupBaseRoutines.bmapheight - 1;
   if top < 0 then
     top := 0;
-  if top >= bmapheight then
-    top := bmapheight- 1;
+  if top >= TSetupBaseRoutines.bmapheight then
+    top := TSetupBaseRoutines.bmapheight- 1;
   if left < 0 then
     left := 0;
-  if left >= bmapwidth then
-    left := bmapwidth - 1;
+  if left >= TSetupBaseRoutines.bmapwidth then
+    left := TSetupBaseRoutines.bmapwidth - 1;
   if right < 0 then
     right := 0;
-  if right >= bmapwidth then
-    right := bmapwidth - 1;
+  if right >= TSetupBaseRoutines.bmapwidth then
+    right := TSetupBaseRoutines.bmapwidth - 1;
 
-  j := bottom * bmapwidth;
-  while j <= top * bmapwidth do
+  j := bottom * TSetupBaseRoutines.bmapwidth;
+  while j <= top * TSetupBaseRoutines.bmapwidth do
   begin
     i := left;
     while i <= right do
     begin
-      link := @blocklinks[j + i];
+      link := @TSetupBaseRoutines.blocklinks[j + i];
       for k := 0 to link.size - 1 do
       begin
         mobj := link.links[k];
@@ -1137,7 +1140,7 @@ begin
       end;
       inc(i);
     end;
-    j := j + bmapwidth;
+    j := j + TSetupBaseRoutines.bmapwidth;
   end;
   result := blocked;
 end;
@@ -1608,22 +1611,22 @@ var
   topY, bottomY: integer;
   v1: Pvertex_t;
 begin
-  PolyBlockMap := Z_Malloc(bmapwidth * bmapheight * SizeOf(Ppolyblock_t), PU_LEVEL, nil);
-  TDelphiRoutines.memset(PolyBlockMap, 0, bmapwidth * bmapheight * SizeOf(Ppolyblock_t));
+  TPolyobjRoutines.PolyBlockMap := Z_Malloc(TSetupBaseRoutines.bmapwidth * TSetupBaseRoutines.bmapheight * SizeOf(Ppolyblock_t), PU_LEVEL, nil);
+  TDelphiRoutines.memset(TPolyobjRoutines.PolyBlockMap, 0, TSetupBaseRoutines.bmapwidth * TSetupBaseRoutines.bmapheight * SizeOf(Ppolyblock_t));
 
-  for i := 0 to po_NumPolyobjs - 1 do
+  for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
   begin
-    LinkPolyobj(@polyobjs[i]);
+    LinkPolyobj(@TPolyobjRoutines.polyobjs[i]);
 
     // calculate a rough area
     // right now, working like shit...gotta fix this...
-    segList := polyobjs[i].segs;
+    segList := TPolyobjRoutines.polyobjs[i].segs;
     leftX := segList^.v1.x;
     rightX := leftX;
     topY := segList^.v1.y;
     bottomY := topY;
     j := 0;
-    while j < polyobjs[i].numsegs do
+    while j < TPolyobjRoutines.polyobjs[i].numsegs do
     begin
       if not segList^.miniseg then
       begin
@@ -1655,23 +1658,23 @@ class procedure TPolyobjLocalRoutines.IterFindPolySegs(x, y: integer; segList: P
 var
   i: integer;
 begin
-  if (x = PolyStartX) and (y = PolyStartY) then
+  if (x = TPoManData.PolyStartX) and (y = TPoManData.PolyStartY) then
     exit;
 
-  for i := 0 to numsegs - 1 do
+  for i := 0 to TSetupBaseRoutines.numsegs - 1 do
   begin
-    if segs[i].miniseg then
+    if TSetupBaseRoutines.segs[i].miniseg then
       continue;
-    if (segs[i].v1.x = x) and (segs[i].v1.y = y) then
+    if (TSetupBaseRoutines.segs[i].v1.x = x) and (TSetupBaseRoutines.segs[i].v1.y = y) then
     begin
       if segList = nil then
-        inc(PolySegCount)
+        inc(TPoManData.PolySegCount)
       else
       begin
-        segList^ := @segs[i];
+        segList^ := @TSetupBaseRoutines.segs[i];
         inc(segList);
       end;
-      IterFindPolySegs(segs[i].v2.x, segs[i].v2.y, segList);
+      IterFindPolySegs(TSetupBaseRoutines.segs[i].v2.x, TSetupBaseRoutines.segs[i].v2.y, segList);
       exit;
     end;
   end;
@@ -1690,66 +1693,66 @@ var
   polySegList: array[0..PO_MAXPOLYSEGS - 1] of Pseg_t;
   polsegs: PPseg_t;
 begin
-  for i := 0 to numsegs - 1 do
+  for i := 0 to TSetupBaseRoutines.numsegs - 1 do
   begin
-    if not segs[i].miniseg then
-      if (segs[i].linedef.special = UDMF_SPECIAL_START + PO_LINE_START) and
-         (segs[i].linedef.arg1 = tag) then
+    if not TSetupBaseRoutines.segs[i].miniseg then
+      if (TSetupBaseRoutines.segs[i].linedef.special = UDMF_SPECIAL_START + PO_LINE_START) and
+         (TSetupBaseRoutines.segs[i].linedef.arg1 = tag) then
       begin
-        if polyobjs[index].segs <> nil then
+        if TPolyobjRoutines.polyobjs[index].segs <> nil then
           I_Error('SpawnPolyobj(): Polyobj %d already spawned.', [tag]);
-        segs[i].linedef.special := 0;
-        segs[i].linedef.arg1 := 0;
-        PolySegCount := 1;
-        PolyStartX := segs[i].v1.x;
-        PolyStartY := segs[i].v1.y;
-        IterFindPolySegs(segs[i].v2.x, segs[i].v2.y, nil);
+        TSetupBaseRoutines.segs[i].linedef.special := 0;
+        TSetupBaseRoutines.segs[i].linedef.arg1 := 0;
+        TPoManData.PolySegCount := 1;
+        TPoManData.PolyStartX := TSetupBaseRoutines.segs[i].v1.x;
+        TPoManData.PolyStartY := TSetupBaseRoutines.segs[i].v1.y;
+        IterFindPolySegs(TSetupBaseRoutines.segs[i].v2.x, TSetupBaseRoutines.segs[i].v2.y, nil);
 
-        polyobjs[index].numsegs := PolySegCount;
-        polyobjs[index].segs := Z_Malloc(PolySegCount * SizeOf(Pseg_t), PU_LEVEL, nil);
-        polyobjs[index].segs^ := @segs[i]; // insert the first seg
-        polsegs := polyobjs[index].segs;
+        TPolyobjRoutines.polyobjs[index].numsegs := TPoManData.PolySegCount;
+        TPolyobjRoutines.polyobjs[index].segs := Z_Malloc(TPoManData.PolySegCount * SizeOf(Pseg_t), PU_LEVEL, nil);
+        TPolyobjRoutines.polyobjs[index].segs^ := @TSetupBaseRoutines.segs[i]; // insert the first seg
+        polsegs := TPolyobjRoutines.polyobjs[index].segs;
         inc(polsegs);
-        IterFindPolySegs(segs[i].v2.x, segs[i].v2.y, polsegs);
-        polyobjs[index].crush := crush;
-        polyobjs[index].tag := tag;
-        polyobjs[index].seqType := segs[i].linedef.arg3;
-        if (polyobjs[index].seqType
+        IterFindPolySegs(TSetupBaseRoutines.segs[i].v2.x, TSetupBaseRoutines.segs[i].v2.y, polsegs);
+        TPolyobjRoutines.polyobjs[index].crush := crush;
+        TPolyobjRoutines.polyobjs[index].tag := tag;
+        TPolyobjRoutines.polyobjs[index].seqType := TSetupBaseRoutines.segs[i].linedef.arg3;
+        if (TPolyobjRoutines.polyobjs[index].seqType
 {$IFDEF HEXEN}< 0
 {$ELSE}<= 0
 {$ENDIF}) or
-           (polyobjs[index].seqType >=
+           (TPolyobjRoutines.polyobjs[index].seqType >=
 {$IFDEF HEXEN}Ord(SEQTYPE_NUMSEQ)
 {$ELSE}numsfx
 {$ENDIF}) then
 {$IFNDEF HEXEN}
-          if segs[i].linedef.frontsector.seqType > 0 then
-            polyobjs[index].seqType := segs[i].linedef.frontsector.seqType
+          if TSetupBaseRoutines.segs[i].linedef.frontsector.seqType > 0 then
+            TPolyobjRoutines.polyobjs[index].seqType := TSetupBaseRoutines.segs[i].linedef.frontsector.seqType
           else
 {$ENDIF}
-          polyobjs[index].seqType := 0;
+          TPolyobjRoutines.polyobjs[index].seqType := 0;
         break;
       end;
   end;
-  if polyobjs[index].segs = nil then
+  if TPolyobjRoutines.polyobjs[index].segs = nil then
   begin // didn't find a polyobj through PO_LINE_START
     psIndex := 0;
-    polyobjs[index].numsegs := 0;
+    TPolyobjRoutines.polyobjs[index].numsegs := 0;
     for j := 1 to PO_MAXPOLYSEGS - 1 do
     begin
       psIndexOld := psIndex;
-      for i := 0 to numsegs - 1 do
+      for i := 0 to TSetupBaseRoutines.numsegs - 1 do
       begin
-        if (segs[i].linedef.special = UDMF_SPECIAL_START + PO_LINE_EXPLICIT) and
-           (segs[i].linedef.arg1 = tag) then
+        if (TSetupBaseRoutines.segs[i].linedef.special = UDMF_SPECIAL_START + PO_LINE_EXPLICIT) and
+           (TSetupBaseRoutines.segs[i].linedef.arg1 = tag) then
         begin
-          if segs[i].linedef.arg2 = 0 then
+          if TSetupBaseRoutines.segs[i].linedef.arg2 = 0 then
             I_Error('SpawnPolyobj(): Explicit line missing order number (probably %d) in poly %d.',
               [j + 1, tag]);
-          if segs[i].linedef.arg2 = j then
+          if TSetupBaseRoutines.segs[i].linedef.arg2 = j then
           begin
-            polySegList[psIndex] := @segs[i];
-            inc(polyobjs[index].numsegs);
+            polySegList[psIndex] := @TSetupBaseRoutines.segs[i];
+            inc(TPolyobjRoutines.polyobjs[index].numsegs);
             inc(psIndex);
             if psIndex > PO_MAXPOLYSEGS then
               I_Error('SpawnPolyobj(): psIndex > PO_MAXPOLYSEGS');
@@ -1759,47 +1762,47 @@ begin
       // Clear out any specials for these segs...we cannot clear them out
       //   in the above loop, since we aren't guaranteed one seg per
       //    linedef.
-      for i := 0 to numsegs - 1 do
+      for i := 0 to TSetupBaseRoutines.numsegs - 1 do
       begin
-        if (segs[i].linedef.special = UDMF_SPECIAL_START + PO_LINE_EXPLICIT) and
-           (segs[i].linedef.arg1 = tag) and
-           (segs[i].linedef.arg2 = j) then
+        if (TSetupBaseRoutines.segs[i].linedef.special = UDMF_SPECIAL_START + PO_LINE_EXPLICIT) and
+           (TSetupBaseRoutines.segs[i].linedef.arg1 = tag) and
+           (TSetupBaseRoutines.segs[i].linedef.arg2 = j) then
         begin
-          segs[i].linedef.special := 0;
-          segs[i].linedef.arg1 := 0;
+          TSetupBaseRoutines.segs[i].linedef.special := 0;
+          TSetupBaseRoutines.segs[i].linedef.arg1 := 0;
         end;
       end;
       if psIndex = psIndexOld then
       begin // Check if an explicit line order has been skipped
         // A line has been skipped if there are any more explicit
         // lines with the current tag value
-        for i := 0 to numsegs - 1 do
+        for i := 0 to TSetupBaseRoutines.numsegs - 1 do
         begin
-          if (segs[i].linedef.special = UDMF_SPECIAL_START + PO_LINE_EXPLICIT) and
-             (segs[i].linedef.arg1 = tag) then
+          if (TSetupBaseRoutines.segs[i].linedef.special = UDMF_SPECIAL_START + PO_LINE_EXPLICIT) and
+             (TSetupBaseRoutines.segs[i].linedef.arg1 = tag) then
             I_Error('SpawnPolyobj(): Missing explicit line %d for poly %d',
               [j, tag]);
         end;
       end;
     end;
-    if polyobjs[index].numsegs <> 0 then
+    if TPolyobjRoutines.polyobjs[index].numsegs <> 0 then
     begin
-      PolySegCount := polyobjs[index].numsegs; // PolySegCount used globally
-      polyobjs[index].crush := crush;
-      polyobjs[index].tag := tag;
-      polyobjs[index].segs := Z_Malloc(polyobjs[index].numsegs * SizeOf(Pseg_t), PU_LEVEL, nil);
-      for i := 0 to polyobjs[index].numsegs - 1 do
-        Pseg_tPArray(polyobjs[index].segs)[i] := polySegList[i];
-      polyobjs[index].seqType := polyobjs[index].segs^.linedef.arg4;
+      TPoManData.PolySegCount := TPolyobjRoutines.polyobjs[index].numsegs; // PolySegCount used globally
+      TPolyobjRoutines.polyobjs[index].crush := crush;
+      TPolyobjRoutines.polyobjs[index].tag := tag;
+      TPolyobjRoutines.polyobjs[index].segs := Z_Malloc(TPolyobjRoutines.polyobjs[index].numsegs * SizeOf(Pseg_t), PU_LEVEL, nil);
+      for i := 0 to TPolyobjRoutines.polyobjs[index].numsegs - 1 do
+        Pseg_tPArray(TPolyobjRoutines.polyobjs[index].segs)[i] := polySegList[i];
+      TPolyobjRoutines.polyobjs[index].seqType := TPolyobjRoutines.polyobjs[index].segs^.linedef.arg4;
 {$IFNDEF HEXEN}
-      if polyobjs[index].seqType <= 0 then
-        if polyobjs[index].segs^.linedef.frontsector.seqType > 0 then
-          polyobjs[index].seqType := polyobjs[index].segs^.linedef.frontsector.seqType;
+      if TPolyobjRoutines.polyobjs[index].seqType <= 0 then
+        if TPolyobjRoutines.polyobjs[index].segs^.linedef.frontsector.seqType > 0 then
+          TPolyobjRoutines.polyobjs[index].seqType := TPolyobjRoutines.polyobjs[index].segs^.linedef.frontsector.seqType;
 {$ENDIF}
     end;
     // Next, change the polyobjs first line to point to a mirror
     //    if it exists
-    polyobjs[index].segs^.linedef.arg2 := polyobjs[index].segs^.linedef.arg3;
+    TPolyobjRoutines.polyobjs[index].segs^.linedef.arg2 := TPolyobjRoutines.polyobjs[index].segs^.linedef.arg3;
   end;
 end;
 
@@ -1822,11 +1825,11 @@ var
   v1: Pvertex_t;
 begin
   po := nil;
-  for i := 0 to po_NumPolyobjs - 1 do
+  for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
   begin
-    if polyobjs[i].tag = tag then
+    if TPolyobjRoutines.polyobjs[i].tag = tag then
     begin
-      po := @polyobjs[i];
+      po := @TPolyobjRoutines.polyobjs[i];
       break;
     end;
   end;
@@ -1908,8 +1911,8 @@ var
   numthings: integer;
   polyIndex: integer;
 begin
-  polyobjs := Z_Malloc(po_NumPolyobjs * SizeOf(polyobj_t), PU_LEVEL, nil);
-  TDelphiRoutines.memset(polyobjs, 0, po_NumPolyobjs * SizeOf(polyobj_t));
+  TPolyobjRoutines.polyobjs := Z_Malloc(TPolyobjRoutines.po_NumPolyobjs * SizeOf(polyobj_t), PU_LEVEL, nil);
+  TDelphiRoutines.memset(TPolyobjRoutines.polyobjs, 0, TPolyobjRoutines.po_NumPolyobjs * SizeOf(polyobj_t));
 
   data := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
   numthings := TWadRoutines.W_LumpLength(lump) div SizeOf(mapthing_t);
@@ -1921,8 +1924,8 @@ begin
     // 3001 := no crush, 3002 := crushing
     if (mt._type = PO_SPAWN_TYPE) or (mt._type = PO_SPAWNCRUSH_TYPE) then
     begin // Polyobj StartSpot Pt.
-      polyobjs[polyIndex].startSpot.x := mt.x * FRACUNIT;
-      polyobjs[polyIndex].startSpot.y := mt.y * FRACUNIT;
+      TPolyobjRoutines.polyobjs[polyIndex].startSpot.x := mt.x * FRACUNIT;
+      TPolyobjRoutines.polyobjs[polyIndex].startSpot.y := mt.y * FRACUNIT;
       TPolyobjLocalRoutines.SpawnPolyobj(polyIndex, mt.angle, (mt._type = PO_SPAWNCRUSH_TYPE));
       inc(polyIndex);
     end;
@@ -1937,10 +1940,10 @@ begin
   end;
   Z_Free(data);
   // check for a startspot without an anchor point
-  for i := 0 to po_NumPolyobjs - 1 do
+  for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
   begin
-    if polyobjs[i].originalPts = nil then
-      I_Error('PO_Init(): StartSpot located without an Anchor point: %d', [polyobjs[i].tag]);
+    if TPolyobjRoutines.polyobjs[i].originalPts = nil then
+      I_Error('PO_Init(): StartSpot located without an Anchor point: %d', [TPolyobjRoutines.polyobjs[i].tag]);
   end;
   TPolyobjLocalRoutines.InitBlockMap;
 end;

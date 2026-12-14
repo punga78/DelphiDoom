@@ -185,16 +185,16 @@ type
     class procedure CrushBlood(thing: Pmobj_t); static;
   end;
 
-var
-  PuffSpawned: Pmobj_t;
-  BlockingMobj: Pmobj_t;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMapRoutines = class sealed
+  public
+    class var
+      PuffSpawned: Pmobj_t;
+      BlockingMobj: Pmobj_t;
   public
     //==============================================================================
     // P_CheckForPushSpecial
@@ -261,15 +261,22 @@ uses
   z_zone,
   p_map;
 
-var
-  tsthing: Pmobj_t;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TMapRulesData = class sealed
+  public
+    class var
+      tsthing: Pmobj_t;
+      // Written by PTR_BounceTraverse and never read (as in the old p_map)
+      secondslidefrac: fixed_t;
+      secondslideline: Pline_t;
+      bombdistance: integer;
+      damagesource: boolean;
+      PuzzleItemUser: Pmobj_t;
+      PuzzleItemType: integer;
+      PuzzleActivated: boolean;
+  end;
 
-  // Written by PTR_BounceTraverse and never read (as in the old p_map)
-  secondslidefrac: fixed_t;
-  secondslideline: Pline_t;
-
-  bombdistance: integer;
-  damagesource: boolean;
 { TMapGameRules }
 
 class function TMapGameRules.PointInSector(const x, y: fixed_t): Psector_t;
@@ -314,7 +321,7 @@ end;
 
 class procedure TMapGameRules.ClearBlockingThing;
 begin
-  BlockingMobj := nil;
+  TMapRoutines.BlockingMobj := nil;
 end;
 
 class function TMapGameRules.IsSkullFlying(mo: Pmobj_t): boolean;
@@ -372,7 +379,7 @@ end;
 class procedure TMapGameRules.LineAttackMissed(t1: Pmobj_t; x2, y2: fixed_t; slope: fixed_t;
   distance: fixed_t);
 begin
-  case PuffType of
+  case TMobjRoutines.PuffType of
     MT_PUNCHPUFF:
       TSoundRoutines.S_StartSound(t1, Ord(SFX_FIGHTER_PUNCH_MISS));
     MT_HAMMERPUFF,
@@ -414,7 +421,7 @@ begin
   if usething.player <> nil then
   begin
     pheight := usething.z + (usething.height div 2);
-    if (opentop < pheight) or (openbottom > pheight) then
+    if (TMapUtilRoutines.opentop < pheight) or (TMapUtilRoutines.openbottom > pheight) then
     begin
       case Pplayer_t(usething.player)._class of
         PCLASS_FIGHTER:
@@ -454,19 +461,19 @@ end;
 
 class procedure TMapGameRules.SetBlastExtent(const distance: integer; const dmsource: boolean);
 begin
-  bombdistance := distance;
-  damagesource := dmsource;
+  TMapRulesData.bombdistance := distance;
+  TMapRulesData.damagesource := dmsource;
 end;
 
 class function TMapGameRules.OutOfBlast(thing, bombspot, bombsource: Pmobj_t): boolean;
 begin
-  if not damagesource and (thing = bombsource) then
+  if not TMapRulesData.damagesource and (thing = bombsource) then
   begin // don't damage the source of the explosion
     result := true;
     exit;
   end;
 
-  if abs(thing.z - bombspot.z) > 2 * bombdistance * FRACUNIT then
+  if abs(thing.z - bombspot.z) > 2 * TMapRulesData.bombdistance * FRACUNIT then
   begin // too high/low
     result := true;
     exit;
@@ -478,7 +485,7 @@ end;
 class function TMapGameRules.BlastDamage(thing: Pmobj_t; const bombdamage, dist: integer): integer;
 begin
   // OK to damage, target is in direct path
-  result := (bombdamage * (bombdistance - dist) div bombdistance) + 1;
+  result := (bombdamage * (TMapRulesData.bombdistance - dist) div TMapRulesData.bombdistance) + 1;
   if thing.player <> nil then
     result := TDelphiRoutines._SHR2(result);
 end;
@@ -613,17 +620,17 @@ end;
 
 class function TMapGameRules.StepsOnBlockingThing(thing: Pmobj_t): boolean;
 begin
-  if (BlockingMobj = nil) or
-     (BlockingMobj.player <> nil) or
+  if (TMapRoutines.BlockingMobj = nil) or
+     (TMapRoutines.BlockingMobj.player <> nil) or
      (thing.player = nil) then
   begin
     result := false;
     exit;
   end;
 
-  if (BlockingMobj.z + BlockingMobj.height - thing.z > 24 * FRACUNIT) or
-     (Psubsector_t(BlockingMobj.subsector).sector.ceilingheight - (BlockingMobj.z + BlockingMobj.height) < thing.height) or
-     (TMapCheck.CeilingZ - (BlockingMobj.z + BlockingMobj.height) < thing.height) then
+  if (TMapRoutines.BlockingMobj.z + TMapRoutines.BlockingMobj.height - thing.z > 24 * FRACUNIT) or
+     (Psubsector_t(TMapRoutines.BlockingMobj.subsector).sector.ceilingheight - (TMapRoutines.BlockingMobj.z + TMapRoutines.BlockingMobj.height) < thing.height) or
+     (TMapCheck.CeilingZ - (TMapRoutines.BlockingMobj.z + TMapRoutines.BlockingMobj.height) < thing.height) then
   begin
     result := false;
     exit;
@@ -724,7 +731,7 @@ var
   damage: integer;
   lmo: Pmobj_t;
 begin
-  BlockingMobj := thing;
+  TMapRoutines.BlockingMobj := thing;
 
   if TMapCheck.Thing.flags2 and MF2_PASSMOBJ <> 0 then
   begin // check if a mobj passed over/under another object
@@ -1121,15 +1128,15 @@ begin
        (intr.d.thing.flags2 and MF2_INVULNERABLE = 0) and
        (intr.d.thing.flags_ex and MF_EX_INVULNERABLE = 0) then
     begin
-      if (PuffType = MT_AXEPUFF) or (PuffType = MT_AXEPUFF_GLOW) then
+      if (TMobjRoutines.PuffType = MT_AXEPUFF) or (TMobjRoutines.PuffType = MT_AXEPUFF_GLOW) then
         TMobjRoutines.P_BloodSplatter2(x, y, z, intr.d.thing);
       if TEngineRandomRoutines.P_Random < 192 then
         TMobjRoutines.P_BloodSplatter(x, y, z, intr.d.thing);
     end;
 
-    if PuffType = MT_FLAMEPUFF2 then
+    if TMobjRoutines.PuffType = MT_FLAMEPUFF2 then
     // Cleric FlameStrike does fire damage
-      TInteractionRoutines.P_DamageMobj(th, @LavaInflictor, TMapAim.ShootThing, TMapAim.Damage)
+      TInteractionRoutines.P_DamageMobj(th, @TSpecHeaderState.LavaInflictor, TMapAim.ShootThing, TMapAim.Damage)
     else
       TInteractionRoutines.P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
   end;
@@ -1256,23 +1263,23 @@ begin
     exit;
   end;
 
-  blockdist := thing.radius + tsthing.radius;
-  if (abs(thing.x - tsthing.x) >= blockdist) or
-      (abs(thing.y - tsthing.y) >= blockdist) or
-      (thing.z > tsthing.z + tsthing.height) then
+  blockdist := thing.radius + TMapRulesData.tsthing.radius;
+  if (abs(thing.x - TMapRulesData.tsthing.x) >= blockdist) or
+      (abs(thing.y - TMapRulesData.tsthing.y) >= blockdist) or
+      (thing.z > TMapRulesData.tsthing.z + TMapRulesData.tsthing.height) then
   begin
     result := true;            // didn't hit it
     exit;
   end;
 
-  if thing = tsthing then
+  if thing = TMapRulesData.tsthing then
   begin
     result := true;            // don't clip against self
     exit;
   end;
 
-  TInteractionRoutines.P_DamageMobj(thing, tsthing, tsthing, 10001);
-  tsthing.args[1] := 1;  // Mark thrust thing as bloody
+  TInteractionRoutines.P_DamageMobj(thing, TMapRulesData.tsthing, TMapRulesData.tsthing, 10001);
+  TMapRulesData.tsthing.args[1] := 1;  // Mark thrust thing as bloody
 
   result := true;
 end;
@@ -1288,26 +1295,26 @@ var
   x0, x2, y0, y2: integer;
   r: integer;
 begin
-  tsthing := actor;
+  TMapRulesData.tsthing := actor;
   r := actor.info.radius;
   x0 := actor.x - r;
   x2 := actor.x + r;
   y0 := actor.y - r;
   y2 := actor.y + r;
 
-  if internalblockmapformat then
+  if TSetupBaseRoutines.internalblockmapformat then
   begin
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(x0) - int64(bmaporgx) - MAXRADIUS);
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(x2) - int64(bmaporgx) + MAXRADIUS);
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(y0) - int64(bmaporgy) - MAXRADIUS);
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(y2) - int64(bmaporgy) + MAXRADIUS);
+    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(x0) - int64(TSetupBaseRoutines.bmaporgx) - MAXRADIUS);
+    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(x2) - int64(TSetupBaseRoutines.bmaporgx) + MAXRADIUS);
+    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(y0) - int64(TSetupBaseRoutines.bmaporgy) - MAXRADIUS);
+    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(y2) - int64(TSetupBaseRoutines.bmaporgy) + MAXRADIUS);
   end
   else
   begin
-    xl := TEngineMapBlockRoutines.MapBlockInt(x0 - bmaporgx - MAXRADIUS);
-    xh := TEngineMapBlockRoutines.MapBlockInt(x2 - bmaporgx + MAXRADIUS);
-    yl := TEngineMapBlockRoutines.MapBlockInt(y0 - bmaporgy - MAXRADIUS);
-    yh := TEngineMapBlockRoutines.MapBlockInt(y2 - bmaporgy + MAXRADIUS);
+    xl := TEngineMapBlockRoutines.MapBlockInt(x0 - TSetupBaseRoutines.bmaporgx - MAXRADIUS);
+    xh := TEngineMapBlockRoutines.MapBlockInt(x2 - TSetupBaseRoutines.bmaporgx + MAXRADIUS);
+    yl := TEngineMapBlockRoutines.MapBlockInt(y0 - TSetupBaseRoutines.bmaporgy - MAXRADIUS);
+    yh := TEngineMapBlockRoutines.MapBlockInt(y2 - TSetupBaseRoutines.bmaporgy + MAXRADIUS);
   end;
 
   // stomp on any things contacted
@@ -1321,11 +1328,6 @@ end;
 //
 const
   USE_PUZZLE_ITEM_SPECIAL = 129;
-
-var
-  PuzzleItemUser: Pmobj_t;
-  PuzzleItemType: integer;
-  PuzzleActivated: boolean;
 
 //==============================================================================
 //
@@ -1342,12 +1344,12 @@ begin
     if intr.d.line.special <> USE_PUZZLE_ITEM_SPECIAL then
     begin
       TMapUtilRoutines.P_LineOpening(intr.d.line, true);
-      if openrange <= 0 then
+      if TMapUtilRoutines.openrange <= 0 then
       begin
         sound := Ord(SFX_NONE);
-        if PuzzleItemUser.player <> nil then
+        if TMapRulesData.PuzzleItemUser.player <> nil then
         begin
-          case Pplayer_t(PuzzleItemUser.player)._class of
+          case Pplayer_t(TMapRulesData.PuzzleItemUser.player)._class of
             PCLASS_FIGHTER:
               sound := Ord(SFX_PUZZLE_FAIL_FIGHTER);
             PCLASS_CLERIC:
@@ -1355,7 +1357,7 @@ begin
             PCLASS_MAGE:
               sound := Ord(SFX_PUZZLE_FAIL_MAGE);
           end;
-          TSoundRoutines.S_StartSound(PuzzleItemUser, sound);
+          TSoundRoutines.S_StartSound(TMapRulesData.PuzzleItemUser, sound);
         end;
         result := false; // can't use through a wall
         exit;
@@ -1365,21 +1367,21 @@ begin
       exit;
     end;
 
-    if TMapUtilRoutines.P_PointOnLineSide(PuzzleItemUser.x, PuzzleItemUser.y, intr.d.line) = 1 then
+    if TMapUtilRoutines.P_PointOnLineSide(TMapRulesData.PuzzleItemUser.x, TMapRulesData.PuzzleItemUser.y, intr.d.line) = 1 then
     begin // Don't use back sides
       result := false;
       exit;
     end;
 
-    if PuzzleItemType <> intr.d.line.arg1 then
+    if TMapRulesData.PuzzleItemType <> intr.d.line.arg1 then
     begin // Item type doesn't match
       result := false;
       exit;
     end;
 
-    P_StartACS(intr.d.line.arg2, 0, @intr.d.line.arg3, PuzzleItemUser, intr.d.line, 0);
+    P_StartACS(intr.d.line.arg2, 0, @intr.d.line.arg3, TMapRulesData.PuzzleItemUser, intr.d.line, 0);
     intr.d.line.special := 0;
-    PuzzleActivated := true;
+    TMapRulesData.PuzzleActivated := true;
     result := false; // Stop searching
     exit;
   end;
@@ -1392,15 +1394,15 @@ begin
     exit;
   end;
 
-  if PuzzleItemType <> mobj.args[0] then
+  if TMapRulesData.PuzzleItemType <> mobj.args[0] then
   begin // Item type doesn't match
     result := true;
     exit;
   end;
 
-  P_StartACS(mobj.args[1], 0, @mobj.args[2], PuzzleItemUser, nil, 0);
+  P_StartACS(mobj.args[1], 0, @mobj.args[2], TMapRulesData.PuzzleItemUser, nil, 0);
   mobj.special := 0;
-  PuzzleActivated := true;
+  TMapRulesData.PuzzleActivated := true;
   result := false; // Stop searching
 end;
 
@@ -1416,16 +1418,16 @@ var
   angle: integer;
   x1, y1, x2, y2: fixed_t;
 begin
-  PuzzleItemType := itemType;
-  PuzzleItemUser := player.mo;
-  PuzzleActivated := false;
+  TMapRulesData.PuzzleItemType := itemType;
+  TMapRulesData.PuzzleItemUser := player.mo;
+  TMapRulesData.PuzzleActivated := false;
   angle := player.mo.angle shr ANGLETOFINESHIFT;
   x1 := player.mo.x;
   y1 := player.mo.y;
   x2 := x1 + USERANGEINT * finecosine[angle];
   y2 := y1 + USERANGEINT * finesine[angle];
   TMapUtilRoutines.P_PathTraverse(x1, y1, x2, y2, PT_ADDLINES or PT_ADDTHINGS, TMapLocalRoutines.PTR_PuzzleItemTraverse);
-  result := PuzzleActivated;
+  result := TMapRulesData.PuzzleActivated;
 end;
 
 //==============================================================================
@@ -1442,8 +1444,8 @@ var
   begin
     if intr.frac < TMapSlide.BestFrac then
     begin
-      secondslidefrac := TMapSlide.BestFrac;
-      secondslideline := TMapSlide.BestLine;
+      TMapRulesData.secondslidefrac := TMapSlide.BestFrac;
+      TMapRulesData.secondslideline := TMapSlide.BestLine;
       TMapSlide.BestFrac := intr.frac;
       TMapSlide.BestLine := li;
     end;
@@ -1467,14 +1469,14 @@ begin
   end;
 
   TMapUtilRoutines.P_LineOpening(li, true);  // set openrange, opentop, openbottom
-  if openrange < TMapSlide.Mobj.height then
+  if TMapUtilRoutines.openrange < TMapSlide.Mobj.height then
   begin
     bounceblocking; // doesn't fit
     result := false;
     exit;
   end;
 
-  if opentop - TMapSlide.Mobj.z < TMapSlide.Mobj.height then
+  if TMapUtilRoutines.opentop - TMapSlide.Mobj.z < TMapSlide.Mobj.height then
   begin
     bounceblocking; // mobj is too high
     result := false;

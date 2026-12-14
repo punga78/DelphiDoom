@@ -769,9 +769,9 @@ const
 //==============================================================================
 class procedure TMainRoutines.D_PostEvent(ev: Pevent_t);
 begin
-  events[eventhead] := ev^;
-  inc(eventhead);
-  eventhead := eventhead and (MAXEVENTS - 1);
+  TEventQueueState.events[TEventQueueState.eventhead] := ev^;
+  inc(TEventQueueState.eventhead);
+  TEventQueueState.eventhead := TEventQueueState.eventhead and (MAXEVENTS - 1);
 end;
 
 //==============================================================================
@@ -787,9 +787,9 @@ begin
   if I_GameFinished then
     exit;
 
-  while eventtail <> eventhead do
+  while TEventQueueState.eventtail <> TEventQueueState.eventhead do
   begin
-    ev := @events[eventtail];
+    ev := @TEventQueueState.events[TEventQueueState.eventtail];
     if TMainLocalRoutines.D_Console.Respond(ev) then
       // console ate the event
     else if TMenuRoutines.M_Responder(ev) then
@@ -798,11 +798,11 @@ begin
       TGameRoutines.G_Responder(ev);
     if I_GameFinished then
     begin
-      eventtail := eventhead;
+      TEventQueueState.eventtail := TEventQueueState.eventhead;
       exit;
     end;
-    inc(eventtail);
-    eventtail := eventtail and (MAXEVENTS - 1);
+    inc(TEventQueueState.eventtail);
+    TEventQueueState.eventtail := TEventQueueState.eventtail and (MAXEVENTS - 1);
   end;
 end;
 
@@ -1056,10 +1056,10 @@ begin
 
   LNowtime := I_GetTime;
 
-  if isdiskbusy then
+  if TSystemRoutines.isdiskbusy then
   begin
     diskbusyend := LNowtime + 4; // Display busy disk for a little...
-    isdiskbusy := false;
+    TSystemRoutines.isdiskbusy := false;
   end;
 
   if LRedrawsbar then
@@ -1144,8 +1144,8 @@ class procedure TMainRoutines.D_Display;
 begin
   TGlMainRoutines.I_StartUpdate;
   THudRoutines.HU_DoFPSStuff;
-  if firstinterpolation then
-    MT_ZeroMemory(screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
+  if TNetLoopState.firstinterpolation then
+    MT_ZeroMemory(TVideoDataRoutines.screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
   if TGameSession.GameState = GS_LEVEL then
   begin
     if (TAutomapRoutines.amstate <> am_only) and (TGameSession.GameTic <> 0) then
@@ -1217,7 +1217,7 @@ begin
 {$IFDEF DEBUG}
     except
       inc(internalerrors);
-      fprintf(debugfile, 'Internal Error No %d'#13#10, [internalerrors]);
+      fprintf(TIoRoutines.debugfile, 'Internal Error No %d'#13#10, [internalerrors]);
     end;
 {$ENDIF}
   end;
@@ -1559,7 +1559,7 @@ begin
   p := M_CheckParm('-mainwad');
   if p = 0 then
     p := M_CheckParm('-iwad');
-  if (p > 0) and (p < myargc - 1) then
+  if (p > 0) and (p < TArgvRoutines.myargc - 1) then
     customname := myargv[p + 1];
   if iwad_identifier.TryIdentifyCustom(customname, ident) then
   begin
@@ -1596,13 +1596,13 @@ var
   arguments: TArray<string>;
   i: integer;
 begin
-  SetLength(arguments, myargc);
-  for i := 0 to myargc - 1 do
+  SetLength(arguments, TArgvRoutines.myargc);
+  for i := 0 to TArgvRoutines.myargc - 1 do
     arguments[i] := myargv[i];
   arguments := D_ResponseFiles.Expand(arguments, MAXARGS);
   for i := 0 to Length(arguments) - 1 do
     myargv[i] := arguments[i];
-  myargc := Length(arguments);
+  TArgvRoutines.myargc := Length(arguments);
 end;
 
 {$IFNDEF OPENGL}
@@ -1773,7 +1773,7 @@ begin
   // until end of parms or another - preceded parm
     TGameStatState.modifiedgame := true; // homebrew levels
     inc(p);
-    while (p < myargc) and (myargv[p][1] <> '-') do
+    while (p < TArgvRoutines.myargc) and (myargv[p][1] <> '-') do
     begin
       TMainRoutines.D_AddFile(TMainRoutines.D_FileInDoomPath(myargv[p]));
       inc(p);
@@ -1798,7 +1798,7 @@ begin
     TGameStatState.modifiedgame := true; // homebrew levels
     TGameStatState.externalpakspresent := true;
     inc(p);
-    while (p < myargc) and (myargv[p][1] <> '-') do
+    while (p < TArgvRoutines.myargc) and (myargv[p][1] <> '-') do
     begin
       TPakRoutines.PAK_AddFile(myargv[p]);
       inc(p);
@@ -1823,7 +1823,7 @@ begin
     TGameStatState.modifiedgame := true; // homebrew levels
     TGameStatState.externaldehspresent := true;
     inc(p);
-    while (p < myargc) and (myargv[p][1] <> '-') do
+    while (p < TArgvRoutines.myargc) and (myargv[p][1] <> '-') do
     begin
       DEH_ParseFile(myargv[p]);
       inc(p);
@@ -1876,7 +1876,7 @@ var
   p: integer;
 begin
   p := M_CheckParm('-fullscreen');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     fullscreen :=
 {$IFDEF OPENGL}true
 {$ELSE}FULLSCREEN_SHARED
@@ -1885,27 +1885,27 @@ begin
   p := M_CheckParm('-nofullscreen');
   if p = 0 then
     p := M_CheckParm('-windowed');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     fullscreen :=
 {$IFDEF OPENGL}false
 {$ELSE}FULLSCREEN_OFF
 {$ENDIF};
 
   p := M_CheckParm('-zaxisshift');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     zaxisshift := true;
 
   p := M_CheckParm('-nozaxisshift');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     zaxisshift := false;
 
 {$IFNDEF OPENGL}
   p := M_CheckParm('-fake3d');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     usefake3d := true;
 
   p := M_CheckParm('-nofake3d');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     usefake3d := false;
 {$ENDIF}
 
@@ -1934,53 +1934,53 @@ begin
     interpolate := false;
 
   p := M_CheckParm('-compatibilitymode');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     TGameSession.CompatibilityMode := true;
 
   p := M_CheckParm('-nocompatibilitymode');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     TGameSession.CompatibilityMode := false;
 
   TGameSession.OldCompatibilityMode := TGameSession.CompatibilityMode;
 
   p := M_CheckParm('-spawnrandommonsters');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     spawnrandommonsters := true;
 
   p := M_CheckParm('-nospawnrandommonsters');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     spawnrandommonsters := false;
 
   p := M_CheckParm('-mouse');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     usemouse := true;
 
   p := M_CheckParm('-nomouse');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     usemouse := false;
 
   p := M_CheckParm('-invertmouselook');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     invertmouselook := true;
 
   p := M_CheckParm('-noinvertmouselook');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     invertmouselook := false;
 
   p := M_CheckParm('-invertmouseturn');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     invertmouseturn := true;
 
   p := M_CheckParm('-noinvertmouseturn');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     invertmouseturn := false;
 
   p := M_CheckParm('-nojoystick');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     usejoystick := false;
 
   p := M_CheckParm('-joystick');
-  if (p <> 0) and (p <= myargc - 1) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
     usejoystick := true;
 
   D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
@@ -2012,7 +2012,7 @@ begin
   if M_CheckParm('-dontuselightboost') <> 0 then
     uselightboost := false;
   p := M_CheckParm('-lightboostfactor');
-  if (p <> 0) and (p < myargc - 1) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     p := atoi(myargv[p + 1], -1);
     if (p >= LFACTORMIN) and (p <= LFACTORMAX) then
@@ -2148,7 +2148,7 @@ begin
   startloadingtime := TSystemRoutines.I_GetTickCount;
 
   TStartupConsoleRoutines.SUC_Open;
-  outproc := @SUC_Outproc;
+  TDelphiRoutines.outproc := @SUC_Outproc;
   wadfiles := TDSTringList.Create;
 
   printf('Starting %s, %s'#13#10, [D_Version, D_VersionBuilt]);
@@ -2221,7 +2221,7 @@ begin
   p := M_CheckParm('-turbo');
   if p <> 0 then
   begin
-    if p < myargc - 1 then
+    if p < TArgvRoutines.myargc - 1 then
       scale := TStartupTurboScale.FromArgument(myargv[p + 1])
     else
       scale := TStartupTurboScale.DefaultScale;
@@ -2240,12 +2240,12 @@ begin
   // convenience hack to allow -wart e m to add a wad file
   // prepend a tilde to the filename so wadfile will be reloadable
   p := M_CheckParm('-wart');
-  if (p <> 0) and (p < myargc - 2) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 2) then
   begin
     myargv[p][5] := 'p';     // big hack, change to -warp
 
   // Map name handling.
-    if p < myargc - 2 then
+    if p < TArgvRoutines.myargc - 2 then
     begin
       sprintf(filename, '~' + DEVMAPS + 'E%sM%s.wad',
         [myargv[p + 1][1], myargv[p + 2][1]]);
@@ -2290,7 +2290,7 @@ begin
   if p = 0 then
     p := M_CheckParm('-timedemo');
 
-  if (p <> 0) and (p < myargc - 1) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     inc(p);
     filename := TStartupDemoFileName.FromArgument(myargv[p]);
@@ -2305,14 +2305,14 @@ begin
   autostart := false;
 
   p := M_CheckParm('-skill');
-  if (p <> 0) and (p < myargc - 1) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     startskill := skill_t(Ord(myargv[p + 1][1]) - Ord('1'));
     autostart := true;
   end;
 
   p := M_CheckParm('-episode');
-  if (p <> 0) and (p < myargc - 1) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     startepisode := atoi(myargv[p + 1]);
     startmap := 1;
@@ -2320,14 +2320,14 @@ begin
   end;
 
   p := M_CheckParm('-timer');
-  if (p <> 0) and (p < myargc - 1) and (TGameSession.DeathMatch <> 0) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) and (TGameSession.DeathMatch <> 0) then
   begin
     _time := atoi(myargv[p + 1]);
     printf('Levels will end after %d minute' + decide(_time > 1, 's', '') + #13#10, [_time]);
   end;
 
   p := M_CheckParm('-avg');
-  if (p <> 0) and (p <= myargc - 1) and (TGameSession.DeathMatch <> 0) then
+  if (p <> 0) and (p <= TArgvRoutines.myargc - 1) and (TGameSession.DeathMatch <> 0) then
     printf('Austin Virtual Gaming: Levels will end after 20 minutes'#13#10);
 
   TMainLocalRoutines.D_WadsAutoLoad(wads_autoload);
@@ -2342,22 +2342,22 @@ begin
   if zonesize < mb_min then
     zonesize := mb_min;
 
-  mb_used := zonesize;
+  TSystemRoutines.mb_used := zonesize;
 
   p := M_CheckParm('-zone');
-  if (p <> 0) and (p < myargc - 1) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
-    mb_used := atoi(myargv[p + 1]);
-    if mb_used < mb_min then
+    TSystemRoutines.mb_used := atoi(myargv[p + 1]);
+    if TSystemRoutines.mb_used < mb_min then
     begin
-      printf('Zone memory allocation needs at least %d MB (%d).'#13#10, [mb_min, mb_used]);
-      mb_used := mb_min;
+      printf('Zone memory allocation needs at least %d MB (%d).'#13#10, [mb_min, TSystemRoutines.mb_used]);
+      TSystemRoutines.mb_used := mb_min;
     end;
-    zonesize := mb_used;
+    zonesize := TSystemRoutines.mb_used;
   end;
 
   // init subsystems
-  printf('Z_Init: Init zone memory allocation daemon, allocation %d MB.'#13#10, [mb_used]);
+  printf('Z_Init: Init zone memory allocation daemon, allocation %d MB.'#13#10, [TSystemRoutines.mb_used]);
   TZoneRoutines.Z_Init;
 
   TStartupConsoleRoutines.SUC_Progress(30);
@@ -2381,7 +2381,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(32);
 
-  for p := 1 to myargc do
+  for p := 1 to TArgvRoutines.myargc do
   begin
     uext := strupper(fext(myargv[p]));
     if (uext = '.WAD') or (uext = '.IWAD') or (uext = '.OUT') then
@@ -2533,7 +2533,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(57);
 
   p := M_CheckParm('-autoexec');
-  if (p <> 0) and (p < myargc - 1) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
     autoexecfile := myargv[p + 1]
   else
     autoexecfile := DEFAUTOEXEC;
@@ -2559,7 +2559,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(60);
 
   p := M_CheckParm('-warp');
-  if (p <> 0) and (p < myargc - 2) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 2) then
   begin
     startepisode := atoi(myargv[p + 1]);
     startmap := atoi(myargv[p + 2]);
@@ -2604,11 +2604,11 @@ begin
     printf(MSG_MODIFIEDGAME);
     if showmessageboxonmodified then
     begin
-      oldoutproc := outproc;
+      oldoutproc := TDelphiRoutines.outproc;
       TIoRoutines.I_IOSetWindowHandle(TStartupConsoleRoutines.SUC_GetHandle);
-      outproc := @I_IOMessageBox; // Print the message again to messagebox
+      TDelphiRoutines.outproc := @I_IOMessageBox; // Print the message again to messagebox
       printf(MSG_MODIFIEDGAME);
-      outproc := oldoutproc;
+      TDelphiRoutines.outproc := oldoutproc;
     end;
   end;
 
@@ -2698,7 +2698,7 @@ begin
 
   // check for a driver that wants intermission stats
   p := M_CheckParm('-statcopy');
-  if (p > 0) and (p < myargc - 1) then
+  if (p > 0) and (p < TArgvRoutines.myargc - 1) then
   begin
   // for statistics driver
     TGameSession.statcopy := pointer(atoi(myargv[p + 1]));
@@ -2708,7 +2708,7 @@ begin
   // start the apropriate game based on parms
   p := M_CheckParm('-record');
 
-  if (p <> 0) and (p < myargc - 1) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     G_RecordDemo(myargv[p + 1]);
     autostart := true;
@@ -2733,7 +2733,7 @@ begin
   TMainLocalRoutines.D_Console.Initialize;
 
   p := M_CheckParm('-keyboardmode');
-  if (p > 0) and (p < myargc - 1) then
+  if (p > 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     inc(p);
     kparm := strupper(myargv[p]);
@@ -2760,7 +2760,7 @@ begin
   printf(StringOfChar('-', 21) + #13#10);
 
   p := M_CheckParm('-playdemo');
-  if (p <> 0) and (p < myargc - 1) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
   // JVAL
   /// if -nosingledemo param exists does not
@@ -2771,14 +2771,14 @@ begin
   end;
 
   p := M_CheckParm('-timedemo');
-  if (p <> 0) and (p < myargc - 1) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     G_TimeDemo(myargv[p + 1]);
     TMainLocalRoutines.D_DoomLoop;  // never returns
   end;
 
   p := M_CheckParm('-loadgame');
-  if (p <> 0) and (p < myargc - 1) then
+  if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     sprintf(filename, M_SaveFileName(D_GetSavePath + SAVEGAMENAME) + '%s.dsg', [myargv[p + 1][1]]);
     G_LoadGame(filename);

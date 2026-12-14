@@ -14,8 +14,13 @@ interface
 uses
   r_defs;
 
-var
-  PolyBlockMap: Ppolyblock_tPArray = nil;
+type
+  /// <summary>Global state of the unit (issue #266, wave 11)</summary>
+  TPolyobjRoutines = class sealed
+  public
+    class var
+      PolyBlockMap: Ppolyblock_tPArray;
+  end;
 
 implementation
 

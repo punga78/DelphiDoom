@@ -248,7 +248,7 @@ begin
     if LSecnum >= 0 then
     begin
       result := 1;
-      LSec := @sectors[LSecnum];
+      LSec := @TSetupBaseRoutines.sectors[LSecnum];
       if not TSpecGameRules.LightingBusy(LSec) then
         P_SpawnStrobeFlash(LSec, SLOWDARK, 0);
     end;
@@ -267,9 +267,9 @@ var
   LSector: Psector_t;
 begin
   result := 0;
-  for LI := 0 to numsectors - 1 do
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    LSector := @sectors[LI];
+    LSector := @TSetupBaseRoutines.sectors[LI];
     if LSector.tag = ALine.tag then
     begin
       result := 1;
@@ -291,9 +291,9 @@ var
   LSector: Psector_t;
 begin
   result := 0;
-  for LI := 0 to numsectors - 1 do
+  for LI := 0 to TSetupBaseRoutines.numsectors - 1 do
   begin
-    LSector := @sectors[LI];
+    LSector := @TSetupBaseRoutines.sectors[LI];
     if LSector.tag = ALine.tag then
     begin
       result := 1;
