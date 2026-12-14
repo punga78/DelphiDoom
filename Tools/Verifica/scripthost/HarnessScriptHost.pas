@@ -79,6 +79,8 @@ uses
   p_mobjlist,
   p_tick,
   p_setup,
+  d_delphi,
+  DelphiDoom.ScriptHost.Overlay.Drawer,
   doomdef,
   d_net,
   i_system,
@@ -88,6 +90,71 @@ uses
   r_hires,
 {$ENDIF}
   psi_overlay;
+
+// Wave 11 of issue #266: these globals are class vars now; the harness keeps the old names, so it compiles
+// both with the old code and with the new one (they are only read)
+{$IF NOT DECLARED(numsectors)}
+function numsectors: integer;
+begin
+  Result := TSetupBaseRoutines.numsectors;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(sectors)}
+function sectors: Psector_tArray;
+begin
+  Result := TSetupBaseRoutines.sectors;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(numlines)}
+function numlines: integer;
+begin
+  Result := TSetupBaseRoutines.numlines;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(lines)}
+function lines: Pline_tArray;
+begin
+  Result := TSetupBaseRoutines.lines;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(numsides)}
+function numsides: integer;
+begin
+  Result := TSetupBaseRoutines.numsides;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(sides)}
+function sides: Pside_tArray;
+begin
+  Result := TSetupBaseRoutines.sides;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(mobjlist)}
+function mobjlist: TMobjList;
+begin
+  Result := TMobjListState.mobjlist;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(overlay)}
+function overlay: TOverlayDrawer;
+begin
+  Result := TScriptOverlayImports.overlay;
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(screen32)}
+function screen32: PLongWordArray;
+begin
+  Result := TVideoDataRoutines.screen32;
+end;
+{$IFEND}
 
 type
   TVshParameter = record
@@ -1314,20 +1381,32 @@ begin
     begin
       usemultithread := LThreaded = 1;
 {$IFNDEF OPENGL}
-      LOldMode := videomode;
+      LOldMode := {$IF DECLARED(videomode)}videomode{$ELSE}TRendererHires.videomode{$IFEND};
       try
+{$IF DECLARED(videomode)}
         videomode := vm8bit;
+{$ELSE}
+        TRendererHires.videomode := vm8bit;
+{$IFEND}
         Fill;
         OVR_Drawer;
         OvrHashBytes(Format('%s flash8 %dx%d threads=%d', [AName, LWidth, LHeight, LThreaded]),
           PByte(screens[SCN_FG]), LWidth * LHeight);
+{$IF DECLARED(videomode)}
         videomode := vm32bit;
+{$ELSE}
+        TRendererHires.videomode := vm32bit;
+{$IFEND}
         Fill;
         OVR_Drawer;
         OvrHashBytes(Format('%s flash32 %dx%d threads=%d', [AName, LWidth, LHeight, LThreaded]),
           PByte(screen32), LWidth * LHeight * 4);
       finally
+{$IF DECLARED(videomode)}
         videomode := LOldMode;
+{$ELSE}
+        TRendererHires.videomode := LOldMode;
+{$IFEND}
       end;
 {$ELSE}
       Fill;
@@ -1394,13 +1473,21 @@ begin
     overlay.AddPatch(100000, APatch, 100, 100);
     overlay.AddPatchStretched(100000, APatch, 10, 10, 200, 150);
   end;
+{$IF DECLARED(firstinterpolation)}
   firstinterpolation := True;
+{$ELSE}
+  TNetLoopState.firstinterpolation := True;
+{$IFEND}
   LWatch := TStopwatch.StartNew;
   for LIndex := 1 to REPETITIONS do
     overlay.DrawDrawers;
   ALines.Add(Format('drawdrawers x%d: %d ms', [REPETITIONS, LWatch.ElapsedMilliseconds]));
   // the drawers are drawn: the frames only flash (the tic is not a new one)
+{$IF DECLARED(firstinterpolation)}
   firstinterpolation := False;
+{$ELSE}
+  TNetLoopState.firstinterpolation := False;
+{$IFEND}
   overlay.DrawDrawers;
   LOldThreads := usemultithread;
   try
@@ -1408,20 +1495,32 @@ begin
     begin
       usemultithread := LThreaded = 1;
 {$IFNDEF OPENGL}
-      LOldMode := videomode;
+      LOldMode := {$IF DECLARED(videomode)}videomode{$ELSE}TRendererHires.videomode{$IFEND};
       try
+{$IF DECLARED(videomode)}
         videomode := vm32bit;
+{$ELSE}
+        TRendererHires.videomode := vm32bit;
+{$IFEND}
         LWatch := TStopwatch.StartNew;
         for LIndex := 1 to REPETITIONS do
           OVR_Drawer;
         ALines.Add(Format('flash32 threads=%d x%d: %d ms', [LThreaded, REPETITIONS, LWatch.ElapsedMilliseconds]));
+{$IF DECLARED(videomode)}
         videomode := vm8bit;
+{$ELSE}
+        TRendererHires.videomode := vm8bit;
+{$IFEND}
         LWatch := TStopwatch.StartNew;
         for LIndex := 1 to REPETITIONS do
           OVR_Drawer;
         ALines.Add(Format('flash8 threads=%d x%d: %d ms', [LThreaded, REPETITIONS, LWatch.ElapsedMilliseconds]));
       finally
+{$IF DECLARED(videomode)}
         videomode := LOldMode;
+{$ELSE}
+        TRendererHires.videomode := LOldMode;
+{$IFEND}
       end;
 {$ELSE}
       LWatch := TStopwatch.StartNew;
@@ -1446,7 +1545,11 @@ begin
   GOverlayLines := TStringList.Create;
   try
     gamestate := GS_LEVEL;
+{$IF DECLARED(firstinterpolation)}
     firstinterpolation := True;
+{$ELSE}
+    TNetLoopState.firstinterpolation := True;
+{$IFEND}
     LPatch := OvrPatchName;
     OvrLine('screen ' + IntToStr(V_GetScreenWidth(SCN_FG)) + 'x' + IntToStr(V_GetScreenHeight(SCN_FG)) +
       ' patch=' + LPatch);

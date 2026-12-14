@@ -41,6 +41,11 @@ if ($Which -eq 'Old') {
   if ((Test-Path $render) -and -not (Select-String -Path $render -Pattern 'TGlRenderRoutines' -Quiet)) {
     $patch = Join-Path $PSScriptRoot 'hook-gl.pre266.patch'
   }
+  # prima dell'ondata 11 della #266 (stato della logica e del renderer OpenGL come class var) il contesto era un altro
+  $setup = Join-Path $tree 'IdTech1\Base\p_setup.pas'
+  if ($patch -eq (Join-Path $PSScriptRoot 'hook-gl.patch') -and (Test-Path $setup) -and -not (Select-String -Path $setup -Pattern 'class var' -Quiet)) {
+    $patch = Join-Path $PSScriptRoot 'hook-gl.pre266w11.patch'
+  }
   # prima dell'ondata 11 della #185 (w_wad e g_game in metodi statici: TWadRoutines, TGameSession) l'harness usa le routine libere
   $harness = 'HarnessGl.pas'
   $wadUnit = @('IdTech1\Base\w_wad.pas', 'Base\w_wad.pas') | ForEach-Object { Join-Path $tree $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
