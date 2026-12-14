@@ -198,7 +198,8 @@ begin
   CreateGame(True);
   FLevelExists := False;
   FClient.Commands.ExecuteString('map manca');
-  Assert.AreEqual('Can''t find map maps/manca.bsp'#10, Calls, 'il menu resta');
+  // the fake print keeps the text without the line end
+  Assert.AreEqual('Can''t find map maps/manca.bsp', Calls, 'il menu resta');
   Assert.AreEqual('', ServerLines);
   Assert.IsTrue(FGame.Situation = TQ3Situation.Disconnected);
 end;
