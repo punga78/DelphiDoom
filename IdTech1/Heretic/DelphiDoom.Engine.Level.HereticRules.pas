@@ -162,7 +162,7 @@ end;
 
 procedure THereticLevelRules.BeforeThings;
 begin
-  P_InitAmbientSound;
+  TAmbientSoundRoutines.P_InitAmbientSound;
   THereticMonsterActions.P_InitMonsters;
   THereticWeaponActions.P_OpenWeapons;
 end;

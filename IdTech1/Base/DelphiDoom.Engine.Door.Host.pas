@@ -139,7 +139,7 @@ var
 begin
   LSector := Psector_t(ASector);
 {$IFDEF HEXEN}
-  S_StopSequence(Pmobj_t(@LSector.soundorg));
+  TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@LSector.soundorg));
 {$ELSE}
   TSoundRoutines.S_StopSound(Pmobj_t(@LSector.soundorg));
 {$ENDIF}

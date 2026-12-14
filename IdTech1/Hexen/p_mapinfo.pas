@@ -38,55 +38,6 @@ uses
 
 //==============================================================================
 //
-// P_InitMapInfo
-//
-//==============================================================================
-procedure P_InitMapInfo;
-
-//==============================================================================
-//
-// P_GetMapSky1Texture
-//
-//==============================================================================
-function P_GetMapSky1Texture(AMap: integer): integer;
-
-//==============================================================================
-//
-// P_GetMapSky2Texture
-//
-//==============================================================================
-function P_GetMapSky2Texture(AMap: integer): integer;
-
-//==============================================================================
-//
-// P_GetMapSky1ScrollDelta
-//
-//==============================================================================
-function P_GetMapSky1ScrollDelta(AMap: integer): fixed_t;
-
-//==============================================================================
-//
-// P_GetMapSky2ScrollDelta
-//
-//==============================================================================
-function P_GetMapSky2ScrollDelta(AMap: integer): fixed_t;
-
-//==============================================================================
-//
-// P_GetMapDoubleSky
-//
-//==============================================================================
-function P_GetMapDoubleSky(AMap: integer): boolean;
-
-//==============================================================================
-//
-// P_GetMapLightning
-//
-//==============================================================================
-function P_GetMapLightning(AMap: integer): boolean;
-
-//==============================================================================
-//
 // P_GetMapNoJump
 //
 //==============================================================================
@@ -112,27 +63,6 @@ function P_TranslateMap(AMap: integer): integer;
 //
 //==============================================================================
 function P_GetMapNextMap(AMap: integer): integer;
-
-//==============================================================================
-//
-// P_GetMapDescName
-//
-//==============================================================================
-function P_GetMapDescName(const AMap: integer): string;
-
-//==============================================================================
-//
-// P_GetMapCluster
-//
-//==============================================================================
-function P_GetMapCluster(AMap: integer): integer;
-
-//==============================================================================
-//
-// P_GetMapFadeTable
-//
-//==============================================================================
-function P_GetMapFadeTable(AMap: integer): integer;
 
 type
   /// <summary>
@@ -578,21 +508,6 @@ begin
   Result := MapInfo[P_QualifyMap(AMap)].fadetable;
 end;
 
-function P_GetMapDescName(const AMap: integer): string;
-begin
-  Result := TMapInfoRoutines.P_GetMapDescName(AMap);
-end;
-
-procedure P_InitMapInfo;
-begin
-  TMapInfoRoutines.P_InitMapInfo;
-end;
-
-function P_GetMapCluster(AMap: integer): integer;
-begin
-  Result := TMapInfoRoutines.P_GetMapCluster(AMap);
-end;
-
 function P_GetMapNextMap(AMap: integer): integer;
 begin
   Result := TMapInfoRoutines.P_GetMapNextMap(AMap);
@@ -603,36 +518,6 @@ begin
   Result := TMapInfoRoutines.P_TranslateMap(AMap);
 end;
 
-function P_GetMapSky1Texture(AMap: integer): integer;
-begin
-  Result := TMapInfoRoutines.P_GetMapSky1Texture(AMap);
-end;
-
-function P_GetMapSky2Texture(AMap: integer): integer;
-begin
-  Result := TMapInfoRoutines.P_GetMapSky2Texture(AMap);
-end;
-
-function P_GetMapSky1ScrollDelta(AMap: integer): fixed_t;
-begin
-  Result := TMapInfoRoutines.P_GetMapSky1ScrollDelta(AMap);
-end;
-
-function P_GetMapSky2ScrollDelta(AMap: integer): fixed_t;
-begin
-  Result := TMapInfoRoutines.P_GetMapSky2ScrollDelta(AMap);
-end;
-
-function P_GetMapDoubleSky(AMap: integer): boolean;
-begin
-  Result := TMapInfoRoutines.P_GetMapDoubleSky(AMap);
-end;
-
-function P_GetMapLightning(AMap: integer): boolean;
-begin
-  Result := TMapInfoRoutines.P_GetMapLightning(AMap);
-end;
-
 function P_GetMapNoJump(AMap: integer): boolean;
 begin
   Result := TMapInfoRoutines.P_GetMapNoJump(AMap);
@@ -641,11 +526,6 @@ end;
 function P_GetMapNoCrouch(AMap: integer): boolean;
 begin
   Result := TMapInfoRoutines.P_GetMapNoCrouch(AMap);
-end;
-
-function P_GetMapFadeTable(AMap: integer): integer;
-begin
-  Result := TMapInfoRoutines.P_GetMapFadeTable(AMap);
 end;
 
 end.

@@ -2865,7 +2865,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(51);
 
   printf('P_ACSInit: Initializing ACS script.'#13#10);
-  P_ACSInit;
+  TAcsScriptRoutines.P_ACSInit;
 
   TStartupConsoleRoutines.SUC_Progress(52);
 
@@ -3198,7 +3198,7 @@ begin
   printf('Info_ShutDownRandom: Shut down randomizers.'#13#10);
   TInfoRandomRoutines.Info_ShutDownRandom;
   printf('P_ACSShutDown: Shut down ACS script.'#13#10);
-  P_ACSShutDown;
+  TAcsScriptRoutines.P_ACSShutDown;
   printf('T_ShutDown: Shut down texture manager.'#13#10);
   TVideoRoutines.V_ShutDownDrawTextures;
   printf('SC_ShutDown: Shut down script engine.'#13#10);

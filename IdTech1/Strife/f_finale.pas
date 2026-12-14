@@ -597,7 +597,7 @@ begin
     SLIDE_EXITHACK: // state -99: super hack state
       begin
         TGameSession.GameState := GS_LEVEL;
-        P_DialogStartP1();
+        TDialogRoutines.P_DialogStartP1();
       end;
     SLIDE_HACKHACK: // state -9: unknown bizarre unused state
       begin

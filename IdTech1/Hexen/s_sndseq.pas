@@ -48,34 +48,6 @@ procedure S_InitSequenceScript;
 //==============================================================================
 procedure S_StartSequence(AMobj: Pmobj_t; ASequence: integer);
 
-//==============================================================================
-//
-// S_StartSequenceName
-//
-//==============================================================================
-procedure S_StartSequenceName(AMobj: Pmobj_t; AName: string); // stile-ok: S10 il nome viene messo in maiuscolo sul posto
-
-//==============================================================================
-//
-// S_StopSequence
-//
-//==============================================================================
-procedure S_StopSequence(AMobj: Pmobj_t);
-
-//==============================================================================
-//
-// S_StopAllSequences
-//
-//==============================================================================
-procedure S_StopAllSequences;
-
-//==============================================================================
-//
-// S_UpdateActiveSequences
-//
-//==============================================================================
-procedure S_UpdateActiveSequences;
-
 type
   Pseqnode_t = ^seqnode_t;
   seqnode_t = record // stile-ok: S05, S06 record storico del motore
@@ -132,21 +104,6 @@ type
 var
   ActiveSequences: integer;
   SequenceListHead: Pseqnode_t;
-
-//==============================================================================
-//
-// S_GetSequenceOffset
-//
-//==============================================================================
-function S_GetSequenceOffset(ASequence: integer; ASequencePtr: PInteger): integer;
-
-//==============================================================================
-//
-// S_ChangeNodeData
-//
-//==============================================================================
-procedure S_ChangeNodeData(ANodeNum: integer; ASeqOffset: integer; ADelayTics: integer;
-  AVolume: integer; ACurrentSoundID: integer);
 
 type
   /// <summary>
@@ -711,37 +668,6 @@ end;
 procedure S_StartSequence(AMobj: Pmobj_t; ASequence: integer);
 begin
   TSoundSequenceRoutines.S_StartSequence(AMobj, ASequence);
-end;
-
-procedure S_StartSequenceName(AMobj: Pmobj_t; AName: string); // stile-ok: S10 il nome viene messo in maiuscolo sul posto
-begin
-  TSoundSequenceRoutines.S_StartSequenceName(AMobj, AName);
-end;
-
-procedure S_StopSequence(AMobj: Pmobj_t);
-begin
-  TSoundSequenceRoutines.S_StopSequence(AMobj);
-end;
-
-procedure S_UpdateActiveSequences;
-begin
-  TSoundSequenceRoutines.S_UpdateActiveSequences;
-end;
-
-procedure S_StopAllSequences;
-begin
-  TSoundSequenceRoutines.S_StopAllSequences;
-end;
-
-function S_GetSequenceOffset(ASequence: integer; ASequencePtr: PInteger): integer;
-begin
-  Result := TSoundSequenceRoutines.S_GetSequenceOffset(ASequence, ASequencePtr);
-end;
-
-procedure S_ChangeNodeData(ANodeNum: integer; ASeqOffset: integer; ADelayTics: integer; AVolume: integer;
-  ACurrentSoundID: integer);
-begin
-  TSoundSequenceRoutines.S_ChangeNodeData(ANodeNum, ASeqOffset, ADelayTics, AVolume, ACurrentSoundID);
 end;
 
 end.

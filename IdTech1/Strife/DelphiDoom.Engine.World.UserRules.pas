@@ -788,7 +788,7 @@ end;
 //==============================================================================
 class procedure TUserGameRules.BeforeUseLines(const player: Pplayer_t);
 begin
-  P_DialogStart(player);  // villsa [STRIFE]
+  TDialogRoutines.P_DialogStart(player);  // villsa [STRIFE]
 end;
 
 //==============================================================================

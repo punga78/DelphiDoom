@@ -719,7 +719,7 @@ begin
 
    213: // DR Chalice door
       begin
-        if P_PlayerHasItem(player, MT_INV_CHALICE) = 0 then
+        if TDialogRoutines.P_PlayerHasItem(player, MT_INV_CHALICE) = 0 then
         begin
           player._message := ShortString(TDehMainRoutines.DEH_GetString('You need the chalice!'));
           TSoundRoutines.S_StartSound(nil, Ord(sfx_oof));

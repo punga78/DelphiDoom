@@ -704,7 +704,7 @@ class procedure TGameRoutines.G_StartNewInit;
 begin
   THexenSaveRoutines.SV_InitBaseSlot;
   THexenSaveRoutines.SV_ClearRebornSlot;
-  P_ACSInitNewGame;
+  TAcsScriptRoutines.P_ACSInitNewGame;
   // Default the player start spot group to 0
   RebornPosition := 0;
 end;
@@ -1330,7 +1330,7 @@ begin
     TDelphiRoutines.ZeroMemory(@TGameSession.Players[LIndex].frags, SizeOf(TGameSession.Players[LIndex].frags));
   end;
 
-  S_StopAllSequences;
+  TSoundSequenceRoutines.S_StopAllSequences;
   PS_NewMap;
   G_LevelLoader.SetupLevel(0, TGameSession.GameMap, 0, TGameSession.GameSkill);
 
@@ -1599,7 +1599,7 @@ begin
   end
   else
   begin
-    if P_GetMapCluster(TGameSession.GameMap) <> P_GetMapCluster(LeaveMap) then
+    if TMapInfoRoutines.P_GetMapCluster(TGameSession.GameMap) <> TMapInfoRoutines.P_GetMapCluster(LeaveMap) then
     begin // Entering new cluster
       // Strip all keys
       LPlayer.keys := 0;

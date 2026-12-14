@@ -238,7 +238,7 @@ begin
   if res = RES_PASTDEST then
   begin
 {$IFDEF HEXEN}
-    S_StopSequence(Pmobj_t(@floor.sector.soundorg));
+    TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@floor.sector.soundorg));
 {$ELSE}
     TSoundRoutines.S_StopSound(@floor.sector.soundorg);
 {$ENDIF}
@@ -249,7 +249,7 @@ begin
     floor.sector.specialdata := nil;
     if floor.textureChange <> 0 then
       floor.sector.floorpic := floor.sector.floorpic - floor.textureChange;
-    P_TagFinished(floor.sector.tag);
+    TAcsScriptRoutines.P_TagFinished(floor.sector.tag);
     TTickRoutines.P_RemoveThinker(@floor.thinker);
   end;
 
@@ -770,11 +770,11 @@ begin
   begin
     pillar.sector.specialdata := nil;
 {$IFDEF HEXEN}
-    S_StopSequence(Pmobj_t(@pillar.sector.soundorg));
+    TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@pillar.sector.soundorg));
 {$ELSE}
     TSoundRoutines.S_StopSound(@pillar.sector.soundorg);
 {$ENDIF}
-    P_TagFinished(pillar.sector.tag);
+    TAcsScriptRoutines.P_TagFinished(pillar.sector.tag);
     TTickRoutines.P_RemoveThinker(@pillar.thinker);
   end;
 end;
@@ -952,12 +952,12 @@ begin
 
     // Completely remove the crushing floor
 {$IFDEF HEXEN}
-    S_StopSequence(Pmobj_t(@floor.sector.soundorg));
+    TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@floor.sector.soundorg));
 {$ELSE}
     TSoundRoutines.S_StopSound(@floor.sector.soundorg);
 {$ENDIF}
     floor.sector.specialdata := nil;
-    P_TagFinished(floor.sector.tag);
+    TAcsScriptRoutines.P_TagFinished(floor.sector.tag);
     TTickRoutines.P_RemoveThinker(@floor.thinker);
     think := think.next;
     result := true;
@@ -1004,7 +1004,7 @@ begin
   if LFinished then
   begin // Remove
     waggle.sector.specialdata := nil;
-    P_TagFinished(waggle.sector.tag);
+    TAcsScriptRoutines.P_TagFinished(waggle.sector.tag);
     TTickRoutines.P_RemoveThinker(@waggle.thinker);
   end;
 end;

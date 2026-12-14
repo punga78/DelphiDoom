@@ -1545,7 +1545,7 @@ begin
   TDelphiRoutines.ZeroMemory(mousebuttons, SizeOf(mousebuttons));
   TDelphiRoutines.ZeroMemory(joybuttons, SizeOf(joybuttons));
 
-  P_DialogLoad; // villsa [STRIFE]
+  TDialogRoutines.P_DialogLoad; // villsa [STRIFE]
 end;
 
 //==============================================================================
@@ -2633,7 +2633,7 @@ begin
 
   TEngineRandomRoutines.M_ClearRandom;
   PS_NewWorld;
-  P_ACSInitNewGame;
+  TAcsScriptRoutines.P_ACSInitNewGame;
 
   TGameSession.RespawnMonsters := TSkillSpeed.RespawnMonsters(ASkill = sk_nightmare, TGameSession.RespawnParm);
 

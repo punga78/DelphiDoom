@@ -1515,7 +1515,7 @@ var
   listener: Pmobj_t;
 begin
 {$IFDEF HEXEN}
-  S_UpdateActiveSequences;
+  TSoundSequenceRoutines.S_UpdateActiveSequences;
 
 {$ENDIF}
   listener := Pmobj_t(listener_p);

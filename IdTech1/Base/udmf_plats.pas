@@ -172,7 +172,7 @@ begin
     if args[0] <> 0 then
     begin
       Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).sector.specialdata := nil;
-      P_TagFinished(Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).sector.tag);
+      TAcsScriptRoutines.P_TagFinished(Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).sector.tag);
       TTickRoutines.P_RemoveThinker(@Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).thinker);
       TTickRoutines.P_World.UdmfPlats.Release(i);
 
@@ -213,7 +213,7 @@ begin
     if plat = Pplat_t(TTickRoutines.P_World.UdmfPlats[i]) then
     begin
       Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).sector.specialdata := nil;
-      P_TagFinished(plat.sector.tag);
+      TAcsScriptRoutines.P_TagFinished(plat.sector.tag);
       TTickRoutines.P_RemoveThinker(@Pplat_t(TTickRoutines.P_World.UdmfPlats[i]).thinker);
       TTickRoutines.P_World.UdmfPlats.Release(i);
       exit;

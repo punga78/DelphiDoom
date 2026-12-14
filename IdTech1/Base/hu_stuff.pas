@@ -499,7 +499,7 @@ begin
 {$IF DEFINED(HERETIC)}
   result := mapnames[(TGameSession.GameEpisode - 1) * 9 + TGameSession.GameMap - 1];
 {$ELSEIF DEFINED(HEXEN)}
-  result := P_GetMapDescName(TGameSession.GameMap);
+  result := TMapInfoRoutines.P_GetMapDescName(TGameSession.GameMap);
 {$ELSEIF DEFINED(STRIFE)}
   result := mapnames[TGameSession.GameMap - 1];
 {$ELSE}

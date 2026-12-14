@@ -2094,12 +2094,12 @@ var
   LMapvars_buffer: TAcsMapVariables;
 begin
   StreamOutLong(ASEG_SCRIPTS);
-  for LI := 0 to P_ACSMachine.ScriptCount - 1 do
+  for LI := 0 to TAcsScriptRoutines.P_ACSMachine.ScriptCount - 1 do
   begin
-    StreamOutByte(Ord(P_ACSMachine.ScriptState[LI]));
-    StreamOutWord(P_ACSMachine.ScriptWaitValue[LI]);
+    StreamOutByte(Ord(TAcsScriptRoutines.P_ACSMachine.ScriptState[LI]));
+    StreamOutWord(TAcsScriptRoutines.P_ACSMachine.ScriptWaitValue[LI]);
   end;
-  LMapvars_buffer := P_ACSMachine.MapVariables;
+  LMapvars_buffer := TAcsScriptRoutines.P_ACSMachine.MapVariables;
   StreamOutBuffer(@LMapvars_buffer, SizeOf(LMapvars_buffer));
   SV_ArchiveGlobalVariables(mapvars);
   SV_ArchivePSMapScript;
@@ -2117,14 +2117,14 @@ var
   LMapvars_buffer: TAcsMapVariables;
 begin
   AssertSegment(ASEG_SCRIPTS);
-  for LI := 0 to P_ACSMachine.ScriptCount - 1 do
+  for LI := 0 to TAcsScriptRoutines.P_ACSMachine.ScriptCount - 1 do
   begin
-    P_ACSMachine.ScriptState[LI] := TAcsScriptState(GET_BYTE);
-    P_ACSMachine.ScriptWaitValue[LI] := GET_WORD;
+    TAcsScriptRoutines.P_ACSMachine.ScriptState[LI] := TAcsScriptState(GET_BYTE);
+    TAcsScriptRoutines.P_ACSMachine.ScriptWaitValue[LI] := GET_WORD;
   end;
   TDelphiRoutines.memcpy(@LMapvars_buffer, saveptr, SizeOf(LMapvars_buffer));
   TDelphiRoutines.incp(saveptr, SizeOf(LMapvars_buffer));
-  P_ACSMachine.MapVariables := LMapvars_buffer;
+  TAcsScriptRoutines.P_ACSMachine.MapVariables := LMapvars_buffer;
   SV_UnArchiveGlobalVariables(mapvars);
   SV_UnArchivePSMapScript;
   SV_UnArchiveOverlay;
@@ -2207,7 +2207,7 @@ begin
     StreamOutLong(LNode.sequence);
     StreamOutLong(LNode.delayTics);
     StreamOutLong(LNode.volume);
-    StreamOutLong(S_GetSequenceOffset(LNode.sequence, LNode.sequencePtr));
+    StreamOutLong(TSoundSequenceRoutines.S_GetSequenceOffset(LNode.sequence, LNode.sequencePtr));
     StreamOutLong(LNode.currentSoundID);
     // not a for: with no polyobj the loop did not run and i was left with what the register had, so the
     // sound was saved as the one of a polyobj with a number at random (and the saved game did not load)
@@ -2293,7 +2293,7 @@ begin
       LSndMobj := Pmobj_t(@polyobjs[LSecNum].startSpot);
     end;
     S_StartSequence(LSndMobj, LSequence);
-    S_ChangeNodeData(LStarted, LSeqOffset, LDelayTics, LVolume, LSoundID);
+    TSoundSequenceRoutines.S_ChangeNodeData(LStarted, LSeqOffset, LDelayTics, LVolume, LSoundID);
     inc(LStarted);
   end;
 end;
@@ -2492,8 +2492,8 @@ begin
   THexenSaveRoutines.StreamOutByte(Ord(TGameSession.GameSkill));
 
   // Write global script info
-  LWorldvars_buffer := P_ACSMachine.WorldVariables;
-  LAcsstore_buffer := P_ACSMachine.Store;
+  LWorldvars_buffer := TAcsScriptRoutines.P_ACSMachine.WorldVariables;
+  LAcsstore_buffer := TAcsScriptRoutines.P_ACSMachine.Store;
   THexenSaveRoutines.StreamOutBuffer(@LWorldvars_buffer, SizeOf(LWorldvars_buffer));
   THexenSaveRoutines.StreamOutBuffer(@LAcsstore_buffer, SizeOf(LAcsstore_buffer));
 
@@ -2643,8 +2643,8 @@ begin
   TDelphiRoutines.incp(saveptr, SizeOf(LWorldvars_buffer));
   TDelphiRoutines.memcpy(@LAcsstore_buffer, saveptr, SizeOf(LAcsstore_buffer));
   TDelphiRoutines.incp(saveptr, SizeOf(LAcsstore_buffer));
-  P_ACSMachine.WorldVariables := LWorldvars_buffer;
-  P_ACSMachine.Store := LAcsstore_buffer;
+  TAcsScriptRoutines.P_ACSMachine.WorldVariables := LWorldvars_buffer;
+  TAcsScriptRoutines.P_ACSMachine.Store := LAcsstore_buffer;
 
   // Read the player structures
   THexenSaveRoutines.UnarchivePlayers;
@@ -2726,7 +2726,7 @@ begin
 
   if TGameSession.DeathMatch = 0 then
   begin
-    if P_GetMapCluster(TGameSession.GameMap) = P_GetMapCluster(AMap) then
+    if TMapInfoRoutines.P_GetMapCluster(TGameSession.GameMap) = TMapInfoRoutines.P_GetMapCluster(AMap) then
     begin // Same cluster - save map without saving player mobjs
       THexenSaveRoutines.SV_SaveMap(false);
     end
@@ -2868,7 +2868,7 @@ begin
   // Launch waiting scripts
   if TGameSession.DeathMatch = 0 then
   begin
-    P_CheckACSStore;
+    TAcsScriptRoutines.P_CheckACSStore;
   end;
 
   // For single play, save immediately into the reborn slot

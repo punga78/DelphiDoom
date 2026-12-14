@@ -61,47 +61,11 @@ type
 
 //==============================================================================
 //
-// P_PolyobjFinished
-//
-//==============================================================================
-procedure P_PolyobjFinished(APolyObject: integer);
-
-//==============================================================================
-//
-// P_TagFinished
-//
-//==============================================================================
-procedure P_TagFinished(ATag: integer);
-
-//==============================================================================
-//
 // P_StartACS
 //
 //==============================================================================
 function P_StartACS(ANumber: integer; AMap: integer; AArgs: PByteArray;
   AActivator: Pmobj_t; ALine: Pline_t; ASide: integer): boolean;
-
-//==============================================================================
-//
-// P_SuspendACS
-//
-//==============================================================================
-function P_SuspendACS(ANumber: integer; AMap: integer): boolean;
-
-//==============================================================================
-//
-// P_TerminateACS
-//
-//==============================================================================
-function P_TerminateACS(ANumber: integer; AMap: integer): boolean;
-
-//==============================================================================
-//
-// P_StartLockedACS
-//
-//==============================================================================
-function P_StartLockedACS(ALine: Pline_t; AArgs: PByteArray; AMobj: Pmobj_t;
-  ASide: integer): boolean;
 
 //==============================================================================
 //
@@ -116,46 +80,10 @@ var
 
 //==============================================================================
 //
-// P_ACSMachine
-// The virtual machine of the scripts: the saved games read and write its state
-//
-//==============================================================================
-function P_ACSMachine: IAcsMachine;
-
-//==============================================================================
-//
 // TH_InterpretACS
 //
 //==============================================================================
 procedure TH_InterpretACS(AScript: Pacs_t);
-
-//==============================================================================
-//
-// P_CheckACSStore
-//
-//==============================================================================
-procedure P_CheckACSStore;
-
-//==============================================================================
-//
-// P_ACSInitNewGame
-//
-//==============================================================================
-procedure P_ACSInitNewGame;
-
-//==============================================================================
-//
-// P_ACSInit
-//
-//==============================================================================
-procedure P_ACSInit;
-
-//==============================================================================
-//
-// P_ACSShutDown
-//
-//==============================================================================
-procedure P_ACSShutDown;
 
 //==============================================================================
 //
@@ -392,9 +320,9 @@ begin
 
   if LNeedsCompile then
   begin
-    if acc_isscriptlump(ALump) then
+    if TAcsLumpRoutines.acc_isscriptlump(ALump) then
       LHeader := P_CompileACSScript(ALump, LSize)
-    else if acc_isscriptlump(ALump + 1) then
+    else if TAcsLumpRoutines.acc_isscriptlump(ALump + 1) then
       LHeader := P_CompileACSScript(ALump + 1, LSize);
   end;
 
@@ -587,11 +515,6 @@ begin
     acs_vm.Unload;
 end;
 
-function P_ACSMachine: IAcsMachine;
-begin
-  Result := TAcsScriptRoutines.P_ACSMachine;
-end;
-
 procedure P_ConfigureAcs(const ACompiler: IAcsCompiler; const AMachine: IAcsMachine);
 begin
   TAcsScriptRoutines.P_ConfigureAcs(ACompiler, AMachine);
@@ -611,51 +534,6 @@ function P_StartACS(ANumber: integer; AMap: integer; AArgs: PByteArray; AActivat
   ASide: integer): boolean;
 begin
   Result := TAcsScriptRoutines.P_StartACS(ANumber, AMap, AArgs, AActivator, ALine, ASide);
-end;
-
-procedure P_CheckACSStore;
-begin
-  TAcsScriptRoutines.P_CheckACSStore;
-end;
-
-function P_StartLockedACS(ALine: Pline_t; AArgs: PByteArray; AMobj: Pmobj_t; ASide: integer): boolean;
-begin
-  Result := TAcsScriptRoutines.P_StartLockedACS(ALine, AArgs, AMobj, ASide);
-end;
-
-function P_TerminateACS(ANumber: integer; AMap: integer): boolean;
-begin
-  Result := TAcsScriptRoutines.P_TerminateACS(ANumber, AMap);
-end;
-
-function P_SuspendACS(ANumber: integer; AMap: integer): boolean;
-begin
-  Result := TAcsScriptRoutines.P_SuspendACS(ANumber, AMap);
-end;
-
-procedure P_ACSInitNewGame;
-begin
-  TAcsScriptRoutines.P_ACSInitNewGame;
-end;
-
-procedure P_TagFinished(ATag: integer);
-begin
-  TAcsScriptRoutines.P_TagFinished(ATag);
-end;
-
-procedure P_PolyobjFinished(APolyObject: integer);
-begin
-  TAcsScriptRoutines.P_PolyobjFinished(APolyObject);
-end;
-
-procedure P_ACSInit;
-begin
-  TAcsScriptRoutines.P_ACSInit;
-end;
-
-procedure P_ACSShutDown;
-begin
-  TAcsScriptRoutines.P_ACSShutDown;
 end;
 
 end.

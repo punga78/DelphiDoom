@@ -169,8 +169,8 @@ begin
   begin
     gametype := gt_single;
     HubCount := 0;
-    oldCluster := P_GetMapCluster(TGameSession.GameMap);
-    if oldCluster <> P_GetMapCluster(LeaveMap) then
+    oldCluster := TMapInfoRoutines.P_GetMapCluster(TGameSession.GameMap);
+    if oldCluster <> TMapInfoRoutines.P_GetMapCluster(LeaveMap) then
     begin
       if (oldCluster >= 1) and (oldCluster <= 5) then
       begin
@@ -296,7 +296,7 @@ begin
     TGameSession.Players[i].messageTics := 0;
     TGameSession.Players[i]._message := '';
   end;
-  S_StopAllSequences;
+  TSoundSequenceRoutines.S_StopAllSequences;
 end;
 
 //

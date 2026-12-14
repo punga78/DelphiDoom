@@ -1004,9 +1004,9 @@ begin
       if check_cheat(@cheat_powerup[ST_PUMPUP_H], Chr(ev.data1)) then
       begin
         // [STRIFE]: PUMPUPH gives medical inventory items
-        P_GiveItemToPlayer(plyr, Ord(SPR_STMP), MT_INV_MED1);
-        P_GiveItemToPlayer(plyr, Ord(SPR_MDKT), MT_INV_MED2);
-        P_GiveItemToPlayer(plyr, Ord(SPR_FULL), MT_INV_MED3);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_STMP), MT_INV_MED1);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_MDKT), MT_INV_MED2);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_FULL), MT_INV_MED3);
         plyr._message := ShortString(TDehMainRoutines.DEH_GetString('you got the stuff!'));
       end
       else if check_cheat(@cheat_powerup[ST_PUMPUP_P], Chr(ev.data1)) then
@@ -1026,8 +1026,8 @@ begin
       else if check_cheat(@cheat_powerup[ST_PUMPUP_S], Chr(ev.data1)) then
       begin
         // [STRIFE]: PUMPUPS gives stamina and accuracy upgrades
-        P_GiveItemToPlayer(plyr, Ord(SPR_TOKN), MT_TOKEN_STAMINA);
-        P_GiveItemToPlayer(plyr, Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_TOKN), MT_TOKEN_STAMINA);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_TOKN), MT_TOKEN_NEW_ACCURACY);
         plyr._message := ShortString(TDehMainRoutines.DEH_GetString('you got the stuff!'));
       end
       else if check_cheat(@cheat_powerup[ST_PUMPUP_T], Chr(ev.data1)) then
@@ -1094,7 +1094,7 @@ begin
       else if check_cheat(@cheat_midas, Chr(ev.data1)) then
       begin
         plyr._message := ShortString(TDehMainRoutines.DEH_GetString('YOU GOT THE MIDAS TOUCH, BABY'));
-        P_GiveItemToPlayer(plyr, Ord(SPR_HELT), MT_TOKEN_TOUGHNESS);
+        TDialogRoutines.P_GiveItemToPlayer(plyr, Ord(SPR_HELT), MT_TOKEN_TOUGHNESS);
       end
       // villsa [STRIFE]
       // haleyjd 20110224: No sigil in demo version

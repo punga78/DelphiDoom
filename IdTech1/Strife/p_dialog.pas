@@ -57,62 +57,6 @@ var
 var
   mission_objective: string;
 
-//==============================================================================
-//
-// M_InitDialogs
-//
-//==============================================================================
-procedure M_InitDialogs;
-
-//==============================================================================
-//
-// P_GiveItemToPlayer
-//
-//==============================================================================
-function P_GiveItemToPlayer(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
-
-//==============================================================================
-//
-// P_GiveVoiceObjective
-//
-//==============================================================================
-procedure P_GiveVoiceObjective(const AVoice, ALog: string; const AMinLumpNum: integer);
-
-//==============================================================================
-//
-// P_DialogStartP1
-//
-//==============================================================================
-procedure P_DialogStartP1;
-
-//==============================================================================
-//
-// P_DialogStart
-//
-//==============================================================================
-procedure P_DialogStart(APlayer: Pplayer_t);
-
-//==============================================================================
-//
-// P_PlayerHasItem
-//
-//==============================================================================
-function P_PlayerHasItem(APlayer: Pplayer_t; AType: mobjtype_t): integer;
-
-//==============================================================================
-//
-// P_GiveObjective
-//
-//==============================================================================
-procedure P_GiveObjective(const ALumpName: string; const AMinLumpNum: integer);
-
-//==============================================================================
-//
-// P_GiveInventoryItem
-//
-//==============================================================================
-function P_GiveInventoryItem(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
-
 const
   MAXINVENTORYSLOTS = 30;
 
@@ -177,20 +121,6 @@ type
     no: statenum_t;     // "no" state, when you don't have the right items
   end;
   dialogstateset_p = ^dialogstateset_t;
-
-//==============================================================================
-//
-// P_DialogFind
-//
-//==============================================================================
-function P_DialogFind(AType: mobjtype_t; AJumpToConv: integer): mapdialog_p;
-
-//==============================================================================
-//
-// P_DialogLoad
-//
-//==============================================================================
-procedure P_DialogLoad;
 
 type
   /// <summary>
@@ -2185,56 +2115,6 @@ begin
   dialogmenu.y := 75;
   dialogmenu.lastOn := 0;
   dialogmenu.itemheight := 19; // LINEHEIGHT;
-end;
-
-procedure P_GiveObjective(const ALumpName: string; const AMinLumpNum: integer);
-begin
-  TDialogRoutines.P_GiveObjective(ALumpName, AMinLumpNum);
-end;
-
-procedure P_GiveVoiceObjective(const AVoice, ALog: string; const AMinLumpNum: integer);
-begin
-  TDialogRoutines.P_GiveVoiceObjective(AVoice, ALog, AMinLumpNum);
-end;
-
-procedure P_DialogLoad;
-begin
-  TDialogRoutines.P_DialogLoad;
-end;
-
-function P_PlayerHasItem(APlayer: Pplayer_t; AType: mobjtype_t): integer;
-begin
-  Result := TDialogRoutines.P_PlayerHasItem(APlayer, AType);
-end;
-
-function P_DialogFind(AType: mobjtype_t; AJumpToConv: integer): mapdialog_p;
-begin
-  Result := TDialogRoutines.P_DialogFind(AType, AJumpToConv);
-end;
-
-function P_GiveInventoryItem(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
-begin
-  Result := TDialogRoutines.P_GiveInventoryItem(APlayer, ASpriteNum, AType);
-end;
-
-function P_GiveItemToPlayer(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
-begin
-  Result := TDialogRoutines.P_GiveItemToPlayer(APlayer, ASpriteNum, AType);
-end;
-
-procedure P_DialogStartP1;
-begin
-  TDialogRoutines.P_DialogStartP1;
-end;
-
-procedure P_DialogStart(APlayer: Pplayer_t);
-begin
-  TDialogRoutines.P_DialogStart(APlayer);
-end;
-
-procedure M_InitDialogs;
-begin
-  TDialogRoutines.M_InitDialogs;
 end;
 
 end.

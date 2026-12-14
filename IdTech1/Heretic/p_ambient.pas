@@ -32,13 +32,6 @@ interface
 
 //==============================================================================
 //
-// P_InitAmbientSound
-//
-//==============================================================================
-procedure P_InitAmbientSound;
-
-//==============================================================================
-//
 // P_AddAmbientSfx
 //
 //==============================================================================
@@ -458,11 +451,6 @@ begin
         I_Error('P_AmbientSound(): Unknown afxcmd %d', [LCommand]);
     end;
   until LDone;
-end;
-
-procedure P_InitAmbientSound;
-begin
-  TAmbientSoundRoutines.P_InitAmbientSound;
 end;
 
 procedure P_AddAmbientSfx(const ASequence: integer);

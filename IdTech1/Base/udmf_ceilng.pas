@@ -139,7 +139,7 @@ begin
     begin
       Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.specialdata := nil;
       TTickRoutines.P_RemoveThinker(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).thinker);
-      P_TagFinished(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.tag);
+      TAcsScriptRoutines.P_TagFinished(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.tag);
       TTickRoutines.P_World.UdmfCeilings.Release(i);
       exit;
     end;
@@ -170,7 +170,7 @@ begin
         if res = RES_PASTDEST then
         begin
 {$IFDEF HEXEN}
-          S_StopSequence(Pmobj_t(@ceiling.sector.soundorg));
+          TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@ceiling.sector.soundorg));
 {$ELSE}
           TSoundRoutines.S_StopSound(@ceiling.sector.soundorg);
 {$ENDIF}
@@ -194,7 +194,7 @@ begin
         if res = RES_PASTDEST then
         begin
 {$IFDEF HEXEN}
-          S_StopSequence(Pmobj_t(@ceiling.sector.soundorg));
+          TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@ceiling.sector.soundorg));
 {$ELSE}
           TSoundRoutines.S_StopSound(@ceiling.sector.soundorg);
 {$ENDIF}
@@ -410,13 +410,13 @@ begin
        (Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).tag = args[0]) then
     begin
 {$IFDEF HEXEN}
-      S_StopSequence(Pmobj_t(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.soundorg));
+      TSoundSequenceRoutines.S_StopSequence(Pmobj_t(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.soundorg));
 {$ELSE}
       TSoundRoutines.S_StopSound(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.soundorg);
 {$ENDIF}
       Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.specialdata := nil;
       TTickRoutines.P_RemoveThinker(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).thinker);
-      P_TagFinished(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.tag);
+      TAcsScriptRoutines.P_TagFinished(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.tag);
       TTickRoutines.P_World.UdmfCeilings.Release(i);
       result := true;
       exit;

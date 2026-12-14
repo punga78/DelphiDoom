@@ -62,20 +62,6 @@ procedure P_AnimateSurfaces;
 //==============================================================================
 procedure P_InitLightning;
 
-//==============================================================================
-//
-// P_InitAnimations
-//
-//==============================================================================
-procedure P_InitAnimations;
-
-//==============================================================================
-//
-// P_ShutDownAnimations
-//
-//==============================================================================
-procedure P_ShutDownAnimations;
-
 const
   MAXLINEANIMS = 1024; // JVAL original was 64
 
@@ -225,7 +211,7 @@ begin
         end;
         inc(LSector);
       end;
-      SkyTexture := P_GetMapSky1Texture(TGameSession.GameMap);
+      SkyTexture := TMapInfoRoutines.P_GetMapSky1Texture(TGameSession.GameMap);
     end;
     exit;
   end;
@@ -266,7 +252,7 @@ begin
   end;
   if LFound then
   begin
-    SkyTexture := P_GetMapSky2Texture(TGameSession.GameMap); // set alternate sky
+    SkyTexture := TMapInfoRoutines.P_GetMapSky2Texture(TGameSession.GameMap); // set alternate sky
     TSoundRoutines.S_StartSound(nil, Ord(SFX_THUNDER_CRASH));
   end;
   // Calculate the next lighting flash
@@ -380,7 +366,7 @@ var
   LIndex: integer;
   LSectorCount: integer;
 begin
-  if not P_GetMapLightning(TGameSession.GameMap) then
+  if not TMapInfoRoutines.P_GetMapLightning(TGameSession.GameMap) then
   begin
     LevelHasLightning := false;
     LightningFlash := 0;
@@ -584,16 +570,6 @@ end;
 procedure P_InitFTAnims;
 begin
   THexenAnimationRoutines.P_InitFTAnims;
-end;
-
-procedure P_InitAnimations;
-begin
-  THexenAnimationRoutines.P_InitAnimations;
-end;
-
-procedure P_ShutDownAnimations;
-begin
-  THexenAnimationRoutines.P_ShutDownAnimations;
 end;
 
 end.

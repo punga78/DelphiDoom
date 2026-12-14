@@ -2761,7 +2761,7 @@ begin
 
   TEngineRandomRoutines.M_ClearRandom;
   PS_NewWorld;
-  P_ACSInitNewGame;
+  TAcsScriptRoutines.P_ACSInitNewGame;
 
   TGameSession.RespawnMonsters := TSkillSpeed.RespawnMonsters(ASkill = sk_nightmare, TGameSession.RespawnParm);
 
