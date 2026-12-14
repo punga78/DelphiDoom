@@ -3,9 +3,9 @@
 {  DelphiDoom: Doom 3 game library - idAI: spawn, activation and its scripts }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.h, AI.cpp, AI_events.cpp (idAI:    }
-{  Spawn, Think, SetChatSound, Hide, Show, Activate, UpdateAIScript, the      }
-{  script variables). No perception, no AAS navigation, no movement, no       }
-{  combat and no cinematics.                                                  }
+{  Spawn, Think, SetChatSound, Hide, Show, Activate, UpdateAIScript, Turn,    }
+{  GetTalkState, the script variables). No perception, no AAS navigation, no  }
+{  movement, no combat and no cinematics.                                     }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -24,13 +24,17 @@ unit DelphiDoom.D3Game.AI;
 interface
 
 uses
-  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.EntityEvents;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.EntityEvents,
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.AI.Turn;
 
 type
+  /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
+  TD3TalkState = (Never, Dead, Ok, Busy);
+
   /// <summary>
   ///   idAI: a monster or a character as a spawned, animated entity. It is hidden or visible and solid as the original
   ///   at the spawn. When visible or hidden it runs the script of its object (a hidden one without the animation
-  ///   states). Its senses, movement and combat are not ported.
+  ///   states), and a visible one turns toward its ideal yaw. Its senses, movement and combat are not ported.
   /// </summary>
   TD3AI = class(TD3Actor)
   strict private
@@ -39,7 +43,12 @@ type
     FChatTime: Integer;
     FAllowMovement: Boolean;
     FAllowJointMod: Boolean;
+    FTurning: TD3AITurn;
+    FTalkState: TD3TalkState;
     procedure SpawnAI;
+    procedure ReadTurnAndTalk;
+    procedure Turn;
+    procedure SetTurnWeights(const AFraction: Single);
     procedure SetBodyContents;
     procedure SetChatSound;
     procedure StartAmbientSound;
@@ -49,6 +58,11 @@ type
     procedure UpdateAIScript;
     procedure ClearFrameFlags;
   public
+    /// <summary>An AI facing yaw 0 that nobody can talk to until it is spawned</summary>
+    constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
+      const AAnimation: ID3Animation);
+    /// <summary>Frees the turning state</summary>
+    destructor Destroy; override;
     /// <summary>idAI::Spawn (the classes above it have run)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The <c>EVENT</c> line of <c>activate</c></summary>
@@ -65,6 +79,16 @@ type
     procedure BecomeSolid;
     /// <summary>idAI::StopMove( MOVE_STATUS_DONE ): the movement flags of the script object</summary>
     procedure StopMove;
+    /// <summary>idAI::TurnToward( pos ): the ideal yaw toward a point of the world</summary>
+    procedure TurnTowardPoint(const APoint: TIdVec3);
+    /// <summary>idAI::Event_AnimTurn: an angle of 0 ends the animated turn and restores the blend weights</summary>
+    procedure AnimTurn(const AAngles: Single);
+    /// <summary>idAI::GetTalkState</summary>
+    function GetTalkState: TD3TalkState;
+    /// <summary>idAI::Event_SetTalkState; a value out of the range is an error of the game</summary>
+    procedure SetTalkState(const AState: Integer);
+    /// <summary>The current and ideal yaw and the turn rate</summary>
+    property Turning: TD3AITurn read FTurning;
     /// <summary>idAI::allowMove</summary>
     property AllowMovement: Boolean read FAllowMovement write FAllowMovement;
     /// <summary>idAI::allowJointMod</summary>
@@ -80,12 +104,11 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.Vec3,
-  DelphiDoom.Geometry.Bounds,
+  System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Models.Anim.Types, DelphiDoom.Models.Anim.Blend.Types,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Collision.Types,
   DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
-  DelphiDoom.D3Game.Entity;
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf;
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
@@ -101,6 +124,7 @@ const
   SDestinationUnreachable = 'AI_DEST_UNREACHABLE';
   SObstacleInPath = 'AI_OBSTACLE_IN_PATH';
   SBlocked = 'AI_BLOCKED';
+  SInvalidTalkState = 'Invalid talk state (%d)';
   MASK_MONSTERSOLID = CONTENTS_SOLID or CONTENTS_MONSTERCLIP or CONTENTS_BODY;
   MILLISECONDS_PER_SECOND = 1000;
 
@@ -118,6 +142,98 @@ begin
     end);
 end;
 
+constructor TD3AI.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
+  const AAnimation: ID3Animation);
+begin
+  inherited Create(AWorld, AEventCanceller, AAnimation);
+  FTurning := TD3AITurn.Create;
+end;
+
+destructor TD3AI.Destroy;
+begin
+  // the inherited destructors run the destroy script, which may still ask for the yaw
+  inherited Destroy;
+  FreeAndNil(FTurning);
+end;
+
+procedure TD3AI.ReadTurnAndTalk;
+var
+  LName: AnsiString;
+begin
+  FTurning.Reset(ViewAxis.Rows[0].ToYaw, SpawnArgs.GetFloat('turn_rate', '360'));
+  // the key alone counts, also when it is empty
+  if not SpawnArgs.GetString('npc_name', '', LName) then
+    FTalkState := TD3TalkState.Never
+  else if SpawnArgs.GetBool('talks') then
+    FTalkState := TD3TalkState.Ok
+  else
+    FTalkState := TD3TalkState.Busy;
+end;
+
+procedure TD3AI.Turn;
+var
+  LFlags: TAnimFlags;
+  LRotation: TIdMat3;
+begin
+  if FTurning.Rate = 0 then
+    Exit;
+  // the animator may have marked the animation as one that does not turn
+  if (not Anims.Legs.Disabled) and (not Anims.Legs.AnimDone(0)) then
+    LFlags := Anims.Legs.GetAnimFlags
+  else
+    LFlags := Anims.Torso.GetAnimFlags;
+  if LFlags.AiNoTurn then
+    Exit;
+  if (FTurning.AnimAngles <> 0) and LFlags.AnimTurn and Assigned(Game) then
+  begin
+    // set the blend between no turn and full turn
+    SetTurnWeights(FTurning.AnimFraction);
+    // the total rotation from the start of the animation
+    Animator.GetDeltaRotation(0, Game.GetTime, LRotation);
+    FTurning.FollowAnim(LRotation.Rows[0].ToYaw);
+  end
+  else
+    FTurning.Advance(D3_USERCMD_MSEC);
+  SetViewYaw(FTurning.CurrentYaw);
+end;
+
+procedure TD3AI.SetTurnWeights(const AFraction: Single);
+begin
+  Animator.CurrentAnim(ANIMCHANNEL_LEGS).SetSyncedAnimWeight(0, 1 - AFraction);
+  Animator.CurrentAnim(ANIMCHANNEL_LEGS).SetSyncedAnimWeight(1, AFraction);
+  Animator.CurrentAnim(ANIMCHANNEL_TORSO).SetSyncedAnimWeight(0, 1 - AFraction);
+  Animator.CurrentAnim(ANIMCHANNEL_TORSO).SetSyncedAnimWeight(1, AFraction);
+end;
+
+procedure TD3AI.TurnTowardPoint(const APoint: TIdVec3);
+begin
+  FTurning.TurnTowardDirection(APoint - GetPhysics.GetOrigin);
+end;
+
+procedure TD3AI.AnimTurn(const AAngles: Single);
+begin
+  FTurning.BeginAnimTurn(AAngles);
+  if AAngles = 0 then
+    SetTurnWeights(0);
+end;
+
+function TD3AI.GetTalkState: TD3TalkState;
+begin
+  if (FTalkState <> TD3TalkState.Never) and GetFlag(SDead) then
+    Exit(TD3TalkState.Dead);
+  if IsHidden then
+    Exit(TD3TalkState.Never);
+  Result := FTalkState;
+end;
+
+procedure TD3AI.SetTalkState(const AState: Integer);
+begin
+  if (AState < Ord(Low(TD3TalkState))) or (AState > Ord(High(TD3TalkState))) then
+    ScriptError(AnsiString(Format(SInvalidTalkState, [AState])))
+  else
+    FTalkState := TD3TalkState(AState);
+end;
+
 procedure TD3AI.SpawnAI;
 var
   LOrigin: TIdVec3;
@@ -129,6 +245,7 @@ begin
   Animator.SetRemoveOriginOffset(True);
   FAllowMovement := True;
   FAllowJointMod := True;
+  ReadTurnAndTalk;
 
   SetBodyContents;
   // move up to make sure the monster is at least an epsilon above the floor
@@ -273,7 +390,9 @@ begin
     else
     begin
       UpdateAIScript;
-      // the movement of the original is here
+      // the movement of the original is here, and it turns first
+      if not GetFlag(SDead) then
+        Turn;
       RunPhysics;
       CheckBlink;
     end;

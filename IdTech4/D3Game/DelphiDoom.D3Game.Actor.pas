@@ -84,6 +84,8 @@ type
     procedure SetTeam(const ATeam: Integer);
     /// <summary>idActor::rank; idAI reads it again</summary>
     procedure SetRank(const ARank: Integer);
+    /// <summary>The view axis of an upright actor facing that yaw, in degrees</summary>
+    procedure SetViewYaw(const AYaw: Single);
     /// <summary>idActor::UpdateScript: the state function of the script</summary>
     procedure UpdateScript;
     /// <summary>idActor::UpdateAnimState: the functions of the animation states</summary>
@@ -138,7 +140,7 @@ type
     property Team: Integer read FTeam;
     /// <summary>The <c>offsetModel</c> key</summary>
     property ModelOffset: TIdVec3 read FModelOffset;
-    /// <summary>idActor::viewAxis: the axis of the physics at the spawn</summary>
+    /// <summary>idActor::viewAxis: the axis of the physics at the spawn, then the one the mind turns</summary>
     property ViewAxis: TIdMat3 read FViewAxis;
     /// <summary>The <c>use_combat_bbox</c> key</summary>
     property UseCombatBounds: Boolean read FUseCombatBounds;
@@ -155,7 +157,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Animator,
+  System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Angles,
+  DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Animator,
   DelphiDoom.Models.Anim.Types, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
   DelphiDoom.D3Game.AnimState, DelphiDoom.D3Game.Light, DelphiDoom.Models.Anim.Blend.Types;
 
@@ -613,6 +616,11 @@ end;
 procedure TD3Actor.PreventPain(const ASeconds: Single);
 begin
   FPainTime := CurrentTime + Round(ASeconds * D3_SEC2MS);
+end;
+
+procedure TD3Actor.SetViewYaw(const AYaw: Single);
+begin
+  FViewAxis := TIdRotationConversions.AnglesToMat(TIdAngles.Create(0, AYaw, 0));
 end;
 
 procedure TD3Actor.ScriptError(const AText: AnsiString);
