@@ -223,9 +223,9 @@ var
   LInfo: TNetSetupInfo;
 begin
   if TGameSession.ConsolePlayer <> 0 then
-    SUC_StartingNetwork('listening for network start info...')
+    TStartupConsoleRoutines.SUC_StartingNetwork('listening for network start info...')
   else
-    SUC_StartingNetwork('sending network start info...');
+    TStartupConsoleRoutines.SUC_StartingNetwork('sending network start info...');
 
   LInfo := Default(TNetSetupInfo);
   LInfo.EngineVersion := TMainRoutines.D_EngineVersion;
@@ -277,7 +277,7 @@ begin
 {$ENDIF}
   end;
 
-  SUC_FinishedNetwork;
+  TStartupConsoleRoutines.SUC_FinishedNetwork;
 end;
 
 procedure TEngineNetGame.Start;

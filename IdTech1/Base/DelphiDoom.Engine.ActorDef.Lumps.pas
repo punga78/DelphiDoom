@@ -207,7 +207,7 @@ begin
   SC_ParseStatedefLump;
 
 {$IFNDEF FPC}
-  SUC_Disable;
+  TStartupConsoleRoutines.SUC_Disable;
 {$ENDIF}
 
   LLumps := TDNumberList.Create;
@@ -222,19 +222,19 @@ begin
           LLumps.Add(LIndex);
 
 {$IFNDEF FPC}
-    SUC_SecondaryProgressInit(LLumps.Count);
+    TStartupConsoleRoutines.SUC_SecondaryProgressInit(LLumps.Count);
 {$ENDIF}
 
     for LIndex := 0 to LLumps.Count - 1 do
     begin
 {$IFNDEF FPC}
-      SUC_SecondaryProgress(LIndex);
+      TStartupConsoleRoutines.SUC_SecondaryProgress(LIndex);
 {$ENDIF}
       ParseText(FLumps.TextOf(LLumps[LIndex]));
     end;
 
 {$IFNDEF FPC}
-    SUC_SecondaryProgressDone;
+    TStartupConsoleRoutines.SUC_SecondaryProgressDone;
 {$ENDIF}
     ParsePakTexts(ACTORDEF_LUMP_NAME);
     ParsePakTexts(ACTORDEF_LUMP_NAME + '.txt');
@@ -249,7 +249,7 @@ begin
   end;
 
 {$IFNDEF FPC}
-  SUC_Enable;
+  TStartupConsoleRoutines.SUC_Enable;
 {$ENDIF}
 end;
 

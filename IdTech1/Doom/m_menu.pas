@@ -4236,7 +4236,7 @@ begin
       M_StartSound(nil, quitsounds2[TDelphiRoutines._SHR(TGameSession.GameTic, 2) and 7])
     else
       M_StartSound(nil, quitsounds[TDelphiRoutines._SHR(TGameSession.GameTic, 2) and 7]);
-    I_WaitVBL(1000);
+    TSystemRoutines.I_WaitVBL(1000);
   end;
   G_Quit;
 end;
@@ -4870,7 +4870,7 @@ begin
           I_SetPalette(palette);
           V_SetPalette(palette);
 {$ELSE}
-          IV_SetPalette(palette);
+          TVideoOutputRoutines.IV_SetPalette(palette);
 {$ENDIF}
           Z_ChangeTag(palette, PU_CACHE);
           result := true;

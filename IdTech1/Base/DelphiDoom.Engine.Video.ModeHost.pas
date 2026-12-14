@@ -145,7 +145,7 @@ end;
 
 procedure TEngineVideoModeHost.AdjustWindowMode;
 begin
-  I_VideoServices.SizeLimiter.Limit(WINDOWWIDTH, WINDOWHEIGHT);
+  TSystemRoutines.I_VideoServices.SizeLimiter.Limit(WINDOWWIDTH, WINDOWHEIGHT);
 end;
 
 procedure TEngineVideoModeHost.RestoreWindowPosition(const AMode: Integer);
@@ -157,7 +157,7 @@ begin
   begin
     SetWindowLong(hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
     SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, WINDOWWIDTH, WINDOWHEIGHT, SWP_SHOWWINDOW);
-    I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
+    TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
     SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, WINDOWWIDTH + LDeltaWidth,
       WINDOWHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
@@ -222,7 +222,7 @@ end;
 // like: a screen of 1024 pixels is made 2 narrower (see IMemoryStallHack)
 function TEngineVideoModeHost.ApplyMemoryStallHack: Boolean;
 begin
-  Result := I_VideoServices.StallHack.Apply(SCREENWIDTH, FFixStallHack());
+  Result := TSystemRoutines.I_VideoServices.StallHack.Apply(SCREENWIDTH, FFixStallHack());
 end;
 
 procedure TEngineVideoModeHost.ReinitializeScreens;

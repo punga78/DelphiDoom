@@ -100,14 +100,14 @@ end;
 
 procedure TMidiFileMusicBackend.Shutdown;
 begin
-  I_StopMidi;
-  I_ShutDownMidi;
+  TMidiRoutines.I_StopMidi;
+  TMidiRoutines.I_ShutDownMidi;
 end;
 
 procedure TMidiFileMusicBackend.PlayFile(const AFileName: string);
 begin
   I_PlayMidi(AFileName);
-  I_SetMusicVolumeMidi(snd_MusicVolume);
+  TMidiRoutines.I_SetMusicVolumeMidi(snd_MusicVolume);
 end;
 
 function TMidiFileMusicBackend.Register(AData: Pointer; ASize: Integer;
@@ -151,32 +151,32 @@ end;
 
 procedure TMidiFileMusicBackend.Stop(AContext: NativeInt);
 begin
-  I_StopMidi;
+  TMidiRoutines.I_StopMidi;
 end;
 
 procedure TMidiFileMusicBackend.Pause(AContext: NativeInt);
 begin
-  I_PauseMidi;
+  TMidiRoutines.I_PauseMidi;
 end;
 
 procedure TMidiFileMusicBackend.Resume(AContext: NativeInt);
 begin
-  I_ResumeMidi;
+  TMidiRoutines.I_ResumeMidi;
 end;
 
 procedure TMidiFileMusicBackend.SetVolume(AVolume: Integer);
 begin
-  I_SetMusicVolumeMidi(AVolume);
+  TMidiRoutines.I_SetMusicVolumeMidi(AVolume);
 end;
 
 procedure TMidiFileMusicBackend.Process;
 begin
-  I_ProcessMidi;
+  TMidiRoutines.I_ProcessMidi;
 end;
 
 procedure TMidiFileMusicBackend.PrepareForNewSong;
 begin
-  I_StopMidi;
+  TMidiRoutines.I_StopMidi;
 end;
 
 end.

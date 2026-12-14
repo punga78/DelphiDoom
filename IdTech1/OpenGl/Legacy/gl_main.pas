@@ -322,7 +322,7 @@ begin
   begin
     SetWindowLong(hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
     SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
-    I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
+    TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
     SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH + LDeltaWidth,
       SCREENHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
@@ -466,7 +466,7 @@ begin
   end;
 
   if not fullscreen then
-    I_GetWindowPosition(windowxpos, windowypos);
+    TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
 
 {$IFNDEF HEXEN}
   if (TGameSession.GameState = GS_ENDOOM) or enterendoom then
@@ -498,7 +498,7 @@ begin
     repeat
       LNowTime := I_GetTime;
       LTics := LNowTime - LWipeStart;
-      I_WaitVBL(1);
+      TSystemRoutines.I_WaitVBL(1);
     until LTics <> 0;
     LWipeStart := LNowTime;
     LDone :=
@@ -529,7 +529,7 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.I_SetPalette(const APalette: PByteArray);
 begin
-  I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]),
+  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]),
     System.PCardinal(@curpal[0]));
 end;
 

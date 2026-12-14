@@ -3899,7 +3899,7 @@ begin
   if not TGameSession.NetGame then
   begin
     M_StartSound(nil, Ord(sfx_chat));
-    I_WaitVBL(1000);
+    TSystemRoutines.I_WaitVBL(1000);
   end;
   G_Quit;
 end;

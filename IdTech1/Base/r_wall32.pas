@@ -525,7 +525,7 @@ begin
   while AParms.start <= AParms.stop do
   begin
     R_RenderWall32(@wallcache[AParms.start]);
-    ThreadInc(AParms.start);
+    TThreadRoutines.ThreadInc(AParms.start);
   end;
 
   while true do
@@ -536,7 +536,7 @@ begin
     LPart := (LStop - LStart) div 2;
     if LPart > 2 then
     begin
-      ThreadSet(AParms.stop, AParms.stop - LPart);
+      TThreadRoutines.ThreadSet(AParms.stop, AParms.stop - LPart);
       LStart := AParms.stop + 1;
       for LI := LStart to LStop do
         R_RenderWall32(@wallcache[LI]);

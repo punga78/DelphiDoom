@@ -69,31 +69,10 @@ procedure Z_ConfigureZone(const AAllocator: IZoneAllocator);
 
 //==============================================================================
 //
-// Z_Init
-//
-//==============================================================================
-procedure Z_Init;
-
-//==============================================================================
-//
-// Z_ShutDown
-//
-//==============================================================================
-procedure Z_ShutDown;
-
-//==============================================================================
-//
 // Z_Malloc
 //
 //==============================================================================
 function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
-
-//==============================================================================
-//
-// Z_Malloc2
-//
-//==============================================================================
-function Z_Malloc2(ASize: integer; ATag: integer; AUser: pointer): pointer;
 
 //==============================================================================
 //
@@ -122,28 +101,6 @@ function Z_Size(APointer: pointer): integer;
 //
 //==============================================================================
 function Z_FreeTags(ALowTag: integer; AHighTag: integer): boolean;
-
-//==============================================================================
-//
-// Z_MoveUsers
-// A table of user pointers has been moved: the blocks follow it.
-//
-//==============================================================================
-procedure Z_MoveUsers(AOldStart: pointer; AByteCount: integer; ANewStart: pointer);
-
-//==============================================================================
-//
-// Z_DumpHeap
-//
-//==============================================================================
-procedure Z_DumpHeap(ALowTag: integer; AHighTag: integer);
-
-//==============================================================================
-//
-// Z_FileDumpHeapf
-//
-//==============================================================================
-procedure Z_FileDumpHeapf(var AFile: file);
 
 //==============================================================================
 //
@@ -250,24 +207,9 @@ begin
   TZoneRoutines.Z_ConfigureZone(AAllocator);
 end;
 
-procedure Z_Init;
-begin
-  TZoneRoutines.Z_Init;
-end;
-
-procedure Z_ShutDown;
-begin
-  TZoneRoutines.Z_ShutDown;
-end;
-
 function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
 begin
   Result := TZoneRoutines.Z_Malloc(ASize, ATag, AUser);
-end;
-
-function Z_Malloc2(ASize: integer; ATag: integer; AUser: pointer): pointer;
-begin
-  Result := TZoneRoutines.Z_Malloc2(ASize, ATag, AUser);
 end;
 
 function Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer;
@@ -288,21 +230,6 @@ end;
 function Z_FreeTags(ALowTag: integer; AHighTag: integer): boolean;
 begin
   Result := TZoneRoutines.Z_FreeTags(ALowTag, AHighTag);
-end;
-
-procedure Z_MoveUsers(AOldStart: pointer; AByteCount: integer; ANewStart: pointer);
-begin
-  TZoneRoutines.Z_MoveUsers(AOldStart, AByteCount, ANewStart);
-end;
-
-procedure Z_DumpHeap(ALowTag: integer; AHighTag: integer);
-begin
-  TZoneRoutines.Z_DumpHeap(ALowTag, AHighTag);
-end;
-
-procedure Z_FileDumpHeapf(var AFile: file);
-begin
-  TZoneRoutines.Z_FileDumpHeapf(AFile);
 end;
 
 procedure Z_FileDumpHeap(const AFileName: string);

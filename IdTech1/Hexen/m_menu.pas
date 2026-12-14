@@ -3959,7 +3959,7 @@ begin
   if not TGameSession.NetGame then
   begin
     TSoundRoutines.S_StartSound(nil, Ord(SFX_CHAT));
-    I_WaitVBL(1000);
+    TSystemRoutines.I_WaitVBL(1000);
   end;
   I_Quit;
 end;

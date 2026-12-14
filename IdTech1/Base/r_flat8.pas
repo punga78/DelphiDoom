@@ -251,7 +251,7 @@ begin
   begin
     LItem := @flatcache8[AParms.start];
     LItem.func(LItem);
-    ThreadInc(AParms.start);
+    TThreadRoutines.ThreadInc(AParms.start);
   end;
 
   // No further operations in main thread
@@ -269,7 +269,7 @@ begin
     LPart := (LStop - LStart) div 2;
     if LPart > 2 then
     begin
-      ThreadSet(AParms.stop, AParms.stop - LPart);
+      TThreadRoutines.ThreadSet(AParms.stop, AParms.stop - LPart);
       LStart := AParms.stop + 1;
       for LI := LStart to LStop do
       begin

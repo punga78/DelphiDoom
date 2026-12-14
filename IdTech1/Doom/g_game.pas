@@ -1296,7 +1296,7 @@ var
   LImousey: integer;
   LCmd_jump, LCmd_crouch: byte;
 begin
-  LBase := I_BaseTiccmd;    // empty, or external driver
+  LBase := TSystemRoutines.I_BaseTiccmd;    // empty, or external driver
 
   TDelphiRoutines.memcpy(ACommand, LBase, SizeOf(ACommand^));
 
@@ -2628,7 +2628,7 @@ begin
 
   LMaxsize := SAVEGAMESIZE + PS_MapScriptSaveSize;
   repeat
-    savebuffer := Z_Malloc2(LMaxsize, PU_STATIC, nil);
+    savebuffer := TZoneRoutines.Z_Malloc2(LMaxsize, PU_STATIC, nil);
     if not Assigned(savebuffer) then
       LMaxsize := LMaxsize * 3 div 4;
   until Assigned(savebuffer);
@@ -3063,7 +3063,7 @@ begin
   // Generate a new buffer twice the size
   LNew_length := LCurrent_length + $80000;
 
-  LNew_demobuffer := Z_Malloc2(LNew_length, PU_STATIC, nil);
+  LNew_demobuffer := TZoneRoutines.Z_Malloc2(LNew_length, PU_STATIC, nil);
   if not Assigned(LNew_demobuffer) then
     TGameRoutines.G_CheckDemoStatus;
 
@@ -3135,7 +3135,7 @@ begin
     LMaxsize := $80000; // JVAL Originally was $20000
 
   repeat
-    demobuffer := Z_Malloc2(LMaxsize, PU_STATIC, nil);
+    demobuffer := TZoneRoutines.Z_Malloc2(LMaxsize, PU_STATIC, nil);
     if not Assigned(demobuffer) then
       LMaxsize := LMaxsize * 3 div 4;
   until Assigned(demobuffer);

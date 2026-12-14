@@ -82,7 +82,7 @@ end;
 
 procedure TEngineVideoWindowHost.Quit;
 begin
-  I_Destroy(0);
+  TSystemRoutines.I_Destroy(0);
 end;
 
 end.

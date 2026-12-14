@@ -691,15 +691,15 @@ end;
 // of the composition itself is handled; the shutdown needs the network, the defaults and the input
 procedure ComposeFatalError(const ALog: ILog);
 begin
-  I_ConfigureFatalError(TEngineSystemFactory.CreateFatalErrorHandler(TEngineFatalErrorSteps.Create(ALog)));
+  TSystemRoutines.I_ConfigureFatalError(TEngineSystemFactory.CreateFatalErrorHandler(TEngineFatalErrorSteps.Create(ALog)));
 end;
 
 procedure ComposeSystem(const ALog: ILog; const ACommandLine: ICommandLine; const ANetGame: IEngineNetGame;
   const ADefaults: IEngineDefaults; const AInput: IInputPoller;
   const ADisplay: IEngineDisplayOutput);
 begin
-  I_ConfigureNetOptions(TEngineSystemFactory.CreateNetCommandLineReader(ACommandLine, ALog));
-  I_ConfigureShutdown(TEngineSystemFactory.CreateShutdownSequence(
+  TNetOptionRoutines.I_ConfigureNetOptions(TEngineSystemFactory.CreateNetCommandLineReader(ACommandLine, ALog));
+  TSystemRoutines.I_ConfigureShutdown(TEngineSystemFactory.CreateShutdownSequence(
     TEngineShutdownPlan.Create(ANetGame, ADefaults, AInput, ADisplay, ACommandLine), ALog,
     procedure(ACode: Integer)
     begin
@@ -716,7 +716,7 @@ begin
   TMainRoutines.D_ConfigureNetGame(LNetGame);
   G_ConfigureNetGame(LNetGame);
   TRendererMain.R_ConfigureNetGame(LNetGame);
-  I_ConfigureNetGame(LNetGame);
+  TSystemRoutines.I_ConfigureNetGame(LNetGame);
   Result := LNetGame;
 end;
 
@@ -743,7 +743,7 @@ begin
     TEngineKeyMap.Create,
     TEngineInputSink.Create, ALog, NUMJOYBUTTONS);
   Result := LPoller;
-  I_ConfigureInput(LPoller);
+  TSystemRoutines.I_ConfigureInput(LPoller);
   G_ConfigureInput(LPoller);
   LWindowMessages := TVideoFactory.CreateWindowMessages(TEngineVideoWindowHost.Create(LPoller));
 {$IFDEF OPENGL}
@@ -794,13 +794,13 @@ var
 begin
   // the MIDI files that the player of the midi stream plays (snd_uselegacymidiplayer = 0, 2)
   // are turned into the events of the stream by a sequencer for each song
-  I_ConfigureMidi(TEngineMidiSongPlayer.Create(TMidiFactory.CreateSequencerFactory(ALog), ALog,
+  TMidiRoutines.I_ConfigureMidi(TEngineMidiSongPlayer.Create(TMidiFactory.CreateSequencerFactory(ALog), ALog,
     I_SelectDefaultMidiDevice));
   // the legacy player (snd_uselegacymidiplayer = 1) and the choice of the player and the device
-  I_ConfigureLegacyMidi(TEngineSystemFactory.CreateLegacyMidiPlayer(ALog));
-  I_ConfigureMidiOptions(ACommandLine);
+  TLegacyMidiRoutines.I_ConfigureLegacyMidi(TEngineSystemFactory.CreateLegacyMidiPlayer(ALog));
+  TMidiRoutines.I_ConfigureMidiOptions(ACommandLine);
   // the tracker music (MOD, S3M, XM, IT)
-  I_ConfigureMik(TEngineSystemFactory.CreateModuleMusicPlayer(ALog,
+  TMikRoutines.I_ConfigureMik(TEngineSystemFactory.CreateModuleMusicPlayer(ALog,
     function: NativeUInt
     begin
       Result := hMainWnd;
@@ -1161,7 +1161,7 @@ begin
   Result := LDefaults;
   LDefaults.RegisterCommands;
   TMainRoutines.D_ConfigureDefaults(Result);
-  I_ConfigureDefaults(Result);
+  TSystemRoutines.I_ConfigureDefaults(Result);
 end;
 
 // The functions that scripts can call: the registry, with the units of script that are classes
@@ -1390,8 +1390,8 @@ begin
     TEngineConsoleLumpSource.Create(ALumps), TEngineConsoleLumpFiles.Create(LFiles, ASaveFileNames),
     ALog));
   Result := TPlatformFactory.CreateTempFiles(TEngineTempDirectory.Create(ASaveFileNames), AStore);
-  I_ConfigureTempFiles(Result);
-  I_ConfigurePlatform(TPlatformFactory.CreateServices);
+  TTempFileRoutines.I_ConfigureTempFiles(Result);
+  TSystemRoutines.I_ConfigurePlatform(TPlatformFactory.CreateServices);
 end;
 
 // The lights (udmf_lights, p_lights): the random of the game, the flicker rules and the numbers
@@ -1497,9 +1497,9 @@ var
 begin
   // one factory of real threads for the TDThread of the renderer and for the pools of mt_utils
   LThreads := TThreadingFactory.CreateThreadFactory;
-  I_ConfigureThreads(LThreads);
+  TThreadRoutines.I_ConfigureThreads(LThreads);
   LMessages := TEngineThreadServices.Create;
-  MT_ConfigureThreads(TThreadingFactory.CreatePoolFactory(LThreads), LMessages,
+  TWorkerRoutines.MT_ConfigureThreads(TThreadingFactory.CreatePoolFactory(LThreads), LMessages,
     LMessages as IWorkerMemoryOps);
 end;
 
@@ -1934,8 +1934,8 @@ begin
       LStore.EnsureDirectory(APath);
     end, CD_WORKDIR);
   // the program works in the folder of the data of its game (bin\Game), wherever its executable was built
-  M_ConfigureDataFolder(TDataFolderFactory.CreateLocator);
-  M_ConfigureArgv(TCommandLineFactory.CreateStartup(TCommandLineFactory.CreateBuilder, LSaveFileNames,
+  TArgvRoutines.M_ConfigureDataFolder(TDataFolderFactory.CreateLocator);
+  TArgvRoutines.M_ConfigureArgv(TCommandLineFactory.CreateStartup(TCommandLineFactory.CreateBuilder, LSaveFileNames,
     TEngineProgramEnvironment.Create, APPNAME, DEFARGVFILENAME), LCommandLine, LSaveFileNames);
   LParity.AttachCommandLine(LCommandLine);
   LRandom := TMathCoreFactory.CreateGameRandom(TParitySwitchEntropy.Create(
@@ -1947,7 +1947,7 @@ begin
     begin
       Result := LContext.IsDeveloperMode;
     end);
-  I_ConfigureLog(LLog);
+  TSystemRoutines.I_ConfigureLog(LLog);
   // the fatal errors are handled from here on
   ComposeFatalError(LLog);
   // The WAD services and the PAK file system: the classes that read files receive them

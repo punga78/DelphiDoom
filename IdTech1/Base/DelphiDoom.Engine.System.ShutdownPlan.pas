@@ -139,12 +139,12 @@ begin
   Add('I_ShutDownTempFiles: Shut down temporary file managment.'#13#10,
     procedure
     begin
-      I_ShutDownTempFiles;
+      TTempFileRoutines.I_ShutDownTempFiles;
     end);
   Add(Format('I_ShutDownIO: Shut down input/output.'#13#10'Halt(%d)'#13#10, [ACode]),
     procedure
     begin
-      I_ShutDownIO;
+      TIoRoutines.I_ShutDownIO;
     end);
   Result := LSteps;
 end;

@@ -59,94 +59,10 @@ type
 
 //==============================================================================
 //
-// SUC_Open
-//
-//==============================================================================
-procedure SUC_Open;
-
-//==============================================================================
-//
-// SUC_Close
-//
-//==============================================================================
-procedure SUC_Close;
-
-//==============================================================================
-//
 // SUC_Outproc
 //
 //==============================================================================
 procedure SUC_Outproc(const AText: string);
-
-//==============================================================================
-//
-// SUC_Progress
-//
-//==============================================================================
-procedure SUC_Progress(const APosition: integer);
-
-//==============================================================================
-//
-// SUC_SetGameMode
-//
-//==============================================================================
-procedure SUC_SetGameMode(const AGameName: string);
-
-//==============================================================================
-//
-// SUC_GetHandle
-//
-//==============================================================================
-function SUC_GetHandle: HWND;
-
-//==============================================================================
-//
-// SUC_Enable
-//
-//==============================================================================
-procedure SUC_Enable;
-
-//==============================================================================
-//
-// SUC_Disable
-//
-//==============================================================================
-procedure SUC_Disable;
-
-//==============================================================================
-//
-// SUC_SecondaryProgressInit
-//
-//==============================================================================
-procedure SUC_SecondaryProgressInit(const APosition: integer);
-
-//==============================================================================
-//
-// SUC_SecondaryProgressDone
-//
-//==============================================================================
-procedure SUC_SecondaryProgressDone;
-
-//==============================================================================
-//
-// SUC_SecondaryProgress
-//
-//==============================================================================
-procedure SUC_SecondaryProgress(const APosition: integer);
-
-//==============================================================================
-//
-// SUC_StartingNetwork
-//
-//==============================================================================
-procedure SUC_StartingNetwork(const AMessage: string);
-
-//==============================================================================
-//
-// SUC_FinishedNetwork
-//
-//==============================================================================
-procedure SUC_FinishedNetwork;
 
 type
   /// <summary>
@@ -219,69 +135,9 @@ var
 var
   suc_progress2parm: integer;
 
-procedure SUC_Open;
-begin
-  TStartupConsoleRoutines.SUC_Open;
-end;
-
-procedure SUC_Close;
-begin
-  TStartupConsoleRoutines.SUC_Close;
-end;
-
 procedure SUC_Outproc(const AText: string);
 begin
   TStartupConsoleRoutines.SUC_Outproc(AText);
-end;
-
-procedure SUC_Progress(const APosition: integer);
-begin
-  TStartupConsoleRoutines.SUC_Progress(APosition);
-end;
-
-procedure SUC_SetGameMode(const AGameName: string);
-begin
-  TStartupConsoleRoutines.SUC_SetGameMode(AGameName);
-end;
-
-function SUC_GetHandle: HWND;
-begin
-  Result := TStartupConsoleRoutines.SUC_GetHandle;
-end;
-
-procedure SUC_Enable;
-begin
-  TStartupConsoleRoutines.SUC_Enable;
-end;
-
-procedure SUC_Disable;
-begin
-  TStartupConsoleRoutines.SUC_Disable;
-end;
-
-procedure SUC_SecondaryProgressInit(const APosition: integer);
-begin
-  TStartupConsoleRoutines.SUC_SecondaryProgressInit(APosition);
-end;
-
-procedure SUC_SecondaryProgressDone;
-begin
-  TStartupConsoleRoutines.SUC_SecondaryProgressDone;
-end;
-
-procedure SUC_SecondaryProgress(const APosition: integer);
-begin
-  TStartupConsoleRoutines.SUC_SecondaryProgress(APosition);
-end;
-
-procedure SUC_StartingNetwork(const AMessage: string);
-begin
-  TStartupConsoleRoutines.SUC_StartingNetwork(AMessage);
-end;
-
-procedure SUC_FinishedNetwork;
-begin
-  TStartupConsoleRoutines.SUC_FinishedNetwork;
 end;
 
 //==============================================================================

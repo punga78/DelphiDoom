@@ -925,7 +925,7 @@ var
 begin
   LPclass := Ord(TGameSession.Players[TGameSession.ConsolePlayer]._class);
 
-  LBase := I_BaseTiccmd;    // empty, or external driver
+  LBase := TSystemRoutines.I_BaseTiccmd;    // empty, or external driver
 
   TDelphiRoutines.memcpy(ACommand, LBase, SizeOf(ACommand^));
 

@@ -75,7 +75,7 @@ end;
 
 procedure TEngineNetServices.PollInput;
 begin
-  I_StartTic;
+  TSystemRoutines.I_StartTic;
   TMainRoutines.D_ProcessEvents;
 end;
 
@@ -128,11 +128,11 @@ begin
   while FClock.Steps(TICRATE) < LStopTic do
   begin
     FClock.Wait(1);
-    I_StartTic;
-    I_ProcessWindows;
+    TSystemRoutines.I_StartTic;
+    TSystemRoutines.I_ProcessWindows;
   end;
 
-  I_StartTic;
+  TSystemRoutines.I_StartTic;
   repeat
     LEvent := @events[eventtail];
     if (LEvent._type = ev_keydown) and (LEvent.data1 = KEY_ESCAPE) then

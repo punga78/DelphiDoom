@@ -39,7 +39,7 @@ begin
     TLogChannel.ErrorFile:
       fprintf(stderr, AText);
     TLogChannel.Dialog:
-      I_IOErrorMessageBox(AText);
+      TIoRoutines.I_IOErrorMessageBox(AText);
   end;
 end;
 

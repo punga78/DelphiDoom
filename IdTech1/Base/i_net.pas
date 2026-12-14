@@ -43,14 +43,6 @@ uses
 
 //==============================================================================
 //
-// I_ConfigureNetOptions
-// Gives the unit the reader of the options of the network game. The composition root calls it
-//
-//==============================================================================
-procedure I_ConfigureNetOptions(const AReader: INetCommandLineReader);
-
-//==============================================================================
-//
 // I_InitNetwork
 // Called by TEngineNetGame.Start: reads the options of the network game from the command line
 //   -dup <n>, -extratic, -port <n>, -left, -right, -back, -drone and
@@ -95,11 +87,6 @@ uses
 var
   // given by the composition root (I_ConfigureNetOptions)
   net_reader: INetCommandLineReader = nil;
-
-procedure I_ConfigureNetOptions(const AReader: INetCommandLineReader);
-begin
-  TNetOptionRoutines.I_ConfigureNetOptions(AReader);
-end;
 
 procedure I_InitNetwork;
 begin

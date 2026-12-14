@@ -1647,7 +1647,7 @@ begin
     I_Error('R_MakeMenuThumbnail(): the thumbnails are not configured (ComposeEngine was not called)');
 
 {$IFNDEF OPENGL}
-  I_BlitBuffer;
+  TVideoOutputRoutines.I_BlitBuffer;
 {$ENDIF}
   SetLength(LBuf, SCREENWIDTH * SCREENHEIGHT * 4);
   I_ReadScreen32(Pointer(LBuf));
@@ -1772,7 +1772,7 @@ end;
 class procedure TRendererMain.R_SetPalette64;
 begin
   if setdetail in [DL_LOWEST, DL_LOW, DL_MEDIUM] then
-    I_SetPalette64;
+    TVideoOutputRoutines.I_SetPalette64;
 end;
 
 //==============================================================================
@@ -2562,7 +2562,7 @@ begin
   TRendererThings.R_ClearSprites;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   // check for new console commands.
   R_NetGame.Update;
@@ -2573,7 +2573,7 @@ begin
   TRendererBsp.R_RenderBSPNode(numnodes - 1);
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererThings.R_ProjectAdditionalThings;
 
@@ -2587,7 +2587,7 @@ begin
   TRendererPlane.R_DrawPlanes;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererFlats8.R_RenderMultiThreadFlats8;
 
@@ -2596,7 +2596,7 @@ begin
   TRenderer3dFloors.R_DrawFFloorsMultiThread;  // JVAL: 3d Floors
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererFlats8.R_RenderMultiThreadFFloors8;
 
@@ -2606,7 +2606,7 @@ begin
   TRendererThings.R_DrawMasked_MultiThread;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   // Check for new console commands.
   R_NetGame.Update;
@@ -2642,7 +2642,7 @@ begin
   TRendererThings.R_ClearSprites;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   // check for new console commands.
   R_NetGame.Update;
@@ -2653,7 +2653,7 @@ begin
   TRendererBsp.R_RenderBSPNode(numnodes - 1);
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererThings.R_ProjectAdditionalThings;
 
@@ -2667,7 +2667,7 @@ begin
   TRendererPlane.R_DrawPlanes;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererFlats32.R_RenderMultiThreadFlats32;
 
@@ -2676,7 +2676,7 @@ begin
   TRenderer3dFloors.R_DrawFFloorsMultiThread;  // JVAL: 3d Floors
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   TRendererFlats32.R_RenderMultiThreadFFloors32;
 
@@ -2685,7 +2685,7 @@ begin
   TRendererThings.R_DrawMasked_MultiThread;
 
   // Check for completed thread tasks
-  TestActiveThreads;
+  TThreadRoutines.TestActiveThreads;
 
   // Check for new console commands.
   R_NetGame.Update;

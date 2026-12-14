@@ -80,14 +80,14 @@ end;
 
 procedure TEngineFatalErrorSteps.Report(const AMessage: string);
 begin
-  I_IOSetWindowHandle(SUC_GetHandle);
+  TIoRoutines.I_IOSetWindowHandle(TStartupConsoleRoutines.SUC_GetHandle);
   // the error file, the message box and the output
   FLog.Error(AMessage);
 end;
 
 procedure TEngineFatalErrorSteps.Terminate;
 begin
-  I_Destroy(1);
+  TSystemRoutines.I_Destroy(1);
 end;
 
 end.

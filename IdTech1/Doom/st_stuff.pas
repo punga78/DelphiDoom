@@ -1556,7 +1556,7 @@ begin
     I_SetPalette(pal);
     V_SetPalette(pal);
 {$ELSE}
-    IV_SetPalette(pal);
+    TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
     Z_ChangeTag(p, PU_CACHE);
   end;
@@ -2141,7 +2141,7 @@ begin
   I_SetPalette(pal);
   V_SetPalette(pal);
 {$ELSE}
-  IV_SetPalette(pal);
+  TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
   Z_ChangeTag(pal, PU_CACHE);
 
