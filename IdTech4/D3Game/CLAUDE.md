@@ -485,3 +485,5 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Numeri casuali**: ora si estraggono anche la ricerca di `idle` di `SetupBody` (senza `eye_height`), `CheckBlink` ed `enableEyeFocus`, oltre a cio' che estraggono gli script.
 - `pain_delay` era troncato: `SEC2MS` arrotonda (`FtoiFast`).
 - **Parita': nessuna** (attesi ricavati a mano). Test `D3Game.ActorScript` (progetto `Tests.D3Host`), sul cubo md5. **Golden**: nessuna riga di `Tests\Data` deve cambiare. In `mars_city1` (non eseguita) cambiano numeri dei thread, sequenza casuale, avvisi (eventi non portati, script fermati) e durata della corsa.
+
+**Ondata 44**: gli eventi di thread di `idEntity` (`Event_WaitFrame`, `Event_Wait`, `Event_HasFunction`, `Event_CallFunction`), in `TD3EntityThreadEvents` (`Entity.ThreadEvents`, registrato dal composition root sul tipo `idEntity`). Dentro un metodo di un oggetto un `waitFrame()` nudo e' un evento **dell'entita'**, non di `sys`: senza il gestore rispondeva neutro, nessun ciclo aspettava e in `mars_city1` i 45 personaggi fermavano gli script con `runaway loop`. I test che usano solo `sys.waitFrame()` non lo vedono.
