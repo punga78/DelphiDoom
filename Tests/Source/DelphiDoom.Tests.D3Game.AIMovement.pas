@@ -13,7 +13,7 @@ interface
 
 uses
   System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.AI.Movement, DelphiDoom.Tests.D3Game.FakeNavigator;
+  DelphiDoom.D3Game.AI.Movement, DelphiDoom.Aas.D3.Intf;
 
 type
   [TestFixture]
@@ -24,7 +24,7 @@ type
     FPhysics: ID3Physics;
     FMovement: TD3AIMovement;
     function Flag(const AName: AnsiString): Boolean;
-    function UseNavigator: TD3FakeNavigator;
+    function UseNavigator: IAasNavigator;
   public
     [Setup]
     procedure Setup;
@@ -54,7 +54,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.AI.Move.Types,
-  DelphiDoom.MapFile.Aas.Types;
+  DelphiDoom.MapFile.Aas.Types, DelphiDoom.Tests.D3Game.FakeNavigator;
 
 procedure TTestD3GameAIMovement.Setup;
 var
@@ -132,7 +132,7 @@ begin
   Assert.AreEqual(0, FMovement.PointReachableAreaNum(TIdVec3.Create(100, 200, 0)));
 end;
 
-function TTestD3GameAIMovement.UseNavigator: TD3FakeNavigator;
+function TTestD3GameAIMovement.UseNavigator: IAasNavigator;
 begin
   Result := TD3FakeNavigator.Create;
   FMovement.Aas := Result;
@@ -165,19 +165,19 @@ end;
 
 procedure TTestD3GameAIMovement.DovrebbeCercareUnPercorsoDiVoloPerUnVolante;
 var
-  LNavigator: TD3FakeNavigator;
+  LNavigator: IAasNavigator;
 begin
   LNavigator := UseNavigator;
   Assert.AreEqual(Ord(TD3MoveType.Anim), Ord(FMovement.State.MoveType), 'il tipo di partenza');
   FMovement.MoveToPosition(TIdVec3.Create(500, 200, 0));
-  Assert.IsFalse(LNavigator.Flew);
-  Assert.AreEqual(TFL_WALK or TFL_AIR, LNavigator.TravelFlags);
+  Assert.IsFalse((LNavigator as TD3FakeNavigator).Flew);
+  Assert.AreEqual(TFL_WALK or TFL_AIR, (LNavigator as TD3FakeNavigator).TravelFlags);
 
   FMovement.StopMove(TD3MoveStatus.Done);
   FMovement.SetMoveType(TD3MoveType.Fly);
   FMovement.MoveToPosition(TIdVec3.Create(500, 200, 0));
-  Assert.IsTrue(LNavigator.Flew);
-  Assert.AreEqual(TFL_WALK or TFL_AIR or TFL_FLY, LNavigator.TravelFlags);
+  Assert.IsTrue((LNavigator as TD3FakeNavigator).Flew);
+  Assert.AreEqual(TFL_WALK or TFL_AIR or TFL_FLY, (LNavigator as TD3FakeNavigator).TravelFlags);
 end;
 
 procedure TTestD3GameAIMovement.DovrebbeUsareIlRiquadroStrettoPerChiScivola;
