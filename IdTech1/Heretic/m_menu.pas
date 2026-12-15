@@ -6006,7 +6006,11 @@ begin
   pmi.name := '!Auto fix memory stall';
   pmi.cmd := 'fixstallhack';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
+{$IFDEF OPENGL}
+  pmi.pBoolVal := @soft_fixstallhack;
+{$ELSE}
   pmi.pBoolVal := @fixstallhack;
+{$ENDIF}
   pmi.alphaKey := 's';
 
   inc(pmi);

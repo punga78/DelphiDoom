@@ -103,7 +103,9 @@ procedure I_FinishUpdate;
 procedure I_ReadScreen32(ADest: pointer);
 
 var
-  fixstallhack: boolean = true;
+  // the option fixstallhack of the software renderer, kept for the file and the menu (OpenGL does not read it);
+  // named apart from the variable of i_video (issue #252)
+  soft_fixstallhack: boolean = true;
 
 //==============================================================================
 //
@@ -113,8 +115,10 @@ var
 procedure DoomMain;
 
 var
-  NATIVEWIDTH: integer;
-  NATIVEHEIGHT: integer;
+  // the size of the desktop when the program starts; named apart from NATIVEWIDTH and NATIVEHEIGHT of i_main
+  // (issue #252)
+  GLNATIVEWIDTH: integer;
+  GLNATIVEHEIGHT: integer;
 
 //==============================================================================
 //
@@ -706,8 +710,8 @@ class procedure TGlMainRoutines.DoomMain;
 begin
   I_SetDPIAwareness;
 
-  NATIVEWIDTH := I_ScreenWidth;
-  NATIVEHEIGHT := I_ScreenHeight;
+  GLNATIVEWIDTH := I_ScreenWidth;
+  GLNATIVEHEIGHT := I_ScreenHeight;
 
   TMainRoutines.D_DoomMain;
 end;

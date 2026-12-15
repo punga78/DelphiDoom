@@ -78,7 +78,7 @@ const
     (Name: 'gl_fullscreen'; Location: @doomdef.fullscreen),
     (Name: 'gl_windowxpos'; Location: @i_mainwindow.windowxpos),
     (Name: 'gl_windowypos'; Location: @i_mainwindow.windowypos),
-    (Name: 'fixstallhack'; Location: @gl_main.fixstallhack),
+    (Name: 'fixstallhack'; Location: @gl_main.soft_fixstallhack),
     (Name: 'usefake3d'; Location: @usefake3d),
     (Name: 'optimizedthingsrendering'; Location: @optimizedthingsrendering),
     (Name: 'precisescalefromglobalangle'; Location: @precisescalefromglobalangle),
