@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.Scene;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
@@ -22,7 +24,9 @@ uses
   DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Campaign.Types, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Map.Intf,
   DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Builder, DelphiDoom.War.Map.Game, DelphiDoom.War.Text.Types,
   DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.Construction.Intf, DelphiDoom.War.Model.MapBinding,
-  DelphiDoom.War.Model.Rescue.Types, DelphiDoom.War.Model.Rescue.Intf, DelphiDoom.War.Model.Rescue, DelphiDoom.War.Ai.Players, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf,
+  DelphiDoom.War.Model.Rescue.Types, DelphiDoom.War.Model.Rescue.Intf, DelphiDoom.War.Model.Rescue,
+  DelphiDoom.War.Model.MissionGoals.Types, DelphiDoom.War.Model.MissionGoals, DelphiDoom.War.MapUi.SceneSetup,
+  DelphiDoom.War.Ai.Players, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf,
   DelphiDoom.War.Ui.SceneBase, DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Camera, DelphiDoom.War.MapUi.Sprites,
   DelphiDoom.War.MapUi.Renderer, DelphiDoom.War.MapUi.Hud, DelphiDoom.War.MapUi.Host, DelphiDoom.War.MapUi.Census,
   DelphiDoom.War.MapUi.Picker, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapUi.Selecting,
@@ -31,29 +35,6 @@ uses
   DelphiDoom.War.Ui.CheatsPanel, DelphiDoom.War.MapUi.CheatEffects, DelphiDoom.War.MapUi.DebugView, DelphiDoom.War.MapUi.Editing;
 
 type
-  /// <summary>What the scene of a map is made from: the level and its tileset, the tables and the services of the game</summary>
-  TWarMapSceneSetup = record
-    Services: TWarSceneServices;
-    Level: IWarLevel;
-    TilesetPixels: TBytes;
-    Units: IWarUnitCatalog;
-    Objectives: IWarObjectives;
-    /// <summary>The rules of missions that the port adds to the table of the C (nil: none, only the table plays)</summary>
-    PortMissions: IWarPortMissions;
-    Random: IWarRandom;
-    /// <summary>The map type of the original (the index of the level info)</summary>
-    MapType: Integer;
-    /// <summary>
-    ///   True for the directions of a C built with gcc (the enum is unsigned, a unit that turns from north to the left
-    ///   keeps north), which is what the reference of the parity is; False is MSVC
-    /// </summary>
-    UnsignedDirections: Boolean;
-    /// <summary>A custom game starts with the camera on its first unit (map->hasCustomCameraStart and the center)</summary>
-    HasCameraStart: Boolean;
-    CameraCenterX: Integer;
-    CameraCenterY: Integer;
-  end;
-
   /// <summary>
   ///   The map in play, as a scene that the game runs: Enter is wmap_enterMap (the map, the model, the computer player,
   ///   the camera and the images), Update is wmap_updateMap and Render is wmap_renderMap. The order of Update is the one of
@@ -69,7 +50,9 @@ type
     FBinding: TWarMapBinding;
     /// <summary>The rescue rule of the map the port adds (human mission 4); nil on every other map</summary>
     FRescue: TWarRescue;
-    FAi:TWarComputerPlayers;
+    /// <summary>The goals the port gives the maps the table of the C has none for; nil on the others</summary>
+    FGoals: TWarMissionGoals;
+    FAi: TWarComputerPlayers;
     FCamera: TWarMapCamera;
     FSprites: TWarMapSprites;
     FRenderer: TWarMapRenderer;
@@ -112,18 +95,28 @@ type
     procedure UpdateCamera;
     procedure StatusOfBuilding(ASlot: Integer);
     function CursorOnMap: Integer;
+    procedure ApplyPortRace;
+    procedure StartPortRules;
+    function IsEndOfDemo: Boolean;
     function MapSpeedScale: Single;
     function GameDelta: Single;
   public
+    /// <summary>The scene of a map; nothing is made before Enter</summary>
     constructor Create(const ASetup: TWarMapSceneSetup);
     destructor Destroy; override;
+    /// <summary>IWarScene: wstMap</summary>
     function GetSceneType: TWarSceneType;
+    /// <summary>wmap_enterMap</summary>
     procedure Enter;
+    /// <summary>wmap_updateMap</summary>
     procedure Update;
     /// <summary>wmap_updateMapPaused: the camera and the status, nothing else moves</summary>
     procedure UpdatePaused;
+    /// <summary>wmap_renderMap</summary>
     procedure Render;
+    /// <summary>wmap_leaveMap: frees what Enter made</summary>
     procedure Leave;
+    /// <summary>The characters typed, for the cheat line</summary>
     procedure HandleTextInput(const AText: AnsiString);
     /// <summary>
     ///   The commands of the scripts of the harness that change the map: unit TYPE X Y PLAYER (a unit at rest on the tile under
@@ -163,15 +156,21 @@ type
     procedure SkipToBriefing(ARace: TWarRace; AMapType: Integer);
     /// <summary>IWarMapCheatTarget: map->editing</summary>
     procedure SetEditing(AMode: TWarMapEditMode; AUnitType: Integer);
+    /// <summary>IWarMapCheatTarget: the mode of map->editing</summary>
     function GetEditMode: TWarMapEditMode;
     /// <summary>The line of the status bar of this frame (the message, what the selection says), without the tooltip</summary>
     property StatusText: AnsiString read FStatus.Text;
+    /// <summary>The window on the map</summary>
     property Camera: TWarMapCamera read FCamera;
+    /// <summary>The map in play</summary>
     property Map: TWarGameMap read FMap;
+    /// <summary>The model of the map in play</summary>
     property Binding: TWarMapBinding read FBinding;
     /// <summary>The rescue rule the port adds to the map (human mission 4); nil on every other map</summary>
     property Rescue: TWarRescue read FRescue;
+    /// <summary>False with a menu open and after the end of the map</summary>
     property Playing: Boolean read GetPlaying;
+    /// <summary>Victory or defeat, wlrNone while the map goes on</summary>
     property Result: TWarLevelResult read FResult;
   end;
 
@@ -263,7 +262,6 @@ procedure TWarMapScene.Enter;
 var
   LBuilder: TWarMapBuilder;
   LHost: TWarMapHost;
-  LRescueRules: TWarRescueRules;
 begin
   // wmap_enterMap: the map plays, nothing is open and every speed is normal
   FMenu := TWarMapMenu.Create(Self, FSetup.Services.Settings);
@@ -279,17 +277,13 @@ begin
   finally
     LBuilder.Free;
   end;
+  ApplyPortRace;
   FSprites := TWarMapSprites.Create(FSetup.Services.Sprites, FSetup.TilesetPixels);
   FHost.Attach(nil, FMap.Fog, FSprites);
   FBinding := TWarModelFactory.CreateMapBinding(FMap, FSetup.Random, FHost as IWarModelEvents,
     FHost as IWarConstructionHost, FSetup.UnsignedDirections);
   FHost.Attach(FBinding.World.Context.Selection, FMap.Fog, FSprites);
-  // the rescue rule of the port (nothing on the maps that have none): before the first tic, no random numbers drawn
-  if Assigned(FSetup.PortMissions) and FSetup.PortMissions.TryGetRescueRules(FSetup.MapType, LRescueRules) then
-  begin
-    FRescue := TWarRescue.Create(FBinding.World.Context, LRescueRules);
-    FRescue.Start;
-  end;
+  StartPortRules;
   // the blows, the impacts and the spells tell the host, which makes their sounds (entities of the pool and numbers drawn)
   FBinding.World.Context.CombatEvents := FHost as IWarCombatEvents;
   FBinding.World.Context.SpellEvents := FHost as IWarSpellEvents;
@@ -341,6 +335,46 @@ begin
   FSetup.Services.Imui.SetMapPanel(True, FPanels.BottomPanel.X, FPanels.BottomPanel.Y);
 end;
 
+procedure TWarMapScene.ApplyPortRace;
+var
+  LRace: TWarRace;
+  LPlayers: array[0..WAR_MAX_PLAYERS_COUNT - 1] of TWarPlayerInfo;
+  LIndex: Integer;
+begin
+  // before the model copies the players: the panel of the commands is empty for the units of another race
+  if not (Assigned(FSetup.PortMissions) and FSetup.PortMissions.TryGetPlayerRace(FSetup.MapType, LRace)) then
+    Exit;
+  for LIndex := 0 to High(LPlayers) do
+    LPlayers[LIndex] := FMap.Players[LIndex];
+  LPlayers[0].Race := LRace;
+  FMap.SetPlayers(LPlayers);
+end;
+
+procedure TWarMapScene.StartPortRules;
+var
+  LRescueRules: TWarRescueRules;
+  LGoalRules: TWarGoalRules;
+begin
+  // the rules of the port (nothing on the maps that have none): before the first tic, no random numbers drawn
+  if not Assigned(FSetup.PortMissions) then
+    Exit;
+  if FSetup.PortMissions.TryGetRescueRules(FSetup.MapType, LRescueRules) then
+  begin
+    FRescue := TWarRescue.Create(FBinding.World.Context, LRescueRules);
+    FRescue.Start;
+  end;
+  if FSetup.PortMissions.TryGetGoalRules(FSetup.MapType, LGoalRules) then
+    FGoals := TWarMissionGoals.Create(FBinding.World.Context, LGoalRules);
+end;
+
+function TWarMapScene.IsEndOfDemo: Boolean;
+begin
+  // the C ends the demo after the second mission whatever the data; a game with the rules of the port goes on unless its
+  // data are the ones of the demo
+  Result := Assigned(FSetup.Services.Campaigns) and FSetup.Services.Campaigns.IsDemoLastLevel(FSetup.MapType) and
+    (FSetup.Services.Host.IsDemo or not Assigned(FSetup.PortMissions));
+end;
+
 procedure TWarMapScene.Leave;
 begin
   if Assigned(FSetup.Services.Imui) then
@@ -365,6 +399,7 @@ begin
   if Assigned(FHost) then
     FHost.Detach;
   FreeAndNil(FRescue);
+  FreeAndNil(FGoals);
   FreeAndNil(FBinding);
   FreeAndNil(FSprites);
   FreeAndNil(FMap);
@@ -569,17 +604,18 @@ begin
     if FObjectivesTime <= 0 then
     begin
       LResult := FSetup.Objectives.Check(FSetup.MapType, FCensus);
-      // the rule the port adds is asked when the table of the C has none for the map (it has none for the mission 4)
+      // the rules the port adds are asked when the table of the C has none for the map (the missions 3 to 12)
       if (LResult = wlrNone) and Assigned(FRescue) then
         LResult := FRescue.Check;
+      if (LResult = wlrNone) and Assigned(FGoals) then
+        LResult := FGoals.Check;
     end;
     FResult := LResult;
     Exit;
   end;
   // the map is over: nothing plays and the menu of the end opens (the one of the demo after the last map of the demo)
   FMenu.Playing := False;
-  if (FResult = wlrWin) and Assigned(FSetup.Services.Campaigns) and
-    FSetup.Services.Campaigns.IsDemoLastLevel(FSetup.MapType) then
+  if (FResult = wlrWin) and IsEndOfDemo then
     FMenu.ShowDemoEnd(True)
   else
     FMenu.ShowGameOver(True);
@@ -683,6 +719,8 @@ begin
   FBinding.World.FinishTic;
   if Assigned(FRescue) then
     FRescue.Update;
+  if Assigned(FGoals) then
+    FGoals.Update;
   FBinding.SyncUnits;
   FCommandBuilder.Update(FCommandPanel, FCommandState.CommandType);
   UpdateRightClick;
@@ -860,7 +898,11 @@ begin
   LRace := FMap.Players[0].Race;
   case FResult of
     wlrWin:
-      FSetup.Services.Host.SetNextScene(FSetup.Services.Scenes.CreateBriefing(LRace, FSetup.MapType + 2), 1.0);
+      // after the last mission there is no other one: 141 is the custom map and 142 is no level at all
+      if FSetup.MapType + 2 > WAR_CAMPAIGN_ORCS_12 then
+        ReturnToMainMenu
+      else
+        FSetup.Services.Host.SetNextScene(FSetup.Services.Scenes.CreateBriefing(LRace, FSetup.MapType + 2), 1.0);
     wlrLose:
       FSetup.Services.Host.SetNextScene(FSetup.Services.Scenes.CreateBriefing(LRace, FSetup.MapType), 1.0);
   else

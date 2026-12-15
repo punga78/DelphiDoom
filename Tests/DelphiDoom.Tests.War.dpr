@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the war library (DUnitX)                           }
 {                                                                              }
@@ -193,6 +193,10 @@ uses
   DelphiDoom.War.Model.Rescue.Intf in '..\Games\War\DelphiDoom.War.Model.Rescue.Intf.pas',
   DelphiDoom.War.Model.Rescue in '..\Games\War\DelphiDoom.War.Model.Rescue.pas',
   DelphiDoom.War.Campaign.PortMissions in '..\Games\War\DelphiDoom.War.Campaign.PortMissions.pas',
+  DelphiDoom.War.Model.UnitReach in '..\Games\War\DelphiDoom.War.Model.UnitReach.pas',
+  DelphiDoom.War.Model.MissionGoals.Types in '..\Games\War\DelphiDoom.War.Model.MissionGoals.Types.pas',
+  DelphiDoom.War.Model.MissionGoals in '..\Games\War\DelphiDoom.War.Model.MissionGoals.pas',
+  DelphiDoom.War.MapUi.SceneSetup in '..\Games\War\DelphiDoom.War.MapUi.SceneSetup.pas',
   DelphiDoom.War.Model.Mine in '..\Games\War\DelphiDoom.War.Model.Mine.pas',
   DelphiDoom.War.Model.State.GatherFactory in '..\Games\War\DelphiDoom.War.Model.State.GatherFactory.pas',
   DelphiDoom.War.Model.State.GatherGold in '..\Games\War\DelphiDoom.War.Model.State.GatherGold.pas',
@@ -386,6 +390,8 @@ uses
   DelphiDoom.Tests.War.Rescue in 'Source\DelphiDoom.Tests.War.Rescue.pas',
   DelphiDoom.Tests.War.RescueReal in 'Source\DelphiDoom.Tests.War.RescueReal.pas',
   DelphiDoom.Tests.War.RescueScene in 'Source\DelphiDoom.Tests.War.RescueScene.pas',
+  DelphiDoom.Tests.War.MissionGoals in 'Source\DelphiDoom.Tests.War.MissionGoals.pas',
+  DelphiDoom.Tests.War.MissionScene in 'Source\DelphiDoom.Tests.War.MissionScene.pas',
   DelphiDoom.Tests.War.MapPathGrid in 'Source\DelphiDoom.Tests.War.MapPathGrid.pas',
   DelphiDoom.Tests.War.MapFog in 'Source\DelphiDoom.Tests.War.MapFog.pas',
   DelphiDoom.Tests.War.MapForests in 'Source\DelphiDoom.Tests.War.MapForests.pas',

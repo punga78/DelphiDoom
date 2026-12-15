@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Rescue;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -27,11 +29,10 @@ type
     FRules: TWarRescueRules;
     FTracked: TList<Word>;
     FLotharId: Word;
-    function IsNearRescuer(ASlot: Integer): Boolean;
-    function DistanceToTile(ASlot, ATileX, ATileY: Integer): Integer;
     procedure Heal(ASlot: Integer);
     function CountUnits(APlayer: Integer): Integer;
   public
+    /// <summary>The rule on the model in play</summary>
     constructor Create(AContext: TWarModelContext; const ARules: TWarRescueRules);
     destructor Destroy; override;
     /// <summary>
@@ -58,8 +59,7 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry,
-  DelphiDoom.War.Model.UnitTransform;
+  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.UnitReach, DelphiDoom.War.Model.UnitTransform;
 
 { TWarRescue }
 
@@ -107,56 +107,6 @@ begin
   end;
 end;
 
-function TWarRescue.DistanceToTile(ASlot, ATileX, ATileY: Integer): Integer;
-var
-  LEntity: PWarEntity;
-  LTile: TWarVec2;
-  LX: Integer;
-  LY: Integer;
-  LGapX: Integer;
-  LGapY: Integer;
-begin
-  // Chebyshev distance in tiles between the tiles the unit covers and the tile
-  LEntity := FContext.Pool.Slots[ASlot];
-  LTile := TWarUnitGeometry.Tile(LEntity);
-  LX := Trunc(LTile.X);
-  LY := Trunc(LTile.Y);
-  LGapX := ATileX - (LX + LEntity^.UnitData.SizeX - 1);
-  if LX - ATileX > LGapX then
-    LGapX := LX - ATileX;
-  LGapY := ATileY - (LY + LEntity^.UnitData.SizeY - 1);
-  if LY - ATileY > LGapY then
-    LGapY := LY - ATileY;
-  if LGapX < 0 then
-    LGapX := 0;
-  if LGapY < 0 then
-    LGapY := 0;
-  if LGapX > LGapY then
-    Result := LGapX
-  else
-    Result := LGapY;
-end;
-
-function TWarRescue.IsNearRescuer(ASlot: Integer): Boolean;
-var
-  LUnits: TList<Integer>;
-  LIndex: Integer;
-  LOther: PWarEntity;
-  LTile: TWarVec2;
-begin
-  Result := False;
-  LTile := TWarUnitGeometry.Tile(FContext.Pool.Slots[ASlot]);
-  LUnits := FContext.Pool.OfType[WAR_ENTITY_UNIT];
-  for LIndex := 0 to LUnits.Count - 1 do
-  begin
-    LOther := FContext.Pool.Slots[LUnits[LIndex]];
-    if LOther^.HasUnit and (LOther^.UnitData.Player = FRules.RescuePlayer) and (LOther^.UnitData.Hp > 0) and
-      TWarUnitClassifier.IsDude(LOther^.UnitData.UnitType) and
-      (DistanceToTile(LUnits[LIndex], Trunc(LTile.X), Trunc(LTile.Y)) <= FRules.RescueDistance) then
-      Exit(True);
-  end;
-end;
-
 procedure TWarRescue.Heal(ASlot: Integer);
 var
   LEntity: PWarEntity;
@@ -184,7 +134,8 @@ begin
     if LSlot = 0 then
       Continue;
     LUnit := @FContext.Pool.Slots[LSlot]^.UnitData;
-    if (LUnit^.Player = FRules.WoundedPlayer) and IsNearRescuer(LSlot) then
+    if (LUnit^.Player = FRules.WoundedPlayer) and
+      TWarUnitReach.IsNearUnitOf(FContext, LSlot, FRules.RescuePlayer, FRules.RescueDistance) then
       LUnit^.Player := FRules.RescuePlayer;
     // the type is the "not fired yet" of War1gus: after the change it is no longer a wounded
     if (LUnit^.UnitType = FRules.WoundedType) and (LUnit^.Hp > FRules.HealedAboveHp) then
@@ -216,7 +167,7 @@ begin
   begin
     LUnit := @FContext.Pool.Slots[LSlot]^.UnitData;
     if (LUnit^.UnitType = FRules.LotharType) and (LUnit^.Player = FRules.RescuePlayer) and (LUnit^.Hp > 0) and
-      (DistanceToTile(LSlot, FRules.ExitTileX, FRules.ExitTileY) <= FRules.ExitDistance) then
+      (TWarUnitReach.DistanceToTile(FContext, LSlot, FRules.ExitTileX, FRules.ExitTileY) <= FRules.ExitDistance) then
       Exit(wlrWin);
   end;
   if CountUnits(FRules.RescuePlayer) = 0 then

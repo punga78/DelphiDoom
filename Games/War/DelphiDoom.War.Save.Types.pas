@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Save.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -86,9 +88,11 @@ const
   /// <summary>
   ///   It changes when the rules of the game change in a way that makes an old game play differently. 2: a sound that has a
   ///   place on the map makes no entity when the fog of war hides the place (wa_createAudioWithPosition), so the ids of
-  ///   the entities that come after are not the ones of version 1
+  ///   the entities that come after are not the ones of version 1. 3: the campaign maps 121 to 140 can be won and lost,
+  ///   captives change owner on 129 and 132, the player of 127 and 130 has the race of its units and the demo no longer
+  ///   ends after the second mission (issue 253)
   /// </summary>
-  WAR_SAVE_MODEL_VERSION = 2;
+  WAR_SAVE_MODEL_VERSION = 3;
   /// <summary>The bit of TWarSaveHeader.Flags that says the game played the introduction after the logo</summary>
   WAR_SAVE_FLAG_INTRODUCTION = 1;
   /// <summary>The most events one frame can hold</summary>
