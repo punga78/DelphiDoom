@@ -270,8 +270,8 @@ Il punto "testo" del §2 (riga 4) e' chiuso: il testo nitido ha bisogno di tre c
 
 ## 11. Bordi lisci e movimento fluido (issue #207 e #208)
 
-Due righe in piu' in fondo alle opzioni avanzate (sezione `DELPHIDOOM`), entrambe **spente di default**: `smoothSprites`
-e `smoothMovement` di `options.cfg`. La lista piu' lunga cambia il pollice della barra di scorrimento di quella
+Cinque righe in piu' in fondo alle opzioni avanzate (sezione `DELPHIDOOM`), tutte **spente di default**: `smoothSprites`,
+`smoothMovement`, `smoothCamera`, `smoothGlobe` e `smoothFlights` di `options.cfg`. La lista piu' lunga cambia il pollice della barra di scorrimento di quella
 schermata; con le opzioni spente tutto il resto e' il disegno di prima. La logica di gioco (tic, numeri casuali,
 salvataggi) non le legge.
 
@@ -295,9 +295,29 @@ uno scorrimento (TXcomCameraGlide, Games\Xcom\Battlescape): la mappa e' disegnat
 piu' lunghi di 640 pixel restano salti; cambio di livello e proiettili in volo restano come prima). La camera, la
 scelta delle tegole col mouse e la logica hanno l'offset vero: TXcomBattleMap.Draw sposta l'offset solo mentre
 disegna e lo rimette. Lo scorrimento ai bordi e con i tasti andava gia' a 15 ms.
-**Non fatti**: la rotazione e la centratura del globo (il centro e' nel salvataggio: servirebbe un centro di disegno a
-parte, con la cache dei poligoni) e il movimento dei velivoli e degli UFO sul Geoscape, i fotogrammi delle gambe
-(restano quelli delle fasi).
+**Globo (smoothGlobe, quarta riga)**: `TXcomGlobe` ha due centri. Quello vero (`FCenLon`/`FCenLat`, `CenterLongitude`,
+il salvataggio) cambia subito come prima; quello di disegno (`FViewLon`/`FViewLat`) e' letto da ogni proiezione
+(`PolarToCart`, `CartToPolar`, `PointBack`, `CachePolygons`, ombra, velo della #212, globo fine), quindi il clic
+sceglie cio' che si vede. Senza l'opzione i due centri sono sempre uguali. Con l'opzione `Center` (clic destro, popup di
+UFO, missioni e basi aliene, intercettazione, velivolo) lascia il disegno dov'era e `TXcomGlobeGlide`
+(`Games\Xcom\Geoscape`) lo porta al centro nuovo in 300 ms, piu' lento alla fine, dalla parte corta della longitudine;
+il tempo e' quello del fotogramma (`TXcomGlobe.Blit`, prima della copia: il fotogramma, il globo fine e il velo vedono
+lo stesso centro) e ogni passo ridisegna il globo con `Invalidate`, cache dei poligoni compresa. La rotazione con i
+tasti (gia' a passi di 10 ms) ferma la svolta e riparte da dove il globo si vede. **Voli (smoothFlights, quinta
+riga)**: i marcatori di velivoli e UFO sono disegnati un passo del tempo (80 ms) in ritardo, da dove erano disegnati a
+dove sono, nel tempo tra le ultime due mosse (`TXcomFlightSmoother`: non indovina il passo dopo; un salto oltre 0,5
+radianti, cioe' bersaglio nuovo o velivolo rimesso alla base, non e' seguito; un bersaglio che sparisce si dimentica
+alla fine del fotogramma, la chiave e' solo confrontata). Si ridisegnano solo i marcatori (e quelli del globo fine);
+il clic sui bersagli (`GetTargets`) usa le posizioni vere. **Non fatti**: il cerchio del radar dei velivoli e le rotte
+(`DrawFlights`) restano al passo del tempo (dovrebbero rifare `Draw`, che legge la terra senza ombra); il costo per
+fotogramma durante una svolta del globo non e' misurato (ogni fotogramma rifa' poligoni, ombra e, a 2x-4x, il globo
+fine e il velo); i fotogrammi delle gambe restano quelli delle fasi: lo sprite legge la fase in molti punti delle tre
+classi `UnitSprite*` e non ci sono disegni intermedi (si potrebbe solo mostrare la fase di prima finche' il corpo e' a
+meno di meta' passo, non fatto).
+**Verifica (issue #208, globo e voli)**: `Xcom32 -script` sul geoscape del salvataggio `save02` (fermo, clic destro,
+dopo 50 e 550 ms), a 8 bit e con `-truecolor` a 2x, **6 PNG su 6 identici byte per byte** al binario di partenza a
+opzioni spente; con le opzioni accese il globo gira verso il punto del clic (guardato a occhio). Non guardati: i voli
+nella finestra vera, le righe nuove delle opzioni avanzate (cambia il pollice della barra, come per le righe di prima).
 
 **Da misurare e guardare** (non eseguito in questa sessione): PNG identici a opzioni spente a 8 e 32 bit
 (`Tools\Verifica\176\Run-XcomBattleScene.ps1`), millisecondi per fotogramma a coppie con `smoothSprites` acceso a 2x,

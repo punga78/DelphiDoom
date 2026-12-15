@@ -6,12 +6,13 @@
 {  (the library itself is derived from OpenXcom, GPL v3 or later)               }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.Tests.XcomGeoscape.Globe;
 
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.XcomGeoscape.Globe;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.XcomGeoscape.Globe, DelphiDoom.XcomGeoscape.CRandom;
 
 type
   [TestFixture]
