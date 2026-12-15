@@ -7,7 +7,6 @@
 {  version; see Games\Xcom\Formats\README.md for the license of this unit      }
 {                                                                              }
 {******************************************************************************}
-// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomGeoscape.Globe;
 
 interface
@@ -19,10 +18,28 @@ uses
   DelphiDoom.XcomEngine.Types, DelphiDoom.XcomEngine.Action, DelphiDoom.XcomEngine.Timer,
   DelphiDoom.XcomEngine.InteractiveSurface, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.TrueColor.Intf,
   DelphiDoom.XcomUi.Text, DelphiDoom.XcomGeoscape.GlobeNightShade, DelphiDoom.XcomGeoscape.GlobeFinish.Types,
-  DelphiDoom.XcomGeoscape.GlobeFinish, DelphiDoom.XcomGeoscape.GlobeGlide, DelphiDoom.XcomGeoscape.FlightSmoother,
-  DelphiDoom.XcomGeoscape.GlobeCord;
+  DelphiDoom.XcomGeoscape.GlobeFinish;
 
 type
+  /// <summary>A vector of the unit sphere (Cord of Globe.cpp)</summary>
+  TXcomCord = record
+    X: Double;
+    Y: Double;
+    Z: Double;
+  end;
+
+  /// <summary>
+  ///   The generator of rand() of the C runtime of Windows (msvcrt: a linear congruential generator seeded with 1),
+  ///   that Globe uses for the noise of the shadow. OpenXcom never calls srand, so every run draws the same noise
+  /// </summary>
+  TXcomCRandom = record
+  strict private
+    FSeed: Cardinal;
+  public
+    constructor Create(ASeed: Cardinal);
+    function Next: Integer;
+  end;
+
   /// <summary>
   ///   The globe: draws the sea, the land (polygons with the textures of the zoom), the radars and the flight
   ///   lines, the shadow of the night (with noise), the markers of the targets and, from the zoom 1, the borders,
@@ -71,20 +88,6 @@ type
     FRotLat: Double;
     FCenLon: Double;
     FCenLat: Double;
-    /// <summary>
-    ///   The center the globe is drawn around (issue 208): the center of the saved game, unless the globe is
-    ///   turning to it (FGlide). Every projection reads this one, so what is clicked is what is seen
-    /// </summary>
-    FViewLon: Double;
-    FViewLat: Double;
-    /// <summary>The turn to the place the globe centered on: made when the option asks for it (globe of the game)</summary>
-    FGlide: TXcomGlobeGlide;
-    /// <summary>
-    ///   The crafts and UFOs drawn between two steps of the time: made by the globe of the game when the option asks
-    ///   for it, read (not owned) by its finer globe
-    /// </summary>
-    FFlights: TXcomFlightSmoother;
-    FFlightsShown: Boolean;
     FHoverLon: Double;
     FHoverLat: Double;
     FCraftLon: Double;
@@ -158,12 +161,6 @@ type
     class function ShadowValue(const AEarth, ASun: TXcomCord; ANoise: Integer): Byte; static;
     class function Nautical(AValue: Double): Double; static;
     procedure SetCenterValue(ALon, ALat: Double);
-    function GlideWanted: Boolean;
-    function FlightsWanted: Boolean;
-    /// <summary>Moves the center of the picture to where the turn is at the time of the frame</summary>
-    procedure AdvanceGlide;
-    /// <summary>Tells the smoother where the crafts and UFOs are, and draws their markers again while they move</summary>
-    procedure AdvanceFlights;
     constructor CreateDetail(ASource: TXcomGlobe; AScale: Integer);
     procedure DrawLandDetail;
     procedure DrawShadowDetail;
@@ -191,17 +188,14 @@ type
     procedure Blit(ATarget: TXcomSurface); override;
     /// <summary>polarToCart: the point of the globe (a position on the surface)</summary>
     procedure PolarToCart(ALon, ALat: Double; out AX, AY: SmallInt); overload;
-    /// <summary>polarToCart with the fractions of the pixel</summary>
     procedure PolarToCart(ALon, ALat: Double; out AX, AY: Double); overload;
     /// <summary>cartToPolar: false when the point is not on the globe (the C++ gets a NaN)</summary>
     function CartToPolar(AX, AY: SmallInt; out ALon, ALat: Double): Boolean;
-    /// <summary>pointBack: true when the point is on the far side of the globe</summary>
     function PointBack(ALon, ALat: Double): Boolean;
     /// <summary>AreSame of fmath.h: equal up to the epsilon of a double</summary>
     class function AreSame(ALeft, ARight: Double): Boolean; static;
     /// <summary>getPolygonFromLonLat: the polygon of the land under the point, nil on the sea</summary>
     function GetPolygonFromLonLat(ALon, ALat: Double): TXcomPolygon;
-    /// <summary>insideLand: true when the point is on a polygon of the land</summary>
     function InsideLand(ALon, ALat: Double): Boolean;
     /// <summary>
     ///   getPolygonTextureAndShade: the texture id of the land under the point (-1 on the sea) and the shade of the
@@ -216,46 +210,25 @@ type
     ///   (the targets are not owned)
     /// </summary>
     function GetTargets(AX, AY: Integer; ACraftOnly: Boolean): TList<TXcomTarget>;
-    /// <summary>rotateLeft: the globe turns west every 10 ms until it is stopped</summary>
     procedure RotateLeft;
-    /// <summary>rotateRight: the globe turns east every 10 ms until it is stopped</summary>
     procedure RotateRight;
-    /// <summary>rotateUp: the globe turns north every 10 ms until it is stopped</summary>
     procedure RotateUp;
-    /// <summary>rotateDown: the globe turns south every 10 ms until it is stopped</summary>
     procedure RotateDown;
-    /// <summary>rotateStop: the globe stops turning</summary>
     procedure RotateStop;
-    /// <summary>rotateStopLon: the globe stops turning east and west</summary>
     procedure RotateStopLon;
-    /// <summary>rotateStopLat: the globe stops turning north and south</summary>
     procedure RotateStopLat;
-    /// <summary>setZoom: the level of zoom (0..5), kept also in the saved game</summary>
     procedure SetZoom(AZoom: Integer);
-    /// <summary>zoomIn: one level closer</summary>
     procedure ZoomIn;
-    /// <summary>zoomOut: one level farther</summary>
     procedure ZoomOut;
-    /// <summary>zoomMin: the farthest level</summary>
     procedure ZoomMin;
-    /// <summary>zoomMax: the closest level</summary>
     procedure ZoomMax;
-    /// <summary>
-    ///   Globe::center: also moves the center that the saved game keeps. With the option smoothGlobe (issue 208)
-    ///   the saved game has the new center at once and only the picture turns there in a short time
-    /// </summary>
+    /// <summary>Globe::center: also moves the center that the saved game keeps</summary>
     procedure Center(ALon, ALat: Double);
-    /// <summary>toggleDetail: borders and names of countries and cities on or off</summary>
     procedure ToggleDetail;
-    /// <summary>toggleRadarLines: the circles of the radars on or off</summary>
     procedure ToggleRadarLines;
-    /// <summary>setNewBaseHover: the radars of a new base follow the mouse</summary>
     procedure SetNewBaseHover(AHover: Boolean);
-    /// <summary>setNewBaseHoverPos: where the new base would be</summary>
     procedure SetNewBaseHoverPos(ALon, ALat: Double);
-    /// <summary>setCraftRange: the range of a craft drawn around a point (none when ARange is 0)</summary>
     procedure SetCraftRange(ALon, ALat, ARange: Double);
-    /// <summary>drawRadars outside Draw: the radars are drawn again now</summary>
     procedure DrawRadarsNow;
     /// <summary>
     ///   The table of noise of the shadow (60 x 60 values 0..3). The C++ fills it with rand() when the globe is built, and
@@ -263,25 +236,16 @@ type
     ///   (or a test) gives the table
     /// </summary>
     procedure SetNoise(const ANoise: TArray<SmallInt>);
-    /// <summary>The level of zoom (0..5)</summary>
     property Zoom: Integer read FZoom;
-    /// <summary>The longitude of the center that the saved game keeps (not the one of a picture that turns)</summary>
     property CenterLongitude: Double read FCenLon;
-    /// <summary>The latitude of the center that the saved game keeps (not the one of a picture that turns)</summary>
     property CenterLatitude: Double read FCenLat;
-    /// <summary>The radius of the globe in pixels at this zoom</summary>
     property Radius: Double read FRadius;
-    /// <summary>Options::globeDetail: borders and names</summary>
     property Detail: Boolean read FDetail write FDetail;
-    /// <summary>Options::globeRadarLines: the circles of the radars</summary>
     property RadarLines: Boolean read FRadarLines write FRadarLines;
     /// <summary>Options::globeFlightPaths: the paths of the crafts that are out, to their destination</summary>
     property FlightPaths: Boolean read FFlightPaths write FFlightPaths;
-    /// <summary>Options::globeSeasons: the sun moves north and south with the seasons</summary>
     property Seasons: Boolean read FSeasons write FSeasons;
-    /// <summary>Options::globeAllRadarsOnBaseBuild: every radar of every base while a base is placed</summary>
     property AllRadarsOnBaseBuild: Boolean read FAllRadarsOnBaseBuild write FAllRadarsOnBaseBuild;
-    /// <summary>Options::geoScrollSpeed: the larger, the slower the keys turn the globe</summary>
     property ScrollSpeed: Integer read FScrollSpeed write FScrollSpeed;
     /// <summary>How many times the finer globe rasterized its land (0 without one): once for every view</summary>
     function DetailLandDraws: Integer;
@@ -298,11 +262,24 @@ uses
   DelphiDoom.XcomMod.Polyline, DelphiDoom.XcomSave.Region, DelphiDoom.XcomSave.Country, DelphiDoom.XcomSave.Ufo,
   DelphiDoom.XcomSave.Waypoint, DelphiDoom.XcomSave.MissionSite, DelphiDoom.XcomSave.AlienBase,
   DelphiDoom.XcomSurface.Gfx, DelphiDoom.XcomSurface.Enlarger, DelphiDoom.XcomSurface.Stroke, DelphiDoom.XcomEngine.Language,
-  DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomUi.Types, DelphiDoom.XcomEngine.GlobeOptions,
-  DelphiDoom.XcomEngine.SmoothingOptions, DelphiDoom.XcomEngine.Ticks, DelphiDoom.XcomGeoscape.CRandom;
+  DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomUi.Types, DelphiDoom.XcomEngine.GlobeOptions;
 
 const
   SGlobeNoiseSize = 'XcomGlobe: the noise has 60 x 60 values';
+
+{ TXcomCRandom }
+
+constructor TXcomCRandom.Create(ASeed: Cardinal);
+begin
+  FSeed := ASeed;
+end;
+
+function TXcomCRandom.Next: Integer;
+begin
+  // 32 bit arithmetic that wraps, as the unsigned of the C runtime
+  FSeed := Cardinal((UInt64(FSeed) * 214013 + 2531011) and $FFFFFFFF);
+  Result := (FSeed shr 16) and $7FFF;
+end;
 
 { TXcomGlobe }
 
@@ -453,8 +430,6 @@ begin
   BuildCities;
   FCenLon := ASave.GlobeLongitude;
   FCenLat := ASave.GlobeLatitude;
-  FViewLon := FCenLon;
-  FViewLat := FCenLat;
   FZoom := ASave.GlobeZoom;
   FZoomOld := FZoom;
   SetupRadii(AWidth, AHeight);
@@ -469,10 +444,6 @@ end;
 destructor TXcomGlobe.Destroy;
 begin
   FDetailGlobe.Free;
-  // the finer globe only reads the smoother of the globe of the game
-  if FDetailScale = 1 then
-    FFlights.Free;
-  FGlide.Free;
   FFinish.Free;
   FNightShade.Free;
   FLandPicture.Free;
@@ -541,16 +512,16 @@ procedure TXcomGlobe.PolarToCart(ALon, ALat: Double; out AX, AY: SmallInt);
 var
   LValue: Double;
 begin
-  LValue := FRadius * Cos(ALat) * Sin(ALon - FViewLon);
+  LValue := FRadius * Cos(ALat) * Sin(ALon - FCenLon);
   AX := SmallInt(FCenX + SmallInt(Floor(LValue)));
-  LValue := FRadius * (Cos(FViewLat) * Sin(ALat) - Sin(FViewLat) * Cos(ALat) * Cos(ALon - FViewLon));
+  LValue := FRadius * (Cos(FCenLat) * Sin(ALat) - Sin(FCenLat) * Cos(ALat) * Cos(ALon - FCenLon));
   AY := SmallInt(FCenY + SmallInt(Floor(LValue)));
 end;
 
 procedure TXcomGlobe.PolarToCart(ALon, ALat: Double; out AX, AY: Double);
 begin
-  AX := FCenX + FRadius * Cos(ALat) * Sin(ALon - FViewLon);
-  AY := FCenY + FRadius * (Cos(FViewLat) * Sin(ALat) - Sin(FViewLat) * Cos(ALat) * Cos(ALon - FViewLon));
+  AX := FCenX + FRadius * Cos(ALat) * Sin(ALon - FCenLon);
+  AY := FCenY + FRadius * (Cos(FCenLat) * Sin(ALat) - Sin(FCenLat) * Cos(ALat) * Cos(ALon - FCenLon));
 end;
 
 function TXcomGlobe.CartToPolar(AX, AY: SmallInt; out ALon, ALat: Double): Boolean;
@@ -570,13 +541,13 @@ begin
   LC := ArcSin(LRatio);
   if AreSame(LRho, 0.0) then
   begin
-    ALat := FViewLat;
-    ALon := FViewLon;
+    ALat := FCenLat;
+    ALon := FCenLon;
   end
   else
   begin
-    ALat := ArcSin((LY * Sin(LC) * Cos(FViewLat)) / LRho + Cos(LC) * Sin(FViewLat));
-    ALon := ArcTan2(LX * Sin(LC), LRho * Cos(FViewLat) * Cos(LC) - LY * Sin(FViewLat) * Sin(LC)) + FViewLon;
+    ALat := ArcSin((LY * Sin(LC) * Cos(FCenLat)) / LRho + Cos(LC) * Sin(FCenLat));
+    ALon := ArcTan2(LX * Sin(LC), LRho * Cos(FCenLat) * Cos(LC) - LY * Sin(FCenLat) * Sin(LC)) + FCenLon;
   end;
   while ALon < 0 do
     ALon := ALon + 2 * PI;
@@ -589,7 +560,7 @@ function TXcomGlobe.PointBack(ALon, ALat: Double): Boolean;
 var
   LValue: Double;
 begin
-  LValue := Cos(FViewLat) * Cos(ALat) * Cos(ALon - FViewLon) + Sin(FViewLat) * Sin(ALat);
+  LValue := Cos(FCenLat) * Cos(ALat) * Cos(ALon - FCenLon) + Sin(FCenLat) * Sin(ALat);
   Result := LValue < 0.0;
 end;
 
@@ -641,7 +612,6 @@ end;
 
 function TXcomGlobe.InsideLand(ALon, ALat: Double): Boolean;
 begin
-  // stile-ok: S14 Assigned() does not take a function result
   Result := GetPolygonFromLonLat(ALon, ALat) <> nil;
 end;
 
@@ -677,7 +647,7 @@ begin
       for LCraft in LBase.Crafts do
       begin
         if (LCraft.Longitude = LBase.Longitude) and (LCraft.Latitude = LBase.Latitude)
-          and not Assigned(LCraft.Destination) then
+          and (LCraft.Destination = nil) then
           Continue;
         if Near(LCraft) then
           Result.Add(LCraft);
@@ -783,114 +753,14 @@ procedure TXcomGlobe.SetCenterValue(ALon, ALat: Double);
 begin
   FCenLon := ALon;
   FCenLat := ALat;
-  FViewLon := ALon;
-  FViewLat := ALat;
   FSave.GlobeLongitude := FCenLon;
   FSave.GlobeLatitude := FCenLat;
 end;
 
 procedure TXcomGlobe.Center(ALon, ALat: Double);
-var
-  LOldLon: Double;
-  LOldLat: Double;
 begin
-  LOldLon := FViewLon;
-  LOldLat := FViewLat;
   SetCenterValue(ALon, ALat);
-  if GlideWanted then
-  begin
-    // the saved game has the new center now; the picture stays where it was and turns there from the next frame
-    if not Assigned(FGlide) then
-      FGlide := TXcomGlobeGlide.Create;
-    FGlide.Jump(LOldLon - ALon, LOldLat - ALat);
-    FViewLon := LOldLon;
-    FViewLat := LOldLat;
-  end;
   Invalidate;
-end;
-
-function TXcomGlobe.GlideWanted: Boolean;
-begin
-  // stile-ok: S14 Options is a function of the host: Assigned() does not take a function result
-  Result := (FDetailScale = 1) and Assigned(FHost) and (FHost.Options <> nil)
-    and TXcomSmoothingOptions.SmoothGlobe(FHost.Options);
-end;
-
-function TXcomGlobe.FlightsWanted: Boolean;
-begin
-  // stile-ok: S14 Options is a function of the host: Assigned() does not take a function result
-  Result := (FDetailScale = 1) and Assigned(FHost) and (FHost.Options <> nil)
-    and TXcomSmoothingOptions.SmoothFlights(FHost.Options);
-end;
-
-procedure TXcomGlobe.AdvanceGlide;
-var
-  LDeltaLon: Double;
-  LDeltaLat: Double;
-  LLon: Double;
-  LLat: Double;
-begin
-  if not GlideWanted then
-  begin
-    // the option was turned off while the globe was turning: the picture goes to the center at once
-    if not Assigned(FGlide) then
-      Exit;
-    FreeAndNil(FGlide);
-    LDeltaLon := 0;
-    LDeltaLat := 0;
-  end
-  else
-  begin
-    if not Assigned(FGlide) then
-      Exit;
-    FGlide.BeginFrame(TXcomTicks.Now(FHost.Clock));
-    FGlide.Remaining(LDeltaLon, LDeltaLat);
-  end;
-  LLon := FCenLon + LDeltaLon;
-  LLat := FCenLat + LDeltaLat;
-  if (LLon <> FViewLon) or (LLat <> FViewLat) then
-  begin
-    FViewLon := LLon;
-    FViewLat := LLat;
-    // the land, the shadow, the radars and the markers follow the picture in the Draw of this frame
-    Invalidate;
-  end;
-end;
-
-procedure TXcomGlobe.AdvanceFlights;
-var
-  LBase: TXcomBase;
-  LCraft: TXcomCraft;
-  LUfo: TXcomUfo;
-  LMoving: Boolean;
-begin
-  if not FlightsWanted then
-  begin
-    if not Assigned(FFlights) then
-      Exit;
-    FreeAndNil(FFlights);
-    LMoving := False;
-  end
-  else
-  begin
-    if not Assigned(FFlights) then
-      FFlights := TXcomFlightSmoother.Create;
-    FFlights.BeginFrame(TXcomTicks.Now(FHost.Clock));
-    for LBase in FSave.Bases do
-      for LCraft in LBase.Crafts do
-        FFlights.Observe(LCraft, LCraft.Longitude, LCraft.Latitude);
-    for LUfo in FSave.Ufos do
-      FFlights.Observe(LUfo, LUfo.Longitude, LUfo.Latitude);
-    FFlights.EndFrame;
-    LMoving := FFlights.Moving;
-  end;
-  // the markers are drawn again while something moves, and once more when it arrives
-  if LMoving or FFlightsShown then
-  begin
-    DrawMarkers;
-    Include(FDetailPending, dpMarkers);
-  end;
-  FFlightsShown := LMoving;
 end;
 
 procedure TXcomGlobe.ToggleDetail;
@@ -954,8 +824,8 @@ begin
     LFurthest := 0.0;
     for LPoint := 0 to LPolygon.Points - 1 do
     begin
-      LZ := Cos(FViewLat) * Cos(LPolygon.GetLatitude(LPoint)) * Cos(LPolygon.GetLongitude(LPoint) - FViewLon) +
-        Sin(FViewLat) * Sin(LPolygon.GetLatitude(LPoint));
+      LZ := Cos(FCenLat) * Cos(LPolygon.GetLatitude(LPoint)) * Cos(LPolygon.GetLongitude(LPoint) - FCenLon) +
+        Sin(FCenLat) * Sin(LPolygon.GetLatitude(LPoint));
       if LZ > LClosest then
         LClosest := LZ
       else if LZ < LFurthest then
@@ -1018,22 +888,9 @@ begin
 end;
 
 procedure TXcomGlobe.Rotate;
-var
-  LViewLon: Double;
-  LViewLat: Double;
 begin
-  // the keys move the center of the saved game as without the option; a turn under way goes on above it (the picture
-  // is the center plus what is left of the turn), so the saved game never depends on the option
-  LViewLon := FViewLon - FCenLon;
-  LViewLat := FViewLat - FCenLat;
   SetCenterValue(FCenLon + FRotLon * ((110 - FScrollSpeed) / 100.0) / (FZoom + 1),
     FCenLat + FRotLat * ((110 - FScrollSpeed) / 100.0) / (FZoom + 1));
-  // SetCenterValue put the picture on the center: until the next frame it keeps the part of the turn that is left
-  if Assigned(FGlide) then
-  begin
-    FViewLon := FCenLon + LViewLon;
-    FViewLat := FCenLat + LViewLat;
-  end;
   Invalidate;
 end;
 
@@ -1098,7 +955,7 @@ begin
   LEarth.Z := 1;
   AShade := WORLD_SHADES[ShadowValue(LEarth, SunDirection(ALon, ALat), 0)];
   LPolygon := GetPolygonFromLonLat(ALon, ALat);
-  if not Assigned(LPolygon) then
+  if LPolygon = nil then
     ATexture := -1
   else
     ATexture := LPolygon.Texture;
@@ -1106,7 +963,6 @@ end;
 
 function TXcomGlobe.HasTexture(AId: Integer): Boolean;
 begin
-  // stile-ok: S14 Assigned() does not take a function result
   Result := FRules.GetTexture(AId) <> nil;
 end;
 
@@ -1172,7 +1028,7 @@ var
   LOcean: Byte;
 begin
   LEarth := EarthData(FZoom);
-  LSun := SunDirection(FViewLon, FViewLat);
+  LSun := SunDirection(FCenLon, FCenLat);
   LOcean := FRules.OceanColor;
   // the earth table is moved by (cenX - width/2, cenY - height/2); the shade is drawn where table and surface meet
   for LY := 0 to Height - 1 do
@@ -1513,7 +1369,7 @@ begin
     for LCraft in LBase.Crafts do
     begin
       // the crafts docked at the base have no path
-      if (LCraft.Status <> 'STR_OUT') or not Assigned(LCraft.Destination) then
+      if (LCraft.Status <> 'STR_OUT') or (LCraft.Destination = nil) then
         Continue;
       LLon1 := LCraft.Longitude;
       LLat1 := LCraft.Latitude;
@@ -1613,16 +1469,10 @@ procedure TXcomGlobe.DrawTarget(ATarget: TXcomTarget; ASurface: TXcomSurface);
 var
   LX, LY: SmallInt;
   LMarker: TXcomSurface;
-  LLon, LLat: Double;
 begin
-  LLon := ATarget.Longitude;
-  LLat := ATarget.Latitude;
-  // a craft or a UFO may be drawn between two steps of the time (issue 208)
-  if Assigned(FFlights) then
-    FFlights.Position(ATarget, LLon, LLat);
-  if (ATarget.Marker <> -1) and not PointBack(LLon, LLat) then
+  if (ATarget.Marker <> -1) and not PointBack(ATarget.Longitude, ATarget.Latitude) then
   begin
-    PolarToCart(LLon, LLat, LX, LY);
+    PolarToCart(ATarget.Longitude, ATarget.Latitude, LX, LY);
     LMarker := FMarkerSet.GetFrame(ATarget.Marker);
     if Assigned(LMarker) then
     begin
@@ -1745,13 +1595,6 @@ procedure TXcomGlobe.Blit(ATarget: TXcomSurface);
 var
   LLayers: IXcomDetailLayers;
 begin
-  // the smooth turn and flights (issue 208) of the globe of the game, once for every frame it is seen: without the
-  // options nothing changes
-  if (FDetailScale = 1) and Visible and not Hidden then
-  begin
-    AdvanceGlide;
-    AdvanceFlights;
-  end;
   // nil unless the screen composes in true color at a whole scale: then nothing below is new
   LLayers := DetailLayersOf(ATarget);
   if Assigned(LLayers) then
@@ -1789,15 +1632,15 @@ var
   LSun: TXcomCord;
   LMinutes: Double;
 begin
-  LSun := SunDirection(FViewLon, FViewLat);
+  LSun := SunDirection(FCenLon, FCenLat);
   LMinutes := (((FSave.Time.Month - 1) * 31 + FSave.Time.Day - 1) * 24 + FSave.Time.Hour) * 60 + FSave.Time.Minute;
   Result.Width := Width;
   Result.Height := Height;
   Result.CenterX := FCenX;
   Result.CenterY := FCenY;
   Result.Radius := FRadius;
-  Result.CenterLongitude := FViewLon;
-  Result.CenterLatitude := FViewLat;
+  Result.CenterLongitude := FCenLon;
+  Result.CenterLatitude := FCenLat;
   Result.SunX := LSun.X;
   Result.SunY := LSun.Y;
   Result.SunZ := LSun.Z;
@@ -1840,7 +1683,6 @@ function TXcomGlobe.DetailLayersOf(ATarget: TXcomSurface): IXcomDetailLayers;
 begin
   Result := nil;
   // only the globe of the game, when it is seen, and only on the picture of the screen
-  // stile-ok: S14 Screen is a function of the host: Assigned() does not take a function result
   if (FDetailScale <> 1) or (not Visible) or Hidden or (not Assigned(FHost)) or (FHost.Screen = nil)
     or (ATarget <> FHost.Screen.GetSurface) then
     Exit;
@@ -1903,12 +1745,8 @@ procedure TXcomGlobe.CopyViewFrom(ASource: TXcomGlobe);
 var
   LIndex: Integer;
 begin
-  // the finer globe draws where the globe of the game draws: its center is only the one of the picture
-  FCenLon := ASource.FViewLon;
-  FCenLat := ASource.FViewLat;
-  FViewLon := ASource.FViewLon;
-  FViewLat := ASource.FViewLat;
-  FFlights := ASource.FFlights;
+  FCenLon := ASource.FCenLon;
+  FCenLat := ASource.FCenLat;
   // SetZoom without its effects on the saved game
   FZoom := ASource.FZoom;
   FZoomTexture := (2 - Floor(FZoom / 2.0)) * (FTexture.TotalFrames div 3);
@@ -2013,15 +1851,15 @@ end;
 procedure TXcomGlobe.DrawLandDetail;
 begin
   // the sea and the polygons of the land depend only on the view
-  if FLandValid and (FLandLon = FViewLon) and (FLandLat = FViewLat) and (FLandZoom = FZoom) then
+  if FLandValid and (FLandLon = FCenLon) and (FLandLat = FCenLat) and (FLandZoom = FZoom) then
     Exit;
   CachePolygons;
   Clear;
   DrawOcean;
   DrawLand;
   System.Move(Pixels[0], FLandPicture.Pixels[0], Width * Height);
-  FLandLon := FViewLon;
-  FLandLat := FViewLat;
+  FLandLon := FCenLon;
+  FLandLat := FCenLat;
   FLandZoom := FZoom;
   FLandValid := True;
   FShadeValid := False;
@@ -2036,7 +1874,7 @@ begin
   // DrawShadow for a globe that is the detail of another: the same shade for every pixel of this one, with the
   // noise of the game enlarged (a cell of noise covers a pixel of the game), from the land that was kept. A sun
   // that moved less than a quarter of a level of shade leaves the shadow as it is
-  LSun := SunDirection(FViewLon, FViewLat);
+  LSun := SunDirection(FCenLon, FCenLat);
   if FShadeValid and (FShadeNoise = Pointer(FNoise)) and TXcomGlobeNightShade.SameSun(LSun.X, LSun.Y, LSun.Z,
     FShadeSun.X, FShadeSun.Y, FShadeSun.Z) then
     Exit;

@@ -188,14 +188,6 @@ function atof(const AText: string): single; overload;
 function atof(const AText: string; const ADefault: single): single; overload;
 
 //==============================================================================
-// memmove
-//
-// Memory functions
-//
-//==============================================================================
-function memmove(const ADestination, ASource: pointer; ACount: integer): pointer;
-
-//==============================================================================
 //
 // memcpy
 //
@@ -314,13 +306,6 @@ function decide(const ACondition: integer;
 //==============================================================================
 function decide(const ACondition: integer;
   const AIfTrue: pointer; const AIfFalse: pointer): pointer; overload;
-
-//==============================================================================
-//
-// pDiff
-//
-//==============================================================================
-function pDiff(const APointer1, APointer2: pointer; const ASize: integer): integer;
 
 //==============================================================================
 //
@@ -818,80 +803,10 @@ function tolower(ACh: AnsiChar): AnsiChar; overload;
 
 //==============================================================================
 //
-// _SHL
-//
-//==============================================================================
-function _SHL(const AX: integer; const ABits: integer): integer;
-
-//==============================================================================
-//
 // _SHLW
 //
 //==============================================================================
 function _SHLW(const AX: LongWord; const ABits: LongWord): LongWord;
-
-//==============================================================================
-//
-// _SHR
-//
-//==============================================================================
-function _SHR(const AX: integer; const ABits: integer): integer;
-
-//==============================================================================
-//
-// _SHR1
-//
-//==============================================================================
-function _SHR1(const AX: integer): integer;
-
-//==============================================================================
-//
-// _SHR2
-//
-//==============================================================================
-function _SHR2(const AX: integer): integer;
-
-//==============================================================================
-//
-// _SHR3
-//
-//==============================================================================
-function _SHR3(const AX: integer): integer;
-
-//==============================================================================
-//
-// _SHR4
-//
-//==============================================================================
-function _SHR4(const AX: integer): integer;
-
-//==============================================================================
-//
-// _SHR7
-//
-//==============================================================================
-function _SHR7(const AX: integer): integer;
-
-//==============================================================================
-//
-// _SHR8
-//
-//==============================================================================
-function _SHR8(const AX: integer): integer;
-
-//==============================================================================
-//
-// _SHR14
-//
-//==============================================================================
-function _SHR14(const AX: integer): integer;
-
-//==============================================================================
-//
-// _SHRW
-//
-//==============================================================================
-function _SHRW(const AX: LongWord; const ABits: LongWord): LongWord;
 
 //==============================================================================
 //
@@ -961,62 +876,6 @@ procedure splitstring(const AInput: string; var AOutput1, AOutput2: string; cons
 //
 //==============================================================================
 procedure splitstring_ch(const AInput: string; var AOutput1, AOutput2: string; const ASplitter: char = ' ');
-
-//==============================================================================
-//
-// firstword
-//
-//==============================================================================
-function firstword(const AInput: string; const ASplitter: string = ' '): string; overload;
-
-//==============================================================================
-//
-// firstword_ch
-//
-//==============================================================================
-function firstword_ch(const AInput: string; const ASplitter: char = ' '): string;
-
-//==============================================================================
-//
-// firstword
-//
-//==============================================================================
-function firstword(const AInput: string; const ASplitters: charset_t): string; overload;
-
-//==============================================================================
-//
-// parsefirstword
-//
-//==============================================================================
-function parsefirstword(const AInput: string): string;
-
-//==============================================================================
-//
-// secondword
-//
-//==============================================================================
-function secondword(const AInput: string; const ASplitter: string = ' '): string; overload;
-
-//==============================================================================
-//
-// secondword
-//
-//==============================================================================
-function secondword(const AInput: string; const ASplitters: charset_t): string; overload;
-
-//==============================================================================
-//
-// lastword
-//
-//==============================================================================
-function lastword(const AInput: string; const ASplitter: string = ' '): string; overload;
-
-//==============================================================================
-//
-// lastword
-//
-//==============================================================================
-function lastword(const AInput: string; const ASplitters: charset_t): string; overload;
 
 //==============================================================================
 //
@@ -1122,13 +981,6 @@ type
 
 //==============================================================================
 //
-// MinI
-//
-//==============================================================================
-function MinI(const AFirst, ASecond: integer): integer;
-
-//==============================================================================
-//
 // StrIsInteger
 //
 //==============================================================================
@@ -1136,24 +988,10 @@ function StrIsInteger(const AText: string): Boolean;
 
 //==============================================================================
 //
-// fixpathname
-//
-//==============================================================================
-function fixpathname(const AText: string): string;
-
-//==============================================================================
-//
 // wordstolist
 //
 //==============================================================================
 function wordstolist(const AInput: string; const ASplitters: charset_t): TDStringList;
-
-//==============================================================================
-//
-// isdigit
-//
-//==============================================================================
-function isdigit(const ACh: char): boolean;
 
 //==============================================================================
 //
@@ -1172,13 +1010,6 @@ function isdigit(const ACh: char): boolean;
 //
 //==============================================================================
 function CharPos(const ACh: Char; const AText: string): integer;
-
-//==============================================================================
-//
-// IsZeroes
-//
-//==============================================================================
-function IsZeroes(const APointer: Pointer; const ASize: integer): boolean;
 
 //==============================================================================
 //
@@ -1530,11 +1361,6 @@ begin
   Result := TDelphiRoutines.atof(AText, ADefault);
 end;
 
-function memmove(const ADestination, ASource: pointer; ACount: integer): pointer;
-begin
-  Result := TDelphiRoutines.memmove(ADestination, ASource, ACount);
-end;
-
 procedure memcpy(const ADestination: pointer; const ASource: pointer; ACount: integer);
 begin
   TDelphiRoutines.memcpy(ADestination, ASource, ACount);
@@ -1613,11 +1439,6 @@ end;
 function decide(const ACondition: integer; const AIfTrue: pointer; const AIfFalse: pointer): pointer;
 begin
   Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
-end;
-
-function pDiff(const APointer1, APointer2: pointer; const ASize: integer): integer;
-begin
-  Result := TDelphiRoutines.pDiff(APointer1, APointer2, ASize);
 end;
 
 function fexists(const AFileName: string): boolean;
@@ -1705,59 +1526,9 @@ begin
   Result := TDelphiRoutines.tolower(ACh);
 end;
 
-function _SHL(const AX: integer; const ABits: integer): integer;
-begin
-  Result := TDelphiRoutines._SHL(AX, ABits);
-end;
-
 function _SHLW(const AX: LongWord; const ABits: LongWord): LongWord;
 begin
   Result := TDelphiRoutines._SHLW(AX, ABits);
-end;
-
-function _SHR(const AX: integer; const ABits: integer): integer;
-begin
-  Result := TDelphiRoutines._SHR(AX, ABits);
-end;
-
-function _SHR1(const AX: integer): integer;
-begin
-  Result := TDelphiRoutines._SHR1(AX);
-end;
-
-function _SHR2(const AX: integer): integer;
-begin
-  Result := TDelphiRoutines._SHR2(AX);
-end;
-
-function _SHR3(const AX: integer): integer;
-begin
-  Result := TDelphiRoutines._SHR3(AX);
-end;
-
-function _SHR4(const AX: integer): integer;
-begin
-  Result := TDelphiRoutines._SHR4(AX);
-end;
-
-function _SHR7(const AX: integer): integer;
-begin
-  Result := TDelphiRoutines._SHR7(AX);
-end;
-
-function _SHR8(const AX: integer): integer;
-begin
-  Result := TDelphiRoutines._SHR8(AX);
-end;
-
-function _SHR14(const AX: integer): integer;
-begin
-  Result := TDelphiRoutines._SHR14(AX);
-end;
-
-function _SHRW(const AX: LongWord; const ABits: LongWord): LongWord;
-begin
-  Result := TDelphiRoutines._SHRW(AX, ABits);
 end;
 
 function StringVal(const AText: PChar): string;
@@ -1803,46 +1574,6 @@ end;
 procedure splitstring_ch(const AInput: string; var AOutput1, AOutput2: string; const ASplitter: char);
 begin
   TDelphiRoutines.splitstring_ch(AInput, AOutput1, AOutput2, ASplitter);
-end;
-
-function firstword(const AInput: string; const ASplitter: string): string;
-begin
-  Result := TDelphiRoutines.firstword(AInput, ASplitter);
-end;
-
-function firstword_ch(const AInput: string; const ASplitter: char): string;
-begin
-  Result := TDelphiRoutines.firstword_ch(AInput, ASplitter);
-end;
-
-function firstword(const AInput: string; const ASplitters: charset_t): string;
-begin
-  Result := TDelphiRoutines.firstword(AInput, ASplitters);
-end;
-
-function parsefirstword(const AInput: string): string;
-begin
-  Result := TDelphiRoutines.parsefirstword(AInput);
-end;
-
-function secondword(const AInput: string; const ASplitter: string): string;
-begin
-  Result := TDelphiRoutines.secondword(AInput, ASplitter);
-end;
-
-function secondword(const AInput: string; const ASplitters: charset_t): string;
-begin
-  Result := TDelphiRoutines.secondword(AInput, ASplitters);
-end;
-
-function lastword(const AInput: string; const ASplitter: string): string;
-begin
-  Result := TDelphiRoutines.lastword(AInput, ASplitter);
-end;
-
-function lastword(const AInput: string; const ASplitters: charset_t): string;
-begin
-  Result := TDelphiRoutines.lastword(AInput, ASplitters);
 end;
 
 procedure FreeAndNil(var AObject);
@@ -1900,19 +1631,9 @@ begin
   Result := TDelphiRoutines.MkDir(ADir);
 end;
 
-function MinI(const AFirst, ASecond: integer): integer;
-begin
-  Result := TDelphiRoutines.MinI(AFirst, ASecond);
-end;
-
 function StrIsInteger(const AText: string): Boolean;
 begin
   Result := TDelphiRoutines.StrIsInteger(AText);
-end;
-
-function fixpathname(const AText: string): string;
-begin
-  Result := TDelphiRoutines.fixpathname(AText);
 end;
 
 function wordstolist(const AInput: string; const ASplitters: charset_t): TDStringList;
@@ -1920,19 +1641,9 @@ begin
   Result := TDelphiRoutines.wordstolist(AInput, ASplitters);
 end;
 
-function isdigit(const ACh: char): boolean;
-begin
-  Result := TDelphiRoutines.isdigit(ACh);
-end;
-
 function CharPos(const ACh: Char; const AText: string): integer;
 begin
   Result := TDelphiRoutines.CharPos(ACh, AText);
-end;
-
-function IsZeroes(const APointer: Pointer; const ASize: integer): boolean;
-begin
-  Result := TDelphiRoutines.IsZeroes(APointer, ASize);
 end;
 
 function Pos1(const ASubstring, AText: string): boolean;
