@@ -196,6 +196,28 @@ type
   /// </summary>
   TRendererSegs2Local = class sealed
   public
+    class var
+      // Split drawseg list to speed up vissprite drawing
+      // Left screen drawsegs
+      ldrawsegs: array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
+      lds_p: integer;
+      // Right screen drawsegs
+      rdrawsegs: array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
+      rds_p: integer;
+      // Further slices
+      sdrawsegs: array[0..NUM_DRAWSEGS_SLICES - 1] of array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
+      sds_p: array [0..NUM_DRAWSEGS_SLICES - 1] of integer;
+      ds_slices: array[0..NUM_DRAWSEGS_SLICES - 1] of ds_slice_t;
+      ds_range: integer;
+      s2drawsegs: array[0..NUM_DRAWSEGS_SLICES2 - 1] of array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
+      s2ds_p: array [0..NUM_DRAWSEGS_SLICES2 - 1] of integer;
+      ds2_slices: array[0..NUM_DRAWSEGS_SLICES2 - 1] of ds_slice_t;
+      ds2_range: integer;
+      s3drawsegs: array[0..NUM_DRAWSEGS_SLICES3 - 1] of array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
+      s3ds_p: array [0..NUM_DRAWSEGS_SLICES3 - 1] of integer;
+      ds3_slices: array[0..NUM_DRAWSEGS_SLICES3 - 1] of ds_slice_t;
+      ds3_range: integer;
+  public
     class procedure R_RenderSegLoop8; static;
     class procedure R_RenderSegLoop8Optimized; static;
     class procedure R_RenderSegLoop32; static;
@@ -4816,28 +4838,6 @@ begin
 end;
 
 // JVAL 20180110
-// Split drawseg list to speed up vissprite drawing
-var
-// Left screen drawsegs
-  ldrawsegs: array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
-  lds_p: integer;
-// Right screen drawsegs
-  rdrawsegs: array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
-  rds_p: integer;
-// Further slices
-  sdrawsegs: array[0..NUM_DRAWSEGS_SLICES - 1] of array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
-  sds_p: array [0..NUM_DRAWSEGS_SLICES - 1] of integer;
-  ds_slices: array[0..NUM_DRAWSEGS_SLICES - 1] of ds_slice_t;
-  ds_range: integer;
-  s2drawsegs: array[0..NUM_DRAWSEGS_SLICES2 - 1] of array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
-  s2ds_p: array [0..NUM_DRAWSEGS_SLICES2 - 1] of integer;
-  ds2_slices: array[0..NUM_DRAWSEGS_SLICES2 - 1] of ds_slice_t;
-  ds2_range: integer;
-  s3drawsegs: array[0..NUM_DRAWSEGS_SLICES3 - 1] of array[0..MAXDRAWSEGS - 1] of Pdrawseg_t;
-  s3ds_p: array [0..NUM_DRAWSEGS_SLICES3 - 1] of integer;
-  ds3_slices: array[0..NUM_DRAWSEGS_SLICES3 - 1] of ds_slice_t;
-  ds3_range: integer;
-
 //==============================================================================
 //
 // R_SetDrawSegToLists
@@ -4916,48 +4916,48 @@ var
   i: integer;
 begin
 // Initialize the size of each drawseg list
-  lds_p := 0;
-  rds_p := 0;
+  TRendererSegs2Local.lds_p := 0;
+  TRendererSegs2Local.rds_p := 0;
 
 // Create the ds_slices ranges
   for i := 0 to NUM_DRAWSEGS_SLICES - 1 do
-    sds_p[i] := 0;
-  ds_range := TRendererDraw.viewwidth div NUM_DRAWSEGS_SLICES;
-  ds_slices[0].start := 0;
+    TRendererSegs2Local.sds_p[i] := 0;
+  TRendererSegs2Local.ds_range := TRendererDraw.viewwidth div NUM_DRAWSEGS_SLICES;
+  TRendererSegs2Local.ds_slices[0].start := 0;
   for i := 1 to NUM_DRAWSEGS_SLICES - 1 do
-    ds_slices[i].start := ds_range * i;
+    TRendererSegs2Local.ds_slices[i].start := TRendererSegs2Local.ds_range * i;
   for i := 0 to NUM_DRAWSEGS_SLICES - 2 do
-    ds_slices[i].finish := ds_slices[i + 1].start - 1;
-  ds_slices[NUM_DRAWSEGS_SLICES - 1].finish := TRendererDraw.viewwidth;
+    TRendererSegs2Local.ds_slices[i].finish := TRendererSegs2Local.ds_slices[i + 1].start - 1;
+  TRendererSegs2Local.ds_slices[NUM_DRAWSEGS_SLICES - 1].finish := TRendererDraw.viewwidth;
 
 // Create the ds2_slices & ds3_slices ranges
   if TRendererBsp.ds_p > MANY_DRAWSEGS then
   begin
     //ds2_slices
     for i := 0 to NUM_DRAWSEGS_SLICES2 - 1 do
-      s2ds_p[i] := 0;
-    ds2_range := TRendererDraw.viewwidth div NUM_DRAWSEGS_SLICES2;
-    ds2_slices[0].start := 0;
+      TRendererSegs2Local.s2ds_p[i] := 0;
+    TRendererSegs2Local.ds2_range := TRendererDraw.viewwidth div NUM_DRAWSEGS_SLICES2;
+    TRendererSegs2Local.ds2_slices[0].start := 0;
     for i := 1 to NUM_DRAWSEGS_SLICES2 - 1 do
-      ds2_slices[i].start := ds2_range * i;
+      TRendererSegs2Local.ds2_slices[i].start := TRendererSegs2Local.ds2_range * i;
     for i := 0 to NUM_DRAWSEGS_SLICES2 - 2 do
-      ds2_slices[i].finish := ds2_slices[i + 1].start - 1;
-    ds2_slices[NUM_DRAWSEGS_SLICES2 - 1].finish := TRendererDraw.viewwidth;
+      TRendererSegs2Local.ds2_slices[i].finish := TRendererSegs2Local.ds2_slices[i + 1].start - 1;
+    TRendererSegs2Local.ds2_slices[NUM_DRAWSEGS_SLICES2 - 1].finish := TRendererDraw.viewwidth;
     //ds3_slices
     for i := 0 to NUM_DRAWSEGS_SLICES3 - 1 do
-      s3ds_p[i] := 0;
-    ds3_range := TRendererDraw.viewwidth div (NUM_DRAWSEGS_SLICES3 div 2);
-    ds3_slices[0].start := 0;
+      TRendererSegs2Local.s3ds_p[i] := 0;
+    TRendererSegs2Local.ds3_range := TRendererDraw.viewwidth div (NUM_DRAWSEGS_SLICES3 div 2);
+    TRendererSegs2Local.ds3_slices[0].start := 0;
     for i := 1 to NUM_DRAWSEGS_SLICES3 - 1 do
-      ds3_slices[i].start := (ds3_range div 2) * i;
+      TRendererSegs2Local.ds3_slices[i].start := (TRendererSegs2Local.ds3_range div 2) * i;
     for i := 0 to NUM_DRAWSEGS_SLICES3 - 2 do
-      ds3_slices[i].finish := ds3_slices[i].start + ds3_range;
-    ds3_slices[NUM_DRAWSEGS_SLICES3 - 1].finish := TRendererDraw.viewwidth;
+      TRendererSegs2Local.ds3_slices[i].finish := TRendererSegs2Local.ds3_slices[i].start + TRendererSegs2Local.ds3_range;
+    TRendererSegs2Local.ds3_slices[NUM_DRAWSEGS_SLICES3 - 1].finish := TRendererDraw.viewwidth;
   end
   else
   begin
-    ds2_range := -1;
-    ds3_range := -1;
+    TRendererSegs2Local.ds2_range := -1;
+    TRendererSegs2Local.ds3_range := -1;
   end;
 
 // Generate the drawseg lists
@@ -4995,46 +4995,46 @@ begin
 
   dx := x2 - x1;
 
-  if dx <= ds3_range then // Quickly decide the posibility of fiting in a small list
+  if dx <= TRendererSegs2Local.ds3_range then // Quickly decide the posibility of fiting in a small list
   begin
     for i := 0 to NUM_DRAWSEGS_SLICES3 - 1 do
     begin
       // Check if we have a hit in a small list
-      if x1 >= ds3_slices[i].start then
-        if x2 <= ds3_slices[i].finish then
+      if x1 >= TRendererSegs2Local.ds3_slices[i].start then
+        if x2 <= TRendererSegs2Local.ds3_slices[i].finish then
         begin // Found a small list
-          fdrawsegs := @s3drawsegs[i];
-          fcnt := s3ds_p[i];
+          fdrawsegs := @TRendererSegs2Local.s3drawsegs[i];
+          fcnt := TRendererSegs2Local.s3ds_p[i];
           exit;
         end;
     end;
   end;
 
-  if dx <= ds2_range then // Quickly decide the posibility of fiting in a small list
+  if dx <= TRendererSegs2Local.ds2_range then // Quickly decide the posibility of fiting in a small list
   begin
     for i := 0 to NUM_DRAWSEGS_SLICES2 - 1 do
     begin
       // Check if we have a hit in a small list
-      if x1 >= ds2_slices[i].start then
-        if x2 <= ds2_slices[i].finish then
+      if x1 >= TRendererSegs2Local.ds2_slices[i].start then
+        if x2 <= TRendererSegs2Local.ds2_slices[i].finish then
         begin // Found a small list
-          fdrawsegs := @s2drawsegs[i];
-          fcnt := s2ds_p[i];
+          fdrawsegs := @TRendererSegs2Local.s2drawsegs[i];
+          fcnt := TRendererSegs2Local.s2ds_p[i];
           exit;
         end;
     end;
   end;
 
-  if dx <= ds_range then // Quickly decide the posibility of fiting in a small list
+  if dx <= TRendererSegs2Local.ds_range then // Quickly decide the posibility of fiting in a small list
   begin
     for i := 0 to NUM_DRAWSEGS_SLICES - 1 do
     begin
       // Check if we have a hit in a small list
-      if x1 >= ds_slices[i].start then
-        if x2 <= ds_slices[i].finish then
+      if x1 >= TRendererSegs2Local.ds_slices[i].start then
+        if x2 <= TRendererSegs2Local.ds_slices[i].finish then
         begin // Found a small list
-          fdrawsegs := @sdrawsegs[i];
-          fcnt := sds_p[i];
+          fdrawsegs := @TRendererSegs2Local.sdrawsegs[i];
+          fcnt := TRendererSegs2Local.sds_p[i];
           exit;
         end;
     end;
@@ -5043,14 +5043,14 @@ begin
 // Check if we can fit to the left of right list
   if x2 < TRendererMain.centerx then
   begin
-    fdrawsegs := @ldrawsegs;
-    fcnt := lds_p;
+    fdrawsegs := @TRendererSegs2Local.ldrawsegs;
+    fcnt := TRendererSegs2Local.lds_p;
     exit;
   end;
   if x1 > TRendererMain.centerx then
   begin
-    fdrawsegs := @rdrawsegs;
-    fcnt := rds_p;
+    fdrawsegs := @TRendererSegs2Local.rdrawsegs;
+    fcnt := TRendererSegs2Local.rds_p;
     exit;
   end;
 

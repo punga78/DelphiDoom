@@ -322,6 +322,12 @@ type
   /// </summary>
   TRendererSpriteLocal = class sealed
   public
+    class var
+      maxspritejobs: integer;
+      numspritejobs: integer;
+      spritejobs: Pspriterenderinfo_tArray;
+      numspritethreads: integer;
+  public
     class function _sprite_render_thr(p: pointer): integer; stdcall; static;
   end;
 
@@ -3043,11 +3049,6 @@ begin
   end;
 end;
 
-var
-  maxspritejobs: integer = 0;
-  numspritejobs: integer = 0;
-  spritejobs: Pspriterenderinfo_tArray = nil;
-
 //==============================================================================
 //
 // R_SpriteAddMTInfo
@@ -3055,22 +3056,19 @@ var
 //==============================================================================
 class function TRendererSprite.R_SpriteAddMTInfo: Pspriterenderinfo_t;
 begin
-  inc(numspritejobs);
-  if numspritejobs >= maxspritejobs then
+  inc(TRendererSpriteLocal.numspritejobs);
+  if TRendererSpriteLocal.numspritejobs >= TRendererSpriteLocal.maxspritejobs then
   begin
-    spritejobs := Z_Realloc(spritejobs, numspritejobs * SizeOf(spriterenderinfo_t), PU_STATIC, nil);
-    maxspritejobs := numspritejobs;
+    TRendererSpriteLocal.spritejobs := Z_Realloc(TRendererSpriteLocal.spritejobs, TRendererSpriteLocal.numspritejobs * SizeOf(spriterenderinfo_t), PU_STATIC, nil);
+    TRendererSpriteLocal.maxspritejobs := TRendererSpriteLocal.numspritejobs;
   end;
-  result := @spritejobs[numspritejobs - 1];
+  result := @TRendererSpriteLocal.spritejobs[TRendererSpriteLocal.numspritejobs - 1];
 end;
 
 var
   SPRIDS: array[0..MAXSPRITETHREADS - 1] of integer = (
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
   );
-
-var
-  numspritethreads: integer;
 
 //==============================================================================
 //
@@ -3099,17 +3097,17 @@ class procedure TRendererSprite.R_SpriteRenderMT;
 var
   ncpus: integer;
 begin
-  if numspritejobs = 0 then
+  if TRendererSpriteLocal.numspritejobs = 0 then
     exit;
 
-  numspritethreads := numspritejobs;
+  TRendererSpriteLocal.numspritethreads := TRendererSpriteLocal.numspritejobs;
   ncpus := I_GetNumCPUs;
   if ncpus > MAXSPRITETHREADS then
     ncpus := MAXSPRITETHREADS;
-  if numspritethreads > ncpus then
-    numspritethreads := ncpus;
+  if TRendererSpriteLocal.numspritethreads > ncpus then
+    TRendererSpriteLocal.numspritethreads := ncpus;
 
-  case numspritethreads of
+  case TRendererSpriteLocal.numspritethreads of
     1: TRendererSpriteLocal._sprite_render_thr(@SPRIDS[0]);
     2: MT_Execute(
         @TRendererSpriteLocal._sprite_render_thr, @SPRIDS[0],
@@ -3278,7 +3276,7 @@ begin
         );
   end;
 
-  numspritejobs := 0;
+  TRendererSpriteLocal.numspritejobs := 0;
 end;
 
 end.

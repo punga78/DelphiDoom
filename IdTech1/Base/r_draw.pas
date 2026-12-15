@@ -243,6 +243,9 @@ type
   /// </summary>
   TRendererDrawLocal = class sealed
   public
+    class var
+      diskpatch: Ppatch_t;
+  public
     class procedure R_ScreenBlanc(const scn: integer; const black: byte = 0); static;
   end;
 
@@ -849,7 +852,6 @@ end;
 
 var
   disklump: integer = -2;
-  diskpatch: Ppatch_t = nil;
 
 //==============================================================================
 //
@@ -878,7 +880,7 @@ begin
       disklump := TWadRoutines.W_CheckNumForName('STDISK');
 {$ENDIF}
     if disklump >= 0 then
-      diskpatch := TWadRoutines.W_CacheLumpNum(disklump, PU_STATIC)
+      TRendererDrawLocal.diskpatch := TWadRoutines.W_CacheLumpNum(disklump, PU_STATIC)
     else
     begin
       I_Warning('Disk busy lump not found!'#13#10);
@@ -886,17 +888,17 @@ begin
     end;
   end;
 
-  if diskpatch <> nil then
-    V_DrawPatch(318 - diskpatch.width, 2, SCN_FG,
-      diskpatch, true);
+  if TRendererDrawLocal.diskpatch <> nil then
+    V_DrawPatch(318 - TRendererDrawLocal.diskpatch.width, 2, SCN_FG,
+      TRendererDrawLocal.diskpatch, true);
 {$IF DEFINED(DOOM)}
 {$IFDEF OPENGL}
-  if diskpatch <> nil then
-    diskbusy_height := diskpatch.height + 3;
+  if TRendererDrawLocal.diskpatch <> nil then
+    diskbusy_height := TRendererDrawLocal.diskpatch.height + 3;
 {$ENDIF}
 {$ELSEIF DEFINED(STRIFE)}
 {$IFDEF OPENGL}
-  diskbusy_height := diskpatch.height + 3;
+  diskbusy_height := TRendererDrawLocal.diskpatch.height + 3;
 {$ENDIF}
 {$ENDIF}
 end;

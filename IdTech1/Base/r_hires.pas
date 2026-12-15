@@ -305,6 +305,10 @@ type
   TRendererHiresLocal = class sealed
   public
 {$IFNDEF OPENGL}
+    class var
+      // the palette the tables are made of: set before the threads start, they only read it
+      hires_palette: PLongWordArray;
+  public
     class procedure R_SelectHiResPalette; static;
     class function R_CalcHiResTables_thr1x8(AParameter: pointer): integer; stdcall; static;
     class function R_CalcHiResTables_thr2x8(AParameter: pointer): integer; stdcall; static;
@@ -316,10 +320,6 @@ type
   end;
 
 {$IFNDEF OPENGL}
-
-var
-  // the palette the tables are made of: set before the threads start, they only read it
-  hires_palette: PLongWordArray = nil;
 
 //==============================================================================
 //
@@ -889,7 +889,7 @@ begin
 
   LTable := @hirestable[0, 0, 0];
 
-  LSource := PLongWord(hires_palette);
+  LSource := PLongWord(TRendererHiresLocal.hires_palette);
   for LIndex := 0 to 255 do
   begin
     LColor := LSource^;
@@ -973,7 +973,7 @@ begin
 
   for LShade := 1 to DC_HIRESFACTOR - 1 do
   begin
-    LSource := PLongWord(hires_palette);
+    LSource := PLongWord(TRendererHiresLocal.hires_palette);
     LFactor2 := LShade shl (FRACBITS - DC_HIRESBITS);
     LFactor1 := (FRACUNIT - 1) - LFactor2;
     for LIndex := 0 to 255 do
@@ -988,7 +988,7 @@ begin
       LGreenBase := LGreen1 * LFactor1;
       LBlueBase := LBlue1 * LFactor1;
 
-      LTarget := PLongWord(hires_palette);
+      LTarget := PLongWord(TRendererHiresLocal.hires_palette);
       {$UNDEF LASTLOOP}
 {$IFDEF NO_INLINE_LOOPS}
       for LColumn := 0 to 255 do

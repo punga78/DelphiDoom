@@ -197,6 +197,9 @@ type
   /// </summary>
   TRendererZBufferLocal = class sealed
   public
+    class var
+      export_zbuffer: boolean;
+  public
     class function R_NewZBufferItem(const Z: Pzbuffer_t): Pzbufferitem_t; static;
     class procedure CmdExportZBuffer(const fname: string); static;
     class procedure DoExportZBuffer; static;
@@ -643,7 +646,6 @@ begin
 end;
 
 var
-  export_zbuffer: boolean = false;
   export_zbuffer_path: string;
 
 //==============================================================================
@@ -748,10 +750,10 @@ end;
 //==============================================================================
 class procedure TRendererZBuffer.R_StopZBuffer;
 begin
-  if export_zbuffer then
+  if TRendererZBufferLocal.export_zbuffer then
   begin
     TRendererZBufferLocal.DoExportZBuffer;
-    export_zbuffer := false;
+    TRendererZBufferLocal.export_zbuffer := false;
   end;
 
   R_ClearZBuffer;

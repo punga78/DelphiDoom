@@ -944,14 +944,6 @@ type
   Pvanillanode_tArray = ^vanillanode_tArray;
 
 {$ENDIF}
-var
-  numspritelumps: integer;
-
-  texturewidth: PIntegerArray;
-
-  texturecolumnlump: PSmallIntPArray;
-  texturecolumnofs: PIntegerPArray; // PWordPArray; //64k
-  texturecomposite: PBytePArray;
 
 //
 // MAPTEXTURE_T CACHING
@@ -971,6 +963,11 @@ type
   public
     class var
       needsbackscreen: boolean;
+      numspritelumps: integer;
+      texturewidth: PIntegerArray;
+      texturecolumnlump: PSmallIntPArray;
+      texturecolumnofs: PIntegerPArray; // PWordPArray; //64k
+      texturecomposite: PBytePArray;
   end;
 
 implementation

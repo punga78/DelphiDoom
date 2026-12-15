@@ -224,6 +224,9 @@ type
   public
     class var
       vx_membuffer: PByteArray;
+      vx_simpleclip: boolean;
+      vx_ceilingclip: fixed_t;
+      vx_floorclip: fixed_t;
   public
     class function R_VoxelColumnFromBuffer(const buf: voxelbuffer2D_p; const size: integer; const mip: integer): voxelcolumn_p; static;
     class procedure R_ClearVoxelBuffer(const voxelbuffer: voxelbuffer_p; const voxelsize: integer); static;
@@ -1167,11 +1170,6 @@ begin
   frames.Free;
 end;
 
-var
-  vx_simpleclip: boolean;
-  vx_ceilingclip: fixed_t;
-  vx_floorclip: fixed_t;
-
 //==============================================================================
 //
 // R_InitVoxels
@@ -2108,19 +2106,19 @@ begin
     TRendererColumnDrawers.dc_iscale := 1;
   end;
 
-  vx_simpleclip := true;
-  vx_ceilingclip := TRendererThings.mceilingclip[vis.vx1];
-  vx_floorclip := TRendererThings.mfloorclip[vis.vx1];
+  TRendererVoxelsLocal.vx_simpleclip := true;
+  TRendererVoxelsLocal.vx_ceilingclip := TRendererThings.mceilingclip[vis.vx1];
+  TRendererVoxelsLocal.vx_floorclip := TRendererThings.mfloorclip[vis.vx1];
   for x := vis.vx1 + 1 to vis.vx2 do
   begin
-    if TRendererThings.mceilingclip[x] <> vx_ceilingclip then
+    if TRendererThings.mceilingclip[x] <> TRendererVoxelsLocal.vx_ceilingclip then
     begin
-      vx_simpleclip := False;
+      TRendererVoxelsLocal.vx_simpleclip := False;
       break;
     end;
-    if TRendererThings.mfloorclip[x] <> vx_floorclip then
+    if TRendererThings.mfloorclip[x] <> TRendererVoxelsLocal.vx_floorclip then
     begin
-      vx_simpleclip := False;
+      TRendererVoxelsLocal.vx_simpleclip := False;
       break;
     end;
   end;

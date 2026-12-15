@@ -145,6 +145,9 @@ type
   /// </summary>
   TRenderer3dFloorsLocal = class sealed
   public
+    class var
+      ffpoints: ffpoint_tArray;
+  public
     class procedure R_DoRenderThickSideRange1_DBL(const ds: Pdrawseg_t; const x1, x2: integer); static;
     class procedure R_DoRenderThickSideRange2_DBL(const ds: Pdrawseg_t; const x1, x2: integer); static;
     class procedure R_DoRenderThickSideRange1(const ds: Pdrawseg_t; const x1, x2: integer); static;
@@ -1220,9 +1223,6 @@ begin
   end;
 end;
 
-var
-  ffpoints: ffpoint_tArray;
-
 //==============================================================================
 //
 // R_ClearVisPlanes3d
@@ -1410,12 +1410,12 @@ begin
         solutionI[0][j].x * POINTUNIT + TRendererMain.viewx,
         solutionI[0][j].y * POINTUNIT + TRendererMain.viewy,
         h,
-        ffpoints[numffpoints].x,
-        ffpoints[numffpoints].y
+        TRenderer3dFloorsLocal.ffpoints[numffpoints].x,
+        TRenderer3dFloorsLocal.ffpoints[numffpoints].y
       );
       Inc(numffpoints);
     end;
-    ffpoints[numffpoints] := ffpoints[0];
+    TRenderer3dFloorsLocal.ffpoints[numffpoints] := TRenderer3dFloorsLocal.ffpoints[0];
     Inc(numffpoints);
   end;
 
@@ -1495,8 +1495,8 @@ begin
 
   for i := 0 to numffpoints - 2 do
   begin
-    p1 := @ffpoints[i];
-    p2 := @ffpoints[i + 1];
+    p1 := @TRenderer3dFloorsLocal.ffpoints[i];
+    p2 := @TRenderer3dFloorsLocal.ffpoints[i + 1];
     if p1.x > p2.x then
     begin
       p := p1;
@@ -1579,19 +1579,19 @@ begin
         solutionI[0][j].x * POINTUNIT + TRendererMain.viewx,
         solutionI[0][j].y * POINTUNIT + TRendererMain.viewy,
         h,
-        ffpoints[numffpoints].x,
-        ffpoints[numffpoints].y
+        TRenderer3dFloorsLocal.ffpoints[numffpoints].x,
+        TRenderer3dFloorsLocal.ffpoints[numffpoints].y
       );
       Inc(numffpoints);
     end;
-    ffpoints[numffpoints] := ffpoints[0];
+    TRenderer3dFloorsLocal.ffpoints[numffpoints] := TRenderer3dFloorsLocal.ffpoints[0];
     Inc(numffpoints);
   end;
 
   for i := 0 to numffpoints - 2 do
   begin
-    p1 := @ffpoints[i];
-    p2 := @ffpoints[i + 1];
+    p1 := @TRenderer3dFloorsLocal.ffpoints[i];
+    p2 := @TRenderer3dFloorsLocal.ffpoints[i + 1];
     if p1.x > p2.x then
     begin
       p := p1;

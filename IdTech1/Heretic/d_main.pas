@@ -457,6 +457,30 @@ type
   /// </summary>
   TMainLocalRoutines = class sealed
   public
+    class var
+      viewactivestate: boolean;
+      menuactivestate: boolean;
+      inhelpscreensstate: boolean;
+      borderdrawcount: integer;
+      nodrawers: boolean; // for comparative timing purposes
+      noblit: boolean;    // for comparative timing purposes
+      norender: boolean;  // for comparative timing purposes
+{$IFNDEF OPENGL}
+      hom: boolean; // HOM detection
+      blancbeforerender: boolean;
+{$ENDIF}
+      autoscreenshot: boolean;
+      shotnumber: integer;
+{$IFNDEF OPENGL}
+      oldusemultithread: boolean;
+{$ENDIF}
+{$IFDEF DEBUG}
+      internalerrors: integer;
+{$ENDIF}
+      demosequence: integer;
+      pagetic: integer;
+      wadfiles: TDStringList;
+  public
     class function D_GameDefines: IScriptGameDefines; static;
     class function D_ActorDef: IEngineActorDefLumps; static;
     class function D_AutoLoad: IAutoLoadReader; static;
@@ -812,19 +836,6 @@ end;
 //
 
 var
-  viewactivestate: boolean = false;
-  menuactivestate: boolean = false;
-  inhelpscreensstate: boolean = false;
-  borderdrawcount: integer;
-  nodrawers: boolean = false; // for comparative timing purposes
-  noblit: boolean = false;    // for comparative timing purposes
-  norender: boolean = false;  // for comparative timing purposes
-{$IFNDEF OPENGL}
-  hom: boolean = false; // HOM detection
-  blancbeforerender: boolean = false;
-{$ENDIF}
-  autoscreenshot: boolean = false;
-  shotnumber: integer = 0;
   lastshotnumber: integer = -1;
 
 //==============================================================================
@@ -884,9 +895,6 @@ end;
 
 var
   diskbusyend: integer = -1;
-{$IFNDEF OPENGL}
-  oldusemultithread: boolean = false;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -926,7 +934,7 @@ begin
   THudRoutines.HU_DoFPSStuff;
 {$ENDIF}
 
-  if nodrawers then
+  if TMainLocalRoutines.nodrawers then
     exit; // for comparative timing / profiling
 
   LRedrawsbar := false;
@@ -938,13 +946,13 @@ begin
   begin
     TRendererMain.R_ExecuteSetViewSize;
     TGameSession.OldGameState := -1; // force background redraw
-    borderdrawcount := 3;
+    TMainLocalRoutines.borderdrawcount := 3;
   end;
 {$IFNDEF OPENGL}
-  if oldusemultithread <> usemultithread then
+  if TMainLocalRoutines.oldusemultithread <> usemultithread then
   begin
     TRendererMain.R_SetRenderingFunctions;
-    oldusemultithread := usemultithread;
+    TMainLocalRoutines.oldusemultithread := usemultithread;
   end;
 {$ENDIF}
 
@@ -1011,7 +1019,7 @@ begin
 {$IFNDEF OPENGL}
     if TRendererDefsState.needsbackscreen or (TGameSession.OldGameState <> Ord(GS_LEVEL)) then
     begin
-      viewactivestate := false; // view was not active
+      TMainLocalRoutines.viewactivestate := false; // view was not active
       TRendererDraw.R_FillBackScreen;         // draw the pattern into the back screen
     end;
 {$ENDIF}
@@ -1020,13 +1028,13 @@ begin
     begin
       if TRendererDraw.scaledviewwidth <> SCREENWIDTH then
       begin
-        if TMenuRoutines.menuactive or menuactivestate or not viewactivestate or TMainLocalRoutines.D_Console.IsActive then
-          borderdrawcount := 3;
-        if borderdrawcount > 0 then
+        if TMenuRoutines.menuactive or TMainLocalRoutines.menuactivestate or not TMainLocalRoutines.viewactivestate or TMainLocalRoutines.D_Console.IsActive then
+          TMainLocalRoutines.borderdrawcount := 3;
+        if TMainLocalRoutines.borderdrawcount > 0 then
         begin
           TRendererDraw.R_DrawViewBorder; // erase old menu stuff
           LRedrawbkscn := true;
-          dec(borderdrawcount);
+          dec(TMainLocalRoutines.borderdrawcount);
         end;
       end
       else if TRendererMain.R_FullStOn and (TGameSession.GameTic <> 0) then
@@ -1034,9 +1042,9 @@ begin
     end;
   end;
 
-  menuactivestate := TMenuRoutines.menuactive;
-  viewactivestate := TGameSession.viewactive;
-  inhelpscreensstate := TMenuRoutines.inhelpscreens;
+  TMainLocalRoutines.menuactivestate := TMenuRoutines.menuactive;
+  TMainLocalRoutines.viewactivestate := TGameSession.viewactive;
+  TMainLocalRoutines.inhelpscreensstate := TMenuRoutines.inhelpscreens;
   TGameSession.OldGameState := Ord(TGameSession.GameState);
   wipegamestate := Ord(TGameSession.GameState);
 
@@ -1166,11 +1174,6 @@ end;
 //  D_DoomLoop
 //
 
-{$IFDEF DEBUG}
-var
-  internalerrors: integer = 0;
-{$ENDIF}
-
 //==============================================================================
 //
 // D_DoomLoop
@@ -1227,8 +1230,6 @@ end;
 //  DEMO LOOP
 //
 var
-  demosequence: integer;
-  pagetic: integer;
   pagename: string;
 
 //==============================================================================
@@ -1239,8 +1240,8 @@ var
 //==============================================================================
 class procedure TMainRoutines.D_PageTicker;
 begin
-  dec(pagetic);
-  if pagetic < 0 then
+  dec(TMainLocalRoutines.pagetic);
+  if TMainLocalRoutines.pagetic < 0 then
     D_AdvanceDemo;
 end;
 
@@ -1266,7 +1267,7 @@ begin
   V_PageDrawer(pagename);
 {$IFNDEF OPENGL}
   if showfullhdlogo then
-    if demosequence = 0 then
+    if TMainLocalRoutines.demosequence = 0 then
       if (SCREENWIDTH = 1920) and (SCREENHEIGHT = 1080) then
       begin
         if fullhdpatch = -2 then
@@ -1279,7 +1280,7 @@ begin
         end;
       end;
 {$ENDIF}
-  if demosequence = 1 then
+  if TMainLocalRoutines.demosequence = 1 then
     V_DrawPatch(4, 160, SCN_FG, TWadRoutines.W_CacheLumpName('ADVISOR', PU_CACHE), true);
 end;
 
@@ -1310,19 +1311,19 @@ begin
   TGameSession.Paused := false;
   TGameSession.GameAction := ga_nothing;
 
-  demosequence := (demosequence + 1) mod 7;
+  TMainLocalRoutines.demosequence := (TMainLocalRoutines.demosequence + 1) mod 7;
 
-  case demosequence of
+  case TMainLocalRoutines.demosequence of
     0:
       begin
-        pagetic := 210;
+        TMainLocalRoutines.pagetic := 210;
         TGameSession.GameState := GS_DEMOSCREEN;
         pagename := pg_TITLE;
         TSoundRoutines.S_StartMusic(Ord(mus_titl));
       end;
     1:
       begin
-        pagetic := 140;
+        TMainLocalRoutines.pagetic := 140;
         TGameSession.GameState := GS_DEMOSCREEN;
         pagename := pg_TITLE;
       end;
@@ -1332,7 +1333,7 @@ begin
       end;
     3:
       begin
-        pagetic := 200;
+        TMainLocalRoutines.pagetic := 200;
         TGameSession.GameState := GS_DEMOSCREEN;
         pagename := pg_CREDIT;
       end;
@@ -1342,7 +1343,7 @@ begin
       end;
     5:
       begin
-        pagetic := 200;
+        TMainLocalRoutines.pagetic := 200;
         TGameSession.GameState := GS_DEMOSCREEN;
         if gamemode = shareware then
           pagename := pg_ORDER
@@ -1364,12 +1365,9 @@ end;
 class procedure TMainRoutines.D_StartTitle;
 begin
   TGameSession.GameAction := ga_nothing;
-  demosequence := -1;
+  TMainLocalRoutines.demosequence := -1;
   D_AdvanceDemo;
 end;
-
-var
-  wadfiles: TDStringList;
 
 {$IFDEF OPENGL}
 var
@@ -1417,10 +1415,10 @@ begin
   if fname1 <> '' then
   begin
     fname2 := D_FileInDoomPath(fname1);
-    if wadfiles.IndexOf(fname2) >= 0 then
+    if TMainLocalRoutines.wadfiles.IndexOf(fname2) >= 0 then
       exit;
     try
-      wadfiles.Add(fname2);
+      TMainLocalRoutines.wadfiles.Add(fname2);
       TPakRoutines.PAK_AddFile(fname2);
       TWadCheckRoutines.D_CheckCustomWad(fname2);
 {$IFDEF OPENGL}
@@ -1438,7 +1436,7 @@ begin
           gwafname[len - 1] := 'W';
           gwafname[len] := 'A';
           if fexists(gwafname) then
-            wadfiles.Add(gwafname)
+            TMainLocalRoutines.wadfiles.Add(gwafname)
           else
           begin
             path := M_SaveFileName('DATA\');
@@ -1447,9 +1445,9 @@ begin
             MkDir(path);
             gwafname := path + fname(gwafname);
             if fexists(gwafname) then
-              wadfiles.Add(gwafname)
+              TMainLocalRoutines.wadfiles.Add(gwafname)
             else if TMainLocalRoutines.D_GlbspRunner.BuildGlFriendly(fname2, gwafname) then
-              wadfiles.Add(gwafname);
+              TMainLocalRoutines.wadfiles.Add(gwafname);
           end;
         end;
       end;
@@ -2149,7 +2147,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Open;
   TDelphiRoutines.outproc := @SUC_Outproc;
-  wadfiles := TDSTringList.Create;
+  TMainLocalRoutines.wadfiles := TDSTringList.Create;
 
   printf('Starting %s, %s'#13#10, [D_Version, D_VersionBuilt]);
 {$IFNDEF OPENGL}
@@ -2398,7 +2396,7 @@ begin
   end;
 
   printf('W_Init: Init WADfiles.'#13#10);
-  if (TWadRoutines.W_InitMultipleFiles(wadfiles) = 0) or (TWadRoutines.W_CheckNumForName('playpal') = -1) then
+  if (TWadRoutines.W_InitMultipleFiles(TMainLocalRoutines.wadfiles) = 0) or (TWadRoutines.W_CheckNumForName('playpal') = -1) then
   begin
     // JVAL
     //  If none wadfile has found as far,
@@ -2419,7 +2417,7 @@ begin
         D_AddFile(filename);
       end
     end;
-    if TWadRoutines.W_InitMultipleFiles(wadfiles) = 0 then
+    if TWadRoutines.W_InitMultipleFiles(TMainLocalRoutines.wadfiles) = 0 then
       I_Error('W_InitMultipleFiles(): no files found');
   end;
 
@@ -2856,13 +2854,13 @@ begin
 
   TGameDefState.gamedirectories.Free;
 
-  if wadfiles <> nil then
+  if TMainLocalRoutines.wadfiles <> nil then
   begin
-    for i := 0 to wadfiles.Count - 1 do
-      if wadfiles.Objects[i] <> nil then
-        wadfiles.Objects[i].Free;
+    for i := 0 to TMainLocalRoutines.wadfiles.Count - 1 do
+      if TMainLocalRoutines.wadfiles.Objects[i] <> nil then
+        TMainLocalRoutines.wadfiles.Objects[i].Free;
 
-    wadfiles.Free;
+    TMainLocalRoutines.wadfiles.Free;
   end;
 
 end;

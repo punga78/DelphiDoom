@@ -203,6 +203,14 @@ type
       depthbuffer: array[0..NUMDEPTHBUFFERS - 1] of PLongWordArray;
       depthbufferthread: TDThread;
       ylookupdb: array[0..NUMDEPTHBUFFERS - 1] of array[0..MAXHEIGHT - 1] of PLongWordArray;
+      dbsize: integer;
+      depthbuffertmp: array[0..NUMDEPTHBUFFERS - 1] of pointer;
+      dbspancacheinfo: PdbSpanCacheInfo_tArray;
+      dbspancacheinfo_size: integer;
+      dbspancacheinfo_realsize: integer;
+      dbspan_y_min: integer;
+      dbspan_y_max: integer;
+      parms: dbclear_t;
   public
     class procedure R_GrowDBSpanCacheInfo; static;
     class function _thr_span_db_writer(p: mt_range_p): integer; stdcall; static;
@@ -222,13 +230,6 @@ begin
   destl := @((TRendererDepthBufferLocal.ylookupdb[curbuffer][TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
   TDelphiRoutines.FillDWord(destl, TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1 + 1, db_distance);
 end;
-
-var
-  dbspancacheinfo: PdbSpanCacheInfo_tArray = nil;
-  dbspancacheinfo_size: integer = 0;
-  dbspancacheinfo_realsize: integer = 0;
-  dbspan_y_min: integer;
-  dbspan_y_max: integer;
 
 //==============================================================================
 //
@@ -258,13 +259,13 @@ class procedure TRendererDepthBuffer.R_StoreSpanToDepthBufferMT;
 var
   info: PdbSpanCacheInfo_t;
 begin
-  if TRendererSpanDrawers.ds_y < dbspan_y_min then
-    dbspan_y_min := TRendererSpanDrawers.ds_y;
-  if TRendererSpanDrawers.ds_y > dbspan_y_max then
-    dbspan_y_max := TRendererSpanDrawers.ds_y;
+  if TRendererSpanDrawers.ds_y < TRendererDepthBufferLocal.dbspan_y_min then
+    TRendererDepthBufferLocal.dbspan_y_min := TRendererSpanDrawers.ds_y;
+  if TRendererSpanDrawers.ds_y > TRendererDepthBufferLocal.dbspan_y_max then
+    TRendererDepthBufferLocal.dbspan_y_max := TRendererSpanDrawers.ds_y;
 
   TRendererDepthBufferLocal.R_GrowDBSpanCacheInfo;
-  info := @dbspancacheinfo[dbspancacheinfo_size - 1];
+  info := @TRendererDepthBufferLocal.dbspancacheinfo[TRendererDepthBufferLocal.dbspancacheinfo_size - 1];
   info.destl := @((TRendererDepthBufferLocal.ylookupdb[curbuffer][TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
   info.distance := db_distance;
   info.len := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1 + 1;
@@ -303,7 +304,7 @@ var
   ts: integer;
   size: integer;
 begin
-  size := dbspan_y_max - dbspan_y_min + 1;
+  size := TRendererDepthBufferLocal.dbspan_y_max - TRendererDepthBufferLocal.dbspan_y_min + 1;
   if size < 0 then
     exit;
 
@@ -312,7 +313,7 @@ begin
     r1.start := 0;
     r1.finish := size - 1;
     TRendererDepthBufferLocal._thr_span_db_writer(@r1);
-    dbspancacheinfo_size := 0;
+    TRendererDepthBufferLocal.dbspancacheinfo_size := 0;
     exit;
   end;
 
@@ -320,14 +321,14 @@ begin
   if I_GetNumCPUs <= 4 then
   begin
     ts := size div 4;
-    r1.start := dbspan_y_min;
+    r1.start := TRendererDepthBufferLocal.dbspan_y_min;
     r1.finish := r1.start + ts;
     r2.start := r1.finish + 1;
     r2.finish := r2.start + ts;
     r3.start := r2.finish + 1;
     r3.finish := r3.start + ts;
     r4.start := r3.finish + 1;
-    r4.finish := dbspan_y_max;
+    r4.finish := TRendererDepthBufferLocal.dbspan_y_max;
     MT_Execute(
       @TRendererDepthBufferLocal._thr_span_db_writer, @r1,
       @TRendererDepthBufferLocal._thr_span_db_writer, @r2,
@@ -338,7 +339,7 @@ begin
   else
   begin
     ts := size div 8;
-    r1.start := dbspan_y_min;
+    r1.start := TRendererDepthBufferLocal.dbspan_y_min;
     r1.finish := r1.start + ts;
     r2.start := r1.finish + 1;
     r2.finish := r2.start + ts;
@@ -353,7 +354,7 @@ begin
     r7.start := r6.finish + 1;
     r7.finish := r7.start + ts;
     r8.start := r7.finish + 1;
-    r8.finish := dbspan_y_max;
+    r8.finish := TRendererDepthBufferLocal.dbspan_y_max;
     MT_Execute(
       @TRendererDepthBufferLocal._thr_span_db_writer, @r1,
       @TRendererDepthBufferLocal._thr_span_db_writer, @r2,
@@ -366,7 +367,7 @@ begin
     );
   end;
 
-  dbspancacheinfo_size := 0;
+  TRendererDepthBufferLocal.dbspancacheinfo_size := 0;
 end;
 
 //==============================================================================
@@ -701,10 +702,6 @@ begin
   result := PLongWord(@((TRendererDepthBufferLocal.ylookupdb[curbuffer][y]^)[TRendererDraw.columnofs[x]]))^;
 end;
 
-var
-  dbsize: integer;
-  depthbuffertmp: array[0..NUMDEPTHBUFFERS - 1] of pointer;
-
 //==============================================================================
 // _cleardb_thread_worker
 //
@@ -728,14 +725,14 @@ class procedure TRendererDepthBuffer.R_InitDepthBuffer;
 var
   i: integer;
 begin
-  dbsize := (SCREENWIDTH * (SCREENHEIGHT + 20) * SizeOf(LongWord) + $10000) and not (4095);
+  TRendererDepthBufferLocal.dbsize := (SCREENWIDTH * (SCREENHEIGHT + 20) * SizeOf(LongWord) + $10000) and not (4095);
   for i := 0 to NUMDEPTHBUFFERS - 1 do
   begin
-    TRendererDepthBufferLocal.depthbuffer[i] := TDelphiRoutines.mallocA(dbsize, $10000, depthbuffertmp[i]); // JVAL: Memory padding may increase performance until 4%
+    TRendererDepthBufferLocal.depthbuffer[i] := TDelphiRoutines.mallocA(TRendererDepthBufferLocal.dbsize, $10000, TRendererDepthBufferLocal.depthbuffertmp[i]); // JVAL: Memory padding may increase performance until 4%
     TDelphiRoutines.ZeroMemory(TRendererDepthBufferLocal.depthbuffer[i], SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   end;
-  dbspan_y_min := MAXHEIGHT + 1;
-  dbspan_y_max := -1;
+  TRendererDepthBufferLocal.dbspan_y_min := MAXHEIGHT + 1;
+  TRendererDepthBufferLocal.dbspan_y_max := -1;
   TRendererDepthBufferLocal.depthbufferthread := TDThread.Create(@TRendererDepthBufferLocal._cleardb_thread_worker);
   depthbufferactive := false;
 end;
@@ -763,11 +760,11 @@ begin
   TRendererDepthBufferLocal.R_WaitDepthBuffer;
   TRendererDepthBufferLocal.depthbufferthread.Free;
   for i := 0 to NUMDEPTHBUFFERS - 1 do
-    memfree(Pointer(depthbuffertmp[i]), dbsize + $10000);
+    memfree(Pointer(TRendererDepthBufferLocal.depthbuffertmp[i]), TRendererDepthBufferLocal.dbsize + $10000);
 
-  if dbspancacheinfo <> nil then
-    memfree(Pointer(dbspancacheinfo), dbspancacheinfo_realsize * SizeOf(dbSpanCacheInfo_t));
-  dbspancacheinfo_realsize := 0;
+  if TRendererDepthBufferLocal.dbspancacheinfo <> nil then
+    memfree(Pointer(TRendererDepthBufferLocal.dbspancacheinfo), TRendererDepthBufferLocal.dbspancacheinfo_realsize * SizeOf(dbSpanCacheInfo_t));
+  TRendererDepthBufferLocal.dbspancacheinfo_realsize := 0;
 end;
 
 // Called in each render tic before we start depth buffer
@@ -812,9 +809,6 @@ begin
   depthbufferactive := true;
 end;
 
-var
-  parms: dbclear_t;
-
 //==============================================================================
 //
 // R_StopDepthBuffer
@@ -826,8 +820,8 @@ begin
   if depthbuffertic  <> lastdepthbuffertic then
   begin
     lastdepthbuffertic := depthbuffertic;
-    parms.curbuffer := (curbuffer + 1) mod NUMDEPTHBUFFERS;
-    TRendererDepthBufferLocal.depthbufferthread.Activate(@parms);
+    TRendererDepthBufferLocal.parms.curbuffer := (curbuffer + 1) mod NUMDEPTHBUFFERS;
+    TRendererDepthBufferLocal.depthbufferthread.Activate(@TRendererDepthBufferLocal.parms);
   end;
 end;
 

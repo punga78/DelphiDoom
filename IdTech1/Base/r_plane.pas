@@ -341,7 +341,13 @@ type
       cacheddistance: array[0..MAXHEIGHT -1] of fixed_t;
       cachedxstep: array[0..MAXHEIGHT - 1] of fixed_t;
       cachedystep: array[0..MAXHEIGHT - 1] of fixed_t;
+{$IFDEF HEXEN}
+      // Static buffer for double sky
+      tempsource: array[0..MAXTEXTUREHEIGHT] of LongWord;
 {$ENDIF}
+{$ENDIF}
+      // JVAL: Visplane hash
+      visplanehash: array[0..VISPLANEHASHSIZE + VISPLANEHASHOVER - 1] of LongWord;
   public
     class function R_NewVisPlane: Pvisplane_t; static;
     class function R_VisplaneHash(height: fixed_t; picnum: integer; lightlevel: integer;
@@ -630,10 +636,6 @@ begin
 end;
 {$ENDIF}
 
-// JVAL: Visplane hash
-var
-  visplanehash: array[0..VISPLANEHASHSIZE + VISPLANEHASHOVER - 1] of LongWord;
-
 //==============================================================================
 //
 // R_ClearPlanes
@@ -669,7 +671,7 @@ begin
   end;
 
 {$ENDIF}
-  TDelphiRoutines.ZeroMemory(@visplanehash, SizeOf(visplanehash));
+  TDelphiRoutines.ZeroMemory(@TRendererPlaneLocal.visplanehash, SizeOf(TRendererPlaneLocal.visplanehash));
 
   lastvisplane := 0;
 {$IFNDEF OPENGL}
@@ -865,7 +867,7 @@ begin
   check := hash;
   while check < hash + VISPLANEHASHOVER do
   begin
-    p := visplanehash[check];
+    p := TRendererPlaneLocal.visplanehash[check];
     if p = 0 then
     begin
       result := TRendererPlaneLocal.R_NewVisPlane;  // JVAL: 3d Floors
@@ -893,7 +895,7 @@ begin
       result.slope := slope;  // JVAL: Slopes
 {$ENDIF}
 
-      visplanehash[check] := lastvisplane;
+      TRendererPlaneLocal.visplanehash[check] := lastvisplane;
       exit;
     end;
     Dec(p);
@@ -980,9 +982,9 @@ begin
   check := hash;
   while check < hash + VISPLANEHASHOVER do
   begin
-    if visplanehash[check] = 0 then
+    if TRendererPlaneLocal.visplanehash[check] = 0 then
     begin
-      visplanehash[check] := lastvisplane;
+      TRendererPlaneLocal.visplanehash[check] := lastvisplane;
       Break;
     end;
     Inc(check);
@@ -1028,7 +1030,7 @@ begin
   pl := pll;
 
   TRendererPlaneLocal.R_NewVisPlane;
-  visplanehash[TRendererPlaneLocal.R_VisplaneHash(pl.height, pl.picnum, pl.lightlevel,
+  TRendererPlaneLocal.visplanehash[TRendererPlaneLocal.R_VisplaneHash(pl.height, pl.picnum, pl.lightlevel,
 {$IF DEFINED(HERETIC)}
     pl.angle, pl.anglex, pl.angley, pl.renderflags, pl.slopeSID)] := lastvisplane;
 {$ELSEIF DEFINED(HEXEN)}
@@ -1250,12 +1252,6 @@ begin
   pl.yoffs := ds_yoffset;
 {$ENDIF}
 end;
-
-{$IFNDEF OPENGL}
-// Static buffer for double sky
-var
-  tempsource: array[0..MAXTEXTUREHEIGHT] of LongWord;
-{$ENDIF}
 
 {$ENDIF}
 //
@@ -1598,7 +1594,7 @@ begin
             begin
 {$IFDEF HEXEN}
               sksize := TRendererCacheWalls.dc_columnsize;
-              TDelphiRoutines.memcpy(@tempsource, dc_source32, (TRendererCacheWalls.dc_columnsize + 1) * 4)
+              TDelphiRoutines.memcpy(@TRendererPlaneLocal.tempsource, dc_source32, (TRendererCacheWalls.dc_columnsize + 1) * 4)
 {$ELSE}
               TRendererColumnDrawers.dc_texturemod := 0;
               TRendererColumnDrawers.dc_mod := 0;
@@ -1613,7 +1609,7 @@ begin
                 TRendererColumnDrawers.dc_texturemod := (((deltaangle + deltaangle + TRendererMain.viewangle + TRendererMain.xtoviewangle[x]) mod ANGLETOSKYUNIT) * DC_HIRESFACTOR) div ANGLETOSKYUNIT;
 {$ELSEIF DEFINED(HEXEN)}
               sksize := 200;
-              TDelphiRoutines.memcpy(@tempsource, TRendererColumnDrawers.dc_source, 200);
+              TDelphiRoutines.memcpy(@TRendererPlaneLocal.tempsource, TRendererColumnDrawers.dc_source, 200);
             end;
 
             angle := (TRendererMain.viewangle + TRendererMain.xtoviewangle[x] + offset2) div ANGLETOSKYUNIT;
@@ -1639,25 +1635,25 @@ begin
 
             if TRendererHires.videomode = vm32bit then
             begin
-              destl := @tempsource[0];
+              destl := @TRendererPlaneLocal.tempsource[0];
               for k := 0 to sksize do
               begin
                 if destl^ = 0 then
                   destl^ := dc_source32[k];
                 inc(destl);
               end;
-              dc_source32 := @tempsource;
+              dc_source32 := @TRendererPlaneLocal.tempsource;
             end
             else
               begin
-              destb := @tempsource[0];
+              destb := @TRendererPlaneLocal.tempsource[0];
               for k := 0 to 199 do
               begin
                 if destb^ = 0 then
                   destb^ := TRendererColumnDrawers.dc_source[k];
                 inc(destb);
               end;
-              TRendererColumnDrawers.dc_source := @tempsource;
+              TRendererColumnDrawers.dc_source := @TRendererPlaneLocal.tempsource;
             end;
 
 {$ELSEIF DEFINED(STRIFE)}

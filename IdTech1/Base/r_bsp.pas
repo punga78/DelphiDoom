@@ -176,6 +176,22 @@ type
   TRendererBspLocal = class sealed
   public
 {$IFNDEF OPENGL}
+    class var
+      // newend is one past the last valid seg
+      newend: Pcliprange_t;
+      solidsegs: array[0..MAXSEGS - 1] of cliprange_t;
+{$ENDIF}
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+    class var
+      ftempsec: sector_t;     // killough 3/8/98: ceiling/water hack
+{$IFNDEF OPENGL}
+      btempsec: sector_t;     // killough 3/8/98: ceiling/water hack
+{$ELSE}
+      tempsec_back, tempsec_front: sector_t;
+{$ENDIF}
+{$ENDIF}
+  public
+{$IFNDEF OPENGL}
     class procedure R_ClipSolidWallSegment(first, last: integer); static;
     class procedure R_ClipPassWallSegment(first, last: integer); static;
 {$ENDIF}
@@ -404,11 +420,6 @@ end;
 // clip posts.
 
 {$IFNDEF OPENGL}
-var
-// newend is one past the last valid seg
-  newend: Pcliprange_t;
-  solidsegs: array[0..MAXSEGS - 1] of cliprange_t;
-
 //==============================================================================
 //
 // R_ClipSolidWallSegment
@@ -570,34 +581,18 @@ end;
 //==============================================================================
 class procedure TRendererBsp.R_ClearClipSegs;
 begin
-  newend := @solidsegs[0];
-  newend.first := -$7fffffff;
-  newend.last := -1;
-  inc(newend);
-  newend.first := TRendererDraw.viewwidth;
-  newend.last := $7fffffff;
-  inc(newend);
+  TRendererBspLocal.newend := @TRendererBspLocal.solidsegs[0];
+  TRendererBspLocal.newend.first := -$7fffffff;
+  TRendererBspLocal.newend.last := -1;
+  inc(TRendererBspLocal.newend);
+  TRendererBspLocal.newend.first := TRendererDraw.viewwidth;
+  TRendererBspLocal.newend.last := $7fffffff;
+  inc(TRendererBspLocal.newend);
   TDelphiRoutines.ZeroMemory(@TRendererSegs.solidcol, SCREENWIDTH);
 end;
 {$ENDIF}
 
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-var
-  ftempsec: sector_t;     // killough 3/8/98: ceiling/water hack
-{$IFNDEF OPENGL}
-  btempsec: sector_t;     // killough 3/8/98: ceiling/water hack
-{$ENDIF}
-
-{$ENDIF}
 {$IFDEF OPENGL}
-{$IF DEFINED(HERETIC)}
-
-{$ELSEIF DEFINED(HEXEN)}
-{$ELSE}
-var
-  tempsec_back, tempsec_front: sector_t;
-
-{$ENDIF}
 //==============================================================================
 //
 // R_CheckClip

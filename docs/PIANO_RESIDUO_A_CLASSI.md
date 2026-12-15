@@ -374,7 +374,7 @@ Conteggio su **tutto `IdTech1`** (compresi Radix, Speed, OpenGl e ScriptEngine; 
 | stringhe, interfacce, array gestiti | 419 |
 | tabelle | 410 |
 | inizializzate a un valore diverso da zero | 303 |
-| **non contate dalle ondate 8-9 (aperte)** | **152** |
+| **non contate dalle ondate 8-9 (aperte; portate nell'ondata 12, par. 16)** | **152** |
 | classe diversa per gioco o variante | 24 |
 | ganci di sistema | 10 |
 | nominate in un `.inc` con locali omonime (`ds_*`, `dc_source32`, `ds_source32`) | 8 |
@@ -395,4 +395,30 @@ Conteggio su **tutto `IdTech1`** (compresi Radix, Speed, OpenGl e ScriptEngine; 
 
 **Terzo errore, trovato dai golden (fotogrammi tutti diversi dal tic 1, stato uguale)**: `usegamma` (`v_video`) era un `byte` ma `m_defs` lo legge e lo scrive come `tInteger` (con un puntatore senza tipo, il compilatore non lo vede). Prima i 3 byte in piu' cadevano nel buco di allineamento prima di `curpal`; portate le tabelle in `TVideoRoutines`, dopo `usegamma` viene `TVideoRoutines.gammatable` (indirizzo seguente nel `.map`) e il caricamento del `.ini` scriveva i 3 byte alti dell'intero in `gammatable[0][0..2]` (con gamma 0: le componenti di colore di valore 1 e 2 diventavano 0, quindi la tavolozza convertita cambiava). Correzione: `usegamma: integer`. **Controllo di tutta la tabella**: `Tools\Verifica\266\Controlla-Defs.ps1 -Map <file .map>` confronta ogni riga `tInteger`/`tBoolean`/`tString` di `m_defs` (e le righe date da `Configuration.Locations` e `GlConfiguration.Locations`) con lo spazio della variabile nel `.map`: sul codice di partenza 0, sull'ondata 11 solo `usegamma`, dopo la correzione 0 per `Doom32`, `Heretic32`, `Hexen32`, `Strife32`, `Radix32` e `SpeedHaste32` (Win32; gli eseguibili OpenGL e Win64 non controllati).
 
-**Banchi di prova**: `HarnessGl` compila con la nuova `hook-gl.patch` (provato su `GLDoom32` con `GLRECORD`); la patch di prima resta come `hook-gl.pre266w11.patch`. `HarnessScriptHost` legge le variabili spostate ma **continua a non compilare** per nomi spostati da passi precedenti (`thinkercap`, `players`, `char8tostring`, `R_GetLumpForFlat`, `W_GetNameForNum`), come detto nel par. 4.4.
+**Banchi di prova (ondata 11)**: `HarnessGl` compila con la nuova `hook-gl.patch` (provato su `GLDoom32` con `GLRECORD`); la patch di prima resta come `hook-gl.pre266w11.patch`. `HarnessScriptHost` legge le variabili spostate ma **continua a non compilare** per nomi spostati da passi precedenti (`thinkercap`, `players`, `char8tostring`, `R_GetLumpForFlat`, `W_GetNameForNum`), come detto nel par. 4.4.
+
+## 16. Esito dell'ondata 12 (le 152 variabili aperte di `d_main` e `r_*`)
+
+**Portate** tutte le 152 del par. 15.1, nessuna lasciata per costo dubbio. Stato di sola implementazione nella classe locale della unit, dichiarata prima delle variabili; lettori delle altre classi della unit qualificati. Stesse condizioni `{$IF}` delle dichiarazioni di prima.
+
+| Unit | N | Classe | Quali |
+|---|---:|---|---|
+| `d_main` (quattro giochi) | 68 | `TMainLocalRoutines` | `viewactivestate`, `menuactivestate`, `viewfullscreen` (Doom, Strife), `inhelpscreensstate`, `popupactivestate` (Strife), `borderdrawcount`, `nodrawers`, `noblit`, `norender`, `hom`, `blancbeforerender`, `autoscreenshot`, `shotnumber`, `oldusemultithread`, `internalerrors`, `demosequence`, `pagetic`, `wadfiles`, `numwadmaps` (Hexen) |
+| `r_segs2` | 16 | `TRendererSegs2Local` | liste dei drawseg per fetta |
+| `r_depthbuffer` | 8 | `TRendererDepthBufferLocal` | cache degli span, `dbsize`, `depthbuffertmp`, `parms` |
+| `r_wall8`, `r_wall32` | 14 | `TRendererWall8Local`, `TRendererWall32Local` | `wallcache*`, thread, `parms` |
+| `r_bsp` | 6 | `TRendererBspLocal` | `newend`, `solidsegs`, `ftempsec`, `btempsec`, `tempsec_back`, `tempsec_front` |
+| `r_softlights` | 6 | `TRendererSoftLightsLocal` | tessitura della luce, `lcolumns`, `drawcolumnlightmap`, `precalc32op1*` |
+| `r_defs` | 5 | `TRendererDefsState` | `numspritelumps`, `texturewidth`, `texturecolumnlump`, `texturecolumnofs`, `texturecomposite` (lette da `r_data`) |
+| `r_things` | 5 | `TRendererThingsLocal` | `negosize`, `funny_rotations`, `wrong_frames`, `spritefunc_mt`, `batchspritefunc_mt` |
+| `r_main` | 4 | `TRendererMainLocal` | `framecount`, `pta_x`, `pta_y`, `pta_ret` |
+| `r_sprite` | 4 | `TRendererSpriteLocal` | lavori dei thread degli sprite |
+| altre | 16 | classe locale | `ffpoints`, `visslope`, `sspoints`, `vx_*`, `visplanehash`, `tempsource`, `lastheight`, `drawsegbuffers`, `interpolationcount`, `prevtic`, `frametime`, `export_zbuffer`, `diskpatch`, `hires_palette` |
+
+Restano dati, nelle stesse unit, solo quelle gia' contate con un motivo nel par. 15.1 (interfacce, stringhe, inizializzate diverse da zero, tabelle). Dopo l'ondata le aperte del par. 15.1 sono 0.
+
+**Prova sul testo**: tolte le qualifiche delle classi riceventi, le 24 unit differiscono dalla base solo per le dichiarazioni spostate. Nel `.map` nuovo (`Doom32`, `Hexen32`, `Strife32`, `GLDoom32`) nessuno dei nomi portati compare piu' come `unit.nome`. Nessun nome portato e' scritto per indirizzo da `m_defs` o dai `Locations`; `Controlla-Defs.ps1` su `Doom32`, `Heretic32`, `Hexen32`, `Strife32`, `GLDoom32`, `Radix32` e `SpeedHaste32`: nessuna variabile piccola (solo il falso positivo noto `soft_fullscreen` su `GLDoom32`, uguale sulla base).
+
+**Costo** (Win32 Release, build pulite, contro `03168a736`, `Prova-Costo` sui sette programmi): nessuna routine nuova. Di dimensione diversa `D_CheckCommonParams` (+4, `setg al` + `mov` per i booleani `class var`, all'avvio), `r_bsp.crunch` (-4) e le oscillazioni gia' viste in routine non toccate (`V_ShrinkFlatTo64x64`, `TryReadFile`, `TList<>.Extract*`, `TryReceivePacket`, `RX_InitActors`). `crunch` (routine annidata di `R_ClipSolidWallSegment`, chiamata quando un tratto solido unisce piu' intervalli) e' l'unica routine calda cambiata: stesso corpo del ciclo, il controllo di ingresso del `while next <> newend` diventa un `jmp` alla condizione in fondo invece di una sua copia (la forma del par. 15.2); se la misura a coppie la vede, `newend` e `solidsegs` tornano dati annullando il solo commit delle variabili calde. `Confronta-Routine` sulle 109 routine che nominano le variabili in `Doom32`, 37 in `GLDoom32`, 5 in `Hexen32`: uguali tranne `crunch`, `D_CheckCommonParams` e `D_DisplayHU` (GL, `sete al`), `R_VisSlopeFromSubsector` (una istruzione scambiata, gia' vista nell'ondata 9), `D_DoomMain` e `R_Init` di `GLDoom32` (stesse istruzioni, un operando `imul` mascherato in modo diverso dal confronto) e routine con dati tra le istruzioni che il disassemblatore legge come codice, tutte di dimensione uguale per `Prova-Costo`: in `R_Interpolate` (per fotogramma) le prime 100 istruzioni sono uguali e la differenza comincia subito dopo `jmp dword ptr [tabella+eax*4]`, cioe' nella tabella dei salti di un `case` (indirizzi assoluti delle destinazioni); `R_WaitWallsCache8`, `R_GenerateCompositeInto` e `R_InitSpriteLumps` non disassemblate a mano (non spiegate, presumibilmente lo stesso caso). Misura a coppie **non eseguita**.
+
+**Build**: gli 8 giochi, `Radix32`, `SpeedHaste32` e i quattro `ddc_*` a Win32 e Win64 senza errori, `Doom32` e `Strife32` anche in Debug (ramo `{$IFDEF DEBUG}` di `internalerrors`), le quattro suite `DelphiDoom.Tests.Rules*` (usano `r_defs` vera) a Win32; avvisi uguali per testo alla base sui sette programmi misurati (Win32), nessun avviso sulle variabili portate negli altri. Stile: nessuna regola peggiora per unit tranne S17 (informativa, +20 righe lunghe per le qualifiche). Strati: 0 violazioni nuove. Giochi, test e golden **non eseguiti**.
