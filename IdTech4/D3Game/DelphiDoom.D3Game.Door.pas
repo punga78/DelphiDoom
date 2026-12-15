@@ -3,8 +3,8 @@
 {  DelphiDoom: Doom 3 game library - idDoor                                    }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idDoor, the class of }
-{  func_door). The sounds are state only (no audio). Area portals,             }
-{  the AAS area state, the team hide and the companion doors are not ported:   }
+{  func_door). The sounds are state only (no audio). The AAS area state, the   }
+{  team hide and the companion doors are not ported:                           }
 {  a door opens by <c>activate</c>, <c>open</c> or a trigger that targets it.  }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -60,6 +60,10 @@ type
     procedure NotifyEntities(const APrefix: AnsiString);
   protected
     procedure EventReachedBinaryMover; override;
+    /// <summary>idDoor::Event_OpenPortal: the doors of the chain from this one (the AAS area state is not ported)</summary>
+    procedure OpenPortal; override;
+    /// <summary>idDoor::Event_ClosePortal: the visible doors of the chain from this one</summary>
+    procedure ClosePortal; override;
   public
     destructor Destroy; override;
     /// <summary>idDoor::Spawn</summary>
@@ -91,7 +95,7 @@ implementation
 uses
   DelphiDoom.Scanner.IdDict, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
-  DelphiDoom.D3Game.Player, DelphiDoom.Decl.Sound.Types;
+  DelphiDoom.D3Game.Player, DelphiDoom.Decl.Sound.Types, DelphiDoom.D3Game.Portals.Intf;
 
 const
   // the ids of the clip models of the two triggers of a door
@@ -110,6 +114,7 @@ end;
 class procedure TD3Door.SpawnClass(const AInstance: TD3Class);
 var
   LSelf: TD3Door;
+  LPortals: ID3GamePortals;
   LMovedir: TIdVec3;
   LAbsMovedir: TIdVec3;
   LSize: TIdVec3;
@@ -191,6 +196,14 @@ begin
       // spawn trigger
       LSelf.PostEventMS(LSelf.Game.GetEvents.SpawnDoorTrigger, 0);
   end;
+
+  // see if we are on an areaportal
+  LPortals := LSelf.GamePortals;
+  if Assigned(LPortals) then
+    LSelf.AreaPortal := LPortals.FindPortal(LSelf.GetPhysics.GetAbsBoundsMin, LSelf.GetPhysics.GetAbsBoundsMax);
+  if not LStartOpen then
+    // start closed
+    LSelf.ClosePortal;
 
   LLocked := LSelf.SpawnArgs.GetInt('locked');
   if LLocked <> 0 then
@@ -555,6 +568,32 @@ begin
         LEntity.PostEventMS(Game.GetEvents.Activate, 0, [EntityArg(MoveMaster.GetActivator)]);
     end;
     LIndex := SpawnArgs.MatchPrefix(APrefix, LIndex);
+  end;
+end;
+
+procedure TD3Door.OpenPortal;
+var
+  LSlave: TD3MoverBinary;
+begin
+  LSlave := Self;
+  while Assigned(LSlave) do
+  begin
+    if (LSlave is TD3Door) and (LSlave.AreaPortal <> 0) then
+      LSlave.SetPortalState(True);
+    LSlave := LSlave.ActivateChain;
+  end;
+end;
+
+procedure TD3Door.ClosePortal;
+var
+  LSlave: TD3MoverBinary;
+begin
+  LSlave := Self;
+  while Assigned(LSlave) do
+  begin
+    if not LSlave.IsHidden and (LSlave is TD3Door) and (LSlave.AreaPortal <> 0) then
+      LSlave.SetPortalState(False);
+    LSlave := LSlave.ActivateChain;
   end;
 end;
 

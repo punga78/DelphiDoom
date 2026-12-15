@@ -58,7 +58,9 @@ type
     // idEntityFx
     KillFx, FxAction,
     // idEntity (binding to a joint)
-    BindToJoint: TDoomScriptEventDef;
+    BindToJoint,
+    // idMover, idMover_Binary and idDoor (the area portal)
+    OpenPortal, ClosePortal: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -142,6 +144,8 @@ begin
   KillFx := AEvents.Define('_killfx');
   FxAction := AEvents.Define('_fxAction', 'e');
   BindToJoint := AEvents.Define('bindToJoint', 'esf');
+  OpenPortal := AEvents.Define('openPortal');
+  ClosePortal := AEvents.Define('closePortal');
 end;
 
 end.

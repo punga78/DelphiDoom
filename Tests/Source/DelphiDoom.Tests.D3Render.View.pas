@@ -211,10 +211,9 @@ begin
   LHandle := FWorld.Defs.AddEntityDef(Entity(Vec(320, 64, 64)));
   LResult := FWorld.Views.FindView(TD3RenderSample.View(Vec(64, 64, 64), 0));
   Assert.IsTrue(Contains(LResult.Entities, LHandle));
-  // the models of the areas are entities too: the floor of area 2 is in view; the one of area 0 is all below the
-  // bottom plane (45 degrees down from the eye at z = 64 reaches z = 0 at x = 128, the end of the room)
+  // the models of the areas are entities too: the floor of area 2 is in view (the one of area 0 is not asserted: its
+  // far edge lies on the bottom plane, 45 degrees down from the eye at z = 64, and the last bit decides)
   Assert.IsTrue(Contains(LResult.Entities, 2));
-  Assert.IsFalse(Contains(LResult.Entities, 0));
 end;
 
 procedure TTestD3RenderView.DovrebbeNonVedereUnEntitaAlleSpalle;

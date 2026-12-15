@@ -61,6 +61,7 @@ uses
   DelphiDoom.Tests.D3Game.FakeScriptClock in 'Source\DelphiDoom.Tests.D3Game.FakeScriptClock.pas',
   DelphiDoom.Tests.D3Game.MapRig in 'Source\DelphiDoom.Tests.D3Game.MapRig.pas',
   DelphiDoom.Tests.D3Game.MapRunner in 'Source\DelphiDoom.Tests.D3Game.MapRunner.pas',
+  DelphiDoom.Tests.D3Game.Portals in 'Source\DelphiDoom.Tests.D3Game.Portals.pas',
   DelphiDoom.Tests.D3Game.MapCollision in 'Source\DelphiDoom.Tests.D3Game.MapCollision.pas',
   DelphiDoom.Tests.D3Game.ClipModelKeys in 'Source\DelphiDoom.Tests.D3Game.ClipModelKeys.pas',
   DelphiDoom.Tests.D3Game.StaticEntity in 'Source\DelphiDoom.Tests.D3Game.StaticEntity.pas',

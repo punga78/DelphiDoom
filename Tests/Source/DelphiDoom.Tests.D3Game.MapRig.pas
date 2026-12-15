@@ -20,7 +20,7 @@ uses
   DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.ScriptBridge,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner,
   DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.Tests.D3Game.FakeNightmareCVar,
-  DelphiDoom.D3Game.RenderModelCollision.Intf, DelphiDoom.D3Game.ScriptClock.Intf;
+  DelphiDoom.D3Game.RenderModelCollision.Intf, DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Render.World.Intf;
 
 type
   /// <summary>
@@ -44,9 +44,10 @@ type
     FFrames: ID3GameRunner;
     FNightmare: TD3FakeNightmareCVar;
     FNightmareRef: ID3NightmareCVar;
+    FRenderWorld: ID3RenderWorld;
   public
-    /// <summary>Everything but a map</summary>
-    constructor Create;
+    /// <summary>Everything but a map; with <c>AWithRenderWorld</c> the game has a render world over the files</summary>
+    constructor Create(const AWithRenderWorld: Boolean = False);
     destructor Destroy; override;
     /// <summary>Puts <c>maps/name.map</c> (a floor, a door and the given script) in the files</summary>
     procedure AddMap(const AName, AScript: AnsiString; const AWithPlayerStart: Boolean = False);
@@ -70,6 +71,8 @@ type
     property Runner: TD3MapRunner read FRunner;
     /// <summary>The cvar of the nightmare mode</summary>
     property Nightmare: TD3FakeNightmareCVar read FNightmare;
+    /// <summary>The render world of the game, nil without</summary>
+    property RenderWorld: ID3RenderWorld read FRenderWorld;
   end;
 
 implementation
@@ -90,7 +93,8 @@ uses
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
-  DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
+  DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Render.Factory;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
@@ -180,7 +184,7 @@ const
     '"wait" "-1"'#10 +
     '}'#10;
 
-constructor TD3MapRig.Create;
+constructor TD3MapRig.Create(const AWithRenderWorld: Boolean);
 var
   LFiles: IIdLibFileSystem;
   LLog: IIdLibLog;
@@ -237,6 +241,11 @@ begin
   LServices.SoundShaders := TD3DeclSoundShaders.Create(FManager);
   LClock := TD3FakeScriptClock.Create(FScripts.Host);
   LServices.Clock := LClock;
+  if AWithRenderWorld then
+  begin
+    FRenderWorld := TD3RenderFactory.CreateWorld(LFiles, LLog);
+    LServices.RenderWorld := FRenderWorld;
+  end;
   FClasses := TD3ClassSystem.Create(LPrinter, FScripts.Machine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
   FBridge.Attach(FGame);
@@ -295,6 +304,7 @@ begin
   FClip.Free;
   // the models point to the materials of the catalog: the manager goes first
   FCollision := nil;
+  FRenderWorld := nil;
   FScripts.Free;
   inherited Destroy;
 end;

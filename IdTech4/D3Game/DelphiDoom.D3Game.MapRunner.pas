@@ -3,8 +3,8 @@
 {  DelphiDoom: Doom 3 game library - loading, running and closing a map        }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Game_local.cpp (LoadMap, InitFromNewMap, }
-{  the order of MapShutdown). Players, PVS, navigation, animations, sound and  }
-{  render worlds, restart and saved games are not ported.                      }
+{  the order of MapShutdown) and the render world of the map (loaded as the    }
+{  session does). The PVS, restart and saved games are not ported.             }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -123,6 +123,10 @@ end;
 procedure TD3MapRunner.Populate;
 begin
   FGame.MapName := FMap.Name;
+  // the session loads the render world of the map (its .proc) before the game: idSessionLocal::ExecuteMapChange;
+  // a map with no .proc gets a world of a single area
+  if Assigned(FGame.RenderWorld) then
+    FGame.RenderWorld.InitFromMap(FMap.Name);
   if Assigned(FCollision) then
     FCollision.LoadMap(FMap);
   if Assigned(FGame.AasMaps) then

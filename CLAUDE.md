@@ -89,6 +89,7 @@ Librerie (CLAUDE.md di dettaglio, README):
 - **Console** — Meccanismo della console: registro dei comandi, interprete, variabili, coda, cronologia, riga di input. (`Framework\Console`)
 - **Ddc** — Compilatore da riga di comando degli script. (`Framework\Ddc`) (paragrafo in `Framework\ScriptHost`)
 - **D3Game** — Lato gioco di Doom 3 senza renderer. (`IdTech4\D3Game`)
+- **D3Render** — Mondo di rendering di Doom 3 senza OpenGL: aree, portali, definizioni, visibilita' (fase 8, prima fetta). (`IdTech4\D3Render`)
 - **D3Host** — Parti di `idCommon` e `idEventLoop` di Doom 3 senza sessione, renderer e gioco. (`IdTech4\D3Host`)
 - **Decl** — Gestore delle dichiarazioni di id Tech 4. (`IdTech4\Decl`)
 - **Doom3** — Programma `Doom3 -headless` e composition root del motore (#255); `Tools\build.bat doom3`. (`IdTech4\Doom3`)
