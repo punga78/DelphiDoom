@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -82,6 +84,13 @@ type
     TargetEntityId: Word;
     TargetPosition: TWarVec2;
     TargetDistance: Integer;
+    /// <summary>
+    ///   Of the port (issue #253): after a blocked move, being in range by tiles (TargetDistance div 16) is enough. Only
+    ///   the repair asks for it; see TWarFollowState
+    /// </summary>
+    EnoughInRange: Boolean;
+    /// <summary>Of the port (issue #253): the last move that the follow pushed ended blocked</summary>
+    ChildBlocked: Boolean;
   end;
 
   PWarStateFollow = ^TWarStateFollow;

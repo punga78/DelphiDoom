@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Follow;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
@@ -31,6 +33,11 @@ type
   public
     /// <summary>wst_updateFollowStates</summary>
     class procedure UpdateAll(AMachine: TWarStateMachine); static;
+    /// <summary>
+    ///   Of the port (issue #253): the active state of the unit (a move) ends without getting there; if the state under
+    ///   it is a follow, the follow knows it at its next update. Called by the move while it leaves, before the pop
+    /// </summary>
+    class procedure ChildFailed(AMachine: TWarStateMachine; ASlot: Integer); static;
   end;
 
 implementation
@@ -54,6 +61,7 @@ begin
   LEntity := LContext.Pool.Slots[ASlot];
   LStart := TWarUnitGeometry.CenterPosition(LEntity);
   LEnd := AState^.TargetPosition;
+  LTarget := nil;
   if AState^.TargetEntityId <> 0 then
   begin
     LTarget := LContext.Pool.Slots[LContext.Pool.FindSlot(AState^.TargetEntityId)];
@@ -78,11 +86,39 @@ begin
     AMachine.PopState(ASlot, WAR_CAUSE_COMPLETION, WAR_RESULT_SUCCESS);
     Exit;
   end;
+  // a difference of the port (issue #253): the repair asks for the range in tiles, the follow for the distance in
+  // pixels to the closest point; on a tile next to a corner of a building a worker can be in range and farther than the
+  // distance, and when the avoidance keeps it there the original pushes a new move for ever (the building never
+  // starts). After a blocked move, being in range is enough for a follow that asks for it (only the repair: the other
+  // follows keep the behaviour of the original, which the parity tests on the C fix)
+  if AState^.EnoughInRange and AState^.ChildBlocked and Assigned(LTarget) and
+    (LTarget^.EntityType = WAR_ENTITY_UNIT) and
+    TWarTargetGeometry.UnitInRange(LEntity, LTarget, AState^.TargetDistance div WAR_MODEL_MEGA_TILE) then
+  begin
+    AMachine.PopState(ASlot, WAR_CAUSE_COMPLETION, WAR_RESULT_SUCCESS);
+    Exit;
+  end;
+  AState^.ChildBlocked := False;
   LMove := AMachine.CreateMove(ASlot, [LStart, LEnd], False);
   AMachine.PushState(ASlot, PWarStateBase(LMove), WAR_CAUSE_COMPLETION);
 end;
 
 { TWarFollowState }
+
+class procedure TWarFollowState.ChildFailed(AMachine: TWarStateMachine; ASlot: Integer);
+var
+  LMachine: PWarStateMachineComponent;
+  LParent: PWarStateBase;
+begin
+  LMachine := @AMachine.Context.Pool.Slots[ASlot]^.StateMachine;
+  if LMachine^.Depth < 2 then
+    Exit;
+  if LMachine^.Stack[LMachine^.Depth - 2].StateType <> WAR_STATE_FOLLOW then
+    Exit;
+  LParent := AMachine.Context.Storage.Deref(LMachine^.Stack[LMachine^.Depth - 2]);
+  if Assigned(LParent) then
+    PWarStateFollow(LParent)^.ChildBlocked := True;
+end;
 
 class procedure TWarFollowState.UpdateAll(AMachine: TWarStateMachine);
 var

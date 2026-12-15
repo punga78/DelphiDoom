@@ -78,7 +78,7 @@ implementation
 uses
   DelphiDoom.War.Map.Types, DelphiDoom.War.Model.Math, DelphiDoom.War.Model.ActionTable,
   DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.StateStorage, DelphiDoom.War.Model.StraightSteering,
-  DelphiDoom.War.Model.Intf;
+  DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.State.Follow;
 
 const
   // the constants of war_state_machine_move.c, as 32 bit floats
@@ -408,6 +408,9 @@ class procedure TWarMoveState.Leave(AMachine: TWarStateMachine; ASlot: Integer; 
 begin
   PWarStateMove(AState)^.RvoVelocity.X := 0;
   PWarStateMove(AState)^.RvoVelocity.Y := 0;
+  // the follow that pushed this move learns that it did not get there (issue #253, see TWarFollowState)
+  if AReason = WAR_EXIT_FAILED then
+    TWarFollowState.ChildFailed(AMachine, ASlot);
 end;
 
 class procedure TWarMoveState.UpdateAll(AMachine: TWarStateMachine);
