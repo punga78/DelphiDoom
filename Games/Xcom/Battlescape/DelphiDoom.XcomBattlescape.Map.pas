@@ -20,7 +20,7 @@ uses
   DelphiDoom.XcomMod.Random, DelphiDoom.XcomBattlescape.Camera, DelphiDoom.XcomBattlescape.Sprites.Intf,
   DelphiDoom.XcomBattlescape.Particle, DelphiDoom.XcomBattlescape.Explosion, DelphiDoom.XcomBattle.TileEngine,
   DelphiDoom.XcomBattle.Projectile, DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomBattlescape.WalkSmoother,
-  DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomBattlescape.TileLight, DelphiDoom.XcomBattlescape.GlowLayer;
+  DelphiDoom.XcomBattlescape.CameraGlide, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomBattlescape.TileLight, DelphiDoom.XcomBattlescape.GlowLayer;
 
 const
   /// <summary>Options::battleNewPreviewPath: the arrows of the previewed path</summary>
@@ -118,6 +118,7 @@ type
     FSmoothCamera: Boolean;
     FOverlay: TXcomBlendOverlay;
     FWalkSmoother: TXcomWalkSmoother;
+    FCameraGlide: TXcomCameraGlide;
     FInVeil: Boolean;
     FSmoothingEngaged: Boolean;
     FWaypoints: TList<TXcomPosition>;
@@ -248,6 +249,13 @@ type
     ///   the frame before Draw). Only the picture changes. Not owned; nil: a unit moves a whole step at a time
     /// </summary>
     property WalkSmoother: TXcomWalkSmoother read FWalkSmoother write FWalkSmoother;
+    /// <summary>
+    ///   Draws the map between the old place of the camera and the new one after the camera was centered on a
+    ///   position (the owner gives it the time of the frame before Draw). Only the picture changes: the camera and
+    ///   the picking of the tiles keep the real offset. Not owned; nil: the map jumps. Not used while a projectile
+    ///   is in flight (the camera follows it by itself)
+    /// </summary>
+    property CameraGlide: TXcomCameraGlide read FCameraGlide write FCameraGlide;
     /// <summary>The cursor of the tiles (CT_*)</summary>
     property CursorType: Integer read FCursorType;
     /// <summary>The frame of the animation, 0 to 7</summary>
@@ -349,6 +357,12 @@ begin
     procedure
     begin
       FRedraw := True;
+    end;
+  FCamera.OnCentered :=
+    procedure(ADeltaX, ADeltaY: Integer)
+    begin
+      if Assigned(FCameraGlide) then
+        FCameraGlide.Jump(ADeltaX, ADeltaY);
     end;
   FCaches := TObjectDictionary<TXcomBattleUnit, TObjectList<TXcomSurface>>.Create([doOwnsValues]);
   FParticles := TObjectDictionary<TXcomTile, TObjectList<TXcomParticle>>.Create([doOwnsValues]);
@@ -1000,6 +1014,10 @@ begin
 end;
 
 function TXcomBattleMap.Draw: Boolean;
+var
+  LGlideX: Integer;
+  LGlideY: Integer;
+  LOffset: TXcomPosition;
 begin
   Result := True;
   if not FRedraw then
@@ -1011,11 +1029,22 @@ begin
   if Assigned(FOverlay) then
     FOverlay.Clear;
   FGlows.Clear;
-  if (Assigned(FSave.SelectedUnit) and FSave.SelectedUnit.GetVisible) or FUnitDying or
-    (not Assigned(FSave.SelectedUnit)) or FSave.DebugMode or FProjectileInFov or FExplosionInFov then
-    DrawTerrain
-  else
-    Result := False;
+  LGlideX := 0;
+  LGlideY := 0;
+  if Assigned(FCameraGlide) and (not Assigned(FProjectile)) then
+    FCameraGlide.Remaining(LGlideX, LGlideY);
+  // the camera is shifted to where the picture is while the map is drawn, and put back after
+  LOffset := FCamera.MapOffset;
+  FCamera.MapOffset := TXcomPosition.Make(LOffset.X + LGlideX, LOffset.Y + LGlideY, LOffset.Z);
+  try
+    if (Assigned(FSave.SelectedUnit) and FSave.SelectedUnit.GetVisible) or FUnitDying or
+      (not Assigned(FSave.SelectedUnit)) or FSave.DebugMode or FProjectileInFov or FExplosionInFov then
+      DrawTerrain
+    else
+      Result := False;
+  finally
+    FCamera.MapOffset := LOffset;
+  end;
 end;
 
 procedure TXcomBattleMap.DrawUnit(const AUnitTile, ACurrentTile: TXcomTile; const ATileScreen: TXcomPosition; AShade,

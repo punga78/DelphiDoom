@@ -6,12 +6,13 @@
 {  Games\Xcom\Formats\README.md for the license of this unit                   }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBattlescape.Camera;
 
 interface
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.XcomMod.MapBlock;
+  System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.XcomMod.MapBlock;
 
 type
   /// <summary>
@@ -35,7 +36,9 @@ type
     FCenter: TXcomPosition;
     FShowAllLayers: Boolean;
     FOnChanged: TProc;
+    FOnCentered: TProc<Integer, Integer>;
   public
+    /// <summary>The camera of a map of the given sizes, at the starting offset</summary>
     /// <param name="AScreenWidth">The width of the map surface</param>
     /// <param name="AScreenHeight">The height of the map surface</param>
     /// <param name="AVisibleMapHeight">The height of the map without the panel of the icons</param>
@@ -45,29 +48,46 @@ type
     procedure ScrollXY(AX, AY: Integer; ARedraw: Boolean);
     /// <summary>jumpXY</summary>
     procedure JumpXY(AX, AY: Integer);
+    /// <summary>Goes up one level</summary>
     procedure Up;
+    /// <summary>Goes down one level</summary>
     procedure Down;
     /// <summary>setViewLevel</summary>
     procedure SetViewLevel(ALevel: Integer);
     /// <summary>centerOnPosition</summary>
     procedure CenterOnPosition(const AMapPosition: TXcomPosition; ARedraw: Boolean = True);
+    /// <summary>The tile at the center of the screen, on the level in view</summary>
     function CenterPosition: TXcomPosition;
+    /// <summary>The tile under a screen position</summary>
     procedure ConvertScreenToMap(AScreenX, AScreenY: Integer; out AMapX, AMapY: Integer);
+    /// <summary>The screen position of a tile, without the offset of the map</summary>
     function ConvertMapToScreen(const AMapPosition: TXcomPosition): TXcomPosition;
+    /// <summary>The screen position of a voxel, with the offset of the map</summary>
     function ConvertVoxelToScreen(const AVoxelPosition: TXcomPosition): TXcomPosition;
+    /// <summary>The level in view</summary>
     function ViewLevel: Integer;
     /// <summary>isOnScreen</summary>
     function IsOnScreen(const AMapPosition: TXcomPosition; AUnitWalking: Boolean; AUnitSize: Integer;
       ABoundary: Boolean): Boolean;
     /// <summary>toggleShowAllLayers: the new setting (1 or 2)</summary>
     function ToggleShowAllLayers: Integer;
+    /// <summary>The width of a tile sprite</summary>
     property SpriteWidth: Integer read FSpriteWidth;
+    /// <summary>The height of a tile sprite</summary>
     property SpriteHeight: Integer read FSpriteHeight;
+    /// <summary>The offset of the map on the screen (X, Y) and the level in view (Z)</summary>
     property MapOffset: TXcomPosition read FMapOffset write FMapOffset;
+    /// <summary>All the layers are shown, not only up to the level in view</summary>
     property ShowAllLayers: Boolean read FShowAllLayers;
+    /// <summary>The height of the map without the panel of the icons</summary>
     property VisibleMapHeight: Integer read FVisibleMapHeight;
     /// <summary>Called when the map must be redrawn (Map::invalidate / Map::draw)</summary>
     property OnChanged: TProc read FOnChanged write FOnChanged;
+    /// <summary>
+    ///   Called when CenterOnPosition moved the map on the same level and redraws: the old offset minus the new
+    ///   one on each axis (the owner may draw the way between them; the camera itself has jumped)
+    /// </summary>
+    property OnCentered: TProc<Integer, Integer> read FOnCentered write FOnCentered;
   end;
 
 implementation
@@ -165,7 +185,9 @@ end;
 procedure TXcomCamera.CenterOnPosition(const AMapPosition: TXcomPosition; ARedraw: Boolean);
 var
   LScreen: TXcomPosition;
+  LOld: TXcomPosition;
 begin
+  LOld := FMapOffset;
   FCenter := AMapPosition;
   FCenter.X := EnsureRange(FCenter.X, -1, FMapSizeX);
   FCenter.Y := EnsureRange(FCenter.Y, -1, FMapSizeY);
@@ -173,6 +195,8 @@ begin
   FMapOffset.X := -(LScreen.X - (FScreenWidth div 2));
   FMapOffset.Y := -(LScreen.Y - (FVisibleMapHeight div 2));
   FMapOffset.Z := FCenter.Z;
+  if ARedraw and Assigned(FOnCentered) and (LOld.Z = FMapOffset.Z) then
+    FOnCentered(LOld.X - FMapOffset.X, LOld.Y - FMapOffset.Y);
   if ARedraw and Assigned(FOnChanged) then
     FOnChanged();
 end;
