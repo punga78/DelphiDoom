@@ -12,7 +12,7 @@ unit DelphiDoom.Tests.War.MissionScene;
 interface
 
 uses
-  System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Level.Types, DelphiDoom.War.Ui.Game,
+  System.SysUtils, System.Classes, System.Types, DUnitX.TestFramework, DelphiDoom.War.Level.Types, DelphiDoom.War.Ui.Game,
   DelphiDoom.War.MapUi.Scene;
 
 type
@@ -33,6 +33,13 @@ type
     function FindUnit(AUnitType, APlayer: Integer): Integer;
     procedure MoveToTile(ASlot, AX, AY: Integer);
     procedure MoveOnto(ASlot, ATarget: Integer);
+    /// <summary>
+    ///   True if a unit can walk from the first tile to a tile next to the second, on the grid of what is occupied (eight
+    ///   directions, as the paths of the game); with ABreakingWalls the tiles of the walls, that the attack command
+    ///   brings down, count as free
+    /// </summary>
+    function CanWalkBeside(AFromX, AFromY, AToX, AToY: Integer; ABreakingWalls: Boolean = False): Boolean;
+    function TileOf(ASlot: Integer): TPoint;
   public
     [TearDown]
     procedure TearDown;
@@ -50,6 +57,8 @@ type
     procedure DovrebbeVincereLaMissioneOttoDegliOrchiConGaronaAllUscita;
     [Test]
     procedure DovrebbeContinuareDopoLaSecondaMissioneInveceDiFinireLaDemo;
+    [Test]
+    procedure DovrebbePotersiArrivareAiPrigionieriEAllUscita;
     [Test]
     procedure DovrebbeDareLaRazzaDelleSueUnitaAlGiocatore;
     [Test]
@@ -139,6 +148,88 @@ procedure TTestWarMissionScene.MoveOnto(ASlot, ATarget: Integer);
 begin
   // on the tile of the other: a unit that was walking goes on for a moment, and still touches it
   Scene.Binding.World.Context.Pool.Slots[ASlot]^.Position := Scene.Binding.World.Context.Pool.Slots[ATarget]^.Position;
+end;
+
+function TTestWarMissionScene.TileOf(ASlot: Integer): TPoint;
+var
+  LEntity: PWarEntity;
+begin
+  LEntity := Scene.Binding.World.Context.Pool.Slots[ASlot];
+  Result := Point(Trunc(LEntity^.Position.X / WAR_MODEL_MEGA_TILE), Trunc(LEntity^.Position.Y / WAR_MODEL_MEGA_TILE));
+end;
+
+function TTestWarMissionScene.CanWalkBeside(AFromX, AFromY, AToX, AToY: Integer; ABreakingWalls: Boolean): Boolean;
+var
+  LSeen: array[0..63, 0..63] of Boolean;
+  LQueue: array[0..4095] of TPoint;
+  LHead: Integer;
+  LTail: Integer;
+  LTile: TPoint;
+  LX: Integer;
+  LY: Integer;
+begin
+  FillChar(LSeen, SizeOf(LSeen), 0);
+  LSeen[AFromX, AFromY] := True;
+  LQueue[0] := Point(AFromX, AFromY);
+  LHead := 0;
+  LTail := 1;
+  while LHead < LTail do
+  begin
+    LTile := LQueue[LHead];
+    Inc(LHead);
+    if (Abs(LTile.X - AToX) <= 1) and (Abs(LTile.Y - AToY) <= 1) then
+      Exit(True);
+    for LX := LTile.X - 1 to LTile.X + 1 do
+      for LY := LTile.Y - 1 to LTile.Y + 1 do
+        if (LX >= 0) and (LX < 64) and (LY >= 0) and (LY < 64) and not LSeen[LX, LY] and
+          (Scene.Map.Grid.IsEmpty(LX, LY) or (ABreakingWalls and Scene.Binding.World.Context.Walls.HasPieceAt(LX, LY))) then
+        begin
+          LSeen[LX, LY] := True;
+          LQueue[LTail] := Point(LX, LY);
+          Inc(LTail);
+        end;
+  end;
+  Result := False;
+end;
+
+procedure TTestWarMissionScene.DovrebbePotersiArrivareAiPrigionieriEAllUscita;
+var
+  LSlots: TArray<Integer>;
+  LIndex: Integer;
+  LEntity: PWarEntity;
+  LStart: TPoint;
+  LTile: TPoint;
+  LReport: string;
+begin
+  LReport := '';
+  Start('human', 7);
+  LStart := TileOf(FindUnit(WAR_UNIT_KNIGHT, 0));
+  RemoveUnits(1, 3);
+  Run(['run 30 30']);
+  LSlots := Scene.Binding.World.Context.Pool.OfType[WAR_ENTITY_UNIT].ToArray;
+  for LIndex := 0 to High(LSlots) do
+  begin
+    LEntity := Scene.Binding.World.Context.Pool.Slots[LSlots[LIndex]];
+    if (LEntity^.UnitData.Player = 4) and (LEntity^.UnitData.UnitType = WAR_UNIT_PEASANT) then
+    begin
+      LTile := TileOf(LSlots[LIndex]);
+      // the enclosure is closed, as the briefing says: it has to be brought down
+      if CanWalkBeside(LStart.X, LStart.Y, LTile.X, LTile.Y) then
+        LReport := LReport + Format(' umani7 contadino (%d,%d) gia'' raggiungibile', [LTile.X, LTile.Y]);
+      if not CanWalkBeside(LStart.X, LStart.Y, LTile.X, LTile.Y, True) then
+        LReport := LReport + Format(' umani7 contadino (%d,%d) irraggiungibile', [LTile.X, LTile.Y]);
+    end;
+  end;
+  Start('orc', 8);
+  LStart := TileOf(FindUnit(WAR_UNIT_RAIDER, 0));
+  LTile := TileOf(FindUnit(WAR_UNIT_GARONA, 4));
+  RemoveUnits(1, 3);
+  Run(['run 30 30']);
+  if not CanWalkBeside(LStart.X, LStart.Y, LTile.X, LTile.Y) then
+    LReport := LReport + Format(' orchi8 Garona (%d,%d) da (%d,%d)', [LTile.X, LTile.Y, LStart.X, LStart.Y]);
+  if not CanWalkBeside(LTile.X, LTile.Y, 33, 61) then
+    LReport := LReport + ' orchi8 uscita';
+  Assert.AreEqual('', LReport);
 end;
 
 procedure TTestWarMissionScene.DovrebbeFarPartireOgniMissioneSenzaUnRisultato;
