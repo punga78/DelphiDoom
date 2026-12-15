@@ -256,6 +256,8 @@ type
     ///   the position and axis of the physics
     /// </summary>
     function GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean; virtual;
+    /// <summary>idEntity::UpdateAnimationControllers: false (the default) when no controller changed the pose</summary>
+    function UpdateAnimationControllers: Boolean; virtual;
     /// <summary>idEntity::PreBind (empty): a class that keeps positions in the master's space converts them here</summary>
     procedure PreBind; virtual;
     /// <summary>idEntity::PostBind (empty)</summary>
@@ -1150,6 +1152,11 @@ begin
   end;
 end;
 
+function TD3Entity.UpdateAnimationControllers: Boolean;
+begin
+  Result := False;
+end;
+
 function TD3Entity.GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean;
 begin
   AOrigin.Zero;
@@ -1207,9 +1214,15 @@ var
   LPart: TD3Entity;
   LMoved: Boolean;
 begin
-  // don't run physics if not enabled
-  if ((FThinkFlags and D3_TH_PHYSICS) = 0) or (not Assigned(FGame)) then
+  // don't run physics if not enabled; however do update any animation controllers
+  if not Assigned(FGame) then
     Exit(False);
+  if (FThinkFlags and D3_TH_PHYSICS) = 0 then
+  begin
+    if UpdateAnimationControllers then
+      BecomeActive(D3_TH_ANIMATE);
+    Exit(False);
+  end;
 
   // if this entity is a team slave don't do anything because the team master will handle everything
   if Assigned(FTeamMaster) and (FTeamMaster <> Self) then
@@ -1237,6 +1250,9 @@ begin
     // if moved or forced to update the visual position and orientation from the physics
     if LMoved or LPart.FForcePhysicsUpdate then
       LPart.UpdateFromPhysics(False);
+    // update any animation controllers here so an entity bound to a joint of this entity gets the right position
+    if LPart.UpdateAnimationControllers then
+      LPart.BecomeActive(D3_TH_ANIMATE);
     LPart := LPart.FTeamChain;
   end;
 

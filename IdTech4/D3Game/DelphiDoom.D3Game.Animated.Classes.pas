@@ -24,7 +24,8 @@ interface
 
 uses
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
-  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Animation.Intf;
+  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Figures.Intf,
+  DelphiDoom.D3Game.GravityCVar.Intf;
 
 type
   /// <summary>
@@ -33,9 +34,13 @@ type
   /// </summary>
   TD3AnimatedClasses = class sealed
   public
-    /// <summary>The five classes with their events, spawn functions and factories</summary>
+    /// <summary>
+    ///   The five classes with their events, spawn functions and factories. <c>AFigures</c> and <c>AGravity</c> are for
+    ///   <c>idAFEntity_Generic</c>: without the figures it stays still (a nil gravity is the default one).
+    /// </summary>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-      const ADefinitions: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AAnimation: ID3Animation); static;
+      const ADefinitions: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AAnimation: ID3Animation;
+      const AFigures: ID3ArticulatedFigures; const AGravity: ID3GravityCVar); static;
   end;
 
 implementation
@@ -53,13 +58,18 @@ const
   SAnimatedClass = 'idAnimated';
 
 class procedure TD3AnimatedClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-  const ADefinitions: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AAnimation: ID3Animation);
+  const ADefinitions: TDoomScriptEventRegistry; const AGame: TD3GameLocal; const AAnimation: ID3Animation;
+  const AFigures: ID3ArticulatedFigures; const AGravity: ID3GravityCVar);
 var
   LGame: TD3GameLocal;
   LAnimation: ID3Animation;
+  LFigures: ID3ArticulatedFigures;
+  LGravity: ID3GravityCVar;
 begin
   LGame := AGame;
   LAnimation := AAnimation;
+  LFigures := AFigures;
+  LGravity := AGravity;
   TD3AnimatedEntity.DeclareEvents(AClasses.Declare(SAnimatedEntityClass, D3_ENTITY_CLASS_NAME,
     function: TD3Class
     begin
@@ -70,16 +80,21 @@ begin
     function: TD3Class
     begin
       Result := TD3AFEntityBase.Create(LGame, LGame, LAnimation);
-    end, TD3Entity.SpawnClass);
+    end, TD3AFEntityBase.SpawnClass);
+  // no spawn of its own: the one of idAFEntity_Base, which is then not run twice
   AClasses.Declare(SGibbableClass, SBaseClass,
     function: TD3Class
     begin
       Result := TD3AFEntityGibbable.Create(LGame, LGame, LAnimation);
-    end, TD3Entity.SpawnClass);
+    end, TD3AFEntityBase.SpawnClass);
   TD3AFEntityGeneric.DeclareEvents(AClasses.Declare(SGenericClass, SGibbableClass,
     function: TD3Class
+    var
+      LEntity: TD3AFEntityGeneric;
     begin
-      Result := TD3AFEntityGeneric.Create(LGame, LGame, LAnimation);
+      LEntity := TD3AFEntityGeneric.Create(LGame, LGame, LAnimation);
+      LEntity.SetFigureServices(LFigures, LGravity);
+      Result := LEntity;
     end, TD3AFEntityGeneric.SpawnClass), AEvents);
   TD3Animated.DeclareEvents(AClasses.Declare(SAnimatedClass, SGibbableClass,
     function: TD3Class
