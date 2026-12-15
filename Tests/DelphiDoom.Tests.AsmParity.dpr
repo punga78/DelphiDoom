@@ -23,6 +23,8 @@ uses
   DUnitX.TestFramework,
   d_delphi in '..\IdTech1\Common\d_delphi.pas',
   r_mmx in '..\IdTech1\Base\r_mmx.pas',
+  doomtype in '..\IdTech1\Base\doomtype.pas',
+  m_fixed in '..\IdTech1\Base\m_fixed.pas',
   DelphiDoom.MathCore.Types in '..\Framework\GameMath\DelphiDoom.MathCore.Types.pas',
   DelphiDoom.MathCore.FixedMath in '..\Framework\GameMath\DelphiDoom.MathCore.FixedMath.pas',
   DelphiDoom.MathCore.MemoryFill in '..\Framework\MathCore\DelphiDoom.MathCore.MemoryFill.pas',
@@ -32,6 +34,7 @@ uses
   DelphiDoom.Tests.AsmParity.Parity in 'Source\DelphiDoom.Tests.AsmParity.Parity.pas',
   DelphiDoom.Tests.AsmParity.Oracles in 'Source\DelphiDoom.Tests.AsmParity.Oracles.pas',
   DelphiDoom.Tests.AsmParity.FixedMath in 'Source\DelphiDoom.Tests.AsmParity.FixedMath.pas',
+  DelphiDoom.Tests.AsmParity.EngineFixed in 'Source\DelphiDoom.Tests.AsmParity.EngineFixed.pas',
   DelphiDoom.Tests.AsmParity.MemoryFill in 'Source\DelphiDoom.Tests.AsmParity.MemoryFill.pas',
   DelphiDoom.Tests.AsmParity.PixelBatch in 'Source\DelphiDoom.Tests.AsmParity.PixelBatch.pas',
   DelphiDoom.Tests.AsmParity.Text in 'Source\DelphiDoom.Tests.AsmParity.Text.pas';
