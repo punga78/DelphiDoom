@@ -49,6 +49,12 @@ field e la nebbia in `TWarModelSnapshot`, non usato dal programma; boschi, strad
 
 ## Cose da sapere
 
+- **`crash.txt` (issue #253)**: un'eccezione che arriva al `.dpr` scrive ancora `Classe: messaggio` su stderr (codice di uscita 1)
+  e in piu' `crash.txt` accanto all'eseguibile: classe, messaggio e gli indirizzi di ritorno trovati sulla pila, ciascuno col
+  posto nel `.map` (`0001:offset`) e la routine (dal `.map` accanto all'exe, se c'e'). Classi in `Games\War\CLAUDE.md`, paragrafo
+  "Unita' spinte fuori dalla mappa". Gli indirizzi sono una scansione della pila: i chiamanti veri ci sono tutti, ma anche
+  qualche resto di chiamate vecchie.
+
 - **`TWarSceneServices.Sessions`** (nuovo campo, `IWarSessionRequests`) arriva dal terzo parametro opzionale di
   `TWarUiFactory.CreateGame`: i bottoni Save e Load del menu F10 (`TWarMapMenu.SaveGame/LoadGame`, via `IWarMapMenuSessions` che
   `TWarMapScene` implementa), il Save della fine della mappa e "Load existing game" del menu principale chiedono di salvare o

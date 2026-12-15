@@ -12,10 +12,12 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.UnitGeometry;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  DelphiDoom.War.Map.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Math;
+  DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Math;
 
 type
   /// <summary>
@@ -34,6 +36,14 @@ type
     class function CenterTile(AEntity: PWarEntity): TWarVec2; static;
     /// <summary>wu_setUnitCenterPosition</summary>
     class procedure SetCenterPosition(AEntity: PWarEntity; const APosition: TWarVec2); static;
+    /// <summary>
+    ///   The new center of a moving unit with each coordinate whose tile is outside the map put back to the one of
+    ///   APrevious (whose tile is inside); APosition if its tile is inside. Not in the original (issue #253): there the
+    ///   avoidance can push a moving unit past the edge and the next look at its tile (wpath_flowFieldSample) is an
+    ///   assert, or a read of another tile without the asserts. Only the positions that the original cannot go on from
+    ///   change: a game that went on before goes on the same
+    /// </summary>
+    class function KeepCenterTileInMap(const APrevious, APosition: TWarVec2): TWarVec2; static;
     /// <summary>wu_getUnitActionScale: 1 - speed * 0.1</summary>
     class function ActionScale(AEntity: PWarEntity): Single; static;
     /// <summary>wu_entityTileDistance: tiles from the center tile of the unit to a tile</summary>
@@ -74,6 +84,18 @@ end;
 class procedure TWarUnitGeometry.SetCenterPosition(AEntity: PWarEntity; const APosition: TWarVec2);
 begin
   AEntity^.Position := TWarModelMath.Sub(APosition, TWarModelMath.Half(SpriteSize(AEntity)));
+end;
+
+class function TWarUnitGeometry.KeepCenterTileInMap(const APrevious, APosition: TWarVec2): TWarVec2;
+var
+  LTile: TWarVec2;
+begin
+  Result := APosition;
+  LTile := TWarModelMath.MapToTile(APosition);
+  if (LTile.X < 0) or (LTile.X >= WAR_MAP_TILES_WIDTH) then
+    Result.X := APrevious.X;
+  if (LTile.Y < 0) or (LTile.Y >= WAR_MAP_TILES_HEIGHT) then
+    Result.Y := APrevious.Y;
 end;
 
 class function TWarUnitGeometry.ActionScale(AEntity: PWarEntity): Single;
