@@ -1847,7 +1847,7 @@ end;
 class procedure TGameRoutines.G_DoSingleReborn;
 begin
   TGameSession.GameAction := ga_nothing;
-  SV_LoadGame(THexenSaveRoutines.SV_GetRebornSlot);
+  THexenSaveRoutines.SV_LoadGame(THexenSaveRoutines.SV_GetRebornSlot);
   TStatusBarRoutines.SB_SetClassData;
 end;
 
@@ -1878,7 +1878,7 @@ end;
 class procedure TGameRoutines.G_DoLoadGame;
 begin
   TGameSession.GameAction := ga_nothing;
-  SV_LoadGame(TGameSessionData.GameLoadSlot);
+  THexenSaveRoutines.SV_LoadGame(TGameSessionData.GameLoadSlot);
   if not TGameSession.NetGame then
   begin // Copy the base slot to the reborn slot
     THexenSaveRoutines.SV_UpdateRebornSlot;

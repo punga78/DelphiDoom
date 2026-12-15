@@ -1377,7 +1377,7 @@ begin
   // the demos and the saves (Hexen: g_demo and sv_save; Strife: also p_saveg and the menus)
   G_ConfigureFiles(LFiles);
 {$IFDEF HEXEN}
-  SV_ConfigureFiles(LFiles);
+  THexenSaveRoutines.SV_ConfigureFiles(LFiles);
 {$ENDIF}
 {$IFDEF STRIFE}
   P_ConfigureFiles(LFiles);

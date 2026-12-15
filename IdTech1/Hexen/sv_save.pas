@@ -42,26 +42,6 @@ uses
   r_defs,
   w_wad;
 
-//==============================================================================
-//
-// SV_LoadGame
-//
-//==============================================================================
-procedure SV_LoadGame(ASlot: integer);
-
-//==============================================================================
-//
-// P_ArchiveScreenShot
-//
-//==============================================================================
-procedure P_ArchiveScreenShot;
-
-//==============================================================================
-//
-// P_UnArchiveScreenShot
-//
-//==============================================================================
-procedure P_UnArchiveScreenShot;
 var
   SAVEGAMENAME: string = '%s\hex%d00.hxs';
   SAVEGLOBALSNAME: string = '%s\HEX%d00.HXW';
@@ -71,25 +51,10 @@ var
   SAVEGLOBALSNAMEDD: string = '%s\HEXDD%d00.HXW';
   SAVEPATH: string = 'HEXNDATA';
 
-//==============================================================================
-//
-// SV_ConfigureFiles
-// The files, given by the composition root
-//
-//==============================================================================
-procedure SV_ConfigureFiles(const AFiles: IEngineFiles);
-
-//==============================================================================
-//
-// P_DeclareSaveRecords
-//
-//==============================================================================
-procedure P_DeclareSaveRecords;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text of the old free routines (issue #266): same unit, no
-  ///   virtual call and no interface. The old names stay in the interface as one line delegates.
+  ///   virtual call and no interface. The callers name the class: no delegate is left (issue #273).
   /// </summary>
   THexenSaveRoutines = class sealed
   strict private type
@@ -313,31 +278,6 @@ type
 
 const
   SVNUMTHINKINFO = 13;
-
-procedure SV_LoadGame(ASlot: integer);
-begin
-  THexenSaveRoutines.SV_LoadGame(ASlot);
-end;
-
-procedure P_ArchiveScreenShot;
-begin
-  THexenSaveRoutines.P_ArchiveScreenShot;
-end;
-
-procedure P_UnArchiveScreenShot;
-begin
-  THexenSaveRoutines.P_UnArchiveScreenShot;
-end;
-
-procedure SV_ConfigureFiles(const AFiles: IEngineFiles);
-begin
-  THexenSaveRoutines.SV_ConfigureFiles(AFiles);
-end;
-
-procedure P_DeclareSaveRecords;
-begin
-  THexenSaveRoutines.P_DeclareSaveRecords;
-end;
 
 //==============================================================================
 //

@@ -37,24 +37,10 @@ interface
 uses
   p_serializer;
 
-//==============================================================================
-//
-// SV_InitializeSerializers
-//
-//==============================================================================
-procedure SV_InitializeSerializers;
-
-//==============================================================================
-//
-// SV_ShutDownSerializers
-//
-//==============================================================================
-procedure SV_ShutDownSerializers;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text of the old free routines (issue #266): same unit, no
-  ///   virtual call and no interface. The old names stay in the interface as one line delegates.
+  ///   virtual call and no interface. The callers name the class: no delegate is left (issue #273).
   /// </summary>
   TWorldSerializerRoutines = class sealed
   public
@@ -86,16 +72,6 @@ uses
   s_sndseq,
   r_defs,
   r_renderstyle;
-
-procedure SV_InitializeSerializers;
-begin
-  TWorldSerializerRoutines.SV_InitializeSerializers;
-end;
-
-procedure SV_ShutDownSerializers;
-begin
-  TWorldSerializerRoutines.SV_ShutDownSerializers;
-end;
 
 //==============================================================================
 //
@@ -138,7 +114,7 @@ var
   LSd: Pside_t;
 begin
   // the records that the saved games keep whole (issue #40)
-  P_DeclareSaveRecords;
+  THexenSaveRoutines.P_DeclareSaveRecords;
 
   LMo206 := nil;
   TWorldSerializerRoutines.MobjSerializer206 := TSerializer.Create;
