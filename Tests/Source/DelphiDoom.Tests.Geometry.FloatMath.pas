@@ -72,8 +72,9 @@ procedure TTestGeometryFloatMath.FloatSignBitDovrebbeVedereIlSegnoAncheDelloZero
 var
   LNegativeZero: Single;
 begin
-  LNegativeZero := -1.0;
-  LNegativeZero := LNegativeZero * 0.0;
+  // built from the bits: the Win64 compiler folds -1.0 * 0.0 into a positive zero
+  LNegativeZero := 0;
+  PCardinal(@LNegativeZero)^ := $80000000;
   Assert.AreEqual<Cardinal>(1, TGeoMath.FloatSignBitSet(-1));
   Assert.AreEqual<Cardinal>(0, TGeoMath.FloatSignBitSet(1));
   Assert.AreEqual<Cardinal>(1, TGeoMath.FloatSignBitSet(LNegativeZero));
