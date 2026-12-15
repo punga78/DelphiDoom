@@ -55,6 +55,14 @@ type
     procedure SenzaListenNonSiDovrebbeAprireNessunSocket;
     [Test]
     procedure LocalserversDovrebbeElencareIlServerDellaRete;
+    [Test]
+    procedure ConProtocollo71IlClientDovrebbeEntrareNelGiocoDiUnServer71;
+    [Test]
+    procedure UnClient68DovrebbeEssereRifiutatoDaUnServer71;
+    [Test]
+    procedure LocalserversDovrebbeElencareSoloIServerDelloStessoProtocollo;
+    [Test]
+    procedure GlobalserversDovrebbeAvvisareSenzaMandareNulla;
   end;
 
 implementation
@@ -267,6 +275,63 @@ begin
   FServer := CreateProgram(['-fs_basepath', OpenArenaFolder, '+map', 'oa_dm1'], FServerOutput, 1);
   for LFrame := 1 to 20 do
     FServer.Parts.Loop.RunFrame;
+  Assert.AreEqual<Integer>(0, FNetwork.Opened);
+end;
+
+procedure TTestQ3NetPlay.ConProtocollo71IlClientDovrebbeEntrareNelGiocoDiUnServer71;
+var
+  LFolder: string;
+begin
+  // com_protocol 71 di OpenArena 0.8.8: gli stessi messaggi del 68, cambia il numero nella userinfo e nella serverinfo
+  LFolder := OpenArenaFolder;
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'com_protocol', '71', '+set',
+    'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+set', 'com_protocol', '71', '+connect', '10.0.0.1'],
+    FClientOutput, 2);
+  StepUntilPlaying;
+  Assert.Contains(string(FClient.Parts.Dummy.State.ConfigString(0)), '\protocol\71');
+end;
+
+procedure TTestQ3NetPlay.UnClient68DovrebbeEssereRifiutatoDaUnServer71;
+var
+  LFolder: string;
+begin
+  LFolder := OpenArenaFolder;
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'com_protocol', '71', '+set',
+    'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+connect', '10.0.0.1'], FClientOutput, 2);
+  Step(40);
+  Assert.Contains(FClientOutput.ToString, 'Server uses protocol version 71');
+  Assert.AreNotEqual<Integer>(Ord(TQ3DummyClientPhase.Playing), Ord(FClient.Parts.Dummy.Phase));
+end;
+
+procedure TTestQ3NetPlay.LocalserversDovrebbeElencareSoloIServerDelloStessoProtocollo;
+var
+  LFolder: string;
+begin
+  LFolder := OpenArenaFolder;
+  FServer := CreateProgram(['-fs_basepath', LFolder, '-noclient', '-listen', '+set', 'com_protocol', '71', '+set',
+    'g_gametype', '0', '+map', 'oa_dm1'], FServerOutput, 1);
+  FServer.Parts.Loop.RunFrame;
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+localservers'], FClientOutput, 2);
+  Step(3);
+  // CL_ServerInfoPacket: il client 68 non elenca il server 71
+  Assert.AreEqual<Integer>(0, FClient.Parts.LanServers.GetServerCount(0), FClientOutput.ToString);
+  FreeAndNil(FClient);
+  FClient := CreateProgram(['-fs_basepath', LFolder, '+set', 'com_protocol', '71', '+localservers'],
+    FClientOutput, 3);
+  Step(3);
+  Assert.AreEqual<Integer>(1, FClient.Parts.LanServers.GetServerCount(0), FClientOutput.ToString);
+end;
+
+procedure TTestQ3NetPlay.GlobalserversDovrebbeAvvisareSenzaMandareNulla;
+begin
+  FClient := CreateProgram(['-fs_basepath', OpenArenaFolder, '+globalservers', '+globalservers', '0', '71'],
+    FClientOutput, 2);
+  FClient.Parts.Loop.RunFrame;
+  FClient.Parts.Loop.RunFrame;
+  Assert.Contains(FClientOutput.ToString, 'usage: globalservers <master# 0-1> <protocol> [keywords]');
+  Assert.Contains(FClientOutput.ToString, 'globalservers: no master server is asked');
   Assert.AreEqual<Integer>(0, FNetwork.Opened);
 end;
 

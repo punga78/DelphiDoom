@@ -14,6 +14,7 @@ Rete di Quake III Arena (id Tech 3), port a classi di `qcommon` (GPL v2 o succes
   `TQ3DemoReader` (contenitore `.dm_68`). Senza chiamanti nel motore; parita sul C con `q3info-golden.txt` e `q3demo-golden.txt`
   (`Tools\Verifica\121\build-info.sh`, `build-demo.sh`). Dettagli e cosa resta: [CLAUDE.md](CLAUDE.md).
 - **Rete di Quake III, terza fetta** (#237): il clamp di `reliableAcknowledge` e il ping dello snapshot di `cl_parse.c` (`TQ3ServerMessageParser.ReliableSequence`, `OutgoingSequence`, `RealTime`, `SetOutPacket`, `TQ3Snapshot.Ping`), con parita' sul C nello stesso golden della demo.
+- **Demo vere e protocolli 70/71** (#254, 2026-12-15): le 11 demo dei `.pk3` di OpenArena 0.8.8 (`.dm_68`, `.dm_70`, `.dm_71`) lette dal parser con gli stessi stati del vero `cl_parse.c` (`Tests\Data\Net\demos`, `Tools\Verifica\254\build-demoread.sh`): il formato dei messaggi e' lo stesso del 68. `TQ3ProtocolProfile` (`com_protocol`: 68, 70, 71; demo giocabili, giro delle estensioni, nome delle demo nuove). Dettagli: [CLAUDE.md](CLAUDE.md).
 
 ## Prova
 

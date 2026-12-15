@@ -26,9 +26,9 @@ type
   ///   OpenArena 0.8.0; <c>baseoa\pak6-patch088.pk3</c>: demo088-test1.dm_71). The golden of every demo
   ///   (Tests\Data\Net\demos, Tools\Verifica\254\build-demoread.sh) has one line every 64 messages, the last one and
   ///   the FNV-1a chain of all the lines: the test builds the same line after each message (client state, as in
-  ///   q3demo-golden.txt) and compares the checkpoints. DELPHIDOOM_OPENARENA = the baseoa folder (or a pk3 in it);
-  ///   otherwise Reference\openarena\openarena-0.8.8 above the folder of the program. Nothing of OpenArena is in the
-  ///   repository
+  ///   q3demo-golden.txt) and compares the checkpoints. DELPHIDOOM_OPENARENA = the folder of OpenArena, its baseoa or a
+  ///   pk3 in baseoa; otherwise Reference\openarena\openarena-0.8.8 above the folder of the program. Nothing of
+  ///   OpenArena is in the repository
   /// </summary>
   [TestFixture]
   [Category('net')]
@@ -124,6 +124,9 @@ begin
   Result := GetEnvironmentVariable('DELPHIDOOM_OPENARENA');
   if (Result <> '') and TFile.Exists(Result) then
     Result := TPath.GetDirectoryName(Result);
+  // the folder of OpenArena (as the tests of Quake3) or its baseoa (as the tests of Aas)
+  if (Result <> '') and TDirectory.Exists(TPath.Combine(Result, 'baseoa')) then
+    Exit;
   if (Result <> '') and TDirectory.Exists(Result) then
     Exit(TPath.GetDirectoryName(ExcludeTrailingPathDelimiter(Result)));
   Result := TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ParamStr(0)),

@@ -4,7 +4,8 @@
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software): CL_Record_f,    }
 {  CL_StopRecord_f, CL_DemoFilename, CL_PlayDemo_f, CL_WalkDemoExt,            }
-{  CL_DemoCompleted and CL_NextDemo of cl_main.c. Copyright (C) 1999-2005 Id   }
+{  CL_DemoCompleted and CL_NextDemo of cl_main.c (with the walk of ioquake3:   }
+{  com_protocol first). Copyright (C) 1999-2005 Id                             }
 {  Software, Inc. This unit is derived from the Quake III Arena source code    }
 {  and is therefore available under the GNU General Public License, version 2  }
 {  or (at your option) any later version.                                      }
@@ -17,7 +18,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Console.Q3.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf,
-  DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.ClientDemo.Intf, DelphiDoom.Quake3.DummyClient;
+  DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.ClientDemo.Intf,
+  DelphiDoom.Quake3.DummyClient;
 
 type
   /// <summary>What the demo session works with</summary>
@@ -38,6 +40,11 @@ type
     Milliseconds: TFunc<Integer>;
     /// <summary>Ends the game in progress, local, remote or demo (CL_Disconnect)</summary>
     Leave: TProc;
+    /// <summary>
+    ///   com_protocol: the extension of a new demo and the first one tried for a name without it (not
+    ///   supported or not given: 68)
+    /// </summary>
+    Protocol: TQ3ProtocolProfile;
   end;
 
   /// <summary>
@@ -55,7 +62,6 @@ type
       FRequest: string;
       FStopRequested: Boolean;
     procedure Print(const AText: string);
-    function DemoFileName(const AName: string; AProtocol: Integer): string;
     function FreeName: string;
     function TryOpenByProtocol(const AName: string; out AData: TBytes): Boolean;
     function TryOpen(const AName: string; out AData: TBytes): Boolean;
@@ -96,14 +102,10 @@ type
 implementation
 
 uses
-  System.StrUtils, DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.InfoString, DelphiDoom.Q3Host.Types,
+  DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.InfoString, DelphiDoom.Q3Host.Types,
   DelphiDoom.Q3Host.GameFiles, DelphiDoom.Q3Host.ClientDemoPlayer;
 
 const
-  // demo_protocols of common.c; a new demo has the last one
-  DEMO_PROTOCOLS: array[0..2] of Integer = (66, 67, 68);
-  RECORD_PROTOCOL = 68;
-  DEMO_FOLDER = 'demos/';
   CS_SYSTEMINFO = 1;
 
 resourcestring
@@ -133,6 +135,8 @@ begin
     not Assigned(ASettings.Coder) or not Assigned(ASettings.Milliseconds) or not Assigned(ASettings.Leave) then
     raise EArgumentNilException.Create('ASettings');
   FSettings := ASettings;
+  if not TQ3ProtocolProfile.IsSupported(FSettings.Protocol.Version) then
+    FSettings.Protocol := TQ3ProtocolProfile.Default;
   // CL_Init
   FSettings.CVars.Get('timedemo', '0', 0);
 end;
@@ -151,11 +155,6 @@ begin
   ACommands.AddCommand('demo', PlayDemo);
 end;
 
-function TQ3DemoSession.DemoFileName(const AName: string; AProtocol: Integer): string;
-begin
-  Result := Format('%s%s.dm_%d', [DEMO_FOLDER, AName, AProtocol]);
-end;
-
 // the scan of CL_Record_f; CL_DemoFilename gives demo0000 to demo9999
 function TQ3DemoSession.FreeName: string;
 var
@@ -163,7 +162,7 @@ var
 begin
   for LNumber := 0 to LAST_DEMO_NUMBER do
   begin
-    Result := DemoFileName(Format('demo%.4d', [LNumber]), RECORD_PROTOCOL);
+    Result := FSettings.Protocol.RecordFileName(Format('demo%.4d', [LNumber]));
     if FSettings.Files.FileLength(Result) <= 0 then
       Exit;
   end;
@@ -203,7 +202,8 @@ begin
   if not SynchronousClients then
     Print(SSynchronousWarning);
   if FSettings.Arguments.Count = 2 then
-    LName := DemoFileName(Copy(string(FSettings.Arguments.Argv(1)), 1, MAXIMUM_NAME_LENGTH), RECORD_PROTOCOL)
+    LName := FSettings.Protocol.RecordFileName(Copy(string(FSettings.Arguments.Argv(1)), 1,
+      MAXIMUM_NAME_LENGTH))
   else
     LName := FreeName;
   Print(Format(SRecordingTo, [LName]));
@@ -270,15 +270,15 @@ begin
   Result := FSettings.CVars.VariableIntegerValue('cl_timeNudge');
 end;
 
-// CL_WalkDemoExt
+// CL_WalkDemoExt of ioquake3: the protocol of the profile first
 function TQ3DemoSession.TryOpenByProtocol(const AName: string; out AData: TBytes): Boolean;
 var
   LProtocol: Integer;
   LFileName: string;
 begin
-  for LProtocol in DEMO_PROTOCOLS do
+  for LProtocol in FSettings.Protocol.DemoWalkOrder do
   begin
-    LFileName := DemoFileName(AName, LProtocol);
+    LFileName := TQ3ProtocolProfile.DemoFileName(AName, LProtocol);
     if FSettings.Files.ReadFile(LFileName, AData) then
     begin
       Print(Format(SDemoFile, [LFileName]));
@@ -292,16 +292,12 @@ end;
 // the name may come with its extension ".dm_NN"
 function TQ3DemoSession.TryOpen(const AName: string; out AData: TBytes): Boolean;
 var
-  LExtension: string;
-  LProtocol, LKnown: Integer;
+  LProtocol: Integer;
 begin
-  LExtension := Copy(AName, Length(AName) - 5, 6);
-  if (Length(AName) <= 6) or not StartsText('.dm_', LExtension) then
+  if not TQ3ProtocolProfile.TryDemoExtension(AName, LProtocol) then
     Exit(TryOpenByProtocol(AName, AData));
-  LProtocol := StrToIntDef(Copy(LExtension, 5, 2), 0);
-  for LKnown in DEMO_PROTOCOLS do
-    if LKnown = LProtocol then
-      Exit(FSettings.Files.ReadFile(DEMO_FOLDER + AName, AData));
+  if TQ3ProtocolProfile.CanPlayDemo(LProtocol) then
+    Exit(FSettings.Files.ReadFile(TQ3ProtocolProfile.DEMO_FOLDER + AName, AData));
   Print(Format(SProtocolNotSupported, [LProtocol]));
   Result := TryOpenByProtocol(Copy(AName, 1, Length(AName) - 6), AData);
 end;

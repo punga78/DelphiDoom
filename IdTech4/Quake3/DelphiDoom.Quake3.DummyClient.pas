@@ -49,7 +49,8 @@ type
   TQ3DummyClient = class
   strict private
     const
-      PROTOCOL = 68;
+      // PROTOCOL_VERSION of Quake III 1.32, until the composition root gives com_protocol
+      DEFAULT_PROTOCOL = 68;
       // RETRANSMIT_TIMEOUT of getchallenge and connect
       RETRANSMIT_MILLISECONDS = 3000;
       // CL_ReadyToSendPacket: before the gamestate one packet a second; cl_maxpackets is held in these limits
@@ -58,6 +59,7 @@ type
       MAXIMUM_PACKETS = 125;
     var
       FLink: IQ3ServerLink;
+      FProtocol: Integer;
       FWaitingAnswer: Integer;
       FSilent: Integer;
       FState: TQ3ClientState;
@@ -128,6 +130,8 @@ type
     procedure LeaveServer;
     /// <summary>The recorder of the demos; nil (the default): the client records nothing</summary>
     property Recorder: IQ3ClientDemoRecorder read FRecorder write SetRecorder;
+    /// <summary>The protocol put in the userinfo of "connect" (com_protocol; 68 until it is given)</summary>
+    property Protocol: Integer read FProtocol write FProtocol;
     /// <summary>cls.state is CA_ACTIVE on a server and there is a recorder: "record" may start</summary>
     function CanRecord: Boolean;
     /// <summary>The demo starts with the gamestate of now; False when the file cannot be opened</summary>
@@ -192,6 +196,7 @@ begin
   FStateIntf := FState;
   FLink := CreateLocalLink(AServer);
   CreateConnection(ATransport, True);
+  FProtocol := DEFAULT_PROTOCOL;
   FLastSnapshot := -1;
   FPhase := TQ3DummyClientPhase.Waiting;
 end;
@@ -446,7 +451,7 @@ begin
     TQ3DummyClientPhase.Waiting:
       if FLink.IsReady then
       begin
-        FNetwork.Connect(FLink.Userinfo, PROTOCOL, FLink.QPort);
+        FNetwork.Connect(FLink.Userinfo, FProtocol, FLink.QPort);
         FPhase := TQ3DummyClientPhase.Connecting;
         FWaitingAnswer := 0;
         FSilent := 0;

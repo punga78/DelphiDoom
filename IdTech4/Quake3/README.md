@@ -44,7 +44,7 @@ Di default **nessun socket si apre**: il client del processo parla al server su 
 | entrare in un server | `+connect server[:porta]`, o `\connect`, `\reconnect`, `\disconnect` nella console della finestra (o le voci del menu). La partita del processo si chiude; lasciato il server si torna al menu |
 | server della LAN | `\localservers` (o `+localservers`, o il menu Multiplayer): `getinfo` in broadcast sulle porte 27960..27963; `\ping server[:porta]` |
 
-Il server risponde a `getinfo` e `getstatus` come `SVC_Info`/`SVC_Status`; non ci sono master server, autorizzazione, rcon, download, server puri. Il protocollo e' il 68: ci si collega solo a un altro `Quake3Server` (o a un motore 1.32 senza `sv_pure`, **non provato**), non a OpenArena 0.8.8 (71). Differenze dal C:
+Il server risponde a `getinfo` e `getstatus` come `SVC_Info`/`SVC_Status`; non ci sono master server, autorizzazione, rcon, download, server puri. Il protocollo e' quello di `com_protocol` (vedi "Il protocollo"; 68 di default): ci si collega a un altro `Quake3Server` con lo stesso numero; un motore 1.32 senza `sv_pure` (68) o un OpenArena 0.8.8 senza `sv_pure` (71) **non sono provati**. Differenze dal C:
 
 - il tempo di un client remoto e' `cl.serverTime` di `CL_SetCGameTime` (`TQ3ClientServerTime`): vale per i comandi e per `cgame`, che disegna a ogni giro dal primo snapshot di gioco; il giro va a `sv_fps` senza finestra e a `com_maxfps` con (vedi "Il ritmo del giro"); `cl_timeNudge` (-30..30, console del client) come nel C;
 - il nome e' la cvar `name` (`UnnamedPlayer` senza), il `cl_guid` e' fisso, il `qport` viene dall'orologio;
@@ -55,6 +55,12 @@ Il server risponde a `getinfo` e `getstatus` come `SVC_Info`/`SVC_Status`; non c
 - la scadenza di un server muto e' 200 s (`cl_timeout`), contata nei frame;
 - `cl_maxPing` (800) non finisce in `q3config.cfg`;
 - la lista del menu di Team Arena (`fs_game missionpack`) chiede i ping con `UI_LAN_UPDATEVISIBLEPINGS` (`CL_UpdateVisiblePings_f`): `getinfo` ai server visibili senza ping, al piu' 32 in volo (**non provato a mano**).
+
+## Il protocollo
+
+`+set com_protocol N` sulla riga di comando (variabile `CVAR_INIT` di ioquake3, poi in sola lettura) sceglie il protocollo del programma (`TQ3ProtocolProfile` di `IdTech4\NetQ3`, dato dalla factory al server, al client, alla ricerca dei server e alle demo): **68** (Quake III 1.32, il default), **70** (OpenArena 0.8.0) o **71** (OpenArena 0.8.1-0.8.8); un altro numero scrive `Quake3Server: com_protocol N is not supported (68, 70 or 71): the protocol is 68`. Il numero va nella variabile `protocol` (serverinfo, `getinfo`, menu Demos), nella userinfo di `connect` (un server con un altro numero rifiuta: `Server uses protocol version N.`), nel filtro di `localservers` e nell'estensione delle demo registrate.
+
+I messaggi sono gli stessi per i tre numeri: il vero `cl_parse.c` di 1.32 legge le demo vere di OpenArena 0.8.0 e 0.8.8 fino all'ultimo byte di ogni messaggio. Il motore di OpenArena 0.8.8 (`ioq3+oa 1.36_SVN1910M`, stringhe di `oa_ded.exe` e `openarena.exe` nello zip di `Reference\openarena`) non ha `com_legacyprotocol`: e' anteriore al protocollo 71 di ioquake3 con la somma di controllo nell'intestazione del netchan, quindi il netchan e la cifratura dei pacchetti sono quelli del 68 (**deduzione, mai provata contro un vero OpenArena**: M1). Cosa manca per entrare in un server OpenArena con `sv_pure 1` (il suo default): il comando `cp` dei server puri. Il VoIP (`svc_voip`, `cl_voip`) non c'e': il server lo manda solo a chi lo chiede nella userinfo.
 
 ## Comandi della finestra
 
@@ -128,7 +134,7 @@ L'host di `ui.qvm` e' `TQ3ClientUi` (`IdTech4\Q3Host`: `CL_InitUI`, `CL_Shutdown
 
 **Aggiungi e togli bot, riavvia arena**: client e server hanno due console, quindi `TQ3ServerCvarMirror` copia in quella del client `sv_running` e, a server acceso, `bot_enable` e `g_gametype` (solo quando cambiano sul server), e `map_restart` e `clientkick` della console del client passano a quella del server come `addbot` (`clientkick <n>` e' `SV_KickNum_f`: il giocatore del processo non si caccia; il rifiuto si stampa sulla console del programma, il C lo manda come `print` a tutti).
 
-**Voci del menu principale non servite**: i server di Internet finiscono in un comando che il programma non ha (`globalservers`): la console scrive `Unknown command "..."` e il programma va avanti. Filmati e mod: vedi "I filmati" e "Le mod".
+**Voci del menu principale non servite**: i server di Internet: `globalservers` scrive `globalservers: no master server is asked (not supported): ...` (con meno di due argomenti l'uso del C) e non manda nulla; il programma va avanti. Filmati e mod: vedi "I filmati" e "Le mod".
 
 Differenze dal C: le altre variabili del server non si vedono dal client; il menu principale, la schermata di connessione, la lista dei server in LAN, le demo (vedi "Le demo"), i filmati, le mod e la cd key non sono provati (una chiamata di `ui` che l'host non serve ferma il programma; di quelle dell'interfaccia manca solo `UI_CM_LOADMODEL`, che neanche il C serve); `devmap` non c'e'; chiudendo il menu i tasti tenuti non vengono rilasciati (`trap_Key_ClearStates` nel C manda il rilascio: qui un W tenuto continua a camminare finche' non lo si lascia); le combinazioni con Ctrl non danno il carattere di controllo (Ctrl+A, Ctrl+E nei campi); il conteggio `cgame N frames` del riepilogo comprende i ridisegni a menu aperto; gli eventi della finestra vanno a `ui` dopo la procedura della finestra, una volta per giro.
 
@@ -154,15 +160,15 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 
 ## Le demo
 
-Il formato e' `.dm_68` di Quake III (`cl_main.c`): per ogni messaggio del server il numero di sequenza, la lunghezza e i byte dopo l'intestazione del netchan; due `-1` in fondo. I comandi stanno sulla console del client (con `-cgame`; senza, su quella del programma). Vogliono `-cgame` per vedere qualcosa.
+Il formato e' `.dm_68` di Quake III (`cl_main.c`), uguale per le `.dm_70` e `.dm_71` di OpenArena: per ogni messaggio del server il numero di sequenza, la lunghezza e i byte dopo l'intestazione del netchan; due `-1` in fondo. I comandi stanno sulla console del client (con `-cgame`; senza, su quella del programma). Vogliono `-cgame` per vedere qualcosa.
 
 | Comando | Effetto |
 |---|---|
-| `record [nome]` | registra la partita in corso in `fs_homepath\<gioco>\demos\<nome>.dm_68` (senza nome `demo0000` ... `demo9999`, il primo libero). Scrive il gamestate del momento e chiede al server uno snapshot senza delta, dal quale scrive i messaggi. Fuori da una partita: `You must be in a level to record.` |
+| `record [nome]` | registra la partita in corso in `fs_homepath\<gioco>\demos\<nome>.dm_<com_protocol>` (`.dm_68` di default) (senza nome `demo0000` ... `demo9999`, il primo libero). Scrive il gamestate del momento e chiede al server uno snapshot senza delta, dal quale scrive i messaggi. Fuori da una partita: `You must be in a level to record.` |
 | `stoprecord` | chiude il file. Lo fanno anche `disconnect`, `connect`, `demo` e la fine del programma; un cambio di mappa no |
-| `demo <nome>` | chiude la partita e riproduce `demos/<nome>.dm_66`, `_67` o `_68` (dai `.pk3` o da `fs_homepath`); il nome puo' avere l'estensione. Anche `+demo nome` sulla riga di comando |
+| `demo <nome>` | chiude la partita e riproduce `demos/<nome>.dm_NN` (dai `.pk3` o da `fs_homepath`) provando prima `com_protocol`, poi 66, 67, 68, 70 e 71 (`CL_WalkDemoExt` di ioquake3); il nome puo' avere l'estensione, e con una di queste cinque la demo si apre qualunque sia `com_protocol`. Anche `+demo nome` sulla riga di comando |
 
-Si esce con `disconnect`, la voce del menu o, con la finestra e senza menu aperti, un tasto qualsiasi (tasti speciali esclusi, come `F1`) o il tasto sinistro: si torna al menu principale. A fine demo gira `nextdemo`. Con `timedemo 1` ogni fotogramma vale 50 ms di server, il giro non ha limite e alla fine si scrive `N frames, T seconds: F fps`. Il menu "Demos" di `ui` elenca i file con la variabile `protocol` (68).
+Si esce con `disconnect`, la voce del menu o, con la finestra e senza menu aperti, un tasto qualsiasi (tasti speciali esclusi, come `F1`) o il tasto sinistro: si torna al menu principale. A fine demo gira `nextdemo`. Con `timedemo 1` ogni fotogramma vale 50 ms di server, il giro non ha limite e alla fine si scrive `N frames, T seconds: F fps`. Il menu "Demos" di `ui` elenca i file con la variabile `protocol` (= `com_protocol`: 68 di default, quindi le `.dm_70` di OpenArena non sono nel menu e si aprono con `demo nome` o `demo nome.dm_70`, come nel C).
 
 ```
 Quake3Server.exe -fs_basepath <openarena-0.8.8> -fs_homepath <cartella> -cgame -glwindow +set g_synchronousClients 1 +map oa_dm1 +addbot Sarge 3
@@ -172,7 +178,7 @@ Quake3Server.exe -fs_basepath <openarena-0.8.8> -fs_homepath <cartella> -cgame -
 
 Differenze dal C: `record` durante una demo e' rifiutato (il C scrive un file col solo gamestate); non c'e' la scritta `RECORDING nome: Nk` in alto; non ci sono `cl_freezeDemo`, `cl_avidemo`, `activeAction` e il ciclo delle demo del menu (`d1`); un messaggio illeggibile o un errore di `cgame` chiude la demo e il programma va avanti; senza finestra la demo scorre a `sv_fps` (un giro per frame del server) e non c'e' `disconnect`.
 
-**Provato solo con la compilazione** (test da eseguire, prova a mano M1); nessuna demo vera di Quake III o OpenArena e' stata riprodotta.
+**Demo vere** (2026-12-15): le 11 demo dei `.pk3` di OpenArena 0.8.8 (`boomtest.dm_68` di `missionpack`, nove `.dm_70` di OpenArena 0.8.0, `demo088-test1.dm_71`) sono lette dal parser con gli stessi stati del vero `cl_parse.c` di 1.32 (`Tests\Data\Net\demos`, `TTestQ3RealDemos`), e il programma senza finestra riproduce `demo088-test1` fino in fondo in `timedemo` (`TTestQ3Reach`). Con la finestra: prova a mano M1.
 
 ## I filmati
 
@@ -266,6 +272,8 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 | `CL_SetCGameTime`, `CL_FirstSnapshot`, `CL_AdjustTimeDelta` | `TQ3ClientServerTime` (`IdTech4\Q3Host`) sotto `TQ3RemoteServerLink` |
 | `FS_FOpenFileWrite`, `FS_FOpenFileAppend` di `qagame`, `cgame`, `ui` | `TQ3GameHostFiles` con `IGameFileWriter` (`Framework\Wad`) |
 | `CL_LocalServers_f`, `CL_Ping_f`, `CL_ServerInfoPacket`, `CL_GetPing` | `TQ3ServerBrowser`, `TQ3PingList` e `TQ3LanServers` (`IdTech4\Q3Host`) |
+| `CL_GlobalServers_f` (solo l'uso e un avviso, nessun master server) | `TQ3ServerBrowser.GlobalServers` |
+| `com_protocol`, `PROTOCOL_VERSION`, `demo_protocols`, `CL_WalkDemoExt` di ioquake3 | `TQ3ProtocolProfile` (`IdTech4\NetQ3`), `TQuake3Factory.ProtocolOf`, `TQ3DemoSession` |
 | `SVC_Info`, `SVC_Status` | `TQ3ServerQueries` (`IdTech4\Q3Host`) |
 | `CL_KeyEvent`, `CL_CharEvent`, `CL_MouseEvent` verso `ui` | `TQ3MenuInput` |
 | `GetClientState` (`cl_ui.c`) | `TQ3MenuConnection` |
@@ -281,7 +289,7 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 ## Differenze dal C e cose non fatte
 
 - **Luminosita'**: il C riscrive in `r_gamma` e `r_intensity` i valori limitati (0.5..3, almeno 1); qui il limite agisce solo sui texel e la cvar resta come e' stata scritta (`r_intensity` e' `CVAR_LATCH` nel C, qui si legge comunque solo all'avvio).
-- **Rete**: vedi "Rete". Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
+- **Rete**: vedi "Rete" e "Il protocollo".
 - **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); durante il caricamento Esc esce.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
 - **Niente `rcon`, `kick` per nome, `devmap`** (il menu principale e `disconnect` sono solo della finestra), i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0).

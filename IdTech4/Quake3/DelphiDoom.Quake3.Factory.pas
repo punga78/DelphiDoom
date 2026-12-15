@@ -22,7 +22,7 @@ uses
   DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf,
   DelphiDoom.Net.Datagram.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
-  DelphiDoom.Quake3.Sound.Intf;
+  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -49,6 +49,8 @@ type
       const ALog: IQ3ConsoleLog); static;
     class procedure AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALimits: TQvmLimits); static;
+    class function ProtocolOf(const ACVars: IQ3CVarSystem;
+      const APrint: IQ3HostConsole): TQ3ProtocolProfile; static;
     class function MillisecondsOf(const AClock: IQ3Clock): TFunc<Integer>; static;
     class function IntegerCVarOf(const ACVars: IQ3CVarSystem; const AName: AnsiString): TFunc<Integer>; static;
     class function NotifySecondsOf(const ACVars: IQ3CVarSystem): TFunc<Single>; static;
@@ -144,6 +146,7 @@ resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
   SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
   SHomeInData = 'Quake3Server: fs_homepath is in the data of the game: writing in %s';
+  SProtocolNotSupported = 'Quake3Server: com_protocol %d is not supported (68, 70 or 71): the protocol is 68';
   SNoUiFile = 'vm/ui.qvm is not in the game folder';
   SNoScreen = 'This program cannot open a window (-glwindow)';
   SScreenOpened = 'Quake3Server: window of %dx%d, %s';
@@ -154,11 +157,23 @@ resourcestring
     'Shift walk, 1-9 0 or wheel weapon, key below Esc console (/kill, /say text; Enter runs, Esc closes), ' +
     'T chat (Enter sends, Esc cancels), Esc menu of the game, /quit or closing the window leaves';
 
-const
-  // the protocol that the server and the client of this process speak (Quake III 1.32)
-  PROTOCOL_VERSION = 68;
-
 { TQuake3Factory }
+
+// com_protocol of ioquake3 (CVAR_INIT: only the command line gives it), read after the set lines; the variable
+// "protocol" of the server and of the client says the same number
+class function TQuake3Factory.ProtocolOf(const ACVars: IQ3CVarSystem;
+  const APrint: IQ3HostConsole): TQ3ProtocolProfile;
+var
+  LVersion: Integer;
+begin
+  ACVars.Get('com_protocol', AnsiString(IntToStr(TQ3ProtocolProfile.QUAKE3_VERSION)), Q3_CVAR_INIT);
+  LVersion := ACVars.VariableIntegerValue('com_protocol');
+  if not TQ3ProtocolProfile.TryForVersion(LVersion, Result) then
+  begin
+    APrint.Print(AnsiString(Format(SProtocolNotSupported, [LVersion]) + #10));
+    ACVars.Set2('com_protocol', AnsiString(IntToStr(Result.Version)), True);
+  end;
+end;
 
 // a function of its own: the closure holds the clock and nothing else of the caller
 class function TQuake3Factory.MillisecondsOf(const AClock: IQ3Clock): TFunc<Integer>;
@@ -350,7 +365,7 @@ begin
   begin
     LConsole := AServer.Parts.ClientConsole;
     // the menu of the demos of ui.qvm lists demos/*.dm_<protocol>
-    LConsole.CVars.Get('protocol', AnsiString(IntToStr(PROTOCOL_VERSION)), Q3_CVAR_ROM);
+    LConsole.CVars.Get('protocol', AnsiString(IntToStr(ASettings.Protocol)), Q3_CVAR_ROM);
   end;
   AServer.Parts.Dummy.Recorder := TQ3ClientDemoRecorder.Create(AServer.Parts.Dummy.State, AServer.Parts.Writer,
     ACoder, APrint);
@@ -371,6 +386,7 @@ begin
       else
         DisconnectGame(AServer, ASettings, ACoder, APrint);
     end;
+  TQ3ProtocolProfile.TryForVersion(ASettings.Protocol, LSettings.Protocol);
   AServer.Parts.Demo := TQ3DemoSession.Create(LSettings);
   AServer.Parts.Demo.Register(LConsole.Commands);
 end;
@@ -426,7 +442,7 @@ begin
     MaxPingOf(LConsole.CVars)));
   AServer.Parts.Lan := AServer.Parts.LanServers;
   AServer.Parts.Browser := TQ3ServerBrowser.Create(AServer.Parts.Udp, LConsole.Arguments, APrint,
-    AServer.Parts.LanServers);
+    AServer.Parts.LanServers, AServer.Parts.Server.Protocol);
   AServer.Parts.Browser.Register(LConsole.Commands);
 end;
 
@@ -1109,7 +1125,7 @@ begin
     // OpenArena runs on ioquake3: the qagame of a bot copies a literal that does not start on a dword
     LSettings.Limits.UnalignedBlockCopy := True;
     LSettings.Sources := LServer.Parts.Sources;
-    LSettings.Protocol := PROTOCOL_VERSION;
+    LSettings.Protocol := ProtocolOf(LServer.Parts.Console.CVars, LOutput).Version;
     LSettings.ClientRunning := not AOptions.NoClient;
     // the echo is of a dedicated server (com_dedicated): in a window cgame prints those messages itself
     LSettings.EchoBroadcast := not AOptions.GlWindow;
@@ -1193,6 +1209,7 @@ begin
       end;
       LServer.Parts.Dummy := TQ3DummyClient.Create(LServer.Parts.Server, LServer.Parts.Wire.Right,
         LClientArguments, LCoder, LCommandSource, LMaxPackets, LTimeNudge);
+      LServer.Parts.Dummy.Protocol := LSettings.Protocol;
       // Com_Init: the configuration files, after the client is there (a line that is no command asks for its phase)
       // and before cgame registers its variables
       if AOptions.GlWindow then

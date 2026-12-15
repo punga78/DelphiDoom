@@ -54,6 +54,16 @@ type
     procedure ExecDiUnFileCheNonCEDovrebbeDirlo;
     [Test]
     procedure ConHomepathNellaCartellaDeiDatiNonSiDovrebbeScrivereLi;
+    [Test]
+    procedure IlProtocolloPredefinitoDovrebbeEssereIl68;
+    [Test]
+    procedure ComProtocol71DovrebbeValerePerServerEClient;
+    [Test]
+    procedure UnComProtocolSconosciutoDovrebbeDirloEUsareIl68;
+    [Test]
+    procedure UnaDemoSenzaEstensioneDovrebbeCercarePrimaIlProtocolloDelProfilo;
+    [Test]
+    procedure UnaDemoDiOpenArenaDovrebbeAprirsiAncheColProtocollo68;
   end;
 
 implementation
@@ -62,6 +72,22 @@ uses
   System.IOUtils, DelphiDoom.Clock.Intf, DelphiDoom.Quake3.Clock.Adapter, DelphiDoom.Quake3.Application,
   DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Factory, DelphiDoom.Quake3.CommandLine,
   DelphiDoom.Quake3.DedicatedServer, DelphiDoom.Quake3.DummyClient;
+
+// the program of the command line with the manual clock; its output goes to AOutput
+function CreateServer(const AArguments: array of string; const AOutput: TStringBuilder): TQ3DedicatedServer;
+var
+  LOptions: TQ3ProgramOptions;
+  LError: string;
+  LClock: IClock;
+begin
+  Assert.IsTrue(TQ3CommandLine.Parse(AArguments, LOptions, LError), LError);
+  LClock := TManualClock.Create;
+  Result := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
+    procedure(AText: string)
+    begin
+      AOutput.Append(AText);
+    end);
+end;
 
 { TTestQ3Application }
 
@@ -238,6 +264,102 @@ begin
   finally
     LServer.Free;
   end;
+end;
+
+procedure TTestQ3Application.IlProtocolloPredefinitoDovrebbeEssereIl68;
+var
+  LServer: TQ3DedicatedServer;
+begin
+  LServer := CreateServer(['-fs_basepath', FFolder, '-frames', '1'], FOutput);
+  try
+    Assert.AreEqual(68, LServer.Parts.Server.Protocol);
+    Assert.AreEqual(68, LServer.Parts.Dummy.Protocol);
+    Assert.AreEqual('68', string(LServer.Parts.Console.CVars.VariableString('protocol')));
+    Assert.AreEqual(68, LServer.Parts.Console.CVars.VariableIntegerValue('com_protocol'));
+  finally
+    LServer.Free;
+  end;
+end;
+
+procedure TTestQ3Application.ComProtocol71DovrebbeValerePerServerEClient;
+var
+  LServer: TQ3DedicatedServer;
+begin
+  // i server e i client di OpenArena 0.8.8 dicono 71 nella serverinfo e nella userinfo
+  LServer := CreateServer(['-fs_basepath', FFolder, '+set', 'com_protocol', '71', '-frames', '1'], FOutput);
+  try
+    Assert.AreEqual(71, LServer.Parts.Server.Protocol);
+    Assert.AreEqual(71, LServer.Parts.Dummy.Protocol);
+    Assert.AreEqual('71', string(LServer.Parts.Console.CVars.VariableString('protocol')));
+    Assert.IsFalse(Text.Contains('not supported'), Text);
+  finally
+    LServer.Free;
+  end;
+end;
+
+procedure TTestQ3Application.UnComProtocolSconosciutoDovrebbeDirloEUsareIl68;
+var
+  LServer: TQ3DedicatedServer;
+begin
+  LServer := CreateServer(['-fs_basepath', FFolder, '+set', 'com_protocol', '69', '-frames', '1'], FOutput);
+  try
+    Assert.IsTrue(Text.Contains('com_protocol 69 is not supported'), Text);
+    Assert.AreEqual(68, LServer.Parts.Server.Protocol);
+    Assert.AreEqual(68, LServer.Parts.Dummy.Protocol);
+    Assert.AreEqual(68, LServer.Parts.Console.CVars.VariableIntegerValue('com_protocol'));
+  finally
+    LServer.Free;
+  end;
+end;
+
+// a demo with no message: only its end (sequence 0, length -1)
+procedure WriteEmptyDemo(const AFileName: string);
+var
+  LStream: TFileStream;
+  LValue: Integer;
+begin
+  TDirectory.CreateDirectory(TPath.GetDirectoryName(AFileName));
+  LStream := TFileStream.Create(AFileName, fmCreate);
+  try
+    LValue := 0;
+    LStream.WriteBuffer(LValue, SizeOf(LValue));
+    LValue := -1;
+    LStream.WriteBuffer(LValue, SizeOf(LValue));
+  finally
+    LStream.Free;
+  end;
+end;
+
+procedure TTestQ3Application.UnaDemoSenzaEstensioneDovrebbeCercarePrimaIlProtocolloDelProfilo;
+var
+  LNotFound, LFound: Integer;
+begin
+  WriteEmptyDemo(TPath.Combine(FFolder, 'baseoa\demos\prova.dm_70'));
+  WriteEmptyDemo(TPath.Combine(FFolder, 'baseoa\demos\prova.dm_66'));
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'),
+    '+set', 'com_protocol', '70', '+demo', 'prova', '-frames', '3']));
+  // CL_WalkDemoExt di ioquake3: com_protocol prima degli altri (il 66 c'e' ma viene dopo)
+  Assert.IsTrue(Text.Contains('Demo file: demos/prova.dm_70'), Text);
+  Assert.IsFalse(Text.Contains('demos/prova.dm_66'), Text);
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'),
+    '+set', 'com_protocol', '71', '+demo', 'prova', '-frames', '3']));
+  LNotFound := Text.IndexOf('Not found: demos/prova.dm_71');
+  LFound := Text.IndexOf('Demo file: demos/prova.dm_66');
+  Assert.IsTrue((LNotFound >= 0) and (LFound > LNotFound), Text);
+end;
+
+procedure TTestQ3Application.UnaDemoDiOpenArenaDovrebbeAprirsiAncheColProtocollo68;
+begin
+  WriteEmptyDemo(TPath.Combine(FFolder, 'baseoa\demos\flyby.dm_71'));
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'),
+    '+demo', 'flyby.dm_71', '-frames', '3']));
+  Assert.IsFalse(Text.Contains('not supported for demos'), Text);
+  Assert.IsFalse(Text.Contains('couldn''t open'), Text);
+  // e il giro senza estensione arriva al 71 dopo 68, 66, 67 e 70
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'),
+    '+demo', 'flyby', '-frames', '3']));
+  Assert.IsTrue(Text.Contains('Not found: demos/flyby.dm_70'), Text);
+  Assert.IsTrue(Text.Contains('Demo file: demos/flyby.dm_71'), Text);
 end;
 
 initialization
