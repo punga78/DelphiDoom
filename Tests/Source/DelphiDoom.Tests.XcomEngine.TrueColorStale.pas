@@ -24,7 +24,7 @@ uses
 type
   /// <summary>One widget of the model: what it leaves in a frame, from a rectangle and a seed</summary>
   TStaleLayer = record
-    /// <summary>0 detail (a chart), 1 blend (smoke), 2 ink (a text)</summary>
+    /// <summary>0 detail (a chart), 1 blend (smoke), 2 ink (a text), 3 tint (a veil over the finer drawing)</summary>
     Kind: Integer;
     X: Integer;
     Y: Integer;
@@ -227,7 +227,7 @@ begin
         if Length(FModel.Layers) < 5 then
         begin
           SetLength(FModel.Layers, Length(FModel.Layers) + 1);
-          FModel.Layers[High(FModel.Layers)] := LayerOf(NextRandom(3));
+          FModel.Layers[High(FModel.Layers)] := LayerOf(NextRandom(4));
         end;
       6:
         if Length(FModel.Layers) > 0 then
@@ -260,6 +260,7 @@ var
   LScale: Integer;
   LDetailLayers: IXcomDetailLayers;
   LBlendLayers: IXcomBlendLayers;
+  LTintLayers: IXcomTintLayers;
   LDetail: TXcomSurface;
   LValid: TBytes;
   LColors: TXcomTrueColorPixels;
@@ -313,6 +314,26 @@ begin
         end;
         LBlendLayers.AddBlendLayer(AScreen.GetSurface, ALayer.X, ALayer.Y, ALayer.Width, ALayer.Height, LValid,
           LColors, ALayer.Width);
+      end;
+    3:
+      begin
+        AScreen.GetSurface.DrawRect(ALayer.X, ALayer.Y, ALayer.Width, ALayer.Height, ALayer.Index);
+        LTintLayers := AScreen.TintLayers;
+        if not Assigned(LTintLayers) then
+          Exit;
+        LScale := LTintLayers.TintScale;
+        SetLength(LColors, ALayer.Width * LScale * ALayer.Height * LScale);
+        for LIndex := 0 to High(LColors) do
+        begin
+          LHash := Hash(ALayer.Seed, LIndex);
+          if LHash mod 3 = 0 then
+            LColors[LIndex] := (((LHash shr 24) or 1) shl 24) or ((LHash shr 4) and $FFFFFF)
+          else
+            LColors[LIndex] := 0;
+        end;
+        // the seed is the version: the pixels change only when it does (the composer holds the array until the flip)
+        LTintLayers.AddTintLayer(AScreen.GetSurface, ALayer.X, ALayer.Y, ALayer.Width, ALayer.Height, LColors,
+          Integer(ALayer.Seed));
       end;
   else
     begin
