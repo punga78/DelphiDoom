@@ -59,7 +59,8 @@ uses
   DelphiDoom.Tests.XcomSurface.InkPainter in 'Source\DelphiDoom.Tests.XcomSurface.InkPainter.pas',
   DelphiDoom.XcomSurface.EdgeScaler in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.EdgeScaler.pas',
   DelphiDoom.Tests.XcomSurface.EdgeScaler in 'Source\DelphiDoom.Tests.XcomSurface.EdgeScaler.pas',
-  DelphiDoom.Tests.XcomSurface.FindColorParity in 'Source\DelphiDoom.Tests.XcomSurface.FindColorParity.pas';
+  DelphiDoom.Tests.XcomSurface.FindColorParity in 'Source\DelphiDoom.Tests.XcomSurface.FindColorParity.pas',
+  DelphiDoom.Tests.XcomSurface.OverlayParity in 'Source\DelphiDoom.Tests.XcomSurface.OverlayParity.pas';
 
 var
   Runner: ITestRunner;

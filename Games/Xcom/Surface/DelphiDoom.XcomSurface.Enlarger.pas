@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.Enlarger;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses
@@ -23,7 +25,9 @@ type
   /// </summary>
   TXcomSurfaceEnlarger = class
   public
-    /// <summary>A new surface AScale times the source (its whole picture, the crop is not looked at); the caller owns it</summary>
+    /// <summary>
+    ///   A new surface AScale times the source (its whole picture, the crop is not looked at); the caller owns it
+    /// </summary>
     class function Enlarge(ASource: TXcomSurface; AScale: Integer): TXcomSurface; static;
     /// <summary>A new set with every frame of the source enlarged, under the same numbers; the caller owns it</summary>
     class function EnlargeSet(ASource: TXcomSurfaceSet; AScale: Integer): TXcomSurfaceSet; static;
@@ -32,11 +36,16 @@ type
     ///   the color 0 of the source is transparent and what falls outside the target is cut
     /// </summary>
     class procedure BlitEnlarged(ASource, ATarget: TXcomSurface; AX, AY, AScale: Integer); static;
-    /// <summary>Lays the source over a target of the same size: every pixel that is not 0 replaces the one under it</summary>
+    /// <summary>
+    ///   Lays the source over a target of the same size: every pixel that is not 0 replaces the one under it
+    /// </summary>
     class procedure Overlay(ASource, ATarget: TXcomSurface); static;
   end;
 
 implementation
+
+uses
+  DelphiDoom.Video.ScreenOps;
 
 const
   SBadScale = 'XcomSurface: the scale of an enlarged picture is 1 or more';
@@ -123,7 +132,6 @@ class procedure TXcomSurfaceEnlarger.Overlay(ASource, ATarget: TXcomSurface);
 var
   LSource: TBytes;
   LTarget: TBytes;
-  LIndex: Integer;
   LCount: Integer;
 begin
   if (ASource.Width <> ATarget.Width) or (ASource.Height <> ATarget.Height) then
@@ -131,19 +139,9 @@ begin
   LSource := ASource.Pixels;
   LTarget := ATarget.Pixels;
   LCount := ASource.Width * ASource.Height;
-  LIndex := 0;
-  while LIndex < LCount do
-  begin
-    // an overlay is mostly empty: four pixels with nothing are passed at once
-    if (LIndex + SizeOf(Cardinal) <= LCount) and (PCardinal(@LSource[LIndex])^ = 0) then
-    begin
-      Inc(LIndex, SizeOf(Cardinal));
-      Continue;
-    end;
-    if LSource[LIndex] <> 0 then
-      LTarget[LIndex] := LSource[LIndex];
-    Inc(LIndex);
-  end;
+  // the copy of v_video: the pixels that are not 0, four empty ones passed at once (an overlay is mostly empty)
+  if LCount > 0 then
+    TVideoScreenOps.CopyTransparent8(@LSource[0], @LTarget[0], LCount);
 end;
 
 end.
