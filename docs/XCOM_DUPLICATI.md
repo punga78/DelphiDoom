@@ -40,7 +40,7 @@ Coppie trovate (Xcom, Framework), per esito:
 
 | Esito | Coppie |
 |---|---|
-| Identiche: una delega pura da' gli stessi byte | 7 (5 lette, 2 da verificare) |
+| Identiche: una delega pura da' gli stessi byte | 7 (tutte lette; I1, I4, I5 e parte di I6 sostituite) |
 | Identiche con un adattatore (formato dei dati, una funzione da aggiungere) | 7 |
 | Simili ma diverse (la delega cambierebbe il risultato) | 13 |
 | Solo il nome in comune | 12 |
@@ -56,10 +56,10 @@ Nessun hash (FNV, CRC, SHA-1) fuori dai test: l'FNV-1a compare solo negli strume
 | I1 | `TXcomSdl.FindColor`, `Games\Xcom\Surface\DelphiDoom.XcomSurface.Sdl.pas:66` (usata da `BlitKeyed` per `SDL_Map1to1`, `TXcomGfx.MapColor`, tabella 3-3-2 di `DrawString`) | `TNearestColor.Find`, `Framework\Palette\DelphiDoom.Palette.NearestColor.pas:40` (L1) | `SDL_FindColor` / `V_FindAproxColorIndex`: distanza euclidea al quadrato, vince il primo indice con distanza strettamente minore, uscita a distanza 0. Xcom tiene la distanza in `Int64` e parte da `High(Cardinal)`, il Framework in `Cardinal` da `$FFFFFFFF`: il massimo e' 3*255^2 = 195075, nessun troncamento. `TXcomColor` e' `packed record Red, Green, Blue, Alpha`: letto come `Cardinal` il rosso e' il byte basso, come vuole `TNearestColor` (l'alfa, byte alto, e' ignorato). Palette vuota: 0 in entrambi. `TXcomPalette.Colors` e' un array fisso di 256 voci, `Count` <= 256 | letto | quasi nullo. Oracolo: `surface.golden.txt` (Map1to1 tra palette diverse), `gfx.golden.txt`, piu' un test di uguaglianza sui byte. **Sostituita** |
 | I2 | ricerca del colore in `TXcomTransparencyTable.Build`, `Games\Xcom\Battlescape\DelphiDoom.XcomBattlescape.TransparencyTable.pas:107` | `TNearestColor.Find(palette, colore, 1, 255)` (L1) | Ricerca da 1 a 255, distanza al quadrato, vince il minore stretto. Xcom parte da `MaxInt` senza uscita a 0 (l'uscita non cambia il risultato: nulla e' sotto 0). Il salto per opacita' 0 o colore 0 resta al chiamante | letto | basso: la tabella e' costruita una volta per palette (fuori dal percorso per pixel). Oracolo: `XcomBattle`/`XcomTour`, `Compare-XcomBattle.ps1`. Serve `..\Framework\Palette` nei progetti di Battlescape |
 | I3 | `TXcomScreen.Zoom`, `Games\Xcom\Engine\DelphiDoom.XcomEngine.Screen.pas:183` (e il gemello `TXcomTrueColorComposer.SourceIndexes`, `DelphiDoom.XcomEngine.TrueColorComposer.pas:206`) | `TVideoStretch.StretchRow8`, `Framework\Video\DelphiDoom.Video.Stretch.pas:59` (L2) | `Zoom::_zoomSurfaceY` con contatore d'errore: la colonna sorgente della colonna x e' `floor(x * S / D)`, come `AWidth * (i - AStart) div (AStop - AStart + 1)` di `StretchRow8` (il suo limite non scatta). La riga sorgente si calcola uguale. **Non** uguali: `TVideoStretch.ScaleNearest8` e `TVideoRectCopy.StretchRows8` (passo 16.16 troncato: 320 -> 960, x = 3 da' 0 invece di 1) | `Zoom` letto, `SourceIndexes` da verificare | basso, ma `Zoom` e' per fotogramma: un ciclo con una chiamata per riga invece di un indice precalcolato va misurato. Oracolo: `XcomEngine`, `Compare-XcomScreens.ps1` a scala non intera |
-| I4 | `TXcomSurfaceEnlarger.Overlay`, `Games\Xcom\Surface\DelphiDoom.XcomSurface.Enlarger.pas:122` | `TVideoScreenOps.CopyTransparent8`, `Framework\Video\DelphiDoom.Video.ScreenOps.pas:50` (L2) | Copia i byte diversi da 0 tra due buffer della stessa misura, saltando quattro zeri alla volta (solo velocita'). Il controllo della misura resta a Xcom | letto | quasi nullo; costo: `..\Framework\Video` (con `DelphiDoom.Video.inc` e `Video.Stretch`) nei progetti di `XcomSurface` e `XcomBattle` che oggi non l'hanno. Oracolo: `TTestXcomSurfaceEnlarger` |
+| I4 | `TXcomSurfaceEnlarger.Overlay`, `Games\Xcom\Surface\DelphiDoom.XcomSurface.Enlarger.pas:122` | `TVideoScreenOps.CopyTransparent8`, `Framework\Video\DelphiDoom.Video.ScreenOps.pas:50` (L2) | Copia i byte diversi da 0 tra due buffer della stessa misura, saltando quattro zeri alla volta (solo velocita'; Xcom salta quando restano almeno 4 byte, il Framework quando ne restano piu' di 4: il risultato e' lo stesso). Il controllo della misura resta a Xcom | letto | quasi nullo; costo: `..\Framework\Video` (con `DelphiDoom.Video.inc` e `Video.Stretch`) nei progetti di `XcomSurface` e `XcomBattle` che oggi non l'hanno. Oracolo: `TTestXcomSurfaceEnlarger`. **Sostituita** |
 | I5 | somma finale di `TXcomAdlibTrack.Render`, `Games\Xcom\Audio\DelphiDoom.XcomAudio.AdlibTrack.pas:103` | `TPcmSaturation.AddSaturated`, `Framework\AudioMix\DelphiDoom.AudioMix.Saturation.pas:40` (L2) | `Dest := Clamp(Dest + Src)` a 16 bit con segno, -32768..32767, campione per campione | letto | quasi nullo, nessun percorso nuovo nei progetti (`Audio` usa gia' `AudioMix`). Oracolo: `XcomEngine` (`MixerParity`, test sull'Adlib) e un test di uguaglianza sui byte. **Sostituita** |
-| I6 | letture little endian scritte a mano: `TXcomCatArchive.ReadCardinal` (`Games\Xcom\Formats\DelphiDoom.Xcom.CatArchive.pas:63`), `TXcomPckDecoder.FrameCount` (`PckDecoder.pas:49`), `TXcomWordTableReader.Read` (`WordTableReader.pas:33`) | `TByteReader.ReadCardinal`/`ReadWord`, `Framework\Bytes\DelphiDoom.Bytes.Reader.pas:126-144` (L0) | Stessa espressione. Il Framework controlla i limiti (`Need`) e Xcom no, ma i chiamanti garantiscono i byte (lunghezze controllate prima): il controllo in piu' non scatta mai | da verificare | basso. Oracolo: `xcom_golden.txt` (300 file casuali per 12 formati, compresi i troncati) |
-| I7 | `TXcomDiskSaveCatalog.DeleteSave`/`SaveExists`, `Games\Xcom\Engine\DelphiDoom.XcomEngine.DiskSaveCatalog.pas:74,79` | `TFileStore.Delete`/`Exists`, `Framework\Platform\DelphiDoom.Platform.FileStore.pas:108` (L0) | `DeleteFile`/`FileExists` con lo stesso risultato booleano | da verificare | basso, guadagno minimo (una riga ciascuna) |
+| I6 | letture little endian scritte a mano: `TXcomCatArchive.ReadCardinal` (`Games\Xcom\Formats\DelphiDoom.Xcom.CatArchive.pas:63`), `TXcomPckDecoder.FrameCount` (`PckDecoder.pas:49`), `TXcomWordTableReader.Read` (`WordTableReader.pas:33`) | `TByteReader.ReadCardinal`/`ReadWord`, `Framework\Bytes\DelphiDoom.Bytes.Reader.pas:126-144` (L0) | Stessa espressione. Il Framework controlla i limiti (`Need`) e Xcom no, ma i chiamanti garantiscono i byte (lunghezze controllate prima): il controllo in piu' non scatta mai | letto | basso. Oracolo: `xcom_golden.txt` (300 file casuali per 12 formati, compresi i troncati). **Sostituite** `CatArchive` e `WordTableReader`; `FrameCount` no (una sola lettura di 4 byte: un cursore allocato e liberato aggiunge codice senza togliere nulla) |
+| I7 | `TXcomDiskSaveCatalog.DeleteSave`/`SaveExists`, `Games\Xcom\Engine\DelphiDoom.XcomEngine.DiskSaveCatalog.pas:74,79` | `TFileStore.Delete`/`Exists`, `Framework\Platform\DelphiDoom.Platform.FileStore.pas:108` (L0) | `DeleteFile`/`FileExists` con lo stesso risultato booleano | letto | basso, guadagno minimo (una riga ciascuna). **Rinviata**: `TXcomDiskSaveCatalog` non riceve un `IFileStore`; delegare vuol dire una dipendenza nuova dal costruttore (o un `TFileStore` creato dentro, contro la DI) per togliere due righe |
 
 ## 2. Identiche con un adattatore
 
@@ -70,7 +70,7 @@ Nessun hash (FNV, CRC, SHA-1) fuori dai test: l'FNV-1a compare solo negli strume
 | W3 | palette -> `$FFRRGGBB` in tre copie: `TrueColorComposer.pas:1088`, `TXcomScreen.Snapshot` (`Screen.pas:446`), `TXcomBlendOverlay.SetPalette` (`Games\Xcom\Surface\DelphiDoom.XcomSurface.BlendOverlay.pas:137`) | `TScreenPalette.Convert(rgb, gamma, dest, $FF000000)`, `Framework\Palette\DelphiDoom.Palette.ScreenPalette.pas:49` (L1) | Il Framework vuole terne RGB impacchettate e una tabella di gamma (identita'); `TXcomPalette.ToRgbBytes` copia solo `Count` colori, il compositore legge sempre 256 voci, `BlendOverlay` ne scrive `Min(255, High)`: l'adattatore deve dare 256 terne | da verificare |
 | W4 | `TXcomTerminalFont.Create` (BMP a 1 bit incorporato), `Games\Xcom\Engine\DelphiDoom.XcomEngine.TerminalFont.pas:48` | `TTextureBmpDecoder.Decode`, `Framework\Texture\DelphiDoom.Texture.Decoder.Bmp.pas:147` (L1) | Stessi indici per quel dato (288x48, 1 bit, righe dal basso); Xcom legge l'intestazione a 16 bit e ignora la palette del file (colori fissi); il Framework da' un `TTextureImage` da copiare in una `TXcomSurface` | da verificare |
 | W5 | `TXcomLegacyRandom.Next` (`rand()` di MSVC), `Games\Xcom\Battle\DelphiDoom.XcomBattle.LegacyRandom.pas:43` | `TOplMsvcrtNoise`, `Framework\Opl\DelphiDoom.Opl.Noise.pas:44` (L1) | Stesso generatore (`* 214013 + 2531011`, 32 bit che avvolgono, `shr 16 and $7FFF`), ma il Framework da' solo il bit basso e non ha `Seed`: servirebbe un `Next: Integer` (o una classe del generatore in uno strato basso, usata da Opl e da Xcom) | da verificare |
-| W6 | taglio a 16 bit in `DigitalTrack.pas:127`, `TrackerTrack.pas:149`, `MidiTrack.pas:210` (`Games\Xcom\Audio`) | `TPcmSaturation.Clamp`, `Saturation.pas:30` (L2) | Il taglio e' identico; il guadagno `Trunc(campione * volume)` in `Single` prima della somma non ha un equivalente nel Framework | da verificare |
+| W6 | taglio a 16 bit in `DigitalTrack.pas:127`, `TrackerTrack.pas:149`, `MidiTrack.pas:210` (`Games\Xcom\Audio`) | `TPcmSaturation.Clamp`, `Saturation.pas:30` (L2) | Il taglio e' identico; il guadagno `Trunc(campione * volume)` in `Single` prima della somma non ha un equivalente nel Framework e resta a Xcom | letto; **sostituito il solo taglio** |
 | W7 | cursore big endian `TLbmCursor` di `TXcomLbmReader`, `Games\Xcom\Formats\DelphiDoom.Xcom.LbmReader.pas:56` | `TByteReader.ReadWordBE`/`ReadCardinalBE` con `RaiseOverrun` ridefinito, `Reader.pas:151` (L0) | Valori uguali; su un file troncato Xcom avanza byte per byte prima di fallire, il Framework no: cambia solo la posizione nel messaggio di `EXcomDataException` | da verificare |
 
 ## 3. Simili ma diverse (una delega cambierebbe il risultato)
@@ -89,7 +89,7 @@ Nessun hash (FNV, CRC, SHA-1) fuori dai test: l'FNV-1a compare solo negli strume
 | D10 | `TXcomDiskFileSystem` (`DiskFileSystem.pas:68-101`) | `TFileStore` (`Platform`), `TGameDisk.ListFiles` (`Framework\Wad\DelphiDoom.Wad.Fs.Disk.pas:45`) | File mancante: eccezione propria contro errore di flusso; `Write` del Framework non crea le cartelle e da' `False` per 0 byte; l'elenco del Framework non toglie l'estensione, non ordina, confronta per suffisso |
 | D11 | `TXcomSoundConverter` (`Games\Xcom\Engine\DelphiDoom.XcomEngine.SoundConverter.pas`) | `TAudioWaveHeader`, `Sound.Format.Wav`, `TPcmFixedPointResampler` | Xcom scrive un'intestazione RIFF fissa di 44 byte (nel Framework nessuno scrive RIFF), legge a offset fissi, ricampiona 8000 -> 11025 col campione piu' vicino; il Framework segue i chunk e interpola linearmente |
 | D12 | `TXcomYamlFields` (`Games\Xcom\Engine\DelphiDoom.XcomEngine.YamlFields.pas:35-77`) | `IYamlNode.Find(...).AsX(default)` (`Framework\Yaml\DelphiDoom.Yaml.Node.pas`) | Su un valore nullo Xcom da' il predefinito e `AsString` da' `'null'`; un genitore assente in Xcom da' nil, nel Framework `Find` su un nodo "zombie" solleva |
-| D13 | YAML scritto a mano: `TXcomOptions.YamlScalar` (`Options.pas:632`), `TXcomFontSettingsWriter.Quoted`, `TXcomFileOptionsStore.ValueOfBlock` | `TYamlEmitterUtils.WriteDoubleQuotedString`/`WriteSingleQuotedString` (`Framework\Yaml\DelphiDoom.Yaml.EmitterUtils.pas:268-358`) | Xcom esegue solo `\` e `"`, lascia i caratteri di controllo grezzi; l'emettitore li scrive come sequenze. **Difetto probabile in Xcom**: `ValueOfBlock` toglie prima `\"` e poi `\\`, quindi `\\"` torna sbagliato (da provare con un test prima di correggere) |
+| D13 | YAML scritto a mano: `TXcomOptions.YamlScalar` (`Options.pas:632`), `TXcomFontSettingsWriter.Quoted`, `TXcomFileOptionsStore.ValueOfBlock` | `TYamlEmitterUtils.WriteDoubleQuotedString`/`WriteSingleQuotedString` (`Framework\Yaml\DelphiDoom.Yaml.EmitterUtils.pas:268-358`) | Xcom esegue solo `\` e `"`, lascia i caratteri di controllo grezzi; l'emettitore li scrive come sequenze. Il "difetto probabile" di `ValueOfBlock` (toglie `\"` prima di `\\`) **non e' confermato**: vedi sotto |
 
 ## 4. Solo il nome in comune
 
@@ -160,14 +160,62 @@ separato e annullabile, con un test di uguaglianza contro una copia del testo di
 - **I1**: `TXcomSdl.FindColor` chiama `TNearestColor.Find`; test `DelphiDoom.Tests.XcomSurface.FindColorParity` (6),
   suite `XcomSurface` 190 -> 196 a Win32 e Win64; `TXcomBlitClip` spostato in `XcomSurface.Types`; `..\Framework\Palette`
   nel percorso di `DelphiDoom.Tests.XcomSurface` e `DelphiDoom.Tests.XcomBattle`.
+- **I4**: `TXcomSurfaceEnlarger.Overlay` chiama `TVideoScreenOps.CopyTransparent8`; test
+  `DelphiDoom.Tests.XcomSurface.OverlayParity` (2: ogni misura da 1x1 a 9x9 con 20 riempimenti, tre schermi quasi
+  vuoti), suite `XcomSurface` 196 -> 198 a Win32 e Win64; `..\Framework\Video` nel percorso di
+  `DelphiDoom.Tests.XcomSurface` e `DelphiDoom.Tests.XcomBattle` (gli altri progetti che compilano la libreria lo
+  avevano).
+- **I6** (in parte): l'indice di `TXcomCatArchive` e `TXcomWordTableReader` leggono con `TByteReader`; test
+  `DelphiDoom.Tests.Xcom.ByteReaderParity` (3), suite `Xcom` 237 -> 240 a Win32 e Win64, `Opl` (compila
+  `CatArchive`) 44 invariata.
+- **W6** (solo il taglio): `TXcomDigitalTrack`, `TXcomTrackerTrack`, `TXcomMidiTrack` chiamano `TPcmSaturation.Clamp`;
+  test `DelphiDoom.Tests.XcomEngine.TrackClampParity` (2: ogni somma da -200000 a 200000 e gli estremi di
+  `Integer` contro il taglio con `if` e quello con `EnsureRange`), suite `XcomEngine` 1205 -> 1207 a Win32 e Win64.
+
+Ogni sostituzione e' un commit a parte con il suo test. Build: `Xcom32` e le suite `Xcom`, `Opl`, `XcomSurface`,
+`XcomBattle`, `XcomEngine`, `XcomBattleStates`, `XcomDebriefing`, `XcomTour`, `XcomGeoscape`, `XcomUfopaedia` a Win32
+e Win64 senza errori ne' avvisi nuovi (a Win64 resta l'H2164 di `XcomBattle.UnitDeployer.pas(417)`, che c'era gia').
+
+### D13: il difetto di `ValueOfBlock` non e' confermato
+
+`TXcomFileOptionsStore.ValueOfBlock` (e `SameValue`) tolgono gli apici esterni e poi fanno `Replace('\"', '"')` e
+`Replace('\\', '\')`. In un testo YAML valido tra doppi apici un `"` compare solo come secondo carattere di `\"`, e una
+fila di barre davanti a un `"` e' dispari (davanti a ogni altro carattere pari): il primo `Replace`, che cerca da
+sinistra senza sovrapposizioni, prende sempre l'ultima barra della fila e il secondo trova solo coppie. Il caso
+`\\"` citato sopra come difetto e' un testo che YAML non ammette (l'apice chiude la stringa). Prova: test
+`LaTracciaLeggeIlValoreVecchioConBarreEApici` e `LaTracciaLeggeOgniValoreDiBarreEApiciFinoAQuattroCaratteri` in
+`DelphiDoom.Tests.XcomEngine.OptionsPersistence` (120 valori di `a`, `\`, `"` fino a quattro caratteri, scritti come
+`TXcomOptions` li scrive e letti dal parser vero: la traccia dice il valore vecchio giusto e una chiave non cambiata
+non e' segnalata), verdi senza correzione; nessun commit di correzione. Il valore vecchio serve solo alla traccia
+(`-optionslog`) e a dire "cambiata da altri": i byte scritti dipendono dalla base contro le voci in memoria.
+**Differenze vere dal C++, non corrette (rischio medio, solo traccia o formato)**: (1) yaml-cpp 0.7.0
+(`WriteDoubleQuotedString` di `emitterutils.cpp`) scrive anche `\n`, `\t`, `\xNN`, `\uNNNN`: un `options.cfg` del vero
+OpenXcom con quei caratteri in una chiave non cambiata finirebbe nella traccia come "cambiata da altri"; (2)
+`IsValidPlainScalar` di yaml-cpp lascia senza apici un testo con `\`, con `"` in mezzo o con `:` non seguito da uno
+spazio, mentre `TXcomOptions.YamlScalar` li mette tra doppi apici: il file e' YAML equivalente ma non uguale byte per
+byte a quello del C++.
+
+### Rinviate o non fatte, con il motivo
+
+| # | Motivo |
+|---|---|
+| I2, W2 | Stanno in `Games\Xcom\Battlescape`, dove lavora un altro agente (`smoothLight`) |
+| I3 | `Zoom` gira a ogni fotogramma: una chiamata per riga al posto dell'indice precalcolato va misurata; non e' rischio quasi nullo |
+| I6 `FrameCount` | Una sola lettura di 4 byte: un cursore creato e liberato aggiunge codice senza toglierne |
+| I7 | `TXcomDiskSaveCatalog` non riceve un `IFileStore`: una dipendenza nuova dal costruttore per togliere due righe |
+| W1 | Ciclo caldo di `BlitKeyed`, uguale solo dopo ritaglio e con palette identiche; l'audit stesso dice "solo se resta leggibile" |
+| W3, W4 | L'adattatore cambia il dato in ingresso (256 terne per la palette, intestazione e palette del BMP del font): rischio medio |
+| W5 | Serve un `Next` o un generatore `rand()` in uno strato basso, usato da Opl e da Xcom: scelta di progetto |
+| W7 | Su un file troncato cambia la posizione nel messaggio di `EXcomDataException`: non e' identica |
+| D1-D13 | Simili ma diverse: la delega cambierebbe il risultato |
 
 ## Issue da aprire (una per libreria)
 
 | Libreria | Contenuto proposto |
 |---|---|
 | `XcomBattlescape` | I2 (tabella di trasparenza su `TNearestColor`), W2 (bagliore su `TImagingColorMath.Add`) |
-| `XcomSurface` | I4 (`Overlay` su `CopyTransparent8`), W1 (ciclo di `BlitKeyed`, solo se resta leggibile), W3 per `BlendOverlay` |
-| `XcomEngine` | I3 (`Zoom` e `SourceIndexes` su `StretchRow8`, con misura), W3 (palette a 32 bit), W4 (font del terminale), I7; D13 (probabile difetto di `ValueOfBlock`) |
-| `XcomFormats` | I6 (letture LE su `TByteReader`), W7 (cursore LBM) |
-| `XcomAudio` | W6 (taglio dei tre brani su `TPcmSaturation.Clamp`), mono/stereo dei due decoder |
+| `XcomSurface` | W1 (ciclo di `BlitKeyed`, solo se resta leggibile), W3 per `BlendOverlay` |
+| `XcomEngine` | I3 (`Zoom` e `SourceIndexes` su `StretchRow8`, con misura), W3 (palette a 32 bit), W4 (font del terminale), I7; le due differenze di formato dal C++ trovate con D13 |
+| `XcomFormats` | W7 (cursore LBM) |
+| `XcomAudio` | mono/stereo dei due decoder |
 | `XcomBattle`, `XcomGeoscape` | W5 (`rand()` di MSVC in un solo posto), duplicati interni della sezione 7 |
