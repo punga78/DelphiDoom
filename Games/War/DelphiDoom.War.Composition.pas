@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Composition;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -60,7 +62,8 @@ type
     function CreateMusicSynth: IWarMusicSynth;
     procedure LoadSettings;
     procedure SaveSettings(const AGame: IWarGameSettings);
-    function MakeUiGame(const AStart: TWarSessionStart; const ARequests: IWarSessionRequests): TWarUiGame;
+    function MakeUiGame(const AStart: TWarSessionStart; const ARequests: IWarSessionRequests;
+      const AAudio: IWarSceneAudio): TWarUiGame;
     function MakeSessionGame(const AStart: TWarSessionStart; const ARequests: IWarSessionRequests): IWarSessionGame;
     procedure SaveShot(const APixels: TArray<Byte>; AWidth, AHeight: Integer);
     procedure WriteAudioStatistics(AHost: TObject);
@@ -252,7 +255,8 @@ begin
   TFile.WriteAllLines(SettingsPath, TWarAppSettings.FromGame(AGame).ToLines(TConfigurationFactory.CreateFormat));
 end;
 
-function TWarComposition.MakeUiGame(const AStart: TWarSessionStart; const ARequests: IWarSessionRequests): TWarUiGame;
+function TWarComposition.MakeUiGame(const AStart: TWarSessionStart; const ARequests: IWarSessionRequests;
+  const AAudio: IWarSceneAudio): TWarUiGame;
 var
   LLauncher: TWarMapLauncher;
   LLauncherIntf: IWarMapLauncher;
@@ -264,7 +268,7 @@ begin
   LLauncherIntf := LLauncher;
   // the rules of missions that the port adds to the table of the C (the rescue of Lothar, issue 253)
   LLauncher.PortMissions := TWarPortMissions.Create;
-  Result := TWarUiFactory.CreateGame(FArchive, FCatalog, FGraphics, FMetrics, FImages, FCampaigns, FSceneAudio,
+  Result := TWarUiFactory.CreateGame(FArchive, FCatalog, FGraphics, FMetrics, FImages, FCampaigns, AAudio,
     LLauncherIntf, PICTURE_WIDTH, PICTURE_HEIGHT, ARequests, FCinematics, AStart.Introduction);
   FSettings.ApplyTo(Result.Settings);
 end;
@@ -272,7 +276,7 @@ end;
 function TWarComposition.MakeSessionGame(const AStart: TWarSessionStart;
   const ARequests: IWarSessionRequests): IWarSessionGame;
 begin
-  Result := TWarUiSessionGame.Create(MakeUiGame(AStart, ARequests), AStart, FCampaigns, PICTURE_WIDTH, PICTURE_HEIGHT);
+  Result := TWarUiSessionGame.Create(MakeUiGame(AStart, ARequests, FSceneAudio), AStart, FCampaigns, PICTURE_WIDTH, PICTURE_HEIGHT);
 end;
 
 procedure TWarComposition.SaveShot(const APixels: TArray<Byte>; AWidth, AHeight: Integer);
@@ -307,7 +311,8 @@ begin
   LStart.Seed := FOptions.Seed;
   // a script drives the game as the harness of the C does: no animations of the port, "Replay introduction" stays inert
   FCinematics := nil;
-  LGame := MakeUiGame(LStart, nil);
+  // and no audio: like the harness, which has no device, it plays nothing and keeps the entities of the sounds
+  LGame := MakeUiGame(LStart, nil, nil);
   try
     LOutput := TStringList.Create;
     try

@@ -7,29 +7,14 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.MapUiUnits;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf;
 
 type
-  /// <summary>An input that a test sets as it likes (the real one needs a game)</summary>
-  TFakeInput = class(TInterfacedObject, IWarUiInput)
-  public
-    X: Single;
-    Y: Single;
-    LeftHeld: Boolean;
-    Keys: set of TWarKey;
-    function IsButtonHeld(AButton: TWarMouseButton): Boolean;
-    function IsButtonJustPressed(AButton: TWarMouseButton): Boolean;
-    function IsButtonJustReleased(AButton: TWarMouseButton): Boolean;
-    function IsKeyHeld(AKey: TWarKey): Boolean;
-    function IsKeyJustPressed(AKey: TWarKey): Boolean;
-    function IsKeyJustReleased(AKey: TWarKey): Boolean;
-    function GetPositionX: Single;
-    function GetPositionY: Single;
-  end;
-
   [TestFixture]
   [Category('war')]
   TTestWarMapUiUnits = class(TObject)
@@ -66,6 +51,8 @@ type
     [Test]
     procedure DovrebbeSuonareCioCheHaSceltoSeHaUnaUscita;
     [Test]
+    procedure DovrebbeRendereIlPostoDeiSuoniFinitiSeHaUnaUscita;
+    [Test]
     procedure DovrebbeDareSempreLoStessoSpriteDiUnRecord;
     [Test]
     procedure DovrebbeSuonareUnSuonoConPostoSoloSeSiSente;
@@ -98,6 +85,31 @@ uses
   DelphiDoom.Tests.War.UiFakes, DelphiDoom.Tests.War.MapSupport;
 
 type
+  /// <summary>An input that a test sets as it likes (the real one needs a game)</summary>
+  TFakeInput = class(TInterfacedObject, IWarUiInput)
+  public
+    X: Single;
+    Y: Single;
+    LeftHeld: Boolean;
+    Keys: set of TWarKey;
+    /// <summary>The left button is held if LeftHeld, no other one</summary>
+    function IsButtonHeld(AButton: TWarMouseButton): Boolean;
+    /// <summary>Never</summary>
+    function IsButtonJustPressed(AButton: TWarMouseButton): Boolean;
+    /// <summary>Never</summary>
+    function IsButtonJustReleased(AButton: TWarMouseButton): Boolean;
+    /// <summary>The key is in Keys</summary>
+    function IsKeyHeld(AKey: TWarKey): Boolean;
+    /// <summary>Never</summary>
+    function IsKeyJustPressed(AKey: TWarKey): Boolean;
+    /// <summary>Never</summary>
+    function IsKeyJustReleased(AKey: TWarKey): Boolean;
+    /// <summary>X</summary>
+    function GetPositionX: Single;
+    /// <summary>Y</summary>
+    function GetPositionY: Single;
+  end;
+
   TCountingRandom = class(TInterfacedObject, IWarRandom)
   public
     Calls: Integer;
@@ -646,6 +658,48 @@ begin
   end;
 end;
 
+procedure TTestWarMapUiUnits.DovrebbeRendereIlPostoDeiSuoniFinitiSeHaUnaUscita;
+const
+  SOUNDS = 2000;
+var
+  LWorld: TObject;
+  LContext: TWarModelContext;
+  LRandomRef: IWarRandom;
+  LSpyRef: IWarSceneAudio;
+  LAudio: IWarMapAudio;
+  LBefore: Integer;
+  LFirstId: Integer;
+  LIndex: Integer;
+begin
+  // issue 253: dopo circa mille suoni la piscina delle entita'' era piena e non si poteva piu'' costruire ne'' addestrare
+  LRandomRef := TCountingRandom.Create;
+  LSpyRef := TSpySceneAudio.Create;
+  LContext := NewContext(LRandomRef, LWorld);
+  try
+    LContext.Players[0]^.Race := wraHumans;
+    LAudio := TWarMapAudio.Create(LContext, TWarSoundFactory.CreatePicker(LRandomRef), LRandomRef, LSpyRef);
+    LBefore := LContext.Pool.EntityCount;
+    LFirstId := LContext.Pool.LastId;
+    for LIndex := 1 to SOUNDS do
+    begin
+      LAudio.PlaySound(485);
+      LAudio.PlayRandomSound(520, 524);
+      LAudio.BuildingSelected(1);
+    end;
+    // ogni suono prende il suo id come nell'originale, ma rende il posto quando finisce
+    Assert.AreEqual(LBefore, LContext.Pool.EntityCount);
+    Assert.AreEqual(LFirstId + 3 * SOUNDS, LContext.Pool.LastId);
+    Assert.AreEqual<Integer>(0, LContext.Pool.OfType[WAR_ENTITY_AUDIO].Count);
+    Assert.IsTrue(LContext.Pool.CreateEntity(WAR_ENTITY_UNIT, True) <> 0, 'la piscina ha ancora posto');
+    // un brano gira per sempre: la sua entita'' resta
+    LAudio.PlaySound(0);
+    Assert.AreEqual<Integer>(1, LContext.Pool.OfType[WAR_ENTITY_AUDIO].Count);
+  finally
+    LAudio := nil;
+    LWorld.Free;
+  end;
+end;
+
 procedure TTestWarMapUiUnits.DovrebbeSuonareUnSuonoConPostoSoloSeSiSente;
 var
   LWorld: TObject;
@@ -662,9 +716,10 @@ begin
   LContext := NewContext(LRandomRef, LWorld);
   try
     LAudio := TWarMapAudio.Create(LContext, TWarSoundFactory.CreatePicker(LRandomRef), LRandomRef, LSpyRef) as IWarMapAudioAt;
-    LBefore := LContext.Pool.EntityCount;
+    // con un''uscita l''entita'' del suono prende il suo id e rende subito il posto (issue 253)
+    LBefore := LContext.Pool.LastId;
     LAudio.PlaySoundAt(485, 100, 200, True);
-    Assert.AreEqual(LBefore + 1, LContext.Pool.EntityCount, 'l''entita'' del suono');
+    Assert.AreEqual(LBefore + 1, LContext.Pool.LastId, 'l''entita'' del suono');
     Assert.AreEqual<Integer>(1, Length(LSpy.PlacedIds));
     Assert.AreEqual(485, LSpy.PlacedIds[0]);
     Assert.AreEqual<Single>(100, LSpy.PlacedX[0]);
@@ -672,7 +727,7 @@ begin
     Assert.AreEqual<Integer>(0, Length(LSpy.Ids), 'non suona senza posto');
     // con la nebbia accesa un posto non visibile non fa ne'' entita'' ne'' suono (wa_createAudioWithPosition ritorna NULL)
     LAudio.PlaySoundAt(486, 5, 5, False);
-    Assert.AreEqual(LBefore + 1, LContext.Pool.EntityCount);
+    Assert.AreEqual(LBefore + 1, LContext.Pool.LastId);
     Assert.AreEqual<Integer>(1, Length(LSpy.PlacedIds));
   finally
     LAudio := nil;
@@ -698,15 +753,15 @@ begin
   LContext := NewContext(LRandomRef, LWorld);
   try
     LAudio := TWarMapAudio.Create(LContext, TWarSoundFactory.CreatePicker(LRandomRef), LRandomRef, LSpyRef) as IWarMapAudioAt;
-    LBefore := LContext.Pool.EntityCount;
+    LBefore := LContext.Pool.LastId;
     // randomi e'' un argomento della chiamata: il numero esce prima che si guardi il posto
     LAudio.PlayRandomSoundAt(520, 524, 5, 5, False);
     Assert.AreEqual(1, LRandom.Calls);
-    Assert.AreEqual(LBefore, LContext.Pool.EntityCount);
+    Assert.AreEqual(LBefore, LContext.Pool.LastId);
     Assert.AreEqual<Integer>(0, Length(LSpy.PlacedIds));
     LAudio.PlayRandomSoundAt(520, 524, 5, 5, True);
     Assert.AreEqual(2, LRandom.Calls);
-    Assert.AreEqual(LBefore + 1, LContext.Pool.EntityCount);
+    Assert.AreEqual(LBefore + 1, LContext.Pool.LastId);
     Assert.AreEqual(520, LSpy.PlacedIds[0], 'il primo della serie: il generatore finto da'' 0');
   finally
     LAudio := nil;
@@ -765,22 +820,22 @@ begin
     LObject.AttachAudio(LAudio);
     LPosition.X := 100;
     LPosition.Y := 100;
-    LBefore := LContext.Pool.EntityCount;
+    LBefore := LContext.Pool.LastId;
     // la nebbia e'' accesa e nessuno ha visto quella tegola: un pugno laggiu'' non si sente e non e'' un''entita''
     (LObject as IWarCombatEvents).AttackSound(LPosition, WAR_ACTION_STEP_SOUND_FIST);
-    Assert.AreEqual(LBefore, LContext.Pool.EntityCount);
+    Assert.AreEqual(LBefore, LContext.Pool.LastId);
     Assert.AreEqual<Integer>(0, Length(LSpy.PlacedIds));
     // senza nebbia si sente, col suo posto
     LFog.Enabled := False;
     (LObject as IWarCombatEvents).AttackSound(LPosition, WAR_ACTION_STEP_SOUND_FIST);
-    Assert.AreEqual(LBefore + 1, LContext.Pool.EntityCount);
+    Assert.AreEqual(LBefore + 1, LContext.Pool.LastId);
     Assert.AreEqual<Integer>(1, Length(LSpy.PlacedIds));
     Assert.AreEqual<Single>(100, LSpy.PlacedX[0]);
     // con la nebbia accesa e la tegola vista si sente
     LFog.Enabled := True;
     LFog.SetState(5, 5, 3, 3, wtsVisible);
     (LObject as IWarCombatEvents).AttackSound(LPosition, WAR_ACTION_STEP_SOUND_FIST);
-    Assert.AreEqual(LBefore + 2, LContext.Pool.EntityCount);
+    Assert.AreEqual(LBefore + 2, LContext.Pool.LastId);
   finally
     LObject.Detach;
     LAudio := nil;

@@ -91,9 +91,11 @@ const
   ///   the entities that come after are not the ones of version 1. 3: the campaign maps 121 to 140 can be won and lost,
   ///   captives change owner on 129 and 132, the player of 127 and 130 has the race of its units and the demo no longer
   ///   ends after the second mission (issue 253). 4: a worker sent to build or repair whose move is blocked when it is in
-  ///   range by tiles starts the work (the original followed again for ever: issue 253)
+  ///   range by tiles starts the work (the original followed again for ever: issue 253). 5: a sound played on a device
+  ///   gives back the slot of its entity (the pool no longer fills after about a thousand sounds, and the slots of the
+  ///   entities that come after change), and a training or an upgrade refused for gold or lumber says so (issue 253)
   /// </summary>
-  WAR_SAVE_MODEL_VERSION = 4;
+  WAR_SAVE_MODEL_VERSION = 5;
   /// <summary>The bit of TWarSaveHeader.Flags that says the game played the introduction after the logo</summary>
   WAR_SAVE_FLAG_INTRODUCTION = 1;
   /// <summary>The most events one frame can hold</summary>

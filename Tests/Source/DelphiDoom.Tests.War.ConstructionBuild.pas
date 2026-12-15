@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.ConstructionBuild;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -317,9 +319,12 @@ begin
   for LCount := 1 to WAR_MODEL_MAX_ENTITIES do
     if FRig.World.Entities.CreateDude(WAR_UNIT_FOOTMAN, 30, 30, 1, False) = 0 then
       Break;
+  FRig.Commands.ExplainRefusals := True;
   Assert.IsFalse(FRig.Commands.PlaceBuilding(LWorker, WAR_UNIT_FARM_HUMANS, 10, 10));
   Assert.AreEqual<Integer>(5000, FRig.Context.Players[0]^.Gold);
   Assert.AreEqual<Integer>(5000, FRig.Context.Players[0]^.Wood);
+  // the refusal is not silent (issue 253: the player saw a worker that did not obey)
+  Assert.AreEqual<Integer>(Ord(wsmNoRoomForUnits), Ord(FRig.Observer.LastMessage));
 end;
 
 procedure TTestWarConstructionBuild.DovrebbeRestituireIlCostoSeNonSiPuoCreareLoStatoDelContadino;
@@ -332,9 +337,14 @@ begin
   for LCount := 1 to 600 do
     if not Assigned(FRig.Machine.AllocState(LWorker, WAR_STATE_REPAIR)) then
       Break;
+  // as the original, the refusal says nothing; the game asks for the message
+  Assert.IsFalse(FRig.Commands.PlaceBuilding(LWorker, WAR_UNIT_FARM_HUMANS, 10, 10));
+  Assert.AreEqual<Cardinal>(0, FRig.Observer.FlashCount);
+  FRig.Commands.ExplainRefusals := True;
   Assert.IsFalse(FRig.Commands.PlaceBuilding(LWorker, WAR_UNIT_FARM_HUMANS, 10, 10));
   Assert.AreEqual<Integer>(5000, FRig.Context.Players[0]^.Gold);
   Assert.AreEqual<Integer>(0, FRig.FirstOfType(WAR_UNIT_FARM_HUMANS));
+  Assert.AreEqual<Integer>(Ord(wsmNoRoomForUnits), Ord(FRig.Observer.LastMessage));
 end;
 
 procedure TTestWarConstructionBuild.DovrebbeSollevareEccezioneSeUnTipoNonHaLaMisura;

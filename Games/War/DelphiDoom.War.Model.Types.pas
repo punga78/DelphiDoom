@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Types;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -444,8 +446,12 @@ type
     GameSpeed: Integer;
   end;
 
-  /// <summary>The messages that the original flashes on the status bar</summary>
-  TWarStatusMessage = (wsmNotEnoughGold, wsmNotEnoughLumber, wsmNotEnoughMana, wsmNotEnoughFood, wsmCantBuildThere);
+  /// <summary>
+  ///   The messages that the original flashes on the status bar. wsmNoRoomForUnits is the port's: the pool of the
+  ///   entities is full and no building can be made (the original logs an error and goes on with a null pointer)
+  /// </summary>
+  TWarStatusMessage = (wsmNotEnoughGold, wsmNotEnoughLumber, wsmNotEnoughMana, wsmNotEnoughFood, wsmCantBuildThere,
+    wsmNoRoomForUnits);
 
 resourcestring
   SWarModelEntityPoolFull = 'The entity pool is full (%d entities)';

@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.ConstructionTraining;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -214,6 +216,12 @@ begin
   FRig.Context.Players[0]^.Gold := 399;
   Assert.IsFalse(FRig.Commands.OrderTrain(LBarracks, WAR_UNIT_FOOTMAN));
   Assert.AreEqual<Integer>(399, FRig.Context.Players[0]^.Gold);
+  // the original says nothing; the game of the port tells why (issue 253)
+  Assert.AreEqual<Cardinal>(0, FRig.Observer.FlashCount);
+  FRig.Commands.ExplainRefusals := True;
+  Assert.IsFalse(FRig.Commands.OrderTrain(LBarracks, WAR_UNIT_FOOTMAN));
+  Assert.AreEqual<Cardinal>(1, FRig.Observer.FlashCount);
+  Assert.AreEqual<Integer>(Ord(wsmNotEnoughGold), Ord(FRig.Observer.LastMessage));
   FRig.Tick;
   Assert.AreEqual<Integer>(WAR_STATE_IDLE, FRig.ActiveType(LBarracks));
 end;
@@ -396,8 +404,11 @@ var
 begin
   LSmithy := FRig.AddBuilding(WAR_UNIT_BLACKSMITH_HUMANS, 10, 10);
   FRig.Context.Players[0]^.Gold := 749;
+  FRig.Commands.ExplainRefusals := True;
   Assert.IsFalse(FRig.Commands.OrderUpgrade(LSmithy, WAR_UPGRADE_SWORDS));
   Assert.AreEqual<Integer>(749, FRig.Context.Players[0]^.Gold);
+  Assert.AreEqual<Cardinal>(1, FRig.Observer.FlashCount, 'the player is told why (issue 253)');
+  Assert.AreEqual<Integer>(Ord(wsmNotEnoughGold), Ord(FRig.Observer.LastMessage));
   // the building that does not accept orders: the same
   FRig.Context.Players[0]^.Gold := 5000;
   FRig.World.Combat.TakeDamage(LSmithy, 5000, 0);
