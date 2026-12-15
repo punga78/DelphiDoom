@@ -22,8 +22,8 @@ di questo ramo: le tabelle non sono cambiate nel frattempo).
 | Strife | 45.528 | 2.417 | 3.581 | 51.526 | 3.499.557 |
 | **Totale** | 166.586 | 8.404 | 9.961 | **184.951** | 11.606.104 |
 
-(L'inventario dice 184.892: la differenza, 59 righe, viene dalle modifiche di nomi dopo il conteggio
-della #266; l'ordine di grandezza non cambia.)
+(L'inventario dice 184.892: 59 righe in meno, 10-12 per gioco; la causa non è stata cercata, l'ordine
+di grandezza non cambia.)
 
 ### 1.2 Cosa c'è dentro `info.pas` (sezione `implementation`, costanti tipizzate)
 
@@ -109,7 +109,8 @@ scritto campo per campo.
 | Hexen | 459.440 | 13.604 | 52.268 | 77.864 | 11.100.160 |
 | Strife | 327.480 | 9.780 | 25.156 | 117.140 | 10.883.584 |
 
-I dati delle tabelle (`.data` di `info` e `sounddata`) sono il 2,5-4,8% dell'eseguibile (5,4% con codice e RTTI in Hexen) (`GLDoom32`: stessi numeri di `Doom32`). Spostarle in un
+I dati delle tabelle (`.data` di `info` e `sounddata`) sono il 2,5-4,8% dell'eseguibile (in Hexen 5,6% sommando `.data` e `.text` di `info` e di
+`sounddata`, 18.412 byte di `.text`, e la RTTI di `info_h`) (`GLDoom32`: stessi numeri di `Doom32`). Spostarle in un
 file non rende l'eseguibile sensibilmente più piccolo.
 
 ### 1.7 Come le tabelle arrivano al percorso caldo
@@ -144,8 +145,9 @@ Tutti scrivono nella copia in heap o nei globali, **dopo** `Info_Init`:
   e cose in coda con `realloc`, scrivono `params`, `owners`, `flags_ex`.
 - **SNDINFO** (`DelphiDoom.Engine.ActorDef.SoundInfoListener`), `sounds.pas`, `s_sound.pas`: `S_sfx[]`.
 - **PascalScript** (scrittura delle proprietà delle cose) e i comandi di console di `info_export`.
-- `Info_SaveActions`/`Info_RestoreActions` (il motore che riparte senza thinker: `-nothinkers` dei
-  compilatori `ddc`).
+- `Info_SaveActions`/`Info_RestoreActions`: `Info_Init(false)` toglie le azioni quando i thinker sono
+  spenti (opzione `-nothinkers`, Doom `d_main.pas:2692`, e il comando di console di `d_main.pas:1872`),
+  `Info_Init(true)` le rimette (`d_main.pas:2687`, `g_game.pas:2959` e `3221`).
 
 Nessuna di queste cambia se la copia iniziale viene da un'altra sorgente, purché arrivi **prima** e
 con gli stessi valori.
@@ -216,9 +218,9 @@ possono fare dopo, sopra lo stesso formato, se una misura dell'avvio lo giustifi
 | Fetta | Contenuto | Parità richiesta | Rischi |
 |---|---|---|---|
 | **1 (fatta, sezione 5)** | Formato neutro `DDTABLES` per sprite, stati e cose sopra il modello di `TableExport`: scrittore, lettore, confronto campo per campo; test su tabelle finte. Il motore non lo usa | test di andata e ritorno (tutte le righe, tutti i campi) | nessuno: codice non collegato |
-| **2** | Comando nel motore (come l'harness `-exportdump` della #86) che scrive le tabelle **incorporate** (`pDO_mobjinfo`, `states` prima di DEHACKED) di ogni gioco con `TExportDataWriter`; i quattro file `Tests\Data\InfoTables\<Gioco>.ddtables` diventano la sorgente; test di uguaglianza che li rilegge e li confronta con un dump dal motore. Prima: `tfMbf21Bits` nel modello | uguaglianza campo per campo con le tabelle compilate di oggi, nei quattro giochi software e GL | tocca `IdTech1\Base` (oggi occupato dalla #252); serve eseguire i giochi |
+| **2** | Comando nel motore (come l'harness `-exportdump` della #86) che scrive le tabelle **incorporate** (`pDO_mobjinfo`, `states` prima di DEHACKED) di ogni gioco con `TExportDataWriter`; i quattro file `IdTech1\<Gioco>\<Gioco>.ddtables` (nella cartella del gioco: sono la sorgente da cui la fetta 4 genera il codice) e una copia delle impronte in `Tests\Data\InfoTables\` come golden; il comando rilegge il file e lo confronta con le tabelle in memoria con `TExportDataComparer`. Prima: `tfMbf21Bits` nel modello | uguaglianza campo per campo con le tabelle compilate di oggi, nei quattro giochi software e GL; **zero stati con `HasAction` e `ActionName` vuoto** (un gestore assente dal registro avrebbe nome vuoto e due azioni diverse sembrerebbero uguali) e, per ogni stato, il giro nome -> gestore (`IActionRegistry`) -> nome identico | tocca `IdTech1\Base` (oggi occupato dalla #252); serve eseguire i giochi |
 | **3** | Suoni e musiche: modello `TExportSound`/`TExportMusic` (nomi, priorità, link per indice, alias, tagname, canali), sezioni `SOUNDS` e `MUSIC` nel formato | come la 2, per `S_sfx`/`S_music` | `link` da indirizzo a indice |
-| **4** | Generatore (`Tools\GeneraTabelle` o programma Pascal sopra il lettore) che scrive da `<Gioco>.ddtables` i record Pascal (una riga per record) e gli enum, in un'unit **nuova** per gioco (`DelphiDoom.<Gioco>.InfoData`), non ancora usata; test: il generato compila e le sue costanti sono uguali a quelle di oggi (progetto di test che le compila entrambe) | uguaglianza delle costanti generate con quelle di `info.pas` | gli enum generati devono avere gli stessi nomi e lo stesso ordine (anche `DO_NUM*`); dimensione di `.data` uguale |
+| **4** | Generatore (`Tools\GeneraTabelle` o programma Pascal sopra il lettore) che scrive da `<Gioco>.ddtables` i record Pascal (una riga per record) e gli enum, in un'unit **nuova** per gioco (`DelphiDoom.<Gioco>.InfoData`), non ancora usata dalle tabelle; parità con il comando della fetta 2, che scrive anche le costanti generate (compilate nel gioco accanto a quelle di oggi) e le confronta con `TExportDataComparer` (un test DUnitX non può compilarle: `info_h` trascina il motore, sezione 4) | uguaglianza delle costanti generate con quelle di `info.pas`, nei quattro giochi | gli enum generati devono avere gli stessi nomi e lo stesso ordine (anche `DO_NUM*`); dimensione di `.data` uguale |
 | **5** | `info.pas` usa le costanti generate (cancella i record scritti a mano) | golden 88/88 (`-statehash`, fotogrammi 8 e 32 bit), salvataggi di prova caricati, `Prova-Costo.ps1`: dimensione e byte delle routine calde invariati | il `memcpy` resta uguale; rischio solo di valori diversi, coperto dalla 4 |
 | **6** | Le azioni per nome dal file di dati, risolte con `IActionRegistry` all'avvio al posto delle righe di `Info_Init` | golden 88/88; `Info_SaveActions`/`RestoreActions` invariati (i `ddc`); stessi puntatori in ogni stato (test nel comando della fetta 2) | un nome che il registro non conosce: `I_Error` all'avvio, mai un'azione nil silenziosa |
 | **7** | `info_h` e `sounddata` generati (enum e `S_sfx`/`S_music` come array statici) | golden 88/88, misura a coppie entro il 5% (`Tools\Misura-Coppie.ps1`), Win32 e Win64 | RTTI degli enum (`GetEnumName`) deve restare uguale; `{$J+}` |
@@ -277,7 +279,7 @@ END
 ```
 
 Test in `Tests\DelphiDoom.Tests.TableExport` (unit `DelphiDoom.Tests.TableExport.DataFormat`,
-`.DataTables`, `.DataWriter`, `.DataReader`, `.DataComparer`, 46 test): andata e ritorno su tabelle
+`.DataTables`, `.DataWriter`, `.DataReader`, `.DataComparer`, 46 test nuovi, 143 nel progetto): andata e ritorno su tabelle
 finte e su 100 tabelle a caso (seme fisso, numeri su tutto l'intervallo di `Integer`, testi con tab, a
 capo, barra rovescia e caratteri non ASCII), colonne in un altro ordine o mancanti, errori di lettura
 con il numero di riga, ogni tipo di differenza del confronto. Compilati a Win32 e Win64, **non
