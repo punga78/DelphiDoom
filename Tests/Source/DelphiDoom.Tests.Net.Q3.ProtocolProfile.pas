@@ -16,7 +16,8 @@ uses
 type
   /// <summary>
   ///   <c>TQ3ProtocolProfile</c>: the protocols a program speaks (68, 70, 71), the demos it plays (66, 67, 68, 70,
-  ///   71), the order of CL_WalkDemoExt of ioquake3 (com_protocol first) and the ".dm_NN" of CL_PlayDemo_f
+  ///   71), the order of CL_WalkDemoExt (of 1.32 for 68, com_protocol first for 70 and 71) and the ".dm_NN" of
+  ///   CL_PlayDemo_f
   /// </summary>
   [TestFixture]
   [Category('net')]
@@ -41,10 +42,10 @@ type
     [TestCase('71', '71,True')]
     [TestCase('72', '72,False')]
     procedure DovrebbeRiprodurreLeDemoDeiProtocolliNoti(AProtocol: Integer; AExpected: Boolean);
-    [TestCase('68', '68,68 66 67 70 71')]
+    [TestCase('68', '68,66 67 68 70 71')]
     [TestCase('70', '70,70 66 67 68 71')]
     [TestCase('71', '71,71 66 67 68 70')]
-    procedure IlGiroDelleEstensioniDovrebbeCominciareDalProtocolloDelProfilo(AVersion: Integer;
+    procedure IlGiroDelleEstensioniDovrebbeSeguireIlProfilo(AVersion: Integer;
       const AExpected: string);
     [TestCase('minuscolo', 'flyby.dm_70,True,70')]
     [TestCase('maiuscolo', 'FLYBY.DM_71,True,71')]
@@ -93,7 +94,7 @@ begin
   Assert.AreEqual(AExpected, TQ3ProtocolProfile.CanPlayDemo(AProtocol));
 end;
 
-procedure TTestQ3ProtocolProfile.IlGiroDelleEstensioniDovrebbeCominciareDalProtocolloDelProfilo(AVersion: Integer;
+procedure TTestQ3ProtocolProfile.IlGiroDelleEstensioniDovrebbeSeguireIlProfilo(AVersion: Integer;
   const AExpected: string);
 var
   LProfile: TQ3ProtocolProfile;

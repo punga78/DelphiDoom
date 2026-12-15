@@ -270,7 +270,7 @@ begin
   Result := FSettings.CVars.VariableIntegerValue('cl_timeNudge');
 end;
 
-// CL_WalkDemoExt of ioquake3: the protocol of the profile first
+// CL_WalkDemoExt: the order of the profile (of 1.32 for 68, com_protocol first for 70 and 71)
 function TQ3DemoSession.TryOpenByProtocol(const AName: string; out AData: TBytes): Boolean;
 var
   LProtocol: Integer;

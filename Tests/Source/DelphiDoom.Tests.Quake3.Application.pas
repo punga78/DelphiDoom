@@ -64,6 +64,8 @@ type
     procedure UnaDemoSenzaEstensioneDovrebbeCercarePrimaIlProtocolloDelProfilo;
     [Test]
     procedure UnaDemoDiOpenArenaDovrebbeAprirsiAncheColProtocollo68;
+    [Test]
+    procedure ColProtocollo68IlGiroDelleDemoDovrebbeEssereQuelloDi132;
   end;
 
 implementation
@@ -348,6 +350,26 @@ begin
   Assert.IsTrue((LNotFound >= 0) and (LFound > LNotFound), Text);
 end;
 
+procedure TTestQ3Application.ColProtocollo68IlGiroDelleDemoDovrebbeEssereQuelloDi132;
+var
+  LMissing66, LMissing67, LFound: Integer;
+begin
+  WriteEmptyDemo(TPath.Combine(FFolder, 'baseoa\demos\prova.dm_68'));
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'),
+    '+demo', 'prova', '-frames', '3']));
+  // CL_WalkDemoExt di 1.32: 66, 67, 68
+  LMissing66 := Text.IndexOf('Not found: demos/prova.dm_66');
+  LMissing67 := Text.IndexOf('Not found: demos/prova.dm_67');
+  LFound := Text.IndexOf('Demo file: demos/prova.dm_68');
+  Assert.IsTrue((LMissing66 >= 0) and (LMissing67 > LMissing66) and (LFound > LMissing67), Text);
+  // con un .dm_66 accanto vince il 66, come in 1.32
+  WriteEmptyDemo(TPath.Combine(FFolder, 'baseoa\demos\prova.dm_66'));
+  FOutput.Clear;
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'),
+    '+demo', 'prova', '-frames', '3']));
+  Assert.IsTrue(Text.Contains('Demo file: demos/prova.dm_66'), Text);
+end;
+
 procedure TTestQ3Application.UnaDemoDiOpenArenaDovrebbeAprirsiAncheColProtocollo68;
 begin
   WriteEmptyDemo(TPath.Combine(FFolder, 'baseoa\demos\flyby.dm_71'));
@@ -355,7 +377,7 @@ begin
     '+demo', 'flyby.dm_71', '-frames', '3']));
   Assert.IsFalse(Text.Contains('not supported for demos'), Text);
   Assert.IsFalse(Text.Contains('couldn''t open'), Text);
-  // e il giro senza estensione arriva al 71 dopo 68, 66, 67 e 70
+  // e il giro senza estensione arriva al 71 dopo 66, 67, 68 e 70
   Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', TPath.Combine(FFolder, 'home'),
     '+demo', 'flyby', '-frames', '3']));
   Assert.IsTrue(Text.Contains('Not found: demos/flyby.dm_70'), Text);

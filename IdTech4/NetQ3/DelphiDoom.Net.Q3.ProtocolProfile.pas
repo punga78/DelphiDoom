@@ -5,8 +5,8 @@
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software): demo_protocols  }
 {  and PROTOCOL_VERSION of qcommon.h, CL_WalkDemoExt and CL_PlayDemo_f of      }
-{  cl_main.c, as ioquake3 changed them (com_protocol first). Copyright (C)     }
-{  1999-2005 id Software, Inc.                                                 }
+{  cl_main.c, as ioquake3 changed them (com_protocol first, but for 68).       }
+{  Copyright (C) 1999-2005 id Software, Inc.                                   }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -63,8 +63,9 @@ type
     /// <summary>"demos/AName.dm_AProtocol"</summary>
     class function DemoFileName(const AName: string; AProtocol: Integer): string; static;
     /// <summary>
-    ///   CL_WalkDemoExt of ioquake3: the protocols to try, in order, for a demo named without its extension. The
-    ///   protocol of the profile first, then the other ones of DemoProtocols
+    ///   CL_WalkDemoExt: the protocols to try, in order, for a demo named without its extension. For 68 the order
+    ///   of 1.32 (66, 67, 68) and then 70 and 71, so that nothing changes for a demo of Quake III; for 70 and 71
+    ///   the one of ioquake3: the protocol of the profile first, then the other ones of DemoProtocols
     /// </summary>
     function DemoWalkOrder: TArray<Integer>;
     /// <summary>The name of a new demo: "demos/AName.dm_" and the protocol of the profile</summary>
@@ -142,6 +143,8 @@ function TQ3ProtocolProfile.DemoWalkOrder: TArray<Integer>;
 var
   LProtocol: Integer;
 begin
+  if FVersion = QUAKE3_VERSION then
+    Exit(DemoProtocols);
   Result := [FVersion];
   for LProtocol in PLAYABLE_DEMO_PROTOCOLS do
     if LProtocol <> FVersion then

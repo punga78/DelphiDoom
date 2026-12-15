@@ -211,6 +211,8 @@ int main(int argc, char **argv) {
 			const char *info = cl.gameState.stringData + cl.gameState.stringOffsets[0];
 			const char *p = strstr(info, "\\protocol\\");
 			fprintf(stderr, "serverinfo protocol=%d\n", p ? atoi(p + 10) : -1);
+			p = strstr(info, "\\mapname\\");
+			if (p) fprintf(stderr, "serverinfo mapname=%.*s\n", (int)strcspn(p + 9, "\\"), p + 9);
 			protocolShown = 1;
 		}
 		index++;
