@@ -566,3 +566,17 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Non portati**: `FlyMove`, `SlideMove`, `BlockedFailSafe`, `moveToEnemy`, `slideTo`, `idMoveableItem`/`idMoveablePDAItem` (sono le 12 delle 23 avvisi di `mars_city1`: la classe non c'e').
 - **Parita': nessuna** (attesi ricavati a mano). Test `D3Game.AIWander` (5, progetto `Tests.D3Host`: passo libero, passo contro un muro, vagabondaggio verso la meta, cambio di direzione, `wander`); `KickObstacles` e' compilato e provato solo dalla corsa (nessun caso).
 - **Misurato in `mars_city1`** (Win32 e Win64, 600 fotogrammi): caricamento circa 10 s, avvisi 23 -> 23 (restano le 12 delle PDA, i 9 delle figure articolate e 3 senza AAS), nessun `runaway loop` ne' script fermato; nessun evento senza gestore in 600 fotogrammi, quindi nulla da aggiungere per quel criterio.
+
+**Ondata 50**: `idMoveableItem` e `idMoveablePDAItem`.
+
+| C++ | Pascal |
+|---|---|
+| `idMoveableItem` (`Spawn`, `Think`, `Pickup`, `Event_DropToFloor`, `Event_Gib`) | `TD3MoveableItem` (`Item.Moveable`), sottoclasse di `TD3Item`: corpo rigido (`CONTENTS_RENDERMODEL`, maschera `SOLID or MOVEABLECLIP`, densita'/attrito/rimbalzo come nel C++) e trigger proprio (`triggersize` 16, `CONTENTS_TRIGGER`, entita' = l'oggetto) che segue il corpo in `Think` |
+| `idMoveablePDAItem::GiveToPlayer` | `TD3MoveablePdaItem` (`Item.MoveablePda`) |
+
+- Dichiarate dal composition root **dopo** `idMoveable` (la numerazione dei tipi di `idItem` e dei precedenti non cambia) e dal rig delle mappe.
+- `<dropToFloor>` e' un gestore vuoto della sottoclasse (la fisica fa cadere l'oggetto: cade davvero, con rimbalzi, non con `DropToFloor`).
+- **Scostamenti**: modello di collisione non caricabile = avviso e fisica statica (il C++ ferma il gioco); `smoke_trail` avvisa e non fa fumo; niente `Present`; `gib` toglie l'oggetto senza sbuffo.
+- **Non portati**: `DropItem`/`DropItems` (nessuno lascia oggetti alla morte), `Save`/`Restore`, snapshot, particelle.
+- **Misurato in `mars_city1`** (Win32 e Win64, 600 fotogrammi): avvisi 23 -> 9, entita' 2055, nessun `runaway loop` ne' script fermato, circa 10 s. Restano i 9 delle figure articolate (`idAFEntity_Generic`: serve `idPhysics_AF`, `idAF`, `LoadAF` con `idDeclAF`: non portati) e 3 senza AAS.
+- Test `D3Game.MoveableItem` (6, progetto `Tests.D3Host`; il test di `Bind` sull'allegato PDA ora si aspetta l'allegato); **nessuna parita' col C++**. D3Host 413 verdi a Win32 e Win64.
