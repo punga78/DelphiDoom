@@ -16,17 +16,25 @@ uses
   DelphiDoom.D3Game.SkillCVar.Intf, DelphiDoom.D3Game.MapSteps.Skill;
 
 type
+  // stile-ok: S05 i due finti sono scritti per questa sola fixture
   /// <summary>Map steps that write each call down</summary>
   TD3RecordingMapSteps = class(TInterfacedObject, ID3MapSteps)
   public
     Calls: TStringList;
+    /// <summary>An empty list of calls</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Writes the call down</summary>
     procedure SetSkill(const ASkill: Integer);
+    /// <summary>Writes the call down</summary>
     procedure CacheDictionaryMedia(const ADict: TIdDict);
+    /// <summary>Writes the call down</summary>
     procedure SpreadLocations;
+    /// <summary>Writes the call down</summary>
     procedure RandomizeInitialSpawns;
+    /// <summary>Writes the call down</summary>
     procedure SetSkipSpecular(const AValue: Boolean);
+    /// <summary>Writes the call down</summary>
     procedure ServiceEvents;
   end;
 
@@ -34,7 +42,9 @@ type
   TD3FakeSkillCVar = class(TInterfacedObject, ID3SkillCVar)
   public
     Value: Integer;
+    /// <summary>Nothing given yet (-1)</summary>
     constructor Create;
+    /// <summary>Remembers the value</summary>
     procedure SetSkillValue(const ASkill: Integer);
   end;
 

@@ -486,7 +486,7 @@ begin
   LAI.KickObstacles(LBox, 50);
   Frames(5);
   // away from the AI, which stands at y = 300
-  Assert.IsTrue(LBox.GetPhysics.GetOrigin.Y > LBefore + 1, LBox.GetPhysics.GetOrigin.ToString + ' ' + LBox.ClassName);
+  Assert.IsTrue(LBox.GetPhysics.GetOrigin.Y > LBefore + 1, string(LBox.GetPhysics.GetOrigin.ToString));
 end;
 
 end.
