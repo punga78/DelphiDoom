@@ -50,6 +50,12 @@ type
     MoveType: TD3MoveType;
     /// <summary>What the avoidance found in the way in this frame</summary>
     Obstacle: TD3EntityPtr;
+    /// <summary>idMoveState::wanderYaw: the direction in degrees the AI wanders in</summary>
+    WanderYaw: Single;
+    /// <summary>idMoveState::nextWanderTime: when to pick a new direction</summary>
+    NextWanderTime: Integer;
+    /// <summary>idMoveState::moveDir: the unit direction of the wandering</summary>
+    MoveDir: TIdVec3;
   end;
 
 implementation
