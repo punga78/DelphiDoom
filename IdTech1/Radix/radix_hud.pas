@@ -190,7 +190,7 @@ begin
   LPlaypal := TWadRoutines.W_CacheLumpName('PLAYPAL', PU_STATIC);
   for LIndex := 0 to 255 do
     LCpal[LIndex] := (LongWord(LPlaypal[LIndex * 3]) shl 16) or (LongWord(LPlaypal[LIndex * 3 + 1]) shl 8) or LPlaypal[LIndex * 3 + 2];
-  Z_ChangeTag(LPlaypal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPlaypal, PU_CACHE);
   TRadixHudData.hud_black := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $0, 1, 255);
   TRadixHudData.hud_blue := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $80, 1, 255);
   TRadixHudData.hud_yellow := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $FFFF00, 1, 255);
@@ -202,10 +202,10 @@ begin
   TRadixHudData.statusbarimage := RX_HudPatch('StatusBarImage');
   for LIndex := 0 to 6 do
   begin
-    TRadixHudData.weaponimages[LIndex] := RX_HudPatch('Weapon' + itoa(LIndex + 1) + 'Image');
-    TRadixHudData.WeaponNumOn[LIndex] := RX_HudPatch('WeaponNumOn' + itoa(LIndex + 1));
-    TRadixHudData.WeaponNumOff[LIndex] := RX_HudPatch('WeaponNumOff' + itoa(LIndex + 1));
-    TRadixHudData.WeaponNumUse[LIndex] := RX_HudPatch('WeaponNumUse' + itoa(LIndex + 1));
+    TRadixHudData.weaponimages[LIndex] := RX_HudPatch('Weapon' + TDelphiRoutines.itoa(LIndex + 1) + 'Image');
+    TRadixHudData.WeaponNumOn[LIndex] := RX_HudPatch('WeaponNumOn' + TDelphiRoutines.itoa(LIndex + 1));
+    TRadixHudData.WeaponNumOff[LIndex] := RX_HudPatch('WeaponNumOff' + TDelphiRoutines.itoa(LIndex + 1));
+    TRadixHudData.WeaponNumUse[LIndex] := RX_HudPatch('WeaponNumUse' + TDelphiRoutines.itoa(LIndex + 1));
   end;
   TRadixHudData.weaponimages[7] := RX_HudPatch('EnhancedEPCWeaponPicture');
   TRadixHudData.weaponimages[8] := RX_HudPatch('SuperEPCWeaponPicture');
@@ -225,15 +225,15 @@ begin
   TRadixHudData.statammo[2] := RX_HudPatch('StatAmmo2');
   TRadixHudData.statammo[3] := RX_HudPatch('StatAmmo3');
   for LIndex := 0 to 4 do
-    TRadixHudData.PowerUpIcons[LIndex] := RX_HudPatch('PowerUpIcon[' + itoa(LIndex + 1) + ']');
+    TRadixHudData.PowerUpIcons[LIndex] := RX_HudPatch('PowerUpIcon[' + TDelphiRoutines.itoa(LIndex + 1) + ']');
   TRadixHudData.PlasmaIcon := RX_HudPatch('PlasmaIcon');
   TRadixHudData.crosshairs[0] := RX_HudPatch('CrossHair');
   for LIndex := 1 to 6 do
-    TRadixHudData.crosshairs[LIndex] := RX_HudPatch('CrossLock' + itoa(LIndex));
+    TRadixHudData.crosshairs[LIndex] := RX_HudPatch('CrossLock' + TDelphiRoutines.itoa(LIndex));
   TRadixHudData.ckeybar := RX_HudPatch('CKEYBAR');
   TRadixHudData.skeybar := RX_HudPatch('SKEYBAR');
   for LIndex := 0 to Ord(NUMCARDS) - 1 do
-    TRadixHudData.stkeys[LIndex] := RX_HudPatch('STKEYS' + itoa(LIndex));
+    TRadixHudData.stkeys[LIndex] := RX_HudPatch('STKEYS' + TDelphiRoutines.itoa(LIndex));
 end;
 
 //==============================================================================
@@ -306,8 +306,8 @@ begin
     TRadixMenuFontRoutines.M_WriteSmallText(AX, AY, 'SUCKS', SCN_HUD) // JVAL 20200316 - SUCKS easter egg
   else
   begin
-    TRadixMenuFontRoutines.M_WriteSmallText(AX, AY, IntToStrZfill(2, LClock.Minutes) + ':', SCN_HUD);
-    TRadixMenuFontRoutines.M_WriteSmallText(AX + 14, AY, IntToStrZfill(2, LClock.Seconds), SCN_HUD);
+    TRadixMenuFontRoutines.M_WriteSmallText(AX, AY, TDelphiRoutines.IntToStrZfill(2, LClock.Minutes) + ':', SCN_HUD);
+    TRadixMenuFontRoutines.M_WriteSmallText(AX + 14, AY, TDelphiRoutines.IntToStrZfill(2, LClock.Seconds), SCN_HUD);
   end;
 end;
 
@@ -508,7 +508,7 @@ end;
 class procedure TRadixHudRoutines.RX_HudDrawPlasmaBall;
 begin
   TVideoRoutines.V_DrawPatch(282, 0, SCN_HUD, TRadixHudData.PlasmaIcon, false);
-  TRadixMenuFontRoutines.M_WriteSmallText(305, 4, IntToStrZfill(2, TRadixHudData.hud_radix.plasmabombs), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(305, 4, TDelphiRoutines.IntToStrZfill(2, TRadixHudData.hud_radix.plasmabombs), SCN_HUD);
 end;
 
 //==============================================================================
@@ -584,8 +584,8 @@ end;
 //==============================================================================
 class procedure TRadixHudRoutines.RX_HudDrawKills(const AX1, AX2, AY: integer);
 begin
-  TRadixMenuFontRoutines.M_WriteSmallText(AX1, AY, IntToStrZfill(3, TDelphiRoutines.GetIntegerInRange(TRadixHudData.hud_player.killcount, 0, 999)), SCN_HUD);
-  TRadixMenuFontRoutines.M_WriteSmallText(AX2, AY, IntToStrZfill(3, TDelphiRoutines.GetIntegerInRange(TTickRoutines.P_World.Totals.Kills, 0, 999)), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(AX1, AY, TDelphiRoutines.IntToStrZfill(3, TDelphiRoutines.GetIntegerInRange(TRadixHudData.hud_player.killcount, 0, 999)), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(AX2, AY, TDelphiRoutines.IntToStrZfill(3, TDelphiRoutines.GetIntegerInRange(TTickRoutines.P_World.Totals.Kills, 0, 999)), SCN_HUD);
 end;
 
 //==============================================================================
@@ -662,10 +662,10 @@ begin
   RX_DrawRadar(269, SB_Y + 19, 12);
 
   // Draw ammo
-  TRadixMenuFontRoutines.M_WriteSmallText(96, SB_Y + 8, itoa(TRadixHudData.hud_player.ammo[0]), SCN_HUD);
-  TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 8, itoa(TRadixHudData.hud_player.ammo[1]), SCN_HUD);
-  TRadixMenuFontRoutines.M_WriteSmallText(96, SB_Y + 19, itoa(TRadixHudData.hud_player.ammo[2]), SCN_HUD);
-  TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 19, itoa(TRadixHudData.hud_player.ammo[3]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(96, SB_Y + 8, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[0]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 8, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[1]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(96, SB_Y + 19, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[2]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 19, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[3]), SCN_HUD);
   case Ord(weaponinfo[RX_HudReadyWeapon].ammo) of
     0: TVideoRoutines.V_DrawPatch(75, SB_Y + 8, SCN_HUD, TRadixHudData.statammo[0], false);
     1: TVideoRoutines.V_DrawPatch(124, SB_Y + 8, SCN_HUD, TRadixHudData.statammo[1], false);
@@ -681,7 +681,7 @@ begin
 
   // Gravity wave shots left
   if RX_HudReadyWeapon = Ord(rwp_gravitywave) then
-    TRadixMenuFontRoutines.M_WriteSmallText(55, SB_Y + 16, IntToStrZfill(2, TRadixHudData.hud_radix.gravitywave), SCN_HUD);
+    TRadixMenuFontRoutines.M_WriteSmallText(55, SB_Y + 16, TDelphiRoutines.IntToStrZfill(2, TRadixHudData.hud_radix.gravitywave), SCN_HUD);
 
   // Draw restart message if the player is dead
   RX_HudDrawRestartMessage;
@@ -746,10 +746,10 @@ begin
   RX_DrawRadar(163, 171, 15);
 
   // Draw ammo
-  TRadixMenuFontRoutines.M_WriteSmallText(31, 174, itoa(TRadixHudData.hud_player.ammo[0]), SCN_HUD);
-  TRadixMenuFontRoutines.M_WriteSmallText(74, 174, itoa(TRadixHudData.hud_player.ammo[1]), SCN_HUD);
-  TRadixMenuFontRoutines.M_WriteSmallText(31, 185, itoa(TRadixHudData.hud_player.ammo[2]), SCN_HUD);
-  TRadixMenuFontRoutines.M_WriteSmallText(74, 185, itoa(TRadixHudData.hud_player.ammo[3]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(31, 174, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[0]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(74, 174, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[1]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(31, 185, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[2]), SCN_HUD);
+  TRadixMenuFontRoutines.M_WriteSmallText(74, 185, TDelphiRoutines.itoa(TRadixHudData.hud_player.ammo[3]), SCN_HUD);
   case Ord(weaponinfo[RX_HudReadyWeapon].ammo) of
     0: RX_HudDrawPatchStencil(10, 174, TRadixHudData.statammo[0]);
     1: RX_HudDrawPatchStencil(53, 174, TRadixHudData.statammo[1]);
@@ -765,7 +765,7 @@ begin
 
   // Gravity wave shots left
   if RX_HudReadyWeapon = Ord(rwp_gravitywave) then
-    TRadixMenuFontRoutines.M_WriteSmallText(73, 154, IntToStrZfill(2, TRadixHudData.hud_radix.gravitywave), SCN_HUD);
+    TRadixMenuFontRoutines.M_WriteSmallText(73, 154, TDelphiRoutines.IntToStrZfill(2, TRadixHudData.hud_radix.gravitywave), SCN_HUD);
 
   // Draw restart message if the player is dead
   RX_HudDrawRestartMessage;

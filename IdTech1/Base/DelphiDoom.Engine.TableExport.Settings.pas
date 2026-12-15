@@ -84,7 +84,7 @@ begin
   // code found an empty myargv there, asking the item 0 raised and closed DD_IDE at its start
   if FCommandLine.Count = 0 then
     Exit('');
-  Result := fname(FCommandLine[0]);
+  Result := TDelphiRoutines.fname(FCommandLine[0]);
   for LIndex := 1 to FCommandLine.Count - 1 do
     Result := Result + ' ' + FCommandLine[LIndex];
 end;

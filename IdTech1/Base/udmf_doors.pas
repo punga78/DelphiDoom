@@ -138,7 +138,7 @@ begin
 
     // new door thinker
     result := true;
-    door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+    door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@door.thinker);
     sec.specialdata := door;
 
@@ -173,7 +173,7 @@ begin
   //
   // new door thinker
   //
-  door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@door.thinker);
   sec.specialdata := door;
   door.thinker._function.acp1 := @TH_VerticalDoor;

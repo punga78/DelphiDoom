@@ -227,7 +227,7 @@ begin
 
   for LI := 0 to NUMTRANS8TABLES do
   begin
-    trans8tables[LI] := malloc(SizeOf(trans8table_t));
+    trans8tables[LI] := TDelphiRoutines.malloc(SizeOf(trans8table_t));
     LPtrans8 := PByte(trans8tables[LI]);
     LFactor := LI * (FRACUNIT div NUMTRANS8TABLES);
     for LJ := 0 to 255 do
@@ -265,7 +265,7 @@ begin
 
   for LI := 0 to NUMTRANS8TABLES do
   begin
-    additive8tables[LI] := malloc(SizeOf(trans8table_t));
+    additive8tables[LI] := TDelphiRoutines.malloc(SizeOf(trans8table_t));
     LPtrans8 := PByte(additive8tables[LI]);
     for LJ := 0 to 255 do
     begin
@@ -313,7 +313,7 @@ begin
 
   for LI := 0 to NUMTRANS8TABLES do
   begin
-    subtractive8tables[LI] := malloc(SizeOf(trans8table_t));
+    subtractive8tables[LI] := TDelphiRoutines.malloc(SizeOf(trans8table_t));
     LPtrans8 := PByte(subtractive8tables[LI]);
     for LJ := 0 to 255 do
     begin
@@ -399,7 +399,7 @@ begin
 // Expand WAD palette to longword values
   LLump := TWadRoutines.W_GetNumForName('PLAYPAL');
   TRendererTrans8Data.numapproxcolorstructitem := TWadRoutines.W_LumpLength(LLump) div 768;
-  TRendererTrans8Data.approxcolorstruct := mallocz(TRendererTrans8Data.numapproxcolorstructitem * SizeOf(approxcolorstructitem_t));
+  TRendererTrans8Data.approxcolorstruct := TDelphiRoutines.mallocz(TRendererTrans8Data.numapproxcolorstructitem * SizeOf(approxcolorstructitem_t));
 
   LPal := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
   LR1.pal := LPal;
@@ -414,7 +414,7 @@ begin
   LR5.id := 4;
 
   if usemultithread then
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @R_MakeTrans8_thr, LPal,
       @R_MakeAdd8_thr, LPal,
       @R_MakeSub8_thr, LPal,
@@ -439,7 +439,7 @@ begin
   approxcolorindexarray := @TRendererTrans8Data.approxcolorstruct[0].table[0];
   TRendererTrans8Data.currpalettehash := TRendererTrans8Data.approxcolorstruct[0].hash[0];
 
-  Z_ChangeTag(LPal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
   trans8tablescalced := true;
 end;
 
@@ -454,12 +454,12 @@ var
 begin
   for LI := 0 to NUMTRANS8TABLES do
   begin
-    memfree(pointer(trans8tables[LI]), SizeOf(trans8table_t));
-    memfree(pointer(additive8tables[LI]), SizeOf(trans8table_t));
-    memfree(pointer(subtractive8tables[LI]), SizeOf(trans8table_t));
+    TDelphiRoutines.memfree(pointer(trans8tables[LI]), SizeOf(trans8table_t));
+    TDelphiRoutines.memfree(pointer(additive8tables[LI]), SizeOf(trans8table_t));
+    TDelphiRoutines.memfree(pointer(subtractive8tables[LI]), SizeOf(trans8table_t));
   end;
 
-  memfree(pointer(TRendererTrans8Data.approxcolorstruct), TRendererTrans8Data.numapproxcolorstructitem * SizeOf(approxcolorstructitem_t));
+  TDelphiRoutines.memfree(pointer(TRendererTrans8Data.approxcolorstruct), TRendererTrans8Data.numapproxcolorstructitem * SizeOf(approxcolorstructitem_t));
 
   averagetrans8table := nil;
 

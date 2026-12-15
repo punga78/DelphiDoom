@@ -20,14 +20,6 @@ uses
   DelphiDoom.Radix.Editions,
   DelphiDoom.Engine.Radix.Edition.Intf;
 
-//==============================================================================
-//
-// RX_RadixVersion
-// The release of the RADIX.DAT that was loaded (radixversion of Rad-X)
-//
-//==============================================================================
-function RX_RadixVersion: TRadixEdition;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -61,11 +53,6 @@ uses
 
 var
   radix_edition: IEngineRadixEdition = nil;
-
-function RX_RadixVersion: TRadixEdition;
-begin
-  Result := TRadixVersionRoutines.RX_RadixVersion;
-end;
 
 //==============================================================================
 //

@@ -100,7 +100,7 @@ begin
   begin
     result.z := result.z + 32 * FRACUNIT;
     result.momz := 4 * FRACUNIT;
-    if G_PlayingEngineVersion >= TInterGameRules.DroppedScatterVersion then
+    if TGameRoutines.G_PlayingEngineVersion >= TInterGameRules.DroppedScatterVersion then
     begin
       result.momx := 64 * TEngineRandomRoutines.N_Random;
       result.momy := 64 * TEngineRandomRoutines.N_Random;

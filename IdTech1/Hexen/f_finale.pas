@@ -173,9 +173,9 @@ var
   i: integer;
   pal: PByteArray;
 begin
-  TFinaleData.Palette := Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
-  TFinaleData.PaletteDelta := Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
-  TFinaleData.RealPalette := Z_Malloc(768 * SizeOf(byte), PU_STATIC, nil);
+  TFinaleData.Palette := TZoneRoutines.Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
+  TFinaleData.PaletteDelta := TZoneRoutines.Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
+  TFinaleData.RealPalette := TZoneRoutines.Z_Malloc(768 * SizeOf(byte), PU_STATIC, nil);
 
   pal := TWadRoutines.W_CacheLumpName('playpal', PU_STATIC);
 
@@ -200,9 +200,9 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(TFinaleData.RealPalette);
 {$ELSE}
-  I_SetPalette(TFinaleData.RealPalette);
+  TVideoOutputRoutines.I_SetPalette(TFinaleData.RealPalette);
 {$ENDIF}
-  Z_ChangeTag(pal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
 end;
 
 //==============================================================================
@@ -212,9 +212,9 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_DeInitializeFade;
 begin
-  Z_Free(TFinaleData.Palette);
-  Z_Free(TFinaleData.PaletteDelta);
-  Z_Free(TFinaleData.RealPalette);
+  TZoneRoutines.Z_Free(TFinaleData.Palette);
+  TZoneRoutines.Z_Free(TFinaleData.PaletteDelta);
+  TZoneRoutines.Z_Free(TFinaleData.RealPalette);
 end;
 
 //==============================================================================
@@ -268,7 +268,7 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(TFinaleData.RealPalette);
 {$ELSE}
-  I_SetPalette(TFinaleData.RealPalette);
+  TVideoOutputRoutines.I_SetPalette(TFinaleData.RealPalette);
 {$ENDIF}
 end;
 
@@ -395,7 +395,7 @@ begin
       continue;
     end;
 
-    c1 := Ord(toupper(c)) - Ord(HU_FONTSTART);
+    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
     if (c1 < 0) or (c1 > HU_FONTSIZE) then
     begin
       cx := cx + 5;

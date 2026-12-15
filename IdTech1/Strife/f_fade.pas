@@ -142,7 +142,7 @@ begin
   WIPESCREENWIDTH := fade_glsize(SCREENWIDTH);
   WIPESCREENHEIGHT := fade_glsize(SCREENHEIGHT);
   if w_screen32 = nil then
-    w_screen32 := malloc(WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
+    w_screen32 := TDelphiRoutines.malloc(WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
   // copy start screen to main screen
   for i := 0 to SCREENWIDTH - 1 do
     for r := 0 to SCREENHEIGHT - 1 do
@@ -208,7 +208,7 @@ begin
     r3.finish := 3 * (SCREENWIDTH * SCREENHEIGHT div 4) - 1;
     r4.start := r3.finish + 1;
     r4.finish := SCREENWIDTH * SCREENHEIGHT - 1;
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @fade_doFade_thr, @r1,
       @fade_doFade_thr, @r2,
       @fade_doFade_thr, @r3,
@@ -230,8 +230,8 @@ end;
 //==============================================================================
 class procedure TFadeLocalRoutines.fade_exitFade;
 begin
-  memfree(pointer(TFadeData.fade_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-  memfree(pointer(TFadeData.fade_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(TFadeData.fade_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(TFadeData.fade_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 end;
 
 {$IFDEF OPENGL}
@@ -244,7 +244,7 @@ end;
 class procedure TFadeRoutines.fade_ClearMemory;
 begin
   if w_screen32 <> nil then
-    memfree(pointer(w_screen32), WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
+    TDelphiRoutines.memfree(pointer(w_screen32), WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
 end;
 {$ENDIF}
 
@@ -255,11 +255,11 @@ end;
 //==============================================================================
 class procedure TFadeRoutines.fade_StartScreen;
 begin
-  TFadeData.fade_scr_start := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TFadeData.fade_scr_start := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReadScreen32(TFadeData.fade_scr_start);
 {$ELSE}
-  I_ReadScreen32(TFadeData.fade_scr_start);
+  TVideoOutputRoutines.I_ReadScreen32(TFadeData.fade_scr_start);
 {$ENDIF}
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReverseScreen(TFadeData.fade_scr_start);
@@ -273,11 +273,11 @@ end;
 //==============================================================================
 class procedure TFadeRoutines.fade_EndScreen;
 begin
-  TFadeData.fade_scr_end := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TFadeData.fade_scr_end := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReadScreen32(TFadeData.fade_scr_end);
 {$ELSE}
-  I_ReadScreen32(TFadeData.fade_scr_end);
+  TVideoOutputRoutines.I_ReadScreen32(TFadeData.fade_scr_end);
 {$ENDIF}
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReverseScreen(TFadeData.fade_scr_end);

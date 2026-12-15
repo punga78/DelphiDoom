@@ -109,7 +109,7 @@ end;
 
 procedure TEngineVideoPageHost.ReleasePatch(const APatch: Pointer);
 begin
-  Z_ChangeTag(APatch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(APatch, PU_CACHE);
 end;
 
 function TEngineVideoPageHost.GetScreenWidth: Integer;
@@ -129,7 +129,7 @@ begin
   FOldHeight := TVideoDataRoutines.screendimentions[SCN_TMP].height;
   TVideoDataRoutines.screendimentions[SCN_TMP].width := AWidth;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := AHeight;
-  screens[SCN_TMP] := mallocz(AWidth * AHeight);
+  screens[SCN_TMP] := TDelphiRoutines.mallocz(AWidth * AHeight);
 end;
 
 procedure TEngineVideoPageHost.DrawPatchOnTemporary(const APatch: Pointer);
@@ -152,7 +152,7 @@ end;
 
 procedure TEngineVideoPageHost.CloseTemporaryPage;
 begin
-  memfree(pointer(screens[SCN_TMP]), TVideoDataRoutines.screendimentions[SCN_TMP].width * TVideoDataRoutines.screendimentions[SCN_TMP].height);
+  TDelphiRoutines.memfree(pointer(screens[SCN_TMP]), TVideoDataRoutines.screendimentions[SCN_TMP].width * TVideoDataRoutines.screendimentions[SCN_TMP].height);
   screens[SCN_TMP] := FOldScreen;
   TVideoDataRoutines.screendimentions[SCN_TMP].width := FOldWidth;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := FOldHeight;
@@ -182,9 +182,9 @@ function TEngineVideoPageHost.ShrinkFlat(const AName: string; const ASize: Integ
 var
   LFlat: Pointer;
 begin
-  LFlat := TWadRoutines.W_CacheLumpNum(TRendererData.R_GetLumpForFlat(R_FlatNumForName(AName)), PU_STATIC);
-  Result := V_ShrinkFlatTo64x64(LFlat, ASize, ADest);
-  Z_ChangeTag(LFlat, PU_CACHE);
+  LFlat := TWadRoutines.W_CacheLumpNum(TRendererData.R_GetLumpForFlat(TRendererData.R_FlatNumForName(AName)), PU_STATIC);
+  Result := TVideoRoutines.V_ShrinkFlatTo64x64(LFlat, ASize, ADest);
+  TZoneRoutines.Z_ChangeTag(LFlat, PU_CACHE);
 end;
 
 procedure TEngineVideoPageHost.FillScreenWithFlat(const AFlat: System.PByte; const AScreen: Integer);
@@ -218,7 +218,7 @@ var
   LOverlay: TOverlayDrawer;
   LTile: TVideoTilePosition;
 begin
-  LOverlay := PS_CreateOverlayDrawer;
+  LOverlay := TScriptOverlayImports.PS_CreateOverlayDrawer;
   for LTile in APositions do
     LOverlay.AddPatch($FF, AName, LTile.X, LTile.Y);
   LOverlay.DrawDrawers;

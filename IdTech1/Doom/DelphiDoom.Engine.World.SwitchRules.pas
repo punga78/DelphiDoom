@@ -198,7 +198,7 @@ begin
 
   oldcompatibility := true;
   // generalized types not recognized if demo older than VERSION116
-  if G_PlayingEngineVersion > VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION115 then
   begin
     oldcompatibility := false;
 

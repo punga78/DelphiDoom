@@ -266,17 +266,17 @@ var
   f1, f2: float;
 begin
   if Length(p) = 0 then
-    result := itoa(TEngineRandomRoutines.Sys_Random)
+    result := TDelphiRoutines.itoa(TEngineRandomRoutines.Sys_Random)
   else if Length(p) = 1 then
   begin
-    f1 := atof(Param(p, 0));
-    result := itoa(TEngineRandomRoutines.Sys_Random * round(f1) div 256)
+    f1 := TDelphiRoutines.atof(Param(p, 0));
+    result := TDelphiRoutines.itoa(TEngineRandomRoutines.Sys_Random * round(f1) div 256)
   end
   else
   begin
-    f1 := atof(Param(p, 0));
-    f2 := atof(Param(p, 1));
-    result := itoa(round(f1) + TEngineRandomRoutines.Sys_Random * (round(f2) - round(f1) + 1) div 256);
+    f1 := TDelphiRoutines.atof(Param(p, 0));
+    f2 := TDelphiRoutines.atof(Param(p, 1));
+    result := TDelphiRoutines.itoa(round(f1) + TEngineRandomRoutines.Sys_Random * (round(f2) - round(f1) + 1) div 256);
   end;
 end;
 
@@ -290,17 +290,17 @@ var
   f1, f2: float;
 begin
   if Length(p) = 0 then
-    result := itoa(TEngineRandomRoutines.N_Random)
+    result := TDelphiRoutines.itoa(TEngineRandomRoutines.N_Random)
   else if Length(p) = 1 then
   begin
-    f1 := atof(Param(p, 0));
-    result := itoa(TEngineRandomRoutines.N_Random * round(f1) div 256)
+    f1 := TDelphiRoutines.atof(Param(p, 0));
+    result := TDelphiRoutines.itoa(TEngineRandomRoutines.N_Random * round(f1) div 256)
   end
   else
   begin
-    f1 := atof(Param(p, 0));
-    f2 := atof(Param(p, 1));
-    result := itoa(round(f1) + TEngineRandomRoutines.N_Random * (round(f2) - round(f1) + 1) div 256);
+    f1 := TDelphiRoutines.atof(Param(p, 0));
+    f2 := TDelphiRoutines.atof(Param(p, 1));
+    result := TDelphiRoutines.itoa(round(f1) + TEngineRandomRoutines.N_Random * (round(f2) - round(f1) + 1) div 256);
   end;
 end;
 
@@ -314,10 +314,10 @@ var
   mask: integer;
 begin
   if Length(p) > 0 then
-    mask := round(atof(Param(p, 0)))
+    mask := round(TDelphiRoutines.atof(Param(p, 0)))
   else
     mask := 255;
-  result := itoa((TEngineRandomRoutines.N_Random and mask) - (TEngineRandomRoutines.N_Random and mask));
+  result := TDelphiRoutines.itoa((TEngineRandomRoutines.N_Random and mask) - (TEngineRandomRoutines.N_Random and mask));
 end;
 
 //==============================================================================
@@ -333,13 +333,13 @@ begin
     result := TDelphiRoutines.ftoa(TEngineRandomRoutines.N_Random)
   else if Length(p) = 1 then
   begin
-    f1 := atof(Param(p, 0));
+    f1 := TDelphiRoutines.atof(Param(p, 0));
     result := TDelphiRoutines.ftoa(TEngineRandomRoutines.N_Random / 255 * f1)
   end
   else
   begin
-    f1 := atof(Param(p, 0));
-    f2 := atof(Param(p, 1));
+    f1 := TDelphiRoutines.atof(Param(p, 0));
+    f2 := TDelphiRoutines.atof(Param(p, 1));
     result := TDelphiRoutines.ftoa(f1 + TEngineRandomRoutines.N_Random / 255 * (f2 - f1 + 1));
   end;
 end;
@@ -367,7 +367,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_leveltime(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(TTickState.LevelTime);
+  result := TDelphiRoutines.itoa(TTickState.LevelTime);
 end;
 
 {$IFDEF DOOM_OR_HERETIC}
@@ -379,7 +379,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_gameepisode(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(TGameSession.GameEpisode);
+  result := TDelphiRoutines.itoa(TGameSession.GameEpisode);
 end;
 {$ENDIF}
 
@@ -390,7 +390,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_gamemap(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(TGameSession.GameMap);
+  result := TDelphiRoutines.itoa(TGameSession.GameMap);
 end;
 
 //==============================================================================
@@ -412,7 +412,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_gameskill(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Ord(TGameSession.GameSkill));
+  result := TDelphiRoutines.itoa(Ord(TGameSession.GameSkill));
 end;
 
 //==============================================================================
@@ -562,7 +562,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_health(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).health);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).health);
 end;
 
 //==============================================================================
@@ -572,7 +572,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_reactiontime(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).reactiontime);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).reactiontime);
 end;
 
 //==============================================================================
@@ -582,7 +582,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_threshold(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).threshold);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).threshold);
 end;
 
 //==============================================================================
@@ -592,7 +592,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_fastchasetics(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).fastchasetics);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).fastchasetics);
 end;
 
 //==============================================================================
@@ -602,7 +602,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_key(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).key);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).key);
 end;
 
 //==============================================================================
@@ -670,7 +670,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_mass(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).mass);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).mass);
 end;
 
 //==============================================================================
@@ -680,7 +680,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_special(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).special);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).special);
 end;
 
 //==============================================================================
@@ -690,7 +690,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_arg1(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).args[0]);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).args[0]);
 end;
 
 //==============================================================================
@@ -700,7 +700,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_arg2(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).args[1]);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).args[1]);
 end;
 
 //==============================================================================
@@ -710,7 +710,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_arg3(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).args[2]);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).args[2]);
 end;
 
 //==============================================================================
@@ -720,7 +720,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_arg4(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).args[3]);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).args[3]);
 end;
 
 //==============================================================================
@@ -730,7 +730,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_arg5(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).args[4]);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).args[4]);
 end;
 
 //==============================================================================
@@ -740,7 +740,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_WeaveIndexXY(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).WeaveIndexXY);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).WeaveIndexXY);
 end;
 
 //==============================================================================
@@ -750,7 +750,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_WeaveIndexZ(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).WeaveIndexZ);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).WeaveIndexZ);
 end;
 
 //==============================================================================
@@ -760,7 +760,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_SpriteDX(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).spriteDX);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).spriteDX);
 end;
 
 //==============================================================================
@@ -770,7 +770,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_SpriteDY(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).spriteDY);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).spriteDY);
 end;
 
 //==============================================================================
@@ -780,7 +780,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_PainChance(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).painchance);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).painchance);
 end;
 
 //==============================================================================
@@ -791,7 +791,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_InfightingGroup(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).infighting_group);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).infighting_group);
 end;
 
 //==============================================================================
@@ -801,7 +801,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_ProjectileGroup(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).projectile_group);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).projectile_group);
 end;
 
 //==============================================================================
@@ -811,7 +811,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_SplashGroup(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).splash_group);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).splash_group);
 end;
 
 //==============================================================================
@@ -842,7 +842,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_MAPINT(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(PS_GetMapInt(Param(p, 0)));
+  result := TDelphiRoutines.itoa(PS_GetMapInt(Param(p, 0)));
 end;
 
 //==============================================================================
@@ -852,7 +852,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_WORLDINT(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(PS_GetWorldInt(Param(p, 0)));
+  result := TDelphiRoutines.itoa(PS_GetWorldInt(Param(p, 0)));
 end;
 
 //==============================================================================
@@ -887,7 +887,7 @@ var
 begin
   parm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext), Param(p, 0));
   if parm <> nil then
-    result := itoa(parm.value)
+    result := TDelphiRoutines.itoa(parm.value)
   else
     result := '0';
 end;
@@ -906,7 +906,7 @@ begin
     parm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext).target, Param(p, 0));
     if parm <> nil then
     begin
-      result := itoa(parm.value);
+      result := TDelphiRoutines.itoa(parm.value);
       exit;
     end;
   end;
@@ -927,7 +927,7 @@ begin
     parm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext).master, Param(p, 0));
     if parm <> nil then
     begin
-      result := itoa(parm.value);
+      result := TDelphiRoutines.itoa(parm.value);
       exit;
     end;
   end;
@@ -948,7 +948,7 @@ begin
     parm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext).tracer, Param(p, 0));
     if parm <> nil then
     begin
-      result := itoa(parm.value);
+      result := TDelphiRoutines.itoa(parm.value);
       exit;
     end;
   end;
@@ -963,7 +963,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_SPAWN(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.spawnstate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.spawnstate);
 end;
 
 //==============================================================================
@@ -973,7 +973,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_SEE(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.seestate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.seestate);
 end;
 
 //==============================================================================
@@ -983,7 +983,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_MELEE(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.meleestate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.meleestate);
 end;
 
 //==============================================================================
@@ -993,7 +993,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_MISSILE(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.missilestate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.missilestate);
 end;
 
 //==============================================================================
@@ -1003,7 +1003,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_PAIN(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.painstate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.painstate);
 end;
 
 //==============================================================================
@@ -1013,7 +1013,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_DEATH(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.deathstate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.deathstate);
 end;
 
 //==============================================================================
@@ -1023,7 +1023,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_XDEATH(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.xdeathstate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.xdeathstate);
 end;
 
 //==============================================================================
@@ -1033,7 +1033,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_HEAL(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.healstate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.healstate);
 end;
 
 //==============================================================================
@@ -1043,7 +1043,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_CRASH(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.crashstate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.crashstate);
 end;
 
 //==============================================================================
@@ -1053,7 +1053,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_CRUSH(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.crushstate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.crushstate);
 end;
 
 //==============================================================================
@@ -1063,7 +1063,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_INTERACT(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.interactstate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.interactstate);
 end;
 
 //==============================================================================
@@ -1073,7 +1073,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_RAISE(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := itoa(Pmobj_t(AContext).info.raisestate);
+  result := TDelphiRoutines.itoa(Pmobj_t(AContext).info.raisestate);
 end;
 
 //==============================================================================

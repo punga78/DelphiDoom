@@ -2460,7 +2460,7 @@ begin
       if mo._type = Ord(MT_SPECTRE_C) then
       begin
          // haleyjd 20140817: [SVE] Fix ghost spectre bug
-        if G_NeedsCompatibilityMode or (mo.health > 0) then
+        if TGameRoutines.G_NeedsCompatibilityMode or (mo.health > 0) then
         begin
           TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mo.info.seestate));
           mo.target := actor.target;

@@ -574,7 +574,7 @@ var
   LI: integer;
 begin
   for LI := 0 to AM_NUMMARKPOINTS - 1 do
-    Z_ChangeTag(TAutomapRoutines.marknums[LI], PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TAutomapRoutines.marknums[LI], PU_CACHE);
 end;
 
 //==============================================================================

@@ -92,7 +92,7 @@ end;
 function TEnginePlatHost.IsModernEngine: Boolean;
 begin
 {$IF DEFINED(DOOM) OR DEFINED(HERETIC)}
-  Result := G_PlayingEngineVersion > VERSION115;
+  Result := TGameRoutines.G_PlayingEngineVersion > VERSION115;
 {$ELSE}
   // Strife has no engine versions before the current one and its rules never ask
   Result := True;

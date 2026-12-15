@@ -153,7 +153,7 @@ var
       on E: EImagingException do
         I_Error('R_GetFixedColumn(): %s (texture %d, column %d)', [E.Message, ATex, ACol]);
     end;
-    LItem.data := Z_Malloc(LH2, PU_LEVEL, nil);
+    LItem.data := TZoneRoutines.Z_Malloc(LH2, PU_LEVEL, nil);
     TDelphiRoutines.memcpy(LItem.data, @LRepeated[0], LH2);
   end;
 
@@ -177,7 +177,7 @@ var
       on E: EImagingException do
         I_Error('R_GetFixedColumn(): %s (texture %d, column %d)', [E.Message, ATex, ACol]);
     end;
-    LItem.data := Z_Malloc(LH2, PU_LEVEL, nil);
+    LItem.data := TZoneRoutines.Z_Malloc(LH2, PU_LEVEL, nil);
     if LH2 > 0 then
       TDelphiRoutines.memcpy(LItem.data, @LFixed[0], LH2);
   end;
@@ -213,7 +213,7 @@ begin
       LItem := LItem.next;
     end;
 
-    LItem := Z_Malloc(SizeOf(fixedcolumnitem_t), PU_LEVEL, nil);
+    LItem := TZoneRoutines.Z_Malloc(SizeOf(fixedcolumnitem_t), PU_LEVEL, nil);
     LItem.tex := ATex;
     LItem.column := ACol;
     LItem.size := LH2;
@@ -242,7 +242,7 @@ begin
       LItem := LItem.next;
     end;
 
-    LItem := Z_Malloc(SizeOf(fixedcolumnitem_t), PU_LEVEL, nil);
+    LItem := TZoneRoutines.Z_Malloc(SizeOf(fixedcolumnitem_t), PU_LEVEL, nil);
     LItem.tex := ATex;
     LItem.column := ACol;
     LItem.size := LH2;

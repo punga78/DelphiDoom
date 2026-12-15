@@ -292,7 +292,7 @@ class procedure THexenSaveRoutines.P_DeclareSaveRecords;
 var
   LRecs: IDiskLayouts;
 begin
-  LRecs := P_SaveRecords;
+  LRecs := TSerializer.P_SaveRecords;
   LRecs.DescribeArray(TypeInfo(acs_t), 'vars', TypeInfo(integer), Length(Pacs_t(nil).vars));
   LRecs.DescribeArray(TypeInfo(player_t), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
   LRecs.DescribeArray(TypeInfo(player_t141), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
@@ -558,10 +558,10 @@ var
   LSize: integer;
 begin
   LSize := TSerializer.P_RecordDiskSize(ATyp);
-  LDisk := malloc(LSize);
+  LDisk := TDelphiRoutines.malloc(LSize);
   TSerializer.P_PackRecord(ATyp, ARec, LDisk);
   THexenSaveData.SavingFP.Write(LDisk^, LSize);
-  memfree(LDisk, LSize);
+  TDelphiRoutines.memfree(LDisk, LSize);
 end;
 
 //==============================================================================
@@ -714,7 +714,7 @@ begin
     AMobj.player := @TGameSession.Players[NativeInt(AMobj.player) - 1];
     Pplayer_t(AMobj.player).mo := AMobj;
   end;
-  R_InitMobjTranslation(AMobj);
+  TRendererTranslations.R_InitMobjTranslation(AMobj);
   TMapUtilRoutines.P_SetThingPosition(AMobj);
   AMobj.info := @mobjinfo[AMobj._type];
   AMobj.floorz := T3dFloorRoutines.P_3dFloorHeight(AMobj);
@@ -1139,7 +1139,7 @@ var
   LLevelinf: Plevelinfo_t;
   LBuf: pointer;
 begin
-  LBuf := malloc($10000);
+  LBuf := TDelphiRoutines.malloc($10000);
 
   StreamOutLong(ASEG_WORLD);
 
@@ -1174,14 +1174,14 @@ begin
   begin
     StreamOutBuffer(LBuf, TWorldSerializerRoutines.SideSerializer.SaveToMem(LBuf, LSi, $FFFF));
 
-    StreamOutChar8t(R_NameForSideTexture(LSi.toptexture));
-    StreamOutChar8t(R_NameForSideTexture(LSi.bottomtexture));
-    StreamOutChar8t(R_NameForSideTexture(LSi.midtexture));
+    StreamOutChar8t(TRendererData.R_NameForSideTexture(LSi.toptexture));
+    StreamOutChar8t(TRendererData.R_NameForSideTexture(LSi.bottomtexture));
+    StreamOutChar8t(TRendererData.R_NameForSideTexture(LSi.midtexture));
 
     inc(LSi);
   end;
 
-  memfree(LBuf, $10000);
+  TDelphiRoutines.memfree(LBuf, $10000);
 end;
 
 //==============================================================================
@@ -1219,8 +1219,8 @@ begin
     end
     else
     begin
-      LSec.floorpic := R_FlatNumForName(string(GET_CHAR8T));
-      LSec.ceilingpic := R_FlatNumForName(string(GET_CHAR8T));
+      LSec.floorpic := TRendererData.R_FlatNumForName(string(GET_CHAR8T));
+      LSec.ceilingpic := TRendererData.R_FlatNumForName(string(GET_CHAR8T));
     end;
     LSec.lightlevel := GET_WORD;
     LSec.special := GET_WORD;
@@ -1274,7 +1274,7 @@ begin
     if THexenSaveData.LOADVERSION >= VERSION142 then
     begin
       LSec.num_saffectees := GET_LONG;
-      LSec.saffectees := Z_Realloc(LSec.saffectees, LSec.num_saffectees * SizeOf(integer), PU_LEVEL, nil);
+      LSec.saffectees := TZoneRoutines.Z_Realloc(LSec.saffectees, LSec.num_saffectees * SizeOf(integer), PU_LEVEL, nil);
       for LJ := 0 to LSec.num_saffectees - 1 do
         LSec.saffectees[LJ] := GET_LONG;
     end;
@@ -1320,9 +1320,9 @@ begin
       end
       else
       begin
-        LSi.toptexture := R_SafeTextureNumForName(string(GET_CHAR8T));
-        LSi.bottomtexture := R_SafeTextureNumForName(string(GET_CHAR8T));
-        LSi.midtexture := R_SafeTextureNumForName(string(GET_CHAR8T));
+        LSi.toptexture := TRendererData.R_SafeTextureNumForName(string(GET_CHAR8T));
+        LSi.bottomtexture := TRendererData.R_SafeTextureNumForName(string(GET_CHAR8T));
+        LSi.midtexture := TRendererData.R_SafeTextureNumForName(string(GET_CHAR8T));
       end;
 
       LSi.toptextureoffset := 0;
@@ -1368,10 +1368,10 @@ begin
   begin
     TDelphiRoutines.incp(THexenSaveData.saveptr, TWorldSerializerRoutines.SectorSerializer.LoadFromMem(THexenSaveData.saveptr, LSec, $FFFF));
 
-    LSec.floorpic := R_FlatNumForName(string(GET_CHAR8T));
-    LSec.ceilingpic := R_FlatNumForName(string(GET_CHAR8T));
+    LSec.floorpic := TRendererData.R_FlatNumForName(string(GET_CHAR8T));
+    LSec.ceilingpic := TRendererData.R_FlatNumForName(string(GET_CHAR8T));
 
-    LSec.saffectees := Z_Realloc(LSec.saffectees, LSec.num_saffectees * SizeOf(integer), PU_LEVEL, nil);
+    LSec.saffectees := TZoneRoutines.Z_Realloc(LSec.saffectees, LSec.num_saffectees * SizeOf(integer), PU_LEVEL, nil);
     for LJ := 0 to LSec.num_saffectees - 1 do
       LSec.saffectees[LJ] := GET_LONG;
 
@@ -1395,9 +1395,9 @@ begin
   begin
     TDelphiRoutines.incp(THexenSaveData.saveptr, TWorldSerializerRoutines.SideSerializer.LoadFromMem(THexenSaveData.saveptr, LSi, $FFFF));
 
-    LSi.toptexture := R_SafeTextureNumForName(string(GET_CHAR8T));
-    LSi.bottomtexture := R_SafeTextureNumForName(string(GET_CHAR8T));
-    LSi.midtexture := R_SafeTextureNumForName(string(GET_CHAR8T));
+    LSi.toptexture := TRendererData.R_SafeTextureNumForName(string(GET_CHAR8T));
+    LSi.bottomtexture := TRendererData.R_SafeTextureNumForName(string(GET_CHAR8T));
+    LSi.midtexture := TRendererData.R_SafeTextureNumForName(string(GET_CHAR8T));
 
     inc(LSi);
   end;
@@ -1592,13 +1592,13 @@ var
   LParm: mobjcustomparam_t;
 begin
   AssertSegment(ASEG_MOBJS);
-  THexenSaveData.TargetPlayerAddrs := Z_Malloc(MAX_TARGET_PLAYERS * SizeOf(PNativeInt), PU_STATIC, nil);
+  THexenSaveData.TargetPlayerAddrs := TZoneRoutines.Z_Malloc(MAX_TARGET_PLAYERS * SizeOf(PNativeInt), PU_STATIC, nil);
   THexenSaveData.TargetPlayerCount := 0;
   THexenSaveData.MapMobjCount := GET_LONG;
-  THexenSaveData.MapMobjList := Z_Malloc(THexenSaveData.MapMobjCount * SizeOf(Pmobj_t), PU_STATIC, nil);
+  THexenSaveData.MapMobjList := TZoneRoutines.Z_Malloc(THexenSaveData.MapMobjCount * SizeOf(Pmobj_t), PU_STATIC, nil);
   for LI := 0 to THexenSaveData.MapMobjCount - 1 do
   begin
-    THexenSaveData.MapMobjList[LI] := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
+    THexenSaveData.MapMobjList[LI] := TZoneRoutines.Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
   end;
   for LI := 0 to THexenSaveData.MapMobjCount - 1 do
   begin
@@ -1881,7 +1881,7 @@ begin
     begin
       if thinkClass_t(LTClass) = LInfo.tClass then
       begin
-        LThinker := Z_Malloc(LInfo.size, PU_LEVEL, nil);
+        LThinker := TZoneRoutines.Z_Malloc(LInfo.size, PU_LEVEL, nil);
         TSerializer.P_GetRecord(THexenSaveData.saveptr, LInfo.typ, LThinker);
         LThinker._function.acp1 := @LInfo.thinkerFunc.acp1;
         if Assigned(LInfo.restoreFunc) then
@@ -1908,13 +1908,13 @@ var
   LPpt: pointer;
 begin
   LLen := AVars.StructureSize;
-  LPp := malloc(LLen + SizeOf(integer));
+  LPp := TDelphiRoutines.malloc(LLen + SizeOf(integer));
   PInteger(LPp)^ := LLen;
   LPpt := LPp;
   TDelphiRoutines.incp(pointer(LPpt), SizeOf(integer));
   AVars.SaveToBuffer(LPpt);
   StreamOutBuffer(LPp, LLen + SizeOf(integer));
-  memfree(LPp, LLen + SizeOf(integer));
+  TDelphiRoutines.memfree(LPp, LLen + SizeOf(integer));
 end;
 
 //==============================================================================
@@ -1946,12 +1946,12 @@ var
   LSz: Integer;
   LPp: pointer;
 begin
-  LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
+  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + TDelphiRoutines.itoa(Random(1000)));
 
   TScriptMainRoutines.PS_MapScriptSaveToFile(LFname);
-  LSz := fsize(LFname);
+  LSz := TDelphiRoutines.fsize(LFname);
   StreamOutLong(LSz);
-  LPp := malloc(LSz);
+  LPp := TDelphiRoutines.malloc(LSz);
   with TFile.Create(LFname, fOpenReadOnly) do
   try
     Read(LPp^, LSz);
@@ -1960,7 +1960,7 @@ begin
   end;
   TDelphiRoutines.fdelete(LFname);
   StreamOutBuffer(LPp, LSz);
-  memfree(LPp, LSz);
+  TDelphiRoutines.memfree(LPp, LSz);
 end;
 
 //==============================================================================
@@ -1979,7 +1979,7 @@ begin
   LSz := PInteger(THexenSaveData.saveptr)^;
   TDelphiRoutines.incp(Pointer(THexenSaveData.saveptr), SizeOf(Integer));
 
-  LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
+  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + TDelphiRoutines.itoa(Random(1000)));
   with TFile.Create(LFname, fCreate) do
   try
     Write(THexenSaveData.saveptr^, LSz);
@@ -2002,11 +2002,11 @@ var
   LSz: integer;
 begin
   LSz := TScriptOverlayImports.overlay.SaveSize;
-  LBuf := malloc(LSz);
+  LBuf := TDelphiRoutines.malloc(LSz);
   LBuf1 := LBuf;
   TScriptOverlayImports.overlay.SaveToBuffer(Pointer(LBuf));
   StreamOutBuffer(LBuf1, LSz);
-  memfree(LBuf1, LSz);
+  TDelphiRoutines.memfree(LBuf1, LSz);
 end;
 
 //==============================================================================
@@ -2117,7 +2117,7 @@ begin
     end
     else
     begin
-      Z_Free(LThinker);
+      TZoneRoutines.Z_Free(LThinker);
     end;
     LThinker := LNextThinker;
   end;
@@ -2231,7 +2231,7 @@ begin
       end;
       LSndMobj := Pmobj_t(@TPolyobjRoutines.polyobjs[LSecNum].startSpot);
     end;
-    S_StartSequence(LSndMobj, LSequence);
+    TSoundSequenceRoutines.S_StartSequence(LSndMobj, LSequence);
     TSoundSequenceRoutines.S_ChangeNodeData(LStarted, LSeqOffset, LDelayTics, LVolume, LSoundID);
     inc(LStarted);
   end;
@@ -2303,15 +2303,15 @@ var
 begin
   for LI := 1 to MAX_MAPS do
   begin
-    sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, ASlot, IntToStrZFill(2, LI)]);
-    LFileName := M_SaveFileName(LFileName);
+    sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, ASlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
+    LFileName := TArgvRoutines.M_SaveFileName(LFileName);
     TDelphiRoutines.fdelete(LFileName);
   end;
   sprintf(LFileName, _SAVEGAMENAME, [SAVEPATH, ASlot]);
-  LFileName := M_SaveFileName(LFileName);
+  LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   TDelphiRoutines.fdelete(LFileName);
   sprintf(LFileName, _SAVEGLOBALSNAME, [SAVEPATH, ASlot]);
-  LFileName := M_SaveFileName(LFileName);
+  LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   TDelphiRoutines.fdelete(LFileName);
 end;
 
@@ -2330,29 +2330,29 @@ var
 begin
   for LI := 1 to MAX_MAPS do
   begin
-    sprintf(LSourceName, _SAVEGAMEMAP, [SAVEPATH, ASourceSlot, IntToStrZFill(2, LI)]);
-    LSourceName := M_SaveFileName(LSourceName);
-    if fexists(LSourceName) then
+    sprintf(LSourceName, _SAVEGAMEMAP, [SAVEPATH, ASourceSlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
+    LSourceName := TArgvRoutines.M_SaveFileName(LSourceName);
+    if TDelphiRoutines.fexists(LSourceName) then
     begin
-      sprintf(LDestName, _SAVEGAMEMAP, [SAVEPATH, ADestSlot, IntToStrZFill(2, LI)]);
-      LDestName := M_SaveFileName(LDestName);
+      sprintf(LDestName, _SAVEGAMEMAP, [SAVEPATH, ADestSlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
+      LDestName := TArgvRoutines.M_SaveFileName(LDestName);
       CopyFile(LSourceName, LDestName);
     end;
   end;
   sprintf(LSourceName, _SAVEGAMENAME, [SAVEPATH, ASourceSlot]);
-  LSourceName := M_SaveFileName(LSourceName);
-  if fexists(LSourceName) then
+  LSourceName := TArgvRoutines.M_SaveFileName(LSourceName);
+  if TDelphiRoutines.fexists(LSourceName) then
   begin
     sprintf(LDestName, _SAVEGAMENAME, [SAVEPATH, ADestSlot]);
-    LDestName := M_SaveFileName(LDestName);
+    LDestName := TArgvRoutines.M_SaveFileName(LDestName);
     CopyFile(LSourceName, LDestName);
   end;
   sprintf(LSourceName, _SAVEGLOBALSNAME, [SAVEPATH, ASourceSlot]);
-  LSourceName := M_SaveFileName(LSourceName);
-  if fexists(LSourceName) then
+  LSourceName := TArgvRoutines.M_SaveFileName(LSourceName);
+  if TDelphiRoutines.fexists(LSourceName) then
   begin
     sprintf(LDestName, _SAVEGLOBALSNAME, [SAVEPATH, ADestSlot]);
-    LDestName := M_SaveFileName(LDestName);
+    LDestName := TArgvRoutines.M_SaveFileName(LDestName);
     CopyFile(LSourceName, LDestName);
   end;
 end;
@@ -2369,8 +2369,8 @@ begin
   THexenSaveData.SavingPlayers := ASavePlayers;
 
   // Open the output file
-  sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, IntToStrZFill(2, TGameSession.GameMap)]);
-  LFileName := M_SaveFileName(LFileName);
+  sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
+  LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   OpenStreamOut(LFileName);
 
   // Place a header marker
@@ -2411,7 +2411,7 @@ var
 begin
   // Open the output file
   sprintf(LFileName, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, BASE_SLOT]);
-  LFileName := M_SaveFileName(LFileName);
+  LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   THexenSaveRoutines.OpenStreamOut(LFileName);
 
   // Write game save description
@@ -2448,7 +2448,7 @@ begin
   THexenSaveRoutines.SV_SaveMap(true); // true := save player info
 
   sprintf(LFileName, THexenSaveRoutines._SAVEGLOBALSNAME, [SAVEPATH, BASE_SLOT]);
-  LFileName := M_SaveFileName(LFileName);
+  LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   worldvars.SaveToFile(LFileName);
 
   // Clear all save files at destination slot
@@ -2469,19 +2469,19 @@ var
   LVer: integer;
 begin
   // Load a base level
-  G_InitNew(TGameSession.GameSkill, TGameSession.GameEpisode, TGameSession.GameMap);
+  TGameRoutines.G_InitNew(TGameSession.GameSkill, TGameSession.GameEpisode, TGameSession.GameMap);
 
   sprintf(LFileName, _SAVEGLOBALSNAME, [SAVEPATH, BASE_SLOT]);
-  LFileName := M_SaveFileName(LFileName);
-  if fexists(LFileName) then
+  LFileName := TArgvRoutines.M_SaveFileName(LFileName);
+  if TDelphiRoutines.fexists(LFileName) then
     worldvars.LoadFromFile(LFileName);
 
   // Remove all thinkers
   RemoveAllThinkers;
 
   // Create the name
-  sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, IntToStrZFill(2, TGameSession.GameMap)]);
-  LFileName := M_SaveFileName(LFileName);
+  sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
+  LFileName := TArgvRoutines.M_SaveFileName(LFileName);
 
   // Load the file
   SV_Files.ReadFile(LFileName, pointer(THexenSaveData.SaveBuffer));
@@ -2507,8 +2507,8 @@ begin
   AssertSegment(ASEG_END);
 
   // Free mobj list and save buffer
-  Z_Free(THexenSaveData.MapMobjList);
-  Z_Free(THexenSaveData.SaveBuffer);
+  TZoneRoutines.Z_Free(THexenSaveData.MapMobjList);
+  TZoneRoutines.Z_Free(THexenSaveData.SaveBuffer);
 end;
 
 //==============================================================================
@@ -2535,7 +2535,7 @@ begin
 
   // Create the name
   sprintf(LFileName, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, BASE_SLOT]);
-  LFileName := M_SaveFileName(LFileName);
+  LFileName := TArgvRoutines.M_SaveFileName(LFileName);
 
   // Load the file
   THexenSaveRoutines.SV_Files.ReadFile(LFileName, pointer(THexenSaveData.SaveBuffer));
@@ -2590,7 +2590,7 @@ begin
 
   THexenSaveRoutines.AssertSegment(ASEG_END);
 
-  Z_Free(THexenSaveData.SaveBuffer);
+  TZoneRoutines.Z_Free(THexenSaveData.SaveBuffer);
 
   // Save player structs
   for LI := 0 to MAXPLAYERS - 1 do
@@ -2600,7 +2600,7 @@ begin
   THexenSaveRoutines.SV_LoadMap;
 
   // Don't need the player mobj relocation info for load game
-  Z_Free(THexenSaveData.TargetPlayerAddrs);
+  TZoneRoutines.Z_Free(THexenSaveData.TargetPlayerAddrs);
 
   // Restore player structs
   inv_ptr := 0;
@@ -2690,19 +2690,19 @@ begin
   THexenSaveData.TargetPlayerAddrs := nil;
 
   TGameSession.GameMap := AMap;
-  sprintf(LFileName, THexenSaveRoutines._SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, IntToStrZFill(2, TGameSession.GameMap)]);
-  LFileName := M_SaveFileName(LFileName);
-  if (TGameSession.DeathMatch = 0) and fexists(LFileName) then
+  sprintf(LFileName, THexenSaveRoutines._SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
+  LFileName := TArgvRoutines.M_SaveFileName(LFileName);
+  if (TGameSession.DeathMatch = 0) and TDelphiRoutines.fexists(LFileName) then
   begin // Unarchive map
     THexenSaveRoutines.SV_LoadMap;
   end
   else
   begin // New map
-    G_InitNew(TGameSession.GameSkill, TGameSession.GameEpisode, TGameSession.GameMap);
+    TGameRoutines.G_InitNew(TGameSession.GameSkill, TGameSession.GameEpisode, TGameSession.GameMap);
 
     sprintf(LFileName, THexenSaveRoutines._SAVEGLOBALSNAME, [SAVEPATH, BASE_SLOT]);
-    LFileName := M_SaveFileName(LFileName);
-    if fexists(LFileName) then
+    LFileName := TArgvRoutines.M_SaveFileName(LFileName);
+    if TDelphiRoutines.fexists(LFileName) then
       worldvars.LoadFromFile(LFileName);
 
     // Destroy all freshly spawned players
@@ -2747,7 +2747,7 @@ begin
                           0,
                           Ord(MT_PLAYER_FIGHTER));
       TGameSession.Players[LI].mo := LMobj;
-      G_DeathMatchSpawnPlayer(LI);
+      TGameRoutines.G_DeathMatchSpawnPlayer(LI);
       TMobjBaseRoutines.P_RemoveMobj(LMobj);
     end
     else
@@ -2788,7 +2788,7 @@ begin
   begin
     for LI := 0 to THexenSaveData.TargetPlayerCount - 1 do
       THexenSaveData.TargetPlayerAddrs[LI]^ := NativeInt(LTargetPlayerMobj);
-    Z_Free(THexenSaveData.TargetPlayerAddrs);
+    TZoneRoutines.Z_Free(THexenSaveData.TargetPlayerAddrs);
   end;
 
   // Destroy all things touching players
@@ -2837,8 +2837,8 @@ var
   LFileName: string;
 begin
   sprintf(LFileName, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, REBORN_SLOT]);
-  LFileName := M_SaveFileName(LFileName);
-  result := fexists(LFileName);
+  LFileName := TArgvRoutines.M_SaveFileName(LFileName);
+  result := TDelphiRoutines.fexists(LFileName);
 end;
 
 //==============================================================================
@@ -2859,7 +2859,7 @@ end;
 class function THexenSaveRoutines.SV_GetSaveGameName(const ASlot: integer): string;
 begin
   sprintf(result, THexenSaveRoutines._SAVEGAMENAME, [SAVEPATH, ASlot]);
-  result := M_SaveFileName(result);
+  result := TArgvRoutines.M_SaveFileName(result);
 end;
 
 //==============================================================================
@@ -2875,7 +2875,7 @@ var
 begin
   LFilename := SV_GetSaveGameName(ASlot);
   result := '';
-  if fexists(LFilename) then
+  if TDelphiRoutines.fexists(LFilename) then
   begin
     AssignFile(LF, LFilename);
     reset(LF, 1);

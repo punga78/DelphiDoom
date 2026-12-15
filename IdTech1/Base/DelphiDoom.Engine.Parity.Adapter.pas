@@ -242,7 +242,7 @@ begin
   // the 32 and the 64 bit programs must write the same lines (issue #40)
   FLayoutsWritten := True;
   LLog := TParityFactory.CreateFileLog(FOptions.SaveLayoutsFile);
-  for LLine in P_SaveRecords.DescribeAll do
+  for LLine in TSerializer.P_SaveRecords.DescribeAll do
     LLog.WriteLine(LLine);
   LLog.Flush;
 end;

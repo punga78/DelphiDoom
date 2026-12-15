@@ -5663,7 +5663,7 @@ begin
     if spot <> nil then
       TUdmfTeleportRoutines.PH_Teleport(actor, spot.x, spot.y, spot.angle, true, spot.floorz, spot.ceilingz);
 
-    P_StartACS(249, 0, @args, actor, nil, 0);
+    TAcsScriptRoutines.P_StartACS(249, 0, @args, actor, nil, 0);
     actor.special2 := 1;  // Don't run again
 
     exit;
@@ -5754,7 +5754,7 @@ begin
   if mo <> nil then
     KSpiritInit(mo, actor);
 
-  P_StartACS(255, 0, @args, actor, nil, 0);    // Death script
+  TAcsScriptRoutines.P_StartACS(255, 0, @args, actor, nil, 0);    // Death script
 end;
 
 //==============================================================================
@@ -5892,12 +5892,12 @@ begin
     numcommands := 4;
 
   case TEngineRandomRoutines.P_Random mod numcommands of
-    0: P_StartACS(250, 0, @args, actor, nil, 0);
-    1: P_StartACS(251, 0, @args, actor, nil, 0);
-    2: P_StartACS(252, 0, @args, actor, nil, 0);
-    3: P_StartACS(253, 0, @args, actor, nil, 0);
+    0: TAcsScriptRoutines.P_StartACS(250, 0, @args, actor, nil, 0);
+    1: TAcsScriptRoutines.P_StartACS(251, 0, @args, actor, nil, 0);
+    2: TAcsScriptRoutines.P_StartACS(252, 0, @args, actor, nil, 0);
+    3: TAcsScriptRoutines.P_StartACS(253, 0, @args, actor, nil, 0);
   else
-    P_StartACS(254, 0, @args, actor, nil, 0);
+    TAcsScriptRoutines.P_StartACS(254, 0, @args, actor, nil, 0);
   end;
 end;
 

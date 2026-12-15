@@ -162,7 +162,7 @@ var
   LCdFolder: string;
 begin
   LCdFolder := '';
-  if M_CheckParmCDROM then
+  if TArgvRoutines.M_CheckParmCDROM then
     LCdFolder := CD_WORKDIR;
   LNames := TLogFileNames.Build(basename,
 {$IFDEF OPENGL}
@@ -172,8 +172,8 @@ begin
 {$ENDIF}
     TArgvRoutines.M_CheckParm('-debugfile') <> 0, TGameSession.ConsolePlayer, LCdFolder);
 
-  MkDir(M_SaveFileName('DATA'));
-  MkDir(M_SaveFileName('DATA\LOGS'));
+  MkDir(TArgvRoutines.M_SaveFileName('DATA'));
+  MkDir(TArgvRoutines.M_SaveFileName('DATA\LOGS'));
 
   printf(' error output to: %s'#13#10, [LNames.ErrorFile]);
   TIoRoutines.stderr := TFile.Create(LNames.ErrorFile, fCreate);

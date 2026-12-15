@@ -246,7 +246,7 @@ begin
 
     // new door thinker
     result := true;
-    ceiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
+    ceiling := TZoneRoutines.Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@ceiling.thinker);
     sec.specialdata := ceiling;
     ceiling.thinker._function.acp1 := @TH_MoveCeiling;
@@ -386,7 +386,7 @@ begin
     PH_AddActiveCeiling(ceiling);
     if result then
 {$IFDEF HEXEN}
-      S_StartSequence(Pmobj_t(@ceiling.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(ceiling.sector.seqType));
+      TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@ceiling.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(ceiling.sector.seqType));
 {$ELSE}
       TSoundRoutines.S_StartSound(@ceiling.sector.soundorg, ceiling.sector.seqType);
 {$ENDIF}

@@ -135,32 +135,32 @@ end;
 
 procedure TEngineActorDefHooks.AddSourceScript(const AName, ASource: string; AType: TActorDefScriptType);
 begin
-  PS_AddSourceScript(AName, ASource, TActorDefHooksLocalRoutines.ScriptTypeOf(AType));
+  TScriptMainRoutines.PS_AddSourceScript(AName, ASource, TActorDefHooksLocalRoutines.ScriptTypeOf(AType));
 end;
 
 procedure TEngineActorDefHooks.AddExternalScript(const AName, AFileName: string; AType: TActorDefScriptType);
 begin
-  PS_AddSourceScript(AName, TPakRoutines.PAK_ReadFileAsString(AFileName), TActorDefHooksLocalRoutines.ScriptTypeOf(AType));
+  TScriptMainRoutines.PS_AddSourceScript(AName, TPakRoutines.PAK_ReadFileAsString(AFileName), TActorDefHooksLocalRoutines.ScriptTypeOf(AType));
 end;
 
 procedure TEngineActorDefHooks.AddCompiledScript(const AName, AFileName: string);
 begin
-  PS_AddCompiledScript(AName, AFileName);
+  TScriptMainRoutines.PS_AddCompiledScript(AName, AFileName);
 end;
 
 procedure TEngineActorDefHooks.ParseDehFile(const AFileName: string);
 begin
-  DEH_ParseText(TPakRoutines.PAK_ReadFileAsString(AFileName));
+  TDehBaseRoutines.DEH_ParseText(TPakRoutines.PAK_ReadFileAsString(AFileName));
 end;
 
 procedure TEngineActorDefHooks.ParseAllDehFiles(const AFileName: string);
 begin
-  DEH_ParseText(TPakRoutines.PAK_ReadAllFilesAsString(AFileName));
+  TDehBaseRoutines.DEH_ParseText(TPakRoutines.PAK_ReadAllFilesAsString(AFileName));
 end;
 
 procedure TEngineActorDefHooks.ParseText(const AText: string);
 begin
-  DEH_ParseText(AText);
+  TDehBaseRoutines.DEH_ParseText(AText);
 end;
 
 function TEngineActorDefHooks.Process(const AText: string): string;

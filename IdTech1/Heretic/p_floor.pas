@@ -189,7 +189,7 @@ begin
 
     // new floor thinker
     result := 1;
-    floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@floor.thinker);
     sec.specialdata := floor;
     floor.thinker._function.acp1 := @T_MoveFloor;
@@ -353,7 +353,7 @@ begin
 
     // new floor thinker
     result := 1;
-    floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
     TDelphiRoutines.ZeroMemory(floor, SizeOf(floormove_t));
     TTickRoutines.P_AddThinker(@floor.thinker);
     sec.specialdata := floor;
@@ -398,7 +398,7 @@ begin
 
         sec := tsec;
         secnum := newsecnum;
-        floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+        floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
         TDelphiRoutines.ZeroMemory(floor, SizeOf(floormove_t));
         TTickRoutines.P_AddThinker(@floor.thinker);
 

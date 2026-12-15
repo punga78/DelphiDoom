@@ -704,7 +704,7 @@ begin
     for i := 0 to numsfx - 1 do
       if S_sfx[i].data <> nil then
       begin
-        Z_Free(S_sfx[i].data);
+        TZoneRoutines.Z_Free(S_sfx[i].data);
         S_sfx[i].data := nil;
       end;
     if sound_sfx <> nil then
@@ -909,7 +909,7 @@ begin
     exit;
   end;
 
-  newt := atoi(parm1);
+  newt := TDelphiRoutines.atoi(parm1);
   if (newt > 0) and (newt < 256) then
   begin
     if newt <> miditempo then
@@ -981,9 +981,9 @@ begin
   if numChannels > MAX_NUMCHANNELS then
     numChannels := MAX_NUMCHANNELS; // JVAL: Set the maximum number of channels
 
-  TSoundData.channels := Z_Malloc(numChannels * SizeOf(channel_t), PU_STATIC, nil);
+  TSoundData.channels := TZoneRoutines.Z_Malloc(numChannels * SizeOf(channel_t), PU_STATIC, nil);
   // From Woof: [FG] removed map objects may finish their sounds
-  TSoundData.sobjs := Z_Malloc(numChannels * SizeOf(degenmobj_t), PU_STATIC, nil);
+  TSoundData.sobjs := TZoneRoutines.Z_Malloc(numChannels * SizeOf(degenmobj_t), PU_STATIC, nil);
 
   // Free all channels for use
   for i := 0 to numChannels - 1 do
@@ -1026,7 +1026,7 @@ begin
   begin
     for i := 500 to 699 do
     begin
-      S_sfx[i].name := 'fre' + IntToStrZfill(3, i - 500);
+      S_sfx[i].name := 'fre' + TDelphiRoutines.IntToStrZfill(3, i - 500);
       S_sfx[i].priority := 127;
       S_sfx[i].lumpnum := -1;
     end;
@@ -1268,7 +1268,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_StartSound(origin: pointer; const sndname: string);
 begin
-  S_StartSoundAtVolume(origin, S_GetSoundNumForName(sndname), snd_SfxVolume);
+  S_StartSoundAtVolume(origin, TSoundsRoutines.S_GetSoundNumForName(sndname), snd_SfxVolume);
 {$IFDEF STRIFE}
 end;
 
@@ -1394,7 +1394,7 @@ begin
   if TSoundRoutines.disable_voices then
     exit;
 
-  id := S_GetSoundNumForName(sndname);
+  id := TSoundsRoutines.S_GetSoundNumForName(sndname);
   if (id < 0) or (id > numsfx) then
     exit;
 
@@ -1763,7 +1763,7 @@ begin
 
   if usemp3 and (music.mp3stream <> nil) then
   begin
-    mp3header := Z_Malloc(SizeOf(mp3header_t), PU_MUSIC, nil);
+    mp3header := TZoneRoutines.Z_Malloc(SizeOf(mp3header_t), PU_MUSIC, nil);
     mp3header.ID := MP3MAGIC;
     mp3header.Stream := music.mp3stream;
     music.data := mp3header;
@@ -1830,10 +1830,10 @@ begin
     if TSoundData.mus_playing.mp3stream <> nil then
     begin
       FreeAndNil(TSoundData.mus_playing.mp3stream);
-      Z_Free(TSoundData.mus_playing.data);
+      TZoneRoutines.Z_Free(TSoundData.mus_playing.data);
     end
     else
-      Z_ChangeTag(TSoundData.mus_playing.data, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(TSoundData.mus_playing.data, PU_CACHE);
 
     TSoundData.mus_playing.data := nil;
     TSoundData.mus_playing := nil;
@@ -1899,7 +1899,7 @@ begin
 
   // The level of the last boss: nothing is too far to be heard
 {$IF DEFINED(DOOM)}
-  fullvolumelevel := (TGameSession.GameMap = 8) and G_NeedsCompatibilityMode;
+  fullvolumelevel := (TGameSession.GameMap = 8) and TGameRoutines.G_NeedsCompatibilityMode;
 {$ELSEIF DEFINED(HERETIC)}
   fullvolumelevel := TGameSession.GameMap = 8;
 {$ELSE}
@@ -2086,7 +2086,7 @@ var
 begin
   printf('S_PrecacheSounds()'#13#10);
 
-  hitlist := mallocz(numsfx * SizeOf(boolean));
+  hitlist := TDelphiRoutines.mallocz(numsfx * SizeOf(boolean));
 
   th := TTickState.ThinkerCap.next;
   while (th <> nil) and (th <> @TTickState.ThinkerCap) do
@@ -2121,7 +2121,7 @@ begin
     end;
   printf('%6d KB memory usage for sound cache'#13#10, [sndmem div 1024]);
 
-  memfree(pointer(hitlist), numsfx * SizeOf(boolean));
+  TDelphiRoutines.memfree(pointer(hitlist), numsfx * SizeOf(boolean));
 end;
 
 end.

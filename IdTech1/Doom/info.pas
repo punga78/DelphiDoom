@@ -24670,11 +24670,11 @@ begin
   pDO_mobjinfo := @DO_mobjinfo;
   if not Assigned(states) then
   begin
-    states := malloc(Ord(DO_NUMSTATES) * SizeOf(state_t));
+    states := TDelphiRoutines.malloc(Ord(DO_NUMSTATES) * SizeOf(state_t));
     TDelphiRoutines.memcpy(states, @DO_states, Ord(DO_NUMSTATES) * SizeOf(state_t));
     if TArgvRoutines.M_CheckParm('-NODEHEXTRA') = 0 then
     begin
-      realloc(pointer(states), Ord(DO_NUMSTATES) * SizeOf(state_t), EXTRANUMSTATES * SizeOf(state_t));
+      TDelphiRoutines.realloc(pointer(states), Ord(DO_NUMSTATES) * SizeOf(state_t), EXTRANUMSTATES * SizeOf(state_t));
       TDelphiRoutines.ZeroMemory(@states[Ord(DO_NUMSTATES)], SizeOf(state_t) * (EXTRANUMSTATES - Ord(DO_NUMSTATES)));
       for LIndex := Ord(DO_NUMSTATES) to EXTRANUMSTATES - 1 do
       begin
@@ -24690,7 +24690,7 @@ begin
 
   if not Assigned(sprnames) then
   begin
-    sprnames := malloc(Ord(DO_NUMSPRITES) * 4 + 4);
+    sprnames := TDelphiRoutines.malloc(Ord(DO_NUMSPRITES) * 4 + 4);
     for LIndex := 0 to Ord(DO_NUMSPRITES) - 1 do
       sprnames[LIndex] := Ord(DO_sprnames[LIndex][1]) +
                           Ord(DO_sprnames[LIndex][2]) shl 8 +
@@ -24701,7 +24701,7 @@ begin
 
   if not Assigned(mobjinfo) then
   begin
-    mobjinfo := malloc(Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
+    mobjinfo := TDelphiRoutines.malloc(Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
     TDelphiRoutines.memcpy(mobjinfo, @DO_mobjinfo, Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
     for LIndex := 0 to Ord(DO_NUMMOBJTYPES) - 1 do
       if mobjinfo[LIndex].normalspeed = 0 then
@@ -24710,11 +24710,11 @@ begin
     if TArgvRoutines.M_CheckParm('-NODEHEXTRA') = 0 then
     begin
       for LIndex := 0 to BASEEXTRAMOBJINFO - Ord(DO_NUMMOBJTYPES) - 1 do
-        TInfoCommonRoutines.Info_SetMobjName(TInfoCommonRoutines.Info_GetNewMobjInfo, 'MT_BASEEXTRA' + IntToStrzFill(2, LIndex));
+        TInfoCommonRoutines.Info_SetMobjName(TInfoCommonRoutines.Info_GetNewMobjInfo, 'MT_BASEEXTRA' + TDelphiRoutines.IntToStrZfill(2, LIndex));
 
       for LIndex := 0 to EXTRAMOBJINFO - 1 do
         if LIndex + Ord(DO_NUMMOBJTYPES) >= BASEEXTRAMOBJINFO then
-          TInfoCommonRoutines.Info_SetMobjName(TInfoCommonRoutines.Info_GetNewMobjInfo, 'MT_EXTRA' + IntToStrzFill(2, LIndex));
+          TInfoCommonRoutines.Info_SetMobjName(TInfoCommonRoutines.Info_GetNewMobjInfo, 'MT_EXTRA' + TDelphiRoutines.IntToStrZfill(2, LIndex));
     end;
   end;
 

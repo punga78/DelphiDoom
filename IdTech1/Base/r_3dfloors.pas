@@ -1234,11 +1234,11 @@ var
 begin
   for i := 0 to maxvisplane3d do
   begin
-    Z_Free(visplanes3d[i].vis.top);
-    Z_Free(visplanes3d[i].vis.bottom);
-    Z_Free(visplanes3d[i].vis);
-    Z_Free(visplanes3d[i].realtop);
-    Z_Free(visplanes3d[i].realbottom);
+    TZoneRoutines.Z_Free(visplanes3d[i].vis.top);
+    TZoneRoutines.Z_Free(visplanes3d[i].vis.bottom);
+    TZoneRoutines.Z_Free(visplanes3d[i].vis);
+    TZoneRoutines.Z_Free(visplanes3d[i].realtop);
+    TZoneRoutines.Z_Free(visplanes3d[i].realbottom);
   end;
   maxvisplane3d := -1;
 end;
@@ -1259,15 +1259,15 @@ begin
   if TRenderer3dFloors.lastvisplane3d > maxvisplane3d then
   begin
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].vis :=
-      Z_Malloc(SizeOf(visplane_t), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc(SizeOf(visplane_t), PU_LEVEL, nil);
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].vis.top := Pvisindex_tArray(
-      Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
+      TZoneRoutines.Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].vis.bottom := Pvisindex_tArray(
-      Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
+      TZoneRoutines.Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].realtop :=
-      Z_Malloc((SCREENWIDTH) * SizeOf(smallint), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((SCREENWIDTH) * SizeOf(smallint), PU_LEVEL, nil);
     TRenderer3dFloors.visplanes3d[TRenderer3dFloors.lastvisplane3d].realbottom :=
-      Z_Malloc((SCREENWIDTH) * SizeOf(smallint), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((SCREENWIDTH) * SizeOf(smallint), PU_LEVEL, nil);
 
     maxvisplane3d := TRenderer3dFloors.lastvisplane3d;
   end;

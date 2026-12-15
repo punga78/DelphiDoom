@@ -27640,13 +27640,13 @@ begin
   pDO_mobjinfo := @DO_mobjinfo;
   if not Assigned(states) then
   begin
-    states := malloc(Ord(DO_NUMSTATES) * SizeOf(state_t));
+    states := TDelphiRoutines.malloc(Ord(DO_NUMSTATES) * SizeOf(state_t));
     TDelphiRoutines.memcpy(states, @DO_states, Ord(DO_NUMSTATES) * SizeOf(state_t));
   end;
 
   if not Assigned(sprnames) then
   begin
-    sprnames := malloc(Ord(DO_NUMSPRITES) * 4 + 4);
+    sprnames := TDelphiRoutines.malloc(Ord(DO_NUMSPRITES) * 4 + 4);
     for LIndex := 0 to Ord(DO_NUMSPRITES) - 1 do
       sprnames[LIndex] := Ord(DO_sprnames[LIndex][1]) +
                           Ord(DO_sprnames[LIndex][2]) shl 8 +
@@ -27657,7 +27657,7 @@ begin
 
   if not Assigned(mobjinfo) then
   begin
-    mobjinfo := malloc(Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
+    mobjinfo := TDelphiRoutines.malloc(Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
     TDelphiRoutines.memcpy(mobjinfo, @DO_mobjinfo, Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
     for LIndex := 0 to Ord(DO_NUMMOBJTYPES) - 1 do
       if mobjinfo[LIndex].normalspeed = 0 then

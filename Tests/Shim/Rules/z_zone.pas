@@ -15,29 +15,43 @@ const
   PU_STATIC = 1;
   PU_LEVEL = 50;
 
-function Z_Malloc(const size: integer; tag: integer; user: pointer): pointer;
-
-procedure Z_Free(ptr: pointer);
-
-function Z_Realloc(ptr: pointer; const size: integer; tag: integer; user: pointer): pointer;
+type
+  /// <summary>
+  ///   The zone calls of the real z_zone that the rules make (issue #273: no free delegate any more).
+  /// </summary>
+  TZoneRoutines = class sealed
+  public
+    /// <summary>
+    ///   Gives zeroed memory from the heap: the tag and the owner do not matter in the rule tests.
+    /// </summary>
+    class function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer; static;
+    /// <summary>
+    ///   Frees memory given by Z_Malloc.
+    /// </summary>
+    class procedure Z_Free(APointer: pointer); static;
+    /// <summary>
+    ///   Resizes memory given by Z_Malloc.
+    /// </summary>
+    class function Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer; static;
+  end;
 
 implementation
 
-function Z_Malloc(const size: integer; tag: integer; user: pointer): pointer;
+class function TZoneRoutines.Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
 begin
-  GetMem(result, size);
-  FillChar(result^, size, 0);
+  GetMem(Result, ASize);
+  FillChar(Result^, ASize, 0);
 end;
 
-procedure Z_Free(ptr: pointer);
+class procedure TZoneRoutines.Z_Free(APointer: pointer);
 begin
-  FreeMem(ptr);
+  FreeMem(APointer);
 end;
 
-function Z_Realloc(ptr: pointer; const size: integer; tag: integer; user: pointer): pointer;
+class function TZoneRoutines.Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer;
 begin
-  result := ptr;
-  ReallocMem(result, size);
+  Result := APointer;
+  ReallocMem(Result, ASize);
 end;
 
 end.

@@ -28,7 +28,7 @@ uses
 
 class function TEngineStartupNumbers.EngineParseNumber(const AText: string): Integer;
 begin
-  Result := atoi(AText);
+  Result := TDelphiRoutines.atoi(AText);
 end;
 
 end.

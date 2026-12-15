@@ -36,31 +36,10 @@ uses
 
 //==============================================================================
 //
-// P_ForceLightning
-//
-//==============================================================================
-procedure P_ForceLightning(const ATics: integer = 0);
-
-//==============================================================================
-//
-// P_InitFTAnims
-//
-//==============================================================================
-procedure P_InitFTAnims;
-
-//==============================================================================
-//
 // P_AnimateSurfaces
 //
 //==============================================================================
 procedure P_AnimateSurfaces;
-
-//==============================================================================
-//
-// P_InitLightning
-//
-//==============================================================================
-procedure P_InitLightning;
 
 const
   MAXLINEANIMS = 1024; // JVAL original was 64
@@ -394,7 +373,7 @@ begin
     exit;
   end;
 
-  THexenAnimData.LightningLightLevels := Z_Malloc(LSectorCount * SizeOf(integer), PU_LEVEL, nil);
+  THexenAnimData.LightningLightLevels := TZoneRoutines.Z_Malloc(LSectorCount * SizeOf(integer), PU_LEVEL, nil);
   THexenAnimData.NextLightningFlash := ((TEngineRandomRoutines.P_Random and 15) + 5) * TICRATE; // don't flash at level start
 end;
 
@@ -448,7 +427,7 @@ begin
       end
       else
       begin
-        LAnim.index := R_FlatNumForName(LScanner.AsString);
+        LAnim.index := TRendererData.R_FlatNumForName(LScanner.AsString);
         THexenAnimationRoutines.animatedflatslist.Add(LAnim.index);
       end;
     end
@@ -460,7 +439,7 @@ begin
       end
       else
       begin
-        LAnim.index := R_TextureNumForName(LScanner.AsString);
+        LAnim.index := TRendererData.R_TextureNumForName(LScanner.AsString);
         THexenAnimationRoutines.animatedtextureslist.Add(LAnim.index);
       end;
     end;
@@ -560,21 +539,6 @@ end;
 procedure P_AnimateSurfaces;
 begin
   THexenAnimationRoutines.P_AnimateSurfaces;
-end;
-
-procedure P_ForceLightning(const ATics: integer);
-begin
-  THexenAnimationRoutines.P_ForceLightning(ATics);
-end;
-
-procedure P_InitLightning;
-begin
-  THexenAnimationRoutines.P_InitLightning;
-end;
-
-procedure P_InitFTAnims;
-begin
-  THexenAnimationRoutines.P_InitFTAnims;
 end;
 
 end.

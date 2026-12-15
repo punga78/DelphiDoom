@@ -30,20 +30,6 @@ unit p_ambient;
 
 interface
 
-//==============================================================================
-//
-// P_AddAmbientSfx
-//
-//==============================================================================
-procedure P_AddAmbientSfx(const ASequence: integer);
-
-//==============================================================================
-//
-// P_AmbientSound
-//
-//==============================================================================
-procedure P_AmbientSound;
-
 type
   /// <summary>
   ///   The ambient sounds of Heretic as static methods with the names of the old free routines (issue #266): no virtual call
@@ -454,16 +440,6 @@ begin
         I_Error('P_AmbientSound(): Unknown afxcmd %d', [LCommand]);
     end;
   until LDone;
-end;
-
-procedure P_AddAmbientSfx(const ASequence: integer);
-begin
-  TAmbientSoundRoutines.P_AddAmbientSfx(ASequence);
-end;
-
-procedure P_AmbientSound;
-begin
-  TAmbientSoundRoutines.P_AmbientSound;
 end;
 
 end.

@@ -43,44 +43,6 @@ type
   // stile-ok: S06 nome storico, lo usa il catalogo degli script di ActorDef
   psscripttype_t = (pst_normal, pst_global, pst_none);
 
-//==============================================================================
-//
-// PS_ConfigureStateServices
-// The log of the events and of the serializer of the script state, given by the
-// composition root (before PS_Init)
-//
-//==============================================================================
-procedure PS_ConfigureStateServices(const ALog: ILog);
-
-//==============================================================================
-//
-// PS_Init
-//
-//==============================================================================
-procedure PS_Init;
-
-//==============================================================================
-//
-// PS_AddSourceScript
-//
-//==============================================================================
-procedure PS_AddSourceScript(const AScriptName: string; const AScript: string;
-  const AScriptType: psscripttype_t);
-
-//==============================================================================
-//
-// PS_AddCompiledScript
-//
-//==============================================================================
-procedure PS_AddCompiledScript(const AScriptName: string; const AScript: string);
-
-//==============================================================================
-//
-// PS_LinkScriptEvents
-//
-//==============================================================================
-procedure PS_LinkScriptEvents(const AMapName: string);
-
 //-------------------- Map Script Serialization --------------------------------
 
 //==============================================================================
@@ -203,11 +165,6 @@ begin
   ps_state_log := ALog;
 end;
 
-procedure PS_ConfigureStateServices(const ALog: ILog);
-begin
-  TScriptMainRoutines.PS_ConfigureStateServices(ALog);
-end;
-
 //==============================================================================
 //
 // TScriptMainRoutines.PS_StateLog
@@ -293,12 +250,12 @@ begin
     printf('Please specify the output file.'#13#10);
     Exit;
   end;
-  if strupper(TDelphiRoutines.fexpand(ASource)) = strupper(TDelphiRoutines.fexpand(ADestination)) then
+  if TDelphiRoutines.strupper(TDelphiRoutines.fexpand(ASource)) = TDelphiRoutines.strupper(TDelphiRoutines.fexpand(ADestination)) then
   begin
     printf('Source file and destination file can not be the same.'#13#10);
     Exit;
   end;
-  if not fexists(ASource) then
+  if not TDelphiRoutines.fexists(ASource) then
   begin
     I_Warning('CmdCompileScript(): Source file %s not found.'#13#10, [ASource]);
     Exit;
@@ -325,12 +282,12 @@ begin
     I_Warning('pscomp: Can not compile script:'#13#10);
     for LIndex := 0 to LList.Count - 1 do
     begin
-      I_Warning(IntToStrZfill(6, LIndex + 1) + ': ' + LList.Strings[LIndex] + #13#10);
+      I_Warning(TDelphiRoutines.IntToStrZfill(6, LIndex + 1) + ': ' + LList.Strings[LIndex] + #13#10);
     end;
     for LIndex := 0 to PS_Manager.DoomCompiler.MsgCount - 1 do
     begin
       I_Warning('//---------------------------------------------------------'#13#10);
-      I_Warning(' Pos: ' + IntToStrZFill(6, PS_Manager.DoomCompiler.Msg[LIndex].Pos) +
+      I_Warning(' Pos: ' + TDelphiRoutines.IntToStrZfill(6, PS_Manager.DoomCompiler.Msg[LIndex].Pos) +
                 ' Compiler: ' + string(PS_Manager.DoomCompiler.Msg[LIndex].MessageToString) + #13#10);
       I_Warning(' <<' + Copy(LList.Text, PS_Manager.DoomCompiler.Msg[LIndex].Pos, 80) + '>>'#13#10);
       I_Warning('//---------------------------------------------------------'#13#10);
@@ -357,11 +314,6 @@ begin
       Result := TMainRoutines.devparm;
     end);
   TConsoleCommandRoutines.C_AddCmd('compile, compilescript, pscomp', @TScriptMainRoutines.CmdCompileScript);
-end;
-
-procedure PS_Init;
-begin
-  TScriptMainRoutines.PS_Init;
 end;
 
 //==============================================================================
@@ -391,12 +343,6 @@ begin
   PS_Manager.AddSourceFile(AScriptName, AScript, TScriptKind(Ord(AScriptType)));
 end;
 
-procedure PS_AddSourceScript(const AScriptName: string; const AScript: string;
-  const AScriptType: psscripttype_t);
-begin
-  TScriptMainRoutines.PS_AddSourceScript(AScriptName, AScript, AScriptType);
-end;
-
 //==============================================================================
 //
 // PS_AddCompiledScript
@@ -416,20 +362,15 @@ begin
   begin
     printf('PS_AddCompiledScript(): Adding script "%s" (file "%s")'#13#10, [AScriptName, AScript]);
     LSize := LStream.Size;
-    LBytes := malloc(LSize);
+    LBytes := TDelphiRoutines.malloc(LSize);
     LStream.Seek(0, sFromBeginning);
     LStream.Read(LBytes^, LSize);
     for LIndex := 0 to LSize - 1 do
       LData := LData + Chr(LBytes[LIndex]);
-    memfree(pointer(LBytes), LSize);
+    TDelphiRoutines.memfree(pointer(LBytes), LSize);
   end;
   LStream.Free;
   PS_Manager.AddCompiledFile(AScriptName, LData);
-end;
-
-procedure PS_AddCompiledScript(const AScriptName: string; const AScript: string);
-begin
-  TScriptMainRoutines.PS_AddCompiledScript(AScriptName, AScript);
 end;
 
 //==============================================================================
@@ -497,11 +438,6 @@ end;
 class procedure TScriptMainRoutines.PS_LinkScriptEvents(const AMapName: string);
 begin
   PS_Manager.LinkScriptEvents(AMapName);
-end;
-
-procedure PS_LinkScriptEvents(const AMapName: string);
-begin
-  TScriptMainRoutines.PS_LinkScriptEvents(AMapName);
 end;
 
 // Events

@@ -177,7 +177,7 @@ end;
 procedure TStrifeLevelRules.SpawnDeathmatchPlayer(APlayer: Integer);
 begin
   TGameSession.Players[APlayer].mo := nil;
-  G_DeathMatchSpawnPlayer(APlayer);
+  TGameRoutines.G_DeathMatchSpawnPlayer(APlayer);
 end;
 
 procedure TStrifeLevelRules.AfterDeathmatchSpawn;

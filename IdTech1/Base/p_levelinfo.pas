@@ -87,13 +87,13 @@ class function TLevelInfoRoutines.P_GetLevelInfo(const ALevelname: string): Plev
 var
   LCheck: string;
 begin
-  LCheck := strupper(ALevelname);
+  LCheck := TDelphiRoutines.strupper(ALevelname);
   result := TLevelInfoData.levelinfo;
   while true do
   begin
     if not Assigned(result) then
     begin
-      result := Z_Malloc(SizeOf(levelinfo_t), PU_STATIC, nil);
+      result := TZoneRoutines.Z_Malloc(SizeOf(levelinfo_t), PU_STATIC, nil);
       TDelphiRoutines.ZeroMemory(result, SizeOf(levelinfo_t));
       result.levelname := TWadRoutines.stringtochar8(LCheck);
       result.next := TLevelInfoData.levelinfo;
@@ -121,11 +121,11 @@ begin
 {$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode,
 {$ENDIF}TGameSession.GameMap);
   LLinfo := P_GetLevelInfo(LLevelname);
-  LMusname := strtrim(strupper(TWadRoutines.char8tostring(LLinfo.musname)));
+  LMusname := TDelphiRoutines.strtrim(TDelphiRoutines.strupper(TWadRoutines.char8tostring(LLinfo.musname)));
   if LMusname = '' then
     exit;
   for LI := 0 to nummusic - 1 do
-    if LMusname = strupper(S_music[LI].name) then
+    if LMusname = TDelphiRoutines.strupper(S_music[LI].name) then
     begin
       TSoundRoutines.S_ChangeMusic(LI, true);
       exit;

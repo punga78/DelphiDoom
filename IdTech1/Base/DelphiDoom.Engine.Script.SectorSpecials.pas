@@ -187,8 +187,11 @@ end;
 
 procedure TEngineScriptSectorSpecials.ForceLightning(const ATics: Integer);
 begin
-{$IFNDEF HEXEN}TUdmfSpecRoutines.
-{$ENDIF}P_ForceLightning(ATics);
+{$IFDEF HEXEN}
+  THexenAnimationRoutines.P_ForceLightning(ATics);
+{$ELSE}
+  TUdmfSpecRoutines.P_ForceLightning(ATics);
+{$ENDIF}
 end;
 
 function TEngineScriptSectorSpecials.BuildPillar(var AArguments: TScriptSpecialArguments;

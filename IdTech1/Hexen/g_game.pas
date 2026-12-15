@@ -44,21 +44,6 @@ uses
   d_ticcmd;
 
 //==============================================================================
-// G_DeathMatchSpawnPlayer
-//
-// GAME
-//
-//==============================================================================
-procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
-
-//==============================================================================
-//
-// G_InitNew
-//
-//==============================================================================
-procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-
-//==============================================================================
 //
 // G_CmdNewGame
 //
@@ -75,13 +60,6 @@ procedure G_CmdNewGame(const AParm1, AParm2: string);
 //==============================================================================
 procedure G_LoadGame(ASlot: integer);
 
-//==============================================================================
-//
-// G_DoLoadGame
-//
-//==============================================================================
-procedure G_DoLoadGame;
-
 { Called by TMenuRoutines.M_Responder. }
 
 //==============================================================================
@@ -90,13 +68,6 @@ procedure G_DoLoadGame;
 //
 //==============================================================================
 procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
-
-//==============================================================================
-//
-// G_Ticker
-//
-//==============================================================================
-procedure G_Ticker;
 
 //==============================================================================
 //
@@ -278,20 +249,6 @@ var
 
   angleturn: array[0..2] of integer = (640, 1280, 320);
 
-//==============================================================================
-//
-// G_NeedsCompatibilityMode
-//
-//==============================================================================
-function G_NeedsCompatibilityMode: boolean;
-
-//==============================================================================
-//
-// G_PlayingEngineVersion
-//
-//==============================================================================
-function G_PlayingEngineVersion: byte;
-
 type
 //
 // LOAD GAME MENU
@@ -316,42 +273,6 @@ var
 
 const
   SAVEGAMESIZE = $80000; // Originally $2C000
-
-//==============================================================================
-//
-// G_ConfigureInput
-//
-// The poller of the input, given by the composition root: the caps lock is the speed
-// with autorunmode = 2. Without it G_BuildTiccmd stops with I_Error.
-//
-//==============================================================================
-procedure G_ConfigureInput(const APoller: IInputPoller);
-
-//==============================================================================
-//
-// G_ConfigureNetGame
-// The network, given by the composition root
-//
-//==============================================================================
-procedure G_ConfigureNetGame(const ANetGame: IEngineNetGame);
-
-//==============================================================================
-//
-// G_ConfigureScreenshot
-// The screenshots, given by the composition root
-//
-//==============================================================================
-procedure G_ConfigureScreenshot(const AScreenshot: IEngineScreenshot);
-
-//==============================================================================
-//
-// G_ConfigureLevel
-//
-// The loading of the levels, given by the composition root: G_DoLoadLevel calls it.
-// Without it the game stops with I_Error.
-//
-//==============================================================================
-procedure G_ConfigureLevel(const ALoader: ILevelLoader);
 
 type
   /// <summary>
@@ -516,16 +437,6 @@ var
   g_netgame_ref: IEngineNetGame = nil;
   g_screenshot_ref: IEngineScreenshot = nil;
 
-procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
-begin
-  TGameRoutines.G_DeathMatchSpawnPlayer(APlayerNum);
-end;
-
-procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-begin
-  TGameRoutines.G_InitNew(ASkill, AEpisode, AMap);
-end;
-
 procedure G_CmdNewGame(const AParm1, AParm2: string);
 begin
   TGameRoutines.G_CmdNewGame(AParm1, AParm2);
@@ -536,19 +447,9 @@ begin
   TGameRoutines.G_LoadGame(ASlot);
 end;
 
-procedure G_DoLoadGame;
-begin
-  TGameRoutines.G_DoLoadGame;
-end;
-
 procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
 begin
   TGameRoutines.G_CmdSaveGame(ASlotName, ADescription);
-end;
-
-procedure G_Ticker;
-begin
-  TGameRoutines.G_Ticker;
 end;
 
 procedure G_ScreenShot;
@@ -559,36 +460,6 @@ end;
 procedure G_Completed(AMap, APosition: integer);
 begin
   TGameRoutines.G_Completed(AMap, APosition);
-end;
-
-function G_NeedsCompatibilityMode: boolean;
-begin
-  Result := TGameRoutines.G_NeedsCompatibilityMode;
-end;
-
-function G_PlayingEngineVersion: byte;
-begin
-  Result := TGameRoutines.G_PlayingEngineVersion;
-end;
-
-procedure G_ConfigureInput(const APoller: IInputPoller);
-begin
-  TGameRoutines.G_ConfigureInput(APoller);
-end;
-
-procedure G_ConfigureNetGame(const ANetGame: IEngineNetGame);
-begin
-  TGameRoutines.G_ConfigureNetGame(ANetGame);
-end;
-
-procedure G_ConfigureScreenshot(const AScreenshot: IEngineScreenshot);
-begin
-  TGameRoutines.G_ConfigureScreenshot(AScreenshot);
-end;
-
-procedure G_ConfigureLevel(const ALoader: ILevelLoader);
-begin
-  TGameRoutines.G_ConfigureLevel(ALoader);
 end;
 
 //==============================================================================
@@ -1281,7 +1152,7 @@ begin
   //  a flat. The data is in the WAD only because
   //  we look for an actual index, instead of simply
   //  setting one.
-  TRendererSky.skyflatnum := R_FlatNumForName(SKYFLATNAME);
+  TRendererSky.skyflatnum := TRendererData.R_FlatNumForName(SKYFLATNAME);
 
   TGameSessionData.levelstarttic := TGameSession.GameTic;        // for time calculation
 
@@ -1315,7 +1186,7 @@ begin
   TGameSession.displayplayer := TGameSession.ConsolePlayer;    // view the guy you are playing
   TGameSession.starttime := TSystemRoutines.I_GetTime;
   TGameSession.GameAction := ga_nothing;
-  Z_CheckHeap;
+  TZoneRoutines.Z_CheckHeap;
 
   // clear cmd building stuff
   TDelphiRoutines.ZeroMemory(@TGameSession.gamekeydown, SizeOf(TGameSession.gamekeydown));
@@ -1934,7 +1805,7 @@ begin
     exit;
   end;
 
-  LSlot := atoi(ASlotName, -1);
+  LSlot := TDelphiRoutines.atoi(ASlotName, -1);
 
   if (LSlot < 0) or (LSlot >= Ord(load_end)) then
   begin
@@ -1990,16 +1861,16 @@ begin
     exit;
   end;
 
-  LMap := atoi(AParm1, -1);
+  LMap := TDelphiRoutines.atoi(AParm1, -1);
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LMap)) < 0 then
   begin
-    LMapname := strupper(AParm1);
+    LMapname := TDelphiRoutines.strupper(AParm1);
 
     if length(LMapname) = 5 then
       if (LMapname[1] = 'M') then
         if (LMapname[2] = 'A') then
           if (LMapname[3] = 'P') then
-            LMap := atoi(LMapname[4] + LMapname[5], -1);
+            LMap := TDelphiRoutines.atoi(LMapname[4] + LMapname[5], -1);
   end;
 
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LMap)) > -1 then
@@ -2127,7 +1998,7 @@ begin
       ga_singlereborn:
         TGameRoutines.G_DoSingleReborn;
       ga_playdemo:
-        G_DoPlayDemo;
+        TGameDemoRoutines.G_DoPlayDemo;
       ga_completed:
         TGameRoutines.G_DoCompleted;
       ga_victory:

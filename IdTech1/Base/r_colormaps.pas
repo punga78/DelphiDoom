@@ -41,22 +41,6 @@ uses
   DelphiDoom.Palette.Intf,
   DelphiDoom.Engine.Palette.Intf;
 
-//==============================================================================
-//
-// R_InitCustomColormaps
-//
-//==============================================================================
-/// <summary>Loads the colormaps between C_START and C_END.</summary>
-procedure R_InitCustomColormaps;
-
-//==============================================================================
-//
-// R_ShutDownCustomColormaps
-//
-//==============================================================================
-/// <summary>Frees the list of the custom colormaps.</summary>
-procedure R_ShutDownCustomColormaps;
-
 type
   // stile-ok: S06 historical name, shared with the renderer and the savegames
   customcolormap_t = record
@@ -134,16 +118,6 @@ var
   default_palette: IEngineDefaultPalette = nil;
   light_tables: ILightTableCalculator = nil;
 
-procedure R_InitCustomColormaps;
-begin
-  TRendererColormaps.R_InitCustomColormaps;
-end;
-
-procedure R_ShutDownCustomColormaps;
-begin
-  TRendererColormaps.R_ShutDownCustomColormaps;
-end;
-
 //==============================================================================
 //
 // R_ConfigureCustomColormaps
@@ -179,7 +153,7 @@ begin
 
   SetLength(LNames, TWadRoutines.W_NumLumps);
   for LIndex := 0 to High(LNames) do
-    LNames[LIndex] := strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)));
+    LNames[LIndex] := TDelphiRoutines.strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)));
   LLumps := TCustomColormapLumps.Select(LNames);
 
   TRendererColormapsState.numcustomcolormaps := Length(LLumps);
@@ -192,7 +166,7 @@ begin
     for LEntry := 0 to 255 do
       LColors[LEntry] := default_palette.Colors^[LEntry];
 
-    TRendererColormapsState.customcolormaps := mallocz(TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
+    TRendererColormapsState.customcolormaps := TDelphiRoutines.mallocz(TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
     for LIndex := 0 to TRendererColormapsState.numcustomcolormaps - 1 do
     begin
       LLumpLength := TWadRoutines.W_LumpLength(LLumps[LIndex]);
@@ -202,7 +176,7 @@ begin
       // number of colormaps of the game gets the last one repeated
       LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
       LBytes := colormap_preparer.ExpandRows(LBytes, NUMCOLORMAPS, LMaps);
-      TRendererColormapsState.customcolormaps[LIndex].colormap := Z_Malloc(Length(LBytes), PU_STATIC, nil);
+      TRendererColormapsState.customcolormaps[LIndex].colormap := TZoneRoutines.Z_Malloc(Length(LBytes), PU_STATIC, nil);
       TDelphiRoutines.memcpy(TRendererColormapsState.customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));
       TRendererColormapsState.customcolormaps[LIndex].lump := LLumps[LIndex];
       TRendererColormapsState.customcolormaps[LIndex].name := ShortString(LNames[LLumps[LIndex]]);
@@ -232,7 +206,7 @@ class procedure TRendererColormaps.R_ShutDownCustomColormaps;
 begin
   if TRendererColormapsState.numcustomcolormaps > 0 then
   begin
-    memfree(Pointer(TRendererColormapsState.customcolormaps), TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
+    TDelphiRoutines.memfree(Pointer(TRendererColormapsState.customcolormaps), TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
     TRendererColormapsState.numcustomcolormaps := 0;
   end;
 end;
@@ -247,7 +221,7 @@ var
   LIndex: integer;
   LName: string;
 begin
-  LName := strupper(AName);
+  LName := TDelphiRoutines.strupper(AName);
   for LIndex := 0 to TRendererColormapsState.numcustomcolormaps - 1 do
     if TRendererColormapsState.customcolormaps[LIndex].name = LName then
     begin

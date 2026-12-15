@@ -350,7 +350,7 @@ var
 
   function _getLcount(const ASec: Psector_t): integer;
   begin
-    if G_NeedsCompatibilityMode and (ASec.linecount < LLinecount) then
+    if TGameRoutines.G_NeedsCompatibilityMode and (ASec.linecount < LLinecount) then
       result := ASec.linecount
     else
       result := LLinecount;
@@ -406,7 +406,7 @@ var
 
   function _getLcount(const ASec: Psector_t): integer;
   begin
-    if G_NeedsCompatibilityMode and (ASec.linecount < LLinecount) then
+    if TGameRoutines.G_NeedsCompatibilityMode and (ASec.linecount < LLinecount) then
       result := ASec.linecount
     else
       result := LLinecount;

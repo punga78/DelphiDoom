@@ -114,6 +114,20 @@ begin
 end;
 {$IFEND}
 
+{$IF NOT DECLARED(R_NameForSideTexture)}
+function R_NameForSideTexture(const ASide: SmallInt): char8_t;
+begin
+  Result := TRendererData.R_NameForSideTexture(ASide);
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(PS_AddSourceScript) AND DECLARED(TScriptMainRoutines)}
+procedure PS_AddSourceScript(const AScriptName: string; const AScript: string; const AScriptType: psscripttype_t);
+begin
+  TScriptMainRoutines.PS_AddSourceScript(AScriptName, AScript, AScriptType);
+end;
+{$IFEND}
+
 {$IF NOT DECLARED(PS_EventActorDied) AND DECLARED(TScriptMainRoutines)}
 procedure PS_EventActorDied(AActor: Pmobj_t; AKiller: Pmobj_t);
 begin

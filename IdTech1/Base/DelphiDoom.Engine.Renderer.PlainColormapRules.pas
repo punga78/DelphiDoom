@@ -54,7 +54,7 @@ uses
 
 procedure TRendererPlainColormapRules.StoreBaseColormaps(const ABytes: Pointer; const ALength: Integer);
 begin
-  TRendererData.colormaps := Z_Malloc(ALength, PU_STATIC, nil);
+  TRendererData.colormaps := TZoneRoutines.Z_Malloc(ALength, PU_STATIC, nil);
   TDelphiRoutines.memcpy(TRendererData.colormaps, ABytes, ALength);
   TVideoRoutines.v_translation := TRendererData.colormaps;
 end;

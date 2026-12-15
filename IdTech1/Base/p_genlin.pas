@@ -401,7 +401,7 @@ manual_floor:
 
     // new floor thinker
     result := 1;
-    LFloor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    LFloor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@LFloor.thinker);
     LSec.floordata := LFloor;
     LFloor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
@@ -598,7 +598,7 @@ manual_ceiling:
 
     // new ceiling thinker
     result := 1;
-    LCeiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
+    LCeiling := TZoneRoutines.Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker (@LCeiling.thinker);
     LSec.ceilingdata := LCeiling; //jff 2/22/98
     LCeiling.thinker._function.acp1 := @TCeilingRoutines.T_MoveCeiling;
@@ -798,7 +798,7 @@ manual_lift:
 
     // Setup the plat thinker
     result := 1;
-    LPlat := Z_Malloc(SizeOf(plat_t), PU_LEVSPEC, nil);
+    LPlat := TZoneRoutines.Z_Malloc(SizeOf(plat_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@LPlat.thinker);
 
     LPlat.sector := LSec;
@@ -949,7 +949,7 @@ manual_stair:
 
     // new floor thinker
     result := 1;
-    LFloor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    LFloor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@LFloor.thinker);
     LSec.floordata := LFloor;
     LFloor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
@@ -1031,7 +1031,7 @@ manual_stair:
 
         LSec := LTsec;
         LSecnum := LNewsecnum;
-        LFloor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+        LFloor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
 
         TTickRoutines.P_AddThinker(@LFloor.thinker);
 
@@ -1124,7 +1124,7 @@ manual_crusher:
 
     // new ceiling thinker
     result := 1;
-    LCeiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
+    LCeiling := TZoneRoutines.Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker (@LCeiling.thinker);
     LSec.ceilingdata := LCeiling; //jff 2/22/98
     LCeiling.thinker._function.acp1 := @TCeilingRoutines.T_MoveCeiling;
@@ -1221,7 +1221,7 @@ manual_locked:
 
     // new door thinker
     result := 1;
-    LDoor := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+    LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker (@LDoor.thinker);
     LSec.ceilingdata := LDoor; //jff 2/22/98
     LDoor.thinker._function.acp1 := @TDoorRoutines.T_VerticalDoor;
@@ -1340,7 +1340,7 @@ manual_door:
 
     // new door thinker
     result := 1;
-    LDoor := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+    LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@LDoor.thinker);
     LSec.ceilingdata := LDoor; //jff 2/22/98
 

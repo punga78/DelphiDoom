@@ -348,8 +348,8 @@ begin
     len := TWadRoutines.W_LumpLength(lump);
     len := len div SizeOf(wad_animdef_t);
     wadanims := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-    TSpecRulesData.animdefs := Z_Malloc((len + 1) * SizeOf(animdef_t), PU_STATIC, nil);
-    TSpecRulesData.anims := Z_Malloc((len + 1) * SizeOf(anim_t), PU_STATIC, nil);
+    TSpecRulesData.animdefs := TZoneRoutines.Z_Malloc((len + 1) * SizeOf(animdef_t), PU_STATIC, nil);
+    TSpecRulesData.anims := TZoneRoutines.Z_Malloc((len + 1) * SizeOf(anim_t), PU_STATIC, nil);
     ianimdef := @TSpecRulesData.animdefs[0];
     for i := 0 to len - 1 do
     begin
@@ -359,7 +359,7 @@ begin
       ianimdef.speed := wadanims[i].speed;
       inc(ianimdef);
     end;
-    Z_Free(wadanims);
+    TZoneRoutines.Z_Free(wadanims);
     ianimdef.istexture := false;
     ianimdef.endname := '';
     ianimdef.startname := '';
@@ -367,8 +367,8 @@ begin
   end;
   if TSpecRulesData.animdefs = nil then
   begin
-    TSpecRulesData.animdefs := Z_Malloc(SizeOf(fixedanimdefs), PU_STATIC, nil);
-    TSpecRulesData.anims := Z_Malloc((NUMFIXEDANIMDEFS + 1) * SizeOf(anim_t), PU_STATIC, nil);
+    TSpecRulesData.animdefs := TZoneRoutines.Z_Malloc(SizeOf(fixedanimdefs), PU_STATIC, nil);
+    TSpecRulesData.anims := TZoneRoutines.Z_Malloc((NUMFIXEDANIMDEFS + 1) * SizeOf(anim_t), PU_STATIC, nil);
     TDelphiRoutines.memcpy(TSpecRulesData.animdefs, @fixedanimdefs, SizeOf(fixedanimdefs));
   end;
 
@@ -389,8 +389,8 @@ begin
         continue;
       end;
 
-      lanim.picnum := R_TextureNumForName(string(ianimdef.endname));
-      lanim.basepic := R_TextureNumForName(string(ianimdef.startname));
+      lanim.picnum := TRendererData.R_TextureNumForName(string(ianimdef.endname));
+      lanim.basepic := TRendererData.R_TextureNumForName(string(ianimdef.startname));
       lanim.istexture := true;
       lanim.numpics := lanim.picnum - lanim.basepic + 1;
     end
@@ -402,14 +402,14 @@ begin
         continue;
       end;
 
-      lanim.picnum := R_FlatNumForName(string(ianimdef.endname));
-      lanim.basepic := R_FlatNumForName(string(ianimdef.startname));
+      lanim.picnum := TRendererData.R_FlatNumForName(string(ianimdef.endname));
+      lanim.basepic := TRendererData.R_FlatNumForName(string(ianimdef.startname));
       lanim.istexture := false;
       lanim.numpics := TRendererData.flats[lanim.picnum].lump - TRendererData.flats[lanim.basepic].lump + 1;
       // JVAL
       // Create new flats as nessesary
       for i := TRendererData.flats[lanim.basepic].lump to TRendererData.flats[lanim.picnum].lump do
-        R_NewFlatNumForLump(i);
+        TRendererData.R_NewFlatNumForLump(i);
     end;
 
     if lanim.numpics < 2 then
@@ -421,7 +421,7 @@ begin
     inc(ianimdef);
   end;
 
-  Z_Free(TSpecRulesData.animdefs);
+  TZoneRoutines.Z_Free(TSpecRulesData.animdefs);
 end;
 
 //==============================================================================
@@ -605,7 +605,7 @@ end;
 class function TSpecRoutines.P_CheckTag(line: Pline_t): boolean;
 begin
   // allow zero tags in compatibility mode
-  if G_PlayingEngineVersion <= VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion <= VERSION115 then
   begin
     result := true;
     exit;
@@ -723,7 +723,7 @@ begin
 
   oldcompatibility := true;
   // generalized types not recognized if demo older than VERSION116
-  if G_PlayingEngineVersion > VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION115 then
   begin
     oldcompatibility := false;
     // pointer to line function is nil by default, set non-null if
@@ -793,7 +793,7 @@ begin
         exit;
       linefunc := @TGenLineRoutines.EV_DoGenStairs;
     end
-    else if (G_PlayingEngineVersion > VERSION207) and (word(line.special) >= CGENCRUSHERBASE) then
+    else if (TGameRoutines.G_PlayingEngineVersion > VERSION207) and (word(line.special) >= CGENCRUSHERBASE) then
     begin
       // haleyjd 06/09/09: This was completely forgotten in BOOM, disabling
       // all generalized walk-over crusher types!
@@ -1722,7 +1722,7 @@ var
 begin
   oldcompatibility := true;
   // generalized types not recognized if demo older than VERSION116
-  if G_PlayingEngineVersion > VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION115 then
   begin
     oldcompatibility := false;
     // pointer to line function is nil by default, set non-null if
@@ -2208,7 +2208,7 @@ begin
     i := TArgvRoutines.M_CheckParm('-timer');
     if i <> 0 then
     begin
-      time := atoi(myargv[i + 1]) * 60 * TICRATE;
+      time := TDelphiRoutines.atoi(myargv[i + 1]) * 60 * TICRATE;
       TSpecRulesData.levelTimer := true;
       TSpecRulesData.levelTimeCount := time;
     end;
@@ -2461,7 +2461,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.TwoSidedByFlag: boolean;
 begin
-  result := G_PlayingEngineVersion <= VERSION115;
+  result := TGameRoutines.G_PlayingEngineVersion <= VERSION115;
 end;
 
 //==============================================================================
@@ -2471,7 +2471,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.NextSectorCompatible: boolean;
 begin
-  result := G_PlayingEngineVersion <= VERSION115;
+  result := TGameRoutines.G_PlayingEngineVersion <= VERSION115;
 end;
 
 //==============================================================================
@@ -2481,7 +2481,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.HighestFloorStart: fixed_t;
 begin
-  if G_PlayingEngineVersion > VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION115 then
     result := -32000 * FRACUNIT
   else
     result := -500 * FRACUNIT;
@@ -2494,7 +2494,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.LowestCeilingStart: fixed_t;
 begin
-  if G_PlayingEngineVersion > VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION115 then
     result := 32000 * FRACUNIT
   else
     result := MAXINT;
@@ -2507,7 +2507,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.HighestCeilingStart: fixed_t;
 begin
-  if G_PlayingEngineVersion > VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION115 then
     result := -32000 * FRACUNIT
   else
     result := 0;
@@ -2520,7 +2520,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.AdjoiningSectorsLimit: integer;
 begin
-  if G_NeedsCompatibilityMode then
+  if TGameRoutines.G_NeedsCompatibilityMode then
     result := 20
   else
     result := MAX_ADJOINING_SECTORS;

@@ -94,7 +94,7 @@ end;
 procedure TEngineScreenshotService.FixFormat;
 begin
   TDelphiRoutines.trimprocU(screenshotformat);
-  if CharPos('.', screenshotformat) = 1 then
+  if TDelphiRoutines.CharPos('.', screenshotformat) = 1 then
     Delete(screenshotformat, 1, 1);
   if screenshotformat = '' then
   begin

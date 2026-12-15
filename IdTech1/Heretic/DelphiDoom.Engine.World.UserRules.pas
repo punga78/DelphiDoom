@@ -763,7 +763,7 @@ begin
       newweapon := wp_gauntlets;
       // JVAL: If readyweapon is already the wp_gauntlets return to wp_staff
       // Only if we don't have old compatibility mode suspended
-      if not G_NeedsCompatibilityMode then
+      if not TGameRoutines.G_NeedsCompatibilityMode then
         if player.readyweapon = wp_gauntlets then
           newweapon := wp_staff;
     end;

@@ -78,7 +78,7 @@ end;
 
 function TEngineConsoleStartup.DefaultAutoExecExists: Boolean;
 begin
-  Result := fexists(DEFAUTOEXEC);
+  Result := TDelphiRoutines.fexists(DEFAUTOEXEC);
 end;
 
 procedure TEngineConsoleStartup.CreateDefaultAutoExec(const ALines: TArray<string>);

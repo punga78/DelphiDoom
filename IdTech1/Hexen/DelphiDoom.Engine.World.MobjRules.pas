@@ -487,7 +487,7 @@ var
   damage: integer;
   mom: integer;
 begin
-  if G_PlayingEngineVersion >= VERSION206 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION206 then
     damage := 10000  // always kill 'em
   else
   begin
@@ -652,7 +652,7 @@ begin
         begin // squat down
           pl.deltaviewheight := TDelphiRoutines._SHR3(mo.momz);
           // JVAL: 20211101 - Crouch
-          if G_PlayingEngineVersion >= VERSION207 then
+          if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
             pl.deltaviewheight := TEngineFixedRoutines.FixedMul(pl.deltaviewheight, TEngineFixedRoutines.FixedDiv(mo.height, mo.info.height));
           if mo.momz < -23 * FRACUNIT then
           begin
@@ -706,7 +706,7 @@ begin
       if mo.flags3_ex and MF3_EX_FLOORBOUNCE <> 0 then
       begin
         mo.momz := -mo.momz div 2;
-        if G_PlayingEngineVersion >= VERSION207 then
+        if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
           if mo.momz + oldz <= mo.floorz then
             mo.momz := 0;
       end
@@ -1755,7 +1755,7 @@ begin
   end;
 
   if ss.flags and SSF_BRIDGE <> 0 then
-    if G_PlayingEngineVersion >= VERSION204 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION204 then
     begin
       result := FLOOR_SOLID;
       exit;
@@ -1958,14 +1958,14 @@ begin
 
   if flags_ex and MF_EX_FLOORHUGGER <> 0 then
   begin
-    if G_PlayingEngineVersion >= VERSION142 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION142 then
       z := source.floorz
     else
       z := ONFLOORZ;
   end
   else if flags_ex and MF_EX_CEILINGHUGGER <> 0 then
   begin
-    if G_PlayingEngineVersion >= VERSION142 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION142 then
       z := source.ceilingz
     else
       z := ONCEILINGZ;
@@ -2138,7 +2138,7 @@ begin
   y := source.y;
   if _type = Ord(MT_LIGHTNING_FLOOR) then
   begin
-    if G_PlayingEngineVersion >= VERSION142 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION142 then
       z := source.floorz
     else
       z := ONFLOORZ;
@@ -2146,7 +2146,7 @@ begin
   end
   else if _type = Ord(MT_LIGHTNING_CEILING) then
   begin
-    if G_PlayingEngineVersion >= VERSION142 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION142 then
       z := source.ceilingz
     else
       z := ONCEILINGZ;
@@ -2608,7 +2608,7 @@ begin
   else if mo.flags and MF_MISSILE <> 0 then
   begin
     // JVAL: 20211121 - New bounch on walls mechanics
-    if (G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) and
+    if (TGameRoutines.G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) and
       (mo.flags2 and MF2_FLOORBOUNCE = 0) and (TMapRoutines.BlockingMobj = nil) then
     begin
       TBouncingRoutines.P_WallBounceMobj(mo, TMapCheck.BounceLine);
@@ -2826,7 +2826,7 @@ begin
   end
   else if (mobj.z <> mobj.floorz) or (mobj.momz <> 0) or (TMapRoutines.BlockingMobj <> nil) then
   begin  // Handle Z momentum and gravity
-    if ((mobj.player <> nil) and (G_PlayingEngineVersion >= VERSION207)) or (mobj.flags2 and MF2_PASSMOBJ <> 0) then
+    if ((mobj.player <> nil) and (TGameRoutines.G_PlayingEngineVersion >= VERSION207)) or (mobj.flags2 and MF2_PASSMOBJ <> 0) then
     begin
       onmo := TMapBaseRoutines.P_CheckOnmobj(mobj);
       if onmo = nil then

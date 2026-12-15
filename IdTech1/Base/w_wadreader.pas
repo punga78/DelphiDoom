@@ -134,7 +134,7 @@ begin
   if aname = '' then
     Exit;
   Clear;
-  if not fexists(aname) then
+  if not TDelphiRoutines.fexists(aname) then
   begin
     I_Warning('TWadReader.OpenWadFile(): Can not find WAD file ' + aname + #13#10);
     Exit;
@@ -207,7 +207,7 @@ begin
   if (FSource <> nil) and (id >= 0) and (id < FSource.Count) then
   begin
     bufsize := FSource.Entries[id].Size;
-    buf := malloc(bufsize);
+    buf := TDelphiRoutines.malloc(bufsize);
     FSource.ReadEntryInto(id, buf);
     Result := true;
   end

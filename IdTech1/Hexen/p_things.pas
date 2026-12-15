@@ -148,48 +148,6 @@ const
     MT_WRAITHFX2          // T_SPARK_DRIP
   );
 
-//==============================================================================
-//
-// EVH_ThingActivate
-//
-//==============================================================================
-function EVH_ThingActivate(ATid: integer): boolean;
-
-//==============================================================================
-//
-// EVH_ThingDeactivate
-//
-//==============================================================================
-function EVH_ThingDeactivate(ATid: integer): boolean;
-
-//==============================================================================
-//
-// EVH_ThingRemove
-//
-//==============================================================================
-function EVH_ThingRemove(ATid: integer): boolean;
-
-//==============================================================================
-//
-// EVH_ThingDestroy
-//
-//==============================================================================
-function EVH_ThingDestroy(ATid: integer): boolean;
-
-//==============================================================================
-//
-// EVH_ThingProjectile
-//
-//==============================================================================
-function EVH_ThingProjectile(AArgs: PByteArray; AGravity: boolean): boolean;
-
-//==============================================================================
-//
-// EVH_ThingSpawn
-//
-//==============================================================================
-function EVH_ThingSpawn(AArgs: PByteArray; AFog: boolean): boolean;
-
 type
   /// <summary>
   ///   The thing specials of Hexen as static methods with the names of the old free routines (issue #266): no virtual call
@@ -609,36 +567,6 @@ begin
       Result := true;
     end;
   end;
-end;
-
-function EVH_ThingProjectile(AArgs: PByteArray; AGravity: boolean): boolean;
-begin
-  Result := THexenThingRoutines.EVH_ThingProjectile(AArgs, AGravity);
-end;
-
-function EVH_ThingSpawn(AArgs: PByteArray; AFog: boolean): boolean;
-begin
-  Result := THexenThingRoutines.EVH_ThingSpawn(AArgs, AFog);
-end;
-
-function EVH_ThingActivate(ATid: integer): boolean;
-begin
-  Result := THexenThingRoutines.EVH_ThingActivate(ATid);
-end;
-
-function EVH_ThingDeactivate(ATid: integer): boolean;
-begin
-  Result := THexenThingRoutines.EVH_ThingDeactivate(ATid);
-end;
-
-function EVH_ThingRemove(ATid: integer): boolean;
-begin
-  Result := THexenThingRoutines.EVH_ThingRemove(ATid);
-end;
-
-function EVH_ThingDestroy(ATid: integer): boolean;
-begin
-  Result := THexenThingRoutines.EVH_ThingDestroy(ATid);
 end;
 
 end.

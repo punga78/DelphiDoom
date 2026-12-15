@@ -396,7 +396,7 @@ begin
     end;
   end;
 
-  zvertexes := mallocz(TSetupBaseRoutines.numvertexes * SizeOf(zvertex_t));
+  zvertexes := TDelphiRoutines.mallocz(TSetupBaseRoutines.numvertexes * SizeOf(zvertex_t));
 
   for i := TSetupBaseRoutines.numsubsectors - 1 downto 0 do
     if TSetupBaseRoutines.subsectors[i].sector = sec then
@@ -425,7 +425,7 @@ begin
         ((TSlopeLocalRoutines.zvertex(refline.v1, zvertexes).zc - TSlopeLocalRoutines.zvertex(refline.v2, zvertexes).zc) / FRACUNIT) / TSlopeLocalRoutines.linelen(refline);
   end;
 
-  memfree(Pointer(zvertexes), SizeOf(zvertex_t));
+  TDelphiRoutines.memfree(Pointer(zvertexes), SizeOf(zvertex_t));
 end;
 
 //==============================================================================

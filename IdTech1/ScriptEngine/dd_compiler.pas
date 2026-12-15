@@ -385,7 +385,7 @@ begin
 
       for LIndex := 0 to LCompiler.MsgCount - 1 do
       begin
-        AMessages := AMessages + ' Pos: ' + IntToStrZFill(6, LCompiler.Msg[LIndex].Pos) +
+        AMessages := AMessages + ' Pos: ' + TDelphiRoutines.IntToStrZfill(6, LCompiler.Msg[LIndex].Pos) +
                          ' Compiler: ' + string(LCompiler.Msg[LIndex].MessageToString) + #13#10;
       end;
     finally
@@ -794,8 +794,8 @@ begin
             LText := 'property ';
             LDeclaration := Trim(string(LItem.RTLDeclaration));
             LDeclaration := StringReplace(LDeclaration, '  ', ' ', [rfReplaceAll]);
-            splitstring(LDeclaration, LHead, LTail, ' ');
-            splitstring(LTail, LKind, LParameter, ' ');
+            TDelphiRoutines.splitstring(LDeclaration, LHead, LTail, ' ');
+            TDelphiRoutines.splitstring(LTail, LKind, LParameter, ' ');
             LParameter := Trim(LParameter);
             if LParameter <> '' then
               LDeclaration := LHead + '[' + LParameter + ']: ' + LKind
@@ -1140,7 +1140,7 @@ var
   LList: TDStringList;
 begin
   try
-    LList := DEH_SpritesCSV;
+    LList := TDehBaseRoutines.DEH_SpritesCSV;
     LText := LList.Text;
     LList.Free;
     DD_CopyStringToPChar(LText, AOutput, AOutputSize);
@@ -1173,7 +1173,7 @@ begin
   try
     if TDelphiRoutines.IsIntegerInRange(AIndex, 0, Ord(DO_NUMMOBJTYPES) - 1) then
     begin
-      LDeclaration := DEH_ActorDeclaration(AIndex);
+      LDeclaration := TDehBaseRoutines.DEH_ActorDeclaration(AIndex);
       DD_CopyStringToPChar(LDeclaration, AOutput, AOutputSize);
     end
     else

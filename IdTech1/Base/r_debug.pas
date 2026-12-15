@@ -38,26 +38,6 @@ uses
   d_delphi,
   r_visplanes;
 
-//==============================================================================
-//
-// R_DebugCheckVisPlane
-//
-//==============================================================================
-procedure R_DebugCheckVisPlane(const APl: Pvisplane_t);
-
-//==============================================================================
-//
-// R_CheckClipTable
-//
-//==============================================================================
-procedure R_CheckClipTable(const ATbl: PSmallIntArray; const AA1, AA2: integer);
-
-//==============================================================================
-//
-// R_CheckClipItem
-//
-//==============================================================================
-procedure R_CheckClipItem(const AX: PSmallInt);
 {$ENDIF}
 
 type
@@ -85,21 +65,6 @@ uses
   r_draw;
 
 {$IFDEF DEBUG}
-procedure R_DebugCheckVisPlane(const APl: Pvisplane_t);
-begin
-  TRendererDebug.R_DebugCheckVisPlane(APl);
-end;
-
-procedure R_CheckClipTable(const ATbl: PSmallIntArray; const AA1, AA2: integer);
-begin
-  TRendererDebug.R_CheckClipTable(ATbl, AA1, AA2);
-end;
-
-procedure R_CheckClipItem(const AX: PSmallInt);
-begin
-  TRendererDebug.R_CheckClipItem(AX);
-end;
-
 {$ENDIF}
 
 //==============================================================================

@@ -34,13 +34,6 @@ unit sc_consts;
 
 interface
 
-//==============================================================================
-//
-// SC_AddConst
-//
-//==============================================================================
-function SC_AddConst(const AName: string; const AValue: integer): boolean;
-
 type
   /// <summary>
   ///   The constants of the script expressions, as static methods
@@ -85,11 +78,6 @@ type
       // the rules of the table (names, buckets, duplicates) are in Framework\Scanner
       consts: TScannerConstTable;
   end;
-
-function SC_AddConst(const AName: string; const AValue: integer): boolean;
-begin
-  Result := TScriptConstRoutines.SC_AddConst(AName, AValue);
-end;
 
 //==============================================================================
 //

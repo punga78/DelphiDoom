@@ -44,7 +44,7 @@ begin
   if Result then
   begin
     FLastName := AName;
-    FLastValue := itoa(LValue);
+    FLastValue := TDelphiRoutines.itoa(LValue);
   end;
 end;
 
@@ -55,7 +55,7 @@ begin
   if AName = FLastName then
     Result := FLastValue
   else if TScriptConstRoutines.SC_GetConst(AName, LValue) then
-    Result := itoa(LValue)
+    Result := TDelphiRoutines.itoa(LValue)
   else
     Result := '0';
 end;

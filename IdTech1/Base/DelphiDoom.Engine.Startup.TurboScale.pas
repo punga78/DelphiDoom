@@ -32,7 +32,7 @@ uses
 
 class function TStartupTurboScale.FromArgument(const AArgument: string): Integer;
 begin
-  Result := atoi(AArgument, DefaultScale);
+  Result := TDelphiRoutines.atoi(AArgument, DefaultScale);
   if Result < MinimumScale then
     Result := MinimumScale
   else if Result > MaximumScale then

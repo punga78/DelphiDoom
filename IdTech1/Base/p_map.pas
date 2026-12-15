@@ -539,12 +539,12 @@ begin
     if TMapCheck.MaxSpecHit = 0 then
     begin
       TMapCheck.MaxSpecHit := 64;
-      TMapCheck.SpecHit := Z_Malloc(64 * SizeOf(Pline_t), PU_STATIC, nil);
+      TMapCheck.SpecHit := TZoneRoutines.Z_Malloc(64 * SizeOf(Pline_t), PU_STATIC, nil);
     end
     else if TMapCheck.NumSpecHit = TMapCheck.MaxSpecHit then
     begin
       TMapCheck.MaxSpecHit := TMapCheck.MaxSpecHit + 8;
-      TMapCheck.SpecHit := Z_ReAlloc(TMapCheck.SpecHit, TMapCheck.MaxSpecHit * SizeOf(Pline_t), PU_STATIC, nil)
+      TMapCheck.SpecHit := TZoneRoutines.Z_Realloc(TMapCheck.SpecHit, TMapCheck.MaxSpecHit * SizeOf(Pline_t), PU_STATIC, nil)
     end;
 
     TMapCheck.SpecHit[TMapCheck.NumSpecHit] := ALd;
@@ -637,12 +637,12 @@ begin
     if TMapCheck.MaxSpecHit = 0 then
     begin
       TMapCheck.MaxSpecHit := 64;
-      TMapCheck.SpecHit := Z_Malloc(64 * SizeOf(Pline_t), PU_STATIC, nil);
+      TMapCheck.SpecHit := TZoneRoutines.Z_Malloc(64 * SizeOf(Pline_t), PU_STATIC, nil);
     end
     else if TMapCheck.NumSpecHit = TMapCheck.MaxSpecHit then
     begin
       TMapCheck.MaxSpecHit := TMapCheck.MaxSpecHit + 8;
-      TMapCheck.SpecHit := Z_ReAlloc(TMapCheck.SpecHit, TMapCheck.MaxSpecHit * SizeOf(Pline_t), PU_STATIC, nil)
+      TMapCheck.SpecHit := TZoneRoutines.Z_Realloc(TMapCheck.SpecHit, TMapCheck.MaxSpecHit * SizeOf(Pline_t), PU_STATIC, nil)
     end;
 
     TMapCheck.SpecHit[TMapCheck.NumSpecHit] := ALd;
@@ -664,7 +664,7 @@ var
 
   function _getheightoffs(const AMo: Pmobj_t): fixed_t;
   begin
-    if (G_PlayingEngineVersion < VERSION207) or TMapGameRules.KeepsOldSameZ(AA, AB) then
+    if (TGameRoutines.G_PlayingEngineVersion < VERSION207) or TMapGameRules.KeepsOldSameZ(AA, AB) then
       result := AMo.height div 2
     else if AMo.flags and MF_SPAWNCEILING <> 0 then
       result := AMo.height
@@ -697,7 +697,7 @@ begin
       LBz1 := AB.floorz;
   end;
 
-  if (G_PlayingEngineVersion < VERSION207) or TMapGameRules.KeepsOldSameZ(AA, AB) then
+  if (TGameRoutines.G_PlayingEngineVersion < VERSION207) or TMapGameRules.KeepsOldSameZ(AA, AB) then
     result :=
       TDelphiRoutines.IsIntegerInRange(LAz1, LBz1, LBz2) or
       TDelphiRoutines.IsIntegerInRange(LAz2, LBz1, LBz2) or
@@ -781,7 +781,7 @@ begin
     exit;
   end;
 
-  if G_PlayingEngineVersion >= VERSION205 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION205 then
     if (Assigned(AThing.player)) or (Assigned(TMapCheck.Thing.player)) then  // Only if a player is involved
       if not P_ThingsInSameZ(AThing, TMapCheck.Thing) then // JVAL: 20200413 -> Check z axis
       begin
@@ -848,7 +848,7 @@ begin
   end;
 
   // JVAL: 3d Floors
-  if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
+  if TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
   begin
     if (Assigned(TMapCheck.Thing.player)) or (Assigned(AThing.player)) then
       if TMapCheck.FloorZ <> AThing.floorz then
@@ -1013,7 +1013,7 @@ begin
   end;
 
   // JVAL: Slopes
-  if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
+  if TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
   begin
     for LBx := LXl to LXh do
       for LBy := LYl to LYh do
@@ -1353,7 +1353,7 @@ begin
     end;
 
     // JVAL: Version 205
-    if G_PlayingEngineVersion >= VERSION205 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION205 then
       if (AThing.flags2_ex and MF2_EX_JUMPUP <> 0) and (TEngineRandomRoutines.N_Random > 20) then
         LJumpupmargin := LJumpupmargin + 32 * FRACUNIT;
 
@@ -1387,7 +1387,7 @@ begin
     end;
 
     // JVAL: Version 204
-    if G_PlayingEngineVersion >= VERSION204 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION204 then
       if (AThing.flags2_ex and MF2_EX_JUMPDOWN <> 0) and (TEngineRandomRoutines.N_Random > 20) then
         LDropoffmargin := LDropoffmargin + TMapGameRules.JumpDownMargin;
 
@@ -1642,7 +1642,7 @@ begin
   else
   begin
     LMargin := TMapGameRules.SlideStepMargin;
-    if G_PlayingEngineVersion >= VERSION207 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
       if TMapSlide.Mobj.info.maxstepheight > 0 then
       begin
         LMargin := TMapSlide.Mobj.info.maxstepheight;
@@ -2014,7 +2014,7 @@ var
       // JVAL: Spawn puff to lower textures.
         // Doom spawns the puff out of the compatibility mode and always stops the shot here;
         // the other games spawn it in the compatibility mode, and only then the shot stops here
-        if G_NeedsCompatibilityMode = TMapGameRules.SkyHackPuffInCompatibility then
+        if TGameRoutines.G_NeedsCompatibilityMode = TMapGameRules.SkyHackPuffInCompatibility then
         begin
           TEngineRandomRoutines.P_SaveRandom;
           LZoffs := (LLi.backsector.ceilingheight - LZ) * TEngineRandomRoutines.P_Random div 256;
@@ -2327,7 +2327,7 @@ begin
   TMobjBaseRoutines.P_SetMobjState(LMobj, statenum_t(LMobj.info.interactstate));
   LP := TMapUse.Thing.player;
   if Assigned(LP) then
-    if G_PlayingEngineVersion >= VERSION207 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
       LP.nextfire := TTickState.LevelTime + TICRATE div 2;
   result := false;
 end;
@@ -2817,7 +2817,7 @@ begin
   TMapCheck.NoFit := false;
   TMapCheck.CrushChange := ACrunch;
 
-  if (G_PlayingEngineVersion >= TMapGameRules.SlopesVersion) and (ASector.num_saffectees > 0) then
+  if (TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion) and (ASector.num_saffectees > 0) then
   begin
     for LI := 0 to ASector.num_saffectees - 1 do
       TMapBaseRoutines.P_DoChangeSector(@TSetupBaseRoutines.sectors[ASector.saffectees[LI]], ACrunch);
@@ -2851,10 +2851,10 @@ begin
         result := 0;
         exit;
       end;
-    if not G_NeedsCompatibilityMode then
+    if not TGameRoutines.G_NeedsCompatibilityMode then
     begin
       // JVAL: 20200107 - No just overhead for version > 205
-      if G_PlayingEngineVersion <= VERSION204 then
+      if TGameRoutines.G_PlayingEngineVersion <= VERSION204 then
         result := 128 * FRACUNIT
       else
         result := 0;

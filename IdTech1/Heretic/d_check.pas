@@ -74,7 +74,7 @@ class function TWadCheckRoutines.D_FileCRC32(const AFileName: string): string;
 var
   LStream: TFileStream;
 begin
-  if not fexists(AFileName) then
+  if not TDelphiRoutines.fexists(AFileName) then
   begin
     Result := 'DEADDEAD';
     Exit;
@@ -109,18 +109,18 @@ begin
   LWad.OpenWadFile(AFileName);
   LNumLumps := LWad.NumEntries;
 
-  splitstring_ch(fname(AFileName), LName, LEntry, '.');
+  TDelphiRoutines.splitstring_ch(TDelphiRoutines.fname(AFileName), LName, LEntry, '.');
   LNumMaps := 0;
 
   for LIndex := 0 to LNumLumps - 1 do
   begin
-    LEntry := strupper(LWad.EntryName(LIndex));
+    LEntry := TDelphiRoutines.strupper(LWad.EntryName(LIndex));
     if Length(LEntry) = 4 then
     begin
       if LEntry[1] = 'E' then
         if LEntry[3] = 'M' then
-          if CharPos(LEntry[2], sNUMS) > 0 then
-            if CharPos(LEntry[4], sNUMS) > 0 then
+          if TDelphiRoutines.CharPos(LEntry[2], sNUMS) > 0 then
+            if TDelphiRoutines.CharPos(LEntry[4], sNUMS) > 0 then
               inc(LNumMaps);
     end;
   end;
@@ -151,11 +151,11 @@ var
   LPath: string;
 begin
   LPath := 'DATA';
-  MkDir(M_SaveFileName(LPath));
+  MkDir(TArgvRoutines.M_SaveFileName(LPath));
   LPath := LPath + '\SAVES';
-  MkDir(M_SaveFileName(LPath));
+  MkDir(TArgvRoutines.M_SaveFileName(LPath));
   LPath := LPath + '\' + savepath;
-  MkDir(M_SaveFileName(LPath));
+  MkDir(TArgvRoutines.M_SaveFileName(LPath));
   Result := 'DATA\SAVES\' + savepath + '\';
 end;
 

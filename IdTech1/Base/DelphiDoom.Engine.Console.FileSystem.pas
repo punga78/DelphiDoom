@@ -42,7 +42,7 @@ end;
 
 function TEngineConsoleFileSystem.FileExists(const AFileName: string): Boolean;
 begin
-  Result := fexists(AFileName);
+  Result := TDelphiRoutines.fexists(AFileName);
 end;
 
 function TEngineConsoleFileSystem.ReadLines(const AFileName: string): TArray<string>;

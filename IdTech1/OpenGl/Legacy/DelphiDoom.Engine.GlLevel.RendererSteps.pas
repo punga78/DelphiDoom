@@ -111,7 +111,7 @@ end;
 function TEngineGlLevelRendererSteps.FindOwnNodes(AMapLump: Integer): Boolean;
 begin
   Result := False;
-  if useglnodesifavailable and not G_NeedsCompatibilityMode and not TUdmfState.hasudmfdata then
+  if useglnodesifavailable and not TGameRoutines.G_NeedsCompatibilityMode and not TUdmfState.hasudmfdata then
   begin
     TGlSetupRoutines.glmapnum := FNodes.FindGlMapLump(AMapLump);
     TNodesBuilderState.glnodesver := FNodes.DetectGlNodesVersion(TGlSetupRoutines.glmapnum);

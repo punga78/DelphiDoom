@@ -82,7 +82,7 @@ begin
   TGlTextureRoutines.last_gltexture := nil;
   if not Assigned(TGlLightsData.lighttexture) then
   begin
-    TGlLightsData.lighttexture := Z_Malloc(SizeOf(GLTexture), PU_STATIC, nil);
+    TGlLightsData.lighttexture := TZoneRoutines.Z_Malloc(SizeOf(GLTexture), PU_STATIC, nil);
     ZeroMemory(TGlLightsData.lighttexture, SizeOf(GLTexture));
     TGlLightsData.lighttexture.mipmap := TGlTextureRoutines.use_mipmapping;
     TGlLightsData.lighttexture.realtexwidth := LIGHTBOOSTSIZE;
@@ -109,7 +109,7 @@ begin
     glBindTexture(GL_TEXTURE_2D, TGlLightsData.lighttexture.glTexID[Ord(CR_DEFAULT)]);
     if not Assigned(TRendererLightsState.lightboost) then
       TRendererLights.R_InitLightBoost;
-    LBuffer := malloc(TGlLightsData.lighttexture.buffer_size);
+    LBuffer := TDelphiRoutines.malloc(TGlLightsData.lighttexture.buffer_size);
     // JVAL: Translate lightboost to texture
     for LI := 0 to LIGHTBOOSTSIZE * LIGHTBOOSTSIZE - 1 do
     begin
@@ -138,7 +138,7 @@ begin
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_tex_filter);
     end;
-    memfree(pointer(LBuffer), TGlLightsData.lighttexture.buffer_size);
+    TDelphiRoutines.memfree(pointer(LBuffer), TGlLightsData.lighttexture.buffer_size);
   end;
   glBindTexture(GL_TEXTURE_2D, TGlLightsData.lighttexture.glTexID[Ord(CR_DEFAULT)]);
 end;

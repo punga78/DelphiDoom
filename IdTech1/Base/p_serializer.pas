@@ -57,25 +57,6 @@ type
     st_nativeint // as wide as a pointer in the record, 4 bytes in the saved game (issue #40)
   );
 
-//==============================================================================
-//
-// P_SaveRecords
-//
-//==============================================================================
-function P_SaveRecords: IDiskLayouts;
-
-//==============================================================================
-//
-// P_ReserveRecord
-//
-// For the code that copies a record into the buffer and then changes the pointers
-// of the copy into numbers: gives a copy of src in memory (to change) and keeps
-// its place at buf, which moves after the record. P_CommitRecords writes the
-// copies to their places: call it before the buffer is used.
-//
-//==============================================================================
-function P_ReserveRecord(var ABuf: pointer; const ATyp: pointer; const ASrc: pointer): pointer;
-
 type
   TSerializer = class(TObject)
   strict private
@@ -160,16 +141,6 @@ const
     TSerializerFieldKind.Text,
     TSerializerFieldKind.NativeInteger
   );
-
-function P_SaveRecords: IDiskLayouts;
-begin
-  Result := TSerializer.P_SaveRecords;
-end;
-
-function P_ReserveRecord(var ABuf: pointer; const ATyp: pointer; const ASrc: pointer): pointer;
-begin
-  Result := TSerializer.P_ReserveRecord(ABuf, ATyp, ASrc);
-end;
 
 //==============================================================================
 //

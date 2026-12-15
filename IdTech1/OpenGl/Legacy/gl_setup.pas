@@ -127,7 +127,7 @@ begin
   TSetupBaseRoutines.numvertexes := TGlSetupData.firstglvert + LNumglverts;
 
   // Allocate zone memory for buffer.
-  TSetupBaseRoutines.vertexes := Z_Malloc(TSetupBaseRoutines.numvertexes * SizeOf(vertex_t), PU_LEVEL, nil);
+  TSetupBaseRoutines.vertexes := TZoneRoutines.Z_Malloc(TSetupBaseRoutines.numvertexes * SizeOf(vertex_t), PU_LEVEL, nil);
 
   // Load data into cache.
   LData := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
@@ -166,7 +166,7 @@ begin
   TSetupBaseRoutines.largemap := (LDx < -32767) or (LDx > 32767) or (LDy < -32767) or (LDy > 32767);
 
   // Free buffer memory.
-  Z_Free(LData);
+  TZoneRoutines.Z_Free(LData);
 
   gld_GetGLVertexes(LLine, AGllump, LNumglverts, TNodesBuilderState.glnodesver);
 end;
@@ -263,7 +263,7 @@ begin
     TSetupBaseRoutines.numsegs := TWadRoutines.W_LumpLength(ALump) div SizeOf(GLSeg3_t)
   else
     TSetupBaseRoutines.numsegs := TWadRoutines.W_LumpLength(ALump) div SizeOf(GLSeg1_t);
-  TSetupBaseRoutines.segs := Z_Malloc(TSetupBaseRoutines.numsegs * SizeOf(seg_t), PU_LEVEL, nil);
+  TSetupBaseRoutines.segs := TZoneRoutines.Z_Malloc(TSetupBaseRoutines.numsegs * SizeOf(seg_t), PU_LEVEL, nil);
   ZeroMemory(TSetupBaseRoutines.segs, TSetupBaseRoutines.numsegs * SizeOf(seg_t));
   LData := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
 
@@ -381,7 +381,7 @@ begin
     end;
   end;
 
-  Z_Free(LData);
+  TZoneRoutines.Z_Free(LData);
 end;
 
 //==============================================================================
@@ -400,7 +400,7 @@ begin
     TSetupBaseRoutines.numsubsectors := (TWadRoutines.W_LumpLength(ALump) - 4) div SizeOf(GLSubSector3_t)
   else
     TSetupBaseRoutines.numsubsectors := TWadRoutines.W_LumpLength(ALump) div SizeOf(GLSubSector3_t);
-  TSetupBaseRoutines.subsectors := Z_Malloc(TSetupBaseRoutines.numsubsectors * SizeOf(subsector_t), PU_LEVEL, nil);
+  TSetupBaseRoutines.subsectors := TZoneRoutines.Z_Malloc(TSetupBaseRoutines.numsubsectors * SizeOf(subsector_t), PU_LEVEL, nil);
   LData := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
 
   if TNodesBuilderState.glnodesver = 3 then
@@ -418,7 +418,7 @@ begin
     inc(LSs);
   end;
 
-  Z_Free(LData);
+  TZoneRoutines.Z_Free(LData);
 end;
 
 //==============================================================================
@@ -435,7 +435,7 @@ var
   LNo: Pnode_t;
 begin
   TSetupBaseRoutines.numnodes := TWadRoutines.W_LumpLength(ALump) div SizeOf(GLNode4_t);
-  TSetupBaseRoutines.nodes := Z_Malloc(TSetupBaseRoutines.numnodes * SizeOf(node_t), PU_LEVEL, nil);
+  TSetupBaseRoutines.nodes := TZoneRoutines.Z_Malloc(TSetupBaseRoutines.numnodes * SizeOf(node_t), PU_LEVEL, nil);
   LData := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
 
   LMn := PGLNode4_t(LData);
@@ -458,7 +458,7 @@ begin
     inc(LNo);
   end;
 
-  Z_Free (LData);
+  TZoneRoutines.Z_Free (LData);
 end;
 
 end.

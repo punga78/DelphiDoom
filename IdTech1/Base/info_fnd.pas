@@ -64,7 +64,7 @@ var
   LIndex: integer;
 begin
   result := TDNumberList.Create;
-  LFound := Info_States.StatesFromSprite(ASpriteName);
+  LFound := TInfoCommonRoutines.Info_States.StatesFromSprite(ASpriteName);
   for LIndex := 0 to Length(LFound) - 1 do
     result.Add(LFound[LIndex]);
 end;

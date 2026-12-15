@@ -132,7 +132,7 @@ begin
 
   // Setup lightmap mark regions
   FMaxMarks := 32;  // initial value, it grows if needed
-  FMarks := mallocz(FMaxMarks * SizeOf(TLightmapMark));
+  FMarks := TDelphiRoutines.mallocz(FMaxMarks * SizeOf(TLightmapMark));
   // Initially the entire lightmap is marked
   FMarks[0].x1 := 0;
   FMarks[0].x2 := LIGHTMAPSIZEX - 1;
@@ -145,7 +145,7 @@ begin
   FMarks[0].dz := LIGHTMAPSIZEZ;
   FNumMarks := 1;
 
-  FRealTimeMap := malloc(SizeOf(TLightmapCellArray));
+  FRealTimeMap := TDelphiRoutines.malloc(SizeOf(TLightmapCellArray));
   LCell := @FRealTimeMap[0];
   for LIndex := 0 to LIGHTMAPSIZEX * LIGHTMAPSIZEY * LIGHTMAPSIZEZ do
   begin
@@ -157,16 +157,16 @@ begin
     inc(LCell);
   end;
 
-  FBuffer := malloc(LIGHTMAPBUFFERSIZE);
+  FBuffer := TDelphiRoutines.malloc(LIGHTMAPBUFFERSIZE);
   FMaxMarkBytes := LIGHTMAPBUFFERSIZE;
   FDefined := False;
 end;
 
 destructor TEngineGlLightmapCalculator.Destroy;
 begin
-  memfree(pointer(FRealTimeMap), SizeOf(TLightmapCellArray));
-  memfree(pointer(FMarks), FMaxMarks * SizeOf(TLightmapMark));
-  memfree(pointer(FBuffer), LIGHTMAPBUFFERSIZE);
+  TDelphiRoutines.memfree(pointer(FRealTimeMap), SizeOf(TLightmapCellArray));
+  TDelphiRoutines.memfree(pointer(FMarks), FMaxMarks * SizeOf(TLightmapMark));
+  TDelphiRoutines.memfree(pointer(FBuffer), LIGHTMAPBUFFERSIZE);
   inherited Destroy;
 end;
 
@@ -518,7 +518,7 @@ begin
         // Grow the marks array if needed
         if FNumMarks = FMaxMarks then
         begin
-          realloc(pointer(FMarks), FMaxMarks * SizeOf(TLightmapMark), (FMaxMarks + 16) * SizeOf(TLightmapMark));
+          TDelphiRoutines.realloc(pointer(FMarks), FMaxMarks * SizeOf(TLightmapMark), (FMaxMarks + 16) * SizeOf(TLightmapMark));
           FMaxMarks := FMaxMarks + 16;
         end;
         LMark := @FMarks[FNumMarks];
@@ -649,13 +649,13 @@ var
   end;
 
 begin
-  if strtrim(AFileName) = '' then
+  if TDelphiRoutines.strtrim(AFileName) = '' then
   begin
     printf('Please specify the output filename'#13#10);
     exit;
   end;
 
-  lp := mallocz(SizeOf(TLightmapExport));
+  lp := TDelphiRoutines.mallocz(SizeOf(TLightmapExport));
 
   for x := 0 to LIGHTMAPSIZEX - 1 do
     for y := 0 to LIGHTMAPSIZEY - 1 do
@@ -664,7 +664,7 @@ begin
 
   lst := TDStringList.Create;
   try
-    lst.Add(itoa(LIGHTMAPSIZEX));
+    lst.Add(TDelphiRoutines.itoa(LIGHTMAPSIZEX));
     for x := 0 to LIGHTMAPSIZEX - 1 do
       for y := 0 to LIGHTMAPSIZEX - 1 do
       begin
@@ -679,14 +679,14 @@ begin
           else if blancline then
             inc(skips);
           if not blancline then
-            tmp := tmp + ' ' + itoa(c);
+            tmp := tmp + ' ' + TDelphiRoutines.itoa(c);
         end;
         if blancline then
-          lst.Add('skip ' + itoa(LIGHTMAPSIZEX))
+          lst.Add('skip ' + TDelphiRoutines.itoa(LIGHTMAPSIZEX))
         else
         begin
           if skips > 0 then
-            lst.Add('skip ' + itoa(skips) + ' ' + tmp)
+            lst.Add('skip ' + TDelphiRoutines.itoa(skips) + ' ' + tmp)
           else
             lst.Add(tmp);
         end;

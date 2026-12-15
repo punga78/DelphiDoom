@@ -75,7 +75,7 @@ begin
   begin
     LOldCount := TRendererDynLights.realdlitems;
     TRendererDynLights.realdlitems := TRendererDynLights.numdlitems + 32;
-    realloc(pointer(TRendererDynLights.dlbuffer), LOldCount * SizeOf(dlsortitem_t), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t));
+    TDelphiRoutines.realloc(pointer(TRendererDynLights.dlbuffer), LOldCount * SizeOf(dlsortitem_t), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t));
   end;
 
   Result := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];

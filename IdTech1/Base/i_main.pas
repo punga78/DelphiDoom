@@ -40,22 +40,6 @@ uses
   Windows,
   DelphiDoom.Video.WindowMessages.Intf;
 
-//==============================================================================
-//
-// I_ConfigureWindowMessages
-// What the window does with its messages. The composition root calls it; without
-// it DoomMain stops with I_Error
-//
-//==============================================================================
-procedure I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
-
-//==============================================================================
-//
-// DoomMain
-//
-//==============================================================================
-procedure DoomMain;
-
 var
   NATIVEWIDTH: integer;
   NATIVEHEIGHT: integer;
@@ -94,16 +78,6 @@ const
 var
   // given by the composition root (I_ConfigureWindowMessages)
   window_messages: IVideoWindowMessages = nil;
-
-procedure I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
-begin
-  TEntryPointRoutines.I_ConfigureWindowMessages(AMessages);
-end;
-
-procedure DoomMain;
-begin
-  TEntryPointRoutines.DoomMain;
-end;
 
 //==============================================================================
 //

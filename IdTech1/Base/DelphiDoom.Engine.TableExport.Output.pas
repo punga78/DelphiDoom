@@ -57,7 +57,7 @@ end;
 
 function TEngineExportOutput.SaveFileName(const AName: string): string;
 begin
-  Result := M_SaveFileName(AName);
+  Result := TArgvRoutines.M_SaveFileName(AName);
 end;
 
 procedure TEngineExportOutput.SaveLines(const AFileName: string; const ALines: TArray<string>);

@@ -446,7 +446,7 @@ begin
     exit;
 
   count := THexenMonsterActions.P_Massacre;
-  TStatusBarData.CPlayer._message := ShortString(itoa(count) + ' ' + TXT_CHEATMASSACRE);
+  TStatusBarData.CPlayer._message := ShortString(TDelphiRoutines.itoa(count) + ' ' + TXT_CHEATMASSACRE);
 end;
 
 //==============================================================================
@@ -502,7 +502,7 @@ begin
     exit;
   end;
 
-  cl := strupper(parm);
+  cl := TDelphiRoutines.strupper(parm);
   if cl = 'FIGHTER' then
     _class := Ord(PCLASS_FIGHTER)
   else if cl = 'CLERIC' then
@@ -511,7 +511,7 @@ begin
     _class := Ord(PCLASS_MAGE)
   else
   begin
-    _class := atoi(cl, -1);
+    _class := TDelphiRoutines.atoi(cl, -1);
     if (_class < 0) or (_class > 2) then
     begin
       TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, 'INVALID PLAYER CLASS: ' + parm, true);
@@ -614,7 +614,7 @@ begin
     end;
     exit;
   end;
-  narti := atoi(art, -1);
+  narti := TDelphiRoutines.atoi(art, -1);
   if narti in [0..arti_firstpuzzitem - 2] then
     arti := artitype_t(narti + 1)
   else
@@ -659,7 +659,7 @@ begin
 
   if num <> '' then
   begin
-    howmany := atoi(num, -1);
+    howmany := TDelphiRoutines.atoi(num, -1);
     if (howmany < 1) or (howmany > p_maxartifacts) then
     begin
       printf('Bad number of artifacts: %s'#13#10, [num]);
@@ -1072,7 +1072,7 @@ begin
 
   TVideoRoutines.V_DrawPatch(x, y, SCN_SB, patch, false);
 
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 end;
 
 //==============================================================================
@@ -1270,7 +1270,7 @@ begin
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
     begin
       cx := cx + 4;
@@ -1333,7 +1333,7 @@ begin
       SB_WriteText(si_xPos[0], y, '------');
       continue;
     end;
-    SB_WriteText(si_xPos[x], y, strupper(c.name));
+    SB_WriteText(si_xPos[x], y, TDelphiRoutines.strupper(c.name));
     inc(x);
     sprintf(txt, '%d', [c.mo._type]);
     SB_WriteText(si_xPos[x], y, txt);
@@ -1566,10 +1566,10 @@ begin
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(@pal[palette * 768]);
 {$ELSE}
-    I_SetPalette(@pal[palette * 768]);
+    TVideoOutputRoutines.I_SetPalette(@pal[palette * 768]);
 {$ENDIF}
     TVideoRoutines.V_SetPalette(@pal[palette * 768]);
-    Z_ChangeTag(pal, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
   end;
 end;
 

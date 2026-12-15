@@ -71,7 +71,7 @@ end;
 
 function TEngineMapInfoServices.MusicNumberFor(const AName: string): Integer;
 begin
-  Result := S_GetMusicNumForName(AName);
+  Result := TSoundsRoutines.S_GetMusicNumForName(AName);
 end;
 
 function TEngineMapInfoServices.ActorTypeFor(const AUpperName: string): Integer;
@@ -79,7 +79,7 @@ var
   LIndex: Integer;
 begin
   for LIndex := 0 to NUMACTORNAMES - 1 do
-    if AUpperName = strupper(ActorNames[LIndex]) then
+    if AUpperName = TDelphiRoutines.strupper(ActorNames[LIndex]) then
       Exit(LIndex);
   Result := TInfoCommonRoutines.Info_GetMobjNumForName(AUpperName);
 end;

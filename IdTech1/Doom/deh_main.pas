@@ -176,7 +176,7 @@ begin
   if deh_strings.numstrings = deh_strings.realnumstrings then
   begin
     deh_strings.realnumstrings := deh_strings.realnumstrings + 64;
-    realloc(
+    TDelphiRoutines.realloc(
       pointer(deh_strings._array),
       deh_strings.numstrings * SizeOf(deh_string_t),
       deh_strings.realnumstrings * SizeOf(deh_string_t));
@@ -712,11 +712,11 @@ begin
 
   TDehMainRoutines.weapontype_tokens := TDTextList.Create;
   for i := 0 to Ord(NUMWEAPONS) do
-    TDehMainRoutines.weapontype_tokens.Add(strupper(GetENumName(TypeInfo(weapontype_t), i)));
+    TDehMainRoutines.weapontype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(weapontype_t), i)));
 
   TDehMainRoutines.ammotype_tokens := TDTextList.Create;
   for i := 0 to Ord(NUMAMMO) + 1 do
-    TDehMainRoutines.ammotype_tokens.Add(strupper(GetENumName(TypeInfo(ammotype_t), i)));
+    TDehMainRoutines.ammotype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(ammotype_t), i)));
 
   TDehMainRoutines.deh_strings.numstrings := 0;
   TDehMainRoutines.deh_strings.realnumstrings := 0;
@@ -726,36 +726,36 @@ begin
   for i := 1 to 4 do
     for j := 1 to 9 do
     begin
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames[k], 'HUSTR_E' + itoa(i) + 'M' + itoa(j));
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames[k], 'HUSTR_E' + TDelphiRoutines.itoa(i) + 'M' + TDelphiRoutines.itoa(j));
       inc(k);
     end;
 
   for i := 0 to 8 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames2[i], 'HUSTR_' + itoa(i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames2[i], 'HUSTR_' + TDelphiRoutines.itoa(i + 1));
 
   for i := 0 to 8 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames2[i], 'HUSTR_' + IntToStrZFill(2, i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames2[i], 'HUSTR_' + TDelphiRoutines.IntToStrZfill(2, i + 1));
 
   for i := 9 to 32 do // Doom2 BFG
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames2[i], 'HUSTR_' + itoa(i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnames2[i], 'HUSTR_' + TDelphiRoutines.itoa(i + 1));
 
   for i := 0 to 8 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamesp[i], 'PHUSTR_' + itoa(i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamesp[i], 'PHUSTR_' + TDelphiRoutines.itoa(i + 1));
 
   for i := 0 to 8 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamesp[i], 'PHUSTR_' + IntToStrZFill(2, i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamesp[i], 'PHUSTR_' + TDelphiRoutines.IntToStrZfill(2, i + 1));
 
   for i := 9 to 31 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamesp[i], 'PHUSTR_' + itoa(i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamesp[i], 'PHUSTR_' + TDelphiRoutines.itoa(i + 1));
 
   for i := 0 to 8 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamest[i], 'THUSTR_' + itoa(i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamest[i], 'THUSTR_' + TDelphiRoutines.itoa(i + 1));
 
   for i := 0 to 8 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamest[i], 'THUSTR_' + IntToStrZFill(2, i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamest[i], 'THUSTR_' + TDelphiRoutines.IntToStrZfill(2, i + 1));
 
   for i := 9 to 31 do
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamest[i], 'THUSTR_' + itoa(i + 1));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @mapnamest[i], 'THUSTR_' + TDelphiRoutines.itoa(i + 1));
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[0].name, 'CC_ZOMBIE');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @castorder[1].name, 'CC_SHOTGUN');
@@ -798,28 +798,28 @@ begin
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @EndLumpName, 'END_TEXT_LUMP');
   for i := 0 to 9 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + IntToStrZFill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @QUITMSG, 'QUITMSG');
   for i := 0 to 9 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + IntToStrZFill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @S_ERR_DIF_NET, 'S_ERR_DIF_NET');
 
   for i := 10 to NUM_QUITMESSAGES do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
   end;
 
   for i := 0 to NUM_STARTUPMESSAGES - 1 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + IntToStrZFill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_TALKTOSELF1, 'HUSTR_TALKTOSELF1');
@@ -1069,7 +1069,7 @@ begin
 
 
 
-  realloc(pointer(TDehMainRoutines.deh_strings._array), TDehMainRoutines.deh_strings.realnumstrings * SizeOf(deh_string_t), 0);
+  TDelphiRoutines.realloc(pointer(TDehMainRoutines.deh_strings._array), TDehMainRoutines.deh_strings.realnumstrings * SizeOf(deh_string_t), 0);
 end;
 
 end.

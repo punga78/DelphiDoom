@@ -199,11 +199,11 @@ var
   i: integer;
   path: string;
 begin
-  path := M_SafeFilePath(M_SaveFileName(''), M_MakeStrifeSaveDir(num, ''));
+  path := M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), M_MakeStrifeSaveDir(num, ''));
   if path = '' then
     I_Error('M_ClearSlotNum(): you fucked up savedir man!');
 
-  files := findfiles(path + '\*');
+  files := TDelphiRoutines.findfiles(path + '\*');
   if (files = nil) or (files.Count = 0) then
     I_Error('M_ClearTmp(): Couldn''t open dir %s', [path]);
 
@@ -236,7 +236,7 @@ begin
   if savepathtemp = '' then
     I_Error('M_ClearTmp(): you fucked up savedir man!');
 
-  files := findfiles(savepathtemp + '\*');
+  files := TDelphiRoutines.findfiles(savepathtemp + '\*');
   if (files = nil) or (files.Count = 0) then
     I_Error('M_ClearTmp(): Couldn''t open dir %s', [savepathtemp]);
 
@@ -269,7 +269,7 @@ begin
   if savepath = '' then
     I_Error('userdir is fucked up man!');
 
-  files := findfiles(savepath + '\*');
+  files := TDelphiRoutines.findfiles(savepath + '\*');
   if (files = nil) or (files.Count = 0) then
     I_Error('M_ClearSlot(): Couldn''t open dir %s', [savepath]);
 
@@ -300,7 +300,7 @@ var
   dstfilename: string;
   i: integer;
 begin
-  files := findfiles(savepathtemp + '\*');
+  files := TDelphiRoutines.findfiles(savepathtemp + '\*');
   if (files = nil) or (files.Count = 0) then
     I_Error('ClearSlot(): Couldn''t open dir %s', [savepathtemp]);
 
@@ -333,7 +333,7 @@ var
   i: integer;
 begin
   M_ClearTmp;
-  files := findfiles(savepath + '\*');
+  files := TDelphiRoutines.findfiles(savepath + '\*');
   if (files = nil) or (files.Count = 0) then
     I_Error('ToCurr(): Couldn''t open dir %s', [savepath]);
 
@@ -363,7 +363,7 @@ var
  heresave: string;
 begin
   // haleyjd: use M_SafeFilePath, not sprintf
-  mapsave := M_SafeFilePath(savepath, itoa(TGameSession.GameMap));
+  mapsave := M_SafeFilePath(savepath, TDelphiRoutines.itoa(TGameSession.GameMap));
   heresave := M_SafeFilePath(savepath, 'here');
 
   TDelphiRoutines.frename(mapsave, heresave);
@@ -382,7 +382,7 @@ var
  heresave: string;
 begin
   // haleyjd: use M_SafeFilePath, not sprintf
-  mapsave := M_SafeFilePath(savepathtemp, itoa(TGameSession.GameMap));
+  mapsave := M_SafeFilePath(savepathtemp, TDelphiRoutines.itoa(TGameSession.GameMap));
   heresave := M_SafeFilePath(savepathtemp, 'here');
 
   TDelphiRoutines.frename(mapsave, heresave);

@@ -336,7 +336,7 @@ begin
   y := l.y;
   for i := 0 to l.len - 1 do
   begin
-    c := toupper(l.line[i]);
+    c := TDelphiRoutines.toupper(l.line[i]);
     if c = #10 then
       x := l.x
     else if c = #13 then
@@ -390,7 +390,7 @@ begin
   start_x := x;
   for i := 1 to len do
   begin
-    c := toupper(txt[i]);
+    c := TDelphiRoutines.toupper(txt[i]);
     if c = #10 then
     begin
       x := start_x;
@@ -809,7 +809,7 @@ begin
   dec(fps_ticker);
   if fps_ticker <= 0 then
   begin
-    m_fps := itoa(HU_FPS) + ' fps';
+    m_fps := TDelphiRoutines.itoa(HU_FPS) + ' fps';
     fps_ticker := TICRATE div 2;
   end;
 
@@ -1159,7 +1159,7 @@ begin
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
     begin
       cx := cx + 4;
@@ -1292,11 +1292,11 @@ begin
     repeat
     until not HUlib_delCharFromTextLine(@w_leveltime);
     t := ALevelTime div TICRATE;
-    lt := IntToStrZFill(2, t mod 60);
+    lt := TDelphiRoutines.IntToStrZfill(2, t mod 60);
     t := t div 60;
-    lt := IntToStrZFill(2, t mod 60) + ':' + lt;
+    lt := TDelphiRoutines.IntToStrZfill(2, t mod 60) + ':' + lt;
     t := t div 60;
-    lt := 'Time: ' + IntToStrZFill(2, t) + ':' + lt;
+    lt := 'Time: ' + TDelphiRoutines.IntToStrZfill(2, t) + ':' + lt;
 
     for i := 1 to Length(lt) do
       HUlib_addCharToTextLine(@w_leveltime, lt[i]);

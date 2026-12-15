@@ -74,7 +74,7 @@ begin
   case ASound of
     TPlatSound.Start:
 {$IFDEF HEXEN}
-      S_StartSequence(Pmobj_t(@Psector_t(ASector).soundorg),
+      TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@Psector_t(ASector).soundorg),
         Ord(SEQ_PLATFORM) + Ord(Psector_t(ASector).seqType));
 {$ELSE}
       TSoundRoutines.S_StartSound(@Psector_t(ASector).soundorg, Psector_t(ASector).seqType);

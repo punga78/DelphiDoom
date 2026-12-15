@@ -354,7 +354,7 @@ begin
   TGlMainRoutines.I_EnableAltTab;
   if Assigned(gl_displaymodes) then
     gl_displaymodes.Clear;
-  memfree(TGlMainData.oscreen, TGlMainData.allocscreensize);
+  TDelphiRoutines.memfree(TGlMainData.oscreen, TGlMainData.allocscreensize);
 end;
 
 //==============================================================================
@@ -573,7 +573,7 @@ begin
 
   if AForce or (SCREENWIDTH <> LWidth) or (SCREENHEIGHT <> LHeight) then
   begin
-    MT_WaitTasks;           // Wait for running tasks to stop
+    TWorkerRoutines.MT_WaitTasks;           // Wait for running tasks to stop
     TAutomapRoutines.AM_Stop;                // Stop the automap
 
     SCREENWIDTH := LWidth;

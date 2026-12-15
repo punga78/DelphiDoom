@@ -240,7 +240,7 @@ begin
     inc(LI);
   end;
 
-  realloc(pointer(TGlModelRoutines.modelmanager.items), TGlModelRoutines.modelmanager.size * SizeOf(modelmanageritem_t), (1 + TGlModelRoutines.modelmanager.size) * SizeOf(modelmanageritem_t));
+  TDelphiRoutines.realloc(pointer(TGlModelRoutines.modelmanager.items), TGlModelRoutines.modelmanager.size * SizeOf(modelmanageritem_t), (1 + TGlModelRoutines.modelmanager.size) * SizeOf(modelmanageritem_t));
   result := TGlModelRoutines.modelmanager.size;
   LModelinf := @TGlModelRoutines.modelmanager.items[result];
   LModelinf.name := AItem.name;
@@ -276,7 +276,7 @@ begin
   if AItem.state < 0 then
     exit;
 
-  realloc(pointer(TGlModelRoutines.modelstates), TGlModelRoutines.nummodelstates * SizeOf(modelstate_t), (1 + TGlModelRoutines.nummodelstates) * SizeOf(modelstate_t));
+  TDelphiRoutines.realloc(pointer(TGlModelRoutines.modelstates), TGlModelRoutines.nummodelstates * SizeOf(modelstate_t), (1 + TGlModelRoutines.nummodelstates) * SizeOf(modelstate_t));
   TGlModelRoutines.modelstates[TGlModelRoutines.nummodelstates] := AItem;
   if not Assigned(states[AItem.state].models) then
     states[AItem.state].models := TDNumberList.Create;
@@ -303,7 +303,7 @@ begin
     end;
     inc(LI);
   end;
-  realloc(pointer(TGlModelRoutines.modeltexturemanager.items), TGlModelRoutines.modeltexturemanager.size * SizeOf(texturemanagetitem_t), (1 + TGlModelRoutines.modeltexturemanager.size) * SizeOf(texturemanagetitem_t));
+  TDelphiRoutines.realloc(pointer(TGlModelRoutines.modeltexturemanager.items), TGlModelRoutines.modeltexturemanager.size * SizeOf(texturemanagetitem_t), (1 + TGlModelRoutines.modeltexturemanager.size) * SizeOf(texturemanagetitem_t));
   result := TGlModelRoutines.modeltexturemanager.size;
   TGlModelRoutines.modeltexturemanager.items[result].name := ShortString(ATexturename);
   if gl_precachemodeltextures then
@@ -340,7 +340,7 @@ begin
     try
       LSlist.Text := LText;
       for LI := 0 to LSlist.Count - 1 do
-        printf('%s: %s'#13#10, [IntToStrZFill(6, LI + 1), LSlist[LI]]);
+        printf('%s: %s'#13#10, [TDelphiRoutines.IntToStrZfill(6, LI + 1), LSlist[LI]]);
     finally
       LSlist.Free;
     end;
@@ -453,7 +453,7 @@ begin
     TGlModelRoutines.modelmanager.items[LI].framemerge.Free;
   end;
 
-  memfree(pointer(TGlModelRoutines.modelmanager.items), TGlModelRoutines.modelmanager.size * SizeOf(modelmanageritem_t));
+  TDelphiRoutines.memfree(pointer(TGlModelRoutines.modelmanager.items), TGlModelRoutines.modelmanager.size * SizeOf(modelmanageritem_t));
   TGlModelRoutines.modelmanager.size := 0;
 
   for LI := 0 to TGlModelRoutines.modeltexturemanager.size - 1 do
@@ -464,12 +464,12 @@ begin
       TGlModelRoutines.modeltexturemanager.items[LI].tex := 0;
     end;
   end;
-  memfree(pointer(TGlModelRoutines.modeltexturemanager.items), TGlModelRoutines.modeltexturemanager.size * SizeOf(texturemanagetitem_t));
+  TDelphiRoutines.memfree(pointer(TGlModelRoutines.modeltexturemanager.items), TGlModelRoutines.modeltexturemanager.size * SizeOf(texturemanagetitem_t));
   TGlModelRoutines.modeltexturemanager.size := 0;
 
   if TGlModelRoutines.nummodelstates > 0 then
   begin
-    memfree(pointer(TGlModelRoutines.modelstates), TGlModelRoutines.nummodelstates * SizeOf(modelstate_t));
+    TDelphiRoutines.memfree(pointer(TGlModelRoutines.modelstates), TGlModelRoutines.nummodelstates * SizeOf(modelstate_t));
     TGlModelRoutines.nummodelstates := 0;
   end;
 end;
@@ -489,7 +489,7 @@ var
   LExt: string;
 begin
   FModelType := mt_unknown;
-  LExt := strupper(fext(AName));
+  LExt := TDelphiRoutines.strupper(TDelphiRoutines.fext(AName));
   if LExt = '.MD2' then
   begin
     FModel := TMD2Model.Create(AName, AXoffset, AYoffset, AZoffset, AXscale, AYscale, AZscale, AAdditionalframes);

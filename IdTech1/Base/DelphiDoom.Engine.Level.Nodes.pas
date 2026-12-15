@@ -233,7 +233,7 @@ begin
   MkDir(LPath);
 
   Result := TDelphiRoutines.fexpand(TNodesFileNames.GwaFileName(LPath, AMapName, LAdler32));
-  if fexists(Result) then
+  if TDelphiRoutines.fexists(Result) then
     Exit;
 
   LMapFileName := FTempFiles.NewTempFile(TNodesFileNames.GlbspInputFileName(AMapName, LAdler32));
@@ -241,7 +241,7 @@ begin
 
   FGlbsp.BuildGlFriendly(LMapFileName, Result);
 
-  if not fexists(Result) then
+  if not TDelphiRoutines.fexists(Result) then
     Result := '';
 end;
 
@@ -502,7 +502,7 @@ begin
      LumpCrc32(LMapLump + LLayout.Vertexes), LumpCrc32(LMapLump + LLayout.Sectors)]);
   LWadFileName := LBaseName + '.wad';
 
-  if not fexists(LWadFileName) then
+  if not TDelphiRoutines.fexists(LWadFileName) then
   begin
     LOutFileName := LBaseName + '.out';
     FTempFiles.Declare(LOutFileName);

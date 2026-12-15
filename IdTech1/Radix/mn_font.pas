@@ -127,7 +127,7 @@ begin
   result := 0;
   for LIndex := 1 to Length(AStr) do
   begin
-    LC := Ord(toupper(AStr[LIndex])) - Ord(HU_FONTSTART);
+    LC := Ord(TDelphiRoutines.toupper(AStr[LIndex])) - Ord(HU_FONTSTART);
     if (LC < 0) or (LC >= HU_FONTSIZE) then
       result := result + 4
     else
@@ -148,7 +148,7 @@ begin
   result := 0;
   for LIndex := 1 to Length(AStr) do
   begin
-    LC := Ord(toupper(AStr[LIndex])) - Ord(HU_FONTSTART);
+    LC := Ord(TDelphiRoutines.toupper(AStr[LIndex])) - Ord(HU_FONTSTART);
     if (LC < 0) or (LC >= HU_FONTSIZE) then
       result := result + 3
     else
@@ -225,7 +225,7 @@ begin
       continue;
     end;
 
-    LC := Ord(toupper(Chr(LC))) - Ord(HU_FONTSTART);
+    LC := Ord(TDelphiRoutines.toupper(Chr(LC))) - Ord(HU_FONTSTART);
     if (LC < 0) or (LC >= HU_FONTSIZE) then
     begin
       LCx := LCx + 4;
@@ -292,7 +292,7 @@ begin
       continue;
     end;
 
-    LC := Ord(toupper(Chr(LC))) - Ord(HU_FONTSTART);
+    LC := Ord(TDelphiRoutines.toupper(Chr(LC))) - Ord(HU_FONTSTART);
     if (LC < 0) or (LC >= HU_FONTSIZE) then
     begin
       LCx := LCx + 3;
@@ -384,7 +384,7 @@ begin
       continue;
     end;
 
-    LC := Ord(toupper(Chr(LC))) - Ord(HU_FONTSTART);
+    LC := Ord(TDelphiRoutines.toupper(Chr(LC))) - Ord(HU_FONTSTART);
     if (LC < 0) or (LC >= HU_FONTSIZE) then
     begin
       LCx := LCx + 4;
@@ -397,7 +397,7 @@ begin
     TVideoRoutines.V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
     LCx := LCx + LW;
   end;
-  Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
   TVideoRoutines.v_translation := LOldtranslation;
 
   result.x := LCx;
@@ -440,7 +440,7 @@ begin
   result := 0;
   for LIndex := 1 to Length(AStr) do
   begin
-    LC := Ord(toupper(AStr[LIndex])) - Ord(BIG_FONTSTART);
+    LC := Ord(TDelphiRoutines.toupper(AStr[LIndex])) - Ord(BIG_FONTSTART);
     if (LC < 0) or (LC >= BIG_FONTSIZE) then
       result := result + 4
     else
@@ -497,7 +497,7 @@ begin
       continue;
     end;
 
-    LC := Ord(toupper(Chr(LC))) - Ord(BIG_FONTSTART);
+    LC := Ord(TDelphiRoutines.toupper(Chr(LC))) - Ord(BIG_FONTSTART);
     if (LC < 0) or (LC >= BIG_FONTSIZE) then
     begin
       LCx := LCx + 4;

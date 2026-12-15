@@ -87,7 +87,7 @@ const
 //==============================================================================
 class function TRadixFontsRoutines.RX_FontLumpNum(const APrefix: string; const ACh: integer): integer;
 begin
-  result := RX_LumpNumOrEmpty(APrefix + IntToStrZfill(3, ACh));
+  result := RX_LumpNumOrEmpty(APrefix + TDelphiRoutines.IntToStrZfill(3, ACh));
 end;
 
 //==============================================================================

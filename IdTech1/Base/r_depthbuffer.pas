@@ -243,7 +243,7 @@ begin
   if dbspancacheinfo_size >= dbspancacheinfo_realsize then
   begin
     newsize := dbspancacheinfo_realsize + 16;
-    realloc(pointer(dbspancacheinfo), dbspancacheinfo_realsize * SizeOf(dbSpanCacheInfo_t), newsize * SizeOf(dbSpanCacheInfo_t));
+    TDelphiRoutines.realloc(pointer(dbspancacheinfo), dbspancacheinfo_realsize * SizeOf(dbSpanCacheInfo_t), newsize * SizeOf(dbSpanCacheInfo_t));
     dbspancacheinfo_realsize := newsize;
   end;
   inc(dbspancacheinfo_size);
@@ -329,7 +329,7 @@ begin
     r3.finish := r3.start + ts;
     r4.start := r3.finish + 1;
     r4.finish := TRendererDepthBufferLocal.dbspan_y_max;
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @TRendererDepthBufferLocal._thr_span_db_writer, @r1,
       @TRendererDepthBufferLocal._thr_span_db_writer, @r2,
       @TRendererDepthBufferLocal._thr_span_db_writer, @r3,
@@ -355,7 +355,7 @@ begin
     r7.finish := r7.start + ts;
     r8.start := r7.finish + 1;
     r8.finish := TRendererDepthBufferLocal.dbspan_y_max;
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @TRendererDepthBufferLocal._thr_span_db_writer, @r1,
       @TRendererDepthBufferLocal._thr_span_db_writer, @r2,
       @TRendererDepthBufferLocal._thr_span_db_writer, @r3,
@@ -760,10 +760,10 @@ begin
   TRendererDepthBufferLocal.R_WaitDepthBuffer;
   TRendererDepthBufferLocal.depthbufferthread.Free;
   for i := 0 to NUMDEPTHBUFFERS - 1 do
-    memfree(Pointer(TRendererDepthBufferLocal.depthbuffertmp[i]), TRendererDepthBufferLocal.dbsize + $10000);
+    TDelphiRoutines.memfree(Pointer(TRendererDepthBufferLocal.depthbuffertmp[i]), TRendererDepthBufferLocal.dbsize + $10000);
 
   if TRendererDepthBufferLocal.dbspancacheinfo <> nil then
-    memfree(Pointer(TRendererDepthBufferLocal.dbspancacheinfo), TRendererDepthBufferLocal.dbspancacheinfo_realsize * SizeOf(dbSpanCacheInfo_t));
+    TDelphiRoutines.memfree(Pointer(TRendererDepthBufferLocal.dbspancacheinfo), TRendererDepthBufferLocal.dbspancacheinfo_realsize * SizeOf(dbSpanCacheInfo_t));
   TRendererDepthBufferLocal.dbspancacheinfo_realsize := 0;
 end;
 

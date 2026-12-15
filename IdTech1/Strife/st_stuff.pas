@@ -814,7 +814,7 @@ begin
     begin
       inv := @TStatusBarData.plyr.inventory[TStatusBarData.plyr.inventorycursor];
       if inv.amount > 0 then
-        TStatusBarData.plyr._message := itoa(inv.amount) + ' ' + mobjinfo[inv._type].name2
+        TStatusBarData.plyr._message := TDelphiRoutines.itoa(inv.amount) + ' ' + mobjinfo[inv._type].name2
     end;
 
     // villsa [STRIFE]
@@ -1225,7 +1225,7 @@ begin
 {$ELSE}
     TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
-    Z_ChangeTag(p, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(p, PU_CACHE);
   end;
 end;
 
@@ -1383,7 +1383,7 @@ begin
       else
         patch := TWadRoutines.W_CacheLumpNum(lumpnum, PU_STATIC);
       TVideoRoutines.V_DrawPatch(icon_x, 182, SCN_ST, patch, false);
-      Z_ChangeTag(patch, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
       ST_drawNumFontY(num_x, 191, SCN_ST, TStatusBarData.plyr.inventory[i].amount);
       num_x := num_x + 35;
       icon_x := icon_x + 35;
@@ -1514,7 +1514,7 @@ begin
   minutes := (time div 60) mod 60;
   seconds := time mod 60;
 
-  HUlib_drawYellowText(x, y, IntToStrZFill(2, hours) + ':' + IntToStrZFill(2, minutes) + ':' + IntToStrZFill(2, seconds),
+  HUlib_drawYellowText(x, y, TDelphiRoutines.IntToStrZfill(2, hours) + ':' + TDelphiRoutines.IntToStrZfill(2, minutes) + ':' + TDelphiRoutines.IntToStrZfill(2, seconds),
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF});
@@ -1573,12 +1573,12 @@ begin
       TVideoRoutines.V_DrawPatch(28, y,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
-{$ENDIF}, 'stcolor' + itoa(pnum + 1),
+{$ENDIF}, 'stcolor' + TDelphiRoutines.itoa(pnum + 1),
 {$IFDEF OPENGL}false
 {$ELSE}true
 {$ENDIF});
       frags := ST_calcFrags(pnum);
-      HUlib_drawYellowText(38, yt, player_names[pnum] + itoa(frags),
+      HUlib_drawYellowText(38, yt, player_names[pnum] + TDelphiRoutines.itoa(frags),
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF});
@@ -1599,12 +1599,12 @@ begin
       TVideoRoutines.V_DrawPatch(158, y,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
-{$ENDIF}, 'stcolor' + itoa(pnum + 1),
+{$ENDIF}, 'stcolor' + TDelphiRoutines.itoa(pnum + 1),
 {$IFDEF OPENGL}false
 {$ELSE}true
 {$ENDIF});
       frags := ST_calcFrags(pnum);
-      HUlib_drawYellowText(168, yt, player_names[pnum] + itoa(frags),
+      HUlib_drawYellowText(168, yt, player_names[pnum] + TDelphiRoutines.itoa(frags),
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF});
@@ -1970,7 +1970,7 @@ begin
 {$ELSE}
   TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
-  Z_ChangeTag(pal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
 
   TStatusBarData.st_stopped := true;
 end;

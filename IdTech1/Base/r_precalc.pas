@@ -40,20 +40,6 @@ uses
   m_fixed,
   DelphiDoom.Palette.Intf;
 
-//==============================================================================
-//
-// R_InitPrecalc
-//
-//==============================================================================
-procedure R_InitPrecalc;
-
-//==============================================================================
-//
-// R_ShutDownPrecalc
-//
-//==============================================================================
-procedure R_ShutDownPrecalc;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -119,16 +105,6 @@ type
 var
   precalc_tables: IPrecalcTables = nil;
 
-procedure R_InitPrecalc;
-begin
-  TRendererPrecalc.R_InitPrecalc;
-end;
-
-procedure R_ShutDownPrecalc;
-begin
-  TRendererPrecalc.R_ShutDownPrecalc;
-end;
-
 //==============================================================================
 //
 // R_ConfigurePrecalc
@@ -152,7 +128,7 @@ var
 begin
   for LI := 0 to 255 do
   begin
-    LP := malloc(256 * SizeOf(Integer));
+    LP := TDelphiRoutines.malloc(256 * SizeOf(Integer));
     TDelphiRoutines.memcpy(LP, @AValues[LI * 256], 256 * SizeOf(Integer));
     ARows[LI] := LP;
   end;
@@ -219,12 +195,12 @@ var
 begin
   for LI := 0 to 255 do
   begin
-    memfree(pointer(TRendererPrecalcData.precalc32_r[LI]), 256 * SizeOf(Integer));
-    memfree(pointer(TRendererPrecalcData.precalc32_g[LI]), 256 * SizeOf(Integer));
-    memfree(pointer(TRendererPrecalcData.precalc32_b[LI]), 256 * SizeOf(Integer));
-    memfree(pointer(precalc_fog_r[LI]), 256 * SizeOf(Integer));
-    memfree(pointer(precalc_fog_g[LI]), 256 * SizeOf(Integer));
-    memfree(pointer(precalc_fog_b[LI]), 256 * SizeOf(Integer));
+    TDelphiRoutines.memfree(pointer(TRendererPrecalcData.precalc32_r[LI]), 256 * SizeOf(Integer));
+    TDelphiRoutines.memfree(pointer(TRendererPrecalcData.precalc32_g[LI]), 256 * SizeOf(Integer));
+    TDelphiRoutines.memfree(pointer(TRendererPrecalcData.precalc32_b[LI]), 256 * SizeOf(Integer));
+    TDelphiRoutines.memfree(pointer(precalc_fog_r[LI]), 256 * SizeOf(Integer));
+    TDelphiRoutines.memfree(pointer(precalc_fog_g[LI]), 256 * SizeOf(Integer));
+    TDelphiRoutines.memfree(pointer(precalc_fog_b[LI]), 256 * SizeOf(Integer));
   end;
 end;
 

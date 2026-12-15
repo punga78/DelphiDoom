@@ -66,9 +66,9 @@ uses
 //==============================================================================
 class function TGravityRoutines.P_GetMobjGravity(const AMo: Pmobj_t): fixed_t;
 begin
-  if G_PlayingEngineVersion > VERSION204 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION204 then
     result := TEngineFixedRoutines.FixedMul(Psubsector_t(AMo.subsector).sector.gravity, AMo.gravity)
-  else if G_PlayingEngineVersion = VERSION204 then
+  else if TGameRoutines.G_PlayingEngineVersion = VERSION204 then
     result := Psubsector_t(AMo.subsector).sector.gravity
   else
     result := GRAVITY;
@@ -81,7 +81,7 @@ end;
 //==============================================================================
 class function TGravityRoutines.P_GetSectorGravity(const ASec: Psector_t): fixed_t;
 begin
-  if G_PlayingEngineVersion < VERSION204 then
+  if TGameRoutines.G_PlayingEngineVersion < VERSION204 then
     result := GRAVITY
   else
     result := ASec.gravity;

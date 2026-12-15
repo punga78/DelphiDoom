@@ -203,7 +203,7 @@ begin
         begin
           LData := TWadRoutines.W_CacheLumpNum(LIndex, PU_STATIC);
           Move(LData^, LText[1], Length(LText));
-          Z_Free(LData);
+          TZoneRoutines.Z_Free(LData);
           Result := TSpeedMapInfoReader.Parse(string(LText)).Name;
         end;
         exit;

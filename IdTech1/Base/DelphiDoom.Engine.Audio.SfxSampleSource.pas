@@ -159,7 +159,7 @@ begin
       LFound := TSfxWaveParser.ParseFile(LBytes, LSfx.name, FLog, LChunks);
       if LChunks.DataFound then
       begin
-        LSfx.data := Z_Malloc(LChunks.DataLength, PU_SOUND, @LSfx.data);
+        LSfx.data := TZoneRoutines.Z_Malloc(LChunks.DataLength, PU_SOUND, @LSfx.data);
         if LChunks.DataLength > 0 then
           Move(LBytes[LChunks.DataOffset], LSfx.data^, LChunks.DataLength);
       end;
@@ -167,7 +167,7 @@ begin
       // a file that is not good gives the lump: the old code left its samples in the zone
       if not LFound and (LSfx.data <> nil) then
       begin
-        Z_Free(LSfx.data);
+        TZoneRoutines.Z_Free(LSfx.data);
         LSfx.data := nil;
       end;
     end;
@@ -216,7 +216,7 @@ end;
 procedure TEngineSfxSampleSource.DiscardExternal(ASoundId: Integer);
 begin
   FParameters[ParametersOf(ASoundId)].Status := TSfxWaveStatus.WaveFailed;
-  Z_Free(S_sfx[ASoundId].data);
+  TZoneRoutines.Z_Free(S_sfx[ASoundId].data);
   S_sfx[ASoundId].data := nil;
 end;
 

@@ -326,7 +326,7 @@ begin
       continue;
     end;
 
-    c1 := Ord(toupper(c)) - Ord(HU_FONTSTART);
+    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
     if (c1 < 0) or (c1 > HU_FONTSIZE) then
     begin
       cx := cx + 4;
@@ -652,7 +652,7 @@ begin
   begin
     patch := TWadRoutines.W_CacheLumpNum(TWadCheckRoutines.D_Panel0Lump, PU_STATIC);
     TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
-    Z_ChangeTag(patch, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
   end;
 end;
 
@@ -879,7 +879,7 @@ begin
     c := ch[i];
     if c = #0 then
       break;
-    c1 := Ord(toupper(c)) - Ord(HU_FONTSTART);
+    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
     if (c1 < 0) or (c1 > HU_FONTSIZE) then
       width := width + 4
     else
@@ -896,7 +896,7 @@ begin
     c := ch[i];
     if c = #0 then
       break;
-    c1 := Ord(toupper(c)) - Ord(HU_FONTSTART);
+    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
     if (c1 < 0) or (c1 > HU_FONTSIZE) then
       cx := cx + 4
     else
@@ -929,7 +929,7 @@ begin
   if castname = '' then
   begin
     castname := mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].name;
-    if Pos1('MT_', castname) then
+    if TDelphiRoutines.Pos1('MT_', castname) then
       Delete(castname, 1, 3);
   end;
 
@@ -946,7 +946,7 @@ begin
     TVideoRoutines.V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
   else
     TVideoRoutines.V_DrawPatch(160, 170, SCN_TMP, patch, false);
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
   TVideoRoutines.V_FullScreenStretch;
@@ -1097,7 +1097,7 @@ begin
         // Draw slideshow panel
         patch := TWadRoutines.W_CacheLumpName(slideshow_panel, PU_STATIC);
         TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
-        Z_ChangeTag(patch, PU_CACHE);
+        TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
         TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
         TVideoRoutines.V_FullScreenStretch;
       end;
@@ -1108,7 +1108,7 @@ begin
           // draw credits
           patch := TWadRoutines.W_CacheLumpName(TDehMainRoutines.DEH_GetString('CREDIT'), PU_STATIC);
           TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
-          Z_ChangeTag(patch, PU_CACHE);
+          TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
           TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
           TVideoRoutines.V_FullScreenStretch;
         end

@@ -198,7 +198,7 @@ begin
     LSetFlags := DFS_SINGLEPLAYER;
 
   // a mask
-  if CharPos('*', AName) > 0 then
+  if TDelphiRoutines.CharPos('*', AName) > 0 then
   begin
     ResetMatching(AName);
     Exit;
@@ -224,7 +224,7 @@ var
   LParameter: string;
 begin
   case AItem.Kind of
-    cikInteger: LParameter := itoa(AItem.Defaults.IntegerValue);
+    cikInteger: LParameter := TDelphiRoutines.itoa(AItem.Defaults.IntegerValue);
     cikBoolean: LParameter := yesnostrings[AItem.Defaults.BooleanValue];
   else
     LParameter := AItem.Defaults.StringValue;
@@ -259,7 +259,7 @@ begin
   LText := TDStringList.Create;
   try
     // read the file in, overriding any set defaults
-    if fexists(FFileName) then
+    if TDelphiRoutines.fexists(FFileName) then
       LText.LoadFromFile(FFileName);
 
     if LText.Count > 1 then

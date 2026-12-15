@@ -346,14 +346,14 @@ begin
   // Note: a LUT allows for effects
   //  like a ramp with low health.
 
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
   begin
     P_CalcHeight(APlayer);
     exit;
   end;
 
-  if (G_PlayingEngineVersion < TMapGameRules.SlopesVersion) or
-     (G_PlayingEngineVersion >= VERSION205) then
+  if (TGameRoutines.G_PlayingEngineVersion < TMapGameRules.SlopesVersion) or
+     (TGameRoutines.G_PlayingEngineVersion >= VERSION205) then
   begin
     P_CalcHeight205(APlayer);
     exit;
@@ -618,7 +618,7 @@ begin
 // JVAL Look UP and DOWN
   if zaxisshift then
   begin
-    if G_PlayingEngineVersion < VERSION203 then // JVAL Smooth Look Up/Down
+    if TGameRoutines.G_PlayingEngineVersion < VERSION203 then // JVAL Smooth Look Up/Down
     begin
       LLook := TUserGameRules.LookUpDown(LCmd);
       if LLook > 7 then
@@ -673,7 +673,7 @@ begin
 
     if APlayer.centering then
     begin
-      if G_PlayingEngineVersion < VERSION203 then // JVAL Smooth Look Up/Down
+      if TGameRoutines.G_PlayingEngineVersion < VERSION203 then // JVAL Smooth Look Up/Down
       begin
         if APlayer.lookdir > 0 then
           APlayer.lookdir := APlayer.lookdir - 8
@@ -706,7 +706,7 @@ begin
     end;
   end;
 
-  if not G_NeedsCompatibilityMode then
+  if not TGameRoutines.G_NeedsCompatibilityMode then
   begin
   // JVAL Look LEFT and RIGHT
     LLook2 := LCmd.lookleftright;

@@ -34,20 +34,6 @@ uses
   d_delphi,
   p_mobj_h;
 
-//==============================================================================
-//
-// S_InitSequenceScript
-//
-//==============================================================================
-procedure S_InitSequenceScript;
-
-//==============================================================================
-//
-// S_StartSequence
-//
-//==============================================================================
-procedure S_StartSequence(AMobj: Pmobj_t; ASequence: integer);
-
 type
   Pseqnode_t = ^seqnode_t;
   seqnode_t = record // stile-ok: S05, S06 record storico del motore
@@ -251,10 +237,10 @@ var
   LCheck: string;
   LIndex: integer;
 begin
-  LCheck := strupper(AName);
+  LCheck := TDelphiRoutines.strupper(AName);
   for LIndex := 0 to numsfx - 1 do
   begin
-    if LCheck = strupper(S_sfx[LIndex].tagName) then
+    if LCheck = TDelphiRoutines.strupper(S_sfx[LIndex].tagName) then
     begin
       Result := LIndex;
       exit;
@@ -297,7 +283,7 @@ begin
       if LInSequence <> -1 then
         I_Warning('S_InitSequenceScript():  Nested Script Error'#13#10);
 
-      LTempDataStart := PIntegerArray(Z_Malloc(SS_TEMPBUFFER_SIZE, PU_STATIC, nil));
+      LTempDataStart := PIntegerArray(TZoneRoutines.Z_Malloc(SS_TEMPBUFFER_SIZE, PU_STATIC, nil));
       TDelphiRoutines.memset(LTempDataStart, 0, SS_TEMPBUFFER_SIZE);
       LTempDataPtr := @LTempDataStart[0];
       LIndex := 0;
@@ -314,10 +300,10 @@ begin
       if LIndex = SS_MAX_SCRIPTS then
         I_Error('S_InitSequenceScript(): Number of SS Scripts >= SS_MAX_SCRIPTS');
 
-      LSequenceName := strupper(Copy(LScanner.AsString, 2, Length(LScanner.AsString) - 1));
+      LSequenceName := TDelphiRoutines.strupper(Copy(LScanner.AsString, 2, Length(LScanner.AsString) - 1));
       for LSubIndex := 0 to Ord(SEQ_NUMSEQ) - 1 do
       begin
-        if strupper(SequenceTranslate[LSubIndex].name) = LSequenceName then
+        if TDelphiRoutines.strupper(SequenceTranslate[LSubIndex].name) = LSequenceName then
         begin
           SequenceTranslate[LSubIndex].scriptNum := LIndex;
           LInSequence := LSubIndex;
@@ -408,9 +394,9 @@ begin
       LTempDataPtr^ := Ord(SS_CMD_END);
       inc(LTempDataPtr);
       LDataSize := NativeInt(LTempDataPtr) - NativeInt(LTempDataStart);
-      TSoundSequenceData.SequenceData[LFreeSequence] := PIntegerArray(Z_Malloc(LDataSize, PU_STATIC, nil));
+      TSoundSequenceData.SequenceData[LFreeSequence] := PIntegerArray(TZoneRoutines.Z_Malloc(LDataSize, PU_STATIC, nil));
       TDelphiRoutines.memcpy(TSoundSequenceData.SequenceData[LFreeSequence], LTempDataStart, LDataSize);
-      Z_Free(LTempDataStart);
+      TZoneRoutines.Z_Free(LTempDataStart);
       LInSequence := -1;
     end
     else if LScanner.Compare(SS_STRING_STOPSOUND) then
@@ -438,7 +424,7 @@ var
   LNode: Pseqnode_t;
 begin
   S_StopSequence(AMobj); // Stop any previous sequence
-  LNode := Pseqnode_t(Z_Malloc(SizeOf(seqnode_t), PU_STATIC, nil));
+  LNode := Pseqnode_t(TZoneRoutines.Z_Malloc(SizeOf(seqnode_t), PU_STATIC, nil));
   LNode.sequencePtr := @TSoundSequenceData.SequenceData[SequenceTranslate[ASequence].scriptNum][0];
   LNode.sequence := ASequence;
   LNode.mobj := AMobj;
@@ -471,10 +457,10 @@ class procedure TSoundSequenceRoutines.S_StartSequenceName(AMobj: Pmobj_t; AName
 var
   LIndex: integer;
 begin
-  AName := strupper(AName);
+  AName := TDelphiRoutines.strupper(AName);
   for LIndex := 0 to Ord(SEQ_NUMSEQ) - 1 do
   begin
-    if AName = strupper(SequenceTranslate[LIndex].name) then
+    if AName = TDelphiRoutines.strupper(SequenceTranslate[LIndex].name) then
     begin
       S_StartSequence(AMobj, LIndex);
       exit;
@@ -509,7 +495,7 @@ begin
       if Assigned(LNode.next) then
         LNode.next.prev := LNode.prev;
 
-      Z_Free(LNode);
+      TZoneRoutines.Z_Free(LNode);
       dec(TSoundSequenceRoutines.ActiveSequences);
     end;
     LNode := LNode.next;
@@ -663,16 +649,6 @@ begin
   LNode.volume := AVolume;
   inc(LNode.sequencePtr, ASeqOffset);
   LNode.currentSoundID := ACurrentSoundID;
-end;
-
-procedure S_InitSequenceScript;
-begin
-  TSoundSequenceRoutines.S_InitSequenceScript;
-end;
-
-procedure S_StartSequence(AMobj: Pmobj_t; ASequence: integer);
-begin
-  TSoundSequenceRoutines.S_StartSequence(AMobj, ASequence);
 end;
 
 end.

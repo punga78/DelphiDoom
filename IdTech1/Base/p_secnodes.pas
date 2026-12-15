@@ -110,7 +110,7 @@ begin
   // Couldn't find an existing node for this sector. Add one at the head
   // of the list.
 
-  LNode := Z_Malloc(SizeOf(msecnode_t), PU_LEVEL, nil);
+  LNode := TZoneRoutines.Z_Malloc(SizeOf(msecnode_t), PU_LEVEL, nil);
 
   // killough 4/4/98, 4/7/98: mark new nodes unvisited.
   LNode.visited := false;
@@ -169,7 +169,7 @@ begin
     if Assigned(LSn) then
       LSn.m_sprev := LSp;
 
-    Z_Free(ANode);
+    TZoneRoutines.Z_Free(ANode);
     result := LTn;
   end
   else

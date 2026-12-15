@@ -58,8 +58,8 @@ end;
 // what DEH_AmmoType, DEH_WeaponType and DEH_PlayerClass of the facade do with the library
 function NewLookup(const AText: string; const ATokens: TDStringList; const APrefix: string): Integer;
 begin
-  if StrIsInteger(AText) then
-    Result := atoi(AText, -1)
+  if TDelphiRoutines.StrIsInteger(AText) then
+    Result := TDelphiRoutines.atoi(AText, -1)
   else
     Result := ATokens.IndexOf(TDehackedTokenName.Canonical(AText, APrefix));
 end;

@@ -49,39 +49,11 @@ uses
   DelphiDoom.Engine.Texture.Intf,
   DelphiDoom.Video.PageDrawer.Intf;
 
-//==============================================================================
-//
-// V_ScreensSize
-//
-//==============================================================================
-function V_ScreensSize(const AScrn: integer = -1): integer;
-
 {$IFDEF OPENGL}
 
-//==============================================================================
-//
-// V_ShadeBackground
-//
-//==============================================================================
-procedure V_ShadeBackground(const AOfs: integer = 0;
-  const ACount: integer = -1);
 {$ELSE}
 
 {$ENDIF}
-
-//==============================================================================
-//
-// V_CopyRawDataToScreen
-//
-//==============================================================================
-procedure V_CopyRawDataToScreen(AScrn: integer; const ALumpname: string);
-
-//==============================================================================
-//
-// V_PageDrawer
-//
-//==============================================================================
-procedure V_PageDrawer(const APagename: string);
 
 //==============================================================================
 // V_DrawBlock
@@ -103,38 +75,8 @@ procedure V_PageDrawer(const APagename: string);
 //
 //==============================================================================
 
-//==============================================================================
-//
-// V_TileScreen8
-//
-//==============================================================================
-function V_TileScreen8(const ALumpname: string; const ADstscn: integer): boolean;
-
 const
   GAMMASIZE = 5;
-
-//==============================================================================
-//
-// V_ConfigureGamma
-// Fills gammatable with the tables of Framework\Palette
-//
-//==============================================================================
-procedure V_ConfigureGamma(const ATables: IGammaTables);
-
-//==============================================================================
-//
-// V_ShrinkFlatTo64x64
-// The 64x64 flat of a lump of any size of flat
-//
-//==============================================================================
-function V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFout: Pointer): Boolean;
-
-//==============================================================================
-//
-// V_InitDrawTextures
-//
-//==============================================================================
-procedure V_InitDrawTextures;
 
 var
   // Integer: m_defs reads and writes it through a PInteger (tInteger); as a byte the write ran over the
@@ -636,49 +578,9 @@ type
   th_copyrecttransparentex32_p = ^th_copyrecttransparentex32_t;
 
 
-function V_ScreensSize(const AScrn: integer): integer;
-begin
-  Result := TVideoRoutines.V_ScreensSize(AScrn);
-end;
-
 {$IFDEF OPENGL}
-procedure V_ShadeBackground(const AOfs: integer; const ACount: integer);
-begin
-  TVideoRoutines.V_ShadeBackground(AOfs, ACount);
-end;
-
 {$ELSE}
 {$ENDIF}
-
-procedure V_CopyRawDataToScreen(AScrn: integer; const ALumpname: string);
-begin
-  TVideoRoutines.V_CopyRawDataToScreen(AScrn, ALumpname);
-end;
-
-procedure V_PageDrawer(const APagename: string);
-begin
-  TVideoRoutines.V_PageDrawer(APagename);
-end;
-
-function V_TileScreen8(const ALumpname: string; const ADstscn: integer): boolean;
-begin
-  Result := TVideoRoutines.V_TileScreen8(ALumpname, ADstscn);
-end;
-
-procedure V_ConfigureGamma(const ATables: IGammaTables);
-begin
-  TVideoRoutines.V_ConfigureGamma(ATables);
-end;
-
-function V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFout: Pointer): Boolean;
-begin
-  Result := TVideoRoutines.V_ShrinkFlatTo64x64(AFin, ASz, AFout);
-end;
-
-procedure V_InitDrawTextures;
-begin
-  TVideoRoutines.V_InitDrawTextures;
-end;
 
 //==============================================================================
 //
@@ -1410,9 +1312,9 @@ begin
     if
 {$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (ADestscrn = SCN_FG) then
-      MT_Iterate(@TVideoRoutines.V_CopyRect32_thr, @LCr)
+      TWorkerRoutines.MT_Iterate(@TVideoRoutines.V_CopyRect32_thr, @LCr)
     else
-      MT_Iterate(@TVideoRoutines.V_CopyRect8_thr, @LCr);
+      TWorkerRoutines.MT_Iterate(@TVideoRoutines.V_CopyRect8_thr, @LCr);
   end
   else
   begin
@@ -1882,7 +1784,7 @@ begin
       LR32.destx := ADestx;
       LR32.desty := ADesty;
       LR32.preserve := APreserve;
-      MT_Iterate(@TVideoRoutines.V_CopyRectTransparent32_thr, @LR32);
+      TWorkerRoutines.MT_Iterate(@TVideoRoutines.V_CopyRectTransparent32_thr, @LR32);
     end
     else
     begin
@@ -1895,7 +1797,7 @@ begin
       LR8.desty := ADesty;
       LR8.destscrn := ADestscrn;
       LR8.preserve := APreserve;
-      MT_Iterate(@TVideoRoutines.V_CopyRectTransparent8_thr, @LR8);
+      TWorkerRoutines.MT_Iterate(@TVideoRoutines.V_CopyRectTransparent8_thr, @LR8);
     end;
   end
   else
@@ -2152,7 +2054,7 @@ begin
       LR32.desty := ADesty;
       LR32.destw := ADestw;
       LR32.desth := ADesth;
-      MT_Iterate(@TVideoRoutines.V_CopyRectTransparentEx32_thr, @LR32);
+      TWorkerRoutines.MT_Iterate(@TVideoRoutines.V_CopyRectTransparentEx32_thr, @LR32);
     end
     else
     begin
@@ -2166,7 +2068,7 @@ begin
       LR8.destscrn := ADestscrn;
       LR8.destw := ADestw;
       LR8.desth := ADesth;
-      MT_Iterate(@TVideoRoutines.V_CopyRectTransparentEx8_thr, @LR8);
+      TWorkerRoutines.MT_Iterate(@TVideoRoutines.V_CopyRectTransparentEx8_thr, @LR8);
     end;
   end
   else
@@ -2341,7 +2243,7 @@ begin
 
   LLmpdata := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
   TDelphiRoutines.memcpy(@screens[AScrn][0], LLmpdata, LLen);
-  Z_ChangeTag(LLmpdata, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LLmpdata, PU_CACHE);
 
 {$IFNDEF OPENGL}
   if (TRendererHires.videomode = vm32bit) and (AScrn = SCN_FG) then
@@ -2518,7 +2420,7 @@ var
 begin
   LPatch := TWadRoutines.W_CacheLumpName(APatchname, PU_STATIC);
   V_DrawPatch(AX, AY, AScrn, LPatch, APreserve);
-  Z_ChangeTag(LPatch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 end;
 
 //==============================================================================
@@ -2532,7 +2434,7 @@ var
 begin
   LPatch := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
   V_DrawPatch(AX, AY, AScrn, LPatch, APreserve);
-  Z_ChangeTag(LPatch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 end;
 
 //
@@ -2781,10 +2683,10 @@ begin
   LParm.preserve := APreserve;
 
   if (TRendererHires.videomode = vm32bit) and (AScrn = SCN_FG) then
-    MT_Iterate(
+    TWorkerRoutines.MT_Iterate(
       @TVideoRoutines.V_DrawPatchTransparent32_thr, @LParm)
   else
-    MT_Iterate(
+    TWorkerRoutines.MT_Iterate(
       @TVideoRoutines.V_DrawPatchTransparent8_thr, @LParm)
 end;
 {$ENDIF}
@@ -2941,10 +2843,10 @@ begin
   if (AWidth = ASourceWidth) and (AHeight = ASourceHeight) then
     exit;
 
-  LNewimage := malloc(AWidth * AHeight);
+  LNewimage := TDelphiRoutines.malloc(AWidth * AHeight);
   // The scaling loop is TVideoStretch (Framework\Video)
   TVideoStretch.ScaleNearest8(PVideoByteRow(AData), PVideoByteRow(LNewimage), ASourceWidth, ASourceHeight, AWidth, AHeight);
-  memfree(AData, ASourceWidth * ASourceHeight);
+  TDelphiRoutines.memfree(AData, ASourceWidth * ASourceHeight);
   AData := LNewimage;
 end;
 
@@ -2967,7 +2869,7 @@ begin
   TVideoDataRoutines.screendimentions[SCN_TMP].width := AP.width;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := AP.height;
 
-  LNewscreen := mallocz(AP.width * AP.height);
+  LNewscreen := TDelphiRoutines.mallocz(AP.width * AP.height);
   screens[SCN_TMP] := LNewscreen;
 
   V_DrawPatch(0, 0, SCN_TMP, AP, false);
@@ -2975,7 +2877,7 @@ begin
   V_ScaleBuffer8(pointer(screens[SCN_TMP]), AP.width, AP.height, 320, 200);
   TDelphiRoutines.memcpy(LOldscreen, screens[SCN_TMP], 320 * 200);
 
-  memfree(pointer(screens[SCN_TMP]), AP.width * AP.height);
+  TDelphiRoutines.memfree(pointer(screens[SCN_TMP]), AP.width * AP.height);
   screens[SCN_TMP] := LOldscreen;
   TVideoDataRoutines.screendimentions[SCN_TMP].width := 320;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := 200;
@@ -2992,7 +2894,7 @@ var
 begin
   LP := TWadRoutines.W_CacheLumpName(APname, PU_STATIC);
   V_DrawPatchFullScreenTMP320x200(LP);
-  Z_ChangeTag(LP, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
 end;
 
 //==============================================================================
@@ -3006,7 +2908,7 @@ var
 begin
   LP := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
   V_DrawPatchFullScreenTMP320x200(LP);
-  Z_ChangeTag(LP, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
 end;
 
 //==============================================================================
@@ -3028,7 +2930,7 @@ begin
   TVideoDataRoutines.screendimentions[SCN_TMP426].width := AP.width;
   TVideoDataRoutines.screendimentions[SCN_TMP426].height := AP.height;
 
-  LNewscreen := mallocz(AP.width * AP.height);
+  LNewscreen := TDelphiRoutines.mallocz(AP.width * AP.height);
   screens[SCN_TMP426] := LNewscreen;
 
   V_DrawPatch(0, 0, SCN_TMP426, AP, false);
@@ -3036,7 +2938,7 @@ begin
   V_ScaleBuffer8(pointer(screens[SCN_TMP426]), AP.width, AP.height, 426, 200);
   TDelphiRoutines.memcpy(LOldscreen, screens[SCN_TMP426], 426 * 200);
 
-  memfree(pointer(screens[SCN_TMP426]), AP.width * AP.height);
+  TDelphiRoutines.memfree(pointer(screens[SCN_TMP426]), AP.width * AP.height);
   screens[SCN_TMP426] := LOldscreen;
   TVideoDataRoutines.screendimentions[SCN_TMP426].width := 426;
   TVideoDataRoutines.screendimentions[SCN_TMP426].height := 200;
@@ -3053,7 +2955,7 @@ var
 begin
   LP := TWadRoutines.W_CacheLumpName(APname, PU_STATIC);
   V_DrawPatchFullScreenTMP426x200(LP);
-  Z_ChangeTag(LP, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
 end;
 
 //==============================================================================
@@ -3067,7 +2969,7 @@ var
 begin
   LP := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
   V_DrawPatchFullScreenTMP426x200(LP);
-  Z_ChangeTag(LP, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
 end;
 
 {$IFDEF DOOM_OR_STRIFE}
@@ -3115,7 +3017,7 @@ begin
 
   LLmpdata := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
   TDelphiRoutines.memcpy(screens[SCN_TMP], LLmpdata, LLen);
-  Z_ChangeTag(LLmpdata, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LLmpdata, PU_CACHE);
 
   TVideoRoutines.V_CopyRect32(0, 0, SCN_TMP, 320, 200, 0, 0, true);
 
@@ -3212,7 +3114,7 @@ begin
   TVideoRoutines.cvideopal[0] := TVideoRoutines.cvideopal[0] and $FFFFFF;
   recalctables32needed := true;
 
-  Z_ChangeTag(LP, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
 end;
 {$ENDIF}
 {$ENDIF}
@@ -3229,7 +3131,7 @@ begin
   if Assigned(TVideoRoutines.default_palette) then
     exit;
 
-  TVideoRoutines.default_palette := Z_Malloc(256 * SizeOf(LongWord), PU_STATIC, nil);
+  TVideoRoutines.default_palette := TZoneRoutines.Z_Malloc(256 * SizeOf(LongWord), PU_STATIC, nil);
 
   LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   TScreenPalette.Unpack(System.PByte(LPlaypal), PCardinal(TVideoRoutines.default_palette));
@@ -3253,7 +3155,7 @@ begin
   TGameDefState.SCREENWIDTH32PITCH := SCREENWIDTH * SizeOf(LongWord);
   LPal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   V_SetPalette(LPal);
-  Z_ChangeTag(LPal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
   TVideoRoutines.V_InitDefaultPalette;
 {$IFDEF OPENGL}
   LGlsize := TVideoScreenLayout.GlDrawSize(SCREENWIDTH, SCREENHEIGHT);
@@ -3279,7 +3181,7 @@ begin
   end;
   // stick these in low dos memory on PCs
   TVideoData.vsize := V_ScreensSize;
-  LBase := malloc(TVideoData.vsize);
+  LBase := TDelphiRoutines.malloc(TVideoData.vsize);
 
   LSt := 0;
 {$IFDEF DOOM_OR_STRIFE}
@@ -3317,7 +3219,7 @@ var
   LBase: pointer;
 begin
   LBase := screens[SCN_FG];
-  memfree(LBase, TVideoData.vsize);
+  TDelphiRoutines.memfree(LBase, TVideoData.vsize);
 end;
 
 //==============================================================================
@@ -3418,7 +3320,7 @@ begin
   LStart := (LPct div 2) * LW div 100;
   LStop := LW - LStart;
 
-  LBufl := malloc(LW * SizeOf(LongWord));
+  LBufl := TDelphiRoutines.malloc(LW * SizeOf(LongWord));
 
   for LX := 0 to LH - 1 do
   begin
@@ -3431,7 +3333,7 @@ begin
     TDelphiRoutines.memcpy(LPl, LBufl, LW * SizeOf(LongWord));
   end;
 
-  memfree(pointer(LBufl), LW * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(LBufl), LW * SizeOf(LongWord));
 end;
 
 {$ELSE}
@@ -3461,7 +3363,7 @@ begin
 
   if TRendererHires.videomode = vm32bit then
   begin
-    LBufl := mallocz(SCREENWIDTH * SizeOf(LongWord));
+    LBufl := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(LongWord));
 
     for LX := 0 to SCREENHEIGHT - 1 do
     begin
@@ -3470,11 +3372,11 @@ begin
       TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
     end;
 
-    memfree(pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
+    TDelphiRoutines.memfree(pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
   end
   else
   begin
-    LBufb := malloc(SCREENWIDTH * SizeOf(byte));
+    LBufb := TDelphiRoutines.malloc(SCREENWIDTH * SizeOf(byte));
 
     for LX := 0 to LStart - 1 do
       LBufb[LX] := aprox_black;
@@ -3488,7 +3390,7 @@ begin
       TDelphiRoutines.memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
     end;
 
-    memfree(pointer(LBufb), SCREENWIDTH * SizeOf(byte));
+    TDelphiRoutines.memfree(pointer(LBufb), SCREENWIDTH * SizeOf(byte));
   end;
 end;
 {$ENDIF}
@@ -3530,7 +3432,7 @@ begin
   LStart := LL * LW div 320;
   LStop := LW - LStart;
 
-  LBufl := mallocz(LW * SizeOf(LongWord));
+  LBufl := TDelphiRoutines.mallocz(LW * SizeOf(LongWord));
 
   for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
   begin
@@ -3543,7 +3445,7 @@ begin
     TDelphiRoutines.memcpy(LPl, LBufl, LW * SizeOf(LongWord));
   end;
 
-  memfree(Pointer(LBufl), LW * SizeOf(LongWord));
+  TDelphiRoutines.memfree(Pointer(LBufl), LW * SizeOf(LongWord));
 
   if TAutomapRoutines.amstate <> am_only then
   begin
@@ -3588,7 +3490,7 @@ begin
 
   if TRendererHires.videomode = vm32bit then
   begin
-    LBufl := mallocz(SCREENWIDTH * SizeOf(LongWord));
+    LBufl := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(LongWord));
 
     for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
     begin
@@ -3597,11 +3499,11 @@ begin
       TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
     end;
 
-    memfree(Pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
+    TDelphiRoutines.memfree(Pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
   end
   else
   begin
-    LBufb := mallocz(SCREENWIDTH * SizeOf(byte));
+    LBufb := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(byte));
 
     for LX := 0 to LStart - 1 do
       LBufb[LX] := aprox_black;
@@ -3615,7 +3517,7 @@ begin
       TDelphiRoutines.memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
     end;
 
-    memfree(Pointer(LBufb), SCREENWIDTH * SizeOf(byte));
+    TDelphiRoutines.memfree(Pointer(LBufb), SCREENWIDTH * SizeOf(byte));
   end;
 
   if TAutomapRoutines.amstate <> am_only then

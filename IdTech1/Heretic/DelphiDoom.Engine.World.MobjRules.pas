@@ -497,7 +497,7 @@ begin
       if mo.flags3_ex and MF3_EX_FLOORBOUNCE <> 0 then
       begin
         mo.momz := -mo.momz div 2;
-        if G_PlayingEngineVersion >= VERSION207 then
+        if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
           if mo.momz + oldz <= mo.floorz then
             mo.momz := 0;
       end
@@ -531,7 +531,7 @@ begin
         player.deltaviewheight := TDelphiRoutines._SHR(mo.momz, 3);
 
         // JVAL: 20211101 - Crouch
-        if G_PlayingEngineVersion >= VERSION207 then
+        if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
           player.deltaviewheight := TEngineFixedRoutines.FixedMul(player.deltaviewheight, TEngineFixedRoutines.FixedDiv(mo.height, mo.info.height));
 
         if TTickState.LevelTime > player.nextoof then
@@ -873,7 +873,7 @@ begin
   // Ambient sound sequences
   if (mthing._type >= 1200) and (mthing._type < 1300) then
   begin
-    P_AddAmbientSfx(mthing._type - 1200);
+    TAmbientSoundRoutines.P_AddAmbientSfx(mthing._type - 1200);
     result := True;
     exit;
   end;
@@ -1260,14 +1260,14 @@ begin
   end;
 
   if ss.flags and SSF_BRIDGE <> 0 then
-    if G_PlayingEngineVersion >= VERSION204 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION204 then
     begin
       result := FLOOR_SOLID;
       exit;
     end;
 
   // JVAL: 3d Floors
-  if G_PlayingEngineVersion >= VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION115 then
     z := thing.floorz
   else
     z := ONFLOORZ;
@@ -1571,7 +1571,7 @@ begin
     TMapBaseRoutines.P_SlideMove(mo); // try to slide along it
   end
   // JVAL: 20211121 - New bounch on walls mechanics
-  else if (G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) then
+  else if (TGameRoutines.G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) then
   begin
     TBouncingRoutines.P_WallBounceMobj(mo, TMapCheck.BounceLine);
     xmove := 0;
@@ -1701,7 +1701,7 @@ begin
   end
   else if (mobj.z <> mobj.floorz) or (mobj.momz <> 0) then
   begin
-    if ((mobj.player <> nil) and (G_PlayingEngineVersion >= VERSION207)) or (mobj.flags2 and MF2_PASSMOBJ <> 0) then
+    if ((mobj.player <> nil) and (TGameRoutines.G_PlayingEngineVersion >= VERSION207)) or (mobj.flags2 and MF2_PASSMOBJ <> 0) then
     begin
       onmo := TMapBaseRoutines.P_CheckOnmobj(mobj);
       if onmo = nil then
@@ -1732,7 +1732,7 @@ begin
             onmo.z := onmo.floorz;
           end;
         end
-        else if (pl <> nil) and (G_PlayingEngineVersion >= VERSION207) then
+        else if (pl <> nil) and (TGameRoutines.G_PlayingEngineVersion >= VERSION207) then
         begin
           if onmo.z + onmo.height - mobj.z <= 24 * FRACUNIT then
           begin

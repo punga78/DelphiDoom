@@ -358,7 +358,7 @@ begin
   begin
     LP := TWadRoutines.W_CacheLumpName('M_RADIX', PU_STATIC);
     TVideoRoutines.V_DrawPatch((320 - LP.width) div 2, 6, SCN_TMP, LP, false);
-    Z_ChangeTag(LP, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
   end
   else if AName = 'M_NEWG' then
   begin
@@ -708,7 +708,7 @@ begin
       RX_MenuPilotNameDone(0);
   else
     begin
-      LC := Ord(toupper(Chr(ACh and $FF)));
+      LC := Ord(TDelphiRoutines.toupper(Chr(ACh and $FF)));
       if (LC = 32) or ((LC - Ord(HU_FONTSTART) >= 0) and (LC - Ord(HU_FONTSTART) < HU_FONTSIZE)) then
         if (LC >= 32) and (LC <= 127) and (Length(pilotname) < PILOTNAMESIZE - 1) then
           pilotname := pilotname + AnsiChar(LC and $FF);
@@ -774,7 +774,7 @@ begin
       LScore := TRadixScoreRoutines.RX_ScoreTable[LIndex];
       LY := Y_START + LIndex * Y_SPACING;
 
-      LS := itoa(LIndex + 1);
+      LS := TDelphiRoutines.itoa(LIndex + 1);
       TRadixMenuFontRoutines.M_WriteSmallWhiteText(AA_START - TRadixMenuFontRoutines.M_SmallStringWidth(LS), LY, LS, SCN_TMP);
 
       TRadixMenuFontRoutines.M_WriteSmallText(NAME_START, LY, string(LScore.Name), SCN_TMP);
@@ -784,11 +784,11 @@ begin
         2: LS := 'VEGEANCE';
         3: LS := 'THE VOID';
       else
-        LS := itoa(LScore.Episode);
+        LS := TDelphiRoutines.itoa(LScore.Episode);
       end;
       TRadixMenuFontRoutines.M_WriteSmallText(EPIDODE_START, LY, LS, SCN_TMP);
 
-      TRadixMenuFontRoutines.M_WriteSmallText(MAP_START, LY, itoa(LScore.Map), SCN_TMP);
+      TRadixMenuFontRoutines.M_WriteSmallText(MAP_START, LY, TDelphiRoutines.itoa(LScore.Map), SCN_TMP);
 
       case LScore.Skill of
         0: LS := 'Easiest';
@@ -796,11 +796,11 @@ begin
         2: LS := 'Normal';
         3: LS := 'Hard';
       else
-        LS := itoa(LScore.Skill);
+        LS := TDelphiRoutines.itoa(LScore.Skill);
       end;
       TRadixMenuFontRoutines.M_WriteSmallText(SKILL_START, LY, LS, SCN_TMP);
 
-      TRadixMenuFontRoutines.M_WriteSmallText(SCORE_START, LY, itoa(LScore.Rating), SCN_TMP);
+      TRadixMenuFontRoutines.M_WriteSmallText(SCORE_START, LY, TDelphiRoutines.itoa(LScore.Rating), SCN_TMP);
     end;
 end;
 
@@ -918,7 +918,7 @@ var
 begin
   rxmenus := AMenus;
 
-  RX_LoadScoreTable;
+  TRadixScoreRoutines.RX_LoadScoreTable;
   RX_MenuApplyGameplay;
 
   // the picture of the skills has four buttons

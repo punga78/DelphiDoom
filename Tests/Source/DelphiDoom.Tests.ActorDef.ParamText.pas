@@ -118,11 +118,11 @@ begin
   for LRound := 1 to 4000 do
   begin
     LText := RandomText;
-    Assert.AreEqual(StrIsInteger(LText), TActorDefParamText.IsInteger(LText), 'IsInteger ' + LText);
+    Assert.AreEqual(TDelphiRoutines.StrIsInteger(LText), TActorDefParamText.IsInteger(LText), 'IsInteger ' + LText);
     Assert.AreEqual(TDelphiRoutines.StrIsFloat(LText), TActorDefParamText.IsFloat(LText), 'IsFloat ' + LText);
-    Assert.AreEqual(atoi(LText, 31), TActorDefParamText.ToInteger(LText, 31), 'atoi ' + LText);
-    Assert.AreEqual(atoi(LText), TActorDefParamText.ToInteger(LText, 0), 'atoi0 ' + LText);
-    Assert.AreEqual(atof(LText, 2.5), TActorDefParamText.ToFloat(LText, 2.5), 'atof ' + LText);
+    Assert.AreEqual(TDelphiRoutines.atoi(LText, 31), TActorDefParamText.ToInteger(LText, 31), 'atoi ' + LText);
+    Assert.AreEqual(TDelphiRoutines.atoi(LText), TActorDefParamText.ToInteger(LText, 0), 'atoi0 ' + LText);
+    Assert.AreEqual(TDelphiRoutines.atof(LText, 2.5), TActorDefParamText.ToFloat(LText, 2.5), 'atof ' + LText);
     Assert.AreEqual(TDelphiRoutines.RemoveQuotesFromString(LText), TActorDefParamText.RemoveQuotes(LText));
     LOldList := TDelphiRoutines.wordstolist(LText, [' ', #9, '(', ')', ',', '-']);
     try

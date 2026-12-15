@@ -38,11 +38,15 @@ type
   /// <summary>The string list of d_delphi (a plain TStringList here: Text, IndexOf, count, strings)</summary>
   TDStringList = class(TStringList);
 
-  /// <summary>The routines of d_delphi that the scene units call qualified (only StringVal)</summary>
+  /// <summary>The routines of d_delphi that the scene units call qualified (StringVal, realloc, strupper)</summary>
   TDelphiRoutines = class sealed
   public
     /// <summary>The text of a C string (empty for nil)</summary>
     class function StringVal(const AText: PAnsiChar): string; static;
+    /// <summary>The realloc of d_delphi (issue #273: no free delegate any more in the real unit)</summary>
+    class procedure realloc(var APointer: Pointer; const AOldSize, ANewSize: Integer); static;
+    /// <summary>The strupper of d_delphi (issue #273: no free delegate any more in the real unit)</summary>
+    class function strupper(const AText: string): string; static;
   end;
 
 var
@@ -134,6 +138,16 @@ begin
     Result := ''
   else
     Result := string(AnsiString(AText));
+end;
+
+class procedure TDelphiRoutines.realloc(var APointer: Pointer; const AOldSize, ANewSize: Integer);
+begin
+  d_delphi.realloc(APointer, AOldSize, ANewSize);
+end;
+
+class function TDelphiRoutines.strupper(const AText: string): string;
+begin
+  Result := d_delphi.strupper(AText);
 end;
 
 end.

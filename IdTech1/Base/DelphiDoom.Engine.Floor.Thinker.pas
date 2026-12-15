@@ -143,7 +143,7 @@ end;
 class function TFloorThinkerRoutines.FloorModernEngine: boolean;
 begin
 {$IFDEF DOOM}
-  result := G_PlayingEngineVersion > VERSION115;
+  result := TGameRoutines.G_PlayingEngineVersion > VERSION115;
 {$ELSE}
   result := true;
 {$ENDIF}
@@ -157,7 +157,7 @@ end;
 class function TFloorThinkerRoutines.FloorPlaneRules: TPlaneMoveRules;
 begin
 {$IFDEF DOOM}
-  result := TPlaneRules.Doom(G_PlayingEngineVersion > VERSION115);
+  result := TPlaneRules.Doom(TGameRoutines.G_PlayingEngineVersion > VERSION115);
 {$ELSE}
   result := TPlaneRules.Strife;
 {$ENDIF}

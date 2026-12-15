@@ -58,7 +58,7 @@ begin
   LFound := AFileSystem.Locate(AFileName, AMode, APreferred, ADirectory,
     function(const APath: string): Boolean
     begin
-      Result := fopen(FDiskFile, APath, fOpenReadOnly);
+      Result := TDelphiRoutines.fopen(FDiskFile, APath, fOpenReadOnly);
     end,
     function(AIndex: Integer): Boolean
     begin

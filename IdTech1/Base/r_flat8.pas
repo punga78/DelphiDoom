@@ -178,7 +178,7 @@ class procedure TRendererFlats8.R_GrowFlatsCache8;
 begin
   if TRendererFlats8Data.flatcachesize8 >= TRendererFlats8Data.flatcacherealsize8 then
   begin
-    realloc(Pointer(TRendererFlats8Data.flatcache8), TRendererFlats8Data.flatcacherealsize8 * SizeOf(flatrenderinfo8_t), (64 + TRendererFlats8Data.flatcacherealsize8) * SizeOf(flatrenderinfo8_t));
+    TDelphiRoutines.realloc(Pointer(TRendererFlats8Data.flatcache8), TRendererFlats8Data.flatcacherealsize8 * SizeOf(flatrenderinfo8_t), (64 + TRendererFlats8Data.flatcacherealsize8) * SizeOf(flatrenderinfo8_t));
     TRendererFlats8Data.flatcacherealsize8 := TRendererFlats8Data.flatcacherealsize8 + 64;
   end;
 end;
@@ -234,7 +234,7 @@ class procedure TRendererFlats8.R_ShutDownFlatsCache8;
 begin
   if TRendererFlats8Data.flatcacherealsize8 <> 0 then
   begin
-    memfree(pointer(TRendererFlats8Data.flatcache8), TRendererFlats8Data.flatcacherealsize8 * SizeOf(flatrenderinfo8_t));
+    TDelphiRoutines.memfree(pointer(TRendererFlats8Data.flatcache8), TRendererFlats8Data.flatcacherealsize8 * SizeOf(flatrenderinfo8_t));
     TRendererFlats8Data.flatcacherealsize8 := 0;
   end;
 end;
@@ -348,25 +348,25 @@ begin
 
   case LNumthreads of
    2:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1]
     );
    3:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2]
     );
    4:
-    MT_Execute4(
+    TWorkerRoutines.MT_Execute4(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
       @_flat_thread_worker8, @TRendererFlats8Data.R[3]
     );
    5:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -374,7 +374,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[4]
     );
    6:
-    MT_Execute6(
+    TWorkerRoutines.MT_Execute6(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -383,7 +383,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[5]
     );
    7:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -393,7 +393,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[6]
     );
    8:
-    MT_Execute8(
+    TWorkerRoutines.MT_Execute8(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -404,7 +404,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[7]
     );
    9:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -416,7 +416,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[8]
     );
   10:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -429,7 +429,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[9]
     );
   11:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -443,7 +443,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[10]
     );
   12:
-    MT_Execute12(
+    TWorkerRoutines.MT_Execute12(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -458,7 +458,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[11]
     );
   13:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -474,7 +474,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[12]
     );
   14:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -491,7 +491,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[13]
     );
   15:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -509,7 +509,7 @@ begin
       @_flat_thread_worker8, @TRendererFlats8Data.R[14]
     );
   else
-    MT_Execute16(
+    TWorkerRoutines.MT_Execute16(
       @_flat_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat_thread_worker8, @TRendererFlats8Data.R[2],
@@ -618,25 +618,25 @@ begin
 
   case LNumthreads of
    2:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1]
     );
    3:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2]
     );
    4:
-    MT_Execute4(
+    TWorkerRoutines.MT_Execute4(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[3]
     );
    5:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -644,7 +644,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[4]
     );
    6:
-    MT_Execute6(
+    TWorkerRoutines.MT_Execute6(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -653,7 +653,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[5]
     );
    7:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -663,7 +663,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[6]
     );
    8:
-    MT_Execute8(
+    TWorkerRoutines.MT_Execute8(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -674,7 +674,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[7]
     );
    9:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -686,7 +686,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[8]
     );
   10:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -699,7 +699,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[9]
     );
   11:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -713,7 +713,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[10]
     );
   12:
-    MT_Execute12(
+    TWorkerRoutines.MT_Execute12(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -728,7 +728,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[11]
     );
   13:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -744,7 +744,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[12]
     );
   14:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -761,7 +761,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[13]
     );
   15:
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],
@@ -779,7 +779,7 @@ begin
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[14]
     );
   else
-    MT_Execute16(
+    TWorkerRoutines.MT_Execute16(
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[0],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[1],
       @_flat3D_thread_worker8, @TRendererFlats8Data.R[2],

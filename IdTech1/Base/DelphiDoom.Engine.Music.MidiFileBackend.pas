@@ -106,7 +106,7 @@ end;
 
 procedure TMidiFileMusicBackend.PlayFile(const AFileName: string);
 begin
-  I_PlayMidi(AFileName);
+  TMidiRoutines.I_PlayMidi(AFileName);
   TMidiRoutines.I_SetMusicVolumeMidi(snd_MusicVolume);
 end;
 
@@ -128,7 +128,7 @@ begin
 
   LFileName := NewSongFile;
 
-  LDone := fopen(LFile, LFileName, fCreate);
+  LDone := TDelphiRoutines.fopen(LFile, LFileName, fCreate);
   if LDone then
   begin
     {$I-}

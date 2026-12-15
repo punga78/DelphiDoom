@@ -729,7 +729,7 @@ begin
   result := 0;
   for i := 1 to Length(str) do
   begin
-    c := Ord(toupper(str[i])) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(str[i])) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
       result := result + 4
     else
@@ -802,7 +802,7 @@ begin
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
     begin
       cx := cx + 4 * fraczoom div FRACUNIT;
@@ -863,7 +863,7 @@ begin
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
     begin
       cx := cx + 4 * fraczoom div FRACUNIT;
@@ -892,7 +892,7 @@ begin
   result := 0;
   for i := 1 to Length(str) do
   begin
-    c := Ord(toupper(str[i])) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(str[i])) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
       result := result + 8
     else
@@ -945,7 +945,7 @@ begin
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
     begin
       cx := cx + 8 * fraczoom div FRACUNIT;
@@ -984,7 +984,7 @@ begin
   result := 0;
   for i := 1 to Length(str) do
   begin
-    c := Ord(toupper(str[i])) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(str[i])) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_CFONTSIZE) then
       result := result + 4
     else
@@ -1041,7 +1041,7 @@ begin
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_CFONTSIZE) then
     begin
       cx := cx + 4;
@@ -1111,7 +1111,7 @@ begin
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_CFONTSIZE) then
     begin
       cx := cx + 4;
@@ -1124,7 +1124,7 @@ begin
     TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font3[c], false);
     cx := cx + w;
   end;
-  Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
   TVideoRoutines.v_translation := oldtrans;
 
   result.x := cx;
@@ -2021,12 +2021,12 @@ begin
   for i := 0 to Ord(load_end) - 1 do
   begin
     TDelphiRoutines.ZeroMemory(@TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t));
-    if fexists(THexenSaveRoutines.SV_GetSaveGameName(i)) then
+    if TDelphiRoutines.fexists(THexenSaveRoutines.SV_GetSaveGameName(i)) then
     begin
       savegamestrings[i] := THexenSaveRoutines.SV_GetSaveGameDescription(i);
       LoadMenu[i].status := 1;
       try
-        fopen(handle, THexenSaveRoutines.SV_GetSaveGameName(i), fOpenReadOnly);
+        TDelphiRoutines.fopen(handle, THexenSaveRoutines.SV_GetSaveGameName(i), fOpenReadOnly);
         try
           seek(handle, Length(savegamestrings[i]) + Length(HXS_VERSION_TEXT) + 2);
           BlockRead(handle, TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t), numread);
@@ -2347,7 +2347,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThis1;
 begin
   TMenuRoutines.inhelpscreens := true;
-  V_PageDrawer(pg_HELP1);
+  TVideoRoutines.V_PageDrawer(pg_HELP1);
 end;
 
 //==============================================================================
@@ -2359,7 +2359,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThis2;
 begin
   TMenuRoutines.inhelpscreens := true;
-  V_PageDrawer(pg_HELP2);
+  TVideoRoutines.V_PageDrawer(pg_HELP2);
 end;
 
 //==============================================================================
@@ -2370,7 +2370,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThisExt;
 begin
   TMenuRoutines.inhelpscreens := true;
-  V_PageDrawer(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TMenuLocalRoutines.extrahelpscreens.Numbers[extrahelpscreens_idx])));
+  TVideoRoutines.V_PageDrawer(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TMenuLocalRoutines.extrahelpscreens.Numbers[extrahelpscreens_idx])));
 end;
 
 //==============================================================================
@@ -2608,7 +2608,7 @@ begin
   if (parm1 = '') or (parm2 <> '') then
     wrongparms := true;
 
-  sparm1 := strupper(parm1);
+  sparm1 := TDelphiRoutines.strupper(parm1);
 
   if (parm1 <> '0') and (parm1 <> '1') and (parm1 <> '2') and
      (sparm1 <> 'ARROWS') and (sparm1 <> 'WASD') and (sparm1 <> 'ESDF') then
@@ -2935,11 +2935,11 @@ begin
 
   for i := 1 to NUMSTRASPECTRATIOS - 1 do
   begin
-    splitstring(straspectratios[i], ar, par, [':', '/']);
+    TDelphiRoutines.splitstring(straspectratios[i], ar, par, [':', '/']);
     if par = '' then
-      test := atof(ar)
+      test := TDelphiRoutines.atof(ar)
     else
-      test := atof(ar) / atof(par);
+      test := TDelphiRoutines.atof(ar) / TDelphiRoutines.atof(par);
     diff := TDelphiRoutines.fabs(test - asp);
     if diff = 0 then
     begin
@@ -3334,7 +3334,7 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.GL_ChangeFullScreen(not gl_fullscreen);
 {$ELSE}
-  I_ChangeFullScreen((soft_fullscreen + 1) mod NUMFULLSCREEN_MODES);
+  TVideoOutputRoutines.I_ChangeFullScreen((soft_fullscreen + 1) mod NUMFULLSCREEN_MODES);
 {$ENDIF}
 end;
 
@@ -3479,11 +3479,11 @@ begin
 
   chasecamera_viewxy := TDelphiRoutines.ibetween(chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
   ppos := M_WriteText3(OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraxy), 'Chase Camera XY position: ');
-  M_WriteWhiteText3(ppos.x, ppos.y, itoa(chasecamera_viewxy));
+  M_WriteWhiteText3(ppos.x, ppos.y, TDelphiRoutines.itoa(chasecamera_viewxy));
 
   chasecamera_viewz := TDelphiRoutines.ibetween(chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
   ppos := M_WriteText3(OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraz), 'Chase Camera Z position: ');
-  M_WriteWhiteText3(ppos.x, ppos.y, itoa(chasecamera_viewz));
+  M_WriteWhiteText3(ppos.x, ppos.y, TDelphiRoutines.itoa(chasecamera_viewz));
 
   M_DrawThermo(
     OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraxy) + 1), 21, (chasecamera_viewxy - CHASECAMERA_XY_MIN) div 8, (CHASECAMERA_XY_MAX - CHASECAMERA_XY_MIN) div 8 + 1);
@@ -3597,12 +3597,12 @@ begin
   M_WriteWhiteText3(ppos.x, ppos.y, strlightmapfadefunc[r_lightmapfadeoutfunc]);
 
   ppos := M_WriteText3(OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * Ord(ol_colorintensity), 'Color intensity: ');
-  M_WriteWhiteText3(ppos.x, ppos.y, itoa((lightmapcolorintensity * 100) div DEFLMCOLORSENSITIVITY) + '%');
+  M_WriteWhiteText3(ppos.x, ppos.y, TDelphiRoutines.itoa((lightmapcolorintensity * 100) div DEFLMCOLORSENSITIVITY) + '%');
   M_DrawThermo(
     OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * (Ord(ol_colorintensity) + 1), 21, lightmapcolorintensityidx, (MAXLMCOLORSENSITIVITY - MINLMCOLORSENSITIVITY) div 8 + 1);
 
   ppos := M_WriteText3(OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * Ord(ol_lightwidthfactor), 'Distance from source: ');
-  M_WriteWhiteText3(ppos.x, ppos.y, itoa((lightwidthfactor * 100) div DEFLIGHTWIDTHFACTOR) + '%');
+  M_WriteWhiteText3(ppos.x, ppos.y, TDelphiRoutines.itoa((lightwidthfactor * 100) div DEFLIGHTWIDTHFACTOR) + '%');
   M_DrawThermo(
     OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * (Ord(ol_lightwidthfactor) + 1), 21, lightwidthfactor, MAXLIGHTWIDTHFACTOR + 1);
 end;
@@ -4052,11 +4052,11 @@ end;
 class procedure TMenuLocalRoutines.M_ScreenShotCmd(choice: integer);
 begin
   M_Screenshot.FixFormat;
-  if strupper(screenshotformat) = 'PNG' then
+  if TDelphiRoutines.strupper(screenshotformat) = 'PNG' then
     screenshotformat := 'JPG'
-  else if strupper(screenshotformat) = 'JPG' then
+  else if TDelphiRoutines.strupper(screenshotformat) = 'JPG' then
     screenshotformat := 'TGA'
-  else if strupper(screenshotformat) = 'TGA' then
+  else if TDelphiRoutines.strupper(screenshotformat) = 'TGA' then
     screenshotformat := 'PNG'
   else
     screenshotformat := 'PNG';
@@ -4333,7 +4333,7 @@ begin
         end
     else
       begin
-        ch := Ord(toupper(Chr(ch)));
+        ch := Ord(TDelphiRoutines.toupper(Chr(ch)));
         if ch <> 32 then
         if (ch - Ord(HU_FONTSTART) < 0) or (ch - Ord(HU_FONTSTART) >= HU_FONTSIZE) then
         else
@@ -4509,10 +4509,10 @@ begin
 {$IFDEF OPENGL}
           TGlMainRoutines.I_SetPalette(palette);
 {$ELSE}
-          I_SetPalette(palette);
+          TVideoOutputRoutines.I_SetPalette(palette);
 {$ENDIF}
           TVideoRoutines.V_SetPalette(palette);
-          Z_ChangeTag(palette, PU_CACHE);
+          TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
           result := true;
           exit;
         end;
@@ -4523,7 +4523,7 @@ begin
 {$IFDEF OPENGL}
             TGlMainRoutines.GL_ChangeFullScreen(not gl_fullscreen);
 {$ELSE}
-            I_ChangeFullScreen((soft_fullscreen + 1) mod NUMFULLSCREEN_MODES);
+            TVideoOutputRoutines.I_ChangeFullScreen((soft_fullscreen + 1) mod NUMFULLSCREEN_MODES);
 {$ENDIF}
             result := true;
             exit;
@@ -4814,7 +4814,7 @@ var
 begin
 {$IFDEF OPENGL}
   half := TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2;
-  V_ShadeBackground(half, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) - half);
+  TVideoRoutines.V_ShadeBackground(half, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) - half);
 {$ELSE}
   half := SCREENWIDTH * SCREENHEIGHT div 2;
   TVideoRoutines.V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
@@ -4837,7 +4837,7 @@ begin
     // JVAL
       TMenuLocalRoutines.threadmenushader.Activate(nil);
 {$IFDEF OPENGL}
-      V_ShadeBackground(0, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2);
+      TVideoRoutines.V_ShadeBackground(0, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2);
 {$ELSE}
       TVideoRoutines.V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
 {$ENDIF}
@@ -4846,7 +4846,7 @@ begin
     end
     else
 {$IFDEF OPENGL}
-      V_ShadeBackground;
+      TVideoRoutines.V_ShadeBackground;
 {$ELSE}
       TVideoRoutines.V_ShadeScreen(SCN_FG);
 {$ENDIF}
@@ -4933,10 +4933,10 @@ var
   dest: integer;
   iflat: integer;
 begin
-  iflat := R_FlatNumForName(sflat);
+  iflat := TRendererData.R_FlatNumForName(sflat);
   if iflat < 0 then
   begin
-    iflat := R_FlatNumForName(DEFMENUBACKGROUNDFLAT);
+    iflat := TRendererData.R_FlatNumForName(DEFMENUBACKGROUNDFLAT);
     if iflat < 0 then
       exit;
   end;
@@ -4958,7 +4958,7 @@ begin
       dest := dest + (320 and 63);
     end;
   end;
-  Z_ChangeTag(src, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
 end;
 
 //==============================================================================
@@ -5372,7 +5372,7 @@ begin
   TMenuLocalRoutines.extrahelpscreens := TDNumberList.Create;
   for i := 1 to 99 do
   begin
-    lump := TWadRoutines.W_CheckNumForName('HELP' + IntToStrzFill(2, i));
+    lump := TWadRoutines.W_CheckNumForName('HELP' + TDelphiRoutines.IntToStrZfill(2, i));
     if lump >= 0 then
       TMenuLocalRoutines.extrahelpscreens.Add(lump);
   end;

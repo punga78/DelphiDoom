@@ -55,7 +55,7 @@ end;
 
 function TEngineProgramEnvironment.FileExists(const AFileName: string): Boolean;
 begin
-  Result := fexists(AFileName);
+  Result := TDelphiRoutines.fexists(AFileName);
 end;
 
 function TEngineProgramEnvironment.ExpandFileName(const AFileName: string): string;
@@ -65,17 +65,17 @@ end;
 
 function TEngineProgramEnvironment.FileNameOf(const APath: string): string;
 begin
-  Result := fname(APath);
+  Result := TDelphiRoutines.fname(APath);
 end;
 
 function TEngineProgramEnvironment.IsProgramOnCdRom: Boolean;
 begin
-  Result := I_IsCDRomDrive;
+  Result := TSystemRoutines.I_IsCDRomDrive;
 end;
 
 function TEngineProgramEnvironment.IsCdRomDrive(ADrive: Char): Boolean;
 begin
-  Result := I_IsCDRomDrive(ADrive);
+  Result := TSystemRoutines.I_IsCDRomDrive(ADrive);
 end;
 
 function TEngineProgramEnvironment.TryReadDefaultFile(const AFileName: string;
@@ -83,7 +83,7 @@ function TEngineProgramEnvironment.TryReadDefaultFile(const AFileName: string;
 var
   LList: TDStringList;
 begin
-  Result := fexists(AFileName);
+  Result := TDelphiRoutines.fexists(AFileName);
   if not Result then
     Exit;
   LList := TDStringList.Create;

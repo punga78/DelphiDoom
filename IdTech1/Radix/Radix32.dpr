@@ -1751,7 +1751,7 @@ begin
   FormatSettings.DecimalSeparator := '.';
 
   try
-    DoomMain;
+    TEntryPointRoutines.DoomMain;
   except
     TCrashLogRoutines.I_ReportMainException;
     TSystemRoutines.I_FlashCachedOutput;

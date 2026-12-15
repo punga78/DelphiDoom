@@ -239,12 +239,12 @@ class function TRendererCacheWalls.R_Get_dc32(p: Pdc32cacheitem_t; columnsize: i
 begin
   if p.dc32 = nil then
   begin
-    p.dc32 := malloc((columnsize + 1) * SizeOf(LongWord));
+    p.dc32 := TDelphiRoutines.malloc((columnsize + 1) * SizeOf(LongWord));
     p.columnsize := columnsize;
   end
   else if p.columnsize <> columnsize then
   begin
-    realloc(pointer(p.dc32), (p.columnsize + 1) * SizeOf(LongWord), (columnsize + 1) * SizeOf(LongWord));
+    TDelphiRoutines.realloc(pointer(p.dc32), (p.columnsize + 1) * SizeOf(LongWord), (columnsize + 1) * SizeOf(LongWord));
     p.columnsize := columnsize;
   end;
   result := p.dc32;
@@ -319,7 +319,7 @@ begin
     end;
   end
   else
-    TRendererCacheWalls.dc32cache[hash] := mallocz(SizeOf(dc32cacheinfo_t));
+    TRendererCacheWalls.dc32cache[hash] := TDelphiRoutines.mallocz(SizeOf(dc32cacheinfo_t));
 
   ptex := TRendererData.textures[rtex];
   if cachemiss then
@@ -401,7 +401,7 @@ begin
         columnsize := columnsize * 2;
 {$ENDIF}
       if TRendererCacheWalls.dc32cache[hash][index] = nil then
-        TRendererCacheWalls.dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t));
+        TRendererCacheWalls.dc32cache[hash][index] := TDelphiRoutines.mallocz(SizeOf(dc32cacheitem_t));
 {$IFDEF FPC}
       pdc32 := TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], columnsize);
       plw := @pdc32[0];
@@ -622,12 +622,12 @@ begin
     end;
   end
   else
-    TRendererCacheWalls.dc32cache[hash] := mallocz(SizeOf(dc32cacheinfo_t));
+    TRendererCacheWalls.dc32cache[hash] := TDelphiRoutines.mallocz(SizeOf(dc32cacheinfo_t));
 
   if cachemiss then
   begin
     if TRendererCacheWalls.dc32cache[hash][index] = nil then
-      TRendererCacheWalls.dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t))
+      TRendererCacheWalls.dc32cache[hash][index] := TDelphiRoutines.mallocz(SizeOf(dc32cacheitem_t))
     else
     begin
       if usemultithread then
@@ -1073,11 +1073,11 @@ begin
         if dc32cache[i][j] <> nil then
         begin
           if dc32cache[i][j].dc32 <> nil then
-            memfree(pointer(dc32cache[i][j].dc32),
+            TDelphiRoutines.memfree(pointer(dc32cache[i][j].dc32),
                    (dc32cache[i][j].columnsize + 1) * SizeOf(LongWord));
-          memfree(pointer(dc32cache[i][j]), SizeOf(dc32cacheitem_t));
+          TDelphiRoutines.memfree(pointer(dc32cache[i][j]), SizeOf(dc32cacheitem_t));
         end;
-      memfree(pointer(dc32cache[i]), SizeOf(dc32cacheinfo_t));
+      TDelphiRoutines.memfree(pointer(dc32cache[i]), SizeOf(dc32cacheinfo_t));
     end;
 end;
 
@@ -1106,7 +1106,7 @@ begin
   R_ClearDC32Cache;
   for i := 0 to COL32CACHESIZE - 1 do
     if dc32cache[i] <> nil then
-      memfree(pointer(dc32cache[i]), SizeOf(dc32cacheinfo_t));
+      TDelphiRoutines.memfree(pointer(dc32cache[i]), SizeOf(dc32cacheinfo_t));
 end;
 
 end.

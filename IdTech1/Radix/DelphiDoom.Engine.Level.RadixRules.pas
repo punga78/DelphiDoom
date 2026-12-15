@@ -90,19 +90,19 @@ begin
   FThingIndex := 0;
   TRadixLogicRoutines.totalradixkills := 0;
   // RTHINGS goes with THINGS record by record: another count is not the data of this map
-  FThingExtras := RX_ReadThingExtras(FMapLump + LAST_DOOM_LUMP_OFFSET);
+  FThingExtras := TRadixLogicRoutines.RX_ReadThingExtras(FMapLump + LAST_DOOM_LUMP_OFFSET);
   LThingCount := TWadRoutines.W_LumpLength(FMapLump + Ord(ML_THINGS)) div SizeOf(mapthing_t);
   if Length(FThingExtras) <> LThingCount then
     FThingExtras := nil;
   // before the things of the map are spawned: the pickups of Radix must not be the ones of Doom
-  RX_InitActors;
+  TRadixPickupsRoutines.RX_InitActors;
   inherited AfterNodes(AMapLump);
 end;
 
 procedure TRadixLevelRules.AfterGroupLines;
 begin
   inherited AfterGroupLines;
-  RX_LoadRadixMapInfo(TRadixMapExtraRoutines.RX_RadixLump(FMapLump + LAST_DOOM_LUMP_OFFSET + RADIX_LUMP_RMAP, RADIX_MAP_INFO_LUMP));
+  TRadixMapExtraRoutines.RX_LoadRadixMapInfo(TRadixMapExtraRoutines.RX_RadixLump(FMapLump + LAST_DOOM_LUMP_OFFSET + RADIX_LUMP_RMAP, RADIX_MAP_INFO_LUMP));
 end;
 
 procedure TRadixLevelRules.SpawnRadixThing(AThing: Pmapthing_t; const ARadix: TRadixDoomThingExtra);
@@ -155,7 +155,7 @@ begin
   FThingExtras := nil;
   TRadixPilotRoutines.RX_SpawnPilotThinker;
   // after the thinker of the crafts: the transporters of the level have the last word on a craft
-  RX_LoadLevelLogic(FMapLump + LAST_DOOM_LUMP_OFFSET);
+  TRadixLogicRoutines.RX_LoadLevelLogic(FMapLump + LAST_DOOM_LUMP_OFFSET);
   if FUndefinedThings > 0 then
     printf('TRadixLevelRules: %d things of the map have a type without definition and are not spawned'#13#10,
       [FUndefinedThings]);

@@ -393,7 +393,7 @@ begin
   if not Assigned(sprite_defs) then
     I_Error('R_InitSpriteDefs(): R_ConfigureSpriteDefs() was not called');
 
-  TRendererThings.sprites := Z_Malloc(TRendererThings.numspritespresent * SizeOf(spritedef_t), PU_STATIC, nil);
+  TRendererThings.sprites := TZoneRoutines.Z_Malloc(TRendererThings.numspritespresent * SizeOf(spritedef_t), PU_STATIC, nil);
   TDelphiRoutines.ZeroMemory(TRendererThings.sprites, TRendererThings.numspritespresent * SizeOf(spritedef_t));
 
   SetLength(names, TRendererThings.numspritespresent);
@@ -415,7 +415,7 @@ begin
 
     // allocate space for the frames present and copy them to it
     TRendererThings.sprites[i].spriteframes :=
-      Z_Malloc(TRendererThings.sprites[i].numframes * SizeOf(spriteframe_t), PU_STATIC, nil);
+      TZoneRoutines.Z_Malloc(TRendererThings.sprites[i].numframes * SizeOf(spriteframe_t), PU_STATIC, nil);
     for j := 0 to TRendererThings.sprites[i].numframes - 1 do
     begin
       TRendererThings.sprites[i].spriteframes[j].rotate := defs[i].Frames[j].Rotate;
@@ -487,14 +487,14 @@ class function TRendererThings.R_NewVisSprite: Pvissprite_t;
 begin
   if vissprite_p = visspritessize then
   begin
-    realloc(pointer(vissprites), visspritessize * SizeOf(Pvissprite_t), (128 +
+    TDelphiRoutines.realloc(pointer(vissprites), visspritessize * SizeOf(Pvissprite_t), (128 +
       visspritessize) * SizeOf(Pvissprite_t));
     visspritessize := visspritessize + 128;
   end;
   if vissprite_p > maxvissprite then
   begin
     maxvissprite := vissprite_p;
-    vissprites[vissprite_p] := Z_Malloc(SizeOf(vissprite_t), PU_LEVEL, nil);
+    vissprites[vissprite_p] := TZoneRoutines.Z_Malloc(SizeOf(vissprite_t), PU_LEVEL, nil);
   end;
   result := vissprites[vissprite_p];
   inc(vissprite_p);
@@ -507,7 +507,7 @@ end;
 //==============================================================================
 class procedure TRendererThings.R_ShutDownSprites;
 begin
-  realloc(pointer(vissprites), visspritessize * SizeOf(Pvissprite_t), 0);
+  TDelphiRoutines.realloc(pointer(vissprites), visspritessize * SizeOf(Pvissprite_t), 0);
 {$IFNDEF OPENGL}
   TRendererSpriteSort.R_ShutDownSpriteSort;
 {$ENDIF}
@@ -1220,7 +1220,7 @@ begin
     TRendererSprite.R_SpriteRenderMT;
   end;
 
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 end;
 
 //==============================================================================
@@ -1402,7 +1402,7 @@ begin
     end;
   end;
 
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 end;
 {$ENDIF}
 
@@ -2920,7 +2920,7 @@ end;
 //==============================================================================
 class procedure TRendererThings.R_DrawMasked_SingleThread;
 begin
-  R_SortVisSprites;
+  TRendererSpriteSort.R_SortVisSprites;
   domaskedzbuffer := false;
   if r_uselightmaps then
   begin

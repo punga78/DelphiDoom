@@ -178,7 +178,7 @@ class function TVoxelRoutines.VX_AddVoxel(const AItem: voxelmanageritem_t): inte
 var
   LVoxelInfo: Pvoxelmanageritem_t;
 begin
-  realloc(pointer(TVoxelRoutines.voxelmanager.items), TVoxelRoutines.voxelmanager.size * SizeOf(voxelmanageritem_t), (1 + TVoxelRoutines.voxelmanager.size) * SizeOf(voxelmanageritem_t));
+  TDelphiRoutines.realloc(pointer(TVoxelRoutines.voxelmanager.items), TVoxelRoutines.voxelmanager.size * SizeOf(voxelmanageritem_t), (1 + TVoxelRoutines.voxelmanager.size) * SizeOf(voxelmanageritem_t));
   result := TVoxelRoutines.voxelmanager.size;
   LVoxelInfo := @TVoxelRoutines.voxelmanager.items[result];
   LVoxelInfo.name := AItem.name;
@@ -203,7 +203,7 @@ begin
   if AItem.state < 0 then
     exit;
 
-  realloc(pointer(TVoxelRoutines.voxelstates), TVoxelRoutines.numvoxelstates * SizeOf(voxelstate_t), (1 + TVoxelRoutines.numvoxelstates) * SizeOf(voxelstate_t));
+  TDelphiRoutines.realloc(pointer(TVoxelRoutines.voxelstates), TVoxelRoutines.numvoxelstates * SizeOf(voxelstate_t), (1 + TVoxelRoutines.numvoxelstates) * SizeOf(voxelstate_t));
   TVoxelRoutines.voxelstates[TVoxelRoutines.numvoxelstates] := AItem;
   if not Assigned(states[AItem.state].voxels) then
     states[AItem.state].voxels := TDNumberList.Create;
@@ -224,24 +224,24 @@ var
   LBaseName, LExtension, LCheck: string;
   LI: integer;
 begin
-  splitstring_ch(fname(ASprname), LBaseName, LExtension, '.');
-  LCheck := strupper(LBaseName);
+  TDelphiRoutines.splitstring_ch(TDelphiRoutines.fname(ASprname), LBaseName, LExtension, '.');
+  LCheck := TDelphiRoutines.strupper(LBaseName);
   if Length(LCheck) = 4 then
   begin
     for LI := 1 to Length(SPRITEFRAMECHARS) do
       if TVoxelRoutines.voxelspritenames.IndexOfName(LCheck + SPRITEFRAMECHARS[LI]) < 0 then
-        TVoxelRoutines.voxelspritenames.Add(LCheck + SPRITEFRAMECHARS[LI] + '0' + '=' + strupper(AVoxelsrc));
+        TVoxelRoutines.voxelspritenames.Add(LCheck + SPRITEFRAMECHARS[LI] + '0' + '=' + TDelphiRoutines.strupper(AVoxelsrc));
   end
   else if Length(LCheck) = 5 then
   begin
     if TVoxelRoutines.voxelspritenames.IndexOfName(LCheck) < 0 then
-      TVoxelRoutines.voxelspritenames.Add(LCheck + '0' + '=' + strupper(AVoxelsrc));
+      TVoxelRoutines.voxelspritenames.Add(LCheck + '0' + '=' + TDelphiRoutines.strupper(AVoxelsrc));
   end
   else if Length(LCheck) = 6 then
   begin
     if LCheck[6] = '0' then
       if TVoxelRoutines.voxelspritenames.IndexOfName(LCheck) < 0 then
-        TVoxelRoutines.voxelspritenames.Add(LCheck + '=' + strupper(AVoxelsrc));
+        TVoxelRoutines.voxelspritenames.Add(LCheck + '=' + TDelphiRoutines.strupper(AVoxelsrc));
   end;
 end;
 
@@ -266,7 +266,7 @@ begin
     try
       LLines.Text := AInText;
       for LI := 0 to LLines.Count - 1 do
-        printf('%s: %s'#13#10, [IntToStrZFill(6, LI + 1), LLines[LI]]);
+        printf('%s: %s'#13#10, [TDelphiRoutines.IntToStrZfill(6, LI + 1), LLines[LI]]);
     finally
       LLines.Free;
     end;
@@ -399,12 +399,12 @@ begin
     end;
   end;
 
-  memfree(pointer(TVoxelRoutines.voxelmanager.items), TVoxelRoutines.voxelmanager.size * SizeOf(voxelmanageritem_t));
+  TDelphiRoutines.memfree(pointer(TVoxelRoutines.voxelmanager.items), TVoxelRoutines.voxelmanager.size * SizeOf(voxelmanageritem_t));
   TVoxelRoutines.voxelmanager.size := 0;
 
   if TVoxelRoutines.numvoxelstates > 0 then
   begin
-    memfree(pointer(TVoxelRoutines.voxelstates), TVoxelRoutines.numvoxelstates * SizeOf(voxelstate_t));
+    TDelphiRoutines.memfree(pointer(TVoxelRoutines.voxelstates), TVoxelRoutines.numvoxelstates * SizeOf(voxelstate_t));
     TVoxelRoutines.numvoxelstates := 0;
   end;
 

@@ -123,7 +123,7 @@ begin
   begin
     LCar := AController.Cars[LIndex];
     LLine := LLine + Format(' | %s%d p%d l%d x%d y%d v%d g%d', [
-      decide(LCar.IsPlayer, 'P', 'c'), LIndex, LCar.RacePosition, LCar.LapsCompleted,
+      TDelphiRoutines.decide(LCar.IsPlayer, 'P', 'c'), LIndex, LCar.RacePosition, LCar.LapsCompleted,
       LCar.X div 65536, LCar.Y div 65536, LCar.EngineSpeed div RACING_KMH_TO_FIXED, LCar.Gear]);
   end;
   writeln(TSpeedStatelogData.statelog_file, LLine);

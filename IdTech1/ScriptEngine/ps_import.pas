@@ -41,25 +41,6 @@ uses
   DelphiDoom.ScriptHost.Intf,
   DelphiDoom.ScriptHost.Services.Intf;
 
-//==============================================================================
-//
-// PS_ConfigureHostServices
-// What the compiler and the interpreter of the scripts use (the functions, the
-// classes and the constants that scripts see, the files they include, the game):
-// given by the composition root. The catalog of the classes is filled here with
-// the tables of the units psi_globals and psi_game
-//
-//==============================================================================
-procedure PS_ConfigureHostServices(const AServices: IScriptHostServices);
-
-//==============================================================================
-//
-// PS_ConfigureGameFunctions
-// The parts of PS_GAME that are classes (game information, textures, keyboard)
-//
-//==============================================================================
-procedure PS_ConfigureGameFunctions(const AGameInfo, ATextures, AKeys: IScriptFunctionSection);
-
 
 type
   /// <summary>
@@ -144,11 +125,6 @@ begin
   ps_keys_ref := AKeys;
 end;
 
-procedure PS_ConfigureGameFunctions(const AGameInfo, ATextures, AKeys: IScriptFunctionSection);
-begin
-  TScriptImportRoutines.PS_ConfigureGameFunctions(AGameInfo, ATextures, AKeys);
-end;
-
 //==============================================================================
 //
 // PS_ConfigureHostServices
@@ -164,11 +140,6 @@ begin
     TScriptGameImports.PS_DescribeGameClasses(AServices.Classes);
     TScriptOverlayImports.PS_DescribeOverlayClasses(AServices.Classes);
   end;
-end;
-
-procedure PS_ConfigureHostServices(const AServices: IScriptHostServices);
-begin
-  TScriptImportRoutines.PS_ConfigureHostServices(AServices);
 end;
 
 //==============================================================================
@@ -332,7 +303,7 @@ end;
 //==============================================================================
 class procedure TScriptImportRoutines.PS_DescribeOverlayFunctions(const ATable: IScriptFunctionTable);
 begin
-  PS_OverlayFunctions.Describe(ATable);
+  TScriptOverlayImports.PS_OverlayFunctions.Describe(ATable);
 end;
 
 //==============================================================================

@@ -179,25 +179,25 @@ begin
     LParts[LThreads - 1].Finish := AData.Finish;
     case LThreads of
       2:
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
           LThread, @LParts[0],
           LThread, @LParts[1]
         );
       3:
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
           LThread, @LParts[0],
           LThread, @LParts[1],
           LThread, @LParts[2]
         );
       4:
-        MT_Execute4(
+        TWorkerRoutines.MT_Execute4(
           LThread, @LParts[0],
           LThread, @LParts[1],
           LThread, @LParts[2],
           LThread, @LParts[3]
         );
       5:
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
           LThread, @LParts[0],
           LThread, @LParts[1],
           LThread, @LParts[2],
@@ -205,7 +205,7 @@ begin
           LThread, @LParts[4]
         );
       6:
-        MT_Execute6(
+        TWorkerRoutines.MT_Execute6(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -214,7 +214,7 @@ begin
          LThread, @LParts[5]
         );
       7:
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -224,7 +224,7 @@ begin
          LThread, @LParts[6]
         );
       8:
-        MT_Execute8(
+        TWorkerRoutines.MT_Execute8(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -235,7 +235,7 @@ begin
          LThread, @LParts[7]
         );
       9:
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -247,7 +247,7 @@ begin
          LThread, @LParts[8]
         );
      10:
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -260,7 +260,7 @@ begin
          LThread, @LParts[9]
         );
      11:
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -274,7 +274,7 @@ begin
          LThread, @LParts[10]
         );
      12:
-        MT_Execute12(
+        TWorkerRoutines.MT_Execute12(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -289,7 +289,7 @@ begin
          LThread, @LParts[11]
         );
      13:
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -305,7 +305,7 @@ begin
          LThread, @LParts[12]
         );
      14:
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -322,7 +322,7 @@ begin
          LThread, @LParts[13]
         );
      15:
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -340,7 +340,7 @@ begin
          LThread, @LParts[14]
         );
      16:
-        MT_Execute16(
+        TWorkerRoutines.MT_Execute16(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],
@@ -359,7 +359,7 @@ begin
          LThread, @LParts[15]
         );
       else
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
          LThread, @LParts[0],
          LThread, @LParts[1],
          LThread, @LParts[2],

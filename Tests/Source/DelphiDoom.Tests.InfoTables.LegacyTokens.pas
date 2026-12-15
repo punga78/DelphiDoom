@@ -58,7 +58,7 @@ begin
   for i := 0 to Count - 1 do
   begin
     stmp := Strings[i];
-    if CharPos(',', stmp) > 0 then
+    if TDelphiRoutines.CharPos(',', stmp) > 0 then
     begin
       stmp2 := '';
       for j := 1 to Length(stmp) do
@@ -66,12 +66,12 @@ begin
           stmp2 := stmp2 + #13#10
         else
           stmp2 := stmp2 + stmp[j];
-      stmp := strtrim(stmp2);
+      stmp := TDelphiRoutines.strtrim(stmp2);
       if stmp <> '' then
       begin
         list.Text := stmp;
         for j := 0 to list.Count - 1 do
-          list.Strings[j] := strtrim(list.Strings[j]);
+          list.Strings[j] := TDelphiRoutines.strtrim(list.Strings[j]);
         if list.IndexOf(S) > -1 then
         begin
           list.Free;
@@ -96,8 +96,8 @@ begin
   for i := 0 to Count - 1 do
   begin
     stmp := Strings[i];
-    if CharPos(',', stmp) = 0 then
-      Result.AddObject(strtrim(stmp), TInteger.Create(i))
+    if TDelphiRoutines.CharPos(',', stmp) = 0 then
+      Result.AddObject(TDelphiRoutines.strtrim(stmp), TInteger.Create(i))
     else
     begin
       stmp2 := '';
@@ -106,12 +106,12 @@ begin
           stmp2 := stmp2 + #13#10
         else
           stmp2 := stmp2 + stmp[j];
-      stmp := strtrim(stmp2);
+      stmp := TDelphiRoutines.strtrim(stmp2);
       if stmp <> '' then
       begin
         list.Text := stmp;
         for j := 0 to list.Count - 1 do
-          Result.AddObject(strtrim(list.Strings[j]), TInteger.Create(i));
+          Result.AddObject(TDelphiRoutines.strtrim(list.Strings[j]), TInteger.Create(i));
       end;
     end;
   end;
@@ -123,8 +123,8 @@ var
   i: integer;
   tt: TLegacyTokenList;
 begin
-  i := atoi(token);
-  if itoa(i) = token then
+  i := TDelphiRoutines.atoi(token);
+  if TDelphiRoutines.itoa(i) = token then
   begin
     result := i;
     exit;
@@ -172,10 +172,10 @@ var
   uToken: string;
   hash: integer;
 begin
-  uToken := strupper(strtrim(name));
+  uToken := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(name));
   if uToken = '' then
   begin
-    LegacyConstWarnings.Add('empty ' + itoa(value));
+    LegacyConstWarnings.Add('empty ' + TDelphiRoutines.itoa(value));
     result := false;
     exit;
   end;
@@ -183,7 +183,7 @@ begin
   hash := _hash(uToken);
   if constshashtable[hash].IndexOf(uToken) >= 0 then
   begin
-    LegacyConstWarnings.Add('twice ' + name + ' ' + itoa(value));
+    LegacyConstWarnings.Add('twice ' + name + ' ' + TDelphiRoutines.itoa(value));
     result := false;
     exit;
   end;
@@ -198,7 +198,7 @@ var
   hash: integer;
   idx: integer;
 begin
-  uToken := strupper(strtrim(name));
+  uToken := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(name));
   if uToken = '' then
   begin
     result := false;

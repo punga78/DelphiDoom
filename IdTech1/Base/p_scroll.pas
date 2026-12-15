@@ -230,7 +230,7 @@ class procedure TScrollRoutinesLocal.P_AddScroller(A_type: scrolltype_e; ADx, AD
 var
   LS: Pscroll_t;
 begin
-  LS := Z_Malloc(SizeOf(scroll_t), PU_LEVSPEC, nil);
+  LS := TZoneRoutines.Z_Malloc(SizeOf(scroll_t), PU_LEVSPEC, nil);
   LS.thinker._function.acp1 := @TScrollRoutines.T_Scroll;
   LS._type := A_type;
   LS.dx := ADx;

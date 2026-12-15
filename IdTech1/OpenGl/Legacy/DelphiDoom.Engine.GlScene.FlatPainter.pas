@@ -152,8 +152,8 @@ begin
 
         LGlSector.listtexscale := LTextureScale;
 
-        if G_PlayingEngineVersion < VERSIONSLOPES then
-          Z_Free(LGlSector.loops);  // JVAL: Slopes
+        if TGameRoutines.G_PlayingEngineVersion < VERSIONSLOPES then
+          TZoneRoutines.Z_Free(LGlSector.loops);  // JVAL: Slopes
       end
       else
         LGlSector.list := GL_BAD_LIST;

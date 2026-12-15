@@ -44,20 +44,6 @@ interface
 uses
   DelphiDoom.Platform.Intf;
 
-//==============================================================================
-//
-// I_NewTempFile
-//
-//==============================================================================
-function I_NewTempFile(const AName: string): string;
-
-//==============================================================================
-//
-// I_DeclareTempFile
-//
-//==============================================================================
-procedure I_DeclareTempFile(const AName: string);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -86,16 +72,6 @@ uses
 var
   // given by the composition root (I_ConfigureTempFiles)
   engine_tempfiles: ITempFiles = nil;
-
-function I_NewTempFile(const AName: string): string;
-begin
-  Result := TTempFileRoutines.I_NewTempFile(AName);
-end;
-
-procedure I_DeclareTempFile(const AName: string);
-begin
-  TTempFileRoutines.I_DeclareTempFile(AName);
-end;
 
 //==============================================================================
 //

@@ -244,7 +244,7 @@ class procedure TRendererWall8Local.R_GrowWallsCache8;
 begin
   if wallcachesize >= wallcacherealsize then
   begin
-    realloc(Pointer(wallcache), wallcacherealsize * SizeOf(batchwallrenderinfo8_t), (64 + wallcacherealsize) * SizeOf(batchwallrenderinfo8_t));
+    TDelphiRoutines.realloc(Pointer(wallcache), wallcacherealsize * SizeOf(batchwallrenderinfo8_t), (64 + wallcacherealsize) * SizeOf(batchwallrenderinfo8_t));
     wallcacherealsize := wallcacherealsize + 64;
   end;
 end;
@@ -627,7 +627,7 @@ begin
   for LI := 0 to TRendererWall8Local.numwallthreads8 - 1 do
     TRendererWall8Local.wallthreads8[LI].Free;
 
-  memfree(Pointer(TRendererWall8Local.wallcache), TRendererWall8Local.wallcacherealsize * SizeOf(batchwallrenderinfo8_t));
+  TDelphiRoutines.memfree(Pointer(TRendererWall8Local.wallcache), TRendererWall8Local.wallcacherealsize * SizeOf(batchwallrenderinfo8_t));
 end;
 
 //==============================================================================

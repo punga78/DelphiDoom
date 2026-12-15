@@ -955,11 +955,11 @@ begin
     exit;
   end;
 
-  ADialogs := Z_Malloc(ANumDialogs * SizeOf(mapdialog_t), ATag, nil);
+  ADialogs := TZoneRoutines.Z_Malloc(ANumDialogs * SizeOf(mapdialog_t), ATag, nil);
 
   if LOldFormat then
   begin
-    LOldDialogs := Z_Malloc(LLumpLength, PU_STATIC, nil);
+    LOldDialogs := TZoneRoutines.Z_Malloc(LLumpLength, PU_STATIC, nil);
     TWadRoutines.W_ReadLump(LLumpNumber, LOldDialogs);
     TDelphiRoutines.ZeroMemory(ADialogs, ANumDialogs * SizeOf(mapdialog_t));
     for LIndex := 0 to ANumDialogs - 1 do
@@ -986,7 +986,7 @@ begin
           ADialogs[LIndex].choices[LSubIndex].needitems[LItemIndex] := P_IdFromXlat(ADialogs[LIndex].choices[LSubIndex].needitems[LItemIndex]);
       end;
     end;
-    Z_Free(LOldDialogs);
+    TZoneRoutines.Z_Free(LOldDialogs);
   end
   else
     TWadRoutines.W_ReadLump(LLumpNumber, ADialogs);
@@ -1006,7 +1006,7 @@ end;
 class procedure TDialogRoutines.P_DialogLoad;
 begin
   // load the SCRIPTxy lump corresponding to MAPxy, if it exists.
-  P_ParseDialogLump('SCRIPT' + IntToStrZFill(2, TGameSession.GameMap), PU_LEVEL, TDialogData.leveldialogs, TDialogData.numleveldialogs);
+  P_ParseDialogLump('SCRIPT' + TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap), PU_LEVEL, TDialogData.leveldialogs, TDialogData.numleveldialogs);
 
   if not TDialogData.script0loaded then
   begin
@@ -1147,10 +1147,10 @@ var
   LNameLocation: string;
 begin
   // if the message starts with "RANDOM"...
-  if Pos1('RANDOM', strupper(AMessage)) then
+  if TDelphiRoutines.Pos1('RANDOM', TDelphiRoutines.strupper(AMessage)) then
     if length(AMessage) >= 11 then
     begin
-      LNameLocation := strupper(AMessage[8] + AMessage[9] + AMessage[10] + AMessage[11]);
+      LNameLocation := TDelphiRoutines.strupper(AMessage[8] + AMessage[9] + AMessage[10] + AMessage[11]);
 
       // look for a match in rndMessages for the string starting
       // 7 chars after "RANDOM_"
@@ -1798,7 +1798,7 @@ begin
   begin
     LObjective := LCurrentChoice.objective;
     if LObjective <> 0 then
-      mission_objective := TWadRoutines.W_TextLumpName('LOG' + itoa(LObjective));
+      mission_objective := TWadRoutines.W_TextLumpName('LOG' + TDelphiRoutines.itoa(LObjective));
     // haleyjd 20130301: v1.31 hack: if first char of message is a period,
     // clear the player's message. Is this actually used anywhere?
     if gameversion = exe_strife_1_31 then
@@ -1896,11 +1896,11 @@ begin
     // draw the menu items
     for LIndex := 0 to dialogmenu.numitems - 2 do
     begin
-      LChoiceText := itoa(LIndex + 1) + ') ' + TDelphiRoutines.PascalText(TDialogData.currentdialog.choices[LIndex].txt, SizeOf(TDialogData.currentdialog.choices[LIndex].txt));
+      LChoiceText := TDelphiRoutines.itoa(LIndex + 1) + ') ' + TDelphiRoutines.PascalText(TDialogData.currentdialog.choices[LIndex].txt, SizeOf(TDialogData.currentdialog.choices[LIndex].txt));
 
       // alternate text for items that need money
       if TDialogData.currentdialog.choices[LIndex].needamounts[0] > 0 then
-        LChoiceText := LChoiceText + ' for ' + itoa(TDialogData.currentdialog.choices[LIndex].needamounts[0]);
+        LChoiceText := LChoiceText + ' for ' + TDelphiRoutines.itoa(TDialogData.currentdialog.choices[LIndex].needamounts[0]);
 
       TMenuRoutines.M_WriteText(dialogmenu.x, dialogmenu.y + 3 + LY, LChoiceText);
       LY := LY + 19;
@@ -2101,7 +2101,7 @@ begin
     LMenuItem.cmd := '';
     LMenuItem.routine := @P_DialogDoChoice;
     LMenuItem.pBoolVal := nil;
-    LMenuItem.alphaKey := itoa(LIndex)[1];
+    LMenuItem.alphaKey := TDelphiRoutines.itoa(LIndex)[1];
     inc(LMenuItem);
   end;
 

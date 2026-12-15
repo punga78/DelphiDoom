@@ -214,7 +214,7 @@ begin
   if player.ammo[Ord(ammo)] > player.maxammo[Ord(ammo)] then
     player.ammo[Ord(ammo)] := player.maxammo[Ord(ammo)];
 
-  if G_PlayingEngineVersion > VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION207 then
   begin
     result := P_GiveAmmoAutoSwitch(player, ammo, oldammo);
     exit;
@@ -606,7 +606,7 @@ begin
           exit;
 
         // JVAL 20171210 Fix the https://doomwiki.org/wiki/Picked_up_a_medikit_that_you_REALLY_need! bug
-        if (G_PlayingEngineVersion >= VERSION204) and (player.mo <> nil) then
+        if (TGameRoutines.G_PlayingEngineVersion >= VERSION204) and (player.mo <> nil) then
         begin
           if oldhealth < player.mo.info.spawnhealth div 4 then
             player._message := GOTMEDINEED
@@ -1148,7 +1148,7 @@ begin
   begin
     // if not intent on another player,
     // chase after this one
-    if G_PlayingEngineVersion >= VERSION207 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
       ignore := TFriendRoutines.P_BothFriends(target, source) or TCommonFriendActions.P_InfightingImmune(target, source)
     else
       ignore := false;
@@ -1181,7 +1181,7 @@ end;
 //==============================================================================
 class function TInterGameRules.NeedsCompatibility: boolean;
 begin
-  result := G_NeedsCompatibilityMode;
+  result := TGameRoutines.G_NeedsCompatibilityMode;
 end;
 
 //==============================================================================

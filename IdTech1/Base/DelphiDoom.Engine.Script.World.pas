@@ -113,7 +113,7 @@ begin
     Result := ''
   else
   begin
-    Result := TWadRoutines.char8tostring(R_NameForSideTexture(AId));
+    Result := TWadRoutines.char8tostring(TRendererData.R_NameForSideTexture(AId));
     if Result = '-' then
       Result := '';
   end;

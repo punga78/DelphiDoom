@@ -433,7 +433,7 @@ begin
       mo.momz := -mo.momz div 2;
       mo.reactiontime := mo.reactiontime div 2;
 
-      if G_PlayingEngineVersion >= VERSION207 then
+      if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
         if mo.momz + mo.z <= mo.floorz then
         begin
           mo.momz := 0;
@@ -471,7 +471,7 @@ begin
     // (but not doom2)
     correct_lost_soul_bounce := gameversion >= exe_ultimate;
 
-    if correct_lost_soul_bounce or (G_PlayingEngineVersion in [VERSION111..VERSION118]) then
+    if correct_lost_soul_bounce or (TGameRoutines.G_PlayingEngineVersion in [VERSION111..VERSION118]) then
       if mo.flags and MF_SKULLFLY <> 0 then
       begin
         // the skull slammed into something
@@ -490,7 +490,7 @@ begin
         player.deltaviewheight := TDelphiRoutines._SHR(mo.momz, 3);
 
         // JVAL: 20211101 - Crouch
-        if G_PlayingEngineVersion >= VERSION207 then
+        if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
           player.deltaviewheight := TEngineFixedRoutines.FixedMul(player.deltaviewheight, TEngineFixedRoutines.FixedDiv(mo.height, mo.info.height));
 
         if TTickState.LevelTime > player.nextoof then
@@ -509,7 +509,7 @@ begin
 
     mo.z := mo.floorz;
 
-    if not (G_PlayingEngineVersion in [VERSION111..VERSION118]) then
+    if not (TGameRoutines.G_PlayingEngineVersion in [VERSION111..VERSION118]) then
       if not correct_lost_soul_bounce and (mo.flags and MF_SKULLFLY <> 0) then
         mo.momz := -mo.momz;
 
@@ -630,7 +630,7 @@ end;
 //==============================================================================
 class function TMobjGameRules.RespawnOldFog(mobj: Pmobj_t): Pmobj_t;
 begin
-  if G_PlayingEngineVersion >= VERSION122 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION122 then
     result := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, mobj.z, Ord(MT_TFOG))  // JVAL: 3d floors
   else
     result := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, Psubsector_t(mobj.subsector).sector.floorheight, Ord(MT_TFOG));
@@ -982,7 +982,7 @@ class procedure TMobjGameRules.AimWithoutTarget(source: Pmobj_t; var an: angle_t
 var
   ver: integer;
 begin
-  ver := G_PlayingEngineVersion;
+  ver := TGameRoutines.G_PlayingEngineVersion;
   if ver > VERSION110 then
   begin
     if ver < VERSION204 then
@@ -1034,7 +1034,7 @@ end;
 class function TMobjGameRules.HitFloorIgnoredByVersion: boolean;
 begin
   // Exit if playing DelphiDoom demo from version 114 or lower
-  result := G_PlayingEngineVersion <= VERSION114;
+  result := TGameRoutines.G_PlayingEngineVersion <= VERSION114;
 end;
 
 class function TMobjGameRules.NukageSplashZ(const z: fixed_t): fixed_t;
@@ -1133,7 +1133,7 @@ end;
 
 class function TMobjGameRules.HalvesMissileStepByDivision: boolean;
 begin
-  result := G_PlayingEngineVersion in [VERSION122..VERSION205];
+  result := TGameRoutines.G_PlayingEngineVersion in [VERSION122..VERSION205];
 end;
 
 class procedure TMobjGameRules.SaveRandom;
@@ -1221,7 +1221,7 @@ end;
 
 class function TMobjGameRules.HalvesBackwardMoves: boolean;
 begin
-  result := G_PlayingEngineVersion >= VERSION205;
+  result := TGameRoutines.G_PlayingEngineVersion >= VERSION205;
 end;
 
 class function TMobjGameRules.BlockedMove(mo: Pmobj_t; ptryx, ptryy: fixed_t; var xmove, ymove: fixed_t): boolean;
@@ -1260,7 +1260,7 @@ begin
     result := TPhysicsExtension.Removed;
   end
   // JVAL: 20211121 - New bounce on walls mechanics
-  else if (G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) then
+  else if (TGameRoutines.G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) then
   begin
     TBouncingRoutines.P_WallBounceMobj(mo, TMapCheck.BounceLine);
     xmove := 0;
@@ -1290,7 +1290,7 @@ begin
       // Hack to prevent missiles exploding
       // against the sky.
       // Does not handle sky floors.
-      if (G_PlayingEngineVersion < VERSION207) or (mo.z > TMapCheck.CeilingLine.backsector.ceilingheight) then
+      if (TGameRoutines.G_PlayingEngineVersion < VERSION207) or (mo.z > TMapCheck.CeilingLine.backsector.ceilingheight) then
       begin
         TMobjBaseRoutines.P_RemoveMobj(mo);
         begin
@@ -1368,7 +1368,7 @@ begin
   end
   else if (mobj.z <> mobj.floorz) or (mobj.momz <> 0) then
   begin
-    if ((mobj.player <> nil) and (G_PlayingEngineVersion >= VERSION207)) or (mobj.flags2_ex and MF2_EX_PASSMOBJ <> 0) then
+    if ((mobj.player <> nil) and (TGameRoutines.G_PlayingEngineVersion >= VERSION207)) or (mobj.flags2_ex and MF2_EX_PASSMOBJ <> 0) then
     begin
       onmo := TMapBaseRoutines.P_CheckOnmobj(mobj);
       if onmo = nil then
@@ -1399,7 +1399,7 @@ begin
             onmo.z := onmo.floorz;
           end;
         end
-        else if (pl <> nil) and (G_PlayingEngineVersion >= VERSION207) then
+        else if (pl <> nil) and (TGameRoutines.G_PlayingEngineVersion >= VERSION207) then
         begin
           if onmo.z + onmo.height - mobj.z <= 24 * FRACUNIT then
           begin

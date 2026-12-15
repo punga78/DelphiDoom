@@ -156,7 +156,7 @@ end;
 
 function TEngineUdmfMapLoader.LumpIsNamed(ALump: Integer; const AName: string): Boolean;
 begin
-  Result := strupper(FLumps.NameOf(ALump)) = AName;
+  Result := TDelphiRoutines.strupper(FLumps.NameOf(ALump)) = AName;
 end;
 
 function TEngineUdmfMapLoader.LumpToBytes(ALump: Integer): TBytes;

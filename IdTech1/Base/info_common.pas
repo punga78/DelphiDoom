@@ -36,43 +36,6 @@ uses
   info_h,
   DelphiDoom.Engine.Info.Intf;
 
-//==============================================================================
-//
-// Info_States
-//
-// The configured walker of the chains of states (info_fnd uses it)
-//
-//==============================================================================
-function Info_States: IEngineInfoStates;
-
-//==============================================================================
-//
-// Info_CheckStates
-//
-//==============================================================================
-procedure Info_CheckStates;
-
-//==============================================================================
-//
-// Info_GetSpriteNumForName
-//
-//==============================================================================
-function Info_GetSpriteNumForName(const AName: string): integer;
-
-//==============================================================================
-//
-// Info_CheckSpriteNumForName
-//
-//==============================================================================
-function Info_CheckSpriteNumForName(const AName: string): integer;
-
-//==============================================================================
-//
-// Info_InitStateOwners
-//
-//==============================================================================
-procedure Info_InitStateOwners;
-
 // MBF21 groups
 const
   // infighting groups
@@ -262,31 +225,6 @@ var
   states_service: IEngineInfoStates = nil;
   groups_service: IEngineInfoGroups = nil;
 
-function Info_States: IEngineInfoStates;
-begin
-  Result := TInfoCommonRoutines.Info_States;
-end;
-
-procedure Info_CheckStates;
-begin
-  TInfoCommonRoutines.Info_CheckStates;
-end;
-
-function Info_GetSpriteNumForName(const AName: string): integer;
-begin
-  Result := TInfoCommonRoutines.Info_GetSpriteNumForName(AName);
-end;
-
-function Info_CheckSpriteNumForName(const AName: string): integer;
-begin
-  Result := TInfoCommonRoutines.Info_CheckSpriteNumForName(AName);
-end;
-
-procedure Info_InitStateOwners;
-begin
-  TInfoCommonRoutines.Info_InitStateOwners;
-end;
-
 //==============================================================================
 //
 // Info_ConfigureThings
@@ -433,7 +371,7 @@ const
 begin
   if numstates >= numrealstates then
   begin
-    realloc(pointer(states), numrealstates * SizeOf(state_t), (numrealstates + ST_GROWSTEP) * SizeOf(state_t));
+    TDelphiRoutines.realloc(pointer(states), numrealstates * SizeOf(state_t), (numrealstates + ST_GROWSTEP) * SizeOf(state_t));
     TDelphiRoutines.ZeroMemory(@states[numrealstates], ST_GROWSTEP * SizeOf(state_t));
     numrealstates := numrealstates + ST_GROWSTEP;
   end;
@@ -456,7 +394,7 @@ const
 begin
   if nummobjtypes >= numrealmobjtypes then
   begin
-    realloc(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t), (numrealmobjtypes + MI_GROWSTEP) * SizeOf(mobjinfo_t));
+    TDelphiRoutines.realloc(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t), (numrealmobjtypes + MI_GROWSTEP) * SizeOf(mobjinfo_t));
     TDelphiRoutines.ZeroMemory(@mobjinfo[numrealmobjtypes], MI_GROWSTEP * SizeOf(mobjinfo_t));
     numrealmobjtypes := numrealmobjtypes + MI_GROWSTEP;
   end;
@@ -503,7 +441,7 @@ begin
 
   sprnames[numsprites] := LCode;
   inc(numsprites);
-  realloc(pointer(sprnames), numsprites * 4, (numsprites + 1) * 4);
+  TDelphiRoutines.realloc(pointer(sprnames), numsprites * 4, (numsprites + 1) * 4);
   sprnames[numsprites] := 0;
 end;
 
@@ -646,9 +584,9 @@ begin
       FreeAndNil(states[LIndex].voxels);
   end;
 
-  memfree(pointer(states), numrealstates * SizeOf(state_t));
-  memfree(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t));
-  memfree(pointer(sprnames), (numsprites + 1) * 4);
+  TDelphiRoutines.memfree(pointer(states), numrealstates * SizeOf(state_t));
+  TDelphiRoutines.memfree(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t));
+  TDelphiRoutines.memfree(pointer(sprnames), (numsprites + 1) * 4);
 end;
 
 //==============================================================================

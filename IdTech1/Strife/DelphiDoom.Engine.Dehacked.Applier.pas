@@ -198,31 +198,31 @@ var
          1: mobjinfo[mobj_no].spawnstate := StateValue(entry);
          2: mobjinfo[mobj_no].spawnhealth := mobj_val;
          3: mobjinfo[mobj_no].seestate := StateValue(entry);
-         4: mobjinfo[mobj_no].seesound := S_GetSoundNumForName(token2);
+         4: mobjinfo[mobj_no].seesound := TSoundsRoutines.S_GetSoundNumForName(token2);
          5: mobjinfo[mobj_no].reactiontime := mobj_val;
-         6: mobjinfo[mobj_no].attacksound := S_GetSoundNumForName(token2);
+         6: mobjinfo[mobj_no].attacksound := TSoundsRoutines.S_GetSoundNumForName(token2);
          7: mobjinfo[mobj_no].painstate := StateValue(entry);
          8: mobjinfo[mobj_no].painchance := mobj_val;
-         9: mobjinfo[mobj_no].painsound := S_GetSoundNumForName(token2);
+         9: mobjinfo[mobj_no].painsound := TSoundsRoutines.S_GetSoundNumForName(token2);
         10: mobjinfo[mobj_no].meleestate := StateValue(entry);
         11: mobjinfo[mobj_no].missilestate := StateValue(entry);
         12: mobjinfo[mobj_no].deathstate := StateValue(entry);
         13: mobjinfo[mobj_no].xdeathstate := StateValue(entry);
-        14: mobjinfo[mobj_no].deathsound := S_GetSoundNumForName(token2);
+        14: mobjinfo[mobj_no].deathsound := TSoundsRoutines.S_GetSoundNumForName(token2);
         15: mobjinfo[mobj_no].speed := mobj_val;
         16: mobjinfo[mobj_no].radius := mobj_val;
         17: mobjinfo[mobj_no].height := mobj_val;
         18: mobjinfo[mobj_no].mass := mobj_val;
         19: mobjinfo[mobj_no].damage := mobj_val;
-        20: mobjinfo[mobj_no].activesound := S_GetSoundNumForName(token2);
+        20: mobjinfo[mobj_no].activesound := TSoundsRoutines.S_GetSoundNumForName(token2);
         21: if entry.HasFlags then
               mobjinfo[mobj_no].flags := entry.Flags;
         23: mobjinfo[mobj_no].raisestate := StateValue(entry);
         24: if entry.HasFlags then
               mobjinfo[mobj_no].flags_ex := entry.Flags;
-        25: mobjinfo[mobj_no].customsound1 := S_GetSoundNumForName(token2); // DelphiDoom specific
-        26: mobjinfo[mobj_no].customsound2 := S_GetSoundNumForName(token2); // DelphiDoom specific
-        27: mobjinfo[mobj_no].customsound3 := S_GetSoundNumForName(token2); // DelphiDoom specific
+        25: mobjinfo[mobj_no].customsound1 := TSoundsRoutines.S_GetSoundNumForName(token2); // DelphiDoom specific
+        26: mobjinfo[mobj_no].customsound2 := TSoundsRoutines.S_GetSoundNumForName(token2); // DelphiDoom specific
+        27: mobjinfo[mobj_no].customsound3 := TSoundsRoutines.S_GetSoundNumForName(token2); // DelphiDoom specific
         28: mobjinfo[mobj_no].explosiondamage := mobj_val;
         29: mobjinfo[mobj_no].explosionradius := mobj_val;
         30: mobjinfo[mobj_no].meleedamage := mobj_val;
@@ -233,7 +233,7 @@ var
                 mobjinfo[mobj_no].inheritsfrom := -1;
             end;
         32: TInfoCommonRoutines.Info_SetMobjName(mobj_no, token2);
-        33: mobjinfo[mobj_no].meleesound := S_GetSoundNumForName(token2);
+        33: mobjinfo[mobj_no].meleesound := TSoundsRoutines.S_GetSoundNumForName(token2);
         34:
         begin
               if mobj_val >= 0 then
@@ -338,10 +338,10 @@ var
               if group <> SG_INVALID then
                 mobjinfo[mobj_no].splash_group := group;
             end;
-        73: mobjinfo[mobj_no].ripsound := S_GetSoundNumForName(token2); // .ripsound (MBF21)
+        73: mobjinfo[mobj_no].ripsound := TSoundsRoutines.S_GetSoundNumForName(token2); // .ripsound (MBF21)
         74: mobjinfo[mobj_no].crushstate := StateValue(entry);
         77: mobjinfo[mobj_no].bloodcolor := TTranslationBlood.IdForName(token2);
-        78: mobjinfo[mobj_no].translationname := strupper(token2);
+        78: mobjinfo[mobj_no].translationname := TDelphiRoutines.strupper(token2);
         80: mobjinfo[mobj_no].meleethreshold := mobj_val;
       end;
     end;
@@ -381,7 +381,7 @@ var
     begin
       ent := section[fidx];
       case ent.Field of
-         0: states[state_no].sprite := Info_GetSpriteNumForName(ent.Text);
+         0: states[state_no].sprite := TInfoCommonRoutines.Info_GetSpriteNumForName(ent.Text);
          1: if ent.Bright then
               states[state_no].frame := FF_FULLBRIGHT + ent.Number
             else
@@ -500,7 +500,7 @@ var
     begin
       for j := 1 to nummusic - 1 do // First music is dummy
       begin
-        stmp := strupper(S_music[j].name);
+        stmp := TDelphiRoutines.strupper(S_music[j].name);
         if stmp = token1 then
         begin
           foundtext := true;
@@ -513,7 +513,7 @@ var
           S_music[j].name := token2;
           break;
         end
-        else if strupper(S_music[j].mapname) = token1 then
+        else if TDelphiRoutines.strupper(S_music[j].mapname) = token1 then
         begin
           foundtext := true;
           S_music[j].name := token2;
@@ -531,10 +531,10 @@ var
                   Chr(sprnames[j] shr 24 and $FF);
           if stmp = token1 then
           begin
-            sprnames[j] := Ord(toupper(token2[1])) +
-                           Ord(toupper(token2[2])) shl 8 +
-                           Ord(toupper(token2[3])) shl 16 +
-                           Ord(toupper(token2[4])) shl 24;
+            sprnames[j] := Ord(TDelphiRoutines.toupper(token2[1])) +
+                           Ord(TDelphiRoutines.toupper(token2[2])) shl 8 +
+                           Ord(TDelphiRoutines.toupper(token2[3])) shl 16 +
+                           Ord(TDelphiRoutines.toupper(token2[4])) shl 24;
             foundtext := true;
             break;
           end;
@@ -576,7 +576,7 @@ var
     if stmp = '' then
       exit;
     if not (stmp[1] in ['1'..'9', '0']) then
-      sound_no := S_GetSoundNumForName(stmp)
+      sound_no := TSoundsRoutines.S_GetSoundNumForName(stmp)
     else
     begin
       sound_no := section.Reference.Number;
@@ -608,7 +608,7 @@ var
     ammo_no := section.Reference.Number;
     if (ammo_no < 0) or (ammo_no >= Ord(NUMAMMO)) then
     begin
-      I_Warning('DEH_Parse(): Wrong ammo number = %s'#13#10, [itoa(ammo_no)]);
+      I_Warning('DEH_Parse(): Wrong ammo number = %s'#13#10, [TDelphiRoutines.itoa(ammo_no)]);
       exit;
     end;
     for aidx := 0 to section.Count - 1 do
@@ -633,7 +633,7 @@ var
     if (weapon_no < 0) or (weapon_no >= Ord(NUMWEAPONS)) then
     begin
       if stmp = '' then
-        stmp := itoa(section.Reference.Number);
+        stmp := TDelphiRoutines.itoa(section.Reference.Number);
       I_Warning('DEH_Parse(): Wrong weapon number = %s'#13#10, [stmp]);
       exit;
     end;
@@ -826,7 +826,7 @@ var
       begin
         for j := 1 to nummusic - 1 do // First music is dummy
         begin
-          stmp := strupper(S_music[j].name);
+          stmp := TDelphiRoutines.strupper(S_music[j].name);
           if stmp = token1 then
           begin
             S_music[j].name := token2;
@@ -837,7 +837,7 @@ var
             S_music[j].name := token2;
             break;
           end
-          else if strupper(S_music[j].mapname) = token1 then
+          else if TDelphiRoutines.strupper(S_music[j].mapname) = token1 then
           begin
             S_music[j].name := token2;
             break;
@@ -865,7 +865,7 @@ var
       begin
         for j := 1 to numsfx - 1 do // First sfx is dummy
         begin
-          stmp := strupper(S_sfx[j].name);
+          stmp := TDelphiRoutines.strupper(S_sfx[j].name);
           if stmp = token1 then
           begin
             S_sfx[j].name := token2;
@@ -888,7 +888,7 @@ begin
   deh_initialstates := numstates;
 
   // JVAL: 20201203 - Preserve initial actions
-  code_ptrs := mallocz(deh_initialstates * SizeOf(actionf_t));
+  code_ptrs := TDelphiRoutines.mallocz(deh_initialstates * SizeOf(actionf_t));
   for i := 0 to numstates - 1 do
     code_ptrs[i] := states[i].action;
 
@@ -914,7 +914,7 @@ begin
       dskSubmitNewStates:
         begin
           // JVAL: 20201203 - Preserve initial actions
-          realloc(pointer(code_ptrs), deh_initialstates * SizeOf(actionf_t), numstates * SizeOf(actionf_t));
+          TDelphiRoutines.realloc(pointer(code_ptrs), deh_initialstates * SizeOf(actionf_t), numstates * SizeOf(actionf_t));
           for j := 0 to numstates - 1 do
             code_ptrs[j] := states[j].action;
 
@@ -925,7 +925,7 @@ begin
   end;
 
   // JVAL: 20201203 - Preserve initial actions
-  memfree(pointer(code_ptrs), numstates * SizeOf(actionf_t));
+  TDelphiRoutines.memfree(pointer(code_ptrs), numstates * SizeOf(actionf_t));
 end;
 
 end.

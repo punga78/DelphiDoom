@@ -59,77 +59,6 @@ const
   PU_CACHE = ZONE_TAG_CACHE;
   PU_HITAG = 101;
 
-//==============================================================================
-//
-// Z_ConfigureZone
-// Gives the allocator (the composition root does it, before anything allocates).
-//
-//==============================================================================
-procedure Z_ConfigureZone(const AAllocator: IZoneAllocator);
-
-//==============================================================================
-//
-// Z_Malloc
-//
-//==============================================================================
-function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
-
-//==============================================================================
-//
-// Z_Realloc
-//
-//==============================================================================
-function Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer;
-
-//==============================================================================
-//
-// Z_Free
-//
-//==============================================================================
-procedure Z_Free(APointer: pointer);
-
-//==============================================================================
-//
-// Z_Size
-//
-//==============================================================================
-function Z_Size(APointer: pointer): integer;
-
-//==============================================================================
-//
-// Z_FreeTags
-//
-//==============================================================================
-function Z_FreeTags(ALowTag: integer; AHighTag: integer): boolean;
-
-//==============================================================================
-//
-// Z_FileDumpHeap
-//
-//==============================================================================
-procedure Z_FileDumpHeap(const AFileName: string);
-
-//==============================================================================
-//
-// Z_CheckMemory
-//
-//==============================================================================
-procedure Z_CheckMemory;
-
-//==============================================================================
-//
-// Z_CheckHeap
-//
-//==============================================================================
-procedure Z_CheckHeap;
-
-//==============================================================================
-//
-// Z_ChangeTag
-//
-//==============================================================================
-procedure Z_ChangeTag(APointer: pointer; ATag: integer);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -202,56 +131,6 @@ var
   // given by the composition root (Z_ConfigureZone)
   zone_allocator: IZoneAllocator = nil;
 
-procedure Z_ConfigureZone(const AAllocator: IZoneAllocator);
-begin
-  TZoneRoutines.Z_ConfigureZone(AAllocator);
-end;
-
-function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
-begin
-  Result := TZoneRoutines.Z_Malloc(ASize, ATag, AUser);
-end;
-
-function Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer;
-begin
-  Result := TZoneRoutines.Z_Realloc(APointer, ASize, ATag, AUser);
-end;
-
-procedure Z_Free(APointer: pointer);
-begin
-  TZoneRoutines.Z_Free(APointer);
-end;
-
-function Z_Size(APointer: pointer): integer;
-begin
-  Result := TZoneRoutines.Z_Size(APointer);
-end;
-
-function Z_FreeTags(ALowTag: integer; AHighTag: integer): boolean;
-begin
-  Result := TZoneRoutines.Z_FreeTags(ALowTag, AHighTag);
-end;
-
-procedure Z_FileDumpHeap(const AFileName: string);
-begin
-  TZoneRoutines.Z_FileDumpHeap(AFileName);
-end;
-
-procedure Z_CheckMemory;
-begin
-  TZoneRoutines.Z_CheckMemory;
-end;
-
-procedure Z_CheckHeap;
-begin
-  TZoneRoutines.Z_CheckHeap;
-end;
-
-procedure Z_ChangeTag(APointer: pointer; ATag: integer);
-begin
-  TZoneRoutines.Z_ChangeTag(APointer, ATag);
-end;
-
 //==============================================================================
 //
 // Z_NotConfigured
@@ -300,7 +179,7 @@ class procedure TZoneRoutines.Z_CmdMem;
 var
   LImageSize: integer;
 begin
-  LImageSize := I_GetExeImageSize;
+  LImageSize := TSystemRoutines.I_GetExeImageSize;
   printf('%6d KB total memory in use.'#13#10, [(TDelphiRoutines.memoryusage + LImageSize) div 1024]);
   printf('%6d KB program image size.'#13#10, [LImageSize div 1024]);
 {$IFNDEF FPC}
@@ -323,11 +202,11 @@ var
 begin
   if AParm1 <> '' then
   begin
-    LLowTag := atoi(AParm1);
+    LLowTag := TDelphiRoutines.atoi(AParm1);
     if AParm2 = '' then
       LHighTag := LLowTag
     else
-      LHighTag := atoi(AParm2);
+      LHighTag := TDelphiRoutines.atoi(AParm2);
     if LHighTag < LLowTag then
       Z_DumpHeap(LHighTag, LLowTag)
     else
@@ -520,7 +399,7 @@ begin
     Exit;
   end;
 
-  if fopen(LFile, AFileName, fCreate) then
+  if TDelphiRoutines.fopen(LFile, AFileName, fCreate) then
   begin
     Z_FileDumpHeapf(LFile);
     close(LFile);

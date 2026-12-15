@@ -382,7 +382,7 @@ begin
   //WAS can't use for than one special line in a row
   //jff 3/21/98 NOW multiple use allowed with enabling line flag
 
-  result := not G_NeedsCompatibilityMode and ((li.flags and ML_PASSUSE) <> 0);
+  result := not TGameRoutines.G_NeedsCompatibilityMode and ((li.flags and ML_PASSUSE) <> 0);
 end;
 
 class function TMapGameRules.IsConcussionProof(thing: Pmobj_t): boolean;
@@ -430,7 +430,7 @@ end;
 
 class function TMapGameRules.ChangeSectorByThingList(sector: Psector_t): boolean;
 begin
-  result := not G_NeedsCompatibilityMode;
+  result := not TGameRoutines.G_NeedsCompatibilityMode;
   if result then
     TSecnodeRoutines.P_ChangeSectorNodes(sector);
 end;
@@ -441,7 +441,7 @@ end;
 
 class function TMapGameRules.CheckLineBlocking(ld: Pline_t): boolean;
 begin
-  if G_PlayingEngineVersion <= VERSION206 then
+  if TGameRoutines.G_PlayingEngineVersion <= VERSION206 then
   begin
     // villsa [STRIFE] include jumpover flag
     if (ld.flags and ML_BLOCKING <> 0) and
@@ -522,7 +522,7 @@ begin
   end;
 
   // villsa [STRIFE] exclude floaters from blockmonster lines
-  if G_PlayingEngineVersion <= VERSION206 then
+  if TGameRoutines.G_PlayingEngineVersion <= VERSION206 then
   begin
     if (TMapCheck.Thing.player = nil) and (ld.flags and ML_BLOCKMONSTERS <> 0) and
        (TMapCheck.Thing.flags and MF_FLOAT = 0) then
@@ -596,7 +596,7 @@ end;
 class function TMapGameRules.CannotLeaveFloorPic(thing: Pmobj_t): boolean;
 begin
   // JVAL: Version 204
-  result := (G_PlayingEngineVersion >= VERSION204) and (thing.flags2_ex and MF2_EX_CANTLEAVEFLOORPIC <> 0);
+  result := (TGameRoutines.G_PlayingEngineVersion >= VERSION204) and (thing.flags2_ex and MF2_EX_CANTLEAVEFLOORPIC <> 0);
 end;
 
 class procedure TMapGameRules.UpdateFloorClip(thing: Pmobj_t);
@@ -661,7 +661,7 @@ begin
        // JVAL: 20211126 - Inherited actors do not hurt each other
        (TInfoCommonRoutines.Info_GetInheritance(TMapCheck.Thing.target.info) = TInfoCommonRoutines.Info_GetInheritance(thing.info))) then
     begin
-      if (G_PlayingEngineVersion <= VERSION206) or TCommonFriendActions.P_ProjectileImmune(thing, TMapCheck.Thing.target) then
+      if (TGameRoutines.G_PlayingEngineVersion <= VERSION206) or TCommonFriendActions.P_ProjectileImmune(thing, TMapCheck.Thing.target) then
       begin
         // Don't hit same species as originator.
         if thing = TMapCheck.Thing.target then
@@ -877,7 +877,7 @@ begin
       exit;
     end;
 
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
   begin
     if (thing.flags4_ex and MF4_EX_DONTGIB = 0) and (thing.info.crushstate > 0) then
     begin

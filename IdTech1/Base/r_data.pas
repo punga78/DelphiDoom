@@ -55,45 +55,8 @@ uses
 // Retrieve column data for span blitting.
 
 //==============================================================================
-// R_InitData
-//
-// I/O, setting up the stuff.
-//
-//==============================================================================
-procedure R_InitData;
-
-//==============================================================================
-//
-// R_FreeMemory
-//
-//==============================================================================
-procedure R_FreeMemory;
-
-//==============================================================================
-//
-// R_PrecacheLevel
-//
-//==============================================================================
-procedure R_PrecacheLevel;
-
-//==============================================================================
-// R_FlatNumForName
-//
-// Retrieval.
-// Floor/ceiling opaque texture tiles,
-// lookup by name. For animation?
-//
-//==============================================================================
-function R_FlatNumForName(const AName: string): integer;
-
-//==============================================================================
 //
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-// R_NewFlatNumForLump
-//
-//==============================================================================
-function R_NewFlatNumForLump(const ALump: integer): integer;
-
 //==============================================================================
 //
 {$ENDIF}
@@ -101,36 +64,8 @@ function R_NewFlatNumForLump(const ALump: integer): integer;
 //
 //==============================================================================
 
-//==============================================================================
-//
-// R_SafeTextureNumForName
-//
-//==============================================================================
-function R_SafeTextureNumForName(const AName: string): integer;
-
-//==============================================================================
-//
-// R_NameForSideTexture
-//
-//==============================================================================
-function R_NameForSideTexture(const ASide: SmallInt): char8_t;
-
-//==============================================================================
-//
-// R_TextureNumForName
-//
-//==============================================================================
-function R_TextureNumForName(const AName: string): integer;
-
 var
   maxvisplane: integer = -1;
-
-//==============================================================================
-//
-// R_SetupLevel
-//
-//==============================================================================
-procedure R_SetupLevel;
 
 var
 {$IF DEFINED(HERETIC)}
@@ -388,53 +323,8 @@ var
   // old global hash of m_hash): every answer is checked against flats[] or textures[]
   name_hash: IStringHashTable = nil;
 
-procedure R_InitData;
-begin
-  TRendererData.R_InitData;
-end;
-
-procedure R_FreeMemory;
-begin
-  TRendererData.R_FreeMemory;
-end;
-
-procedure R_PrecacheLevel;
-begin
-  TRendererData.R_PrecacheLevel;
-end;
-
-function R_FlatNumForName(const AName: string): integer;
-begin
-  Result := TRendererData.R_FlatNumForName(AName);
-end;
-
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-function R_NewFlatNumForLump(const ALump: integer): integer;
-begin
-  Result := TRendererData.R_NewFlatNumForLump(ALump);
-end;
-
 {$ENDIF}
-function R_SafeTextureNumForName(const AName: string): integer;
-begin
-  Result := TRendererData.R_SafeTextureNumForName(AName);
-end;
-
-function R_NameForSideTexture(const ASide: SmallInt): char8_t;
-begin
-  Result := TRendererData.R_NameForSideTexture(ASide);
-end;
-
-function R_TextureNumForName(const AName: string): integer;
-begin
-  Result := TRendererData.R_TextureNumForName(AName);
-end;
-
-procedure R_SetupLevel;
-begin
-  TRendererData.R_SetupLevel;
-end;
-
 {$IF DEFINED(HERETIC)}
 {$ELSEIF DEFINED(HEXEN)}
 {$ELSEIF DEFINED(STRIFE)}
@@ -636,7 +526,7 @@ begin
       SetLength(LPatchbytes, LLumpSize);
       if LLumpSize > 0 then
         TDelphiRoutines.memcpy(@LPatchbytes[0], LRealpatch, LLumpSize);
-      Z_ChangeTag(LRealpatch, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(LRealpatch, PU_CACHE);
 
       LX1 := LPatch.originx;
       LX2 := LX1 + Ppatch_t(@LPatchbytes[0]).width;
@@ -685,13 +575,13 @@ class procedure TRendererData.R_GenerateComposite(const ATextureNumber: integer)
 var
   LBlock: PByteArray;
 begin
-  LBlock := Z_Malloc(texturecompositesize[ATextureNumber], PU_STATIC, @TRendererDefsState.texturecomposite[ATextureNumber]);
+  LBlock := TZoneRoutines.Z_Malloc(texturecompositesize[ATextureNumber], PU_STATIC, @TRendererDefsState.texturecomposite[ATextureNumber]);
 
   R_GenerateCompositeInto(ATextureNumber, LBlock);
 
   // Now that the texture has been built in column cache,
   //  it is purgable from zone memory.
-  Z_ChangeTag(LBlock, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LBlock, PU_CACHE);
 end;
 {$ENDIF}
 
@@ -893,8 +783,8 @@ var
   // The tables of the textures: the ones of the textures of the WADs and the ones of the PK3
   procedure _SetTextureTables(const AIndex: integer; const AWidth, AHeight: integer);
   begin
-    TRendererDefsState.texturecolumnlump[AIndex] := malloc(AWidth * SizeOf(TRendererDefsState.texturecolumnlump[0][0]));
-    TRendererDefsState.texturecolumnofs[AIndex] := malloc(AWidth * SizeOf(TRendererDefsState.texturecolumnofs[0][0]));
+    TRendererDefsState.texturecolumnlump[AIndex] := TDelphiRoutines.malloc(AWidth * SizeOf(TRendererDefsState.texturecolumnlump[0][0]));
+    TRendererDefsState.texturecolumnofs[AIndex] := TDelphiRoutines.malloc(AWidth * SizeOf(TRendererDefsState.texturecolumnofs[0][0]));
 
     TRendererDefsState.texturewidth[AIndex] := AWidth;
     textureheight[AIndex] := AHeight * FRACUNIT;
@@ -912,7 +802,7 @@ var
     LThird := 0;
     while (LThird < 8) and (LThird < Length(AName)) do
     begin
-      ATexture.name[LThird] := toupper(AnsiChar(AName[LThird + 1]));
+      ATexture.name[LThird] := TDelphiRoutines.toupper(AnsiChar(AName[LThird + 1]));
       inc(LThird);
     end;
     while LThird < 8 do
@@ -947,7 +837,7 @@ begin
   LTexdefs := _Load(false);
 
   LNumpatchnames := Length(LTexdefs.PatchNames);
-  LPatchlookup := malloc(LNumpatchnames * SizeOf(integer));
+  LPatchlookup := TDelphiRoutines.malloc(LNumpatchnames * SizeOf(integer));
 
   for LIndex := 0 to LNumpatchnames - 1 do
   begin
@@ -964,22 +854,22 @@ begin
 
   numtextures := Length(LTexdefs.Textures);
 
-  textures := mallocz(numtextures * SizeOf(Ptexture_t));
-  TRendererDefsState.texturecolumnlump := mallocz(numtextures * SizeOf(PSmallIntArray));
-  TRendererDefsState.texturecolumnofs := mallocz(numtextures * SizeOf(PIntegerArray));
-  TRendererDefsState.texturecomposite := mallocz(numtextures * SizeOf(PByteArray));
-  texturecompositesize := mallocz(numtextures * SizeOf(integer));
-  TRendererDefsState.texturewidth := mallocz(numtextures * SizeOf(integer));
-  textureheight := mallocz(numtextures * SizeOf(fixed_t));
+  textures := TDelphiRoutines.mallocz(numtextures * SizeOf(Ptexture_t));
+  TRendererDefsState.texturecolumnlump := TDelphiRoutines.mallocz(numtextures * SizeOf(PSmallIntArray));
+  TRendererDefsState.texturecolumnofs := TDelphiRoutines.mallocz(numtextures * SizeOf(PIntegerArray));
+  TRendererDefsState.texturecomposite := TDelphiRoutines.mallocz(numtextures * SizeOf(PByteArray));
+  texturecompositesize := TDelphiRoutines.mallocz(numtextures * SizeOf(integer));
+  TRendererDefsState.texturewidth := TDelphiRoutines.mallocz(numtextures * SizeOf(integer));
+  textureheight := TDelphiRoutines.mallocz(numtextures * SizeOf(fixed_t));
 // JVAL: 20200112 - For tall textures
-  texturecolumnheight := mallocz(numtextures * SizeOf(integer));
-  texturecolumnheightfrac := mallocz(numtextures * SizeOf(integer));
+  texturecolumnheight := TDelphiRoutines.mallocz(numtextures * SizeOf(integer));
+  texturecolumnheightfrac := TDelphiRoutines.mallocz(numtextures * SizeOf(integer));
 
   for LIndex := 0 to numtextures - 1 do
   begin
     LTexdef := LTexdefs.Textures[LIndex];
 
-    textures[LIndex] := malloc(SizeOf(texture_t) + SizeOf(texpatch_t) * (Length(LTexdef.Patches) - 1));
+    textures[LIndex] := TDelphiRoutines.malloc(SizeOf(texture_t) + SizeOf(texpatch_t) * (Length(LTexdef.Patches) - 1));
     LTexture := textures[LIndex];
 
     LTexture.width := LTexdef.Width;
@@ -1004,31 +894,31 @@ begin
     _SetTextureTables(LIndex, LTexture.width, LTexture.height);
   end;
 
-  memfree(pointer(LPatchlookup), LNumpatchnames * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(LPatchlookup), LNumpatchnames * SizeOf(integer));
 
-  if R_InitPK3Textures then
+  if TRendererPk3Textures.R_InitPK3Textures then
   begin
     // Load the map textures directly from PK3
     LFirstpk3 := numtextures;
     LTexdefs := _Load(true);
     LNumtextures0 := Length(LTexdefs.Textures) - LFirstpk3;
 
-    realloc(pointer(textures), numtextures * SizeOf(Ptexture_t), (LNumtextures0 + numtextures) * SizeOf(Ptexture_t));
-    realloc(pointer(TRendererDefsState.texturecolumnlump), numtextures * SizeOf(PSmallIntArray), (LNumtextures0 + numtextures) * SizeOf(PSmallIntArray));
-    realloc(pointer(TRendererDefsState.texturecolumnofs), numtextures * SizeOf(PIntegerArray), (LNumtextures0 + numtextures) * SizeOf(PIntegerArray));
-    realloc(pointer(TRendererDefsState.texturecomposite), numtextures * SizeOf(PByteArray), (LNumtextures0 + numtextures) * SizeOf(PByteArray));
-    realloc(pointer(texturecompositesize), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
-    realloc(pointer(TRendererDefsState.texturewidth), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
-    realloc(pointer(textureheight), numtextures * SizeOf(fixed_t), (LNumtextures0 + numtextures) * SizeOf(fixed_t));
+    TDelphiRoutines.realloc(pointer(textures), numtextures * SizeOf(Ptexture_t), (LNumtextures0 + numtextures) * SizeOf(Ptexture_t));
+    TDelphiRoutines.realloc(pointer(TRendererDefsState.texturecolumnlump), numtextures * SizeOf(PSmallIntArray), (LNumtextures0 + numtextures) * SizeOf(PSmallIntArray));
+    TDelphiRoutines.realloc(pointer(TRendererDefsState.texturecolumnofs), numtextures * SizeOf(PIntegerArray), (LNumtextures0 + numtextures) * SizeOf(PIntegerArray));
+    TDelphiRoutines.realloc(pointer(TRendererDefsState.texturecomposite), numtextures * SizeOf(PByteArray), (LNumtextures0 + numtextures) * SizeOf(PByteArray));
+    TDelphiRoutines.realloc(pointer(texturecompositesize), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    TDelphiRoutines.realloc(pointer(TRendererDefsState.texturewidth), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    TDelphiRoutines.realloc(pointer(textureheight), numtextures * SizeOf(fixed_t), (LNumtextures0 + numtextures) * SizeOf(fixed_t));
     // JVAL: 20200112 - For tall textures
-    realloc(pointer(texturecolumnheight), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
-    realloc(pointer(texturecolumnheightfrac), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    TDelphiRoutines.realloc(pointer(texturecolumnheight), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    TDelphiRoutines.realloc(pointer(texturecolumnheightfrac), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
 
     for LIndex := numtextures to LNumtextures0 + numtextures - 1 do
     begin
       LTexdef := LTexdefs.Textures[LIndex];
 
-      textures[LIndex] := malloc(SizeOf(texture_t) + SizeOf(texpatch_t));
+      textures[LIndex] := TDelphiRoutines.malloc(SizeOf(texture_t) + SizeOf(texpatch_t));
       LTexture := textures[LIndex];
 
       LTexture.width := LTexdef.Width;
@@ -1055,7 +945,7 @@ begin
     R_GenerateLookup(LIndex);
 
   // Create translation table for global animation.
-  texturetranslation := malloc((numtextures + 1) * SizeOf(integer));
+  texturetranslation := TDelphiRoutines.malloc((numtextures + 1) * SizeOf(integer));
 
   for LIndex := 0 to numtextures - 1 do
     texturetranslation[LIndex] := LIndex;
@@ -1110,7 +1000,7 @@ const
 //==============================================================================
 class function TRendererData.R_FlatTerrainType(const AFlatname: string): integer;
 begin
-  result := TERRAIN_FLOORS[TTerrainTables.KindForName(TERRAIN_GAME, strupper(AFlatname))];
+  result := TERRAIN_FLOORS[TTerrainTables.KindForName(TERRAIN_GAME, TDelphiRoutines.strupper(AFlatname))];
 end;
 
 //==============================================================================
@@ -1213,11 +1103,11 @@ begin
   numflats := lastflat - firstflat + 1;
 
   // Create translation table for global animation.
-  flats := mallocz(numflats * SizeOf(pointer));
+  flats := TDelphiRoutines.mallocz(numflats * SizeOf(pointer));
 
   for LIndex := 0 to numflats - 1 do
   begin
-    LFlat := malloc(SizeOf(flat_t));
+    LFlat := TDelphiRoutines.malloc(SizeOf(flat_t));
     TRendererFlatRecord.Clear(LFlat, SizeOf(flat_t));
     LFlat.name := TWadRoutines.W_GetNameForNum(firstflat + LIndex);
     LFlat.translation := LIndex;
@@ -1261,10 +1151,10 @@ begin
 
   TSpriteTextureRoutines.W_InitSprites; // JVAL: Images as sprites
   TRendererDefsState.numspritelumps := lastspritelump - firstspritelump + 1;
-  spritewidth := malloc(TRendererDefsState.numspritelumps * SizeOf(fixed_t));
-  spriteoffset := malloc(TRendererDefsState.numspritelumps * SizeOf(fixed_t));
-  spritetopoffset := malloc(TRendererDefsState.numspritelumps * SizeOf(fixed_t));
-  spritepresent := malloc(TRendererDefsState.numspritelumps * SizeOf(boolean));
+  spritewidth := TDelphiRoutines.malloc(TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  spriteoffset := TDelphiRoutines.malloc(TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  spritetopoffset := TDelphiRoutines.malloc(TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  spritepresent := TDelphiRoutines.malloc(TRendererDefsState.numspritelumps * SizeOf(boolean));
 
   LTable := sprite_table_builder.Build(LRange);
   for LIndex := 0 to TRendererDefsState.numspritelumps - 1 do
@@ -1290,34 +1180,34 @@ begin
   for LIndex := 0 to numtextures - 1 do
     if Assigned(textures[LIndex]) then
     begin
-      memfree(pointer(TRendererDefsState.texturecolumnlump[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnlump[0][0]));
-      memfree(pointer(TRendererDefsState.texturecolumnofs[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnofs[0][0]));
-      memfree(pointer(textures[LIndex]), SizeOf(texture_t) + SizeOf(texpatch_t) * (textures[LIndex].patchcount - 1));
+      TDelphiRoutines.memfree(pointer(TRendererDefsState.texturecolumnlump[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnlump[0][0]));
+      TDelphiRoutines.memfree(pointer(TRendererDefsState.texturecolumnofs[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnofs[0][0]));
+      TDelphiRoutines.memfree(pointer(textures[LIndex]), SizeOf(texture_t) + SizeOf(texpatch_t) * (textures[LIndex].patchcount - 1));
     end;
 
-  memfree(pointer(textures), numtextures * SizeOf(Ptexture_t));
-  memfree(pointer(TRendererDefsState.texturecolumnlump), numtextures * SizeOf(PSmallIntArray));
-  memfree(pointer(TRendererDefsState.texturecolumnofs), numtextures * SizeOf(PIntegerArray));
-  memfree(pointer(TRendererDefsState.texturecomposite), numtextures * SizeOf(PByteArray));
-  memfree(pointer(texturecompositesize), numtextures * SizeOf(integer));
-  memfree(pointer(TRendererDefsState.texturewidth), numtextures * SizeOf(integer));
-  memfree(pointer(textureheight), numtextures * SizeOf(fixed_t));
+  TDelphiRoutines.memfree(pointer(textures), numtextures * SizeOf(Ptexture_t));
+  TDelphiRoutines.memfree(pointer(TRendererDefsState.texturecolumnlump), numtextures * SizeOf(PSmallIntArray));
+  TDelphiRoutines.memfree(pointer(TRendererDefsState.texturecolumnofs), numtextures * SizeOf(PIntegerArray));
+  TDelphiRoutines.memfree(pointer(TRendererDefsState.texturecomposite), numtextures * SizeOf(PByteArray));
+  TDelphiRoutines.memfree(pointer(texturecompositesize), numtextures * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(TRendererDefsState.texturewidth), numtextures * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(textureheight), numtextures * SizeOf(fixed_t));
 // JVAL: 20200112 - For tall textures
-  memfree(pointer(texturecolumnheight), numtextures * SizeOf(integer));
-  memfree(pointer(texturecolumnheightfrac), numtextures * SizeOf(integer));
-  memfree(pointer(texturetranslation), (numtextures + 1) * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(texturecolumnheight), numtextures * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(texturecolumnheightfrac), numtextures * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(texturetranslation), (numtextures + 1) * SizeOf(integer));
 
 // flats
   if Assigned(flats) then
     for LIndex := 0 to numflats - 1 do
-      memfree(pointer(flats[LIndex]), SizeOf(flat_t));
-  memfree(pointer(flats), numflats * SizeOf(pointer));
+      TDelphiRoutines.memfree(pointer(flats[LIndex]), SizeOf(flat_t));
+  TDelphiRoutines.memfree(pointer(flats), numflats * SizeOf(pointer));
 
 // sprites
-  memfree(pointer(spritewidth), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spriteoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spritetopoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spritepresent), TRendererDefsState.numspritelumps * SizeOf(boolean));
+  TDelphiRoutines.memfree(pointer(spritewidth), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  TDelphiRoutines.memfree(pointer(spriteoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  TDelphiRoutines.memfree(pointer(spritetopoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  TDelphiRoutines.memfree(pointer(spritepresent), TRendererDefsState.numspritelumps * SizeOf(boolean));
 
 end;
 
@@ -1338,33 +1228,33 @@ begin
 // textures
   for LIndex := 0 to numtextures - 1 do
   begin
-    memfree(pointer(TRendererDefsState.texturecolumnlump[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnlump[0][0]));
-    memfree(pointer(TRendererDefsState.texturecolumnofs[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnofs[0][0]));
-    memfree(pointer(textures[LIndex]), SizeOf(texture_t) + SizeOf(texpatch_t) * (textures[LIndex].patchcount - 1));
+    TDelphiRoutines.memfree(pointer(TRendererDefsState.texturecolumnlump[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnlump[0][0]));
+    TDelphiRoutines.memfree(pointer(TRendererDefsState.texturecolumnofs[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnofs[0][0]));
+    TDelphiRoutines.memfree(pointer(textures[LIndex]), SizeOf(texture_t) + SizeOf(texpatch_t) * (textures[LIndex].patchcount - 1));
   end;
 
-  memfree(pointer(textures), numtextures * SizeOf(Ptexture_t));
-  memfree(pointer(TRendererDefsState.texturecolumnlump), numtextures * SizeOf(PSmallIntArray));
-  memfree(pointer(TRendererDefsState.texturecolumnofs), numtextures * SizeOf(PIntegerArray));
-  memfree(pointer(TRendererDefsState.texturecomposite), numtextures * SizeOf(PByteArray));
-  memfree(pointer(texturecompositesize), numtextures * SizeOf(integer));
-  memfree(pointer(TRendererDefsState.texturewidth), numtextures * SizeOf(integer));
-  memfree(pointer(textureheight), numtextures * SizeOf(fixed_t));
+  TDelphiRoutines.memfree(pointer(textures), numtextures * SizeOf(Ptexture_t));
+  TDelphiRoutines.memfree(pointer(TRendererDefsState.texturecolumnlump), numtextures * SizeOf(PSmallIntArray));
+  TDelphiRoutines.memfree(pointer(TRendererDefsState.texturecolumnofs), numtextures * SizeOf(PIntegerArray));
+  TDelphiRoutines.memfree(pointer(TRendererDefsState.texturecomposite), numtextures * SizeOf(PByteArray));
+  TDelphiRoutines.memfree(pointer(texturecompositesize), numtextures * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(TRendererDefsState.texturewidth), numtextures * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(textureheight), numtextures * SizeOf(fixed_t));
 // JVAL: 20200112 - For tall textures
-  memfree(pointer(texturecolumnheight), numtextures * SizeOf(integer));
-  memfree(pointer(texturecolumnheightfrac), numtextures * SizeOf(integer));
-  memfree(pointer(texturetranslation), (numtextures + 1) * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(texturecolumnheight), numtextures * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(texturecolumnheightfrac), numtextures * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(texturetranslation), (numtextures + 1) * SizeOf(integer));
 
 // flats
   for LIndex := 0 to numflats - 1 do
-    memfree(pointer(flats[LIndex]), SizeOf(flat_t));
-  memfree(pointer(flats), numflats * SizeOf(pointer));
+    TDelphiRoutines.memfree(pointer(flats[LIndex]), SizeOf(flat_t));
+  TDelphiRoutines.memfree(pointer(flats), numflats * SizeOf(pointer));
 
 // sprites
-  memfree(pointer(spritewidth), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spriteoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spritetopoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spritepresent), TRendererDefsState.numspritelumps * SizeOf(boolean));
+  TDelphiRoutines.memfree(pointer(spritewidth), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  TDelphiRoutines.memfree(pointer(spriteoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  TDelphiRoutines.memfree(pointer(spritetopoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  TDelphiRoutines.memfree(pointer(spritepresent), TRendererDefsState.numspritelumps * SizeOf(boolean));
 
   TSpriteTextureRoutines.W_ShutDownSprites; // JVAL: Images as sprites
 end;
@@ -1408,14 +1298,14 @@ begin
   // where the colormap is 0 the color is the nearest to black
   LColormapbytes := colormap_preparer.ReplaceZeros(LColormapbytes, aprox_black);
   LRules.StoreBaseColormaps(@LColormapbytes[0], LLength);
-  colormaps32 := Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
+  colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
   LRules.BuildInverseColormap(colormap_preparer, LColormapbytes, LColors);
 
   // JVAL: Mars fog sectors
   LLump := LRules.FindFogMapLump;
   LLength := TWadRoutines.W_LumpLength(LLump);
-  fog_colormaps := Z_Malloc(LLength, PU_STATIC, nil);
-  fog_colormaps32 := Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
+  fog_colormaps := TZoneRoutines.Z_Malloc(LLength, PU_STATIC, nil);
+  fog_colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
   SetLength(LFogbytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LFogbytes[0]);
   LFogdata := colormap_preparer.PrepareFog(LFogbytes, LColormapbytes, aprox_black, LColors);
@@ -1488,10 +1378,10 @@ end;
 class function TRendererData.R_AppendFlat(const ALump: integer): integer;
 begin
   result := numflats;
-  realloc(pointer(flats), numflats * SizeOf(pointer), (numflats + 1) * SizeOf(pointer));
+  TDelphiRoutines.realloc(pointer(flats), numflats * SizeOf(pointer), (numflats + 1) * SizeOf(pointer));
   inc(numflats);
 
-  flats[result] := malloc(SizeOf(flat_t));
+  flats[result] := TDelphiRoutines.malloc(SizeOf(flat_t));
   TRendererFlatRecord.Clear(flats[result], SizeOf(flat_t));
   flats[result].name := TWadRoutines.W_GetNameForNum(ALump);
   flats[result].translation := result;
@@ -1511,7 +1401,7 @@ class function TRendererData.R_FindOrAppendFlat(const AName: string; const ALump
 var
   LText: string;
 begin
-  LText := strupper(AName);
+  LText := TDelphiRoutines.strupper(AName);
   result := TRendererFlatNameSearch.Find(LText, ALump, PRendererFlatList(flats), numflats,
     NativeInt(@Pflat_t(nil)^.lump), R_NameHash);
   if result < 0 then
@@ -1800,7 +1690,7 @@ begin
 {$ELSE}
       LFlat := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
       TRendererCacheFlats.R_ReadDS32Cache(LIndex);
-      Z_ChangeTag(LFlat, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(LFlat, PU_CACHE);
 {$ENDIF}
       LFlatmemory := LFlatmemory + TWadRoutines.W_LumpLength(LLump);
     end;

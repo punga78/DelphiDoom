@@ -41,7 +41,7 @@ uses
 procedure TEngineConsoleBrowser.OpenWebPage(const AAddress: string);
 begin
   if soft_fullscreen = FULLSCREEN_EXCLUSIVE then
-    I_ChangeFullScreen(FULLSCREEN_SHARED);
+    TVideoOutputRoutines.I_ChangeFullScreen(FULLSCREEN_SHARED);
   TSystemRoutines.I_GoToWebPage(AAddress);
 end;
 

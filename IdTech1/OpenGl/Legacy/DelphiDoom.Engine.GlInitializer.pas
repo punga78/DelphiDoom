@@ -263,7 +263,7 @@ begin
 
 // Texture format
   gl_tex_format := DEF_TEX_FORMAT;
-  gl_tex_format_string := strupper(gl_tex_format_string);
+  gl_tex_format_string := TDelphiRoutines.strupper(gl_tex_format_string);
   tf_id := -1;
   for i := 0 to NUM_GL_TEX_FORMATS - 1 do
     if gl_tex_format_string = gl_tex_formats[i].desc then

@@ -705,7 +705,7 @@ begin
 
     80: // ACS_Execute
       begin
-        result := P_StartACS(args[0], args[1], @args[2], mo, line, side);
+        result := TAcsScriptRoutines.P_StartACS(args[0], args[1], @args[2], mo, line, side);
       end;
 
     81: // ACS_Suspend
@@ -761,7 +761,7 @@ begin
     109: // Force Lightning
       begin
         result := true;
-        P_ForceLightning;
+        THexenAnimationRoutines.P_ForceLightning;
       end;
 
     110: // Light Raise by Value
@@ -811,42 +811,42 @@ begin
 
     130: // Thing_Activate
       begin
-        result := EVH_ThingActivate(args[0]);
+        result := THexenThingRoutines.EVH_ThingActivate(args[0]);
       end;
 
     131: // Thing_Deactivate
       begin
-        result := EVH_ThingDeactivate(args[0]);
+        result := THexenThingRoutines.EVH_ThingDeactivate(args[0]);
       end;
 
     132: // Thing_Remove
       begin
-        result := EVH_ThingRemove(args[0]);
+        result := THexenThingRoutines.EVH_ThingRemove(args[0]);
       end;
 
     133: // Thing_Destroy
       begin
-        result := EVH_ThingDestroy(args[0]);
+        result := THexenThingRoutines.EVH_ThingDestroy(args[0]);
       end;
 
     134: // Thing_Projectile
       begin
-        result := EVH_ThingProjectile(args, false);
+        result := THexenThingRoutines.EVH_ThingProjectile(args, false);
       end;
 
     135: // Thing_Spawn
       begin
-        result := EVH_ThingSpawn(args, true);
+        result := THexenThingRoutines.EVH_ThingSpawn(args, true);
       end;
 
     136: // Thing_ProjectileGravity
       begin
-        result := EVH_ThingProjectile(args, true);
+        result := THexenThingRoutines.EVH_ThingProjectile(args, true);
       end;
 
     137: // Thing_SpawnNoFog
       begin
-        result := EVH_ThingSpawn(args, false);
+        result := THexenThingRoutines.EVH_ThingSpawn(args, false);
       end;
 
     138: // Floor_Waggle
@@ -1157,7 +1157,7 @@ begin
     TDelphiRoutines.memset(@TButtonRoutines.buttonlist[i], 0, SizeOf(button_t));
 
   // Initialize flat and texture animations
-  P_InitFTAnims;
+  THexenAnimationRoutines.P_InitFTAnims;
 
   for i := 0 to TSetupBaseRoutines.numlines - 1 do
     case TSetupBaseRoutines.lines[i].special of
@@ -1239,7 +1239,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.HighestFloorStart: fixed_t;
 begin
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
     result := -32000 * FRACUNIT
   else
     result := -500 * FRACUNIT;
@@ -1262,7 +1262,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.HighestCeilingStart: fixed_t;
 begin
-  if G_PlayingEngineVersion > VERSION141 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION141 then
     result := -32000 * FRACUNIT
   else
     result := 0;
@@ -1275,7 +1275,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.AdjoiningSectorsLimit: integer;
 begin
-  if G_NeedsCompatibilityMode then
+  if TGameRoutines.G_NeedsCompatibilityMode then
     result := 20
   else
     result := MAX_ADJOINING_SECTORS;

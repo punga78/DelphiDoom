@@ -219,7 +219,7 @@ begin
     // and caused line-of-sight miscalculations. Turns out the
     // P_CrossSubsector optimization demo sync problem was caused by
     // masking this bug.
-    if decide(G_PlayingEngineVersion < VERSION207, x, y) = node.y then
+    if TDelphiRoutines.decide(TGameRoutines.G_PlayingEngineVersion < VERSION207, x, y) = node.y then
     begin
       result := 2;
       exit;
@@ -599,7 +599,7 @@ begin
     line.validcount := validcount;
 
     // JVAL: 3d Floors
-    if G_PlayingEngineVersion >= VERSION115 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION115 then
       if (line.bbox[BOX_LEFT] > los.bbox[BOX_RIGHT]) or
          (line.bbox[BOX_RIGHT] < los.bbox[BOX_LEFT]) or
          (line.bbox[BOX_BOTTOM] > los.bbox[BOX_TOP]) or
@@ -640,7 +640,7 @@ begin
     line.validcount := validcount;
 
     // JVAL: 3d Floors
-    if G_PlayingEngineVersion >= VERSION122 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION122 then
       if (line.bbox[BOX_LEFT] > los.bbox[BOX_RIGHT]) or
          (line.bbox[BOX_RIGHT] < los.bbox[BOX_LEFT]) or
          (line.bbox[BOX_BOTTOM] > los.bbox[BOX_TOP]) or
@@ -703,7 +703,7 @@ begin
 
     front := seg.frontsector;
 
-    if G_PlayingEngineVersion >= VERSION115 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION115 then
     begin
       vmidx := (v1.x + v2.x) div 2;
       vmidy := (v1.y + v2.y) div 2;
@@ -795,7 +795,7 @@ begin
 
     front := seg.frontsector;
 
-    if G_PlayingEngineVersion >= VERSION122 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION122 then
     begin
       vmidx := (v1.x + v2.x) div 2;
       vmidy := (v1.y + v2.y) div 2;
@@ -1545,14 +1545,14 @@ begin
 {$ENDIF}
   // JVAL: 3D floors
 {$IF DEFINED(HERETIC)}
-  if G_PlayingEngineVersion >= VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION115 then
 {$ELSEIF DEFINED(HEXEN)}
-  if G_PlayingEngineVersion >= VERSION142 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION142 then
 {$ELSE}
-  if G_PlayingEngineVersion >= VERSION122 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION122 then
 {$ENDIF}
   begin
-    if (G_PlayingEngineVersion < VERSION204) or ((G_PlayingEngineVersion = VERSION204) and (TGameSession.DemoPlayback or TGameSession.DemoRecording)) then
+    if (TGameRoutines.G_PlayingEngineVersion < VERSION204) or ((TGameRoutines.G_PlayingEngineVersion = VERSION204) and (TGameSession.DemoPlayback or TGameSession.DemoRecording)) then
     begin
       if Psubsector_t(t1.subsector).sector = Psubsector_t(t2.subsector).sector then
       begin

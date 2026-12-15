@@ -291,7 +291,7 @@ var
 begin
 {$IF DEFINED(HEXEN)}
   tinttable := TWadRoutines.W_CacheLumpName('TINTTAB', PU_STATIC);
-  translationtables := Z_Malloc(256 * 3 * (MAXPLAYERS - 1), PU_STATIC, nil);
+  translationtables := TZoneRoutines.Z_Malloc(256 * 3 * (MAXPLAYERS - 1), PU_STATIC, nil);
 
   trlmp := TWadRoutines.W_GetNumForName('TRANTBL0');
   idx := trlmp;
@@ -299,10 +299,10 @@ begin
   begin
     transLump := TWadRoutines.W_CacheLumpNum(idx, PU_STATIC);
     TDelphiRoutines.memcpy(@translationtables[i * 256], transLump, 256);
-    Z_Free(transLump);
+    TZoneRoutines.Z_Free(transLump);
     // JVAL: Circle thru translation tables
     inc(idx);
-    if Pos('TRANTBL', strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(idx)))) = 0 then
+    if Pos('TRANTBL', TDelphiRoutines.strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(idx)))) = 0 then
       idx := trlmp;
   end;
 {$ELSE}
@@ -310,9 +310,9 @@ begin
     I_Error('R_InitTranslationTables(): the player translations are not configured (ComposeEngine was not called)');
 {$IF DEFINED(STRIFE)}
   xlatab := TWadRoutines.W_CacheLumpName('XLATAB', PU_STATIC);
-  translationtables := Z_Malloc(256 * 8, PU_STATIC, nil);
+  translationtables := TZoneRoutines.Z_Malloc(256 * 8, PU_STATIC, nil);
 {$ELSE}
-  translationtables := Z_Malloc(256 * 3 + 255, PU_STATIC, nil);
+  translationtables := TZoneRoutines.Z_Malloc(256 * 3 + 255, PU_STATIC, nil);
   translationtables := PByteArray((NativeInt(translationtables) + 255 ) and not 255);
 {$ENDIF}
   // the color ramps of the players, mapped by Framework\Palette
@@ -322,7 +322,7 @@ begin
   // JVAL: Initialize ColorRegions
   lump := TWadRoutines.W_CheckNumForName('CR_START');
   for i := 0 to Ord(CR_LIMIT) - 1 do
-    colorregions[i] := Z_Malloc(256, PU_STATIC, nil);
+    colorregions[i] := TZoneRoutines.Z_Malloc(256, PU_STATIC, nil);
   if lump = -1 then
   begin
     printf(#13#10); // JVAL: keep stdout happy...
@@ -559,7 +559,7 @@ begin
   end;
 
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  Z_ChangeTag(src, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
 
 {$ENDIF}
   tviewwindowx := viewwindowx * 320 div SCREENWIDTH + 1;
@@ -583,7 +583,7 @@ begin
     x := x + 8;
 {$ENDIF}
   end;
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   patch := TWadRoutines.W_CacheLumpName('bordb', PU_STATIC);
@@ -600,7 +600,7 @@ begin
     x := x + 8;
 {$ENDIF}
   end;
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   patch := TWadRoutines.W_CacheLumpName('bordl', PU_STATIC);
@@ -618,7 +618,7 @@ begin
     y := y + 8;
 {$ENDIF}
   end;
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   patch := TWadRoutines.W_CacheLumpName('bordr', PU_STATIC);
@@ -635,7 +635,7 @@ begin
     y := y + 8;
 {$ENDIF}
   end;
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
   // Draw beveled edge.
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
@@ -740,7 +740,7 @@ begin
     end;
   end;
 
-  Z_ChangeTag(src, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
 
   if screenblocks = 10 then
   begin
@@ -751,7 +751,7 @@ begin
       TVideoRoutines.V_DrawPatch(x, patch.topoffset, SCN_ST2, patch, false);
       x := x + 8;
     end;
-    Z_ChangeTag(patch, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
   end;
 
   TVideoRoutines.V_RemoveTransparency(SCN_ST2, 0, -1);
@@ -874,7 +874,7 @@ begin
 {$IFDEF STRIFE}
     disklump := TWadRoutines.W_CheckNumForName('STDISK');
 {$ELSE}
-    if M_CheckParmCDROM then
+    if TArgvRoutines.M_CheckParmCDROM then
       disklump := TWadRoutines.W_CheckNumForName('STCDROM');
     if disklump < 0 then
       disklump := TWadRoutines.W_CheckNumForName('STDISK');

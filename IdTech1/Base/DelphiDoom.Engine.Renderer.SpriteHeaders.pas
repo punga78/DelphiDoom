@@ -43,7 +43,7 @@ begin
   AWidth := LPatch.width;
   ALeftOffset := LPatch.leftoffset;
   ATopOffset := LPatch.topoffset;
-  Z_ChangeTag(LPatch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 end;
 
 end.

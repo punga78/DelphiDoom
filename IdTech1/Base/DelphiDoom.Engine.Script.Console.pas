@@ -75,7 +75,7 @@ begin
     Exit('');
   case LItem.Kind of
     cikString: Result := LItem.ActualString;
-    cikInteger: Result := itoa(LItem.ActualInteger);
+    cikInteger: Result := TDelphiRoutines.itoa(LItem.ActualInteger);
   else
     if LItem.ActualBoolean then
       Result := 'true'
@@ -92,7 +92,7 @@ begin
   if not Assigned(LItem) then
     Exit(0);
   case LItem.Kind of
-    cikString: Result := atoi(LItem.ActualString, 0);
+    cikString: Result := TDelphiRoutines.atoi(LItem.ActualString, 0);
     cikInteger: Result := LItem.ActualInteger;
   else
     if LItem.ActualBoolean then

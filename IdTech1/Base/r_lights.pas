@@ -53,13 +53,6 @@ var
 
 //==============================================================================
 //
-// R_ShutDownLightBoost
-//
-//==============================================================================
-procedure R_ShutDownLightBoost;
-
-//==============================================================================
-//
 // R_CmdLightBoostFactor
 //
 //==============================================================================
@@ -96,11 +89,6 @@ uses
   gl_lights;
 {$ENDIF}
 
-procedure R_ShutDownLightBoost;
-begin
-  TRendererLights.R_ShutDownLightBoost;
-end;
-
 procedure R_CmdLightBoostFactor(const AParm1: string);
 begin
   TRendererLights.R_CmdLightBoostFactor(AParm1);
@@ -118,7 +106,7 @@ var
   LC: LongWord;
 begin
   if not Assigned(TRendererLightsState.lightboost) then
-    TRendererLightsState.lightboost := PLongWordArray(malloc(LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord)));
+    TRendererLightsState.lightboost := PLongWordArray(TDelphiRoutines.malloc(LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord)));
   for LI := 0 to LIGHTBOOSTSIZE - 1 do
   begin
     TRendererLightsState.lighboostlookup[LI].topdelta := MAXINT;
@@ -155,7 +143,7 @@ end;
 class procedure TRendererLights.R_ShutDownLightBoost;
 begin
   if Assigned(TRendererLightsState.lightboost) then
-    memfree(pointer(TRendererLightsState.lightboost), LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord));
+    TDelphiRoutines.memfree(pointer(TRendererLightsState.lightboost), LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord));
 end;
 
 //==============================================================================
@@ -173,7 +161,7 @@ begin
     exit;
   end;
 
-  LNewfactor := atoi(AParm1, lightboostfactor);
+  LNewfactor := TDelphiRoutines.atoi(AParm1, lightboostfactor);
   if LNewfactor <> lightboostfactor then
   begin
     if (LNewfactor >= LFACTORMIN) and (LNewfactor <= LFACTORMAX) then

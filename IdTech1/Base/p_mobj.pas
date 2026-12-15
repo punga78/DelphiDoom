@@ -208,7 +208,7 @@ begin
     exit;
   end;
 
-  LParm := strtrim(AParm1 + ' ' + AParm2);
+  LParm := TDelphiRoutines.strtrim(AParm1 + ' ' + AParm2);
   if LParm = '' then
   begin
     printf('Usage:'#13#10' spawnmobj [x y z angle doomednum/doomname]'#13#10);
@@ -221,7 +221,7 @@ begin
   LSc.MustGetInteger;
   LY := LSc.AsInteger * FRACUNIT;
   LSc.MustGetString;
-  LTmp := strupper(LSc.AsString);
+  LTmp := TDelphiRoutines.strupper(LSc.AsString);
   if (LTmp = 'ONFLOORZ') or (LTmp = 'FLOORZ') then
     LZ := ONFLOORZ
   else if TMobjGameRules.IsFloatHeightName(LTmp) then
@@ -229,7 +229,7 @@ begin
   else if (LTmp = 'ONCEILINGZ') or (LTmp = 'CEILINGZ') then
     LZ := ONCEILINGZ
   else
-    LZ := atoi(LTmp, ONFLOORZ) * FRACUNIT;
+    LZ := TDelphiRoutines.atoi(LTmp, ONFLOORZ) * FRACUNIT;
 
   LSc.MustGetInteger;
   LAngle := LSc.AsInteger * ANG1;
@@ -239,7 +239,7 @@ begin
     LTmp := LTmp + LSc.AsString + ' ';
   TDelphiRoutines.trimprocU(LTmp);
 
-  LDn := atoi(LTmp, 0);
+  LDn := TDelphiRoutines.atoi(LTmp, 0);
   if LDn >= 1 then
     LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else
@@ -280,14 +280,14 @@ begin
     exit;
   end;
 
-  LParm := strtrim(AParm1);
+  LParm := TDelphiRoutines.strtrim(AParm1);
   if LParm = '' then
   begin
     printf('Usage:'#13#10' summon doomednum/doomname'#13#10);
     exit;
   end;
 
-  LDn := atoi(LParm, 0);
+  LDn := TDelphiRoutines.atoi(LParm, 0);
   if LDn >= 1 then
     LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else
@@ -581,7 +581,7 @@ begin
     exit; // no friction for missiles ever
 
   if AMo.flags3_ex and MF3_EX_BOUNCE <> 0 then
-    if G_PlayingEngineVersion <= VERSION206 then
+    if TGameRoutines.G_PlayingEngineVersion <= VERSION206 then
       exit; // no friction for bouncing objects
 
   if TMobjGameRules.AirborneFriction(AMo, LPlayer, LWasonfloorz, LWasonslope, LOldsector) then
@@ -589,7 +589,7 @@ begin
 
   if TMobjGameRules.FallsFree(AMo, LPlayer) then
   begin
-    if G_PlayingEngineVersion <= VERSION203 then
+    if TGameRoutines.G_PlayingEngineVersion <= VERSION203 then
       exit; // no friction when airborne
     if LWasonfloorz and LWasonslope and (LOldsector = Psubsector_t(AMo.subsector).sector) then
     begin
@@ -773,7 +773,7 @@ var
   LOnmidfloor: Boolean;
   LSpawnfloorheight, LSpawnceilingheight: fixed_t;  // JVAL: Slopes
 begin
-  LMobj := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
+  LMobj := TZoneRoutines.Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
 
   TDelphiRoutines.ZeroMemory(LMobj, SizeOf(mobj_t));
 
@@ -813,7 +813,7 @@ begin
   LMobj.splash_group := LInfo.splash_group;
   LMobj.bloodcolor := LInfo.bloodcolor;
   LMobj.translationname := LInfo.translationname;
-  R_InitMobjTranslation(LMobj);
+  TRendererTranslations.R_InitMobjTranslation(LMobj);
 
   if TMobjGameRules.HasReactionTime then
     LMobj.reactiontime := LInfo.reactiontime;
@@ -1138,14 +1138,14 @@ begin
 
   if LFlags_ex and MF_EX_FLOORHUGGER <> 0 then
   begin
-    if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
+    if TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
       AZ := ASource.floorz
     else
       AZ := ONFLOORZ;
   end
   else if LFlags_ex and MF_EX_CEILINGHUGGER <> 0 then
   begin
-    if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
+    if TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
       AZ := ASource.ceilingz
     else
       AZ := ONCEILINGZ;

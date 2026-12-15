@@ -1458,17 +1458,56 @@ Le routine libere portate a classi dalle ondate 1-6 avevano lasciato il nome sto
 
 **Aggiornamento (#273, 2026-12-15)**: tolte altre **91** deleghe, con i chiamanti qualificati sulla classe (`Tools\Verifica\247\Togli-Deleghe.ps1 -MaxCallers 1000`, con `-Isolated` per le copie isolate); ne restano **462**. Tolte: 25 con piu' di 5 chiamanti; 50 "omonimo" il cui omonimo era in una copia che non vede la unit (vecchio codice nei test: `Tests.EngineSystem.Legacy`, `Threading.Legacy`, `Hud.Legacy`, `Audio.OldSoundTables`, `Serializer.SaveGameName`; `Launcher_utils`; banchi `Tools\Verifica\83`, `168`, `175-world`), nella copia di un altro gioco (le `G_*` delle demo: `g_game` di Doom, Heretic e Strife, `g_demo` di Hexen; `D_GetSavePath`) o in uno shim di `Tests\Shim\Rules` (che ora ha la classe: `C_ExecuteCmd`, `G_IsOldDemoPlaying`); le 16 citate da `Tools\` fuori da `d_delphi` (banchi con il vecchio nome dietro `{$IF NOT DECLARED}`: `HarnessGl`, `HarnessScriptHost`, `ScriptHostDump`, `HarnessCompat.inc`; `hook-gl.patch`, `opengl\Genera-Patch.ps1`, `scripthost\Genera-Patch.ps1` e `Dump-L1.ps1` accettano il nome qualificato; `Prova-PUser.ps1` non cambia (la stringa con `P_GetMapNoJump` e' il testo vecchio, letto dal commit c6c8903c); le patch `hook-save-*`/`hook-scripthost*` di `scripthost` non si applicavano gia' prima, vedi `PIANO_RESIDUO_A_CLASSI.md` par. 4.4). Un sito dimenticato non compila: nessuno dei nomi tolti e' dichiarato altrove in un file che vede la unit. Restano, oltre a indirizzo, callback e stringa (non toccati): `d_delphi` (39: 33 omonimi, 6 molti) e `p_saveg`/`sv_save` (6), in lavoro su altri rami della #273; **`G_InitNew`, `R_NameForSideTexture`, `R_InitMobjTranslation`, `S_StartSequence` e `Z_Malloc`**, che si potrebbero togliere ma li chiamano `p_saveg`/`sv_save` (da togliere dopo l'integrazione di quei rami); gli omonimi voluti, scelti dalla `uses` tra software e OpenGL o tra giochi (`DoomMain` di `i_main` e `gl_main`, `I_FinishUpdate`, `I_ReadScreen32`, `I_ShutDownGraphics` di `i_video` e `gl_main`, `P_AnimateSurfaces` di `p_animdefs` e `p_anim`, `P_InitLightning` di `udmf_spec` e `p_anim`, `EVH_Thing*` di `udmf_things` e `p_things`) e i serializzatori `SV_InitializeSerializers`/`SV_ShutDownSerializers` dei quattro `sv_<gioco>` (accanto ai salvataggi).
 
-| Motivo | Nomi (ondata 7) | Nomi (#273) |
-|---|---:|---:|
-| preso per indirizzo (tabelle di azioni, thinker, comandi, DeHackEd, script) | 200 | 200 |
-| passato come valore (callback) | 27 | 27 |
-| il nome compare da solo in una stringa (script, DeHackEd, comandi, registrazioni) | 155 | 155 |
-| omonimo dichiarato altrove (scelto dalla `uses`, o copie nei test e nei programmi) | 115 | 65 |
-| citato da patch, script o harness di `Tools\` (anche con `{$IF DECLARED}`) | 21 | 5 |
-| piu' di 5 file chiamanti | 35 | 10 |
-| **totale** | **553** | **462** |
+**Aggiornamento (#273, parte 2, 2026-12-15)**: i motivi "stringa", "callback", "omonimo", "`Tools\`" e "molti" delle colonne qui sotto contavano il nome nel testo, senza distinguere i campi, le variabili e i metodi omonimi; il censimento e' stato rifatto con il compilatore (metodo della sezione "Residuo #273" in fondo: tutte le deleghe marcate `deprecated`, modifica non committata, build Win32 di 42 progetti, ogni `W1000` un sito; per ogni sito la riga dice se e' una chiamata, un `@Nome` o un valore procedurale). Le deleghe trovate erano **457** per unit (397 nomi; 36 in `d_delphi`), piu' 11 con la firma su piu' di due righe che il censimento non vedeva (`MT_Execute`, `MT_Execute4`, `MT_Execute6`, `MT_Execute8`, `MT_Execute12`, `MT_Execute16`, `DEH_ConfigureExport`, `PS_ConfigureWorldFunctions`, e tre di `psi_map` prese per indirizzo): 468 in tutto (408 nomi). Tolte: **229** per unit (194 nomi), tutte quelle i cui siti sono solo chiamate, con i chiamanti qualificati sul posto (nessun sito senza qualifica): i cinque nomi rimasti per i salvataggi (`G_InitNew`, `R_NameForSideTexture`, `R_InitMobjTranslation`, `S_StartSequence`, `Z_Malloc`), 158 nomi di `IdTech1` (tutti gli ex "stringa", "molti", "`Tools\`", gli omonimi in copie dei test, i gemelli di `gl_main` che ormai sono solo metodi, `EVH_Thing*`, `P_InitLightning`, `P_ForceLightning`), 23 di `d_delphi` e le 8 a firma lunga non prese per indirizzo. Restano **239** per unit (214 nomi), ognuna con un vincolo vero: tabella qui sotto, che sostituisce quella dell'ondata 7.
 
-I totali qui sopra sono di prima della #273: per `d_delphi` valgono la riga della tabella sotto e la sezione "Residuo #273" in fondo (34 deleghe tolte, 36 rimaste con il motivo rifatto).
+| Motivo | Nomi (ondata 7) | Nomi (#273) | Per unit (#273, parte 2) |
+|---|---:|---:|---:|
+| preso per indirizzo (`@Nome`: tabelle di azioni, comandi, DeHackEd, script, interprete) | 200 | 200 | 196 |
+| passato come valore procedurale (callback del composition root di Radix e Speed, `OnExportCheck`) | 27 | 27 | 15 |
+| array aperto (`I_Error`, `I_Warning`, `I_DevError`, `I_DevWarning`, `DEH_AddAction`) | - | - | 5 |
+| il nome compare da solo in una stringa | 155 | 155 | 0 |
+| omonimo voluto, scelto dalla `uses` per gioco da un chiamante comune (`G_CheckDemoStatus` e `G_ConfigureFiles` di `g_game` e `g_demo`, `P_AnimateSurfaces` di `p_animdefs` e `p_anim`) | 115 | 65 | 10 |
+| citato da patch, script o harness di `Tools\` | 21 | 5 | 0 |
+| piu' di 5 file chiamanti | 35 | 10 | 0 |
+| **totale `IdTech1` fuori da `d_delphi`** | **553** | **462** | **226** |
+| `d_delphi` (sezione "Residuo #273" in fondo) | | 36 | 13 |
+
+Note del censimento: dcc scrive il percorso troncato per i nomi di file lunghi (`...GlLightmap.Calculator.p`, senza riga) e per i sorgenti trovati nel percorso di ricerca solo il nome del file (`d_main.pas(2015)`, da risolvere con la cartella del progetto); per le chiamate con un array aperto su piu' righe la riga del `W1000` e' quella della chiusura. Le copie del vecchio codice nei test (`Tests.*.Old*`, `*.Legacy`) dichiarano i nomi per conto loro e non si toccano; gli shim (`Tests\Shim\Rules\z_zone`, `g_game`; `Tests\Shim\OpenGlGame\d_delphi`) hanno i metodi delle classi; `HarnessScriptHost` tiene `R_NameForSideTexture` e `PS_AddSourceScript` dietro `{$IF NOT DECLARED}`. Gli omonimi voluti si potrebbero qualificare con `{$IFDEF HEXEN}` sul posto (come `P_ForceLightning` in `DelphiDoom.Engine.Script.SectorSpecials`), ma i siti stanno in unit comuni (`DelphiDoom.Engine.Net.Services`, `Parity.Adapter`, `System.FatalErrorSteps`, `Composition`, `p_tick`): restano.
+
+| Unit (classe) | Motivo (#273, parte 2) | Nomi |
+|---|---|---|
+| `d_delphi` (`TDelphiRoutines`) | array aperto | `fprintf`, `printf`, `sprintf` |
+| `d_delphi` (`TDelphiRoutines`) | indirizzo | `IsDoubleInRange`, `IsExtendedInRange`, `IsFloatInRange`, `IsLongWordInRange` |
+| `d_delphi` (`TDelphiRoutines`) | omonimo della RTL o di Windows | `CopyFile`, `FreeAndNil`, `MkDir`, `StrLCopy`, `ZeroMemory`, `tan` |
+| `deh_base` (`TDehBaseRoutines`) | array aperto | `DEH_AddAction` |
+| `deh_base` (`TDehBaseRoutines`) | indirizzo | `DEH_ParseFile`, `DEH_ParseLumpName`, `DEH_PrintActions`, `DEH_PrintCurrentSettings`, `DEH_SaveCurrentSettings`, `DEH_SaveMobjInfoCSV`, `DEH_SaveSpritesCSV`, `DEH_SaveStatesCSV` |
+| `g_demo` (`TGameDemoRoutines`) | indirizzo | `G_CmdPlayDemo` |
+| `g_demo` (`TGameDemoRoutines`) | omonimo voluto | `G_CheckDemoStatus`, `G_ConfigureFiles` |
+| `g_game` (`TGameRoutines`) | indirizzo | `G_CmdNewGame`, `G_CmdPlayDemo`, `G_CmdSaveGame`, `G_CmdTestMap`, `G_Completed` (Hexen), `G_ExitLevel`, `G_LoadGame`, `G_ScreenShot`, `G_SecretExitLevel` |
+| `g_game` (`TGameRoutines`) | omonimo voluto | `G_CheckDemoStatus`, `G_ConfigureFiles` (Doom, Heretic, Strife) |
+| `i_io` (`TIoRoutines`) | indirizzo | `I_IOMessageBox` |
+| `i_startup` (`TStartupConsoleRoutines`) | indirizzo | `SUC_Outproc` |
+| `i_system` (`TSystemRoutines`) | array aperto | `I_DevError`, `I_DevWarning`, `I_Error`, `I_Warning` |
+| `i_system` (`TSystemRoutines`) | indirizzo | `I_Quit` |
+| `p_acs` (`TAcsScriptRoutines`) | indirizzo | `TH_InterpretACS` |
+| `p_anim` (`THexenAnimationRoutines`) | omonimo voluto | `P_AnimateSurfaces` |
+| `p_animdefs` (`TAnimDefsRoutines`) | omonimo voluto | `P_AnimateSurfaces` |
+| `p_mapinfo` (`TMapInfoRoutines`) | indirizzo | `P_GetMapNextMap`, `P_TranslateMap` |
+| `p_simpledialog` (`TSimpleDialogRoutines`) | indirizzo | `A_SimpleDialog` |
+| `ps_main` (`TScriptMainRoutines`) | callback | `ScriptOnExportCheck` |
+| `ps_main` (`TScriptMainRoutines`) | indirizzo | `A_RunScript` |
+| `psi_game` (`TScriptGameImports`) | indirizzo | `PS_P_PointOnLineSide`, `PS_R_PointInSector`, `PS_R_PointInSubSector` |
+| `psi_globals` (`TScriptGlobalImports`) | indirizzo | i 12 `PS_Get*`/`PS_Set*` di `Map` e `World` |
+| `psi_map` (`TScriptMapImports`) | indirizzo | i 77 `PS_*` delle funzioni di mappa (soffitti, pavimenti, porte, luci, piattaforme, pilastri, polyobj; con `PS_Floor_Waggle`, `PS_Light_Strobe`, `PS_Polyobj_DoorSlide`) |
+| `psi_overlay` (`TScriptOverlayImports`) | indirizzo | i 10 `A_Overlay*` |
+| `psi_system` (`TScriptSystemImports`) | indirizzo | i 36 `PS_*` di sistema (console, matematica, `PS_Merge*Arrays`, `PS_Write*`, `PS_Format`) |
+| `r_lights` (`TRendererLights`) | indirizzo | `R_CmdLightBoostFactor` |
+| `radix_controls`, `radix_intermission`, `radix_saveg`, `radix_wipe` | callback | `RX_TiccmdKeys`, `RX_Intermission_Start`, `RX_LoadGame`, `RX_SaveGame`, `RX_ScriptLoadGame`, `RX_ScriptSaveGame`, `RX_WipeFade` |
+| `radix_weapons` (`TRadixWeaponsRoutines`) | indirizzo | i 13 `A_*` delle armi |
+| `speed_controls`, `speed_intermission`, `speed_race`, `speed_saveg` | callback | `SH_TiccmdKeys`, `SH_Intermission_Start`, `SH_StartLevel`, `SH_LoadGame`, `SH_SaveGame`, `SH_ScriptLoadGame`, `SH_ScriptSaveGame` |
+| `speed_race` (`TSpeedRaceRoutines`) | indirizzo | `SH_ScoreTable` |
+
+La tabella dell'ondata 7 (prima della parte 2), con i motivi contati sul testo:
 
 | Unit (classe) | Motivo | Nomi (per i molti chiamanti: numero di file) |
 |---|---|---|
@@ -1592,3 +1631,7 @@ I totali qui sopra sono di prima della #273: per `d_delphi` valgono la riga dell
 | piu' di 5 file chiamanti | `splitstring` (6), `StrIsInteger` (6), `Pos1` (7), `fopen` (7), `findfiles` (7), `decide` (9), `atof` (9), `splitstring_ch` (10), `strtrim` (10), `fname` (10), `fext` (11), `CharPos` (13), `fexists` (25, anche nei salvataggi), `mallocz` (25), `IntToStrZfill` (28), `toupper` (28), `malloc` (29), `realloc` (29), `atoi` (38), `itoa` (50), `memfree` (51), `strupper` (62) |
 
 **Equivalenti della RTL**: `fexists`, `fext`, `fname` e `fpath` hanno il corpo uguale a `FileExists`, `ExtractFileExt`, `ExtractFileName`, `ExtractFilePath` (stessi risultati su 14 percorsi, programma di prova fuori dal repository); `memcpy`/`memmove` sono `Move` (calde: non si sostituiscono). Solo `fpath` e' stata sostituita: per `fext` e `fname` 11 dei chiamanti non hanno `SysUtils` nella `uses` e aggiungerla cambierebbe a quale unit si legano `FreeAndNil` e `StrLCopy`; `fexists` ha chiamanti nei salvataggi e due classi con un metodo `FileExists` (`TEngineProgramEnvironment`, `TEngineConsoleFileSystem`: dentro, il nome semplice chiamerebbe il metodo).
+
+**Parte 2 (#273, 2026-12-15)**: tolte altre **23** deleghe, chiamanti qualificati `TDelphiRoutines.X` solo nei siti dati dal compilatore (circa 1290 chiamate in 200 file), mai sul testo: `fname`, `fsize`, `fext` sono anche campi e variabili (`FSize` di `TDMemoryStream`, il parametro `fname` di molte routine), e una sostituzione testuale li avrebbe toccati. Tolte: `fsize` e `fexists` (con i salvataggi), poi `CharPos`, `IntToStrZfill`, `Pos1`, `StrIsInteger`, `atof`, `atoi`, `decide`, `fext`, `findfiles`, `fname`, `fopen`, `itoa`, `malloc`, `mallocz`, `memfree`, `realloc`, `splitstring`, `splitstring_ch`, `strtrim`, `strupper`, `toupper`. Le copie del vecchio codice nei test (`OldSoundTables`, `MapInfo.MapName`, `Configuration.Legacy`, `Voxel.OldMeshOptimizer`...) hanno le loro routine e non cambiano; `Tests\Shim\OpenGlGame\d_delphi` ha `TDelphiRoutines.realloc` e `strupper` per `GlInitializer` e `GlScene.LightMarker`. **Restano 13**: indirizzo 4 (`IsDoubleInRange`, `IsExtendedInRange`, `IsFloatInRange`, `IsLongWordInRange`), array aperto 3 (`sprintf`, `printf`, `fprintf`), omonime della RTL o di Windows 6 (`FreeAndNil`, `StrLCopy`, `ZeroMemory`, `MkDir`, `tan`, `CopyFile`: un sito dimenticato in una configurazione non compilata si legherebbe a quella senza errore).
+
+**Equivalenti della RTL, valutazione della parte 2**: `fexists`, `fext` e `fname` restano `TDelphiRoutines.X` e non diventano `FileExists`, `ExtractFileExt`, `ExtractFileName`. Su 25, 11 e 10 file chiamanti, 17, 9 e 6 non hanno `SysUtils` nella `uses`. Controllato solo questo: tra quei file, chiamate nude di `FreeAndNil` o `StrLCopy` (le routine che `d_delphi` ha in comune con `SysUtils`) ci sono solo in `ps_main`; non sono stati controllati i tipi e le costanti in comune ne' la posizione di `SysUtils` nella `uses`. La qualifica sulla classe non cambia nessun legame e nessun byte chiamato; la sostituzione con la RTL, se si vuole, va fatta file per file con `Controlla-Rebinding` (qui non e' stata fatta, quindi `Controlla-Rebinding` non e' stato eseguito per lei).

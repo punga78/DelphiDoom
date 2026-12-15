@@ -369,7 +369,7 @@ class function TWadCheckRoutines.D_FileCRC32(const AFileName: string): string;
 var
   LStream: TFileStream;
 begin
-  if not fexists(AFileName) then
+  if not TDelphiRoutines.fexists(AFileName) then
   begin
     Result := 'DEADDEAD';
     Exit;
@@ -397,7 +397,7 @@ var
   LSize: integer;
   LIndex: integer;
 begin
-  if not fexists(AFileName) then
+  if not TDelphiRoutines.fexists(AFileName) then
   begin
     Result := false;
     Exit;
@@ -426,7 +426,7 @@ begin
       end;
     end;
 
-  LName := strupper(fname(AFileName));
+  LName := TDelphiRoutines.strupper(TDelphiRoutines.fname(AFileName));
   // JVAL: Chex Support
   if LName = 'CHEX.WAD' then
     if TGameStatState.customgame <> cg_chex2 then
@@ -541,7 +541,7 @@ var
   LSize: integer;
   LIndex: integer;
 begin
-  if not fexists(AFileName) then
+  if not TDelphiRoutines.fexists(AFileName) then
   begin
     Result := false;
     Exit;
@@ -592,19 +592,19 @@ begin
   LWad.OpenWadFile(AFileName);
   LNumLumps := LWad.NumEntries;
 
-  splitstring_ch(fname(AFileName), LName, LEntry, '.');
+  TDelphiRoutines.splitstring_ch(TDelphiRoutines.fname(AFileName), LName, LEntry, '.');
   LNumMaps1 := 0;
   LNumMaps2 := 0;
 
   for LIndex := 0 to LNumLumps - 1 do
   begin
-    LEntry := strupper(LWad.EntryName(LIndex));
+    LEntry := TDelphiRoutines.strupper(LWad.EntryName(LIndex));
     if Length(LEntry) = 4 then
     begin
       if LEntry[1] = 'E' then
         if LEntry[3] = 'M' then
-          if CharPos(LEntry[2], sNUMS) > 0 then
-            if CharPos(LEntry[4], sNUMS) > 0 then
+          if TDelphiRoutines.CharPos(LEntry[2], sNUMS) > 0 then
+            if TDelphiRoutines.CharPos(LEntry[4], sNUMS) > 0 then
               inc(LNumMaps1);
     end
     else if Length(LEntry) = 5 then
@@ -612,8 +612,8 @@ begin
       if LEntry[1] = 'M' then
         if LEntry[2] = 'A' then
           if LEntry[3] = 'P' then
-            if CharPos(LEntry[4], sNUMS) > 0 then
-              if CharPos(LEntry[5], sNUMS) > 0 then
+            if TDelphiRoutines.CharPos(LEntry[4], sNUMS) > 0 then
+              if TDelphiRoutines.CharPos(LEntry[5], sNUMS) > 0 then
                 inc(LNumMaps2);
     end;
   end;
@@ -646,11 +646,11 @@ var
   LPath: string;
 begin
   LPath := 'DATA';
-  MkDir(M_SaveFileName(LPath));
+  MkDir(TArgvRoutines.M_SaveFileName(LPath));
   LPath := LPath + '\SAVES';
-  MkDir(M_SaveFileName(LPath));
+  MkDir(TArgvRoutines.M_SaveFileName(LPath));
   LPath := LPath + '\' + savepath;
-  MkDir(M_SaveFileName(LPath));
+  MkDir(TArgvRoutines.M_SaveFileName(LPath));
   Result := 'DATA\SAVES\' + savepath + '\';
 end;
 

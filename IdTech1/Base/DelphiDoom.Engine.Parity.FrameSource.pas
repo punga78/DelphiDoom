@@ -98,7 +98,7 @@ begin
   AWidth := SCREENWIDTH;
   AHeight := SCREENHEIGHT;
   SetLength(FRgb, AWidth * AHeight);
-  I_ReadScreen32(@FRgb[0]);
+  TVideoOutputRoutines.I_ReadScreen32(@FRgb[0]);
   Result := @FRgb[0];
 end;
 

@@ -58,40 +58,40 @@ uses
 
 procedure TTestCommonPos1.TestEqualStringsAreAPrefixOfEachOther;
 begin
-  Assert.IsTrue(Pos1('doomdef', 'doomdef'));
+  Assert.IsTrue(TDelphiRoutines.Pos1('doomdef', 'doomdef'));
 end;
 
 procedure TTestCommonPos1.TestRealPrefix;
 begin
-  Assert.IsTrue(Pos1('soft_', 'soft_windowxpos=100'));
-  Assert.IsFalse(Pos1('hard_', 'soft_windowxpos=100'));
+  Assert.IsTrue(TDelphiRoutines.Pos1('soft_', 'soft_windowxpos=100'));
+  Assert.IsFalse(TDelphiRoutines.Pos1('hard_', 'soft_windowxpos=100'));
 end;
 
 procedure TTestCommonPos1.TestEmptyPrefixIsAlwaysTrue;
 begin
-  Assert.IsTrue(Pos1('', 'anything'));
-  Assert.IsTrue(Pos1('', ''));
+  Assert.IsTrue(TDelphiRoutines.Pos1('', 'anything'));
+  Assert.IsTrue(TDelphiRoutines.Pos1('', ''));
 end;
 
 procedure TTestCommonPos1.TestPrefixLongerThanTheStringIsFalse;
 begin
-  Assert.IsFalse(Pos1('abcdef', 'abc'));
+  Assert.IsFalse(TDelphiRoutines.Pos1('abcdef', 'abc'));
 end;
 
 procedure TTestCommonPos1.TestRegressionSoftWindowYposIsNotSoftWindowXpos;
 begin
-  Assert.IsFalse(Pos1('soft_windowypos=', 'soft_windowxpos=100'));
-  Assert.IsTrue(Pos1('soft_windowxpos=', 'soft_windowxpos=100'));
+  Assert.IsFalse(TDelphiRoutines.Pos1('soft_windowypos=', 'soft_windowxpos=100'));
+  Assert.IsTrue(TDelphiRoutines.Pos1('soft_windowxpos=', 'soft_windowxpos=100'));
 end;
 
 procedure TTestCommonPos1.TestADifferenceInAnyCharacterIsSeen(const ASubs, AText: string);
 begin
-  Assert.IsFalse(Pos1(ASubs, AText));
+  Assert.IsFalse(TDelphiRoutines.Pos1(ASubs, AText));
 end;
 
 procedure TTestCommonPos1.TestEveryLengthOfPrefixMatches(const ASubs: string);
 begin
-  Assert.IsTrue(Pos1(ASubs, 'abcdefghij'));
+  Assert.IsTrue(TDelphiRoutines.Pos1(ASubs, 'abcdefghij'));
 end;
 
 end.

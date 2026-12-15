@@ -30,7 +30,7 @@ uses
 
 class function TStartupDemoFileName.FromArgument(const AArgument: string): string;
 begin
-  if CharPos('.', AArgument) > 0 then
+  if TDelphiRoutines.CharPos('.', AArgument) > 0 then
     Result := AArgument
   else
     Result := AArgument + DefaultExtension;

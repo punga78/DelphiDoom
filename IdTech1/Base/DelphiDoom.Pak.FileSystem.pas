@@ -153,7 +153,7 @@ procedure TPakFileSystem.AddDirectory(const APath: string);
     LMask := AMask;
     if APath <> '' then
       LMask := APath + '\' + LMask;
-    LFiles := findfiles(LMask);
+    LFiles := TDelphiRoutines.findfiles(LMask);
     try
       // findfiles gives the names without the path: a folder other than the current one
       // added nothing, because the files could not be opened
@@ -216,14 +216,14 @@ var
   LExtension: string;
 begin
   Result := False;
-  LName := d_delphi.strupper(AFileName);
+  LName := TDelphiRoutines.strupper(AFileName);
   if FContainers.IndexOf(LName) > -1 then
   begin
     I_Warning('TPakManager.PAddFile(): Trying to add twice file "%s"'#13#10, [AFileName]);
     Exit;
   end;
 
-  if not fopen(LFile, LName, fOpenReadOnly) then
+  if not TDelphiRoutines.fopen(LFile, LName, fOpenReadOnly) then
   begin
     I_Warning('TPakManager.PAddFile(): Can not open file "%s"'#13#10, [AFileName]);
     Exit;
@@ -274,7 +274,7 @@ begin
       begin
         LEntry := LSource.Entries[LIndex];
         FIndex.Add(LEntry.Name, LName, LNumber, LIndex, LEntry.Size);
-        LExtension := d_delphi.strupper(fext(LEntry.Name));
+        LExtension := TDelphiRoutines.strupper(TDelphiRoutines.fext(LEntry.Name));
         if (LExtension = '.WAD') or (LExtension = '.IWAD') then
         begin
           if LWads = nil then

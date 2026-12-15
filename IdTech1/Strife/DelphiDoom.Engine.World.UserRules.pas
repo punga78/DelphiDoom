@@ -697,7 +697,7 @@ end;
 //==============================================================================
 class procedure TUserGameRules.AfterSector(const player: Pplayer_t; const cmd: Pticcmd_t);
 begin
-  if not G_NeedsCompatibilityMode then
+  if not TGameRoutines.G_NeedsCompatibilityMode then
     TPlayerExtrasRoutines.A_PlayerBreath(player);
 
   // villsa [STRIFE] handle inventory input

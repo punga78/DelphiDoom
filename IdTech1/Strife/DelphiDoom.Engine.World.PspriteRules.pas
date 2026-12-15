@@ -819,7 +819,7 @@ begin
   // BUG: setting inflictor causes firing the Sigil to always push the player
   // toward the east, no matter what direction he is facing.
   damage := 4 * (player.sigiltype + 1);
-  if G_NeedsCompatibilityMode then
+  if TGameRoutines.G_NeedsCompatibilityMode then
     TInteractionRoutines.P_DamageMobj(player.mo, player.mo, nil, damage)
   else
   // haleyjd 20140817: [SVE] fix sigil damage thrust to be directional

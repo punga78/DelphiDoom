@@ -78,8 +78,8 @@ begin
   result := '';
   for i := 1 to Length(s) do
   begin
-    if toupper(s[i]) in ['A'..'Z', '1'..'9', '0'] then
-      result := result + toupper(s[i]);
+    if TDelphiRoutines.toupper(s[i]) in ['A'..'Z', '1'..'9', '0'] then
+      result := result + TDelphiRoutines.toupper(s[i]);
   end;
 end;
 
@@ -89,18 +89,18 @@ var
 begin
   if ammotype_tokens = nil then
   begin
-    result := atoi(str, -1);
+    result := TDelphiRoutines.atoi(str, -1);
     exit;
   end;
 
-  if StrIsInteger(str) then
+  if TDelphiRoutines.StrIsInteger(str) then
   begin
-    result := atoi(str, -1);
+    result := TDelphiRoutines.atoi(str, -1);
     exit;
   end;
 
-  stmp := strupper(str);
-  if not Pos1('AM_', stmp) then
+  stmp := TDelphiRoutines.strupper(str);
+  if not TDelphiRoutines.Pos1('AM_', stmp) then
     stmp := stmp + 'AM_';
 
   result := ammotype_tokens.IndexOf(stmp);
@@ -112,18 +112,18 @@ var
 begin
   if weapontype_tokens = nil then
   begin
-    result := atoi(str, -1);
+    result := TDelphiRoutines.atoi(str, -1);
     exit;
   end;
 
-  if StrIsInteger(str) then
+  if TDelphiRoutines.StrIsInteger(str) then
   begin
-    result := atoi(str, -1);
+    result := TDelphiRoutines.atoi(str, -1);
     exit;
   end;
 
-  stmp := strupper(str);
-  if not Pos1('WP_', stmp) then
+  stmp := TDelphiRoutines.strupper(str);
+  if not TDelphiRoutines.Pos1('WP_', stmp) then
     stmp := stmp + 'WP_';
 
   result := weapontype_tokens.IndexOf(stmp);
@@ -135,18 +135,18 @@ var
 begin
   if playerclass_tokens = nil then
   begin
-    result := atoi(str, -1);
+    result := TDelphiRoutines.atoi(str, -1);
     exit;
   end;
 
-  if StrIsInteger(str) then
+  if TDelphiRoutines.StrIsInteger(str) then
   begin
-    result := atoi(str, -1);
+    result := TDelphiRoutines.atoi(str, -1);
     exit;
   end;
 
-  stmp := strupper(str);
-  if not Pos1('PCLASS_', stmp) then
+  stmp := TDelphiRoutines.strupper(str);
+  if not TDelphiRoutines.Pos1('PCLASS_', stmp) then
     stmp := stmp + 'PCLASS_';
 
   result := playerclass_tokens.IndexOf(stmp);

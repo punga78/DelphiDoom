@@ -88,7 +88,7 @@ begin
   LEntry := GetEntry(AIndex);
   if LEntry.Size = 0 then
     Exit;
-  if not fexists(FPath) then
+  if not TDelphiRoutines.fexists(FPath) then
     raise EWadException.CreateFmt(SCannotOpen, [FPath]);
   try
     LHandle := TCachedFile.Create(FPath, fOpenReadOnly);

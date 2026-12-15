@@ -143,9 +143,9 @@ begin
 
     if alphSwitchList[i].episode = 0 then
     begin
-      TSwitchRulesData.switchlist[index] := R_TextureNumForName(string(alphSwitchList[i].name1));
+      TSwitchRulesData.switchlist[index] := TRendererData.R_TextureNumForName(string(alphSwitchList[i].name1));
       inc(index);
-      TSwitchRulesData.switchlist[index] := R_TextureNumForName(string(alphSwitchList[i].name2));
+      TSwitchRulesData.switchlist[index] := TRendererData.R_TextureNumForName(string(alphSwitchList[i].name2));
       inc(index);
     end;
   end;

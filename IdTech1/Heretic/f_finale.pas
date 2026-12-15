@@ -334,10 +334,10 @@ var
   cy: integer;
 begin
   // erase the entire screen to a tiled background
-  bkok := V_TileScreen8(finaleflat, SCN_TMP);
+  bkok := TVideoRoutines.V_TileScreen8(finaleflat, SCN_TMP);
 
   if not bkok then
-    TDelphiRoutines.ZeroMemory(@screens[SCN_TMP, 0], V_ScreensSize(SCN_TMP));
+    TDelphiRoutines.ZeroMemory(@screens[SCN_TMP, 0], TVideoRoutines.V_ScreensSize(SCN_TMP));
 
   // draw some of the text onto the screen
   cx := 20;
@@ -369,7 +369,7 @@ begin
       continue;
     end;
 
-    c1 := Ord(toupper(c)) - Ord(HU_FONTSTART);
+    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
     if (c1 < 0) or (c1 > HU_FONTSIZE) then
     begin
       cx := cx + 5;
@@ -403,7 +403,7 @@ begin
   begin
     p1 := TWadRoutines.W_CacheLumpName('FINAL1', PU_STATIC);
     TDelphiRoutines.memcpy(screens[SCN_TMP], p1, 320 * 200);
-    Z_ChangeTag(p1, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(p1, PU_CACHE);
     TFinaleData.nextscroll := TFinaleData.finalecount;
   end
   else if TFinaleData.yval < 64000 then
@@ -412,8 +412,8 @@ begin
     p2 := TWadRoutines.W_CacheLumpName('FINAL2', PU_STATIC);
     TDelphiRoutines.memcpy(screens[SCN_TMP], @p2[320 * 200 - TFinaleData.yval], TFinaleData.yval);
     TDelphiRoutines.memcpy(@screens[SCN_TMP][TFinaleData.yval], p1, 320 * 200 - TFinaleData.yval);
-    Z_ChangeTag(p1, PU_CACHE);
-    Z_ChangeTag(p2, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(p1, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(p2, PU_CACHE);
     TFinaleData.yval := TFinaleData.yval + 320;
     TFinaleData.nextscroll := TFinaleData.finalecount + 3;
   end
@@ -421,7 +421,7 @@ begin
   begin
     p2 := TWadRoutines.W_CacheLumpName('FINAL2', PU_STATIC);
     TDelphiRoutines.memcpy(screens[SCN_TMP], p2, 320 * 200);
-    Z_ChangeTag(p2, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(p2, PU_CACHE);
   end;
 
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
@@ -455,7 +455,7 @@ begin
 
   if underwaterpic = -1 then
   begin
-    V_PageDrawer(pg_CREDIT);
+    TVideoRoutines.V_PageDrawer(pg_CREDIT);
   end
   else
   begin
@@ -464,10 +464,10 @@ begin
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
-    I_SetPalette(pal);
+    TVideoOutputRoutines.I_SetPalette(pal);
 {$ENDIF}
     TVideoRoutines.V_SetPalette(pal);
-    Z_ChangeTag(pal, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
     TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
     TVideoRoutines.V_FullScreenStretch;
   end;
@@ -497,10 +497,10 @@ begin
 {$IFDEF OPENGL}
         TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
-        I_SetPalette(pal);
+        TVideoOutputRoutines.I_SetPalette(pal);
 {$ENDIF}
-        Z_ChangeTag(pal, PU_CACHE);
-        V_PageDrawer(pg_CREDIT);
+        TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
+        TVideoRoutines.V_PageDrawer(pg_CREDIT);
       end;
   end;
 end;
@@ -517,7 +517,7 @@ begin
     if TFinaleData.finalestage = 0 then
       TFinaleLocalRoutines.F_TextWrite
     else
-      V_PageDrawer(string(TGameSession.GameMapInfo.endpic));
+      TVideoRoutines.V_PageDrawer(string(TGameSession.GameMapInfo.endpic));
     exit;
   end;
 
@@ -531,15 +531,15 @@ begin
     1:
       begin
         if gamemode = shareware then
-          V_PageDrawer(pg_ORDER)
+          TVideoRoutines.V_PageDrawer(pg_ORDER)
         else
-          V_PageDrawer(pg_CREDIT);
+          TVideoRoutines.V_PageDrawer(pg_CREDIT);
       end;
     2: TFinaleLocalRoutines.F_DrawUnderwater;
     3: TFinaleLocalRoutines.F_DemonScroll;
     else
       begin
-        V_PageDrawer(pg_CREDIT);
+        TVideoRoutines.V_PageDrawer(pg_CREDIT);
       end;
   end;
 

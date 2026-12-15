@@ -121,27 +121,6 @@ var
   zonesize: integer;
   InBackground: boolean = true;
 
-//==============================================================================
-//
-// I_IsCDRomDrive
-//
-//==============================================================================
-function I_IsCDRomDrive(const ADrive: char = #0): boolean;
-
-//==============================================================================
-//
-// I_GetExeImageSize
-//
-//==============================================================================
-function I_GetExeImageSize(const AFileName: string = ''): LongWord;
-
-//==============================================================================
-//
-// I_VersionBuilt
-//
-//==============================================================================
-function I_VersionBuilt(const AFileName: string = ''): string;
-
 type
   process_t = function(p: pointer): LongInt; stdcall; // stile-ok: S06 nome storico condiviso con il progetto originale
 
@@ -439,21 +418,6 @@ end;
 procedure I_DevWarning(const AError: string);
 begin
   TSystemRoutines.I_DevWarning(AError);
-end;
-
-function I_IsCDRomDrive(const ADrive: char): boolean;
-begin
-  Result := TSystemRoutines.I_IsCDRomDrive(ADrive);
-end;
-
-function I_GetExeImageSize(const AFileName: string): LongWord;
-begin
-  Result := TSystemRoutines.I_GetExeImageSize(AFileName);
-end;
-
-function I_VersionBuilt(const AFileName: string): string;
-begin
-  Result := TSystemRoutines.I_VersionBuilt(AFileName);
 end;
 
 //==============================================================================

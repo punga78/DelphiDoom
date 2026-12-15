@@ -43,21 +43,6 @@ uses
   DelphiDoom.Engine.Texture.Item,
   DelphiDoom.Imaging.Types;
 
-//==============================================================================
-//
-// R_ConfigurePK3Flats
-// The writer of the flats of the textures, given by the composition root
-//
-//==============================================================================
-procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
-
-//==============================================================================
-//
-// R_InitPK3Textures
-//
-//==============================================================================
-function R_InitPK3Textures: boolean;
-
 var
   usepk3textures: boolean = false;
 
@@ -110,16 +95,6 @@ var
   pk3_patchbuilder: IImagingColorPatchBuilder = nil;
   pk3_flatbuilder: IImagingColorFlatBuilder = nil;
   pk3_lumpwriter: ITextureDefsPk3Writer = nil;
-
-procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
-begin
-  TRendererPk3Textures.R_ConfigurePK3Flats(ABuilder);
-end;
-
-function R_InitPK3Textures: boolean;
-begin
-  Result := TRendererPk3Textures.R_InitPK3Textures;
-end;
 
 //==============================================================================
 //
@@ -200,14 +175,14 @@ begin
   LWidth := ATexture.GetWidth;
   LHeight := ATexture.GetHeight;
   SetLength(LColors, LWidth * LHeight);
-  LColumn := malloc(LHeight * SizeOf(LongWord));
+  LColumn := TDelphiRoutines.malloc(LHeight * SizeOf(LongWord));
   for LX := 0 to LWidth - 1 do
   begin
     ATexture.GetColumn32(LX, LHeight, LColumn);
     for LY := 0 to LHeight - 1 do
       LColors[LY * LWidth + LX] := LColumn[LY];
   end;
-  memfree(pointer(LColumn), LHeight * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(LColumn), LHeight * SizeOf(LongWord));
 
   try
     LBytes := pk3_patchbuilder.Build(LColors, LWidth, LHeight, ATexture.LeftOffset, ATexture.TopOffset,
@@ -221,7 +196,7 @@ begin
   end;
 
   ASize := Length(LBytes);
-  APatch := malloc(ASize);
+  APatch := TDelphiRoutines.malloc(ASize);
   TDelphiRoutines.memcpy(APatch, @LBytes[0], ASize);
   Result := True;
 end;
@@ -260,7 +235,7 @@ begin
   end;
 
   ASize := Length(LBytes);
-  AFlat := malloc(ASize);
+  AFlat := TDelphiRoutines.malloc(ASize);
   TDelphiRoutines.memcpy(AFlat, @LBytes[0], ASize);
   Result := True;
 end;
@@ -316,16 +291,16 @@ begin
 
   if LFlatNames.Count > 0 then
   begin
-    LPatchFileName := M_SaveFileName('DATA\');
+    LPatchFileName := TArgvRoutines.M_SaveFileName('DATA\');
     MkDir(LPatchFileName);
     LPatchFileName := LPatchFileName + 'WADS\';
     MkDir(LPatchFileName);
     LPatchFileName := LPatchFileName + 'pk3tex_' + TDelphiRoutines.uitoa(pk3_pakfiles.GlobalHash) + '_' +
-      itoa(pk3_hash.Compute(LTextureNames.Text)) + '.wad';
+      TDelphiRoutines.itoa(pk3_hash.Compute(LTextureNames.Text)) + '.wad';
     // Check if the texture cache exists
     // (a PK3 with only flats has no texture WAD)
     LPatchesCached := LTextureNames.Count = 0;
-    if (not LPatchesCached) and fexists(LPatchFileName) then
+    if (not LPatchesCached) and TDelphiRoutines.fexists(LPatchFileName) then
     begin
       LReader := TWadReader.Create;
       LReader.OpenWadFile(LPatchFileName);
@@ -335,15 +310,15 @@ begin
       LReader.Free;
     end;
 
-    LFlatFileName := M_SaveFileName('DATA\');
+    LFlatFileName := TArgvRoutines.M_SaveFileName('DATA\');
     MkDir(LFlatFileName);
     LFlatFileName := LFlatFileName + 'WADS\';
     MkDir(LFlatFileName);
     LFlatFileName := LFlatFileName + 'pk3flat_' + TDelphiRoutines.uitoa(pk3_pakfiles.GlobalHash) + '_' +
-      itoa(pk3_hash.Compute(LFlatNames.Text)) + '.wad';
+      TDelphiRoutines.itoa(pk3_hash.Compute(LFlatNames.Text)) + '.wad';
     // Check if the flat cache exists
     LFlatsCached := False;
-    if fexists(LFlatFileName) then
+    if TDelphiRoutines.fexists(LFlatFileName) then
     begin
       LReader := TWadReader.Create;
       LReader.OpenWadFile(LFlatFileName);
@@ -385,7 +360,7 @@ begin
             R_TextureAsPatch(LTexture, LData, LSize) then
           begin
             LPatchWad.AddData(LFlatNames.Strings[LIndex], LData, LSize);
-            memfree(LData, LSize);
+            TDelphiRoutines.memfree(LData, LSize);
 
             // LIndex indexes the flat names (the texture names are a subset of them):
             // the texture name of the same index was the wrong one, or out of range
@@ -400,7 +375,7 @@ begin
           if R_TextureAsFlat(LTexture, LData, LSize) then
           begin
             LFlatWad.AddData(LFlatNames.Strings[LIndex], LData, LSize);
-            memfree(LData, LSize);
+            TDelphiRoutines.memfree(LData, LSize);
           end;
 
           Dispose(LTexture, Destroy);

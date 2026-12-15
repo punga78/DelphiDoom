@@ -1515,7 +1515,7 @@ begin
   line := Pline_t(AContext.Line);
   side := AContext.Side;
   mo := Pmobj_t(AContext.Actor);
-  result := P_StartACS(args[0], args[1], @args[2], mo, line, side);
+  result := TAcsScriptRoutines.P_StartACS(args[0], args[1], @args[2], mo, line, side);
 end;
 
 //==============================================================================

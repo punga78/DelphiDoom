@@ -49,7 +49,7 @@ uses
 
 procedure TEngineInfoConstSink.AddConst(const AName: string; const AValue: Integer);
 begin
-  SC_AddConst(AName, AValue);
+  TScriptConstRoutines.SC_AddConst(AName, AValue);
 end;
 
 end.

@@ -216,7 +216,7 @@ const
 begin
   if Z.numitems >= Z.numrealitems then
   begin
-    realloc(pointer(Z.items), Z.numrealitems * SizeOf(zbufferitem_t), (Z.numrealitems + GROWSTEP) * SizeOf(zbufferitem_t));
+    TDelphiRoutines.realloc(pointer(Z.items), Z.numrealitems * SizeOf(zbufferitem_t), (Z.numrealitems + GROWSTEP) * SizeOf(zbufferitem_t));
     Z.numrealitems := Z.numrealitems + GROWSTEP;
   end;
   result := @Z.items[Z.numitems];
@@ -661,7 +661,7 @@ begin
     exit;
   end;
 
-  if strupper(fext(fname)) <> '.PNG' then
+  if TDelphiRoutines.strupper(TDelphiRoutines.fext(fname)) <> '.PNG' then
     export_zbuffer_path := fname + '.png'
   else
     export_zbuffer_path := fname;
@@ -683,8 +683,8 @@ var
 begin
   depthsize := SCREENWIDTH * SCREENHEIGHT * 4;
   greysize := SCREENWIDTH * SCREENHEIGHT;
-  depths := malloc(depthsize);
-  grey := malloc(greysize);
+  depths := TDelphiRoutines.malloc(depthsize);
+  grey := TDelphiRoutines.malloc(greysize);
 
   maxz := 0;
   for x := 0 to SCREENWIDTH - 1 do
@@ -701,8 +701,8 @@ begin
 
   TPngFileWriter.SaveGray(export_zbuffer_path, grey, SCREENWIDTH, SCREENHEIGHT);
 
-  memfree(pointer(depths), depthsize);
-  memfree(pointer(grey), greysize);
+  TDelphiRoutines.memfree(pointer(depths), depthsize);
+  TDelphiRoutines.memfree(pointer(grey), greysize);
 end;
 
 //==============================================================================
@@ -729,7 +729,7 @@ begin
   for i := 0 to MAXWIDTH do
     if Zcolumns[i].numrealitems > 0 then
     begin
-      memfree(pointer(Zcolumns[i].items), Zcolumns[i].numrealitems * SizeOf(zbufferitem_t));
+      TDelphiRoutines.memfree(pointer(Zcolumns[i].items), Zcolumns[i].numrealitems * SizeOf(zbufferitem_t));
       Zcolumns[i].numrealitems := 0;
       Zcolumns[i].numitems := 0;
     end;
@@ -737,7 +737,7 @@ begin
   for i := 0 to MAXHEIGHT do
     if Zspans[i].numrealitems > 0 then
     begin
-      memfree(pointer(Zspans[i].items), Zspans[i].numrealitems * SizeOf(zbufferitem_t));
+      TDelphiRoutines.memfree(pointer(Zspans[i].items), Zspans[i].numrealitems * SizeOf(zbufferitem_t));
       Zspans[i].numrealitems := 0;
       Zspans[i].numitems := 0;
     end;

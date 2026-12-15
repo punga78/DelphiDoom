@@ -206,13 +206,13 @@ var
 begin
   Trace('P_InitVanillaBlockLinks');
   LCount := SizeOf(Pmobj_t) * TSetupBaseRoutines.bmapwidth * TSetupBaseRoutines.bmapheight;
-  TSetupBaseRoutines.vanillablocklinks := Z_Malloc(LCount, PU_LEVEL, nil);
+  TSetupBaseRoutines.vanillablocklinks := TZoneRoutines.Z_Malloc(LCount, PU_LEVEL, nil);
   TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.vanillablocklinks, LCount);
 end;
 
 procedure TDoomLevelRules.AfterNodes(AMapLump: Integer);
 begin
-  if TGameSession.PreparingDemoPlayback and (G_PlayingEngineVersion < VERSION110) and (TSetupBaseRoutines.numlines < 32768) and
+  if TGameSession.PreparingDemoPlayback and (TGameRoutines.G_PlayingEngineVersion < VERSION110) and (TSetupBaseRoutines.numlines < 32768) and
      (TSetupBaseRoutines.numsides < 32768) and not TUdmfState.hasudmfdata then
     FVanillaNodes.Load(AMapLump);
 end;
@@ -233,7 +233,7 @@ end;
 procedure TDoomLevelRules.SpawnDeathmatchPlayer(APlayer: Integer);
 begin
   TGameSession.Players[APlayer].mo := nil;
-  G_DeathMatchSpawnPlayer(APlayer);
+  TGameRoutines.G_DeathMatchSpawnPlayer(APlayer);
 end;
 
 procedure TDoomLevelRules.AfterDeathmatchSpawn;
@@ -287,7 +287,7 @@ var
 begin
   if ACount <> SHAREWARE_E1M1_LINES then
     Exit;
-  LSha1 := strupper(TDelphiRoutines.readablestring(TSha1.ToRawString(TSha1.Calculate(AData^, ALumpSize))));
+  LSha1 := TDelphiRoutines.strupper(TDelphiRoutines.readablestring(TSha1.ToRawString(TSha1.Calculate(AData^, ALumpSize))));
   if (LSha1 <> SHAREWARE_E1M1_SHA1_12) and (LSha1 <> SHAREWARE_E1M1_SHA1_11) then
     Exit;
   LLine := Pmaplinedef_t(AData);
@@ -362,7 +362,7 @@ begin
   if LCount = 0 then
     Exit;
 
-  LMobjs := Z_Malloc(LCount * SizeOf(Pmobj_t), PU_STATIC, nil);
+  LMobjs := TZoneRoutines.Z_Malloc(LCount * SizeOf(Pmobj_t), PU_STATIC, nil);
   LIndex := 0;
   LThinker := TTickState.ThinkerCap.next;
   while LThinker <> @TTickState.ThinkerCap do
@@ -383,7 +383,7 @@ begin
          (LMobjs[LInner].z = LMobjs[LIndex].z) then
         LMobjs[LInner].flags2_ex := LMobjs[LInner].flags2_ex or MF2_EX_DONTDRAW;
 
-  Z_Free(LMobjs);
+  TZoneRoutines.Z_Free(LMobjs);
 end;
 
 procedure TDoomLevelRules.AfterThingsLoaded;

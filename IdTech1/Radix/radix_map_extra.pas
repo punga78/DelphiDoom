@@ -28,15 +28,6 @@ var
   radixsectorinfo: array of TRadixSectorInfo;
   radixwallinfo: array of TRadixWallInfo;
 
-//==============================================================================
-//
-// RX_LoadRadixMapInfo
-// Reads RMAP and makes the sloped floors and ceilings of the level. To call
-// after the lines are grouped in the sectors and the nodes are loaded
-//
-//==============================================================================
-procedure RX_LoadRadixMapInfo(const ALumpnum: integer);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -110,11 +101,6 @@ uses
 
 var
   radix_mapinforeader: IRadixMapInfoReader = nil;
-
-procedure RX_LoadRadixMapInfo(const ALumpnum: integer);
-begin
-  TRadixMapExtraRoutines.RX_LoadRadixMapInfo(ALumpnum);
-end;
 
 //==============================================================================
 //
@@ -192,7 +178,7 @@ begin
   result := -1;
   if (ALumpnum < 0) or (ALumpnum >= TWadRoutines.W_NumLumps) then
     exit;
-  if strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(ALumpnum))) = strupper(ALumpname) then
+  if TDelphiRoutines.strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(ALumpnum))) = TDelphiRoutines.strupper(ALumpname) then
     result := ALumpnum;
 end;
 

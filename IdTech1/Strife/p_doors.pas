@@ -422,7 +422,7 @@ begin
     texture := TRendererData.textures[TSetupBaseRoutines.sides[line.sidenum[0]].toptexture];
     name := TWadRoutines.char8tostring(texture.name);
 
-    if not Pos1('DOR', name) then
+    if not TDelphiRoutines.Pos1('DOR', name) then
       continue;
 
     while length(name) < 8 do
@@ -505,7 +505,7 @@ begin
 
     // new door thinker
     result := 1;
-    door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+    door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@door.thinker);
     sec.ceilingdata := door;
 
@@ -818,7 +818,7 @@ begin
   end;
 
   // new door thinker
-  door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@door.thinker);
   sec.ceilingdata := door;
   door.thinker._function.acp1 := @T_VerticalDoor;
@@ -842,7 +842,7 @@ class procedure TDoorRoutines.P_SpawnDoorCloseIn30(sec: Psector_t);
 var
   door: Pvldoor_t;
 begin
-  door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
 
   TTickRoutines.P_AddThinker(@door.thinker);
 
@@ -865,7 +865,7 @@ class procedure TDoorRoutines.P_SpawnDoorRaiseIn5Mins(sec: Psector_t; secnum: in
 var
   door: Pvldoor_t;
 begin
-  door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
 
   TTickRoutines.P_AddThinker(@door.thinker);
 
@@ -1037,13 +1037,13 @@ begin
     end
     else
     begin
-      TDoorLocalRoutines.slideFrames[i].frames[1] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame2));
-      TDoorLocalRoutines.slideFrames[i].frames[2] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame3));
-      TDoorLocalRoutines.slideFrames[i].frames[3] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame4));
-      TDoorLocalRoutines.slideFrames[i].frames[4] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame5));
-      TDoorLocalRoutines.slideFrames[i].frames[5] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame6));
-      TDoorLocalRoutines.slideFrames[i].frames[6] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame7));
-      TDoorLocalRoutines.slideFrames[i].frames[7] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame8));
+      TDoorLocalRoutines.slideFrames[i].frames[1] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame2));
+      TDoorLocalRoutines.slideFrames[i].frames[2] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame3));
+      TDoorLocalRoutines.slideFrames[i].frames[3] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame4));
+      TDoorLocalRoutines.slideFrames[i].frames[4] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame5));
+      TDoorLocalRoutines.slideFrames[i].frames[5] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame6));
+      TDoorLocalRoutines.slideFrames[i].frames[6] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame7));
+      TDoorLocalRoutines.slideFrames[i].frames[7] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame8));
     end;
   end;
 end;
@@ -1294,7 +1294,7 @@ begin
   // Init sliding door vars
   if door = nil then
   begin
-    door := Z_Malloc(SizeOf(slidedoor_t), PU_LEVSPEC, nil);
+    door := TZoneRoutines.Z_Malloc(SizeOf(slidedoor_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@door.thinker);
 
     sec.ceilingdata := door;

@@ -37,20 +37,6 @@ uses
 
 //==============================================================================
 //
-// G_DoPlayDemo
-//
-//==============================================================================
-procedure G_DoPlayDemo;
-
-//==============================================================================
-//
-// G_DeferedPlayDemo
-//
-//==============================================================================
-function G_DeferedPlayDemo(const AName: string): boolean;
-
-//==============================================================================
-//
 // G_CmdPlayDemo
 //
 //==============================================================================
@@ -138,16 +124,6 @@ uses
 var
   // given by the composition root
   g_files_ref: IEngineFiles = nil;
-
-procedure G_DoPlayDemo;
-begin
-  TGameDemoRoutines.G_DoPlayDemo;
-end;
-
-function G_DeferedPlayDemo(const AName: string): boolean;
-begin
-  Result := TGameDemoRoutines.G_DeferedPlayDemo(AName);
-end;
 
 procedure G_CmdPlayDemo(const AName: string);
 begin
@@ -253,7 +229,7 @@ begin
     if TGameSession.SingleDemo then
       I_Quit;
 
-    Z_Free(TGameDemoData.demoBuffer);
+    TZoneRoutines.Z_Free(TGameDemoData.demoBuffer);
     G_FinishedDemoPlayback;
     TGameSession.ResetForNewGame;
     TMainRoutines.D_AdvanceDemo;
@@ -267,7 +243,7 @@ begin
     TGameDemoData.demo_p := @TGameDemoData.demo_p[1];
 
     TGameDemoRoutines.G_Files.WriteFile(demoname, TGameDemoData.demobuffer, TDelphiRoutines.pDiff(TGameDemoData.demo_p, TGameDemoData.demobuffer, SizeOf(byte)));
-    Z_Free(TGameDemoData.demobuffer);
+    TZoneRoutines.Z_Free(TGameDemoData.demobuffer);
     TGameSession.DemoRecording := false;
     I_Error('G_CheckDemoStatus(): Demo %s recorded', [demoname]);
   end;
@@ -342,7 +318,7 @@ begin
 
   // Free the old buffer and point the demo pointers at the new buffer.
 
-  Z_Free(TGameDemoData.demobuffer);
+  TZoneRoutines.Z_Free(TGameDemoData.demobuffer);
 
   TGameDemoData.demobuffer := LNew_demobuffer;
   TGameDemoData.demo_p := LNew_demop;
@@ -391,12 +367,12 @@ var
 begin
   TGameSession.UserGame := false;
   demoname := AName;
-  if CharPos('.', demoname) = 0 then
+  if TDelphiRoutines.CharPos('.', demoname) = 0 then
     demoname := demoname + '.lmp';
 
   LIndex := TArgvRoutines.M_CheckParm ('-maxdemo');
   if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
-    LMaxsize := atoi(myargv[LIndex + 1]) * 1024
+    LMaxsize := TDelphiRoutines.atoi(myargv[LIndex + 1]) * 1024
   else
     LMaxsize := SAVEGAMESIZE;
 
@@ -464,10 +440,10 @@ var
   LDmname: string;
 begin
   LDmname := AName;
-  if not fexists(LDmname) then
-    if M_CheckParmCDROM then
+  if not TDelphiRoutines.fexists(LDmname) then
+    if TArgvRoutines.M_CheckParmCDROM then
       LDmname := CD_WORKDIR + LDmname;
-  if fexists(LDmname) then
+  if TDelphiRoutines.fexists(LDmname) then
   begin
     TGameDemoData.externaldemo := true;
     defdemoname := LDmname;
@@ -494,13 +470,13 @@ var
 begin
   LDmname := AName;
   for LIndex := 0 to 9 do
-    if itoa(LIndex) = AName then
+    if TDelphiRoutines.itoa(LIndex) = AName then
     begin
       sprintf(LDmname, 'demo%d', [LIndex]);
       break;
     end;
 
-  LPdot := CharPos('.', LDmname);
+  LPdot := TDelphiRoutines.CharPos('.', LDmname);
   if ((Length(LDmname) <= 8) and (LPdot = 0)) or ((LPdot < 9) and (LPdot <> 0)) then
   begin
     TWadRoutines.ExtractFileBase8(LDmname, LDefdemoname8);
@@ -633,7 +609,7 @@ begin
   TGameSession.PreparingDemoPlayback := true;
   // don't spend a lot of time in loadlevel if not singledemo
   TGameSession.Precache := TGameSession.SingleDemo; // JVAL original code: precache := false
-  G_InitNew(LSkill, LEpisode, LMap);
+  TGameRoutines.G_InitNew(LSkill, LEpisode, LMap);
   TGameSession.PreparingDemoPlayback := false;
   spawnrandommonsters := LOldspawnrandommonsters;  // Back to default
   TGameSession.Precache := true;

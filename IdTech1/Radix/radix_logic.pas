@@ -68,24 +68,6 @@ const
   RADIX_LUMP_RACTION = 5;
   RADIX_LUMP_RTRIGGER = 6;
 
-//==============================================================================
-//
-// RX_ReadThingExtras
-// The lump RTHINGS of the level whose last lump of Doom (BLOCKMAP) is
-// lastdoomlump; nothing when the lump is not there or is not good
-//
-//==============================================================================
-function RX_ReadThingExtras(const ALastdoomlump: integer): TArray<TRadixDoomThingExtra>;
-
-//==============================================================================
-//
-// RX_LoadLevelLogic
-// Reads RGRID, RMAPGRID, RACTION and RTRIGGER and adds the thinker that runs
-// them. To call after RMAP is read and the things of the map are spawned
-//
-//==============================================================================
-procedure RX_LoadLevelLogic(const ALastdoomlump: integer);
-
 type
   radixlevellogic_t = record  // stile-ok: S05, S06 historic record beside the class of the routines
     thinker: thinker_t;
@@ -200,16 +182,6 @@ type
     class var
       radixsounddurations: array[0..TRadixMessages.SOUND_COUNT - 1] of integer;
   end;
-
-function RX_ReadThingExtras(const ALastdoomlump: integer): TArray<TRadixDoomThingExtra>;
-begin
-  Result := TRadixLogicRoutines.RX_ReadThingExtras(ALastdoomlump);
-end;
-
-procedure RX_LoadLevelLogic(const ALastdoomlump: integer);
-begin
-  TRadixLogicRoutines.RX_LoadLevelLogic(ALastdoomlump);
-end;
 
 //==============================================================================
 //
@@ -509,7 +481,7 @@ begin
     LThink := LThink.next;
   end;
 
-  LLogic := Z_Malloc(SizeOf(radixlevellogic_t), PU_LEVSPEC, nil);
+  LLogic := TZoneRoutines.Z_Malloc(SizeOf(radixlevellogic_t), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@LLogic.thinker);
   LLogic.thinker._function.acp1 := @T_RadixLevelLogic;
 end;

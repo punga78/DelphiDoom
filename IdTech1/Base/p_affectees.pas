@@ -92,7 +92,7 @@ begin
     LSec := @TSetupBaseRoutines.sectors[LI];
     LN := LL.Objects[LI] as TDNumberList;
     LSec.num_saffectees := LN.Count;
-    LSec.saffectees := Z_Realloc(LSec.saffectees, LN.Count * SizeOf(Integer), PU_LEVEL, nil);
+    LSec.saffectees := TZoneRoutines.Z_Realloc(LSec.saffectees, LN.Count * SizeOf(Integer), PU_LEVEL, nil);
     for LJ := 0 to LN.Count - 1 do
       LSec.saffectees[LJ] := LN.Numbers[LJ];
   end;

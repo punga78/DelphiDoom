@@ -46,13 +46,6 @@ var
   // the DECORATE lumps are read as ACTORDEF (an option of the .ini and of the menu; it was in sc_actordef)
   decorate_as_actordef: boolean = true;
 
-//==============================================================================
-//
-// P_GetStateFromName
-//
-//==============================================================================
-function P_GetStateFromName(const AActor: Pmobj_t; const AStateName: string): integer;
-
 type
   /// <summary>
   ///   The names of the states, as static methods
@@ -121,11 +114,6 @@ var
   // given by ComposeEngine (SC_ConfigureStateNames)
   statenames_service: IEngineStateNames = nil;
 
-function P_GetStateFromName(const AActor: Pmobj_t; const AStateName: string): integer;
-begin
-  Result := TStateNamesRoutines.P_GetStateFromName(AActor, AStateName);
-end;
-
 //==============================================================================
 //
 // SC_ConfigureStateNames
@@ -162,7 +150,7 @@ begin
   if not TStateNamesData.default_states_added then
   begin
     for LState := statenum_t(0) to statenum_t(Ord(DO_NUMSTATES) - 1) do
-      TStateNamesRoutines.statenames.Add(strupper(GetENumName(TypeInfo(statenum_t), Ord(LState))));
+      TStateNamesRoutines.statenames.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(statenum_t), Ord(LState))));
     TStateNamesData.default_states_added := true;
   end;
 end;
@@ -185,7 +173,7 @@ var
   begin
     if TStateNamesRoutines.statenames.Count > AStateId then
     begin
-      if strupper(TStateNamesRoutines.statenames.Strings[AStateId]) = strupper(AAlias) then
+      if TDelphiRoutines.strupper(TStateNamesRoutines.statenames.Strings[AStateId]) = TDelphiRoutines.strupper(AAlias) then
         exit;
       LTokenId := TStateNamesRoutines.statenames.IndexOfToken(AAlias);
       if LTokenId = AStateId then
@@ -204,7 +192,7 @@ begin
       LStateIndex := 0;
       while LScanner.GetString do
       begin
-        _newstatealias(LStateIndex, strupper(LScanner.AsString));
+        _newstatealias(LStateIndex, TDelphiRoutines.strupper(LScanner.AsString));
         inc(LStateIndex);
       end;
 //        statenames.Add(strupper(sc.AsString));
@@ -245,7 +233,7 @@ end;
 class procedure TStateNamesRoutines.SC_FillStateNames;
 begin
   while TStateNamesRoutines.statenames.Count < numstates do
-    TStateNamesRoutines.statenames.Add('S_' + itoa(TStateNamesRoutines.statenames.Count));
+    TStateNamesRoutines.statenames.Add('S_' + TDelphiRoutines.itoa(TStateNamesRoutines.statenames.Count));
 end;
 
 end.

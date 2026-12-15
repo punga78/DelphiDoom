@@ -255,7 +255,7 @@ begin
     wad_switchlist := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
     len := TWadRoutines.W_LumpLength(lump);
     len := len div SizeOf(wad_switchlist_t);
-    TSwitchRulesData.alphSwitchList := Z_Malloc((len + 1) * SizeOf(switchlist_t), PU_STATIC, nil);
+    TSwitchRulesData.alphSwitchList := TZoneRoutines.Z_Malloc((len + 1) * SizeOf(switchlist_t), PU_STATIC, nil);
     for i := 0 to len - 1 do
     begin
       TSwitchRulesData.alphSwitchList[i].name1 := wad_switchlist[i].name1;
@@ -263,7 +263,7 @@ begin
       TSwitchRulesData.alphSwitchList[i].episode := wad_switchlist[i].episode;
       TSwitchRulesData.alphSwitchList[i].sound := wad_switchlist[i].sound;
     end;
-    Z_Free(wad_switchlist);
+    TZoneRoutines.Z_Free(wad_switchlist);
     TSwitchRulesData.alphSwitchList[len].name1 := '';
     TSwitchRulesData.alphSwitchList[len].name2 := '';
     TSwitchRulesData.alphSwitchList[len].episode := -1;
@@ -272,14 +272,14 @@ begin
   else
   begin
     len := NUMSWITCHLIST;
-    TSwitchRulesData.alphSwitchList := Z_Malloc(SizeOf(fixedalphSwitchList), PU_STATIC, nil);
+    TSwitchRulesData.alphSwitchList := TZoneRoutines.Z_Malloc(SizeOf(fixedalphSwitchList), PU_STATIC, nil);
     TDelphiRoutines.memcpy(TSwitchRulesData.alphSwitchList, @fixedalphSwitchList, SizeOf(fixedalphSwitchList));
   end;
 
   index := 0;
   i := 0;
   // JVAL: Removed size of switchlist limit
-  TSwitchRulesData.switchlist := Z_Malloc((len + 1) * 2 * SizeOf(integer), PU_STATIC, nil);
+  TSwitchRulesData.switchlist := TZoneRoutines.Z_Malloc((len + 1) * 2 * SizeOf(integer), PU_STATIC, nil);
   while (TSwitchRulesData.alphSwitchList[i].episode <> -1) and (TSwitchRulesData.alphSwitchList[i].name1 <> '') and (TSwitchRulesData.alphSwitchList[i].name2 <> '') do
   begin
     if TSwitchRulesData.alphSwitchList[i].episode <= episode then
@@ -303,7 +303,7 @@ begin
   TSwitchRulesData.numswitches := index div 2;
   TSwitchRulesData.switchlist[index] := -1;
   // JVAL: Resize to needed size
-  TSwitchRulesData.switchlist := Z_ReAlloc(TSwitchRulesData.switchlist, (index + 1) * SizeOf(integer), PU_STATIC, nil);
+  TSwitchRulesData.switchlist := TZoneRoutines.Z_Realloc(TSwitchRulesData.switchlist, (index + 1) * SizeOf(integer), PU_STATIC, nil);
 end;
 
 type
@@ -596,7 +596,7 @@ begin
 
   oldcompatibility := true;
   // generalized types not recognized if demo older than VERSION116
-  if not G_NeedsCompatibilityMode then
+  if not TGameRoutines.G_NeedsCompatibilityMode then
   begin
     oldcompatibility := false;
 
@@ -1349,7 +1349,7 @@ begin
         if @TGameSession.Players[TGameSession.ConsolePlayer] = thing.player then
           if Pplayer_t(thing.player).powers[Ord(pw_communicator)] <> 0 then
           begin
-            TSoundRoutines.S_StartVoice('VOC' + itoa(line.tag));
+            TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(line.tag));
             line.special := 0;
           end;
       end;

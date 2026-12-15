@@ -97,13 +97,13 @@ begin
     end;
   end
   else
-    TRendererCacheWalls.dc32cache[hash] := mallocz(SizeOf(dc32cacheinfo_t));
+    TRendererCacheWalls.dc32cache[hash] := TDelphiRoutines.mallocz(SizeOf(dc32cacheinfo_t));
 
   if cachemiss then
   begin
     TRendererData.textures[rtex].factorbits := 0;
     if TRendererCacheWalls.dc32cache[hash][index] = nil then
-      TRendererCacheWalls.dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t));
+      TRendererCacheWalls.dc32cache[hash][index] := TDelphiRoutines.mallocz(SizeOf(dc32cacheitem_t));
 
     inc(TRendererCacheMain.c_cmiss); // Cache miss
 {$IFDEF FPC}

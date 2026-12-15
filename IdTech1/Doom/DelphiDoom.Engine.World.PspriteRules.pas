@@ -351,7 +351,7 @@ begin
   if player.pendingweapon = wp_chainsaw then
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_sawup));
 
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
     if player.pendingweapon = wp_nochange then
       player.pendingweapon := TWeaponLocalActions.P_SwitchWeaponMBF21(player);
 
@@ -397,7 +397,7 @@ begin
 
   // Out of ammo, pick a weapon to change to.
   // Preferences are set here.
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
     player.pendingweapon := TWeaponLocalActions.P_SwitchWeaponMBF21(player)
   else
   begin
@@ -460,7 +460,7 @@ var
   ammotype: ammotype_t;
 begin
   ammotype := weaponinfo[Ord(player.readyweapon)].ammo;
-  if G_PlayingEngineVersion < VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion < VERSION207 then
   begin
     if Ord(ammotype) < Ord(NUMAMMO) then
       Dec(player.ammo[Ord(ammotype)], vanilla_amount);
@@ -644,7 +644,7 @@ begin
   angle := player.mo.angle;
   angle := angle + TDelphiRoutines._SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
   begin
     slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange, MF2_EX_FRIEND);
     if TMapAim.LineTarget = nil then
@@ -682,7 +682,7 @@ begin
 
   // use meleerange + 1 so that the puff doesn't skip the flash
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
   begin
     slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange + 1, MF2_EX_FRIEND);
     if TMapAim.LineTarget = nil then
@@ -993,7 +993,7 @@ end;
 //==============================================================================
 class procedure TPspriteGameRules.AfterLowered(const player: Pplayer_t);
 begin
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
     if player.pendingweapon = wp_nochange then
       player.pendingweapon := TWeaponLocalActions.P_SwitchWeaponMBF21(player);
 end;

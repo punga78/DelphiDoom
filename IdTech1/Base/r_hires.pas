@@ -520,7 +520,7 @@ begin
     exit;
   end;
 
-  LText := strupper(AParm);
+  LText := TDelphiRoutines.strupper(AParm);
   LDetail := -1;
   for LIndex := 0 to DL_NUMRESOLUTIONS - 1 do
     if LText = detailStrings[LIndex] then
@@ -530,7 +530,7 @@ begin
     end;
 
   if LDetail = -1 then
-    LDetail := atoi(AParm, detailLevel);
+    LDetail := TDelphiRoutines.atoi(AParm, detailLevel);
   if LDetail <> detailLevel then
   begin
     detailLevel := LDetail;
@@ -577,11 +577,11 @@ begin
     if soft_fullscreen = FULLSCREEN_OFF then
       printf('false.'#13#10)
     else
-      printf('true(' + decide(soft_fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
+      printf('true(' + TDelphiRoutines.decide(soft_fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
     exit;
   end;
 
-  LText := strupper(AParm);
+  LText := TDelphiRoutines.strupper(AParm);
   if (LText = 'EXCLUSIVE') or (LText = 'FULLSCREEN_EXCLUSIVE') or (LText = '1') then
     LFullScreen := FULLSCREEN_EXCLUSIVE
   else if (LText = 'SHARED') or (LText = 'FULLSCREEN_SHARED') or (LText = '0') or (LText = 'YES') or (LText = 'TRUE') then
@@ -590,7 +590,7 @@ begin
     LFullScreen := FULLSCREEN_OFF;
 
   if LFullScreen <> soft_fullscreen then
-    I_ChangeFullScreen(LFullScreen);
+    TVideoOutputRoutines.I_ChangeFullScreen(LFullScreen);
   TRendererHires.R_CmdFullScreen;
 end;
 {$ENDIF}
@@ -611,7 +611,7 @@ begin
     exit;
   end;
 
-  LText := strupper(AParm);
+  LText := TDelphiRoutines.strupper(AParm);
   if LText = flatfilteringstrings[true] then
     LFiltering := true
   else if LText = flatfilteringstrings[false] then
@@ -679,7 +679,7 @@ begin
 {$IFDEF OPENGL}
     TGlTextureRoutines.gld_ClearTextureMemory;
 {$ELSE}
-    R_Clear32Cache;
+    TRendererCacheMain.R_Clear32Cache;
 {$ENDIF}
   end;
   R_CmdUseExternalTextures;
@@ -1379,7 +1379,7 @@ begin
   begin
     for LShade := 1 to DC_HIRESFACTOR - 1 do
       LShades[LShade] := LShade;
-    MT_Execute8(
+    TWorkerRoutines.MT_Execute8(
       @TRendererHiresLocal.R_CalcHiResTables_thr1x8, nil,
       @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[1],
       @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[2],
@@ -1391,7 +1391,7 @@ begin
     );
   end
   else
-    MT_Execute4(
+    TWorkerRoutines.MT_Execute4(
       @TRendererHiresLocal.R_CalcHiResTables_thr1x4, nil,
       @TRendererHiresLocal.R_CalcHiResTables_thr2x4, nil,
       @TRendererHiresLocal.R_CalcHiResTables_thr3x4, nil,

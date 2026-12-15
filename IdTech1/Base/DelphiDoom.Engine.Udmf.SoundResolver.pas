@@ -30,7 +30,7 @@ uses
 
 function TEngineUdmfSoundResolver.NumberOf(const AName: string): Integer;
 begin
-  Result := S_GetSoundNumForName(AName);
+  Result := TSoundsRoutines.S_GetSoundNumForName(AName);
 end;
 
 end.

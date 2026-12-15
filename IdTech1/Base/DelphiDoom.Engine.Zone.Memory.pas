@@ -34,12 +34,12 @@ uses
 function TEngineZoneMemory.Allocate(ASize: NativeInt): Pointer;
 begin
   // the size is never 0: the allocator always adds the header
-  Result := malloc(Integer(ASize));
+  Result := TDelphiRoutines.malloc(Integer(ASize));
 end;
 
 procedure TEngineZoneMemory.Release(APointer: Pointer; ASize: NativeInt);
 begin
-  memfree(APointer, Integer(ASize));
+  TDelphiRoutines.memfree(APointer, Integer(ASize));
 end;
 
 end.

@@ -109,12 +109,12 @@ begin
     if LDefinition.Kind = TDefAnimKind.Flat then
     begin
       LAnimation._type := ANIM_FLAT;
-      LBase := R_FlatNumForName(LDefinition.Name);
+      LBase := TRendererData.R_FlatNumForName(LDefinition.Name);
     end
     else
     begin
       LAnimation._type := ANIM_TEXTURE;
-      LBase := R_TextureNumForName(LDefinition.Name);
+      LBase := TRendererData.R_TextureNumForName(LDefinition.Name);
     end;
     LAnimation.index := LBase;
 

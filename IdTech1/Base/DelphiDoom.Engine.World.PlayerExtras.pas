@@ -135,13 +135,13 @@ begin
     if AP.hardbreathtics > 0 then
     begin
       if brsnd2 < 0 then
-        brsnd2 := S_GetSoundNumForName('player/breath2');
+        brsnd2 := TSoundsRoutines.S_GetSoundNumForName('player/breath2');
       LSndidx := brsnd2;
     end
     else
     begin
       if brsnd < 0 then
-        brsnd := S_GetSoundNumForName('player/breath');
+        brsnd := TSoundsRoutines.S_GetSoundNumForName('player/breath');
       LSndidx := brsnd;
     end;
     if LSndidx > 0 then

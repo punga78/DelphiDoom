@@ -50,27 +50,6 @@ var
 { Returns the position of the given parameter }
 { in the arg list (0 if not found). }
 
-//==============================================================================
-//
-// M_CheckParmCDROM
-//
-//==============================================================================
-function M_CheckParmCDROM: boolean;
-
-//==============================================================================
-//
-// M_InitArgv
-//
-//==============================================================================
-procedure M_InitArgv;
-
-//==============================================================================
-//
-// M_SaveFileName
-//
-//==============================================================================
-function M_SaveFileName(const AFileName: string): string;
-
 const
 {$IFDEF DOOM}
   CD_WORKDIR = 'c:\doomdata\';
@@ -138,21 +117,6 @@ var
   argv_datafolder: IDataFolderLocator = nil;
   // what M_InitArgv built: myargv/myargc are a copy of it for the code that reads them
   commandline: ICommandLine = nil;
-
-function M_CheckParmCDROM: boolean;
-begin
-  Result := TArgvRoutines.M_CheckParmCDROM;
-end;
-
-procedure M_InitArgv;
-begin
-  TArgvRoutines.M_InitArgv;
-end;
-
-function M_SaveFileName(const AFileName: string): string;
-begin
-  Result := TArgvRoutines.M_SaveFileName(AFileName);
-end;
 
 //==============================================================================
 //
@@ -263,7 +227,7 @@ begin
   for LIndex := TArgvRoutines.myargc to MAXARGS do
     myargv[LIndex] := '';
 
-  LCommandText := fname(myargv[0]);
+  LCommandText := TDelphiRoutines.fname(myargv[0]);
   for LIndex := 1 to TArgvRoutines.myargc - 1 do
     LCommandText := LCommandText + ' ' + myargv[LIndex];
   printf('%s'#13#10, [LCommandText]);
