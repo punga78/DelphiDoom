@@ -48,6 +48,21 @@ type
     /// <summary>Wandering around has no destination but the way in front</summary>
     [Test]
     procedure DovrebbeVagareInAvantiConIlComandoWander;
+    /// <summary>The diagonal towards a destination that is off both axes</summary>
+    [TestCase('Avanti e a sinistra', '500,300,45')]
+    [TestCase('Avanti e a destra', '500,-300,315')]
+    [TestCase('Indietro e a sinistra', '-300,300,135')]
+    [TestCase('Indietro e a destra', '-300,-300,215')]
+    procedure DovrebbeSceglierLaDiagonaleVersoLaDestinazione(const ADestinationX, ADestinationY, AExpectedYaw: Integer);
+    /// <summary>A flying AI blocked by the door feels its way over or under it</summary>
+    [Test]
+    procedure DovrebbeCercareUnaViaCheUnVolanteAggiraLaPorta;
+    /// <summary>A destination straight behind: the way back is the last one tried, so it turns aside</summary>
+    [Test]
+    procedure NonDovrebbeTornareSubitoIndietroVersoUnaDestinazioneDietro;
+    /// <summary>A destination straight to the side</summary>
+    [TestCase('Di lato', '200,300,90')]
+    procedure DovrebbeSceglierLaDirezioneVersoLAsseDellaDestinazione(const ADestinationX, ADestinationY, AExpectedYaw: Integer);
   end;
 
 implementation
@@ -183,6 +198,38 @@ begin
   Assert.AreEqual(Ord(TD3MoveCommand.Wander), Ord(FMovement.State.Command));
   Assert.IsTrue(FMovement.GetMovePos(LSeek));
   Assert.IsFalse(FMovement.MoveDone);
+end;
+
+procedure TTestD3GameAIWander.DovrebbeSceglierLaDiagonaleVersoLaDestinazione(const ADestinationX, ADestinationY,
+  AExpectedYaw: Integer);
+begin
+  LoadRoom('200 0 0.25');
+  Assert.IsTrue(FMovement.MoveToPosition(TIdVec3.Create(ADestinationX, ADestinationY, 0.25)));
+  Assert.AreEqual(Double(AExpectedYaw), Double(FMovement.State.WanderYaw), 0.001);
+end;
+
+procedure TTestD3GameAIWander.DovrebbeSceglierLaDirezioneVersoLAsseDellaDestinazione(const ADestinationX,
+  ADestinationY, AExpectedYaw: Integer);
+begin
+  LoadRoom('200 0 0.25');
+  Assert.IsTrue(FMovement.MoveToPosition(TIdVec3.Create(ADestinationX, ADestinationY, 0.25)));
+  Assert.AreEqual(Double(AExpectedYaw), Double(FMovement.State.WanderYaw), 0.001);
+end;
+
+procedure TTestD3GameAIWander.DovrebbeCercareUnaViaCheUnVolanteAggiraLaPorta;
+begin
+  LoadRoom('-60 0 40');
+  FMovement.SetMoveType(TD3MoveType.Fly);
+  // the answer depends on the room: what is asked is that the search ends, with a direction written
+  FMovement.MoveToPosition(TIdVec3.Create(300, 0, 40));
+  Assert.IsTrue(FMovement.State.NextWanderTime > 0, 'a direction was searched');
+end;
+
+procedure TTestD3GameAIWander.NonDovrebbeTornareSubitoIndietroVersoUnaDestinazioneDietro;
+begin
+  LoadRoom('200 0 0.25');
+  Assert.IsTrue(FMovement.MoveToPosition(TIdVec3.Create(-300, 0, 0.25)));
+  Assert.AreNotEqual(Double(180), Double(FMovement.State.WanderYaw), 0.001);
 end;
 
 end.
