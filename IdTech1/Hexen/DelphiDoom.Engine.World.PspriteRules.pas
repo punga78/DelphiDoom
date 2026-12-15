@@ -1316,14 +1316,14 @@ begin
     player.damagecount := 0;
     player.bonuscount := 0;
 
-    palette := V_ReadPalette(PU_STATIC);
+    palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     pal := @palette[STARTSCOURGEPAL * 768];
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
     I_SetPalette(pal);
 {$ENDIF}
-    V_SetPalette(pal);
+    TVideoRoutines.V_SetPalette(pal);
     Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(STARTSCOURGEPAL);
   end;
@@ -1347,14 +1347,14 @@ begin
     begin // reset back to original playpal
       pl := 0;
     end;
-    palette := V_ReadPalette(PU_STATIC);
+    palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     pal := @palette[pl * 768];
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
     I_SetPalette(pal);
 {$ENDIF}
-    V_SetPalette(pal);
+    TVideoRoutines.V_SetPalette(pal);
     Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(pl);
   end;
@@ -1984,14 +1984,14 @@ begin
     player.damagecount := 0;
     player.bonuscount := 0;
 
-    palette := V_ReadPalette(PU_STATIC);
+    palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     pal := @palette[STARTHOLYPAL * 768];
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
     I_SetPalette(pal);
 {$ENDIF}
-    V_SetPalette(pal);
+    TVideoRoutines.V_SetPalette(pal);
     Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(STARTHOLYPAL);
   end;
@@ -2015,14 +2015,14 @@ begin
     begin // reset back to original playpal
       pl := 0;
     end;
-    palette := V_ReadPalette(PU_STATIC);
+    palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     pal := @palette[pl * 768];
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
     I_SetPalette(pal);
 {$ENDIF}
-    V_SetPalette(pal);
+    TVideoRoutines.V_SetPalette(pal);
     Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(pl);
   end;

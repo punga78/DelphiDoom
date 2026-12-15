@@ -47,13 +47,6 @@ function Info_States: IEngineInfoStates;
 
 //==============================================================================
 //
-// Info_GetMobjNumForDoomNum
-//
-//==============================================================================
-function Info_GetMobjNumForDoomNum(const ADoomedNumber: integer): integer;
-
-//==============================================================================
-//
 // Info_CheckStates
 //
 //==============================================================================
@@ -75,45 +68,10 @@ function Info_CheckSpriteNumForName(const AName: string): integer;
 
 //==============================================================================
 //
-// Info_GetMobjNumForName
-//
-//==============================================================================
-function Info_GetMobjNumForName(const AName: string): integer;
-
-//==============================================================================
-//
-// Info_GetMobjName
-//
-//==============================================================================
-function Info_GetMobjName(const AMobjNo: integer): string; overload;
-
-//==============================================================================
-//
-// Info_GetMobjName
-//
-//==============================================================================
-function Info_GetMobjName(const AMobjInfo: Pmobjinfo_t): string; overload;
-
-//==============================================================================
-//
-// Info_GetInheritance
-//
-//==============================================================================
-function Info_GetInheritance(const AMobjInfo: Pmobjinfo_t): integer;
-
-//==============================================================================
-//
 // Info_InitStateOwners
 //
 //==============================================================================
 procedure Info_InitStateOwners;
-
-//==============================================================================
-//
-// Info_SaveActions
-//
-//==============================================================================
-procedure Info_SaveActions;
 
 // MBF21 groups
 const
@@ -309,11 +267,6 @@ begin
   Result := TInfoCommonRoutines.Info_States;
 end;
 
-function Info_GetMobjNumForDoomNum(const ADoomedNumber: integer): integer;
-begin
-  Result := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(ADoomedNumber);
-end;
-
 procedure Info_CheckStates;
 begin
   TInfoCommonRoutines.Info_CheckStates;
@@ -329,34 +282,9 @@ begin
   Result := TInfoCommonRoutines.Info_CheckSpriteNumForName(AName);
 end;
 
-function Info_GetMobjNumForName(const AName: string): integer;
-begin
-  Result := TInfoCommonRoutines.Info_GetMobjNumForName(AName);
-end;
-
-function Info_GetMobjName(const AMobjNo: integer): string;
-begin
-  Result := TInfoCommonRoutines.Info_GetMobjName(AMobjNo);
-end;
-
-function Info_GetMobjName(const AMobjInfo: Pmobjinfo_t): string;
-begin
-  Result := TInfoCommonRoutines.Info_GetMobjName(AMobjInfo);
-end;
-
-function Info_GetInheritance(const AMobjInfo: Pmobjinfo_t): integer;
-begin
-  Result := TInfoCommonRoutines.Info_GetInheritance(AMobjInfo);
-end;
-
 procedure Info_InitStateOwners;
 begin
   TInfoCommonRoutines.Info_InitStateOwners;
-end;
-
-procedure Info_SaveActions;
-begin
-  TInfoCommonRoutines.Info_SaveActions;
 end;
 
 //==============================================================================

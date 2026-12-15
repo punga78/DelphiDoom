@@ -241,9 +241,9 @@ begin
 
   LDn := atoi(LTmp, 0);
   if LDn >= 1 then
-    LMobjno := Info_GetMobjNumForDoomNum(LDn)
+    LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else
-    LMobjno := Info_GetMobjNumForName(LTmp);
+    LMobjno := TInfoCommonRoutines.Info_GetMobjNumForName(LTmp);
   if (LMobjno > 0) and (LMobjno < nummobjtypes) then
   begin
     LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, LMobjno);
@@ -289,9 +289,9 @@ begin
 
   LDn := atoi(LParm, 0);
   if LDn >= 1 then
-    LMobjno := Info_GetMobjNumForDoomNum(LDn)
+    LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else
-    LMobjno := Info_GetMobjNumForName(LParm);
+    LMobjno := TInfoCommonRoutines.Info_GetMobjNumForName(LParm);
 
   if (LMobjno <= 0) or (LMobjno >= nummobjtypes) then
   begin
@@ -327,8 +327,8 @@ end;
 class procedure TMobjBaseRoutines.MObj_Init;
 begin
   TMobjListState.mobjlist := TMobjList.Create;
-  C_AddCmd('spawnmobj, p_spawnmobj', @CmdSpawnMobj);
-  C_AddCmd('summon', @CmdSummon);
+  TConsoleCommandRoutines.C_AddCmd('spawnmobj, p_spawnmobj', @CmdSpawnMobj);
+  TConsoleCommandRoutines.C_AddCmd('summon', @CmdSummon);
 end;
 
 //==============================================================================
@@ -412,7 +412,7 @@ begin
 
     inc(LCycle_counter);
     if LCycle_counter > MOBJ_CYCLE_LIMIT then
-      I_Error('P_SetMobjState(): Infinite state cycle detected in object "%s"!', [Info_GetMobjName(AMobj.info)]);
+      I_Error('P_SetMobjState(): Infinite state cycle detected in object "%s"!', [TInfoCommonRoutines.Info_GetMobjName(AMobj.info)]);
   until AMobj.tics <> 0;
 
   result := true;

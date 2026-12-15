@@ -516,13 +516,13 @@ begin
       else
         x1 := 426 - (320 - x);
 
-      V_DrawPatch(x1, y, SCN_ST426, p, false);
+      TVideoRoutines.V_DrawPatch(x1, y, SCN_ST426, p, false);
     end
     else
-      V_DrawPatch(x + (426 - 320) div 2, y, SCN_ST426, p, false);
+      TVideoRoutines.V_DrawPatch(x + (426 - 320) div 2, y, SCN_ST426, p, false);
   end
   else
-    V_DrawPatch(x, y, SCN_ST, p, false);
+    TVideoRoutines.V_DrawPatch(x, y, SCN_ST, p, false);
 end;
 
 //==============================================================================

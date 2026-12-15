@@ -154,7 +154,7 @@ end;
 
 function TEngineExportNames.ThingName(AIndex: Integer): string;
 begin
-  Result := Info_GetMobjName(AIndex);
+  Result := TInfoCommonRoutines.Info_GetMobjName(AIndex);
 end;
 
 function TEngineExportNames.SoundName(ASound: Integer): string;

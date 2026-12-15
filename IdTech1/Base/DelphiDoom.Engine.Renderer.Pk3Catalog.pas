@@ -60,7 +60,7 @@ end;
 
 function TEngineRendererPk3Catalog.TextureNumber(const AName: string): Integer;
 begin
-  Result := R_CheckTextureNumForName(AName);
+  Result := TRendererData.R_CheckTextureNumForName(AName);
 end;
 
 end.

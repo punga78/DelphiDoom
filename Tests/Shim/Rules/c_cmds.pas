@@ -11,12 +11,23 @@ unit c_cmds;
 
 interface
 
-procedure C_ExecuteCmd(const cmd: string);
+type
+  /// <summary>
+  ///   The console commands of the real c_cmds that the rules call (issue #273: no free delegate any more).
+  /// </summary>
+  TConsoleCommandRoutines = class sealed
+  public
+    /// <summary>
+    ///   Does nothing: the rule tests do not run console commands.
+    /// </summary>
+    class function C_ExecuteCmd(const AName: string): boolean; static;
+  end;
 
 implementation
 
-procedure C_ExecuteCmd(const cmd: string);
+class function TConsoleCommandRoutines.C_ExecuteCmd(const AName: string): boolean;
 begin
+  Result := False;
 end;
 
 end.

@@ -914,7 +914,7 @@ begin
       // don't die in auto map,
       // switch view prior to dying
       TAutomapRoutines.amstate := am_inactive;
-      AM_Stop;
+      TAutomapRoutines.AM_Stop;
     end;
 
   end;
@@ -934,7 +934,7 @@ begin
 
   if target.player <> nil then    // JVAL: Script Events
     TScriptMainRoutines.PS_EventPlayerDied(TDelphiRoutines.pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
-  PS_EventActorDied(target, source); // JVAL: Script Events
+  TScriptMainRoutines.PS_EventActorDied(target, source); // JVAL: Script Events
 
   // Drop stuff.
   // This determines the kind of object spawned

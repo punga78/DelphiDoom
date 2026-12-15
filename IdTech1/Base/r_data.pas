@@ -102,15 +102,6 @@ function R_NewFlatNumForLump(const ALump: integer): integer;
 //==============================================================================
 
 //==============================================================================
-// R_CheckTextureNumForName
-//
-// Called by P_Ticker for switches and animations,
-// returns the texture number for the texture name.
-//
-//==============================================================================
-function R_CheckTextureNumForName(const AName: string): integer;
-
-//==============================================================================
 //
 // R_SafeTextureNumForName
 //
@@ -424,11 +415,6 @@ begin
 end;
 
 {$ENDIF}
-function R_CheckTextureNumForName(const AName: string): integer;
-begin
-  Result := TRendererData.R_CheckTextureNumForName(AName);
-end;
-
 function R_SafeTextureNumForName(const AName: string): integer;
 begin
   Result := TRendererData.R_SafeTextureNumForName(AName);

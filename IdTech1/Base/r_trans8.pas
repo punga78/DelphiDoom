@@ -236,7 +236,7 @@ begin
       for LK := 0 to 255 do
       begin
         LC := TRendererHires.R_ColorAverage(LPalL[LK], LC1, LFactor);
-        LPtrans8^ := V_FindAproxColorIndex(@LPalL, LC) and $FF;
+        LPtrans8^ := TVideoRoutines.V_FindAproxColorIndex(@LPalL, LC) and $FF;
         inc(LPtrans8);
       end;
     end;
@@ -284,7 +284,7 @@ begin
       begin
         LC := TRendererHires.R_ColorAdd(LPalL[LK], LC1);
         if (LI = 0) or (LI = 8) then
-          LPtrans8^ := V_FindAproxColorIndex(@LPalL, LC) and $FF
+          LPtrans8^ := TVideoRoutines.V_FindAproxColorIndex(@LPalL, LC) and $FF
         else
           LPtrans8^ := TVideoRoutines.V_FindAproxColorIndexExcluding(@LPalL, LC, 0, 255, LK) and $FF;
         inc(LPtrans8);
@@ -332,7 +332,7 @@ begin
       begin
         LC := TRendererHires.R_ColorSubtract(LPalL[LK], LC1);
         if (LI = 0) or (LI = 8) then
-          LPtrans8^ := V_FindAproxColorIndex(@LPalL, LC) and $FF
+          LPtrans8^ := TVideoRoutines.V_FindAproxColorIndex(@LPalL, LC) and $FF
         else
           LPtrans8^ := TVideoRoutines.V_FindAproxColorIndexExcluding(@LPalL, LC, 0, 255, LK) and $FF;
         inc(LPtrans8);
@@ -370,7 +370,7 @@ begin
       for LG := 0 to FASTTABLECHANNEL - 1 do
         for LB := 0 to FASTTABLECHANNEL - 1 do
         begin
-          LPtrans8^ := V_FindAproxColorIndex(LPalL,
+          LPtrans8^ := TVideoRoutines.V_FindAproxColorIndex(LPalL,
                           LR shl (16 + FASTTABLESHIFT) + LG shl (8 + FASTTABLESHIFT) + LB shl FASTTABLESHIFT +
                           // extra parenthesis help the compiler to precalc the whole expresion below
                           (((1 shl FASTTABLESHIFT) shr 1) shl 16 + ((1 shl FASTTABLESHIFT) shr 1) shl 8 + ((1 shl FASTTABLESHIFT) shr 1))
@@ -593,7 +593,7 @@ begin
     for LG := 0 to FASTTABLECHANNEL - 1 do
       for LB := 0 to FASTTABLECHANNEL - 1 do
       begin
-        LPtrans8^ := V_FindAproxColorIndex(LPal,
+        LPtrans8^ := TVideoRoutines.V_FindAproxColorIndex(LPal,
                           LR shl (16 + FASTTABLESHIFT) + LG shl (8 + FASTTABLESHIFT) + LB shl FASTTABLESHIFT +
                           // extra parenthesis help the compiler to precalc the whole expresion below
                           (((1 shl FASTTABLESHIFT) shr 1) shl 16 + ((1 shl FASTTABLESHIFT) shr 1) shl 8 + ((1 shl FASTTABLESHIFT) shr 1))

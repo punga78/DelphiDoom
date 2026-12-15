@@ -725,7 +725,7 @@ begin
           ((TMapCheck.Thing.target._type = Ord(MT_KNIGHT)) and (thing._type = Ord(MT_BRUISER))) or
           ((TMapCheck.Thing.target._type = Ord(MT_BRUISER)) and (thing._type = Ord(MT_KNIGHT))) or
           // JVAL: 20211126 - Inherited actors do not hurt each other
-      (Info_GetInheritance(TMapCheck.Thing.target.info) = Info_GetInheritance(thing.info))) then
+      (TInfoCommonRoutines.Info_GetInheritance(TMapCheck.Thing.target.info) = TInfoCommonRoutines.Info_GetInheritance(thing.info))) then
       begin
         // Don't hit same species as originator.
         if thing = TMapCheck.Thing.target then
@@ -747,7 +747,7 @@ begin
     begin
       if (TMapCheck.Thing.target <> nil) and
         (TCommonFriendActions.P_ProjectileImmune(thing, TMapCheck.Thing.target) or
-         (Info_GetInheritance(TMapCheck.Thing.target.info) = Info_GetInheritance(thing.info))) then
+         (TInfoCommonRoutines.Info_GetInheritance(TMapCheck.Thing.target.info) = TInfoCommonRoutines.Info_GetInheritance(thing.info))) then
       begin
         // Don't hit same species as originator.
         if thing = TMapCheck.Thing.target then
@@ -934,7 +934,7 @@ begin
         begin
           st := thing.info.crushstate;
           if thing.bloodcolor <> 0 then
-            R_SetMobjBloodTranslation(thing, thing.bloodcolor);
+            TRendererTranslations.R_SetMobjBloodTranslation(thing, thing.bloodcolor);
         end
         else
         begin
@@ -947,7 +947,7 @@ begin
           begin
             st := Ord(S_GIBS);
             if thing.bloodcolor <> 0 then
-              R_SetMobjBloodTranslation(thing, thing.bloodcolor);
+              TRendererTranslations.R_SetMobjBloodTranslation(thing, thing.bloodcolor);
           end;
         end;
         if thing.state <> @states[st] then
@@ -960,7 +960,7 @@ begin
   begin
     TMobjBaseRoutines.P_SetMobjState(thing, S_GIBS);
     if thing.bloodcolor <> 0 then
-      R_SetMobjBloodTranslation(thing, thing.bloodcolor);
+      TRendererTranslations.R_SetMobjBloodTranslation(thing, thing.bloodcolor);
   end;
 
   thing.flags := thing.flags and not MF_SOLID;
@@ -1095,7 +1095,7 @@ end;
 //==============================================================================
 class function TMapRoutines.P_PointInSector(const x: fixed_t; const y: fixed_t): Psector_t;
 begin
-  if G_IsOldDemoPlaying and TSetupBaseRoutines.hasvanillanodes then
+  if TGameRoutines.G_IsOldDemoPlaying and TSetupBaseRoutines.hasvanillanodes then
     result := TMapLocalRoutines.P_PointInSectorVanilla(x, y)
   else
     result := TRendererMain.R_PointInSubSector(x, y).sector;

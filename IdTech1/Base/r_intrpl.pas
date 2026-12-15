@@ -312,11 +312,11 @@ begin
     TRendererInterpolationLocal.istructs[i].realsize := 0;
     TRendererInterpolationLocal.istructs[i].items := nil;
   end;
-  MT_ZeroMemory(@TRendererInterpolationLocal.imobjs, SizeOf(TRendererInterpolationLocal.imobjs));
-  MT_ZeroMemory(@TRendererInterpolationLocal.isectors, SizeOf(TRendererInterpolationLocal.isectors));
+  TWorkerRoutines.MT_ZeroMemory(@TRendererInterpolationLocal.imobjs, SizeOf(TRendererInterpolationLocal.imobjs));
+  TWorkerRoutines.MT_ZeroMemory(@TRendererInterpolationLocal.isectors, SizeOf(TRendererInterpolationLocal.isectors));
   TRendererInterpolationLocal.numismobjs := 0;
-  C_AddCmd('interpolate, interpolation, setinterpolation, r_interpolate', @TRendererInterpolationLocal.CmdInterpolate);
-  C_AddCmd('interpolateoncapped, r_interpolateoncapped', @TRendererInterpolationLocal.CmdInterpolateOncapped);
+  TConsoleCommandRoutines.C_AddCmd('interpolate, interpolation, setinterpolation, r_interpolate', @TRendererInterpolationLocal.CmdInterpolate);
+  TConsoleCommandRoutines.C_AddCmd('interpolateoncapped, r_interpolateoncapped', @TRendererInterpolationLocal.CmdInterpolateOncapped);
 end;
 
 //==============================================================================
@@ -811,8 +811,8 @@ begin
       exit;
 
 {$IFDEF DEBUG}
-  I_DevWarning('R_StoreInterpolationData(): - start - fractime = %5.3f, gametic = %d'#13#10, [I_GetFracTime / FRACUNIT, TGameSession.GameTic]);
-  I_DevWarning('R_StoreInterpolationData(): - gametic = %d, tick = %d, time = %d'#13#10, [TGameSession.GameTic, tick, I_GetTime]);
+  I_DevWarning('R_StoreInterpolationData(): - start - fractime = %5.3f, gametic = %d'#13#10, [TSystemRoutines.I_GetFracTime / FRACUNIT, TGameSession.GameTic]);
+  I_DevWarning('R_StoreInterpolationData(): - gametic = %d, tick = %d, time = %d'#13#10, [TGameSession.GameTic, tick, TSystemRoutines.I_GetTime]);
 {$ENDIF}
   TRendererInterpolationLocal.prevtic := TGameSession.GameTic;
   TRendererInterpolationLocal.interpolationcount := counts;
@@ -912,7 +912,7 @@ begin
     th := th.next;
   end;
 {$IFDEF DEBUG}
-  I_DevWarning('R_StoreInterpolationData(): - finished - fractime = %5.3f, gametic = %d'#13#10, [I_GetFracTime / FRACUNIT, TGameSession.GameTic]);
+  I_DevWarning('R_StoreInterpolationData(): - finished - fractime = %5.3f, gametic = %d'#13#10, [TSystemRoutines.I_GetFracTime / FRACUNIT, TGameSession.GameTic]);
 {$ENDIF}
 end;
 
@@ -1181,7 +1181,7 @@ var
   r1, r2, r3, r4: mt_range_t;
   cpus: integer;
 begin
-  cpus := I_GetNumCPUs;
+  cpus := TSystemRoutines.I_GetNumCPUs;
   if usemultithread and (cpus >= 4) and (TRendererInterpolationLocal.R_TotalInterpolationItems > 1024) then
   begin
     if cpus = 4 then
@@ -1325,7 +1325,7 @@ begin
     exit;
   end;
 
-  fractime := I_GetFracTime;
+  fractime := TSystemRoutines.I_GetFracTime;
   ticfrac := fractime - interpolationstarttime;
   if interpolateprecise then
     ticfrac := ticfrac + TRendererInterpolationLocal.frametime;
@@ -1351,7 +1351,7 @@ begin
 
     ticfrac_f := ticfrac / FRACUNIT;
 
-    cpus := I_GetNumCPUs;
+    cpus := TSystemRoutines.I_GetNumCPUs;
     if usemultithread and (cpus >= 4) and (TRendererInterpolationLocal.R_TotalInterpolationItems > 1024) then
     begin
       if cpus = 4 then
@@ -1429,7 +1429,7 @@ begin
     end;
 
   end;
-  TRendererInterpolationLocal.frametime := I_GetFracTime - TRendererInterpolationLocal.frametime;
+  TRendererInterpolationLocal.frametime := TSystemRoutines.I_GetFracTime - TRendererInterpolationLocal.frametime;
 end;
 
 //==============================================================================

@@ -347,7 +347,7 @@ var
   LRp: Pradixplayer_t;
   LW: integer;
 begin
-  LRp := RX_PlayerState(AP);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(AP);
   LW := Ord(AP.readyweapon);
   if (LW < 0) or (LW >= NUMRADIXWEAPONS) then
   begin
@@ -404,7 +404,7 @@ var
   LAmmos: array[0..Ord(NUMAMMO) - 1] of integer;
   LIndex: integer;
 begin
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   LAmmotype := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
   if (LAmmotype < 0) or (LAmmotype >= Ord(NUMAMMO)) then
@@ -629,7 +629,7 @@ var
   LIndex: integer;
   LId: integer;
 begin
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   if AVolley.Drain > 0 then
   begin
@@ -680,7 +680,7 @@ begin
   if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   // JVAL: 20200412 -> Do not fire if low on energy
   if not TRadixWeaponRules.HasPlasmaEnergy(LRp.energy) then
@@ -689,7 +689,7 @@ begin
   RX_WeaponFlash(APlayer);
 
   if radixplasma_id < 0 then
-    radixplasma_id := Info_GetMobjNumForName('MT_RADIXPLASMA');
+    radixplasma_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPLASMA');
 
   LVolley := TRadixWeaponRules.NeutronVolley(LRp.neutroncannonlevel, LRp.energy,
     LRp.weaponflags and PWF_NEURONCANNON <> 0,
@@ -728,7 +728,7 @@ begin
   RX_WeaponFlash(APlayer);
 
   if radixepcshell_id < 0 then
-    radixepcshell_id := Info_GetMobjNumForName('MT_RADIXEPCSHELL');
+    radixepcshell_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXEPCSHELL');
 
   LAccuracy := TRadixWeaponRules.EpcAccuracy(ATbl);
   for LIndex := 0 to LActualammo - 1 do
@@ -827,7 +827,7 @@ begin
   if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   // JVAL: 20200412 -> Do not fire if low on energy
   if not TRadixWeaponRules.HasPlasmaEnergy(LRp.energy) then
@@ -836,10 +836,10 @@ begin
   RX_WeaponFlash(APlayer);
 
   if radixplasmaspreadleft_id < 0 then
-    radixplasmaspreadleft_id := Info_GetMobjNumForName('MT_RADIXPLASMASPREADLEFT');
+    radixplasmaspreadleft_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPLASMASPREADLEFT');
 
   if radixplasmaspreadright_id < 0 then
-    radixplasmaspreadright_id := Info_GetMobjNumForName('MT_RADIXPLASMASPREADRIGHT');
+    radixplasmaspreadright_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPLASMASPREADRIGHT');
 
   LVolley := TRadixWeaponRules.SpreaderVolley(LRp.neutronspreaderlevel, LRp.energy,
     LRp.weaponflags and PWF_NEURONSPREADER <> 0,
@@ -873,7 +873,7 @@ begin
   RX_WeaponFlash(APlayer);
 
   if radixseekingmissile_id < 0 then
-    radixseekingmissile_id := Info_GetMobjNumForName('MT_RADIXSEEKINGMISSILE');
+    radixseekingmissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXSEEKINGMISSILE');
 
   LAmmoid := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
   if (LAmmoid < 0) or (LAmmoid >= Ord(NUMAMMO)) then
@@ -918,7 +918,7 @@ begin
     exit;
   dec(APlayer.ammo[LAmmoid]);
 
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
   if LRp.weaponflags and AFlag <> 0 then
   begin
     RX_SpawnPlayerMissileOffsZ(APlayer.mo, AId, -32 * FRACUNIT, AZ);
@@ -950,7 +950,7 @@ begin
   RX_WeaponFlash(APlayer);
 
   if radixnuke_id < 0 then
-    radixnuke_id := Info_GetMobjNumForName('MT_RADIXNUKE');
+    radixnuke_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXNUKE');
 
   RX_FireAlternating(APlayer, radixnuke_id, PWF_NUKE, -8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET);
 end;
@@ -974,7 +974,7 @@ begin
   RX_WeaponFlash(APlayer);
 
   if radixphasetorpedo_id < 0 then
-    radixphasetorpedo_id := Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
+    radixphasetorpedo_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
 
   RX_FireAlternating(APlayer, radixphasetorpedo_id, PWF_PHASETORPEDO,
     8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET);
@@ -1024,7 +1024,7 @@ begin
   TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_PARAM_NOTORPEDOSPLIT, 1);
 
   if radixphasetorpedo_id < 0 then
-    radixphasetorpedo_id := Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
+    radixphasetorpedo_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
   if radixphasetorpedo_id < 0 then
     exit;
 
@@ -1052,7 +1052,7 @@ var
   LIndex: integer;
   LW: integer;
 begin
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   // not enough energy: change weapon (P_CheckAmmo of Rad-X did it before the attack state)
   if LRp.gravitywave > 0 then
@@ -1065,7 +1065,7 @@ begin
     if (LRp.gravitywave > 0) and (LRp.energy >= GRAVITYWAVEENERGY) then
     begin
       if radixgravitywave_id < 0 then
-        radixgravitywave_id := Info_GetMobjNumForName('MT_RADIXGRAVITYWAVE');
+        radixgravitywave_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXGRAVITYWAVE');
 
       dec(LRp.gravitywave);
       LRp.energy := LRp.energy - GRAVITYWAVEENERGY;
@@ -1097,7 +1097,7 @@ var
 class procedure TRadixWeaponsRoutines.A_FireALDS(const APlayer: Pplayer_t);
 begin
   if radixaldslaser_id < 0 then
-    radixaldslaser_id := Info_GetMobjNumForName('MT_ALDSLASER');
+    radixaldslaser_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ALDSLASER');
 
   if APlayer.extralight = 0 then
     APlayer.extralight := 1;
@@ -1178,7 +1178,7 @@ class procedure TRadixWeaponsRoutines.RX_FirePlasmaBomb(const APlayer: Pplayer_t
 var
   LRp: Pradixplayer_t;
 begin
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   if not TRadixWeaponRules.CanFirePlasmaBomb(LRp.plasmabombs, LRp.plasmabombcount) then
     exit;
@@ -1201,7 +1201,7 @@ var
   LRp: Pradixplayer_t;
   LIndex: integer;
 begin
-  LRp := RX_PlayerState(AP);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(AP);
 
   // a new level starts its time again (Rad-X cleared lastfire when the player was spawned)
   for LIndex := 0 to NUMRADIXWEAPONS - 1 do

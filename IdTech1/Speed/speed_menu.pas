@@ -229,7 +229,7 @@ begin
   // a championship begins with the first course
   if speed_gametype = SH_GAME_CHAMPIONSHIP then
     LCourse := 1;
-  G_DeferedInitNew(skill_t(speedskill), 1, LCourse);
+  TGameRoutines.G_DeferedInitNew(skill_t(speedskill), 1, LCourse);
   TMenuRoutines.menuactive := false;
 end;
 

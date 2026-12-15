@@ -172,7 +172,7 @@ begin
       Result := Result + SPACE_WIDTH
     else
     begin
-      V_DrawPatch(Result, AY, AScreen, LPatch, false);
+      TVideoRoutines.V_DrawPatch(Result, AY, AScreen, LPatch, false);
       Result := Result + LPatch.width + CHAR_SPACING;
     end;
   end;

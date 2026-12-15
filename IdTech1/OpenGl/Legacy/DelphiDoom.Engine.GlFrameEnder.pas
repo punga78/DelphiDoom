@@ -341,10 +341,10 @@ begin
           yovr := TScriptOverlayImports.OVR_OverlayHeight;
           if yovr > y1 then
             y1 := yovr;
-          sub_y1 := V_PreserveY(THudRoutines.HU_Height);
+          sub_y1 := TVideoRoutines.V_PreserveY(THudRoutines.HU_Height);
           if sub_y1 > y1 then
             y1 := sub_y1;
-          sub_y1 := V_PreserveY(TRendererDraw.diskbusy_height);
+          sub_y1 := TVideoRoutines.V_PreserveY(TRendererDraw.diskbusy_height);
           if sub_y1 > y1 then
             y1 := sub_y1;
           if FLastY1 = MAXINT then
@@ -359,7 +359,7 @@ begin
           else
             y2 := GLDRAWHEIGHT;
           if TGameSession.DemoPlayback then
-            y2 := y2 - V_PreserveY(10);
+            y2 := y2 - TVideoRoutines.V_PreserveY(10);
           glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y2, GLDRAWWIDTH, GLDRAWHEIGHT - y2, GL_BGRA, GL_UNSIGNED_BYTE, @TVideoDataRoutines.screen32[y2 * GLDRAWWIDTH]);
         end;
       end
@@ -374,7 +374,7 @@ begin
     else
     begin
       FOverlayCreated := True;
-      FSubY2 := V_PreserveY(ST_Y);
+      FSubY2 := TVideoRoutines.V_PreserveY(ST_Y);
       glTexImage2D(GL_TEXTURE_2D, 0, 4, GLDRAWTEXWIDTH, GLDRAWTEXHEIGHT, 0, GL_BGRA, GL_UNSIGNED_BYTE, TVideoDataRoutines.screen32);
     end;
 {$ELSE}

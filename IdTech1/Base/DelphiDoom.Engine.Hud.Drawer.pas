@@ -115,7 +115,7 @@ const
 class function TEngineHudDrawer.ScreenWidthOfLines: Integer;
 begin
 {$IFDEF OPENGL}
-  Result := V_GetScreenWidth(SCN_FG);
+  Result := TVideoRoutines.V_GetScreenWidth(SCN_FG);
 {$ELSE}
   Result := 320;
 {$ENDIF}
@@ -187,13 +187,13 @@ begin
   THudTextLayout.Line(ALine, FWidths, ScreenWidthOfLines, LINE_LAST_CHAR, ACursor, FLayout);
   LGlyphs := FLayout.Glyphs;
   for LIndex := 0 to FLayout.Count - 1 do
-    V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, THudRoutines.hu_font[LGlyphs[LIndex].Index],
+    TVideoRoutines.V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, THudRoutines.hu_font[LGlyphs[LIndex].Index],
 {$IFDEF OPENGL}false
 {$ELSE}true
 {$ENDIF});
   // draw the cursor if requested
   if FLayout.CursorFits then
-    V_DrawPatch(FLayout.CursorX, FLayout.CursorY, SCN_FG,
+    TVideoRoutines.V_DrawPatch(FLayout.CursorX, FLayout.CursorY, SCN_FG,
       Ppatch_tPArray(@THudRoutines.hu_font)[Ord('_') - ALine.StartChar], true);
 end;
 
@@ -210,9 +210,9 @@ begin
   begin
     lh := THudRoutines.hu_font[0].height + 1;
     lh := lh * HUD_MAX_LINE_ROWS;
-    y := V_PreserveY(ALine.Y);
+    y := TVideoRoutines.V_PreserveY(ALine.Y);
     yoffset := y * SCREENWIDTH;
-    while y < V_PreserveY(ALine.Y) + V_PreserveY(lh) + 1 do
+    while y < TVideoRoutines.V_PreserveY(ALine.Y) + TVideoRoutines.V_PreserveY(lh) + 1 do
     begin
       if (y < TRendererDraw.viewwindowy) or (y >= TRendererDraw.viewwindowy + TRendererDraw.viewheight) then
 {$IFDEF OPENGL}
@@ -279,14 +279,14 @@ var
 begin
   LText := FView.FpsText;
 {$IFDEF OPENGL}
-  x := V_GetScreenWidth(SCN_FG) - 9;
+  x := TVideoRoutines.V_GetScreenWidth(SCN_FG) - 9;
   y := 1;
   for i := length(LText) downto 1 do
   begin
     if LText[i] <> ' ' then
     begin
       c := Ord(toupper(LText[i])) - Ord(HU_FONTSTART);
-      V_DrawPatch(x, y, SCN_FG, THudRoutines.hu_font[c], false);
+      TVideoRoutines.V_DrawPatch(x, y, SCN_FG, THudRoutines.hu_font[c], false);
       x := x - 8;
     end
     else
@@ -319,7 +319,7 @@ begin
     if LText[i] <> ' ' then
     begin
       c := Ord(toupper(LText[i])) - Ord(HU_FONTSTART);
-      V_DrawPatch(x, y, SCN_FG, THudRoutines.hu_font[c], true);
+      TVideoRoutines.V_DrawPatch(x, y, SCN_FG, THudRoutines.hu_font[c], true);
       x := x - 8;
     end
     else
@@ -369,9 +369,9 @@ begin
 
   p := FCrosshairs[cidx];
   if screenblocks > 10 then
-    V_DrawPatch(160 + dx, 100, SCN_FG, p, true)
+    TVideoRoutines.V_DrawPatch(160 + dx, 100, SCN_FG, p, true)
   else
-    V_DrawPatch(160 + dx, 84, SCN_FG, p, true);
+    TVideoRoutines.V_DrawPatch(160 + dx, 84, SCN_FG, p, true);
 end;
 
 {$IF DEFINED(DOOM) OR DEFINED(STRIFE)}
@@ -447,7 +447,7 @@ begin
     else
       TVideoRoutines.v_translation := oldtranslation;
 
-    V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, THudRoutines.hu_font[LGlyphs[LIndex].Index], true);
+    TVideoRoutines.V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, THudRoutines.hu_font[LGlyphs[LIndex].Index], true);
   end;
 
   Z_ChangeTag(newtranslation, PU_CACHE);
@@ -546,7 +546,7 @@ begin
   THudTextLayout.Wrapped(AText, AX, AY, FYellowWidths, Ord(HU_FONTSTART), 12, 320 - 20, FLayout);
   LGlyphs := FLayout.Glyphs;
   for LIndex := 0 to FLayout.Count - 1 do
-    V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, AScreen, THudRoutines.yfont[LGlyphs[LIndex].Index],
+    TVideoRoutines.V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, AScreen, THudRoutines.yfont[LGlyphs[LIndex].Index],
       AScreen = SCN_FG);
 end;
 {$ENDIF}

@@ -317,7 +317,7 @@ begin
   end
   else
   begin
-    LNumthreads := I_GetNumCPUs;
+    LNumthreads := TSystemRoutines.I_GetNumCPUs;
     if LNumthreads < 2 then
       LNumthreads := 2
     else if LNumthreads > MAXFLATRENDERINGTHREADS8 then
@@ -587,7 +587,7 @@ begin
   end
   else
   begin
-    LNumthreads := I_GetNumCPUs;
+    LNumthreads := TSystemRoutines.I_GetNumCPUs;
     if LNumthreads < 2 then
       LNumthreads := 2
     else if LNumthreads > MAXFLATRENDERINGTHREADS8 then

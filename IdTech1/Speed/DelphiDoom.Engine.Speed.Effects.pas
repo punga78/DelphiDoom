@@ -107,7 +107,7 @@ var
 begin
   Inc(FParticles);
   if FParticleTypes[AKind] = -2 then
-    FParticleTypes[AKind] := Info_GetMobjNumForName(TSpeedWorldActors.ParticleActorName(AKind));
+    FParticleTypes[AKind] := TInfoCommonRoutines.Info_GetMobjNumForName(TSpeedWorldActors.ParticleActorName(AKind));
   if FParticleTypes[AKind] < 0 then
     Exit;
   LMobj := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, FParticleTypes[AKind]);

@@ -191,10 +191,10 @@ begin
   for LIndex := 0 to 255 do
     LCpal[LIndex] := (LongWord(LPlaypal[LIndex * 3]) shl 16) or (LongWord(LPlaypal[LIndex * 3 + 1]) shl 8) or LPlaypal[LIndex * 3 + 2];
   Z_ChangeTag(LPlaypal, PU_CACHE);
-  TRadixHudData.hud_black := V_FindAproxColorIndex(@LCpal, $0, 1, 255);
-  TRadixHudData.hud_blue := V_FindAproxColorIndex(@LCpal, $80, 1, 255);
-  TRadixHudData.hud_yellow := V_FindAproxColorIndex(@LCpal, $FFFF00, 1, 255);
-  TRadixHudData.hud_lightblue := V_FindAproxColorIndex(@LCpal, $FF, 1, 255);
+  TRadixHudData.hud_black := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $0, 1, 255);
+  TRadixHudData.hud_blue := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $80, 1, 255);
+  TRadixHudData.hud_yellow := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $FFFF00, 1, 255);
+  TRadixHudData.hud_lightblue := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $FF, 1, 255);
   for LIndex := 0 to 6 do
     TRadixHudData.cockpitspeed[LIndex] := TRadixHudData.hud_black;
 
@@ -464,7 +464,7 @@ begin
     exit;
 
   LB := screens[SCN_HUD][HUD_WIDTH * AY + AX]; // JVAL: 20200316 - Keep background color
-  V_DrawPatch(AX, AY, SCN_HUD, ABar, false);
+  TVideoRoutines.V_DrawPatch(AX, AY, SCN_HUD, ABar, false);
 
   // Fill with background color:
   for LSecondIndex := AY to AY + ABar.height - 1 do
@@ -481,23 +481,23 @@ class procedure TRadixHudRoutines.RX_HudDrawPowerUpIcons;
 begin
   // Rapid shield icon
   if TRadixHudGauges.PowerUpVisible(TRadixHudData.hud_radix.radixpowers[Ord(rpu_rapidshield)]) then
-    V_DrawPatch(300, 22, SCN_HUD, TRadixHudData.PowerUpIcons[0], false);
+    TVideoRoutines.V_DrawPatch(300, 22, SCN_HUD, TRadixHudData.PowerUpIcons[0], false);
 
   // Rapid energy icon
   if TRadixHudGauges.PowerUpVisible(TRadixHudData.hud_radix.radixpowers[Ord(rpu_rapidenergy)]) then
-    V_DrawPatch(300, 42, SCN_HUD, TRadixHudData.PowerUpIcons[1], false);
+    TVideoRoutines.V_DrawPatch(300, 42, SCN_HUD, TRadixHudData.PowerUpIcons[1], false);
 
   // Maneuver jets icon
   if TRadixHudGauges.PowerUpVisible(TRadixHudData.hud_radix.radixpowers[Ord(rpu_maneuverjets)]) then
-    V_DrawPatch(300, 62, SCN_HUD, TRadixHudData.PowerUpIcons[2], false);
+    TVideoRoutines.V_DrawPatch(300, 62, SCN_HUD, TRadixHudData.PowerUpIcons[2], false);
 
   // Ultra shields icon
   if TRadixHudData.hud_player.health > PLAYERSPAWNSHIELD then
-    V_DrawPatch(300, 82, SCN_HUD, TRadixHudData.PowerUpIcons[3], false);
+    TVideoRoutines.V_DrawPatch(300, 82, SCN_HUD, TRadixHudData.PowerUpIcons[3], false);
 
   // ALDS icon
   if TRadixHudGauges.PowerUpVisible(TRadixHudData.hud_radix.radixpowers[Ord(rpu_alds)]) then
-    V_DrawPatch(300, 102, SCN_HUD, TRadixHudData.PowerUpIcons[4], false);
+    TVideoRoutines.V_DrawPatch(300, 102, SCN_HUD, TRadixHudData.PowerUpIcons[4], false);
 end;
 
 //==============================================================================
@@ -507,7 +507,7 @@ end;
 //==============================================================================
 class procedure TRadixHudRoutines.RX_HudDrawPlasmaBall;
 begin
-  V_DrawPatch(282, 0, SCN_HUD, TRadixHudData.PlasmaIcon, false);
+  TVideoRoutines.V_DrawPatch(282, 0, SCN_HUD, TRadixHudData.PlasmaIcon, false);
   TRadixMenuFontRoutines.M_WriteSmallText(305, 4, IntToStrZfill(2, TRadixHudData.hud_radix.plasmabombs), SCN_HUD);
 end;
 
@@ -542,9 +542,9 @@ begin
 
   LP := TRadixHudData.crosshairs[TRadixHudGauges.CrossHairIndex(Assigned(TRadixHudData.hud_radix.plinetarget), TTickState.LevelTime, TRadixHudData.hud_radix.pcrosstic)];
   if AWithstatusbar then
-    V_DrawPatch(160 - LP.width div 2, 100 - (STATUSBAR_HEIGHT + LP.height) div 2, SCN_HUD, LP, false)
+    TVideoRoutines.V_DrawPatch(160 - LP.width div 2, 100 - (STATUSBAR_HEIGHT + LP.height) div 2, SCN_HUD, LP, false)
   else
-    V_DrawPatch(160 - LP.width div 2, 100 - LP.height div 2, SCN_HUD, LP, false);
+    TVideoRoutines.V_DrawPatch(160 - LP.width div 2, 100 - LP.height div 2, SCN_HUD, LP, false);
 end;
 
 //==============================================================================
@@ -559,10 +559,10 @@ begin
   if not radix_drawkeybar then
     exit;
 
-  V_DrawPatch(AX, AY, SCN_HUD, AKbar, false);
+  TVideoRoutines.V_DrawPatch(AX, AY, SCN_HUD, AKbar, false);
   for LIndex := 0 to Ord(NUMCARDS) - 1 do
     if TRadixHudData.hud_player.cards[LIndex] then
-      V_DrawPatch(AX + LIndex * 8 + 2, AY + 2, SCN_HUD, TRadixHudData.stkeys[LIndex], false);
+      TVideoRoutines.V_DrawPatch(AX + LIndex * 8 + 2, AY + 2, SCN_HUD, TRadixHudData.stkeys[LIndex], false);
 end;
 
 //==============================================================================
@@ -605,7 +605,7 @@ begin
   else
     exit;
   LLevel := TDelphiRoutines.GetIntegerInRange(LLevel, 0, MAXNEUTRONCANNONLEVEL - 1);
-  V_DrawPatch(AX, AY, SCN_HUD, TRadixHudData.WeaponNumUse[neutronfirelevel[LLevel]], false);
+  TVideoRoutines.V_DrawPatch(AX, AY, SCN_HUD, TRadixHudData.WeaponNumUse[neutronfirelevel[LLevel]], false);
 end;
 
 //==============================================================================
@@ -621,10 +621,10 @@ var
   LIndex: integer;
 begin
   // Draw statusbar
-  V_DrawPatch(0, SB_Y, SCN_HUD, TRadixHudData.statusbarimage, false);
+  TVideoRoutines.V_DrawPatch(0, SB_Y, SCN_HUD, TRadixHudData.statusbarimage, false);
 
   // Draw ready weapon
-  V_DrawPatch(5, SB_Y + 4, SCN_HUD, TRadixHudData.weaponimages[RX_HudReadyWeapon], false);
+  TVideoRoutines.V_DrawPatch(5, SB_Y + 4, SCN_HUD, TRadixHudData.weaponimages[RX_HudReadyWeapon], false);
   RX_HudDrawWeaponLevel(60, SB_Y + 4);
 
   // Draw weapon indicators
@@ -638,14 +638,14 @@ begin
       LP := TRadixHudData.WeaponNumOn[LIndex]
     else
       LP := TRadixHudData.WeaponNumOff[LIndex];
-    V_DrawPatch(6 + weaponxlatpos[LIndex] * 8, SB_Y + 31, SCN_HUD, LP, false);
+    TVideoRoutines.V_DrawPatch(6 + weaponxlatpos[LIndex] * 8, SB_Y + 31, SCN_HUD, LP, false);
   end;
 
   // Draw kills
   RX_HudDrawKills(204, 227, SB_Y + 30);
 
   // Draw threat indicator
-  V_DrawPatch(290, SB_Y + 16, SCN_HUD, TRadixHudData.treatimages[TRadixHudGauges.ThreatLit(TRadixHudData.hud_radix.threat, TTickState.LevelTime)], false);
+  TVideoRoutines.V_DrawPatch(290, SB_Y + 16, SCN_HUD, TRadixHudData.treatimages[TRadixHudGauges.ThreatLit(TRadixHudData.hud_radix.threat, TTickState.LevelTime)], false);
 
   // Draw armor, shield and energy bars
   RX_HudDrawBar(189, SB_Y + 7, TRadixHudData.ArmourBar, TRadixHudData.hud_player.armorpoints);
@@ -667,10 +667,10 @@ begin
   TRadixMenuFontRoutines.M_WriteSmallText(96, SB_Y + 19, itoa(TRadixHudData.hud_player.ammo[2]), SCN_HUD);
   TRadixMenuFontRoutines.M_WriteSmallText(145, SB_Y + 19, itoa(TRadixHudData.hud_player.ammo[3]), SCN_HUD);
   case Ord(weaponinfo[RX_HudReadyWeapon].ammo) of
-    0: V_DrawPatch(75, SB_Y + 8, SCN_HUD, TRadixHudData.statammo[0], false);
-    1: V_DrawPatch(124, SB_Y + 8, SCN_HUD, TRadixHudData.statammo[1], false);
-    2: V_DrawPatch(75, SB_Y + 19, SCN_HUD, TRadixHudData.statammo[2], false);
-    3: V_DrawPatch(124, SB_Y + 19, SCN_HUD, TRadixHudData.statammo[3], false);
+    0: TVideoRoutines.V_DrawPatch(75, SB_Y + 8, SCN_HUD, TRadixHudData.statammo[0], false);
+    1: TVideoRoutines.V_DrawPatch(124, SB_Y + 8, SCN_HUD, TRadixHudData.statammo[1], false);
+    2: TVideoRoutines.V_DrawPatch(75, SB_Y + 19, SCN_HUD, TRadixHudData.statammo[2], false);
+    3: TVideoRoutines.V_DrawPatch(124, SB_Y + 19, SCN_HUD, TRadixHudData.statammo[3], false);
   end;
 
   // Draw power up icons
@@ -704,12 +704,12 @@ var
   LIndex: integer;
 begin
   // Draw cockpit
-  V_DrawPatch(0, 0, SCN_HUD, TRadixHudData.cockpit, false);
+  TVideoRoutines.V_DrawPatch(0, 0, SCN_HUD, TRadixHudData.cockpit, false);
   if not AFull then
     TDelphiRoutines.ZeroMemory(screens[SCN_HUD], HUD_WIDTH * COCKPIT_UP_PART);
 
   // Draw ready weapon
-  V_DrawPatch(23, 142, SCN_HUD, TRadixHudData.weaponimages[RX_HudReadyWeapon], false);
+  TVideoRoutines.V_DrawPatch(23, 142, SCN_HUD, TRadixHudData.weaponimages[RX_HudReadyWeapon], false);
   RX_HudDrawWeaponLevel(78, 142);
 
   // Draw weapon indicators
@@ -729,7 +729,7 @@ begin
 
   // Draw threat indicator
   if AFull then
-    V_DrawPatch(147, 23, SCN_HUD, TRadixHudData.treatimages[TRadixHudGauges.ThreatLit(TRadixHudData.hud_radix.threat, TTickState.LevelTime)], false);
+    TVideoRoutines.V_DrawPatch(147, 23, SCN_HUD, TRadixHudData.treatimages[TRadixHudGauges.ThreatLit(TRadixHudData.hud_radix.threat, TTickState.LevelTime)], false);
 
   // Draw armor, shield and energy bars
   RX_HudDrawBar(202, 156, TRadixHudData.ArmourBar, TRadixHudData.hud_player.armorpoints);
@@ -812,7 +812,7 @@ var
   LMode: TRadixHudMode;
 begin
   TRadixHudData.hud_player := @TGameSession.Players[TGameSession.ConsolePlayer];
-  TRadixHudData.hud_radix := RX_PlayerState(TRadixHudData.hud_player);
+  TRadixHudData.hud_radix := TRadixPlayerStateRoutines.RX_PlayerState(TRadixHudData.hud_player);
 
   LMode := TRadixHudGauges.Mode(screenblocks, TAutomapRoutines.amstate = am_only, TRadixHudData.hud_player.playerstate = PST_DEAD);
   if LMode = rhmNone then
@@ -832,7 +832,7 @@ begin
     RX_HudDrawerStatusbar;
   end;
 
-  V_CopyRectTransparent(0, 0, SCN_HUD, HUD_WIDTH, HUD_HEIGHT, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_HUD, HUD_WIDTH, HUD_HEIGHT, 0, 0, SCN_FG, true);
 end;
 
 end.

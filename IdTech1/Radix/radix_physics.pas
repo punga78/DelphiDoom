@@ -231,8 +231,8 @@ class procedure TRadixPhysicsRoutines.RX_InitSmokeIds;
 begin
   if id_hitsmoke1 = -2 then
   begin
-    id_hitsmoke1 := Info_GetMobjNumForName('MT_RADIXDRONEHITWALLSMOKE1');
-    id_hitsmoke2 := Info_GetMobjNumForName('MT_RADIXDRONEHITWALLSMOKE2');
+    id_hitsmoke1 := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXDRONEHITWALLSMOKE1');
+    id_hitsmoke2 := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXDRONEHITWALLSMOKE2');
   end;
 end;
 

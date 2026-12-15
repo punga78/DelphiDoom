@@ -236,7 +236,7 @@ var
         30: mobjinfo[mobj_no].meleedamage := mobj_val;
         31:
         begin
-              mobjinfo[mobj_no].inheritsfrom := Info_GetMobjNumForName(token2);
+              mobjinfo[mobj_no].inheritsfrom := TInfoCommonRoutines.Info_GetMobjNumForName(token2);
               if mobjinfo[mobj_no].inheritsfrom = mobj_no then
                 mobjinfo[mobj_no].inheritsfrom := -1;
             end;
@@ -261,8 +261,8 @@ var
               end;
             end;
         35: mobjinfo[mobj_no].alpha := mobj_val;
-        36: mobjinfo[mobj_no].dropitem := Info_GetMobjNumForName(token2);
-        37: mobjinfo[mobj_no].missiletype := Info_GetMobjNumForName(token2);
+        36: mobjinfo[mobj_no].dropitem := TInfoCommonRoutines.Info_GetMobjNumForName(token2);
+        37: mobjinfo[mobj_no].missiletype := TInfoCommonRoutines.Info_GetMobjNumForName(token2);
         38: mobjinfo[mobj_no].healstate := StateValue(entry);
         39: if entry.HasFlags then
               mobjinfo[mobj_no].flags2_ex := entry.Flags;
@@ -429,7 +429,7 @@ var
          6: states[state_no].misc2 := ent.Number;
          7: if ent.HasFlags then
               states[state_no].flags_ex := ent.Flags;
-         8: TInfoCommonRoutines.Info_AddStateOwner(@states[state_no], Info_GetMobjNumForName(ent.Text));
+         8: TInfoCommonRoutines.Info_AddStateOwner(@states[state_no], TInfoCommonRoutines.Info_GetMobjNumForName(ent.Text));
          9: states[state_no].tics2 := ent.Number;
         10:
         begin

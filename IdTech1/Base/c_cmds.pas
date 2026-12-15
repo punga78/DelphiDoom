@@ -36,34 +36,6 @@ uses
 type
   cmdproc_t = procedure(const parm1, parm2: string); // stile-ok: S06 nome storico condiviso con il progetto originale
 
-//==============================================================================
-//
-// C_AddCmd
-//
-//==============================================================================
-procedure C_AddCmd(const AName: string; AProc: cmdproc_t);
-
-//==============================================================================
-//
-// C_ExecuteCmd
-//
-//==============================================================================
-function C_ExecuteCmd(const AName: string): boolean; overload;
-
-//==============================================================================
-//
-// C_ExecuteCmd
-//
-//==============================================================================
-function C_ExecuteCmd(const AName: string; const AParm: string): boolean; overload;
-
-//==============================================================================
-//
-// C_ExecuteCmd
-//
-//==============================================================================
-function C_ExecuteCmd(const AName: string; const AParm1, AParm2: string): boolean; overload;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -99,26 +71,6 @@ uses
 var
   cmd_registry: ICommandRegistry;
   cmd_interpreter: IConsoleInterpreter;
-
-procedure C_AddCmd(const AName: string; AProc: cmdproc_t);
-begin
-  TConsoleCommandRoutines.C_AddCmd(AName, AProc);
-end;
-
-function C_ExecuteCmd(const AName: string): boolean;
-begin
-  Result := TConsoleCommandRoutines.C_ExecuteCmd(AName);
-end;
-
-function C_ExecuteCmd(const AName: string; const AParm: string): boolean;
-begin
-  Result := TConsoleCommandRoutines.C_ExecuteCmd(AName, AParm);
-end;
-
-function C_ExecuteCmd(const AName: string; const AParm1, AParm2: string): boolean;
-begin
-  Result := TConsoleCommandRoutines.C_ExecuteCmd(AName, AParm1, AParm2);
-end;
 
 //==============================================================================
 //

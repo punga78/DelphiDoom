@@ -57,21 +57,6 @@ const
 //==============================================================================
 procedure I_PlayMidi(const AMidiFile: string);
 
-//==============================================================================
-//
-// I_InitMidi
-//
-//==============================================================================
-procedure I_InitMidi;
-
-//==============================================================================
-//
-// I_SelectDefaultMidiDevice
-// The midi device of -mididevice, or the midi mapper
-//
-//==============================================================================
-function I_SelectDefaultMidiDevice: LongWord;
-
 var
   snd_uselegacymidiplayer: integer = 2;
 
@@ -148,16 +133,6 @@ begin
   TMidiRoutines.I_PlayMidi(AMidiFile);
 end;
 
-procedure I_InitMidi;
-begin
-  TMidiRoutines.I_InitMidi;
-end;
-
-function I_SelectDefaultMidiDevice: LongWord;
-begin
-  Result := TMidiRoutines.I_SelectDefaultMidiDevice;
-end;
-
 //==============================================================================
 //
 // I_ConfigureMidiOptions
@@ -199,9 +174,9 @@ class procedure TMidiRoutines.I_PlayMidi(const AMidiFile: string);
 begin
   if TMidiData.uselegacymidiplayer then
   begin
-    ClearMidiFilePlayList_Legacy;
-    AddMidiFileToPlayList_Legacy(AMidiFile);
-    I_PlayMidi_Legacy(0);
+    TLegacyMidiRoutines.ClearMidiFilePlayList_Legacy;
+    TLegacyMidiRoutines.AddMidiFileToPlayList_Legacy(AMidiFile);
+    TLegacyMidiRoutines.I_PlayMidi_Legacy(0);
   end
   else
     ConfiguredMidiPlayer.Play(AMidiFile);
@@ -215,7 +190,7 @@ end;
 class procedure TMidiRoutines.I_StopMidi;
 begin
   if TMidiData.uselegacymidiplayer then
-    I_StopMidi_Legacy
+    TLegacyMidiRoutines.I_StopMidi_Legacy
   else
   begin
     if Assigned(midiplayer) then
@@ -231,7 +206,7 @@ end;
 class procedure TMidiRoutines.I_ResumeMidi;
 begin
   if TMidiData.uselegacymidiplayer then
-    I_ResumeMidi_Legacy
+    TLegacyMidiRoutines.I_ResumeMidi_Legacy
   else
   begin
     if Assigned(midiplayer) then
@@ -247,7 +222,7 @@ end;
 class procedure TMidiRoutines.I_PauseMidi;
 begin
   if TMidiData.uselegacymidiplayer then
-    I_PauseMidi_Legacy
+    TLegacyMidiRoutines.I_PauseMidi_Legacy
   else
   begin
     if Assigned(midiplayer) then
@@ -268,7 +243,7 @@ begin
   if TMidiData.uselegacymidiplayer then
   begin
     printf('Using legacy midi playback'#13#10);
-    I_InitMidi_Legacy;
+    TLegacyMidiRoutines.I_InitMidi_Legacy;
   end
   else
   begin
@@ -285,7 +260,7 @@ end;
 class procedure TMidiRoutines.I_ShutDownMidi;
 begin
   if TMidiData.uselegacymidiplayer then
-    I_ShutDownMidi_Legacy
+    TLegacyMidiRoutines.I_ShutDownMidi_Legacy
   else
   begin
     if Assigned(midiplayer) then

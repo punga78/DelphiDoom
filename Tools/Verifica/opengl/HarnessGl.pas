@@ -77,6 +77,14 @@ uses
   DelphiDoom.OpenGl.Recorder.CallRecorder,
   DelphiDoom.OpenGl.Recorder.Hook;
 
+// Issue #273: the delegate AM_Responder is gone (callers use TAutomapRoutines); the harness keeps the old name
+{$IF NOT DECLARED(AM_Responder)}
+function AM_Responder(AEvent: Pevent_t): boolean;
+begin
+  Result := TAutomapRoutines.AM_Responder(AEvent);
+end;
+{$IFEND}
+
 // Wave 11 of issue #266: these globals are class vars now; the harness keeps the old names, so it compiles
 // both with the old code and with the new one (they are only read)
 {$IF NOT DECLARED(numvertexes)}

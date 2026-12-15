@@ -237,9 +237,9 @@ begin
     else if relative_aspect > 2.0 then
       relative_aspect := 2.0;
   end;
-  C_AddCmd('widescreen,widescreensupport', @R_CmdWideScreen);
-  C_AddCmd('excludewidescreenplayersprites', @R_CmdExcludeWideScreenPlayerSprites);
-  C_AddCmd('forcedaspect', @R_CmdForcedAspect);
+  TConsoleCommandRoutines.C_AddCmd('widescreen,widescreensupport', @R_CmdWideScreen);
+  TConsoleCommandRoutines.C_AddCmd('excludewidescreenplayersprites', @R_CmdExcludeWideScreenPlayerSprites);
+  TConsoleCommandRoutines.C_AddCmd('forcedaspect', @R_CmdForcedAspect);
 end;
 
 //==============================================================================

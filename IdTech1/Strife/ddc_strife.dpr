@@ -1584,5 +1584,5 @@ exports
 
 begin
   ComposeEngine;
-  DD_InitDoomEngine;
+  TScriptCompilerRoutines.DD_InitDoomEngine;
 end.

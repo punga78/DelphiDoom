@@ -196,8 +196,8 @@ class procedure TRendererCacheMain.R_Init32Cache;
 begin
   TRendererCacheWalls.R_InitDC32Cache;
   TRendererCacheFlats.R_InitDS32Cache;
-  C_AddCmd('cachehit', @R_CmdCacheHit);
-  C_AddCmd('resetcachehit', @R_CmdResetCacheHit);
+  TConsoleCommandRoutines.C_AddCmd('cachehit', @R_CmdCacheHit);
+  TConsoleCommandRoutines.C_AddCmd('resetcachehit', @R_CmdResetCacheHit);
 end;
 
 end.

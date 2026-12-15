@@ -369,16 +369,16 @@ begin
       Clear;
     end);
   // the commands of the game keep the old way: they get both parameters, whatever their own declaration
-  C_AddCmd('screenshot', @G_ScreenShot);
-  C_AddCmd('playdemo', @G_CmdPlayDemo);
-  C_AddCmd('start, playgame, engage, visit'
+  TConsoleCommandRoutines.C_AddCmd('screenshot', @G_ScreenShot);
+  TConsoleCommandRoutines.C_AddCmd('playdemo', @G_CmdPlayDemo);
+  TConsoleCommandRoutines.C_AddCmd('start, playgame, engage, visit'
 {$IFDEF STRIFE} + ', rift'
 {$ENDIF}, @G_CmdNewGame);
 {$IFDEF DOOM}
-  C_AddCmd('testmap,test', @G_CmdTestMap);
+  TConsoleCommandRoutines.C_AddCmd('testmap,test', @G_CmdTestMap);
 {$ENDIF}
-  C_AddCmd('load, loadgame', @G_LoadGame);
-  C_AddCmd('save, savegame', @G_CmdSaveGame);
+  TConsoleCommandRoutines.C_AddCmd('load, loadgame', @G_LoadGame);
+  TConsoleCommandRoutines.C_AddCmd('save, savegame', @G_CmdSaveGame);
   FStandard.Register; // cmdlist, exec and printf
   FVariables.Register; // set, get and typeof
   FRegistry.Add('pause_console, pauseconsole',
@@ -441,9 +441,9 @@ end;
 
 procedure TEngineConsoleScreen.AdjustScreenSize;
 begin
-  FStep := V_GetScreenHeight(SCN_CON) div 20;
+  FStep := TVideoRoutines.V_GetScreenHeight(SCN_CON) div 20;
   FMaxPosition := FStep * 11;
-  FWidth := V_GetScreenWidth(SCN_CON) div FONT_WIDTH - 2;
+  FWidth := TVideoRoutines.V_GetScreenWidth(SCN_CON) div FONT_WIDTH - 2;
   FPosition := 0;
 end;
 
@@ -767,19 +767,19 @@ end;
 procedure TEngineConsoleScreen.DrawBackground;
 begin
 {$IFDEF DOOM}
-  V_DrawPatchFullScreenTMP320x200(decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE));
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE));
 {$ENDIF}
 {$IFDEF HERETIC_OR_HEXEN}
   V_CopyRawDataToScreen(SCN_TMP, 'TITLE');
 {$ENDIF}
 {$IFDEF STRIFE}
-  V_DrawPatchFullScreenTMP320x200(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Help0Lump)));
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Help0Lump)));
 {$ENDIF}
 
   // A little bit darker background...
   TRendererMain.R_ApplyColormap(0, 320 * 200, SCN_TMP, ConsoleColormap);
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_CON, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_CON, true);
 end;
 
 procedure TEngineConsoleScreen.Draw;
@@ -824,7 +824,7 @@ begin
         LIndex := LIndex - FWidth * LLinesLeft;
         LLinesLeft := 0;
       end;
-      LY := V_GetScreenHeight(SCN_CON) - (FHeight - LLinesLeft + 1) * FONT_HEIGHT;
+      LY := TVideoRoutines.V_GetScreenHeight(SCN_CON) - (FHeight - LLinesLeft + 1) * FONT_HEIGHT;
       if IsDivideLine(FText[LLine]) then
       begin
         LPatch := TWadRoutines.W_CacheLumpName(
@@ -835,7 +835,7 @@ begin
           LLength := FWidth;
         for LIndex := 1 to LLength do
         begin
-          V_DrawPatch(LX, LY + 2
+          TVideoRoutines.V_DrawPatch(LX, LY + 2
 {$IFDEF DOOM_OR_STRIFE} - 4
 {$ENDIF}, SCN_CON, LPatch, false);
           LX := LX + 8;
@@ -858,12 +858,12 @@ begin
 {$ENDIF}[Ord(LChar) - Ord(HU_FONTSTART)];
             if LChar in FIXED_PITCH_CHARS then
             begin
-              V_DrawPatch(LX + FONT_WIDTH - LPatch.width, LY, SCN_CON, LPatch, false);
+              TVideoRoutines.V_DrawPatch(LX + FONT_WIDTH - LPatch.width, LY, SCN_CON, LPatch, false);
               LX := LX + FONT_WIDTH;
             end
             else
             begin
-              V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
+              TVideoRoutines.V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
               LX := LX + LPatch.width + 1;
             end;
           end
@@ -886,7 +886,7 @@ begin
     end;
 
     LX := FONT_WIDTH;
-    LY := V_GetScreenHeight(SCN_CON) - FONT_HEIGHT;
+    LY := TVideoRoutines.V_GetScreenHeight(SCN_CON) - FONT_HEIGHT;
     for LIndex := 1 to Length(FInput.Buffer) do
     begin
       LChar := toupper(FInput.Buffer[LIndex]);
@@ -901,12 +901,12 @@ begin
 {$ENDIF}[Ord(LChar) - Ord(HU_FONTSTART)];
         if LChar in FIXED_PITCH_CHARS then
         begin
-          V_DrawPatch(LX + FONT_WIDTH - LPatch.width, LY, SCN_CON, LPatch, false);
+          TVideoRoutines.V_DrawPatch(LX + FONT_WIDTH - LPatch.width, LY, SCN_CON, LPatch, false);
           LX := LX + FONT_WIDTH;
         end
         else
         begin
-          V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
+          TVideoRoutines.V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
           LX := LX + LPatch.width + 1;
         end;
       end
@@ -920,7 +920,7 @@ begin
 {$IFDEF DOOM_OR_STRIFE}THudRoutines.hu_font
 {$ELSE}THudRoutines.hu_font3
 {$ENDIF}[Ord('_') - Ord(HU_FONTSTART)];
-      V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
+      TVideoRoutines.V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
     end;
     FCursorX := LX;
     FCursorY := LY;
@@ -936,13 +936,13 @@ begin
 {$IFDEF DOOM_OR_STRIFE}THudRoutines.hu_font
 {$ELSE}THudRoutines.hu_font3
 {$ENDIF}[Ord('_') - Ord(HU_FONTSTART)];
-      V_DrawPatch(FCursorX, FCursorY, SCN_CON, LPatch, false);
+      TVideoRoutines.V_DrawPatch(FCursorX, FCursorY, SCN_CON, LPatch, false);
     end;
     FCursorNeedsUpdate := False;
   end;
 
-  TVideoRoutines.V_CopyAddRect(0, V_GetScreenHeight(SCN_CON) - FPosition, SCN_CON,
-    V_GetScreenWidth(SCN_CON), FPosition, 0, 0, SCN_FG,
+  TVideoRoutines.V_CopyAddRect(0, TVideoRoutines.V_GetScreenHeight(SCN_CON) - FPosition, SCN_CON,
+    TVideoRoutines.V_GetScreenWidth(SCN_CON), FPosition, 0, 0, SCN_FG,
       false,
         (FMaxPosition - FPosition) * FRACUNIT div FMaxPosition);
 end;

@@ -38,8 +38,9 @@ try {
   $dpr = [regex]::Replace($dpr, '(?s)\r?\nexports\s+[^;]*;\r?\n', "`r`n")
   $dpr = [regex]::Replace($dpr, "(  i_system in '\.\.\\IdTech1\Base\\i_system\.pas',\r?\n)",
     "`$1  ScriptHostDump in '..\Tools\Verifica\scripthost\ScriptHostDump.pas',`r`n")
-  $body = "begin`r`n  ComposeEngine;`r`n  DD_InitDoomEngine;`r`n  VSH_WriteRegistrationDump(ParamStr(1));`r`nend.`r`n"
-  $dpr = [regex]::Replace($dpr, '(?s)begin\s+ComposeEngine;\s+DD_InitDoomEngine;\s+end\.\s*$', $body)
+  # issue #273: the .dpr calls TScriptCompilerRoutines.DD_InitDoomEngine (no delegate any more); the old one the bare name
+  $body = "begin`r`n  ComposeEngine;`r`n  `$1DD_InitDoomEngine;`r`n  VSH_WriteRegistrationDump(ParamStr(1));`r`nend.`r`n"
+  $dpr = [regex]::Replace($dpr, '(?s)begin\s+ComposeEngine;\s+((?:TScriptCompilerRoutines\.)?)DD_InitDoomEngine;\s+end\.\s*$', $body)
   if ($dpr -notmatch 'ScriptHostDump in' -or $dpr -notmatch 'VSH_WriteRegistrationDump' -or $dpr -match '(?m)^exports') {
     throw "trasformazione di $dprSource non riuscita"
   }

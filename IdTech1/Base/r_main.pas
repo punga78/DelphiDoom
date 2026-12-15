@@ -2153,28 +2153,28 @@ begin
 
   TRendererMainLocal.framecount := 0;
 
-  C_AddCmd('zaxisshift', @TRendererMainLocal.R_CmdZAxisShift);
+  TConsoleCommandRoutines.C_AddCmd('zaxisshift', @TRendererMainLocal.R_CmdZAxisShift);
 {$IFNDEF OPENGL}
-  C_AddCmd('fake3d, usefake3d', @TRendererMainLocal.R_CmdUseFake3D);
+  TConsoleCommandRoutines.C_AddCmd('fake3d, usefake3d', @TRendererMainLocal.R_CmdUseFake3D);
 {$ENDIF}
-  C_AddCmd('lowestres, lowestresolution', @TRendererHires.R_CmdLowestRes);
-  C_AddCmd('lowres, lowresolution', @TRendererHires.R_CmdLowRes);
-  C_AddCmd('mediumres, mediumresolution', @TRendererHires.R_CmdMediumRes);
-  C_AddCmd('normalres, normalresolution', @TRendererHires.R_CmdNormalRes);
-  C_AddCmd('hires, hiresolution', @TRendererHires.R_CmdHiRes);
-  C_AddCmd('ultrares, ultraresolution', @TRendererHires.R_CmdUltraRes);
-  C_AddCmd('detaillevel, displayresolution', @TRendererHires.R_CmdDetailLevel);
-  C_AddCmd('fullscreen', @TRendererHires.R_CmdFullScreen);
-  C_AddCmd('extremeflatfiltering', @TRendererHires.R_CmdExtremeflatfiltering);
-  C_AddCmd('32bittexturepaletteeffects, use32bittexturepaletteeffects', @TRendererHires.R_Cmd32bittexturepaletteeffects);
-  C_AddCmd('useexternaltextures', @TRendererHires.R_CmdUseExternalTextures);
+  TConsoleCommandRoutines.C_AddCmd('lowestres, lowestresolution', @TRendererHires.R_CmdLowestRes);
+  TConsoleCommandRoutines.C_AddCmd('lowres, lowresolution', @TRendererHires.R_CmdLowRes);
+  TConsoleCommandRoutines.C_AddCmd('mediumres, mediumresolution', @TRendererHires.R_CmdMediumRes);
+  TConsoleCommandRoutines.C_AddCmd('normalres, normalresolution', @TRendererHires.R_CmdNormalRes);
+  TConsoleCommandRoutines.C_AddCmd('hires, hiresolution', @TRendererHires.R_CmdHiRes);
+  TConsoleCommandRoutines.C_AddCmd('ultrares, ultraresolution', @TRendererHires.R_CmdUltraRes);
+  TConsoleCommandRoutines.C_AddCmd('detaillevel, displayresolution', @TRendererHires.R_CmdDetailLevel);
+  TConsoleCommandRoutines.C_AddCmd('fullscreen', @TRendererHires.R_CmdFullScreen);
+  TConsoleCommandRoutines.C_AddCmd('extremeflatfiltering', @TRendererHires.R_CmdExtremeflatfiltering);
+  TConsoleCommandRoutines.C_AddCmd('32bittexturepaletteeffects, use32bittexturepaletteeffects', @TRendererHires.R_Cmd32bittexturepaletteeffects);
+  TConsoleCommandRoutines.C_AddCmd('useexternaltextures', @TRendererHires.R_CmdUseExternalTextures);
   TRendererData.R_GameRules.AddFuzzCommand;
-  C_AddCmd('diher8bittransparency', @TRendererMainLocal.R_CmdDiher8bitTransparency);
-  C_AddCmd('lightboostfactor', @R_CmdLightBoostFactor);
-  C_AddCmd('screenwidth', @TRendererMainLocal.R_CmdScreenWidth);
-  C_AddCmd('screenheight', @TRendererMainLocal.R_CmdScreenHeight);
-  C_AddCmd('clearcache, cleartexturecache', @TRendererMainLocal.R_CmdClearCache);
-  C_AddCmd('resetcache, resettexturecache', @TRendererMainLocal.R_CmdResetCache);
+  TConsoleCommandRoutines.C_AddCmd('diher8bittransparency', @TRendererMainLocal.R_CmdDiher8bitTransparency);
+  TConsoleCommandRoutines.C_AddCmd('lightboostfactor', @R_CmdLightBoostFactor);
+  TConsoleCommandRoutines.C_AddCmd('screenwidth', @TRendererMainLocal.R_CmdScreenWidth);
+  TConsoleCommandRoutines.C_AddCmd('screenheight', @TRendererMainLocal.R_CmdScreenHeight);
+  TConsoleCommandRoutines.C_AddCmd('clearcache, cleartexturecache', @TRendererMainLocal.R_CmdClearCache);
+  TConsoleCommandRoutines.C_AddCmd('resetcache, resettexturecache', @TRendererMainLocal.R_CmdResetCache);
 end;
 
 //==============================================================================
@@ -2546,8 +2546,8 @@ class procedure TRendererMainLocal.R_DoRenderPlayerView8_MultiThread(APlayer: Pp
 begin
   R_Fake3DPrepare(APlayer);
   R_SetupFrame(APlayer);
-  task_8bitlights := MT_ScheduleTask(@TRendererTrans8.R_Calc8bitTables);
-  MT_ExecutePendingTask(task_8bitlights);
+  task_8bitlights := TWorkerRoutines.MT_ScheduleTask(@TRendererTrans8.R_Calc8bitTables);
+  TWorkerRoutines.MT_ExecutePendingTask(task_8bitlights);
 
   // Clear buffers.
   TRendererBsp.R_ClearClipSegs;
@@ -2575,8 +2575,8 @@ begin
 
   R_SortVisSpritesMT;
 
-  task_maskedstuff := MT_ScheduleTask(@R_MaskedStuffMT);
-  MT_ExecutePendingTask(task_maskedstuff);
+  task_maskedstuff := TWorkerRoutines.MT_ScheduleTask(@R_MaskedStuffMT);
+  TWorkerRoutines.MT_ExecutePendingTask(task_maskedstuff);
 
   TRendererWall8.R_RenderMultiThreadWalls8;
 
@@ -2596,9 +2596,9 @@ begin
 
   TRendererFlats8.R_RenderMultiThreadFFloors8;
 
-  MT_WaitTask(task_8bitlights);
+  TWorkerRoutines.MT_WaitTask(task_8bitlights);
   TRendererThings.R_SignalPrepareMasked;
-  MT_WaitTask(task_maskedstuff);
+  TWorkerRoutines.MT_WaitTask(task_maskedstuff);
   TRendererThings.R_DrawMasked_MultiThread;
 
   // Check for completed thread tasks
@@ -2614,8 +2614,8 @@ begin
   // Check for new console commands.
   R_NetGame.Update;
 
-  task_clearplanes := MT_ScheduleTask(@TRendererPlane.R_InitializeVisplanes);
-  MT_ExecutePendingTask(task_clearplanes);
+  task_clearplanes := TWorkerRoutines.MT_ScheduleTask(@TRendererPlane.R_InitializeVisplanes);
+  TWorkerRoutines.MT_ExecutePendingTask(task_clearplanes);
 end;
 
 //==============================================================================
@@ -2655,8 +2655,8 @@ begin
 
   R_SortVisSpritesMT;
 
-  task_maskedstuff := MT_ScheduleTask(@R_MaskedStuffMT);
-  MT_ExecutePendingTask(task_maskedstuff);
+  task_maskedstuff := TWorkerRoutines.MT_ScheduleTask(@R_MaskedStuffMT);
+  TWorkerRoutines.MT_ExecutePendingTask(task_maskedstuff);
 
   TRendererWall32.R_RenderMultiThreadWalls32;
 
@@ -2677,7 +2677,7 @@ begin
   TRendererFlats32.R_RenderMultiThreadFFloors32;
 
   TRendererThings.R_SignalPrepareMasked;
-  MT_WaitTask(task_maskedstuff);
+  TWorkerRoutines.MT_WaitTask(task_maskedstuff);
   TRendererThings.R_DrawMasked_MultiThread;
 
   // Check for completed thread tasks
@@ -2693,8 +2693,8 @@ begin
   // Check for new console commands.
   R_NetGame.Update;
 
-  task_clearplanes := MT_ScheduleTask(@TRendererPlane.R_InitializeVisplanes);
-  MT_ExecutePendingTask(task_clearplanes);
+  task_clearplanes := TWorkerRoutines.MT_ScheduleTask(@TRendererPlane.R_InitializeVisplanes);
+  TWorkerRoutines.MT_ExecutePendingTask(task_clearplanes);
 end;
 {$ENDIF}
 
@@ -2773,8 +2773,8 @@ begin
   R_NetGame.Update;
 
 {$IFNDEF OPENGL}
-  task_clearplanes := MT_ScheduleTask(@TRendererPlane.R_InitializeVisplanes);
-  MT_ExecutePendingTask(task_clearplanes);
+  task_clearplanes := TWorkerRoutines.MT_ScheduleTask(@TRendererPlane.R_InitializeVisplanes);
+  TWorkerRoutines.MT_ExecutePendingTask(task_clearplanes);
 {$ENDIF}
 end;
 
@@ -2789,7 +2789,7 @@ begin
   Inc(rendervalidcount);
 
 {$IFNDEF OPENGL}
-  MT_WaitTask(task_clearplanes);
+  TWorkerRoutines.MT_WaitTask(task_clearplanes);
   zbufferactive := r_uselightmaps;
   TRendererSegs2.R_SetDrawSegFunctions;  // version 205
   if usemultithread then

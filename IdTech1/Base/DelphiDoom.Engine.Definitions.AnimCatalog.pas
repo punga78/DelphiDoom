@@ -51,7 +51,7 @@ end;
 
 function TEngineAnimNameCatalog.HasTexture(const AName: string): Boolean;
 begin
-  Result := R_CheckTextureNumForName(AName) <> -1;
+  Result := TRendererData.R_CheckTextureNumForName(AName) <> -1;
 end;
 
 end.

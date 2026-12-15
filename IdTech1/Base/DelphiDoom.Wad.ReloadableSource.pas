@@ -96,7 +96,7 @@ begin
     raise EWadException.CreateFmt(SCannotOpen, [FPath]);
   end;
   try
-    LHandle.OnBeginBusy := I_BeginDiskBusy;
+    LHandle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
     LHandle.Seek(LEntry.Offset, sFromBeginning);
     LRead := LHandle.Read(ADestination^, LEntry.Size);
   finally

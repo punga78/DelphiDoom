@@ -198,7 +198,7 @@ class procedure TGlTextureRoutines.gld_InitPalettedTextures;
 var
   LPlaypal: PByteArray;
 begin
-  LPlaypal := V_ReadPalette(PU_STATIC);
+  LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   TGlTextureRoutines.transparent_pal_index := TGlTexturePalette.BuildColorMap(System.PByte(LPlaypal), TGlTextureRoutines.gld_palmap);
 //  Z_ChangeTag(playpal, PU_CACHE);
 end;
@@ -277,7 +277,7 @@ var
   LPal: TGlTextureRgbaPalette;
 begin
   // JVAL: 28/9/2009 - General routine optimization
-  LPlaypal := V_ReadPalette(PU_STATIC);
+  LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   TGlTexturePalette.BuildRgba(System.PByte(LPlaypal), TGlTextureRoutines.transparent_pal_index, LPal);
   Z_ChangeTag(LPlaypal, PU_CACHE);
   TGlDefsState.gld_ColorTableEXT(ATarget, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, @LPal);
@@ -312,7 +312,7 @@ begin
   if (not Assigned(AGltexture)) or (not Assigned(APatch)) then
     exit;
 
-  LPlaypal := V_ReadPalette(PU_STATIC);
+  LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   LPalette.Colors := System.PByte(LPlaypal);
   LPalette.ColorMap := @TGlTextureRoutines.gld_palmap[0];
   TGlTexturePatchPainter.Paint(TGlTextureRoutines.gld_MakeTextureTarget(AGltexture, ABuffer), System.PByte(APatch),
@@ -341,7 +341,7 @@ begin
   if (not Assigned(AGltexture)) or (not Assigned(APatch)) then
     exit;
 
-  LPlaypal := V_ReadPalette(PU_STATIC);
+  LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   if ACm < Ord(CR_LIMIT) then
     LTrans := TRendererDraw.colorregions[ACm]
   else
@@ -389,7 +389,7 @@ begin
   end
   else
   begin
-    LPlaypal := V_ReadPalette(PU_STATIC);
+    LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     LPalette.Colors := System.PByte(LPlaypal);
     TGlTextureFlatPainter.Paint(TGlTextureRoutines.gld_MakeTextureTarget(AGltexture, ABuffer), System.PByte(AFlat), LPalette, false);
     Z_ChangeTag(LPlaypal, PU_CACHE);
@@ -867,7 +867,7 @@ begin
   if (not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping)) and TGlDefsState.gl_paletted_texture then
     memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
-    MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
+    TWorkerRoutines.MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
 
   // JVAL: This fixes originx <> 0 or originy <> 0 for sky textures.
   LSkyhack := false;
@@ -1044,7 +1044,7 @@ begin
   if TGlDefsState.gl_paletted_texture then
     memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
-    MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
+    TWorkerRoutines.MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
   gld_AddPatchToTexture(AGltexture, LBuffer, LPatch, 0, 0, ACm, TGlDefsState.gl_paletted_texture); // JVAL SOS
   if AGltexture.glTexID[ACm] = 0 then
     glGenTextures(1, @AGltexture.glTexID[ACm]);
@@ -1195,7 +1195,7 @@ begin
   if (not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping)) and TGlDefsState.gl_paletted_texture then
     memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
-    MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
+    TWorkerRoutines.MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
   gld_AddFlatToTexture(AGltexture, LBuffer, LFlat, not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping) and TGlDefsState.gl_paletted_texture, ARipple);
 
   if ARipple = -1 then

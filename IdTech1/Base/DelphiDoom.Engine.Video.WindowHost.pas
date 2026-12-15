@@ -61,7 +61,7 @@ end;
 
 function TEngineVideoWindowHost.IsGameFinished: Boolean;
 begin
-  Result := I_GameFinished;
+  Result := TSystemRoutines.I_GameFinished;
 end;
 
 procedure TEngineVideoWindowHost.HideCursor;

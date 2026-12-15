@@ -51,7 +51,7 @@ begin
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD));
 
   if originator.bloodcolor <> 0 then
-    R_SetMobjBloodTranslation(th, originator.bloodcolor);
+    TRendererTranslations.R_SetMobjBloodTranslation(th, originator.bloodcolor);
 
   th.momz := FRACUNIT * 2;
   th.tics := th.tics - (TEngineRandomRoutines.P_Random and 3);

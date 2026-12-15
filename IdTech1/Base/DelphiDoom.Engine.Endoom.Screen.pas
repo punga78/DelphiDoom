@@ -139,7 +139,7 @@ procedure TEngineEndoomScreen.SetGamePalette;
 var
   LPalette: PByteArray;
 begin
-  LPalette := V_ReadPalette(ZONE_TAG_STATIC);
+  LPalette := TVideoDataRoutines.V_ReadPalette(ZONE_TAG_STATIC);
   FScreens.SetPalette(LPalette);
   FZone.ChangeTag(LPalette, ZONE_TAG_CACHE);
 end;

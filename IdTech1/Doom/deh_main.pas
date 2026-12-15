@@ -1022,14 +1022,14 @@ begin
   TEngineDehackedTokenLists.Fill(TDehMainRoutines.misc_tokens, deh_tokens.MiscFields);
 
 
-  C_AddCmd('DEH_ParseFile, BEX_ParseFile', @DEH_ParseFile);
-  C_AddCmd('DEH_ParseLump, BEX_ParseLump', @DEH_ParseLumpName);
-  C_AddCmd('DEH_PrintCurrentSettings, DEH_PrintSettings, BEX_PrintCurrentSettings, BEX_PrintSettings', @DEH_PrintCurrentSettings);
-  C_AddCmd('DEH_SaveCurrentSettings, DEH_SaveToFile, BEX_SaveCurrentSettings, BEX_SaveToFile', @DEH_SaveCurrentSettings);
-  C_AddCmd('DEH_SaveMobjInfoCSV, BEX_SaveMobjInfoCSV', @DEH_SaveMobjInfoCSV);
-  C_AddCmd('DEH_SaveStatesCSV, BEX_SaveStatesCSV', @DEH_SaveStatesCSV);
-  C_AddCmd('DEH_SaveSpritesCSV, BEX_SaveSpritesCSV', @DEH_SaveSpritesCSV);
-  C_AddCmd('DEH_PrintActions, DEH_ShowActions, BEX_PrintActions, BEX_ShowActions', @DEH_PrintActions);
+  TConsoleCommandRoutines.C_AddCmd('DEH_ParseFile, BEX_ParseFile', @DEH_ParseFile);
+  TConsoleCommandRoutines.C_AddCmd('DEH_ParseLump, BEX_ParseLump', @DEH_ParseLumpName);
+  TConsoleCommandRoutines.C_AddCmd('DEH_PrintCurrentSettings, DEH_PrintSettings, BEX_PrintCurrentSettings, BEX_PrintSettings', @DEH_PrintCurrentSettings);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveCurrentSettings, DEH_SaveToFile, BEX_SaveCurrentSettings, BEX_SaveToFile', @DEH_SaveCurrentSettings);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveMobjInfoCSV, BEX_SaveMobjInfoCSV', @DEH_SaveMobjInfoCSV);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveStatesCSV, BEX_SaveStatesCSV', @DEH_SaveStatesCSV);
+  TConsoleCommandRoutines.C_AddCmd('DEH_SaveSpritesCSV, BEX_SaveSpritesCSV', @DEH_SaveSpritesCSV);
+  TConsoleCommandRoutines.C_AddCmd('DEH_PrintActions, DEH_ShowActions, BEX_PrintActions, BEX_ShowActions', @DEH_PrintActions);
 end;
 
 //==============================================================================

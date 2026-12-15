@@ -232,7 +232,7 @@ end;
 
 procedure TEngineVideoModeHost.RefreshDpi;
 begin
-  FDpi := I_GetWindowDPI(TGameWindowRoutines.hMainWnd);
+  FDpi := TSystemRoutines.I_GetWindowDPI(TGameWindowRoutines.hMainWnd);
 end;
 
 procedure TEngineVideoModeHost.Warn(const AMessage: string);

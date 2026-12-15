@@ -71,7 +71,7 @@ end;
 
 procedure THereticRendererRules.AddFuzzCommand;
 begin
-  C_AddCmd('use32bitfuzzeffect', @THereticRendererRules.CmdUse32BitFuzzEffect);
+  TConsoleCommandRoutines.C_AddCmd('use32bitfuzzeffect', @THereticRendererRules.CmdUse32BitFuzzEffect);
 end;
 
 end.

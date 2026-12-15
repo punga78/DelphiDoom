@@ -1621,7 +1621,7 @@ begin
   end;
 
   // the head node is the last node output
-  if G_IsOldDemoPlaying and TSetupBaseRoutines.hasvanillanodes then
+  if TGameRoutines.G_IsOldDemoPlaying and TSetupBaseRoutines.hasvanillanodes then
     result := TSightLocalRoutines.P_CrossVanillaBSPNode(TSetupBaseRoutines.numvanillanodes - 1, @los)
   else
     result := TSightLocalRoutines.P_CrossBSPNode(TSetupBaseRoutines.numnodes - 1, @los);

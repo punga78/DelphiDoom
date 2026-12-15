@@ -431,13 +431,13 @@ begin
 {$ENDIF}
 
   TMainRoutines.wipedisplay := true;
-  LWipeStart := I_GetTime - 1;
+  LWipeStart := TSystemRoutines.I_GetTime - 1;
 
   TNetLoopState.firstinterpolation := true;
 
   repeat
     repeat
-      LNowTime := I_GetTime;
+      LNowTime := TSystemRoutines.I_GetTime;
       LTics := LNowTime - LWipeStart;
       TSystemRoutines.I_WaitVBL(1);
     until LTics <> 0;
@@ -446,7 +446,7 @@ begin
 {$IFDEF STRIFE}TFadeRoutines.fade_Ticker
 {$ELSE}TWipeRoutines.wipe_Ticker
 {$ENDIF}(LTics);
-    MT_ZeroMemory(TVideoDataRoutines.screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
+    TWorkerRoutines.MT_ZeroMemory(TVideoDataRoutines.screen32, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) * 4);
     TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
     TGlMainRoutines.GL_Console.Draw;         // Console draw on top of wipes and menus
     TGlMainData.gl_frameender.FinishWipe;
@@ -574,7 +574,7 @@ begin
   if AForce or (SCREENWIDTH <> LWidth) or (SCREENHEIGHT <> LHeight) then
   begin
     MT_WaitTasks;           // Wait for running tasks to stop
-    AM_Stop;                // Stop the automap
+    TAutomapRoutines.AM_Stop;                // Stop the automap
 
     SCREENWIDTH := LWidth;
     SCREENHEIGHT := LHeight;
@@ -652,10 +652,10 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.DoomMain;
 begin
-  I_SetDPIAwareness;
+  TSystemRoutines.I_SetDPIAwareness;
 
-  GLNATIVEWIDTH := I_ScreenWidth;
-  GLNATIVEHEIGHT := I_ScreenHeight;
+  GLNATIVEWIDTH := TSystemRoutines.I_ScreenWidth;
+  GLNATIVEHEIGHT := TSystemRoutines.I_ScreenHeight;
 
   TMainRoutines.D_DoomMain;
 end;

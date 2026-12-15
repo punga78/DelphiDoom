@@ -267,7 +267,7 @@ begin
       begin
         LRedBits := (LRed shl DIHERSHIFT);
         LRedValue := LRed shl DIHERSHIFT;
-        LColor := APalette[V_FindAproxColorIndex(APalette, LBlueBits + LGreenBits + LRedBits)];
+        LColor := APalette[TVideoRoutines.V_FindAproxColorIndex(APalette, LBlueBits + LGreenBits + LRedBits)];
         LBlueNear := LColor shr 16;
         LGreenNear := (LColor shr 8) and $FF;
         LRedNear := LColor and $FF; // JVAL: Just "LRedNear := LColor;" should work OK
@@ -313,7 +313,7 @@ begin
       begin
         LRedBits := (LRed shl DIHERSHIFT);
         LRedValue := LRed shl DIHERSHIFT;
-        LColor := APalette[V_FindAproxColorIndex(APalette, LBlueBits + LGreenBits + LRedBits)];
+        LColor := APalette[TVideoRoutines.V_FindAproxColorIndex(APalette, LBlueBits + LGreenBits + LRedBits)];
         LBlueNear := LColor shr 16;
         LGreenNear := (LColor shr 8) and $FF;
         LRedNear := LColor and $FF; // JVAL: Just "LRedNear := LColor;" should work OK

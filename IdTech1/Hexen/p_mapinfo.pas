@@ -38,20 +38,6 @@ uses
 
 //==============================================================================
 //
-// P_GetMapNoJump
-//
-//==============================================================================
-function P_GetMapNoJump(AMap: integer): boolean;
-
-//==============================================================================
-//
-// P_GetMapNoCrouch
-//
-//==============================================================================
-function P_GetMapNoCrouch(AMap: integer): boolean;
-
-//==============================================================================
-//
 // P_TranslateMap
 //
 //==============================================================================
@@ -243,7 +229,7 @@ begin
   LInfo.warpTrans := 0;
   LInfo.nextMap := 1; // Always go to map 1 if not specified
   LInfo.cdTrack := 1;
-  LInfo.sky1Texture := R_CheckTextureNumForName(DEFAULT_SKY_NAME); // JVAL: Originally was R_TextureNumForName
+  LInfo.sky1Texture := TRendererData.R_CheckTextureNumForName(DEFAULT_SKY_NAME); // JVAL: Originally was R_TextureNumForName
   LInfo.sky2Texture := LInfo.sky1Texture;
   LInfo.sky1ScrollDelta := 0;
   LInfo.sky2ScrollDelta := 0;
@@ -517,16 +503,6 @@ end;
 function P_TranslateMap(AMap: integer): integer;
 begin
   Result := TMapInfoRoutines.P_TranslateMap(AMap);
-end;
-
-function P_GetMapNoJump(AMap: integer): boolean;
-begin
-  Result := TMapInfoRoutines.P_GetMapNoJump(AMap);
-end;
-
-function P_GetMapNoCrouch(AMap: integer): boolean;
-begin
-  Result := TMapInfoRoutines.P_GetMapNoCrouch(AMap);
 end;
 
 end.

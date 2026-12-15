@@ -977,7 +977,7 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOODSPLATTER));
 
   if originator.bloodcolor <> 0 then
-    R_SetMobjBloodTranslation(mo, originator.bloodcolor);
+    TRendererTranslations.R_SetMobjBloodTranslation(mo, originator.bloodcolor);
 
   mo.target := originator;
   mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 512;

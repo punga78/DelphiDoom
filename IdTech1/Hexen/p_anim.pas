@@ -454,7 +454,7 @@ begin
     end
     else
     begin // Texture
-      if R_CheckTextureNumForName(LScanner.AsString) = -1 then
+      if TRendererData.R_CheckTextureNumForName(LScanner.AsString) = -1 then
       begin
         LIgnore := true;
       end

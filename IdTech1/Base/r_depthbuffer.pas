@@ -318,7 +318,7 @@ begin
   end;
 
   // Quickly decide how many threads to use
-  if I_GetNumCPUs <= 4 then
+  if TSystemRoutines.I_GetNumCPUs <= 4 then
   begin
     ts := size div 4;
     r1.start := TRendererDepthBufferLocal.dbspan_y_min;

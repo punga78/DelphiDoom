@@ -299,7 +299,7 @@ begin
   end
   else
   begin
-    C_ExecuteCmd('closeconsole');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole');
     TStatusBarData.CPlayer.playerstate := PST_REBORN;
   end;
 end;
@@ -980,20 +980,20 @@ begin
 
   SB_SetClassData;
 
-  C_AddCmd('god, quicken, satan, idsatan', @TStatusBarLocalRoutines.SB_CmdGod);
-  C_AddCmd('iddqd', @TStatusBarLocalRoutines.SB_CmdIddqd);
-  C_AddCmd('nra, givefullammo, rambo, idfa', @TStatusBarLocalRoutines.SB_CmdIDFA);
-  C_AddCmd('lowgravity', @TStatusBarLocalRoutines.SB_CmdLowGravity);
-  C_AddCmd('givefullammoandkeys, idkfa, conan', @TStatusBarLocalRoutines.SB_CmdIDKFA);
-  C_AddCmd('iddt', @TStatusBarLocalRoutines.SB_CmdIDDT);
-  C_AddCmd('kitty, casper, idspispopd, idclip', @TStatusBarLocalRoutines.SB_CmdIDNoClip);
-  C_AddCmd('massacre', @TStatusBarLocalRoutines.SB_CmdMassacre);
-  C_AddCmd('gimme', @TStatusBarLocalRoutines.SB_CmdGimme);
-  C_AddCmd('skel, locksmith, idskel', @TStatusBarLocalRoutines.SB_CmdSkel);
-  C_AddCmd('ponce, clubmed', @TStatusBarLocalRoutines.SB_CmdPonce);
-  C_AddCmd('noise, debugsound', @TStatusBarLocalRoutines.SB_CmdCheatSoundFunc);
-  C_AddCmd('deliverance', @TStatusBarLocalRoutines.SB_CmdPig);
-  C_AddCmd('shadowcaster, changeplayerclass', @TStatusBarLocalRoutines.SB_CmdChangeClass);
+  TConsoleCommandRoutines.C_AddCmd('god, quicken, satan, idsatan', @TStatusBarLocalRoutines.SB_CmdGod);
+  TConsoleCommandRoutines.C_AddCmd('iddqd', @TStatusBarLocalRoutines.SB_CmdIddqd);
+  TConsoleCommandRoutines.C_AddCmd('nra, givefullammo, rambo, idfa', @TStatusBarLocalRoutines.SB_CmdIDFA);
+  TConsoleCommandRoutines.C_AddCmd('lowgravity', @TStatusBarLocalRoutines.SB_CmdLowGravity);
+  TConsoleCommandRoutines.C_AddCmd('givefullammoandkeys, idkfa, conan', @TStatusBarLocalRoutines.SB_CmdIDKFA);
+  TConsoleCommandRoutines.C_AddCmd('iddt', @TStatusBarLocalRoutines.SB_CmdIDDT);
+  TConsoleCommandRoutines.C_AddCmd('kitty, casper, idspispopd, idclip', @TStatusBarLocalRoutines.SB_CmdIDNoClip);
+  TConsoleCommandRoutines.C_AddCmd('massacre', @TStatusBarLocalRoutines.SB_CmdMassacre);
+  TConsoleCommandRoutines.C_AddCmd('gimme', @TStatusBarLocalRoutines.SB_CmdGimme);
+  TConsoleCommandRoutines.C_AddCmd('skel, locksmith, idskel', @TStatusBarLocalRoutines.SB_CmdSkel);
+  TConsoleCommandRoutines.C_AddCmd('ponce, clubmed', @TStatusBarLocalRoutines.SB_CmdPonce);
+  TConsoleCommandRoutines.C_AddCmd('noise, debugsound', @TStatusBarLocalRoutines.SB_CmdCheatSoundFunc);
+  TConsoleCommandRoutines.C_AddCmd('deliverance', @TStatusBarLocalRoutines.SB_CmdPig);
+  TConsoleCommandRoutines.C_AddCmd('shadowcaster, changeplayerclass', @TStatusBarLocalRoutines.SB_CmdChangeClass);
 
 end;
 
@@ -1048,7 +1048,7 @@ begin
   if TStatusBarData.sb_topoffset < 0 then
     TStatusBarData.sb_topoffset := 0;
 
-  V_DrawPatch(x, y, SCN_SB, patch, false);
+  TVideoRoutines.V_DrawPatch(x, y, SCN_SB, patch, false);
 end;
 
 //==============================================================================
@@ -1070,7 +1070,7 @@ begin
   if y < TStatusBarData.sb_topoffset then
     TStatusBarData.sb_topoffset := y;
 
-  V_DrawPatch(x, y, SCN_SB, patch, false);
+  TVideoRoutines.V_DrawPatch(x, y, SCN_SB, patch, false);
 
   Z_ChangeTag(patch, PU_CACHE);
 end;
@@ -1562,13 +1562,13 @@ begin
 {$ELSE}
     TRendererHires.R_SetPalette(palette);
 {$ENDIF}
-    pal := V_ReadPalette(PU_STATIC);
+    pal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(@pal[palette * 768]);
 {$ELSE}
     I_SetPalette(@pal[palette * 768]);
 {$ENDIF}
-    V_SetPalette(@pal[palette * 768]);
+    TVideoRoutines.V_SetPalette(@pal[palette * 768]);
     Z_ChangeTag(pal, PU_CACHE);
   end;
 end;
@@ -1957,7 +1957,7 @@ class procedure TStatusBarRoutines.SB_Drawer;
 begin
   if TNetLoopState.firstinterpolation then
   begin
-    MT_ZeroMemory(@screens[SCN_SB][TStatusBarData.sb_topoffset * 320], 320 * (200 - TStatusBarData.sb_topoffset));
+    TWorkerRoutines.MT_ZeroMemory(@screens[SCN_SB][TStatusBarData.sb_topoffset * 320], 320 * (200 - TStatusBarData.sb_topoffset));
     TStatusBarData.sb_topoffset := 158;
 
     // Sound info debug stuff
@@ -1993,7 +1993,7 @@ begin
     TStatusBarLocalRoutines.SB_DrawAnimatedIcons;
   end;
 
-  V_CopyRectTransparent(0, TStatusBarData.sb_topoffset, SCN_SB, 320, 200 - TStatusBarData.sb_topoffset, 0, TStatusBarData.sb_topoffset, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, TStatusBarData.sb_topoffset, SCN_SB, 320, 200 - TStatusBarData.sb_topoffset, 0, TStatusBarData.sb_topoffset, SCN_FG, true);
 end;
 
 //==============================================================================

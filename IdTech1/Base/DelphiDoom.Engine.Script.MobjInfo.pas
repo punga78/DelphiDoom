@@ -133,7 +133,7 @@ end;
 
 function TEngineScriptMobjInfo.TypeFromEditorNumber(const ANumber: Integer): Integer;
 begin
-  Result := Info_GetMobjNumForDoomNum(ANumber);
+  Result := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(ANumber);
 end;
 
 end.

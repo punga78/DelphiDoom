@@ -210,7 +210,7 @@ end;
 //==============================================================================
 class function TRadixActionsRoutines.RA_WallTexture(const ABitmap: integer): integer;
 begin
-  result := R_CheckTextureNumForName(RX_WALL_PREFIX + IntToStrZfill(4, ABitmap + 1));
+  result := TRendererData.R_CheckTextureNumForName(RX_WALL_PREFIX + IntToStrZfill(4, ABitmap + 1));
 end;
 
 //==============================================================================
@@ -1645,8 +1645,8 @@ class procedure TRadixActionsRoutines.RA_SwapDeadWallTexture(var ATexture: small
 var
   LAlive, LDead: integer;
 begin
-  LAlive := R_CheckTextureNumForName(RX_WALL_PREFIX + RX_MISSILEWALL_BITMAP);
-  LDead := R_CheckTextureNumForName(RX_WALL_PREFIX + RX_DEADMISSILEWALL_BITMAP);
+  LAlive := TRendererData.R_CheckTextureNumForName(RX_WALL_PREFIX + RX_MISSILEWALL_BITMAP);
+  LDead := TRendererData.R_CheckTextureNumForName(RX_WALL_PREFIX + RX_DEADMISSILEWALL_BITMAP);
   if (LAlive >= 0) and (LDead >= 0) and (ATexture = LAlive) then
     ATexture := LDead;
 end;
@@ -1662,7 +1662,7 @@ var
   LTarget: Pmobj_t;
 begin
   if wallmissile_id < 0 then
-    wallmissile_id := Info_GetMobjNumForName('MT_MISSILEWALL');
+    wallmissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_MISSILEWALL');
   AParms.mobjid := 0;
   if wallmissile_id >= 0 then
   begin
@@ -1702,13 +1702,13 @@ begin
   if ASeeker then
   begin
     if radixenemyseekermissile_id < 0 then
-      radixenemyseekermissile_id := Info_GetMobjNumForName('MT_ENEMYSEEKERMISSILE');
+      radixenemyseekermissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ENEMYSEEKERMISSILE');
     LMissile_id := radixenemyseekermissile_id;
   end
   else
   begin
     if radixenemymissile_id < 0 then
-      radixenemymissile_id := Info_GetMobjNumForName('MT_ENEMYMISSILE');
+      radixenemymissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ENEMYMISSILE');
     LMissile_id := radixenemymissile_id;
   end;
   if LMissile_id < 0 then
@@ -1948,7 +1948,7 @@ var
 begin
   LParms := radixscannerjam_p(@AAction.params);
 
-  RX_PlayerState(@TGameSession.Players[TRadixLogicRoutines.radixplayer]).scannerjam := LParms.on_off = 1;
+  TRadixPlayerStateRoutines.RX_PlayerState(@TGameSession.Players[TRadixLogicRoutines.radixplayer]).scannerjam := LParms.on_off = 1;
 end;
 
 //==============================================================================
@@ -2604,7 +2604,7 @@ begin
         continue;
       if TRadixMapExtraRoutines.RX_SectorIndex(Psubsector_t(LP.mo.subsector).sector) <> LParms.sector_id then
         continue;
-      LRp := RX_PlayerState(LP);
+      LRp := TRadixPlayerStateRoutines.RX_PlayerState(LP);
       LP.armorpoints := TDelphiRoutines.GetIntegerInRange(LP.armorpoints + LParms.armour_inc, 0, LLimits.MaxArmor);
       LP.health := TDelphiRoutines.GetIntegerInRange(LP.health + LParms.shield_inc, 0, PLAYERMAXSHIELD);
       if LP.health < 1 then

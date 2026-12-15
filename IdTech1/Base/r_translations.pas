@@ -64,13 +64,6 @@ procedure R_ShutDownTranslations;
 //==============================================================================
 procedure R_InitMobjTranslation(const AMo: Pmobj_t);
 
-//==============================================================================
-//
-// R_SetMobjBloodTranslation
-//
-//==============================================================================
-procedure R_SetMobjBloodTranslation(const AMo: Pmobj_t; const ABlood: integer);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -133,11 +126,6 @@ begin
   TRendererTranslations.R_InitMobjTranslation(AMo);
 end;
 
-procedure R_SetMobjBloodTranslation(const AMo: Pmobj_t; const ABlood: integer);
-begin
-  TRendererTranslations.R_SetMobjBloodTranslation(AMo, ABlood);
-end;
-
 //==============================================================================
 //
 // R_ConfigureTranslations
@@ -196,7 +184,7 @@ var
     LStrm: TDStream;
   begin
     LStrm := translation_pakfiles.Open(APk3name, TPakLookupMode.Short, nil, '');
-    LStrm.OnBeginBusy := I_BeginDiskBusy;
+    LStrm.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
     Result := (LStrm.IOResult = 0) and (LStrm.Size = SizeOf(translationtable_t));
     if Result then
     begin

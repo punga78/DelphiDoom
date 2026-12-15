@@ -204,7 +204,7 @@ begin
   if not TRadixFinaleData.starsinitialized then
   begin
     for LIndex := 0 to NUMSTARCOLORS - 1 do
-      TRadixFinaleData.starcolors[LIndex] := V_FindAproxColorIndex(@videopal, (LIndex * 6) shl 16 + (LIndex * 6) shl 8 + (LIndex * 6), 1, 252);
+      TRadixFinaleData.starcolors[LIndex] := TVideoRoutines.V_FindAproxColorIndex(@videopal, (LIndex * 6) shl 16 + (LIndex * 6) shl 8 + (LIndex * 6), 1, 252);
     for LIndex := 0 to NUMSTARS - 1 do
     begin
       LPstar := @TRadixFinaleData.starinfo[LIndex];
@@ -330,14 +330,14 @@ begin
     if LCx + LW > 320 then
       continue;
     if LCommahack then
-      V_DrawPatch(LCx, LCy - 4, SCN_TMP, THudRoutines.hu_font[LC1], false)
+      TVideoRoutines.V_DrawPatch(LCx, LCy - 4, SCN_TMP, THudRoutines.hu_font[LC1], false)
     else
-      V_DrawPatch(LCx, LCy, SCN_TMP, THudRoutines.hu_font[LC1], false);
+      TVideoRoutines.V_DrawPatch(LCx, LCy, SCN_TMP, THudRoutines.hu_font[LC1], false);
     LCx := LCx + LW;
   end;
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-  V_FullScreenStretch;
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 end.

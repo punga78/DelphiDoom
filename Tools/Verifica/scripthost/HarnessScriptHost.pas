@@ -101,6 +101,43 @@ uses
 {$DEFINE HARNESS_COMPAT_THINKERS}
 {$I ..\HarnessCompat.inc}
 
+// Issue #273: these delegates are gone (callers use TVideoRoutines); the harness keeps the old names
+{$IF NOT DECLARED(V_GetScreenWidth)}
+function V_GetScreenWidth(AScreen: integer): integer;
+begin
+  Result := TVideoRoutines.V_GetScreenWidth(AScreen);
+end;
+
+function V_GetScreenHeight(AScreen: integer): integer;
+begin
+  Result := TVideoRoutines.V_GetScreenHeight(AScreen);
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(PS_EventActorDied) AND DECLARED(TScriptMainRoutines)}
+procedure PS_EventActorDied(AActor: Pmobj_t; AKiller: Pmobj_t);
+begin
+  TScriptMainRoutines.PS_EventActorDied(AActor, AKiller);
+end;
+
+procedure PS_EventPlayerEnter(APlayerNumber: Integer);
+begin
+  TScriptMainRoutines.PS_EventPlayerEnter(APlayerNumber);
+end;
+
+procedure PS_EventUseLine(AActor: Pmobj_t; ALine: Integer; ASide: Integer);
+begin
+  TScriptMainRoutines.PS_EventUseLine(AActor, ALine, ASide);
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(OVR_Drawer) AND DECLARED(TScriptOverlayImports)}
+procedure OVR_Drawer;
+begin
+  TScriptOverlayImports.OVR_Drawer;
+end;
+{$IFEND}
+
 procedure HarnessSetGameState(AValue: gamestate_t);
 begin
 {$IF DECLARED(TGameSession)}
@@ -202,7 +239,13 @@ var
 // the implicit actor of the functions that take the key 0 (the old tree has a variable, the new one a context)
 procedure SetContext(const AActor: Pmobj_t);
 begin
-{$IF DECLARED(PS_ActorContext)}
+{$IF DECLARED(TScriptGameImports)}
+  // issue #273: the delegate PS_ActorContext is gone, the class has the context
+  if Assigned(AActor) then
+    TScriptGameImports.PS_ActorContext.Enter(AActor)
+  else
+    TScriptGameImports.PS_ActorContext.Leave;
+{$ELSEIF DECLARED(PS_ActorContext)}
   if AActor <> nil then
     PS_ActorContext.Enter(AActor)
   else

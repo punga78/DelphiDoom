@@ -101,7 +101,7 @@ begin
       LStreamIn := TPakStream.Create(LFileName, pm_prefered, TGameDefState.gamedirectories)
     else
       LStreamIn := TPakStream.Create(LFileName, pm_short, '', FOLDER_SOUNDS);
-    LStreamIn.OnBeginBusy := I_BeginDiskBusy;
+    LStreamIn.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
     LFound := LStreamIn.IOResult = 0;
     if LFound then
       break
@@ -139,7 +139,7 @@ begin
     Exit;
 
   AStreamOut := TDMemoryStream.Create;
-  AStreamOut.OnBeginBusy := I_BeginDiskBusy;
+  AStreamOut.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
   AStreamOut.Write(LWav[0], Length(LWav));
   AStreamOut.Seek(0, sFromBeginning);
   printf('Audiolib_SearchSoundPAK(): Found external sound %s'#13#10, [LFileName]);

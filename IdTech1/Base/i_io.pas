@@ -41,13 +41,6 @@ uses
 //==============================================================================
 procedure I_IOMessageBox(const AText: string);
 
-//==============================================================================
-//
-// I_IOprintf
-//
-//==============================================================================
-procedure I_IOprintf(const AText: string);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -122,11 +115,6 @@ begin
   TIoRoutines.I_IOMessageBox(AText);
 end;
 
-procedure I_IOprintf(const AText: string);
-begin
-  TIoRoutines.I_IOprintf(AText);
-end;
-
 //==============================================================================
 //
 // I_IOMessageBox
@@ -182,7 +170,7 @@ begin
 {$ELSE}
     false,
 {$ENDIF}
-    M_CheckParm('-debugfile') <> 0, TGameSession.ConsolePlayer, LCdFolder);
+    TArgvRoutines.M_CheckParm('-debugfile') <> 0, TGameSession.ConsolePlayer, LCdFolder);
 
   MkDir(M_SaveFileName('DATA'));
   MkDir(M_SaveFileName('DATA\LOGS'));

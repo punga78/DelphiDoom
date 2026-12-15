@@ -284,13 +284,13 @@ var
   i: integer;
   palette: PByteArray;
 begin
-  palette := V_ReadPalette(PU_STATIC);
+  palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(palette);
 {$ELSE}
   I_SetPalette(palette);
 {$ENDIF}
-  V_SetPalette(palette);
+  TVideoRoutines.V_SetPalette(palette);
   Z_ChangeTag(palette, PU_CACHE);
 
   TIntermissionLocalRoutines.IN_InitStats;
@@ -299,7 +299,7 @@ begin
   TIntermissionData.interstate := 0;
   TIntermissionData.skipintermission := false;
   intertime := 0;
-  AM_Stop;
+  TAutomapRoutines.AM_Stop;
   for i := 0 to MAXPLAYERS - 1 do
   begin
     TGameSession.Players[i].messageTics := 0;
@@ -476,7 +476,7 @@ begin
     w := TWadRoutines.W_CacheLumpNum(TIntermissionData.FontABaseLump + Ord(c) - 33, PU_CACHE);
     if cx + w.width > SCREENWIDTH then
       break;
-    V_DrawPatch(cx, cy, SCN_TMP, w, false);
+    TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, w, false);
     cx := cx + w.width;
   end;
 end;
@@ -556,8 +556,8 @@ var
   bold: boolean;
   temp: integer;
 begin
-  V_DrawPatch(TALLY_TOP_X, TALLY_TOP_Y, SCN_TMP, 'tallytop', false);
-  V_DrawPatch(TALLY_LEFT_X, TALLY_LEFT_Y, SCN_TMP, 'tallylft', false);
+  TVideoRoutines.V_DrawPatch(TALLY_TOP_X, TALLY_TOP_Y, SCN_TMP, 'tallytop', false);
+  TVideoRoutines.V_DrawPatch(TALLY_LEFT_X, TALLY_LEFT_Y, SCN_TMP, 'tallylft', false);
   if intertime < TALLY_EFFECT_TICKS then
   begin
     TIntermissionData.showTotals := false;
@@ -649,7 +649,7 @@ begin
   end
   else if travelpic = -1 then
   begin
-    r := V_FindAproxColorIndex(@TVideoRoutines.curpal, $FF0000);
+    r := TVideoRoutines.V_FindAproxColorIndex(@TVideoRoutines.curpal, $FF0000);
     TDelphiRoutines.memset(@screens[SCN_TMP][0], r, 320 * 200);
   end
   else
@@ -661,7 +661,7 @@ begin
 {$ELSE}
     I_SetPalette(pal);
 {$ENDIF}
-    V_SetPalette(pal);
+    TVideoRoutines.V_SetPalette(pal);
     Z_ChangeTag(pal, PU_CACHE);
   end;
 end;
@@ -694,9 +694,9 @@ begin
   else
     TIntermissionLocalRoutines.IN_DrawTravel;
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 end.

@@ -235,7 +235,7 @@ begin
     LW := THudRoutines.hu_font[LC].width;
     if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
+    TVideoRoutines.V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
     LCx := LCx + LW;
   end;
 
@@ -302,7 +302,7 @@ begin
     LW := THudRoutines.hu_font[LC].width;
     if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
+    TVideoRoutines.V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
     LCx := LCx + LW;
   end;
 
@@ -394,7 +394,7 @@ begin
     LW := THudRoutines.hu_font[LC].width;
     if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
+    TVideoRoutines.V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
     LCx := LCx + LW;
   end;
   Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
@@ -507,7 +507,7 @@ begin
     LW := AFont_array[LC].width;
     if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(LCx, LCy, AScn, AFont_array[LC], false);
+    TVideoRoutines.V_DrawPatch(LCx, LCy, AScn, AFont_array[LC], false);
     LCx := LCx + LW;
   end;
 

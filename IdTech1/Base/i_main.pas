@@ -145,10 +145,10 @@ begin
   if not Assigned(window_messages) then
     I_Error(SMissingWindowMessages);
 
-  I_SetDPIAwareness;
+  TSystemRoutines.I_SetDPIAwareness;
 
-  NATIVEWIDTH := I_ScreenWidth;
-  NATIVEHEIGHT := I_ScreenHeight;
+  NATIVEWIDTH := TSystemRoutines.I_ScreenWidth;
+  NATIVEHEIGHT := TSystemRoutines.I_ScreenHeight;
 
   TDelphiRoutines.ZeroMemory(@LWindowClass, SizeOf(LWindowClass));
   LWindowClass.lpfnWndProc := @WindowProc;

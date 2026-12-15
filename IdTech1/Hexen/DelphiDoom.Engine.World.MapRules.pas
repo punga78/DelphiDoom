@@ -1003,7 +1003,7 @@ begin
     if (TMapCheck.Thing.target <> nil) and (
      (TMapCheck.Thing.target._type = thing._type) or
        // JVAL: 20211126 - Inherited actors do not hurt each other
-       (Info_GetInheritance(TMapCheck.Thing.target.info) = Info_GetInheritance(thing.info))) then
+       (TInfoCommonRoutines.Info_GetInheritance(TMapCheck.Thing.target.info) = TInfoCommonRoutines.Info_GetInheritance(thing.info))) then
     begin
       if (G_PlayingEngineVersion <= VERSION206) or TCommonFriendActions.P_ProjectileImmune(thing, TMapCheck.Thing.target) then
       begin
@@ -1190,7 +1190,7 @@ begin
         begin
           st := thing.info.crushstate;
           if thing.bloodcolor <> 0 then
-            R_SetMobjBloodTranslation(thing, thing.bloodcolor);
+            TRendererTranslations.R_SetMobjBloodTranslation(thing, thing.bloodcolor);
         end;
         thing.flags4_ex := thing.flags4_ex or MF4_EX_DONTGIB;
       end

@@ -59,16 +59,6 @@ procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
 
 //==============================================================================
-// G_DeferedInitNew
-//
-// Can be called by the startup code or M_Responder.
-// A normal game starts at map 1,
-// but a warp test can start elsewhere
-//
-//==============================================================================
-procedure G_DeferedInitNew(ASkill: skill_t; AMap: integer);
-
-//==============================================================================
 //
 // G_CmdNewGame
 //
@@ -536,11 +526,6 @@ begin
   TGameRoutines.G_InitNew(ASkill, AEpisode, AMap);
 end;
 
-procedure G_DeferedInitNew(ASkill: skill_t; AMap: integer);
-begin
-  TGameRoutines.G_DeferedInitNew(ASkill, AMap);
-end;
-
 procedure G_CmdNewGame(const AParm1, AParm2: string);
 begin
   TGameRoutines.G_CmdNewGame(AParm1, AParm2);
@@ -755,7 +740,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_DoNewGame;
 begin
-  G_FinishedDemoPlayback; // JVAL: remove???
+  TGameDemoRoutines.G_FinishedDemoPlayback; // JVAL: remove???
   G_StartNewGame(TGameSessionData.TempSkill);
   TGameSession.GameAction := ga_nothing;
 end;
@@ -1328,7 +1313,7 @@ begin
       end;
 
   TGameSession.displayplayer := TGameSession.ConsolePlayer;    // view the guy you are playing
-  TGameSession.starttime := I_GetTime;
+  TGameSession.starttime := TSystemRoutines.I_GetTime;
   TGameSession.GameAction := ga_nothing;
   Z_CheckHeap;
 
@@ -1411,7 +1396,7 @@ begin
       result := true; // status window ate it
       exit;
     end;
-    if AM_Responder(AEvent) then
+    if TAutomapRoutines.AM_Responder(AEvent) then
     begin
       result := true; // automap ate it
       exit;
@@ -1811,7 +1796,7 @@ begin
   if TAutomapRoutines.amstate <> am_inactive then
   begin
     TAutomapRoutines.amstate := am_inactive;
-    AM_Stop;
+    TAutomapRoutines.AM_Stop;
   end;
 
   if (TGameSession.LeaveMap = -1) and (TGameSession.LeavePosition = -1) then
@@ -2021,7 +2006,7 @@ begin
   begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
     G_DeferedInitNewUntranslated(TGameSession.GameSkill, LMap);
-    C_ExecuteCmd('closeconsole', '1');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
   end
   else
     I_Warning('G_CmdNewGame(): Can not load map: %s.'#13#10, [AParm1]);
@@ -2086,7 +2071,7 @@ begin
 
   TGameSession.UserGame := true;  // will be set false if a demo
   TGameSession.Paused := false;
-  G_FinishedDemoPlayback;
+  TGameDemoRoutines.G_FinishedDemoPlayback;
   TAutomapRoutines.amstate := am_inactive;
   TGameSession.viewactive := true;
   TGameSession.GameEpisode := AEpisode;
@@ -2175,9 +2160,9 @@ begin
       TGameRoutines.G_NetGame.GetCommand(LIndex, LBuf, LCommand);
 
       if TGameSession.DemoPlayback then
-        G_ReadDemoTiccmd(LCommand);
+        TGameDemoRoutines.G_ReadDemoTiccmd(LCommand);
       if TGameSession.DemoRecording then
-        G_WriteDemoTiccmd(LCommand);
+        TGameDemoRoutines.G_WriteDemoTiccmd(LCommand);
 
       if TGameSession.NetGame and not TGameSession.NetDemo and ((TGameSession.GameTic mod TNetLoopState.ticdup) = 0) then
       begin

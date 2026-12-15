@@ -1656,7 +1656,7 @@ begin
 {$IFDEF DEBUG}
   ReportMemoryLeaksOnShutdown := True;
 {$ENDIF}
-  I_InstallCrashLogger;
+  TCrashLogRoutines.I_InstallCrashLogger;
   ComposeEngine;
 
   { Save the current FPU state and then disable FPU exceptions }
@@ -1673,8 +1673,8 @@ begin
   try
     TGlMainRoutines.DoomMain;
   except
-    I_ReportMainException;
-    I_FlashCachedOutput;
+    TCrashLogRoutines.I_ReportMainException;
+    TSystemRoutines.I_FlashCachedOutput;
   end;
 
   { Reset the FPU to the previous state }

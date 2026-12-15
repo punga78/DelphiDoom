@@ -913,7 +913,7 @@ begin
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD_DEATH));
 
   if originator.bloodcolor <> 0 then
-    R_SetMobjBloodTranslation(th, originator.bloodcolor);
+    TRendererTranslations.R_SetMobjBloodTranslation(th, originator.bloodcolor);
 
   th.momz := FRACUNIT * 2;
 

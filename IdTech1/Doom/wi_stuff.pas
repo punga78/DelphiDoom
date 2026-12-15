@@ -486,9 +486,9 @@ type
 class procedure TIntermissionLocalRoutines.WI_DrawPatch(const x, y: Integer; const p: Ppatch_t);
 begin
   if wide_inter = 426 then
-    V_DrawPatch(x + (426 - 320) div 2, y, SCN_TMP426, p, false)
+    TVideoRoutines.V_DrawPatch(x + (426 - 320) div 2, y, SCN_TMP426, p, false)
   else
-    V_DrawPatch(x, y, SCN_TMP, p, false);
+    TVideoRoutines.V_DrawPatch(x, y, SCN_TMP, p, false);
 end;
 
 //
@@ -524,7 +524,7 @@ begin
   if wide_inter = 426 then
     TVideoRoutines.V_DrawPatchFullScreenTMP426x200(name)
   else
-    V_DrawPatchFullScreenTMP320x200(name);
+    TVideoRoutines.V_DrawPatchFullScreenTMP320x200(name);
 end;
 
 //==============================================================================
@@ -2085,11 +2085,11 @@ begin
   end;
 
   if wide_inter = 426 then
-    V_CopyRect(0, 0, SCN_TMP426, 426, 200, 0, 0, SCN_FG, true)
+    TVideoRoutines.V_CopyRect(0, 0, SCN_TMP426, 426, 200, 0, 0, SCN_FG, true)
   else
   begin
-    V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-    V_FullScreenStretch;
+    TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+    TVideoRoutines.V_FullScreenStretch;
   end;
 end;
 

@@ -402,7 +402,7 @@ begin
     exit;
 
   RB_FindBoundaries;
-  TRadixBriefingData.maplightblue := V_FindAproxColorIndex(@TVideoRoutines.curpal, $8080FF, 1, 255);
+  TRadixBriefingData.maplightblue := TVideoRoutines.V_FindAproxColorIndex(@TVideoRoutines.curpal, $8080FF, 1, 255);
 
   TDelphiRoutines.ZeroMemory(@TRadixBriefingData.mapscreen, SizeOf(TRadixBriefingData.mapscreen));
   for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
@@ -458,7 +458,7 @@ begin
   LR := (ARed * 4 + 2) and $FF;
   LG := (AGreen * 4 + 2) and $FF;
   LB := (ABlue * 4 + 2) and $FF;
-  LC := V_FindAproxColorIndex(@TVideoRoutines.curpal, LB + LG shl 8 + LR shl 16, 1, 255);
+  LC := TVideoRoutines.V_FindAproxColorIndex(@TVideoRoutines.curpal, LB + LG shl 8 + LR shl 16, 1, 255);
   for LIndex := -2 to 2 do
   begin
     TRadixBriefingData.mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1), TDelphiRoutines.ibetween(LX + LIndex, 0, MAPX - 1)] := LC;
@@ -474,7 +474,7 @@ var
   LMx: integer;
 begin
   // the text is written on the spare screen of the status bar and its pixels go on the map
-  LSwidth := V_GetScreenWidth(SCN_ST);
+  LSwidth := TVideoRoutines.V_GetScreenWidth(SCN_ST);
   LSheight := V_ScreensSize(SCN_ST) div LSwidth;
   TDelphiRoutines.ZeroMemory(screens[SCN_ST], V_ScreensSize(SCN_ST));
   LY := TRadixBriefingRoutines.RB_RadixYToMapX(AX);
@@ -546,7 +546,7 @@ begin
   TRadixBriefingData.briefingactive := false;
   if TGameSession.DemoPlayback or TGameSession.DemoRecording or TGameSession.NetGame or not showbriefingscreen then
     exit;
-  if (Assigned(parity_hooks)) and (M_CheckParm(BRIEFING_OPTION) <= 0) then
+  if (Assigned(parity_hooks)) and (TArgvRoutines.M_CheckParm(BRIEFING_OPTION) <= 0) then
     exit;
   if not RB_Start(AEpi, AMap) then
     exit;
@@ -655,7 +655,7 @@ begin
     begin
       if LX + LP.width > ABx + ABw then
         LX := ABx + ABw - LP.width;
-      V_DrawPatch(LX, ABy, SCN_TMP, LP, false);
+      TVideoRoutines.V_DrawPatch(LX, ABy, SCN_TMP, LP, false);
       LX := LX + 8;
     end;
   end;
@@ -668,7 +668,7 @@ begin
     begin
       if LX + LP.width > ABx + ABw then
         LX := ABx + ABw - LP.width;
-      V_DrawPatch(LX, ABy + ABh, SCN_TMP, LP, false);
+      TVideoRoutines.V_DrawPatch(LX, ABy + ABh, SCN_TMP, LP, false);
       LX := LX + 8;
     end;
   end;
@@ -681,7 +681,7 @@ begin
     begin
       if LY + LP.height > ABy + ABh then
         LY := ABy + ABh - LP.height;
-      V_DrawPatch(ABx, LY, SCN_TMP, LP, false);
+      TVideoRoutines.V_DrawPatch(ABx, LY, SCN_TMP, LP, false);
       LY := LY + 8;
     end;
   end;
@@ -694,7 +694,7 @@ begin
     begin
       if LY + LP.height > ABy + ABh then
         LY := ABy + ABh - LP.height;
-      V_DrawPatch(ABx + ABw, LY, SCN_TMP, LP, false);
+      TVideoRoutines.V_DrawPatch(ABx + ABw, LY, SCN_TMP, LP, false);
       LY := LY + 8;
     end;
   end;
@@ -702,16 +702,16 @@ begin
   // Draw beveled edge.
   LP := Border('brdr_tl');
   if Assigned(LP) then
-    V_DrawPatch(ABx, ABy, SCN_TMP, LP, false);
+    TVideoRoutines.V_DrawPatch(ABx, ABy, SCN_TMP, LP, false);
   LP := Border('brdr_tr');
   if Assigned(LP) then
-    V_DrawPatch(ABx + ABw, ABy, SCN_TMP, LP, false);
+    TVideoRoutines.V_DrawPatch(ABx + ABw, ABy, SCN_TMP, LP, false);
   LP := Border('brdr_bl');
   if Assigned(LP) then
-    V_DrawPatch(ABx, ABy + ABh, SCN_TMP, LP, false);
+    TVideoRoutines.V_DrawPatch(ABx, ABy + ABh, SCN_TMP, LP, false);
   LP := Border('brdr_br');
   if Assigned(LP) then
-    V_DrawPatch(ABx + ABw, ABy + ABh, SCN_TMP, LP, false);
+    TVideoRoutines.V_DrawPatch(ABx + ABw, ABy + ABh, SCN_TMP, LP, false);
 end;
 
 //==============================================================================
@@ -778,7 +778,7 @@ begin
     exit;
 
   if TWadRoutines.W_CheckNumForName('BACKIMG') >= 0 then
-    V_DrawPatchFullScreenTMP320x200('BACKIMG')
+    TVideoRoutines.V_DrawPatchFullScreenTMP320x200('BACKIMG')
   else
     TDelphiRoutines.ZeroMemory(screens[SCN_TMP], 320 * 200);
 
@@ -794,9 +794,9 @@ begin
   else
     TRadixMenuFontRoutines.M_WriteSmallWhiteTextCenter(189, 'PRESS "CTRL" OR "SPACE" TO CONTINUE', SCN_TMP);
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 initialization

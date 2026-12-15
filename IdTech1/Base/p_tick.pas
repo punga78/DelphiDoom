@@ -350,7 +350,7 @@ begin
     TScriptMainRoutines.PS_EventMapStart;
     for i := 0 to MAXPLAYERS - 1 do
       if TGameSession.PlayerInGame[i] then
-        PS_EventPlayerEnter(i);
+        TScriptMainRoutines.PS_EventPlayerEnter(i);
   end;
 
   for i := 0 to MAXPLAYERS - 1 do
@@ -383,7 +383,7 @@ begin
 {$ENDIF}
 
     // JVAL: Script Events
-    PS_EventTick(TTickState.LevelTime);
+    TScriptMainRoutines.PS_EventTick(TTickState.LevelTime);
 
     if TTickState.LevelTime mod TICRATE = 0 then
     begin

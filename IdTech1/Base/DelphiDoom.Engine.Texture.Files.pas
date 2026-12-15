@@ -119,7 +119,7 @@ begin
     else
       LStream := FPakFiles.Open(LName, TPakLookupMode.Short, nil, FOLDER_TEXTURES);
     try
-      LStream.OnBeginBusy := I_BeginDiskBusy;
+      LStream.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
       if LStream.IOResult = 0 then
       begin
         // every decoder starts from an empty image

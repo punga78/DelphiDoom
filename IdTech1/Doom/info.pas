@@ -58,13 +58,6 @@ var
   nummobjtypes: integer = Ord(DO_NUMMOBJTYPES);
   numrealmobjtypes: integer = Ord(DO_NUMMOBJTYPES);
 
-//==============================================================================
-//
-// Info_Init
-//
-//==============================================================================
-procedure Info_Init(const AUseThinkers: boolean);
-
 const
   DEFPUSHFACTOR = FRACUNIT div 4;
 
@@ -24663,11 +24656,6 @@ const // Doom Original mobjinfo
 
   );
 
-procedure Info_Init(const AUseThinkers: boolean);
-begin
-  TInfoRoutines.Info_Init(AUseThinkers);
-end;
-
 //==============================================================================
 //
 // Info_Init
@@ -24684,7 +24672,7 @@ begin
   begin
     states := malloc(Ord(DO_NUMSTATES) * SizeOf(state_t));
     TDelphiRoutines.memcpy(states, @DO_states, Ord(DO_NUMSTATES) * SizeOf(state_t));
-    if M_CheckParm('-NODEHEXTRA') = 0 then
+    if TArgvRoutines.M_CheckParm('-NODEHEXTRA') = 0 then
     begin
       realloc(pointer(states), Ord(DO_NUMSTATES) * SizeOf(state_t), EXTRANUMSTATES * SizeOf(state_t));
       TDelphiRoutines.ZeroMemory(@states[Ord(DO_NUMSTATES)], SizeOf(state_t) * (EXTRANUMSTATES - Ord(DO_NUMSTATES)));
@@ -24719,7 +24707,7 @@ begin
       if mobjinfo[LIndex].normalspeed = 0 then
         mobjinfo[LIndex].normalspeed := mobjinfo[LIndex].speed;
 
-    if M_CheckParm('-NODEHEXTRA') = 0 then
+    if TArgvRoutines.M_CheckParm('-NODEHEXTRA') = 0 then
     begin
       for LIndex := 0 to BASEEXTRAMOBJINFO - Ord(DO_NUMMOBJTYPES) - 1 do
         TInfoCommonRoutines.Info_SetMobjName(TInfoCommonRoutines.Info_GetNewMobjInfo, 'MT_BASEEXTRA' + IntToStrzFill(2, LIndex));
@@ -24732,7 +24720,7 @@ begin
 
   if not AUseThinkers then
   begin
-    Info_SaveActions;
+    TInfoCommonRoutines.Info_SaveActions;
     for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
       states[LIndex].action.acp1 := nil;
     TInfoExportRoutines.Info_InitExportCommands;

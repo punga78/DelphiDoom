@@ -328,7 +328,7 @@ var
 begin
   LLump := TWadRoutines.W_CheckNumForName(AName);
   if LLump >= 0 then
-    V_DrawPatch(AX, AY, SCN_TMP, LLump, false);
+    TVideoRoutines.V_DrawPatch(AX, AY, SCN_TMP, LLump, false);
 end;
 
 //==============================================================================
@@ -357,7 +357,7 @@ begin
   if AName = 'M_DOOM' then
   begin
     LP := TWadRoutines.W_CacheLumpName('M_RADIX', PU_STATIC);
-    V_DrawPatch((320 - LP.width) div 2, 6, SCN_TMP, LP, false);
+    TVideoRoutines.V_DrawPatch((320 - LP.width) div 2, 6, SCN_TMP, LP, false);
     Z_ChangeTag(LP, PU_CACHE);
   end
   else if AName = 'M_NEWG' then

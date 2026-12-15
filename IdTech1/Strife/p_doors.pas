@@ -1024,7 +1024,7 @@ begin
 
   for i := 0 to MAXSLIDEDOORS - 1 do
   begin
-    TDoorLocalRoutines.slideFrames[i].frames[0] := R_CheckTextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame1));
+    TDoorLocalRoutines.slideFrames[i].frames[0] := TRendererData.R_CheckTextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame1));
     if TDoorLocalRoutines.slideFrames[i].frames[0] = -1 then
     begin
       TDoorLocalRoutines.slideFrames[i].frames[1] := -1;

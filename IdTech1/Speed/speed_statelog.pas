@@ -89,7 +89,7 @@ var
   LParm: integer;
 begin
   TSpeedStatelogData.statelog_checked := true;
-  LParm := M_CheckParm(STATELOG_OPTION);
+  LParm := TArgvRoutines.M_CheckParm(STATELOG_OPTION);
   if (LParm <= 0) or (LParm >= TArgvRoutines.myargc - 1) then
     exit;
   AssignFile(TSpeedStatelogData.statelog_file, myargv[LParm + 1]);

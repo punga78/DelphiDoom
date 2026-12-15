@@ -795,7 +795,7 @@ begin
   // the MIDI files that the player of the midi stream plays (snd_uselegacymidiplayer = 0, 2)
   // are turned into the events of the stream by a sequencer for each song
   TMidiRoutines.I_ConfigureMidi(TEngineMidiSongPlayer.Create(TMidiFactory.CreateSequencerFactory(ALog), ALog,
-    I_SelectDefaultMidiDevice));
+    TMidiRoutines.I_SelectDefaultMidiDevice));
   // the legacy player (snd_uselegacymidiplayer = 1) and the choice of the player and the device
   TLegacyMidiRoutines.I_ConfigureLegacyMidi(TEngineSystemFactory.CreateLegacyMidiPlayer(ALog));
   TMidiRoutines.I_ConfigureMidiOptions(ACommandLine);
@@ -1983,8 +1983,8 @@ begin
   LParityClock := TParityFactory.CreateSwitchClock(LClock, LParitySwitch, TICRATE);
   LClock := LParityClock;
   LParity.AttachClock(LParityClock);
-  I_ConfigureClock(LClock);
-  I_ConfigureVideo(TVideoFactory.CreateServices);
+  TSystemRoutines.I_ConfigureClock(LClock);
+  TSystemRoutines.I_ConfigureVideo(TVideoFactory.CreateServices);
   ComposeDisplayModes;
   LInput := ComposeInput(LLog, LParitySwitch);
   ComposeSound(LLog);

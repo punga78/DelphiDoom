@@ -95,7 +95,7 @@ end;
 
 procedure TMidiFileMusicBackend.Initialize;
 begin
-  I_InitMidi;
+  TMidiRoutines.I_InitMidi;
 end;
 
 procedure TMidiFileMusicBackend.Shutdown;

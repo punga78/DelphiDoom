@@ -88,7 +88,7 @@ var
   LInfo: Pmobjinfo_t;
 begin
   LInfo := @mobjinfo[AIndex];
-  Result.Name := Info_GetMobjName(LInfo);
+  Result.Name := TInfoCommonRoutines.Info_GetMobjName(LInfo);
   Result.DoomedNum := LInfo.doomednum;
   Result.InheritsFrom := LInfo.inheritsfrom;
   Result.SpawnHealth := LInfo.spawnhealth;
@@ -109,7 +109,7 @@ end;
 
 function TEngineInfoTables.Name(const AIndex: Integer): string;
 begin
-  Result := Info_GetMobjName(AIndex);
+  Result := TInfoCommonRoutines.Info_GetMobjName(AIndex);
 end;
 
 function TEngineInfoTables.DoomedNum(const AIndex: Integer): Integer;

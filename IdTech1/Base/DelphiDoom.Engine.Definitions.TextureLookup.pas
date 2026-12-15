@@ -29,7 +29,7 @@ uses
 
 function TEngineTextureLookup.CheckTextureNumForName(const AName: string): Integer;
 begin
-  Result := R_CheckTextureNumForName(AName);
+  Result := TRendererData.R_CheckTextureNumForName(AName);
 end;
 
 end.

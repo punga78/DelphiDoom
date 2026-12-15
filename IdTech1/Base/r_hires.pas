@@ -1375,7 +1375,7 @@ begin
 
   TRendererHiresLocal.R_SelectHiResPalette;
 
-  if I_GetNumCPUs >= 8 then
+  if TSystemRoutines.I_GetNumCPUs >= 8 then
   begin
     for LShade := 1 to DC_HIRESFACTOR - 1 do
       LShades[LShade] := LShade;

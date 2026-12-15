@@ -88,7 +88,7 @@ var
 begin
   TRadixForcefieldData.numforcefielditems := 0;
   SetLength(forcefield, 0);
-  radixforcefield_id := Info_GetMobjNumForName('MT_FORCEFIELD');
+  radixforcefield_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_FORCEFIELD');
   if (not Assigned(TRadixGridRoutines.radixgrid)) or (not Assigned(TRadixLogicRoutines.radixlogic)) or not TRadixGridRoutines.radixgrid.HasGrid then
     exit;
 

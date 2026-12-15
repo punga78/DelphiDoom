@@ -130,7 +130,7 @@ begin
   if (LName = '') or (LName = 'DS') then
     Exit;
   LSoundNumber := S_GetSoundNumForName(LName);
-  LRandomList := S_GetRandomSoundList(LSoundNumber);
+  LRandomList := TSoundsRoutines.S_GetRandomSoundList(LSoundNumber);
   if LRandomList <> nil then
     if LRandomList.Count > 0 then
       LSoundNumber := LRandomList[TEngineRandomRoutines.N_Random mod LRandomList.Count];
@@ -581,12 +581,12 @@ end;
 
 function TEngineScriptActors.MobjTypeFromName(const AName: string): Integer;
 begin
-  Result := Info_GetMobjNumForName(AName);
+  Result := TInfoCommonRoutines.Info_GetMobjNumForName(AName);
 end;
 
 function TEngineScriptActors.MobjTypeFromEditorNumber(const ANumber: Integer): Integer;
 begin
-  Result := Info_GetMobjNumForDoomNum(ANumber);
+  Result := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(ANumber);
 end;
 
 function TEngineScriptActors.CheckSight(const AKey1, AKey2: Cardinal): Boolean;

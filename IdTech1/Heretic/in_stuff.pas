@@ -384,13 +384,13 @@ class procedure TIntermissionRoutines.IN_Start(const wbstartstruct: Pwbstartstru
 var
   palette: PByteArray;
 begin
-  palette := V_ReadPalette(PU_STATIC);
+  palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(palette);
 {$ELSE}
   I_SetPalette(palette);
 {$ENDIF}
-  V_SetPalette(palette);
+  TVideoRoutines.V_SetPalette(palette);
   Z_ChangeTag(palette, PU_CACHE);
 
   TIntermissionData.wbs := wbstartstruct;
@@ -403,7 +403,7 @@ begin
   TIntermissionData.skipintermission := false;
   intertime := 0;
   TIntermissionData.oldintertime := 0;
-  AM_Stop;
+  TAutomapRoutines.AM_Stop;
   TSoundRoutines.S_ChangeMusic(Ord(mus_intr), true)
 end;
 
@@ -638,7 +638,7 @@ begin
     else
     begin
       p := TWadRoutines.W_CacheLumpNum(TIntermissionData.FontBLump + Ord(c) - 33, PU_CACHE);
-      V_DrawPatch(x, y, SCN_TMP, p, false); // V_DrawShadowedPatch
+      TVideoRoutines.V_DrawPatch(x, y, SCN_TMP, p, false); // V_DrawShadowedPatch
       x := x + p.width - 1;
     end;
   end;
@@ -701,14 +701,14 @@ begin
   if digits = 4 then
   begin
     patch := TIntermissionData.FontBNumbers[val div 1000];
-    V_DrawPatch(xpos + 6 - patch.width div 2 - 12, y, SCN_TMP, patch, false); // V_DrawShadowedPatch
+    TVideoRoutines.V_DrawPatch(xpos + 6 - patch.width div 2 - 12, y, SCN_TMP, patch, false); // V_DrawShadowedPatch
   end;
   if digits > 2 then
   begin
     if realdigits > 2 then
     begin
       patch := TIntermissionData.FontBNumbers[val div 100];
-      V_DrawPatch(xpos + 6 - patch.width div 2, y, SCN_TMP, patch, false); // V_DrawShadowedPatch
+      TVideoRoutines.V_DrawPatch(xpos + 6 - patch.width div 2, y, SCN_TMP, patch, false); // V_DrawShadowedPatch
     end;
     xpos := xpos + 12;
   end;
@@ -718,19 +718,19 @@ begin
     if val > 9 then
     begin
       patch := TIntermissionData.FontBNumbers[val div 10];
-      V_DrawPatch(xpos + 6 - patch.width div 2, y, SCN_TMP, patch, false); // V_DrawShadowedPatch
+      TVideoRoutines.V_DrawPatch(xpos + 6 - patch.width div 2, y, SCN_TMP, patch, false); // V_DrawShadowedPatch
     end
     else if (digits = 2) or (oldval > 99) then
-      V_DrawPatch(xpos, y, SCN_TMP, TIntermissionData.FontBNumbers[0], false); // V_DrawShadowedPatch
+      TVideoRoutines.V_DrawPatch(xpos, y, SCN_TMP, TIntermissionData.FontBNumbers[0], false); // V_DrawShadowedPatch
     xpos := xpos + 12;
   end;
   val := val mod 10;
   patch := TIntermissionData.FontBNumbers[val];
-  V_DrawPatch(xpos + 6 - patch.width div 2, y, SCN_TMP, patch, false); // V_DrawShadowedPatch
+  TVideoRoutines.V_DrawPatch(xpos + 6 - patch.width div 2, y, SCN_TMP, patch, false); // V_DrawShadowedPatch
   if neg then
   begin
     patch := TIntermissionData.FontBNegative;
-    V_DrawPatch(xpos + 6 - patch.width div 2 - 12 * realdigits, y, SCN_TMP, patch, false); // V_DrawShadowedPatch
+    TVideoRoutines.V_DrawPatch(xpos + 6 - patch.width div 2 - 12 * realdigits, y, SCN_TMP, patch, false); // V_DrawShadowedPatch
   end;
 end;
 
@@ -784,7 +784,7 @@ begin
   begin
     lpic := TWadRoutines.W_CacheLumpName(string(TIntermissionData.wbs.lastmapinfo.levelpic), PU_CACHE);
 
-    V_DrawPatch((320 - lpic.width) div 2, y, SCN_TMP, lpic, false);
+    TVideoRoutines.V_DrawPatch((320 - lpic.width) div 2, y, SCN_TMP, lpic, false);
 
     y := y + (5 * lpic.height) div 4;
   end
@@ -824,7 +824,7 @@ begin
   begin
     lpic := TWadRoutines.W_CacheLumpName(string(TIntermissionData.wbs.nextmapinfo.levelpic), PU_CACHE);
 
-    V_DrawPatch((320 - lpic.width) div 2, y + 10, SCN_TMP, lpic, false);
+    TVideoRoutines.V_DrawPatch((320 - lpic.width) div 2, y + 10, SCN_TMP, lpic, false);
   end
   else
   begin
@@ -859,7 +859,7 @@ begin
     inc(TIntermissionData.in_sounds);
   end;
   IN_DrawNumber(TGameSession.Players[TGameSession.ConsolePlayer].killcount, 200, 65, 3);
-  V_DrawPatch(237, 65, SCN_TMP, TIntermissionData.FontBSlash, false); // V_DrawShadowedPatch
+  TVideoRoutines.V_DrawPatch(237, 65, SCN_TMP, TIntermissionData.FontBSlash, false); // V_DrawShadowedPatch
   IN_DrawNumber(TTickRoutines.P_World.Totals.Kills, 248, 65, 3);
 
   if intertime < 60 then
@@ -872,7 +872,7 @@ begin
   end;
 
   IN_DrawNumber(TGameSession.Players[TGameSession.ConsolePlayer].itemcount, 200, 90, 3);
-  V_DrawPatch(237, 90, SCN_TMP, TIntermissionData.FontBSlash, false); // V_DrawShadowedPatch
+  TVideoRoutines.V_DrawPatch(237, 90, SCN_TMP, TIntermissionData.FontBSlash, false); // V_DrawShadowedPatch
   IN_DrawNumber(TTickRoutines.P_World.Totals.Items, 248, 90, 3);
 
   if intertime < 90 then
@@ -884,7 +884,7 @@ begin
     inc(TIntermissionData.in_sounds);
   end;
   IN_DrawNumber(TGameSession.Players[TGameSession.ConsolePlayer].secretcount, 200, 115, 3);
-  V_DrawPatch(237, 115, SCN_TMP, TIntermissionData.FontBSlash, false); // V_DrawShadowedPatch
+  TVideoRoutines.V_DrawPatch(237, 115, SCN_TMP, TIntermissionData.FontBSlash, false); // V_DrawShadowedPatch
   IN_DrawNumber(TTickRoutines.P_World.Totals.Secrets, 248, 115, 3);
 
   if intertime < 150 then
@@ -935,7 +935,7 @@ begin
   begin
     if TGameSession.PlayerInGame[i] then
     begin
-      V_DrawPatch(25, ypos, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceOkayBase + i, PU_CACHE), false); // V_DrawShadowedPatch
+      TVideoRoutines.V_DrawPatch(25, ypos, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceOkayBase + i, PU_CACHE), false); // V_DrawShadowedPatch
       if intertime < 40 then
       begin
         TIntermissionData.in_sounds2 := 0;
@@ -948,11 +948,11 @@ begin
         inc(TIntermissionData.in_sounds2);
       end;
       IN_DrawNumber(TIntermissionData.killPercent[i], 85, ypos + 10, 3);
-      V_DrawPatch(121, ypos + 10, SCN_TMP, TIntermissionData.FontBPercent, false); // V_DrawShadowedPatch
+      TVideoRoutines.V_DrawPatch(121, ypos + 10, SCN_TMP, TIntermissionData.FontBPercent, false); // V_DrawShadowedPatch
       IN_DrawNumber(TIntermissionData.bonusPercent[i], 160, ypos+10, 3);
-      V_DrawPatch(196, ypos + 10, SCN_TMP, TIntermissionData.FontBPercent, false);  // V_DrawShadowedPatch
+      TVideoRoutines.V_DrawPatch(196, ypos + 10, SCN_TMP, TIntermissionData.FontBPercent, false);  // V_DrawShadowedPatch
       IN_DrawNumber(TIntermissionData.secretPercent[i], 237, ypos+10, 3);
-      V_DrawPatch(273, ypos + 10, SCN_TMP, TIntermissionData.FontBPercent, false);  // V_DrawShadowedPatch
+      TVideoRoutines.V_DrawPatch(273, ypos + 10, SCN_TMP, TIntermissionData.FontBPercent, false);  // V_DrawShadowedPatch
       ypos := ypos + 37;
     end;
   end;
@@ -990,10 +990,10 @@ begin
     begin
       if TGameSession.PlayerInGame[i] then
       begin
-        V_DrawPatch(40, ((ypos * FRACUNIT) + TIntermissionData.dSlideY[i] * intertime) div FRACUNIT,
+        TVideoRoutines.V_DrawPatch(40, ((ypos * FRACUNIT) + TIntermissionData.dSlideY[i] * intertime) div FRACUNIT,
           SCN_TMP,
             TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceOkayBase + i, PU_CACHE), false); // V_DrawShadowedPatch
-        V_DrawPatch(((xpos * FRACUNIT) + TIntermissionData.dSlideX[i] * intertime) div FRACUNIT, 18,
+        TVideoRoutines.V_DrawPatch(((xpos * FRACUNIT) + TIntermissionData.dSlideX[i] * intertime) div FRACUNIT, 18,
           SCN_TMP,
             TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceDeadBase + i, PU_CACHE), false);  // V_DrawShadowedPatch
       end;
@@ -1020,13 +1020,13 @@ begin
     begin
       if (intertime < 100) or (i = TGameSession.ConsolePlayer) then
       begin
-        V_DrawPatch(40, ypos, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceOkayBase + i, PU_CACHE), false); // V_DrawShadowedPatch
-        V_DrawPatch(xpos, 18, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceDeadBase + i, PU_CACHE), false); // V_DrawShadowedPatch
+        TVideoRoutines.V_DrawPatch(40, ypos, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceOkayBase + i, PU_CACHE), false); // V_DrawShadowedPatch
+        TVideoRoutines.V_DrawPatch(xpos, 18, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceDeadBase + i, PU_CACHE), false); // V_DrawShadowedPatch
       end
       else
       begin
-        V_DrawPatch(40, ypos, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceOkayBase + i, PU_CACHE), false); // V_DrawFuzzPatch
-        V_DrawPatch(xpos, 18, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceDeadBase + i, PU_CACHE), false); // V_DrawFuzzPatch
+        TVideoRoutines.V_DrawPatch(40, ypos, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceOkayBase + i, PU_CACHE), false); // V_DrawFuzzPatch
+        TVideoRoutines.V_DrawPatch(xpos, 18, SCN_TMP, TWadRoutines.W_CacheLumpNum(TIntermissionData.patchFaceDeadBase + i, PU_CACHE), false); // V_DrawFuzzPatch
       end;
       kpos := 86;
       for j := 0 to MAXPLAYERS - 1 do
@@ -1073,13 +1073,13 @@ begin
     begin
       for i := 0 to TGameSession.GameMap - 1 do
       begin
-        V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][i].x, YAHspot[TGameSession.GameEpisode - 1][i].y,
+        TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][i].x, YAHspot[TGameSession.GameEpisode - 1][i].y,
           SCN_TMP,
             TIntermissionData.patchBEENTHERE, false);
       end;
       if intertime and 16 = 0 then
       begin
-        V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][8].x, YAHspot[TGameSession.GameEpisode - 1][8].y,
+        TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][8].x, YAHspot[TGameSession.GameEpisode - 1][8].y,
           SCN_TMP,
             TIntermissionData.patchBEENTHERE, false);
       end;
@@ -1088,19 +1088,19 @@ begin
     begin
       for i := 0 to TIntermissionData.wbs.last do
       begin
-        V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][i].x, YAHspot[TGameSession.GameEpisode - 1][i].y,
+        TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][i].x, YAHspot[TGameSession.GameEpisode - 1][i].y,
           SCN_TMP,
             TIntermissionData.patchBEENTHERE, false);
       end;
       if TGameSession.Players[TGameSession.ConsolePlayer].didsecret then
       begin
-        V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][8].x, YAHspot[TGameSession.GameEpisode - 1][8].y,
+        TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][8].x, YAHspot[TGameSession.GameEpisode - 1][8].y,
           SCN_TMP,
             TIntermissionData.patchBEENTHERE, false);
       end;
       if intertime and 16 = 0 then
       begin
-        V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][TIntermissionData.wbs.last].x, YAHspot[TGameSession.GameEpisode - 1][TIntermissionData.wbs.last].y,
+        TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][TIntermissionData.wbs.last].x, YAHspot[TGameSession.GameEpisode - 1][TIntermissionData.wbs.last].y,
           SCN_TMP,
             TIntermissionData.patchBEENTHERE, false);
       end;
@@ -1130,18 +1130,18 @@ begin
       prevmap := TIntermissionData.wbs.last;
 
     for i := 0 to prevmap - 1 do
-      V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][i].x, YAHspot[TGameSession.GameEpisode - 1][i].y,
+      TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][i].x, YAHspot[TGameSession.GameEpisode - 1][i].y,
         SCN_TMP,
           TIntermissionData.patchBEENTHERE, false);
 
     if TGameSession.Players[TGameSession.ConsolePlayer].didsecret then
-      V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][8].x, YAHspot[TGameSession.GameEpisode - 1][8].y,
+      TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][8].x, YAHspot[TGameSession.GameEpisode - 1][8].y,
         SCN_TMP,
           TIntermissionData.patchBEENTHERE, false);
 
     if (intertime and 16 = 0) or (TIntermissionData.interstate = 3) then
     begin // draw the destination 'X'
-      V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][TGameSession.GameMap - 1].x, YAHspot[TGameSession.GameEpisode - 1][TGameSession.GameMap - 1].y,
+      TVideoRoutines.V_DrawPatch(YAHspot[TGameSession.GameEpisode - 1][TGameSession.GameMap - 1].x, YAHspot[TGameSession.GameEpisode - 1][TGameSession.GameMap - 1].y,
         SCN_TMP,
           TIntermissionData.patchGOINGTHERE, false);
     end;
@@ -1167,7 +1167,7 @@ begin
   if TIntermissionData.interstate = 3 then
     exit;
 
-  MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
+  TWorkerRoutines.MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
 
   if (TIntermissionData.oldinterstate <> 2) and (TIntermissionData.interstate = 2) then
     TSoundRoutines.S_StartSound(nil, Ord(sfx_pstop));
@@ -1195,7 +1195,7 @@ begin
         end
         else if TGameSession.GameEpisode < 4 then
         begin
-          V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
+          TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
           TIntermissionLocalRoutines.IN_DrawOldLevel;
         end;
       end;
@@ -1208,7 +1208,7 @@ begin
         end
         else if TGameSession.GameEpisode < 4 then
         begin
-          V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
+          TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
           TIntermissionLocalRoutines.IN_DrawYAH;
         end;
       end;
@@ -1217,15 +1217,15 @@ begin
         if enterpic <> '' then
           V_TileScreen8(enterpic, SCN_TMP)
         else if TGameSession.GameEpisode < 4 then
-          V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
+          TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
       end;
    else
      I_Error('IN_Drawer(): Intermission state (%d) out of range.', [TIntermissionData.interstate]);
   end;
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 end.

@@ -284,10 +284,10 @@ begin
   begin
     if TSwitchRulesData.alphSwitchList[i].episode <= episode then
     begin
-      tex1 := R_CheckTextureNumForName(string(TSwitchRulesData.alphSwitchList[i].name1));
+      tex1 := TRendererData.R_CheckTextureNumForName(string(TSwitchRulesData.alphSwitchList[i].name1));
       if tex1 < 0 then
         I_Warning('P_InitSwitchList(): Unknown texture "%s"'#13#10, [TSwitchRulesData.alphSwitchList[i].name1]);
-      tex2 := R_CheckTextureNumForName(string(TSwitchRulesData.alphSwitchList[i].name2));
+      tex2 := TRendererData.R_CheckTextureNumForName(string(TSwitchRulesData.alphSwitchList[i].name2));
       if tex2 < 0 then
         I_Warning('P_InitSwitchList(): Unknown texture "%s"'#13#10, [TSwitchRulesData.alphSwitchList[i].name2]);
       if (tex1 >= 0) and (tex2 >= 0) then

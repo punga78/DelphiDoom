@@ -714,7 +714,7 @@ class procedure TRendererZBuffer.R_InitZBuffer;
 begin
   TDelphiRoutines.ZeroMemory(@Zspans, SizeOf(Zspans));
   TDelphiRoutines.ZeroMemory(@Zcolumns, SizeOf(Zcolumns));
-  C_AddCmd('ExportZBuffer, ZBufferExport', @TRendererZBufferLocal.CmdExportZBuffer);
+  TConsoleCommandRoutines.C_AddCmd('ExportZBuffer, ZBufferExport', @TRendererZBufferLocal.CmdExportZBuffer);
 end;
 
 //==============================================================================

@@ -229,12 +229,12 @@ class procedure TInfoExportRoutines.Info_InitExportCommands;
 begin
   if TInfoExportData.export_commands_registered then
     exit;
-  C_AddCmd('ExportInfoPascal, InfoExportPascal', @CmdExportInfoPascal);
-  C_AddCmd('SaveInfoPascal, InfoSavePascal', @CmdExportInfoPascal);
-  C_AddCmd('ExportInfoPascalBI, InfoExportPascalBI, ExportInfoPascalBuiltIn, InfoExportPascalBuiltIn', @CmdExportInfoPascalBI);
-  C_AddCmd('SaveInfoPascalBI, InfoSavePascalBI, SaveInfoPascalBuiltIn, InfoSavePascalBuiltIn', @CmdExportInfoPascalBI);
-  C_AddCmd('ExportInfoPascalConst, InfoExportPascalConst, SaveInfoPascalConst, InfoSavePascalConst', @CmdExportInfoPascalConst);
-  C_AddCmd('ExportInfoPascalConstBI, InfoExportPascalConstBI, SaveInfoPascalConstBI, InfoSavePascalConstBI', @CmdExportInfoPascalConstBI);
+  TConsoleCommandRoutines.C_AddCmd('ExportInfoPascal, InfoExportPascal', @CmdExportInfoPascal);
+  TConsoleCommandRoutines.C_AddCmd('SaveInfoPascal, InfoSavePascal', @CmdExportInfoPascal);
+  TConsoleCommandRoutines.C_AddCmd('ExportInfoPascalBI, InfoExportPascalBI, ExportInfoPascalBuiltIn, InfoExportPascalBuiltIn', @CmdExportInfoPascalBI);
+  TConsoleCommandRoutines.C_AddCmd('SaveInfoPascalBI, InfoSavePascalBI, SaveInfoPascalBuiltIn, InfoSavePascalBuiltIn', @CmdExportInfoPascalBI);
+  TConsoleCommandRoutines.C_AddCmd('ExportInfoPascalConst, InfoExportPascalConst, SaveInfoPascalConst, InfoSavePascalConst', @CmdExportInfoPascalConst);
+  TConsoleCommandRoutines.C_AddCmd('ExportInfoPascalConstBI, InfoExportPascalConstBI, SaveInfoPascalConstBI, InfoSavePascalConstBI', @CmdExportInfoPascalConstBI);
 
   TInfoExportData.export_commands_registered := true;
 end;

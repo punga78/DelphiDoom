@@ -777,7 +777,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawMenuPatch(const x, y: integer; const name: string);
 begin
   if not M_ExtPatch(x, y, name) then
-    V_DrawPatch(x, y, SCN_TMP, name, false);
+    TVideoRoutines.V_DrawPatch(x, y, SCN_TMP, name, false);
 end;
 
 //==============================================================================
@@ -797,14 +797,14 @@ begin
       exit;
 
   xx := x;
-  V_DrawPatch(xx, y, SCN_TMP, 'M_THERML', false);
+  TVideoRoutines.V_DrawPatch(xx, y, SCN_TMP, 'M_THERML', false);
   xx := xx + 8;
   for i := 0 to thermWidth - 1 do
   begin
-    V_DrawPatch(xx, y, SCN_TMP, 'M_THERMM', false);
+    TVideoRoutines.V_DrawPatch(xx, y, SCN_TMP, 'M_THERMM', false);
     xx := xx + 8;
   end;
-  V_DrawPatch(xx, y, SCN_TMP, 'M_THERMR', false);
+  TVideoRoutines.V_DrawPatch(xx, y, SCN_TMP, 'M_THERMR', false);
 
   if numdots < 0 then
     numdots := thermWidth;
@@ -814,7 +814,7 @@ begin
     tmpdot := 0
   else if tmpdot >= numdots then
     tmpdot := numdots - 1;
-  V_DrawPatch((x + 8) + (tmpdot * 8 * thermWidth) div numdots, y, SCN_TMP,
+  TVideoRoutines.V_DrawPatch((x + 8) + (tmpdot * 8 * thermWidth) div numdots, y, SCN_TMP,
     'M_THERMO', false);
 end;
 
@@ -938,7 +938,7 @@ begin
     w := THudRoutines.hu_font[c].width;
     if (cx + w) > 320 then
       break;
-    V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c], false);
+    TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c], false);
     cx := cx + w;
   end;
 
@@ -1008,7 +1008,7 @@ begin
     w := THudRoutines.hu_font[c].width;
     if (cx + w) > 320 then
       break;
-    V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c], false);
+    TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c], false);
     cx := cx + w;
   end;
   Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
@@ -1968,7 +1968,7 @@ var
 begin
   for i := 0 to Ord(load_end) - 1 do
   begin
-    sprintf(name, M_SaveFileName(D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [i]);
+    sprintf(name, M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [i]);
 
     if not fopen(handle, name, fOpenReadOnly) then
     begin
@@ -2004,15 +2004,15 @@ begin
     if TMenuLocalRoutines.menuext.saveloadborder(x, y) then
       exit;
 
-  V_DrawPatch(x - 8, y + 7, SCN_TMP, 'M_LSLEFT', false);
+  TVideoRoutines.V_DrawPatch(x - 8, y + 7, SCN_TMP, 'M_LSLEFT', false);
 
   for i := 0 to 23 do
   begin
-    V_DrawPatch (x, y + 7, SCN_TMP, 'M_LSCNTR', false);
+    TVideoRoutines.V_DrawPatch (x, y + 7, SCN_TMP, 'M_LSCNTR', false);
     x := x + 8;
   end;
 
-  V_DrawPatch(x, y + 7, SCN_TMP, 'M_LSRGHT', false);
+  TVideoRoutines.V_DrawPatch(x, y + 7, SCN_TMP, 'M_LSRGHT', false);
 end;
 
 //
@@ -2075,7 +2075,7 @@ begin
 
   patchno := ss_patch;
   if patchno >= 0 then
-    V_DrawPatch(SHOT_X - 8, SHOT_Y + mnpos * Loaddef.itemheight + Loaddef.itemheight div 2 - 3, SCN_TMP, patchno, false);
+    TVideoRoutines.V_DrawPatch(SHOT_X - 8, SHOT_Y + mnpos * Loaddef.itemheight + Loaddef.itemheight div 2 - 3, SCN_TMP, patchno, false);
 
   // Draw screenshot starting at (SHOT_X,SHOT_Y) position
   for y := 0 to MN_SCREENSHOTHEIGHT - 1 do
@@ -2154,7 +2154,7 @@ class procedure TMenuLocalRoutines.M_LoadSelect(choice: integer);
 var
   name: string;
 begin
-  sprintf(name, M_SaveFileName(D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [choice]);
+  sprintf(name, M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [choice]);
   G_LoadGame(name);
   M_ClearMenus;
 end;
@@ -3408,7 +3408,7 @@ begin
   if lumpepi = -2 then
     lumpepi := TWadRoutines.W_CheckNumForName('M_EPISOD');
   if lumpepi >= 0 then
-    V_DrawPatch(54, 38, SCN_TMP, lumpepi, false)
+    TVideoRoutines.V_DrawPatch(54, 38, SCN_TMP, lumpepi, false)
   else
     TMenuRoutines.M_WriteText(54, 38, 'Which Episode?');
 end;
@@ -3425,7 +3425,7 @@ begin
 
   defaultskill := Ord(sk_nightmare);
 
-  G_DeferedInitNew(sk_nightmare, TMenuLocalRoutines.epi + 1, 1); // JVAL nightmare become sk_nightmare
+  TGameRoutines.G_DeferedInitNew(sk_nightmare, TMenuLocalRoutines.epi + 1, 1); // JVAL nightmare become sk_nightmare
   M_ClearMenus;
 end;
 
@@ -3445,9 +3445,9 @@ begin
   defaultskill := choice;
 
   if not TMenuRoutines.EpiCustom then
-    G_DeferedInitNew(skill_t(choice), TMenuLocalRoutines.epi + 1, 1)
+    TGameRoutines.G_DeferedInitNew(skill_t(choice), TMenuLocalRoutines.epi + 1, 1)
   else
-    G_DeferedInitNew(skill_t(choice), EpiMenuEpi[TMenuLocalRoutines.epi], EpiMenuMap[TMenuLocalRoutines.epi]);
+    TGameRoutines.G_DeferedInitNew(skill_t(choice), EpiMenuEpi[TMenuLocalRoutines.epi], EpiMenuMap[TMenuLocalRoutines.epi]);
   M_ClearMenus;
 end;
 
@@ -3551,7 +3551,7 @@ begin
 
   lump := TWadRoutines.W_CheckNumForName('M_DISOPT');
   if lump >= 0 then
-    V_DrawPatch(52, 15, SCN_TMP, lump, false)
+    TVideoRoutines.V_DrawPatch(52, 15, SCN_TMP, lump, false)
   else
     M_DrawMenuPatch(108, 15, 'M_OPTTTL');
 end;
@@ -4126,7 +4126,7 @@ begin
   end;
 
   M_StartMessage(SENDGAME + #13#10 + PRESSYN, @M_EndGameResponse, true);
-  C_ExecuteCmd('closeconsole', '1');
+  TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
 end;
 
 //==============================================================================
@@ -4458,7 +4458,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeFlatFiltering(choice: integer);
 begin
-  C_ExecuteCmd('extremeflatfiltering', yesnoStrings[not extremeflatfiltering]);
+  TConsoleCommandRoutines.C_ExecuteCmd('extremeflatfiltering', yesnoStrings[not extremeflatfiltering]);
 end;
 
 //==============================================================================
@@ -4473,7 +4473,7 @@ begin
   s := TMenuRoutines.currentMenu.menuitems[choice].cmd;
   if length(s) = 0 then
     I_Error('M_BoolCmd(): Unknown option');
-  C_ExecuteCmd(s, yesnoStrings[not TMenuRoutines.currentMenu.menuitems[choice].pBoolVal^]);
+  TConsoleCommandRoutines.C_ExecuteCmd(s, yesnoStrings[not TMenuRoutines.currentMenu.menuitems[choice].pBoolVal^]);
 end;
 
 //==============================================================================
@@ -4550,55 +4550,55 @@ begin
 
   ch := -1;
 
-  if (ev._type = ev_joystick) and (TMenuLocalRoutines.joywait < I_GetTime) then
+  if (ev._type = ev_joystick) and (TMenuLocalRoutines.joywait < TSystemRoutines.I_GetTime) then
   begin
     if ev.data3 < 0 then
     begin
       ch := KEY_UPARROW;
-      TMenuLocalRoutines.joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 5;
     end
     else if ev.data3 > 0 then
     begin
       ch := KEY_DOWNARROW;
-      TMenuLocalRoutines.joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 5;
     end;
 
     if ev.data2 < 0 then
     begin
       ch := KEY_LEFTARROW;
-      TMenuLocalRoutines.joywait := I_GetTime + 2;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 2;
     end
     else if ev.data2 > 0 then
     begin
       ch := KEY_RIGHTARROW;
-      TMenuLocalRoutines.joywait := I_GetTime + 2;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 2;
     end;
 
     if ev.data1 and 1 <> 0 then
     begin
       ch := KEY_ENTER;
-      TMenuLocalRoutines.joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 5;
     end;
     if ev.data1 and 2 <> 0 then
     begin
       ch := KEY_BACKSPACE;
-      TMenuLocalRoutines.joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 5;
     end;
   end
-  else if (ev._type = ev_mouse) and (TMenuLocalRoutines.mousewait < I_GetTime) then
+  else if (ev._type = ev_mouse) and (TMenuLocalRoutines.mousewait < TSystemRoutines.I_GetTime) then
   begin
     TMenuLocalRoutines.mmousey := TMenuLocalRoutines.mmousey + ev.data3;
     if TMenuLocalRoutines.mmousey < TMenuLocalRoutines.mlasty - 30 then
     begin
       ch := KEY_DOWNARROW;
-      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 5;
       TMenuLocalRoutines.mlasty := TMenuLocalRoutines.mlasty - 30;
       TMenuLocalRoutines.mmousey := TMenuLocalRoutines.mlasty;
     end
     else if TMenuLocalRoutines.mmousey > TMenuLocalRoutines.mlasty + 30 then
     begin
       ch := KEY_UPARROW;
-      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 5;
       TMenuLocalRoutines.mlasty := TMenuLocalRoutines.mlasty + 30;
       TMenuLocalRoutines.mmousey := TMenuLocalRoutines.mlasty;
     end;
@@ -4607,14 +4607,14 @@ begin
     if TMenuLocalRoutines.mmousex < TMenuLocalRoutines.mlastx - 30 then
     begin
       ch := KEY_LEFTARROW;
-      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 5;
       TMenuLocalRoutines.mlastx := TMenuLocalRoutines.mlastx - 30;
       TMenuLocalRoutines.mmousex := TMenuLocalRoutines.mlastx;
     end
     else if TMenuLocalRoutines.mmousex > TMenuLocalRoutines.mlastx + 30 then
     begin
       ch := KEY_RIGHTARROW;
-      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 5;
       TMenuLocalRoutines.mlastx := TMenuLocalRoutines.mlastx + 30;
       TMenuLocalRoutines.mmousex := TMenuLocalRoutines.mlastx;
     end;
@@ -4622,13 +4622,13 @@ begin
     if ev.data1 and 1 <> 0 then
     begin
       ch := KEY_ENTER;
-      TMenuLocalRoutines.mousewait := I_GetTime + 15;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 15;
     end;
 
     if ev.data1 and 2 <> 0 then
     begin
       ch := KEY_BACKSPACE;
-      TMenuLocalRoutines.mousewait := I_GetTime + 15;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 15;
     end
   end
   else if ev._type = ev_keydown then
@@ -4729,7 +4729,7 @@ begin
 
     result := true;
 
-    if I_GameFinished then
+    if TSystemRoutines.I_GameFinished then
       exit;
 
     TMenuRoutines.menuactive := false;
@@ -4850,10 +4850,10 @@ begin
           if usegamma >= GAMMASIZE then
             usegamma := 0;
           TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(gammamsg[usegamma]);
-          palette := V_ReadPalette(PU_STATIC);
+          palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
           TGlMainRoutines.I_SetPalette(palette);
-          V_SetPalette(palette);
+          TVideoRoutines.V_SetPalette(palette);
 {$ELSE}
           TVideoOutputRoutines.IV_SetPalette(palette);
 {$ENDIF}
@@ -5093,8 +5093,8 @@ var
   half: integer;
 begin
 {$IFDEF OPENGL}
-  half := V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) div 2;
-  V_ShadeBackground(half, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) - half);
+  half := TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2;
+  V_ShadeBackground(half, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) - half);
 {$ELSE}
   half := SCREENWIDTH * SCREENHEIGHT div 2;
   TVideoRoutines.V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
@@ -5117,7 +5117,7 @@ begin
     // JVAL
       TMenuLocalRoutines.threadmenushader.Activate(nil);
 {$IFDEF OPENGL}
-      V_ShadeBackground(0, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) div 2);
+      V_ShadeBackground(0, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2);
 {$ELSE}
       TVideoRoutines.V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
 {$ENDIF}
@@ -5163,8 +5163,8 @@ begin
       srcw := 320;
       srch := height;
 
-      w := V_GetScreenWidth(SCN_FG);
-      h := V_GetScreenHeight(SCN_FG);
+      w := TVideoRoutines.V_GetScreenWidth(SCN_FG);
+      h := TVideoRoutines.V_GetScreenHeight(SCN_FG);
 
       pct := round((1 - (4 / 3) / (w / h)) * 100);
       if (pct <= 0) or (pct >= 100) then
@@ -5191,13 +5191,13 @@ begin
 
   if TMenuRoutines.inhelpscreens then
   begin
-    V_CopyRectTransparent(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+    TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
     TMenuRoutines.inhelpscreens := false;
   end
   else
   begin
     M_MenuShader;
-    V_CopyRectTransparent(0, 0, SCN_TMP, 320, height, 0, 0, SCN_FG, true);
+    TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_TMP, 320, height, 0, 0, SCN_FG, true);
   end;
 end;
 
@@ -5268,7 +5268,7 @@ begin
     mheight := M_StringHeight(messageString);
     y := (200 - mheight) div 2;
     mheight := y + mheight + 20;
-    MT_ZeroMemory(screens[SCN_TMP], 320 * mheight);
+    TWorkerRoutines.MT_ZeroMemory(screens[SCN_TMP], 320 * mheight);
     len := Length(messageString);
     str := '';
     for i := 1 to len do
@@ -5304,7 +5304,7 @@ begin
     TMenuLocalRoutines.M_FinishUpdate(200, false);
   end;
 
-  MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
+  TWorkerRoutines.MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
 
   if Assigned(TMenuRoutines.currentMenu.drawproc) then
     TMenuRoutines.currentMenu.drawproc; // call Draw routine
@@ -5336,7 +5336,7 @@ begin
       begin
         lump := TWadRoutines.W_CheckNumForName(TMenuRoutines.currentMenu.menuitems[i].name);
         if lump >= 0 then
-          V_DrawPatch(x, y, SCN_TMP, lump, false)
+          TVideoRoutines.V_DrawPatch(x, y, SCN_TMP, lump, false)
         else
           M_WriteWhiteText(x, y, TMenuRoutines.currentMenu.menuitems[i].alttext);
       end;
@@ -5358,7 +5358,7 @@ begin
     // drawn (or hidden) by the game
   else if TMenuRoutines.currentMenu.itemheight > LINEHEIGHT2 then
     // DRAW SKULL
-    V_DrawPatch(x + SKULLXOFF, TMenuRoutines.currentMenu.y + SKULLYOFF + TMenuLocalRoutines.itemOn * TMenuRoutines.currentMenu.itemheight, SCN_TMP,
+    TVideoRoutines.V_DrawPatch(x + SKULLXOFF, TMenuRoutines.currentMenu.y + SKULLYOFF + TMenuLocalRoutines.itemOn * TMenuRoutines.currentMenu.itemheight, SCN_TMP,
       skullName[TMenuLocalRoutines.whichSkull], false)
   else
     M_WriteWhiteText(x + ARROWXOFF, TMenuRoutines.currentMenu.y + TMenuLocalRoutines.itemOn * TMenuRoutines.currentMenu.itemheight, '-');
@@ -5392,7 +5392,7 @@ begin
   if (menudef = @LoadDef) or (menudef = @SaveDef) then
     M_ReadSaveStrings;
   TMenuRoutines.M_SetupNextMenu(menudef);
-  C_ExecuteCmd('closeconsole');
+  TConsoleCommandRoutines.C_ExecuteCmd('closeconsole');
 end;
 
 //==============================================================================
@@ -5634,30 +5634,30 @@ begin
   end;
   extrahelpscreens_idx := 0;
 
-  C_AddCmd('keyboardmode', @TMenuLocalRoutines.M_CmdKeyboardMode);
-  C_AddCmd('exit, quit', @TMenuLocalRoutines.M_CmdQuit);
-  C_AddCmd('halt', @I_Quit);
-  C_AddCmd('endgame', @TMenuLocalRoutines.M_CmdEndGame);
-  C_AddCmd('menu_main', @TMenuLocalRoutines.M_CmdMenuMainDef);
-  C_AddCmd('menu_newgame, menu_new', @TMenuLocalRoutines.M_CmdMenuNewDef);
-  C_AddCmd('menu_options', @TMenuLocalRoutines.M_CmdMenuOptionsDef);
-  C_AddCmd('menu_optionsgeneral, menu_generaloptions', @TMenuLocalRoutines.M_CmdMenuOptionsGeneralDef);
-  C_AddCmd('menu_optionsdisplay, menu_displayoptions, menu_display', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayDef);
+  TConsoleCommandRoutines.C_AddCmd('keyboardmode', @TMenuLocalRoutines.M_CmdKeyboardMode);
+  TConsoleCommandRoutines.C_AddCmd('exit, quit', @TMenuLocalRoutines.M_CmdQuit);
+  TConsoleCommandRoutines.C_AddCmd('halt', @I_Quit);
+  TConsoleCommandRoutines.C_AddCmd('endgame', @TMenuLocalRoutines.M_CmdEndGame);
+  TConsoleCommandRoutines.C_AddCmd('menu_main', @TMenuLocalRoutines.M_CmdMenuMainDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_newgame, menu_new', @TMenuLocalRoutines.M_CmdMenuNewDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_options', @TMenuLocalRoutines.M_CmdMenuOptionsDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionsgeneral, menu_generaloptions', @TMenuLocalRoutines.M_CmdMenuOptionsGeneralDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplay, menu_displayoptions, menu_display', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayDef);
 {$IFDEF OPENGL}
-  C_AddCmd('menu_optionsdisplayopengl, menu_optionsopengl, menu_opengl', @TMenuLocalRoutines.M_CmdOptionsDisplayOpenGL);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplayopengl, menu_optionsopengl, menu_opengl', @TMenuLocalRoutines.M_CmdOptionsDisplayOpenGL);
 {$ELSE}
-  C_AddCmd('menu_optionsdisplaydetail, menu_displaydetailoptions', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayDetailDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplaydetail, menu_displaydetailoptions', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayDetailDef);
 {$ENDIF}
-  C_AddCmd('menu_optionsdisplayappearence, menu_displayappearenceoptions, menu_displayappearence', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayAppearanceDef);
-  C_AddCmd('menu_optionsdisplayadvanced, menu_displayadvancedoptions, menu_displayadvanced', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayAdvancedDef);
-  C_AddCmd('menu_optionsdisplay32bit, menu_display32bitoptions, menu_display32bit', @TMenuLocalRoutines.M_CmdMenuOptionsDisplay32bitDef);
-  C_AddCmd('menu_optionssound, menu_soundoptions, menu_sound', @TMenuLocalRoutines.M_CmdMenuSoundDef);
-  C_AddCmd('menu_optionssoundvol, menu_soundvoloptions, menu_soundvol', @TMenuLocalRoutines.M_CmdMenuSoundVolDef);
-  C_AddCmd('menu_optionscompatibility, menu_compatibilityoptions, menu_compatibility', @TMenuLocalRoutines.M_CmdMenuCompatibilityDef);
-  C_AddCmd('menu_optionscontrols, menu_controlsoptions, menu_controls', @TMenuLocalRoutines.M_CmdMenuControlsDef);
-  C_AddCmd('menu_optionssystem, menu_systemoptions, menu_system', @TMenuLocalRoutines.M_CmdMenuSystemDef);
-  C_AddCmd('menu_load, menu_loadgame', @TMenuLocalRoutines.M_CmdMenuLoadDef);
-  C_AddCmd('menu_save, menu_savegame', @TMenuLocalRoutines.M_CmdMenuSaveDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplayappearence, menu_displayappearenceoptions, menu_displayappearence', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayAppearanceDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplayadvanced, menu_displayadvancedoptions, menu_displayadvanced', @TMenuLocalRoutines.M_CmdMenuOptionsDisplayAdvancedDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionsdisplay32bit, menu_display32bitoptions, menu_display32bit', @TMenuLocalRoutines.M_CmdMenuOptionsDisplay32bitDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionssound, menu_soundoptions, menu_sound', @TMenuLocalRoutines.M_CmdMenuSoundDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionssoundvol, menu_soundvoloptions, menu_soundvol', @TMenuLocalRoutines.M_CmdMenuSoundVolDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionscompatibility, menu_compatibilityoptions, menu_compatibility', @TMenuLocalRoutines.M_CmdMenuCompatibilityDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionscontrols, menu_controlsoptions, menu_controls', @TMenuLocalRoutines.M_CmdMenuControlsDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_optionssystem, menu_systemoptions, menu_system', @TMenuLocalRoutines.M_CmdMenuSystemDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_load, menu_loadgame', @TMenuLocalRoutines.M_CmdMenuLoadDef);
+  TConsoleCommandRoutines.C_AddCmd('menu_save, menu_savegame', @TMenuLocalRoutines.M_CmdMenuSaveDef);
 
   // The keys of the game are one more page of the key bindings
   if TMenuLocalRoutines.menuext.numbindings > 0 then

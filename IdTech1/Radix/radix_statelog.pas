@@ -120,13 +120,13 @@ var
   LP: integer;
 begin
   TRadixStatelogData.statelog_checked := true;
-  LP := M_CheckParm(ENDLEVEL_OPTION);
+  LP := TArgvRoutines.M_CheckParm(ENDLEVEL_OPTION);
   if (LP > 0) and (LP < TArgvRoutines.myargc - 2) then
   begin
     TRadixStatelogData.endlevel_tic := StrToIntDef(myargv[LP + 1], 0);
     TRadixStatelogData.endlevel_next := StrToIntDef(myargv[LP + 2], 0);
   end;
-  LP := M_CheckParm(STATELOG_OPTION);
+  LP := TArgvRoutines.M_CheckParm(STATELOG_OPTION);
   if (LP <= 0) or (LP >= TArgvRoutines.myargc - 1) then
     exit;
   AssignFile(TRadixStatelogData.statelog_file, myargv[LP + 1]);
@@ -158,7 +158,7 @@ begin
   LP := @TGameSession.Players[TGameSession.ConsolePlayer];
   if not Assigned(LP.mo) then
     exit;
-  LRp := RX_PlayerState(LP);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(LP);
   LS := Format('map=%d health=%d armor=%d energy=%d reserve=%d bombs=%d burner=%d cannons=%d spreader=%d ' +
     'powers=%d,%d,%d,%d,%d kills=%d',
     [TGameSession.GameMap, LP.health, LP.armorpoints, LRp.energy, LRp.energy_reserve, LRp.plasmabombs, Ord(LRp.afterburner),

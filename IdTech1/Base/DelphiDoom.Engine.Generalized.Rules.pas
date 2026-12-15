@@ -61,7 +61,7 @@ uses
 class function TGeneralizedRoutines.GenStairsStepBeforeLockout: boolean;
 begin
 {$IFDEF DOOM}
-  result := G_IsOldDemoPlaying;
+  result := TGameRoutines.G_IsOldDemoPlaying;
 {$ELSE}
   result := false;
 {$ENDIF}

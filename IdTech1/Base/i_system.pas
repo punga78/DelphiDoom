@@ -47,20 +47,6 @@ uses
 
 //==============================================================================
 //
-// I_GetTime
-//
-//==============================================================================
-function I_GetTime: integer;
-
-//==============================================================================
-//
-// I_GetFracTime
-//
-//==============================================================================
-function I_GetFracTime: integer;
-
-//==============================================================================
-//
 // I_BaseTiccmd202
 //
 //==============================================================================
@@ -74,31 +60,6 @@ function I_GetFracTime: integer;
 //
 //==============================================================================
 procedure I_Quit;
-
-//==============================================================================
-//
-// I_FlashCachedOutput
-//
-//==============================================================================
-procedure I_FlashCachedOutput;
-
-//==============================================================================
-//
-// I_ConfigureClock
-// Gives the unit the clock behind I_GetTime and the waits. The composition root calls it
-//
-//==============================================================================
-procedure I_ConfigureClock(const AClock: IClock);
-
-//==============================================================================
-//
-// I_ConfigureVideo
-// Gives the units of the video (software and OpenGL) the services that do not depend on the
-// graphics API: the palette, the limit of the window, the memory stall hack.
-// The composition root calls it
-//
-//==============================================================================
-procedure I_ConfigureVideo(const AServices: IVideoServices);
 
 //==============================================================================
 //
@@ -156,23 +117,9 @@ procedure I_DevWarning(const AError: string; const AArgs: array of const); overl
 //==============================================================================
 procedure I_DevWarning(const AError: string); overload;
 
-//==============================================================================
-//
-// I_GameFinished
-//
-//==============================================================================
-function I_GameFinished: boolean;
-
 var
   zonesize: integer;
   InBackground: boolean = true;
-
-//==============================================================================
-//
-// I_BeginDiskBusy
-//
-//==============================================================================
-procedure I_BeginDiskBusy;
 
 //==============================================================================
 //
@@ -195,20 +142,6 @@ function I_GetExeImageSize(const AFileName: string = ''): LongWord;
 //==============================================================================
 function I_VersionBuilt(const AFileName: string = ''): string;
 
-//==============================================================================
-//
-// I_DetectCPU
-//
-//==============================================================================
-procedure I_DetectCPU;
-
-//==============================================================================
-//
-// I_GetNumCPUs
-//
-//==============================================================================
-function I_GetNumCPUs: integer;
-
 type
   process_t = function(p: pointer): LongInt; stdcall; // stile-ok: S06 nome storico condiviso con il progetto originale
 
@@ -224,13 +157,6 @@ type
 //
 //==============================================================================
 
-//==============================================================================
-//
-// I_GoToWebPage
-//
-//==============================================================================
-procedure I_GoToWebPage(const ACommand: string);
-
 type
   osplatform_t = (os_unknown, os_Win95, os_WinNT4, os_Win2k); // stile-ok: S06 nome storico
 
@@ -240,34 +166,6 @@ var
   usemultithread: boolean;
   criticalcpupriority: boolean;
   win_vista_or_newer: boolean = true;
-
-//==============================================================================
-//
-// I_ScreenWidth
-//
-//==============================================================================
-function I_ScreenWidth: integer;
-
-//==============================================================================
-//
-// I_ScreenHeight
-//
-//==============================================================================
-function I_ScreenHeight: integer;
-
-//==============================================================================
-//
-// I_SetDPIAwareness
-//
-//==============================================================================
-function I_SetDPIAwareness: boolean;
-
-//==============================================================================
-//
-// I_GetWindowDPI
-//
-//==============================================================================
-function I_GetWindowDPI(const AHandle: THandle): integer;
 
 type
   /// <summary>
@@ -498,34 +396,9 @@ type
   shellexecute_t = function (hWnd: HWND; Operation, FileName, Parameters,
     Directory: PChar; ShowCmd: Integer): HINST; stdcall; // stile-ok: S06 nome storico
 
-function I_GetTime: integer;
-begin
-  Result := TSystemRoutines.I_GetTime;
-end;
-
-function I_GetFracTime: integer;
-begin
-  Result := TSystemRoutines.I_GetFracTime;
-end;
-
 procedure I_Quit;
 begin
   TSystemRoutines.I_Quit;
-end;
-
-procedure I_FlashCachedOutput;
-begin
-  TSystemRoutines.I_FlashCachedOutput;
-end;
-
-procedure I_ConfigureClock(const AClock: IClock);
-begin
-  TSystemRoutines.I_ConfigureClock(AClock);
-end;
-
-procedure I_ConfigureVideo(const AServices: IVideoServices);
-begin
-  TSystemRoutines.I_ConfigureVideo(AServices);
 end;
 
 procedure I_Error(const AError: string; const AArgs: array of const);
@@ -568,16 +441,6 @@ begin
   TSystemRoutines.I_DevWarning(AError);
 end;
 
-function I_GameFinished: boolean;
-begin
-  Result := TSystemRoutines.I_GameFinished;
-end;
-
-procedure I_BeginDiskBusy;
-begin
-  TSystemRoutines.I_BeginDiskBusy;
-end;
-
 function I_IsCDRomDrive(const ADrive: char): boolean;
 begin
   Result := TSystemRoutines.I_IsCDRomDrive(ADrive);
@@ -591,41 +454,6 @@ end;
 function I_VersionBuilt(const AFileName: string): string;
 begin
   Result := TSystemRoutines.I_VersionBuilt(AFileName);
-end;
-
-procedure I_DetectCPU;
-begin
-  TSystemRoutines.I_DetectCPU;
-end;
-
-function I_GetNumCPUs: integer;
-begin
-  Result := TSystemRoutines.I_GetNumCPUs;
-end;
-
-procedure I_GoToWebPage(const ACommand: string);
-begin
-  TSystemRoutines.I_GoToWebPage(ACommand);
-end;
-
-function I_ScreenWidth: integer;
-begin
-  Result := TSystemRoutines.I_ScreenWidth;
-end;
-
-function I_ScreenHeight: integer;
-begin
-  Result := TSystemRoutines.I_ScreenHeight;
-end;
-
-function I_SetDPIAwareness: boolean;
-begin
-  Result := TSystemRoutines.I_SetDPIAwareness;
-end;
-
-function I_GetWindowDPI(const AHandle: THandle): integer;
-begin
-  Result := TSystemRoutines.I_GetWindowDPI(AHandle);
 end;
 
 //==============================================================================
@@ -838,7 +666,7 @@ begin
       I_Error('%s', [E.Message]);
   end;
 
-  C_AddCmd('usemmx, mmx', @TSystemRoutines.I_CmdUseMMX);
+  TConsoleCommandRoutines.C_AddCmd('usemmx, mmx', @TSystemRoutines.I_CmdUseMMX);
 end;
 
 //==============================================================================

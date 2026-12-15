@@ -70,10 +70,10 @@ function Save-Patch([string[]]$Files, [string]$Name) {
 function Hook-PsMain {
   Add-ImplementationUses 'IdTech1\ScriptEngine\ps_main.pas' 'HarnessScriptHost'
   if ($New) {
-    Edit-Once 'IdTech1\ScriptEngine\ps_main.pas' '(  ps_manager_ref := TScriptManager\.Create\([\s\S]*?end\);(\r?\n)  C_AddCmd\(.compile, compilescript, pscomp., @CmdCompileScript\);(\r?\n))' '$1  VSH_AfterPSInit(PS_Manager.DoomCompiler, PS_Manager.DoomImporter);$2  VSH_SetScriptRunner(function(const AActor: Pmobj_t; const AName: string): Boolean begin Result := PS_Manager.RunScript(AActor, PS_Manager.IndexOf(AName)); end);$2'
+    Edit-Once 'IdTech1\ScriptEngine\ps_main.pas' '(  ps_manager_ref := TScriptManager\.Create\([\s\S]*?end\);(\r?\n)  (?:TConsoleCommandRoutines\.)?C_AddCmd\(.compile, compilescript, pscomp., @(?:TScriptMainRoutines\.)?CmdCompileScript\);(\r?\n))' '$1  VSH_AfterPSInit(PS_Manager.DoomCompiler, PS_Manager.DoomImporter);$2  VSH_SetScriptRunner(function(const AActor: Pmobj_t; const AName: string): Boolean begin Result := PS_Manager.RunScript(AActor, PS_Manager.IndexOf(AName)); end);$2'
     Edit-Once 'IdTech1\ScriptEngine\ps_main.pas' '(  PS_Manager\.Events\.ProcTick\(tick\);(\r?\n))' '$1  VSH_AfterTick(tick);$2'
   } else {
-    Edit-Once 'IdTech1\ScriptEngine\ps_main.pas' '(  psmanager := TPSExecManager\.Create;(\r?\n)  C_AddCmd\(.compile, compilescript, pscomp., @CmdCompileScript\);(\r?\n))' '$1  VSH_AfterPSInit(psmanager.compiler, psmanager.importer);$2  VSH_SetScriptRunner(function(const AActor: Pmobj_t; const AName: string): Boolean begin Result := psmanager.RunScript(AActor, psmanager.IndexOf(AName)); end);$2'
+    Edit-Once 'IdTech1\ScriptEngine\ps_main.pas' '(  psmanager := TPSExecManager\.Create;(\r?\n)  (?:TConsoleCommandRoutines\.)?C_AddCmd\(.compile, compilescript, pscomp., @(?:TScriptMainRoutines\.)?CmdCompileScript\);(\r?\n))' '$1  VSH_AfterPSInit(psmanager.compiler, psmanager.importer);$2  VSH_SetScriptRunner(function(const AActor: Pmobj_t; const AName: string): Boolean begin Result := psmanager.RunScript(AActor, psmanager.IndexOf(AName)); end);$2'
     Edit-Once 'IdTech1\ScriptEngine\ps_main.pas' '(  psmanager\.Events\.ProcTick\(tick\);(\r?\n))' '$1  VSH_AfterTick(tick);$2'
   }
 }

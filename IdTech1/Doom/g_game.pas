@@ -61,16 +61,6 @@ procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
 
 //==============================================================================
-// G_DeferedInitNew
-//
-// Can be called by the startup code or M_Responder.
-// A normal game starts at map 1,
-// but a warp test can start elsewhere
-//
-//==============================================================================
-procedure G_DeferedInitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-
-//==============================================================================
 //
 // G_CmdNewGame
 //
@@ -128,27 +118,6 @@ procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
 
 //==============================================================================
 //
-// G_RecordDemo
-//
-//==============================================================================
-procedure G_RecordDemo(const AName: string);
-
-//==============================================================================
-//
-// G_BeginRecording
-//
-//==============================================================================
-procedure G_BeginRecording;
-
-//==============================================================================
-//
-// G_TimeDemo
-//
-//==============================================================================
-procedure G_TimeDemo(const AName: string);
-
-//==============================================================================
-//
 // G_CheckDemoStatus
 //
 //==============================================================================
@@ -181,13 +150,6 @@ procedure G_Ticker;
 //
 //==============================================================================
 procedure G_ScreenShot;
-
-//==============================================================================
-//
-// G_IsOldDemoPlaying
-//
-//==============================================================================
-function G_IsOldDemoPlaying: boolean;
 
 const
   NUMKEYS = 256;
@@ -694,11 +656,6 @@ begin
   TGameRoutines.G_InitNew(ASkill, AEpisode, AMap);
 end;
 
-procedure G_DeferedInitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-begin
-  TGameRoutines.G_DeferedInitNew(ASkill, AEpisode, AMap);
-end;
-
 procedure G_CmdNewGame(const AParm1, AParm2: string);
 begin
   TGameRoutines.G_CmdNewGame(AParm1, AParm2);
@@ -734,21 +691,6 @@ begin
   TGameRoutines.G_CmdSaveGame(ASlotName, ADescription);
 end;
 
-procedure G_RecordDemo(const AName: string);
-begin
-  TGameRoutines.G_RecordDemo(AName);
-end;
-
-procedure G_BeginRecording;
-begin
-  TGameRoutines.G_BeginRecording;
-end;
-
-procedure G_TimeDemo(const AName: string);
-begin
-  TGameRoutines.G_TimeDemo(AName);
-end;
-
 function G_CheckDemoStatus: boolean;
 begin
   Result := TGameRoutines.G_CheckDemoStatus;
@@ -772,11 +714,6 @@ end;
 procedure G_ScreenShot;
 begin
   TGameRoutines.G_ScreenShot;
-end;
-
-function G_IsOldDemoPlaying: boolean;
-begin
-  Result := TGameRoutines.G_IsOldDemoPlaying;
 end;
 
 function G_NeedsCompatibilityMode: boolean;
@@ -1529,17 +1466,17 @@ begin
        (TGameStatState.gamemission = pack_plutonia) then
     begin
       if TGameSession.GameMap < 12 then
-        TRendererSky.skytexture := R_CheckTextureNumForName('SKY1')
+        TRendererSky.skytexture := TRendererData.R_CheckTextureNumForName('SKY1')
       else if TGameSession.GameMap < 21 then
-        TRendererSky.skytexture := R_CheckTextureNumForName('SKY2')
+        TRendererSky.skytexture := TRendererData.R_CheckTextureNumForName('SKY2')
       else
-        TRendererSky.skytexture := R_CheckTextureNumForName('SKY3');
+        TRendererSky.skytexture := TRendererData.R_CheckTextureNumForName('SKY3');
     end
     else
     begin
       if TGameSession.GameEpisode < 5 then
       begin
-        TRendererSky.skytexture := R_CheckTextureNumForName('SKY' + Chr(Ord('0') + TGameSession.GameEpisode));
+        TRendererSky.skytexture := TRendererData.R_CheckTextureNumForName('SKY' + Chr(Ord('0') + TGameSession.GameEpisode));
         if TRendererSky.skytexture < 0 then
           TRendererSky.skytexture := R_TextureNumForName('SKY1');
       end
@@ -1599,7 +1536,7 @@ begin
       end;
 
   TGameSession.displayplayer := TGameSession.ConsolePlayer;    // view the guy you are playing
-  TGameSessionData.starttime := I_GetTime;
+  TGameSessionData.starttime := TSystemRoutines.I_GetTime;
   TGameSession.GameAction := ga_nothing;
   Z_CheckHeap;
   // JVAL: Extra debug check
@@ -1677,7 +1614,7 @@ begin
       result := true; // status window ate it
       exit;
     end;
-    if AM_Responder(AEvent) then
+    if TAutomapRoutines.AM_Responder(AEvent) then
     begin
       result := true; // automap ate it
       exit;
@@ -2106,7 +2043,7 @@ begin
   if TAutomapRoutines.amstate <> am_inactive then
   begin
     TAutomapRoutines.amstate := am_inactive;
-    AM_Stop;
+    TAutomapRoutines.AM_Stop;
   end;
 
   if TGameStatState.customgame in [cg_chex, cg_chex2] then
@@ -2267,7 +2204,7 @@ end;
 //==============================================================================
 class function TGameRoutines.G_GetSaveName(const AName: string): string;
 begin
-  result := TSaveGameName.Resolve(AName, Ord(load_end), D_GetSavePath + SAVEGAMENAME);
+  result := TSaveGameName.Resolve(AName, Ord(load_end), TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME);
 end;
 
 //
@@ -2551,7 +2488,7 @@ begin
     LName := savename
   else
   begin
-    sprintf(LName, M_SaveFileName(D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
+    sprintf(LName, M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
   end;
 
   G_DoSaveGameInFile(LName);
@@ -2640,7 +2577,7 @@ begin
   begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LEpsd, LMap);
-    C_ExecuteCmd('closeconsole', '1');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
   end
   else
     I_Warning('G_CmdNewGame(): Can not load map.'#13#10);
@@ -2676,7 +2613,7 @@ begin
   begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LEpsd, LMap);
-    C_ExecuteCmd('closeconsole', '1');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
   end
   else
     I_Warning('G_CmdNewGame(): Can not load map.'#13#10);
@@ -2941,7 +2878,7 @@ begin
   if CharPos('.', demoname) = 0 then
     demoname := demoname + '.lmp';
 
-  LIndex := M_CheckParm ('-maxdemo');
+  LIndex := TArgvRoutines.M_CheckParm ('-maxdemo');
   if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
     LMaxsize := atoi(myargv[LIndex + 1]) * 1024
   else
@@ -2956,7 +2893,7 @@ begin
   TGameSessionData.demoend := @TGameSessionData.demobuffer[LMaxsize];
 
   TGameSession.DemoRecording := true;
-  Info_Init(true); // JVAL: Start thinkers
+  TInfoRoutines.Info_Init(true); // JVAL: Start thinkers
 end;
 
 //==============================================================================
@@ -3097,7 +3034,7 @@ end;
 class procedure TGameRoutines.G_CmdPlayDemo(const AName: string);
 begin
   if G_DeferedPlayDemo(AName) then
-    C_ExecuteCmd('closeconsole', '1');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
 end;
 
 //==============================================================================
@@ -3218,7 +3155,7 @@ begin
   TGameSession.UserGame := false;
   TGameSession.DemoPlayback := true;
   TGameSessionData.demotickstart := TGameSessionData.demo_p;
-  Info_Init(true); // JVAL: Start thinkers
+  TInfoRoutines.Info_Init(true); // JVAL: Start thinkers
 
   TGameSessionData.compatibility_done := false;
 end;
@@ -3273,7 +3210,7 @@ var
 begin
   if TGameSession.TimingDemo then
   begin
-    LRealtics := I_GetTime - TGameSessionData.starttime;
+    LRealtics := TSystemRoutines.I_GetTime - TGameSessionData.starttime;
     // The result goes to the log and the program ends like after a single demo: with I_Error it was a
     // message box that waited for a click while the worker threads kept running (#147)
     if LRealtics > 0 then

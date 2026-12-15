@@ -262,20 +262,20 @@ begin
 
   // in the special case of 0, you draw 0
   if num = 0 then
-    V_DrawPatch(x - w, n.y, screen, n.p[0], screen = SCN_FG);
+    TVideoRoutines.V_DrawPatch(x - w, n.y, screen, n.p[0], screen = SCN_FG);
 
   // draw the new number
   while (num <> 0) and (numdigits <> 0) do
   begin
     x := x - w;
-    V_DrawPatch(x, n.y, screen, n.p[num mod 10], screen = SCN_FG);
+    TVideoRoutines.V_DrawPatch(x, n.y, screen, n.p[num mod 10], screen = SCN_FG);
     num := num div 10;
     dec(numdigits);
   end;
 
   // draw a minus sign if necessary
   if neg then
-    V_DrawPatch(x - 8, n.y, screen, TStatusLibData.sttminus, screen = SCN_FG);
+    TVideoRoutines.V_DrawPatch(x - 8, n.y, screen, TStatusLibData.sttminus, screen = SCN_FG);
 end;
 
 //==============================================================================

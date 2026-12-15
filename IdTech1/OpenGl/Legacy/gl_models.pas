@@ -409,7 +409,7 @@ begin
   TGlModelRoutines.modelstates := nil;
   printf('SC_ParseModelDefinitions: Parsing MODELDEF lumps.'#13#10);
   TGlModelRoutines.SC_ParseModelDefinitions;
-  C_AddCmd('modelmapping', @TGlModelRoutines.Cmd_ModelMapping);
+  TConsoleCommandRoutines.C_AddCmd('modelmapping', @TGlModelRoutines.Cmd_ModelMapping);
 end;
 
 //==============================================================================

@@ -193,7 +193,7 @@ begin
   begin
     if TGameSession.Players[TGameSession.ConsolePlayer].health > 0 then
     begin
-      C_ExecuteCmd('closeconsole');
+      TConsoleCommandRoutines.C_ExecuteCmd('closeconsole');
       P_DamageMobj(TGameSession.Players[TGameSession.ConsolePlayer].mo, nil, nil, 1000);
       TGameSession.Players[TGameSession.ConsolePlayer]._message := 'You give up too easy';
     end

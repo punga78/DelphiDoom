@@ -39,8 +39,6 @@ uses
 // Starts the engine tables the compiler reads. It must run after ComposeEngine (the
 // console, the scanner and the Dehacked parser need their services), so the library
 // project calls it from its own begin block and not from the unit initialization.
-procedure DD_InitDoomEngine;
-
 {$IFDEF DOOM}
 function dd_compile_doom(
 {$ENDIF}
@@ -341,16 +339,11 @@ begin
 
   TScriptImportRoutines.PS_InitProcLists;
   TStateNamesRoutines.SC_DefaultStatedefLump;
-  Info_Init(true);
+  TInfoRoutines.Info_Init(true);
   TDehMainRoutines.DEH_Init;
   // the constants of the scripts (the console commands of the game are not needed here)
   TScriptConstRoutines.SC_InitConsts;
   TStateNamesRoutines.SC_ParseStatedefLump;
-end;
-
-procedure DD_InitDoomEngine;
-begin
-  TScriptCompilerRoutines.DD_InitDoomEngine;
 end;
 
 //==============================================================================
@@ -380,7 +373,7 @@ var
   LCode: TbtString;
 begin
   try
-    LCompiler := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
+    LCompiler := TDoomCompiler.CreateDoomCompiler(TScriptImportRoutines.PS_HostServices);
     try
       LCompiler.OnExportCheck := ScriptOnExportCheck;
       Result := LCompiler.CompileDoomScript(TbtString(AInput), LCode);
@@ -497,7 +490,7 @@ begin
   try
     // the names of the units, one for each line, as the old sorted list gave them
     LUnitList := '';
-    for LName in PS_ScriptRegistry.UnitNames do
+    for LName in TScriptImportRoutines.PS_ScriptRegistry.UnitNames do
       LUnitList := LUnitList + LName + #13#10;
     DD_CopyStringToPChar(LUnitList, AOutput, AOutputSize);
   finally
@@ -531,7 +524,7 @@ begin
   try
     DD_CopyPCharToString(AInput, AInputSize, LUnitName);
     // empty for an unknown unit (the case of the name does not matter)
-    LDeclarations := PS_ScriptRegistry.Declarations(LUnitName);
+    LDeclarations := TScriptImportRoutines.PS_ScriptRegistry.Declarations(LUnitName);
     DD_CopyStringToPChar(LDeclarations, AOutput, AOutputSize);
   finally
   end;
@@ -836,7 +829,7 @@ var
   LCompiler: TDoomCompiler;
 begin
   try
-    LCompiler := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
+    LCompiler := TDoomCompiler.CreateDoomCompiler(TScriptImportRoutines.PS_HostServices);
     LCompiler.OnUses := PS_ScriptOnUsesEx;
     try
       if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
@@ -872,7 +865,7 @@ var
   LCompiler: TDoomCompiler;
 begin
   try
-    LCompiler := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
+    LCompiler := TDoomCompiler.CreateDoomCompiler(TScriptImportRoutines.PS_HostServices);
     LCompiler.OnUses := PS_ScriptOnUsesEx;
     try
       if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
@@ -908,7 +901,7 @@ var
   LCompiler: TDoomCompiler;
 begin
   try
-    LCompiler := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
+    LCompiler := TDoomCompiler.CreateDoomCompiler(TScriptImportRoutines.PS_HostServices);
     LCompiler.OnUses := PS_ScriptOnUsesEx;
     try
       if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
@@ -944,7 +937,7 @@ var
   LCompiler: TDoomCompiler;
 begin
   try
-    LCompiler := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
+    LCompiler := TDoomCompiler.CreateDoomCompiler(TScriptImportRoutines.PS_HostServices);
     LCompiler.OnUses := PS_ScriptOnUsesExClasses;
     try
       if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then

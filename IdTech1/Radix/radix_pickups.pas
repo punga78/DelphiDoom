@@ -198,14 +198,14 @@ begin
 
   // On, as in Rad-X, now that the damage to the craft is the scale of P_DamageMobj of Rad-X (the
   // option turns it off, for the comparison)
-  LThruspecies := M_CheckParm(THRUSPECIES_OPTION) = 0;
-  TRadixPickupsData.altdamageoption := M_CheckParm(ALTDAMAGE_OPTION) > 0;
+  LThruspecies := TArgvRoutines.M_CheckParm(THRUSPECIES_OPTION) = 0;
+  TRadixPickupsData.altdamageoption := TArgvRoutines.M_CheckParm(ALTDAMAGE_OPTION) > 0;
 
   SetLength(radixmobjinfo, nummobjtypes);
   SetLength(radixmobjhasinfo, nummobjtypes);
   for LIndex := 0 to nummobjtypes - 1 do
   begin
-    radixmobjhasinfo[LIndex] := radix_actors.TryGet(Info_GetMobjName(LIndex), radixmobjinfo[LIndex]);
+    radixmobjhasinfo[LIndex] := radix_actors.TryGet(TInfoCommonRoutines.Info_GetMobjName(LIndex), radixmobjinfo[LIndex]);
     // a thing that only a patch describes (the fields of Rad-X of a Thing block with a number)
     if not radixmobjhasinfo[LIndex] then
       radixmobjhasinfo[LIndex] := radix_actors.TryGetByNumber(LIndex, radixmobjinfo[LIndex]);
@@ -478,7 +478,7 @@ var
   LInv: TRadixInventory;
   LLimits: TRadixPilotLimits;
 begin
-  LRp := RX_PlayerState(AP);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(AP);
   LLimits := RX_PilotLimits;
 
   if LRp.energyweaponfiretics > 0 then

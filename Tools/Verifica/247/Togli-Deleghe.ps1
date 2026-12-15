@@ -15,7 +15,11 @@
 
   Uso:
     powershell -NoProfile -File Tools\Verifica\247\Togli-Deleghe.ps1 -Unit IdTech1\Base\p_map.pas -Class TMapRoutines
-      [-Names a,b] [-MaxCallers 5] [-CallerDirs IdTech1,Games,Tests] [-Root <radice>] [-WhatIf]
+      [-Names a,b] [-MaxCallers 5] [-CallerDirs IdTech1,Games,Tests] [-Root <radice>] [-Isolated <regex>] [-WhatIf]
+
+  -Isolated (issue #273): regex sul percorso relativo dei file da ignorare del tutto (copie del vecchio codice nei
+  test o in programmi a parte che dichiarano il nome per conto loro); chi lo usa controlla prima che quei file non
+  chiamino la routine della unit con il nome nudo.
 #>
 param(
   [Parameter(Mandatory = $true)][string[]]$Unit,
@@ -24,6 +28,7 @@ param(
   [int]$MaxCallers = 5,
   [string[]]$CallerDirs = @('IdTech1', 'Framework', 'Games', 'Strumenti', 'IdTech4', 'Tests'),
   [string]$Root = '',
+  [string]$Isolated = '',
   [switch]$WhatIf
 )
 $ErrorActionPreference = 'Stop'
@@ -128,6 +133,9 @@ foreach ($dir in $CallerDirs) {
     if ($units.ContainsKey($file.FullName) -or $others.ContainsKey($file.FullName)) { continue }
     # i dati di prova sono .pas finti con i testi attesi: non sono chiamanti (salvo quando sono la radice stessa)
     if ($file.FullName.Substring($Root.Length) -match '(?i)^\\?Tests\\Data\\') { continue }
+    # copie isolate (vecchio codice nei test, programmi a parte): dichiarano il nome per conto loro e non lo chiamano
+    # dalla unit, quindi non sono ne' omonimi ne' chiamanti (issue #273)
+    if ($Isolated -ne '' -and $file.FullName.Substring($Root.Length).TrimStart('\') -match $Isolated) { continue }
     $src = Read-Source $file.FullName
     if ($src.Text -notmatch $probe) { continue }
     $others[$file.FullName] = @{ Source = $src; Mask = (Get-Mask $src.Text); Include = ($file.Extension -eq '.inc') }

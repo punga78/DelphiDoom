@@ -64,7 +64,7 @@ end;
 
 procedure TEngineFatalErrorSteps.FlashOutput;
 begin
-  I_FlashCachedOutput;
+  TSystemRoutines.I_FlashCachedOutput;
 end;
 
 procedure TEngineFatalErrorSteps.MarkFailing;

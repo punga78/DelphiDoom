@@ -303,6 +303,14 @@ begin
 end;
 {$IFEND}
 
+// Issue #273: the delegate M_CheckParm of m_argv is gone (callers use TArgvRoutines)
+{$IF NOT DECLARED(M_CheckParm) AND DECLARED(TArgvRoutines)}
+function M_CheckParm(const ACheck: string): integer;
+begin
+  Result := TArgvRoutines.M_CheckParm(ACheck);
+end;
+{$IFEND}
+
 {$IFDEF HARNESS_COMPAT_GAME}
 function HarnessPlayer(AIndex: integer): Pplayer_t;
 begin

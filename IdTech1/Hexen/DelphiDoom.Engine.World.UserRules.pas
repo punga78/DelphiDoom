@@ -324,13 +324,13 @@ begin
   begin
     if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
     begin
-      palette := V_ReadPalette(PU_STATIC);
+      palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
       TGlMainRoutines.I_SetPalette(palette);
 {$ELSE}
       I_SetPalette(palette);
 {$ENDIF}
-      V_SetPalette(palette);
+      TVideoRoutines.V_SetPalette(palette);
       Z_ChangeTag(palette, PU_CACHE);
       TRendererHires.R_SetPalette(0);
 
@@ -1689,7 +1689,7 @@ end;
 //==============================================================================
 class function TUserGameRules.MapNoJump: boolean;
 begin
-  result := P_GetMapNoJump(TGameSession.GameMap);
+  result := TMapInfoRoutines.P_GetMapNoJump(TGameSession.GameMap);
 end;
 
 //==============================================================================
@@ -1699,7 +1699,7 @@ end;
 //==============================================================================
 class function TUserGameRules.MapNoCrouch: boolean;
 begin
-  result := P_GetMapNoCrouch(TGameSession.GameMap);
+  result := TMapInfoRoutines.P_GetMapNoCrouch(TGameSession.GameMap);
 end;
 
 //==============================================================================

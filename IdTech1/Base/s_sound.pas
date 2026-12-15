@@ -545,7 +545,7 @@ begin
     I_Error('I_InitSound(): the sound was not configured');
 
   try
-    sound_sfx := sound_sfxfactory(M_CheckParm('-nosound') = 0);
+    sound_sfx := sound_sfxfactory(TArgvRoutines.M_CheckParm('-nosound') = 0);
   except
     on E: EAudioDeviceException do
       I_Error('%s', [E.Message]);
@@ -1006,9 +1006,9 @@ begin
     S_sfx[i].usefulness := -1;
   end;
 
-  C_AddCmd('usemp3', @TSoundLocalRoutines.S_CmdUseMP3);
-  C_AddCmd('useexternalwav', @TSoundLocalRoutines.S_CmdUseExternalWav);
-  C_AddCmd('miditempo', @TSoundLocalRoutines.S_CmdMidiTempo);
+  TConsoleCommandRoutines.C_AddCmd('usemp3', @TSoundLocalRoutines.S_CmdUseMP3);
+  TConsoleCommandRoutines.C_AddCmd('useexternalwav', @TSoundLocalRoutines.S_CmdUseExternalWav);
+  TConsoleCommandRoutines.C_AddCmd('miditempo', @TSoundLocalRoutines.S_CmdMidiTempo);
 end;
 
 //==============================================================================
@@ -1022,7 +1022,7 @@ var
   i: integer;
 begin
   // JVAL: 20210109 - DEHEXTRA sounds 500-699
-  if M_CheckParm('-NODEHEXTRA') = 0 then
+  if TArgvRoutines.M_CheckParm('-NODEHEXTRA') = 0 then
   begin
     for i := 500 to 699 do
     begin
@@ -1750,7 +1750,7 @@ begin
           music.mp3stream := TPakStream.Create(mp3filename, pm_prefered, TGameDefState.gamedirectories)
         else
           music.mp3stream := TPakStream.Create(mp3filename, pm_short, '', FOLDER_MUSIC);
-        music.mp3stream.OnBeginBusy := I_BeginDiskBusy;
+        music.mp3stream.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
         mp3error := music.mp3stream.IOResult <> 0;
         if mp3error then
           FreeAndNil(music.mp3stream)

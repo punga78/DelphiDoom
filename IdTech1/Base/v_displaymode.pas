@@ -152,7 +152,7 @@ begin
   TRenderer3dFloors.R_ClearVisPlanes3d;      // Clear arrays
   R_ShutDownFake3D;        // Clear fake 3d planes
   R_Clear32Cache;          // JVAL: unneeded ?
-  AM_Stop;                 // Stop the automap
+  TAutomapRoutines.AM_Stop;                 // Stop the automap
 
   I_ShutDownGraphics;      // Shut down graphics
 
@@ -161,7 +161,7 @@ begin
 
   TVideoRoutines.V_ReInit;                // Recreate screens
 
-  I_InitGraphics;          // Initialize graphics
+  TVideoOutputRoutines.I_InitGraphics;          // Initialize graphics
 
 {$IFDEF DOOM}
   needsstatusbarback := True;

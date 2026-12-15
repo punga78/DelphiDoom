@@ -152,7 +152,7 @@ begin
     exit;
 
   TDelphiRoutines.ZeroMemory(@FCapabilities, SizeOf(FCapabilities));
-  FDevice := I_SelectDefaultMidiDevice;
+  FDevice := TMidiRoutines.I_SelectDefaultMidiDevice;
 
   // First try midi mapper
   rc := midiOutGetDevCaps(FDevice, @FCapabilities, SizeOf(FCapabilities));
