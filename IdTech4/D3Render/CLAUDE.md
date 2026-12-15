@@ -38,5 +38,5 @@ mover), creato da `TD3GameComposition`.
 - **Gioco**: `idPVS` (`Pvs.cpp`: usera' `NumPortalsInArea`/`GetPortal` nell'ordine conservato),
   `idVacuumSeparatorEntity` e `idVacuumEntity` (`PS_BLOCK_AIR`, `vacuumAreaNum`), le entita' come definizioni del
   mondo (`Present`/`UpdateVisuals`). Gia' collegati: porte e mover, `SpreadLocations`/`LocationForPoint`,
-  `idLocationSeparatorEntity` (`IdTech4\D3Game\CLAUDE.md`, ondata 54).
+  `idLocationSeparatorEntity` (`IdTech4\D3Game\CLAUDE.md`, ondata 55).
 - **`-viewmap`**: puo' usare `FindView` per scartare le aree non viste (non fatto: va provato con la finestra).

@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.CatArchive;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses
@@ -15,9 +17,9 @@ uses
 
 type
   /// <summary>
-  ///   CatFile: the file starts with an index of (offset, size) pairs of 32 bit, and the first offset is where the index
-  ///   ends, so it tells how many entries there are (offset / 8). An entry starts with a name: a length byte (at most
-  ///   56) and the name, and the data follow; the size of the index is the size of the data
+  ///   CatFile: the file starts with an index of (offset, size) pairs of 32 bit, and the first offset is where the
+  ///   index ends, so it tells how many entries there are (offset / 8). An entry starts with a name: a length byte
+  ///   (at most 56) and the name, and the data follow; the size of the index is the size of the data
   /// </summary>
   TXcomCatArchive = class(TInterfacedObject, IXcomCatArchive)
   strict private
@@ -25,14 +27,18 @@ type
     FEntries: TArray<TXcomCatEntry>;
     function GetCount: Integer;
     function GetEntry(AIndex: Integer): TXcomCatEntry;
-    function ReadCardinal(APosition: Integer): Cardinal;
   public
+    /// <summary>Reads the index; EXcomDataException when the file is shorter than the index it tells</summary>
     /// <param name="ABytes">The whole file</param>
     constructor Create(const ABytes: TBytes);
+    /// <summary>The bytes of the entry AIndex, without its name unless AKeepName</summary>
     function Load(AIndex: Integer; AKeepName: Boolean = False): TBytes;
   end;
 
 implementation
+
+uses
+  DelphiDoom.Bytes.Reader;
 
 const
   /// <summary>No entry of a real CAT is this big: a size above it is a damaged index, not a sound</summary>
@@ -44,26 +50,28 @@ constructor TXcomCatArchive.Create(const ABytes: TBytes);
 var
   LAmount: Cardinal;
   LIndex: Integer;
+  LReader: TByteReader;
 begin
   inherited Create;
   FBytes := ABytes;
   if Length(FBytes) < 4 then
     raise EXcomDataException.CreateFmt(SXcomHeaderTooShort, ['the CAT file', 4, Length(FBytes)]);
-  LAmount := ReadCardinal(0) div 8;
-  if Int64(LAmount) * 8 > Length(FBytes) then
-    raise EXcomDataException.CreateFmt(SXcomCatBadIndex, [LAmount, Length(FBytes)]);
-  SetLength(FEntries, LAmount);
-  for LIndex := 0 to Integer(LAmount) - 1 do
-  begin
-    FEntries[LIndex].Offset := ReadCardinal(LIndex * 8);
-    FEntries[LIndex].Size := ReadCardinal(LIndex * 8 + 4);
+  LReader := TByteReader.Create(FBytes);
+  try
+    LAmount := LReader.ReadCardinal div 8;
+    if Int64(LAmount) * 8 > Length(FBytes) then
+      raise EXcomDataException.CreateFmt(SXcomCatBadIndex, [LAmount, Length(FBytes)]);
+    // the first offset is also the first entry: the index is read again from the start
+    LReader.Seek(0);
+    SetLength(FEntries, LAmount);
+    for LIndex := 0 to Integer(LAmount) - 1 do
+    begin
+      FEntries[LIndex].Offset := LReader.ReadCardinal;
+      FEntries[LIndex].Size := LReader.ReadCardinal;
+    end;
+  finally
+    LReader.Free;
   end;
-end;
-
-function TXcomCatArchive.ReadCardinal(APosition: Integer): Cardinal;
-begin
-  Result := Cardinal(FBytes[APosition]) or (Cardinal(FBytes[APosition + 1]) shl 8) or
-    (Cardinal(FBytes[APosition + 2]) shl 16) or (Cardinal(FBytes[APosition + 3]) shl 24);
 end;
 
 function TXcomCatArchive.GetCount: Integer;

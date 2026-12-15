@@ -3,7 +3,8 @@
 {  DelphiDoom: Quake III program - the search of the servers of the LAN        }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software): CL_LocalServers }
-{  _f, CL_Ping_f, CL_ServerInfoPacket of cl_main.c. Copyright (C) 1999-2005    }
+{  _f, CL_Ping_f, CL_ServerInfoPacket, CL_GlobalServers_f of cl_main.c.        }
+{  Copyright (C) 1999-2005                                                     }
 {  Id Software, Inc. This unit is derived from the Quake III Arena source      }
 {  code and is therefore available under the GNU General Public License,       }
 {  version 2 or (at your option) any later version.                            }
@@ -30,7 +31,6 @@ type
     const
       PORT_SERVER = 27960;
       NUM_SERVER_PORTS = 4;
-      PROTOCOL = 68;
     var
       FUdp: INetUdp;
       FSocket: INetDatagramSocket;
@@ -39,21 +39,28 @@ type
       // not owned: its owner keeps it alive through IQ3HostLan
       FLan: TQ3LanServers;
       FScanning: Boolean;
+      FProtocol: Integer;
     function OpenSocket: Boolean;
     procedure Send(const AAddress: TNetDatagramAddress; const AText: AnsiString);
     procedure SendGetInfo(AAddress: TQ3NetAddress);
     procedure Receive(const AFrom: TNetDatagramAddress; const AData: TBytes);
   public
-    /// <summary>EArgumentNilException when something is missing</summary>
+    /// <summary>
+    ///   EArgumentNilException when something is missing; only the servers of AProtocol (com_protocol) are listed
+    /// </summary>
     constructor Create(const AUdp: INetUdp; const AArguments: IQ3CommandArguments; const APrint: IQ3HostConsole;
-      const ALan: TQ3LanServers);
+      const ALan: TQ3LanServers; AProtocol: Integer);
     destructor Destroy; override;
-    /// <summary>Adds "localservers" and "ping"</summary>
+    /// <summary>Adds "localservers", "ping" and "globalservers"</summary>
     procedure Register(const ACommands: IQ3CommandRegistry);
     /// <summary>CL_LocalServers_f</summary>
     procedure LocalServers;
     /// <summary>The command "ping server[:port]"</summary>
     procedure Ping;
+    /// <summary>
+    ///   CL_GlobalServers_f without the master servers: the usage of the C, otherwise a notice; nothing is sent
+    /// </summary>
+    procedure GlobalServers;
     /// <summary>A stage of the main loop: the answers that arrived</summary>
     procedure Frame;
   end;
@@ -66,10 +73,13 @@ uses
 resourcestring
   SScanning = 'Scanning for servers on the local network...';
   SPingUsage = 'usage: ping [server]';
+  SGlobalServersUsage = 'usage: globalservers <master# 0-1> <protocol> [keywords]';
+  SNoMasterServers = 'globalservers: no master server is asked (not supported): localservers lists the servers of ' +
+    'the local network, connect <address> joins any server';
   SFound = 'Server %s: %s, map %s, %s/%s players';
 
 constructor TQ3ServerBrowser.Create(const AUdp: INetUdp; const AArguments: IQ3CommandArguments;
-  const APrint: IQ3HostConsole; const ALan: TQ3LanServers);
+  const APrint: IQ3HostConsole; const ALan: TQ3LanServers; AProtocol: Integer);
 begin
   inherited Create;
   if not Assigned(AUdp) then
@@ -84,6 +94,7 @@ begin
   FArguments := AArguments;
   FPrint := APrint;
   FLan := ALan;
+  FProtocol := AProtocol;
   FLan.UseGetInfo(SendGetInfo);
 end;
 
@@ -107,6 +118,7 @@ begin
     raise EArgumentNilException.Create('ACommands');
   ACommands.AddCommand('localservers', LocalServers);
   ACommands.AddCommand('ping', Ping);
+  ACommands.AddCommand('globalservers', GlobalServers);
 end;
 
 function TQ3ServerBrowser.OpenSocket: Boolean;
@@ -153,6 +165,14 @@ begin
       Send(TNetDatagramAddress.Broadcast(PORT_SERVER + LPort), 'getinfo xxx');
 end;
 
+procedure TQ3ServerBrowser.GlobalServers;
+begin
+  if FArguments.Count < 3 then
+    FPrint.Print(AnsiString(SGlobalServersUsage + #10))
+  else
+    FPrint.Print(AnsiString(SNoMasterServers + #10));
+end;
+
 procedure TQ3ServerBrowser.Ping;
 var
   LAddress: TQ3NetAddress;
@@ -184,7 +204,7 @@ begin
     Exit;
   LInfo := Copy(LText, Length(HEADER) + 1, MaxInt);
   // if this isn't the correct protocol version, ignore it
-  if TQ3InfoString.ValueForKey(LInfo, 'protocol') <> AnsiString(IntToStr(PROTOCOL)) then
+  if TQ3InfoString.ValueForKey(LInfo, 'protocol') <> AnsiString(IntToStr(FProtocol)) then
     Exit;
   LAddress := Default(TQ3NetAddress);
   LAddress.AddressType := NaIp;

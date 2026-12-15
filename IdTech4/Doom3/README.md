@@ -40,7 +40,15 @@ frames: N
 game time: <ms> ms
 entities: <entita' nella tabella>
 warnings: <avvisi distinti>
+sound emitters: <emettitori delle entita'> (<quelli con un suono acceso> playing)
+sounds playing: <canali accesi>
+sound blocks: <blocchi mescolati> (<con suono>, peak <valore massimo>, most sounds in a block <canali>)
 ```
+
+Il suono (`IdTech4\D3Sound`) gira su un dispositivo **nullo**: nessuna scheda audio, i blocchi di 4096 campioni
+stereo sono mescolati e contati, non ascoltati. Il tempo del mixaggio avanza di 16 ms a ogni tic (non con l'orologio
+della macchina), quindi i contatori sono gli stessi a ogni esecuzione. I campioni WAV e OGG si leggono dai PK4 alla
+prima volta che un'entita' li suona.
 
 ## Visualizzatore della mappa (`-viewmap`)
 

@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Decl.Sound;
 
+{$I DelphiDoom.Decl.inc}
+
 {$Q-}
 {$R-}
 
@@ -23,7 +25,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Decl.Intf, DelphiDoom.Decl.Base, DelphiDoom.Decl.Sound.Types,
-  DelphiDoom.Decl.Sound.Intf;
+  DelphiDoom.Decl.Sound.Intf, DelphiDoom.Decl.Sound.SampleLists.Intf;
 
 type
   /// <summary>
@@ -33,7 +35,7 @@ type
   ///   <c>FreeData</c> empties the lists only (as the original: the parms, the description and the lead-in volume
   ///   stay until the next parse). The shader of <c>altSound</c> is held without counting, the manager owns it.
   /// </summary>
-  TDeclSound = class(TDecl, IDeclSound)
+  TDeclSound = class(TDecl, IDeclSound, IDeclSoundSampleLists)
   strict private
     FData: TSoundShaderData;
     FCatalog: ISoundSampleCatalog;
@@ -47,17 +49,32 @@ type
     /// </summary>
     constructor Create(const ACatalog: ISoundSampleCatalog; const AFiles: ISoundFileProbe;
       const AOptions: TSoundShaderOptions);
+    /// <summary>The description, <c>SOUND_NO_DESCRIPTION</c> when there is none</summary>
     function GetDescription: AnsiString;
+    /// <summary>parms.minDistance, in meters</summary>
     function GetMinDistance: Single;
+    /// <summary>parms.maxDistance, in meters</summary>
     function GetMaxDistance: Single;
+    /// <summary>The shader of <c>altSound</c>, nil if none</summary>
     function GetAltSound: IDeclSound;
+    /// <summary>One of the samples is the default sound</summary>
     function HasDefaultSound: Boolean;
+    /// <summary>parms</summary>
     function GetParms: TSoundShaderParms;
+    /// <summary>speakerMask</summary>
     function GetSpeakerMask: Integer;
+    /// <summary>leadinVolume</summary>
     function GetLeadinVolume: Single;
+    /// <summary>Lead-ins and samples</summary>
     function GetNumSounds: Integer;
+    /// <summary>The name of a sound: the lead-ins first, then the samples</summary>
     function GetSound(const AIndex: Integer): AnsiString;
+    /// <summary>idSoundShader::CheckShakesAndOgg</summary>
     function CheckShakesAndOgg: Boolean;
+    /// <summary>numLeadins</summary>
+    function GetNumLeadins: Integer;
+    /// <summary>numEntries</summary>
+    function GetNumEntries: Integer;
     /// <summary>
     ///   A name with no text is the shader of the sample of the same name: <c>sound name // IMPLICITLY GENERATED</c>
     ///   and the name with <c>.wav</c> added if it has no extension (a <c>.ogg</c> stays)
@@ -144,6 +161,16 @@ end;
 function TDeclSound.GetNumSounds: Integer;
 begin
   Result := Length(FData.Leadins) + Length(FData.Entries);
+end;
+
+function TDeclSound.GetNumLeadins: Integer;
+begin
+  Result := Length(FData.Leadins);
+end;
+
+function TDeclSound.GetNumEntries: Integer;
+begin
+  Result := Length(FData.Entries);
 end;
 
 function TDeclSound.GetSound(const AIndex: Integer): AnsiString;

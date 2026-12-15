@@ -409,7 +409,7 @@ procedure TD3Light.SwitchOff;
 begin
   FCurrentLevel := 0;
   // kill any sound it was making
-  if Assigned(SoundEmitter) and SoundEmitter.CurrentlyPlaying then
+  if SoundCurrentlyPlaying then
   begin
     StopSound(D3_SND_CHANNEL_ANY);
     FSoundWasPlaying := True;

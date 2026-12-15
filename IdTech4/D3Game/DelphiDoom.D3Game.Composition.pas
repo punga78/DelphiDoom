@@ -30,7 +30,7 @@ uses
   DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld,
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Aas.Intf,
   DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation,
-  DelphiDoom.D3Game.Figures.Intf;
+  DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf;
 
 type
   /// <summary>
@@ -66,6 +66,7 @@ type
     FRunner: ID3GameRunner;
     FCommands: ID3SessionCommandSource;
     FLoader: ID3MapLoader;
+    FSoundWorld: ID3SoundWorld;
     procedure RegisterDecls(const ARegistry: IDeclRegistry);
     function CreateAasMaps(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
       const AEntityDefs: ID3EntityDefs): ID3AasMaps;
@@ -76,10 +77,12 @@ type
   public
     /// <summary>
     ///   <c>idGameLocal::Init</c>. The files are the ones of the game (maps, scripts), the log receives what the game
-    ///   prints, <c>ACollisionLog</c> may be nil. Raises if the default script does not compile.
+    ///   prints, <c>ACollisionLog</c> may be nil. Raises if the default script does not compile. With a sound world
+    ///   (<c>gameSoundWorld</c>) the entities play in it and the listener is placed after every frame; without one
+    ///   (nil) the entities keep only the state of their sounds.
     /// </summary>
     constructor Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog; const AManager: IDeclManager;
-      const ACVars: ICVarSystem; const ACollisionLog: ILog = nil);
+      const ACVars: ICVarSystem; const ACollisionLog: ILog = nil; const ASoundWorld: ID3SoundWorld = nil);
     destructor Destroy; override;
     /// <summary>The game</summary>
     property Game: TD3GameLocal read FGame;
@@ -120,7 +123,7 @@ uses
   DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes,
   DelphiDoom.D3Game.AI.Classes, DelphiDoom.D3Game.AasMaps, DelphiDoom.D3Game.DeveloperLog,
   DelphiDoom.MapFile.Aas.Intf, DelphiDoom.MapFile.Aas.Factory, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Factory,
-  DelphiDoom.D3Render.Factory;
+  DelphiDoom.D3Game.SoundListenerRunner, DelphiDoom.D3Render.Factory;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -129,11 +132,13 @@ const
   SEntityClass = 'idEntity';
 
 constructor TD3GameComposition.Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
-  const AManager: IDeclManager; const ACVars: ICVarSystem; const ACollisionLog: ILog);
+  const AManager: IDeclManager; const ACVars: ICVarSystem; const ACollisionLog: ILog;
+  const ASoundWorld: ID3SoundWorld);
 var
   LPrinter: ID3GamePrinter;
 begin
   inherited Create;
+  FSoundWorld := ASoundWorld;
   // the declarations of the models are made when the folders are read: their reader comes first
   FAnimation := TD3Animation.Create(AManager, AFiles, ALog);
   FAnimationRef := FAnimation as IInterface;
@@ -275,6 +280,7 @@ begin
   LServices.WorldCVars := LWorldCVars;
   LServices.NightmareCVar := LCVars;
   LServices.SoundShaders := TD3DeclSoundShaders.Create(AManager);
+  LServices.SoundWorld := FSoundWorld;
   LServices.Clock := FScriptHost;
   LServices.AasMaps := CreateAasMaps(AFiles, ALog, LServices.EntityDefs);
   // gameRenderWorld: areas and portals of the map, no drawing (renderSystem->AllocRenderWorld)
@@ -347,6 +353,9 @@ begin
       ACollisionLog),
     TD3MapScript.Create(FMachine), LClock);
   FRunner := LRunner;
+  // idPlayerView places the listener after the frame: the sounds that end are found out there
+  if Assigned(FSoundWorld) then
+    FRunner := TD3SoundListenerRunner.Create(FRunner, FSoundWorld, FGame);
   FCommands := LRunner;
   LRunnerLoader := LRunner;
   FLoader := TD3PlayerMapLoader.Create(LRunnerLoader, FGame);

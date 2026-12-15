@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.DigitalTrack;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 uses
@@ -32,25 +34,31 @@ type
     FRemaining: Integer;
     FActive: Boolean;
   public
+    /// <summary>A track over the bytes of a digital file, decoded at Prepare</summary>
     /// <param name="ADecoder">Reads the file; EArgumentNilException when nil</param>
     /// <param name="AData">The bytes of the file</param>
     /// <param name="ARate">The rate of the mixer</param>
     /// <param name="AFormat">The name the audio options show (Flac, Ogg, Mp3, Wav)</param>
     constructor Create(const ADecoder: IXcomSampleDecoder; const AData: TBytes; ARate: Integer;
       const AFormat: string);
+    /// <summary>The format as the audio options show it</summary>
     function Format: string;
     /// <summary>Decodes the file; a file that cannot be decoded is a silent track</summary>
     procedure Prepare;
+    /// <summary>Starts from the beginning; ALoop as Mix_PlayMusic (-1 forever)</summary>
     procedure Start(ALoop: Integer);
+    /// <summary>Silences the track</summary>
     procedure Stop;
+    /// <summary>True while the track has samples to give</summary>
     function IsPlaying: Boolean;
+    /// <summary>Adds ABytes bytes (a multiple of 4) of 16 bit stereo samples to ABuffer at the volume AVolume</summary>
     procedure Render(ABuffer: PSmallInt; ABytes: Integer; AVolume: Single);
   end;
 
 implementation
 
 uses
-  DelphiDoom.XcomAudio.Types;
+  DelphiDoom.AudioMix.Saturation, DelphiDoom.XcomAudio.Types;
 
 constructor TXcomDigitalTrack.Create(const ADecoder: IXcomSampleDecoder; const AData: TBytes; ARate: Integer;
   const AFormat: string);
@@ -125,11 +133,7 @@ begin
       FPosition := 0;
     end;
     LSum := Integer(ABuffer^) + Trunc(FSamples[FPosition] * AVolume);
-    if LSum > 32767 then
-      LSum := 32767
-    else if LSum < -32768 then
-      LSum := -32768;
-    ABuffer^ := SmallInt(LSum);
+    ABuffer^ := TPcmSaturation.Clamp(LSum);
     Inc(ABuffer);
     Inc(FPosition);
     Dec(LCount);

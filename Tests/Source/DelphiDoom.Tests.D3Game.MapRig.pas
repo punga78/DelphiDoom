@@ -20,7 +20,8 @@ uses
   DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.ScriptBridge,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner,
   DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.Tests.D3Game.FakeNightmareCVar,
-  DelphiDoom.D3Game.RenderModelCollision.Intf, DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Render.World.Intf;
+  DelphiDoom.D3Game.RenderModelCollision.Intf, DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Sound.Intf,
+  DelphiDoom.D3Render.World.Intf;
 
 type
   /// <summary>
@@ -46,8 +47,11 @@ type
     FNightmareRef: ID3NightmareCVar;
     FRenderWorld: ID3RenderWorld;
   public
-    /// <summary>Everything but a map; with <c>AWithRenderWorld</c> the game has a render world over the files</summary>
-    constructor Create(const AWithRenderWorld: Boolean = False);
+    /// <summary>
+    ///   Everything but a map; the entities play their sounds in the sound world if there is one; with
+    ///   <c>AWithRenderWorld</c> the game has a render world over the files
+    /// </summary>
+    constructor Create(const ASoundWorld: ID3SoundWorld = nil; const AWithRenderWorld: Boolean = False);
     destructor Destroy; override;
     /// <summary>Puts <c>maps/name.map</c> (a floor, a door and the given script) in the files</summary>
     procedure AddMap(const AName, AScript: AnsiString; const AWithPlayerStart: Boolean = False);
@@ -184,7 +188,7 @@ const
     '"wait" "-1"'#10 +
     '}'#10;
 
-constructor TD3MapRig.Create(const AWithRenderWorld: Boolean);
+constructor TD3MapRig.Create(const ASoundWorld: ID3SoundWorld; const AWithRenderWorld: Boolean);
 var
   LFiles: IIdLibFileSystem;
   LLog: IIdLibLog;
@@ -239,6 +243,7 @@ begin
   FNightmareRef := FNightmare;
   LServices.NightmareCVar := FNightmareRef;
   LServices.SoundShaders := TD3DeclSoundShaders.Create(FManager);
+  LServices.SoundWorld := ASoundWorld;
   LClock := TD3FakeScriptClock.Create(FScripts.Host);
   LServices.Clock := LClock;
   if AWithRenderWorld then

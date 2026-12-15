@@ -37,6 +37,8 @@ type
     procedure SenzaClientIBotDovrebberoGirareDaSoli;
     [Test]
     procedure ConCgameIlClientDovrebbeDisegnareGliSnapshot;
+    [Test]
+    procedure LaDemoVeraDiOpenArenaDovrebbeArrivareInFondoColProtocollo71;
   end;
 
 implementation
@@ -186,6 +188,36 @@ begin
     LServer.Parts.Commands.CountClients(LPlayers, LBots);
     Assert.AreEqual(0, LPlayers);
     Assert.AreEqual(1, LBots);
+  finally
+    LServer.Free;
+  end;
+end;
+
+procedure TTestQ3Reach.LaDemoVeraDiOpenArenaDovrebbeArrivareInFondoColProtocollo71;
+var
+  LServer: TQ3DedicatedServer;
+  LOptions: TQ3ProgramOptions;
+  LError: string;
+  LClock: IClock;
+begin
+  // demo088-test1.dm_71 sta in pak6-patch088.pk3; il timedemo legge uno snapshot per giro
+  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '-fs_homepath', FHome,
+    '+set', 'com_protocol', '71', '+set', 'timedemo', '1', '+demo', 'demo088-test1', '-frames', '4000'], LOptions,
+    LError), LError);
+  LClock := TManualClock.Create;
+  LServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
+    procedure(AText: string)
+    begin
+      FOutput.Append(AText);
+    end);
+  try
+    Assert.AreEqual(Q3_EXIT_OK, LServer.Run, FOutput.ToString);
+    Assert.IsTrue(FOutput.ToString.Contains('Demo file: demos/demo088-test1.dm_71'), FOutput.ToString);
+    // il rapporto del timedemo esce solo quando la demo arriva in fondo
+    Assert.IsTrue(FOutput.ToString.Contains(' frames, '), FOutput.ToString);
+    Assert.IsFalse(FOutput.ToString.Contains('Demo file was truncated.'), FOutput.ToString);
+    Assert.IsFalse(FOutput.ToString.Contains('cl.snap.serverTime < cl.oldFrameServerTime'), FOutput.ToString);
+    Assert.IsFalse(LServer.Parts.Demo.IsPlaying);
   finally
     LServer.Free;
   end;

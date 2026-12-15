@@ -81,7 +81,7 @@ const
 
 procedure TTestD3GamePortals.Setup;
 begin
-  FRig := TD3MapRig.Create(True);
+  FRig := TD3MapRig.Create(nil, True);
   FRig.AddMap('a', TD3MapRig.DoorScript('A'));
   FRig.AddMap('idle', SWaitScript);
   FRig.AddMap('noproc', SWaitScript);

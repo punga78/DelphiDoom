@@ -14,7 +14,8 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 | `Files`, `EngineFile` | `Framework\Wad` dietro `IIdLibFileSystem`, `ID3CommonFileSystem`, `ID3FileSystemSetup` |
 | `CVars` | `ICVarSystem` dietro i contratti dei cvar di `D3Host`; registra i cvar del motore |
 | `ProcessSystem` | le `Sys_*`: `Quit`/`Error` sollevano `ED3ProgramExit` |
-| `HeadlessStubs` | tutto cio' che non c'e' (renderer, suono, rete, tastiera, mouse, interfacce) |
+| `HeadlessStubs` | tutto cio' che non c'e' (renderer, rete, tastiera, mouse, interfacce) |
+| `EngineSound`, `SoundLog` | `soundSystem` di `IdTech4\D3Sound` su un dispositivo nullo (`ID3SoundSystem` del ciclo di vita): cache dei campioni sul file system, mondo dato al gioco in `LoadGameDLL`; il tempo del mixaggio avanza di 16 ms per tic; la cache vive fino al distruttore del motore (dopo il gioco) |
 | `EngineLinks`, `EngineLog`, `HostControls`, `ConsoleSubsystem`, `DeclSubsystem`, `Types` | collegamenti tardivi e adattatori piccoli |
 
 ## Regole che costano

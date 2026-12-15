@@ -169,7 +169,7 @@ end;
 
 function TD3Sound.IsSoundPlaying: Boolean;
 begin
-  Result := Assigned(SoundEmitter) and SoundEmitter.CurrentlyPlaying;
+  Result := SoundCurrentlyPlaying;
 end;
 
 procedure TD3Sound.DoSound(const APlay: Boolean);

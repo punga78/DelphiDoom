@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.TrackerTrack;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 uses
@@ -32,18 +34,24 @@ type
     FFrames: TArray<SmallInt>;
     procedure StartPlayer;
   public
+    /// <summary>A track over the bytes of a module, read at Prepare</summary>
     /// <param name="AData">The bytes of the module</param>
     /// <param name="ARate">The rate of the mixer</param>
     constructor Create(const AData: TBytes; ARate: Integer);
     destructor Destroy; override;
     /// <summary>True when the bytes are a module that one of the loaders reads</summary>
     class function Accepts(const AData: TBytes): Boolean; static;
+    /// <summary>The format as the audio options show it</summary>
     function Format: string;
     /// <summary>Reads the module; one that cannot be read is a silent track</summary>
     procedure Prepare;
+    /// <summary>Starts from the beginning; ALoop as Mix_PlayMusic (-1 forever)</summary>
     procedure Start(ALoop: Integer);
+    /// <summary>Silences the track</summary>
     procedure Stop;
+    /// <summary>True while the track has samples to give</summary>
     function IsPlaying: Boolean;
+    /// <summary>Adds ABytes bytes (a multiple of 4) of 16 bit stereo samples to ABuffer at the volume AVolume</summary>
     procedure Render(ABuffer: PSmallInt; ABytes: Integer; AVolume: Single);
   end;
 
@@ -51,7 +59,7 @@ implementation
 
 uses
   DelphiDoom.Tracker.Loader.It, DelphiDoom.Tracker.Loader.ProTracker, DelphiDoom.Tracker.Loader.S3m,
-  DelphiDoom.Tracker.Loader.Xm, DelphiDoom.XcomAudio.Types;
+  DelphiDoom.Tracker.Loader.Xm, DelphiDoom.AudioMix.Saturation, DelphiDoom.XcomAudio.Types;
 
 constructor TXcomTrackerTrack.Create(const AData: TBytes; ARate: Integer);
 begin
@@ -112,7 +120,7 @@ begin
     FRemaining := 1
   else
     FRemaining := ALoop;
-  FActive := FModule <> nil;
+  FActive := Assigned(FModule);
   if FActive then
     StartPlayer;
 end;
@@ -147,11 +155,7 @@ begin
   for LIndex := 0 to LFrames * 2 - 1 do
   begin
     LSum := Integer(ABuffer^) + Trunc(FFrames[LIndex] * AVolume);
-    if LSum > 32767 then
-      LSum := 32767
-    else if LSum < -32768 then
-      LSum := -32768;
-    ABuffer^ := SmallInt(LSum);
+    ABuffer^ := TPcmSaturation.Clamp(LSum);
     Inc(ABuffer);
   end;
   if FPlayer.Finished then
