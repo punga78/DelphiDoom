@@ -113,6 +113,16 @@ begin
     begin
       TD3AI(ATarget).MoveToPosition(AArgs[0].VectorValue);
     end);
+  AType.AddEvent(ARegistry.Define('wander'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).WanderAround;
+    end);
+  AType.AddEvent(ARegistry.Define('kickObstacles', 'Ef'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).KickObstacles(TD3AI(ATarget).EntityFromArg(AArgs[0]), AArgs[1].FloatValue);
+    end);
   AType.AddEvent(ARegistry.Define('waitMove'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     var

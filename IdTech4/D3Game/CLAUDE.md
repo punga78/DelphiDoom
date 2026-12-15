@@ -550,3 +550,19 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - `ID3LinearVelocity` (`Physics.Intf`): solo la fisica dei mostri; per le altre la velocita' e' zero.
 - **Scostamenti**: una ricerca che non puo' proseguire (`EAasAvoidException`: l'originale gira all'infinito o legge fuori dagli array) da' un avviso per AI e il punto del percorso; `KickObstacles` non e' portato (`kickObstacles` degli script risponde neutro: un oggetto in mezzo resta li'); nessun nemico (ne' `ignore`, ne' `BlockedByEnemy`); `FlyMove` e `SlideMove` non portati (volano e scivolano camminando); `restoreMove` riporta solo nessun comando, verso un'entita' e verso una posizione.
 - **Parita': nessuna** (attesi ricavati a mano; la geometria dell'aggiramento ha la sua parita' in `IdTech4\Aas`). Test `D3Game.AIAvoidance`, `D3Game.AIMovement`, due in `D3Game.ActorScript` (`waitMove` sulla macchina vera, gli ostacoli sul gioco composto) con `TD3FakeNavigator`. Non provato: il filtro degli attori che vanno nella stessa direzione.
+
+**Ondata 49**: il vagabondaggio (`NewWanderDir`, `StepDirection`, `PredictPath`), `wander` e `kickObstacles`.
+
+| C++ | Pascal |
+|---|---|
+| `PathTrace`, `idAI::PredictPath` (`SE_BLOCKED`, `SE_ENTER_LEDGE_AREA`, `SE_ENTER_OBSTACLE`, `predictedPath_t`) | `TD3PathPredictor` (`AI.PathPredictor`): con la navigazione segue prima l'AAS (`Trace`) e poi `TranslationEntities`, senza solo il clip |
+| `idAI::NewWanderDir`, `StepDirection` (anche il ramo dei volanti), `move.wanderYaw`, `nextWanderTime`, `moveDir` | `TD3AIWander` (`AI.Wander`); i tre campi sono in `TD3MoveState` |
+| `idAI::GetMovePos` intera (`MOVE_WANDER`, `TO_POSITION_DIRECT`, `SLIDE_TO_POSITION`, il vagabondaggio quando il percorso manca o e' bloccato), `WanderAround`, i rami `NewWanderDir` di `MoveToEntity` e `MoveToPosition` | `TD3AIMovement` (`GiveUp` non c'e' piu') |
+| `idAI::KickObstacles`, `Event_KickObstacles`, la spinta di `AnimMove` a chi blocca | `TD3AIKick` (`AI.Kick`), `TD3AI.KickObstacles`, `TD3AIEvents` |
+| `Event_Wander` | `TD3AIEvents`, `TD3AI.WanderAround` |
+
+- `TD3MoveBody` ha due delegati nuovi (`GetEntity`, `GetCurrentYaw`, anche nil: senza di essi, o senza gioco e clip, ogni passo e' bloccato e il movimento senza percorso finisce come prima con `DestinationUnreachable`).
+- **Scostamenti**: `RandomInt() & 1` e' `RandomInt( 2 )`; un `moveToEntity` con percorso fallito non vaga (come l'originale); `MOVE_WANDER` non passa dall'aggiramento degli ostacoli (come l'originale); `KickObstacles` spinge solo i `TD3Moveable` con fisica rigida e `IsPushable`, la massa e' l'inverso di `InvMass`.
+- **Non portati**: `FlyMove`, `SlideMove`, `BlockedFailSafe`, `moveToEnemy`, `slideTo`, `idMoveableItem`/`idMoveablePDAItem` (sono le 12 delle 23 avvisi di `mars_city1`: la classe non c'e').
+- **Parita': nessuna** (attesi ricavati a mano). Test `D3Game.AIWander` (5, progetto `Tests.D3Host`: passo libero, passo contro un muro, vagabondaggio verso la meta, cambio di direzione, `wander`); `KickObstacles` e' compilato e provato solo dalla corsa (nessun caso).
+- **Misurato in `mars_city1`** (Win32 e Win64, 600 fotogrammi): caricamento circa 10 s, avvisi 23 -> 23 (restano le 12 delle PDA, i 9 delle figure articolate e 3 senza AAS), nessun `runaway loop` ne' script fermato; nessun evento senza gestore in 600 fotogrammi, quindi nulla da aggiungere per quel criterio.

@@ -29,7 +29,7 @@ uses
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.AI.Turn,
   DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.GravityCVar.Intf,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.AI.Avoidance,
-  DelphiDoom.Aas.D3.Avoid.Intf;
+  DelphiDoom.D3Game.AI.Kick, DelphiDoom.Aas.D3.Avoid.Intf;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -61,6 +61,7 @@ type
     // nil without the monster physics
     FAvoidance: TD3AIAvoidance;
     FAvoidBody: IAvoidBody;
+    FKick: TD3AIKick;
     procedure SpawnAI;
     procedure InstallAvoidance;
     function AvoidObstacles(const AGoal: TIdVec3): TIdVec3;
@@ -116,6 +117,10 @@ type
     procedure SetMoveType(const AMoveType: Integer);
     /// <summary>idAI::Event_RestoreMove</summary>
     procedure RestoreMove;
+    /// <summary>idAI::Event_Wander</summary>
+    procedure WanderAround;
+    /// <summary>idAI::Event_KickObstacles: the entity given, else the one in the way, else what is ahead</summary>
+    procedure KickObstacles(const AEntity: TD3Entity; const AForce: Single);
     /// <summary>The move state and the navigation</summary>
     property Movement: TD3AIMovement read FMovement;
     /// <summary>idAI::TurnToward( pos ): the ideal yaw toward a point of the world</summary>
@@ -165,6 +170,7 @@ const
   SCannotUseAas = '%s cannot use use_aas %s';
   D3_DEFAULT_GRAVITY = 1066.0;
   D3_FLOOR_DISTANCE = 64.0;
+  D3_KICK_FORCE = 2048.0;
   SInvalidTalkState = 'Invalid talk state (%d)';
   SInvalidMoveType = 'Invalid movetype %d';
   MASK_MONSTERSOLID = CONTENTS_SOLID or CONTENTS_MONSTERCLIP or CONTENTS_BODY;
@@ -197,6 +203,7 @@ destructor TD3AI.Destroy;
 begin
   // the inherited destructors run the destroy script, which may still ask for the yaw
   inherited Destroy;
+  FreeAndNil(FKick);
   FreeAndNil(FAvoidance);
   FAvoidBody := nil;
   FreeAndNil(FMovement);
@@ -384,6 +391,7 @@ begin
     Exit;
   FAvoidBody := TD3AvoidBody.Create(Game.GetClip, Self, FBody);
   FAvoidance := TD3AIAvoidance.Create(Game, FMovement, CreateMoveBody.SetFlag, FMovement.Aas);
+  FKick := TD3AIKick.Create(Game, Self, FBody);
 end;
 
 // idAI::CheckObstacleAvoidance
@@ -449,6 +457,16 @@ begin
     begin
       Result := LSelf.GetFloorPosOf(AEntity);
     end;
+  Result.GetEntity :=
+    function: TD3Entity
+    begin
+      Result := LSelf;
+    end;
+  Result.GetCurrentYaw :=
+    function: Single
+    begin
+      Result := LSelf.Turning.CurrentYaw;
+    end;
 end;
 
 // idEntity::GetFloorPos( 64 ): the entity itself if it stands, else the floor under it
@@ -505,6 +523,31 @@ begin
     FMovement.SetMoveType(TD3MoveType(AMoveType));
 end;
 
+procedure TD3AI.WanderAround;
+begin
+  FMovement.WanderAround;
+end;
+
+procedure TD3AI.KickObstacles(const AEntity: TD3Entity; const AForce: Single);
+var
+  LObstacle: TD3Entity;
+  LDirection: TIdVec3;
+begin
+  if not Assigned(FKick) then
+    Exit;
+  LObstacle := AEntity;
+  if not Assigned(LObstacle) then
+    LObstacle := FMovement.State.Obstacle.GetEntity(Game);
+  if Assigned(LObstacle) then
+  begin
+    LDirection := LObstacle.GetPhysics.GetOrigin - FBody.GetOrigin;
+    LDirection.Normalize;
+  end
+  else
+    LDirection := ViewAxis.Rows[0];
+  FKick.KickObstacles(LDirection, AForce, LObstacle);
+end;
+
 procedure TD3AI.RestoreMove;
 var
   LGoal: TIdVec3;
@@ -552,6 +595,7 @@ end;
 // idAI::AnimMove
 procedure TD3AI.AnimMove;
 var
+  LBlocking: TD3Entity;
   LOldOrigin, LGoal, LDelta, LOrigin, LGoalDelta: TIdVec3;
   LOldAxis: TIdMat3;
 begin
@@ -566,7 +610,12 @@ begin
   SetFlag(SBlocked, False);
   FMovement.SetObstacle(nil);
   if FMovement.GetMovePos(LGoal) then
-    TurnTowardPoint(AvoidObstacles(LGoal));
+  begin
+    if FMovement.State.Command = TD3MoveCommand.Wander then
+      TurnTowardPoint(LGoal)
+    else
+      TurnTowardPoint(AvoidObstacles(LGoal));
+  end;
   Turn;
 
   LDelta.Zero;
@@ -582,6 +631,9 @@ begin
   FBody.SetDelta(LDelta);
   FBody.ForceDeltaMove(FDisableGravity);
   RunPhysics;
+  LBlocking := FBody.GetSlideMoveEntity;
+  if Assigned(LBlocking) and Assigned(FKick) and TD3AIKick.IsPushable(LBlocking) then
+    FKick.KickObstacles(ViewAxis.Rows[0], D3_KICK_FORCE, LBlocking);
 
   SetFlag(SOnGround, FBody.OnGround);
   LOrigin := FBody.GetOrigin;

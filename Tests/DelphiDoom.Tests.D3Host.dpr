@@ -303,6 +303,7 @@ uses
   DelphiDoom.Tests.D3Game.FakeNavigator in 'Source\DelphiDoom.Tests.D3Game.FakeNavigator.pas',
   DelphiDoom.Tests.D3Game.AasMaps in 'Source\DelphiDoom.Tests.D3Game.AasMaps.pas',
   DelphiDoom.Tests.D3Game.PhysicsMonster in 'Source\DelphiDoom.Tests.D3Game.PhysicsMonster.pas',
+  DelphiDoom.Tests.D3Game.AIWander in 'Source\DelphiDoom.Tests.D3Game.AIWander.pas',
   DelphiDoom.Tests.D3Game.ActorScript in 'Source\DelphiDoom.Tests.D3Game.ActorScript.pas',
   DelphiDoom.Tests.D3Game.Bind in 'Source\DelphiDoom.Tests.D3Game.Bind.pas',
   DelphiDoom.Tests.D3Game.EventCatalog in 'Source\DelphiDoom.Tests.D3Game.EventCatalog.pas',
