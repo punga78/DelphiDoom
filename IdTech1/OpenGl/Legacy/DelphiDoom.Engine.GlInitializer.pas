@@ -195,7 +195,7 @@ begin
   if TMainRoutines.devparm then
     printf('GL_EXTENSIONS:'#13#10);
 
-  extensions := StringVal(glGetString(GL_EXTENSIONS));
+  extensions := TDelphiRoutines.StringVal(glGetString(GL_EXTENSIONS));
   extensions_l := TGlExtensionList.Normalize(extensions);
 
   ext_lst := TDStringList.Create;

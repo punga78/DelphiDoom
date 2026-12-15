@@ -519,7 +519,7 @@ begin
 
   if num = '' then
   begin
-    if strlower(art) = 'all' then
+    if TDelphiRoutines.strlower(art) = 'all' then
     begin
       SB_GiveArtifacts(arti_health, p_maxartifacts);
       SB_GiveArtifacts(arti_fly, p_maxartifacts);
@@ -561,7 +561,7 @@ begin
     arti := artitype_t(narti + 1)
   else
   begin
-    sarti := strlower(art);
+    sarti := TDelphiRoutines.strlower(art);
     if sarti = 'invulnerability' then
       arti := arti_invulnerability
     else if sarti = 'invisibility' then

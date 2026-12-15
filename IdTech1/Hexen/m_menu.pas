@@ -2940,7 +2940,7 @@ begin
       test := atof(ar)
     else
       test := atof(ar) / atof(par);
-    diff := fabs(test - asp);
+    diff := TDelphiRoutines.fabs(test - asp);
     if diff = 0 then
     begin
       result := i;

@@ -228,7 +228,7 @@ var
 begin
   if not Assigned(argv_datafolder) then
   begin
-    ChDir(fpath(ParamStr(0)));
+    ChDir(TDelphiRoutines.fpath(ParamStr(0)));
     Exit;
   end;
 
@@ -242,7 +242,7 @@ begin
     end;
 
   try
-    ChDir(argv_datafolder.Locate(fpath(ParamStr(0)), LRequested));
+    ChDir(argv_datafolder.Locate(TDelphiRoutines.fpath(ParamStr(0)), LRequested));
   except
     on E: Exception do
       I_Error('M_InitArgv(): %s', [E.Message]);

@@ -38,6 +38,13 @@ type
   /// <summary>The string list of d_delphi (a plain TStringList here: Text, IndexOf, count, strings)</summary>
   TDStringList = class(TStringList);
 
+  /// <summary>The routines of d_delphi that the scene units call qualified (only StringVal)</summary>
+  TDelphiRoutines = class sealed
+  public
+    /// <summary>The text of a C string (empty for nil)</summary>
+    class function StringVal(const AText: PAnsiChar): string; static;
+  end;
+
 var
   /// <summary>Where printf writes (one line per call, the line breaks of the text shown as "|"); nil = nowhere</summary>
   EventLog: TStringList = nil;
@@ -119,6 +126,14 @@ end;
 function StringVal(const Str: PAnsiChar): string;
 begin
   Result := string(AnsiString(Str));
+end;
+
+class function TDelphiRoutines.StringVal(const AText: PAnsiChar): string;
+begin
+  if not Assigned(AText) then
+    Result := ''
+  else
+    Result := string(AnsiString(AText));
 end;
 
 end.

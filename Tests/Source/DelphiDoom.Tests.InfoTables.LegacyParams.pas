@@ -228,7 +228,7 @@ begin
     end
     else
     begin
-      lstparam := wordstolist(lst[i], [' ', #13, #10, #9, #7, '(', ',', ')', '[', ']']);
+      lstparam := TDelphiRoutines.wordstolist(lst[i], [' ', #13, #10, #9, #7, '(', ',', ')', '[', ']']);
 
       if lstparam.Count > 0 then
       begin
@@ -1004,7 +1004,7 @@ begin
 
   if toupper(token[1]) = 'R' then // Speedup Hack :)
   begin
-    sl := wordstolist(token, ['(', ')', ' ', ',', '[', ']']);
+    sl := TDelphiRoutines.wordstolist(token, ['(', ')', ' ', ',', '[', ']']);
     if sl.Count > 1 then
     begin
       if strupper(sl.strings[0]) = 'RANDOMPICK' then

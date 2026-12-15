@@ -95,7 +95,7 @@ begin
     Assert.AreEqual(Integer(OldToLowerAnsi(AnsiChar(LCode))), OldLowerCode(LCode),
       'assembler, code ' + IntToStr(LCode));
 {$ENDIF}
-    Assert.AreEqual(OldLowerCode(LCode), Integer(d_delphi.tolower(AnsiChar(LCode))),
+    Assert.AreEqual(OldLowerCode(LCode), Integer(TDelphiRoutines.tolower(AnsiChar(LCode))),
       'code ' + IntToStr(LCode));
   end;
 end;
@@ -125,7 +125,7 @@ begin
     Assert.AreEqual(Integer(Ord(OldToLowerChar(Char(LCode)))), OldLowerCode(LCode),
       'assembler, code ' + IntToStr(LCode));
 {$ENDIF}
-    Assert.AreEqual(OldLowerCode(LCode), Integer(Ord(d_delphi.tolower(Char(LCode)))),
+    Assert.AreEqual(OldLowerCode(LCode), Integer(Ord(TDelphiRoutines.tolower(Char(LCode)))),
       'code ' + IntToStr(LCode));
   end;
 end;
@@ -139,7 +139,7 @@ begin
   for LCode := 256 to 65535 do
   begin
     Assert.AreEqual(LCode, Integer(Ord(d_delphi.toupper(Char(LCode)))), 'toupper ' + IntToStr(LCode));
-    Assert.AreEqual(LCode, Integer(Ord(d_delphi.tolower(Char(LCode)))), 'tolower ' + IntToStr(LCode));
+    Assert.AreEqual(LCode, Integer(Ord(TDelphiRoutines.tolower(Char(LCode)))), 'tolower ' + IntToStr(LCode));
   end;
 end;
 
@@ -158,7 +158,7 @@ begin
     if (LCode >= Ord('A')) and (LCode <= Ord('Z')) then
       LExpectedLower := LCode + 32;
     Assert.AreEqual(LExpectedUpper, Integer(Ord(d_delphi.toupper(Char(LCode)))), 'toupper ' + IntToStr(LCode));
-    Assert.AreEqual(LExpectedLower, Integer(Ord(d_delphi.tolower(Char(LCode)))), 'tolower ' + IntToStr(LCode));
+    Assert.AreEqual(LExpectedLower, Integer(Ord(TDelphiRoutines.tolower(Char(LCode)))), 'tolower ' + IntToStr(LCode));
   end;
 end;
 

@@ -400,10 +400,10 @@ begin
   if (TGameWindowRoutines.hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(TVideoDataRoutines.screen32) then
     exit;
 
-  if intval(fullscreen) <> oldfullscreen then
+  if TDelphiRoutines.intval(fullscreen) <> oldfullscreen then
   begin
     D_NotifyGLDisplayMode;
-    oldfullscreen := intval(fullscreen);
+    oldfullscreen := TDelphiRoutines.intval(fullscreen);
   end;
 
   if not fullscreen then

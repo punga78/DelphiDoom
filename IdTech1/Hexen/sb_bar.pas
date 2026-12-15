@@ -576,13 +576,13 @@ begin
 
   if num = '' then
   begin
-    if strlower(art) = 'all' then
+    if TDelphiRoutines.strlower(art) = 'all' then
     begin
       for i := Ord(arti_none) + 1 to arti_firstpuzzitem - 1 do
         SB_GiveArtifacts(artitype_t(i), p_maxartifacts);
       TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, TXT_ARTIALL);
     end
-    else if strlower(art) = 'puzzle' then
+    else if TDelphiRoutines.strlower(art) = 'puzzle' then
     begin
       for i := arti_firstpuzzitem to Ord(NUMARTIFACTS) - 1 do
         SB_GiveArtifacts(artitype_t(i), p_maxartifacts);
@@ -619,7 +619,7 @@ begin
     arti := artitype_t(narti + 1)
   else
   begin
-    sarti := strlower(art);
+    sarti := TDelphiRoutines.strlower(art);
     if sarti = 'invulnerability' then
       arti := arti_invulnerability
     else if sarti = 'health' then

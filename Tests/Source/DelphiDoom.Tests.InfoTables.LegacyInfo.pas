@@ -246,7 +246,7 @@ begin
     if TDelphiRoutines.StrIsLongWord(snum) then
     begin
       result := atoi(snum);
-      if IsIntegerInRange(result, 0, nummobjtypes - 1) then
+      if TDelphiRoutines.IsIntegerInRange(result, 0, nummobjtypes - 1) then
         exit;
     end;
   end;
@@ -618,7 +618,7 @@ begin
     result := 'IG_DEFAULT'
   else if i = IG_INVALID then
     result := 'IG_INVALID'
-  else if IsIntegerInRange(i, 0, infighting_groups.Count - 1) then
+  else if TDelphiRoutines.IsIntegerInRange(i, 0, infighting_groups.Count - 1) then
     result := infighting_groups.Strings[i]
   else
     result := itoa(i);
@@ -673,7 +673,7 @@ begin
   else if i = PG_BARON then
     result := 'PG_BARON'
 {$ENDIF}
-  else if IsIntegerInRange(i, 0, projectile_groups.Count - 1) then
+  else if TDelphiRoutines.IsIntegerInRange(i, 0, projectile_groups.Count - 1) then
     result := projectile_groups.Strings[i]
   else
     result := itoa(i);
@@ -736,7 +736,7 @@ begin
     result := 'SG_DEFAULT'
   else if i = SG_INVALID then
     result := 'SG_INVALID'
-  else if IsIntegerInRange(i, 0, splash_groups.Count - 1) then
+  else if TDelphiRoutines.IsIntegerInRange(i, 0, splash_groups.Count - 1) then
     result := splash_groups.Strings[i]
   else
     result := itoa(i);

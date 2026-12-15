@@ -124,7 +124,7 @@ begin
     Assert.AreEqual(atoi(LText), TActorDefParamText.ToInteger(LText, 0), 'atoi0 ' + LText);
     Assert.AreEqual(atof(LText, 2.5), TActorDefParamText.ToFloat(LText, 2.5), 'atof ' + LText);
     Assert.AreEqual(TDelphiRoutines.RemoveQuotesFromString(LText), TActorDefParamText.RemoveQuotes(LText));
-    LOldList := wordstolist(LText, [' ', #9, '(', ')', ',', '-']);
+    LOldList := TDelphiRoutines.wordstolist(LText, [' ', #9, '(', ')', ',', '-']);
     try
       LNewList := TActorDefParamText.WordsToList(LText, [' ', #9, '(', ')', ',', '-']);
       Assert.AreEqual<Integer>(LOldList.Count, Length(LNewList), 'words ' + LText);

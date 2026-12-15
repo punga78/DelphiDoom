@@ -189,20 +189,6 @@ function atof(const AText: string; const ADefault: single): single; overload;
 
 //==============================================================================
 //
-// memcpy
-//
-//==============================================================================
-procedure memcpy(const ADestination: pointer; const ASource: pointer; ACount: integer);
-
-//==============================================================================
-//
-// memset
-//
-//==============================================================================
-function memset(const ADestination: pointer; const AValue: integer; const ACount: integer): pointer;
-
-//==============================================================================
-//
 // malloc
 //
 //==============================================================================
@@ -235,13 +221,6 @@ procedure memfree(var APointer: pointer; const ASize: integer);
 //
 //==============================================================================
 function IntToStrZfill(const ADigits: integer; const AValue: integer): string;
-
-//==============================================================================
-//
-// intval
-//
-//==============================================================================
-function intval(const AValue: boolean): integer;
 
 //==============================================================================
 //
@@ -313,13 +292,6 @@ function decide(const ACondition: integer;
 //
 //==============================================================================
 function fexists(const AFileName: string): boolean;
-
-//==============================================================================
-//
-// fpath
-//
-//==============================================================================
-function fpath(const AFileName: string): string;
 
 //==============================================================================
 //
@@ -724,13 +696,6 @@ type
 
 //==============================================================================
 //
-// findfile
-//
-//==============================================================================
-function findfile(const AMask: string): string;
-
-//==============================================================================
-//
 // findfiles
 //
 //==============================================================================
@@ -780,47 +745,11 @@ function strupper(const AText: string): string;
 
 //==============================================================================
 //
-// strlower
-//
-//==============================================================================
-function strlower(const AText: string): string;
-
-//==============================================================================
-//
 // toupper
 //
 //==============================================================================
 function toupper(ACh: Char): Char; overload;
 function toupper(ACh: AnsiChar): AnsiChar; overload;
-
-//==============================================================================
-//
-// tolower
-//
-//==============================================================================
-function tolower(ACh: Char): Char; overload;
-function tolower(ACh: AnsiChar): AnsiChar; overload;
-
-//==============================================================================
-//
-// _SHLW
-//
-//==============================================================================
-function _SHLW(const AX: LongWord; const ABits: LongWord): LongWord;
-
-//==============================================================================
-//
-// StringVal
-//
-//==============================================================================
-function StringVal(const AText: PChar): string; overload;
-
-//==============================================================================
-//
-// StringVal (8 bit text)
-//
-//==============================================================================
-function StringVal(const AText: PAnsiChar): string; overload;
 
 //==============================================================================
 //
@@ -893,24 +822,10 @@ function StrLCopy(ADestination: PChar; const ASource: PChar; AMaxLength: Cardina
 
 //==============================================================================
 //
-// fabs
-//
-//==============================================================================
-function fabs(const AValue: float): float;
-
-//==============================================================================
-//
 // CopyFile
 //
 //==============================================================================
 procedure CopyFile(const ASourceName, ADestinationName: string);
-
-//==============================================================================
-//
-// IsIntegerInRange
-//
-//==============================================================================
-function IsIntegerInRange(const ATest, ABound1, ABound2: integer): boolean;
 
 //==============================================================================
 //
@@ -939,13 +854,6 @@ function IsDoubleInRange(const ATest, ABound1, ABound2: double): boolean;
 //
 //==============================================================================
 function IsExtendedInRange(const ATest, ABound1, ABound2: Extended): boolean;
-
-//==============================================================================
-//
-// GetIntegerInRange
-//
-//==============================================================================
-function GetIntegerInRange(const AValue, ABound1, ABound2: integer): integer;
 
 type
   union_8b = record
@@ -985,13 +893,6 @@ type
 //
 //==============================================================================
 function StrIsInteger(const AText: string): Boolean;
-
-//==============================================================================
-//
-// wordstolist
-//
-//==============================================================================
-function wordstolist(const AInput: string; const ASplitters: charset_t): TDStringList;
 
 //==============================================================================
 //
@@ -1361,16 +1262,6 @@ begin
   Result := TDelphiRoutines.atof(AText, ADefault);
 end;
 
-procedure memcpy(const ADestination: pointer; const ASource: pointer; ACount: integer);
-begin
-  TDelphiRoutines.memcpy(ADestination, ASource, ACount);
-end;
-
-function memset(const ADestination: pointer; const AValue: integer; const ACount: integer): pointer;
-begin
-  Result := TDelphiRoutines.memset(ADestination, AValue, ACount);
-end;
-
 function malloc(const ASize: integer): Pointer;
 begin
   Result := TDelphiRoutines.malloc(ASize);
@@ -1394,11 +1285,6 @@ end;
 function IntToStrZfill(const ADigits: integer; const AValue: integer): string;
 begin
   Result := TDelphiRoutines.IntToStrZfill(ADigits, AValue);
-end;
-
-function intval(const AValue: boolean): integer;
-begin
-  Result := TDelphiRoutines.intval(AValue);
 end;
 
 function decide(const ACondition: boolean; const AIfTrue: integer; const AIfFalse: integer): integer;
@@ -1446,11 +1332,6 @@ begin
   Result := TDelphiRoutines.fexists(AFileName);
 end;
 
-function fpath(const AFileName: string): string;
-begin
-  Result := TDelphiRoutines.fpath(AFileName);
-end;
-
 function fext(const AFileName: string): string;
 begin
   Result := TDelphiRoutines.fext(AFileName);
@@ -1459,11 +1340,6 @@ end;
 function fname(const AFileName: string): string;
 begin
   Result := TDelphiRoutines.fname(AFileName);
-end;
-
-function findfile(const AMask: string): string;
-begin
-  Result := TDelphiRoutines.findfile(AMask);
 end;
 
 function findfiles(const AMask: string): TDStringList;
@@ -1501,11 +1377,6 @@ begin
   Result := TDelphiRoutines.strupper(AText);
 end;
 
-function strlower(const AText: string): string;
-begin
-  Result := TDelphiRoutines.strlower(AText);
-end;
-
 function toupper(ACh: Char): Char;
 begin
   Result := TDelphiRoutines.toupper(ACh);
@@ -1514,31 +1385,6 @@ end;
 function toupper(ACh: AnsiChar): AnsiChar;
 begin
   Result := TDelphiRoutines.toupper(ACh);
-end;
-
-function tolower(ACh: Char): Char;
-begin
-  Result := TDelphiRoutines.tolower(ACh);
-end;
-
-function tolower(ACh: AnsiChar): AnsiChar;
-begin
-  Result := TDelphiRoutines.tolower(ACh);
-end;
-
-function _SHLW(const AX: LongWord; const ABits: LongWord): LongWord;
-begin
-  Result := TDelphiRoutines._SHLW(AX, ABits);
-end;
-
-function StringVal(const AText: PChar): string;
-begin
-  Result := TDelphiRoutines.StringVal(AText);
-end;
-
-function StringVal(const AText: PAnsiChar): string;
-begin
-  Result := TDelphiRoutines.StringVal(AText);
 end;
 
 procedure ZeroMemory(const ADestination: pointer; const ACount: integer);
@@ -1586,19 +1432,9 @@ begin
   Result := TDelphiRoutines.StrLCopy(ADestination, ASource, AMaxLength);
 end;
 
-function fabs(const AValue: float): float;
-begin
-  Result := TDelphiRoutines.fabs(AValue);
-end;
-
 procedure CopyFile(const ASourceName, ADestinationName: string);
 begin
   TDelphiRoutines.CopyFile(ASourceName, ADestinationName);
-end;
-
-function IsIntegerInRange(const ATest, ABound1, ABound2: integer): boolean;
-begin
-  Result := TDelphiRoutines.IsIntegerInRange(ATest, ABound1, ABound2);
 end;
 
 function IsLongWordInRange(const ATest, ABound1, ABound2: LongWord): boolean;
@@ -1621,11 +1457,6 @@ begin
   Result := TDelphiRoutines.IsExtendedInRange(ATest, ABound1, ABound2);
 end;
 
-function GetIntegerInRange(const AValue, ABound1, ABound2: integer): integer;
-begin
-  Result := TDelphiRoutines.GetIntegerInRange(AValue, ABound1, ABound2);
-end;
-
 function MkDir(const ADir: string): boolean;
 begin
   Result := TDelphiRoutines.MkDir(ADir);
@@ -1634,11 +1465,6 @@ end;
 function StrIsInteger(const AText: string): Boolean;
 begin
   Result := TDelphiRoutines.StrIsInteger(AText);
-end;
-
-function wordstolist(const AInput: string; const ASplitters: charset_t): TDStringList;
-begin
-  Result := TDelphiRoutines.wordstolist(AInput, ASplitters);
 end;
 
 function CharPos(const ACh: Char; const AText: string): integer;

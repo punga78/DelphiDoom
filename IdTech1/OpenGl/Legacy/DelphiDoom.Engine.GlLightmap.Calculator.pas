@@ -336,7 +336,7 @@ begin
 
 // -----------------------------------------------------------------------------
 // Clear the marked regions of lightmap and the rtl lightmap
-  memset(FBuffer, 128, FMaxMarkBytes);
+  TDelphiRoutines.memset(FBuffer, 128, FMaxMarkBytes);
   if not FDefined then
   begin
     glTexImage3D(GL_TEXTURE_3D, 0, 3, LIGHTMAPSIZEX, LIGHTMAPSIZEY, LIGHTMAPSIZEZ, 0, GL_RGBA, GL_UNSIGNED_BYTE, FBuffer);

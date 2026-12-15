@@ -171,7 +171,7 @@ var
   LOptimized: TVoxelMeshOptimizeResult;
   LRenderer: IVoxelMeshRenderer;
 begin
-  vx_maxoptimizerpasscount := GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
+  vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
   LOptimized := AVmx.Optimize(vx_maxoptimizerpasscount);
   if LOptimized.Kind = vokFast then
   begin

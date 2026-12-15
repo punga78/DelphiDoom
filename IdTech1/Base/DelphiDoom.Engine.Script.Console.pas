@@ -70,7 +70,7 @@ var
   LItem: IConfigurationItem;
 begin
   // the variable itself, also when it is forced (the old code read oldlocation)
-  LItem := FDefaults.Table.FindValue(strlower(AName));
+  LItem := FDefaults.Table.FindValue(TDelphiRoutines.strlower(AName));
   if not Assigned(LItem) then
     Exit('');
   case LItem.Kind of
@@ -88,7 +88,7 @@ function TEngineScriptConsole.GetInteger(const AName: string): Integer;
 var
   LItem: IConfigurationItem;
 begin
-  LItem := FDefaults.Table.FindValue(strlower(AName));
+  LItem := FDefaults.Table.FindValue(TDelphiRoutines.strlower(AName));
   if not Assigned(LItem) then
     Exit(0);
   case LItem.Kind of
@@ -106,7 +106,7 @@ function TEngineScriptConsole.GetBoolean(const AName: string): Boolean;
 var
   LItem: IConfigurationItem;
 begin
-  LItem := FDefaults.Table.FindValue(strlower(AName));
+  LItem := FDefaults.Table.FindValue(TDelphiRoutines.strlower(AName));
   if not Assigned(LItem) then
     Exit(False);
   case LItem.Kind of

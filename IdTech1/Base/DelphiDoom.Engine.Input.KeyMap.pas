@@ -78,7 +78,7 @@ begin
     VK_DELETE: Result := KEY_DELETE;
   else
     if (AVirtualKey >= Ord('A')) and (AVirtualKey <= Ord('Z')) then
-      Result := Ord(tolower(Chr(AVirtualKey)))
+      Result := Ord(TDelphiRoutines.tolower(Chr(AVirtualKey)))
     else if AVirtualKey < 128 then
       Result := AVirtualKey
     else
