@@ -241,7 +241,7 @@ procedure SetContext(const AActor: Pmobj_t);
 begin
 {$IF DECLARED(TScriptGameImports)}
   // issue #273: the delegate PS_ActorContext is gone, the class has the context
-  if AActor <> nil then
+  if Assigned(AActor) then
     TScriptGameImports.PS_ActorContext.Enter(AActor)
   else
     TScriptGameImports.PS_ActorContext.Leave;
