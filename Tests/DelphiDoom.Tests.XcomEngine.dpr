@@ -49,6 +49,7 @@ uses
   DelphiDoom.Tests.AudioMix.Support in 'Source\DelphiDoom.Tests.AudioMix.Support.pas',
   DelphiDoom.Tests.XcomEngine.LegacyMixer in 'Source\DelphiDoom.Tests.XcomEngine.LegacyMixer.pas',
   DelphiDoom.Tests.XcomEngine.MixerParity in 'Source\DelphiDoom.Tests.XcomEngine.MixerParity.pas',
+  DelphiDoom.Tests.XcomEngine.AdlibSaturation in 'Source\DelphiDoom.Tests.XcomEngine.AdlibSaturation.pas',
   DelphiDoom.Tests.XcomEngine.Mods in 'Source\DelphiDoom.Tests.XcomEngine.Mods.pas',
   DelphiDoom.Xcom.HostVideoDevice in '..\Games\OpenXcom\DelphiDoom.Xcom.HostVideoDevice.pas',
   DelphiDoom.Xcom.HostEventSink in '..\Games\OpenXcom\DelphiDoom.Xcom.HostEventSink.pas',
