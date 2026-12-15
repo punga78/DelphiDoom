@@ -58,13 +58,15 @@ type
     procedure DovrebbeRispondereAgliEventiDeiGiuntiEDellaLuce;
     [Test]
     procedure DovrebbeRispondereAgliEventiDellEntita;
+    [Test]
+    procedure DovrebbeSpingereUnOggettoMobileConKickObstacles;
   end;
 
 implementation
 
 uses
-  System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.Tests.Shared.Files,
-  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
+  System.IOUtils, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.Tests.Shared.Files,
+  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.D3Game.AseCube;
 
 const
   // the events of the actors and the two objects that call them
@@ -136,7 +138,8 @@ const
     'scriptEvent void cacheSoundShader( string name );'#10 +
     'scriptEvent float startSoundShader( string name, float channel );'#10 +
     'scriptEvent float startSound( string key, float channel, float broadcast );'#10 +
-    'scriptEvent void fadeSound( float channel, float level, float time );'#10 +    'scriptEvent void footstep();'#10 +
+    'scriptEvent void fadeSound( float channel, float level, float time );'#10 +    'scriptEvent void kickObstacles( entity ent, float force );'#10 +
+    'scriptEvent void footstep();'#10 +
     'scriptEvent void leftFoot();'#10 +
     'scriptEvent void rightFoot();'#10 +
     'scriptEvent void EnableWalkIK();'#10 +
@@ -226,7 +229,9 @@ const
     '  cacheSoundShader( "shader_a" );'#10 +
     '  startSoundShader( "shader_a", 2 );'#10 +
     '  startSound( "snd_a", 2, 0 );'#10 +
-    '  fadeSound( 2, -10, 0.1 );'#10 +    '  setNextState( "state_Next" );'#10 +
+    '  fadeSound( 2, -10, 0.1 );'#10 +    '  kickObstacles( getEntityKey( "box" ), 50 );'#10 +
+    '  kickObstacles( head, 50 );'#10 +
+    '  setNextState( "state_Next" );'#10 +
     '  sys.println( "events done" );'#10 +
     '  while( 1 ) { waitFrame(); }'#10 +
     '}'#10 +
@@ -297,11 +302,14 @@ const
     '}'#10 +
     'entityDef ai_headed { "spawnclass" "idAI" "model" "test_cube2" "def_head" "test_head2" "head_joint" "arm"' +
     ' "size" "16 16 64" "health" "20" }'#10 +
+    'entityDef moveable_ex { "spawnclass" "idMoveable" }'#10 +
     'entityDef light_ex { "spawnclass" "idLight" "light" "100" }'#10 +
     'entityDef ai_exercise { "spawnclass" "idAI" "model" "test_cube2" "size" "16 16 64" "health" "20" }'#10;
   SExtraEntities =
     '// entity 3'#10'{'#10'"classname" "ai_exercise"'#10'"name" "exercise1"'#10'"origin" "0 300 40"'#10 +
-    '"scriptobject" "exercise"'#10'"lamp" "lamp1"'#10'}'#10 +
+    '"scriptobject" "exercise"'#10'"lamp" "lamp1"'#10'"box" "box1"'#10'}'#10 +
+    '// entity 7'#10'{'#10'"classname" "moveable_ex"'#10'"name" "box1"'#10'"model" "models/cube.ase"'#10 +
+    '"origin" "0 330 60"'#10'"density" "0.5"'#10'}'#10 +
     '// entity 6'#10'{'#10'"classname" "light_ex"'#10'"name" "lamp1"'#10'"origin" "100 300 40"'#10'}'#10 +
     '// entity 4'#10'{'#10'"classname" "ai_exercise"'#10'"name" "voice1"'#10'"origin" "0 600 40"'#10 +
     '"scriptobject" "voice"'#10'"snd_a" "shader_a"'#10'}'#10 +
@@ -329,6 +337,7 @@ begin
   FFilesRef := FFiles;
   FFiles.SetFile('script/doom_defs.script', TD3SyntheticData.DOOM_DEFS);
   FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN + SScript);
+  FFiles.SetFile('models/cube.ase', TD3AseCube.Text);
   FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True) + SExtraEntities);
   SetDataFile('models/test/cube.md5mesh', 'cube.md5mesh');
   SetDataFile('models/test/cube.md5anim', 'cube.md5anim');
@@ -460,6 +469,24 @@ begin
   Assert.AreEqual(1, Printed('no targets ok'), FLog.Entries.Text);
   Assert.AreEqual(1, Printed('hidden ok'), FLog.Entries.Text);
   Assert.AreEqual(1, Printed('events done'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorEvents.DovrebbeSpingereUnOggettoMobileConKickObstacles;
+var
+  LBox: TD3Entity;
+  LAI: TD3AI;
+  LBefore: Single;
+begin
+  // the box falls and rests first; the script has kicked it before, with nothing to move yet
+  Frames(ANIM_FRAMES * 3);
+  LBox := FComposition.Game.FindEntity('box1');
+  Assert.IsNotNull(LBox, FLog.Entries.Text);
+  LAI := FComposition.Game.FindEntity('exercise1') as TD3AI;
+  LBefore := LBox.GetPhysics.GetOrigin.Y;
+  LAI.KickObstacles(LBox, 50);
+  Frames(5);
+  // away from the AI, which stands at y = 300
+  Assert.IsTrue(LBox.GetPhysics.GetOrigin.Y > LBefore + 1, LBox.GetPhysics.GetOrigin.ToString + ' ' + LBox.ClassName);
 end;
 
 end.
