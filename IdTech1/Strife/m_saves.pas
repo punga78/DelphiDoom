@@ -149,7 +149,7 @@ type
     // M_SaveSaveScreenShot
     //
     //==============================================================================
-    class procedure M_SaveSaveScreenShot(const path: string); static;
+    class procedure M_SaveSaveScreenShot(const APath: string); static;
 
     //==============================================================================
     //
@@ -423,9 +423,9 @@ end;
 // M_SaveSaveScreenShot
 //
 //==============================================================================
-class procedure TSaveSlotRoutines.M_SaveSaveScreenShot(const path: string);
+class procedure TSaveSlotRoutines.M_SaveSaveScreenShot(const APath: string);
 begin
-  P_ArchiveScreenShot(M_SafeFilePath(path, 'sshot'));
+  TSaveGameRoutines.P_ArchiveScreenShot(M_SafeFilePath(APath, 'sshot'));
 end;
 
 //==============================================================================

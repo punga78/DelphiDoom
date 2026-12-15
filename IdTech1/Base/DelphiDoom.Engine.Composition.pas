@@ -1380,7 +1380,7 @@ begin
   THexenSaveRoutines.SV_ConfigureFiles(LFiles);
 {$ENDIF}
 {$IFDEF STRIFE}
-  P_ConfigureFiles(LFiles);
+  TSaveGameRoutines.P_ConfigureFiles(LFiles);
   TMenuRoutines.M_ConfigureFiles(LFiles);
 {$ENDIF}
   PS_ConfigureVariables(TEngineScriptVariablesFiles.Create(LFiles),
