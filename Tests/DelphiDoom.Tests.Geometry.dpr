@@ -56,6 +56,12 @@ uses
   DelphiDoom.Tests.Geometry.SurfacePolytope in 'Source\DelphiDoom.Tests.Geometry.SurfacePolytope.pas',
   DelphiDoom.Tests.Geometry.SurfacePatch in 'Source\DelphiDoom.Tests.Geometry.SurfacePatch.pas',
   DelphiDoom.Tests.Geometry.Frustum.Parity in 'Source\DelphiDoom.Tests.Geometry.Frustum.Parity.pas',
+  DelphiDoom.Tests.Geometry.Box in 'Source\DelphiDoom.Tests.Geometry.Box.pas',
+  DelphiDoom.Tests.Geometry.Bounds in 'Source\DelphiDoom.Tests.Geometry.Bounds.pas',
+  DelphiDoom.Tests.Geometry.Sphere in 'Source\DelphiDoom.Tests.Geometry.Sphere.pas',
+  DelphiDoom.Tests.Geometry.Plane in 'Source\DelphiDoom.Tests.Geometry.Plane.pas',
+  DelphiDoom.Tests.Geometry.Mat3 in 'Source\DelphiDoom.Tests.Geometry.Mat3.pas',
+  DelphiDoom.Tests.Geometry.FloatMath in 'Source\DelphiDoom.Tests.Geometry.FloatMath.pas',
   DelphiDoom.Tests.Geometry.Frustum.Values in 'Source\DelphiDoom.Tests.Geometry.Frustum.Values.pas';
 
 var
