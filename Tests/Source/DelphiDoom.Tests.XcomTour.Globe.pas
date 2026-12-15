@@ -10,10 +10,13 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomTour.Globe;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.XcomSave.Craft, DelphiDoom.Tests.XcomTour.World;
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.XcomSave.Craft,
+  DelphiDoom.Tests.XcomTour.World;
 
 type
   /// <summary>
@@ -72,7 +75,7 @@ implementation
 uses
   System.Math, DelphiDoom.XcomEngine.Types, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomSave.Production,
   DelphiDoom.XcomGeoscape.Strategy, DelphiDoom.XcomGeoscape.GeoscapeState, DelphiDoom.XcomGeoscape.AlienBaseState,
-  DelphiDoom.XcomGeoscape.ResearchRequiredState;
+  DelphiDoom.XcomGeoscape.ResearchRequiredState, DelphiDoom.XcomSave.Waypoint;
 
 const
   GEOSCAPE = 'TXcomGeoscapeState';
@@ -171,12 +174,15 @@ end;
 
 procedure TTestXcomTourGlobe.DovrebbeDareUnNuovoBersaglioAUnVelivoloInVolo;
 var
-  LOld: TObject;
+  LOldId: Integer;
+  LWaypoint: TXcomWaypoint;
 begin
   if not Ready then
     Exit;
   SendCraft;
-  LOld := Craft.Destination;
+  // the old waypoint is kept by its id, not by reference: once nobody follows it the geoscape frees it
+  // (CleanWaypoints) while the key is pressed, and a reference to it would dangle
+  LOldId := Craft.Destination.Id;
   OpenCraftInFlight;
   FWorld.ClickButton('SELECT NEW TARGET');
   Assert.AreEqual('TXcomSelectDestinationState', FWorld.Top);
@@ -185,7 +191,9 @@ begin
   FWorld.Key(XCOM_KEY_RETURN);
   Assert.AreEqual(GEOSCAPE, FWorld.Top);
   Assert.IsNotNull(Craft.Destination);
-  Assert.AreNotSame(LOld, Craft.Destination, 'il velivolo ha un punto di rotta nuovo');
+  Assert.AreNotEqual(LOldId, Craft.Destination.Id, 'il velivolo ha un punto di rotta nuovo');
+  for LWaypoint in FWorld.Save.Waypoints do
+    Assert.AreNotEqual(LOldId, LWaypoint.Id, 'il punto di rotta che nessuno segue piu'' sparisce');
 end;
 
 procedure TTestXcomTourGlobe.DovrebbeLasciareIlVelivoloSullaSuaRottaConCancel;
@@ -249,7 +257,8 @@ begin
   FWorld.Press(AX, AY);
   FWorld.Wait(300);
   if ALongitude <> 0 then
-    Assert.AreEqual(ALongitude, Integer(Sign(FWorld.Globe.CenterLongitude - LLongitude)), 'il globo gira in longitudine')
+    Assert.AreEqual(ALongitude, Integer(Sign(FWorld.Globe.CenterLongitude - LLongitude)),
+      'il globo gira in longitudine')
   else
     Assert.AreEqual(ALatitude, Integer(Sign(FWorld.Globe.CenterLatitude - LLatitude)), 'il globo gira in latitudine');
   FWorld.Release(AX, AY);
@@ -393,7 +402,8 @@ begin
   FWorld.FirstBase.AddProduction(LProduction);
   Assert.IsTrue(RunUntil('TXcomProductionCompleteState', SPEED_1_HOUR_Y, 10), 'la produzione finisce');
   Assert.IsTrue(FWorld.Shows('Gauss Pistol'), FWorld.Describe);
-  Assert.AreEqual(LPistols + 1, FWorld.FirstBase.StorageItems.GetItem('STR_GAUSS_PISTOL'), 'il prodotto e'' in magazzino');
+  Assert.AreEqual(LPistols + 1, FWorld.FirstBase.StorageItems.GetItem('STR_GAUSS_PISTOL'),
+    'il prodotto e'' in magazzino');
   Assert.AreEqual(0, FWorld.FirstBase.Productions.Count);
   Assert.IsTrue(FWorld.FirstBase.Engineers > 0, 'i tecnici tornano liberi');
   // the second button goes to the workshop of the base
