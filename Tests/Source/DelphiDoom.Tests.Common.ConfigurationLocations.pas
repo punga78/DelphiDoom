@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Common.ConfigurationLocations;
 
+{$I Doom32.inc}
+
 interface
 
 uses
@@ -88,7 +90,8 @@ const
     (Name: 'gl_drawvoxels'; Group: 'G'), (Name: 'r_drawvoxels'; Group: 'S'),
     (Name: 'r_voxellightmapaccuracy'; Group: 'S'), (Name: 'vx_maxoptimizerpasscount'; Group: 'G'),
     (Name: 'r_generatespritesfromvoxels'; Group: 'C'), (Name: 'showfullhdlogo'; Group: 'S'),
-    (Name: 'force_numwallrenderingthreads_8bit'; Group: 'S'), (Name: 'force_numwallrenderingthreads_32bit'; Group: 'S'));
+    (Name: 'force_numwallrenderingthreads_8bit'; Group: 'S'),
+    (Name: 'force_numwallrenderingthreads_32bit'; Group: 'S'));
 
 // every pointer field of the record gets the address of its own cell of the storage
 procedure FillFields(var ARecord; ARecordSize: Integer; var AStorage: array of NativeInt);
@@ -133,7 +136,7 @@ var
 begin
   LLocations := TEngineConfigurationLocations.Create(FSoftware, FOpenGl, FShared);
   LRows := LLocations.Locations;
-  Assert.AreEqual(Length(EXPECTED_ROWS), Length(LRows));
+  Assert.AreEqual(Integer(Length(EXPECTED_ROWS)), Integer(Length(LRows)));
   for LIndex := 0 to High(LRows) do
     Assert.AreEqual(EXPECTED_ROWS[LIndex].Name, LRows[LIndex].Name);
 end;
@@ -172,20 +175,30 @@ begin
         LTaken.Add(LRow.Location, LRow.Name);
     end;
     // every field of the three records has a row
-    Assert.AreEqual((SizeOf(FSoftware) + SizeOf(FOpenGl) + SizeOf(FShared)) div SizeOf(Pointer), LTaken.Count);
+    Assert.AreEqual(Integer((SizeOf(FSoftware) + SizeOf(FOpenGl) + SizeOf(FShared)) div SizeOf(Pointer)),
+      Integer(LTaken.Count));
   finally
     LTaken.Free;
   end;
 end;
 
 procedure TTestConfigurationLocations.DovrebbeSollevareEccezioneSeUnaVariabileENil;
+var
+  LSoftware: TEngineSoftwareOptionLocations;
+  LOpenGl: TEngineGlOptionLocations;
+  LShared: TEngineSharedOptionLocations;
+  LCreate: TTestLocalMethod;
 begin
-  FOpenGl.TextureFilter := nil;
-  Assert.WillRaise(
+  LSoftware := FSoftware;
+  LOpenGl := FOpenGl;
+  LOpenGl.TextureFilter := nil;
+  LShared := FShared;
+  LCreate :=
     procedure
     begin
-      TEngineConfigurationLocations.Create(FSoftware, FOpenGl, FShared).Free;
-    end, EEngineConfigurationException);
+      TEngineConfigurationLocations.Create(LSoftware, LOpenGl, LShared).Free;
+    end;
+  Assert.WillRaise(LCreate, EEngineConfigurationException);
 end;
 
 procedure TTestConfigurationLocations.DovrebbeDareUnaCopiaDelleRighe;

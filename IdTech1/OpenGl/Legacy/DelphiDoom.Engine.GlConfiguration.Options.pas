@@ -43,6 +43,8 @@ uses
 
 class function TEngineGlOptions.Locations: TEngineGlOptionLocations;
 begin
+  // a field left out stays nil: TEngineConfigurationLocations refuses it
+  Result := Default(TEngineGlOptionLocations);
   Result.ScreenWidth := @doomdef.SCREENWIDTH;
   Result.ScreenHeight := @doomdef.SCREENHEIGHT;
   Result.FullScreen := @doomdef.gl_fullscreen;
@@ -74,6 +76,8 @@ end;
 
 class function TEngineGlOptions.SharedLocations: TEngineSharedOptionLocations;
 begin
+  // a field left out stays nil: TEngineConfigurationLocations refuses it
+  Result := Default(TEngineSharedOptionLocations);
   Result.FakeContrast := @gl_defs.gl_fakecontrast;
   Result.GenerateSpritesFromVoxels := @gl_voxels.gl_generatespritesfromvoxels;
 end;

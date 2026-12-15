@@ -49,6 +49,8 @@ uses
 
 class function TEngineSoftwareOptions.Locations: TEngineSoftwareOptionLocations;
 begin
+  // a field left out stays nil: TEngineConfigurationLocations refuses it
+  Result := Default(TEngineSoftwareOptionLocations);
   Result.ScreenWidth := @doomdef.SCREENWIDTH;
   Result.ScreenHeight := @doomdef.SCREENHEIGHT;
   Result.FullScreen := @doomdef.soft_fullscreen;
@@ -75,6 +77,8 @@ end;
 
 class function TEngineSoftwareOptions.SharedLocations: TEngineSharedOptionLocations;
 begin
+  // a field left out stays nil: TEngineConfigurationLocations refuses it
+  Result := Default(TEngineSharedOptionLocations);
   Result.FakeContrast := @r_segs.r_fakecontrast;
   Result.GenerateSpritesFromVoxels := @r_voxels.r_generatespritesfromvoxels;
 end;

@@ -66,6 +66,8 @@ var
 
 class function TEngineGlOptionReserve.Locations: TEngineGlOptionLocations;
 begin
+  // a field left out stays nil: TEngineConfigurationLocations refuses it
+  Result := Default(TEngineGlOptionLocations);
   Result.ScreenWidth := @gl_SCREENWIDTH;
   Result.ScreenHeight := @gl_SCREENHEIGHT;
   // the full screen of the OpenGL renderer is a variable of doomdef in both programs

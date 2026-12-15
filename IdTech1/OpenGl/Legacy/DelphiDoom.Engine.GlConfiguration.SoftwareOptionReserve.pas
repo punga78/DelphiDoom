@@ -61,6 +61,8 @@ var
 
 class function TEngineSoftwareOptionReserve.Locations: TEngineSoftwareOptionLocations;
 begin
+  // a field left out stays nil: TEngineConfigurationLocations refuses it
+  Result := Default(TEngineSoftwareOptionLocations);
   Result.ScreenWidth := @soft_SCREENWIDTH;
   Result.ScreenHeight := @soft_SCREENHEIGHT;
   // the full screen of the software renderer is a variable of doomdef in both programs
