@@ -19,7 +19,8 @@ unit DelphiDoom.Q3Host.GameFiles;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf, DelphiDoom.Q3Host.Services.Intf;
+  System.SysUtils, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf, DelphiDoom.Q3Host.Services.Intf,
+  DelphiDoom.Q3Host.ModList.Intf;
 
 type
   /// <summary>
@@ -32,7 +33,7 @@ type
   ///   (the file system of Framework\Wad lists them so); a name that could leave the folder of the writer is not
   ///   opened for writing (see Open)
   /// </summary>
-  TQ3GameHostFiles = class(TInterfacedObject, IQ3HostFileSystem)
+  TQ3GameHostFiles = class(TInterfacedObject, IQ3HostFileSystem, IQ3HostModList)
   strict private
     type
       TSlot = record
@@ -46,6 +47,7 @@ type
     var
       FFiles: IGameFileSystem;
       FWriter: IGameFileWriter;
+      FMods: IQ3HostModList;
       FSlots: array[1..63] of TSlot;
     function Allocate: Integer;
   public
@@ -71,6 +73,10 @@ type
     function Seek(AHandle, AOffset, AOrigin: Integer): Integer;
     /// <summary>FS_ListFiles of a folder of the game, with the extension asked for</summary>
     function ListFiles(const APath, AExtension: AnsiString): TArray<AnsiString>;
+    /// <summary>FS_GetModList on the list of Mods; no mod without it</summary>
+    function ModList(ABufferSize: Integer; out ACount: Integer): TBytes;
+    /// <summary>The mods of "$modlist" (nil: none, the answer of the host before the list existed)</summary>
+    property Mods: IQ3HostModList read FMods write FMods;
   end;
 
 implementation
@@ -242,6 +248,14 @@ begin
   SetLength(Result, Length(LNames));
   for LIndex := 0 to Length(LNames) - 1 do
     Result[LIndex] := AnsiString(LNames[LIndex]);
+end;
+
+function TQ3GameHostFiles.ModList(ABufferSize: Integer; out ACount: Integer): TBytes;
+begin
+  ACount := 0;
+  Result := nil;
+  if Assigned(FMods) then
+    Result := FMods.ModList(ABufferSize, ACount);
 end;
 
 end.

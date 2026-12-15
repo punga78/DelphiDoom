@@ -134,7 +134,8 @@ uses
   DelphiDoom.Q3Host.Types, DelphiDoom.Net.Q3.Types,
   DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
-  DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio;
+  DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
+  DelphiDoom.Wad.Fs.Disk;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -676,6 +677,7 @@ var
   LSettings: TQ3ClientUiSettings;
   LFiles: IGameFileSystem;
   LLimits: TQvmLimits;
+  LUiFiles: TQ3GameHostFiles;
 begin
   LFiles := AServer.Parts.Files;
   LLimits := ALimits;
@@ -688,7 +690,10 @@ begin
   LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
   LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
   LSettings.Commands := AServer.Parts.ClientConsole.Commands;
-  LSettings.Files := TQ3GameHostFiles.Create(LFiles, AServer.Parts.Writer);
+  LUiFiles := TQ3GameHostFiles.Create(LFiles, AServer.Parts.Writer);
+  // "$modlist" of the menu Mods
+  LUiFiles.Mods := AServer.Parts.ModList;
+  LSettings.Files := LUiFiles;
   // one renderer, sound and key table for cgame and ui, as in the C
   LSettings.Renderer := AServer.Parts.CgameRendererIntf;
   LSettings.Sound := ASound;
@@ -942,6 +947,7 @@ var
   LExecFiles: TQ3DeferredFiles;
   LExecFilesIntf: IQ3FileSystem;
   LMaxPackets, LTimeNudge: TFunc<Integer>;
+  LModPaths: TQ3ModListPaths;
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
@@ -1030,6 +1036,15 @@ begin
     // FS_FOpenFileWrite and FS_FOpenFileAppend write below fs_homepath and the game folder, never the data
     LServer.Parts.Writer := TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings);
     LExecFiles.Connect(TQ3GameFileSystem.Create(LServer.Parts.Files));
+    // FS_GetModList for the menu Mods: the folders of fs_homepath and fs_basepath
+    if AOptions.GlWindow then
+    begin
+      LModPaths := Default(TQ3ModListPaths);
+      LModPaths.HomePath := LFsSettings.SavePath;
+      LModPaths.BasePath := LBasePath;
+      LModPaths.BaseGame := LFsSettings.GameBase;
+      LServer.Parts.ModList := TQ3ModList.Create(TGameDisk.Create, LModPaths);
+    end;
 
     // the precompiler of the botlib reads its scripts from the paks
     LServer.Parts.Globals := TQ3GlobalDefines.Create;

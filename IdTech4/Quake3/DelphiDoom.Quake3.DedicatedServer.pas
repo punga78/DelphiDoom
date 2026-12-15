@@ -22,7 +22,7 @@ uses
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Net.Datagram.Intf,
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
-  DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf;
+  DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf;
 
 type
   /// <summary>
@@ -36,6 +36,8 @@ type
     Files: IGameFileSystem;
     /// <summary>The writer of qagame, cgame, ui and of q3config.cfg: below fs_homepath and the game folder</summary>
     Writer: IGameFileWriter;
+    /// <summary>With -glwindow: the mods of the menu Mods ("$modlist")</summary>
+    ModList: IQ3HostModList;
     Globals: TQ3GlobalDefines;
     Sources: TQ3SourceHandles;
     Server: TQ3Server;
@@ -219,6 +221,7 @@ begin
     Parts.Files.Shutdown;
   // the writer asks the file system for the game folder: it goes first
   Parts.Writer := nil;
+  Parts.ModList := nil;
   Parts.Files := nil;
   Parts.Console.Free;
   Parts.Clock := nil;
