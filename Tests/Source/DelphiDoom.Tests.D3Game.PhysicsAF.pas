@@ -98,7 +98,9 @@ const
   SNoScript = 'void main() {}'#10;
   MSEC = 16;
   HALF = 8.0;
-  // a light body: the limits are soft (LIMIT_LCP_EPSILON) against a heavy one, as in the original
+  // a light body: the softness of a limit row (LIMIT_LCP_EPSILON * invTimeStep = 1e-4 * 62.5 = 0.00625 on the
+  // diagonal) is larger than J M^-1 J' of a 16 unit box at density 0.5 (mass 2048: about 0.004), so the limit gives a
+  // third of the impulse; at density 0.005 the diagonal is about 0.4 and the limit is stiff, as in the original
   LIGHT = 0.005;
 
 procedure TTestD3GamePhysicsAF.Setup;
