@@ -610,11 +610,25 @@ end;
 // SCR_DrawCinematic: re.DrawStretchRaw on the screen of 640 x 480 (SCR_AdjustFrom640 changes nothing); a function of
 // its own: the closure holds the renderer and nothing else
 class function TQuake3Factory.CinematicDrawOf(const ARaw: IQ3RenderRawImage): TQ3CinematicDraw;
+const
+  // MAX_VIDEO_HANDLES
+  VIDEO_HANDLES = 16;
+var
+  LLastFrames: TArray<Integer>;
+  LIndex: Integer;
 begin
+  // cinTable[].dirty: the image goes to the texture again only when another frame is shown
+  SetLength(LLastFrames, VIDEO_HANDLES);
+  for LIndex := 0 to High(LLastFrames) do
+    LLastFrames[LIndex] := -1;
   Result :=
     procedure(AHandle, AX, AY, AWidth, AHeight: Integer; const AImage: TRoqPlayerImage)
+    var
+      LDirty: Boolean;
     begin
-      ARaw.StretchRaw(AX, AY, AWidth, AHeight, AImage.Width, AImage.Height, AImage.Pixels, AHandle, True);
+      LDirty := LLastFrames[AHandle] <> AImage.FrameIndex;
+      LLastFrames[AHandle] := AImage.FrameIndex;
+      ARaw.StretchRaw(AX, AY, AWidth, AHeight, AImage.Width, AImage.Height, AImage.Pixels, AHandle, LDirty);
     end;
 end;
 

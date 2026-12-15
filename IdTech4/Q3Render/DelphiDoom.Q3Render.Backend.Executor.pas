@@ -115,8 +115,9 @@ type
     FTextures: IQ3TextureStore;
     // the last texture number given: a number is never used again
     FLastTexture: Integer;
-    // tr.scratchImage: the texture number of each client of RE_StretchRaw (0 until it is first drawn)
+    // tr.scratchImage: the texture number of each client of RE_StretchRaw (0 until it is first drawn) and its size
     FScratchTextures: array[0..15] of Integer;
+    FScratchSizes: array[0..15] of Int64;
     FStats: TQ3BackendStats;
     // tess
     FTess: TQ3ShaderTess;
@@ -1218,19 +1219,28 @@ procedure TQ3Backend.StretchRaw(const ACommand: TQ3RenderCommand);
 var
   LUpload: IQ3RawTextureUpload;
   LHalfS, LHalfT, LEndS, LEndT: Single;
+  LSize: Int64;
+  LNew: Boolean;
 begin
   // R_SyncRenderThread: what was queued before is drawn first
   if FTess.NumIndexes <> 0 then
     EndSurface;
-  if FScratchTextures[ACommand.RawClient] = 0 then
+  LNew := FScratchTextures[ACommand.RawClient] = 0;
+  if LNew then
   begin
     Inc(FLastTexture);
     FScratchTextures[ACommand.RawClient] := FLastTexture;
   end;
   FState.SelectTexture(0);
-  // the store binds behind the cache of the state: the bind that follows puts the cache right
-  if Supports(FTextures, IQ3RawTextureUpload, LUpload) then
+  // the image is sent when the texture is new, has another size or the pixels changed (dirty), as in the C; the
+  // store binds behind the cache of the state: the bind that follows puts the cache right
+  LSize := Int64(ACommand.RawCols) shl 32 or Int64(ACommand.RawRows);
+  if (LNew or ACommand.RawDirty or (FScratchSizes[ACommand.RawClient] <> LSize)) and
+    Supports(FTextures, IQ3RawTextureUpload, LUpload) then
+  begin
     LUpload.UploadRaw(FScratchTextures[ACommand.RawClient], ACommand.RawCols, ACommand.RawRows, ACommand.RawPixels);
+    FScratchSizes[ACommand.RawClient] := LSize;
+  end;
   FState.Bind(FScratchTextures[ACommand.RawClient]);
   SetGL2D;
   FSink.Call('glColor3f', [TQ3GlArg.FromSingle(FIdentityLight), TQ3GlArg.FromSingle(FIdentityLight),

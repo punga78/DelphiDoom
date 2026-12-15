@@ -304,6 +304,16 @@ begin
     Assert.AreEqual<Integer>(3, LTextures.Uploads.Count);
     Assert.AreNotEqual(LTextures.Uploads[0], LTextures.Uploads[1], 'two clients, two textures');
     Assert.AreEqual(LTextures.Uploads[0], LTextures.Uploads[2], 'the same client keeps its texture');
+    // the same frame again (not dirty): drawn from the texture as it is; another size is sent whatever dirty says
+    LScene.Renderer.BeginFrame;
+    LScene.Renderer.StretchRaw(0, 0, 320, 240, 4, 4, MakeImage(4, 4, 3), 0, False);
+    LScene.Renderer.EndFrame('three');
+    Assert.AreEqual<Integer>(3, LTextures.Uploads.Count);
+    LScene.Renderer.BeginFrame;
+    LScene.Renderer.StretchRaw(0, 0, 320, 240, 8, 4, MakeImage(8, 4, 4), 0, False);
+    LScene.Renderer.EndFrame('four');
+    Assert.AreEqual<Integer>(4, LTextures.Uploads.Count);
+    Assert.AreEqual('8x4', LTextures.Sizes[3]);
   finally
     LScene.Free;
   end;
