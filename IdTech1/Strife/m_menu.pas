@@ -3468,9 +3468,9 @@ end;
 class procedure TMenuLocalRoutines.M_ChangeFullScreen(choice: integer);
 begin
 {$IFDEF OPENGL}
-  TGlMainRoutines.GL_ChangeFullScreen(not fullscreen);
+  TGlMainRoutines.GL_ChangeFullScreen(not gl_fullscreen);
 {$ELSE}
-  I_ChangeFullScreen((fullscreen + 1) mod NUMFULLSCREEN_MODES);
+  I_ChangeFullScreen((soft_fullscreen + 1) mod NUMFULLSCREEN_MODES);
 {$ENDIF}
 end;
 
@@ -3492,12 +3492,12 @@ begin
   M_DrawDisplayOptions;
 
 {$IFNDEF OPENGL}
-  fullscreen := fullscreen mod NUMFULLSCREEN_MODES;
+  soft_fullscreen := soft_fullscreen mod NUMFULLSCREEN_MODES;
 {$ENDIF}
   ppos := TMenuRoutines.M_WriteText(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_fullscreen), 'FullScreen: ');
   M_WriteWhiteText(ppos.x, ppos.y,
-{$IFDEF OPENGL}yesnoStrings[fullscreen]
-{$ELSE}strfullscreenmodes[fullscreen]
+{$IFDEF OPENGL}yesnoStrings[gl_fullscreen]
+{$ELSE}strfullscreenmodes[soft_fullscreen]
 {$ENDIF});
 
   if TMenuLocalRoutines.mdisplaymode_idx < 0 then
@@ -4674,9 +4674,9 @@ begin
           if TMenuLocalRoutines.m_altdown then
           begin
 {$IFDEF OPENGL}
-            TGlMainRoutines.GL_ChangeFullScreen(not fullscreen);
+            TGlMainRoutines.GL_ChangeFullScreen(not gl_fullscreen);
 {$ELSE}
-            I_ChangeFullScreen((fullscreen + 1) mod NUMFULLSCREEN_MODES);
+            I_ChangeFullScreen((soft_fullscreen + 1) mod NUMFULLSCREEN_MODES);
 {$ENDIF}
             result := true;
             exit;

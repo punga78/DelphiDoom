@@ -45,7 +45,6 @@ uses
 var
   soft_SCREENWIDTH: Integer = 0;
   soft_SCREENHEIGHT: Integer = 0;
-  soft_fullscreen: Integer = 1;
   soft_windowxpos: Integer = 0;
   soft_windowypos: Integer = 0;
   usefake3d: Boolean = False;
@@ -70,12 +69,12 @@ const
   LOCATION_TABLE: array[0..51] of TEngineConfigurationLocation = (
     (Name: 'soft_screenwidth'; Location: @soft_SCREENWIDTH),
     (Name: 'soft_screenheight'; Location: @soft_SCREENHEIGHT),
-    (Name: 'soft_fullscreen'; Location: @soft_fullscreen),
+    (Name: 'soft_fullscreen'; Location: @doomdef.soft_fullscreen),
     (Name: 'soft_windowxpos'; Location: @soft_windowxpos),
     (Name: 'soft_windowypos'; Location: @soft_windowypos),
     (Name: 'gl_screenwidth'; Location: @doomdef.SCREENWIDTH),
     (Name: 'gl_screenheight'; Location: @doomdef.SCREENHEIGHT),
-    (Name: 'gl_fullscreen'; Location: @doomdef.fullscreen),
+    (Name: 'gl_fullscreen'; Location: @doomdef.gl_fullscreen),
     (Name: 'gl_windowxpos'; Location: @i_mainwindow.windowxpos),
     (Name: 'gl_windowypos'; Location: @i_mainwindow.windowypos),
     (Name: 'fixstallhack'; Location: @gl_main.soft_fixstallhack),

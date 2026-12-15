@@ -50,7 +50,6 @@ uses
 var
   gl_SCREENWIDTH: Integer = 0;
   gl_SCREENHEIGHT: Integer = 0;
-  gl_fullscreen: Boolean = True;
   gl_windowxpos: Integer = 0;
   gl_windowypos: Integer = 0;
   tran_filter_pct: Integer = 0;
@@ -81,12 +80,12 @@ const
   LOCATION_TABLE: array[0..51] of TEngineConfigurationLocation = (
     (Name: 'soft_screenwidth'; Location: @doomdef.SCREENWIDTH),
     (Name: 'soft_screenheight'; Location: @doomdef.SCREENHEIGHT),
-    (Name: 'soft_fullscreen'; Location: @doomdef.fullscreen),
+    (Name: 'soft_fullscreen'; Location: @doomdef.soft_fullscreen),
     (Name: 'soft_windowxpos'; Location: @i_mainwindow.windowxpos),
     (Name: 'soft_windowypos'; Location: @i_mainwindow.windowypos),
     (Name: 'gl_screenwidth'; Location: @gl_SCREENWIDTH),
     (Name: 'gl_screenheight'; Location: @gl_SCREENHEIGHT),
-    (Name: 'gl_fullscreen'; Location: @gl_fullscreen),
+    (Name: 'gl_fullscreen'; Location: @doomdef.gl_fullscreen),
     (Name: 'gl_windowxpos'; Location: @gl_windowxpos),
     (Name: 'gl_windowypos'; Location: @gl_windowypos),
     (Name: 'fixstallhack'; Location: @i_video.fixstallhack),

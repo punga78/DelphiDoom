@@ -279,7 +279,7 @@ class procedure TGlMainRoutines.I_RestoreWindowPos;
 var
   LDeltaWidth, LDeltaHeight: integer;
 begin
-  if not fullscreen then
+  if not gl_fullscreen then
   begin
     SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
     SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
@@ -400,13 +400,13 @@ begin
   if (TGameWindowRoutines.hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(TVideoDataRoutines.screen32) then
     exit;
 
-  if TDelphiRoutines.intval(fullscreen) <> oldfullscreen then
+  if TDelphiRoutines.intval(gl_fullscreen) <> oldfullscreen then
   begin
     D_NotifyGLDisplayMode;
-    oldfullscreen := TDelphiRoutines.intval(fullscreen);
+    oldfullscreen := TDelphiRoutines.intval(gl_fullscreen);
   end;
 
-  if not fullscreen then
+  if not gl_fullscreen then
     TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
 
 {$IFNDEF HEXEN}
@@ -484,7 +484,7 @@ class function TGlMainRoutines.WindowProc(AWindow: HWND; AMessage: UINT; AWParam
 begin
   // no handler only after the finalization of the units: the window behaves like any other
   if Assigned(gl_windowmessages) then
-    if gl_windowmessages.Handle(AWindow, AMessage, AWParam, fullscreen, Result) then
+    if gl_windowmessages.Handle(AWindow, AMessage, AWParam, gl_fullscreen, Result) then
       Exit;
 
   Result := DefWindowProc(AWindow, AMessage, AWParam, ALParam);
@@ -583,7 +583,7 @@ begin
     TGlMainData.gl_frameender.DeleteOverlayTexture;
     TGlMainData.gl_frameender.CreateOverlayTexture;
 
-    GL_ChangeFullScreen(fullscreen);
+    GL_ChangeFullScreen(gl_fullscreen);
 
     TEngineGlContext.ResizeViewport;
     TEngineGlContext.InitState;
@@ -604,7 +604,7 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.GL_NotifyDisplayMode;
 begin
-  GL_ChangeFullScreen(fullscreen);
+  GL_ChangeFullScreen(gl_fullscreen);
 
   TEngineGlContext.ResizeViewport;
   TEngineGlContext.InitState;

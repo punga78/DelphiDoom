@@ -1809,19 +1809,21 @@ var
 begin
   p := TArgvRoutines.M_CheckParm('-fullscreen');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    fullscreen :=
-{$IFDEF OPENGL}true
-{$ELSE}FULLSCREEN_SHARED
-{$ENDIF};
+{$IFDEF OPENGL}
+    gl_fullscreen := true;
+{$ELSE}
+    soft_fullscreen := FULLSCREEN_SHARED;
+{$ENDIF}
 
   p := TArgvRoutines.M_CheckParm('-nofullscreen');
   if p = 0 then
     p := TArgvRoutines.M_CheckParm('-windowed');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then
-    fullscreen :=
-{$IFDEF OPENGL}false
-{$ELSE}FULLSCREEN_OFF
-{$ENDIF};
+{$IFDEF OPENGL}
+    gl_fullscreen := false;
+{$ELSE}
+    soft_fullscreen := FULLSCREEN_OFF;
+{$ENDIF}
 
   p := TArgvRoutines.M_CheckParm('-zaxisshift');
   if (p <> 0) and (p <= TArgvRoutines.myargc - 1) then

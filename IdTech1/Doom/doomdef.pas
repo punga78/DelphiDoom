@@ -126,10 +126,17 @@ var
   SCREENWIDTH: integer;
   SCREENHEIGHT: integer;
 
-  fullscreen:
-{$IFDEF OPENGL}boolean
-{$ELSE}integer = 0
-{$ENDIF};
+  // full screen of the software renderer (FULLSCREEN_SHARED, FULLSCREEN_EXCLUSIVE, FULLSCREEN_OFF) and of the
+  // OpenGL renderer: two variables, the rows soft_fullscreen and gl_fullscreen of the file (issue #252). The
+  // initial values are the ones the program had before (the variable of the other renderer was a reserve of
+  // the table of the options): a fatal error before the file is read writes them in the file
+{$IFDEF OPENGL}
+  soft_fullscreen: integer = 1;
+  gl_fullscreen: boolean = false;
+{$ELSE}
+  soft_fullscreen: integer = 0;
+  gl_fullscreen: boolean = true;
+{$ENDIF}
   zaxisshift: boolean = true;
   mousemove: boolean = false;
 

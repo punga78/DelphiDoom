@@ -110,7 +110,7 @@ begin
   end;
 
   // Change to fullscreen if so desired
-  if fullscreen then
+  if gl_fullscreen then
   begin
     TGlFullScreenMode.Describe(SCREENWIDTH, SCREENHEIGHT, dmScreenSettings);
 
@@ -118,7 +118,7 @@ begin
     if ChangeDisplaySettings(dmScreenSettings, CDS_FULLSCREEN) = DISP_CHANGE_FAILED then
     begin
       I_Error('GL_InitGraphics(): Unable to switch to fullscreen!');
-      fullscreen := False;
+      gl_fullscreen := False;
     end;
   end;
 
@@ -208,7 +208,7 @@ end;
 
 procedure TEngineGlContext.Close;
 begin
-  if fullscreen then             // Change back to non fullscreen
+  if gl_fullscreen then          // Change back to non fullscreen
     ChangeDisplaySettings(devmode(nil^), 0);
 
   if FInitialized then
@@ -238,9 +238,9 @@ procedure TEngineGlContext.ApplyFullScreen(const AFull: Boolean);
 var
   dmScreenSettings: DEVMODE;   // Screen settings (fullscreen, etc...)
 begin
-  fullscreen := AFull;
+  gl_fullscreen := AFull;
   // Change to fullscreen if so desired
-  if fullscreen then
+  if gl_fullscreen then
   begin
     TGlFullScreenMode.Describe(SCREENWIDTH, SCREENHEIGHT, dmScreenSettings);
 
