@@ -6,7 +6,8 @@
 {  of func_mover), reduced to the linear movement scripts ask for: moveTo,     }
 {  moveToPos, move, speed, time, accelTime, decelTime, accelTo, decelTo,       }
 {  stopMoving, isMoving, the rotations, bob, sway and the wait for the end of  }
-{  the move (waitFor). Splines, portals, gui targets and pushing are not       }
+{  the move (waitFor) and the area portal. Splines, gui targets and pushing    }
+{  are not                                                                     }
 {  ported; the sounds are state only (no audio).                               }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -67,6 +68,7 @@ type
   strict private
     FMove: TD3MoveState;
     FMoveThread: Integer;
+    FAreaPortal: Integer;
     FDestPosition: TIdVec3;
     FMoveDelta: TIdVec3;
     FMoveSpeed: Single;
@@ -108,6 +110,10 @@ type
     /// <summary>idMover::DoneMoving: the body stops at the destination and the thread that waits is told</summary>
     procedure DoneMoving; virtual;
   public
+    /// <summary>idMover::Event_OpenPortal and Event_ClosePortal (idMover::SetPortalState): nothing with no portal</summary>
+    procedure SetPortalState(const AOpen: Boolean);
+    /// <summary>The area portal of the mover (areaPortal), found at spawn; 0 for none</summary>
+    property AreaPortal: Integer read FAreaPortal;
     /// <summary>idMover::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The EVENT lines of CLASS_DECLARATION( idEntity, idMover )</summary>
@@ -154,7 +160,8 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Extrapolate,
   DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PhysicsTime;
+  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PhysicsTime, DelphiDoom.D3Game.Portals.Intf,
+  DelphiDoom.D3Render.Types;
 
 const
   SSpeed = 'Cannot set speed less than or equal to 0.';
@@ -173,6 +180,7 @@ var
   LSelf: TD3Mover;
   LHost: TD3PhysicsHost;
   LGame: ID3EntityGame;
+  LPortals: ID3GamePortals;
   LOrigin: TIdVec3;
   LMins: TIdVec3;
   LMaxs: TIdVec3;
@@ -209,6 +217,22 @@ begin
   LSelf.FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_NONE, 0, 0, LSelf.FDestPosition, LZero, LZero);
   LSelf.FPhysicsObj.SetAngularExtrapolation(ID_EXTRAPOLATION_NONE, 0, 0, LSelf.FDestAngles, LZeroAngles, LZeroAngles);
   LSelf.SetPhysics(LSelf.FPhysicsObj);
+
+  // see if we are on an areaportal
+  if Assigned(LSelf.Game) and Supports(LSelf.Game, ID3GamePortals, LPortals) then
+    LSelf.FAreaPortal := LPortals.FindPortal(LSelf.GetPhysics.GetAbsBoundsMin, LSelf.GetPhysics.GetAbsBoundsMax);
+end;
+
+procedure TD3Mover.SetPortalState(const AOpen: Boolean);
+var
+  LPortals: ID3GamePortals;
+begin
+  if (FAreaPortal = 0) or not Assigned(Game) or not Supports(Game, ID3GamePortals, LPortals) then
+    Exit;
+  if AOpen then
+    LPortals.SetPortalState(FAreaPortal, D3_PS_BLOCK_NONE)
+  else
+    LPortals.SetPortalState(FAreaPortal, D3_PS_BLOCK_ALL);
 end;
 
 class procedure TD3Mover.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
@@ -217,6 +241,16 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       TD3Mover(ATarget).EventSetCallback;
+    end);
+  AType.AddEvent(AEvents.OpenPortal,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).SetPortalState(True);
+    end);
+  AType.AddEvent(AEvents.ClosePortal,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).SetPortalState(False);
     end);
   AType.AddEvent(AEvents.ReachedPos,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

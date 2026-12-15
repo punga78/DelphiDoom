@@ -1,0 +1,40 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 game library - the portals of the render world seen by   }
+{  the game (contract)                                                         }
+{                                                                              }
+{  What doors and movers ask of gameRenderWorld and gameLocal.SetPortalState.  }
+{  Written for the repository.                                                 }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Game.Portals.Intf;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  DelphiDoom.IdLib.Math.Vec3;
+
+type
+  /// <summary>
+  ///   The area portals of the map for the entities. The game answers it (an entity asks it with <c>Supports</c> on
+  ///   its game); with no render world every portal is 0 and nothing changes
+  /// </summary>
+  ID3GamePortals = interface
+    ['{8E5B3A91-2C47-4F0D-B6E8-1A9C7D3F5E02}']
+    /// <summary>The game has a render world (without, there are no portals and no areas)</summary>
+    function HasPortals: Boolean;
+    /// <summary>gameRenderWorld->FindPortal: the first portal whose winding touches the box, 0 if none</summary>
+    function FindPortal(const AMins, AMaxs: TIdVec3): Integer;
+    /// <summary>gameLocal.SetPortalState: the blocking bits (D3_PS_BLOCK_*) of a portal; 0 does nothing</summary>
+    procedure SetPortalState(const AHandle, ABlockingBits: Integer);
+    /// <summary>gameRenderWorld->GetPortalState: 0 for portal 0</summary>
+    function GetPortalState(const AHandle: Integer): Integer;
+  end;
+
+implementation
+
+end.

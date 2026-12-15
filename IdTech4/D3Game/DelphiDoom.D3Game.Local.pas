@@ -32,7 +32,8 @@ uses
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf, DelphiDoom.D3Game.ScriptClock.Intf,
   DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Aas.Intf,
-  DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf;
+  DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Portals.Intf,
+  DelphiDoom.D3Render.World.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -84,6 +85,11 @@ type
     Clock: ID3ScriptClock;
     /// <summary>The navigation of the map (<c>aasList</c>); may be nil (the AIs then do not find paths)</summary>
     AasMaps: ID3AasMaps;
+    /// <summary>
+    ///   gameRenderWorld: the areas and portals of the map (the runner loads the .proc); may be nil (no portal is
+    ///   found and doors close nothing)
+    /// </summary>
+    RenderWorld: ID3RenderWorld;
   end;
 
   /// <summary>
@@ -99,7 +105,8 @@ type
   ///   <c>ID3EntityWorld</c> without reference counting: it is owned by whoever created it and the entities hold it
   ///   as an interface only to ask.</para>
   /// </summary>
-  TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities) // stile-ok: S05 record dei parametri
+  TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
+    ID3GamePortals)
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -114,6 +121,8 @@ type
     FEntityHash: TIdHashIndex;
     FSpawnArgs: TIdDict;
     FSpawnedEntities: TIdLinkList<TD3Entity>;
+    // locationEntities: the location entity of every area, after SpreadLocations
+    FLocationEntities: TArray<TD3Entity>;
     FActiveEntities: TIdLinkList<TD3Entity>;
     FNumEntitiesToDeactivate: Integer;
     FSortPushers: Boolean;
@@ -211,6 +220,13 @@ type
     ///   notes how many entities the map has and serves the pending events (the main script of the map)
     /// </summary>
     procedure MapPopulate;
+    /// <summary>
+    ///   idGameLocal::SpreadLocations: the location entity of the area of each <c>idLocationEntity</c> and of every
+    ///   area connected to it through the portals open for the locations; nothing with no render world
+    /// </summary>
+    procedure SpreadLocations;
+    /// <summary>idGameLocal::LocationForPoint: the location entity of the area of the point, nil if none</summary>
+    function LocationForPoint(const APoint: TIdVec3): TD3Entity;
     /// <summary>idGameLocal::AddEntityToHash</summary>
     procedure AddEntityToHash(const AName: AnsiString; const AEntity: TD3Entity);
     /// <summary>idGameLocal::RemoveEntityFromHash</summary>
@@ -279,6 +295,14 @@ type
     function FindAas(const AName: AnsiString): IAasNavigator;
     /// <summary>gameLocal.aasList; may be nil</summary>
     function GetAasMaps: ID3AasMaps;
+    /// <summary>A render world is there</summary>
+    function HasPortals: Boolean;
+    /// <summary>gameRenderWorld->FindPortal; 0 with no render world</summary>
+    function FindPortal(const AMins, AMaxs: TIdVec3): Integer;
+    /// <summary>idGameLocal::SetPortalState (the message to the clients is not ported); nothing with no render world</summary>
+    procedure SetPortalState(const AHandle, ABlockingBits: Integer);
+    /// <summary>gameRenderWorld->GetPortalState; 0 with no render world</summary>
+    function GetPortalState(const AHandle: Integer): Integer;
     /// <summary>The map is being cleared or the game freed</summary>
     function IsShuttingDown: Boolean;
     /// <summary>declManager->FindSound; may be nil</summary>
@@ -418,12 +442,15 @@ type
     property MapName: AnsiString read FMapName write FMapName;
     /// <summary>gameLocal.aasList; may be nil</summary>
     property AasMaps: ID3AasMaps read GetAasMaps;
+    /// <summary>gameRenderWorld; may be nil</summary>
+    property RenderWorld: ID3RenderWorld read FServices.RenderWorld;
   end;
 
 implementation
 
 uses
-  DelphiDoom.IdLib.Text.Strings, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Conversions,
+  DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov;
 
 const
@@ -442,6 +469,11 @@ const
   SWorldProblem = 'Problem spawning world entity';
   SEntitiesSpawned = '...%d entities spawned, %d inhibited'#10#10;
   SProcessingEvents = '==== Processing events ===='#10;
+  SLocationEntityClass = 'idLocationEntity';
+  SLocationNotInArea = 'SpreadLocations: location ''%s'' is not in a valid area'#10;
+  SLocationOverlaps = 'location entity ''%s'' overlaps ''%s''';
+  SSpreadAreaOutOfRange = 'idGameLocal::SpreadLocations: areaNum >= gameRenderWorld->NumAreas()';
+  SLocationAreaOutOfRange = 'idGameLocal::LocationForPoint: areaNum >= gameRenderWorld->NumAreas()';
   SMultipleEntities = 'Multiple entities named ''%s''';
   SBadEntityNumber = 'idGameLocal::RegisterEntity: bad spawn_entnum %d';
   SNotACamera = 'Entity is not a camera';
@@ -706,6 +738,32 @@ begin
   Result := FServices.AasMaps;
 end;
 
+function TD3GameLocal.HasPortals: Boolean;
+begin
+  Result := Assigned(FServices.RenderWorld);
+end;
+
+function TD3GameLocal.FindPortal(const AMins, AMaxs: TIdVec3): Integer;
+begin
+  if not Assigned(FServices.RenderWorld) then
+    Exit(0);
+  Result := FServices.RenderWorld.Portals.FindPortal(TGeoBounds.Make(TGeoVec3.Make(AMins.X, AMins.Y, AMins.Z),
+    TGeoVec3.Make(AMaxs.X, AMaxs.Y, AMaxs.Z)));
+end;
+
+procedure TD3GameLocal.SetPortalState(const AHandle, ABlockingBits: Integer);
+begin
+  if Assigned(FServices.RenderWorld) then
+    FServices.RenderWorld.Portals.SetPortalState(AHandle, ABlockingBits);
+end;
+
+function TD3GameLocal.GetPortalState(const AHandle: Integer): Integer;
+begin
+  if not Assigned(FServices.RenderWorld) then
+    Exit(0);
+  Result := FServices.RenderWorld.Portals.GetPortalState(AHandle);
+end;
+
 function TD3GameLocal.IsShuttingDown: Boolean;
 begin
   Result := FDisposing or FClearing;
@@ -826,6 +884,7 @@ var
 begin
   // no script destructor runs when the map goes
   FClearing := True;
+  FLocationEntities := nil;
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
   begin
     // ~idEntity takes the entity out of the table and cancels its events
@@ -1097,6 +1156,70 @@ begin
   Printf(AnsiString(Format(SEntitiesSpawned, [LNum, LInhibit])));
 end;
 
+procedure TD3GameLocal.SpreadLocations;
+var
+  LNumAreas, LAreaNum, LIndex: Integer;
+  LEntity: TD3Entity;
+  LLocationType: TD3TypeInfo;
+  LOrigin: TIdVec3;
+begin
+  FLocationEntities := nil;
+  if not Assigned(FServices.RenderWorld) then
+    Exit;
+  LLocationType := FClasses.GetClass(SLocationEntityClass);
+  if not Assigned(LLocationType) then
+    Exit;
+  // allocate the area table
+  LNumAreas := FServices.RenderWorld.Areas.NumAreas;
+  SetLength(FLocationEntities, LNumAreas);
+
+  // for each location entity, make pointers from every area it touches
+  LEntity := FSpawnedEntities.Next;
+  while Assigned(LEntity) do
+  begin
+    if LEntity.IsType(LLocationType) then
+    begin
+      LOrigin := LEntity.SpawnArgs.GetVector('origin');
+      LAreaNum := FServices.RenderWorld.Areas.PointInArea(TGeoVec3.Make(LOrigin.X, LOrigin.Y, LOrigin.Z));
+      if LAreaNum < 0 then
+        Printf(AnsiString(Format(SLocationNotInArea, [string(LEntity.SpawnArgs.GetString('name'))])))
+      else
+      begin
+        if LAreaNum >= LNumAreas then
+          Error(SSpreadAreaOutOfRange);
+        if Assigned(FLocationEntities[LAreaNum]) then
+          Warning(AnsiString(Format(SLocationOverlaps, [string(LEntity.SpawnArgs.GetString('name')),
+            string(FLocationEntities[LAreaNum].SpawnArgs.GetString('name'))])))
+        else
+        begin
+          FLocationEntities[LAreaNum] := LEntity;
+          // spread to all other connected areas
+          for LIndex := 0 to LNumAreas - 1 do
+            if (LIndex <> LAreaNum) and
+              FServices.RenderWorld.Portals.AreasAreConnected(LAreaNum, LIndex, D3_PS_BLOCK_LOCATION) then
+              FLocationEntities[LIndex] := LEntity;
+        end;
+      end;
+    end;
+    LEntity := LEntity.SpawnNode.Next;
+  end;
+end;
+
+function TD3GameLocal.LocationForPoint(const APoint: TIdVec3): TD3Entity;
+var
+  LAreaNum: Integer;
+begin
+  // before SpreadLocations() has been called
+  if Length(FLocationEntities) = 0 then
+    Exit(nil);
+  LAreaNum := FServices.RenderWorld.Areas.PointInArea(TGeoVec3.Make(APoint.X, APoint.Y, APoint.Z));
+  if LAreaNum < 0 then
+    Exit(nil);
+  if LAreaNum >= Length(FLocationEntities) then
+    Error(SLocationAreaOutOfRange);
+  Result := FLocationEntities[LAreaNum];
+end;
+
 procedure TD3GameLocal.MapPopulate;
 begin
   if FServices.Settings.GetIsMultiplayer then
@@ -1106,6 +1229,7 @@ begin
 
   // mark location entities in all connected areas
   FServices.MapSteps.SpreadLocations;
+  SpreadLocations;
 
   // prepare the list of randomized initial spawn spots
   FServices.MapSteps.RandomizeInitialSpawns;

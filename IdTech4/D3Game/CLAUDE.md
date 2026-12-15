@@ -673,3 +673,23 @@ Licenza: tutte le parti nuove derivano da `AF.cpp`, `Actor.cpp`, `ai/AI.cpp`, `a
   da' lo stesso avviso alla lettura dello shader implicito), 112 emettitori (105 in suono), 105 canali, 104 blocchi
   (103 con suono, picco 8192, al piu' 4 suoni in un blocco); uscite uguali a quelle di prima salvo le righe del suono e l'avviso (cartella di salvataggio nuova per ogni corsa). Tempi indicativi (una corsa, VM condivisa): Win32 da 9-11 s a 10-15 s, Win64 da 10-15 s a 15-16 s; causa probabile la decodifica intera di ogni OGG al primo suono.
 - Test `D3Game.SoundWorld` (7, progetto `Tests.D3Host`); `TD3MapRig.Create` ha il parametro facoltativo del mondo.
+
+**Ondata 55 (fase 8, prima fetta)**: il mondo di rendering (`IdTech4\D3Render`) e le porte che chiudono i portali.
+
+| C++ | Pascal |
+|---|---|
+| `gameRenderWorld` | `TD3GameServices.RenderWorld` (`ID3RenderWorld`; nil = nessun cambiamento), `TD3GameLocal.RenderWorld`; lo crea `TD3GameComposition` sui file del gioco |
+| `rw->InitFromMap( mapName )` di `idSessionLocal::ExecuteMapChange` | `TD3MapRunner.Populate` (dopo avere letto la `.map`, prima di `NewMap`); senza `.proc` un mondo di un'area e un messaggio |
+| `gameRenderWorld->FindPortal`, `gameLocal.SetPortalState`, `GetPortalState` | `ID3GamePortals` (`Portals.Intf`), implementata da `TD3GameLocal`; un'entita' la chiede con `Supports` sul gioco |
+| `idMover_Binary::Event_OpenPortal/ClosePortal`, `SetPortalState`, la chiusura all'arrivo in `pos1` e l'apertura di `GotoPosition2`/`Use_BinaryMover` | `TD3MoverBinary` (`OpenPortal`/`ClosePortal` virtuali, `AreaPortal`) |
+| `idDoor::Spawn` (`areaPortal`, chiuso se non `start_open`), `idDoor::Event_OpenPortal/ClosePortal` | `TD3Door` |
+| `idMover::Spawn` (`areaPortal`), `Event_OpenPortal/ClosePortal` | `TD3Mover` |
+| `idGameLocal::SpreadLocations` (dopo `SpawnMapEntities`, oltre al passo `ID3MapSteps.SpreadLocations` dei rig), `LocationForPoint`, `locationEntities` | `TD3GameLocal.SpreadLocations`, `LocationForPoint` (nulla senza mondo di rendering) |
+| `idLocationSeparatorEntity::Spawn` (portale entro 16 unita' dall'origine chiuso per i luoghi, avviso se non c'e') | `TD3LocationSeparator.SpawnClass` (senza mondo di rendering: nessun avviso) |
+| `EV_Mover_OpenPortal`, `EV_Mover_ClosePortal` | `TD3EntityEvents.OpenPortal`/`ClosePortal` (**in coda**: la numerazione degli eventi di prima non cambia) |
+
+- Licenza: le parti nuove di `MoverBinary`, `Door`, `Mover`, `Local`, `MapRunner` derivano da `Mover.cpp`, `Game_local.cpp`, `Session.cpp` (GPL v3 o successiva con gli Additional Terms); `Portals.Intf` e i test sono GPL v2 o successiva.
+- **Non portati**: `SetAASAreaState` delle porte (lo stato delle aree AAS chiuse), il messaggio del portale ai client, `idVacuumSeparatorEntity`/`idVacuumEntity`, `idPVS` (la dormienza resta spenta). Nessuno legge ancora `LocationForPoint` (nel C++ il giocatore, per il HUD).
+- **Golden**: nessuna riga deve cambiare (i rig di parita' non hanno mondo di rendering: ogni portale e' 0).
+- **Misurato in `mars_city1`** (Win32, 600 fotogrammi): uscita 0, 2055 entita', 0 avvisi, come prima; con una diagnostica temporanea (poi tolta) 20 porte su 41 trovano un portale (13 portali distinti, le porte doppie lo condividono).
+- **Test**: `D3Game.Portals` (8, progetto `Tests.D3Host`, `TD3MapRig.Create( nil, True )` con un `.proc` di due aree): mondo caricato con la mappa, portale chiuso alla nascita, aperto quando la porta parte, richiuso all'arrivo in `pos1`, un'area senza `.proc`, un luogo per stanza con il separatore, due luoghi nelle stesse aree collegate (avviso), un separatore lontano dai portali (avviso); attesi ricavati a mano, **nessuna parita' col C++**.

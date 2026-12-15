@@ -123,7 +123,7 @@ uses
   DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes,
   DelphiDoom.D3Game.AI.Classes, DelphiDoom.D3Game.AasMaps, DelphiDoom.D3Game.DeveloperLog,
   DelphiDoom.MapFile.Aas.Intf, DelphiDoom.MapFile.Aas.Factory, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Factory,
-  DelphiDoom.D3Game.SoundListenerRunner;
+  DelphiDoom.D3Game.SoundListenerRunner, DelphiDoom.D3Render.Factory;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -283,6 +283,8 @@ begin
   LServices.SoundWorld := FSoundWorld;
   LServices.Clock := FScriptHost;
   LServices.AasMaps := CreateAasMaps(AFiles, ALog, LServices.EntityDefs);
+  // gameRenderWorld: areas and portals of the map, no drawing (renderSystem->AllocRenderWorld)
+  LServices.RenderWorld := TD3RenderFactory.CreateWorld(AFiles, ALog);
   FFxDecls := TD3DeclFxDecls.Create(AManager);
   FFigures := TD3DeclArticulatedFigures.Create(AManager);
 

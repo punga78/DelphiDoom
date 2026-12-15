@@ -3,9 +3,9 @@
 {  DelphiDoom: Doom 3 game library - idMover_Binary                            }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idMover_Binary: the  }
-{  base of doors and plats, a mover that goes between two positions). Portals, }
-{  area portals, gui targets, buddies, pushing, physics teams and binding are  }
-{  not ported; the physics is TD3PhysicsParametric (linear motion).            }
+{  base of doors and plats, a mover that goes between two positions) with its  }
+{  area portal. Gui targets, buddies and pushing are not ported; the physics   }
+{  is TD3PhysicsParametric.                                                    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -26,7 +26,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.PhysicsParametric;
+  DelphiDoom.D3Game.PhysicsParametric, DelphiDoom.D3Game.Portals.Intf;
 
 type
   /// <summary>moverState_t</summary>
@@ -56,6 +56,7 @@ type
     FMoveThread: Integer;
     FBlocked: Boolean;
     FPhysicsObj: TD3PhysicsParametric;
+    FAreaPortal: Integer;
     procedure EventSetCallback;
     procedure UpdateMoverSound(const AState: TD3MoverState);
   protected
@@ -65,8 +66,16 @@ type
     procedure PostBind; override;
     procedure EventReachedBinaryMover; virtual;
     procedure EventUse(const AActivator: TD3Entity); virtual;
+    /// <summary>idMover_Binary::Event_OpenPortal: opens the portal of every mover of the team that has one</summary>
+    procedure OpenPortal; virtual;
+    /// <summary>idMover_Binary::Event_ClosePortal: closes the portal of every visible mover of the team that has one</summary>
+    procedure ClosePortal; virtual;
   public
     destructor Destroy; override;
+    /// <summary>idMover_Binary::SetPortalState: the area portal open (PS_BLOCK_NONE) or closed (PS_BLOCK_ALL)</summary>
+    procedure SetPortalState(const AOpen: Boolean);
+    /// <summary>The portals of the game, nil with a game that has none</summary>
+    function GamePortals: ID3GamePortals;
     /// <summary>idMover_Binary::Spawn: reads the team, makes the physics and joins the team</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The <c>EVENT</c> lines of idMover_Binary</summary>
@@ -125,6 +134,8 @@ type
     property MoveThread: Integer read FMoveThread;
     /// <summary>The parametric physics of the mover</summary>
     property PhysicsObj: TD3PhysicsParametric read FPhysicsObj;
+    /// <summary>The area portal of the mover (areaPortal), 0 for none; the door finds it at spawn</summary>
+    property AreaPortal: Integer read FAreaPortal write FAreaPortal;
   end;
 
 implementation
@@ -132,7 +143,8 @@ implementation
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdDict, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Extrapolate,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PhysicsTime;
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PhysicsTime,
+  DelphiDoom.D3Render.Types;
 
 const
   SBadMoverState = 'Event_Reached_BinaryMover: bad moverState';
@@ -275,6 +287,16 @@ begin
         LSlave := LSlave.FActivateChain;
       end;
     end);
+  AType.AddEvent(AEvents.OpenPortal,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3MoverBinary(ATarget).OpenPortal;
+    end);
+  AType.AddEvent(AEvents.ClosePortal,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3MoverBinary(ATarget).ClosePortal;
+    end);
   AType.AddEvent(AEvents.Disable,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     var
@@ -287,6 +309,51 @@ begin
         LSlave := LSlave.FActivateChain;
       end;
     end);
+end;
+
+function TD3MoverBinary.GamePortals: ID3GamePortals;
+begin
+  if not Assigned(Game) or not Supports(Game, ID3GamePortals, Result) then
+    Result := nil;
+end;
+
+procedure TD3MoverBinary.SetPortalState(const AOpen: Boolean);
+var
+  LPortals: ID3GamePortals;
+begin
+  LPortals := GamePortals;
+  if not Assigned(LPortals) then
+    Exit;
+  if AOpen then
+    LPortals.SetPortalState(FAreaPortal, D3_PS_BLOCK_NONE)
+  else
+    LPortals.SetPortalState(FAreaPortal, D3_PS_BLOCK_ALL);
+end;
+
+procedure TD3MoverBinary.OpenPortal;
+var
+  LSlave: TD3MoverBinary;
+begin
+  LSlave := FMoveMaster;
+  while Assigned(LSlave) do
+  begin
+    if LSlave.FAreaPortal <> 0 then
+      LSlave.SetPortalState(True);
+    LSlave := LSlave.FActivateChain;
+  end;
+end;
+
+procedure TD3MoverBinary.ClosePortal;
+var
+  LSlave: TD3MoverBinary;
+begin
+  LSlave := FMoveMaster;
+  while Assigned(LSlave) do
+  begin
+    if not LSlave.IsHidden and (LSlave.FAreaPortal <> 0) then
+      LSlave.SetPortalState(False);
+    LSlave := LSlave.FActivateChain;
+  end;
 end;
 
 procedure TD3MoverBinary.PreBind;
@@ -480,6 +547,9 @@ begin
       LThreads.ObjectMoveDone(FMoveThread, EntityNumber);
     FMoveThread := 0;
     SetMoverState(msPos1, Game.GetTime);
+    // close areaportals
+    if FMoveMaster = Self then
+      ClosePortal;
     if FEnabled and (FWait >= 0) and SpawnArgs.GetBool('continuous') then
       PostEventSec(Game.GetEvents.Activate, FWait, [EntityArg(Self)]);
     SetBlocked(False);
@@ -549,7 +619,8 @@ begin
   if FMoverState = msPos1 then
   begin
     MatchActivateTeam(ms1To2, Game.GetTime);
-    // open areaportal: not ported
+    // open areaportal
+    OpenPortal;
     Exit;
   end;
 
@@ -588,7 +659,8 @@ begin
     // FIXME: start moving USERCMD_MSEC later, because if this was player
     // triggered, gameLocal.time hasn't been advanced yet
     MatchActivateTeam(ms1To2, Game.GetTime + D3_USERCMD_MSEC);
-    // open areaportal: not ported
+    // open areaportal
+    OpenPortal;
     Exit;
   end;
 

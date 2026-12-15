@@ -2,8 +2,8 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idLocationSeparatorEntity                 }
 {                                                                              }
-{  Port of Doom 3 (id Software): game\Misc.h, Misc.cpp (idLocationSeparatorEntity).}
-{  Based on the Doom 3 GPL Source Code (id Software).                          }
+{  Port of Doom 3 (id Software): game\Misc.h, Misc.cpp                         }
+{  (idLocationSeparatorEntity). Based on the Doom 3 GPL Source Code.           }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
 {  This unit is derived from the Doom 3 GPL source code and is therefore       }
@@ -21,16 +21,18 @@ unit DelphiDoom.D3Game.LocationSeparator;
 interface
 
 uses
-  DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local;
+  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local;
 
 type
   /// <summary>
-  ///   idLocationSeparatorEntity (<c>info_locationseparator</c>): blocks the location through a portal of the
-  ///   renderer. There are no portals here, so it is only an entity (and the original's warning about a separator that
-  ///   touches no portal is not given).
+  ///   idLocationSeparatorEntity (<c>info_locationseparator</c>): closes for the location strings (PS_BLOCK_LOCATION)
+  ///   the portal of the render world within 16 units of its origin, with a warning if there is none. A game with no
+  ///   render world has no portals: the separator is then only an entity, with no warning.
   /// </summary>
   TD3LocationSeparator = class(TD3Entity)
   public
+    /// <summary>idLocationSeparatorEntity::Spawn</summary>
+    class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>
     ///   Declares <c>idLocationSeparatorEntity</c> (superclass <c>idEntity</c>); call it before
     ///   <c>TD3ClassSystem.Init</c>.
@@ -41,10 +43,14 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Types;
+  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Portals.Intf,
+  DelphiDoom.D3Render.Types;
 
 const
   SLocationSeparatorClass = 'idLocationSeparatorEntity';
+  SNoPortal = 'LocationSeparator ''%s'' didn''t contact a portal';
+  // idBounds( origin ).Expand( 16 )
+  SEPARATOR_EXPAND = 16;
 
 class procedure TD3LocationSeparator.Declare(const AClasses: TD3ClassSystem; const AGame: TD3GameLocal);
 var
@@ -55,7 +61,26 @@ begin
     function: TD3Class
     begin
       Result := TD3LocationSeparator.Create(LGame, LGame);
-    end, TD3Entity.SpawnClass);
+    end, TD3LocationSeparator.SpawnClass);
+end;
+
+class procedure TD3LocationSeparator.SpawnClass(const AInstance: TD3Class);
+var
+  LSelf: TD3LocationSeparator;
+  LPortals: ID3GamePortals;
+  LOrigin, LMins, LMaxs: TIdVec3;
+  LPortal: Integer;
+begin
+  LSelf := TD3LocationSeparator(AInstance);
+  if not Assigned(LSelf.Game) or not Supports(LSelf.Game, ID3GamePortals, LPortals) or not LPortals.HasPortals then
+    Exit;
+  LOrigin := LSelf.SpawnArgs.GetVector('origin');
+  LMins.SetValues(LOrigin.X - SEPARATOR_EXPAND, LOrigin.Y - SEPARATOR_EXPAND, LOrigin.Z - SEPARATOR_EXPAND);
+  LMaxs.SetValues(LOrigin.X + SEPARATOR_EXPAND, LOrigin.Y + SEPARATOR_EXPAND, LOrigin.Z + SEPARATOR_EXPAND);
+  LPortal := LPortals.FindPortal(LMins, LMaxs);
+  if LPortal = 0 then
+    LSelf.Game.Warning(AnsiString(Format(SNoPortal, [string(LSelf.SpawnArgs.GetString('name'))])));
+  LPortals.SetPortalState(LPortal, D3_PS_BLOCK_LOCATION);
 end;
 
 end.
