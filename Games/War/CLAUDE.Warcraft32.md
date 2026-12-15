@@ -89,7 +89,8 @@ field e la nebbia in `TWarModelSnapshot`, non usato dal programma; boschi, strad
   il C: **con la nebbia accesa un suono con posto non visibile non fa ne' entita' ne' suono** (`wa_createAudioWithPosition`
   ritorna NULL; per i casuali il numero e' estratto lo stesso, prima), quindi `WAR_SAVE_MODEL_VERSION` e' 2. Dalla versione 5
   (issue #253) con l'uscita del programma l'entita' di un suono che non gira rende subito il posto della piscina (come il C
-  con un dispositivo quando il suono finisce): prima, dopo circa mille suoni, non si costruiva ne' addestrava piu' nulla. **Non e' parita' da golden**: e' letto nel C e provato da test con finti (`MapUiUnits`); nessuno script del 197 manda un suono nella nebbia (i 44 golden sono uguali prima e dopo). L'uscita del C e'
+  con un dispositivo quando il suono finisce): prima, dopo circa mille suoni, non si costruiva ne' addestrava piu' nulla.
+  `-script` non da' l'uscita al gioco (`MakeUiGame(..., nil)`): come l'harness del C, senza dispositivo, tiene le entita'. **Non e' parita' da golden**: e' letto nel C e provato da test con finti (`MapUiUnits`); nessuno script del 197 manda un suono nella nebbia (i 44 golden sono uguali prima e dopo). L'uscita del C e'
   mono: c'e' il volume, **non c'e' il pan** (non inventato).
 
 ## Musica sul MIDI di Windows (ondata 7, #203)
