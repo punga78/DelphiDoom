@@ -29,7 +29,8 @@ uses
   DelphiDoom.D3Game.Local, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld,
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Aas.Intf,
-  DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation;
+  DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation,
+  DelphiDoom.D3Game.Figures.Intf;
 
 type
   /// <summary>
@@ -57,6 +58,7 @@ type
     FGravity: ID3GravityCVar;
     FCollisionModels: ID3CollisionModels;
     FFxDecls: ID3FxDecls;
+    FFigures: ID3ArticulatedFigures;
     FGame: TD3GameLocal;
     // the class reference is for Attach and Detach, the interface keeps the object alive
     FAnimation: TD3Animation;
@@ -108,7 +110,7 @@ uses
   DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
   DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
-  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls,
+  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
   DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
@@ -275,6 +277,7 @@ begin
   LServices.Clock := FScriptHost;
   LServices.AasMaps := CreateAasMaps(AFiles, ALog, LServices.EntityDefs);
   FFxDecls := TD3DeclFxDecls.Create(AManager);
+  FFigures := TD3DeclArticulatedFigures.Create(AManager);
 
   FClasses := TD3ClassSystem.Create(APrinter, FMachine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
@@ -311,7 +314,7 @@ begin
   TD3EntityFx.Declare(FClasses, FEvents, FGame, FFxDecls);
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3CameraClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, AFiles);
-  TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation);
+  TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation, FFigures, FGravity);
   TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation, FGravity);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts

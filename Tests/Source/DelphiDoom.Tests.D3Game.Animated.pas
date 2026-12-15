@@ -46,7 +46,7 @@ type
     [Test]
     procedure DovrebbeEseguireIlComandoDiFotogrammaTrigger;
     [Test]
-    procedure DovrebbeAvvisareCheLaFiguraArticolataNonEPortata;
+    procedure DovrebbeCaricareLaFiguraArticolata;
     [Test]
     procedure DovrebbeNascereSenzaDichiarazioneDelModello;
     [Test]
@@ -67,12 +67,23 @@ const
     'model test_cube {'#10 +
     '  mesh models/test/cube.md5mesh'#10 +
     '  anim idle models/test/cube.md5anim'#10 +
+    '  anim af_pose models/test/cube.md5anim'#10 +
     '  anim touch models/test/cube.md5anim {'#10 +
     '    frame 2 trigger thing2'#10 +
     '  }'#10 +
     '}'#10 +
     'entityDef anim_thing { "spawnclass" "idAnimated" "model" "test_cube" }'#10 +
-    'entityDef ragdoll_thing { "spawnclass" "idAFEntity_Generic" }'#10;
+    'entityDef ragdoll_thing { "spawnclass" "idAFEntity_Generic" "model" "test_cube" }'#10;
+  // a figure of two boxes tied by a ball joint, for the model of the cube (joints "origin" and "arm")
+  SFigure =
+    'articulatedFigure test_figure {'#10 +
+    'settings { model "test_cube" }'#10 +
+    'body "base" { joint "origin" mod orientation model box( ( -4, -4, -4 ), ( 4, 4, 4 ) ) origin ( 0, 0, 0 ) ' +
+    'density 0.5 containedJoints "origin" }'#10 +
+    'body "arm" { joint "arm" mod orientation model box( ( -4, -4, -4 ), ( 4, 4, 4 ) ) origin ( 6, 0, 0 ) ' +
+    'density 0.5 containedJoints "arm" }'#10 +
+    'ballAndSocketJoint "link" { body1 "arm" body2 "base" anchor ( 3, 0, 0 ) }'#10 +
+    '}'#10;
   SEntities =
     '// entity 3'#10 +
     '{'#10 +
@@ -137,6 +148,7 @@ begin
   LSourceRef := LSource;
   LSource.Add('def/maps.def', TD3SyntheticData.DECLS);
   LSource.Add('def/anims.def', SModels);
+  LSource.Add('af/test_figure.af', SFigure);
   LSource.Add('materials/test.mtr', TD3SyntheticData.MATERIALS);
   FManager := TDeclFactory.CreateStandardManager(LSource, FLogRef, True);
   FConsole := TIdTech4Console.Create(FLogRef);
@@ -218,10 +230,17 @@ begin
   Assert.IsNull(FComposition.Game.FindEntity('thing2'), FLog.Entries.Text);
 end;
 
-procedure TTestD3GameAnimated.DovrebbeAvvisareCheLaFiguraArticolataNonEPortata;
+procedure TTestD3GameAnimated.DovrebbeCaricareLaFiguraArticolata;
+var
+  LEntity: TD3Entity;
 begin
+  LEntity := FComposition.Game.FindEntity('body1');
+  Assert.IsNotNull(LEntity);
+  // the physics of the entity is the one of the figure: a clip model for each body
+  Assert.AreEqual(2, LEntity.GetPhysics.GetNumClipModels, FLog.Entries.Text);
+  Assert.IsFalse(FLog.Entries.Text.Contains('not ported'), FLog.Entries.Text);
+  Frames(ANIM_FRAMES);
   Assert.IsNotNull(FComposition.Game.FindEntity('body1'));
-  Assert.IsTrue(FLog.Entries.Text.Contains('articulated figure physics is not ported'), FLog.Entries.Text);
 end;
 
 procedure TTestD3GameAnimated.DovrebbeNascereSenzaDichiarazioneDelModello;
