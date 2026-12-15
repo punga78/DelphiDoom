@@ -487,7 +487,7 @@ class function TRendererThings.R_NewVisSprite: Pvissprite_t;
 begin
   if vissprite_p = visspritessize then
   begin
-    realloc(pointer(vissprites), visspritessize * SizeOf(Pvissprite_t), (128 +
+    TDelphiRoutines.realloc(pointer(vissprites), visspritessize * SizeOf(Pvissprite_t), (128 +
       visspritessize) * SizeOf(Pvissprite_t));
     visspritessize := visspritessize + 128;
   end;
@@ -507,7 +507,7 @@ end;
 //==============================================================================
 class procedure TRendererThings.R_ShutDownSprites;
 begin
-  realloc(pointer(vissprites), visspritessize * SizeOf(Pvissprite_t), 0);
+  TDelphiRoutines.realloc(pointer(vissprites), visspritessize * SizeOf(Pvissprite_t), 0);
 {$IFNDEF OPENGL}
   TRendererSpriteSort.R_ShutDownSpriteSort;
 {$ENDIF}

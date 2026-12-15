@@ -126,7 +126,7 @@ var
   LRandomList: TDNumberList;
   LSoundNumber: Integer;
 begin
-  LName := strupper(strtrim(AName));
+  LName := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(AName));
   if (LName = '') or (LName = 'DS') then
     Exit;
   LSoundNumber := TSoundsRoutines.S_GetSoundNumForName(LName);

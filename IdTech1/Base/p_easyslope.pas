@@ -236,7 +236,7 @@ begin
   if TEasySlopeRoutinesLocal.numslopeitems < 3 then
     exit;
 
-  LSlopeinfo := mallocz(TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
+  LSlopeinfo := TDelphiRoutines.mallocz(TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
 
   LTh := TTickState.ThinkerCap.next;
   while LTh <> @TTickState.ThinkerCap do
@@ -310,7 +310,7 @@ begin
     end;
   end;
 
-  memfree(pointer(LSlopeinfo), TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
+  TDelphiRoutines.memfree(pointer(LSlopeinfo), TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
 end;
 
 //==============================================================================
@@ -443,7 +443,7 @@ begin
   if TEasySlopeRoutinesLocal.numslopeitems <= 0 then
     exit;
 
-  LSlopeinfo := mallocz(TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
+  LSlopeinfo := TDelphiRoutines.mallocz(TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
 
   LTh := TTickState.ThinkerCap.next;
   while LTh <> @TTickState.ThinkerCap do
@@ -541,7 +541,7 @@ begin
     end;
   end;
 
-  memfree(pointer(LSlopeinfo), TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
+  TDelphiRoutines.memfree(pointer(LSlopeinfo), TSetupBaseRoutines.numsectors * SizeOf(slopeitem_t));
 end;
 
 //==============================================================================

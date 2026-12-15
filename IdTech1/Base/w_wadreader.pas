@@ -207,7 +207,7 @@ begin
   if (FSource <> nil) and (id >= 0) and (id < FSource.Count) then
   begin
     bufsize := FSource.Entries[id].Size;
-    buf := malloc(bufsize);
+    buf := TDelphiRoutines.malloc(bufsize);
     FSource.ReadEntryInto(id, buf);
     Result := true;
   end

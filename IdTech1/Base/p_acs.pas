@@ -258,7 +258,7 @@ begin
     LSource[LIndex - 1] := Byte(Ord(LText[LIndex]));
 
   try
-    LCode := acs_compiler.Compile(itoa(ALump) + '.acs', LSource);
+    LCode := acs_compiler.Compile(TDelphiRoutines.itoa(ALump) + '.acs', LSource);
   except
     on E: EAcsCompileException do
       I_Error('%s', [E.Message]);

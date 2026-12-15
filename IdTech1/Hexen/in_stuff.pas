@@ -466,7 +466,7 @@ begin
       continue;
     end;
 
-    c := toupper(c);
+    c := TDelphiRoutines.toupper(c);
     if Ord(c) = 32 then
     begin
       cx := cx + 5;

@@ -369,7 +369,7 @@ begin
       continue;
     end;
 
-    c1 := Ord(toupper(c)) - Ord(HU_FONTSTART);
+    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
     if (c1 < 0) or (c1 > HU_FONTSIZE) then
     begin
       cx := cx + 5;

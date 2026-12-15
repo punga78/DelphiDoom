@@ -1107,10 +1107,10 @@ begin
             if Pplayer_t(thing.player).powers[Ord(pw_communicator)] <> 0 then
             begin
               // load voice
-              TSoundRoutines.S_StartVoice('VOC' + itoa(line.tag));
+              TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(line.tag));
 
               // load objective
-              TDialogRoutines.P_GiveObjective('LOG' + itoa(line.tag), 0);
+              TDialogRoutines.P_GiveObjective('LOG' + TDelphiRoutines.itoa(line.tag), 0);
 
               // Put up a message
               Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message...');
@@ -1131,10 +1131,10 @@ begin
             if Pplayer_t(thing.player).weaponowned[Ord(wp_flame)] then
             begin
               // load voice
-              TSoundRoutines.S_StartVoice('VOC' + itoa(line.tag));
+              TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(line.tag));
 
               // load objective
-              TDialogRoutines.P_GiveObjective('LOG' + itoa(line.tag), 0);
+              TDialogRoutines.P_GiveObjective('LOG' + TDelphiRoutines.itoa(line.tag), 0);
 
               // Put up a message
               Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message from BlackBird...');
@@ -1163,10 +1163,10 @@ begin
                (Pplayer_t(thing.player).questflags and TDelphiRoutines._SHLW(1, line.tag mod 100 - 1) <> 0) then // test for questflag
             begin
               // start voice
-              TSoundRoutines.S_StartVoice('VOC' + itoa(line.tag div 100));
+              TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(line.tag div 100));
 
               // give objective
-              TDialogRoutines.P_GiveObjective('LOG' + itoa(line.tag div 100), 0);
+              TDialogRoutines.P_GiveObjective('LOG' + TDelphiRoutines.itoa(line.tag div 100), 0);
 
               // Put up a message
               Pplayer_t(thing.player)._message := TDehMainRoutines.DEH_GetString('Incoming Message from BlackBird...');
@@ -1437,7 +1437,7 @@ begin
           begin
             if TSpecHeaderState.levelTimer and (TSpecHeaderState.levelTimeCount <> 0) then
             begin
-              crosslinestr := itoa((TSpecHeaderState.levelTimeCount div TICRATE) div 60) + ' min left';
+              crosslinestr := TDelphiRoutines.itoa((TSpecHeaderState.levelTimeCount div TICRATE) div 60) + ' min left';
               exit;
             end;
 
@@ -2352,7 +2352,7 @@ begin
     i := TArgvRoutines.M_CheckParm('-timer');
     if i <> 0 then
     begin
-      time := atoi(myargv[i + 1]) * 60 * TICRATE;
+      time := TDelphiRoutines.atoi(myargv[i + 1]) * 60 * TICRATE;
       TSpecHeaderState.levelTimer := true;
       TSpecHeaderState.levelTimeCount := time;
     end;

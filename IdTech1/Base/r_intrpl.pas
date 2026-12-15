@@ -330,7 +330,7 @@ var
 begin
   for i := 0 to NUMISTRUCTS - 1 do
   begin
-    memfree(pointer(TRendererInterpolationLocal.istructs[i].items), TRendererInterpolationLocal.istructs[i].realsize * SizeOf(iitem_t));
+    TDelphiRoutines.memfree(pointer(TRendererInterpolationLocal.istructs[i].items), TRendererInterpolationLocal.istructs[i].realsize * SizeOf(iitem_t));
     TRendererInterpolationLocal.istructs[i].numitems := 0;
     TRendererInterpolationLocal.istructs[i].realsize := 0;
   end;
@@ -729,7 +729,7 @@ begin
   if istruct.realsize <= istruct.numitems then
   begin
     newrealsize := istruct.realsize + IGROWSTEP;
-    realloc(pointer(istruct.items), istruct.realsize * SizeOf(iitem_t), newrealsize * SizeOf(iitem_t));
+    TDelphiRoutines.realloc(pointer(istruct.items), istruct.realsize * SizeOf(iitem_t), newrealsize * SizeOf(iitem_t));
     TDelphiRoutines.ZeroMemory(@istruct.items[istruct.realsize], IGROWSTEP * SizeOf(iitem_t));
     istruct.realsize := newrealsize;
   end;

@@ -177,7 +177,7 @@ begin
   if deh_strings.numstrings = deh_strings.realnumstrings then
   begin
     deh_strings.realnumstrings := deh_strings.realnumstrings + 64;
-    realloc(
+    TDelphiRoutines.realloc(
       pointer(deh_strings._array),
       deh_strings.numstrings * SizeOf(deh_string_t),
       deh_strings.realnumstrings * SizeOf(deh_string_t));
@@ -843,24 +843,24 @@ begin
 
   TDehMainRoutines.weapontype_tokens := TDTextList.Create;
   for i := 0 to Ord(NUMWEAPONS) do
-    TDehMainRoutines.weapontype_tokens.Add(strupper(GetENumName(TypeInfo(weapontype_t), i)));
+    TDehMainRoutines.weapontype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(weapontype_t), i)));
 
   TDehMainRoutines.ammotype_tokens := TDTextList.Create;
   for i := 0 to Ord(MANA_NONE) do
-    TDehMainRoutines.ammotype_tokens.Add(strupper(GetENumName(TypeInfo(manatype_t), i)));
+    TDehMainRoutines.ammotype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(manatype_t), i)));
 
   TDehMainRoutines.playerclass_tokens := TDTextList.Create;
   for i := 0 to Ord(NUMCLASSES) - 1 do
-    TDehMainRoutines.playerclass_tokens.Add(strupper(GetENumName(TypeInfo(pclass_t), i)));
+    TDehMainRoutines.playerclass_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(pclass_t), i)));
 
   TDehMainRoutines.deh_strings.numstrings := 0;
   TDehMainRoutines.deh_strings.realnumstrings := 0;
   TDehMainRoutines.deh_strings._array := nil;
 
   for i := 0 to 2 do
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @fourthWeaponText[i], 'FOURTHWEAPONTEXT_' + itoa(i));
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @fourthWeaponText[i], 'FOURTHWEAPONTEXT_' + TDelphiRoutines.itoa(i));
   for i := 0 to 2 do
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @weaponPieceText[i], 'WEAPONPIECETEXT_' + itoa(i));
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @weaponPieceText[i], 'WEAPONPIECETEXT_' + TDelphiRoutines.itoa(i));
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_CREDIT, 'PAGE_CREDIT');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_TITLE, 'PAGE_TITLE');
@@ -869,16 +869,16 @@ begin
 
   for i := 0 to 9 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + IntToStrZFill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @QUITMSG, 'QUITMSG');
 
   for i := 0 to NUM_STARTUPMESSAGES - 1 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + IntToStrZFill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_TALKTOSELF1, 'HUSTR_TALKTOSELF1');
@@ -918,7 +918,7 @@ begin
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_LGOFF, 'STSTR_LGOFF');
 
   for i := 0 to Ord(NUMKEYCARDS) - 1 do
-      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TextKeyMessages[i], 'TXT_GOTKEY_' + itoa(i));
+      TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TextKeyMessages[i], 'TXT_GOTKEY_' + TDelphiRoutines.itoa(i));
 
 // Artifacts
 
@@ -1136,7 +1136,7 @@ begin
 
 
 
-  realloc(pointer(TDehMainRoutines.deh_strings._array), TDehMainRoutines.deh_strings.realnumstrings * SizeOf(deh_string_t), 0);
+  TDelphiRoutines.realloc(pointer(TDehMainRoutines.deh_strings._array), TDehMainRoutines.deh_strings.realnumstrings * SizeOf(deh_string_t), 0);
 end;
 
 end.

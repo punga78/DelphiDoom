@@ -422,7 +422,7 @@ begin
     texture := TRendererData.textures[TSetupBaseRoutines.sides[line.sidenum[0]].toptexture];
     name := TWadRoutines.char8tostring(texture.name);
 
-    if not Pos1('DOR', name) then
+    if not TDelphiRoutines.Pos1('DOR', name) then
       continue;
 
     while length(name) < 8 do

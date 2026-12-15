@@ -65,7 +65,7 @@ end;
 
 function TEngineProgramEnvironment.FileNameOf(const APath: string): string;
 begin
-  Result := fname(APath);
+  Result := TDelphiRoutines.fname(APath);
 end;
 
 function TEngineProgramEnvironment.IsProgramOnCdRom: Boolean;

@@ -146,7 +146,7 @@ var
     Result := 0;
     for LCharIndex := 1 to Length(AText) do
     begin
-      LGlyph := Ord(toupper(AText[LCharIndex])) - Ord(HU_FONTSTART);
+      LGlyph := Ord(TDelphiRoutines.toupper(AText[LCharIndex])) - Ord(HU_FONTSTART);
       if (LGlyph < 0) or (LGlyph >= HU_FONTSIZE) then
         Result := Result + 4
       else
@@ -164,14 +164,14 @@ begin
 
   LLines := TDStringList.Create;
 
-  LLines.Text := strupper(AMessage);
+  LLines.Text := TDelphiRoutines.strupper(AMessage);
 
   for LIndex := 0 to LLines.Count - 1 do
   begin
     LWords := TDStringList.Create;
     LRow := LLines.Strings[LIndex];
     repeat
-      splitstring_ch(LRow, LWord, LRest);
+      TDelphiRoutines.splitstring_ch(LRow, LWord, LRest);
       LWords.Add(LWord);
       LRow := LRest;
     until LRow = '';

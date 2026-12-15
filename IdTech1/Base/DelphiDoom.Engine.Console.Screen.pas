@@ -275,7 +275,7 @@ procedure TEngineConsoleScreen.CloseConsole(const ATicks: string);
 var
   LTicks: Integer;
 begin
-  LTicks := atoi(ATicks);
+  LTicks := TDelphiRoutines.atoi(ATicks);
   if LTicks <= 0 then
     FState := csRaise
   else
@@ -286,7 +286,7 @@ procedure TEngineConsoleScreen.OpenConsole(const ATicks: string);
 var
   LTicks: Integer;
 begin
-  LTicks := atoi(ATicks);
+  LTicks := TDelphiRoutines.atoi(ATicks);
   if LTicks <= 0 then
     FState := csLower
   else
@@ -297,7 +297,7 @@ procedure TEngineConsoleScreen.SetColormap(const AColormap: string);
 var
   LColormap: Integer;
 begin
-  LColormap := atoi(AColormap);
+  LColormap := TDelphiRoutines.atoi(AColormap);
   if (AColormap = '') or (LColormap < 0) or (LColormap >= NUMCOLORMAPS) then
   begin
     printf('Please specify a parameter in range [0..%d]'#13#10, [NUMCOLORMAPS - 1]);
@@ -664,7 +664,7 @@ begin
               PageDown;
           else
             begin
-              LKey := Ord(toupper(Chr(LKey)));
+              LKey := Ord(TDelphiRoutines.toupper(Chr(LKey)));
               if ((LKey >= Ord(HU_FONTSTART)) and (LKey <= Ord(
 {$IFDEF DOOM_OR_STRIFE}HU_FONTEND
 {$ELSE}HU_CFONTEND
@@ -767,7 +767,7 @@ end;
 procedure TEngineConsoleScreen.DrawBackground;
 begin
 {$IFDEF DOOM}
-  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE));
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TDelphiRoutines.decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE));
 {$ENDIF}
 {$IFDEF HERETIC_OR_HEXEN}
   TVideoRoutines.V_CopyRawDataToScreen(SCN_TMP, 'TITLE');
@@ -846,7 +846,7 @@ begin
       begin
         while LIndex <= LLength do
         begin
-          LChar := toupper(FText[LLine][LIndex]);
+          LChar := TDelphiRoutines.toupper(FText[LLine][LIndex]);
           if (LChar >= HU_FONTSTART) and (LChar <=
 {$IFDEF DOOM_OR_STRIFE}HU_FONTEND
 {$ELSE}HU_CFONTEND
@@ -889,7 +889,7 @@ begin
     LY := TVideoRoutines.V_GetScreenHeight(SCN_CON) - FONT_HEIGHT;
     for LIndex := 1 to Length(FInput.Buffer) do
     begin
-      LChar := toupper(FInput.Buffer[LIndex]);
+      LChar := TDelphiRoutines.toupper(FInput.Buffer[LIndex]);
       if (LChar >= HU_FONTSTART) and (LChar <=
 {$IFDEF DOOM_OR_STRIFE}HU_FONTEND
 {$ELSE}HU_CFONTEND

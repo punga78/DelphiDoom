@@ -202,11 +202,11 @@ var
 begin
   if AParm1 <> '' then
   begin
-    LLowTag := atoi(AParm1);
+    LLowTag := TDelphiRoutines.atoi(AParm1);
     if AParm2 = '' then
       LHighTag := LLowTag
     else
-      LHighTag := atoi(AParm2);
+      LHighTag := TDelphiRoutines.atoi(AParm2);
     if LHighTag < LLowTag then
       Z_DumpHeap(LHighTag, LLowTag)
     else
@@ -399,7 +399,7 @@ begin
     Exit;
   end;
 
-  if fopen(LFile, AFileName, fCreate) then
+  if TDelphiRoutines.fopen(LFile, AFileName, fCreate) then
   begin
     Z_FileDumpHeapf(LFile);
     close(LFile);

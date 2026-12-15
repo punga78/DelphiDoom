@@ -354,7 +354,7 @@ begin
   TGlMainRoutines.I_EnableAltTab;
   if Assigned(gl_displaymodes) then
     gl_displaymodes.Clear;
-  memfree(TGlMainData.oscreen, TGlMainData.allocscreensize);
+  TDelphiRoutines.memfree(TGlMainData.oscreen, TGlMainData.allocscreensize);
 end;
 
 //==============================================================================

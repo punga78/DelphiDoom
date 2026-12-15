@@ -318,7 +318,7 @@ begin
     else
     begin
       LCommahack := false;
-      LC1 := Ord(toupper(LC)) - Ord(HU_FONTSTART);
+      LC1 := Ord(TDelphiRoutines.toupper(LC)) - Ord(HU_FONTSTART);
       if (LC1 < 0) or (LC1 >= HU_FONTSIZE) then
       begin
         LCx := LCx + 3;

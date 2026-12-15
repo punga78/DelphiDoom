@@ -129,7 +129,7 @@ begin
   FOldHeight := TVideoDataRoutines.screendimentions[SCN_TMP].height;
   TVideoDataRoutines.screendimentions[SCN_TMP].width := AWidth;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := AHeight;
-  screens[SCN_TMP] := mallocz(AWidth * AHeight);
+  screens[SCN_TMP] := TDelphiRoutines.mallocz(AWidth * AHeight);
 end;
 
 procedure TEngineVideoPageHost.DrawPatchOnTemporary(const APatch: Pointer);
@@ -152,7 +152,7 @@ end;
 
 procedure TEngineVideoPageHost.CloseTemporaryPage;
 begin
-  memfree(pointer(screens[SCN_TMP]), TVideoDataRoutines.screendimentions[SCN_TMP].width * TVideoDataRoutines.screendimentions[SCN_TMP].height);
+  TDelphiRoutines.memfree(pointer(screens[SCN_TMP]), TVideoDataRoutines.screendimentions[SCN_TMP].width * TVideoDataRoutines.screendimentions[SCN_TMP].height);
   screens[SCN_TMP] := FOldScreen;
   TVideoDataRoutines.screendimentions[SCN_TMP].width := FOldWidth;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := FOldHeight;

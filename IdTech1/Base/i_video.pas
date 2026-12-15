@@ -198,7 +198,7 @@ begin
   TVideoOutputData.graphics_started := false;
   if Assigned(video_displaymodes) then
     video_displaymodes.Clear;
-  memfree(TVideoOutputData.oscreen, TVideoOutputData.allocscreensize);
+  TDelphiRoutines.memfree(TVideoOutputData.oscreen, TVideoOutputData.allocscreensize);
 end;
 
 //==============================================================================

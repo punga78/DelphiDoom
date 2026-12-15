@@ -153,7 +153,7 @@ begin
 
   SetLength(LNames, TWadRoutines.W_NumLumps);
   for LIndex := 0 to High(LNames) do
-    LNames[LIndex] := strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)));
+    LNames[LIndex] := TDelphiRoutines.strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)));
   LLumps := TCustomColormapLumps.Select(LNames);
 
   TRendererColormapsState.numcustomcolormaps := Length(LLumps);
@@ -166,7 +166,7 @@ begin
     for LEntry := 0 to 255 do
       LColors[LEntry] := default_palette.Colors^[LEntry];
 
-    TRendererColormapsState.customcolormaps := mallocz(TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
+    TRendererColormapsState.customcolormaps := TDelphiRoutines.mallocz(TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
     for LIndex := 0 to TRendererColormapsState.numcustomcolormaps - 1 do
     begin
       LLumpLength := TWadRoutines.W_LumpLength(LLumps[LIndex]);
@@ -206,7 +206,7 @@ class procedure TRendererColormaps.R_ShutDownCustomColormaps;
 begin
   if TRendererColormapsState.numcustomcolormaps > 0 then
   begin
-    memfree(Pointer(TRendererColormapsState.customcolormaps), TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
+    TDelphiRoutines.memfree(Pointer(TRendererColormapsState.customcolormaps), TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
     TRendererColormapsState.numcustomcolormaps := 0;
   end;
 end;
@@ -221,7 +221,7 @@ var
   LIndex: integer;
   LName: string;
 begin
-  LName := strupper(AName);
+  LName := TDelphiRoutines.strupper(AName);
   for LIndex := 0 to TRendererColormapsState.numcustomcolormaps - 1 do
     if TRendererColormapsState.customcolormaps[LIndex].name = LName then
     begin

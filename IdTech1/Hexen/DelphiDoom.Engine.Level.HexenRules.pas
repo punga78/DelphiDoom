@@ -187,7 +187,7 @@ var
 begin
   LParameter := FCommandLine.IndexOf('-timer');
   if (LParameter > 0) and (LParameter < FCommandLine.Count - 1) then
-    TimerGame := atoi(FCommandLine[LParameter + 1]) * TICRATE * 60;
+    TimerGame := TDelphiRoutines.atoi(FCommandLine[LParameter + 1]) * TICRATE * 60;
 end;
 
 procedure THexenLevelRules.AfterSpecials;

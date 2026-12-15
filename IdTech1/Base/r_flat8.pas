@@ -178,7 +178,7 @@ class procedure TRendererFlats8.R_GrowFlatsCache8;
 begin
   if TRendererFlats8Data.flatcachesize8 >= TRendererFlats8Data.flatcacherealsize8 then
   begin
-    realloc(Pointer(TRendererFlats8Data.flatcache8), TRendererFlats8Data.flatcacherealsize8 * SizeOf(flatrenderinfo8_t), (64 + TRendererFlats8Data.flatcacherealsize8) * SizeOf(flatrenderinfo8_t));
+    TDelphiRoutines.realloc(Pointer(TRendererFlats8Data.flatcache8), TRendererFlats8Data.flatcacherealsize8 * SizeOf(flatrenderinfo8_t), (64 + TRendererFlats8Data.flatcacherealsize8) * SizeOf(flatrenderinfo8_t));
     TRendererFlats8Data.flatcacherealsize8 := TRendererFlats8Data.flatcacherealsize8 + 64;
   end;
 end;
@@ -234,7 +234,7 @@ class procedure TRendererFlats8.R_ShutDownFlatsCache8;
 begin
   if TRendererFlats8Data.flatcacherealsize8 <> 0 then
   begin
-    memfree(pointer(TRendererFlats8Data.flatcache8), TRendererFlats8Data.flatcacherealsize8 * SizeOf(flatrenderinfo8_t));
+    TDelphiRoutines.memfree(pointer(TRendererFlats8Data.flatcache8), TRendererFlats8Data.flatcacherealsize8 * SizeOf(flatrenderinfo8_t));
     TRendererFlats8Data.flatcacherealsize8 := 0;
   end;
 end;

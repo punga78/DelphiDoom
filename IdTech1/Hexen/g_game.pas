@@ -1805,7 +1805,7 @@ begin
     exit;
   end;
 
-  LSlot := atoi(ASlotName, -1);
+  LSlot := TDelphiRoutines.atoi(ASlotName, -1);
 
   if (LSlot < 0) or (LSlot >= Ord(load_end)) then
   begin
@@ -1861,16 +1861,16 @@ begin
     exit;
   end;
 
-  LMap := atoi(AParm1, -1);
+  LMap := TDelphiRoutines.atoi(AParm1, -1);
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LMap)) < 0 then
   begin
-    LMapname := strupper(AParm1);
+    LMapname := TDelphiRoutines.strupper(AParm1);
 
     if length(LMapname) = 5 then
       if (LMapname[1] = 'M') then
         if (LMapname[2] = 'A') then
           if (LMapname[3] = 'P') then
-            LMap := atoi(LMapname[4] + LMapname[5], -1);
+            LMap := TDelphiRoutines.atoi(LMapname[4] + LMapname[5], -1);
   end;
 
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LMap)) > -1 then

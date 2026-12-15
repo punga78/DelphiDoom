@@ -302,7 +302,7 @@ begin
     TZoneRoutines.Z_Free(transLump);
     // JVAL: Circle thru translation tables
     inc(idx);
-    if Pos('TRANTBL', strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(idx)))) = 0 then
+    if Pos('TRANTBL', TDelphiRoutines.strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(idx)))) = 0 then
       idx := trlmp;
   end;
 {$ELSE}

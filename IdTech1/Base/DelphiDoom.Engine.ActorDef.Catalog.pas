@@ -171,18 +171,18 @@ begin
   AActor.Name := TInfoCommonRoutines.Info_GetMobjName(AIndex);
   AActor.DoomedNum := LInfo.doomednum;
   AActor.SpawnHealth := LInfo.spawnhealth;
-  AActor.SeeSound := itoa(LInfo.seesound);
+  AActor.SeeSound := TDelphiRoutines.itoa(LInfo.seesound);
   AActor.ReactionTime := LInfo.reactiontime;
-  AActor.AttackSound := itoa(LInfo.attacksound);
+  AActor.AttackSound := TDelphiRoutines.itoa(LInfo.attacksound);
   AActor.PainChance := LInfo.painchance;
-  AActor.PainSound := itoa(LInfo.painsound);
-  AActor.DeathSound := itoa(LInfo.deathsound);
+  AActor.PainSound := TDelphiRoutines.itoa(LInfo.painsound);
+  AActor.DeathSound := TDelphiRoutines.itoa(LInfo.deathsound);
   AActor.Speed := LInfo.speed;
   AActor.Radius := LInfo.radius div ACTORDEF_FRACUNIT;
   AActor.Height := LInfo.height div ACTORDEF_FRACUNIT;
   AActor.Mass := LInfo.mass;
   AActor.Damage := LInfo.damage;
-  AActor.ActiveSound := itoa(LInfo.activesound);
+  AActor.ActiveSound := TDelphiRoutines.itoa(LInfo.activesound);
   AActor.Flags := BitsToWords(LInfo.flags, TActorDefFlagCategory.Flags);
 {$IFDEF HERETIC_OR_HEXEN}
   AActor.Flags2 := BitsToWords(LInfo.flags2, TActorDefFlagCategory.Flags2);
@@ -193,16 +193,16 @@ begin
   AActor.Flags4Ex := BitsToWords(LInfo.flags4_ex, TActorDefFlagCategory.Flags4Ex);
   AActor.Flags5Ex := BitsToWords(LInfo.flags5_ex, TActorDefFlagCategory.Flags5Ex);
   AActor.Flags6Ex := BitsToWords(LInfo.flags6_ex, TActorDefFlagCategory.Flags6Ex);
-  AActor.CustomSound1 := itoa(LInfo.customsound1);
-  AActor.CustomSound2 := itoa(LInfo.customsound2);
-  AActor.CustomSound3 := itoa(LInfo.customsound3);
-  AActor.DropItem := itoa(LInfo.dropitem);
-  AActor.MissileType := itoa(LInfo.missiletype);
+  AActor.CustomSound1 := TDelphiRoutines.itoa(LInfo.customsound1);
+  AActor.CustomSound2 := TDelphiRoutines.itoa(LInfo.customsound2);
+  AActor.CustomSound3 := TDelphiRoutines.itoa(LInfo.customsound3);
+  AActor.DropItem := TDelphiRoutines.itoa(LInfo.dropitem);
+  AActor.MissileType := TDelphiRoutines.itoa(LInfo.missiletype);
   AActor.ExplosionDamage := LInfo.explosiondamage;
   AActor.ExplosionRadius := LInfo.explosionradius;
   AActor.MeleeDamage := LInfo.meleedamage;
-  AActor.MeleeSound := itoa(LInfo.meleesound);
-  AActor.RenderStyle := itoa(Ord(LInfo.renderstyle));
+  AActor.MeleeSound := TDelphiRoutines.itoa(LInfo.meleesound);
+  AActor.RenderStyle := TDelphiRoutines.itoa(Ord(LInfo.renderstyle));
   AActor.Alpha := LInfo.alpha;
   AActor.MissileHeight := LInfo.missileheight;
   AActor.MeleeThreshold := LInfo.meleethreshold;
@@ -218,7 +218,7 @@ begin
   AActor.FastSpeed := LInfo.fastspeed;
   AActor.Obituary := string(LInfo.obituary);
   AActor.HitObituary := string(LInfo.hitobituary);
-  AActor.Gender := itoa(Ord(LInfo.gender));
+  AActor.Gender := TDelphiRoutines.itoa(Ord(LInfo.gender));
   AActor.MeleeRange := LInfo.meleerange;
   AActor.MaxStepHeight := LInfo.maxstepheight;
   AActor.MaxDropoffHeight := LInfo.maxdropoffheight;
@@ -228,8 +228,8 @@ begin
   AActor.WeaveIndexZ := LInfo.WeaveIndexZ;
   AActor.SpriteDX := LInfo.spriteDX;
   AActor.SpriteDY := LInfo.spriteDY;
-  AActor.RipSound := itoa(LInfo.ripsound);
-  AActor.BloodColor := itoa(LInfo.bloodcolor);
+  AActor.RipSound := TDelphiRoutines.itoa(LInfo.ripsound);
+  AActor.BloodColor := TDelphiRoutines.itoa(LInfo.bloodcolor);
   AActor.Translation := string(LInfo.translationname);
 
   AActor.SpawnState := Marked(LInfo.spawnstate);

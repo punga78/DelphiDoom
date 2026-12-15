@@ -173,9 +173,9 @@ begin
   for LIndex := 0 to 4 do
 {$IFDEF RADIX}
     // the system WAD of Radix has no crosshairs of the engine (the cockpit draws its own)
-    FCrosshairs[LIndex] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_LumpNumOrEmpty('XCROSS' + itoa(LIndex)), PU_STATIC);
+    FCrosshairs[LIndex] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_LumpNumOrEmpty('XCROSS' + TDelphiRoutines.itoa(LIndex)), PU_STATIC);
 {$ELSE}
-    FCrosshairs[LIndex] := TWadRoutines.W_CacheLumpName('XCROSS' + itoa(LIndex), PU_STATIC);
+    FCrosshairs[LIndex] := TWadRoutines.W_CacheLumpName('XCROSS' + TDelphiRoutines.itoa(LIndex), PU_STATIC);
 {$ENDIF}
 end;
 
@@ -285,7 +285,7 @@ begin
   begin
     if LText[i] <> ' ' then
     begin
-      c := Ord(toupper(LText[i])) - Ord(HU_FONTSTART);
+      c := Ord(TDelphiRoutines.toupper(LText[i])) - Ord(HU_FONTSTART);
       TVideoRoutines.V_DrawPatch(x, y, SCN_FG, THudRoutines.hu_font[c], false);
       x := x - 8;
     end
@@ -318,7 +318,7 @@ begin
   begin
     if LText[i] <> ' ' then
     begin
-      c := Ord(toupper(LText[i])) - Ord(HU_FONTSTART);
+      c := Ord(TDelphiRoutines.toupper(LText[i])) - Ord(HU_FONTSTART);
       TVideoRoutines.V_DrawPatch(x, y, SCN_FG, THudRoutines.hu_font[c], true);
       x := x - 8;
     end

@@ -1970,7 +1970,7 @@ var
   LFname: string;
   LSz: Integer;
 begin
-  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + itoa(Random(1000)));
+  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + TDelphiRoutines.itoa(Random(1000)));
   TScriptMainRoutines.PS_MapScriptSaveToFile(LFname);
   LSz := TDelphiRoutines.fsize(LFname);
   PInteger(TSaveGameRoutines.save_p)^ := LSz;
@@ -2030,7 +2030,7 @@ begin
   LSz := PInteger(TSaveGameRoutines.save_p)^;
   TDelphiRoutines.incp(pointer(TSaveGameRoutines.save_p), SizeOf(integer));
 
-  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + itoa(Random(1000)));
+  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + TDelphiRoutines.itoa(Random(1000)));
   with TFile.Create(LFname, fCreate) do
   try
     Write(TSaveGameRoutines.save_p^, LSz);

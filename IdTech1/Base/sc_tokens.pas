@@ -113,8 +113,8 @@ class function TTokenList.SC_EvalueateIntToken(const AToken: string; const AName
 var
   LNumber: integer;
 begin
-  LNumber := atoi(AToken);
-  if itoa(LNumber) = AToken then
+  LNumber := TDelphiRoutines.atoi(AToken);
+  if TDelphiRoutines.itoa(LNumber) = AToken then
   begin
     result := LNumber;
     exit;

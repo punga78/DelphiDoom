@@ -140,7 +140,7 @@ begin
   fNumFrames := fdata.FrameCount;
   fNumVertexes := fdata.VertexCount;
   RefreshFrames;
-  precalc := mallocz(fNumFrames * SizeOf(GLuint));
+  precalc := TDelphiRoutines.mallocz(fNumFrames * SizeOf(GLuint));
 
   if additionalframes <> nil then
     for i := 0 to additionalframes.Count - 1 do
@@ -197,7 +197,7 @@ begin
   oldframes := fNumFrames;
   fNumFrames := fdata.FrameCount;
 
-  realloc(pointer(precalc),
+  TDelphiRoutines.realloc(pointer(precalc),
     oldframes * SizeOf(GLuint),
     fNumFrames * SizeOf(GLuint));
   for i := oldframes to fNumFrames - 1 do
@@ -220,7 +220,7 @@ begin
   for i := 0 to fNumFrames - 1 do
     if precalc[i] > 0 then
       glDeleteLists(precalc[i], 1);
-  memfree(pointer(precalc), fNumFrames * SizeOf(GLuint));
+  TDelphiRoutines.memfree(pointer(precalc), fNumFrames * SizeOf(GLuint));
   fframes := nil;
   UV := nil;
   fdata := nil;
@@ -341,7 +341,7 @@ function TMD2Model.StartFrame(const frame: string): integer;
 begin
   result := StartFrame(fdata.FindGroup(frame));
   if result = -1 then
-    result := StartFrame(fdata.FindGroup(d_delphi.strupper(frame)));
+    result := StartFrame(fdata.FindGroup(TDelphiRoutines.strupper(frame)));
 end;
 
 //==============================================================================
@@ -353,7 +353,7 @@ function TMD2Model.EndFrame(const frame: string): integer;
 begin
   result := EndFrame(fdata.FindGroup(frame));
   if result = -1 then
-    result := EndFrame(fdata.FindGroup(d_delphi.strupper(frame)));
+    result := EndFrame(fdata.FindGroup(TDelphiRoutines.strupper(frame)));
 end;
 
 //==============================================================================

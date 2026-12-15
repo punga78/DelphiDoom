@@ -111,7 +111,7 @@ begin
   begin
     if FFormats.FindDecoder(LExtension) = nil then
       Continue;
-    LName := d_delphi.strupper(AFileName);
+    LName := TDelphiRoutines.strupper(AFileName);
     if Copy(LName, Length(LName) - Length(LExtension) + 1, Length(LExtension)) <> LExtension then
       LName := LName + LExtension;
     if TEngineTextureSettings.PreferGameDirectory then

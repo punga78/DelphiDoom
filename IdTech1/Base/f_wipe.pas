@@ -172,7 +172,7 @@ begin
   WIPESCREENWIDTH := wipe_glsize(SCREENWIDTH);
   WIPESCREENHEIGHT := wipe_glsize(SCREENHEIGHT);
   if not Assigned(w_screen32) then
-    w_screen32 := malloc(WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
+    w_screen32 := TDelphiRoutines.malloc(WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
   LSettings.DestinationPitch := WIPESCREENWIDTH;
   LSettings.AlphaMask := $FF000000;
   melt_wipe.StartOnBuffers(LSettings, @TWipeData.wipe_scr_start[0], @TWipeData.wipe_scr_end[0], @w_screen32[0]);
@@ -190,8 +190,8 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_exitMelt;
 begin
-  memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-  memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 end;
 
 {$IFDEF OPENGL}
@@ -204,7 +204,7 @@ end;
 class procedure TWipeRoutines.wipe_ClearMemory;
 begin
   if Assigned(w_screen32) then
-    memfree(pointer(w_screen32), WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
+    TDelphiRoutines.memfree(pointer(w_screen32), WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
 end;
 {$ENDIF}
 
@@ -215,7 +215,7 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_StartScreen;
 begin
-  TWipeData.wipe_scr_start := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TWipeData.wipe_scr_start := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReadScreen32(TWipeData.wipe_scr_start);
 {$ELSE}
@@ -233,7 +233,7 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_EndScreen;
 begin
-  TWipeData.wipe_scr_end := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TWipeData.wipe_scr_end := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReadScreen32(TWipeData.wipe_scr_end);
 {$ELSE}
@@ -274,8 +274,8 @@ begin
     if TWipeData.wipe_custom(TWipeData.wipe_scr_start, TWipeData.wipe_scr_end, TVideoDataRoutines.screen32, SCREENWIDTH * SCREENHEIGHT, ATicks, LFirst) then
     begin
       TWipeData.wiping := false;
-      memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-      memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+      TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+      TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
     end;
     result := not TWipeData.wiping;
     exit;

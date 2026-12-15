@@ -237,10 +237,10 @@ var
   LCheck: string;
   LIndex: integer;
 begin
-  LCheck := strupper(AName);
+  LCheck := TDelphiRoutines.strupper(AName);
   for LIndex := 0 to numsfx - 1 do
   begin
-    if LCheck = strupper(S_sfx[LIndex].tagName) then
+    if LCheck = TDelphiRoutines.strupper(S_sfx[LIndex].tagName) then
     begin
       Result := LIndex;
       exit;
@@ -300,10 +300,10 @@ begin
       if LIndex = SS_MAX_SCRIPTS then
         I_Error('S_InitSequenceScript(): Number of SS Scripts >= SS_MAX_SCRIPTS');
 
-      LSequenceName := strupper(Copy(LScanner.AsString, 2, Length(LScanner.AsString) - 1));
+      LSequenceName := TDelphiRoutines.strupper(Copy(LScanner.AsString, 2, Length(LScanner.AsString) - 1));
       for LSubIndex := 0 to Ord(SEQ_NUMSEQ) - 1 do
       begin
-        if strupper(SequenceTranslate[LSubIndex].name) = LSequenceName then
+        if TDelphiRoutines.strupper(SequenceTranslate[LSubIndex].name) = LSequenceName then
         begin
           SequenceTranslate[LSubIndex].scriptNum := LIndex;
           LInSequence := LSubIndex;
@@ -457,10 +457,10 @@ class procedure TSoundSequenceRoutines.S_StartSequenceName(AMobj: Pmobj_t; AName
 var
   LIndex: integer;
 begin
-  AName := strupper(AName);
+  AName := TDelphiRoutines.strupper(AName);
   for LIndex := 0 to Ord(SEQ_NUMSEQ) - 1 do
   begin
-    if AName = strupper(SequenceTranslate[LIndex].name) then
+    if AName = TDelphiRoutines.strupper(SequenceTranslate[LIndex].name) then
     begin
       S_StartSequence(AMobj, LIndex);
       exit;

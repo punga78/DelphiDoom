@@ -174,7 +174,7 @@ class procedure TRendererFlats32.R_GrowFlatsCache32;
 begin
   if TRendererFlats32Data.flatcachesize32 >= TRendererFlats32Data.flatcacherealsize32 then
   begin
-    realloc(Pointer(TRendererFlats32Data.flatcache32), TRendererFlats32Data.flatcacherealsize32 * SizeOf(flatrenderinfo32_t), (64 + TRendererFlats32Data.flatcacherealsize32) * SizeOf(flatrenderinfo32_t));
+    TDelphiRoutines.realloc(Pointer(TRendererFlats32Data.flatcache32), TRendererFlats32Data.flatcacherealsize32 * SizeOf(flatrenderinfo32_t), (64 + TRendererFlats32Data.flatcacherealsize32) * SizeOf(flatrenderinfo32_t));
     TRendererFlats32Data.flatcacherealsize32 := TRendererFlats32Data.flatcacherealsize32 + 64;
   end;
 end;
@@ -231,7 +231,7 @@ class procedure TRendererFlats32.R_ShutDownFlatsCache32;
 begin
   if TRendererFlats32Data.flatcacherealsize32 <> 0 then
   begin
-    memfree(pointer(TRendererFlats32Data.flatcache32), TRendererFlats32Data.flatcacherealsize32 * SizeOf(flatrenderinfo32_t));
+    TDelphiRoutines.memfree(pointer(TRendererFlats32Data.flatcache32), TRendererFlats32Data.flatcacherealsize32 * SizeOf(flatrenderinfo32_t));
     TRendererFlats32Data.flatcacherealsize32 := 0;
   end;
 end;

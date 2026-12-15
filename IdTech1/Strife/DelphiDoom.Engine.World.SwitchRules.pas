@@ -1349,7 +1349,7 @@ begin
         if @TGameSession.Players[TGameSession.ConsolePlayer] = thing.player then
           if Pplayer_t(thing.player).powers[Ord(pw_communicator)] <> 0 then
           begin
-            TSoundRoutines.S_StartVoice('VOC' + itoa(line.tag));
+            TSoundRoutines.S_StartVoice('VOC' + TDelphiRoutines.itoa(line.tag));
             line.special := 0;
           end;
       end;

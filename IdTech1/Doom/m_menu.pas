@@ -851,7 +851,7 @@ begin
   result := 0;
   for i := 1 to Length(str) do
   begin
-    c := Ord(toupper(str[i])) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(str[i])) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
       result := result + 4
     else
@@ -928,7 +928,7 @@ begin
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
     begin
       cx := cx + 4;
@@ -998,7 +998,7 @@ begin
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
     begin
       cx := cx + 4;
@@ -1970,7 +1970,7 @@ begin
   begin
     sprintf(name, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [i]);
 
-    if not fopen(handle, name, fOpenReadOnly) then
+    if not TDelphiRoutines.fopen(handle, name, fOpenReadOnly) then
     begin
       savegamestrings[i] := '';
       TDelphiRoutines.ZeroMemory(@TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t));
@@ -2503,7 +2503,7 @@ begin
 
   dogs := TDelphiRoutines.GetIntegerInRange(dogs, 0, MAXPLAYERS - 1);
   ppos := TMenuRoutines.M_WriteText(CompatibilityDef.x, CompatibilityDef.y + CompatibilityDef.itemheight * Ord(cmp_dogs), 'Dogs (Marine Best Friend): ');
-  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, itoa(dogs));
+  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa(dogs));
 end;
 
 const
@@ -2818,7 +2818,7 @@ begin
   if (parm1 = '') or (parm2 <> '') then
     wrongparms := true;
 
-  sparm1 := strupper(parm1);
+  sparm1 := TDelphiRoutines.strupper(parm1);
 
   if (parm1 <> '0') and (parm1 <> '1') and (parm1 <> '2') and
      (sparm1 <> 'ARROWS') and (sparm1 <> 'WASD') and (sparm1 <> 'ESDF') then
@@ -3161,11 +3161,11 @@ begin
 
   for i := 1 to NUMSTRASPECTRATIOS - 1 do
   begin
-    splitstring(straspectratios[i], ar, par, [':', '/']);
+    TDelphiRoutines.splitstring(straspectratios[i], ar, par, [':', '/']);
     if par = '' then
-      test := atof(ar)
+      test := TDelphiRoutines.atof(ar)
     else
-      test := atof(ar) / atof(par);
+      test := TDelphiRoutines.atof(ar) / TDelphiRoutines.atof(par);
     diff := TDelphiRoutines.fabs(test - asp);
     if diff = 0 then
     begin
@@ -3737,11 +3737,11 @@ begin
 
   chasecamera_viewxy := TDelphiRoutines.ibetween(chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
   ppos := TMenuRoutines.M_WriteText(OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraxy), 'Chase Camera XY position: ');
-  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, itoa(chasecamera_viewxy));
+  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa(chasecamera_viewxy));
 
   chasecamera_viewz := TDelphiRoutines.ibetween(chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
   ppos := TMenuRoutines.M_WriteText(OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraz), 'Chase Camera Z position: ');
-  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, itoa(chasecamera_viewz));
+  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa(chasecamera_viewz));
 
   M_DrawThermo(
     OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraxy) + 1), 21, (chasecamera_viewxy - CHASECAMERA_XY_MIN) div 8, (CHASECAMERA_XY_MAX - CHASECAMERA_XY_MIN) div 8 + 1);
@@ -3856,12 +3856,12 @@ begin
   TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, strlightmapfadefunc[r_lightmapfadeoutfunc]);
 
   ppos := TMenuRoutines.M_WriteText(OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * Ord(ol_colorintensity), 'Color intensity: ');
-  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, itoa((lightmapcolorintensity * 100) div DEFLMCOLORSENSITIVITY) + '%');
+  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa((lightmapcolorintensity * 100) div DEFLMCOLORSENSITIVITY) + '%');
   M_DrawThermo(
     OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * (Ord(ol_colorintensity) + 1), 21, lightmapcolorintensityidx, (MAXLMCOLORSENSITIVITY - MINLMCOLORSENSITIVITY) div 8 + 1);
 
   ppos := TMenuRoutines.M_WriteText(OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * Ord(ol_lightwidthfactor), 'Distance from source: ');
-  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, itoa((lightwidthfactor * 100) div DEFLIGHTWIDTHFACTOR) + '%');
+  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, TDelphiRoutines.itoa((lightwidthfactor * 100) div DEFLIGHTWIDTHFACTOR) + '%');
   M_DrawThermo(
     OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * (Ord(ol_lightwidthfactor) + 1), 21, lightwidthfactor, MAXLIGHTWIDTHFACTOR + 1);
 end;
@@ -4378,11 +4378,11 @@ end;
 class procedure TMenuLocalRoutines.M_ScreenShotCmd(choice: integer);
 begin
   M_Screenshot.FixFormat;
-  if strupper(screenshotformat) = 'PNG' then
+  if TDelphiRoutines.strupper(screenshotformat) = 'PNG' then
     screenshotformat := 'JPG'
-  else if strupper(screenshotformat) = 'JPG' then
+  else if TDelphiRoutines.strupper(screenshotformat) = 'JPG' then
     screenshotformat := 'TGA'
-  else if strupper(screenshotformat) = 'TGA' then
+  else if TDelphiRoutines.strupper(screenshotformat) = 'TGA' then
     screenshotformat := 'PNG'
   else
     screenshotformat := 'PNG';
@@ -4673,7 +4673,7 @@ begin
         end
     else
       begin
-        ch := Ord(toupper(Chr(ch)));
+        ch := Ord(TDelphiRoutines.toupper(Chr(ch)));
         if ch <> 32 then
         if (ch - Ord(HU_FONTSTART) < 0) or (ch - Ord(HU_FONTSTART) >= HU_FONTSIZE) then
         else
@@ -5628,7 +5628,7 @@ begin
   TMenuLocalRoutines.extrahelpscreens := TDNumberList.Create;
   for i := 1 + TMenuLocalRoutines.menuext.helppages to 99 do
   begin
-    lump := TWadRoutines.W_CheckNumForName('HELP' + IntToStrzFill(2, i));
+    lump := TWadRoutines.W_CheckNumForName('HELP' + TDelphiRoutines.IntToStrZfill(2, i));
     if lump >= 0 then
       TMenuLocalRoutines.extrahelpscreens.Add(lump);
   end;

@@ -520,7 +520,7 @@ begin
     exit;
   end;
 
-  LText := strupper(AParm);
+  LText := TDelphiRoutines.strupper(AParm);
   LDetail := -1;
   for LIndex := 0 to DL_NUMRESOLUTIONS - 1 do
     if LText = detailStrings[LIndex] then
@@ -530,7 +530,7 @@ begin
     end;
 
   if LDetail = -1 then
-    LDetail := atoi(AParm, detailLevel);
+    LDetail := TDelphiRoutines.atoi(AParm, detailLevel);
   if LDetail <> detailLevel then
   begin
     detailLevel := LDetail;
@@ -577,11 +577,11 @@ begin
     if fullscreen = FULLSCREEN_OFF then
       printf('false.'#13#10)
     else
-      printf('true(' + decide(fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
+      printf('true(' + TDelphiRoutines.decide(fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
     exit;
   end;
 
-  LText := strupper(AParm);
+  LText := TDelphiRoutines.strupper(AParm);
   if (LText = 'EXCLUSIVE') or (LText = 'FULLSCREEN_EXCLUSIVE') or (LText = '1') then
     LFullScreen := FULLSCREEN_EXCLUSIVE
   else if (LText = 'SHARED') or (LText = 'FULLSCREEN_SHARED') or (LText = '0') or (LText = 'YES') or (LText = 'TRUE') then
@@ -611,7 +611,7 @@ begin
     exit;
   end;
 
-  LText := strupper(AParm);
+  LText := TDelphiRoutines.strupper(AParm);
   if LText = flatfilteringstrings[true] then
     LFiltering := true
   else if LText = flatfilteringstrings[false] then

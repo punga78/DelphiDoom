@@ -371,7 +371,7 @@ const
 begin
   if numstates >= numrealstates then
   begin
-    realloc(pointer(states), numrealstates * SizeOf(state_t), (numrealstates + ST_GROWSTEP) * SizeOf(state_t));
+    TDelphiRoutines.realloc(pointer(states), numrealstates * SizeOf(state_t), (numrealstates + ST_GROWSTEP) * SizeOf(state_t));
     TDelphiRoutines.ZeroMemory(@states[numrealstates], ST_GROWSTEP * SizeOf(state_t));
     numrealstates := numrealstates + ST_GROWSTEP;
   end;
@@ -394,7 +394,7 @@ const
 begin
   if nummobjtypes >= numrealmobjtypes then
   begin
-    realloc(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t), (numrealmobjtypes + MI_GROWSTEP) * SizeOf(mobjinfo_t));
+    TDelphiRoutines.realloc(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t), (numrealmobjtypes + MI_GROWSTEP) * SizeOf(mobjinfo_t));
     TDelphiRoutines.ZeroMemory(@mobjinfo[numrealmobjtypes], MI_GROWSTEP * SizeOf(mobjinfo_t));
     numrealmobjtypes := numrealmobjtypes + MI_GROWSTEP;
   end;
@@ -441,7 +441,7 @@ begin
 
   sprnames[numsprites] := LCode;
   inc(numsprites);
-  realloc(pointer(sprnames), numsprites * 4, (numsprites + 1) * 4);
+  TDelphiRoutines.realloc(pointer(sprnames), numsprites * 4, (numsprites + 1) * 4);
   sprnames[numsprites] := 0;
 end;
 
@@ -584,9 +584,9 @@ begin
       FreeAndNil(states[LIndex].voxels);
   end;
 
-  memfree(pointer(states), numrealstates * SizeOf(state_t));
-  memfree(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t));
-  memfree(pointer(sprnames), (numsprites + 1) * 4);
+  TDelphiRoutines.memfree(pointer(states), numrealstates * SizeOf(state_t));
+  TDelphiRoutines.memfree(pointer(mobjinfo), numrealmobjtypes * SizeOf(mobjinfo_t));
+  TDelphiRoutines.memfree(pointer(sprnames), (numsprites + 1) * 4);
 end;
 
 //==============================================================================

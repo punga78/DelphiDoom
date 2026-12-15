@@ -45,7 +45,7 @@ var
   LIndex: Integer;
 begin
   for LIndex := 1 to Ord(DO_NUMSFX) - 1 do
-    if strupper(S_sfx[LIndex].tagname) = AName then
+    if TDelphiRoutines.strupper(S_sfx[LIndex].tagname) = AName then
       S_sfx[LIndex].name := AValue;
 end;
 

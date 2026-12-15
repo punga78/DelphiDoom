@@ -1834,7 +1834,7 @@ begin
         TZoneRoutines.Z_Malloc(SizeOf(Ppatch_t) * TIntermissionData.NUMCMAPS, PU_STATIC, nil));
     for i := 0 to TIntermissionData.NUMCMAPS - 1 do
     begin
-      name := 'CWILV' + IntToStrZfill(2, i); // JVAL: was sprintf(name, 'CWILV%2.2d', i);
+      name := 'CWILV' + TDelphiRoutines.IntToStrZfill(2, i); // JVAL: was sprintf(name, 'CWILV%2.2d', i);
       TIntermissionData.lnames[i] := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
     end;
   end

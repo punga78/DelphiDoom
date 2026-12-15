@@ -367,12 +367,12 @@ var
 begin
   TGameSession.UserGame := false;
   demoname := AName;
-  if CharPos('.', demoname) = 0 then
+  if TDelphiRoutines.CharPos('.', demoname) = 0 then
     demoname := demoname + '.lmp';
 
   LIndex := TArgvRoutines.M_CheckParm ('-maxdemo');
   if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
-    LMaxsize := atoi(myargv[LIndex + 1]) * 1024
+    LMaxsize := TDelphiRoutines.atoi(myargv[LIndex + 1]) * 1024
   else
     LMaxsize := SAVEGAMESIZE;
 
@@ -470,13 +470,13 @@ var
 begin
   LDmname := AName;
   for LIndex := 0 to 9 do
-    if itoa(LIndex) = AName then
+    if TDelphiRoutines.itoa(LIndex) = AName then
     begin
       sprintf(LDmname, 'demo%d', [LIndex]);
       break;
     end;
 
-  LPdot := CharPos('.', LDmname);
+  LPdot := TDelphiRoutines.CharPos('.', LDmname);
   if ((Length(LDmname) <= 8) and (LPdot = 0)) or ((LPdot < 9) and (LPdot <> 0)) then
   begin
     TWadRoutines.ExtractFileBase8(LDmname, LDefdemoname8);

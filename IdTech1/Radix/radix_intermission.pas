@@ -210,7 +210,7 @@ begin
   if TWadRoutines.W_CheckNumForName(LBackscreen) >= 0 then
     TVideoRoutines.V_DrawPatchFullScreenTMP320x200(LBackscreen);
 
-  TRadixMenuFontRoutines.M_WriteSmallTextCenter(30, 'MISSION ' + itoa(TRadixIntermissionData.in_struct.last + 1) + ' COMPLETED', SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallTextCenter(30, 'MISSION ' + TDelphiRoutines.itoa(TRadixIntermissionData.in_struct.last + 1) + ' COMPLETED', SCN_TMP);
 
   TRadixMenuFontRoutines.M_WriteSmallTextCenter(52, 'AT YOUR CURRENT SKILL RATING', SCN_TMP);
   if TDelphiRoutines.IsIntegerInRange(TRadixIntermissionData.in_skillplace, 1, RADIX_SCORE_COUNT) then
@@ -222,13 +222,13 @@ begin
   TRadixMenuFontRoutines.M_WriteSmallText(157, 81, TRadixDebriefing.SecondaryText(TRadixIntermissionData.in_input), SCN_TMP);
 
   TRadixMenuFontRoutines.M_WriteSmallText(108, 91, TRadixDebriefing.CountText(TRadixIntermissionData.in_input.Kills), SCN_TMP);
-  TRadixMenuFontRoutines.M_WriteSmallText(130, 91, itoa(TRadixIntermissionData.in_input.MaxKills), SCN_TMP);
+  TRadixMenuFontRoutines.M_WriteSmallText(130, 91, TDelphiRoutines.itoa(TRadixIntermissionData.in_input.MaxKills), SCN_TMP);
 
   TRadixMenuFontRoutines.M_WriteSmallText(144, 101, TRadixDebriefing.PercentText(TRadixIntermissionData.in_score.ProficientFlying), SCN_TMP);
   TRadixMenuFontRoutines.M_WriteSmallText(114, 111, TRadixDebriefing.TimeText(TRadixIntermissionData.in_input.Tics div TICRATE), SCN_TMP);
   TRadixMenuFontRoutines.M_WriteSmallText(101, 121, TRadixDebriefing.TimeText(TRadixIntermissionData.in_input.ParTics div TICRATE), SCN_TMP);
 
-  TRadixMenuFontRoutines.M_WriteSmallTextCenter(131, 'YOU HAVE FOUND ' + itoa(TRadixIntermissionData.in_input.Secrets) + ' OF ' + itoa(TRadixIntermissionData.in_input.MaxSecrets) +
+  TRadixMenuFontRoutines.M_WriteSmallTextCenter(131, 'YOU HAVE FOUND ' + TDelphiRoutines.itoa(TRadixIntermissionData.in_input.Secrets) + ' OF ' + TDelphiRoutines.itoa(TRadixIntermissionData.in_input.MaxSecrets) +
     ' SECRET AREAS', SCN_TMP);
 
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);

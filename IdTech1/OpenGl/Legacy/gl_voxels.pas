@@ -655,12 +655,12 @@ var
 begin
   printf('  Found external voxel %s'#13#10, [AName]);
 
-  LExt := strupper(fext(AName));
+  LExt := TDelphiRoutines.strupper(TDelphiRoutines.fext(AName));
 
   if ALoader.IsSupported(AName) then
   begin
     FNumFrames := 1;
-    FPrecalc := mallocz(FNumFrames * SizeOf(GLuint));
+    FPrecalc := TDelphiRoutines.mallocz(FNumFrames * SizeOf(GLuint));
     FPrecalc[0] := TGlVoxelLocalRoutines.gld_LoadVoxelList(AName, AOffset, AScale, ALoader, ACubes);
   end
   else
@@ -714,7 +714,7 @@ var
   LR, LG, LB: integer;
   LDest: PLongWord;
 begin
-  LBuffer := malloc(512 * 512 * SizeOf(LongWord));
+  LBuffer := TDelphiRoutines.malloc(512 * 512 * SizeOf(LongWord));
   LDest := @LBuffer[0];
   for LR := 0 to 63 do
     for LG := 0 to 63 do
@@ -735,7 +735,7 @@ begin
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 
-  memfree(pointer(LBuffer), 512 * 512 * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(LBuffer), 512 * 512 * SizeOf(LongWord));
 end;
 
 //==============================================================================
@@ -750,9 +750,9 @@ begin
   LSize := SizeOf(voxelbuffer_t);
 
   TGlVoxelLocalRoutines.gld_InitVoxelTexture;
-  TGlVoxelsData.vx_membuffer := malloc(LSize);
+  TGlVoxelsData.vx_membuffer := TDelphiRoutines.malloc(LSize);
   TVoxelRoutines.VX_InitVoxels;
-  memfree(TGlVoxelsData.vx_membuffer, LSize);
+  TDelphiRoutines.memfree(TGlVoxelsData.vx_membuffer, LSize);
 end;
 
 //==============================================================================

@@ -40,7 +40,7 @@ var
   LIndex: Integer;
 begin
   // the method has the name of the global function: qualify it
-  LFiles := d_delphi.findfiles(AMask);
+  LFiles := TDelphiRoutines.findfiles(AMask);
   try
     SetLength(Result, LFiles.Count);
     for LIndex := 0 to LFiles.Count - 1 do

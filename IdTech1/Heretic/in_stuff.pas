@@ -631,7 +631,7 @@ begin
   i := 1;
   while i <= Length(txt) do
   begin
-    c := toupper(txt[i]);
+    c := TDelphiRoutines.toupper(txt[i]);
     inc(i);
     if Ord(c) < 33 then
       x := x + 8

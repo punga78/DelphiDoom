@@ -556,7 +556,7 @@ begin
     end;
     exit;
   end;
-  narti := atoi(art, -1);
+  narti := TDelphiRoutines.atoi(art, -1);
   if narti in [0..9] then
     arti := artitype_t(narti + 1)
   else
@@ -591,7 +591,7 @@ begin
 
   if num <> '' then
   begin
-    howmany := atoi(num, -1);
+    howmany := TDelphiRoutines.atoi(num, -1);
     if (howmany < 1) or (howmany > p_maxartifacts) then
     begin
       printf('Bad number of artifacts: %s'#13#10, [num]);
@@ -1207,7 +1207,7 @@ begin
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
+    c := Ord(TDelphiRoutines.toupper(Chr(c))) - Ord(HU_FONTSTART);
     if (c < 0) or (c >= HU_FONTSIZE) then
     begin
       cx := cx + 4;
@@ -1270,7 +1270,7 @@ begin
       SB_WriteText(si_xPos[0], y, '------');
       continue;
     end;
-    SB_WriteText(si_xPos[x], y, strupper(c.name));
+    SB_WriteText(si_xPos[x], y, TDelphiRoutines.strupper(c.name));
     inc(x);
     sprintf(txt, '%d', [c.mo._type]);
     SB_WriteText(si_xPos[x], y, txt);

@@ -198,7 +198,7 @@ begin
     LSetFlags := DFS_SINGLEPLAYER;
 
   // a mask
-  if CharPos('*', AName) > 0 then
+  if TDelphiRoutines.CharPos('*', AName) > 0 then
   begin
     ResetMatching(AName);
     Exit;
@@ -224,7 +224,7 @@ var
   LParameter: string;
 begin
   case AItem.Kind of
-    cikInteger: LParameter := itoa(AItem.Defaults.IntegerValue);
+    cikInteger: LParameter := TDelphiRoutines.itoa(AItem.Defaults.IntegerValue);
     cikBoolean: LParameter := yesnostrings[AItem.Defaults.BooleanValue];
   else
     LParameter := AItem.Defaults.StringValue;

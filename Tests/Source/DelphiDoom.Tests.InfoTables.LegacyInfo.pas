@@ -210,7 +210,7 @@ end;
 procedure Legacy_Info_InitDnLookUp;
 begin
   if dnLookUp = nil then
-    dnLookUp := mallocz(DNLOOKUPSIZE * SizeOf(integer));
+    dnLookUp := TDelphiRoutines.mallocz(DNLOOKUPSIZE * SizeOf(integer));
 
   if mobjinfo_aliases = nil then
     mobjinfo_aliases := TDStringList.Create;
@@ -219,7 +219,7 @@ end;
 
 procedure Legacy_Info_ShutDownDnLookUp;
 begin
-  memfree(pointer(dnLookUp), DNLOOKUPSIZE * SizeOf(integer));
+  TDelphiRoutines.memfree(pointer(dnLookUp), DNLOOKUPSIZE * SizeOf(integer));
   mobjinfo_aliases.Free;
   mobjinfo_aliases := nil;
 end;
@@ -239,13 +239,13 @@ begin
     exit;
   end;
 
-  check := strupper(TDelphiRoutines.strremovespaces(name));
-  if Pos1(DEH_ACTOR_PREFIX, check) then
+  check := TDelphiRoutines.strupper(TDelphiRoutines.strremovespaces(name));
+  if TDelphiRoutines.Pos1(DEH_ACTOR_PREFIX, check) then
   begin
     snum := Copy(check, Length(DEH_ACTOR_PREFIX) + 1, Length(check) - Length(DEH_ACTOR_PREFIX));
     if TDelphiRoutines.StrIsLongWord(snum) then
     begin
-      result := atoi(snum);
+      result := TDelphiRoutines.atoi(snum);
       if TDelphiRoutines.IsIntegerInRange(result, 0, nummobjtypes - 1) then
         exit;
     end;
@@ -254,10 +254,10 @@ begin
   check := check + '=';
   for i := mobjinfo_aliases.Count - 1 downto 0 do
   begin
-    if Pos1(check, mobjinfo_aliases.Strings[i]) then
+    if TDelphiRoutines.Pos1(check, mobjinfo_aliases.Strings[i]) then
     begin
-      splitstring_ch(mobjinfo_aliases.Strings[i], check, snum, '=');
-      result := atoi(snum);
+      TDelphiRoutines.splitstring_ch(mobjinfo_aliases.Strings[i], check, snum, '=');
+      result := TDelphiRoutines.atoi(snum);
       exit;
     end;
   end;
@@ -279,14 +279,14 @@ begin
   num1 := Legacy_Info_GetMobjNumForName(alias1);
   if num1 >= 0 then
   begin
-    str := strupper(TDelphiRoutines.strremovespaces(alias2)) + '=' + itoa(num1);
+    str := TDelphiRoutines.strupper(TDelphiRoutines.strremovespaces(alias2)) + '=' + TDelphiRoutines.itoa(num1);
     if mobjinfo_aliases.IndexOf(str) < 0 then
       mobjinfo_aliases.Add(str);
   end;
   num2 := Legacy_Info_GetMobjNumForName(alias2);
   if num2 >= 0 then
   begin
-    str := strupper(TDelphiRoutines.strremovespaces(alias1)) + '=' + itoa(num2);
+    str := TDelphiRoutines.strupper(TDelphiRoutines.strremovespaces(alias1)) + '=' + TDelphiRoutines.itoa(num2);
     if mobjinfo_aliases.IndexOf(str) < 0 then
       mobjinfo_aliases.Add(str);
   end;
@@ -379,15 +379,15 @@ var
   i: integer;
   check: integer;
 begin
-  result := atoi(name, -1);
+  result := TDelphiRoutines.atoi(name, -1);
 
-  if (result >= 0) and (result < numsprites) and (itoa(result) = name) then
+  if (result >= 0) and (result < numsprites) and (TDelphiRoutines.itoa(result) = name) then
     exit;
 
   if Length(name) <> 4 then
     Legacy_Error('Legacy_Info_GetSpriteNumForName(): Sprite name "%s" must have 4 characters', [name]);
 
-  spr_name := strupper(name);
+  spr_name := TDelphiRoutines.strupper(name);
 
   check := Ord(spr_name[1]) +
            Ord(spr_name[2]) shl 8 +
@@ -405,7 +405,7 @@ begin
 
   sprnames[numsprites] := check;
   inc(numsprites);
-  realloc(pointer(sprnames), numsprites * 4, (numsprites + 1) * 4);
+  TDelphiRoutines.realloc(pointer(sprnames), numsprites * 4, (numsprites + 1) * 4);
   sprnames[numsprites] := 0;
 end;
 
@@ -429,15 +429,15 @@ var
   i: integer;
   check: integer;
 begin
-  result := atoi(name, -1);
+  result := TDelphiRoutines.atoi(name, -1);
 
-  if (result >= 0) and (result < numsprites) and (itoa(result) = name) then
+  if (result >= 0) and (result < numsprites) and (TDelphiRoutines.itoa(result) = name) then
     exit;
 
   if Length(name) <> 4 then
     Legacy_Error('Legacy_Info_CheckSpriteNumForName(): Sprite name "%s" must have 4 characters', [name]);
 
-  spr_name := strupper(name);
+  spr_name := TDelphiRoutines.strupper(name);
 
   check := Ord(spr_name[1]) +
            Ord(spr_name[2]) shl 8 +
@@ -467,12 +467,12 @@ begin
     exit;
   end;
 
-  result := atoi(name, -1);
+  result := TDelphiRoutines.atoi(name, -1);
 
-  if (result >= 0) and (result < nummobjtypes) and (itoa(result) = name) then
+  if (result >= 0) and (result < nummobjtypes) and (TDelphiRoutines.itoa(result) = name) then
     exit;
 
-  mobj_name := strupper(strtrim(name));
+  mobj_name := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(name));
   if Length(mobj_name) > MOBJINFONAMESIZE then
     SetLength(mobj_name, MOBJINFONAMESIZE);
   for i := nummobjtypes - 1 downto 0 do
@@ -486,13 +486,13 @@ begin
     end;
   end;
 
-  mobj_name := TDelphiRoutines.strremovespaces(strupper(strtrim(name)));
+  mobj_name := TDelphiRoutines.strremovespaces(TDelphiRoutines.strupper(TDelphiRoutines.strtrim(name)));
   if Length(mobj_name) > MOBJINFONAMESIZE then
     SetLength(mobj_name, MOBJINFONAMESIZE);
   for i := nummobjtypes - 1 downto 0 do
   begin
     check := Legacy_Info_GetMobjName(i);
-    check := TDelphiRoutines.strremovespaces(strupper(strtrim(check)));
+    check := TDelphiRoutines.strremovespaces(TDelphiRoutines.strupper(TDelphiRoutines.strtrim(check)));
     if check = mobj_name then
     begin
       result := i;
@@ -621,7 +621,7 @@ begin
   else if TDelphiRoutines.IsIntegerInRange(i, 0, infighting_groups.Count - 1) then
     result := infighting_groups.Strings[i]
   else
-    result := itoa(i);
+    result := TDelphiRoutines.itoa(i);
 end;
 
 
@@ -629,8 +629,8 @@ function Legacy_Info_InfightingGroupToInt(const s: string): integer;
 var
   check: string;
 begin
-  check := strupper(s);
-  if not Pos1('IG_', check) then
+  check := TDelphiRoutines.strupper(s);
+  if not TDelphiRoutines.Pos1('IG_', check) then
     check := 'IG_' + check;
 
   if check = 'IG_DEFAULT' then
@@ -649,12 +649,12 @@ begin
   if result >= 0 then
     exit;
 
-  result := atoi(s);
+  result := TDelphiRoutines.atoi(s);
   if result < 0 then
     result := IG_INVALID
   else
   begin
-    check := 'IG_' + itoa(result);
+    check := 'IG_' + TDelphiRoutines.itoa(result);
     result := infighting_groups.Add(check);
     Legacy_SC_AddConst(check, result); // JVAL: 20220104 - Dynamically add const
   end;
@@ -676,7 +676,7 @@ begin
   else if TDelphiRoutines.IsIntegerInRange(i, 0, projectile_groups.Count - 1) then
     result := projectile_groups.Strings[i]
   else
-    result := itoa(i);
+    result := TDelphiRoutines.itoa(i);
 end;
 
 
@@ -684,8 +684,8 @@ function Legacy_Info_ProjectileGroupToInt(const s: string): integer;
 var
   check: string;
 begin
-  check := strupper(s);
-  if not Pos1('PG_', check) then
+  check := TDelphiRoutines.strupper(s);
+  if not TDelphiRoutines.Pos1('PG_', check) then
     check := 'PG_' + check;
 
   if check = 'PG_GROUPLESS' then
@@ -718,12 +718,12 @@ begin
   if result >= 0 then
     exit;
 
-  result := atoi(s);
+  result := TDelphiRoutines.atoi(s);
   if result < 0 then
     result := PG_GROUPLESS
   else
   begin
-    check := 'PG_' + itoa(result);
+    check := 'PG_' + TDelphiRoutines.itoa(result);
     result := projectile_groups.Add(check);
     Legacy_SC_AddConst(check, result); // JVAL: 20220104 - Dynamically add const
   end;
@@ -739,7 +739,7 @@ begin
   else if TDelphiRoutines.IsIntegerInRange(i, 0, splash_groups.Count - 1) then
     result := splash_groups.Strings[i]
   else
-    result := itoa(i);
+    result := TDelphiRoutines.itoa(i);
 end;
 
 
@@ -747,8 +747,8 @@ function Legacy_Info_SplashGroupToInt(const s: string): integer;
 var
   check: string;
 begin
-  check := strupper(s);
-  if not Pos1('SG_', check) then
+  check := TDelphiRoutines.strupper(s);
+  if not TDelphiRoutines.Pos1('SG_', check) then
     check := 'SG_' + check;
 
   if check = 'SG_DEFAULT' then
@@ -767,12 +767,12 @@ begin
   if result >= 0 then
     exit;
 
-  result := atoi(s);
+  result := TDelphiRoutines.atoi(s);
   if result < 0 then
     result := SG_INVALID
   else
   begin
-    check := 'SG_' + itoa(result);
+    check := 'SG_' + TDelphiRoutines.itoa(result);
     result := splash_groups.Add(check);
     Legacy_SC_AddConst(check, result); // JVAL: 20220104 - Dynamically add const
   end;
@@ -791,7 +791,7 @@ begin
 
   if length(sp) = 4 then
   begin
-    spr := strupper(sp);
+    spr := TDelphiRoutines.strupper(sp);
     spr_idx := Ord(spr[1]) +
                Ord(spr[2]) shl 8 +
                Ord(spr[3]) shl 16 +
@@ -818,7 +818,7 @@ begin
 
   if length(sp) = 5 then
   begin
-    spr := strupper(sp[1] + sp[2] + sp[3] + sp[4]);
+    spr := TDelphiRoutines.strupper(sp[1] + sp[2] + sp[3] + sp[4]);
     spr_idx := Ord(spr[1]) +
                Ord(spr[2]) shl 8 +
                Ord(spr[3]) shl 16 +
@@ -834,7 +834,7 @@ begin
     if sp_idx = -1 then
       exit;
 
-    frm := Ord(toupper(sp[5])) - Ord('A');
+    frm := Ord(TDelphiRoutines.toupper(sp[5])) - Ord('A');
 
     for i := 0 to numstates - 1 do
     begin
@@ -977,14 +977,14 @@ var
     if result >= 0 then
       exit;
 
-    sss1 := strupper(sss);
+    sss1 := TDelphiRoutines.strupper(sss);
 
     p := Pos('::', sss1);
     if p < 2 then // eg allow "goto ::spawn"
       inf := actor.info
     else
     begin
-      sss2 := strtrim(Copy(sss1, 1, p - 1));
+      sss2 := TDelphiRoutines.strtrim(Copy(sss1, 1, p - 1));
       sss1 := Copy(sss1, p + 2, Length(sss1) - p - 3);
       if sss2 = 'SUPER' then
         idx := actor.info.inheritsfrom
@@ -1062,19 +1062,19 @@ var
       end
     end;
 
-    sss1 := 'S_' + strupper(actor.info.name) + '_' + sss;
+    sss1 := 'S_' + TDelphiRoutines.strupper(actor.info.name) + '_' + sss;
     result := legacy_statenames.IndexOfToken(sss1);
     if result < 0 then
       if TDelphiRoutines.StrIsLongWord(s1) then
-        result := atoi(s1);
+        result := TDelphiRoutines.atoi(s1);
   end;
 
 begin
   s := Legacy_EvalString(s1);
-  st := strupper(strtrim(s));
-  pps := CharPos('+', st);
-  ppp := CharPos('-', st);
-  ppb := CharPos(' ', st);
+  st := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(s));
+  pps := TDelphiRoutines.CharPos('+', st);
+  ppp := TDelphiRoutines.CharPos('-', st);
+  ppb := TDelphiRoutines.CharPos(' ', st);
   if (ppb = 0) and (ppp = 0) and (pps = 0) then
   begin
     Result := _stindex(st);
@@ -1085,18 +1085,18 @@ begin
   //       20191003 rewritten, fixed
   begin
     st := TDelphiRoutines.strremovespaces(st);
-    pps := CharPos('+', st);
-    ppp := CharPos('-', st);
+    pps := TDelphiRoutines.CharPos('+', st);
+    ppp := TDelphiRoutines.CharPos('-', st);
     if pps > 0 then
     begin
-      splitstring_ch(st, fw, sw, '+');
-      Result := _stindex(fw) + atoi(sw, 0);
+      TDelphiRoutines.splitstring_ch(st, fw, sw, '+');
+      Result := _stindex(fw) + TDelphiRoutines.atoi(sw, 0);
       Exit;
     end;
     if ppp > 0 then
     begin
-      splitstring_ch(st, fw, sw, '-');
-      Result := _stindex(fw) - atoi(sw, 0);
+      TDelphiRoutines.splitstring_ch(st, fw, sw, '-');
+      Result := _stindex(fw) - TDelphiRoutines.atoi(sw, 0);
       Exit;
     end;
   end;
@@ -1121,7 +1121,7 @@ begin
     Delete(check, 1, 1);
 
   if TDelphiRoutines.StrIsLongWord(check) then
-    Result := ((integer(actor.state) - integer(states)) div SizeOf(state_t)) + atoi(s)
+    Result := ((integer(actor.state) - integer(states)) div SizeOf(state_t)) + TDelphiRoutines.atoi(s)
   else
     Result := Legacy_P_GetStateFromName(actor, s);
 end;

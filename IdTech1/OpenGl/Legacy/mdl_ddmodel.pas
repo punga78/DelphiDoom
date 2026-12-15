@@ -114,7 +114,7 @@ begin
 
   fNumFrames := fmdl.FrameCount;
 
-  precalc := mallocz(fNumFrames * SizeOf(GLuint));
+  precalc := TDelphiRoutines.mallocz(fNumFrames * SizeOf(GLuint));
 end;
 
 //==============================================================================
@@ -139,7 +139,7 @@ begin
   if strm.IOResult <> 0 then
     I_Error('TDDModel.LoadFrom(): Can not find model %s!', [fname]);
 
-  ext := d_delphi.strupper(fext(fn));
+  ext := TDelphiRoutines.strupper(TDelphiRoutines.fext(fn));
   if (ext = '.DDMODEL') or (ext = '.TXT') then
   begin
     source := TDStringList.Create;
@@ -177,7 +177,7 @@ begin
     if precalc[i] > 0 then
       glDeleteLists(precalc[i], 1);
 
-  memfree(pointer(precalc), fNumFrames * SizeOf(GLuint));
+  TDelphiRoutines.memfree(pointer(precalc), fNumFrames * SizeOf(GLuint));
   fmdl := nil;
   fRenderer := nil;
 

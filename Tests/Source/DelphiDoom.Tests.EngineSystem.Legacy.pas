@@ -213,7 +213,7 @@ begin
   p := M_CheckParm('-port');
   if (p > 0) and (p < myargc - 1) then
   begin
-    net_port := atoi(myargv[p + 1]);
+    net_port := TDelphiRoutines.atoi(myargv[p + 1]);
     Output := Output + Format('Using Port %d'#13#10, [net_port]);
   end;
 
@@ -535,7 +535,7 @@ begin
     exit;
   end;
 
-  currentmidi := strupper(lpszMIDIFileName);
+  currentmidi := TDelphiRoutines.strupper(lpszMIDIFileName);
 end;
 
 function TLegacyMidi.restartMIDIFile(hWndNotify: NativeUInt): Cardinal;
@@ -570,7 +570,7 @@ begin
       MidiID := 0
     else
       inc(MidiID);
-    newmidi := strupper(MidiFileNames[MidiID]);
+    newmidi := TDelphiRoutines.strupper(MidiFileNames[MidiID]);
     if newmidi = currentmidi then
       restartMIDIFile(Window)
     else

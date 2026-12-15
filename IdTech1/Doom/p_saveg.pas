@@ -2144,7 +2144,7 @@ begin
           LCeiling := TZoneRoutines.Z_Malloc(SizeOf(ceiling_t), PU_LEVEL, nil);
           if TSaveGameRoutines.savegameversion <= VERSION115 then
           begin
-            LCeiling115 := malloc(SizeOf(ceiling_t115));
+            LCeiling115 := TDelphiRoutines.malloc(SizeOf(ceiling_t115));
             TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(ceiling_t115), LCeiling115);
             LCeiling.thinker := LCeiling115.thinker;
             LCeiling._type := LCeiling115._type;
@@ -2160,7 +2160,7 @@ begin
             LCeiling.texture := 0;
             LCeiling.tag := LCeiling115.tag;
             LCeiling.olddirection := LCeiling115.olddirection;
-            memfree(pointer(LCeiling115), SizeOf(ceiling_t115));
+            TDelphiRoutines.memfree(pointer(LCeiling115), SizeOf(ceiling_t115));
           end
           else
           begin
@@ -2182,7 +2182,7 @@ begin
           LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVEL, nil);
           if TSaveGameRoutines.savegameversion <= VERSION115 then
           begin
-            LDoor115 := malloc(SizeOf(vldoor_t115));
+            LDoor115 := TDelphiRoutines.malloc(SizeOf(vldoor_t115));
             TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(vldoor_t115), LDoor115);
             LDoor.thinker := LDoor115.thinker;
             LDoor._type := LDoor115._type;
@@ -2193,7 +2193,7 @@ begin
             LDoor.direction := LDoor115.direction;
             LDoor.topwait := LDoor115.topwait;
             LDoor.topcountdown := LDoor115.topcountdown;
-            memfree(pointer(LDoor115), SizeOf(vldoor_t115));
+            TDelphiRoutines.memfree(pointer(LDoor115), SizeOf(vldoor_t115));
           end
           else
           begin
@@ -2216,7 +2216,7 @@ begin
           LFloor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVEL, nil);
           if TSaveGameRoutines.savegameversion <= VERSION115 then
           begin
-            LFloor115 := malloc(SizeOf(floormove_t115));
+            LFloor115 := TDelphiRoutines.malloc(SizeOf(floormove_t115));
             TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(floormove_t115), LFloor115);
             TDelphiRoutines.ZeroMemory(LFloor, SizeOf(floormove_t));
             LFloor.thinker := LFloor115.thinker;
@@ -2229,11 +2229,11 @@ begin
             LFloor.texture := LFloor115.texture;
             LFloor.floordestheight := LFloor115.floordestheight;
             LFloor.speed := LFloor115.speed;
-            memfree(pointer(LFloor115), SizeOf(floormove_t115));
+            TDelphiRoutines.memfree(pointer(LFloor115), SizeOf(floormove_t115));
           end
           else if TSaveGameRoutines.savegameversion <= VERSION206 then
           begin
-            LFloor206 := malloc(SizeOf(floormove_t206));
+            LFloor206 := TDelphiRoutines.malloc(SizeOf(floormove_t206));
             TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(floormove_t206), LFloor206);
             TDelphiRoutines.ZeroMemory(LFloor, SizeOf(floormove_t));
             LFloor.thinker := LFloor206.thinker;
@@ -2246,7 +2246,7 @@ begin
             LFloor.texture := LFloor206.texture;
             LFloor.floordestheight := LFloor206.floordestheight;
             LFloor.speed := LFloor206.speed;
-            memfree(pointer(LFloor206), SizeOf(floormove_t206));
+            TDelphiRoutines.memfree(pointer(LFloor206), SizeOf(floormove_t206));
           end
           else
           begin
@@ -2591,7 +2591,7 @@ var
   LFname: string;
   LSz: Integer;
 begin
-  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + itoa(Random(1000)));
+  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + TDelphiRoutines.itoa(Random(1000)));
   TScriptMainRoutines.PS_MapScriptSaveToFile(LFname);
   LSz := TDelphiRoutines.fsize(LFname);
   PInteger(TSaveGameRoutines.save_p)^ := LSz;
@@ -2651,7 +2651,7 @@ begin
   LSz := PInteger(TSaveGameRoutines.save_p)^;
   TDelphiRoutines.incp(pointer(TSaveGameRoutines.save_p), SizeOf(integer));
 
-  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + itoa(Random(1000)));
+  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + TDelphiRoutines.itoa(Random(1000)));
   with TFile.Create(LFname, fCreate) do
   try
     Write(TSaveGameRoutines.save_p^, LSz);

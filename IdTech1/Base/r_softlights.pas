@@ -300,7 +300,7 @@ var
 
 begin
   if TRendererSoftLightsLocal.lighttexture = nil then
-    TRendererSoftLightsLocal.lighttexture := PLongWordArray(malloc(LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(LongWord)));
+    TRendererSoftLightsLocal.lighttexture := PLongWordArray(TDelphiRoutines.malloc(LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(LongWord)));
   for i := 0 to LIGHTTEXTURESIZE - 1 do
   begin
     TRendererSoftLightsLocal.lightexturelookup[i].topdelta := MAXINT;
@@ -342,7 +342,7 @@ end;
 class procedure TRendererSoftLights.R_ShutDownLightTexture;
 begin
   if TRendererSoftLightsLocal.lighttexture <> nil then
-    memfree(pointer(TRendererSoftLightsLocal.lighttexture), LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(LongWord));
+    TDelphiRoutines.memfree(pointer(TRendererSoftLightsLocal.lighttexture), LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(LongWord));
 end;
 
 //==============================================================================
@@ -376,7 +376,7 @@ begin
       l := soft_dynlights.GetLight(dlights.Numbers[i].num2, TTickState.LevelTime);
       if TRendererDynLights.numdlitems >= TRendererDynLights.realdlitems then
       begin
-        realloc(pointer(TRendererDynLights.dlbuffer), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t), (TRendererDynLights.realdlitems + 32) * SizeOf(dlsortitem_t));
+        TDelphiRoutines.realloc(pointer(TRendererDynLights.dlbuffer), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t), (TRendererDynLights.realdlitems + 32) * SizeOf(dlsortitem_t));
         TRendererDynLights.realdlitems := TRendererDynLights.realdlitems + 32;
       end;
 

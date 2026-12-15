@@ -558,10 +558,10 @@ var
   LSize: integer;
 begin
   LSize := TSerializer.P_RecordDiskSize(ATyp);
-  LDisk := malloc(LSize);
+  LDisk := TDelphiRoutines.malloc(LSize);
   TSerializer.P_PackRecord(ATyp, ARec, LDisk);
   THexenSaveData.SavingFP.Write(LDisk^, LSize);
-  memfree(LDisk, LSize);
+  TDelphiRoutines.memfree(LDisk, LSize);
 end;
 
 //==============================================================================
@@ -1139,7 +1139,7 @@ var
   LLevelinf: Plevelinfo_t;
   LBuf: pointer;
 begin
-  LBuf := malloc($10000);
+  LBuf := TDelphiRoutines.malloc($10000);
 
   StreamOutLong(ASEG_WORLD);
 
@@ -1181,7 +1181,7 @@ begin
     inc(LSi);
   end;
 
-  memfree(LBuf, $10000);
+  TDelphiRoutines.memfree(LBuf, $10000);
 end;
 
 //==============================================================================
@@ -1908,13 +1908,13 @@ var
   LPpt: pointer;
 begin
   LLen := AVars.StructureSize;
-  LPp := malloc(LLen + SizeOf(integer));
+  LPp := TDelphiRoutines.malloc(LLen + SizeOf(integer));
   PInteger(LPp)^ := LLen;
   LPpt := LPp;
   TDelphiRoutines.incp(pointer(LPpt), SizeOf(integer));
   AVars.SaveToBuffer(LPpt);
   StreamOutBuffer(LPp, LLen + SizeOf(integer));
-  memfree(LPp, LLen + SizeOf(integer));
+  TDelphiRoutines.memfree(LPp, LLen + SizeOf(integer));
 end;
 
 //==============================================================================
@@ -1946,12 +1946,12 @@ var
   LSz: Integer;
   LPp: pointer;
 begin
-  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + itoa(Random(1000)));
+  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + TDelphiRoutines.itoa(Random(1000)));
 
   TScriptMainRoutines.PS_MapScriptSaveToFile(LFname);
   LSz := TDelphiRoutines.fsize(LFname);
   StreamOutLong(LSz);
-  LPp := malloc(LSz);
+  LPp := TDelphiRoutines.malloc(LSz);
   with TFile.Create(LFname, fOpenReadOnly) do
   try
     Read(LPp^, LSz);
@@ -1960,7 +1960,7 @@ begin
   end;
   TDelphiRoutines.fdelete(LFname);
   StreamOutBuffer(LPp, LSz);
-  memfree(LPp, LSz);
+  TDelphiRoutines.memfree(LPp, LSz);
 end;
 
 //==============================================================================
@@ -1979,7 +1979,7 @@ begin
   LSz := PInteger(THexenSaveData.saveptr)^;
   TDelphiRoutines.incp(Pointer(THexenSaveData.saveptr), SizeOf(Integer));
 
-  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + itoa(Random(1000)));
+  LFname := TTempFileRoutines.I_NewTempFile('mapscript' + TDelphiRoutines.itoa(Random(1000)));
   with TFile.Create(LFname, fCreate) do
   try
     Write(THexenSaveData.saveptr^, LSz);
@@ -2002,11 +2002,11 @@ var
   LSz: integer;
 begin
   LSz := TScriptOverlayImports.overlay.SaveSize;
-  LBuf := malloc(LSz);
+  LBuf := TDelphiRoutines.malloc(LSz);
   LBuf1 := LBuf;
   TScriptOverlayImports.overlay.SaveToBuffer(Pointer(LBuf));
   StreamOutBuffer(LBuf1, LSz);
-  memfree(LBuf1, LSz);
+  TDelphiRoutines.memfree(LBuf1, LSz);
 end;
 
 //==============================================================================
@@ -2303,7 +2303,7 @@ var
 begin
   for LI := 1 to MAX_MAPS do
   begin
-    sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, ASlot, IntToStrZFill(2, LI)]);
+    sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, ASlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
     LFileName := TArgvRoutines.M_SaveFileName(LFileName);
     TDelphiRoutines.fdelete(LFileName);
   end;
@@ -2330,11 +2330,11 @@ var
 begin
   for LI := 1 to MAX_MAPS do
   begin
-    sprintf(LSourceName, _SAVEGAMEMAP, [SAVEPATH, ASourceSlot, IntToStrZFill(2, LI)]);
+    sprintf(LSourceName, _SAVEGAMEMAP, [SAVEPATH, ASourceSlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
     LSourceName := TArgvRoutines.M_SaveFileName(LSourceName);
     if TDelphiRoutines.fexists(LSourceName) then
     begin
-      sprintf(LDestName, _SAVEGAMEMAP, [SAVEPATH, ADestSlot, IntToStrZFill(2, LI)]);
+      sprintf(LDestName, _SAVEGAMEMAP, [SAVEPATH, ADestSlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
       LDestName := TArgvRoutines.M_SaveFileName(LDestName);
       CopyFile(LSourceName, LDestName);
     end;
@@ -2369,7 +2369,7 @@ begin
   THexenSaveData.SavingPlayers := ASavePlayers;
 
   // Open the output file
-  sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, IntToStrZFill(2, TGameSession.GameMap)]);
+  sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   OpenStreamOut(LFileName);
 
@@ -2480,7 +2480,7 @@ begin
   RemoveAllThinkers;
 
   // Create the name
-  sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, IntToStrZFill(2, TGameSession.GameMap)]);
+  sprintf(LFileName, _SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
 
   // Load the file
@@ -2690,7 +2690,7 @@ begin
   THexenSaveData.TargetPlayerAddrs := nil;
 
   TGameSession.GameMap := AMap;
-  sprintf(LFileName, THexenSaveRoutines._SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, IntToStrZFill(2, TGameSession.GameMap)]);
+  sprintf(LFileName, THexenSaveRoutines._SAVEGAMEMAP, [SAVEPATH, BASE_SLOT, TDelphiRoutines.IntToStrZfill(2, TGameSession.GameMap)]);
   LFileName := TArgvRoutines.M_SaveFileName(LFileName);
   if (TGameSession.DeathMatch = 0) and TDelphiRoutines.fexists(LFileName) then
   begin // Unarchive map

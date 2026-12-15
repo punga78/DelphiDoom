@@ -178,7 +178,7 @@ begin
   result := -1;
   if (ALumpnum < 0) or (ALumpnum >= TWadRoutines.W_NumLumps) then
     exit;
-  if strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(ALumpnum))) = strupper(ALumpname) then
+  if TDelphiRoutines.strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(ALumpnum))) = TDelphiRoutines.strupper(ALumpname) then
     result := ALumpnum;
 end;
 

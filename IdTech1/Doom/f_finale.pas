@@ -562,7 +562,7 @@ begin
       continue;
     end;
 
-    c1 := Ord(toupper(c)) - Ord(HU_FONTSTART);
+    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
     if (c1 < 0) or (c1 > HU_FONTSIZE) then
     begin
       cx := cx + 4;
@@ -771,7 +771,7 @@ begin
     c := ch[i];
     if c = #0 then
       break;
-    c1 := Ord(toupper(c)) - Ord(HU_FONTSTART);
+    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
     if (c1 < 0) or (c1 > HU_FONTSIZE) then
       width := width + 4
     else
@@ -788,7 +788,7 @@ begin
     c := ch[i];
     if c = #0 then
       break;
-    c1 := Ord(toupper(c)) - Ord(HU_FONTSTART);
+    c1 := Ord(TDelphiRoutines.toupper(c)) - Ord(HU_FONTSTART);
     if (c1 < 0) or (c1 > HU_FONTSIZE) then
       cx := cx + 4
     else

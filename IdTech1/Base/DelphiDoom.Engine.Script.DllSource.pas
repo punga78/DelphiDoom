@@ -71,7 +71,7 @@ end;
 
 function TEngineScriptDllSource.KeyOf(const AName: string): string;
 begin
-  Result := strupper(TDelphiRoutines.fshortname(AName));
+  Result := TDelphiRoutines.strupper(TDelphiRoutines.fshortname(AName));
 end;
 
 function TEngineScriptDllSource.Extract(const AName: string; out APath: string): Boolean;

@@ -227,7 +227,7 @@ begin
   for LIndex := TArgvRoutines.myargc to MAXARGS do
     myargv[LIndex] := '';
 
-  LCommandText := fname(myargv[0]);
+  LCommandText := TDelphiRoutines.fname(myargv[0]);
   for LIndex := 1 to TArgvRoutines.myargc - 1 do
     LCommandText := LCommandText + ' ' + myargv[LIndex];
   printf('%s'#13#10, [LCommandText]);

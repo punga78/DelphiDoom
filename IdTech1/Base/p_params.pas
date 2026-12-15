@@ -99,7 +99,7 @@ begin
   begin
     LCheck := LActor.customparams;
     LActor.customparams := TZoneRoutines.Z_Malloc(SizeOf(mobjcustomparam_t), PU_LEVEL, nil);
-    LActor.customparams.name := ShortString(strupper(LName));
+    LActor.customparams.name := ShortString(TDelphiRoutines.strupper(LName));
     LActor.customparams.value := AValue;
     LActor.customparams.next := LCheck;
     result := LActor.customparams;
@@ -129,7 +129,7 @@ begin
     exit;
   end;
   LName := TDelphiRoutines.RemoveQuotesFromString(AName1);
-  LCheck := strupper(LName);
+  LCheck := TDelphiRoutines.strupper(LName);
   result := LActor.customparams;
   while Assigned(result) do
   begin

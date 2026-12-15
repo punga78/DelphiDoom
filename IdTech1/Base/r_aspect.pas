@@ -153,11 +153,11 @@ var
   LAr, LPar: string;
   LNar, LNpar: float;
 begin
-  splitstring(forcedaspectstr, LAr, LPar, [':', '/']);
+  TDelphiRoutines.splitstring(forcedaspectstr, LAr, LPar, [':', '/']);
   if LPar <> '' then
   begin
-    LNar := atof(strtrim(LAr));
-    LNpar := atof(strtrim(LPar));
+    LNar := TDelphiRoutines.atof(TDelphiRoutines.strtrim(LAr));
+    LNpar := TDelphiRoutines.atof(TDelphiRoutines.strtrim(LPar));
     if LNpar > 0 then
 {$IFDEF CPUX86}
       result := LNar / LNpar
@@ -168,7 +168,7 @@ begin
       result := 0.0;
   end
   else
-    result := atof(forcedaspectstr);
+    result := TDelphiRoutines.atof(forcedaspectstr);
 
   if result < 1.0 then
     result := 0.0;

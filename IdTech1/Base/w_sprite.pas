@@ -176,8 +176,8 @@ end;
 //==============================================================================
 destructor TSpriteLumpCache.Destroy;
 begin
-  memfree(pointer(FItems), FSize * SizeOf(pointer));
-  memfree(pointer(FTrasnlatedsprites), FSize * SizeOf(translationsprite_t));
+  TDelphiRoutines.memfree(pointer(FItems), FSize * SizeOf(pointer));
+  TDelphiRoutines.memfree(pointer(FTrasnlatedsprites), FSize * SizeOf(translationsprite_t));
   FSize := 0;
   Inherited;
 end;
@@ -192,8 +192,8 @@ begin
   if FSize <> 0 then
     I_Error('TSpriteLumpCache.NotifySize(): Internal Error - Can not notify sprite cache size twice!');
 
-  FItems := mallocz(ALastsprite * SizeOf(pointer));
-  FTrasnlatedsprites := mallocz(ALastsprite * SizeOf(translationsprite_t));
+  FItems := TDelphiRoutines.mallocz(ALastsprite * SizeOf(pointer));
+  FTrasnlatedsprites := TDelphiRoutines.mallocz(ALastsprite * SizeOf(translationsprite_t));
   FSize := ALastsprite;
 end;
 
@@ -255,14 +255,14 @@ begin
   LW := ATex.GetWidth;
   LH := ATex.GetHeight;
   SetLength(LColors, LW * LH);
-  LCol := malloc(LH * SizeOf(LongWord));
+  LCol := TDelphiRoutines.malloc(LH * SizeOf(LongWord));
   for LX := 0 to LW - 1 do
   begin
     ATex.GetColumn32(LX, LH, LCol);
     for LY := 0 to LH - 1 do
       LColors[LY * LW + LX] := LCol[LY];
   end;
-  memfree(pointer(LCol), LH * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(LCol), LH * SizeOf(LongWord));
 
   SetLength(LPalette, IMAGING_PALETTE_SIZE);
   TDelphiRoutines.memcpy(@LPalette[0], TVideoRoutines.default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));

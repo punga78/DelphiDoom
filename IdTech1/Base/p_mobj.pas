@@ -208,7 +208,7 @@ begin
     exit;
   end;
 
-  LParm := strtrim(AParm1 + ' ' + AParm2);
+  LParm := TDelphiRoutines.strtrim(AParm1 + ' ' + AParm2);
   if LParm = '' then
   begin
     printf('Usage:'#13#10' spawnmobj [x y z angle doomednum/doomname]'#13#10);
@@ -221,7 +221,7 @@ begin
   LSc.MustGetInteger;
   LY := LSc.AsInteger * FRACUNIT;
   LSc.MustGetString;
-  LTmp := strupper(LSc.AsString);
+  LTmp := TDelphiRoutines.strupper(LSc.AsString);
   if (LTmp = 'ONFLOORZ') or (LTmp = 'FLOORZ') then
     LZ := ONFLOORZ
   else if TMobjGameRules.IsFloatHeightName(LTmp) then
@@ -229,7 +229,7 @@ begin
   else if (LTmp = 'ONCEILINGZ') or (LTmp = 'CEILINGZ') then
     LZ := ONCEILINGZ
   else
-    LZ := atoi(LTmp, ONFLOORZ) * FRACUNIT;
+    LZ := TDelphiRoutines.atoi(LTmp, ONFLOORZ) * FRACUNIT;
 
   LSc.MustGetInteger;
   LAngle := LSc.AsInteger * ANG1;
@@ -239,7 +239,7 @@ begin
     LTmp := LTmp + LSc.AsString + ' ';
   TDelphiRoutines.trimprocU(LTmp);
 
-  LDn := atoi(LTmp, 0);
+  LDn := TDelphiRoutines.atoi(LTmp, 0);
   if LDn >= 1 then
     LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else
@@ -280,14 +280,14 @@ begin
     exit;
   end;
 
-  LParm := strtrim(AParm1);
+  LParm := TDelphiRoutines.strtrim(AParm1);
   if LParm = '' then
   begin
     printf('Usage:'#13#10' summon doomednum/doomname'#13#10);
     exit;
   end;
 
-  LDn := atoi(LParm, 0);
+  LDn := TDelphiRoutines.atoi(LParm, 0);
   if LDn >= 1 then
     LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else

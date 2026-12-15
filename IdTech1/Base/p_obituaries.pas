@@ -109,18 +109,18 @@ begin
   if LMessagefmt = '' then
     exit;
 
-  if Pos1('$OB_', strupper(LMessagefmt)) then
+  if TDelphiRoutines.Pos1('$OB_', TDelphiRoutines.strupper(LMessagefmt)) then
   begin
     LLst := TDStringList.Create;
     try
       LLump := TWadRoutines.W_CheckNumForName('OBITUARY');
       if LLump >= 0 then
       begin
-        LLst.Text := strupper(TWadRoutines.W_TextLumpNum(LLump));
-        LCheck := strtrim(strupper(Copy(LMessagefmt, 2, Length(LMessagefmt) - 1)));
+        LLst.Text := TDelphiRoutines.strupper(TWadRoutines.W_TextLumpNum(LLump));
+        LCheck := TDelphiRoutines.strtrim(TDelphiRoutines.strupper(Copy(LMessagefmt, 2, Length(LMessagefmt) - 1)));
         for LI := 0 to LLst.Count - 1 do
         begin
-          splitstring_ch(LLst.Strings[LI], LS1, LS2, '=');
+          TDelphiRoutines.splitstring_ch(LLst.Strings[LI], LS1, LS2, '=');
           TDelphiRoutines.trimproc(LS1);
           if LS1 = LCheck then
           begin
@@ -134,11 +134,11 @@ begin
     end;
   end;
 
-  LVname := 'Player ' + itoa(TCommonFriendActions.PlayerToId(LPv));
+  LVname := 'Player ' + TDelphiRoutines.itoa(TCommonFriendActions.PlayerToId(LPv));
 
   LPa := AAttacker.player;
   if Assigned(LPa) then
-    LAname := 'Player ' + itoa(TCommonFriendActions.PlayerToId(LPa))
+    LAname := 'Player ' + TDelphiRoutines.itoa(TCommonFriendActions.PlayerToId(LPa))
   else
     LAname := string(AAttacker.info.name);
 

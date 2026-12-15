@@ -102,13 +102,13 @@ begin
 
   LStream := Pmp3header_t(AData).Stream;
   LSize := LStream.Size;
-  LBuffer := malloc(LSize);
+  LBuffer := TDelphiRoutines.malloc(LSize);
   try
     LStream.Seek(0, sFromBeginning);
     LStream.Read(LBuffer^, LSize);
     FPlayer.Play(LBuffer, LSize, True);
   finally
-    memfree(LBuffer, LSize);
+    TDelphiRoutines.memfree(LBuffer, LSize);
   end;
   Result := TMusicRegisterResult.Registered;
 end;

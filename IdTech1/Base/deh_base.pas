@@ -693,7 +693,7 @@ var
   LUpperName: string;
 begin
   LCount := 0;
-  LUpperName := strupper(ALumpName);
+  LUpperName := TDelphiRoutines.strupper(ALumpName);
   for LIndex := 0 to TWadRoutines.W_NumLumps - 1 do
     if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)) = LUpperName then
     begin
@@ -1153,20 +1153,20 @@ var
 begin
   if not Assigned(TDehMainRoutines.ammotype_tokens) then
   begin
-    result := atoi(AText, -1);
+    result := TDelphiRoutines.atoi(AText, -1);
     exit;
   end;
 
-  if StrIsInteger(AText) then
+  if TDelphiRoutines.StrIsInteger(AText) then
   begin
-    result := atoi(AText, -1);
+    result := TDelphiRoutines.atoi(AText, -1);
     exit;
   end;
 
 {$IFNDEF HEXEN}
   LToken := TDehackedTokenName.Canonical(AText, 'AM_');
 {$ELSE}
-  LToken := strupper(AText);
+  LToken := TDelphiRoutines.strupper(AText);
 {$ENDIF}
 
   result := TDehMainRoutines.ammotype_tokens.IndexOf(LToken);
@@ -1183,13 +1183,13 @@ var
 begin
   if not Assigned(TDehMainRoutines.weapontype_tokens) then
   begin
-    result := atoi(AText, -1);
+    result := TDelphiRoutines.atoi(AText, -1);
     exit;
   end;
 
-  if StrIsInteger(AText) then
+  if TDelphiRoutines.StrIsInteger(AText) then
   begin
-    result := atoi(AText, -1);
+    result := TDelphiRoutines.atoi(AText, -1);
     exit;
   end;
 
@@ -1241,13 +1241,13 @@ var
 begin
   if not Assigned(TDehMainRoutines.playerclass_tokens) then
   begin
-    result := atoi(AText, -1);
+    result := TDelphiRoutines.atoi(AText, -1);
     exit;
   end;
 
-  if StrIsInteger(AText) then
+  if TDelphiRoutines.StrIsInteger(AText) then
   begin
-    result := atoi(AText, -1);
+    result := TDelphiRoutines.atoi(AText, -1);
     exit;
   end;
 

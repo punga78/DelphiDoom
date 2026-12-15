@@ -39,7 +39,7 @@ function TTestStartupDemoFileName.OldFileName(const AArgument: string): string;
 var
   filename: string;
 begin
-  if CharPos('.', AArgument) > 0 then
+  if TDelphiRoutines.CharPos('.', AArgument) > 0 then
     filename := AArgument
   else
     sprintf(filename, '%s.lmp', [AArgument]);

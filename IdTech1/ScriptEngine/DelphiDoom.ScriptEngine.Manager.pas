@@ -155,7 +155,7 @@ begin
       fList[i].id.Free;
       fList[i].exec.Free;
     end;
-    memfree(pointer(fList), fNumItems * SizeOf(TScriptItem));
+    TDelphiRoutines.memfree(pointer(fList), fNumItems * SizeOf(TScriptItem));
   end;
   compiler.Free;
   importer.Free;
@@ -172,7 +172,7 @@ function TScriptManager.AddNormalSourceFile(const id: string; const value: strin
 var
   uid: string;
 begin
-  uid := strupper(id);
+  uid := TDelphiRoutines.strupper(id);
   Result := IndexOf(uid);
   if Result <> - 1 then
   begin
@@ -180,7 +180,7 @@ begin
     exit;
   end;
 
-  realloc(pointer(fList), fNumItems * SizeOf(TScriptItem), (fNumItems + 1) * SizeOf(TScriptItem));
+  TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(TScriptItem), (fNumItems + 1) * SizeOf(TScriptItem));
   fList[fNumItems].source := TString.Create(value);
   fList[fNumItems].exec := nil;
   fList[fNumItems].id := TString.Create(uid);
@@ -222,7 +222,7 @@ begin
   for i := 0 to slist.Count - 1 do
   begin
     s := slist.Strings[i];
-    token := strupper(strtrim(s));
+    token := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(s));
     if token = 'INTERFACE' then
       section := 0
     else if token = 'IMPLEMENTATION' then
@@ -242,7 +242,7 @@ begin
           end;
         2:
           begin
-            if strupper(strtrim(s)) <> 'END.' then
+            if TDelphiRoutines.strupper(TDelphiRoutines.strtrim(s)) <> 'END.' then
               fGlobalInitialization := fGlobalInitialization + s + #13#10;
           end;
       end;
@@ -280,7 +280,7 @@ function TScriptManager.AddCompiledFile(const id: string; const value: string): 
 var
   uid: string;
 begin
-  uid := strupper(id);
+  uid := TDelphiRoutines.strupper(id);
   Result := IndexOf(uid);
   if Result <> - 1 then
   begin
@@ -288,7 +288,7 @@ begin
     exit;
   end;
 
-  realloc(pointer(fList), fNumItems * SizeOf(TScriptItem), (fNumItems + 1) * SizeOf(TScriptItem));
+  TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(TScriptItem), (fNumItems + 1) * SizeOf(TScriptItem));
   fList[fNumItems].source := nil;
   fList[fNumItems].exec := nil;
   fList[fNumItems].id := TString.Create(uid);
@@ -382,7 +382,7 @@ begin
       clist := TDStringList.Create;
       clist.Text := flist[id].source.str;
       for i := 0 to clist.Count - 1 do
-        printf(IntToStrZfill(6, i + 1) + ': ' + clist.Strings[i] + #13#10);
+        printf(TDelphiRoutines.IntToStrZfill(6, i + 1) + ': ' + clist.Strings[i] + #13#10);
       clist.Free;
     end;
   end
@@ -392,11 +392,11 @@ begin
     clist := TDStringList.Create;
     clist.Text := flist[id].source.str;
     for i := 0 to clist.Count - 1 do
-      I_Warning(IntToStrZfill(6, i + 1) + ': ' + clist.Strings[i] + #13#10);
+      I_Warning(TDelphiRoutines.IntToStrZfill(6, i + 1) + ': ' + clist.Strings[i] + #13#10);
     for i := 0 to compiler.MsgCount - 1 do
     begin
       I_Warning('//---------------------------------------------------------'#13#10);
-      I_Warning(' Pos: ' + IntToStrZFill(6, compiler.Msg[i].Pos) +
+      I_Warning(' Pos: ' + TDelphiRoutines.IntToStrZfill(6, compiler.Msg[i].Pos) +
                 ' Compiler: ' + string(compiler.Msg[i].MessageToString) + #13#10);
       I_Warning(' <<' + Copy(flist[id].source.str, compiler.Msg[i].Pos, 80) + '>>'#13#10);
       I_Warning('//---------------------------------------------------------'#13#10);
@@ -469,9 +469,9 @@ begin
         I_Warning('[Runtime Error] : ' +
           string(TIFErrorToString(DE.ExceptionCode, DE.ExceptionString)) +
           ' in ' +
-          itoa(DE.ExceptionProcNo) +
+          TDelphiRoutines.itoa(DE.ExceptionProcNo) +
           ' at ' +
-          itoa(DE.ExceptionPos));
+          TDelphiRoutines.itoa(DE.ExceptionPos));
       FActorContext.Leave;
       exit;
     end;
@@ -558,7 +558,7 @@ begin
   for i := 0 to feventsexec.GetVarCount - 1 do
   begin
     V := feventsexec.GetVarNo(I);
-    uS := strupper(string(V.FType.ExportName));
+    uS := TDelphiRoutines.strupper(string(V.FType.ExportName));
     if (uS = '!TACTORS') or
        (uS = '!TMAPFLOATS') or
        (uS = '!TMAPINTEGERS') or
@@ -600,7 +600,7 @@ var
   check: string;
   i: integer;
 begin
-  check := strupper(id);
+  check := TDelphiRoutines.strupper(id);
   for i := 0 to fNumItems - 1 do
     if flist[i].id.str = check then
     begin

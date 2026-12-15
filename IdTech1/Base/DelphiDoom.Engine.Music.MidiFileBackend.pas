@@ -128,7 +128,7 @@ begin
 
   LFileName := NewSongFile;
 
-  LDone := fopen(LFile, LFileName, fCreate);
+  LDone := TDelphiRoutines.fopen(LFile, LFileName, fCreate);
   if LDone then
   begin
     {$I-}

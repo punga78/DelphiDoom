@@ -177,7 +177,7 @@ begin
       begin
         TSoundRoutines.S_ChangeMusic(LMusnumber, true);
         LLevelinfo := TLevelInfoRoutines.P_GetLevelInfo(LLevelname);
-        LLevelinfo.musname := TWadRoutines.stringtochar8(strupper(S_music[LMusnumber].name));
+        LLevelinfo.musname := TWadRoutines.stringtochar8(TDelphiRoutines.strupper(S_music[LMusnumber].name));
       end;
     end;
   end;

@@ -522,7 +522,7 @@ begin
 
   LNames := UpperCase(Trim(AFirst + ' ' + ASecond));
   repeat
-    splitstring_ch(LNames, LName, LRest);
+    TDelphiRoutines.splitstring_ch(LNames, LName, LRest);
     if LName <> '' then
     begin
       if AVariables.HasString(LName) then
@@ -534,7 +534,7 @@ begin
       else
         printf('[%s] - (undeclared %s variable)'#13#10, [LName, ADescription]);
     end;
-    LNames := strtrim(LRest);
+    LNames := TDelphiRoutines.strtrim(LRest);
   until LNames = '';
 end;
 
@@ -578,7 +578,7 @@ begin
     Exit;
   end;
 
-  if CharPos(' ', ASecond) > 0 then
+  if TDelphiRoutines.CharPos(' ', ASecond) > 0 then
   begin
     AVariables.StrVal[AFirst] := ASecond;
     Exit;
@@ -587,15 +587,15 @@ begin
   if AVariables.HasString(AFirst) then
     AVariables.StrVal[AFirst] := ASecond
   else if AVariables.HasInteger(AFirst) then
-    AVariables.IntVal[AFirst] := atoi(ASecond)
+    AVariables.IntVal[AFirst] := TDelphiRoutines.atoi(ASecond)
   else if AVariables.HasFloat(AFirst) then
-    AVariables.FloatVal[AFirst] := atof(ASecond)
+    AVariables.FloatVal[AFirst] := TDelphiRoutines.atof(ASecond)
   else
   begin
-    if StrIsInteger(ASecond) then
-      AVariables.IntVal[AFirst] := atoi(ASecond)
+    if TDelphiRoutines.StrIsInteger(ASecond) then
+      AVariables.IntVal[AFirst] := TDelphiRoutines.atoi(ASecond)
     else if TDelphiRoutines.StrIsFloat(ASecond) then
-      AVariables.FloatVal[AFirst] := atof(ASecond)
+      AVariables.FloatVal[AFirst] := TDelphiRoutines.atof(ASecond)
     else
       AVariables.StrVal[AFirst] := ASecond
   end;

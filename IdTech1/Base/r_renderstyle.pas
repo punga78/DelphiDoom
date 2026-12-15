@@ -69,7 +69,7 @@ var
 begin
   result := mrs_normal;
 
-  LIdx := atoi(AToken, -1);
+  LIdx := TDelphiRoutines.atoi(AToken, -1);
   if LIdx >= 0 then
     if LIdx < Ord(NUMMOBJRENDERSTYLES) then
     begin
@@ -77,7 +77,7 @@ begin
       exit;
     end;
 
-  LCheck := strupper(AToken);
+  LCheck := TDelphiRoutines.strupper(AToken);
   if (LCheck = 'ADDITIVE') or (LCheck = 'ADD') then
   begin
     result := mrs_add;

@@ -339,7 +339,7 @@ var
         71: mobjinfo[mobj_no].ripsound := TSoundsRoutines.S_GetSoundNumForName(token2); // .ripsound (MBF21)
         72: mobjinfo[mobj_no].crushstate := StateValue(entry);
         75: mobjinfo[mobj_no].bloodcolor := TTranslationBlood.IdForName(token2);
-        76: mobjinfo[mobj_no].translationname := strupper(token2);
+        76: mobjinfo[mobj_no].translationname := TDelphiRoutines.strupper(token2);
         79: mobjinfo[mobj_no].meleethreshold := mobj_val;
       end;
     end;
@@ -505,7 +505,7 @@ var
     begin
       for j := 1 to nummusic - 1 do // First music is dummy
       begin
-        stmp := strupper(S_music[j].name);
+        stmp := TDelphiRoutines.strupper(S_music[j].name);
         if stmp = token1 then
         begin
           foundtext := true;
@@ -518,7 +518,7 @@ var
           S_music[j].name := token2;
           break;
         end
-        else if strupper(S_music[j].mapname) = token1 then
+        else if TDelphiRoutines.strupper(S_music[j].mapname) = token1 then
         begin
           foundtext := true;
           S_music[j].name := token2;
@@ -536,10 +536,10 @@ var
                   Chr(sprnames[j] shr 24 and $FF);
           if stmp = token1 then
           begin
-            sprnames[j] := Ord(toupper(token2[1])) +
-                           Ord(toupper(token2[2])) shl 8 +
-                           Ord(toupper(token2[3])) shl 16 +
-                           Ord(toupper(token2[4])) shl 24;
+            sprnames[j] := Ord(TDelphiRoutines.toupper(token2[1])) +
+                           Ord(TDelphiRoutines.toupper(token2[2])) shl 8 +
+                           Ord(TDelphiRoutines.toupper(token2[3])) shl 16 +
+                           Ord(TDelphiRoutines.toupper(token2[4])) shl 24;
             foundtext := true;
             break;
           end;
@@ -613,7 +613,7 @@ var
     ammo_no := section.Reference.Number;
     if (ammo_no < 0) or (ammo_no >= Ord(NUMAMMO)) then
     begin
-      I_Warning('DEH_Parse(): Wrong ammo number = %s'#13#10, [itoa(ammo_no)]);
+      I_Warning('DEH_Parse(): Wrong ammo number = %s'#13#10, [TDelphiRoutines.itoa(ammo_no)]);
       exit;
     end;
     for aidx := 0 to section.Count - 1 do
@@ -639,7 +639,7 @@ var
     if (weapon_no < 0) or (weapon_no >= Ord(NUMWEAPONS)) then
     begin
       if stmp = '' then
-        stmp := itoa(section.Reference.Number);
+        stmp := TDelphiRoutines.itoa(section.Reference.Number);
       I_Warning('DEH_Parse(): Wrong weapon number = %s'#13#10, [stmp]);
       exit;
     end;
@@ -803,7 +803,7 @@ var
       end
       else if Length(ent.Numbers) = 2 then
       begin
-        I_Warning('DEH_Parse(): Wrong misc value %s, field = %s'#13#10, [itoa(ent.Numbers[0]), 'PAR']);
+        I_Warning('DEH_Parse(): Wrong misc value %s, field = %s'#13#10, [TDelphiRoutines.itoa(ent.Numbers[0]), 'PAR']);
       end;
     end;
   end;
@@ -874,7 +874,7 @@ var
       begin
         for j := 1 to nummusic - 1 do // First music is dummy
         begin
-          stmp := strupper(S_music[j].name);
+          stmp := TDelphiRoutines.strupper(S_music[j].name);
           if stmp = token1 then
           begin
             S_music[j].name := token2;
@@ -885,7 +885,7 @@ var
             S_music[j].name := token2;
             break;
           end
-          else if strupper(S_music[j].mapname) = token1 then
+          else if TDelphiRoutines.strupper(S_music[j].mapname) = token1 then
           begin
             S_music[j].name := token2;
             break;
@@ -913,7 +913,7 @@ var
       begin
         for j := 1 to numsfx - 1 do // First sfx is dummy
         begin
-          stmp := strupper(S_sfx[j].name);
+          stmp := TDelphiRoutines.strupper(S_sfx[j].name);
           if stmp = token1 then
           begin
             S_sfx[j].name := token2;
@@ -936,7 +936,7 @@ begin
   deh_initialstates := numstates;
 
   // JVAL: 20201203 - Preserve initial actions
-  code_ptrs := mallocz(deh_initialstates * SizeOf(actionf_t));
+  code_ptrs := TDelphiRoutines.mallocz(deh_initialstates * SizeOf(actionf_t));
   for i := 0 to numstates - 1 do
     code_ptrs[i] := states[i].action;
 
@@ -962,7 +962,7 @@ begin
       dskSubmitNewStates:
         begin
           // JVAL: 20201203 - Preserve initial actions
-          realloc(pointer(code_ptrs), deh_initialstates * SizeOf(actionf_t), numstates * SizeOf(actionf_t));
+          TDelphiRoutines.realloc(pointer(code_ptrs), deh_initialstates * SizeOf(actionf_t), numstates * SizeOf(actionf_t));
           for j := 0 to numstates - 1 do
             code_ptrs[j] := states[j].action;
 
@@ -973,7 +973,7 @@ begin
   end;
 
   // JVAL: 20201203 - Preserve initial actions
-  memfree(pointer(code_ptrs), numstates * SizeOf(actionf_t));
+  TDelphiRoutines.memfree(pointer(code_ptrs), numstates * SizeOf(actionf_t));
 end;
 
 end.

@@ -500,7 +500,7 @@ begin
   count := wad_directory.Count;
   if count <> TWadData.lumpinfoalloc then
   begin
-    realloc(pointer(TWadData.lumpinfo), TWadData.lumpinfoalloc * SizeOf(lumpinfo_t), count * SizeOf(lumpinfo_t));
+    TDelphiRoutines.realloc(pointer(TWadData.lumpinfo), TWadData.lumpinfoalloc * SizeOf(lumpinfo_t), count * SizeOf(lumpinfo_t));
     TWadData.lumpinfoalloc := count;
   end;
 
@@ -590,7 +590,7 @@ begin
   end;
 
   if Assigned(wad_converter) and
-    ((strupper(fext(filename)) = '.DAT') or (strupper(fext(filename)) = '.JCL')) and
+    ((TDelphiRoutines.strupper(TDelphiRoutines.fext(filename)) = '.DAT') or (TDelphiRoutines.strupper(TDelphiRoutines.fext(filename)) = '.JCL')) and
     wad_converter.TryConvert(filename, converted) then
   begin
     // the data of the game are not a WAD: the translated lumps are one, in memory
@@ -599,7 +599,7 @@ begin
     memory.Seek(0, sFromBeginning);
     result := memory;
     source := W_CreateWadSource(filename, memory, false);
-    printf(' adding %s (%d lump' + decide(source.Count = 1, '', 's') + ' translated)'#13#10, [filename, source.Count]);
+    printf(' adding %s (%d lump' + TDelphiRoutines.decide(source.Count = 1, '', 's') + ' translated)'#13#10, [filename, source.Count]);
     wad_directory.AddSource(source);
     SetLength(wad_handles, wad_directory.SourceCount);
     wad_handles[High(wad_handles)] := memory;
@@ -619,7 +619,7 @@ begin
 
   handle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
 
-  ext := strupper(fext(filename));
+  ext := TDelphiRoutines.strupper(TDelphiRoutines.fext(filename));
 
   iswad := false;
   if ext = '.OUT' then
@@ -652,7 +652,7 @@ begin
       on E: EWadException do
         I_Error('W_AddFile(): Wad file %s doesn''t have IWAD, PWAD or DWAD id, or is damaged: %s'#13#10, [filename, E.Message]);
     end;
-    printf(' adding %s (%d lump' + decide(source.Count = 1, '', 's') + ')'#13#10, [filename, source.Count]);
+    printf(' adding %s (%d lump' + TDelphiRoutines.decide(source.Count = 1, '', 's') + ')'#13#10, [filename, source.Count]);
   end;
 
   if reloadname <> '' then
@@ -850,7 +850,7 @@ begin
     if TWadData.lumpcacherealsize < TWadData.numlumps + lumpcount then
     begin
       oldcache := @TWadData.lumpcache[0];
-      realloc(pointer(TWadData.lumpcache), TWadData.lumpcacherealsize * SizeOf(pointer), (TWadData.numlumps + lumpcount + 1024) * SizeOf(pointer));
+      TDelphiRoutines.realloc(pointer(TWadData.lumpcache), TWadData.lumpcacherealsize * SizeOf(pointer), (TWadData.numlumps + lumpcount + 1024) * SizeOf(pointer));
       TWadData.lumpcacherealsize := TWadData.numlumps + lumpcount + 1024;
 
       // The blocks of the zone that are used by the lumps follow the table if it moved
@@ -972,7 +972,7 @@ begin
     // set up caching
     TWadData.lumpcacherealsize := TWadData.numlumps + 1024;
     size := TWadData.lumpcacherealsize * SizeOf(pointer);
-    TWadData.lumpcache := mallocz(size);
+    TWadData.lumpcache := TDelphiRoutines.mallocz(size);
 
     if TWadData.lumpcache = nil then
       I_Error('W_InitMultipleFiles(): Couldn''t allocate lumpcache');
@@ -999,8 +999,8 @@ begin
   if TWadData.pendingwadsfrompak <> nil then
     TWadData.pendingwadsfrompak.Free;
 
-  memfree(pointer(TWadData.lumpcache), TWadData.lumpcacherealsize * SizeOf(pointer));
-  memfree(pointer(TWadData.lumpinfo), TWadData.lumpinfoalloc * SizeOf(lumpinfo_t));
+  TDelphiRoutines.memfree(pointer(TWadData.lumpcache), TWadData.lumpcacherealsize * SizeOf(pointer));
+  TDelphiRoutines.memfree(pointer(TWadData.lumpinfo), TWadData.lumpinfoalloc * SizeOf(lumpinfo_t));
   TWadData.lumpinfoalloc := 0;
   wad_reader := nil;
   wad_finder := nil;

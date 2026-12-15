@@ -81,17 +81,17 @@ begin
     Exit;
   end;
 
-  LTicks := atoi(AFirst, -1);
+  LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
-  splitstring_ch(ASecond, LXText, LRest, ' ');
-  splitstring_ch(LRest, LYText, LMessage, ' ');
-  LX := atoi(LXText, -1);
-  LY := atoi(LYText, -1);
+  TDelphiRoutines.splitstring_ch(ASecond, LXText, LRest, ' ');
+  TDelphiRoutines.splitstring_ch(LRest, LYText, LMessage, ' ');
+  LX := TDelphiRoutines.atoi(LXText, -1);
+  LY := TDelphiRoutines.atoi(LYText, -1);
 
   TScriptOverlayImports.overlay.AddText(LTicks, LMessage, AAlign, LX, LY);
 end;
@@ -123,22 +123,22 @@ begin
     Exit;
   end;
 
-  LTicks := atoi(AFirst, -1);
+  LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
-  splitstring_ch(ASecond, LXText, LRest, ' ');
-  splitstring_ch(LRest, LYText, LTail, ' ');
-  LX := atoi(LXText, -1);
-  LY := atoi(LYText, -1);
-  splitstring_ch(LTail, LRedText, LRest, ' ');
-  splitstring_ch(LRest, LGreenText, LBlueText, ' ');
-  LRed := atoi(LRedText, 0);
-  LGreen := atoi(LGreenText, 0);
-  LBlue := atoi(LBlueText, 0);
+  TDelphiRoutines.splitstring_ch(ASecond, LXText, LRest, ' ');
+  TDelphiRoutines.splitstring_ch(LRest, LYText, LTail, ' ');
+  LX := TDelphiRoutines.atoi(LXText, -1);
+  LY := TDelphiRoutines.atoi(LYText, -1);
+  TDelphiRoutines.splitstring_ch(LTail, LRedText, LRest, ' ');
+  TDelphiRoutines.splitstring_ch(LRest, LGreenText, LBlueText, ' ');
+  LRed := TDelphiRoutines.atoi(LRedText, 0);
+  LGreen := TDelphiRoutines.atoi(LGreenText, 0);
+  LBlue := TDelphiRoutines.atoi(LBlueText, 0);
 
   TScriptOverlayImports.overlay.AddPixel(LTicks, LRed, LGreen, LBlue, LX, LY);
 end;
@@ -197,7 +197,7 @@ begin
     Exit;
   end;
 
-  LTicks := atoi(AFirst, -1);
+  LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
@@ -249,7 +249,7 @@ begin
     Exit;
   end;
 
-  LTicks := atoi(AFirst, -1);
+  LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
@@ -301,7 +301,7 @@ begin
     Exit;
   end;
 
-  LTicks := atoi(AFirst, -1);
+  LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
@@ -345,7 +345,7 @@ begin
     Exit;
   end;
 
-  LTicks := atoi(AFirst, -1);
+  LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);

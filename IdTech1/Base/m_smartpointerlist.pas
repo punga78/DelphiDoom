@@ -100,7 +100,7 @@ begin
       newsize := fRealSize + 128
     else
       newsize := fRealSize + 256;
-    realloc(pointer(fList), fRealSize * SizeOf(pointer), newsize * SizeOf(pointer));
+    TDelphiRoutines.realloc(pointer(fList), fRealSize * SizeOf(pointer), newsize * SizeOf(pointer));
     fRealSize := newsize;
   end;
   fList[fNumItems] := value;
@@ -160,7 +160,7 @@ end;
 //==============================================================================
 procedure TSmartPointerList.Clear;
 begin
-  realloc(pointer(fList), fNumItems * SizeOf(pointer), 0);
+  TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(pointer), 0);
   fList := nil;
   fNumItems := 0;
   fRealSize := 0;

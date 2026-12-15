@@ -74,9 +74,9 @@ begin
   nummobjtypes := DO_NUMMOBJTYPES + Random(40);
   numstates := 12 + Random(40);
   numsprites := 3 + Random(5);
-  mobjinfo := mallocz(MAXTABLE * SizeOf(mobjinfo_t));
-  states := mallocz(MAXTABLE * SizeOf(state_t));
-  sprnames := mallocz((numsprites + 1) * 4);
+  mobjinfo := TDelphiRoutines.mallocz(MAXTABLE * SizeOf(mobjinfo_t));
+  states := TDelphiRoutines.mallocz(MAXTABLE * SizeOf(state_t));
+  sprnames := TDelphiRoutines.mallocz((numsprites + 1) * 4);
   for LIndex := 0 to numsprites - 1 do
     sprnames[LIndex] := Ord('A') + Ord(Chr(Ord('A') + LIndex)) shl 8 + Ord('R') shl 16 + Ord('S') shl 24;
 
@@ -152,9 +152,9 @@ var
 begin
   for LState := 0 to numstates - 1 do
     states[LState].owners.Free;
-  memfree(pointer(mobjinfo), MAXTABLE * SizeOf(mobjinfo_t));
-  memfree(pointer(states), MAXTABLE * SizeOf(state_t));
-  memfree(pointer(sprnames), (numsprites + 1) * 4);
+  TDelphiRoutines.memfree(pointer(mobjinfo), MAXTABLE * SizeOf(mobjinfo_t));
+  TDelphiRoutines.memfree(pointer(states), MAXTABLE * SizeOf(state_t));
+  TDelphiRoutines.memfree(pointer(sprnames), (numsprites + 1) * 4);
   legacy_statenames.Free;
   infighting_groups.Free;
   projectile_groups.Free;

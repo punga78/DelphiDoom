@@ -857,7 +857,7 @@ begin
     shotnumber := TSystemRoutines.I_GetTime;
     if shotnumber <> lastshotnumber then
     begin
-      D_Screenshot.Take(IntToStrZFill(8, shotnumber), true);
+      D_Screenshot.Take(TDelphiRoutines.IntToStrZfill(8, shotnumber), true);
       inc(shotnumber);
     end;
   end;
@@ -1435,7 +1435,7 @@ begin
     // first add the *.GWA file.
       if autoloadgwafiles then
       begin
-        ext := strupper(fext(fname2));
+        ext := TDelphiRoutines.strupper(TDelphiRoutines.fext(fname2));
         if ext = '.WAD' then
         begin
           gwafname := fname2;
@@ -1451,7 +1451,7 @@ begin
             MkDir(path);
             path := path + 'BSP\';
             MkDir(path);
-            gwafname := path + fname(gwafname);
+            gwafname := path + TDelphiRoutines.fname(gwafname);
             if TDelphiRoutines.fexists(gwafname) then
               TMainLocalRoutines.wadfiles.Add(gwafname)
             else if TMainLocalRoutines.D_GlbspRunner.BuildGlFriendly(fname2, gwafname) then
@@ -1710,7 +1710,7 @@ begin
   end;
 
   if (Pos('*', parm) > 0) or (Pos('?', parm) > 0) then // It's a mask
-    files := findfiles(parm)
+    files := TDelphiRoutines.findfiles(parm)
   else
   begin
     files := TDStringList.Create;
@@ -1859,7 +1859,7 @@ begin
   end;
   SetLength(wadnames, wadfiles.Count);
   for i := 0 to wadfiles.Count - 1 do
-    wadnames[i] := strupper(fname(wadfiles[i]));
+    wadnames[i] := TDelphiRoutines.strupper(TDelphiRoutines.fname(wadfiles[i]));
   gamedirectorystring := TPakGameDirectories.Compose(gamedirectorystring, wadnames);
 
   TGameDefState.gamedirectories := TPakRoutines.PAK_GetDirectoryListFromString(gamedirectorystring);
@@ -2020,7 +2020,7 @@ begin
   p := TArgvRoutines.M_CheckParm('-lightboostfactor');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
-    p := atoi(myargv[p + 1], -1);
+    p := TDelphiRoutines.atoi(myargv[p + 1], -1);
     if (p >= LFACTORMIN) and (p <= LFACTORMAX) then
       lightboostfactor := p
     else
@@ -2267,7 +2267,7 @@ begin
 
   TMainLocalRoutines.D_AddWADFiles('-file');
   for p := 1 to 9 do
-    TMainLocalRoutines.D_AddWADFiles('-file' + itoa(p));
+    TMainLocalRoutines.D_AddWADFiles('-file' + TDelphiRoutines.itoa(p));
   TMainLocalRoutines.D_AddWADFiles('-lfile');  // JVAL launcher specific
 
   TStartupConsoleRoutines.SUC_Progress(9);
@@ -2283,7 +2283,7 @@ begin
 
   TMainLocalRoutines.D_AddPAKFiles('-pakfile');
   for p := 1 to 9 do
-    TMainLocalRoutines.D_AddPAKFiles('-pakfile' + itoa(p));
+    TMainLocalRoutines.D_AddPAKFiles('-pakfile' + TDelphiRoutines.itoa(p));
 
   TStartupConsoleRoutines.SUC_Progress(15);
 
@@ -2320,7 +2320,7 @@ begin
   p := TArgvRoutines.M_CheckParm('-episode');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
-    startepisode := atoi(myargv[p + 1]);
+    startepisode := TDelphiRoutines.atoi(myargv[p + 1]);
     startmap := 1;
     autostart := true;
   end;
@@ -2328,8 +2328,8 @@ begin
   p := TArgvRoutines.M_CheckParm('-timer');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) and (TGameSession.DeathMatch <> 0) then
   begin
-    _time := atoi(myargv[p + 1]);
-    printf('Levels will end after %d minute' + decide(_time > 1, 's', '') + #13#10, [_time]);
+    _time := TDelphiRoutines.atoi(myargv[p + 1]);
+    printf('Levels will end after %d minute' + TDelphiRoutines.decide(_time > 1, 's', '') + #13#10, [_time]);
   end;
 
   p := TArgvRoutines.M_CheckParm('-avg');
@@ -2353,7 +2353,7 @@ begin
   p := TArgvRoutines.M_CheckParm('-zone');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
-    TSystemRoutines.mb_used := atoi(myargv[p + 1]);
+    TSystemRoutines.mb_used := TDelphiRoutines.atoi(myargv[p + 1]);
     if TSystemRoutines.mb_used < mb_min then
     begin
       printf('Zone memory allocation needs at least %d MB (%d).'#13#10, [mb_min, TSystemRoutines.mb_used]);
@@ -2389,7 +2389,7 @@ begin
 
   for p := 1 to TArgvRoutines.myargc do
   begin
-    uext := strupper(fext(myargv[p]));
+    uext := TDelphiRoutines.strupper(TDelphiRoutines.fext(myargv[p]));
     if (uext = '.WAD') or (uext = '.IWAD') or (uext = '.OUT') then
       D_AddFile(D_FileInDoomPath(myargv[p]));
     if (uext = '.PK3') or
@@ -2458,7 +2458,7 @@ begin
     lump := TWadRoutines.W_CheckNumForName('GAMEDEF');
     if lump >= 0 then
     begin
-      if strupper(TWadRoutines.W_LumpCRC32(lump)) <> '1468BDEC' then
+      if TDelphiRoutines.strupper(TWadRoutines.W_LumpCRC32(lump)) <> '1468BDEC' then
         TDehBaseRoutines.DEH_ParseLumpNum(lump);
     end
     else
@@ -2567,8 +2567,8 @@ begin
   p := TArgvRoutines.M_CheckParm('-warp');
   if (p <> 0) and (p < TArgvRoutines.myargc - 2) then
   begin
-    startepisode := atoi(myargv[p + 1]);
-    startmap := atoi(myargv[p + 2]);
+    startepisode := TDelphiRoutines.atoi(myargv[p + 1]);
+    startmap := TDelphiRoutines.atoi(myargv[p + 2]);
     autostart := true;
   end;
 
@@ -2594,7 +2594,7 @@ begin
         j := 1;
         while j <= 9 do
         begin
-          if TWadRoutines.W_CheckNumForName('e' + itoa(i) + 'm' + itoa(j)) < 0 then
+          if TWadRoutines.W_CheckNumForName('e' + TDelphiRoutines.itoa(i) + 'm' + TDelphiRoutines.itoa(j)) < 0 then
           begin
             I_DevError(s_error);
             j := 9;
@@ -2667,7 +2667,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(70);
 
-  printf('R_Init: Init %s refresh daemon.'#13#10, [strupper(_GAME)]);
+  printf('R_Init: Init %s refresh daemon.'#13#10, [TDelphiRoutines.strupper(_GAME)]);
   TRendererMain.R_Init;
 
   TStartupConsoleRoutines.SUC_Progress(80);
@@ -2707,7 +2707,7 @@ begin
   if (p > 0) and (p < TArgvRoutines.myargc - 1) then
   begin
   // for statistics driver
-    TGameSession.statcopy := pointer(atoi(myargv[p + 1]));
+    TGameSession.statcopy := pointer(TDelphiRoutines.atoi(myargv[p + 1]));
     printf('External statistics registered.'#13#10);
   end;
 
@@ -2742,7 +2742,7 @@ begin
   if (p > 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     inc(p);
-    kparm := strupper(myargv[p]);
+    kparm := TDelphiRoutines.strupper(myargv[p]);
     if (kparm = '0') or (kparm = 'ARROWS') then
       TMenuRoutines.M_SetKeyboardMode(0)
     else if (kparm = '1') or (kparm = 'WASD') then
@@ -2819,7 +2819,7 @@ begin
     main_console.Shutdown;
   printf('P_ShutDown: Shut down Playloop state.'#13#10);
   TMainLocalRoutines.D_LevelLoader.ShutDown;
-  printf('R_ShutDown: Shut down %s refresh daemon.', [strupper(_GAME)]);
+  printf('R_ShutDown: Shut down %s refresh daemon.', [TDelphiRoutines.strupper(_GAME)]);
   TRendererMain.R_ShutDown;
   printf('Info_ShutDownRandom: Shut down randomizers.'#13#10);
   TInfoRandomRoutines.Info_ShutDownRandom;

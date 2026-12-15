@@ -119,7 +119,7 @@ begin
   end;
 
   LSourceSize := LStreamIn.Size;
-  LSource := malloc(LSourceSize);
+  LSource := TDelphiRoutines.malloc(LSourceSize);
   try
     LStreamIn.Seek(0, sFromBeginning);
     LStreamIn.Read(LSource^, LSourceSize);
@@ -130,7 +130,7 @@ begin
         LWav := nil;
     end;
   finally
-    memfree(LSource, LSourceSize);
+    TDelphiRoutines.memfree(LSource, LSourceSize);
     LStreamIn.Free;
   end;
 

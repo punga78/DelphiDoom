@@ -42,7 +42,7 @@ function TTestStartupTurboScale.OldScale(const AArgument: string): Integer;
 var
   scale: Integer;
 begin
-  scale := atoi(AArgument, 200);
+  scale := TDelphiRoutines.atoi(AArgument, 200);
   if scale < 10 then
     scale := 10
   else if scale > 200 then

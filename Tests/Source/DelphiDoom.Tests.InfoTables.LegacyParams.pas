@@ -214,7 +214,7 @@ begin
 
   for i := 0 to High(lst) do
   begin
-    if StrIsInteger(lst[i]) then
+    if TDelphiRoutines.StrIsInteger(lst[i]) then
     begin
       AddParam(0, lst[i])
     end
@@ -232,15 +232,15 @@ begin
 
       if lstparam.Count > 0 then
       begin
-        token := strupper(lstparam[0]);
-        utoken := strupper(token);
+        token := TDelphiRoutines.strupper(lstparam[0]);
+        utoken := TDelphiRoutines.strupper(token);
         if utoken = 'RANDOM' then
         begin
           if lstparam.Count <= 3 then
           begin
             ok := true;
             for j := 1 to lstparam.Count - 1 do
-              ok := ok and StrIsInteger(lstparam[j]);
+              ok := ok and TDelphiRoutines.StrIsInteger(lstparam[j]);
             if ok then
               AddParam(GLBF_RANDOM, 'RANDOM ' + lstparam[1] + ' ' + lstparam[2])
             else
@@ -333,7 +333,7 @@ end;
 destructor TLegacyParamList.Destroy;
 begin
   if fNumItems > 0 then
-    realloc(pointer(fList), fNumItems * SizeOf(customparam_t), 0);
+    TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(customparam_t), 0);
 end;
 
 //==============================================================================
@@ -348,10 +348,10 @@ var
   token, token1, token2: string;
   utoken: string;
 begin
-  realloc(pointer(fList), fNumItems * SizeOf(customparam_t), (fNumItems + 1) * SizeOf(customparam_t));
+  TDelphiRoutines.realloc(pointer(fList), fNumItems * SizeOf(customparam_t), (fNumItems + 1) * SizeOf(customparam_t));
   fList[fNumItems].flags := 0;
-  splitstring_ch(value, token1, token);
-  utoken := strupper(token1);
+  TDelphiRoutines.splitstring_ch(value, token1, token);
+  utoken := TDelphiRoutines.strupper(token1);
   if (utoken = 'RANDOM') and (parmtype = GLBF_RANDOM) then
   begin
     fList[fNumItems].globalidx := GLBF_RANDOM;
@@ -364,16 +364,16 @@ begin
     end
     else
     begin
-      splitstring_ch(token, token1, token2);
+      TDelphiRoutines.splitstring_ch(token, token1, token2);
       if token2 = '' then
       begin
         fList[fNumItems].i_parm1 := 0;
-        fList[fNumItems].i_parm2 := atoi(token1, 255);
+        fList[fNumItems].i_parm2 := TDelphiRoutines.atoi(token1, 255);
       end
       else
       begin
-        fList[fNumItems].i_parm1 := atoi(token1, 0);
-        fList[fNumItems].i_parm2 := atoi(token2, 255);
+        fList[fNumItems].i_parm1 := TDelphiRoutines.atoi(token1, 0);
+        fList[fNumItems].i_parm2 := TDelphiRoutines.atoi(token2, 255);
       end;
     end;
   end
@@ -389,16 +389,16 @@ begin
     end
     else
     begin
-      splitstring_ch(token, token1, token2);
+      TDelphiRoutines.splitstring_ch(token, token1, token2);
       if token2 = '' then
       begin
         fList[fNumItems].f_parm1 := 0;
-        fList[fNumItems].f_parm2 := atof(token1, 255);
+        fList[fNumItems].f_parm2 := TDelphiRoutines.atof(token1, 255);
       end
       else
       begin
-        fList[fNumItems].f_parm1 := atof(token1, 0);
-        fList[fNumItems].f_parm2 := atof(token2, 255);
+        fList[fNumItems].f_parm1 := TDelphiRoutines.atof(token1, 0);
+        fList[fNumItems].f_parm2 := TDelphiRoutines.atof(token2, 255);
       end;
     end;
   end
@@ -465,15 +465,15 @@ begin
       fList[fNumItems].globalidx := parmtype;
       fList[fNumItems].s_param := ShortString(value);
       if TDelphiRoutines.StrIsFloat(value) then
-        if not StrIsInteger(value) then
+        if not TDelphiRoutines.StrIsInteger(value) then
           fList[fNumItems].flags := fList[fNumItems].flags or CPFLG_FLOATSTRING;
     end;
     if parmtype = 0 then
     begin
       fList[fNumItems].globalidx := 0;
-      ival := atoi(value);
+      ival := TDelphiRoutines.atoi(value);
       fList[fNumItems].i_param := ival;
-      fList[fNumItems].computed := itoa(ival) = value;
+      fList[fNumItems].computed := TDelphiRoutines.itoa(ival) = value;
       if fList[fNumItems].computed then
       begin
         fList[fNumItems].f_param := ival;
@@ -481,7 +481,7 @@ begin
       end
       else
       begin
-        fval := atof(value);
+        fval := TDelphiRoutines.atof(value);
         fList[fNumItems].f_param := fval;
         fList[fNumItems].fx_param := round(fval * FRACUNIT);
         fList[fNumItems].computed := TDelphiRoutines.ftoa(ival) = value;
@@ -526,15 +526,15 @@ begin
         result := round(fList[index].f_parm1 + (Legacy_NRandom * (fList[index].f_parm2 - fList[index].f_parm1 + 1)) / 256);
       GLBF_EVALUATE,
       GLBF_FORCE_EVALUATE:
-        result := round(atof(Evaluator.Evaluate(fActor, string(fList[index].s_param))));
+        result := round(TDelphiRoutines.atof(Evaluator.Evaluate(fActor, string(fList[index].s_param))));
       GLBF_MAP_STRING:
-        result := atoi(PS_GetMapStr(string(fList[index].s_param)), 0);
+        result := TDelphiRoutines.atoi(PS_GetMapStr(string(fList[index].s_param)), 0);
       GLBF_MAP_INTEGER:
         result := PS_GetMapInt(string(fList[index].s_param));
       GLBF_MAP_FLOAT:
         result := round(PS_GetMapFloat(string(fList[index].s_param)));
       GLBF_WORLD_STRING:
-        result := atoi(PS_GetWorldStr(string(fList[index].s_param)), 0);
+        result := TDelphiRoutines.atoi(PS_GetWorldStr(string(fList[index].s_param)), 0);
       GLBF_WORLD_INTEGER:
         result := PS_GetWorldInt(string(fList[index].s_param));
       GLBF_WORLD_FLOAT:
@@ -628,15 +628,15 @@ begin
         result := (fList[index].f_parm1 * FRACUNIT + Legacy_NRandom * (fList[index].f_parm2 - fList[index].f_parm1 + 1) * 256) / FRACUNIT;
       GLBF_EVALUATE,
       GLBF_FORCE_EVALUATE:
-        result := atof(Evaluator.Evaluate(fActor, string(fList[index].s_param)));
+        result := TDelphiRoutines.atof(Evaluator.Evaluate(fActor, string(fList[index].s_param)));
       GLBF_MAP_STRING:
-        result := atof(PS_GetMapStr(string(fList[index].s_param)), 0.0);
+        result := TDelphiRoutines.atof(PS_GetMapStr(string(fList[index].s_param)), 0.0);
       GLBF_MAP_INTEGER:
         result := PS_GetMapInt(string(fList[index].s_param));
       GLBF_MAP_FLOAT:
         result := PS_GetMapFloat(string(fList[index].s_param));
       GLBF_WORLD_STRING:
-        result := atof(PS_GetWorldStr(string(fList[index].s_param)), 0.0);
+        result := TDelphiRoutines.atof(PS_GetWorldStr(string(fList[index].s_param)), 0.0);
       GLBF_WORLD_INTEGER:
         result := PS_GetWorldInt(string(fList[index].s_param));
       GLBF_WORLD_FLOAT:
@@ -731,15 +731,15 @@ begin
         result := round(fList[index].f_parm1 * FRACUNIT + Legacy_NRandom * (fList[index].f_parm2 - fList[index].f_parm1 + 1) * 256);
       GLBF_EVALUATE,
       GLBF_FORCE_EVALUATE:
-        result := round(atof(Evaluator.Evaluate(fActor, string(fList[index].s_param))) * FRACUNIT);
+        result := round(TDelphiRoutines.atof(Evaluator.Evaluate(fActor, string(fList[index].s_param))) * FRACUNIT);
       GLBF_MAP_STRING:
-        result := round(atof(PS_GetMapStr(string(fList[index].s_param)), 0.0) * FRACUNIT);
+        result := round(TDelphiRoutines.atof(PS_GetMapStr(string(fList[index].s_param)), 0.0) * FRACUNIT);
       GLBF_MAP_INTEGER:
         result := PS_GetMapInt(string(fList[index].s_param)) * FRACUNIT;
       GLBF_MAP_FLOAT:
         result := round(PS_GetMapFloat(string(fList[index].s_param)) * FRACUNIT);
       GLBF_WORLD_STRING:
-        result := round(atof(PS_GetWorldStr(string(fList[index].s_param)), 0.0) * FRACUNIT);
+        result := round(TDelphiRoutines.atof(PS_GetWorldStr(string(fList[index].s_param)), 0.0) * FRACUNIT);
       GLBF_WORLD_INTEGER:
         result := PS_GetWorldInt(string(fList[index].s_param)) * FRACUNIT;
       GLBF_WORLD_FLOAT:
@@ -805,7 +805,7 @@ begin
   if (index >= 0) and (index < fNumItems) then
   begin
     if fList[index].flags and CPFLG_FLOATSTRING <> 0 then
-      result := FloatToFixed(atof(string(fList[index].s_param)))
+      result := FloatToFixed(TDelphiRoutines.atof(string(fList[index].s_param)))
     else
       result := GetInteger(index);
   end
@@ -825,7 +825,7 @@ begin
   if (index >= 0) and (index < fNumItems) then
   begin
     ret := Evaluator.Evaluate(fActor, string(fList[index].s_param));
-    result := strupper(TDelphiRoutines.RemoveQuotesFromString(ret)) = 'TRUE';
+    result := TDelphiRoutines.strupper(TDelphiRoutines.RemoveQuotesFromString(ret)) = 'TRUE';
   end
   else
     result := false;
@@ -848,13 +848,13 @@ begin
       GLBF_MAP_STRING:
         result := PS_GetMapStr(string(fList[index].s_param));
       GLBF_MAP_INTEGER:
-        result := itoa(PS_GetMapInt(string(fList[index].s_param)));
+        result := TDelphiRoutines.itoa(PS_GetMapInt(string(fList[index].s_param)));
       GLBF_MAP_FLOAT:
         result := TDelphiRoutines.ftoa(PS_GetMapFloat(string(fList[index].s_param)));
       GLBF_WORLD_STRING:
         result := PS_GetWorldStr(string(fList[index].s_param));
       GLBF_WORLD_INTEGER:
-        result := itoa(PS_GetWorldInt(string(fList[index].s_param)));
+        result := TDelphiRoutines.itoa(PS_GetWorldInt(string(fList[index].s_param)));
       GLBF_WORLD_FLOAT:
         result := TDelphiRoutines.ftoa(PS_GetWorldFloat(string(fList[index].s_param)));
       GLBF_MOBJ_CUSTOMPARM:
@@ -864,7 +864,7 @@ begin
           begin
             parm := P_GetMobjCustomParam(fActor, string(fList[index].s_param));
             if parm <> nil then
-              result := itoa(parm.value);
+              result := TDelphiRoutines.itoa(parm.value);
           end;
         end;
       GLBF_MOBJ_TARGETCUSTOMPARM:
@@ -875,7 +875,7 @@ begin
             begin
               parm := P_GetMobjCustomParam(Pmobj_t(fActor).target, string(fList[index].s_param));
               if parm <> nil then
-                result := itoa(parm.value);
+                result := TDelphiRoutines.itoa(parm.value);
             end;
         end;
       GLBF_MOBJ_MASTERCUSTOMPARM:
@@ -886,7 +886,7 @@ begin
             begin
               parm := P_GetMobjCustomParam(Pmobj_t(fActor).master, string(fList[index].s_param));
               if parm <> nil then
-                result := itoa(parm.value);
+                result := TDelphiRoutines.itoa(parm.value);
             end;
         end;
       GLBF_MOBJ_TRACERCUSTOMPARM:
@@ -897,7 +897,7 @@ begin
             begin
               parm := P_GetMobjCustomParam(Pmobj_t(fActor).tracer, string(fList[index].s_param));
               if parm <> nil then
-                result := itoa(parm.value);
+                result := TDelphiRoutines.itoa(parm.value);
             end;
         end;
       else
@@ -926,13 +926,13 @@ begin
       GLBF_MAP_STRING:
         result := PS_GetMapStr(string(fList[index].s_param));
       GLBF_MAP_INTEGER:
-        result := itoa(PS_GetMapInt(string(fList[index].s_param)));
+        result := TDelphiRoutines.itoa(PS_GetMapInt(string(fList[index].s_param)));
       GLBF_MAP_FLOAT:
         result := TDelphiRoutines.ftoa(PS_GetMapFloat(string(fList[index].s_param)));
       GLBF_WORLD_STRING:
         result := PS_GetWorldStr(string(fList[index].s_param));
       GLBF_WORLD_INTEGER:
-        result := itoa(PS_GetWorldInt(string(fList[index].s_param)));
+        result := TDelphiRoutines.itoa(PS_GetWorldInt(string(fList[index].s_param)));
       GLBF_WORLD_FLOAT:
         result := TDelphiRoutines.ftoa(PS_GetWorldFloat(string(fList[index].s_param)));
       GLBF_MOBJ_CUSTOMPARM:
@@ -942,7 +942,7 @@ begin
           begin
             parm := P_GetMobjCustomParam(fActor, string(fList[index].s_param));
             if parm <> nil then
-              result := itoa(parm.value);
+              result := TDelphiRoutines.itoa(parm.value);
           end;
         end;
       GLBF_MOBJ_TARGETCUSTOMPARM:
@@ -953,7 +953,7 @@ begin
             begin
               parm := P_GetMobjCustomParam(Pmobj_t(fActor).target, string(fList[index].s_param));
               if parm <> nil then
-                result := itoa(parm.value);
+                result := TDelphiRoutines.itoa(parm.value);
             end;
         end;
       GLBF_MOBJ_MASTERCUSTOMPARM:
@@ -964,7 +964,7 @@ begin
             begin
               parm := P_GetMobjCustomParam(Pmobj_t(fActor).master, string(fList[index].s_param));
               if parm <> nil then
-                result := itoa(parm.value);
+                result := TDelphiRoutines.itoa(parm.value);
             end;
         end;
       GLBF_MOBJ_TRACERCUSTOMPARM:
@@ -975,7 +975,7 @@ begin
             begin
               parm := P_GetMobjCustomParam(Pmobj_t(fActor).tracer, string(fList[index].s_param));
               if parm <> nil then
-                result := itoa(parm.value);
+                result := TDelphiRoutines.itoa(parm.value);
             end;
         end;
       else
@@ -1002,36 +1002,36 @@ begin
     Exit;
   end;
 
-  if toupper(token[1]) = 'R' then // Speedup Hack :)
+  if TDelphiRoutines.toupper(token[1]) = 'R' then // Speedup Hack :)
   begin
     sl := TDelphiRoutines.wordstolist(token, ['(', ')', ' ', ',', '[', ']']);
     if sl.Count > 1 then
     begin
-      if strupper(sl.strings[0]) = 'RANDOMPICK' then
+      if TDelphiRoutines.strupper(sl.strings[0]) = 'RANDOMPICK' then
       begin
         sl.Delete(0);
         Result := TDelphiRoutines.RemoveQuotesFromString(sl.Strings[Legacy_NRandom mod sl.Count]);
         sl.Free;
         Exit;
       end
-      else if strupper(sl.strings[0]) = 'RANDOM' then
+      else if TDelphiRoutines.strupper(sl.strings[0]) = 'RANDOM' then
       begin
         if sl.Count > 2 then
         begin
-          r1 := atoi(sl.strings[1]);
-          r2 := atoi(sl.strings[2]);
+          r1 := TDelphiRoutines.atoi(sl.strings[1]);
+          r2 := TDelphiRoutines.atoi(sl.strings[2]);
         end
         else if sl.count = 2 then
         begin
           r1 := 0;
-          r2 := atoi(sl.strings[1]);
+          r2 := TDelphiRoutines.atoi(sl.strings[1]);
         end
         else
         begin
           r1 := 0;
           r2 := 255;
         end;
-        Result := itoa(r1 + (Legacy_NRandom * (r2 - r1 + 1)) div 256);
+        Result := TDelphiRoutines.itoa(r1 + (Legacy_NRandom * (r2 - r1 + 1)) div 256);
         sl.Free;
         Exit;
       end;

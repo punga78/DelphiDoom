@@ -6887,7 +6887,7 @@ begin
 
   if not actor.state.params.IsComputed[0] then
   begin
-    scolor := strupper(strtrim(actor.state.params.StrVal[0]));
+    scolor := TDelphiRoutines.strupper(TDelphiRoutines.strtrim(actor.state.params.StrVal[0]));
     if scolor = 'WHITE' then
       actor.state.params.IntVal[0] := ACL_WHITE
     else if scolor = 'RED' then
@@ -7048,7 +7048,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
     exit;
 
-  sflag := strupper(actor.state.params.StrVal[0]);
+  sflag := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
   change := actor.state.params.BoolVal[1];
 
   idx := TDehMainRoutines.mobj_flags.IndexOf(sflag);
@@ -7481,7 +7481,7 @@ begin
 
   if not actor.state.params.IsComputed[0] then
   begin
-    sarg := strupper(actor.state.params.StrVal[0]);
+    sarg := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
     if sarg = 'C_ARG1' then
       actor.state.params.IntVal[0] := 0
     else if sarg = 'C_ARG2' then
@@ -7547,7 +7547,7 @@ begin
 
   if not actor.state.params.IsComputed[0] then
   begin
-    sarg := strupper(actor.state.params.StrVal[0]);
+    sarg := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
     if sarg = 'C_ARG1' then
       actor.state.params.IntVal[0] := 0
     else if sarg = 'C_ARG2' then
@@ -7584,7 +7584,7 @@ begin
 
   if not actor.state.params.IsComputed[0] then
   begin
-    sarg := strupper(actor.state.params.StrVal[0]);
+    sarg := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
     if sarg = 'C_ARG1' then
       actor.state.params.IntVal[0] := 0
     else if sarg = 'C_ARG2' then
@@ -7621,7 +7621,7 @@ begin
 
   if not actor.state.params.IsComputed[0] then
   begin
-    sarg := strupper(actor.state.params.StrVal[0]);
+    sarg := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
     if sarg = 'C_ARG1' then
       actor.state.params.IntVal[0] := 0
     else if sarg = 'C_ARG2' then
@@ -7658,7 +7658,7 @@ begin
 
   if not actor.state.params.IsComputed[0] then
   begin
-    sarg := strupper(actor.state.params.StrVal[0]);
+    sarg := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
     if sarg = 'C_ARG1' then
       actor.state.params.IntVal[0] := 0
     else if sarg = 'C_ARG2' then
@@ -7730,7 +7730,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
     exit;
 
-  sflag := strupper(actor.state.params.StrVal[0]);
+  sflag := TDelphiRoutines.strupper(actor.state.params.StrVal[0]);
 
   dojump := false;
 
@@ -9850,7 +9850,7 @@ begin
     exit;
   end;
 
-  sflag := strtrim(strupper(aflag));
+  sflag := TDelphiRoutines.strtrim(TDelphiRoutines.strupper(aflag));
   if sflag = '' then
   begin
     result := false;
@@ -10519,9 +10519,9 @@ begin
     else
       tmpargs[i] := deh_action.DefaultArguments[i];
     if i = 0 then
-      sargs := itoa(tmpargs[i])
+      sargs := TDelphiRoutines.itoa(tmpargs[i])
     else
-      sargs := sargs + ', ' + itoa(tmpargs[i]);
+      sargs := sargs + ', ' + TDelphiRoutines.itoa(tmpargs[i]);
   end;
 
   // only numbers (the default arguments): the list never asks the evaluator

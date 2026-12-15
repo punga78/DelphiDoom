@@ -164,7 +164,7 @@ begin
   // for the tests at runtime: at the skills of a script no plasma bomb of E1M1 can be reached
   LIndex := TArgvRoutines.M_CheckParm('-radixbombs');
   if (LIndex > 0) and (LIndex < TArgvRoutines.myargc - 1) then
-    TRadixPlayerStateRoutines.RX_PlayerState(AP).plasmabombs := atoi(myargv[LIndex + 1]);
+    TRadixPlayerStateRoutines.RX_PlayerState(AP).plasmabombs := TDelphiRoutines.atoi(myargv[LIndex + 1]);
 end;
 
 //==============================================================================

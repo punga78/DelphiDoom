@@ -148,157 +148,9 @@ procedure printf(const AFmt: string; const AArgs: array of const); overload;
 
 //==============================================================================
 //
-// itoa
-//
-//==============================================================================
-function itoa(AValue: integer): string;
-
-//==============================================================================
-//
 // ftoafmt
 //
 //==============================================================================
-
-//==============================================================================
-//
-// atoi
-//
-//==============================================================================
-function atoi(const AText: string): integer; overload;
-
-//==============================================================================
-//
-// atoi
-//
-//==============================================================================
-function atoi(const AText: string; const ADefault: integer): integer; overload;
-
-//==============================================================================
-//
-// atof
-//
-//==============================================================================
-function atof(const AText: string): single; overload;
-
-//==============================================================================
-//
-// atof
-//
-//==============================================================================
-function atof(const AText: string; const ADefault: single): single; overload;
-
-//==============================================================================
-//
-// malloc
-//
-//==============================================================================
-function malloc(const ASize: integer): Pointer;
-
-//==============================================================================
-//
-// mallocz
-//
-//==============================================================================
-function mallocz(const ASize: integer): Pointer;
-
-//==============================================================================
-//
-// realloc
-//
-//==============================================================================
-procedure realloc(var APointer: pointer; const AOldSize, ANewSize: integer);
-
-//==============================================================================
-//
-// memfree
-//
-//==============================================================================
-procedure memfree(var APointer: pointer; const ASize: integer);
-
-//==============================================================================
-//
-// IntToStrZfill
-//
-//==============================================================================
-function IntToStrZfill(const ADigits: integer; const AValue: integer): string;
-
-//==============================================================================
-//
-// decide
-//
-//==============================================================================
-function decide(const ACondition: boolean;
-  const AIfTrue: integer; const AIfFalse: integer): integer; overload;
-
-//==============================================================================
-//
-// decide
-//
-//==============================================================================
-function decide(const ACondition: boolean;
-  const AIfTrue: boolean; const AIfFalse: boolean): boolean; overload;
-
-//==============================================================================
-//
-// decide
-//
-//==============================================================================
-function decide(const ACondition: boolean;
-  const AIfTrue: string; const AIfFalse: string): string; overload;
-
-//==============================================================================
-//
-// decide
-//
-//==============================================================================
-function decide(const ACondition: boolean;
-  const AIfTrue: pointer; const AIfFalse: pointer): pointer; overload;
-
-//==============================================================================
-//
-// decide
-//
-//==============================================================================
-function decide(const ACondition: integer;
-  const AIfTrue: integer; const AIfFalse: integer): integer; overload;
-
-//==============================================================================
-//
-// decide
-//
-//==============================================================================
-function decide(const ACondition: integer;
-  const AIfTrue: boolean; const AIfFalse: boolean): boolean; overload;
-
-//==============================================================================
-//
-// decide
-//
-//==============================================================================
-function decide(const ACondition: integer;
-  const AIfTrue: string; const AIfFalse: string): string; overload;
-
-//==============================================================================
-//
-// decide
-//
-//==============================================================================
-function decide(const ACondition: integer;
-  const AIfTrue: pointer; const AIfFalse: pointer): pointer; overload;
-
-//==============================================================================
-//
-// fext
-//
-//==============================================================================
-function fext(const AFileName: string): string;
-
-//==============================================================================
-//
-// fname
-//
-//==============================================================================
-function fname(const AFileName: string): string;
 
 const
   fCreate = 0;
@@ -689,13 +541,6 @@ type
 
 //==============================================================================
 //
-// findfiles
-//
-//==============================================================================
-function findfiles(const AMask: string): TDStringList;
-
-//==============================================================================
-//
 // fprintf
 //
 //==============================================================================
@@ -731,21 +576,6 @@ function tan(const AX: extended): extended;
 
 //==============================================================================
 //
-// strupper
-//
-//==============================================================================
-function strupper(const AText: string): string;
-
-//==============================================================================
-//
-// toupper
-//
-//==============================================================================
-function toupper(ACh: Char): Char; overload;
-function toupper(ACh: AnsiChar): AnsiChar; overload;
-
-//==============================================================================
-//
 // ZeroMemory
 //
 //==============================================================================
@@ -753,44 +583,9 @@ procedure ZeroMemory(const ADestination: pointer; const ACount: integer);
 
 //==============================================================================
 //
-// fopen
-//
-//==============================================================================
-function fopen(var AFile: file; const AFileName: string; const AMode: integer): boolean;
-
-//==============================================================================
-//
-// strtrim
-//
-//==============================================================================
-function strtrim(const AText: string): string;
-
-//==============================================================================
-//
 // capitalizedstring
 //
 //==============================================================================
-
-//==============================================================================
-//
-// splitstring
-//
-//==============================================================================
-procedure splitstring(const AInput: string; var AOutput1, AOutput2: string; const ASplitter: string = ' '); overload;
-
-//==============================================================================
-//
-// splitstring
-//
-//==============================================================================
-procedure splitstring(const AInput: string; var AOutput1, AOutput2: string; const ASplitters: charset_t); overload;
-
-//==============================================================================
-//
-// splitstring_ch
-//
-//==============================================================================
-procedure splitstring_ch(const AInput: string; var AOutput1, AOutput2: string; const ASplitter: char = ' ');
 
 //==============================================================================
 //
@@ -875,35 +670,9 @@ type
 
 //==============================================================================
 //
-// StrIsInteger
-//
-//==============================================================================
-function StrIsInteger(const AText: string): Boolean;
-
-//==============================================================================
-//
 // readablestring
 //
 //==============================================================================
-
-/// <summary>
-///   A name made only of capital letters and digits from 8 bit data (a digest): the letters
-///   and the digits stay, in capitals, every other byte is written as two hexadecimal digits.
-/// </summary>
-//==============================================================================
-// CharPos
-//
-// Idea from "The Tomes of Delphi� Algorithms and Data Structures - Pg 18
-//
-//==============================================================================
-function CharPos(const ACh: Char; const AText: string): integer;
-
-//==============================================================================
-//
-// Pos1
-//
-//==============================================================================
-function Pos1(const ASubstring, AText: string): boolean;
 
 type
   /// <summary>
@@ -1223,111 +992,6 @@ begin
   TDelphiRoutines.printf(AFmt, AArgs);
 end;
 
-function itoa(AValue: integer): string;
-begin
-  Result := TDelphiRoutines.itoa(AValue);
-end;
-
-function atoi(const AText: string): integer;
-begin
-  Result := TDelphiRoutines.atoi(AText);
-end;
-
-function atoi(const AText: string; const ADefault: integer): integer;
-begin
-  Result := TDelphiRoutines.atoi(AText, ADefault);
-end;
-
-function atof(const AText: string): single;
-begin
-  Result := TDelphiRoutines.atof(AText);
-end;
-
-function atof(const AText: string; const ADefault: single): single;
-begin
-  Result := TDelphiRoutines.atof(AText, ADefault);
-end;
-
-function malloc(const ASize: integer): Pointer;
-begin
-  Result := TDelphiRoutines.malloc(ASize);
-end;
-
-function mallocz(const ASize: integer): Pointer;
-begin
-  Result := TDelphiRoutines.mallocz(ASize);
-end;
-
-procedure realloc(var APointer: pointer; const AOldSize, ANewSize: integer);
-begin
-  TDelphiRoutines.realloc(APointer, AOldSize, ANewSize);
-end;
-
-procedure memfree(var APointer: pointer; const ASize: integer);
-begin
-  TDelphiRoutines.memfree(APointer, ASize);
-end;
-
-function IntToStrZfill(const ADigits: integer; const AValue: integer): string;
-begin
-  Result := TDelphiRoutines.IntToStrZfill(ADigits, AValue);
-end;
-
-function decide(const ACondition: boolean; const AIfTrue: integer; const AIfFalse: integer): integer;
-begin
-  Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
-end;
-
-function decide(const ACondition: boolean; const AIfTrue: boolean; const AIfFalse: boolean): boolean;
-begin
-  Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
-end;
-
-function decide(const ACondition: boolean; const AIfTrue: string; const AIfFalse: string): string;
-begin
-  Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
-end;
-
-function decide(const ACondition: boolean; const AIfTrue: pointer; const AIfFalse: pointer): pointer;
-begin
-  Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
-end;
-
-function decide(const ACondition: integer; const AIfTrue: integer; const AIfFalse: integer): integer;
-begin
-  Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
-end;
-
-function decide(const ACondition: integer; const AIfTrue: boolean; const AIfFalse: boolean): boolean;
-begin
-  Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
-end;
-
-function decide(const ACondition: integer; const AIfTrue: string; const AIfFalse: string): string;
-begin
-  Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
-end;
-
-function decide(const ACondition: integer; const AIfTrue: pointer; const AIfFalse: pointer): pointer;
-begin
-  Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
-end;
-
-function fext(const AFileName: string): string;
-begin
-  Result := TDelphiRoutines.fext(AFileName);
-end;
-
-function fname(const AFileName: string): string;
-begin
-  Result := TDelphiRoutines.fname(AFileName);
-end;
-
-function findfiles(const AMask: string): TDStringList;
-begin
-  Result := TDelphiRoutines.findfiles(AMask);
-end;
-
 procedure fprintf(var AFile: file; const AText: string);
 begin
   TDelphiRoutines.fprintf(AFile, AText);
@@ -1353,49 +1017,9 @@ begin
   Result := TDelphiRoutines.tan(AX);
 end;
 
-function strupper(const AText: string): string;
-begin
-  Result := TDelphiRoutines.strupper(AText);
-end;
-
-function toupper(ACh: Char): Char;
-begin
-  Result := TDelphiRoutines.toupper(ACh);
-end;
-
-function toupper(ACh: AnsiChar): AnsiChar;
-begin
-  Result := TDelphiRoutines.toupper(ACh);
-end;
-
 procedure ZeroMemory(const ADestination: pointer; const ACount: integer);
 begin
   TDelphiRoutines.ZeroMemory(ADestination, ACount);
-end;
-
-function fopen(var AFile: file; const AFileName: string; const AMode: integer): boolean;
-begin
-  Result := TDelphiRoutines.fopen(AFile, AFileName, AMode);
-end;
-
-function strtrim(const AText: string): string;
-begin
-  Result := TDelphiRoutines.strtrim(AText);
-end;
-
-procedure splitstring(const AInput: string; var AOutput1, AOutput2: string; const ASplitter: string);
-begin
-  TDelphiRoutines.splitstring(AInput, AOutput1, AOutput2, ASplitter);
-end;
-
-procedure splitstring(const AInput: string; var AOutput1, AOutput2: string; const ASplitters: charset_t);
-begin
-  TDelphiRoutines.splitstring(AInput, AOutput1, AOutput2, ASplitters);
-end;
-
-procedure splitstring_ch(const AInput: string; var AOutput1, AOutput2: string; const ASplitter: char);
-begin
-  TDelphiRoutines.splitstring_ch(AInput, AOutput1, AOutput2, ASplitter);
 end;
 
 procedure FreeAndNil(var AObject);
@@ -1436,21 +1060,6 @@ end;
 function MkDir(const ADir: string): boolean;
 begin
   Result := TDelphiRoutines.MkDir(ADir);
-end;
-
-function StrIsInteger(const AText: string): Boolean;
-begin
-  Result := TDelphiRoutines.StrIsInteger(AText);
-end;
-
-function CharPos(const ACh: Char; const AText: string): integer;
-begin
-  Result := TDelphiRoutines.CharPos(ACh, AText);
-end;
-
-function Pos1(const ASubstring, AText: string): boolean;
-begin
-  Result := TDelphiRoutines.Pos1(ASubstring, AText);
 end;
 
 //==============================================================================

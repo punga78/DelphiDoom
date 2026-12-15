@@ -210,7 +210,7 @@ end;
 //==============================================================================
 class function TRadixActionsRoutines.RA_WallTexture(const ABitmap: integer): integer;
 begin
-  result := TRendererData.R_CheckTextureNumForName(RX_WALL_PREFIX + IntToStrZfill(4, ABitmap + 1));
+  result := TRendererData.R_CheckTextureNumForName(RX_WALL_PREFIX + TDelphiRoutines.IntToStrZfill(4, ABitmap + 1));
 end;
 
 //==============================================================================
@@ -223,7 +223,7 @@ class function TRadixActionsRoutines.RA_FlatTexture(const ABitmap: integer): int
 var
   LName: string;
 begin
-  LName := RX_FLAT_PREFIX + IntToStrZfill(4, ABitmap + 1);
+  LName := RX_FLAT_PREFIX + TDelphiRoutines.IntToStrZfill(4, ABitmap + 1);
   if TWadRoutines.W_CheckNumForName(LName) < 0 then
     result := -1
   else
@@ -661,7 +661,7 @@ begin
 
   if LParms.initialize_flag <> ACTION_INITIALIZED then
   begin
-    LParms.new_switch_bitmap_top1 := TWadRoutines.stringtochar8(RX_WALL_PREFIX + IntToStrZfill(4, LParms.switch_bitmap + 1));
+    LParms.new_switch_bitmap_top1 := TWadRoutines.stringtochar8(RX_WALL_PREFIX + TDelphiRoutines.IntToStrZfill(4, LParms.switch_bitmap + 1));
     LParms.new_switch_bitmap_bot1 := LParms.new_switch_bitmap_top1;
     LParms.new_switch_bitmap_mid1 := LParms.new_switch_bitmap_top1;
     LParms.new_switch_bitmap_top2 := LParms.new_switch_bitmap_top1;

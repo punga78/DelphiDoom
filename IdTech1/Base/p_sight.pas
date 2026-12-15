@@ -219,7 +219,7 @@ begin
     // and caused line-of-sight miscalculations. Turns out the
     // P_CrossSubsector optimization demo sync problem was caused by
     // masking this bug.
-    if decide(TGameRoutines.G_PlayingEngineVersion < VERSION207, x, y) = node.y then
+    if TDelphiRoutines.decide(TGameRoutines.G_PlayingEngineVersion < VERSION207, x, y) = node.y then
     begin
       result := 2;
       exit;

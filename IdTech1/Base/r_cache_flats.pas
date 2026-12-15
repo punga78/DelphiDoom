@@ -251,7 +251,7 @@ begin
   hash := flat and CACHEFLATMASK;
   if TRendererCacheFlatsLocal.ds32cache[hash] = nil then
   begin
-    TRendererCacheFlatsLocal.ds32cache[hash] := mallocz(SizeOf(ds32cacheinfo_t));
+    TRendererCacheFlatsLocal.ds32cache[hash] := TDelphiRoutines.mallocz(SizeOf(ds32cacheinfo_t));
     cachemiss := true;
   end;
   pds := TRendererCacheFlatsLocal.ds32cache[hash];
@@ -567,7 +567,7 @@ begin
   result := p.ds32[TDelphiRoutines.MaxI(Ord(p.scale), p.size)];
   if result = nil then
   begin
-    result := malloc(dsscalesize[TDelphiRoutines.MaxI(Ord(p.scale), p.size)].memsize * SizeOf(LongWord));
+    result := TDelphiRoutines.malloc(dsscalesize[TDelphiRoutines.MaxI(Ord(p.scale), p.size)].memsize * SizeOf(LongWord));
     p.ds32[TDelphiRoutines.MaxI(Ord(p.scale), p.size)] := result;
   end;
 end;
@@ -607,8 +607,8 @@ begin
     begin
       for j := FS64x64 to FS4096x4096 do
         if TRendererCacheFlatsLocal.ds32cache[i].ds32[j] <> nil then
-          memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i].ds32[j]), dsscalesize[j].memsize * SizeOf(LongWord));
-      memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
+          TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i].ds32[j]), dsscalesize[j].memsize * SizeOf(LongWord));
+      TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
     end
 end;
 
@@ -659,7 +659,7 @@ begin
   R_ClearDS32Cache;
   for i := 0 to FLAT32CACHESIZE - 1 do
     if TRendererCacheFlatsLocal.ds32cache[i] <> nil then
-      memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
+      TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
 end;
 
 end.

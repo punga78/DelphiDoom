@@ -104,7 +104,7 @@ implementation
 //==============================================================================
 class procedure TRendererDynLights.R_FreeDynamicLightItems;
 begin
-  memfree(pointer(dlbuffer), realdlitems * SizeOf(dlsortitem_t));
+  TDelphiRoutines.memfree(pointer(dlbuffer), realdlitems * SizeOf(dlsortitem_t));
   numdlitems := 0;
   realdlitems := 0;
 end;

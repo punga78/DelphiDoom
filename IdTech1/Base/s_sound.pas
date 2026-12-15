@@ -909,7 +909,7 @@ begin
     exit;
   end;
 
-  newt := atoi(parm1);
+  newt := TDelphiRoutines.atoi(parm1);
   if (newt > 0) and (newt < 256) then
   begin
     if newt <> miditempo then
@@ -1026,7 +1026,7 @@ begin
   begin
     for i := 500 to 699 do
     begin
-      S_sfx[i].name := 'fre' + IntToStrZfill(3, i - 500);
+      S_sfx[i].name := 'fre' + TDelphiRoutines.IntToStrZfill(3, i - 500);
       S_sfx[i].priority := 127;
       S_sfx[i].lumpnum := -1;
     end;
@@ -2086,7 +2086,7 @@ var
 begin
   printf('S_PrecacheSounds()'#13#10);
 
-  hitlist := mallocz(numsfx * SizeOf(boolean));
+  hitlist := TDelphiRoutines.mallocz(numsfx * SizeOf(boolean));
 
   th := TTickState.ThinkerCap.next;
   while (th <> nil) and (th <> @TTickState.ThinkerCap) do
@@ -2121,7 +2121,7 @@ begin
     end;
   printf('%6d KB memory usage for sound cache'#13#10, [sndmem div 1024]);
 
-  memfree(pointer(hitlist), numsfx * SizeOf(boolean));
+  TDelphiRoutines.memfree(pointer(hitlist), numsfx * SizeOf(boolean));
 end;
 
 end.

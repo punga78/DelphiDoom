@@ -2843,10 +2843,10 @@ begin
   if (AWidth = ASourceWidth) and (AHeight = ASourceHeight) then
     exit;
 
-  LNewimage := malloc(AWidth * AHeight);
+  LNewimage := TDelphiRoutines.malloc(AWidth * AHeight);
   // The scaling loop is TVideoStretch (Framework\Video)
   TVideoStretch.ScaleNearest8(PVideoByteRow(AData), PVideoByteRow(LNewimage), ASourceWidth, ASourceHeight, AWidth, AHeight);
-  memfree(AData, ASourceWidth * ASourceHeight);
+  TDelphiRoutines.memfree(AData, ASourceWidth * ASourceHeight);
   AData := LNewimage;
 end;
 
@@ -2869,7 +2869,7 @@ begin
   TVideoDataRoutines.screendimentions[SCN_TMP].width := AP.width;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := AP.height;
 
-  LNewscreen := mallocz(AP.width * AP.height);
+  LNewscreen := TDelphiRoutines.mallocz(AP.width * AP.height);
   screens[SCN_TMP] := LNewscreen;
 
   V_DrawPatch(0, 0, SCN_TMP, AP, false);
@@ -2877,7 +2877,7 @@ begin
   V_ScaleBuffer8(pointer(screens[SCN_TMP]), AP.width, AP.height, 320, 200);
   TDelphiRoutines.memcpy(LOldscreen, screens[SCN_TMP], 320 * 200);
 
-  memfree(pointer(screens[SCN_TMP]), AP.width * AP.height);
+  TDelphiRoutines.memfree(pointer(screens[SCN_TMP]), AP.width * AP.height);
   screens[SCN_TMP] := LOldscreen;
   TVideoDataRoutines.screendimentions[SCN_TMP].width := 320;
   TVideoDataRoutines.screendimentions[SCN_TMP].height := 200;
@@ -2930,7 +2930,7 @@ begin
   TVideoDataRoutines.screendimentions[SCN_TMP426].width := AP.width;
   TVideoDataRoutines.screendimentions[SCN_TMP426].height := AP.height;
 
-  LNewscreen := mallocz(AP.width * AP.height);
+  LNewscreen := TDelphiRoutines.mallocz(AP.width * AP.height);
   screens[SCN_TMP426] := LNewscreen;
 
   V_DrawPatch(0, 0, SCN_TMP426, AP, false);
@@ -2938,7 +2938,7 @@ begin
   V_ScaleBuffer8(pointer(screens[SCN_TMP426]), AP.width, AP.height, 426, 200);
   TDelphiRoutines.memcpy(LOldscreen, screens[SCN_TMP426], 426 * 200);
 
-  memfree(pointer(screens[SCN_TMP426]), AP.width * AP.height);
+  TDelphiRoutines.memfree(pointer(screens[SCN_TMP426]), AP.width * AP.height);
   screens[SCN_TMP426] := LOldscreen;
   TVideoDataRoutines.screendimentions[SCN_TMP426].width := 426;
   TVideoDataRoutines.screendimentions[SCN_TMP426].height := 200;
@@ -3181,7 +3181,7 @@ begin
   end;
   // stick these in low dos memory on PCs
   TVideoData.vsize := V_ScreensSize;
-  LBase := malloc(TVideoData.vsize);
+  LBase := TDelphiRoutines.malloc(TVideoData.vsize);
 
   LSt := 0;
 {$IFDEF DOOM_OR_STRIFE}
@@ -3219,7 +3219,7 @@ var
   LBase: pointer;
 begin
   LBase := screens[SCN_FG];
-  memfree(LBase, TVideoData.vsize);
+  TDelphiRoutines.memfree(LBase, TVideoData.vsize);
 end;
 
 //==============================================================================
@@ -3320,7 +3320,7 @@ begin
   LStart := (LPct div 2) * LW div 100;
   LStop := LW - LStart;
 
-  LBufl := malloc(LW * SizeOf(LongWord));
+  LBufl := TDelphiRoutines.malloc(LW * SizeOf(LongWord));
 
   for LX := 0 to LH - 1 do
   begin
@@ -3333,7 +3333,7 @@ begin
     TDelphiRoutines.memcpy(LPl, LBufl, LW * SizeOf(LongWord));
   end;
 
-  memfree(pointer(LBufl), LW * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(LBufl), LW * SizeOf(LongWord));
 end;
 
 {$ELSE}
@@ -3363,7 +3363,7 @@ begin
 
   if TRendererHires.videomode = vm32bit then
   begin
-    LBufl := mallocz(SCREENWIDTH * SizeOf(LongWord));
+    LBufl := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(LongWord));
 
     for LX := 0 to SCREENHEIGHT - 1 do
     begin
@@ -3372,11 +3372,11 @@ begin
       TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
     end;
 
-    memfree(pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
+    TDelphiRoutines.memfree(pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
   end
   else
   begin
-    LBufb := malloc(SCREENWIDTH * SizeOf(byte));
+    LBufb := TDelphiRoutines.malloc(SCREENWIDTH * SizeOf(byte));
 
     for LX := 0 to LStart - 1 do
       LBufb[LX] := aprox_black;
@@ -3390,7 +3390,7 @@ begin
       TDelphiRoutines.memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
     end;
 
-    memfree(pointer(LBufb), SCREENWIDTH * SizeOf(byte));
+    TDelphiRoutines.memfree(pointer(LBufb), SCREENWIDTH * SizeOf(byte));
   end;
 end;
 {$ENDIF}
@@ -3432,7 +3432,7 @@ begin
   LStart := LL * LW div 320;
   LStop := LW - LStart;
 
-  LBufl := mallocz(LW * SizeOf(LongWord));
+  LBufl := TDelphiRoutines.mallocz(LW * SizeOf(LongWord));
 
   for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
   begin
@@ -3445,7 +3445,7 @@ begin
     TDelphiRoutines.memcpy(LPl, LBufl, LW * SizeOf(LongWord));
   end;
 
-  memfree(Pointer(LBufl), LW * SizeOf(LongWord));
+  TDelphiRoutines.memfree(Pointer(LBufl), LW * SizeOf(LongWord));
 
   if TAutomapRoutines.amstate <> am_only then
   begin
@@ -3490,7 +3490,7 @@ begin
 
   if TRendererHires.videomode = vm32bit then
   begin
-    LBufl := mallocz(SCREENWIDTH * SizeOf(LongWord));
+    LBufl := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(LongWord));
 
     for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
     begin
@@ -3499,11 +3499,11 @@ begin
       TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
     end;
 
-    memfree(Pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
+    TDelphiRoutines.memfree(Pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
   end
   else
   begin
-    LBufb := mallocz(SCREENWIDTH * SizeOf(byte));
+    LBufb := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(byte));
 
     for LX := 0 to LStart - 1 do
       LBufb[LX] := aprox_black;
@@ -3517,7 +3517,7 @@ begin
       TDelphiRoutines.memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
     end;
 
-    memfree(Pointer(LBufb), SCREENWIDTH * SizeOf(byte));
+    TDelphiRoutines.memfree(Pointer(LBufb), SCREENWIDTH * SizeOf(byte));
   end;
 
   if TAutomapRoutines.amstate <> am_only then

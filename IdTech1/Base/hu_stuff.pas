@@ -666,19 +666,19 @@ begin
 {$ENDIF}
   begin
 {$IF DEFINED(HERETIC)}
-    buffer := 'FONTA' + IntToStrZfill(2, i);
+    buffer := 'FONTA' + TDelphiRoutines.IntToStrZfill(2, i);
     THudRoutines.hu_font[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
   end;
 
   for i := 1 to HU_FONTSIZE - 1 do
   begin
-    buffer := 'FONTB' + IntToStrZfill(2, i);
+    buffer := 'FONTB' + TDelphiRoutines.IntToStrZfill(2, i);
     THudRoutines.hu_font2[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
   end;
 
   for i := 1 to HU_CFONTSIZE do
   begin
-    buffer := 'FONTC' + IntToStrZfill(2, i);
+    buffer := 'FONTC' + TDelphiRoutines.IntToStrZfill(2, i);
     lump := TWadRoutines.W_CheckNumForName(buffer);
     if lump >= 0 then
       THudRoutines.hu_font3[i - 1] := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC)
@@ -696,29 +696,29 @@ begin
 
   for i := 1 to HU_FONTSIZE4 do
   begin
-    buffer := 'STCFN' + IntToStrZfill(3, i + 32);
+    buffer := 'STCFN' + TDelphiRoutines.IntToStrZfill(3, i + 32);
     THudRoutines.hu_font4[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
 {$ELSEIF DEFINED(HEXEN)}
-    buffer := 'FONTA' + IntToStrZfill(2, i);
+    buffer := 'FONTA' + TDelphiRoutines.IntToStrZfill(2, i);
     THudRoutines.hu_font[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
   end;
 
   // Yellow bold fonts
   for i := 1 to HU_FONTSIZE - 1 do
   begin
-    buffer := 'FONTAY' + IntToStrZfill(2, i);
+    buffer := 'FONTAY' + TDelphiRoutines.IntToStrZfill(2, i);
     THudRoutines.hu_fonty[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
   end;
 
   for i := 1 to HU_FONTSIZE - 1 do
   begin
-    buffer := 'FONTB' + IntToStrZfill(2, i);
+    buffer := 'FONTB' + TDelphiRoutines.IntToStrZfill(2, i);
     THudRoutines.hu_font2[i - 1] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
   end;
 
   for i := 1 to HU_CFONTSIZE do
   begin
-    buffer := 'FONTC' + IntToStrZfill(2, i);
+    buffer := 'FONTC' + TDelphiRoutines.IntToStrZfill(2, i);
     lump := TWadRoutines.W_CheckNumForName(buffer);
     if lump >= 0 then
       THudRoutines.hu_font3[i - 1] := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC)
@@ -733,7 +733,7 @@ begin
     else
       THudRoutines.hu_font3[i - 1] := THudRoutines.hu_font[HU_FONTSIZE - 1]
 {$ELSEIF DEFINED(STRIFE)}
-    buffer := 'STCFN' + IntToStrZfill(3, j);
+    buffer := 'STCFN' + TDelphiRoutines.IntToStrZfill(3, j);
     inc(j);
     THudRoutines.hu_font[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
     // haleyjd 09/18/10: load yfont as well; and yes, this is exactly
@@ -746,7 +746,7 @@ begin
     THudRoutines.hu_font[i] := TWadRoutines.W_CacheLumpNum(TRadixFontsRoutines.RX_FontLumpNum(buffer, j), PU_STATIC);
     inc(j);
 {$ELSE}
-    buffer := 'STCFN' + IntToStrZfill(3, j);
+    buffer := 'STCFN' + TDelphiRoutines.IntToStrZfill(3, j);
     inc(j);
     THudRoutines.hu_font[i] := TWadRoutines.W_CacheLumpName(buffer, PU_STATIC);
 {$ENDIF}

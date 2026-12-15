@@ -230,10 +230,10 @@ begin
     exit;
   end;
   if not Assigned(TGlTextureRoutines.gld_GLTextures) then
-    TGlTextureRoutines.gld_GLTextures := mallocz(TRendererData.numtextures * SizeOf(PGLTexture));
+    TGlTextureRoutines.gld_GLTextures := TDelphiRoutines.mallocz(TRendererData.numtextures * SizeOf(PGLTexture));
   if not Assigned(TGlTextureRoutines.gld_GLTextures[ATexture_num]) then
   begin
-    TGlTextureRoutines.gld_GLTextures[ATexture_num] := mallocz(SizeOf(GLTexture));
+    TGlTextureRoutines.gld_GLTextures[ATexture_num] := TDelphiRoutines.mallocz(SizeOf(GLTexture));
     TGlTextureRoutines.gld_GLTextures[ATexture_num].textype := GLDT_UNREGISTERED;
     TGlTextureRoutines.gld_GLTextures[ATexture_num].texturescale := 1.0;
   end;
@@ -256,10 +256,10 @@ begin
     exit;
   end;
   if not Assigned(TGlTextureRoutines.gld_GLPatchTextures) then
-    TGlTextureRoutines.gld_GLPatchTextures := mallocz(LNumlumps * SizeOf(PGLTexture));
+    TGlTextureRoutines.gld_GLPatchTextures := TDelphiRoutines.mallocz(LNumlumps * SizeOf(PGLTexture));
   if not Assigned(TGlTextureRoutines.gld_GLPatchTextures[ALump]) then
   begin
-    TGlTextureRoutines.gld_GLPatchTextures[ALump] := mallocz(SizeOf(GLTexture));
+    TGlTextureRoutines.gld_GLPatchTextures[ALump] := TDelphiRoutines.mallocz(SizeOf(GLTexture));
     TGlTextureRoutines.gld_GLPatchTextures[ALump].textype := GLDT_UNREGISTERED;
     TGlTextureRoutines.gld_GLPatchTextures[ALump].texturescale := 1.0;
   end;
@@ -434,7 +434,7 @@ begin
   end;
 
   LBufsize := AGltexture.realtexwidth * AGltexture.realtexheight;
-  LBuffer := mallocz(LBufsize);
+  LBuffer := TDelphiRoutines.mallocz(LBufsize);
 
   for LI := 0 to TRendererData.textures[AGltexture.index].patchcount - 1 do
   begin
@@ -447,7 +447,7 @@ begin
 
   result := TGlTextureTransparency.HasHoles(System.PByte(LBuffer), LBufsize);
 
-  memfree(pointer(LBuffer), LBufsize);
+  TDelphiRoutines.memfree(pointer(LBuffer), LBufsize);
 end;
 
 //==============================================================================
@@ -715,12 +715,12 @@ begin
   begin
     if LGltexture_buffer_width = LGltexture_width then
     begin
-      LBuffer := malloc(LGltexture_buffer_size);
+      LBuffer := TDelphiRoutines.malloc(LGltexture_buffer_size);
       TDelphiRoutines.memcpy(LBuffer, LT.GetImage, LGltexture_width * LGltexture_height * 4);
     end
     else
     begin
-      LBuffer := mallocz(LGltexture_buffer_size);
+      LBuffer := TDelphiRoutines.mallocz(LGltexture_buffer_size);
       LTheight := LT.GetHeight;
       LTwidth := LT.GetWidth;
       for LI := 0 to LTheight - 1 do
@@ -750,7 +750,7 @@ begin
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_tex_filter);
     end;
 
-    memfree(pointer(LBuffer), LGltexture_buffer_size);
+    TDelphiRoutines.memfree(pointer(LBuffer), LGltexture_buffer_size);
   end;
   dispose(LT, destroy);
 
@@ -863,7 +863,7 @@ begin
   if TGlTextureRoutines.gld_LoadHiresTexture(AGltexture, string(TRendererData.textures[AGltexture.index].name), -1) then
     exit;
 
-  LBuffer := malloc(AGltexture.buffer_size);
+  LBuffer := TDelphiRoutines.malloc(AGltexture.buffer_size);
   if (not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping)) and TGlDefsState.gl_paletted_texture then
     TDelphiRoutines.memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
@@ -924,7 +924,7 @@ begin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_tex_filter);
   end;
-  memfree(pointer(LBuffer), AGltexture.buffer_size);
+  TDelphiRoutines.memfree(pointer(LBuffer), AGltexture.buffer_size);
 end;
 
 //==============================================================================
@@ -1040,7 +1040,7 @@ begin
   end;
 
   LPatch := TSpriteTextureRoutines.W_CacheSpriteNum(AGltexture.index, LTrans, PU_STATIC);
-  LBuffer := malloc(AGltexture.buffer_size);
+  LBuffer := TDelphiRoutines.malloc(AGltexture.buffer_size);
   if TGlDefsState.gl_paletted_texture then
     TDelphiRoutines.memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
@@ -1065,7 +1065,7 @@ begin
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_tex_filter);
-  memfree(pointer(LBuffer), AGltexture.buffer_size);
+  TDelphiRoutines.memfree(pointer(LBuffer), AGltexture.buffer_size);
   TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 end;
 
@@ -1191,7 +1191,7 @@ begin
     exit;
 
   LFlat := TWadRoutines.W_CacheLumpNum(AGltexture.index, PU_STATIC);
-  LBuffer := malloc(AGltexture.buffer_size);
+  LBuffer := TDelphiRoutines.malloc(AGltexture.buffer_size);
   if (not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping)) and TGlDefsState.gl_paletted_texture then
     TDelphiRoutines.memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
@@ -1241,7 +1241,7 @@ begin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_tex_filter);
   end;
-  memfree(pointer(LBuffer), AGltexture.buffer_size);
+  TDelphiRoutines.memfree(pointer(LBuffer), AGltexture.buffer_size);
   TZoneRoutines.Z_ChangeTag(LFlat, PU_CACHE);
 end;
 
@@ -1262,7 +1262,7 @@ begin
     begin
       for LJ := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
         glDeleteTextures(1, @TGlTextureRoutines.gld_GLTextures[LI].glTexID[LJ]);
-      memfree(pointer(TGlTextureRoutines.gld_GLTextures[LI]), SizeOf(GLTexture));
+      TDelphiRoutines.memfree(pointer(TGlTextureRoutines.gld_GLTextures[LI]), SizeOf(GLTexture));
     end;
   end;
   ZeroMemory(TGlTextureRoutines.gld_GLTextures, TRendererData.numtextures * SizeOf(PGLTexture));
@@ -1287,7 +1287,7 @@ begin
     begin
       for LJ := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
         glDeleteTextures(1, @TGlTextureRoutines.gld_GLPatchTextures[LI].glTexID[LJ]);
-      memfree(pointer(TGlTextureRoutines.gld_GLPatchTextures[LI]), SizeOf(GLTexture));
+      TDelphiRoutines.memfree(pointer(TGlTextureRoutines.gld_GLPatchTextures[LI]), SizeOf(GLTexture));
     end;
   end;
   ZeroMemory(TGlTextureRoutines.gld_GLPatchTextures, LNumlumps * SizeOf(PGLTexture));
@@ -1312,10 +1312,10 @@ begin
       begin
         for LJ := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
           glDeleteTextures(1, @TGlTextureRoutines.gld_GLTextures[LI].glTexID[LJ]);
-        memfree(pointer(TGlTextureRoutines.gld_GLTextures[LI]), SizeOf(GLTexture));
+        TDelphiRoutines.memfree(pointer(TGlTextureRoutines.gld_GLTextures[LI]), SizeOf(GLTexture));
       end;
     end;
-    memfree(pointer(TGlTextureRoutines.gld_GLTextures), TRendererData.numtextures * SizeOf(PGLTexture));
+    TDelphiRoutines.memfree(pointer(TGlTextureRoutines.gld_GLTextures), TRendererData.numtextures * SizeOf(PGLTexture));
   end;
 
   if Assigned(TGlTextureRoutines.gld_GLPatchTextures) then
@@ -1327,10 +1327,10 @@ begin
       begin
         for LJ := 0 to Ord(CR_LIMIT) + MAXPLAYERS - 1 do
           glDeleteTextures(1, @TGlTextureRoutines.gld_GLPatchTextures[LI].glTexID[LJ]);
-        memfree(pointer(TGlTextureRoutines.gld_GLPatchTextures[LI]), SizeOf(GLTexture));
+        TDelphiRoutines.memfree(pointer(TGlTextureRoutines.gld_GLPatchTextures[LI]), SizeOf(GLTexture));
       end;
     end;
-    memfree(pointer(TGlTextureRoutines.gld_GLPatchTextures), LNumlumps * SizeOf(PGLTexture));
+    TDelphiRoutines.memfree(pointer(TGlTextureRoutines.gld_GLPatchTextures), LNumlumps * SizeOf(PGLTexture));
   end;
 end;
 
@@ -1359,7 +1359,7 @@ begin
   if TRendererData.numtextures > LSize then
     LSize := TRendererData.numtextures;
 
-  LHitlist := malloc(LSize);
+  LHitlist := TDelphiRoutines.malloc(LSize);
 
   // Precache flats.
 
@@ -1428,7 +1428,7 @@ begin
       end;
     end;
 
-  memfree(pointer(LHitlist), LSize);
+  TDelphiRoutines.memfree(pointer(LHitlist), LSize);
 end;
 
 //==============================================================================
@@ -1459,7 +1459,7 @@ end;
 //==============================================================================
 class function TGlTextureRoutines.gld_GetCurrTexFiltering: gl_filter_t;
 begin
-  gl_tex_filter_string := strupper(gl_tex_filter_string);
+  gl_tex_filter_string := TDelphiRoutines.strupper(gl_tex_filter_string);
   if gl_tex_filter_string = gl_tex_filters[Ord(FLT_NEAREST_MIPMAP_NEAREST)] then
     result := FLT_NEAREST_MIPMAP_NEAREST
   else if gl_tex_filter_string = gl_tex_filters[Ord(FLT_LINEAR_MIPMAP_NEAREST)] then
