@@ -2,26 +2,21 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - the physics of an articulated figure      }
 {                                                                              }
-{  Structure of idPhysics_AF (game\physics\Physics_AF.h and Physics_AF.cpp of  }
-{  Doom 3): the bodies and the constraints, the defaults of the figure, the    }
-{  suspend rules (TestIfAtRest, Rest, Activate, PutToRest), Translate and      }
-{  Rotate, the collision of every body with Motion (CheckForCollisions with    }
-{  SetupCollisionForBody: a body held to the world does not collide with the   }
-{  world model) and the impulse of CollisionImpulse.                           }
-{                                                                              }
-{  A MINIMAL SIMULATION, NOT THE ORIGINAL ONE. idPhysics_AF::Evaluate builds   }
-{  the primary and auxiliary constraints of the trees (idAFTree), factorizes   }
-{  them and solves the contacts and the limits with an LCP (idLCP, idMatX):     }
-{  about 6000 lines that this repository does not have. Here the bodies are    }
-{  integrated like the original does (gravity, the velocity of the next state, }
-{  linear and angular friction, the orientation by the rotation of the angular }
-{  velocity), the constraints are solved by sequential impulses (see           }
-{  DelphiDoom.D3Game.AF.Constraint), and a collision gives an impulse to the   }
-{  body and to the other entity (no contact constraints: a figure that lies    }
-{  on the floor keeps hitting it and is put to rest by the rest test).         }
-{  No parity with the C++. Not simulated: limits, joint friction, the slider    }
-{  and the spring, self collision, contact friction scale/dent, the time       }
-{  scale ramp, push velocities, binding to a master, Save, Restore, snapshots. }
+{  Port of idPhysics_AF of Doom 3 (id Software): game\physics\Physics_AF.h     }
+{  and Physics_AF.cpp, with the parts of Physics_Base.cpp it uses (contacts    }
+{  and contact entities). The constraint forces are solved like the original: }
+{  trees of primary constraints (idAFTree, linear time) and the auxiliary      }
+{  constraints (limits, friction, contacts, loops) with an LCP on a mass       }
+{  matrix adjusted for the primary constraints (idLCP_Symmetric of            }
+{  Framework\MathCore). Evaluate, EvaluateContacts, SetupContactConstraints,   }
+{  EvaluateConstraints, ApplyFriction, PrimaryFactor, PrimaryForces,           }
+{  AuxiliaryForces, Evolve, VerifyContactConstraints, CheckForCollisions,      }
+{  SetupCollisionForBody, CollisionImpulse, ApplyCollisions, TestIfAtRest,     }
+{  Rest, Activate, BuildTrees, the time scale ramp and the friction dents.     }
+{  Not ported: binding to a master (SetMaster, masterBody), push velocities    }
+{  (SetPushed), SaveState/RestoreState, DeleteBody/DeleteConstraint,           }
+{  ClipTranslation/ClipRotation, DebugDraw, the timings, Save, Restore and     }
+{  the snapshots.                                                              }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -41,57 +36,128 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Math.Vec2, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.MathCore.Float.Rotation, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint;
+  DelphiDoom.MathCore.Float.Rotation, DelphiDoom.MathCore.Float.VecX, DelphiDoom.MathCore.Float.MatX,
+  DelphiDoom.MathCore.Float.Lcp.Intf, DelphiDoom.Geometry.Bounds, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip,
+  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AF.Types, DelphiDoom.D3Game.AF.Body,
+  DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.Host.Intf, DelphiDoom.D3Game.AF.Constraint.Contact,
+  DelphiDoom.D3Game.AF.Tree;
 
 type
   /// <summary>
   ///   idPhysics_AF: the bodies and the constraints of a figure. The first body is the base: the origin and the axis of
-  ///   the physics are the ones of body 0. It owns the bodies, their clip models and the constraints.
+  ///   the physics are the ones of body 0. It owns the bodies (with their clip models), the constraints, the trees and
+  ///   the pool of the contact constraints.
   /// </summary>
-  TD3PhysicsAF = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics)
+  TD3PhysicsAF = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3AFConstraintHost)
   strict private
-    FHost: TD3PhysicsHost;
-    FGame: ID3EntityGame;
-    FClip: TD3Clip;
-    // the entity the figure moves; not owned (it owns the physics through an interface)
-    FSelf: TD3Entity;
-    FBodies: TObjectList<TD3AFBody>;
-    FConstraints: TObjectList<TD3AFConstraint>;
-    FGravity: TIdVec3;
-    FLinearFriction: Single;
-    FAngularFriction: Single;
-    FContactFriction: Single;
-    FBouncyness: Single;
-    FClipMask: Integer;
-    FSuspendVelocity: TIdVec2;
-    FSuspendAcceleration: TIdVec2;
-    FNoMoveTime: Single;
-    FNoMoveTranslation: Single;
-    FNoMoveRotation: Single;
-    FMinMoveTime: Single;
-    FMaxMoveTime: Single;
-    FTotalMass: Single;
-    FSelfCollision: Boolean;
-    FNoImpact: Boolean;
-    FAtRest: Integer;
-    FActivateTime: Single;
-    FLastTimeStep: Single;
-    FClipEnabled: Boolean;
-    FMovedOutside: Boolean;
+    type
+      // AFCollision_t
+      TCollision = record
+        Trace: TCollisionTrace;
+        Body: TD3AFBody;
+      end;
+    var
+      FHost: TD3PhysicsHost;
+      FGame: ID3EntityGame;
+      FClip: TD3Clip;
+      // the entity the figure moves; not owned (it owns the physics through an interface)
+      FSelf: TD3Entity;
+      FSettings: TD3AFSettings;
+      FTrees: TObjectList<TD3AFTree>;
+      FBodies: TObjectList<TD3AFBody>;
+      FConstraints: TObjectList<TD3AFConstraint>;
+      FPrimaryConstraints: TList<TD3AFConstraint>;
+      FAuxiliaryConstraints: TList<TD3AFConstraint>;
+      FFrameConstraints: TList<TD3AFConstraint>;
+      // a pool: the first FNumContactConstraints are the contacts of this step
+      FContactConstraints: TObjectList<TD3AFConstraintContact>;
+      FNumContactConstraints: Integer;
+      FContacts: TList<TContactInfo>;
+      FContactBodies: TList<Integer>;
+      FContactEntities: TList<TD3EntityPtr>;
+      FCollisions: TList<TCollision>;
+      FChangedAF: Boolean;
+      FGravity: TIdVec3;
+      FClipMask: Integer;
+      FLinearFriction: Single;
+      FAngularFriction: Single;
+      FContactFriction: Single;
+      FBouncyness: Single;
+      FTotalMass: Single;
+      FForceTotalMass: Single;
+      FSuspendVelocity: TIdVec2;
+      FSuspendAcceleration: TIdVec2;
+      FNoMoveTime: Single;
+      FNoMoveTranslation: Single;
+      FNoMoveRotation: Single;
+      FMinMoveTime: Single;
+      FMaxMoveTime: Single;
+      FImpulseThreshold: Single;
+      FTimeScale: Single;
+      FTimeScaleRampStart: Single;
+      FTimeScaleRampEnd: Single;
+      FJointFrictionScale: Single;
+      FJointFrictionDent: Single;
+      FJointFrictionDentStart: Single;
+      FJointFrictionDentEnd: Single;
+      FJointFrictionDentScale: Single;
+      FContactFrictionScale: Single;
+      FContactFrictionDent: Single;
+      FContactFrictionDentStart: Single;
+      FContactFrictionDentEnd: Single;
+      FContactFrictionDentScale: Single;
+      FEnableCollision: Boolean;
+      FSelfCollision: Boolean;
+      FComeToRest: Boolean;
+      FLinearTime: Boolean;
+      FNoImpact: Boolean;
+      FWorldConstraintsLocked: Boolean;
+      // AFPState_t
+      FAtRest: Integer;
+      FNoMoveTimeElapsed: Single;
+      FActivateTime: Single;
+      FLastTimeStep: Single;
+      FMovedOutside: Boolean;
+      FLcp: IIdLcp;
+      // the work space of AuxiliaryForces
+      FJmk: TIdMatX;
+      FRhs: TIdVecX;
+      FLow: TIdVecX;
+      FHigh: TIdVecX;
+      FLagrange: TIdVecX;
+      FBoxIndex: TArray<Integer>;
+      FDirection: TIdVecX;
     procedure Warn(const AText: AnsiString);
-    procedure LinkBody(const ABody: TD3AFBody);
-    function BodyOfId(const AId: Integer): TD3AFBody;
-    function PassEntity(const ABody: TD3AFBody): TObject;
-    procedure Integrate(const ABody: TD3AFBody; const ATimeStep: Single; out AOrigin: TIdVec3; out AAxis: TIdMat3);
-    function MoveBody(const ABody: TD3AFBody; const AOrigin: TIdVec3; const AAxis: TIdMat3;
-      out ACollision: TCollisionTrace): Boolean;
-    function CollisionImpulse(const ABody: TD3AFBody; const ACollision: TCollisionTrace): Boolean;
-    function TestIfAtRest(const ATimeStep: Single): Boolean;
-    function IsOutsideWorld: Boolean;
-    procedure SolveConstraints(const ATimeStep: Single);
     function EntityByNumber(const ANumber: Integer): TD3Entity;
+    function IsClosedLoop(const ABody1, ABody2: TD3AFBody): Boolean;
+    procedure BuildTrees;
+    procedure PrimaryFactor;
+    procedure EvaluateBodies(const ATimeStep: Single);
+    procedure EvaluateConstraints(const ATimeStep: Single);
+    procedure AddFrameConstraints;
+    procedure RemoveFrameConstraints;
+    procedure ApplyFriction(const ATimeStep, AEndTimeMSec: Single);
+    procedure PrimaryForces(const ATimeStep: Single);
+    procedure AuxiliaryForces(const ATimeStep: Single);
+    procedure VerifyContactConstraints;
+    function EvaluateContacts: Boolean;
+    procedure SetupContactConstraints;
+    procedure Evolve(const ATimeStep: Single);
+    function SetupCollisionForBody(const ABody: TD3AFBody): TObject;
+    function CollisionImpulse(const ABody: TD3AFBody; const ACollision: TCollisionTrace): Boolean;
+    function ApplyCollisions: Boolean;
+    procedure CheckForCollisions;
+    procedure ClearExternalForce;
+    procedure AddGravity;
+    procedure SwapStates;
+    function TestIfAtRest(const ATimeStep: Single): Boolean;
+    procedure ClearContacts;
+    procedure AddContactEntitiesForContacts;
+    procedure ActivateContactEntities;
+    function IsOutsideWorld: Boolean;
+    procedure LinkBody(const ABody: TD3AFBody; const AState: PD3AFBodyState);
+    function DentScale(const ADent, AStart, AEnd, ATime: Single): Single;
   public
     /// <summary>Creates the physics of the figure of an entity</summary>
     /// <param name="AHost">the time and the think flags of the entity</param>
@@ -105,7 +171,7 @@ type
     procedure SetGravity(const AGravity: TIdVec3);
     /// <summary>idPhysics_AF::SetClipMask: the default of the bodies that do not have their own</summary>
     procedure SetClipMask(const AMask: Integer);
-    /// <summary>idPhysics_AF::SetDefaultFriction</summary>
+    /// <summary>idPhysics_AF::SetDefaultFriction (nothing changes for a value out of range)</summary>
     procedure SetDefaultFriction(const ALinear, AAngular, AContact: Single);
     /// <summary>idPhysics_AF::SetSuspendSpeed</summary>
     procedure SetSuspendSpeed(const AVelocity, AAcceleration: TIdVec2);
@@ -113,11 +179,31 @@ type
     procedure SetSuspendTolerance(const ANoMoveTime, ANoMoveTranslation, ANoMoveRotation: Single);
     /// <summary>idPhysics_AF::SetSuspendTime</summary>
     procedure SetSuspendTime(const AMinTime, AMaxTime: Single);
-    /// <summary>idPhysics_AF::SetSelfCollision (kept: self collision is not simulated)</summary>
+    /// <summary>idPhysics_AF::SetTimeScale</summary>
+    procedure SetTimeScale(const AScale: Single);
+    /// <summary>idPhysics_AF::SetTimeScaleRamp</summary>
+    procedure SetTimeScaleRamp(const AStart, AEnd: Single);
+    /// <summary>idPhysics_AF::SetJointFrictionScale</summary>
+    procedure SetJointFrictionScale(const AScale: Single);
+    /// <summary>idPhysics_AF::SetJointFrictionDent</summary>
+    procedure SetJointFrictionDent(const ADent, AStart, AEnd: Single);
+    /// <summary>idPhysics_AF::SetContactFrictionScale</summary>
+    procedure SetContactFrictionScale(const AScale: Single);
+    /// <summary>idPhysics_AF::SetContactFrictionDent</summary>
+    procedure SetContactFrictionDent(const ADent, AStart, AEnd: Single);
+    /// <summary>idPhysics_AF::SetCollision</summary>
+    procedure SetCollision(const AEnable: Boolean);
+    /// <summary>idPhysics_AF::SetSelfCollision</summary>
     procedure SetSelfCollision(const ASelfCollision: Boolean);
-    /// <summary>idPhysics_AF::SetMass (kept: the masses are the ones of the densities)</summary>
+    /// <summary>idPhysics_AF::SetComeToRest</summary>
+    procedure SetComeToRest(const AEnable: Boolean);
+    /// <summary>idPhysics_AF::LockWorldConstraints</summary>
+    procedure LockWorldConstraints(const ALock: Boolean);
+    /// <summary>idPhysics_AF::SetMass with no id: the total mass the bodies are scaled to (not positive: their own)</summary>
     procedure SetMass(const ATotalMass: Single);
-    /// <summary>idPhysics_AF::AddBody: the physics owns the body; an error text for a duplicate</summary>
+    /// <summary>idPhysics_AF::GetMass with no id: the total mass</summary>
+    function GetMass: Single;
+    /// <summary>idPhysics_AF::AddBody: the physics owns the body; -1 with an error text for a duplicate</summary>
     function AddBody(const ABody: TD3AFBody; out AError: AnsiString): Integer;
     /// <summary>idPhysics_AF::ForceBodyId: the body takes that place, the one that had it takes the old one</summary>
     procedure ForceBodyId(const ABody: TD3AFBody; const ANewId: Integer);
@@ -135,6 +221,12 @@ type
     function FindConstraint(const AName: AnsiString): TD3AFConstraint;
     /// <summary>idPhysics_AF::GetNumConstraints</summary>
     function GetNumConstraints: Integer;
+    /// <summary>The number of trees of primary constraints (built at the next evaluation after a change)</summary>
+    function GetNumTrees: Integer;
+    /// <summary>The number of primary constraints</summary>
+    function GetNumPrimaryConstraints: Integer;
+    /// <summary>The number of contacts of the last evaluation</summary>
+    function GetNumContacts: Integer;
     /// <summary>idPhysics_AF::UpdateClipModels: every clip model goes to its body</summary>
     procedure UpdateClipModels;
     /// <summary>idPhysics_AF::Translate: the bodies and what is held to the world move; wakes the figure</summary>
@@ -151,12 +243,18 @@ type
     procedure DisableImpact;
     /// <summary>The time the figure came to rest, -1 while it moves (idPhysics_AF::GetRestStartTime)</summary>
     function GetRestStartTime: Integer;
-    /// <summary>idPhysics_AF::SetLinearVelocity of every body</summary>
-    procedure SetLinearVelocity(const AVelocity: TIdVec3);
-    /// <summary>idPhysics_AF::SetAngularVelocity of every body</summary>
-    procedure SetAngularVelocity(const AVelocity: TIdVec3);
+    /// <summary>idPhysics_AF::SetLinearVelocity: the velocity of one body (the base by default); wakes the figure</summary>
+    procedure SetLinearVelocity(const AVelocity: TIdVec3; const AId: Integer = 0);
+    /// <summary>idPhysics_AF::SetAngularVelocity: the velocity of one body (the base by default); wakes the figure</summary>
+    procedure SetAngularVelocity(const AVelocity: TIdVec3; const AId: Integer = 0);
+    /// <summary>idPhysics_AF::AddForce: a force on a body for the next step; wakes the figure</summary>
+    procedure AddForce(const AId: Integer; const APoint, AForce: TIdVec3);
+    /// <summary>idPhysics_AF::IsPushable</summary>
+    function IsPushable: Boolean;
     /// <summary>The bounds of every body together, in the world</summary>
     function GetAbsBounds: TGeoBounds;
+    /// <summary>The af_* cvars (the defaults of SysCvar.cpp until set)</summary>
+    property Settings: TD3AFSettings read FSettings write FSettings;
     { ID3Physics }
     /// <summary>The origin of the base body</summary>
     function GetOrigin: TIdVec3;
@@ -204,47 +302,53 @@ type
     function ClipContents(const AModel: TD3ClipModel): Integer;
     /// <summary>idPhysics_AF::Activate</summary>
     procedure Activate;
-    /// <summary>Nothing: a figure does not follow a master</summary>
+    /// <summary>Nothing: binding a figure to a master is not ported</summary>
     procedure SetMaster(const AHasMaster, AOrientated: Boolean);
     /// <summary>False</summary>
     function IsParametric: Boolean;
     { ID3ImpactPhysics }
-    /// <summary>idPhysics_AF::GetImpactInfo: the body of the clip model with that id</summary>
+    /// <summary>idPhysics_AF::GetImpactInfo: the body of the clip model with that id (zero out of range)</summary>
     function GetImpactInfo(const AId: Integer; const APoint: TIdVec3): TD3ImpactInfo;
-    /// <summary>idPhysics_AF::ApplyImpulse: the body of the clip model with that id; wakes the figure</summary>
+    /// <summary>idPhysics_AF::ApplyImpulse: ignored below the impulse threshold; wakes the figure</summary>
     procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
-    /// <summary>Nothing: no contact entities</summary>
+    /// <summary>idPhysics_Base::AddContactEntity: an entity that rests on the figure</summary>
     procedure AddContactEntity(const AEntity: TObject);
-    /// <summary>Nothing</summary>
+    /// <summary>idPhysics_Base::RemoveContactEntity</summary>
     procedure RemoveContactEntity(const AEntity: TObject);
+    { ID3AFConstraintHost }
+    /// <summary>idPhysics_AF::AddFrameConstraint</summary>
+    procedure AddFrameConstraint(const AConstraint: TObject);
+    /// <summary>idPhysics_AF::GetMasterBody: nil (no master)</summary>
+    function GetMasterBody: TD3AFBody;
+    /// <summary>idPhysics_AF::GetJointFrictionScale</summary>
+    function GetJointFrictionScale: Single;
+    /// <summary>idPhysics_AF::GetContactFrictionScale</summary>
+    function GetContactFrictionScale: Single;
+    /// <summary>idPhysics_AF::SetChanged</summary>
+    procedure SetChanged;
+    /// <summary>The af_* cvars</summary>
+    function GetSettings: TD3AFSettings;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.Vec6,
+  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Lcp.Factory, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ClipConvert;
 
 const
   SDuplicateBody = 'idPhysics_AF::AddBody: a body with the name ''%s'' already exists.';
   SNoClipModel = 'idPhysics_AF::AddBody: body ''%s'' has no clip model.';
-  SMovedOutsideWorld = 'articulated figure moved outside world bounds for entity ''%s'' at (%s)' + #10;
+  SMovedOutsideWorld = 'articulated figure moved outside world bounds for entity ''%s'' type ''%s'' at (%s)';
+  SMultipleTrees = 'Articulated figure has multiple seperate tree structures for entity ''%s'' type ''%s''.';
+  SNoRoot = 'Articulated figure tree has no root.';
+  SBoxIndexPrimary = 'cannot reference primary constraints for the box index';
 
   D3_MS2SEC: Single = 0.001;
   D3_USERCMD_MSEC = 1000 div 60;
   D3_WORLD_EXPAND: Single = 128.0;
-  // an impact slower than this many steps of gravity is a contact, not a bounce
-  STOP_STEPS: Single = 2.0;
-  // the part of the angular velocity a contact leaves
-  CONTACT_SPIN_KEPT: Single = 0.7;
-  SOLVER_ITERATIONS = 16;
-  // the defaults of idPhysics_AF::idPhysics_AF
-  SUSPEND_LINEAR_VELOCITY: Single = 10.0;
-  SUSPEND_ANGULAR_VELOCITY: Single = 15.0;
-  SUSPEND_LINEAR_ACCELERATION: Single = 20.0;
-  NO_MOVE_TIME: Single = 1.0;
-  NO_MOVE_TRANSLATION_TOLERANCE: Single = 10.0;
-  NO_MOVE_ROTATION_TOLERANCE: Single = 10.0;
+  VERIFY_CONTACT_SCALE: Single = 1.0001;
 
 constructor TD3PhysicsAF.Create(const AHost: TD3PhysicsHost; const AGame: ID3EntityGame; const AClip: TD3Clip;
   const ASelf: TD3Entity);
@@ -254,30 +358,74 @@ begin
   FGame := AGame;
   FClip := AClip;
   FSelf := ASelf;
+  FSettings := TD3AFSettings.Defaults;
+  FTrees := TObjectList<TD3AFTree>.Create(True);
   FBodies := TObjectList<TD3AFBody>.Create(True);
   FConstraints := TObjectList<TD3AFConstraint>.Create(True);
+  FPrimaryConstraints := TList<TD3AFConstraint>.Create;
+  FAuxiliaryConstraints := TList<TD3AFConstraint>.Create;
+  FFrameConstraints := TList<TD3AFConstraint>.Create;
+  FContactConstraints := TObjectList<TD3AFConstraintContact>.Create(True);
+  FContacts := TList<TContactInfo>.Create;
+  FContactBodies := TList<Integer>.Create;
+  FContactEntities := TList<TD3EntityPtr>.Create;
+  FCollisions := TList<TCollision>.Create;
+  FChangedAF := True;
+  FLcp := TIdLcpFactory.AllocSymmetric;
+  FJmk := TIdMatX.Create;
+  FRhs := TIdVecX.Create;
+  FLow := TIdVecX.Create;
+  FHigh := TIdVecX.Create;
+  FLagrange := TIdVecX.Create;
+  FDirection := TIdVecX.Create;
+  FDirection.Zero(6);
+
+  FAtRest := -1;
+  FLastTimeStep := D3_USERCMD_MSEC;
   FGravity.Zero;
+
   FLinearFriction := 0.005;
   FAngularFriction := 0.005;
   FContactFriction := 0.8;
   FBouncyness := 0.4;
   FTotalMass := 0.0;
-  FSuspendVelocity.SetValues(SUSPEND_LINEAR_VELOCITY, SUSPEND_ANGULAR_VELOCITY);
-  FSuspendAcceleration.SetValues(SUSPEND_LINEAR_ACCELERATION, SUSPEND_LINEAR_ACCELERATION);
-  FNoMoveTime := NO_MOVE_TIME;
-  FNoMoveTranslation := NO_MOVE_TRANSLATION_TOLERANCE;
-  FNoMoveRotation := NO_MOVE_ROTATION_TOLERANCE;
-  FMinMoveTime := -1.0;
-  FMaxMoveTime := -1.0;
+  FForceTotalMass := -1.0;
+
+  FSuspendVelocity.SetValues(D3_AF_SUSPEND_LINEAR_VELOCITY, D3_AF_SUSPEND_ANGULAR_VELOCITY);
+  FSuspendAcceleration.SetValues(D3_AF_SUSPEND_LINEAR_ACCELERATION, D3_AF_SUSPEND_LINEAR_ACCELERATION);
+  FNoMoveTime := D3_AF_NO_MOVE_TIME;
+  FNoMoveTranslation := D3_AF_NO_MOVE_TRANSLATION_TOLERANCE;
+  FNoMoveRotation := D3_AF_NO_MOVE_ROTATION_TOLERANCE;
+  FMinMoveTime := D3_AF_MIN_MOVE_TIME;
+  FMaxMoveTime := D3_AF_MAX_MOVE_TIME;
+  FImpulseThreshold := D3_AF_IMPULSE_THRESHOLD;
+
+  FTimeScale := 1.0;
+  FEnableCollision := True;
   FSelfCollision := True;
-  FAtRest := -1;
-  FLastTimeStep := D3_USERCMD_MSEC * D3_MS2SEC;
-  FClipEnabled := True;
+  FComeToRest := True;
+  FLinearTime := True;
 end;
 
 destructor TD3PhysicsAF.Destroy;
 begin
-  // the constraints point to the bodies
+  // the contacts and the constraints point to the bodies; the trees and the lists do not own them
+  FDirection.Free;
+  FLagrange.Free;
+  FHigh.Free;
+  FLow.Free;
+  FRhs.Free;
+  FJmk.Free;
+  FLcp := nil;
+  FCollisions.Free;
+  FContactEntities.Free;
+  FContactBodies.Free;
+  FContacts.Free;
+  FFrameConstraints.Free;
+  FAuxiliaryConstraints.Free;
+  FPrimaryConstraints.Free;
+  FTrees.Free;
+  FContactConstraints.Free;
   FConstraints.Free;
   FBodies.Free;
   inherited Destroy;
@@ -296,6 +444,8 @@ begin
     Result := FGame.GetEntityByNumber(ANumber);
 end;
 
+{ settings }
+
 procedure TD3PhysicsAF.SetGravity(const AGravity: TIdVec3);
 begin
   FGravity := AGravity;
@@ -308,7 +458,8 @@ end;
 
 procedure TD3PhysicsAF.SetDefaultFriction(const ALinear, AAngular, AContact: Single);
 begin
-  if (ALinear < 0.0) or (ALinear > 1.0) or (AAngular < 0.0) or (AAngular > 1.0) or (AContact < 0.0) then
+  if (ALinear < 0.0) or (ALinear > 1.0) or (AAngular < 0.0) or (AAngular > 1.0) or (AContact < 0.0) or
+    (AContact > 1.0) then
     Exit;
   FLinearFriction := ALinear;
   FAngularFriction := AAngular;
@@ -334,15 +485,119 @@ begin
   FMaxMoveTime := AMaxTime;
 end;
 
+procedure TD3PhysicsAF.SetTimeScale(const AScale: Single);
+begin
+  FTimeScale := AScale;
+end;
+
+procedure TD3PhysicsAF.SetTimeScaleRamp(const AStart, AEnd: Single);
+begin
+  FTimeScaleRampStart := AStart;
+  FTimeScaleRampEnd := AEnd;
+end;
+
+procedure TD3PhysicsAF.SetJointFrictionScale(const AScale: Single);
+begin
+  FJointFrictionScale := AScale;
+end;
+
+procedure TD3PhysicsAF.SetJointFrictionDent(const ADent, AStart, AEnd: Single);
+begin
+  FJointFrictionDent := ADent;
+  FJointFrictionDentStart := AStart;
+  FJointFrictionDentEnd := AEnd;
+end;
+
+procedure TD3PhysicsAF.SetContactFrictionScale(const AScale: Single);
+begin
+  FContactFrictionScale := AScale;
+end;
+
+procedure TD3PhysicsAF.SetContactFrictionDent(const ADent, AStart, AEnd: Single);
+begin
+  FContactFrictionDent := ADent;
+  FContactFrictionDentStart := AStart;
+  FContactFrictionDentEnd := AEnd;
+end;
+
+procedure TD3PhysicsAF.SetCollision(const AEnable: Boolean);
+begin
+  FEnableCollision := AEnable;
+end;
+
 procedure TD3PhysicsAF.SetSelfCollision(const ASelfCollision: Boolean);
 begin
   FSelfCollision := ASelfCollision;
 end;
 
+procedure TD3PhysicsAF.SetComeToRest(const AEnable: Boolean);
+begin
+  FComeToRest := AEnable;
+end;
+
+procedure TD3PhysicsAF.LockWorldConstraints(const ALock: Boolean);
+begin
+  FWorldConstraintsLocked := ALock;
+end;
+
 procedure TD3PhysicsAF.SetMass(const ATotalMass: Single);
 begin
-  FTotalMass := ATotalMass;
+  FForceTotalMass := ATotalMass;
+  SetChanged;
 end;
+
+function TD3PhysicsAF.GetMass: Single;
+begin
+  Result := FTotalMass;
+end;
+
+{ ID3AFConstraintHost }
+
+procedure TD3PhysicsAF.AddFrameConstraint(const AConstraint: TObject);
+begin
+  FFrameConstraints.Add(TD3AFConstraint(AConstraint));
+end;
+
+function TD3PhysicsAF.GetMasterBody: TD3AFBody;
+begin
+  Result := nil;
+end;
+
+function TD3PhysicsAF.GetJointFrictionScale: Single;
+begin
+  if FJointFrictionDentScale > 0.0 then
+    Result := FJointFrictionDentScale
+  else if FJointFrictionScale > 0.0 then
+    Result := FJointFrictionScale
+  else if FSettings.JointFrictionScale > 0.0 then
+    Result := FSettings.JointFrictionScale
+  else
+    Result := 1.0;
+end;
+
+function TD3PhysicsAF.GetContactFrictionScale: Single;
+begin
+  if FContactFrictionDentScale > 0.0 then
+    Result := FContactFrictionDentScale
+  else if FContactFrictionScale > 0.0 then
+    Result := FContactFrictionScale
+  else if FSettings.ContactFrictionScale > 0.0 then
+    Result := FSettings.ContactFrictionScale
+  else
+    Result := 1.0;
+end;
+
+procedure TD3PhysicsAF.SetChanged;
+begin
+  FChangedAF := True;
+end;
+
+function TD3PhysicsAF.GetSettings: TD3AFSettings;
+begin
+  Result := FSettings;
+end;
+
+{ bodies and constraints }
 
 function TD3PhysicsAF.AddBody(const ABody: TD3AFBody; out AError: AnsiString): Integer;
 begin
@@ -371,6 +626,7 @@ begin
   if not ABody.ClipMaskSet then
     ABody.ClipMask := FClipMask;
   FBodies.Add(ABody);
+  FChangedAF := True;
 end;
 
 procedure TD3PhysicsAF.ForceBodyId(const ABody: TD3AFBody; const ANewId: Integer);
@@ -390,13 +646,17 @@ begin
   finally
     FBodies.OwnsObjects := True;
   end;
+  // the original does not renumber the clip models: the id of a clip model is the place of its body here
   ABody.ClipModel.Id := ANewId;
   LOther.ClipModel.Id := LOldId;
+  FChangedAF := True;
 end;
 
 procedure TD3PhysicsAF.AddConstraint(const AConstraint: TD3AFConstraint);
 begin
   FConstraints.Add(AConstraint);
+  AConstraint.SetPhysics(Self);
+  FChangedAF := True;
 end;
 
 function TD3PhysicsAF.FindBody(const AName: AnsiString): TD3AFBody;
@@ -442,17 +702,1001 @@ begin
   Result := FConstraints.Count;
 end;
 
-function TD3PhysicsAF.BodyOfId(const AId: Integer): TD3AFBody;
+function TD3PhysicsAF.GetNumTrees: Integer;
 begin
-  Result := GetBody(AId);
-  if (not Assigned(Result)) and (FBodies.Count > 0) then
-    Result := FBodies[0];
+  Result := FTrees.Count;
 end;
 
-procedure TD3PhysicsAF.LinkBody(const ABody: TD3AFBody);
+function TD3PhysicsAF.GetNumPrimaryConstraints: Integer;
 begin
-  FClip.Link(ABody.ClipModel, FSelf, ABody.ClipModel.Id, TD3ClipConvert.ToGeo(ABody.WorldOrigin),
-    TD3ClipConvert.ToGeo(ABody.WorldAxis));
+  Result := FPrimaryConstraints.Count;
+end;
+
+function TD3PhysicsAF.GetNumContacts: Integer;
+begin
+  Result := FContacts.Count;
+end;
+
+{ trees }
+
+function TD3PhysicsAF.IsClosedLoop(const ABody1, ABody2: TD3AFBody): Boolean;
+var
+  LRoot1: TD3AFBody;
+  LRoot2: TD3AFBody;
+begin
+  LRoot1 := ABody1;
+  while Assigned(LRoot1.Parent) do
+    LRoot1 := LRoot1.Parent;
+  LRoot2 := ABody2;
+  while Assigned(LRoot2.Parent) do
+    LRoot2 := LRoot2.Parent;
+  Result := LRoot1 = LRoot2;
+end;
+
+procedure TD3PhysicsAF.BuildTrees;
+var
+  LIndex: Integer;
+  LScale: Single;
+  LBody: TD3AFBody;
+  LConstraint: TD3AFConstraint;
+  LTree: TD3AFTree;
+  LGame: ID3EntityGame;
+  LWarning: TD3AFWarningProc;
+begin
+  FPrimaryConstraints.Clear;
+  FAuxiliaryConstraints.Clear;
+  FTrees.Clear;
+
+  FTotalMass := 0.0;
+  for LBody in FBodies do
+  begin
+    LBody.Parent := nil;
+    LBody.PrimaryConstraint := nil;
+    LBody.Constraints.Clear;
+    LBody.Children.Clear;
+    LBody.Tree := nil;
+    FTotalMass := FTotalMass + LBody.Mass;
+  end;
+
+  if FForceTotalMass > 0.0 then
+  begin
+    LScale := FForceTotalMass / FTotalMass;
+    for LBody in FBodies do
+      LBody.ScaleMass(LScale);
+    FTotalMass := FForceTotalMass;
+  end;
+
+  LGame := FGame;
+  LWarning :=
+    procedure(const AText: AnsiString)
+    begin
+      LGame.Warning(AText);
+    end;
+
+  if FSettings.UseLinearTime then
+  begin
+    for LConstraint in FConstraints do
+    begin
+      LConstraint.Body1.Constraints.Add(LConstraint);
+      if Assigned(LConstraint.Body2) then
+        LConstraint.Body2.Constraints.Add(LConstraint);
+
+      // only bilateral constraints between two non-world bodies that do not create loops can be used as primary
+      // constraints
+      if (not Assigned(LConstraint.Body1.PrimaryConstraint)) and LConstraint.AllowPrimary and
+        Assigned(LConstraint.Body2) and (not IsClosedLoop(LConstraint.Body1, LConstraint.Body2)) then
+      begin
+        LConstraint.Body1.PrimaryConstraint := LConstraint;
+        LConstraint.Body1.Parent := LConstraint.Body2;
+        LConstraint.Body2.Children.Add(LConstraint.Body1);
+        LConstraint.IsPrimary := True;
+        LConstraint.FirstIndex := 0;
+        FPrimaryConstraints.Add(LConstraint);
+      end
+      else
+      begin
+        LConstraint.IsPrimary := False;
+        FAuxiliaryConstraints.Add(LConstraint);
+      end;
+    end;
+
+    // create trees for all parent bodies
+    for LBody in FBodies do
+      if not Assigned(LBody.Parent) then
+      begin
+        LTree := TD3AFTree.Create(LWarning);
+        LTree.SortedBodies.Add(LBody);
+        LBody.Tree := LTree;
+        FTrees.Add(LTree);
+      end;
+
+    // add each child body to the appropriate tree
+    for LIndex := 0 to FBodies.Count - 1 do
+      if Assigned(FBodies[LIndex].Parent) then
+      begin
+        LBody := FBodies[LIndex].Parent;
+        while not Assigned(LBody.Tree) do
+          LBody := LBody.Parent;
+        TD3AFTree(LBody.Tree).SortedBodies.Add(FBodies[LIndex]);
+        FBodies[LIndex].Tree := LBody.Tree;
+      end;
+
+    if FTrees.Count > 1 then
+      Warn(AnsiString(Format(SMultipleTrees, [string(FSelf.GetName), string(FSelf.GetClassname)])));
+
+    // sort bodies in each tree to make sure parents come first
+    for LTree in FTrees do
+      if not LTree.SortBodies then
+        raise ED3GameException.Create(SNoRoot);
+  end
+  else
+  begin
+    // create a tree for each body
+    for LBody in FBodies do
+    begin
+      LTree := TD3AFTree.Create(LWarning);
+      LTree.SortedBodies.Add(LBody);
+      LBody.Tree := LTree;
+      FTrees.Add(LTree);
+    end;
+
+    for LConstraint in FConstraints do
+    begin
+      LConstraint.Body1.Constraints.Add(LConstraint);
+      if Assigned(LConstraint.Body2) then
+        LConstraint.Body2.Constraints.Add(LConstraint);
+      LConstraint.IsPrimary := False;
+      FAuxiliaryConstraints.Add(LConstraint);
+    end;
+  end;
+end;
+
+{ the simulation }
+
+procedure TD3PhysicsAF.EvaluateConstraints(const ATimeStep: Single);
+var
+  LIndex: Integer;
+  LInvTimeStep: Single;
+  LBody: TD3AFBody;
+  LConstraint: TD3AFConstraint;
+  LTranspose: TIdMatX;
+begin
+  LInvTimeStep := 1.0 / ATimeStep;
+
+  // setup the constraint equations for the current position and orientation of the bodies
+  for LConstraint in FPrimaryConstraints do
+  begin
+    LConstraint.Evaluate(LInvTimeStep);
+    LConstraint.J.Assign(LConstraint.J2);
+  end;
+  for LIndex := 0 to FAuxiliaryConstraints.Count - 1 do
+    FAuxiliaryConstraints[LIndex].Evaluate(LInvTimeStep);
+
+  // add contact constraints to the list with frame constraints
+  for LIndex := 0 to FNumContactConstraints - 1 do
+    AddFrameConstraint(FContactConstraints[LIndex]);
+
+  // setup body primary constraint matrix
+  for LBody in FBodies do
+    if Assigned(LBody.PrimaryConstraint) then
+    begin
+      LTranspose := TD3AFConstraint(LBody.PrimaryConstraint).J1.Transpose;
+      try
+        LBody.J.Assign(LTranspose);
+      finally
+        LTranspose.Free;
+      end;
+    end;
+end;
+
+procedure TD3PhysicsAF.EvaluateBodies(const ATimeStep: Single);
+var
+  LBody: TD3AFBody;
+  LAxis: TIdMat3;
+  LMassMoment: TIdMat3;
+  LInverse: TIdMatX;
+begin
+  for LBody in FBodies do
+  begin
+    // we transpose the axis before using it because idMat3 is column-major
+    LAxis := LBody.WorldAxis.Transpose;
+
+    // if the center of mass is at the body point of reference
+    if LBody.CenterOfMass.Compare(TIdVec3.Create(0.0, 0.0, 0.0), D3_AF_CENTER_OF_MASS_EPSILON) then
+    begin
+      // spatial inertia in world space
+      LBody.SpatialInertia.SetValues(LBody.Mass * TIdMat3.Identity, Default(TIdMat3), Default(TIdMat3),
+        LAxis * LBody.InertiaTensor * LAxis.Transpose);
+      // inverse spatial inertia in world space
+      LBody.InverseWorldSpatialInertia.SetValues(LBody.InverseMass * TIdMat3.Identity, Default(TIdMat3),
+        Default(TIdMat3), LAxis * LBody.InverseInertiaTensor * LAxis.Transpose);
+      LBody.SpatialInertiaSparse := True;
+    end
+    else
+    begin
+      LMassMoment := LBody.Mass * TIdMat3.SkewSymmetric(LBody.CenterOfMass);
+      // spatial inertia in world space
+      LBody.SpatialInertia.SetValues(LBody.Mass * TIdMat3.Identity, LMassMoment, LMassMoment.Transpose,
+        LAxis * LBody.InertiaTensor * LAxis.Transpose);
+      // inverse spatial inertia in world space
+      LInverse := LBody.SpatialInertia.InverseFast;
+      try
+        LBody.InverseWorldSpatialInertia.Assign(LInverse);
+      finally
+        LInverse.Free;
+      end;
+      LBody.SpatialInertiaSparse := False;
+    end;
+
+    // initialize auxiliary constraint force to zero
+    LBody.AuxiliaryForce.Zero;
+  end;
+end;
+
+procedure TD3PhysicsAF.AddFrameConstraints;
+var
+  LConstraint: TD3AFConstraint;
+begin
+  // add frame constraints to auxiliary constraints
+  for LConstraint in FFrameConstraints do
+    FAuxiliaryConstraints.Add(LConstraint);
+end;
+
+procedure TD3PhysicsAF.RemoveFrameConstraints;
+begin
+  // remove all the frame constraints from the auxiliary constraints
+  FAuxiliaryConstraints.Count := FAuxiliaryConstraints.Count - FFrameConstraints.Count;
+  FFrameConstraints.Clear;
+end;
+
+function TD3PhysicsAF.DentScale(const ADent, AStart, AEnd, ATime: Single): Single;
+var
+  LHalfTime: Single;
+begin
+  if (AStart < ATime) and (AEnd > ATime) then
+  begin
+    LHalfTime := (AEnd - AStart) * 0.5;
+    if AStart + LHalfTime > ATime then
+      Result := 1.0 - (1.0 - ADent) * (ATime - AStart) / LHalfTime
+    else
+      Result := ADent + (1.0 - ADent) * (ATime - AStart - LHalfTime) / LHalfTime;
+  end
+  else
+    Result := 0.0;
+end;
+
+procedure TD3PhysicsAF.ApplyFriction(const ATimeStep, AEndTimeMSec: Single);
+var
+  LIndex: Integer;
+  LInvTimeStep: Single;
+  LTime: Single;
+begin
+  if FSettings.SkipFriction then
+    Exit;
+
+  LTime := AEndTimeMSec * D3_MS2SEC;
+  FJointFrictionDentScale := DentScale(FJointFrictionDent, FJointFrictionDentStart, FJointFrictionDentEnd, LTime);
+  FContactFrictionDentScale := DentScale(FContactFrictionDent, FContactFrictionDentStart, FContactFrictionDentEnd,
+    LTime);
+
+  LInvTimeStep := 1.0 / ATimeStep;
+
+  for LIndex := 0 to FPrimaryConstraints.Count - 1 do
+    FPrimaryConstraints[LIndex].ApplyFriction(LInvTimeStep);
+  for LIndex := 0 to FAuxiliaryConstraints.Count - 1 do
+    FAuxiliaryConstraints[LIndex].ApplyFriction(LInvTimeStep);
+  // the friction of the contacts adds frame constraints while the list is walked, like the original
+  LIndex := 0;
+  while LIndex < FFrameConstraints.Count do
+  begin
+    FFrameConstraints[LIndex].ApplyFriction(LInvTimeStep);
+    Inc(LIndex);
+  end;
+end;
+
+procedure TD3PhysicsAF.PrimaryFactor;
+var
+  LTree: TD3AFTree;
+begin
+  for LTree in FTrees do
+    LTree.Factor;
+end;
+
+procedure TD3PhysicsAF.PrimaryForces(const ATimeStep: Single);
+var
+  LTree: TD3AFTree;
+begin
+  for LTree in FTrees do
+    LTree.CalculateForces(ATimeStep);
+end;
+
+procedure TD3PhysicsAF.AuxiliaryForces(const ATimeStep: Single);
+var
+  LIndex: Integer;
+  LRow: Integer;
+  LRowIndex: Integer;
+  LColumn: Integer;
+  LResponse: Integer;
+  LNumAux: Integer;
+  LLimit: Integer;
+  LNumColumns: Integer;
+  LValue: Integer;
+  LInvStep: Single;
+  LForce: Single;
+  LBody: TD3AFBody;
+  LConstraint: TD3AFConstraint;
+  LTree: TD3AFTree;
+  LTemp: array[0..5] of Single;
+  LJ1: PIdSingleArray;
+  LJ2: PIdSingleArray;
+  LDestination: PIdSingleArray;
+  LData: PIdSingleArray;
+  LAcceleration: PIdSingleArray;
+  LSum: Single;
+begin
+  // get the number of one dimensional auxiliary constraints
+  LNumAux := 0;
+  for LConstraint in FAuxiliaryConstraints do
+    Inc(LNumAux, LConstraint.J1.NumRows);
+
+  if LNumAux = 0 then
+    Exit;
+
+  // allocate memory to store the body response to auxiliary constraint forces
+  for LBody in FBodies do
+  begin
+    if Length(LBody.Response) < LNumAux * 8 then
+      SetLength(LBody.Response, LNumAux * 8);
+    if Length(LBody.ResponseIndex) < LNumAux then
+      SetLength(LBody.ResponseIndex, LNumAux);
+    LBody.NumResponses := 0;
+    LBody.MaxAuxiliaryIndex := 0;
+  end;
+
+  for LTree in FTrees do
+    LTree.UseSymmetry := FSettings.UseSymmetry;
+
+  // set on each body the largest index of an auxiliary constraint constraining the body
+  if FSettings.UseSymmetry then
+  begin
+    LRowIndex := 0;
+    for LConstraint in FAuxiliaryConstraints do
+      for LRow := 0 to LConstraint.J1.NumRows - 1 do
+      begin
+        if LRowIndex > LConstraint.Body1.MaxAuxiliaryIndex then
+          LConstraint.Body1.MaxAuxiliaryIndex := LRowIndex;
+        if Assigned(LConstraint.Body2) and (LRowIndex > LConstraint.Body2.MaxAuxiliaryIndex) then
+          LConstraint.Body2.MaxAuxiliaryIndex := LRowIndex;
+        Inc(LRowIndex);
+      end;
+    for LTree in FTrees do
+      LTree.SetMaxSubTreeAuxiliaryIndex;
+  end;
+
+  // calculate forces of primary constraints in response to the auxiliary constraint forces
+  LRowIndex := 0;
+  for LConstraint in FAuxiliaryConstraints do
+    for LRow := 0 to LConstraint.J1.NumRows - 1 do
+    begin
+      // calculate body forces in the tree in response to the constraint force
+      TD3AFTree(LConstraint.Body1.Tree).Response(LConstraint, LRow, LRowIndex);
+      // if there is a second body which is part of a different tree
+      if Assigned(LConstraint.Body2) and (LConstraint.Body2.Tree <> LConstraint.Body1.Tree) then
+        // calculate body forces in the second tree in response to the constraint force
+        TD3AFTree(LConstraint.Body2.Tree).Response(LConstraint, LRow, LRowIndex);
+      Inc(LRowIndex);
+    end;
+
+  // NOTE: the rows are 16 byte padded
+  LNumColumns := (LNumAux + 3) and not 3;
+  FJmk.Zero(LNumAux, LNumColumns);
+
+  // create constraint matrix for auxiliary constraints using a mass matrix adjusted for the primary constraints
+  LRowIndex := 0;
+  for LConstraint in FAuxiliaryConstraints do
+    for LRow := 0 to LConstraint.J1.NumRows - 1 do
+    begin
+      LConstraint.Body1.InverseWorldSpatialInertiaMultiply(PIdSingleArray(@LTemp), LConstraint.J1.Row(LRow));
+      LDestination := FJmk.Row(LRowIndex);
+      if FSettings.UseSymmetry then
+        LLimit := LRowIndex + 1
+      else
+        LLimit := LNumAux;
+      LBody := LConstraint.Body1;
+      LColumn := 0;
+      LResponse := 0;
+      while (LResponse < LBody.NumResponses) and (LBody.ResponseIndex[LResponse] < LLimit) do
+      begin
+        while LColumn < LBody.ResponseIndex[LResponse] do
+        begin
+          LDestination^[LColumn] := 0.0;
+          Inc(LColumn);
+        end;
+        LData := PIdSingleArray(@LBody.Response[LResponse * 8]);
+        LDestination^[LColumn] := LTemp[0] * LData^[0] + LTemp[1] * LData^[1] + LTemp[2] * LData^[2] +
+          LTemp[3] * LData^[3] + LTemp[4] * LData^[4] + LTemp[5] * LData^[5];
+        Inc(LColumn);
+        Inc(LResponse);
+      end;
+
+      while LColumn < LLimit do
+      begin
+        LDestination^[LColumn] := 0.0;
+        Inc(LColumn);
+      end;
+
+      if Assigned(LConstraint.Body2) then
+      begin
+        LBody := LConstraint.Body2;
+        LBody.InverseWorldSpatialInertiaMultiply(PIdSingleArray(@LTemp), LConstraint.J2.Row(LRow));
+        LResponse := 0;
+        while (LResponse < LBody.NumResponses) and (LBody.ResponseIndex[LResponse] < LLimit) do
+        begin
+          LData := PIdSingleArray(@LBody.Response[LResponse * 8]);
+          LColumn := LBody.ResponseIndex[LResponse];
+          LDestination^[LColumn] := LDestination^[LColumn] + LTemp[0] * LData^[0] + LTemp[1] * LData^[1] +
+            LTemp[2] * LData^[2] + LTemp[3] * LData^[3] + LTemp[4] * LData^[4] + LTemp[5] * LData^[5];
+          Inc(LResponse);
+        end;
+      end;
+      Inc(LRowIndex);
+    end;
+
+  if FSettings.UseSymmetry then
+  begin
+    // the lower triangle to the upper one
+    LData := FJmk.Data;
+    for LIndex := 0 to LNumAux - 1 do
+      for LRow := LIndex + 1 to LNumAux - 1 do
+        LData^[LIndex * LNumColumns + LRow] := LData^[LRow * LNumColumns + LIndex];
+  end;
+
+  LInvStep := 1.0 / ATimeStep;
+
+  // calculate body acceleration
+  for LBody in FBodies do
+  begin
+    LBody.InverseWorldSpatialInertiaMultiply(LBody.Acceleration.Data, LBody.TotalForce.Data);
+    for LValue := 0 to 5 do
+      LBody.Acceleration[LValue] := LBody.Acceleration[LValue] + LBody.Current^.SpatialVelocity.P[LValue] * LInvStep;
+  end;
+
+  FRhs.SetSize(LNumAux);
+  FLow.SetSize(LNumAux);
+  FHigh.SetSize(LNumAux);
+  FLagrange.Zero(LNumAux);
+  SetLength(FBoxIndex, LNumAux);
+
+  // set first index for special box constrained variables
+  LRowIndex := 0;
+  for LConstraint in FAuxiliaryConstraints do
+  begin
+    LConstraint.FirstIndex := LRowIndex;
+    Inc(LRowIndex, LConstraint.J1.NumRows);
+  end;
+
+  // initialize right hand side and low and high bounds for auxiliary constraints
+  LRowIndex := 0;
+  for LConstraint in FAuxiliaryConstraints do
+    for LRow := 0 to LConstraint.J1.NumRows - 1 do
+    begin
+      LJ1 := LConstraint.J1.Row(LRow);
+      LAcceleration := LConstraint.Body1.Acceleration.Data;
+      LSum := LJ1^[0] * LAcceleration^[0] + LJ1^[1] * LAcceleration^[1] + LJ1^[2] * LAcceleration^[2] +
+        LJ1^[3] * LAcceleration^[3] + LJ1^[4] * LAcceleration^[4] + LJ1^[5] * LAcceleration^[5];
+      LSum := LSum + LConstraint.C1[LRow] * LInvStep;
+
+      if Assigned(LConstraint.Body2) then
+      begin
+        LJ2 := LConstraint.J2.Row(LRow);
+        LAcceleration := LConstraint.Body2.Acceleration.Data;
+        LSum := LSum + (LJ2^[0] * LAcceleration^[0] + LJ2^[1] * LAcceleration^[1] + LJ2^[2] * LAcceleration^[2] +
+          LJ2^[3] * LAcceleration^[3] + LJ2^[4] * LAcceleration^[4] + LJ2^[5] * LAcceleration^[5]);
+        LSum := LSum + LConstraint.C2[LRow] * LInvStep;
+      end;
+
+      FRhs[LRowIndex] := -LSum;
+      FLow[LRowIndex] := LConstraint.Lo[LRow];
+      FHigh[LRowIndex] := LConstraint.Hi[LRow];
+
+      if LConstraint.BoxIndex[LRow] >= 0 then
+      begin
+        if LConstraint.BoxConstraint.IsPrimary then
+          raise ED3GameException.Create(SBoxIndexPrimary);
+        FBoxIndex[LRowIndex] := LConstraint.BoxConstraint.FirstIndex + LConstraint.BoxIndex[LRow];
+      end
+      else
+        FBoxIndex[LRowIndex] := -1;
+      FJmk[LRowIndex, LRowIndex] := FJmk[LRowIndex, LRowIndex] + LConstraint.Epsilon[LRow] * LInvStep;
+      Inc(LRowIndex);
+    end;
+
+  // calculate lagrange multipliers for auxiliary constraints
+  if not FLcp.Solve(FJmk, FLagrange, FRhs, FLow, FHigh, FBoxIndex) then
+    // bad monkey!
+    Exit;
+
+  // calculate auxiliary constraint forces
+  LRowIndex := 0;
+  for LConstraint in FAuxiliaryConstraints do
+    for LRow := 0 to LConstraint.J1.NumRows - 1 do
+    begin
+      LForce := FLagrange[LRowIndex];
+      LConstraint.Multipliers[LRow] := LForce;
+
+      LJ1 := LConstraint.J1.Row(LRow);
+      LData := LConstraint.Body1.AuxiliaryForce.Data;
+      for LValue := 0 to 5 do
+        LData^[LValue] := LData^[LValue] + LJ1^[LValue] * LForce;
+
+      if Assigned(LConstraint.Body2) then
+      begin
+        LJ2 := LConstraint.J2.Row(LRow);
+        LData := LConstraint.Body2.AuxiliaryForce.Data;
+        for LValue := 0 to 5 do
+          LData^[LValue] := LData^[LValue] + LJ2^[LValue] * LForce;
+      end;
+      Inc(LRowIndex);
+    end;
+
+  // recalculate primary constraint forces in response to auxiliary constraint forces
+  PrimaryForces(ATimeStep);
+end;
+
+procedure TD3PhysicsAF.VerifyContactConstraints;
+var
+  LIndex: Integer;
+  LBody: TD3AFBody;
+  LNormal: TIdVec3;
+  LVelocity: TIdVec3;
+begin
+  for LIndex := 0 to FNumContactConstraints - 1 do
+  begin
+    LBody := FContactConstraints[LIndex].Body1;
+    LNormal := FContactConstraints[LIndex].Normal;
+    LVelocity := LBody.Next^.SpatialVelocity.GetSubVec3(0);
+    if LNormal * LVelocity <= 0.0 then
+      LBody.Next^.SpatialVelocity.SetSubVec3(0, LVelocity - (VERIFY_CONTACT_SCALE * (LNormal * LVelocity)) * LNormal);
+    LBody := FContactConstraints[LIndex].Body2;
+    if not Assigned(LBody) then
+      Continue;
+    LNormal := -LNormal;
+    LVelocity := LBody.Next^.SpatialVelocity.GetSubVec3(0);
+    if LNormal * LVelocity <= 0.0 then
+      LBody.Next^.SpatialVelocity.SetSubVec3(0, LVelocity - (VERIFY_CONTACT_SCALE * (LNormal * LVelocity)) * LNormal);
+  end;
+end;
+
+procedure TD3PhysicsAF.Evolve(const ATimeStep: Single);
+var
+  LBody: TD3AFBody;
+  LValue: Integer;
+  LAngle: Single;
+  LVector: TIdVec3;
+  LRotation: TIdRotation;
+  LSquare: Single;
+  LMaxLinearVelocity: Single;
+  LMaxAngularVelocity: Single;
+begin
+  LMaxLinearVelocity := FSettings.MaxLinearVelocity / ATimeStep;
+  LMaxAngularVelocity := FSettings.MaxAngularVelocity / ATimeStep;
+
+  for LBody in FBodies do
+  begin
+    // calculate the spatial velocity for the next physics state
+    LBody.InverseWorldSpatialInertiaMultiply(LBody.Acceleration.Data, LBody.TotalForce.Data);
+    for LValue := 0 to 5 do
+      LBody.Next^.SpatialVelocity.P[LValue] := LBody.Current^.SpatialVelocity.P[LValue] +
+        ATimeStep * LBody.Acceleration[LValue];
+
+    if LMaxLinearVelocity > 0.0 then
+    begin
+      // cap the linear velocity
+      LSquare := LBody.Next^.SpatialVelocity.GetSubVec3(0).LengthSqr;
+      if LSquare > Sqr(LMaxLinearVelocity) then
+        LBody.Next^.SpatialVelocity.SetSubVec3(0, LBody.Next^.SpatialVelocity.GetSubVec3(0) *
+          (TIdMath.InvSqrt(LSquare) * LMaxLinearVelocity));
+    end;
+
+    if LMaxAngularVelocity > 0.0 then
+    begin
+      // cap the angular velocity
+      LSquare := LBody.Next^.SpatialVelocity.GetSubVec3(1).LengthSqr;
+      if LSquare > Sqr(LMaxAngularVelocity) then
+        LBody.Next^.SpatialVelocity.SetSubVec3(1, LBody.Next^.SpatialVelocity.GetSubVec3(1) *
+          (TIdMath.InvSqrt(LSquare) * LMaxAngularVelocity));
+    end;
+  end;
+
+  // make absolutely sure all contact constraints are satisfied
+  VerifyContactConstraints;
+
+  // calculate the position of the bodies for the next physics state
+  for LBody in FBodies do
+  begin
+    // translate world origin
+    LBody.Next^.WorldOrigin := LBody.Current^.WorldOrigin + ATimeStep * LBody.Next^.SpatialVelocity.GetSubVec3(0);
+
+    // convert angular velocity to a rotation matrix
+    LVector := LBody.Next^.SpatialVelocity.GetSubVec3(1);
+    LAngle := -ATimeStep * (ID_RAD2DEG * LVector.Normalize);
+    LRotation := TIdRotation.Create(TIdVec3.Create(0.0, 0.0, 0.0), LVector, LAngle);
+    LRotation.Normalize180;
+
+    // rotate world axis
+    LBody.Next^.WorldAxis := LBody.Current^.WorldAxis * LRotation.ToMat3;
+    LBody.Next^.WorldAxis.OrthoNormalizeSelf;
+
+    // linear and angular friction
+    LBody.Next^.SpatialVelocity.SetSubVec3(0, LBody.Next^.SpatialVelocity.GetSubVec3(0) -
+      LBody.LinearFriction * LBody.Next^.SpatialVelocity.GetSubVec3(0));
+    LBody.Next^.SpatialVelocity.SetSubVec3(1, LBody.Next^.SpatialVelocity.GetSubVec3(1) -
+      LBody.AngularFriction * LBody.Next^.SpatialVelocity.GetSubVec3(1));
+  end;
+end;
+
+function TD3PhysicsAF.CollisionImpulse(const ABody: TD3AFBody; const ACollision: TCollisionTrace): Boolean;
+var
+  LOther: TD3Entity;
+  LInfo: TD3ImpactInfo;
+  LArm: TIdVec3;
+  LVelocity: TIdVec3;
+  LImpulse: TIdVec3;
+  LNormal: TIdVec3;
+  LPoint: TIdVec3;
+  LInertia: TIdMat3;
+  LNumerator: Single;
+  LDenominator: Single;
+begin
+  LOther := EntityByNumber(ACollision.C.EntityNum);
+  if LOther = FSelf then
+    Exit(False);
+
+  LNormal := TD3ClipConvert.ToId(ACollision.C.Normal);
+  LPoint := TD3ClipConvert.ToId(ACollision.C.Point);
+
+  // get info from other entity involved
+  LInfo := Default(TD3ImpactInfo);
+  if Assigned(LOther) then
+    LInfo := LOther.GetImpactInfo(ACollision.C.Id, LPoint);
+  // collision point relative to the body center of mass
+  LArm := LPoint - (ABody.Current^.WorldOrigin + ABody.CenterOfMass * ABody.Current^.WorldAxis);
+  // the velocity at the collision point
+  LVelocity := ABody.Current^.SpatialVelocity.GetSubVec3(0) + ABody.Current^.SpatialVelocity.GetSubVec3(1).Cross(LArm);
+  // subtract velocity of other entity
+  LVelocity := LVelocity - LInfo.Velocity;
+  // never stick
+  if LVelocity * LNormal > 0.0 then
+    LVelocity := LNormal;
+  LInertia := ABody.GetInverseWorldInertia;
+  LNumerator := -(1.0 + ABody.Bouncyness) * (LVelocity * LNormal);
+  LDenominator := ABody.InverseMass + ((LInertia * LArm.Cross(LNormal)).Cross(LArm) * LNormal);
+  if LInfo.InvMass <> 0.0 then
+    LDenominator := LDenominator + LInfo.InvMass +
+      ((LInfo.InvInertiaTensor * LInfo.Position.Cross(LNormal)).Cross(LInfo.Position) * LNormal);
+  LImpulse := (LNumerator / LDenominator) * LNormal;
+
+  // apply impact to other entity (the figure itself gets no impulse: the contacts of the next step stop it)
+  if Assigned(LOther) then
+    LOther.ApplyImpulse(ACollision.C.Id, LPoint, -LImpulse);
+
+  // callback to self to let the entity know about the impact
+  Result := FSelf.Collide(ACollision, LVelocity);
+end;
+
+function TD3PhysicsAF.ApplyCollisions: Boolean;
+var
+  LIndex: Integer;
+begin
+  Result := False;
+  for LIndex := 0 to FCollisions.Count - 1 do
+    if CollisionImpulse(FCollisions[LIndex].Body, FCollisions[LIndex].Trace) then
+      Exit(True);
+end;
+
+function TD3PhysicsAF.SetupCollisionForBody(const ABody: TD3AFBody): TObject;
+var
+  LBody: TD3AFBody;
+  LOther: TD3AFBody;
+  LObject: TObject;
+  LConstraint: TD3AFConstraint;
+begin
+  Result := nil;
+
+  if (not FSelfCollision) or (not ABody.SelfCollision) or FSettings.SkipSelfCollision then
+  begin
+    // disable all bodies
+    for LBody in FBodies do
+      LBody.ClipModel.Disable;
+
+    // don't collide with world collision model if attached to the world
+    for LObject in ABody.Constraints do
+    begin
+      LConstraint := TD3AFConstraint(LObject);
+      if not LConstraint.NoCollision then
+        Continue;
+      // if this constraint attaches the body to the world
+      if not Assigned(LConstraint.Body2) then
+        // don't collide with the world collision model
+        Result := EntityByNumber(D3_ENTITYNUM_WORLD);
+    end;
+  end
+  else
+  begin
+    // enable all bodies that have self collision
+    for LBody in FBodies do
+      if LBody.SelfCollision then
+        LBody.ClipModel.Enable
+      else
+        LBody.ClipModel.Disable;
+
+    // don't let the body collide with itself
+    ABody.ClipModel.Disable;
+
+    // disable any bodies attached with constraints
+    for LObject in ABody.Constraints do
+    begin
+      LConstraint := TD3AFConstraint(LObject);
+      if not LConstraint.NoCollision then
+        Continue;
+      // if this constraint attaches the body to the world
+      if not Assigned(LConstraint.Body2) then
+        // don't collide with the world collision model
+        Result := EntityByNumber(D3_ENTITYNUM_WORLD)
+      else
+      begin
+        if LConstraint.Body1 = ABody then
+          LOther := LConstraint.Body2
+        else if LConstraint.Body2 = ABody then
+          LOther := LConstraint.Body1
+        else
+          Continue;
+        // don't collide with this body
+        LOther.ClipModel.Disable;
+      end;
+    end;
+  end;
+end;
+
+procedure TD3PhysicsAF.LinkBody(const ABody: TD3AFBody; const AState: PD3AFBodyState);
+begin
+  FClip.Link(ABody.ClipModel, FSelf, ABody.ClipModel.Id, TD3ClipConvert.ToGeo(AState^.WorldOrigin),
+    TD3ClipConvert.ToGeo(AState^.WorldAxis));
+end;
+
+procedure TD3PhysicsAF.CheckForCollisions;
+var
+  LBody: TD3AFBody;
+  LAxis: TIdMat3;
+  LRotation: TIdRotation;
+  LCollision: TCollision;
+  LPass: TObject;
+begin
+  // clear list with collisions
+  FCollisions.Clear;
+
+  if not FEnableCollision then
+    Exit;
+
+  for LBody in FBodies do
+  begin
+    if LBody.ClipMask <> 0 then
+    begin
+      LPass := SetupCollisionForBody(LBody);
+
+      LAxis := LBody.Current^.WorldAxis.TransposeMultiply(LBody.Next^.WorldAxis);
+      LRotation := TIdRotationConversions.MatToRotation(LAxis);
+      LRotation.SetOrigin(LBody.Current^.WorldOrigin);
+
+      // if there was a collision
+      LCollision.Trace := Default(TCollisionTrace);
+      if FClip.Motion(LCollision.Trace, TD3ClipConvert.ToGeo(LBody.Current^.WorldOrigin),
+        TD3ClipConvert.ToGeo(LBody.Next^.WorldOrigin), LRotation, LBody.ClipModel,
+        TD3ClipConvert.ToGeo(LBody.Current^.WorldAxis), LBody.ClipMask, LPass) then
+      begin
+        // set the next state to the state at the moment of impact
+        LBody.Next^.WorldOrigin := TD3ClipConvert.ToId(LCollision.Trace.EndPos);
+        LBody.Next^.WorldAxis := TD3ClipConvert.ToId(LCollision.Trace.EndAxis);
+
+        // add collision to the list
+        LCollision.Body := LBody;
+        FCollisions.Add(LCollision);
+      end;
+    end;
+
+    LinkBody(LBody, LBody.Next);
+  end;
+end;
+
+procedure TD3PhysicsAF.ClearContacts;
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
+begin
+  for LIndex := 0 to FContacts.Count - 1 do
+  begin
+    LEntity := EntityByNumber(FContacts[LIndex].EntityNum);
+    if Assigned(LEntity) then
+      LEntity.RemoveContactEntity(FSelf);
+  end;
+  FContacts.Clear;
+end;
+
+procedure TD3PhysicsAF.AddContactEntitiesForContacts;
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
+begin
+  for LIndex := 0 to FContacts.Count - 1 do
+  begin
+    LEntity := EntityByNumber(FContacts[LIndex].EntityNum);
+    if Assigned(LEntity) and (LEntity <> FSelf) then
+      LEntity.AddContactEntity(FSelf);
+  end;
+end;
+
+procedure TD3PhysicsAF.ActivateContactEntities;
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
+begin
+  LIndex := 0;
+  while LIndex < FContactEntities.Count do
+  begin
+    LEntity := FContactEntities[LIndex].GetEntity(FGame);
+    if Assigned(LEntity) then
+    begin
+      LEntity.ActivatePhysics;
+      Inc(LIndex);
+    end
+    else
+      FContactEntities.Delete(LIndex);
+  end;
+end;
+
+function TD3PhysicsAF.EvaluateContacts: Boolean;
+var
+  LIndex: Integer;
+  LContact: Integer;
+  LKnown: Integer;
+  LNumBodyContacts: Integer;
+  LBody: TD3AFBody;
+  LPass: TObject;
+  LFound: TList<TContactInfo>;
+  LInfo: TContactInfo;
+  LOld: TContactInfo;
+  LValue: Integer;
+  LLinear: TIdVec3;
+  LAngular: TIdVec3;
+begin
+  // evaluate bodies
+  EvaluateBodies(FLastTimeStep);
+
+  // remove all existing contacts
+  ClearContacts;
+
+  FContactBodies.Clear;
+
+  if not FEnableCollision then
+    Exit(False);
+
+  LFound := TList<TContactInfo>.Create;
+  try
+    // find all the contacts
+    for LIndex := 0 to FBodies.Count - 1 do
+    begin
+      LBody := FBodies[LIndex];
+
+      if LBody.ClipMask = 0 then
+        Continue;
+
+      LPass := SetupCollisionForBody(LBody);
+
+      LBody.InverseWorldSpatialInertiaMultiply(FDirection.Data, PIdSingleArray(@LBody.Current^.ExternalForce.P));
+      for LValue := 0 to 5 do
+        FDirection[LValue] := LBody.Current^.SpatialVelocity.P[LValue] + FLastTimeStep * FDirection[LValue];
+      LLinear := FDirection.GetSubVec3(0);
+      LLinear.Normalize;
+      LAngular := FDirection.GetSubVec3(1);
+      LAngular.Normalize;
+      FDirection.SetSubVec3(0, LLinear);
+      FDirection.SetSubVec3(1, LAngular);
+
+      // only the linear part of the direction is used by the collision model (the rotational contacts are a FIXME of
+      // the original)
+      FClip.Contacts(LFound, D3_AF_MAX_BODY_CONTACTS, TD3ClipConvert.ToGeo(LBody.Current^.WorldOrigin),
+        TD3ClipConvert.ToGeo(LLinear), D3_AF_CONTACT_DEPTH, LBody.ClipModel,
+        TD3ClipConvert.ToGeo(LBody.Current^.WorldAxis), LBody.ClipMask, LPass);
+
+      // merge nearby contacts between the same bodies and assure there are at most three planar contacts between any
+      // pair of bodies
+      for LContact := 0 to LFound.Count - 1 do
+      begin
+        LInfo := LFound[LContact];
+        LNumBodyContacts := 0;
+        LKnown := 0;
+        while LKnown < FContacts.Count do
+        begin
+          LOld := FContacts[LKnown];
+          if (LOld.EntityNum = LInfo.EntityNum) and
+            (((LOld.Id = LIndex) and (LInfo.Id = FContactBodies[LKnown])) or
+            ((FContactBodies[LKnown] = LIndex) and (LOld.Id = LInfo.Id))) then
+          begin
+            if (TD3ClipConvert.ToId(LOld.Point) - TD3ClipConvert.ToId(LInfo.Point)).LengthSqr < Sqr(2.0) then
+              Break;
+            if TIdMath.Fabs(TD3ClipConvert.ToId(LOld.Normal) * TD3ClipConvert.ToId(LInfo.Normal)) > 0.9 then
+              Inc(LNumBodyContacts);
+          end;
+          Inc(LKnown);
+        end;
+
+        if (LKnown >= FContacts.Count) and (LNumBodyContacts < 3) then
+        begin
+          FContacts.Add(LInfo);
+          FContactBodies.Add(LIndex);
+        end;
+      end;
+    end;
+  finally
+    LFound.Free;
+  end;
+
+  AddContactEntitiesForContacts;
+
+  Result := FContacts.Count <> 0;
+end;
+
+procedure TD3PhysicsAF.SetupContactConstraints;
+var
+  LIndex: Integer;
+  LConstraint: TD3AFConstraintContact;
+begin
+  // make sure enough contact constraints are allocated
+  while FContactConstraints.Count < FContacts.Count do
+    FContactConstraints.Add(TD3AFConstraintContact.Create);
+  FNumContactConstraints := FContacts.Count;
+
+  // setup contact constraints
+  for LIndex := 0 to FContacts.Count - 1 do
+  begin
+    // add contact constraint
+    LConstraint := FContactConstraints[LIndex];
+    LConstraint.SetPhysics(Self);
+    if FContacts[LIndex].EntityNum = FSelf.EntityNumber then
+      LConstraint.Setup(FBodies[FContactBodies[LIndex]], FBodies[FContacts[LIndex].Id], FContacts[LIndex])
+    else
+      LConstraint.Setup(FBodies[FContactBodies[LIndex]], nil, FContacts[LIndex]);
+  end;
+end;
+
+procedure TD3PhysicsAF.ClearExternalForce;
+var
+  LBody: TD3AFBody;
+begin
+  for LBody in FBodies do
+  begin
+    // clear external force
+    LBody.Current^.ExternalForce.Zero;
+    LBody.Next^.ExternalForce.Zero;
+  end;
+end;
+
+procedure TD3PhysicsAF.AddGravity;
+var
+  LBody: TD3AFBody;
+begin
+  for LBody in FBodies do
+    // add gravitational force
+    LBody.Current^.ExternalForce.SetSubVec3(0, LBody.Current^.ExternalForce.GetSubVec3(0) + LBody.Mass * FGravity);
+end;
+
+procedure TD3PhysicsAF.SwapStates;
+var
+  LBody: TD3AFBody;
+begin
+  // swap the current and next state for next simulation step
+  for LBody in FBodies do
+    LBody.SwapStates;
 end;
 
 procedure TD3PhysicsAF.UpdateClipModels;
@@ -460,41 +1704,77 @@ var
   LBody: TD3AFBody;
 begin
   for LBody in FBodies do
-    LinkBody(LBody);
+    LinkBody(LBody, LBody.Current);
 end;
 
-procedure TD3PhysicsAF.Translate(const ATranslation: TIdVec3);
+function TD3PhysicsAF.TestIfAtRest(const ATimeStep: Single): Boolean;
 var
   LBody: TD3AFBody;
-  LConstraint: TD3AFConstraint;
+  LTranslationSqr: Single;
+  LMaxTranslationSqr: Single;
+  LRotation: Single;
+  LMaxRotation: Single;
 begin
-  for LConstraint in FConstraints do
-    LConstraint.Translate(ATranslation);
-  for LBody in FBodies do
-    LBody.WorldOrigin := LBody.WorldOrigin + ATranslation;
-  Activate;
-  UpdateClipModels;
-end;
+  if FAtRest >= 0 then
+    Exit(True);
 
-procedure TD3PhysicsAF.Rotate(const ARotation: TIdRotation);
-var
-  LBody: TD3AFBody;
-  LConstraint: TD3AFConstraint;
-  LMatrix: TIdMat3;
-  LRotation: TIdRotation;
-begin
-  // the matrix is a cache of the rotation: it needs a variable
-  LRotation := ARotation;
-  LMatrix := LRotation.ToMat3;
-  for LConstraint in FConstraints do
-    LConstraint.Rotate(LRotation);
+  FActivateTime := FActivateTime + ATimeStep;
+
+  // if the simulation should never be suspended before a certaint amount of time passed
+  if (FMinMoveTime > 0.0) and (FActivateTime < FMinMoveTime) then
+    Exit(False);
+
+  // if the simulation should always be suspended after a certain amount time passed
+  if (FMaxMoveTime > 0.0) and (FActivateTime > FMaxMoveTime) then
+    Exit(True);
+
+  // test if all bodies hardly moved over a period of time
+  if FNoMoveTimeElapsed = 0.0 then
+  begin
+    for LBody in FBodies do
+    begin
+      LBody.AtRestOrigin := LBody.WorldOrigin;
+      LBody.AtRestAxis := LBody.WorldAxis;
+    end;
+    FNoMoveTimeElapsed := FNoMoveTimeElapsed + ATimeStep;
+  end
+  else if FNoMoveTimeElapsed > FNoMoveTime then
+  begin
+    FNoMoveTimeElapsed := 0.0;
+    LMaxTranslationSqr := 0.0;
+    LMaxRotation := 0.0;
+    for LBody in FBodies do
+    begin
+      LTranslationSqr := (LBody.WorldOrigin - LBody.AtRestOrigin).LengthSqr;
+      if LTranslationSqr > LMaxTranslationSqr then
+        LMaxTranslationSqr := LTranslationSqr;
+      LRotation := TIdRotationConversions.MatToRotation(LBody.AtRestAxis.Transpose * LBody.WorldAxis).Angle;
+      if LRotation > LMaxRotation then
+        LMaxRotation := LRotation;
+    end;
+
+    if (LMaxTranslationSqr < Sqr(FNoMoveTranslation)) and (LMaxRotation < FNoMoveRotation) then
+      // hardly moved over a period of time so the articulated figure may come to rest
+      Exit(True);
+  end
+  else
+    FNoMoveTimeElapsed := FNoMoveTimeElapsed + ATimeStep;
+
+  // test if the velocity or acceleration of any body is still too large to come to rest
   for LBody in FBodies do
   begin
-    LBody.WorldOrigin := LRotation * LBody.WorldOrigin;
-    LBody.WorldAxis := LBody.WorldAxis * LMatrix;
+    if LBody.LinearVelocity.LengthSqr > Sqr(FSuspendVelocity.X) then
+      Exit(False);
+    if LBody.AngularVelocity.LengthSqr > Sqr(FSuspendVelocity.Y) then
+      Exit(False);
+    if LBody.Acceleration.GetSubVec3(0).LengthSqr > Sqr(FSuspendAcceleration.X) then
+      Exit(False);
+    if LBody.Acceleration.GetSubVec3(1).LengthSqr > Sqr(FSuspendAcceleration.Y) then
+      Exit(False);
   end;
-  Activate;
-  UpdateClipModels;
+
+  // all bodies have a velocity and acceleration small enough to come to rest
+  Result := True;
 end;
 
 procedure TD3PhysicsAF.Rest;
@@ -502,13 +1782,32 @@ var
   LBody: TD3AFBody;
 begin
   FAtRest := GetTime;
+
   for LBody in FBodies do
   begin
-    LBody.LinearVelocity := TIdVec3.Create(0.0, 0.0, 0.0);
-    LBody.AngularVelocity := TIdVec3.Create(0.0, 0.0, 0.0);
+    LBody.Current^.SpatialVelocity.Zero;
+    LBody.Current^.ExternalForce.Zero;
   end;
+
   if Assigned(FHost.BecomeInactive) then
     FHost.BecomeInactive(D3_TH_PHYSICS);
+end;
+
+procedure TD3PhysicsAF.Activate;
+begin
+  // if the articulated figure was at rest
+  if FAtRest >= 0 then
+  begin
+    // normally gravity is added at the end of a simulation frame; if the figure was at rest add gravity here so it is
+    // applied this simulation frame
+    AddGravity;
+    // reset the active time for the max move time
+    FActivateTime := 0.0;
+  end;
+  FAtRest := -1;
+  FNoMoveTimeElapsed := 0.0;
+  if Assigned(FHost.BecomeActive) then
+    FHost.BecomeActive(D3_TH_PHYSICS);
 end;
 
 procedure TD3PhysicsAF.PutToRest;
@@ -531,309 +1830,111 @@ begin
   Result := FAtRest;
 end;
 
-procedure TD3PhysicsAF.SetLinearVelocity(const AVelocity: TIdVec3);
-var
-  LBody: TD3AFBody;
-begin
-  for LBody in FBodies do
-    LBody.LinearVelocity := AVelocity;
-  Activate;
-end;
-
-procedure TD3PhysicsAF.SetAngularVelocity(const AVelocity: TIdVec3);
-var
-  LBody: TD3AFBody;
-begin
-  for LBody in FBodies do
-    LBody.AngularVelocity := AVelocity;
-  Activate;
-end;
-
-function TD3PhysicsAF.GetAbsBounds: TGeoBounds;
-var
-  LBody: TD3AFBody;
-begin
-  Result.Clear;
-  for LBody in FBodies do
-    Result.AddBounds(LBody.ClipModel.AbsBounds);
-end;
-
-function TD3PhysicsAF.PassEntity(const ABody: TD3AFBody): TObject;
-begin
-  // SetupCollisionForBody: a body held to the world by a constraint does not collide with the world model
-  if ABody.AttachedToWorld then
-    Result := EntityByNumber(D3_ENTITYNUM_WORLD)
-  else
-    Result := FSelf;
-end;
-
-procedure TD3PhysicsAF.Integrate(const ABody: TD3AFBody; const ATimeStep: Single; out AOrigin: TIdVec3;
-  out AAxis: TIdMat3);
-var
-  LVector: TIdVec3;
-  LAngle: Single;
-  LRotation: TIdRotation;
-begin
-  // translate the world origin
-  AOrigin := ABody.WorldOrigin + ATimeStep * ABody.LinearVelocity;
-  // convert the angular velocity to a rotation matrix
-  LVector := ABody.AngularVelocity;
-  LAngle := -ATimeStep * ID_RAD2DEG * LVector.Normalize;
-  LRotation := TIdRotation.Create(TIdVec3.Create(0.0, 0.0, 0.0), LVector, LAngle);
-  LRotation.Normalize180;
-  AAxis := ABody.WorldAxis * LRotation.ToMat3;
-  AAxis.OrthoNormalizeSelf;
-end;
-
-function TD3PhysicsAF.MoveBody(const ABody: TD3AFBody; const AOrigin: TIdVec3; const AAxis: TIdMat3;
-  out ACollision: TCollisionTrace): Boolean;
-var
-  LRelative: TIdMat3;
-  LRotation: TIdRotation;
-begin
-  LRelative := ABody.WorldAxis.TransposeMultiply(AAxis);
-  LRotation := TIdRotationConversions.MatToRotation(LRelative);
-  LRotation.SetOrigin(ABody.WorldOrigin);
-  Result := FClip.Motion(ACollision, TD3ClipConvert.ToGeo(ABody.WorldOrigin), TD3ClipConvert.ToGeo(AOrigin),
-    LRotation, ABody.ClipModel, TD3ClipConvert.ToGeo(ABody.WorldAxis), ABody.ClipMask, PassEntity(ABody));
-end;
-
-function TD3PhysicsAF.CollisionImpulse(const ABody: TD3AFBody; const ACollision: TCollisionTrace): Boolean;
-var
-  LOther: TD3Entity;
-  LInfo: TD3ImpactInfo;
-  LNormal: TIdVec3;
-  LPoint: TIdVec3;
-  LArm: TIdVec3;
-  LVelocity: TIdVec3;
-  LTangent: TIdVec3;
-  LInertia: TIdMat3;
-  LSpeed: Single;
-  LNumerator: Single;
-  LDenominator: Single;
-  LNormalDenominator: Single;
-  LImpulse: TIdVec3;
-  LFrictionImpulse: Single;
-  LMaxFriction: Single;
-  LTangentSpeed: Single;
-begin
-  Result := False;
-  LOther := EntityByNumber(ACollision.C.EntityNum);
-  if LOther = FSelf then
-    Exit;
-  LInfo := Default(TD3ImpactInfo);
-  if Assigned(LOther) then
-    LInfo := LOther.GetImpactInfo(ACollision.C.Id, TD3ClipConvert.ToId(ACollision.C.Point));
-
-  LNormal := TD3ClipConvert.ToId(ACollision.C.Normal);
-  LPoint := TD3ClipConvert.ToId(ACollision.C.Point);
-  LArm := LPoint - ABody.WorldOrigin;
-  LVelocity := ABody.GetPointVelocity(LPoint) - LInfo.Velocity;
-  LInertia := ABody.GetInverseWorldInertia;
-  LSpeed := LVelocity * LNormal;
-  // never stick; and nothing to do when the body moves away
-  if LSpeed >= 0.0 then
-  begin
-    Result := FSelf.Collide(ACollision, LNormal);
-    Exit;
-  end;
-
-  // a slow impact is a contact: a body that lies on the floor is hit by its own gravity every step. Without contact
-  // constraints the impulse goes to the center of mass (a corner of the box would make it rock) and the spin dies
-  if LSpeed > -(STOP_STEPS * FGravity.Length * FLastTimeStep) then
-  begin
-    LPoint := ABody.WorldOrigin;
-    LArm.Zero;
-    LVelocity := ABody.LinearVelocity - LInfo.Velocity;
-    LSpeed := LVelocity * LNormal;
-    ABody.AngularVelocity := CONTACT_SPIN_KEPT * ABody.AngularVelocity;
-    LNumerator := -LSpeed;
-  end
-  else
-    LNumerator := -(1.0 + ABody.Bouncyness) * LSpeed;
-  if LNumerator < 0.0 then
-    LNumerator := 0.0;
-  LDenominator := ABody.InverseMass + ((LInertia * LArm.Cross(LNormal)).Cross(LArm) * LNormal);
-  if LInfo.InvMass <> 0 then
-    LDenominator := LDenominator + LInfo.InvMass +
-      ((LInfo.InvInertiaTensor * LInfo.Position.Cross(LNormal)).Cross(LInfo.Position) * LNormal);
-  LNormalDenominator := LDenominator;
-  LImpulse := (LNumerator / LDenominator) * LNormal;
-  ABody.ApplyImpulse(LPoint, LImpulse);
-
-  // the friction of the contact stops the sliding, up to the friction times the impulse
-  LTangent := LVelocity - (LSpeed * LNormal);
-  LTangentSpeed := LTangent.Normalize;
-  if (LTangentSpeed > 0.0) and (ABody.ContactFriction > 0.0) then
-  begin
-    LMaxFriction := ABody.ContactFriction * LNumerator / LNormalDenominator;
-    LDenominator := ABody.InverseMass + ((LInertia * LArm.Cross(LTangent)).Cross(LArm) * LTangent);
-    LFrictionImpulse := LTangentSpeed / LDenominator;
-    if LFrictionImpulse > LMaxFriction then
-      LFrictionImpulse := LMaxFriction;
-    ABody.ApplyImpulse(LPoint, (-LFrictionImpulse) * LTangent);
-  end;
-
-  // apply the impact to the other entity
-  if Assigned(LOther) then
-    LOther.ApplyImpulse(ACollision.C.Id, LPoint, -LImpulse);
-
-  // let the entity know about the collision
-  Result := FSelf.Collide(ACollision, LVelocity);
-end;
-
-procedure TD3PhysicsAF.SolveConstraints(const ATimeStep: Single);
-var
-  LIteration: Integer;
-  LConstraint: TD3AFConstraint;
-  LInvTimeStep: Single;
-begin
-  if FConstraints.Count = 0 then
-    Exit;
-  LInvTimeStep := 1.0 / ATimeStep;
-  for LIteration := 1 to SOLVER_ITERATIONS do
-    for LConstraint in FConstraints do
-      LConstraint.Solve(LInvTimeStep);
-end;
-
-function TD3PhysicsAF.TestIfAtRest(const ATimeStep: Single): Boolean;
-var
-  LBody: TD3AFBody;
-begin
-  Result := False;
-  if FAtRest >= 0 then
-    Exit(True);
-  FActivateTime := FActivateTime + ATimeStep;
-
-  // never suspended before a certain time, always suspended after another
-  if (FMinMoveTime > 0.0) and (FActivateTime < FMinMoveTime) then
-    Exit;
-  if (FMaxMoveTime > 0.0) and (FActivateTime > FMaxMoveTime) then
-    Exit(True);
-
-  // The original also rests when no body moved more than the tolerances over noMoveTime. Without the contact
-  // constraints a body that bounces on the floor hardly moves too, so only the velocities and the accelerations
-  // decide here (the tolerances are kept for the declaration)
-  // the velocity or the acceleration of a body is still too large to come to rest
-  for LBody in FBodies do
-  begin
-    if LBody.LinearVelocity.LengthSqr > FSuspendVelocity.X * FSuspendVelocity.X then
-      Exit;
-    if LBody.AngularVelocity.LengthSqr > FSuspendVelocity.Y * FSuspendVelocity.Y then
-      Exit;
-    if LBody.Acceleration.LengthSqr > FSuspendAcceleration.X * FSuspendAcceleration.X then
-      Exit;
-    if LBody.AngularAcceleration.LengthSqr > FSuspendAcceleration.Y * FSuspendAcceleration.Y then
-      Exit;
-  end;
-  Result := True;
-end;
-
 function TD3PhysicsAF.IsOutsideWorld: Boolean;
 var
   LWorld: TGeoBounds;
 begin
+  // idPhysics_Base::IsOutsideWorld
   LWorld := FClip.WorldBounds.Expand(D3_WORLD_EXPAND);
   Result := not LWorld.IntersectsBounds(GetAbsBounds);
 end;
 
 function TD3PhysicsAF.Evaluate(const ATimeStepMSec, AEndTimeMSec: Integer): Boolean;
-type
-  TMove = record
-    Origin: TIdVec3;
-    Axis: TIdMat3;
-    Collision: TCollisionTrace;
-    Hit: Boolean;
-  end;
 var
   LTimeStep: Single;
-  LBody: TD3AFBody;
-  LIndex: Integer;
-  LMoves: TArray<TMove>;
-  LOldLinear: TArray<TIdVec3>;
-  LOldAngular: TArray<TIdVec3>;
-  LCameToRest: Boolean;
+  LEndTime: Single;
 begin
-  LTimeStep := ATimeStepMSec * D3_MS2SEC;
+  LEndTime := AEndTimeMSec * D3_MS2SEC;
+  if (FTimeScaleRampStart < LEndTime) and (FTimeScaleRampEnd > LEndTime) then
+    LTimeStep := ATimeStepMSec * D3_MS2SEC * (LEndTime - FTimeScaleRampStart) /
+      (FTimeScaleRampEnd - FTimeScaleRampStart)
+  else if FSettings.TimeScale <> 1.0 then
+    LTimeStep := ATimeStepMSec * D3_MS2SEC * FSettings.TimeScale
+  else
+    LTimeStep := ATimeStepMSec * D3_MS2SEC * FTimeScale;
   FLastTimeStep := LTimeStep;
+
+  // if the articulated figure changed
+  if FChangedAF or (FLinearTime <> FSettings.UseLinearTime) then
+  begin
+    BuildTrees;
+    FChangedAF := False;
+    FLinearTime := FSettings.UseLinearTime;
+  end;
+
+  // if the simulation is suspended because the figure is at rest
   if (FAtRest >= 0) or (LTimeStep <= 0.0) or (FBodies.Count = 0) then
     Exit(False);
 
-  SetLength(LOldLinear, FBodies.Count);
-  SetLength(LOldAngular, FBodies.Count);
-  SetLength(LMoves, FBodies.Count);
+  // evaluate contacts
+  EvaluateContacts;
 
-  // gravity and the velocity of the next state; the bodies do not see each other
-  for LIndex := 0 to FBodies.Count - 1 do
+  // setup contact constraints
+  SetupContactConstraints;
+
+  // evaluate constraint equations
+  EvaluateConstraints(LTimeStep);
+
+  // apply friction
+  ApplyFriction(LTimeStep, AEndTimeMSec);
+
+  // add frame constraints
+  AddFrameConstraints;
+
+  // factor matrices for primary constraints
+  PrimaryFactor;
+
+  // calculate forces on bodies after applying primary constraints
+  PrimaryForces(LTimeStep);
+
+  // calculate and apply auxiliary constraint forces
+  AuxiliaryForces(LTimeStep);
+
+  // evolve current state to next state
+  Evolve(LTimeStep);
+
+  // clear external forces on all bodies
+  ClearExternalForce;
+
+  // remove all frame constraints
+  RemoveFrameConstraints;
+
+  // check for collisions between current and next state
+  CheckForCollisions;
+
+  // swap the current and next state
+  SwapStates;
+
+  // make sure all clip models are disabled in case they were enabled for self collision
+  if FSelfCollision and (not FSettings.SkipSelfCollision) then
+    DisableClip;
+
+  // apply collision impulses
+  if ApplyCollisions then
   begin
-    LBody := FBodies[LIndex];
-    LOldLinear[LIndex] := LBody.LinearVelocity;
-    LOldAngular[LIndex] := LBody.AngularVelocity;
-    LBody.LinearVelocity := LBody.LinearVelocity + LTimeStep * FGravity;
-    LBody.ClipModel.Disable;
-  end;
-
-  SolveConstraints(LTimeStep);
-
-  // the position of the next state, stopped by the first thing it hits
-  for LIndex := 0 to FBodies.Count - 1 do
-  begin
-    LBody := FBodies[LIndex];
-    Integrate(LBody, LTimeStep, LMoves[LIndex].Origin, LMoves[LIndex].Axis);
-    LMoves[LIndex].Hit := False;
-    if LBody.ClipMask <> 0 then
-    begin
-      LMoves[LIndex].Hit := MoveBody(LBody, LMoves[LIndex].Origin, LMoves[LIndex].Axis, LMoves[LIndex].Collision);
-      if LMoves[LIndex].Hit then
-      begin
-        LMoves[LIndex].Origin := TD3ClipConvert.ToId(LMoves[LIndex].Collision.EndPos);
-        LMoves[LIndex].Axis := TD3ClipConvert.ToId(LMoves[LIndex].Collision.EndAxis);
-      end;
-    end;
-  end;
-  for LIndex := 0 to FBodies.Count - 1 do
-  begin
-    LBody := FBodies[LIndex];
-    LBody.WorldOrigin := LMoves[LIndex].Origin;
-    LBody.WorldAxis := LMoves[LIndex].Axis;
-    // linear and angular friction
-    LBody.LinearVelocity := LBody.LinearVelocity - LBody.LinearFriction * LBody.LinearVelocity;
-    LBody.AngularVelocity := LBody.AngularVelocity - LBody.AngularFriction * LBody.AngularVelocity;
-  end;
-
-  // apply the collision impulses
-  LCameToRest := False;
-  for LIndex := 0 to FBodies.Count - 1 do
-    if LMoves[LIndex].Hit then
-    begin
-      if CollisionImpulse(FBodies[LIndex], LMoves[LIndex].Collision) then
-        LCameToRest := True;
-    end;
-
-  for LIndex := 0 to FBodies.Count - 1 do
-  begin
-    LBody := FBodies[LIndex];
-    LBody.Acceleration := (LBody.LinearVelocity - LOldLinear[LIndex]) / LTimeStep;
-    LBody.AngularAcceleration := (LBody.AngularVelocity - LOldAngular[LIndex]) / LTimeStep;
-    LBody.ClipModel.Enable;
-    LinkBody(LBody);
-    // the clip models are as the caller (RunPhysics) left them
-    if not FClipEnabled then
-      LBody.ClipModel.Disable;
-  end;
-
-  if LCameToRest then
     FAtRest := GetTime;
-  // test if the simulation can be suspended because the whole figure is at rest
-  if TestIfAtRest(LTimeStep) then
-    Rest;
+    FComeToRest := True;
+  end;
 
-  if (not FMovedOutside) and IsOutsideWorld then
+  // test if the simulation can be suspended because the whole figure is at rest
+  if FComeToRest and TestIfAtRest(LTimeStep) then
+    Rest
+  else
+    ActivateContactEntities;
+
+  // add gravitational force
+  AddGravity;
+
+  if IsOutsideWorld then
   begin
+    // the original warns at every step; once is enough to know
+    if not FMovedOutside then
+      Warn(AnsiString(Format(SMovedOutsideWorld, [string(FSelf.GetName), string(FSelf.GetClassname),
+        string(FBodies[0].WorldOrigin.ToString(0))])));
     FMovedOutside := True;
-    Warn(AnsiString(Format(SMovedOutsideWorld, [string(FSelf.GetName), string(GetOrigin.ToString(0))])));
     Rest;
   end;
+
   Result := True;
 end;
 
@@ -862,6 +1963,52 @@ end;
 function TD3PhysicsAF.IsAtRest: Boolean;
 begin
   Result := FAtRest >= 0;
+end;
+
+{ placement }
+
+procedure TD3PhysicsAF.Translate(const ATranslation: TIdVec3);
+var
+  LBody: TD3AFBody;
+  LConstraint: TD3AFConstraint;
+begin
+  if not FWorldConstraintsLocked then
+    // translate constraints attached to the world
+    for LConstraint in FConstraints do
+      LConstraint.Translate(ATranslation);
+
+  // translate all the bodies
+  for LBody in FBodies do
+    LBody.WorldOrigin := LBody.WorldOrigin + ATranslation;
+
+  Activate;
+  UpdateClipModels;
+end;
+
+procedure TD3PhysicsAF.Rotate(const ARotation: TIdRotation);
+var
+  LBody: TD3AFBody;
+  LConstraint: TD3AFConstraint;
+  LMatrix: TIdMat3;
+  LRotation: TIdRotation;
+begin
+  if not FWorldConstraintsLocked then
+    // rotate constraints attached to the world
+    for LConstraint in FConstraints do
+      LConstraint.Rotate(ARotation);
+
+  // the matrix is a cache of the rotation: it needs a variable
+  LRotation := ARotation;
+  LMatrix := LRotation.ToMat3;
+  // rotate all the bodies
+  for LBody in FBodies do
+  begin
+    LBody.WorldOrigin := LRotation * LBody.WorldOrigin;
+    LBody.WorldAxis := LBody.WorldAxis * LMatrix;
+  end;
+
+  Activate;
+  UpdateClipModels;
 end;
 
 function TD3PhysicsAF.GetOrigin: TIdVec3;
@@ -899,6 +2046,46 @@ begin
   Rotate(LRotation);
 end;
 
+procedure TD3PhysicsAF.SetLinearVelocity(const AVelocity: TIdVec3; const AId: Integer);
+begin
+  if (AId < 0) or (AId >= FBodies.Count) then
+    Exit;
+  FBodies[AId].LinearVelocity := AVelocity;
+  Activate;
+end;
+
+procedure TD3PhysicsAF.SetAngularVelocity(const AVelocity: TIdVec3; const AId: Integer);
+begin
+  if (AId < 0) or (AId >= FBodies.Count) then
+    Exit;
+  FBodies[AId].AngularVelocity := AVelocity;
+  Activate;
+end;
+
+procedure TD3PhysicsAF.AddForce(const AId: Integer; const APoint, AForce: TIdVec3);
+begin
+  if FNoImpact then
+    Exit;
+  if (AId < 0) or (AId >= FBodies.Count) then
+    Exit;
+  FBodies[AId].AddForce(APoint, AForce);
+  Activate;
+end;
+
+function TD3PhysicsAF.IsPushable: Boolean;
+begin
+  Result := not FNoImpact;
+end;
+
+function TD3PhysicsAF.GetAbsBounds: TGeoBounds;
+var
+  LBody: TD3AFBody;
+begin
+  Result.Clear;
+  for LBody in FBodies do
+    Result.AddBounds(LBody.ClipModel.AbsBounds);
+end;
+
 function TD3PhysicsAF.GetAbsBoundsMin: TIdVec3;
 begin
   Result := TD3ClipConvert.ToId(GetAbsBounds.Mins);
@@ -908,6 +2095,8 @@ function TD3PhysicsAF.GetAbsBoundsMax: TIdVec3;
 begin
   Result := TD3ClipConvert.ToId(GetAbsBounds.Maxs);
 end;
+
+{ clip models }
 
 procedure TD3PhysicsAF.SetClipModel(const AModel: TD3ClipModel);
 begin
@@ -948,7 +2137,6 @@ procedure TD3PhysicsAF.DisableClip;
 var
   LBody: TD3AFBody;
 begin
-  FClipEnabled := False;
   for LBody in FBodies do
     LBody.ClipModel.Disable;
 end;
@@ -957,7 +2145,6 @@ procedure TD3PhysicsAF.EnableClip;
 var
   LBody: TD3AFBody;
 begin
-  FClipEnabled := True;
   for LBody in FBodies do
     LBody.ClipModel.Enable;
 end;
@@ -984,22 +2171,15 @@ begin
   for LBody in FBodies do
   begin
     LModel := LBody.ClipModel;
+    if not LModel.IsTraceModel then
+      Continue;
     if Assigned(AModel) then
-      Result := Result or FClip.ContentsModel(LModel.Origin, LModel, LModel.Axis, -1, AModel.Handle, AModel.Origin,
-        AModel.Axis)
+      Result := Result or FClip.ContentsModel(TD3ClipConvert.ToGeo(LBody.WorldOrigin), LModel,
+        TD3ClipConvert.ToGeo(LBody.WorldAxis), -1, AModel.Handle, AModel.Origin, AModel.Axis)
     else
-      Result := Result or FClip.Contents(LModel.Origin, LModel, LModel.Axis, -1, nil);
+      Result := Result or FClip.Contents(TD3ClipConvert.ToGeo(LBody.WorldOrigin), LModel,
+        TD3ClipConvert.ToGeo(LBody.WorldAxis), -1, nil);
   end;
-end;
-
-procedure TD3PhysicsAF.Activate;
-begin
-  // idPhysics_AF::Activate: gravity is added at the end of a step, here at the start
-  if FAtRest >= 0 then
-    FActivateTime := 0.0;
-  FAtRest := -1;
-  if Assigned(FHost.BecomeActive) then
-    FHost.BecomeActive(D3_TH_PHYSICS);
 end;
 
 procedure TD3PhysicsAF.SetMaster(const AHasMaster, AOrientated: Boolean);
@@ -1011,37 +2191,80 @@ begin
   Result := False;
 end;
 
+{ impacts }
+
 function TD3PhysicsAF.GetImpactInfo(const AId: Integer; const APoint: TIdVec3): TD3ImpactInfo;
 var
   LBody: TD3AFBody;
 begin
   Result := Default(TD3ImpactInfo);
-  LBody := BodyOfId(AId);
+  LBody := GetBody(AId);
   if not Assigned(LBody) then
     Exit;
-  Result.InvMass := LBody.InverseMass;
+  Result.InvMass := 1.0 / LBody.Mass;
   Result.InvInertiaTensor := LBody.GetInverseWorldInertia;
   Result.Position := APoint - LBody.WorldOrigin;
-  Result.Velocity := LBody.GetPointVelocity(APoint);
+  Result.Velocity := LBody.LinearVelocity + LBody.AngularVelocity.Cross(Result.Position);
 end;
 
 procedure TD3PhysicsAF.ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
 var
   LBody: TD3AFBody;
 begin
-  LBody := BodyOfId(AId);
-  if FNoImpact or (not Assigned(LBody)) then
+  LBody := GetBody(AId);
+  if not Assigned(LBody) then
     Exit;
-  LBody.ApplyImpulse(APoint, AImpulse);
+  if FNoImpact or (AImpulse.LengthSqr < Sqr(FImpulseThreshold)) then
+    Exit;
+  LBody.LinearVelocity := LBody.LinearVelocity + LBody.InverseMass * AImpulse;
+  LBody.AngularVelocity := LBody.AngularVelocity +
+    LBody.GetInverseWorldInertia * (APoint - LBody.WorldOrigin).Cross(AImpulse);
   Activate;
 end;
 
 procedure TD3PhysicsAF.AddContactEntity(const AEntity: TObject);
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
+  LFound: Boolean;
 begin
+  LFound := False;
+  LIndex := 0;
+  while LIndex < FContactEntities.Count do
+  begin
+    LEntity := FContactEntities[LIndex].GetEntity(FGame);
+    if LEntity = AEntity then
+      LFound := True;
+    if Assigned(LEntity) then
+      Inc(LIndex)
+    else
+      FContactEntities.Delete(LIndex);
+  end;
+  if not LFound then
+    FContactEntities.Add(TD3EntityPtr.Make(FGame, TD3Entity(AEntity)));
 end;
 
 procedure TD3PhysicsAF.RemoveContactEntity(const AEntity: TObject);
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
 begin
+  LIndex := 0;
+  while LIndex < FContactEntities.Count do
+  begin
+    LEntity := FContactEntities[LIndex].GetEntity(FGame);
+    if not Assigned(LEntity) then
+    begin
+      FContactEntities.Delete(LIndex);
+      Continue;
+    end;
+    if LEntity = AEntity then
+    begin
+      FContactEntities.Delete(LIndex);
+      Exit;
+    end;
+    Inc(LIndex);
+  end;
 end;
 
 end.

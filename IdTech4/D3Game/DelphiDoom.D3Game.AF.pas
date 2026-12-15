@@ -4,8 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\AF.h and AF.cpp (idAF: Load, LoadBody,   }
 {  LoadConstraint, AddBody, SetBase, Start, Stop, Rest, GetBounds,             }
-{  UpdateAnimation, GetPhysicsToVisualTransform, BodyForClipModelId). The      }
-{  physics it drives is the minimal one of DelphiDoom.D3Game.Physics.AF.       }
+{  UpdateAnimation, GetPhysicsToVisualTransform, BodyForClipModelId; the       }
+{  limits, frictions and directions of LoadBody and LoadConstraint).           }
 {  Not ported: SetupPose, ChangePose and StartFromCurrentPose (the ragdoll of  }
 {  a dead actor), TestSolid, EntitiesTouchingAF, the bind constraints, the     }
 {  state keys (SaveState, LoadState), SetConstraintPosition, Save, Restore;    }
@@ -69,6 +69,7 @@ type
     procedure LoadBody(const ASource: TAfBody; const AJoints: TArray<TMd5JointMat>);
     procedure LoadConstraint(const ASource: TAfConstraint);
     function BodyByName(const AName: AnsiString): TD3AFBody;
+    class function PyramidAxis(const ASource: TAfConstraint): TIdMat3; static;
   public
     /// <summary>Creates the controller of the figure of an entity</summary>
     /// <param name="ASelf">the entity that uses the animated model</param>
@@ -116,6 +117,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Rotation,
+  DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
   DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.Decl.ArticulatedFigure.Intf, DelphiDoom.Decl.Types,
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types,
@@ -301,6 +303,8 @@ begin
   LClipModel.Contents := ASource.Contents;
 
   LBody := TD3AFBody.Create(ASource.Name, LClipModel, ASource.Density);
+  if LBody.DensityWarning <> '' then
+    Warn(LBody.DensityWarning);
   if ASource.InertiaScale <> TIdMat3.Identity then
     if not LBody.SetDensity(ASource.Density, ASource.InertiaScale, LWarning) then
       Warn(LWarning);
@@ -334,6 +338,11 @@ begin
     AddBody(LBody, AJoints, ASource.JointName, LMod);
   end;
 
+  if ASource.FrictionDirection.Vec <> TIdVec3.Create(0.0, 0.0, 0.0) then
+    LBody.SetFrictionDirection(ASource.FrictionDirection.Vec);
+  if ASource.ContactMotorDirection.Vec <> TIdVec3.Create(0.0, 0.0, 0.0) then
+    LBody.SetContactMotorDirection(ASource.ContactMotorDirection.Vec);
+
   // the table to find the nearest body of a joint of the skeletal model
   LJointList := FAnimator.GetJointList(ASource.ContainedJoints);
   LId := FPhysics.GetBodyId(LBody);
@@ -357,6 +366,11 @@ var
   LUniversal: TD3AFConstraintUniversal;
   LHinge: TD3AFConstraintHinge;
   LFixed: TD3AFConstraintFixed;
+  LAxis: TIdMat3;
+  LLeft: TIdVec3;
+  LUp: TIdVec3;
+  LLimitAxis: TIdVec3;
+  LShaft: TIdVec3;
 begin
   LBody1 := BodyByName(ASource.Body1);
   LBody2 := BodyByName(ASource.Body2);
@@ -370,37 +384,80 @@ begin
     actFixed:
       begin
         LFixed := TD3AFConstraintFixed.Create(ASource.Name, LBody1, LBody2);
-        LFixed.Friction := ASource.Friction;
         FPhysics.AddConstraint(LFixed);
       end;
     actBallAndSocketJoint:
       begin
         LBall := TD3AFConstraintBallAndSocket.Create(ASource.Name, LBody1, LBody2);
-        LBall.SetAnchor(ASource.Anchor.Vec);
-        LBall.Friction := ASource.Friction;
         FPhysics.AddConstraint(LBall);
+        LBall.SetAnchor(ASource.Anchor.Vec);
+        LBall.SetFriction(ASource.Friction);
+        case ASource.Limit of
+          AF_LIMIT_CONE:
+            LBall.SetConeLimit(ASource.LimitAxis.Vec, ASource.LimitAngles[0], ASource.Shaft[0].Vec);
+          AF_LIMIT_PYRAMID:
+            begin
+              LAxis := PyramidAxis(ASource);
+              LBall.SetPyramidLimit(LAxis.Rows[0], LAxis.Rows[1], ASource.LimitAngles[0], ASource.LimitAngles[1],
+                ASource.Shaft[0].Vec);
+            end;
+        else
+          LBall.SetNoLimit;
+        end;
       end;
     actUniversalJoint:
       begin
         LUniversal := TD3AFConstraintUniversal.Create(ASource.Name, LBody1, LBody2);
+        FPhysics.AddConstraint(LUniversal);
         LUniversal.SetAnchor(ASource.Anchor.Vec);
         LUniversal.SetShafts(ASource.Shaft[0].Vec, ASource.Shaft[1].Vec);
-        LUniversal.Friction := ASource.Friction;
-        FPhysics.AddConstraint(LUniversal);
+        LUniversal.SetFriction(ASource.Friction);
+        case ASource.Limit of
+          AF_LIMIT_CONE:
+            LUniversal.SetConeLimit(ASource.LimitAxis.Vec, ASource.LimitAngles[0]);
+          AF_LIMIT_PYRAMID:
+            begin
+              LAxis := PyramidAxis(ASource);
+              LUniversal.SetPyramidLimit(LAxis.Rows[0], LAxis.Rows[1], ASource.LimitAngles[0], ASource.LimitAngles[1]);
+            end;
+        else
+          LUniversal.SetNoLimit;
+        end;
       end;
     actHinge:
       begin
         LHinge := TD3AFConstraintHinge.Create(ASource.Name, LBody1, LBody2);
+        FPhysics.AddConstraint(LHinge);
         LHinge.SetAnchor(ASource.Anchor.Vec);
         LHinge.SetAxis(ASource.Axis.Vec);
-        LHinge.Friction := ASource.Friction;
-        FPhysics.AddConstraint(LHinge);
+        LHinge.SetFriction(ASource.Friction);
+        if ASource.Limit = AF_LIMIT_CONE then
+        begin
+          ASource.Axis.Vec.OrthogonalBasis(LLeft, LUp);
+          LLimitAxis := TIdRotation.Create(TIdVec3.Create(0.0, 0.0, 0.0), ASource.Axis.Vec, ASource.LimitAngles[0]) *
+            LLeft;
+          LShaft := TIdRotation.Create(TIdVec3.Create(0.0, 0.0, 0.0), ASource.Axis.Vec, ASource.LimitAngles[2]) *
+            LLeft;
+          LHinge.SetLimit(LLimitAxis, ASource.LimitAngles[1], LShaft);
+        end
+        else
+          LHinge.SetNoLimit;
       end;
     actSlider:
       Warn(AnsiString(Format(SConstraintNotPorted, ['slider', string(ASource.Name), string(FName)])));
     actSpring:
       Warn(AnsiString(Format(SConstraintNotPorted, ['spring', string(ASource.Name), string(FName)])));
   end;
+end;
+
+class function TD3AF.PyramidAxis(const ASource: TAfConstraint): TIdMat3;
+var
+  LAngles: TIdAngles;
+begin
+  // angles = limitAxis.ToAngles(); angles.roll = limitAngles[2]; axis = angles.ToMat3()
+  ASource.LimitAxis.Vec.ToAngles(LAngles.Pitch, LAngles.Yaw, LAngles.Roll);
+  LAngles.Roll := ASource.LimitAngles[2];
+  Result := TIdRotationConversions.AnglesToMat(LAngles);
 end;
 
 function TD3AF.Load(const AFileName: AnsiString): Boolean;

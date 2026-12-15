@@ -1,14 +1,15 @@
 ﻿{******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Doom 3 game library - a fixed constraint                                         }
+{  DelphiDoom: Doom 3 game library - a fixed constraint                        }
 {                                                                              }
-{  Shape of idAFConstraint_Fixed (game\physics\Physics_AF.h of Doom 3);  }
-{  the solver is the one of DelphiDoom.D3Game.AF.Constraint (sequential        }
-{  impulses, not a port of the LCP of the original).                           }
+{  Port of idAFConstraint_Fixed of Doom 3 (id Software):                       }
+{  game\physics\Physics_AF.cpp. Not ported: GetCenter, DebugDraw, Save,        }
+{  Restore.                                                                    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
-{  Licensed under the GNU General Public License, version 3 or (at your       }
+{  This unit is derived from the Doom 3 GPL source code and is therefore       }
+{  available under the GNU General Public License, version 3 or (at your       }
 {  option) any later version, with the additional terms of the Doom 3 Source   }
 {  Code License (Reference\doom3\COPYING.txt). The repository as a whole is    }
 {  GPL v2 or later.                                                            }
@@ -21,22 +22,32 @@ unit DelphiDoom.D3Game.AF.Constraint.Fixed;
 interface
 
 uses
-  DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.D3Game.AF.Body,
-  DelphiDoom.D3Game.AF.Constraint;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Rotation,
+  DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint;
 
 type
   /// <summary>
-  ///   idAFConstraint_Fixed: the position and the orientation of the second body relative to the first stay what
-  ///   they were when the constraint was made
+  ///   idAFConstraint_Fixed: zero degrees of freedom, the body 1 keeps the position and the orientation it has
+  ///   relative to the body 2 (or to the world) when the constraint is made
   /// </summary>
   TD3AFConstraintFixed = class(TD3AFConstraint)
   strict private
-    FRelative: TIdMat3;
+    // offset of body1 relative to body2 in body2 space
+    FOffset: TIdVec3;
+    // rotation of body1 relative to body2
+    FRelativeAxis: TIdMat3;
+    procedure InitOffset;
   public
-    /// <summary>Remembers the placement of the bodies as it is now</summary>
+    /// <summary>idAFConstraint_Fixed::idAFConstraint_Fixed: remembers the placement of the bodies as it is now</summary>
     constructor Create(const AName: AnsiString; const ABody1, ABody2: TD3AFBody);
     /// <inheritdoc/>
-    procedure Solve(const AInvTimeStep: Single); override;
+    procedure SetBody1(const ABody: TD3AFBody); override;
+    /// <inheritdoc/>
+    procedure SetBody2(const ABody: TD3AFBody); override;
+    /// <inheritdoc/>
+    procedure Evaluate(const AInvTimeStep: Single); override;
+    /// <inheritdoc/>
+    procedure Translate(const ATranslation: TIdVec3); override;
     /// <inheritdoc/>
     procedure Rotate(const ARotation: TIdRotation); override;
   end;
@@ -44,69 +55,112 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3;
+  DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.D3Game.AF.Types;
 
 constructor TD3AFConstraintFixed.Create(const AName: AnsiString; const ABody1, ABody2: TD3AFBody);
 begin
-  inherited Create(AName, ABody1, ABody2);
-  if Assigned(ABody2) then
+  inherited Create(afcFixed, AName, ABody1, ABody2);
+  InitSize(6);
+  AllowPrimary := True;
+  NoCollision := True;
+  InitOffset;
+end;
+
+procedure TD3AFConstraintFixed.InitOffset;
+begin
+  if Assigned(FBody2) then
   begin
-    // the anchor is the origin of the second body
-    SetAnchor(ABody2.WorldOrigin);
-    FRelative := ABody2.WorldAxis * ABody1.WorldAxis.Transpose;
+    FOffset := (FBody1.WorldOrigin - FBody2.WorldOrigin) * FBody2.WorldAxis.Transpose;
+    FRelativeAxis := FBody1.WorldAxis * FBody2.WorldAxis.Transpose;
   end
   else
   begin
-    SetAnchor(ABody1.WorldOrigin);
-    FRelative := ABody1.WorldAxis;
+    FOffset := FBody1.WorldOrigin;
+    FRelativeAxis := FBody1.WorldAxis;
   end;
 end;
 
-procedure TD3AFConstraintFixed.Solve(const AInvTimeStep: Single);
-var
-  LDesired: TIdMat3;
-  LCurrent: TIdMat3;
-  LError: TIdVec3;
-  LIndex: Integer;
-  LUnit: TIdVec3;
-  LSign: Single;
+procedure TD3AFConstraintFixed.SetBody1(const ABody: TD3AFBody);
 begin
-  SolvePoint(AInvTimeStep);
-  if Assigned(Body2) then
+  if FBody1 <> ABody then
   begin
-    // the second body must take the orientation it has relative to the first
-    LDesired := FRelative * Body1.WorldAxis;
-    LCurrent := Body2.WorldAxis;
-    LSign := -1.0;
+    FBody1 := ABody;
+    InitOffset;
+    if Assigned(FPhysics) then
+      FPhysics.SetChanged;
+  end;
+end;
+
+procedure TD3AFConstraintFixed.SetBody2(const ABody: TD3AFBody);
+begin
+  if FBody2 <> ABody then
+  begin
+    FBody2 := ABody;
+    InitOffset;
+    if Assigned(FPhysics) then
+      FPhysics.SetChanged;
+  end;
+end;
+
+procedure TD3AFConstraintFixed.Evaluate(const AInvTimeStep: Single);
+var
+  LOffset: TIdVec3;
+  LAnchor2: TIdVec3;
+  LAxis: TIdMat3;
+  LRotation: TIdRotation;
+  LMaster: TD3AFBody;
+  LScale: Single;
+begin
+  if Assigned(FBody2) then
+    LMaster := FBody2
+  else
+    LMaster := MasterBody;
+
+  if Assigned(LMaster) then
+  begin
+    LAnchor2 := FOffset * LMaster.WorldAxis;
+    LOffset := LAnchor2 + LMaster.WorldOrigin;
+    LAxis := FRelativeAxis * LMaster.WorldAxis;
   end
   else
   begin
-    // held to the world: the first body goes back to the orientation it had
-    LDesired := FRelative;
-    LCurrent := Body1.WorldAxis;
-    LSign := 1.0;
+    LAnchor2.Zero;
+    LOffset := FOffset;
+    LAxis := FRelativeAxis;
   end;
-  // the rotation vector that takes the current frame to the desired one (small angles)
-  LError.Zero;
-  for LIndex := 0 to 2 do
-    LError := LError + LCurrent.Rows[LIndex].Cross(LDesired.Rows[LIndex]);
-  LError := 0.5 * LError;
-  for LIndex := 0 to 2 do
-  begin
-    LUnit.Zero;
-    LUnit[LIndex] := 1.0;
-    SolveAngular(LUnit, LSign * ErrorReduction * AInvTimeStep * (LError * LUnit));
-  end;
+
+  J1.SetValues(TIdMat3.Identity, Default(TIdMat3), Default(TIdMat3), TIdMat3.Identity);
+
+  if Assigned(FBody2) then
+    J2.SetValues(-TIdMat3.Identity, TIdMat3.SkewSymmetric(LAnchor2), Default(TIdMat3), -TIdMat3.Identity)
+  else
+    J2.Zero(6, 6);
+
+  LScale := AInvTimeStep * D3_AF_ERROR_REDUCTION;
+  C1.SetSubVec3(0, -LScale * (LOffset - FBody1.WorldOrigin));
+  LRotation := TIdRotationConversions.MatToRotation(FBody1.WorldAxis.Transpose * LAxis);
+  C1.SetSubVec3(1, -LScale * (LRotation.Vector * -(ID_DEG2RAD * LRotation.Angle)));
+
+  C1.Clamp(-D3_AF_ERROR_REDUCTION_MAX, D3_AF_ERROR_REDUCTION_MAX);
+end;
+
+procedure TD3AFConstraintFixed.Translate(const ATranslation: TIdVec3);
+begin
+  if not Assigned(FBody2) then
+    FOffset := FOffset + ATranslation;
 end;
 
 procedure TD3AFConstraintFixed.Rotate(const ARotation: TIdRotation);
 var
   LRotation: TIdRotation;
 begin
-  inherited Rotate(ARotation);
-  LRotation := ARotation;
-  if not Assigned(Body2) then
-    FRelative := FRelative * LRotation.ToMat3;
+  if not Assigned(FBody2) then
+  begin
+    // the matrix is a cache of the rotation: it needs a variable
+    LRotation := ARotation;
+    FOffset := LRotation * FOffset;
+    FRelativeAxis := FRelativeAxis * LRotation.ToMat3;
+  end;
 end;
 
-end.
+end.
