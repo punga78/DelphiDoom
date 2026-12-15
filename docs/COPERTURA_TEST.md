@@ -24,7 +24,7 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | Compression | 96% | 1066 / 1101 | 21 | verde |
 | Configuration | 99% | 359 / 362 | 58 | verde |
 | Console | 98% | 3085 / 3137 | 431 | verde |
-| D3Game | 72% | 1664 / 2286 | 124 | verde |
+| D3Game | 88% | 12015 / 13600 | 161 + 444 (D3Host) | verde |
 | D3Host | 95% | 2075 / 2171 | 402 | verde |
 | Decl | 98% | 7919 / 8071 | 588 | verde |
 | Definitions | 100% | 216 / 216 | 87 | verde |
@@ -139,7 +139,7 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | Common | 4% | `IdTech1\Common` e' il codice storico del motore (`d_delphi`, `m_*`): il progetto di test ne esercita una parte minima, il resto richiede il motore intero |
 | GameHost | 53% | piattaforma dei giochi: finestra, DirectDraw/OpenGL e dispositivi veri non si provano con DUnitX |
 | XcomGeoscape | 53% | disegno e stati del Geoscape: richiedono le risorse di UFO e il motore grafico |
-| D3Game | 77% | `Entity` (346 righe scoperte) e `Local` sono il lato gioco di Doom 3, richiedono entita' vere e la mappa; scoperte anche `ViewFov`, `Camera`, `PlayerJournal`, `MapSteps.Skill` (semplici, da fare) |
+| D3Game | 88% | misura corretta il 2026-12-15 (vedi Note): 89% senza le unit della figura articolata (`AF*`, `Physics.AF`, di un altro lavoro). Restano `PhysicsRigidBody` (69%), `AI` (75%), `Physics.Monster` (76%), `AI.Movement` (75%), `AI.PathPredictor` (62%), `AI.Kick` (29%), rami di errore e di bind di `Entity`: servono scene con AAS, contatti e corpi rigidi veri |
 | Aas | 81% | raggiungibilita' (`Reach.Step`, `Swim`, `JumpPad`, `Grapple`, `FuncBobbing`) e `Move.Movement` richiedono mappe AAS vere o costruite con molta geometria |
 | XcomBattle, XcomDebriefing, XcomEngine, XcomBattleStates, XcomStrategy | 82-89% | logica con dati di UFO e stati del motore; il resto e' coperto da prove a mano |
 | Greed | 83% | uscita a video e audio del gioco |
@@ -151,3 +151,4 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 - **Sndfile** (90%), **XcomMod** (90%), **Serializer** (90%): sul limite.
 - **Geometry**: da 78% a 92% con i test nuovi di `Bounds`, `Box`, `Sphere`, `Plane`, `Mat3` e `FloatMath` (42 test). Restano `TraceModel` (68%) e `Winding` (61%), che hanno i golden del vero C++ da estendere.
 - **Platform**: da 85% a 90% con i test della sonda su disco (cartelle temporanee). Restano scoperti `WindowsClipboard` e `WindowsDisplayDpi`: chiamano API di Windows sul sistema reale (clipboard, monitor).
+- **D3Game**: la misura del 72% contava solo le 14 unit che il `.dpr` di `Tests.D3Game` elenca; la cartella ha 177 unit con codice e la maggior parte e' provata da `Tests.D3Host` (e da `Tests.D3Game` stesso, che le compila tramite `Local`). La cifra giusta e' l'unione dei due progetti sulla cartella intera: `Tools\Copertura.ps1 -Test D3Game -Cartella IdTech4\D3Game` e `-Test D3Host -Cartella IdTech4\D3Game` (due esecuzioni, le righe coperte in una delle due contano). Prima: 83,8% (11401 / 13600); dopo i test nuovi (`ViewFov`, `PlayerJournal`, `TD3SkillMapSteps`, `ScriptWorld`, `ScriptHost`, `ActorEvents` con la testa, i canali, i giunti, la luce, le chiavi e i suoni, `Moveable`, `AIWander`, `kickObstacles`): 88,3% (12015 / 13600), 89,6% senza le unit `AF*` e `Physics.AF` (858 / 1147 righe, escluse dall'altro lavoro). Win32 e Win64 verdi.
