@@ -304,25 +304,25 @@ begin
       end;
       case LSlicecount of
         2:
-          MT_Execute(
+          TWorkerRoutines.MT_Execute(
             @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[0],
             @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[1]
           );
         3:
-          MT_Execute(
+          TWorkerRoutines.MT_Execute(
             @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[0],
             @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[1],
             @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[2]
           );
         4:
-          MT_Execute(
+          TWorkerRoutines.MT_Execute(
             @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[0],
             @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[1],
             @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[2],
             @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[3]
           );
       else
-        MT_Execute(
+        TWorkerRoutines.MT_Execute(
           @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[0],
           @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[1],
           @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[2],

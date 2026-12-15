@@ -208,7 +208,7 @@ begin
     r3.finish := 3 * (SCREENWIDTH * SCREENHEIGHT div 4) - 1;
     r4.start := r3.finish + 1;
     r4.finish := SCREENWIDTH * SCREENHEIGHT - 1;
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @fade_doFade_thr, @r1,
       @fade_doFade_thr, @r2,
       @fade_doFade_thr, @r3,

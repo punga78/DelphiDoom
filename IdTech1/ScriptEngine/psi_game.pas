@@ -50,17 +50,6 @@ uses
   ps_compiler,
   ps_runtime;
 
-//==============================================================================
-//
-// PS_ConfigureWorldFunctions
-// The classes of the vertex, side, line and sector functions (the properties
-// of the classes of the scripts call them)
-//
-//==============================================================================
-procedure PS_ConfigureWorldFunctions(const AVertices: IScriptVertices;
-  const ASides: IScriptSides; const ALines: IScriptLines;
-  const ASectors: IScriptSectors);
-
 // ---------------------------- ACTORS -----------------------------------------
 
 type
@@ -635,13 +624,6 @@ begin
   ps_sides_ref := ASides;
   ps_lines_ref := ALines;
   ps_sectors_ref := ASectors;
-end;
-
-procedure PS_ConfigureWorldFunctions(const AVertices: IScriptVertices;
-  const ASides: IScriptSides; const ALines: IScriptLines;
-  const ASectors: IScriptSectors);
-begin
-  TScriptGameImports.PS_ConfigureWorldFunctions(AVertices, ASides, ALines, ASectors);
 end;
 
 //==============================================================================

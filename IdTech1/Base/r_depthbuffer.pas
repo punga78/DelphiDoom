@@ -329,7 +329,7 @@ begin
     r3.finish := r3.start + ts;
     r4.start := r3.finish + 1;
     r4.finish := TRendererDepthBufferLocal.dbspan_y_max;
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @TRendererDepthBufferLocal._thr_span_db_writer, @r1,
       @TRendererDepthBufferLocal._thr_span_db_writer, @r2,
       @TRendererDepthBufferLocal._thr_span_db_writer, @r3,
@@ -355,7 +355,7 @@ begin
     r7.finish := r7.start + ts;
     r8.start := r7.finish + 1;
     r8.finish := TRendererDepthBufferLocal.dbspan_y_max;
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @TRendererDepthBufferLocal._thr_span_db_writer, @r1,
       @TRendererDepthBufferLocal._thr_span_db_writer, @r2,
       @TRendererDepthBufferLocal._thr_span_db_writer, @r3,

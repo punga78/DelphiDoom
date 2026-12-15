@@ -1189,7 +1189,7 @@ begin
   LVertices := TScriptHostFactory.CreateVertices(LWorld);
   LSides := TScriptHostFactory.CreateSides(LWorld);
   LLines := TScriptHostFactory.CreateLines(LWorld, LGame);
-  PS_ConfigureWorldFunctions(LVertices, LSides, LLines,
+  TScriptGameImports.PS_ConfigureWorldFunctions(LVertices, LSides, LLines,
     TScriptHostFactory.CreateSectors(LWorld, LGame));
   // the actor that the script runs for (PS_Event* and A_RunScript enter it), the mobj types, the
   // players and the actors: psi_game keeps them for the properties of the classes of the scripts
@@ -1740,7 +1740,7 @@ begin
   LNames := TEngineExportNames.Create;
   LNamesRef := LNames;
   LSaver := TTableExportSaver.Create(TEngineExportOutput.Create);
-  DEH_ConfigureExport(
+  TDehBaseRoutines.DEH_ConfigureExport(
     TTableExportFactory.CreateDehWriter(LGame, LThings, LStates, LWeapons,
       TEngineExportSettings.Create(ACommandLine),
       LNames, LNames),

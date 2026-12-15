@@ -40,18 +40,6 @@ uses
 
 //==============================================================================
 //
-// DEH_ConfigureExport
-//
-// The writers of the current tables (patch, ACTORDEF, WEAPONDEF, owners of the
-// states and CSV): ComposeEngine gives them
-//
-//==============================================================================
-procedure DEH_ConfigureExport(const ADeh: IExportDehWriter; const ACsv: IExportCsvWriter;
-  const AActorDef: IExportActorDefWriter; const AWeaponDef: IExportWeaponDefWriter;
-  const AOwners: IExportStateOwnersWriter; const ASaver: ITableExportSaver);
-
-//==============================================================================
-//
 // DEH_ParseLumpName
 //
 //==============================================================================
@@ -377,13 +365,6 @@ uses
 var
   // given by ComposeEngine (DEH_ConfigureActions)
   dehactions: IActionRegistry = nil;
-
-procedure DEH_ConfigureExport(
-  const ADeh: IExportDehWriter; const ACsv: IExportCsvWriter; const AActorDef: IExportActorDefWriter;
-  const AWeaponDef: IExportWeaponDefWriter; const AOwners: IExportStateOwnersWriter; const ASaver: ITableExportSaver);
-begin
-  TDehBaseRoutines.DEH_ConfigureExport(ADeh, ACsv, AActorDef, AWeaponDef, AOwners, ASaver);
-end;
 
 function DEH_ParseLumpName(const ALumpName: string): boolean;
 begin

@@ -1190,7 +1190,7 @@ begin
       r1.finish := IDS_SECTOR2;
       r2.start := IDS_SECTOR3;
       r2.finish := IDS_SECTOR4;
-      MT_Execute4(
+      TWorkerRoutines.MT_Execute4(
         @TRendererInterpolationLocal.R_RestoreInterpolationData_thr1, nil,
         @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @r1,
         @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @r2,
@@ -1207,7 +1207,7 @@ begin
       r3.finish := IDS_SECTOR3;
       r4.start := IDS_SECTOR4;
       r4.finish := IDS_SECTOR4;
-      MT_Execute6(
+      TWorkerRoutines.MT_Execute6(
         @TRendererInterpolationLocal.R_RestoreInterpolationData_thr1, nil,
         @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @r1,
         @TRendererInterpolationLocal.R_RestoreInterpolationData_thr2, @r2,
@@ -1360,7 +1360,7 @@ begin
         r1.finish := IDS_SECTOR2;
         r2.start := IDS_SECTOR3;
         r2.finish := IDS_SECTOR4;
-        MT_Execute4(
+        TWorkerRoutines.MT_Execute4(
           @TRendererInterpolationLocal.R_DoInterpolate_thr1, nil,
           @TRendererInterpolationLocal.R_DoInterpolate_thr2, @r1,
           @TRendererInterpolationLocal.R_DoInterpolate_thr2, @r2,
@@ -1377,7 +1377,7 @@ begin
         r3.finish := IDS_SECTOR3;
         r4.start := IDS_SECTOR4;
         r4.finish := IDS_SECTOR4;
-        MT_Execute6(
+        TWorkerRoutines.MT_Execute6(
           @TRendererInterpolationLocal.R_DoInterpolate_thr1, nil,
           @TRendererInterpolationLocal.R_DoInterpolate_thr2, @r1,
           @TRendererInterpolationLocal.R_DoInterpolate_thr2, @r2,

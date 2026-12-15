@@ -1379,7 +1379,7 @@ begin
   begin
     for LShade := 1 to DC_HIRESFACTOR - 1 do
       LShades[LShade] := LShade;
-    MT_Execute8(
+    TWorkerRoutines.MT_Execute8(
       @TRendererHiresLocal.R_CalcHiResTables_thr1x8, nil,
       @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[1],
       @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[2],
@@ -1391,7 +1391,7 @@ begin
     );
   end
   else
-    MT_Execute4(
+    TWorkerRoutines.MT_Execute4(
       @TRendererHiresLocal.R_CalcHiResTables_thr1x4, nil,
       @TRendererHiresLocal.R_CalcHiResTables_thr2x4, nil,
       @TRendererHiresLocal.R_CalcHiResTables_thr3x4, nil,

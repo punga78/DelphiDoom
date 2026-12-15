@@ -414,7 +414,7 @@ begin
   LR5.id := 4;
 
   if usemultithread then
-    MT_Execute(
+    TWorkerRoutines.MT_Execute(
       @R_MakeTrans8_thr, LPal,
       @R_MakeAdd8_thr, LPal,
       @R_MakeSub8_thr, LPal,
