@@ -51,63 +51,10 @@ uses
 
 //==============================================================================
 //
-// V_GetScreenWidth
-//
-//==============================================================================
-function V_GetScreenWidth(AScrn: integer): integer;
-
-//==============================================================================
-//
-// V_GetScreenHeight
-//
-//==============================================================================
-function V_GetScreenHeight(AScrn: integer): integer;
-
-//==============================================================================
-//
-// V_SetPalette
-//
-//==============================================================================
-procedure V_SetPalette(const APalette: PByteArray);
-
-//==============================================================================
-//
 // V_ScreensSize
 //
 //==============================================================================
 function V_ScreensSize(const AScrn: integer = -1): integer;
-
-//==============================================================================
-//
-// V_CopyRect
-//
-//==============================================================================
-procedure V_CopyRect(
-  ASrcx: integer;
-  ASrcy: integer;
-  ASrcscrn: integer;
-  AWidth: integer;
-  AHeight: integer;
-  ADestx: integer;
-  ADesty: integer;
-  ADestscrn: integer;
-  APreserve: boolean);
-
-//==============================================================================
-//
-// V_CopyRectTransparent
-//
-//==============================================================================
-procedure V_CopyRectTransparent(
-  ASrcx: integer;
-  ASrcy: integer;
-  ASrcscrn: integer;
-  AWidth: integer;
-  AHeight: integer;
-  ADestx: integer;
-  ADesty: integer;
-  ADestscrn: integer;
-  APreserve: boolean);
 
 {$IFDEF OPENGL}
 
@@ -152,27 +99,6 @@ procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const ALump: integer; APr
 
 //==============================================================================
 //
-// V_DrawPatchFullScreenTMP320x200
-//
-//==============================================================================
-procedure V_DrawPatchFullScreenTMP320x200(AP: Ppatch_t); overload;
-
-//==============================================================================
-//
-// V_DrawPatchFullScreenTMP320x200
-//
-//==============================================================================
-procedure V_DrawPatchFullScreenTMP320x200(const APname: string); overload;
-
-//==============================================================================
-//
-// V_DrawPatchFullScreenTMP320x200
-//
-//==============================================================================
-procedure V_DrawPatchFullScreenTMP320x200(const ALump: integer); overload;
-
-//==============================================================================
-//
 // V_PageDrawer
 //
 //==============================================================================
@@ -197,13 +123,6 @@ procedure V_PageDrawer(const APagename: string);
 // Reads a linear block of pixels into the view buffer.
 //
 //==============================================================================
-
-//==============================================================================
-//
-// V_PreserveY
-//
-//==============================================================================
-function V_PreserveY(const AY: integer): integer;
 
 //==============================================================================
 //
@@ -244,21 +163,6 @@ var
   usegamma: integer;
 
   videopal: array[0..255] of LongWord absolute DelphiDoom.Video.PatchZoomer.VideoZoomPalette;
-
-//==============================================================================
-//
-// V_FindAproxColorIndex
-//
-//==============================================================================
-function V_FindAproxColorIndex(const APal: PLongWordArray; const AC: LongWord;
-  const AStart: integer = 0; const AFinish: integer = 255): integer;
-
-//==============================================================================
-//
-// V_FullScreenStretch
-//
-//==============================================================================
-procedure V_FullScreenStretch;
 
 var
   intermissionstretch: boolean = true;
@@ -753,36 +657,9 @@ type
   th_copyrecttransparentex32_p = ^th_copyrecttransparentex32_t;
 
 
-function V_GetScreenWidth(AScrn: integer): integer;
-begin
-  Result := TVideoRoutines.V_GetScreenWidth(AScrn);
-end;
-
-function V_GetScreenHeight(AScrn: integer): integer;
-begin
-  Result := TVideoRoutines.V_GetScreenHeight(AScrn);
-end;
-
-procedure V_SetPalette(const APalette: PByteArray);
-begin
-  TVideoRoutines.V_SetPalette(APalette);
-end;
-
 function V_ScreensSize(const AScrn: integer): integer;
 begin
   Result := TVideoRoutines.V_ScreensSize(AScrn);
-end;
-
-procedure V_CopyRect(
-  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer; ADesty: integer; ADestscrn: integer; APreserve: boolean);
-begin
-  TVideoRoutines.V_CopyRect(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
-end;
-
-procedure V_CopyRectTransparent(
-  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer; ADesty: integer; ADestscrn: integer; APreserve: boolean);
-begin
-  TVideoRoutines.V_CopyRectTransparent(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
 end;
 
 {$IFDEF OPENGL}
@@ -814,29 +691,9 @@ begin
   TVideoRoutines.V_DrawPatch(AX, AY, AScrn, ALump, APreserve);
 end;
 
-procedure V_DrawPatchFullScreenTMP320x200(AP: Ppatch_t);
-begin
-  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(AP);
-end;
-
-procedure V_DrawPatchFullScreenTMP320x200(const APname: string);
-begin
-  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(APname);
-end;
-
-procedure V_DrawPatchFullScreenTMP320x200(const ALump: integer);
-begin
-  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(ALump);
-end;
-
 procedure V_PageDrawer(const APagename: string);
 begin
   TVideoRoutines.V_PageDrawer(APagename);
-end;
-
-function V_PreserveY(const AY: integer): integer;
-begin
-  Result := TVideoRoutines.V_PreserveY(AY);
 end;
 
 function V_TileScreen8(const ALumpname: string; const ADstscn: integer): boolean;
@@ -857,17 +714,6 @@ end;
 procedure V_InitDrawTextures;
 begin
   TVideoRoutines.V_InitDrawTextures;
-end;
-
-function V_FindAproxColorIndex(
-  const APal: PLongWordArray; const AC: LongWord; const AStart: integer; const AFinish: integer): integer;
-begin
-  Result := TVideoRoutines.V_FindAproxColorIndex(APal, AC, AStart, AFinish);
-end;
-
-procedure V_FullScreenStretch;
-begin
-  TVideoRoutines.V_FullScreenStretch;
 end;
 
 //==============================================================================
@@ -3421,7 +3267,7 @@ begin
 
   TVideoRoutines.default_palette := Z_Malloc(256 * SizeOf(LongWord), PU_STATIC, nil);
 
-  LPlaypal := V_ReadPalette(PU_STATIC);
+  LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   TScreenPalette.Unpack(System.PByte(LPlaypal), PCardinal(TVideoRoutines.default_palette));
 end;
 
@@ -3441,7 +3287,7 @@ var
 {$ENDIF}
 begin
   TGameDefState.SCREENWIDTH32PITCH := SCREENWIDTH * SizeOf(LongWord);
-  LPal := V_ReadPalette(PU_STATIC);
+  LPal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   V_SetPalette(LPal);
   Z_ChangeTag(LPal, PU_CACHE);
   TVideoRoutines.V_InitDefaultPalette;

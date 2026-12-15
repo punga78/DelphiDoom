@@ -3341,7 +3341,7 @@ begin
 
   defaultskill := Ord(sk_nightmare);
 
-  G_DeferedInitNew(sk_nightmare, map); // JVAL nightmare become sk_nightmare
+  TGameRoutines.G_DeferedInitNew(sk_nightmare, map); // JVAL nightmare become sk_nightmare
   TMenuRoutines.M_ClearMenus;
 end;
 
@@ -3367,7 +3367,7 @@ begin
 
   defaultskill := choice;
 
-  G_DeferedInitNew(skill_t(choice), map);
+  TGameRoutines.G_DeferedInitNew(skill_t(choice), map);
   TMenuRoutines.M_ClearMenus;
 end;
 
@@ -4542,7 +4542,7 @@ begin
 
     result := true;
 
-    if I_GameFinished then
+    if TSystemRoutines.I_GameFinished then
       exit;
 
     TMenuRoutines.menupause := false;
@@ -4658,13 +4658,13 @@ begin
           if usegamma >= GAMMASIZE then
             usegamma := 0;
           TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(gammamsg[usegamma]);
-          palette := V_ReadPalette(PU_STATIC);
+          palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
           TGlMainRoutines.I_SetPalette(palette);
 {$ELSE}
           I_SetPalette(palette);
 {$ENDIF}
-          V_SetPalette(palette);
+          TVideoRoutines.V_SetPalette(palette);
           Z_ChangeTag(palette, PU_CACHE);
           result := true;
           exit;
@@ -4901,8 +4901,8 @@ var
   half: integer;
 begin
 {$IFDEF OPENGL}
-  half := V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) div 2;
-  V_ShadeBackground(half, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) - half);
+  half := TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2;
+  V_ShadeBackground(half, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) - half);
 {$ELSE}
   half := SCREENWIDTH * SCREENHEIGHT div 2;
   TVideoRoutines.V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
@@ -4925,7 +4925,7 @@ begin
     // JVAL
       TMenuLocalRoutines.threadmenushader.Activate(nil);
 {$IFDEF OPENGL}
-      V_ShadeBackground(0, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) div 2);
+      V_ShadeBackground(0, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2);
 {$ELSE}
       TVideoRoutines.V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
 {$ENDIF}
@@ -4971,8 +4971,8 @@ begin
       srcw := 320;
       srch := height;
 
-      w := V_GetScreenWidth(SCN_FG);
-      h := V_GetScreenHeight(SCN_FG);
+      w := TVideoRoutines.V_GetScreenWidth(SCN_FG);
+      h := TVideoRoutines.V_GetScreenHeight(SCN_FG);
 
       pct := round((1 - (4 / 3) / (w / h)) * 100);
       if (pct <= 0) or (pct >= 100) then
@@ -4999,13 +4999,13 @@ begin
 
   if TMenuRoutines.inhelpscreens then
   begin
-    V_CopyRectTransparent(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+    TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
     TMenuRoutines.inhelpscreens := false;
   end
   else
   begin
     M_MenuShader;
-    V_CopyRectTransparent(0, 0, SCN_TMP, 320, height, 0, 0, SCN_FG, true);
+    TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_TMP, 320, height, 0, 0, SCN_FG, true);
   end;
 end;
 

@@ -164,7 +164,7 @@ begin
   // for the tests at runtime: at the skills of a script no plasma bomb of E1M1 can be reached
   LIndex := M_CheckParm('-radixbombs');
   if (LIndex > 0) and (LIndex < TArgvRoutines.myargc - 1) then
-    RX_PlayerState(AP).plasmabombs := atoi(myargv[LIndex + 1]);
+    TRadixPlayerStateRoutines.RX_PlayerState(AP).plasmabombs := atoi(myargv[LIndex + 1]);
 end;
 
 //==============================================================================
@@ -296,13 +296,13 @@ begin
       begin
         RX_PilotStartup(LIndex, LP);
         TRadixPhysicsRoutines.RX_PilotImpacts(LIndex, LP);
-        RX_PilotFly(LP, RX_PlayerState(LP));
-        RX_PilotControls(LP, RX_PlayerState(LP));
+        RX_PilotFly(LP, TRadixPlayerStateRoutines.RX_PlayerState(LP));
+        RX_PilotControls(LP, TRadixPlayerStateRoutines.RX_PlayerState(LP));
         RX_PilotFindsSecret(LP);
         TRadixPickupsRoutines.RX_PilotInventoryTick(LP);
         TRadixWeaponsRoutines.RX_PilotWeaponsTick(LP);
-        TRadixPilotSoundRoutines.RX_PilotEngineSound(LIndex, LP, RX_PlayerState(LP));
-        TRadixPilotSoundRoutines.RX_PilotSiren(LIndex, LP, RX_PlayerState(LP));
+        TRadixPilotSoundRoutines.RX_PilotEngineSound(LIndex, LP, TRadixPlayerStateRoutines.RX_PlayerState(LP));
+        TRadixPilotSoundRoutines.RX_PilotSiren(LIndex, LP, TRadixPlayerStateRoutines.RX_PlayerState(LP));
       end;
     end;
   TRadixStateLogRoutines.RX_StateLogTick;

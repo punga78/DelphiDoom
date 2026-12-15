@@ -81,7 +81,7 @@ end;
 
 function TEngineNetServices.IsGameFinished: Boolean;
 begin
-  Result := I_GameFinished;
+  Result := TSystemRoutines.I_GameFinished;
 end;
 
 function TEngineNetServices.BuildTicCmd(ATic: Integer): TBytes;

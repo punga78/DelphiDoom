@@ -1562,13 +1562,13 @@ begin
 {$ELSE}
     TRendererHires.R_SetPalette(palette);
 {$ENDIF}
-    pal := V_ReadPalette(PU_STATIC);
+    pal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(@pal[palette * 768]);
 {$ELSE}
     I_SetPalette(@pal[palette * 768]);
 {$ENDIF}
-    V_SetPalette(@pal[palette * 768]);
+    TVideoRoutines.V_SetPalette(@pal[palette * 768]);
     Z_ChangeTag(pal, PU_CACHE);
   end;
 end;
@@ -1993,7 +1993,7 @@ begin
     TStatusBarLocalRoutines.SB_DrawAnimatedIcons;
   end;
 
-  V_CopyRectTransparent(0, TStatusBarData.sb_topoffset, SCN_SB, 320, 200 - TStatusBarData.sb_topoffset, 0, TStatusBarData.sb_topoffset, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, TStatusBarData.sb_topoffset, SCN_SB, 320, 200 - TStatusBarData.sb_topoffset, 0, TStatusBarData.sb_topoffset, SCN_FG, true);
 end;
 
 //==============================================================================

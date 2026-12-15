@@ -191,10 +191,10 @@ begin
   for LIndex := 0 to 255 do
     LCpal[LIndex] := (LongWord(LPlaypal[LIndex * 3]) shl 16) or (LongWord(LPlaypal[LIndex * 3 + 1]) shl 8) or LPlaypal[LIndex * 3 + 2];
   Z_ChangeTag(LPlaypal, PU_CACHE);
-  TRadixHudData.hud_black := V_FindAproxColorIndex(@LCpal, $0, 1, 255);
-  TRadixHudData.hud_blue := V_FindAproxColorIndex(@LCpal, $80, 1, 255);
-  TRadixHudData.hud_yellow := V_FindAproxColorIndex(@LCpal, $FFFF00, 1, 255);
-  TRadixHudData.hud_lightblue := V_FindAproxColorIndex(@LCpal, $FF, 1, 255);
+  TRadixHudData.hud_black := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $0, 1, 255);
+  TRadixHudData.hud_blue := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $80, 1, 255);
+  TRadixHudData.hud_yellow := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $FFFF00, 1, 255);
+  TRadixHudData.hud_lightblue := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $FF, 1, 255);
   for LIndex := 0 to 6 do
     TRadixHudData.cockpitspeed[LIndex] := TRadixHudData.hud_black;
 
@@ -812,7 +812,7 @@ var
   LMode: TRadixHudMode;
 begin
   TRadixHudData.hud_player := @TGameSession.Players[TGameSession.ConsolePlayer];
-  TRadixHudData.hud_radix := RX_PlayerState(TRadixHudData.hud_player);
+  TRadixHudData.hud_radix := TRadixPlayerStateRoutines.RX_PlayerState(TRadixHudData.hud_player);
 
   LMode := TRadixHudGauges.Mode(screenblocks, TAutomapRoutines.amstate = am_only, TRadixHudData.hud_player.playerstate = PST_DEAD);
   if LMode = rhmNone then
@@ -832,7 +832,7 @@ begin
     RX_HudDrawerStatusbar;
   end;
 
-  V_CopyRectTransparent(0, 0, SCN_HUD, HUD_WIDTH, HUD_HEIGHT, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_HUD, HUD_WIDTH, HUD_HEIGHT, 0, 0, SCN_FG, true);
 end;
 
 end.

@@ -70,7 +70,7 @@ begin
   else
     LInfo := @mobjinfo[AIndex];
 
-  Result.Texts[ttName] := Info_GetMobjName(LInfo);
+  Result.Texts[ttName] := TInfoCommonRoutines.Info_GetMobjName(LInfo);
 {$IFDEF STRIFE}
   Result.Texts[ttName2] := CharsToText(@LInfo.name2[0]);
 {$ENDIF}

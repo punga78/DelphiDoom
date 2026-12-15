@@ -46,16 +46,6 @@ interface
 //==============================================================================
 procedure I_InstallCrashLogger;
 
-//==============================================================================
-//
-// I_ReportMainException
-// For the "except" of the main loop of a program (the try ... except around DoomMain): writes
-// crash.txt with the class, the message and the address of the exception that is being handled
-// (the unhandled exception filter never sees it) and sets the exit code to 1. At 32 and at 64 bit
-//
-//==============================================================================
-procedure I_ReportMainException;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -82,11 +72,6 @@ uses
 procedure I_InstallCrashLogger;
 begin
   TCrashLogRoutines.I_InstallCrashLogger;
-end;
-
-procedure I_ReportMainException;
-begin
-  TCrashLogRoutines.I_ReportMainException;
 end;
 
 //==============================================================================

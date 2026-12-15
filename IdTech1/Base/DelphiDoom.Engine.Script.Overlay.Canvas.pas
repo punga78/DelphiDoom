@@ -393,12 +393,12 @@ end;
 
 function TEngineOverlayCanvas.ScreenWidth: Integer;
 begin
-  Result := V_GetScreenWidth(SCN_FG);
+  Result := TVideoRoutines.V_GetScreenWidth(SCN_FG);
 end;
 
 function TEngineOverlayCanvas.ScreenHeight: Integer;
 begin
-  Result := V_GetScreenHeight(SCN_FG);
+  Result := TVideoRoutines.V_GetScreenHeight(SCN_FG);
 end;
 
 function TEngineOverlayCanvas.LevelTime: Integer;
@@ -409,7 +409,7 @@ end;
 
 function TEngineOverlayCanvas.FindColorIndex(const ARed, AGreen, ABlue: Byte): Byte;
 begin
-  Result := Byte(V_FindAproxColorIndex(@videopal,
+  Result := Byte(TVideoRoutines.V_FindAproxColorIndex(@videopal,
     LongWord(ABlue) or (LongWord(AGreen) shl 8) or (LongWord(ARed) shl 16)));
 end;
 

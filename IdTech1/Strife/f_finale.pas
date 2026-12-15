@@ -293,7 +293,7 @@ var
 begin
   // erase the entire screen to a tiled background
 
-  V_DrawPatchFullScreenTMP320x200(TWadCheckRoutines.D_Help0Lump);
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TWadCheckRoutines.D_Help0Lump);
 
   // draw some of the text onto the screen
   cx := 20;
@@ -651,7 +651,7 @@ begin
   if gameversion <> exe_strife_1_31 then // See above. This was removed in 1.31.
   begin
     patch := TWadRoutines.W_CacheLumpNum(TWadCheckRoutines.D_Panel0Lump, PU_STATIC);
-    V_DrawPatchFullScreenTMP320x200(patch);
+    TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
     Z_ChangeTag(patch, PU_CACHE);
   end;
 end;
@@ -923,7 +923,7 @@ var
   castname: string;
 begin
   // erase the entire screen to a background
-  V_DrawPatchFullScreenTMP320x200(TWadCheckRoutines.D_Help0Lump);
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TWadCheckRoutines.D_Help0Lump);
 
   castname := mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].name2;
   if castname = '' then
@@ -948,8 +948,8 @@ begin
     V_DrawPatch(160, 170, SCN_TMP, patch, false);
   Z_ChangeTag(patch, PU_CACHE);
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-  V_FullScreenStretch;
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 //==============================================================================
@@ -1063,8 +1063,8 @@ begin
     end;
   end;
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-  V_FullScreenStretch;
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 //==============================================================================
@@ -1081,8 +1081,8 @@ var
 begin
   if TFinaleData.slideshow_state = SLIDE_TEXT then
   begin
-    V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-    V_FullScreenStretch;
+    TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+    TVideoRoutines.V_FullScreenStretch;
     exit;
   end;
 
@@ -1096,10 +1096,10 @@ begin
       begin
         // Draw slideshow panel
         patch := TWadRoutines.W_CacheLumpName(slideshow_panel, PU_STATIC);
-        V_DrawPatchFullScreenTMP320x200(patch);
+        TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
         Z_ChangeTag(patch, PU_CACHE);
-        V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-        V_FullScreenStretch;
+        TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+        TVideoRoutines.V_FullScreenStretch;
       end;
     F_STAGE_ARTSCREEN:
       begin
@@ -1107,10 +1107,10 @@ begin
         begin
           // draw credits
           patch := TWadRoutines.W_CacheLumpName(TDehMainRoutines.DEH_GetString('CREDIT'), PU_STATIC);
-          V_DrawPatchFullScreenTMP320x200(patch);
+          TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
           Z_ChangeTag(patch, PU_CACHE);
-          V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-          V_FullScreenStretch;
+          TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+          TVideoRoutines.V_FullScreenStretch;
         end
         else if TGameSession.GameMap = 34 then
         begin

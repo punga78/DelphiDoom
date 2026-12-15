@@ -347,7 +347,7 @@ var
   LRp: Pradixplayer_t;
   LW: integer;
 begin
-  LRp := RX_PlayerState(AP);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(AP);
   LW := Ord(AP.readyweapon);
   if (LW < 0) or (LW >= NUMRADIXWEAPONS) then
   begin
@@ -404,7 +404,7 @@ var
   LAmmos: array[0..Ord(NUMAMMO) - 1] of integer;
   LIndex: integer;
 begin
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   LAmmotype := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
   if (LAmmotype < 0) or (LAmmotype >= Ord(NUMAMMO)) then
@@ -629,7 +629,7 @@ var
   LIndex: integer;
   LId: integer;
 begin
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   if AVolley.Drain > 0 then
   begin
@@ -680,7 +680,7 @@ begin
   if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   // JVAL: 20200412 -> Do not fire if low on energy
   if not TRadixWeaponRules.HasPlasmaEnergy(LRp.energy) then
@@ -827,7 +827,7 @@ begin
   if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   // JVAL: 20200412 -> Do not fire if low on energy
   if not TRadixWeaponRules.HasPlasmaEnergy(LRp.energy) then
@@ -918,7 +918,7 @@ begin
     exit;
   dec(APlayer.ammo[LAmmoid]);
 
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
   if LRp.weaponflags and AFlag <> 0 then
   begin
     RX_SpawnPlayerMissileOffsZ(APlayer.mo, AId, -32 * FRACUNIT, AZ);
@@ -1052,7 +1052,7 @@ var
   LIndex: integer;
   LW: integer;
 begin
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   // not enough energy: change weapon (P_CheckAmmo of Rad-X did it before the attack state)
   if LRp.gravitywave > 0 then
@@ -1178,7 +1178,7 @@ class procedure TRadixWeaponsRoutines.RX_FirePlasmaBomb(const APlayer: Pplayer_t
 var
   LRp: Pradixplayer_t;
 begin
-  LRp := RX_PlayerState(APlayer);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(APlayer);
 
   if not TRadixWeaponRules.CanFirePlasmaBomb(LRp.plasmabombs, LRp.plasmabombcount) then
     exit;
@@ -1201,7 +1201,7 @@ var
   LRp: Pradixplayer_t;
   LIndex: integer;
 begin
-  LRp := RX_PlayerState(AP);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(AP);
 
   // a new level starts its time again (Rad-X cleared lastfire when the player was spawned)
   for LIndex := 0 to NUMRADIXWEAPONS - 1 do

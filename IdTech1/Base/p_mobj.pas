@@ -241,7 +241,7 @@ begin
 
   LDn := atoi(LTmp, 0);
   if LDn >= 1 then
-    LMobjno := Info_GetMobjNumForDoomNum(LDn)
+    LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else
     LMobjno := Info_GetMobjNumForName(LTmp);
   if (LMobjno > 0) and (LMobjno < nummobjtypes) then
@@ -289,7 +289,7 @@ begin
 
   LDn := atoi(LParm, 0);
   if LDn >= 1 then
-    LMobjno := Info_GetMobjNumForDoomNum(LDn)
+    LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else
     LMobjno := Info_GetMobjNumForName(LParm);
 
@@ -412,7 +412,7 @@ begin
 
     inc(LCycle_counter);
     if LCycle_counter > MOBJ_CYCLE_LIMIT then
-      I_Error('P_SetMobjState(): Infinite state cycle detected in object "%s"!', [Info_GetMobjName(AMobj.info)]);
+      I_Error('P_SetMobjState(): Infinite state cycle detected in object "%s"!', [TInfoCommonRoutines.Info_GetMobjName(AMobj.info)]);
   until AMobj.tics <> 0;
 
   result := true;

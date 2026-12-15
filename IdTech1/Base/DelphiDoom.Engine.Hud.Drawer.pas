@@ -115,7 +115,7 @@ const
 class function TEngineHudDrawer.ScreenWidthOfLines: Integer;
 begin
 {$IFDEF OPENGL}
-  Result := V_GetScreenWidth(SCN_FG);
+  Result := TVideoRoutines.V_GetScreenWidth(SCN_FG);
 {$ELSE}
   Result := 320;
 {$ENDIF}
@@ -210,9 +210,9 @@ begin
   begin
     lh := THudRoutines.hu_font[0].height + 1;
     lh := lh * HUD_MAX_LINE_ROWS;
-    y := V_PreserveY(ALine.Y);
+    y := TVideoRoutines.V_PreserveY(ALine.Y);
     yoffset := y * SCREENWIDTH;
-    while y < V_PreserveY(ALine.Y) + V_PreserveY(lh) + 1 do
+    while y < TVideoRoutines.V_PreserveY(ALine.Y) + TVideoRoutines.V_PreserveY(lh) + 1 do
     begin
       if (y < TRendererDraw.viewwindowy) or (y >= TRendererDraw.viewwindowy + TRendererDraw.viewheight) then
 {$IFDEF OPENGL}
@@ -279,7 +279,7 @@ var
 begin
   LText := FView.FpsText;
 {$IFDEF OPENGL}
-  x := V_GetScreenWidth(SCN_FG) - 9;
+  x := TVideoRoutines.V_GetScreenWidth(SCN_FG) - 9;
   y := 1;
   for i := length(LText) downto 1 do
   begin

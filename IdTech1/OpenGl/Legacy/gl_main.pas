@@ -446,7 +446,7 @@ begin
 {$IFDEF STRIFE}TFadeRoutines.fade_Ticker
 {$ELSE}TWipeRoutines.wipe_Ticker
 {$ENDIF}(LTics);
-    MT_ZeroMemory(TVideoDataRoutines.screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
+    MT_ZeroMemory(TVideoDataRoutines.screen32, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) * 4);
     TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
     TGlMainRoutines.GL_Console.Draw;         // Console draw on top of wipes and menus
     TGlMainData.gl_frameender.FinishWipe;
@@ -574,7 +574,7 @@ begin
   if AForce or (SCREENWIDTH <> LWidth) or (SCREENHEIGHT <> LHeight) then
   begin
     MT_WaitTasks;           // Wait for running tasks to stop
-    AM_Stop;                // Stop the automap
+    TAutomapRoutines.AM_Stop;                // Stop the automap
 
     SCREENWIDTH := LWidth;
     SCREENHEIGHT := LHeight;

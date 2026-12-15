@@ -930,9 +930,9 @@ end;
 class procedure TStatusBarLocalRoutines.ST_FinishRefresh;
 begin
   if wide_stbar = 426 then
-    V_CopyRect(ST_X, 0, SCN_ST426, ST_WIDTH426, ST_HEIGHT, ST_X, ST_Y, SCN_FG, true)
+    TVideoRoutines.V_CopyRect(ST_X, 0, SCN_ST426, ST_WIDTH426, ST_HEIGHT, ST_X, ST_Y, SCN_FG, true)
   else
-    V_CopyRect(ST_X, 0, SCN_ST, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y, SCN_FG, true);
+    TVideoRoutines.V_CopyRect(ST_X, 0, SCN_ST, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y, SCN_FG, true);
 end;
 
 //==============================================================================
@@ -1138,7 +1138,7 @@ begin
         if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
         begin
           TStatusBarData.plyr._message := ShortString(STSTR_CLEV);
-          G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
+          TGameRoutines.G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
           result := result or ateit;
           exit;
         end;
@@ -1172,7 +1172,7 @@ begin
       if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
       begin
         TStatusBarData.plyr._message := ShortString(STSTR_CLEV);
-        G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
+        TGameRoutines.G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
       end;
     end;
   end;
@@ -1530,7 +1530,7 @@ begin
     pal := PByteArray(NativeInt(p) + palette * 768);
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
-    V_SetPalette(pal);
+    TVideoRoutines.V_SetPalette(pal);
 {$ELSE}
     TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
@@ -1633,9 +1633,9 @@ end;
 class procedure TStatusBarLocalRoutines.ST_FinishRefreshSmall;
 begin
   if wide_stbar = 426 then
-    V_CopyRectTransparent(0, 0, SCN_ST426, ST_WIDTH426, ST_HEIGHT, 0, ST_Y, SCN_FG, true)
+    TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_ST426, ST_WIDTH426, ST_HEIGHT, 0, ST_Y, SCN_FG, true)
   else
-    V_CopyRectTransparent(0, 0, SCN_ST, ST_WIDTH, ST_HEIGHT, 0, ST_Y, SCN_FG, true);
+    TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_ST, ST_WIDTH, ST_HEIGHT, 0, ST_Y, SCN_FG, true);
 end;
 
 //==============================================================================
@@ -2112,7 +2112,7 @@ begin
   pal := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(pal);
-  V_SetPalette(pal);
+  TVideoRoutines.V_SetPalette(pal);
 {$ELSE}
   TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}

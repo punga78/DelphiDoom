@@ -481,7 +481,7 @@ begin
   TGameDemoData.demoend := @TGameDemoData.demobuffer[LMaxsize];
 
   TGameSession.DemoRecording := true;
-  Info_Init(true); // JVAL: Start thinkers
+  TInfoRoutines.Info_Init(true); // JVAL: Start thinkers
 
 end;
 
@@ -711,7 +711,7 @@ begin
   TGameSession.Precache := true;
   TGameSession.UserGame := false;
   TGameSession.DemoPlayback := true;
-  Info_Init(true); // JVAL: Start thinkers
+  TInfoRoutines.Info_Init(true); // JVAL: Start thinkers
 
   TGameDemoData.compatibility_done := false;
 

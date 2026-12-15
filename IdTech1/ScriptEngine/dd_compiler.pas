@@ -341,7 +341,7 @@ begin
 
   TScriptImportRoutines.PS_InitProcLists;
   TStateNamesRoutines.SC_DefaultStatedefLump;
-  Info_Init(true);
+  TInfoRoutines.Info_Init(true);
   TDehMainRoutines.DEH_Init;
   // the constants of the scripts (the console commands of the game are not needed here)
   TScriptConstRoutines.SC_InitConsts;

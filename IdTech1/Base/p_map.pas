@@ -338,7 +338,7 @@ begin
       result := true;
       exit;
     end;
-    if Info_GetInheritance(TMapCheck.Thing.info) = Info_GetInheritance(AThing.info) then
+    if TInfoCommonRoutines.Info_GetInheritance(TMapCheck.Thing.info) = TInfoCommonRoutines.Info_GetInheritance(AThing.info) then
     begin
       result := true;
       exit;
@@ -831,7 +831,7 @@ begin
       result := true;
       exit;
     end;
-    if Info_GetInheritance(TMapCheck.Thing.info) = Info_GetInheritance(AThing.info) then
+    if TInfoCommonRoutines.Info_GetInheritance(TMapCheck.Thing.info) = TInfoCommonRoutines.Info_GetInheritance(AThing.info) then
     begin
       result := true;
       exit;
@@ -2453,7 +2453,7 @@ begin
       if TMapBlast.Source.info.doomednum > 0 then
       begin
         if TMapBlast.Source.flags_ex and MF_EX_DONTHURTSPECIES <> 0 then
-          if Info_GetInheritance(AThing.info) = Info_GetInheritance(TMapBlast.Source.info) then
+          if TInfoCommonRoutines.Info_GetInheritance(AThing.info) = TInfoCommonRoutines.Info_GetInheritance(TMapBlast.Source.info) then
           begin
             result := true;
             exit;

@@ -210,7 +210,7 @@ end;
 //==============================================================================
 class function TRadixActionsRoutines.RA_WallTexture(const ABitmap: integer): integer;
 begin
-  result := R_CheckTextureNumForName(RX_WALL_PREFIX + IntToStrZfill(4, ABitmap + 1));
+  result := TRendererData.R_CheckTextureNumForName(RX_WALL_PREFIX + IntToStrZfill(4, ABitmap + 1));
 end;
 
 //==============================================================================
@@ -1645,8 +1645,8 @@ class procedure TRadixActionsRoutines.RA_SwapDeadWallTexture(var ATexture: small
 var
   LAlive, LDead: integer;
 begin
-  LAlive := R_CheckTextureNumForName(RX_WALL_PREFIX + RX_MISSILEWALL_BITMAP);
-  LDead := R_CheckTextureNumForName(RX_WALL_PREFIX + RX_DEADMISSILEWALL_BITMAP);
+  LAlive := TRendererData.R_CheckTextureNumForName(RX_WALL_PREFIX + RX_MISSILEWALL_BITMAP);
+  LDead := TRendererData.R_CheckTextureNumForName(RX_WALL_PREFIX + RX_DEADMISSILEWALL_BITMAP);
   if (LAlive >= 0) and (LDead >= 0) and (ATexture = LAlive) then
     ATexture := LDead;
 end;
@@ -1948,7 +1948,7 @@ var
 begin
   LParms := radixscannerjam_p(@AAction.params);
 
-  RX_PlayerState(@TGameSession.Players[TRadixLogicRoutines.radixplayer]).scannerjam := LParms.on_off = 1;
+  TRadixPlayerStateRoutines.RX_PlayerState(@TGameSession.Players[TRadixLogicRoutines.radixplayer]).scannerjam := LParms.on_off = 1;
 end;
 
 //==============================================================================
@@ -2604,7 +2604,7 @@ begin
         continue;
       if TRadixMapExtraRoutines.RX_SectorIndex(Psubsector_t(LP.mo.subsector).sector) <> LParms.sector_id then
         continue;
-      LRp := RX_PlayerState(LP);
+      LRp := TRadixPlayerStateRoutines.RX_PlayerState(LP);
       LP.armorpoints := TDelphiRoutines.GetIntegerInRange(LP.armorpoints + LParms.armour_inc, 0, LLimits.MaxArmor);
       LP.health := TDelphiRoutines.GetIntegerInRange(LP.health + LParms.shield_inc, 0, PLAYERMAXSHIELD);
       if LP.health < 1 then

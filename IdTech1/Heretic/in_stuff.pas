@@ -384,13 +384,13 @@ class procedure TIntermissionRoutines.IN_Start(const wbstartstruct: Pwbstartstru
 var
   palette: PByteArray;
 begin
-  palette := V_ReadPalette(PU_STATIC);
+  palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(palette);
 {$ELSE}
   I_SetPalette(palette);
 {$ENDIF}
-  V_SetPalette(palette);
+  TVideoRoutines.V_SetPalette(palette);
   Z_ChangeTag(palette, PU_CACHE);
 
   TIntermissionData.wbs := wbstartstruct;
@@ -403,7 +403,7 @@ begin
   TIntermissionData.skipintermission := false;
   intertime := 0;
   TIntermissionData.oldintertime := 0;
-  AM_Stop;
+  TAutomapRoutines.AM_Stop;
   TSoundRoutines.S_ChangeMusic(Ord(mus_intr), true)
 end;
 
@@ -1195,7 +1195,7 @@ begin
         end
         else if TGameSession.GameEpisode < 4 then
         begin
-          V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
+          TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
           TIntermissionLocalRoutines.IN_DrawOldLevel;
         end;
       end;
@@ -1208,7 +1208,7 @@ begin
         end
         else if TGameSession.GameEpisode < 4 then
         begin
-          V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
+          TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
           TIntermissionLocalRoutines.IN_DrawYAH;
         end;
       end;
@@ -1217,15 +1217,15 @@ begin
         if enterpic <> '' then
           V_TileScreen8(enterpic, SCN_TMP)
         else if TGameSession.GameEpisode < 4 then
-          V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
+          TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
       end;
    else
      I_Error('IN_Drawer(): Intermission state (%d) out of range.', [TIntermissionData.interstate]);
   end;
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 end.

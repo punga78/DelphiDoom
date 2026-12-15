@@ -146,7 +146,7 @@ end;
 
 procedure TEngineVideoPageHost.CopyTemporaryPageToScreen;
 begin
-  V_CopyRect(0, 0, SCN_TMP, TVideoDataRoutines.screendimentions[SCN_TMP].width, TVideoDataRoutines.screendimentions[SCN_TMP].height,
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, TVideoDataRoutines.screendimentions[SCN_TMP].width, TVideoDataRoutines.screendimentions[SCN_TMP].height,
     0, 0, SCN_FG, true);
 end;
 
@@ -160,12 +160,12 @@ end;
 
 procedure TEngineVideoPageHost.CopyStandardPageToScreen;
 begin
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 end;
 
 procedure TEngineVideoPageHost.StretchToScreen;
 begin
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 function TEngineVideoPageHost.CheckLump(const AName: string): Integer;

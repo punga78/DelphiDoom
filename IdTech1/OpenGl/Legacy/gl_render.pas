@@ -719,7 +719,7 @@ begin
   if TGlDefsState.gl_shared_texture_palette then
   begin
 
-    LPlaypal := V_ReadPalette(PU_STATIC);
+    LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     LPlpal := @LPlaypal[768];
     TGlSceneSharedPalette.Build(System.PByte(LPlpal), System.PByte(TRendererMain.fixedcolormap), TGlTextureRoutines.transparent_pal_index,
       System.PByte(@LPal));

@@ -1909,7 +1909,7 @@ begin
     // draw the final item for dismissing the dialog
     TMenuRoutines.M_WriteText(dialogmenu.x, dialogmenu.y + 3 + LY, dialoglastmsgbuffer);
   end;
-  V_CopyRectTransparent(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 end;
 
 //==============================================================================

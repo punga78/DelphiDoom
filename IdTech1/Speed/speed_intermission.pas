@@ -323,7 +323,7 @@ class procedure TSpeedIntermissionRoutines.SH_DrawResult;
 var
   LX, LIndex: integer;
 begin
-  V_DrawPatchFullScreenTMP320x200('MBG_RESU');
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200('MBG_RESU');
   if not TSpeedIntermissionData.in_hasscore then
   begin
     TSpeedTextRoutines.SH_DrawTextCenter(160, 90, 'No race to show', LABEL_FONT, SCN_TMP);
@@ -385,7 +385,7 @@ var
   LX: integer;
   LCarType: TRacingCarType;
 begin
-  V_DrawPatchFullScreenTMP320x200('MBG_RECO');
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200('MBG_RECO');
   if not TSpeedIntermissionData.in_hasscore then
     exit;
   SH_DrawCourse(55);
@@ -420,7 +420,7 @@ var
   LIndex, LY, LTotal: integer;
   LName: string;
 begin
-  V_DrawPatchFullScreenTMP320x200('MBG_RECO');
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200('MBG_RECO');
   TSpeedTextRoutines.SH_DrawTextCenter(160, 28, 'Championship', LABEL_FONT, SCN_TMP);
   TSpeedTextRoutines.SH_DrawText(18, 55, 'Course', LABEL_FONT, SCN_TMP);
   TSpeedTextRoutines.SH_DrawText(165, 55, 'Rank', LABEL_FONT, SCN_TMP);
@@ -457,7 +457,7 @@ var
   LCar: PRacingCarState;
   LText: string;
 begin
-  V_DrawPatchFullScreenTMP320x200('MBG_RECO');
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200('MBG_RECO');
   TSpeedTextRoutines.SH_DrawTextCenter(160, 8, 'Race classification', LABEL_FONT, SCN_TMP);
   LRace := TSpeedRaceRoutines.SH_Race;
   if not Assigned(LRace) then
@@ -498,8 +498,8 @@ begin
   else
     SH_DrawResult;
   end;
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-  V_FullScreenStretch;
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 end.

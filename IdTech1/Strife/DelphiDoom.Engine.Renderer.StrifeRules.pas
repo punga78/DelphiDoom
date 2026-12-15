@@ -65,8 +65,8 @@ begin
   ABlockBase := trunc(ST_Y * SCREENHEIGHT / 2000);
   ABlockDivisor := 1;
 {$ELSE}
-  AFullViewHeight := SCREENHEIGHT - V_PreserveY(ST_HEIGHT);
-  ABlockBase := V_PreserveY(ST_Y);
+  AFullViewHeight := SCREENHEIGHT - TVideoRoutines.V_PreserveY(ST_HEIGHT);
+  ABlockBase := TVideoRoutines.V_PreserveY(ST_Y);
   ABlockDivisor := 10;
 {$ENDIF}
 end;

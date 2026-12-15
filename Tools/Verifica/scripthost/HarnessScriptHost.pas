@@ -101,6 +101,19 @@ uses
 {$DEFINE HARNESS_COMPAT_THINKERS}
 {$I ..\HarnessCompat.inc}
 
+// Issue #273: these delegates are gone (callers use TVideoRoutines); the harness keeps the old names
+{$IF NOT DECLARED(V_GetScreenWidth)}
+function V_GetScreenWidth(AScreen: integer): integer;
+begin
+  Result := TVideoRoutines.V_GetScreenWidth(AScreen);
+end;
+
+function V_GetScreenHeight(AScreen: integer): integer;
+begin
+  Result := TVideoRoutines.V_GetScreenHeight(AScreen);
+end;
+{$IFEND}
+
 procedure HarnessSetGameState(AValue: gamestate_t);
 begin
 {$IF DECLARED(TGameSession)}

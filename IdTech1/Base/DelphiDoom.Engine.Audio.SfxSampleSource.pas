@@ -109,7 +109,7 @@ begin
       LStream := TPakStream.Create(LNames[LIndex], pm_prefered, TGameDefState.gamedirectories)
     else
       LStream := TPakStream.Create(LNames[LIndex], pm_short, '', FOLDER_SOUNDS);
-    LStream.OnBeginBusy := I_BeginDiskBusy;
+    LStream.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
     if LStream.IOResult = 0 then
     begin
       AStream := LStream;

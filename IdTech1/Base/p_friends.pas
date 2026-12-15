@@ -286,8 +286,8 @@ begin
       continue;
     end;
 
-    LInher := Info_GetInheritance(LMo.info);
-    if LInher = Info_GetInheritance(AActor.info) then
+    LInher := TInfoCommonRoutines.Info_GetInheritance(LMo.info);
+    if LInher = TInfoCommonRoutines.Info_GetInheritance(AActor.info) then
     begin
 {$IFDEF DOOM}
       // JVAL

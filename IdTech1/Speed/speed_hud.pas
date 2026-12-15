@@ -407,7 +407,7 @@ begin
   SH_HudDrawGauge(LCar);
   SH_HudDrawRaceInfo(LCar);
   SH_HudDrawBanners(LEvents);
-  V_CopyRectTransparent(0, 0, SCN_HUD, HUD_WIDTH, HUD_HEIGHT, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_HUD, HUD_WIDTH, HUD_HEIGHT, 0, 0, SCN_FG, true);
 end;
 
 end.

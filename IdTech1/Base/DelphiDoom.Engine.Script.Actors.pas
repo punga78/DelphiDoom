@@ -586,7 +586,7 @@ end;
 
 function TEngineScriptActors.MobjTypeFromEditorNumber(const ANumber: Integer): Integer;
 begin
-  Result := Info_GetMobjNumForDoomNum(ANumber);
+  Result := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(ANumber);
 end;
 
 function TEngineScriptActors.CheckSight(const AKey1, AKey2: Cardinal): Boolean;

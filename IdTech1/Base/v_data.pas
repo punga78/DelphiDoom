@@ -131,13 +131,6 @@ const
 const
   PLAYPAL = 'PLAYPAL';
 
-//==============================================================================
-//
-// V_ReadPalette
-//
-//==============================================================================
-function V_ReadPalette(ATag: integer): PByteArray;
-
 var
   pg_CREDIT: string = 'CREDIT';
 {$IF DEFINED(HERETIC)}
@@ -190,11 +183,6 @@ uses
 
 const
   playpalnum: integer = -2;
-
-function V_ReadPalette(ATag: integer): PByteArray;
-begin
-  Result := TVideoDataRoutines.V_ReadPalette(ATag);
-end;
 
 //==============================================================================
 // V_ReadPalette

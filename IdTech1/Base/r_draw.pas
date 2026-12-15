@@ -404,9 +404,9 @@ begin
 {$ENDIF}
 {$ELSE}
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    viewwindowy := (V_PreserveY(SB_Y) - height) div 2;
+    viewwindowy := (TVideoRoutines.V_PreserveY(SB_Y) - height) div 2;
 {$ELSE}
-    viewwindowy := (V_PreserveY(ST_Y) - height) div 2;
+    viewwindowy := (TVideoRoutines.V_PreserveY(ST_Y) - height) div 2;
 {$ENDIF}
 {$ENDIF}
   end;
@@ -670,15 +670,15 @@ begin
 {$ENDIF}
 
   TVideoRoutines.V_RemoveTransparency(SCN_TMP, 0, -1);
-  V_CopyRect(0, 0, SCN_TMP, V_GetScreenWidth(SCN_TMP), V_GetScreenHeight(SCN_TMP), 0, 0, SCN_BG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, TVideoRoutines.V_GetScreenWidth(SCN_TMP), TVideoRoutines.V_GetScreenHeight(SCN_TMP), 0, 0, SCN_BG, true);
 
   TRendererDrawLocal.R_ScreenBlanc(SCN_BG);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  x := V_PreserveY(SB_Y) * SCREENWIDTH;
-  R_VideoBlanc(SCN_BG, x, (SCREENHEIGHT - V_PreserveY(SB_Y)) * SCREENWIDTH);
+  x := TVideoRoutines.V_PreserveY(SB_Y) * SCREENWIDTH;
+  R_VideoBlanc(SCN_BG, x, (SCREENHEIGHT - TVideoRoutines.V_PreserveY(SB_Y)) * SCREENWIDTH);
 {$ELSE}
-  x := V_PreserveY(ST_Y) * V_GetScreenWidth(SCN_BG); //SCREENWIDTH;
-  R_VideoBlanc(SCN_BG, x, (V_GetScreenHeight(SCN_BG) - V_PreserveY(ST_Y)) * V_GetScreenWidth(SCN_BG));
+  x := TVideoRoutines.V_PreserveY(ST_Y) * TVideoRoutines.V_GetScreenWidth(SCN_BG); //SCREENWIDTH;
+  R_VideoBlanc(SCN_BG, x, (TVideoRoutines.V_GetScreenHeight(SCN_BG) - TVideoRoutines.V_PreserveY(ST_Y)) * TVideoRoutines.V_GetScreenWidth(SCN_BG));
 {$ENDIF}
 {$ENDIF}
 end;

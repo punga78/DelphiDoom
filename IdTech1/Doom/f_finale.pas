@@ -576,9 +576,9 @@ begin
     cx := cx + w;
     dec(count);
   end;
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 //==============================================================================
@@ -814,7 +814,7 @@ var
   patch: Ppatch_t;
 begin
   // erase the entire screen to a background
-  V_DrawPatchFullScreenTMP320x200(bgcastcall);
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(bgcastcall);
 
   F_CastPrint(castorder[TFinaleData.castnum].name);
 
@@ -831,9 +831,9 @@ begin
     V_DrawPatch(160, 170, SCN_TMP, patch, false);
   Z_ChangeTag(patch, PU_CACHE);
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 //==============================================================================
@@ -946,9 +946,9 @@ begin
     end;
   end;
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 //==============================================================================

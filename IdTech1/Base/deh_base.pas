@@ -841,7 +841,7 @@ begin
     for LIndex := 0 to LFileNames.Count - 1 do
     begin
       LStream := TPakStream.Create(LFileNames[LIndex], pm_short, '', FOLDER_DEHACKED);
-      LStream.OnBeginBusy := I_BeginDiskBusy;
+      LStream.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
       if LStream.IOResult = 0 then
         LDone := LLines.LoadFromStream(LStream) and (LStream.IOResult = 0);
       LStream.Free;

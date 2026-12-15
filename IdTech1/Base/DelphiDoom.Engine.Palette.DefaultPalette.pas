@@ -69,7 +69,7 @@ var
 begin
   if not FLoaded then
   begin
-    LPalette := V_ReadPalette(ZONE_TAG_STATIC);
+    LPalette := TVideoDataRoutines.V_ReadPalette(ZONE_TAG_STATIC);
     SetLength(LSource, PALETTE_BYTES);
     Move(LPalette^, LSource[0], PALETTE_BYTES);
     FZone.ChangeTag(LPalette, ZONE_TAG_CACHE);

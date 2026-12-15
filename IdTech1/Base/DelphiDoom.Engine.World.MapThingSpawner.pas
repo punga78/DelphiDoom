@@ -182,7 +182,7 @@ begin
   end;
 
   // find which type to spawn
-  i := Info_GetMobjNumForDoomNum(mthing._type);
+  i := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(mthing._type);
   if i < 0 then
   begin
     I_Warning('P_SpawnMapThing(): Unknown type %d at (%d, %d)'#13#10,

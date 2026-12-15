@@ -441,9 +441,9 @@ end;
 
 procedure TEngineConsoleScreen.AdjustScreenSize;
 begin
-  FStep := V_GetScreenHeight(SCN_CON) div 20;
+  FStep := TVideoRoutines.V_GetScreenHeight(SCN_CON) div 20;
   FMaxPosition := FStep * 11;
-  FWidth := V_GetScreenWidth(SCN_CON) div FONT_WIDTH - 2;
+  FWidth := TVideoRoutines.V_GetScreenWidth(SCN_CON) div FONT_WIDTH - 2;
   FPosition := 0;
 end;
 
@@ -767,19 +767,19 @@ end;
 procedure TEngineConsoleScreen.DrawBackground;
 begin
 {$IFDEF DOOM}
-  V_DrawPatchFullScreenTMP320x200(decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE));
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE));
 {$ENDIF}
 {$IFDEF HERETIC_OR_HEXEN}
   V_CopyRawDataToScreen(SCN_TMP, 'TITLE');
 {$ENDIF}
 {$IFDEF STRIFE}
-  V_DrawPatchFullScreenTMP320x200(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Help0Lump)));
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Help0Lump)));
 {$ENDIF}
 
   // A little bit darker background...
   TRendererMain.R_ApplyColormap(0, 320 * 200, SCN_TMP, ConsoleColormap);
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_CON, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_CON, true);
 end;
 
 procedure TEngineConsoleScreen.Draw;
@@ -824,7 +824,7 @@ begin
         LIndex := LIndex - FWidth * LLinesLeft;
         LLinesLeft := 0;
       end;
-      LY := V_GetScreenHeight(SCN_CON) - (FHeight - LLinesLeft + 1) * FONT_HEIGHT;
+      LY := TVideoRoutines.V_GetScreenHeight(SCN_CON) - (FHeight - LLinesLeft + 1) * FONT_HEIGHT;
       if IsDivideLine(FText[LLine]) then
       begin
         LPatch := TWadRoutines.W_CacheLumpName(
@@ -886,7 +886,7 @@ begin
     end;
 
     LX := FONT_WIDTH;
-    LY := V_GetScreenHeight(SCN_CON) - FONT_HEIGHT;
+    LY := TVideoRoutines.V_GetScreenHeight(SCN_CON) - FONT_HEIGHT;
     for LIndex := 1 to Length(FInput.Buffer) do
     begin
       LChar := toupper(FInput.Buffer[LIndex]);
@@ -941,8 +941,8 @@ begin
     FCursorNeedsUpdate := False;
   end;
 
-  TVideoRoutines.V_CopyAddRect(0, V_GetScreenHeight(SCN_CON) - FPosition, SCN_CON,
-    V_GetScreenWidth(SCN_CON), FPosition, 0, 0, SCN_FG,
+  TVideoRoutines.V_CopyAddRect(0, TVideoRoutines.V_GetScreenHeight(SCN_CON) - FPosition, SCN_CON,
+    TVideoRoutines.V_GetScreenWidth(SCN_CON), FPosition, 0, 0, SCN_FG,
       false,
         (FMaxPosition - FPosition) * FRACUNIT div FMaxPosition);
 end;

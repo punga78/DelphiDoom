@@ -243,7 +243,7 @@ begin
   LInfo.warpTrans := 0;
   LInfo.nextMap := 1; // Always go to map 1 if not specified
   LInfo.cdTrack := 1;
-  LInfo.sky1Texture := R_CheckTextureNumForName(DEFAULT_SKY_NAME); // JVAL: Originally was R_TextureNumForName
+  LInfo.sky1Texture := TRendererData.R_CheckTextureNumForName(DEFAULT_SKY_NAME); // JVAL: Originally was R_TextureNumForName
   LInfo.sky2Texture := LInfo.sky1Texture;
   LInfo.sky1ScrollDelta := 0;
   LInfo.sky2ScrollDelta := 0;

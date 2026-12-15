@@ -402,7 +402,7 @@ begin
     exit;
 
   RB_FindBoundaries;
-  TRadixBriefingData.maplightblue := V_FindAproxColorIndex(@TVideoRoutines.curpal, $8080FF, 1, 255);
+  TRadixBriefingData.maplightblue := TVideoRoutines.V_FindAproxColorIndex(@TVideoRoutines.curpal, $8080FF, 1, 255);
 
   TDelphiRoutines.ZeroMemory(@TRadixBriefingData.mapscreen, SizeOf(TRadixBriefingData.mapscreen));
   for LIndex := 0 to TSetupBaseRoutines.numlines - 1 do
@@ -458,7 +458,7 @@ begin
   LR := (ARed * 4 + 2) and $FF;
   LG := (AGreen * 4 + 2) and $FF;
   LB := (ABlue * 4 + 2) and $FF;
-  LC := V_FindAproxColorIndex(@TVideoRoutines.curpal, LB + LG shl 8 + LR shl 16, 1, 255);
+  LC := TVideoRoutines.V_FindAproxColorIndex(@TVideoRoutines.curpal, LB + LG shl 8 + LR shl 16, 1, 255);
   for LIndex := -2 to 2 do
   begin
     TRadixBriefingData.mapscreen[TDelphiRoutines.ibetween(LY + LIndex, 0, MAPY - 1), TDelphiRoutines.ibetween(LX + LIndex, 0, MAPX - 1)] := LC;
@@ -474,7 +474,7 @@ var
   LMx: integer;
 begin
   // the text is written on the spare screen of the status bar and its pixels go on the map
-  LSwidth := V_GetScreenWidth(SCN_ST);
+  LSwidth := TVideoRoutines.V_GetScreenWidth(SCN_ST);
   LSheight := V_ScreensSize(SCN_ST) div LSwidth;
   TDelphiRoutines.ZeroMemory(screens[SCN_ST], V_ScreensSize(SCN_ST));
   LY := TRadixBriefingRoutines.RB_RadixYToMapX(AX);
@@ -778,7 +778,7 @@ begin
     exit;
 
   if TWadRoutines.W_CheckNumForName('BACKIMG') >= 0 then
-    V_DrawPatchFullScreenTMP320x200('BACKIMG')
+    TVideoRoutines.V_DrawPatchFullScreenTMP320x200('BACKIMG')
   else
     TDelphiRoutines.ZeroMemory(screens[SCN_TMP], 320 * 200);
 
@@ -794,9 +794,9 @@ begin
   else
     TRadixMenuFontRoutines.M_WriteSmallWhiteTextCenter(189, 'PRESS "CTRL" OR "SPACE" TO CONTINUE', SCN_TMP);
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 initialization

@@ -1750,7 +1750,7 @@ begin
           music.mp3stream := TPakStream.Create(mp3filename, pm_prefered, TGameDefState.gamedirectories)
         else
           music.mp3stream := TPakStream.Create(mp3filename, pm_short, '', FOLDER_MUSIC);
-        music.mp3stream.OnBeginBusy := I_BeginDiskBusy;
+        music.mp3stream.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
         mp3error := music.mp3stream.IOResult <> 0;
         if mp3error then
           FreeAndNil(music.mp3stream)

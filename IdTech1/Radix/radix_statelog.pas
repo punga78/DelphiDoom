@@ -158,7 +158,7 @@ begin
   LP := @TGameSession.Players[TGameSession.ConsolePlayer];
   if not Assigned(LP.mo) then
     exit;
-  LRp := RX_PlayerState(LP);
+  LRp := TRadixPlayerStateRoutines.RX_PlayerState(LP);
   LS := Format('map=%d health=%d armor=%d energy=%d reserve=%d bombs=%d burner=%d cannons=%d spreader=%d ' +
     'powers=%d,%d,%d,%d,%d kills=%d',
     [TGameSession.GameMap, LP.health, LP.armorpoints, LRp.energy, LRp.energy_reserve, LRp.plasmabombs, Ord(LRp.afterburner),

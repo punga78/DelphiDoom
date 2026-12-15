@@ -168,7 +168,7 @@ begin
     Exit;
   LInfo := @mobjinfo[AIndex];
   AActor := Default(TActorDefActor);
-  AActor.Name := Info_GetMobjName(AIndex);
+  AActor.Name := TInfoCommonRoutines.Info_GetMobjName(AIndex);
   AActor.DoomedNum := LInfo.doomednum;
   AActor.SpawnHealth := LInfo.spawnhealth;
   AActor.SeeSound := itoa(LInfo.seesound);
@@ -261,7 +261,7 @@ end;
 
 function TEngineActorDefCatalog.NameOf(AIndex: Integer): string;
 begin
-  Result := Info_GetMobjName(AIndex);
+  Result := TInfoCommonRoutines.Info_GetMobjName(AIndex);
 end;
 
 function TEngineActorDefCatalog.AddAlias(const AName, AOtherName: string): Boolean;

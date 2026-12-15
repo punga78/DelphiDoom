@@ -59,16 +59,6 @@ procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
 
 //==============================================================================
-// G_DeferedInitNew
-//
-// Can be called by the startup code or M_Responder.
-// A normal game starts at map 1,
-// but a warp test can start elsewhere
-//
-//==============================================================================
-procedure G_DeferedInitNew(ASkill: skill_t; AMap: integer);
-
-//==============================================================================
 //
 // G_CmdNewGame
 //
@@ -534,11 +524,6 @@ end;
 procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
 begin
   TGameRoutines.G_InitNew(ASkill, AEpisode, AMap);
-end;
-
-procedure G_DeferedInitNew(ASkill: skill_t; AMap: integer);
-begin
-  TGameRoutines.G_DeferedInitNew(ASkill, AMap);
 end;
 
 procedure G_CmdNewGame(const AParm1, AParm2: string);
@@ -1411,7 +1396,7 @@ begin
       result := true; // status window ate it
       exit;
     end;
-    if AM_Responder(AEvent) then
+    if TAutomapRoutines.AM_Responder(AEvent) then
     begin
       result := true; // automap ate it
       exit;
@@ -1811,7 +1796,7 @@ begin
   if TAutomapRoutines.amstate <> am_inactive then
   begin
     TAutomapRoutines.amstate := am_inactive;
-    AM_Stop;
+    TAutomapRoutines.AM_Stop;
   end;
 
   if (TGameSession.LeaveMap = -1) and (TGameSession.LeavePosition = -1) then

@@ -166,7 +166,7 @@ class function TPhysicsExtension.SlidesOnPlanes(thing: Pmobj_t): boolean;
 begin
   result := false;
   if thing.player <> nil then
-    result := not TRadixCraftImpactRules.ChecksHeights(RX_PlayerState(Pplayer_t(thing.player)).floorslidetics);
+    result := not TRadixCraftImpactRules.ChecksHeights(TRadixPlayerStateRoutines.RX_PlayerState(Pplayer_t(thing.player)).floorslidetics);
 end;
 
 class function TPhysicsExtension.ThingDamage(th: Pmobj_t): integer;

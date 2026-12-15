@@ -57,13 +57,6 @@ var
   nummobjtypes: integer = Ord(DO_NUMMOBJTYPES);
   numrealmobjtypes: integer = Ord(DO_NUMMOBJTYPES);
 
-//==============================================================================
-//
-// Info_Init
-//
-//==============================================================================
-procedure Info_Init(const AUseThinkers: boolean);
-
 const
   DEFPUSHFACTOR = FRACUNIT div 4;
 
@@ -66530,11 +66523,6 @@ const // Hexen Original mobjinfo
 
   );
 
-procedure Info_Init(const AUseThinkers: boolean);
-begin
-  TInfoRoutines.Info_Init(AUseThinkers);
-end;
-
 //==============================================================================
 //
 // Info_Init
@@ -66575,7 +66563,7 @@ begin
 
   if not AUseThinkers then
   begin
-    Info_SaveActions;
+    TInfoCommonRoutines.Info_SaveActions;
     for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
       states[LIndex].action.acp1 := nil;
     TInfoExportRoutines.Info_InitExportCommands;

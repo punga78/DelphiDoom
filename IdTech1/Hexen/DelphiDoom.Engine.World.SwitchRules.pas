@@ -130,9 +130,9 @@ begin
       break;
     end;
 
-    TSwitchRulesData.switchlist[index] := R_CheckTextureNumForName(string(alphSwitchList[i].name1)); // JVAL: was R_TextureNumForName
+    TSwitchRulesData.switchlist[index] := TRendererData.R_CheckTextureNumForName(string(alphSwitchList[i].name1)); // JVAL: was R_TextureNumForName
     inc(index);
-    TSwitchRulesData.switchlist[index] := R_CheckTextureNumForName(string(alphSwitchList[i].name2)); // JVAL: was R_TextureNumForName
+    TSwitchRulesData.switchlist[index] := TRendererData.R_CheckTextureNumForName(string(alphSwitchList[i].name2)); // JVAL: was R_TextureNumForName
     inc(index);
   end;
 end;

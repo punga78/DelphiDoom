@@ -960,7 +960,7 @@ begin
       LPmo := TGameSession.Players[LIndex].mo;
       if Assigned(LPmo) then
         if TDelphiRoutines.IsIntegerInRange(LPmo.x, LX1, LX2) and TDelphiRoutines.IsIntegerInRange(LPmo.y, LY1, LY2) then
-          RX_PlayerState(@TGameSession.Players[LIndex]).floorslidetics := 2;
+          TRadixPlayerStateRoutines.RX_PlayerState(@TGameSession.Players[LIndex]).floorslidetics := 2;
     end;
 end;
 

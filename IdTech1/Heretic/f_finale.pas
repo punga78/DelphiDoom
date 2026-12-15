@@ -382,9 +382,9 @@ begin
     cx := cx + w;
     dec(count);
   end;
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 //==============================================================================
@@ -424,9 +424,9 @@ begin
     Z_ChangeTag(p2, PU_CACHE);
   end;
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 var
@@ -466,10 +466,10 @@ begin
 {$ELSE}
     I_SetPalette(pal);
 {$ENDIF}
-    V_SetPalette(pal);
+    TVideoRoutines.V_SetPalette(pal);
     Z_ChangeTag(pal, PU_CACHE);
-    V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-    V_FullScreenStretch;
+    TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+    TVideoRoutines.V_FullScreenStretch;
   end;
 end;
 
@@ -492,8 +492,8 @@ begin
       end;
     2:
       begin
-        pal := V_ReadPalette(PU_STATIC);
-        V_SetPalette(pal);
+        pal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
+        TVideoRoutines.V_SetPalette(pal);
 {$IFDEF OPENGL}
         TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}

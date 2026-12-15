@@ -194,22 +194,6 @@ var
 
   stopped: boolean = true;
 
-//==============================================================================
-//
-// AM_Responder
-//
-//==============================================================================
-function AM_Responder(AEv: Pevent_t): boolean;
-
-//==============================================================================
-// AM_Stop
-//
-// Called to force the automap to quit
-// if the level is completed while it is up.
-//
-//==============================================================================
-procedure AM_Stop;
-
 var
   allowautomapoverlay: boolean;
   allowautomaprotate: boolean;
@@ -351,16 +335,6 @@ var
 const
   NUMLITELEVELS = 8;
 
-
-function AM_Responder(AEv: Pevent_t): boolean;
-begin
-  Result := TAutomapRoutines.AM_Responder(AEv);
-end;
-
-procedure AM_Stop;
-begin
-  TAutomapRoutines.AM_Stop;
-end;
 
 //==============================================================================
 //
@@ -968,7 +942,7 @@ begin
   begin
 {$IF DEFINED(HERETIC)}
     TDelphiRoutines.memcpy(screens[SCN_TMP], TAutomapRoutines.maplump, TAutomapRoutines.maplumpsize);
-    V_CopyRect(0, 0, SCN_TMP, 320, TAutomapRoutines.maplumpheight, 0, 0, SCN_FG, true);
+    TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, TAutomapRoutines.maplumpheight, 0, 0, SCN_FG, true);
 {$ELSEIF DEFINED(HEXEN)}
     LRemain := SB_Y;
     TDelphiRoutines.memcpy(screens[SCN_TMP], TAutomapRoutines.maplump, TAutomapRoutines.maplumpsize);
@@ -983,7 +957,7 @@ begin
       end
       else
         LRemain := 0;
-      V_CopyRect(0, 0, SCN_TMP, 320, LActual, 0, LY, SCN_FG, true);
+      TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, LActual, 0, LY, SCN_FG, true);
       LY := LY + LActual;
     end;
 {$ELSE}

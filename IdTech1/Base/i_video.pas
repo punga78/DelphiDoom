@@ -496,7 +496,7 @@ begin
   TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[usegamma]), System.PCardinal(@TVideoRoutines.curpal[0]));
   if TRendererHires.videomode = vm8bit then
     I_SetPalette64;
-  V_SetPalette(APalette);
+  TVideoRoutines.V_SetPalette(APalette);
 end;
 
 //==============================================================================

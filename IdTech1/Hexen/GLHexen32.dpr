@@ -1673,8 +1673,8 @@ begin
   try
     TGlMainRoutines.DoomMain;
   except
-    I_ReportMainException;
-    I_FlashCachedOutput;
+    TCrashLogRoutines.I_ReportMainException;
+    TSystemRoutines.I_FlashCachedOutput;
   end;
 
   { Reset the FPU to the previous state }

@@ -61,16 +61,6 @@ procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
 
 //==============================================================================
-// G_DeferedInitNew
-//
-// Can be called by the startup code or M_Responder.
-// A normal game starts at map 1,
-// but a warp test can start elsewhere
-//
-//==============================================================================
-procedure G_DeferedInitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-
-//==============================================================================
 //
 // G_CmdNewGame
 //
@@ -692,11 +682,6 @@ end;
 procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
 begin
   TGameRoutines.G_InitNew(ASkill, AEpisode, AMap);
-end;
-
-procedure G_DeferedInitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-begin
-  TGameRoutines.G_DeferedInitNew(ASkill, AEpisode, AMap);
 end;
 
 procedure G_CmdNewGame(const AParm1, AParm2: string);
@@ -1529,17 +1514,17 @@ begin
        (TGameStatState.gamemission = pack_plutonia) then
     begin
       if TGameSession.GameMap < 12 then
-        TRendererSky.skytexture := R_CheckTextureNumForName('SKY1')
+        TRendererSky.skytexture := TRendererData.R_CheckTextureNumForName('SKY1')
       else if TGameSession.GameMap < 21 then
-        TRendererSky.skytexture := R_CheckTextureNumForName('SKY2')
+        TRendererSky.skytexture := TRendererData.R_CheckTextureNumForName('SKY2')
       else
-        TRendererSky.skytexture := R_CheckTextureNumForName('SKY3');
+        TRendererSky.skytexture := TRendererData.R_CheckTextureNumForName('SKY3');
     end
     else
     begin
       if TGameSession.GameEpisode < 5 then
       begin
-        TRendererSky.skytexture := R_CheckTextureNumForName('SKY' + Chr(Ord('0') + TGameSession.GameEpisode));
+        TRendererSky.skytexture := TRendererData.R_CheckTextureNumForName('SKY' + Chr(Ord('0') + TGameSession.GameEpisode));
         if TRendererSky.skytexture < 0 then
           TRendererSky.skytexture := R_TextureNumForName('SKY1');
       end
@@ -1677,7 +1662,7 @@ begin
       result := true; // status window ate it
       exit;
     end;
-    if AM_Responder(AEvent) then
+    if TAutomapRoutines.AM_Responder(AEvent) then
     begin
       result := true; // automap ate it
       exit;
@@ -2106,7 +2091,7 @@ begin
   if TAutomapRoutines.amstate <> am_inactive then
   begin
     TAutomapRoutines.amstate := am_inactive;
-    AM_Stop;
+    TAutomapRoutines.AM_Stop;
   end;
 
   if TGameStatState.customgame in [cg_chex, cg_chex2] then
@@ -2956,7 +2941,7 @@ begin
   TGameSessionData.demoend := @TGameSessionData.demobuffer[LMaxsize];
 
   TGameSession.DemoRecording := true;
-  Info_Init(true); // JVAL: Start thinkers
+  TInfoRoutines.Info_Init(true); // JVAL: Start thinkers
 end;
 
 //==============================================================================
@@ -3218,7 +3203,7 @@ begin
   TGameSession.UserGame := false;
   TGameSession.DemoPlayback := true;
   TGameSessionData.demotickstart := TGameSessionData.demo_p;
-  Info_Init(true); // JVAL: Start thinkers
+  TInfoRoutines.Info_Init(true); // JVAL: Start thinkers
 
   TGameSessionData.compatibility_done := false;
 end;

@@ -2074,7 +2074,7 @@ begin
     Exit;
   end;
 
-  Result := R_CheckTextureNumForName(AName);
+  Result := TRendererData.R_CheckTextureNumForName(AName);
   if Result < 0 then
     Result := TEXTURE_INVALID;
 end;

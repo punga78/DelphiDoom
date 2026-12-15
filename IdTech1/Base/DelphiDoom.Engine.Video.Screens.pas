@@ -64,18 +64,18 @@ end;
 
 procedure TEngineScreens.SetPalette(const APalette: PByteArray);
 begin
-  V_SetPalette(APalette);
+  TVideoRoutines.V_SetPalette(APalette);
   FDisplay.SetPalette(APalette);
 end;
 
 function TEngineScreens.NearestColorInCurrentPalette(const AColor: LongWord): Integer;
 begin
-  Result := V_FindAproxColorIndex(@TVideoRoutines.curpal, AColor);
+  Result := TVideoRoutines.V_FindAproxColorIndex(@TVideoRoutines.curpal, AColor);
 end;
 
 function TEngineScreens.NearestColorInDefaultPalette(const AColor: LongWord): Integer;
 begin
-  Result := V_FindAproxColorIndex(TVideoRoutines.default_palette, AColor);
+  Result := TVideoRoutines.V_FindAproxColorIndex(TVideoRoutines.default_palette, AColor);
 end;
 
 procedure TEngineScreens.CopyVideoPalette(const ADestination: PLongWordArray);

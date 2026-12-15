@@ -682,7 +682,7 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_FinishRefresh;
 begin
-  V_CopyRect(ST_X, ST_Y, SCN_ST, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(ST_X, ST_Y, SCN_ST, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y, SCN_FG, true);
 end;
 
 //==============================================================================
@@ -1221,7 +1221,7 @@ begin
     pal := PByteArray(NativeInt(p) + palette * 768);
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
-    V_SetPalette(pal);
+    TVideoRoutines.V_SetPalette(pal);
 {$ELSE}
     TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
@@ -1314,7 +1314,7 @@ begin
     if ammo <> am_noammo then
       ST_drawNumFontY2(310, 194, SCN_ST, TStatusBarData.plyr.ammo[Ord(ammo)]);
   end;
-  V_CopyRectTransparent(0, 194, SCN_ST, 320, 6, 0, 194, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, 194, SCN_ST, 320, 6, 0, 194, SCN_FG, true);
 end;
 
 //==============================================================================
@@ -1627,8 +1627,8 @@ begin
       TStatusBarData.st_displaypopup := false;
 
 {$IFDEF OPENGL}
-      V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
-      V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
+      TVideoRoutines.V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
+      TVideoRoutines.V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
 {$ENDIF}
       result := false;
       exit;
@@ -1656,8 +1656,8 @@ begin
         st_keypage := -1;
 
 {$IFDEF OPENGL}
-        V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
-        V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
+        TVideoRoutines.V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
+        TVideoRoutines.V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
 {$ENDIF}
         result := false;
         exit;
@@ -1703,8 +1703,8 @@ begin
   end;
 
 {$IFDEF OPENGL}
-  V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
-  V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
 {$ENDIF}
   result := true;
 end;
@@ -1728,7 +1728,7 @@ begin
     TStatusLibRoutines.STlib_drawNumPositive(@TStatusBarData.w_health, SCN_ST, false);
     TStatusLibRoutines.STlib_drawNumPositive(@TStatusBarData.w_ready, SCN_ST, false);
 {$IFNDEF OPENGL}
-    V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
+    TVideoRoutines.V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
 {$ENDIF}
   end;
 
@@ -1736,7 +1736,7 @@ begin
   begin
 {$IFDEF OPENGL}
     if TStatusBarData.st_statusbarmode = stdo_full then
-      V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
+      TVideoRoutines.V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
 {$ENDIF}
     result := false;
     exit;
@@ -1824,12 +1824,12 @@ begin
         V_DrawPatch(280, 130, SCN_ST, 'I_COMM', false);
     end;
 {$IFNDEF OPENGL}
-    V_CopyRectTransparent(0, 75, SCN_ST, 320, 85, 0, 75, SCN_FG, true);
+    TVideoRoutines.V_CopyRectTransparent(0, 75, SCN_ST, 320, 85, 0, 75, SCN_FG, true);
 {$ENDIF}
   end;
 {$IFDEF OPENGL}
-  V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
-  V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
+  TVideoRoutines.V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
 {$ENDIF}
 
   result := true;
@@ -1966,7 +1966,7 @@ begin
   pal := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(pal);
-  V_SetPalette(pal);
+  TVideoRoutines.V_SetPalette(pal);
 {$ELSE}
   TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}

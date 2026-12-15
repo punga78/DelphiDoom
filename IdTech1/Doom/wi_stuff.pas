@@ -524,7 +524,7 @@ begin
   if wide_inter = 426 then
     TVideoRoutines.V_DrawPatchFullScreenTMP426x200(name)
   else
-    V_DrawPatchFullScreenTMP320x200(name);
+    TVideoRoutines.V_DrawPatchFullScreenTMP320x200(name);
 end;
 
 //==============================================================================
@@ -2085,11 +2085,11 @@ begin
   end;
 
   if wide_inter = 426 then
-    V_CopyRect(0, 0, SCN_TMP426, 426, 200, 0, 0, SCN_FG, true)
+    TVideoRoutines.V_CopyRect(0, 0, SCN_TMP426, 426, 200, 0, 0, SCN_FG, true)
   else
   begin
-    V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-    V_FullScreenStretch;
+    TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+    TVideoRoutines.V_FullScreenStretch;
   end;
 end;
 

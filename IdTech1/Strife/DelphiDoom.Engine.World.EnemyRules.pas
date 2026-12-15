@@ -3914,7 +3914,7 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + (24 * FRACUNIT), typ);
   if typ = Ord(MT_MEAT) then
     if actor.bloodcolor <> 0 then
-      R_SetMobjBloodTranslation(mo, actor.bloodcolor);
+      TRendererTranslations.R_SetMobjBloodTranslation(mo, actor.bloodcolor);
   TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mo.info.spawnstate + (TEngineRandomRoutines.P_Random mod 19)));
 
   an := (TEngineRandomRoutines.P_Random * 8192) div 256;

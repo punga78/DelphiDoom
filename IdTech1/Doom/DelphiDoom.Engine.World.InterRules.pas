@@ -914,7 +914,7 @@ begin
       // don't die in auto map,
       // switch view prior to dying
       TAutomapRoutines.amstate := am_inactive;
-      AM_Stop;
+      TAutomapRoutines.AM_Stop;
     end;
 
   end;

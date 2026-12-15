@@ -77,13 +77,6 @@ procedure I_Quit;
 
 //==============================================================================
 //
-// I_FlashCachedOutput
-//
-//==============================================================================
-procedure I_FlashCachedOutput;
-
-//==============================================================================
-//
 // I_ConfigureClock
 // Gives the unit the clock behind I_GetTime and the waits. The composition root calls it
 //
@@ -156,23 +149,9 @@ procedure I_DevWarning(const AError: string; const AArgs: array of const); overl
 //==============================================================================
 procedure I_DevWarning(const AError: string); overload;
 
-//==============================================================================
-//
-// I_GameFinished
-//
-//==============================================================================
-function I_GameFinished: boolean;
-
 var
   zonesize: integer;
   InBackground: boolean = true;
-
-//==============================================================================
-//
-// I_BeginDiskBusy
-//
-//==============================================================================
-procedure I_BeginDiskBusy;
 
 //==============================================================================
 //
@@ -513,11 +492,6 @@ begin
   TSystemRoutines.I_Quit;
 end;
 
-procedure I_FlashCachedOutput;
-begin
-  TSystemRoutines.I_FlashCachedOutput;
-end;
-
 procedure I_ConfigureClock(const AClock: IClock);
 begin
   TSystemRoutines.I_ConfigureClock(AClock);
@@ -566,16 +540,6 @@ end;
 procedure I_DevWarning(const AError: string);
 begin
   TSystemRoutines.I_DevWarning(AError);
-end;
-
-function I_GameFinished: boolean;
-begin
-  Result := TSystemRoutines.I_GameFinished;
-end;
-
-procedure I_BeginDiskBusy;
-begin
-  TSystemRoutines.I_BeginDiskBusy;
 end;
 
 function I_IsCDRomDrive(const ADrive: char): boolean;

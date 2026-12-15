@@ -3041,7 +3041,7 @@ end;
 //==============================================================================
 class function TEnemyGameRules.CanBackAway(actor: Pmobj_t): boolean;
 begin
-  result := (actor._type <> Ord(MT_SKULL)) or (Info_GetInheritance(actor.info) <> Ord(MT_SKULL));
+  result := (actor._type <> Ord(MT_SKULL)) or (TInfoCommonRoutines.Info_GetInheritance(actor.info) <> Ord(MT_SKULL));
 end;
 
 //==============================================================================

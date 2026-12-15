@@ -617,7 +617,7 @@ begin
 
   result := handle;
 
-  handle.OnBeginBusy := I_BeginDiskBusy;
+  handle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
 
   ext := strupper(fext(filename));
 
@@ -700,7 +700,7 @@ begin
     I_Error('W_Reload(): couldn''t open %s', [reloadname]);
   end;
 
-  handle.OnBeginBusy := I_BeginDiskBusy;
+  handle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
 
   try
     source := TWadLocalRoutines.W_CreateWadSource(reloadname, handle, false);
@@ -813,7 +813,7 @@ begin
     exit;
   end;
 
-  handle.OnBeginBusy := I_BeginDiskBusy;
+  handle.OnBeginBusy := TSystemRoutines.I_BeginDiskBusy;
 
   try
     source := TWadLocalRoutines.W_CreateWadSource(fname, handle, false);

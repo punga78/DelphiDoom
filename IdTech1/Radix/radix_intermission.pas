@@ -208,7 +208,7 @@ begin
 
   sprintf(LBackscreen, 'DebriefScreen%d', [TGameSession.GameEpisode]);
   if TWadRoutines.W_CheckNumForName(LBackscreen) >= 0 then
-    V_DrawPatchFullScreenTMP320x200(LBackscreen);
+    TVideoRoutines.V_DrawPatchFullScreenTMP320x200(LBackscreen);
 
   TRadixMenuFontRoutines.M_WriteSmallTextCenter(30, 'MISSION ' + itoa(TRadixIntermissionData.in_struct.last + 1) + ' COMPLETED', SCN_TMP);
 
@@ -231,9 +231,9 @@ begin
   TRadixMenuFontRoutines.M_WriteSmallTextCenter(131, 'YOU HAVE FOUND ' + itoa(TRadixIntermissionData.in_input.Secrets) + ' OF ' + itoa(TRadixIntermissionData.in_input.MaxSecrets) +
     ' SECRET AREAS', SCN_TMP);
 
-  V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
+  TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
-  V_FullScreenStretch;
+  TVideoRoutines.V_FullScreenStretch;
 end;
 
 end.

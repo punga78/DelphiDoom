@@ -138,7 +138,7 @@ var
 begin
   LIndex := FThingIndex;
   Inc(FThingIndex);
-  if not IsSpawnedWithoutDefinition(AThing._type) and (Info_GetMobjNumForDoomNum(AThing._type) < 0) then
+  if not IsSpawnedWithoutDefinition(AThing._type) and (TInfoCommonRoutines.Info_GetMobjNumForDoomNum(AThing._type) < 0) then
   begin
     Inc(FUndefinedThings);
     Exit;

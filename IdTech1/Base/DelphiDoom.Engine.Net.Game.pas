@@ -378,7 +378,7 @@ begin
     // get available tics
     Update;
 
-    if I_GameFinished then
+    if TSystemRoutines.I_GameFinished then
       Exit;
 
     // decide how many tics to run

@@ -110,14 +110,6 @@ type
   end;
   Pradixplayer_t = ^radixplayer_t;
 
-//==============================================================================
-//
-// RX_PlayerState
-// The Radix part of a player of the engine
-//
-//==============================================================================
-function RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -141,11 +133,6 @@ implementation
 uses
   d_delphi,
   g_game;
-
-function RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t;
-begin
-  Result := TRadixPlayerStateRoutines.RX_PlayerState(AP);
-end;
 
 //==============================================================================
 //

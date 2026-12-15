@@ -62,16 +62,6 @@ procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
 
 //==============================================================================
-// G_DeferedInitNew
-//
-// Can be called by the startup code or M_Responder.
-// A normal game starts at map 1,
-// but a warp test can start elsewhere
-//
-//==============================================================================
-procedure G_DeferedInitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-
-//==============================================================================
 //
 // G_CmdNewGame
 //
@@ -643,11 +633,6 @@ end;
 procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
 begin
   TGameRoutines.G_InitNew(ASkill, AEpisode, AMap);
-end;
-
-procedure G_DeferedInitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-begin
-  TGameRoutines.G_DeferedInitNew(ASkill, AEpisode, AMap);
 end;
 
 procedure G_CmdNewGame(const AParm1, AParm2: string);
@@ -1497,7 +1482,7 @@ begin
       TRendererSky.skytexture := R_TextureNumForName(skyLumpNames[0]) // ???
     else
     begin
-      TRendererSky.skytexture := R_CheckTextureNumForName(skyLumpNames[TGameSession.GameEpisode - 1]);
+      TRendererSky.skytexture := TRendererData.R_CheckTextureNumForName(skyLumpNames[TGameSession.GameEpisode - 1]);
       if TRendererSky.skytexture < 0 then
         TRendererSky.skytexture := R_TextureNumForName(skyLumpNames[0]);
     end;
@@ -1645,7 +1630,7 @@ begin
       result := true; // status window ate it
       exit;
     end;
-    if AM_Responder(AEvent) then
+    if TAutomapRoutines.AM_Responder(AEvent) then
     begin
       result := true; // automap ate it
       exit;
@@ -2160,7 +2145,7 @@ begin
   if TAutomapRoutines.amstate <> am_inactive then
   begin
     TAutomapRoutines.amstate := am_inactive;
-    AM_Stop;
+    TAutomapRoutines.AM_Stop;
   end;
 
   if TGameStatState.customgame = cg_beta then
@@ -2928,7 +2913,7 @@ begin
   TGameSessionData.demoend := @TGameSessionData.demobuffer[LMaxsize];
 
   TGameSession.DemoRecording := true;
-  Info_Init(true); // JVAL: Start thinkers
+  TInfoRoutines.Info_Init(true); // JVAL: Start thinkers
 end;
 
 //==============================================================================
@@ -3154,7 +3139,7 @@ begin
   TGameSession.Precache := true;
   TGameSession.UserGame := false;
   TGameSession.DemoPlayback := true;
-  Info_Init(true); // JVAL: Start thinkers
+  TInfoRoutines.Info_Init(true); // JVAL: Start thinkers
 
   TGameSessionData.compatibility_done := false;
 

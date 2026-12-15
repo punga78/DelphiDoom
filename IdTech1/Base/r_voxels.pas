@@ -372,7 +372,7 @@ begin
       while (buf2[i].color <> 0) and (i < size2) do
       begin
         source32[j] := buf2[i].color;
-        source[j] := V_FindAproxColorIndex(PLongWordArray(pal), source32[j], 1, 255);
+        source[j] := TVideoRoutines.V_FindAproxColorIndex(PLongWordArray(pal), source32[j], 1, 255);
         if source[j] <> lastc then
           if j <> 0 then
             Break;

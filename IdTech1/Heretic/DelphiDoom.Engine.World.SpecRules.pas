@@ -303,7 +303,7 @@ begin
     if animdefs[i].istexture then
     begin
       // different episode ?
-      if R_CheckTextureNumForName(string(animdefs[i].startname)) = -1 then
+      if TRendererData.R_CheckTextureNumForName(string(animdefs[i].startname)) = -1 then
       begin
         inc(i);
         continue;

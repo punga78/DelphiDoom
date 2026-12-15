@@ -832,7 +832,7 @@ class procedure TMainRoutines.D_ProcessEvents;
 var
   ev: Pevent_t;
 begin
-  if I_GameFinished then
+  if TSystemRoutines.I_GameFinished then
     exit;
 
   while TEventQueueState.eventtail <> TEventQueueState.eventhead do
@@ -844,7 +844,7 @@ begin
       // menu ate the event
     else
       TGameRoutines.G_Responder(ev);
-    if I_GameFinished then
+    if TSystemRoutines.I_GameFinished then
     begin
       TEventQueueState.eventtail := TEventQueueState.eventhead;
       exit;
@@ -1042,10 +1042,10 @@ begin
   else if Ord(TGameSession.GameState) <> TGameSession.OldGameState then
   begin
   // clean up border stuff
-    LPalette := V_ReadPalette(PU_STATIC);
+    LPalette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(LPalette);
-    V_SetPalette(LPalette);
+    TVideoRoutines.V_SetPalette(LPalette);
 {$ELSE}
     TVideoOutputRoutines.IV_SetPalette(LPalette);
 {$ENDIF}
@@ -1205,7 +1205,7 @@ begin
   TGlMainRoutines.I_StartUpdate;
   THudRoutines.HU_DoFPSStuff;
   if TNetLoopState.firstinterpolation then
-    MT_ZeroMemory(TVideoDataRoutines.screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
+    MT_ZeroMemory(TVideoDataRoutines.screen32, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) * 4);
   if TGameSession.GameState = GS_LEVEL then
   begin
     if (TAutomapRoutines.amstate <> am_only) and (TGameSession.GameTic <> 0) then
@@ -1887,7 +1887,7 @@ end;
 //==============================================================================
 class procedure TMainLocalRoutines.D_StartThinkers;
 begin
-  Info_Init(true);
+  TInfoRoutines.Info_Init(true);
   printf('Thinkers initialized'#13#10);
 end;
 
@@ -1910,7 +1910,7 @@ begin
     exit;
   end;
 
-  Info_Init(false);
+  TInfoRoutines.Info_Init(false);
   printf('Thinkers disabled'#13#10);
 end;
 
@@ -2522,12 +2522,12 @@ begin
   if p = 0 then
   begin
     printf('I_InitInfo: Initialize information tables.'#13#10);
-    Info_Init(true);
+    TInfoRoutines.Info_Init(true);
   end
   else
   begin
     I_Warning('Thinkers not initialized.'#13#10);
-    Info_Init(false);
+    TInfoRoutines.Info_Init(false);
   end;
 
   TStartupConsoleRoutines.SUC_Progress(31);
@@ -2657,7 +2657,7 @@ begin
   TInfoCommonRoutines.Info_CheckStatesArgs;
 
   printf('Info_SaveActions: Saving state actions'#13#10);
-  Info_SaveActions;
+  TInfoCommonRoutines.Info_SaveActions;
 
   TStartupConsoleRoutines.SUC_Progress(50);
 
