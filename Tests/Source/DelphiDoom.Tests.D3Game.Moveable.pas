@@ -59,12 +59,28 @@ type
     /// <summary><c>Hide</c> and <c>Show</c></summary>
     [Test]
     procedure DovrebbeTogliereERimettereIContenutiConHideEShow;
+    /// <summary><c>becomeNonSolid</c></summary>
+    [Test]
+    procedure DovrebbeDiventareNonSolidoConLEventoBecomeNonSolid;
+    /// <summary><c>setLinearVelocity</c> throws the box up</summary>
+    [Test]
+    procedure DovrebbeSalireConLEventoSetLinearVelocity;
+    /// <summary><c>setOwner</c> gives the owner of the clip model</summary>
+    [Test]
+    procedure DovrebbeAvereUnProprietarioConLEventoSetOwner;
+    /// <summary>A moveable that explodes and has no broken model goes away a second after its death</summary>
+    [Test]
+    procedure DovrebbeSparireDopoLaMorteSeEsplode;
+    /// <summary>A moveable that does not explode stays</summary>
+    [Test]
+    procedure DovrebbeRestareDopoLaMorteSeNonEsplode;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
+  System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Entity,
+  DelphiDoom.Collision.Types, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
   DelphiDoom.MapFile.Factory, DelphiDoom.Tests.D3Game.AseCube;
 
@@ -225,6 +241,59 @@ begin
   Assert.AreEqual(0, Moveable.GetPhysics.GetContents);
   Moveable.Show;
   Assert.AreEqual(CONTENTS_SOLID, Moveable.GetPhysics.GetContents);
+end;
+
+procedure TTestD3GameMoveable.DovrebbeDiventareNonSolidoConLEventoBecomeNonSolid;
+begin
+  Load(MoveableText(HIGH_ORIGIN, ''));
+  Assert.IsTrue(Moveable.ProcessEvent(FRig.Scripts.Machine.Events.FindEvent('becomeNonSolid')));
+  Assert.AreEqual(CONTENTS_CORPSE or CONTENTS_RENDERMODEL, Moveable.GetPhysics.GetContents);
+end;
+
+procedure TTestD3GameMoveable.DovrebbeSalireConLEventoSetLinearVelocity;
+var
+  LStart: Single;
+  LArgs: TDoomScriptEventArgs;
+begin
+  Load(MoveableText(HIGH_ORIGIN, ''));
+  FRig.Frames(FRAMES_TO_DROP);
+  LStart := Moveable.GetPhysics.GetOrigin.Z;
+  LArgs := Default(TDoomScriptEventArgs);
+  LArgs[0].Kind := DS_EVENT_VECTOR;
+  LArgs[0].VectorValue := TIdVec3.Create(0, 0, 200);
+  Assert.IsTrue(Moveable.ProcessEvent(FRig.Scripts.Machine.Events.FindEvent('setLinearVelocity'), LArgs));
+  FRig.Frames(3);
+  Assert.IsTrue(Moveable.GetPhysics.GetOrigin.Z > LStart + 1, 'the box goes up');
+end;
+
+procedure TTestD3GameMoveable.DovrebbeAvereUnProprietarioConLEventoSetOwner;
+var
+  LArgs: TDoomScriptEventArgs;
+begin
+  Load(MoveableText(HIGH_ORIGIN, ''));
+  Assert.IsNotNull(FRig.Game.GetWorldEntity);
+  LArgs := Default(TDoomScriptEventArgs);
+  LArgs[0] := TD3Entity.EntityArg(FRig.Game.GetWorldEntity);
+  Assert.IsTrue(Moveable.ProcessEvent(FRig.Scripts.Machine.Events.FindEvent('setOwner'), LArgs));
+  Assert.IsTrue(Moveable.GetPhysics.GetClipModel.Owner = FRig.Game.GetWorldEntity);
+end;
+
+procedure TTestD3GameMoveable.DovrebbeSparireDopoLaMorteSeEsplode;
+begin
+  Load(MoveableText(HIGH_ORIGIN, '"explode" "1"'#10));
+  Moveable.Killed(0);
+  Assert.IsNotNull(FRig.Game.FindEntity('m1'), 'not yet');
+  // 16 ms a frame: more than the second of the delay
+  FRig.Frames(100);
+  Assert.IsNull(FRig.Game.FindEntity('m1'));
+end;
+
+procedure TTestD3GameMoveable.DovrebbeRestareDopoLaMorteSeNonEsplode;
+begin
+  Load(MoveableText(HIGH_ORIGIN, ''));
+  Moveable.Killed(0);
+  FRig.Frames(100);
+  Assert.IsNotNull(FRig.Game.FindEntity('m1'));
 end;
 
 initialization
