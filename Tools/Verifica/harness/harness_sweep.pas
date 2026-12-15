@@ -45,6 +45,9 @@ implementation
 
 uses
   SysUtils,
+  d_delphi,
+  d_think,
+  m_fixed,
   i_system,
   m_argv,
   doomdata,
@@ -57,8 +60,23 @@ uses
   r_defs,
 {$IFNDEF HEXEN}
   p_switch,
+  DelphiDoom.Engine.World.SwitchRules,
 {$ENDIF}
+  DelphiDoom.Engine.World.SpecRules,
   p_spec;
+
+// names moved into classes by issue #266 (see HarnessCompat.inc)
+{$DEFINE HARNESS_COMPAT_GAME}
+{$I ..\HarnessCompat.inc}
+
+function HarnessGetGameState: gamestate_t;
+begin
+{$IF DECLARED(TGameSession)}
+  Result := TGameSession.GameState;
+{$ELSE}
+  Result := gamestate;
+{$IFEND}
+end;
 
 const
   SAVE_TIMES: array[0..3] of integer = (600, 1000, 1500, 2500);
@@ -107,14 +125,14 @@ var
   mo: Pmobj_t;
   action: gameaction_t;
 begin
-  mo := players[0].mo;
+  mo := HarnessPlayerMo(0);
   if mo = nil then
     exit;
   for i := 0 to numlines - 1 do
   begin
     if lines[i].special = 0 then
       continue;
-    action := gameaction;
+    action := HarnessGetGameAction;
     try
       if AUse then
       begin
@@ -138,12 +156,12 @@ begin
       inc(hs_errors);
     end;
     // an exit line asks G_ExitLevel: the level would be over before any thinker ticks
-    if gameaction <> action then
+    if HarnessGetGameAction <> action then
     begin
-      gameaction := action;
+      HarnessSetGameAction(action);
       inc(hs_exits);
     end;
-    mo := players[0].mo;
+    mo := HarnessPlayerMo(0);
     if mo = nil then
       break;
   end;
@@ -192,7 +210,7 @@ begin
   begin
     hs_trace_last := ALevelTime div 100;
     HarnessTrace(Format('gametic=%d leveltime=%d gamestate=%d gameaction=%d',
-      [AGameTic, ALevelTime, Ord(gamestate), Ord(gameaction)]));
+      [AGameTic, ALevelTime, Ord(HarnessGetGameState), Ord(HarnessGetGameAction)]));
   end;
 
   if not hs_init then

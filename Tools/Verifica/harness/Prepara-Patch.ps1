@@ -56,7 +56,7 @@ function Edit-File([string]$Path, [scriptblock]$Edit) {
   Write-Source $Path $text
 }
 
-$dpr = "${Game}32.dpr"
+$dpr = "IdTech1\$Game\${Game}32.dpr"
 
 if ($Variant -eq 'H') {
   # --- platforms: the patches of the issue #154 (they also add plat_parity to the .dpr) ---
@@ -107,37 +107,44 @@ if ($Variant -eq 'H') {
   Edit-File "$Game\g_game.pas" {
     param($t)
     $t = Add-ImplementationUses $t 'harness_exit'
-    $m = [regex]::Match($t, '(?ms)^procedure G_Ticker;\r?\nvar.*?^begin\r?\n')
+    $m = [regex]::Match($t, '(?ms)^class procedure TGameRoutines\.G_Ticker;.*?^begin\r?\n')
     if (-not $m.Success) { throw "G_Ticker not found" }
     $nl = if ($m.Value.EndsWith("`r`n")) { "`r`n" } else { "`n" }
     return $t.Substring(0, $m.Index + $m.Length) + "  HarnessExitCheck(gametic);$nl" + $t.Substring($m.Index + $m.Length)
   }
 }
 elseif ($Variant -eq 'S') {
-  # --- savegames: the hook of harness_sweep in G_Ticker (needs none of the new units: it also builds on 31ee71e3) ---
+  # --- savegames: the hook of harness_sweep in G_Ticker (issue #271: the hook is in TGameRoutines.G_Ticker of IdTech1\<Game>\g_game.pas) ---
   Edit-File $dpr {
     param($t)
-    $m = [regex]::Match($t, "(?m)^  i_system in 'IdTech1\Base\\i_system.pas',\r?\n")
+    $m = [regex]::Match($t, "(?m)^  i_system in '..\\Base\\i_system.pas',\r?\n")
     if (-not $m.Success) { throw "i_system not found in $dpr" }
     $nl = if ($m.Value.EndsWith("`r`n")) { "`r`n" } else { "`n" }
     return $t.Substring(0, $m.Index + $m.Length) +
-      "  harness_sweep in 'Tools\Verifica\harness\harness_sweep.pas',$nl" + $t.Substring($m.Index + $m.Length)
+      "  harness_sweep in '..\..\Tools\Verifica\harness\harness_sweep.pas',$nl" + $t.Substring($m.Index + $m.Length)
   }
   if ($Game -eq 'Strife') { $inc = 'Strife' } elseif ($Game -eq 'Hexen') { $inc = 'Hexen' } else { $inc = 'Doom' }
-  Edit-File "$Game\g_game.pas" {
+  Edit-File "IdTech1\$Game\g_game.pas" {
     param($t)
     $t = Add-ImplementationUses $t 'harness_sweep'
-    $m = [regex]::Match($t, '(?m)^procedure G_Ticker;\r?\nvar')
+    if ($Game -ne 'Hexen') {
+      # the save routine is strict private: a public method of the class calls it (defined in the .inc)
+      $mm = [regex]::Match($t, '(?m)^  TGameRoutines = class sealed\r?\n  strict private')
+      if (-not $mm.Success) { throw "TGameRoutines not found" }
+      $nl0 = if ($mm.Value.Contains("`r`n")) { "`r`n" } else { "`n" }
+      $t = $t.Substring(0, $mm.Index) + "  TGameRoutines = class sealed" + $nl0 + "  public" + $nl0 + "    class procedure HarnessDoSave(AName: string); static;" + $nl0 + "  strict private" + $t.Substring($mm.Index + $mm.Length)
+    }
+    $m = [regex]::Match($t, '(?m)^class procedure TGameRoutines\.G_Ticker;')
     if (-not $m.Success) { throw "G_Ticker not found" }
     $nl = if ($m.Value.Contains("`r`n")) { "`r`n" } else { "`n" }
     $t = $t.Substring(0, $m.Index) + "procedure HarnessSaveCheck; forward;" + $nl + $nl + $t.Substring($m.Index)
-    $m = [regex]::Match($t, '(?ms)^procedure G_Ticker;\r?\nvar.*?^begin\r?\n')
+    $m = [regex]::Match($t, '(?ms)^class procedure TGameRoutines\.G_Ticker;.*?^begin\r?\n')
     $t = $t.Substring(0, $m.Index + $m.Length) + "  HarnessSaveCheck;$nl" + $t.Substring($m.Index + $m.Length)
     # before the initialization section when there is one
     $m = [regex]::Match($t, '\r?\n(initialization|finalization)\r?\n')
     if (-not $m.Success) { $m = [regex]::Match($t, '\r?\nend\.\s*$') }
     if (-not $m.Success) { throw "end of unit not found" }
-    return $t.Substring(0, $m.Index) + $nl + "{`$I ..\Tools\Verifica\harness\harness_save_$inc.inc}" + $nl + $t.Substring($m.Index)
+    return $t.Substring(0, $m.Index) + $nl + "{`$I ..\..\Tools\Verifica\harness\harness_save_$inc.inc}" + $nl + $t.Substring($m.Index)
   }
 }
 else {

@@ -36,6 +36,9 @@ implementation
 
 uses
   SysUtils,
+  d_delphi,
+  d_think,
+  m_fixed,
   i_system,
   doomdata,
   d_event,
@@ -46,8 +49,14 @@ uses
   r_defs,
 {$IFNDEF HEXEN}
   p_switch,
+  DelphiDoom.Engine.World.SwitchRules,
 {$ENDIF}
+  DelphiDoom.Engine.World.SpecRules,
   p_spec;
+
+// names moved into classes by issue #266 (see HarnessCompat.inc)
+{$DEFINE HARNESS_COMPAT_GAME}
+{$I ..\HarnessCompat.inc}
 
 var
   harness_posted: boolean = false;
@@ -75,14 +84,14 @@ var
   mo: Pmobj_t;
   action: gameaction_t;
 begin
-  mo := players[0].mo;
+  mo := HarnessPlayerMo(0);
   if mo = nil then
     exit;
   for i := 0 to numlines - 1 do
   begin
     if lines[i].special = 0 then
       continue;
-    action := gameaction;
+    action := HarnessGetGameAction;
     try
       if AUse then
       begin
@@ -108,13 +117,13 @@ begin
     // an exit line (or a map teleport) asks G_ExitLevel: gameaction = ga_completed is run at the start of
     // the next G_Ticker, before any thinker ticks, and the level would be over: undo it, the sweep
     // is for the thinkers (the exit lines are counted all the same)
-    if gameaction <> action then
+    if HarnessGetGameAction <> action then
     begin
-      gameaction := action;
+      HarnessSetGameAction(action);
       inc(harness_exits);
     end;
     // a teleport or a death moves or removes the player: take the new one
-    mo := players[0].mo;
+    mo := HarnessPlayerMo(0);
     if mo = nil then
       break;
   end;

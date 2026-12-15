@@ -32,6 +32,8 @@
 {$R-}
 unit HarnessScriptHost;
 
+{$POINTERMATH ON}
+
 interface
 
 uses
@@ -89,51 +91,33 @@ uses
 {$IFNDEF OPENGL}
   r_hires,
 {$ENDIF}
+  m_fixed,
+  d_event,
   psi_overlay;
 
-// Wave 11 of issue #266: these globals are class vars now; the harness keeps the old names, so it compiles
-// both with the old code and with the new one (they are only read)
-{$IF NOT DECLARED(numsectors)}
-function numsectors: integer;
-begin
-  Result := TSetupBaseRoutines.numsectors;
-end;
-{$IFEND}
+// Names moved into classes by issue #266 (waves 7-12): the harness keeps the old names, so it compiles both with
+// the old code and with the new one (see HarnessCompat.inc)
+{$DEFINE HARNESS_COMPAT_GAME}
+{$DEFINE HARNESS_COMPAT_THINKERS}
+{$I ..\HarnessCompat.inc}
 
-{$IF NOT DECLARED(sectors)}
-function sectors: Psector_tArray;
+procedure HarnessSetGameState(AValue: gamestate_t);
 begin
-  Result := TSetupBaseRoutines.sectors;
-end;
+{$IF DECLARED(TGameSession)}
+  TGameSession.GameState := AValue;
+{$ELSE}
+  gamestate := AValue;
 {$IFEND}
+end;
 
-{$IF NOT DECLARED(numlines)}
-function numlines: integer;
+procedure HarnessAddLevelTime(AValue: integer);
 begin
-  Result := TSetupBaseRoutines.numlines;
-end;
+{$IF DECLARED(TTickState)}
+  inc(TTickState.LevelTime, AValue);
+{$ELSE}
+  inc(leveltime, AValue);
 {$IFEND}
-
-{$IF NOT DECLARED(lines)}
-function lines: Pline_tArray;
-begin
-  Result := TSetupBaseRoutines.lines;
 end;
-{$IFEND}
-
-{$IF NOT DECLARED(numsides)}
-function numsides: integer;
-begin
-  Result := TSetupBaseRoutines.numsides;
-end;
-{$IFEND}
-
-{$IF NOT DECLARED(sides)}
-function sides: Pside_tArray;
-begin
-  Result := TSetupBaseRoutines.sides;
-end;
-{$IFEND}
 
 {$IF NOT DECLARED(mobjlist)}
 function mobjlist: TMobjList;
@@ -286,11 +270,11 @@ begin
     FnvInt(sides[LIndex].bottomtexture);
     FnvInt(sides[LIndex].midtexture);
   end;
-  LThinker := thinkercap.next;
+  LThinker := HarnessThinkerCap.next;
   LIndex := 0;
-  while (LThinker <> nil) and (LThinker <> @thinkercap) and (LIndex < 100000) do
+  while (LThinker <> nil) and (LThinker <> HarnessThinkerCap) and (LIndex < 100000) do
   begin
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if HarnessIsMobjThinker(LThinker) then
     begin
       LMobj := Pmobj_t(LThinker);
       FnvInt(Integer(LMobj.key));
@@ -308,8 +292,8 @@ begin
     Inc(LIndex);
   end;
   FnvInt(LIndex);
-  FnvInt(players[0].health);
-  FnvInt(Ord(players[0].playerstate));
+  FnvInt(HarnessPlayer(0)^.health);
+  FnvInt(Ord(HarnessPlayer(0)^.playerstate));
   Result := GFnv;
 end;
 
@@ -322,10 +306,10 @@ var
 begin
   LCount := 0;
   LGuard := 0;
-  LThinker := thinkercap.next;
-  while (LThinker <> nil) and (LThinker <> @thinkercap) and (LCount < 3) and (LGuard < 100000) do
+  LThinker := HarnessThinkerCap.next;
+  while (LThinker <> nil) and (LThinker <> HarnessThinkerCap) and (LCount < 3) and (LGuard < 100000) do
   begin
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if HarnessIsMobjThinker(LThinker) then
     begin
       GKeys[LCount] := Pmobj_t(LThinker).key;
       Inc(LCount);
@@ -875,7 +859,7 @@ begin
       try
         LExec := TDoomExec.CreateDoomExec(GImporter);
         try
-          SetContext(players[0].mo);
+          SetContext(HarnessPlayer(0)^.mo);
           if LExec.LoadData(LPCode) then
           begin
             if LExec.RunScript then
@@ -984,7 +968,7 @@ begin
         try
           LExec := TDoomExec.CreateDoomExec(GImporter);
           try
-            SetContext(players[0].mo);
+            SetContext(HarnessPlayer(0)^.mo);
             if LExec.LoadData(LPCode) then
             begin
               if LExec.RunScript then
@@ -1080,7 +1064,7 @@ begin
   LResults := TStringList.Create;
   try
     FindKeys;
-    LFirst := players[0].mo;
+    LFirst := HarnessPlayer(0)^.mo;
     LSecond := mobjlist.FindMobjFromKey(GKeys[1]);
     LResults.Add(Format('# first=%d second=%d initial state=%.8x', [GKeys[0], GKeys[1], StateFingerprint]));
     // the events path
@@ -1137,7 +1121,7 @@ begin
     Rewrite(LFile)
   else
     Append(LFile);
-  Writeln(LFile, Format('%d %.8x x=%d y=%d z=%d momx=%d momy=%d angle=%d health=%d state=%d cons=%d gt=%d', [ATick, StateFingerprint, players[0].mo.x, players[0].mo.y, players[0].mo.z, players[0].mo.momx, players[0].mo.momy, Integer(players[0].mo.angle), players[0].health, Ord(players[0].playerstate), consoleplayer, gametic]));
+  Writeln(LFile, Format('%d %.8x x=%d y=%d z=%d momx=%d momy=%d angle=%d health=%d state=%d cons=%d gt=%d', [ATick, StateFingerprint, HarnessPlayer(0)^.mo.x, HarnessPlayer(0)^.mo.y, HarnessPlayer(0)^.mo.z, HarnessPlayer(0)^.mo.momx, HarnessPlayer(0)^.mo.momy, Integer(HarnessPlayer(0)^.mo.angle), HarnessPlayer(0)^.health, Ord(HarnessPlayer(0)^.playerstate), consoleplayer, gametic]));
   CloseFile(LFile);
 end;
 
@@ -1156,15 +1140,15 @@ begin
   end;
   if GMode <> 'demo' then
     Exit;
-  LMobj := players[0].mo;
+  LMobj := HarnessPlayer(0)^.mo;
   if LMobj = nil then
     Exit;
   GDemoLine := Format('gametic=%d leveltime=%d x=%d y=%d z=%d angle=%d momx=%d momy=%d health=%d',
     [gametic, leveltime, LMobj.x, LMobj.y, LMobj.z, Integer(LMobj.angle), LMobj.momx, LMobj.momy,
-    players[0].health]);
+    HarnessPlayer(0)^.health]);
 {$IFDEF DOOM}
-  GDemoLine := GDemoLine + Format(' kills=%d items=%d secrets=%d', [players[0].killcount,
-    players[0].itemcount, players[0].secretcount]);
+  GDemoLine := GDemoLine + Format(' kills=%d items=%d secrets=%d', [HarnessPlayer(0)^.killcount,
+    HarnessPlayer(0)^.itemcount, HarnessPlayer(0)^.secretcount]);
 {$ENDIF}
   if (ATick mod 35 = 0) or (ATick >= 4255) then
     WriteTrace(ATick);
@@ -1552,7 +1536,7 @@ var
 begin
   GOverlayLines := TStringList.Create;
   try
-    gamestate := GS_LEVEL;
+    HarnessSetGameState(GS_LEVEL);
 {$IF DECLARED(firstinterpolation)}
     firstinterpolation := True;
 {$ELSE}
@@ -1621,9 +1605,9 @@ begin
     end;
     OvrStep('loaded');
     // the drawers that are over disappear
-    leveltime := leveltime + 6;
+    HarnessAddLevelTime(6);
     OvrStep('expired');
-    leveltime := leveltime + 2000;
+    HarnessAddLevelTime(2000);
     OvrStep('allexpired');
     GOverlayLines.SaveToFile('verify_scripthost_overlay.txt');
     GOverlayLines.Clear;
