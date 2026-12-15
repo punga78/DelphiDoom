@@ -7070,7 +7070,7 @@ begin
   pmi.name := '!Generate sprites from voxels';
   pmi.cmd := 'r_generatespritesfromvoxels';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @r_generatespritesfromvoxels;
+  pmi.pBoolVal := @gl_generatespritesfromvoxels;
   pmi.alphaKey := 'g';
 {$ENDIF}
 

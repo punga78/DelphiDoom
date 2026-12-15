@@ -58,7 +58,7 @@ begin
   AItem.offset := ADefinition.Offset;
   AItem.scale := ADefinition.Scale;
   // the name of the model is the one the manager keeps (64 characters at most)
-  AItem.voxel := TVoxelModel.Create(string(AItem.name), AItem.offset, AItem.scale, FLoader, FCubes);
+  AItem.voxel := TGlVoxelModel.Create(string(AItem.name), AItem.offset, AItem.scale, FLoader, FCubes);
 end;
 
 end.
