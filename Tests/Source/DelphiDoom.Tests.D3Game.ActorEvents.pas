@@ -52,6 +52,10 @@ type
     procedure DovrebbeEseguireLeFunzioniEGliEventiDeiFotogrammi;
     [Test]
     procedure DovrebbeAvvisareSuUnaEntitaDiUnFotogrammoNonTrovata;
+    [Test]
+    procedure DovrebbeSincronizzareLeAnimazioniConLaTesta;
+    [Test]
+    procedure DovrebbeRispondereAgliEventiDeiGiuntiEDellaLuce;
   end;
 
 implementation
@@ -91,7 +95,28 @@ const
     'scriptEvent float hasEnemies();'#10 +
     'scriptEvent entity nextEnemy( entity ent );'#10 +
     'scriptEvent entity closestEnemyToPoint( vector pos );'#10 +
-    'scriptEvent void footstep();'#10 +
+    'scriptEvent float playAnim( float channel, string name );'#10 +
+    'scriptEvent void overrideAnim( float channel );'#10 +
+    'scriptEvent float getJointHandle( string joint );'#10 +
+    'scriptEvent void clearAllJoints();'#10 +
+    'scriptEvent void clearJoint( float joint );'#10 +
+    'scriptEvent void setJointPos( float joint, float transform, vector pos );'#10 +
+    'scriptEvent void setJointAngle( float joint, float transform, vector angles );'#10 +
+    'scriptEvent vector getJointPos( float joint );'#10 +
+    'scriptEvent vector getJointAngle( float joint );'#10 +
+    'scriptEvent entity getEntityKey( string key );'#10 +
+    'scriptEvent void On();'#10 +
+    'scriptEvent void Off();'#10 +
+    'scriptEvent void fadeOutLight( float time );'#10 +
+    'scriptEvent void fadeInLight( float time );'#10 +
+    'scriptEvent void setShader( string name );'#10 +
+    'scriptEvent float getLightParm( float index );'#10 +
+    'scriptEvent void setLightParm( float index, float value );'#10 +
+    'scriptEvent void setLightParms( float a, float b, float c, float d );'#10 +
+    'scriptEvent void setRadiusXYZ( float x, float y, float z );'#10 +
+    'scriptEvent void setRadius( float radius );'#10 +
+    'scriptEvent void hide();'#10 +
+    'scriptEvent void show();'#10 +    'scriptEvent void footstep();'#10 +
     'scriptEvent void leftFoot();'#10 +
     'scriptEvent void rightFoot();'#10 +
     'scriptEvent void EnableWalkIK();'#10 +
@@ -103,6 +128,8 @@ const
     'void exercise::state_Next() { sys.println( "next state ran" ); while( 1 ) { waitFrame(); } }'#10 +
     'void exercise::init() {'#10 +
     '  entity head;'#10 +
+    '  entity lamp;'#10 +
+    '  float handle;'#10 +
     '  string text;'#10 +
     '  head = getHead();'#10 +
     '  if ( !head ) { sys.println( "no head" ); }'#10 +
@@ -138,11 +165,65 @@ const
     '  DisableWalkIK();'#10 +
     '  EnableLegIK( 0 );'#10 +
     '  DisableLegIK( 0 );'#10 +
-    '  setNextState( "state_Next" );'#10 +
+    '  handle = getJointHandle( "arm" );'#10 +
+    '  setJointPos( handle, 1, ''1 2 3'' );'#10 +
+    '  setJointAngle( handle, 1, ''0 90 0'' );'#10 +
+    '  setJointPos( handle, 99, ''1 2 3'' );'#10 +
+    '  setJointAngle( handle, 99, ''0 90 0'' );'#10 +
+    '  if ( getJointPos( handle ) != ''0 0 0'' || getJointAngle( handle ) != ''0 0 0'' ) { sys.println( "joints ok" ); }'#10 +
+    '  getJointPos( 99 );'#10 +
+    '  clearJoint( handle );'#10 +
+    '  clearAllJoints();'#10 +
+    '  lamp = getEntityKey( "lamp" );'#10 +
+    '  lamp.Off();'#10 +
+    '  lamp.On();'#10 +
+    '  lamp.fadeOutLight( 0.05 );'#10 +
+    '  lamp.fadeInLight( 0.05 );'#10 +
+    '  lamp.setShader( "lights/other" );'#10 +
+    '  lamp.setLightParm( 0, 0.5 );'#10 +
+    '  if ( lamp.getLightParm( 0 ) == 0.5 ) { sys.println( "light parm ok" ); }'#10 +
+    '  lamp.setLightParms( 1, 0.5, 0.25, 1 );'#10 +
+    '  lamp.setRadiusXYZ( 10, 20, 30 );'#10 +
+    '  lamp.setRadius( 40 );'#10 +
+    '  lamp.hide();'#10 +
+    '  lamp.show();'#10 +    '  setNextState( "state_Next" );'#10 +
     '  sys.println( "events done" );'#10 +
     '  while( 1 ) { waitFrame(); }'#10 +
     '}'#10 +
-    'object voice { void init(); };'#10 +
+    'object headed { void init(); };'#10 +
+    'void headed::init() {'#10 +
+    '  entity head;'#10 +
+    '  head = getHead();'#10 +
+    '  if ( head ) { sys.println( "has head" ); }'#10 +
+    '  idleAnim( 3, "idle" );'#10 +
+    '  playCycle( 1, "idle" );'#10 +
+    '  idleAnim( 3, "idle" );'#10 +
+    '  idleAnim( 2, "idle" );'#10 +
+    '  idleAnim( 1, "idle" );'#10 +
+    '  playAnim( 3, "idle" );'#10 +
+    '  playCycle( 3, "idle" );'#10 +
+    '  playAnim( 2, "idle" );'#10 +
+    '  playCycle( 2, "idle" );'#10 +
+    '  playAnim( 1, "idle" );'#10 +
+    '  overrideAnim( 3 );'#10 +
+    '  overrideAnim( 1 );'#10 +
+    '  overrideAnim( 2 );'#10 +
+    '  idleAnim( 2, "idle" );'#10 +
+    '  idleAnim( 1, "idle" );'#10 +
+    '  idleAnim( 3, "idle" );'#10 +
+    '  setSyncedAnimWeight( 3, 0, 0.5 );'#10 +
+    '  setSyncedAnimWeight( 1, 0, 0.5 );'#10 +
+    '  setSyncedAnimWeight( 2, 0, 0.5 );'#10 +
+    '  playCycle( 2, "idle" );'#10 +
+    '  idleAnim( 3, "idle" );'#10 +
+    '  setSyncedAnimWeight( 3, 0, 0.5 );'#10 +
+    '  setSyncedAnimWeight( 2, 0, 0.5 );'#10 +
+    '  if ( animLength( 3, "idle" ) > 0 && chooseAnim( 3, "idle" ) == "idle" ) { sys.println( "head anim ok" ); }'#10 +
+    '  if ( animDistance( 3, "idle" ) >= 0 ) { sys.println( "head walks ok" ); }'#10 +
+    '  stopSound( 1, 0 );'#10 +
+    '  sys.println( "head done" );'#10 +
+    '  while( 1 ) { waitFrame(); }'#10 +
+    '}'#10 +    'object voice { void init(); };'#10 +
     'void voice::init() {'#10 +
     '  playCycle( 1, "voices" );'#10 +
     '  while( 1 ) { waitFrame(); }'#10 +
@@ -170,12 +251,22 @@ const
     '    frame 3 event footstep'#10 +
     '  }'#10 +
     '}'#10 +
+    'model test_head2 {'#10 +
+    '  mesh models/test/cube.md5mesh'#10 +
+    '  anim idle models/test/cube.md5anim'#10 +
+    '}'#10 +
+    'entityDef ai_headed { "spawnclass" "idAI" "model" "test_cube2" "def_head" "test_head2" "head_joint" "arm"' +
+    ' "size" "16 16 64" "health" "20" }'#10 +
+    'entityDef light_ex { "spawnclass" "idLight" "light" "100" }'#10 +
     'entityDef ai_exercise { "spawnclass" "idAI" "model" "test_cube2" "size" "16 16 64" "health" "20" }'#10;
   SExtraEntities =
     '// entity 3'#10'{'#10'"classname" "ai_exercise"'#10'"name" "exercise1"'#10'"origin" "0 300 40"'#10 +
-    '"scriptobject" "exercise"'#10'}'#10 +
+    '"scriptobject" "exercise"'#10'"lamp" "lamp1"'#10'}'#10 +
+    '// entity 6'#10'{'#10'"classname" "light_ex"'#10'"name" "lamp1"'#10'"origin" "100 300 40"'#10'}'#10 +
     '// entity 4'#10'{'#10'"classname" "ai_exercise"'#10'"name" "voice1"'#10'"origin" "0 600 40"'#10 +
-    '"scriptobject" "voice"'#10'"snd_a" "shader_a"'#10'}'#10;
+    '"scriptobject" "voice"'#10'"snd_a" "shader_a"'#10'}'#10 +
+    '// entity 5'#10'{'#10'"classname" "ai_headed"'#10'"name" "headed1"'#10'"origin" "0 900 40"'#10 +
+    '"scriptobject" "headed"'#10'}'#10;
   // at 16 ms a frame: far more than the 83 ms of the three frames of the cube
   ANIM_FRAMES = 40;
 
@@ -302,6 +393,23 @@ procedure TTestD3GameActorEvents.DovrebbeAvvisareSuUnaEntitaDiUnFotogrammoNonTro
 begin
   Frames(ANIM_FRAMES);
   Assert.IsTrue(Printed('Could not find entity ''nobody''') >= 1, FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorEvents.DovrebbeSincronizzareLeAnimazioniConLaTesta;
+begin
+  Frames(ANIM_FRAMES);
+  Assert.AreEqual(1, Printed('has head'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('head anim ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('head walks ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('head done'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorEvents.DovrebbeRispondereAgliEventiDeiGiuntiEDellaLuce;
+begin
+  Frames(ANIM_FRAMES);
+  Assert.AreEqual(1, Printed('joints ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('light parm ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('Joint # 99 out of range on entity ''exercise1'''), FLog.Entries.Text);
 end;
 
 end.
