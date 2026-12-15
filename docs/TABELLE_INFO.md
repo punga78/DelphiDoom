@@ -34,9 +34,9 @@ della #266; l'ordine di grandezza non cambia.)
 | Hexen | 2.846 / 34.156 | 398 / 32.238 | 302 | 1.033 | 1.096 |
 | Strife | 1.567 / 15.674 | 357 / 28.896 | 271 | 730 | 809 |
 
-- Un record di stato occupa **12 righe** (un campo per riga con commento), una cosa **circa 80**: il 98%
-  delle righe di `info.pas` è formattazione di dati. Una riga per record darebbe circa 7.100 righe per
-  i quattro giochi invece di 166.586.
+- Un record di stato occupa **12 righe** (un campo per riga con commento), una cosa **circa 80**: il 97-98%
+  delle righe di `info.pas` è formattazione di dati. Una riga per record darebbe circa 7.800 righe per
+  i quattro giochi (7.757 record) invece di 166.586.
 - **Le azioni non sono nei dati**: ogni stato ha `action: (acp1: nil)` e `Info_Init` assegna i
   puntatori con una riga di codice per stato (`states[Ord(S_PUNCH)].action.acp1 := @...A_WeaponReady`):
   2.687 righe nei quattro giochi. In un formato di dati l'azione va scritta **per nome** e risolta dal
@@ -91,7 +91,7 @@ scritto campo per campo.
 | Hexen | 104 / 1.024 | 244 / 1.024 | 0 | 77.864 |
 | Strife | 34 / 1.024 | 139 / 2.048 | 0 | 117.140 |
 
-- Il 75-90% delle righe di `sounddata.pas` di Heretic, Hexen e Strife sono i posti vuoti scritti uno
+- Il 70-86% delle righe di `sounddata.pas` di Heretic, Hexen e Strife sono i posti vuoti scritti uno
   per riga (`(name: '')`), Doom ne scrive otto per riga.
 - `S_sfx` e `S_music` sono **costanti tipizzate scrivibili** (`{$J+}` in `Doom32.inc`) usate
   direttamente come globali: `@S_sfx[i]` in `s_sound.pas` (righe 1137, 1306, 2054, 2115),
@@ -109,7 +109,7 @@ scritto campo per campo.
 | Hexen | 459.440 | 13.604 | 52.268 | 77.864 | 11.100.160 |
 | Strife | 327.480 | 9.780 | 25.156 | 117.140 | 10.883.584 |
 
-Le tabelle sono l'1,6-4,1% dell'eseguibile (`GLDoom32`: stessi numeri di `Doom32`). Spostarle in un
+I dati delle tabelle (`.data` di `info` e `sounddata`) sono il 2,5-4,8% dell'eseguibile (5,4% con codice e RTTI in Hexen) (`GLDoom32`: stessi numeri di `Doom32`). Spostarle in un
 file non rende l'eseguibile sensibilmente più piccolo.
 
 ### 1.7 Come le tabelle arrivano al percorso caldo
@@ -243,7 +243,9 @@ risultato (dump di TableExport uguali ai golden `Tests\Data\TableExport\<Gioco>.
 ## 5. Fetta 1: formato `DDTABLES` (fatta)
 
 Classi in `IdTech1\TableExport` (stessa libreria del modello neutro, nessun `{$IFDEF}`, nessun `uses`
-verso il motore), create da `TTableExportFactory`:
+verso il motore, `{$I DelphiDoom.TableExport.inc}`). Non hanno ancora un'interfaccia né un metodo di
+`TTableExportFactory`: nessuno nel motore le usa; li aggiunge la fetta 2, quando il comando del motore
+le riceve come dipendenza.
 
 - `DelphiDoom.TableExport.DataFormat` - `TExportDataFormat`: nomi delle colonne, intestazione e codifica
   dei testi (tab, a capo, barra rovescia).
@@ -275,5 +277,11 @@ END
 ```
 
 Test in `Tests\DelphiDoom.Tests.TableExport` (unit `DelphiDoom.Tests.TableExport.DataFormat`,
-`.DataWriter`, `.DataReader`, `.DataComparer`): andata e ritorno su tabelle finte e su 100 tabelle a
-caso (seme fisso), testi con caratteri speciali, colonne in un altro ordine, errori di lettura.
+`.DataTables`, `.DataWriter`, `.DataReader`, `.DataComparer`, 46 test): andata e ritorno su tabelle
+finte e su 100 tabelle a caso (seme fisso, numeri su tutto l'intervallo di `Integer`, testi con tab, a
+capo, barra rovescia e caratteri non ASCII), colonne in un altro ordine o mancanti, errori di lettura
+con il numero di riga, ogni tipo di differenza del confronto. Compilati a Win32 e Win64, **non
+eseguiti** in questo passo (li esegue l'utente dopo il merge).
+
+Limiti noti della fetta 1: le cose non hanno `mbf21bits` (sezione 1.9), suoni e musiche non ci sono
+(fetta 3), i proprietari degli stati non si scrivono (il motore li ricava).
