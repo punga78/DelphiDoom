@@ -28,7 +28,7 @@ uses
   System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Console.CmdSystem.Intf,
   DelphiDoom.Console.CVar.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Lifecycle.Intf,
   DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.CVars,
-  DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks;
+  DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSound;
 
 type
   /// <summary>
@@ -51,16 +51,17 @@ type
     FSavePath: AnsiString;
     FSession: TD3Session;
     FGame: TD3GameComposition;
+    FSound: TD3EngineSound;
     procedure MapCommand(const AArgs: TIdCmdArgs);
     procedure DamageCommand(const AArgs: TIdCmdArgs);
   public
     /// <summary>
     ///   The links are not owned. <c>ABasePath</c> and <c>ASavePath</c> are the defaults of <c>fs_basepath</c> and
-    ///   <c>fs_savepath</c>.
+    ///   <c>fs_savepath</c>. The sound (not owned, may be nil: a game without sound) gives its world to the game.
     /// </summary>
     constructor Create(const AEngineCVars: TD3EngineCVars; const ACVars: ICVarSystem; const ACommands: ICmdCommands;
       const AFiles: IIdLibFileSystem; const ADeclarations: TD3DeclSubsystem; const ALinks: TD3EngineLinks;
-      const ALog: IIdLibLog; const ABasePath, ASavePath: AnsiString);
+      const ALog: IIdLibLog; const ABasePath, ASavePath: AnsiString; const ASound: TD3EngineSound = nil);
     destructor Destroy; override;
     /// <summary>The session of the <c>map</c> command and the printer of its messages</summary>
     procedure Attach(const ASession: TD3Session; const APrinter: ID3Printer);
@@ -92,7 +93,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Game.SysCmds.Damage;
+  DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Game.SysCmds.Damage;
 
 const
   SMapCommand = 'map';
@@ -103,9 +104,11 @@ const
 
 constructor TD3EngineSteps.Create(const AEngineCVars: TD3EngineCVars; const ACVars: ICVarSystem;
   const ACommands: ICmdCommands; const AFiles: IIdLibFileSystem; const ADeclarations: TD3DeclSubsystem;
-  const ALinks: TD3EngineLinks; const ALog: IIdLibLog; const ABasePath, ASavePath: AnsiString);
+  const ALinks: TD3EngineLinks; const ALog: IIdLibLog; const ABasePath, ASavePath: AnsiString;
+  const ASound: TD3EngineSound);
 begin
   inherited Create;
+  FSound := ASound;
   FEngineCVars := AEngineCVars;
   FEngineCVarsRef := AEngineCVars;
   FCVars := ACVars;
@@ -181,8 +184,13 @@ begin
 end;
 
 procedure TD3EngineSteps.LoadGameDLL;
+var
+  LSoundWorld: ID3SoundWorld;
 begin
-  FGame := TD3GameComposition.Create(FFiles, FLog, FDeclarations.Manager, FCVars);
+  LSoundWorld := nil;
+  if Assigned(FSound) then
+    LSoundWorld := FSound.World;
+  FGame := TD3GameComposition.Create(FFiles, FLog, FDeclarations.Manager, FCVars, nil, LSoundWorld);
   FLinks.SetGame(FGame);
 end;
 

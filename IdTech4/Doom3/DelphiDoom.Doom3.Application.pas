@@ -45,7 +45,7 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types;
+  DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types, DelphiDoom.D3Sound.Types;
 
 const
   SHeadlessOption = '-headless';
@@ -58,6 +58,9 @@ const
   SSummaryTime = 'game time: %d ms';
   SSummaryEntities = 'entities: %d';
   SSummaryWarnings = 'warnings: %d';
+  SSummarySoundEmitters = 'sound emitters: %d (%d playing)';
+  SSummarySounds = 'sounds playing: %d';
+  SSummarySoundBlocks = 'sound blocks: %d (%d with sound, peak %d, most sounds in a block %d)';
   SSummaryCommand = 'session command: %s';
   SGameEnded = 'the game ended the session after %d frames';
 
@@ -180,6 +183,7 @@ procedure TD3HeadlessApplication.PrintSummary(const AEngine: TD3Engine);
 var
   LNumber: Integer;
   LEntities: Integer;
+  LSound: TD3SoundWorldStatistics;
 begin
   LEntities := 0;
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
@@ -190,6 +194,15 @@ begin
   Print(Format(SSummaryTime, [AEngine.Game.Game.Time]));
   Print(Format(SSummaryEntities, [LEntities]));
   Print(Format(SSummaryWarnings, [AEngine.Common.Diagnostics.WarningCount]));
+  // the sound world on the null device: nothing is heard, the counters say what would be
+  if Assigned(AEngine.Sound) and Assigned(AEngine.Sound.System) then
+  begin
+    LSound := AEngine.Sound.Statistics;
+    Print(Format(SSummarySoundEmitters, [LSound.Emitters, LSound.PlayingEmitters]));
+    Print(Format(SSummarySounds, [LSound.PlayingChannels]));
+    Print(Format(SSummarySoundBlocks, [AEngine.Sound.Output.Blocks, AEngine.Sound.Output.AudibleBlocks,
+      AEngine.Sound.Output.Peak, AEngine.Sound.System.MostActiveSounds]));
+  end;
 end;
 
 end.

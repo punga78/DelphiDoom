@@ -3,8 +3,8 @@
 {  DelphiDoom: Doom 3 game library - refSound_t (the sound keys of an entity)  }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Entity.cpp                               }
-{  (idGameEdit::ParseSpawnArgsToRefSound). The values that only the mixing     }
-{  reads (distances, volume, shakes, sound class) are not kept.                }
+{  (idGameEdit::ParseSpawnArgsToRefSound). The origin and the emitter are not  }
+{  here: the entity keeps them.                                                }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.RefSound;
 interface
 
 uses
-  DelphiDoom.Scanner.IdDict;
+  DelphiDoom.Scanner.IdDict, DelphiDoom.Decl.Sound.Types;
 
 type
   /// <summary>The sound of an entity as its spawn arguments say it</summary>
@@ -36,14 +36,23 @@ type
     Diversity: Single;
     /// <summary><c>s_waitfortrigger</c>: the sound does not start at the spawn</summary>
     WaitForTrigger: Boolean;
+    /// <summary><c>s_mindistance</c>, in meters (0: the one of the shader)</summary>
+    MinDistance: Single;
+    /// <summary><c>s_maxdistance</c>, in meters (0: the one of the shader)</summary>
+    MaxDistance: Single;
+    /// <summary><c>s_volume</c>, in dB (0: the one of the shader)</summary>
+    Volume: Single;
+    /// <summary><c>s_shakes</c></summary>
+    Shakes: Single;
+    /// <summary><c>s_soundClass</c></summary>
+    SoundClass: Integer;
     /// <summary>idGameEdit::ParseSpawnArgsToRefSound</summary>
     class function Parse(const ASpawnArgs: TIdDict): TD3RefSound; static;
+    /// <summary>refSound.parms: the values of the keys and the flags, as the emitter of the entity takes them</summary>
+    function ShaderParms: TSoundShaderParms;
   end;
 
 implementation
-
-uses
-  DelphiDoom.Decl.Sound.Types;
 
 class function TD3RefSound.Parse(const ASpawnArgs: TIdDict): TD3RefSound;
 
@@ -55,6 +64,10 @@ class function TD3RefSound.Parse(const ASpawnArgs: TIdDict): TD3RefSound;
 
 begin
   Result := Default(TD3RefSound);
+  Result.MinDistance := ASpawnArgs.GetFloat('s_mindistance');
+  Result.MaxDistance := ASpawnArgs.GetFloat('s_maxdistance');
+  Result.Volume := ASpawnArgs.GetFloat('s_volume');
+  Result.Shakes := ASpawnArgs.GetFloat('s_shakes');
   Result.Diversity := ASpawnArgs.GetFloat('s_diversity', '-1');
   Result.WaitForTrigger := ASpawnArgs.GetBool('s_waitfortrigger');
   AddFlag('s_omni', SSF_OMNIDIRECTIONAL, Result.Flags);
@@ -62,7 +75,18 @@ begin
   AddFlag('s_occlusion', SSF_NO_OCCLUSION, Result.Flags);
   AddFlag('s_global', SSF_GLOBAL, Result.Flags);
   AddFlag('s_unclamped', SSF_UNCLAMPED, Result.Flags);
+  Result.SoundClass := ASpawnArgs.GetInt('s_soundClass');
   Result.Shader := ASpawnArgs.GetString('s_shader');
+end;
+
+function TD3RefSound.ShaderParms: TSoundShaderParms;
+begin
+  Result.MinDistance := MinDistance;
+  Result.MaxDistance := MaxDistance;
+  Result.Volume := Volume;
+  Result.Shakes := Shakes;
+  Result.SoundShaderFlags := Flags;
+  Result.SoundClass := SoundClass;
 end;
 
 end.
