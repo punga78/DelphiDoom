@@ -1,0 +1,279 @@
+# Tabelle `info`, `info_h`, `sounddata`: una sola forma di dati per gioco (issue #272, voce A27)
+
+Progetto del passo 1 della #272 (residuo della #266, voce A27 di `docs\INVENTARIO_NON_MIGRATO.md`).
+Scopo: decidere **se e come** le tabelle dei quattro giochi diventano una sola forma di dati per gioco,
+senza cambiare il comportamento del motore. Questo documento non sposta nulla: misura, confronta le
+opzioni, propone le fette e descrive la prima fetta senza rischio (fatta in questo passo, sezione 5).
+
+Misure del 2026-12-15 su `master` (`de379a41d`): righe con `wc -l`, record contati sui campi dei
+costruttori di record (`sprite:` per uno stato, `name:` per una cosa), segmenti letti dai `.map` di
+`bin\Win32\Release\<Gioco>` (build di `master` delle 03:41-05:20 dello stesso giorno, non di `HEAD`
+di questo ramo: le tabelle non sono cambiate nel frattempo).
+
+## 1. Inventario misurato
+
+### 1.1 Righe e byte per file
+
+| Gioco | `info.pas` | `info_h.pas` | `sounddata.pas` | Totale | Byte di sorgente |
+|---|---:|---:|---:|---:|---:|
+| Doom | 25.316 | 637 | 873 | 26.826 | 1.676.580 |
+| Heretic | 28.113 | 1.602 | 2.597 | 32.312 | 1.873.547 |
+| Hexen | 67.629 | 3.748 | 2.910 | 74.287 | 4.556.420 |
+| Strife | 45.528 | 2.417 | 3.581 | 51.526 | 3.499.557 |
+| **Totale** | 166.586 | 8.404 | 9.961 | **184.951** | 11.606.104 |
+
+(L'inventario dice 184.892: la differenza, 59 righe, viene dalle modifiche di nomi dopo il conteggio
+della #266; l'ordine di grandezza non cambia.)
+
+### 1.2 Cosa c'è dentro `info.pas` (sezione `implementation`, costanti tipizzate)
+
+| Gioco | `DO_states` (record / righe) | `DO_mobjinfo` (record / righe) | `DO_sprnames` (nomi) | Azioni assegnate nel codice | Righe di codice |
+|---|---:|---:|---:|---:|---:|
+| Doom | 1.077 / 12.919 | 145 / 11.603 | 246 | 524 | 650 |
+| Heretic | 1.206 / 14.476 | 161 / 13.037 | 130 | 400 | 477 |
+| Hexen | 2.846 / 34.156 | 398 / 32.238 | 302 | 1.033 | 1.096 |
+| Strife | 1.567 / 15.674 | 357 / 28.896 | 271 | 730 | 809 |
+
+- Un record di stato occupa **12 righe** (un campo per riga con commento), una cosa **circa 80**: il 98%
+  delle righe di `info.pas` è formattazione di dati. Una riga per record darebbe circa 7.100 righe per
+  i quattro giochi invece di 166.586.
+- **Le azioni non sono nei dati**: ogni stato ha `action: (acp1: nil)` e `Info_Init` assegna i
+  puntatori con una riga di codice per stato (`states[Ord(S_PUNCH)].action.acp1 := @...A_WeaponReady`):
+  2.687 righe nei quattro giochi. In un formato di dati l'azione va scritta **per nome** e risolta dal
+  registro `IdTech1\Actions` (`IActionRegistry.IndexOfName`), che il motore usa già per DEHACKED.
+- `DO_sprnames` sono `string[4]`; all'avvio diventano interi (`sprnames: PIntegerArray`).
+- Nessun `{$IFDEF}` in `info.pas` né nei dati di `sounddata.pas`.
+
+### 1.3 Cosa c'è dentro `info_h.pas`
+
+Gli enum `spritenum_t`, `statenum_t` (1.077 / 1.206 / 2.846 / 1.567 valori), `mobjtype_t` (145 / 161 /
+398 / 357), i record `state_t` e `mobjinfo_t`, le costanti `EXTRANUMSTATES` (4000), `EXTRAMOBJINFO`,
+`BASEEXTRAMOBJINFO` e le variabili `MT_SPLASH...` risolte per nome dopo ACTORDEF.
+
+**Gli enum non sono dati**: sono costanti del compilatore usate dal codice e dai formati.
+
+- Circa 3.100 riferimenti `S_*`, `MT_*`, `SPR_*`, `sfx_*`, `mus_*` nei file delle cartelle dei giochi
+  fuori dalle tre tabelle (Doom 488, Heretic 712, Hexen 1.001, Strife 918; conteggio con
+  un'espressione regolare, approssimato), più quelli di `IdTech1\Base`.
+- I **nomi** si leggono a runtime con `GetEnumName`: `sc_states.pas:165` (i nomi degli stati per
+  ACTORDEF e gli script), `DelphiDoom.Engine.TableExport.Names` (stati, sprite, suoni, cose),
+  `DelphiDoom.Engine.Script.Constants.Mobj` (le costanti `MT_*` di PascalScript). L'RTTI di questi enum
+  sta nel segmento `CODE` di `info_h` (18.364 byte in Doom, 52.268 in Hexen).
+- Gli **ordinali** sono un formato: un salvataggio scrive l'indice dello stato (`p_saveg.pas`,
+  `@states[NativeInt(LMobj.state)]`), una patch DEHACKED nomina `Frame N` e `Thing N`, i golden di
+  `-statehash` hanno gli indici. L'ordine degli stati e delle cose non può cambiare.
+
+Quindi "una sola forma" vuol dire **una sorgente da cui si generano anche gli enum Pascal**, che
+restano nel compilatore.
+
+### 1.4 Record: differenze fra i giochi
+
+| Record | Doom | Heretic | Hexen | Strife |
+|---|---|---|---|---|
+| `state_t` | uguale nei quattro giochi | = | = | = |
+| `mobjinfo_t` | base (79 righe) | + `flags2` | + `flags2` | + `name2`; `flags`, `flags_ex`, `flags2_ex` sono `LongWord` |
+| `sfxinfo_t` | `name`, `singularity`, `priority`, `link`, `pitch`, `volume`, ... | = Doom | `tagname`, `numchannels`, `changePitch`; niente `singularity`, `link`, `pitch`, `volume` | = Doom |
+| `musicinfo_t` | `name`, `mapname`, `alias`, ... | senza `alias` | senza `alias` | = Doom |
+
+**`state_t` non è un'immagine di memoria stabile**: ha campi sotto `{$IFDEF OPTIMIZE_FOR_SIZE}`
+(`sprite`, `tics`, `tics2` da `smallint`), `{$IFDEF OPENGL}` (`models`), `{$IFNDEF OPENGL}`
+(`voxelradius`), più puntatori e oggetti (`action`, `params`, `owners`, `dlights`, `voxels`) che
+cambiano dimensione tra Win32 e Win64. `sfxinfo_t` e `musicinfo_t` hanno `string` e puntatori.
+`mobjinfo_t` ha `string[64]`. **Nessun formato può essere una copia di byte del record**: va letto e
+scritto campo per campo.
+
+### 1.5 `sounddata.pas`
+
+| Gioco | `S_music` (nomi / posti vuoti) | `S_sfx` (nomi / posti vuoti) | `link:` non nil | `.data` (byte) |
+|---|---:|---:|---:|---:|
+| Doom | 76 / 1.024 | 120 / 1.536 | 1 | 97.076 |
+| Heretic | 51 / 1.024 | 142 / 1.024 | 8 | 72.472 |
+| Hexen | 104 / 1.024 | 244 / 1.024 | 0 | 77.864 |
+| Strife | 34 / 1.024 | 139 / 2.048 | 0 | 117.140 |
+
+- Il 75-90% delle righe di `sounddata.pas` di Heretic, Hexen e Strife sono i posti vuoti scritti uno
+  per riga (`(name: '')`), Doom ne scrive otto per riga.
+- `S_sfx` e `S_music` sono **costanti tipizzate scrivibili** (`{$J+}` in `Doom32.inc`) usate
+  direttamente come globali: `@S_sfx[i]` in `s_sound.pas` (righe 1137, 1306, 2054, 2115),
+  `DelphiDoom.Engine.Audio.SfxSampleSource`, `DelphiDoom.Engine.Audio.SfxTable` dei giochi; il calcolo
+  dell'indice dal puntatore (`s_sound.pas:2054`) vuole un array statico contiguo. I `link:` sono
+  indirizzi (`@S_sfx[Ord(sfx_pistol)]`): in un formato di dati diventano indici.
+- I posti vuoti si riempiono a runtime (SNDINFO, voci di Strife, `S_GetSoundNumForName`).
+
+### 1.6 Segmenti nell'eseguibile (Win32 Release, dai `.map`)
+
+| Gioco | `info` `.data` | `info` `.text` | `info_h` `.text` (RTTI degli enum) | `sounddata` `.data` | Exe |
+|---|---:|---:|---:|---:|---:|
+| Doom | 171.364 | 8.416 | 18.364 | 97.076 | 10.755.072 |
+| Heretic | 191.172 | 5.580 | 21.564 | 72.472 | 10.602.496 |
+| Hexen | 459.440 | 13.604 | 52.268 | 77.864 | 11.100.160 |
+| Strife | 327.480 | 9.780 | 25.156 | 117.140 | 10.883.584 |
+
+Le tabelle sono l'1,6-4,1% dell'eseguibile (`GLDoom32`: stessi numeri di `Doom32`). Spostarle in un
+file non rende l'eseguibile sensibilmente più piccolo.
+
+### 1.7 Come le tabelle arrivano al percorso caldo
+
+`Info_Init` (Doom `info.pas:24676`) **copia** le costanti in memoria dinamica:
+
+- `states := malloc(...)` + `memcpy(states, @DO_states, ...)`, poi `realloc` fino a `EXTRANUMSTATES`
+  (4000) stati con i posti nuovi azzerati (salvo `-NODEHEXTRA`);
+- `mobjinfo := malloc(...)` + `memcpy(mobjinfo, @DO_mobjinfo, ...)`, `normalspeed := speed` dove è 0,
+  poi le cose `MT_BASEEXTRAnn` e `MT_EXTRAnn` per DEHACKED;
+- `sprnames := malloc(...)` dai `string[4]`;
+- `pDO_mobjinfo := @DO_mobjinfo`: la tabella **incorporata**, letta da `TableExport` (le costanti
+  `ThingConstants` del sorgente Pascal) e da chi vuole il valore prima delle patch.
+
+`states[]` e `mobjinfo[]` (tipi `PstatesArray_t`, `PmobjinfoArray_t`) sono **già** puntatori a un
+array contiguo in heap: i thinker (`P_SetMobjState`, `A_*`), il renderer degli sprite, la fisica li
+leggono per tic e per oggetto attraverso il puntatore. **Il costo nel percorso caldo non dipende da
+dove vengono i valori**: qualunque forma che riempia lo stesso buffer contiguo, prima di DEHACKED,
+lascia invariato ogni accesso per tic. Cambia solo la sorgente della copia all'avvio.
+
+`S_sfx`/`S_music` invece sono letti come array statici: si possono riempire da un file, ma devono
+restare array globali di dimensione fissa (non un puntatore), per non cambiare il codice generato di
+`s_sound` e il calcolo di `s_sound.pas:2054`.
+
+### 1.8 Chi cambia le tabelle a runtime
+
+Tutti scrivono nella copia in heap o nei globali, **dopo** `Info_Init`:
+
+- **DEHACKED/BEX** (`DelphiDoom.Engine.Dehacked.Applier` dei quattro giochi): campi di `mobjinfo[]`,
+  `states[]`, `S_sfx[]`; le patch nominano gli **indici**.
+- **ACTORDEF/DECORATE** (`sc_actordef`, `Info_GetNewState`, `Info_GetNewMobjInfo`): aggiungono stati
+  e cose in coda con `realloc`, scrivono `params`, `owners`, `flags_ex`.
+- **SNDINFO** (`DelphiDoom.Engine.ActorDef.SoundInfoListener`), `sounds.pas`, `s_sound.pas`: `S_sfx[]`.
+- **PascalScript** (scrittura delle proprietà delle cose) e i comandi di console di `info_export`.
+- `Info_SaveActions`/`Info_RestoreActions` (il motore che riparte senza thinker: `-nothinkers` dei
+  compilatori `ddc`).
+
+Nessuna di queste cambia se la copia iniziale viene da un'altra sorgente, purché arrivi **prima** e
+con gli stessi valori.
+
+### 1.9 Chi legge le tabelle fuori dal motore
+
+- `IdTech1\TableExport`: scrive le tabelle correnti come DEH, ACTORDEF, WEAPONDEF, CSV e Pascal
+  attraverso `IExportThingSource`/`IExportStateSource` (modello neutro `TExportThing`/`TExportState`);
+  nel motore le implementano `DelphiDoom.Engine.TableExport.Things/States`.
+- `IdTech1\Dehacked` e `IdTech1\ActorDef`: parser con modello neutro, non leggono le tabelle; il motore
+  applica.
+- `IdTech1\Info`: le ricerche (`IInfoMobjSource`, `IInfoStateSource`, `IInfoSpriteSource`).
+- DD_IDE e `ddc_<gioco>.dll`: chiedono i CSV e le dichiarazioni al motore compilato nella DLL.
+
+**Copertura del modello neutro di TableExport** (confronto campo per campo con i record):
+
+| Campo dei record | In `TExportThing`/`TExportState` |
+|---|---|
+| tutti i numeri di `mobjinfo_t` tranne `mbf21bits`; `name`, `name2`, `obituary`, `hitobituary`, `translationname` | sì |
+| `mobjinfo_t.mbf21bits` (13 cose di Doom non zero) | **no**: va aggiunto (`tfMbf21Bits`) prima di caricare le cose dal formato |
+| `state_t`: `sprite`, `frame`, `tics`, `tics2`, `nextstate`, `misc1`, `misc2`, `flags_ex`, `mbf21bits`, azione per nome, parametri | sì |
+| `state_t`: `args[]`, `argsdefined`, `params`, `owners`, `dlights`, `models`, `voxels`, `voxelradius` | no, ma sono zero/nil nelle tabelle incorporate (li riempiono ACTORDEF e i caricamenti) |
+| `sfxinfo_t`, `musicinfo_t` | solo i nomi (`IExportSettingsSource`): serve un modello proprio |
+
+## 2. Opzioni
+
+Criteri: dimensione dell'exe, tempo di avvio, tempo di compilazione, costo nel percorso caldo,
+compatibilità con DEHACKED/ACTORDEF/SNDINFO/script, Win32/Win64, strumenti.
+**Il costo nel percorso caldo è zero per tutte le opzioni A-D** (sezione 1.7) se la forma riempie
+gli stessi `states^`/`mobjinfo^` contigui; per `S_sfx`/`S_music` se restano array globali statici.
+
+| | A. Oggi | B. Record costanti generati da una sorgente | C. Risorsa binaria generata, letta all'avvio | D. File di testo letto all'avvio |
+|---|---|---|---|---|
+| Sorgente di verità | `info*.pas` scritti a mano | un file di dati per gioco (formato neutro) | lo stesso file di dati | lo stesso file di dati |
+| Cosa compila il motore | 166.586 righe di record | record generati (una riga per record) + enum generati | enum generati + `{$R}` della risorsa | enum generati |
+| Exe | invariato | invariato (stessi `.data`) | -0,2..-0,5 MB di `.data`, +la risorsa: circa pari | -0,2..-0,5 MB (file a parte) |
+| Avvio | `memcpy` | `memcpy` | lettura campo per campo (decine di migliaia di valori: stimato sotto 10 ms, **non misurato**) | come C più il parsing del testo (**non misurato**) |
+| Compilazione | `info.pas` di Hexen 4,4 MB di sorgente (**non misurata**) | molto meno testo (una riga per record) | minima | minima |
+| Win32/Win64, GL/software | ok (il compilatore dispone i campi) | ok | ok solo se letta campo per campo (sezione 1.4) | ok |
+| Un file in meno da distribuire | sì | sì | sì (nella risorsa) | **no**: un file per gioco accanto all'exe; se manca il gioco non parte |
+| Rischio | - | basso: il compilatore valuta ancora i valori | medio: nuovo lettore nel percorso di avvio | medio-alto: nuovo lettore + file esterno modificabile |
+| Modificabile senza ricompilare | no | no | no | sì (ma DEHACKED/ACTORDEF esistono già per questo) |
+
+Note:
+
+- **B** è il cambio di minor rischio: la sorgente diventa un file di dati e un generatore scrive i
+  record Pascal (una riga ciascuno, ordine e nomi invariati) e gli enum. Il compilatore resta l'unico
+  a valutare le espressioni (`16 * FRACUNIT`, `MF_SOLID or ...`): la parità si dimostra confrontando
+  le tabelle compilate prima e dopo, campo per campo.
+- **C** toglie i record dal compilatore ma aggiunge un lettore all'avvio e la dipendenza dal formato.
+  Il guadagno sull'exe è piccolo (sezione 1.6). Ha senso solo se si vuole un'unica tabella per i
+  quattro giochi in un solo eseguibile (non è un obiettivo oggi).
+- **D** porta il dato fuori dall'exe: utile per i mod, ma DEHACKED, ACTORDEF e SNDINFO fanno già
+  questo lavoro e i golden dipendono dai valori incorporati.
+- Le **azioni** in tutte le opzioni B-D diventano dati per nome; il generatore (B) può ancora scrivere
+  le righe `states[...].action.acp1 := @...` o, meglio, il motore le risolve dal registro delle azioni
+  (`IActionRegistry`) a partire dal nome: un ciclo all'avvio invece di 2.687 righe.
+- Gli **enum** restano codice Pascal in tutte le opzioni (sezione 1.3): il generatore li scrive dallo
+  stesso file di dati (nomi degli stati, delle cose, degli sprite, dei suoni, delle musiche).
+
+**Raccomandazione: B, con il formato neutro della sezione 5 come sorgente.** Si ottiene la "sola forma
+per gioco" (un file di dati da cui vengono record, enum e azioni), si toglie il 95% delle righe, non si
+tocca il percorso caldo né il modo di avviare, e la parità è verificabile dal compilatore. C e D si
+possono fare dopo, sopra lo stesso formato, se una misura dell'avvio lo giustifica.
+
+## 3. Piano a fette
+
+| Fetta | Contenuto | Parità richiesta | Rischi |
+|---|---|---|---|
+| **1 (fatta, sezione 5)** | Formato neutro `DDTABLES` per sprite, stati e cose sopra il modello di `TableExport`: scrittore, lettore, confronto campo per campo; test su tabelle finte. Il motore non lo usa | test di andata e ritorno (tutte le righe, tutti i campi) | nessuno: codice non collegato |
+| **2** | Comando nel motore (come l'harness `-exportdump` della #86) che scrive le tabelle **incorporate** (`pDO_mobjinfo`, `states` prima di DEHACKED) di ogni gioco con `TExportDataWriter`; i quattro file `Tests\Data\InfoTables\<Gioco>.ddtables` diventano la sorgente; test di uguaglianza che li rilegge e li confronta con un dump dal motore. Prima: `tfMbf21Bits` nel modello | uguaglianza campo per campo con le tabelle compilate di oggi, nei quattro giochi software e GL | tocca `IdTech1\Base` (oggi occupato dalla #252); serve eseguire i giochi |
+| **3** | Suoni e musiche: modello `TExportSound`/`TExportMusic` (nomi, priorità, link per indice, alias, tagname, canali), sezioni `SOUNDS` e `MUSIC` nel formato | come la 2, per `S_sfx`/`S_music` | `link` da indirizzo a indice |
+| **4** | Generatore (`Tools\GeneraTabelle` o programma Pascal sopra il lettore) che scrive da `<Gioco>.ddtables` i record Pascal (una riga per record) e gli enum, in un'unit **nuova** per gioco (`DelphiDoom.<Gioco>.InfoData`), non ancora usata; test: il generato compila e le sue costanti sono uguali a quelle di oggi (progetto di test che le compila entrambe) | uguaglianza delle costanti generate con quelle di `info.pas` | gli enum generati devono avere gli stessi nomi e lo stesso ordine (anche `DO_NUM*`); dimensione di `.data` uguale |
+| **5** | `info.pas` usa le costanti generate (cancella i record scritti a mano) | golden 88/88 (`-statehash`, fotogrammi 8 e 32 bit), salvataggi di prova caricati, `Prova-Costo.ps1`: dimensione e byte delle routine calde invariati | il `memcpy` resta uguale; rischio solo di valori diversi, coperto dalla 4 |
+| **6** | Le azioni per nome dal file di dati, risolte con `IActionRegistry` all'avvio al posto delle righe di `Info_Init` | golden 88/88; `Info_SaveActions`/`RestoreActions` invariati (i `ddc`); stessi puntatori in ogni stato (test nel comando della fetta 2) | un nome che il registro non conosce: `I_Error` all'avvio, mai un'azione nil silenziosa |
+| **7** | `info_h` e `sounddata` generati (enum e `S_sfx`/`S_music` come array statici) | golden 88/88, misura a coppie entro il 5% (`Tools\Misura-Coppie.ps1`), Win32 e Win64 | RTTI degli enum (`GetEnumName`) deve restare uguale; `{$J+}` |
+| **8 (facoltativa)** | Opzione C (risorsa) se la misura dell'avvio e dell'exe lo giustifica | come la 5 + misura dell'avvio | lettore nel percorso di avvio |
+
+Regole per ogni fetta che tocca il motore: build `clean` (`Tools\build.bat ... clean`), golden 88/88
+con `Tools\Verifica\185\Confronta-Golden.ps1`, nessun cambio di dimensione o byte delle routine calde
+(`Tools\Verifica\185\Prova-Costo.ps1`), DEHACKED di `Tests\Data\Dehacked` applicato con lo stesso
+risultato (dump di TableExport uguali ai golden `Tests\Data\TableExport\<Gioco>.golden.txt`).
+
+## 4. Cosa non è stato misurato
+
+- Tempo di compilazione di `info.pas` (non si sono compilati i giochi in questo passo, per disco e per
+  la #252 in corso su `IdTech1\Base`).
+- Tempo di avvio delle opzioni C e D (nessun lettore collegato al motore).
+- Le tabelle compilate: i valori di `DO_states`/`DO_mobjinfo` stanno nella sezione `implementation`
+  di `info.pas` e `info_h` trascina tutto il motore (`r_renderstyle` -> `deh_main` -> `g_game`...),
+  quindi un test DUnitX non può leggerli senza il motore. Un analizzatore del testo di `info.pas` non
+  sarebbe una prova (confronterebbe sé stesso: le espressioni le valuta il compilatore). Il confronto
+  con le tabelle compilate è la fetta 2.
+
+## 5. Fetta 1: formato `DDTABLES` (fatta)
+
+Classi in `IdTech1\TableExport` (stessa libreria del modello neutro, nessun `{$IFDEF}`, nessun `uses`
+verso il motore), create da `TTableExportFactory`:
+
+- `DelphiDoom.TableExport.DataFormat` - `TExportDataFormat`: nomi delle colonne, intestazione e codifica
+  dei testi (tab, a capo, barra rovescia).
+- `DelphiDoom.TableExport.DataTables` - `TExportDataTables`: le tabelle lette, implementa
+  `IExportThingSource` e `IExportStateSource` (quindi DEH, ACTORDEF, CSV e Pascal si possono scrivere
+  anche da un file).
+- `DelphiDoom.TableExport.DataWriter` - `TExportDataWriter`: scrive sprite, stati (con nome, azione per
+  nome, parametri) e cose da due sorgenti.
+- `DelphiDoom.TableExport.DataReader` - `TExportDataReader`: rilegge il testo; colonne per nome
+  (l'ordine può cambiare, una colonna sconosciuta o un numero non valido è un errore con il numero di
+  riga, `ETableExportException`).
+- `DelphiDoom.TableExport.DataComparer` - `TExportDataComparer`: la prima differenza fra due coppie di
+  sorgenti (conteggi, sprite, nomi degli stati, ogni numero, azione, parametri, testi), descritta con
+  tabella, indice e campo. È il confronto che userà la fetta 2.
+
+Formato (testo UTF-8, una riga per record, campi separati da tabulazione):
+
+```
+DDTABLES	1
+SPRITES	<n>
+<nome>
+STATES	<n>	<stati con nome>
+COLUMNS	Name	Sprite	Frame	Tics	...	HasAction	Action	HasParams	Params
+<una riga per stato>
+THINGS	<n>
+COLUMNS	Name	Name2	Obituary	...	InheritsFrom	DoomedNum	...
+<una riga per cosa>
+END
+```
+
+Test in `Tests\DelphiDoom.Tests.TableExport` (unit `DelphiDoom.Tests.TableExport.DataFormat`,
+`.DataWriter`, `.DataReader`, `.DataComparer`): andata e ritorno su tabelle finte e su 100 tabelle a
+caso (seme fisso), testi con caratteri speciali, colonne in un altro ordine, errori di lettura.
