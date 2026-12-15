@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.AdlibTrack;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 uses
@@ -29,14 +31,18 @@ type
     FActive: Boolean;
     FBuffer: TArray<SmallInt>;
   public
+    /// <summary>A track of ASong on the shared player; nothing plays until Start</summary>
     /// <param name="ASong">The bytes with the name of the CAT entry kept (IXcomAdlibMusicSource.LoadTrackWithName)</param>
     /// <param name="ANormalization">RuleMusic::getNormalization: 0.76 for the tracks of TFTD</param>
     constructor Create(const APlayer: IXcomAdlibPlayer; const ASettings: IXcomMusicSettings; const ASong: TBytes;
       ANormalization: Single);
+    /// <summary>The name of the format for the audio options: 'Adlib'</summary>
     function Format: string;
     /// <summary>AdlibMusic::play: the loop is not used (Mix_HookMusic plays until it is stopped)</summary>
     procedure Start(ALoop: Integer);
+    /// <summary>Stops the player if this track started it</summary>
     procedure Stop;
+    /// <summary>True while the track is started and the player has not reached the end of the song</summary>
     function IsPlaying: Boolean;
     /// <summary>AdlibMusic::player: nothing when the music volume is 0; the song starts again when it ends and musicAlwaysLoop is on</summary>
     procedure Render(ABuffer: PSmallInt; ABytes: Integer; AVolume: Single);
@@ -45,7 +51,7 @@ type
 implementation
 
 uses
-  DelphiDoom.XcomAudio.Types;
+  DelphiDoom.AudioMix.Saturation, DelphiDoom.XcomAudio.Types;
 
 { TXcomAdlibTrack }
 
@@ -84,9 +90,6 @@ begin
 end;
 
 procedure TXcomAdlibTrack.Render(ABuffer: PSmallInt; ABytes: Integer; AVolume: Single);
-var
-  LIndex: Integer;
-  LSum: Integer;
 begin
   if (not FActive) or (AVolume <= 0) then
     Exit;
@@ -100,16 +103,7 @@ begin
   if Length(FBuffer) < ABytes div 2 then
     SetLength(FBuffer, ABytes div 2);
   FPlayer.Render(FBuffer, ABytes, AVolume);
-  for LIndex := 0 to ABytes div 2 - 1 do
-  begin
-    LSum := Integer(ABuffer^) + Integer(FBuffer[LIndex]);
-    if LSum > 32767 then
-      LSum := 32767
-    else if LSum < -32768 then
-      LSum := -32768;
-    ABuffer^ := SmallInt(LSum);
-    Inc(ABuffer);
-  end;
+  TPcmSaturation.AddSaturated(ABuffer, @FBuffer[0], ABytes div 2);
 end;
 
 end.

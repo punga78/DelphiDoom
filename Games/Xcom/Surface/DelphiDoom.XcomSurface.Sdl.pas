@@ -10,17 +10,14 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.Sdl;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses
   System.SysUtils, DelphiDoom.Xcom.Types, DelphiDoom.Xcom.Palette, DelphiDoom.XcomSurface.Types;
 
 type
-  /// <summary>The part of a blit that is left after the clipping of SDL_UpperBlit</summary>
-  TXcomBlitClip = record
-    SourceX, SourceY, DestX, DestY, Width, Height: Integer;
-  end;
-
   /// <summary>
   ///   The few SDL 1.2 functions that Surface uses on 8 bit surfaces. A surface is described by its pixels, size and
   ///   palette so this unit does not depend on the Surface class
@@ -61,31 +58,17 @@ type
 
 implementation
 
+uses
+  DelphiDoom.Palette.NearestColor;
+
 { TXcomSdl }
 
 class function TXcomSdl.FindColor(const APalette: TXcomPalette; ARed, AGreen, ABlue: Byte): Byte;
-var
-  LIndex: Integer;
-  LRed, LGreen, LBlue: Integer;
-  LDistance: Int64;
-  LSmallest: Int64;
 begin
-  Result := 0;
-  LSmallest := High(Cardinal);
-  for LIndex := 0 to APalette.Count - 1 do
-  begin
-    LRed := Integer(APalette.Colors[LIndex].Red) - ARed;
-    LGreen := Integer(APalette.Colors[LIndex].Green) - AGreen;
-    LBlue := Integer(APalette.Colors[LIndex].Blue) - ABlue;
-    LDistance := Int64(LRed * LRed + LGreen * LGreen + LBlue * LBlue);
-    if LDistance < LSmallest then
-    begin
-      Result := Byte(LIndex);
-      if LDistance = 0 then
-        Break;
-      LSmallest := LDistance;
-    end;
-  end;
+  // TXcomColor is packed Red, Green, Blue, Alpha: read as a Cardinal the red is the low byte, as TNearestColor wants
+  // it (the alpha, high byte, is not looked at); an empty palette gives 0 as SDL does
+  Result := Byte(TNearestColor.Find(PCardinal(@APalette.Colors[0]),
+    Cardinal(ARed) or (Cardinal(AGreen) shl 8) or (Cardinal(ABlue) shl 16), 0, APalette.Count - 1));
 end;
 
 class function TXcomSdl.IntersectRect(const AFirst, ASecond: TXcomRect; out AResult: TXcomRect): Boolean;
