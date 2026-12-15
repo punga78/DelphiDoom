@@ -199,6 +199,13 @@ type
   /// </summary>
   TRendererSegsLocal = class sealed
   public
+    class var
+{$IFNDEF OPENGL}
+      lastheight: integer;
+{$ENDIF}
+      // JVAL: Drawseg buffers
+      drawsegbuffers: array[0..NUMDRAWSEGBUFFERS - 1] of Pdrawsegbuffer_t;
+  public
 {$IFNDEF OPENGL}
     class procedure R_StoreWallRange_DBL(const pds: Pdrawseg_t; const start: integer; const stop: integer); static;
 {$ENDIF}
@@ -245,9 +252,6 @@ type
 //   a performance penalty.
 //
 
-var
-  lastheight: integer = 0;
-
 type
   wiggle_t = record
     clamp: integer;
@@ -283,9 +287,9 @@ begin
     height := 1;
 
   // early out?
-  if height <> lastheight then
+  if height <> TRendererSegsLocal.lastheight then
   begin
-    lastheight := height;
+    TRendererSegsLocal.lastheight := height;
 
     // initialize, or handle moving sector
     if height <> sec.cachedheight then
@@ -575,10 +579,6 @@ begin
 end;
 {$ENDIF}
 
-// JVAL: Drawseg buffers
-var
-  drawsegbuffers: array[0..NUMDRAWSEGBUFFERS - 1] of Pdrawsegbuffer_t;
-
 var
   rndsmap: integer = -1;
 {$IFNDEF STRIFE}
@@ -615,9 +615,9 @@ begin
   if TRendererBsp.ds_p > TRendererBsp.max_ds_p then
   begin
     bufid := TRendererBsp.ds_p div DRAWSEGBUFFERSIZE;
-    drawsegbuffers[bufid] := Z_Malloc(SizeOf(drawseg_t) * DRAWSEGBUFFERSIZE, PU_LEVEL, nil);
+    TRendererSegsLocal.drawsegbuffers[bufid] := Z_Malloc(SizeOf(drawseg_t) * DRAWSEGBUFFERSIZE, PU_LEVEL, nil);
     for i := 0 to DRAWSEGBUFFERSIZE - 1 do
-      TRendererBsp.drawsegs[bufid * DRAWSEGBUFFERSIZE + i] := @drawsegbuffers[bufid][i];
+      TRendererBsp.drawsegs[bufid * DRAWSEGBUFFERSIZE + i] := @TRendererSegsLocal.drawsegbuffers[bufid][i];
     TRendererBsp.max_ds_p := (bufid + 1) * DRAWSEGBUFFERSIZE - 1;
   end;
   result := TRendererBsp.drawsegs[TRendererBsp.ds_p];

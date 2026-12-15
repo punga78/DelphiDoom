@@ -161,6 +161,10 @@ type
   /// </summary>
   TRendererSlopesLocal = class sealed
   public
+    class var
+      visslope: Pvisslope_t;
+      sspoints: sspoint_tArray;
+  public
     class function R_NewVisSlope: Pvisslope_t; static;
     class function R_FindExistingVisSlope(const sectorID: Integer; const virtualfloor: Boolean): Pvisslope_t; static;
     class function R_FindVisSlope(const sectorID: Integer; const virtualfloor: Boolean): Pvisslope_t; static;
@@ -339,9 +343,6 @@ begin
       TSetupBaseRoutines.sectors[sectorID].ceilingvisslope := TRendererSlopes.lastvisslope - 1;
   end;
 end;
-
-var
-  visslope: Pvisslope_t;
 
 //==============================================================================
 //
@@ -909,11 +910,11 @@ var
   x: integer;
   stop: integer;
 begin
-  visslope := pl.slope;
-  if visslope = nil then
+  TRendererSlopesLocal.visslope := pl.slope;
+  if TRendererSlopesLocal.visslope = nil then
   begin
-    visslope := TRendererSlopesLocal.R_FindExistingVisSlope(pl.slopeSID, pl.renderflags and SRF_SLOPEFLOOR <> 0);
-    if visslope = nil then
+    TRendererSlopesLocal.visslope := TRendererSlopesLocal.R_FindExistingVisSlope(pl.slopeSID, pl.renderflags and SRF_SLOPEFLOOR <> 0);
+    if TRendererSlopesLocal.visslope = nil then
     begin
       // JVAL: Render a small fraction, possible 1-2 pixels
       // This could happen because the clipper does not
@@ -1683,9 +1684,6 @@ begin
 
   inc(TRendererBsp.ds_p);
 end;
-
-var
-  sspoints: sspoint_tArray;
 
 //==============================================================================
 // R_SlopesCalcSSPoint

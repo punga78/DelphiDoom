@@ -629,8 +629,8 @@ begin
   if LTexture.patchcount > 1 then
     SetLength(LMarks, LTextureWidth * LTextureHeight);
 
-  LCollump := texturecolumnlump[ATextureNumber];
-  LColofs := texturecolumnofs[ATextureNumber];
+  LCollump := TRendererDefsState.texturecolumnlump[ATextureNumber];
+  LColofs := TRendererDefsState.texturecolumnofs[ATextureNumber];
 
   LPatch := @(LTexture.patches[0]);
 
@@ -699,7 +699,7 @@ class procedure TRendererData.R_GenerateComposite(const ATextureNumber: integer)
 var
   LBlock: PByteArray;
 begin
-  LBlock := Z_Malloc(texturecompositesize[ATextureNumber], PU_STATIC, @texturecomposite[ATextureNumber]);
+  LBlock := Z_Malloc(texturecompositesize[ATextureNumber], PU_STATIC, @TRendererDefsState.texturecomposite[ATextureNumber]);
 
   R_GenerateCompositeInto(ATextureNumber, LBlock);
 
@@ -731,11 +731,11 @@ begin
   LTexture := textures[ATextureNumber];
 
   // Composited texture not created yet.
-  texturecomposite[ATextureNumber] := nil;
+  TRendererDefsState.texturecomposite[ATextureNumber] := nil;
 
   texturecompositesize[ATextureNumber] := 0;
-  LCollump := texturecolumnlump[ATextureNumber];
-  LColofs := texturecolumnofs[ATextureNumber];
+  LCollump := TRendererDefsState.texturecolumnlump[ATextureNumber];
+  LColofs := TRendererDefsState.texturecolumnofs[ATextureNumber];
 
   // The placement of the patches on the texture
   LInfo.Number := ATextureNumber;
@@ -804,11 +804,11 @@ var
   LOffset: integer;
 begin
 // JVAL: 20200105 - Texture width is not requiered to be power of 2
-  AColumn := AColumn mod texturewidth[ATexture];
+  AColumn := AColumn mod TRendererDefsState.texturewidth[ATexture];
   if AColumn < 0 then
-    AColumn := AColumn + texturewidth[ATexture];
-  LLump := texturecolumnlump[ATexture][AColumn];
-  LOffset := texturecolumnofs[ATexture][AColumn];
+    AColumn := AColumn + TRendererDefsState.texturewidth[ATexture];
+  LLump := TRendererDefsState.texturecolumnlump[ATexture][AColumn];
+  LOffset := TRendererDefsState.texturecolumnofs[ATexture][AColumn];
 
 // JVAL: 20200112 - For tall textures
   TRendererTallColumnDrawers.dc_height := texturecolumnheight[ATexture];
@@ -825,10 +825,10 @@ begin
     exit;
   end;
 
-  if not Assigned(texturecomposite[ATexture]) then
+  if not Assigned(TRendererDefsState.texturecomposite[ATexture]) then
     R_GenerateComposite(ATexture);
 
-  result := TRendererFixedColumns.R_GetFixedColumn(PByteArray(NativeInt(texturecomposite[ATexture]) + LOffset), ATexture, AColumn, true);
+  result := TRendererFixedColumns.R_GetFixedColumn(PByteArray(NativeInt(TRendererDefsState.texturecomposite[ATexture]) + LOffset), ATexture, AColumn, true);
 end;
 {$ENDIF}
 
@@ -907,10 +907,10 @@ var
   // The tables of the textures: the ones of the textures of the WADs and the ones of the PK3
   procedure _SetTextureTables(const AIndex: integer; const AWidth, AHeight: integer);
   begin
-    texturecolumnlump[AIndex] := malloc(AWidth * SizeOf(texturecolumnlump[0][0]));
-    texturecolumnofs[AIndex] := malloc(AWidth * SizeOf(texturecolumnofs[0][0]));
+    TRendererDefsState.texturecolumnlump[AIndex] := malloc(AWidth * SizeOf(TRendererDefsState.texturecolumnlump[0][0]));
+    TRendererDefsState.texturecolumnofs[AIndex] := malloc(AWidth * SizeOf(TRendererDefsState.texturecolumnofs[0][0]));
 
-    texturewidth[AIndex] := AWidth;
+    TRendererDefsState.texturewidth[AIndex] := AWidth;
     textureheight[AIndex] := AHeight * FRACUNIT;
     // JVAL: 20200112 - For tall textures
     texturecolumnheight[AIndex] := AHeight;
@@ -979,11 +979,11 @@ begin
   numtextures := Length(LTexdefs.Textures);
 
   textures := mallocz(numtextures * SizeOf(Ptexture_t));
-  texturecolumnlump := mallocz(numtextures * SizeOf(PSmallIntArray));
-  texturecolumnofs := mallocz(numtextures * SizeOf(PIntegerArray));
-  texturecomposite := mallocz(numtextures * SizeOf(PByteArray));
+  TRendererDefsState.texturecolumnlump := mallocz(numtextures * SizeOf(PSmallIntArray));
+  TRendererDefsState.texturecolumnofs := mallocz(numtextures * SizeOf(PIntegerArray));
+  TRendererDefsState.texturecomposite := mallocz(numtextures * SizeOf(PByteArray));
   texturecompositesize := mallocz(numtextures * SizeOf(integer));
-  texturewidth := mallocz(numtextures * SizeOf(integer));
+  TRendererDefsState.texturewidth := mallocz(numtextures * SizeOf(integer));
   textureheight := mallocz(numtextures * SizeOf(fixed_t));
 // JVAL: 20200112 - For tall textures
   texturecolumnheight := mallocz(numtextures * SizeOf(integer));
@@ -1028,11 +1028,11 @@ begin
     LNumtextures0 := Length(LTexdefs.Textures) - LFirstpk3;
 
     realloc(pointer(textures), numtextures * SizeOf(Ptexture_t), (LNumtextures0 + numtextures) * SizeOf(Ptexture_t));
-    realloc(pointer(texturecolumnlump), numtextures * SizeOf(PSmallIntArray), (LNumtextures0 + numtextures) * SizeOf(PSmallIntArray));
-    realloc(pointer(texturecolumnofs), numtextures * SizeOf(PIntegerArray), (LNumtextures0 + numtextures) * SizeOf(PIntegerArray));
-    realloc(pointer(texturecomposite), numtextures * SizeOf(PByteArray), (LNumtextures0 + numtextures) * SizeOf(PByteArray));
+    realloc(pointer(TRendererDefsState.texturecolumnlump), numtextures * SizeOf(PSmallIntArray), (LNumtextures0 + numtextures) * SizeOf(PSmallIntArray));
+    realloc(pointer(TRendererDefsState.texturecolumnofs), numtextures * SizeOf(PIntegerArray), (LNumtextures0 + numtextures) * SizeOf(PIntegerArray));
+    realloc(pointer(TRendererDefsState.texturecomposite), numtextures * SizeOf(PByteArray), (LNumtextures0 + numtextures) * SizeOf(PByteArray));
     realloc(pointer(texturecompositesize), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
-    realloc(pointer(texturewidth), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    realloc(pointer(TRendererDefsState.texturewidth), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
     realloc(pointer(textureheight), numtextures * SizeOf(fixed_t), (LNumtextures0 + numtextures) * SizeOf(fixed_t));
     // JVAL: 20200112 - For tall textures
     realloc(pointer(texturecolumnheight), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
@@ -1304,17 +1304,17 @@ begin
   for LIndex := 0 to numtextures - 1 do
     if Assigned(textures[LIndex]) then
     begin
-      memfree(pointer(texturecolumnlump[LIndex]), textures[LIndex].width * SizeOf(texturecolumnlump[0][0]));
-      memfree(pointer(texturecolumnofs[LIndex]), textures[LIndex].width * SizeOf(texturecolumnofs[0][0]));
+      memfree(pointer(TRendererDefsState.texturecolumnlump[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnlump[0][0]));
+      memfree(pointer(TRendererDefsState.texturecolumnofs[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnofs[0][0]));
       memfree(pointer(textures[LIndex]), SizeOf(texture_t) + SizeOf(texpatch_t) * (textures[LIndex].patchcount - 1));
     end;
 
   memfree(pointer(textures), numtextures * SizeOf(Ptexture_t));
-  memfree(pointer(texturecolumnlump), numtextures * SizeOf(PSmallIntArray));
-  memfree(pointer(texturecolumnofs), numtextures * SizeOf(PIntegerArray));
-  memfree(pointer(texturecomposite), numtextures * SizeOf(PByteArray));
+  memfree(pointer(TRendererDefsState.texturecolumnlump), numtextures * SizeOf(PSmallIntArray));
+  memfree(pointer(TRendererDefsState.texturecolumnofs), numtextures * SizeOf(PIntegerArray));
+  memfree(pointer(TRendererDefsState.texturecomposite), numtextures * SizeOf(PByteArray));
   memfree(pointer(texturecompositesize), numtextures * SizeOf(integer));
-  memfree(pointer(texturewidth), numtextures * SizeOf(integer));
+  memfree(pointer(TRendererDefsState.texturewidth), numtextures * SizeOf(integer));
   memfree(pointer(textureheight), numtextures * SizeOf(fixed_t));
 // JVAL: 20200112 - For tall textures
   memfree(pointer(texturecolumnheight), numtextures * SizeOf(integer));
@@ -1352,17 +1352,17 @@ begin
 // textures
   for LIndex := 0 to numtextures - 1 do
   begin
-    memfree(pointer(texturecolumnlump[LIndex]), textures[LIndex].width * SizeOf(texturecolumnlump[0][0]));
-    memfree(pointer(texturecolumnofs[LIndex]), textures[LIndex].width * SizeOf(texturecolumnofs[0][0]));
+    memfree(pointer(TRendererDefsState.texturecolumnlump[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnlump[0][0]));
+    memfree(pointer(TRendererDefsState.texturecolumnofs[LIndex]), textures[LIndex].width * SizeOf(TRendererDefsState.texturecolumnofs[0][0]));
     memfree(pointer(textures[LIndex]), SizeOf(texture_t) + SizeOf(texpatch_t) * (textures[LIndex].patchcount - 1));
   end;
 
   memfree(pointer(textures), numtextures * SizeOf(Ptexture_t));
-  memfree(pointer(texturecolumnlump), numtextures * SizeOf(PSmallIntArray));
-  memfree(pointer(texturecolumnofs), numtextures * SizeOf(PIntegerArray));
-  memfree(pointer(texturecomposite), numtextures * SizeOf(PByteArray));
+  memfree(pointer(TRendererDefsState.texturecolumnlump), numtextures * SizeOf(PSmallIntArray));
+  memfree(pointer(TRendererDefsState.texturecolumnofs), numtextures * SizeOf(PIntegerArray));
+  memfree(pointer(TRendererDefsState.texturecomposite), numtextures * SizeOf(PByteArray));
   memfree(pointer(texturecompositesize), numtextures * SizeOf(integer));
-  memfree(pointer(texturewidth), numtextures * SizeOf(integer));
+  memfree(pointer(TRendererDefsState.texturewidth), numtextures * SizeOf(integer));
   memfree(pointer(textureheight), numtextures * SizeOf(fixed_t));
 // JVAL: 20200112 - For tall textures
   memfree(pointer(texturecolumnheight), numtextures * SizeOf(integer));

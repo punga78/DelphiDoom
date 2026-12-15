@@ -312,6 +312,10 @@ type
       negosize: Integer;
       funny_rotations: TDStringList;
       wrong_frames: TDStringList;
+{$IFNDEF OPENGL}
+      spritefunc_mt: spritefunc_t;
+      batchspritefunc_mt: spritefunc_t;
+{$ENDIF}
   public
     class procedure R_InitSpriteDefs(namelist: PIntegerArray); static;
 {$IFNDEF OPENGL}
@@ -755,10 +759,6 @@ begin
 
   TRendererColumnDrawers.dc_texturemid := basetexturemid;
 end;
-
-var
-  spritefunc_mt: spritefunc_t;
-  batchspritefunc_mt: spritefunc_t;
 
 //==============================================================================
 //

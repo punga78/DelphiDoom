@@ -203,11 +203,6 @@ type
 {$DEFINE WALL8_TC}
 {$I R_Wall8_BatchFuncs.inc}
 
-var
-  wallcache: Pbatchwallrenderinfo8_tArray;
-  wallcachesize: integer;
-  wallcacherealsize: integer;
-
 const
   MAXWALLTHREADS8 = 256;
 
@@ -226,6 +221,9 @@ type
   TRendererWall8Local = class sealed
   public
     class var
+      wallcache: Pbatchwallrenderinfo8_tArray;
+      wallcachesize: integer;
+      wallcacherealsize: integer;
       wallthreads8: array[0..MAXWALLTHREADS8 - 1] of TDThread;
       numwallthreads8: Integer;
       default_numwallrenderingthreads_8bit: integer;
@@ -471,7 +469,7 @@ class procedure TRendererWall8.R_FlashWallColumns8(const AIdx: PInteger);
 var
   LWalls: Pbatchwallrenderinfo8_t;
 begin
-  LWalls := @wallcache[AIdx^];
+  LWalls := @TRendererWall8Local.wallcache[AIdx^];
   if LWalls.numwalls = 0 then
     exit;
 
@@ -496,14 +494,14 @@ var
   LNwalls: integer;
   LW_height: integer;
 begin
-  LWalls := @wallcache[AIdx^];
+  LWalls := @TRendererWall8Local.wallcache[AIdx^];
   LNwalls := LWalls.numwalls;
   LW_height := TRendererTallColumnDrawers.dc_height;
   if LNwalls > 0 then
     if (LWalls.walls[LNwalls - 1].dc_x + 1 <> TRendererColumnDrawers.dc_x) or (LWalls.dc_height <> LW_height) then
     begin
       R_FlashWallColumns8(AIdx);
-      LWalls := @wallcache[AIdx^];
+      LWalls := @TRendererWall8Local.wallcache[AIdx^];
       LNwalls := 0;
     end;
 
@@ -583,9 +581,9 @@ class procedure TRendererWall8.R_InitWallsCache8;
 var
   LI: integer;
 begin
-  wallcache := nil;
-  wallcachesize := 0;
-  wallcacherealsize := 0;
+  TRendererWall8Local.wallcache := nil;
+  TRendererWall8Local.wallcachesize := 0;
+  TRendererWall8Local.wallcacherealsize := 0;
   TRendererWall8Local.R_GrowWallsCache8;
   midwalls8 := 0;
   lowerwalls8 := 1;
@@ -594,13 +592,13 @@ begin
   midwalls8b := 3;
   lowerwalls8b := 4;
   upperwalls8b := 5;
-  wallcache[midwalls8].numwalls := 0;
-  wallcache[lowerwalls8].numwalls := 0;
-  wallcache[upperwalls8].numwalls := 0;
-  wallcache[midwalls8b].numwalls := 0;
-  wallcache[lowerwalls8b].numwalls := 0;
-  wallcache[upperwalls8b].numwalls := 0;
-  wallcachesize := 6;
+  TRendererWall8Local.wallcache[midwalls8].numwalls := 0;
+  TRendererWall8Local.wallcache[lowerwalls8].numwalls := 0;
+  TRendererWall8Local.wallcache[upperwalls8].numwalls := 0;
+  TRendererWall8Local.wallcache[midwalls8b].numwalls := 0;
+  TRendererWall8Local.wallcache[lowerwalls8b].numwalls := 0;
+  TRendererWall8Local.wallcache[upperwalls8b].numwalls := 0;
+  TRendererWall8Local.wallcachesize := 6;
 
   if force_numwallrenderingthreads_8bit > 0 then
     TRendererWall8Local.numwallthreads8 := force_numwallrenderingthreads_8bit
@@ -629,7 +627,7 @@ begin
   for LI := 0 to TRendererWall8Local.numwallthreads8 - 1 do
     TRendererWall8Local.wallthreads8[LI].Free;
 
-  memfree(Pointer(wallcache), wallcacherealsize * SizeOf(batchwallrenderinfo8_t));
+  memfree(Pointer(TRendererWall8Local.wallcache), TRendererWall8Local.wallcacherealsize * SizeOf(batchwallrenderinfo8_t));
 end;
 
 //==============================================================================
@@ -646,7 +644,7 @@ begin
   midwalls8b := 3;
   lowerwalls8b := 4;
   upperwalls8b := 5;
-  wallcachesize := 6;
+  TRendererWall8Local.wallcachesize := 6;
 end;
 
 //==============================================================================
@@ -693,13 +691,13 @@ begin
     TRendererWall8Local.numwallthreads8 := LNewnumthreads;
   end;
 
-  LStep := wallcachesize / TRendererWall8Local.numwallthreads8;
+  LStep := TRendererWall8Local.wallcachesize / TRendererWall8Local.numwallthreads8;
   TRendererWall8Local.parms[0].start := 0;
   for LI := 1 to TRendererWall8Local.numwallthreads8 - 1 do
     TRendererWall8Local.parms[LI].start := Round(LStep * LI);
   for LI := 0 to TRendererWall8Local.numwallthreads8 - 2 do
     TRendererWall8Local.parms[LI].stop := TRendererWall8Local.parms[LI + 1].start - 1;
-  TRendererWall8Local.parms[TRendererWall8Local.numwallthreads8 - 1].stop := wallcachesize - 1;
+  TRendererWall8Local.parms[TRendererWall8Local.numwallthreads8 - 1].stop := TRendererWall8Local.wallcachesize - 1;
 
   for LI := 0 to TRendererWall8Local.numwallthreads8 - 2 do
     TRendererWall8Local.parms[LI].next := @TRendererWall8Local.parms[LI + 1];

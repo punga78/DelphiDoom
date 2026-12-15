@@ -230,6 +230,11 @@ type
   TRendererSoftLightsLocal = class sealed
   public
     class var
+      lightexturelookup: array[0..LIGHTTEXTURESIZE - 1] of lpost_t;
+      lighttexture: PLongWordArray;
+      lcolumns: array[0..MAXLIGHTTHREADS - 1] of lightparams_t;
+      drawcolumnlightmap: drawcolumnlightmap_t;
+      precalc32op1A: array[0..255] of precalc32op1_p;
       precalc32op1_calced: boolean;
   public
     class function RIT_AddAdditionalLights(mo: Pmobj_t): boolean; static;
@@ -268,10 +273,6 @@ begin
   soft_dynlights := ACache;
 end;
 
-var
-  lightexturelookup: array[0..LIGHTTEXTURESIZE - 1] of lpost_t;
-  lighttexture: PLongWordArray = nil;
-
 //==============================================================================
 //
 // R_InitLightTexture
@@ -298,18 +299,18 @@ var
   end;
 
 begin
-  if lighttexture = nil then
-    lighttexture := PLongWordArray(malloc(LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(LongWord)));
+  if TRendererSoftLightsLocal.lighttexture = nil then
+    TRendererSoftLightsLocal.lighttexture := PLongWordArray(malloc(LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(LongWord)));
   for i := 0 to LIGHTTEXTURESIZE - 1 do
   begin
-    lightexturelookup[i].topdelta := MAXINT;
-    lightexturelookup[i].length := 0;
+    TRendererSoftLightsLocal.lightexturelookup[i].topdelta := MAXINT;
+    TRendererSoftLightsLocal.lightexturelookup[i].length := 0;
     for j := 0 to LIGHTTEXTURESIZE - 1 do
     begin
       dist := sqrt(sqr(i - (LIGHTTEXTURESIZE shr 1)) + sqr(j - (LIGHTTEXTURESIZE shr 1)));
       if dist <= (LIGHTTEXTURESIZE shr 1) then
       begin
-        inc(lightexturelookup[i].length);
+        inc(TRendererSoftLightsLocal.lightexturelookup[i].length);
         c := round(dist * 512 / LIGHTTEXTURESIZE);
         if c > 255 then
           c := 0
@@ -323,12 +324,12 @@ begin
           c := _sigmoid(255 - c)
         else
           c := TDelphiRoutines.ibetween(round(255 * cos(c / 256 * pi / 2)), 0, 255);
-        lighttexture[i * LIGHTTEXTURESIZE + j] := c * lightmapcolorintensity;
-        if j < lightexturelookup[i].topdelta then
-          lightexturelookup[i].topdelta := j;
+        TRendererSoftLightsLocal.lighttexture[i * LIGHTTEXTURESIZE + j] := c * lightmapcolorintensity;
+        if j < TRendererSoftLightsLocal.lightexturelookup[i].topdelta then
+          TRendererSoftLightsLocal.lightexturelookup[i].topdelta := j;
       end
       else
-        lighttexture[i * LIGHTTEXTURESIZE + j] := 0;
+        TRendererSoftLightsLocal.lighttexture[i * LIGHTTEXTURESIZE + j] := 0;
     end;
   end;
 end;
@@ -340,8 +341,8 @@ end;
 //==============================================================================
 class procedure TRendererSoftLights.R_ShutDownLightTexture;
 begin
-  if lighttexture <> nil then
-    memfree(pointer(lighttexture), LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(LongWord));
+  if TRendererSoftLightsLocal.lighttexture <> nil then
+    memfree(pointer(TRendererSoftLightsLocal.lighttexture), LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(LongWord));
 end;
 
 //==============================================================================
@@ -643,15 +644,6 @@ begin
   if TRendererDynLights.numdlitems > 0 then
     qsort(0, TRendererDynLights.numdlitems - 1);
 end;
-
-var
-  lcolumns: array[0..MAXLIGHTTHREADS - 1] of lightparams_t;
-
-var
-  drawcolumnlightmap: drawcolumnlightmap_t;
-
-var
-  precalc32op1A: array[0..255] of precalc32op1_p;
 
 //==============================================================================
 //

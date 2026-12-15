@@ -209,11 +209,6 @@ type
 {$DEFINE WALL32_TC}
 {$I R_Wall32_BatchFuncs.inc}
 
-var
-  wallcache: Pbatchwallrenderinfo32_tArray;
-  wallcachesize: integer;
-  wallcacherealsize: integer;
-
 const
   MAXWALLTHREADS32 = 256;
 
@@ -232,6 +227,9 @@ type
   TRendererWall32Local = class sealed
   public
     class var
+      wallcache: Pbatchwallrenderinfo32_tArray;
+      wallcachesize: integer;
+      wallcacherealsize: integer;
       wallthreads32: array[0..MAXWALLTHREADS32 - 1] of TDThread;
       numwallthreads32: Integer;
       default_numwallrenderingthreads_32bit: integer;
@@ -442,7 +440,7 @@ class procedure TRendererWall32.R_FlashWallColumns32(const AIdx: PInteger);
 var
   LWalls: Pbatchwallrenderinfo32_t;
 begin
-  LWalls := @wallcache[AIdx^];
+  LWalls := @TRendererWall32Local.wallcache[AIdx^];
   if LWalls.numwalls = 0 then
     exit;
 
@@ -467,14 +465,14 @@ var
   LNwalls: integer;
   LW_height: integer;
 begin
-  LWalls := @wallcache[AIdx^];
+  LWalls := @TRendererWall32Local.wallcache[AIdx^];
   LNwalls := LWalls.numwalls;
   LW_height := TRendererTallColumnDrawers.dc_height;
   if LNwalls > 0 then
     if (LWalls.walls[LNwalls - 1].dc_x + 1 <> TRendererColumnDrawers.dc_x) or (LWalls.dc_height <> LW_height) then
     begin
       R_FlashWallColumns32(AIdx);
-      LWalls := @wallcache[AIdx^];
+      LWalls := @TRendererWall32Local.wallcache[AIdx^];
       LNwalls := 0;
     end;
 
@@ -556,9 +554,9 @@ class procedure TRendererWall32.R_InitWallsCache32;
 var
   LI: integer;
 begin
-  wallcache := nil;
-  wallcachesize := 0;
-  wallcacherealsize := 0;
+  TRendererWall32Local.wallcache := nil;
+  TRendererWall32Local.wallcachesize := 0;
+  TRendererWall32Local.wallcacherealsize := 0;
   TRendererWall32Local.R_GrowWallsCache32;
   midwalls32 := 0;
   lowerwalls32 := 1;
@@ -566,13 +564,13 @@ begin
   midwalls32b := 3;
   lowerwalls32b := 4;
   upperwalls32b := 5;
-  wallcache[midwalls32].numwalls := 0;
-  wallcache[lowerwalls32].numwalls := 0;
-  wallcache[upperwalls32].numwalls := 0;
-  wallcache[midwalls32b].numwalls := 0;
-  wallcache[lowerwalls32b].numwalls := 0;
-  wallcache[upperwalls32b].numwalls := 0;
-  wallcachesize := 6;
+  TRendererWall32Local.wallcache[midwalls32].numwalls := 0;
+  TRendererWall32Local.wallcache[lowerwalls32].numwalls := 0;
+  TRendererWall32Local.wallcache[upperwalls32].numwalls := 0;
+  TRendererWall32Local.wallcache[midwalls32b].numwalls := 0;
+  TRendererWall32Local.wallcache[lowerwalls32b].numwalls := 0;
+  TRendererWall32Local.wallcache[upperwalls32b].numwalls := 0;
+  TRendererWall32Local.wallcachesize := 6;
 
   if force_numwallrenderingthreads_32bit > 0 then
     TRendererWall32Local.numwallthreads32 := force_numwallrenderingthreads_32bit
@@ -601,7 +599,7 @@ begin
   for LI := 0 to TRendererWall32Local.numwallthreads32 - 1 do
     TRendererWall32Local.wallthreads32[LI].Free;
 
-  memfree(Pointer(wallcache), wallcacherealsize * SizeOf(batchwallrenderinfo32_t));
+  memfree(Pointer(TRendererWall32Local.wallcache), TRendererWall32Local.wallcacherealsize * SizeOf(batchwallrenderinfo32_t));
 end;
 
 //==============================================================================
@@ -618,7 +616,7 @@ begin
   midwalls32b := 3;
   lowerwalls32b := 4;
   upperwalls32b := 5;
-  wallcachesize := 6;
+  TRendererWall32Local.wallcachesize := 6;
 end;
 
 //==============================================================================
@@ -665,13 +663,13 @@ begin
     TRendererWall32Local.numwallthreads32 := LNewnumthreads;
   end;
 
-  LStep := wallcachesize / TRendererWall32Local.numwallthreads32;
+  LStep := TRendererWall32Local.wallcachesize / TRendererWall32Local.numwallthreads32;
   TRendererWall32Local.parms[0].start := 0;
   for LI := 1 to TRendererWall32Local.numwallthreads32 - 1 do
     TRendererWall32Local.parms[LI].start := Round(LStep * LI);
   for LI := 0 to TRendererWall32Local.numwallthreads32 - 2 do
     TRendererWall32Local.parms[LI].stop := TRendererWall32Local.parms[LI + 1].start - 1;
-  TRendererWall32Local.parms[TRendererWall32Local.numwallthreads32 - 1].stop := wallcachesize - 1;
+  TRendererWall32Local.parms[TRendererWall32Local.numwallthreads32 - 1].stop := TRendererWall32Local.wallcachesize - 1;
 
   for LI := 0 to TRendererWall32Local.numwallthreads32 - 2 do
     TRendererWall32Local.parms[LI].next := @TRendererWall32Local.parms[LI + 1];

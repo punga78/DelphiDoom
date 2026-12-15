@@ -722,6 +722,8 @@ type
     class var
       // just for profiling purposes
       framecount: integer;
+      pta_x, pta_y: fixed_t;
+      pta_ret: angle_t;
   public
     class function R_NetGame: IEngineNetGame; static;
     class function R_PointOnSide32(const AX: fixed_t; const AY: fixed_t; const ANode: Pnode_t): boolean; static;
@@ -1377,10 +1379,6 @@ begin
   result := 0;
 end;
 
-var
-  pta_x, pta_y: fixed_t;
-  pta_ret: angle_t;
-
 //==============================================================================
 //
 // R_PointToAngleEx
@@ -1391,17 +1389,17 @@ begin
   AX := AX - viewx;
   AY := AY - viewy;
 
-  if AX = pta_x then
-    if AY = pta_y then
+  if AX = TRendererMainLocal.pta_x then
+    if AY = TRendererMainLocal.pta_y then
     begin
-      Result := pta_ret;
+      Result := TRendererMainLocal.pta_ret;
       Exit;
     end;
 
   result := TRendererMainLocal.R_PointToAngleEx1(AX, AY);
-  pta_x := AX;
-  pta_y := AY;
-  pta_ret := Result;
+  TRendererMainLocal.pta_x := AX;
+  TRendererMainLocal.pta_y := AY;
+  TRendererMainLocal.pta_ret := Result;
 end;
 
 //==============================================================================
