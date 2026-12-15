@@ -51,9 +51,11 @@ end;
 
 procedure TTestXcomSmoothingOptions.DovrebberoEssereSpenteSenzaNullaNelFile;
 begin
-  Assert.AreEqual(2, FRows.Count);
+  Assert.AreEqual(3, FRows.Count);
   Assert.IsFalse(FRows.IsOn(0));
   Assert.IsFalse(FRows.IsOn(1));
+  Assert.IsFalse(FRows.IsOn(2));
+  Assert.IsFalse(TXcomSmoothingOptions.SmoothCamera(FOptions));
   Assert.IsFalse(TXcomSmoothingOptions.SmoothSprites(FOptions));
   Assert.IsFalse(TXcomSmoothingOptions.SmoothMovement(FOptions));
 end;
@@ -65,6 +67,9 @@ begin
   Assert.IsFalse(TXcomSmoothingOptions.SmoothSprites(FOptions));
   FRows.SetOn(1, False);
   Assert.IsFalse(TXcomSmoothingOptions.SmoothMovement(FOptions));
+  FRows.SetOn(2, True);
+  Assert.IsTrue(TXcomSmoothingOptions.SmoothCamera(FOptions));
+  Assert.IsFalse(TXcomSmoothingOptions.SmoothMovement(FOptions));
 end;
 
 procedure TTestXcomSmoothingOptions.UnaRigaCheNonCEDovrebbeSollevare;
@@ -72,7 +77,7 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      FRows.IsOn(2);
+      FRows.IsOn(3);
     end, EArgumentOutOfRangeException);
 end;
 

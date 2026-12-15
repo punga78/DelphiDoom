@@ -288,9 +288,16 @@ gioco alla volta) si disegna con un passo di ritardo, percorrendo l'ultima fase 
 (`TXcomWalkSmoother`, `Games\Xcom\Battlescape`): a 60 fotogrammi al secondo il movimento e' di un pixel di gioco alla
 volta. Non si indovina il passo successivo: un'unita' che si ferma o gira non va mai oltre la sua posizione. Vale
 anche senza "32-bit drawing"; la risoluzione resta quella del gioco (320x200), quindi il guadagno e' di un passaggio
-intermedio per fase, di piu' con velocita' di battaglia lente. **Non fatti**: la camera (lo scorrimento ai bordi e con
-i tasti va gia' a 15 ms; i salti di centratura restano salti), la rotazione del globo e il movimento dei velivoli
-sul Geoscape, i fotogrammi delle gambe (restano quelli delle fasi).
+intermedio per fase, di piu' con velocita' di battaglia lente. **Camera (smoothCamera, terza riga)**: quando la camera si centra su una posizione allo stesso livello
+(TXcomCamera.CenterOnPosition con ridisegno: selezione dell'unita', cammino che la segue, minimappa) il salto diventa
+uno scorrimento (TXcomCameraGlide, Games\Xcom\Battlescape): la mappa e' disegnata dal vecchio offset al nuovo in 150 ms
+(60-250 ms, la durata e' il tempo tra due salti, cosi' chi segue un'unita' che cammina non si ferma in mezzo; salti
+piu' lunghi di 640 pixel restano salti; cambio di livello e proiettili in volo restano come prima). La camera, la
+scelta delle tegole col mouse e la logica hanno l'offset vero: TXcomBattleMap.Draw sposta l'offset solo mentre
+disegna e lo rimette. Lo scorrimento ai bordi e con i tasti andava gia' a 15 ms.
+**Non fatti**: la rotazione e la centratura del globo (il centro e' nel salvataggio: servirebbe un centro di disegno a
+parte, con la cache dei poligoni) e il movimento dei velivoli e degli UFO sul Geoscape, i fotogrammi delle gambe
+(restano quelli delle fasi).
 
 **Da misurare e guardare** (non eseguito in questa sessione): PNG identici a opzioni spente a 8 e 32 bit
 (`Tools\Verifica\176\Run-XcomBattleScene.ps1`), millisecondi per fotogramma a coppie con `smoothSprites` acceso a 2x,

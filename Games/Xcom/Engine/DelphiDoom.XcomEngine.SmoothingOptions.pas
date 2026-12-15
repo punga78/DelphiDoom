@@ -2,7 +2,7 @@
 {                                                                              }
 {  DelphiDoom: xcom engine library - the two settings of the smoother drawing  }
 {  of the battle: smooth edges of the sprites (issue 207) and smooth walking   }
-{  of the units (issue 208)                                                    }
+{  of the units and scrolling of the camera (issue 208)                        }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 3 or later           }
 {                                                                              }
@@ -27,15 +27,18 @@ type
     const
       SMOOTH_SPRITES_ID = 'smoothSprites';
       SMOOTH_MOVEMENT_ID = 'smoothMovement';
+      SMOOTH_CAMERA_ID = 'smoothCamera';
     /// <summary>The options the rows read and write (not owned)</summary>
     constructor Create(AOptions: TXcomOptions);
     /// <summary>True when the sprites of the battle are enlarged with smooth edges</summary>
     class function SmoothSprites(AOptions: TXcomOptions): Boolean; static;
     /// <summary>True when the walking units are drawn between two steps</summary>
     class function SmoothMovement(AOptions: TXcomOptions): Boolean; static;
+    /// <summary>True when the camera scrolls to a unit instead of jumping</summary>
+    class function SmoothCamera(AOptions: TXcomOptions): Boolean; static;
     /// <summary>The title of the section, shared with the other settings of the program</summary>
     function Heading: string;
-    /// <summary>Two rows: smooth sprites, smooth unit movement</summary>
+    /// <summary>Three rows: smooth sprites, smooth unit movement, smooth camera</summary>
     function Count: Integer;
     /// <summary>The text of the row</summary>
     function Title(AIndex: Integer): string;
@@ -59,13 +62,14 @@ const
   SHeading = 'DELPHIDOOM';
   STrue = 'true';
   SFalse = 'false';
-  ROW_COUNT = 2;
+  ROW_COUNT = 3;
   ROW_IDS: array[0..ROW_COUNT - 1] of string = (TXcomSmoothingOptions.SMOOTH_SPRITES_ID,
-    TXcomSmoothingOptions.SMOOTH_MOVEMENT_ID);
-  ROW_TITLES: array[0..ROW_COUNT - 1] of string = ('Smooth sprites (32-bit)', 'Smooth unit movement');
+    TXcomSmoothingOptions.SMOOTH_MOVEMENT_ID, TXcomSmoothingOptions.SMOOTH_CAMERA_ID);
+  ROW_TITLES: array[0..ROW_COUNT - 1] of string = ('Smooth sprites (32-bit)', 'Smooth unit movement', 'Smooth camera');
   ROW_DESCRIPTIONS: array[0..ROW_COUNT - 1] of string = (
     'With 32-bit drawing at 2x to 4x the sprites and tiles of the battle are enlarged with smooth edges.',
-    'Walking units move a pixel at a time between two steps of the battle. The game itself does not change.');
+    'Walking units move a pixel at a time between two steps of the battle. The game itself does not change.',
+    'The camera scrolls to a unit it centers on instead of jumping. The game itself does not change.');
 
 constructor TXcomSmoothingOptions.Create(AOptions: TXcomOptions);
 begin
@@ -92,6 +96,11 @@ end;
 class function TXcomSmoothingOptions.SmoothMovement(AOptions: TXcomOptions): Boolean;
 begin
   Result := Flag(AOptions, SMOOTH_MOVEMENT_ID);
+end;
+
+class function TXcomSmoothingOptions.SmoothCamera(AOptions: TXcomOptions): Boolean;
+begin
+  Result := Flag(AOptions, SMOOTH_CAMERA_ID);
 end;
 
 function TXcomSmoothingOptions.IdOf(AIndex: Integer): string;
