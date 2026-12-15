@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomSurface.Types;
 
+{$I DelphiDoom.XcomSurface.inc}
+
 interface
 
 uses
@@ -26,10 +28,16 @@ type
     Y: SmallInt;
     W: Word;
     H: Word;
+    /// <summary>A rectangle whose values are cut to 16 bits as the C++ assignment to the SDL_Rect fields does</summary>
     class function Make(AX, AY, AW, AH: Integer): TXcomRect; static;
   end;
 
   PXcomRect = ^TXcomRect;
+
+  /// <summary>The part of a blit that is left after the clipping of SDL_UpperBlit</summary>
+  TXcomBlitClip = record
+    SourceX, SourceY, DestX, DestY, Width, Height: Integer;
+  end;
 
   /// <summary>GraphSubset of OpenXcom: a rectangle given as two half open ranges</summary>
   TXcomGraphSubset = record
@@ -37,9 +45,13 @@ type
     EndX: Integer;
     BegY: Integer;
     EndY: Integer;
+    /// <summary>The subset [ABegX, AEndX) x [ABegY, AEndY)</summary>
     class function Make(ABegX, AEndX, ABegY, AEndY: Integer): TXcomGraphSubset; static;
+    /// <summary>GraphSubset::offset: the same subset moved by AX, AY</summary>
     function Offset(AX, AY: Integer): TXcomGraphSubset;
+    /// <summary>The width: EndX - BegX (negative if the range is reversed)</summary>
     function SizeX: Integer;
+    /// <summary>The height: EndY - BegY (negative if the range is reversed)</summary>
     function SizeY: Integer;
     /// <summary>GraphSubset::intersection: an empty intersection keeps the start and ends there</summary>
     class function Intersection(const AFirst, ASecond: TXcomGraphSubset): TXcomGraphSubset; static;
