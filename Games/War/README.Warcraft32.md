@@ -110,6 +110,12 @@ con `TWarRunner`. Nessun `{$IFDEF}`.
   centro come nel C; il C e' mono: il pan non esiste; con la nebbia accesa un suono nella nebbia non si sente).
 - I **filmati**: l'introduzione (CAVE1..TITLE, vedi sopra) e' nel gestore delle scene; i **finali** (HFINALE, OFINALE), `WIN`, `LOSE` e i
   filmati delle mappe (HMAP, OMAP: non sono sul disco) **non sono ancora collegati** alle scene di fine campagna e della mappa.
+- **Obiettivi delle missioni 3-12** (issue #253): il remake li ha solo per le missioni 1 e 2; il port aggiunge le regole degli script
+  di War1gus. Si vince senza piu' unita' ne' edifici nemici e si perde senza unita', salvo: umani 4 (sotto), umani 7 (vanno liberati
+  anche i contadini: basta arrivare a una casella da loro), orchi 6 (al nemico deve restare solo la torre, che non va abbattuta),
+  orchi 8 (liberare Garona e portarla a (33, 61), senza farla morire). Vinta la seconda missione si passa alla terza (la fine della
+  demo solo con i dati della demo); vinta la dodicesima si torna al menu. I salvataggi delle versioni precedenti sono rifiutati.
+  **Non giocate a mano**.
 - **Missione 4 degli umani** (issue #253): il livello 123 ha cinque unita' feriti (`WAR_UNIT_WOUNDED`) senza statistiche nelle tabelle
   del remake, e il C si ferma con un `assert`; il port da' loro statistiche proprie (60 punti ferita, non si muovono ne' combattono,
   `Games\War\CLAUDE.md`), quindi il livello si crea. **Regola di campagna** (da War1gus, `Games\War\CLAUDE.md`, "Regola di campagna dei

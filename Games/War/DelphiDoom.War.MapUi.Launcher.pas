@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.Launcher;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -37,19 +39,24 @@ type
     FHasServices: Boolean;
     FPortMissions: IWarPortMissions;
   public
+    /// <summary>The services of the game that do not change from a map to the next</summary>
     constructor Create(const ALevels: IWarLevelLoader; const AGraphics: IWarGraphics; const AUnits: IWarUnitCatalog;
       const AObjectives: IWarObjectives; const ARandom: IWarRandom; AUnsignedDirections: Boolean);
+    /// <summary>IWarMapServicesTarget: the services of the game of the scenes</summary>
     procedure AttachServices(const AServices: TWarSceneServices);
     /// <summary>The rules of missions that the port adds to the table of the C; nil (the default) gives none</summary>
     property PortMissions: IWarPortMissions read FPortMissions write FPortMissions;
+    /// <summary>The scene of a level of the campaign</summary>
     function CreateCampaignMap(AMapType: Integer): IWarScene;
+    /// <summary>The scene of a custom game</summary>
     function CreateCustomMap(AMapIndex, APlayerRace, AEnemyRace: Integer): IWarScene;
   end;
 
 implementation
 
 uses
-  DelphiDoom.War.Map.CustomGame, DelphiDoom.War.Level.CustomLevel, DelphiDoom.War.MapUi.Scene;
+  DelphiDoom.War.Map.CustomGame, DelphiDoom.War.Level.CustomLevel, DelphiDoom.War.MapUi.SceneSetup,
+  DelphiDoom.War.MapUi.Scene;
 
 resourcestring
   SWarLauncherNoServices = 'The maker of the maps has not been given the services of the game';
