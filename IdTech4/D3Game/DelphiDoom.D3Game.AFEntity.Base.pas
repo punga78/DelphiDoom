@@ -5,8 +5,9 @@
 {  Port of Doom 3 (id Software): game\AFEntity.h, AFEntity.cpp                 }
 {  (idAFEntity_Base: Spawn, LoadAF, Think, BodyForClipModelId,                 }
 {  GetPhysicsToVisualTransform, UpdateAnimationControllers, Collide are the    }
-{  defaults of the base class). The figure is the one of DelphiDoom.D3Game.AF  }
-{  with its minimal physics. Not ported: Save, Restore, SaveState, LoadState,  }
+{  defaults of the base class). The figure is the one of DelphiDoom.D3Game.AF; }
+{  LoadFigure is the af.Load that idActor::LoadAF also uses.                   }
+{  Not ported: Save, Restore, SaveState, LoadState,                            }
 {  AddBindConstraints, GetImpactInfo/ApplyImpulse/AddForce of the entity (the  }
 {  physics answers them), the combat model (SetCombatModel, LinkCombat), the   }
 {  bouncing sounds, DropAFs, ShowEditingDialog, setConstraintPosition.         }
@@ -42,8 +43,21 @@ type
     FSpawnOrigin: TIdVec3;
     FSpawnAxis: TIdMat3;
   protected
-    /// <summary>idAFEntity_Base::LoadAF: false when the entity has no <c>articulatedFigure</c></summary>
-    function LoadAF: Boolean;
+    /// <summary>
+    ///   Whether the services that a figure needs are there (the declarations, a game with a clip); if not, a warning
+    ///   and false
+    /// </summary>
+    function CanLoadFigure: Boolean;
+    /// <summary>
+    ///   af.SetAnimator + af.Load: creates the figure of the file in the space of the model, not started; false (with
+    ///   a warning) when it cannot be loaded
+    /// </summary>
+    function LoadFigure(const AFileName: AnsiString): Boolean;
+    /// <summary>
+    ///   idAFEntity_Base::LoadAF: false when the entity has no <c>articulatedFigure</c>; the figure is started where
+    ///   the entity is, a figure that does not load is an error of the game
+    /// </summary>
+    function LoadAF: Boolean; virtual;
     /// <summary>idAFEntity_Base::UpdateAnimationControllers</summary>
     function UpdateAnimationControllers: Boolean; override;
     /// <summary>idAFEntity_Base::GetPhysicsToVisualTransform</summary>
@@ -99,26 +113,35 @@ begin
   LSelf.FSpawnAxis := LSelf.GetPhysics.GetAxis;
 end;
 
-function TD3AFEntityBase.LoadAF: Boolean;
+function TD3AFEntityBase.CanLoadFigure: Boolean;
+begin
+  Result := Assigned(FFigures) and Assigned(Game) and Assigned(Game.GetClip);
+  if (not Result) and Assigned(Game) then
+    Game.Warning(AnsiString(Format(SNoFigureServices, [string(GetName)])));
+end;
+
+function TD3AFEntityBase.LoadFigure(const AFileName: AnsiString): Boolean;
 var
-  LFileName: AnsiString;
   LGravity: Single;
 begin
-  if not SpawnArgs.GetString('articulatedFigure', '*unknown*', LFileName) then
-    Exit(False);
-  if (not Assigned(FFigures)) or (not Assigned(Game)) or (not Assigned(Game.GetClip)) then
-  begin
-    if Assigned(Game) then
-      Game.Warning(AnsiString(Format(SNoFigureServices, [string(GetName)])));
-    Exit(False);
-  end;
-
   LGravity := D3_DEFAULT_GRAVITY;
   if Assigned(FGravity) then
     LGravity := FGravity.GetGravity;
+  FreeAndNil(FAF);
   FAF := TD3AF.Create(Self, Animator, World, Game, Game.GetClip, FFigures, CreatePhysicsHost,
     TIdVec3.Create(0.0, 0.0, -LGravity));
-  if not FAF.Load(LFileName) then
+  Result := FAF.Load(AFileName);
+end;
+
+function TD3AFEntityBase.LoadAF: Boolean;
+var
+  LFileName: AnsiString;
+begin
+  if not SpawnArgs.GetString('articulatedFigure', '*unknown*', LFileName) then
+    Exit(False);
+  if not CanLoadFigure then
+    Exit(False);
+  if not LoadFigure(LFileName) then
     World.Error(AnsiString(Format(SLoadFailed, [string(LFileName), string(GetName)])));
   FAF.Start;
 

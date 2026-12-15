@@ -24,7 +24,7 @@ interface
 uses
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Local,
-  DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.GravityCVar.Intf;
+  DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Figures.Intf;
 
 type
   /// <summary>
@@ -35,9 +35,10 @@ type
   public
     /// <summary>The three classes with their events, spawn functions and factories</summary>
     /// <param name="AGravity">g_gravity; nil for the default value</param>
+    /// <param name="AFigures">the declarations of the figures (<c>ragdoll</c>); nil: no actor has a ragdoll</param>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents; const AGame: TD3GameLocal;
       const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation;
-      const AGravity: ID3GravityCVar = nil); static;
+      const AGravity: ID3GravityCVar = nil; const AFigures: ID3ArticulatedFigures = nil); static;
   end;
 
 implementation
@@ -55,16 +56,18 @@ const
 
 class procedure TD3AIClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
   const AGame: TD3GameLocal; const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation;
-  const AGravity: ID3GravityCVar);
+  const AGravity: ID3GravityCVar; const AFigures: ID3ArticulatedFigures);
 var
   LGame: TD3GameLocal;
   LAnimation: ID3Animation;
   LGravity: ID3GravityCVar;
+  LFigures: ID3ArticulatedFigures;
   LType: TD3TypeInfo;
 begin
   LGame := AGame;
   LAnimation := AAnimation;
   LGravity := AGravity;
+  LFigures := AFigures;
   AClasses.Declare(SAttachmentClass, SAnimatedEntityClass,
     function: TD3Class
     begin
@@ -72,13 +75,23 @@ begin
     end, TD3Entity.SpawnClass);
   TD3ActorEvents.Declare(AClasses.Declare(SActorClass, SGibbableClass,
     function: TD3Class
+    var
+      LActor: TD3Actor;
     begin
-      Result := TD3Actor.Create(LGame, LGame, LAnimation);
+      LActor := TD3Actor.Create(LGame, LGame, LAnimation);
+      if Assigned(LFigures) then
+        LActor.SetFigureServices(LFigures, LGravity);
+      Result := LActor;
     end, TD3Actor.SpawnClass), ADefinitions);
   LType := AClasses.Declare(SAIClass, SActorClass,
     function: TD3Class
+    var
+      LAI: TD3AI;
     begin
-      Result := TD3AI.Create(LGame, LGame, LAnimation, LGravity);
+      LAI := TD3AI.Create(LGame, LGame, LAnimation, LGravity);
+      if Assigned(LFigures) then
+        LAI.SetFigureServices(LFigures, LGravity);
+      Result := LAI;
     end, TD3AI.SpawnClass);
   TD3AI.DeclareEvents(LType, AEvents);
   TD3AIEvents.Declare(LType, ADefinitions, AGame);

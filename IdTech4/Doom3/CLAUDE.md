@@ -10,7 +10,7 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 |---|---|
 | `Engine` (`TD3Engine`) | composition root: console, file system, `idCommon`, tasti, usercmd, sessione, `TD3LifecycleServices` |
 | `Application` (`TD3HeadlessApplication`) | opzioni, fotogrammi, riepilogo, codici di uscita |
-| `EngineSteps` | `ID3StartupSteps`: cvar, comando `map` (`Session_Map_f`), crea e libera il gioco (`LoadGameDLL`) |
+| `EngineSteps` | `ID3StartupSteps`: cvar, comandi `map` (`Session_Map_f`) e `damage` (`Cmd_Damage_f`, del gioco: `TD3DamageCommand`), crea e libera il gioco (`LoadGameDLL`) |
 | `Files`, `EngineFile` | `Framework\Wad` dietro `IIdLibFileSystem`, `ID3CommonFileSystem`, `ID3FileSystemSetup` |
 | `CVars` | `ICVarSystem` dietro i contratti dei cvar di `D3Host`; registra i cvar del motore |
 | `ProcessSystem` | le `Sys_*`: `Quit`/`Error` sollevano `ED3ProgramExit` |

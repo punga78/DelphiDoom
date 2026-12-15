@@ -126,6 +126,8 @@ type
     JointFrictionScale: Single;
     /// <summary>af_contactFrictionScale (0: the scale of the figure)</summary>
     ContactFrictionScale: Single;
+    /// <summary>af_testSolid: the bodies of a ragdoll that start in solid are pushed out</summary>
+    TestSolid: Boolean;
     /// <summary>The defaults of SysCvar.cpp</summary>
     class function Defaults: TD3AFSettings; static;
   end;
@@ -149,6 +151,7 @@ begin
   Result.TimeScale := 1.0;
   Result.JointFrictionScale := 0.0;
   Result.ContactFrictionScale := 0.0;
+  Result.TestSolid := True;
 end;
 
 end.

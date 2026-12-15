@@ -7,7 +7,8 @@
 {  Event_AllowMovement, the one of setBoneMod, Event_TurnTo, TurnToPos,        }
 {  TurnToEntity, FacingIdeal, GetTurnDelta, GetCurrentYaw, Get/SetTurnRate,    }
 {  AnimTurn, SetTalkState, MoveToEntity, MoveToPosition, MoveStatus,          }
-{  WaitMove, Get/SetMoveType, SaveMove, RestoreMove and GetObstacle).         }
+{  WaitMove, Get/SetMoveType, SaveMove, RestoreMove, GetObstacle, Kill,       }
+{  RealKill, BecomeRagdoll, StopRagdoll, WaitAction and StopThinking).         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -35,11 +36,15 @@ type
   ///   <c>canBecomeSolid</c>, <c>becomeSolid</c>, <c>randomPath</c>, <c>stopMove</c>, <c>heardSound</c>,
   ///   <c>allowMovement</c>, <c>setBoneMod</c>, the turning ones, <c>setTalkState</c> and the ones of the move:
   ///   <c>moveToEntity</c>, <c>moveToPosition</c>, <c>moveStatus</c>, <c>waitMove</c>, <c>getMoveType</c>,
-  ///   <c>setMoveType</c>, <c>saveMove</c>, <c>restoreMove</c> and <c>getObstacle</c>. Nothing alerts the AIs here, so
+  ///   <c>setMoveType</c>, <c>saveMove</c>, <c>restoreMove</c> and <c>getObstacle</c>; and the death: <c>kill</c>
+  ///   (which posts <c>&lt;kill&gt;</c>), <c>becomeRagdoll</c>, <c>stopRagdoll</c>, <c>waitAction</c>,
+  ///   <c>stopThinking</c>. Nothing alerts the AIs here, so
   ///   <c>heardSound</c> answers nobody.
   /// </summary>
   TD3AIEvents = class sealed
   strict private
+    class procedure DeclareDeath(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
+      const AGame: TD3GameLocal); static;
     class procedure DeclareMovement(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry); static;
     class procedure DeclareMoveControl(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
       const AGame: TD3GameLocal); static;
@@ -95,11 +100,67 @@ begin
       if Assigned(LThreads) then
         LThreads.ReturnEntity(-1);
     end);
+  DeclareDeath(AType, ARegistry, LGame);
   DeclareMovement(AType, ARegistry);
   DeclareTurning(AType, ARegistry);
   DeclareTurnQueries(AType, ARegistry, LGame);
   DeclareMoveControl(AType, ARegistry, LGame);
   DeclareMoveQueries(AType, ARegistry, LGame);
+end;
+
+class procedure TD3AIEvents.DeclareDeath(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
+  const AGame: TD3GameLocal);
+var
+  LGame: TD3GameLocal;
+  LRealKill: TDoomScriptEventDef;
+begin
+  LGame := AGame;
+  LRealKill := ARegistry.Define('<kill>');
+  AType.AddEvent(LRealKill,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).RealKill;
+    end);
+  AType.AddEvent(ARegistry.Define('kill'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).PostEventMS(LRealKill, 0);
+    end);
+  AType.AddEvent(ARegistry.Define('becomeRagdoll', '', 'd'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LResult: Boolean;
+      LThreads: ID3ScriptThreads;
+    begin
+      LResult := TD3AI(ATarget).StartRagdoll;
+      LThreads := LGame.GetScriptThreads;
+      if Assigned(LThreads) then
+        LThreads.ReturnInteger(Ord(LResult));
+    end);
+  AType.AddEvent(ARegistry.Define('stopRagdoll'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).StopRagdoll;
+    end);
+  AType.AddEvent(ARegistry.Define('waitAction', 's'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if not Assigned(LThreads) then
+        Exit;
+      // the interpreter calls the event again at every frame until finishAction clears the wait state
+      if LThreads.BeginMultiFrameEvent(ATarget, AEvent) then
+        TD3AI(ATarget).Anims.WaitState := AArgs[0].StringValue;
+      if TD3AI(ATarget).Anims.WaitState = '' then
+        LThreads.EndMultiFrameEvent(ATarget, AEvent);
+    end);
+  AType.AddEvent(ARegistry.Define('stopThinking'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).StopThinking;
+    end);
 end;
 
 class procedure TD3AIEvents.DeclareMoveControl(const AType: TD3TypeInfo;
