@@ -671,5 +671,5 @@ Licenza: tutte le parti nuove derivano da `AF.cpp`, `Actor.cpp`, `ai/AI.cpp`, `a
 - **Misurato in `mars_city1`** (Win32 e Win64, 600 fotogrammi, uguali): 2055 entita', avvisi 0 -> 1
   (`Couldn't load sound 'guisounds.wav' using default`: uno `s_shader` `guisounds` senza dichiarazione; il C++
   da' lo stesso avviso alla lettura dello shader implicito), 112 emettitori (105 in suono), 105 canali, 104 blocchi
-  (103 con suono, picco 8192, al piu' 4 suoni in un blocco), 12 s a Win32.
+  (103 con suono, picco 8192, al piu' 4 suoni in un blocco); uscite uguali a quelle di prima salvo le righe del suono e l'avviso (cartella di salvataggio nuova per ogni corsa). Tempi indicativi (una corsa, VM condivisa): Win32 da 9-11 s a 10-15 s, Win64 da 10-15 s a 15-16 s; causa probabile la decodifica intera di ogni OGG al primo suono.
 - Test `D3Game.SoundWorld` (7, progetto `Tests.D3Host`); `TD3MapRig.Create` ha il parametro facoltativo del mondo.
