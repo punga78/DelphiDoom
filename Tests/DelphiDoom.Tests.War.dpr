@@ -420,6 +420,7 @@ uses
   DelphiDoom.Tests.War.ModelMove in 'Source\DelphiDoom.Tests.War.ModelMove.pas',
   DelphiDoom.Tests.War.PushingSteering in 'Source\DelphiDoom.Tests.War.PushingSteering.pas',
   DelphiDoom.Tests.War.MoveMapEdge in 'Source\DelphiDoom.Tests.War.MoveMapEdge.pas',
+  DelphiDoom.Tests.War.FollowBlocked in 'Source\DelphiDoom.Tests.War.FollowBlocked.pas',
   DelphiDoom.Tests.War.AppMapSymbols in 'Source\DelphiDoom.Tests.War.AppMapSymbols.pas',
   DelphiDoom.Tests.War.AppCrashReport in 'Source\DelphiDoom.Tests.War.AppCrashReport.pas',
   DelphiDoom.Tests.War.CombatScenario in 'Source\DelphiDoom.Tests.War.CombatScenario.pas',

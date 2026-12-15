@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Repair;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
@@ -24,8 +26,8 @@ type
   ///   A worker that has been told to repair (or to build) a building: if the building is gone or is collapsing the
   ///   worker goes idle; if it is not within reach (the range of the worker, in tiles, from the nearest tile of the
   ///   building) it follows it; when it is there it starts repairing. It is the state that a worker has when it is sent to
-  ///   build a building too: the build state of the building waits for the worker. The follow state is not ported yet
-  ///   in this model: until it is registered the worker that has to walk stays in this state
+  ///   build a building too: the build state of the building waits for the worker. Its follow may end in range by tiles
+  ///   after a blocked move (issue #253, see TWarFollowState)
   /// </summary>
   TWarRepairState = class
   public
@@ -96,7 +98,11 @@ begin
       LFollow := AMachine.CreateFollow(LSlot, LContext.Pool.Slots[LBuilding]^.Id, LPoint,
         LRange * WAR_MEGA_TILE_SIZE);
       if Assigned(LFollow) then
+      begin
+        // the follow may end in range by tiles after a blocked move (a difference of the port, issue #253)
+        LFollow^.EnoughInRange := True;
         AMachine.PushState(LSlot, PWarStateBase(LFollow), WAR_CAUSE_COMPLETION);
+      end;
       Continue;
     end;
     // the worker is at the building: start to repair

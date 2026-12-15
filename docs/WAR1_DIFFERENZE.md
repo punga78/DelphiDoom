@@ -67,6 +67,7 @@ e' una seconda interpretazione (con regole sue) e va usato come indizio, mai com
 5. Il remake non ha formazioni, ne' comando di pattuglia, ne' colori per fazione (il remake e', in tutto, piu' povero dell'originale).
 6. Caricamento di un salvataggio: replay dell'intera storia (lento in partite lunghe).
 7. Debug: righe oblique con una coordinata in (-1, 0) e alfa parziali non uguali a SDL (limiti dichiarati in #197).
+8. Operaio fermo accanto al cantiere (2026-12-15, prova a mano su umani 2): lo stato che spinge un follow (riparazione, attacco, ...) controlla la portata in caselle (`wu_unitInRange`, distanza di Chebyshev), il follow la distanza in pixel dal punto piu' vicino (`range * 16`). Su una casella in diagonale all'angolo dell'edificio, con l'evitamento che tiene l'unita' fuori dal centro della casella, l'unita' e' in portata ma a piu' di 16 pixel: il move finisce bloccato dopo 3 s, il follow ne spinge un altro e il C (senza `onResume`) gira cosi' per sempre, senza messaggio; l'edificio resta al 0%. Sui dati veri: circa 1 sito su 17 vicino al contadino di umani 2 e 1 su 11 di orchi 2, per qualunque edificio (non dipende dal tipo: fattoria, fucina e chiesa allo stesso sito). **Nel port**: dopo un move bloccato, essere in portata in caselle basta al follow (`TWarFollowState`, campo `ChildBlocked`); le storie senza move bloccati non cambiano.
 
 ## 5. Lista di controllo per la giocata a mano (Warcraft32)
 
