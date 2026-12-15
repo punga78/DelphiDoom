@@ -78,13 +78,6 @@ var
   // named apart from the variable of i_video (issue #252)
   soft_fixstallhack: boolean = true;
 
-//==============================================================================
-//
-// DoomMain
-//
-//==============================================================================
-procedure DoomMain;
-
 var
   // the size of the desktop when the program starts; named apart from NATIVEWIDTH and NATIVEHEIGHT of i_main
   // (issue #252)
@@ -139,7 +132,10 @@ type
     class function GL_Initialized: boolean; static;
     /// <summary>Shows the back buffer</summary>
     class procedure GL_SwapBuffers; static;
-    /// <summary>Entry point of the OpenGL program</summary>
+    /// <summary>
+    ///   Entry point of the OpenGL program, called by the GL*32.dpr on the name of this class (DoomMain of i_main is
+    ///   the software twin)
+    /// </summary>
     class procedure DoomMain; static;
   end;
 
@@ -190,11 +186,6 @@ const
   ERROR_OFFSET = 20;
   SMissingWindowMessages = 'GL_ConfigureWindowMessages() was not called: the window messages are missing';
 
-
-procedure DoomMain;
-begin
-  TGlMainRoutines.DoomMain;
-end;
 
 //==============================================================================
 //
