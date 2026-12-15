@@ -92,6 +92,22 @@ type
     /// <summary>The pixel has this color in place of the one of the palette (ignored outside the surface)</summary>
     procedure SetColor(AX, AY: Integer; AColor: Cardinal);
     /// <summary>
+    ///   SetColor for ACount pixels of a row from (AX, AY): the pixel AX + n takes AColors[n] where AMask[n] is not 0.
+    ///   The same as SetColor pixel by pixel, in one call (the pixels outside the surface are ignored)
+    /// </summary>
+    procedure SetRowColors(AX, AY, ACount: Integer; AColors: PCardinal; AMask: PByte);
+    /// <summary>
+    ///   SetColor for every pixel of ARunCount runs, in their order, the colors taken from AColors (the field First
+    ///   of a run is the index of its first color). The same as SetColor pixel by pixel, in one call (the pixels
+    ///   outside the surface are ignored)
+    /// </summary>
+    procedure SetColorRuns(ARuns: PXcomColorRun; ARunCount: Integer; AColors: PCardinal);
+    /// <summary>
+    ///   The 256 colors of the palette ($FFRRGGBB), for who works out many colors at once (ShadedColor): valid
+    ///   until the next SetPalette or the end of the overlay
+    /// </summary>
+    function PaletteColors: PCardinal;
+    /// <summary>
     ///   The color of a shade between two of the ramp of a color group: APosition is in parts of 256 of a shade
     ///   level, from the lightest color of the group (0). Over 15 it goes to color 15 of the palette, as the shading
     ///   of the game does
@@ -211,31 +227,51 @@ procedure TXcomBlendOverlay.Cover(ASprite: TXcomSurface; AX, AY: Integer; const 
 var
   LX: Integer;
   LY: Integer;
-  LTargetX: Integer;
-  LTargetY: Integer;
-  LIndex: Integer;
+  LWidth: Integer;
+  LFirstX: Integer;
+  LLastX: Integer;
+  LFirstY: Integer;
+  LLastY: Integer;
   LPixels: TBytes;
+  LSource: PByte;
+  LValid: PByte;
 begin
-  if (not Assigned(ASprite)) or Outside(AX, AY, ASprite.Width, ASprite.Height) then
+  if not Assigned(ASprite) then
+    Exit;
+  LWidth := ASprite.Width;
+  if Outside(AX, AY, LWidth, ASprite.Height) then
+    Exit;
+  // the pixels of the sprite that are in the range and in the rectangle that holds every blend (inside the surface)
+  LFirstX := Max(Max(AX, FLeft), ARange.BegX);
+  LLastX := Min(Min(AX + LWidth, FRight + 1), ARange.EndX) - 1;
+  LFirstY := Max(Max(AY, FTop), ARange.BegY);
+  LLastY := Min(Min(AY + ASprite.Height, FBottom + 1), ARange.EndY) - 1;
+  if (LFirstX > LLastX) or (LFirstY > LLastY) then
     Exit;
   LPixels := ASprite.Pixels;
-  for LY := 0 to ASprite.Height - 1 do
+  for LY := LFirstY to LLastY do
   begin
-    LTargetY := AY + LY;
-    if (LTargetY < FTop) or (LTargetY > FBottom) or (LTargetY < ARange.BegY) or (LTargetY >= ARange.EndY) then
-      Continue;
-    for LX := 0 to ASprite.Width - 1 do
+    LSource := @LPixels[(LY - AY) * LWidth + LFirstX - AX];
+    LValid := @FValid[LY * FWidth + LFirstX];
+    LX := LFirstX;
+    while LX <= LLastX do
     begin
-      LTargetX := AX + LX;
-      if (LTargetX < FLeft) or (LTargetX > FRight) or (LTargetX < ARange.BegX) or (LTargetX >= ARange.EndX)
-        or (LPixels[LY * ASprite.Width + LX] = 0) then
-        Continue;
-      LIndex := LTargetY * FWidth + LTargetX;
-      if FValid[LIndex] <> 0 then
+      // most of a sprite is transparent, or has no blend under it: four pixels at a time where it is so
+      if (LX + 3 <= LLastX) and ((PCardinal(LSource)^ = 0) or (PCardinal(LValid)^ = 0)) then
       begin
-        FValid[LIndex] := 0;
+        Inc(LSource, 4);
+        Inc(LValid, 4);
+        Inc(LX, 4);
+        Continue;
+      end;
+      if (LSource^ <> 0) and (LValid^ <> 0) then
+      begin
+        LValid^ := 0;
         Dec(FCount);
       end;
+      Inc(LSource);
+      Inc(LValid);
+      Inc(LX);
     end;
   end;
 end;
@@ -420,6 +456,118 @@ begin
   if (AX < 0) or (AY < 0) or (AX >= FWidth) or (AY >= FHeight) then
     Exit;
   Keep(AY * FWidth + AX, AX, AY, AColor);
+end;
+
+procedure TXcomBlendOverlay.SetRowColors(AX, AY, ACount: Integer; AColors: PCardinal; AMask: PByte);
+var
+  LX: Integer;
+  LFirst: Integer;
+  LLast: Integer;
+  LValid: PByte;
+  LTarget: PCardinal;
+begin
+  if (AY < 0) or (AY >= FHeight) then
+    Exit;
+  // the part of the row on the surface
+  if AX < 0 then
+  begin
+    Inc(AColors, -AX);
+    Inc(AMask, -AX);
+    Inc(ACount, AX);
+    AX := 0;
+  end;
+  if AX + ACount > FWidth then
+    ACount := FWidth - AX;
+  if ACount <= 0 then
+    Exit;
+  LValid := @FValid[AY * FWidth + AX];
+  LTarget := @FColors[AY * FWidth + AX];
+  LFirst := -1;
+  LLast := -1;
+  for LX := 0 to ACount - 1 do
+  begin
+    if AMask^ <> 0 then
+    begin
+      if LValid^ = 0 then
+      begin
+        LValid^ := 1;
+        Inc(FCount);
+      end;
+      LTarget^ := AColors^;
+      if LFirst < 0 then
+        LFirst := LX;
+      LLast := LX;
+    end;
+    Inc(AMask);
+    Inc(AColors);
+    Inc(LValid);
+    Inc(LTarget);
+  end;
+  if LFirst < 0 then
+    Exit;
+  // the rectangle of the blends grows as Keep makes it grow pixel by pixel
+  if AX + LFirst < FLeft then
+    FLeft := AX + LFirst;
+  if AX + LLast > FRight then
+    FRight := AX + LLast;
+  if AY < FTop then
+    FTop := AY;
+  if AY > FBottom then
+    FBottom := AY;
+end;
+
+procedure TXcomBlendOverlay.SetColorRuns(ARuns: PXcomColorRun; ARunCount: Integer; AColors: PCardinal);
+var
+  LRun: Integer;
+  LX: Integer;
+  LFirstX: Integer;
+  LLastX: Integer;
+  LIndex: Integer;
+  LValid: PByte;
+  LTarget: PCardinal;
+  LSource: PCardinal;
+begin
+  for LRun := 0 to ARunCount - 1 do
+  begin
+    // the part of the run on the surface
+    LFirstX := Max(ARuns.X, 0);
+    LLastX := Min(ARuns.X + ARuns.Count, FWidth) - 1;
+    if (ARuns.Y >= 0) and (ARuns.Y < FHeight) and (LFirstX <= LLastX) then
+    begin
+      LIndex := ARuns.Y * FWidth + LFirstX;
+      LValid := @FValid[LIndex];
+      LTarget := @FColors[LIndex];
+      LSource := AColors;
+      Inc(LSource, ARuns.First + LFirstX - ARuns.X);
+      for LX := LFirstX to LLastX do
+      begin
+        if LValid^ = 0 then
+        begin
+          LValid^ := 1;
+          Inc(FCount);
+        end;
+        LTarget^ := LSource^;
+        Inc(LValid);
+        Inc(LTarget);
+        Inc(LSource);
+      end;
+      // the rectangle of the blends grows as Keep makes it grow pixel by pixel
+      if LFirstX < FLeft then
+        FLeft := LFirstX;
+      if LLastX > FRight then
+        FRight := LLastX;
+      if ARuns.Y < FTop then
+        FTop := ARuns.Y;
+      if ARuns.Y > FBottom then
+        FBottom := ARuns.Y;
+    end;
+    Inc(ARuns);
+  end;
+end;
+
+function TXcomBlendOverlay.PaletteColors: PCardinal;
+begin
+  Result := @FPalette[0];
 end;
 
 function TXcomBlendOverlay.ShadedColor(AGroup, APosition: Integer): Cardinal;

@@ -11,6 +11,9 @@ unit DelphiDoom.XcomBattlescape.TileLight;
 
 interface
 
+uses
+  DelphiDoom.XcomBattlescape.LightGeometry;
+
 type
   /// <summary>
   ///   The shade of the tiles around one tile, [x, y] from 0 to 2 with the tile in [1, 1]; NOT_LIT for a neighbour
@@ -35,7 +38,8 @@ type
       CENTER_X = 16;
       CENTER_Y = 32;
   strict private
-    FValues: array[0..2, 0..2] of Integer;
+    // [column, row] of the grid as column * 3 + row, the order of the corners of TXcomLightGeometry
+    FValues: array[0..8] of Integer;
     FUniform: Boolean;
   public
     /// <summary>Takes the shade of the tile ([1, 1], never NOT_LIT) and of its neighbours</summary>
@@ -45,6 +49,10 @@ type
     ///   floor takes the value of the point of the floor in its own column (a wall has the light of its foot)
     /// </summary>
     function ShadeAt(AX, AY: Integer): Integer;
+    /// <summary>The shade at a point of TXcomLightGeometry (the same as ShadeAt at the pixel of the point)</summary>
+    function ShadeOf(APoint: TXcomLightGeometry.PPoint): Integer; inline;
+    /// <summary>True when the two fields give the same shade at every pixel (the same values on the grid)</summary>
+    function SameField(const AOther: TXcomTileLight): Boolean;
     /// <summary>True when the whole field is the shade of the tile: nothing has to be changed</summary>
     property Uniform: Boolean read FUniform;
   end;
@@ -84,53 +92,35 @@ begin
         Take(1, LY);
       if (LX <> 1) and (LY <> 1) then
         Take(LX, LY);
-      FValues[LX, LY] := (LSum * LEVEL) div LCount;
-      if FValues[LX, LY] <> LCenter then
+      FValues[LX * 3 + LY] := (LSum * LEVEL) div LCount;
+      if FValues[LX * 3 + LY] <> LCenter then
         FUniform := False;
     end;
 end;
 
 function TXcomTileLight.ShadeAt(AX, AY: Integer): Integer;
 var
-  LDoubleX: Integer;
-  LDoubleY: Integer;
-  LLimit: Integer;
-  LGridX: Integer;
-  LGridY: Integer;
-  LColumn: Integer;
-  LRow: Integer;
-  LFractionX: Integer;
-  LFractionY: Integer;
+  LPoint: TXcomLightGeometry.TPoint;
 begin
-  // the center of the pixel from the center of the floor, in halves of pixel
-  LDoubleX := 2 * (AX - CENTER_X) + 1;
-  LDoubleY := 2 * (AY - CENTER_Y) + 1;
-  // the floor is a rhombus of 32x16: the pixel is brought into it along its column
-  LLimit := 16 - Abs(LDoubleX) div 2;
-  if LLimit < 0 then
-    LLimit := 0;
-  if LDoubleY > LLimit then
-    LDoubleY := LLimit
-  else if LDoubleY < -LLimit then
-    LDoubleY := -LLimit;
-  // the two sides of the tile as coordinates of the grid: 0 to 2 cells of 256 parts
-  LGridX := 8 * LDoubleX + 16 * LDoubleY + LEVEL;
-  LGridY := 16 * LDoubleY - 8 * LDoubleX + LEVEL;
-  if LGridX < 0 then
-    LGridX := 0
-  else if LGridX > 2 * LEVEL then
-    LGridX := 2 * LEVEL;
-  if LGridY < 0 then
-    LGridY := 0
-  else if LGridY > 2 * LEVEL then
-    LGridY := 2 * LEVEL;
-  LColumn := Ord(LGridX >= LEVEL);
-  LRow := Ord(LGridY >= LEVEL);
-  LFractionX := LGridX - LColumn * LEVEL;
-  LFractionY := LGridY - LRow * LEVEL;
-  Result := ((FValues[LColumn, LRow] * (LEVEL - LFractionX) + FValues[LColumn + 1, LRow] * LFractionX) *
-    (LEVEL - LFractionY) + (FValues[LColumn, LRow + 1] * (LEVEL - LFractionX) +
-    FValues[LColumn + 1, LRow + 1] * LFractionX) * LFractionY) div (LEVEL * LEVEL);
+  LPoint := TXcomLightGeometry.Locate(AX, AY);
+  Result := ShadeOf(@LPoint);
+end;
+
+function TXcomTileLight.SameField(const AOther: TXcomTileLight): Boolean;
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to High(FValues) do
+    if FValues[LIndex] <> AOther.FValues[LIndex] then
+      Exit(False);
+  Result := True;
+end;
+
+function TXcomTileLight.ShadeOf(APoint: TXcomLightGeometry.PPoint): Integer;
+begin
+  // the bilinear mean of the four corners of the cell, written out: the same sum as the one by rows and columns
+  Result := (FValues[APoint.Corner] * APoint.Weight00 + FValues[APoint.Corner + 3] * APoint.Weight10 +
+    FValues[APoint.Corner + 1] * APoint.Weight01 + FValues[APoint.Corner + 4] * APoint.Weight11) div (LEVEL * LEVEL);
 end;
 
 end.

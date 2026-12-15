@@ -59,6 +59,19 @@ type
       class procedure IntersectRange(var ABeginA, AEndA: Integer; ABeginB, AEndB: Integer); static;
   end;
 
+  /// <summary>
+  ///   Pixels of a row that take colors one after the other (TXcomBlendOverlay.SetColorRuns): Count pixels from
+  ///   (X, Y), the colors from the one with index First of the array given with the runs
+  /// </summary>
+  TXcomColorRun = record
+    X: Integer;
+    Y: Integer;
+    Count: Integer;
+    First: Integer;
+  end;
+
+  PXcomColorRun = ^TXcomColorRun;
+
 const
   /// <summary>Number of colors of the palette of a surface</summary>
   XCOM_SURFACE_COLORS = 256;

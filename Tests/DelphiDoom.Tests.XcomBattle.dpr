@@ -39,6 +39,9 @@ uses
   DelphiDoom.Tests.XcomBattlescape.CameraGlide in 'Source\DelphiDoom.Tests.XcomBattlescape.CameraGlide.pas',
   DelphiDoom.Tests.XcomBattlescape.TileLight in 'Source\DelphiDoom.Tests.XcomBattlescape.TileLight.pas',
   DelphiDoom.Tests.XcomBattlescape.LightPainter in 'Source\DelphiDoom.Tests.XcomBattlescape.LightPainter.pas',
+  DelphiDoom.Tests.XcomBattlescape.LightReference in 'Source\DelphiDoom.Tests.XcomBattlescape.LightReference.pas',
+  DelphiDoom.Tests.XcomBattlescape.LightParity in 'Source\DelphiDoom.Tests.XcomBattlescape.LightParity.pas',
+  DelphiDoom.Tests.XcomBattlescape.LightPaintCache in 'Source\DelphiDoom.Tests.XcomBattlescape.LightPaintCache.pas',
   DelphiDoom.Tests.XcomBattlescape.GlowLayer in 'Source\DelphiDoom.Tests.XcomBattlescape.GlowLayer.pas',
   DelphiDoom.Tests.XcomBattlescape.TransparencyTable in 'Source\DelphiDoom.Tests.XcomBattlescape.TransparencyTable.pas';
 

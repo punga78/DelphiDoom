@@ -21,7 +21,8 @@ uses
   DelphiDoom.XcomBattlescape.Particle, DelphiDoom.XcomBattlescape.Explosion, DelphiDoom.XcomBattle.TileEngine,
   DelphiDoom.XcomBattle.Projectile, DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomBattlescape.WalkSmoother,
   DelphiDoom.XcomBattlescape.SpritePhase, DelphiDoom.XcomBattlescape.CameraGlide, DelphiDoom.XcomMod.Ruleset,
-  DelphiDoom.XcomBattlescape.TileLight, DelphiDoom.XcomBattlescape.GlowLayer;
+  DelphiDoom.XcomBattlescape.TileLight, DelphiDoom.XcomBattlescape.GlowLayer,
+  DelphiDoom.XcomBattlescape.LightPaintCache;
 
 const
   /// <summary>Options::battleNewPreviewPath: the arrows of the previewed path</summary>
@@ -140,6 +141,8 @@ type
     FLitShade: Integer;
     FLitX: Integer;
     FLitY: Integer;
+    // the colors of the smooth light of the frame before (issue 211)
+    FLightCache: TXcomLightPaintCache;
     function Effect(AEffect: TXcomMapEffect): Boolean;
     function LitNeighbour(const AFrom, ATo: TXcomPosition): Integer;
     procedure PrepareTileLight(const ATile: TXcomTile; const AScreen: TXcomPosition; AShade: Integer);
@@ -378,6 +381,7 @@ begin
   FExplosions := TObjectList<TXcomExplosion>.Create(True);
   FWaypoints := TList<TXcomPosition>.Create;
   FGlows := TXcomGlowLayer.Create;
+  FLightCache := TXcomLightPaintCache.Create;
   FParticleRandom := TXcomRandom.Create(UInt64(TThread.GetTickCount64) or 1);
   FSkipBlit := -1;
   FCursorType := CT_NORMAL;
@@ -388,6 +392,7 @@ end;
 
 destructor TXcomBattleMap.Destroy;
 begin
+  FLightCache.Free;
   FGlows.Free;
   FWaypoints.Free;
   FExplosions.Free;
@@ -639,7 +644,7 @@ begin
   LRange := FOverlay.Everything;
   if AHalf then
     LRange.BegX := AX + ASource.Width div 2;
-  TXcomLightPainter.PaintField(FOverlay, ASource, AX, AY, AShade, LRange, FTileLight, FLitX, FLitY);
+  FLightCache.PaintField(FOverlay, ASource, AX, AY, AShade, LRange, FTileLight, FLitX, FLitY);
 end;
 
 procedure TXcomBattleMap.AddGlow(const ASprite: TXcomSurface; AX, AY, ARadius: Integer; AColorfulOnly: Boolean);
@@ -1041,6 +1046,8 @@ begin
   FSurface.Clear(BLOCK_COLOR_BLACK);
   if Assigned(FOverlay) then
     FOverlay.Clear;
+  if Effect(meSmoothLight) then
+    FLightCache.BeginFrame(FOverlay);
   FGlows.Clear;
   if Assigned(FWalkSmoother) and Assigned(FSpritePhase) then
     MatchSpritePhases;
