@@ -331,3 +331,42 @@ spente, 9,3 accese; `g03_2` con fumo e fuoco 23,3 di partenza, 23,4 spente, 34 a
 (bagliori, ombre e vapore sotto il millisecondo). **Non guardati a schermo**: vapore a colori, bagliore di plasma ed
 esplosioni, luce di un'unita' che cammina (solo i test sui buffer); finestra vera non provata. A Win64 `Xcom32` e le
 suite XcomSurface, XcomEngine e XcomBattle compilano, con i soli avvisi che c'erano gia'.
+
+## 13. Globo con atmosfera, nuvole e luci delle citta' (issue #212)
+
+Tre righe in fondo alle opzioni avanzate (sezione `DELPHIDOOM`), tutte **spente di default**: `globeAtmosphere`,
+`globeClouds`, `globeCityLights` di `options.cfg` (`TXcomGlobeOptions`, `Games\Xcom\Engine`, collegate nella
+composizione). Valgono solo con il disegno a 32 bit: non scrivono nell'immagine a 8 bit, nel globo fine, nel tempo,
+nei numeri casuali ne' nei salvataggi.
+
+- **Un'interfaccia nuova** (`IXcomTintLayers`, `TXcomScreen.TintLayers`, `TXcomTrueColorComposer`): un **velo** a colori
+  (`$AARRGGBB`, alla risoluzione dello schermo: `TintScale` pixel di velo per pixel del gioco) che si mescola sul
+  fotogramma **dopo tutto il resto**, anche dopo gli strati di dettaglio. E' il motivo per cui non si e' usato
+  `IXcomBlendLayers`: le sfumature stanno **sotto** il dettaglio e sono per pixel del gioco, quindi a 2x-4x sarebbero
+  state coperte dal globo fine. Regola dei pixel come per le sfumature (la base conserva cio' che il widget ha
+  lasciato: quel che si disegna dopo resta pulito). Il velo non si copia: ha una **versione** e il compositore non lo
+  guarda se la versione e' quella di prima (un velo fermo non costa nulla, righe comprese). Cache per righe: il
+  cambio di versione ricompone solo le righe del velo.
+- **Dove sta** (`Games\Xcom\Geoscape`, una classe per unit): `TXcomGlobeAtmosphere` (alone fuori dal bordo e velatura
+  del limbo dentro, piu' chiaro dal lato del sole, un po' di blu anche di notte), `TXcomGlobeClouds` (nuvole
+  procedurali: rumore di valore a 3 dimensioni sulla sfera, fattore 4 ottave, **legato alla terra** e portato attorno
+  ai poli dal tempo del gioco, un giro in 45 giorni; nessun numero casuale; chiare di giorno, quasi spente di notte),
+  `TXcomGlobeCityLights` (un alone caldo a ogni citta' dei dati del geoscape, `FCities`, solo dal lato che si vede e
+  nella notte, piu' fioca verso il limbo), `TXcomGlobeFinish` (compone i tre in un velo e lo tiene finche' vista,
+  scala, effetti e sole non cambiano di piu' di una soglia), `TXcomGlobeNoise`, `TXcomGlobeLight`, `TXcomTintPixel` e
+  i tipi in `GlobeFinish.Types`. `TXcomGlobe.Blit` lo chiede subito dopo la propria copia sulla base, prima di radar,
+  confini e marcatori: i pixel di queste cose restano puliti (le righe, i marcatori e le etichette non si velano).
+- **Limiti dichiarati**: la maschera e' per pixel del gioco, quindi dove sta una linea o un marcatore (1 pixel del gioco)
+  il velo manca per tutto quel pixel; le nuvole si calcolano alla risoluzione del gioco e si interpolano (bordi morbidi
+  ma non piu' fini del gioco); le luci sono un alone gaussiano e non una vera sagoma di citta' (non ci sono dati di
+  popolazione: ogni citta' brilla uguale); il globo del dogfight e i grafici non hanno velo; la finestra senza un
+  compositore a colori ignora le tre opzioni (provato).
+
+**Verifica** (Win32 Release, TFTD, `-script`, salvataggio `save02` con ora e zoom cambiati). Prova a occhio a 2x, zoom 0:
+a mezzanotte l'alone azzurro attorno al globo, il limbo velato e le luci delle citta' sul lato scuro; a mezzogiorno le
+nuvole bianche sopra il mare e la terra; alone e luci non coprono il cursore ne' i marcatori. **CPU per fotogramma**
+(globo fermo a zoom 0, mezzanotte, 11 s di orologio manuale meno 1, due corse, ms per 1/60 s): a 2x spento 1,5-1,9,
+accese le tre 2,4-2,6; a 4x spento 1,7-1,8, accese le tre 1,7-1,9 (rumore di misura +/-0,4): un globo fermo non costa
+nulla perche' il velo si fa una volta per vista. **Non misurato**: il costo quando il globo gira (il velo si rifa'
+a ogni passo: le nuvole a 4x sono la parte piu' cara). **Non fatto**: texture ad alta risoluzione (la #212 la chiama
+"opzionale"), ombra delle nuvole sul suolo, nuvole nel globo del dogfight.

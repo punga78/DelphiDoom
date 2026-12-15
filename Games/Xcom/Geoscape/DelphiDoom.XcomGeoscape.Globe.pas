@@ -17,7 +17,8 @@ uses
   DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.Target, DelphiDoom.XcomSave.City,
   DelphiDoom.XcomEngine.Types, DelphiDoom.XcomEngine.Action, DelphiDoom.XcomEngine.Timer,
   DelphiDoom.XcomEngine.InteractiveSurface, DelphiDoom.XcomEngine.State, DelphiDoom.XcomEngine.TrueColor.Intf,
-  DelphiDoom.XcomUi.Text, DelphiDoom.XcomGeoscape.GlobeNightShade;
+  DelphiDoom.XcomUi.Text, DelphiDoom.XcomGeoscape.GlobeNightShade, DelphiDoom.XcomGeoscape.GlobeFinish.Types,
+  DelphiDoom.XcomGeoscape.GlobeFinish;
 
 type
   /// <summary>A vector of the unit sphere (Cord of Globe.cpp)</summary>
@@ -120,6 +121,9 @@ type
     FLineSource: TXcomSurface;
     FLandPicture: TXcomSurface;
     FNightShade: TXcomGlobeNightShade;
+    /// <summary>The finish of the globe in true color (issue 212): made when an option asks for it</summary>
+    FFinish: TXcomGlobeFinish;
+    FFinishCities: TXcomGlobePoints;
     FLandValid: Boolean;
     FLandLon: Double;
     FLandLat: Double;
@@ -161,6 +165,9 @@ type
     procedure DrawLandDetail;
     procedure DrawShadowDetail;
     procedure BlitLabel(ALabel: TXcomText; AAnchorX, AAnchorY, ADown: Integer);
+    function FinishParts: TXcomGlobeFinishParts;
+    function FinishView: TXcomGlobeView;
+    procedure LeaveFinish(ATarget: TXcomSurface);
     procedure CopyViewFrom(ASource: TXcomGlobe);
     procedure RefreshDetail(ASource: TXcomGlobe; AParts: TDetailParts);
     function DetailLayersOf(ATarget: TXcomSurface): IXcomDetailLayers;
@@ -255,7 +262,7 @@ uses
   DelphiDoom.XcomMod.Polyline, DelphiDoom.XcomSave.Region, DelphiDoom.XcomSave.Country, DelphiDoom.XcomSave.Ufo,
   DelphiDoom.XcomSave.Waypoint, DelphiDoom.XcomSave.MissionSite, DelphiDoom.XcomSave.AlienBase,
   DelphiDoom.XcomSurface.Gfx, DelphiDoom.XcomSurface.Enlarger, DelphiDoom.XcomSurface.Stroke, DelphiDoom.XcomEngine.Language,
-  DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomUi.Types;
+  DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomUi.Types, DelphiDoom.XcomEngine.GlobeOptions;
 
 const
   SGlobeNoiseSize = 'XcomGlobe: the noise has 60 x 60 values';
@@ -437,6 +444,7 @@ end;
 destructor TXcomGlobe.Destroy;
 begin
   FDetailGlobe.Free;
+  FFinish.Free;
   FNightShade.Free;
   FLandPicture.Free;
   FComposite.Free;
@@ -1592,11 +1600,83 @@ begin
   if Assigned(LLayers) then
     LLayers.BeginLayer(ATarget, X, Y, Width, Height);
   inherited Blit(ATarget);
+  // the veil is asked for the pixels the globe itself left: the radars, the borders and the markers blitted next
+  // cover what is under them and stay clear
+  LeaveFinish(ATarget);
   FRadars.Blit(ATarget);
   FCountries.Blit(ATarget);
   FMarkers.Blit(ATarget);
   if Assigned(LLayers) then
     LLayers.EndLayer(ATarget, DetailPicture(LLayers.DetailScale));
+end;
+
+function TXcomGlobe.FinishParts: TXcomGlobeFinishParts;
+begin
+  Result := [];
+  // stile-ok: S14 Options is a function of the host: Assigned() does not take a function result
+  if (not Assigned(FHost)) or (FHost.Options = nil) then
+    Exit;
+  if TXcomGlobeOptions.Atmosphere(FHost.Options) then
+    Include(Result, gfAtmosphere);
+  if TXcomGlobeOptions.Clouds(FHost.Options) then
+    Include(Result, gfClouds);
+  if TXcomGlobeOptions.CityLights(FHost.Options) then
+    Include(Result, gfCityLights);
+end;
+
+function TXcomGlobe.FinishView: TXcomGlobeView;
+const
+  // the clouds go once round the poles in 45 days of the game
+  CLOUD_TURN_PER_MINUTE = 2 * PI / (45 * 24 * 60);
+var
+  LSun: TXcomCord;
+  LMinutes: Double;
+begin
+  LSun := SunDirection(FCenLon, FCenLat);
+  LMinutes := (((FSave.Time.Month - 1) * 31 + FSave.Time.Day - 1) * 24 + FSave.Time.Hour) * 60 + FSave.Time.Minute;
+  Result.Width := Width;
+  Result.Height := Height;
+  Result.CenterX := FCenX;
+  Result.CenterY := FCenY;
+  Result.Radius := FRadius;
+  Result.CenterLongitude := FCenLon;
+  Result.CenterLatitude := FCenLat;
+  Result.SunX := LSun.X;
+  Result.SunY := LSun.Y;
+  Result.SunZ := LSun.Z;
+  Result.CloudAngle := LMinutes * CLOUD_TURN_PER_MINUTE;
+end;
+
+procedure TXcomGlobe.LeaveFinish(ATarget: TXcomSurface);
+var
+  LParts: TXcomGlobeFinishParts;
+  LLayers: IXcomTintLayers;
+  LIndex: Integer;
+begin
+  // only the globe of the game, when it is seen, on the picture of the screen and with an option on
+  // stile-ok: S14 Screen is a function of the host: Assigned() does not take a function result
+  if (FDetailScale <> 1) or (not Visible) or Hidden or (not Assigned(FHost)) or (FHost.Screen = nil)
+    or (ATarget <> FHost.Screen.GetSurface) then
+    Exit;
+  LParts := FinishParts;
+  if LParts = [] then
+    Exit;
+  LLayers := FHost.Screen.TintLayers;
+  if not Assigned(LLayers) then
+    Exit;
+  if not Assigned(FFinish) then
+  begin
+    FFinish := TXcomGlobeFinish.Create;
+    SetLength(FFinishCities, FCities.Count);
+    for LIndex := 0 to FCities.Count - 1 do
+    begin
+      FFinishCities[LIndex].Longitude := FCities[LIndex].Longitude;
+      FFinishCities[LIndex].Latitude := FCities[LIndex].Latitude;
+    end;
+  end;
+  FFinish.Prepare(FinishView, LParts, FFinishCities, LLayers.TintScale);
+  if Length(FFinish.Tints) > 0 then
+    LLayers.AddTintLayer(ATarget, X, Y, Width, Height, FFinish.Tints, FFinish.Version);
 end;
 
 function TXcomGlobe.DetailLayersOf(ATarget: TXcomSurface): IXcomDetailLayers;

@@ -35,7 +35,7 @@ type
   ///   again is composed again whole (a pixel depends on its neighbours)
   /// </summary>
   TXcomTrueColorComposer = class(TInterfacedObject, IXcomFrameComposer, IXcomDetailLayers, IXcomBlendLayers,
-    IXcomInkLayers, IXcomSmoothLayers, IXcomLastFrame)
+    IXcomInkLayers, IXcomSmoothLayers, IXcomTintLayers, IXcomLastFrame)
   public
     const
       /// <summary>The largest scale the detail layers are used at</summary>
@@ -65,6 +65,16 @@ type
         Width: Integer;
         Height: Integer;
         After: TBytes;
+      end;
+      /// <summary>A veil laid over the finished frame (issue 212): what the widget left (After), its pixels and version</summary>
+      TTint = record
+        X: Integer;
+        Y: Integer;
+        Width: Integer;
+        Height: Integer;
+        Version: Integer;
+        After: TBytes;
+        Tints: TXcomTrueColorPixels;
       end;
       TBlend = record
         X: Integer;
@@ -107,6 +117,10 @@ type
       FBlendCount: Integer;
       FLastBlends: TArray<TBlend>;
       FLastBlendCount: Integer;
+      FTints: TArray<TTint>;
+      FTintCount: Integer;
+      FLastTints: TArray<TTint>;
+      FLastTintCount: Integer;
       FSmooths: TArray<TSmooth>;
       FSmoothCount: Integer;
       FLastSmooths: TArray<TSmooth>;
@@ -123,6 +137,8 @@ type
     procedure RememberFrame(const ASource: TBytes; const AColors: array of Cardinal);
     function SameBlends: Boolean;
     procedure ComposeBlend(const ASource: TBytes; const ABlend: TBlend);
+    function SameTints: Boolean;
+    procedure ComposeTint(const ASource: TBytes; const ATint: TTint);
     procedure ComposeInk(ABase: TXcomSurface; const ALayer: TLayer; const AColors: array of Cardinal);
     class function Mix(AUnder, AColor: Cardinal; AAlpha: Cardinal): Cardinal; static; inline;
     function SameSmooths: Boolean;
@@ -148,6 +164,11 @@ type
     /// <summary>IXcomBlendLayers.AddBlendLayer</summary>
     procedure AddBlendLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer; const AValid: TBytes;
       const AColors: TXcomTrueColorPixels; AStride: Integer);
+    /// <summary>IXcomTintLayers.TintScale</summary>
+    function TintScale: Integer;
+    /// <summary>IXcomTintLayers.AddTintLayer: the veil is mixed over the frame once everything else is composed</summary>
+    procedure AddTintLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer; const ATints: TXcomTrueColorPixels;
+      AVersion: Integer);
     /// <summary>IXcomSmoothLayers.AddSmoothLayer: ignored unless the scale is one the edge scaler knows</summary>
     procedure AddSmoothLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer);
     /// <summary>
@@ -223,6 +244,8 @@ begin
   FLastLayerCount := 0;
   FBlendCount := 0;
   FLastBlendCount := 0;
+  FTintCount := 0;
+  FLastTintCount := 0;
   FSmoothCount := 0;
   FLastSmoothCount := 0;
   SetLength(FDirtyRows, ABaseHeight);
@@ -422,7 +445,7 @@ var
 begin
   FComposedRows := 0;
   if (not FLastValid) or (not CompareMem(@AColors[0], @FLastColors[0], SizeOf(FLastColors))) or (not SameLayers)
-    or (not SameBlends) or (not SameSmooths) then
+    or (not SameBlends) or (not SameSmooths) or (not SameTints) then
   begin
     for LRow := 0 to FBaseHeight - 1 do
       FDirtyRows[LRow] := True;
@@ -464,6 +487,17 @@ begin
         or (not CompareMem(@FBlends[LIndex].Colors[LRow * LWidth], @FLastBlends[LIndex].Colors[LRow * LWidth],
         LWidth * SizeOf(Cardinal)))) then
         FDirtyRows[FBlends[LIndex].Y + LRow] := True;
+  end;
+  // a veil is laid again on every row of its rectangle when its version changed, and on a row the widget left
+  // differently
+  for LIndex := 0 to FTintCount - 1 do
+  begin
+    LWidth := FTints[LIndex].Width;
+    for LRow := 0 to FTints[LIndex].Height - 1 do
+      if (not FDirtyRows[FTints[LIndex].Y + LRow])
+        and ((FTints[LIndex].Version <> FLastTints[LIndex].Version)
+        or (not CompareMem(@FTints[LIndex].After[LRow * LWidth], @FLastTints[LIndex].After[LRow * LWidth], LWidth))) then
+        FDirtyRows[FTints[LIndex].Y + LRow] := True;
   end;
   // the last one: a smooth layer takes all its rows when one of them is composed again
   FindDirtySmoothRows;
@@ -518,6 +552,17 @@ begin
     FBlends[LIndex].Colors := nil;
   end;
   FLastBlendCount := FBlendCount;
+  if Length(FLastTints) < FTintCount then
+    SetLength(FLastTints, FTintCount);
+  for LIndex := 0 to FTintCount - 1 do
+  begin
+    FLastTints[LIndex] := FTints[LIndex];
+    // the pixels belong to the widget: only the version is remembered
+    FLastTints[LIndex].Tints := nil;
+    FTints[LIndex].After := nil;
+    FTints[LIndex].Tints := nil;
+  end;
+  FLastTintCount := FTintCount;
   if Length(FLastSmooths) < FSmoothCount then
     SetLength(FLastSmooths, FSmoothCount);
   for LIndex := 0 to FSmoothCount - 1 do
@@ -574,6 +619,120 @@ begin
     Move(AColors[LRow * AStride], FBlends[FBlendCount].Colors[LRow * AWidth], AWidth * SizeOf(Cardinal));
   end;
   Inc(FBlendCount);
+end;
+
+function TXcomTrueColorComposer.TintScale: Integer;
+begin
+  if FDetailScale >= 2 then
+    Result := FDetailScale
+  else
+    Result := 1;
+end;
+
+function TXcomTrueColorComposer.SameTints: Boolean;
+var
+  LIndex: Integer;
+begin
+  Result := FTintCount = FLastTintCount;
+  if Result then
+    for LIndex := 0 to FTintCount - 1 do
+      if (FTints[LIndex].X <> FLastTints[LIndex].X) or (FTints[LIndex].Y <> FLastTints[LIndex].Y)
+        or (FTints[LIndex].Width <> FLastTints[LIndex].Width)
+        or (FTints[LIndex].Height <> FLastTints[LIndex].Height) then
+        Exit(False);
+end;
+
+procedure TXcomTrueColorComposer.AddTintLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer;
+  const ATints: TXcomTrueColorPixels; AVersion: Integer);
+var
+  LLayer: TLayer;
+  LScale: Integer;
+begin
+  LScale := TintScale;
+  // only on the picture of the screen, with a whole rectangle inside it and all its pixels given
+  if (not Assigned(ABase)) or (ABase.Width <> FBaseWidth) or (ABase.Height <> FBaseHeight) or (AX < 0) or (AY < 0)
+    or (AWidth <= 0) or (AHeight <= 0) or (AX + AWidth > FBaseWidth) or (AY + AHeight > FBaseHeight)
+    or (Length(ATints) < AWidth * LScale * AHeight * LScale) then
+    Exit;
+  if FTintCount = Length(FTints) then
+    SetLength(FTints, FTintCount + 2);
+  FTints[FTintCount].X := AX;
+  FTints[FTintCount].Y := AY;
+  FTints[FTintCount].Width := AWidth;
+  FTints[FTintCount].Height := AHeight;
+  FTints[FTintCount].Version := AVersion;
+  FTints[FTintCount].Tints := ATints;
+  LLayer.X := AX;
+  LLayer.Y := AY;
+  LLayer.Width := AWidth;
+  LLayer.Height := AHeight;
+  CopyRect(ABase, LLayer, FTints[FTintCount].After);
+  Inc(FTintCount);
+end;
+
+procedure TXcomTrueColorComposer.ComposeTint(const ASource: TBytes; const ATint: TTint);
+var
+  LX: Integer;
+  LY: Integer;
+  LSubX: Integer;
+  LSubY: Integer;
+  LBaseX: Integer;
+  LBaseY: Integer;
+  LCell: Integer;
+  LScale: Integer;
+  LFrameRow: Integer;
+  LTintRow: Integer;
+  LPixel: Cardinal;
+begin
+  if FDetailScale >= 2 then
+  begin
+    LScale := FDetailScale;
+    for LY := 0 to ATint.Height - 1 do
+    begin
+      LBaseY := ATint.Y + LY;
+      if not FDirtyRows[LBaseY] then
+        Continue;
+      for LSubY := 0 to LScale - 1 do
+      begin
+        LFrameRow := (LBaseY * LScale + LSubY) * FDisplayWidth + ATint.X * LScale;
+        LTintRow := (LY * LScale + LSubY) * ATint.Width * LScale;
+        for LX := 0 to ATint.Width - 1 do
+        begin
+          // something drawn after the widget covers this pixel of the game picture: no veil on it
+          if ASource[LBaseY * FBaseWidth + ATint.X + LX] <> ATint.After[LY * ATint.Width + LX] then
+            Continue;
+          for LSubX := 0 to LScale - 1 do
+          begin
+            LPixel := ATint.Tints[LTintRow + LX * LScale + LSubX];
+            if (LPixel shr 24) <> 0 then
+              FFrame[LFrameRow + LX * LScale + LSubX] :=
+                Mix(FFrame[LFrameRow + LX * LScale + LSubX], LPixel, LPixel shr 24);
+          end;
+        end;
+      end;
+    end;
+    Exit;
+  end;
+  // one pixel of tint for every pixel of the game picture, which the scaler gives to the pixels of the display
+  for LY := 0 to High(FRows) do
+  begin
+    LBaseY := FRows[LY];
+    if (LBaseY < ATint.Y) or (LBaseY >= ATint.Y + ATint.Height) or (not FDirtyRows[LBaseY]) then
+      Continue;
+    LFrameRow := (FBands.Top + LY) * FDisplayWidth + FBands.Left;
+    for LX := 0 to High(FColumns) do
+    begin
+      LBaseX := FColumns[LX];
+      if (LBaseX < ATint.X) or (LBaseX >= ATint.X + ATint.Width) then
+        Continue;
+      LCell := (LBaseY - ATint.Y) * ATint.Width + LBaseX - ATint.X;
+      if ASource[LBaseY * FBaseWidth + LBaseX] <> ATint.After[LCell] then
+        Continue;
+      LPixel := ATint.Tints[LCell];
+      if (LPixel shr 24) <> 0 then
+        FFrame[LFrameRow + LX] := Mix(FFrame[LFrameRow + LX], LPixel, LPixel shr 24);
+    end;
+  end;
 end;
 
 procedure TXcomTrueColorComposer.ComposeBlend(const ASource: TBytes; const ABlend: TBlend);
@@ -947,6 +1106,9 @@ begin
           ComposeInk(ABase, FLayers[LIndex], LColors)
         else
           ComposeLayer(ABase, FLayers[LIndex], LColors);
+      // the veils go over everything: the finer drawing of the widgets too
+      for LIndex := 0 to FTintCount - 1 do
+        ComposeTint(LSource, FTints[LIndex]);
     end;
     RememberFrame(LSource, LColors);
     Result := FDisplay.PresentTrueColor(FFrame, FDisplayWidth, FDisplayHeight);
@@ -960,6 +1122,7 @@ begin
     end;
     FLayerCount := 0;
     FBlendCount := 0;
+    FTintCount := 0;
     FSmoothCount := 0;
     FOpenLayer := False;
     FOpenInk := False;

@@ -35,7 +35,16 @@ uses
   DelphiDoom.Tests.XcomGeoscape.GraphScale in 'Source\DelphiDoom.Tests.XcomGeoscape.GraphScale.pas',
   DelphiDoom.Tests.XcomGeoscape.BaseDefense in 'Source\DelphiDoom.Tests.XcomGeoscape.BaseDefense.pas',
   DelphiDoom.Tests.XcomGeoscape.GlobeDetail in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeDetail.pas',
-  DelphiDoom.Tests.XcomGeoscape.GlobeNightShade in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeNightShade.pas';
+  DelphiDoom.Tests.XcomGeoscape.GlobeNightShade in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeNightShade.pas',
+  DelphiDoom.Tests.XcomGeoscape.TintPixel in 'Source\DelphiDoom.Tests.XcomGeoscape.TintPixel.pas',
+  DelphiDoom.Tests.XcomGeoscape.GlobeLight in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeLight.pas',
+  DelphiDoom.Tests.XcomGeoscape.GlobeNoise in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeNoise.pas',
+  DelphiDoom.Tests.XcomGeoscape.GlobeAtmosphere in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeAtmosphere.pas',
+  DelphiDoom.Tests.XcomGeoscape.GlobeCityLights in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeCityLights.pas',
+  DelphiDoom.Tests.XcomGeoscape.GlobeClouds in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeClouds.pas',
+  DelphiDoom.Tests.XcomGeoscape.GlobeFinish in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeFinish.pas',
+  DelphiDoom.Tests.XcomGeoscape.OptionsHost in 'Source\DelphiDoom.Tests.XcomGeoscape.OptionsHost.pas',
+  DelphiDoom.Tests.XcomGeoscape.GlobeFinishLayers in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeFinishLayers.pas';
 
 var
   Runner: ITestRunner;

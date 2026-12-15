@@ -86,6 +86,38 @@ type
   end;
 
   /// <summary>
+  ///   Where a widget leaves a veil of colors to be laid over its pixels once everything else is composed (issue
+  ///   212: the atmosphere, the clouds and the lights of the cities over the globe). Unlike the blends, which
+  ///   replace the color of a pixel of the game picture and go under the detail layers, a tint is mixed over the
+  ///   frame at the resolution of the display, so it also covers the finer drawing of the widget. An optional
+  ///   interface of the composer. The widget calls it right after it blitted on the base surface: the pixels of the
+  ///   base surface that still are the ones it left when the frame is composed take the tint, the ones something
+  ///   drawn later covered do not. The layers are of one frame
+  /// </summary>
+  // stile-ok: S05 contract unit: the small interfaces of the composition in true color live together
+  IXcomTintLayers = interface
+    ['{7F3B1C90-5A2E-4D67-8B14-183000000007}']
+    /// <summary>
+    ///   How many pixels of tint a pixel of the game picture takes on each side: the whole scale of the display
+    ///   (2 or more) or 1 (a pixel of the picture takes one pixel of tint, whatever the size of the display)
+    /// </summary>
+    function TintScale: Integer;
+    /// <summary>Leaves the veil of a rectangle of the base surface</summary>
+    /// <param name="AX">The rectangle of the base surface (in its pixels) the widget blitted on</param>
+    /// <param name="ATints">
+    ///   AWidth x TintScale by AHeight x TintScale pixels, rows from the top: the color ($00RRGGBB) and, in the top
+    ///   byte, the opacity (0 nothing, 255 the color). Not copied: it must live, and not change, until the frame
+    ///   is flipped
+    /// </param>
+    /// <param name="AVersion">
+    ///   Changes whenever ATints does: a frame whose tint has the same version as the one before does not look at
+    ///   its pixels
+    /// </param>
+    procedure AddTintLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer; const ATints: TXcomTrueColorPixels;
+      AVersion: Integer);
+  end;
+
+  /// <summary>
   ///   The strategy the screen flips with when it is given one: it makes the final frame of colors from the base
   ///   surface and the palette (applied here, at the composition) and shows it. Without one the screen scales the
   ///   indexes and gives them to the device with the palette, as OpenXcom does

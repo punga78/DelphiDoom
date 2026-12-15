@@ -126,6 +126,11 @@ type
     /// </summary>
     function SmoothLayers: IXcomSmoothLayers;
     /// <summary>
+    ///   Where a widget leaves a veil of colors to be laid over the finished frame (issue 212); nil when the screen
+    ///   has no composer or the composer has no such thing
+    /// </summary>
+    function TintLayers: IXcomTintLayers;
+    /// <summary>
     ///   Asked for the composer at every ResetDisplay from when it is given (the options are confirmed with one):
     ///   without a source the screen keeps the composer of its constructor
     /// </summary>
@@ -452,6 +457,12 @@ end;
 function TXcomScreen.SmoothLayers: IXcomSmoothLayers;
 begin
   if not Supports(FComposer, IXcomSmoothLayers, Result) then
+    Result := nil;
+end;
+
+function TXcomScreen.TintLayers: IXcomTintLayers;
+begin
+  if not Supports(FComposer, IXcomTintLayers, Result) then
     Result := nil;
 end;
 
