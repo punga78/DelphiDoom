@@ -4,7 +4,7 @@
 {  What the SDL event loop gave: SDL 1.2 key codes, modifiers and buttons      }
 {  Derived from OpenXcom (the OpenXcom Developers), available under the GNU    }
 {  General Public License, version 3 or (at your option) any later version;    }
-{  see Games\XcomFormats\README.md for the license of this unit                }
+{  see Games\Xcom\Formats\README.md for the license of this unit               }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Xcom.HostEventSink;

@@ -4,7 +4,7 @@
 {  (second family of objects)                                                   }
 {                                                                              }
 {  Derived from OpenXcom (the OpenXcom Developers), GPL v3 or later: see        }
-{  Games\XcomFormats\README.md for the license of this unit                     }
+{  Games\Xcom\Formats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomSave.ObjectGolden;

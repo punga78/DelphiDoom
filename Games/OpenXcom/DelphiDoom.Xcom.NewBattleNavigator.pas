@@ -4,7 +4,7 @@
 {  (composition root side: it knows the screens of a craft and the launcher    }
 {  of the missions) Derived from OpenXcom (the OpenXcom Developers),           }
 {  available under the GNU General Public License, version 3 or (at your       }
-{  option) any later version; see Games\XcomFormats\README.md for the license  }
+{  option) any later version; see Games\Xcom\Formats\README.md for the license }
 {  of this unit                                                                }
 {                                                                              }
 {******************************************************************************}
