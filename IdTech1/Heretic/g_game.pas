@@ -2365,7 +2365,7 @@ begin
 
   TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + VERSIONSIZE);
 
-  P_UnArchiveScreenShot;
+  TSaveGameRoutines.P_UnArchiveScreenShot;
 
   TSaveGameSessionBlock.Read(System.PByte(TSaveGameRoutines.save_p), True, LSkill, LEpisode, LMap, TGameSession.PlayerInGame);
   TGameSession.GameSkill := skill_t(LSkill);
@@ -2384,10 +2384,10 @@ begin
   TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + 3);
 
   // dearchive all the modifications
-  P_UnArchivePlayers;
-  P_UnArchiveWorld;
-  P_UnArchiveThinkers;
-  P_UnArchiveSpecials;
+  TSaveGameRoutines.P_UnArchivePlayers;
+  TSaveGameRoutines.P_UnArchiveWorld;
+  TSaveGameRoutines.P_UnArchiveThinkers;
+  TSaveGameRoutines.P_UnArchiveSpecials;
   TSaveGameRoutines.P_UnArchiveVariables;
   TSaveGameRoutines.P_UnArchivePSMapScript;
   TSaveGameRoutines.P_UnArchiveOverlay;
@@ -2457,7 +2457,7 @@ begin
   // The version is stored as 8 bit text
   TSaveGameHeader.WriteVersion(System.PByte(TSaveGameRoutines.save_p), VERSION, VERSIONSIZE, 'heretic');
   TSaveGameRoutines.save_p := PByteArray(NativeInt(TSaveGameRoutines.save_p) + VERSIONSIZE);
-  P_ArchiveScreenShot;
+  TSaveGameRoutines.P_ArchiveScreenShot;
 
   TSaveGameSessionBlock.Write(System.PByte(TSaveGameRoutines.save_p), Ord(TGameSession.GameSkill), TGameSession.GameEpisode,
     TGameSession.GameMap, True, TGameSession.PlayerInGame);

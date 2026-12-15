@@ -40,59 +40,10 @@ uses
   p_mobj_h,
   psi_globals;
 
-//==============================================================================
-//
-// P_UnArchivePlayers
-//
-//==============================================================================
-procedure P_UnArchivePlayers;
-
-//==============================================================================
-//
-// P_UnArchiveWorld
-//
-//==============================================================================
-procedure P_UnArchiveWorld;
-
-//==============================================================================
-//
-// P_UnArchiveThinkers
-//
-//==============================================================================
-procedure P_UnArchiveThinkers;
-
-//==============================================================================
-//
-// P_UnArchiveSpecials
-//
-//==============================================================================
-procedure P_UnArchiveSpecials;
-
-//==============================================================================
-//
-// P_ArchiveScreenShot
-//
-//==============================================================================
-procedure P_ArchiveScreenShot;
-
-//==============================================================================
-//
-// P_UnArchiveScreenShot
-//
-//==============================================================================
-procedure P_UnArchiveScreenShot;
-
-//==============================================================================
-//
-// P_DeclareSaveRecords
-//
-//==============================================================================
-procedure P_DeclareSaveRecords;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text of the old free routines (issue #266): same unit, no
-  ///   virtual call and no interface. The old names stay in the interface as one line delegates.
+  ///   virtual call and no interface. The callers name the class: no delegate is left (issue #273).
   /// </summary>
   TSaveGameRoutines = class sealed
   public
@@ -219,41 +170,6 @@ type
     tch_floorwaggle,
     tc_endspecials
   );
-
-procedure P_UnArchivePlayers;
-begin
-  TSaveGameRoutines.P_UnArchivePlayers;
-end;
-
-procedure P_UnArchiveWorld;
-begin
-  TSaveGameRoutines.P_UnArchiveWorld;
-end;
-
-procedure P_UnArchiveThinkers;
-begin
-  TSaveGameRoutines.P_UnArchiveThinkers;
-end;
-
-procedure P_UnArchiveSpecials;
-begin
-  TSaveGameRoutines.P_UnArchiveSpecials;
-end;
-
-procedure P_ArchiveScreenShot;
-begin
-  TSaveGameRoutines.P_ArchiveScreenShot;
-end;
-
-procedure P_UnArchiveScreenShot;
-begin
-  TSaveGameRoutines.P_UnArchiveScreenShot;
-end;
-
-procedure P_DeclareSaveRecords;
-begin
-  TSaveGameRoutines.P_DeclareSaveRecords;
-end;
 
 //==============================================================================
 //

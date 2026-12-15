@@ -2246,10 +2246,10 @@ begin
   TTickRoutines.P_World.Time.LevelTime^ := LSavedleveltime;
 
   // dearchive all the modifications
-  P_UnArchivePlayers(AUserload);
-  P_UnArchiveWorld;
-  P_UnArchiveThinkers;
-  P_UnArchiveSpecials;
+  TSaveGameRoutines.P_UnArchivePlayers(AUserload);
+  TSaveGameRoutines.P_UnArchiveWorld;
+  TSaveGameRoutines.P_UnArchiveThinkers;
+  TSaveGameRoutines.P_UnArchiveSpecials;
   TSaveGameRoutines.P_UnArchiveMapVariables;
   TSaveGameRoutines.P_UnArchivePSMapScript;
   TSaveGameRoutines.P_UnArchiveOverlay;
