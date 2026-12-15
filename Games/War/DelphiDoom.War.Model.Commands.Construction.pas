@@ -216,11 +216,19 @@ begin
     Exit;
   end;
   LRepair := TWarRepairState.CreateState(FMachine, AWorkerSlot, FContext.Pool.Slots[LBuilding]^.Id);
-  if (not Assigned(LRepair)) or (not FMachine.ResetState(AWorkerSlot, PWarStateBase(LRepair), WAR_CAUSE_PLAYER_ORDER)) then
+  if not Assigned(LRepair) then
   begin
     FContext.Entities.RemoveEntity(LBuilding);
     FEconomy.IncreaseResources(LPlayer, LStats.GoldCost, LStats.WoodCost);
     RefuseForRoom;
+    Exit;
+  end;
+  // the worker already has a stronger or earlier request for this tic (another order of the player, its death): it does
+  // not take this one, as when it does not accept orders. It is not a lack of room, so no message (issue 253)
+  if not FMachine.ResetState(AWorkerSlot, PWarStateBase(LRepair), WAR_CAUSE_PLAYER_ORDER) then
+  begin
+    FContext.Entities.RemoveEntity(LBuilding);
+    FEconomy.IncreaseResources(LPlayer, LStats.GoldCost, LStats.WoodCost);
     Exit;
   end;
   Result := True;
