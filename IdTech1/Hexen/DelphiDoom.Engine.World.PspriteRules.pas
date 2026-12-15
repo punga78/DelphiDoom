@@ -1318,7 +1318,11 @@ begin
 
     palette := V_ReadPalette(PU_STATIC);
     pal := @palette[STARTSCOURGEPAL * 768];
+{$IFDEF OPENGL}
+    TGlMainRoutines.I_SetPalette(pal);
+{$ELSE}
     I_SetPalette(pal);
+{$ENDIF}
     V_SetPalette(pal);
     Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(STARTSCOURGEPAL);
@@ -1345,7 +1349,11 @@ begin
     end;
     palette := V_ReadPalette(PU_STATIC);
     pal := @palette[pl * 768];
+{$IFDEF OPENGL}
+    TGlMainRoutines.I_SetPalette(pal);
+{$ELSE}
     I_SetPalette(pal);
+{$ENDIF}
     V_SetPalette(pal);
     Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(pl);
@@ -1978,7 +1986,11 @@ begin
 
     palette := V_ReadPalette(PU_STATIC);
     pal := @palette[STARTHOLYPAL * 768];
+{$IFDEF OPENGL}
+    TGlMainRoutines.I_SetPalette(pal);
+{$ELSE}
     I_SetPalette(pal);
+{$ENDIF}
     V_SetPalette(pal);
     Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(STARTHOLYPAL);
@@ -2005,7 +2017,11 @@ begin
     end;
     palette := V_ReadPalette(PU_STATIC);
     pal := @palette[pl * 768];
+{$IFDEF OPENGL}
+    TGlMainRoutines.I_SetPalette(pal);
+{$ELSE}
     I_SetPalette(pal);
+{$ENDIF}
     V_SetPalette(pal);
     Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(pl);

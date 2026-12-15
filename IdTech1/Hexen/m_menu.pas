@@ -4506,7 +4506,11 @@ begin
             usegamma := 0;
           TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(gammamsg[usegamma]);
           palette := V_ReadPalette(PU_STATIC);
+{$IFDEF OPENGL}
+          TGlMainRoutines.I_SetPalette(palette);
+{$ELSE}
           I_SetPalette(palette);
+{$ENDIF}
           V_SetPalette(palette);
           Z_ChangeTag(palette, PU_CACHE);
           result := true;

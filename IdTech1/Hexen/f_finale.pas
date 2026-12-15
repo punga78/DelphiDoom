@@ -197,7 +197,11 @@ begin
       TFinaleData.PaletteDelta[i] := TEngineFixedRoutines.FixedDiv(TFinaleData.Palette[i], -70 * FRACUNIT);
     end;
   end;
+{$IFDEF OPENGL}
+  TGlMainRoutines.I_SetPalette(TFinaleData.RealPalette);
+{$ELSE}
   I_SetPalette(TFinaleData.RealPalette);
+{$ENDIF}
   Z_ChangeTag(pal, PU_CACHE);
 end;
 
@@ -261,7 +265,11 @@ begin
     TFinaleData.Palette[i] := TFinaleData.Palette[i] + TFinaleData.PaletteDelta[i];
     TFinaleData.RealPalette[i] := TEngineFixedRoutines.FixedInt(TFinaleData.Palette[i]);
   end;
+{$IFDEF OPENGL}
+  TGlMainRoutines.I_SetPalette(TFinaleData.RealPalette);
+{$ELSE}
   I_SetPalette(TFinaleData.RealPalette);
+{$ENDIF}
 end;
 
 //==============================================================================

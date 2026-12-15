@@ -4852,7 +4852,7 @@ begin
           TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(gammamsg[usegamma]);
           palette := V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
-          I_SetPalette(palette);
+          TGlMainRoutines.I_SetPalette(palette);
           V_SetPalette(palette);
 {$ELSE}
           TVideoOutputRoutines.IV_SetPalette(palette);

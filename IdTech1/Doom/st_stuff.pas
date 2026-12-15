@@ -1529,7 +1529,7 @@ begin
     p := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
     pal := PByteArray(NativeInt(p) + palette * 768);
 {$IFDEF OPENGL}
-    I_SetPalette(pal);
+    TGlMainRoutines.I_SetPalette(pal);
     V_SetPalette(pal);
 {$ELSE}
     TVideoOutputRoutines.IV_SetPalette(pal);
@@ -2111,7 +2111,7 @@ begin
 
   pal := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
 {$IFDEF OPENGL}
-  I_SetPalette(pal);
+  TGlMainRoutines.I_SetPalette(pal);
   V_SetPalette(pal);
 {$ELSE}
   TVideoOutputRoutines.IV_SetPalette(pal);

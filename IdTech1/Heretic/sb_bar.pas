@@ -1579,7 +1579,11 @@ begin
     TRendererHires.R_SetPalette(palette);
 {$ENDIF}
     pal := V_ReadPalette(PU_STATIC);
+{$IFDEF OPENGL}
+    TGlMainRoutines.I_SetPalette(@pal[palette * 768]);
+{$ELSE}
     I_SetPalette(@pal[palette * 768]);
+{$ENDIF}
     V_SetPalette(@pal[palette * 768]);
     Z_ChangeTag(pal, PU_CACHE);
   end;
