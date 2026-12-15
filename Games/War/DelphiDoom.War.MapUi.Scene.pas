@@ -283,6 +283,8 @@ begin
   FBinding := TWarModelFactory.CreateMapBinding(FMap, FSetup.Random, FHost as IWarModelEvents,
     FHost as IWarConstructionHost, FSetup.UnsignedDirections);
   FHost.Attach(FBinding.World.Context.Selection, FMap.Fog, FSprites);
+  // the player is told why a purchase or a building is refused (the original says nothing: issue 253)
+  FBinding.Commands.Construction.ExplainRefusals := True;
   StartPortRules;
   // the blows, the impacts and the spells tell the host, which makes their sounds (entities of the pool and numbers drawn)
   FBinding.World.Context.CombatEvents := FHost as IWarCombatEvents;

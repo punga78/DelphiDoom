@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Economy;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -29,9 +31,16 @@ type
     FContext: TWarModelContext;
     FQueries: IWarUnitQueries;
   public
+    /// <summary>Nothing is owned: the context and the queries belong to the world</summary>
     constructor Create(const AContext: TWarModelContext; const AQueries: IWarUnitQueries);
     /// <summary>we_enoughPlayerResources</summary>
     function EnoughResources(APlayer: PWarPlayerInfo; AGold, AWood: Integer): Boolean;
+    /// <summary>
+    ///   EnoughResources with the message of the status bar for the first that is missing (gold first), as
+    ///   DecreaseResources gives it. The original checks a training or an upgrade with we_enoughPlayerResources and says
+    ///   nothing: the port tells the player why the order was refused (issue 253)
+    /// </summary>
+    function CheckResources(APlayer: PWarPlayerInfo; AGold, AWood: Integer): Boolean;
     /// <summary>
     ///   we_decreasePlayerResources: all or nothing; gold is checked first and the message is the one of the first that is
     ///   missing
@@ -69,6 +78,21 @@ end;
 function TWarEconomy.EnoughResources(APlayer: PWarPlayerInfo; AGold, AWood: Integer): Boolean;
 begin
   Result := TWarPurse.Enough(APlayer, AGold, AWood);
+end;
+
+function TWarEconomy.CheckResources(APlayer: PWarPlayerInfo; AGold, AWood: Integer): Boolean;
+begin
+  Result := True;
+  if APlayer^.Gold < AGold then
+  begin
+    FContext.Events.FlashStatus(wsmNotEnoughGold);
+    Result := False;
+  end
+  else if APlayer^.Wood < AWood then
+  begin
+    FContext.Events.FlashStatus(wsmNotEnoughLumber);
+    Result := False;
+  end;
 end;
 
 function TWarEconomy.DecreaseResources(APlayer: PWarPlayerInfo; AGold, AWood: Integer): Boolean;

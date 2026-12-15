@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.Host;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
@@ -35,9 +37,13 @@ type
     ['{6A94E1D3-2B07-4C58-9F3A-D1E80B7C5A24}']
     /// <summary>The parts that exist only once the map is built (not owned: they belong to the scene)</summary>
     procedure Attach(const ASelection: TWarSelection; const AFog: TWarFogOfWar; const ASprites: TWarMapSprites);
+    /// <summary>Forgets the parts given by Attach and the audio (the scene that owns them is leaving)</summary>
     procedure Detach;
+    /// <summary>The real time of this tic, which the flash of the status counts from</summary>
     procedure SetRealTime(AValue: Double);
+    /// <summary>The message that the status bar flashes now</summary>
     function GetFlash: TWarFlashStatus;
+    /// <summary>Replaces the message of the status bar (the scene shows its own texts too)</summary>
     procedure SetFlash(const AValue: TWarFlashStatus);
     /// <summary>Where the sounds that the model asks for go (not owned by the host: nil is silence)</summary>
     procedure AttachAudio(const AAudio: IWarMapAudio);
@@ -72,28 +78,49 @@ type
     constructor Create(const AUnits: IWarUnitCatalog);
     /// <summary>The parts that exist only once the map is built</summary>
     procedure Attach(const ASelection: TWarSelection; const AFog: TWarFogOfWar; const ASprites: TWarMapSprites);
+    /// <summary>Forgets the parts given by Attach and the audio</summary>
     procedure Detach;
+    /// <summary>wmui_setFlashStatus with the text of the message, for 1.5 seconds of real time</summary>
     procedure FlashStatus(AMessage: TWarStatusMessage);
+    /// <summary>wmap_removeEntityFromSelection</summary>
     procedure EntityLeftSelection(AEntityId: Word);
+    /// <summary>The sound of the death of a unit, at its place</summary>
     procedure UnitDied(AEntityId: Word; AUnitType: Integer; const APosition: TWarVec2);
+    /// <summary>The sound of a building that falls down, at its place</summary>
     procedure BuildingCollapsing(AEntityId: Word; AUnitType: Integer; const APosition: TWarVec2);
+    /// <summary>A building lost hit points: nothing to do for the host</summary>
     procedure BuildingDamaged(AEntityId: Word; AHpPercent: Integer);
+    /// <summary>The blow of an axe on a tree, at its place</summary>
     procedure TreeChopped(const APosition: TWarVec2);
+    /// <summary>wa_playAttackSound: the sound of the step of the attack, at its place</summary>
     procedure AttackSound(const APosition: TWarVec2; ASoundStep: Integer);
+    /// <summary>An arrow that hits, at its place</summary>
     procedure ArrowHit(const APosition: TWarVec2);
+    /// <summary>An explosion (of a catapult or of the rain of fire), at its place</summary>
     procedure Explosion(const APosition: TWarVec2; ARainOfFire: Boolean);
+    /// <summary>The sound of a spell, at its place</summary>
     procedure SpellCast(const APosition: TWarVec2);
+    /// <summary>The sound of a summoned unit that goes away, at its place</summary>
     procedure SummonExpired(const APosition: TWarVec2; AUnitType: Integer);
+    /// <summary>How many frames the sprite of the unit type has</summary>
     function UnitFrames(AUnitType: Integer): Integer;
+    /// <summary>How many frames the image of the construction of the building type has</summary>
     function ConstructionFrames(AUnitType: Integer): Integer;
+    /// <summary>A sound with no place (to the attached audio)</summary>
     procedure PlaySound(AAudioId: Integer);
+    /// <summary>A sound drawn among AFromId..AToId, with no place</summary>
     procedure PlayRandomSound(AFromId, AToId: Integer);
+    /// <summary>The answer of a unit of the player to an order</summary>
     procedure Acknowledge(APlayer: Integer);
+    /// <summary>The tile is not black in the fog of war (True without fog)</summary>
     function IsTileKnown(ATileX, ATileY: Integer): Boolean;
     /// <summary>The real time of this tic, which the flash of the status counts from</summary>
     procedure SetRealTime(AValue: Double);
+    /// <summary>The message that the status bar flashes now</summary>
     function GetFlash: TWarFlashStatus;
+    /// <summary>Replaces the message of the status bar</summary>
     procedure SetFlash(const AValue: TWarFlashStatus);
+    /// <summary>Where the sounds go (nil is silence); the same audio as IWarMapAudioAt if it knows places</summary>
     procedure AttachAudio(const AAudio: IWarMapAudio);
   end;
 
@@ -163,6 +190,8 @@ begin
       Flash('NOT ENOUGH FOOD... BUILD MORE FARMS');
     wsmCantBuildThere:
       Flash('CAN''T BUILD THERE');
+    wsmNoRoomForUnits:
+      Flash('NO ROOM FOR MORE UNITS');
   end;
 end;
 

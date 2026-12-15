@@ -13,13 +13,16 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Commands.Construction;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  DelphiDoom.War.Model.Context, DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.Economy;
+  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Context, DelphiDoom.War.Model.StateMachine,
+  DelphiDoom.War.Model.Economy;
 
 type
   /// <summary>
@@ -35,9 +38,12 @@ type
     FMachine: TWarStateMachine;
     FEconomy: TWarEconomy;
     FRejectOverbookedUpgrades: Boolean;
-
+    FExplainRefusals: Boolean;
+    function CheckPurchase(APlayer: PWarPlayerInfo; AGold, AWood: Integer): Boolean;
+    procedure RefuseForRoom;
 
   public
+    /// <summary>Nothing is owned: the context, the machine of the states and the economy belong to the world</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine;
       const AEconomy: TWarEconomy);
     /// <summary>
@@ -109,12 +115,19 @@ type
     ///   a pair that ends over the maximum is EWarException
     /// </summary>
     property RejectOverbookedUpgrades: Boolean read FRejectOverbookedUpgrades write FRejectOverbookedUpgrades;
+    /// <summary>
+    ///   Default False, as the original: a training or an upgrade refused for gold or lumber and a building refused
+    ///   because the pool of the entities or the storage of the states is full say nothing (the golden files of the
+    ///   model count the messages). True (the scene of the map of the game) flashes NOT ENOUGH GOLD/LUMBER and NO ROOM
+    ///   FOR MORE UNITS: an order refused in silence looks like a worker that does not obey (issue 253)
+    /// </summary>
+    property ExplainRefusals: Boolean read FExplainRefusals write FExplainRefusals;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Model.Types,
+  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types,
   DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.Stats.Types, DelphiDoom.War.Model.StateStorage,
   DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.Construction.Types,
   DelphiDoom.War.Model.State.Train, DelphiDoom.War.Model.State.Upgrade, DelphiDoom.War.Model.State.Repair,
@@ -130,6 +143,21 @@ begin
   FMachine := AMachine;
   FEconomy := AEconomy;
   FRejectOverbookedUpgrades := True;
+end;
+
+function TWarConstructionCommands.CheckPurchase(APlayer: PWarPlayerInfo; AGold, AWood: Integer): Boolean;
+begin
+  // the original asks we_enoughPlayerResources and says nothing
+  if FExplainRefusals then
+    Result := FEconomy.CheckResources(APlayer, AGold, AWood)
+  else
+    Result := FEconomy.EnoughResources(APlayer, AGold, AWood);
+end;
+
+procedure TWarConstructionCommands.RefuseForRoom;
+begin
+  if FExplainRefusals then
+    FContext.Events.FlashStatus(wsmNoRoomForUnits);
 end;
 
 function TWarConstructionCommands.CheckRectToBuild(ATileX, ATileY, AWidth, AHeight: Integer): Boolean;
@@ -179,9 +207,12 @@ begin
   if not FEconomy.DecreaseResources(LPlayer, LStats.GoldCost, LStats.WoodCost) then
     Exit;
   LBuilding := FContext.Entities.CreateBuilding(ABuildingType, ATileX, ATileY, LPlayer^.Index, True);
+  // the pool of the entities (or the storage of the states) is full: the money comes back (and with ExplainRefusals the
+  // player is told why)
   if LBuilding = 0 then
   begin
     FEconomy.IncreaseResources(LPlayer, LStats.GoldCost, LStats.WoodCost);
+    RefuseForRoom;
     Exit;
   end;
   LRepair := TWarRepairState.CreateState(FMachine, AWorkerSlot, FContext.Pool.Slots[LBuilding]^.Id);
@@ -189,6 +220,7 @@ begin
   begin
     FContext.Entities.RemoveEntity(LBuilding);
     FEconomy.IncreaseResources(LPlayer, LStats.GoldCost, LStats.WoodCost);
+    RefuseForRoom;
     Exit;
   end;
   Result := True;
@@ -283,7 +315,7 @@ begin
     Exit;
   LPlayer := FContext.Players[FContext.Pool.Slots[ABuildingSlot]^.UnitData.Player];
   LStats := FContext.Database.GetUnitStats(AUnitType);
-  if FEconomy.CheckFarmFood(LPlayer) and FEconomy.EnoughResources(LPlayer, LStats.GoldCost, LStats.WoodCost) then
+  if FEconomy.CheckFarmFood(LPlayer) and CheckPurchase(LPlayer, LStats.GoldCost, LStats.WoodCost) then
   begin
     LTrain := TWarTrainState.CreateState(FMachine, ABuildingSlot, AUnitType, LStats.BuildTime, LStats.GoldCost,
       LStats.WoodCost);
@@ -350,7 +382,7 @@ begin
     LCost := LStats.GoldCost2
   else
     Exit;
-  if FEconomy.EnoughResources(LPlayer, LCost, 0) then
+  if CheckPurchase(LPlayer, LCost, 0) then
   begin
     LUpgrade := TWarUpgradeState.CreateState(FMachine, ABuildingSlot, AUpgrade, LStats.BuildTime, LCost, 0);
     Result := FMachine.ResetState(ABuildingSlot, PWarStateBase(LUpgrade), WAR_CAUSE_PLAYER_ORDER);
