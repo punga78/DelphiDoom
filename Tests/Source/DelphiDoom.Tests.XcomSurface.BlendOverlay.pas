@@ -5,13 +5,15 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.Tests.XcomSurface.BlendOverlay;
 
 interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Xcom.Types, DelphiDoom.XcomSurface.Surface,
-  DelphiDoom.XcomSurface.BlendOverlay;
+  DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomSurface.Types, DelphiDoom.XcomSurface.Intf,
+  DelphiDoom.XcomSurface.Shade;
 
 type
   [TestFixture]
@@ -51,6 +53,18 @@ type
     procedure ClearDovrebbeDimenticareTutto;
     [Test]
     procedure UnaMisuraSbagliataDovrebbeSollevare;
+    [Test]
+    procedure UnaSfumaturaInteraDovrebbeEssereIlColoreDellOmbraDelGioco;
+    [Test]
+    procedure AMetaTraDueOmbreDovrebbeEssereLaMediaDeiDueColori;
+    [Test]
+    procedure UnaOmbraMorbidaDovrebbeSfumareVersoIlBordo;
+    [Test]
+    procedure UnaOmbraMorbidaDovrebbeRestareNelRiquadro;
+    [Test]
+    procedure UncoverDovrebbeTogliereSoloIlRiquadro;
+    [Test]
+    procedure FuoriDallaSuperficieNonDovrebbeScrivere;
   end;
 
 implementation
@@ -237,6 +251,76 @@ begin
     begin
       TXcomBlendOverlay.Create(0, 4);
     end, EArgumentException);
+end;
+
+procedure TTestXcomBlendOverlay.UnaSfumaturaInteraDovrebbeEssereIlColoreDellOmbraDelGioco;
+var
+  LShading: IXcomShadeFunction;
+  LSource: Integer;
+  LShade: Integer;
+  LPixel: Byte;
+begin
+  LShading := TXcomStandardShade.Create;
+  for LSource := 1 to 255 do
+    for LShade := 0 to 16 do
+    begin
+      LPixel := 0;
+      LShading.Apply(LPixel, Byte(LSource), LShade, 0);
+      Assert.AreEqual(FOverlay.PaletteColor(LPixel),
+        FOverlay.ShadedColor(LSource, ((LSource and 15) + LShade) * 256),
+        Format('source %d shade %d', [LSource, LShade]));
+    end;
+end;
+
+procedure TTestXcomBlendOverlay.AMetaTraDueOmbreDovrebbeEssereLaMediaDeiDueColori;
+begin
+  // group 32, between shade 4 (color 36) and 5 (color 37): red 36.5 and green 218.5, cut to whole numbers
+  Assert.AreEqual(Cardinal($FF000000 or (36 shl 16) or (218 shl 8) or 100), FOverlay.ShadedColor(32, 4 * 256 + 128));
+  // between the last shade of the group (47) and black (15)
+  Assert.AreEqual(Cardinal($FF000000 or (31 shl 16) or (224 shl 8) or 100), FOverlay.ShadedColor(32, 15 * 256 + 128));
+  Assert.AreEqual(FOverlay.PaletteColor(15), FOverlay.ShadedColor(32, 20 * 256));
+  Assert.AreEqual(FOverlay.PaletteColor(32), FOverlay.ShadedColor(32, -300));
+end;
+
+procedure TTestXcomBlendOverlay.UnaOmbraMorbidaDovrebbeSfumareVersoIlBordo;
+begin
+  FSurface.DrawRect(0, 0, 32, 24, 200);
+  FOverlay.DarkenSoft(FSurface, 16, 12, 10, 5, 128, FOverlay.Everything);
+  // the center: half black over red 200, green 55, blue 100
+  Assert.AreEqual(Cardinal($FF000000 or (100 shl 16) or (27 shl 8) or 50), ColorAt(16, 12));
+  Assert.IsTrue(Valid(25, 12));
+  Assert.IsTrue(((ColorAt(25, 12) shr 16) and $FF) > 150, 'vicino al bordo deve essere quasi chiaro');
+  Assert.IsFalse(Valid(26, 12), 'il bordo non si tocca');
+end;
+
+procedure TTestXcomBlendOverlay.UnaOmbraMorbidaDovrebbeRestareNelRiquadro;
+begin
+  FSurface.DrawRect(0, 0, 32, 24, 200);
+  FOverlay.DarkenSoft(FSurface, 16, 12, 10, 5, 128, TXcomGraphSubset.Make(16, 32, 0, 24));
+  Assert.IsTrue(Valid(16, 12));
+  Assert.IsFalse(Valid(15, 12));
+end;
+
+procedure TTestXcomBlendOverlay.UncoverDovrebbeTogliereSoloIlRiquadro;
+begin
+  FSurface.DrawRect(0, 0, 32, 24, 200);
+  FOverlay.Darken(FSurface, 16, 12, 6, 3, 128);
+  FOverlay.Uncover(16, 0, 100, 24);
+  Assert.IsFalse(Valid(16, 12));
+  Assert.IsTrue(Valid(15, 12));
+end;
+
+procedure TTestXcomBlendOverlay.FuoriDallaSuperficieNonDovrebbeScrivere;
+begin
+  FSurface.DrawRect(0, 0, 32, 24, 100);
+  FOverlay.SetColor(-1, 0, $FF112233);
+  FOverlay.SetColor(32, 0, $FF112233);
+  FOverlay.SetColor(0, 24, $FF112233);
+  Assert.IsFalse(FOverlay.HasBlends);
+  Assert.AreEqual(Cardinal($FF000000), FOverlay.ColorAt(FSurface, 40, 0));
+  Assert.AreEqual(FOverlay.PaletteColor(100), FOverlay.ColorAt(FSurface, 3, 3));
+  FOverlay.SetColor(3, 3, $FF112233);
+  Assert.AreEqual(Cardinal($FF112233), FOverlay.ColorAt(FSurface, 3, 3));
 end;
 
 end.

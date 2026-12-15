@@ -8,6 +8,7 @@
 {  Games\XcomFormats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomSurface.BlendOverlay;
 
 interface
@@ -50,6 +51,7 @@ type
     function Outside(AX, AY, AWidth, AHeight: Integer): Boolean;
     class function Mix(AUnder, AOver: Cardinal; AOpacity: Integer): Cardinal; static;
   public
+    /// <summary>An overlay for a surface of this size, with no blends</summary>
     constructor Create(AWidth, AHeight: Integer);
     /// <summary>The palette of the surface: the colors its indexes have</summary>
     procedure SetPalette(const AColors: array of TXcomColor);
@@ -77,13 +79,35 @@ type
     ///   black. The surface is not touched
     /// </summary>
     procedure Darken(ASurface: TXcomSurface; ACenterX, ACenterY, ARadiusX, ARadiusY, AOpacity: Integer);
+    /// <summary>
+    ///   Darken with a soft edge: full up to about six tenths of the ellipse, then fading to nothing at its border.
+    ///   Only the pixels inside ARange
+    /// </summary>
+    procedure DarkenSoft(ASurface: TXcomSurface; ACenterX, ACenterY, ARadiusX, ARadiusY, AOpacity: Integer;
+      const ARange: TXcomGraphSubset);
+    /// <summary>The color ($FFRRGGBB) of an index of the palette of the screen</summary>
+    function PaletteColor(AIndex: Byte): Cardinal;
+    /// <summary>The color a pixel of the surface has now: its blend if it is one, else the one of the palette</summary>
+    function ColorAt(ASurface: TXcomSurface; AX, AY: Integer): Cardinal;
+    /// <summary>The pixel has this color in place of the one of the palette (ignored outside the surface)</summary>
+    procedure SetColor(AX, AY: Integer; AColor: Cardinal);
+    /// <summary>
+    ///   The color of a shade between two of the ramp of a color group: APosition is in parts of 256 of a shade
+    ///   level, from the lightest color of the group (0). Over 15 it goes to color 15 of the palette, as the shading
+    ///   of the game does
+    /// </summary>
+    function ShadedColor(AGroup, APosition: Integer): Cardinal;
+    /// <summary>The pixels of the rectangle are no longer blends</summary>
+    procedure Uncover(ALeft, ATop, AWidth, AHeight: Integer);
     /// <summary>True when at least one pixel is a blend</summary>
     function HasBlends: Boolean;
     /// <summary>1 for the pixels that are a blend, row after row</summary>
     property Valid: TBytes read FValid;
     /// <summary>The colors ($FFRRGGBB) of the pixels that are a blend</summary>
     property Colors: TArray<Cardinal> read FColors;
+    /// <summary>The width of the surface</summary>
     property Width: Integer read FWidth;
+    /// <summary>The height of the surface</summary>
     property Height: Integer read FHeight;
     /// <summary>The whole surface as a range</summary>
     function Everything: TXcomGraphSubset;
@@ -342,6 +366,95 @@ begin
       Keep(LIndex, LX, LY, Mix(LUnder, $FF000000, AOpacity));
     end;
   end;
+end;
+
+procedure TXcomBlendOverlay.DarkenSoft(ASurface: TXcomSurface; ACenterX, ACenterY, ARadiusX, ARadiusY,
+  AOpacity: Integer; const ARange: TXcomGraphSubset);
+const
+  // the part of the ellipse that has the whole opacity, as a squared distance in parts of 256
+  CORE = 96;
+var
+  LX: Integer;
+  LY: Integer;
+  LDistance: Integer;
+  LOpacity: Integer;
+begin
+  if (ARadiusX <= 0) or (ARadiusY <= 0) or (ASurface.Width <> FWidth) or (ASurface.Height <> FHeight) then
+    Exit;
+  for LY := Max(Max(ACenterY - ARadiusY, ARange.BegY), 0) to Min(Min(ACenterY + ARadiusY, ARange.EndY - 1),
+    FHeight - 1) do
+    for LX := Max(Max(ACenterX - ARadiusX, ARange.BegX), 0) to Min(Min(ACenterX + ARadiusX, ARange.EndX - 1),
+      FWidth - 1) do
+    begin
+      LDistance := (OPAQUE * (Sqr(LX - ACenterX) * Sqr(ARadiusY) + Sqr(LY - ACenterY) * Sqr(ARadiusX))) div
+        (Sqr(ARadiusX) * Sqr(ARadiusY));
+      if LDistance >= OPAQUE then
+        Continue;
+      LOpacity := AOpacity;
+      if LDistance > CORE then
+        LOpacity := AOpacity * (OPAQUE - LDistance) div (OPAQUE - CORE);
+      Keep(LY * FWidth + LX, LX, LY, Mix(ColorAt(ASurface, LX, LY), $FF000000, LOpacity));
+    end;
+end;
+
+function TXcomBlendOverlay.PaletteColor(AIndex: Byte): Cardinal;
+begin
+  Result := FPalette[AIndex];
+end;
+
+function TXcomBlendOverlay.ColorAt(ASurface: TXcomSurface; AX, AY: Integer): Cardinal;
+var
+  LIndex: Integer;
+begin
+  if (AX < 0) or (AY < 0) or (AX >= FWidth) or (AY >= FHeight) then
+    Exit($FF000000);
+  LIndex := AY * FWidth + AX;
+  if FValid[LIndex] <> 0 then
+    Result := FColors[LIndex]
+  else
+    Result := FPalette[ASurface.Pixels[LIndex]];
+end;
+
+procedure TXcomBlendOverlay.SetColor(AX, AY: Integer; AColor: Cardinal);
+begin
+  if (AX < 0) or (AY < 0) or (AX >= FWidth) or (AY >= FHeight) then
+    Exit;
+  Keep(AY * FWidth + AX, AX, AY, AColor);
+end;
+
+function TXcomBlendOverlay.ShadedColor(AGroup, APosition: Integer): Cardinal;
+const
+  LAST = 15;
+var
+  LShade: Integer;
+  LFraction: Integer;
+  LFirst: Cardinal;
+  LSecond: Cardinal;
+begin
+  if APosition < 0 then
+    APosition := 0;
+  LShade := APosition shr 8;
+  LFraction := APosition and $FF;
+  if LShade > LAST then
+    Exit(FPalette[LAST]);
+  LFirst := FPalette[(AGroup and $F0) + LShade];
+  if LFraction = 0 then
+    Exit(LFirst);
+  if LShade = LAST then
+    LSecond := FPalette[LAST]
+  else
+    LSecond := FPalette[(AGroup and $F0) + LShade + 1];
+  Result := Mix(LFirst, LSecond, LFraction);
+end;
+
+procedure TXcomBlendOverlay.Uncover(ALeft, ATop, AWidth, AHeight: Integer);
+var
+  LX: Integer;
+  LY: Integer;
+begin
+  for LY := Max(ATop, 0) to Min(ATop + AHeight, FHeight) - 1 do
+    for LX := Max(ALeft, 0) to Min(ALeft + AWidth, FWidth) - 1 do
+      CoverPixel(LX, LY);
 end;
 
 end.

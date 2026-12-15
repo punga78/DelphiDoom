@@ -181,7 +181,8 @@ uses
   DelphiDoom.Xcom.Win.GdiSystemFonts, DelphiDoom.XcomEngine.SystemFonts.Intf,
   DelphiDoom.XcomEngine.SaveCatalog.Intf, DelphiDoom.XcomEngine.RotatingSaver,
   DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomEngine.ComfortRows, DelphiDoom.XcomGeoscape.EventPolicy,
-  DelphiDoom.XcomGeoscape.EventRows, DelphiDoom.XcomEngine.SmoothingOptions;
+  DelphiDoom.XcomGeoscape.EventRows, DelphiDoom.XcomEngine.SmoothingOptions,
+  DelphiDoom.XcomEngine.LightingOptions;
 
 const
   KEY_FPS = 288;
@@ -540,7 +541,7 @@ begin
     Supports(LFontChoices, IXcomExtraOptions, LFontRows);
     Result.SetExtraOptions(TXcomExtraOptionSet.Create([TXcomTrueColorOption.Create(LOptions),
       LFontRows, TXcomComfortRows.Create(LOptions), TXcomGeoEventRows.Create(LOptions),
-      TXcomSmoothingOptions.Create(LOptions)]));
+      TXcomSmoothingOptions.Create(LOptions), TXcomLightingOptions.Create(LOptions)]));
     Result.SetFontReloader(CreateFontReloader(ASettings, LFontChoices, LRasterizers, LComposerSource));
     // the mods of the data folder and of the user (Options::refreshMods); the game that is installed is the master
     Result.SetModCatalog(TXcomDiskModCatalog.Create(

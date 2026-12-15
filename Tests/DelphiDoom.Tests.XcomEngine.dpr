@@ -83,7 +83,8 @@ uses
   DelphiDoom.Tests.XcomEngine.TextDetail in 'Source\DelphiDoom.Tests.XcomEngine.TextDetail.pas',
   DelphiDoom.Tests.XcomEngine.TextOriginal in 'Source\DelphiDoom.Tests.XcomEngine.TextOriginal.pas',
   DelphiDoom.Tests.XcomEngine.SmoothLayers in 'Source\DelphiDoom.Tests.XcomEngine.SmoothLayers.pas',
-  DelphiDoom.Tests.XcomEngine.SmoothingOptions in 'Source\DelphiDoom.Tests.XcomEngine.SmoothingOptions.pas';
+  DelphiDoom.Tests.XcomEngine.SmoothingOptions in 'Source\DelphiDoom.Tests.XcomEngine.SmoothingOptions.pas',
+  DelphiDoom.Tests.XcomEngine.LightingOptions in 'Source\DelphiDoom.Tests.XcomEngine.LightingOptions.pas';
 
 var
   Runner: ITestRunner;

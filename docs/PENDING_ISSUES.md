@@ -309,3 +309,12 @@ Piano e stato delle fette: `docs\OPENGL_PIANO.md`; dettaglio di ogni fetta e num
 - **Rami delle regole dell'automap che il golden non raggiunge** (`Tests\Data\Parity\Automap`): `OtherPlayerColors` (solo gioco in rete), i colori dell'invisibilita', `ShowsAllMapLines` con il potere della mappa (e la mappa 15 di Strife) e `AllMapWallColor`, i quadrati delle chiavi di Hexen (`SPR_KEY1..KEYB`, se la MAP01 non ne ha), le porte con chiave e i teletrasporti di Hexen, gli speciali 145 e 186 di Strife. Sono provati solo dalla lettura (il testo e' quello di prima); un secondo copione con `idbeholda` (mappa intera) e livelli con chiavi li coprirebbe, rifacendo i golden da un eseguibile di partenza.
 - **Non coperti dal golden dell'automap**: pan e zoom con i tasti (un `key` e' un tic con giu' e su insieme), la sovrapposizione (`am_overlay`), `am_textured` (resta con il renderer, #247), Win64.
 - **`V_PageDrawer`, `V_Init`/`V_ReInit`/`V_ShutDown`**: restano in `v_video` (regia sui lump e globali del motore, nessun ciclo); `AM_clearFB` e `AM_Init` restano in `am_map` (`maplump` di Heretic e Hexen e' stato di `am_map`).
+## #211 — luce, bagliori e ombre del Battlescape a 32 bit: cosa resta aperto
+
+- **Costo della luce continua**: a 2x +2 ms per fotogramma in una missione notturna sott'acqua, +11 ms nella difesa della
+  base con fumo e fuoco (da 23 a 34 ms). Una tabella di campionamento precalcolata non ha cambiato nulla (provata e
+  tolta). Ipotesi, **non misurata**: coi veli sul pavimento `TXcomBlendOverlay.Outside` non fa piu' uscire `Cover`
+  presto, quindi ogni blit successivo scorre tutto lo sprite, e in piu' c'e' una scrittura per pixel illuminato.
+- **Non guardati a schermo** (solo test sui buffer): vapore a colori, bagliori di plasma ed esplosioni, luce di
+  un'unita' che cammina; finestra vera e attivazione dalle righe delle opzioni avanzate (le prove hanno scritto le
+  chiavi in `options.cfg`); nessuna scala oltre 2x.

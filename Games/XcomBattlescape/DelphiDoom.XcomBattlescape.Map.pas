@@ -19,7 +19,8 @@ uses
   DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.SavedBattleGame,
   DelphiDoom.XcomMod.Random, DelphiDoom.XcomBattlescape.Camera, DelphiDoom.XcomBattlescape.Sprites.Intf,
   DelphiDoom.XcomBattlescape.Particle, DelphiDoom.XcomBattlescape.Explosion, DelphiDoom.XcomBattle.TileEngine,
-  DelphiDoom.XcomBattle.Projectile, DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomBattlescape.WalkSmoother;
+  DelphiDoom.XcomBattle.Projectile, DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomBattlescape.WalkSmoother,
+  DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomBattlescape.TileLight, DelphiDoom.XcomBattlescape.GlowLayer;
 
 const
   /// <summary>Options::battleNewPreviewPath: the arrows of the previewed path</summary>
@@ -57,7 +58,18 @@ type
     ///   them; empty draws none, as the C++ does for a tint that has no table
     /// </summary>
     Transparencies: TBytes;
+    /// <summary>The tints those tables are made of (Mod::getTransparencies), for the vapor in colors</summary>
+    Tints: TArray<TXcomTransparencyColor>;
   end;
+
+  /// <summary>
+  ///   What the map draws finer than the game picture, told to the blend overlay (issue 211): the light that changes
+  ///   between the tiles, the glows, the soft shadows of the units, the vapor mixed in colors
+  /// </summary>
+  TXcomMapEffect = (meSmoothLight, meGlows, meSoftShadows, meVaporColors);
+
+  /// <summary>The effects that are on</summary>
+  TXcomMapEffects = set of TXcomMapEffect;
 
   /// <summary>
   ///   The picture of the battle: Map::draw clears the surface and draws every tile from the lowest level to the
@@ -117,6 +129,20 @@ type
     FAccuracySource: TXcomMapAccuracySource;
     FMessageColor: Integer;
     FBreathing: Boolean;
+    FEffects: TXcomMapEffects;
+    FGlows: TXcomGlowLayer;
+    // the smooth light of the tile being drawn: valid while FLit
+    FTileLight: TXcomTileLight;
+    FLit: Boolean;
+    FLitShade: Integer;
+    FLitX: Integer;
+    FLitY: Integer;
+    function Effect(AEffect: TXcomMapEffect): Boolean;
+    function LitNeighbour(const AFrom, ATo: TXcomPosition): Integer;
+    procedure PrepareTileLight(const ATile: TXcomTile; const AScreen: TXcomPosition; AShade: Integer);
+    procedure BlitLit(const ASource: TXcomSurface; AX, AY, AShade: Integer; AHalf: Boolean = False);
+    procedure AddGlow(const ASprite: TXcomSurface; AX, AY, ARadius: Integer; AColorfulOnly: Boolean = False);
+    procedure FinishEffects;
     procedure SetProjectile(const AValue: TXcomProjectile);
     procedure FollowProjectile(out ALowX, ALowY, AHighX, AHighY: Integer);
     procedure DrawProjectile(AItX, AItY, AItZ, ALowX, ALowY, AHighX, AHighY: Integer);
@@ -213,6 +239,11 @@ type
     /// </summary>
     property BlendOverlay: TXcomBlendOverlay read FOverlay write FOverlay;
     /// <summary>
+    ///   The finer drawing asked for (none by default): without a BlendOverlay nothing of it is done. Only the
+    ///   colors of the overlay change
+    /// </summary>
+    property Effects: TXcomMapEffects read FEffects write FEffects;
+    /// <summary>
     ///   Draws the walking units a pixel at a time between two steps of the battle (the owner gives it the time of
     ///   the frame before Draw). Only the picture changes. Not owned; nil: a unit moves a whole step at a time
     /// </summary>
@@ -266,7 +297,8 @@ implementation
 
 uses
   System.Types, DelphiDoom.XcomMod.MapData, DelphiDoom.XcomMod.MapDataSet, DelphiDoom.XcomSurface.SurfaceSet,
-  DelphiDoom.XcomBattlescape.UnitSprite;
+  DelphiDoom.XcomBattlescape.UnitSprite, DelphiDoom.XcomBattlescape.LightPainter,
+  DelphiDoom.XcomBattlescape.TransparencyTable;
 
 const
   PART_FLOOR = 0;
@@ -285,6 +317,15 @@ const
   SMOKE_OPACITY_PER_DENSITY = 12;
   SMOKE_OPACITY_MAX = 208;
   FIRE_OPACITY = 208;
+  // the soft shadow: a little wider and darker than the plain one
+  SOFT_RADIUS_X = 14;
+  SOFT_RADIUS_Y = 6;
+  SOFT_OPACITY = 184;
+  // how far the glows reach, in pixels of the game
+  GLOW_FIRE = 24;
+  GLOW_BOLT = 14;
+  GLOW_HIT = 20;
+  GLOW_BLAST = 56;
   BULLET_SPRITES = 35;
   ARROW_BOB: array[0..7] of Integer = (0, 1, 2, 1, 0, 1, 2, 1);
 
@@ -313,6 +354,7 @@ begin
   FParticles := TObjectDictionary<TXcomTile, TObjectList<TXcomParticle>>.Create([doOwnsValues]);
   FExplosions := TObjectList<TXcomExplosion>.Create(True);
   FWaypoints := TList<TXcomPosition>.Create;
+  FGlows := TXcomGlowLayer.Create;
   FParticleRandom := TXcomRandom.Create(UInt64(TThread.GetTickCount64) or 1);
   FSkipBlit := -1;
   FCursorType := CT_NORMAL;
@@ -323,6 +365,7 @@ end;
 
 destructor TXcomBattleMap.Destroy;
 begin
+  FGlows.Free;
   FWaypoints.Free;
   FExplosions.Free;
   FParticles.Free;
@@ -486,6 +529,111 @@ begin
   TXcomSurfaceShader.Blit(ASource, FSurface, AX, AY, AShade, AHalf, ANewBaseColor);
   if Assigned(FOverlay) and (not FInVeil) then
     FOverlay.Cover(ASource, AX, AY, AHalf);
+end;
+
+function TXcomBattleMap.Effect(AEffect: TXcomMapEffect): Boolean;
+begin
+  Result := Assigned(FOverlay) and (AEffect in FEffects);
+end;
+
+function TXcomBattleMap.LitNeighbour(const AFrom, ATo: TXcomPosition): Integer;
+var
+  LFrom: TXcomTile;
+  LTo: TXcomTile;
+  LSouthEast: TXcomTile;
+  LPart: Integer;
+begin
+  // the shade of the tile next to AFrom, when it is discovered and no wall stands between the two
+  Result := TXcomTileLight.NOT_LIT;
+  LFrom := FSave.TileAt(AFrom);
+  LTo := FSave.TileAt(ATo);
+  if (not Assigned(LFrom)) or (not Assigned(LTo)) or (not LTo.IsDiscovered(2)) then
+    Exit;
+  // the wall between two tiles is the west or north one of the tile further east or south
+  if (ATo.X > AFrom.X) or (ATo.Y > AFrom.Y) then
+    LSouthEast := LTo
+  else
+    LSouthEast := LFrom;
+  if ATo.X <> AFrom.X then
+    LPart := PART_WEST_WALL
+  else
+    LPart := PART_NORTH_WALL;
+  if not Assigned(LSouthEast.MapData[LPart]) then
+    Result := LTo.GetShade;
+end;
+
+procedure TXcomBattleMap.PrepareTileLight(const ATile: TXcomTile; const AScreen: TXcomPosition; AShade: Integer);
+var
+  LNeighbours: TXcomLightNeighbours;
+  LPosition: TXcomPosition;
+  LSideX: TXcomPosition;
+  LSideY: TXcomPosition;
+  LCorner: TXcomPosition;
+  LColumn: Integer;
+  LRow: Integer;
+begin
+  LPosition := ATile.Position;
+  for LColumn := 0 to 2 do
+    for LRow := 0 to 2 do
+      LNeighbours[LColumn, LRow] := TXcomTileLight.NOT_LIT;
+  LNeighbours[1, 1] := AShade;
+  for LColumn := 0 to 2 do
+    if LColumn <> 1 then
+    begin
+      LNeighbours[LColumn, 1] := LitNeighbour(LPosition, LPosition + TXcomPosition.Make(LColumn - 1, 0, 0));
+      LNeighbours[1, LColumn] := LitNeighbour(LPosition, LPosition + TXcomPosition.Make(0, LColumn - 1, 0));
+    end;
+  // a corner takes part when one of the two ways to it is open
+  for LColumn := 0 to 2 do
+    for LRow := 0 to 2 do
+    begin
+      if (LColumn = 1) or (LRow = 1) then
+        Continue;
+      LSideX := LPosition + TXcomPosition.Make(LColumn - 1, 0, 0);
+      LSideY := LPosition + TXcomPosition.Make(0, LRow - 1, 0);
+      LCorner := LPosition + TXcomPosition.Make(LColumn - 1, LRow - 1, 0);
+      if LNeighbours[LColumn, 1] <> TXcomTileLight.NOT_LIT then
+        LNeighbours[LColumn, LRow] := LitNeighbour(LSideX, LCorner);
+      if (LNeighbours[LColumn, LRow] = TXcomTileLight.NOT_LIT) and
+        (LNeighbours[1, LRow] <> TXcomTileLight.NOT_LIT) then
+        LNeighbours[LColumn, LRow] := LitNeighbour(LSideY, LCorner);
+    end;
+  FTileLight.Build(LNeighbours);
+  FLit := not FTileLight.Uniform;
+  FLitShade := AShade;
+  FLitX := AScreen.X;
+  FLitY := AScreen.Y;
+end;
+
+procedure TXcomBattleMap.BlitLit(const ASource: TXcomSurface; AX, AY, AShade: Integer; AHalf: Boolean);
+var
+  LRange: TXcomGraphSubset;
+begin
+  BlitShade(ASource, AX, AY, AShade, AHalf);
+  // only what is drawn with the shade of the tile takes its light
+  if (not FLit) or (AShade <> FLitShade) then
+    Exit;
+  LRange := FOverlay.Everything;
+  if AHalf then
+    LRange.BegX := AX + ASource.Width div 2;
+  TXcomLightPainter.PaintField(FOverlay, ASource, AX, AY, AShade, LRange, FTileLight, FLitX, FLitY);
+end;
+
+procedure TXcomBattleMap.AddGlow(const ASprite: TXcomSurface; AX, AY, ARadius: Integer; AColorfulOnly: Boolean);
+begin
+  if Effect(meGlows) then
+    FGlows.Add(FOverlay, ASprite, AX, AY, ARadius, AColorfulOnly);
+end;
+
+procedure TXcomBattleMap.FinishEffects;
+begin
+  if (not Assigned(FOverlay)) or (FEffects = []) then
+    Exit;
+  if Effect(meGlows) then
+    FGlows.Paint(FOverlay, FSurface);
+  // the panel of the icons covers the map: none of its pixels may take a color of what is under it
+  FOverlay.Uncover((FSurface.Width - FSettings.IconWidth) div 2, FSurface.Height - FSettings.IconHeight,
+    FSettings.IconWidth, FSettings.IconHeight);
 end;
 
 function TXcomBattleMap.GetTerrainLevel(const APosition: TXcomPosition; ASize: Integer): Integer;
@@ -782,9 +930,19 @@ var
   LBase: Integer;
 
   procedure Mix(AX, AY: Integer);
+  var
+    LColored: Boolean;
+    LUnder: Cardinal;
   begin
+    LColored := Effect(meVaporColors) and (LParticle.Color <= High(FSettings.Tints));
+    LUnder := 0;
+    if LColored then
+      LUnder := FOverlay.ColorAt(FSurface, AX, AY);
     FSurface.SetPixel(AX, AY, FSettings.Transparencies[LBase + FSurface.GetPixel(AX, AY)]);
-    if Assigned(FOverlay) then
+    if LColored then
+      FOverlay.SetColor(AX, AY, TXcomTransparencyTable.Blend(LUnder, FSettings.Tints[LParticle.Color],
+        LParticle.OpacityLevel))
+    else if Assigned(FOverlay) then
       FOverlay.CoverPixel(AX, AY);
   end;
 
@@ -852,6 +1010,7 @@ begin
   FSurface.Clear(BLOCK_COLOR_BLACK);
   if Assigned(FOverlay) then
     FOverlay.Clear;
+  FGlows.Clear;
   if (Assigned(FSave.SelectedUnit) and FSave.SelectedUnit.GetVisible) or FUnitDying or
     (not Assigned(FSave.SelectedUnit)) or FSave.DebugMode or FProjectileInFov or FExplosionInFov then
     DrawTerrain
@@ -1024,12 +1183,24 @@ begin
       LMask.BegY, LMask.EndY]));
   // the shadow of the unit on the ground, under it (a blend: the picture of the game has none)
   if Assigned(FOverlay) and (LUnit.Status <> STATUS_FLYING) then
-    FOverlay.Darken(FSurface, LTileScreen.X + LOffset.X + SHADOW_X, LTileScreen.Y + LOffset.Y + SHADOW_Y,
-      SHADOW_RADIUS_X, SHADOW_RADIUS_Y, SHADOW_OPACITY);
+  begin
+    // the soft one only inside the mask: a walking unit is drawn by more tiles and would darken more than once
+    if Effect(meSoftShadows) then
+      FOverlay.DarkenSoft(FSurface, LTileScreen.X + LOffset.X + SHADOW_X, LTileScreen.Y + LOffset.Y + SHADOW_Y,
+        SOFT_RADIUS_X, SOFT_RADIUS_Y, SOFT_OPACITY, LMask)
+    else
+      FOverlay.Darken(FSurface, LTileScreen.X + LOffset.X + SHADOW_X, LTileScreen.Y + LOffset.Y + SHADOW_Y,
+        SHADOW_RADIUS_X, SHADOW_RADIUS_Y, SHADOW_OPACITY);
+  end;
   TXcomSurfaceShader.Blit(LCache, FSurface, LTileScreen.X + LOffset.X - FSpriteWidth div 2, LTileScreen.Y + LOffset.Y,
     LUnitShade, LMask);
   if Assigned(FOverlay) then
     FOverlay.Cover(LCache, LTileScreen.X + LOffset.X - FSpriteWidth div 2, LTileScreen.Y + LOffset.Y, LMask);
+  // a walking unit takes the light of where its feet are, standing still it is the one of its tile
+  if FLit and LMoving and (LUnitShade = FLitShade) then
+    TXcomLightPainter.PaintLevel(FOverlay, LCache, LTileScreen.X + LOffset.X - FSpriteWidth div 2,
+      LTileScreen.Y + LOffset.Y, FTileLight.ShadeAt(LTileScreen.X + LOffset.X - ATileScreen.X +
+      TXcomTileLight.CENTER_X, LTileScreen.Y + LOffset.Y - ATileScreen.Y + TXcomTileLight.CENTER_Y), LMask);
   // draw fire
   if LUnit.Fire > 0 then
   begin
@@ -1038,6 +1209,7 @@ begin
     TXcomSurfaceShader.Blit(LFrame, FSurface, LTileScreen.X + LOffset.X, LTileScreen.Y + LOffset.Y, 0, LMask);
     if Assigned(FOverlay) then
       FOverlay.Cover(LFrame, LTileScreen.X + LOffset.X, LTileScreen.Y + LOffset.Y, LMask);
+    AddGlow(LFrame, LTileScreen.X + LOffset.X, LTileScreen.Y + LOffset.Y, GLOW_FIRE);
   end;
   if LUnit.BreathFrame > 0 then
   begin
@@ -1173,10 +1345,14 @@ begin
           LTileShade := 16;
           LObstacleShade := 16;
         end;
+        FLit := False;
+        // the tiles that block the shot flash with a shade of their own: no smooth light on them
+        if Effect(meSmoothLight) and LTile.IsDiscovered(2) and not (FShowObstacles and LTile.IsObstacle) then
+          PrepareTileLight(LTile, LScreen, LTileShade);
         FWhat := 'floor';
         LFrame := TileSprite(LTile, PART_FLOOR);
         if Assigned(LFrame) then
-          BlitShade(LFrame, LScreen.X, LScreen.Y - LTile.MapData[PART_FLOOR].YOffset, Shade(PART_FLOOR, LTileShade));
+          BlitLit(LFrame, LScreen.X, LScreen.Y - LTile.MapData[PART_FLOOR].YOffset, Shade(PART_FLOOR, LTileShade));
         LUnit := LTile.CurrentUnit;
         FWhat := 'cursor';
         if CursorOnTile then
@@ -1215,7 +1391,7 @@ begin
               LWallShade := LTile.GetShade
             else
               LWallShade := LTileShade;
-            BlitShade(LFrame, LScreen.X, LScreen.Y - LTile.MapData[PART_WEST_WALL].YOffset,
+            BlitLit(LFrame, LScreen.X, LScreen.Y - LTile.MapData[PART_WEST_WALL].YOffset,
               Shade(PART_WEST_WALL, LWallShade));
           end;
           FWhat := 'north';
@@ -1227,7 +1403,7 @@ begin
               LWallShade := LTile.GetShade
             else
               LWallShade := LTileShade;
-            BlitShade(LFrame, LScreen.X, LScreen.Y - LTile.MapData[PART_NORTH_WALL].YOffset,
+            BlitLit(LFrame, LScreen.X, LScreen.Y - LTile.MapData[PART_NORTH_WALL].YOffset,
               Shade(PART_NORTH_WALL, LWallShade), Assigned(LTile.MapData[PART_WEST_WALL]));
           end;
           FWhat := 'object';
@@ -1238,14 +1414,14 @@ begin
             begin
               LFrame := TileSprite(LTile, PART_OBJECT);
               if Assigned(LFrame) then
-                BlitShade(LFrame, LScreen.X, LScreen.Y - LTile.MapData[PART_OBJECT].YOffset,
+                BlitLit(LFrame, LScreen.X, LScreen.Y - LTile.MapData[PART_OBJECT].YOffset,
                   Shade(PART_OBJECT, LTileShade));
             end;
           end;
           FWhat := 'flooritem';
           LSprite := LTile.GetTopItemSprite;
           if LSprite <> -1 then
-            BlitShade(FSprites.SurfaceSet('FLOOROB.PCK').GetFrame(LSprite), LScreen.X,
+            BlitLit(FSprites.SurfaceSet('FLOOROB.PCK').GetFrame(LSprite), LScreen.X,
               LScreen.Y + LTile.GetTerrainLevel, LTileShade);
         end;
         // check if we got bullet && it is in Field Of View
@@ -1293,7 +1469,10 @@ begin
                 Min(SMOKE_OPACITY_BASE + LTile.Smoke * SMOKE_OPACITY_PER_DENSITY, SMOKE_OPACITY_MAX),
                 FOverlay.Everything)
             else
+            begin
               FOverlay.EndVeil(FSurface, LFrame, LScreen.X, LScreen.Y, FIRE_OPACITY, FOverlay.Everything);
+              AddGlow(LFrame, LScreen.X, LScreen.Y, GLOW_FIRE);
+            end;
           end
           else
             BlitShade(FSprites.SurfaceSet('SMOKE.PCK').GetFrame(LFrameNumber), LScreen.X, LScreen.Y, LShade);
@@ -1324,7 +1503,7 @@ begin
             begin
               LFrame := TileSprite(LTile, PART_OBJECT);
               if Assigned(LFrame) then
-                BlitShade(LFrame, LScreen.X, LScreen.Y - LTile.MapData[PART_OBJECT].YOffset,
+                BlitLit(LFrame, LScreen.X, LScreen.Y - LTile.MapData[PART_OBJECT].YOffset,
                   Shade(PART_OBJECT, LTileShade));
             end;
           end;
@@ -1427,6 +1606,7 @@ begin
           (FSurface.GetPixel(LIndex mod FSurface.Width, LIndex div FSurface.Width) div 16) * 16);
       if Assigned(FOverlay) then
         FOverlay.Clear;
+      FGlows.Clear;
       FFlashScreen := False;
     end
     else
@@ -1439,15 +1619,24 @@ begin
           begin
             LFrame := FSprites.SurfaceSet('X1.PCK').GetFrame(LExplosion.CurrentFrame);
             BlitShade(LFrame, LScreen.X - (LFrame.Width div 2), LScreen.Y - (LFrame.Height div 2), 0);
+            AddGlow(LFrame, LScreen.X - (LFrame.Width div 2), LScreen.Y - (LFrame.Height div 2), GLOW_BLAST);
           end;
         end
         else if LExplosion.IsHit then
-          BlitShade(FSprites.SurfaceSet('HIT.PCK').GetFrame(LExplosion.CurrentFrame), LScreen.X - 15, LScreen.Y - 25, 0)
+        begin
+          LFrame := FSprites.SurfaceSet('HIT.PCK').GetFrame(LExplosion.CurrentFrame);
+          BlitShade(LFrame, LScreen.X - 15, LScreen.Y - 25, 0);
+          AddGlow(LFrame, LScreen.X - 15, LScreen.Y - 25, GLOW_HIT, True);
+        end
         else
-          BlitShade(FSprites.SurfaceSet('SMOKE.PCK').GetFrame(LExplosion.CurrentFrame), LScreen.X - 15,
-            LScreen.Y - 15, 0);
+        begin
+          LFrame := FSprites.SurfaceSet('SMOKE.PCK').GetFrame(LExplosion.CurrentFrame);
+          BlitShade(LFrame, LScreen.X - 15, LScreen.Y - 15, 0);
+          AddGlow(LFrame, LScreen.X - 15, LScreen.Y - 15, GLOW_HIT, True);
+        end;
       end;
   end;
+  FinishEffects;
 end;
 
 procedure TXcomBattleMap.FollowProjectile(out ALowX, ALowY, AHighX, AHighY: Integer);
@@ -1631,6 +1820,9 @@ begin
         begin
           LScreen := FCamera.ConvertVoxelToScreen(LVoxel);
           BlitShade(LFrame, LScreen.X - LFrame.Width div 2, LScreen.Y - LFrame.Height div 2, 0);
+          // the head of the trail glows when it is a colored bolt
+          if LIndex = 0 then
+            AddGlow(LFrame, LScreen.X - LFrame.Width div 2, LScreen.Y - LFrame.Height div 2, GLOW_BOLT, True);
         end;
       end;
       Inc(LIndex, LDirection);

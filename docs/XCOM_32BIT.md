@@ -295,3 +295,39 @@ sul Geoscape, i fotogrammi delle gambe (restano quelli delle fasi).
 **Da misurare e guardare** (non eseguito in questa sessione): PNG identici a opzioni spente a 8 e 32 bit
 (`Tools\Verifica\176\Run-XcomBattleScene.ps1`), millisecondi per fotogramma a coppie con `smoothSprites` acceso a 2x,
 3x e 4x (`-Measure`), l'aspetto a occhio e il cammino nella finestra vera.
+
+## 12. Luce continua, bagliori e ombre (issue #211)
+
+Quattro righe in fondo alle opzioni avanzate (sezione `DELPHIDOOM`), tutte **spente di default**: `smoothLight`,
+`battleGlows`, `softShadows`, `vaporColors` di `options.cfg`. Valgono solo con il disegno a 32 bit (scrivono solo nel
+`TXcomBlendOverlay`: la superficie a 8 bit, la visibilita', i tic, i numeri casuali e i salvataggi non cambiano). Le
+scelte §8(b) e (c) sono superate per chi accende l'opzione. Stanno in `Games\XcomBattlescape`, decise da
+`TXcomBattleMap.Effects`.
+
+- **Luce continua** (`TXcomTileLight`, `TXcomLightPainter`): per tegola una griglia 3x3 di ombre (centro = ombra della
+  tegola, lati e angoli = media con le vicine scoperte e non separate da un muro), proiettata sul rombo del pavimento
+  (un pixel sopra il pavimento prende il valore del piede della sua colonna). Si applica subito dopo il blit di
+  pavimento, muri, oggetti e oggetti a terra disegnati con l'ombra della tegola; il colore e' interpolato tra
+  `pal[gruppo+n]` e `pal[gruppo+n+1]` partendo dal pixel dello sprite (oltre 15 il colore 15, come `StandardShade`).
+  Dove il valore e' quello intero della tegola non si scrive nulla. Le unita' che camminano prendono la luce del punto
+  dei piedi; quelle ferme restano come sono.
+- **Bagliori** (`TXcomGlowLayer`): fuoco delle tegole e delle unita', testa dei colpi colorati, esplosioni e colpi a
+  segno. Colore e centro sono quelli dei pixel piu' luminosi dello sprite; la luce e' additiva; dove due si
+  sovrappongono vale la piu' forte per canale (sommate, una fila di tegole in fiamme diventava bianca).
+- **Ombre morbide**: ellisse 14x6, opacita' 184/256, piena al centro e sfumata, ritagliata sulla maschera dell'unita'.
+- **Colori del vapore**: la miscela di `TXcomTransparencyTable.Build` senza l'arrotondamento alla palette
+  (`TXcomTransparencyTable.Blend`); la superficie a 8 bit riceve l'indice di sempre.
+
+**Limiti**. (1) La luce continua mette nel fotogramma colori intermedi: `smoothSprites` (§11) trova meno pixel uguali e
+liscia meno bordi. (2) Il limite dei veli (un pixel coperto dopo da qualcosa con lo stesso indice e' preso per
+scoperto) riguarda ora piu' pixel: il pannello delle icone e' escluso, finestre e scritte sopra la mappa no. (3) Il
+bagliore di un fuoco dietro un muro illumina anche il muro davanti. (4) Il cursore, le frecce del percorso, i numeri e
+i proiettili non ricevono la luce continua.
+
+**Verifica** (Win32 Release, TFTD, `-script`). A opzioni spente `g03_2` e lo stesso con fumo e fuoco, a 1x e 2x con
+`-truecolor` e a 2x a 8 bit, 6 fotogrammi su 6 identici byte per byte al binario di partenza; a opzioni accese quelli a
+8 bit restano identici. CPU per fotogramma a 2x, due misure (scarto entro 0,2 ms): `g01_2` 7,5 ms di partenza, 7,6
+spente, 9,3 accese; `g03_2` con fumo e fuoco 23,3 di partenza, 23,4 spente, 34 accese, quasi tutto della luce continua
+(bagliori, ombre e vapore sotto il millisecondo). **Non guardati a schermo**: vapore a colori, bagliore di plasma ed
+esplosioni, luce di un'unita' che cammina (solo i test sui buffer); finestra vera non provata. A Win64 `Xcom32` e le
+suite XcomSurface, XcomEngine e XcomBattle compilano, con i soli avvisi che c'erano gia'.

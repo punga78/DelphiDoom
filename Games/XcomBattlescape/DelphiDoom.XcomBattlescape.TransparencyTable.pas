@@ -7,6 +7,7 @@
 {  the license of this unit                                                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBattlescape.TransparencyTable;
 
 interface
@@ -23,14 +24,38 @@ type
   /// </summary>
   TXcomTransparencyTable = class
   public
+    /// <summary>The tables of all the tints: for each, four levels of 256 palette indexes</summary>
     /// <param name="APalette">The palette of the battlescape (PAL_BATTLESCAPE)</param>
     /// <param name="ATints">The tints of the ruleset (Mod::getTransparencies)</param>
     class function Build(const APalette: TXcomPalette; const ATints: TArray<TXcomTransparencyColor>): TBytes; static;
+    /// <summary>
+    ///   The color Build looks for in the palette, not rounded to it: AUnder ($FFRRGGBB) mixed with the tint at the
+    ///   level (0 to 3) of a particle (issue 211)
+    /// </summary>
+    class function Blend(AUnder: Cardinal; const ATint: TXcomTransparencyColor; ALevel: Integer): Cardinal; static;
   end;
 
 implementation
 
 { TXcomTransparencyTable }
+
+class function TXcomTransparencyTable.Blend(AUnder: Cardinal; const ATint: TXcomTransparencyColor;
+  ALevel: Integer): Cardinal;
+var
+  LStep: Integer;
+  LKept: Single;
+
+  function Channel(AShift: Cardinal; APart: Integer): Cardinal;
+  begin
+    Result := Cardinal(Min(255, Floor(Integer((AUnder shr AShift) and $FF) * LKept + APart * LStep + 0.5)))
+      shl AShift;
+  end;
+
+begin
+  LStep := EnsureRange((ALevel + 1) * ATint.Unused, 0, 64);
+  LKept := 1.0 - Sqr(LStep / 64.0);
+  Result := $FF000000 or Channel(16, ATint.R) or Channel(8, ATint.G) or Channel(0, ATint.B);
+end;
 
 class function TXcomTransparencyTable.Build(const APalette: TXcomPalette;
   const ATints: TArray<TXcomTransparencyColor>): TBytes;
