@@ -4,7 +4,7 @@
 {                                                                              }
 {  Moved from DelphiDoom.XcomAudio.Mixer (the channels of SDL_mixer).          }
 {  Derived from OpenXcom (the OpenXcom Developers), GPL v3 or later: see       }
-{  Games\XcomFormats\README.md for the license of this unit                    }
+{  Games\Xcom\Formats\README.md for the license of this unit                   }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.AudioMix.StereoChannelVoice;

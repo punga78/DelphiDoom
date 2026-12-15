@@ -20,7 +20,7 @@
 {           [-truecolor]                                                       }
 {                                                                              }
 {  -fonts: the fonts of Windows that replace the pictures of the characters     }
-{  (default: fonts.cfg of the user folder; see Games\XcomSurface\CLAUDE.md).     }
+{  (default: fonts.cfg of the user folder; see Games\Xcom\Surface\CLAUDE.md).     }
 {  -modfolder: a folder laid over the data (a Language\Font.dat of its own).    }
 {  -fontgrid: no game; writes those fonts as the pictures and the Font.dat of   }
 {  a mod in <folder>\Language (to load with -modfolder <folder>)                }
@@ -44,7 +44,7 @@
 {                                                                              }
 {  Derived from OpenXcom (the OpenXcom Developers), available under the GNU    }
 {  General Public License, version 3 or (at your option) any later version;    }
-{  see Games\XcomFormats\README.md for the license of this program             }
+{  see Games\Xcom\Formats\README.md for the license of this program             }
 {                                                                              }
 {******************************************************************************}
 program Xcom32;

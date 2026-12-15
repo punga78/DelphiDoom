@@ -185,5 +185,27 @@
       File = @(
       )
     }
+    @{ Nome = 'Xcom'
+      Dir = @(
+      'Games\XcomAudio>Games\Xcom\Audio'
+      'Games\XcomBasescape>Games\Xcom\Basescape'
+      'Games\XcomBattle>Games\Xcom\Battle'
+      'Games\XcomBattleStates>Games\Xcom\BattleStates'
+      'Games\XcomBattlescape>Games\Xcom\Battlescape'
+      'Games\XcomDebriefing>Games\Xcom\Debriefing'
+      'Games\XcomEngine>Games\Xcom\Engine'
+      'Games\XcomFormats>Games\Xcom\Formats'
+      'Games\XcomGeoscape>Games\Xcom\Geoscape'
+      'Games\XcomMenu>Games\Xcom\Menu'
+      'Games\XcomMod>Games\Xcom\Mod'
+      'Games\XcomSave>Games\Xcom\Save'
+      'Games\XcomStrategy>Games\Xcom\Strategy'
+      'Games\XcomSurface>Games\Xcom\Surface'
+      'Games\XcomUfopaedia>Games\Xcom\Ufopaedia'
+      'Games\XcomUi>Games\Xcom\Ui'
+      )
+      File = @(
+      )
+    }
   )
 }

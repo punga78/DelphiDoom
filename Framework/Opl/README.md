@@ -5,7 +5,7 @@ Issue #176 (OpenXcom), fetta "Opl". Port a classi in Delphi 11 di tre file di Op
 ## Licenza
 
 - `DelphiDoom.Opl.*` è derivato da `fmopl.c` (MAME 0.37a, Tatsuyuki Satoh; versione modificata per X-COM da Volutar e **rilicenziata LGPL 2.1 o successiva**): nell'intestazione di ogni unit c'è la riga "Port of fmopl.c (MAME 0.37a fork for OpenXcom, LGPL 2.1 or later)". LGPL 2.1+ è compatibile con la GPL v2+ del repository.
-- `DelphiDoom.XcomAdlib.*` è derivato da `adlplayer.cpp` ("X-COM Adlib Player by Volutar") e da `AdlibMusic.cpp`, **GPL v3 o successiva** come tutto OpenXcom (le unit lo dichiarano). La licenza dell'opera la decide l'utente (stessa questione di `Games\XcomFormats`): il repository non è stato cambiato. Chi vuole solo il chip (LGPL) può usare `DelphiDoom.Opl.*` senza il player.
+- `DelphiDoom.XcomAdlib.*` è derivato da `adlplayer.cpp` ("X-COM Adlib Player by Volutar") e da `AdlibMusic.cpp`, **GPL v3 o successiva** come tutto OpenXcom (le unit lo dichiarano). La licenza dell'opera la decide l'utente (stessa questione di `Games\Xcom\Formats`): il repository non è stato cambiato. Chi vuole solo il chip (LGPL) può usare `DelphiDoom.Opl.*` senza il player.
 
 ## Contenuto
 
@@ -22,7 +22,7 @@ Issue #176 (OpenXcom), fetta "Opl". Port a classi in Delphi 11 di tre file di Op
 | `DelphiDoom.XcomAdlib.RegisterWriter` | `TXcomAdlibRegisterWriter`: `adlib_reg` e `Transpose` (il secondo chip ha la copia trasposta) |
 | `DelphiDoom.XcomAdlib.Sequencer` | `TXcomAdlibSequencer`: il resto di `adlplayer.cpp` (`func_*`, `decode_op`, `adlib_play_note`...) |
 | `DelphiDoom.XcomAdlib.Player` | `TXcomAdlibPlayer`: `AdlibMusic::load/play/player` (due chip, sinistro e destro, un buffer a 16 bit) |
-| `DelphiDoom.XcomAdlib.CatSource` | `TXcomCatAdlibSource`: i brani di `ADLIB.CAT`/`GM.CAT` (sopra `IXcomCatArchive` di `Games\XcomFormats`) |
+| `DelphiDoom.XcomAdlib.CatSource` | `TXcomCatAdlibSource`: i brani di `ADLIB.CAT`/`GM.CAT` (sopra `IXcomCatArchive` di `Games\Xcom\Formats`) |
 | `DelphiDoom.XcomAdlib.Factory` | `TXcomAdlibFactory`: crea il player (due chip, scrittore, sequencer) e la sorgente dei brani |
 
 Non c'è alcun globale: le tabelle statiche del C (`TL_TABLE`, `SIN_TABLE`...) stanno in un `IOplTables` che i chip ricevono dal costruttore (la fabbrica ne tiene uno per processo, come il C le costruisce con il primo chip); lo stato di `adlplayer.cpp` (30 variabili globali) è nei campi del sequencer e dello scrittore.

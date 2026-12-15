@@ -110,22 +110,22 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `Games\OpenXcom` | 25 | 0 | 109 |
 | `Games\Racing` | 23 | 0 | 127 |
 | `Games\War` | 300 | 16 | 1030 |
-| `Games\XcomAudio` | 20 | 0 | 137 |
-| `Games\XcomBasescape` | 51 | 0 | 198 |
-| `Games\XcomBattle` | 48 | 0 | 619 |
-| `Games\XcomBattleStates` | 34 | 0 | 197 |
-| `Games\XcomBattlescape` | 11 | 0 | 86 |
-| `Games\XcomDebriefing` | 18 | 0 | 73 |
-| `Games\XcomEngine` | 86 | 0 | 424 |
-| `Games\XcomFormats` | 28 | 0 | 98 |
-| `Games\XcomGeoscape` | 51 | 0 | 233 |
-| `Games\XcomMenu` | 42 | 0 | 183 |
-| `Games\XcomMod` | 56 | 0 | 734 |
-| `Games\XcomSave` | 54 | 0 | 526 |
-| `Games\XcomStrategy` | 30 | 0 | 124 |
-| `Games\XcomSurface` | 23 | 0 | 71 |
-| `Games\XcomUfopaedia` | 26 | 0 | 48 |
-| `Games\XcomUi` | 24 | 0 | 182 |
+| `Games\Xcom\Audio` | 20 | 0 | 137 |
+| `Games\Xcom\Basescape` | 51 | 0 | 198 |
+| `Games\Xcom\Battle` | 48 | 0 | 619 |
+| `Games\Xcom\BattleStates` | 34 | 0 | 197 |
+| `Games\Xcom\Battlescape` | 11 | 0 | 86 |
+| `Games\Xcom\Debriefing` | 18 | 0 | 73 |
+| `Games\Xcom\Engine` | 86 | 0 | 424 |
+| `Games\Xcom\Formats` | 28 | 0 | 98 |
+| `Games\Xcom\Geoscape` | 51 | 0 | 233 |
+| `Games\Xcom\Menu` | 42 | 0 | 183 |
+| `Games\Xcom\Mod` | 56 | 0 | 734 |
+| `Games\Xcom\Save` | 54 | 0 | 526 |
+| `Games\Xcom\Strategy` | 30 | 0 | 124 |
+| `Games\Xcom\Surface` | 23 | 0 | 71 |
+| `Games\Xcom\Ufopaedia` | 26 | 0 | 48 |
+| `Games\Xcom\Ui` | 24 | 0 | 182 |
 | `IdTech1\Acs` | 22 | 0 | 228 |
 | `IdTech1\Actions` | 5 | 0 | 16 |
 | `IdTech1\ActorDef` | 25 | 0 | 78 |
@@ -247,7 +247,7 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `IdTech1\Base\r_slopes.pas` | 2200 | 248 | S09 x 156, S08 x 50, S14 x 34 |
 | `IdTech1\Hexen\DelphiDoom.Engine.World.InterRules.pas` | 2459 | 238 | S08 x 122, S09 x 60, S14 x 34 |
 | `IdTech1\Base\p_sight.pas` | 1947 | 233 | S09 x 123, S08 x 92, S14 x 11 |
-| `Games\XcomBattle\DelphiDoom.XcomBattle.Model.pas` | 3028 | 232 | S13 x 230, S03 x 1, S05 x 1 |
+| `Games\Xcom\Battle\DelphiDoom.XcomBattle.Model.pas` | 3028 | 232 | S13 x 230, S03 x 1, S05 x 1 |
 | `IdTech1\Hexen\DelphiDoom.Engine.World.MapRules.pas` | 1533 | 230 | S08 x 168, S09 x 34, S14 x 22 |
 | `IdTech1\Hexen\a_action.pas` | 1579 | 222 | S08 x 104, S09 x 53, S13 x 49 |
 | `Tools\Verifica\167\HarnessVoxel.dpr` | 1126 | 215 | S09 x 194, S08 x 19, S14 x 2 |
@@ -293,7 +293,7 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `IdTech1\Base\r_things.pas` | 3081 | 327 |
 | `IdTech1\Doom\DelphiDoom.Engine.World.EnemyRules.pas` | 3058 | 372 |
 | `IdTech1\Strife\d_main.pas` | 3045 | 132 |
-| `Games\XcomBattle\DelphiDoom.XcomBattle.Model.pas` | 3028 | 232 |
+| `Games\Xcom\Battle\DelphiDoom.XcomBattle.Model.pas` | 3028 | 232 |
 
 ## Esclusioni (terze parti, docs\StileEsclusi.txt)
 

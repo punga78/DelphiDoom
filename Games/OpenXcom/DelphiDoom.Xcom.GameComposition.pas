@@ -3,7 +3,7 @@
 {  DelphiDoom: Xcom32 - the composition root of the game Derived from          }
 {  OpenXcom (the OpenXcom Developers), available under the GNU General Public  }
 {  License, version 3 or (at your option) any later version; see               }
-{  Games\XcomFormats\README.md for the license of this unit                    }
+{  Games\Xcom\Formats\README.md for the license of this unit                   }
 {                                                                              }
 {******************************************************************************}
 // stile-ok: S03 the Games\Xcom libraries have no shared include file

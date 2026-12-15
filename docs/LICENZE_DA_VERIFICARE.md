@@ -70,25 +70,25 @@ Dicono che la unit e' v2 o successive e che solo alcune parti sono v3: da decide
 
 Dicono gia' *GPL v3 or later*, ma la riga del titolo non ha la graffa di chiusura e il bordo inferiore e' attaccato alla riga `unit` (difetto preesistente dell'intestazione). Lo script non scrive un blocco che non sa leggere: va corretta a mano, poi rilanciare lo script.
 
-- `Games\XcomEngine\DelphiDoom.XcomEngine.DiskSaveCatalog.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.SaveCatalog.Intf.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.SaveInfo.pas`
-- `Games\XcomMenu\DelphiDoom.XcomMenu.DeleteGameState.pas`
-- `Games\XcomMenu\DelphiDoom.XcomMenu.ListGamesState.pas`
-- `Games\XcomMenu\DelphiDoom.XcomMenu.ListLoadState.pas`
-- `Games\XcomMenu\DelphiDoom.XcomMenu.LoadGameState.pas`
-- `Games\XcomMenu\DelphiDoom.XcomMenu.OptionsAdvancedState.pas`
-- `Games\XcomMenu\DelphiDoom.XcomMenu.OptionsBattlescapeState.pas`
-- `Games\XcomMenu\DelphiDoom.XcomMenu.OptionsControlsState.pas`
-- `Games\XcomMenu\DelphiDoom.XcomMenu.OptionsFoldersState.pas`
-- `Games\XcomMenu\DelphiDoom.XcomMenu.OptionsGeoscapeState.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.DiskSaveCatalog.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.SaveCatalog.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.SaveInfo.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.DeleteGameState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.ListGamesState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.ListLoadState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.LoadGameState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.OptionsAdvancedState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.OptionsBattlescapeState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.OptionsControlsState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.OptionsFoldersState.pas`
+- `Games\Xcom\Menu\DelphiDoom.XcomMenu.OptionsGeoscapeState.pas`
 
 ### Dichiarano v2 o successive e citano OpenXcom: unit miste (4)
 
 - `Games\OpenXcom\DelphiDoom.Xcom.ExportArguments.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.ExtraChoiceOptions.Intf.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.ExtraOptionSet.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.FontGridGenerator.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ExtraChoiceOptions.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ExtraOptionSet.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontGridGenerator.pas`
 
 ### Dichiarano v2 o successive e non dicono di derivare da OpenXcom (36)
 
@@ -101,35 +101,35 @@ Codice nato per questo repository (caratteri di sistema, overlay dei font, file 
 - `Games\OpenXcom\DelphiDoom.Xcom.Win.GdiGlyphRasterizer.pas`
 - `Games\OpenXcom\DelphiDoom.Xcom.Win.GdiGlyphRasterizerFactory.pas`
 - `Games\OpenXcom\DelphiDoom.Xcom.Win.GdiSystemFonts.pas`
-- `Games\XcomBattleStates\DelphiDoom.XcomBattleStates.OffsetBlit.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.AtomicFiles.Intf.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.AtomicFileWriter.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.DetailFont.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.ErrorLog.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.ErrorLog.Types.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.FontChoices.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.FontReapplier.Intf.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.FontReloader.Intf.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.FontReloader.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.FontSettingsReader.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.FontSettingsSource.Intf.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.FontSettingsWriter.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.OptionsAudit.Intf.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.OptionsAuditLog.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.RasterFontOverlay.pas`
-- `Games\XcomEngine\DelphiDoom.XcomEngine.SystemFonts.Intf.pas`
-- `Games\XcomSurface\DelphiDoom.XcomSurface.DetailGlyphBuilder.pas`
-- `Games\XcomSurface\DelphiDoom.XcomSurface.FontDetail.Intf.pas`
-- `Games\XcomSurface\DelphiDoom.XcomSurface.FontOverlay.Intf.pas`
-- `Games\XcomSurface\DelphiDoom.XcomSurface.FontOverlayBuilder.pas`
-- `Games\XcomSurface\DelphiDoom.XcomSurface.Glyph.Types.pas`
-- `Games\XcomSurface\DelphiDoom.XcomSurface.GlyphLevels.pas`
-- `Games\XcomSurface\DelphiDoom.XcomSurface.GlyphRasterizer.Intf.pas`
-- `Games\XcomSurface\DelphiDoom.XcomSurface.Ink.Types.pas`
-- `Games\XcomSurface\DelphiDoom.XcomSurface.InkPainter.pas`
-- `Games\XcomSurface\DelphiDoom.XcomSurface.TtfFamilyName.pas`
-- `Games\XcomUi\DelphiDoom.XcomUi.TextInk.pas`
-- `Games\XcomUi\DelphiDoom.XcomUi.WidgetInk.pas`
+- `Games\Xcom\BattleStates\DelphiDoom.XcomBattleStates.OffsetBlit.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.AtomicFiles.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.AtomicFileWriter.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.DetailFont.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ErrorLog.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.ErrorLog.Types.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontChoices.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontReapplier.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontReloader.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontReloader.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontSettingsReader.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontSettingsSource.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.FontSettingsWriter.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.OptionsAudit.Intf.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.OptionsAuditLog.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.RasterFontOverlay.pas`
+- `Games\Xcom\Engine\DelphiDoom.XcomEngine.SystemFonts.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.DetailGlyphBuilder.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.FontDetail.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.FontOverlay.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.FontOverlayBuilder.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Glyph.Types.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.GlyphLevels.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.GlyphRasterizer.Intf.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.Ink.Types.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.InkPainter.pas`
+- `Games\Xcom\Surface\DelphiDoom.XcomSurface.TtfFamilyName.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.TextInk.pas`
+- `Games\Xcom\Ui\DelphiDoom.XcomUi.WidgetInk.pas`
 
 ### Formula non prevista (1)
 
@@ -137,4 +137,4 @@ Codice nato per questo repository (caratteri di sistema, overlay dei font, file 
 
 ### Fuori dall'ambito dello script (gia' v3 o successive, non normalizzate)
 
-Le unit derivate da OpenXcom che stanno fuori da `Games\` (`Framework\Opl` con XcomAdlib.*, `Framework\GameHost`, `Framework\Flic`, `Framework\Bytes`, `Framework\AudioMix`, `Framework\Cinematic\Flic`) hanno gia' *GPL v3 or later* e non sono state toccate (`Opl` ha anche il mopl LGPL 2.1 da conservare; `Bytes` ha unit con entrambe le diciture). Le terze parti di `Games\XcomSurface` (SDL_gfx zlib/LGPL) conservano la propria licenza.
+Le unit derivate da OpenXcom che stanno fuori da `Games\` (`Framework\Opl` con XcomAdlib.*, `Framework\GameHost`, `Framework\Flic`, `Framework\Bytes`, `Framework\AudioMix`, `Framework\Cinematic\Flic`) hanno gia' *GPL v3 or later* e non sono state toccate (`Opl` ha anche il mopl LGPL 2.1 da conservare; `Bytes` ha unit con entrambe le diciture). Le terze parti di `Games\Xcom\Surface` (SDL_gfx zlib/LGPL) conservano la propria licenza.
