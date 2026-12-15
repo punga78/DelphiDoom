@@ -329,4 +329,5 @@ i proiettili non ricevono la luce continua.
 8 bit restano identici. CPU per fotogramma a 2x, due misure (scarto entro 0,2 ms): `g01_2` 7,5 ms di partenza, 7,6
 spente, 9,3 accese; `g03_2` con fumo e fuoco 23,3 di partenza, 23,4 spente, 34 accese, quasi tutto della luce continua
 (bagliori, ombre e vapore sotto il millisecondo). **Non guardati a schermo**: vapore a colori, bagliore di plasma ed
-esplosioni, luce di un'unita' che cammina (solo i test sui buffer); Win64 non compilato; finestra vera non provata.
+esplosioni, luce di un'unita' che cammina (solo i test sui buffer); finestra vera non provata. A Win64 `Xcom32` e le
+suite XcomSurface, XcomEngine e XcomBattle compilano, con i soli avvisi che c'erano gia'.
