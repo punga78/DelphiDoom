@@ -47,7 +47,7 @@ Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 
 | E10 | librerie collegate (par. 3.4); restano libere in `r_data` 41, `r_colormaps` 7, `r_patch`, `r_precalc`, `r_translations` 6, `r_pk3textures` 8 | L | G, T | **chiudere CM**: resta allocazione e stato |
 | E10, `r_main` | vedi sotto | - | - | **chiudere CM** |
 | E14 | `{$IF}` di gioco: **fatte** quelle nei corpi di `r_data`, `r_main`, `r_hires` salvo `R_GetColormap32`, calda (#266, 2026-12-13; golden non eseguiti); restano quelle di dichiarazione (`r_defs`, `r_sky`, variabili e metodi di un solo gioco) | L | G, build dei giochi | **chiudere CM** (nomi che esistono per un solo gioco) |
-| E18 | `{$IF...OPENGL}` in 34 unit di `Base` | XL | G, H | **R2** (#252) |
+| E18 | `{$IF...OPENGL}` in 34 unit di `Base` (censimento rifatto il 2026-12-15: 86 file, 893 aperture, 36 file in `Base`; inventario e fette in `docs\EXE_UNICO.md`) | XL | G, H | **R2** (#252) |
 | E19 | renderer in parallelo: non iniziato | XL | M | **R2** |
 | A1 | `i_main` (3 libere), `i_startup` (13), `gl_main` (727 righe) | L | H | **R2** (#252) |
 | A7 | `w_wad`, `w_pak` fatte; restano `z_zone` (20 libere), `i_startup`, `v_data` (1) | M | G, P | **chiudere CM** |
