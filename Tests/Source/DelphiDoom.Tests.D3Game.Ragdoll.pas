@@ -57,6 +57,8 @@ type
     [Test]
     procedure DovrebbeFermarsiSubitoSenzaRiposoPrima;
     [Test]
+    procedure DovrebbeCadereConVelocityTime;
+    [Test]
     procedure DovrebbeMorireUnaVoltaSola;
     [Test]
     procedure DovrebbeMorireSenzaRagdoll;
@@ -86,6 +88,7 @@ const
     '}'#10 +
     'entityDef ai_ragdoll { "spawnclass" "idAI" "model" "test_cube" "ragdoll" "test_figure" "health" "100" }'#10 +
     'entityDef ai_plain { "spawnclass" "idAI" "model" "test_cube" "health" "100" }'#10 +
+    'entityDef ai_velocity { "inherit" "ai_ragdoll" "velocityTime" "100" }'#10 +
     'entityDef damage_test { "damage" "40" }'#10 +
     'entityDef damage_none { "damage" "0" }'#10;
   // a figure of two boxes tied by a ball joint, for the model of the cube (joints "origin" and "arm")
@@ -110,6 +113,12 @@ const
     '"classname" "ai_plain"'#10 +
     '"name" "plain1"'#10 +
     '"origin" "0 120 40"'#10 +
+    '}'#10 +
+    '// entity 5'#10 +
+    '{'#10 +
+    '"classname" "ai_velocity"'#10 +
+    '"name" "fast1"'#10 +
+    '"origin" "200 200 40"'#10 +
     '}'#10;
 
 procedure TTestD3GameRagdoll.SetDataFile(const AName, AFile: string);
@@ -272,6 +281,20 @@ begin
   Frames(5);
   Assert.IsTrue(LDead.Ragdoll.Physics.IsAtRest, 'a riposo');
   Assert.AreEqual(START_HEIGHT, Double(LDead.Ragdoll.Physics.GetBody(0).WorldOrigin.Z), 0.5, 'dove era');
+end;
+
+procedure TTestD3GameRagdoll.DovrebbeCadereConVelocityTime;
+var
+  LFast: TD3AI;
+begin
+  LFast := AI('fast1');
+  // velocityTime: PutToRest, the pose of 100 ms ago, then ChangePose; started from rest, Activate adds the gravity
+  LFast.Damage('damage_test', 3.0);
+  Assert.IsTrue(LFast.Ragdoll.IsActive);
+  Frames(REST_FRAMES);
+  Assert.IsTrue(LFast.Ragdoll.Physics.IsAtRest, 'a riposo');
+  Assert.AreEqual(HALF + 1.0, Double(LFast.Ragdoll.Physics.GetBody(0).WorldOrigin.Z), 1.5, 'sul pavimento');
+  Assert.IsFalse(FLog.Entries.Text.Contains('WARNING'), FLog.Entries.Text);
 end;
 
 procedure TTestD3GameRagdoll.DovrebbeMorireUnaVoltaSola;
