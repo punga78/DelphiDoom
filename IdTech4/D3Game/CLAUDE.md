@@ -646,3 +646,30 @@ Licenza: tutte le parti nuove derivano da `AF.cpp`, `Actor.cpp`, `ai/AI.cpp`, `a
 - **Non portati**: i gib (`Gib`/`SpawnGibs`: con le condizioni del C++ un avviso la prima volta; in `mars_city1` nessun personaggio ha `gib`), `idMoveableItem::DropItems` e `idAFEntity_Base::DropAFs`, i gruppi di danno (`GetDamageForLocation`), `DamageFeedback`, `model_death` solo in parte (suono, parametro di shader, `SetModel`; non velocita', riposo e impatti della fisica del mostro), `af_push_moveables`, `UseFlyMove`, `TestSolid` non stampa il `DWarning`, `net_allowCheats`. Restano non portati (ondata 52): vincoli slider/spring/steering/suspension, bind a un master, velocita' di spinta, `SaveState`/`RestoreState`.
 - **Misurato in `mars_city1`** (600 fotogrammi; prima delle modifiche: entita' 2055, avvisi 0): senza uccisioni 2055 entita', 0 avvisi, nessun `runaway loop`, 12 s a Win32 e 13 s a Win64. Con `+wait 100 +damage tim_char_sentry_1 310` (Win32, diagnostica temporanea poi tolta): la sentinella muore a 1,6 s con la figura attiva, i corpi scendono da z 212..243 a 211..225 (pavimento a 208), la base si sposta di circa 10 unita' e la figura e' **a riposo a 3,15 s** (poi l'attore smette di pensare: `stopThinking`); 0 avvisi dopo il port di `waitAction` e `stopThinking` (prima erano 2). Win64 (stessa diagnostica): stessa caduta con differenze di qualche centesimo nelle quote (base a 221,32, a Win32 221,29), a riposo tra 3,36 e 3,52 s (ultima stampa della figura attiva a 3,36 s; a Win32 a 3,04 s), 2055 entita', 0 avvisi. La sentinella cade anche uccisa in un colpo perche' la posa dell'animazione non soddisfa esattamente i vincoli e il solutore la muove; `damage` non da' impulsi (nel gioco vero i proiettili si').
 - **Test** (progetto `Tests.D3Host`, `D3Game.Ragdoll`, 10, sul cubo md5 con `test_figure`): figura caricata e non avviata; senza chiave nessuna figura; alla morte la figura parte dalla posa (base sull'origine, braccio a 6 unita'), la fisica e' quella della figura, `MOVETYPE_DEAD`; dopo un dolore cade e va a riposo sul pavimento; `kill` uccide al fotogramma dopo e la figura cade; uccisa in un colpo resta ferma (sopra); con `velocityTime` 100 (`PutToRest`, `ChangePose`) uccisa in un colpo cade e va a riposo; due morti; morte senza figura; danno nullo che mette a riposo. D3Host 461, D3Game 161, verdi a Win32 e Win64; **nessuna parita' col C++**.
+
+**Ondata 54**: le entita' nel mondo del suono (IdTech4\D3Sound, fase 7 del censimento).
+
+| C++ | Pascal |
+|---|---|
+| `gameSoundWorld` | `TD3GameServices.SoundWorld`, `ID3EntityGame.GetSoundWorld` (nil: come prima) |
+| `refSound.referenceSound`, `AllocSoundEmitter` in `StartSoundShader`, `UpdateSound`, `FreeSoundEmitter( true/false )`, `refSound.listenerId = entityNumber + 1` | `TD3Entity` (`WorldSoundEmitter`, `UpdateSound`, `SoundCurrentlyPlaying`; `StartOnEmitter` restituisce la durata e prende la diversita') |
+| `ParseSpawnArgsToRefSound` (`s_mindistance`, `s_maxdistance`, `s_volume`, `s_shakes`, `s_soundClass`) | `TD3RefSound` (`ShaderParms`) |
+| `gameSoundWorld->PlaceListener` di `idPlayerView::SingleView` | `TD3SoundListenerRunner` (`SoundListenerRunner`: decora il runner; occhio del giocatore a `pm_normalviewheight` 68 o la camera della cinematica; id del giocatore + 1) |
+| `ClearAllSoundEmitters` di `LoadMap`/`MapShutdown` | `TD3GameLocal.MapClear` |
+
+- **Senza mondo del suono nulla cambia** (rig, golden, test di prima): lo stato del gioco (`TD3SoundEmitter`) resta e
+  lo tengono anche le entita' che suonano nel mondo; `SoundCurrentlyPlaying` chiede al mondo se c'e'.
+- **Con il mondo** (`TD3GameComposition.Create(..., ASoundWorld)`, lo fa `Doom3`): `startSoundShader`/`startSound`
+  restituiscono agli script la durata vera (il C++ lo fa: cambia i tempi degli script che aspettano un suono);
+  un suono che non ripete finisce dopo la sua durata (luci e `speaker` lo vedono); la diversita' estratta e' la
+  stessa di prima (stessa estrazione, ora usata); l'emettitore segue l'origine della fisica in `UpdateFromPhysics`
+  (`UpdateVisuals` del C++); l'entita' distrutta libera l'emettitore dopo i suoni (`Free( false )`).
+- **Scostamenti**: l'ascoltatore e' l'occhio fermo (niente bob, `viewBob`, inclinazioni), l'area ha il nome
+  `Undefined` (niente HUD), senza giocatore non si colloca (i suoni non finiscono, come nel C++ prima della prima
+  vista); `StartOnEmitter` (luce rotta, `idLight::On`) aggiorna l'emettitore prima del suono (il C++ di `Light.cpp`
+  no: differenza solo se la luce si e' mossa).
+- **Misurato in `mars_city1`** (Win32 e Win64, 600 fotogrammi, uguali): 2055 entita', avvisi 0 -> 1
+  (`Couldn't load sound 'guisounds.wav' using default`: uno `s_shader` `guisounds` senza dichiarazione; il C++
+  da' lo stesso avviso alla lettura dello shader implicito), 112 emettitori (105 in suono), 105 canali, 104 blocchi
+  (103 con suono, picco 8192, al piu' 4 suoni in un blocco); uscite uguali a quelle di prima salvo le righe del suono e l'avviso (cartella di salvataggio nuova per ogni corsa). Tempi indicativi (una corsa, VM condivisa): Win32 da 9-11 s a 10-15 s, Win64 da 10-15 s a 15-16 s; causa probabile la decodifica intera di ogni OGG al primo suono.
+- Test `D3Game.SoundWorld` (7, progetto `Tests.D3Host`); `TD3MapRig.Create` ha il parametro facoltativo del mondo.

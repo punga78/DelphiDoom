@@ -32,7 +32,7 @@ uses
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf, DelphiDoom.D3Game.ScriptClock.Intf,
   DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Aas.Intf,
-  DelphiDoom.Aas.D3.Intf;
+  DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -72,6 +72,11 @@ type
     NightmareCVar: ID3NightmareCVar;
     /// <summary>declManager->FindSound; may be nil (the shaders then have no flags)</summary>
     SoundShaders: ID3SoundShaders;
+    /// <summary>
+    ///   gameSoundWorld: the world the emitters of the entities play in; may be nil (no sound: the entities keep only
+    ///   the state of their sounds, as before the world existed)
+    /// </summary>
+    SoundWorld: ID3SoundWorld;
     /// <summary>
     ///   The time the machine of the scripts reads: <c>RunFrame</c> sets it before each frame it runs (more than one
     ///   while a cinematic is skipped); may be nil
@@ -278,6 +283,8 @@ type
     function IsShuttingDown: Boolean;
     /// <summary>declManager->FindSound; may be nil</summary>
     function GetSoundShaders: ID3SoundShaders;
+    /// <summary>gameSoundWorld; may be nil</summary>
+    function GetSoundWorld: ID3SoundWorld;
     /// <summary>gameLocal.isMultiplayer</summary>
     function IsMultiplayer: Boolean;
     /// <summary>gameLocal.clip; may be nil</summary>
@@ -671,6 +678,11 @@ begin
   Result := FServices.SoundShaders;
 end;
 
+function TD3GameLocal.GetSoundWorld: ID3SoundWorld;
+begin
+  Result := FServices.SoundWorld;
+end;
+
 function TD3GameLocal.IsMultiplayer: Boolean;
 begin
   Result := Assigned(FServices.Settings) and FServices.Settings.GetIsMultiplayer;
@@ -822,6 +834,9 @@ begin
   end;
   FEntityHash.Clear(1024, D3_MAX_GENTITIES);
   FClearing := False;
+  // clear the sound system (idGameLocal::LoadMap and MapShutdown)
+  if Assigned(FServices.SoundWorld) then
+    FServices.SoundWorld.ClearAllSoundEmitters;
 end;
 
 procedure TD3GameLocal.RegisterEntity(const AEntity: TD3Entity);

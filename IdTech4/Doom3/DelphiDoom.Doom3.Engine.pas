@@ -26,7 +26,8 @@ uses
   DelphiDoom.D3Host.KeyInput, DelphiDoom.D3Host.Lifecycle, DelphiDoom.D3Host.Input.Intf,
   DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.CVars, DelphiDoom.Doom3.Files,
   DelphiDoom.Doom3.EngineLog, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSteps,
-  DelphiDoom.Doom3.ProcessSystem, DelphiDoom.Doom3.HeadlessStubs, DelphiDoom.Doom3.DeclSubsystem;
+  DelphiDoom.Doom3.ProcessSystem, DelphiDoom.Doom3.HeadlessStubs, DelphiDoom.Doom3.DeclSubsystem,
+  DelphiDoom.Doom3.EngineSound;
 
 type
   /// <summary>
@@ -44,6 +45,7 @@ type
     FSession: TD3Session;
     FKeys: TD3KeyInput;
     FLifecycle: TD3Lifecycle;
+    FSound: TD3EngineSound;
     // the interfaces keep the counted objects alive
     FLogRef: IInterface;
     FLinksRef: IInterface;
@@ -52,6 +54,7 @@ type
     FKeysRef: IInterface;
     FUsercmdRef: ID3UsercmdGenerator;
     FLifecycleRef: IInterface;
+    FSoundRef: IInterface;
     FInitialized: Boolean;
     procedure BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
       const ACVars: TD3EngineCVars; const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs);
@@ -78,6 +81,8 @@ type
     property Common: TD3CommonHost read FCommon;
     /// <summary>The game (nil before <c>Init</c> and after <c>Shutdown</c>)</summary>
     property Game: TD3GameComposition read GetGame;
+    /// <summary>The sound system on the null device</summary>
+    property Sound: TD3EngineSound read FSound;
   end;
 
 implementation
@@ -125,8 +130,10 @@ begin
 
   LDeclarations := TD3DeclSubsystem.Create(LFiles, FLog);
   LDeclarationsRef := LDeclarations;
+  FSound := TD3EngineSound.Create(LFiles, LDeclarations, FLog);
+  FSoundRef := FSound as IInterface;
   FSteps := TD3EngineSteps.Create(LCVars, FConsole.CVars, FConsole.Commands, LFilesRef, LDeclarations, FLinks,
-    FLog, AnsiString(AEnvironment.BasePath), AnsiString(AEnvironment.SavePath));
+    FLog, AnsiString(AEnvironment.BasePath), AnsiString(AEnvironment.SavePath), FSound);
   FStepsRef := FSteps;
   FSession := TD3Session.Create(FCommon.State, FLinks, FLinks, FLinks);
   FSessionRef := FSession as IInterface;
@@ -189,7 +196,7 @@ begin
   LServices.Usercmd := FUsercmdRef;
   LServices.Session := FSession;
   LServices.Screen := FSession;
-  LServices.Sound := AStubs;
+  LServices.Sound := FSound;
   LServices.Net := AStubs;
   LServices.FileSetup := AFiles;
   LServices.Files := AFiles;
@@ -226,6 +233,8 @@ begin
   FSessionRef := nil;
   FUsercmdRef := nil;
   FKeysRef := nil;
+  // after the game: the samples of the cache are those of its emitters
+  FSoundRef := nil;
   if Assigned(FLog) then
     FLog.Detach;
   FCommon.Free;

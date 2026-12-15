@@ -29,7 +29,7 @@ uses
   DelphiDoom.D3Game.RefSound, DelphiDoom.D3Game.SoundEmitter, DelphiDoom.D3Game.SoundShaders.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
-  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf;
+  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf;
 
 type
   TD3Entity = class;
@@ -61,6 +61,8 @@ type
     function IsMultiplayer: Boolean;
     /// <summary>The sound shaders; nil for a game with no declarations of sounds</summary>
     function GetSoundShaders: ID3SoundShaders;
+    /// <summary>gameSoundWorld; nil for a game without sound (the entities then keep only the state of their sounds)</summary>
+    function GetSoundWorld: ID3SoundWorld;
     /// <summary>gameLocal.FindEntity: the entity of that name, nil if none</summary>
     function FindEntity(const AName: AnsiString): TD3Entity;
     /// <summary>gameLocal.entities[ number ]</summary>
@@ -216,6 +218,7 @@ type
     FShaderParms: array[0..D3_MAX_SHADER_PARMS - 1] of Single;
     FRefSound: TD3RefSound;
     FSoundEmitter: TD3SoundEmitter;
+    FWorldSound: ID3SoundEmitter;
     procedure ReadShaderParms;
     procedure EventCacheSoundShader(const ASoundName: AnsiString);
     procedure EventStartSoundShader(const ASoundName: AnsiString; const AChannel: Integer);
@@ -275,8 +278,17 @@ type
     procedure EmitSound(const AKey: AnsiString; const AChannel: Integer);
     /// <summary>refSound.parms.soundShaderFlags |= flags</summary>
     procedure AddSoundFlags(const AFlags: Integer);
-    /// <summary>The sound straight on the emitter (made if missing), with no random draw</summary>
-    procedure StartOnEmitter(const AShader: AnsiString; const AChannel, AFlags: Integer);
+    /// <summary>
+    ///   The sound straight on the emitter (made if missing), with no random draw: the length in milliseconds that
+    ///   the emitter of the sound world gives (0 without a sound world)
+    /// </summary>
+    function StartOnEmitter(const AShader: AnsiString; const AChannel, AFlags: Integer;
+      const ADiversity: Single = 0): Integer;
+    /// <summary>
+    ///   idEntity::UpdateSound: the emitter of the sound world takes the origin of the physics, the listener id and
+    ///   the parms of the entity (nothing without one)
+    /// </summary>
+    procedure UpdateSound;
   public
     /// <summary>An entity of the world; the canceller is told when it is destroyed</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
@@ -370,8 +382,15 @@ type
     /// </summary>
     function StartSoundShader(const AShader: AnsiString; const AChannel, AFlags: Integer;
       out ALength: Integer): Boolean;
-    /// <summary>idEntity::FreeSoundEmitter: the sounds stop and the emitter goes away</summary>
+    /// <summary>idEntity::FreeSoundEmitter( true ): the sounds stop and the emitter goes away</summary>
     procedure FreeSoundEmitter;
+    /// <summary>
+    ///   refSound.referenceSound->CurrentlyPlaying: the emitter of the sound world if there is one (a sound that does
+    ///   not loop ends after its length), the state of the game otherwise
+    /// </summary>
+    function SoundCurrentlyPlaying: Boolean;
+    /// <summary>The emitter of the sound world; nil until the first sound starts or without a sound world</summary>
+    property WorldSoundEmitter: ID3SoundEmitter read FWorldSound;
     /// <summary>idEntity::StopSound; channel 0 stops them all</summary>
     procedure StopSound(const AChannel: Integer);
     /// <summary>idEntity::FadeSound</summary>
@@ -615,6 +634,10 @@ begin
   FPhysics := nil;
   FDefaultPhysics := nil;
   FTargets.Free;
+  // FreeSoundEmitter( false ): the sounds that are on play to the end
+  if Assigned(FWorldSound) then
+    FWorldSound.FreeEmitter(False);
+  FWorldSound := nil;
   FSoundEmitter.Free;
   FActiveNode.Free;
   FSpawnNode.Free;
@@ -1166,7 +1189,9 @@ end;
 
 procedure TD3Entity.UpdateFromPhysics(const AMoveBack: Boolean);
 begin
+  // UpdateVisuals: the model and the sound follow the physics
   UpdateModelTransform;
+  UpdateSound;
 end;
 
 function TD3Entity.CreatePhysicsHost: TD3PhysicsHost;
@@ -2169,16 +2194,20 @@ end;
 
 function TD3Entity.StartSoundShader(const AShader: AnsiString; const AChannel, AFlags: Integer;
   out ALength: Integer): Boolean;
+var
+  LDiversity: Single;
 begin
   ALength := 0;
   if Length(AShader) = 0 then
     Exit(False);
 
-  // the diversity has no use without audio, but the draw is part of the sequence of the game
+  // set a random value for diversity unless one was parsed from the entity: the draw is part of the sequence of the
+  // game even without a sound world
+  LDiversity := FRefSound.Diversity;
   if (FRefSound.Diversity < 0) and Assigned(FGame) then
-    FGame.RandomFloat;
+    LDiversity := FGame.RandomFloat;
 
-  StartOnEmitter(AShader, AChannel, AFlags);
+  ALength := StartOnEmitter(AShader, AChannel, AFlags, LDiversity);
   Result := True;
 end;
 
@@ -2197,18 +2226,42 @@ end;
 procedure TD3Entity.FreeSoundEmitter;
 begin
   FreeAndNil(FSoundEmitter);
+  if Assigned(FWorldSound) then
+    FWorldSound.FreeEmitter(True);
+  FWorldSound := nil;
 end;
 
-procedure TD3Entity.StartOnEmitter(const AShader: AnsiString; const AChannel, AFlags: Integer);
+function TD3Entity.SoundCurrentlyPlaying: Boolean;
+begin
+  if Assigned(FWorldSound) then
+    Result := FWorldSound.CurrentlyPlaying
+  else
+    Result := Assigned(FSoundEmitter) and FSoundEmitter.CurrentlyPlaying;
+end;
+
+procedure TD3Entity.UpdateSound;
+begin
+  if Assigned(FWorldSound) then
+    FWorldSound.UpdateEmitter(GetPhysics.GetOrigin, FEntityNumber + 1, FRefSound.ShaderParms);
+end;
+
+function TD3Entity.StartOnEmitter(const AShader: AnsiString; const AChannel, AFlags: Integer;
+  const ADiversity: Single): Integer;
 var
   LInfo: TD3SoundShaderInfo;
   LShaders: ID3SoundShaders;
+  LSoundWorld: ID3SoundWorld;
 begin
+  Result := 0;
   LInfo := Default(TD3SoundShaderInfo);
   LInfo.HasSounds := True;
   LShaders := nil;
+  LSoundWorld := nil;
   if Assigned(FGame) then
+  begin
     LShaders := FGame.GetSoundShaders;
+    LSoundWorld := FGame.GetSoundWorld;
+  end;
   if Assigned(LShaders) then
     LInfo := LShaders.FindShader(AShader);
 
@@ -2216,18 +2269,30 @@ begin
     FSoundEmitter := TD3SoundEmitter.Create;
   if LInfo.HasSounds then
     FSoundEmitter.StartSound(AShader, AChannel, LInfo.Flags or FRefSound.Flags or AFlags);
+
+  // the emitter of the sound world: made at the first sound, placed, then the sound with its length
+  if not Assigned(LSoundWorld) then
+    Exit;
+  if not Assigned(FWorldSound) then
+    FWorldSound := LSoundWorld.AllocSoundEmitter;
+  UpdateSound;
+  Result := FWorldSound.StartSound(AShader, AChannel, ADiversity, AFlags);
 end;
 
 procedure TD3Entity.StopSound(const AChannel: Integer);
 begin
   if Assigned(FSoundEmitter) then
     FSoundEmitter.StopSound(AChannel);
+  if Assigned(FWorldSound) then
+    FWorldSound.StopSound(AChannel);
 end;
 
 procedure TD3Entity.FadeSound(const AChannel: Integer; const ATo, AOverSeconds: Single);
 begin
   if Assigned(FSoundEmitter) then
     FSoundEmitter.FadeSound(AChannel, ATo, AOverSeconds);
+  if Assigned(FWorldSound) then
+    FWorldSound.FadeSound(AChannel, ATo, AOverSeconds);
 end;
 
 procedure TD3Entity.ReturnSoundLength(const ALength: Integer);
