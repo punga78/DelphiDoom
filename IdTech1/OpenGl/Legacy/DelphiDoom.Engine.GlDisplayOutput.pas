@@ -41,12 +41,12 @@ uses
 
 procedure TEngineGlDisplayOutput.SetPalette(const APalette: PByteArray);
 begin
-  I_SetPalette(APalette);
+  TGlMainRoutines.I_SetPalette(APalette);
 end;
 
 procedure TEngineGlDisplayOutput.ReadScreen32(const ADestination: Pointer);
 begin
-  I_ReadScreen32(ADestination);
+  TGlMainRoutines.I_ReadScreen32(ADestination);
 end;
 
 function TEngineGlDisplayOutput.IsScreenBottomUp: Boolean;
@@ -56,7 +56,7 @@ end;
 
 procedure TEngineGlDisplayOutput.ShutDownGraphics;
 begin
-  I_ShutDownGraphics;
+  TGlMainRoutines.I_ShutDownGraphics;
 end;
 
 end.

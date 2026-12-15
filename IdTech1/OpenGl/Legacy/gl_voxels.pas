@@ -42,11 +42,16 @@ uses
 
 var
   gl_drawvoxels: boolean = true;
-  // the sprites of the voxels without a patch are made from the voxel (otherwise an empty picture)
-  r_generatespritesfromvoxels: boolean = true;
+  // the sprites of the voxels without a patch are made from the voxel (otherwise an empty picture): the option
+  // r_generatespritesfromvoxels of the file, named apart from the variable of r_voxels (issue #252)
+  gl_generatespritesfromvoxels: boolean = true;
 
 type
-  TVoxelModel = class
+  /// <summary>
+  ///   The voxel model of the OpenGL renderer: a display list for each frame. Named apart from TVoxelModel of
+  ///   r_voxels (software) so that the two renderers can be linked in one program (issue #252)
+  /// </summary>
+  TGlVoxelModel = class
   private
     FPrecalc: PGLuintArray;
     FNumFrames: integer;
@@ -72,7 +77,7 @@ type
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
   ///   no virtual call and no interface
   /// </summary>
-  // stile-ok: S05 the class of the routines beside the historic TVoxelModel
+  // stile-ok: S05 the class of the routines beside the voxel model TGlVoxelModel
   TGlVoxelRoutines = class sealed
   public
     /// <summary>Loads the voxels</summary>
@@ -640,10 +645,10 @@ end;
 
 //==============================================================================
 //
-// TVoxelModel.Create
+// TGlVoxelModel.Create
 //
 //==============================================================================
-constructor TVoxelModel.Create(const AName: string; const AOffset, AScale: float;
+constructor TGlVoxelModel.Create(const AName: string; const AOffset, AScale: float;
   const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder);
 var
   LExt: string;
@@ -664,10 +669,10 @@ end;
 
 //==============================================================================
 //
-// TVoxelModel.Destroy
+// TGlVoxelModel.Destroy
 //
 //==============================================================================
-destructor TVoxelModel.Destroy;
+destructor TGlVoxelModel.Destroy;
 var
   LI: integer;
 begin
@@ -678,10 +683,10 @@ end;
 
 //==============================================================================
 //
-// TVoxelModel.Draw
+// TGlVoxelModel.Draw
 //
 //==============================================================================
-procedure TVoxelModel.Draw(const AFrm: Integer; const ARot: angle_t);
+procedure TGlVoxelModel.Draw(const AFrm: Integer; const ARot: angle_t);
 begin
   glBindTexture(GL_TEXTURE_2D, TGlVoxelsData.voxeltexture);
   if ARot = 0 then

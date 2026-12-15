@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit vx_base;
+
+{$I Doom32.inc}
 
 interface
 
@@ -65,7 +65,10 @@ type
     droppedspin: integer;
     placedspin: integer;
     flags: LongWord;
-    voxel: TVoxelModel;
+    voxel:
+{$IFDEF OPENGL}TGlVoxelModel
+{$ELSE}TVoxelModel
+{$ENDIF};
   end;
 
   Pvoxelmanageritem_t = ^voxelmanageritem_t;

@@ -4852,7 +4852,7 @@ begin
           TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(gammamsg[usegamma]);
           palette := V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
-          I_SetPalette(palette);
+          TGlMainRoutines.I_SetPalette(palette);
           V_SetPalette(palette);
 {$ELSE}
           TVideoOutputRoutines.IV_SetPalette(palette);
@@ -6427,7 +6427,11 @@ begin
   pmi.name := '!Auto fix memory stall';
   pmi.cmd := 'fixstallhack';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
+{$IFDEF OPENGL}
+  pmi.pBoolVal := @soft_fixstallhack;
+{$ELSE}
   pmi.pBoolVal := @fixstallhack;
+{$ENDIF}
   pmi.alphaKey := 's';
 
   inc(pmi);
@@ -7070,7 +7074,7 @@ begin
   pmi.name := '!Generate sprites from voxels';
   pmi.cmd := 'r_generatespritesfromvoxels';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @r_generatespritesfromvoxels;
+  pmi.pBoolVal := @gl_generatespritesfromvoxels;
   pmi.alphaKey := 'g';
 {$ENDIF}
 

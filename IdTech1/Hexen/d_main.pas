@@ -776,7 +776,11 @@ class procedure TMainLocalRoutines.D_FinishUpdate;
 begin
   TEngineParityCalls.Parity_AfterFrame; // the parity tools (nothing when they are off)
   if not noblit then
+{$IFDEF OPENGL}
+    TGlMainRoutines.I_FinishUpdate; // page flip or blit buffer
+{$ELSE}
     I_FinishUpdate; // page flip or blit buffer
+{$ENDIF}
   if autoscreenshot then
   begin
     shotnumber := I_GetTime;
@@ -916,7 +920,11 @@ begin
   begin
   // clean up border stuff
     LPalette := V_ReadPalette(PU_STATIC);
+{$IFDEF OPENGL}
+    TGlMainRoutines.I_SetPalette(LPalette);
+{$ELSE}
     I_SetPalette(LPalette);
+{$ENDIF}
     V_SetPalette(LPalette);
     Z_ChangeTag(LPalette, PU_CACHE);
     TMainLocalRoutines.borderdrawcount := 3;

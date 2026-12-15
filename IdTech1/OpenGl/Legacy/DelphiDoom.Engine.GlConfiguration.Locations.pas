@@ -78,7 +78,7 @@ const
     (Name: 'gl_fullscreen'; Location: @doomdef.fullscreen),
     (Name: 'gl_windowxpos'; Location: @i_mainwindow.windowxpos),
     (Name: 'gl_windowypos'; Location: @i_mainwindow.windowypos),
-    (Name: 'fixstallhack'; Location: @gl_main.fixstallhack),
+    (Name: 'fixstallhack'; Location: @gl_main.soft_fixstallhack),
     (Name: 'usefake3d'; Location: @usefake3d),
     (Name: 'optimizedthingsrendering'; Location: @optimizedthingsrendering),
     (Name: 'precisescalefromglobalangle'; Location: @precisescalefromglobalangle),
@@ -116,7 +116,7 @@ const
     (Name: 'r_drawvoxels'; Location: @r_drawvoxels),
     (Name: 'r_voxellightmapaccuracy'; Location: @r_voxellightmapaccuracy),
     (Name: 'vx_maxoptimizerpasscount'; Location: @gl_voxels.vx_maxoptimizerpasscount),
-    (Name: 'r_generatespritesfromvoxels'; Location: @gl_voxels.r_generatespritesfromvoxels),
+    (Name: 'r_generatespritesfromvoxels'; Location: @gl_voxels.gl_generatespritesfromvoxels),
     (Name: 'showfullhdlogo'; Location: @showfullhdlogo),
     (Name: 'force_numwallrenderingthreads_8bit'; Location: @force_numwallrenderingthreads_8bit),
     (Name: 'force_numwallrenderingthreads_32bit'; Location: @force_numwallrenderingthreads_32bit));

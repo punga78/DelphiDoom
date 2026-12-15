@@ -1671,7 +1671,7 @@ begin
   FormatSettings.DecimalSeparator := '.';
 
   try
-    DoomMain;
+    TGlMainRoutines.DoomMain;
   except
     I_ReportMainException;
     I_FlashCachedOutput;

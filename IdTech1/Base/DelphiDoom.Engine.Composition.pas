@@ -1785,7 +1785,11 @@ begin
     function: Boolean
     begin
       // the option is read at each call: the .ini is read after the composition
+{$IFDEF OPENGL}
+      Result := gl_generatespritesfromvoxels;
+{$ELSE}
       Result := r_generatespritesfromvoxels;
+{$ENDIF}
     end, APakFiles, ASaveFileNames, ALumps, ATempFiles));
   // the builder makes the model of each new voxel for the renderer of this program, with the loader
 {$IFDEF OPENGL}

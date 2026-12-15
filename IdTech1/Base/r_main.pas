@@ -1644,7 +1644,11 @@ begin
   TVideoOutputRoutines.I_BlitBuffer;
 {$ENDIF}
   SetLength(LBuf, SCREENWIDTH * SCREENHEIGHT * 4);
+{$IFDEF OPENGL}
+  TGlMainRoutines.I_ReadScreen32(Pointer(LBuf));
+{$ELSE}
   I_ReadScreen32(Pointer(LBuf));
+{$ENDIF}
 
   LSettings.ScreenWidth := SCREENWIDTH;
   LSettings.ScreenHeight := SCREENHEIGHT;

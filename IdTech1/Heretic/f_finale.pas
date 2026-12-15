@@ -461,7 +461,11 @@ begin
   begin
     TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(underwaterpic, PU_CACHE), 320 * 200);
     pal := TWadRoutines.W_CacheLumpNum(underwaterpal, PU_STATIC);
+{$IFDEF OPENGL}
+    TGlMainRoutines.I_SetPalette(pal);
+{$ELSE}
     I_SetPalette(pal);
+{$ENDIF}
     V_SetPalette(pal);
     Z_ChangeTag(pal, PU_CACHE);
     V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
@@ -490,7 +494,11 @@ begin
       begin
         pal := V_ReadPalette(PU_STATIC);
         V_SetPalette(pal);
+{$IFDEF OPENGL}
+        TGlMainRoutines.I_SetPalette(pal);
+{$ELSE}
         I_SetPalette(pal);
+{$ENDIF}
         Z_ChangeTag(pal, PU_CACHE);
         V_PageDrawer(pg_CREDIT);
       end;

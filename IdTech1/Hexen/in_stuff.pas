@@ -285,7 +285,11 @@ var
   palette: PByteArray;
 begin
   palette := V_ReadPalette(PU_STATIC);
+{$IFDEF OPENGL}
+  TGlMainRoutines.I_SetPalette(palette);
+{$ELSE}
   I_SetPalette(palette);
+{$ENDIF}
   V_SetPalette(palette);
   Z_ChangeTag(palette, PU_CACHE);
 
@@ -652,7 +656,11 @@ begin
   begin
     TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(travelpic, PU_CACHE), 320 * 200);
     pal := TWadRoutines.W_CacheLumpNum(travelpal, PU_STATIC);
+{$IFDEF OPENGL}
+    TGlMainRoutines.I_SetPalette(pal);
+{$ELSE}
     I_SetPalette(pal);
+{$ENDIF}
     V_SetPalette(pal);
     Z_ChangeTag(pal, PU_CACHE);
   end;

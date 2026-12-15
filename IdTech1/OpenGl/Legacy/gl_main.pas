@@ -73,48 +73,16 @@ procedure GL_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
 procedure GL_ConfigureEndoom(const AScreen: IEngineEndoomScreen);
 {$ENDIF}
 
-//==============================================================================
-//
-// I_ShutDownGraphics
-//
-//==============================================================================
-procedure I_ShutDownGraphics;
-
-//==============================================================================
-// I_SetPalette
-//
-// Takes full 8 bit values.
-//
-//==============================================================================
-procedure I_SetPalette(const APalette: PByteArray);
-
-//==============================================================================
-//
-// I_FinishUpdate
-//
-//==============================================================================
-procedure I_FinishUpdate;
-
-//==============================================================================
-//
-// I_ReadScreen32
-//
-//==============================================================================
-procedure I_ReadScreen32(ADest: pointer);
+var
+  // the option fixstallhack of the software renderer, kept for the file and the menu (OpenGL does not read it);
+  // named apart from the variable of i_video (issue #252)
+  soft_fixstallhack: boolean = true;
 
 var
-  fixstallhack: boolean = true;
-
-//==============================================================================
-//
-// DoomMain
-//
-//==============================================================================
-procedure DoomMain;
-
-var
-  NATIVEWIDTH: integer;
-  NATIVEHEIGHT: integer;
+  // the size of the desktop when the program starts; named apart from NATIVEWIDTH and NATIVEHEIGHT of i_main
+  // (issue #252)
+  GLNATIVEWIDTH: integer;
+  GLNATIVEHEIGHT: integer;
 
 //==============================================================================
 //
@@ -127,7 +95,9 @@ procedure GL_ConfigureConsole(const AConsole: IEngineConsole);
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
-  ///   no virtual call and no interface. The I_ names stay in the interface as delegates, chosen by the uses like i_video
+  ///   no virtual call and no interface. I_ShutDownGraphics, I_SetPalette, I_FinishUpdate and I_ReadScreen32 have a
+  ///   software twin in i_video: they are called on the name of this class, never through a free routine with the
+  ///   same name, so that the two renderers can be linked in one program (issue #252)
   /// </summary>
   TGlMainRoutines = class sealed
   strict private
@@ -162,7 +132,10 @@ type
     class function GL_Initialized: boolean; static;
     /// <summary>Shows the back buffer</summary>
     class procedure GL_SwapBuffers; static;
-    /// <summary>Entry point of the OpenGL program</summary>
+    /// <summary>
+    ///   Entry point of the OpenGL program, called by the GL*32.dpr on the name of this class (DoomMain of i_main is
+    ///   the software twin)
+    /// </summary>
     class procedure DoomMain; static;
   end;
 
@@ -213,31 +186,6 @@ const
   ERROR_OFFSET = 20;
   SMissingWindowMessages = 'GL_ConfigureWindowMessages() was not called: the window messages are missing';
 
-
-procedure I_ShutDownGraphics;
-begin
-  TGlMainRoutines.I_ShutDownGraphics;
-end;
-
-procedure I_SetPalette(const APalette: PByteArray);
-begin
-  TGlMainRoutines.I_SetPalette(APalette);
-end;
-
-procedure I_FinishUpdate;
-begin
-  TGlMainRoutines.I_FinishUpdate;
-end;
-
-procedure I_ReadScreen32(ADest: pointer);
-begin
-  TGlMainRoutines.I_ReadScreen32(ADest);
-end;
-
-procedure DoomMain;
-begin
-  TGlMainRoutines.DoomMain;
-end;
 
 //==============================================================================
 //
@@ -706,8 +654,8 @@ class procedure TGlMainRoutines.DoomMain;
 begin
   I_SetDPIAwareness;
 
-  NATIVEWIDTH := I_ScreenWidth;
-  NATIVEHEIGHT := I_ScreenHeight;
+  GLNATIVEWIDTH := I_ScreenWidth;
+  GLNATIVEHEIGHT := I_ScreenHeight;
 
   TMainRoutines.D_DoomMain;
 end;
