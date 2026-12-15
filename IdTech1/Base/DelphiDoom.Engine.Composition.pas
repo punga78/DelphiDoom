@@ -212,6 +212,7 @@ uses
   DelphiDoom.Engine.Configuration.Defaults,
   DelphiDoom.Engine.Configuration.Table,
   DelphiDoom.Engine.Configuration.Locations.Intf,
+  DelphiDoom.Engine.Configuration.Locations,
   DelphiDoom.Engine.CommandLine.Environment,
   DelphiDoom.Engine.Screenshot.Intf,
   DelphiDoom.Engine.Screenshot.Service,
@@ -228,9 +229,11 @@ uses
   DelphiDoom.Engine.GlDisplayOutput,
   DelphiDoom.Engine.GlParityFrameSource,
   DelphiDoom.Engine.GlVoxelItemBuilder,
-  DelphiDoom.Engine.GlConfiguration.Locations,
+  DelphiDoom.Engine.GlConfiguration.Options,
+  DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve,
 {$ELSE}
-  DelphiDoom.Engine.Configuration.Locations,
+  DelphiDoom.Engine.Configuration.SoftwareOptions,
+  DelphiDoom.Engine.Configuration.GlOptionReserve,
   DelphiDoom.Engine.Video.DisplayModeApplier,
   DelphiDoom.Engine.Console.Browser,
   DelphiDoom.Engine.Video.DisplayOutput,
@@ -1958,12 +1961,15 @@ begin
   LWadServices := TEngineWadServices.Create;
   ComposePak(LWadServices, LPakFiles, LPakContainers);
   // the console before anyone registers a command; the defaults after it (#CVARFORCE uses them)
-  // the rows of the options (m_defs), shared by the console and the defaults; the renderer gives
-  // the variables that are only in one of the two builds
+  // the rows of the options (m_defs), shared by the console and the defaults; one table for the rows that
+  // depend on the renderer (issue #252): the renderer of the program gives its variables and the rows that
+  // both renderers read, the other renderer is kept for the file
 {$IFDEF OPENGL}
-  LLocations := TEngineGlConfigurationLocations.Create;
+  LLocations := TEngineConfigurationLocations.Create(TEngineSoftwareOptionReserve.Locations,
+    TEngineGlOptions.Locations, TEngineGlOptions.SharedLocations);
 {$ELSE}
-  LLocations := TEngineConfigurationLocations.Create;
+  LLocations := TEngineConfigurationLocations.Create(TEngineSoftwareOptions.Locations,
+    TEngineGlOptionReserve.Locations, TEngineSoftwareOptions.SharedLocations);
 {$ENDIF}
   LSettings := TEngineConfigurationTable.Build(LLocations);
   LConsole := ComposeConsole(LLog, LContext, LCommandLine, LSaveFileNames, LLumps, LSettings,

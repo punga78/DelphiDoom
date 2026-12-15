@@ -45,8 +45,9 @@ $nomiOpenGl = Get-MapNames $OpenGl
 $trovati = 0
 $privati = 0
 # unit le cui variabili del .map sono di implementazione per costruzione: le copie di riserva delle opzioni dell'altro
-# renderer (le due Locations) e il programma; non sono visibili da altre unit, quindi non legano nulla
-$senzaLegame = '^(DelphiDoom\.Engine\.(Gl)?Configuration\.Locations|(GL)?(Doom|Heretic|Hexen|Strife)32)$'
+# renderer (le due Locations fino alla fetta 1, le due riserve dalla fetta 2) e il programma; non sono visibili da
+# altre unit, quindi non legano nulla
+$senzaLegame = '^(DelphiDoom\.Engine\.(Gl)?Configuration\.(Locations|GlOptionReserve|SoftwareOptionReserve)|(GL)?(Doom|Heretic|Hexen|Strife)32)$'
 $tutti = New-Object 'System.Collections.Generic.SortedSet[string]'
 foreach ($k in $nomiSoftware.get_Keys()) { [void]$tutti.Add($k) }
 foreach ($k in $nomiOpenGl.get_Keys()) { [void]$tutti.Add($k) }

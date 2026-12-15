@@ -27,10 +27,14 @@ uses
   DelphiDoom.Engine.Startup.TurboScale in '..\IdTech1\Base\DelphiDoom.Engine.Startup.TurboScale.pas',
   DelphiDoom.Engine.Startup.DemoFileName in '..\IdTech1\Base\DelphiDoom.Engine.Startup.DemoFileName.pas',
   DelphiDoom.Engine.Startup.ZoneSize in '..\IdTech1\Base\DelphiDoom.Engine.Startup.ZoneSize.pas',
+  DelphiDoom.Engine.Configuration.Locations.Types in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.Types.pas',
+  DelphiDoom.Engine.Configuration.Locations.Intf in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.Intf.pas',
+  DelphiDoom.Engine.Configuration.Locations in '..\IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.pas',
   DelphiDoom.Tests.Common.DehackedTokenLists in 'Source\DelphiDoom.Tests.Common.DehackedTokenLists.pas',
   DelphiDoom.Tests.Common.StartupTurboScale in 'Source\DelphiDoom.Tests.Common.StartupTurboScale.pas',
   DelphiDoom.Tests.Common.StartupDemoFileName in 'Source\DelphiDoom.Tests.Common.StartupDemoFileName.pas',
-  DelphiDoom.Tests.Common.StartupZoneSize in 'Source\DelphiDoom.Tests.Common.StartupZoneSize.pas';
+  DelphiDoom.Tests.Common.StartupZoneSize in 'Source\DelphiDoom.Tests.Common.StartupZoneSize.pas',
+  DelphiDoom.Tests.Common.ConfigurationLocations in 'Source\DelphiDoom.Tests.Common.ConfigurationLocations.pas';
 
 var
   Runner: ITestRunner;

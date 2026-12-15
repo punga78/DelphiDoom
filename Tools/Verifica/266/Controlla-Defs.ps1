@@ -1,6 +1,6 @@
 # Uso (dalla radice): powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Verifica\266\Controlla-Defs.ps1 -Map bin\Win32\Release\Doom\Doom32.map[,...]
 # Controlla che ogni variabile della tabella delle opzioni (IdTech1\Base\m_defs.pas, e le righe 'location: nil' date da
-# DelphiDoom.Engine.Configuration.Locations e GlConfiguration.Locations) sia grande quanto il tipo con cui la tabella la
+# DelphiDoom.Engine.Configuration.Locations e dalle unit delle opzioni dei due renderer) sia grande quanto il tipo con cui la tabella la
 # legge e la scrive: tInteger 4 byte (PInteger), tBoolean 1, tString un puntatore. Sola lettura.
 #
 # Perche': la tabella guarda la variabile con un puntatore senza tipo, quindi il compilatore non vede un 'byte' scritto
@@ -22,13 +22,32 @@ $testo = [IO.File]::ReadAllText((Join-Path $radice 'IdTech1\Base\m_defs.pas'))
 $righe = foreach ($m in [regex]::Matches($testo, "\(name:\s*'([^']*)';\s*location:\s*@?([\w\.\[\]]+);[^)]*?_type:\s*(t\w+)")) {
   [pscustomobject]@{ Nome = $m.Groups[1].Value; Variabile = $m.Groups[2].Value; Tipo = $m.Groups[3].Value }
 }
-# le variabili delle righe 'location: nil', date dal composition root
+# le variabili delle righe 'location: nil', date dal composition root (issue #252, fetta 2): la tabella unica
+# (Configuration.Locations: Add('riga', A<Gruppo>.<Campo>)) dice il campo di ogni riga, le quattro unit dei renderer
+# (Result.<Campo> := @variabile nella funzione che da' il record del gruppo) dicono la variabile del campo
+$campi = @{}
+$t = [IO.File]::ReadAllText((Join-Path $radice 'IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.pas'))
+foreach ($m in [regex]::Matches($t, "Add\('([^']*)',\s*A(Software|OpenGl|Shared)\.(\w+)\)")) {
+  $chiave = "$($m.Groups[2].Value).$($m.Groups[3].Value)"
+  if (-not $campi.ContainsKey($chiave)) { $campi[$chiave] = @() }
+  $campi[$chiave] += $m.Groups[1].Value
+}
+if ($campi.Count -eq 0) { throw 'Controlla-Defs: nessuna riga letta da DelphiDoom.Engine.Configuration.Locations.pas' }
+$gruppi = @{ Software = 'Software'; Gl = 'OpenGl'; Shared = 'Shared' }
 $luoghi = @{}
-foreach ($file in 'IdTech1\Base\DelphiDoom.Engine.Configuration.Locations.pas', 'IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlConfiguration.Locations.pas') {
-  $t = [IO.File]::ReadAllText((Join-Path $radice $file))
-  foreach ($m in [regex]::Matches($t, "\(Name:\s*'([^']*)';\s*Location:\s*@([\w\.\[\]]+)\)")) {
-    if (-not $luoghi.ContainsKey($m.Groups[1].Value)) { $luoghi[$m.Groups[1].Value] = @() }
-    $luoghi[$m.Groups[1].Value] += $m.Groups[2].Value
+foreach ($file in 'IdTech1\Base\DelphiDoom.Engine.Configuration.SoftwareOptions.pas',
+  'IdTech1\Base\DelphiDoom.Engine.Configuration.GlOptionReserve.pas',
+  'IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlConfiguration.Options.pas',
+  'IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve.pas') {
+  $gruppo = $null
+  foreach ($riga in [IO.File]::ReadAllLines((Join-Path $radice $file))) {
+    if ($riga -match '^class function \S+:\s*TEngine(Software|Gl|Shared)OptionLocations;') { $gruppo = $gruppi[$Matches[1]] }
+    elseif ($gruppo -and $riga -match '^\s*Result\.(\w+)\s*:=\s*@([\w\.\[\]]+);') {
+      foreach ($nome in $campi["$gruppo.$($Matches[1])"]) {
+        if (-not $luoghi.ContainsKey($nome)) { $luoghi[$nome] = @() }
+        $luoghi[$nome] += $Matches[2]
+      }
+    }
   }
 }
 

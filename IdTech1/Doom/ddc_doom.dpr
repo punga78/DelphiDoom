@@ -1228,6 +1228,8 @@ uses
   DelphiDoom.Engine.Configuration.Locations.Types in '..\Base\DelphiDoom.Engine.Configuration.Locations.Types.pas',
   DelphiDoom.Engine.Configuration.Locations.Intf in '..\Base\DelphiDoom.Engine.Configuration.Locations.Intf.pas',
   DelphiDoom.Engine.Configuration.Locations in '..\Base\DelphiDoom.Engine.Configuration.Locations.pas',
+  DelphiDoom.Engine.Configuration.SoftwareOptions in '..\Base\DelphiDoom.Engine.Configuration.SoftwareOptions.pas',
+  DelphiDoom.Engine.Configuration.GlOptionReserve in '..\Base\DelphiDoom.Engine.Configuration.GlOptionReserve.pas',
   DelphiDoom.Engine.Screenshot.Intf in '..\Base\DelphiDoom.Engine.Screenshot.Intf.pas',
   DelphiDoom.Engine.Screenshot.Service in '..\Base\DelphiDoom.Engine.Screenshot.Service.pas',
   DelphiDoom.Engine.Platform.Intf in '..\Base\DelphiDoom.Engine.Platform.Intf.pas',
