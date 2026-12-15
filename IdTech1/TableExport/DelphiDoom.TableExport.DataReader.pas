@@ -1,0 +1,344 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: TableExport library - reads a DDTABLES text                     }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.TableExport.DataReader;
+
+{$I DelphiDoom.TableExport.inc}
+
+interface
+
+uses
+  System.SysUtils, DelphiDoom.TableExport.Types, DelphiDoom.TableExport.Intf,
+  DelphiDoom.TableExport.DataTables;
+
+type
+  /// <summary>
+  ///   Reads the neutral DDTABLES text of TExportDataWriter (issue #272). The columns are found by
+  ///   name, so their order can change; a column that the text does not have leaves the field at
+  ///   zero (or empty). Everything else that is not as the writer writes it (an unknown column, a
+  ///   number that is not a number, a missing line) raises ETableExportException with the line
+  /// </summary>
+  TExportDataReader = class
+  strict private
+    type
+      /// <summary>What a column of the text fills</summary>
+      TColumnKind = (ckStateName, ckSpriteName, ckStateNumber, ckHasAction, ckAction, ckHasParams, ckParams,
+        ckThingText, ckThingNumber);
+      /// <summary>A column of the text and the field it fills</summary>
+      TColumn = record
+        Kind: TColumnKind;
+        StateField: TExportStateField;
+        ThingField: TExportThingField;
+        ThingText: TExportThingText;
+      end;
+    var
+      FLines: TArray<string>;
+      FLine: Integer;
+    class function SplitLines(const AText: string): TArray<string>; static;
+    procedure Fail(const AMessage: string);
+    function NextLine: string;
+    function NextFields: TArray<string>;
+    function ToInteger(const AText: string): Integer;
+    function ToBoolean(const AText: string): Boolean;
+    function ToText(const AText: string): string;
+    function ReadHeader(const AWord: string; AMinimumFields: Integer): TArray<string>;
+    function ReadColumns(AThings: Boolean): TArray<TColumn>;
+    procedure ReadSprites(const ATables: TExportDataTables);
+    procedure ReadStates(const ATables: TExportDataTables);
+    procedure ReadThings(const ATables: TExportDataTables);
+  public
+    /// <summary>The tables of the text, as the two sources of TableExport</summary>
+    /// <exception cref="ETableExportException">The text is not a valid DDTABLES text</exception>
+    procedure Read(const AText: string; out AThings: IExportThingSource; out AStates: IExportStateSource);
+  end;
+
+implementation
+
+uses
+  System.StrUtils, DelphiDoom.TableExport.DataFormat;
+
+const
+  SDataLine = 'DDTABLES line %d: %s';
+  SDataNoSignature = 'the text does not start with DDTABLES';
+  SDataVersion = 'version %s is not supported (only %d)';
+  SDataEndOfText = 'the text ends before END';
+  SDataExpected = '%s expected, found "%s"';
+  SDataNumber = '"%s" is not a number';
+  SDataBoolean = '"%s" is not 0 or 1';
+  SDataEscape = '"%s" has a backslash that is not \\, \t, \r or \n';
+  SDataColumn = 'unknown column "%s"';
+  SDataDuplicateColumn = 'column "%s" twice';
+  SDataFieldCount = '%d fields, %d columns';
+  SDataNameCount = '%d states with a name, %d states';
+  SDataAfterEnd = 'text after END';
+
+{ TExportDataReader }
+
+class function TExportDataReader.SplitLines(const AText: string): TArray<string>;
+var
+  LStart: Integer;
+  LIndex: Integer;
+  LCount: Integer;
+begin
+  // Every line stays, the empty ones too: an empty sprite name is an empty line
+  SetLength(Result, 16);
+  LCount := 0;
+  LStart := 1;
+  LIndex := 1;
+  while LIndex <= Length(AText) + 1 do
+  begin
+    if (LIndex > Length(AText)) or CharInSet(AText[LIndex], [#10, #13]) then
+    begin
+      if LCount = Length(Result) then
+        SetLength(Result, LCount * 2);
+      Result[LCount] := Copy(AText, LStart, LIndex - LStart);
+      Inc(LCount);
+      if (LIndex < Length(AText)) and (AText[LIndex] = #13) and (AText[LIndex + 1] = #10) then
+        Inc(LIndex);
+      LStart := LIndex + 1;
+    end;
+    Inc(LIndex);
+  end;
+  SetLength(Result, LCount);
+end;
+
+procedure TExportDataReader.Fail(const AMessage: string);
+begin
+  raise ETableExportException.CreateFmt(SDataLine, [FLine, AMessage]);
+end;
+
+function TExportDataReader.NextLine: string;
+begin
+  if FLine >= Length(FLines) then
+  begin
+    FLine := Length(FLines);
+    Fail(SDataEndOfText);
+  end;
+  Result := FLines[FLine];
+  Inc(FLine);
+end;
+
+function TExportDataReader.NextFields: TArray<string>;
+begin
+  Result := TExportDataFormat.SplitFields(NextLine);
+end;
+
+function TExportDataReader.ToInteger(const AText: string): Integer;
+begin
+  if not TryStrToInt(AText, Result) then
+    Fail(Format(SDataNumber, [AText]));
+end;
+
+function TExportDataReader.ToBoolean(const AText: string): Boolean;
+begin
+  if AText = '1' then
+    Result := True
+  else if AText = '0' then
+    Result := False
+  else
+  begin
+    Result := False;
+    Fail(Format(SDataBoolean, [AText]));
+  end;
+end;
+
+function TExportDataReader.ToText(const AText: string): string;
+begin
+  if not TExportDataFormat.TryDecode(AText, Result) then
+    Fail(Format(SDataEscape, [AText]));
+end;
+
+function TExportDataReader.ReadHeader(const AWord: string; AMinimumFields: Integer): TArray<string>;
+var
+  LLine: string;
+begin
+  LLine := NextLine;
+  Result := TExportDataFormat.SplitFields(LLine);
+  if (Result[0] <> AWord) or (Length(Result) < AMinimumFields) then
+    Fail(Format(SDataExpected, [AWord, LLine]));
+end;
+
+function TExportDataReader.ReadColumns(AThings: Boolean): TArray<TColumn>;
+var
+  LNames: TArray<string>;
+  LSeen: TArray<string>;
+  LIndex: Integer;
+  LName: string;
+  LColumn: TColumn;
+  LFound: Boolean;
+  LStateField: TExportStateField;
+  LThingField: TExportThingField;
+  LThingText: TExportThingText;
+begin
+  LNames := ReadHeader(TExportDataFormat.COLUMNS, 1);
+  SetLength(Result, Length(LNames) - 1);
+  for LIndex := 1 to High(LNames) do
+  begin
+    LName := LNames[LIndex];
+    if IndexText(LName, LSeen) >= 0 then
+      Fail(Format(SDataDuplicateColumn, [LName]));
+    LSeen := LSeen + [LName];
+    LColumn := Default(TColumn);
+    LFound := False;
+    if AThings then
+    begin
+      for LThingText := Low(TExportThingText) to High(TExportThingText) do
+        if SameText(LName, TExportDataFormat.ThingTextName(LThingText)) then
+        begin
+          LColumn.Kind := ckThingText;
+          LColumn.ThingText := LThingText;
+          LFound := True;
+        end;
+      for LThingField := Low(TExportThingField) to High(TExportThingField) do
+        if SameText(LName, TExportDataFormat.ThingFieldName(LThingField)) then
+        begin
+          LColumn.Kind := ckThingNumber;
+          LColumn.ThingField := LThingField;
+          LFound := True;
+        end;
+    end
+    else
+    begin
+      LFound := True;
+      if SameText(LName, TExportDataFormat.COLUMN_STATE_NAME) then
+        LColumn.Kind := ckStateName
+      else if SameText(LName, TExportDataFormat.COLUMN_SPRITE_NAME) then
+        LColumn.Kind := ckSpriteName
+      else if SameText(LName, TExportDataFormat.COLUMN_HAS_ACTION) then
+        LColumn.Kind := ckHasAction
+      else if SameText(LName, TExportDataFormat.COLUMN_ACTION) then
+        LColumn.Kind := ckAction
+      else if SameText(LName, TExportDataFormat.COLUMN_HAS_PARAMS) then
+        LColumn.Kind := ckHasParams
+      else if SameText(LName, TExportDataFormat.COLUMN_PARAMS) then
+        LColumn.Kind := ckParams
+      else
+      begin
+        LFound := False;
+        for LStateField := Low(TExportStateField) to High(TExportStateField) do
+          if SameText(LName, TExportDataFormat.StateFieldName(LStateField)) then
+          begin
+            LColumn.Kind := ckStateNumber;
+            LColumn.StateField := LStateField;
+            LFound := True;
+          end;
+      end;
+    end;
+    if not LFound then
+      Fail(Format(SDataColumn, [LName]));
+    Result[LIndex - 1] := LColumn;
+  end;
+end;
+
+procedure TExportDataReader.ReadSprites(const ATables: TExportDataTables);
+var
+  LCount: Integer;
+  LIndex: Integer;
+begin
+  LCount := ToInteger(ReadHeader(TExportDataFormat.SECTION_SPRITES, 2)[1]);
+  for LIndex := 0 to LCount - 1 do
+    ATables.AddSprite(ToText(NextLine));
+end;
+
+procedure TExportDataReader.ReadStates(const ATables: TExportDataTables);
+var
+  LHeader: TArray<string>;
+  LColumns: TArray<TColumn>;
+  LFields: TArray<string>;
+  LCount: Integer;
+  LNameCount: Integer;
+  LIndex: Integer;
+  LField: Integer;
+  LState: TExportState;
+  LName: string;
+begin
+  LHeader := ReadHeader(TExportDataFormat.SECTION_STATES, 3);
+  LCount := ToInteger(LHeader[1]);
+  LNameCount := ToInteger(LHeader[2]);
+  if (LNameCount < 0) or (LNameCount > LCount) then
+    Fail(Format(SDataNameCount, [LNameCount, LCount]));
+  ATables.SetNameCount(LNameCount);
+  LColumns := ReadColumns(False);
+  for LIndex := 0 to LCount - 1 do
+  begin
+    LFields := NextFields;
+    if Length(LFields) <> Length(LColumns) then
+      Fail(Format(SDataFieldCount, [Length(LFields), Length(LColumns)]));
+    LState := Default(TExportState);
+    LName := '';
+    for LField := 0 to High(LColumns) do
+      case LColumns[LField].Kind of
+        ckStateName: LName := ToText(LFields[LField]);
+        ckSpriteName: LState.SpriteName := ToText(LFields[LField]);
+        ckStateNumber: LState.Numbers[LColumns[LField].StateField] := ToInteger(LFields[LField]);
+        ckHasAction: LState.HasAction := ToBoolean(LFields[LField]);
+        ckAction: LState.ActionName := ToText(LFields[LField]);
+        ckHasParams: LState.HasParams := ToBoolean(LFields[LField]);
+        ckParams: LState.Params := ToText(LFields[LField]);
+      end;
+    ATables.AddState(LState, LName);
+  end;
+end;
+
+procedure TExportDataReader.ReadThings(const ATables: TExportDataTables);
+var
+  LColumns: TArray<TColumn>;
+  LFields: TArray<string>;
+  LCount: Integer;
+  LIndex: Integer;
+  LField: Integer;
+  LThing: TExportThing;
+begin
+  LCount := ToInteger(ReadHeader(TExportDataFormat.SECTION_THINGS, 2)[1]);
+  LColumns := ReadColumns(True);
+  for LIndex := 0 to LCount - 1 do
+  begin
+    LFields := NextFields;
+    if Length(LFields) <> Length(LColumns) then
+      Fail(Format(SDataFieldCount, [Length(LFields), Length(LColumns)]));
+    LThing := Default(TExportThing);
+    for LField := 0 to High(LColumns) do
+      case LColumns[LField].Kind of
+        ckThingText: LThing.Texts[LColumns[LField].ThingText] := ToText(LFields[LField]);
+        ckThingNumber: LThing.Numbers[LColumns[LField].ThingField] := ToInteger(LFields[LField]);
+      end;
+    ATables.AddThing(LThing);
+  end;
+end;
+
+procedure TExportDataReader.Read(const AText: string; out AThings: IExportThingSource;
+  out AStates: IExportStateSource);
+var
+  LTables: TExportDataTables;
+  LKeep: IExportThingSource;
+  LHeader: TArray<string>;
+begin
+  AThings := nil;
+  AStates := nil;
+  FLines := SplitLines(AText);
+  FLine := 0;
+  LTables := TExportDataTables.Create;
+  LKeep := LTables;
+  LHeader := TExportDataFormat.SplitFields(NextLine);
+  if LHeader[0] <> TExportDataFormat.SIGNATURE then
+    Fail(SDataNoSignature);
+  if Length(LHeader) < 2 then
+    Fail(Format(SDataVersion, ['', TExportDataFormat.VERSION]));
+  if LHeader[1] <> IntToStr(TExportDataFormat.VERSION) then
+    Fail(Format(SDataVersion, [LHeader[1], TExportDataFormat.VERSION]));
+  ReadSprites(LTables);
+  ReadStates(LTables);
+  ReadThings(LTables);
+  ReadHeader(TExportDataFormat.FINISH, 1);
+  while FLine < Length(FLines) do
+    if NextLine <> '' then
+      Fail(SDataAfterEnd);
+  AThings := LTables;
+  AStates := LTables;
+end;
+
+end.
