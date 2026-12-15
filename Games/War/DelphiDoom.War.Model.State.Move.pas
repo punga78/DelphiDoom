@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Move;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
@@ -196,6 +198,8 @@ begin
   if TWarModelMath.LengthSqr(LStep) > TWarModelMath.LengthSqr(LToNext) then
     LStep := LToNext;
   LNewPosition := TWarModelMath.Add(LPosition, LStep);
+  // the avoidance can push a unit past the edge of the map (the original then asserts on its tile): it stays in
+  LNewPosition := TWarUnitGeometry.KeepCenterTileInMap(LPosition, LNewPosition);
   LEntity^.UnitData.Direction := TWarModelMath.DirectionFromDiff(AState^.RvoAdjustedVelocity.X,
     AState^.RvoAdjustedVelocity.Y);
   TWarActionTable.SetAction(LEntity^.UnitData, WAR_ACTION_WALK, False, TWarUnitGeometry.ActionScale(LEntity));

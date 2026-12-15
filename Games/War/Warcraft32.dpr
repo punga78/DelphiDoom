@@ -27,7 +27,10 @@ uses
   System.SysUtils,
   DelphiDoom.War.App.Options in 'DelphiDoom.War.App.Options.pas',
   DelphiDoom.War.App.OptionsParser in 'DelphiDoom.War.App.OptionsParser.pas',
-  DelphiDoom.War.Composition in 'DelphiDoom.War.Composition.pas';
+  DelphiDoom.War.Composition in 'DelphiDoom.War.Composition.pas',
+  DelphiDoom.War.App.StackCapture in 'DelphiDoom.War.App.StackCapture.pas',
+  DelphiDoom.War.App.MapSymbols in 'DelphiDoom.War.App.MapSymbols.pas',
+  DelphiDoom.War.App.CrashReport in 'DelphiDoom.War.App.CrashReport.pas';
 
 procedure ShowUsage;
 begin
@@ -67,6 +70,8 @@ begin
 {$IFDEF DEBUG}
   ReportMemoryLeaksOnShutdown := True;
 {$ENDIF}
+  // the return addresses of every exception, for crash.txt (issue #253)
+  TWarStackCapture.Install;
   try
     SetLength(LArguments, ParamCount);
     for LIndex := 1 to ParamCount do
@@ -94,6 +99,12 @@ begin
     begin
       Writeln(ErrOutput, E.ClassName, ': ', E.Message);
       System.ExitCode := 1;
+      try
+        Writeln(ErrOutput, 'Report written in ', TWarCrashReport.WriteFor(E, ParamStr(0)));
+      except
+        on LWriteError: Exception do
+          Writeln(ErrOutput, 'crash.txt not written: ', LWriteError.Message);
+      end;
     end;
   end;
 end.
