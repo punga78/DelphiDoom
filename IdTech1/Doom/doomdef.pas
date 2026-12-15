@@ -60,9 +60,7 @@ const
   VERSION206 = 206;
   VERSION207 = 207;
   VERSION = VERSION207;
-{$IFDEF OPENGL}
   VERSIONSLOPES = VERSION122;
-{$ENDIF}
 
 type
 // Game mode handling - identify IWAD version
@@ -328,11 +326,9 @@ type
     class var
       oldsharewareversion: boolean;
       oldversion: boolean;
-{$IFNDEF OPENGL}
       // Window Screen Dimentions
       WINDOWWIDTH: integer;
       WINDOWHEIGHT: integer;
-{$ENDIF}
       SCREENWIDTH32PITCH: integer;
       gamedirectories: TDStringList;
   end;

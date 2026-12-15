@@ -413,11 +413,9 @@ type
   TGameDefState = class sealed
   public
     class var
-{$IFNDEF OPENGL}
       // Window Screen Dimentions
       WINDOWWIDTH: integer;
       WINDOWHEIGHT: integer;
-{$ENDIF}
       SCREENWIDTH32PITCH: integer;
       gamedirectories: TDStringList;
   end;
