@@ -1,4 +1,4 @@
-﻿# IdTech4\Q3Render — note per Claude
+# IdTech4\Q3Render — note per Claude
 
 Issue #254 (Quake III: dalle librerie a un eseguibile), fase 5, **R0: il renderer senza OpenGL** (ondata 12a, 2026-11-18). Descrizione, mappa C -> Pascal, differenze volute e difetti conservati: [README.md](README.md); censimento del renderer e fasi R0/R1/R2: `docs\Q3RENDER_CENSIMENTO.md`; numeri sui `.qvm` di OpenArena: `docs\QUAKE3_CENSIMENTO.md` par. 9. L'unico chiamante e' `Quake3Server -cgame` (`IdTech4\Quake3`: l'adattatore R1 sopra il registratore, i frame con `IQ3RenderFrames`, le chiamate GL contate da `Frame.GlCallCounter` = `IQ3GlCallCounter`); il renderer registratore di `IdTech4\Q3Host` non e' toccato. Perche' su OpenArena tante shader sono difettose (immagini che non esistono, non un limite del port): `docs\QUAKE3_CENSIMENTO.md` par. 14.
 
@@ -86,3 +86,7 @@ README, sezione "R2, quarto passo". **Regole**: (1) la luce di identita' non e' 
 ## r_gamma e r_intensity (2026-12-13)
 
 `TQ3TextureProcessor.LightScale` e' il percorso del C senza rampa gamma: con i valori predefiniti (1) non cambia nulla, e l'immagine senza mipmap gia' alla sua misura (lightmap comprese) non si scala mai (il `goto done` di `Upload32`: non "correggerlo"). La rampa dello schermo non si tocca.
+
+## RE_StretchRaw (2026-12-15)
+
+`IQ3RenderRawImage` (`Intf`) dell'adattatore -> `TQ3Renderer.StretchRaw` (controlli: potenze di due, client 0..15, pixel sufficienti: `EQ3RenderException`) -> comando `rcStretchRaw` (`Frame.Commands`) -> `TQ3Backend.StretchRaw`: chiude il tess in sospeso, numero di texture per client (mai ridato; azzerato da `ForgetTextures` al cambio di mondo), `SelectTexture(0)`, caricamento con `IQ3RawTextureUpload` (`Texture.Intf`, implementata da `TQ3GlTextureStore`: `TexImage2D` quando la texture e' nuova, cambia misura o l'immagine e' cambiata (`dirty`, che `Quake3Server` mette quando cambia il fotogramma), `GL_RGB8` lineare e fermato ai bordi) e poi `State.Bind` (il deposito lega dietro la cache), `SetGL2D`, `glColor3f` della luce di identita', quad `GL_QUADS` con mezzo texel di margine (`glTexCoord2fv`/`glVertex3f`, gia' nel `DispatchSink`). **Differenza dal C**: il C disegna subito (`R_SyncRenderThread`), qui il comando tiene il suo posto fra quelli 2D del frame (sopra cio' che e' venuto prima, sotto la console); non c'e' `qglTexSubImage2D`. Senza deposito (golden) il flusso registra il quad e nessun caricamento. Test `Tests.Q3Render.StretchRaw` (7). Lo usa `IdTech4\Quake3` per i filmati.

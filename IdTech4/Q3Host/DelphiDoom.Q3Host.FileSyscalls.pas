@@ -12,6 +12,7 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Q3Host.FileSyscalls;
+{$I DelphiDoom.Q3Host.inc}
 
 // Overflow and range checks are off: the arguments are 32 bit words, as in the C.
 
@@ -28,9 +29,9 @@ type
   /// </summary>
   TQ3FileSyscalls = class
   public
+    /// <summary>The file calls of AModule on AFiles</summary>
     /// <remarks>
-    ///   "$modlist" (FS_GetModList) answers no mod: the mods are folders of the game directory and the engine
-    ///   decides which ones to show
+    ///   "$modlist" (FS_GetModList) is the list of AFiles when it is an IQ3HostModList, no mod otherwise
     /// </remarks>
     class procedure Register(AModule: TQ3Module; const ARegistry: IQ3SyscallRegistry;
       const AFiles: IQ3HostFileSystem); static;
@@ -39,7 +40,8 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Qvm.Types, DelphiDoom.Qvm.Intf, DelphiDoom.Q3Host.Opcodes, DelphiDoom.Q3Host.Arguments;
+  System.SysUtils, DelphiDoom.Qvm.Types, DelphiDoom.Qvm.Intf, DelphiDoom.Q3Host.Opcodes, DelphiDoom.Q3Host.Arguments,
+  DelphiDoom.Q3Host.ModList.Intf;
 
 const
   NONE = -1;
@@ -123,11 +125,22 @@ begin
         LNames: TArray<AnsiString>;
         LIndex, LTotal, LLength, LPosition: Integer;
         LBytes: TBytes;
+        LMods: IQ3HostModList;
       begin
         // FS_GetFileList: *listbuf = 0 first
         AMachine.Memory.WriteByte(AArgs[3], 0);
         if SameText(string(TQ3SyscallArguments.Text(AMachine, AArgs[1], LName)), '$modlist') then
-          Exit(0);
+        begin
+          // FS_GetModList: no mod from files that do not know them
+          Result := 0;
+          if Supports(AFiles, IQ3HostModList, LMods) then
+          begin
+            LBytes := LMods.ModList(AArgs[4], Result);
+            if Length(LBytes) > 0 then
+              AMachine.Memory.WriteBytes(AArgs[3], LBytes);
+          end;
+          Exit;
+        end;
         LNames := AFiles.ListFiles(TQ3SyscallArguments.Text(AMachine, AArgs[1], LName),
           TQ3SyscallArguments.Text(AMachine, AArgs[2], LName));
         Result := Length(LNames);

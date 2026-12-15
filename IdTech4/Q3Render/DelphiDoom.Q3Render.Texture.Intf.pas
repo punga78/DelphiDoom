@@ -30,6 +30,18 @@ type
     procedure DeleteAll;
   end;
 
+  /// <summary>The upload of RE_StretchRaw into a scratch texture, for a store that can make one</summary>
+  // stile-ok: S05 contratti delle texture
+  IQ3RawTextureUpload = interface
+    ['{2B7F4C91-E836-4D25-9A1C-60F3B8E527D4}']
+    /// <summary>
+    ///   Fills the texture with this number with the pixels (bytes R, G, B, A in memory order; GL_RGB8, linear,
+    ///   clamped, no mipmap). It leaves the texture bound on the unit in use and never changes the unit; DeleteAll
+    ///   deletes it as well
+    /// </summary>
+    procedure UploadRaw(ATextureNumber, ACols, ARows: Integer; const APixels: TArray<Cardinal>);
+  end;
+
 implementation
 
 end.

@@ -21,7 +21,8 @@ uses
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf,
   DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf,
-  DelphiDoom.Net.Datagram.Intf;
+  DelphiDoom.Net.Datagram.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
+  DelphiDoom.Quake3.Sound.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -85,6 +86,12 @@ type
       const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
     class procedure AddClientUi(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALimits: TQvmLimits; const ASound: IQ3HostSound); static;
+    class function StopCinematicOf(const AServer: TQ3DedicatedServer): TProc; static;
+    class function CinematicDrawOf(const ARaw: IQ3RenderRawImage): TQ3CinematicDraw; static;
+    class function StopSoundsOf(const ASound: IQ3ClientRawSound): TProc; static;
+    class procedure AddCinematic(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
+    class procedure AddVideoRestart(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+      const AGame, ABaseGame: string); static;
   end;
 
 implementation
@@ -109,7 +116,7 @@ uses
   DelphiDoom.Quake3.Input.Cvars, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Quake3.WriteFolder, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.EventFanOut, DelphiDoom.Quake3.Input.KeyBindings,
   DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Input.ButtonSet, DelphiDoom.Quake3.Input.StartupConfig,
-  DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf,
+  DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Render.Factory,
   DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.Gl.DispatchSink, DelphiDoom.Q3Render.Backend.Gl.CountingSink,
@@ -119,7 +126,7 @@ uses
   DelphiDoom.Quake3.Console.ScrollBuffer, DelphiDoom.Quake3.Console.Completer, DelphiDoom.Quake3.Chat.Input,
   DelphiDoom.Audio.Q3.SoundSystem, DelphiDoom.Audio.Q3.Factory, DelphiDoom.Sound.Factory,
   DelphiDoom.Audio.Q3.BackgroundTrack, DelphiDoom.Audio.Q3.Intf, DelphiDoom.Sndfile.Intf,
-  DelphiDoom.Q3Host.ClientSoundAdapter, DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Sound.Device,
+  DelphiDoom.Q3Host.ClientSoundAdapter, DelphiDoom.Quake3.Sound.Device,
   DelphiDoom.Quake3.Sound.Clock, DelphiDoom.Quake3.Sound.PakFiles, DelphiDoom.Quake3.Sound.Client,
   DelphiDoom.Q3Host.ClientUi, DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Q3Host.UiLanServers,
   DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Quake3.Menu.Input, DelphiDoom.Quake3.Menu.Connection,
@@ -128,7 +135,9 @@ uses
   DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiPingList,
   DelphiDoom.Q3Host.Types, DelphiDoom.Net.Q3.Types,
   DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots,
-  DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder;
+  DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
+  DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
+  DelphiDoom.Wad.Fs.Disk, DelphiDoom.Quake3.VideoRestart;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -211,13 +220,14 @@ begin
   Result := Assigned(AServer.Parts.Demo) and AServer.Parts.Demo.IsPlaying;
 end;
 
-// the demo session is made after the input chain
+// the demo session and the cinematic are made after the input chain: a key ends either (CL_KeyEvent, "clc.demoplaying
+// || cls.state == CA_CINEMATIC")
 class function TQuake3Factory.DemoPlayingOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>;
 begin
   Result :=
     function: Boolean
     begin
-      Result := IsDemo(AServer);
+      Result := IsDemo(AServer) or (Assigned(AServer.Parts.Cinematic) and AServer.Parts.Cinematic.IsPlaying);
     end;
 end;
 
@@ -226,7 +236,15 @@ begin
   Result :=
     procedure
     begin
-      if Assigned(AServer.Parts.Demo) then
+      if Assigned(AServer.Parts.Cinematic) and AServer.Parts.Cinematic.IsPlaying then
+      begin
+        // the key is Esc out of a game: CL_Disconnect_f (SCR_StopCinematic), S_StopAllSounds, the main menu; the
+        // nextmap of the cinematic runs after it
+        AServer.Parts.Cinematic.Stop;
+        if Assigned(AServer.Parts.ClientUi) and AServer.Parts.ClientUi.IsRunning then
+          AServer.Parts.ClientUi.OpenMenu(Q3_UIMENU_MAIN);
+      end
+      else if Assigned(AServer.Parts.Demo) then
         AServer.Parts.Demo.RequestStop;
     end;
 end;
@@ -570,11 +588,130 @@ begin
   LSettings.Quit := QuitOf(AServer);
   LSettings.RemoteActive := RemoteActiveOf(AServer);
   LSettings.LeaveRemote := LeaveRemoteOf(AServer);
+  LSettings.StopCinematic := StopCinematicOf(AServer);
   LSettings.HasMainMenu := AServer.Parts.Files.ReadFile('vm/ui.qvm', LUi);
   // the C has one console: the menus of the game read sv_running, bot_enable and g_gametype of the server
   LSettings.Mirror := TQ3ServerCvarMirror.Create(AServer.Parts.ClientConsole.CVars, AServer.Parts.Console.CVars,
     ServerRunningOf(AServer));
   AServer.Parts.LocalGame := TQ3LocalGame.Create(LSettings);
+end;
+
+// the cinematic is made after the local game: it is looked for when "disconnect" runs
+class function TQuake3Factory.StopCinematicOf(const AServer: TQ3DedicatedServer): TProc;
+begin
+  Result :=
+    procedure
+    begin
+      if Assigned(AServer.Parts.Cinematic) then
+        AServer.Parts.Cinematic.Stop;
+    end;
+end;
+
+// SCR_DrawCinematic: re.DrawStretchRaw on the screen of 640 x 480 (SCR_AdjustFrom640 changes nothing); a function of
+// its own: the closure holds the renderer and nothing else
+class function TQuake3Factory.CinematicDrawOf(const ARaw: IQ3RenderRawImage): TQ3CinematicDraw;
+const
+  // MAX_VIDEO_HANDLES
+  VIDEO_HANDLES = 16;
+var
+  LLastFrames: TArray<Integer>;
+  LIndex: Integer;
+begin
+  // cinTable[].dirty: the image goes to the texture again only when another frame is shown
+  SetLength(LLastFrames, VIDEO_HANDLES);
+  for LIndex := 0 to High(LLastFrames) do
+    LLastFrames[LIndex] := -1;
+  Result :=
+    procedure(AHandle, AX, AY, AWidth, AHeight: Integer; const AImage: TRoqPlayerImage)
+    var
+      LDirty: Boolean;
+    begin
+      LDirty := LLastFrames[AHandle] <> AImage.FrameIndex;
+      LLastFrames[AHandle] := AImage.FrameIndex;
+      ARaw.StretchRaw(AX, AY, AWidth, AHeight, AImage.Width, AImage.Height, AImage.Pixels, AHandle, LDirty);
+    end;
+end;
+
+// S_StopAllSounds; a function of its own: the closure holds the sound and nothing else
+class function TQuake3Factory.StopSoundsOf(const ASound: IQ3ClientRawSound): TProc;
+begin
+  Result :=
+    procedure
+    begin
+      ASound.StopAllSounds;
+    end;
+end;
+
+// CL_PlayCinematic_f and the cinematic of the client, on the renderer and the sound of cgame and ui
+class procedure TQuake3Factory.AddCinematic(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole);
+var
+  LCinematics: TQ3RoqCinematics;
+  LCinematicsIntf: IQ3HostCinematics;
+  LRaw: IQ3RenderRawImage;
+  LSound: IQ3ClientRawSound;
+  LSettings: TQ3CinematicSessionSettings;
+  LSession: TQ3CinematicSession;
+begin
+  if not Supports(AServer.Parts.CgameRendererIntf, IQ3RenderRawImage, LRaw) then
+    Exit;
+  LCinematics := TQ3RoqCinematics.Create(AServer.Parts.Files, TQ3ClockHostTime.Create(AServer.Parts.Clock));
+  LCinematicsIntf := LCinematics;
+  LCinematics.OnDraw := CinematicDrawOf(LRaw);
+  LSettings := Default(TQ3CinematicSessionSettings);
+  if Supports(AServer.Parts.Sound, IQ3ClientRawSound, LSound) then
+  begin
+    LCinematics.AudioSink := TQ3CinematicAudio.Create(LSound);
+    LSettings.StopSounds := StopSoundsOf(LSound);
+  end;
+  LSettings.Cinematics := LCinematicsIntf;
+  LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
+  LSettings.CVars := AServer.Parts.ClientConsole.CVars;
+  LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
+  LSettings.Print := APrint;
+  LSettings.CloseMenu :=
+    procedure
+    begin
+      if Assigned(AServer.Parts.ClientUi) and AServer.Parts.ClientUi.IsRunning then
+        AServer.Parts.ClientUi.OpenMenu(Q3_UIMENU_NONE);
+    end;
+  LSettings.CloseConsole :=
+    procedure
+    begin
+      if AServer.Parts.ConsoleLine is TQ3ConsoleInput then
+        (AServer.Parts.ConsoleLine as TQ3ConsoleInput).Close;
+    end;
+  LSession := TQ3CinematicSession.Create(LSettings);
+  AServer.Parts.Cinematic := LSession;
+  LSession.Register(AServer.Parts.ClientConsole.Commands);
+  AServer.Parts.ClientDriver.Cinematic := AServer.Parts.Cinematic;
+end;
+
+// "vid_restart" of the menus: a new fs_game ends the loop, and TQ3Application.Run starts the program again on it
+class procedure TQuake3Factory.AddVideoRestart(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+  const AGame, ABaseGame: string);
+var
+  LSettings: TQ3VideoRestartSettings;
+begin
+  LSettings := Default(TQ3VideoRestartSettings);
+  LSettings.CVars := AServer.Parts.ClientConsole.CVars;
+  LSettings.CurrentGame := AGame;
+  LSettings.BaseGame := ABaseGame;
+  LSettings.Print := APrint;
+  LSettings.InGame :=
+    function: Boolean
+    begin
+      Result := (Assigned(AServer.Parts.Server) and AServer.Parts.Server.IsRunning) or IsRemote(AServer) or
+        IsDemo(AServer);
+    end;
+  LSettings.Restart :=
+    procedure(ANewGame: string)
+    begin
+      AServer.Parts.RestartGame := ANewGame;
+      AServer.Parts.RestartRequested := True;
+      AServer.Parts.Loop.Quit;
+    end;
+  AServer.Parts.VideoRestart := TQ3VideoRestart.Create(LSettings);
+  AServer.Parts.VideoRestart.Register(AServer.Parts.ClientConsole.Commands);
 end;
 
 // CL_InitUI: the module starts with the first gamestate (TQ3ClientGameDriver)
@@ -584,6 +721,7 @@ var
   LSettings: TQ3ClientUiSettings;
   LFiles: IGameFileSystem;
   LLimits: TQvmLimits;
+  LUiFiles: TQ3GameHostFiles;
 begin
   LFiles := AServer.Parts.Files;
   LLimits := ALimits;
@@ -596,7 +734,10 @@ begin
   LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
   LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
   LSettings.Commands := AServer.Parts.ClientConsole.Commands;
-  LSettings.Files := TQ3GameHostFiles.Create(LFiles, AServer.Parts.Writer);
+  LUiFiles := TQ3GameHostFiles.Create(LFiles, AServer.Parts.Writer);
+  // "$modlist" of the menu Mods
+  LUiFiles.Mods := AServer.Parts.ModList;
+  LSettings.Files := LUiFiles;
   // one renderer, sound and key table for cgame and ui, as in the C
   LSettings.Renderer := AServer.Parts.CgameRendererIntf;
   LSettings.Sound := ASound;
@@ -810,6 +951,9 @@ begin
   AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame,
     AServer.Parts.CgameFrames, LOverlay, AServer.Parts.ConsoleText, AServer.Parts.Sound, AServer.Parts.ClientUi,
     AServer.Parts.LocalGame);
+  // the cinematics of the menus need the window (a key stops them)
+  if Assigned(AServer.Parts.Menu) then
+    AddCinematic(AServer, APrint);
 end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
@@ -847,6 +991,7 @@ var
   LExecFiles: TQ3DeferredFiles;
   LExecFilesIntf: IQ3FileSystem;
   LMaxPackets, LTimeNudge: TFunc<Integer>;
+  LModPaths: TQ3ModListPaths;
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
@@ -935,6 +1080,15 @@ begin
     // FS_FOpenFileWrite and FS_FOpenFileAppend write below fs_homepath and the game folder, never the data
     LServer.Parts.Writer := TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings);
     LExecFiles.Connect(TQ3GameFileSystem.Create(LServer.Parts.Files));
+    // FS_GetModList for the menu Mods: the folders of fs_homepath and fs_basepath
+    if AOptions.GlWindow then
+    begin
+      LModPaths := Default(TQ3ModListPaths);
+      LModPaths.HomePath := LFsSettings.SavePath;
+      LModPaths.BasePath := LBasePath;
+      LModPaths.BaseGame := LFsSettings.GameBase;
+      LServer.Parts.ModList := TQ3ModList.Create(TGameDisk.Create, LModPaths);
+    end;
 
     // the precompiler of the botlib reads its scripts from the paks
     LServer.Parts.Globals := TQ3GlobalDefines.Create;
@@ -1117,6 +1271,8 @@ begin
     begin
       LServer.Parts.ClientConsole.Commands.AddCommand('quit', LServer.Parts.Loop.Quit);
       LServer.Parts.LocalGame.Register(LServer.Parts.ClientConsole.Commands);
+      AddVideoRestart(LServer, LOutput, string(LServer.Parts.Console.CVars.VariableString('fs_game')),
+        LFsSettings.GameBase);
     end;
     // the messages of the window; closing it ends the loop after this frame (as Esc does out of a game)
     if Assigned(LServer.Parts.Screen) then

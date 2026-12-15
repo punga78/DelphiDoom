@@ -25,7 +25,8 @@ type
     ///   Exit codes in DelphiDoom.Quake3.Types (Q3_EXIT_*). AScreenOpener serves "-glwindow": without it the
     ///   option fails. AClipboard serves the paste of its console: without it nothing is pasted. ASoundOutput
     ///   plays the sound effects of "-glwindow": without it nothing is heard. AUdp is the network of "-listen"
-    ///   and "connect": without it no socket is ever opened
+    ///   and "connect": without it no socket is ever opened. A "vid_restart" that changes fs_game ends the program and
+    ///   starts it again with the "set" lines of the command line and the new fs_game (TQ3CommandLine.RestartCommands)
     /// </summary>
     class function Run(const AArguments: array of string; const AClock: IQ3Clock;
       const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil;
@@ -47,6 +48,8 @@ var
   LOptions: TQ3ProgramOptions;
   LError, LLine: string;
   LServer: TQ3DedicatedServer;
+  LRestart: Boolean;
+  LGame: string;
 begin
   if not TQ3CommandLine.Parse(AArguments, LOptions, LError) then
   begin
@@ -61,21 +64,29 @@ begin
       AWriter(LLine + #10);
     Exit(Q3_EXIT_OK);
   end;
-  try
-    LServer := TQuake3Factory.CreateDedicatedServer(LOptions, AClock, AWriter, AScreenOpener, AClipboard,
-      ASoundOutput, AUdp);
-  except
-    on E: Exception do
-    begin
-      AWriter('Fatal: ' + E.Message + #10);
-      Exit(Q3_EXIT_FAILURE);
+  repeat
+    LRestart := False;
+    try
+      LServer := TQuake3Factory.CreateDedicatedServer(LOptions, AClock, AWriter, AScreenOpener, AClipboard,
+        ASoundOutput, AUdp);
+    except
+      on E: Exception do
+      begin
+        AWriter('Fatal: ' + E.Message + #10);
+        Exit(Q3_EXIT_FAILURE);
+      end;
     end;
-  end;
-  try
-    Result := LServer.Run;
-  finally
-    LServer.Free;
-  end;
+    try
+      Result := LServer.Run;
+      LRestart := LServer.Parts.RestartRequested;
+      LGame := LServer.Parts.RestartGame;
+    finally
+      LServer.Free;
+    end;
+    // vid_restart after a change of fs_game: everything that read the files starts again on the new folder
+    if LRestart then
+      LOptions.Commands := TQ3CommandLine.RestartCommands(LOptions.Commands, LGame);
+  until not LRestart;
 end;
 
 end.

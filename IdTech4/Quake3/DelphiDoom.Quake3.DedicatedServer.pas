@@ -22,7 +22,8 @@ uses
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Net.Datagram.Intf,
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
-  DelphiDoom.Quake3.DemoSession;
+  DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
+  DelphiDoom.Quake3.VideoRestart;
 
 type
   /// <summary>
@@ -36,6 +37,8 @@ type
     Files: IGameFileSystem;
     /// <summary>The writer of qagame, cgame, ui and of q3config.cfg: below fs_homepath and the game folder</summary>
     Writer: IGameFileWriter;
+    /// <summary>With -glwindow: the mods of the menu Mods ("$modlist")</summary>
+    ModList: IQ3HostModList;
     Globals: TQ3GlobalDefines;
     Sources: TQ3SourceHandles;
     Server: TQ3Server;
@@ -74,6 +77,11 @@ type
     /// <summary>With -glwindow: "map" and "disconnect" of the client, and the main menu out of a game</summary>
     LocalGame: IQ3LocalGame;
     ClientDriver: TQ3ClientGameDriver;
+    /// <summary>
+    ///   With -glwindow: the "cinematic" command and the cinematic that takes the screen; it holds the renderer and the
+    ///   sound it plays on
+    /// </summary>
+    Cinematic: IQ3CinematicScreen;
     CgameRenderer: TQ3RecordingRenderer;
     CgameRendererIntf: IQ3HostRenderer;
     CgameFrames: IQ3RenderFrames;
@@ -104,6 +112,14 @@ type
     Loop: TQ3DedicatedLoop;
     /// <summary>The lines of the command line that run in the buffer (the "set" lines already ran)</summary>
     StartupLines: TArray<AnsiString>;
+    /// <summary>With -glwindow: "vid_restart" after a change of fs_game</summary>
+    VideoRestart: TQ3VideoRestart;
+    /// <summary>
+    ///   Set by vid_restart, which ends the loop: the program is to start again on the game folder RestartGame
+    ///   (empty: the base game)
+    /// </summary>
+    RestartRequested: Boolean;
+    RestartGame: string;
   end;
 
   /// <summary>
@@ -160,6 +176,8 @@ begin
     Parts.Server.SetOutput(nil);
   // cgame goes before the client whose state it reads
   Parts.ClientDriver.Free;
+  // it holds the renderer and the sound: it goes before them
+  Parts.Cinematic := nil;
   Parts.LocalGame := nil;
   Parts.ClientGame := nil;
   // ui uses the sound, the renderer, the keys and the console of the client: it goes before them
@@ -194,7 +212,8 @@ begin
   // it reads the variables of the console of the client and writes through the file system
   FreeAndNil(Parts.Config);
   Parts.ClientConsole.Free;
-  // the console held the methods of these two
+  // the console held the methods of these three
+  Parts.VideoRestart.Free;
   Parts.BindCommands.Free;
   Parts.Buttons := nil;
   Parts.CenterView := nil;
@@ -212,6 +231,7 @@ begin
     Parts.Files.Shutdown;
   // the writer asks the file system for the game folder: it goes first
   Parts.Writer := nil;
+  Parts.ModList := nil;
   Parts.Files := nil;
   Parts.Console.Free;
   Parts.Clock := nil;

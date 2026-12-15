@@ -48,6 +48,16 @@ type
     property Host: IQ3HostSound read GetHost;
   end;
 
+  /// <summary>What a cinematic does with the sound of the client (cl_cin.c)</summary>
+  // stile-ok: S05 contratti del suono del client
+  IQ3ClientRawSound = interface
+    ['{6E1B3F82-A47D-4C59-9D20-B5C8E3714F06}']
+    /// <summary>S_RawSamples with the volume 1: 16 bit samples, interleaved when there are two channels</summary>
+    procedure RawSamples(const ASamples: TArray<SmallInt>; AChannels, ASampleRate: Integer);
+    /// <summary>S_StopAllSounds: the effects, the loops and the background track</summary>
+    procedure StopAllSounds;
+  end;
+
 implementation
 
 end.

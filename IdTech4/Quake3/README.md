@@ -128,7 +128,7 @@ L'host di `ui.qvm` e' `TQ3ClientUi` (`IdTech4\Q3Host`: `CL_InitUI`, `CL_Shutdown
 
 **Aggiungi e togli bot, riavvia arena**: client e server hanno due console, quindi `TQ3ServerCvarMirror` copia in quella del client `sv_running` e, a server acceso, `bot_enable` e `g_gametype` (solo quando cambiano sul server), e `map_restart` e `clientkick` della console del client passano a quella del server come `addbot` (`clientkick <n>` e' `SV_KickNum_f`: il giocatore del processo non si caccia; il rifiuto si stampa sulla console del programma, il C lo manda come `print` a tutti).
 
-**Voci del menu principale non servite**: filmati, mod e server di Internet finiscono in comandi che il programma non ha (`cinematic`, `vid_restart`, `globalservers`): la console scrive `Unknown command "..."` e il programma va avanti.
+**Voci del menu principale non servite**: i server di Internet finiscono in un comando che il programma non ha (`globalservers`): la console scrive `Unknown command "..."` e il programma va avanti. Filmati e mod: vedi "I filmati" e "Le mod".
 
 Differenze dal C: le altre variabili del server non si vedono dal client; il menu principale, la schermata di connessione, la lista dei server in LAN, le demo (vedi "Le demo"), i filmati, le mod e la cd key non sono provati (una chiamata di `ui` che l'host non serve ferma il programma; di quelle dell'interfaccia manca solo `UI_CM_LOADMODEL`, che neanche il C serve); `devmap` non c'e'; chiudendo il menu i tasti tenuti non vengono rilasciati (`trap_Key_ClearStates` nel C manda il rilascio: qui un W tenuto continua a camminare finche' non lo si lascia); le combinazioni con Ctrl non danno il carattere di controllo (Ctrl+A, Ctrl+E nei campi); il conteggio `cgame N frames` del riepilogo comprende i ridisegni a menu aperto; gli eventi della finestra vanno a `ui` dopo la procedura della finestra, una volta per giro.
 
@@ -173,6 +173,18 @@ Quake3Server.exe -fs_basepath <openarena-0.8.8> -fs_homepath <cartella> -cgame -
 Differenze dal C: `record` durante una demo e' rifiutato (il C scrive un file col solo gamestate); non c'e' la scritta `RECORDING nome: Nk` in alto; non ci sono `cl_freezeDemo`, `cl_avidemo`, `activeAction` e il ciclo delle demo del menu (`d1`); un messaggio illeggibile o un errore di `cgame` chiude la demo e il programma va avanti; senza finestra la demo scorre a `sv_fps` (un giro per frame del server) e non c'e' `disconnect`.
 
 **Provato solo con la compilazione** (test da eseguire, prova a mano M1); nessuna demo vera di Quake III o OpenArena e' stata riprodotta.
+
+## I filmati
+
+Solo con `-cgame -glwindow`. `cinematic <file> [1|2]` (`CL_PlayCinematic_f`, console del client; il menu **Cinematics** di `ui` manda `disconnect; cinematic <nome>.RoQ`) riproduce un RoQ (`video/<file>` se il nome non ha barre) su tutta la finestra: il decoder e il player sono `Framework\Cinematic` dietro `TQ3RoqCinematics` (`IdTech4\Q3Host`), la sessione e' `TQ3CinematicSession` (`Cinematic.Session`), il disegno e' `RE_StretchRaw` di `IdTech4\Q3Render` (texture di appoggio per maniglia, `GL_RGB8` lineare e fermata ai bordi, quad con mezzo texel di margine, luce di identita'), l'audio va a `S_RawSamples` del suono del client (`TQ3CinematicAudio`). Con `1` (e per `demoEnd.RoQ` ed `end.RoQ`) il filmato resta sull'ultimo fotogramma, con `2` ricomincia. Partendo: `S_StopAllSounds`, il menu si chiude (`UIMENU_NONE`), la console si chiude. Mentre gira (`CA_CINEMATIC`) ha lo schermo: sopra si disegnano solo un menu aperto e la console. Un tasto (sotto 128) o il tasto sinistro, senza menu aperti, lo fermano e riaprono il menu principale; `disconnect` lo ferma. Alla fine, o fermato, gira il testo della variabile `nextmap` (il menu mette `ui_cinematics N`, che riapre il menu Cinematics) e la variabile si svuota. In OpenArena 0.8.8 c'e' un solo filmato, `video/idlogo.RoQ` (512x512, `pak6-misc.pk3`).
+
+Differenze dal C: un file che c'e' ma non e' un RoQ non chiude il menu; un errore del file o del renderer (dimensioni non potenze di due: `ERR_DROP` nel C) e' stampato e ferma il filmato; il tempo e' l'orologio del programma, non `com_timescale`; `cgame` e `ui` hanno ancora i filmati muti (`TQ3NullCinematics`: nessun `.qvm` di OpenArena ne gioca), mentre nel C la tabella dei filmati e' una; non c'e' il ridimensionamento a 256x256 delle schede con texture piccole (`readQuadInfo`).
+
+## Le mod
+
+Solo con `-glwindow`. Il menu **Mods** chiede `$modlist` (`FS_GetModList`, `TQ3ModList` di `IdTech4\Q3Host`): le cartelle di `fs_homepath` e `fs_basepath` con almeno un `.pk3`, senza `baseoa` e senza i nomi che cominciano col punto, ognuna con i primi 48 byte di `description.txt` (o il nome). Scegliendone una `ui` scrive `fs_game` nella console del client e manda `vid_restart`: se `fs_game` e' cambiato e non si e' in partita (`TQ3VideoRestart`), il ciclo finisce e `TQ3Application.Run` **riparte** con le sole righe `set`/`safe` della riga di comando piu' `set fs_game <mod>` (la finestra si chiude e si riapre, il suono si riapre, `q3config.cfg` e' quello della cartella della mod). In partita il cambio aspetta (una riga lo dice); `vid_restart` senza cambiare `fs_game` scrive una riga e non fa nulla.
+
+Differenze dal C: il C riavvia sul posto file system, renderer, suono, `ui` e `cgame` (`CL_Vid_Restart_f`, `FS_ConditionalRestart`), anche in partita; qui riparte il programma (le righe `map`, `connect`, `demo`, `exec` della riga di comando non si ripetono e `-frames` riconta da capo); il percorso `fs_cdpath` non c'e'; l'ordine e' quello di `Sys_ListFiles` di Windows del 1.32 (dal nome piu' grande), il gioco di base escluso e' `baseoa` (`com_basegame` di ioquake3) e non `baseq3`.
 
 ## Suono
 
@@ -259,6 +271,12 @@ Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 K
 | `GetClientState` (`cl_ui.c`) | `TQ3MenuConnection` |
 | `SV_CheckPaused` | `TQuake3Factory.IsPaused` |
 | `SV_SendServerCommand` (eco del dedicato) | `TQ3Server.SendServerCommand` con `TQ3ServerSettings.EchoBroadcast` |
+| `CL_PlayCinematic_f`, `SCR_RunCinematic`, `SCR_DrawCinematic`, `SCR_StopCinematic`, `RoQShutdown` (`alterGameState`) | `TQ3CinematicSession`, `TQ3ClientGameDriver.Cinematic` |
+| `S_RawSamples` di `RoQInterrupt` | `TQ3CinematicAudio`, `TQ3ClientSound.RawSamples` |
+| `RE_StretchRaw` | `IQ3RenderRawImage` (`IdTech4\Q3Render`) |
+| `Con_Close` | `TQ3ConsoleInput.Close` |
+| `FS_GetModList` | `TQ3ModList` (`IdTech4\Q3Host`) |
+| `CL_Vid_Restart_f`, `FS_ConditionalRestart` (cambio di `fs_game`) | `TQ3VideoRestart`, `TQ3CommandLine.RestartCommands`, `TQ3Application.Run` |
 
 ## Differenze dal C e cose non fatte
 

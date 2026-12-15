@@ -241,6 +241,23 @@ type
   end;
 
   /// <summary>
+  ///   RE_StretchRaw: an image of the program (the frame of a cinematic) drawn in 2D through the scratch texture of
+  ///   a client handle
+  /// </summary>
+  // stile-ok: S05 contratti del renderer
+  IQ3RenderRawImage = interface
+    ['{5C2E8A17-93D4-4B6F-A0E1-7D48F2C16B93}']
+    /// <summary>
+    ///   The image (ACols x ARows pixels, the bytes R, G, B, A of each in memory order) stretched on the rectangle of
+    ///   the virtual screen; it is drawn where the frame has got to, under what comes after it. ACols and ARows must
+    ///   be powers of two (EQ3RenderException otherwise, the ERR_DROP of the C). AClient is the scratch texture
+    ///   (0..15); ADirty says the pixels changed since the last call with that client
+    /// </summary>
+    procedure StretchRaw(AX, AY, AWidth, AHeight: Single; ACols, ARows: Integer; const APixels: TArray<Cardinal>;
+      AClient: Integer; ADirty: Boolean);
+  end;
+
+  /// <summary>
   ///   A recorder of GL calls that only counts them: no line is kept, so the memory does not grow with the frames
   /// </summary>
   IQ3GlCallCounter = interface(IGlCallRecorder)

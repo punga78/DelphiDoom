@@ -17,7 +17,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Render.Intf,
   DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
-  DelphiDoom.Quake3.LocalGame.Intf;
+  DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Quake3.Cinematic.Intf;
 
 type
   /// <summary>
@@ -37,6 +37,7 @@ type
     FSound: IQ3ClientSound;
     FUi: IQ3ClientUi;
     FLocalGame: IQ3LocalGame;
+    FCinematic: IQ3CinematicScreen;
     FGamestate: Integer;
     FLastSnapshot: Integer;
     FStarts: Integer;
@@ -46,6 +47,7 @@ type
     procedure DrawMainMenu;
     procedure DrawConnecting;
     procedure DrawOverlay;
+    procedure DrawCinematic;
     procedure ShowMainMenu;
     function IsMenuUp: Boolean;
   public
@@ -68,6 +70,11 @@ type
     property Starts: Integer read FStarts;
     /// <summary>The frames cgame drew</summary>
     property Draws: Integer read FDraws;
+    /// <summary>
+    ///   The cinematic of the client (nil: none). While it plays (CA_CINEMATIC) it is run and drawn at every call,
+    ///   before anything else: neither the main menu nor the game is drawn under it
+    /// </summary>
+    property Cinematic: IQ3CinematicScreen read FCinematic write FCinematic;
   end;
 
 implementation
@@ -119,6 +126,16 @@ end;
 procedure TQ3ClientGameDriver.DrawMainMenu;
 begin
   FUi.Refresh;
+  DrawOverlay;
+end;
+
+// SCR_DrawScreenField in CA_CINEMATIC: the cinematic (not under a menu that hides it), the menu, the console
+procedure TQ3ClientGameDriver.DrawCinematic;
+begin
+  if not (IsMenuUp and FUi.IsFullscreen) then
+    FCinematic.Draw;
+  if IsMenuUp then
+    FUi.Refresh;
   DrawOverlay;
 end;
 
@@ -189,6 +206,16 @@ begin
       FNotify.ClearNotify;
     Inc(FStarts);
     FLastSnapshot := -1;
+  end;
+  // CL_Frame: SCR_RunCinematic, then SCR_UpdateScreen draws the cinematic for cls.state CA_CINEMATIC
+  if Assigned(FCinematic) and FCinematic.IsPlaying then
+  begin
+    FCinematic.Run;
+    if FCinematic.IsPlaying then
+    begin
+      DrawFrame(DrawCinematic);
+      Exit;
+    end;
   end;
   if Assigned(FLocalGame) and Assigned(FUi) then
     case FLocalGame.Situation of

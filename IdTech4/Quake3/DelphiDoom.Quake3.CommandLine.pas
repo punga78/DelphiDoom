@@ -47,6 +47,13 @@ type
     class function IsDemoCommand(const ALine: AnsiString; out AName: string): Boolean; static;
     /// <summary>The usage text, one line per entry</summary>
     class function Usage: TArray<string>; static;
+    /// <summary>
+    ///   The lines of a new start of the program on another game folder (vid_restart after a change of fs_game):
+    ///   the "set" and "safe" lines of ACommands, in their order, then "set fs_game" with AGame; the others (map,
+    ///   connect, demo, exec ...) are left out
+    /// </summary>
+    class function RestartCommands(const ACommands: TArray<AnsiString>; const AGame: string): TArray<AnsiString>;
+      static;
   end;
 
 implementation
@@ -80,6 +87,18 @@ begin
     if SameText(AWord, '-' + LName) then
       Exit(True);
   Result := False;
+end;
+
+class function TQ3CommandLine.RestartCommands(const ACommands: TArray<AnsiString>;
+  const AGame: string): TArray<AnsiString>;
+var
+  LLine: AnsiString;
+begin
+  Result := nil;
+  for LLine in ACommands do
+    if IsSetCommand(LLine) or IsSafeCommand(LLine) then
+      Result := Result + [LLine];
+  Result := Result + [AnsiString('set fs_game ' + Quote(AGame))];
 end;
 
 class function TQ3CommandLine.IsSafeCommand(const ALine: AnsiString): Boolean;
