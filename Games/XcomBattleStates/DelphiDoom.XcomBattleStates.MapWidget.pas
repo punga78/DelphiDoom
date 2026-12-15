@@ -59,6 +59,7 @@ type
     /// <summary>The walking units between two steps, made when the option asks for it (nil otherwise)</summary>
     FWalkSmoother: TXcomWalkSmoother;
     procedure PrepareOverlay;
+    function Effects: TXcomMapEffects;
     procedure PrepareWalkSmoother;
     procedure LeaveBlends(ATarget: TXcomSurface);
     procedure LeaveSmoothing(ATarget: TXcomSurface);
@@ -117,7 +118,7 @@ implementation
 uses
   System.Math, DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomBattle.Types,
   DelphiDoom.XcomBattle.CrosshairAccuracy, DelphiDoom.XcomBattleStates.OffsetBlit,
-  DelphiDoom.XcomEngine.SmoothingOptions, DelphiDoom.XcomEngine.Ticks;
+  DelphiDoom.XcomEngine.SmoothingOptions, DelphiDoom.XcomEngine.Ticks, DelphiDoom.XcomEngine.LightingOptions;
 
 const
   SCROLL_INTERVAL = 15;
@@ -157,6 +158,7 @@ begin
   LSettings.SmokeOffset := ASession.Ruleset.Constants.SmokeOffset;
   LSettings.UnderwaterSmokeOffset := ASession.Ruleset.Constants.UnderwaterSmokeOffset;
   LSettings.Transparencies := ASession.Graphics.Transparencies(ASession.Battle.Depth);
+  LSettings.Tints := ASession.Ruleset.Transparencies;
   FMap := TXcomBattleMap.Create(ASession.Battle, ASession.Graphics.Sprites, LSettings);
   FMap.TileEngine := ASession.TileEngine;
   FMap.PreviewSetting := Option('battleNewPreviewPath');
@@ -341,6 +343,20 @@ begin
   // the palette of the screen as it is now (a fade changes it, the map is drawn again at every frame)
   FOverlay.SetPalette(LScreen.Palette^);
   FMap.BlendOverlay := FOverlay;
+  FMap.Effects := Effects;
+end;
+
+function TXcomMapWidget.Effects: TXcomMapEffects;
+begin
+  Result := [];
+  if TXcomLightingOptions.SmoothLight(FState.Host.Options) then
+    Include(Result, meSmoothLight);
+  if TXcomLightingOptions.Glows(FState.Host.Options) then
+    Include(Result, meGlows);
+  if TXcomLightingOptions.SoftShadows(FState.Host.Options) then
+    Include(Result, meSoftShadows);
+  if TXcomLightingOptions.VaporColors(FState.Host.Options) then
+    Include(Result, meVaporColors);
 end;
 
 procedure TXcomMapWidget.LeaveBlends(ATarget: TXcomSurface);

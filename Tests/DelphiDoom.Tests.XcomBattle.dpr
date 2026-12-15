@@ -34,7 +34,11 @@ uses
   DelphiDoom.Tests.XcomBattle.RealAI in'Source\DelphiDoom.Tests.XcomBattle.RealAI.pas',
   DelphiDoom.Tests.XcomBattle.RealBattlescape in 'Source\DelphiDoom.Tests.XcomBattle.RealBattlescape.pas',
   DelphiDoom.Tests.XcomBattlescape.Particle in 'Source\DelphiDoom.Tests.XcomBattlescape.Particle.pas',
-  DelphiDoom.Tests.XcomBattlescape.WalkSmoother in 'Source\DelphiDoom.Tests.XcomBattlescape.WalkSmoother.pas';
+  DelphiDoom.Tests.XcomBattlescape.WalkSmoother in 'Source\DelphiDoom.Tests.XcomBattlescape.WalkSmoother.pas',
+  DelphiDoom.Tests.XcomBattlescape.TileLight in 'Source\DelphiDoom.Tests.XcomBattlescape.TileLight.pas',
+  DelphiDoom.Tests.XcomBattlescape.LightPainter in 'Source\DelphiDoom.Tests.XcomBattlescape.LightPainter.pas',
+  DelphiDoom.Tests.XcomBattlescape.GlowLayer in 'Source\DelphiDoom.Tests.XcomBattlescape.GlowLayer.pas',
+  DelphiDoom.Tests.XcomBattlescape.TransparencyTable in 'Source\DelphiDoom.Tests.XcomBattlescape.TransparencyTable.pas';
 
 var
   Runner: ITestRunner;
