@@ -70,13 +70,6 @@ type
     FAudit: TPersistAudit;
     FAuditRef: IXcomOptionsAudit;
     function NewStore: IXcomOptionsStore;
-    /// <summary>A string between double quotes as TXcomOptions writes it (a copy: the writer is private there)</summary>
-    class function Quoted(const AValue: string): string; static;
-    /// <summary>
-    ///   Writes AValue quoted as the shader option of the file, reads it, saves once with the key unchanged and once
-    ///   changed, and checks what the trace says of the old value
-    /// </summary>
-    procedure CheckQuotedValue(const AValue: string);
   public
     [Setup]
     procedure Setup;
@@ -128,10 +121,6 @@ type
     procedure SalvaDueVolteDiSeguitoNonCambiaIlFile;
     [Test]
     procedure UnaScritturaInterrottaDiFontsCfgLasciaIlFileIntatto;
-    [Test]
-    procedure LaTracciaLeggeIlValoreVecchioConBarreEApici;
-    [Test]
-    procedure LaTracciaLeggeOgniValoreDiBarreEApiciFinoAQuattroCaratteri;
   end;
 
 implementation
@@ -804,77 +793,6 @@ begin
   Assert.IsTrue(LRaised);
   Assert.AreEqual(LAfterFirst, FFiles.Text('user\fonts.cfg'));
   Assert.IsFalse(FFiles.FileExists('user\fonts.cfg.tmp'));
-end;
-
-class function TTestXcomOptionsPersistence.Quoted(const AValue: string): string;
-begin
-  Result := '"' + AValue.Replace('\', '\\').Replace('"', '\"') + '"';
-end;
-
-procedure TTestXcomOptionsPersistence.CheckQuotedValue(const AValue: string);
-var
-  LStore: IXcomOptionsStore;
-  LOptions: TXcomOptions;
-begin
-  FAudit.Reports.Clear;
-  FFiles.Put(USER_FILE, 'options:'#10'  keyOk: 14'#10'  useOpenGLShader: ' + Quoted(AValue) + #10);
-  LStore := NewStore;
-  LOptions := TXcomOptions.Create;
-  try
-    LStore.Load(LOptions);
-    Assert.AreEqual(AValue, LOptions.UseOpenGLShader, 'the YAML parser reads the value');
-    // the key is not changed: the value in the file and the one in memory are the same
-    LOptions.KeyOk := 13;
-    LStore.Save(LOptions, 'ok');
-    Assert.IsTrue(Pos('useOpenGLShader', FAudit.Reports[1]) = 0, AValue + ': ' + FAudit.Reports[1]);
-    // the key is changed: the trace has the old value as the file has it, without the escapes
-    LOptions.UseOpenGLShader := 'plain';
-    LStore.Save(LOptions, 'ok');
-    Assert.IsTrue(Pos('useOpenGLShader: ' + AValue + ' -> plain', FAudit.Reports[2]) > 0,
-      AValue + ': ' + FAudit.Reports[2]);
-  finally
-    LOptions.Free;
-  end;
-end;
-
-procedure TTestXcomOptionsPersistence.LaTracciaLeggeIlValoreVecchioConBarreEApici;
-const
-  // the cases where taking away \" before \\ could go wrong: a backslash just before a quote
-  CValues: array [0 .. 5] of string = ('x\', 'a\"b', '\\"', '"\', '\\\', '\"\"');
-var
-  LValue: string;
-begin
-  for LValue in CValues do
-    CheckQuotedValue(LValue);
-end;
-
-procedure TTestXcomOptionsPersistence.LaTracciaLeggeOgniValoreDiBarreEApiciFinoAQuattroCaratteri;
-const
-  CAlphabet: array [0 .. 2] of Char = ('a', '\', '"');
-var
-  LLength: Integer;
-  LCount: Integer;
-  LCode: Integer;
-  LRest: Integer;
-  LIndex: Integer;
-  LValue: string;
-begin
-  LCount := 1;
-  for LLength := 1 to 4 do
-  begin
-    LCount := LCount * Length(CAlphabet);
-    for LCode := 0 to LCount - 1 do
-    begin
-      LValue := '';
-      LRest := LCode;
-      for LIndex := 1 to LLength do
-      begin
-        LValue := LValue + CAlphabet[LRest mod Length(CAlphabet)];
-        LRest := LRest div Length(CAlphabet);
-      end;
-      CheckQuotedValue(LValue);
-    end;
-  end;
 end;
 
 initialization

@@ -184,7 +184,7 @@ fila di barre davanti a un `"` e' dispari (davanti a ogni altro carattere pari):
 sinistra senza sovrapposizioni, prende sempre l'ultima barra della fila e il secondo trova solo coppie. Il caso
 `\\"` citato sopra come difetto e' un testo che YAML non ammette (l'apice chiude la stringa). Prova: test
 `LaTracciaLeggeIlValoreVecchioConBarreEApici` e `LaTracciaLeggeOgniValoreDiBarreEApiciFinoAQuattroCaratteri` in
-`DelphiDoom.Tests.XcomEngine.OptionsPersistence` (120 valori di `a`, `\`, `"` fino a quattro caratteri, scritti come
+`DelphiDoom.Tests.XcomEngine.OptionsEscapes` (120 valori di `a`, `\`, `"` fino a quattro caratteri, scritti come
 `TXcomOptions` li scrive e letti dal parser vero: la traccia dice il valore vecchio giusto e una chiave non cambiata
 non e' segnalata), verdi senza correzione; nessun commit di correzione. Il valore vecchio serve solo alla traccia
 (`-optionslog`) e a dire "cambiata da altri": i byte scritti dipendono dalla base contro le voci in memoria.

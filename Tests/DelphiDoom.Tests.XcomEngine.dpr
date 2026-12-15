@@ -31,6 +31,7 @@ uses
   DelphiDoom.Tests.XcomEngine.RealFrames in 'Source\DelphiDoom.Tests.XcomEngine.RealFrames.pas',
   DelphiDoom.Tests.XcomEngine.OptionsMore in 'Source\DelphiDoom.Tests.XcomEngine.OptionsMore.pas',
   DelphiDoom.Tests.XcomEngine.OptionsPersistence in 'Source\DelphiDoom.Tests.XcomEngine.OptionsPersistence.pas',
+  DelphiDoom.Tests.XcomEngine.OptionsEscapes in 'Source\DelphiDoom.Tests.XcomEngine.OptionsEscapes.pas',
   DelphiDoom.Tests.XcomEngine.OptionsFlows in 'Source\DelphiDoom.Tests.XcomEngine.OptionsFlows.pas',
   DelphiDoom.Tests.XcomEngine.SaveScreens in 'Source\DelphiDoom.Tests.XcomEngine.SaveScreens.pas',
   DelphiDoom.Tests.XcomEngine.ReservedSaveNames in 'Source\DelphiDoom.Tests.XcomEngine.ReservedSaveNames.pas',
