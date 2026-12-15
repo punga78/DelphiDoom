@@ -376,14 +376,14 @@ end;
 //==============================================================================
 class procedure TScriptOverlayCommands.OVR_RegisterCommands;
 begin
-  C_AddCmd('overlaydrawtextleft', @TScriptOverlayCommands.CmdOverlayDrawTextLeft);
-  C_AddCmd('overlaydrawtextright', @TScriptOverlayCommands.CmdOverlayDrawTextRight);
-  C_AddCmd('overlaydrawtextcenter', @TScriptOverlayCommands.CmdOverlayDrawTextCenter);
-  C_AddCmd('overlaydrawpixel, overlayputpixel', @TScriptOverlayCommands.CmdOverlayPutPixel);
-  C_AddCmd('overlaydrawrect', @TScriptOverlayCommands.CmdOverlayDrawRect);
-  C_AddCmd('overlaydrawline', @TScriptOverlayCommands.CmdOverlayDrawLine);
-  C_AddCmd('overlaydrawpatch', @TScriptOverlayCommands.CmdOverlayDrawPatch);
-  C_AddCmd('overlaydrawpatchstretched', @TScriptOverlayCommands.CmdOverlayDrawPatchStretched);
+  TConsoleCommandRoutines.C_AddCmd('overlaydrawtextleft', @TScriptOverlayCommands.CmdOverlayDrawTextLeft);
+  TConsoleCommandRoutines.C_AddCmd('overlaydrawtextright', @TScriptOverlayCommands.CmdOverlayDrawTextRight);
+  TConsoleCommandRoutines.C_AddCmd('overlaydrawtextcenter', @TScriptOverlayCommands.CmdOverlayDrawTextCenter);
+  TConsoleCommandRoutines.C_AddCmd('overlaydrawpixel, overlayputpixel', @TScriptOverlayCommands.CmdOverlayPutPixel);
+  TConsoleCommandRoutines.C_AddCmd('overlaydrawrect', @TScriptOverlayCommands.CmdOverlayDrawRect);
+  TConsoleCommandRoutines.C_AddCmd('overlaydrawline', @TScriptOverlayCommands.CmdOverlayDrawLine);
+  TConsoleCommandRoutines.C_AddCmd('overlaydrawpatch', @TScriptOverlayCommands.CmdOverlayDrawPatch);
+  TConsoleCommandRoutines.C_AddCmd('overlaydrawpatchstretched', @TScriptOverlayCommands.CmdOverlayDrawPatchStretched);
 end;
 
 end.

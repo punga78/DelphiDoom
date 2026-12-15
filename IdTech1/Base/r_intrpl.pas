@@ -315,8 +315,8 @@ begin
   TWorkerRoutines.MT_ZeroMemory(@TRendererInterpolationLocal.imobjs, SizeOf(TRendererInterpolationLocal.imobjs));
   TWorkerRoutines.MT_ZeroMemory(@TRendererInterpolationLocal.isectors, SizeOf(TRendererInterpolationLocal.isectors));
   TRendererInterpolationLocal.numismobjs := 0;
-  C_AddCmd('interpolate, interpolation, setinterpolation, r_interpolate', @TRendererInterpolationLocal.CmdInterpolate);
-  C_AddCmd('interpolateoncapped, r_interpolateoncapped', @TRendererInterpolationLocal.CmdInterpolateOncapped);
+  TConsoleCommandRoutines.C_AddCmd('interpolate, interpolation, setinterpolation, r_interpolate', @TRendererInterpolationLocal.CmdInterpolate);
+  TConsoleCommandRoutines.C_AddCmd('interpolateoncapped, r_interpolateoncapped', @TRendererInterpolationLocal.CmdInterpolateOncapped);
 end;
 
 //==============================================================================

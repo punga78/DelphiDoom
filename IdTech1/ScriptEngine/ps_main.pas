@@ -81,36 +81,6 @@ procedure PS_AddCompiledScript(const AScriptName: string; const AScript: string)
 //==============================================================================
 procedure PS_LinkScriptEvents(const AMapName: string);
 
-//==============================================================================
-// PS_EventActorDied
-//
-// Events
-// Must be in sync with ScriptOnExportCheck and TScriptEvents class
-//
-//==============================================================================
-procedure PS_EventActorDied(AActor: Pmobj_t; AKiller: Pmobj_t);
-
-//==============================================================================
-//
-// PS_EventPlayerEnter
-//
-//==============================================================================
-procedure PS_EventPlayerEnter(APlayerNumber: Integer);
-
-//==============================================================================
-//
-// PS_EventUseLine
-//
-//==============================================================================
-procedure PS_EventUseLine(AActor: Pmobj_t; ALine: Integer; ASide: Integer);
-
-//==============================================================================
-//
-// PS_EventTick
-//
-//==============================================================================
-procedure PS_EventTick(ATick: integer);
-
 //-------------------- Map Script Serialization --------------------------------
 
 //==============================================================================
@@ -380,13 +350,13 @@ class procedure TScriptMainRoutines.PS_Init;
 begin
   TScriptImportRoutines.PS_InitProcLists;
   TScriptGlobalImports.PS_InitGlobals;
-  PS_InitGameImport;
-  TPsMainData.ps_manager_ref := TScriptManager.Create(PS_HostServices, PS_ActorContext, PS_StateLog, ScriptOnExportCheck,
+  TScriptGameImports.PS_InitGameImport;
+  TPsMainData.ps_manager_ref := TScriptManager.Create(TScriptImportRoutines.PS_HostServices, TScriptGameImports.PS_ActorContext, PS_StateLog, ScriptOnExportCheck,
     function: Boolean
     begin
       Result := TMainRoutines.devparm;
     end);
-  C_AddCmd('compile, compilescript, pscomp', @TScriptMainRoutines.CmdCompileScript);
+  TConsoleCommandRoutines.C_AddCmd('compile, compilescript, pscomp', @TScriptMainRoutines.CmdCompileScript);
 end;
 
 procedure PS_Init;
@@ -543,14 +513,9 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_EventActorDied(AActor: Pmobj_t; AKiller: Pmobj_t);
 begin
-  PS_ActorContext.Enter(AActor);
+  TScriptGameImports.PS_ActorContext.Enter(AActor);
   PS_Manager.Events.ProcActorDied(TScriptGameImports.PS_KeyFromMobj(AActor), TScriptGameImports.PS_KeyFromMobj(AKiller));
-  PS_ActorContext.Leave;
-end;
-
-procedure PS_EventActorDied(AActor: Pmobj_t; AKiller: Pmobj_t);
-begin
-  TScriptMainRoutines.PS_EventActorDied(AActor, AKiller);
+  TScriptGameImports.PS_ActorContext.Leave;
 end;
 
 //==============================================================================
@@ -560,14 +525,9 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_EventPlayerEnter(APlayerNumber: Integer);
 begin
-  PS_ActorContext.Enter(TGameSession.Players[APlayerNumber].mo);
+  TScriptGameImports.PS_ActorContext.Enter(TGameSession.Players[APlayerNumber].mo);
   PS_Manager.Events.ProcPlayerEnter(APlayerNumber);
-  PS_ActorContext.Leave;
-end;
-
-procedure PS_EventPlayerEnter(APlayerNumber: Integer);
-begin
-  TScriptMainRoutines.PS_EventPlayerEnter(APlayerNumber);
+  TScriptGameImports.PS_ActorContext.Leave;
 end;
 
 //==============================================================================
@@ -577,9 +537,9 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_EventPlayerDied(APlayerNumber: Integer; AKiller: Pmobj_t);
 begin
-  PS_ActorContext.Enter(TGameSession.Players[APlayerNumber].mo);
+  TScriptGameImports.PS_ActorContext.Enter(TGameSession.Players[APlayerNumber].mo);
   PS_Manager.Events.ProcPlayerDied(APlayerNumber, TScriptGameImports.PS_KeyFromMobj(AKiller));
-  PS_ActorContext.Leave;
+  TScriptGameImports.PS_ActorContext.Leave;
 end;
 
 //==============================================================================
@@ -589,9 +549,9 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_EventCrossLine(AActor: Pmobj_t; ALine: Integer; AOldside: Integer);
 begin
-  PS_ActorContext.Enter(AActor);
+  TScriptGameImports.PS_ActorContext.Enter(AActor);
   PS_Manager.Events.ProcCrossLine(TScriptGameImports.PS_KeyFromMobj(AActor), ALine, AOldside);
-  PS_ActorContext.Leave;
+  TScriptGameImports.PS_ActorContext.Leave;
 end;
 
 //==============================================================================
@@ -601,9 +561,9 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_EventShootLine(AActor: Pmobj_t; ALine: Integer; ASide: Integer);
 begin
-  PS_ActorContext.Enter(AActor);
+  TScriptGameImports.PS_ActorContext.Enter(AActor);
   PS_Manager.Events.ProcShootLine(TScriptGameImports.PS_KeyFromMobj(AActor), ALine, ASide);
-  PS_ActorContext.Leave;
+  TScriptGameImports.PS_ActorContext.Leave;
 end;
 
 //==============================================================================
@@ -613,14 +573,9 @@ end;
 //==============================================================================
 class procedure TScriptMainRoutines.PS_EventUseLine(AActor: Pmobj_t; ALine: Integer; ASide: Integer);
 begin
-  PS_ActorContext.Enter(AActor);
+  TScriptGameImports.PS_ActorContext.Enter(AActor);
   PS_Manager.Events.ProcUseLine(TScriptGameImports.PS_KeyFromMobj(AActor), ALine, ASide);
-  PS_ActorContext.Leave;
-end;
-
-procedure PS_EventUseLine(AActor: Pmobj_t; ALine: Integer; ASide: Integer);
-begin
-  TScriptMainRoutines.PS_EventUseLine(AActor, ALine, ASide);
+  TScriptGameImports.PS_ActorContext.Leave;
 end;
 
 //==============================================================================
@@ -631,11 +586,6 @@ end;
 class procedure TScriptMainRoutines.PS_EventTick(ATick: integer);
 begin
   PS_Manager.Events.ProcTick(ATick);
-end;
-
-procedure PS_EventTick(ATick: integer);
-begin
-  TScriptMainRoutines.PS_EventTick(ATick);
 end;
 
 //==============================================================================

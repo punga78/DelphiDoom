@@ -347,10 +347,10 @@ begin
   if not Assigned(zone_allocator) then
     Z_NotConfigured;
 
-  C_AddCmd('mem', @TZoneRoutines.Z_CmdMem);
-  C_AddCmd('zonemem', @TZoneRoutines.Z_CmdZoneMem);
-  C_AddCmd('zonedump', @TZoneRoutines.Z_CmdZoneMemDump);
-  C_AddCmd('zonefiledump', @TZoneRoutines.Z_FileDumpHeap);
+  TConsoleCommandRoutines.C_AddCmd('mem', @TZoneRoutines.Z_CmdMem);
+  TConsoleCommandRoutines.C_AddCmd('zonemem', @TZoneRoutines.Z_CmdZoneMem);
+  TConsoleCommandRoutines.C_AddCmd('zonedump', @TZoneRoutines.Z_CmdZoneMemDump);
+  TConsoleCommandRoutines.C_AddCmd('zonefiledump', @TZoneRoutines.Z_FileDumpHeap);
 end;
 
 //==============================================================================

@@ -63,24 +63,6 @@ procedure I_Quit;
 
 //==============================================================================
 //
-// I_ConfigureClock
-// Gives the unit the clock behind I_GetTime and the waits. The composition root calls it
-//
-//==============================================================================
-procedure I_ConfigureClock(const AClock: IClock);
-
-//==============================================================================
-//
-// I_ConfigureVideo
-// Gives the units of the video (software and OpenGL) the services that do not depend on the
-// graphics API: the palette, the limit of the window, the memory stall hack.
-// The composition root calls it
-//
-//==============================================================================
-procedure I_ConfigureVideo(const AServices: IVideoServices);
-
-//==============================================================================
-//
 // I_Error
 //
 //==============================================================================
@@ -419,16 +401,6 @@ begin
   TSystemRoutines.I_Quit;
 end;
 
-procedure I_ConfigureClock(const AClock: IClock);
-begin
-  TSystemRoutines.I_ConfigureClock(AClock);
-end;
-
-procedure I_ConfigureVideo(const AServices: IVideoServices);
-begin
-  TSystemRoutines.I_ConfigureVideo(AServices);
-end;
-
 procedure I_Error(const AError: string; const AArgs: array of const);
 begin
   TSystemRoutines.I_Error(AError, AArgs);
@@ -694,7 +666,7 @@ begin
       I_Error('%s', [E.Message]);
   end;
 
-  C_AddCmd('usemmx, mmx', @TSystemRoutines.I_CmdUseMMX);
+  TConsoleCommandRoutines.C_AddCmd('usemmx, mmx', @TSystemRoutines.I_CmdUseMMX);
 end;
 
 //==============================================================================

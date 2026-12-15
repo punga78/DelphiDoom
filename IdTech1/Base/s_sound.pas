@@ -1006,9 +1006,9 @@ begin
     S_sfx[i].usefulness := -1;
   end;
 
-  C_AddCmd('usemp3', @TSoundLocalRoutines.S_CmdUseMP3);
-  C_AddCmd('useexternalwav', @TSoundLocalRoutines.S_CmdUseExternalWav);
-  C_AddCmd('miditempo', @TSoundLocalRoutines.S_CmdMidiTempo);
+  TConsoleCommandRoutines.C_AddCmd('usemp3', @TSoundLocalRoutines.S_CmdUseMP3);
+  TConsoleCommandRoutines.C_AddCmd('useexternalwav', @TSoundLocalRoutines.S_CmdUseExternalWav);
+  TConsoleCommandRoutines.C_AddCmd('miditempo', @TSoundLocalRoutines.S_CmdMidiTempo);
 end;
 
 //==============================================================================

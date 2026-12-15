@@ -31,6 +31,7 @@ type
   /// <summary>
   ///   The routines of the real g_game that the rules call (issue #273: no free delegate any more).
   /// </summary>
+  // stile-ok: S05 lo shim imita la unit storica, che ha TGameSession e TGameRoutines
   TGameRoutines = class sealed
   public
     /// <summary>

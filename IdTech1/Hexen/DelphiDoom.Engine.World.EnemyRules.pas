@@ -6272,7 +6272,7 @@ begin
 
       if ld.flags and ML_TRIGGERSCRIPTS <> 0 then
         if actor.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-          PS_EventUseLine(actor, TDelphiRoutines.pDiff(ld, TSetupBaseRoutines.lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(actor.x, actor.y, ld));
+          TScriptMainRoutines.PS_EventUseLine(actor, TDelphiRoutines.pDiff(ld, TSetupBaseRoutines.lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(actor.x, actor.y, ld));
 
       // if the special isn't a door that can be opened, return false
       if TSpecRoutines.P_ActivateLine(ld, actor, 0, SPAC_USE) then

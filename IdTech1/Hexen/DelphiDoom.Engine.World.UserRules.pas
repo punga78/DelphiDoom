@@ -1689,7 +1689,7 @@ end;
 //==============================================================================
 class function TUserGameRules.MapNoJump: boolean;
 begin
-  result := P_GetMapNoJump(TGameSession.GameMap);
+  result := TMapInfoRoutines.P_GetMapNoJump(TGameSession.GameMap);
 end;
 
 //==============================================================================
@@ -1699,7 +1699,7 @@ end;
 //==============================================================================
 class function TUserGameRules.MapNoCrouch: boolean;
 begin
-  result := P_GetMapNoCrouch(TGameSession.GameMap);
+  result := TMapInfoRoutines.P_GetMapNoCrouch(TGameSession.GameMap);
 end;
 
 //==============================================================================

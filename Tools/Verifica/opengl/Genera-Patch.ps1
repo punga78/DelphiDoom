@@ -84,7 +84,8 @@ Edit-File 'IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlLevel.Preprocessor.pas' {
 Edit-File 'IdTech1\Base\DelphiDoom.Engine.Composition.pas' {
   param($t)
   $t = Replace-Once $t "implementation$crlf${crlf}uses$crlf" "implementation$crlf${crlf}uses$crlf  HarnessGl,$crlf"
-  $t = Replace-Once $t "  I_ConfigureClock(LClock);$crlf" "  LClock := HarnessGl_Clock(LClock);$crlf  I_ConfigureClock(LClock);$crlf"
+  # issue #273: the composition root calls TSystemRoutines.I_ConfigureClock (no delegate any more)
+  $t = Replace-Once $t "  TSystemRoutines.I_ConfigureClock(LClock);$crlf" "  LClock := HarnessGl_Clock(LClock);$crlf  TSystemRoutines.I_ConfigureClock(LClock);$crlf"
   Replace-Once $t "    TEngineParityInputGate.Create(TEngineInputGate.Create, AParity), TEngineScreenSize.Create," "    HarnessGl_InputGate(TEngineParityInputGate.Create(TEngineInputGate.Create, AParity)), TEngineScreenSize.Create,"
 }
 

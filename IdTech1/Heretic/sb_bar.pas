@@ -919,18 +919,18 @@ begin
   TStatusBarData.spinflylump := TWadRoutines.W_GetNumForName('SPFLY0');
   TStatusBarData.useartibase := TWadRoutines.W_GetNumForName('USEARTIA');
 
-  C_AddCmd('god, quicken', @TStatusBarLocalRoutines.SB_CmdGod);
-  C_AddCmd('iddqd', @TStatusBarLocalRoutines.SB_CmdIddqd);
-  C_AddCmd('givefullammo, rambo, idfa', @TStatusBarLocalRoutines.SB_CmdIDFA);
-  C_AddCmd('lowgravity', @TStatusBarLocalRoutines.SB_CmdLowGravity);
-  C_AddCmd('givefullammoandkeys, idkfa', @TStatusBarLocalRoutines.SB_CmdIDKFA);
-  C_AddCmd('iddt', @TStatusBarLocalRoutines.SB_CmdIDDT);
-  C_AddCmd('kitty, idspispopd, idclip', @TStatusBarLocalRoutines.SB_CmdIDNoClip);
-  C_AddCmd('massacre', @TStatusBarLocalRoutines.SB_CmdMassacre);
-  C_AddCmd('gimme', @TStatusBarLocalRoutines.SB_CmdGimme);
-  C_AddCmd('skel, idskel, giveallkeys, idkeys', @TStatusBarLocalRoutines.SB_CmdSkel);
-  C_AddCmd('ponce', @TStatusBarLocalRoutines.SB_CmdPonce);
-  C_AddCmd('noise, debugsound', @TStatusBarLocalRoutines.SB_CmdCheatSoundFunc);
+  TConsoleCommandRoutines.C_AddCmd('god, quicken', @TStatusBarLocalRoutines.SB_CmdGod);
+  TConsoleCommandRoutines.C_AddCmd('iddqd', @TStatusBarLocalRoutines.SB_CmdIddqd);
+  TConsoleCommandRoutines.C_AddCmd('givefullammo, rambo, idfa', @TStatusBarLocalRoutines.SB_CmdIDFA);
+  TConsoleCommandRoutines.C_AddCmd('lowgravity', @TStatusBarLocalRoutines.SB_CmdLowGravity);
+  TConsoleCommandRoutines.C_AddCmd('givefullammoandkeys, idkfa', @TStatusBarLocalRoutines.SB_CmdIDKFA);
+  TConsoleCommandRoutines.C_AddCmd('iddt', @TStatusBarLocalRoutines.SB_CmdIDDT);
+  TConsoleCommandRoutines.C_AddCmd('kitty, idspispopd, idclip', @TStatusBarLocalRoutines.SB_CmdIDNoClip);
+  TConsoleCommandRoutines.C_AddCmd('massacre', @TStatusBarLocalRoutines.SB_CmdMassacre);
+  TConsoleCommandRoutines.C_AddCmd('gimme', @TStatusBarLocalRoutines.SB_CmdGimme);
+  TConsoleCommandRoutines.C_AddCmd('skel, idskel, giveallkeys, idkeys', @TStatusBarLocalRoutines.SB_CmdSkel);
+  TConsoleCommandRoutines.C_AddCmd('ponce', @TStatusBarLocalRoutines.SB_CmdPonce);
+  TConsoleCommandRoutines.C_AddCmd('noise, debugsound', @TStatusBarLocalRoutines.SB_CmdCheatSoundFunc);
 
 end;
 

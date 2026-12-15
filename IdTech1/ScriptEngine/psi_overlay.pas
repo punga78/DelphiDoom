@@ -56,13 +56,6 @@ function PS_OverlayFunctions: IScriptFunctionSection;
 function PS_CreateOverlayDrawer: TOverlayDrawer;
 
 //==============================================================================
-//
-// OVR_Drawer
-//
-//==============================================================================
-procedure OVR_Drawer;
-
-//==============================================================================
 procedure A_OverlayClear;
 
 //==============================================================================
@@ -274,11 +267,6 @@ class procedure TScriptOverlayImports.OVR_Drawer;
 begin
   if TGameSession.GameState = GS_LEVEL then
     TScriptOverlayImports.overlay.FlashToScreen;
-end;
-
-procedure OVR_Drawer;
-begin
-  TScriptOverlayImports.OVR_Drawer;
 end;
 
 {$IFDEF OPENGL}

@@ -666,10 +666,10 @@ begin
   TPsiGlobalsData.RTL_MapVarF := TMapFloats.Create;
   TPsiGlobalsData.RTL_WorldVarF := TWorldFloats.Create;
 
-  C_AddCmd('getworldvar', @TScriptGlobalImports.CmdGetWorldVar);
-  C_AddCmd('getmapvar', @TScriptGlobalImports.CmdGetMapVar);
-  C_AddCmd('setworldvar', @TScriptGlobalImports.CmdSetWorldVar);
-  C_AddCmd('setmapvar', @TScriptGlobalImports.CmdSetMapVar);
+  TConsoleCommandRoutines.C_AddCmd('getworldvar', @TScriptGlobalImports.CmdGetWorldVar);
+  TConsoleCommandRoutines.C_AddCmd('getmapvar', @TScriptGlobalImports.CmdGetMapVar);
+  TConsoleCommandRoutines.C_AddCmd('setworldvar', @TScriptGlobalImports.CmdSetWorldVar);
+  TConsoleCommandRoutines.C_AddCmd('setmapvar', @TScriptGlobalImports.CmdSetMapVar);
 end;
 
 //==============================================================================

@@ -766,8 +766,8 @@ begin
   // the widths of the glyphs and the crosshairs
   GScreen.Initialize;
 
-  C_AddCmd('fps', @THudLocalRoutines.HU_CmdFPS);
-  C_AddCmd('playermessage', @THudLocalRoutines.HU_CmdPlayerMessage);
+  TConsoleCommandRoutines.C_AddCmd('fps', @THudLocalRoutines.HU_CmdFPS);
+  TConsoleCommandRoutines.C_AddCmd('playermessage', @THudLocalRoutines.HU_CmdPlayerMessage);
 end;
 
 //==============================================================================

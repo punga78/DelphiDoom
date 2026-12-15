@@ -38,20 +38,6 @@ uses
 
 //==============================================================================
 //
-// P_GetMapNoJump
-//
-//==============================================================================
-function P_GetMapNoJump(AMap: integer): boolean;
-
-//==============================================================================
-//
-// P_GetMapNoCrouch
-//
-//==============================================================================
-function P_GetMapNoCrouch(AMap: integer): boolean;
-
-//==============================================================================
-//
 // P_TranslateMap
 //
 //==============================================================================
@@ -517,16 +503,6 @@ end;
 function P_TranslateMap(AMap: integer): integer;
 begin
   Result := TMapInfoRoutines.P_TranslateMap(AMap);
-end;
-
-function P_GetMapNoJump(AMap: integer): boolean;
-begin
-  Result := TMapInfoRoutines.P_GetMapNoJump(AMap);
-end;
-
-function P_GetMapNoCrouch(AMap: integer): boolean;
-begin
-  Result := TMapInfoRoutines.P_GetMapNoCrouch(AMap);
 end;
 
 end.

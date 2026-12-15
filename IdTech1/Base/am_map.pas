@@ -1561,7 +1561,7 @@ begin
   TAutomapData.st_notify_AM_Stop._type := ev_keyup;
   TAutomapData.st_notify_AM_Stop.data1 := AM_MSGEXITED;
 
-  C_AddCmd('allowautomapoverlay', @TAutomapRoutines.CmdAllowautomapoverlay);
+  TConsoleCommandRoutines.C_AddCmd('allowautomapoverlay', @TAutomapRoutines.CmdAllowautomapoverlay);
 end;
 
 //==============================================================================

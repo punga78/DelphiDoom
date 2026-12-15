@@ -1827,7 +1827,7 @@ begin
 
   if target.player <> nil then    // JVAL: Script Events
     TScriptMainRoutines.PS_EventPlayerDied(TDelphiRoutines.pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
-  PS_EventActorDied(target, source); // JVAL: Script Events
+  TScriptMainRoutines.PS_EventActorDied(target, source); // JVAL: Script Events
 
   // Drop stuff.
   // This determines the kind of object spawned

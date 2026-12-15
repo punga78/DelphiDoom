@@ -108,7 +108,7 @@ begin
 
   TGlLightmapsData.FLightmap := TEngineGlLightmapCalculator.Create;
 
-  C_AddCmd('vox_exportlightmap', @TGlLightmapRoutines.Vox_ExportLightmap);
+  TConsoleCommandRoutines.C_AddCmd('vox_exportlightmap', @TGlLightmapRoutines.Vox_ExportLightmap);
 end;
 
 //==============================================================================

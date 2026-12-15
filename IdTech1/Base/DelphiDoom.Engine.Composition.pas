@@ -1983,8 +1983,8 @@ begin
   LParityClock := TParityFactory.CreateSwitchClock(LClock, LParitySwitch, TICRATE);
   LClock := LParityClock;
   LParity.AttachClock(LParityClock);
-  I_ConfigureClock(LClock);
-  I_ConfigureVideo(TVideoFactory.CreateServices);
+  TSystemRoutines.I_ConfigureClock(LClock);
+  TSystemRoutines.I_ConfigureVideo(TVideoFactory.CreateServices);
   ComposeDisplayModes;
   LInput := ComposeInput(LLog, LParitySwitch);
   ComposeSound(LLog);

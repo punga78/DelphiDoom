@@ -2248,7 +2248,7 @@ begin
 
   if LLi.flags and ML_TRIGGERSCRIPTS <> 0 then
     if TMapUse.Thing.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-      PS_EventUseLine(TMapUse.Thing, TDelphiRoutines.pDiff(LLi, TSetupBaseRoutines.lines, SizeOf(line_t)), LSide);
+      TScriptMainRoutines.PS_EventUseLine(TMapUse.Thing, TDelphiRoutines.pDiff(LLi, TSetupBaseRoutines.lines, SizeOf(line_t)), LSide);
 
   if LLi.special = 0 then
   begin

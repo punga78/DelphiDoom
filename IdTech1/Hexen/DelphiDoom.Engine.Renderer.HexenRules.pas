@@ -126,7 +126,7 @@ end;
 
 procedure THexenRendererRules.AddFuzzCommand;
 begin
-  C_AddCmd('useclassicfuzzeffect', @THexenRendererRules.CmdUseClassicFuzzEffect);
+  TConsoleCommandRoutines.C_AddCmd('useclassicfuzzeffect', @THexenRendererRules.CmdUseClassicFuzzEffect);
 end;
 
 procedure THexenRendererRules.ApplyQuake(const APlayer: Pplayer_t);

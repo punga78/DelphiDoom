@@ -369,16 +369,16 @@ begin
       Clear;
     end);
   // the commands of the game keep the old way: they get both parameters, whatever their own declaration
-  C_AddCmd('screenshot', @G_ScreenShot);
-  C_AddCmd('playdemo', @G_CmdPlayDemo);
-  C_AddCmd('start, playgame, engage, visit'
+  TConsoleCommandRoutines.C_AddCmd('screenshot', @G_ScreenShot);
+  TConsoleCommandRoutines.C_AddCmd('playdemo', @G_CmdPlayDemo);
+  TConsoleCommandRoutines.C_AddCmd('start, playgame, engage, visit'
 {$IFDEF STRIFE} + ', rift'
 {$ENDIF}, @G_CmdNewGame);
 {$IFDEF DOOM}
-  C_AddCmd('testmap,test', @G_CmdTestMap);
+  TConsoleCommandRoutines.C_AddCmd('testmap,test', @G_CmdTestMap);
 {$ENDIF}
-  C_AddCmd('load, loadgame', @G_LoadGame);
-  C_AddCmd('save, savegame', @G_CmdSaveGame);
+  TConsoleCommandRoutines.C_AddCmd('load, loadgame', @G_LoadGame);
+  TConsoleCommandRoutines.C_AddCmd('save, savegame', @G_CmdSaveGame);
   FStandard.Register; // cmdlist, exec and printf
   FVariables.Register; // set, get and typeof
   FRegistry.Add('pause_console, pauseconsole',

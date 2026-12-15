@@ -1138,7 +1138,7 @@ end;
 //==============================================================================
 class procedure TFinaleRoutines.F_Init;
 begin
-  C_AddCmd('startcast', @TFinaleLocalRoutines.F_CmdStartCast);
+  TConsoleCommandRoutines.C_AddCmd('startcast', @TFinaleLocalRoutines.F_CmdStartCast);
 end;
 
 end.

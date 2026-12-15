@@ -36,13 +36,6 @@ uses
 type
   cmdproc_t = procedure(const parm1, parm2: string); // stile-ok: S06 nome storico condiviso con il progetto originale
 
-//==============================================================================
-//
-// C_AddCmd
-//
-//==============================================================================
-procedure C_AddCmd(const AName: string; AProc: cmdproc_t);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -78,11 +71,6 @@ uses
 var
   cmd_registry: ICommandRegistry;
   cmd_interpreter: IConsoleInterpreter;
-
-procedure C_AddCmd(const AName: string; AProc: cmdproc_t);
-begin
-  TConsoleCommandRoutines.C_AddCmd(AName, AProc);
-end;
 
 //==============================================================================
 //

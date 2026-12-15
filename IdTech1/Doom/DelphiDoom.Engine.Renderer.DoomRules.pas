@@ -107,7 +107,7 @@ end;
 
 procedure TDoomRendererRules.AddFuzzCommand;
 begin
-  C_AddCmd('use32bitfuzzeffect', @TDoomRendererRules.CmdUse32BitFuzzEffect);
+  TConsoleCommandRoutines.C_AddCmd('use32bitfuzzeffect', @TDoomRendererRules.CmdUse32BitFuzzEffect);
 end;
 
 end.

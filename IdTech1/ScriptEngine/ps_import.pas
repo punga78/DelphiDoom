@@ -54,26 +54,12 @@ procedure PS_ConfigureHostServices(const AServices: IScriptHostServices);
 
 //==============================================================================
 //
-// PS_HostServices
-//
-//==============================================================================
-function PS_HostServices: IScriptHostServices;
-
-//==============================================================================
-//
 // PS_ConfigureGameFunctions
 // The parts of PS_GAME that are classes (game information, textures, keyboard)
 //
 //==============================================================================
 procedure PS_ConfigureGameFunctions(const AGameInfo, ATextures, AKeys: IScriptFunctionSection);
 
-
-//==============================================================================
-//
-// PS_ScriptRegistry
-//
-//==============================================================================
-function PS_ScriptRegistry: IScriptFunctionRegistry;
 
 type
   /// <summary>
@@ -197,11 +183,6 @@ begin
   Result := ps_services_ref;
 end;
 
-function PS_HostServices: IScriptHostServices;
-begin
-  Result := TScriptImportRoutines.PS_HostServices;
-end;
-
 //==============================================================================
 //
 // PS_ScriptRegistry
@@ -210,11 +191,6 @@ end;
 class function TScriptImportRoutines.PS_ScriptRegistry: IScriptFunctionRegistry;
 begin
   Result := PS_HostServices.Registry;
-end;
-
-function PS_ScriptRegistry: IScriptFunctionRegistry;
-begin
-  Result := TScriptImportRoutines.PS_ScriptRegistry;
 end;
 
 //==============================================================================

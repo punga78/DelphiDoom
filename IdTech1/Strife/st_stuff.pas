@@ -2049,15 +2049,15 @@ begin
 ////////////////////////////////////////////////////////////////////////////////
 
   TStatusBarLocalRoutines.ST_loadData;
-  C_AddCmd('god, iddqd, omnipotent', @TStatusBarLocalRoutines.ST_CmdGod);
-  C_AddCmd('massacre', @TStatusBarLocalRoutines.ST_CmdMassacre);
-  C_AddCmd('givefullammo, rambo, idfa, boomstix', @TStatusBarLocalRoutines.ST_CmdIDFA);
-  C_AddCmd('giveallkeys, idkeys', @TStatusBarLocalRoutines.ST_CmdIDKEYS);
-  C_AddCmd('lowgravity', @TStatusBarLocalRoutines.ST_CmdLowGravity);
-  C_AddCmd('topo, iddt', @TStatusBarLocalRoutines.ST_CmdIDDT);
-  C_AddCmd('idspispopd, idclip, elvis', @TStatusBarLocalRoutines.ST_CmdIDNoClip);
-  C_AddCmd('gps, idmypos', @TStatusBarLocalRoutines.ST_CmdIDMyPos);
-  C_AddCmd('idmysubsector, mysubsector', @TStatusBarLocalRoutines.ST_CmdIDMySubSector);
+  TConsoleCommandRoutines.C_AddCmd('god, iddqd, omnipotent', @TStatusBarLocalRoutines.ST_CmdGod);
+  TConsoleCommandRoutines.C_AddCmd('massacre', @TStatusBarLocalRoutines.ST_CmdMassacre);
+  TConsoleCommandRoutines.C_AddCmd('givefullammo, rambo, idfa, boomstix', @TStatusBarLocalRoutines.ST_CmdIDFA);
+  TConsoleCommandRoutines.C_AddCmd('giveallkeys, idkeys', @TStatusBarLocalRoutines.ST_CmdIDKEYS);
+  TConsoleCommandRoutines.C_AddCmd('lowgravity', @TStatusBarLocalRoutines.ST_CmdLowGravity);
+  TConsoleCommandRoutines.C_AddCmd('topo, iddt', @TStatusBarLocalRoutines.ST_CmdIDDT);
+  TConsoleCommandRoutines.C_AddCmd('idspispopd, idclip, elvis', @TStatusBarLocalRoutines.ST_CmdIDNoClip);
+  TConsoleCommandRoutines.C_AddCmd('gps, idmypos', @TStatusBarLocalRoutines.ST_CmdIDMyPos);
+  TConsoleCommandRoutines.C_AddCmd('idmysubsector, mysubsector', @TStatusBarLocalRoutines.ST_CmdIDMySubSector);
 end;
 
 end.

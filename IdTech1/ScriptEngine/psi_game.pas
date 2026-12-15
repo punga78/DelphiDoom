@@ -82,13 +82,6 @@ procedure PS_ConfigureWorldFunctions(const AVertices: IScriptVertices;
 procedure PS_ConfigureActorFunctions(const AActors: IScriptActors;
   const AContext: IEngineScriptActorContext);
 
-//==============================================================================
-//
-// PS_ActorContext
-//
-//==============================================================================
-function PS_ActorContext: IEngineScriptActorContext;
-
 // ---------------------------- ACTORS -----------------------------------------
 
 type
@@ -133,13 +126,6 @@ function PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
 // ----------------------------- MOBJS -----------------------------------------
 
 // ---------------------- REGISTRATION -----------------------------------------
-
-//==============================================================================
-//
-// PS_InitGameImport
-//
-//==============================================================================
-procedure PS_InitGameImport;
 
 const
   ACTOR_INVALID = MAXKEY;
@@ -773,11 +759,6 @@ begin
   if not Assigned(ps_actorcontext_ref) then
     I_Error('PS_ConfigureActorFunctions() was not called: the actor context is missing');
   Result := ps_actorcontext_ref;
-end;
-
-function PS_ActorContext: IEngineScriptActorContext;
-begin
-  Result := TScriptGameImports.PS_ActorContext;
 end;
 
 type
@@ -4485,11 +4466,6 @@ begin
   TPsiGameData.rtllines := TRTLLines.Create;
   TPsiGameData.rtlsectors := TRTLSectors.Create;
   TPsiGameData.rtlmobjinfo := TRTLMobjInfo.Create;
-end;
-
-procedure PS_InitGameImport;
-begin
-  TScriptGameImports.PS_InitGameImport;
 end;
 
 //==============================================================================

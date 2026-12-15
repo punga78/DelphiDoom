@@ -33,11 +33,29 @@ implementation
 
 uses
   SysUtils,
-{$IF NOT DECLARED(PS_ScriptRegistry)}
+{$IF NOT DECLARED(PS_ScriptRegistry) AND NOT DECLARED(TScriptImportRoutines)}
   ps_proclist,
+{$IFEND}
+{$IF DECLARED(TScriptImportRoutines)}
+  DelphiDoom.ScriptHost.Intf,
+  DelphiDoom.ScriptHost.Services.Intf,
 {$IFEND}
   ps_defs,
   ps_utils;
+
+// Issue #273: the delegates PS_HostServices and PS_ScriptRegistry of ps_import are gone (callers use
+// TScriptImportRoutines); the dump keeps the old names
+{$IF NOT DECLARED(PS_ScriptRegistry) AND DECLARED(TScriptImportRoutines)}
+function PS_HostServices: IScriptHostServices;
+begin
+  Result := TScriptImportRoutines.PS_HostServices;
+end;
+
+function PS_ScriptRegistry: IScriptFunctionRegistry;
+begin
+  Result := TScriptImportRoutines.PS_ScriptRegistry;
+end;
+{$IFEND}
 
 const
   UNIT_ORDER: array[0..2] of string = ('PS_FIXED', 'PS_GAME', 'PS_OVERLAY');

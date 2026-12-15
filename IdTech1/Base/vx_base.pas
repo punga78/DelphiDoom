@@ -378,7 +378,7 @@ begin
   TVoxelRoutines.voxelspritenames := TDStringList.Create;
   printf('SC_ParseVoxelDefinitions: Parsing VOXELDEF lumps.'#13#10);
   TVoxelRoutines.SC_ParseVoxelDefinitions;
-  C_AddCmd('voxelmapping', @TVoxelRoutines.Cmd_VoxelMapping);
+  TConsoleCommandRoutines.C_AddCmd('voxelmapping', @TVoxelRoutines.Cmd_VoxelMapping);
 end;
 
 //==============================================================================

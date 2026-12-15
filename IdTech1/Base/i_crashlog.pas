@@ -39,13 +39,6 @@ unit i_crashlog;
 
 interface
 
-//==============================================================================
-//
-// I_InstallCrashLogger
-//
-//==============================================================================
-procedure I_InstallCrashLogger;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -68,11 +61,6 @@ uses
   Winapi.Windows,
   DelphiDoom.EngineSystem.WindowsCrashLogger,
   DelphiDoom.EngineSystem.MainExceptionReport;
-
-procedure I_InstallCrashLogger;
-begin
-  TCrashLogRoutines.I_InstallCrashLogger;
-end;
 
 //==============================================================================
 //

@@ -1084,7 +1084,7 @@ begin
   if diskbusyend > LNowtime then
   begin
     // JVAL: Overlay Drawer before menus
-    OVR_Drawer;
+    TScriptOverlayImports.OVR_Drawer;
 
     // Menus go directly to the screen
     TMenuRoutines.M_Drawer; // Menu is drawn even on top of everything
@@ -1105,7 +1105,7 @@ begin
     end;
 
     // JVAL: Overlay Drawer before menus
-    OVR_Drawer;
+    TScriptOverlayImports.OVR_Drawer;
 
     TMenuRoutines.M_Drawer;
     TMainLocalRoutines.D_Console.Draw;
@@ -1114,7 +1114,7 @@ begin
   else
   begin
     // JVAL: Overlay Drawer before menus
-    OVR_Drawer;
+    TScriptOverlayImports.OVR_Drawer;
 
     TMenuRoutines.M_Drawer;
     TMainLocalRoutines.D_Console.Draw;
@@ -2159,12 +2159,12 @@ begin
 
   printf('Starting %s, %s'#13#10, [D_Version, D_VersionBuilt]);
 {$IFNDEF OPENGL}
-  C_AddCmd('tnthom, hom', @TMainLocalRoutines.D_CmdHOM);
+  TConsoleCommandRoutines.C_AddCmd('tnthom, hom', @TMainLocalRoutines.D_CmdHOM);
 {$ENDIF}
-  C_AddCmd('ver, version', @TMainLocalRoutines.D_CmdVersion);
-  C_AddCmd('addpakfile, loadpakfile, addpak, loadpak', @TMainLocalRoutines.D_CmdAddPakFile);
-  C_AddCmd('startthinkers', @TMainLocalRoutines.D_StartThinkers);
-  C_AddCmd('stopthinkers', @TMainLocalRoutines.D_StopThinkers);
+  TConsoleCommandRoutines.C_AddCmd('ver, version', @TMainLocalRoutines.D_CmdVersion);
+  TConsoleCommandRoutines.C_AddCmd('addpakfile, loadpakfile, addpak, loadpak', @TMainLocalRoutines.D_CmdAddPakFile);
+  TConsoleCommandRoutines.C_AddCmd('startthinkers', @TMainLocalRoutines.D_StartThinkers);
+  TConsoleCommandRoutines.C_AddCmd('stopthinkers', @TMainLocalRoutines.D_StopThinkers);
 
   TStartupConsoleRoutines.SUC_Progress(1);
 

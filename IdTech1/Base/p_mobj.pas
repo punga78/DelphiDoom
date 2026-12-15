@@ -327,8 +327,8 @@ end;
 class procedure TMobjBaseRoutines.MObj_Init;
 begin
   TMobjListState.mobjlist := TMobjList.Create;
-  C_AddCmd('spawnmobj, p_spawnmobj', @CmdSpawnMobj);
-  C_AddCmd('summon', @CmdSummon);
+  TConsoleCommandRoutines.C_AddCmd('spawnmobj, p_spawnmobj', @CmdSpawnMobj);
+  TConsoleCommandRoutines.C_AddCmd('summon', @CmdSummon);
 end;
 
 //==============================================================================
