@@ -7,6 +7,7 @@
 {  see Games\Xcom\Formats\README.md for the license of this unit               }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBattlescape.UnitSpriteUfo;
 
 interface
@@ -89,7 +90,7 @@ begin
     Exit;
   end;
   LUnitDir := FUnit.Direction;
-  LWalkPhase := FUnit.WalkingPhase;
+  LWalkPhase := FWalkingPhase;
   LLeftArm := FUnitSurface.GetFrame(LARM + LUnitDir);
   LRightArm := FUnitSurface.GetFrame(RARM + LUnitDir);
   // when walking torso (fixed sprite) has to be animated up/down
@@ -314,7 +315,7 @@ begin
     // unit is drawn as an item
     Exit;
   if FUnit.Status = STATUS_WALKING then
-    LSurface := FUnitSurface.GetFrame(32 + (FUnit.Direction * 16) + (FPart * 4) + ((FUnit.WalkingPhase div 2) mod 4))
+    LSurface := FUnitSurface.GetFrame(32 + (FUnit.Direction * 16) + (FPart * 4) + ((FWalkingPhase div 2) mod 4))
   else
     LSurface := FUnitSurface.GetFrame((FPart * 8) + FUnit.Direction);
   LSurface.X := OFF_X_SPRITE;
@@ -381,7 +382,7 @@ begin
     Exit;
   end;
   LUnitDir := FUnit.Direction;
-  LWalkPhase := FUnit.WalkingPhase;
+  LWalkPhase := FWalkingPhase;
   LTorso := FUnitSurface.GetFrame(TORSO + LUnitDir);
   LLeftArm := FUnitSurface.GetFrame(LARM_STAND + LUnitDir);
   LRightArm := FUnitSurface.GetFrame(RARM_STAND + LUnitDir);
@@ -596,7 +597,7 @@ begin
     Exit;
   end;
   LUnitDir := FUnit.Direction;
-  LWalkPhase := FUnit.WalkingPhase;
+  LWalkPhase := FWalkingPhase;
   LTorso := FUnitSurface.GetFrame(TORSO + LUnitDir);
   // when walking, torso(fixed sprite) has to be animated up/down
   if FUnit.Status = STATUS_WALKING then

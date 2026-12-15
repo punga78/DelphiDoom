@@ -314,11 +314,23 @@ fotogramma sono presi per lo stesso e scivolano fino a 0,5 radianti, caso raro n
 il clic sui bersagli (`GetTargets`) usa le posizioni vere. **Non fatti**: il cerchio del radar dei velivoli e le rotte
 (`DrawFlights`) restano al passo del tempo (dovrebbero rifare `Draw`, che legge la terra senza ombra); il costo per
 fotogramma durante una svolta del globo non e' misurato (ogni fotogramma rifa' poligoni, ombra e, a 2x-4x, il globo
-fine e il velo); i fotogrammi delle gambe restano quelli delle fasi. Con `smoothMovement` lo sprite prende il
-fotogramma dalla fase corrente (`UnitSprite`, `FUnit.WalkingPhase`) mentre il corpo e' disegnato fino a una fase
-indietro: le gambe sono avanti di una fase rispetto al corpo (gia' cosi' prima di questo giro). Rimedio solo di disegno,
-non fatto: mostrare la fase precedente finche' manca piu' di mezzo passo (le tre classi `UnitSprite*` leggono la fase
-in molti punti e dovrebbero ricevere quanto resta dal `TXcomWalkSmoother`); disegni intermedi non esistono.
+fine e il velo). **Gambe (con `smoothMovement`, 2026-12-15)**: prima lo sprite prendeva il fotogramma dalla fase
+della battaglia mentre il corpo era disegnato fino a una fase indietro (gambe avanti di una fase). Ora la fase di
+disegno e' scelta in un solo punto, `TXcomSpritePhase` (`Games\Xcom\Battlescape`): la fase precedente (7 prima di 0)
+finche' resta piu' di mezzo passo da percorrere, quella della battaglia altrimenti. `TXcomUnitSpriteBase` ha
+`FWalkingPhase` (la fase dell'unita' da `SetBattleUnit`, sostituita con `SetWalkingPhase`) e le otto letture delle
+routine (`UnitSprite` e `UnitSpriteUfo`) leggono quella. `TXcomBattleMap.Draw`, prima di disegnare le tegole, chiede
+al `TXcomWalkSmoother` quanto resta per le unita' visibili con un disegno in cache (la stessa domanda di
+`CalculateWalkingOffset`: stessa risposta nel fotogramma) e rifa' il disegno in cache di chi deve mostrare un'altra
+fase; `CacheUnit` disegna con la fase scelta e la ricorda. Il widget crea la classe con il `TXcomWalkSmoother` (proprieta'
+`TXcomBattleMap.SpritePhase`, nil di norma): **senza l'opzione nessuna riga nuova viene eseguita** e lo sprite legge
+la fase dell'unita' come prima. **Limite con l'opzione accesa**: i fotogrammi dei set sono condivisi e il C++ li
+sposta prima di disegnarli (`Games\Xcom\Battlescape\CLAUDE.md`); rifare un disegno in cache in piu' cambia quale
+unita' li ha spostati per ultima, quindi con l'opzione accesa il disegno di altre unita' puo' differire da OpenXcom
+oltre alle gambe (per esempio il braccio sinistro senza oggetto). Disegni intermedi tra due fasi non esistono.
+Verifica: `TTestXcomSpritePhase` (16 test con chiavi finte); parita' dei pixel di `Map::draw` a opzione spenta
+(`DovrebbeDisegnareLaMappaComeIlVeroMapDraw`, TFTD e UFO) verde a 32 e 64 bit; `Xcom32 -script` con
+`smoothMovement=true` su `g01_2` e un cammino: nessun errore. **Non guardato**: le gambe a occhio nella finestra vera.
 **Verifica (issue #208, globo e voli)**: `Xcom32 -script` sul geoscape del salvataggio `save02` (fermo, clic destro,
 dopo 50 e 550 ms), a 8 bit e con `-truecolor` a 2x, **6 PNG su 6 identici byte per byte** al binario di partenza a
 opzioni spente; con le opzioni accese il globo gira verso il punto del clic (guardato a occhio). Non guardati: i voli

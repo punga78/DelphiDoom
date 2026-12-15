@@ -8,6 +8,7 @@
 {  Games\Xcom\Formats\README.md for the license of this unit                   }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBattlescape.UnitSpriteBase;
 
 interface
@@ -39,6 +40,10 @@ type
       FDrawingRoutine: Integer;
       FHelmet: Boolean;
       FTarget: TXcomSurface;
+      /// <summary>
+      ///   The walking phase the picture shows: every drawing routine reads this, never the phase of the unit
+      /// </summary>
+      FWalkingPhase: Integer;
     /// <summary>drawRecolored: the frame at its position with the color groups of the unit replaced</summary>
     procedure DrawRecolored(const ASource: TXcomSurface);
     /// <summary>Surface::blit of a frame at its position</summary>
@@ -46,6 +51,7 @@ type
     /// <summary>sortRifles: with a two handed weapon only one hand holds an object</summary>
     procedure SortRifles;
   public
+    /// <summary>A sprite without a unit yet</summary>
     /// <param name="AHelmet">Whether the battle is underwater (the aquanauts wear a helmet)</param>
     constructor Create(AHelmet: Boolean);
     /// <summary>setBattleUnit</summary>
@@ -54,6 +60,11 @@ type
     procedure SetSurfaces(const AUnitSurface, AItemSurfaceR, AItemSurfaceL: TXcomSurfaceSet);
     /// <summary>setAnimationFrame</summary>
     procedure SetAnimationFrame(AFrame: Integer);
+    /// <summary>
+    ///   The walking phase to draw in place of the one of the unit (SetBattleUnit gives the one of the unit); the
+    ///   smooth movement draws the phase that matches where the body is drawn (TXcomSpritePhase)
+    /// </summary>
+    procedure SetWalkingPhase(APhase: Integer);
   end;
 
 implementation
@@ -79,11 +90,17 @@ begin
   FAnimationFrame := AFrame;
 end;
 
+procedure TXcomUnitSpriteBase.SetWalkingPhase(APhase: Integer);
+begin
+  FWalkingPhase := APhase;
+end;
+
 procedure TXcomUnitSpriteBase.SetBattleUnit(const AUnit: TXcomBattleUnit; APart: Integer);
 begin
   FUnit := AUnit;
   FDrawingRoutine := FUnit.Armor.DrawingRoutine;
   FPart := APart;
+  FWalkingPhase := FUnit.WalkingPhase;
   FItemR := FUnit.GetItem('STR_RIGHT_HAND');
   if Assigned(FItemR) and FItemR.Rules.FixedWeapon then
     FItemR := nil;
