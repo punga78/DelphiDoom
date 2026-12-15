@@ -43,6 +43,12 @@ type
     [Test]
     procedure SenzaVariabiliNonDovrebbeEsserciNessunaModalita;
     [Test]
+    procedure UnEventoNonSupportatoDovrebbeAvvisareSoloLaPrimaVolta;
+    [Test]
+    procedure UnEventoNonSupportatoDiversoDovrebbeAvvisareDiNuovo;
+    [Test]
+    procedure LaStampaDiDebugSenzaDeveloperNonDovrebbeScrivereNulla;
+    [Test]
     procedure UnoScriptDovrebbeAspettareIlTempoDellOrologioEEstrarreDalGioco;
   end;
 
@@ -133,6 +139,55 @@ begin
   Assert.IsFalse(FHostRef.DebugScript);
   Assert.IsFalse(FHostRef.Developer);
   Assert.IsFalse(FHostRef.Disassemble);
+end;
+
+procedure TTestD3GameScriptHost.UnEventoNonSupportatoDovrebbeAvvisareSoloLaPrimaVolta;
+var
+  LLog: TIdLibLogRecorder;
+  LLogRef: IIdLibLog;
+  LHost: TD3ScriptHost;
+  LHostRef: IDoomScriptHost;
+begin
+  LLog := TIdLibLogRecorder.Create;
+  LLogRef := LLog;
+  LHost := TD3ScriptHost.Create(nil, TD3GameLogPrinter.Create(LLogRef));
+  LHostRef := LHost;
+  LHost.EventNotSupported('turnTo', 'zombie1');
+  LHost.EventNotSupported('turnTo', 'zombie2');
+  Assert.AreEqual(1, LLog.Entries.Count);
+  Assert.IsTrue(LLog.Entries[0].Contains('turnTo'));
+  Assert.IsTrue(LLog.Entries[0].Contains('zombie1'));
+end;
+
+procedure TTestD3GameScriptHost.UnEventoNonSupportatoDiversoDovrebbeAvvisareDiNuovo;
+var
+  LLog: TIdLibLogRecorder;
+  LLogRef: IIdLibLog;
+  LHost: TD3ScriptHost;
+  LHostRef: IDoomScriptHost;
+begin
+  LLog := TIdLibLogRecorder.Create;
+  LLogRef := LLog;
+  LHost := TD3ScriptHost.Create(nil, TD3GameLogPrinter.Create(LLogRef));
+  LHostRef := LHost;
+  LHost.EventNotSupported('turnTo', 'zombie1');
+  LHost.EventNotSupported('facingIdeal', 'zombie1');
+  Assert.AreEqual(2, LLog.Entries.Count);
+end;
+
+procedure TTestD3GameScriptHost.LaStampaDiDebugSenzaDeveloperNonDovrebbeScrivereNulla;
+var
+  LLog: TIdLibLogRecorder;
+  LLogRef: IIdLibLog;
+  LHost: TD3ScriptHost;
+  LHostRef: IDoomScriptHost;
+begin
+  LLog := TIdLibLogRecorder.Create;
+  LLogRef := LLog;
+  LHost := TD3ScriptHost.Create(nil, TD3GameLogPrinter.Create(LLogRef));
+  LHostRef := LHost;
+  LHost.DebugPrintf('qualcosa');
+  Assert.AreEqual(0, LLog.Entries.Count);
 end;
 
 procedure TTestD3GameScriptHost.UnoScriptDovrebbeAspettareIlTempoDellOrologioEEstrarreDalGioco;

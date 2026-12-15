@@ -15,7 +15,8 @@ unit DelphiDoom.Tests.D3Game.ScriptWorld;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.DoomScript.Intf, DelphiDoom.D3Game.ScriptWorld, DelphiDoom.Tests.D3Game.WorldRig;
+  DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.DoomScript.Intf, DelphiDoom.D3Game.ScriptWorld,
+  DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.D3Game.WorldRig;
 
 type
   [TestFixture]
@@ -25,6 +26,8 @@ type
     FRig: TD3WorldRig;
     FWorld: TD3ScriptWorld;
     FWorldRef: IDoomScriptWorld;
+    FLog: TIdLibLogRecorder;
+    FLogRef: IIdLibLog;
     function Spawn(const AName: AnsiString): Integer;
   public
     [Setup]
@@ -39,12 +42,20 @@ type
     procedure LeChiaviDellEntitaDovrebberoEssereCopiate;
     [Test]
     procedure CopiareDaNessunaEntitaNonDovrebbeCambiareNulla;
+    [Test]
+    procedure CopiareDaUnNumeroOltreLaTabellaDovrebbeAvvisareENonCambiareNulla;
+    [Test]
+    procedure UnSegnaleDovrebbeAvvisareCheNonESupportato;
+    [Test]
+    procedure TogliereUnSegnaleNonDovrebbeScrivereNulla;
+    [Test]
+    procedure SenzaGiocoUnaRicercaDovrebbeSollevareEccezione;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.LogPrinter, DelphiDoom.Tests.IdLib.Fakes;
+  System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.LogPrinter;
 
 { TTestD3GameScriptWorld }
 
@@ -52,7 +63,9 @@ procedure TTestD3GameScriptWorld.Setup;
 begin
   FRig := TD3WorldRig.Create;
   FRig.World.AddDef('thing', ['spawnclass', 'idRecorder', 'color', 'red']);
-  FWorld := TD3ScriptWorld.Create(TD3GameLogPrinter.Create(TIdLibLogRecorder.Create));
+  FLog := TIdLibLogRecorder.Create;
+  FLogRef := FLog;
+  FWorld := TD3ScriptWorld.Create(TD3GameLogPrinter.Create(FLogRef));
   FWorldRef := FWorld;
   FWorld.Attach(FRig.Game);
 end;
@@ -61,6 +74,7 @@ procedure TTestD3GameScriptWorld.TearDown;
 begin
   FWorld.Attach(nil);
   FWorldRef := nil;
+  FLogRef := nil;
   FreeAndNil(FRig);
 end;
 
@@ -118,6 +132,44 @@ begin
   finally
     LTarget.Free;
   end;
+end;
+
+procedure TTestD3GameScriptWorld.CopiareDaUnNumeroOltreLaTabellaDovrebbeAvvisareENonCambiareNulla;
+var
+  LTarget: TIdDict;
+begin
+  LTarget := TIdDict.Create;
+  try
+    FWorldRef.CopyEntitySpawnArgs(D3_MAX_GENTITIES, LTarget);
+    Assert.AreEqual(0, LTarget.GetNumKeyVals);
+    Assert.AreEqual(1, FLog.Entries.Count);
+    Assert.IsTrue(Copy(FLog.Entries[0], 1, 2) = 'W:');
+  finally
+    LTarget.Free;
+  end;
+end;
+
+procedure TTestD3GameScriptWorld.UnSegnaleDovrebbeAvvisareCheNonESupportato;
+begin
+  FWorldRef.SetSignal(0, 0, 1, 'func');
+  Assert.AreEqual(1, FLog.Entries.Count);
+  Assert.IsTrue(Copy(FLog.Entries[0], 1, 2) = 'W:');
+end;
+
+procedure TTestD3GameScriptWorld.TogliereUnSegnaleNonDovrebbeScrivereNulla;
+begin
+  FWorldRef.ClearSignalThread(0, 0, 1);
+  Assert.AreEqual(0, FLog.Entries.Count);
+end;
+
+procedure TTestD3GameScriptWorld.SenzaGiocoUnaRicercaDovrebbeSollevareEccezione;
+begin
+  FWorld.Attach(nil);
+  Assert.WillRaise(
+    procedure
+    begin
+      FWorldRef.FindEntity('thing1');
+    end, ED3GameException);
 end;
 
 end.

@@ -65,7 +65,10 @@ uses
   DelphiDoom.Tests.D3Game.CVars in 'Source\DelphiDoom.Tests.D3Game.CVars.pas',
   DelphiDoom.Tests.D3Game.MaterialCatalog in 'Source\DelphiDoom.Tests.D3Game.MaterialCatalog.pas',
   DelphiDoom.Tests.D3Game.ScriptWorld in 'Source\DelphiDoom.Tests.D3Game.ScriptWorld.pas',
-  DelphiDoom.Tests.D3Game.ScriptHost in 'Source\DelphiDoom.Tests.D3Game.ScriptHost.pas';
+  DelphiDoom.Tests.D3Game.ScriptHost in 'Source\DelphiDoom.Tests.D3Game.ScriptHost.pas',
+  DelphiDoom.Tests.D3Game.ViewFov in 'Source\DelphiDoom.Tests.D3Game.ViewFov.pas',
+  DelphiDoom.Tests.D3Game.PlayerJournal in 'Source\DelphiDoom.Tests.D3Game.PlayerJournal.pas',
+  DelphiDoom.Tests.D3Game.SkillMapSteps in 'Source\DelphiDoom.Tests.D3Game.SkillMapSteps.pas';
 
 var
   Runner: ITestRunner;
