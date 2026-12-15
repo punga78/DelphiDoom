@@ -1,0 +1,412 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 render world - the world of a map                        }
+{                                                                              }
+{  Port of the logic of idRenderWorldLocal without drawing: InitFromMap,       }
+{  FreeWorld, ClearWorld, AddWorldModelEntities, CheckAreaForPortalSky         }
+{  (RenderWorld_load.cpp) and the queries of RenderWorld.cpp and               }
+{  RenderWorld_portals.cpp, of the Doom 3 GPL Source Code. Copyright (C)       }
+{  1999-2011 id Software LLC, a ZeniMax Media company. This unit is derived    }
+{  from the Doom 3 GPL source code and is therefore available under the GNU    }
+{  General Public License, version 3 or (at your option) any later version,    }
+{  with the additional terms of the Doom 3 Source Code License                 }
+{  (Reference\doom3\COPYING.txt: preservation of legal notices and             }
+{  trademarks, no use of the licensors' names for publicity, warranty          }
+{  disclaimer). The repository as a whole is GPL v2 or later.                  }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Render.World;
+
+{$I DelphiDoom.D3Render.inc}
+
+interface
+
+uses
+  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Proc.Intf,
+  DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.AreaTree,
+  DelphiDoom.D3Render.PortalGraph, DelphiDoom.D3Render.AreaRefs, DelphiDoom.D3Render.EntityDefs,
+  DelphiDoom.D3Render.LightDefs, DelphiDoom.D3Render.ViewFinder, DelphiDoom.D3Render.Areas.Intf,
+  DelphiDoom.D3Render.Portals.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Views.Intf,
+  DelphiDoom.D3Render.World.Intf;
+
+type
+  /// <summary>
+  ///   The render world of a map without drawing (idRenderWorldLocal): the node tree, the portals and their state,
+  ///   the entity and light definitions with the areas they are in, and the flow of a view through the portals.
+  ///   <para>A new world has no area and no node (the original before InitFromMap). A map is always read again
+  ///   (the time stamp of the original, which keeps the same map, is not ported). The world owns its parts and
+  ///   the definitions; it is counted by reference (all its contracts are the same object).</para>
+  /// </summary>
+  TD3RenderWorld = class(TInterfacedObject, ID3RenderWorld, ID3RenderAreas, ID3RenderPortals, ID3RenderDefs,
+    ID3RenderViews)
+  strict private
+    FReader: IProcFileReader;
+    FLog: IIdLibLog;
+    FMapName: AnsiString;
+    FTree: TD3AreaTree;
+    FGraph: TD3PortalGraph;
+    FRefs: TD3AreaReferences;
+    FEntities: TD3EntityDefList;
+    FLights: TD3LightDefList;
+    FFinder: TD3ViewFinder;
+    procedure Printf(const AMessage: string);
+    procedure Build(const ATree: TD3AreaTree; const AGraph: TD3PortalGraph);
+    procedure FreeWorld;
+    procedure ClearWorld;
+    procedure BuildFromFile(const AFile: TProcFile);
+    procedure AddWorldModelEntities(const AFile: TProcFile);
+  public
+    /// <summary>A world that reads the .proc files with the reader; the log (messages) may be nil</summary>
+    constructor Create(const AReader: IProcFileReader; const ALog: IIdLibLog);
+    destructor Destroy; override;
+  protected
+    // the contracts are reached through the interfaces (documented there)
+    // ID3RenderWorld
+    function InitFromMap(const AName: AnsiString): Boolean;
+    function MapName: AnsiString;
+    function Areas: ID3RenderAreas;
+    function Portals: ID3RenderPortals;
+    function Defs: ID3RenderDefs;
+    function Views: ID3RenderViews;
+    // ID3RenderAreas
+    function NumAreas: Integer;
+    function PointInArea(const APoint: TGeoVec3): Integer;
+    function BoundsInAreas(const ABounds: TGeoBounds; var AAreas: TArray<Integer>; const AMaxAreas: Integer): Integer;
+    function NumPortalsInArea(const AAreaNum: Integer): Integer;
+    function GetPortal(const AAreaNum, APortalNum: Integer): TD3ExitPortal;
+    function CheckAreaForPortalSky(const AAreaNum: Integer): Boolean;
+    // ID3RenderPortals
+    function NumPortals: Integer;
+    function FindPortal(const ABounds: TGeoBounds): Integer;
+    procedure SetPortalState(const AHandle, ABlockTypes: Integer);
+    function GetPortalState(const AHandle: Integer): Integer;
+    function AreasAreConnected(const AAreaNum1, AAreaNum2, AConnection: Integer): Boolean;
+    // ID3RenderDefs
+    function AddEntityDef(const AParms: TD3RenderEntityParms): Integer;
+    procedure UpdateEntityDef(const AHandle: Integer; const AParms: TD3RenderEntityParms);
+    procedure FreeEntityDef(const AHandle: Integer);
+    function GetRenderEntity(const AHandle: Integer; out AParms: TD3RenderEntityParms): Boolean;
+    function EntityAreas(const AHandle: Integer): TArray<Integer>;
+    function NumEntityDefs: Integer;
+    function AddLightDef(const AParms: TD3RenderLightParms): Integer;
+    procedure UpdateLightDef(const AHandle: Integer; const AParms: TD3RenderLightParms);
+    procedure FreeLightDef(const AHandle: Integer);
+    function GetRenderLight(const AHandle: Integer; out AParms: TD3RenderLightParms): Boolean;
+    function LightAreas(const AHandle: Integer): TArray<Integer>;
+    function LightArea(const AHandle: Integer): Integer;
+    // ID3RenderViews
+    function FindView(const AView: TD3RenderView): TD3ViewResult;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model, DelphiDoom.D3Render.EntityDef,
+  DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.ProcAreaModel;
+
+const
+  SNotFound = 'idRenderWorldLocal::InitFromMap: %s not found';
+  SBadAreaModel = 'idRenderWorldLocal::InitFromMap: bad area model lookup';
+  SAreaModelName = '_area%d';
+  SBadAreaNum = 'CheckAreaForPortalSky: area %d of %d';
+
+{ TD3RenderWorld }
+
+constructor TD3RenderWorld.Create(const AReader: IProcFileReader; const ALog: IIdLibLog);
+begin
+  inherited Create;
+  FReader := AReader;
+  FLog := ALog;
+  Build(TD3AreaTree.Create(nil, 0), TD3PortalGraph.Create(0, []));
+end;
+
+destructor TD3RenderWorld.Destroy;
+begin
+  FreeWorld;
+  inherited Destroy;
+end;
+
+procedure TD3RenderWorld.Printf(const AMessage: string);
+begin
+  if Assigned(FLog) then
+    FLog.Printf(AMessage + #10);
+end;
+
+procedure TD3RenderWorld.Build(const ATree: TD3AreaTree; const AGraph: TD3PortalGraph);
+begin
+  FTree := ATree;
+  FGraph := AGraph;
+  FRefs := TD3AreaReferences.Create(FGraph.NumAreas);
+  FEntities := TD3EntityDefList.Create(FTree, FRefs, FLog);
+  FLights := TD3LightDefList.Create(FTree, FRefs, FLog);
+  FFinder := TD3ViewFinder.Create(FTree, FGraph, FRefs);
+end;
+
+procedure TD3RenderWorld.FreeWorld;
+begin
+  // the definitions first: they take their references out of the areas
+  FreeAndNil(FFinder);
+  FreeAndNil(FLights);
+  FreeAndNil(FEntities);
+  FreeAndNil(FRefs);
+  FreeAndNil(FGraph);
+  FreeAndNil(FTree);
+end;
+
+procedure TD3RenderWorld.ClearWorld;
+begin
+  FreeWorld;
+  // even though we only have a single area, create a node that has both children pointing at it
+  Build(TD3AreaTree.CreateSingleArea, TD3PortalGraph.Create(1, []));
+end;
+
+procedure TD3RenderWorld.BuildFromFile(const AFile: TProcFile);
+var
+  LNodes: TArray<TD3AreaNode>;
+  LPortals: TArray<TD3PortalSource>;
+  LIndex: Integer;
+begin
+  // if it was a trivial map without any areas, create a single area
+  if AFile.NumAreas = 0 then
+  begin
+    ClearWorld;
+    Exit;
+  end;
+  SetLength(LNodes, AFile.Nodes.Count);
+  for LIndex := 0 to AFile.Nodes.Count - 1 do
+  begin
+    LNodes[LIndex].Plane := AFile.Nodes[LIndex].Plane;
+    LNodes[LIndex].Children[0] := AFile.Nodes[LIndex].PositiveChild;
+    LNodes[LIndex].Children[1] := AFile.Nodes[LIndex].NegativeChild;
+  end;
+  SetLength(LPortals, AFile.Portals.Count);
+  for LIndex := 0 to AFile.Portals.Count - 1 do
+  begin
+    LPortals[LIndex].Area1 := AFile.Portals[LIndex].PositiveArea;
+    LPortals[LIndex].Area2 := AFile.Portals[LIndex].NegativeArea;
+    LPortals[LIndex].Points := AFile.Portals[LIndex].Points;
+  end;
+  FreeWorld;
+  // the tree computes the common children of its nodes (CommonChildrenArea_r)
+  Build(TD3AreaTree.Create(LNodes, AFile.NumAreas), TD3PortalGraph.Create(AFile.NumAreas, LPortals));
+end;
+
+procedure TD3RenderWorld.AddWorldModelEntities(const AFile: TProcFile);
+var
+  LIndex: Integer;
+  LModel: TProcModel;
+begin
+  // add the world model for each portal area: not by its bounds, explicitly into the correct area
+  for LIndex := 0 to FGraph.NumAreas - 1 do
+  begin
+    LModel := AFile.FindModel(AnsiString(Format(SAreaModelName, [LIndex])));
+    if not Assigned(LModel) then
+      raise ED3RenderException.Create(SBadAreaModel);
+    FEntities.AddWorldArea(LIndex, TD3ProcAreaModel.Create(LModel, True));
+  end;
+end;
+
+function TD3RenderWorld.InitFromMap(const AName: AnsiString): Boolean;
+var
+  LFile: TProcFile;
+begin
+  // if this is an empty world, initialize manually
+  if AName = '' then
+  begin
+    FMapName := '';
+    ClearWorld;
+    Exit(True);
+  end;
+
+  FreeWorld;
+  Build(TD3AreaTree.Create(nil, 0), TD3PortalGraph.Create(0, []));
+  FMapName := '';
+  LFile := FReader.Parse(AName);
+  if not Assigned(LFile) then
+  begin
+    Printf(Format(SNotFound, [string(AName) + '.' + PROC_FILE_EXT]));
+    ClearWorld;
+    Exit(False);
+  end;
+  try
+    FMapName := AName;
+    BuildFromFile(LFile);
+    AddWorldModelEntities(LFile);
+  finally
+    LFile.Free;
+  end;
+  Result := True;
+end;
+
+function TD3RenderWorld.MapName: AnsiString;
+begin
+  Result := FMapName;
+end;
+
+function TD3RenderWorld.Areas: ID3RenderAreas;
+begin
+  Result := Self;
+end;
+
+function TD3RenderWorld.Portals: ID3RenderPortals;
+begin
+  Result := Self;
+end;
+
+function TD3RenderWorld.Defs: ID3RenderDefs;
+begin
+  Result := Self;
+end;
+
+function TD3RenderWorld.Views: ID3RenderViews;
+begin
+  Result := Self;
+end;
+
+function TD3RenderWorld.NumAreas: Integer;
+begin
+  Result := FGraph.NumAreas;
+end;
+
+function TD3RenderWorld.PointInArea(const APoint: TGeoVec3): Integer;
+begin
+  Result := FTree.PointInArea(APoint);
+end;
+
+function TD3RenderWorld.BoundsInAreas(const ABounds: TGeoBounds; var AAreas: TArray<Integer>;
+  const AMaxAreas: Integer): Integer;
+begin
+  Result := FTree.BoundsInAreas(ABounds, AAreas, AMaxAreas);
+end;
+
+function TD3RenderWorld.NumPortalsInArea(const AAreaNum: Integer): Integer;
+begin
+  Result := FGraph.NumPortalsInArea(AAreaNum);
+end;
+
+function TD3RenderWorld.GetPortal(const AAreaNum, APortalNum: Integer): TD3ExitPortal;
+begin
+  Result := FGraph.GetPortal(AAreaNum, APortalNum);
+end;
+
+function TD3RenderWorld.CheckAreaForPortalSky(const AAreaNum: Integer): Boolean;
+var
+  LEntity: TD3RenderEntityLocal;
+begin
+  if (AAreaNum < 0) or (AAreaNum >= FRefs.NumAreas) then
+    raise ED3RenderException.CreateFmt(SBadAreaNum, [AAreaNum, FRefs.NumAreas]);
+  for LEntity in FRefs.EntitiesOf(AAreaNum) do
+    if LEntity.NeedsPortalSky then
+      Exit(True);
+  Result := False;
+end;
+
+function TD3RenderWorld.NumPortals: Integer;
+begin
+  Result := FGraph.NumPortals;
+end;
+
+function TD3RenderWorld.FindPortal(const ABounds: TGeoBounds): Integer;
+begin
+  Result := FGraph.FindPortal(ABounds);
+end;
+
+procedure TD3RenderWorld.SetPortalState(const AHandle, ABlockTypes: Integer);
+begin
+  FGraph.SetPortalState(AHandle, ABlockTypes);
+end;
+
+function TD3RenderWorld.GetPortalState(const AHandle: Integer): Integer;
+begin
+  Result := FGraph.GetPortalState(AHandle);
+end;
+
+function TD3RenderWorld.AreasAreConnected(const AAreaNum1, AAreaNum2, AConnection: Integer): Boolean;
+begin
+  Result := FGraph.AreasAreConnected(AAreaNum1, AAreaNum2, AConnection);
+end;
+
+function TD3RenderWorld.AddEntityDef(const AParms: TD3RenderEntityParms): Integer;
+begin
+  Result := FEntities.Add(AParms);
+end;
+
+procedure TD3RenderWorld.UpdateEntityDef(const AHandle: Integer; const AParms: TD3RenderEntityParms);
+begin
+  FEntities.Update(AHandle, AParms);
+end;
+
+procedure TD3RenderWorld.FreeEntityDef(const AHandle: Integer);
+begin
+  FEntities.FreeDef(AHandle);
+end;
+
+function TD3RenderWorld.GetRenderEntity(const AHandle: Integer; out AParms: TD3RenderEntityParms): Boolean;
+begin
+  Result := FEntities.GetParms(AHandle, AParms);
+end;
+
+function TD3RenderWorld.EntityAreas(const AHandle: Integer): TArray<Integer>;
+var
+  LDef: TD3RenderEntityLocal;
+begin
+  LDef := FEntities.Find(AHandle);
+  if Assigned(LDef) then
+    Result := LDef.Areas.ToArray
+  else
+    Result := nil;
+end;
+
+function TD3RenderWorld.NumEntityDefs: Integer;
+begin
+  Result := FEntities.Count;
+end;
+
+function TD3RenderWorld.AddLightDef(const AParms: TD3RenderLightParms): Integer;
+begin
+  Result := FLights.Add(AParms);
+end;
+
+procedure TD3RenderWorld.UpdateLightDef(const AHandle: Integer; const AParms: TD3RenderLightParms);
+begin
+  FLights.Update(AHandle, AParms);
+end;
+
+procedure TD3RenderWorld.FreeLightDef(const AHandle: Integer);
+begin
+  FLights.FreeDef(AHandle);
+end;
+
+function TD3RenderWorld.GetRenderLight(const AHandle: Integer; out AParms: TD3RenderLightParms): Boolean;
+begin
+  Result := FLights.GetParms(AHandle, AParms);
+end;
+
+function TD3RenderWorld.LightAreas(const AHandle: Integer): TArray<Integer>;
+var
+  LLight: TD3RenderLightLocal;
+begin
+  LLight := FLights.Find(AHandle);
+  if Assigned(LLight) then
+    Result := LLight.Areas.ToArray
+  else
+    Result := nil;
+end;
+
+function TD3RenderWorld.LightArea(const AHandle: Integer): Integer;
+var
+  LLight: TD3RenderLightLocal;
+begin
+  LLight := FLights.Find(AHandle);
+  if Assigned(LLight) then
+    Result := LLight.AreaNum
+  else
+    Result := -1;
+end;
+
+function TD3RenderWorld.FindView(const AView: TD3RenderView): TD3ViewResult;
+begin
+  Result := FFinder.FindView(AView);
+end;
+
+end.

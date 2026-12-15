@@ -1,0 +1,58 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: unit tests of the Doom 3 render world (DUnitX)                   }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+program DelphiDoom.Tests.D3Render;
+
+{$APPTYPE CONSOLE}
+{$STRONGLINKTYPES ON}
+
+uses
+  System.SysUtils,
+  DUnitX.Loggers.Console,
+  DUnitX.Loggers.Xml.NUnit,
+  DUnitX.TestFramework,
+  DelphiDoom.Tests.IdLib.Fakes in 'Source\DelphiDoom.Tests.IdLib.Fakes.pas',
+  DelphiDoom.Tests.D3Render.Sample in 'Source\DelphiDoom.Tests.D3Render.Sample.pas',
+  DelphiDoom.Tests.D3Render.Parts in 'Source\DelphiDoom.Tests.D3Render.Parts.pas',
+  DelphiDoom.Tests.D3Render.World in 'Source\DelphiDoom.Tests.D3Render.World.pas',
+  DelphiDoom.Tests.D3Render.View in 'Source\DelphiDoom.Tests.D3Render.View.pas',
+  DelphiDoom.Tests.D3Render.MarsCity in 'Source\DelphiDoom.Tests.D3Render.MarsCity.pas';
+
+var
+  Runner: ITestRunner;
+  Results: IRunResults;
+  Logger: ITestLogger;
+  NUnitLogger: ITestLogger;
+
+begin
+  try
+    TDUnitX.CheckCommandLine;
+    Runner := TDUnitX.CreateRunner;
+    Runner.UseRTTI := True;
+    Runner.FailsOnNoAsserts := False;
+
+    Logger := TDUnitXConsoleLogger.Create(True);
+    Runner.AddLogger(Logger);
+    NUnitLogger := TDUnitXXMLNUnitFileLogger.Create(TDUnitX.Options.XMLOutputFile);
+    Runner.AddLogger(NUnitLogger);
+
+    Results := Runner.Execute;
+    if not Results.AllPassed then
+      System.ExitCode := EXIT_ERRORS;
+
+{$IFNDEF CI}
+    if TDUnitX.Options.ExitBehavior = TDUnitXExitBehavior.Pause then
+    begin
+      System.Write('Done.. press <Enter> key to quit.');
+      System.Readln;
+    end;
+{$ENDIF}
+  except
+    on E: Exception do
+      System.Writeln(E.ClassName, ': ', E.Message);
+  end;
+end.
