@@ -142,7 +142,7 @@ end;
 // The thinkers are blocks of the zone memory
 class procedure TEngineWorld.WorldThinkerRelease(ANode: PThinkerNode);
 begin
-  Z_Free(ANode);
+  TZoneRoutines.Z_Free(ANode);
 end;
 
 // While the game is frozen only the players and the objects that ignore the freeze think

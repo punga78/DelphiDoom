@@ -41,17 +41,6 @@ uses
   DelphiDoom.Net.Types,
   DelphiDoom.EngineSystem.Intf;
 
-//==============================================================================
-//
-// I_InitNetwork
-// Called by TEngineNetGame.Start: reads the options of the network game from the command line
-//   -dup <n>, -extratic, -port <n>, -left, -right, -back, -drone and
-//   -net <consoleplayer> <host> <host> ...
-// The sockets are not opened here: they belong to the network library
-//
-//==============================================================================
-procedure I_InitNetwork;
-
 var
   net_numnodes: integer = 1;
   net_ticdup: integer = 1;
@@ -89,11 +78,6 @@ uses
 var
   // given by the composition root (I_ConfigureNetOptions)
   net_reader: INetCommandLineReader = nil;
-
-procedure I_InitNetwork;
-begin
-  TNetOptionRoutines.I_InitNetwork;
-end;
 
 //==============================================================================
 //

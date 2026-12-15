@@ -155,7 +155,7 @@ begin
   if FGame.IsDeveloperMode then
     printf('R_Clear32Cache()'#13#10);
   Trace('R_Clear32Cache');
-  R_Clear32Cache;
+  TRendererCacheMain.R_Clear32Cache;
 end;
 
 procedure TEngineLevelRendererSteps.PreprocessLevel;

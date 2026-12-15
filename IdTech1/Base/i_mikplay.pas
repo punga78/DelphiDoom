@@ -39,20 +39,6 @@ interface
 uses
   DelphiDoom.EngineSystem.Intf;
 
-//==============================================================================
-//
-// I_PlayMik
-//
-//==============================================================================
-procedure I_PlayMik(const AData: pointer; const ASize: integer);
-
-//==============================================================================
-//
-// I_InitMik
-//
-//==============================================================================
-procedure I_InitMik;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -96,16 +82,6 @@ uses
 var
   // given by the composition root (I_ConfigureMik)
   mik_player: IModuleMusicPlayer = nil;
-
-procedure I_PlayMik(const AData: pointer; const ASize: integer);
-begin
-  TMikRoutines.I_PlayMik(AData, ASize);
-end;
-
-procedure I_InitMik;
-begin
-  TMikRoutines.I_InitMik;
-end;
 
 //==============================================================================
 //

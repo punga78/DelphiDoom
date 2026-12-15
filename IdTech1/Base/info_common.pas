@@ -36,43 +36,6 @@ uses
   info_h,
   DelphiDoom.Engine.Info.Intf;
 
-//==============================================================================
-//
-// Info_States
-//
-// The configured walker of the chains of states (info_fnd uses it)
-//
-//==============================================================================
-function Info_States: IEngineInfoStates;
-
-//==============================================================================
-//
-// Info_CheckStates
-//
-//==============================================================================
-procedure Info_CheckStates;
-
-//==============================================================================
-//
-// Info_GetSpriteNumForName
-//
-//==============================================================================
-function Info_GetSpriteNumForName(const AName: string): integer;
-
-//==============================================================================
-//
-// Info_CheckSpriteNumForName
-//
-//==============================================================================
-function Info_CheckSpriteNumForName(const AName: string): integer;
-
-//==============================================================================
-//
-// Info_InitStateOwners
-//
-//==============================================================================
-procedure Info_InitStateOwners;
-
 // MBF21 groups
 const
   // infighting groups
@@ -261,31 +224,6 @@ var
   things_service: IEngineInfoThings = nil;
   states_service: IEngineInfoStates = nil;
   groups_service: IEngineInfoGroups = nil;
-
-function Info_States: IEngineInfoStates;
-begin
-  Result := TInfoCommonRoutines.Info_States;
-end;
-
-procedure Info_CheckStates;
-begin
-  TInfoCommonRoutines.Info_CheckStates;
-end;
-
-function Info_GetSpriteNumForName(const AName: string): integer;
-begin
-  Result := TInfoCommonRoutines.Info_GetSpriteNumForName(AName);
-end;
-
-function Info_CheckSpriteNumForName(const AName: string): integer;
-begin
-  Result := TInfoCommonRoutines.Info_CheckSpriteNumForName(AName);
-end;
-
-procedure Info_InitStateOwners;
-begin
-  TInfoCommonRoutines.Info_InitStateOwners;
-end;
 
 //==============================================================================
 //

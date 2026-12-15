@@ -312,7 +312,7 @@ begin
   result := false;
   if APmo.flags2_ex and MF2_EX_NOHITFLOOR <> 0 then
     exit;
-  if G_NeedsCompatibilityMode then
+  if TGameRoutines.G_NeedsCompatibilityMode then
     exit;
   LSs := APmo.subsector;
   if LSs.flags and SSF_BRIDGE <> 0 then

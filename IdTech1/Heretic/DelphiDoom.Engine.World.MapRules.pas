@@ -408,7 +408,7 @@ end;
 
 class function TMapGameRules.CheckLineBlocking(ld: Pline_t): boolean;
 begin
-  if G_PlayingEngineVersion <= VERSION206 then
+  if TGameRoutines.G_PlayingEngineVersion <= VERSION206 then
   begin
     if ld.flags and ML_BLOCKING <> 0 then
     begin
@@ -469,7 +469,7 @@ end;
 
 class function TMapGameRules.CheckLineBlockingTM(ld: Pline_t): boolean;
 begin
-  if G_PlayingEngineVersion <= VERSION206 then
+  if TGameRoutines.G_PlayingEngineVersion <= VERSION206 then
   begin
     if ld.flags and ML_BLOCKING <> 0 then
     begin
@@ -566,7 +566,7 @@ end;
 class function TMapGameRules.CannotLeaveFloorPic(thing: Pmobj_t): boolean;
 begin
   // JVAL: Version 204
-  result := (G_PlayingEngineVersion >= VERSION204) and (thing.flags2_ex and MF2_EX_CANTLEAVEFLOORPIC <> 0);
+  result := (TGameRoutines.G_PlayingEngineVersion >= VERSION204) and (thing.flags2_ex and MF2_EX_CANTLEAVEFLOORPIC <> 0);
 end;
 
 class procedure TMapGameRules.UpdateFloorClip(thing: Pmobj_t);
@@ -673,7 +673,7 @@ begin
        // JVAL: 20211126 - Inherited actors do not hurt each other
        (TInfoCommonRoutines.Info_GetInheritance(TMapCheck.Thing.target.info) = TInfoCommonRoutines.Info_GetInheritance(thing.info))) then
     begin
-      if (G_PlayingEngineVersion <= VERSION206) or TCommonFriendActions.P_ProjectileImmune(thing, TMapCheck.Thing.target) then
+      if (TGameRoutines.G_PlayingEngineVersion <= VERSION206) or TCommonFriendActions.P_ProjectileImmune(thing, TMapCheck.Thing.target) then
       begin
         // Don't hit same species as originator.
         if thing = TMapCheck.Thing.target then // Don't missile self
@@ -840,7 +840,7 @@ end;
 
 class function TMapGameRules.CrunchBody(thing: Pmobj_t): boolean;
 begin
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
     if thing.flags4_ex and MF4_EX_DONTGIB = 0 then
     begin
       if thing.info.crushstate > 0 then

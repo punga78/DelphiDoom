@@ -77,7 +77,7 @@ begin
   begin
     if Assigned(AParm.next) then
       P_RemoveMobjCustomParams(AParm.next);
-    Z_Free(AParm);
+    TZoneRoutines.Z_Free(AParm);
   end;
 end;
 

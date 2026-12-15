@@ -704,7 +704,7 @@ begin
     for i := 0 to numsfx - 1 do
       if S_sfx[i].data <> nil then
       begin
-        Z_Free(S_sfx[i].data);
+        TZoneRoutines.Z_Free(S_sfx[i].data);
         S_sfx[i].data := nil;
       end;
     if sound_sfx <> nil then
@@ -1268,7 +1268,7 @@ end;
 //==============================================================================
 class procedure TSoundRoutines.S_StartSound(origin: pointer; const sndname: string);
 begin
-  S_StartSoundAtVolume(origin, S_GetSoundNumForName(sndname), snd_SfxVolume);
+  S_StartSoundAtVolume(origin, TSoundsRoutines.S_GetSoundNumForName(sndname), snd_SfxVolume);
 {$IFDEF STRIFE}
 end;
 
@@ -1394,7 +1394,7 @@ begin
   if TSoundRoutines.disable_voices then
     exit;
 
-  id := S_GetSoundNumForName(sndname);
+  id := TSoundsRoutines.S_GetSoundNumForName(sndname);
   if (id < 0) or (id > numsfx) then
     exit;
 
@@ -1830,10 +1830,10 @@ begin
     if TSoundData.mus_playing.mp3stream <> nil then
     begin
       FreeAndNil(TSoundData.mus_playing.mp3stream);
-      Z_Free(TSoundData.mus_playing.data);
+      TZoneRoutines.Z_Free(TSoundData.mus_playing.data);
     end
     else
-      Z_ChangeTag(TSoundData.mus_playing.data, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(TSoundData.mus_playing.data, PU_CACHE);
 
     TSoundData.mus_playing.data := nil;
     TSoundData.mus_playing := nil;
@@ -1899,7 +1899,7 @@ begin
 
   // The level of the last boss: nothing is too far to be heard
 {$IF DEFINED(DOOM)}
-  fullvolumelevel := (TGameSession.GameMap = 8) and G_NeedsCompatibilityMode;
+  fullvolumelevel := (TGameSession.GameMap = 8) and TGameRoutines.G_NeedsCompatibilityMode;
 {$ELSEIF DEFINED(HERETIC)}
   fullvolumelevel := TGameSession.GameMap = 8;
 {$ELSE}

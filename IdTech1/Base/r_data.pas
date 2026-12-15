@@ -55,45 +55,8 @@ uses
 // Retrieve column data for span blitting.
 
 //==============================================================================
-// R_InitData
-//
-// I/O, setting up the stuff.
-//
-//==============================================================================
-procedure R_InitData;
-
-//==============================================================================
-//
-// R_FreeMemory
-//
-//==============================================================================
-procedure R_FreeMemory;
-
-//==============================================================================
-//
-// R_PrecacheLevel
-//
-//==============================================================================
-procedure R_PrecacheLevel;
-
-//==============================================================================
-// R_FlatNumForName
-//
-// Retrieval.
-// Floor/ceiling opaque texture tiles,
-// lookup by name. For animation?
-//
-//==============================================================================
-function R_FlatNumForName(const AName: string): integer;
-
-//==============================================================================
 //
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-// R_NewFlatNumForLump
-//
-//==============================================================================
-function R_NewFlatNumForLump(const ALump: integer): integer;
-
 //==============================================================================
 //
 {$ENDIF}
@@ -101,29 +64,8 @@ function R_NewFlatNumForLump(const ALump: integer): integer;
 //
 //==============================================================================
 
-//==============================================================================
-//
-// R_SafeTextureNumForName
-//
-//==============================================================================
-function R_SafeTextureNumForName(const AName: string): integer;
-
-//==============================================================================
-//
-// R_TextureNumForName
-//
-//==============================================================================
-function R_TextureNumForName(const AName: string): integer;
-
 var
   maxvisplane: integer = -1;
-
-//==============================================================================
-//
-// R_SetupLevel
-//
-//==============================================================================
-procedure R_SetupLevel;
 
 var
 {$IF DEFINED(HERETIC)}
@@ -381,48 +323,8 @@ var
   // old global hash of m_hash): every answer is checked against flats[] or textures[]
   name_hash: IStringHashTable = nil;
 
-procedure R_InitData;
-begin
-  TRendererData.R_InitData;
-end;
-
-procedure R_FreeMemory;
-begin
-  TRendererData.R_FreeMemory;
-end;
-
-procedure R_PrecacheLevel;
-begin
-  TRendererData.R_PrecacheLevel;
-end;
-
-function R_FlatNumForName(const AName: string): integer;
-begin
-  Result := TRendererData.R_FlatNumForName(AName);
-end;
-
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-function R_NewFlatNumForLump(const ALump: integer): integer;
-begin
-  Result := TRendererData.R_NewFlatNumForLump(ALump);
-end;
-
 {$ENDIF}
-function R_SafeTextureNumForName(const AName: string): integer;
-begin
-  Result := TRendererData.R_SafeTextureNumForName(AName);
-end;
-
-function R_TextureNumForName(const AName: string): integer;
-begin
-  Result := TRendererData.R_TextureNumForName(AName);
-end;
-
-procedure R_SetupLevel;
-begin
-  TRendererData.R_SetupLevel;
-end;
-
 {$IF DEFINED(HERETIC)}
 {$ELSEIF DEFINED(HEXEN)}
 {$ELSEIF DEFINED(STRIFE)}
@@ -624,7 +526,7 @@ begin
       SetLength(LPatchbytes, LLumpSize);
       if LLumpSize > 0 then
         TDelphiRoutines.memcpy(@LPatchbytes[0], LRealpatch, LLumpSize);
-      Z_ChangeTag(LRealpatch, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(LRealpatch, PU_CACHE);
 
       LX1 := LPatch.originx;
       LX2 := LX1 + Ppatch_t(@LPatchbytes[0]).width;
@@ -679,7 +581,7 @@ begin
 
   // Now that the texture has been built in column cache,
   //  it is purgable from zone memory.
-  Z_ChangeTag(LBlock, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LBlock, PU_CACHE);
 end;
 {$ENDIF}
 
@@ -994,7 +896,7 @@ begin
 
   memfree(pointer(LPatchlookup), LNumpatchnames * SizeOf(integer));
 
-  if R_InitPK3Textures then
+  if TRendererPk3Textures.R_InitPK3Textures then
   begin
     // Load the map textures directly from PK3
     LFirstpk3 := numtextures;
@@ -1788,7 +1690,7 @@ begin
 {$ELSE}
       LFlat := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
       TRendererCacheFlats.R_ReadDS32Cache(LIndex);
-      Z_ChangeTag(LFlat, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(LFlat, PU_CACHE);
 {$ENDIF}
       LFlatmemory := LFlatmemory + TWadRoutines.W_LumpLength(LLump);
     end;

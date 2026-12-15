@@ -40,22 +40,6 @@ uses
   DelphiDoom.ScriptHost.Overlay.Intf;
 
 //==============================================================================
-//
-// PS_OverlayFunctions
-// The functions of the unit PS_OVERLAY (OverlayClear, OverlayDrawPatch...)
-//
-//==============================================================================
-function PS_OverlayFunctions: IScriptFunctionSection;
-
-//==============================================================================
-//
-// PS_CreateOverlayDrawer
-// An overlay of the game that is not the one of the scripts (the background of the menus)
-//
-//==============================================================================
-function PS_CreateOverlayDrawer: TOverlayDrawer;
-
-//==============================================================================
 procedure A_OverlayClear;
 
 //==============================================================================
@@ -216,11 +200,6 @@ begin
   Result := ps_overlay_functions;
 end;
 
-function PS_OverlayFunctions: IScriptFunctionSection;
-begin
-  Result := TScriptOverlayImports.PS_OverlayFunctions;
-end;
-
 //==============================================================================
 //
 // PS_CreateOverlayDrawer
@@ -231,11 +210,6 @@ begin
   if not Assigned(ps_overlay_canvas) then
     I_Error('PS_CreateOverlayDrawer(): the overlay is not configured (PS_ConfigureOverlay)');
   Result := TScriptHostFactory.CreateOverlayDrawer(ps_overlay_canvas);
-end;
-
-function PS_CreateOverlayDrawer: TOverlayDrawer;
-begin
-  Result := TScriptOverlayImports.PS_CreateOverlayDrawer;
 end;
 
 //==============================================================================

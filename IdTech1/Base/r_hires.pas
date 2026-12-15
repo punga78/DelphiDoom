@@ -590,7 +590,7 @@ begin
     LFullScreen := FULLSCREEN_OFF;
 
   if LFullScreen <> fullscreen then
-    I_ChangeFullScreen(LFullScreen);
+    TVideoOutputRoutines.I_ChangeFullScreen(LFullScreen);
   TRendererHires.R_CmdFullScreen;
 end;
 {$ENDIF}
@@ -679,7 +679,7 @@ begin
 {$IFDEF OPENGL}
     TGlTextureRoutines.gld_ClearTextureMemory;
 {$ELSE}
-    R_Clear32Cache;
+    TRendererCacheMain.R_Clear32Cache;
 {$ENDIF}
   end;
   R_CmdUseExternalTextures;

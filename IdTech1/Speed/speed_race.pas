@@ -244,7 +244,7 @@ var
   LFileName: string;
 begin
   race_scores := TRacingFactory.CreateScoreTable;
-  LFileName := M_SaveFileName(RECORDS_FILE);
+  LFileName := TArgvRoutines.M_SaveFileName(RECORDS_FILE);
   if not FileExists(LFileName) then
     exit;
   LStream := TFileStream.Create(LFileName, fmOpenRead or fmShareDenyNone);
@@ -284,7 +284,7 @@ begin
   if not Assigned(race_scores) then
     exit;
   LBytes := race_scores.SaveToBytes;
-  LStream := TFileStream.Create(M_SaveFileName(RECORDS_FILE), fmCreate);
+  LStream := TFileStream.Create(TArgvRoutines.M_SaveFileName(RECORDS_FILE), fmCreate);
   try
     LStream.WriteBuffer(LBytes[0], Length(LBytes));
   finally

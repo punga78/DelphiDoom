@@ -475,7 +475,7 @@ begin
       mo.momz := -mo.momz div 2;
       mo.reactiontime := mo.reactiontime div 2;
 
-      if G_PlayingEngineVersion >= VERSION207 then
+      if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
         if mo.momz + mo.z <= mo.floorz then
         begin
           mo.momz := 0;
@@ -498,7 +498,7 @@ begin
         // and utter appropriate sound.
         player.deltaviewheight := TDelphiRoutines._SHR3(mo.momz);
         // JVAL: 20211101 - Crouch
-        if G_PlayingEngineVersion >= VERSION207 then
+        if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
           player.deltaviewheight := TEngineFixedRoutines.FixedMul(player.deltaviewheight, TEngineFixedRoutines.FixedDiv(mo.height, mo.info.height));
 
         // villsa [STRIFE] fall damage
@@ -1404,7 +1404,7 @@ begin
     TMapBaseRoutines.P_SlideMove(mo); // try to slide along it
   end
   // JVAL: 20211121 - New bounch on walls mechanics
-  else if (G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) and
+  else if (TGameRoutines.G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) and
     (mo.flags and MF_BOUNCE = 0) then
   begin
     TBouncingRoutines.P_WallBounceMobj(mo, TMapCheck.BounceLine);
@@ -1482,7 +1482,7 @@ begin
   // haleyjd 20110224: [STRIFE] players experience friction even in the air,
   // although less than when on the ground. With this fix, the 1.2-and-up
   // IWAD demo is now in sync!
-  if G_PlayingEngineVersion > VERSION203 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION203 then
     if wasonfloorz and wasonslope and (oldsector = Psubsector_t(mo.subsector).sector) then
       if oldsector.flags and SF_SLIPSLOPEDESCENT = 0 then
         mo.z := mo.floorz;

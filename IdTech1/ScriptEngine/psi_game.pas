@@ -52,16 +52,6 @@ uses
 
 //==============================================================================
 //
-// PS_ConfigureMobjFunctions
-// The classes of the mobjinfo and player functions (the properties of the
-// classes of the scripts call the first)
-//
-//==============================================================================
-procedure PS_ConfigureMobjFunctions(const AMobjInfo: IScriptMobjInfo;
-  const APlayers: IScriptPlayers);
-
-//==============================================================================
-//
 // PS_ConfigureWorldFunctions
 // The classes of the vertex, side, line and sector functions (the properties
 // of the classes of the scripts call them)
@@ -70,17 +60,6 @@ procedure PS_ConfigureMobjFunctions(const AMobjInfo: IScriptMobjInfo;
 procedure PS_ConfigureWorldFunctions(const AVertices: IScriptVertices;
   const ASides: IScriptSides; const ALines: IScriptLines;
   const ASectors: IScriptSectors);
-
-//==============================================================================
-//
-// PS_ConfigureActorFunctions
-// The class of the actor functions and the implicit actor of the scripts (the
-// properties of the classes of the scripts call the first; PS_Event* and
-// A_RunScript enter and leave the second)
-//
-//==============================================================================
-procedure PS_ConfigureActorFunctions(const AActors: IScriptActors;
-  const AContext: IEngineScriptActorContext);
 
 // ---------------------------- ACTORS -----------------------------------------
 
@@ -619,12 +598,6 @@ begin
   ps_players_ref := APlayers;
 end;
 
-procedure PS_ConfigureMobjFunctions(const AMobjInfo: IScriptMobjInfo;
-  const APlayers: IScriptPlayers);
-begin
-  TScriptGameImports.PS_ConfigureMobjFunctions(AMobjInfo, APlayers);
-end;
-
 //==============================================================================
 //
 // PS_MobjInfo
@@ -729,12 +702,6 @@ class procedure TScriptGameImports.PS_ConfigureActorFunctions(const AActors: ISc
 begin
   ps_actors_ref := AActors;
   ps_actorcontext_ref := AContext;
-end;
-
-procedure PS_ConfigureActorFunctions(const AActors: IScriptActors;
-  const AContext: IEngineScriptActorContext);
-begin
-  TScriptGameImports.PS_ConfigureActorFunctions(AActors, AContext);
 end;
 
 //==============================================================================

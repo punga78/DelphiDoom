@@ -43,20 +43,6 @@ uses
 var
   usefake3d: boolean;
 
-//==============================================================================
-//
-// R_ShutDownFake3D
-//
-//==============================================================================
-procedure R_ShutDownFake3D;
-
-//==============================================================================
-//
-// R_InitFake3D
-//
-//==============================================================================
-procedure R_InitFake3D;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -151,16 +137,6 @@ type
 
 var
   fake3d_angles: IRendererFake3DAngles = nil;
-
-procedure R_ShutDownFake3D;
-begin
-  TRendererFake3D.R_ShutDownFake3D;
-end;
-
-procedure R_InitFake3D;
-begin
-  TRendererFake3D.R_InitFake3D;
-end;
 
 //==============================================================================
 //
@@ -428,7 +404,7 @@ begin
     for LI := 0 to TRendererDraw.viewwidth - 1 do
       TRendererPlane.floorclip[LI] := LF3d.xclip[LI];
 {$IFDEF DEBUG}
-    R_CheckClipTable(@TRendererPlane.floorclip, 0, TRendererDraw.viewwidth - 1)
+    TRendererDebug.R_CheckClipTable(@TRendererPlane.floorclip, 0, TRendererDraw.viewwidth - 1)
 {$ENDIF}
   end
   else
@@ -436,7 +412,7 @@ begin
     for LI := 0 to TRendererDraw.viewwidth - 1 do
       TRendererPlane.ceilingclip[LI] := LF3d.xclip[LI];
 {$IFDEF DEBUG}
-    R_CheckClipTable(@TRendererPlane.ceilingclip, 0, TRendererDraw.viewwidth - 1)
+    TRendererDebug.R_CheckClipTable(@TRendererPlane.ceilingclip, 0, TRendererDraw.viewwidth - 1)
 {$ENDIF}
   end;
   fake3dtopclip := LF3d.topclip;

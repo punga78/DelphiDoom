@@ -850,7 +850,7 @@ begin
 {$IFDEF OPENGL}
     TGlMainRoutines.I_FinishUpdate; // page flip or blit buffer
 {$ELSE}
-    I_FinishUpdate; // page flip or blit buffer
+    TVideoOutputRoutines.I_FinishUpdate; // page flip or blit buffer
 {$ENDIF}
   if autoscreenshot then
   begin
@@ -1015,10 +1015,10 @@ begin
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(LPalette);
 {$ELSE}
-    I_SetPalette(LPalette);
+    TVideoOutputRoutines.I_SetPalette(LPalette);
 {$ENDIF}
     TVideoRoutines.V_SetPalette(LPalette);
-    Z_ChangeTag(LPalette, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(LPalette, PU_CACHE);
   end;
 
   // see if the border needs to be initially drawn
@@ -1272,7 +1272,7 @@ var
   pt: Ppatch_t;
 {$ENDIF}
 begin
-  V_PageDrawer(pagename);
+  TVideoRoutines.V_PageDrawer(pagename);
 {$IFNDEF OPENGL}
   if showfullhdlogo then
     if TMainLocalRoutines.demosequence = 0 then
@@ -1284,7 +1284,7 @@ begin
         begin
           pt := TWadRoutines.W_CacheLumpNum(fullhdpatch, PU_STATIC);
           TVideoRoutines.V_DrawPatch(120, 1020, SCN_FG, pt, false);
-          Z_ChangeTag(pt, PU_CACHE);
+          TZoneRoutines.Z_ChangeTag(pt, PU_CACHE);
         end;
       end;
 {$ENDIF}
@@ -1337,7 +1337,7 @@ begin
       end;
     2:
       begin
-        G_DeferedPlayDemo('1');
+        TGameRoutines.G_DeferedPlayDemo('1');
       end;
     3:
       begin
@@ -1347,7 +1347,7 @@ begin
       end;
     4:
       begin
-        G_DeferedPlayDemo('2');
+        TGameRoutines.G_DeferedPlayDemo('2');
       end;
     5:
       begin
@@ -1360,7 +1360,7 @@ begin
       end;
     6:
       begin
-        G_DeferedPlayDemo('3');
+        TGameRoutines.G_DeferedPlayDemo('3');
       end;
   end;
 end;
@@ -1447,7 +1447,7 @@ begin
             TMainLocalRoutines.wadfiles.Add(gwafname)
           else
           begin
-            path := M_SaveFileName('DATA\');
+            path := TArgvRoutines.M_SaveFileName('DATA\');
             MkDir(path);
             path := path + 'BSP\';
             MkDir(path);
@@ -1672,7 +1672,7 @@ end;
 //==============================================================================
 class function TMainRoutines.D_VersionBuilt: string;
 begin
-  sprintf(result, ' built %s', [I_VersionBuilt]);
+  sprintf(result, ' built %s', [TSystemRoutines.I_VersionBuilt]);
 end;
 
 //==============================================================================
@@ -2095,7 +2095,7 @@ end;
 //==============================================================================
 class procedure TMainLocalRoutines.M_FindDefaultFile;
 begin
-  if M_CheckParmCDROM then
+  if TArgvRoutines.M_CheckParmCDROM then
   begin
     printf(D_CDROM);
     basedefault := CD_WORKDIR + 'Heretic32.ini';
@@ -2169,7 +2169,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(1);
 
   printf('M_InitArgv: Initializing command line parameters.'#13#10);
-  M_InitArgv;
+  TArgvRoutines.M_InitArgv;
 
   TStartupConsoleRoutines.SUC_Progress(2);
 
@@ -2344,7 +2344,7 @@ begin
   TMainLocalRoutines.D_CheckCommonParams;
 
 // Try to guess minimum zone memory to allocate
-  mb_min := TStartupZoneSize.MinimumMegabytes(TStartupZoneSize.DefaultBaseMegabytes, V_ScreensSize(SCN_FG));
+  mb_min := TStartupZoneSize.MinimumMegabytes(TStartupZoneSize.DefaultBaseMegabytes, TVideoRoutines.V_ScreensSize(SCN_FG));
   if zonesize < mb_min then
     zonesize := mb_min;
 
@@ -2383,7 +2383,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(31);
 
   printf('Info_InitStateOwners(): Initialize State Owners.'#13#10);
-  Info_InitStateOwners;
+  TInfoCommonRoutines.Info_InitStateOwners;
 
   TStartupConsoleRoutines.SUC_Progress(32);
 
@@ -2469,7 +2469,7 @@ begin
 
   // JVAL: PascalScript
   printf('PS_Init: Initializing pascal script compiler.'#13#10);
-  PS_Init;
+  TScriptMainRoutines.PS_Init;
 
   TStartupConsoleRoutines.SUC_Progress(43);
 
@@ -2499,7 +2499,7 @@ begin
   TInfoRoutines.Info_ResolveActordefActors;
 
   printf('Info_CheckStates: Check states tables'#13#10);
-  Info_CheckStates;
+  TInfoCommonRoutines.Info_CheckStates;
 
   printf('Info_CheckStatesArgs: Checking states arguments'#13#10);
   TInfoCommonRoutines.Info_CheckStatesArgs;
@@ -2521,7 +2521,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(52);
 
   printf('T_Init: Initializing texture manager.'#13#10);
-  V_InitDrawTextures;
+  TVideoRoutines.V_InitDrawTextures;
 
   TStartupConsoleRoutines.SUC_Progress(55);
 
@@ -2658,12 +2658,12 @@ begin
     TSystemRoutines.I_DetectCPU;
   end;
   printf('MT_Init: Initializing multithreading utilities.'#13#10);
-  MT_Init;
+  TWorkerRoutines.MT_Init;
 
   TStartupConsoleRoutines.SUC_Progress(69);
 
   printf('W_InitPK3Sounds: Initializing sound files in pk3 filesystem'#13#10);
-  W_InitPK3Sounds;
+  TPk3SoundRoutines.W_InitPK3Sounds;
 
   TStartupConsoleRoutines.SUC_Progress(70);
 
@@ -2772,7 +2772,7 @@ begin
   /// if -nosingledemo param exists does not
   // quit after one demo
     TGameSession.SingleDemo := TArgvRoutines.M_CheckParm('-nosingledemo') = 0;
-    G_DeferedPlayDemo(myargv[p + 1]);
+    TGameRoutines.G_DeferedPlayDemo(myargv[p + 1]);
     TMainLocalRoutines.D_DoomLoop;  // never returns
   end;
 
@@ -2786,7 +2786,7 @@ begin
   p := TArgvRoutines.M_CheckParm('-loadgame');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
-    sprintf(filename, M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%s.dsg', [myargv[p + 1][1]]);
+    sprintf(filename, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%s.dsg', [myargv[p + 1][1]]);
     G_LoadGame(filename);
   end;
 

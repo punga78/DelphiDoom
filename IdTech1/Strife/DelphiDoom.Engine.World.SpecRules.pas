@@ -360,7 +360,7 @@ begin
       ianimdef.speed := wadanims[i].speed;
       inc(ianimdef);
     end;
-    Z_Free(wadanims);
+    TZoneRoutines.Z_Free(wadanims);
     ianimdef.istexture := false;
     ianimdef.endname := '';
     ianimdef.startname := '';
@@ -390,8 +390,8 @@ begin
         continue;
       end;
 
-      lanim.picnum := R_TextureNumForName(string(ianimdef.endname));
-      lanim.basepic := R_TextureNumForName(string(ianimdef.startname));
+      lanim.picnum := TRendererData.R_TextureNumForName(string(ianimdef.endname));
+      lanim.basepic := TRendererData.R_TextureNumForName(string(ianimdef.startname));
       lanim.istexture := true;
       lanim.numpics := lanim.picnum - lanim.basepic + 1;
     end
@@ -403,14 +403,14 @@ begin
         continue;
       end;
 
-      lanim.picnum := R_FlatNumForName(string(ianimdef.endname));
-      lanim.basepic := R_FlatNumForName(string(ianimdef.startname));
+      lanim.picnum := TRendererData.R_FlatNumForName(string(ianimdef.endname));
+      lanim.basepic := TRendererData.R_FlatNumForName(string(ianimdef.startname));
       lanim.istexture := false;
       lanim.numpics := TRendererData.flats[lanim.picnum].lump - TRendererData.flats[lanim.basepic].lump + 1;
       // JVAL
       // Create new flats as nessesary
       for i := TRendererData.flats[lanim.basepic].lump to TRendererData.flats[lanim.picnum].lump do
-        R_NewFlatNumForLump(i);
+        TRendererData.R_NewFlatNumForLump(i);
     end;
 
     if lanim.numpics < 2 then
@@ -422,7 +422,7 @@ begin
     inc(ianimdef);
   end;
 
-  Z_Free(TSpecRulesData.animdefs);
+  TZoneRoutines.Z_Free(TSpecRulesData.animdefs);
 end;
 
 //==============================================================================
@@ -1534,7 +1534,7 @@ begin
     begin
     // JVAL: Obviously some of the following do not work :(
     //  (OR EVEN WORSE CAUSE BIG PROBLEMS)
-      if not G_NeedsCompatibilityMode then
+      if not TGameRoutines.G_NeedsCompatibilityMode then
         IF FALSE THEN
         case line.special of
           // Extended walk once triggers
@@ -1910,7 +1910,7 @@ var
   linefunc: linefunc_t;
 begin
   // generalized types
-  if not G_NeedsCompatibilityMode then
+  if not TGameRoutines.G_NeedsCompatibilityMode then
   begin
     // pointer to line function is nil by default, set non-null if
     // line special is walkover generalized linedef type
@@ -2023,7 +2023,7 @@ begin
     24:
       begin
         // RAISE FLOOR
-        if (TFloorRoutines.EV_DoFloor(line, raiseFloor) <> 0) or G_NeedsCompatibilityMode then
+        if (TFloorRoutines.EV_DoFloor(line, raiseFloor) <> 0) or TGameRoutines.G_NeedsCompatibilityMode then
           TSwitchRoutines.P_ChangeSwitchTexture(line, false);
       end;
 
@@ -2037,7 +2037,7 @@ begin
     47:
       begin
         // RAISE FLOOR NEAR AND CHANGE
-        if (TPlatRoutines.EV_DoPlat(line, raiseToNearestAndChange, 0) <> 0) or G_NeedsCompatibilityMode then
+        if (TPlatRoutines.EV_DoPlat(line, raiseToNearestAndChange, 0) <> 0) or TGameRoutines.G_NeedsCompatibilityMode then
           TSwitchRoutines.P_ChangeSwitchTexture(line, false);
       end;
 
@@ -2058,7 +2058,7 @@ begin
 
   else
     begin
-      if not G_NeedsCompatibilityMode then
+      if not TGameRoutines.G_NeedsCompatibilityMode then
         IF FALSE THEN
         case line.special of
          197:
@@ -2610,7 +2610,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.NextSectorCompatible: boolean;
 begin
-  result := G_NeedsCompatibilityMode;
+  result := TGameRoutines.G_NeedsCompatibilityMode;
 end;
 
 //==============================================================================

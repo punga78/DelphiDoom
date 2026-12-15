@@ -627,9 +627,9 @@ begin
   GL_ConfigureDisplayModes(LCatalog);
   LApplier := TEngineGlDisplayModeApplier.Create;
 {$ELSE}
-  I_ConfigureDisplayModes(LCatalog);
+  TVideoOutputRoutines.I_ConfigureDisplayModes(LCatalog);
   // the strategy of the video output: the frame in the window with GDI, the resolution with the display settings
-  I_ConfigureVideoOutput(
+  TVideoOutputRoutines.I_ConfigureVideoOutput(
     TEngineGdiFramePresenter.Create(
       function: THandle
       begin
@@ -674,7 +674,7 @@ begin
       Result := EndLumpName;
     end, ALumps, AZone, ALog, AShutdown, AScreens, LPresenter);
   TMainRoutines.D_ConfigureEndoom(LScreen);
-  G_ConfigureEndoom(LScreen);
+  TGameRoutines.G_ConfigureEndoom(LScreen);
 {$IFDEF OPENGL}
   GL_ConfigureEndoom(LScreen);
 {$ENDIF}
@@ -714,7 +714,7 @@ var
 begin
   LNetGame := TEngineNetGame.Create(AClock, ALog, AGame, AConsole, AEndScreenTick, AShutdown);
   TMainRoutines.D_ConfigureNetGame(LNetGame);
-  G_ConfigureNetGame(LNetGame);
+  TGameRoutines.G_ConfigureNetGame(LNetGame);
   TRendererMain.R_ConfigureNetGame(LNetGame);
   TSystemRoutines.I_ConfigureNetGame(LNetGame);
   Result := LNetGame;
@@ -744,12 +744,12 @@ begin
     TEngineInputSink.Create, ALog, NUMJOYBUTTONS);
   Result := LPoller;
   TSystemRoutines.I_ConfigureInput(LPoller);
-  G_ConfigureInput(LPoller);
+  TGameRoutines.G_ConfigureInput(LPoller);
   LWindowMessages := TVideoFactory.CreateWindowMessages(TEngineVideoWindowHost.Create(LPoller));
 {$IFDEF OPENGL}
   GL_ConfigureWindowMessages(LWindowMessages);
 {$ELSE}
-  I_ConfigureWindowMessages(LWindowMessages);
+  TEntryPointRoutines.I_ConfigureWindowMessages(LWindowMessages);
 {$ENDIF}
 end;
 
@@ -1038,7 +1038,7 @@ begin
     TEngineLevelBlockmap.Create(TBlockmapFactory.CreateBuilder, TBlockmapFactory.CreateLumpReader,
       TBlockmapFactory.CreateSlimeTrailRemover, ACommandLine, ALumps, AZone, AShutdown),
     LUdmf, AMusInfo, ARegistry, ARandom, ALumps, AZone, LRendererSteps);
-  G_ConfigureLevel(LLoader);
+  TGameRoutines.G_ConfigureLevel(LLoader);
   TMainRoutines.D_ConfigureLevel(LLoader);
 {$IFDEF OPENGL}
   // the GL nodes of the files added at startup (D_AddFile)
@@ -1066,7 +1066,7 @@ begin
   TRendererVoxels.R_ConfigureVoxelPalette(LDefaultPalette);
 {$ENDIF}
   TRendererTranslations.R_ConfigureTranslations(TPaletteFactory.CreateTranslationNames, APakFiles);
-  V_ConfigureGamma(TPaletteFactory.CreateGammaTables);
+  TVideoRoutines.V_ConfigureGamma(TPaletteFactory.CreateGammaTables);
   TRendererMain.R_ConfigureLightTables(LLightTables);
   TRendererPrecalc.R_ConfigurePrecalc(TPaletteFactory.CreatePrecalcTables);
 {$IF DEFINED(DOOM)}
@@ -1141,7 +1141,7 @@ begin
 {$IFDEF OPENGL}
   GL_ConfigureConsole(Result);
 {$ELSE}
-  V_ConfigureConsole(Result);
+  TDisplayModeRoutines.V_ConfigureConsole(Result);
 {$ENDIF}
   TTickRoutines.P_ConfigureTickerConsole(Result);
   P_ConfigureConsole(Result);
@@ -1195,16 +1195,16 @@ begin
   // players and the actors: psi_game keeps them for the properties of the classes of the scripts
   LActorContext := TEngineScriptActorContext.Create;
   LPlayers := TScriptHostFactory.CreatePlayers(TEngineScriptPlayers.Create(LActorContext), LGame);
-  PS_ConfigureMobjFunctions(
+  TScriptGameImports.PS_ConfigureMobjFunctions(
     TScriptHostFactory.CreateMobjInfo(TEngineScriptMobjInfo.Create, LGame), LPlayers);
-  PS_ConfigureActorFunctions(
+  TScriptGameImports.PS_ConfigureActorFunctions(
     TScriptHostFactory.CreateActors(TEngineScriptActors.Create(LActorContext), LActorContext,
       LPlayers, LGame),
     LActorContext);
   // PS_OVERLAY: the overlay is made by PS_Init with this canvas (screen, lumps, font and level time of the engine)
   TScriptOverlayImports.PS_ConfigureOverlay(TEngineOverlayCanvas.Create);
   // PS_GAME is a group of the unit ps_import: it asks these parts for the functions that are classes
-  PS_ConfigureGameFunctions(
+  TScriptImportRoutines.PS_ConfigureGameFunctions(
     TScriptHostFactory.CreateGameInfo(TEngineScriptGameInfo.Create, LGame),
     TScriptHostFactory.CreateTextures(TEngineScriptTextures.Create),
     TScriptHostFactory.CreateKeys(TEngineScriptKeyboard.Create(AContext), LGame));
@@ -1214,11 +1214,11 @@ begin
     TEngineScriptConsole.Create(AConsole, ADefaults), ARandom);
   LRegistry.AddGroup(LSystem as IScriptFunctionGroup);
   LRegistry.AddGroup(TScriptHostFactory.CreateFixedGroup(TEngineScriptRoutines.FixedRoutines));
-  PS_ConfigureSystem(LSystem);
+  TScriptSystemImports.PS_ConfigureSystem(LSystem);
   // what the compiler and the interpreter of the scripts use: the functions, the classes and the constants
   // that scripts see (one table for the compiler and the interpreter), the files they include and the game.
   // The defines are read at each compilation: -devparm is known after the composition
-  PS_ConfigureHostServices(TScriptHostFactory.CreateServices(LRegistry,
+  TScriptImportRoutines.PS_ConfigureHostServices(TScriptHostFactory.CreateServices(LRegistry,
     TScriptHostFactory.CreateClassCatalog(LGame),
     TScriptHostFactory.CreateConstants(TEngineScriptMobjConstants.Create, TEngineScriptGameConstants.Create,
       TEngineScriptWorldConstants.Create, TEngineScriptGroupConstants.Create),
@@ -1239,8 +1239,8 @@ begin
 {$ENDIF}
     end, ALog));
   // the events and the serializer of the script state warn through the log
-  PS_ConfigureStateServices(ALog);
-  PS_ConfigureSectorSpecials(
+  TScriptMainRoutines.PS_ConfigureStateServices(ALog);
+  TScriptMapImports.PS_ConfigureSectorSpecials(
     TScriptHostFactory.CreateSectorSpecialFunctions(TEngineScriptSectorSpecials.Create));
   PS_ConfigureDllLoader(TScriptHostFactory.CreateDllLoader(
     TEngineScriptDllSource.Create(APakFiles, ATempFiles),
@@ -1270,7 +1270,7 @@ begin
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher));
   W_ConfigureSpritePatches(LPatchBuilder);
   TRendererPk3Textures.R_ConfigurePK3Patches(LPatchBuilder);
-  R_ConfigurePK3Flats(TImagingFactory.CreateColorFlatBuilder(
+  TRendererPk3Textures.R_ConfigurePK3Flats(TImagingFactory.CreateColorFlatBuilder(
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher)));
 end;
 
@@ -1326,7 +1326,7 @@ begin
     TScreenshotFactory.CreateTargets(TEngineScreenshotFolders.Create(ASaveFileNames)),
     ASaveFileNames, ADisplay);
   TMainRoutines.D_ConfigureScreenshot(LScreenshot);
-  G_ConfigureScreenshot(LScreenshot);
+  TGameRoutines.G_ConfigureScreenshot(LScreenshot);
   TMenuRoutines.M_ConfigureScreenshot(LScreenshot);
 end;
 
@@ -1383,7 +1383,7 @@ begin
   TSaveGameRoutines.P_ConfigureFiles(LFiles);
   TMenuRoutines.M_ConfigureFiles(LFiles);
 {$ENDIF}
-  PS_ConfigureVariables(TEngineScriptVariablesFiles.Create(LFiles),
+  TScriptGlobalImports.PS_ConfigureVariables(TEngineScriptVariablesFiles.Create(LFiles),
     TEngineScriptVariablesFailure.Create);
   // lumpsize, lumpnum, numlumps and savelumptodisk
   W_ConfigureLumpCommands(TConsoleFactory.CreateLumpCommands(ARegistry, TEngineConsoleOutput.Create,
@@ -1917,7 +1917,7 @@ begin
   LParitySwitch := LParity;
   // The zone first: whatever is built next can already allocate from it
   LZoneCore := TEngineParityZone.Create(TZoneFactory.CreateAllocator(TEngineZoneMemory.Create), LParitySwitch);
-  Z_ConfigureZone(LZoneCore);
+  TZoneRoutines.Z_ConfigureZone(LZoneCore);
   // the classes of the engine use the same allocator, with the I_Error of the Z_* functions
   LZone := TEngineZoneAllocator.Create(LZoneCore, LShutdown);
   LLumps := TEngineLumps.Create;
@@ -1931,7 +1931,7 @@ begin
   LSaveFileNames := TCommandLineFactory.CreateSaveFileNames(LCommandLine,
     function: Boolean
     begin
-      Result := I_IsCDRomDrive;
+      Result := TSystemRoutines.I_IsCDRomDrive;
     end,
     procedure(APath: string)
     begin
@@ -2005,7 +2005,7 @@ begin
   ComposeActorDef(LLog, LPreprocessor, LRegistry, LLumps);
   ComposeInfoTables;
   ComposeTableExport(LCommandLine);
-  P_ConfigureAcs(TAcsFactory.CreateCompiler(TEngineAcsSourceProvider.Create, LLog),
+  TAcsScriptRoutines.P_ConfigureAcs(TAcsFactory.CreateCompiler(TEngineAcsSourceProvider.Create, LLog),
     TAcsFactory.CreateMachine(TEngineAcsHost.Create(LRandom, LZone), LLog));
   LEndScreenTick := ComposeEndoom(LLumps, LZone, LLog, LShutdown, LScreens);
   LNetGame := ComposeNetGame(LClock, LLog, LContext, LConsole, LEndScreenTick, LShutdown);

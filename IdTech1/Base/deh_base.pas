@@ -52,26 +52,6 @@ procedure DEH_ConfigureExport(const ADeh: IExportDehWriter; const ACsv: IExportC
 
 //==============================================================================
 //
-// DEH_CurrentSettings
-//
-//==============================================================================
-function DEH_CurrentSettings: TDStringList;
-
-//==============================================================================
-//
-// DEH_ActorDeclaration
-//
-//==============================================================================
-function DEH_ActorDeclaration(const AIndex: integer): string;
-//==============================================================================
-//
-// DEH_ParseText
-//
-//==============================================================================
-procedure DEH_ParseText(const ADehText: string);
-
-//==============================================================================
-//
 // DEH_ParseLumpName
 //
 //==============================================================================
@@ -106,27 +86,6 @@ procedure DEH_SaveCurrentSettings(const AFileName: string);
 
 //==============================================================================
 //
-// DEH_CurrentActordef
-//
-//==============================================================================
-function DEH_CurrentActordef: string;
-
-//==============================================================================
-//
-// DEH_CurrentWeapondef
-//
-//==============================================================================
-function DEH_CurrentWeapondef: string;
-
-//==============================================================================
-//
-// DEH_CurrentStateOwners
-//
-//==============================================================================
-function DEH_CurrentStateOwners: string;
-
-//==============================================================================
-//
 // DEH_PrintActions
 //
 //==============================================================================
@@ -145,13 +104,6 @@ procedure DEH_SaveMobjInfoCSV(const AFileName: string);
 //
 //==============================================================================
 procedure DEH_SaveStatesCSV(const AFileName: string);
-
-//==============================================================================
-//
-// DEH_SpritesCSV
-//
-//==============================================================================
-function DEH_SpritesCSV: TDStringList;
 
 //==============================================================================
 //
@@ -433,21 +385,6 @@ begin
   TDehBaseRoutines.DEH_ConfigureExport(ADeh, ACsv, AActorDef, AWeaponDef, AOwners, ASaver);
 end;
 
-function DEH_CurrentSettings: TDStringList;
-begin
-  Result := TDehBaseRoutines.DEH_CurrentSettings;
-end;
-
-function DEH_ActorDeclaration(const AIndex: integer): string;
-begin
-  Result := TDehBaseRoutines.DEH_ActorDeclaration(AIndex);
-end;
-
-procedure DEH_ParseText(const ADehText: string);
-begin
-  TDehBaseRoutines.DEH_ParseText(ADehText);
-end;
-
 function DEH_ParseLumpName(const ALumpName: string): boolean;
 begin
   Result := TDehBaseRoutines.DEH_ParseLumpName(ALumpName);
@@ -468,21 +405,6 @@ begin
   TDehBaseRoutines.DEH_SaveCurrentSettings(AFileName);
 end;
 
-function DEH_CurrentActordef: string;
-begin
-  Result := TDehBaseRoutines.DEH_CurrentActordef;
-end;
-
-function DEH_CurrentWeapondef: string;
-begin
-  Result := TDehBaseRoutines.DEH_CurrentWeapondef;
-end;
-
-function DEH_CurrentStateOwners: string;
-begin
-  Result := TDehBaseRoutines.DEH_CurrentStateOwners;
-end;
-
 procedure DEH_PrintActions;
 begin
   TDehBaseRoutines.DEH_PrintActions;
@@ -496,11 +418,6 @@ end;
 procedure DEH_SaveStatesCSV(const AFileName: string);
 begin
   TDehBaseRoutines.DEH_SaveStatesCSV(AFileName);
-end;
-
-function DEH_SpritesCSV: TDStringList;
-begin
-  Result := TDehBaseRoutines.DEH_SpritesCSV;
 end;
 
 procedure DEH_SaveSpritesCSV(const AFileName: string);
@@ -831,7 +748,7 @@ begin
     LCandidates := TDehackedFileNames.Candidates(AFileName,
       function(AName: string): string
       begin
-        Result := M_SaveFileName(AName);
+        Result := TArgvRoutines.M_SaveFileName(AName);
       end);
     for LIndex := 0 to Length(LCandidates) - 1 do
       LFileNames.Add(LCandidates[LIndex]);

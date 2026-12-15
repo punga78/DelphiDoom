@@ -108,8 +108,8 @@ begin
   if (FNumVertexes + ACount) >= FMaxVertexes then
   begin
     FMaxVertexes := FMaxVertexes + ACount + 1024;
-    TGlRenderRoutines.gld_vertexes := Z_Realloc(TGlRenderRoutines.gld_vertexes, FMaxVertexes * SizeOf(GLVertex), PU_LEVEL, nil);
-    TGlRenderRoutines.gld_texcoords := Z_Realloc(TGlRenderRoutines.gld_texcoords, FMaxVertexes * SizeOf(GLTexcoord), PU_LEVEL, nil);
+    TGlRenderRoutines.gld_vertexes := TZoneRoutines.Z_Realloc(TGlRenderRoutines.gld_vertexes, FMaxVertexes * SizeOf(GLVertex), PU_LEVEL, nil);
+    TGlRenderRoutines.gld_texcoords := TZoneRoutines.Z_Realloc(TGlRenderRoutines.gld_texcoords, FMaxVertexes * SizeOf(GLTexcoord), PU_LEVEL, nil);
   end;
 end;
 
@@ -126,7 +126,7 @@ begin
   if (TGlRenderRoutines.gld_vertexes <> nil) and (TGlRenderRoutines.gld_texcoords <> nil) then
   begin
     LSector := @TGlRenderRoutines.sectorloops[ASectorId];
-    LSector.loops := Z_Realloc(LSector.loops, SizeOf(GLLoopDef) * (LSector.loopcount + 1), PU_LEVEL, nil);
+    LSector.loops := TZoneRoutines.Z_Realloc(LSector.loops, SizeOf(GLLoopDef) * (LSector.loopcount + 1), PU_LEVEL, nil);
     LLoop := @LSector.loops[LSector.loopcount];
     LLoop.mode := GL_TRIANGLE_FAN;
     LLoop.vertexcount := ACount;
@@ -189,7 +189,7 @@ begin
         Result := LSectorClosed[sectorid];
       end);
 
-  Z_Free(LSectorClosed);
+  TZoneRoutines.Z_Free(LSectorClosed);
 end;
 
 {$IFDEF DOOM}

@@ -171,13 +171,13 @@ end;
 procedure TRendererCustomColormapRules.InitCustomColormaps;
 begin
   printf('R_InitCustomColormaps'#13#10);
-  R_InitCustomColormaps;
+  TRendererColormaps.R_InitCustomColormaps;
 end;
 
 procedure TRendererCustomColormapRules.ShutDownCustomColormaps;
 begin
   printf(#13#10 + 'R_ShutDownCustomColormaps');
-  R_ShutDownCustomColormaps;
+  TRendererColormaps.R_ShutDownCustomColormaps;
 end;
 
 procedure TRendererCustomColormapRules.RecalcColormaps;

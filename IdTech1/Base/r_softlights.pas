@@ -1737,7 +1737,7 @@ begin
   TRendererSoftLightsLocal.R_SetUpLightEffects(pass);
   TRendererSoftLightsLocal.R_SortDlights;
   TRendererSoftLightsLocal.R_GetVisLightProjections;
-  MT_Iterate(@TRendererSoftLightsLocal._DrawLightsMultiThread_thr, nil);
+  TWorkerRoutines.MT_Iterate(@TRendererSoftLightsLocal._DrawLightsMultiThread_thr, nil);
 end;
 
 end.

@@ -61,34 +61,10 @@ type
 
 //==============================================================================
 //
-// P_StartACS
-//
-//==============================================================================
-function P_StartACS(ANumber: integer; AMap: integer; AArgs: PByteArray;
-  AActivator: Pmobj_t; ALine: Pline_t; ASide: integer): boolean;
-
-//==============================================================================
-//
-// P_LoadACScripts
-//
-//==============================================================================
-procedure P_LoadACScripts(const ALump: integer);
-
-//==============================================================================
-//
 // TH_InterpretACS
 //
 //==============================================================================
 procedure TH_InterpretACS(AScript: Pacs_t);
-
-//==============================================================================
-//
-// P_ConfigureAcs
-// Gives the unit the compiler of the scripts of the maps and the machine that runs them.
-// The composition root calls it
-//
-//==============================================================================
-procedure P_ConfigureAcs(const ACompiler: IAcsCompiler; const AMachine: IAcsMachine);
 
 type
   /// <summary>
@@ -515,25 +491,9 @@ begin
     acs_vm.Unload;
 end;
 
-procedure P_ConfigureAcs(const ACompiler: IAcsCompiler; const AMachine: IAcsMachine);
-begin
-  TAcsScriptRoutines.P_ConfigureAcs(ACompiler, AMachine);
-end;
-
 procedure TH_InterpretACS(AScript: Pacs_t);
 begin
   TAcsScriptRoutines.TH_InterpretACS(AScript);
-end;
-
-procedure P_LoadACScripts(const ALump: integer);
-begin
-  TAcsScriptRoutines.P_LoadACScripts(ALump);
-end;
-
-function P_StartACS(ANumber: integer; AMap: integer; AArgs: PByteArray; AActivator: Pmobj_t; ALine: Pline_t;
-  ASide: integer): boolean;
-begin
-  Result := TAcsScriptRoutines.P_StartACS(ANumber, AMap, AArgs, AActivator, ALine, ASide);
 end;
 
 end.

@@ -33,27 +33,6 @@ unit r_cache_main;
 
 interface
 
-//==============================================================================
-//
-// R_Clear32Cache
-//
-//==============================================================================
-procedure R_Clear32Cache;
-
-//==============================================================================
-//
-// R_Init32Cache
-//
-//==============================================================================
-procedure R_Init32Cache;
-
-//==============================================================================
-//
-// R_ShutDown32Cache
-//
-//==============================================================================
-procedure R_ShutDown32Cache;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -85,21 +64,6 @@ uses
   c_cmds,
   r_cache_walls,
   r_cache_flats;
-
-procedure R_Clear32Cache;
-begin
-  TRendererCacheMain.R_Clear32Cache;
-end;
-
-procedure R_Init32Cache;
-begin
-  TRendererCacheMain.R_Init32Cache;
-end;
-
-procedure R_ShutDown32Cache;
-begin
-  TRendererCacheMain.R_ShutDown32Cache;
-end;
 
 //==============================================================================
 //

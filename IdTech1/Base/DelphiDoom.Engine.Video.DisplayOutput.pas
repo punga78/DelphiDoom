@@ -42,12 +42,12 @@ uses
 
 procedure TEngineDisplayOutput.SetPalette(const APalette: PByteArray);
 begin
-  I_SetPalette(APalette);
+  TVideoOutputRoutines.I_SetPalette(APalette);
 end;
 
 procedure TEngineDisplayOutput.ReadScreen32(const ADestination: Pointer);
 begin
-  I_ReadScreen32(ADestination);
+  TVideoOutputRoutines.I_ReadScreen32(ADestination);
 end;
 
 function TEngineDisplayOutput.IsScreenBottomUp: Boolean;
@@ -57,7 +57,7 @@ end;
 
 procedure TEngineDisplayOutput.ShutDownGraphics;
 begin
-  I_ShutDownGraphics;
+  TVideoOutputRoutines.I_ShutDownGraphics;
 end;
 
 end.

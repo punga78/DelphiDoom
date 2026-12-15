@@ -1555,7 +1555,7 @@ begin
     if target._type = Ord(MT_SORCBOSS) then
     begin
       dummy := 0;
-      P_StartACS(target.special, 0, PByteArray(@dummy), target, nil, 0);
+      TAcsScriptRoutines.P_StartACS(target.special, 0, PByteArray(@dummy), target, nil, 0);
     end
     else
     begin
@@ -2072,7 +2072,7 @@ begin
   begin
     ang := TRendererMain.R_PointToAngle2(inflictor.x, inflictor.y, target.x, target.y);
     mass := target.mass;
-    if (mass = 0) or (G_PlayingEngineVersion < VERSION204) then  // JVAL: 20180218 - VERSION 2.0.4.715 Change from (<> 0) to (= 0)
+    if (mass = 0) or (TGameRoutines.G_PlayingEngineVersion < VERSION204) then  // JVAL: 20180218 - VERSION 2.0.4.715 Change from (<> 0) to (= 0)
       thrust := 0
     else
       thrust := damage * (FRACUNIT div 8) * 150 div mass;
@@ -2248,7 +2248,7 @@ begin
   begin
     // Target actor is not intent on another actor,
     // so make him chase after source
-    if G_PlayingEngineVersion >= VERSION207 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
       ignore := TFriendRoutines.P_BothFriends(target, source) or TCommonFriendActions.P_InfightingImmune(target, source)
     else
       ignore := false;

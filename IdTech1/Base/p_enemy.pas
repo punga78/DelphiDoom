@@ -507,7 +507,7 @@ begin
   end
   else if (LTarget.health > 0) and (AActor.flags4_ex and MF4_EX_BACKINGMELEE <> 0) and not TFriendRoutines.P_BothFriends(AActor, AActor.target) then
   begin
-    if G_PlayingEngineVersion >= VERSION207 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
     begin
       LDist := TMapUtilRoutines.P_AproxDistance(LDeltax, LDeltay);
       if (AActor.info.missilestate <> 0) and

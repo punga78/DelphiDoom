@@ -200,9 +200,9 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(TFinaleData.RealPalette);
 {$ELSE}
-  I_SetPalette(TFinaleData.RealPalette);
+  TVideoOutputRoutines.I_SetPalette(TFinaleData.RealPalette);
 {$ENDIF}
-  Z_ChangeTag(pal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
 end;
 
 //==============================================================================
@@ -212,9 +212,9 @@ end;
 //==============================================================================
 class procedure TFinaleLocalRoutines.F_DeInitializeFade;
 begin
-  Z_Free(TFinaleData.Palette);
-  Z_Free(TFinaleData.PaletteDelta);
-  Z_Free(TFinaleData.RealPalette);
+  TZoneRoutines.Z_Free(TFinaleData.Palette);
+  TZoneRoutines.Z_Free(TFinaleData.PaletteDelta);
+  TZoneRoutines.Z_Free(TFinaleData.RealPalette);
 end;
 
 //==============================================================================
@@ -268,7 +268,7 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(TFinaleData.RealPalette);
 {$ELSE}
-  I_SetPalette(TFinaleData.RealPalette);
+  TVideoOutputRoutines.I_SetPalette(TFinaleData.RealPalette);
 {$ENDIF}
 end;
 

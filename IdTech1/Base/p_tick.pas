@@ -376,7 +376,7 @@ begin
     P_AnimateSurfaces;
 {$IF DEFINED(HERETIC)}
     TMobjBaseRoutines.P_RespawnSpecials;
-    P_AmbientSound;
+    TAmbientSoundRoutines.P_AmbientSound;
 {$ELSEIF DEFINED(HEXEN)}
 {$ELSE}
     TMobjBaseRoutines.P_RespawnSpecials;

@@ -37,20 +37,6 @@ uses
   r_defs,
   DelphiDoom.Renderer.Intf;
 
-//==============================================================================
-//
-// R_SortVisSprites
-//
-//==============================================================================
-procedure R_SortVisSprites;
-
-//==============================================================================
-//
-// R_SortVisSpritesMT
-//
-//==============================================================================
-procedure R_SortVisSpritesMT;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -85,16 +71,6 @@ var
   sort_policy: IRendererSpriteSortPolicy = nil;
   // the sprites with their keys, for the sorters (it grows, it is not allocated for a frame)
   sort_items: TArray<TRendererSortItem>;
-
-procedure R_SortVisSprites;
-begin
-  TRendererSpriteSort.R_SortVisSprites;
-end;
-
-procedure R_SortVisSpritesMT;
-begin
-  TRendererSpriteSort.R_SortVisSpritesMT;
-end;
 
 //==============================================================================
 //

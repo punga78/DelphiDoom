@@ -212,7 +212,7 @@ end;
 
 procedure TDoomLevelRules.AfterNodes(AMapLump: Integer);
 begin
-  if TGameSession.PreparingDemoPlayback and (G_PlayingEngineVersion < VERSION110) and (TSetupBaseRoutines.numlines < 32768) and
+  if TGameSession.PreparingDemoPlayback and (TGameRoutines.G_PlayingEngineVersion < VERSION110) and (TSetupBaseRoutines.numlines < 32768) and
      (TSetupBaseRoutines.numsides < 32768) and not TUdmfState.hasudmfdata then
     FVanillaNodes.Load(AMapLump);
 end;
@@ -233,7 +233,7 @@ end;
 procedure TDoomLevelRules.SpawnDeathmatchPlayer(APlayer: Integer);
 begin
   TGameSession.Players[APlayer].mo := nil;
-  G_DeathMatchSpawnPlayer(APlayer);
+  TGameRoutines.G_DeathMatchSpawnPlayer(APlayer);
 end;
 
 procedure TDoomLevelRules.AfterDeathmatchSpawn;
@@ -383,7 +383,7 @@ begin
          (LMobjs[LInner].z = LMobjs[LIndex].z) then
         LMobjs[LInner].flags2_ex := LMobjs[LInner].flags2_ex or MF2_EX_DONTDRAW;
 
-  Z_Free(LMobjs);
+  TZoneRoutines.Z_Free(LMobjs);
 end;
 
 procedure TDoomLevelRules.AfterThingsLoaded;

@@ -42,27 +42,6 @@ uses
   d_delphi,
   DelphiDoom.Audio.Sound.Intf;
 
-//==============================================================================
-//
-// S_GetSoundNumForName
-//
-//==============================================================================
-function S_GetSoundNumForName(const ASfxName: string): integer;
-
-//==============================================================================
-//
-// S_GetSoundNameForNum
-//
-//==============================================================================
-function S_GetSoundNameForNum(const ASfxNumber: integer): string;
-
-//==============================================================================
-//
-// S_GetMusicNumForName
-//
-//==============================================================================
-function S_GetMusicNumForName(const AMusicName: string): integer;
-
 type
   /// <summary>
   ///   The routines of the sound and music tables, as static methods
@@ -117,21 +96,6 @@ var
   sound_numbers: ISfxNumberResolver = nil;
   // given by the composition root (S_ConfigureMusicNumbers)
   music_numbers: IMusicNumberResolver = nil;
-
-function S_GetSoundNumForName(const ASfxName: string): integer;
-begin
-  Result := TSoundsRoutines.S_GetSoundNumForName(ASfxName);
-end;
-
-function S_GetSoundNameForNum(const ASfxNumber: integer): string;
-begin
-  Result := TSoundsRoutines.S_GetSoundNameForNum(ASfxNumber);
-end;
-
-function S_GetMusicNumForName(const AMusicName: string): integer;
-begin
-  Result := TSoundsRoutines.S_GetMusicNumForName(AMusicName);
-end;
 
 //==============================================================================
 //

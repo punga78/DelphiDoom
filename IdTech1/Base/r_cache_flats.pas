@@ -520,7 +520,7 @@ begin
         {$I R_ReadDC32Cache_Loop1.inc}
 {$ENDIF}
       end;
-      Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
     end;
     if (detailLevel >= DL_NORMAL) and (pds.scale = ds64x64) and (pds.size = FS64x64) then
     begin

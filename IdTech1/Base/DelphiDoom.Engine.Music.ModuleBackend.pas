@@ -41,7 +41,7 @@ uses
 
 procedure TModuleMusicBackend.Initialize;
 begin
-  I_InitMik;
+  TMikRoutines.I_InitMik;
 end;
 
 procedure TModuleMusicBackend.Shutdown;
@@ -60,7 +60,7 @@ begin
     Exit;
   end;
 
-  I_PlayMik(AData, ASize);
+  TMikRoutines.I_PlayMik(AData, ASize);
   TMikRoutines.I_SetMusicVolumeMik(snd_MusicVolume);
   Result := TMusicRegisterResult.Registered;
 end;

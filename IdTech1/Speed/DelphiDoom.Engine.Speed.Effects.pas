@@ -95,7 +95,7 @@ begin
   LHeader := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
   LRate := LHeader[2] or (LHeader[3] shl 8);
   LSamples := LHeader[4] or (LHeader[5] shl 8) or (LHeader[6] shl 16) or (LHeader[7] shl 24);
-  Z_ChangeTag(LHeader, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LHeader, PU_CACHE);
   if (LRate > 0) and (LSamples > 0) then
     Result := LSamples * TICS_PER_SECOND div LRate + 1;
 end;

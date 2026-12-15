@@ -65,7 +65,7 @@ begin
     exit;
 
   // Exit if playing old engine demo or in compatibility mode
-  if G_NeedsCompatibilityMode then
+  if TGameRoutines.G_NeedsCompatibilityMode then
     exit;
 
   if TMobjGameRules.HitFloorIgnoredByVersion then
@@ -74,7 +74,7 @@ begin
   ss := thing.subsector;
 
   if ss.flags and SSF_BRIDGE <> 0 then
-    if G_PlayingEngineVersion >= VERSION204 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION204 then
       exit;
 
   sec := ss.sector;
@@ -86,7 +86,7 @@ begin
     exit;
 
   // JVAL: 3d Floors
-  if G_PlayingEngineVersion >= VERSION122 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION122 then
     z := thing.floorz
   else
     z := ONFLOORZ;

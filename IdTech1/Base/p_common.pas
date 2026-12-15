@@ -2638,7 +2638,7 @@ end;
 //==============================================================================
 class procedure TCommonAttackActions.P_BulletSlope(mo: Pmobj_t);
 begin
-  if G_PlayingEngineVersion >= 207 then
+  if TGameRoutines.G_PlayingEngineVersion >= 207 then
   begin
     TCommonAttackActionsLocal.P_DoBulletSlope(mo, MF2_EX_FRIEND);
     if TMapAim.LineTarget = nil then
@@ -2738,7 +2738,7 @@ begin
   begin
     if not actor.state.params.IsComputed[1] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[1]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[1]);
       actor.state.params.IntVal[1] := newstate;
     end
     else
@@ -2782,7 +2782,7 @@ begin
   begin
     if not actor.state.params.IsComputed[1] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[1]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[1]);
       actor.state.params.IntVal[1] := newstate;
     end
     else
@@ -2810,7 +2810,7 @@ begin
   begin
     if not actor.state.params.IsComputed[1] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[1]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[1]);
       actor.state.params.IntVal[1] := newstate;
     end
     else
@@ -3835,7 +3835,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -3863,7 +3863,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -3891,7 +3891,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -3922,7 +3922,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -3953,7 +3953,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -3984,7 +3984,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4015,7 +4015,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4046,7 +4046,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4077,7 +4077,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4108,7 +4108,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4139,7 +4139,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4170,7 +4170,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4198,7 +4198,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4226,7 +4226,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4254,7 +4254,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4280,7 +4280,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4306,7 +4306,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4332,7 +4332,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4358,7 +4358,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4384,7 +4384,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4410,7 +4410,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4438,7 +4438,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4466,7 +4466,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4494,7 +4494,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4520,7 +4520,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4546,7 +4546,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4572,7 +4572,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4598,7 +4598,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4624,7 +4624,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4650,7 +4650,7 @@ begin
   begin
     if not actor.state.params.IsComputed[2] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[2]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := newstate;
     end
     else
@@ -4909,7 +4909,7 @@ begin
     sndidx := actor.state.params.IntVal[0]
   else
   begin
-    sndidx := S_GetSoundNumForName(actor.state.params.StrVal[0]);
+    sndidx := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[0]);
     actor.state.params.IntVal[0] := sndidx;
   end;
 
@@ -4954,7 +4954,7 @@ begin
         sndidx := actor.state.params.IntVal[i]
       else
       begin
-        sndidx := S_GetSoundNumForName(actor.state.params.StrVal[i]);
+        sndidx := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[i]);
         actor.state.params.IntVal[i] := sndidx;
       end;
       sidxs.Add(sndidx);
@@ -6526,7 +6526,7 @@ begin
 
   if not actor.state.params.IsComputed[idx] then
   begin
-    newstate := P_GetStateFromName(actor, actor.state.params.StrVal[idx]);
+    newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[idx]);
     actor.state.params.IntVal[idx] := newstate;
   end
   else
@@ -8488,7 +8488,7 @@ begin
       sndidx := actor.state.params.IntVal[1]
     else
     begin
-      sndidx := S_GetSoundNumForName(actor.state.params.StrVal[1]);
+      sndidx := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[1]);
       actor.state.params.IntVal[1] := sndidx;
     end;
     if sndidx > 0 then
@@ -8502,7 +8502,7 @@ begin
       sndidx := actor.state.params.IntVal[2]
     else
     begin
-      sndidx := S_GetSoundNumForName(actor.state.params.StrVal[2]);
+      sndidx := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[2]);
       actor.state.params.IntVal[2] := sndidx;
     end;
     if sndidx > 0 then
@@ -8537,7 +8537,7 @@ begin
       sndidx := actor.state.params.IntVal[3]
     else
     begin
-      sndidx := S_GetSoundNumForName(actor.state.params.StrVal[3]);
+      sndidx := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[3]);
       actor.state.params.IntVal[3] := sndidx;
     end;
     if sndidx > 0 then
@@ -8957,7 +8957,7 @@ begin
     MeleeSound := actor.state.params.IntVal[0]
   else
   begin
-    MeleeSound := S_GetSoundNumForName(actor.state.params.StrVal[1]);
+    MeleeSound := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[1]);
     actor.state.params.IntVal[1] := MeleeSound;
   end;
 
@@ -9971,7 +9971,7 @@ end;
 //==============================================================================
 class function TCommonGameDependentActions.P_GetPlayerMeleeRange(const p: Pplayer_t): fixed_t;
 begin
-  if G_NeedsCompatibilityMode then
+  if TGameRoutines.G_NeedsCompatibilityMode then
     result :=
 {$IFDEF STRIFE}PLAYERMELEERANGE
 {$ELSE}MELEERANGE
@@ -10714,7 +10714,7 @@ begin
     hitsound := actor.state.params.IntVal[2]
   else
   begin
-    hitsound := S_GetSoundNumForName(actor.state.params.StrVal[2]);
+    hitsound := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[2]);
     actor.state.params.IntVal[2] := hitsound;
   end;
 
@@ -10932,7 +10932,7 @@ begin
 
   if not actor.state.params.IsComputed[0] then
   begin
-    state := P_GetStateFromName(actor, actor.state.params.StrVal[0]);
+    state := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
     actor.state.params.IntVal[0] := state;
   end
   else
@@ -10942,7 +10942,7 @@ begin
     sound := actor.state.params.IntVal[2]
   else
   begin
-    sound := S_GetSoundNumForName(actor.state.params.StrVal[1]);
+    sound := TSoundsRoutines.S_GetSoundNumForName(actor.state.params.StrVal[1]);
     actor.state.params.IntVal[1] := sound;
   end;
 
@@ -11096,7 +11096,7 @@ begin
   begin
     if not actor.state.params.IsComputed[0] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[0]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
       actor.state.params.IntVal[0] := newstate;
     end
     else
@@ -11135,7 +11135,7 @@ begin
   begin
     if not actor.state.params.IsComputed[0] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[0]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
       actor.state.params.IntVal[0] := newstate;
     end
     else
@@ -11170,7 +11170,7 @@ begin
   begin
     if not actor.state.params.IsComputed[0] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[0]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
       actor.state.params.IntVal[0] := newstate;
     end
     else
@@ -11209,7 +11209,7 @@ begin
   begin
     if not actor.state.params.IsComputed[0] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[0]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
       actor.state.params.IntVal[0] := newstate;
     end
     else
@@ -11245,7 +11245,7 @@ begin
   begin
     if not actor.state.params.IsComputed[0] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[0]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
       actor.state.params.IntVal[0] := newstate;
     end
     else
@@ -11883,7 +11883,7 @@ begin
   begin
     if not actor.state.params.IsComputed[0] then
     begin
-      newstate := P_GetStateFromName(actor, actor.state.params.StrVal[0]);
+      newstate := TStateNamesRoutines.P_GetStateFromName(actor, actor.state.params.StrVal[0]);
       actor.state.params.IntVal[0] := newstate;
     end
     else
@@ -12101,7 +12101,7 @@ begin
     hitsound := psp.state.params.IntVal[3]
   else
   begin
-    hitsound := S_GetSoundNumForName(psp.state.params.StrVal[3]);
+    hitsound := TSoundsRoutines.S_GetSoundNumForName(psp.state.params.StrVal[3]);
     psp.state.params.IntVal[3] := hitsound;
   end;
 
@@ -12135,7 +12135,7 @@ begin
     sndid := psp.state.params.IntVal[0]
   else
   begin
-    sndid := S_GetSoundNumForName(psp.state.params.StrVal[0]);
+    sndid := TSoundsRoutines.S_GetSoundNumForName(psp.state.params.StrVal[0]);
     psp.state.params.IntVal[0] := sndid;
   end;
 

@@ -1321,10 +1321,10 @@ begin
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
-    I_SetPalette(pal);
+    TVideoOutputRoutines.I_SetPalette(pal);
 {$ENDIF}
     TVideoRoutines.V_SetPalette(pal);
-    Z_ChangeTag(palette, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(STARTSCOURGEPAL);
   end;
 end;
@@ -1352,10 +1352,10 @@ begin
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
-    I_SetPalette(pal);
+    TVideoOutputRoutines.I_SetPalette(pal);
 {$ENDIF}
     TVideoRoutines.V_SetPalette(pal);
-    Z_ChangeTag(palette, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(pl);
   end;
 end;
@@ -1989,10 +1989,10 @@ begin
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
-    I_SetPalette(pal);
+    TVideoOutputRoutines.I_SetPalette(pal);
 {$ENDIF}
     TVideoRoutines.V_SetPalette(pal);
-    Z_ChangeTag(palette, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(STARTHOLYPAL);
   end;
   TSoundRoutines.S_StartSound(player.mo, Ord(SFX_CHOLY_FIRE));
@@ -2020,10 +2020,10 @@ begin
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
-    I_SetPalette(pal);
+    TVideoOutputRoutines.I_SetPalette(pal);
 {$ENDIF}
     TVideoRoutines.V_SetPalette(pal);
-    Z_ChangeTag(palette, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(pl);
   end;
 end;

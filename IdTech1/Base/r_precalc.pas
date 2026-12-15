@@ -40,20 +40,6 @@ uses
   m_fixed,
   DelphiDoom.Palette.Intf;
 
-//==============================================================================
-//
-// R_InitPrecalc
-//
-//==============================================================================
-procedure R_InitPrecalc;
-
-//==============================================================================
-//
-// R_ShutDownPrecalc
-//
-//==============================================================================
-procedure R_ShutDownPrecalc;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -118,16 +104,6 @@ type
 
 var
   precalc_tables: IPrecalcTables = nil;
-
-procedure R_InitPrecalc;
-begin
-  TRendererPrecalc.R_InitPrecalc;
-end;
-
-procedure R_ShutDownPrecalc;
-begin
-  TRendererPrecalc.R_ShutDownPrecalc;
-end;
 
 //==============================================================================
 //

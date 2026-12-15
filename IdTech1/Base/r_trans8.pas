@@ -439,7 +439,7 @@ begin
   approxcolorindexarray := @TRendererTrans8Data.approxcolorstruct[0].table[0];
   TRendererTrans8Data.currpalettehash := TRendererTrans8Data.approxcolorstruct[0].hash[0];
 
-  Z_ChangeTag(LPal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
   trans8tablescalced := true;
 end;
 

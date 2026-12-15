@@ -33,13 +33,6 @@ interface
 uses
   DelphiDoom.Console.Intf;
 
-//==============================================================================
-//
-// C_RegisterUtilityCommands
-//
-//==============================================================================
-procedure C_RegisterUtilityCommands;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -61,11 +54,6 @@ uses
 
 var
   utility_commands: IConsoleCommandGroup = nil;
-
-procedure C_RegisterUtilityCommands;
-begin
-  TConsoleUtilityRoutines.C_RegisterUtilityCommands;
-end;
 
 //==============================================================================
 //

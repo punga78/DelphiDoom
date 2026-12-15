@@ -724,7 +724,7 @@ begin
     TGlSceneSharedPalette.Build(System.PByte(LPlpal), System.PByte(TRendererMain.fixedcolormap), TGlTextureRoutines.transparent_pal_index,
       System.PByte(@LPal));
 
-    Z_ChangeTag(LPlaypal, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(LPlaypal, PU_CACHE);
     TGlDefsState.gld_ColorTableEXT(GL_SHARED_TEXTURE_PALETTE_EXT, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, @LPal);
   end
   else

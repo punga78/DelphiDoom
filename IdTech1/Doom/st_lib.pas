@@ -537,7 +537,7 @@ var
 begin
   p := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
   ST_DrawPatch(x, y, p);
-  Z_ChangeTag(p, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(p, PU_CACHE);
 end;
 
 end.

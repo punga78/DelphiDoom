@@ -1234,11 +1234,11 @@ var
 begin
   for i := 0 to maxvisplane3d do
   begin
-    Z_Free(visplanes3d[i].vis.top);
-    Z_Free(visplanes3d[i].vis.bottom);
-    Z_Free(visplanes3d[i].vis);
-    Z_Free(visplanes3d[i].realtop);
-    Z_Free(visplanes3d[i].realbottom);
+    TZoneRoutines.Z_Free(visplanes3d[i].vis.top);
+    TZoneRoutines.Z_Free(visplanes3d[i].vis.bottom);
+    TZoneRoutines.Z_Free(visplanes3d[i].vis);
+    TZoneRoutines.Z_Free(visplanes3d[i].realtop);
+    TZoneRoutines.Z_Free(visplanes3d[i].realbottom);
   end;
   maxvisplane3d := -1;
 end;

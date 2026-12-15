@@ -36,13 +36,6 @@ uses
   DelphiDoom.ScriptHost.SectorSpecials.Functions.Intf;
 
 //==============================================================================
-//
-// PS_ConfigureSectorSpecials
-//
-//==============================================================================
-procedure PS_ConfigureSectorSpecials(const AFunctions: IScriptSectorSpecialFunctions);
-
-//==============================================================================
 // PS_Ceiling_CrushAndRaise
 //
 // Action 42
@@ -925,11 +918,6 @@ var
 class procedure TScriptMapImports.PS_ConfigureSectorSpecials(const AFunctions: IScriptSectorSpecialFunctions);
 begin
   ps_sectorspecials_ref := AFunctions;
-end;
-
-procedure PS_ConfigureSectorSpecials(const AFunctions: IScriptSectorSpecialFunctions);
-begin
-  TScriptMapImports.PS_ConfigureSectorSpecials(AFunctions);
 end;
 
 //==============================================================================

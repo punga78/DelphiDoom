@@ -37,20 +37,6 @@ uses
 
 //==============================================================================
 //
-// G_DoPlayDemo
-//
-//==============================================================================
-procedure G_DoPlayDemo;
-
-//==============================================================================
-//
-// G_DeferedPlayDemo
-//
-//==============================================================================
-function G_DeferedPlayDemo(const AName: string): boolean;
-
-//==============================================================================
-//
 // G_CmdPlayDemo
 //
 //==============================================================================
@@ -138,16 +124,6 @@ uses
 var
   // given by the composition root
   g_files_ref: IEngineFiles = nil;
-
-procedure G_DoPlayDemo;
-begin
-  TGameDemoRoutines.G_DoPlayDemo;
-end;
-
-function G_DeferedPlayDemo(const AName: string): boolean;
-begin
-  Result := TGameDemoRoutines.G_DeferedPlayDemo(AName);
-end;
 
 procedure G_CmdPlayDemo(const AName: string);
 begin
@@ -253,7 +229,7 @@ begin
     if TGameSession.SingleDemo then
       I_Quit;
 
-    Z_Free(TGameDemoData.demoBuffer);
+    TZoneRoutines.Z_Free(TGameDemoData.demoBuffer);
     G_FinishedDemoPlayback;
     TGameSession.ResetForNewGame;
     TMainRoutines.D_AdvanceDemo;
@@ -267,7 +243,7 @@ begin
     TGameDemoData.demo_p := @TGameDemoData.demo_p[1];
 
     TGameDemoRoutines.G_Files.WriteFile(demoname, TGameDemoData.demobuffer, TDelphiRoutines.pDiff(TGameDemoData.demo_p, TGameDemoData.demobuffer, SizeOf(byte)));
-    Z_Free(TGameDemoData.demobuffer);
+    TZoneRoutines.Z_Free(TGameDemoData.demobuffer);
     TGameSession.DemoRecording := false;
     I_Error('G_CheckDemoStatus(): Demo %s recorded', [demoname]);
   end;
@@ -342,7 +318,7 @@ begin
 
   // Free the old buffer and point the demo pointers at the new buffer.
 
-  Z_Free(TGameDemoData.demobuffer);
+  TZoneRoutines.Z_Free(TGameDemoData.demobuffer);
 
   TGameDemoData.demobuffer := LNew_demobuffer;
   TGameDemoData.demo_p := LNew_demop;
@@ -465,7 +441,7 @@ var
 begin
   LDmname := AName;
   if not TDelphiRoutines.fexists(LDmname) then
-    if M_CheckParmCDROM then
+    if TArgvRoutines.M_CheckParmCDROM then
       LDmname := CD_WORKDIR + LDmname;
   if TDelphiRoutines.fexists(LDmname) then
   begin

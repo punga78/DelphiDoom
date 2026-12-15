@@ -33,13 +33,6 @@ interface
 uses
   DelphiDoom.Renderer.Intf;
 
-//==============================================================================
-//
-// R_InitAspect
-//
-//==============================================================================
-procedure R_InitAspect;
-
 var
   widescreensupport: Boolean = true;
   excludewidescreenplayersprites: Boolean = true;
@@ -89,11 +82,6 @@ uses
 var
   relative_aspect: Double = 1.0;
   monitor_aspect: IRendererMonitorAspect = nil;
-
-procedure R_InitAspect;
-begin
-  TRendererAspect.R_InitAspect;
-end;
 
 //==============================================================================
 //

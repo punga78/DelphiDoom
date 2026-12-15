@@ -400,7 +400,7 @@ begin
     // JVAL: player.mo health will be restored in G_RiftPlayer
     player.health := healing;
     // JVAL: 20171217
-    if G_PlayingEngineVersion >= VERSION204 then
+    if TGameRoutines.G_PlayingEngineVersion >= VERSION204 then
     begin
       mo := player.mo;
       if mo <> nil then
@@ -1446,7 +1446,7 @@ begin
     begin
       // if not intent on another player,
       // chase after this one
-      if G_PlayingEngineVersion >= VERSION207 then
+      if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
         ignore := TFriendRoutines.P_BothFriends(target, source) or TCommonFriendActions.P_InfightingImmune(target, source)
       else
         ignore := false;
@@ -1480,7 +1480,7 @@ end;
 //==============================================================================
 class function TInterGameRules.NeedsCompatibility: boolean;
 begin
-  result := G_NeedsCompatibilityMode;
+  result := TGameRoutines.G_NeedsCompatibilityMode;
 end;
 
 end.

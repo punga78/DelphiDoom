@@ -1271,7 +1271,7 @@ begin
   begin
     TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.ceilingclip[start], SizeOf(TRendererPlane.ceilingclip[0]) * (TRendererSegs.rw_stopx - start));
 {$IFDEF DEBUG}
-    R_CheckClipTable(@TRendererPlane.ceilingclip, start, TRendererSegs.rw_stopx - 1);
+    TRendererDebug.R_CheckClipTable(@TRendererPlane.ceilingclip, start, TRendererSegs.rw_stopx - 1);
 {$ENDIF}
     pds.sprtopclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
     TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - start;
@@ -1282,7 +1282,7 @@ begin
   begin
     TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.floorclip[start], SizeOf(TRendererPlane.floorclip[0]) * (TRendererSegs.rw_stopx - start));
 {$IFDEF DEBUG}
-    R_CheckClipTable(@TRendererPlane.floorclip, start, TRendererSegs.rw_stopx - 1);
+    TRendererDebug.R_CheckClipTable(@TRendererPlane.floorclip, start, TRendererSegs.rw_stopx - 1);
 {$ENDIF}
     pds.sprbottomclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
     TRendererPlane.lastopening := TRendererPlane.lastopening + TRendererSegs.rw_stopx - start;
@@ -1946,7 +1946,7 @@ begin
   begin
     TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.ceilingclip[start], SizeOf(TRendererPlane.ceilingclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
-    R_CheckClipTable(@TRendererPlane.ceilingclip, start, rw_stopx - 1);
+    TRendererDebug.R_CheckClipTable(@TRendererPlane.ceilingclip, start, rw_stopx - 1);
 {$ENDIF}
     pds.sprtopclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
     TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - start;
@@ -1957,7 +1957,7 @@ begin
   begin
     TDelphiRoutines.memcpy(@TRendererPlane.openings[TRendererPlane.lastopening], @TRendererPlane.floorclip[start], SizeOf(TRendererPlane.floorclip[0]) * (rw_stopx - start));
 {$IFDEF DEBUG}
-    R_CheckClipTable(@TRendererPlane.floorclip, start, rw_stopx - 1);
+    TRendererDebug.R_CheckClipTable(@TRendererPlane.floorclip, start, rw_stopx - 1);
 {$ENDIF}
     pds.sprbottomclip := PSmallIntArray(@TRendererPlane.openings[TRendererPlane.lastopening - start]);
     TRendererPlane.lastopening := TRendererPlane.lastopening + rw_stopx - start;

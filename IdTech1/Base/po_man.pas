@@ -1938,7 +1938,7 @@ begin
       TPolyobjLocalRoutines.TranslateToStartSpot(mt.angle, mt.x * FRACUNIT, mt.y * FRACUNIT);
     inc(mt);
   end;
-  Z_Free(data);
+  TZoneRoutines.Z_Free(data);
   // check for a startspot without an anchor point
   for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
   begin

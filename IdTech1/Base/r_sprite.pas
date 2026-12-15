@@ -3059,7 +3059,7 @@ begin
   inc(TRendererSpriteLocal.numspritejobs);
   if TRendererSpriteLocal.numspritejobs >= TRendererSpriteLocal.maxspritejobs then
   begin
-    TRendererSpriteLocal.spritejobs := Z_Realloc(TRendererSpriteLocal.spritejobs, TRendererSpriteLocal.numspritejobs * SizeOf(spriterenderinfo_t), PU_STATIC, nil);
+    TRendererSpriteLocal.spritejobs := TZoneRoutines.Z_Realloc(TRendererSpriteLocal.spritejobs, TRendererSpriteLocal.numspritejobs * SizeOf(spriterenderinfo_t), PU_STATIC, nil);
     TRendererSpriteLocal.maxspritejobs := TRendererSpriteLocal.numspritejobs;
   end;
   result := @TRendererSpriteLocal.spritejobs[TRendererSpriteLocal.numspritejobs - 1];

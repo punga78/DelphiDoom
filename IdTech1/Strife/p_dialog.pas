@@ -986,7 +986,7 @@ begin
           ADialogs[LIndex].choices[LSubIndex].needitems[LItemIndex] := P_IdFromXlat(ADialogs[LIndex].choices[LSubIndex].needitems[LItemIndex]);
       end;
     end;
-    Z_Free(LOldDialogs);
+    TZoneRoutines.Z_Free(LOldDialogs);
   end
   else
     TWadRoutines.W_ReadLump(LLumpNumber, ADialogs);

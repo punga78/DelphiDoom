@@ -169,7 +169,7 @@ begin
     if Assigned(LSn) then
       LSn.m_sprev := LSp;
 
-    Z_Free(ANode);
+    TZoneRoutines.Z_Free(ANode);
     result := LTn;
   end
   else

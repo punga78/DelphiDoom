@@ -287,7 +287,7 @@ var
   LSettings: TNetSyncSettings;
 begin
   // I_InitNetwork sets netgame and what the command line says
-  I_InitNetwork;
+  TNetOptionRoutines.I_InitNetwork;
 
   TGameSession.ConsolePlayer := TNetOptionRoutines.net_consoleplayer;
   TGameSession.displayplayer := TNetOptionRoutines.net_consoleplayer;
@@ -450,7 +450,7 @@ begin
         TMenuRoutines.M_Ticker;
         FConsole.Tick;
         TRendererInterpolation.interpolationstarttime := FClock.Steps(TICRATE) * $10000; // I_GetFracTime;
-        G_Ticker;
+        TGameRoutines.G_Ticker;
         Inc(TGameSession.GameTic);
 
         // modify command for duplicated tics
@@ -487,7 +487,7 @@ begin
     FEndScreenTick;
     TMenuRoutines.M_Ticker;
     FConsole.Tick;
-    G_Ticker;
+    TGameRoutines.G_Ticker;
     Inc(TGameSession.GameTic);
     FSync.EndSingleTic;
     TNetLoopState.firstinterpolation := true;

@@ -950,7 +950,7 @@ begin
     TVideoRoutines.V_DrawPatchZoomed(cx, cy, SCN_TMP, THudRoutines.hu_font[c], false, fraczoom);
     cx := cx + w * fraczoom div FRACUNIT;
   end;
-  Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
   TVideoRoutines.v_translation := oldtranslation;
 
   result.x := cx;
@@ -2034,7 +2034,7 @@ begin
   for i := 0 to Ord(load_end) - 1 do
   begin
     TDelphiRoutines.ZeroMemory(@TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t));
-    fname := TSaveSlotRoutines.M_SafeFilePath(M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(i, '\name'));
+    fname := TSaveSlotRoutines.M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(i, '\name'));
     LoadMenu[i].status := 0;
     if TDelphiRoutines.fexists(fname) then
     begin
@@ -2049,10 +2049,10 @@ begin
             savegamestrings[i] := savegamestrings[i] + Chr(buf[j]);
         LoadMenu[i].status := 1;
 
-        fname := TSaveSlotRoutines.M_SafeFilePath(M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(i, '\sshot'));
+        fname := TSaveSlotRoutines.M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(i, '\sshot'));
         if TDelphiRoutines.fexists(fname) then
         begin
-          Z_Free(buf);
+          TZoneRoutines.Z_Free(buf);
           len := M_Files.ReadFile(fname, pointer(buf));
           if len = SizeOf(menuscreenbuffer_t) then
             TDelphiRoutines.memcpy(@TMenuLocalRoutines.savegameshots[i], buf, SizeOf(menuscreenbuffer_t))
@@ -2061,7 +2061,7 @@ begin
         end;
 
       end;
-      Z_Free(buf);
+      TZoneRoutines.Z_Free(buf);
     end;
   end;
 end;
@@ -2167,7 +2167,7 @@ begin
   TSaveSlotRoutines.M_ToCurr();
 
   // use safe & portable filepath concatenation for Choco
-  name := TSaveSlotRoutines.M_SafeFilePath(M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(choice, ''));
+  name := TSaveSlotRoutines.M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(choice, ''));
 
   TGameRoutines.G_ReadCurrent(name);
   TMenuLocalRoutines.quickSaveSlot := choice;
@@ -2421,7 +2421,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThis1;
 begin
   TMenuRoutines.inhelpscreens := true;
-  V_PageDrawer(pg_HELP1);
+  TVideoRoutines.V_PageDrawer(pg_HELP1);
 end;
 
 //==============================================================================
@@ -2433,7 +2433,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThis2;
 begin
   TMenuRoutines.inhelpscreens := true;
-  V_PageDrawer(pg_HELP2);
+  TVideoRoutines.V_PageDrawer(pg_HELP2);
 end;
 
 //==============================================================================
@@ -2444,7 +2444,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThisExt;
 begin
   TMenuRoutines.inhelpscreens := true;
-  V_PageDrawer(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TMenuLocalRoutines.extrahelpscreens.Numbers[extrahelpscreens_idx])));
+  TVideoRoutines.V_PageDrawer(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TMenuLocalRoutines.extrahelpscreens.Numbers[extrahelpscreens_idx])));
 end;
 
 //==============================================================================
@@ -2457,7 +2457,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThis3;
 begin
   TMenuRoutines.inhelpscreens := true;
-  V_PageDrawer(pg_HELP3);
+  TVideoRoutines.V_PageDrawer(pg_HELP3);
 end;
 
 //==============================================================================
@@ -3470,7 +3470,7 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.GL_ChangeFullScreen(not fullscreen);
 {$ELSE}
-  I_ChangeFullScreen((fullscreen + 1) mod NUMFULLSCREEN_MODES);
+  TVideoOutputRoutines.I_ChangeFullScreen((fullscreen + 1) mod NUMFULLSCREEN_MODES);
 {$ENDIF}
 end;
 
@@ -4662,10 +4662,10 @@ begin
 {$IFDEF OPENGL}
           TGlMainRoutines.I_SetPalette(palette);
 {$ELSE}
-          I_SetPalette(palette);
+          TVideoOutputRoutines.I_SetPalette(palette);
 {$ENDIF}
           TVideoRoutines.V_SetPalette(palette);
-          Z_ChangeTag(palette, PU_CACHE);
+          TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
           result := true;
           exit;
         end;
@@ -4676,7 +4676,7 @@ begin
 {$IFDEF OPENGL}
             TGlMainRoutines.GL_ChangeFullScreen(not fullscreen);
 {$ELSE}
-            I_ChangeFullScreen((fullscreen + 1) mod NUMFULLSCREEN_MODES);
+            TVideoOutputRoutines.I_ChangeFullScreen((fullscreen + 1) mod NUMFULLSCREEN_MODES);
 {$ENDIF}
             result := true;
             exit;
@@ -4902,7 +4902,7 @@ var
 begin
 {$IFDEF OPENGL}
   half := TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2;
-  V_ShadeBackground(half, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) - half);
+  TVideoRoutines.V_ShadeBackground(half, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) - half);
 {$ELSE}
   half := SCREENWIDTH * SCREENHEIGHT div 2;
   TVideoRoutines.V_ShadeScreen(SCN_FG, half, SCREENWIDTH * SCREENHEIGHT - half);
@@ -4925,7 +4925,7 @@ begin
     // JVAL
       TMenuLocalRoutines.threadmenushader.Activate(nil);
 {$IFDEF OPENGL}
-      V_ShadeBackground(0, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2);
+      TVideoRoutines.V_ShadeBackground(0, TVideoRoutines.V_GetScreenWidth(SCN_FG) * TVideoRoutines.V_GetScreenHeight(SCN_FG) div 2);
 {$ELSE}
       TVideoRoutines.V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
 {$ENDIF}
@@ -4934,7 +4934,7 @@ begin
     end
     else
 {$IFDEF OPENGL}
-      V_ShadeBackground;
+      TVideoRoutines.V_ShadeBackground;
 {$ELSE}
       TVideoRoutines.V_ShadeScreen(SCN_FG);
 {$ENDIF}
@@ -5021,10 +5021,10 @@ var
   dest: integer;
   iflat: integer;
 begin
-  iflat := R_FlatNumForName(sflat);
+  iflat := TRendererData.R_FlatNumForName(sflat);
   if iflat < 0 then
   begin
-    iflat := R_FlatNumForName(DEFMENUBACKGROUNDFLAT);
+    iflat := TRendererData.R_FlatNumForName(DEFMENUBACKGROUNDFLAT);
     if iflat < 0 then
       exit;
   end;
@@ -5046,7 +5046,7 @@ begin
       dest := dest + (320 and 63);
     end;
   end;
-  Z_ChangeTag(src, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
 end;
 
 //==============================================================================

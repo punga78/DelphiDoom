@@ -129,7 +129,7 @@ begin
   LName := strupper(strtrim(AName));
   if (LName = '') or (LName = 'DS') then
     Exit;
-  LSoundNumber := S_GetSoundNumForName(LName);
+  LSoundNumber := TSoundsRoutines.S_GetSoundNumForName(LName);
   LRandomList := TSoundsRoutines.S_GetRandomSoundList(LSoundNumber);
   if LRandomList <> nil then
     if LRandomList.Count > 0 then
@@ -373,15 +373,15 @@ begin
 {$ELSE}
       Result := '';
 {$ENDIF}
-    actSeeSound: Result := S_GetSoundNameForNum(LMobj.info.seesound);
-    actAttackSound: Result := S_GetSoundNameForNum(LMobj.info.attacksound);
-    actPainSound: Result := S_GetSoundNameForNum(LMobj.info.painsound);
-    actDeathSound: Result := S_GetSoundNameForNum(LMobj.info.deathsound);
-    actActiveSound: Result := S_GetSoundNameForNum(LMobj.info.activesound);
-    actCustomSound1: Result := S_GetSoundNameForNum(LMobj.info.customsound1);
-    actCustomSound2: Result := S_GetSoundNameForNum(LMobj.info.customsound2);
-    actCustomSound3: Result := S_GetSoundNameForNum(LMobj.info.customsound3);
-    actMeleeSound: Result := S_GetSoundNameForNum(LMobj.info.meleesound);
+    actSeeSound: Result := TSoundsRoutines.S_GetSoundNameForNum(LMobj.info.seesound);
+    actAttackSound: Result := TSoundsRoutines.S_GetSoundNameForNum(LMobj.info.attacksound);
+    actPainSound: Result := TSoundsRoutines.S_GetSoundNameForNum(LMobj.info.painsound);
+    actDeathSound: Result := TSoundsRoutines.S_GetSoundNameForNum(LMobj.info.deathsound);
+    actActiveSound: Result := TSoundsRoutines.S_GetSoundNameForNum(LMobj.info.activesound);
+    actCustomSound1: Result := TSoundsRoutines.S_GetSoundNameForNum(LMobj.info.customsound1);
+    actCustomSound2: Result := TSoundsRoutines.S_GetSoundNameForNum(LMobj.info.customsound2);
+    actCustomSound3: Result := TSoundsRoutines.S_GetSoundNameForNum(LMobj.info.customsound3);
+    actMeleeSound: Result := TSoundsRoutines.S_GetSoundNameForNum(LMobj.info.meleesound);
   else
     Result := '';
   end;

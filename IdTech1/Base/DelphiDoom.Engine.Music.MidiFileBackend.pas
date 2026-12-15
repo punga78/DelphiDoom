@@ -106,7 +106,7 @@ end;
 
 procedure TMidiFileMusicBackend.PlayFile(const AFileName: string);
 begin
-  I_PlayMidi(AFileName);
+  TMidiRoutines.I_PlayMidi(AFileName);
   TMidiRoutines.I_SetMusicVolumeMidi(snd_MusicVolume);
 end;
 

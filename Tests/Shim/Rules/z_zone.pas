@@ -25,17 +25,15 @@ type
     ///   Gives zeroed memory from the heap: the tag and the owner do not matter in the rule tests.
     /// </summary>
     class function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer; static;
+    /// <summary>
+    ///   Frees memory given by Z_Malloc.
+    /// </summary>
+    class procedure Z_Free(APointer: pointer); static;
+    /// <summary>
+    ///   Resizes memory given by Z_Malloc.
+    /// </summary>
+    class function Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer; static;
   end;
-
-/// <summary>
-///   Frees memory given by TZoneRoutines.Z_Malloc.
-/// </summary>
-procedure Z_Free(APointer: pointer);
-
-/// <summary>
-///   Resizes memory given by TZoneRoutines.Z_Malloc.
-/// </summary>
-function Z_Realloc(APointer: pointer; const ASize: integer; ATag: integer; AUser: pointer): pointer;
 
 implementation
 
@@ -45,12 +43,12 @@ begin
   FillChar(Result^, ASize, 0);
 end;
 
-procedure Z_Free(APointer: pointer);
+class procedure TZoneRoutines.Z_Free(APointer: pointer);
 begin
   FreeMem(APointer);
 end;
 
-function Z_Realloc(APointer: pointer; const ASize: integer; ATag: integer; AUser: pointer): pointer;
+class function TZoneRoutines.Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer;
 begin
   Result := APointer;
   ReallocMem(Result, ASize);

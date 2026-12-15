@@ -43,21 +43,6 @@ uses
   DelphiDoom.Engine.Texture.Item,
   DelphiDoom.Imaging.Types;
 
-//==============================================================================
-//
-// R_ConfigurePK3Flats
-// The writer of the flats of the textures, given by the composition root
-//
-//==============================================================================
-procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
-
-//==============================================================================
-//
-// R_InitPK3Textures
-//
-//==============================================================================
-function R_InitPK3Textures: boolean;
-
 var
   usepk3textures: boolean = false;
 
@@ -110,16 +95,6 @@ var
   pk3_patchbuilder: IImagingColorPatchBuilder = nil;
   pk3_flatbuilder: IImagingColorFlatBuilder = nil;
   pk3_lumpwriter: ITextureDefsPk3Writer = nil;
-
-procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
-begin
-  TRendererPk3Textures.R_ConfigurePK3Flats(ABuilder);
-end;
-
-function R_InitPK3Textures: boolean;
-begin
-  Result := TRendererPk3Textures.R_InitPK3Textures;
-end;
 
 //==============================================================================
 //
@@ -316,7 +291,7 @@ begin
 
   if LFlatNames.Count > 0 then
   begin
-    LPatchFileName := M_SaveFileName('DATA\');
+    LPatchFileName := TArgvRoutines.M_SaveFileName('DATA\');
     MkDir(LPatchFileName);
     LPatchFileName := LPatchFileName + 'WADS\';
     MkDir(LPatchFileName);
@@ -335,7 +310,7 @@ begin
       LReader.Free;
     end;
 
-    LFlatFileName := M_SaveFileName('DATA\');
+    LFlatFileName := TArgvRoutines.M_SaveFileName('DATA\');
     MkDir(LFlatFileName);
     LFlatFileName := LFlatFileName + 'WADS\';
     MkDir(LFlatFileName);

@@ -199,7 +199,7 @@ var
   i: integer;
   path: string;
 begin
-  path := M_SafeFilePath(M_SaveFileName(''), M_MakeStrifeSaveDir(num, ''));
+  path := M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), M_MakeStrifeSaveDir(num, ''));
   if path = '' then
     I_Error('M_ClearSlotNum(): you fucked up savedir man!');
 

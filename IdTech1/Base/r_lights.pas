@@ -53,13 +53,6 @@ var
 
 //==============================================================================
 //
-// R_ShutDownLightBoost
-//
-//==============================================================================
-procedure R_ShutDownLightBoost;
-
-//==============================================================================
-//
 // R_CmdLightBoostFactor
 //
 //==============================================================================
@@ -95,11 +88,6 @@ implementation
 uses
   gl_lights;
 {$ENDIF}
-
-procedure R_ShutDownLightBoost;
-begin
-  TRendererLights.R_ShutDownLightBoost;
-end;
 
 procedure R_CmdLightBoostFactor(const AParm1: string);
 begin

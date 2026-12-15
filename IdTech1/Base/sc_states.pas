@@ -46,13 +46,6 @@ var
   // the DECORATE lumps are read as ACTORDEF (an option of the .ini and of the menu; it was in sc_actordef)
   decorate_as_actordef: boolean = true;
 
-//==============================================================================
-//
-// P_GetStateFromName
-//
-//==============================================================================
-function P_GetStateFromName(const AActor: Pmobj_t; const AStateName: string): integer;
-
 type
   /// <summary>
   ///   The names of the states, as static methods
@@ -120,11 +113,6 @@ type
 var
   // given by ComposeEngine (SC_ConfigureStateNames)
   statenames_service: IEngineStateNames = nil;
-
-function P_GetStateFromName(const AActor: Pmobj_t; const AStateName: string): integer;
-begin
-  Result := TStateNamesRoutines.P_GetStateFromName(AActor, AStateName);
-end;
 
 //==============================================================================
 //

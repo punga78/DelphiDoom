@@ -62,7 +62,7 @@ begin
         TRendererPlane.ceilingplane.top[rwx] := top;
         TRendererPlane.ceilingplane.bottom[rwx] := bottom;
         {$IFDEF DEBUG}
-        R_DebugCheckVisPlane(TRendererPlane.ceilingplane);
+        TRendererDebug.R_DebugCheckVisPlane(TRendererPlane.ceilingplane);
         {$ENDIF}
       end;
       // SoM: this should be set here
@@ -80,8 +80,8 @@ begin
         pceilingclip^ := yl;
 {      ***************}
       {$IFDEF DEBUG}
-      R_CheckClipItem(pceilingclip);
-      R_CheckClipItem(pfloorclip);
+      TRendererDebug.R_CheckClipItem(pceilingclip);
+      TRendererDebug.R_CheckClipItem(pfloorclip);
       {$ENDIF}
     end;
 
@@ -105,7 +105,7 @@ begin
         TRendererPlane.floorplane.top[rwx] := top;
         TRendererPlane.floorplane.bottom[rwx] := bottom;
         {$IFDEF DEBUG}
-        R_DebugCheckVisPlane(TRendererPlane.floorplane);
+        TRendererDebug.R_DebugCheckVisPlane(TRendererPlane.floorplane);
         {$ENDIF}
       end;
       // SoM: this should be set here to prevent overdraw
@@ -123,8 +123,8 @@ begin
         pfloorclip^ := yh;
 {      ***************}
       {$IFDEF DEBUG}
-      R_CheckClipItem(pfloorclip);
-      R_CheckClipItem(pceilingclip);
+      TRendererDebug.R_CheckClipItem(pfloorclip);
+      TRendererDebug.R_CheckClipItem(pceilingclip);
       {$ENDIF}
     end;
 
@@ -423,8 +423,8 @@ begin
 {$ENDIF}
           pceilingclip^ := mid;
           {$IFDEF DEBUG}
-          R_CheckClipItem(pceilingclip);
-          R_CheckClipItem(pfloorclip);
+          TRendererDebug.R_CheckClipItem(pceilingclip);
+          TRendererDebug.R_CheckClipItem(pfloorclip);
           {$ENDIF}
         end
         else
@@ -438,8 +438,8 @@ begin
 {$ENDIF}
           pceilingclip^ := yl - 1;
           {$IFDEF DEBUG}
-          R_CheckClipItem(pceilingclip);
-          R_CheckClipItem(pfloorclip);
+          TRendererDebug.R_CheckClipItem(pceilingclip);
+          TRendererDebug.R_CheckClipItem(pfloorclip);
           {$ENDIF}
         end;
       end
@@ -457,8 +457,8 @@ begin
 {$ENDIF}
           pceilingclip^ := yl - 1;
           {$IFDEF DEBUG}
-          R_CheckClipItem(pceilingclip);
-          R_CheckClipItem(pfloorclip);
+          TRendererDebug.R_CheckClipItem(pceilingclip);
+          TRendererDebug.R_CheckClipItem(pfloorclip);
           {$ENDIF}
         end;
       end;
@@ -567,8 +567,8 @@ begin
 {$ENDIF}
           pfloorclip^ := mid;
           {$IFDEF DEBUG}
-          R_CheckClipItem(pfloorclip);
-          R_CheckClipItem(pceilingclip);
+          TRendererDebug.R_CheckClipItem(pfloorclip);
+          TRendererDebug.R_CheckClipItem(pceilingclip);
           {$ENDIF}
         end
         else
@@ -582,8 +582,8 @@ begin
 {$ENDIF}
           pfloorclip^ := yh + 1;
           {$IFDEF DEBUG}
-          R_CheckClipItem(pfloorclip);
-          R_CheckClipItem(pceilingclip);
+          TRendererDebug.R_CheckClipItem(pfloorclip);
+          TRendererDebug.R_CheckClipItem(pceilingclip);
           {$ENDIF}
         end;
       end
@@ -601,8 +601,8 @@ begin
 {$ENDIF}
           pfloorclip^ := yh + 1;
           {$IFDEF DEBUG}
-          R_CheckClipItem(pfloorclip);
-          R_CheckClipItem(pceilingclip);
+          TRendererDebug.R_CheckClipItem(pfloorclip);
+          TRendererDebug.R_CheckClipItem(pceilingclip);
           {$ENDIF}
         end;
       end;

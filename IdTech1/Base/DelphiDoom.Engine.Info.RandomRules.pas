@@ -65,7 +65,7 @@ uses
 function TEngineInfoRandomRules.Thresholds: TArray<Integer>;
 begin
 {$IF DEFINED(HERETIC)}
-  if G_PlayingEngineVersion > VERSION110 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION110 then
     Result := [90, 120, 220, 1000]
   else
     Result := [80, 400, 1200, 2500];

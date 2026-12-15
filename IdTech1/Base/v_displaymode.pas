@@ -36,14 +36,6 @@ interface
 uses
   DelphiDoom.Engine.Console.Intf;
 
-//==============================================================================
-//
-// V_ConfigureConsole
-// The console, given by the composition root
-//
-//==============================================================================
-procedure V_ConfigureConsole(const AConsole: IEngineConsole);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
@@ -89,11 +81,6 @@ uses
 var
   // given by the composition root
   v_console_ref: IEngineConsole = nil;
-
-procedure V_ConfigureConsole(const AConsole: IEngineConsole);
-begin
-  TDisplayModeRoutines.V_ConfigureConsole(AConsole);
-end;
 
 //==============================================================================
 //
@@ -145,16 +132,16 @@ end;
 //==============================================================================
 class function TDisplayModeRoutines.V_DoSetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
 begin
-  MT_WaitTasks;            // Wait for running tasks to stop
+  TWorkerRoutines.MT_WaitTasks;            // Wait for running tasks to stop
   TRendererDepthBuffer.R_ShutDownDepthBuffer;   // Shut down depthbuffer
   TRendererPlane.R_ClearVisPlanes;        // Clear visplanes (free ::top & ::bottom arrays)
   TRendererSlopes.R_ClearVisSlopes;        // Clear vissplopes (free screenleft, screenright, ds_zleft & ds_zright arrays)
   TRenderer3dFloors.R_ClearVisPlanes3d;      // Clear arrays
-  R_ShutDownFake3D;        // Clear fake 3d planes
-  R_Clear32Cache;          // JVAL: unneeded ?
+  TRendererFake3D.R_ShutDownFake3D;        // Clear fake 3d planes
+  TRendererCacheMain.R_Clear32Cache;          // JVAL: unneeded ?
   TAutomapRoutines.AM_Stop;                 // Stop the automap
 
-  I_ShutDownGraphics;      // Shut down graphics
+  TVideoOutputRoutines.I_ShutDownGraphics;      // Shut down graphics
 
   SCREENWIDTH := ANewwidth;
   SCREENHEIGHT := ANewheight;
@@ -170,7 +157,7 @@ begin
   TDisplayModeRoutines.V_Console.AdjustScreenSize;      // Notify console for screen resolution change
   TRendererMain.setsizeneeded := true;   // Set-up new SCREENWIDTH & SCREENHEIGHT
   TRendererDepthBuffer.R_InitDepthBuffer;       // Initialize the depth-buffer
-  R_InitFake3D;            // Initialize fake 3d
+  TRendererFake3D.R_InitFake3D;            // Initialize fake 3d
   TRendererData.R_GameRules.InitFuzzTable;         // Re-calculate fuzz tabble offsets
   TRendererThings.R_InitNegoArray;         // Re-calculate the nego-array
   TScriptOverlayImports.overlay.ReCalcOverlayLookUp;

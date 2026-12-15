@@ -47,16 +47,6 @@ const
 
 //==============================================================================
 //
-// RX_ConfigureSaveGame
-// The random numbers of the game, given by the composition root: where they
-// are goes in the file and comes back from it. Without it saving and loading
-// are an I_Error
-//
-//==============================================================================
-procedure RX_ConfigureSaveGame(const ARandom: IGameRandom);
-
-//==============================================================================
-//
 // RX_SaveGame
 // The extension of G_DoSaveGameInFile (G_ConfigureSaveGameExtension): writes
 // the state of Radix beside the saved game that the engine has just written
@@ -165,11 +155,6 @@ const
   SStateOfAnotherLevel = 'the state is of the level %d of the episode %d, the saved game of %d of %d';
   SStateSizes = 'the state has %d players and %d walls, the level %d and %d';
   SStateWithoutLogic = 'the state has actions and triggers, the level has none';
-
-procedure RX_ConfigureSaveGame(const ARandom: IGameRandom);
-begin
-  TRadixSaveGameRoutines.RX_ConfigureSaveGame(ARandom);
-end;
 
 procedure RX_SaveGame(const AFilename: string);
 begin

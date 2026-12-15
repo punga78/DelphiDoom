@@ -1012,7 +1012,7 @@ begin
 
   TVideoRoutines.V_DrawPatch(x, y, SCN_SB, patch, false);
 
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 end;
 
 //---------------------------------------------------------------------------
@@ -1582,10 +1582,10 @@ begin
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(@pal[palette * 768]);
 {$ELSE}
-    I_SetPalette(@pal[palette * 768]);
+    TVideoOutputRoutines.I_SetPalette(@pal[palette * 768]);
 {$ENDIF}
     TVideoRoutines.V_SetPalette(@pal[palette * 768]);
-    Z_ChangeTag(pal, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
   end;
 end;
 

@@ -397,7 +397,7 @@ begin
     TVideoRoutines.V_DrawPatch(LCx, LCy, AScn, THudRoutines.hu_font[LC], false);
     LCx := LCx + LW;
   end;
-  Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TVideoRoutines.v_translation, PU_CACHE);
   TVideoRoutines.v_translation := LOldtranslation;
 
   result.x := LCx;

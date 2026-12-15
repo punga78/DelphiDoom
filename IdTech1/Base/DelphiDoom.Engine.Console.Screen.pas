@@ -406,7 +406,7 @@ begin
     begin
       ToggleFreeze;
     end);
-  C_RegisterUtilityCommands;
+  TConsoleUtilityRoutines.C_RegisterUtilityCommands;
   W_RegisterUtilityCommands;
 end;
 
@@ -770,7 +770,7 @@ begin
   TVideoRoutines.V_DrawPatchFullScreenTMP320x200(decide(TGameStatState.customgame = cg_bfg2, pg_DMENUPIC, pg_TITLE));
 {$ENDIF}
 {$IFDEF HERETIC_OR_HEXEN}
-  V_CopyRawDataToScreen(SCN_TMP, 'TITLE');
+  TVideoRoutines.V_CopyRawDataToScreen(SCN_TMP, 'TITLE');
 {$ENDIF}
 {$IFDEF STRIFE}
   TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Help0Lump)));
@@ -840,7 +840,7 @@ begin
 {$ENDIF}, SCN_CON, LPatch, false);
           LX := LX + 8;
         end;
-        Z_ChangeTag(LPatch, PU_CACHE);
+        TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
       end
       else
       begin

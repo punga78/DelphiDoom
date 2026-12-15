@@ -50,13 +50,6 @@ const
   MIDI_CTRLCHANGE: Byte = $B0; // + ctrlr + value
   MIDICTRL_VOLUME: Byte = $07;
 
-//==============================================================================
-//
-// I_PlayMidi
-//
-//==============================================================================
-procedure I_PlayMidi(const AMidiFile: string);
-
 var
   snd_uselegacymidiplayer: integer = 2;
 
@@ -127,11 +120,6 @@ var
   midiplayer: IEngineMidiSongPlayer = nil;
   // given by the composition root (I_ConfigureMidiOptions)
   midi_commandline: ICommandLine = nil;
-
-procedure I_PlayMidi(const AMidiFile: string);
-begin
-  TMidiRoutines.I_PlayMidi(AMidiFile);
-end;
 
 //==============================================================================
 //

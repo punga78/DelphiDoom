@@ -581,7 +581,7 @@ begin
     exit; // no friction for missiles ever
 
   if AMo.flags3_ex and MF3_EX_BOUNCE <> 0 then
-    if G_PlayingEngineVersion <= VERSION206 then
+    if TGameRoutines.G_PlayingEngineVersion <= VERSION206 then
       exit; // no friction for bouncing objects
 
   if TMobjGameRules.AirborneFriction(AMo, LPlayer, LWasonfloorz, LWasonslope, LOldsector) then
@@ -589,7 +589,7 @@ begin
 
   if TMobjGameRules.FallsFree(AMo, LPlayer) then
   begin
-    if G_PlayingEngineVersion <= VERSION203 then
+    if TGameRoutines.G_PlayingEngineVersion <= VERSION203 then
       exit; // no friction when airborne
     if LWasonfloorz and LWasonslope and (LOldsector = Psubsector_t(AMo.subsector).sector) then
     begin
@@ -1138,14 +1138,14 @@ begin
 
   if LFlags_ex and MF_EX_FLOORHUGGER <> 0 then
   begin
-    if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
+    if TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
       AZ := ASource.floorz
     else
       AZ := ONFLOORZ;
   end
   else if LFlags_ex and MF_EX_CEILINGHUGGER <> 0 then
   begin
-    if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
+    if TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
       AZ := ASource.ceilingz
     else
       AZ := ONCEILINGZ;

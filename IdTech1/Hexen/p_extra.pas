@@ -293,7 +293,7 @@ begin
   actor.flags_ex := actor.flags_ex and not MF_EX_INVULNERABLE;  // Clear invulnerability flag
   actor.flags2 := actor.flags2 and not MF2_INVULNERABLE;        // Clear invulnerability flag
   actor.flags2_ex := actor.flags2_ex and not MF2_EX_NODAMAGE;   // Clear no damage flag
-  if G_PlayingEngineVersion > VERSION141 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION141 then
     TInteractionRoutines.P_DamageMobj(actor, nil, nil, 10000)
   else
     TInteractionRoutines.P_DamageMobj(actor, nil, nil, actor.health);

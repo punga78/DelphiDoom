@@ -109,18 +109,18 @@ function TEngineScriptMobjInfo.Text(const AType: Integer; const AField: TScriptM
 begin
   case AField of
     mifName: Result := string(mobjinfo[AType].name);
-    mifSeeSound: Result := S_GetSoundNameForNum(mobjinfo[AType].seesound);
-    mifAttackSound: Result := S_GetSoundNameForNum(mobjinfo[AType].attacksound);
-    mifPainSound: Result := S_GetSoundNameForNum(mobjinfo[AType].painsound);
-    mifDeathSound: Result := S_GetSoundNameForNum(mobjinfo[AType].deathsound);
-    mifActiveSound: Result := S_GetSoundNameForNum(mobjinfo[AType].activesound);
-    mifCustomSound1: Result := S_GetSoundNameForNum(mobjinfo[AType].customsound1);
-    mifCustomSound2: Result := S_GetSoundNameForNum(mobjinfo[AType].customsound2);
-    mifCustomSound3: Result := S_GetSoundNameForNum(mobjinfo[AType].customsound3);
-    mifMeleeSound: Result := S_GetSoundNameForNum(mobjinfo[AType].meleesound);
+    mifSeeSound: Result := TSoundsRoutines.S_GetSoundNameForNum(mobjinfo[AType].seesound);
+    mifAttackSound: Result := TSoundsRoutines.S_GetSoundNameForNum(mobjinfo[AType].attacksound);
+    mifPainSound: Result := TSoundsRoutines.S_GetSoundNameForNum(mobjinfo[AType].painsound);
+    mifDeathSound: Result := TSoundsRoutines.S_GetSoundNameForNum(mobjinfo[AType].deathsound);
+    mifActiveSound: Result := TSoundsRoutines.S_GetSoundNameForNum(mobjinfo[AType].activesound);
+    mifCustomSound1: Result := TSoundsRoutines.S_GetSoundNameForNum(mobjinfo[AType].customsound1);
+    mifCustomSound2: Result := TSoundsRoutines.S_GetSoundNameForNum(mobjinfo[AType].customsound2);
+    mifCustomSound3: Result := TSoundsRoutines.S_GetSoundNameForNum(mobjinfo[AType].customsound3);
+    mifMeleeSound: Result := TSoundsRoutines.S_GetSoundNameForNum(mobjinfo[AType].meleesound);
     mifObituary: Result := string(mobjinfo[AType].obituary);
     mifHitObituary: Result := string(mobjinfo[AType].hitobituary);
-    mifRipSound: Result := S_GetSoundNameForNum(mobjinfo[AType].ripsound);
+    mifRipSound: Result := TSoundsRoutines.S_GetSoundNameForNum(mobjinfo[AType].ripsound);
   else
     Result := '';
   end;

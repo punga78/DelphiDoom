@@ -122,14 +122,14 @@ begin
 
   if flags_ex and MF_EX_FLOORHUGGER <> 0 then
   begin
-    if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
+    if TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
       z := source.floorz
     else
       z := ONFLOORZ;
   end
   else if flags_ex and MF_EX_CEILINGHUGGER <> 0 then
   begin
-    if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
+    if TGameRoutines.G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
       z := source.ceilingz
     else
       z := ONCEILINGZ;

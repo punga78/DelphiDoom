@@ -102,7 +102,7 @@ begin
   TMapInfoRoutines.P_InitMapInfo;
   TSwitchRoutines.P_InitSwitchList;
   THexenAnimationRoutines.P_InitAnimations;
-  P_InitFTAnims; // Init flat and texture animations
+  THexenAnimationRoutines.P_InitFTAnims; // Init flat and texture animations
   TSpecRoutines.P_InitLava;
 end;
 
@@ -177,7 +177,7 @@ begin
   LMobj := TMobjBaseRoutines.P_SpawnMobj(TSetupBaseRoutines.playerstarts[0][APlayer].x * FRACUNIT, TSetupBaseRoutines.playerstarts[0][APlayer].y * FRACUNIT, 0,
     Ord(MT_PLAYER_FIGHTER));
   TGameSession.Players[APlayer].mo := LMobj;
-  G_DeathMatchSpawnPlayer(APlayer);
+  TGameRoutines.G_DeathMatchSpawnPlayer(APlayer);
   TMobjBaseRoutines.P_RemoveMobj(LMobj);
 end;
 
@@ -198,7 +198,7 @@ end;
 procedure THexenLevelRules.AfterLevel;
 begin
   // Check if the level is a lightning level
-  P_InitLightning;
+  THexenAnimationRoutines.P_InitLightning;
   TSoundRoutines.S_StopAllSounds;
   TSoundSequenceRoutines.S_StopAllSequences;
 end;
@@ -210,9 +210,9 @@ end;
 
 procedure THexenLevelRules.ReadSideTextures(AMapSide: Pmapsidedef_t; ASide: Pside_t);
 begin
-  ASide.toptexture := R_TextureNumForName(string(AMapSide.toptexture));
-  ASide.bottomtexture := R_TextureNumForName(string(AMapSide.bottomtexture));
-  ASide.midtexture := R_TextureNumForName(string(AMapSide.midtexture));
+  ASide.toptexture := TRendererData.R_TextureNumForName(string(AMapSide.toptexture));
+  ASide.bottomtexture := TRendererData.R_TextureNumForName(string(AMapSide.bottomtexture));
+  ASide.midtexture := TRendererData.R_TextureNumForName(string(AMapSide.midtexture));
 end;
 
 procedure THexenLevelRules.FixLineDefs(AData: Pointer; ALumpSize, ACount: Integer);

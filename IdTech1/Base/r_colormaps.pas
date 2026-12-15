@@ -41,22 +41,6 @@ uses
   DelphiDoom.Palette.Intf,
   DelphiDoom.Engine.Palette.Intf;
 
-//==============================================================================
-//
-// R_InitCustomColormaps
-//
-//==============================================================================
-/// <summary>Loads the colormaps between C_START and C_END.</summary>
-procedure R_InitCustomColormaps;
-
-//==============================================================================
-//
-// R_ShutDownCustomColormaps
-//
-//==============================================================================
-/// <summary>Frees the list of the custom colormaps.</summary>
-procedure R_ShutDownCustomColormaps;
-
 type
   // stile-ok: S06 historical name, shared with the renderer and the savegames
   customcolormap_t = record
@@ -133,16 +117,6 @@ var
   colormap_preparer: IColormapPreparer = nil;
   default_palette: IEngineDefaultPalette = nil;
   light_tables: ILightTableCalculator = nil;
-
-procedure R_InitCustomColormaps;
-begin
-  TRendererColormaps.R_InitCustomColormaps;
-end;
-
-procedure R_ShutDownCustomColormaps;
-begin
-  TRendererColormaps.R_ShutDownCustomColormaps;
-end;
 
 //==============================================================================
 //

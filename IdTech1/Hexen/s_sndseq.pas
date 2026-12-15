@@ -34,13 +34,6 @@ uses
   d_delphi,
   p_mobj_h;
 
-//==============================================================================
-//
-// S_InitSequenceScript
-//
-//==============================================================================
-procedure S_InitSequenceScript;
-
 type
   Pseqnode_t = ^seqnode_t;
   seqnode_t = record // stile-ok: S05, S06 record storico del motore
@@ -403,7 +396,7 @@ begin
       LDataSize := NativeInt(LTempDataPtr) - NativeInt(LTempDataStart);
       TSoundSequenceData.SequenceData[LFreeSequence] := PIntegerArray(TZoneRoutines.Z_Malloc(LDataSize, PU_STATIC, nil));
       TDelphiRoutines.memcpy(TSoundSequenceData.SequenceData[LFreeSequence], LTempDataStart, LDataSize);
-      Z_Free(LTempDataStart);
+      TZoneRoutines.Z_Free(LTempDataStart);
       LInSequence := -1;
     end
     else if LScanner.Compare(SS_STRING_STOPSOUND) then
@@ -502,7 +495,7 @@ begin
       if Assigned(LNode.next) then
         LNode.next.prev := LNode.prev;
 
-      Z_Free(LNode);
+      TZoneRoutines.Z_Free(LNode);
       dec(TSoundSequenceRoutines.ActiveSequences);
     end;
     LNode := LNode.next;
@@ -656,11 +649,6 @@ begin
   LNode.volume := AVolume;
   inc(LNode.sequencePtr, ASeqOffset);
   LNode.currentSoundID := ACurrentSoundID;
-end;
-
-procedure S_InitSequenceScript;
-begin
-  TSoundSequenceRoutines.S_InitSequenceScript;
 end;
 
 end.

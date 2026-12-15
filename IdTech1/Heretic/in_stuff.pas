@@ -388,10 +388,10 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(palette);
 {$ELSE}
-  I_SetPalette(palette);
+  TVideoOutputRoutines.I_SetPalette(palette);
 {$ENDIF}
   TVideoRoutines.V_SetPalette(palette);
-  Z_ChangeTag(palette, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
 
   TIntermissionData.wbs := wbstartstruct;
 
@@ -419,14 +419,14 @@ var
   i: integer;
 begin
   if TIntermissionData.patchINTERPIC <> nil then
-    Z_ChangeTag(TIntermissionData.patchINTERPIC, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.patchBEENTHERE, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.patchGOINGTHERE, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.patchINTERPIC, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.patchBEENTHERE, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.patchGOINGTHERE, PU_CACHE);
   for i := 0 to 9 do
-    Z_ChangeTag(TIntermissionData.FontBNumbers[i], PU_CACHE);
-  Z_ChangeTag(TIntermissionData.FontBNegative, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.FontBSlash, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.FontBPercent, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBNumbers[i], PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBNegative, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBSlash, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBPercent, PU_CACHE);
 end;
 
 //========================================================================
@@ -585,7 +585,7 @@ var
   dest: integer;
 begin
   if exitpic <> '' then
-    V_TileScreen8(exitpic, SCN_TMP)
+    TVideoRoutines.V_TileScreen8(exitpic, SCN_TMP)
   else
   begin
     src := TWadRoutines.W_CacheLumpName ('FLOOR16', PU_STATIC);
@@ -605,7 +605,7 @@ begin
         dest := dest + (320 and 63);
       end;
     end;
-    Z_ChangeTag(src, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
   end;
 end;
 
@@ -1190,7 +1190,7 @@ begin
       begin
         if enterpic <> '' then
         begin
-          V_TileScreen8(enterpic, SCN_TMP);
+          TVideoRoutines.V_TileScreen8(enterpic, SCN_TMP);
           TIntermissionLocalRoutines.IN_DrawFinished;
         end
         else if TGameSession.GameEpisode < 4 then
@@ -1203,7 +1203,7 @@ begin
       begin
         if enterpic <> '' then
         begin
-          V_TileScreen8(enterpic, SCN_TMP);
+          TVideoRoutines.V_TileScreen8(enterpic, SCN_TMP);
           TIntermissionLocalRoutines.IN_DrawEntering(10);
         end
         else if TGameSession.GameEpisode < 4 then
@@ -1215,7 +1215,7 @@ begin
     3: // waiting before going to the next level
       begin
         if enterpic <> '' then
-          V_TileScreen8(enterpic, SCN_TMP)
+          TVideoRoutines.V_TileScreen8(enterpic, SCN_TMP)
         else if TGameSession.GameEpisode < 4 then
           TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TIntermissionData.patchINTERPIC);
       end;

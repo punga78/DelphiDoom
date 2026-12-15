@@ -56,7 +56,7 @@ end;
 
 destructor TEngineRendererPatch.Destroy;
 begin
-  Z_ChangeTag(FPatch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(FPatch, PU_CACHE);
   inherited Destroy;
 end;
 

@@ -222,15 +222,6 @@ type
     property value[const Name: string]: float read Get write Put; default;
   end;
 
-//==============================================================================
-//
-// PS_ConfigureVariables
-// The files and the failure of the variables, given by the composition root
-//
-//==============================================================================
-procedure PS_ConfigureVariables(const AFiles: IScriptVariablesFiles;
-  const AFailure: IScriptVariablesFailure);
-
 type
   /// <summary>
   ///   The routines of the variables of the scripts, as static methods with the names of the old free routines (issue
@@ -318,12 +309,6 @@ class procedure TScriptGlobalImports.PS_ConfigureVariables(const AFiles: IScript
 begin
   ps_variables_files := AFiles;
   ps_variables_failure := AFailure;
-end;
-
-procedure PS_ConfigureVariables(const AFiles: IScriptVariablesFiles;
-  const AFailure: IScriptVariablesFailure);
-begin
-  TScriptGlobalImports.PS_ConfigureVariables(AFiles, AFailure);
 end;
 
 //==============================================================================

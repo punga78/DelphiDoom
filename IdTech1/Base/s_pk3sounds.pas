@@ -36,13 +36,6 @@ interface
 uses
   DelphiDoom.Platform.Intf;
 
-//==============================================================================
-//
-// W_InitPK3Sounds
-//
-//==============================================================================
-procedure W_InitPK3Sounds;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
@@ -95,11 +88,6 @@ const
     $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80,
     $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80
   );
-
-procedure W_InitPK3Sounds;
-begin
-  TPk3SoundRoutines.W_InitPK3Sounds;
-end;
 
 //==============================================================================
 //
@@ -157,7 +145,7 @@ begin
 
     LWad.SaveToStream(LStream);
 
-    LWadFileName := M_SaveFileName('DATA\');
+    LWadFileName := TArgvRoutines.M_SaveFileName('DATA\');
     MkDir(LWadFileName);
     LWadFileName := LWadFileName + 'TMP\';
     MkDir(LWadFileName);

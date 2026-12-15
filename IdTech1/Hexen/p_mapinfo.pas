@@ -298,14 +298,14 @@ begin
         MCMD_SKY1:
           begin
             LScanner.MustGetString;
-            LInfo.sky1Texture := R_TextureNumForName(LScanner.AsString);
+            LInfo.sky1Texture := TRendererData.R_TextureNumForName(LScanner.AsString);
             LScanner.MustGetInteger;
             LInfo.sky1ScrollDelta := LScanner.AsInteger * 256;
           end;
         MCMD_SKY2:
           begin
             LScanner.MustGetString;
-            LInfo.sky2Texture := R_TextureNumForName(LScanner.AsString);
+            LInfo.sky2Texture := TRendererData.R_TextureNumForName(LScanner.AsString);
             LScanner.MustGetInteger;
             LInfo.sky2ScrollDelta := LScanner.AsInteger * 256;
           end;

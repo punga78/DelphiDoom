@@ -220,7 +220,7 @@ var
   LFlat: Integer;
   LSectorIndex: Integer;
 begin
-  LFlat := R_FlatNumForName(AFlatName);
+  LFlat := TRendererData.R_FlatNumForName(AFlatName);
   LSectorIndex := -1;
   while
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
@@ -303,7 +303,7 @@ var
   LLine: Pline_t;
   LSearcher: Integer;
 begin
-  LTexture := R_TextureNumForName(ATextureName);
+  LTexture := TRendererData.R_TextureNumForName(ATextureName);
   LSearcher := -1;
   LLine :=
 {$IFNDEF HEXEN}TUdmfSpecRoutines.
@@ -389,7 +389,7 @@ begin
   LOrigin := nil;
   if ALine <> nil then
     LOrigin := Pmobj_t(@Pline_t(ALine).frontsector.soundorg);
-  TSoundRoutines.S_StartSoundAtVolume(LOrigin, S_GetSoundNumForName(ASoundName), AVolume);
+  TSoundRoutines.S_StartSoundAtVolume(LOrigin, TSoundsRoutines.S_GetSoundNumForName(ASoundName), AVolume);
 end;
 
 procedure TEngineAcsHost.PlayThingSound(ATid: Integer; const ASoundName: string;
@@ -403,7 +403,7 @@ var
   LSearcher: Pointer;
 {$ENDIF}
 begin
-  LSound := S_GetSoundNumForName(ASoundName);
+  LSound := TSoundsRoutines.S_GetSoundNumForName(ASoundName);
 {$IFDEF HEXEN}
   LSearcher := -1;
 {$ELSE}
@@ -429,7 +429,7 @@ end;
 
 procedure TEngineAcsHost.PlayAmbientSound(const ASoundName: string; AVolume: Integer);
 begin
-  TSoundRoutines.S_StartSoundAtVolume(nil, S_GetSoundNumForName(ASoundName), AVolume);
+  TSoundRoutines.S_StartSoundAtVolume(nil, TSoundsRoutines.S_GetSoundNumForName(ASoundName), AVolume);
 end;
 
 procedure TEngineAcsHost.StartSoundSequence(ALine: Pointer; const ASequenceName: string);

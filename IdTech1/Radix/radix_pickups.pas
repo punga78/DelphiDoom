@@ -46,15 +46,6 @@ uses
   p_mobj_h,
   DelphiDoom.Radix.ActorProperties;
 
-//==============================================================================
-//
-// RX_InitActors
-// Binds the Radix part of the actors to the mobjinfo of the engine. A level
-// that starts calls it: definitions can be added until then
-//
-//==============================================================================
-procedure RX_InitActors;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -166,11 +157,6 @@ type
       pickuptoucher: Pmobj_t;
       pickupfound: Pmobj_t;
   end;
-
-procedure RX_InitActors;
-begin
-  TRadixPickupsRoutines.RX_InitActors;
-end;
 
 //==============================================================================
 //

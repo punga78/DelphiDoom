@@ -358,7 +358,7 @@ begin
   begin
     LP := TWadRoutines.W_CacheLumpName('M_RADIX', PU_STATIC);
     TVideoRoutines.V_DrawPatch((320 - LP.width) div 2, 6, SCN_TMP, LP, false);
-    Z_ChangeTag(LP, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(LP, PU_CACHE);
   end
   else if AName = 'M_NEWG' then
   begin
@@ -918,7 +918,7 @@ var
 begin
   rxmenus := AMenus;
 
-  RX_LoadScoreTable;
+  TRadixScoreRoutines.RX_LoadScoreTable;
   RX_MenuApplyGameplay;
 
   // the picture of the skills has four buttons

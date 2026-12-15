@@ -56,7 +56,7 @@ begin
   SetLength(Result, LLength);
   if LLength > 0 then
     Move(LBuffer^, Result[0], LLength);
-  Z_Free(LBuffer);
+  TZoneRoutines.Z_Free(LBuffer);
 end;
 
 procedure TEngineScriptVariablesFiles.WriteFile(const AName: string; const ABytes: TBytes);

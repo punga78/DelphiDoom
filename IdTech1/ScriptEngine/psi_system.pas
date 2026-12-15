@@ -297,15 +297,6 @@ function PS_GetConsoleBool(const AName: string): boolean;
 //==============================================================================
 function PS_SetConsoleBool(const AName: string; const AValue: boolean): boolean;
 
-//==============================================================================
-//
-// PS_ConfigureSystem
-// The functions of the unit SYSTEM of the scripts, given by the composition root: the
-// PS_* routines above are the entries that the interpreter calls and they only forward to it
-//
-//==============================================================================
-procedure PS_ConfigureSystem(const AFunctions: IScriptSystemFunctions);
-
 type
   /// <summary>
   ///   The entries of the unit SYSTEM of the scripts, as static methods with the names of the old free routines (issue
@@ -409,11 +400,6 @@ var
 class procedure TScriptSystemImports.PS_ConfigureSystem(const AFunctions: IScriptSystemFunctions);
 begin
   ps_system_ref := AFunctions;
-end;
-
-procedure PS_ConfigureSystem(const AFunctions: IScriptSystemFunctions);
-begin
-  TScriptSystemImports.PS_ConfigureSystem(AFunctions);
 end;
 
 //==============================================================================

@@ -279,7 +279,7 @@ begin
   // JVAL: 28/9/2009 - General routine optimization
   LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   TGlTexturePalette.BuildRgba(System.PByte(LPlaypal), TGlTextureRoutines.transparent_pal_index, LPal);
-  Z_ChangeTag(LPlaypal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPlaypal, PU_CACHE);
   TGlDefsState.gld_ColorTableEXT(ATarget, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, @LPal);
 end;
 
@@ -317,7 +317,7 @@ begin
   LPalette.ColorMap := @TGlTextureRoutines.gld_palmap[0];
   TGlTexturePatchPainter.Paint(TGlTextureRoutines.gld_MakeTextureTarget(AGltexture, ABuffer), System.PByte(APatch),
     AOriginx, AOriginy, LPalette, nil, APaletted);
-  Z_ChangeTag(LPlaypal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPlaypal, PU_CACHE);
 end;
 
 //==============================================================================
@@ -350,7 +350,7 @@ begin
   LPalette.ColorMap := @TGlTextureRoutines.gld_palmap[0];
   TGlTexturePatchPainter.Paint(TGlTextureRoutines.gld_MakeTextureTarget(AGltexture, ABuffer), System.PByte(APatch),
     AOriginx, AOriginy, LPalette, System.PByte(LTrans), APaletted);
-  Z_ChangeTag(LPlaypal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPlaypal, PU_CACHE);
 end;
 
 //==============================================================================
@@ -392,7 +392,7 @@ begin
     LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     LPalette.Colors := System.PByte(LPlaypal);
     TGlTextureFlatPainter.Paint(TGlTextureRoutines.gld_MakeTextureTarget(AGltexture, ABuffer), System.PByte(AFlat), LPalette, false);
-    Z_ChangeTag(LPlaypal, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(LPlaypal, PU_CACHE);
     if ARipple >= 0 then
       TGlTextureRoutines.gld_RippleTransform(ABuffer, AGltexture.buffer_width, AGltexture.buffer_height, 4, ARipple);
   end;
@@ -442,7 +442,7 @@ begin
     LPatch := TWadRoutines.W_CacheLumpNum(LTexpatch.patch, PU_STATIC);
     TGlTextureTransparency.MarkPatch(System.PByte(LBuffer), AGltexture.realtexwidth, AGltexture.realtexheight,
       System.PByte(LPatch), LTexpatch.originx, LTexpatch.originy);
-    Z_ChangeTag(LPatch, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
   end;
 
   result := TGlTextureTransparency.HasHoles(System.PByte(LBuffer), LBufsize);
@@ -877,7 +877,7 @@ begin
       LPatch := TWadRoutines.W_CacheLumpNum(TRendererData.textures[TRendererSky.skytexture].patches[0].patch, PU_STATIC);
       gld_AddPatchToTexture_Untranslated(AGltexture, LBuffer, LPatch, 0, 0,
                                          not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping) and TGlDefsState.gl_paletted_texture);
-      Z_ChangeTag(LPatch, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
       LSkyhack := true;
     end;
 
@@ -888,7 +888,7 @@ begin
       LPatch := TWadRoutines.W_CacheLumpNum(LTexpatch.patch, PU_STATIC);
       gld_AddPatchToTexture_Untranslated(AGltexture, LBuffer, LPatch, LTexpatch.originx, LTexpatch.originy, {13,}
                                          not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping) and TGlDefsState.gl_paletted_texture);
-      Z_ChangeTag(LPatch, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
     end;
 
   if AGltexture.glTexID[Ord(CR_DEFAULT)] = 0 then
@@ -971,7 +971,7 @@ begin
     result.buffer_size := result.buffer_width * result.buffer_height * 4;
     result.heightscale := result.height / result.tex_height;
     if AUnload then
-      Z_ChangeTag(LPatch, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
     if result.realtexwidth > result.buffer_width then
       exit;
     if result.realtexheight > result.buffer_height then
@@ -1066,7 +1066,7 @@ begin
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, TGlDefsState.gl_tex_filter);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_tex_filter);
   memfree(pointer(LBuffer), AGltexture.buffer_size);
-  Z_ChangeTag(LPatch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 end;
 
 //==============================================================================
@@ -1242,7 +1242,7 @@ begin
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, TGlDefsState.gl_tex_filter);
   end;
   memfree(pointer(LBuffer), AGltexture.buffer_size);
-  Z_ChangeTag(LFlat, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LFlat, PU_CACHE);
 end;
 
 //==============================================================================

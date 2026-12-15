@@ -1140,7 +1140,7 @@ var
   LList: TDStringList;
 begin
   try
-    LList := DEH_SpritesCSV;
+    LList := TDehBaseRoutines.DEH_SpritesCSV;
     LText := LList.Text;
     LList.Free;
     DD_CopyStringToPChar(LText, AOutput, AOutputSize);
@@ -1173,7 +1173,7 @@ begin
   try
     if TDelphiRoutines.IsIntegerInRange(AIndex, 0, Ord(DO_NUMMOBJTYPES) - 1) then
     begin
-      LDeclaration := DEH_ActorDeclaration(AIndex);
+      LDeclaration := TDehBaseRoutines.DEH_ActorDeclaration(AIndex);
       DD_CopyStringToPChar(LDeclaration, AOutput, AOutputSize);
     end
     else

@@ -527,10 +527,10 @@ var
   cy: integer;
 begin
   // erase the entire screen to a tiled background
-  bkok := V_TileScreen8(finaleflat, SCN_TMP);
+  bkok := TVideoRoutines.V_TileScreen8(finaleflat, SCN_TMP);
 
   if not bkok then
-    TDelphiRoutines.ZeroMemory(@screens[SCN_TMP, 0], V_ScreensSize(SCN_TMP));
+    TDelphiRoutines.ZeroMemory(@screens[SCN_TMP, 0], TVideoRoutines.V_ScreensSize(SCN_TMP));
 
   // draw some of the text onto the screen
   cx := 10;
@@ -829,7 +829,7 @@ begin
     TVideoRoutines.V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
   else
     TVideoRoutines.V_DrawPatch(160, 170, SCN_TMP, patch, false);
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 
@@ -975,7 +975,7 @@ begin
     else if TGameSession.GameMapInfo.endpic = '$BUNNY' then
       TFinaleLocalRoutines.F_BunnyScroll
     else
-      V_PageDrawer(string(TGameSession.GameMapInfo.endpic));
+      TVideoRoutines.V_PageDrawer(string(TGameSession.GameMapInfo.endpic));
     exit;
   end;
 
@@ -995,13 +995,13 @@ begin
     1:
       begin
         if gamemode = retail then
-          V_PageDrawer(pg_CREDIT)
+          TVideoRoutines.V_PageDrawer(pg_CREDIT)
         else
-          V_PageDrawer(pg_HELP2);
+          TVideoRoutines.V_PageDrawer(pg_HELP2);
       end;
     2:
       begin
-        V_PageDrawer(pg_VICTORY2);
+        TVideoRoutines.V_PageDrawer(pg_VICTORY2);
       end;
     3:
       begin
@@ -1009,7 +1009,7 @@ begin
       end;
     4:
       begin
-        V_PageDrawer(pg_ENDPIC);
+        TVideoRoutines.V_PageDrawer(pg_ENDPIC);
       end;
   end;
 

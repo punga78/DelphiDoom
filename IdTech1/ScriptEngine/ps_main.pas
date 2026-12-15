@@ -43,44 +43,6 @@ type
   // stile-ok: S06 nome storico, lo usa il catalogo degli script di ActorDef
   psscripttype_t = (pst_normal, pst_global, pst_none);
 
-//==============================================================================
-//
-// PS_ConfigureStateServices
-// The log of the events and of the serializer of the script state, given by the
-// composition root (before PS_Init)
-//
-//==============================================================================
-procedure PS_ConfigureStateServices(const ALog: ILog);
-
-//==============================================================================
-//
-// PS_Init
-//
-//==============================================================================
-procedure PS_Init;
-
-//==============================================================================
-//
-// PS_AddSourceScript
-//
-//==============================================================================
-procedure PS_AddSourceScript(const AScriptName: string; const AScript: string;
-  const AScriptType: psscripttype_t);
-
-//==============================================================================
-//
-// PS_AddCompiledScript
-//
-//==============================================================================
-procedure PS_AddCompiledScript(const AScriptName: string; const AScript: string);
-
-//==============================================================================
-//
-// PS_LinkScriptEvents
-//
-//==============================================================================
-procedure PS_LinkScriptEvents(const AMapName: string);
-
 //-------------------- Map Script Serialization --------------------------------
 
 //==============================================================================
@@ -201,11 +163,6 @@ var
 class procedure TScriptMainRoutines.PS_ConfigureStateServices(const ALog: ILog);
 begin
   ps_state_log := ALog;
-end;
-
-procedure PS_ConfigureStateServices(const ALog: ILog);
-begin
-  TScriptMainRoutines.PS_ConfigureStateServices(ALog);
 end;
 
 //==============================================================================
@@ -359,11 +316,6 @@ begin
   TConsoleCommandRoutines.C_AddCmd('compile, compilescript, pscomp', @TScriptMainRoutines.CmdCompileScript);
 end;
 
-procedure PS_Init;
-begin
-  TScriptMainRoutines.PS_Init;
-end;
-
 //==============================================================================
 //
 // PS_ShutDown
@@ -389,12 +341,6 @@ class procedure TScriptMainRoutines.PS_AddSourceScript(const AScriptName: string
 begin
   printf('PS_AddSourceScript(): Adding script "%s"'#13#10, [AScriptName]);
   PS_Manager.AddSourceFile(AScriptName, AScript, TScriptKind(Ord(AScriptType)));
-end;
-
-procedure PS_AddSourceScript(const AScriptName: string; const AScript: string;
-  const AScriptType: psscripttype_t);
-begin
-  TScriptMainRoutines.PS_AddSourceScript(AScriptName, AScript, AScriptType);
 end;
 
 //==============================================================================
@@ -425,11 +371,6 @@ begin
   end;
   LStream.Free;
   PS_Manager.AddCompiledFile(AScriptName, LData);
-end;
-
-procedure PS_AddCompiledScript(const AScriptName: string; const AScript: string);
-begin
-  TScriptMainRoutines.PS_AddCompiledScript(AScriptName, AScript);
 end;
 
 //==============================================================================
@@ -497,11 +438,6 @@ end;
 class procedure TScriptMainRoutines.PS_LinkScriptEvents(const AMapName: string);
 begin
   PS_Manager.LinkScriptEvents(AMapName);
-end;
-
-procedure PS_LinkScriptEvents(const AMapName: string);
-begin
-  TScriptMainRoutines.PS_LinkScriptEvents(AMapName);
 end;
 
 // Events

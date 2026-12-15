@@ -1134,7 +1134,7 @@ begin
   // check for missile attack
   if actor.info.missilestate <> 0 then
   begin
-    if (G_PlayingEngineVersion <= VERSION110) or (G_PlayingEngineVersion > VERSION205) then
+    if (TGameRoutines.G_PlayingEngineVersion <= VERSION110) or (TGameRoutines.G_PlayingEngineVersion > VERSION205) then
     begin
       if not ((TGameSession.GameSkill < sk_nightmare) and not TGameSession.FastParm and (actor.movecount <> 0)) then
         if P_CheckMissileRange(actor) then
@@ -1184,7 +1184,7 @@ end;
 //==============================================================================
 class procedure TMonsterBaseActions.A_Chase(actor: Pmobj_t);
 begin
-  if G_PlayingEngineVersion <= VERSION110 then // JVAL: 20210103 - Vanilla demo
+  if TGameRoutines.G_PlayingEngineVersion <= VERSION110 then // JVAL: 20210103 - Vanilla demo
     TMonsterLocalActions.P_DoChaseVanilla(actor)
   else
     TDoomMonsterActions.P_DoChase(actor, false);
@@ -1706,7 +1706,7 @@ begin
 
           TMobjBaseRoutines.P_SetMobjState(TEnemyRulesData.corpsehit, statenum_t(info.raisestate));
 
-          if G_PlayingEngineVersion >= VERSION205 then
+          if TGameRoutines.G_PlayingEngineVersion >= VERSION205 then
           begin
             TEnemyRulesData.corpsehit.height := info.height; // fix Ghost bug
             TEnemyRulesData.corpsehit.radius := info.radius; // fix Ghost bug
@@ -1818,7 +1818,7 @@ begin
 
   // JVAL: Correct the Arch-Vile fire spawned at the wrong location bug
   //       https://doomwiki.org/wiki/Arch-Vile_fire_spawned_at_the_wrong_location
-  if G_PlayingEngineVersion <= VERSION203 then
+  if TGameRoutines.G_PlayingEngineVersion <= VERSION203 then
     fog := TMobjBaseRoutines.P_SpawnMobj(actor.target.x, actor.target.x, actor.target.z, Ord(MT_FIRE))
   else
     fog := TMobjBaseRoutines.P_SpawnMobj(actor.target.x, actor.target.y, actor.target.z, Ord(MT_FIRE));
@@ -2184,7 +2184,7 @@ end;
 //==============================================================================
 class procedure TDoomMonsterActions.A_Explode(thingy: Pmobj_t);
 begin
-  if G_PlayingEngineVersion >= VERSION205 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION205 then
   begin
     if thingy.flags_ex and MF_EX_CUSTOMEXPLODE <> 0 then
       TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.info.explosiondamage, thingy.info.explosionradius)
@@ -2530,7 +2530,7 @@ var
   m: Pmobj_t;
   fnumbraintargets: integer;
 begin
-  if G_NeedsCompatibilityMode then
+  if TGameRoutines.G_NeedsCompatibilityMode then
   begin
     A_BrainAwakeVanilla(mo);
     Exit;
@@ -2686,7 +2686,7 @@ var
   fbraintargeton: integer;
   fnumbraintargets: integer;
 begin
-  if G_NeedsCompatibilityMode then
+  if TGameRoutines.G_NeedsCompatibilityMode then
   begin
     A_BrainSpitVanilla(mo);
     Exit;

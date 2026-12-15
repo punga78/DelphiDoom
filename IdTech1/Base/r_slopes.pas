@@ -281,10 +281,10 @@ var
 begin
   for i := 0 to maxvisslope do
   begin
-    Z_Free(visslopes[i].screenleft);
-    Z_Free(visslopes[i].screenright);
-    Z_Free(visslopes[i].ds_zleft);
-    Z_Free(visslopes[i].ds_zright);
+    TZoneRoutines.Z_Free(visslopes[i].screenleft);
+    TZoneRoutines.Z_Free(visslopes[i].screenright);
+    TZoneRoutines.Z_Free(visslopes[i].ds_zleft);
+    TZoneRoutines.Z_Free(visslopes[i].ds_zright);
   end;
   maxvisslope := -1;
 end;
@@ -1016,7 +1016,7 @@ begin
   end;
 
   if TRendererSpanDrawers.ds_source <> nil then
-    Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
 end;
 
 //==============================================================================

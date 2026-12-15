@@ -861,7 +861,7 @@ begin
     // inert things don't need to be in blockmap
     // unlink from block map
 {$IFDEF DOOM}
-    if G_PlayingEngineVersion < VERSION110 then // JVAL: 20210130 - Vanilla demo compatibility
+    if TGameRoutines.G_PlayingEngineVersion < VERSION110 then // JVAL: 20210130 - Vanilla demo compatibility
     begin
       if thing.bnext <> nil then
         thing.bnext.bprev := thing.bprev;
@@ -895,7 +895,7 @@ begin
       dec(link.size);
       if link.size = 0 then
       begin
-        Z_Free(link.links);
+        TZoneRoutines.Z_Free(link.links);
         link.links := nil;
         link.realsize := 0;
       end
@@ -984,7 +984,7 @@ begin
 {$IFDEF DOOM}
 
     // inert things don't need to be in blockmap
-    if G_PlayingEngineVersion < VERSION110 then // JVAL: 20210130 - Vanilla demo compatibility
+    if TGameRoutines.G_PlayingEngineVersion < VERSION110 then // JVAL: 20210130 - Vanilla demo compatibility
     begin
       // inert things don't need to be in blockmap
       if (blockx >= 0) and (blockx < TSetupBaseRoutines.bmapwidth) and (blocky >= 0) and
@@ -1014,7 +1014,7 @@ begin
       link := @TSetupBaseRoutines.blocklinks[thing.bpos];
       if link.size >= link.realsize then
       begin
-        link.links := Z_ReAlloc(link.links, SizeOf(Pmobj_t) * (link.size + 8), PU_LEVEL, nil);
+        link.links := TZoneRoutines.Z_Realloc(link.links, SizeOf(Pmobj_t) * (link.size + 8), PU_LEVEL, nil);
         link.realsize := link.size + 8;
       end;
       link.links[link.size] := thing;
@@ -1147,7 +1147,7 @@ begin
   end;
 
 {$IFDEF DOOM}
-  if G_PlayingEngineVersion < VERSION110 then // JVAL: 20210130 - Vanilla demo compatibility
+  if TGameRoutines.G_PlayingEngineVersion < VERSION110 then // JVAL: 20210130 - Vanilla demo compatibility
   begin
     mobj := TSetupBaseRoutines.vanillablocklinks[y * TSetupBaseRoutines.bmapwidth + x];
 
@@ -1212,7 +1212,7 @@ begin
   if TMapUtilRoutines.intercept_p >= TMapUtilLocalRoutines.numintercepts then
   begin
     TMapUtilLocalRoutines.numintercepts := TMapUtilLocalRoutines.numintercepts + 64;
-    TMapUtilRoutines.intercepts := Z_ReAlloc(TMapUtilRoutines.intercepts, TMapUtilLocalRoutines.numintercepts * SizeOf(intercept_t), PU_LEVEL, nil);
+    TMapUtilRoutines.intercepts := TZoneRoutines.Z_Realloc(TMapUtilRoutines.intercepts, TMapUtilLocalRoutines.numintercepts * SizeOf(intercept_t), PU_LEVEL, nil);
   end;
 end;
 

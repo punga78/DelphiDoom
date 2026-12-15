@@ -712,7 +712,7 @@ begin
     // Flush the lumps that change
     for i := TWadData.reloadlump to TWadData.reloadlump + lumpcount - 1 do
       if TWadData.lumpcache[i] <> nil then
-        Z_Free(TWadData.lumpcache[i]);
+        TZoneRoutines.Z_Free(TWadData.lumpcache[i]);
 
     wad_directory.ReplaceSource(TWadData.reloadsource, wad_services.MakeReloadable(reloadname, source));
   except
@@ -877,7 +877,7 @@ begin
   // The lumps that were in memory are not the new ones
   for i := start to finish do
     if TWadData.lumpcache[i] <> nil then
-      Z_Free(TWadData.lumpcache[i]);
+      TZoneRoutines.Z_Free(TWadData.lumpcache[i]);
 
   TWadLocalRoutines.W_SyncLumpInfo;
 end;
@@ -1175,7 +1175,7 @@ begin
   end;
   data := W_CacheLumpNum(lump, PU_STATIC);
   result := TCrc32.ToHex(TCrc32.Calculate(data^, W_LumpLength(lump)));
-  Z_ChangeTag(data, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(data, PU_CACHE);
 end;
 
 //==============================================================================
@@ -1222,7 +1222,7 @@ begin
   else
   begin
     //printf ("cache hit on lump %i\n",lump);
-    Z_ChangeTag(TWadData.lumpcache[lump], tag);
+    TZoneRoutines.Z_ChangeTag(TWadData.lumpcache[lump], tag);
   end;
 
   result := TWadData.lumpcache[lump];
@@ -1257,7 +1257,7 @@ begin
   // one character per byte, a #0 is a space (TWadLumpText of Framework\Wad)
   result := TWadLumpText.FromBuffer(p, W_LumpLength(lump));
 
-  Z_Free(p);
+  TZoneRoutines.Z_Free(p);
 end;
 
 //==============================================================================

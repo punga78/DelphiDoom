@@ -652,7 +652,7 @@ begin
   begin
     patch := TWadRoutines.W_CacheLumpNum(TWadCheckRoutines.D_Panel0Lump, PU_STATIC);
     TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
-    Z_ChangeTag(patch, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
   end;
 end;
 
@@ -946,7 +946,7 @@ begin
     TVideoRoutines.V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
   else
     TVideoRoutines.V_DrawPatch(160, 170, SCN_TMP, patch, false);
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
   TVideoRoutines.V_FullScreenStretch;
@@ -1097,7 +1097,7 @@ begin
         // Draw slideshow panel
         patch := TWadRoutines.W_CacheLumpName(slideshow_panel, PU_STATIC);
         TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
-        Z_ChangeTag(patch, PU_CACHE);
+        TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
         TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
         TVideoRoutines.V_FullScreenStretch;
       end;
@@ -1108,7 +1108,7 @@ begin
           // draw credits
           patch := TWadRoutines.W_CacheLumpName(TDehMainRoutines.DEH_GetString('CREDIT'), PU_STATIC);
           TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
-          Z_ChangeTag(patch, PU_CACHE);
+          TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
           TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
           TVideoRoutines.V_FullScreenStretch;
         end

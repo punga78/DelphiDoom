@@ -319,7 +319,7 @@ end;
 
 class function TMapGameRules.FlightBobs(mo: Pmobj_t): boolean;
 begin
-  result := G_PlayingEngineVersion <= VERSION204;
+  result := TGameRoutines.G_PlayingEngineVersion <= VERSION204;
 end;
 
 class function TMapGameRules.HasLowGravity(mo: Pmobj_t): boolean;
@@ -384,7 +384,7 @@ begin
   //WAS can't use for than one special line in a row
   //jff 3/21/98 NOW multiple use allowed with enabling line flag
 
-  result := not G_NeedsCompatibilityMode and (li.flags and ML_PASSUSE <> 0);
+  result := not TGameRoutines.G_NeedsCompatibilityMode and (li.flags and ML_PASSUSE <> 0);
 end;
 
 class function TMapGameRules.IsConcussionProof(thing: Pmobj_t): boolean;
@@ -425,7 +425,7 @@ end;
 
 class function TMapGameRules.ChangeSectorByThingList(sector: Psector_t): boolean;
 begin
-  result := not G_NeedsCompatibilityMode;
+  result := not TGameRoutines.G_NeedsCompatibilityMode;
   if result then
     TSecnodeRoutines.P_ChangeSectorNodes(sector);
 end;
@@ -436,7 +436,7 @@ end;
 
 class function TMapGameRules.CheckLineBlocking(ld: Pline_t): boolean;
 begin
-  if G_PlayingEngineVersion <= VERSION206 then
+  if TGameRoutines.G_PlayingEngineVersion <= VERSION206 then
   begin
     if ld.flags and ML_BLOCKING <> 0 then
     begin
@@ -498,7 +498,7 @@ end;
 
 class function TMapGameRules.CheckLineBlockingTM(ld: Pline_t): boolean;
 begin
-  if G_PlayingEngineVersion <= VERSION206 then
+  if TGameRoutines.G_PlayingEngineVersion <= VERSION206 then
   begin
     if ld.flags and ML_BLOCKING <> 0 then
     begin
@@ -602,7 +602,7 @@ end;
 class function TMapGameRules.CannotLeaveFloorPic(thing: Pmobj_t): boolean;
 begin
   // JVAL: Version 204
-  result := (G_PlayingEngineVersion >= VERSION204) and (thing.flags2_ex and MF2_EX_CANTLEAVEFLOORPIC <> 0);
+  result := (TGameRoutines.G_PlayingEngineVersion >= VERSION204) and (thing.flags2_ex and MF2_EX_CANTLEAVEFLOORPIC <> 0);
 end;
 
 class procedure TMapGameRules.UpdateFloorClip(thing: Pmobj_t);
@@ -639,7 +639,7 @@ var
   damage: integer;
   doslam: boolean;
 begin
-  if G_PlayingEngineVersion > VERSION120 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION120 then
     if TMapCheck.Thing.flags2_ex and MF2_EX_PASSMOBJ <> 0 then
     begin // check if a mobj passed over/under another object
 
@@ -668,7 +668,7 @@ begin
   // check for skulls slamming into things
   if TMapCheck.Thing.flags and MF_SKULLFLY <> 0 then
   begin
-    if (TMapCheck.Thing.flags2_ex and MF2_EX_PASSMOBJ <> 0) and (G_PlayingEngineVersion >=  VERSION205) then
+    if (TMapCheck.Thing.flags2_ex and MF2_EX_PASSMOBJ <> 0) and (TGameRoutines.G_PlayingEngineVersion >=  VERSION205) then
     // If the MF2_EX_PASSMOBJ flag is set:
     //  -Skulls do no slam to pickable objects if the
     //  -Skulls must be in same "Z"
@@ -718,7 +718,7 @@ begin
       exit;
     end;
 
-    if G_PlayingEngineVersion <= VERSION206 then
+    if TGameRoutines.G_PlayingEngineVersion <= VERSION206 then
     begin
       if (TMapCheck.Thing.target <> nil) and (
           (TMapCheck.Thing.target._type = thing._type) or
@@ -923,7 +923,7 @@ var
   st: integer;
   bt: bloodtype_t;
 begin
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
   begin
     if thing.flags4_ex and MF4_EX_DONTGIB = 0 then
     begin
@@ -982,7 +982,7 @@ var
   mo: Pmobj_t;
   plr: Pplayer_t;
 begin
-  if G_PlayingEngineVersion >= VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION115 then
   begin
 
     if (thing.flags and MF_NOBLOOD <> 0) or
@@ -1027,9 +1027,9 @@ begin
   else
   begin
     // JVAL 18/09/2009 Added Blue and Green blood spawners
-    if G_PlayingEngineVersion < VERSION110 then
+    if TGameRoutines.G_PlayingEngineVersion < VERSION110 then
       result := bt_red
-    else if G_PlayingEngineVersion < VERSION206 then
+    else if TGameRoutines.G_PlayingEngineVersion < VERSION206 then
     begin
       if th.flags2_ex and MF2_EX_BLUEBLOOD <> 0 then
         result := bt_blue

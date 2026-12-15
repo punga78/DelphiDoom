@@ -70,12 +70,12 @@ end;
 
 function TEngineProgramEnvironment.IsProgramOnCdRom: Boolean;
 begin
-  Result := I_IsCDRomDrive;
+  Result := TSystemRoutines.I_IsCDRomDrive;
 end;
 
 function TEngineProgramEnvironment.IsCdRomDrive(ADrive: Char): Boolean;
 begin
-  Result := I_IsCDRomDrive(ADrive);
+  Result := TSystemRoutines.I_IsCDRomDrive(ADrive);
 end;
 
 function TEngineProgramEnvironment.TryReadDefaultFile(const AFileName: string;

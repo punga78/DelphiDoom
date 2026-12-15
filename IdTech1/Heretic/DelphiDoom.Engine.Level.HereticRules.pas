@@ -179,7 +179,7 @@ end;
 procedure THereticLevelRules.SpawnDeathmatchPlayer(APlayer: Integer);
 begin
   TGameSession.Players[APlayer].mo := nil;
-  G_DeathMatchSpawnPlayer(APlayer);
+  TGameRoutines.G_DeathMatchSpawnPlayer(APlayer);
 end;
 
 procedure THereticLevelRules.AfterDeathmatchSpawn;
@@ -203,9 +203,9 @@ end;
 
 procedure THereticLevelRules.ReadSideTextures(AMapSide: Pmapsidedef_t; ASide: Pside_t);
 begin
-  ASide.toptexture := R_TextureNumForName(string(AMapSide.toptexture));
-  ASide.bottomtexture := R_TextureNumForName(string(AMapSide.bottomtexture));
-  ASide.midtexture := R_TextureNumForName(string(AMapSide.midtexture));
+  ASide.toptexture := TRendererData.R_TextureNumForName(string(AMapSide.toptexture));
+  ASide.bottomtexture := TRendererData.R_TextureNumForName(string(AMapSide.bottomtexture));
+  ASide.midtexture := TRendererData.R_TextureNumForName(string(AMapSide.midtexture));
 end;
 
 procedure THereticLevelRules.FixLineDefs(AData: Pointer; ALumpSize, ACount: Integer);

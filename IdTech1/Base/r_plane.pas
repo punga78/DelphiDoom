@@ -680,7 +680,7 @@ begin
   lastopening := 0;
 
   //https://www.doomworld.com/vb/source-ports/85967-reasonable-static-limit-for-maxopenings/
-  openings := Z_Realloc(openings, SCREENWIDTH * SCREENHEIGHT * SizeOf(smallint), PU_STATIC, nil);
+  openings := TZoneRoutines.Z_Realloc(openings, SCREENWIDTH * SCREENHEIGHT * SizeOf(smallint), PU_STATIC, nil);
 
   // texture calculation
   TDelphiRoutines.ZeroMemory(@TRendererPlaneLocal.cachedheight, SizeOf(TRendererPlaneLocal.cachedheight));
@@ -705,8 +705,8 @@ var
 begin
   for i := 0 to maxvisplane do
   begin
-    Z_Free(visplanes[i].top);
-    Z_Free(visplanes[i].bottom);
+    TZoneRoutines.Z_Free(visplanes[i].top);
+    TZoneRoutines.Z_Free(visplanes[i].bottom);
   end;
   maxvisplane := -1;
 end;
@@ -743,7 +743,7 @@ begin
 {$IFNDEF OPENGL}
   result.minx := 0;
   result.maxx := TRendererDraw.viewwidth - 1;
-  R_DebugCheckVisPlane(result);
+  TRendererDebug.R_DebugCheckVisPlane(result);
 {$ENDIF}
 {$ENDIF}
 
@@ -1818,7 +1818,7 @@ begin
   end;
 
   if TRendererSpanDrawers.ds_source <> nil then
-    Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
 end;
 {$ENDIF}
 
@@ -1839,7 +1839,7 @@ begin
     TDelphiRoutines.memset(@visplanes[i].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
 {$IFDEF DOOM}
 {$IFDEF DEBUG}
-    R_DebugCheckVisPlane(@visplanes[i]);
+    TRendererDebug.R_DebugCheckVisPlane(@visplanes[i]);
 {$ENDIF}
 {$ENDIF}
   end;

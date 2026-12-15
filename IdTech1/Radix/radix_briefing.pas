@@ -475,8 +475,8 @@ var
 begin
   // the text is written on the spare screen of the status bar and its pixels go on the map
   LSwidth := TVideoRoutines.V_GetScreenWidth(SCN_ST);
-  LSheight := V_ScreensSize(SCN_ST) div LSwidth;
-  TDelphiRoutines.ZeroMemory(screens[SCN_ST], V_ScreensSize(SCN_ST));
+  LSheight := TVideoRoutines.V_ScreensSize(SCN_ST) div LSwidth;
+  TDelphiRoutines.ZeroMemory(screens[SCN_ST], TVideoRoutines.V_ScreensSize(SCN_ST));
   LY := TRadixBriefingRoutines.RB_RadixYToMapX(AX);
   LX := TDelphiRoutines.ibetween(TRadixBriefingRoutines.RB_RadixXToMapY(AY), 1, MAPX - 1);
   LW := TRadixMenuFontRoutines.M_SmallStringWidthNarrow(AText);

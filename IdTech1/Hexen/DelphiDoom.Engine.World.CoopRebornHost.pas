@@ -94,7 +94,7 @@ end;
 
 procedure TCoopRebornHost.SpawnDeathMatch(const APlayer: Integer);
 begin
-  G_DeathMatchSpawnPlayer(APlayer);
+  TGameRoutines.G_DeathMatchSpawnPlayer(APlayer);
 end;
 
 function TCoopRebornHost.CheckSpot(const APlayer, AIndex: Integer): Boolean;

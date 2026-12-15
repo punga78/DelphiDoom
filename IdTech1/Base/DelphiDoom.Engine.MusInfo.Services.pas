@@ -46,7 +46,7 @@ end;
 
 function TEngineMusInfoServices.MusicNumberFor(const AUpperName: string): Integer;
 begin
-  Result := S_GetMusicNumForName(AUpperName);
+  Result := TSoundsRoutines.S_GetMusicNumForName(AUpperName);
 end;
 
 function TEngineMusInfoServices.TryGetText(const AUpperName: string; out AText: string): Boolean;

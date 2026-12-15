@@ -263,7 +263,7 @@ begin
       TSwitchRulesData.alphSwitchList[i].episode := wad_switchlist[i].episode;
       TSwitchRulesData.alphSwitchList[i].sound := wad_switchlist[i].sound;
     end;
-    Z_Free(wad_switchlist);
+    TZoneRoutines.Z_Free(wad_switchlist);
     TSwitchRulesData.alphSwitchList[len].name1 := '';
     TSwitchRulesData.alphSwitchList[len].name2 := '';
     TSwitchRulesData.alphSwitchList[len].episode := -1;
@@ -303,7 +303,7 @@ begin
   TSwitchRulesData.numswitches := index div 2;
   TSwitchRulesData.switchlist[index] := -1;
   // JVAL: Resize to needed size
-  TSwitchRulesData.switchlist := Z_ReAlloc(TSwitchRulesData.switchlist, (index + 1) * SizeOf(integer), PU_STATIC, nil);
+  TSwitchRulesData.switchlist := TZoneRoutines.Z_Realloc(TSwitchRulesData.switchlist, (index + 1) * SizeOf(integer), PU_STATIC, nil);
 end;
 
 type
@@ -596,7 +596,7 @@ begin
 
   oldcompatibility := true;
   // generalized types not recognized if demo older than VERSION116
-  if not G_NeedsCompatibilityMode then
+  if not TGameRoutines.G_NeedsCompatibilityMode then
   begin
     oldcompatibility := false;
 

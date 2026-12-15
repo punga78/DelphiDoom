@@ -216,7 +216,7 @@ begin
   FRenderer.ReleaseLevel;
 
   Trace('MT_WaitTasks');
-  MT_WaitTasks;
+  TWorkerRoutines.MT_WaitTasks;
 
   Trace('Z_FreeTags');
   FZone.FreeTags(ZONE_TAG_LEVEL, ZONE_TAG_PURGELEVEL - 1);
@@ -224,7 +224,7 @@ begin
   FRules.ClearLevelData;
 
   Trace('R_SetupLevel');
-  R_SetupLevel;
+  TRendererData.R_SetupLevel;
 
   Trace('P_InitThinkers');
   TTickRoutines.P_InitThinkers;
@@ -356,7 +356,7 @@ begin
   FRules.AfterThings;
   TPolyobjRoutines.PO_Init(AMapLump + Ord(ML_THINGS)); // Initialize the polyobjs
   Trace('P_LoadACScripts');
-  P_LoadACScripts(AMapLump + Ord(ML_BEHAVIOR)); // ACS object code
+  TAcsScriptRoutines.P_LoadACScripts(AMapLump + Ord(ML_BEHAVIOR)); // ACS object code
 
   SpawnDeathmatchPlayers;
 
@@ -383,7 +383,7 @@ begin
     if FGame.IsDeveloperMode then
       printf('R_PrecacheLevel()'#13#10);
     Trace('R_PrecacheLevel');
-    R_PrecacheLevel;
+    TRendererData.R_PrecacheLevel;
     if FGame.IsDeveloperMode then
       printf('S_PrecacheSounds()'#13#10);
     Trace('S_PrecacheSounds');
@@ -414,7 +414,7 @@ begin
   Trace('ND_NodesCheck');
   FNodes.CheckNodes(LMapName);
   Trace('PS_LinkScriptEvents');
-  PS_LinkScriptEvents(LMapName); // JVAL: Script Events
+  TScriptMainRoutines.PS_LinkScriptEvents(LMapName); // JVAL: Script Events
 
   Trace('W_GetNumForName');
   LMapLump := FLumps.GetNumForName(LMapName);

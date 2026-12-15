@@ -1266,10 +1266,10 @@ begin
       // being attacked
       TStatusBarData.priority := 7;
 
-      if ((G_PlayingEngineVersion <= VERSION203) and (TStatusBarData.plyr.health - TStatusBarData.st_oldhealth > ST_MUCHPAIN)) or
-         ((G_PlayingEngineVersion > VERSION203) and (TStatusBarData.st_oldhealth - TStatusBarData.plyr.health > ST_MUCHPAIN)) then
+      if ((TGameRoutines.G_PlayingEngineVersion <= VERSION203) and (TStatusBarData.plyr.health - TStatusBarData.st_oldhealth > ST_MUCHPAIN)) or
+         ((TGameRoutines.G_PlayingEngineVersion > VERSION203) and (TStatusBarData.st_oldhealth - TStatusBarData.plyr.health > ST_MUCHPAIN)) then
       begin
-        if G_PlayingEngineVersion > VERSION203 then // JVAL: actually, I must check > VERSION204 :)
+        if TGameRoutines.G_PlayingEngineVersion > VERSION203 then // JVAL: actually, I must check > VERSION204 :)
           TStatusBarData.priority := 8;
         TStatusBarData.st_facecount := ST_TURNCOUNT;
         st_faceindex := ST_calcPainOffset + ST_OUCHOFFSET;
@@ -1534,7 +1534,7 @@ begin
 {$ELSE}
     TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
-    Z_ChangeTag(p, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(p, PU_CACHE);
   end;
 end;
 
@@ -2116,7 +2116,7 @@ begin
 {$ELSE}
   TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
-  Z_ChangeTag(pal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
 
   TStatusBarData.st_stopped := true;
 end;

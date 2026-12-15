@@ -42,61 +42,6 @@ uses
   DelphiDoom.Video.ModeChanger.Intf,
   DelphiDoom.Engine.Video.FramePresenter.Intf;
 
-//==============================================================================
-//
-// I_ConfigureVideoOutput
-// Where the frame goes (the window) and who changes the resolution of the screen.
-// The composition root calls it; without it I_InitGraphics stops with I_Error
-//
-//==============================================================================
-procedure I_ConfigureVideoOutput(const APresenter: IEngineFramePresenter;
-  const AResolution: IEngineDisplayResolution);
-
-//==============================================================================
-//
-// I_ConfigureDisplayModes
-// The catalog of the screen modes, filled when the graphics start and cleared when they stop.
-// The composition root calls it; without it I_InitGraphics stops with I_Error
-//
-//==============================================================================
-procedure I_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
-
-//==============================================================================
-//
-// I_ChangeFullScreen
-//
-//==============================================================================
-procedure I_ChangeFullScreen(const ANewmode: integer);
-
-//==============================================================================
-//
-// I_ShutDownGraphics
-//
-//==============================================================================
-procedure I_ShutDownGraphics;
-
-//==============================================================================
-// I_SetPalette
-//
-// Takes full 8 bit values.
-//
-//==============================================================================
-procedure I_SetPalette(const APalette: PByteArray);
-
-//==============================================================================
-//
-// I_FinishUpdate
-//
-//==============================================================================
-procedure I_FinishUpdate;
-
-//==============================================================================
-//
-// I_ReadScreen32
-//
-//==============================================================================
-procedure I_ReadScreen32(ADest: pointer);
-
 var
   fixstallhack: boolean = true;
   r_blitmultiplier: integer = 1;
@@ -167,41 +112,6 @@ type
     start, finish: integer;
   end;
   Pfinishupdate8param_t = ^finishupdate8param_t;
-
-procedure I_ConfigureVideoOutput(const APresenter: IEngineFramePresenter; const AResolution: IEngineDisplayResolution);
-begin
-  TVideoOutputRoutines.I_ConfigureVideoOutput(APresenter, AResolution);
-end;
-
-procedure I_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
-begin
-  TVideoOutputRoutines.I_ConfigureDisplayModes(ACatalog);
-end;
-
-procedure I_ChangeFullScreen(const ANewmode: integer);
-begin
-  TVideoOutputRoutines.I_ChangeFullScreen(ANewmode);
-end;
-
-procedure I_ShutDownGraphics;
-begin
-  TVideoOutputRoutines.I_ShutDownGraphics;
-end;
-
-procedure I_SetPalette(const APalette: PByteArray);
-begin
-  TVideoOutputRoutines.I_SetPalette(APalette);
-end;
-
-procedure I_FinishUpdate;
-begin
-  TVideoOutputRoutines.I_FinishUpdate;
-end;
-
-procedure I_ReadScreen32(ADest: pointer);
-begin
-  TVideoOutputRoutines.I_ReadScreen32(ADest);
-end;
 
 //==============================================================================
 //

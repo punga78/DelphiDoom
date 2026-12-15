@@ -71,7 +71,7 @@ end;
 
 function TEngineMapInfoServices.MusicNumberFor(const AName: string): Integer;
 begin
-  Result := S_GetMusicNumForName(AName);
+  Result := TSoundsRoutines.S_GetMusicNumForName(AName);
 end;
 
 function TEngineMapInfoServices.ActorTypeFor(const AUpperName: string): Integer;

@@ -193,7 +193,7 @@ begin
   TPlayerThinkRoutines.onground := player.mo.z <= player.mo.floorz;
 
   if not TPlayerThinkRoutines.onground then
-    if G_PlayingEngineVersion > VERSION120 then
+    if TGameRoutines.G_PlayingEngineVersion > VERSION120 then
       TPlayerThinkRoutines.onground := player.mo.flags2_ex and MF2_EX_ONMOBJ <> 0;
 end;
 
@@ -228,7 +228,7 @@ var
 begin
   // villsa [STRIFE] allows player to climb over things by jumping
   // haleyjd 20110205: air control thrust should be 256, not cmd.forwardmove
-  if (G_PlayingEngineVersion >= VERSION121) and not TPlayerThinkRoutines.onground and (player.cheats and CF_LOWGRAVITY = 0) and (cmd.forwardmove <> 0) then
+  if (TGameRoutines.G_PlayingEngineVersion >= VERSION121) and not TPlayerThinkRoutines.onground and (player.cheats and CF_LOWGRAVITY = 0) and (cmd.forwardmove <> 0) then
   begin
     TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, 256);
   end
@@ -237,7 +237,7 @@ begin
     movefactor := ORIG_FRICTION_FACTOR;
 
     if player.cheats and CF_LOWGRAVITY = 0 then
-      if G_PlayingEngineVersion >= VERSION120 then
+      if TGameRoutines.G_PlayingEngineVersion >= VERSION120 then
         if Psubsector_t(player.mo.subsector).sector.special and FRICTION_MASK <> 0 then
           movefactor := TPlayerExtrasRoutines.P_GetMoveFactor(player.mo); //movefactor * 2;
 
@@ -256,7 +256,7 @@ begin
       TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * movefactor);
   end;
 
-  if G_PlayingEngineVersion >= VERSION115 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION115 then
   begin
     // JVAL: Adjust speed while flying
     if (player.cheats and CF_LOWGRAVITY <> 0) and (player.mo.z > player.mo.floorz) then
@@ -276,7 +276,7 @@ begin
         player.mo.momy := player.mo.momy * 15 div 16;
       end;
     end
-    else if (G_PlayingEngineVersion >= VERSION205) and (player.mo.flags2_ex and MF2_EX_ONMOBJ <> 0) then
+    else if (TGameRoutines.G_PlayingEngineVersion >= VERSION205) and (player.mo.flags2_ex and MF2_EX_ONMOBJ <> 0) then
     begin
       if (cmd.forwardmove = 0) and (cmd.sidemove = 0) then
       begin
@@ -372,7 +372,7 @@ begin
       newweapon := wp_chainsaw;
       // JVAL: If readyweapon is already the chainsaw return to fist
       // Only if we don't have old compatibility mode suspended
-      if not G_NeedsCompatibilityMode then
+      if not TGameRoutines.G_NeedsCompatibilityMode then
         if player.readyweapon = wp_chainsaw then
           newweapon := wp_fist;
     end;
@@ -466,7 +466,7 @@ end;
 //==============================================================================
 class procedure TUserGameRules.AtEnd(const player: Pplayer_t);
 begin
-  if G_PlayingEngineVersion >= VERSION119 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION119 then
     TPlayerExtrasRoutines.A_PlayerBreath(player);
 end;
 

@@ -414,9 +414,9 @@ begin
   end;
 
   if Assigned(LTrn.sprites[LFreespot].data) then
-    Z_Free(LTrn.sprites[LFreespot].data);
+    TZoneRoutines.Z_Free(LTrn.sprites[LFreespot].data);
 
-  LSz := Z_Size(LPatch);
+  LSz := TZoneRoutines.Z_Size(LPatch);
   LNewpatch := TZoneRoutines.Z_Malloc(LSz, ATag, @LTrn.sprites[LFreespot].data);
   TDelphiRoutines.memcpy(LNewpatch, LPatch, LSz);
 

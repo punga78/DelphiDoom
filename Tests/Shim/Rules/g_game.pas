@@ -38,18 +38,20 @@ type
     ///   No old demo is playing in the rule tests.
     /// </summary>
     class function G_IsOldDemoPlaying: boolean; static;
+    /// <summary>
+    ///   The engine version of the demo being played: shim_engineversion in the rule tests.
+    /// </summary>
+    class function G_PlayingEngineVersion: integer; static;
   end;
-
-function G_PlayingEngineVersion: integer;
 
 var
   shim_engineversion: integer = 203;
 
 implementation
 
-function G_PlayingEngineVersion: integer;
+class function TGameRoutines.G_PlayingEngineVersion: integer;
 begin
-  result := shim_engineversion;
+  Result := shim_engineversion;
 end;
 
 class function TGameRoutines.G_IsOldDemoPlaying: boolean;

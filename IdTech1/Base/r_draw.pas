@@ -299,7 +299,7 @@ begin
   begin
     transLump := TWadRoutines.W_CacheLumpNum(idx, PU_STATIC);
     TDelphiRoutines.memcpy(@translationtables[i * 256], transLump, 256);
-    Z_Free(transLump);
+    TZoneRoutines.Z_Free(transLump);
     // JVAL: Circle thru translation tables
     inc(idx);
     if Pos('TRANTBL', strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(idx)))) = 0 then
@@ -559,7 +559,7 @@ begin
   end;
 
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  Z_ChangeTag(src, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
 
 {$ENDIF}
   tviewwindowx := viewwindowx * 320 div SCREENWIDTH + 1;
@@ -583,7 +583,7 @@ begin
     x := x + 8;
 {$ENDIF}
   end;
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   patch := TWadRoutines.W_CacheLumpName('bordb', PU_STATIC);
@@ -600,7 +600,7 @@ begin
     x := x + 8;
 {$ENDIF}
   end;
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   patch := TWadRoutines.W_CacheLumpName('bordl', PU_STATIC);
@@ -618,7 +618,7 @@ begin
     y := y + 8;
 {$ENDIF}
   end;
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   patch := TWadRoutines.W_CacheLumpName('bordr', PU_STATIC);
@@ -635,7 +635,7 @@ begin
     y := y + 8;
 {$ENDIF}
   end;
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 
   // Draw beveled edge.
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
@@ -740,7 +740,7 @@ begin
     end;
   end;
 
-  Z_ChangeTag(src, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(src, PU_CACHE);
 
   if screenblocks = 10 then
   begin
@@ -751,7 +751,7 @@ begin
       TVideoRoutines.V_DrawPatch(x, patch.topoffset, SCN_ST2, patch, false);
       x := x + 8;
     end;
-    Z_ChangeTag(patch, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
   end;
 
   TVideoRoutines.V_RemoveTransparency(SCN_ST2, 0, -1);
@@ -874,7 +874,7 @@ begin
 {$IFDEF STRIFE}
     disklump := TWadRoutines.W_CheckNumForName('STDISK');
 {$ELSE}
-    if M_CheckParmCDROM then
+    if TArgvRoutines.M_CheckParmCDROM then
       disklump := TWadRoutines.W_CheckNumForName('STCDROM');
     if disklump < 0 then
       disklump := TWadRoutines.W_CheckNumForName('STDISK');

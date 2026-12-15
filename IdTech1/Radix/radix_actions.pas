@@ -227,7 +227,7 @@ begin
   if TWadRoutines.W_CheckNumForName(LName) < 0 then
     result := -1
   else
-    result := R_FlatNumForName(LName);
+    result := TRendererData.R_FlatNumForName(LName);
 end;
 
 //==============================================================================
@@ -670,12 +670,12 @@ begin
     LParms.initialize_flag := ACTION_INITIALIZED;
   end;
 
-  LTexid_top1 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_top1));
-  LTexid_mid1 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_mid1));
-  LTexid_bot1 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_bot1));
-  LTexid_top2 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_top2));
-  LTexid_mid2 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_mid2));
-  LTexid_bot2 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_bot2));
+  LTexid_top1 := TRendererData.R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_top1));
+  LTexid_mid1 := TRendererData.R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_mid1));
+  LTexid_bot1 := TRendererData.R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_bot1));
+  LTexid_top2 := TRendererData.R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_top2));
+  LTexid_mid2 := TRendererData.R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_mid2));
+  LTexid_bot2 := TRendererData.R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_bot2));
 
   if Assigned(LS1) then
   begin

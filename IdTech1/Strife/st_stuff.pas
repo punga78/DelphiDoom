@@ -1225,7 +1225,7 @@ begin
 {$ELSE}
     TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
-    Z_ChangeTag(p, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(p, PU_CACHE);
   end;
 end;
 
@@ -1383,7 +1383,7 @@ begin
       else
         patch := TWadRoutines.W_CacheLumpNum(lumpnum, PU_STATIC);
       TVideoRoutines.V_DrawPatch(icon_x, 182, SCN_ST, patch, false);
-      Z_ChangeTag(patch, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
       ST_drawNumFontY(num_x, 191, SCN_ST, TStatusBarData.plyr.inventory[i].amount);
       num_x := num_x + 35;
       icon_x := icon_x + 35;
@@ -1970,7 +1970,7 @@ begin
 {$ELSE}
   TVideoOutputRoutines.IV_SetPalette(pal);
 {$ENDIF}
-  Z_ChangeTag(pal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
 
   TStatusBarData.st_stopped := true;
 end;

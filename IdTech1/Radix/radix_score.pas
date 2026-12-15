@@ -53,22 +53,6 @@ var
   // 8 bit text: it goes in the file of the scores
   pilotname: AnsiString = '';
 
-//==============================================================================
-//
-// RX_LoadScoreTable
-// The table and the name of the pilot from their files (nothing if they are
-// not there)
-//
-//==============================================================================
-procedure RX_LoadScoreTable;
-
-//==============================================================================
-//
-// RX_SaveScoreTable
-//
-//==============================================================================
-procedure RX_SaveScoreTable;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -131,16 +115,6 @@ type
       levelscores: array[1..MAXEPISODES, 1..TRadixScoreTable.LEVELS_PER_EPISODE] of integer;
   end;
 
-procedure RX_LoadScoreTable;
-begin
-  TRadixScoreRoutines.RX_LoadScoreTable;
-end;
-
-procedure RX_SaveScoreTable;
-begin
-  TRadixScoreRoutines.RX_SaveScoreTable;
-end;
-
 //==============================================================================
 //
 // RX_ScoreTable
@@ -165,7 +139,7 @@ var
   LName: TBytes;
 begin
   RX_ScoreTable.Clear;
-  LFname := M_SaveFileName(APPNAME + SCOREFILEEXT);
+  LFname := TArgvRoutines.M_SaveFileName(APPNAME + SCOREFILEEXT);
   if TDelphiRoutines.fexists(LFname) then
     try
       LBad := RX_ScoreTable.Decode(System.IOUtils.TFile.ReadAllBytes(LFname));
@@ -180,7 +154,7 @@ begin
         I_Warning('RX_LoadScoreTable(): Could not read file %s (%s)'#13#10, [LFname, e.Message]);
     end;
 
-  LFname := M_SaveFileName(APPNAME + PILOTFILEEXT);
+  LFname := TArgvRoutines.M_SaveFileName(APPNAME + PILOTFILEEXT);
   if TDelphiRoutines.fexists(LFname) then
     try
       LName := System.IOUtils.TFile.ReadAllBytes(LFname);
@@ -219,7 +193,7 @@ end;
 //==============================================================================
 class procedure TRadixScoreRoutines.RX_SaveScoreTable;
 begin
-  RX_WriteFile(M_SaveFileName(APPNAME + SCOREFILEEXT), RX_ScoreTable.Encode);
+  RX_WriteFile(TArgvRoutines.M_SaveFileName(APPNAME + SCOREFILEEXT), RX_ScoreTable.Encode);
 end;
 
 //==============================================================================
@@ -229,7 +203,7 @@ end;
 //==============================================================================
 class procedure TRadixScoreRoutines.RX_SavePilotName;
 begin
-  RX_WriteFile(M_SaveFileName(APPNAME + PILOTFILEEXT), BytesOf(pilotname));
+  RX_WriteFile(TArgvRoutines.M_SaveFileName(APPNAME + PILOTFILEEXT), BytesOf(pilotname));
 end;
 
 //==============================================================================

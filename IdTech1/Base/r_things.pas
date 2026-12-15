@@ -1220,7 +1220,7 @@ begin
     TRendererSprite.R_SpriteRenderMT;
   end;
 
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 end;
 
 //==============================================================================
@@ -1402,7 +1402,7 @@ begin
     end;
   end;
 
-  Z_ChangeTag(patch, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
 end;
 {$ENDIF}
 
@@ -2920,7 +2920,7 @@ end;
 //==============================================================================
 class procedure TRendererThings.R_DrawMasked_SingleThread;
 begin
-  R_SortVisSprites;
+  TRendererSpriteSort.R_SortVisSprites;
   domaskedzbuffer := false;
   if r_uselightmaps then
   begin

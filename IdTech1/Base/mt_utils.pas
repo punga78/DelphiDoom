@@ -39,13 +39,6 @@ uses
   DelphiDoom.Threading.Intf,
   DelphiDoom.Threading.JobRunner;
 
-//==============================================================================
-//
-// MT_Init
-//
-//==============================================================================
-procedure MT_Init;
-
 procedure MT_Execute(
   const AFunc1: threadfunc_t; const AParms1: pointer;
   const AFunc2: threadfunc_t = nil; const AParms2: pointer = nil
@@ -188,21 +181,6 @@ type
     data: pointer;
   end;
   iterator_p = ^iterator_t;
-
-//==============================================================================
-//
-// MT_Iterate
-//
-//==============================================================================
-procedure MT_Iterate(const AFunc: threadfunc_t; const AData: pointer;
-  const AThreadCount: integer = 0);
-
-//==============================================================================
-//
-// MT_WaitTasks
-//
-//==============================================================================
-procedure MT_WaitTasks;
 
 // JVAL: Execute code threads
 const
@@ -435,11 +413,6 @@ var
   threadmessages: IWorkerMessages = nil;
   threadmemory: IWorkerMemoryOps = nil;
 
-procedure MT_Init;
-begin
-  TWorkerRoutines.MT_Init;
-end;
-
 procedure MT_Execute(
   const AFunc1: threadfunc_t; const AParms1: pointer;
   const AFunc2: threadfunc_t; const AParms2: pointer
@@ -624,17 +597,6 @@ begin
     AFunc6, AParms6, AFunc7, AParms7, AFunc8, AParms8, AFunc9, AParms9, AFunc10, AParms10,
     AFunc11, AParms11, AFunc12, AParms12, AFunc13, AParms13, AFunc14, AParms14, AFunc15, AParms15,
     AFunc16, AParms16);
-end;
-
-procedure MT_Iterate(const AFunc: threadfunc_t; const AData: pointer;
-  const AThreadCount: integer);
-begin
-  TWorkerRoutines.MT_Iterate(AFunc, AData, AThreadCount);
-end;
-
-procedure MT_WaitTasks;
-begin
-  TWorkerRoutines.MT_WaitTasks;
 end;
 
 //==============================================================================

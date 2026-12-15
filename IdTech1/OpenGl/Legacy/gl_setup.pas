@@ -166,7 +166,7 @@ begin
   TSetupBaseRoutines.largemap := (LDx < -32767) or (LDx > 32767) or (LDy < -32767) or (LDy > 32767);
 
   // Free buffer memory.
-  Z_Free(LData);
+  TZoneRoutines.Z_Free(LData);
 
   gld_GetGLVertexes(LLine, AGllump, LNumglverts, TNodesBuilderState.glnodesver);
 end;
@@ -381,7 +381,7 @@ begin
     end;
   end;
 
-  Z_Free(LData);
+  TZoneRoutines.Z_Free(LData);
 end;
 
 //==============================================================================
@@ -418,7 +418,7 @@ begin
     inc(LSs);
   end;
 
-  Z_Free(LData);
+  TZoneRoutines.Z_Free(LData);
 end;
 
 //==============================================================================
@@ -458,7 +458,7 @@ begin
     inc(LNo);
   end;
 
-  Z_Free (LData);
+  TZoneRoutines.Z_Free (LData);
 end;
 
 end.

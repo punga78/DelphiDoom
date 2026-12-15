@@ -1647,7 +1647,7 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReadScreen32(Pointer(LBuf));
 {$ELSE}
-  I_ReadScreen32(Pointer(LBuf));
+  TVideoOutputRoutines.I_ReadScreen32(Pointer(LBuf));
 {$ENDIF}
 
   LSettings.ScreenWidth := SCREENWIDTH;
@@ -2048,9 +2048,9 @@ begin
 {$IFDEF OPENGL}
   TGlTextureRoutines.gld_ClearTextureMemory;
 {$ELSE}
-  R_Clear32Cache;
+  TRendererCacheMain.R_Clear32Cache;
 {$ENDIF}
-  Z_FreeTags(PU_CACHE, PU_CACHE);
+  TZoneRoutines.Z_FreeTags(PU_CACHE, PU_CACHE);
   printf('Texture cache clear'#13#10);
 end;
 
@@ -2064,7 +2064,7 @@ begin
 {$IFNDEF OPENGL}
   TRendererCacheMain.R_Reset32Cache;
 {$ENDIF}
-  Z_FreeTags(PU_CACHE, PU_CACHE);
+  TZoneRoutines.Z_FreeTags(PU_CACHE, PU_CACHE);
   printf('Texture cache reset'#13#10);
 end;
 
@@ -2093,14 +2093,14 @@ class procedure TRendererMain.R_Init;
 begin
 {$IFNDEF OPENGL}
   printf('R_Init32Cache'#13#10);
-  R_Init32Cache;
+  TRendererCacheMain.R_Init32Cache;
   printf('R_InitFake3D'#13#10);
-  R_InitFake3D;
+  TRendererFake3D.R_InitFake3D;
 {$ENDIF}
   printf('R_InitAspect'#13#10);
-  R_InitAspect;
+  TRendererAspect.R_InitAspect;
   printf('R_InitData'#13#10);
-  R_InitData;
+  TRendererData.R_InitData;
   TRendererData.R_GameRules.InitCustomColormaps;
   printf('R_InitRippleEffects'#13#10);
   TRendererRipple.R_InitRippleEffects;
@@ -2122,13 +2122,13 @@ begin
   printf('R_InitTranslationsTables'#13#10);
   TRendererDraw.R_InitTranslationTables;
   printf('R_InitTranslations'#13#10);
-  R_InitTranslations;
+  TRendererTranslations.R_InitTranslations;
 {$IFNDEF OPENGL}
   printf('R_InitTransparency8Tables'#13#10);
   TRendererTrans8.R_InitTransparency8Tables;
 {$ENDIF}
   printf('R_InitPrecalc'#13#10);
-  R_InitPrecalc;
+  TRendererPrecalc.R_InitPrecalc;
 {$IFNDEF OPENGL}
   printf('R_InitVoxels'#13#10);
   TRendererVoxels.R_InitVoxels;
@@ -2185,14 +2185,14 @@ end;
 class procedure TRendererMain.R_ShutDown;
 begin
   printf(#13#10 + 'R_ShutDownLightBoost');
-  R_ShutDownLightBoost;
+  TRendererLights.R_ShutDownLightBoost;
 {$IFNDEF OPENGL}
   printf(#13#10 + 'R_ShutDownLightTexture');
   TRendererSoftLights.R_ShutDownLightTexture;
   printf(#13#10 + 'R_ShutDownFake3D');
-  R_ShutDownFake3D;
+  TRendererFake3D.R_ShutDownFake3D;
   printf(#13#10 + 'R_ShutDown32Cache');
-  R_ShutDown32Cache;
+  TRendererCacheMain.R_ShutDown32Cache;
 {$ENDIF}
   printf(#13#10 + 'R_ShutDownInterpolation');
   TRendererInterpolation.R_ResetInterpolationBuffer;
@@ -2201,9 +2201,9 @@ begin
   TRendererTrans8.R_FreeTransparency8Tables;
 {$ENDIF}
   printf('R_ShutDownTranslations'#13#10);
-  R_ShutDownTranslations;
+  TRendererTranslations.R_ShutDownTranslations;
   printf(#13#10 + 'R_ShutDownPrecalc');
-  R_ShutDownPrecalc;
+  TRendererPrecalc.R_ShutDownPrecalc;
 {$IFNDEF OPENGL}
   printf(#13#10 + 'R_ShutDownWallsCache8');
   TRendererWall8.R_ShutDownWallsCache8;
@@ -2218,7 +2218,7 @@ begin
   printf(#13#10 + 'R_ShutDownSprites');
   TRendererThings.R_ShutDownSprites;
   printf(#13#10 + 'R_FreeMemory');
-  R_FreeMemory;
+  TRendererData.R_FreeMemory;
 {$IFNDEF OPENGL}
   printf(#13#10 + 'R_VoxelsDone');
   TRendererVoxels.R_VoxelsDone;
@@ -2532,7 +2532,7 @@ var
 
 class procedure TRendererMainLocal.R_MaskedStuffMT;
 begin
-  R_SortVisSprites;
+  TRendererSpriteSort.R_SortVisSprites;
   TRendererSegs2.R_SetUpDrawSegLists;
   TRendererThings.R_PrepareMasked;
 end;
@@ -2573,7 +2573,7 @@ begin
 
   TRendererThings.R_ProjectAdditionalThings;
 
-  R_SortVisSpritesMT;
+  TRendererSpriteSort.R_SortVisSpritesMT;
 
   task_maskedstuff := TWorkerRoutines.MT_ScheduleTask(@R_MaskedStuffMT);
   TWorkerRoutines.MT_ExecutePendingTask(task_maskedstuff);
@@ -2653,7 +2653,7 @@ begin
 
   TRendererThings.R_ProjectAdditionalThings;
 
-  R_SortVisSpritesMT;
+  TRendererSpriteSort.R_SortVisSpritesMT;
 
   task_maskedstuff := TWorkerRoutines.MT_ScheduleTask(@R_MaskedStuffMT);
   TWorkerRoutines.MT_ExecutePendingTask(task_maskedstuff);

@@ -309,8 +309,8 @@ begin
         continue;
       end;
 
-      TSpecRulesData.anims[TSpecRulesData.lastanim].picnum := R_TextureNumForName(string(animdefs[i].endname));
-      TSpecRulesData.anims[TSpecRulesData.lastanim].basepic := R_TextureNumForName(string(animdefs[i].startname));
+      TSpecRulesData.anims[TSpecRulesData.lastanim].picnum := TRendererData.R_TextureNumForName(string(animdefs[i].endname));
+      TSpecRulesData.anims[TSpecRulesData.lastanim].basepic := TRendererData.R_TextureNumForName(string(animdefs[i].startname));
       TSpecRulesData.anims[TSpecRulesData.lastanim].istexture := true;
       TSpecRulesData.anims[TSpecRulesData.lastanim].numpics := TSpecRulesData.anims[TSpecRulesData.lastanim].picnum - TSpecRulesData.anims[TSpecRulesData.lastanim].basepic + 1;
     end
@@ -322,14 +322,14 @@ begin
         continue;
       end;
 
-      TSpecRulesData.anims[TSpecRulesData.lastanim].picnum := R_FlatNumForName(string(animdefs[i].endname));
-      TSpecRulesData.anims[TSpecRulesData.lastanim].basepic := R_FlatNumForName(string(animdefs[i].startname));
+      TSpecRulesData.anims[TSpecRulesData.lastanim].picnum := TRendererData.R_FlatNumForName(string(animdefs[i].endname));
+      TSpecRulesData.anims[TSpecRulesData.lastanim].basepic := TRendererData.R_FlatNumForName(string(animdefs[i].startname));
       TSpecRulesData.anims[TSpecRulesData.lastanim].istexture := false;
       TSpecRulesData.anims[TSpecRulesData.lastanim].numpics := TRendererData.flats[TSpecRulesData.anims[TSpecRulesData.lastanim].picnum].lump - TRendererData.flats[TSpecRulesData.anims[TSpecRulesData.lastanim].basepic].lump + 1;
       // JVAL
       // Create new flats as nessesary
       for j := TSpecRulesData.anims[TSpecRulesData.lastanim].basepic to TSpecRulesData.anims[TSpecRulesData.lastanim].basepic + TSpecRulesData.anims[TSpecRulesData.lastanim].numpics - 1 do
-        R_FlatNumForName(TWadRoutines.W_GetNameForNum(j));
+        TRendererData.R_FlatNumForName(TWadRoutines.W_GetNameForNum(j));
     end;
 
     if TSpecRulesData.anims[TSpecRulesData.lastanim].numpics < 2 then
@@ -1415,7 +1415,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.HighestFloorStart: fixed_t;
 begin
-  if G_PlayingEngineVersion >= VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion >= VERSION207 then
     result := -32000 * FRACUNIT
   else
     result := -500 * FRACUNIT;
@@ -1428,7 +1428,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.LowestCeilingStart: fixed_t;
 begin
-  if G_PlayingEngineVersion > VERSION207 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION207 then
     result := 32000 * FRACUNIT
   else
     result := MAXINT;
@@ -1441,7 +1441,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.HighestCeilingStart: fixed_t;
 begin
-  if G_PlayingEngineVersion > VERSION114 then
+  if TGameRoutines.G_PlayingEngineVersion > VERSION114 then
     result := -32000 * FRACUNIT
   else
     result := 0;
@@ -1454,7 +1454,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.AdjoiningSectorsLimit: integer;
 begin
-  if G_NeedsCompatibilityMode then
+  if TGameRoutines.G_NeedsCompatibilityMode then
     result := 20
   else
     result := MAX_ADJOINING_SECTORS;

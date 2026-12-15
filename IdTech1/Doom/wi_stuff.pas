@@ -1823,7 +1823,7 @@ begin
 
   ptc := TWadRoutines.W_CacheLumpName(wibackground, PU_STATIC);
   wide_inter := ptc.width;
-  Z_ChangeTag(ptc, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(ptc, PU_CACHE);
 
   if gamemode = commercial then
   begin
@@ -1980,25 +1980,25 @@ var
   i: integer;
   j: integer;
 begin
-  Z_ChangeTag(TIntermissionData.wiminus, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.wiminus, PU_CACHE);
 
   for i := 0 to 9 do
-    Z_ChangeTag(TIntermissionData.num[i], PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.num[i], PU_CACHE);
 
   if gamemode = commercial then
   begin
     for i := 0 to TIntermissionData.NUMCMAPS - 1 do
-      Z_ChangeTag(TIntermissionData.lnames[i], PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(TIntermissionData.lnames[i], PU_CACHE);
   end
   else
   begin
-    Z_ChangeTag(TIntermissionData.yah[0], PU_CACHE);
-    Z_ChangeTag(TIntermissionData.yah[1], PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.yah[0], PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.yah[1], PU_CACHE);
 
-    Z_ChangeTag(TIntermissionData.splat, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.splat, PU_CACHE);
 
     for i := 0 to NUMMAPS - 1 do
-      Z_ChangeTag(TIntermissionData.lnames[i], PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(TIntermissionData.lnames[i], PU_CACHE);
 
     if TIntermissionData.wbs.epsd < 3 then
     begin
@@ -2006,37 +2006,37 @@ begin
       begin
         if (TIntermissionData.wbs.epsd <> 1) or (j <> 8) then
           for i := 0 to anims[TIntermissionData.wbs.epsd, j].nanims - 1 do
-            Z_ChangeTag(anims[TIntermissionData.wbs.epsd, j].p[i], PU_CACHE);
+            TZoneRoutines.Z_ChangeTag(anims[TIntermissionData.wbs.epsd, j].p[i], PU_CACHE);
       end;
     end;
   end;
 
-  Z_Free(TIntermissionData.lnames);
+  TZoneRoutines.Z_Free(TIntermissionData.lnames);
 
-  Z_ChangeTag(TIntermissionData.percent, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.colon, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.finished, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.entering, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.kills, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.secret, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.sp_secret, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.items, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.frags, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.time, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.sucks, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.par, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.percent, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.colon, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.finished, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.entering, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.kills, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.secret, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.sp_secret, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.items, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.frags, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.time, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.sucks, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.par, PU_CACHE);
 
-  Z_ChangeTag(TIntermissionData.victims, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.killers, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.total, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.star, PU_CACHE);
-  Z_ChangeTag(TIntermissionData.bstar, PU_CACHE);
-
-  for i := 0 to MAXPLAYERS - 1 do
-    Z_ChangeTag(TIntermissionData.p[i], PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.victims, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.killers, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.total, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.star, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(TIntermissionData.bstar, PU_CACHE);
 
   for i := 0 to MAXPLAYERS - 1 do
-    Z_ChangeTag(TIntermissionData.bp[i], PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.p[i], PU_CACHE);
+
+  for i := 0 to MAXPLAYERS - 1 do
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.bp[i], PU_CACHE);
 
   TIntermissionData.wi_loaded := false;
 end;

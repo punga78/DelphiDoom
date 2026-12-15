@@ -47,26 +47,11 @@ uses
   p_umapinfo;
 
 //==============================================================================
-// G_DeathMatchSpawnPlayer
-//
-// GAME
-//
-//==============================================================================
-procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
-
-//==============================================================================
 //
 // G_CmdNewGame
 //
 //==============================================================================
 procedure G_CmdNewGame(const AParm1, AParm2: string);
-
-//==============================================================================
-//
-// G_DeferedPlayDemo
-//
-//==============================================================================
-function G_DeferedPlayDemo(const AName: string): boolean;
 
 //==============================================================================
 //
@@ -84,13 +69,6 @@ procedure G_CmdPlayDemo(const AName: string);
 //
 //==============================================================================
 procedure G_LoadGame(const AName: string);
-
-//==============================================================================
-//
-// G_DoLoadGame
-//
-//==============================================================================
-procedure G_DoLoadGame;
 
 { Called by TMenuRoutines.M_Responder. }
 
@@ -123,13 +101,6 @@ procedure G_ExitLevel;
 //
 //==============================================================================
 procedure G_SecretExitLevel;
-
-//==============================================================================
-//
-// G_Ticker
-//
-//==============================================================================
-procedure G_Ticker;
 
 //==============================================================================
 //
@@ -299,20 +270,6 @@ var
   sidemove: array[0..1] of shortint;
   angleturn: array[0..2] of smallint;
 
-//==============================================================================
-//
-// G_NeedsCompatibilityMode
-//
-//==============================================================================
-function G_NeedsCompatibilityMode: boolean;
-
-//==============================================================================
-//
-// G_PlayingEngineVersion
-//
-//==============================================================================
-function G_PlayingEngineVersion: byte;
-
 type
 //
 // LOAD GAME MENU
@@ -342,57 +299,11 @@ const
 
 //==============================================================================
 //
-// G_ConfigureInput
-//
-// The poller of the input, given by the composition root: the caps lock is the speed
-// with autorunmode = 2. Without it G_BuildTiccmd stops with I_Error.
-//
-//==============================================================================
-procedure G_ConfigureInput(const APoller: IInputPoller);
-
-//==============================================================================
-//
-// G_ConfigureEndoom
-//
-// The end screen, given by the composition root: G_Quit starts it and G_Responder gives
-// it the keys. Without it they stop with I_Error.
-//
-//==============================================================================
-procedure G_ConfigureEndoom(const AScreen: IEngineEndoomScreen);
-
-//==============================================================================
-//
-// G_ConfigureNetGame
-// The network, given by the composition root
-//
-//==============================================================================
-procedure G_ConfigureNetGame(const ANetGame: IEngineNetGame);
-
-//==============================================================================
-//
-// G_ConfigureScreenshot
-// The screenshots, given by the composition root
-//
-//==============================================================================
-procedure G_ConfigureScreenshot(const AScreenshot: IEngineScreenshot);
-
-//==============================================================================
-//
 // G_ConfigureFiles
 // The files, given by the composition root
 //
 //==============================================================================
 procedure G_ConfigureFiles(const AFiles: IEngineFiles);
-
-//==============================================================================
-//
-// G_ConfigureLevel
-//
-// The loading of the levels, given by the composition root: G_DoLoadLevel calls it.
-// Without it the game stops with I_Error.
-//
-//==============================================================================
-procedure G_ConfigureLevel(const ALoader: ILevelLoader);
 
 type
   /// <summary>
@@ -597,19 +508,9 @@ var
   g_screenshot_ref: IEngineScreenshot = nil;
   g_files_ref: IEngineFiles = nil;
 
-procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
-begin
-  TGameRoutines.G_DeathMatchSpawnPlayer(APlayerNum);
-end;
-
 procedure G_CmdNewGame(const AParm1, AParm2: string);
 begin
   TGameRoutines.G_CmdNewGame(AParm1, AParm2);
-end;
-
-function G_DeferedPlayDemo(const AName: string): boolean;
-begin
-  Result := TGameRoutines.G_DeferedPlayDemo(AName);
 end;
 
 procedure G_CmdPlayDemo(const AName: string);
@@ -620,11 +521,6 @@ end;
 procedure G_LoadGame(const AName: string);
 begin
   TGameRoutines.G_LoadGame(AName);
-end;
-
-procedure G_DoLoadGame;
-begin
-  TGameRoutines.G_DoLoadGame;
 end;
 
 procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
@@ -647,54 +543,14 @@ begin
   TGameRoutines.G_SecretExitLevel;
 end;
 
-procedure G_Ticker;
-begin
-  TGameRoutines.G_Ticker;
-end;
-
 procedure G_ScreenShot;
 begin
   TGameRoutines.G_ScreenShot;
 end;
 
-function G_NeedsCompatibilityMode: boolean;
-begin
-  Result := TGameRoutines.G_NeedsCompatibilityMode;
-end;
-
-function G_PlayingEngineVersion: byte;
-begin
-  Result := TGameRoutines.G_PlayingEngineVersion;
-end;
-
-procedure G_ConfigureInput(const APoller: IInputPoller);
-begin
-  TGameRoutines.G_ConfigureInput(APoller);
-end;
-
-procedure G_ConfigureEndoom(const AScreen: IEngineEndoomScreen);
-begin
-  TGameRoutines.G_ConfigureEndoom(AScreen);
-end;
-
-procedure G_ConfigureNetGame(const ANetGame: IEngineNetGame);
-begin
-  TGameRoutines.G_ConfigureNetGame(ANetGame);
-end;
-
-procedure G_ConfigureScreenshot(const AScreenshot: IEngineScreenshot);
-begin
-  TGameRoutines.G_ConfigureScreenshot(AScreenshot);
-end;
-
 procedure G_ConfigureFiles(const AFiles: IEngineFiles);
 begin
   TGameRoutines.G_ConfigureFiles(AFiles);
-end;
-
-procedure G_ConfigureLevel(const ALoader: ILevelLoader);
-begin
-  TGameRoutines.G_ConfigureLevel(ALoader);
 end;
 
 //==============================================================================
@@ -1417,13 +1273,13 @@ begin
   //  a flat. The data is in the WAD only because
   //  we look for an actual index, instead of simply
   //  setting one.
-  TRendererSky.skyflatnum := R_FlatNumForName(SKYFLATNAME);
+  TRendererSky.skyflatnum := TRendererData.R_FlatNumForName(SKYFLATNAME);
 
   if (Assigned(TGameSession.GameMapInfo)) and (TGameSession.GameMapInfo.skytexture <> '') then
   begin
-    TRendererSky.skytexture := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture));
+    TRendererSky.skytexture := TRendererData.R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture));
     if TRendererSky.skytexture < 0 then
-      TRendererSky.skytexture := R_TextureNumForName(skyLumpNames[0]);
+      TRendererSky.skytexture := TRendererData.R_TextureNumForName(skyLumpNames[0]);
   end
   else
   begin
@@ -1431,18 +1287,18 @@ begin
     // depending on the current episode.
     // Set the sky map
     if TGameSession.GameEpisode > 5 then
-      TRendererSky.skytexture := R_TextureNumForName(skyLumpNames[0]) // ???
+      TRendererSky.skytexture := TRendererData.R_TextureNumForName(skyLumpNames[0]) // ???
     else
     begin
       TRendererSky.skytexture := TRendererData.R_CheckTextureNumForName(skyLumpNames[TGameSession.GameEpisode - 1]);
       if TRendererSky.skytexture < 0 then
-        TRendererSky.skytexture := R_TextureNumForName(skyLumpNames[0]);
+        TRendererSky.skytexture := TRendererData.R_TextureNumForName(skyLumpNames[0]);
     end;
   end;
   TRendererSky.skytexture1 := TRendererSky.skytexture;
   TRendererSky.skytexture2 := -1;
   if (Assigned(TGameSession.GameMapInfo)) and (TGameSession.GameMapInfo.skytexture2 <> '') then
-    TRendererSky.skytexture2 := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture2));
+    TRendererSky.skytexture2 := TRendererData.R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture2));
   if TRendererSky.skytexture2 < 0 then
     TRendererSky.skytexture2 := TRendererSky.skytexture;
 
@@ -1495,7 +1351,7 @@ begin
   TGameSession.displayplayer := TGameSession.ConsolePlayer;    // view the guy you are playing
   TGameSessionData.starttime := TSystemRoutines.I_GetTime;
   TGameSession.GameAction := ga_nothing;
-  Z_CheckHeap;
+  TZoneRoutines.Z_CheckHeap;
 
   // clear cmd building stuff
   TDelphiRoutines.ZeroMemory(@TGameSession.gamekeydown, SizeOf(TGameSession.gamekeydown));
@@ -2347,7 +2203,7 @@ begin
 
   if not TGameRoutines.G_ReadSaveVersion(System.PByte(TSaveGameRoutines.save_p), LLen) then
   begin
-    Z_Free(TGameSessionData.savebuffer);
+    TZoneRoutines.Z_Free(TGameSessionData.savebuffer);
     exit; // bad version
   end;
 
@@ -2384,7 +2240,7 @@ begin
     I_Error('G_DoLoadGame(): Bad savegame');
 
   // done
-  Z_Free(TGameSessionData.savebuffer);
+  TZoneRoutines.Z_Free(TGameSessionData.savebuffer);
 
   if TRendererMain.setsizeneeded then
     TRendererMain.R_ExecuteSetViewSize;
@@ -2503,7 +2359,7 @@ begin
     I_Error('G_DoSaveGame(): Savegame buffer overrun');
   G_Files.AppendFile(AName, TGameSessionData.savebuffer, LLen);
 
-  Z_Free(TGameSessionData.savebuffer);
+  TZoneRoutines.Z_Free(TGameSessionData.savebuffer);
   TGameSession.GameAction := ga_nothing;
   savedescription := '';
 
@@ -2528,7 +2384,7 @@ begin
     LName := savename
   else
   begin
-    sprintf(LName, M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
+    sprintf(LName, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
   end;
 
   G_DoSaveGameInFile(LName);
@@ -2798,7 +2654,7 @@ begin
 
   // Free the old buffer and point the demo pointers at the new buffer.
 
-  Z_Free(TGameSessionData.demobuffer);
+  TZoneRoutines.Z_Free(TGameSessionData.demobuffer);
 
   TGameSessionData.demobuffer := LNew_demobuffer;
   TGameSessionData.demo_p := LNew_demop;
@@ -2920,7 +2776,7 @@ var
 begin
   LDmname := AName;
   if not TDelphiRoutines.fexists(LDmname) then
-    if M_CheckParmCDROM then
+    if TArgvRoutines.M_CheckParmCDROM then
       LDmname := CD_WORKDIR + LDmname;
   if TDelphiRoutines.fexists(LDmname) then
   begin
@@ -3145,7 +3001,7 @@ begin
     if TGameSession.SingleDemo then
       I_Quit;
 
-    Z_Free(TGameSessionData.demoBuffer);
+    TZoneRoutines.Z_Free(TGameSessionData.demoBuffer);
     TGameRoutines.G_FinishedDemoPlayback;
     TGameSession.ResetForNewGame;
     TMainRoutines.D_AdvanceDemo;
@@ -3159,7 +3015,7 @@ begin
     TGameSessionData.demo_p := @TGameSessionData.demo_p[1];
 
     TGameRoutines.G_Files.WriteFile(demoname, TGameSessionData.demobuffer, TDelphiRoutines.pDiff(TGameSessionData.demo_p, TGameSessionData.demobuffer, SizeOf(byte)));
-    Z_Free(TGameSessionData.demobuffer);
+    TZoneRoutines.Z_Free(TGameSessionData.demobuffer);
     TGameSession.DemoRecording := false;
     I_Error('G_CheckDemoStatus(): Demo %s recorded', [demoname]);
   end;

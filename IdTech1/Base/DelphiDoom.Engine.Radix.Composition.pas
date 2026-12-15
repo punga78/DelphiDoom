@@ -134,7 +134,7 @@ begin
   // the keys of the afterburner and of the plasma bomb
   TGameRoutines.G_ConfigureTiccmdExtension(RX_TiccmdKeys);
   // the state of Radix in a file beside each saved game of the engine
-  RX_ConfigureSaveGame(ARandom);
+  TRadixSaveGameRoutines.RX_ConfigureSaveGame(ARandom);
   TGameRoutines.G_ConfigureSaveGameExtension(RX_SaveGame, RX_LoadGame);
   // the steps "save" and "load" of a script of commands
   TEngineParityPilotCommand.ConfigureSaveGames(RX_ScriptSaveGame, RX_ScriptLoadGame);

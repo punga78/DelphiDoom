@@ -96,7 +96,7 @@ begin
   AEntry.levelname := '';
   AEntry.mlabel := '';
   if AEntry.bossactions <> nil then
-    Z_Free(AEntry.bossactions);
+    TZoneRoutines.Z_Free(AEntry.bossactions);
   AEntry.bossactions := nil;
 end;
 
@@ -107,7 +107,7 @@ begin
   for LIndex := 0 to AInfo.mapcount - 1 do
     FreeMap(@AInfo.maps[LIndex]);
   if AInfo.maps <> nil then
-    Z_Free(AInfo.maps);
+    TZoneRoutines.Z_Free(AInfo.maps);
   AInfo.maps := nil;
   AInfo.mapcount := 0;
 end;

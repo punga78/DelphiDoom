@@ -190,7 +190,7 @@ begin
   LPlaypal := TWadRoutines.W_CacheLumpName('PLAYPAL', PU_STATIC);
   for LIndex := 0 to 255 do
     LCpal[LIndex] := (LongWord(LPlaypal[LIndex * 3]) shl 16) or (LongWord(LPlaypal[LIndex * 3 + 1]) shl 8) or LPlaypal[LIndex * 3 + 2];
-  Z_ChangeTag(LPlaypal, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPlaypal, PU_CACHE);
   TRadixHudData.hud_black := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $0, 1, 255);
   TRadixHudData.hud_blue := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $80, 1, 255);
   TRadixHudData.hud_yellow := TVideoRoutines.V_FindAproxColorIndex(@LCpal, $FFFF00, 1, 255);

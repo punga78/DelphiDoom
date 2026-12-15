@@ -104,7 +104,7 @@ end;
 
 function TEngineDynLightServices.SpriteForName(const AUpperName: string): Integer;
 begin
-  Result := Info_CheckSpriteNumForName(AUpperName);
+  Result := TInfoCommonRoutines.Info_CheckSpriteNumForName(AUpperName);
 end;
 
 function TEngineDynLightServices.StateCount: Integer;

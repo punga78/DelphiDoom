@@ -328,10 +328,10 @@ begin
 {$IFDEF OPENGL}
       TGlMainRoutines.I_SetPalette(palette);
 {$ELSE}
-      I_SetPalette(palette);
+      TVideoOutputRoutines.I_SetPalette(palette);
 {$ENDIF}
       TVideoRoutines.V_SetPalette(palette);
-      Z_ChangeTag(palette, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
       TRendererHires.R_SetPalette(0);
 
       inv_ptr := 0;

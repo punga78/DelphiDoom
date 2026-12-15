@@ -1037,13 +1037,13 @@ begin
     end
     else
     begin
-      TDoorLocalRoutines.slideFrames[i].frames[1] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame2));
-      TDoorLocalRoutines.slideFrames[i].frames[2] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame3));
-      TDoorLocalRoutines.slideFrames[i].frames[3] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame4));
-      TDoorLocalRoutines.slideFrames[i].frames[4] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame5));
-      TDoorLocalRoutines.slideFrames[i].frames[5] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame6));
-      TDoorLocalRoutines.slideFrames[i].frames[6] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame7));
-      TDoorLocalRoutines.slideFrames[i].frames[7] := R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame8));
+      TDoorLocalRoutines.slideFrames[i].frames[1] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame2));
+      TDoorLocalRoutines.slideFrames[i].frames[2] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame3));
+      TDoorLocalRoutines.slideFrames[i].frames[3] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame4));
+      TDoorLocalRoutines.slideFrames[i].frames[4] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame5));
+      TDoorLocalRoutines.slideFrames[i].frames[5] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame6));
+      TDoorLocalRoutines.slideFrames[i].frames[6] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame7));
+      TDoorLocalRoutines.slideFrames[i].frames[7] := TRendererData.R_TextureNumForName(TDehMainRoutines.DEH_GetString(slideFrameNames[i].frame8));
     end;
   end;
 end;

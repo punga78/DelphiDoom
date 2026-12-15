@@ -219,7 +219,7 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReadScreen32(TWipeData.wipe_scr_start);
 {$ELSE}
-  I_ReadScreen32(TWipeData.wipe_scr_start);
+  TVideoOutputRoutines.I_ReadScreen32(TWipeData.wipe_scr_start);
 {$ENDIF}
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReverseScreen(TWipeData.wipe_scr_start);
@@ -237,7 +237,7 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReadScreen32(TWipeData.wipe_scr_end);
 {$ELSE}
-  I_ReadScreen32(TWipeData.wipe_scr_end);
+  TVideoOutputRoutines.I_ReadScreen32(TWipeData.wipe_scr_end);
 {$ENDIF}
 {$IFDEF OPENGL}
   TGlMainRoutines.I_ReverseScreen(TWipeData.wipe_scr_end);

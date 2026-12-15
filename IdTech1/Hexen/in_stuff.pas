@@ -265,12 +265,12 @@ var
 begin
   if (TIntermissionData.HubCount <> 0) or (TIntermissionData.gametype = gt_deathmatch) then
   begin
-    Z_ChangeTag(TIntermissionData.patchINTERPIC, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.patchINTERPIC, PU_CACHE);
     for i := 0 to 9 do
-      Z_ChangeTag(TIntermissionData.FontBNumbers[i], PU_CACHE);
-    Z_ChangeTag(TIntermissionData.FontBNegative, PU_CACHE);
-    Z_ChangeTag(TIntermissionData.FontBSlash, PU_CACHE);
-    Z_ChangeTag(TIntermissionData.FontBPercent, PU_CACHE);
+      TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBNumbers[i], PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBNegative, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBSlash, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(TIntermissionData.FontBPercent, PU_CACHE);
   end;
 end;
 
@@ -288,10 +288,10 @@ begin
 {$IFDEF OPENGL}
   TGlMainRoutines.I_SetPalette(palette);
 {$ELSE}
-  I_SetPalette(palette);
+  TVideoOutputRoutines.I_SetPalette(palette);
 {$ENDIF}
   TVideoRoutines.V_SetPalette(palette);
-  Z_ChangeTag(palette, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
 
   TIntermissionLocalRoutines.IN_InitStats;
   TIntermissionLocalRoutines.IN_LoadPics;
@@ -659,10 +659,10 @@ begin
 {$IFDEF OPENGL}
     TGlMainRoutines.I_SetPalette(pal);
 {$ELSE}
-    I_SetPalette(pal);
+    TVideoOutputRoutines.I_SetPalette(pal);
 {$ENDIF}
     TVideoRoutines.V_SetPalette(pal);
-    Z_ChangeTag(pal, PU_CACHE);
+    TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
   end;
 end;
 

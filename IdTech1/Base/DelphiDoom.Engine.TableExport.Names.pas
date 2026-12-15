@@ -159,7 +159,7 @@ end;
 
 function TEngineExportNames.SoundName(ASound: Integer): string;
 begin
-  Result := S_GetSoundNameForNum(ASound);
+  Result := TSoundsRoutines.S_GetSoundNameForNum(ASound);
 end;
 
 function TEngineExportNames.BloodName(AColor: Integer): string;

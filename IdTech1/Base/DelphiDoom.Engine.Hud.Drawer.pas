@@ -409,7 +409,7 @@ begin
     i := i - dp.width;
     x := x + dp.width;
   end;
-  Z_ChangeTag(dp, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(dp, PU_CACHE);
 end;
 {$ENDIF}
 
@@ -450,7 +450,7 @@ begin
     TVideoRoutines.V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, THudRoutines.hu_font[LGlyphs[LIndex].Index], true);
   end;
 
-  Z_ChangeTag(newtranslation, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(newtranslation, PU_CACHE);
   TVideoRoutines.v_translation := oldtranslation;
 end;
 
