@@ -1,0 +1,101 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: engine - the options of the OpenGL renderer kept for the file   }
+{  Copyright (C) 2004-2022 by Jim Valavanis (original DelphiDoom)              }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Engine.Configuration.GlOptionReserve;
+
+{$I Doom32.inc}
+
+interface
+
+uses
+  DelphiDoom.Engine.Configuration.Locations.Types;
+
+type
+  /// <summary>
+  ///   The options of the OpenGL renderer in the software programs (issue #252): they have no user, their
+  ///   values are kept in variables of this unit so that the file does not lose them
+  /// </summary>
+  TEngineGlOptionReserve = class sealed
+  public
+    /// <summary>The variables that keep the rows of the OpenGL renderer</summary>
+    class function Locations: TEngineGlOptionLocations; static;
+  end;
+
+implementation
+
+uses
+  doomdef;
+
+// the options of the OpenGL renderer, kept for the file (they were globals of m_defs)
+// every one has an initial value: without it the compiler reports H2164, as it does not count as a use
+// the address that Locations takes
+var
+  gl_SCREENWIDTH: Integer = 0;
+  gl_SCREENHEIGHT: Integer = 0;
+  gl_windowxpos: Integer = 0;
+  gl_windowypos: Integer = 0;
+  tran_filter_pct: Integer = 0;
+  use_fog: Boolean = False;
+  fog_density: Integer = 0;
+  use_white_fog: Boolean = False;
+  gl_nearclip: Integer = 0;
+  gl_tex_filter_string: string = '';
+  gl_texture_filter_anisotropic: Boolean = False;
+  gl_renderwireframe: Boolean = False;
+  gl_no_glfinish_hack: Boolean = True;
+  gl_old_ripple_effect: Boolean = False;
+  gl_drawsky: Boolean = False;
+  gl_stencilsky: Boolean = False;
+  gl_drawmodels: Boolean = False;
+  gl_smoothmodelmovement: Boolean = False;
+  gl_precachemodeltextures: Boolean = False;
+  gl_uselightmaps: Boolean = False;
+  gl_drawshadows: Boolean = False;
+  gl_screensync: Boolean = False;
+  gl_linear_hud: Boolean = False;
+  gl_add_all_lines: Boolean = False;
+  gl_drawvoxels: Boolean = False;
+  vx_maxoptimizerpasscount: Integer = 0;
+
+{ TEngineGlOptionReserve }
+
+class function TEngineGlOptionReserve.Locations: TEngineGlOptionLocations;
+begin
+  // a field left out stays nil: TEngineConfigurationLocations refuses it
+  Result := Default(TEngineGlOptionLocations);
+  Result.ScreenWidth := @gl_SCREENWIDTH;
+  Result.ScreenHeight := @gl_SCREENHEIGHT;
+  // the full screen of the OpenGL renderer is a variable of doomdef in both programs
+  Result.FullScreen := @doomdef.gl_fullscreen;
+  Result.WindowXPos := @gl_windowxpos;
+  Result.WindowYPos := @gl_windowypos;
+  Result.TransparentFilterPercent := @tran_filter_pct;
+  Result.UseFog := @use_fog;
+  Result.FogDensity := @fog_density;
+  Result.UseWhiteFog := @use_white_fog;
+  Result.NearClip := @gl_nearclip;
+  Result.TextureFilter := @gl_tex_filter_string;
+  Result.TextureFilterAnisotropic := @gl_texture_filter_anisotropic;
+  Result.RenderWireframe := @gl_renderwireframe;
+  Result.NoGlFinishHack := @gl_no_glfinish_hack;
+  Result.OldRippleEffect := @gl_old_ripple_effect;
+  Result.DrawSky := @gl_drawsky;
+  Result.StencilSky := @gl_stencilsky;
+  Result.DrawModels := @gl_drawmodels;
+  Result.SmoothModelMovement := @gl_smoothmodelmovement;
+  Result.PrecacheModelTextures := @gl_precachemodeltextures;
+  Result.UseLightmaps := @gl_uselightmaps;
+  Result.DrawShadows := @gl_drawshadows;
+  Result.ScreenSync := @gl_screensync;
+  Result.LinearHud := @gl_linear_hud;
+  Result.AddAllLines := @gl_add_all_lines;
+  Result.DrawVoxels := @gl_drawvoxels;
+  Result.VoxelMaxOptimizerPassCount := @vx_maxoptimizerpasscount;
+end;
+
+end.

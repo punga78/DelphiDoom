@@ -451,7 +451,7 @@ begin
   LDestrect.Bottom := TGameDefState.WINDOWHEIGHT;
 
   // the position of the window is saved in the configuration
-  if fullscreen = FULLSCREEN_OFF then
+  if soft_fullscreen = FULLSCREEN_OFF then
     TGameWindowRoutines.I_GetWindowPosition(windowxpos, windowypos);
 
   video_presenter.Present(TVideoDataRoutines.screen32, SCREENWIDTH, SCREENHEIGHT, LDestrect, r_blitmultiplier);
@@ -508,7 +508,7 @@ begin
   TVideoOutputRoutines.I_DisplayModes.Refresh(MAXWIDTH, MAXHEIGHT);
 
   // the window, the full screen mode and the resolution: DelphiDoom.Video.ModeChanger
-  TVideoOutputRoutines.I_ModeChanger.Initialize(fullscreen);
+  TVideoOutputRoutines.I_ModeChanger.Initialize(soft_fullscreen);
 
   // The frame is always 32 bits: GDI converts it to the depth of the desktop
   TVideoOutputData.allocscreensize := TVideoScreenLayout.FrameBufferSize(SCREENWIDTH, SCREENHEIGHT);
@@ -525,7 +525,7 @@ end;
 //==============================================================================
 class procedure TVideoOutputRoutines.I_ChangeFullScreen(const ANewmode: integer);
 begin
-  TVideoOutputRoutines.I_ModeChanger.ChangeFullScreen(ANewmode, fullscreen);
+  TVideoOutputRoutines.I_ModeChanger.ChangeFullScreen(ANewmode, soft_fullscreen);
 end;
 
 //==============================================================================

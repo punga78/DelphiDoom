@@ -335,15 +335,15 @@ type
       loopcount: integer;
       viewangleoffset: angle_t; // Net drone angle
       setsizeneeded: boolean;
-{$IFDEF OPENGL}
-      viewpitch: integer;
-      absviewpitch: integer;
-{$ENDIF}
       fov: fixed_t; // JVAL: 3d Floors (Made global - moved from R_InitTextureMapping)
 {$IFNDEF OPENGL}
       xfocallen: float; // JVAL: Slopes
 {$ENDIF}
       rendervalidcount: integer; // Don't bother reseting this // version 205
+      // the pitch of the OpenGL view, declared in both programs (issue #252): last, so that the layout of the
+      // variables before it is the one of the software program
+      viewpitch: integer;
+      absviewpitch: integer;
   public
     //==============================================================================
     // R_ApplyColormap

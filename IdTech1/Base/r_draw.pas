@@ -110,13 +110,13 @@ type
       ylookupl: array[0..MAXHEIGHT - 1] of PLongWordArray;
       columnofs: array[0..MAXWIDTH - 1] of integer;
       colorregions: array[0..Ord(CR_LIMIT) - 1] of PByteArray;
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-{$IFDEF OPENGL}
-      diskbusy_height: integer;
-{$ENDIF}
-{$ENDIF}
 {$IFDEF STRIFE}
       xlatab: PByteArray;
+{$ENDIF}
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+      // the height of the disk icon that OpenGL keeps clear, declared in both programs (issue #252): last, so
+      // that the layout of the variables before it is the one of the software program
+      diskbusy_height: integer;
 {$ENDIF}
   public
     //==============================================================================

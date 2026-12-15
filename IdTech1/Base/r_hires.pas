@@ -553,16 +553,16 @@ begin
   if AParm = '' then
   begin
     printf('Current setting: fullscreen = ');
-    if fullscreen then
+    if gl_fullscreen then
       printf('true.'#13#10)
     else
       printf('false.'#13#10);
     exit;
   end;
 
-  LFullScreen := TConsoleNumbers.EvaluateBoolean(AParm, fullscreen);
+  LFullScreen := TConsoleNumbers.EvaluateBoolean(AParm, gl_fullscreen);
 
-  if LFullScreen <> fullscreen then
+  if LFullScreen <> gl_fullscreen then
     TGlMainRoutines.GL_ChangeFullScreen(LFullScreen);
   R_CmdFullScreen;
 end;
@@ -574,10 +574,10 @@ begin
   if AParm = '' then
   begin
     printf('Current setting: fullscreen = ');
-    if fullscreen = FULLSCREEN_OFF then
+    if soft_fullscreen = FULLSCREEN_OFF then
       printf('false.'#13#10)
     else
-      printf('true(' + decide(fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
+      printf('true(' + decide(soft_fullscreen = FULLSCREEN_SHARED, 'shared', 'exclusive') + ').'#13#10);
     exit;
   end;
 
@@ -589,7 +589,7 @@ begin
   else
     LFullScreen := FULLSCREEN_OFF;
 
-  if LFullScreen <> fullscreen then
+  if LFullScreen <> soft_fullscreen then
     I_ChangeFullScreen(LFullScreen);
   TRendererHires.R_CmdFullScreen;
 end;
