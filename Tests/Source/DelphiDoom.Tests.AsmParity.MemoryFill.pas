@@ -122,7 +122,7 @@ begin
         LExpected := MakeBuffer(LSize + 16);
         LActual := MakeBuffer(LSize + 16);
         TMemoryFill.FillBytes(@LExpected[GUARD_BYTES + LOffset], LValue, LSize);
-        d_delphi.memset(@LActual[GUARD_BYTES + LOffset], LValue, LSize);
+        TDelphiRoutines.memset(@LActual[GUARD_BYTES + LOffset], LValue, LSize);
         AssertSameBytes(LExpected, LActual,
           System.SysUtils.Format('memset size=%d value=%d offset=%d', [LSize, LValue, LOffset]));
       end;

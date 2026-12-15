@@ -1374,7 +1374,7 @@ Nessun chiamante fuori dalla unit (riferimenti in `Tests\` e `<Modulo>\` esclusi
 - `IdTech1\Base\w_pak.pas`: PAK_GetGlobalHash
 - `IdTech1\Base\w_sprite.pas`: W_CacheSpriteName
 - `IdTech1\Base\w_wad.pas`: W_LumpIsNamed
-- `IdTech1\Common\d_delphi.pas`: IsZeroes, lastword, parsefirstword, RightStr, secondword
+- `IdTech1\Common\d_delphi.pas`: RightStr (IsZeroes, lastword, parsefirstword e secondword: deleghe tolte dalla #273, i metodi restano in `TDelphiRoutines`)
 - `IdTech1\Doom\p_spec.pas`: P_FindMinSurroundingLight
 - `IdTech1\Heretic\p_enemy.pas`: A_Fall
 - `IdTech1\Heretic\p_spec.pas`: P_InitLava
@@ -1468,15 +1468,11 @@ Le routine libere portate a classi dalle ondate 1-6 avevano lasciato il nome sto
 | piu' di 5 file chiamanti | 35 | 10 |
 | **totale** | **553** | **462** |
 
+I totali qui sopra sono di prima della #273: per `d_delphi` valgono la riga della tabella sotto e la sezione "Residuo #273" in fondo (34 deleghe tolte, 36 rimaste con il motivo rifatto).
+
 | Unit (classe) | Motivo | Nomi (per i molti chiamanti: numero di file) |
 |---|---|---|
 | `c_utils` (`TConsoleUtilityRoutines`) | stringa | `C_RegisterUtilityCommands` |
-| `d_delphi` (`TDelphiRoutines`) | indirizzo | `IsDoubleInRange`, `IsExtendedInRange`, `IsFloatInRange`, `IsLongWordInRange` |
-| `d_delphi` (`TDelphiRoutines`) | callback | `fname`, `fopen`, `fpath`, `fsize`, `intval` |
-| `d_delphi` (`TDelphiRoutines`) | stringa | `_SHL`, `_SHR`, `_SHR1`, `_SHR14`, `_SHR2`, `_SHR3`, `_SHR4`, `_SHR7`, `_SHR8`, `atof`, `atoi`, `fabs`, `IsIntegerInRange`, `printf`, `tan`, `tolower`, `toupper` |
-| `d_delphi` (`TDelphiRoutines`) | omonimo | `CharPos`, `CopyFile`, `findfile`, `findfiles`, `firstword`, `firstword_ch`, `fixpathname`, `fprintf`, `FreeAndNil`, `GetIntegerInRange`, `IntToStrZfill`, `isdigit`, `IsZeroes`, `itoa`, `lastword`, `malloc`, `memcpy`, `memfree`, `memmove`, `MinI`, `parsefirstword`, `pDiff`, `Pos1`, `realloc`, `secondword`, `splitstring`, `sprintf`, `StringVal`, `StrLCopy`, `strlower`, `strupper`, `wordstolist`, `ZeroMemory` |
-| `d_delphi` (`TDelphiRoutines`) | tools | `_SHLW`, `_SHRW`, `decide`, `memset`, `MkDir` |
-| `d_delphi` (`TDelphiRoutines`) | molti | `fexists` (25), `fext` (11), `mallocz` (26), `splitstring_ch` (10), `StrIsInteger` (6), `strtrim` (11) |
 | `deh_base` (`TDehBaseRoutines`) | indirizzo | `DEH_ParseFile`, `DEH_ParseLumpName`, `DEH_PrintActions`, `DEH_PrintCurrentSettings`, `DEH_SaveCurrentSettings`, `DEH_SaveMobjInfoCSV`, `DEH_SaveSpritesCSV`, `DEH_SaveStatesCSV` |
 | `deh_base` (`TDehBaseRoutines`) | callback | `DEH_ParseText` |
 | `deh_base` (`TDehBaseRoutines`) | stringa | `DEH_ActorDeclaration`, `DEH_AddAction`, `DEH_CurrentActordef`, `DEH_CurrentSettings`, `DEH_CurrentStateOwners`, `DEH_CurrentWeapondef`, `DEH_SpritesCSV` |
@@ -1578,3 +1574,21 @@ Le routine libere portate a classi dalle ondate 1-6 avevano lasciato il nome sto
 | `v_video` (`TVideoRoutines`) | stringa | `V_ConfigureGamma`, `V_CopyRawDataToScreen`, `V_InitDrawTextures`, `V_PageDrawer`, `V_ShrinkFlatTo64x64`, `V_TileScreen8` |
 | `z_zone` (`TZoneRoutines`) | stringa | `Z_ChangeTag`, `Z_CheckHeap`, `Z_CheckMemory`, `Z_ConfigureZone`, `Z_FileDumpHeap`, `Z_Free`, `Z_FreeTags`, `Z_Realloc`, `Z_Size` |
 | `z_zone` (`TZoneRoutines`) | omonimo | `Z_Malloc` (omonimo solo nello shim di `Tests\Shim\Rules`: si toglie dopo `p_saveg`/`sv_save`, che lo chiamano) |
+
+## Residuo #273: deleghe di `d_delphi`
+
+**Metodo**: i motivi dell'ondata 7 (sopra) contavano il nome nel testo, senza distinguere maiuscole: `fname`, `fpath`, `fsize` e `intval` erano "callback" per campi e variabili omonimi (`FPath`, `FSize`, `fname`); `_SH*`, `tolower` e `fabs` erano "stringa" per le etichette dei test di parita'; molti "omonimi" erano metodi di altre classi. Qui il censimento e' quello del compilatore: tutte le 70 deleghe marcate `deprecated` (modifica non committata) e build Win32 dei 10 giochi, dei 4 `ddc_*` e delle 16 suite che compilano `d_delphi`; ogni `W1000` e' un sito che si lega alla delega. Attenzione per chi lo rifa': dcc tronca i percorsi lunghi (`...GlLightmap.Calculator.pWarning: W1000 ...`, senza riga), quelle righe vanno lette a mano.
+
+**Tolte** (34, commit della #273): senza nessun sito, 21 (`_SHL`, `_SHR`, `_SHR1`, `_SHR2`, `_SHR3`, `_SHR4`, `_SHR7`, `_SHR8`, `_SHR14`, `_SHRW`, `memmove`, `pDiff`, `MinI`, `IsZeroes`, `isdigit`, `fixpathname`, `firstword`, `firstword_ch`, `secondword`, `lastword`, `parsefirstword`); con al piu' 4 file chiamanti, qualificati `TDelphiRoutines.X` sul posto, 13 (`GetIntegerInRange`, `fpath`, `intval`, `_SHLW`, `memcpy`, `memset`, `StringVal`, `IsIntegerInRange`, `tolower`, `wordstolist`, `strlower`, `findfile`, `fabs`). `fpath` in `m_argv` e' poi `ExtractFilePath` (corpo identico, provato). `Tests\Shim\OpenGlGame\d_delphi.pas` ha `TDelphiRoutines.StringVal` per le suite `OpenGl.<Gioco>`.
+
+**Restano** (36), numero di file dal censimento del compilatore:
+
+| Motivo | Nomi |
+|---|---|
+| preso per indirizzo (tabella `DelphiDoom.Engine.Script.Routines`) | `IsDoubleInRange`, `IsExtendedInRange`, `IsFloatInRange`, `IsLongWordInRange` |
+| array aperto (non si toccano: decisione della #273) | `sprintf` (42), `printf` (92), `fprintf` (5) |
+| omonimo della RTL o di Windows: un sito dimenticato si legherebbe a quello senza errore | `FreeAndNil` (SysUtils, 20), `StrLCopy` (SysUtils, 1: `Tests.AsmParity.Text`), `ZeroMemory` (Windows, 9), `MkDir` (System, 14), `tan` (Math, 1), `CopyFile` (Windows, 1: `Hexen\sv_save`) |
+| chiamanti nei salvataggi (`p_saveg`, `sv_save`: lavoro a parte della #273) | `fsize` (4, tutti nei salvataggi) |
+| piu' di 5 file chiamanti | `splitstring` (6), `StrIsInteger` (6), `Pos1` (7), `fopen` (7), `findfiles` (7), `decide` (9), `atof` (9), `splitstring_ch` (10), `strtrim` (10), `fname` (10), `fext` (11), `CharPos` (13), `fexists` (25, anche nei salvataggi), `mallocz` (25), `IntToStrZfill` (28), `toupper` (28), `malloc` (29), `realloc` (29), `atoi` (38), `itoa` (50), `memfree` (51), `strupper` (62) |
+
+**Equivalenti della RTL**: `fexists`, `fext`, `fname` e `fpath` hanno il corpo uguale a `FileExists`, `ExtractFileExt`, `ExtractFileName`, `ExtractFilePath` (stessi risultati su 14 percorsi, programma di prova fuori dal repository); `memcpy`/`memmove` sono `Move` (calde: non si sostituiscono). Solo `fpath` e' stata sostituita: per `fext` e `fname` 11 dei chiamanti non hanno `SysUtils` nella `uses` e aggiungerla cambierebbe a quale unit si legano `FreeAndNil` e `StrLCopy`; `fexists` ha chiamanti nei salvataggi e due classi con un metodo `FileExists` (`TEngineProgramEnvironment`, `TEngineConsoleFileSystem`: dentro, il nome semplice chiamerebbe il metodo).

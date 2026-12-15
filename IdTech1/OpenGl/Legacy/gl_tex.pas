@@ -716,7 +716,7 @@ begin
     if LGltexture_buffer_width = LGltexture_width then
     begin
       LBuffer := malloc(LGltexture_buffer_size);
-      memcpy(LBuffer, LT.GetImage, LGltexture_width * LGltexture_height * 4);
+      TDelphiRoutines.memcpy(LBuffer, LT.GetImage, LGltexture_width * LGltexture_height * 4);
     end
     else
     begin
@@ -865,7 +865,7 @@ begin
 
   LBuffer := malloc(AGltexture.buffer_size);
   if (not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping)) and TGlDefsState.gl_paletted_texture then
-    memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
+    TDelphiRoutines.memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
     TWorkerRoutines.MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
 
@@ -1042,7 +1042,7 @@ begin
   LPatch := TSpriteTextureRoutines.W_CacheSpriteNum(AGltexture.index, LTrans, PU_STATIC);
   LBuffer := malloc(AGltexture.buffer_size);
   if TGlDefsState.gl_paletted_texture then
-    memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
+    TDelphiRoutines.memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
     TWorkerRoutines.MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
   gld_AddPatchToTexture(AGltexture, LBuffer, LPatch, 0, 0, ACm, TGlDefsState.gl_paletted_texture); // JVAL SOS
@@ -1193,7 +1193,7 @@ begin
   LFlat := TWadRoutines.W_CacheLumpNum(AGltexture.index, PU_STATIC);
   LBuffer := malloc(AGltexture.buffer_size);
   if (not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping)) and TGlDefsState.gl_paletted_texture then
-    memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
+    TDelphiRoutines.memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
     TWorkerRoutines.MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
   gld_AddFlatToTexture(AGltexture, LBuffer, LFlat, not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping) and TGlDefsState.gl_paletted_texture, ARipple);

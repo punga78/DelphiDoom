@@ -2741,7 +2741,7 @@ begin
       //  If none wadfile has found as far,
       //  we search the current directory
       //  and we use the first WAD we find
-      filename := findfile('*.wad');
+      filename := TDelphiRoutines.findfile('*.wad');
       if filename <> '' then
       begin
         I_Warning('Loading unspecified wad file: %s'#13#10, [filename]);
@@ -2749,7 +2749,7 @@ begin
       end
       else
       begin
-        filename := findfile('*.iwad');
+        filename := TDelphiRoutines.findfile('*.iwad');
         if filename <> '' then
         begin
           I_Warning('Loading unspecified wad file: %s'#13#10, [filename]);
