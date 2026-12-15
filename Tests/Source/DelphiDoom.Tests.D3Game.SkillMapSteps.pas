@@ -39,6 +39,7 @@ type
   end;
 
   /// <summary>The skill cvar that remembers what it was given</summary>
+  // stile-ok: S05 finto scritto per questa sola fixture
   TD3FakeSkillCVar = class(TInterfacedObject, ID3SkillCVar)
   public
     Value: Integer;
