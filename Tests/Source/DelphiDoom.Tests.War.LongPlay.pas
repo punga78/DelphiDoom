@@ -44,6 +44,9 @@ type
     FMessages: TDictionary<string, Integer>;
     FBuildDone: Boolean;
     FStalls: Integer;
+    FMaxStates: Integer;
+    /// <summary>The second each worker was found stuck (until it delivers again)</summary>
+    FStallSince: TDictionary<Word, Integer>;
     /// <summary>The last two minutes of each worker, every five seconds: written when it is found stuck</summary>
     FHistory: TObjectDictionary<Word, TStringList>;
     /// <summary>Where each worker that walks to a building was (the key) and since when it has not moved</summary>
@@ -136,7 +139,7 @@ uses
   DelphiDoom.War.Ui.Intf,
   DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitSearch,
   DelphiDoom.War.Model.TargetGeometry, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.EntityPool,
-  DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.Math, DelphiDoom.War.Path.Types, DelphiDoom.War.Path.Intf,
+  DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.StateStorage, DelphiDoom.War.Model.Math, DelphiDoom.War.Path.Types, DelphiDoom.War.Path.Intf,
   DelphiDoom.War.Path.FlowField, DelphiDoom.War.Model.FlowSteering, DelphiDoom.War.Model.Rvo,
   DelphiDoom.War.Save.Types, DelphiDoom.War.Save.Reader,
   DelphiDoom.War.App.SessionTypes, DelphiDoom.War.App.UiSessionGame, DelphiDoom.War.Campaign.Catalog,
@@ -161,6 +164,7 @@ begin
   FMessages := TDictionary<string, Integer>.Create;
   FHistory := TObjectDictionary<Word, TStringList>.Create([doOwnsValues]);
   FStill := TDictionary<Word, TPair<TWarVec2, Integer>>.Create;
+  FStallSince := TDictionary<Word, Integer>.Create;
 end;
 
 procedure TTestWarLongPlay.TearDown;
@@ -172,6 +176,7 @@ begin
   LFile := GetEnvironmentVariable('DELPHIDOOM_WAR_LONGPLAY_OUT');
   if (LFile <> '') and (FLog.Count > 0) then
     TFile.AppendAllText(LFile, FLog.Text);
+  FreeAndNil(FStallSince);
   FreeAndNil(FStill);
   FreeAndNil(FHistory);
   FreeAndNil(FMessages);
@@ -220,6 +225,7 @@ begin
   FLastAmount.Clear;
   FHistory.Clear;
   FStill.Clear;
+  FStallSince.Clear;
 end;
 
 procedure TTestWarLongPlay.Frames(ACount: Integer);
@@ -402,10 +408,12 @@ end;
 
 procedure TTestWarLongPlay.Stall(ASlot: Integer; const AWhat: string);
 begin
-  // the avoidance of the original (golden files of the C, issue 195) has no way around units that stand still: a worker
-  // between two of them, or in front of one, waits until they move. It is the behaviour of the remake, not a defect of
-  // the port, so it is counted and written, not a failure (issue 253)
+  // the avoidance of the original (the same as the C on the golden files of issue 195) found no velocity around units
+  // that stand still, in the cases looked at: it is counted and written, not a failure (issue 253; the explanation
+  // is inferred from a few cases, not run against the C)
   Inc(FStalls);
+  if not FStallSince.ContainsKey(Entity(ASlot)^.Id) then
+    FStallSince.Add(Entity(ASlot)^.Id, FSecond);
   Say(Format('  NOTA %d s: lavoratore %s: %s%s', [FSecond, AWhat, Describe(ASlot), DescribeTarget(ASlot)]));
   if GetEnvironmentVariable('DELPHIDOOM_WAR_LONGPLAY_DUMP') <> '' then
     DumpArea(ASlot);
@@ -689,6 +697,8 @@ var
   LSlot: Integer;
   LUsed: Integer;
   LAudio: Integer;
+  LType: Integer;
+  LIndex: Integer;
   LTile: TPoint;
   LEntity: PWarEntity;
   LState: Integer;
@@ -715,6 +725,19 @@ begin
     FMaxAudioEntities := LAudio;
   if LAudio > 8 then
     Problem(Format('%d s: %d entita'' di suoni nella piscina', [FSecond, LAudio]));
+  // the storage of the states (512 of each type) must not fill up as the pool did with the sounds: a state that is
+  // not freed is a leak
+  for LType := 0 to WAR_STATE_COUNT - 1 do
+  begin
+    LUsed := 0;
+    for LIndex := 0 to WAR_MODEL_MAX_STATES_PER_TYPE - 1 do
+      if Scene.Binding.World.Context.Storage.Occupied[LType, LIndex] then
+        Inc(LUsed);
+    if LUsed > FMaxStates then
+      FMaxStates := LUsed;
+    if LUsed > WAR_MODEL_MAX_STATES_PER_TYPE div 2 then
+      Problem(Format('%d s: %d stati del tipo %d occupati', [FSecond, LUsed, LType]));
+  end;
   for LSlot in LPool.OfType[WAR_ENTITY_UNIT].ToArray do
   begin
     LEntity := LPool.Slots[LSlot];
@@ -771,7 +794,16 @@ begin
     if not FLastAmount.TryGetValue(LEntity^.Id, LAmount) then
       LAmount := 0;
     if (LAmount > 0) and (LEntity^.UnitData.Amount = 0) then
+    begin
       FLastDelivery.AddOrSetValue(LEntity^.Id, FSecond);
+      // a worker found stuck delivers again: how long it lasted
+      if FStallSince.TryGetValue(LEntity^.Id, LSince) then
+      begin
+        Say(Format('  NOTA %d s: il lavoratore %d consegna di nuovo, %d s dopo la nota', [FSecond, LEntity^.Id,
+          FSecond - LSince]));
+        FStallSince.Remove(LEntity^.Id);
+      end;
+    end;
     FLastAmount.AddOrSetValue(LEntity^.Id, LEntity^.UnitData.Amount);
     LState := ActiveStateType(LSlot);
     if IsGatherState(LState) or Scene.Binding.World.Machine.Contains(LSlot, WAR_STATE_GOLD) or
@@ -1184,6 +1216,7 @@ var
   LType: Integer;
   LWorkers: Integer;
   LSeconds: Integer;
+  LStalled: TPair<Word, Integer>;
 begin
   Start(ACampaign, AMission);
   LWorkers := 0;
@@ -1198,6 +1231,7 @@ begin
   FRefusals := 0;
   FSilentRefusals := 0;
   FStalls := 0;
+  FMaxStates := 0;
   LGoldIncome := 0;
   LWoodIncome := 0;
   try
@@ -1242,14 +1276,20 @@ begin
     for LType := 0 to WAR_UNIT_COUNT - 1 do
       if LCount[LType] > 0 then
         LUnits := LUnits + Format(' %d:%d', [LType, LCount[LType]]);
+    for LType := 0 to 4 do
+      LUnits := LUnits + Format(' [giocatore %d: %d unita'']', [LType, Length(UnitsOf(LType))]);
+    for LStalled in FStallSince do
+      Say(Format('  NOTA alla fine il lavoratore %d non ha ancora consegnato, %d s dopo la nota', [LStalled.Key,
+        FSecond - LStalled.Value]));
     // the buildings that are not finished (the objectives count the finished ones)
     for LSlot in UnitsOf(0) do
       if Scene.Binding.World.Machine.IsBuilding(LSlot) or Scene.Binding.World.Machine.IsGoingToBuild(LSlot) then
         LUnits := LUnits + Format(' (%d in costruzione)', [Entity(LSlot)^.UnitData.UnitType]);
     Say(Format('%s %d: %d s, risultato %d, oro entrato %d, legna entrata %d, suoni %d, piscina al massimo %d, ' +
-      'entita'' di suoni al massimo %d, rifiuti %d (senza messaggio %d)%s, lavoratori fermi %d, unita'' ' +
-      '(tipo:numero)%s', [ACampaign, AMission, FSecond, Ord(Scene.Result), LGoldIncome, LWoodIncome,
-      FAudio.Played.Count, FMaxUsedSlots, FMaxAudioEntities, FRefusals, FSilentRefusals, LMessages, FStalls, LUnits]));
+      'entita'' di suoni al massimo %d, stati di un tipo al massimo %d, rifiuti %d (senza messaggio %d)%s, ' +
+      'lavoratori fermi %d, unita'' (tipo:numero)%s', [ACampaign, AMission, FSecond, Ord(Scene.Result), LGoldIncome,
+      LWoodIncome, FAudio.Played.Count, FMaxUsedSlots, FMaxAudioEntities, FMaxStates, FRefusals, FSilentRefusals,
+      LMessages, FStalls, LUnits]));
   end
   else
     Say(Format('%s %d: %d s, la scena della mappa e'' finita', [ACampaign, AMission, FSecond]));

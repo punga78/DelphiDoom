@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.State.Mining;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
@@ -130,12 +132,17 @@ begin
       Exit;
     end;
     LDeliver := TWarGatherStateFactory.NewDeliver(AMachine, ASlot, LContext.Pool.Slots[LTownHall]^.Id);
-    if Assigned(LDeliver) then
+    // a difference of the port (issue 253): with no room for the state the C writes into a null pointer, and the port
+    // left the worker in the mine, taking a load at every update until the mine was empty; it goes idle with its load,
+    // as without a town hall
+    if not Assigned(LDeliver) then
     begin
-      LDeliver^.Cycle := True;
-      LDeliver^.SourceKind := wrkGold;
-      LDeliver^.SourceId := LMineEntity^.Id;
+      TWarGatherStateFactory.ReplaceWithIdle(AMachine, ASlot);
+      Exit;
     end;
+    LDeliver^.Cycle := True;
+    LDeliver^.SourceKind := wrkGold;
+    LDeliver^.SourceId := LMineEntity^.Id;
     AMachine.ReplaceState(ASlot, PWarStateBase(LDeliver), WAR_CAUSE_COMPLETION);
   end;
 end;
