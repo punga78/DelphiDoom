@@ -36,9 +36,7 @@ interface
 
 uses
   d_delphi,
-{$IFNDEF OPENGL}
   doomdef,
-{$ENDIF}
   m_fixed,
   tables,
   r_defs;
@@ -46,14 +44,12 @@ uses
 //
 // regular wall
 //
-{$IFNDEF OPENGL}
 var
   HEIGHTBITS: integer = 12;
   HEIGHTUNIT: integer = 1 shl 12;
   WORLDBITS: integer = 4;
   WORLDUNIT: integer = 1 shl 4;
 
-{$ENDIF}
 
 var
   r_fakecontrast: boolean;
@@ -66,9 +62,7 @@ type
   TRendererSegs = class sealed
   public
     class var
-{$IFNDEF OPENGL}
       solidcol: packed array[0..MAXWIDTH - 1] of Byte;
-{$ENDIF}
       // angle to line origin
       rw_angle1: angle_t;
       rw_normalangle: angle_t;
@@ -77,7 +71,6 @@ type
       //
       rw_distance: fixed_t;
       walllights: PBytePArray;
-{$IFNDEF OPENGL}
       rw_x: integer;
       rw_stopx: integer;
       rw_centerangle: angle_t;
@@ -118,9 +111,7 @@ type
       topwallcolfunc: PProcedure;
       bottomwallcolfunc: PProcedure;
       midwallcolfunc: PProcedure;
-{$ENDIF}
   public
-{$IFNDEF OPENGL}
     //==============================================================================
     //
     // R_RenderMaskedSegRange
@@ -133,21 +124,18 @@ type
     //
     //==============================================================================
     class procedure R_StoreWallRange(start: integer; stop: integer); static;
-{$ENDIF}
     //==============================================================================
     //
     // R_NewDrawSeg
     //
     //==============================================================================
     class function R_NewDrawSeg: Pdrawseg_t; static;
-{$IFNDEF OPENGL}
     //==============================================================================
     //
     // R_WiggleFix
     //
     //==============================================================================
     class procedure R_WiggleFix(sec: Psector_t); static;
-{$ENDIF}
   end;
 
 implementation
@@ -159,7 +147,6 @@ uses
   i_system,
   g_game,
   r_bsp,
-{$IFNDEF OPENGL}
   doomdata,
   doomtype,
   p_setup, // JVAL: 3d floors
@@ -178,7 +165,6 @@ uses
   r_col_fz,
 {$ENDIF}
   r_patch,
-{$ENDIF}
 {$IFDEF DEBUG}
   r_debug,
 {$ENDIF}
@@ -200,18 +186,13 @@ type
   TRendererSegsLocal = class sealed
   public
     class var
-{$IFNDEF OPENGL}
       lastheight: integer;
-{$ENDIF}
       // JVAL: Drawseg buffers
       drawsegbuffers: array[0..NUMDRAWSEGBUFFERS - 1] of Pdrawsegbuffer_t;
   public
-{$IFNDEF OPENGL}
     class procedure R_StoreWallRange_DBL(const pds: Pdrawseg_t; const start: integer; const stop: integer); static;
-{$ENDIF}
   end;
 
-{$IFNDEF OPENGL}
 
 //
 // R_FixWiggle()
@@ -577,7 +558,6 @@ begin
   end;
   TRendererFixedColumns.R_EnableFixedColumn;
 end;
-{$ENDIF}
 
 var
   rndsmap: integer = -1;
@@ -621,9 +601,7 @@ begin
     TRendererBsp.max_ds_p := (bufid + 1) * DRAWSEGBUFFERSIZE - 1;
   end;
   result := TRendererBsp.drawsegs[TRendererBsp.ds_p];
-{$IFNDEF OPENGL}
   result.use_double := false; // JVAL: 3d Floors
-{$ENDIF}
 end;
 
 //
@@ -631,7 +609,6 @@ end;
 // A wall segment will be drawn
 //  between start and stop pixels (inclusive).
 //
-{$IFNDEF OPENGL}
 
 //==============================================================================
 //
@@ -1975,6 +1952,5 @@ begin
   end;
   inc(TRendererBsp.ds_p);
 end;
-{$ENDIF}
 
 end.
