@@ -229,6 +229,9 @@ type
   /// </summary>
   TRendererSoftLightsLocal = class sealed
   public
+    class var
+      precalc32op1_calced: boolean;
+  public
     class function RIT_AddAdditionalLights(mo: Pmobj_t): boolean; static;
     class function R_GetVisLightProjection(const x, y, z: fixed_t; const radius: fixed_t;
       const color: LongWord; mo: Pmobj_t): Pvislight_t; static;
@@ -649,7 +652,6 @@ var
 
 var
   precalc32op1A: array[0..255] of precalc32op1_p;
-  precalc32op1_calced: boolean = false;
 
 //==============================================================================
 //

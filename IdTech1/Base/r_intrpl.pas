@@ -212,6 +212,9 @@ type
       isectors: array[0..NUM_SECTOR_INTERPOLATE_GROUPS - 1] of sectorinterpolatearray_t;
       imobjs: array[0..$FFFF] of Pmobj_t;
       numismobjs: integer;
+      interpolationcount: integer;
+      prevtic: fixed_t;
+      frametime: integer;
   public
     class procedure CmdInterpolate(const parm: string = ''); static;
     class procedure CmdInterpolateOncapped(const parm: string = ''); static;
@@ -785,10 +788,6 @@ begin
   inc(istruct.numitems);
 end;
 
-var
-  interpolationcount: integer = 0;
-  prevtic: fixed_t = 0;
-
 // JVAL: Skip interpolation if we have teleport
 var
   skipinterpolationticks: integer = -1;
@@ -807,16 +806,16 @@ var
   player: Pplayer_t;
   th: Pthinker_t;
 begin
-  if prevtic > 0 then
-    if TGameSession.GameTic = prevtic then
+  if TRendererInterpolationLocal.prevtic > 0 then
+    if TGameSession.GameTic = TRendererInterpolationLocal.prevtic then
       exit;
 
 {$IFDEF DEBUG}
   I_DevWarning('R_StoreInterpolationData(): - start - fractime = %5.3f, gametic = %d'#13#10, [I_GetFracTime / FRACUNIT, TGameSession.GameTic]);
   I_DevWarning('R_StoreInterpolationData(): - gametic = %d, tick = %d, time = %d'#13#10, [TGameSession.GameTic, tick, I_GetTime]);
 {$ENDIF}
-  prevtic := TGameSession.GameTic;
-  interpolationcount := counts;
+  TRendererInterpolationLocal.prevtic := TGameSession.GameTic;
+  TRendererInterpolationLocal.interpolationcount := counts;
   for i := 0 to NUMISTRUCTS - 1 do
     TRendererInterpolationLocal.istructs[i].numitems := 0;
   for i := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
@@ -1303,9 +1302,6 @@ begin
   result := 0;
 end;
 
-var
-  frametime: integer = 0;
-
 //==============================================================================
 //
 // R_Interpolate
@@ -1332,8 +1328,8 @@ begin
   fractime := I_GetFracTime;
   ticfrac := fractime - interpolationstarttime;
   if interpolateprecise then
-    ticfrac := ticfrac + frametime;
-  frametime := fractime;
+    ticfrac := ticfrac + TRendererInterpolationLocal.frametime;
+  TRendererInterpolationLocal.frametime := fractime;
 {$IFDEF DEBUG}
   I_Warning('R_Interpolate(): fractime = %5.3f, gametic = %d'#13#10, [fractime / FRACUNIT, TGameSession.GameTic]);
 {$ENDIF}
@@ -1345,7 +1341,7 @@ begin
   // frac > FRACUNIT should rarelly happen,
   // we don't calc, we just use the Xnext values for interpolation frame
 {$IFDEF DEBUG}
-    I_Warning('R_Interpolate(): ticfrac > FRACUNIT (%d), interpolationcount = %d'#13#10, [ticfrac, interpolationcount]);
+    I_Warning('R_Interpolate(): ticfrac > FRACUNIT (%d), interpolationcount = %d'#13#10, [ticfrac, TRendererInterpolationLocal.interpolationcount]);
 {$ENDIF}
     result := false;
   end
@@ -1433,7 +1429,7 @@ begin
     end;
 
   end;
-  frametime := I_GetFracTime - frametime;
+  TRendererInterpolationLocal.frametime := I_GetFracTime - TRendererInterpolationLocal.frametime;
 end;
 
 //==============================================================================
@@ -1455,7 +1451,7 @@ end;
 class procedure TRendererInterpolation.R_SetInterpolateSkipTicks(const ticks: integer);
 begin
   skipinterpolationticks := ticks;
-  frametime := 0;
+  TRendererInterpolationLocal.frametime := 0;
 end;
 
 end.

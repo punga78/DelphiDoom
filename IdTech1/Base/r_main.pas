@@ -719,6 +719,10 @@ type
   /// </summary>
   TRendererMainLocal = class sealed
   public
+    class var
+      // just for profiling purposes
+      framecount: integer;
+  public
     class function R_NetGame: IEngineNetGame; static;
     class function R_PointOnSide32(const AX: fixed_t; const AY: fixed_t; const ANode: Pnode_t): boolean; static;
     class function R_PointOnSide64(const AX: fixed_t; const AY: fixed_t; const ANode: Pnode_t): boolean; static;
@@ -772,10 +776,6 @@ begin
     I_Error('R_ConfigureNetGame() was not called: the network is missing');
   result := r_netgame_ref;
 end;
-
-var
-// just for profiling purposes
-  framecount: integer;
 
 //==============================================================================
 //
@@ -2149,7 +2149,7 @@ begin
     TRendererDynLights.lightdeflumppresent := true;
 {$ENDIF}
 
-  framecount := 0;
+  TRendererMainLocal.framecount := 0;
 
   C_AddCmd('zaxisshift', @TRendererMainLocal.R_CmdZAxisShift);
 {$IFNDEF OPENGL}

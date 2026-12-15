@@ -308,6 +308,11 @@ type
   /// </summary>
   TRendererThingsLocal = class sealed
   public
+    class var
+      negosize: Integer;
+      funny_rotations: TDStringList;
+      wrong_frames: TDStringList;
+  public
     class procedure R_InitSpriteDefs(namelist: PIntegerArray); static;
 {$IFNDEF OPENGL}
     class procedure R_MaskedAdjustY(var yl: integer; const yh: integer); static;
@@ -418,8 +423,6 @@ begin
     end;
   end;
 end;
-var
-  negosize: Integer = 0;
 
 //==============================================================================
 //
@@ -432,17 +435,13 @@ class procedure TRendererThings.R_InitNegoArray;
 var
   i: integer;
 begin
-  if negosize < SCREENWIDTH then
+  if TRendererThingsLocal.negosize < SCREENWIDTH then
   begin
-    for i := negosize to SCREENWIDTH - 1 do
+    for i := TRendererThingsLocal.negosize to SCREENWIDTH - 1 do
       negonearray[i] := -1;
-    negosize := SCREENWIDTH;
+    TRendererThingsLocal.negosize := SCREENWIDTH;
   end;
 end;
-
-var
-  funny_rotations: TDStringList;
-  wrong_frames: TDStringList;
 
 //==============================================================================
 //
@@ -454,8 +453,8 @@ class procedure TRendererThings.R_InitSprites(namelist: PIntegerArray);
 begin
   R_InitNegoArray;
 
-  funny_rotations := TDStringList.Create;
-  wrong_frames := TDStringList.Create;
+  TRendererThingsLocal.funny_rotations := TDStringList.Create;
+  TRendererThingsLocal.wrong_frames := TDStringList.Create;
   TRendererThingsLocal.R_InitSpriteDefs(namelist);
 {$IFNDEF OPENGL}
   TRendererSpriteSort.R_InitSpriteSort;
@@ -508,8 +507,8 @@ begin
 {$IFNDEF OPENGL}
   TRendererSpriteSort.R_ShutDownSpriteSort;
 {$ENDIF}
-  funny_rotations.Free;
-  wrong_frames.Free;
+  TRendererThingsLocal.funny_rotations.Free;
+  TRendererThingsLocal.wrong_frames.Free;
 end;
 
 {$IFNDEF OPENGL}

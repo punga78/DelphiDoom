@@ -203,6 +203,8 @@ type
       depthbuffer: array[0..NUMDEPTHBUFFERS - 1] of PLongWordArray;
       depthbufferthread: TDThread;
       ylookupdb: array[0..NUMDEPTHBUFFERS - 1] of array[0..MAXHEIGHT - 1] of PLongWordArray;
+      dbsize: integer;
+      depthbuffertmp: array[0..NUMDEPTHBUFFERS - 1] of pointer;
   public
     class procedure R_GrowDBSpanCacheInfo; static;
     class function _thr_span_db_writer(p: mt_range_p): integer; stdcall; static;
@@ -701,10 +703,6 @@ begin
   result := PLongWord(@((TRendererDepthBufferLocal.ylookupdb[curbuffer][y]^)[TRendererDraw.columnofs[x]]))^;
 end;
 
-var
-  dbsize: integer;
-  depthbuffertmp: array[0..NUMDEPTHBUFFERS - 1] of pointer;
-
 //==============================================================================
 // _cleardb_thread_worker
 //
@@ -728,10 +726,10 @@ class procedure TRendererDepthBuffer.R_InitDepthBuffer;
 var
   i: integer;
 begin
-  dbsize := (SCREENWIDTH * (SCREENHEIGHT + 20) * SizeOf(LongWord) + $10000) and not (4095);
+  TRendererDepthBufferLocal.dbsize := (SCREENWIDTH * (SCREENHEIGHT + 20) * SizeOf(LongWord) + $10000) and not (4095);
   for i := 0 to NUMDEPTHBUFFERS - 1 do
   begin
-    TRendererDepthBufferLocal.depthbuffer[i] := TDelphiRoutines.mallocA(dbsize, $10000, depthbuffertmp[i]); // JVAL: Memory padding may increase performance until 4%
+    TRendererDepthBufferLocal.depthbuffer[i] := TDelphiRoutines.mallocA(TRendererDepthBufferLocal.dbsize, $10000, TRendererDepthBufferLocal.depthbuffertmp[i]); // JVAL: Memory padding may increase performance until 4%
     TDelphiRoutines.ZeroMemory(TRendererDepthBufferLocal.depthbuffer[i], SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   end;
   dbspan_y_min := MAXHEIGHT + 1;
@@ -763,7 +761,7 @@ begin
   TRendererDepthBufferLocal.R_WaitDepthBuffer;
   TRendererDepthBufferLocal.depthbufferthread.Free;
   for i := 0 to NUMDEPTHBUFFERS - 1 do
-    memfree(Pointer(depthbuffertmp[i]), dbsize + $10000);
+    memfree(Pointer(TRendererDepthBufferLocal.depthbuffertmp[i]), TRendererDepthBufferLocal.dbsize + $10000);
 
   if dbspancacheinfo <> nil then
     memfree(Pointer(dbspancacheinfo), dbspancacheinfo_realsize * SizeOf(dbSpanCacheInfo_t));

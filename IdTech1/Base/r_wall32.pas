@@ -231,6 +231,12 @@ type
   /// </summary>
   TRendererWall32Local = class sealed
   public
+    class var
+      wallthreads32: array[0..MAXWALLTHREADS32 - 1] of TDThread;
+      numwallthreads32: Integer;
+      default_numwallrenderingthreads_32bit: integer;
+      parms: array[0..MAXWALLTHREADS32 - 1] of wallthreadparms32_t;
+  public
     class procedure R_GrowWallsCache32; static;
     class procedure R_AddWallsToCache32(const AIdx: PInteger); static;
     class procedure R_DrawSingleThreadWall32(const AW: Pwallrenderinfo32_t); static;
@@ -505,10 +511,6 @@ begin
   end;
 end;
 
-var
-  wallthreads32: array[0..MAXWALLTHREADS32 - 1] of TDThread;
-  numwallthreads32: Integer = 0;
-
 //==============================================================================
 //
 // _wall_thread_worker32
@@ -545,9 +547,6 @@ begin
   result := 0;
 end;
 
-var
-  default_numwallrenderingthreads_32bit: integer = 0;
-
 //==============================================================================
 //
 // R_InitWallsCache32
@@ -576,18 +575,18 @@ begin
   wallcachesize := 6;
 
   if force_numwallrenderingthreads_32bit > 0 then
-    numwallthreads32 := force_numwallrenderingthreads_32bit
+    TRendererWall32Local.numwallthreads32 := force_numwallrenderingthreads_32bit
   else
-    numwallthreads32 := I_GetNumCPUs - 1;
+    TRendererWall32Local.numwallthreads32 := I_GetNumCPUs - 1;
 
-  if numwallthreads32 < 1 then
-    numwallthreads32 := 1
-  else if numwallthreads32 > MAXWALLTHREADS32 then
-    numwallthreads32 := MAXWALLTHREADS32;
+  if TRendererWall32Local.numwallthreads32 < 1 then
+    TRendererWall32Local.numwallthreads32 := 1
+  else if TRendererWall32Local.numwallthreads32 > MAXWALLTHREADS32 then
+    TRendererWall32Local.numwallthreads32 := MAXWALLTHREADS32;
 
-  default_numwallrenderingthreads_32bit := numwallthreads32;
-  for LI := 0 to numwallthreads32 - 1 do
-    wallthreads32[LI] := TDThread.Create(@TRendererWall32Local._wall_thread_worker32);
+  TRendererWall32Local.default_numwallrenderingthreads_32bit := TRendererWall32Local.numwallthreads32;
+  for LI := 0 to TRendererWall32Local.numwallthreads32 - 1 do
+    TRendererWall32Local.wallthreads32[LI] := TDThread.Create(@TRendererWall32Local._wall_thread_worker32);
 end;
 
 //==============================================================================
@@ -599,8 +598,8 @@ class procedure TRendererWall32.R_ShutDownWallsCache32;
 var
   LI: integer;
 begin
-  for LI := 0 to numwallthreads32 - 1 do
-    wallthreads32[LI].Free;
+  for LI := 0 to TRendererWall32Local.numwallthreads32 - 1 do
+    TRendererWall32Local.wallthreads32[LI].Free;
 
   memfree(Pointer(wallcache), wallcacherealsize * SizeOf(batchwallrenderinfo32_t));
 end;
@@ -622,9 +621,6 @@ begin
   wallcachesize := 6;
 end;
 
-var
-  parms: array[0..MAXWALLTHREADS32 - 1] of wallthreadparms32_t;
-
 //==============================================================================
 //
 // R_RenderMultiThreadWalls32
@@ -638,7 +634,7 @@ var
 begin
   if force_numwallrenderingthreads_32bit > 0 then
   begin
-    if force_numwallrenderingthreads_32bit <> numwallthreads32 then
+    if force_numwallrenderingthreads_32bit <> TRendererWall32Local.numwallthreads32 then
     begin
       LNewnumthreads := force_numwallrenderingthreads_32bit;
       if LNewnumthreads > MAXWALLTHREADS32 then
@@ -648,10 +644,10 @@ begin
       end;
     end
     else
-      LNewnumthreads := numwallthreads32;
+      LNewnumthreads := TRendererWall32Local.numwallthreads32;
   end
   else
-    LNewnumthreads := default_numwallrenderingthreads_32bit;
+    LNewnumthreads := TRendererWall32Local.default_numwallrenderingthreads_32bit;
 
   if LNewnumthreads <= 0 then
   begin
@@ -660,30 +656,30 @@ begin
       LNewnumthreads := 1;
   end;
 
-  if LNewnumthreads <> numwallthreads32 then
+  if LNewnumthreads <> TRendererWall32Local.numwallthreads32 then
   begin
-    for LI := numwallthreads32 to LNewnumthreads - 1 do
-      wallthreads32[LI] := TDThread.Create(@TRendererWall32Local._wall_thread_worker32);
-    for LI := LNewnumthreads to numwallthreads32 - 1 do
-      wallthreads32[LI].Free;
-    numwallthreads32 := LNewnumthreads;
+    for LI := TRendererWall32Local.numwallthreads32 to LNewnumthreads - 1 do
+      TRendererWall32Local.wallthreads32[LI] := TDThread.Create(@TRendererWall32Local._wall_thread_worker32);
+    for LI := LNewnumthreads to TRendererWall32Local.numwallthreads32 - 1 do
+      TRendererWall32Local.wallthreads32[LI].Free;
+    TRendererWall32Local.numwallthreads32 := LNewnumthreads;
   end;
 
-  LStep := wallcachesize / numwallthreads32;
-  parms[0].start := 0;
-  for LI := 1 to numwallthreads32 - 1 do
-    parms[LI].start := Round(LStep * LI);
-  for LI := 0 to numwallthreads32 - 2 do
-    parms[LI].stop := parms[LI + 1].start - 1;
-  parms[numwallthreads32 - 1].stop := wallcachesize - 1;
+  LStep := wallcachesize / TRendererWall32Local.numwallthreads32;
+  TRendererWall32Local.parms[0].start := 0;
+  for LI := 1 to TRendererWall32Local.numwallthreads32 - 1 do
+    TRendererWall32Local.parms[LI].start := Round(LStep * LI);
+  for LI := 0 to TRendererWall32Local.numwallthreads32 - 2 do
+    TRendererWall32Local.parms[LI].stop := TRendererWall32Local.parms[LI + 1].start - 1;
+  TRendererWall32Local.parms[TRendererWall32Local.numwallthreads32 - 1].stop := wallcachesize - 1;
 
-  for LI := 0 to numwallthreads32 - 2 do
-    parms[LI].next := @parms[LI + 1];
-  parms[numwallthreads32 - 1].next := @parms[0];
+  for LI := 0 to TRendererWall32Local.numwallthreads32 - 2 do
+    TRendererWall32Local.parms[LI].next := @TRendererWall32Local.parms[LI + 1];
+  TRendererWall32Local.parms[TRendererWall32Local.numwallthreads32 - 1].next := @TRendererWall32Local.parms[0];
 
-  for LI := 0 to numwallthreads32 - 1 do
-    if parms[LI].start <= parms[LI].stop then
-      wallthreads32[LI].Activate(@parms[LI]);
+  for LI := 0 to TRendererWall32Local.numwallthreads32 - 1 do
+    if TRendererWall32Local.parms[LI].start <= TRendererWall32Local.parms[LI].stop then
+      TRendererWall32Local.wallthreads32[LI].Activate(@TRendererWall32Local.parms[LI]);
 end;
 
 //==============================================================================
@@ -696,8 +692,8 @@ var
   LI: integer;
 begin
   // The workers wake the waiter with an event: no polling loop
-  for LI := 0 to numwallthreads32 - 1 do
-    wallthreads32[LI].Wait;
+  for LI := 0 to TRendererWall32Local.numwallthreads32 - 1 do
+    TRendererWall32Local.wallthreads32[LI].Wait;
 end;
 
 end.

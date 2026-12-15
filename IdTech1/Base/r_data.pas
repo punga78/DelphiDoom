@@ -1274,14 +1274,14 @@ begin
   lastspritelump := LRange.Last;
 
   TSpriteTextureRoutines.W_InitSprites; // JVAL: Images as sprites
-  numspritelumps := lastspritelump - firstspritelump + 1;
-  spritewidth := malloc(numspritelumps * SizeOf(fixed_t));
-  spriteoffset := malloc(numspritelumps * SizeOf(fixed_t));
-  spritetopoffset := malloc(numspritelumps * SizeOf(fixed_t));
-  spritepresent := malloc(numspritelumps * SizeOf(boolean));
+  TRendererDefsState.numspritelumps := lastspritelump - firstspritelump + 1;
+  spritewidth := malloc(TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  spriteoffset := malloc(TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  spritetopoffset := malloc(TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  spritepresent := malloc(TRendererDefsState.numspritelumps * SizeOf(boolean));
 
   LTable := sprite_table_builder.Build(LRange);
-  for LIndex := 0 to numspritelumps - 1 do
+  for LIndex := 0 to TRendererDefsState.numspritelumps - 1 do
   begin
     spritewidth[LIndex] := LTable.Width[LIndex];
     spriteoffset[LIndex] := LTable.LeftOffset[LIndex];
@@ -1328,10 +1328,10 @@ begin
   memfree(pointer(flats), numflats * SizeOf(pointer));
 
 // sprites
-  memfree(pointer(spritewidth), numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spriteoffset), numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spritetopoffset), numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spritepresent), numspritelumps * SizeOf(boolean));
+  memfree(pointer(spritewidth), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  memfree(pointer(spriteoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  memfree(pointer(spritetopoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  memfree(pointer(spritepresent), TRendererDefsState.numspritelumps * SizeOf(boolean));
 
 end;
 
@@ -1375,10 +1375,10 @@ begin
   memfree(pointer(flats), numflats * SizeOf(pointer));
 
 // sprites
-  memfree(pointer(spritewidth), numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spriteoffset), numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spritetopoffset), numspritelumps * SizeOf(fixed_t));
-  memfree(pointer(spritepresent), numspritelumps * SizeOf(boolean));
+  memfree(pointer(spritewidth), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  memfree(pointer(spriteoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  memfree(pointer(spritetopoffset), TRendererDefsState.numspritelumps * SizeOf(fixed_t));
+  memfree(pointer(spritepresent), TRendererDefsState.numspritelumps * SizeOf(boolean));
 
   TSpriteTextureRoutines.W_ShutDownSprites; // JVAL: Images as sprites
 end;

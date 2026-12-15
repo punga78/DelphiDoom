@@ -945,8 +945,6 @@ type
 
 {$ENDIF}
 var
-  numspritelumps: integer;
-
   texturewidth: PIntegerArray;
 
   texturecolumnlump: PSmallIntPArray;
@@ -971,6 +969,7 @@ type
   public
     class var
       needsbackscreen: boolean;
+      numspritelumps: integer;
   end;
 
 implementation
