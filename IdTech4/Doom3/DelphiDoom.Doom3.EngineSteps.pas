@@ -4,8 +4,9 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): of framework\Common.cpp (LoadGameDLL,         }
 {  UnloadGameDLL, InitCommands) and of framework\Session.cpp (Session_Map_f)   }
-{  what a program without a window needs. The game is not a DLL: it is the     }
-{  composition of the game library.                                            }
+{  what a program without a window needs; the game command damage             }
+{  (Cmd_Damage_f). The game is not a DLL: it is the composition of the game    }
+{  library.                                                                    }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -51,6 +52,7 @@ type
     FSession: TD3Session;
     FGame: TD3GameComposition;
     procedure MapCommand(const AArgs: TIdCmdArgs);
+    procedure DamageCommand(const AArgs: TIdCmdArgs);
   public
     /// <summary>
     ///   The links are not owned. <c>ABasePath</c> and <c>ASavePath</c> are the defaults of <c>fs_basepath</c> and
@@ -90,7 +92,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Console.CmdSystem.Types;
+  DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Game.SysCmds.Damage;
 
 const
   SMapCommand = 'map';
@@ -147,6 +149,13 @@ begin
   FSession.Map(AnsiString(SMapFolder + LName));
 end;
 
+procedure TD3EngineSteps.DamageCommand(const AArgs: TIdCmdArgs);
+begin
+  // a command of the game: nothing while there is no game
+  if Assigned(FGame) then
+    TD3DamageCommand.Execute(FGame.Game, AArgs);
+end;
+
 procedure TD3EngineSteps.InitSIMD;
 begin
 end;
@@ -159,6 +168,8 @@ end;
 procedure TD3EngineSteps.InitCommands;
 begin
   FCommands.AddCommand(SMapCommand, MapCommand, CMD_FL_SYSTEM, SMapDescription);
+  FCommands.AddCommand(TD3DamageCommand.CommandName, DamageCommand, CMD_FL_GAME or CMD_FL_CHEAT,
+    TD3DamageCommand.CommandDescription);
 end;
 
 procedure TD3EngineSteps.InitLanguageDict;

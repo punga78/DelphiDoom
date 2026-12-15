@@ -315,7 +315,7 @@ begin
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3CameraClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, AFiles);
   TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation, FFigures, FGravity);
-  TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation, FGravity);
+  TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation, FGravity, FFigures);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;

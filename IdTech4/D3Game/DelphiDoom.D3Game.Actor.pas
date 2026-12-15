@@ -4,9 +4,11 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Actor.h, Actor.cpp (idActor: Spawn,      }
 {  FinishSetup, SetupBody, SetupHead, Attach, Hide, Show, CheckBlink, the    }
-{  script object with its thread, the destructor). The joints copied to the   }
-{  head, the articulated figure, the IK, the vision and the pain are not      }
-{  ported.                                                                    }
+{  script object with its thread, the destructor, LoadAF, StartRagdoll,       }
+{  StopRagdoll, RemoveAttachments, Damage, SetState, the figure in            }
+{  GetPhysicsToVisualTransform and UpdateAnimationControllers). The joints    }
+{  copied to the head, the damage groups, the gibs, DropItems, DropAFs, the   }
+{  IK, the vision and the pain are not ported.                                }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -28,7 +30,8 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.Actor.Anims, DelphiDoom.D3Game.Actor.Script,
-  DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Intf;
+  DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.Intf,
+  DelphiDoom.D3Game.AF;
 
 type
   /// <summary>
@@ -60,6 +63,7 @@ type
     FBlinkMinimum: Integer;
     FBlinkMaximum: Integer;
     FPainTime: Integer;
+    FGibWarned: Boolean;
     function AnimSource: TD3ActorAnimSource;
     procedure ConstructScript;
     procedure SetupBody;
@@ -100,6 +104,25 @@ type
     procedure UpdateAnimState;
     /// <summary>idActor::CheckBlink</summary>
     procedure CheckBlink;
+    /// <summary>
+    ///   idActor::LoadAF: the figure of the <c>ragdoll</c> key, loaded and not started; false without the key or when
+    ///   it does not load (a warning, not an error)
+    /// </summary>
+    function LoadAF: Boolean; override;
+    /// <summary>idActor::UpdateAnimationControllers: the pose of the figure, or no pose of a figure</summary>
+    function UpdateAnimationControllers: Boolean; override;
+    /// <summary>
+    ///   idActor::SetState( GetScriptFunction( name ) ): the thread calls that function of the object now. Without
+    ///   the function the scripts of the actor stop (the original: an error of the thread).
+    /// </summary>
+    procedure SetState(const AName: AnsiString);
+    /// <summary>
+    ///   idThread::CurrentThread()->DoneProcessing() for an event of the script of the actor: its thread stops after
+    ///   the running event
+    /// </summary>
+    procedure ScriptDoneProcessing;
+    /// <summary>idActor::Gib: the gibs are not ported, a warning the first time</summary>
+    procedure Gib(const ADamageDefName: AnsiString); virtual;
   public
     /// <summary>An actor with idle animation states and no script</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
@@ -128,6 +151,24 @@ type
     procedure DisableEyeFocus;
     /// <summary>idActor::Event_PreventPain</summary>
     procedure PreventPain(const ASeconds: Single);
+    /// <summary>
+    ///   idActor::StartRagdoll: the figure of the <c>ragdoll</c> key starts from the current pose, with the slow
+    ///   motion and the frictions of the <c>ragdoll_*</c> keys; false without a loaded figure, true if it already runs
+    /// </summary>
+    function StartRagdoll: Boolean;
+    /// <summary>idActor::StopRagdoll</summary>
+    procedure StopRagdoll;
+    /// <summary>idActor::RemoveAttachments: the attached entities with the key <c>remove</c> go</summary>
+    procedure RemoveAttachments;
+    /// <summary>
+    ///   idActor::Damage with no inflictor nor attacker (the world) and no location: the damage of the def times the
+    ///   scale; at zero health the actor is killed, else it feels pain; no damage puts the figure to rest
+    /// </summary>
+    procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); override;
+    /// <summary>idActor::Pain: only the rest of the figure (the pain itself is not ported)</summary>
+    function Pain(const ADamage: Integer): Boolean; override;
+    /// <summary>The figure of the <c>ragdoll</c> key; nil without one</summary>
+    function Ragdoll: TD3AF;
     /// <summary>The animation states of head, torso and legs</summary>
     property Anims: TD3ActorAnims read FAnims;
     /// <summary>A script error has stopped the scripts of the actor</summary>
@@ -191,6 +232,9 @@ const
   SScriptStopped = 'the scripts of ''%s'' are stopped by an error: %s';
   SDestructorFailed = 'the script destructor of ''%s'' failed: %s';
   SLockup = 'idActor::UpdateScript: exited loop to prevent lockup';
+  SUnknownDamageDef = 'Unknown damageDef ''%s''' + #10;
+  SGibNotPorted = 'idActor::Gib: the gibs are not ported, ''%s'' is not gibbed by ''%s''';
+  SUnknownFunction = 'Unknown function ''%s'' in the script object of ''%s''';
   DEGREES_TO_RADIANS = Pi / 180;
 
 class procedure TD3Actor.SpawnClass(const AInstance: TD3Class);
@@ -209,6 +253,7 @@ end;
 procedure TD3Actor.SpawnActor;
 begin
   ReadSpawnState;
+  LoadAF;
   // the parts bind to the joints in the pose of the IK
   Animator.ClearAllAnims(CurrentTime, 0);
   Animator.SetFrame(ANIMCHANNEL_ALL, FindAnim(SPoseAnim), 0, 0, 0);
@@ -626,9 +671,172 @@ begin
   FPainTime := CurrentTime + Round(ASeconds * D3_SEC2MS);
 end;
 
+function TD3Actor.LoadAF: Boolean;
+var
+  LFileName: AnsiString;
+begin
+  if not (SpawnArgs.GetString('ragdoll', '*unknown*', LFileName) and (Length(LFileName) > 0)) then
+    Exit(False);
+  if not CanLoadFigure then
+    Exit(False);
+  Result := LoadFigure(LFileName);
+end;
+
+function TD3Actor.Ragdoll: TD3AF;
+begin
+  Result := AF;
+end;
+
+function TD3Actor.StartRagdoll: Boolean;
+var
+  LNow: Single;
+  LSlomoStart, LSlomoEnd: Single;
+  LJointDent, LJointStart, LJointEnd: Single;
+  LContactDent, LContactStart, LContactEnd: Single;
+begin
+  // if no AF loaded
+  if not (Assigned(AF) and AF.IsLoaded) then
+    Exit(False);
+  // if the AF is already active
+  if AF.IsActive then
+    Exit(True);
+  // disable the monster bounding box
+  GetPhysics.DisableClip;
+  // the pose is placed where the entity is drawn now
+  UpdateModelTransform;
+  // start using the AF
+  AF.StartFromCurrentPose(SpawnArgs.GetInt('velocityTime', '0'));
+  // update the render entity origin and axis
+  UpdateVisuals;
+  Present;
+
+  LNow := CurrentTime * D3_MS2SEC;
+  LSlomoStart := LNow + SpawnArgs.GetFloat('ragdoll_slomoStart', '-1.6');
+  LSlomoEnd := LNow + SpawnArgs.GetFloat('ragdoll_slomoEnd', '0.8');
+  // do the first part of the death in slow motion
+  AF.Physics.SetTimeScaleRamp(LSlomoStart, LSlomoEnd);
+
+  LJointDent := SpawnArgs.GetFloat('ragdoll_jointFrictionDent', '0.1');
+  LJointStart := LNow + SpawnArgs.GetFloat('ragdoll_jointFrictionStart', '0.2');
+  LJointEnd := LNow + SpawnArgs.GetFloat('ragdoll_jointFrictionEnd', '1.2');
+  AF.Physics.SetJointFrictionDent(LJointDent, LJointStart, LJointEnd);
+
+  LContactDent := SpawnArgs.GetFloat('ragdoll_contactFrictionDent', '0.1');
+  LContactStart := LNow + SpawnArgs.GetFloat('ragdoll_contactFrictionStart', '1.0');
+  LContactEnd := LNow + SpawnArgs.GetFloat('ragdoll_contactFrictionEnd', '2.0');
+  AF.Physics.SetContactFrictionDent(LContactDent, LContactStart, LContactEnd);
+
+  // idMoveableItem::DropItems and idAFEntity_Base::DropAFs ( this, "death" ) are not ported
+  RemoveAttachments;
+  Result := True;
+end;
+
+procedure TD3Actor.StopRagdoll;
+begin
+  if Assigned(AF) and AF.IsActive then
+    AF.Stop;
+end;
+
+procedure TD3Actor.RemoveAttachments;
+var
+  LIndex: Integer;
+  LEntity: TD3Entity;
+begin
+  if not (Assigned(Game) and Assigned(Game.GetEvents)) then
+    Exit;
+  for LIndex := 0 to High(FAttachments) do
+  begin
+    LEntity := FAttachments[LIndex].GetEntity(Game);
+    if Assigned(LEntity) and LEntity.SpawnArgs.GetBool('remove') then
+      LEntity.PostEventMS(Game.GetEvents.Remove, 0);
+  end;
+end;
+
+procedure TD3Actor.Damage(const ADamageDefName: AnsiString; const AScale: Single);
+var
+  LDef: ID3EntityDef;
+  LDamage: Integer;
+begin
+  if not TakeDamage then
+    Exit;
+  // the inflictor is the world here, never the soul cube
+  if FFinalBoss then
+    Exit;
+  LDef := World.FindEntityDef(ADamageDefName);
+  if not Assigned(LDef) then
+    World.Error(AnsiString(Format(SUnknownDamageDef, [string(ADamageDefName)])));
+  // int * float, truncated; no damage groups: the location is INVALID_JOINT
+  LDamage := Trunc(LDef.GetDict.GetInt('damage') * AScale);
+  if LDamage > 0 then
+  begin
+    ChangeHealth(Health - LDamage);
+    if Health <= 0 then
+    begin
+      if Health < -999 then
+        ChangeHealth(-999);
+      Killed(LDamage);
+      if (Health < -20) and SpawnArgs.GetBool('gib') and LDef.GetDict.GetBool('gib') then
+        Gib(ADamageDefName);
+    end
+    else
+      Pain(LDamage);
+  end
+  else if Assigned(AF) and AF.IsLoaded then
+  begin
+    // don't accumulate knockback: clear impacts; physics is turned off by calling af.Rest()
+    AF.Rest;
+    BecomeActive(D3_TH_PHYSICS);
+  end;
+end;
+
+function TD3Actor.Pain(const ADamage: Integer): Boolean;
+begin
+  if Assigned(AF) and AF.IsLoaded then
+  begin
+    // clear impacts; physics is turned off by calling af.Rest()
+    AF.Rest;
+    BecomeActive(D3_TH_PHYSICS);
+  end;
+  Result := inherited Pain(ADamage);
+end;
+
+procedure TD3Actor.Gib(const ADamageDefName: AnsiString);
+begin
+  if FGibWarned then
+    Exit;
+  FGibWarned := True;
+  Warn(Format(SGibNotPorted, [string(GetName), string(ADamageDefName)]));
+end;
+
+procedure TD3Actor.SetState(const AName: AnsiString);
+begin
+  if FScriptFailed or not FScript.IsActive then
+    Exit;
+  if not HasScriptFunction(AName) then
+  begin
+    FailScript(Format(SUnknownFunction, [string(AName), string(GetName)]));
+    Exit;
+  end;
+  FScript.SetState(AName);
+end;
+
+procedure TD3Actor.ScriptDoneProcessing;
+begin
+  FScript.DoneProcessing;
+end;
+
+function TD3Actor.UpdateAnimationControllers: Boolean;
+begin
+  if Assigned(AF) and AF.IsActive then
+    Exit(inherited UpdateAnimationControllers);
+  Animator.ClearAfPose;
+  // the walk IK and the focus of the eyes are not ported
+  Result := False;
+end;
+
 function TD3Actor.GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean;
 begin
-  if not FVisualFollowsView then
+  if (Assigned(AF) and AF.IsActive) or not FVisualFollowsView then
     Exit(inherited GetPhysicsToVisualTransform(AOrigin, AAxis));
   AOrigin := FModelOffset;
   AAxis := FViewAxis;

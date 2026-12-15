@@ -20,6 +20,10 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 
 Le opzioni del programma (`-headless`, `-frames`) vanno prima del primo `+`.
 
+Comando del gioco per le prove: `damage <nome dell'entita'> <danno>` (come `Cmd_Damage_f`: `damage_moverCrush` scalato
+dal numero, dal mondo; serve il giocatore). Con `wait` si sceglie il fotogramma, per esempio
+`+map game/mars_city1 +wait 100 +damage tim_char_sentry_1 310` uccide una sentinella, che cade come ragdoll.
+
 Codici di uscita: 0 fatto (anche se il gioco chiude la sessione); 1 errore del motore o della mappa; 2 riga di
 comando errata.
 

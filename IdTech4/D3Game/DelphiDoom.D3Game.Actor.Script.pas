@@ -46,10 +46,17 @@ type
     ///   thread after the event.
     /// </summary>
     procedure SetNextState(const AName: AnsiString; const AStop: Boolean);
+    /// <summary>
+    ///   idActor::SetState( function ): the state and the ideal state are that function, and the thread calls it now
+    ///   (it runs at the next <c>Update</c>)
+    /// </summary>
+    procedure SetState(const AName: AnsiString);
     /// <summary>idActor::UpdateScript: up to twenty state changes; false if it had to give up</summary>
     function Update: Boolean;
     /// <summary>idThread::EndThread</summary>
     procedure Stop;
+    /// <summary>idThread::DoneProcessing of the thread: it stops after the running event</summary>
+    procedure DoneProcessing;
     /// <summary>The thread goes (idActor::ShutdownThreads)</summary>
     procedure Shutdown;
     /// <summary>idThread::Warning of the thread; nothing without one</summary>
@@ -84,6 +91,14 @@ begin
     FThread.DoneProcessing;
 end;
 
+procedure TD3ActorScript.SetState(const AName: AnsiString);
+begin
+  if not Assigned(FThread) then
+    Exit;
+  FIdealState := AName;
+  EnterState(AName);
+end;
+
 procedure TD3ActorScript.EnterState(const AName: AnsiString);
 begin
   FState := AName;
@@ -115,6 +130,12 @@ procedure TD3ActorScript.Stop;
 begin
   if Assigned(FThread) then
     FThread.EndThread;
+end;
+
+procedure TD3ActorScript.DoneProcessing;
+begin
+  if Assigned(FThread) then
+    FThread.DoneProcessing;
 end;
 
 procedure TD3ActorScript.Shutdown;

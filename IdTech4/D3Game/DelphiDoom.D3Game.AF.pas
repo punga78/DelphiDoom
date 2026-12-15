@@ -5,11 +5,11 @@
 {  Port of Doom 3 (id Software): game\AF.h and AF.cpp (idAF: Load, LoadBody,   }
 {  LoadConstraint, AddBody, SetBase, Start, Stop, Rest, GetBounds,             }
 {  UpdateAnimation, GetPhysicsToVisualTransform, BodyForClipModelId; the       }
-{  limits, frictions and directions of LoadBody and LoadConstraint).           }
-{  Not ported: SetupPose, ChangePose and StartFromCurrentPose (the ragdoll of  }
-{  a dead actor), TestSolid, EntitiesTouchingAF, the bind constraints, the     }
-{  state keys (SaveState, LoadState), SetConstraintPosition, Save, Restore;    }
-{  the slider and the spring constraints are skipped with a warning.           }
+{  limits, frictions and directions of LoadBody and LoadConstraint; SetupPose, }
+{  ChangePose, StartFromCurrentPose and TestSolid, the ragdoll of a dead       }
+{  actor). Not ported: EntitiesTouchingAF, the bind constraints, the state     }
+{  keys (SaveState, LoadState), SetConstraintPosition, Save, Restore; the      }
+{  slider and the spring constraints are skipped with a warning.               }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -58,8 +58,11 @@ type
     FJointMods: TList<TD3AFJointMod>;
     FJointBody: TArray<Integer>;
     FRestStartTime: Integer;
+    FPoseTime: Integer;
     FIsLoaded: Boolean;
     FIsActive: Boolean;
+    function IsDrivenByPhysics: Boolean;
+    procedure PlaceBody(const AMod: TD3AFJointMod; const ATime: Integer);
     procedure Warn(const AText: AnsiString);
     procedure FailEntity(const AFormat: string; const AArguments: array of const);
     function OriginText: string;
@@ -95,6 +98,27 @@ type
     procedure Stop;
     /// <summary>idAF::Rest</summary>
     procedure Rest;
+    /// <summary>
+    ///   idAF::SetupPose: the bodies take the pose of the animation of the entity at that time, placed where the
+    ///   entity is drawn (<c>RenderOrigin</c>, <c>RenderAxis</c>: the caller updates them first). Nothing when the
+    ///   figure already drives the entity or the pose of that time is already set.
+    /// </summary>
+    procedure SetupPose(const ATime: Integer);
+    /// <summary>
+    ///   idAF::ChangePose: as <c>SetupPose</c>, and each body gets the velocity from the pose set before to this one
+    /// </summary>
+    procedure ChangePose(const ATime: Integer);
+    /// <summary>
+    ///   idAF::TestSolid: a body that starts in solid is pushed out along the normal of the contact (depth plus 8);
+    ///   true if one was. Nothing when <c>af_testSolid</c> is off.
+    /// </summary>
+    function TestSolid: Boolean;
+    /// <summary>
+    ///   idAF::StartFromCurrentPose: the figure starts from the pose of the animation (with the velocity of the last
+    ///   <c>AInheritVelocityTime</c> milliseconds if positive) and drives the entity. The original then updates the
+    ///   model of the entity and presents it: the entity does it (they are its protected methods).
+    /// </summary>
+    procedure StartFromCurrentPose(const AInheritVelocityTime: Integer);
     /// <summary>idAF::GetBounds: the bounds of the pose, relative to the entity</summary>
     function GetBounds: TGeoBounds;
     /// <summary>idAF::UpdateAnimation: the joints take the pose of the bodies; true when the pose changed</summary>
@@ -123,7 +147,7 @@ uses
   DelphiDoom.D3Game.ClipConvert, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.AF.JointResolver, DelphiDoom.D3Game.AF.Constraint, DelphiDoom.D3Game.AF.Constraint.BallAndSocket,
   DelphiDoom.D3Game.AF.Constraint.Universal, DelphiDoom.D3Game.AF.Constraint.Hinge,
-  DelphiDoom.D3Game.AF.Constraint.Fixed;
+  DelphiDoom.D3Game.AF.Constraint.Fixed, DelphiDoom.Collision.Types;
 
 const
   ARTICULATED_FIGURE_ANIM: AnsiString = 'af_pose';
@@ -162,6 +186,7 @@ begin
   FBaseAxis := TIdMat3.Identity;
   FJointMods := TList<TD3AFJointMod>.Create;
   FRestStartTime := -1;
+  FPoseTime := -1;
 end;
 
 destructor TD3AF.Destroy;
@@ -597,6 +622,126 @@ procedure TD3AF.Rest;
 begin
   if Assigned(FPhysics) then
     FPhysics.PutToRest;
+end;
+
+function TD3AF.IsDrivenByPhysics: Boolean;
+begin
+  Result := FSelf.GetPhysics = FPhysicsReference;
+end;
+
+procedure TD3AF.PlaceBody(const AMod: TD3AFJointMod; const ATime: Integer);
+var
+  LBody: TD3AFBody;
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
+  LRenderAxis: TIdMat3;
+begin
+  LBody := FPhysics.GetBody(AMod.BodyId);
+  LOrigin.Zero;
+  LAxis := TIdMat3.Identity;
+  FAnimator.GetJointTransform(AMod.JointHandle, ATime, LOrigin, LAxis);
+  LRenderAxis := FSelf.RenderAxis;
+  LBody.WorldOrigin := FSelf.RenderOrigin + (LOrigin + AMod.JointBodyOrigin * LAxis) * LRenderAxis;
+  LBody.WorldAxis := AMod.JointBodyAxis * LAxis * LRenderAxis;
+end;
+
+procedure TD3AF.SetupPose(const ATime: Integer);
+var
+  LMod: TD3AFJointMod;
+begin
+  if (not IsLoaded) or (not Assigned(FAnimator)) then
+    Exit;
+  // if the animation is driven by the physics
+  if IsDrivenByPhysics then
+    Exit;
+  // if the pose was already updated this frame
+  if FPoseTime = ATime then
+    Exit;
+  FPoseTime := ATime;
+  for LMod in FJointMods do
+    PlaceBody(LMod, ATime);
+  if FIsActive then
+    FPhysics.UpdateClipModels;
+end;
+
+procedure TD3AF.ChangePose(const ATime: Integer);
+var
+  LInvDelta: Single;
+  LMod: TD3AFJointMod;
+  LBody: TD3AFBody;
+  LLastOrigin: TIdVec3;
+begin
+  if (not IsLoaded) or (not Assigned(FAnimator)) then
+    Exit;
+  if IsDrivenByPhysics then
+    Exit;
+  if FPoseTime = ATime then
+    Exit;
+  // 1.0f / MS2SEC( time - poseTime )
+  LInvDelta := 1.0 / Single((ATime - FPoseTime) * D3_MS2SEC);
+  FPoseTime := ATime;
+  for LMod in FJointMods do
+  begin
+    LBody := FPhysics.GetBody(LMod.BodyId);
+    LLastOrigin := LBody.WorldOrigin;
+    PlaceBody(LMod, ATime);
+    LBody.LinearVelocity := (LBody.WorldOrigin - LLastOrigin) * LInvDelta;
+  end;
+  FPhysics.UpdateClipModels;
+end;
+
+function TD3AF.TestSolid: Boolean;
+var
+  LIndex: Integer;
+  LBody: TD3AFBody;
+  LTrace: TCollisionTrace;
+  LOrigin: TGeoVec3;
+  LNormal: TIdVec3;
+  LDepth: Single;
+begin
+  Result := False;
+  if (not IsLoaded) or (not FPhysics.Settings.TestSolid) then
+    Exit;
+  for LIndex := 0 to FPhysics.GetNumBodies - 1 do
+  begin
+    LBody := FPhysics.GetBody(LIndex);
+    LOrigin := TD3ClipConvert.ToGeo(LBody.WorldOrigin);
+    if FClip.Translation(LTrace, LOrigin, LOrigin, LBody.ClipModel, TD3ClipConvert.ToGeo(LBody.WorldAxis),
+      LBody.ClipMask, FSelf) then
+    begin
+      LNormal := TD3ClipConvert.ToId(LTrace.C.Normal);
+      LDepth := Abs(TD3ClipConvert.ToId(LTrace.C.Point) * LNormal - LTrace.C.Dist);
+      LBody.WorldOrigin := LBody.WorldOrigin + LNormal * (LDepth + 8.0);
+      // the original tells it with gameLocal.DWarning, which prints only in developer mode
+      Result := True;
+    end;
+  end;
+end;
+
+procedure TD3AF.StartFromCurrentPose(const AInheritVelocityTime: Integer);
+var
+  LTime: Integer;
+begin
+  if not IsLoaded then
+    Exit;
+  LTime := FGame.GetTime;
+  // if the ragdoll should inherit velocity from the animation
+  if AInheritVelocityTime > 0 then
+  begin
+    // make sure the ragdoll is at rest
+    FPhysics.PutToRest;
+    // set the pose for some time back
+    SetupPose(LTime - AInheritVelocityTime);
+    // change the pose for the current time and set velocities
+    ChangePose(LTime);
+  end
+  else
+    // transform the articulated figure to reflect the current animation pose
+    SetupPose(LTime);
+  FPhysics.UpdateClipModels;
+  TestSolid;
+  Start;
+  UpdateAnimation;
 end;
 
 function TD3AF.GetBounds: TGeoBounds;

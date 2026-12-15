@@ -4,9 +4,10 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.h, AI.cpp, AI_events.cpp (idAI:    }
 {  Spawn, Think, SetChatSound, Hide, Show, Activate, UpdateAIScript, Turn,    }
-{  GetTalkState, SetAAS, AnimMove, StaticMove, DeadMove, the script           }
-{  variables). Only the movement by animation, to an entity or a position,    }
-{  around the obstacles; no perception, no combat and no cinematics.          }
+{  GetTalkState, SetAAS, AnimMove, StaticMove, DeadMove, Killed,             }
+{  Event_RealKill, the script variables). Only the movement by animation, to  }
+{  an entity or a position, around the obstacles, and the death with its      }
+{  ragdoll; no perception, no combat and no cinematics.                       }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -84,6 +85,7 @@ type
     function GetFlag(const AName: AnsiString): Boolean;
     procedure UpdateAIScript;
     procedure ClearFrameFlags;
+    procedure SpawnDrops;
   public
     /// <summary>An AI facing yaw 0 that nobody can talk to until it is spawned</summary>
     /// <param name="AGravity">g_gravity; nil for the default value</param>
@@ -97,6 +99,19 @@ type
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>idAI::Think: the scripts, the movement by animation, the blink, animation, presentation</summary>
     procedure Think; override;
+    /// <summary>
+    ///   idAI::Killed with no inflictor nor attacker: the AI is dead, not solid, becomes a ragdoll if it has one and
+    ///   its script goes to <c>state_Killed</c>; the drops of <c>def_drops</c> are spawned. Killed again, it only feels
+    ///   it (<c>AI_PAIN</c>, <c>AI_DAMAGE</c>).
+    /// </summary>
+    procedure Killed(const ADamage: Integer); override;
+    /// <summary>idAI::Event_RealKill (<c>kill</c> posts it): no health, the figure at rest, killed by itself</summary>
+    procedure RealKill;
+    /// <summary>
+    ///   idAI::Event_StopThinking: the AI stops thinking (its physics still runs) and the thread of its script stops
+    ///   after the event (the original stops the thread that calls it, which is that one in the scripts)
+    /// </summary>
+    procedure StopThinking;
     /// <summary>idAI::Hide: not solid, no damage, silent</summary>
     procedure Hide; override;
     /// <summary>idAI::Show</summary>
@@ -153,7 +168,8 @@ uses
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Collision.Types,
   DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody;
+  DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody,
+  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.AFAttachment, DelphiDoom.D3Game.AF;
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
@@ -162,6 +178,10 @@ const
   SActivated = 'AI_ACTIVATED';
   SDead = 'AI_DEAD';
   SPain = 'AI_PAIN';
+  SDamage = 'AI_DAMAGE';
+  SDeathSound = 'snd_death';
+  SStateKilled = 'state_Killed';
+  SDropsPrefix = 'def_drops';
   SSpecialDamage = 'AI_SPECIAL_DAMAGE';
   SPushed = 'AI_PUSHED';
   SBlocked = 'AI_BLOCKED';
@@ -791,6 +811,121 @@ begin
     RunPhysics;
   UpdateAnimation;
   Present;
+end;
+
+procedure TD3AI.Killed(const ADamage: Integer);
+var
+  LHead: TD3AFAttachment;
+  LLength: Integer;
+  LModelDeath: AnsiString;
+begin
+  // EndAttack: no attacks; the inflictor is not known here, so there is no special damage
+  if Assigned(Game) and Assigned(Game.GetActorScripts) then
+    Game.GetActorScripts.SetFloat(EntityNumber, SSpecialDamage, 0);
+  if GetFlag(SDead) then
+  begin
+    SetFlag(SPain, True);
+    SetFlag(SDamage, True);
+    Exit;
+  end;
+
+  // stop all voice sounds
+  StopSound(D3_SND_CHANNEL_VOICE);
+  LHead := GetHead;
+  if Assigned(LHead) then
+  begin
+    LHead.StopSound(D3_SND_CHANNEL_VOICE);
+    LHead.Animator.ClearAllAnims(Game.GetTime, 100);
+  end;
+
+  FDisableGravity := False;
+  FMovement.SetMoveType(TD3MoveType.Dead);
+  // af_push_moveables and UseFlyMove are not ported
+  if Assigned(FBody) then
+    FBody.ForceDeltaMove(False);
+  // end our looping ambient sound
+  StopSound(D3_SND_CHANNEL_AMBIENT);
+  // the attacker is not known: nobody is alerted and the targets are activated by nobody
+  ActivateTargets(nil);
+
+  RemoveAttachments;
+  // RemoveProjectile, ClearEnemy: no projectile, no enemy
+  FMovement.StopMove(TD3MoveStatus.Done);
+  SetFlag(SDead, True);
+
+  // make monster nonsolid
+  GetPhysics.SetContents(0);
+  GetPhysics.UnlinkClip;
+  Unbind;
+
+  if StartRagdoll then
+    StartSound(SDeathSound, D3_SND_CHANNEL_VOICE, 0, LLength);
+
+  if SpawnArgs.GetString('model_death', '', LModelDeath) then
+  begin
+    // lost soul is only case that does not use a ragdoll and has a model_death
+    StartSound(SDeathSound, D3_SND_CHANNEL_VOICE, 0, LLength);
+    SetShaderParm(D3_SHADERPARM_TIMEOFFSET, -(Game.GetTime * D3_MS2SEC));
+    SetModel(LModelDeath);
+    // the velocity, the rest and the impacts of the monster physics are not ported
+  end;
+
+  SetState(SStateKilled);
+  Anims.WaitState := '';
+  SpawnDrops;
+end;
+
+procedure TD3AI.SpawnDrops;
+var
+  LIndex: Integer;
+  LPair: TIdKeyValue;
+  LClassNames: TArray<AnsiString>;
+  LClassName: AnsiString;
+  LArgs: TIdDict;
+  LEntity: TD3Entity;
+begin
+  if not Assigned(Game) then
+    Exit;
+  LClassNames := nil;
+  LIndex := SpawnArgs.MatchPrefix(SDropsPrefix);
+  while LIndex >= 0 do
+  begin
+    if SpawnArgs.TryGetKeyVal(LIndex, LPair) then
+      LClassNames := LClassNames + [LPair.Value];
+    LIndex := SpawnArgs.MatchPrefix(SDropsPrefix, LIndex);
+  end;
+  for LClassName in LClassNames do
+  begin
+    LArgs := TIdDict.Create;
+    try
+      LArgs.SetValue('classname', LClassName);
+      LArgs.SetValue('origin', GetPhysics.GetOrigin.ToString(2));
+      Game.SpawnEntityDef(LArgs, LEntity);
+    finally
+      LArgs.Free;
+    end;
+  end;
+end;
+
+procedure TD3AI.RealKill;
+var
+  LRagdoll: TD3AF;
+begin
+  ChangeHealth(0);
+  LRagdoll := Ragdoll;
+  if Assigned(LRagdoll) and LRagdoll.IsLoaded then
+  begin
+    // clear impacts; physics is turned off by calling af.Rest()
+    LRagdoll.Rest;
+    BecomeActive(D3_TH_PHYSICS);
+  end;
+  Killed(0);
+end;
+
+procedure TD3AI.StopThinking;
+begin
+  BecomeInactive(D3_TH_THINK);
+  ScriptDoneProcessing;
 end;
 
 procedure TD3AI.Hide;
