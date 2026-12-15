@@ -87,7 +87,8 @@ uses
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls,
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.DeclSoundShaders,
-  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
+  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
+  DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
@@ -136,6 +137,8 @@ const
     'entityDef target_primaryobjective { "spawnclass" "idTarget_SetPrimaryObjective" }'#10 +
     'entityDef target_callfunction { "spawnclass" "idTarget_CallObjectFunction" }'#10 +
     'entityDef item_pda { "spawnclass" "idPDAItem" }'#10 +
+    'entityDef item_moveable { "spawnclass" "idMoveableItem" }'#10 +
+    'entityDef item_moveable_pda { "spawnclass" "idMoveablePDAItem" }'#10 +
     'entityDef item_videocd { "spawnclass" "idVideoCDItem" }'#10 +
     'entityDef item_objective { "spawnclass" "idObjective" }'#10 +
     'entityDef item_objectivecomplete { "spawnclass" "idObjectiveComplete" }'#10 +
@@ -248,6 +251,8 @@ begin
   TD3Item.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3ItemClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3Moveable.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
+  TD3MoveableItem.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
+  TD3MoveablePdaItem.Declare(FClasses, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
   TD3PathCorner.Declare(FClasses, FScripts.Machine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);

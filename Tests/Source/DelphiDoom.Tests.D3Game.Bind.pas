@@ -66,7 +66,7 @@ type
     [Test]
     procedure DovrebbeGenerareLAllegatoNonRaccoglibile;
     [Test]
-    procedure DovrebbeAvvisarePerUnAllegatoNonPortato;
+    procedure DovrebbeGenerareLAllegatoPdaMobileLegatoAlGiunto;
     [Test]
     procedure DovrebbeNascondereLaTestaConLAttore;
     [Test]
@@ -341,7 +341,7 @@ procedure TTestD3GameBind.DovrebbeGenerareLAllegatoNonRaccoglibile;
 var
   LProp: TD3Entity;
 begin
-  Assert.AreEqual(1, Actor.NumAttachments, FLog.Entries.Text);
+  Assert.AreEqual(2, Actor.NumAttachments, FLog.Entries.Text);
   LProp := Actor.GetAttachment(0);
   Assert.IsNotNull(LProp);
   Assert.AreEqual('1', string(LProp.SpawnArgs.GetString('no_touch')));
@@ -350,9 +350,15 @@ begin
   Assert.AreEqual(ARM_JOINT, LProp.BindJoint);
 end;
 
-procedure TTestD3GameBind.DovrebbeAvvisarePerUnAllegatoNonPortato;
+procedure TTestD3GameBind.DovrebbeGenerareLAllegatoPdaMobileLegatoAlGiunto;
+var
+  LPda: TD3Entity;
 begin
-  AssertLogged('Couldn''t spawn ''pda_thing'' to attach to entity ''actor1''');
+  // idMoveablePDAItem is ported: the attachment is spawned and bound to the joint (the def has no model: a warning)
+  LPda := Actor.GetAttachment(1);
+  Assert.IsNotNull(LPda, FLog.Entries.Text);
+  Assert.IsTrue(LPda.GetBindMaster = Actor);
+  Assert.AreEqual(ARM_JOINT, LPda.BindJoint);
 end;
 
 procedure TTestD3GameBind.DovrebbeNascondereLaTestaConLAttore;
