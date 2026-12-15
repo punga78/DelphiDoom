@@ -22,7 +22,8 @@ uses
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Net.Datagram.Intf,
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
-  DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf;
+  DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf, DelphiDoom.Q3Host.ModList.Intf,
+  DelphiDoom.Quake3.VideoRestart;
 
 type
   /// <summary>
@@ -111,6 +112,14 @@ type
     Loop: TQ3DedicatedLoop;
     /// <summary>The lines of the command line that run in the buffer (the "set" lines already ran)</summary>
     StartupLines: TArray<AnsiString>;
+    /// <summary>With -glwindow: "vid_restart" after a change of fs_game</summary>
+    VideoRestart: TQ3VideoRestart;
+    /// <summary>
+    ///   Set by vid_restart, which ends the loop: the program is to start again on the game folder RestartGame
+    ///   (empty: the base game)
+    /// </summary>
+    RestartRequested: Boolean;
+    RestartGame: string;
   end;
 
   /// <summary>
@@ -203,7 +212,8 @@ begin
   // it reads the variables of the console of the client and writes through the file system
   FreeAndNil(Parts.Config);
   Parts.ClientConsole.Free;
-  // the console held the methods of these two
+  // the console held the methods of these three
+  Parts.VideoRestart.Free;
   Parts.BindCommands.Free;
   Parts.Buttons := nil;
   Parts.CenterView := nil;

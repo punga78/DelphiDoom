@@ -456,7 +456,7 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - dal menu avviare **una seconda mappa**, diversa: si gioca come la prima (texture giuste, bot, sparo, chat);
   - nella console della finestra al menu principale `/map oa_dm1` fa lo stesso; `/map manca` scrive `Can't find map` e il menu torna;
   - la voce di uscita del menu principale chiude con codice 0;
-  - **Demos**, **Cinematics**, **Mods** e la lista dei server (**Multiplayer**: aggiornare, scegliere "Specify", connettere) non sono serviti: non fanno nulla di quello che promettono, la console scrive `Unknown command "..."` (o nulla) e si torna o si resta nel menu principale; il programma **non** si ferma;
+  - la lista dei server di Internet (**Multiplayer** con la fonte "Internet") non e' servita: la console scrive `Unknown command "globalservers"` e si resta nel menu; il programma **non** si ferma (Demos, Cinematics e Mods hanno le loro prove sotto);
   - **annotare**: ogni voce che ferma il programma (`Fatal:`, in particolare `system trap`), limiti di frag/tempo scelti nel menu che non valgono, bot mancanti, porte o piattaforme invisibili nella seconda mappa.
 - [ ] **Testo stampato nella finestra** (stessa esecuzione):
   - a console aperta, sopra la riga `]` si vedono le ultime righe stampate (fino a 13), le piu' recenti in basso: quelle dell'avvio, i comandi scritti (`]/kill`), le risposte; le righe lunghe vanno a capo tra le parole entro la larghezza dello schermo; i nomi colorati hanno il loro colore e non si leggono `^1`, `^7`;
@@ -475,6 +475,18 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - `cvarlist cg_` + Tab diventa `\cvarlist cg_`: la barra davanti e l'argomento conservato;
   - **Ctrl+L**: il testo sopra la riga sparisce (la vista torna in fondo anche se era scorsa indietro) e quello che si stava scrivendo resta; `/clear` + Invio fa lo stesso; il messaggio successivo compare in basso.
 - [ ] **Incolla** (stessa esecuzione, console aperta): copiare in Blocco note `/say ciao dagli appunti`, poi **Ctrl+V**: la riga compare al cursore e **non** parte finche' non si preme Invio; lo stesso con **Maiusc+Ins** (anche lo `0` della tastierina senza Bloc Num); copiando due righe entra solo la prima; le lettere accentate incollate spariscono (battute entrano: atteso, come nel C); un testo di piu' di 255 caratteri si ferma a 255; con appunti vuoti o un'immagine copiata non succede nulla; a console chiusa Ctrl+V resta del gioco.
+- [ ] **Filmati** (issue #254, 2026-12-15; **mai visti ne' ascoltati**; menu principale come sopra, senza `+map`):
+  - menu **Cinematics** (in OpenArena c'e' solo `video/idlogo.RoQ`, 512x512, in `pak6-misc.pk3`): scegliere **idlogo**; **Riuscita**: il menu sparisce e il filmato occupa tutta la finestra (640x480, stirato), scorre alla velocita' giusta (circa 4 s, 30 fotogrammi al secondo), colori giusti (niente rosso e blu scambiati), **si sente l'audio** del filmato (stereo, 22050 Hz) in sincronia; la musica del menu si ferma;
+  - alla fine del filmato si torna al menu **Cinematics** (lo riapre la variabile `nextmap` = `ui_cinematics 0`); un **tasto qualsiasi** (lettera, spazio, Esc) o il **tasto sinistro** durante il filmato lo fermano subito, l'audio si ferma e si torna al menu Cinematics sopra il menu principale; nessun `Fatal:`;
+  - le altre voci (tier1 ... end, che OpenArena non ha) non fanno nulla e il menu resta;
+  - dalla console della finestra: `/cinematic idlogo.RoQ` (filmato e ritorno al menu principale), `/cinematic idlogo.RoQ 1` (resta fermo sull'ultimo fotogramma finche' non si preme un tasto), `/cinematic idlogo.RoQ 2` (ricomincia da capo finche' non si preme un tasto), `/disconnect` durante il filmato lo ferma;
+  - **annotare**: immagine capovolta, tremolio, bordi sfocati o una riga di colore sui lati (mezzo texel), fotogrammi saltati, audio a meta' velocita' o a scatti, ritardo tra audio e immagine.
+- [ ] **Mod** (issue #254, 2026-12-15; **mai provate**; menu principale come sopra, con `-fs_homepath <cartella vuota>`):
+  - menu **Mods**: la lista mostra la voce del gioco di base e **missionpack** (con la prima riga di `missionpack\description.txt`, se c'e', o il nome della cartella); `baseoa` non e' in elenco; le cartelle senza `.pk3` non ci sono;
+  - scegliere **missionpack** e confermare: il terminale scrive `vid_restart: fs_game "missionpack", the program starts again`, la finestra si chiude e si riapre (atteso, e' il limite di questo passo) e compare il **menu di Team Arena**; si puo' avviare una mappa;
+  - nel menu di Team Arena scegliere la mod di base (OpenArena) e confermare: la finestra si riapre col menu di OpenArena; il `q3config.cfg` di ciascuna e' in `<cartella>\missionpack\` e `<cartella>\baseoa\`;
+  - in partita la stessa scelta (`/set fs_game missionpack`, `/vid_restart` in console) scrive `waits: leave the game first` e non cambia nulla; `/vid_restart` senza cambiare `fs_game` scrive solo una riga;
+  - **annotare**: `Fatal:`, il suono che non riparte dopo la riapertura, la porta UDP (con `-listen`) che non si riapre (`Can't bind`), finestra che non si riapre.
 - [ ] **`exec`**: creare `<cartella di openarena-0.8.8>\baseoa\prova.cfg` (o nella cartella data con `+set fs_game`) con `echo ciao dal cfg`; a console aperta `/exec prova` stampa `execing prova` e `ciao dal cfg`; `/exec manca` stampa `couldn't exec manca`. Senza finestra: aggiungere `+exec prova` al comando. Cancellare poi il file.
 
 ---

@@ -76,7 +76,8 @@ uses
   DelphiDoom.Tests.Quake3.NetPlay in 'Source\DelphiDoom.Tests.Quake3.NetPlay.pas',
   DelphiDoom.Tests.Quake3.WindowSound in 'Source\DelphiDoom.Tests.Quake3.WindowSound.pas',
   DelphiDoom.Tests.Quake3.CinematicSession in 'Source\DelphiDoom.Tests.Quake3.CinematicSession.pas',
-  DelphiDoom.Tests.Quake3.CinematicDriver in 'Source\DelphiDoom.Tests.Quake3.CinematicDriver.pas';
+  DelphiDoom.Tests.Quake3.CinematicDriver in 'Source\DelphiDoom.Tests.Quake3.CinematicDriver.pas',
+  DelphiDoom.Tests.Quake3.VideoRestart in 'Source\DelphiDoom.Tests.Quake3.VideoRestart.pas';
 
 var
   Runner: ITestRunner;

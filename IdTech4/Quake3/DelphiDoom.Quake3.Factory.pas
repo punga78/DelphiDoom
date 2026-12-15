@@ -90,6 +90,8 @@ type
     class function CinematicDrawOf(const ARaw: IQ3RenderRawImage): TQ3CinematicDraw; static;
     class function StopSoundsOf(const ASound: IQ3ClientRawSound): TProc; static;
     class procedure AddCinematic(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole); static;
+    class procedure AddVideoRestart(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+      const AGame, ABaseGame: string); static;
   end;
 
 implementation
@@ -135,7 +137,7 @@ uses
   DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
   DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
-  DelphiDoom.Wad.Fs.Disk;
+  DelphiDoom.Wad.Fs.Disk, DelphiDoom.Quake3.VideoRestart;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -668,6 +670,34 @@ begin
   AServer.Parts.Cinematic := LSession;
   LSession.Register(AServer.Parts.ClientConsole.Commands);
   AServer.Parts.ClientDriver.Cinematic := AServer.Parts.Cinematic;
+end;
+
+// "vid_restart" of the menus: a new fs_game ends the loop, and TQ3Application.Run starts the program again on it
+class procedure TQuake3Factory.AddVideoRestart(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+  const AGame, ABaseGame: string);
+var
+  LSettings: TQ3VideoRestartSettings;
+begin
+  LSettings := Default(TQ3VideoRestartSettings);
+  LSettings.CVars := AServer.Parts.ClientConsole.CVars;
+  LSettings.CurrentGame := AGame;
+  LSettings.BaseGame := ABaseGame;
+  LSettings.Print := APrint;
+  LSettings.InGame :=
+    function: Boolean
+    begin
+      Result := (Assigned(AServer.Parts.Server) and AServer.Parts.Server.IsRunning) or IsRemote(AServer) or
+        IsDemo(AServer);
+    end;
+  LSettings.Restart :=
+    procedure(ANewGame: string)
+    begin
+      AServer.Parts.RestartGame := ANewGame;
+      AServer.Parts.RestartRequested := True;
+      AServer.Parts.Loop.Quit;
+    end;
+  AServer.Parts.VideoRestart := TQ3VideoRestart.Create(LSettings);
+  AServer.Parts.VideoRestart.Register(AServer.Parts.ClientConsole.Commands);
 end;
 
 // CL_InitUI: the module starts with the first gamestate (TQ3ClientGameDriver)
@@ -1227,6 +1257,8 @@ begin
     begin
       LServer.Parts.ClientConsole.Commands.AddCommand('quit', LServer.Parts.Loop.Quit);
       LServer.Parts.LocalGame.Register(LServer.Parts.ClientConsole.Commands);
+      AddVideoRestart(LServer, LOutput, string(LServer.Parts.Console.CVars.VariableString('fs_game')),
+        LFsSettings.GameBase);
     end;
     // the messages of the window; closing it ends the loop after this frame (as Esc does out of a game)
     if Assigned(LServer.Parts.Screen) then

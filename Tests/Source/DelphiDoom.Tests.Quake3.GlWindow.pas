@@ -78,6 +78,8 @@ type
     procedure MapDallaConsoleDelClientDovrebbeArrivareAlServer;
     [Test]
     procedure IComandiDelMenuPrincipaleNonServitiNonDovrebberoFermareIlProgramma;
+    [Test]
+    procedure UnaModSceltaDovrebbeFermareIlCicloPerRipartire;
   end;
 
 implementation
@@ -288,7 +290,22 @@ begin
   Assert.IsFalse(FServer.Parts.Loop.IsQuitRequested);
   // "demo" is served: it only takes note, the file is opened on the next pass of the loop
   Assert.IsFalse(FOutput.ToString.Contains('Unknown command "demo"'), FOutput.ToString);
+  // "cinematic" and "vid_restart" are served: a file that is not there plays nothing, the same fs_game restarts nothing
+  Assert.IsFalse(FOutput.ToString.Contains('Unknown command "cinematic"'), FOutput.ToString);
+  Assert.IsFalse(FOutput.ToString.Contains('Unknown command "vid_restart"'), FOutput.ToString);
+  Assert.IsFalse(FServer.Parts.RestartRequested);
   Assert.IsTrue(FOutput.ToString.Contains('Unknown command "connect"'), FOutput.ToString);
+end;
+
+// the menu Mods: trap_Cvar_Set( "fs_game", ... ), "vid_restart;"
+procedure TTestQ3GlWindow.UnaModSceltaDovrebbeFermareIlCicloPerRipartire;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
+  FServer.Parts.ClientConsole.CVars.SetValueText('fs_game', 'missionpack');
+  FServer.Parts.ClientConsole.Commands.ExecuteString('vid_restart');
+  Assert.IsTrue(FServer.Parts.Loop.IsQuitRequested);
+  Assert.IsTrue(FServer.Parts.RestartRequested);
+  Assert.AreEqual('missionpack', FServer.Parts.RestartGame);
 end;
 
 // no map: the client is not connected, so the line that nobody takes is said to be unknown
