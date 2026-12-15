@@ -1,0 +1,153 @@
+﻿# Copertura dei test (issue #270)
+
+Misura a Win32, Debug, con DelphiCodeCoverage (`Tools\Copertura.ps1 -Test <Nome>`, mappa Detailed, solo le unit della cartella della libreria). Data: 2026-12-15. Le righe sono quelle eseguibili che il linker mette nella mappa (non le righe di testo). Un progetto di test per libreria: la riga e' il nome del progetto `Tests\DelphiDoom.Tests.<Nome>`.
+
+Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDoom.Tests.<Nome> -Configurazione Debug`, poi `Tools\Copertura.ps1 -Test <Nome> -SenzaCompilare`.
+
+| Libreria | Copertura | Righe coperte / totali | Test passati | Esito |
+|---|---|---|---|---|
+| Aas | 81% | 6889 / 8433 | 322 | verde |
+| Acs | 94% | 1961 / 2077 | 161 | verde |
+| Actions | 98% | 151 / 153 | 45 | verde |
+| ActorDef | 95% | 1676 / 1757 | 102 | verde |
+| Audio | 98% | 2794 / 2840 | 462 | verde |
+| AudioMix | 98% | 602 / 612 | 87 | verde |
+| Automap | 100% | 535 / 535 | 81 | verde |
+| Blockmap | 98% | 255 / 259 | 26 | verde |
+| BotAi | 95% | 5683 / 5955 | 192 | verde |
+| Bytes | 98% | 115 / 117 | 25 | verde |
+| Cinematic | 99% | 1119 / 1130 | 222 | verde |
+| Clock | 100% | 133 / 133 | 36 | verde |
+| Collision | 94% | 5555 / 5884 | 158 | verde |
+| CommandLine | 100% | 367 / 367 | 108 | verde |
+| Common | 4% | 99 / 2224 | 46 | verde |
+| Compression | 96% | 1066 / 1101 | 21 | verde |
+| Configuration | 99% | 359 / 362 | 58 | verde |
+| Console | 98% | 3085 / 3137 | 431 | verde |
+| D3Game | 72% | 1664 / 2286 | 124 | verde |
+| D3Host | 95% | 2075 / 2171 | 402 | verde |
+| Decl | 98% | 7919 / 8071 | 588 | verde |
+| Definitions | 100% | 216 / 216 | 87 | verde |
+| Dehacked | 98% | 1271 / 1290 | 124 | verde |
+| Demo | 100% | 209 / 209 | 25 | verde |
+| DoomScript | 96% | 4351 / 4490 | 324 | verde |
+| DynLights | 99% | 533 / 536 | 39 | verde |
+| Endoom | 99% | 654 / 657 | 115 | verde |
+| EndoomEditor | 97% | 511 / 522 | 56 | verde |
+| EngineSystem | 93% | 760 / 809 | 131 | 1 fallito (vedi note) |
+| Flic | 95% | 303 / 317 | 9 | verde |
+| Font | 99% | 421 / 423 | 94 | verde |
+| FontEditor | 92% | 431 / 466 | 35 | verde |
+| GameData | 97% | 179 / 183 | 40 | verde |
+| GameHost | 53% | 357 / 671 | 89 | verde |
+| Geometry | 92% | 5004 / 5384 | 294 | verde |
+| Glbsp | 94% | 3155 / 3333 | 146 | verde |
+| GlMath | 100% | 159 / 159 | 19 | verde |
+| Greed | 83% | 5062 / 6088 | 1308 | verde |
+| Gui | 96% | 8504 / 8816 | 412 | verde |
+| Hud | 100% | 737 / 737 | 168 | verde |
+| Ide | 96% | 1804 / 1870 | 265 | verde |
+| IdLib.Containers | 98% | 271 / 276 | 45 | verde |
+| IdLib.Hashing | 100% | 185 / 185 | 6 | verde |
+| IdLib.Math | 99% | 1149 / 1150 | 18 | verde |
+| IdLib.Text | 92% | 1873 / 2015 | 15 | verde |
+| IdTech | 100% | 80 / 80 | 17 | verde |
+| Imaging | 98% | 1510 / 1540 | 283 | verde |
+| Input | 99% | 337 / 339 | 59 | verde |
+| Iwad | 96% | 385 / 398 | 90 | verde |
+| Jpeg | 96% | 1866 / 1936 | 206 | verde |
+| Keen | 94% | 9515 / 10114 | 950 | verde |
+| Launcher | 100% | 117 / 117 | 52 | verde |
+| Logging | 100% | 58 / 58 | 13 | verde |
+| M2m | 94% | 474 / 501 | 69 | verde |
+| MapFile | 98% | 3535 / 3604 | 380 | verde |
+| MapInfo | 98% | 694 / 702 | 59 | verde |
+| MathCore | 95% | 9085 / 9471 | 408 | verde |
+| Midi | 94% | 223 / 235 | 55 | verde |
+| Mikmod | 93% | 2196 / 2345 | 315 | verde |
+| Models | 97% | 8379 / 8607 | 736 | verde |
+| Mp3 | 92% | 2190 / 2378 | 96 | verde |
+| MusInfo | 98% | 129 / 131 | 60 | verde |
+| Net | 97% | 1305 / 1336 | 249 | verde |
+| Nodes | 98% | 559 / 566 | 136 | verde |
+| Obituary | 100% | 96 / 96 | 44 | verde |
+| Ogg | 95% | 762 / 794 | 66 | verde |
+| Opl | 95% | 1175 / 1224 | 44 | verde |
+| Palette | 99% | 676 / 681 | 130 | verde |
+| Parity | 97% | 875 / 895 | 229 | verde |
+| Platform | 90% | 416 / 460 | 123 | verde |
+| Pmove | 98% | 1353 / 1371 | 85 | verde |
+| Png | 94% | 1045 / 1102 | 158 | verde |
+| Q3Host | 87% | 5729 / 6537 | 262 | verde |
+| Q3Render | 89% | 4890 / 5486 | 160 | verde |
+| Quake3 | 88% | 3366 / 3794 | 398 | verde |
+| Qvm | 96% | 953 / 984 | 237 | verde |
+| Racing | 96% | 1386 / 1435 | 240 | verde |
+| Radix | 95% | 4156 / 4337 | 807 | verde |
+| Renderer | 93% | 1247 / 1334 | 200 | verde |
+| Scanner | 92% | 5161 / 5609 | 190 | verde |
+| Screenshot | 96% | 208 / 215 | 51 | verde |
+| Script | 92% | 1168 / 1260 | 131 | verde |
+| ScriptHost | 97% | 3920 / 4038 | 476 | verde |
+| Serializer | 90% | 702 / 779 | 79 | verde |
+| Sndfile | 90% | 5250 / 5823 | 129 | verde |
+| Specials | 100% | 39 / 39 | 11 | verde |
+| Speed | 94% | 2226 / 2354 | 214 | verde |
+| TableExport | 95% | 955 / 998 | 97 | verde |
+| Texture | 96% | 1930 / 1990 | 273 | verde |
+| TextureDefs | 98% | 297 / 301 | 106 | verde |
+| Thinkers | 97% | 1610 / 1644 | 396 | verde |
+| Threading | 97% | 362 / 373 | 82 | verde |
+| ToolsCore | 99% | 291 / 293 | 53 | verde |
+| Udmf | 97% | 1367 / 1403 | 164 | verde |
+| Video | 97% | 1405 / 1447 | 185 | verde |
+| Voxel | 97% | 1158 / 1187 | 123 | verde |
+| VoxelEditor | 98% | 2276 / 2321 | 215 | verde |
+| Wad | 94% | 2723 / 2881 | 376 | verde |
+| War | 97% | 15910 / 16257 | 1916 | verde |
+| XcomBattle | 82% | 8818 / 10666 | 138 | verde |
+| XcomBattleStates | 89% | 3873 / 4331 | 219 | verde |
+| XcomDebriefing | 83% | 1408 / 1693 | 31 | verde |
+| XcomEngine | 87% | 4463 / 5124 | 1178 | verde |
+| XcomGeoscape | 53% | 1557 / 2893 | 123 | verde |
+| XcomMod | 90% | 4085 / 4535 | 130 | verde |
+| XcomSave | 94% | 1552 / 1634 | 102 | verde |
+| XcomStrategy | 89% | 2067 / 2312 | 50 | verde |
+| XcomSurface | 95% | 1720 / 1796 | 190 | verde |
+| XcomUfopaedia | 93% | 1023 / 1091 | 82 | verde |
+| Xmi | 98% | 987 / 1005 | 126 | verde |
+| Yaml | 92% | 4341 / 4668 | 95 | verde |
+| Zlib | 97% | 234 / 239 | 56 | verde |
+| Zone | 99% | 153 / 154 | 42 | verde |
+
+## Non misurate
+
+`Tools\Copertura.ps1` ricava la cartella dal nome del progetto in `docs\Strati.psd1`: per questi progetti il nome non corrisponde a una libreria e la misura va fatta a mano con `-Cartella`.
+
+| Progetto | Motivo |
+|---|---|
+| AsmParity | prova la parita' dell'assembler con il Pascal, non e' di una libreria |
+| OpenGl, OpenGl.Doom, OpenGl.Heretic, OpenGl.Hexen, OpenGl.Strife | il renderer OpenGL storico: nome non in `Strati.psd1` (`IdTech1\OpenGl`), le unit richiedono il motore |
+| Xcom, XcomTour | progetti trasversali alle librerie Xcom (nome non in `Strati.psd1`) |
+| InfoTables, Rules, Rules.Heretic, Rules.Hexen, Rules.Strife | tabelle e regole di gioco del motore storico, nome non in `Strati.psd1` |
+| Win64 | prova le dimensioni dei record a 64 bit, nessuna libreria |
+
+## Sotto il 90% e perche'
+
+| Libreria | % | Motivo |
+|---|---|---|
+| Common | 4% | `IdTech1\Common` e' il codice storico del motore (`d_delphi`, `m_*`): il progetto di test ne esercita una parte minima, il resto richiede il motore intero |
+| GameHost | 53% | piattaforma dei giochi: finestra, DirectDraw/OpenGL e dispositivi veri non si provano con DUnitX |
+| XcomGeoscape | 53% | disegno e stati del Geoscape: richiedono le risorse di UFO e il motore grafico |
+| D3Game | 77% | `Entity` (346 righe scoperte) e `Local` sono il lato gioco di Doom 3, richiedono entita' vere e la mappa; scoperte anche `ViewFov`, `Camera`, `PlayerJournal`, `MapSteps.Skill` (semplici, da fare) |
+| Aas | 81% | raggiungibilita' (`Reach.Step`, `Swim`, `JumpPad`, `Grapple`, `FuncBobbing`) e `Move.Movement` richiedono mappe AAS vere o costruite con molta geometria |
+| XcomBattle, XcomDebriefing, XcomEngine, XcomBattleStates, XcomStrategy | 82-89% | logica con dati di UFO e stati del motore; il resto e' coperto da prove a mano |
+| Greed | 83% | uscita a video e audio del gioco |
+| Q3Host, Q3Render, Quake3 | 87-89% | chiamate di sistema di Quake III e renderer: servono i dati di OpenArena |
+
+## Note
+
+- **EngineSystem**: sotto il debugger di CodeCoverage fallisce `TTestWindowsCrashLogger.DovrebbeScrivereIlRapportoDiUnCrashVero`, perche' il test provoca un crash vero e il debugger lo intercetta prima del gestore del programma. Senza copertura la suite passa (132 su 132). Non e' un difetto del codice.
+- **Sndfile** (90%), **XcomMod** (90%), **Serializer** (90%): sul limite.
+- **Geometry**: da 78% a 92% con i test nuovi di `Bounds`, `Box`, `Sphere`, `Plane`, `Mat3` e `FloatMath` (42 test). Restano `TraceModel` (68%) e `Winding` (61%), che hanno i golden del vero C++ da estendere.
+- **Platform**: da 85% a 90% con i test della sonda su disco (cartelle temporanee). Restano scoperti `WindowsClipboard` e `WindowsDisplayDpi`: chiamano API di Windows sul sistema reale (clipboard, monitor).
