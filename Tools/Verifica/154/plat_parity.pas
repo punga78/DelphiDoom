@@ -25,6 +25,7 @@ interface
 uses
   d_delphi,
   r_defs,
+  p_spec_h,
   p_spec;
 
 type
@@ -44,6 +45,7 @@ implementation
 uses
   SysUtils,
   Classes,
+  d_think,
   m_base,
   m_fixed,
   p_tick,
@@ -60,6 +62,9 @@ uses
   DelphiDoom.Thinkers.Platform.Games,
   DelphiDoom.Thinkers.Platform.Factory,
   DelphiDoom.Engine.Plat.Thinker;
+
+// names moved into classes by issue #266 (see HarnessCompat.inc)
+{$I ..\HarnessCompat.inc}
 
 const
   KIND_CLASSIC = 0;

@@ -35,6 +35,7 @@ uses
   doomdef,
   m_fixed,
   r_defs,
+  p_spec_h,
   p_spec,
 {$IFNDEF HEXEN}
   p_floor,
@@ -45,6 +46,35 @@ uses
   udmf_floor,
   DelphiDoom.Thinkers.Plane.Intf,
   DelphiDoom.Engine.Plane.Services;
+
+// the facades T_MovePlane and TH_MovePlane and the flag demoplayback moved into classes (issue #266): the shims
+// below keep the harness compiling with the old code (where the names are globals) and with the new one
+{$IF NOT DECLARED(T_MovePlane) AND DECLARED(TFloorRoutines)}
+function T_MovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
+  crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
+begin
+  Result := TFloorRoutines.T_MovePlane(sector, speed, dest, crush, floorOrCeiling, direction);
+end;
+{$IFEND}
+
+{$IF NOT DECLARED(TH_MovePlane) AND DECLARED(TUdmfFloorRoutines)}
+function TH_MovePlane(sector: Psector_t; speed: fixed_t; dest: fixed_t;
+  crush: boolean; floorOrCeiling: integer; dir: integer): result_e;
+begin
+  Result := TUdmfFloorRoutines.TH_MovePlane(sector, speed, dest, crush, floorOrCeiling, dir);
+end;
+{$IFEND}
+
+{$IFDEF DOOM}
+procedure PPSetDemoPlayback(AValue: boolean);
+begin
+{$IF DECLARED(TGameSession)}
+  TGameSession.DemoPlayback := AValue;
+{$ELSE}
+  demoplayback := AValue;
+{$IFEND}
+end;
+{$ENDIF}
 
 type
   TPPMoveFunction = function(sector: Psector_t; speed: fixed_t; dest: fixed_t;
@@ -819,11 +849,11 @@ begin
   try
 {$IFNDEF HEXEN}
 {$IFDEF DOOM}
-    demoplayback := false;
+    PPSetDemoPlayback(false);
     PP_Compare('game (modern)', PPOld_GameMovePlane, T_MovePlane, 1);
-    demoplayback := true; // demoversion is 0 here: an old version of the engine
+    PPSetDemoPlayback(true); // demoversion is 0 here: an old version of the engine
     PP_Compare('game (old version)', PPOld_GameMovePlane, T_MovePlane, 2);
-    demoplayback := false;
+    PPSetDemoPlayback(false);
 {$ELSE}
     PP_Compare('game', PPOld_GameMovePlane, T_MovePlane, 1);
 {$ENDIF}

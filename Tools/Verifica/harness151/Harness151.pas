@@ -33,8 +33,13 @@ implementation
 uses
   SysUtils,
   Classes,
+  d_delphi,
+  m_fixed,
   r_defs,
   p_setup;
+
+// names moved into classes by issue #266 (see HarnessCompat.inc)
+{$I ..\HarnessCompat.inc}
 
 var
   GFnv: Cardinal;

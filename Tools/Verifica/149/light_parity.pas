@@ -21,6 +21,7 @@ interface
 
 uses
   r_defs,
+  p_spec_h,
   p_spec,
   udmf_lights;
 
@@ -47,10 +48,14 @@ implementation
 
 uses
   SysUtils,
+  d_think,
   m_fixed,
   m_rnd,
   p_tick,
   DelphiDoom.Engine.Light.Services;
+
+// names moved into classes by issue #266 (see HarnessCompat.inc)
+{$I ..\HarnessCompat.inc}
 
 const
   KIND_FLICKER = 0;

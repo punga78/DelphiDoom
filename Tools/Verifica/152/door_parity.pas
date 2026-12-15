@@ -27,6 +27,7 @@ unit door_parity;
 interface
 
 uses
+  p_spec_h,
   p_spec;
 
 type
@@ -40,7 +41,9 @@ implementation
 uses
   SysUtils,
   Classes,
+  d_think,
   m_base,
+  m_fixed,
   r_defs,
 {$IFNDEF HEXEN}
   g_game,
@@ -55,6 +58,9 @@ uses
   DelphiDoom.Engine.Door.Services,
   DelphiDoom.Tests.Thinkers.DoorFakes,
   DelphiDoom.Tests.Thinkers.OldDoors;
+
+// names moved into classes by issue #266 (see HarnessCompat.inc)
+{$I ..\HarnessCompat.inc}
 
 type
   /// The services of the game, written down: the real ones do the work

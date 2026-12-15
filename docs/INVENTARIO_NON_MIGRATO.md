@@ -36,7 +36,7 @@ Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 
 | C10 | salvataggi: `p_saveg` x3 (23-25 routine libere) e `Hexen\sv_save` (79) non migrati | XL | G, T sul layout, salvataggi vecchi (non ci sono) | **R2** (#266) |
 | C13 | `displayplayer`, `viewactive` globali di `g_game`, `wipegamestate` di `d_main` | S | G, M | **chiudere CM** (+1 load per fotogramma, nessuna regola) |
 | C16 | `TEngineAcsHost.LevelTime` corretto (`Result := TTickState.LevelTime`); manca il test | XS | T solo con il motore intero | **chiudere CM** |
-| C17 | **ancora aperta**: usano i nomi globali vecchi `149\light_parity.pas`, `154\plat_parity.pas`, `harness\harness_save_{Doom,Hexen}.inc`, `scripthost\HarnessScriptHost.pas` (compilazione non provata) | S | avvio dei giochi | **chiudere CM**: strumenti di confronto di passi gia' chiusi |
+| C17 | **unit riallineate (#271): compilano; restano le patch `hook-*` e le prove a runtime**; prima: usano i nomi globali vecchi `149\light_parity.pas`, `154\plat_parity.pas`, `harness\harness_save_{Doom,Hexen}.inc`, `scripthost\HarnessScriptHost.pas` (compilazione non provata) | S | avvio dei giochi | **chiudere CM**: strumenti di confronto di passi gia' chiusi |
 | C18 | prove dei salvataggi e demo: richiedono i giochi | S | G, H | unire alla "parita' sul master" della #266 |
 | C4 | `G_DoCompleted` e' ancora una procedura libera: Hexen 26 righe, Strife 42; nessuna decisione da estrarre | M | G | **chiudere CM** |
 | D1 | **non fatta** (lo "Stato" del par. 3.3 era copiato da A6): `V_PageDrawer`, `V_TileScreen8`, `V_DrawPatchFullScreenTMP*` sono libere in `v_video` | M | G (fotogrammi), P, M | **CM** o R2: percorso tiepido, sola forma |
