@@ -42,6 +42,7 @@ uses
   DelphiDoom.Tests.Platform.WindowsClipboard in 'Source\DelphiDoom.Tests.Platform.WindowsClipboard.pas',
   DelphiDoom.Tests.Platform.TempFiles in 'Source\DelphiDoom.Tests.Platform.TempFiles.pas',
   DelphiDoom.Tests.Platform.FileStore in 'Source\DelphiDoom.Tests.Platform.FileStore.pas',
+  DelphiDoom.Tests.Platform.DataFolder.Disk in 'Source\DelphiDoom.Tests.Platform.DataFolder.Disk.pas',
   DelphiDoom.Tests.Platform.DataFolder in 'Source\DelphiDoom.Tests.Platform.DataFolder.pas',
   DelphiDoom.Tests.Platform.FolderFiles in 'Source\DelphiDoom.Tests.Platform.FolderFiles.pas',
   DelphiDoom.Tests.Platform.OperatingSystemInfo in 'Source\DelphiDoom.Tests.Platform.OperatingSystemInfo.pas',
