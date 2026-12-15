@@ -89,4 +89,6 @@ Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore inter
 
 **Ondata 46**: le AI si girano (`turnTo`, `turnToPos`, `turnToEntity`, `facingIdeal`, `getTurnDelta`, `animTurn` e la velocita' di rotazione, `TD3AITurn`) e gli script cambiano lo stato del dialogo (`setTalkState`). La rotazione e' solo stato: nulla la disegna. Nessuna parita' col C++.
 
-**Ondata 47**: i personaggi camminano (`moveToEntity`, `moveStatus`): fisica dei mostri (`TD3PhysicsMonster`), movimento dall'animazione lungo il percorso AAS della mappa (`TD3AIMovement`, `TD3AasMaps`). Nessun aggiramento degli ostacoli; nessuna parita' col C++. Dettagli in `CLAUDE.md`.
+**Ondata 47**: i personaggi camminano (`moveToEntity`, `moveStatus`): fisica dei mostri (`TD3PhysicsMonster`), movimento dall'animazione lungo il percorso AAS della mappa (`TD3AIMovement`, `TD3AasMaps`). Nessun aggiramento degli ostacoli (fatto nell'ondata 48); nessuna parita' col C++. Dettagli in `CLAUDE.md`.
+
+**Ondata 48**: aggiramento degli ostacoli (`TD3AvoidBody`, `TD3AIAvoidance`, unit `AI.AvoidBody` e `AI.Avoidance`, sopra `TAvoidPathFinder` di `IdTech4\Aas`; chiave `ignore_obstacles`), eventi `moveToPosition`, `waitMove`, `getMoveType`, `setMoveType`, `saveMove`, `restoreMove`, `getObstacle`. I volanti e chi scivola camminano; `kickObstacles` non e' portato; nessuna parita' col C++.

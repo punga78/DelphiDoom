@@ -13,7 +13,7 @@ interface
 
 uses
   System.Generics.Collections, DUnitX.TestFramework, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.AI.Movement;
+  DelphiDoom.D3Game.AI.Movement, DelphiDoom.Aas.D3.Intf;
 
 type
   [TestFixture]
@@ -24,6 +24,7 @@ type
     FPhysics: ID3Physics;
     FMovement: TD3AIMovement;
     function Flag(const AName: AnsiString): Boolean;
+    function UseNavigator: IAasNavigator;
   public
     [Setup]
     procedure Setup;
@@ -39,12 +40,21 @@ type
     procedure NonDovrebbeAndareDaNessunaParteSenzaUnComando;
     [Test]
     procedure NonDovrebbeTrovareAreeSenzaNavigazione;
+    [Test]
+    procedure NonDovrebbeAndareAUnaPosizioneSenzaNavigazione;
+    [Test]
+    procedure DovrebbeAndareAUnaPosizioneERipeterloDopoLoStop;
+    [Test]
+    procedure DovrebbeCercareUnPercorsoDiVoloPerUnVolante;
+    [Test]
+    procedure DovrebbeUsareIlRiquadroStrettoPerChiScivola;
   end;
 
 implementation
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.AI.Move.Types;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.AI.Move.Types,
+  DelphiDoom.MapFile.Aas.Types, DelphiDoom.Tests.D3Game.FakeNavigator;
 
 procedure TTestD3GameAIMovement.Setup;
 var
@@ -120,6 +130,61 @@ end;
 procedure TTestD3GameAIMovement.NonDovrebbeTrovareAreeSenzaNavigazione;
 begin
   Assert.AreEqual(0, FMovement.PointReachableAreaNum(TIdVec3.Create(100, 200, 0)));
+end;
+
+function TTestD3GameAIMovement.UseNavigator: IAasNavigator;
+begin
+  Result := TD3FakeNavigator.Create;
+  FMovement.Aas := Result;
+  FMovement.StopMove(TD3MoveStatus.Done);
+end;
+
+procedure TTestD3GameAIMovement.NonDovrebbeAndareAUnaPosizioneSenzaNavigazione;
+begin
+  Assert.IsFalse(FMovement.MoveToPosition(TIdVec3.Create(500, 200, 0)));
+  Assert.AreEqual(Ord(TD3MoveStatus.DestinationUnreachable), Ord(FMovement.State.Status));
+  Assert.IsTrue(Flag('AI_DEST_UNREACHABLE'));
+  Assert.IsTrue(FMovement.MoveDone);
+end;
+
+procedure TTestD3GameAIMovement.DovrebbeAndareAUnaPosizioneERipeterloDopoLoStop;
+begin
+  UseNavigator;
+  Assert.IsTrue(FMovement.MoveToPosition(TIdVec3.Create(500, 200, 0)));
+  Assert.IsFalse(FMovement.MoveDone);
+  Assert.IsTrue(Flag('AI_FORWARD'));
+  Assert.AreEqual(Double(500), Double(FMovement.State.Destination.X), 0.001);
+
+  FMovement.SaveMove;
+  FMovement.StopMove(TD3MoveStatus.Done);
+  Assert.IsTrue(FMovement.MoveDone);
+  FMovement.RestoreMove;
+  Assert.AreEqual(Ord(TD3MoveCommand.ToPosition), Ord(FMovement.State.Command));
+  Assert.AreEqual(Double(500), Double(FMovement.State.Destination.X), 0.001);
+end;
+
+procedure TTestD3GameAIMovement.DovrebbeCercareUnPercorsoDiVoloPerUnVolante;
+var
+  LNavigator: IAasNavigator;
+begin
+  LNavigator := UseNavigator;
+  Assert.AreEqual(Ord(TD3MoveType.Anim), Ord(FMovement.State.MoveType), 'il tipo di partenza');
+  FMovement.MoveToPosition(TIdVec3.Create(500, 200, 0));
+  Assert.IsFalse((LNavigator as TD3FakeNavigator).Flew);
+  Assert.AreEqual(TFL_WALK or TFL_AIR, (LNavigator as TD3FakeNavigator).TravelFlags);
+
+  FMovement.StopMove(TD3MoveStatus.Done);
+  FMovement.SetMoveType(TD3MoveType.Fly);
+  FMovement.MoveToPosition(TIdVec3.Create(500, 200, 0));
+  Assert.IsTrue((LNavigator as TD3FakeNavigator).Flew);
+  Assert.AreEqual(TFL_WALK or TFL_AIR or TFL_FLY, (LNavigator as TD3FakeNavigator).TravelFlags);
+end;
+
+procedure TTestD3GameAIMovement.DovrebbeUsareIlRiquadroStrettoPerChiScivola;
+begin
+  FMovement.SetMoveType(TD3MoveType.Slide);
+  Assert.IsTrue(FMovement.ReachedPos(TIdVec3.Create(104, 196, 0), TD3MoveCommand.ToEntity));
+  Assert.IsFalse(FMovement.ReachedPos(TIdVec3.Create(105, 200, 0), TD3MoveCommand.ToPosition));
 end;
 
 end.

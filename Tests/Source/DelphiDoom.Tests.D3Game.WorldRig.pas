@@ -98,6 +98,10 @@ type
     function CurrentThreadNum: Integer;
     /// <summary>Records a finished move</summary>
     procedure ObjectMoveDone(const AThreadNum, AEntityNumber: Integer);
+    /// <summary>Records the start of a multi frame event</summary>
+    function BeginMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef): Boolean;
+    /// <summary>Records the end of a multi frame event</summary>
+    procedure EndMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef);
   end;
 
   /// <summary>
@@ -367,6 +371,17 @@ begin
   MoveDone.Add(Format('%d %d', [AThreadNum, AEntityNumber]));
   if Assigned(Sink) then
     Sink(Format('CALL idThread.ObjectMoveDone %d %d', [AThreadNum, AEntityNumber]));
+end;
+
+function TD3FakeThreads.BeginMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef): Boolean;
+begin
+  Returned.Add('begin ' + string(AEvent.Name));
+  Result := True;
+end;
+
+procedure TD3FakeThreads.EndMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef);
+begin
+  Returned.Add('end ' + string(AEvent.Name));
 end;
 
 { TD3WorldRig }

@@ -3,9 +3,10 @@
 {  DelphiDoom: Doom 3 game library - where an AI goes                          }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.cpp (StopMove, ReachedPos,         }
-{  PointReachableAreaNum, PathToGoal, MoveToEntity, GetMovePos). Not ported:   }
-{  wandering (NewWanderDir, StepDirection: they predict a path), the flying    }
-{  and sliding moves and the other commands.                                   }
+{  PointReachableAreaNum, PathToGoal, MoveToEntity, MoveToPosition,            }
+{  GetMovePos) and AI_events.cpp (SaveMove, RestoreMove). Not ported:          }
+{  wandering (NewWanderDir, StepDirection: they predict a path) and the other  }
+{  commands.                                                                   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -51,6 +52,8 @@ type
     FBody: TD3MoveBody;
     FAas: IAasNavigator;
     FState: TD3MoveState;
+    FSavedState: TD3MoveState;
+    function TravelFlags: Integer;
     function CurrentTime: Integer;
     procedure GiveUp;
     procedure StartMove(const AEntity: TD3Entity; const APosition: TIdVec3);
@@ -71,6 +74,23 @@ type
       const AGoalAreaNum: Integer; const AGoalOrigin: TIdVec3): Boolean;
     /// <summary>idAI::MoveToEntity</summary>
     function MoveToEntity(const AEntity: TD3Entity): Boolean;
+    /// <summary>idAI::MoveToPosition</summary>
+    function MoveToPosition(const APosition: TIdVec3): Boolean;
+    /// <summary>idAI::MoveDone: there is no command</summary>
+    function MoveDone: Boolean;
+    /// <summary>idAI::Event_SetMoveType: a flying AI may also use the flying reachabilities</summary>
+    procedure SetMoveType(const AMoveType: TD3MoveType);
+    /// <summary>What the obstacle avoidance says of this frame: <c>move.moveStatus</c></summary>
+    procedure SetStatus(const AStatus: TD3MoveStatus);
+    /// <summary><c>move.obstacle</c>; nil for none</summary>
+    procedure SetObstacle(const AEntity: TD3Entity);
+    /// <summary>idAI::Event_SaveMove</summary>
+    procedure SaveMove;
+    /// <summary>
+    ///   idAI::Event_RestoreMove: asks again for the saved command. Only the ported commands (none, to an entity,
+    ///   to a position) come back
+    /// </summary>
+    procedure RestoreMove;
     /// <summary>idAI::GetMovePos: where to head now; false if there is nowhere to go</summary>
     function GetMovePos(out ASeekPosition: TIdVec3): Boolean;
     /// <summary>idAI::aas: nil for an AI with no navigation</summary>
@@ -93,6 +113,8 @@ const
   SBlocked = 'AI_BLOCKED';
   // travelFlags of idAI for a monster that walks
   D3_AI_TRAVEL_FLAGS = TFL_WALK or TFL_AIR;
+  // the box of ReachedPos for a sliding monster
+  D3_SLIDE_SIDE: Single = 4.0;
   // the box of ReachedPos
   D3_REACHED_SIDE: Single = 16.0;
   D3_REACHED_BELOW: Single = 8.0;
@@ -110,6 +132,52 @@ begin
   FGame := AGame;
   FBody := ABody;
   FState := Default(TD3MoveState);
+  FState.MoveType := TD3MoveType.Anim;
+  FSavedState := FState;
+end;
+
+function TD3AIMovement.TravelFlags: Integer;
+begin
+  Result := D3_AI_TRAVEL_FLAGS;
+  if FState.MoveType = TD3MoveType.Fly then
+    Result := Result or TFL_FLY;
+end;
+
+function TD3AIMovement.MoveDone: Boolean;
+begin
+  Result := FState.Command = TD3MoveCommand.None;
+end;
+
+procedure TD3AIMovement.SetMoveType(const AMoveType: TD3MoveType);
+begin
+  FState.MoveType := AMoveType;
+end;
+
+procedure TD3AIMovement.SetStatus(const AStatus: TD3MoveStatus);
+begin
+  FState.Status := AStatus;
+end;
+
+procedure TD3AIMovement.SetObstacle(const AEntity: TD3Entity);
+begin
+  FState.Obstacle := TD3EntityPtr.Make(FGame, AEntity);
+end;
+
+procedure TD3AIMovement.SaveMove;
+begin
+  FSavedState := FState;
+end;
+
+procedure TD3AIMovement.RestoreMove;
+begin
+  case FSavedState.Command of
+    TD3MoveCommand.None:
+      StopMove(FSavedState.Status);
+    TD3MoveCommand.ToEntity:
+      MoveToEntity(FSavedState.GoalEntity.GetEntity(FGame));
+    TD3MoveCommand.ToPosition:
+      MoveToPosition(FSavedState.Destination);
+  end;
 end;
 
 function TD3AIMovement.CurrentTime: Integer;
@@ -147,7 +215,14 @@ function TD3AIMovement.ReachedPos(const APosition: TIdVec3; const ACommand: TD3M
 var
   LOrigin, LMins, LMaxs: TIdVec3;
 begin
-  if ACommand in [TD3MoveCommand.ToEnemy, TD3MoveCommand.ToEntity] then
+  if FState.MoveType = TD3MoveType.Slide then
+  begin
+    LOrigin := FBody.GetPhysics().GetOrigin;
+    Result := (Abs(APosition.X - LOrigin.X) <= D3_SLIDE_SIDE) and
+      (Abs(APosition.Y - LOrigin.Y) <= D3_SLIDE_SIDE) and (APosition.Z >= LOrigin.Z - D3_REACHED_BELOW) and
+      (APosition.Z <= LOrigin.Z + D3_REACHED_ABOVE);
+  end
+  else if ACommand in [TD3MoveCommand.ToEnemy, TD3MoveCommand.ToEntity] then
   begin
     LMins := FBody.GetPhysics().GetAbsBoundsMin;
     LMaxs := FBody.GetPhysics().GetAbsBoundsMax;
@@ -168,6 +243,7 @@ function TD3AIMovement.PointReachableAreaNum(const APosition: TIdVec3): Integer;
 var
   LSize: TGeoVec3;
   LBounds: TGeoBounds;
+  LAreaFlags: Integer;
 begin
   if not Assigned(FAas) then
     Exit(0);
@@ -175,7 +251,10 @@ begin
   LSize := TGeoVec3.Make(LSize.X * D3_SEARCH_SCALE, LSize.Y * D3_SEARCH_SCALE, LSize.Z * D3_SEARCH_SCALE);
   LBounds.Mins := TGeoVec3.Make(-LSize.X, -LSize.Y, -LSize.Z);
   LBounds.Maxs := TGeoVec3.Make(LSize.X, LSize.Y, D3_SEARCH_HEIGHT);
-  Result := FAas.PointReachableAreaNum(TD3ClipConvert.ToGeo(APosition), LBounds, AREA_REACHABLE_WALK);
+  LAreaFlags := AREA_REACHABLE_WALK;
+  if FState.MoveType = TD3MoveType.Fly then
+    LAreaFlags := LAreaFlags or AREA_REACHABLE_FLY;
+  Result := FAas.PointReachableAreaNum(TD3ClipConvert.ToGeo(APosition), LBounds, LAreaFlags);
 end;
 
 function TD3AIMovement.PathToGoal(out APath: TAasPath; const AAreaNum: Integer; const AOrigin: TIdVec3;
@@ -190,7 +269,10 @@ begin
   FAas.PushPointIntoAreaNum(AAreaNum, LOrigin);
   LGoal := TD3ClipConvert.ToGeo(AGoalOrigin);
   FAas.PushPointIntoAreaNum(AGoalAreaNum, LGoal);
-  Result := FAas.WalkPathToGoal(APath, AAreaNum, LOrigin, AGoalAreaNum, LGoal, D3_AI_TRAVEL_FLAGS);
+  if FState.MoveType = TD3MoveType.Fly then
+    Result := FAas.FlyPathToGoal(APath, AAreaNum, LOrigin, AGoalAreaNum, LGoal, TravelFlags)
+  else
+    Result := FAas.WalkPathToGoal(APath, AAreaNum, LOrigin, AGoalAreaNum, LGoal, TravelFlags);
 end;
 
 procedure TD3AIMovement.StartMove(const AEntity: TD3Entity; const APosition: TIdVec3);
@@ -235,8 +317,9 @@ begin
     Exit(False);
   end;
   LPosition := AEntity.GetPhysics.GetOrigin;
-  if (FState.Command <> TD3MoveCommand.ToEntity) or (FState.GoalEntityOrigin.X <> LPosition.X) or
-    (FState.GoalEntityOrigin.Y <> LPosition.Y) or (FState.GoalEntityOrigin.Z <> LPosition.Z) then
+  if (FState.MoveType <> TD3MoveType.Fly) and ((FState.Command <> TD3MoveCommand.ToEntity) or
+    (FState.GoalEntityOrigin.X <> LPosition.X) or (FState.GoalEntityOrigin.Y <> LPosition.Y) or
+    (FState.GoalEntityOrigin.Z <> LPosition.Z)) then
     LPosition := FBody.GetFloorPos(AEntity);
 
   if ReachedPos(LPosition, TD3MoveCommand.ToEntity) then
@@ -263,6 +346,37 @@ begin
   end;
 
   StartMove(AEntity, LPosition);
+  Result := True;
+end;
+
+function TD3AIMovement.MoveToPosition(const APosition: TIdVec3): Boolean;
+var
+  LPosition: TIdVec3;
+begin
+  if ReachedPos(APosition, FState.Command) then
+  begin
+    StopMove(TD3MoveStatus.Done);
+    Exit(True);
+  end;
+
+  LPosition := APosition;
+  FState.ToAreaNum := 0;
+  // without an area the original looks for a direction to wander to: here the move cannot be made
+  if (Assigned(FAas) and not FindPath(LPosition)) or (FState.ToAreaNum = 0) then
+  begin
+    GiveUp;
+    Exit(False);
+  end;
+
+  FState.Destination := LPosition;
+  FState.GoalEntity := TD3EntityPtr.Make(FGame, nil);
+  FState.Command := TD3MoveCommand.ToPosition;
+  FState.Status := TD3MoveStatus.Moving;
+  FState.StartTime := CurrentTime;
+  FState.Speed := D3_DEFAULT_FLY_SPEED;
+  FBody.SetFlag(SMoveDone, False);
+  FBody.SetFlag(SDestinationUnreachable, False);
+  FBody.SetFlag(SForward, True);
   Result := True;
 end;
 

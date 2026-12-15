@@ -4,9 +4,9 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\ai\AI.h, AI.cpp, AI_events.cpp (idAI:    }
 {  Spawn, Think, SetChatSound, Hide, Show, Activate, UpdateAIScript, Turn,    }
-{  GetTalkState, SetAAS, AnimMove, DeadMove, the script variables). Only the  }
-{  movement by animation, to an entity; no perception, no obstacle avoidance, }
-{  no combat and no cinematics.                                               }
+{  GetTalkState, SetAAS, AnimMove, StaticMove, DeadMove, the script           }
+{  variables). Only the movement by animation, to an entity or a position,    }
+{  around the obstacles; no perception, no combat and no cinematics.          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -28,7 +28,8 @@ uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Actor, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.AI.Turn,
   DelphiDoom.D3Game.AI.Move.Types, DelphiDoom.D3Game.AI.Movement, DelphiDoom.D3Game.GravityCVar.Intf,
-  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster;
+  DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.Physics.Monster, DelphiDoom.D3Game.AI.Avoidance,
+  DelphiDoom.Aas.D3.Avoid.Intf;
 
 type
   /// <summary>talkState_t, with the values the scripts give to <c>setTalkState</c></summary>
@@ -37,8 +38,9 @@ type
   /// <summary>
   ///   idAI: a monster or a character as a spawned, animated entity. It is hidden or visible and solid as the original
   ///   at the spawn. When visible or hidden it runs the script of its object (a hidden one without the animation
-  ///   states), and a visible one walks to the goal of its move with the motion of its animation and turns toward its
-  ///   ideal yaw. Its senses and combat are not ported.
+  ///   states), and a visible one walks to the goal of its move with the motion of its animation, around the
+  ///   obstacles, and turns toward its ideal yaw. A sliding or flying one walks too. Its senses and combat are not
+  ///   ported.
   /// </summary>
   TD3AI = class(TD3Actor)
   strict private
@@ -55,7 +57,14 @@ type
     FBody: TD3PhysicsMonster;
     FBodyReference: ID3Physics;
     FDisableGravity: Boolean;
+    FIgnoreObstacles: Boolean;
+    // nil without the monster physics
+    FAvoidance: TD3AIAvoidance;
+    FAvoidBody: IAvoidBody;
     procedure SpawnAI;
+    procedure InstallAvoidance;
+    function AvoidObstacles(const AGoal: TIdVec3): TIdVec3;
+    procedure StaticMove;
     function InstallMonsterPhysics: Boolean;
     procedure SetAas;
     function CreateMoveBody: TD3MoveBody;
@@ -101,6 +110,12 @@ type
     procedure MoveToEntity(const AEntity: TD3Entity);
     /// <summary>idAI::move.moveStatus</summary>
     function GetMoveStatus: TD3MoveStatus;
+    /// <summary>idAI::Event_MoveToPosition</summary>
+    procedure MoveToPosition(const APosition: TIdVec3);
+    /// <summary>idAI::Event_SetMoveType; a value out of the range is an error of the game</summary>
+    procedure SetMoveType(const AMoveType: Integer);
+    /// <summary>idAI::Event_RestoreMove</summary>
+    procedure RestoreMove;
     /// <summary>The move state and the navigation</summary>
     property Movement: TD3AIMovement read FMovement;
     /// <summary>idAI::TurnToward( pos ): the ideal yaw toward a point of the world</summary>
@@ -133,7 +148,7 @@ uses
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.ClipConvert, DelphiDoom.Collision.Types,
   DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.ActorScripts.Intf,
-  DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings;
+  DelphiDoom.Geometry.Mat3, DelphiDoom.Aas.D3.Intf, DelphiDoom.MapFile.Aas.Settings, DelphiDoom.D3Game.AI.AvoidBody;
 
 const
   SCinematicsNotPorted = 'idAI: the cinematics (''num_cinematics'') are not ported';
@@ -151,6 +166,7 @@ const
   D3_DEFAULT_GRAVITY = 1066.0;
   D3_FLOOR_DISTANCE = 64.0;
   SInvalidTalkState = 'Invalid talk state (%d)';
+  SInvalidMoveType = 'Invalid movetype %d';
   MASK_MONSTERSOLID = CONTENTS_SOLID or CONTENTS_MONSTERCLIP or CONTENTS_BODY;
   MILLISECONDS_PER_SECOND = 1000;
 
@@ -181,6 +197,8 @@ destructor TD3AI.Destroy;
 begin
   // the inherited destructors run the destroy script, which may still ask for the yaw
   inherited Destroy;
+  FreeAndNil(FAvoidance);
+  FAvoidBody := nil;
   FreeAndNil(FMovement);
   FreeAndNil(FTurning);
 end;
@@ -286,6 +304,7 @@ begin
     SetOrigin(LOrigin);
   end;
   SetAas;
+  InstallAvoidance;
 
   if (FNumCinematics <> 0) or SpawnArgs.GetBool('hide') or SpawnArgs.GetBool('teleport') or
     SpawnArgs.GetBool('trigger_anim') then
@@ -356,6 +375,26 @@ begin
   SetPhysics(FBody);
   UpdateModelTransform;
   Result := True;
+end;
+
+procedure TD3AI.InstallAvoidance;
+begin
+  FIgnoreObstacles := SpawnArgs.GetBool('ignore_obstacles', '0');
+  if not Assigned(FBody) then
+    Exit;
+  FAvoidBody := TD3AvoidBody.Create(Game.GetClip, Self, FBody);
+  FAvoidance := TD3AIAvoidance.Create(Game, FMovement, CreateMoveBody.SetFlag, FMovement.Aas);
+end;
+
+// idAI::CheckObstacleAvoidance
+function TD3AI.AvoidObstacles(const AGoal: TIdVec3): TIdVec3;
+begin
+  if FIgnoreObstacles or not Assigned(FAvoidance) then
+  begin
+    FMovement.SetObstacle(nil);
+    Exit(AGoal);
+  end;
+  Result := FAvoidance.Check(FAvoidBody, AGoal);
 end;
 
 // idAI::SetAAS
@@ -452,6 +491,30 @@ begin
   Result := FMovement.State.Status;
 end;
 
+procedure TD3AI.MoveToPosition(const APosition: TIdVec3);
+begin
+  FMovement.StopMove(TD3MoveStatus.Done);
+  FMovement.MoveToPosition(APosition);
+end;
+
+procedure TD3AI.SetMoveType(const AMoveType: Integer);
+begin
+  if (AMoveType < Ord(Low(TD3MoveType))) or (AMoveType > Ord(High(TD3MoveType))) then
+    ScriptError(AnsiString(Format(SInvalidMoveType, [AMoveType])))
+  else
+    FMovement.SetMoveType(TD3MoveType(AMoveType));
+end;
+
+procedure TD3AI.RestoreMove;
+var
+  LGoal: TIdVec3;
+begin
+  FMovement.RestoreMove;
+  // so that the script sees at once if the way is blocked
+  if FMovement.GetMovePos(LGoal) then
+    AvoidObstacles(LGoal);
+end;
+
 // idAI::GetMoveDelta: the motion of the animation in this frame, turned as the AI looks
 function TD3AI.GetMoveDelta(const AOldAxis, AAxis: TIdMat3): TIdVec3;
 var
@@ -465,10 +528,31 @@ begin
     Result := Result + (LOffset * AOldAxis - LOffset * AAxis);
 end;
 
-// idAI::AnimMove, without the obstacle avoidance (the AI heads straight to the point of the path)
+// idAI::StaticMove: it only turns
+procedure TD3AI.StaticMove;
+var
+  LState: TD3MoveState;
+begin
+  LState := FMovement.State;
+  if not (LState.Command in [TD3MoveCommand.None, TD3MoveCommand.FaceEnemy, TD3MoveCommand.FaceEntity]) then
+    TurnTowardPoint(LState.Destination);
+  Turn;
+  if not Assigned(FBody) then
+  begin
+    RunPhysics;
+    Exit;
+  end;
+  // no gravity
+  FBody.ForceDeltaMove(True);
+  RunPhysics;
+  SetFlag(SOnGround, False);
+  UpdateModelTransform;
+end;
+
+// idAI::AnimMove
 procedure TD3AI.AnimMove;
 var
-  LOldOrigin, LGoal, LDelta, LOrigin: TIdVec3;
+  LOldOrigin, LGoal, LDelta, LOrigin, LGoalDelta: TIdVec3;
   LOldAxis: TIdMat3;
 begin
   if not Assigned(FBody) then
@@ -480,13 +564,21 @@ begin
   LOldOrigin := FBody.GetOrigin;
   LOldAxis := ViewAxis;
   SetFlag(SBlocked, False);
+  FMovement.SetObstacle(nil);
   if FMovement.GetMovePos(LGoal) then
-    TurnTowardPoint(LGoal);
+    TurnTowardPoint(AvoidObstacles(LGoal));
   Turn;
 
   LDelta.Zero;
   if FAllowMovement then
     LDelta := GetMoveDelta(LOldAxis, ViewAxis);
+  // the animation must not take the AI past the position
+  if FMovement.State.Command = TD3MoveCommand.ToPosition then
+  begin
+    LGoalDelta := FMovement.State.Destination - LOldOrigin;
+    if LGoalDelta.LengthFast < LDelta.LengthFast then
+      LDelta := LGoalDelta;
+  end;
   FBody.SetDelta(LDelta);
   FBody.ForceDeltaMove(FDisableGravity);
   RunPhysics;
@@ -615,6 +707,8 @@ begin
 end;
 
 procedure TD3AI.Think;
+var
+  LMoveType: TD3MoveType;
 begin
   if (ThinkFlags and D3_TH_THINK) <> 0 then
   begin
@@ -625,12 +719,17 @@ begin
       UpdateAIScript
     else
     begin
+      // the type that the script sets counts from the next frame
+      LMoveType := FMovement.State.MoveType;
       UpdateAIScript;
-      if GetFlag(SDead) then
+      if GetFlag(SDead) or (LMoveType = TD3MoveType.Dead) then
         DeadMove
       else
       begin
-        AnimMove;
+        if LMoveType = TD3MoveType.Static then
+          StaticMove
+        else
+          AnimMove;
         CheckBlink;
       end;
     end;

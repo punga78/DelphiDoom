@@ -33,6 +33,9 @@ type
   TD3MoveStatus = (Done, Moving, Waiting, DestinationNotFound, DestinationUnreachable, BlockedByWall,
     BlockedByObject, BlockedByEnemy, BlockedByMonster);
 
+  /// <summary>moveType_t, with the values the scripts give to <c>setMoveType</c></summary>
+  TD3MoveType = (Dead, Anim, Slide, Fly, Static);
+
   /// <summary>idMoveState, the fields the ported commands use</summary>
   TD3MoveState = record
     Command: TD3MoveCommand;
@@ -44,6 +47,9 @@ type
     StartTime: Integer;
     Speed: Single;
     BlockTime: Integer;
+    MoveType: TD3MoveType;
+    /// <summary>What the avoidance found in the way in this frame</summary>
+    Obstacle: TD3EntityPtr;
   end;
 
 implementation
