@@ -171,7 +171,7 @@ begin
   end;
 
   AMemOutSize := Length(LWav);
-  AMemOut^ := Z_Malloc(AMemOutSize, PU_SOUND, AMemOut);
+  AMemOut^ := TZoneRoutines.Z_Malloc(AMemOutSize, PU_SOUND, AMemOut);
   Move(LWav[0], AMemOut^^, AMemOutSize);
 end;
 

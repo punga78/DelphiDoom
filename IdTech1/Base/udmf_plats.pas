@@ -140,7 +140,7 @@ begin
     // Find lowest & highest floors around sector
     //
     result := true;
-    plat := Z_Malloc(SizeOf(plat_t), PU_LEVSPEC, nil);
+    plat := TZoneRoutines.Z_Malloc(SizeOf(plat_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@plat.thinker);
 
     plat._type := _type;

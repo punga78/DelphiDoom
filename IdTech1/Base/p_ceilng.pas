@@ -234,7 +234,7 @@ begin
 
     // new door thinker
     result := 1;
-    LCeiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
+    LCeiling := TZoneRoutines.Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@LCeiling.thinker);
     TCeilingThinkerRoutines.CeilingAttach(LSec, LCeiling);
     LCeiling.thinker._function.acp1 := @T_MoveCeiling;

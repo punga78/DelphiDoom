@@ -1198,7 +1198,7 @@ end;
 //==============================================================================
 class procedure TMapUtilRoutines.P_InitIntercepts;
 begin
-  TMapUtilRoutines.intercepts := Z_Malloc(MAXINTERCEPTS * SizeOf(intercept_t), PU_LEVEL, nil);
+  TMapUtilRoutines.intercepts := TZoneRoutines.Z_Malloc(MAXINTERCEPTS * SizeOf(intercept_t), PU_LEVEL, nil);
   TMapUtilLocalRoutines.numintercepts := MAXINTERCEPTS;
 end;
 

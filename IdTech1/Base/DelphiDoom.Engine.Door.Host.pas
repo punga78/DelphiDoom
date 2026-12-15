@@ -104,7 +104,7 @@ begin
   LSector := Psector_t(ASector);
 {$IFDEF HEXEN}
   // the scripted doors of Hexen start the sound sequence of the sector, open or close
-  S_StartSequence(Pmobj_t(@LSector.soundorg), Ord(SEQ_DOOR_STONE) + Ord(LSector.seqType));
+  TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@LSector.soundorg), Ord(SEQ_DOOR_STONE) + Ord(LSector.seqType));
 {$ELSE}
   if FFlavor = TDoorFlavor.Udmf then
     // the scripted doors of the other games play the sound number kept in the sector

@@ -288,13 +288,6 @@ function decide(const ACondition: integer;
 
 //==============================================================================
 //
-// fexists
-//
-//==============================================================================
-function fexists(const AFileName: string): boolean;
-
-//==============================================================================
-//
 // fext
 //
 //==============================================================================
@@ -764,13 +757,6 @@ procedure ZeroMemory(const ADestination: pointer; const ACount: integer);
 //
 //==============================================================================
 function fopen(var AFile: file; const AFileName: string; const AMode: integer): boolean;
-
-//==============================================================================
-//
-// fsize
-//
-//==============================================================================
-function fsize(const AFileName: string): integer;
 
 //==============================================================================
 //
@@ -1327,11 +1313,6 @@ begin
   Result := TDelphiRoutines.decide(ACondition, AIfTrue, AIfFalse);
 end;
 
-function fexists(const AFileName: string): boolean;
-begin
-  Result := TDelphiRoutines.fexists(AFileName);
-end;
-
 function fext(const AFileName: string): string;
 begin
   Result := TDelphiRoutines.fext(AFileName);
@@ -1395,11 +1376,6 @@ end;
 function fopen(var AFile: file; const AFileName: string; const AMode: integer): boolean;
 begin
   Result := TDelphiRoutines.fopen(AFile, AFileName, AMode);
-end;
-
-function fsize(const AFileName: string): integer;
-begin
-  Result := TDelphiRoutines.fsize(AFileName);
 end;
 
 function strtrim(const AText: string): string;

@@ -399,7 +399,7 @@ begin
     actTranslation:
       begin
         LMobj.translationname := ShortString(AValue);
-        R_InitMobjTranslation(LMobj);
+        TRendererTranslations.R_InitMobjTranslation(LMobj);
       end;
     actBloodColor: LMobj.bloodcolor := TTranslationBlood.IdForName(AValue);
   end;

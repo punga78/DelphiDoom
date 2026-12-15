@@ -584,9 +584,9 @@ begin
 
     TSaveGameRoutines.save_p := @TSaveGameRoutines.save_p[TWorldSerializerRoutines.SideSerializer.SaveToMem(TSaveGameRoutines.save_p, LSi, $FFFF)];
 
-    _put_char8(R_NameForSideTexture(LSi.toptexture));
-    _put_char8(R_NameForSideTexture(LSi.bottomtexture));
-    _put_char8(R_NameForSideTexture(LSi.midtexture));
+    _put_char8(TRendererData.R_NameForSideTexture(LSi.toptexture));
+    _put_char8(TRendererData.R_NameForSideTexture(LSi.bottomtexture));
+    _put_char8(TRendererData.R_NameForSideTexture(LSi.midtexture));
 
     inc(LI);
   end;
@@ -1088,7 +1088,7 @@ begin
   LMobj := @LMobj206;
   if TSaveGameRoutines.savegameversion = VERSION113 then
   begin
-    LMobj113 := Z_Malloc(SizeOf(mobj_t113), PU_STATIC, nil);
+    LMobj113 := TZoneRoutines.Z_Malloc(SizeOf(mobj_t113), PU_STATIC, nil);
     TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(mobj_t113), LMobj113);
     LMobj.thinker := LMobj113.thinker;
     LMobj.x := LMobj113.x;
@@ -1172,7 +1172,7 @@ begin
   end
   else if TSaveGameRoutines.savegameversion = VERSION114 then
   begin
-    LMobj114 := Z_Malloc(SizeOf(mobj_t114), PU_STATIC, nil);
+    LMobj114 := TZoneRoutines.Z_Malloc(SizeOf(mobj_t114), PU_STATIC, nil);
     TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(mobj_t114), LMobj114);
     LMobj.thinker := LMobj114.thinker;
     LMobj.x := LMobj114.x;
@@ -1256,7 +1256,7 @@ begin
   end
   else if (TSaveGameRoutines.savegameversion = VERSION115) or (TSaveGameRoutines.savegameversion = VERSION116) then
   begin
-    LMobj115 := Z_Malloc(SizeOf(mobj_t115), PU_STATIC, nil);
+    LMobj115 := TZoneRoutines.Z_Malloc(SizeOf(mobj_t115), PU_STATIC, nil);
     TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(mobj_t115), LMobj115);
     LMobj.thinker := LMobj115.thinker;
     LMobj.x := LMobj115.x;
@@ -1340,7 +1340,7 @@ begin
   end
   else if TSaveGameRoutines.savegameversion = VERSION117 then
   begin
-    LMobj117 := Z_Malloc(SizeOf(mobj_t117), PU_STATIC, nil);
+    LMobj117 := TZoneRoutines.Z_Malloc(SizeOf(mobj_t117), PU_STATIC, nil);
     TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(mobj_t117), LMobj117);
     LMobj.thinker := LMobj117.thinker;
     LMobj.x := LMobj117.x;
@@ -1424,7 +1424,7 @@ begin
   end
   else if TSaveGameRoutines.savegameversion = VERSION118 then
   begin
-    LMobj118 := Z_Malloc(SizeOf(mobj_t118), PU_STATIC, nil);
+    LMobj118 := TZoneRoutines.Z_Malloc(SizeOf(mobj_t118), PU_STATIC, nil);
     TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(mobj_t118), LMobj118);
     LMobj.thinker := LMobj118.thinker;
     LMobj.x := LMobj118.x;
@@ -1703,7 +1703,7 @@ begin
       Ord(tc_mobj):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LMobj := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
+          LMobj := TZoneRoutines.Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
 
           if TSaveGameRoutines.savegameversion >= VERSION207 then
             TSaveGameRoutines.save_p := @TSaveGameRoutines.save_p[TWorldSerializerRoutines.MobjSerializer.LoadFromMem(TSaveGameRoutines.save_p, LMobj, $FFFF)]
@@ -1739,7 +1739,7 @@ begin
             Pplayer_t(LMobj.player).mo := LMobj;
           end;
 
-          R_InitMobjTranslation(LMobj);
+          TRendererTranslations.R_InitMobjTranslation(LMobj);
           TMapUtilRoutines.P_SetThingPosition(LMobj);
           LMobj.floorz := T3dFloorRoutines.P_3dFloorHeight(LMobj); // JVAL: 3d floors
           LMobj.ceilingz := T3dFloorRoutines.P_3dCeilingHeight(LMobj); // JVAL: 3d floors
@@ -2141,7 +2141,7 @@ begin
       Ord(tc_ceiling):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LCeiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVEL, nil);
+          LCeiling := TZoneRoutines.Z_Malloc(SizeOf(ceiling_t), PU_LEVEL, nil);
           if TSaveGameRoutines.savegameversion <= VERSION115 then
           begin
             LCeiling115 := malloc(SizeOf(ceiling_t115));
@@ -2179,7 +2179,7 @@ begin
       Ord(tc_door):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LDoor := Z_Malloc(SizeOf(vldoor_t), PU_LEVEL, nil);
+          LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVEL, nil);
           if TSaveGameRoutines.savegameversion <= VERSION115 then
           begin
             LDoor115 := malloc(SizeOf(vldoor_t115));
@@ -2213,7 +2213,7 @@ begin
       Ord(tc_floor):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LFloor := Z_Malloc(SizeOf(floormove_t), PU_LEVEL, nil);
+          LFloor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVEL, nil);
           if TSaveGameRoutines.savegameversion <= VERSION115 then
           begin
             LFloor115 := malloc(SizeOf(floormove_t115));
@@ -2261,7 +2261,7 @@ begin
       Ord(tc_plat):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LPlat := Z_Malloc(SizeOf(plat_t), PU_LEVEL, nil);
+          LPlat := TZoneRoutines.Z_Malloc(SizeOf(plat_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(plat_t), LPlat);
           LPlat.sector := @TSetupBaseRoutines.sectors[NativeInt(LPlat.sector)];
           LPlat.sector.floordata := LPlat;
@@ -2276,7 +2276,7 @@ begin
       Ord(tc_flash):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LFlash := Z_Malloc(Sizeof(lightflash_t), PU_LEVEL, nil);
+          LFlash := TZoneRoutines.Z_Malloc(Sizeof(lightflash_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(lightflash_t), LFlash);
           LFlash.sector := @TSetupBaseRoutines.sectors[NativeInt(LFlash.sector)];
           @LFlash.thinker._function.acp1 := @TLightRoutines.T_LightFlash;
@@ -2286,7 +2286,7 @@ begin
       Ord(tc_strobe):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LStrobe := Z_Malloc(SizeOf(strobe_t), PU_LEVEL, nil);
+          LStrobe := TZoneRoutines.Z_Malloc(SizeOf(strobe_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(strobe_t), LStrobe);
           LStrobe.sector := @TSetupBaseRoutines.sectors[NativeInt(LStrobe.sector)];
           @LStrobe.thinker._function.acp1 := @TLightRoutines.T_StrobeFlash;
@@ -2296,7 +2296,7 @@ begin
       Ord(tc_glow):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LGlow := Z_Malloc(SizeOf(glow_t), PU_LEVEL, nil);
+          LGlow := TZoneRoutines.Z_Malloc(SizeOf(glow_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(glow_t), LGlow);
           LGlow.sector := @TSetupBaseRoutines.sectors[NativeInt(LGlow.sector)];
           @LGlow.thinker._function.acp1 := @TLightRoutines.T_Glow;
@@ -2309,7 +2309,7 @@ begin
             exit;
 
           TSaveGameRoutines.PADSAVEP;
-          LScroll := Z_Malloc(SizeOf(scroll_t), PU_LEVEL, nil);
+          LScroll := TZoneRoutines.Z_Malloc(SizeOf(scroll_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(scroll_t), LScroll);
           @LScroll.thinker._function.acp1 := @TScrollRoutines.T_Scroll;
           TTickRoutines.P_AddThinker(@LScroll.thinker);
@@ -2321,7 +2321,7 @@ begin
             exit;
 
           TSaveGameRoutines.PADSAVEP;
-          LFriction := Z_Malloc(SizeOf(friction_t), PU_LEVEL, nil);
+          LFriction := TZoneRoutines.Z_Malloc(SizeOf(friction_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(friction_t), LFriction);
           @LFriction.thinker._function.acp1 := @TFrictionPusherRoutines.T_Friction;
           TTickRoutines.P_AddThinker(@LFriction.thinker);
@@ -2333,7 +2333,7 @@ begin
             I_Error('P_UnarchiveSpecials(): Unknown tclass %d in savegame', [LTclass]);
 
           TSaveGameRoutines.PADSAVEP;
-          LPusher := Z_Malloc(SizeOf(pusher_t), PU_LEVEL, nil);
+          LPusher := TZoneRoutines.Z_Malloc(SizeOf(pusher_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(pusher_t), LPusher);
           @LPusher.thinker._function.acp1 := @TFrictionPusherRoutines.T_Pusher;
           LPusher.source := TFrictionPusherRoutines.P_GetPushThing(LPusher.affectee);
@@ -2346,7 +2346,7 @@ begin
             exit;
 
           TSaveGameRoutines.PADSAVEP;
-          LFlicker := Z_Malloc(SizeOf(fireflicker_t), PU_LEVEL, nil);
+          LFlicker := TZoneRoutines.Z_Malloc(SizeOf(fireflicker_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(fireflicker_t), LFlicker);
 
           @LFlicker.thinker._function.acp1 := @TLightRoutines.T_FireFlicker;
@@ -2360,7 +2360,7 @@ begin
             exit;
 
           TSaveGameRoutines.PADSAVEP;
-          LElevator := Z_Malloc(SizeOf(elevator_t), PU_LEVEL, nil);
+          LElevator := TZoneRoutines.Z_Malloc(SizeOf(elevator_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(elevator_t), LElevator);
 
           @LElevator.thinker._function.acp1 := @TFloorRoutines.T_MoveElevator;
@@ -2374,7 +2374,7 @@ begin
       Ord(tch_moveceiling):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LCeiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVEL, nil);
+          LCeiling := TZoneRoutines.Z_Malloc(SizeOf(ceiling_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(ceiling_t), LCeiling);
           LCeiling.sector := _restoresector(LCeiling.sector);
           if Assigned(LCeiling.sector) then
@@ -2390,7 +2390,7 @@ begin
       Ord(tch_movefloor):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LFloor := Z_Malloc(SizeOf(floormove_t), PU_LEVEL, nil);
+          LFloor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(floormove_t), LFloor);
           LFloor.sector := _restoresector(LFloor.sector);
           if Assigned(LFloor.sector) then
@@ -2405,7 +2405,7 @@ begin
       Ord(tch_platraise):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LPlat := Z_Malloc(SizeOf(plat_t), PU_LEVEL, nil);
+          LPlat := TZoneRoutines.Z_Malloc(SizeOf(plat_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(plat_t), LPlat);
           LPlat.sector := _restoresector(LPlat.sector);
           if Assigned(LPlat.sector) then
@@ -2421,7 +2421,7 @@ begin
       Ord(tch_light):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LLight := Z_Malloc(SizeOf(light_t), PU_LEVEL, nil);
+          LLight := TZoneRoutines.Z_Malloc(SizeOf(light_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(light_t), LLight);
           LLight.sector := _restoresector(LLight.sector);
           {if light.sector <> nil then
@@ -2436,7 +2436,7 @@ begin
       Ord(tch_verticaldoor):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LDoor := Z_Malloc(SizeOf(vldoor_t), PU_LEVEL, nil);
+          LDoor := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(vldoor_t), LDoor);
           LDoor.sector := _restoresector(LDoor.sector);
           if Assigned(LDoor.sector) then
@@ -2451,7 +2451,7 @@ begin
       Ord(tch_phase):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LPhase := Z_Malloc(SizeOf(phase_t), PU_LEVEL, nil);
+          LPhase := TZoneRoutines.Z_Malloc(SizeOf(phase_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(phase_t), LPhase);
           LPhase.sector := _restoresector(LPhase.sector);
           {if phase.sector <> nil then
@@ -2466,7 +2466,7 @@ begin
       Ord(tch_interpretacs):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LAcs := Z_Malloc(SizeOf(acs_t), PU_LEVEL, nil);
+          LAcs := TZoneRoutines.Z_Malloc(SizeOf(acs_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(acs_t), LAcs);
           LAcs.ip := @TAcsScriptRoutines.ActionCodeBase[NativeInt(LAcs.ip)];
           if NativeInt(LAcs.line) = -1 then
@@ -2485,7 +2485,7 @@ begin
       Ord(tch_rotatepoly):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LPolyevent := Z_Malloc(SizeOf(polyevent_t), PU_LEVEL, nil);
+          LPolyevent := TZoneRoutines.Z_Malloc(SizeOf(polyevent_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(polyevent_t), LPolyevent);
 
           if Assigned(LPolyevent.thinker._function.acp1) then
@@ -2497,7 +2497,7 @@ begin
       Ord(tch_buildpillar):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LPillar := Z_Malloc(SizeOf(pillar_t), PU_LEVEL, nil);
+          LPillar := TZoneRoutines.Z_Malloc(SizeOf(pillar_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(pillar_t), LPillar);
           LPillar.sector := _restoresector(LPillar.sector);
           if Assigned(LPillar.sector) then
@@ -2512,7 +2512,7 @@ begin
       Ord(tch_movepoly):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LPolyevent := Z_Malloc(SizeOf(polyevent_t), PU_LEVEL, nil);
+          LPolyevent := TZoneRoutines.Z_Malloc(SizeOf(polyevent_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(polyevent_t), LPolyevent);
 
           if Assigned(LPolyevent.thinker._function.acp1) then
@@ -2524,7 +2524,7 @@ begin
       Ord(tch_polydoor):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LPolydoor := Z_Malloc(SizeOf(polydoor_t), PU_LEVEL, nil);
+          LPolydoor := TZoneRoutines.Z_Malloc(SizeOf(polydoor_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(polydoor_t), LPolydoor);
 
           if Assigned(LPolydoor.thinker._function.acp1) then
@@ -2536,7 +2536,7 @@ begin
       Ord(tch_floorwaggle):
         begin
           TSaveGameRoutines.PADSAVEP;
-          LFloorwaggle := Z_Malloc(SizeOf(floorWaggle_t), PU_LEVEL, nil);
+          LFloorwaggle := TZoneRoutines.Z_Malloc(SizeOf(floorWaggle_t), PU_LEVEL, nil);
           TSerializer.P_GetRecord(pointer(TSaveGameRoutines.save_p), TypeInfo(floorWaggle_t), LFloorwaggle);
           LFloorwaggle.sector := _restoresector(LFloorwaggle.sector);
           if Assigned(LFloorwaggle.sector) then
@@ -2593,7 +2593,7 @@ var
 begin
   LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
   TScriptMainRoutines.PS_MapScriptSaveToFile(LFname);
-  LSz := fsize(LFname);
+  LSz := TDelphiRoutines.fsize(LFname);
   PInteger(TSaveGameRoutines.save_p)^ := LSz;
   TDelphiRoutines.incp(pointer(TSaveGameRoutines.save_p), SizeOf(integer));
   with TFile.Create(LFname, fOpenReadOnly) do

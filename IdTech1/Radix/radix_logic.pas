@@ -509,7 +509,7 @@ begin
     LThink := LThink.next;
   end;
 
-  LLogic := Z_Malloc(SizeOf(radixlevellogic_t), PU_LEVSPEC, nil);
+  LLogic := TZoneRoutines.Z_Malloc(SizeOf(radixlevellogic_t), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@LLogic.thinker);
   LLogic.thinker._function.acp1 := @T_RadixLevelLogic;
 end;

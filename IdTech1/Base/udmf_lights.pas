@@ -199,7 +199,7 @@ begin
 
     if outcome = TLightScriptedOutcome.Thinker then
     begin
-      light := Z_Malloc(sizeof(light_t), PU_LEVSPEC, nil);
+      light := TZoneRoutines.Z_Malloc(sizeof(light_t), PU_LEVSPEC, nil);
       light._type := _type;
       light.sector := @TSetupBaseRoutines.sectors[secNum];
       light.value1 := state.Value1;
@@ -234,7 +234,7 @@ var
   phaseindex: integer;
   phasebase: integer;
 begin
-  phase := Z_Malloc(SizeOf(phase_t), PU_LEVSPEC, nil);
+  phase := TZoneRoutines.Z_Malloc(SizeOf(phase_t), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@phase.thinker);
   phase.sector := sector;
   TLightPhase.Initialize(TEngineLightSector.Wrap(sector), base, index, LightSequenceProfile,

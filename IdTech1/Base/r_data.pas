@@ -110,13 +110,6 @@ function R_SafeTextureNumForName(const AName: string): integer;
 
 //==============================================================================
 //
-// R_NameForSideTexture
-//
-//==============================================================================
-function R_NameForSideTexture(const ASide: SmallInt): char8_t;
-
-//==============================================================================
-//
 // R_TextureNumForName
 //
 //==============================================================================
@@ -420,11 +413,6 @@ begin
   Result := TRendererData.R_SafeTextureNumForName(AName);
 end;
 
-function R_NameForSideTexture(const ASide: SmallInt): char8_t;
-begin
-  Result := TRendererData.R_NameForSideTexture(ASide);
-end;
-
 function R_TextureNumForName(const AName: string): integer;
 begin
   Result := TRendererData.R_TextureNumForName(AName);
@@ -685,7 +673,7 @@ class procedure TRendererData.R_GenerateComposite(const ATextureNumber: integer)
 var
   LBlock: PByteArray;
 begin
-  LBlock := Z_Malloc(texturecompositesize[ATextureNumber], PU_STATIC, @TRendererDefsState.texturecomposite[ATextureNumber]);
+  LBlock := TZoneRoutines.Z_Malloc(texturecompositesize[ATextureNumber], PU_STATIC, @TRendererDefsState.texturecomposite[ATextureNumber]);
 
   R_GenerateCompositeInto(ATextureNumber, LBlock);
 
@@ -1408,14 +1396,14 @@ begin
   // where the colormap is 0 the color is the nearest to black
   LColormapbytes := colormap_preparer.ReplaceZeros(LColormapbytes, aprox_black);
   LRules.StoreBaseColormaps(@LColormapbytes[0], LLength);
-  colormaps32 := Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
+  colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
   LRules.BuildInverseColormap(colormap_preparer, LColormapbytes, LColors);
 
   // JVAL: Mars fog sectors
   LLump := LRules.FindFogMapLump;
   LLength := TWadRoutines.W_LumpLength(LLump);
-  fog_colormaps := Z_Malloc(LLength, PU_STATIC, nil);
-  fog_colormaps32 := Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
+  fog_colormaps := TZoneRoutines.Z_Malloc(LLength, PU_STATIC, nil);
+  fog_colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
   SetLength(LFogbytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LFogbytes[0]);
   LFogdata := colormap_preparer.PrepareFog(LFogbytes, LColormapbytes, aprox_black, LColors);

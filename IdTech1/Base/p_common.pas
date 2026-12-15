@@ -12534,7 +12534,7 @@ begin
     exit;
 
   actor.translationname := ShortString(actor.state.params.StrVal[0]);
-  R_InitMobjTranslation(actor);
+  TRendererTranslations.R_InitMobjTranslation(actor);
 end;
 
 //==============================================================================

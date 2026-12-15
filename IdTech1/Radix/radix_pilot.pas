@@ -334,7 +334,7 @@ begin
   TRadixPilotSoundRoutines.RX_PilotSoundsReset;
   TRadixPhysicsRoutines.RX_PhysicsReset;
 
-  LPilot := Z_Malloc(SizeOf(radixpilot_t), PU_LEVSPEC, nil);
+  LPilot := TZoneRoutines.Z_Malloc(SizeOf(radixpilot_t), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@LPilot.thinker);
   LPilot.thinker._function.acp1 := @T_RadixPilot;
 end;

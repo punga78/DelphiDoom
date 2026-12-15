@@ -78,7 +78,7 @@ begin
     Exit;
   end;
 
-  TSetupBaseRoutines.vanillasegs := Z_Malloc(TSetupBaseRoutines.numvanillasegs * SizeOf(vanillaseg_t), PU_LEVEL, nil);
+  TSetupBaseRoutines.vanillasegs := TZoneRoutines.Z_Malloc(TSetupBaseRoutines.numvanillasegs * SizeOf(vanillaseg_t), PU_LEVEL, nil);
   TDelphiRoutines.memset(TSetupBaseRoutines.vanillasegs, 0, TSetupBaseRoutines.numvanillasegs * SizeOf(vanillaseg_t));
 
   for LIndex := 0 to TSetupBaseRoutines.numvanillasegs - 1 do
@@ -116,7 +116,7 @@ begin
     Exit;
   end;
 
-  TSetupBaseRoutines.vanillasubsectors := Z_Malloc(TSetupBaseRoutines.numvanillasubsectors * SizeOf(vanillasubsector_t), PU_LEVEL, nil);
+  TSetupBaseRoutines.vanillasubsectors := TZoneRoutines.Z_Malloc(TSetupBaseRoutines.numvanillasubsectors * SizeOf(vanillasubsector_t), PU_LEVEL, nil);
   TDelphiRoutines.memset(TSetupBaseRoutines.vanillasubsectors, 0, TSetupBaseRoutines.numvanillasubsectors * SizeOf(vanillasubsector_t));
 
   for LIndex := 0 to TSetupBaseRoutines.numvanillasubsectors - 1 do
@@ -143,7 +143,7 @@ begin
     Exit;
   end;
 
-  TSetupBaseRoutines.vanillanodes := Z_Malloc(TSetupBaseRoutines.numvanillanodes * SizeOf(vanillanode_t), PU_LEVEL, nil);
+  TSetupBaseRoutines.vanillanodes := TZoneRoutines.Z_Malloc(TSetupBaseRoutines.numvanillanodes * SizeOf(vanillanode_t), PU_LEVEL, nil);
 
   for LIndex := 0 to TSetupBaseRoutines.numvanillanodes - 1 do
   begin

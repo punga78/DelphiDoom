@@ -173,9 +173,9 @@ var
   i: integer;
   pal: PByteArray;
 begin
-  TFinaleData.Palette := Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
-  TFinaleData.PaletteDelta := Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
-  TFinaleData.RealPalette := Z_Malloc(768 * SizeOf(byte), PU_STATIC, nil);
+  TFinaleData.Palette := TZoneRoutines.Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
+  TFinaleData.PaletteDelta := TZoneRoutines.Z_Malloc(768 * SizeOf(fixed_t), PU_STATIC, nil);
+  TFinaleData.RealPalette := TZoneRoutines.Z_Malloc(768 * SizeOf(byte), PU_STATIC, nil);
 
   pal := TWadRoutines.W_CacheLumpName('playpal', PU_STATIC);
 

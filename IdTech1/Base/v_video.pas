@@ -3229,7 +3229,7 @@ begin
   if Assigned(TVideoRoutines.default_palette) then
     exit;
 
-  TVideoRoutines.default_palette := Z_Malloc(256 * SizeOf(LongWord), PU_STATIC, nil);
+  TVideoRoutines.default_palette := TZoneRoutines.Z_Malloc(256 * SizeOf(LongWord), PU_STATIC, nil);
 
   LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   TScreenPalette.Unpack(System.PByte(LPlaypal), PCardinal(TVideoRoutines.default_palette));

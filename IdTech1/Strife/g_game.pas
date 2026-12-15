@@ -63,13 +63,6 @@ procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 
 //==============================================================================
 //
-// G_InitNew
-//
-//==============================================================================
-procedure G_InitNew(ASkill: skill_t; AMap: integer);
-
-//==============================================================================
-//
 // G_CmdNewGame
 //
 //==============================================================================
@@ -623,11 +616,6 @@ const
 procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 begin
   TGameRoutines.G_DeathMatchSpawnPlayer(APlayerNum);
-end;
-
-procedure G_InitNew(ASkill: skill_t; AMap: integer);
-begin
-  TGameRoutines.G_InitNew(ASkill, AMap);
 end;
 
 procedure G_CmdNewGame(const AParm1, AParm2: string);
@@ -2203,7 +2191,7 @@ var
 begin
   TGameSession.GameAction := ga_nothing;
 
-  if not fexists(loadpath) then
+  if not TDelphiRoutines.fexists(loadpath) then
   begin
     TGameRoutines.G_DoLoadLevel;
     exit;
@@ -2898,10 +2886,10 @@ var
   LDmname: string;
 begin
   LDmname := AName;
-  if not fexists(LDmname) then
+  if not TDelphiRoutines.fexists(LDmname) then
     if M_CheckParmCDROM then
       LDmname := CD_WORKDIR + LDmname;
-  if fexists(LDmname) then
+  if TDelphiRoutines.fexists(LDmname) then
   begin
     TGameSessionData.externaldemo := true;
     defdemoname := LDmname;

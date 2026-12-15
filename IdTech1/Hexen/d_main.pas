@@ -1369,7 +1369,7 @@ begin
           gwafname[len - 2] := 'G';
           gwafname[len - 1] := 'W';
           gwafname[len] := 'A';
-          if fexists(gwafname) then
+          if TDelphiRoutines.fexists(gwafname) then
             TMainLocalRoutines.wadfiles.Add(gwafname)
           else
           begin
@@ -1378,7 +1378,7 @@ begin
             path := path + 'BSP\';
             MkDir(path);
             gwafname := path + fname(gwafname);
-            if fexists(gwafname) then
+            if TDelphiRoutines.fexists(gwafname) then
               TMainLocalRoutines.wadfiles.Add(gwafname)
             else if TMainLocalRoutines.D_GlbspRunner.BuildGlFriendly(fname2, gwafname) then
               TMainLocalRoutines.wadfiles.Add(gwafname);
@@ -1463,7 +1463,7 @@ var
   ddsyswad: string;
 begin
   ddsyswad := TMainRoutines.D_FileInDoomPath(SYSWAD);
-  if fexists(ddsyswad) then
+  if TDelphiRoutines.fexists(ddsyswad) then
     TMainRoutines.D_AddFile(ddsyswad)
   else
     I_Warning('D_AddSystemWAD(): System WAD %s not found.'#13#10, [SYSWAD]);
@@ -2685,7 +2685,7 @@ begin
   begin
     if autostart or TGameSession.NetGame then
     begin
-      G_InitNew(startskill, startepisode, startmap);
+      TGameRoutines.G_InitNew(startskill, startepisode, startmap);
     end
     else
       D_StartTitle; // start up intro loop

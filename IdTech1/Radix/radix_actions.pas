@@ -679,9 +679,9 @@ begin
 
   if Assigned(LS1) then
   begin
-    LParms.new_switch_bitmap_top1 := R_NameForSideTexture(LS1.toptexture);
-    LParms.new_switch_bitmap_bot1 := R_NameForSideTexture(LS1.bottomtexture);
-    LParms.new_switch_bitmap_mid1 := R_NameForSideTexture(LS1.midtexture);
+    LParms.new_switch_bitmap_top1 := TRendererData.R_NameForSideTexture(LS1.toptexture);
+    LParms.new_switch_bitmap_bot1 := TRendererData.R_NameForSideTexture(LS1.bottomtexture);
+    LParms.new_switch_bitmap_mid1 := TRendererData.R_NameForSideTexture(LS1.midtexture);
   end
   else
   begin
@@ -692,9 +692,9 @@ begin
 
   if Assigned(LS2) then
   begin
-    LParms.new_switch_bitmap_top2 := R_NameForSideTexture(LS2.toptexture);
-    LParms.new_switch_bitmap_bot2 := R_NameForSideTexture(LS2.bottomtexture);
-    LParms.new_switch_bitmap_mid2 := R_NameForSideTexture(LS2.midtexture);
+    LParms.new_switch_bitmap_top2 := TRendererData.R_NameForSideTexture(LS2.toptexture);
+    LParms.new_switch_bitmap_bot2 := TRendererData.R_NameForSideTexture(LS2.bottomtexture);
+    LParms.new_switch_bitmap_mid2 := TRendererData.R_NameForSideTexture(LS2.midtexture);
   end
   else
   begin

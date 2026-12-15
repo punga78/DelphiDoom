@@ -660,7 +660,7 @@ begin
   precalc32op1A[0] := nil;
   for j := 1 to 255 do
   begin
-    precalc32op1A[j] := Z_Malloc(SizeOf(precalc32op1_t), PU_STATIC, nil);
+    precalc32op1A[j] := TZoneRoutines.Z_Malloc(SizeOf(precalc32op1_t), PU_STATIC, nil);
     for i := 0 to 255 do
       precalc32op1A[j][i] := (255 - i) * j;
   end;

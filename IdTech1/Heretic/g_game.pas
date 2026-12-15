@@ -56,13 +56,6 @@ procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 
 //==============================================================================
 //
-// G_InitNew
-//
-//==============================================================================
-procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-
-//==============================================================================
-//
 // G_CmdNewGame
 //
 //==============================================================================
@@ -607,11 +600,6 @@ var
 procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 begin
   TGameRoutines.G_DeathMatchSpawnPlayer(APlayerNum);
-end;
-
-procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-begin
-  TGameRoutines.G_InitNew(ASkill, AEpisode, AMap);
 end;
 
 procedure G_CmdNewGame(const AParm1, AParm2: string);
@@ -2346,7 +2334,7 @@ begin
   TGameSession.GameAction := ga_nothing;
 
   savename := TGameRoutines.G_GetSaveName(savename);
-  if not fexists(savename) then
+  if not TDelphiRoutines.fexists(savename) then
   begin
     I_Warning('Can not open %s'#13#10, [savename]);
     exit;
@@ -2931,10 +2919,10 @@ var
   LDmname: string;
 begin
   LDmname := AName;
-  if not fexists(LDmname) then
+  if not TDelphiRoutines.fexists(LDmname) then
     if M_CheckParmCDROM then
       LDmname := CD_WORKDIR + LDmname;
-  if fexists(LDmname) then
+  if TDelphiRoutines.fexists(LDmname) then
   begin
     TGameSessionData.externaldemo := true;
     defdemoname := LDmname;

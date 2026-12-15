@@ -325,7 +325,7 @@ begin
     // Check if the texture cache exists
     // (a PK3 with only flats has no texture WAD)
     LPatchesCached := LTextureNames.Count = 0;
-    if (not LPatchesCached) and fexists(LPatchFileName) then
+    if (not LPatchesCached) and TDelphiRoutines.fexists(LPatchFileName) then
     begin
       LReader := TWadReader.Create;
       LReader.OpenWadFile(LPatchFileName);
@@ -343,7 +343,7 @@ begin
       itoa(pk3_hash.Compute(LFlatNames.Text)) + '.wad';
     // Check if the flat cache exists
     LFlatsCached := False;
-    if fexists(LFlatFileName) then
+    if TDelphiRoutines.fexists(LFlatFileName) then
     begin
       LReader := TWadReader.Create;
       LReader.OpenWadFile(LFlatFileName);

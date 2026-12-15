@@ -773,7 +773,7 @@ var
   LOnmidfloor: Boolean;
   LSpawnfloorheight, LSpawnceilingheight: fixed_t;  // JVAL: Slopes
 begin
-  LMobj := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
+  LMobj := TZoneRoutines.Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
 
   TDelphiRoutines.ZeroMemory(LMobj, SizeOf(mobj_t));
 
@@ -813,7 +813,7 @@ begin
   LMobj.splash_group := LInfo.splash_group;
   LMobj.bloodcolor := LInfo.bloodcolor;
   LMobj.translationname := LInfo.translationname;
-  R_InitMobjTranslation(LMobj);
+  TRendererTranslations.R_InitMobjTranslation(LMobj);
 
   if TMobjGameRules.HasReactionTime then
     LMobj.reactiontime := LInfo.reactiontime;

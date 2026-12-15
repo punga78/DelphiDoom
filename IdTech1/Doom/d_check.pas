@@ -369,7 +369,7 @@ class function TWadCheckRoutines.D_FileCRC32(const AFileName: string): string;
 var
   LStream: TFileStream;
 begin
-  if not fexists(AFileName) then
+  if not TDelphiRoutines.fexists(AFileName) then
   begin
     Result := 'DEADDEAD';
     Exit;
@@ -397,7 +397,7 @@ var
   LSize: integer;
   LIndex: integer;
 begin
-  if not fexists(AFileName) then
+  if not TDelphiRoutines.fexists(AFileName) then
   begin
     Result := false;
     Exit;
@@ -541,7 +541,7 @@ var
   LSize: integer;
   LIndex: integer;
 begin
-  if not fexists(AFileName) then
+  if not TDelphiRoutines.fexists(AFileName) then
   begin
     Result := false;
     Exit;

@@ -259,7 +259,7 @@ begin
   LText := TDStringList.Create;
   try
     // read the file in, overriding any set defaults
-    if fexists(FFileName) then
+    if TDelphiRoutines.fexists(FFileName) then
       LText.LoadFromFile(FFileName);
 
     if LText.Count > 1 then

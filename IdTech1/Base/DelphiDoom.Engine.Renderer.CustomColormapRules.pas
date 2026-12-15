@@ -78,7 +78,7 @@ end;
 
 procedure TRendererCustomColormapRules.StoreBaseColormaps(const ABytes: Pointer; const ALength: Integer);
 begin
-  TRendererData.def_colormaps := Z_Malloc(ALength, PU_STATIC, nil);
+  TRendererData.def_colormaps := TZoneRoutines.Z_Malloc(ALength, PU_STATIC, nil);
   TDelphiRoutines.memcpy(TRendererData.def_colormaps, ABytes, ALength);
   TVideoRoutines.v_translation := TRendererData.def_colormaps;
 end;

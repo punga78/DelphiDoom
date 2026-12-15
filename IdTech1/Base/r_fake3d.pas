@@ -197,13 +197,13 @@ begin
 
   if not Assigned(TRendererFake3DData.f3dinfobuffer[AL]) then
   begin
-    TRendererFake3DData.f3dinfobuffer[AL] := Z_Malloc(SizeOf(f3dinfo_t), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].ylookup := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].yPresent := Z_Malloc(SCREENHEIGHT * SizeOf(boolean), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].left := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].right := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].fracstep := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    TRendererFake3DData.f3dinfobuffer[AL].xclip := Z_Malloc(SCREENWIDTH * SizeOf(smallint), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL] := TZoneRoutines.Z_Malloc(SizeOf(f3dinfo_t), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].ylookup := TZoneRoutines.Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].yPresent := TZoneRoutines.Z_Malloc(SCREENHEIGHT * SizeOf(boolean), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].left := TZoneRoutines.Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].right := TZoneRoutines.Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].fracstep := TZoneRoutines.Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    TRendererFake3DData.f3dinfobuffer[AL].xclip := TZoneRoutines.Z_Malloc(SCREENWIDTH * SizeOf(smallint), PU_STATIC, nil);
   end;
 
   LF3d := TRendererFake3DData.f3dinfobuffer[AL];

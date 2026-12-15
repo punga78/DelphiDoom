@@ -394,7 +394,7 @@ begin
     exit;
   end;
 
-  THexenAnimData.LightningLightLevels := Z_Malloc(LSectorCount * SizeOf(integer), PU_LEVEL, nil);
+  THexenAnimData.LightningLightLevels := TZoneRoutines.Z_Malloc(LSectorCount * SizeOf(integer), PU_LEVEL, nil);
   THexenAnimData.NextLightningFlash := ((TEngineRandomRoutines.P_Random and 15) + 5) * TICRATE; // don't flash at level start
 end;
 

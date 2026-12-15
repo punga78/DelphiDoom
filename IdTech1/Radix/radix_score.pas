@@ -166,7 +166,7 @@ var
 begin
   RX_ScoreTable.Clear;
   LFname := M_SaveFileName(APPNAME + SCOREFILEEXT);
-  if fexists(LFname) then
+  if TDelphiRoutines.fexists(LFname) then
     try
       LBad := RX_ScoreTable.Decode(System.IOUtils.TFile.ReadAllBytes(LFname));
       if LBad > 0 then
@@ -181,7 +181,7 @@ begin
     end;
 
   LFname := M_SaveFileName(APPNAME + PILOTFILEEXT);
-  if fexists(LFname) then
+  if TDelphiRoutines.fexists(LFname) then
     try
       LName := System.IOUtils.TFile.ReadAllBytes(LFname);
       if Length(LName) > PILOTNAMESIZE then

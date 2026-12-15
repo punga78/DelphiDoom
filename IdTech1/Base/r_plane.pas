@@ -727,9 +727,9 @@ begin
   begin
 {$IFNDEF OPENGL}
     TRendererPlane.visplanes[TRendererPlane.lastvisplane].top := Pvisindex_tArray(
-      Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
+      TZoneRoutines.Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     TRendererPlane.visplanes[TRendererPlane.lastvisplane].bottom := Pvisindex_tArray(
-      Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
+      TZoneRoutines.Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     // Clear visplane
     TDelphiRoutines.memset(@TRendererPlane.visplanes[TRendererPlane.lastvisplane].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
     TDelphiRoutines.memset(@TRendererPlane.visplanes[TRendererPlane.lastvisplane].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));

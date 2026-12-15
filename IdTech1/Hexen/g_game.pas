@@ -53,13 +53,6 @@ procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 
 //==============================================================================
 //
-// G_InitNew
-//
-//==============================================================================
-procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-
-//==============================================================================
-//
 // G_CmdNewGame
 //
 //==============================================================================
@@ -519,11 +512,6 @@ var
 procedure G_DeathMatchSpawnPlayer(APlayerNum: integer);
 begin
   TGameRoutines.G_DeathMatchSpawnPlayer(APlayerNum);
-end;
-
-procedure G_InitNew(ASkill: skill_t; AEpisode: integer; AMap: integer);
-begin
-  TGameRoutines.G_InitNew(ASkill, AEpisode, AMap);
 end;
 
 procedure G_CmdNewGame(const AParm1, AParm2: string);

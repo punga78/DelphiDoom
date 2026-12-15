@@ -955,11 +955,11 @@ begin
     exit;
   end;
 
-  ADialogs := Z_Malloc(ANumDialogs * SizeOf(mapdialog_t), ATag, nil);
+  ADialogs := TZoneRoutines.Z_Malloc(ANumDialogs * SizeOf(mapdialog_t), ATag, nil);
 
   if LOldFormat then
   begin
-    LOldDialogs := Z_Malloc(LLumpLength, PU_STATIC, nil);
+    LOldDialogs := TZoneRoutines.Z_Malloc(LLumpLength, PU_STATIC, nil);
     TWadRoutines.W_ReadLump(LLumpNumber, LOldDialogs);
     TDelphiRoutines.ZeroMemory(ADialogs, ANumDialogs * SizeOf(mapdialog_t));
     for LIndex := 0 to ANumDialogs - 1 do

@@ -41,13 +41,6 @@ uses
 //==============================================================================
 procedure S_InitSequenceScript;
 
-//==============================================================================
-//
-// S_StartSequence
-//
-//==============================================================================
-procedure S_StartSequence(AMobj: Pmobj_t; ASequence: integer);
-
 type
   Pseqnode_t = ^seqnode_t;
   seqnode_t = record // stile-ok: S05, S06 record storico del motore
@@ -297,7 +290,7 @@ begin
       if LInSequence <> -1 then
         I_Warning('S_InitSequenceScript():  Nested Script Error'#13#10);
 
-      LTempDataStart := PIntegerArray(Z_Malloc(SS_TEMPBUFFER_SIZE, PU_STATIC, nil));
+      LTempDataStart := PIntegerArray(TZoneRoutines.Z_Malloc(SS_TEMPBUFFER_SIZE, PU_STATIC, nil));
       TDelphiRoutines.memset(LTempDataStart, 0, SS_TEMPBUFFER_SIZE);
       LTempDataPtr := @LTempDataStart[0];
       LIndex := 0;
@@ -408,7 +401,7 @@ begin
       LTempDataPtr^ := Ord(SS_CMD_END);
       inc(LTempDataPtr);
       LDataSize := NativeInt(LTempDataPtr) - NativeInt(LTempDataStart);
-      TSoundSequenceData.SequenceData[LFreeSequence] := PIntegerArray(Z_Malloc(LDataSize, PU_STATIC, nil));
+      TSoundSequenceData.SequenceData[LFreeSequence] := PIntegerArray(TZoneRoutines.Z_Malloc(LDataSize, PU_STATIC, nil));
       TDelphiRoutines.memcpy(TSoundSequenceData.SequenceData[LFreeSequence], LTempDataStart, LDataSize);
       Z_Free(LTempDataStart);
       LInSequence := -1;
@@ -438,7 +431,7 @@ var
   LNode: Pseqnode_t;
 begin
   S_StopSequence(AMobj); // Stop any previous sequence
-  LNode := Pseqnode_t(Z_Malloc(SizeOf(seqnode_t), PU_STATIC, nil));
+  LNode := Pseqnode_t(TZoneRoutines.Z_Malloc(SizeOf(seqnode_t), PU_STATIC, nil));
   LNode.sequencePtr := @TSoundSequenceData.SequenceData[SequenceTranslate[ASequence].scriptNum][0];
   LNode.sequence := ASequence;
   LNode.mobj := AMobj;
@@ -668,11 +661,6 @@ end;
 procedure S_InitSequenceScript;
 begin
   TSoundSequenceRoutines.S_InitSequenceScript;
-end;
-
-procedure S_StartSequence(AMobj: Pmobj_t; ASequence: integer);
-begin
-  TSoundSequenceRoutines.S_StartSequence(AMobj, ASequence);
 end;
 
 end.

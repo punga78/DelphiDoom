@@ -539,7 +539,7 @@ begin
     if TMapCheck.MaxSpecHit = 0 then
     begin
       TMapCheck.MaxSpecHit := 64;
-      TMapCheck.SpecHit := Z_Malloc(64 * SizeOf(Pline_t), PU_STATIC, nil);
+      TMapCheck.SpecHit := TZoneRoutines.Z_Malloc(64 * SizeOf(Pline_t), PU_STATIC, nil);
     end
     else if TMapCheck.NumSpecHit = TMapCheck.MaxSpecHit then
     begin
@@ -637,7 +637,7 @@ begin
     if TMapCheck.MaxSpecHit = 0 then
     begin
       TMapCheck.MaxSpecHit := 64;
-      TMapCheck.SpecHit := Z_Malloc(64 * SizeOf(Pline_t), PU_STATIC, nil);
+      TMapCheck.SpecHit := TZoneRoutines.Z_Malloc(64 * SizeOf(Pline_t), PU_STATIC, nil);
     end
     else if TMapCheck.NumSpecHit = TMapCheck.MaxSpecHit then
     begin

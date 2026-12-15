@@ -82,7 +82,7 @@ begin
   TGlTextureRoutines.last_gltexture := nil;
   if not Assigned(TGlLightsData.lighttexture) then
   begin
-    TGlLightsData.lighttexture := Z_Malloc(SizeOf(GLTexture), PU_STATIC, nil);
+    TGlLightsData.lighttexture := TZoneRoutines.Z_Malloc(SizeOf(GLTexture), PU_STATIC, nil);
     ZeroMemory(TGlLightsData.lighttexture, SizeOf(GLTexture));
     TGlLightsData.lighttexture.mipmap := TGlTextureRoutines.use_mipmapping;
     TGlLightsData.lighttexture.realtexwidth := LIGHTBOOSTSIZE;

@@ -144,7 +144,7 @@ begin
   TRendererSubsectorsData.p_in_ss_height := grid.Height;
 
   p_in_ss_size := TRendererSubsectorsData.p_in_ss_width * TRendererSubsectorsData.p_in_ss_height;
-  TRendererSubsectorsData.pointinsubsector := Z_Malloc(p_in_ss_size * SizeOf(Psubsector_t), PU_LEVEL, nil);
+  TRendererSubsectorsData.pointinsubsector := TZoneRoutines.Z_Malloc(p_in_ss_size * SizeOf(Psubsector_t), PU_LEVEL, nil);
   TDelphiRoutines.ZeroMemory(TRendererSubsectorsData.pointinsubsector, p_in_ss_size * SizeOf(Psubsector_t));
 
   // the lookup of the renderer keeps pointers: it is read for every object

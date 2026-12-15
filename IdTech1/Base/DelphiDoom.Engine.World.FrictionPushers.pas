@@ -185,7 +185,7 @@ class procedure TFrictionPusherRoutines.Add_Friction(AFriction: integer; AMovefa
 var
   LF: Pfriction_t;
 begin
-  LF := Z_Malloc(SizeOf(friction_t), PU_LEVSPEC, nil);
+  LF := TZoneRoutines.Z_Malloc(SizeOf(friction_t), PU_LEVSPEC, nil);
 
   LF.thinker._function.acp1 := @TFrictionPusherRoutines.T_Friction;
   LF.friction := AFriction;
@@ -521,7 +521,7 @@ class procedure TFrictionPusherRoutines.Add_Pusher(A_type: pushertype_e; AX_mag,
 var
   LP: Ppusher_t;
 begin
-  LP := Z_Malloc(SizeOf(pusher_t), PU_LEVSPEC, nil);
+  LP := TZoneRoutines.Z_Malloc(SizeOf(pusher_t), PU_LEVSPEC, nil);
 
   LP.thinker._function.acp1 := @TFrictionPusherRoutines.T_Pusher;
   LP.source := ASource;

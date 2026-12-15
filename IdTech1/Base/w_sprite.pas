@@ -279,7 +279,7 @@ begin
     end;
   end;
 
-  result := Z_Malloc(Length(LPatch), ATag, AUser);
+  result := TZoneRoutines.Z_Malloc(Length(LPatch), ATag, AUser);
   TDelphiRoutines.memcpy(result, @LPatch[0], Length(LPatch));
 end;
 
@@ -417,7 +417,7 @@ begin
     Z_Free(LTrn.sprites[LFreespot].data);
 
   LSz := Z_Size(LPatch);
-  LNewpatch := Z_Malloc(LSz, ATag, @LTrn.sprites[LFreespot].data);
+  LNewpatch := TZoneRoutines.Z_Malloc(LSz, ATag, @LTrn.sprites[LFreespot].data);
   TDelphiRoutines.memcpy(LNewpatch, LPatch, LSz);
 
   LFtrans := AFtranslation;

@@ -159,7 +159,7 @@ begin
       LFound := TSfxWaveParser.ParseFile(LBytes, LSfx.name, FLog, LChunks);
       if LChunks.DataFound then
       begin
-        LSfx.data := Z_Malloc(LChunks.DataLength, PU_SOUND, @LSfx.data);
+        LSfx.data := TZoneRoutines.Z_Malloc(LChunks.DataLength, PU_SOUND, @LSfx.data);
         if LChunks.DataLength > 0 then
           Move(LBytes[LChunks.DataOffset], LSfx.data^, LChunks.DataLength);
       end;

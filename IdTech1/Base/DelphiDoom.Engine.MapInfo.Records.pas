@@ -147,7 +147,7 @@ begin
     AEngineEntry.numbossactions := Length(AEntry.BossActions);
   if AEngineEntry.numbossactions > 0 then
   begin
-    AEngineEntry.bossactions := Z_Malloc(SizeOf(bossaction_t) * AEngineEntry.numbossactions,
+    AEngineEntry.bossactions := TZoneRoutines.Z_Malloc(SizeOf(bossaction_t) * AEngineEntry.numbossactions,
       PU_STATIC, nil);
     for LIndex := 0 to AEngineEntry.numbossactions - 1 do
     begin
@@ -168,7 +168,7 @@ begin
   TUMapInfoState.default_mapinfo.mapcount := FCatalog.DefaultCount;
   if TUMapInfoState.default_mapinfo.mapcount > 0 then
   begin
-    TUMapInfoState.default_mapinfo.maps := Z_Malloc(SizeOf(mapentry_t) * TUMapInfoState.default_mapinfo.mapcount, PU_LEVEL, nil);
+    TUMapInfoState.default_mapinfo.maps := TZoneRoutines.Z_Malloc(SizeOf(mapentry_t) * TUMapInfoState.default_mapinfo.mapcount, PU_LEVEL, nil);
     for LIndex := 0 to TUMapInfoState.default_mapinfo.mapcount - 1 do
       MakeMapEntry(FCatalog.GetDefault(LIndex), @TUMapInfoState.default_mapinfo.maps[LIndex]);
   end;
@@ -177,7 +177,7 @@ begin
   TUMapInfoState.u_mapinfo.mapcount := FCatalog.MapCount;
   if TUMapInfoState.u_mapinfo.mapcount > 0 then
   begin
-    TUMapInfoState.u_mapinfo.maps := Z_Malloc(SizeOf(mapentry_t) * TUMapInfoState.u_mapinfo.mapcount, PU_STATIC, nil);
+    TUMapInfoState.u_mapinfo.maps := TZoneRoutines.Z_Malloc(SizeOf(mapentry_t) * TUMapInfoState.u_mapinfo.mapcount, PU_STATIC, nil);
     for LIndex := 0 to TUMapInfoState.u_mapinfo.mapcount - 1 do
       MakeMapEntry(FCatalog.GetMap(LIndex), @TUMapInfoState.u_mapinfo.maps[LIndex]);
   end;

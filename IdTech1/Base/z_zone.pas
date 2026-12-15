@@ -69,13 +69,6 @@ procedure Z_ConfigureZone(const AAllocator: IZoneAllocator);
 
 //==============================================================================
 //
-// Z_Malloc
-//
-//==============================================================================
-function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
-
-//==============================================================================
-//
 // Z_Realloc
 //
 //==============================================================================
@@ -205,11 +198,6 @@ var
 procedure Z_ConfigureZone(const AAllocator: IZoneAllocator);
 begin
   TZoneRoutines.Z_ConfigureZone(AAllocator);
-end;
-
-function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
-begin
-  Result := TZoneRoutines.Z_Malloc(ASize, ATag, AUser);
 end;
 
 function Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer;

@@ -2021,7 +2021,7 @@ begin
   for i := 0 to Ord(load_end) - 1 do
   begin
     TDelphiRoutines.ZeroMemory(@TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t));
-    if fexists(THexenSaveRoutines.SV_GetSaveGameName(i)) then
+    if TDelphiRoutines.fexists(THexenSaveRoutines.SV_GetSaveGameName(i)) then
     begin
       savegamestrings[i] := THexenSaveRoutines.SV_GetSaveGameDescription(i);
       LoadMenu[i].status := 1;

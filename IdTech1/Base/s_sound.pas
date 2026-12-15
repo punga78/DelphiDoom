@@ -981,9 +981,9 @@ begin
   if numChannels > MAX_NUMCHANNELS then
     numChannels := MAX_NUMCHANNELS; // JVAL: Set the maximum number of channels
 
-  TSoundData.channels := Z_Malloc(numChannels * SizeOf(channel_t), PU_STATIC, nil);
+  TSoundData.channels := TZoneRoutines.Z_Malloc(numChannels * SizeOf(channel_t), PU_STATIC, nil);
   // From Woof: [FG] removed map objects may finish their sounds
-  TSoundData.sobjs := Z_Malloc(numChannels * SizeOf(degenmobj_t), PU_STATIC, nil);
+  TSoundData.sobjs := TZoneRoutines.Z_Malloc(numChannels * SizeOf(degenmobj_t), PU_STATIC, nil);
 
   // Free all channels for use
   for i := 0 to numChannels - 1 do
@@ -1763,7 +1763,7 @@ begin
 
   if usemp3 and (music.mp3stream <> nil) then
   begin
-    mp3header := Z_Malloc(SizeOf(mp3header_t), PU_MUSIC, nil);
+    mp3header := TZoneRoutines.Z_Malloc(SizeOf(mp3header_t), PU_MUSIC, nil);
     mp3header.ID := MP3MAGIC;
     mp3header.Stream := music.mp3stream;
     music.data := mp3header;

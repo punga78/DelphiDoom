@@ -340,7 +340,7 @@ begin
 
     // new floor thinker
     result := 1;
-    floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@floor.thinker);
     sec.floordata := floor;
     floor.thinker._function.acp1 := @T_MoveFloor;
@@ -520,7 +520,7 @@ begin
 
     // new floor thinker
     result := 1;
-    floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
     TDelphiRoutines.ZeroMemory(floor, SizeOf(floormove_t));
     TTickRoutines.P_AddThinker(@floor.thinker);
     sec.floordata := floor;
@@ -575,7 +575,7 @@ begin
 
         sec := tsec;
         secnum := newsecnum;
-        floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+        floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
         TDelphiRoutines.ZeroMemory(floor, SizeOf(floormove_t));
         TTickRoutines.P_AddThinker(@floor.thinker);
 
@@ -645,7 +645,7 @@ begin
       s3 := s2.lines[i].backsector;      // s3 is model sector for changes
 
       //  Spawn rising slime
-      floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+      floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
       TTickRoutines.P_AddThinker(@floor.thinker);
       s2.floordata := floor; //jff 2/22/98
       floor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
@@ -659,7 +659,7 @@ begin
       floor.floordestheight := s3.floorheight;
 
       //  Spawn lowering donut-hole pillar
-      floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+      floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
       TTickRoutines.P_AddThinker (@floor.thinker);
       s1.floordata := floor; //jff 2/22/98
       floor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
@@ -718,7 +718,7 @@ begin
       s3 := s2.lines[i].backsector;
 
       //  Spawn rising slime
-      floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+      floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
       TTickRoutines.P_AddThinker(@floor.thinker);
       s2.floordata := floor;
       floor.thinker._function.acp1 := @T_MoveFloor;
@@ -732,7 +732,7 @@ begin
       floor.floordestheight := s3.floorheight;
 
       //  Spawn lowering donut-hole
-      floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+      floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
       TTickRoutines.P_AddThinker(@floor.thinker);
       s1.floordata := floor;
       floor.thinker._function.acp1 := @T_MoveFloor;
@@ -777,7 +777,7 @@ begin
 
     // create and initialize new elevator thinker
     result := 1;
-    elevator := Z_Malloc(SizeOf(elevator_t), PU_LEVSPEC, nil);
+    elevator := TZoneRoutines.Z_Malloc(SizeOf(elevator_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@elevator.thinker);
     sec.floordata := elevator; //jff 2/22/98
     sec.ceilingdata := elevator; //jff 2/22/98

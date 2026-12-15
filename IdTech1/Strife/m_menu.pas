@@ -2036,7 +2036,7 @@ begin
     TDelphiRoutines.ZeroMemory(@TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t));
     fname := TSaveSlotRoutines.M_SafeFilePath(M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(i, '\name'));
     LoadMenu[i].status := 0;
-    if fexists(fname) then
+    if TDelphiRoutines.fexists(fname) then
     begin
       len := M_Files.ReadFile(fname, pointer(buf));
       if len = 32 then
@@ -2050,7 +2050,7 @@ begin
         LoadMenu[i].status := 1;
 
         fname := TSaveSlotRoutines.M_SafeFilePath(M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(i, '\sshot'));
-        if fexists(fname) then
+        if TDelphiRoutines.fexists(fname) then
         begin
           Z_Free(buf);
           len := M_Files.ReadFile(fname, pointer(buf));

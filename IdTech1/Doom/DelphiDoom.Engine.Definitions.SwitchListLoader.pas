@@ -98,7 +98,7 @@ begin
   LResolved := FSelector.Select(ReadTable, Episode);
 
   // JVAL: Removed size of switchlist limit
-  TSwitchRoutines.switchlist := Z_Malloc((Length(LResolved) * 2 + 1) * SizeOf(Integer), PU_STATIC, nil);
+  TSwitchRoutines.switchlist := TZoneRoutines.Z_Malloc((Length(LResolved) * 2 + 1) * SizeOf(Integer), PU_STATIC, nil);
   for LIndex := 0 to Length(LResolved) - 1 do
   begin
     TSwitchRoutines.switchlist[LIndex * 2] := LResolved[LIndex].Texture1;

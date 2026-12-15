@@ -206,7 +206,7 @@ var
 begin
   Trace('P_InitVanillaBlockLinks');
   LCount := SizeOf(Pmobj_t) * TSetupBaseRoutines.bmapwidth * TSetupBaseRoutines.bmapheight;
-  TSetupBaseRoutines.vanillablocklinks := Z_Malloc(LCount, PU_LEVEL, nil);
+  TSetupBaseRoutines.vanillablocklinks := TZoneRoutines.Z_Malloc(LCount, PU_LEVEL, nil);
   TDelphiRoutines.ZeroMemory(TSetupBaseRoutines.vanillablocklinks, LCount);
 end;
 
@@ -362,7 +362,7 @@ begin
   if LCount = 0 then
     Exit;
 
-  LMobjs := Z_Malloc(LCount * SizeOf(Pmobj_t), PU_STATIC, nil);
+  LMobjs := TZoneRoutines.Z_Malloc(LCount * SizeOf(Pmobj_t), PU_STATIC, nil);
   LIndex := 0;
   LThinker := TTickState.ThinkerCap.next;
   while LThinker <> @TTickState.ThinkerCap do

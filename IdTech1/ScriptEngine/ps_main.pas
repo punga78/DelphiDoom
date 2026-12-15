@@ -298,7 +298,7 @@ begin
     printf('Source file and destination file can not be the same.'#13#10);
     Exit;
   end;
-  if not fexists(ASource) then
+  if not TDelphiRoutines.fexists(ASource) then
   begin
     I_Warning('CmdCompileScript(): Source file %s not found.'#13#10, [ASource]);
     Exit;

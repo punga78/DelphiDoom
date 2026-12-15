@@ -1147,7 +1147,7 @@ begin
         continue;
 
       //  Spawn rising slime
-      floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+      floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
       TTickRoutines.P_AddThinker(@floor.thinker);
       s2.specialdata := floor;
       floor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
@@ -1161,7 +1161,7 @@ begin
       floor.floordestheight := s3.floorheight;
 
       //  Spawn lowering donut-hole
-      floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+      floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
       TTickRoutines.P_AddThinker(@floor.thinker);
       s1.specialdata := floor;
       floor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;

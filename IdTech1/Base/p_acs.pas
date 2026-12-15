@@ -289,7 +289,7 @@ begin
   end;
 
   ASize := Length(LCode);
-  Result := Z_Malloc(Length(LCode), PU_LEVEL, nil);
+  Result := TZoneRoutines.Z_Malloc(Length(LCode), PU_LEVEL, nil);
   Move(LCode[0], Result^, Length(LCode));
 end;
 

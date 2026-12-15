@@ -1831,7 +1831,7 @@ begin
     TIntermissionData.lnamessize := TIntermissionData.NUMCMAPS; // JVAL: VERSION 204
     TIntermissionData.lnames :=
       Ppatch_tPArray(
-        Z_Malloc(SizeOf(Ppatch_t) * TIntermissionData.NUMCMAPS, PU_STATIC, nil));
+        TZoneRoutines.Z_Malloc(SizeOf(Ppatch_t) * TIntermissionData.NUMCMAPS, PU_STATIC, nil));
     for i := 0 to TIntermissionData.NUMCMAPS - 1 do
     begin
       name := 'CWILV' + IntToStrZfill(2, i); // JVAL: was sprintf(name, 'CWILV%2.2d', i);
@@ -1843,7 +1843,7 @@ begin
     TIntermissionData.lnamessize := NUMMAPS; // JVAL: VERSION 204
     TIntermissionData.lnames :=
       Ppatch_tPArray(
-        Z_Malloc(SizeOf(Ppatch_t) * NUMMAPS, PU_STATIC, nil));
+        TZoneRoutines.Z_Malloc(SizeOf(Ppatch_t) * NUMMAPS, PU_STATIC, nil));
     for i := 0 to NUMMAPS - 1 do
     begin
       sprintf(name, 'WILV%d%d', [TIntermissionData.wbs.epsd, i]);

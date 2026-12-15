@@ -98,7 +98,7 @@ begin
   if not Assigned(LCheck) then
   begin
     LCheck := LActor.customparams;
-    LActor.customparams := Z_Malloc(SizeOf(mobjcustomparam_t), PU_LEVEL, nil);
+    LActor.customparams := TZoneRoutines.Z_Malloc(SizeOf(mobjcustomparam_t), PU_LEVEL, nil);
     LActor.customparams.name := ShortString(strupper(LName));
     LActor.customparams.value := AValue;
     LActor.customparams.next := LCheck;

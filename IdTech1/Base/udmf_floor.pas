@@ -299,7 +299,7 @@ begin
 
     // new floor thinker
     result := true;
-    floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
     TDelphiRoutines.memset(floor, 0, sizeof(floormove_t));
     TTickRoutines.P_AddThinker(@floor.thinker);
     sec.specialdata := floor;
@@ -476,7 +476,7 @@ begin
   if result then
   begin
 {$IFDEF HEXEN}
-    S_StartSequence(Pmobj_t(@floor.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(floor.sector.seqType));  // JVAL SOS
+    TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@floor.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(floor.sector.seqType));  // JVAL SOS
 {$ELSE}
     TSoundRoutines.S_StartSound(@floor.sector.soundorg, floor.sector.seqType);
 {$ENDIF}
@@ -615,7 +615,7 @@ begin
   // new floor thinker
   //
   height := height + TUdmfFloorData.StepDelta;
-  floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+  floor := TZoneRoutines.Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
   TDelphiRoutines.memset(floor, 0, SizeOf(floormove_t));
   TTickRoutines.P_AddThinker(@floor.thinker);
   sec.specialdata := floor;
@@ -647,7 +647,7 @@ begin
       end;
   end;
 {$IFDEF HEXEN}
-  S_StartSequence(Pmobj_t(@sec.soundorg), Ord(SEQ_PLATFORM) + Ord(sec.seqType));
+  TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@sec.soundorg), Ord(SEQ_PLATFORM) + Ord(sec.seqType));
 {$ELSE}
   TSoundRoutines.S_StartSound(@sec.soundorg, sec.seqType);
 {$ENDIF}
@@ -819,7 +819,7 @@ begin
     else
       newHeight := sec.floorheight + (args[2] shl FRACBITS);
 
-    pillar := Z_Malloc(SizeOf(pillar_t), PU_LEVSPEC, nil);
+    pillar := TZoneRoutines.Z_Malloc(SizeOf(pillar_t), PU_LEVSPEC, nil);
     sec.specialdata := pillar;
     TTickRoutines.P_AddThinker(@pillar.thinker);
     pillar.thinker._function.acp1 := @TH_BuildPillar;
@@ -846,7 +846,7 @@ begin
     pillar.direction := 1;
     pillar.crush := crush and (args[3] <> 0); // JVAL SOS
 {$IFDEF HEXEN}
-    S_StartSequence(Pmobj_t(@pillar.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(pillar.sector.seqType));
+    TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@pillar.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(pillar.sector.seqType));
 {$ELSE}
     TSoundRoutines.S_StartSound(@pillar.sector.soundorg, pillar.sector.seqType);
 {$ENDIF}
@@ -885,7 +885,7 @@ begin
       continue; // pillar isn't closed
 
     result := true;
-    pillar := Z_Malloc(SizeOf(pillar_t), PU_LEVSPEC, nil);
+    pillar := TZoneRoutines.Z_Malloc(SizeOf(pillar_t), PU_LEVSPEC, nil);
     sec.specialdata := pillar;
     TTickRoutines.P_AddThinker(@pillar.thinker);
     pillar.thinker._function.acp1 := @TH_BuildPillar;
@@ -917,7 +917,7 @@ begin
     end;
     pillar.direction := -1; // open the pillar
 {$IFDEF HEXEN}
-    S_StartSequence(Pmobj_t(@pillar.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(pillar.sector.seqType));
+    TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@pillar.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(pillar.sector.seqType));
 {$ELSE}
     TSoundRoutines.S_StartSound(@pillar.sector.soundorg, pillar.sector.seqType);
 {$ENDIF}
@@ -1042,7 +1042,7 @@ begin
       continue; // Already busy with another thinker
 
     result := true;
-    waggle := Z_Malloc(SizeOf(floorWaggle_t), PU_LEVSPEC, nil);
+    waggle := TZoneRoutines.Z_Malloc(SizeOf(floorWaggle_t), PU_LEVSPEC, nil);
     sector.specialdata := waggle;
     waggle.thinker._function.acp1 := @TH_FloorWaggle;
     waggle.sector := sector;

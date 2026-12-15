@@ -202,7 +202,7 @@ begin
       // number of colormaps of the game gets the last one repeated
       LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
       LBytes := colormap_preparer.ExpandRows(LBytes, NUMCOLORMAPS, LMaps);
-      TRendererColormapsState.customcolormaps[LIndex].colormap := Z_Malloc(Length(LBytes), PU_STATIC, nil);
+      TRendererColormapsState.customcolormaps[LIndex].colormap := TZoneRoutines.Z_Malloc(Length(LBytes), PU_STATIC, nil);
       TDelphiRoutines.memcpy(TRendererColormapsState.customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));
       TRendererColormapsState.customcolormaps[LIndex].lump := LLumps[LIndex];
       TRendererColormapsState.customcolormaps[LIndex].name := ShortString(LNames[LLumps[LIndex]]);

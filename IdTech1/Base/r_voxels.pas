@@ -350,7 +350,7 @@ begin
   begin
     if buf2[i].color <> 0 then
     begin
-      rover := Z_Malloc(SizeOf(voxelcolumn_t), PU_STATIC, nil);
+      rover := TZoneRoutines.Z_Malloc(SizeOf(voxelcolumn_t), PU_STATIC, nil);
       rover.topdelta := i * mip;
       rover.fixeddelta := rover.topdelta * FRACUNIT;
       rover.next := nil;
@@ -733,7 +733,7 @@ begin
       end;
   end;
 
-  mip.anglesortorder[an] := Z_Malloc(mip.numcolumns * SizeOf(word), PU_STATIC, nil);
+  mip.anglesortorder[an] := TZoneRoutines.Z_Malloc(mip.numcolumns * SizeOf(word), PU_STATIC, nil);
   distancetable := malloc(mip.numcolumns * SizeOf(distancetableitem_t));
 
   for i := 0 to mip.numcolumns - 1 do
@@ -749,7 +749,7 @@ begin
   for i := mip.numcolumns - 1 downto 0 do
     mip.anglesortorder[an][i] := distancetable[i].idx;
 
-  mip.columnssortorder[an] := Z_Malloc(mip.numcolumns * SizeOf(voxelcolumn_p), PU_STATIC, nil);
+  mip.columnssortorder[an] := TZoneRoutines.Z_Malloc(mip.numcolumns * SizeOf(voxelcolumn_p), PU_STATIC, nil);
   for i := 0 to mip.numcolumns - 1 do
     mip.columnssortorder[an][i] := mip.columns[mip.anglesortorder[an][i]];
 
@@ -794,7 +794,7 @@ var
   skip: boolean;
   sz: integer;
 begin
-  result := Z_Malloc(SizeOf(voxelcolumns_t), PU_STATIC, nil);
+  result := TZoneRoutines.Z_Malloc(SizeOf(voxelcolumns_t), PU_STATIC, nil);
   vbuf := malloc(SizeOf(voxelbuffer2D_t));
   buf := TDPointerList.Create;
   mid := voxelsize div 2;
@@ -832,7 +832,7 @@ begin
   if buf.Count > 0 then
   begin
     sz := result.mips[0].numcolumns * SizeOf(voxelcolumn_p);
-    result.mips[0].columns := Z_Malloc(sz, PU_STATIC, nil);
+    result.mips[0].columns := TZoneRoutines.Z_Malloc(sz, PU_STATIC, nil);
     TDelphiRoutines.memcpy(@result.mips[0].columns[0], buf.List, sz);
 {    for i := 0 to buf.Count - 1 do
       result.mips[0].columns[i] := voxelcolumn_p(buf.Numbers[i]);}
@@ -958,7 +958,7 @@ begin
   if buf.Count > 0 then
   begin
     sz := result.mips[1].numcolumns * SizeOf(voxelcolumn_p);
-    result.mips[1].columns := Z_Malloc(sz, PU_STATIC, nil);
+    result.mips[1].columns := TZoneRoutines.Z_Malloc(sz, PU_STATIC, nil);
     TDelphiRoutines.memcpy(@result.mips[1].columns[0], buf.List, sz);
 {    for i := 0 to buf.Count - 1 do
       result.mips[1].columns[i] := voxelcolumn_p(buf.Numbers[i]);}
@@ -1060,7 +1060,7 @@ begin
   if buf.Count > 0 then
   begin
     sz := result.mips[2].numcolumns * SizeOf(voxelcolumn_p);
-    result.mips[2].columns := Z_Malloc(sz, PU_STATIC, nil);
+    result.mips[2].columns := TZoneRoutines.Z_Malloc(sz, PU_STATIC, nil);
     TDelphiRoutines.memcpy(@result.mips[2].columns[0], buf.List, sz);
 {    result.mips[2].columns := Z_Malloc(result.mips[2].numcolumns * SizeOf(voxelcolumn_p), PU_STATIC, nil);
     for i := 0 to buf.Count - 1 do

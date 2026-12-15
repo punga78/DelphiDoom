@@ -437,7 +437,7 @@ begin
     LThinker := LThinker.next;
   end;
 
-  LRace := Z_Malloc(SizeOf(TSpeedRaceThinker), PU_LEVSPEC, nil);
+  LRace := TZoneRoutines.Z_Malloc(SizeOf(TSpeedRaceThinker), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@LRace.thinker);
   LRace.thinker._function.acp1 := @T_SpeedRace;
   // out of the tail, in after the head

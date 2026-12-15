@@ -383,7 +383,7 @@ begin
   else
     I_Error('EV_RotatePoly(): Invalid polyobj num: %d', [polyNum]);
 
-  pe := Z_Malloc(SizeOf(polyevent_t), PU_LEVSPEC, nil);
+  pe := TZoneRoutines.Z_Malloc(SizeOf(polyevent_t), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@pe.thinker);
   pe.thinker._function.acp1 := @TH_RotatePoly;
   pe.polyobj := polyNum;
@@ -399,7 +399,7 @@ begin
   pe.speed := TDelphiRoutines._SHR(args[1] * direction * (ANG90 div 64), 3);
   poly.specialdata := pe;
 {$IFDEF HEXEN}
-  S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+  TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
   TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -411,7 +411,7 @@ begin
     begin // mirroring poly is already in motion
       break;
     end;
-    pe := Z_Malloc(SizeOf(polyevent_t), PU_LEVSPEC, nil);
+    pe := TZoneRoutines.Z_Malloc(SizeOf(polyevent_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@pe.thinker);
     pe.thinker._function.acp1 := @TH_RotatePoly;
     poly.specialdata := pe;
@@ -444,7 +444,7 @@ begin
     pe.speed := TDelphiRoutines._SHR(args[1] * direction * (ANG90 div 64), 3);
     polyNum := mirror;
 {$IFDEF HEXEN}
-    S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+    TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
     TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -519,7 +519,7 @@ begin
   end
   else
     I_Error('EV_MovePoly(): Invalid polyobj num: %d', [polyNum]);
-  pe := Z_Malloc(SizeOf(polyevent_t), PU_LEVSPEC, nil);
+  pe := TZoneRoutines.Z_Malloc(SizeOf(polyevent_t), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@pe.thinker);
   pe.thinker._function.acp1 := @TH_MovePoly;
   pe.polyobj := polyNum;
@@ -536,7 +536,7 @@ begin
   pe.xSpeed := TEngineFixedRoutines.FixedMul(pe.speed, finecosine[pe.angle]);
   pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, finesine[pe.angle]);
 {$IFDEF HEXEN}
-  S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+  TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
   TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -548,7 +548,7 @@ begin
     begin // mirroring poly is already in motion
       break;
     end;
-    pe := Z_Malloc(SizeOf(polyevent_t), PU_LEVSPEC, nil);
+    pe := TZoneRoutines.Z_Malloc(SizeOf(polyevent_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@pe.thinker);
     pe.thinker._function.acp1 := @TH_MovePoly;
     pe.polyobj := mirror;
@@ -564,7 +564,7 @@ begin
     pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, finesine[pe.angle]);
     polyNum := mirror;
 {$IFDEF HEXEN}
-    S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+    TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
     TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -589,7 +589,7 @@ begin
     begin
       poly := TPolyobjLocalRoutines.GetPolyobj(pd.polyobj);
 {$IFDEF HEXEN}
-      S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+      TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
       TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -645,7 +645,7 @@ begin
             pd.ySpeed := -pd.ySpeed;
             pd.close := false;
 {$IFDEF HEXEN}
-            S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+            TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
             TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -699,7 +699,7 @@ begin
             pd.speed := -pd.speed;
             pd.close := false;
 {$IFDEF HEXEN}
-            S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+            TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
             TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -735,7 +735,7 @@ begin
   else
     I_Error('EV_OpenPolyDoor(): Invalid polyobj num: %d', [polyNum]);
 
-  pd := Z_Malloc(SizeOf(polydoor_t), PU_LEVSPEC, nil);
+  pd := TZoneRoutines.Z_Malloc(SizeOf(polydoor_t), PU_LEVSPEC, nil);
   TDelphiRoutines.memset(pd, 0, SizeOf(polydoor_t));
   TTickRoutines.P_AddThinker(@pd.thinker);
   pd.thinker._function.acp1 := @TH_PolyDoor;
@@ -753,7 +753,7 @@ begin
     pd.xSpeed := TEngineFixedRoutines.FixedMul(pd.speed, finecosine[pd.direction]);
     pd.ySpeed := TEngineFixedRoutines.FixedMul(pd.speed, finesine[pd.direction]);
 {$IFDEF HEXEN}
-    S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+    TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
     TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -770,7 +770,7 @@ begin
     pd.totalDist := args[2] * (ANG90 div 64);
     pd.dist := pd.totalDist;
 {$IFDEF HEXEN}
-    S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+    TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
     TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -785,7 +785,7 @@ begin
     begin // mirroring poly is already in motion
       break;
     end;
-    pd := Z_Malloc(SizeOf(polydoor_t), PU_LEVSPEC, nil);
+    pd := TZoneRoutines.Z_Malloc(SizeOf(polydoor_t), PU_LEVSPEC, nil);
     TDelphiRoutines.memset(pd, 0, SizeOf(polydoor_t));
     TTickRoutines.P_AddThinker(@pd.thinker);
     pd.thinker._function.acp1 := @TH_PolyDoor;
@@ -803,7 +803,7 @@ begin
       pd.xSpeed := TEngineFixedRoutines.FixedMul(pd.speed, finecosine[pd.direction]);
       pd.ySpeed := TEngineFixedRoutines.FixedMul(pd.speed, finesine[pd.direction]);
 {$IFDEF HEXEN}
-      S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+      TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
       TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -820,7 +820,7 @@ begin
       pd.totalDist := args[2] * (ANG90 div 64);
       pd.dist := pd.totalDist;
 {$IFDEF HEXEN}
-      S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
+      TSoundSequenceRoutines.S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
       TSoundRoutines.S_StartSound(@poly.startSpot, poly.seqType);
 {$ENDIF}
@@ -1021,7 +1021,7 @@ begin
         link := @TPolyobjRoutines.PolyBlockMap[j + i];
         if link^ = nil then
         begin // Create a new link at the current block cell
-          link^ := Z_Malloc(SizeOf(polyblock_t), PU_LEVEL, nil);
+          link^ := TZoneRoutines.Z_Malloc(SizeOf(polyblock_t), PU_LEVEL, nil);
           link^.next := nil;
           link^.prev := nil;
           link^.polyobj := po;
@@ -1038,7 +1038,7 @@ begin
           end
           else
           begin
-            tempLink.next := Z_Malloc(SizeOf(polyblock_t), PU_LEVEL, nil);
+            tempLink.next := TZoneRoutines.Z_Malloc(SizeOf(polyblock_t), PU_LEVEL, nil);
             tempLink.next.next := nil;
             tempLink.next.prev := tempLink;
             tempLink.next.polyobj := po;
@@ -1611,7 +1611,7 @@ var
   topY, bottomY: integer;
   v1: Pvertex_t;
 begin
-  TPolyobjRoutines.PolyBlockMap := Z_Malloc(TSetupBaseRoutines.bmapwidth * TSetupBaseRoutines.bmapheight * SizeOf(Ppolyblock_t), PU_LEVEL, nil);
+  TPolyobjRoutines.PolyBlockMap := TZoneRoutines.Z_Malloc(TSetupBaseRoutines.bmapwidth * TSetupBaseRoutines.bmapheight * SizeOf(Ppolyblock_t), PU_LEVEL, nil);
   TDelphiRoutines.memset(TPolyobjRoutines.PolyBlockMap, 0, TSetupBaseRoutines.bmapwidth * TSetupBaseRoutines.bmapheight * SizeOf(Ppolyblock_t));
 
   for i := 0 to TPolyobjRoutines.po_NumPolyobjs - 1 do
@@ -1709,7 +1709,7 @@ begin
         IterFindPolySegs(TSetupBaseRoutines.segs[i].v2.x, TSetupBaseRoutines.segs[i].v2.y, nil);
 
         TPolyobjRoutines.polyobjs[index].numsegs := TPoManData.PolySegCount;
-        TPolyobjRoutines.polyobjs[index].segs := Z_Malloc(TPoManData.PolySegCount * SizeOf(Pseg_t), PU_LEVEL, nil);
+        TPolyobjRoutines.polyobjs[index].segs := TZoneRoutines.Z_Malloc(TPoManData.PolySegCount * SizeOf(Pseg_t), PU_LEVEL, nil);
         TPolyobjRoutines.polyobjs[index].segs^ := @TSetupBaseRoutines.segs[i]; // insert the first seg
         polsegs := TPolyobjRoutines.polyobjs[index].segs;
         inc(polsegs);
@@ -1790,7 +1790,7 @@ begin
       TPoManData.PolySegCount := TPolyobjRoutines.polyobjs[index].numsegs; // PolySegCount used globally
       TPolyobjRoutines.polyobjs[index].crush := crush;
       TPolyobjRoutines.polyobjs[index].tag := tag;
-      TPolyobjRoutines.polyobjs[index].segs := Z_Malloc(TPolyobjRoutines.polyobjs[index].numsegs * SizeOf(Pseg_t), PU_LEVEL, nil);
+      TPolyobjRoutines.polyobjs[index].segs := TZoneRoutines.Z_Malloc(TPolyobjRoutines.polyobjs[index].numsegs * SizeOf(Pseg_t), PU_LEVEL, nil);
       for i := 0 to TPolyobjRoutines.polyobjs[index].numsegs - 1 do
         Pseg_tPArray(TPolyobjRoutines.polyobjs[index].segs)[i] := polySegList[i];
       TPolyobjRoutines.polyobjs[index].seqType := TPolyobjRoutines.polyobjs[index].segs^.linedef.arg4;
@@ -1841,9 +1841,9 @@ begin
   begin
     I_Error('TranslateToStartSpot(): Anchor point located without a StartSpot point: %d', [tag]);
   end;
-  po.originalPts := Z_Malloc(po.numsegs * SizeOf(vertex_t), PU_LEVEL, nil);
-  po.prevPts := Z_Malloc(po.numsegs * SizeOf(vertex_t), PU_LEVEL, nil);
-  po.saveSegs := Z_Malloc(po.numsegs * SizeOf(saveseg_t), PU_LEVEL, nil);
+  po.originalPts := TZoneRoutines.Z_Malloc(po.numsegs * SizeOf(vertex_t), PU_LEVEL, nil);
+  po.prevPts := TZoneRoutines.Z_Malloc(po.numsegs * SizeOf(vertex_t), PU_LEVEL, nil);
+  po.saveSegs := TZoneRoutines.Z_Malloc(po.numsegs * SizeOf(saveseg_t), PU_LEVEL, nil);
   deltaX := originX - po.startSpot.x;
   deltaY := originY - po.startSpot.y;
 
@@ -1911,7 +1911,7 @@ var
   numthings: integer;
   polyIndex: integer;
 begin
-  TPolyobjRoutines.polyobjs := Z_Malloc(TPolyobjRoutines.po_NumPolyobjs * SizeOf(polyobj_t), PU_LEVEL, nil);
+  TPolyobjRoutines.polyobjs := TZoneRoutines.Z_Malloc(TPolyobjRoutines.po_NumPolyobjs * SizeOf(polyobj_t), PU_LEVEL, nil);
   TDelphiRoutines.memset(TPolyobjRoutines.polyobjs, 0, TPolyobjRoutines.po_NumPolyobjs * SizeOf(polyobj_t));
 
   data := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);

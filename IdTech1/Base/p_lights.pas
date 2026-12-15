@@ -120,7 +120,7 @@ begin
   // Nothing special about it during gameplay.
   ASector.special := TSpecGameRules.SectorSpecialAfterLight(ASector.special);
 
-  LFlick := Z_Malloc(SizeOf(fireflicker_t), PU_LEVSPEC, nil);
+  LFlick := TZoneRoutines.Z_Malloc(SizeOf(fireflicker_t), PU_LEVSPEC, nil);
 
   TTickRoutines.P_AddThinker(@LFlick.thinker);
 
@@ -166,7 +166,7 @@ begin
   // nothing special about it during gameplay
   ASector.special := TSpecGameRules.SectorSpecialAfterLight(ASector.special);
 
-  LFlash := Z_Malloc(SizeOf(lightflash_t), PU_LEVSPEC, nil);
+  LFlash := TZoneRoutines.Z_Malloc(SizeOf(lightflash_t), PU_LEVSPEC, nil);
 
   TTickRoutines.P_AddThinker(@LFlash.thinker);
 
@@ -210,7 +210,7 @@ var
   LBrighttime: integer;
   LCount: integer;
 begin
-  LFlash := Z_Malloc(SizeOf(strobe_t), PU_LEVSPEC, nil);
+  LFlash := TZoneRoutines.Z_Malloc(SizeOf(strobe_t), PU_LEVSPEC, nil);
 
   TTickRoutines.P_AddThinker(@LFlash.thinker);
 
@@ -330,7 +330,7 @@ var
   LMaxlight: integer;
   LDirection: integer;
 begin
-  LG := Z_Malloc(SizeOf(glow_t), PU_LEVSPEC, nil);
+  LG := TZoneRoutines.Z_Malloc(SizeOf(glow_t), PU_LEVSPEC, nil);
 
   TTickRoutines.P_AddThinker(@LG.thinker);
 

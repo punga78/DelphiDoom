@@ -349,8 +349,8 @@ begin
     len := TWadRoutines.W_LumpLength(lump);
     len := len div SizeOf(wad_animdef_t);
     wadanims := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-    TSpecRulesData.animdefs := Z_Malloc((len + 1) * SizeOf(animdef_t), PU_STATIC, nil);
-    TSpecRulesData.anims := Z_Malloc((len + 1) * SizeOf(anim_t), PU_STATIC, nil);
+    TSpecRulesData.animdefs := TZoneRoutines.Z_Malloc((len + 1) * SizeOf(animdef_t), PU_STATIC, nil);
+    TSpecRulesData.anims := TZoneRoutines.Z_Malloc((len + 1) * SizeOf(anim_t), PU_STATIC, nil);
     ianimdef := @TSpecRulesData.animdefs[0];
     for i := 0 to len - 1 do
     begin
@@ -368,8 +368,8 @@ begin
   end;
   if TSpecRulesData.animdefs = nil then
   begin
-    TSpecRulesData.animdefs := Z_Malloc(SizeOf(fixedanimdefs), PU_STATIC, nil);
-    TSpecRulesData.anims := Z_Malloc((NUMFIXEDANIMDEFS + 1) * SizeOf(anim_t), PU_STATIC, nil);
+    TSpecRulesData.animdefs := TZoneRoutines.Z_Malloc(SizeOf(fixedanimdefs), PU_STATIC, nil);
+    TSpecRulesData.anims := TZoneRoutines.Z_Malloc((NUMFIXEDANIMDEFS + 1) * SizeOf(anim_t), PU_STATIC, nil);
     TDelphiRoutines.memcpy(TSpecRulesData.animdefs, @fixedanimdefs, SizeOf(fixedanimdefs));
   end;
 

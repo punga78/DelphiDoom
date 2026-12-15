@@ -582,7 +582,7 @@ begin
   else
     reloadname := '';
 
-  if not fexists(filename) then
+  if not TDelphiRoutines.fexists(filename) then
   begin
     I_Warning('W_AddFile(): File %s does not exist'#13#10, [filename]);
     result := nil;
@@ -689,7 +689,7 @@ begin
   if reloadname = '' then
     exit;
 
-  if not fexists(reloadname) then
+  if not TDelphiRoutines.fexists(reloadname) then
     I_Error('W_Reload(): File %s does not exist'#13#10, [reloadname]);
 
   handle := nil;
@@ -784,7 +784,7 @@ begin
   TDelphiRoutines.strupperproc(fname);
 
   if origin = F_ORIGIN_WAD then
-    if not fexists(fname) then
+    if not TDelphiRoutines.fexists(fname) then
     begin
       I_Warning('W_RuntimeLoad(): File %s does not exist'#13#10, [fname]);
       exit;
@@ -1216,7 +1216,7 @@ begin
   begin
     // read the lump in
     //printf ("cache miss on lump %i\n",lump);
-    Z_Malloc(W_LumpLength(lump), tag, @TWadData.lumpcache[lump]);
+    TZoneRoutines.Z_Malloc(W_LumpLength(lump), tag, @TWadData.lumpcache[lump]);
     W_ReadLump(lump, TWadData.lumpcache[lump]);
   end
   else

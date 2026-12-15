@@ -255,7 +255,7 @@ begin
     wad_switchlist := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
     len := TWadRoutines.W_LumpLength(lump);
     len := len div SizeOf(wad_switchlist_t);
-    TSwitchRulesData.alphSwitchList := Z_Malloc((len + 1) * SizeOf(switchlist_t), PU_STATIC, nil);
+    TSwitchRulesData.alphSwitchList := TZoneRoutines.Z_Malloc((len + 1) * SizeOf(switchlist_t), PU_STATIC, nil);
     for i := 0 to len - 1 do
     begin
       TSwitchRulesData.alphSwitchList[i].name1 := wad_switchlist[i].name1;
@@ -272,14 +272,14 @@ begin
   else
   begin
     len := NUMSWITCHLIST;
-    TSwitchRulesData.alphSwitchList := Z_Malloc(SizeOf(fixedalphSwitchList), PU_STATIC, nil);
+    TSwitchRulesData.alphSwitchList := TZoneRoutines.Z_Malloc(SizeOf(fixedalphSwitchList), PU_STATIC, nil);
     TDelphiRoutines.memcpy(TSwitchRulesData.alphSwitchList, @fixedalphSwitchList, SizeOf(fixedalphSwitchList));
   end;
 
   index := 0;
   i := 0;
   // JVAL: Removed size of switchlist limit
-  TSwitchRulesData.switchlist := Z_Malloc((len + 1) * 2 * SizeOf(integer), PU_STATIC, nil);
+  TSwitchRulesData.switchlist := TZoneRoutines.Z_Malloc((len + 1) * 2 * SizeOf(integer), PU_STATIC, nil);
   while (TSwitchRulesData.alphSwitchList[i].episode <> -1) and (TSwitchRulesData.alphSwitchList[i].name1 <> '') and (TSwitchRulesData.alphSwitchList[i].name2 <> '') do
   begin
     if TSwitchRulesData.alphSwitchList[i].episode <= episode then

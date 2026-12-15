@@ -464,10 +464,10 @@ var
   LDmname: string;
 begin
   LDmname := AName;
-  if not fexists(LDmname) then
+  if not TDelphiRoutines.fexists(LDmname) then
     if M_CheckParmCDROM then
       LDmname := CD_WORKDIR + LDmname;
-  if fexists(LDmname) then
+  if TDelphiRoutines.fexists(LDmname) then
   begin
     TGameDemoData.externaldemo := true;
     defdemoname := LDmname;
@@ -633,7 +633,7 @@ begin
   TGameSession.PreparingDemoPlayback := true;
   // don't spend a lot of time in loadlevel if not singledemo
   TGameSession.Precache := TGameSession.SingleDemo; // JVAL original code: precache := false
-  G_InitNew(LSkill, LEpisode, LMap);
+  TGameRoutines.G_InitNew(LSkill, LEpisode, LMap);
   TGameSession.PreparingDemoPlayback := false;
   spawnrandommonsters := LOldspawnrandommonsters;  // Back to default
   TGameSession.Precache := true;

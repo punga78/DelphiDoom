@@ -57,13 +57,6 @@ procedure R_InitTranslations;
 //==============================================================================
 procedure R_ShutDownTranslations;
 
-//==============================================================================
-//
-// R_InitMobjTranslation
-//
-//==============================================================================
-procedure R_InitMobjTranslation(const AMo: Pmobj_t);
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -119,11 +112,6 @@ end;
 procedure R_ShutDownTranslations;
 begin
   TRendererTranslations.R_ShutDownTranslations;
-end;
-
-procedure R_InitMobjTranslation(const AMo: Pmobj_t);
-begin
-  TRendererTranslations.R_InitMobjTranslation(AMo);
 end;
 
 //==============================================================================
@@ -188,7 +176,7 @@ var
     Result := (LStrm.IOResult = 0) and (LStrm.Size = SizeOf(translationtable_t));
     if Result then
     begin
-      LNewtrans := Z_Malloc(SizeOf(translationtable_t), PU_STATIC, nil);
+      LNewtrans := TZoneRoutines.Z_Malloc(SizeOf(translationtable_t), PU_STATIC, nil);
       LStrm.Read(LNewtrans^, SizeOf(translationtable_t));
     end;
     LStrm.Free;
@@ -211,7 +199,7 @@ var
     if LLump >= 0 then
       if TWadRoutines.W_LumpLength(LLump) = SizeOf(translationtable_t) then
       begin
-        LNewtrans := Z_Malloc(SizeOf(translationtable_t), PU_STATIC, nil);
+        LNewtrans := TZoneRoutines.Z_Malloc(SizeOf(translationtable_t), PU_STATIC, nil);
         TWadRoutines.W_ReadLump(LLump, LNewtrans);
         Result := True;
         Exit;

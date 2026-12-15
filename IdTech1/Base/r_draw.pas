@@ -291,7 +291,7 @@ var
 begin
 {$IF DEFINED(HEXEN)}
   tinttable := TWadRoutines.W_CacheLumpName('TINTTAB', PU_STATIC);
-  translationtables := Z_Malloc(256 * 3 * (MAXPLAYERS - 1), PU_STATIC, nil);
+  translationtables := TZoneRoutines.Z_Malloc(256 * 3 * (MAXPLAYERS - 1), PU_STATIC, nil);
 
   trlmp := TWadRoutines.W_GetNumForName('TRANTBL0');
   idx := trlmp;
@@ -310,9 +310,9 @@ begin
     I_Error('R_InitTranslationTables(): the player translations are not configured (ComposeEngine was not called)');
 {$IF DEFINED(STRIFE)}
   xlatab := TWadRoutines.W_CacheLumpName('XLATAB', PU_STATIC);
-  translationtables := Z_Malloc(256 * 8, PU_STATIC, nil);
+  translationtables := TZoneRoutines.Z_Malloc(256 * 8, PU_STATIC, nil);
 {$ELSE}
-  translationtables := Z_Malloc(256 * 3 + 255, PU_STATIC, nil);
+  translationtables := TZoneRoutines.Z_Malloc(256 * 3 + 255, PU_STATIC, nil);
   translationtables := PByteArray((NativeInt(translationtables) + 255 ) and not 255);
 {$ENDIF}
   // the color ramps of the players, mapped by Framework\Palette
@@ -322,7 +322,7 @@ begin
   // JVAL: Initialize ColorRegions
   lump := TWadRoutines.W_CheckNumForName('CR_START');
   for i := 0 to Ord(CR_LIMIT) - 1 do
-    colorregions[i] := Z_Malloc(256, PU_STATIC, nil);
+    colorregions[i] := TZoneRoutines.Z_Malloc(256, PU_STATIC, nil);
   if lump = -1 then
   begin
     printf(#13#10); // JVAL: keep stdout happy...

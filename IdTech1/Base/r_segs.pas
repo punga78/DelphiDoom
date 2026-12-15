@@ -615,7 +615,7 @@ begin
   if TRendererBsp.ds_p > TRendererBsp.max_ds_p then
   begin
     bufid := TRendererBsp.ds_p div DRAWSEGBUFFERSIZE;
-    TRendererSegsLocal.drawsegbuffers[bufid] := Z_Malloc(SizeOf(drawseg_t) * DRAWSEGBUFFERSIZE, PU_LEVEL, nil);
+    TRendererSegsLocal.drawsegbuffers[bufid] := TZoneRoutines.Z_Malloc(SizeOf(drawseg_t) * DRAWSEGBUFFERSIZE, PU_LEVEL, nil);
     for i := 0 to DRAWSEGBUFFERSIZE - 1 do
       TRendererBsp.drawsegs[bufid * DRAWSEGBUFFERSIZE + i] := @TRendererSegsLocal.drawsegbuffers[bufid][i];
     TRendererBsp.max_ds_p := (bufid + 1) * DRAWSEGBUFFERSIZE - 1;

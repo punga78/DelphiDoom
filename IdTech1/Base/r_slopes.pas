@@ -245,14 +245,14 @@ begin
   if TRendererSlopes.lastvisslope > maxvisslope then
   begin
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenleft :=
-      Z_Malloc((SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].screenright :=
-      Z_Malloc((SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((SCREENHEIGHT) * SizeOf(smallint), PU_LEVEL, nil);
 
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].ds_zleft :=
-      Z_Malloc((SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].ds_zright :=
-      Z_Malloc((SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
+      TZoneRoutines.Z_Malloc((SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
 
 {$IFDEF DEBUG}
     TRendererSlopes.visslopes[TRendererSlopes.lastvisslope].id := TRendererSlopes.lastvisslope;

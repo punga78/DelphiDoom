@@ -220,7 +220,7 @@ begin
 
     // new door thinker
     result := 1;
-    door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+    door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@door.thinker);
     sec.ceilingdata := door;
 
@@ -343,7 +343,7 @@ begin
   end;
 
   // new door thinker
-  door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
   TTickRoutines.P_AddThinker(@door.thinker);
   sec.ceilingdata := door;
   door.thinker._function.acp1 := @T_VerticalDoor;
@@ -366,7 +366,7 @@ class procedure TDoorRoutines.P_SpawnDoorCloseIn30(sec: Psector_t);
 var
   door: Pvldoor_t;
 begin
-  door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
 
   TTickRoutines.P_AddThinker(@door.thinker);
 
@@ -389,7 +389,7 @@ class procedure TDoorRoutines.P_SpawnDoorRaiseIn5Mins(sec: Psector_t; secnum: in
 var
   door: Pvldoor_t;
 begin
-  door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+  door := TZoneRoutines.Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
 
   TTickRoutines.P_AddThinker(@door.thinker);
 

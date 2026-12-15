@@ -134,7 +134,7 @@ begin
   if aname = '' then
     Exit;
   Clear;
-  if not fexists(aname) then
+  if not TDelphiRoutines.fexists(aname) then
   begin
     I_Warning('TWadReader.OpenWadFile(): Can not find WAD file ' + aname + #13#10);
     Exit;
