@@ -20,7 +20,8 @@ uses
   DelphiDoom.XcomMod.Random, DelphiDoom.XcomBattlescape.Camera, DelphiDoom.XcomBattlescape.Sprites.Intf,
   DelphiDoom.XcomBattlescape.Particle, DelphiDoom.XcomBattlescape.Explosion, DelphiDoom.XcomBattle.TileEngine,
   DelphiDoom.XcomBattle.Projectile, DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomBattlescape.WalkSmoother,
-  DelphiDoom.XcomBattlescape.CameraGlide, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomBattlescape.TileLight, DelphiDoom.XcomBattlescape.GlowLayer;
+  DelphiDoom.XcomBattlescape.SpritePhase, DelphiDoom.XcomBattlescape.CameraGlide, DelphiDoom.XcomMod.Ruleset,
+  DelphiDoom.XcomBattlescape.TileLight, DelphiDoom.XcomBattlescape.GlowLayer;
 
 const
   /// <summary>Options::battleNewPreviewPath: the arrows of the previewed path</summary>
@@ -118,6 +119,7 @@ type
     FSmoothCamera: Boolean;
     FOverlay: TXcomBlendOverlay;
     FWalkSmoother: TXcomWalkSmoother;
+    FSpritePhase: TXcomSpritePhase;
     FCameraGlide: TXcomCameraGlide;
     FInVeil: Boolean;
     FSmoothingEngaged: Boolean;
@@ -155,6 +157,7 @@ type
     procedure DrawUnit(const AUnitTile, ACurrentTile: TXcomTile; const ATileScreen: TXcomPosition; AShade,
       AObstacleShade: Integer; ATopLayer: Boolean);
     procedure DrawTerrain;
+    procedure MatchSpritePhases;
     procedure DrawParticles(const ATile: TXcomTile; const AScreen: TXcomPosition);
     procedure AnimateParticles(const ATile: TXcomTile);
     procedure BlitShade(const ASource: TXcomSurface; AX, AY, AShade: Integer; AHalf: Boolean = False;
@@ -249,6 +252,12 @@ type
     ///   the frame before Draw). Only the picture changes. Not owned; nil: a unit moves a whole step at a time
     /// </summary>
     property WalkSmoother: TXcomWalkSmoother read FWalkSmoother write FWalkSmoother;
+    /// <summary>
+    ///   With WalkSmoother: the walking phase the pictures of the units show, so that the legs match where the body
+    ///   is drawn (a picture is made again before the tiles are drawn when that phase changes). Not owned; nil, or
+    ///   without WalkSmoother: the pictures show the phase of the battle
+    /// </summary>
+    property SpritePhase: TXcomSpritePhase read FSpritePhase write FSpritePhase;
     /// <summary>
     ///   Draws the map between the old place of the camera and the new one after the camera was centered on a
     ///   position (the owner gives it the time of the frame before Draw). Only the picture changes: the camera and
@@ -837,10 +846,14 @@ begin
       LSprite.SetSurfaces(FSprites.SurfaceSet(AUnit.Armor.SpriteSheet), FSprites.SurfaceSet('HANDOB.PCK'),
         FSprites.SurfaceSet('HANDOB2.PCK'));
       LSprite.SetAnimationFrame(FAnimFrame);
+      if Assigned(FWalkSmoother) and Assigned(FSpritePhase) then
+        LSprite.SetWalkingPhase(FSpritePhase.WalkingPhase(AUnit, AUnit.WalkingPhase));
       LCache.Clear;
       LSprite.Draw(LCache);
       AUnit.CacheInvalid := False;
     end;
+    if Assigned(FWalkSmoother) and Assigned(FSpritePhase) then
+      FSpritePhase.SetDrawn(AUnit, AUnit.WalkingPhase);
   finally
     LSprite.Free;
   end;
@@ -1029,6 +1042,8 @@ begin
   if Assigned(FOverlay) then
     FOverlay.Clear;
   FGlows.Clear;
+  if Assigned(FWalkSmoother) and Assigned(FSpritePhase) then
+    MatchSpritePhases;
   LGlideX := 0;
   LGlideY := 0;
   if Assigned(FCameraGlide) and (not Assigned(FProjectile)) then
@@ -1044,6 +1059,31 @@ begin
       Result := False;
   finally
     FCamera.MapOffset := LOffset;
+  end;
+end;
+
+procedure TXcomBattleMap.MatchSpritePhases;
+var
+  LUnit: TXcomBattleUnit;
+  LWalking: Boolean;
+begin
+  // before any tile is drawn: the frames of the sets are shared and a unit drawn again in the middle of the tiles
+  // would move them under the units that follow (see CacheUnit)
+  for LUnit in FSave.Units do
+  begin
+    if not FCaches.ContainsKey(LUnit) then
+      Continue;
+    if not (LUnit.GetVisible or FSave.DebugMode) then
+      Continue;
+    LWalking := (LUnit.Status = STATUS_WALKING) or (LUnit.Status = STATUS_FLYING);
+    // the same question CalculateWalkingOffset asks in this frame: the smoother gives the same answer to both
+    FSpritePhase.SetRemaining(LUnit, FWalkSmoother.Remaining(LUnit, LUnit.WalkingPhase + LUnit.DiagonalWalkingPhase,
+      LUnit.Direction, LWalking));
+    if FSpritePhase.IsStale(LUnit, LUnit.WalkingPhase) then
+    begin
+      LUnit.CacheInvalid := True;
+      CacheUnit(LUnit);
+    end;
   end;
 end;
 

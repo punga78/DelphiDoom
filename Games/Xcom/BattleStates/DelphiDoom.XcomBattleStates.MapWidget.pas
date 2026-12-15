@@ -20,7 +20,8 @@ uses
   DelphiDoom.XcomBattleStates.Session.Intf, DelphiDoom.XcomBattleStates.BattlescapeMessage,
   DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomEngine.TrueColor.Intf, DelphiDoom.XcomEngine.Screen,
   DelphiDoom.XcomUi.Text, DelphiDoom.XcomBattle.Action, DelphiDoom.XcomMod.MapBlock,
-  DelphiDoom.XcomBattlescape.WalkSmoother, DelphiDoom.XcomBattlescape.CameraGlide;
+  DelphiDoom.XcomBattlescape.WalkSmoother, DelphiDoom.XcomBattlescape.SpritePhase,
+  DelphiDoom.XcomBattlescape.CameraGlide;
 
 type
   /// <summary>
@@ -58,6 +59,8 @@ type
     FOverlay: TXcomBlendOverlay;
     /// <summary>The walking units between two steps, made when the option asks for it (nil otherwise)</summary>
     FWalkSmoother: TXcomWalkSmoother;
+    /// <summary>The walking phase the pictures of the units show, made with FWalkSmoother (nil otherwise)</summary>
+    FSpritePhase: TXcomSpritePhase;
     FCameraGlide: TXcomCameraGlide;
     procedure PrepareOverlay;
     function Effects: TXcomMapEffects;
@@ -217,6 +220,8 @@ begin
   FOverlay.Free;
   FMap.WalkSmoother := nil;
   FWalkSmoother.Free;
+  FMap.SpritePhase := nil;
+  FSpritePhase.Free;
   FMap.CameraGlide := nil;
   FCameraGlide.Free;
   FObstacleTimer.Free;
@@ -383,13 +388,18 @@ begin
   if not TXcomSmoothingOptions.SmoothMovement(FState.Host.Options) then
   begin
     FMap.WalkSmoother := nil;
+    FMap.SpritePhase := nil;
     FreeAndNil(FWalkSmoother);
+    FreeAndNil(FSpritePhase);
     Exit;
   end;
   if not Assigned(FWalkSmoother) then
     FWalkSmoother := TXcomWalkSmoother.Create;
+  if not Assigned(FSpritePhase) then
+    FSpritePhase := TXcomSpritePhase.Create;
   FWalkSmoother.BeginFrame(TXcomTicks.Now(FState.Host.Clock));
   FMap.WalkSmoother := FWalkSmoother;
+  FMap.SpritePhase := FSpritePhase;
 end;
 
 procedure TXcomMapWidget.PrepareCameraGlide;

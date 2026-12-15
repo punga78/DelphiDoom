@@ -8,6 +8,7 @@
 {  of this unit                                                                }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBattlescape.UnitSprite;
 
 interface
@@ -207,7 +208,7 @@ begin
     LLegsFloat := 294;
   end;
   LUnitDir := FUnit.Direction;
-  LWalkPhase := FUnit.WalkingPhase;
+  LWalkPhase := FWalkingPhase;
   if FUnit.Status = STATUS_COLLAPSING then
   begin
     LTorso := FUnitSurface.GetFrame(LDie + FUnit.FallingPhase);
@@ -531,7 +532,7 @@ begin
     Exit;
   end
   else if FUnit.Status = STATUS_WALKING then
-    LSurface := FUnitSurface.GetFrame(LWalk + (8 * LUnitDir) + FUnit.WalkingPhase)
+    LSurface := FUnitSurface.GetFrame(LWalk + (8 * LUnitDir) + FWalkingPhase)
   else if FDrawingRoutine <> 17 then
     LSurface := FUnitSurface.GetFrame(LStand + LUnitDir)
   else
@@ -647,7 +648,7 @@ begin
   if FUnit.IsOut then
     Exit;
   LBody := 0;
-  LAnimFrame := FUnit.WalkingPhase mod 4;
+  LAnimFrame := FWalkingPhase mod 4;
   if FUnit.MovementType = MT_FLY then
   begin
     LBody := 128;
@@ -714,7 +715,7 @@ begin
   if FUnit.IsOut then
     Exit;
   if FUnit.Status = STATUS_WALKING then
-    LSurface := FUnitSurface.GetFrame((FUnit.WalkingPhase div 2 mod 4) + 5 * (FPart + 4 * FUnit.Direction))
+    LSurface := FUnitSurface.GetFrame((FWalkingPhase div 2 mod 4) + 5 * (FPart + 4 * FUnit.Direction))
   else
     LSurface := FUnitSurface.GetFrame(5 * (FPart + 4 * FUnit.Direction));
   LSurface.X := OFF_X_SPRITE;
