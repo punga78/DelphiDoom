@@ -56,6 +56,8 @@ type
     procedure DovrebbeSincronizzareLeAnimazioniConLaTesta;
     [Test]
     procedure DovrebbeRispondereAgliEventiDeiGiuntiEDellaLuce;
+    [Test]
+    procedure DovrebbeRispondereAgliEventiDellEntita;
   end;
 
 implementation
@@ -116,7 +118,25 @@ const
     'scriptEvent void setRadiusXYZ( float x, float y, float z );'#10 +
     'scriptEvent void setRadius( float radius );'#10 +
     'scriptEvent void hide();'#10 +
-    'scriptEvent void show();'#10 +    'scriptEvent void footstep();'#10 +
+    'scriptEvent void show();'#10 +    'scriptEvent float getShaderParm( float parm );'#10 +
+    'scriptEvent void setShaderParm( float parm, float value );'#10 +
+    'scriptEvent void setShaderParms( float a, float b, float c, float d );'#10 +
+    'scriptEvent void setColor( float red, float green, float blue );'#10 +
+    'scriptEvent vector getColor();'#10 +
+    'scriptEvent float numTargets();'#10 +
+    'scriptEvent entity getTarget( float index );'#10 +
+    'scriptEvent void activateTargets( entity activator );'#10 +
+    'scriptEvent void setName( string name );'#10 +
+    'scriptEvent float isHidden();'#10 +
+    'scriptEvent void bind( entity master );'#10 +
+    'scriptEvent void bindPosition( entity master );'#10 +
+    'scriptEvent void bindToJoint( entity master, string joint, float rotate );'#10 +
+    'scriptEvent void unbind();'#10 +
+    'scriptEvent void removeBinds();'#10 +
+    'scriptEvent void cacheSoundShader( string name );'#10 +
+    'scriptEvent float startSoundShader( string name, float channel );'#10 +
+    'scriptEvent float startSound( string key, float channel, float broadcast );'#10 +
+    'scriptEvent void fadeSound( float channel, float level, float time );'#10 +    'scriptEvent void footstep();'#10 +
     'scriptEvent void leftFoot();'#10 +
     'scriptEvent void rightFoot();'#10 +
     'scriptEvent void EnableWalkIK();'#10 +
@@ -186,7 +206,27 @@ const
     '  lamp.setRadiusXYZ( 10, 20, 30 );'#10 +
     '  lamp.setRadius( 40 );'#10 +
     '  lamp.hide();'#10 +
-    '  lamp.show();'#10 +    '  setNextState( "state_Next" );'#10 +
+    '  lamp.show();'#10 +    '  setShaderParm( 4, 0.5 );'#10 +
+    '  if ( getShaderParm( 4 ) == 0.5 ) { sys.println( "shader parm ok" ); }'#10 +
+    '  setShaderParm( 99, 1 );'#10 +
+    '  setShaderParms( 1, 0.5, 0.25, 1 );'#10 +
+    '  setColor( 0.1, 0.2, 0.3 );'#10 +
+    '  if ( getColor() != ''0 0 0'' ) { sys.println( "color ok" ); }'#10 +
+    '  if ( numTargets() == 0 && !getTarget( 0 ) ) { sys.println( "no targets ok" ); }'#10 +
+    '  activateTargets( lamp );'#10 +
+    '  setName( "exercise1" );'#10 +
+    '  hide();'#10 +
+    '  if ( isHidden() ) { sys.println( "hidden ok" ); }'#10 +
+    '  show();'#10 +
+    '  bind( lamp );'#10 +
+    '  bindPosition( lamp );'#10 +
+    '  unbind();'#10 +
+    '  bindToJoint( lamp, "arm", 0 );'#10 +
+    '  removeBinds();'#10 +
+    '  cacheSoundShader( "shader_a" );'#10 +
+    '  startSoundShader( "shader_a", 2 );'#10 +
+    '  startSound( "snd_a", 2, 0 );'#10 +
+    '  fadeSound( 2, -10, 0.1 );'#10 +    '  setNextState( "state_Next" );'#10 +
     '  sys.println( "events done" );'#10 +
     '  while( 1 ) { waitFrame(); }'#10 +
     '}'#10 +
@@ -410,6 +450,16 @@ begin
   Assert.AreEqual(1, Printed('joints ok'), FLog.Entries.Text);
   Assert.AreEqual(1, Printed('light parm ok'), FLog.Entries.Text);
   Assert.AreEqual(1, Printed('Joint # 99 out of range on entity ''exercise1'''), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorEvents.DovrebbeRispondereAgliEventiDellEntita;
+begin
+  Frames(ANIM_FRAMES);
+  Assert.AreEqual(1, Printed('shader parm ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('color ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('no targets ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('hidden ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('events done'), FLog.Entries.Text);
 end;
 
 end.
