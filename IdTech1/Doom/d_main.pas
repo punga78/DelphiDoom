@@ -3060,7 +3060,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(89);
 
   printf('SV_InitializeSerializers: Setting up serializers.'#13#10);
-  SV_InitializeSerializers;
+  TWorldSerializerRoutines.SV_InitializeSerializers;
 
   TStartupConsoleRoutines.SUC_Progress(90);
 
@@ -3182,12 +3182,12 @@ end;
 //==============================================================================
 class procedure TMainRoutines.D_ShutDown;
 var
-  i: integer;
+  LIndex: integer;
 begin
   printf('M_ShutDownMenus: Shut down menus.'#13#10);
   TMenuRoutines.M_ShutDownMenus;
   printf('C_ShutDown: Shut down console.'#13#10);
-  if main_console <> nil then
+  if Assigned(main_console) then
     main_console.Shutdown;
   printf('P_ShutDown: Shut down Playloop state.'#13#10);
   TMainLocalRoutines.D_LevelLoader.ShutDown;
@@ -3213,7 +3213,7 @@ begin
   printf('PAK_ShutDown: Shut down PAK/ZIP/PK3/PK4 file system.'#13#10);
   TPakRoutines.PAK_ShutDown;
   printf('E_ShutDown: Shut down ENDOOM screen.'#13#10);
-  if main_endoom <> nil then
+  if Assigned(main_endoom) then
     main_endoom.Shutdown;
   printf('U_FreeMapInfo: Free UMAPINFO data.'#13#10);
   TMainLocalRoutines.D_MapInfo.Release;
@@ -3230,15 +3230,15 @@ begin
   printf('MObj_ShutDown: Shut down mobjs.'#13#10);
   TMobjBaseRoutines.MObj_ShutDown;
   printf('SV_ShutDownSerializers: Shut down serializers.'#13#10);
-  SV_ShutDownSerializers;
+  TWorldSerializerRoutines.SV_ShutDownSerializers;
 
   TGameDefState.gamedirectories.Free;
 
-  if TMainLocalRoutines.wadfiles <> nil then
+  if Assigned(TMainLocalRoutines.wadfiles) then
   begin
-    for i := 0 to TMainLocalRoutines.wadfiles.Count - 1 do
-      if TMainLocalRoutines.wadfiles.Objects[i] <> nil then
-        TMainLocalRoutines.wadfiles.Objects[i].Free;
+    for LIndex := 0 to TMainLocalRoutines.wadfiles.Count - 1 do
+      if Assigned(TMainLocalRoutines.wadfiles.Objects[LIndex]) then
+        TMainLocalRoutines.wadfiles.Objects[LIndex].Free;
 
     TMainLocalRoutines.wadfiles.Free;
   end;
