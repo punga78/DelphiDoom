@@ -286,7 +286,8 @@ begin
   for LLine in LINES do
     FServer.Parts.ClientConsole.Commands.ExecuteString(LLine);
   Assert.IsFalse(FServer.Parts.Loop.IsQuitRequested);
-  Assert.IsTrue(FOutput.ToString.Contains('Unknown command "demo"'), FOutput.ToString);
+  // "demo" is served: it only takes note, the file is opened on the next pass of the loop
+  Assert.IsFalse(FOutput.ToString.Contains('Unknown command "demo"'), FOutput.ToString);
   Assert.IsTrue(FOutput.ToString.Contains('Unknown command "connect"'), FOutput.ToString);
 end;
 
