@@ -9,6 +9,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Net.Q3.DemoReader;
+{$I DelphiDoom.Net.Q3.inc}
 
 interface
 
@@ -29,8 +30,9 @@ type
   ///   The container of a demo: a list of messages, each a 4 byte sequence number (little endian), a 4 byte
   ///   length and that many bytes, ended by the length -1. The bytes are the server message as it came off
   ///   the wire (after the netchan header), for <c>TQ3ServerMessageParser</c>. The stream is not owned.
-  ///   A demo is played by the protocol it was recorded with (68 for Quake III and OpenArena 0.8.8, 66 and
-  ///   67 for older versions); this reader does not look at the name
+  ///   The name says the protocol it was recorded with (.dm_66 to .dm_68 for Quake III, .dm_70 for OpenArena 0.8.0,
+  ///   .dm_71 for OpenArena 0.8.1 to 0.8.8): the messages of the real demos of OpenArena have the same format as
+  ///   the 68 (Tests\Data\Net\demos); this reader does not look at the name
   /// </summary>
   TQ3DemoReader = class
   strict private
@@ -39,7 +41,9 @@ type
     FMessageCount: Integer;
     function ReadInteger(out AValue: Integer): Boolean;
   public
-    /// <summary>The stream is required (EArgumentNilException); ALog gets "Demo file was truncated" (nil = silence)</summary>
+    /// <summary>
+    ///   The stream is required (EArgumentNilException); ALog gets "Demo file was truncated" (nil = silence)
+    /// </summary>
     constructor Create(AStream: TStream; const ALog: ILog = nil);
     /// <summary>
     ///   CL_ReadDemoMessage: the next message. A length over MAX_MSGLEN (or below -1) is an
