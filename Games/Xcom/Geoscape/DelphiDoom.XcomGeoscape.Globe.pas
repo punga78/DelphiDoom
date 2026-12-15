@@ -1018,13 +1018,22 @@ begin
 end;
 
 procedure TXcomGlobe.Rotate;
+var
+  LViewLon: Double;
+  LViewLat: Double;
 begin
-  // the keys turn the globe a step at a time already: a turn under way stops where the picture is, and the keys go
-  // on from there (without the option the picture is always at the center)
+  // the keys move the center of the saved game as without the option; a turn under way goes on above it (the picture
+  // is the center plus what is left of the turn), so the saved game never depends on the option
+  LViewLon := FViewLon - FCenLon;
+  LViewLat := FViewLat - FCenLat;
+  SetCenterValue(FCenLon + FRotLon * ((110 - FScrollSpeed) / 100.0) / (FZoom + 1),
+    FCenLat + FRotLat * ((110 - FScrollSpeed) / 100.0) / (FZoom + 1));
+  // SetCenterValue put the picture on the center: until the next frame it keeps the part of the turn that is left
   if Assigned(FGlide) then
-    FGlide.Reset;
-  SetCenterValue(FViewLon + FRotLon * ((110 - FScrollSpeed) / 100.0) / (FZoom + 1),
-    FViewLat + FRotLat * ((110 - FScrollSpeed) / 100.0) / (FZoom + 1));
+  begin
+    FViewLon := FCenLon + LViewLon;
+    FViewLat := FCenLat + LViewLat;
+  end;
   Invalidate;
 end;
 

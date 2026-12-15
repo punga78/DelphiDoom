@@ -56,6 +56,8 @@ type
     function JumpedFrame: TBytes;
     procedure CheckSame(const AExpected, AActual: TBytes; const AWhat: string);
     function Differs(const ALeft, ARight: TBytes): Boolean;
+    /// <summary>A new globe centered on another place and turned by one step of the keys while it turns there</summary>
+    procedure CenterAndRotate(out ALongitude, ALatitude: Double; out AFrame: TBytes);
   public
     [Setup]
     procedure Setup;
@@ -70,7 +72,7 @@ type
     [TestCase('colori a 2x', '2,1')]
     procedure IlGloboDovrebbeGirareVersoIlCentroNuovo(AScale, ATrueColor: Integer);
     [Test]
-    procedure ITastiDovrebberoRipartireDaDoveSiVede;
+    procedure ITastiDovrebberoMuovereIlSalvataggioComeSenzaOpzione;
     [Test]
     procedure SenzaVoliInMovimentoIVoliFluidiNonDovrebberoCambiareIlFotogramma;
   end;
@@ -264,29 +266,43 @@ begin
   CheckSame(LJumped, Frame, 'dopo la fine');
 end;
 
-procedure TTestXcomGlobeSmoothing.ITastiDovrebberoRipartireDaDoveSiVede;
-var
-  LOldLongitude: Double;
-  LNewLongitude: Double;
+procedure TTestXcomGlobeSmoothing.CenterAndRotate(out ALongitude, ALatitude: Double; out AFrame: TBytes);
 begin
-  NeedData;
-  TurnOn(TXcomSmoothingOptions.SMOOTH_GLOBE_ID);
+  Release;
   Make;
   Frame;
-  LOldLongitude := FGlobe.CenterLongitude;
-  LNewLongitude := LOldLongitude + MOVE_LONGITUDE;
-  FGlobe.Center(LNewLongitude, FGlobe.CenterLatitude + MOVE_LATITUDE);
+  FGlobe.Center(FGlobe.CenterLongitude + MOVE_LONGITUDE, FGlobe.CenterLatitude + MOVE_LATITUDE);
   Frame;
   FHost.Advance(TXcomGlobeGlide.DURATION div 3);
   Frame;
-  // a third of the time: two thirds of the time are left, four ninths of the turn
+  // a step of the keys while the globe turns
   FGlobe.RotateRight;
   FHost.Advance(10);
   FGlobe.Think;
   FGlobe.RotateStop;
-  Assert.IsTrue(FSave.GlobeLongitude > LOldLongitude, 'la rotazione e'' partita da prima del salto');
-  Assert.IsTrue(FSave.GlobeLongitude < LNewLongitude - 0.1, 'la rotazione e'' partita dal centro nuovo');
-  Assert.AreEqual(FSave.GlobeLongitude, FGlobe.CenterLongitude, 0.0);
+  AFrame := Frame;
+  ALongitude := FSave.GlobeLongitude;
+  ALatitude := FSave.GlobeLatitude;
+end;
+
+procedure TTestXcomGlobeSmoothing.ITastiDovrebberoMuovereIlSalvataggioComeSenzaOpzione;
+var
+  LOffLongitude, LOffLatitude: Double;
+  LOnLongitude, LOnLatitude: Double;
+  LOffFrame, LOnFrame: TBytes;
+begin
+  NeedData;
+  CenterAndRotate(LOffLongitude, LOffLatitude, LOffFrame);
+  TurnOn(TXcomSmoothingOptions.SMOOTH_GLOBE_ID);
+  CenterAndRotate(LOnLongitude, LOnLatitude, LOnFrame);
+  // the saved game does not depend on the option, nor on the milliseconds of the turn
+  Assert.AreEqual(LOffLongitude, LOnLongitude, 0.0);
+  Assert.AreEqual(LOffLatitude, LOnLatitude, 0.0);
+  Assert.AreEqual(LOnLongitude, FGlobe.CenterLongitude, 0.0);
+  // the picture is still turning above the keys
+  Assert.IsTrue(Differs(LOffFrame, LOnFrame), 'la svolta si e'' fermata ai tasti');
+  FHost.Advance(TXcomGlobeGlide.DURATION);
+  CheckSame(LOffFrame, Frame, 'alla fine della svolta');
 end;
 
 procedure TTestXcomGlobeSmoothing.SenzaVoliInMovimentoIVoliFluidiNonDovrebberoCambiareIlFotogramma;
