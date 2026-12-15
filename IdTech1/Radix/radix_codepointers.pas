@@ -406,7 +406,7 @@ end;
 class function TRadixCodePointersRoutines.RX_AmbientSound(const AX, AY: fixed_t; const ASndname: string): Pmobj_t;
 begin
   if m_ambient = -1 then
-    m_ambient := Info_GetMobjNumForName(STR_AMBIENTSOUND);
+    m_ambient := TInfoCommonRoutines.Info_GetMobjNumForName(STR_AMBIENTSOUND);
 
   if m_ambient = -1 then
   begin
@@ -429,7 +429,7 @@ var
 class function TRadixCodePointersRoutines.RX_SpawnRadixBigExplosion(const AX, AY, AZ: fixed_t): Pmobj_t;
 begin
   if radixbigexposion_id < 0 then
-    radixbigexposion_id := Info_GetMobjNumForName('MT_RADIXBIGEXPLOSION');
+    radixbigexposion_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_RADIXBIGEXPLOSION');
 
   if radixbigexposion_id < 0 then
   begin
@@ -488,7 +488,7 @@ begin
     exit;
 
   if m_ambient = -1 then
-    m_ambient := Info_GetMobjNumForName(STR_AMBIENTSOUND);
+    m_ambient := TInfoCommonRoutines.Info_GetMobjNumForName(STR_AMBIENTSOUND);
   if m_ambient <> -1 then
     TMobjBaseRoutines.P_SpawnMobj(AActor.x + LDx, AActor.y + LDy, ONFLOATZ, m_ambient);
   TSoundRoutines.S_StartSound(nil, LSnd);
@@ -678,7 +678,7 @@ begin
     LMobj_no := AActor.state.params.IntVal[0]
   else
   begin
-    LMobj_no := Info_GetMobjNumForName(AActor.state.params.StrVal[0]);
+    LMobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(AActor.state.params.StrVal[0]);
     AActor.state.params.IntVal[0] := LMobj_no;
   end;
   if LMobj_no = -1 then

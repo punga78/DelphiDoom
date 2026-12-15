@@ -299,7 +299,7 @@ begin
   end
   else
   begin
-    C_ExecuteCmd('closeconsole');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole');
     TStatusBarData.CPlayer.playerstate := PST_REBORN;
   end;
 end;
@@ -1048,7 +1048,7 @@ begin
   if TStatusBarData.sb_topoffset < 0 then
     TStatusBarData.sb_topoffset := 0;
 
-  V_DrawPatch(x, y, SCN_SB, patch, false);
+  TVideoRoutines.V_DrawPatch(x, y, SCN_SB, patch, false);
 end;
 
 //==============================================================================
@@ -1070,7 +1070,7 @@ begin
   if y < TStatusBarData.sb_topoffset then
     TStatusBarData.sb_topoffset := y;
 
-  V_DrawPatch(x, y, SCN_SB, patch, false);
+  TVideoRoutines.V_DrawPatch(x, y, SCN_SB, patch, false);
 
   Z_ChangeTag(patch, PU_CACHE);
 end;
@@ -1957,7 +1957,7 @@ class procedure TStatusBarRoutines.SB_Drawer;
 begin
   if TNetLoopState.firstinterpolation then
   begin
-    MT_ZeroMemory(@screens[SCN_SB][TStatusBarData.sb_topoffset * 320], 320 * (200 - TStatusBarData.sb_topoffset));
+    TWorkerRoutines.MT_ZeroMemory(@screens[SCN_SB][TStatusBarData.sb_topoffset * 320], 320 * (200 - TStatusBarData.sb_topoffset));
     TStatusBarData.sb_topoffset := 158;
 
     // Sound info debug stuff

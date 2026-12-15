@@ -572,7 +572,7 @@ begin
     w := THudRoutines.hu_font[c1].width;
     if cx + w > 320 then
       break;
-    V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
+    TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
     cx := cx + w;
     dec(count);
   end;
@@ -794,7 +794,7 @@ begin
     else
     begin
       w := THudRoutines.hu_font[c1].width;
-      V_DrawPatch(cx, 180, SCN_TMP, THudRoutines.hu_font[c1], false);
+      TVideoRoutines.V_DrawPatch(cx, 180, SCN_TMP, THudRoutines.hu_font[c1], false);
       cx := cx + w;
     end;
   end;
@@ -828,7 +828,7 @@ begin
   if flip then
     TVideoRoutines.V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
   else
-    V_DrawPatch(160, 170, SCN_TMP, patch, false);
+    TVideoRoutines.V_DrawPatch(160, 170, SCN_TMP, patch, false);
   Z_ChangeTag(patch, PU_CACHE);
 
   TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
@@ -923,7 +923,7 @@ begin
   begin
     if TFinaleData.finalecount < 1180 + p1.width - 320 then
     begin
-      V_DrawPatch((320 - 13 * 8) div 2,
+      TVideoRoutines.V_DrawPatch((320 - 13 * 8) div 2,
                   (200 - 8 * 8) div 2,
                    SCN_TMP, 'END0', false);
       TFinaleData.laststage := 0;
@@ -940,7 +940,7 @@ begin
       end;
 
       sprintf(name,'END%d', [stage]);
-      V_DrawPatch((320 - 13 * 8) div 2,
+      TVideoRoutines.V_DrawPatch((320 - 13 * 8) div 2,
                   (200 - 8 * 8) div 2,
                    SCN_TMP, name, false);
     end;

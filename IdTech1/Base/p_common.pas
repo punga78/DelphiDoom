@@ -4720,7 +4720,7 @@ var
 begin
   if soundnum <> 0 then
   begin
-    randomlist := S_GetRandomSoundList(soundnum);
+    randomlist := TSoundsRoutines.S_GetRandomSoundList(soundnum);
     if randomlist <> nil then
     begin
       if randomlist.Count > 0 then
@@ -5157,7 +5157,7 @@ begin
     mobj_no := actor.state.params.IntVal[0]
   else
   begin
-    mobj_no := Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
+    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
     actor.state.params.IntVal[0] := mobj_no;
   end;
   if mobj_no = -1 then
@@ -5206,7 +5206,7 @@ begin
     mobj_no := actor.state.params.IntVal[ridx]
   else
   begin
-    mobj_no := Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[ridx]);
+    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[ridx]);
     actor.state.params.IntVal[ridx] := mobj_no;
   end;
   if mobj_no = -1 then
@@ -5283,7 +5283,7 @@ begin
     mobj_no := actor.state.params.IntVal[0]
   else
   begin
-    mobj_no := Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
+    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
     actor.state.params.IntVal[0] := mobj_no;
   end;
   if mobj_no = -1 then
@@ -5529,7 +5529,7 @@ begin
     mobj_no := actor.state.params.IntVal[0]
   else
   begin
-    mobj_no := Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
+    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
     actor.state.params.IntVal[0] := mobj_no;
   end;
   if mobj_no = -1 then
@@ -5887,7 +5887,7 @@ begin
       mobj_no := actor.state.params.IntVal[0]
     else
     begin
-      mobj_no := Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
+      mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
       actor.state.params.IntVal[0] := mobj_no;
     end;
     if mobj_no = -1 then
@@ -6306,7 +6306,7 @@ begin
     mobj_no := actor.state.params.IntVal[0]
   else
   begin
-    mobj_no := Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
+    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
     actor.state.params.IntVal[0] := mobj_no;
   end;
   if mobj_no = -1 then
@@ -6349,7 +6349,7 @@ begin
     mobj_no := actor.state.params.IntVal[0]
   else
   begin
-    mobj_no := Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
+    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
     actor.state.params.IntVal[0] := mobj_no;
   end;
   if mobj_no = -1 then
@@ -7940,7 +7940,7 @@ begin
     mobj_no := actor.state.params.IntVal[0]
   else
   begin
-    mobj_no := Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
+    mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
     actor.state.params.IntVal[0] := mobj_no;
   end;
   if mobj_no = -1 then
@@ -8551,7 +8551,7 @@ begin
       mobj_no := actor.state.params.IntVal[0]
     else
     begin
-      mobj_no := Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
+      mobj_no := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[0]);
       actor.state.params.IntVal[0] := mobj_no;
     end;
     if mobj_no = -1 then
@@ -8965,7 +8965,7 @@ begin
     MissileType := actor.state.params.IntVal[2]
   else
   begin
-    MissileType := Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[2]);
+    MissileType := TInfoCommonRoutines.Info_GetMobjNumForName(actor.state.params.EvaluateStrVal[2]);
     actor.state.params.IntVal[2] := MissileType;
   end;
 

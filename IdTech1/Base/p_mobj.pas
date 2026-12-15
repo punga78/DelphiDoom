@@ -243,7 +243,7 @@ begin
   if LDn >= 1 then
     LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else
-    LMobjno := Info_GetMobjNumForName(LTmp);
+    LMobjno := TInfoCommonRoutines.Info_GetMobjNumForName(LTmp);
   if (LMobjno > 0) and (LMobjno < nummobjtypes) then
   begin
     LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, LMobjno);
@@ -291,7 +291,7 @@ begin
   if LDn >= 1 then
     LMobjno := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(LDn)
   else
-    LMobjno := Info_GetMobjNumForName(LParm);
+    LMobjno := TInfoCommonRoutines.Info_GetMobjNumForName(LParm);
 
   if (LMobjno <= 0) or (LMobjno >= nummobjtypes) then
   begin

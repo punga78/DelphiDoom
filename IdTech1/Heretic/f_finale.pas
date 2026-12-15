@@ -378,7 +378,7 @@ begin
 
     w := THudRoutines.hu_font[c1].width;
     if cx + w < 320 then
-      V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
+      TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
     cx := cx + w;
     dec(count);
   end;

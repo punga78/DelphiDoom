@@ -68,13 +68,6 @@ function Info_CheckSpriteNumForName(const AName: string): integer;
 
 //==============================================================================
 //
-// Info_GetMobjNumForName
-//
-//==============================================================================
-function Info_GetMobjNumForName(const AName: string): integer;
-
-//==============================================================================
-//
 // Info_InitStateOwners
 //
 //==============================================================================
@@ -287,11 +280,6 @@ end;
 function Info_CheckSpriteNumForName(const AName: string): integer;
 begin
   Result := TInfoCommonRoutines.Info_CheckSpriteNumForName(AName);
-end;
-
-function Info_GetMobjNumForName(const AName: string): integer;
-begin
-  Result := TInfoCommonRoutines.Info_GetMobjNumForName(AName);
 end;
 
 procedure Info_InitStateOwners;

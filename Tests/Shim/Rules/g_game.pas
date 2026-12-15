@@ -28,9 +28,18 @@ type
     class var Players: array[0..MAXPLAYERS - 1] of player_t;
   end;
 
-function G_PlayingEngineVersion: integer;
+  /// <summary>
+  ///   The routines of the real g_game that the rules call (issue #273: no free delegate any more).
+  /// </summary>
+  TGameRoutines = class sealed
+  public
+    /// <summary>
+    ///   No old demo is playing in the rule tests.
+    /// </summary>
+    class function G_IsOldDemoPlaying: boolean; static;
+  end;
 
-function G_IsOldDemoPlaying: boolean;
+function G_PlayingEngineVersion: integer;
 
 var
   shim_engineversion: integer = 203;
@@ -42,9 +51,9 @@ begin
   result := shim_engineversion;
 end;
 
-function G_IsOldDemoPlaying: boolean;
+class function TGameRoutines.G_IsOldDemoPlaying: boolean;
 begin
-  result := false;
+  Result := False;
 end;
 
 end.

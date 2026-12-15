@@ -99,7 +99,7 @@ end;
 
 function TEngineDynLightServices.ObjectForName(const AUpperName: string): Integer;
 begin
-  Result := Info_GetMobjNumForName(AUpperName);
+  Result := TInfoCommonRoutines.Info_GetMobjNumForName(AUpperName);
 end;
 
 function TEngineDynLightServices.SpriteForName(const AUpperName: string): Integer;

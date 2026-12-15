@@ -40,7 +40,7 @@ procedure TEngineGlConsoleBrowser.OpenWebPage(const AAddress: string);
 begin
   if fullscreen then
     TGlMainRoutines.GL_ChangeFullScreen(False);
-  I_GoToWebPage(AAddress);
+  TSystemRoutines.I_GoToWebPage(AAddress);
 end;
 
 end.

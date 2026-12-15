@@ -962,7 +962,7 @@ begin
     end;
 {$ELSE}
     LC := videopal[AColor];
-    MT_memseti(TAutomapRoutines.fb32, LC, TAutomapRoutines.f_w * TAutomapRoutines.f_h);
+    TWorkerRoutines.MT_memseti(TAutomapRoutines.fb32, LC, TAutomapRoutines.f_w * TAutomapRoutines.f_h);
 {$ENDIF}
   end
   else
@@ -980,10 +980,10 @@ begin
       end;
     end
     else
-      MT_memset(TAutomapRoutines.fb, AColor, TAutomapRoutines.f_w * TAutomapRoutines.f_h);
+      TWorkerRoutines.MT_memset(TAutomapRoutines.fb, AColor, TAutomapRoutines.f_w * TAutomapRoutines.f_h);
   end;
 {$ELSE}
-    MT_memset(TAutomapRoutines.fb, AColor, TAutomapRoutines.f_w * TAutomapRoutines.f_h);
+    TWorkerRoutines.MT_memset(TAutomapRoutines.fb, AColor, TAutomapRoutines.f_w * TAutomapRoutines.f_h);
 {$ENDIF}
 end;
 {$ENDIF}

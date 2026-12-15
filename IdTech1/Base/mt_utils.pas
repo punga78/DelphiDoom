@@ -46,38 +46,6 @@ uses
 //==============================================================================
 procedure MT_Init;
 
-//==============================================================================
-//
-// MT_ZeroMemory
-//
-//==============================================================================
-procedure MT_ZeroMemory(const ADest: pointer;
-  const ACount: integer; AThreadsUse: integer = 0);
-
-//==============================================================================
-//
-// MT_memset
-//
-//==============================================================================
-procedure MT_memset(const ADest: pointer; const AValue: integer;
-  const ACount: integer; AThreadsUse: integer = 0);
-
-//==============================================================================
-//
-// MT_memseti
-//
-//==============================================================================
-procedure MT_memseti(const ADest: pointer; const AValue: integer;
-  const ACount: integer; AThreadsUse: integer = 0);
-
-//==============================================================================
-//
-// MT_memcpy
-//
-//==============================================================================
-procedure MT_memcpy(const ADest: pointer; const ASource: pointer;
-  const ACount: integer; AThreadsUse: integer = 0);
-
 procedure MT_Execute(
   const AFunc1: threadfunc_t; const AParms1: pointer;
   const AFunc2: threadfunc_t = nil; const AParms2: pointer = nil
@@ -228,28 +196,6 @@ type
 //==============================================================================
 procedure MT_Iterate(const AFunc: threadfunc_t; const AData: pointer;
   const AThreadCount: integer = 0);
-
-//==============================================================================
-// MT_ScheduleTask
-//
-// Background tasks
-//
-//==============================================================================
-function MT_ScheduleTask(const AProc: PProcedure): integer;
-
-//==============================================================================
-//
-// MT_ExecutePendingTask
-//
-//==============================================================================
-procedure MT_ExecutePendingTask(const AId: integer);
-
-//==============================================================================
-//
-// MT_WaitTask
-//
-//==============================================================================
-procedure MT_WaitTask(const AId: integer);
 
 //==============================================================================
 //
@@ -494,30 +440,6 @@ begin
   TWorkerRoutines.MT_Init;
 end;
 
-procedure MT_ZeroMemory(const ADest: pointer;
-  const ACount: integer; AThreadsUse: integer);
-begin
-  TWorkerRoutines.MT_ZeroMemory(ADest, ACount, AThreadsUse);
-end;
-
-procedure MT_memset(const ADest: pointer; const AValue: integer;
-  const ACount: integer; AThreadsUse: integer);
-begin
-  TWorkerRoutines.MT_memset(ADest, AValue, ACount, AThreadsUse);
-end;
-
-procedure MT_memseti(const ADest: pointer; const AValue: integer;
-  const ACount: integer; AThreadsUse: integer);
-begin
-  TWorkerRoutines.MT_memseti(ADest, AValue, ACount, AThreadsUse);
-end;
-
-procedure MT_memcpy(const ADest: pointer; const ASource: pointer;
-  const ACount: integer; AThreadsUse: integer);
-begin
-  TWorkerRoutines.MT_memcpy(ADest, ASource, ACount, AThreadsUse);
-end;
-
 procedure MT_Execute(
   const AFunc1: threadfunc_t; const AParms1: pointer;
   const AFunc2: threadfunc_t; const AParms2: pointer
@@ -710,21 +632,6 @@ begin
   TWorkerRoutines.MT_Iterate(AFunc, AData, AThreadCount);
 end;
 
-function MT_ScheduleTask(const AProc: PProcedure): integer;
-begin
-  Result := TWorkerRoutines.MT_ScheduleTask(AProc);
-end;
-
-procedure MT_ExecutePendingTask(const AId: integer);
-begin
-  TWorkerRoutines.MT_ExecutePendingTask(AId);
-end;
-
-procedure MT_WaitTask(const AId: integer);
-begin
-  TWorkerRoutines.MT_WaitTask(AId);
-end;
-
 procedure MT_WaitTasks;
 begin
   TWorkerRoutines.MT_WaitTasks;
@@ -826,7 +733,7 @@ var
 begin
   if not Assigned(poolfactory) then
     I_Error('MT_Init(): Threads are not configured');
-  LCpuCount := I_GetNumCPUs;
+  LCpuCount := TSystemRoutines.I_GetNumCPUs;
   LGeneralThreadCount := LCpuCount;
   if LGeneralThreadCount < 2 then
     LGeneralThreadCount := 2;

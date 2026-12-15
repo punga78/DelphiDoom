@@ -576,10 +576,10 @@ begin
   while x < tscaledviewwidth do
   begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    V_DrawPatch(tviewwindowx + x, tviewwindowy - 4, SCN_TMP, patch, false);
+    TVideoRoutines.V_DrawPatch(tviewwindowx + x, tviewwindowy - 4, SCN_TMP, patch, false);
     x := x + 16;
 {$ELSE}
-    V_DrawPatch(tviewwindowx + x, tviewwindowy - 8, SCN_TMP, patch, false);
+    TVideoRoutines.V_DrawPatch(tviewwindowx + x, tviewwindowy - 8, SCN_TMP, patch, false);
     x := x + 8;
 {$ENDIF}
   end;
@@ -593,7 +593,7 @@ begin
   x := 0;
   while x < tscaledviewwidth do
   begin
-    V_DrawPatch(tviewwindowx + x, tviewwindowy + tviewheight, SCN_TMP, patch, false);
+    TVideoRoutines.V_DrawPatch(tviewwindowx + x, tviewwindowy + tviewheight, SCN_TMP, patch, false);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
     x := x + 16;
 {$ELSE}
@@ -611,10 +611,10 @@ begin
   while y < tviewheight do
   begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    V_DrawPatch(tviewwindowx - 4, tviewwindowy + y, SCN_TMP, patch, false);
+    TVideoRoutines.V_DrawPatch(tviewwindowx - 4, tviewwindowy + y, SCN_TMP, patch, false);
     y := y + 16;
 {$ELSE}
-    V_DrawPatch(tviewwindowx - 8, tviewwindowy + y, SCN_TMP, patch, false);
+    TVideoRoutines.V_DrawPatch(tviewwindowx - 8, tviewwindowy + y, SCN_TMP, patch, false);
     y := y + 8;
 {$ENDIF}
   end;
@@ -628,7 +628,7 @@ begin
   y := 0;
   while y < tviewheight do
   begin
-    V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy + y, SCN_TMP, patch, false);
+    TVideoRoutines.V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy + y, SCN_TMP, patch, false);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
     y := y + 16;
 {$ELSE}
@@ -639,30 +639,30 @@ begin
 
   // Draw beveled edge.
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  V_DrawPatch(tviewwindowx - 4, tviewwindowy - 4, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(tviewwindowx - 4, tviewwindowy - 4, SCN_TMP,
     'bordtl', false);
 {$ELSE}
-  V_DrawPatch(tviewwindowx - 8, tviewwindowy - 8, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(tviewwindowx - 8, tviewwindowy - 8, SCN_TMP,
     'brdr_tl', false);
 {$ENDIF}
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy - 4, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy - 4, SCN_TMP,
     'bordtr', false);
 {$ELSE}
-  V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy - 8, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy - 8, SCN_TMP,
     'brdr_tr', false);
 {$ENDIF}
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  V_DrawPatch(tviewwindowx - 4, tviewwindowy + tviewheight, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(tviewwindowx - 4, tviewwindowy + tviewheight, SCN_TMP,
     'bordbl', false);
 {$ELSE}
-  V_DrawPatch(tviewwindowx - 8, tviewwindowy + tviewheight, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(tviewwindowx - 8, tviewwindowy + tviewheight, SCN_TMP,
     'brdr_bl', false);
 {$ENDIF}
 
-  V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy + tviewheight, SCN_TMP,
+  TVideoRoutines.V_DrawPatch(tviewwindowx + tscaledviewwidth, tviewwindowy + tviewheight, SCN_TMP,
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
     'bordbr', false);
 {$ELSE}
@@ -748,7 +748,7 @@ begin
     x := 0;
     while x < 320 do
     begin
-      V_DrawPatch(x, patch.topoffset, SCN_ST2, patch, false);
+      TVideoRoutines.V_DrawPatch(x, patch.topoffset, SCN_ST2, patch, false);
       x := x + 8;
     end;
     Z_ChangeTag(patch, PU_CACHE);
@@ -889,7 +889,7 @@ begin
   end;
 
   if TRendererDrawLocal.diskpatch <> nil then
-    V_DrawPatch(318 - TRendererDrawLocal.diskpatch.width, 2, SCN_FG,
+    TVideoRoutines.V_DrawPatch(318 - TRendererDrawLocal.diskpatch.width, 2, SCN_FG,
       TRendererDrawLocal.diskpatch, true);
 {$IF DEFINED(DOOM)}
 {$IFDEF OPENGL}

@@ -716,7 +716,7 @@ begin
   end
   else
   begin
-    C_ExecuteCmd('closeconsole');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole');
     TStatusBarData.plyr.playerstate := PST_REBORN;
   end;
 end;
@@ -910,12 +910,12 @@ begin
   if st_statusbaron then
   begin
     if wide_stbar = 426 then
-      V_DrawPatch(ST_X, 0, SCN_ST426, TStatusBarData.sbar, false)
+      TVideoRoutines.V_DrawPatch(ST_X, 0, SCN_ST426, TStatusBarData.sbar, false)
     else
     begin
-      V_DrawPatch(ST_X, 0, SCN_ST, TStatusBarData.sbar, false);
+      TVideoRoutines.V_DrawPatch(ST_X, 0, SCN_ST, TStatusBarData.sbar, false);
       if TGameDefState.oldsharewareversion then
-        V_DrawPatch(ST_X2, 0, SCN_ST, TStatusBarData.sbar2, false);
+        TVideoRoutines.V_DrawPatch(ST_X2, 0, SCN_ST, TStatusBarData.sbar2, false);
     end;
     if TGameSession.NetGame then
       TStatusLibRoutines.ST_DrawPatch(ST_FX, 0, TStatusBarData.faceback);

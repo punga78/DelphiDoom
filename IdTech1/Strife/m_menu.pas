@@ -736,14 +736,14 @@ var
 begin
   xx := x;
   yy := y + 6;
-  V_DrawPatch(xx, yy, SCN_TMP, 'M_THERML', false);
+  TVideoRoutines.V_DrawPatch(xx, yy, SCN_TMP, 'M_THERML', false);
   xx := xx + 8;
   for i := 0 to thermWidth - 1 do
   begin
-    V_DrawPatch(xx, yy, SCN_TMP, 'M_THERMM', false);
+    TVideoRoutines.V_DrawPatch(xx, yy, SCN_TMP, 'M_THERMM', false);
     xx := xx + 8;
   end;
-  V_DrawPatch(xx, yy, SCN_TMP, 'M_THERMR', false);
+  TVideoRoutines.V_DrawPatch(xx, yy, SCN_TMP, 'M_THERMR', false);
 
   if numdots < 0 then
     numdots := thermWidth;
@@ -753,7 +753,7 @@ begin
     tmpdot := 0
   else if tmpdot >= numdots then
     tmpdot := numdots - 1;
-  V_DrawPatch((x + 8) + (tmpdot * 8 * thermWidth) div numdots, y + 2, SCN_TMP,
+  TVideoRoutines.V_DrawPatch((x + 8) + (tmpdot * 8 * thermWidth) div numdots, y + 2, SCN_TMP,
     'M_THERMO', false);
 end;
 
@@ -2076,15 +2076,15 @@ class procedure TMenuLocalRoutines.M_DrawSaveLoadBorder(x, y: integer);
 var
   i: integer;
 begin
-  V_DrawPatch(x - 8, y + 7, SCN_TMP, 'M_LSLEFT', false);
+  TVideoRoutines.V_DrawPatch(x - 8, y + 7, SCN_TMP, 'M_LSLEFT', false);
 
   for i := 0 to 23 do
   begin
-    V_DrawPatch (x, y + 7, SCN_TMP, 'M_LSCNTR', false);
+    TVideoRoutines.V_DrawPatch (x, y + 7, SCN_TMP, 'M_LSCNTR', false);
     x := x + 8;
   end;
 
-  V_DrawPatch(x, y + 7, SCN_TMP, 'M_LSRGHT', false);
+  TVideoRoutines.V_DrawPatch(x, y + 7, SCN_TMP, 'M_LSRGHT', false);
 end;
 
 //==============================================================================
@@ -2116,7 +2116,7 @@ begin
         screenshot.data[i] := aprox_black;
   end;
 
-  V_DrawPatch(SHOT_X - 7, SHOT_Y + mnpos * Loaddef.itemheight + Loaddef.itemheight div 2 - 4, SCN_TMP, 'M_SSHOT', false);
+  TVideoRoutines.V_DrawPatch(SHOT_X - 7, SHOT_Y + mnpos * Loaddef.itemheight + Loaddef.itemheight div 2 - 4, SCN_TMP, 'M_SSHOT', false);
 
   // Draw screenshot starting at (SHOT_X,SHOT_Y) position
   for y := 0 to MN_SCREENSHOTHEIGHT - 1 do
@@ -2142,7 +2142,7 @@ class procedure TMenuLocalRoutines.M_DrawLoad;
 var
   i: integer;
 begin
-  V_DrawPatch(72, 8, SCN_TMP, 'M_LOADG', false);
+  TVideoRoutines.V_DrawPatch(72, 8, SCN_TMP, 'M_LOADG', false);
 
   for i := 0 to Ord(load_end) - 1 do
   begin
@@ -2202,7 +2202,7 @@ class procedure TMenuLocalRoutines.M_DrawSave;
 var
   i: integer;
 begin
-  V_DrawPatch(72, 8, SCN_TMP, 'M_SAVEG', false);
+  TVideoRoutines.V_DrawPatch(72, 8, SCN_TMP, 'M_SAVEG', false);
   for i := 0 to Ord(load_end) - 1 do
   begin
     M_DrawSaveLoadBorder(LoadDef.x, LoadDef.y + 18 * i);
@@ -2468,7 +2468,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawSoundVol;
 begin
-  V_DrawPatch(60, 34, SCN_TMP, 'M_SVOL', false);
+  TVideoRoutines.V_DrawPatch(60, 34, SCN_TMP, 'M_SVOL', false);
 
   M_DrawThermo(
     SoundVolDef.x, SoundVolDef.y + LINEHEIGHT * (Ord(sfx_vol) + 1), 16, snd_SfxVolume);
@@ -3279,7 +3279,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawMainMenu;
 begin
-  V_DrawPatch(84, 2, SCN_TMP, 'M_STRIFE', false);
+  TVideoRoutines.V_DrawPatch(84, 2, SCN_TMP, 'M_STRIFE', false);
 end;
 
 //==============================================================================
@@ -3292,8 +3292,8 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawNewGame;
 begin
-  V_DrawPatch(96, 14, SCN_TMP, TDehMainRoutines.DEH_GetString('M_NGAME'), false);
-  V_DrawPatch(54, 38, SCN_TMP, TDehMainRoutines.DEH_GetString('M_SKILL'), false);
+  TVideoRoutines.V_DrawPatch(96, 14, SCN_TMP, TDehMainRoutines.DEH_GetString('M_NGAME'), false);
+  TVideoRoutines.V_DrawPatch(54, 38, SCN_TMP, TDehMainRoutines.DEH_GetString('M_SKILL'), false);
 end;
 
 //==============================================================================
@@ -3384,7 +3384,7 @@ var
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawOptions;
 begin
-  V_DrawPatch(108, 15, SCN_TMP, 'M_OPTION', false);
+  TVideoRoutines.V_DrawPatch(108, 15, SCN_TMP, 'M_OPTION', false);
 end;
 
 //==============================================================================
@@ -3396,7 +3396,7 @@ class procedure TMenuLocalRoutines.M_DrawGeneralOptions;
 var
   stmp: string;
 begin
-  V_DrawPatch(108, 15, SCN_TMP, 'M_OPTION', false);
+  TVideoRoutines.V_DrawPatch(108, 15, SCN_TMP, 'M_OPTION', false);
 
   sprintf(stmp, 'Messages: %s', [msgstatus[showMessages]]);
   TMenuRoutines.M_WriteText3(OptionsGeneralDef.x, OptionsGeneralDef.y + OptionsGeneralDef.itemheight * Ord(messages), stmp);
@@ -4014,7 +4014,7 @@ begin
   end;
 
   M_StartMessage(SENDGAME + #13#10 + PRESSYN, @M_EndGameResponse, true);
-  C_ExecuteCmd('closeconsole', '1');
+  TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
 end;
 
 //==============================================================================
@@ -4278,7 +4278,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeFlatFiltering(choice: integer);
 begin
-  C_ExecuteCmd('extremeflatfiltering', yesnoStrings[not extremeflatfiltering]);
+  TConsoleCommandRoutines.C_ExecuteCmd('extremeflatfiltering', yesnoStrings[not extremeflatfiltering]);
 end;
 
 //==============================================================================
@@ -4293,7 +4293,7 @@ begin
   s := TMenuRoutines.currentMenu.menuitems[choice].cmd;
   if length(s) = 0 then
     I_Error('M_BoolCmd(): Unknown option');
-  C_ExecuteCmd(s, yesnoStrings[not TMenuRoutines.currentMenu.menuitems[choice].pBoolVal^]);
+  TConsoleCommandRoutines.C_ExecuteCmd(s, yesnoStrings[not TMenuRoutines.currentMenu.menuitems[choice].pBoolVal^]);
 end;
 
 //==============================================================================
@@ -4370,55 +4370,55 @@ begin
 
   ch := -1;
 
-  if (ev._type = ev_joystick) and (TMenuLocalRoutines.joywait < I_GetTime) then
+  if (ev._type = ev_joystick) and (TMenuLocalRoutines.joywait < TSystemRoutines.I_GetTime) then
   begin
     if ev.data3 < 0 then
     begin
       ch := KEY_UPARROW;
-      TMenuLocalRoutines.joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 5;
     end
     else if ev.data3 > 0 then
     begin
       ch := KEY_DOWNARROW;
-      TMenuLocalRoutines.joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 5;
     end;
 
     if ev.data2 < 0 then
     begin
       ch := KEY_LEFTARROW;
-      TMenuLocalRoutines.joywait := I_GetTime + 2;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 2;
     end
     else if ev.data2 > 0 then
     begin
       ch := KEY_RIGHTARROW;
-      TMenuLocalRoutines.joywait := I_GetTime + 2;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 2;
     end;
 
     if ev.data1 and 1 <> 0 then
     begin
       ch := KEY_ENTER;
-      TMenuLocalRoutines.joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 5;
     end;
     if ev.data1 and 2 <> 0 then
     begin
       ch := KEY_BACKSPACE;
-      TMenuLocalRoutines.joywait := I_GetTime + 5;
+      TMenuLocalRoutines.joywait := TSystemRoutines.I_GetTime + 5;
     end;
   end
-  else if (ev._type = ev_mouse) and (TMenuLocalRoutines.mousewait < I_GetTime) then
+  else if (ev._type = ev_mouse) and (TMenuLocalRoutines.mousewait < TSystemRoutines.I_GetTime) then
   begin
     TMenuLocalRoutines.mmousey := TMenuLocalRoutines.mmousey + ev.data3;
     if TMenuLocalRoutines.mmousey < TMenuLocalRoutines.mlasty - 30 then
     begin
       ch := KEY_DOWNARROW;
-      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 5;
       TMenuLocalRoutines.mlasty := TMenuLocalRoutines.mlasty - 30;
       TMenuLocalRoutines.mmousey := TMenuLocalRoutines.mlasty;
     end
     else if TMenuLocalRoutines.mmousey > TMenuLocalRoutines.mlasty + 30 then
     begin
       ch := KEY_UPARROW;
-      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 5;
       TMenuLocalRoutines.mlasty := TMenuLocalRoutines.mlasty + 30;
       TMenuLocalRoutines.mmousey := TMenuLocalRoutines.mlasty;
     end;
@@ -4427,14 +4427,14 @@ begin
     if TMenuLocalRoutines.mmousex < TMenuLocalRoutines.mlastx - 30 then
     begin
       ch := KEY_LEFTARROW;
-      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 5;
       TMenuLocalRoutines.mlastx := TMenuLocalRoutines.mlastx - 30;
       TMenuLocalRoutines.mmousex := TMenuLocalRoutines.mlastx;
     end
     else if TMenuLocalRoutines.mmousex > TMenuLocalRoutines.mlastx + 30 then
     begin
       ch := KEY_RIGHTARROW;
-      TMenuLocalRoutines.mousewait := I_GetTime + 5;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 5;
       TMenuLocalRoutines.mlastx := TMenuLocalRoutines.mlastx + 30;
       TMenuLocalRoutines.mmousex := TMenuLocalRoutines.mlastx;
     end;
@@ -4442,13 +4442,13 @@ begin
     if ev.data1 and 1 <> 0 then
     begin
       ch := KEY_ENTER;
-      TMenuLocalRoutines.mousewait := I_GetTime + 15;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 15;
     end;
 
     if ev.data1 and 2 <> 0 then
     begin
       ch := KEY_BACKSPACE;
-      TMenuLocalRoutines.mousewait := I_GetTime + 15;
+      TMenuLocalRoutines.mousewait := TSystemRoutines.I_GetTime + 15;
     end
   end
   else if ev._type = ev_keydown then
@@ -5079,7 +5079,7 @@ begin
     if mheight < 132 then
       mheight := 132;
 
-    MT_ZeroMemory(screens[SCN_TMP], 320 * mheight);
+    TWorkerRoutines.MT_ZeroMemory(screens[SCN_TMP], 320 * mheight);
 
     len := Length(messageString);
     str := '';
@@ -5116,7 +5116,7 @@ begin
     TMenuLocalRoutines.M_FinishUpdate(200, false);
   end;
 
-  MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
+  TWorkerRoutines.MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
 
   if Assigned(TMenuRoutines.currentMenu.drawproc) then
     TMenuRoutines.currentMenu.drawproc; // call Draw routine
@@ -5158,7 +5158,7 @@ begin
           M_WriteText(x, y, str);
       end
       else // Else name holds the patch name of the menu item
-        V_DrawPatch(x, y, SCN_TMP,
+        TVideoRoutines.V_DrawPatch(x, y, SCN_TMP,
           TMenuRoutines.currentMenu.menuitems[i].name, false);
     end;
     y := y + TMenuRoutines.currentMenu.itemheight;
@@ -5187,7 +5187,7 @@ begin
     TMenuLocalRoutines.M_WriteWhiteText(x + LINESELECTXOFF, TMenuRoutines.currentMenu.y + TMenuRoutines.itemOn * TMenuRoutines.currentMenu.itemheight, '-')
   else
     // DRAW SKULL
-    V_DrawPatch(x + CURSORXOFF, TMenuRoutines.currentMenu.y + CURSORYOFF + TMenuRoutines.itemOn * TMenuRoutines.currentMenu.itemheight, SCN_TMP,
+    TVideoRoutines.V_DrawPatch(x + CURSORXOFF, TMenuRoutines.currentMenu.y + CURSORYOFF + TMenuRoutines.itemOn * TMenuRoutines.currentMenu.itemheight, SCN_TMP,
       cursorname[TMenuLocalRoutines.whichCursor], false);
 
   TMenuLocalRoutines.M_FinishUpdate(200, true);
@@ -5219,7 +5219,7 @@ begin
   if (menudef = @LoadDef) or (menudef = @SaveDef) then
     M_ReadSaveStrings;
   TMenuRoutines.M_SetupNextMenu(menudef);
-  C_ExecuteCmd('closeconsole');
+  TConsoleCommandRoutines.C_ExecuteCmd('closeconsole');
 end;
 
 //==============================================================================

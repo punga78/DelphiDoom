@@ -476,7 +476,7 @@ begin
     w := TWadRoutines.W_CacheLumpNum(TIntermissionData.FontABaseLump + Ord(c) - 33, PU_CACHE);
     if cx + w.width > SCREENWIDTH then
       break;
-    V_DrawPatch(cx, cy, SCN_TMP, w, false);
+    TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, w, false);
     cx := cx + w.width;
   end;
 end;
@@ -556,8 +556,8 @@ var
   bold: boolean;
   temp: integer;
 begin
-  V_DrawPatch(TALLY_TOP_X, TALLY_TOP_Y, SCN_TMP, 'tallytop', false);
-  V_DrawPatch(TALLY_LEFT_X, TALLY_LEFT_Y, SCN_TMP, 'tallylft', false);
+  TVideoRoutines.V_DrawPatch(TALLY_TOP_X, TALLY_TOP_Y, SCN_TMP, 'tallytop', false);
+  TVideoRoutines.V_DrawPatch(TALLY_LEFT_X, TALLY_LEFT_Y, SCN_TMP, 'tallylft', false);
   if intertime < TALLY_EFFECT_TICKS then
   begin
     TIntermissionData.showTotals := false;

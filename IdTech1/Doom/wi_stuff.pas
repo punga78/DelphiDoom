@@ -486,9 +486,9 @@ type
 class procedure TIntermissionLocalRoutines.WI_DrawPatch(const x, y: Integer; const p: Ppatch_t);
 begin
   if wide_inter = 426 then
-    V_DrawPatch(x + (426 - 320) div 2, y, SCN_TMP426, p, false)
+    TVideoRoutines.V_DrawPatch(x + (426 - 320) div 2, y, SCN_TMP426, p, false)
   else
-    V_DrawPatch(x, y, SCN_TMP, p, false);
+    TVideoRoutines.V_DrawPatch(x, y, SCN_TMP, p, false);
 end;
 
 //

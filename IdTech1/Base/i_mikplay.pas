@@ -48,52 +48,10 @@ procedure I_PlayMik(const AData: pointer; const ASize: integer);
 
 //==============================================================================
 //
-// I_PauseMik
-//
-//==============================================================================
-procedure I_PauseMik;
-
-//==============================================================================
-//
-// I_ResumeMik
-//
-//==============================================================================
-procedure I_ResumeMik;
-
-//==============================================================================
-//
-// I_StopMik
-//
-//==============================================================================
-procedure I_StopMik;
-
-//==============================================================================
-//
 // I_InitMik
 //
 //==============================================================================
 procedure I_InitMik;
-
-//==============================================================================
-//
-// I_ShutDownMik
-//
-//==============================================================================
-procedure I_ShutDownMik;
-
-//==============================================================================
-//
-// I_SetMusicVolumeMik
-//
-//==============================================================================
-procedure I_SetMusicVolumeMik(AVolume: integer);
-
-//==============================================================================
-//
-// I_ProcessMik
-//
-//==============================================================================
-procedure I_ProcessMik;
 
 type
   /// <summary>
@@ -144,39 +102,9 @@ begin
   TMikRoutines.I_PlayMik(AData, ASize);
 end;
 
-procedure I_PauseMik;
-begin
-  TMikRoutines.I_PauseMik;
-end;
-
-procedure I_ResumeMik;
-begin
-  TMikRoutines.I_ResumeMik;
-end;
-
-procedure I_StopMik;
-begin
-  TMikRoutines.I_StopMik;
-end;
-
 procedure I_InitMik;
 begin
   TMikRoutines.I_InitMik;
-end;
-
-procedure I_ShutDownMik;
-begin
-  TMikRoutines.I_ShutDownMik;
-end;
-
-procedure I_SetMusicVolumeMik(AVolume: integer);
-begin
-  TMikRoutines.I_SetMusicVolumeMik(AVolume);
-end;
-
-procedure I_ProcessMik;
-begin
-  TMikRoutines.I_ProcessMik;
 end;
 
 //==============================================================================

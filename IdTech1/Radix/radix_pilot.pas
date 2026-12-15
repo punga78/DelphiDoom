@@ -162,7 +162,7 @@ begin
   for LIndex := 0 to Ord(NUMAMMO) - 1 do
     AP.ammo[LIndex] := 0;
   // for the tests at runtime: at the skills of a script no plasma bomb of E1M1 can be reached
-  LIndex := M_CheckParm('-radixbombs');
+  LIndex := TArgvRoutines.M_CheckParm('-radixbombs');
   if (LIndex > 0) and (LIndex < TArgvRoutines.myargc - 1) then
     TRadixPlayerStateRoutines.RX_PlayerState(AP).plasmabombs := atoi(myargv[LIndex + 1]);
 end;

@@ -1095,7 +1095,7 @@ end;
 //==============================================================================
 class function TMapRoutines.P_PointInSector(const x: fixed_t; const y: fixed_t): Psector_t;
 begin
-  if G_IsOldDemoPlaying and TSetupBaseRoutines.hasvanillanodes then
+  if TGameRoutines.G_IsOldDemoPlaying and TSetupBaseRoutines.hasvanillanodes then
     result := TMapLocalRoutines.P_PointInSectorVanilla(x, y)
   else
     result := TRendererMain.R_PointInSubSector(x, y).sector;

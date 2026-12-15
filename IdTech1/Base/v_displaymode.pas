@@ -161,7 +161,7 @@ begin
 
   TVideoRoutines.V_ReInit;                // Recreate screens
 
-  I_InitGraphics;          // Initialize graphics
+  TVideoOutputRoutines.I_InitGraphics;          // Initialize graphics
 
 {$IFDEF DOOM}
   needsstatusbarback := True;

@@ -37,31 +37,10 @@ uses
 
 //==============================================================================
 //
-// G_FinishedDemoPlayback
-//
-//==============================================================================
-procedure G_FinishedDemoPlayback;
-
-//==============================================================================
-//
 // G_DoPlayDemo
 //
 //==============================================================================
 procedure G_DoPlayDemo;
-
-//==============================================================================
-//
-// G_ReadDemoTiccmd
-//
-//==============================================================================
-procedure G_ReadDemoTiccmd(ACommand: Pticcmd_t);
-
-//==============================================================================
-//
-// G_WriteDemoTiccmd
-//
-//==============================================================================
-procedure G_WriteDemoTiccmd(ACommand: Pticcmd_t);
 
 //==============================================================================
 //
@@ -78,27 +57,6 @@ function G_DeferedPlayDemo(const AName: string): boolean;
 procedure G_CmdPlayDemo(const AName: string);
 
 { Only called by startup code. }
-
-//==============================================================================
-//
-// G_RecordDemo
-//
-//==============================================================================
-procedure G_RecordDemo(const AName: string);
-
-//==============================================================================
-//
-// G_BeginRecording
-//
-//==============================================================================
-procedure G_BeginRecording;
-
-//==============================================================================
-//
-// G_TimeDemo
-//
-//==============================================================================
-procedure G_TimeDemo(const AName: string);
 
 //==============================================================================
 //
@@ -181,24 +139,9 @@ var
   // given by the composition root
   g_files_ref: IEngineFiles = nil;
 
-procedure G_FinishedDemoPlayback;
-begin
-  TGameDemoRoutines.G_FinishedDemoPlayback;
-end;
-
 procedure G_DoPlayDemo;
 begin
   TGameDemoRoutines.G_DoPlayDemo;
-end;
-
-procedure G_ReadDemoTiccmd(ACommand: Pticcmd_t);
-begin
-  TGameDemoRoutines.G_ReadDemoTiccmd(ACommand);
-end;
-
-procedure G_WriteDemoTiccmd(ACommand: Pticcmd_t);
-begin
-  TGameDemoRoutines.G_WriteDemoTiccmd(ACommand);
 end;
 
 function G_DeferedPlayDemo(const AName: string): boolean;
@@ -209,21 +152,6 @@ end;
 procedure G_CmdPlayDemo(const AName: string);
 begin
   TGameDemoRoutines.G_CmdPlayDemo(AName);
-end;
-
-procedure G_RecordDemo(const AName: string);
-begin
-  TGameDemoRoutines.G_RecordDemo(AName);
-end;
-
-procedure G_BeginRecording;
-begin
-  TGameDemoRoutines.G_BeginRecording;
-end;
-
-procedure G_TimeDemo(const AName: string);
-begin
-  TGameDemoRoutines.G_TimeDemo(AName);
 end;
 
 function G_CheckDemoStatus: boolean;
@@ -312,7 +240,7 @@ var
 begin
   if TGameSession.TimingDemo then
   begin
-    LEndtime := I_GetTime;
+    LEndtime := TSystemRoutines.I_GetTime;
     // The result goes to the log and the program ends like after a single demo: with I_Error it was a
     // message box that waited for a click while the worker threads kept running (#147)
     printf('G_CheckDemoStatus(): timed %d gametics in %d realtics'#13#10, [TGameSession.GameTic, LEndtime - TGameSession.starttime]);
@@ -466,7 +394,7 @@ begin
   if CharPos('.', demoname) = 0 then
     demoname := demoname + '.lmp';
 
-  LIndex := M_CheckParm ('-maxdemo');
+  LIndex := TArgvRoutines.M_CheckParm ('-maxdemo');
   if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
     LMaxsize := atoi(myargv[LIndex + 1]) * 1024
   else
@@ -620,7 +548,7 @@ end;
 class procedure TGameDemoRoutines.G_CmdPlayDemo(const AName: string);
 begin
   if G_DeferedPlayDemo(AName) then
-    C_ExecuteCmd('closeconsole', '1');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
 end;
 
 //==============================================================================

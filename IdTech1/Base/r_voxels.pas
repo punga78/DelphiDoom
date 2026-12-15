@@ -444,7 +444,7 @@ var
 begin
   if voxelsize = MAXVOXELSIZE then
   begin
-    MT_ZeroMemory(voxelbuffer, SizeOf(voxelbuffer_t))
+    TWorkerRoutines.MT_ZeroMemory(voxelbuffer, SizeOf(voxelbuffer_t))
   end
   else
   begin

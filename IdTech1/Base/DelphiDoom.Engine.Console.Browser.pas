@@ -42,7 +42,7 @@ procedure TEngineConsoleBrowser.OpenWebPage(const AAddress: string);
 begin
   if fullscreen = FULLSCREEN_EXCLUSIVE then
     I_ChangeFullScreen(FULLSCREEN_SHARED);
-  I_GoToWebPage(AAddress);
+  TSystemRoutines.I_GoToWebPage(AAddress);
 end;
 
 end.

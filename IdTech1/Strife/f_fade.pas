@@ -148,7 +148,7 @@ begin
     for r := 0 to SCREENHEIGHT - 1 do
       w_screen32[r * WIPESCREENWIDTH + i] := TFadeData.fade_scr_start[r * SCREENWIDTH + i];
 {$ELSE}
-  MT_memcpy(TVideoDataRoutines.screen32, TFadeData.fade_scr_start, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TWorkerRoutines.MT_memcpy(TVideoDataRoutines.screen32, TFadeData.fade_scr_start, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 {$ENDIF}
   TFadeData.fade := FRACUNIT;
 end;

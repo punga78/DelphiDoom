@@ -546,7 +546,7 @@ begin
   TRadixBriefingData.briefingactive := false;
   if TGameSession.DemoPlayback or TGameSession.DemoRecording or TGameSession.NetGame or not showbriefingscreen then
     exit;
-  if (Assigned(parity_hooks)) and (M_CheckParm(BRIEFING_OPTION) <= 0) then
+  if (Assigned(parity_hooks)) and (TArgvRoutines.M_CheckParm(BRIEFING_OPTION) <= 0) then
     exit;
   if not RB_Start(AEpi, AMap) then
     exit;
@@ -655,7 +655,7 @@ begin
     begin
       if LX + LP.width > ABx + ABw then
         LX := ABx + ABw - LP.width;
-      V_DrawPatch(LX, ABy, SCN_TMP, LP, false);
+      TVideoRoutines.V_DrawPatch(LX, ABy, SCN_TMP, LP, false);
       LX := LX + 8;
     end;
   end;
@@ -668,7 +668,7 @@ begin
     begin
       if LX + LP.width > ABx + ABw then
         LX := ABx + ABw - LP.width;
-      V_DrawPatch(LX, ABy + ABh, SCN_TMP, LP, false);
+      TVideoRoutines.V_DrawPatch(LX, ABy + ABh, SCN_TMP, LP, false);
       LX := LX + 8;
     end;
   end;
@@ -681,7 +681,7 @@ begin
     begin
       if LY + LP.height > ABy + ABh then
         LY := ABy + ABh - LP.height;
-      V_DrawPatch(ABx, LY, SCN_TMP, LP, false);
+      TVideoRoutines.V_DrawPatch(ABx, LY, SCN_TMP, LP, false);
       LY := LY + 8;
     end;
   end;
@@ -694,7 +694,7 @@ begin
     begin
       if LY + LP.height > ABy + ABh then
         LY := ABy + ABh - LP.height;
-      V_DrawPatch(ABx + ABw, LY, SCN_TMP, LP, false);
+      TVideoRoutines.V_DrawPatch(ABx + ABw, LY, SCN_TMP, LP, false);
       LY := LY + 8;
     end;
   end;
@@ -702,16 +702,16 @@ begin
   // Draw beveled edge.
   LP := Border('brdr_tl');
   if Assigned(LP) then
-    V_DrawPatch(ABx, ABy, SCN_TMP, LP, false);
+    TVideoRoutines.V_DrawPatch(ABx, ABy, SCN_TMP, LP, false);
   LP := Border('brdr_tr');
   if Assigned(LP) then
-    V_DrawPatch(ABx + ABw, ABy, SCN_TMP, LP, false);
+    TVideoRoutines.V_DrawPatch(ABx + ABw, ABy, SCN_TMP, LP, false);
   LP := Border('brdr_bl');
   if Assigned(LP) then
-    V_DrawPatch(ABx, ABy + ABh, SCN_TMP, LP, false);
+    TVideoRoutines.V_DrawPatch(ABx, ABy + ABh, SCN_TMP, LP, false);
   LP := Border('brdr_br');
   if Assigned(LP) then
-    V_DrawPatch(ABx + ABw, ABy + ABh, SCN_TMP, LP, false);
+    TVideoRoutines.V_DrawPatch(ABx + ABw, ABy + ABh, SCN_TMP, LP, false);
 end;
 
 //==============================================================================

@@ -58,13 +58,6 @@ function S_GetSoundNameForNum(const ASfxNumber: integer): string;
 
 //==============================================================================
 //
-// S_GetRandomSoundList
-//
-//==============================================================================
-function S_GetRandomSoundList(const ASfxNumber: integer): TDNumberList;
-
-//==============================================================================
-//
 // S_GetMusicNumForName
 //
 //==============================================================================
@@ -133,11 +126,6 @@ end;
 function S_GetSoundNameForNum(const ASfxNumber: integer): string;
 begin
   Result := TSoundsRoutines.S_GetSoundNameForNum(ASfxNumber);
-end;
-
-function S_GetRandomSoundList(const ASfxNumber: integer): TDNumberList;
-begin
-  Result := TSoundsRoutines.S_GetRandomSoundList(ASfxNumber);
 end;
 
 function S_GetMusicNumForName(const AMusicName: string): integer;

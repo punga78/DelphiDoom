@@ -198,8 +198,8 @@ begin
 
   // On, as in Rad-X, now that the damage to the craft is the scale of P_DamageMobj of Rad-X (the
   // option turns it off, for the comparison)
-  LThruspecies := M_CheckParm(THRUSPECIES_OPTION) = 0;
-  TRadixPickupsData.altdamageoption := M_CheckParm(ALTDAMAGE_OPTION) > 0;
+  LThruspecies := TArgvRoutines.M_CheckParm(THRUSPECIES_OPTION) = 0;
+  TRadixPickupsData.altdamageoption := TArgvRoutines.M_CheckParm(ALTDAMAGE_OPTION) > 0;
 
   SetLength(radixmobjinfo, nummobjtypes);
   SetLength(radixmobjhasinfo, nummobjtypes);

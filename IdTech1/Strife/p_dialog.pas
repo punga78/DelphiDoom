@@ -1834,7 +1834,7 @@ var
   LFinalY: integer;
   LChoiceText: string;
 begin
-  MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
+  TWorkerRoutines.MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
   // Run down bonuscount faster than usual so that flashes from being given
   // items are less obvious.
   if TDialogData.dialogplayer.bonuscount <> 0 then
@@ -1860,7 +1860,7 @@ begin
 
   // draw background
   if TDialogData.dialogbgpiclumpnum <> -1 then
-    V_DrawPatch(0, 0, SCN_TMP, TDialogData.dialogbgpiclumpnum, false);
+    TVideoRoutines.V_DrawPatch(0, 0, SCN_TMP, TDialogData.dialogbgpiclumpnum, false);
 
   // if there's a valid background pic, delay drawing the rest of the menu
   // for a while; otherwise, it will appear immediately
@@ -2067,7 +2067,7 @@ begin
   LPic := TWadRoutines.W_CheckNumForName(string(TDialogData.currentdialog.backpic));
   TDialogData.dialogbgpiclumpnum := LPic;
   if LPic <> -1 then
-    V_DrawPatch(0, 0, SCN_TMP, LPic, false);
+    TVideoRoutines.V_DrawPatch(0, 0, SCN_TMP, LPic, false);
 
   // get voice
   TSoundRoutines.S_StartVoice(TDelphiRoutines.PascalText(PAnsiChar(@TDialogData.currentdialog.voice), SizeOf(TDialogData.currentdialog.voice)));

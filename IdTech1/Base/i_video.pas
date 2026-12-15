@@ -62,16 +62,6 @@ procedure I_ConfigureVideoOutput(const APresenter: IEngineFramePresenter;
 procedure I_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
 
 //==============================================================================
-// I_InitGraphics
-//
-// Called by D_DoomMain,
-// determines the hardware configuration
-// and sets up the video mode
-//
-//==============================================================================
-procedure I_InitGraphics;
-
-//==============================================================================
 //
 // I_ChangeFullScreen
 //
@@ -186,11 +176,6 @@ end;
 procedure I_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
 begin
   TVideoOutputRoutines.I_ConfigureDisplayModes(ACatalog);
-end;
-
-procedure I_InitGraphics;
-begin
-  TVideoOutputRoutines.I_InitGraphics;
 end;
 
 procedure I_ChangeFullScreen(const ANewmode: integer);
@@ -400,7 +385,7 @@ begin
     if usemultithread then
     begin
       // The bounds of the slices are TVideoBlitSlices (Framework\Video); the conversion loops stay here
-      LSlicecount := TVideoBlitSlices.SliceCount(I_GetNumCPUs);
+      LSlicecount := TVideoBlitSlices.SliceCount(TSystemRoutines.I_GetNumCPUs);
       for LI := 0 to LSlicecount - 1 do
       begin
         LSlice := TVideoBlitSlices.Slice(SCREENWIDTH * SCREENHEIGHT, LSlicecount, LI);
@@ -566,7 +551,7 @@ begin
     end;
   end
   else
-    MT_memcpy(ADest, TVideoDataRoutines.screen32, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+    TWorkerRoutines.MT_memcpy(ADest, TVideoDataRoutines.screen32, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 end;
 
 end.

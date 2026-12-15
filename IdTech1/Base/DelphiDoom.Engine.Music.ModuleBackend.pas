@@ -46,8 +46,8 @@ end;
 
 procedure TModuleMusicBackend.Shutdown;
 begin
-  I_StopMik;
-  I_ShutDownMik;
+  TMikRoutines.I_StopMik;
+  TMikRoutines.I_ShutDownMik;
 end;
 
 function TModuleMusicBackend.Register(AData: Pointer; ASize: Integer;
@@ -61,33 +61,33 @@ begin
   end;
 
   I_PlayMik(AData, ASize);
-  I_SetMusicVolumeMik(snd_MusicVolume);
+  TMikRoutines.I_SetMusicVolumeMik(snd_MusicVolume);
   Result := TMusicRegisterResult.Registered;
 end;
 
 procedure TModuleMusicBackend.Stop(AContext: NativeInt);
 begin
-  I_StopMik;
+  TMikRoutines.I_StopMik;
 end;
 
 procedure TModuleMusicBackend.Pause(AContext: NativeInt);
 begin
-  I_PauseMik;
+  TMikRoutines.I_PauseMik;
 end;
 
 procedure TModuleMusicBackend.Resume(AContext: NativeInt);
 begin
-  I_ResumeMik;
+  TMikRoutines.I_ResumeMik;
 end;
 
 procedure TModuleMusicBackend.SetVolume(AVolume: Integer);
 begin
-  I_SetMusicVolumeMik(AVolume);
+  TMikRoutines.I_SetMusicVolumeMik(AVolume);
 end;
 
 procedure TModuleMusicBackend.Process;
 begin
-  I_ProcessMik;
+  TMikRoutines.I_ProcessMik;
 end;
 
 end.

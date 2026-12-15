@@ -1199,14 +1199,14 @@ begin
   // See if -TIMER needs to be used.
   TSpecRulesData.levelTimer := false;
 
-  i := M_CheckParm('-avg');
+  i := TArgvRoutines.M_CheckParm('-avg');
   if (i <> 0) and (TGameSession.DeathMatch <> 0) then
   begin
     TSpecRulesData.levelTimer := true;
     TSpecRulesData.levelTimeCount := 20 * 60 * TICRATE;
   end;
 
-  i := M_CheckParm('-timer');
+  i := TArgvRoutines.M_CheckParm('-timer');
   if (i <> 0) and (TGameSession.DeathMatch <> 0) then
   begin
     time := atoi(myargv[i + 1]) * 60 * TICRATE;

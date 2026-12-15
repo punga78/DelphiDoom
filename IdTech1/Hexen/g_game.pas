@@ -740,7 +740,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_DoNewGame;
 begin
-  G_FinishedDemoPlayback; // JVAL: remove???
+  TGameDemoRoutines.G_FinishedDemoPlayback; // JVAL: remove???
   G_StartNewGame(TGameSessionData.TempSkill);
   TGameSession.GameAction := ga_nothing;
 end;
@@ -1313,7 +1313,7 @@ begin
       end;
 
   TGameSession.displayplayer := TGameSession.ConsolePlayer;    // view the guy you are playing
-  TGameSession.starttime := I_GetTime;
+  TGameSession.starttime := TSystemRoutines.I_GetTime;
   TGameSession.GameAction := ga_nothing;
   Z_CheckHeap;
 
@@ -2006,7 +2006,7 @@ begin
   begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
     G_DeferedInitNewUntranslated(TGameSession.GameSkill, LMap);
-    C_ExecuteCmd('closeconsole', '1');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
   end
   else
     I_Warning('G_CmdNewGame(): Can not load map: %s.'#13#10, [AParm1]);
@@ -2071,7 +2071,7 @@ begin
 
   TGameSession.UserGame := true;  // will be set false if a demo
   TGameSession.Paused := false;
-  G_FinishedDemoPlayback;
+  TGameDemoRoutines.G_FinishedDemoPlayback;
   TAutomapRoutines.amstate := am_inactive;
   TGameSession.viewactive := true;
   TGameSession.GameEpisode := AEpisode;
@@ -2160,9 +2160,9 @@ begin
       TGameRoutines.G_NetGame.GetCommand(LIndex, LBuf, LCommand);
 
       if TGameSession.DemoPlayback then
-        G_ReadDemoTiccmd(LCommand);
+        TGameDemoRoutines.G_ReadDemoTiccmd(LCommand);
       if TGameSession.DemoRecording then
-        G_WriteDemoTiccmd(LCommand);
+        TGameDemoRoutines.G_WriteDemoTiccmd(LCommand);
 
       if TGameSession.NetGame and not TGameSession.NetDemo and ((TGameSession.GameTic mod TNetLoopState.ticdup) = 0) then
       begin

@@ -81,7 +81,7 @@ begin
   for LIndex := 0 to NUMACTORNAMES - 1 do
     if AUpperName = strupper(ActorNames[LIndex]) then
       Exit(LIndex);
-  Result := Info_GetMobjNumForName(AUpperName);
+  Result := TInfoCommonRoutines.Info_GetMobjNumForName(AUpperName);
 end;
 
 procedure TEngineMapInfoServices.ClearEpisodes;

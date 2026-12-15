@@ -40,62 +40,6 @@ interface
 uses
   DelphiDoom.EngineSystem.Intf;
 
-//==============================================================================
-//
-// I_PlayMidi_Legacy
-//
-//==============================================================================
-procedure I_PlayMidi_Legacy(AIndex: integer);
-
-//==============================================================================
-//
-// I_StopMidi_Legacy
-//
-//==============================================================================
-procedure I_StopMidi_Legacy;
-
-//==============================================================================
-//
-// AddMidiFileToPlayList_Legacy
-//
-//==============================================================================
-procedure AddMidiFileToPlayList_Legacy(const AMidiFile: string);
-
-//==============================================================================
-//
-// ClearMidiFilePlayList_Legacy
-//
-//==============================================================================
-procedure ClearMidiFilePlayList_Legacy;
-
-//==============================================================================
-//
-// I_ResumeMidi_Legacy
-//
-//==============================================================================
-procedure I_ResumeMidi_Legacy;
-
-//==============================================================================
-//
-// I_PauseMidi_Legacy
-//
-//==============================================================================
-procedure I_PauseMidi_Legacy;
-
-//==============================================================================
-//
-// I_InitMidi_Legacy
-//
-//==============================================================================
-procedure I_InitMidi_Legacy;
-
-//==============================================================================
-//
-// I_ShutDownMidi_Legacy
-//
-//==============================================================================
-procedure I_ShutDownMidi_Legacy;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -148,46 +92,6 @@ uses
 var
   // given by the composition root (I_ConfigureLegacyMidi)
   legacy_player: ILegacyMidiPlayer = nil;
-
-procedure I_PlayMidi_Legacy(AIndex: integer);
-begin
-  TLegacyMidiRoutines.I_PlayMidi_Legacy(AIndex);
-end;
-
-procedure I_StopMidi_Legacy;
-begin
-  TLegacyMidiRoutines.I_StopMidi_Legacy;
-end;
-
-procedure AddMidiFileToPlayList_Legacy(const AMidiFile: string);
-begin
-  TLegacyMidiRoutines.AddMidiFileToPlayList_Legacy(AMidiFile);
-end;
-
-procedure ClearMidiFilePlayList_Legacy;
-begin
-  TLegacyMidiRoutines.ClearMidiFilePlayList_Legacy;
-end;
-
-procedure I_ResumeMidi_Legacy;
-begin
-  TLegacyMidiRoutines.I_ResumeMidi_Legacy;
-end;
-
-procedure I_PauseMidi_Legacy;
-begin
-  TLegacyMidiRoutines.I_PauseMidi_Legacy;
-end;
-
-procedure I_InitMidi_Legacy;
-begin
-  TLegacyMidiRoutines.I_InitMidi_Legacy;
-end;
-
-procedure I_ShutDownMidi_Legacy;
-begin
-  TLegacyMidiRoutines.I_ShutDownMidi_Legacy;
-end;
 
 //==============================================================================
 //

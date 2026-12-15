@@ -347,7 +347,7 @@ var
   LParm: integer;
 begin
   Result := ADefault;
-  LParm := M_CheckParm(AOption);
+  LParm := TArgvRoutines.M_CheckParm(AOption);
   if (LParm > 0) and (LParm < TArgvRoutines.myargc - 1) then
     Result := StrToIntDef(myargv[LParm + 1], ADefault);
 end;
@@ -582,12 +582,12 @@ begin
   race_crashtic := SH_ParmInt('-speedcrash', -1);
   race_settings := TRacingFactory.CreateRaceState;
   race_settings.SetNumLaps(SH_ParmInt(LAPS_OPTION, speed_laps));
-  if (M_CheckParm(MANUAL_OPTION) > 0) or (speed_transmission = 1) then
+  if (TArgvRoutines.M_CheckParm(MANUAL_OPTION) > 0) or (speed_transmission = 1) then
     race_settings.SetTransmissionType(RACING_TRANSMISSION_MANUAL)
   else
     race_settings.SetTransmissionType(RACING_TRANSMISSION_AUTOMATIC);
   race_settings.SetCarType(TRacingCarType.Any);
-  if M_CheckParm(PRACTICE_OPTION) > 0 then
+  if TArgvRoutines.M_CheckParm(PRACTICE_OPTION) > 0 then
     race_settings.SetGameType(TRacingGameType.Practice)
   else
     race_settings.SetGameType(TRacingGameType(speed_gametype));

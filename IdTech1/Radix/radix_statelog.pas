@@ -120,13 +120,13 @@ var
   LP: integer;
 begin
   TRadixStatelogData.statelog_checked := true;
-  LP := M_CheckParm(ENDLEVEL_OPTION);
+  LP := TArgvRoutines.M_CheckParm(ENDLEVEL_OPTION);
   if (LP > 0) and (LP < TArgvRoutines.myargc - 2) then
   begin
     TRadixStatelogData.endlevel_tic := StrToIntDef(myargv[LP + 1], 0);
     TRadixStatelogData.endlevel_next := StrToIntDef(myargv[LP + 2], 0);
   end;
-  LP := M_CheckParm(STATELOG_OPTION);
+  LP := TArgvRoutines.M_CheckParm(STATELOG_OPTION);
   if (LP <= 0) or (LP >= TArgvRoutines.myargc - 1) then
     exit;
   AssignFile(TRadixStatelogData.statelog_file, myargv[LP + 1]);

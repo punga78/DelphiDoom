@@ -1662,7 +1662,7 @@ var
   LTarget: Pmobj_t;
 begin
   if wallmissile_id < 0 then
-    wallmissile_id := Info_GetMobjNumForName('MT_MISSILEWALL');
+    wallmissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_MISSILEWALL');
   AParms.mobjid := 0;
   if wallmissile_id >= 0 then
   begin
@@ -1702,13 +1702,13 @@ begin
   if ASeeker then
   begin
     if radixenemyseekermissile_id < 0 then
-      radixenemyseekermissile_id := Info_GetMobjNumForName('MT_ENEMYSEEKERMISSILE');
+      radixenemyseekermissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ENEMYSEEKERMISSILE');
     LMissile_id := radixenemyseekermissile_id;
   end
   else
   begin
     if radixenemymissile_id < 0 then
-      radixenemymissile_id := Info_GetMobjNumForName('MT_ENEMYMISSILE');
+      radixenemymissile_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_ENEMYMISSILE');
     LMissile_id := radixenemymissile_id;
   end;
   if LMissile_id < 0 then

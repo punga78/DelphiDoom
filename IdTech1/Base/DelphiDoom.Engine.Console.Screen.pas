@@ -835,7 +835,7 @@ begin
           LLength := FWidth;
         for LIndex := 1 to LLength do
         begin
-          V_DrawPatch(LX, LY + 2
+          TVideoRoutines.V_DrawPatch(LX, LY + 2
 {$IFDEF DOOM_OR_STRIFE} - 4
 {$ENDIF}, SCN_CON, LPatch, false);
           LX := LX + 8;
@@ -858,12 +858,12 @@ begin
 {$ENDIF}[Ord(LChar) - Ord(HU_FONTSTART)];
             if LChar in FIXED_PITCH_CHARS then
             begin
-              V_DrawPatch(LX + FONT_WIDTH - LPatch.width, LY, SCN_CON, LPatch, false);
+              TVideoRoutines.V_DrawPatch(LX + FONT_WIDTH - LPatch.width, LY, SCN_CON, LPatch, false);
               LX := LX + FONT_WIDTH;
             end
             else
             begin
-              V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
+              TVideoRoutines.V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
               LX := LX + LPatch.width + 1;
             end;
           end
@@ -901,12 +901,12 @@ begin
 {$ENDIF}[Ord(LChar) - Ord(HU_FONTSTART)];
         if LChar in FIXED_PITCH_CHARS then
         begin
-          V_DrawPatch(LX + FONT_WIDTH - LPatch.width, LY, SCN_CON, LPatch, false);
+          TVideoRoutines.V_DrawPatch(LX + FONT_WIDTH - LPatch.width, LY, SCN_CON, LPatch, false);
           LX := LX + FONT_WIDTH;
         end
         else
         begin
-          V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
+          TVideoRoutines.V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
           LX := LX + LPatch.width + 1;
         end;
       end
@@ -920,7 +920,7 @@ begin
 {$IFDEF DOOM_OR_STRIFE}THudRoutines.hu_font
 {$ELSE}THudRoutines.hu_font3
 {$ENDIF}[Ord('_') - Ord(HU_FONTSTART)];
-      V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
+      TVideoRoutines.V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
     end;
     FCursorX := LX;
     FCursorY := LY;
@@ -936,7 +936,7 @@ begin
 {$IFDEF DOOM_OR_STRIFE}THudRoutines.hu_font
 {$ELSE}THudRoutines.hu_font3
 {$ENDIF}[Ord('_') - Ord(HU_FONTSTART)];
-      V_DrawPatch(FCursorX, FCursorY, SCN_CON, LPatch, false);
+      TVideoRoutines.V_DrawPatch(FCursorX, FCursorY, SCN_CON, LPatch, false);
     end;
     FCursorNeedsUpdate := False;
   end;

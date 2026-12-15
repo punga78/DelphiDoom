@@ -31,13 +31,6 @@ unit d_check;
 
 interface
 
-//==============================================================================
-//
-// D_GetSavePath
-//
-//==============================================================================
-function D_GetSavePath: string;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -68,11 +61,6 @@ uses
 
 var
   savepath: string = 'heretic';
-
-function D_GetSavePath: string;
-begin
-  Result := TWadCheckRoutines.D_GetSavePath;
-end;
 
 //==============================================================================
 //

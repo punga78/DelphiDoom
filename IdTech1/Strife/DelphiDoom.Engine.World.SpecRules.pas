@@ -2342,14 +2342,14 @@ begin
   if TGameSession.DeathMatch <> 0 then
   begin
     // Austin Virtual Gaming 20 min timer on DM play
-    i := M_CheckParm('-avg');
+    i := TArgvRoutines.M_CheckParm('-avg');
     if i <> 0 then
     begin
       TSpecHeaderState.levelTimer := true;
       TSpecHeaderState.levelTimeCount := 20 * 60 * TICRATE;
     end;
 
-    i := M_CheckParm('-timer');
+    i := TArgvRoutines.M_CheckParm('-timer');
     if i <> 0 then
     begin
       time := atoi(myargv[i + 1]) * 60 * TICRATE;

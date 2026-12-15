@@ -43,27 +43,6 @@ type
 //==============================================================================
 procedure C_AddCmd(const AName: string; AProc: cmdproc_t);
 
-//==============================================================================
-//
-// C_ExecuteCmd
-//
-//==============================================================================
-function C_ExecuteCmd(const AName: string): boolean; overload;
-
-//==============================================================================
-//
-// C_ExecuteCmd
-//
-//==============================================================================
-function C_ExecuteCmd(const AName: string; const AParm: string): boolean; overload;
-
-//==============================================================================
-//
-// C_ExecuteCmd
-//
-//==============================================================================
-function C_ExecuteCmd(const AName: string; const AParm1, AParm2: string): boolean; overload;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
@@ -103,21 +82,6 @@ var
 procedure C_AddCmd(const AName: string; AProc: cmdproc_t);
 begin
   TConsoleCommandRoutines.C_AddCmd(AName, AProc);
-end;
-
-function C_ExecuteCmd(const AName: string): boolean;
-begin
-  Result := TConsoleCommandRoutines.C_ExecuteCmd(AName);
-end;
-
-function C_ExecuteCmd(const AName: string; const AParm: string): boolean;
-begin
-  Result := TConsoleCommandRoutines.C_ExecuteCmd(AName, AParm);
-end;
-
-function C_ExecuteCmd(const AName: string; const AParm1, AParm2: string): boolean;
-begin
-  Result := TConsoleCommandRoutines.C_ExecuteCmd(AName, AParm1, AParm2);
 end;
 
 //==============================================================================

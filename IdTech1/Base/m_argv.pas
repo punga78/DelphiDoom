@@ -52,13 +52,6 @@ var
 
 //==============================================================================
 //
-// M_CheckParm
-//
-//==============================================================================
-function M_CheckParm(const ACheck: string): integer;
-
-//==============================================================================
-//
 // M_CheckParmCDROM
 //
 //==============================================================================
@@ -145,11 +138,6 @@ var
   argv_datafolder: IDataFolderLocator = nil;
   // what M_InitArgv built: myargv/myargc are a copy of it for the code that reads them
   commandline: ICommandLine = nil;
-
-function M_CheckParm(const ACheck: string): integer;
-begin
-  Result := TArgvRoutines.M_CheckParm(ACheck);
-end;
 
 function M_CheckParmCDROM: boolean;
 begin

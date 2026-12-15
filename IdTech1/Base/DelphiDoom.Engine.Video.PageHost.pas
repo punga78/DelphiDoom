@@ -134,7 +134,7 @@ end;
 
 procedure TEngineVideoPageHost.DrawPatchOnTemporary(const APatch: Pointer);
 begin
-  V_DrawPatch(0, 0, SCN_TMP, Ppatch_t(APatch), false);
+  TVideoRoutines.V_DrawPatch(0, 0, SCN_TMP, Ppatch_t(APatch), false);
 end;
 
 procedure TEngineVideoPageHost.ScaleTemporaryPage(const AWidth, AHeight, ANewWidth, ANewHeight: Integer);

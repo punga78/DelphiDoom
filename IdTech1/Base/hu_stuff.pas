@@ -449,7 +449,7 @@ end;
 class procedure THudRoutines.HU_DoFPSStuff;
 begin
   THudLocalRoutines.HU_CheckConfigured;
-  GHeadsUp.RecordFrameTime(I_GetFracTime);
+  GHeadsUp.RecordFrameTime(TSystemRoutines.I_GetFracTime);
 end;
 
 //==============================================================================

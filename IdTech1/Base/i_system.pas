@@ -47,20 +47,6 @@ uses
 
 //==============================================================================
 //
-// I_GetTime
-//
-//==============================================================================
-function I_GetTime: integer;
-
-//==============================================================================
-//
-// I_GetFracTime
-//
-//==============================================================================
-function I_GetFracTime: integer;
-
-//==============================================================================
-//
 // I_BaseTiccmd202
 //
 //==============================================================================
@@ -174,20 +160,6 @@ function I_GetExeImageSize(const AFileName: string = ''): LongWord;
 //==============================================================================
 function I_VersionBuilt(const AFileName: string = ''): string;
 
-//==============================================================================
-//
-// I_DetectCPU
-//
-//==============================================================================
-procedure I_DetectCPU;
-
-//==============================================================================
-//
-// I_GetNumCPUs
-//
-//==============================================================================
-function I_GetNumCPUs: integer;
-
 type
   process_t = function(p: pointer): LongInt; stdcall; // stile-ok: S06 nome storico condiviso con il progetto originale
 
@@ -203,13 +175,6 @@ type
 //
 //==============================================================================
 
-//==============================================================================
-//
-// I_GoToWebPage
-//
-//==============================================================================
-procedure I_GoToWebPage(const ACommand: string);
-
 type
   osplatform_t = (os_unknown, os_Win95, os_WinNT4, os_Win2k); // stile-ok: S06 nome storico
 
@@ -219,34 +184,6 @@ var
   usemultithread: boolean;
   criticalcpupriority: boolean;
   win_vista_or_newer: boolean = true;
-
-//==============================================================================
-//
-// I_ScreenWidth
-//
-//==============================================================================
-function I_ScreenWidth: integer;
-
-//==============================================================================
-//
-// I_ScreenHeight
-//
-//==============================================================================
-function I_ScreenHeight: integer;
-
-//==============================================================================
-//
-// I_SetDPIAwareness
-//
-//==============================================================================
-function I_SetDPIAwareness: boolean;
-
-//==============================================================================
-//
-// I_GetWindowDPI
-//
-//==============================================================================
-function I_GetWindowDPI(const AHandle: THandle): integer;
 
 type
   /// <summary>
@@ -477,16 +414,6 @@ type
   shellexecute_t = function (hWnd: HWND; Operation, FileName, Parameters,
     Directory: PChar; ShowCmd: Integer): HINST; stdcall; // stile-ok: S06 nome storico
 
-function I_GetTime: integer;
-begin
-  Result := TSystemRoutines.I_GetTime;
-end;
-
-function I_GetFracTime: integer;
-begin
-  Result := TSystemRoutines.I_GetFracTime;
-end;
-
 procedure I_Quit;
 begin
   TSystemRoutines.I_Quit;
@@ -555,41 +482,6 @@ end;
 function I_VersionBuilt(const AFileName: string): string;
 begin
   Result := TSystemRoutines.I_VersionBuilt(AFileName);
-end;
-
-procedure I_DetectCPU;
-begin
-  TSystemRoutines.I_DetectCPU;
-end;
-
-function I_GetNumCPUs: integer;
-begin
-  Result := TSystemRoutines.I_GetNumCPUs;
-end;
-
-procedure I_GoToWebPage(const ACommand: string);
-begin
-  TSystemRoutines.I_GoToWebPage(ACommand);
-end;
-
-function I_ScreenWidth: integer;
-begin
-  Result := TSystemRoutines.I_ScreenWidth;
-end;
-
-function I_ScreenHeight: integer;
-begin
-  Result := TSystemRoutines.I_ScreenHeight;
-end;
-
-function I_SetDPIAwareness: boolean;
-begin
-  Result := TSystemRoutines.I_SetDPIAwareness;
-end;
-
-function I_GetWindowDPI(const AHandle: THandle): integer;
-begin
-  Result := TSystemRoutines.I_GetWindowDPI(AHandle);
 end;
 
 //==============================================================================

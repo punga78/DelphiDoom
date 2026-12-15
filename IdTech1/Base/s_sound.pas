@@ -545,7 +545,7 @@ begin
     I_Error('I_InitSound(): the sound was not configured');
 
   try
-    sound_sfx := sound_sfxfactory(M_CheckParm('-nosound') = 0);
+    sound_sfx := sound_sfxfactory(TArgvRoutines.M_CheckParm('-nosound') = 0);
   except
     on E: EAudioDeviceException do
       I_Error('%s', [E.Message]);
@@ -1022,7 +1022,7 @@ var
   i: integer;
 begin
   // JVAL: 20210109 - DEHEXTRA sounds 500-699
-  if M_CheckParm('-NODEHEXTRA') = 0 then
+  if TArgvRoutines.M_CheckParm('-NODEHEXTRA') = 0 then
   begin
     for i := 500 to 699 do
     begin

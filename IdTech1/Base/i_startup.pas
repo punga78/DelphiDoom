@@ -188,7 +188,7 @@ begin
       LClean[LCount] := AText[LIndex];
     end;
   SetLength(LClean, LCount);
-  I_IOprintf(LClean);
+  TIoRoutines.I_IOprintf(LClean);
 
   if suc_enabled then
   begin

@@ -603,7 +603,7 @@ begin
   if force_numwallrenderingthreads_8bit > 0 then
     TRendererWall8Local.numwallthreads8 := force_numwallrenderingthreads_8bit
   else
-    TRendererWall8Local.numwallthreads8 := I_GetNumCPUs - 1;
+    TRendererWall8Local.numwallthreads8 := TSystemRoutines.I_GetNumCPUs - 1;
 
   if TRendererWall8Local.numwallthreads8 < 1 then
     TRendererWall8Local.numwallthreads8 := 1
@@ -677,7 +677,7 @@ begin
 
   if LNewnumthreads <= 0 then
   begin
-    LNewnumthreads := I_GetNumCPUs - 1;
+    LNewnumthreads := TSystemRoutines.I_GetNumCPUs - 1;
     if LNewnumthreads <= 0 then
       LNewnumthreads := 1;
   end;

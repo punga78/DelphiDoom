@@ -867,7 +867,7 @@ begin
   if (not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping)) and TGlDefsState.gl_paletted_texture then
     memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
-    MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
+    TWorkerRoutines.MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
 
   // JVAL: This fixes originx <> 0 or originy <> 0 for sky textures.
   LSkyhack := false;
@@ -1044,7 +1044,7 @@ begin
   if TGlDefsState.gl_paletted_texture then
     memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
-    MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
+    TWorkerRoutines.MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
   gld_AddPatchToTexture(AGltexture, LBuffer, LPatch, 0, 0, ACm, TGlDefsState.gl_paletted_texture); // JVAL SOS
   if AGltexture.glTexID[ACm] = 0 then
     glGenTextures(1, @AGltexture.glTexID[ACm]);
@@ -1195,7 +1195,7 @@ begin
   if (not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping)) and TGlDefsState.gl_paletted_texture then
     memset(LBuffer, TGlTextureRoutines.transparent_pal_index, AGltexture.buffer_size)
   else
-    MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
+    TWorkerRoutines.MT_ZeroMemory(LBuffer, AGltexture.buffer_size);
   gld_AddFlatToTexture(AGltexture, LBuffer, LFlat, not (AGltexture.mipmap and TGlTextureRoutines.use_mipmapping) and TGlDefsState.gl_paletted_texture, ARipple);
 
   if ARipple = -1 then

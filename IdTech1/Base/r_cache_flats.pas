@@ -347,7 +347,7 @@ begin
           t.ConvertTo32bit;
 {$ENDIF}
 
-        MT_memcpy(pds32, t.GetImage, numpixels * SizeOf(LongWord), 2);
+        TWorkerRoutines.MT_memcpy(pds32, t.GetImage, numpixels * SizeOf(LongWord), 2);
 
         // Simulate palette changes
         plw := @pds32[0];

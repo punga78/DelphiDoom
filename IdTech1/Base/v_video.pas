@@ -78,27 +78,6 @@ procedure V_CopyRawDataToScreen(AScrn: integer; const ALumpname: string);
 
 //==============================================================================
 //
-// V_DrawPatch
-//
-//==============================================================================
-procedure V_DrawPatch(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean); overload;
-
-//==============================================================================
-//
-// V_DrawPatch
-//
-//==============================================================================
-procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const APatchname: string; APreserve: boolean); overload;
-
-//==============================================================================
-//
-// V_DrawPatch
-//
-//==============================================================================
-procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const ALump: integer; APreserve: boolean); overload;
-
-//==============================================================================
-//
 // V_PageDrawer
 //
 //==============================================================================
@@ -674,21 +653,6 @@ end;
 procedure V_CopyRawDataToScreen(AScrn: integer; const ALumpname: string);
 begin
   TVideoRoutines.V_CopyRawDataToScreen(AScrn, ALumpname);
-end;
-
-procedure V_DrawPatch(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
-begin
-  TVideoRoutines.V_DrawPatch(AX, AY, AScrn, APatch, APreserve);
-end;
-
-procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const APatchname: string; APreserve: boolean);
-begin
-  TVideoRoutines.V_DrawPatch(AX, AY, AScrn, APatchname, APreserve);
-end;
-
-procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const ALump: integer; APreserve: boolean);
-begin
-  TVideoRoutines.V_DrawPatch(AX, AY, AScrn, ALump, APreserve);
 end;
 
 procedure V_PageDrawer(const APagename: string);

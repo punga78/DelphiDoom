@@ -491,7 +491,7 @@ begin
   end
   else
   begin
-    C_ExecuteCmd('closeconsole');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole');
     TStatusBarData.plyr.playerstate := PST_REBORN;
   end;
   TStatusBarData.plyr.st_update := true;
@@ -1241,13 +1241,13 @@ class procedure TStatusBarLocalRoutines.ST_drawNumFontY(x, y: integer; scn: inte
 begin
   if num = 0 then
   begin
-    V_DrawPatch(x, y, scn, invfonty[0], scn = SCN_FG);
+    TVideoRoutines.V_DrawPatch(x, y, scn, invfonty[0], scn = SCN_FG);
     exit;
   end;
 
   while num > 0 do
   begin
-    V_DrawPatch(x, y, scn, invfonty[num mod 10], scn = SCN_FG);
+    TVideoRoutines.V_DrawPatch(x, y, scn, invfonty[num mod 10], scn = SCN_FG);
     x := x - invfonty[0].width - 1;
     num := num div 10;
   end;
@@ -1268,13 +1268,13 @@ begin
 
   if num = 0 then
   begin
-    V_DrawPatch(x, y, scn, invfonty[0], scn = SCN_FG);
+    TVideoRoutines.V_DrawPatch(x, y, scn, invfonty[0], scn = SCN_FG);
     exit;
   end;
 
   while num > 0 do
   begin
-    V_DrawPatch(x, y, scn, invfonty[num mod 10], scn = SCN_FG);
+    TVideoRoutines.V_DrawPatch(x, y, scn, invfonty[num mod 10], scn = SCN_FG);
     x := x - invfonty[0].width + 1;
     num := num div 10;
   end;
@@ -1347,14 +1347,14 @@ begin
     TStatusBarData.plyr.st_update := false;
 
     // draw main status bar
-    V_DrawPatch(ST_X, ST_Y, SCN_ST, TStatusBarData.invback, false);
+    TVideoRoutines.V_DrawPatch(ST_X, ST_Y, SCN_ST, TStatusBarData.invback, false);
 
     // draw multiplayer armor backdrop if netgame
     // haleyjd 20131031: BUG - vanilla is accessing a NULL pointer here when
     // playing back netdemos! It doesn't appear to draw anything, and there
     // is no apparent ill effect on gameplay, so the best we can do is check.
     if TGameSession.NetGame and (TStatusBarData.stback <> nil) then
-      V_DrawPatch(ST_X, 173, SCN_ST, TStatusBarData.stback, false);
+      TVideoRoutines.V_DrawPatch(ST_X, 173, SCN_ST, TStatusBarData.stback, false);
 
     if TStatusBarData.plyr.inventorycursor >= 6 then
       firstinventory := TStatusBarData.plyr.inventorycursor - 5
@@ -1363,7 +1363,7 @@ begin
 
     // Draw cursor.
     if TStatusBarData.plyr.numinventory > 0 then
-      V_DrawPatch(35 * (TStatusBarData.plyr.inventorycursor - firstinventory) + 42, 180, SCN_ST, TStatusBarData.invcursor, false);
+      TVideoRoutines.V_DrawPatch(35 * (TStatusBarData.plyr.inventorycursor - firstinventory) + 42, 180, SCN_ST, TStatusBarData.invcursor, false);
 
     // Draw inventory bar
     num_x := 68;
@@ -1382,7 +1382,7 @@ begin
         patch := TWadRoutines.W_CacheLumpName('STCFN063', PU_STATIC)
       else
         patch := TWadRoutines.W_CacheLumpNum(lumpnum, PU_STATIC);
-      V_DrawPatch(icon_x, 182, SCN_ST, patch, false);
+      TVideoRoutines.V_DrawPatch(icon_x, 182, SCN_ST, patch, false);
       Z_ChangeTag(patch, PU_CACHE);
       ST_drawNumFontY(num_x, 191, SCN_ST, TStatusBarData.plyr.inventory[i].amount);
       num_x := num_x + 35;
@@ -1393,16 +1393,16 @@ begin
 
     // haleyjd 20100919: Draw sigil icon
     if TStatusBarData.plyr.weaponowned[Ord(wp_sigil)] then
-      V_DrawPatch(253, 175, SCN_ST, TStatusBarData.invsigil[TStatusBarData.plyr.sigiltype], false);
+      TVideoRoutines.V_DrawPatch(253, 175, SCN_ST, TStatusBarData.invsigil[TStatusBarData.plyr.sigiltype], false);
 
     // haleyjd 20100919: Draw ammo
     if Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo) < Ord(NUMAMMO) then
-      V_DrawPatch(290, 180, SCN_ST, TStatusBarData.invammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)], false);
+      TVideoRoutines.V_DrawPatch(290, 180, SCN_ST, TStatusBarData.invammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)], false);
 
     // haleyjd 20100919: Draw armor
     if TStatusBarData.plyr.armortype > 0 then
     begin
-      V_DrawPatch(2, 177, SCN_ST, TStatusBarData.invarmor[TStatusBarData.plyr.armortype - 1], false);
+      TVideoRoutines.V_DrawPatch(2, 177, SCN_ST, TStatusBarData.invarmor[TStatusBarData.plyr.armortype - 1], false);
       ST_drawNumFontY(20, 191, SCN_ST, TStatusBarData.plyr.armorpoints);
     end;
 
@@ -1552,7 +1552,7 @@ begin
   else
 {$ENDIF}
     TVideoRoutines.V_DrawPatchTransparent(0, 56, SCN_FG, TStatusBarData.invpbak2, true);
-  V_DrawPatch(0, 56,
+  TVideoRoutines.V_DrawPatch(0, 56,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF}, TStatusBarData.invpop2,
@@ -1570,7 +1570,7 @@ begin
 
     for pnum := 0 to MAXPLAYERS div 2 - 1 do
     begin
-      V_DrawPatch(28, y,
+      TVideoRoutines.V_DrawPatch(28, y,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF}, 'stcolor' + itoa(pnum + 1),
@@ -1596,7 +1596,7 @@ begin
     yt := 66;
     for pnum := MAXPLAYERS div 2 to MAXPLAYERS - 1 do
     begin
-      V_DrawPatch(158, y,
+      TVideoRoutines.V_DrawPatch(158, y,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF}, 'stcolor' + itoa(pnum + 1),
@@ -1676,7 +1676,7 @@ begin
       if TStatusBarData.plyr.cards[key] then
       begin
         // Get spawnstate sprite name and load corresponding icon
-        V_DrawPatch(x, y,
+        TVideoRoutines.V_DrawPatch(x, y,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF}, 'I_' + TInfoCommonRoutines.Info_GetSpriteNameForNum(states[info.spawnstate].sprite),
@@ -1724,7 +1724,7 @@ var
 begin
   if TStatusBarData.st_statusbarmode = stdo_full then
   begin
-    V_DrawPatch(0, 160, SCN_ST, TStatusBarData.invtop, false);
+    TVideoRoutines.V_DrawPatch(0, 160, SCN_ST, TStatusBarData.invtop, false);
     TStatusLibRoutines.STlib_drawNumPositive(@TStatusBarData.w_health, SCN_ST, false);
     TStatusLibRoutines.STlib_drawNumPositive(@TStatusBarData.w_ready, SCN_ST, false);
 {$IFNDEF OPENGL}
@@ -1751,7 +1751,7 @@ begin
     else
 {$ENDIF}
       TVideoRoutines.V_DrawPatchTransparent(0, 56, SCN_FG, TStatusBarData.invpbak2, true);
-    V_DrawPatch(0, 56,
+    TVideoRoutines.V_DrawPatch(0, 56,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF}, TStatusBarData.invpop2,
@@ -1776,14 +1776,14 @@ begin
 
     TVideoRoutines.V_DrawPatchTransparent(0, 56, SCN_FG, TStatusBarData.invpbak, true);
 {$IFNDEF OPENGL}
-     V_DrawPatch(0, 56, SCN_FG, TStatusBarData.invpop, true);
+     TVideoRoutines.V_DrawPatch(0, 56, SCN_FG, TStatusBarData.invpop, true);
 {$ENDIF}
 
     if TNetLoopState.firstinterpolation then
     begin
       TRendererDraw.R_VideoBlanc(SCN_ST, 75 * 320, 85 * 320);
 {$IFDEF OPENGL}
-       V_DrawPatch(0, 56, SCN_ST, TStatusBarData.invpop, false);
+       TVideoRoutines.V_DrawPatch(0, 56, SCN_ST, TStatusBarData.invpop, false);
 {$ENDIF}
       keys := 0;
       for i := 0 to Ord(NUMCARDS) - 1 do
@@ -1793,22 +1793,22 @@ begin
       TStatusBarLocalRoutines.ST_drawNumFontY2(261, 132, SCN_ST, keys);
 
       if TStatusBarData.plyr.weaponowned[Ord(wp_elecbow)] then
-        V_DrawPatch(38, 86, SCN_ST, 'CBOWA0', false);
+        TVideoRoutines.V_DrawPatch(38, 86, SCN_ST, 'CBOWA0', false);
 
       if TStatusBarData.plyr.weaponowned[Ord(wp_rifle)] then
-        V_DrawPatch(40, 107, SCN_ST,'RIFLA0', false);
+        TVideoRoutines.V_DrawPatch(40, 107, SCN_ST,'RIFLA0', false);
 
       if TStatusBarData.plyr.weaponowned[Ord(wp_missile)] then
-        V_DrawPatch(39, 131, SCN_ST, 'MMSLA0', false);
+        TVideoRoutines.V_DrawPatch(39, 131, SCN_ST, 'MMSLA0', false);
 
       if TStatusBarData.plyr.weaponowned[Ord(wp_hegrenade)] then
-        V_DrawPatch(78, 87, SCN_ST, 'GRNDA0', false);
+        TVideoRoutines.V_DrawPatch(78, 87, SCN_ST, 'GRNDA0', false);
 
       if TStatusBarData.plyr.weaponowned[Ord(wp_flame)] then
-        V_DrawPatch(80, 117, SCN_ST, 'FLAMA0', false);
+        TVideoRoutines.V_DrawPatch(80, 117, SCN_ST, 'FLAMA0', false);
 
       if TStatusBarData.plyr.weaponowned[Ord(wp_mauler)] then
-        V_DrawPatch(75, 142, SCN_ST, 'TRPDA0', false);
+        TVideoRoutines.V_DrawPatch(75, 142, SCN_ST, 'TRPDA0', false);
 
       // haleyjd 20110213: draw ammo
       for i := 0 to Ord(NUMAMMO) - 1 do
@@ -1821,7 +1821,7 @@ begin
       TStatusBarLocalRoutines.ST_drawNumFontY2(261, 108, SCN_ST, TStatusBarData.plyr.stamina);
 
       if TStatusBarData.plyr.powers[Ord(pw_communicator)] > 0 then
-        V_DrawPatch(280, 130, SCN_ST, 'I_COMM', false);
+        TVideoRoutines.V_DrawPatch(280, 130, SCN_ST, 'I_COMM', false);
     end;
 {$IFNDEF OPENGL}
     TVideoRoutines.V_CopyRectTransparent(0, 75, SCN_ST, 320, 85, 0, 75, SCN_FG, true);

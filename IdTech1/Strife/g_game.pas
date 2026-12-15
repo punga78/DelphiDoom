@@ -117,27 +117,6 @@ procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
 
 //==============================================================================
 //
-// G_RecordDemo
-//
-//==============================================================================
-procedure G_RecordDemo(const AName: string);
-
-//==============================================================================
-//
-// G_BeginRecording
-//
-//==============================================================================
-procedure G_BeginRecording;
-
-//==============================================================================
-//
-// G_TimeDemo
-//
-//==============================================================================
-procedure G_TimeDemo(const AName: string);
-
-//==============================================================================
-//
 // G_CheckDemoStatus
 //
 //==============================================================================
@@ -679,21 +658,6 @@ end;
 procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
 begin
   TGameRoutines.G_CmdSaveGame(ASlotName, ADescription);
-end;
-
-procedure G_RecordDemo(const AName: string);
-begin
-  TGameRoutines.G_RecordDemo(AName);
-end;
-
-procedure G_BeginRecording;
-begin
-  TGameRoutines.G_BeginRecording;
-end;
-
-procedure G_TimeDemo(const AName: string);
-begin
-  TGameRoutines.G_TimeDemo(AName);
 end;
 
 function G_CheckDemoStatus: boolean;
@@ -1508,7 +1472,7 @@ begin
       end;
 
   TGameSession.displayplayer := TGameSession.ConsolePlayer;    // view the guy you are playing
-  TGameSessionData.starttime := I_GetTime;
+  TGameSessionData.starttime := TSystemRoutines.I_GetTime;
   TGameSession.GameAction := ga_nothing;
   Z_CheckHeap;
   // JVAL: Extra debug check
@@ -2550,7 +2514,7 @@ begin
   begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LMap);
-    C_ExecuteCmd('closeconsole', '1');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
   end
   else
     I_Warning('G_CmdNewGame(): Can not load map.'#13#10);
@@ -2866,7 +2830,7 @@ begin
   if CharPos('.', demoname) = 0 then
     demoname := demoname + '.lmp';
 
-  LIndex := M_CheckParm ('-maxdemo');
+  LIndex := TArgvRoutines.M_CheckParm ('-maxdemo');
   if (LIndex <> 0) and (LIndex < TArgvRoutines.myargc - 1) then
     LMaxsize := atoi(myargv[LIndex + 1]) * 1024
   else
@@ -3018,7 +2982,7 @@ end;
 class procedure TGameRoutines.G_CmdPlayDemo(const AName: string);
 begin
   if G_DeferedPlayDemo(AName) then
-    C_ExecuteCmd('closeconsole', '1');
+    TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
 end;
 
 //==============================================================================
@@ -3169,7 +3133,7 @@ var
 begin
   if TGameSession.TimingDemo then
   begin
-    LRealtics := I_GetTime - TGameSessionData.starttime;
+    LRealtics := TSystemRoutines.I_GetTime - TGameSessionData.starttime;
     // The result goes to the log and the program ends like after a single demo: with I_Error it was a
     // message box that waited for a click while the worker threads kept running (#147)
     if LRealtics > 0 then

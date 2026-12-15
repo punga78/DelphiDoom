@@ -64,7 +64,7 @@ var
   LRnd: integer;
 begin
   if radixteleportforcefield_id < 0 then
-    radixteleportforcefield_id := Info_GetMobjNumForName('MT_TELEPORTFORCEFIELD');
+    radixteleportforcefield_id := TInfoCommonRoutines.Info_GetMobjNumForName('MT_TELEPORTFORCEFIELD');
 
   if radixteleportforcefield_id >= 0 then
     for LIndex := 0 to TELEPORTDENSITY - 1 do

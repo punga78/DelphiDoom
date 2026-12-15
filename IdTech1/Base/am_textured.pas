@@ -907,7 +907,7 @@ begin
     for i := 0 to TSetupBaseRoutines.numsectors - 1 do
       TWadRoutines.W_CacheLumpNum(TRendererData.R_GetLumpForFlat(TSetupBaseRoutines.sectors[i].floorpic), PU_LEVEL);
 
-    numdssthreads := I_GetNumCPUs;
+    numdssthreads := TSystemRoutines.I_GetNumCPUs;
     if numdssthreads > MAXDSSTHREADS then
       numdssthreads := MAXDSSTHREADS
     else if numdssthreads < 2 then

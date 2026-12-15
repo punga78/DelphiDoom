@@ -162,7 +162,7 @@ begin
   LSize := AData.Finish - AData.Start;
   if usemultithread and (LSize > 8 * 320) then
   begin
-    LThreads := I_GetNumCPUs;
+    LThreads := TSystemRoutines.I_GetNumCPUs;
     if LThreads < 2 then
       LThreads := 2
     else if LThreads > 17 then

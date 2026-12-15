@@ -3101,7 +3101,7 @@ begin
     exit;
 
   TRendererSpriteLocal.numspritethreads := TRendererSpriteLocal.numspritejobs;
-  ncpus := I_GetNumCPUs;
+  ncpus := TSystemRoutines.I_GetNumCPUs;
   if ncpus > MAXSPRITETHREADS then
     ncpus := MAXSPRITETHREADS;
   if TRendererSpriteLocal.numspritethreads > ncpus then

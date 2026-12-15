@@ -162,7 +162,7 @@ var
   end;
 
 begin
-  AIndex := Info_GetMobjNumForName(AName);
+  AIndex := TInfoCommonRoutines.Info_GetMobjNumForName(AName);
   Result := (AIndex >= 0) and (AIndex < nummobjtypes);
   if not Result then
     Exit;

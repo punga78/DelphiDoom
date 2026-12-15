@@ -348,11 +348,11 @@ begin
   begin // Chess pic, draw the correct character graphic
     if TGameSession.NetGame then
     begin
-      V_DrawPatch(20, 0, SCN_TMP, 'chessall', false);
+      TVideoRoutines.V_DrawPatch(20, 0, SCN_TMP, 'chessall', false);
     end
     else if Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]) <> 0 then
     begin
-      V_DrawPatch(60, 0, SCN_TMP, TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('chessc') + Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]) - 1, PU_CACHE), false);
+      TVideoRoutines.V_DrawPatch(60, 0, SCN_TMP, TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('chessc') + Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]) - 1, PU_CACHE), false);
     end;
   end;
   // Draw the actual text
@@ -405,7 +405,7 @@ begin
     w := THudRoutines.hu_font[c1].width;
     if cx + w > 320 then
       break;
-    V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
+    TVideoRoutines.V_DrawPatch(cx, cy, SCN_TMP, THudRoutines.hu_font[c1], false);
     cx := cx + w;
     dec(count);
   end;
@@ -427,11 +427,11 @@ begin
   begin // Chess pic, draw the correct character graphic
     if TGameSession.NetGame then
     begin
-      V_DrawPatch(20, 0, SCN_TMP, TWadRoutines.W_CacheLumpName('chessall', PU_CACHE), false);
+      TVideoRoutines.V_DrawPatch(20, 0, SCN_TMP, TWadRoutines.W_CacheLumpName('chessall', PU_CACHE), false);
     end
     else if Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]) <> 0 then
     begin
-      V_DrawPatch(60, 0, SCN_TMP, TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('chessc') + Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]) - 1, PU_CACHE), false);
+      TVideoRoutines.V_DrawPatch(60, 0, SCN_TMP, TWadRoutines.W_CacheLumpNum(TWadRoutines.W_GetNumForName('chessc') + Ord(TGameSession.PlayerClass[TGameSession.ConsolePlayer]) - 1, PU_CACHE), false);
     end;
   end;
 end;
