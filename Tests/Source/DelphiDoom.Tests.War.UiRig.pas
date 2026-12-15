@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.UiRig;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -21,17 +23,20 @@ type
   TWarUiRig = class
   public
     /// <summary>The game on the real data; the caller frees it. The audio may be nil</summary>
-    class function CreateRealGame(const AAudio: IWarSceneAudio; const AMapLauncher: IWarMapLauncher): TWarUiGame; static;
+    class function CreateRealGame(const AAudio: IWarSceneAudio;
+      const AMapLauncher: IWarMapLauncher): TWarUiGame; static;
     /// <summary>
     ///   The same with the maker of the maps of the game on the real data: one generator of random numbers for the game
-    ///   (seed 1, the state of the harness of the C), the directions as the C built with gcc has them
+    ///   (ASeed, 1 is the state of the harness of the C), the directions as the C built with gcc has them; with an
+    ///   audio the sounds give back their place in the pool, as in the program
     /// </summary>
-    class function CreateRealMapGame(const APortMissions: IWarPortMissions = nil): TWarUiGame; static;
+    class function CreateRealMapGame(const APortMissions: IWarPortMissions = nil;
+      const AAudio: IWarSceneAudio = nil; ASeed: Cardinal = 1): TWarUiGame; static;
     /// <summary>The two images of the fonts, from the PNG files</summary>
     class function LoadFontImages: TArray<TWarImage>; static;
     /// <summary>The lines "H n hash" (and the trace, if ATrace is not nil) that a script writes</summary>
-    class function RunScript(const AGame: TWarUiGame; const ALines: TArray<string>; const ATrace: TStrings): TStringList;
-      static;
+    class function RunScript(const AGame: TWarUiGame; const ALines: TArray<string>;
+      const ATrace: TStrings): TStringList; static;
   end;
 
 implementation
@@ -64,7 +69,8 @@ begin
     TWarFactory.CreateFontMetrics, LoadFontImages, TWarCampaigns.Create, AAudio, AMapLauncher, 320, 200);
 end;
 
-class function TWarUiRig.CreateRealMapGame(const APortMissions: IWarPortMissions): TWarUiGame;
+class function TWarUiRig.CreateRealMapGame(const APortMissions: IWarPortMissions;
+  const AAudio: IWarSceneAudio; ASeed: Cardinal): TWarUiGame;
 var
   LCatalog: IWarCatalog;
   LArchive: IWarArchive;
@@ -76,11 +82,11 @@ begin
   LArchive := TWarFactory.OpenFile(TWarRealData.RequireDataWar, LCatalog);
   LGraphics := TWarFactory.CreateGraphics(LArchive, LCatalog);
   LLauncher := TWarMapLauncher.Create(TWarLevelFactory.CreateLevelLoader(LArchive, LCatalog), LGraphics,
-    TWarMapFactory.CreateUnitCatalog, TWarLevelFactory.CreateObjectives, TWarSeededRandom.Create(1), True);
+    TWarMapFactory.CreateUnitCatalog, TWarLevelFactory.CreateObjectives, TWarSeededRandom.Create(ASeed), True);
   LLauncherIntf := LLauncher;
   LLauncher.PortMissions := APortMissions;
   Result := TWarUiFactory.CreateGame(LArchive, LCatalog, LGraphics, TWarFactory.CreateFontMetrics, LoadFontImages,
-    TWarCampaigns.Create, nil, LLauncherIntf, 320, 200);
+    TWarCampaigns.Create, AAudio, LLauncherIntf, 320, 200);
 end;
 
 class function TWarUiRig.RunScript(const AGame: TWarUiGame; const ALines: TArray<string>;

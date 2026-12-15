@@ -55,6 +55,8 @@ type
     [Test]
     procedure DovrebbeRestituireIlCostoSeNonSiPuoCreareLoStatoDelContadino;
     [Test]
+    procedure DovrebbeNonDireCheNonCeSpazioSeLOperaioHaGiaUnOrdineNelloStessoTic;
+    [Test]
     procedure DovrebbeSollevareEccezioneSeUnTipoNonHaLaMisura;
     [Test]
     procedure DovrebbeRiparareUnEdificioPagandoUnOroEUnaLegnaPerColpo;
@@ -345,6 +347,24 @@ begin
   Assert.AreEqual<Integer>(5000, FRig.Context.Players[0]^.Gold);
   Assert.AreEqual<Integer>(0, FRig.FirstOfType(WAR_UNIT_FARM_HUMANS));
   Assert.AreEqual<Integer>(Ord(wsmNoRoomForUnits), Ord(FRig.Observer.LastMessage));
+end;
+
+procedure TTestWarConstructionBuild.DovrebbeNonDireCheNonCeSpazioSeLOperaioHaGiaUnOrdineNelloStessoTic;
+var
+  LWorker: Integer;
+begin
+  LWorker := FRig.AddDude(WAR_UNIT_PEASANT, 9, 10);
+  FRig.Tick;
+  FRig.Commands.ExplainRefusals := True;
+  // an order of the player in this same tic waits for the next one: the second order of the tic loses (as the C)
+  Assert.IsTrue(FRig.Machine.ResetState(LWorker, PWarStateBase(FRig.Machine.CreateIdle(LWorker, False)),
+    WAR_CAUSE_PLAYER_ORDER));
+  Assert.IsFalse(FRig.Commands.PlaceBuilding(LWorker, WAR_UNIT_FARM_HUMANS, 10, 10));
+  Assert.AreEqual<Integer>(5000, FRig.Context.Players[0]^.Gold);
+  Assert.AreEqual<Integer>(0, FRig.FirstOfType(WAR_UNIT_FARM_HUMANS));
+  // there is room in the pool and in the states: NO ROOM FOR MORE UNITS would send the player looking for the wrong
+  // cause (issue 253, found by the long games); the worker that does not take the order says nothing, as the others
+  Assert.AreEqual<Cardinal>(0, FRig.Observer.FlashCount);
 end;
 
 procedure TTestWarConstructionBuild.DovrebbeSollevareEccezioneSeUnTipoNonHaLaMisura;

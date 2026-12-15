@@ -31,6 +31,7 @@ type
     /// <summary>Removes the units of the players from AFirst to ALast, but the ones of the type AKeep</summary>
     procedure RemoveUnits(AFirst, ALast: Integer; AKeep: Integer = -1);
     function FindUnit(AUnitType, APlayer: Integer): Integer;
+    function CountUnits(AUnitType, APlayer: Integer): Integer;
     procedure MoveToTile(ASlot, AX, AY: Integer);
     procedure MoveOnto(ASlot, ATarget: Integer);
     /// <summary>
@@ -47,6 +48,8 @@ type
     procedure DovrebbeFarPartireOgniMissioneSenzaUnRisultato;
     [Test]
     procedure DovrebbeVincereLaMissioneCinqueDegliUmaniSenzaNemici;
+    [Test]
+    procedure DovrebbeVincereLaPrimaMissioneConSeiFattorieEUnaCaserma;
     [Test]
     procedure DovrebbePerdereLaMissioneDodiciDegliOrchiSenzaUnita;
     [Test]
@@ -119,6 +122,22 @@ begin
     if (LEntity^.UnitData.Player >= AFirst) and (LEntity^.UnitData.Player <= ALast) and
       (LEntity^.UnitData.UnitType <> AKeep) then
       Scene.Binding.World.Entities.RemoveEntityById(LEntity^.Id);
+  end;
+end;
+
+function TTestWarMissionScene.CountUnits(AUnitType, APlayer: Integer): Integer;
+var
+  LSlots: TArray<Integer>;
+  LIndex: Integer;
+  LEntity: PWarEntity;
+begin
+  Result := 0;
+  LSlots := Scene.Binding.World.Context.Pool.OfType[WAR_ENTITY_UNIT].ToArray;
+  for LIndex := 0 to High(LSlots) do
+  begin
+    LEntity := Scene.Binding.World.Context.Pool.Slots[LSlots[LIndex]];
+    if (LEntity^.UnitData.UnitType = AUnitType) and (LEntity^.UnitData.Player = APlayer) then
+      Inc(Result);
   end;
 end;
 
@@ -258,6 +277,34 @@ begin
   Assert.IsFalse(Scene.Playing, 'la mappa e'' finita');
   Assert.IsTrue(Scene.Result = wlrWin);
   Assert.IsTrue(Scene.Menu.State = wmsGameOver);
+end;
+
+procedure TTestWarMissionScene.DovrebbeVincereLaPrimaMissioneConSeiFattorieEUnaCaserma;
+const
+  CAMPAIGNS: array[0..1] of string = ('human', 'orc');
+  FARMS: array[0..1] of Integer = (WAR_UNIT_FARM_HUMANS, WAR_UNIT_FARM_ORCS);
+  BARRACKS: array[0..1] of Integer = (WAR_UNIT_BARRACKS_HUMANS, WAR_UNIT_BARRACKS_ORCS);
+var
+  LCampaign: Integer;
+  LIndex: Integer;
+begin
+  // the rule of the C (wcamp_checkMap01Objectives) through the scene with the rules of the port: the long games of
+  // issue 253 did not get there by playing
+  for LCampaign := 0 to 1 do
+  begin
+    Start(CAMPAIGNS[LCampaign], 1);
+    Assert.IsTrue(FindUnit(BARRACKS[LCampaign], 0) = 0, 'la missione comincia senza caserma');
+    // five farms with the ones the mission starts with
+    for LIndex := CountUnits(FARMS[LCampaign], 0) to 4 do
+      Assert.IsTrue(Scene.Binding.World.Entities.CreateBuilding(FARMS[LCampaign], 2 + 3 * LIndex, 2, 0, False) <> 0);
+    Assert.AreEqual(5, CountUnits(FARMS[LCampaign], 0));
+    Assert.IsTrue(Scene.Binding.World.Entities.CreateBuilding(BARRACKS[LCampaign], 2, 6, 0, False) <> 0);
+    Run(['run 90 1']);
+    Assert.IsTrue(Scene.Result = wlrNone, CAMPAIGNS[LCampaign] + ': cinque fattorie non bastano');
+    Assert.IsTrue(Scene.Binding.World.Entities.CreateBuilding(FARMS[LCampaign], 17, 2, 0, False) <> 0);
+    Run(['run 90 1']);
+    Assert.IsTrue(Scene.Result = wlrWin, CAMPAIGNS[LCampaign]);
+  end;
 end;
 
 procedure TTestWarMissionScene.DovrebbePerdereLaMissioneDodiciDegliOrchiSenzaUnita;

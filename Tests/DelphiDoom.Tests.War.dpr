@@ -392,6 +392,7 @@ uses
   DelphiDoom.Tests.War.RescueScene in 'Source\DelphiDoom.Tests.War.RescueScene.pas',
   DelphiDoom.Tests.War.MissionGoals in 'Source\DelphiDoom.Tests.War.MissionGoals.pas',
   DelphiDoom.Tests.War.MissionScene in 'Source\DelphiDoom.Tests.War.MissionScene.pas',
+  DelphiDoom.Tests.War.LongPlay in 'Source\DelphiDoom.Tests.War.LongPlay.pas',
   DelphiDoom.Tests.War.MapPathGrid in 'Source\DelphiDoom.Tests.War.MapPathGrid.pas',
   DelphiDoom.Tests.War.MapFog in 'Source\DelphiDoom.Tests.War.MapFog.pas',
   DelphiDoom.Tests.War.MapForests in 'Source\DelphiDoom.Tests.War.MapForests.pas',

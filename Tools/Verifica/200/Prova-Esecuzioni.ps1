@@ -52,10 +52,9 @@ foreach ($seme in 1..$Semi) {
   foreach ($razza in 'human', 'orc') {
     foreach ($missione in 1..12) {
       if ((($seme + $missione) % 3) -ne 0 -and $seme -gt 1) { continue }
-      $atteso = ''
-      # il livello 123 (umani 4) ha unita' senza dati nelle tabelle: nel C e' un assert
-      if ($razza -eq 'human' -and $missione -eq 4) { $atteso = 'unit type 16 has no data' }
-      Esegui "$razza $missione seme $seme" @('-seed', $seme, '-play', $razza, $missione, '-quitafter', $Fotogrammi) $atteso
+      # il livello 123 (umani 4) nel C cade su un assert (i feriti senza statistiche): dalla issue #253 il port ha le
+      # statistiche e la regola dei feriti, quindi anche questa esecuzione deve finire con codice 0
+      Esegui "$razza $missione seme $seme" @('-seed', $seme, '-play', $razza, $missione, '-quitafter', $Fotogrammi)
     }
   }
 }

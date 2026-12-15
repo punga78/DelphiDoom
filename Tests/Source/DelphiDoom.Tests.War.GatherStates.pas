@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.GatherStates;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -52,6 +54,8 @@ type
     procedure DovrebbeRendereVisibileChiEscePerLaMinieraCheCrolla;
     [Test]
     procedure DovrebbeAndareInattivoSeNonCeUnMunicipioDopoLaMiniera;
+    [Test]
+    procedure DovrebbeUscireDallaMinieraSeNonSiPuoCreareLaConsegna;
     [Test]
     procedure DovrebbeAndareInattivoSeLaForestaNonEsiste;
     [Test]
@@ -354,6 +358,31 @@ begin
   Assert.AreEqual(WAR_STATE_IDLE, ActiveType(LWorker));
   // it carries the gold anyway
   Assert.AreEqual(100, FRig.Rig.Entity(LWorker)^.UnitData.Amount);
+end;
+
+procedure TTestWarGatherStates.DovrebbeUscireDallaMinieraSeNonSiPuoCreareLaConsegna;
+var
+  LWorker: Integer;
+  LMine: Integer;
+  LCount: Integer;
+begin
+  LMine := FRig.AddMine(11, 10, 1000);
+  FRig.AddTownHall(4, 10);
+  LWorker := FRig.Rig.AddDude(WAR_UNIT_PEASANT, 10, 10);
+  OrderGold(LWorker, IdOf(LMine));
+  FRig.Rig.RunAll(1.0);
+  Assert.AreEqual(WAR_STATE_MINING, ActiveType(LWorker));
+  // the storage of the deliver states has 512 of them: take them all
+  for LCount := 1 to 600 do
+    if not Assigned(FRig.Rig.World.Machine.AllocState(LWorker, WAR_STATE_DELIVER)) then
+      Break;
+  FRig.Rig.RunAll(3.0);
+  // the C writes into a null state; the port left the worker hidden in the mine, taking 100 gold at every update
+  // (issue 253): it comes out with one load and goes idle, as without a town hall
+  Assert.AreEqual(WAR_STATE_IDLE, ActiveType(LWorker));
+  Assert.IsTrue(FRig.Rig.Entity(LWorker)^.HasSprite);
+  Assert.AreEqual(100, FRig.Rig.Entity(LWorker)^.UnitData.Amount);
+  Assert.AreEqual(900, FRig.Rig.Entity(LMine)^.UnitData.Amount);
 end;
 
 procedure TTestWarGatherStates.DovrebbeAndareInattivoSeLaForestaNonEsiste;
