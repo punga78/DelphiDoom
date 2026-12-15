@@ -44,7 +44,10 @@ uses
   DelphiDoom.Tests.XcomGeoscape.GlobeClouds in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeClouds.pas',
   DelphiDoom.Tests.XcomGeoscape.GlobeFinish in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeFinish.pas',
   DelphiDoom.Tests.XcomGeoscape.OptionsHost in 'Source\DelphiDoom.Tests.XcomGeoscape.OptionsHost.pas',
-  DelphiDoom.Tests.XcomGeoscape.GlobeFinishLayers in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeFinishLayers.pas';
+  DelphiDoom.Tests.XcomGeoscape.GlobeFinishLayers in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeFinishLayers.pas',
+  DelphiDoom.Tests.XcomGeoscape.GlobeGlide in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeGlide.pas',
+  DelphiDoom.Tests.XcomGeoscape.FlightSmoother in 'Source\DelphiDoom.Tests.XcomGeoscape.FlightSmoother.pas',
+  DelphiDoom.Tests.XcomGeoscape.GlobeSmoothing in 'Source\DelphiDoom.Tests.XcomGeoscape.GlobeSmoothing.pas';
 
 var
   Runner: ITestRunner;
