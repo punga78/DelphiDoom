@@ -22,7 +22,7 @@ uses
   DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Menu.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.ClientCdKey, DelphiDoom.Quake3.LocalGame.Intf, DelphiDoom.Net.Datagram.Intf,
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiLanServers,
-  DelphiDoom.Quake3.DemoSession;
+  DelphiDoom.Quake3.DemoSession, DelphiDoom.Quake3.Cinematic.Intf;
 
 type
   /// <summary>
@@ -74,6 +74,11 @@ type
     /// <summary>With -glwindow: "map" and "disconnect" of the client, and the main menu out of a game</summary>
     LocalGame: IQ3LocalGame;
     ClientDriver: TQ3ClientGameDriver;
+    /// <summary>
+    ///   With -glwindow: the "cinematic" command and the cinematic that takes the screen; it holds the renderer and the
+    ///   sound it plays on
+    /// </summary>
+    Cinematic: IQ3CinematicScreen;
     CgameRenderer: TQ3RecordingRenderer;
     CgameRendererIntf: IQ3HostRenderer;
     CgameFrames: IQ3RenderFrames;
@@ -160,6 +165,8 @@ begin
     Parts.Server.SetOutput(nil);
   // cgame goes before the client whose state it reads
   Parts.ClientDriver.Free;
+  // it holds the renderer and the sound: it goes before them
+  Parts.Cinematic := nil;
   Parts.LocalGame := nil;
   Parts.ClientGame := nil;
   // ui uses the sound, the renderer, the keys and the console of the client: it goes before them

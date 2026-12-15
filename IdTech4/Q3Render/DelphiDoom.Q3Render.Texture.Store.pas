@@ -25,7 +25,7 @@ type
   ///   load gets the default image (GL_Bind of a NULL image). The names "$whiteimage", "*white", "*default",
   ///   "*dlight", "*fog" and "$lightmap" are the images of the renderer and ignore the parameters given
   /// </summary>
-  TQ3GlTextureStore = class(TInterfacedObject, IQ3TextureStore)
+  TQ3GlTextureStore = class(TInterfacedObject, IQ3TextureStore, IQ3RawTextureUpload)
   strict private
     const
       LIGHTMAP_SIDE = 128;
@@ -56,6 +56,8 @@ type
     procedure SetWorld(const AWorld: IQ3RenderWorld);
     /// <inheritdoc/>
     procedure DeleteAll;
+    /// <inheritdoc/>
+    procedure UploadRaw(ATextureNumber, ACols, ARows: Integer; const APixels: TArray<Cardinal>);
   end;
 
 implementation
@@ -173,6 +175,29 @@ begin
   FApi.TexParameter(GL_TEXTURE_MAG_FILTER, AData.MagFilter);
   FApi.TexParameter(GL_TEXTURE_WRAP_S, AData.Wrap);
   FApi.TexParameter(GL_TEXTURE_WRAP_T, AData.Wrap);
+end;
+
+// RE_StretchRaw: qglTexImage2D( GL_RGB8, cols, rows, GL_RGBA ), linear and clamped; every call makes the image again
+// (the C uses qglTexSubImage2D when the size has not changed, which the API here does not have)
+procedure TQ3GlTextureStore.UploadRaw(ATextureNumber, ACols, ARows: Integer; const APixels: TArray<Cardinal>);
+const
+  RGB_COMPONENTS = 3;
+var
+  LNumber: Integer;
+  LKnown: Boolean;
+begin
+  FApi.BindTexture(GL_TEXTURE_2D, ATextureNumber);
+  FApi.TexImage2D(0, RGB_COMPONENTS, ACols, ARows, @APixels[0]);
+  FApi.TexParameter(GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  FApi.TexParameter(GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+  FApi.TexParameter(GL_TEXTURE_WRAP_S, GL_CLAMP);
+  FApi.TexParameter(GL_TEXTURE_WRAP_T, GL_CLAMP);
+  LKnown := False;
+  for LNumber in FNumbers do
+    if LNumber = ATextureNumber then
+      LKnown := True;
+  if not LKnown then
+    FNumbers := FNumbers + [ATextureNumber];
 end;
 
 procedure TQ3GlTextureStore.Define(ATextureNumber: Integer; const AName: AnsiString; ALightmapIndex: Integer;

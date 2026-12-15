@@ -15,6 +15,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Frame.Commands;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -22,7 +23,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Q3Render.Scene.Types;
 
 type
-  TQ3RenderCommandKind = (rcSetColor, rcStretchPic, rcDrawSurfs, rcDrawBuffer, rcSwapBuffers);
+  TQ3RenderCommandKind = (rcSetColor, rcStretchPic, rcDrawSurfs, rcDrawBuffer, rcSwapBuffers, rcStretchRaw);
 
   /// <summary>
   ///   One command. A draw surfaces command holds the drawSurfs of the view as the sort left them (a copy: the front
@@ -46,17 +47,28 @@ type
     Dlights: TArray<TQ3DynamicLight>;
     /// <summary>The buffer of a draw buffer command: GL_BACK</summary>
     Buffer: Integer;
+    /// <summary>
+    ///   The image of a stretch raw command (bytes R, G, B, A in memory order), its size and scratch texture
+    /// </summary>
+    RawPixels: TArray<Cardinal>;
+    RawCols, RawRows, RawClient: Integer;
+    RawDirty: Boolean;
   end;
 
   /// <summary>The list of commands of a frame; it is emptied when the frame ends</summary>
+  // stile-ok: S05 il record del comando e' l'elemento di questa lista
   TQ3CommandList = class
   strict private
     FCommands: TList<TQ3RenderCommand>;
   public
+    /// <summary>An empty list</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Forgets every command</summary>
     procedure Clear;
+    /// <summary>How many commands there are</summary>
     function Count: Integer;
+    /// <summary>The command at AIndex, in the order they were added</summary>
     function Item(AIndex: Integer): TQ3RenderCommand;
     /// <summary>RE_BeginFrame: the draw buffer command</summary>
     procedure AddDrawBuffer;
@@ -64,6 +76,12 @@ type
     procedure AddSetColor(const AColor: TArray<Single>);
     /// <summary>RE_StretchPic</summary>
     procedure AddStretchPic(AShader: Integer; AX, AY, AWidth, AHeight, AS1, AT1, AS2, AT2: Single);
+    /// <summary>
+    ///   RE_StretchRaw, as a command: the C draws at once, while the commands of the frame wait for RE_EndFrame;
+    ///   queued here it keeps its place among the 2D calls of the frame
+    /// </summary>
+    procedure AddStretchRaw(AX, AY, AWidth, AHeight: Single; ACols, ARows: Integer; const APixels: TArray<Cardinal>;
+      AClient: Integer; ADirty: Boolean);
     /// <summary>R_AddDrawSurfCmd</summary>
     procedure AddDrawSurfs(const AView: TQ3FrontViewParms; const ARefDef: TQ3RefDef;
       const ASurfaces: TArray<TQ3DrawSurf>; const AEntities: TArray<TQ3RefEntity>;
@@ -147,6 +165,25 @@ begin
   LCommand.T1 := AT1;
   LCommand.S2 := AS2;
   LCommand.T2 := AT2;
+  FCommands.Add(LCommand);
+end;
+
+procedure TQ3CommandList.AddStretchRaw(AX, AY, AWidth, AHeight: Single; ACols, ARows: Integer;
+  const APixels: TArray<Cardinal>; AClient: Integer; ADirty: Boolean);
+var
+  LCommand: TQ3RenderCommand;
+begin
+  LCommand := Default(TQ3RenderCommand);
+  LCommand.Kind := rcStretchRaw;
+  LCommand.X := AX;
+  LCommand.Y := AY;
+  LCommand.W := AWidth;
+  LCommand.H := AHeight;
+  LCommand.RawPixels := APixels;
+  LCommand.RawCols := ACols;
+  LCommand.RawRows := ARows;
+  LCommand.RawClient := AClient;
+  LCommand.RawDirty := ADirty;
   FCommands.Add(LCommand);
 end;
 

@@ -11,6 +11,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Host.ClientRoqCinematics;
+{$I DelphiDoom.Q3Host.inc}
 
 interface
 
@@ -29,8 +30,9 @@ type
   ///   IQ3HostCinematics on the RoQ decoder and player of Framework\Cinematic: 16 handles, the file read from the
   ///   game file system ("video/name" when the name has no slash), the frame chosen from the time of the clock of the
   ///   host. Differences from cl_cin.c: a cinematic that wants the game state (CIN_system) does not close the menu or
-  ///   change cls.state; the sound goes nowhere (the decoder gets no audio sink); the clock is the one of the host,
-  ///   not the scaled milliseconds of the client, so com_timescale does not change the speed
+  ///   change cls.state here (the program does it: IdTech4\Quake3, Cinematic.Session); the sound goes to AudioSink,
+  ///   nowhere without it (and never with CIN_silent); the clock is the one of the host, not the scaled milliseconds
+  ///   of the client, so com_timescale does not change the speed
   /// </summary>
   TQ3RoqCinematics = class(TInterfacedObject, IQ3HostCinematics)
   strict private
@@ -39,6 +41,7 @@ type
       CIN_SYSTEM = 1;
       CIN_LOOP = 2;
       CIN_HOLD = 4;
+      CIN_SILENT = 8;
     type
       TSlot = record
         FileName: string;
@@ -52,16 +55,29 @@ type
       FFiles: IGameFileSystem;
       FTime: IQ3HostTime;
       FOnDraw: TQ3CinematicDraw;
+      FAudioSink: IRoqAudioSink;
       FSlots: array[0..MAX_VIDEO_HANDLES - 1] of TSlot;
     function Valid(AHandle: Integer): Boolean;
   public
+    /// <summary>The files are read from AFiles; the time of the frames is ATime</summary>
     constructor Create(const AFiles: IGameFileSystem; const ATime: IQ3HostTime);
+    /// <inheritdoc/>
     function Play(const AName: AnsiString; AX, AY, AWidth, AHeight, ASystemBits: Integer): Integer;
+    /// <inheritdoc/>
     function Stop(AHandle: Integer): Integer;
+    /// <inheritdoc/>
     function Run(AHandle: Integer): Integer;
+    /// <summary>CIN_DrawCinematic: the frame for the time of now goes to OnDraw (nothing without it)</summary>
     procedure Draw(AHandle: Integer);
+    /// <summary>CIN_SetExtents: the rectangle of the cinematic on the 640 x 480 screen</summary>
     procedure SetExtents(AHandle, AX, AY, AWidth, AHeight: Integer);
+    /// <summary>Who draws the frames (re.DrawStretchRaw); nil: nothing is drawn</summary>
     property OnDraw: TQ3CinematicDraw read FOnDraw write FOnDraw;
+    /// <summary>
+    ///   S_RawSamples: where the sound of the cinematics played from now on goes, as the chunks are decoded (nil:
+    ///   nowhere). A cinematic played with CIN_silent gets none
+    /// </summary>
+    property AudioSink: IRoqAudioSink read FAudioSink write FAudioSink;
   end;
 
 implementation
@@ -91,6 +107,7 @@ var
   LIndex: Integer;
   LData: TBytes;
   LDecoder: IRoqDecoder;
+  LSink: IRoqAudioSink;
 begin
   if (Pos('/', string(AName)) = 0) and (Pos('\', string(AName)) = 0) then
     LName := 'video/' + string(AName)
@@ -116,8 +133,11 @@ begin
   // a file that is not there, or that is not a RoQ file: -1 and the slot stays free
   if not FFiles.ReadFile(LName, LData) or (Length(LData) = 0) then
     Exit(-1);
+  LSink := nil;
+  if (ASystemBits and CIN_SILENT) = 0 then
+    LSink := FAudioSink;
   try
-    LDecoder := TCinematicFactory.CreateDecoder(TCinematicFactory.CreateMemorySource(LData), nil);
+    LDecoder := TCinematicFactory.CreateDecoder(TCinematicFactory.CreateMemorySource(LData), LSink);
   except
     on ECinematicException do
       Exit(-1);

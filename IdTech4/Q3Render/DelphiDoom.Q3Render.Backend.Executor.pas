@@ -3,7 +3,8 @@
 {  DelphiDoom: Quake III renderer without OpenGL (phase R1) - the backend      }
 {                                                                              }
 {  RB_ExecuteRenderCommands, RB_DrawSurfs, RB_RenderDrawSurfList,              }
-{  RB_BeginDrawingView, RB_SetGL2D, RB_StretchPic, RB_BeginSurface,            }
+{  RB_BeginDrawingView, RB_SetGL2D, RB_StretchPic, RE_StretchRaw,              }
+{  RB_BeginSurface,                                                            }
 {  RB_EndSurface, RB_StageIteratorGeneric, RB_StageIteratorVertexLitTexture,   }
 {  RB_StageIteratorLightmappedMultitexture, DrawMultitextured and the          }
 {  surface functions RB_SurfaceFace and RB_SurfaceTriangles of renderer\       }
@@ -38,6 +39,8 @@ type
     FacesDrawn: Integer;
     TrianglesDrawn: Integer;
     StretchPics: Integer;
+    /// <summary>The images of RE_StretchRaw (the frames of a cinematic)</summary>
+    RawImages: Integer;
     GridsDrawn: Integer;
     PolysDrawn: Integer;
     SpritesDrawn: Integer;
@@ -112,6 +115,8 @@ type
     FTextures: IQ3TextureStore;
     // the last texture number given: a number is never used again
     FLastTexture: Integer;
+    // tr.scratchImage: the texture number of each client of RE_StretchRaw (0 until it is first drawn)
+    FScratchTextures: array[0..15] of Integer;
     FStats: TQ3BackendStats;
     // tess
     FTess: TQ3ShaderTess;
@@ -181,6 +186,7 @@ type
     procedure BeginDrawingView;
     procedure RenderDrawSurfList(const ASurfaces: TArray<TQ3DrawSurf>);
     procedure StretchPic(const ACommand: TQ3RenderCommand);
+    procedure StretchRaw(const ACommand: TQ3RenderCommand);
     procedure DrawSurfs(const ACommand: TQ3RenderCommand);
     procedure MatrixCall(const AName: string; const AMatrix: array of Single);
     procedure PrepareTessEntity;
@@ -376,6 +382,7 @@ begin
   // the numbers are not given again (FLastTexture stays), so what the state of the GL remembers is never taken
   // for a new texture
   FTextureIds.Clear;
+  FillChar(FScratchTextures, SizeOf(FScratchTextures), 0);
   if Assigned(FTextures) then
     FTextures.DeleteAll;
 end;
@@ -1206,6 +1213,49 @@ begin
   Inc(FStats.StretchPics);
 end;
 
+// RE_StretchRaw: the scratch texture of the client gets the image and is stretched on the rectangle, without tess
+procedure TQ3Backend.StretchRaw(const ACommand: TQ3RenderCommand);
+var
+  LUpload: IQ3RawTextureUpload;
+  LHalfS, LHalfT, LEndS, LEndT: Single;
+begin
+  // R_SyncRenderThread: what was queued before is drawn first
+  if FTess.NumIndexes <> 0 then
+    EndSurface;
+  if FScratchTextures[ACommand.RawClient] = 0 then
+  begin
+    Inc(FLastTexture);
+    FScratchTextures[ACommand.RawClient] := FLastTexture;
+  end;
+  FState.SelectTexture(0);
+  // the store binds behind the cache of the state: the bind that follows puts the cache right
+  if Supports(FTextures, IQ3RawTextureUpload, LUpload) then
+    LUpload.UploadRaw(FScratchTextures[ACommand.RawClient], ACommand.RawCols, ACommand.RawRows, ACommand.RawPixels);
+  FState.Bind(FScratchTextures[ACommand.RawClient]);
+  SetGL2D;
+  FSink.Call('glColor3f', [TQ3GlArg.FromSingle(FIdentityLight), TQ3GlArg.FromSingle(FIdentityLight),
+    TQ3GlArg.FromSingle(FIdentityLight)]);
+  // half a texel in from each border, in float as the C writes it
+  LHalfS := 0.5 / ACommand.RawCols;
+  LHalfT := 0.5 / ACommand.RawRows;
+  LEndS := (ACommand.RawCols - 0.5) / ACommand.RawCols;
+  LEndT := (ACommand.RawRows - 0.5) / ACommand.RawRows;
+  FSink.Call('glBegin', [TQ3GlArg.FromEnum(GL_QUADS)]);
+  FSink.Call('glTexCoord2fv', [TQ3GlArg.FromSingle(LHalfS), TQ3GlArg.FromSingle(LHalfT)]);
+  FSink.Call('glVertex3f', [TQ3GlArg.FromSingle(ACommand.X), TQ3GlArg.FromSingle(ACommand.Y), TQ3GlArg.FromSingle(0)]);
+  FSink.Call('glTexCoord2fv', [TQ3GlArg.FromSingle(LEndS), TQ3GlArg.FromSingle(LHalfT)]);
+  FSink.Call('glVertex3f', [TQ3GlArg.FromSingle(ACommand.X + ACommand.W), TQ3GlArg.FromSingle(ACommand.Y),
+    TQ3GlArg.FromSingle(0)]);
+  FSink.Call('glTexCoord2fv', [TQ3GlArg.FromSingle(LEndS), TQ3GlArg.FromSingle(LEndT)]);
+  FSink.Call('glVertex3f', [TQ3GlArg.FromSingle(ACommand.X + ACommand.W), TQ3GlArg.FromSingle(ACommand.Y + ACommand.H),
+    TQ3GlArg.FromSingle(0)]);
+  FSink.Call('glTexCoord2fv', [TQ3GlArg.FromSingle(LHalfS), TQ3GlArg.FromSingle(LEndT)]);
+  FSink.Call('glVertex3f', [TQ3GlArg.FromSingle(ACommand.X), TQ3GlArg.FromSingle(ACommand.Y + ACommand.H),
+    TQ3GlArg.FromSingle(0)]);
+  FSink.Call('glEnd', []);
+  Inc(FStats.RawImages);
+end;
+
 procedure TQ3Backend.BeginDrawingView;
 var
   LBits: Cardinal;
@@ -1396,6 +1446,8 @@ begin
         end;
       rcStretchPic:
         StretchPic(LCommand);
+      rcStretchRaw:
+        StretchRaw(LCommand);
       rcDrawSurfs:
         DrawSurfs(LCommand);
       rcDrawBuffer:

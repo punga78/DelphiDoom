@@ -40,7 +40,7 @@ type
   ///   EndFrame; the renderer changes no answer
   /// </summary>
   TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer, IQ3RenderFrames,
-    IQ3Render2DColor)
+    IQ3Render2DColor, IQ3RenderRawImage)
   strict private
     FInner: IQ3HostRenderer;
     FShaders: IQ3ShaderRegistry;
@@ -132,6 +132,9 @@ type
     function Totals: TQ3RenderTotals;
     /// <inheritdoc/>
     procedure SetPicColor(const AColor: TArray<Single>);
+    /// <summary>RE_StretchRaw on the renderer of R1; nothing with R0</summary>
+    procedure StretchRaw(AX, AY, AWidth, AHeight: Single; ACols, ARows: Integer; const APixels: TArray<Cardinal>;
+      AClient: Integer; ADirty: Boolean);
     /// <summary>The renderer of R1 (nil with R0)</summary>
     property Renderer: TQ3Renderer read FRenderer;
   end;
@@ -231,6 +234,13 @@ procedure TQ3HostRendererAdapter.SetPicColor(const AColor: TArray<Single>);
 begin
   if Assigned(FRenderer) then
     FRenderer.SetColor(AColor);
+end;
+
+procedure TQ3HostRendererAdapter.StretchRaw(AX, AY, AWidth, AHeight: Single; ACols, ARows: Integer;
+  const APixels: TArray<Cardinal>; AClient: Integer; ADirty: Boolean);
+begin
+  if Assigned(FRenderer) then
+    FRenderer.StretchRaw(AX, AY, AWidth, AHeight, ACols, ARows, APixels, AClient, ADirty);
 end;
 
 procedure TQ3HostRendererAdapter.LoadWorld(const AName: AnsiString);

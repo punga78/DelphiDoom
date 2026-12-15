@@ -5,7 +5,8 @@
 {  The entry points of the refexport_t of Quake III that a frame uses          }
 {  (RE_LoadWorldMap, RE_BeginFrame, RE_ClearScene, RE_AddRefEntityToScene,     }
 {  RE_AddPolyToScene, RE_AddLightToScene, RE_RenderScene, RE_SetColor,         }
-{  RE_StretchPic, RE_EndFrame) over the front end, the list of commands and    }
+{  RE_StretchPic, RE_StretchRaw, RE_EndFrame) over the front end, the list of  }
+{  commands and                                                                }
 {  the backend. Written for the repository (licence GPL v2 or later) after     }
 {  tr_cmds.c and tr_scene.c of the Quake III Arena GPL Source Code (id         }
 {  Software).                                                                  }
@@ -68,6 +69,12 @@ type
     /// <summary>RE_StretchPic: a 2D picture with a shader of the module</summary>
     procedure StretchPic(AX, AY, AWidth, AHeight, AS1, AT1, AS2, AT2: Single; AHostShader: Integer);
     /// <summary>
+    ///   RE_StretchRaw: EQ3RenderException when the size is not a power of two or the client is not 0..15 (the C:
+    ///   ERR_DROP, and an index out of tr.scratchImage)
+    /// </summary>
+    procedure StretchRaw(AX, AY, AWidth, AHeight: Single; ACols, ARows: Integer; const APixels: TArray<Cardinal>;
+      AClient: Integer; ADirty: Boolean);
+    /// <summary>
     ///   RE_EndFrame: the swap command, the backend runs the commands, the frame of the recorder closes with the label
     /// </summary>
     procedure EndFrame(const ALabel: string);
@@ -84,6 +91,15 @@ type
   end;
 
 implementation
+
+resourcestring
+  SRawNotPowerOfTwo = 'Draw_StretchRaw: size not a power of 2: %d by %d';
+  SRawBadClient = 'Draw_StretchRaw: no scratch image %d';
+  SRawShortImage = 'Draw_StretchRaw: %d pixels for an image of %d by %d';
+
+const
+  // tr.scratchImage[16]
+  SCRATCH_IMAGES = 16;
 
 constructor TQ3Renderer.Create(const ARecorder: IGlCallRecorder; const AShaders: IQ3ShaderTable;
   const AModels: IQ3ModelRegistry; const AShaderMapper, AModelMapper: TQ3HandleMapper;
@@ -172,6 +188,20 @@ end;
 procedure TQ3Renderer.StretchPic(AX, AY, AWidth, AHeight, AS1, AT1, AS2, AT2: Single; AHostShader: Integer);
 begin
   FCommands.AddStretchPic(FShaderMapper(AHostShader), AX, AY, AWidth, AHeight, AS1, AT1, AS2, AT2);
+end;
+
+procedure TQ3Renderer.StretchRaw(AX, AY, AWidth, AHeight: Single; ACols, ARows: Integer;
+  const APixels: TArray<Cardinal>; AClient: Integer; ADirty: Boolean);
+begin
+  // "make sure rows and cols are powers of 2"
+  if (ACols <= 0) or (ARows <= 0) or ((ACols and (ACols - 1)) <> 0) or ((ARows and (ARows - 1)) <> 0) then
+    raise EQ3RenderException.CreateFmt(SRawNotPowerOfTwo, [ACols, ARows]);
+  if (AClient < 0) or (AClient >= SCRATCH_IMAGES) then
+    raise EQ3RenderException.CreateFmt(SRawBadClient, [AClient]);
+  // the C reads cols * rows pixels behind the pointer whatever it holds
+  if Int64(Length(APixels)) < Int64(ACols) * ARows then
+    raise EQ3RenderException.CreateFmt(SRawShortImage, [Length(APixels), ACols, ARows]);
+  FCommands.AddStretchRaw(AX, AY, AWidth, AHeight, ACols, ARows, APixels, AClient, ADirty);
 end;
 
 procedure TQ3Renderer.EndFrame(const ALabel: string);

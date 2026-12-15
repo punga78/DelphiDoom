@@ -9,6 +9,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Host.ClientRoq;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -50,13 +51,15 @@ type
     procedure IlFotogrammaDovrebbeArrivareAlRendererConIlRettangolo;
     [Test]
     procedure UnNumeroNonValidoDovrebbeDareFineSenzaErrori;
+    [Test]
+    procedure IlSuonoDovrebbeAndareAlRicevitoreTranneConCinSilent;
   end;
 
 implementation
 
 uses
   System.SysUtils, System.IOUtils, DelphiDoom.Cinematic.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Client.Types,
-  DelphiDoom.Tests.Shared.Files;
+  DelphiDoom.Tests.Shared.Files, DelphiDoom.Cinematic.AudioCollector;
 
 const
   CIN_LOOP = 2;
@@ -188,6 +191,39 @@ begin
   Assert.AreEqual(Q3_FMV_EOF, FCinematics.Stop(-5));
   FCinematics.Draw(100);
   FCinematics.SetExtents(-1, 0, 0, 0, 0);
+end;
+
+procedure TTestQ3RoqCinematics.IlSuonoDovrebbeAndareAlRicevitoreTranneConCinSilent;
+const
+  CIN_SILENT = 8;
+var
+  LAudio, LSilent: TRoqAudioCollector;
+  LAudioKeeper, LSilentKeeper: IRoqAudioSink;
+  LHandle: Integer;
+begin
+  LAudio := TRoqAudioCollector.Create;
+  LAudioKeeper := LAudio;
+  LSilent := TRoqAudioCollector.Create;
+  LSilentKeeper := LSilent;
+  // basic.roq has a mono chunk: S_RawSamples gets it as two channels at 22050 Hz
+  FCinematics.AudioSink := LAudioKeeper;
+  LHandle := FCinematics.Play('basic.roq', 0, 0, 640, 480, CIN_SYSTEM);
+  // the player takes the time of its first image as the start
+  FCinematics.Run(LHandle);
+  FTime.Value := 1000 + 10 * 60 * 1000;
+  FCinematics.Run(LHandle);
+  Assert.IsTrue(LAudio.ChunkCount > 0, 'the sound of the file reaches the sink');
+  Assert.AreEqual(2, LAudio.Channels);
+  Assert.AreEqual(22050, LAudio.SampleRate);
+  // the sink is taken when the cinematic starts: a silent one gets none
+  FCinematics.AudioSink := LSilentKeeper;
+  FTime.Value := 1000;
+  LHandle := FCinematics.Play('basic.roq', 0, 0, 640, 480, CIN_SYSTEM or CIN_SILENT);
+  FCinematics.Run(LHandle);
+  FTime.Value := 1000 + 10 * 60 * 1000;
+  FCinematics.Run(LHandle);
+  Assert.AreEqual(0, LSilent.ChunkCount);
+  FCinematics.AudioSink := nil;
 end;
 
 end.

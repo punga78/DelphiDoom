@@ -50,6 +50,8 @@ type
     RemoteActive: TFunc<Boolean>;
     /// <summary>Asks to leave the server across the network; given with RemoteActive</summary>
     LeaveRemote: TProc;
+    /// <summary>May be nil: SCR_StopCinematic, the first thing CL_Disconnect_f does</summary>
+    StopCinematic: TProc;
   end;
 
   /// <summary>IQ3LocalGame over the two consoles of the process</summary>
@@ -270,6 +272,8 @@ end;
 // "Leave arena": it may run while cgame draws, so only the request is noted here
 procedure TQ3LocalGame.Disconnect;
 begin
+  if Assigned(FSettings.StopCinematic) then
+    FSettings.StopCinematic();
   if IsRemote then
     FSettings.LeaveRemote()
   else if not FSettings.HasMainMenu then

@@ -24,7 +24,7 @@ type
   ///   "music" command.
   ///   It owns the sound system and closes its device before freeing it
   /// </summary>
-  TQ3ClientSound = class(TInterfacedObject, IQ3ClientSound)
+  TQ3ClientSound = class(TInterfacedObject, IQ3ClientSound, IQ3ClientRawSound)
   strict private
     FSystem: TQ3SoundSystem;
     FDevice: IQ3OutputSoundDevice;
@@ -61,6 +61,10 @@ type
     procedure Update;
     /// <inheritdoc/>
     procedure Shutdown;
+    /// <inheritdoc/>
+    procedure RawSamples(const ASamples: TArray<SmallInt>; AChannels, ASampleRate: Integer);
+    /// <inheritdoc/>
+    procedure StopAllSounds;
   end;
 
 implementation
@@ -176,6 +180,20 @@ begin
   ReadVariables;
   FSystem.Update;
   FClock.NextFrame;
+end;
+
+procedure TQ3ClientSound.RawSamples(const ASamples: TArray<SmallInt>; AChannels, ASampleRate: Integer);
+const
+  // S_RawSamples( ssize, 22050, 2, n, sbuf, 1.0f ) of RoQInterrupt
+  FULL_VOLUME = 1;
+begin
+  if Length(ASamples) > 0 then
+    FSystem.Raw.RawSamples(ASamples, ASampleRate, AChannels, FULL_VOLUME);
+end;
+
+procedure TQ3ClientSound.StopAllSounds;
+begin
+  FSystem.StopAllSounds;
 end;
 
 procedure TQ3ClientSound.Shutdown;

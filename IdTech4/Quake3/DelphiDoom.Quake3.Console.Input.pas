@@ -85,6 +85,8 @@ type
     function IsOpen: Boolean;
     /// <inheritdoc/>
     function VisibleText(out ACursorColumn: Integer): AnsiString;
+    /// <summary>Con_Close: an open console closes, its line is emptied and the notify lines are cleared</summary>
+    procedure Close;
   end;
 
 implementation
@@ -271,6 +273,12 @@ begin
     Scroll(LUp, FAST_PAGES)
   else
     Scroll(LUp, 1);
+end;
+
+procedure TQ3ConsoleInput.Close;
+begin
+  FField.Clear;
+  SetOpen(False);
 end;
 
 // Con_ToggleConsole_f: Con_ClearNotify
