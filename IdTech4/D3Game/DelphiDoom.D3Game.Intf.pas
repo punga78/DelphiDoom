@@ -183,6 +183,13 @@ type
     function CurrentThreadNum: Integer;
     /// <summary>idThread::ObjectMoveDone</summary>
     procedure ObjectMoveDone(const AThreadNum, AEntityNumber: Integer);
+    /// <summary>
+    ///   idThread::BeginMultiFrameEvent for the running thread: the same event is called again the next frame
+    ///   until it ends. False if it had already begun
+    /// </summary>
+    function BeginMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef): Boolean;
+    /// <summary>idThread::EndMultiFrameEvent for the running thread</summary>
+    procedure EndMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef);
   end;
 
   /// <summary>The script objects of the entities (<c>idEntity::scriptObject</c>)</summary>

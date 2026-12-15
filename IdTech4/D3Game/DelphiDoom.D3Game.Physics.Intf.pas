@@ -43,6 +43,14 @@ type
     function HasGroundContacts: Boolean;
   end;
 
+  /// <summary>idPhysics::GetLinearVelocity, for a physics that moves by itself</summary>
+  // stile-ok: S05 le interfacce piccole della fisica stanno insieme nella unit Intf
+  ID3LinearVelocity = interface
+    ['{8E3A6D17-5C42-4F9B-A1D8-37B0C2E94F65}']
+    /// <summary>The velocity of the body at its last evaluation</summary>
+    function GetLinearVelocity: TIdVec3;
+  end;
+
   /// <summary>
   ///   idPhysics reduced to what <c>idEntity::RunPhysics</c> and the movers use. There is no clipping, no team, no
   ///   pushing and no angle in this phase: <c>Evaluate</c> says if the body moved.

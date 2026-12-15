@@ -70,6 +70,10 @@ type
     procedure DovrebbeRuotareFinoAllImbardataIdealeConGliEventiDellaAI;
     [Test]
     procedure DovrebbeImpostareLoStatoDelDialogo;
+    [Test]
+    procedure DovrebbeAspettareConWaitMoveCheIlMovimentoFinisca;
+    [Test]
+    procedure DovrebbeVedereComeOstacoliGliAltriAttoriVivi;
   end;
 
 implementation
@@ -77,8 +81,14 @@ implementation
 uses
   System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.DoomScript.Types,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types, DelphiDoom.Tests.Shared.Files,
-  DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.FakeNavigator, DelphiDoom.Geometry.Vec3,
+  DelphiDoom.Geometry.Bounds, DelphiDoom.Aas.D3.Avoid.Types, DelphiDoom.Aas.D3.Avoid.Intf,
+  DelphiDoom.D3Game.AI.AvoidBody, DelphiDoom.D3Game.Physics.Monster,
   DelphiDoom.Tests.D3Game.SyntheticData;
+
+type
+  // stile-ok: S05 solo per arrivare ai membri protetti
+  TD3EntityAccess = class(TD3Entity);
 
 const
   SScript =
@@ -201,6 +211,22 @@ const
     'scriptEvent void setTurnRate( float rate );'#10 +
     'scriptEvent void animTurn( float angles );'#10 +
     'scriptEvent void setTalkState( float state );'#10 +
+    'scriptEvent void moveToPosition( vector pos );'#10 +
+    'scriptEvent void waitMove();'#10 +
+    'scriptEvent float getMoveType();'#10 +
+    'scriptEvent void setMoveType( float moveType );'#10 +
+    'scriptEvent entity getObstacle();'#10 +
+    'object goer { void init(); };'#10 +
+    'void goer::init() {'#10 +
+    '  setMoveType( 3 );'#10 +
+    '  if ( getMoveType() == 3 && !getObstacle() ) { sys.println( "type ok" ); }'#10 +
+    '  setMoveType( 1 );'#10 +
+    '  moveToPosition( ''400 1800 40'' );'#10 +
+    '  sys.println( "going" );'#10 +
+    '  waitMove();'#10 +
+    '  sys.println( "arrived" );'#10 +
+    '  while( 1 ) { waitFrame(); }'#10 +
+    '}'#10 +
     'object turner { void init(); };'#10 +
     'void turner::init() {'#10 +
     '  setTalkState( 3 );'#10 +
@@ -235,7 +261,9 @@ const
     '"target" "corner1"'#10'"scriptobject" "keeper"'#10'}'#10 +
     '// entity 10'#10'{'#10'"classname" "corner"'#10'"name" "corner1"'#10'"origin" "0 1200 40"'#10'}'#10 +
     '// entity 11'#10'{'#10'"classname" "ai_thing"'#10'"name" "turner1"'#10'"origin" "0 1500 40"'#10 +
-    '"npc_name" ""'#10'"talks" "1"'#10'"friend" "walker1"'#10'"scriptobject" "turner"'#10'}'#10;
+    '"npc_name" ""'#10'"talks" "1"'#10'"friend" "walker1"'#10'"scriptobject" "turner"'#10'}'#10 +
+    '// entity 12'#10'{'#10'"classname" "ai_thing"'#10'"name" "goer1"'#10'"origin" "0 1800 40"'#10 +
+    '"scriptobject" "goer"'#10'}'#10;
   // at 16 ms a frame: far more than the 83 ms of the three frames of the cube
   ANIM_FRAMES = 30;
 
@@ -486,6 +514,48 @@ begin
     end, ED3GameException);
   AI('turner1').Hide;
   Assert.IsTrue(AI('turner1').GetTalkState = TD3TalkState.Never, 'nascosta');
+end;
+
+procedure TTestD3GameActorScript.DovrebbeAspettareConWaitMoveCheIlMovimentoFinisca;
+begin
+  AI('goer1').Movement.Aas := TD3FakeNavigator.Create;
+  Frames(5);
+  Assert.AreEqual(1, Printed('type ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('going'), FLog.Entries.Text);
+  Assert.AreEqual(0, Printed('arrived'), 'waits while the AI moves');
+  AI('goer1').StopMove;
+  Frames(3);
+  Assert.AreEqual(1, Printed('arrived'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeVedereComeOstacoliGliAltriAttoriVivi;
+var
+  LBody: IAvoidBody;
+  LBounds: TGeoBounds;
+  LWalker: TD3AI;
+
+  function Lists(const AEntity: TD3Entity): Boolean;
+  var
+    LObstacle: TAvoidClipModel;
+  begin
+    Result := False;
+    for LObstacle in LBody.ObstaclesTouchingBounds(LBounds) do
+      if LObstacle.EntityId = TD3AvoidBody.ObstacleId(AEntity.EntityNumber) then
+        Exit(True);
+  end;
+
+begin
+  LBody := TD3AvoidBody.Create(FComposition.Game.GetClip, AI('ai1'),
+    AI('ai1').GetPhysics as TD3PhysicsMonster);
+  LBounds := TGeoBounds.Make(TGeoVec3.Make(-500, 0, -100), TGeoVec3.Make(500, 2000, 200));
+  LWalker := AI('walker1');
+  Assert.IsTrue(Lists(LWalker), 'a living actor');
+  Assert.IsFalse(Lists(AI('ai1')), 'itself');
+  Assert.IsFalse(Lists(AI('shy1')), 'hidden: its clip model is not in the world');
+  Assert.IsFalse(Lists(FComposition.Game.FindEntity('door1')), 'neither an actor nor a moveable');
+  // ChangeHealth is protected
+  TD3EntityAccess(LWalker).ChangeHealth(0);
+  Assert.IsFalse(Lists(LWalker), 'a dead actor');
 end;
 
 end.

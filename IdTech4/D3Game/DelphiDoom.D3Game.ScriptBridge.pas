@@ -123,6 +123,10 @@ type
     function CurrentThreadNum: Integer;
     /// <summary>idThread::ObjectMoveDone</summary>
     procedure ObjectMoveDone(const AThreadNum, AEntityNumber: Integer);
+    /// <summary>idThread::BeginMultiFrameEvent</summary>
+    function BeginMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef): Boolean;
+    /// <summary>idThread::EndMultiFrameEvent</summary>
+    procedure EndMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef);
   end;
 
 implementation
@@ -396,6 +400,24 @@ end;
 procedure TD3ScriptBridge.ObjectMoveDone(const AThreadNum, AEntityNumber: Integer);
 begin
   TDoomScriptThread.ObjectMoveDone(FMachine.Context, AThreadNum, AEntityNumber);
+end;
+
+function TD3ScriptBridge.BeginMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef): Boolean;
+var
+  LTarget: TDoomScriptEventTarget;
+begin
+  // the interpreter knows the target of the machine, not the object of the game
+  if not FTargetByObject.TryGetValue(AObject, LTarget) then
+    Exit(False);
+  Result := TDoomScriptThread.BeginMultiFrameEvent(FMachine.Context, LTarget, AEvent);
+end;
+
+procedure TD3ScriptBridge.EndMultiFrameEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef);
+var
+  LTarget: TDoomScriptEventTarget;
+begin
+  if FTargetByObject.TryGetValue(AObject, LTarget) then
+    TDoomScriptThread.EndMultiFrameEvent(FMachine.Context, LTarget, AEvent);
 end;
 
 end.

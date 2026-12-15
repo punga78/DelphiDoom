@@ -37,7 +37,7 @@ type
   ///   the body slides along what it hits, steps up and down stairs and falls when there is no floor under it. It
   ///   rests, and stops thinking, when there is nothing to move.
   /// </summary>
-  TD3PhysicsMonster = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3GroundContacts)
+  TD3PhysicsMonster = class(TInterfacedObject, ID3Physics, ID3ImpactPhysics, ID3GroundContacts, ID3LinearVelocity)
   strict private
     FHost: TD3PhysicsHost;
     FGame: ID3EntityGame;
@@ -91,6 +91,10 @@ type
     procedure SetMass(const AMass: Single);
     /// <summary>idPhysics_Base::SetClipMask</summary>
     procedure SetClipMask(const AMask: Integer);
+    /// <summary>idPhysics_Base::GetClipMask</summary>
+    function GetClipMask: Integer;
+    /// <summary>idPhysics_Actor::GetGravityNormal: zero without gravity</summary>
+    function GetGravityNormal: TIdVec3;
     /// <summary>idPhysics_Base::SetGravity (the clip model stays upright)</summary>
     procedure SetGravity(const AGravity: TIdVec3);
     /// <summary>The move of the next frame; a move that is not zero wakes the body</summary>
@@ -252,6 +256,16 @@ end;
 procedure TD3PhysicsMonster.SetClipMask(const AMask: Integer);
 begin
   FClipMask := AMask;
+end;
+
+function TD3PhysicsMonster.GetClipMask: Integer;
+begin
+  Result := FClipMask;
+end;
+
+function TD3PhysicsMonster.GetGravityNormal: TIdVec3;
+begin
+  Result := FGravityNormal;
 end;
 
 procedure TD3PhysicsMonster.SetGravity(const AGravity: TIdVec3);

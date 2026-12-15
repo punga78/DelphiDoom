@@ -534,3 +534,19 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Non portati**: gli altri comandi di movimento (`moveToEnemy`, `moveToPosition`, `slideTo`, `wander`, `faceEntity`, `saveMove`/`restoreMove`, `waitMove`, `getObstacle`, `setMoveType`: i volanti camminano), `SlideMove`/`FlyMove`/`StaticMove`, `BlockedFailSafe` (senza nemici non fa nulla), `KickObstacles`, gravita' non verticale.
 - **Misurato in `mars_city1`** (Win32): caricamento circa 10 s (carica `aas48`; gli altri cinque tipi non hanno il file), avvisi 25 -> 23, nessun `runaway loop` ne' script fermato. `tim_char_marine_helmet_1` (diagnostica temporanea, 1800 fotogrammi): da `(-3405, -3052)` risale fino a `y = -2500`, gira verso `path_corner_12` `(-2678, -2484)` e si ferma a `x = -3100` contro `tim_char_marine_helmet_p90_1` (`(-3068, -2504)`): serve `CheckObstacleAvoidance` (`IdTech4\Aas`, `TAvoidPathFinder`).
 - Test `D3Game.AIMovement`, `D3Game.AasMaps` (progetto `Tests.D3Host`), attesi ricavati a mano; `D3Game.PhysicsMonster` (caduta, delta, riposo, urti sulla stanza del rig); **nessuna parita' col C++**.
+
+**Ondata 48**: aggiramento degli ostacoli, `setMoveType`, `moveToPosition`, `waitMove`.
+
+| C++ | Pascal |
+|---|---|
+| la parte di `GetObstacles` che legge la fisica di chi cammina e sceglie per entita' | `TD3AvoidBody` (`AI.AvoidBody`; `IAvoidBody` di `IdTech4\Aas`) |
+| `idAI::CheckObstacleAvoidance`, `ignore_obstacles`, `AI_OBSTACLE_IN_PATH`, `move.obstacle`, `MOVE_STATUS_BLOCKED_BY_*` | `TD3AIAvoidance` (`AI.Avoidance`), chiamata in `TD3AI.AnimMove` tra `GetMovePos` e la rotazione |
+| `Event_SetMoveType`/`GetMoveType` (`travelFlags`, `TFL_FLY`, `FlyPathToGoal`, riquadro di `SLIDE`), `MoveToPosition`, `SaveMove`/`RestoreMove`, `Event_GetObstacle` | `TD3AIMovement`, `TD3AI`, `TD3AIEvents` |
+| `StaticMove` e lo `switch( move.moveType )` di `Think` | `TD3AI.StaticMove`, `TD3AI.Think` |
+| `Event_WaitMove` (evento su piu' fotogrammi) | `ID3ScriptThreads.BeginMultiFrameEvent`/`EndMultiFrameEvent` (il ponte traduce l'oggetto del gioco nel `TDoomScriptEventTarget` della macchina, che l'interprete confronta) |
+
+- `getMoveType` e `saveMove`/`restoreMove` servono: gli script fanno `movetype = getMoveType(); setMoveType( STATIC ); ...; setMoveType( movetype )` (senza il primo il valore neutro e' `MOVETYPE_DEAD`) e `saveMove(); stopMove(); ...; restoreMove()` quando sono bloccati.
+- L'id di un ostacolo e' il numero dell'entita' piu' uno: l'entita' 0 e' un giocatore e l'id 0 (`AVOID_NO_ENTITY`) e' un muro. Il giocatore conta come attore (in C++ `idPlayer` e' un `idActor`; qui `TD3Player` no).
+- `ID3LinearVelocity` (`Physics.Intf`): solo la fisica dei mostri; per le altre la velocita' e' zero.
+- **Scostamenti**: una ricerca che non puo' proseguire (`EAasAvoidException`: l'originale gira all'infinito o legge fuori dagli array) da' un avviso per AI e il punto del percorso; `KickObstacles` non e' portato (`kickObstacles` degli script risponde neutro: un oggetto in mezzo resta li'); nessun nemico (ne' `ignore`, ne' `BlockedByEnemy`); `FlyMove` e `SlideMove` non portati (volano e scivolano camminando); `restoreMove` riporta solo nessun comando, verso un'entita' e verso una posizione.
+- **Parita': nessuna** (attesi ricavati a mano; la geometria dell'aggiramento ha la sua parita' in `IdTech4\Aas`). Test `D3Game.AIAvoidance`, `D3Game.AIMovement`, due in `D3Game.ActorScript` (`waitMove` sulla macchina vera, gli ostacoli sul gioco composto) con `TD3FakeNavigator`. Non provato: il filtro degli attori che vanno nella stessa direzione.

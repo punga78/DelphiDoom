@@ -6,7 +6,8 @@
 {  Event_BecomeSolid, Event_RandomPath, Event_StopMove, Event_HeardSound,      }
 {  Event_AllowMovement, the one of setBoneMod, Event_TurnTo, TurnToPos,        }
 {  TurnToEntity, FacingIdeal, GetTurnDelta, GetCurrentYaw, Get/SetTurnRate,    }
-{  AnimTurn, SetTalkState, MoveToEntity and MoveStatus).                      }
+{  AnimTurn, SetTalkState, MoveToEntity, MoveToPosition, MoveStatus,          }
+{  WaitMove, Get/SetMoveType, SaveMove, RestoreMove and GetObstacle).         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -32,12 +33,18 @@ type
   /// <summary>
   ///   The events of <c>idAI</c> that a script needs to go on without perception:
   ///   <c>canBecomeSolid</c>, <c>becomeSolid</c>, <c>randomPath</c>, <c>stopMove</c>, <c>heardSound</c>,
-  ///   <c>allowMovement</c>, <c>setBoneMod</c>, the turning ones and <c>setTalkState</c>. Nothing alerts the AIs here,
-  ///   so <c>heardSound</c> answers nobody.
+  ///   <c>allowMovement</c>, <c>setBoneMod</c>, the turning ones, <c>setTalkState</c> and the ones of the move:
+  ///   <c>moveToEntity</c>, <c>moveToPosition</c>, <c>moveStatus</c>, <c>waitMove</c>, <c>getMoveType</c>,
+  ///   <c>setMoveType</c>, <c>saveMove</c>, <c>restoreMove</c> and <c>getObstacle</c>. Nothing alerts the AIs here, so
+  ///   <c>heardSound</c> answers nobody.
   /// </summary>
   TD3AIEvents = class sealed
   strict private
     class procedure DeclareMovement(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry); static;
+    class procedure DeclareMoveControl(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
+      const AGame: TD3GameLocal); static;
+    class procedure DeclareMoveQueries(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
+      const AGame: TD3GameLocal); static;
     class procedure ReturnRandomPath(const AGame: TD3GameLocal; const AActor: TD3AI); static;
     class procedure DeclareTurning(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry); static;
     class procedure DeclareTurnQueries(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
@@ -52,7 +59,7 @@ implementation
 
 uses
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.PathCorner,
-  DelphiDoom.D3Game.Entity;
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AI.Move.Types;
 
 class procedure TD3AIEvents.Declare(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry;
   const AGame: TD3GameLocal);
@@ -91,6 +98,81 @@ begin
   DeclareMovement(AType, ARegistry);
   DeclareTurning(AType, ARegistry);
   DeclareTurnQueries(AType, ARegistry, LGame);
+  DeclareMoveControl(AType, ARegistry, LGame);
+  DeclareMoveQueries(AType, ARegistry, LGame);
+end;
+
+class procedure TD3AIEvents.DeclareMoveControl(const AType: TD3TypeInfo;
+  const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal);
+var
+  LGame: TD3GameLocal;
+begin
+  LGame := AGame;
+  AType.AddEvent(ARegistry.Define('moveToPosition', 'v'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).MoveToPosition(AArgs[0].VectorValue);
+    end);
+  AType.AddEvent(ARegistry.Define('waitMove'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if not Assigned(LThreads) then
+        Exit;
+      // the interpreter calls the event again at every frame until it ends
+      LThreads.BeginMultiFrameEvent(ATarget, AEvent);
+      if TD3AI(ATarget).Movement.MoveDone then
+        LThreads.EndMultiFrameEvent(ATarget, AEvent);
+    end);
+  AType.AddEvent(ARegistry.Define('setMoveType', 'd'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).SetMoveType(AArgs[0].IntValue);
+    end);
+  AType.AddEvent(ARegistry.Define('saveMove'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).Movement.SaveMove;
+    end);
+  AType.AddEvent(ARegistry.Define('restoreMove'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).RestoreMove;
+    end);
+end;
+
+class procedure TD3AIEvents.DeclareMoveQueries(const AType: TD3TypeInfo;
+  const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal);
+var
+  LGame: TD3GameLocal;
+begin
+  LGame := AGame;
+  AType.AddEvent(ARegistry.Define('getMoveType', '', 'd'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if Assigned(LThreads) then
+        LThreads.ReturnInteger(Ord(TD3AI(ATarget).Movement.State.MoveType));
+    end);
+  AType.AddEvent(ARegistry.Define('getObstacle', '', 'e'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+      LObstacle: TD3Entity;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if not Assigned(LThreads) then
+        Exit;
+      LObstacle := TD3AI(ATarget).Movement.State.Obstacle.GetEntity(LGame);
+      if Assigned(LObstacle) then
+        LThreads.ReturnEntity(LObstacle.EntityNumber)
+      else
+        LThreads.ReturnEntity(-1);
+    end);
 end;
 
 class procedure TD3AIEvents.DeclareTurning(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry);
