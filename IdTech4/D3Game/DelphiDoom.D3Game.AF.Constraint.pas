@@ -2,22 +2,20 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - a constraint of an articulated figure     }
 {                                                                              }
-{  The shape of idAFConstraint, idAFConstraint_BallAndSocketJoint, _Universal- }
-{  Joint, _Hinge and _Fixed (game\physics\Physics_AF.h of Doom 3: name, two   }
-{  bodies, the body 2 may be the world, anchors and directions given in the    }
-{  world and kept in the space of the bodies, Translate and Rotate for what is }
-{  fixed to the world). The SOLVER IS NOT A PORT: the original builds the      }
-{  constraint equations (Evaluate: J1, J2, c1, c2, lo, hi) and solves them     }
-{  with a factorized primary tree and an LCP (idLCP, idMatX) that this         }
-{  repository does not have. This unit solves the same rows with sequential    }
-{  impulses (Gauss-Seidel on the velocities, Baumgarte for the position        }
-{  error), written from scratch for this repository: no parity with the C++.   }
-{  Not simulated: limits (cone, pyramid, hinge), the joint friction, the       }
-{  slider and the spring constraints, the contact constraints.                 }
+{  Port of idAFConstraint of Doom 3 (id Software): game\physics\Physics_AF.h   }
+{  and Physics_AF.cpp (the constructor, SetBody1, SetBody2, GetMultiplier,     }
+{  InitSize and the variables the solver fills: J1, J2, c1, c2, lo, hi, e,     }
+{  boxConstraint, boxIndex, invI, J, s, lm, firstIndex and the flags). Not     }
+{  ported: GetForce, GetCenter, DebugDraw, Save and Restore.                   }
+{  Based on the Doom 3 GPL Source Code (id Software).                          }
+{  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
-{  Licensed under the GNU General Public License, version 3 or (at your       }
-{  option) any later version, as the unit of the bodies (it follows the        }
-{  structure of Physics_AF.h, Doom 3 GPL source code of id Software).          }
+{  This unit is derived from the Doom 3 GPL source code and is therefore       }
+{  available under the GNU General Public License, version 3 or (at your       }
+{  option) any later version, with the additional terms of the Doom 3 Source   }
+{  Code License (Reference\doom3\COPYING.txt: preservation of legal notices    }
+{  and trademarks, no use of the licensors' names for publicity, warranty      }
+{  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.D3Game.AF.Constraint;
@@ -27,283 +25,250 @@ unit DelphiDoom.D3Game.AF.Constraint;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.MathCore.Float.Rotation,
-  DelphiDoom.D3Game.AF.Body;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Rotation, DelphiDoom.MathCore.Float.Vec6,
+  DelphiDoom.MathCore.Float.VecX, DelphiDoom.MathCore.Float.MatX, DelphiDoom.D3Game.AF.Types,
+  DelphiDoom.D3Game.AF.Body, DelphiDoom.D3Game.AF.Constraint.Host.Intf;
 
 type
   /// <summary>
-  ///   idAFConstraint: ties body 1 to body 2 (nil: the world). It has a point of both bodies that must coincide; the
-  ///   subclasses add the rows about the orientation.
+  ///   idAFConstraint: ties body 1 to body 2 (nil: the world). <c>Evaluate</c> writes the rows of the constraint
+  ///   (J1 and J2 times the velocities of the bodies equal c1 and c2, with the force in lo..hi); the public fields are
+  ///   the variables of the solver, that idPhysics_AF and idAFTree (friends of the class in the original) read and
+  ///   write.
   /// </summary>
-  TD3AFConstraint = class abstract
+  TD3AFConstraint = class
   strict private
+    FKind: TD3AFConstraintKind;
     FName: AnsiString;
+  protected
     FBody1: TD3AFBody;
     FBody2: TD3AFBody;
-    FFriction: Single;
-    // the anchor in the space of the body 1, and in the one of the body 2 (the world when there is no body 2)
-    FAnchor1: TIdVec3;
-    FAnchor2: TIdVec3;
-    function PointOfBody2: TIdVec3;
-  protected
-    /// <summary>The ratio of the position error that is removed per step</summary>
-    class function ErrorReduction: Single; static;
-    /// <summary>The vector of the world given in the space of the body 1</summary>
-    function ToBody1(const AWorldVector: TIdVec3): TIdVec3;
-    /// <summary>The vector of the world given in the space of the body 2 (itself if there is none)</summary>
-    function ToBody2(const AWorldVector: TIdVec3): TIdVec3;
-    /// <summary>A vector kept in the space of the body 1, in the world</summary>
-    function FromBody1(const ALocalVector: TIdVec3): TIdVec3;
-    /// <summary>A vector kept in the space of the body 2 (the world if there is none), in the world</summary>
-    function FromBody2(const ALocalVector: TIdVec3): TIdVec3;
-    /// <summary>The three rows that make the anchors coincide</summary>
-    procedure SolvePoint(const AInvTimeStep: Single);
-    /// <summary>
-    ///   One row about the orientation: the velocity of the body 1 minus the one of the body 2 along the direction
-    ///   must be <c>ATarget</c>.
-    /// </summary>
-    procedure SolveAngular(const ADirection: TIdVec3; const ATarget: Single);
-    /// <summary>
-    ///   A row about the orientation with a direction for each body: the angular velocity of the body 1 along
-    ///   <c>ADirection1</c> plus the one of the body 2 along <c>ADirection2</c> must be <c>ATarget</c>.
-    /// </summary>
-    procedure SolveAngularPair(const ADirection1, ADirection2: TIdVec3; const ATarget: Single);
-    /// <summary>The anchor of the body 1 in the world</summary>
-    function GetAnchor1World: TIdVec3;
-    /// <summary>The anchor of the body 2 (or the point of the world) in the world</summary>
-    function GetAnchor2World: TIdVec3;
+    // not counted: the physics owns the constraints
+    [unsafe] FPhysics: ID3AFConstraintHost;
+    /// <summary>idAFConstraint::InitSize: the rows and the solution of that size, all zero</summary>
+    procedure InitSize(const ASize: Integer);
+    /// <summary>The settings of the physics (the defaults without a physics)</summary>
+    function Settings: TD3AFSettings;
+    /// <summary>The master body of the physics, nil without one</summary>
+    function MasterBody: TD3AFBody;
+    /// <summary>Writes a vector in the row of a matrix, at the column AIndex * 3</summary>
+    class procedure SetRowVec3(const AMatrix: TIdMatX; const ARow, AIndex: Integer; const AValue: TIdVec3); static;
+    /// <summary>A single row of six values: the matrix becomes 1 x 6</summary>
+    class procedure SetSingleRow(const AMatrix: TIdMatX; const ARow: TIdVec6); static;
   public
-    /// <summary>A constraint between two bodies; the second is nil for the world</summary>
-    constructor Create(const AName: AnsiString; const ABody1, ABody2: TD3AFBody);
-    /// <summary>idAFConstraint::SetBody1 and SetBody2 after a reload of the figure</summary>
-    procedure SetBodies(const ABody1, ABody2: TD3AFBody);
-    /// <summary>The anchor given as a point of the world (the bodies are where they are now)</summary>
-    procedure SetAnchor(const AWorldPoint: TIdVec3);
-    /// <summary>idAFConstraint::Evaluate and the solution of its rows, applied to the velocities of the bodies</summary>
-    procedure Solve(const AInvTimeStep: Single); virtual; abstract;
+    { the variables of the solver (idPhysics_AF, idAFTree) }
+    /// <summary>The left hand side of the equations for the body 1</summary>
+    J1: TIdMatX;
+    /// <summary>The left hand side of the equations for the body 2</summary>
+    J2: TIdMatX;
+    /// <summary>The right hand side for the body 1</summary>
+    C1: TIdVecX;
+    /// <summary>The right hand side for the body 2</summary>
+    C2: TIdVecX;
+    /// <summary>The low bounds of the forces</summary>
+    Lo: TIdVecX;
+    /// <summary>The high bounds of the forces</summary>
+    Hi: TIdVecX;
+    /// <summary>e: the epsilon of the LCP</summary>
+    Epsilon: TIdVecX;
+    /// <summary>The constraint the box index refers to (not owned)</summary>
+    BoxConstraint: TD3AFConstraint;
+    /// <summary>The indexes of the box constrained variables</summary>
+    BoxIndex: array[0..5] of Integer;
+    /// <summary>invI: the transformed inertia</summary>
+    InverseInertia: TIdMatX;
+    /// <summary>J: the transformed constraint matrix</summary>
+    J: TIdMatX;
+    /// <summary>s: the temporary solution</summary>
+    Solution: TIdVecX;
+    /// <summary>lm: the lagrange multipliers</summary>
+    Multipliers: TIdVecX;
+    /// <summary>The index of the first row in the LCP matrix</summary>
+    FirstIndex: Integer;
+    /// <summary>The constraint can be a primary constraint</summary>
+    AllowPrimary: Boolean;
+    /// <summary>The constraint lives for one step</summary>
+    FrameConstraint: Boolean;
+    /// <summary>Body 1 and body 2 never collide with each other</summary>
+    NoCollision: Boolean;
+    /// <summary>The constraint is a primary constraint</summary>
+    IsPrimary: Boolean;
+    /// <summary>Solution is zero</summary>
+    IsZero: Boolean;
+
+    /// <summary>idAFConstraint::idAFConstraint: the bounds are infinite, the LCP epsilon LCP_EPSILON</summary>
+    constructor Create(const AKind: TD3AFConstraintKind; const AName: AnsiString; const ABody1, ABody2: TD3AFBody);
+    destructor Destroy; override;
+    /// <summary>idAFConstraint::SetPhysics</summary>
+    procedure SetPhysics(const APhysics: ID3AFConstraintHost); virtual;
+    /// <summary>idAFConstraint::SetBody1</summary>
+    procedure SetBody1(const ABody: TD3AFBody); virtual;
+    /// <summary>idAFConstraint::SetBody2</summary>
+    procedure SetBody2(const ABody: TD3AFBody); virtual;
+    /// <summary>idAFConstraint::Evaluate: the rows for the bodies where they are now</summary>
+    procedure Evaluate(const AInvTimeStep: Single); virtual;
+    /// <summary>idAFConstraint::ApplyFriction</summary>
+    procedure ApplyFriction(const AInvTimeStep: Single); virtual;
     /// <summary>idAFConstraint::Translate: only what is fixed to the world moves</summary>
     procedure Translate(const ATranslation: TIdVec3); virtual;
     /// <summary>idAFConstraint::Rotate: only what is fixed to the world turns</summary>
     procedure Rotate(const ARotation: TIdRotation); virtual;
+    /// <summary>idAFConstraint::GetMultiplier: the force of the last step</summary>
+    function GetMultiplier: TIdVecX;
+    /// <summary>The kind of the constraint</summary>
+    property Kind: TD3AFConstraintKind read FKind;
     /// <summary>The name given by the declaration</summary>
-    property Name: AnsiString read FName;
+    property Name: AnsiString read FName write FName;
     /// <summary>The first body</summary>
     property Body1: TD3AFBody read FBody1;
     /// <summary>The second body; nil when the first is held to the world</summary>
     property Body2: TD3AFBody read FBody2;
-    /// <summary>The friction of the declaration (kept, not simulated)</summary>
-    property Friction: Single read FFriction write FFriction;
+    /// <summary>The physics (not counted)</summary>
+    property Physics: ID3AFConstraintHost read FPhysics;
   end;
 
 implementation
 
-const
-  BAUMGARTE: Single = 0.2;
+uses
+  DelphiDoom.IdLib.Math.Math;
 
-constructor TD3AFConstraint.Create(const AName: AnsiString; const ABody1, ABody2: TD3AFBody);
+constructor TD3AFConstraint.Create(const AKind: TD3AFConstraintKind; const AName: AnsiString;
+  const ABody1, ABody2: TD3AFBody);
+var
+  LIndex: Integer;
 begin
   inherited Create;
+  FKind := AKind;
   FName := AName;
   FBody1 := ABody1;
   FBody2 := ABody2;
-  FAnchor1.Zero;
-  FAnchor2.Zero;
-  if Assigned(ABody1) and (not Assigned(ABody2)) then
-    ABody1.AttachedToWorld := True;
+  J1 := TIdMatX.Create;
+  J2 := TIdMatX.Create;
+  C1 := TIdVecX.Create;
+  C2 := TIdVecX.Create;
+  Lo := TIdVecX.Create;
+  Hi := TIdVecX.Create;
+  Epsilon := TIdVecX.Create;
+  InverseInertia := TIdMatX.Create;
+  J := TIdMatX.Create;
+  Solution := TIdVecX.Create;
+  Multipliers := TIdVecX.Create;
+  Lo.Zero(6);
+  Hi.Zero(6);
+  Epsilon.SetSize(6);
+  for LIndex := 0 to 5 do
+  begin
+    Lo[LIndex] := -ID_INFINITY;
+    Hi[LIndex] := ID_INFINITY;
+    Epsilon[LIndex] := D3_AF_LCP_EPSILON;
+    BoxIndex[LIndex] := -1;
+  end;
 end;
 
-procedure TD3AFConstraint.SetBodies(const ABody1, ABody2: TD3AFBody);
+destructor TD3AFConstraint.Destroy;
 begin
-  FBody1 := ABody1;
-  FBody2 := ABody2;
-  if Assigned(ABody1) and (not Assigned(ABody2)) then
-    ABody1.AttachedToWorld := True;
+  Multipliers.Free;
+  Solution.Free;
+  J.Free;
+  InverseInertia.Free;
+  Epsilon.Free;
+  Hi.Free;
+  Lo.Free;
+  C2.Free;
+  C1.Free;
+  J2.Free;
+  J1.Free;
+  inherited Destroy;
 end;
 
-class function TD3AFConstraint.ErrorReduction: Single;
+procedure TD3AFConstraint.InitSize(const ASize: Integer);
 begin
-  Result := BAUMGARTE;
+  J1.Zero(ASize, 6);
+  J2.Zero(ASize, 6);
+  C1.Zero(ASize);
+  C2.Zero(ASize);
+  Solution.Zero(ASize);
+  Multipliers.Zero(ASize);
 end;
 
-function TD3AFConstraint.ToBody1(const AWorldVector: TIdVec3): TIdVec3;
+function TD3AFConstraint.Settings: TD3AFSettings;
 begin
-  Result := AWorldVector * FBody1.WorldAxis.Transpose;
-end;
-
-function TD3AFConstraint.ToBody2(const AWorldVector: TIdVec3): TIdVec3;
-begin
-  if Assigned(FBody2) then
-    Result := AWorldVector * FBody2.WorldAxis.Transpose
+  if Assigned(FPhysics) then
+    Result := FPhysics.GetSettings
   else
-    Result := AWorldVector;
+    Result := TD3AFSettings.Defaults;
 end;
 
-function TD3AFConstraint.FromBody1(const ALocalVector: TIdVec3): TIdVec3;
+function TD3AFConstraint.MasterBody: TD3AFBody;
 begin
-  Result := ALocalVector * FBody1.WorldAxis;
-end;
-
-function TD3AFConstraint.FromBody2(const ALocalVector: TIdVec3): TIdVec3;
-begin
-  if Assigned(FBody2) then
-    Result := ALocalVector * FBody2.WorldAxis
+  if Assigned(FPhysics) then
+    Result := FPhysics.GetMasterBody
   else
-    Result := ALocalVector;
+    Result := nil;
 end;
 
-procedure TD3AFConstraint.SetAnchor(const AWorldPoint: TIdVec3);
+class procedure TD3AFConstraint.SetRowVec3(const AMatrix: TIdMatX; const ARow, AIndex: Integer;
+  const AValue: TIdVec3);
 begin
-  FAnchor1 := ToBody1(AWorldPoint - FBody1.WorldOrigin);
-  if Assigned(FBody2) then
-    FAnchor2 := ToBody2(AWorldPoint - FBody2.WorldOrigin)
-  else
-    FAnchor2 := AWorldPoint;
+  AMatrix[ARow, AIndex * 3] := AValue.X;
+  AMatrix[ARow, AIndex * 3 + 1] := AValue.Y;
+  AMatrix[ARow, AIndex * 3 + 2] := AValue.Z;
 end;
 
-function TD3AFConstraint.GetAnchor1World: TIdVec3;
-begin
-  Result := FBody1.WorldOrigin + FromBody1(FAnchor1);
-end;
-
-function TD3AFConstraint.PointOfBody2: TIdVec3;
-begin
-  if Assigned(FBody2) then
-    Result := FBody2.WorldOrigin + FAnchor2 * FBody2.WorldAxis
-  else
-    Result := FAnchor2;
-end;
-
-function TD3AFConstraint.GetAnchor2World: TIdVec3;
-begin
-  Result := PointOfBody2;
-end;
-
-procedure TD3AFConstraint.SolvePoint(const AInvTimeStep: Single);
+class procedure TD3AFConstraint.SetSingleRow(const AMatrix: TIdMatX; const ARow: TIdVec6);
 var
-  LPoint1: TIdVec3;
-  LPoint2: TIdVec3;
-  LArm1: TIdVec3;
-  LArm2: TIdVec3;
-  LInertia1: TIdMat3;
-  LInertia2: TIdMat3;
-  LInverseMass2: Single;
-  LRelative: TIdVec3;
-  LRight: TIdVec3;
-  LMatrix: TIdMat3;
-  LColumns: array[0..2] of TIdVec3;
-  LUnit: TIdVec3;
   LIndex: Integer;
-  LImpulse: TIdVec3;
-
-  function Response(const AImpulse: TIdVec3): TIdVec3;
-  begin
-    Result := FBody1.InverseMass * AImpulse + (LInertia1 * LArm1.Cross(AImpulse)).Cross(LArm1);
-    if Assigned(FBody2) then
-      Result := Result + LInverseMass2 * AImpulse + (LInertia2 * LArm2.Cross(AImpulse)).Cross(LArm2);
-  end;
-
 begin
-  LPoint1 := GetAnchor1World;
-  LPoint2 := PointOfBody2;
-  LArm1 := LPoint1 - FBody1.WorldOrigin;
-  LInertia1 := FBody1.GetInverseWorldInertia;
-  LArm2.Zero;
-  LInverseMass2 := 0.0;
-  LInertia2 := TIdMat3.Identity;
-  LRelative := -FBody1.GetPointVelocity(LPoint1);
-  if Assigned(FBody2) then
-  begin
-    LArm2 := LPoint2 - FBody2.WorldOrigin;
-    LInertia2 := FBody2.GetInverseWorldInertia;
-    LInverseMass2 := FBody2.InverseMass;
-    LRelative := LRelative + FBody2.GetPointVelocity(LPoint2);
-  end;
-  LRight := -(LRelative + (BAUMGARTE * AInvTimeStep) * (LPoint2 - LPoint1));
+  AMatrix.SetSize(1, 6);
+  for LIndex := 0 to 5 do
+    AMatrix[0, LIndex] := ARow.P[LIndex];
+end;
 
-  // the matrix of the response to a unit impulse along each axis
-  for LIndex := 0 to 2 do
-  begin
-    LUnit.Zero;
-    LUnit[LIndex] := 1.0;
-    LColumns[LIndex] := Response(LUnit);
-  end;
-  LMatrix := TIdMat3.Create(
-    LColumns[0].X, LColumns[1].X, LColumns[2].X,
-    LColumns[0].Y, LColumns[1].Y, LColumns[2].Y,
-    LColumns[0].Z, LColumns[1].Z, LColumns[2].Z);
-  if not LMatrix.InverseSelf then
-    Exit;
-  LImpulse := LMatrix * LRight;
+procedure TD3AFConstraint.SetPhysics(const APhysics: ID3AFConstraintHost);
+begin
+  FPhysics := APhysics;
+end;
 
-  FBody1.LinearVelocity := FBody1.LinearVelocity - FBody1.InverseMass * LImpulse;
-  FBody1.AngularVelocity := FBody1.AngularVelocity - LInertia1 * LArm1.Cross(LImpulse);
-  if Assigned(FBody2) then
+procedure TD3AFConstraint.SetBody1(const ABody: TD3AFBody);
+begin
+  if FBody1 <> ABody then
   begin
-    FBody2.LinearVelocity := FBody2.LinearVelocity + LInverseMass2 * LImpulse;
-    FBody2.AngularVelocity := FBody2.AngularVelocity + LInertia2 * LArm2.Cross(LImpulse);
+    FBody1 := ABody;
+    if Assigned(FPhysics) then
+      FPhysics.SetChanged;
   end;
 end;
 
-procedure TD3AFConstraint.SolveAngular(const ADirection: TIdVec3; const ATarget: Single);
-var
-  LInertia1: TIdMat3;
-  LInertia2: TIdMat3;
-  LRelative: Single;
-  LMass: Single;
-  LLambda: Single;
+procedure TD3AFConstraint.SetBody2(const ABody: TD3AFBody);
 begin
-  LInertia1 := FBody1.GetInverseWorldInertia;
-  LRelative := FBody1.AngularVelocity * ADirection;
-  LMass := ADirection * (LInertia1 * ADirection);
-  if Assigned(FBody2) then
+  if FBody2 <> ABody then
   begin
-    LInertia2 := FBody2.GetInverseWorldInertia;
-    LRelative := LRelative - FBody2.AngularVelocity * ADirection;
-    LMass := LMass + ADirection * (LInertia2 * ADirection);
+    FBody2 := ABody;
+    if Assigned(FPhysics) then
+      FPhysics.SetChanged;
   end;
-  if LMass < 1e-12 then
-    Exit;
-  LLambda := (ATarget - LRelative) / LMass;
-  FBody1.AngularVelocity := FBody1.AngularVelocity + (LLambda * (LInertia1 * ADirection));
-  if Assigned(FBody2) then
-    FBody2.AngularVelocity := FBody2.AngularVelocity - (LLambda * (LInertia2 * ADirection));
 end;
 
-procedure TD3AFConstraint.SolveAngularPair(const ADirection1, ADirection2: TIdVec3; const ATarget: Single);
-var
-  LInertia1: TIdMat3;
-  LInertia2: TIdMat3;
-  LVelocity: Single;
-  LMass: Single;
-  LLambda: Single;
+procedure TD3AFConstraint.Evaluate(const AInvTimeStep: Single);
 begin
-  LInertia1 := FBody1.GetInverseWorldInertia;
-  LVelocity := FBody1.AngularVelocity * ADirection1;
-  LMass := ADirection1 * (LInertia1 * ADirection1);
-  if Assigned(FBody2) then
-  begin
-    LInertia2 := FBody2.GetInverseWorldInertia;
-    LVelocity := LVelocity + FBody2.AngularVelocity * ADirection2;
-    LMass := LMass + ADirection2 * (LInertia2 * ADirection2);
-  end;
-  if LMass < 1e-12 then
-    Exit;
-  LLambda := (ATarget - LVelocity) / LMass;
-  FBody1.AngularVelocity := FBody1.AngularVelocity + (LLambda * (LInertia1 * ADirection1));
-  if Assigned(FBody2) then
-    FBody2.AngularVelocity := FBody2.AngularVelocity + (LLambda * (LInertia2 * ADirection2));
+  // the original asserts: every constraint that is evaluated has its own rows
+end;
+
+procedure TD3AFConstraint.ApplyFriction(const AInvTimeStep: Single);
+begin
 end;
 
 procedure TD3AFConstraint.Translate(const ATranslation: TIdVec3);
 begin
-  if not Assigned(FBody2) then
-    FAnchor2 := FAnchor2 + ATranslation;
 end;
 
 procedure TD3AFConstraint.Rotate(const ARotation: TIdRotation);
 begin
-  if not Assigned(FBody2) then
-    FAnchor2 := ARotation * FAnchor2;
+end;
+
+function TD3AFConstraint.GetMultiplier: TIdVecX;
+begin
+  Result := Multipliers;
 end;
 
 end.

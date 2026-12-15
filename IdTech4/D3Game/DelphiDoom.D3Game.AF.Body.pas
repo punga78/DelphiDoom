@@ -2,12 +2,11 @@
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - a body of an articulated figure           }
 {                                                                              }
-{  Port of Doom 3 (id Software): game\physics\Physics_AF.h and Physics_AF.cpp  }
-{  (idAFBody: Init, SetClipModel, SetFriction, SetBouncyness, SetDensity,      }
-{  GetPointVelocity). Not ported: the spatial inertia, the friction and        }
-{  contact motor directions, the response of the constraint tree, Save and     }
-{  Restore. The velocity is a linear and an angular velocity in the world      }
-{  (idVec6 spatialVelocity of the original).                                   }
+{  Port of idAFBody of Doom 3 (id Software): game\physics\Physics_AF.h and     }
+{  Physics_AF.cpp (Init, SetClipModel, SetFriction, SetBouncyness,            }
+{  SetDensity, the friction and contact motor directions, GetPointVelocity,    }
+{  AddForce, InverseWorldSpatialInertiaMultiply, the two physics states and    }
+{  the variables of the solver). Not ported: Save and Restore.                 }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -26,20 +25,20 @@ unit DelphiDoom.D3Game.AF.Body;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.D3Game.ClipModel;
+  System.Generics.Collections, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.MathCore.Float.Types, DelphiDoom.MathCore.Float.VecX, DelphiDoom.MathCore.Float.MatX,
+  DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.AF.Types;
 
 type
   /// <summary>
   ///   idAFBody: a rigid body of the figure. The origin is the center of mass (the trace model is moved there when
-  ///   the figure is loaded). The clip model belongs to the body.
+  ///   the figure is loaded). The clip model belongs to the body. The public fields are the variables of the solver,
+  ///   that idPhysics_AF and idAFTree (friends of the class in the original) read and write.
   /// </summary>
   TD3AFBody = class
   strict private
     FName: AnsiString;
     FClipModel: TD3ClipModel;
-    FMass: Single;
-    FInverseMass: Single;
-    FInverseInertiaTensor: TIdMat3;
     FLinearFriction: Single;
     FAngularFriction: Single;
     FContactFriction: Single;
@@ -47,14 +46,78 @@ type
     FClipMask: Integer;
     FClipMaskSet: Boolean;
     FSelfCollision: Boolean;
-    FAttachedToWorld: Boolean;
-    FWorldOrigin: TIdVec3;
-    FWorldAxis: TIdMat3;
-    FLinearVelocity: TIdVec3;
-    FAngularVelocity: TIdVec3;
-    FAcceleration: TIdVec3;
-    FAngularAcceleration: TIdVec3;
+    FFrictionDirection: TIdVec3;
+    FUseFrictionDirection: Boolean;
+    FContactMotorDirection: TIdVec3;
+    FUseContactMotorDirection: Boolean;
+    FContactMotorVelocity: Single;
+    FContactMotorForce: Single;
+    FMass: Single;
+    FInverseMass: Single;
+    FCenterOfMass: TIdVec3;
+    FInertiaTensor: TIdMat3;
+    FInverseInertiaTensor: TIdMat3;
+    FStates: array[0..1] of TD3AFBodyState;
+    FCurrent: PD3AFBodyState;
+    FNext: PD3AFBodyState;
+    FDensityWarning: AnsiString;
+    function GetWorldOrigin: TIdVec3;
+    procedure SetWorldOrigin(const AValue: TIdVec3);
+    function GetWorldAxis: TIdMat3;
+    procedure SetWorldAxis(const AValue: TIdMat3);
+    function GetLinearVelocity: TIdVec3;
+    procedure SetLinearVelocity(const AValue: TIdVec3);
+    function GetAngularVelocity: TIdVec3;
+    procedure SetAngularVelocity(const AValue: TIdVec3);
   public
+    { the variables of the solver (idPhysics_AF, idAFTree) }
+    /// <summary>The saved state (SaveState)</summary>
+    Saved: TD3AFBodyState;
+    /// <summary>The origin when the rest test started to count</summary>
+    AtRestOrigin: TIdVec3;
+    /// <summary>The axis when the rest test started to count</summary>
+    AtRestAxis: TIdMat3;
+    /// <summary>The parent in the tree of primary constraints</summary>
+    Parent: TD3AFBody;
+    /// <summary>The children in the tree (not owned)</summary>
+    Children: TList<TD3AFBody>;
+    /// <summary>The primary constraint, a TD3AFConstraint with this body as body 1 (not owned)</summary>
+    PrimaryConstraint: TObject;
+    /// <summary>Every constraint on this body, TD3AFConstraint (not owned)</summary>
+    Constraints: TList<TObject>;
+    /// <summary>The tree the body is part of, a TD3AFTree (not owned)</summary>
+    Tree: TObject;
+    /// <summary>inverseWorldSpatialInertia</summary>
+    InverseWorldSpatialInertia: TIdMatX;
+    /// <summary>I: the spatial inertia transformed by the tree</summary>
+    SpatialInertia: TIdMatX;
+    /// <summary>invI</summary>
+    InverseSpatialInertia: TIdMatX;
+    /// <summary>J: the transformed constraint matrix</summary>
+    J: TIdMatX;
+    /// <summary>s: the temporary solution</summary>
+    Solution: TIdVecX;
+    /// <summary>The total force acting on the body</summary>
+    TotalForce: TIdVecX;
+    /// <summary>The force of the auxiliary constraints</summary>
+    AuxiliaryForce: TIdVecX;
+    /// <summary>The acceleration (6)</summary>
+    Acceleration: TIdVecX;
+    /// <summary>The forces in response to the auxiliary constraints, 8 floats each</summary>
+    Response: TArray<Single>;
+    /// <summary>The auxiliary row of each response</summary>
+    ResponseIndex: TArray<Integer>;
+    /// <summary>The number of responses</summary>
+    NumResponses: Integer;
+    /// <summary>The largest index of an auxiliary row on this body</summary>
+    MaxAuxiliaryIndex: Integer;
+    /// <summary>The same for this body and its children</summary>
+    MaxSubTreeAuxiliaryIndex: Integer;
+    /// <summary>The spatial inertia matrix is sparse</summary>
+    SpatialInertiaSparse: Boolean;
+    /// <summary>Solution is zero</summary>
+    IsZero: Boolean;
+
     /// <summary>idAFBody::idAFBody(name, clipModel, density): the body owns the clip model</summary>
     constructor Create(const AName: AnsiString; const AClipModel: TD3ClipModel; const ADensity: Single);
     destructor Destroy; override;
@@ -62,7 +125,8 @@ type
     procedure SetClipModel(const AClipModel: TD3ClipModel);
     /// <summary>
     ///   idAFBody::SetDensity: the mass and the inertia of the clip model at that density, the inertia times the scale.
-    ///   False (a warning text in <c>AWarning</c>) for the mass that is not valid or a center of mass off the origin.
+    ///   False with the text of the warning of the original in <c>AWarning</c> for a mass that is not valid or a center
+    ///   of mass off the origin (the values are set anyway, the center of mass always at the origin).
     /// </summary>
     function SetDensity(const ADensity: Single; const AInertiaScale: TIdMat3; out AWarning: AnsiString): Boolean;
     /// <summary>idAFBody::SetFriction: false for values out of range (nothing changes)</summary>
@@ -71,20 +135,38 @@ type
     function SetBouncyness(const ABounce: Single): Boolean;
     /// <summary>idAFBody::SetClipMask</summary>
     procedure SetClipMask(const AMask: Integer);
+    /// <summary>idAFBody::SetFrictionDirection: a world direction, kept in the space of the body</summary>
+    procedure SetFrictionDirection(const ADirection: TIdVec3);
+    /// <summary>idAFBody::GetFrictionDirection: false if the body has friction in every direction</summary>
+    function GetFrictionDirection(out ADirection: TIdVec3): Boolean;
+    /// <summary>idAFBody::SetContactMotorDirection</summary>
+    procedure SetContactMotorDirection(const ADirection: TIdVec3);
+    /// <summary>idAFBody::GetContactMotorDirection</summary>
+    function GetContactMotorDirection(out ADirection: TIdVec3): Boolean;
     /// <summary>The inverse inertia tensor in the world: axis transposed times the one of the body times axis</summary>
     function GetInverseWorldInertia: TIdMat3;
     /// <summary>idAFBody::GetPointVelocity: the velocity of a point of the world that is fixed to the body</summary>
     function GetPointVelocity(const APoint: TIdVec3): TIdVec3;
-    /// <summary>A push at a point of the world: the velocities change by the impulse</summary>
-    procedure ApplyImpulse(const APoint, AImpulse: TIdVec3);
+    /// <summary>idAFBody::AddForce: a force at a point of the world, added to the external force</summary>
+    procedure AddForce(const APoint, AForce: TIdVec3);
+    /// <summary>idAFBody::InverseWorldSpatialInertiaMultiply: ADestination = inverse spatial inertia * AVector (6)</summary>
+    procedure InverseWorldSpatialInertiaMultiply(const ADestination, AVector: PIdSingleArray);
+    /// <summary>The current and the next state change places (idPhysics_AF::SwapStates)</summary>
+    procedure SwapStates;
+    /// <summary>The mass and the inertia scaled (idPhysics_AF::BuildTrees with a forced total mass)</summary>
+    procedure ScaleMass(const AScale: Single);
     /// <summary>The name of the body</summary>
     property Name: AnsiString read FName;
-    /// <summary>The clip model (owned); a clip model that is not equal to the one of the file is replaced</summary>
+    /// <summary>The clip model (owned)</summary>
     property ClipModel: TD3ClipModel read FClipModel;
     /// <summary>The mass</summary>
-    property Mass: Single read FMass write FMass;
+    property Mass: Single read FMass;
     /// <summary>1 / mass</summary>
-    property InverseMass: Single read FInverseMass write FInverseMass;
+    property InverseMass: Single read FInverseMass;
+    /// <summary>The center of mass relative to the origin (always zero)</summary>
+    property CenterOfMass: TIdVec3 read FCenterOfMass;
+    /// <summary>The inertia tensor in the space of the body</summary>
+    property InertiaTensor: TIdMat3 read FInertiaTensor;
     /// <summary>The inverse inertia tensor in the space of the body</summary>
     property InverseInertiaTensor: TIdMat3 read FInverseInertiaTensor;
     /// <summary>-1 until the physics gives it the default of the figure</summary>
@@ -99,64 +181,145 @@ type
     property ClipMask: Integer read FClipMask write FClipMask;
     /// <summary>True once SetClipMask was called (a body takes the mask of the figure otherwise)</summary>
     property ClipMaskSet: Boolean read FClipMaskSet;
-    /// <summary>The body collides with the other bodies of the figure (not simulated here)</summary>
+    /// <summary>The body collides with the other bodies of the figure</summary>
     property SelfCollision: Boolean read FSelfCollision write FSelfCollision;
-    /// <summary>A constraint holds the body to the world: it does not collide with the world model</summary>
-    property AttachedToWorld: Boolean read FAttachedToWorld write FAttachedToWorld;
-    /// <summary>The position of the center of mass in the world</summary>
-    property WorldOrigin: TIdVec3 read FWorldOrigin write FWorldOrigin;
+    /// <summary>The velocity of the contact motor</summary>
+    property ContactMotorVelocity: Single read FContactMotorVelocity write FContactMotorVelocity;
+    /// <summary>The largest force of the contact motor</summary>
+    property ContactMotorForce: Single read FContactMotorForce write FContactMotorForce;
+    /// <summary>The warning of the SetDensity of the constructor, empty if none</summary>
+    property DensityWarning: AnsiString read FDensityWarning;
+    /// <summary>The current state</summary>
+    property Current: PD3AFBodyState read FCurrent;
+    /// <summary>The next state</summary>
+    property Next: PD3AFBodyState read FNext;
+    /// <summary>The position of the center of mass in the world (current state)</summary>
+    property WorldOrigin: TIdVec3 read GetWorldOrigin write SetWorldOrigin;
     /// <summary>The orientation of the body: a vector of the body times this is a vector of the world</summary>
-    property WorldAxis: TIdMat3 read FWorldAxis write FWorldAxis;
-    /// <summary>The velocity of the center of mass</summary>
-    property LinearVelocity: TIdVec3 read FLinearVelocity write FLinearVelocity;
-    /// <summary>The angular velocity in the world</summary>
-    property AngularVelocity: TIdVec3 read FAngularVelocity write FAngularVelocity;
-    /// <summary>The change of the linear velocity over the last step, per second</summary>
-    property Acceleration: TIdVec3 read FAcceleration write FAcceleration;
-    /// <summary>The change of the angular velocity over the last step, per second</summary>
-    property AngularAcceleration: TIdVec3 read FAngularAcceleration write FAngularAcceleration;
+    property WorldAxis: TIdMat3 read GetWorldAxis write SetWorldAxis;
+    /// <summary>The velocity of the center of mass (current state)</summary>
+    property LinearVelocity: TIdVec3 read GetLinearVelocity write SetLinearVelocity;
+    /// <summary>The angular velocity in the world (current state)</summary>
+    property AngularVelocity: TIdVec3 read GetAngularVelocity write SetAngularVelocity;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.TraceModel.Mass, DelphiDoom.D3Game.ClipConvert;
+  System.SysUtils, System.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.TraceModel.Mass,
+  DelphiDoom.D3Game.ClipConvert;
 
 const
   SInvalidMass = 'idAFBody::SetDensity: invalid mass for body ''%s''';
   SCenterOfMass = 'idAFBody::SetDentity: center of mass not at origin for body ''%s''';
-  CENTER_OF_MASS_EPSILON: Single = 1.0;
-  DIAGONAL_EPSILON: Single = 1e-3;
+  SSpatialInertiaNotSparse = 'spatial inertia is not sparse for body %s';
+  DIAGONAL_EPSILON: Single = 1E-3;
 
 constructor TD3AFBody.Create(const AName: AnsiString; const AClipModel: TD3ClipModel; const ADensity: Single);
-var
-  LWarning: AnsiString;
 begin
   inherited Create;
+  // idAFBody::Init
   FName := AName;
-  FClipModel := AClipModel;
   FLinearFriction := -1.0;
   FAngularFriction := -1.0;
   FContactFriction := -1.0;
   FBouncyness := -1.0;
   FMass := 1.0;
   FInverseMass := 1.0;
+  FCenterOfMass.Zero;
+  FInertiaTensor := TIdMat3.Identity;
   FInverseInertiaTensor := TIdMat3.Identity;
+  FCurrent := @FStates[0];
+  FNext := @FStates[1];
+  FCurrent^.WorldOrigin.Zero;
+  FCurrent^.WorldAxis := TIdMat3.Identity;
+  FCurrent^.SpatialVelocity.Zero;
+  FCurrent^.ExternalForce.Zero;
+  FNext^ := FCurrent^;
+  Saved := FCurrent^;
+  AtRestOrigin.Zero;
+  AtRestAxis := TIdMat3.Identity;
   FSelfCollision := True;
-  FWorldOrigin.Zero;
-  FWorldAxis := TIdMat3.Identity;
-  FLinearVelocity.Zero;
-  FAngularVelocity.Zero;
-  FAcceleration.Zero;
-  FAngularAcceleration.Zero;
+  IsZero := True;
+  Children := TList<TD3AFBody>.Create;
+  Constraints := TList<TObject>.Create;
+  InverseWorldSpatialInertia := TIdMatX.Create;
+  SpatialInertia := TIdMatX.Create;
+  InverseSpatialInertia := TIdMatX.Create;
+  J := TIdMatX.Create;
+  Solution := TIdVecX.Create;
+  Solution.Zero(6);
+  TotalForce := TIdVecX.Create;
+  TotalForce.Zero(6);
+  AuxiliaryForce := TIdVecX.Create;
+  AuxiliaryForce.Zero(6);
+  Acceleration := TIdVecX.Create;
+  Acceleration.Zero(6);
+
+  FClipModel := AClipModel;
   if Assigned(AClipModel) then
-    SetDensity(ADensity, TIdMat3.Identity, LWarning);
+  begin
+    SetDensity(ADensity, TIdMat3.Identity, FDensityWarning);
+    FCurrent^.WorldOrigin := TD3ClipConvert.ToId(AClipModel.Origin);
+    FCurrent^.WorldAxis := TD3ClipConvert.ToId(AClipModel.Axis);
+    FNext^ := FCurrent^;
+  end;
 end;
 
 destructor TD3AFBody.Destroy;
 begin
+  Acceleration.Free;
+  AuxiliaryForce.Free;
+  TotalForce.Free;
+  Solution.Free;
+  J.Free;
+  InverseSpatialInertia.Free;
+  SpatialInertia.Free;
+  InverseWorldSpatialInertia.Free;
+  Constraints.Free;
+  Children.Free;
   FClipModel.Free;
   inherited Destroy;
+end;
+
+function TD3AFBody.GetWorldOrigin: TIdVec3;
+begin
+  Result := FCurrent^.WorldOrigin;
+end;
+
+procedure TD3AFBody.SetWorldOrigin(const AValue: TIdVec3);
+begin
+  FCurrent^.WorldOrigin := AValue;
+end;
+
+function TD3AFBody.GetWorldAxis: TIdMat3;
+begin
+  Result := FCurrent^.WorldAxis;
+end;
+
+procedure TD3AFBody.SetWorldAxis(const AValue: TIdMat3);
+begin
+  FCurrent^.WorldAxis := AValue;
+end;
+
+function TD3AFBody.GetLinearVelocity: TIdVec3;
+begin
+  Result := FCurrent^.SpatialVelocity.GetSubVec3(0);
+end;
+
+procedure TD3AFBody.SetLinearVelocity(const AValue: TIdVec3);
+begin
+  FCurrent^.SpatialVelocity.SetSubVec3(0, AValue);
+end;
+
+function TD3AFBody.GetAngularVelocity: TIdVec3;
+begin
+  Result := FCurrent^.SpatialVelocity.GetSubVec3(1);
+end;
+
+procedure TD3AFBody.SetAngularVelocity(const AValue: TIdVec3);
+begin
+  FCurrent^.SpatialVelocity.SetSubVec3(1, AValue);
 end;
 
 procedure TD3AFBody.SetClipModel(const AClipModel: TD3ClipModel);
@@ -169,47 +332,60 @@ end;
 function TD3AFBody.SetDensity(const ADensity: Single; const AInertiaScale: TIdMat3; out AWarning: AnsiString): Boolean;
 var
   LProperties: TTraceModelMassProperties;
-  LInertia: TIdMat3;
-  LCenter: TIdVec3;
-  LMass: Single;
 begin
   Result := True;
   AWarning := '';
+  // get the body mass properties
   LProperties := FClipModel.GetMassProperties(ADensity);
-  LMass := LProperties.Mass;
-  LCenter := TD3ClipConvert.ToId(LProperties.CenterOfMass);
-  LInertia := TD3ClipConvert.ToId(LProperties.InertiaTensor);
+  FMass := LProperties.Mass;
+  FCenterOfMass := TD3ClipConvert.ToId(LProperties.CenterOfMass);
+  FInertiaTensor := TD3ClipConvert.ToId(LProperties.InertiaTensor);
 
-  // make sure we have a valid mass (a NaN fails the first test)
-  if not (LMass > 0.0) then
+  // make sure we have a valid mass
+  if (FMass <= 0.0) or IsNan(FMass) then
   begin
     AWarning := AnsiString(Format(SInvalidMass, [string(FName)]));
     Result := False;
-    LMass := 1.0;
-    LCenter.Zero;
-    LInertia := TIdMat3.Identity;
+    FMass := 1.0;
+    FCenterOfMass.Zero;
+    FInertiaTensor := TIdMat3.Identity;
   end;
 
   // make sure the center of mass is at the body origin
-  if Result and (not LCenter.Compare(TIdVec3.Create(0.0, 0.0, 0.0), CENTER_OF_MASS_EPSILON)) then
+  if not FCenterOfMass.Compare(TIdVec3.Create(0.0, 0.0, 0.0), D3_AF_CENTER_OF_MASS_EPSILON) then
   begin
     AWarning := AnsiString(Format(SCenterOfMass, [string(FName)]));
     Result := False;
   end;
+  FCenterOfMass.Zero;
 
-  FMass := LMass;
+  // calculate the inverse mass and inverse inertia tensor
   FInverseMass := 1.0 / FMass;
   if AInertiaScale <> TIdMat3.Identity then
-    LInertia := LInertia * AInertiaScale;
-  if LInertia.IsDiagonal(DIAGONAL_EPSILON) then
+    FInertiaTensor := FInertiaTensor * AInertiaScale;
+  if FInertiaTensor.IsDiagonal(DIAGONAL_EPSILON) then
   begin
+    FInertiaTensor.Rows[0].Y := 0.0;
+    FInertiaTensor.Rows[0].Z := 0.0;
+    FInertiaTensor.Rows[1].X := 0.0;
+    FInertiaTensor.Rows[1].Z := 0.0;
+    FInertiaTensor.Rows[2].X := 0.0;
+    FInertiaTensor.Rows[2].Y := 0.0;
     FInverseInertiaTensor := TIdMat3.Identity;
-    FInverseInertiaTensor.Rows[0].X := 1.0 / LInertia.Rows[0].X;
-    FInverseInertiaTensor.Rows[1].Y := 1.0 / LInertia.Rows[1].Y;
-    FInverseInertiaTensor.Rows[2].Z := 1.0 / LInertia.Rows[2].Z;
+    FInverseInertiaTensor.Rows[0].X := 1.0 / FInertiaTensor.Rows[0].X;
+    FInverseInertiaTensor.Rows[1].Y := 1.0 / FInertiaTensor.Rows[1].Y;
+    FInverseInertiaTensor.Rows[2].Z := 1.0 / FInertiaTensor.Rows[2].Z;
   end
   else
-    FInverseInertiaTensor := LInertia.Inverse;
+    FInverseInertiaTensor := FInertiaTensor.Inverse;
+end;
+
+procedure TD3AFBody.ScaleMass(const AScale: Single);
+begin
+  FMass := FMass * AScale;
+  FInverseMass := 1.0 / FMass;
+  FInertiaTensor := FInertiaTensor * AScale;
+  FInverseInertiaTensor := FInertiaTensor.Inverse;
 end;
 
 function TD3AFBody.SetFriction(const ALinear, AAngular, AContact: Single): Boolean;
@@ -236,20 +412,86 @@ begin
   FClipMaskSet := True;
 end;
 
+procedure TD3AFBody.SetFrictionDirection(const ADirection: TIdVec3);
+begin
+  FFrictionDirection := ADirection * FCurrent^.WorldAxis.Transpose;
+  FUseFrictionDirection := True;
+end;
+
+function TD3AFBody.GetFrictionDirection(out ADirection: TIdVec3): Boolean;
+begin
+  Result := FUseFrictionDirection;
+  if Result then
+    ADirection := FFrictionDirection * FCurrent^.WorldAxis
+  else
+    ADirection.Zero;
+end;
+
+procedure TD3AFBody.SetContactMotorDirection(const ADirection: TIdVec3);
+begin
+  FContactMotorDirection := ADirection * FCurrent^.WorldAxis.Transpose;
+  FUseContactMotorDirection := True;
+end;
+
+function TD3AFBody.GetContactMotorDirection(out ADirection: TIdVec3): Boolean;
+begin
+  Result := FUseContactMotorDirection;
+  if Result then
+    ADirection := FContactMotorDirection * FCurrent^.WorldAxis
+  else
+    ADirection.Zero;
+end;
+
 function TD3AFBody.GetInverseWorldInertia: TIdMat3;
 begin
-  Result := FWorldAxis.Transpose * FInverseInertiaTensor * FWorldAxis;
+  Result := FCurrent^.WorldAxis.Transpose * FInverseInertiaTensor * FCurrent^.WorldAxis;
 end;
 
 function TD3AFBody.GetPointVelocity(const APoint: TIdVec3): TIdVec3;
+var
+  LArm: TIdVec3;
 begin
-  Result := FLinearVelocity + FAngularVelocity.Cross(APoint - FWorldOrigin);
+  LArm := APoint - FCurrent^.WorldOrigin;
+  Result := FCurrent^.SpatialVelocity.GetSubVec3(0) + FCurrent^.SpatialVelocity.GetSubVec3(1).Cross(LArm);
 end;
 
-procedure TD3AFBody.ApplyImpulse(const APoint, AImpulse: TIdVec3);
+procedure TD3AFBody.AddForce(const APoint, AForce: TIdVec3);
 begin
-  FLinearVelocity := FLinearVelocity + FInverseMass * AImpulse;
-  FAngularVelocity := FAngularVelocity + GetInverseWorldInertia * (APoint - FWorldOrigin).Cross(AImpulse);
+  FCurrent^.ExternalForce.SetSubVec3(0, FCurrent^.ExternalForce.GetSubVec3(0) + AForce);
+  FCurrent^.ExternalForce.SetSubVec3(1, FCurrent^.ExternalForce.GetSubVec3(1) +
+    (APoint - FCurrent^.WorldOrigin).Cross(AForce));
+end;
+
+procedure TD3AFBody.InverseWorldSpatialInertiaMultiply(const ADestination, AVector: PIdSingleArray);
+var
+  LMatrix: PIdSingleArray;
+begin
+  LMatrix := InverseWorldSpatialInertia.Data;
+  if SpatialInertiaSparse then
+  begin
+    ADestination^[0] := LMatrix^[0 * 6 + 0] * AVector^[0];
+    ADestination^[1] := LMatrix^[1 * 6 + 1] * AVector^[1];
+    ADestination^[2] := LMatrix^[2 * 6 + 2] * AVector^[2];
+    ADestination^[3] := LMatrix^[3 * 6 + 3] * AVector^[3] + LMatrix^[3 * 6 + 4] * AVector^[4] +
+      LMatrix^[3 * 6 + 5] * AVector^[5];
+    ADestination^[4] := LMatrix^[4 * 6 + 3] * AVector^[3] + LMatrix^[4 * 6 + 4] * AVector^[4] +
+      LMatrix^[4 * 6 + 5] * AVector^[5];
+    ADestination^[5] := LMatrix^[5 * 6 + 3] * AVector^[3] + LMatrix^[5 * 6 + 4] * AVector^[4] +
+      LMatrix^[5 * 6 + 5] * AVector^[5];
+  end
+  else
+    // the original warns (gameLocal.Warning) and leaves the destination as it was; the center of mass is always at the
+    // origin here (SetDensity), so the matrix is always sparse
+    raise EInvalidOpException.CreateFmt(SSpatialInertiaNotSparse, [string(FName)]);
+end;
+
+procedure TD3AFBody.SwapStates;
+var
+  LSwap: PD3AFBodyState;
+begin
+  LSwap := FCurrent;
+  FCurrent := FNext;
+  FNext := LSwap;
 end;
 
 end.
