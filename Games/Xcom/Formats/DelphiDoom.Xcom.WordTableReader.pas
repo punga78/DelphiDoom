@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Xcom.WordTableReader;
 
+{$I DelphiDoom.Xcom.inc}
+
 interface
 
 uses
@@ -17,20 +19,31 @@ type
   /// <summary>MapDataSet::loadLOFTEMPS: 16 bit little endian words, one after the other</summary>
   TXcomWordTableReader = class(TInterfacedObject, IXcomWordTableReader)
   public
+    /// <summary>The words of ABytes in their order; a last odd byte is left out</summary>
     function Read(const ABytes: TBytes): TArray<Word>;
   end;
 
 implementation
+
+uses
+  DelphiDoom.Bytes.Reader;
 
 { TXcomWordTableReader }
 
 function TXcomWordTableReader.Read(const ABytes: TBytes): TArray<Word>;
 var
   LIndex: Integer;
+  LReader: TByteReader;
 begin
+  // a last odd byte is not a word and is left out
   SetLength(Result, Length(ABytes) div 2);
-  for LIndex := 0 to High(Result) do
-    Result[LIndex] := Word(ABytes[LIndex * 2]) or (Word(ABytes[LIndex * 2 + 1]) shl 8);
+  LReader := TByteReader.Create(ABytes);
+  try
+    for LIndex := 0 to High(Result) do
+      Result[LIndex] := LReader.ReadWord;
+  finally
+    LReader.Free;
+  end;
 end;
 
 end.

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.XcomAudio.MidiTrack;
 
+{$I DelphiDoom.XcomAudio.inc}
+
 interface
 
 uses
@@ -43,25 +45,31 @@ type
     procedure Rewind;
     procedure Apply(const AEvent: TMidiSequenceEvent);
   public
+    /// <summary>A track over the bytes of a MIDI file, played by ASynth</summary>
     /// <param name="AMidi">The bytes of the MIDI file</param>
     /// <param name="ARate">The rate of the mixer</param>
     /// <param name="ASynth">Plays the notes; EArgumentNilException when nil</param>
     constructor Create(const AMidi: TBytes; ARate: Integer; const ASynth: IPcmMidiSynth);
     /// <summary>True when the bytes start like a MIDI file (SDL_mixer detects it by "MThd")</summary>
     class function Accepts(const AData: TBytes): Boolean; static;
+    /// <summary>The format as the audio options show it</summary>
     function Format: string;
     /// <summary>Reads the file; a file that cannot be read is a silent track</summary>
     procedure Prepare;
+    /// <summary>Starts from the beginning; ALoop as Mix_PlayMusic (-1 forever)</summary>
     procedure Start(ALoop: Integer);
+    /// <summary>Silences the track</summary>
     procedure Stop;
+    /// <summary>True while the track has samples to give</summary>
     function IsPlaying: Boolean;
+    /// <summary>Adds ABytes bytes (a multiple of 4) of 16 bit stereo samples to ABuffer at the volume AVolume</summary>
     procedure Render(ABuffer: PSmallInt; ABytes: Integer; AVolume: Single);
   end;
 
 implementation
 
 uses
-  System.Math, DelphiDoom.Midi.SequenceLoader, DelphiDoom.XcomAudio.Types;
+  System.Math, DelphiDoom.Midi.SequenceLoader, DelphiDoom.AudioMix.Saturation, DelphiDoom.XcomAudio.Types;
 
 constructor TXcomMidiTrack.Create(const AMidi: TBytes; ARate: Integer; const ASynth: IPcmMidiSynth);
 begin
@@ -210,7 +218,7 @@ begin
   for LIndex := 0 to ABytes div 2 - 1 do
   begin
     LSum := Integer(LStart^) + Trunc(LTemp[LIndex] * AVolume);
-    LStart^ := SmallInt(EnsureRange(LSum, -32768, 32767));
+    LStart^ := TPcmSaturation.Clamp(LSum);
     Inc(LStart);
   end;
 end;
