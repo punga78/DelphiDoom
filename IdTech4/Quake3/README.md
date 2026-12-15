@@ -128,9 +128,9 @@ L'host di `ui.qvm` e' `TQ3ClientUi` (`IdTech4\Q3Host`: `CL_InitUI`, `CL_Shutdown
 
 **Aggiungi e togli bot, riavvia arena**: client e server hanno due console, quindi `TQ3ServerCvarMirror` copia in quella del client `sv_running` e, a server acceso, `bot_enable` e `g_gametype` (solo quando cambiano sul server), e `map_restart` e `clientkick` della console del client passano a quella del server come `addbot` (`clientkick <n>` e' `SV_KickNum_f`: il giocatore del processo non si caccia; il rifiuto si stampa sulla console del programma, il C lo manda come `print` a tutti).
 
-**Voci del menu principale non servite**: demo, filmati, mod e server di Internet finiscono in comandi che il programma non ha (`demo`, `cinematic`, `vid_restart`, `globalservers`): la console scrive `Unknown command "..."` e il programma va avanti.
+**Voci del menu principale non servite**: filmati, mod e server di Internet finiscono in comandi che il programma non ha (`cinematic`, `vid_restart`, `globalservers`): la console scrive `Unknown command "..."` e il programma va avanti.
 
-Differenze dal C: le altre variabili del server non si vedono dal client; il menu principale, la schermata di connessione, la lista dei server in LAN, le demo, i filmati, le mod e la cd key non sono provati (una chiamata di `ui` che l'host non serve ferma il programma; di quelle dell'interfaccia manca solo `UI_CM_LOADMODEL`, che neanche il C serve); `devmap` non c'e'; chiudendo il menu i tasti tenuti non vengono rilasciati (`trap_Key_ClearStates` nel C manda il rilascio: qui un W tenuto continua a camminare finche' non lo si lascia); le combinazioni con Ctrl non danno il carattere di controllo (Ctrl+A, Ctrl+E nei campi); il conteggio `cgame N frames` del riepilogo comprende i ridisegni a menu aperto; gli eventi della finestra vanno a `ui` dopo la procedura della finestra, una volta per giro.
+Differenze dal C: le altre variabili del server non si vedono dal client; il menu principale, la schermata di connessione, la lista dei server in LAN, le demo (vedi "Le demo"), i filmati, le mod e la cd key non sono provati (una chiamata di `ui` che l'host non serve ferma il programma; di quelle dell'interfaccia manca solo `UI_CM_LOADMODEL`, che neanche il C serve); `devmap` non c'e'; chiudendo il menu i tasti tenuti non vengono rilasciati (`trap_Key_ClearStates` nel C manda il rilascio: qui un W tenuto continua a camminare finche' non lo si lascia); le combinazioni con Ctrl non danno il carattere di controllo (Ctrl+A, Ctrl+E nei campi); il conteggio `cgame N frames` del riepilogo comprende i ridisegni a menu aperto; gli eventi della finestra vanno a `ui` dopo la procedura della finestra, una volta per giro.
 
 ### La console
 
@@ -151,6 +151,28 @@ Si disegna la meta' alta con sfondo (`console`), linea rossa, le ultime righe st
 **Testo stampato** (`CL_ConsolePrint`, `Con_DrawSolidConsole`, `Con_DrawNotify` di `cl_console.c`): tutto quello che va sul terminale entra anche in un anello di 420 righe di 78 caratteri (a capo tra le parole, codici `^0`..`^7` come colore della cella, byte da 128 in su sempre bianchi come nel C con `char` col segno). A console chiusa le ultime 4 righe (l'ultima e' di solito quella vuota dopo l'a capo) si vedono in alto per `con_notifytime` secondi (3; cvar della console del client). Le righe in alto si azzerano quando `cgame` parte (`CL_InitCGame`) e quando la console si apre o si chiude. Chat, morti e risposte del server le stampa `cgame` con `CG_PRINT` e non le disegna altrove (la chat di squadra va anche nel riquadro di `cgame` solo con `cg_teamChatHeight` diverso da 0, come nel C; non verificato sul `cgame` di OpenArena, di cui non c'e' il sorgente). Con la finestra l'eco `broadcast:` del server e' spento (nel C c'e' solo sul dedicato): quei messaggi compaiono una volta, da `cgame`, anche sul terminale.
 
 Differenze dal C: `exec` scritto nella console della finestra gira nella console del **client**: i `set` di un file cambiano le variabili del client e non quelle del server (`g_gametype`, `sv_maxclients`), `map`, `map_restart` e `clientkick` arrivano invece alla console del server, mentre `kick` per nome e gli altri comandi del solo server vanno al server come comandi del giocatore, che li rifiuta (per il server si usa `+exec` sulla riga di comando; nel C la console e' una). Tab e l'elenco delle corrispondenze vedono solo i comandi e le variabili della console del client (compresi quelli di `cgame`): client e server hanno due console, mentre nel C l'elenco e' uno e completa anche `map`, `status` e le `sv_*` del server dello stesso processo; `clear` c'e' solo con `-glwindow`; Esc chiude la console (nel 1.32 apre il menu sopra la console); il carattere del tasto della console non entra mai nella riga; il cursore del mouse resta catturato (Alt+Tab lo libera); `cgame` non vede `KEYCATCH_CONSOLE`; il conteggio `stretch pics` del riepilogo comprende i caratteri della console. La console e le notifiche si disegnano solo quando si disegna un fotogramma (uno snapshot nuovo di `cgame`, o ogni giro con un menu aperto): durante il caricamento, o se gli snapshot si fermano, non si vedono e non si aggiornano.
+
+## Le demo
+
+Il formato e' `.dm_68` di Quake III (`cl_main.c`): per ogni messaggio del server il numero di sequenza, la lunghezza e i byte dopo l'intestazione del netchan; due `-1` in fondo. I comandi stanno sulla console del client (con `-cgame`; senza, su quella del programma). Vogliono `-cgame` per vedere qualcosa.
+
+| Comando | Effetto |
+|---|---|
+| `record [nome]` | registra la partita in corso in `fs_homepath\<gioco>\demos\<nome>.dm_68` (senza nome `demo0000` ... `demo9999`, il primo libero). Scrive il gamestate del momento e chiede al server uno snapshot senza delta, dal quale scrive i messaggi. Fuori da una partita: `You must be in a level to record.` |
+| `stoprecord` | chiude il file. Lo fanno anche `disconnect`, `connect`, `demo` e la fine del programma; un cambio di mappa no |
+| `demo <nome>` | chiude la partita e riproduce `demos/<nome>.dm_66`, `_67` o `_68` (dai `.pk3` o da `fs_homepath`); il nome puo' avere l'estensione. Anche `+demo nome` sulla riga di comando |
+
+Si esce con `disconnect`, la voce del menu o, con la finestra e senza menu aperti, un tasto qualsiasi (tasti speciali esclusi, come `F1`) o il tasto sinistro: si torna al menu principale. A fine demo gira `nextdemo`. Con `timedemo 1` ogni fotogramma vale 50 ms di server, il giro non ha limite e alla fine si scrive `N frames, T seconds: F fps`. Il menu "Demos" di `ui` elenca i file con la variabile `protocol` (68).
+
+```
+Quake3Server.exe -fs_basepath <openarena-0.8.8> -fs_homepath <cartella> -cgame -glwindow +set g_synchronousClients 1 +map oa_dm1 +addbot Sarge 3
+\record prova     (nella console della finestra, poi \stoprecord)
+\demo prova
+```
+
+Differenze dal C: `record` durante una demo e' rifiutato (il C scrive un file col solo gamestate); non c'e' la scritta `RECORDING nome: Nk` in alto; non ci sono `cl_freezeDemo`, `cl_avidemo`, `activeAction` e il ciclo delle demo del menu (`d1`); un messaggio illeggibile o un errore di `cgame` chiude la demo e il programma va avanti; senza finestra la demo scorre a `sv_fps` (un giro per frame del server) e non c'e' `disconnect`.
+
+**Provato solo con la compilazione** (test da eseguire, prova a mano M1); nessuna demo vera di Quake III o OpenArena e' stata riprodotta.
 
 ## Suono
 

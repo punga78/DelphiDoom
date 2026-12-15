@@ -100,3 +100,7 @@ Unit `PacketChannel.*`, `ServerQueries`, `UiPingList` (README, "La rete su UDP")
 ## Scrittura e tempo del client (2026-12-14)
 
 `TQ3GameHostFiles` rifiuta in scrittura i nomi vuoti, con `..`, con `:` o che cominciano con una barra (il C solo `..` e `::`); `TQ3ServerSettings.Writer` (nil di default: i golden non cambiano) e' il writer di `qagame`. `ClientServerTime` (`TQ3ClientServerTime`) e' `CL_SetCGameTime`/`CL_FirstSnapshot`/`CL_AdjustTimeDelta`: scrive `cl.serverTime` in `TQ3ClientState` (`SetServerTime`, `HasServerTime`, azzerati da `ClearState`) e `TQ3ClientGame.Draw` lo usa solo se c'e'. Difetti del C conservati: `resetTime` 100 di un server locale e' calcolato e mai usato; `>> 1` di un valore negativo arrotonda in giu'. Nessuna risposta del C vero (`cl_cgame.c` non si compila da solo): test con risposte calcolate a mano.
+
+## Le demo del client (2026-12-15)
+
+`ClientDemo.Intf` (`IQ3ClientDemoRecorder`, `IQ3ClientDemoPlayback`), `ClientDemoRecorder` (`CL_Record_f`, `CL_WriteDemoMessage`, `CL_StopRecord_f`: il contenitore e' `TQ3DemoWriter` di `NetQ3`) e `ClientDemoPlayer` (`CL_ReadDemoMessage` in un parser proprio, senza rete). `TQ3ClientNetwork.Recorder` (nil di default) riceve ogni messaggio dopo il parser e, finche' aspetta, fa mandare `clc_moveNoDelta`; `TQ3ClientServerTime.DemoRead` e' il ramo `demoplaying` di `CL_SetCGameTime` (con `timedemo`). Nessuna risposta del C (`cl_main.c` e `cl_cgame.c` non si compilano da soli): test `Tests.Q3Host.ClientDemo` con valori calcolati a mano.

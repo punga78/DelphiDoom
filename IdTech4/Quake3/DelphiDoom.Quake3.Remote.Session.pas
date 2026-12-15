@@ -84,6 +84,8 @@ type
     procedure Request(const AServerName: string);
     /// <summary>The server is left at the next Frame</summary>
     procedure RequestLeave;
+    /// <summary>The server is left now ("demo"): only from a stage of the loop</summary>
+    procedure LeaveImmediately;
     /// <summary>ERR_DROP: the reason is printed and the server is left at the next Frame</summary>
     procedure Drop(const AReason: string);
     /// <summary>A stage of the main loop: what was asked, the texts of the server, its silence</summary>
@@ -174,6 +176,12 @@ begin
   FRequest := '';
   if FJoined then
     FLeaveRequested := True;
+end;
+
+procedure TQ3RemoteSession.LeaveImmediately;
+begin
+  FRequest := '';
+  LeaveNow;
 end;
 
 procedure TQ3RemoteSession.Drop(const AReason: string);

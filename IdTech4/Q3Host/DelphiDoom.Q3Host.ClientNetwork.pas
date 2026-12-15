@@ -23,7 +23,7 @@ uses
   System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Net.Transport.Intf, DelphiDoom.Console.Q3.Intf,
   DelphiDoom.Net.Q3.Types, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Message, DelphiDoom.Net.Q3.Netchan,
   DelphiDoom.Net.Q3.ServerMessageParser,
-  DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientPacketWriter;
+  DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientPacketWriter, DelphiDoom.Q3Host.ClientDemo.Intf;
 
 type
   /// <summary>connstate_t of the connection (the ones the network part of the client goes through)</summary>
@@ -58,6 +58,9 @@ type
     FNoDelta: Boolean;
     FServerMessageSequence: Integer;
     FPrints: TArray<AnsiString>;
+    FRecorder: IQ3ClientDemoRecorder;
+    function IsWaitingForDemo: Boolean;
+    procedure RecordMessage(const APayload: TBytes);
     procedure OutOfBand(const AText: AnsiString);
     procedure OutOfBandData(const AText: AnsiString);
     procedure SendConnect;
@@ -98,6 +101,8 @@ type
     property PacketDup: Integer read FPacketDup write FPacketDup;
     /// <summary>cl_nodelta: ask for full snapshots</summary>
     property NoDelta: Boolean read FNoDelta write FNoDelta;
+    /// <summary>The demo that is being recorded; nil (the default): none</summary>
+    property Recorder: IQ3ClientDemoRecorder read FRecorder write FRecorder;
   end;
 
 implementation
@@ -308,6 +313,24 @@ begin
   FParser.OutgoingSequence := FNetchan.OutgoingSequence;
   FParser.ReliableSequence := FState.ReliableSequence;
   FParser.ParseMessage(LPayload, Length(LPayload), FServerMessageSequence);
+  RecordMessage(LPayload);
+end;
+
+// the message is written after it was parsed: a snapshot without delta starts the demo
+procedure TQ3ClientNetwork.RecordMessage(const APayload: TBytes);
+var
+  LSnapshot: TQ3Snapshot;
+begin
+  if not Assigned(FRecorder) or not FRecorder.IsRecording then
+    Exit;
+  LSnapshot := FParser.CurrentSnapshot;
+  FRecorder.MessageReceived(FServerMessageSequence, APayload,
+    (LSnapshot.MessageNum = FServerMessageSequence) and (LSnapshot.DeltaNum <= 0));
+end;
+
+function TQ3ClientNetwork.IsWaitingForDemo: Boolean;
+begin
+  Result := Assigned(FRecorder) and FRecorder.IsWaiting;
 end;
 
 function TQ3ClientNetwork.Poll: Integer;
@@ -355,7 +378,8 @@ begin
   LInput.ChecksumFeed := FState.ChecksumFeed;
   LInput.SnapshotValid := FState.SnapshotValid;
   FState.CurrentSnapshotNumber(LInput.SnapshotMessageNum, LServerTime);
-  LInput.NoDelta := FNoDelta;
+  // clc.demowaiting asks for a snapshot without delta too
+  LInput.NoDelta := FNoDelta or IsWaitingForDemo;
   LInput.PacketDup := FPacketDup;
   LData := FWriter.Write(LInput);
   SetLength(LBuffer, Length(LData) + 4);

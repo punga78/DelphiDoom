@@ -46,9 +46,12 @@ type
       FUi: TFunc<IQ3ClientUi>;
       FPhase: TFunc<TQ3DummyClientPhase>;
       FSetDown: TProc<Integer, Boolean>;
+      FDemoPlaying: TFunc<Boolean>;
+      FStopDemo: TProc;
       FQueue: TQueue<TGameHostEvent>;
       // the keys that are down, by their number of keycodes.h
       FDown: TKeys;
+    function EndsDemo(AKey: Integer): Boolean;
     function RunningUi: IQ3ClientUi;
     function ActiveUi: IQ3ClientUi;
     procedure Route(const AEvent: TGameHostEvent);
@@ -64,10 +67,12 @@ type
     /// <summary>
     ///   ANext takes what the menus do not; AUi gives the ui (nil while there is none) and APhase how far the client
     ///   is; ASetDown (optional) keeps the state of the keys the modules ask with Key_IsDown. EArgumentNilException
-    ///   if one of the others is missing
+    ///   if one of the others is missing. With ADemoPlaying and AStopDemo a key or the first button ends a demo
+    ///   (CL_KeyEvent) when no menu is up
     /// </summary>
     constructor Create(const ANext: IGameHostEventSink; const AUi: TFunc<IQ3ClientUi>;
-      const APhase: TFunc<TQ3DummyClientPhase>; const ASetDown: TProc<Integer, Boolean> = nil);
+      const APhase: TFunc<TQ3DummyClientPhase>; const ASetDown: TProc<Integer, Boolean> = nil;
+      const ADemoPlaying: TFunc<Boolean> = nil; const AStopDemo: TProc = nil);
     destructor Destroy; override;
     /// <inheritdoc/>
     procedure Post(const AEvent: TGameHostEvent);
@@ -85,7 +90,8 @@ uses
 { TQ3MenuInput }
 
 constructor TQ3MenuInput.Create(const ANext: IGameHostEventSink; const AUi: TFunc<IQ3ClientUi>;
-  const APhase: TFunc<TQ3DummyClientPhase>; const ASetDown: TProc<Integer, Boolean>);
+  const APhase: TFunc<TQ3DummyClientPhase>; const ASetDown: TProc<Integer, Boolean>;
+  const ADemoPlaying: TFunc<Boolean>; const AStopDemo: TProc);
 begin
   inherited Create;
   if not Assigned(ANext) then
@@ -98,6 +104,8 @@ begin
   FUi := AUi;
   FPhase := APhase;
   FSetDown := ASetDown;
+  FDemoPlaying := ADemoPlaying;
+  FStopDemo := AStopDemo;
   FQueue := TQueue<TGameHostEvent>.Create;
 end;
 
@@ -105,6 +113,18 @@ destructor TQ3MenuInput.Destroy;
 begin
   FQueue.Free;
   inherited Destroy;
+end;
+
+// "if ( down && ( key < 128 || key == K_MOUSE1 ) && clc.demoplaying && !cls.keyCatchers )": the key becomes
+// Esc, which disconnects
+function TQ3MenuInput.EndsDemo(AKey: Integer): Boolean;
+const
+  FIRST_SPECIAL_KEY = 128;
+begin
+  Result := Assigned(FDemoPlaying) and Assigned(FStopDemo) and FDemoPlaying() and
+    (((AKey > 0) and (AKey < FIRST_SPECIAL_KEY)) or (AKey = TQ3KeyNumbers.OfButton(hmbLeft)));
+  if Result then
+    FStopDemo();
 end;
 
 function TQ3MenuInput.RunningUi: IQ3ClientUi;
@@ -231,6 +251,8 @@ begin
       CharacterDown(LUi, AEvent);
     Exit;
   end;
+  if EndsDemo(LKey) then
+    Exit;
   LUi := RunningUi;
   // "escape is always handled special": in a game it opens the menu
   if (AEvent.VirtualKey = VK_ESCAPE) and Assigned(LUi) and (FPhase() = TQ3DummyClientPhase.Playing) then
@@ -251,7 +273,10 @@ begin
   Press(LKey);
   LUi := ActiveUi;
   if not Assigned(LUi) then
-    FNext.Post(AEvent)
+  begin
+    if not EndsDemo(LKey) then
+      FNext.Post(AEvent);
+  end
   else if IsKey(LKey) then
     LUi.KeyEvent(LKey, True);
 end;

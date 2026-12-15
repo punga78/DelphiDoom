@@ -59,6 +59,12 @@ type
     class function KeyStateOf(const AServer: TQ3DedicatedServer): TProc<Integer, Boolean>; static;
     class function IsPaused(const AServer: TQ3DedicatedServer): Boolean; static;
     class function IsRemote(const AServer: TQ3DedicatedServer): Boolean; static;
+    class function IsDemo(const AServer: TQ3DedicatedServer): Boolean; static;
+    class function ForwardPhaseOf(const AServer: TQ3DedicatedServer): TFunc<TQ3DummyClientPhase>; static;
+    class function DemoPlayingOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
+    class function StopDemoOf(const AServer: TQ3DedicatedServer): TProc; static;
+    class procedure AddDemoSession(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
+      const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole); static;
     class function RemoteActiveOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>; static;
     class function LeaveRemoteOf(const AServer: TQ3DedicatedServer): TProc; static;
     class procedure AddRemoteSession(const AServer: TQ3DedicatedServer; const ASettings: TQ3ServerSettings;
@@ -121,7 +127,8 @@ uses
   DelphiDoom.Quake3.Remote.Session, DelphiDoom.Q3Host.PacketChannel.Intf, DelphiDoom.Q3Host.PacketChannel.Node,
   DelphiDoom.Quake3.Net.Browser, DelphiDoom.Q3Host.UiPingList,
   DelphiDoom.Q3Host.Types, DelphiDoom.Net.Q3.Types,
-  DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots;
+  DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots,
+  DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -181,7 +188,46 @@ begin
   Result :=
     procedure(AText: AnsiString)
     begin
-      AServer.Parts.Dummy.State.AddReliableCommand(AText);
+      // CL_ForwardCommandToServer: nothing goes to a demo
+      if not IsDemo(AServer) then
+        AServer.Parts.Dummy.State.AddReliableCommand(AText);
+    end;
+end;
+
+// the phase as the forwarder sees it: a demo is not a server that takes commands
+class function TQuake3Factory.ForwardPhaseOf(const AServer: TQ3DedicatedServer): TFunc<TQ3DummyClientPhase>;
+begin
+  Result :=
+    function: TQ3DummyClientPhase
+    begin
+      Result := AServer.Parts.Dummy.Phase;
+      if IsDemo(AServer) then
+        Result := TQ3DummyClientPhase.Waiting;
+    end;
+end;
+
+class function TQuake3Factory.IsDemo(const AServer: TQ3DedicatedServer): Boolean;
+begin
+  Result := Assigned(AServer.Parts.Demo) and AServer.Parts.Demo.IsPlaying;
+end;
+
+// the demo session is made after the input chain
+class function TQuake3Factory.DemoPlayingOf(const AServer: TQ3DedicatedServer): TFunc<Boolean>;
+begin
+  Result :=
+    function: Boolean
+    begin
+      Result := IsDemo(AServer);
+    end;
+end;
+
+class function TQuake3Factory.StopDemoOf(const AServer: TQ3DedicatedServer): TProc;
+begin
+  Result :=
+    procedure
+    begin
+      if Assigned(AServer.Parts.Demo) then
+        AServer.Parts.Demo.RequestStop;
     end;
 end;
 
@@ -235,7 +281,8 @@ var
   LIndex, LCount: Integer;
 begin
   Result := Assigned(AServer.Parts.ClientUi) and
-    (AServer.Parts.ClientConsole.CVars.VariableIntegerValue('cl_paused') <> 0) and not IsRemote(AServer);
+    (AServer.Parts.ClientConsole.CVars.VariableIntegerValue('cl_paused') <> 0) and not IsRemote(AServer) and
+    not IsDemo(AServer);
   if not Result or not Assigned(AServer.Parts.Server) or not AServer.Parts.Server.IsRunning then
     Exit;
   LCount := 0;
@@ -256,7 +303,8 @@ begin
   Result :=
     function: Boolean
     begin
-      Result := IsRemote(AServer);
+      // for the local game a demo is as a server elsewhere: not the one of the process
+      Result := IsRemote(AServer) or (Assigned(AServer.Parts.Demo) and AServer.Parts.Demo.IsActive);
     end;
 end;
 
@@ -267,7 +315,46 @@ begin
     begin
       if Assigned(AServer.Parts.Remote) then
         AServer.Parts.Remote.RequestLeave;
+      if Assigned(AServer.Parts.Demo) then
+        AServer.Parts.Demo.RequestStop;
     end;
+end;
+
+// "record", "stoprecord" and "demo" on the console of the client, on the one of the server without it
+class procedure TQuake3Factory.AddDemoSession(const AServer: TQ3DedicatedServer;
+  const ASettings: TQ3ServerSettings; const ACoder: IQ3HuffmanCoder; const APrint: IQ3HostConsole);
+var
+  LSettings: TQ3DemoSessionSettings;
+  LConsole: TQ3Console;
+begin
+  LConsole := AServer.Parts.Console;
+  if Assigned(AServer.Parts.ClientConsole) then
+  begin
+    LConsole := AServer.Parts.ClientConsole;
+    // the menu of the demos of ui.qvm lists demos/*.dm_<protocol>
+    LConsole.CVars.Get('protocol', AnsiString(IntToStr(PROTOCOL_VERSION)), Q3_CVAR_ROM);
+  end;
+  AServer.Parts.Dummy.Recorder := TQ3ClientDemoRecorder.Create(AServer.Parts.Dummy.State, AServer.Parts.Writer,
+    ACoder, APrint);
+  LSettings := Default(TQ3DemoSessionSettings);
+  LSettings.Arguments := LConsole.Arguments;
+  LSettings.CVars := LConsole.CVars;
+  LSettings.Buffer := LConsole.Buffer;
+  LSettings.Print := APrint;
+  LSettings.Files := AServer.Parts.Files;
+  LSettings.Client := AServer.Parts.Dummy;
+  LSettings.Coder := ACoder;
+  LSettings.Milliseconds := MillisecondsOf(AServer.Parts.Clock);
+  LSettings.Leave :=
+    procedure
+    begin
+      if IsRemote(AServer) then
+        AServer.Parts.Remote.LeaveImmediately
+      else
+        DisconnectGame(AServer, ASettings, ACoder, APrint);
+    end;
+  AServer.Parts.Demo := TQ3DemoSession.Create(LSettings);
+  AServer.Parts.Demo.Register(LConsole.Commands);
 end;
 
 // "connect" of the client: the game in progress ends with DisconnectGame, as "Leave arena"
@@ -570,8 +657,8 @@ begin
   AServer.Parts.ClientConsole := TQ3Console.Create(ALog, TQ3GameFileSystem.Create(AServer.Parts.Files), LUnhandled,
     TQ3ConsoleInfoWriter.Create);
   AServer.Parts.ClientConsole.Init;
-  LForwarderObject := TQ3CommandForwarder.Create(AServer.Parts.ClientConsole.Arguments, APrint, PhaseOf(AServer),
-    ReliableCommandOf(AServer));
+  LForwarderObject := TQ3CommandForwarder.Create(AServer.Parts.ClientConsole.Arguments, APrint,
+    ForwardPhaseOf(AServer), ReliableCommandOf(AServer));
   LForwarder := LForwarderObject;
   // a command function is a method of an object: LForwarder keeps it alive as long as the console
   AServer.Parts.ClientConsole.Commands.AddCommand('cmd', LForwarderObject.ForwardArguments);
@@ -731,6 +818,7 @@ class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOp
   const AUdp: INetUdp): TQ3DedicatedServer;
 var
   LServerName: string;
+  LDemoName: string;
   LServer: TQ3DedicatedServer;
   LOutput: TQ3ConsoleOutput;
   LUnhandled: IQ3UnhandledCommands;
@@ -902,7 +990,8 @@ begin
           LEvents := TGameHostEventFanOut.Create([LEvents,
             TQ3KeyBindings.Create(LServer.Parts.ClientConsole.Buffer, LServer.Parts.ClientKeys)]);
           // CL_KeyEvent: the menus come after the console and before the game
-          LMenuInput := TQ3MenuInput.Create(LEvents, ClientUiOf(LServer), PhaseOf(LServer), KeyStateOf(LServer));
+          LMenuInput := TQ3MenuInput.Create(LEvents, ClientUiOf(LServer), PhaseOf(LServer), KeyStateOf(LServer),
+            DemoPlayingOf(LServer), StopDemoOf(LServer));
           LServer.Parts.Menu := LMenuInput;
           LMenuState := LMenuInput;
           LEvents := LMenuInput;
@@ -985,6 +1074,7 @@ begin
         AddRemoteSession(LServer, LSettings, LCoder, LOutput);
         AddServerBrowser(LServer, LOutput);
       end;
+      AddDemoSession(LServer, LSettings, LCoder, LOutput);
       // the main menu and "map" from the menus need the window and the console of the client
       if Assigned(LServer.Parts.Screen) then
         AddLocalGame(LServer, LSettings, LCoder, LOutput);
@@ -998,7 +1088,10 @@ begin
     LServer.Parts.Loop := TQ3DedicatedLoop.Create(AClock, LServer.Parts.Console.Buffer, LOutput,
       function: Integer
       begin
-        if Assigned(LServer.Parts.Screen) then
+        // Com_Frame: a timedemo is not held to com_maxfps
+        if Assigned(LServer.Parts.Demo) and LServer.Parts.Demo.IsTiming then
+          Result := 1
+        else if Assigned(LServer.Parts.Screen) then
           Result := TQ3FramePacing.ClientMinMilliseconds(
             LServer.Parts.ClientConsole.CVars.VariableIntegerValue('com_maxfps'))
         else
@@ -1068,6 +1161,16 @@ begin
           LServer.Parts.Remote.Frame;
           LServer.Parts.Browser.Frame;
         end);
+    // "demo" asked while the commands ran, and the end of a demo
+    if Assigned(LServer.Parts.Demo) then
+      LServer.Parts.Loop.AddStage(
+        procedure(AMilliseconds: Integer)
+        var
+          LMask: IInterface;
+        begin
+          LMask := TQ3FloatMask.Enter;
+          LServer.Parts.Demo.Frame;
+        end);
     if Assigned(LServer.Parts.Dummy) then
       LServer.Parts.Loop.AddStage(
         procedure(AMilliseconds: Integer)
@@ -1098,6 +1201,13 @@ begin
             on E: EQ3NetException do
               if IsRemote(LServer) then
                 LServer.Parts.Remote.Drop(E.Message)
+              else if IsDemo(LServer) then
+                LServer.Parts.Demo.Drop(E.Message)
+              else
+                raise;
+            on E: EQ3HostException do
+              if IsDemo(LServer) then
+                LServer.Parts.Demo.Drop(E.Message)
               else
                 raise;
           end;
@@ -1118,6 +1228,8 @@ begin
             on E: EQ3HostException do
               if IsRemote(LServer) then
                 LServer.Parts.Remote.Drop(E.Message)
+              else if IsDemo(LServer) then
+                LServer.Parts.Demo.Drop(E.Message)
               else
                 raise;
           end;
@@ -1136,8 +1248,10 @@ begin
 
     // Com_AddStartupCommands: the commands of the command line run in the first frame
     for LLine in LServer.Parts.StartupLines do
-      // "connect" and "localservers" are of the client, which the console of the server does not know
-      if Assigned(LServer.Parts.Remote) and TQ3CommandLine.IsConnectCommand(LLine, LServerName) then
+      // "connect", "localservers" and "demo" are of the client, which the console of the server does not know
+      if Assigned(LServer.Parts.Demo) and TQ3CommandLine.IsDemoCommand(LLine, LDemoName) then
+        LServer.Parts.Demo.Request(LDemoName)
+      else if Assigned(LServer.Parts.Remote) and TQ3CommandLine.IsConnectCommand(LLine, LServerName) then
         LServer.Parts.Remote.Request(LServerName)
       else if Assigned(LServer.Parts.Browser) and SameText(string(LLine), 'localservers') then
         LServer.Parts.Browser.LocalServers

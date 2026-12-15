@@ -488,6 +488,11 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
 - [ ] **Due PC della LAN**: A come sopra (il firewall di Windows chiede il permesso: concederlo sulla rete privata); B con `+connect <IP di A>`. Annotare scatti e ritardo (l'interpolazione del tempo e' semplificata).
 - [ ] **Lista dei server**: B avviato senza `+connect` (`-cgame -glwindow`), menu `Multiplayer`: il server di A compare con nome, mappa, giocatori e ping; scegliendolo si entra. Dalla console: `\localservers`.
 - [ ] **Senza rete di default**: `Quake3Server.exe -fs_basepath <OA> +map oa_dm1` e in un'altra console `netstat -ano -p udp`: nessuna porta UDP del processo.
+- [ ] **Demo** (issue #254; **mai provate**): `bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <OA> -fs_homepath <cartella vuota> -cgame -glwindow +set g_synchronousClients 1 +map oa_dm1 +addbot Sarge 3`.
+  - In partita, console: `\record prova`, giocare 20-30 secondi, `\stoprecord`. **Riuscita**: `recording to demos/prova.dm_68.` e `Stopped demo.`; il file esiste in `<cartella>\baseoa\demos\` e cresce durante la registrazione.
+  - `\demo prova`: **Riuscita**: `Demo file: demos/prova.dm_68`, si rivede la partita (movimento fluido, bot, suoni) e alla fine si torna al menu principale. Rifarlo dal menu "Demos" (deve elencare `prova`) e uscire a meta' con un tasto.
+  - `\timedemo 1` e `\demo prova`: **Riuscita**: la demo corre senza limite e scrive `N frames, T seconds: F fps`.
+  - Se si ha una demo vera (`.dm_68` di OpenArena 0.8.8 e' del protocollo 71 e **non** va; serve una demo di Quake III 1.32 con i suoi dati) annotare il risultato.
 - **Annotare**: `Can't bind`, `Server connection timed out`, client che non esce da "Awaiting challenge", pacchetti scartati, comportamento al cambio di mappa (`map_restart`, `map`) con il client collegato, una mappa che B non ha.
 
 ## Conteggio

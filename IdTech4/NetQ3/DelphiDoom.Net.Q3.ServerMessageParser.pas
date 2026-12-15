@@ -11,6 +11,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Net.Q3.ServerMessageParser;
+{$I DelphiDoom.Net.Q3.inc}
 
 {$Q-}
 {$R-}
@@ -78,6 +79,8 @@ type
     procedure ClearState;
     /// <summary>cl.outPackets[AIndex and PACKET_MASK]: the client records what it sends here (ClearState forgets them, like the memset of cl)</summary>
     procedure SetOutPacket(AIndex: Integer; const APacket: TQ3OutPacket);
+    /// <summary>cl.entityBaselines[ANumber] (zero when the gamestate gave none): a demo that starts needs them</summary>
+    function Baseline(ANumber: Integer): TQ3EntityState;
     /// <summary>
     ///   CL_ParseServerMessage: parses one message (the bytes of a demo message or of a received datagram
     ///   after the netchan header). <c>AServerMessageSequence</c> is <c>clc.serverMessageSequence</c>, the number
@@ -90,8 +93,11 @@ type
     property ServerCommandSequence: Integer read FServerCommandSequence;
     /// <summary>cl.parseEntitiesNum: the entity states stored so far in the ring (it only grows)</summary>
     property ParseEntitiesNum: Integer read FParseEntitiesNum;
+    /// <summary>clc.clientNum of the last gamestate</summary>
     property ClientNum: Integer read FClientNum;
+    /// <summary>clc.checksumFeed of the last gamestate</summary>
     property ChecksumFeed: Integer read FChecksumFeed;
+    /// <summary>clc.reliableAcknowledge of the last message</summary>
     property ReliableAcknowledge: Integer read FReliableAcknowledge;
     /// <summary>clc.reliableSequence: the number of the last reliable command the client sent (input; 0 by default). A message that acknowledges a sequence older than MAX_RELIABLE_COMMANDS behind it is clamped to it</summary>
     property ReliableSequence: Integer read FReliableSequence write FReliableSequence;
@@ -167,6 +173,11 @@ end;
 procedure TQ3ServerMessageParser.SetOutPacket(AIndex: Integer; const APacket: TQ3OutPacket);
 begin
   FOutPackets[AIndex and (Q3_PACKET_BACKUP - 1)] := APacket;
+end;
+
+function TQ3ServerMessageParser.Baseline(ANumber: Integer): TQ3EntityState;
+begin
+  Result := FBaselines[ANumber and (Q3_MAX_GENTITIES - 1)];
 end;
 
 function TQ3ServerMessageParser.ParseEntity(AIndex: Integer): PQ3EntityState;

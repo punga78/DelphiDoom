@@ -48,11 +48,12 @@ type
       FWriter: IGameFileWriter;
       FSlots: array[1..63] of TSlot;
     function Allocate: Integer;
-    class function IsWritableName(const AName: AnsiString): Boolean; static;
   public
     /// <summary>The handles of the files of one module</summary>
     /// <param name="AWriter">May be nil: nothing can be opened for writing</param>
     constructor Create(const AFiles: IGameFileSystem; const AWriter: IGameFileWriter);
+    /// <summary>False for a name that must not be written: empty, with "..", with ':' or with a leading slash</summary>
+    class function IsWritableName(const AName: AnsiString): Boolean; static;
     /// <summary>
     ///   FS_FOpenFileByMode. A file opened for writing or appending goes to the writer, which puts it below its
     ///   save folder and the game folder. A name that is empty, has "..", has a ":" (a drive or an NTFS stream) or

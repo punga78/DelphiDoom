@@ -43,6 +43,8 @@ type
     class function IsSafeCommand(const ALine: AnsiString): Boolean; static;
     /// <summary>True for "connect server": the server is AServerName</summary>
     class function IsConnectCommand(const ALine: AnsiString; out AServerName: string): Boolean; static;
+    /// <summary>True for "demo name": the demo is AName</summary>
+    class function IsDemoCommand(const ALine: AnsiString; out AName: string): Boolean; static;
     /// <summary>The usage text, one line per entry</summary>
     class function Usage: TArray<string>; static;
   end;
@@ -105,6 +107,20 @@ begin
   if Result then
     AServerName := Trim(Copy(LLine, Length(PREFIX) + 1, MaxInt)).DeQuotedString('"');
   Result := Result and (AServerName <> '');
+end;
+
+class function TQ3CommandLine.IsDemoCommand(const ALine: AnsiString; out AName: string): Boolean;
+const
+  PREFIX = 'demo ';
+var
+  LLine: string;
+begin
+  LLine := string(ALine);
+  Result := SameText(Copy(LLine, 1, Length(PREFIX)), PREFIX);
+  AName := '';
+  if Result then
+    AName := Trim(Copy(LLine, Length(PREFIX) + 1, MaxInt)).DeQuotedString('"');
+  Result := Result and (AName <> '');
 end;
 
 class function TQ3CommandLine.IsSetCommand(const ALine: AnsiString): Boolean;

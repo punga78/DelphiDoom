@@ -162,8 +162,8 @@ begin
   // cl.serverTime (a server across the network, or a client with a window) runs between the snapshots
   if FSettings.State.HasServerTime then
     LServerTime := FSettings.State.ServerTime;
-  // stereo frame 0, not a demo
-  FMachine.Call(CG_DRAW_ACTIVE_FRAME, [LServerTime, 0, 0]);
+  // stereo frame 0; cg.demoPlayback turns the prediction off
+  FMachine.Call(CG_DRAW_ACTIVE_FRAME, [LServerTime, 0, Ord(FSettings.State.DemoPlaying)]);
   // CL_Frame: what cgame put in the command buffer runs
   if Assigned(FSettings.Buffer) then
     FSettings.Buffer.Execute;

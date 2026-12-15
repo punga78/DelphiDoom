@@ -22,8 +22,8 @@ uses
   System.SysUtils, DelphiDoom.Net.Transport.Intf, DelphiDoom.Console.Q3.Intf, DelphiDoom.Net.Q3.Intf,
   DelphiDoom.Net.Q3.EntityStateCodec, DelphiDoom.Net.Q3.PlayerStateCodec, DelphiDoom.Net.Q3.ServerMessageParser,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientPacketWriter,
-  DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.Input.Intf,
-  DelphiDoom.Quake3.ServerLink.Intf;
+  DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.ClientDemo.Intf,
+  DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.ServerLink.Intf;
 
 type
   /// <summary>Where the dummy client is on its way into the game</summary>
@@ -43,7 +43,8 @@ type
   ///   snapshots through the parser of the messages and every frame sends a user command: the one of the source it
   ///   is given (the keyboard and mouse of the window), otherwise one that walks forward and turns, so the player
   ///   is in the game and the bots have somebody to see. What the C does in CL_Frame splits in two calls to be put
-  ///   around the frame of the server: SendFrame before it and ReceiveFrame after
+  ///   around the frame of the server: SendFrame before it and ReceiveFrame after. It also records what a server
+  ///   sends in a demo, and plays one in place of a server (clc.demoplaying)
   /// </summary>
   TQ3DummyClient = class
   strict private
@@ -84,6 +85,10 @@ type
       FTimeNudge: TFunc<Integer>;
       FLoopback: Boolean;
       FSinceLastPacket: Integer;
+      FRecorder: IQ3ClientDemoRecorder;
+      FDemo: IQ3ClientDemoPlayback;
+    procedure SetRecorder(const ARecorder: IQ3ClientDemoRecorder);
+    function CommandTime(AMilliseconds: Integer): Integer;
     function CreateLocalLink(const AServer: TQ3Server): IQ3ServerLink;
     function IsReadyToSend(APrimed: Boolean): Boolean;
     procedure SendPacket;
@@ -121,6 +126,23 @@ type
     ///   CL_Disconnect of a connected client: "disconnect", sent three times as a datagram may be lost
     /// </summary>
     procedure LeaveServer;
+    /// <summary>The recorder of the demos; nil (the default): the client records nothing</summary>
+    property Recorder: IQ3ClientDemoRecorder read FRecorder write SetRecorder;
+    /// <summary>cls.state is CA_ACTIVE on a server and there is a recorder: "record" may start</summary>
+    function CanRecord: Boolean;
+    /// <summary>The demo starts with the gamestate of now; False when the file cannot be opened</summary>
+    function StartRecording(const AFileName: string): Boolean;
+    /// <summary>The demo being recorded is closed; nothing without one. Disconnect does it too</summary>
+    procedure StopRecording;
+    /// <summary>clc.demorecording</summary>
+    function IsRecording: Boolean;
+    /// <summary>
+    ///   The client leaves its server and plays the demo until the next Disconnect. False when the demo ends before
+    ///   its gamestate
+    /// </summary>
+    function PlayDemo(const ADemo: IQ3ClientDemoPlayback): Boolean;
+    /// <summary>The demo being played; nil on a server</summary>
+    property Demo: IQ3ClientDemoPlayback read FDemo;
     /// <summary>CL_SetCGameTime found the time of the snapshots going back (the ERR_DROP of the C)</summary>
     property TimeWentBack: Boolean read FTimeWentBack;
     /// <summary>The server has said "disconnect"</summary>
@@ -150,7 +172,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Net.Q3.Factory, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.Client.Types,
+  DelphiDoom.Net.Q3.Factory, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Types,
   DelphiDoom.Q3Host.ClientMessageSink,
   DelphiDoom.Net.Q3.ServerMessage.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ServerLink.Local;
 
@@ -185,6 +207,49 @@ begin
     FSink as IQ3ServerMessageSink);
   FWriter := TQ3ClientPacketWriter.Create(FState, FCoder);
   FNetwork := TQ3ClientNetwork.Create(ATransport, 1, ALoopback, FState, FParser, FWriter, FArguments, FCoder);
+  FNetwork.Recorder := FRecorder;
+end;
+
+procedure TQ3DummyClient.SetRecorder(const ARecorder: IQ3ClientDemoRecorder);
+begin
+  FRecorder := ARecorder;
+  if Assigned(FNetwork) then
+    FNetwork.Recorder := ARecorder;
+end;
+
+function TQ3DummyClient.CanRecord: Boolean;
+const
+  SNAPFLAG_NOT_ACTIVE = 2;
+begin
+  Result := Assigned(FRecorder) and Assigned(FNetwork) and (FPhase = TQ3DummyClientPhase.Playing) and
+    FState.SnapshotValid and (FState.SnapshotFlags and SNAPFLAG_NOT_ACTIVE = 0);
+end;
+
+function TQ3DummyClient.StartRecording(const AFileName: string): Boolean;
+begin
+  Result := CanRecord and FRecorder.Start(AFileName, FParser, FNetwork.ServerMessageSequence);
+end;
+
+procedure TQ3DummyClient.StopRecording;
+begin
+  if Assigned(FRecorder) then
+    FRecorder.Stop;
+end;
+
+function TQ3DummyClient.IsRecording: Boolean;
+begin
+  Result := Assigned(FRecorder) and FRecorder.IsRecording;
+end;
+
+function TQ3DummyClient.PlayDemo(const ADemo: IQ3ClientDemoPlayback): Boolean;
+begin
+  if not Assigned(ADemo) then
+    raise EArgumentNilException.Create('ADemo');
+  Disconnect;
+  FDemo := ADemo;
+  Result := FDemo.Start;
+  if Result then
+    FPhase := TQ3DummyClientPhase.Playing;
 end;
 
 function TQ3DummyClient.CreateLocalLink(const AServer: TQ3Server): IQ3ServerLink;
@@ -230,6 +295,9 @@ end;
 
 procedure TQ3DummyClient.Disconnect;
 begin
+  // CL_Disconnect: the demo being recorded ends, the one being played is closed
+  StopRecording;
+  FDemo := nil;
   FreeConnection;
   FState.ResetConnection;
   FPhase := TQ3DummyClientPhase.Waiting;
@@ -285,6 +353,10 @@ end;
 
 destructor TQ3DummyClient.Destroy;
 begin
+  StopRecording;
+  FRecorder := nil;
+  // it fills the state
+  FDemo := nil;
   FreeConnection;
   FStateIntf := nil;
   inherited Destroy;
@@ -293,8 +365,18 @@ end;
 function TQ3DummyClient.GetServerMessageSequence: Integer;
 begin
   Result := 0;
-  if Assigned(FNetwork) then
+  if Assigned(FDemo) then
+    Result := FDemo.ServerMessageSequence
+  else if Assigned(FNetwork) then
     Result := FNetwork.ServerMessageSequence;
+end;
+
+function TQ3DummyClient.CommandTime(AMilliseconds: Integer): Integer;
+begin
+  if Assigned(FDemo) then
+    Result := FState.ServerTime
+  else
+    Result := FLink.CommandTime(AMilliseconds);
 end;
 
 procedure TQ3DummyClient.AddWalkCommand(AMilliseconds: Integer);
@@ -315,7 +397,7 @@ var
   LContext: TQ3CommandContext;
 begin
   LContext := Default(TQ3CommandContext);
-  LContext.ServerTime := FLink.CommandTime(AMilliseconds);
+  LContext.ServerTime := CommandTime(AMilliseconds);
   LContext.Milliseconds := AMilliseconds;
   LContext.Weapon := FState.UserCmdValue;
   LContext.Sensitivity := FState.Sensitivity;
@@ -346,6 +428,14 @@ end;
 
 procedure TQ3DummyClient.SendFrame(AMilliseconds: Integer);
 begin
+  if Assigned(FDemo) then
+  begin
+    FDemo.AddRealTime(AMilliseconds);
+    // CL_CreateNewCommands runs in a demo too (cgame reads the commands); CL_WritePacket sends nothing
+    if (FPhase = TQ3DummyClientPhase.Playing) and Assigned(FCommands) then
+      AddSourceCommand(AMilliseconds);
+    Exit;
+  end;
   if not Assigned(FNetwork) then
     Exit;
   Inc(FSilent, AMilliseconds);
@@ -398,6 +488,12 @@ end;
 
 procedure TQ3DummyClient.ReceiveFrame;
 begin
+  if Assigned(FDemo) then
+  begin
+    FDemo.Frame;
+    CountSnapshot;
+    Exit;
+  end;
   if not Assigned(FNetwork) then
     Exit;
   if FNetwork.Poll > 0 then
