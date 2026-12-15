@@ -1,14 +1,13 @@
-# TEMPORARY HARNESS (issues #149, #152, #153, #154): applies the parity hooks of lights, doors and
-# platforms (variant H) or of the planes (variant P) to the tree of ONE game, so that the patch can
-# be written with `git diff`. The patches in this folder were produced with it:
+# TEMPORARY HARNESS (issues #149-#154, #271): applies the savegame hook (variant S) to the tree of ONE game, so that the patch can
+# be written with `git diff`. The variants H and P (lights, doors, platforms, planes) were removed with Tools\Verifica\149, 152, 153, 154. The patches in this folder were produced with it:
 #
-#   .\Tools\Verifica\harness\Prepara-Patch.ps1 -Game Heretic -Variant H     # then: git diff > hook-heretic-all.patch
+#   .\Tools\Verifica\harness\Prepara-Patch.ps1 -Game Heretic -Variant S     # then: git diff > hook-heretic-save.patch
 #   git checkout -- .                                                       # (only files touched by the script)
 #
 # Files are read and written as ISO-8859-1 so that every byte (and every CRLF) stays as it was.
 param(
   [Parameter(Mandatory = $true)][ValidateSet('Doom', 'Heretic', 'Strife', 'Hexen')][string]$Game,
-  [Parameter(Mandatory = $true)][ValidateSet('H', 'P', 'S')][string]$Variant
+  [Parameter(Mandatory = $true)][ValidateSet('S')][string]$Variant
 )
 
 $ErrorActionPreference = 'Stop'
@@ -58,62 +57,7 @@ function Edit-File([string]$Path, [scriptblock]$Edit) {
 
 $dpr = "IdTech1\$Game\${Game}32.dpr"
 
-if ($Variant -eq 'H') {
-  # --- platforms: the patches of the issue #154 (they also add plat_parity to the .dpr) ---
-  & git apply "Tools\Verifica\154\hook-$($Game.ToLower())32.patch"
-  if ($LASTEXITCODE -ne 0) { throw "git apply of the platform hook failed" }
-
-  # --- lights and doors of the scripted flavour (IdTech1\Base\udmf_*.pas, every game): the hunks of Doom ---
-  & git apply --include=IdTech1\Base/udmf_lights.pas "Tools\Verifica\149\hook-doom32.patch"
-  if ($LASTEXITCODE -ne 0) { throw "git apply of udmf_lights failed" }
-  & git apply --include=IdTech1\Base/udmf_doors.pas "Tools\Verifica\152\hook-doom32.patch"
-  if ($LASTEXITCODE -ne 0) { throw "git apply of udmf_doors failed" }
-
-  if ($Game -ne 'Hexen') {
-    # --- classic lights ---
-    Edit-File "$Game\p_lights.pas" {
-      param($t)
-      $t = Add-ImplementationUses $t 'light_parity'
-      $t = Wrap-Procedure $t 'T_FireFlicker' 'LP_FireFlicker(<arg>, @<new>);'
-      $t = Wrap-Procedure $t 'T_LightFlash' 'LP_LightFlash(<arg>, @<new>);'
-      $t = Wrap-Procedure $t 'T_StrobeFlash' 'LP_StrobeFlash(<arg>, @<new>);'
-      $t = Wrap-Procedure $t 'T_Glow' 'LP_Glow(<arg>, @<new>);'
-      return $t
-    }
-    # --- classic doors ---
-    Edit-File "$Game\p_doors.pas" {
-      param($t)
-      $t = Add-ImplementationUses $t 'door_parity'
-      $t = Wrap-Procedure $t 'T_VerticalDoor' 'DP_Classic(<arg>, @<new>);'
-      return $t
-    }
-  }
-
-  # --- the .dpr: the units of the harness after plat_parity ---
-  Edit-File $dpr {
-    param($t)
-    $m = [regex]::Match($t, "(?m)^  plat_parity in 'Tools\\Verifica\\154\\plat_parity.pas',\r?\n")
-    if (-not $m.Success) { throw "plat_parity not found in $dpr" }
-    $nl = if ($m.Value.EndsWith("`r`n")) { "`r`n" } else { "`n" }
-    $add = "  light_parity in 'Tools\Verifica\149\light_parity.pas',$nl" +
-      "  DelphiDoom.Tests.Thinkers.DoorFakes in 'Tests\Source\DelphiDoom.Tests.Thinkers.DoorFakes.pas',$nl" +
-      "  DelphiDoom.Tests.Thinkers.OldDoors in 'Tests\Source\DelphiDoom.Tests.Thinkers.OldDoors.pas',$nl" +
-      "  door_parity in 'Tools\Verifica\152\door_parity.pas',$nl" +
-      "  harness_exit in 'Tools\Verifica\harness\harness_exit.pas',$nl"
-    return $t.Substring(0, $m.Index + $m.Length) + $add + $t.Substring($m.Index + $m.Length)
-  }
-
-  # --- clean exit: G_Ticker asks harness_exit ---
-  Edit-File "$Game\g_game.pas" {
-    param($t)
-    $t = Add-ImplementationUses $t 'harness_exit'
-    $m = [regex]::Match($t, '(?ms)^class procedure TGameRoutines\.G_Ticker;.*?^begin\r?\n')
-    if (-not $m.Success) { throw "G_Ticker not found" }
-    $nl = if ($m.Value.EndsWith("`r`n")) { "`r`n" } else { "`n" }
-    return $t.Substring(0, $m.Index + $m.Length) + "  HarnessExitCheck(gametic);$nl" + $t.Substring($m.Index + $m.Length)
-  }
-}
-elseif ($Variant -eq 'S') {
+if ($Variant -eq 'S') {
   # --- savegames: the hook of harness_sweep in G_Ticker (issue #271: the hook is in TGameRoutines.G_Ticker of IdTech1\<Game>\g_game.pas) ---
   Edit-File $dpr {
     param($t)
@@ -145,21 +89,6 @@ elseif ($Variant -eq 'S') {
     if (-not $m.Success) { $m = [regex]::Match($t, '\r?\nend\.\s*$') }
     if (-not $m.Success) { throw "end of unit not found" }
     return $t.Substring(0, $m.Index) + $nl + "{`$I ..\..\Tools\Verifica\harness\harness_save_$inc.inc}" + $nl + $t.Substring($m.Index)
-  }
-}
-else {
-  # --- planes: plane_parity in the .dpr, PP_Run after ComposeEngine ---
-  Edit-File $dpr {
-    param($t)
-    $m = [regex]::Match($t, "(?m)^  DelphiDoom.Thinkers.Platform.Factory in '[^']+',\r?\n")
-    if (-not $m.Success) { throw "anchor not found in $dpr" }
-    $nl = if ($m.Value.EndsWith("`r`n")) { "`r`n" } else { "`n" }
-    $t = $t.Substring(0, $m.Index + $m.Length) +
-      "  plane_parity in 'Tools\Verifica\153\plane_parity.pas',$nl" + $t.Substring($m.Index + $m.Length)
-    $m = [regex]::Match($t, '(?m)^  ComposeEngine;\r?\n')
-    if (-not $m.Success) { throw "ComposeEngine not found in $dpr" }
-    $nl = if ($m.Value.EndsWith("`r`n")) { "`r`n" } else { "`n" }
-    return $t.Substring(0, $m.Index + $m.Length) + "  PP_Run;$nl" + $t.Substring($m.Index + $m.Length)
   }
 }
 Write-Host "Hook $Variant applied to $Game"
