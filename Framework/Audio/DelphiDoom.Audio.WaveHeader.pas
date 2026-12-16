@@ -51,7 +51,7 @@ type
 
   /// <summary>
   ///   The reading of the header of a WAV file with the rules of the sound cache of Doom 3, which are not those of a
-  ///   general reader (<c>Framework\Sound</c> decodes any WAV; <c>TSfxWaveParser</c> reads the sound effects of the
+  ///   general reader (<c>Framework\Audio\Formati\Sound</c> decodes any WAV; <c>TSfxWaveParser</c> reads the sound effects of the
   ///   Doom engine): PCM only; the <c>fmt </c> chunk is looked for in steps of 8 bytes from the offset 12 and
   ///   the other chunks are <b>not</b> skipped by their size (a chunk before <c>fmt </c> only works if it has no
   ///   data); the data chunk is looked for byte by byte from the offset 16; a data size of $FFFFFFFF is

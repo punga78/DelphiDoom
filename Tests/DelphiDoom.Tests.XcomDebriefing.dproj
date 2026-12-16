@@ -60,7 +60,7 @@
     <PropertyGroup Condition="'$(Base)'!=''">
         <DCC_Define>TESTINSIGHT_OFF;$(DCC_Define)</DCC_Define>
         <DCC_UnitSearchPath>..\Framework\Bytes;..\Framework\Clock;..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\Games\Xcom\Debriefing;..\Games\Xcom\Strategy;..\Games\Xcom\Geoscape;..\Games\Xcom\Basescape;..\Games\Xcom\Menu;..\Games\Xcom\Audio;..\Games\Xcom\Battle;..\Games\Xcom\Battlescape;..\Games\Xcom\Engine;..\Games\Xcom\Ui;..\Games\Xcom\Surface;..\Games\Xcom\Formats;..\Framework\Flic;..\Games\Xcom\Save;..\Games\Xcom\Mod;..\Framework\Yaml;..\Framework\Png;..\Framework\Zlib;..\Framework\Platform;..\Framework\Video;..\Framework\Palette;..\Framework\CommandLine;.\Source;..\Framework\AudioMix;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
-        <DCC_IncludePath>..\Framework\Sndfile;..\..\Skema\SupervisioneNats\lib\DUnitX\Source;$(DCC_IncludePath)</DCC_IncludePath>
+        <DCC_IncludePath>..\Framework\Audio\Formati\Sndfile;..\..\Skema\SupervisioneNats\lib\DUnitX\Source;$(DCC_IncludePath)</DCC_IncludePath>
         <DCC_ObjPath>$(DCC_ObjPath)</DCC_ObjPath>
         <DCC_ExeOutput>..\bin\$(Platform)\$(Config)\Tests</DCC_ExeOutput>
         <DCC_DcuOutput>..\dcu\$(Platform)\$(Config)\Tests\XcomDebriefing</DCC_DcuOutput>

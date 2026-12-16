@@ -2,7 +2,7 @@
 
 > Note per Claude e paragrafi di dettaglio (issue #178): [CLAUDE.md](CLAUDE.md).
 
-Estrazione del compilatore e dell'interprete di Pascal Script (ex `SCRIPT\`, ora `Framework\PascalScript\` e `Framework\ScriptHost\`) in una DLL con interfaccia COM-style, secondo il modello di `Framework\Zlib`, `Framework\Xmi`, `Framework\Mp3`.
+Estrazione del compilatore e dell'interprete di Pascal Script (ex `SCRIPT\`, ora `Framework\PascalScript\` e `Framework\ScriptHost\`) in una DLL con interfaccia COM-style, secondo il modello di `Framework\Zlib`, `Framework\Audio\Midi\Xmi`, `Framework\Audio\Formati\Mp3`.
 Questo documento contiene la **Fase 1** (analisi delle dipendenze) e descrive la **fetta verticale** della Fase 2 consegnata.
 
 ## Stato
@@ -48,7 +48,7 @@ Le sole uscite dal nucleo, ricavate confrontando ogni identificatore con le dich
 
 | Unit | `uses` che escono | Che cosa serve davvero | Isolamento |
 |---|---|---|---|
-| `ps_defs` | `{$I Doom32.inc}` | opzioni di codice (`Z1`, `ALIGN 8`, `H+`…) | `Framework\Script\Shim\Doom32.inc` (come `Framework\Mp3\Shim`) |
+| `ps_defs` | `{$I Doom32.inc}` | opzioni di codice (`Z1`, `ALIGN 8`, `H+`…) | `Framework\Script\Shim\Doom32.inc` (come `Framework\Audio\Formati\Mp3\Shim`) |
 | `ps_keywords` | `{$I Doom32.inc}` | idem | idem |
 | `ps_utils` | `d_delphi` (implementation) | `FreeAndNil` (c'è in `System.SysUtils`) e `CharPos` | `Framework\Script\Shim\d_delphi.pas` |
 | `ps_compiler` | `d_delphi` (implementation) | `CharPos` (23 chiamate, sempre con `TbtChar` e `TbtString`) | idem |
@@ -59,7 +59,7 @@ Le sole uscite dal nucleo, ricavate confrontando ogni identificatore con le dich
 | `uPSPreProcessor` | nessuna (RTL + nucleo) | — | può entrare così com'è (non in questa fetta) |
 | `uPSC_dateutils`, `uPSR_dateutils` | nessuna | — | possono entrare così come sono |
 
-Lo shim `d_delphi` ha **una sola funzione**, `CharPos`, in versione `AnsiChar`/`AnsiString` (l'originale è `Char`/`string`: passerebbe per UnicodeString e, con una code page a più byte, sposterebbe le posizioni). Ha lo stesso nome dell'unit del motore: il progetto che lo usa non deve avere `IdTech1\Common\` nel search path, e le due unit non possono stare nello stesso eseguibile (stessa regola di `Framework\Xmi\Shim`).
+Lo shim `d_delphi` ha **una sola funzione**, `CharPos`, in versione `AnsiChar`/`AnsiString` (l'originale è `Char`/`string`: passerebbe per UnicodeString e, con una code page a più byte, sposterebbe le posizioni). Ha lo stesso nome dell'unit del motore: il progetto che lo usa non deve avere `IdTech1\Common\` nel search path, e le due unit non possono stare nello stesso eseguibile (stessa regola di `Framework\Audio\Midi\Xmi\Shim`).
 
 `TbtString` è `AnsiString` (`ps_defs`, `DELPHI2009UP`): i byte del bytecode e dei sorgenti non passano mai da UnicodeString nel nucleo.
 
@@ -78,9 +78,9 @@ Che cosa fa ciascuna unit e perché non può stare nella DLL così com'è:
 
 ### Come isolare le uscite (riepilogo)
 
-1. Opzioni di compilazione: `Framework\Script\Shim\Doom32.inc` (stesso schema di `Framework\Mp3\Shim\Doom32.inc`).
-2. `d_delphi`: `Framework\Script\Shim\d_delphi.pas` (stesso schema di `Framework\Xmi\Shim\d_delphi.pas`, che ha 2 routine; qui 1).
-3. `i_system` (`I_Error`/`I_Warning`) non serve: il nucleo non li chiama. Se in futuro entrassero `ps_dll`/`ps_serializer`, servirebbe lo shim `i_system` di `Framework\Mp3\Shim` (che lancia eccezione invece di terminare il programma).
+1. Opzioni di compilazione: `Framework\Script\Shim\Doom32.inc` (stesso schema di `Framework\Audio\Formati\Mp3\Shim\Doom32.inc`).
+2. `d_delphi`: `Framework\Script\Shim\d_delphi.pas` (stesso schema di `Framework\Audio\Midi\Xmi\Shim\d_delphi.pas`, che ha 2 routine; qui 1).
+3. `i_system` (`I_Error`/`I_Warning`) non serve: il nucleo non li chiama. Se in futuro entrassero `ps_dll`/`ps_serializer`, servirebbe lo shim `i_system` di `Framework\Audio\Formati\Mp3\Shim` (che lancia eccezione invece di terminare il programma).
 4. Nessun codice del nucleo è stato modificato.
 
 ### Stima per portare tutto

@@ -133,7 +133,7 @@ Valore altissimo: tutto cio' che si sa viene da un copione automatico. **Build**
 ### B4. Audio e musica — **mai ascoltati**
 - [ ] **Comando**: `bin\Win32\Release\Radix\Radix32.exe -warp 1 1` (senza `-nomusic` ne' `-nosound`).
 - **Fare**: ascoltare titolo, E1M1, motore della navetta, **sirena** (scudo sotto un quarto con un nemico che vede la navetta entro 2048 unita'), armi, urti, debriefing.
-- **Osservare**: la musica (moduli ProTracker, tracker di `Framework\Mikmod`) suona senza scatti; il motore e' udibile sopra gli altri suoni, la sirena parte; i suoni degli urti; nota: resta senza suono `slop` (un'uscita su otto).
+- **Osservare**: la musica (moduli ProTracker, tracker di `Framework\Audio\Formati\Mikmod`) suona senza scatti; il motore e' udibile sopra gli altri suoni, la sirena parte; i suoni degli urti; nota: resta senza suono `slop` (un'uscita su otto).
 
 ### B5. Fine di E1M8, E1M9 e livelli 2..9
 - [ ] **Comando**: `bin\Win32\Release\Radix\Radix32.exe -warp 1 9` (poi `-warp 1 2` ... `1 8`).
@@ -225,7 +225,7 @@ Valore altissimo: tutto cio' che si sa viene da un copione automatico. **Build**
 
 ### E2. Audio AdLib — solo contato
 - [ ] **Comando**: come E1 (senza `-nosound`; per spegnere l'AdLib `noal`, con o senza `-`).
-- **Osservare**: gli effetti e la musica AdLib (emulatore `Framework\Opl`) sono quelli del gioco DOS, niente scatti. (L'audio digitalizzato Sound Blaster non e' portato: lo shareware non ha i dati; la musica di `SD_StartMusic` non e' scritta.)
+- **Osservare**: gli effetti e la musica AdLib (emulatore `Framework\Audio\Midi\Opl`) sono quelli del gioco DOS, niente scatti. (L'audio digitalizzato Sound Blaster non e' portato: lo shareware non ha i dati; la musica di `SD_StartMusic` non e' scritta.)
 
 ### E3. Mouse vero
 - [ ] **Comando**: come E1; nel pannello di controllo scegliere il mouse come controllo.
@@ -255,7 +255,7 @@ Valore altissimo: tutto cio' che si sa viene da un copione automatico. **Build**
 
 ### F3. Audio — non ascoltato
 - [ ] **Comando**: `bin\Win32\Release\Greed\Greed32.exe -play 0 -nomouse -musicvol 6 -sfxvol 6 -audiostats`
-- **Osservare**: effetti (WAV con volume e pan) e musica (moduli tracker di `Framework\Mikmod`) senza scatti; `-audiostats` alla fine stampa i buffer suonati (nei test: 254 buffer, 260096 frame).
+- **Osservare**: effetti (WAV con volume e pan) e musica (moduli tracker di `Framework\Audio\Formati\Mikmod`) senza scatti; `-audiostats` alla fine stampa i buffer suonati (nei test: 254 buffer, 260096 frame).
 
 ### F4. Mouse di sistema
 - [ ] **Comando**: `bin\Win32\Release\Greed\Greed32.exe -play 0` (senza `-nomouse`).

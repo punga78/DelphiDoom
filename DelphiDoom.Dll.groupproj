@@ -10,10 +10,10 @@
         <Projects Include="Framework\Jpeg\DDJpeg.dproj">
             <Dependencies/>
         </Projects>
-        <Projects Include="Framework\Mikmod\DDMikmod.dproj">
+        <Projects Include="Framework\Audio\Formati\Mikmod\DDMikmod.dproj">
             <Dependencies/>
         </Projects>
-        <Projects Include="Framework\Mp3\DDMp3.dproj">
+        <Projects Include="Framework\Audio\Formati\Mp3\DDMp3.dproj">
             <Dependencies/>
         </Projects>
         <Projects Include="Framework\Png\DDPng.dproj">
@@ -22,13 +22,13 @@
         <Projects Include="Framework\Script\DDScript.dproj">
             <Dependencies/>
         </Projects>
-        <Projects Include="Framework\Sndfile\DDSndfile.dproj">
+        <Projects Include="Framework\Audio\Formati\Sndfile\DDSndfile.dproj">
             <Dependencies/>
         </Projects>
         <Projects Include="Framework\Wad\DDWad.dproj">
             <Dependencies/>
         </Projects>
-        <Projects Include="Framework\Xmi\DDXmi.dproj">
+        <Projects Include="Framework\Audio\Midi\Xmi\DDXmi.dproj">
             <Dependencies/>
         </Projects>
         <Projects Include="Framework\Zlib\DDZlib.dproj">
@@ -61,22 +61,22 @@
         <MSBuild Projects="Framework\Jpeg\DDJpeg.dproj" Targets="Make"/>
     </Target>
     <Target Name="DDMikmod">
-        <MSBuild Projects="Framework\Mikmod\DDMikmod.dproj"/>
+        <MSBuild Projects="Framework\Audio\Formati\Mikmod\DDMikmod.dproj"/>
     </Target>
     <Target Name="DDMikmod:Clean">
-        <MSBuild Projects="Framework\Mikmod\DDMikmod.dproj" Targets="Clean"/>
+        <MSBuild Projects="Framework\Audio\Formati\Mikmod\DDMikmod.dproj" Targets="Clean"/>
     </Target>
     <Target Name="DDMikmod:Make">
-        <MSBuild Projects="Framework\Mikmod\DDMikmod.dproj" Targets="Make"/>
+        <MSBuild Projects="Framework\Audio\Formati\Mikmod\DDMikmod.dproj" Targets="Make"/>
     </Target>
     <Target Name="DDMp3">
-        <MSBuild Projects="Framework\Mp3\DDMp3.dproj"/>
+        <MSBuild Projects="Framework\Audio\Formati\Mp3\DDMp3.dproj"/>
     </Target>
     <Target Name="DDMp3:Clean">
-        <MSBuild Projects="Framework\Mp3\DDMp3.dproj" Targets="Clean"/>
+        <MSBuild Projects="Framework\Audio\Formati\Mp3\DDMp3.dproj" Targets="Clean"/>
     </Target>
     <Target Name="DDMp3:Make">
-        <MSBuild Projects="Framework\Mp3\DDMp3.dproj" Targets="Make"/>
+        <MSBuild Projects="Framework\Audio\Formati\Mp3\DDMp3.dproj" Targets="Make"/>
     </Target>
     <Target Name="DDPng">
         <MSBuild Projects="Framework\Png\DDPng.dproj"/>
@@ -97,13 +97,13 @@
         <MSBuild Projects="Framework\Script\DDScript.dproj" Targets="Make"/>
     </Target>
     <Target Name="DDSndfile">
-        <MSBuild Projects="Framework\Sndfile\DDSndfile.dproj"/>
+        <MSBuild Projects="Framework\Audio\Formati\Sndfile\DDSndfile.dproj"/>
     </Target>
     <Target Name="DDSndfile:Clean">
-        <MSBuild Projects="Framework\Sndfile\DDSndfile.dproj" Targets="Clean"/>
+        <MSBuild Projects="Framework\Audio\Formati\Sndfile\DDSndfile.dproj" Targets="Clean"/>
     </Target>
     <Target Name="DDSndfile:Make">
-        <MSBuild Projects="Framework\Sndfile\DDSndfile.dproj" Targets="Make"/>
+        <MSBuild Projects="Framework\Audio\Formati\Sndfile\DDSndfile.dproj" Targets="Make"/>
     </Target>
     <Target Name="DDWad">
         <MSBuild Projects="Framework\Wad\DDWad.dproj"/>
@@ -115,13 +115,13 @@
         <MSBuild Projects="Framework\Wad\DDWad.dproj" Targets="Make"/>
     </Target>
     <Target Name="DDXmi">
-        <MSBuild Projects="Framework\Xmi\DDXmi.dproj"/>
+        <MSBuild Projects="Framework\Audio\Midi\Xmi\DDXmi.dproj"/>
     </Target>
     <Target Name="DDXmi:Clean">
-        <MSBuild Projects="Framework\Xmi\DDXmi.dproj" Targets="Clean"/>
+        <MSBuild Projects="Framework\Audio\Midi\Xmi\DDXmi.dproj" Targets="Clean"/>
     </Target>
     <Target Name="DDXmi:Make">
-        <MSBuild Projects="Framework\Xmi\DDXmi.dproj" Targets="Make"/>
+        <MSBuild Projects="Framework\Audio\Midi\Xmi\DDXmi.dproj" Targets="Make"/>
     </Target>
     <Target Name="DDZlib">
         <MSBuild Projects="Framework\Zlib\DDZlib.dproj"/>

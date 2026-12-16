@@ -78,16 +78,16 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `Framework\Input` | 11 | 0 | 71 |
 | `Framework\Jpeg` | 37 | 1 | 116 |
 | `Framework\Logging` | 5 | 0 | 16 |
-| `Framework\M2m` | 10 | 0 | 21 |
+| `Framework\Audio\Midi\M2m` | 10 | 0 | 21 |
 | `Framework\MathCore` | 89 | 0 | 1455 |
-| `Framework\Midi` | 9 | 0 | 25 |
-| `Framework\Mikmod` | 28 | 1 | 148 |
+| `Framework\Audio\Midi\Midi` | 9 | 0 | 25 |
+| `Framework\Audio\Formati\Mikmod` | 28 | 1 | 148 |
 | `Framework\Models` | 121 | 0 | 906 |
-| `Framework\Mp3` | 24 | 1 | 472 |
+| `Framework\Audio\Formati\Mp3` | 24 | 1 | 472 |
 | `Framework\NetTransport` | 5 | 0 | 12 |
-| `Framework\Ogg` | 7 | 0 | 35 |
+| `Framework\Audio\Formati\Ogg` | 7 | 0 | 35 |
 | `Framework\OpenGlBinding` | 12 | 0 | 247 |
-| `Framework\Opl` | 13 | 0 | 99 |
+| `Framework\Audio\Midi\Opl` | 13 | 0 | 99 |
 | `Framework\Palette` | 25 | 0 | 81 |
 | `Framework\Platform` | 21 | 0 | 91 |
 | `Framework\Png` | 26 | 1 | 80 |
@@ -96,13 +96,13 @@ Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di
 | `Framework\Script` | 13 | 1 | 128 |
 | `Framework\ScriptHost` | 78 | 0 | 1368 |
 | `Framework\Serializer` | 14 | 0 | 73 |
-| `Framework\Sndfile` | 6 | 1 | 20 |
-| `Framework\Sound` | 49 | 0 | 158 |
+| `Framework\Audio\Formati\Sndfile` | 6 | 1 | 20 |
+| `Framework\Audio\Formati\Sound` | 49 | 0 | 158 |
 | `Framework\Texture` | 33 | 0 | 92 |
 | `Framework\Threading` | 10 | 0 | 36 |
 | `Framework\Video` | 29 | 0 | 140 |
 | `Framework\Wad` | 58 | 1 | 483 |
-| `Framework\Xmi` | 20 | 1 | 58 |
+| `Framework\Audio\Midi\Xmi` | 20 | 1 | 58 |
 | `Framework\Yaml` | 25 | 0 | 583 |
 | `Framework\Zlib` | 8 | 1 | 37 |
 | `Games\Greed` | 172 | 1 | 975 |
@@ -312,13 +312,13 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 
 - `Framework\Ddc\ddc.dpr`
 - `Framework\Jpeg\DDJpeg.dpr`
-- `Framework\Mikmod\DDMikmod.dpr`
-- `Framework\Mp3\DDMp3.dpr`
+- `Framework\Audio\Formati\Mikmod\DDMikmod.dpr`
+- `Framework\Audio\Formati\Mp3\DDMp3.dpr`
 - `Framework\Png\DDPng.dpr`
 - `Framework\Script\DDScript.dpr`
-- `Framework\Sndfile\DDSndfile.dpr`
+- `Framework\Audio\Formati\Sndfile\DDSndfile.dpr`
 - `Framework\Wad\DDWad.dpr`
-- `Framework\Xmi\DDXmi.dpr`
+- `Framework\Audio\Midi\Xmi\DDXmi.dpr`
 - `Framework\Zlib\DDZlib.dpr`
 - `Games\Greed\Greed32.dpr`
 - `Games\Keen\Keen32.dpr`

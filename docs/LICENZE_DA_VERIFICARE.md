@@ -137,4 +137,4 @@ Codice nato per questo repository (caratteri di sistema, overlay dei font, file 
 
 ### Fuori dall'ambito dello script (gia' v3 o successive, non normalizzate)
 
-Le unit derivate da OpenXcom che stanno fuori da `Games\` (`Framework\Opl` con XcomAdlib.*, `Framework\GameHost`, `Framework\Flic`, `Framework\Bytes`, `Framework\AudioMix`, `Framework\Cinematic\Flic`) hanno gia' *GPL v3 or later* e non sono state toccate (`Opl` ha anche il mopl LGPL 2.1 da conservare; `Bytes` ha unit con entrambe le diciture). Le terze parti di `Games\Xcom\Surface` (SDL_gfx zlib/LGPL) conservano la propria licenza.
+Le unit derivate da OpenXcom che stanno fuori da `Games\` (`Framework\Audio\Midi\Opl` con XcomAdlib.*, `Framework\GameHost`, `Framework\Flic`, `Framework\Bytes`, `Framework\AudioMix`, `Framework\Cinematic\Flic`) hanno gia' *GPL v3 or later* e non sono state toccate (`Opl` ha anche il mopl LGPL 2.1 da conservare; `Bytes` ha unit con entrambe le diciture). Le terze parti di `Games\Xcom\Surface` (SDL_gfx zlib/LGPL) conservano la propria licenza.

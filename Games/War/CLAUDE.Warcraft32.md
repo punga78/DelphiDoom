@@ -95,9 +95,9 @@ field e la nebbia in `TWarModelSnapshot`, non usato dal programma; boschi, strad
 
 ## Musica sul MIDI di Windows (ondata 7, #203)
 
-`-music midi|none` (predefinito `midi`): `TWarMusicFactory.CreateWindowsMidiOutput` (`TMidiWinShortOutput`, `Framework\Midi`, MIDI
+`-music midi|none` (predefinito `midi`): `TWarMusicFactory.CreateWindowsMidiOutput` (`TMidiWinShortOutput`, `Framework\Audio\Midi\Midi`, MIDI
 mapper) + `TWarMidiMusicSynth` (`IWarMusicSynth` e `IWarMusicDevice`) al posto del sintetizzatore muto; il player tiene il tempo
-(la dissolvenza va sul controller 7 dei canali) e i brani sono gli XMID di `DATA.WAR` convertiti da `Framework\Xmi`. Il dispositivo
+(la dissolvenza va sul controller 7 dei canali) e i brani sono gli XMID di `DATA.WAR` convertiti da `Framework\Audio\Midi\Xmi`. Il dispositivo
 si apre solo nella strada con la finestra, senza `-nosound` e senza `-script` (`CreateMusicSynth` nel composition root): headless
 e script restano muti. Gli eventi partono a blocchi da 23 ms dell'uscita PCM (quindi `-nosound` toglie la musica). `TWarSceneAudio`
 ricorda l'ultima richiesta sul brano fatta durante il rigioco (`Muted`) e la fa alla fine: un salvataggio caricato ha la sua

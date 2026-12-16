@@ -13,7 +13,7 @@
                   "" o "Zlib" = Tests\DelphiDoom.Tests (il progetto di zlib).
   -Cartella       cartella dei sorgenti da misurare: tutte le *.pas della cartella. Senza, si misurano le unit
                   che il .dpr di test compila dalla cartella della sua libreria (<Modulo>\<Nome>, <Modulo>\<A>\<B> per
-                  "A.B"; Sndfile anche Framework\Sound): le librerie da cui dipende contano nel loro progetto.
+                  "A.B"; Sndfile anche Framework\Audio\Formati\Sound): le librerie da cui dipende contano nel loro progetto.
   -Tutti          esegue tutti i progetti di test elencati in Tools\build.bat (variabile TESTS) uno dopo l'altro
                   e scrive un riepilogo in logs\copertura\riepilogo.txt.
   -SenzaCompilare usa l'eseguibile gia' in bin\Win32\Debug\Tests, che deve essere compilato in Debug (senza questa
@@ -70,7 +70,7 @@ function Get-LibraryFolder([string]$Key) {
 }
 $ownedFolders = @{
   'Zlib'    = @('Framework\Zlib')
-  'Sndfile' = @('Framework\Sndfile', 'Framework\Sound')   # the engine that the game uses is Framework\Sound
+  'Sndfile' = @('Framework\Audio\Formati\Sndfile', 'Framework\Audio\Formati\Sound')   # the engine that the game uses is Framework\Audio\Formati\Sound
   'Common'  = @('IdTech1\Common')
 }
 

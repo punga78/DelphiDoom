@@ -1,7 +1,7 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: xcom audio library - WAV, OGG Vorbis, FLAC and the other sound  }
-{  files as samples of the mixer, on the decoders of Framework\Sound Derived   }
+{  files as samples of the mixer, on the decoders of Framework\Audio\Formati\Sound Derived }
 {  from OpenXcom (the OpenXcom Developers), available under the GNU General    }
 {  Public License, version 3 or (at your option) any later version; see        }
 {  Games\Xcom\Formats\README.md for the license of this unit                   }
@@ -16,7 +16,7 @@ uses
 
 type
   /// <summary>
-  ///   IXcomSampleDecoder on an ISndfile (Framework\Sound): the file is opened by its content as SDL_mixer does, read as
+  ///   IXcomSampleDecoder on an ISndfile (Framework\Audio\Formati\Sound): the file is opened by its content as SDL_mixer does, read as
   ///   16 bit, mono is played on both sides, more than two channels keep the first two, and the rate becomes the one
   ///   of the mixer (TXcomResampler)
   /// </summary>

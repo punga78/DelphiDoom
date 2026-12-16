@@ -1,7 +1,7 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: xcom audio library - a music made of a module (MOD, S3M, XM,    }
-{  IT) played by the tracker of Framework\Mikmod Derived from OpenXcom (the    }
+{  IT) played by the tracker of Framework\Audio\Formati\Mikmod Derived from OpenXcom (the }
 {  OpenXcom Developers), available under the GNU General Public License,       }
 {  version 3 or (at your option) any later version; see                        }
 {  Games\Xcom\Formats\README.md for the license of this unit                   }
@@ -19,7 +19,7 @@ uses
 type
   /// <summary>
   ///   A module music. The tracker makes the samples when the mixer asks for them (no thread and no device of its
-  ///   own: Framework\Mikmod gives the sequencer and the mixer of the channels, the output is the mixer of the game)
+  ///   own: Framework\Audio\Formati\Mikmod gives the sequencer and the mixer of the channels, the output is the mixer of the game)
   /// </summary>
   TXcomTrackerTrack = class(TInterfacedObject, IXcomMusicTrack, IXcomMusicPreparation)
   strict private

@@ -228,7 +228,7 @@ begin
   LLog := TLogFactory.CreateLog(nil, nil);
   FLibrary := TWarAudioFactory.CreateLibrary(FArchive, FCatalog);
   FMixer := TWarAudioFactory.CreateMixer(FLibrary);
-  // the songs are read and followed (the timeline of Framework\Midi) and sent to the MIDI of Windows: the SoundFont synth of
+  // the songs are read and followed (the timeline of Framework\Audio\Midi\Midi) and sent to the MIDI of Windows: the SoundFont synth of
   // the remake has no declared license and is not ported (see Games\War\CLAUDE.md)
   FMusic := TWarMusicFactory.CreatePlayer(CreateMusicSynth, TWarMusicFactory.CreateTimeline(LLog));
   FSceneAudioObject := TWarSceneAudio.Create(FLibrary, FMixer, FMusic);

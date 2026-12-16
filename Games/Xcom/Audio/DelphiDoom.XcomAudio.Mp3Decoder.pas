@@ -1,7 +1,7 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: xcom audio library - MP3 files as samples of the mixer, on the  }
-{  decoder of Framework\Mp3 Derived from OpenXcom (the OpenXcom Developers),   }
+{  decoder of Framework\Audio\Formati\Mp3 Derived from OpenXcom (the OpenXcom Developers), }
 {  available under the GNU General Public License, version 3 or (at your       }
 {  option) any later version; see Games\Xcom\Formats\README.md for the license }
 {  of this unit                                                                }
@@ -16,7 +16,7 @@ uses
 
 type
   /// <summary>
-  ///   IXcomSampleDecoder on an IMp3 (Framework\Mp3): a file with an ID3 tag or with the sync of a layer III frame is
+  ///   IXcomSampleDecoder on an IMp3 (Framework\Audio\Formati\Mp3): a file with an ID3 tag or with the sync of a layer III frame is
   ///   decoded whole to 16 bit stereo at the rate of the mixer
   /// </summary>
   TXcomMp3Decoder = class(TInterfacedObject, IXcomSampleDecoder)

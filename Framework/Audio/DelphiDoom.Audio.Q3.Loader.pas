@@ -17,7 +17,7 @@ uses
 type
   /// <summary>
   ///   S_LoadSound: the bytes of a file become the 16 bit mono samples of an effect at the
-  ///   rate of the device. The container is read by an ISndfile (Framework\Sound), not by the
+  ///   rate of the device. The container is read by an ISndfile (Framework\Audio\Formati\Sound), not by the
   ///   RIFF scanner of snd_mem.c
   /// </summary>
   TQ3SoundLoader = class
