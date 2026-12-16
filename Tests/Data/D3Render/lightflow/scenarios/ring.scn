@@ -1,0 +1,65 @@
+# Sixth slice (#255): the flow of lights through the portals of four rooms in a ring (ring.proc: areas 0 1 2 3 around the
+# point 128 128, portals 0-1, 1-2, 3-2, 0-3 in the middle of the walls, a solid volume at x < 0 below y 128).
+# Written for the repository (GPL v2 or later); distances kept away from the -0.1 and 1 of the flow and from the
+# planes of the stacks.
+proc ring.proc
+# 0: in area 0, sees area 2 through area 1 and through area 3: area 2 has two references
+light
+point 1
+origin 64 64 48
+radius 400 400 400
+prelight 1
+# 1: the same light without a prelight model: pushed down the tree (all four areas)
+light
+point 1
+origin 64 64 48
+radius 400 400 400
+# 2: a prelight model, but the material casts no shadows: pushed down the tree
+light
+point 1
+origin 64 64 48
+radius 400 400 400
+prelight 1
+casts 0
+# 3: the box of the light stops before the portals: they are clipped away by the planes of the light
+light
+point 1
+origin 64 64 48
+radius 40 40 40
+prelight 1
+# 4: half a unit from the portal to area 1 (crossed without clipping) and far from the one to area 3
+light
+point 1
+origin 127.5 64 48
+radius 400 400 400
+prelight 1
+# 5: the origin is in the solid volume: no area, no reference
+light
+point 1
+origin -50 40 48
+radius 400 400 400
+prelight 1
+# 6: the same origin with a light center in area 0
+light
+point 1
+origin -50 40 48
+center 100 0 0
+radius 400 400 400
+prelight 1
+# 7: a projected light toward +x from area 0: only the portal to area 1 is in its frustum
+light
+point 0
+origin 40 64 48
+target 400 0 0
+right 0 -100 0
+up 0 0 100
+start 10 0 0
+end 400 0 0
+prelight 1
+# 8: a turned point light in area 3 near the portal to area 2
+light
+point 1
+origin 60 190 40
+axis 0.8 0.6 0 -0.6 0.8 0 0 0 1
+radius 300 200 100
+prelight 1

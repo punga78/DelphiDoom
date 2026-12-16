@@ -71,6 +71,9 @@ const
   SSummaryRenderViews = 'render, %d views from the player: %d ambient surfaces, %d lights (%d projected, %d fog, ' +
     '%d blend), %d light surfaces (%d with triangles, %d lit indexes; %d of projected lights), %d shadows ' +
     '(%d volumes: %d turbo, %d static, %d prelight; %d of md5 models, %d of projected lights), %d interactions';
+  SSummaryRenderFlow = 'render lights and passes: %d lights, %d area references; %d flowed through the portals ' +
+    '(%d references, %d with an area twice); %d models with a skin; %d draw passes in the views (%d lights drawn, ' +
+    '%d fog, %d blend)';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -225,7 +228,7 @@ begin
   if not Assigned(AEngine.Game.Presenter) then
     Exit;
   LStats := AEngine.Game.Presenter.Stats;
-  LSummary := TD3RenderSummary.Create(AEngine.Game.Game, AEngine.Game.Presenter);
+  LSummary := TD3RenderSummary.Create(AEngine.Game.Game, AEngine.Game.Presenter, AEngine.Game.RenderMaterials);
   try
     LResult := LSummary.Run;
   finally
@@ -240,6 +243,9 @@ begin
     LResult.LightSurfacesWithTriangles, LResult.LitIndexes, LResult.ProjectedLightSurfaces, LResult.Shadows,
     LResult.ShadowVolumes, LResult.TurboShadows, LResult.StaticShadows, LResult.PrelightShadows, LResult.Md5Shadows,
     LResult.ProjectedShadows, LResult.Interactions]));
+  Print(Format(SSummaryRenderFlow, [LResult.LightDefs, LResult.LightRefs, LResult.FlowLights, LResult.FlowRefs,
+    LResult.FlowDuplicateLights, LStats.SkinnedModels, LResult.DrawPasses, LResult.LightPasses, LResult.FogPasses,
+    LResult.BlendPasses]));
 end;
 
 end.

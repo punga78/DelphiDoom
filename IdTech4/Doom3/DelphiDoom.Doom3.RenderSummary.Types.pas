@@ -29,6 +29,16 @@ type
     FogLights, BlendLights: Integer;
     /// <summary>The interactions of the world after the views</summary>
     Interactions: Integer;
+    /// <summary>
+    ///   The lights of the world and their area references; those that flowed through the portals (a prelight model
+    ///   and a material that casts shadows), their references and those of them with an area referenced twice
+    /// </summary>
+    LightDefs, LightRefs, FlowLights, FlowRefs, FlowDuplicateLights: Integer;
+    /// <summary>
+    ///   Summed over the views: the passes of the draw command (TD3DrawViewPlan), the lights with light passes, the
+    ///   fog and blend passes
+    /// </summary>
+    DrawPasses, LightPasses, FogPasses, BlendPasses: Integer;
   end;
 
 implementation

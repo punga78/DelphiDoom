@@ -30,8 +30,8 @@ uses
   DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.DynamicModels, DelphiDoom.D3Render.FrustumAreas,
   DelphiDoom.D3Render.InteractionBuilder, DelphiDoom.D3Render.Frontend, DelphiDoom.D3Render.Areas.Intf,
   DelphiDoom.D3Render.Portals.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Views.Intf,
-  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.PortalFog,
-  DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.World.Intf;
+  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.PortalFog, DelphiDoom.D3Render.LightPortalFlow,
+  DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.World.Intf;
 
 type
   /// <summary>
@@ -44,7 +44,7 @@ type
   ///   it is counted by reference (all its contracts are the same object).</para>
   /// </summary>
   TD3RenderWorld = class(TInterfacedObject, ID3RenderWorld, ID3RenderAreas, ID3RenderPortals, ID3RenderDefs,
-    ID3RenderViews, ID3RenderScenes)
+    ID3RenderViews, ID3RenderScenes, ID3RenderSettings)
   strict private
     FReader: IProcFileReader;
     FLog: IIdLibLog;
@@ -59,6 +59,8 @@ type
     FEntities: TD3EntityDefList;
     FLights: TD3LightDefList;
     FFog: TD3PortalFog;
+    FFlow: TD3LightPortalFlow;
+    FUseLightPortalFlow: Boolean;
     FFinder: TD3ViewFinder;
     FFrustumAreas: TD3FrustumAreaFlood;
     FDynamicModels: TD3DynamicModels;
@@ -115,12 +117,16 @@ type
     function GetRenderLight(const AHandle: Integer; out AParms: TD3RenderLightParms): Boolean;
     function LightAreas(const AHandle: Integer): TArray<Integer>;
     function LightArea(const AHandle: Integer): Integer;
+    function NumLightDefs: Integer;
     // ID3RenderViews
     function FindView(const AView: TD3RenderView): TD3ViewResult;
     // ID3RenderScenes
     function RenderScene(const AView: TD3RenderView): TD3SceneResult;
     function NumInteractions: Integer;
     function FindProcModel(const AName: AnsiString): ID3RenderModel;
+    // ID3RenderSettings
+    function UseLightPortalFlow: Boolean;
+    procedure SetUseLightPortalFlow(const AValue: Boolean);
   end;
 
 implementation
@@ -150,6 +156,7 @@ begin
   FCleanup := ACleanup;
   FState := TD3RenderState.Create;
   FProcModels := TDictionary<AnsiString, ID3RenderModel>.Create;
+  FUseLightPortalFlow := True;
   Build(TD3AreaTree.Create(nil, 0), TD3PortalGraph.Create(0, []));
 end;
 
@@ -177,6 +184,9 @@ begin
   FFog := TD3PortalFog.Create(FGraph);
   FLights := TD3LightDefList.Create(FTree, FRefs, FInteractions, FMaterials, FLog);
   FLights.Fog := FFog;
+  FFlow := TD3LightPortalFlow.Create(FGraph, FRefs);
+  if FUseLightPortalFlow then
+    FLights.Flow := FFlow;
   FFinder := TD3ViewFinder.Create(FTree, FGraph, FRefs, FFog);
   FFrustumAreas := TD3FrustumAreaFlood.Create(FGraph);
   FDynamicModels := TD3DynamicModels.Create(FInteractions, FState);
@@ -196,6 +206,7 @@ begin
   FreeAndNil(FLights);
   // the lights give their fogged portals back when they are freed
   FreeAndNil(FFog);
+  FreeAndNil(FFlow);
   FreeAndNil(FEntities);
   FreeAndNil(FInteractions);
   FreeAndNil(FRefs);
@@ -424,6 +435,11 @@ begin
   Result := FEntities.Count;
 end;
 
+function TD3RenderWorld.NumLightDefs: Integer;
+begin
+  Result := FLights.Count;
+end;
+
 function TD3RenderWorld.AddLightDef(const AParms: TD3RenderLightParms): Integer;
 begin
   Result := FLights.Add(AParms);
@@ -485,6 +501,20 @@ function TD3RenderWorld.FindProcModel(const AName: AnsiString): ID3RenderModel;
 begin
   if not FProcModels.TryGetValue(AName, Result) then
     Result := nil;
+end;
+
+function TD3RenderWorld.UseLightPortalFlow: Boolean;
+begin
+  Result := FUseLightPortalFlow;
+end;
+
+procedure TD3RenderWorld.SetUseLightPortalFlow(const AValue: Boolean);
+begin
+  FUseLightPortalFlow := AValue;
+  if AValue then
+    FLights.Flow := FFlow
+  else
+    FLights.Flow := nil;
 end;
 
 end.

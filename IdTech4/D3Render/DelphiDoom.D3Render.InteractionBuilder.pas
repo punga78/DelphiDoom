@@ -87,7 +87,8 @@ uses
   DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Render.TriSurface.Intf,
   DelphiDoom.D3Render.ModelGeometry.Intf,
   DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.ViewEntity, DelphiDoom.D3Render.Transform,
-  DelphiDoom.D3Render.LightScissor, DelphiDoom.D3Render.LightTrisBuilder, DelphiDoom.D3Render.TurboShadowBuilder;
+  DelphiDoom.D3Render.LightScissor, DelphiDoom.D3Render.LightTrisBuilder, DelphiDoom.D3Render.TurboShadowBuilder,
+  DelphiDoom.D3Render.SkinRemap;
 
 const
   // really large models, like outside terrain meshes, use the more exactly culled static shadow path
@@ -270,8 +271,10 @@ begin
   for LIndex := 0 to AInteraction.NumSurfaces - 1 do
   begin
     LSurface := LSurfaces.Surface(LIndex);
-    // determine the shader for this surface (skins are not ported)
-    LMaterial := FMaterials.FindMaterial(LSurface.MaterialName);
+    // determine the shader for this surface, possibly by skinning
+    LMaterial := TD3SkinRemap.ShaderFor(FMaterials, LSurface.MaterialName, LEntity.Parms);
+    if not Assigned(LMaterial) then
+      Continue;
     LInfo := LMaterial.Info;
 
     // try to cull each surface

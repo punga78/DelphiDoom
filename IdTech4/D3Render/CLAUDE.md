@@ -1,6 +1,6 @@
 # IdTech4\D3Render — note per Claude
 
-Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, dalla prima alla quinta fetta). Descrizione, classi, differenze dal C++ e
+Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, dalla prima alla sesta fetta). Descrizione, classi, differenze dal C++ e
 prove: [README.md](README.md). Chiamanti: `IdTech4\D3Game` (`TD3GameServices.RenderWorld`, `TD3MapRunner`, porte e
 mover), creato da `TD3GameComposition`.
 
@@ -126,13 +126,50 @@ mover), creato da `TD3GameComposition`.
   stub del 108 hanno il loro) e ha finti di luce, mondo, vista e materiale con i soli membri letti dal codice vero.
 - **`Present`** (`IdTech4\D3Game`, `TD3RenderPresenter`): vedi `IdTech4\D3Game\CLAUDE.md`, ondata della quinta fetta.
 
+## Flusso delle luci, passate di disegno, skin (sesta fetta, #255)
+
+- **`FlowLightThroughPortals`** (`TD3LightPortalFlow`, del mondo, creato con grafo e riferimenti, liberato dopo le
+  luci): solo per le luci con `PrelightModel` e un materiale che fa ombra, dopo il controllo dei 40 vertici, come
+  `R_CreateLightRefs`. **Non** e' il flusso della vista: niente stato dei portali (una porta chiusa non ferma la luce),
+  niente nebbia, niente piano del portale nella pila; ogni portale si taglia con la pila e poi **di nuovo** con i 6
+  piani della luce (la radice). **Ogni visita aggiunge un riferimento**: un'area raggiunta da due catene di portali ne
+  ha due (`LightAreas` li da' entrambi; `RemoveLightRefs`, le interazioni e la vista li tollerano). Origine fuori da
+  ogni area: nessun riferimento. Una luce che si muove perde il prelight (`LightHasMoved`) e torna al poliedro.
+- **`r_useLightPortalFlow`** e' `ID3RenderSettings` (vale per le luci aggiunte o cambiate dopo); predefinito acceso.
+- **Parita'**: `Build-Harness-Light.ps1` compila anche i veri `FloodLightThroughArea_r`, `FlowLightThroughPortals`,
+  `ParseInterAreaPortals`, `ParseNodes` e `portalStack_t`; il driver legge un `.proc` (`proc <file>`) e piu' luci
+  (`light`, `prelight`, `casts`). Le 5 golden della quinta fetta sono rimaste identiche. Scenario `lightflow\ring`
+  (quattro stanze ad anello, 9 luci), interi uguali. **mars_city1**: il test `MarsCityFrontend` scrive
+  `%TEMP%\dd255flow\mars_city1.scn` e `.proc` (mai nel repository), lo script con `-External` (predefinito quella
+  cartella) scrive il golden accanto, il test lo confronta al giro dopo: **1558 righe uguali a Win32 e Win64**.
+  Trappole del driver: l'idlib vuole `Swap_Init`, `idStr::InitMemory` e `idLib::common` prima del lexer (senza:
+  violazione di accesso in `LoadMemory`), e vieta `strncmp` (macro `use_idStr_Cmpn`).
+- **Passate di disegno** (`TD3DrawViewPlan`, tipi in `DrawPass.Types`): l'ordine di `RB_STD_DrawView` con ARB2 e
+  `r_useShadowVertexProgram` (riempimento della profondita', per ogni luce normale con superfici illuminate: stencil
+  se ha ombre, ombre globali, interazioni locali, ombre locali, interazioni globali, traslucide; scala della luce;
+  passate degli shader fino al primo `sort` >= 100; **nebbia e fusione** nell'ordine della vista, anche senza
+  superfici; il resto del post processo). Le luci di nebbia e fusione **hanno** le loro superfici di luce (come
+  nell'originale `CreateInteraction` non le distingue): le disegnano `RB_FogPass`/`RB_BlendLight` con le liste
+  globale e locale. Decisioni per superficie (`SuppressInSubview`, stadi, xray, `r_skip*`) restano al backend.
+- **Skin** (`TD3SkinRemap`, `R_RemapShaderBySkin`): mai su un materiale non disegnato; `CustomShader` vince, e una
+  superficie con deform diventa nil; poi `CustomSkin` attraverso `ID3RenderSkins` (lo implementa `TD3DeclMaterials`
+  con `idDeclSkin` di `IdTech4\Decl`; i materiali senza l'interfaccia non hanno skin). Un risultato nil salta la
+  superficie in `R_AddAmbientDrawsurfs` e in `CreateInteraction`. `UpdateEntityDef` confronta anche skin e shader.
+  Il gioco presenta la chiave `skin` (non la skin predefinita della `modelDef`, ne' `customShader`).
+- **Decalcomanie e overlay non portati (grandi)**: `idRenderModelDecal` (circa 700 righe: `CreateProjectionInfo`,
+  taglio dei triangoli della superficie con i piani della proiezione e del ritaglio, vertici con le coordinate di
+  texture, coda di `MAX_DECAL_VERTS`/`MAX_DECAL_INDEXES`, dissolvenza nel tempo con `decalInfo` del materiale,
+  liste `decals` per entita' con `R_AddDecalSurfaces`) e `idRenderModelOverlay` (circa 600 righe: proiezione dei
+  vertici di un modello anche animato, materiali con l'elenco dei vertici per superficie, `AddOverlaySurfacesToModel`).
+  Servono anche `ProjectDecalOntoWorld`/`ProjectDecal`/`ProjectOverlay` del mondo e dal gioco `idGameLocal::ProjectDecal`
+  (oggi l'angolo si estrae e basta, ondata 38). Vanno fatti con un harness come le ombre (taglio dei triangoli).
+
 ## Cosa resta (fase 8)
 
 - **Frontend, geometria**: `r_usePreciseTriangleInteractions`, ottimizzatore
   di dmap (`SG_OFFLINE`), `R_CreateShadowCache`/cache dei vertici (backend), `R_DeformDrawSurf`,
-  registri delle superfici (`R_AddDrawSurf`), profondita' dei rettangoli. **Passo successivo** (sesta fetta):
-  `FlowLightThroughPortals` (le aree delle luci con prelight, `r_useLightPortalFlow` 1), il disegno della nebbia e
-  della fusione nel backend, skin e `customShader`, decalcomanie e overlay, gui sulle
+  registri delle superfici (`R_AddDrawSurf`), profondita' dei rettangoli. **Passo successivo** (settima fetta):
+  decalcomanie e overlay (sopra), la skin predefinita della `modelDef` e `customShader` dal gioco, gui sulle
   superfici, sotto-viste (specchi, camere, `R_GenerateSubViews`), `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE e
   particelle come `ID3RenderModelSurfaces`, la callback delle entita' (`R_IssueEntityDefCallback`) collegata al gioco.
 - **Backend ARB2** su `Framework\Sistema\OpenGlBinding`: shader ARB, stadi dei materiali, immagini (TGA/DDS), stencil delle

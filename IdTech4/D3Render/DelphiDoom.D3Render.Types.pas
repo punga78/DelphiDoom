@@ -111,6 +111,10 @@ type
     ///   entity with joints is never "the same" as before (the original skips the exact match)
     /// </summary>
     Joints: TArray<TD3JointMat>;
+    /// <summary>The skin of the entity (customSkin: the name of a skin declaration; '' none)</summary>
+    CustomSkin: AnsiString;
+    /// <summary>The material of every drawn surface (customShader: a name; '' none); it wins over the skin</summary>
+    CustomShader: AnsiString;
   end;
 
   /// <summary>

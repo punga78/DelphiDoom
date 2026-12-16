@@ -4,9 +4,8 @@
 {                                                                              }
 {  Port of idRenderWorldLocal::AddLightDef, UpdateLightDef, FreeLightDef,      }
 {  GetRenderLight (RenderWorld.cpp) and R_CreateLightRefs (tr_lightrun.cpp)    }
-{  of the Doom 3 GPL Source Code, without the light portal flow of the        }
-{  prelight models and demos. Copyright (C) 1999-2011 id Software LLC, a       }
-{  ZeniMax Media company. This unit is derived from the Doom 3 GPL source      }
+{  of the Doom 3 GPL Source Code, without the demos. Copyright (C) 1999-2011   }
+{  id Software LLC, a ZeniMax Media company. This unit is derived from the Doom 3 GPL source      }
 {  code and is therefore available under the GNU General Public License,       }
 {  version 3 or (at your option) any later version, with the additional terms  }
 {  of the Doom 3 Source Code License (Reference\doom3\COPYING.txt:             }
@@ -24,16 +23,17 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Render.Types,
   DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.AreaTree, DelphiDoom.D3Render.AreaRefs,
-  DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.PortalFog;
+  DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.PortalFog,
+  DelphiDoom.D3Render.LightPortalFlow;
 
 type
   /// <summary>
   ///   The lights of a render world by handle (lightDefs), with free handles reused. A light whose shape changes
   ///   is derived again and pushed down the tree again; one whose shape stays only keeps the new parameters.
   ///   <para>A point light is pushed as the corners of its box, a projected light as the vertices of its
-  ///   polytope (R_CreateLightRefs); a fog light then takes the portals it encloses (with <c>Fog</c>). The light
-  ///   portal flow of prelight models (<c>r_useLightPortalFlow</c>) is not ported. The list owns (frees) the
-  ///   definitions.</para>
+  ///   polytope (R_CreateLightRefs); a shadow casting light with a prelight model flows through the portals
+  ///   instead (with <c>Flow</c>: <c>r_useLightPortalFlow</c> 1; an area may then be referenced twice); a fog
+  ///   light then takes the portals it encloses (with <c>Fog</c>). The list owns (frees) the definitions.</para>
   ///   <para>The light material is the one named by the parameters, else the one the light already had, else
   ///   the default material of a point or projected light. As in the original the shape test compares the new
   ///   shader with the material of the light, so a light without a shader is always derived again. A light
@@ -48,6 +48,7 @@ type
     FMaterials: ID3RenderMaterials;
     FLog: IIdLibLog;
     FFog: TD3PortalFog;
+    FFlow: TD3LightPortalFlow;
     procedure Printf(const AMessage: string);
     function FindNull: Integer;
     function SameShape(const ALight: TD3RenderLightLocal; const ANew: TD3RenderLightParms): Boolean;
@@ -68,7 +69,9 @@ type
     function Find(const AHandle: Integer): TD3RenderLightLocal;
     /// <summary>AddLightDef: the first free handle, or a new one; then UpdateLightDef</summary>
     function Add(const AParms: TD3RenderLightParms): Integer;
-    /// <summary>UpdateLightDef: a handle out of 0..D3_LUDICROUS_INDEX is an error; a new handle grows the list</summary>
+    /// <summary>
+    ///   UpdateLightDef: a handle out of 0..D3_LUDICROUS_INDEX is an error; a new handle grows the list
+    /// </summary>
     procedure Update(const AHandle: Integer; const AParms: TD3RenderLightParms);
     /// <summary>FreeLightDef: a bad or free handle only prints a message</summary>
     procedure FreeDef(const AHandle: Integer);
@@ -78,6 +81,11 @@ type
     procedure FreeAll;
     /// <summary>The fog of the portals (not owned; nil: no fog light closes a portal)</summary>
     property Fog: TD3PortalFog read FFog write FFog;
+    /// <summary>
+    ///   The flow through the portals of the lights with a prelight model (not owned; nil: r_useLightPortalFlow 0,
+    ///   every light is pushed down the tree)
+    /// </summary>
+    property Flow: TD3LightPortalFlow read FFlow write FFlow;
   end;
 
 implementation
@@ -254,6 +262,15 @@ begin
   ALight.AreaNum := FTree.PointInArea(ALight.GlobalLightOrigin);
   if ALight.AreaNum = -1 then
     ALight.AreaNum := FTree.PointInArea(ALight.Parms.Origin);
+
+  // with a prelight model that includes all the shadows for the major world occluders, the area references can be
+  // limited to those visible through the portals from the light center; not in the normal case, because shadows are
+  // cast from back facing triangles, which may be in areas not directly visible to the light projection center
+  if Assigned(ALight.Parms.PrelightModel) and Assigned(FFlow) and ALight.LightCastsShadows then
+  begin
+    FFlow.FlowLightThroughPortals(ALight);
+    Exit;
+  end;
 
   if Length(LPoints) = 0 then
     Exit;

@@ -22,6 +22,7 @@ interface
 
 uses
   DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Decl.Intf,
+  DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.MapFile.Entity, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
   DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Scenes.Intf;
 
@@ -44,7 +45,11 @@ type
     class var FNumPrelights: Integer;
     class var FNumInlineModels: Integer;
     class var FNumMissingShaders: Integer;
+    class var FFiles: IIdLibFileSystem;
+    class var FMapText: AnsiString;
+    class var FProcText: AnsiString;
     class function Load: Boolean; static;
+    procedure ExportFlowScenario(const AFolder: string);
     class function EntityAxis(const AEntity: TMapEntity): TGeoMat3; static;
     class procedure AddInlineModel(const AEntity: TMapEntity; const AWorld: ID3RenderWorld;
       const AScenes: ID3RenderScenes; const ACount: Boolean); static;
@@ -68,14 +73,18 @@ type
     procedure DovrebbeFareOmbreDeiModelliCheNonSonoAree;
     [Test]
     procedure DovrebbeFareLaGeometriaDiLuciEOmbre;
+    [Test]
+    procedure DovrebbeFarFluireLeLuciConIlPrelightAttraversoIPortali;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.Zip, System.Math, Winapi.Windows, DelphiDoom.IdLib.Core.Intf,
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Wad.Fs.Types, DelphiDoom.Decl.Factory,
-  DelphiDoom.Decl.Types, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Map, DelphiDoom.D3Render.ScreenRect,
+  System.SysUtils, System.Classes, System.IOUtils, System.Zip, System.Math, Winapi.Windows,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Render.Settings.Intf, DelphiDoom.D3Render.Materials.Intf,
+  DelphiDoom.D3Render.Material.Intf, DelphiDoom.Tests.D3Render.LightFlowParity, DelphiDoom.MathCore.Float.Mat3,
+  DelphiDoom.Wad.Fs.Types, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Types, DelphiDoom.MapFile.Factory,
+  DelphiDoom.MapFile.Map, DelphiDoom.D3Render.ScreenRect,
   DelphiDoom.D3Render.Factory, DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.Geometry.Types,
   DelphiDoom.D3Render.TriSurface.Intf, System.Generics.Collections,
   DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.D3Render.Sample, DelphiDoom.Tests.D3Render.MarsCity;
@@ -244,8 +253,11 @@ begin
   LZip := TZipFile.Create;
   try
     LZip.Open(TPath.Combine(LBaseFolder, SPak), zmRead);
-    LFilesObject.SetFile(SProc, ReadEntry(LZip, SProc));
+    FProcText := ReadEntry(LZip, SProc);
+    LFilesObject.SetFile(SProc, FProcText);
     LMapText := ReadEntry(LZip, SMapFile);
+    FMapText := LMapText;
+    FFiles := LFiles;
   finally
     LZip.Free;
   end;
@@ -298,6 +310,9 @@ begin
   FScenes := nil;
   FWorld := nil;
   FDecls := nil;
+  FFiles := nil;
+  FMapText := '';
+  FProcText := '';
   if (FSaveFolder <> '') and TDirectory.Exists(FSaveFolder) then
     TDirectory.Delete(FSaveFolder, True);
 end;
@@ -652,6 +667,205 @@ begin
   Assert.IsTrue(LLit <= LPlainLit);
   Assert.IsTrue(LShadows <= LPlainShadows);
   Assert.IsTrue(LTurbo > 0);
+end;
+
+function FloatText(const AValue: Single): string;
+begin
+  // nine significant digits give the same float back
+  Result := FloatToStrF(AValue, ffGeneral, 9, 0, TFormatSettings.Invariant);
+end;
+
+function VecText(const AKey: string; const AVector: TGeoVec3): string;
+begin
+  Result := AKey + ' ' + FloatText(AVector.X) + ' ' + FloatText(AVector.Y) + ' ' + FloatText(AVector.Z);
+end;
+
+procedure TTestD3RenderMarsCityFrontend.ExportFlowScenario(const AFolder: string);
+var
+  LLines: TStringList;
+  LMaterials: ID3RenderMaterials;
+  LMaterial: ID3RenderMaterial;
+  LParms: TD3RenderLightParms;
+  LHandle, LRow: Integer;
+  LShader: AnsiString;
+  LAxis, LProcFile: string;
+  LProcBytes: TBytes;
+  LCasts: Boolean;
+begin
+  // the .proc and the lights of the world as a scenario of Build-Harness-Light.ps1 (outside the repository)
+  TDirectory.CreateDirectory(AFolder);
+  LProcFile := TPath.Combine(AFolder, 'mars_city1.proc');
+  SetLength(LProcBytes, Length(FProcText));
+  if Length(FProcText) > 0 then
+    Move(FProcText[1], LProcBytes[0], Length(FProcText));
+  TFile.WriteAllBytes(LProcFile, LProcBytes);
+  LMaterials := TD3RenderFactory.CreateDeclMaterials(FDecls);
+  LLines := TStringList.Create;
+  try
+    LLines.Add('# the point lights of mars_city1 as DelphiDoom.Tests.D3Render puts them in the world ' +
+      '(not in the repository)');
+    LLines.Add('proc ' + LProcFile);
+    LHandle := 0;
+    while FWorld.Defs.GetRenderLight(LHandle, LParms) do
+    begin
+      LLines.Add('light');
+      LLines.Add('point ' + IntToStr(Ord(LParms.PointLight)));
+      LLines.Add('parallel ' + IntToStr(Ord(LParms.Parallel)));
+      LLines.Add(VecText('origin', LParms.Origin));
+      LAxis := 'axis';
+      for LRow := 0 to 2 do
+        LAxis := LAxis + ' ' + FloatText(LParms.Axis.Rows[LRow].X) + ' ' + FloatText(LParms.Axis.Rows[LRow].Y) + ' ' +
+          FloatText(LParms.Axis.Rows[LRow].Z);
+      LLines.Add(LAxis);
+      LLines.Add(VecText('radius', LParms.LightRadius));
+      LLines.Add(VecText('center', LParms.LightCenter));
+      if Assigned(LParms.PrelightModel) then
+        LLines.Add('prelight 1')
+      else
+        LLines.Add('prelight 0');
+      LShader := LParms.Shader;
+      if LShader = '' then
+        LShader := D3_DEFAULT_POINT_LIGHT;
+      LMaterial := LMaterials.FindMaterial(LShader);
+      LCasts := True;
+      if Assigned(LMaterial) then
+        LCasts := LMaterial.Info.LightCastsShadows;
+      LLines.Add('casts ' + IntToStr(Ord(LCasts)));
+      Inc(LHandle);
+    end;
+    LLines.SaveToFile(TPath.Combine(AFolder, 'mars_city1.new'));
+  finally
+    LLines.Free;
+  end;
+end;
+
+procedure TTestD3RenderMarsCityFrontend.DovrebbeFarFluireLeLuciConIlPrelightAttraversoIPortali;
+var
+  LPushWorld: ID3RenderWorld;
+  LPushScenes: ID3RenderScenes;
+  LSettings: ID3RenderSettings;
+  LParms: TD3RenderLightParms;
+  LFlow, LPush: TArray<Integer>;
+  LDistinct: TList<Integer>;
+  LHandle, LArea, LFlowLights, LFlowRefs, LPushRefs, LFlowDistinct, LPushDistinct: Integer;
+  LFewer, LMore, LSame, LDuplicates, LEmpty, LNotSubset: Integer;
+  LFolder, LScenario, LNewScenario, LGoldenFile: string;
+  LGolden, LActual: TStringList;
+  LSubset: Boolean;
+
+  function DistinctCount(const AAreas: TArray<Integer>): Integer;
+  var
+    LValue: Integer;
+  begin
+    LDistinct.Clear;
+    for LValue in AAreas do
+      if not LDistinct.Contains(LValue) then
+        LDistinct.Add(LValue);
+    Result := LDistinct.Count;
+  end;
+
+begin
+  if not Load then
+  begin
+    Assert.Pass(SNoData);
+    Exit;
+  end;
+  // the same lights with r_useLightPortalFlow 0: every light pushed down the tree (the fifth slice)
+  LPushWorld := TD3RenderFactory.CreateWorld(FFiles, nil, TD3RenderFactory.CreateDeclMaterials(FDecls));
+  Assert.IsTrue(Supports(LPushWorld, ID3RenderSettings, LSettings));
+  LSettings.SetUseLightPortalFlow(False);
+  Assert.IsTrue(LPushWorld.InitFromMap(SMapName));
+  Assert.IsTrue(Supports(LPushWorld, ID3RenderScenes, LPushScenes));
+  AddLights(FMapText, LPushWorld, LPushScenes, False);
+
+  LDistinct := TList<Integer>.Create;
+  try
+    LFlowLights := 0;
+    LFlowRefs := 0;
+    LPushRefs := 0;
+    LFlowDistinct := 0;
+    LPushDistinct := 0;
+    LFewer := 0;
+    LMore := 0;
+    LSame := 0;
+    LDuplicates := 0;
+    LEmpty := 0;
+    LNotSubset := 0;
+    LHandle := 0;
+    while FWorld.Defs.GetRenderLight(LHandle, LParms) do
+    begin
+      LFlow := FWorld.Defs.LightAreas(LHandle);
+      LPush := LPushWorld.Defs.LightAreas(LHandle);
+      Inc(LFlowRefs, Length(LFlow));
+      Inc(LPushRefs, Length(LPush));
+      if Assigned(LParms.PrelightModel) then
+      begin
+        Inc(LFlowLights);
+        Inc(LFlowDistinct, DistinctCount(LFlow));
+        if LDistinct.Count < Length(LFlow) then
+          Inc(LDuplicates);
+        if LDistinct.Count = 0 then
+          Inc(LEmpty);
+        Inc(LPushDistinct, DistinctCount(LPush));
+        if DistinctCount(LFlow) < DistinctCount(LPush) then
+          Inc(LFewer)
+        else if DistinctCount(LFlow) > DistinctCount(LPush) then
+          Inc(LMore)
+        else
+          Inc(LSame);
+        DistinctCount(LPush);
+        LSubset := True;
+        for LArea in LFlow do
+          if not LDistinct.Contains(LArea) then
+            LSubset := False;
+        if not LSubset then
+          Inc(LNotSubset);
+      end
+      else
+        // the other lights are pushed down the tree in both worlds
+        Assert.AreEqual(Length(LPush), Length(LFlow), Format('light %d', [LHandle]));
+      Inc(LHandle);
+    end;
+  finally
+    LDistinct.Free;
+  end;
+  System.Writeln(Format('mars_city1 light flow: %d lights, %d with a prelight model; references %d with the flow, ' +
+    '%d pushed down the tree; prelight lights: %d distinct areas with the flow, %d pushed; %d with fewer areas, ' +
+    '%d with more, %d the same, %d with an area referenced twice, %d without areas, %d with an area the push has not',
+    [LHandle, LFlowLights, LFlowRefs, LPushRefs, LFlowDistinct, LPushDistinct, LFewer, LMore, LSame, LDuplicates,
+    LEmpty, LNotSubset]));
+  Assert.IsTrue(LFlowLights > 0);
+
+  // the oracle: the scenario for Build-Harness-Light.ps1 (-External) and, once the harness wrote it, its golden
+  LFolder := TPath.Combine(TPath.GetTempPath, 'dd255flow');
+  LScenario := TPath.Combine(LFolder, 'mars_city1.scn');
+  LNewScenario := TPath.Combine(LFolder, 'mars_city1.new');
+  LGoldenFile := TPath.Combine(LFolder, 'mars_city1.golden.txt');
+  ExportFlowScenario(LFolder);
+  if not TFile.Exists(LScenario) or (TFile.ReadAllText(LScenario) <> TFile.ReadAllText(LNewScenario)) then
+  begin
+    TFile.Copy(LNewScenario, LScenario, True);
+    if TFile.Exists(LGoldenFile) then
+      TFile.Delete(LGoldenFile);
+  end;
+  TFile.Delete(LNewScenario);
+  if not TFile.Exists(LGoldenFile) then
+  begin
+    System.Writeln('mars_city1 light flow: no golden of the C++ yet; run Tools\Verifica\255\Build-Harness-Light.ps1 ' +
+      '(it reads ' + LScenario + ')');
+    Exit;
+  end;
+  LGolden := TStringList.Create;
+  LActual := TStringList.Create;
+  try
+    LGolden.LoadFromFile(LGoldenFile);
+    TTestD3RenderLightFlowParity.RunScenario(LScenario, LActual);
+    TTestD3RenderLightFlowParity.CompareLines(LGolden, LActual);
+    System.Writeln(Format('mars_city1 light flow: %d lines equal to the C++', [LGolden.Count]));
+  finally
+    LActual.Free;
+    LGolden.Free;
+  end;
 end;
 
 end.

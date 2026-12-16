@@ -15,7 +15,8 @@ unit DelphiDoom.Doom3.RenderSummary;
 interface
 
 uses
-  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.RenderPresentation.Intf, DelphiDoom.Doom3.RenderSummary.Types;
+  DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.Local,
+  DelphiDoom.D3Game.RenderPresentation.Intf, DelphiDoom.Doom3.RenderSummary.Types;
 
 type
   /// <summary>
@@ -27,9 +28,16 @@ type
   strict private
     FGame: TD3GameLocal;
     FPresenter: ID3RenderPresentation;
+    FMaterials: ID3RenderMaterials;
+    procedure CountDefinitions(var AResult: TD3RenderSummaryResult);
+    class function LightShaderName(const AParms: TD3RenderLightParms): AnsiString; static;
   public
-    /// <summary>Over the game and its presenter (nil: no shadow is counted as of an MD5 model)</summary>
-    constructor Create(const AGame: TD3GameLocal; const APresenter: ID3RenderPresentation);
+    /// <summary>
+    ///   Over the game and its presenter (nil: no shadow is counted as of an MD5 model) and the materials of the world
+    ///   (nil: every light with a prelight model is counted as flowing through the portals)
+    /// </summary>
+    constructor Create(const AGame: TD3GameLocal; const APresenter: ID3RenderPresentation;
+      const AMaterials: ID3RenderMaterials = nil);
     /// <summary>Renders and counts; without a render world or a player the result is zero</summary>
     function Run: TD3RenderSummaryResult;
   end;
@@ -37,9 +45,10 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Render.Types, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Frontend.Types,
-  DelphiDoom.D3Render.Scenes.Intf;
+  System.SysUtils, System.Math, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.D3Render.Material.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Scenes.Intf,
+  DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan;
 
 const
   // pm_normalviewheight of the player
@@ -48,11 +57,13 @@ const
 
 { TD3RenderSummary }
 
-constructor TD3RenderSummary.Create(const AGame: TD3GameLocal; const APresenter: ID3RenderPresentation);
+constructor TD3RenderSummary.Create(const AGame: TD3GameLocal; const APresenter: ID3RenderPresentation;
+  const AMaterials: ID3RenderMaterials);
 begin
   inherited Create;
   FGame := AGame;
   FPresenter := APresenter;
+  FMaterials := AMaterials;
 end;
 
 function TD3RenderSummary.Run: TD3RenderSummaryResult;
@@ -64,6 +75,7 @@ var
   LScene: TD3SceneResult;
   LLight: TD3SceneLight;
   LSurface: TD3DrawSurf;
+  LPass: TD3DrawPass;
   LStep: Integer;
   LYaw, LSin, LCos: Single;
 begin
@@ -90,6 +102,18 @@ begin
     LView.Time := FGame.GetTime;
     LScene := LScenes.RenderScene(LView);
     Inc(Result.Views);
+    for LPass in TD3DrawViewPlan.Plan(LScene) do
+    begin
+      Inc(Result.DrawPasses);
+      case LPass.Kind of
+        TD3DrawPassKind.BeginLight:
+          Inc(Result.LightPasses);
+        TD3DrawPassKind.FogLight:
+          Inc(Result.FogPasses);
+        TD3DrawPassKind.BlendLight:
+          Inc(Result.BlendPasses);
+      end;
+    end;
     Inc(Result.AmbientSurfaces, Length(LScene.DrawSurfs));
     Inc(Result.ViewLights, Length(LScene.ViewLights));
     for LLight in LScene.ViewLights do
@@ -132,6 +156,64 @@ begin
     end;
   end;
   Result.Interactions := LScenes.NumInteractions;
+  CountDefinitions(Result);
+end;
+
+procedure TD3RenderSummary.CountDefinitions(var AResult: TD3RenderSummaryResult);
+var
+  LDefs: ID3RenderDefs;
+  LLight: TD3RenderLightParms;
+  LAreas: TArray<Integer>;
+  LSeen: TList<Integer>;
+  LHandle, LArea: Integer;
+  LMaterial: ID3RenderMaterial;
+  LDuplicate: Boolean;
+begin
+  LDefs := FGame.RenderWorld.Defs;
+  LSeen := TList<Integer>.Create;
+  try
+    LHandle := 0;
+    while LHandle < LDefs.NumLightDefs do
+    begin
+      if LDefs.GetRenderLight(LHandle, LLight) then
+      begin
+        Inc(AResult.LightDefs);
+        LAreas := LDefs.LightAreas(LHandle);
+        Inc(AResult.LightRefs, Length(LAreas));
+        LMaterial := nil;
+        if Assigned(FMaterials) then
+          LMaterial := FMaterials.FindMaterial(LightShaderName(LLight));
+        if Assigned(LLight.PrelightModel) and (not Assigned(LMaterial) or LMaterial.Info.LightCastsShadows) then
+        begin
+          Inc(AResult.FlowLights);
+          Inc(AResult.FlowRefs, Length(LAreas));
+          LSeen.Clear;
+          LDuplicate := False;
+          for LArea in LAreas do
+            if LSeen.Contains(LArea) then
+              LDuplicate := True
+            else
+              LSeen.Add(LArea);
+          if LDuplicate then
+            Inc(AResult.FlowDuplicateLights);
+        end;
+      end;
+      Inc(LHandle);
+    end;
+  finally
+    LSeen.Free;
+  end;
+end;
+
+class function TD3RenderSummary.LightShaderName(const AParms: TD3RenderLightParms): AnsiString;
+begin
+  Result := AParms.Shader;
+  if Result <> '' then
+    Exit;
+  if AParms.PointLight then
+    Result := D3_DEFAULT_POINT_LIGHT
+  else
+    Result := D3_DEFAULT_PROJECTED_LIGHT;
 end;
 
 end.

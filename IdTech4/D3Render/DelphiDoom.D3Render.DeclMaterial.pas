@@ -88,6 +88,7 @@ begin
     AMaterial.TestMaterialFlag(MF_NOSHADOWS);
   FInfo.LightEffectsBackSides := AMaterial.IsFogLight or AMaterial.IsAmbientLight or AMaterial.IsBlendLight;
   FInfo.ShouldCreateBackSides := AMaterial.ShouldCreateBackSides;
+  FInfo.HasDeform := AMaterial.Deform <> TMaterialDeform.None;
 end;
 
 function TD3DeclMaterial.Info: TD3MaterialInfo;

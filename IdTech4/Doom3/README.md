@@ -46,6 +46,7 @@ sound blocks: <blocchi mescolati> (<con suono>, peak <valore massimo>, most soun
 render world (presented by the game): <luci puntiformi> point lights (<con prelight>), <proiettate> projected lights (<in qualche area> in areas), <modelli del .proc>, <md5>, <senza modello di rendering>
 render world calls: entities <aggiunte> added, <aggiornate> updated, <liberate> freed; lights <aggiunte> added, <aggiornate> updated, <liberate> freed
 render, 8 views from the player: <superfici ambiente>, <luci> (<proiettate>, <nebbia>, <fusione>), <superfici di luce> (<con triangoli>, <indici illuminati>; <di luci proiettate>), <ombre> (<volumi>: <turbo>, <statici>, <prelight>; <di modelli md5>, <di luci proiettate>), <interazioni>
+render lights and passes: <luci> lights, <riferimenti alle aree> area references; <luci passate dal flusso dei portali> flowed through the portals (<loro riferimenti>, <con un'area due volte>); <modelli con skin> models with a skin; <passate di disegno delle viste> draw passes in the views (<luci disegnate>, <nebbia>, <fusione>)
 ```
 
 Le tre righe del rendering (fase 8, quinta fetta) vengono dal **gioco**: dopo ogni fotogramma `TD3RenderPresenter`
@@ -60,6 +61,13 @@ ambiente, 54 luci (2 proiettate), 463 superfici di luce (tutte con triangoli, 81
 ombre (26 turbo, 22 prelight; 19 di MD5, 2 di luci proiettate), 482 interazioni. Togliendo le proiettate (prova a mano,
 non nel codice) i numeri sono quelli della sonda della quarta fetta, che non c'e' piu': 52 luci, 459 superfici di
 luce, 80193 indici, 46 ombre (24 turbo, 22 prelight, 17 di MD5), 453 interazioni.
+
+La quarta riga (sesta fetta) conta le luci del mondo e i loro riferimenti alle aree, quelle che prendono le aree dal
+flusso dei portali (`FlowLightThroughPortals`: prelight e materiale che fa ombra), i modelli presentati con la chiave
+`skin` e le passate del comando di disegno delle 8 viste (`TD3DrawViewPlan`). Su `mars_city1` a 600 fotogrammi, uguale
+a Win32 e Win64: 465 luci, 643 riferimenti; 259 passate dal flusso (395 riferimenti, 10 con un'area due volte); 5
+modelli con skin; 173 passate di disegno (41 luci disegnate, nessuna di nebbia o di fusione). Le tre righe di prima non
+cambiano: il flusso non toglie dalle 8 viste nessuna luce, superficie o ombra.
 
 Il suono (`IdTech4\D3Sound`) gira su un dispositivo **nullo**: nessuna scheda audio, i blocchi di 4096 campioni
 stereo sono mescolati e contati, non ascoltati. Il tempo del mixaggio avanza di 16 ms a ogni tic (non con l'orologio
