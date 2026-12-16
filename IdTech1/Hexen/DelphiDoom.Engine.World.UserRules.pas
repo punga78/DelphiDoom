@@ -1386,7 +1386,7 @@ begin
 
     arti_health:
       begin
-        if not TInteractionRoutines.P_GiveBody(player, p_quartzflaskhealth) then
+        if not TInteractionRoutines.P_GiveBody(player, TInterGameRules.p_quartzflaskhealth) then
         begin
           result := false;
           exit;
@@ -1395,7 +1395,7 @@ begin
 
     arti_superhealth:
       begin
-        if not TInteractionRoutines.P_GiveBody(player, p_mysticurnhealth) then
+        if not TInteractionRoutines.P_GiveBody(player, TInterGameRules.p_mysticurnhealth) then
         begin
           result := false;
           exit;
@@ -1517,16 +1517,16 @@ begin
 
     arti_boostmana:
       begin
-        if not TInterRoutines.P_GiveMana(player, MANA_1, MAX_MANA) then
+        if not TInterRoutines.P_GiveMana(player, MANA_1, TGameDefState.MAX_MANA) then
         begin
-          if not TInterRoutines.P_GiveMana(player, MANA_2, MAX_MANA) then
+          if not TInterRoutines.P_GiveMana(player, MANA_2, TGameDefState.MAX_MANA) then
           begin
             result := false;
             exit;
           end;
         end
         else
-          TInterRoutines.P_GiveMana(player, MANA_2, MAX_MANA);
+          TInterRoutines.P_GiveMana(player, MANA_2, TGameDefState.MAX_MANA);
       end;
 
     arti_boostarmor:

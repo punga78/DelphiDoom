@@ -342,13 +342,13 @@ begin
     exit;
 
   for i := 0 to Ord(NUMARMOR) - 1 do
-    TStatusBarData.CPlayer.armorpoints[i] := ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i];
+    TStatusBarData.CPlayer.armorpoints[i] := TInterGameRules.ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i];
 
   for i := 0 to Ord(NUMWEAPONS) - 1 do
     TStatusBarData.CPlayer.weaponowned[i] := true;
 
   for i := 0 to Ord(NUMMANA) - 1 do
-    TStatusBarData.CPlayer.mana[i] := MAX_MANA;
+    TStatusBarData.CPlayer.mana[i] := TGameDefState.MAX_MANA;
 
   TStatusBarData.CPlayer._message := ShortString(THexenTexts.TXT_CHEATWEAPONS);
 end;
@@ -366,13 +366,13 @@ begin
     exit;
 
   for i := 0 to Ord(NUMARMOR) - 1 do
-    TStatusBarData.CPlayer.armorpoints[i] := ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i];
+    TStatusBarData.CPlayer.armorpoints[i] := TInterGameRules.ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i];
 
   for i := 0 to Ord(NUMWEAPONS) - 1 do
     TStatusBarData.CPlayer.weaponowned[i] := true;
 
   for i := 0 to Ord(NUMMANA) - 1 do
-    TStatusBarData.CPlayer.mana[i] := MAX_MANA;
+    TStatusBarData.CPlayer.mana[i] := TGameDefState.MAX_MANA;
 
   TStatusBarData.CPlayer.keys := 2047;
 
@@ -570,13 +570,13 @@ begin
     if TDelphiRoutines.strlower(art) = 'all' then
     begin
       for i := Ord(arti_none) + 1 to arti_firstpuzzitem - 1 do
-        SB_GiveArtifacts(artitype_t(i), p_maxartifacts);
+        SB_GiveArtifacts(artitype_t(i), TInterGameRules.p_maxartifacts);
       TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_ARTIALL);
     end
     else if TDelphiRoutines.strlower(art) = 'puzzle' then
     begin
       for i := arti_firstpuzzitem to Ord(NUMARTIFACTS) - 1 do
-        SB_GiveArtifacts(artitype_t(i), p_maxartifacts);
+        SB_GiveArtifacts(artitype_t(i), TInterGameRules.p_maxartifacts);
       TInterRoutines.P_SetMessage(TStatusBarData.CPlayer, THexenTexts.TXT_ARTIALLPUZZLE);
     end
     else
@@ -599,7 +599,7 @@ begin
       TDelphiRoutines.printf('      boostmana (12)'#13#10);
       TDelphiRoutines.printf('      boostarmor (13)'#13#10);
       TDelphiRoutines.printf('      teleport (14)'#13#10);
-      TDelphiRoutines.printf('    number: (1..%d)'#13#10, [p_maxartifacts]);
+      TDelphiRoutines.printf('    number: (1..%d)'#13#10, [TInterGameRules.p_maxartifacts]);
       TDelphiRoutines.printf('      all (no number required)'#13#10);
       TDelphiRoutines.printf('      puzzle (no number required)'#13#10);
     end;
@@ -651,10 +651,10 @@ begin
   if num <> '' then
   begin
     howmany := TDelphiRoutines.atoi(num, -1);
-    if (howmany < 1) or (howmany > p_maxartifacts) then
+    if (howmany < 1) or (howmany > TInterGameRules.p_maxartifacts) then
     begin
       TDelphiRoutines.printf('Bad number of artifacts: %s'#13#10, [num]);
-      TDelphiRoutines.printf('please specify a number in range (1..%d)'#13#10, [p_maxartifacts]);
+      TDelphiRoutines.printf('please specify a number in range (1..%d)'#13#10, [TInterGameRules.p_maxartifacts]);
       exit;
     end;
   end
@@ -1742,14 +1742,14 @@ begin
     SB_DrawPatch(77, 164, manaPatch1);
     SB_DrawPatch(110, 164, manaPatch2);
     SB_DrawPatch(94, 164, manaVialPatch1);
-    for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[0]) div MAX_MANA do
+    for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[0]) div TGameDefState.MAX_MANA do
     begin
       screens[SCN_SB, i * 320 + 95] := aprox_black;
       screens[SCN_SB, i * 320 + 96] := aprox_black;
       screens[SCN_SB, i * 320 + 97] := aprox_black;
     end;
     SB_DrawPatch(102, 164, manaVialPatch2);
-    for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[1]) div MAX_MANA do
+    for i := 165 to 186 - (22 * TStatusBarData.CPlayer.mana[1]) div TGameDefState.MAX_MANA do
     begin
       screens[SCN_SB, i * 320 + 103] := aprox_black;
       screens[SCN_SB, i * 320 + 104] := aprox_black;
@@ -1757,7 +1757,7 @@ begin
     end;
   end;
   // Armor
-  temp := AutoArmorSave[Ord(TStatusBarData.CPlayer._class)] +
+  temp := TInterGameRules.AutoArmorSave[Ord(TStatusBarData.CPlayer._class)] +
           TStatusBarData.CPlayer.armorpoints[Ord(ARMOR_ARMOR)] +
           TStatusBarData.CPlayer.armorpoints[Ord(ARMOR_SHIELD)] +
           TStatusBarData.CPlayer.armorpoints[Ord(ARMOR_HELMET)] +
@@ -1835,12 +1835,12 @@ begin
     if TStatusBarData.CPlayer.armorpoints[i] = 0 then
       continue;
 
-    if TStatusBarData.CPlayer.armorpoints[i] <= TDelphiRoutines._SHR2(ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i]) then
+    if TStatusBarData.CPlayer.armorpoints[i] <= TDelphiRoutines._SHR2(TInterGameRules.ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i]) then
     begin
 //        V_DrawFuzzPatch(150 + 31 * i, 164, W_CacheLumpNum(lmp_armslot1 + i));
       SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(TStatusBarData.lmp_armslot1 + i, PU_CACHE));
     end
-    else if TStatusBarData.CPlayer.armorpoints[i] <= TDelphiRoutines._SHR1(ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i]) then
+    else if TStatusBarData.CPlayer.armorpoints[i] <= TDelphiRoutines._SHR1(TInterGameRules.ArmorIncrement[Ord(TStatusBarData.CPlayer._class), i]) then
     begin
 //        V_DrawAltFuzzPatch(150 + 31 * i, 164, W_CacheLumpNum(lmp_armslot1 + i, PU_CACHE);
       SB_DrawPatch(150 + 31 * i, 164, TWadRoutines.W_CacheLumpNum(TStatusBarData.lmp_armslot1 + i, PU_CACHE));

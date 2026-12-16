@@ -158,11 +158,11 @@ begin
 {$ENDIF}
 {$IFDEF HEXEN}
   case AIndex of
-    0: Result := p_maxmorphhealth;
-    1: Result := p_maxartifacts;
-    2: Result := p_quartzflaskhealth;
-    3: Result := p_mysticurnhealth;
-    4: Result := MAX_MANA;
+    0: Result := TInterGameRules.p_maxmorphhealth;
+    1: Result := TInterGameRules.p_maxartifacts;
+    2: Result := TInterGameRules.p_quartzflaskhealth;
+    3: Result := TInterGameRules.p_mysticurnhealth;
+    4: Result := TGameDefState.MAX_MANA;
   else
     Result := 0;
   end;

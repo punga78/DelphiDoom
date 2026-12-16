@@ -41,14 +41,6 @@ const
   FF_FULLBRIGHT = $8000; // flag in thing.frame
   FF_FRAMEMASK = $7fff;
 
-var
-  WeaponManaUse: array[0..Ord(NUMCLASSES) - 1, 0..Ord(NUMWEAPONS) - 1] of integer = (
-    (0, 2, 3, 14),
-    (0, 1, 4, 18),
-    (0, 3, 5, 15),
-    (0, 0, 0, 0 )
-  );
-
 type
   /// <summary>
   ///   What Hexen does in the weapon sprite code of p_pspr (issue #185, step 2f-3). The routines that
@@ -59,6 +51,15 @@ type
   /// </remarks>
   TPspriteGameRules = class sealed
   public
+    const
+      // Typed constant the game writes (DeHackEd): the same data as the old variable (issue #277)
+      WeaponManaUse: array[0..Ord(NUMCLASSES) - 1, 0..Ord(NUMWEAPONS) - 1] of integer = (
+        (0, 2, 3, 14),
+        (0, 1, 4, 18),
+        (0, 3, 5, 15),
+        (0, 0, 0, 0 )
+      );
+
     /// <summary>What comes after the weapon sprites moved (Strife: the targeter)</summary>
     class procedure AfterMovePsprites(const player: Pplayer_t); static;
     /// <summary>The state the weapon of the player goes down to (P_DropWeapon)</summary>
@@ -596,7 +597,7 @@ begin
      (player.mana[Ord(MANA_1)] <> 0) then
     newstate := S_FAXEUP_G
   else
-    newstate := statenum_t(WeaponInfo[Ord(player.pendingweapon), Ord(player._class)].upstate);
+    newstate := statenum_t(TPsprHexenData.weaponinfo[Ord(player.pendingweapon), Ord(player._class)].upstate);
 
   player.pendingweapon := WP_NOCHANGE;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
@@ -619,8 +620,8 @@ var
   mana: manatype_t;
   count: integer;
 begin
-  mana := WeaponInfo[Ord(player.readyweapon), Ord(player._class)].mana;
-  count := WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  mana := TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)].mana;
+  count := TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
   if mana = MANA_BOTH then
   begin
     if (player.mana[Ord(MANA_1)] >= count) and (player.mana[Ord(MANA_2)] >= count) then
@@ -638,18 +639,18 @@ begin
   // out of mana, pick a weapon to change to
   repeat
     if player.weaponowned[Ord(WP_THIRD)] and
-       (player.mana[Ord(MANA_2)] >= WeaponManaUse[Ord(player._class), Ord(WP_THIRD)]) then
+       (player.mana[Ord(MANA_2)] >= TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(WP_THIRD)]) then
     begin
       player.pendingweapon := WP_THIRD;
     end
     else if player.weaponowned[Ord(WP_SECOND)] and
-            (player.mana[Ord(MANA_1)] >= WeaponManaUse[Ord(player._class), Ord(WP_SECOND)]) then
+            (player.mana[Ord(MANA_1)] >= TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(WP_SECOND)]) then
     begin
       player.pendingweapon := WP_SECOND;
     end
     else if player.weaponowned[Ord(WP_FOURTH)] and
-            (player.mana[Ord(MANA_1)] >= WeaponManaUse[Ord(player._class), Ord(WP_FOURTH)]) and
-            (player.mana[Ord(MANA_2)] >= WeaponManaUse[Ord(player._class), Ord(WP_FOURTH)]) then
+            (player.mana[Ord(MANA_1)] >= TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(WP_FOURTH)]) and
+            (player.mana[Ord(MANA_2)] >= TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(WP_FOURTH)]) then
     begin
       player.pendingweapon := WP_FOURTH;
     end
@@ -659,7 +660,7 @@ begin
     end;
   until player.pendingweapon <> WP_NOCHANGE;
 
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(WeaponInfo[Ord(player.readyweapon), Ord(player._class)].downstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)].downstate));
   result := false;
 end;
 
@@ -697,9 +698,9 @@ begin
   else
   begin
     if player.refire <> 0 then
-      attackState := statenum_t(WeaponInfo[Ord(player.readyweapon), Ord(player._class)].holdatkstate)
+      attackState := statenum_t(TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)].holdatkstate)
     else
-      attackState := statenum_t(WeaponInfo[Ord(player.readyweapon), Ord(player._class)].atkstate);
+      attackState := statenum_t(TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)].atkstate);
   end;
 
   TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), attackState);
@@ -733,7 +734,7 @@ begin
   player.pendingweapon := WP_NOCHANGE;
   player.readyweapon := weapon;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
-  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(WeaponInfo[Ord(weapon), Ord(player._class)].upstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(TPsprHexenData.weaponinfo[Ord(weapon), Ord(player._class)].upstate));
 end;
 
 //---------------------------------------------------------------------------
@@ -760,7 +761,7 @@ begin
   if (player.pendingweapon <> WP_NOCHANGE) or (player.health = 0) then
   begin
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon),
-      statenum_t(WeaponInfo[Ord(player.readyweapon), Ord(player._class)].downstate));
+      statenum_t(TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)].downstate));
     exit;
   end;
 
@@ -892,7 +893,7 @@ var
 
   procedure hammerdone;
   begin
-    if player.mana[Ord(MANA_2)] < WeaponManaUse[Ord(player._class), Ord(player.readyweapon)] then
+    if player.mana[Ord(MANA_2)] < TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)] then
     begin // Don't spawn a hammer if the player doesn't have enough mana
       pmo.special1 := 0;
     end;
@@ -966,7 +967,7 @@ begin
   if player.mo.special1 = 0 then
     exit;
 
-  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
   mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_HAMMER_MISSILE));
   if mo <> nil then
     mo.special1 := 0;
@@ -981,8 +982,8 @@ class procedure THexenWeaponActions.A_FSwordAttack(player: Pplayer_t; psp: Ppspd
 var
   pmo: Pmobj_t;
 begin
-  player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
-  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
   pmo := player.mo;
   TMobjRoutines.P_SPMAngleXYZ(pmo, pmo.x, pmo.y, pmo.z - 10 * FRACUNIT, Ord(MT_FSWORD_MISSILE), pmo.angle + ANG45 div 4);
   TMobjRoutines.P_SPMAngleXYZ(pmo, pmo.x, pmo.y, pmo.z - 5 * FRACUNIT, Ord(MT_FSWORD_MISSILE), pmo.angle + ANG45 div 8);
@@ -1207,7 +1208,7 @@ end;
 class procedure THexenWeaponActions.A_MLightningAttack(player: Pplayer_t; psp: Ppspdef_t);
 begin
   A_MLightningAttack2(player.mo);
-  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
 end;
 
 //==============================================================================
@@ -1297,8 +1298,8 @@ var
   pmo: Pmobj_t;
   palette, pal: PByteArray;
 begin
-  player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
-  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
   pmo := player.mo;
   angle := pmo.angle;
 
@@ -1539,7 +1540,7 @@ var
   begin
     if useMana = 2 then
     begin
-      player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+      player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
       if player.mana[Ord(MANA_1)] <= 0 then
         TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_FAXEATK_5);
     end;
@@ -1687,7 +1688,7 @@ begin
         player.health := newLife;
         TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_CSTAFFATK2_1);
       end;
-      player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+      player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
       break;
     end;
     angle := pmo.angle - d_an;
@@ -1705,7 +1706,7 @@ begin
         player.health := newLife;
         TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_CSTAFFATK2_1);
       end;
-      player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+      player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
       break;
     end;
     d_an := d_an + (ANG45 div 16);
@@ -1722,7 +1723,7 @@ var
   mo: Pmobj_t;
   pmo: Pmobj_t;
 begin
-  player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] -  WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] -  TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
   pmo := player.mo;
   mo := TMobjRoutines.P_SPMAngle(pmo, Ord(MT_CSTAFF_MISSILE), pmo.angle - (ANG45 div 15));
   if mo <> nil then
@@ -1783,7 +1784,7 @@ begin
     mo.special1 := 2;
   end;
 
-  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
   TSoundRoutines.S_StartSound(player.mo, Ord(SFX_CLERIC_FLAME_FIRE));
 end;
 
@@ -1963,8 +1964,8 @@ class procedure THexenWeaponActions.A_CHolyAttack(player: Pplayer_t; psp: Ppspde
 var
   palette, pal: PByteArray;
 begin
-  player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
-  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_HOLY_MISSILE));
   if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
   begin
@@ -2292,7 +2293,7 @@ var
 begin
   conedone := false;
   pmo := player.mo;
-  player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+  player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
   TSoundRoutines.S_StartSound(pmo, Ord(SFX_MAGE_SHARDS_FIRE));
 
   damage := 90 + (TEngineRandomRoutines.P_Random and 15);
@@ -2440,7 +2441,7 @@ end;
 //==============================================================================
 class function TPspriteGameRules.DropWeaponState(const player: Pplayer_t): statenum_t;
 begin
-  result := statenum_t(WeaponInfo[Ord(player.readyweapon), Ord(player._class)].downstate);
+  result := statenum_t(TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)].downstate);
 end;
 
 //==============================================================================
@@ -2455,7 +2456,7 @@ begin
      (player.mana[Ord(MANA_1)] <> 0) then
     result := S_FAXEREADY_G
   else
-    result := statenum_t(WeaponInfo[Ord(player.readyweapon), Ord(player._class)].readystate);
+    result := statenum_t(TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)].readystate);
 end;
 
 //==============================================================================

@@ -12259,13 +12259,13 @@ begin
   end;
 {$ENDIF}
 {$IFDEF HEXEN}
-  winf := @weaponinfo[Ord(player.readyweapon), Ord(player._class)];
+  winf := @TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)];
   typ := Ord(winf.mana);
   if typ = Ord(MANA_NONE) then
     exit;
   amount := psp.state.params.IntVal[0];
   if amount <= 0 then
-    amount := WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+    amount := TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
 {$ENDIF}
 
 {$IFDEF HEXEN}
@@ -12346,13 +12346,13 @@ begin
   end;
 {$ENDIF}
 {$IFDEF HEXEN}
-  winf := @weaponinfo[Ord(player.readyweapon), Ord(player._class)];
+  winf := @TPsprHexenData.weaponinfo[Ord(player.readyweapon), Ord(player._class)];
   typ := Ord(winf.mana);
   if typ = Ord(MANA_NONE) then
     exit;
   amount := psp.state.params.IntVal[1];
   if amount <= 0 then
-    amount := WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
+    amount := TPspriteGameRules.WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
 {$ENDIF}
 
 {$IFDEF HEXEN}

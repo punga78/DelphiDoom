@@ -1380,7 +1380,7 @@ begin
       LPlayer.keys := 0;
 
       // Strip flight artifact
-      for LIndex := 0 to p_maxartifacts - 1 do
+      for LIndex := 0 to TInterGameRules.p_maxartifacts - 1 do
       begin
         LPlayer.powers[Ord(pw_flight)] := 0;
         TUserRoutines.P_PlayerUseArtifact(LPlayer, arti_fly);
@@ -1495,7 +1495,7 @@ begin
   LSettings.FighterHealth := mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
   LSettings.ClericHealth := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
   LSettings.MageHealth := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
-  LSettings.MorphHealth := p_maxmorphhealth;
+  LSettings.MorphHealth := TInterGameRules.p_maxmorphhealth;
   LSettings.QuakeHappening := @THexenActionState.localQuakeHappening[APlayer];
   LSettings.IsConsolePlayer := APlayer = TGameSession.ConsolePlayer;
   LSettings.InventoryPointer := @inv_ptr;

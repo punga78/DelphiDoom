@@ -178,37 +178,36 @@ type
     stopSound: integer;
   end;
 
-var
-  SequenceTranslate: array[0..Ord(SEQ_NUMSEQ) - 1] of SequenceTranslateItem_t = (
-    (name: 'Platform'; scriptNum: 0; stopSound: 0;),
-    (name: 'Platform'; scriptNum: 0; stopSound: 0;),      // a 'heavy' platform is just a platform
-    (name: 'PlatformMetal'; scriptNum: 0; stopSound: 0;),
-    (name: 'Platform'; scriptNum: 0; stopSound: 0;),      // same with a 'creak' platform
-    (name: 'Silence'; scriptNum: 0; stopSound: 0;),
-    (name: 'Lava'; scriptNum: 0; stopSound: 0;),
-    (name: 'Water'; scriptNum: 0; stopSound: 0;),
-    (name: 'Ice'; scriptNum: 0; stopSound: 0;),
-    (name: 'Earth'; scriptNum: 0; stopSound: 0;),
-    (name: 'PlatformMetal2'; scriptNum: 0; stopSound: 0;),
-    (name: 'DoorNormal'; scriptNum: 0; stopSound: 0;),
-    (name: 'DoorHeavy'; scriptNum: 0; stopSound: 0;),
-    (name: 'DoorMetal'; scriptNum: 0; stopSound: 0;),
-    (name: 'DoorCreak'; scriptNum: 0; stopSound: 0;),
-    (name: 'Silence'; scriptNum: 0; stopSound: 0;),
-    (name: 'Lava'; scriptNum: 0; stopSound: 0;),
-    (name: 'Water'; scriptNum: 0; stopSound: 0;),
-    (name: 'Ice'; scriptNum: 0; stopSound: 0;),
-    (name: 'Earth'; scriptNum: 0; stopSound: 0;),
-    (name: 'DoorMetal2'; scriptNum: 0; stopSound: 0;),
-    (name: 'Wind'; scriptNum: 0; stopSound: 0;)
-  );
-
 type
   /// <summary>Global state of the unit (issue #266, wave 11)</summary>
   TSoundSequenceData = class sealed
   public
     class var
       SequenceData: array[0..SS_MAX_SCRIPTS - 1] of PIntegerArray;
+    const
+      SequenceTranslate: array[0..Ord(SEQ_NUMSEQ) - 1] of SequenceTranslateItem_t = (
+        (name: 'Platform'; scriptNum: 0; stopSound: 0;),
+        (name: 'Platform'; scriptNum: 0; stopSound: 0;),      // a 'heavy' platform is just a platform
+        (name: 'PlatformMetal'; scriptNum: 0; stopSound: 0;),
+        (name: 'Platform'; scriptNum: 0; stopSound: 0;),      // same with a 'creak' platform
+        (name: 'Silence'; scriptNum: 0; stopSound: 0;),
+        (name: 'Lava'; scriptNum: 0; stopSound: 0;),
+        (name: 'Water'; scriptNum: 0; stopSound: 0;),
+        (name: 'Ice'; scriptNum: 0; stopSound: 0;),
+        (name: 'Earth'; scriptNum: 0; stopSound: 0;),
+        (name: 'PlatformMetal2'; scriptNum: 0; stopSound: 0;),
+        (name: 'DoorNormal'; scriptNum: 0; stopSound: 0;),
+        (name: 'DoorHeavy'; scriptNum: 0; stopSound: 0;),
+        (name: 'DoorMetal'; scriptNum: 0; stopSound: 0;),
+        (name: 'DoorCreak'; scriptNum: 0; stopSound: 0;),
+        (name: 'Silence'; scriptNum: 0; stopSound: 0;),
+        (name: 'Lava'; scriptNum: 0; stopSound: 0;),
+        (name: 'Water'; scriptNum: 0; stopSound: 0;),
+        (name: 'Ice'; scriptNum: 0; stopSound: 0;),
+        (name: 'Earth'; scriptNum: 0; stopSound: 0;),
+        (name: 'DoorMetal2'; scriptNum: 0; stopSound: 0;),
+        (name: 'Wind'; scriptNum: 0; stopSound: 0;)
+      );
   end;
 
 // CODE --------------------------------------------------------------------
@@ -303,9 +302,9 @@ begin
       LSequenceName := TDelphiRoutines.strupper(Copy(LScanner.AsString, 2, Length(LScanner.AsString) - 1));
       for LSubIndex := 0 to Ord(SEQ_NUMSEQ) - 1 do
       begin
-        if TDelphiRoutines.strupper(SequenceTranslate[LSubIndex].name) = LSequenceName then
+        if TDelphiRoutines.strupper(TSoundSequenceData.SequenceTranslate[LSubIndex].name) = LSequenceName then
         begin
-          SequenceTranslate[LSubIndex].scriptNum := LIndex;
+          TSoundSequenceData.SequenceTranslate[LSubIndex].scriptNum := LIndex;
           LInSequence := LSubIndex;
           break;
         end;
@@ -402,7 +401,7 @@ begin
     else if LScanner.Compare(SS_STRING_STOPSOUND) then
     begin
       LScanner.MustGetString;
-      SequenceTranslate[LInSequence].stopSound := GetSoundOffset(LScanner.AsString);
+      TSoundSequenceData.SequenceTranslate[LInSequence].stopSound := GetSoundOffset(LScanner.AsString);
       LTempDataPtr^ := Ord(SS_CMD_STOPSOUND);
       inc(LTempDataPtr);
     end
@@ -425,11 +424,11 @@ var
 begin
   S_StopSequence(AMobj); // Stop any previous sequence
   LNode := Pseqnode_t(TZoneRoutines.Z_Malloc(SizeOf(seqnode_t), PU_STATIC, nil));
-  LNode.sequencePtr := @TSoundSequenceData.SequenceData[SequenceTranslate[ASequence].scriptNum][0];
+  LNode.sequencePtr := @TSoundSequenceData.SequenceData[TSoundSequenceData.SequenceTranslate[ASequence].scriptNum][0];
   LNode.sequence := ASequence;
   LNode.mobj := AMobj;
   LNode.delayTics := 0;
-  LNode.stopSound := SequenceTranslate[ASequence].stopSound;
+  LNode.stopSound := TSoundSequenceData.SequenceTranslate[ASequence].stopSound;
   LNode.volume := 127; // Start at max volume
 
   if not Assigned(TSoundSequenceRoutines.SequenceListHead) then
@@ -460,7 +459,7 @@ begin
   AName := TDelphiRoutines.strupper(AName);
   for LIndex := 0 to Ord(SEQ_NUMSEQ) - 1 do
   begin
-    if AName = TDelphiRoutines.strupper(SequenceTranslate[LIndex].name) then
+    if AName = TDelphiRoutines.strupper(TSoundSequenceData.SequenceTranslate[LIndex].name) then
     begin
       S_StartSequence(AMobj, LIndex);
       exit;
@@ -617,7 +616,7 @@ end;
 class function TSoundSequenceRoutines.S_GetSequenceOffset(ASequence: integer; ASequencePtr: PInteger): integer;
 begin
   // integer(pointer) cut the address of the 64 bit program: the offset written in a saved game was garbage
-  Result := (NativeInt(ASequencePtr) - NativeInt(TSoundSequenceData.SequenceData[SequenceTranslate[ASequence].scriptNum])) div SizeOf(integer);
+  Result := (NativeInt(ASequencePtr) - NativeInt(TSoundSequenceData.SequenceData[TSoundSequenceData.SequenceTranslate[ASequence].scriptNum])) div SizeOf(integer);
 end;
 
 //==============================================================================

@@ -1754,7 +1754,7 @@ begin
       if wad[length(wad)] = '\' then
         TDelphiRoutines.printf(' %s'#13#10, [wad]);
   end;
-  TDelphiRoutines.MakeDir(SAVEPATH);
+  TDelphiRoutines.MakeDir(THexenSaveRoutines.SAVEPATH);
 end;
 
 //==============================================================================

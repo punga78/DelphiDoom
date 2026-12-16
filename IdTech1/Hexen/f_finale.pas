@@ -115,14 +115,12 @@ type
       Palette: Pfixed_tArray;
       PaletteDelta: Pfixed_tArray;
       RealPalette: PByteArray;
+      finaletext: string;
   end;
 
 const
   TEXTSPEED = 3;
   TEXTWAIT = 250;
-
-var
-  finaletext: string;
 
 const
   winMsgLumpNames: array[0..2] of string = (
@@ -223,7 +221,7 @@ begin
 
   TFinaleData.FinaleStage := 0;
   TFinaleData.FinaleCount := 0;
-  FinaleText := TFinaleLocalRoutines.F_GetFinaleText(0);
+  TFinaleData.finaletext := TFinaleLocalRoutines.F_GetFinaleText(0);
   TFinaleData.FinaleEndCount := 70;
   TFinaleData.FinaleLumpNum := TWadRoutines.W_GetNumForName('FINALE1');
   TFinaleLocalRoutines.F_InitializeFade(true);
@@ -274,12 +272,12 @@ begin
     case TFinaleData.FinaleStage of
       1: // Text 1
         begin
-          TFinaleData.FinaleEndCount := Length(FinaleText) * TEXTSPEED + TEXTWAIT;
+          TFinaleData.FinaleEndCount := Length(TFinaleData.finaletext) * TEXTSPEED + TEXTWAIT;
         end;
       2: // Pic 2, Text 2
         begin
-          FinaleText := TFinaleLocalRoutines.F_GetFinaleText(1);
-          TFinaleData.FinaleEndCount := Length(FinaleText) * TEXTSPEED + TEXTWAIT;
+          TFinaleData.finaletext := TFinaleLocalRoutines.F_GetFinaleText(1);
+          TFinaleData.FinaleEndCount := Length(TFinaleData.finaletext) * TEXTSPEED + TEXTWAIT;
           TFinaleData.FinaleLumpNum := TWadRoutines.W_GetNumForName('FINALE2');
           TSoundRoutines.S_ChangeMusic(Ord(mus_orb), false);
         end;
@@ -299,7 +297,7 @@ begin
         end;
       5: // Pic 3 , Text 3
         begin
-          FinaleText := TFinaleLocalRoutines.F_GetFinaleText(2);
+          TFinaleData.finaletext := TFinaleLocalRoutines.F_GetFinaleText(2);
           TFinaleLocalRoutines.F_DeInitializeFade;
         end;
     end;
@@ -355,7 +353,7 @@ begin
   // draw some of the text onto the screen
   cx := 20;
 
-  ch := finaletext;
+  ch := TFinaleData.finaletext;
   len := Length(ch);
 
   count := (TFinaleData.finalecount - 10) div TEXTSPEED;
