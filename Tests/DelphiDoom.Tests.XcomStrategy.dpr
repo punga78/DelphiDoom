@@ -29,7 +29,10 @@ uses
   DelphiDoom.Tests.XcomStrategy.Scripts in 'Source\DelphiDoom.Tests.XcomStrategy.Scripts.pas',
   DelphiDoom.Tests.XcomStrategy.Dogfight in 'Source\DelphiDoom.Tests.XcomStrategy.Dogfight.pas',
   DelphiDoom.Tests.XcomStrategy.Projectile in 'Source\DelphiDoom.Tests.XcomStrategy.Projectile.pas',
-  DelphiDoom.Tests.XcomStrategy.ProductionQueue in 'Source\DelphiDoom.Tests.XcomStrategy.ProductionQueue.pas';
+  DelphiDoom.Tests.XcomStrategy.ProductionQueue in 'Source\DelphiDoom.Tests.XcomStrategy.ProductionQueue.pas',
+  DelphiDoom.Tests.XcomStrategy.ProductionStepperUnits in 'Source\DelphiDoom.Tests.XcomStrategy.ProductionStepperUnits.pas',
+  DelphiDoom.Tests.XcomStrategy.UfoSpawnerUnits in 'Source\DelphiDoom.Tests.XcomStrategy.UfoSpawnerUnits.pas',
+  DelphiDoom.Tests.XcomStrategy.BaseWorkUnits in 'Source\DelphiDoom.Tests.XcomStrategy.BaseWorkUnits.pas';
 
 var
   Runner: ITestRunner;

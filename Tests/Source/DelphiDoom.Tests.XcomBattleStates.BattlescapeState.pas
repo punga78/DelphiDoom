@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of the screen of the battle (BattlescapeState) on a real   }
 {  battle of TFTD, with fake screens and sounds                                 }
@@ -6,6 +6,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.Tests.XcomBattleStates.BattlescapeState;
 
 interface
@@ -66,6 +67,16 @@ type
     procedure DovrebbeCambiareLivelloDellaVista;
     [Test]
     procedure DovrebbeMostrareIlMessaggioDiUnUnita;
+    [Test]
+    procedure DovrebbeRiservareITuPerIlColpoMiratoEQuelloAutomatico;
+    [Test]
+    procedure DovrebbeRiservareITuPerInginocchiarsi;
+    [Test]
+    procedure DovrebbeAttivareELasciareLaVistaDiTuttiILivelli;
+    [Test]
+    procedure DovrebbeCentrareLaVistaSulSoldatoSelezionato;
+    [Test]
+    procedure DovrebbePassareAlSoldatoSuccessivoConIlPulsanteDiFineMovimento;
   end;
 
 implementation
@@ -422,6 +433,62 @@ begin
   Assert.AreEqual('InfoboxOk:STR_MIND_CONTROL_SUCCESSFUL', FBench.Screens.Calls[FBench.Screens.Calls.Count - 1]);
 end;
 
+procedure TTestXcomBattlescapeState.DovrebbeRiservareITuPerIlColpoMiratoEQuelloAutomatico;
+begin
+  if not Ready then
+    Exit;
+  ClickPanel(60 + 8, 45 + 5);
+  Assert.AreEqual(BA_AIMEDSHOT, FBench.Session.Battle.TuReserved);
+  ClickPanel(78 + 8, 45 + 5);
+  Assert.AreEqual(BA_AUTOSHOT, FBench.Session.Battle.TuReserved);
+  ClickPanel(60 + 8, 33 + 5);
+  Assert.AreEqual(BA_NONE, FBench.Session.Battle.TuReserved);
+end;
+
+procedure TTestXcomBattlescapeState.DovrebbeRiservareITuPerInginocchiarsi;
+begin
+  if not Ready then
+    Exit;
+  Assert.IsFalse(FState.Game.GetKneelReserved);
+  ClickPanel(96 + 8, 33 + 5);
+  Assert.IsTrue(FState.Game.GetKneelReserved);
+  ClickPanel(96 + 8, 33 + 5);
+  Assert.IsFalse(FState.Game.GetKneelReserved);
+end;
+
+procedure TTestXcomBattlescapeState.DovrebbeAttivareELasciareLaVistaDiTuttiILivelli;
+begin
+  if not Ready then
+    Exit;
+  Assert.IsFalse(FState.Map.Camera.ShowAllLayers);
+  ClickPanel(208 + 16, 8);
+  Assert.IsTrue(FState.Map.Camera.ShowAllLayers);
+  ClickPanel(208 + 16, 8);
+  Assert.IsFalse(FState.Map.Camera.ShowAllLayers);
+end;
+
+procedure TTestXcomBattlescapeState.DovrebbeCentrareLaVistaSulSoldatoSelezionato;
+var
+  LUnit: TXcomBattleUnit;
+begin
+  if not Ready then
+    Exit;
+  LUnit := FBench.Session.Battle.SelectedUnit;
+  ClickPanel(144 + 16, 16 + 8);
+  Assert.AreSame(LUnit, FBench.Session.Battle.SelectedUnit);
+  Assert.AreEqual(LUnit.Position.Z, FState.Map.Camera.ViewLevel);
+end;
+
+procedure TTestXcomBattlescapeState.DovrebbePassareAlSoldatoSuccessivoConIlPulsanteDiFineMovimento;
+var
+  LFirst: TXcomBattleUnit;
+begin
+  if not Ready then
+    Exit;
+  LFirst := FBench.Session.Battle.SelectedUnit;
+  ClickPanel(176 + 16, 16 + 8);
+  Assert.AreNotSame(LFirst, FBench.Session.Battle.SelectedUnit);
+end;
 initialization
   TDUnitX.RegisterTestFixture(TTestXcomBattlescapeState);
 
