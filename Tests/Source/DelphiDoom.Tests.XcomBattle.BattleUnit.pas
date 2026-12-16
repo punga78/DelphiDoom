@@ -15,7 +15,7 @@ interface
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.XcomMod.MapBlock,
   DelphiDoom.XcomMod.UnitStats, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomBattle.Types,
-  DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.Directions, DelphiDoom.Tests.XcomBattle.Scene;
+  DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.Directions, DelphiDoom.XcomBattle.UnitPose, DelphiDoom.Tests.XcomBattle.Scene;
 
 type
   [TestFixture]
@@ -80,6 +80,20 @@ type
     procedure DovrebbeRicaricareLArmaInManoConLeMunizioniDelloZaino;
     [Test]
     procedure DovrebbeNonRicaricareSenzaMunizioniCompatibili;
+    [Test]
+    procedure DovrebbeSalvareERipristinareLaPosa;
+    [Test]
+    procedure DovrebbeRecuperareITempiELEnergiaAlTurno;
+    [Test]
+    procedure DovrebbeRicordareLaFucilataFatale;
+    [Test]
+    procedure DovrebbeRidurreLEsperienzaDiTiro;
+    [Test]
+    procedure DovrebbeSegnareESpegnereIlColpoSubito;
+    [Test]
+    procedure DovrebbeVedereSempreIlSoldatoEDegliAltriSoloSeVisibili;
+    [Test]
+    procedure DovrebbeAlternareIlDannoDelFuoco;
   end;
 
 implementation
@@ -528,6 +542,94 @@ begin
   FSoldier.Inventory.Remove(LClip);
   Assert.IsFalse(FSoldier.CheckAmmo, 'no clip at all');
   Assert.IsNull(LWeapon.AmmoItem);
+end;
+
+procedure TTestXcomBattleUnit.DovrebbeSalvareERipristinareLaPosa;
+var
+  LPose: TXcomUnitPose;
+  LOther: TXcomUnitPose;
+begin
+  if not Ready then
+    Exit;
+  FSoldier.LookAt(3, True);
+  LPose := FSoldier.Pose;
+  Assert.IsTrue(LPose.SameAs(FSoldier.Pose));
+  FSoldier.LookAt(6, True);
+  FSoldier.Kneel(True);
+  FSoldier.SetTimeUnits(1);
+  LOther := FSoldier.Pose;
+  Assert.IsFalse(LPose.SameAs(LOther), 'the unit moved on');
+  FSoldier.RestorePose(LPose);
+  Assert.IsTrue(LPose.SameAs(FSoldier.Pose), 'the pose is back');
+  Assert.AreEqual(3, FSoldier.Direction);
+  Assert.AreEqual(STATUS_STANDING, FSoldier.Status);
+end;
+
+procedure TTestXcomBattleUnit.DovrebbeRecuperareITempiELEnergiaAlTurno;
+begin
+  if not Ready then
+    Exit;
+  FSoldier.SetTimeUnits(0);
+  FSoldier.RecoverTimeUnits;
+  Assert.AreEqual(FSoldier.FreshTimeUnits, FSoldier.TimeUnits);
+  FAlien.SetTimeUnits(0);
+  FAlien.RecoverTimeUnits;
+  Assert.IsTrue(FAlien.TimeUnits > 0);
+  Assert.IsTrue(FAlien.Energy <= FAlien.Stats.Stamina);
+end;
+
+procedure TTestXcomBattleUnit.DovrebbeRicordareLaFucilataFatale;
+begin
+  if not Ready then
+    Exit;
+  FAlien.SetFatalShotInfo(2, 4);
+  Assert.AreEqual(2, FAlien.FatalShotSide);
+  Assert.AreEqual(4, FAlien.FatalShotBodyPart);
+end;
+
+procedure TTestXcomBattleUnit.DovrebbeRidurreLEsperienzaDiTiro;
+begin
+  if not Ready then
+    Exit;
+  FSoldier.AddFiringExp;
+  FSoldier.AddFiringExp;
+  FSoldier.AddFiringExp;
+  Assert.AreEqual(3, FSoldier.FiringXp);
+  FSoldier.NerfFiringXp(1);
+  Assert.AreEqual(1, FSoldier.FiringXp);
+end;
+
+procedure TTestXcomBattleUnit.DovrebbeSegnareESpegnereIlColpoSubito;
+begin
+  if not Ready then
+    Exit;
+  FAlien.Damage(TXcomPosition.Make(0, 0, 0), 5, TXcomRuleItem.DT_IN, True);
+  Assert.IsTrue(FAlien.HitState);
+  FAlien.ResetHitState;
+  Assert.IsFalse(FAlien.HitState);
+end;
+
+procedure TTestXcomBattleUnit.DovrebbeVedereSempreIlSoldatoEDegliAltriSoloSeVisibili;
+begin
+  if not Ready then
+    Exit;
+  FSoldier.Visible := False;
+  Assert.IsTrue(FSoldier.GetVisible, 'the soldiers of the player are always seen');
+  FAlien.Visible := False;
+  Assert.IsFalse(FAlien.GetVisible);
+  FAlien.Visible := True;
+  Assert.IsTrue(FAlien.GetVisible);
+end;
+
+procedure TTestXcomBattleUnit.DovrebbeAlternareIlDannoDelFuoco;
+begin
+  if not Ready then
+    Exit;
+  Assert.IsFalse(FSoldier.TookFireDamage);
+  FSoldier.ToggleFireDamage;
+  Assert.IsTrue(FSoldier.TookFireDamage);
+  FSoldier.ToggleFireDamage;
+  Assert.IsFalse(FSoldier.TookFireDamage);
 end;
 
 end.
