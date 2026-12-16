@@ -324,6 +324,7 @@ type
       lastanim: integer;
       numlinespecials: smallint;
       linespeciallist: array[0..MAXLINEANIMS - 1] of Pline_t;
+      crosslinestr: string;
   end;
 
 //==============================================================================
@@ -530,9 +531,6 @@ end;
 // Events are operations triggered by using, crossing,
 // or shooting special lines, or by timed thinkers.
 //
-
-var
-  crosslinestr: string;
 
 //==============================================================================
 //
@@ -1437,7 +1435,7 @@ begin
           begin
             if TSpecHeaderState.levelTimer and (TSpecHeaderState.levelTimeCount <> 0) then
             begin
-              crosslinestr := TDelphiRoutines.itoa((TSpecHeaderState.levelTimeCount div TICRATE) div 60) + ' min left';
+              TSpecRulesData.crosslinestr := TDelphiRoutines.itoa((TSpecHeaderState.levelTimeCount div TICRATE) div 60) + ' min left';
               exit;
             end;
 

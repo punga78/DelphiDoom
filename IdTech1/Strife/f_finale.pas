@@ -62,30 +62,6 @@ type
 const
   NUM_CASTS = 18;
 
-var
-  castorder: array[0..NUM_CASTS - 1] of castinfo_t = (
-    ( isindemo: true;  _type: MT_PLAYER),
-    ( isindemo: true;  _type: MT_BEGGAR1),
-    ( isindemo: true;  _type: MT_PEASANT2_A),
-    ( isindemo: true;  _type: MT_REBEL1),
-    ( isindemo: true;  _type: MT_GUARD1),
-    ( isindemo: true;  _type: MT_CRUSADER),
-    ( isindemo: true;  _type: MT_RLEADER2),
-    ( isindemo: false; _type: MT_SENTINEL),
-    ( isindemo: false; _type: MT_STALKER),
-    ( isindemo: false; _type: MT_PROGRAMMER),
-    ( isindemo: false; _type: MT_REAVER),
-    ( isindemo: false; _type: MT_PGUARD),
-    ( isindemo: false; _type: MT_INQUISITOR),
-    ( isindemo: false; _type: MT_PRIEST),
-    ( isindemo: false; _type: MT_SPECTRE_A),
-    ( isindemo: false; _type: MT_BISHOP),
-    ( isindemo: false; _type: MT_ENTITY),
-    ( isindemo: true;  _type: DO_NUMMOBJTYPES)
-  );
-
-  bgcastcall: string = 'BOSSBACK';// Panel behind cast call
-
 const
   F_STAGE_TEXT = 0;
   F_STAGE_ARTSCREEN = 1;
@@ -97,6 +73,32 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TFinaleRoutines = class sealed
+  public
+{$WRITEABLECONST ON}
+    const
+      castorder: array[0..NUM_CASTS - 1] of castinfo_t = (
+        ( isindemo: true;  _type: MT_PLAYER),
+        ( isindemo: true;  _type: MT_BEGGAR1),
+        ( isindemo: true;  _type: MT_PEASANT2_A),
+        ( isindemo: true;  _type: MT_REBEL1),
+        ( isindemo: true;  _type: MT_GUARD1),
+        ( isindemo: true;  _type: MT_CRUSADER),
+        ( isindemo: true;  _type: MT_RLEADER2),
+        ( isindemo: false; _type: MT_SENTINEL),
+        ( isindemo: false; _type: MT_STALKER),
+        ( isindemo: false; _type: MT_PROGRAMMER),
+        ( isindemo: false; _type: MT_REAVER),
+        ( isindemo: false; _type: MT_PGUARD),
+        ( isindemo: false; _type: MT_INQUISITOR),
+        ( isindemo: false; _type: MT_PRIEST),
+        ( isindemo: false; _type: MT_SPECTRE_A),
+        ( isindemo: false; _type: MT_BISHOP),
+        ( isindemo: false; _type: MT_ENTITY),
+        ( isindemo: true;  _type: DO_NUMMOBJTYPES)
+      );
+
+      bgcastcall: string = 'BOSSBACK';// Panel behind cast call
+{$WRITEABLECONST OFF}
   public
     //==============================================================================
     //
@@ -184,6 +186,7 @@ type
       castonmelee: integer;
       castattacking: boolean;
       laststage: integer;
+      slideshow_panel: string;
   end;
 
 const
@@ -344,10 +347,6 @@ begin
   if TFinaleData.finalecount > 700 then
     TMainRoutines.D_StartTitle;
 end;
-
-var
-  slideshow_panel: string;
-
 //==============================================================================
 //
 // F_StartFinale
@@ -361,7 +360,7 @@ begin
   TAutomapRoutines.amstate := am_inactive;
   wipegamestate := -1;
 
-  slideshow_panel := TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Panel0Lump));
+  TFinaleData.slideshow_panel := TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Panel0Lump));
 
   case TGameSession.GameMap of
     3:  // Macil's exposition on the Programmer
@@ -456,35 +455,35 @@ begin
       begin
         TFinaleData.slideshow_tics := 700;
         TFinaleData.slideshow_state := SLIDE_EXIT;
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS2F1');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS2F1');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('MAC10'));
         TFinaleData.slideshow_state := SLIDE_PROGRAMMER2;
         TFinaleData.slideshow_tics := 315;
       end;
     SLIDE_PROGRAMMER1: // state #1
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS2F1');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS2F1');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('MAC10'));
         TFinaleData.slideshow_state := SLIDE_PROGRAMMER2;
         TFinaleData.slideshow_tics := 315;
       end;
     SLIDE_PROGRAMMER2: // state #2
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS2F2');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS2F2');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('MAC11'));
         TFinaleData.slideshow_state := SLIDE_PROGRAMMER3;
         TFinaleData.slideshow_tics := 350;
       end;
     SLIDE_PROGRAMMER3: // state #3
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS2F3');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS2F3');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('MAC12'));
         TFinaleData.slideshow_state := SLIDE_PROGRAMMER4;
         TFinaleData.slideshow_tics := 420;
       end;
     SLIDE_PROGRAMMER4: // state #4
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS2F4');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS2F4');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('MAC13'));
         TFinaleData.slideshow_state := SLIDE_EXITHACK; // End of slides
         TFinaleData.slideshow_tics := 595;
@@ -492,28 +491,28 @@ begin
 
     SLIDE_SIGIL1: // state #5
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS3F1');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS3F1');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('MAC16'));
         TFinaleData.slideshow_state := SLIDE_SIGIL2;
         TFinaleData.slideshow_tics := 350;
       end;
     SLIDE_SIGIL2: // state #6
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS3F2');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS3F2');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('MAC17'));
         TFinaleData.slideshow_state := SLIDE_SIGIL3;
         TFinaleData.slideshow_tics := 420;
       end;
     SLIDE_SIGIL3: // state #7
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS3F3');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS3F3');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('MAC18'));
         TFinaleData.slideshow_tics := 420;
         TFinaleData.slideshow_state := SLIDE_SIGIL4;
       end;
     SLIDE_SIGIL4: // state #8
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS3F4');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS3F4');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('MAC19'));
         TFinaleData.slideshow_tics := 385;
         TFinaleData.slideshow_state := SLIDE_EXITHACK; // End of slides
@@ -521,7 +520,7 @@ begin
 
     SLIDE_GOODEND1: // state #10
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS4F1');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS4F1');
         TSoundRoutines.S_StartMusic(Ord(mus_happy));
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('RIE01'));
         TFinaleData.slideshow_state := SLIDE_GOODEND2;
@@ -529,21 +528,21 @@ begin
       end;
     SLIDE_GOODEND2: // state #11
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS4F2');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS4F2');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('BBX01'));
         TFinaleData.slideshow_state := SLIDE_GOODEND3;
         TFinaleData.slideshow_tics := 385;
       end;
     SLIDE_GOODEND3: // state #12
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS4F3');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS4F3');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('BBX02'));
         TFinaleData.slideshow_state := SLIDE_GOODEND4;
         TFinaleData.slideshow_tics := 490;
       end;
     SLIDE_GOODEND4: // state #13
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS4F4');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS4F4');
         TFinaleData.slideshow_state := SLIDE_EXIT; // Go to end credits
         TFinaleData.slideshow_tics := 980;
       end;
@@ -551,21 +550,21 @@ begin
     SLIDE_BADEND1: // state #14
       begin
         TSoundRoutines.S_StartMusic(Ord(mus_sad));
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS5F1');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS5F1');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('SS501b'));
         TFinaleData.slideshow_state := SLIDE_BADEND2;
         TFinaleData.slideshow_tics := 385;
       end;
     SLIDE_BADEND2: // state #15
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS5F2');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS5F2');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('SS502b'));
         TFinaleData.slideshow_state := SLIDE_BADEND3;
         TFinaleData.slideshow_tics := 350;
       end;
     SLIDE_BADEND3: // state #16
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS5F3');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS5F3');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('SS503b'));
         TFinaleData.slideshow_state := SLIDE_EXIT; // Go to end credits
         TFinaleData.slideshow_tics := 385;
@@ -573,7 +572,7 @@ begin
     SLIDE_BLAHEND1: // state #17
       begin
         TSoundRoutines.S_StartMusic(Ord(mus_end));
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS6F1');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS6F1');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('SS601A'));
         TFinaleData.slideshow_state := SLIDE_BLAHEND2;
         TFinaleData.slideshow_tics := 280;
@@ -581,7 +580,7 @@ begin
     SLIDE_BLAHEND2: // state #18
       begin
         TSoundRoutines.S_StartMusic(Ord(mus_end));
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS6F2');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS6F2');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('SS602A'));
         TFinaleData.slideshow_state := SLIDE_BLAHEND3;
         TFinaleData.slideshow_tics := 280;
@@ -589,20 +588,20 @@ begin
     SLIDE_BLAHEND3: // state #19
       begin
         TSoundRoutines.S_StartMusic(Ord(mus_end));
-        slideshow_panel := TDehMainRoutines.DEH_GetString('SS6F3');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('SS6F3');
         TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString('SS603A'));
         TFinaleData.slideshow_state := SLIDE_EXIT; // Go to credits
         TFinaleData.slideshow_tics := 315;
       end;
     SLIDE_DEMOEND1: // state #25 - only exists in 1.31
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('PANEL7');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('PANEL7');
         TFinaleData.slideshow_tics := 175;
         TFinaleData.slideshow_state := SLIDE_DEMOEND2;
       end;
     SLIDE_DEMOEND2: // state #26 - ditto
       begin
-        slideshow_panel := TDehMainRoutines.DEH_GetString('VELLOGO');
+        TFinaleData.slideshow_panel := TDehMainRoutines.DEH_GetString('VELLOGO');
         TFinaleData.slideshow_tics := 175;
         TFinaleData.slideshow_state := SLIDE_EXIT; // Go to end credits
       end;
@@ -710,7 +709,7 @@ begin
   TAutomapRoutines.amstate := am_inactive;
   TFinaleData.castnum := 0;
   TGameSession.GameState := GS_FINALE;
-  TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+  TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
   TFinaleData.casttics := TFinaleData.caststate.tics;
   if TFinaleData.casttics > 50 then
     TFinaleData.casttics := 50;
@@ -742,13 +741,13 @@ begin
     TFinaleData.castdeath := false;
     if TMainRoutines.isdemoversion then
     // [STRIFE] Demo version had a shorter cast
-      if not castorder[TFinaleData.castnum].isindemo then
+      if not TFinaleRoutines.castorder[TFinaleData.castnum].isindemo then
         TFinaleData.castnum := 0;
-    if castorder[TFinaleData.castnum]._type = DO_NUMMOBJTYPES then
+    if TFinaleRoutines.castorder[TFinaleData.castnum]._type = DO_NUMMOBJTYPES then
       TFinaleData.castnum := 0;
-    if mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seesound <> 0 then
-      TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seesound);
-    TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+    if mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seesound <> 0 then
+      TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seesound);
+    TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
     TFinaleData.castframes := 0;
   end
   else
@@ -758,7 +757,7 @@ begin
     begin
       TFinaleData.castattacking := false;
       TFinaleData.castframes := 0;
-      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
       TFinaleData.casttics := TFinaleData.caststate.tics;
       if TFinaleData.casttics = -1 then
         TFinaleData.casttics := 15
@@ -770,8 +769,8 @@ begin
     TFinaleData.caststate := @states[st];
     inc(TFinaleData.castframes);
 
-    if (st <> mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].meleestate) and
-       (st <> mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].missilestate) then
+    if (st <> mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate) and
+       (st <> mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate) then
     begin
       if st = Ord(S_PLAY_05) then
         sfx := Ord(sfx_rifle)
@@ -779,7 +778,7 @@ begin
         sfx := 0;
     end
     else
-      sfx := mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].attacksound;
+      sfx := mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].attacksound;
     if sfx <> 0 then
       TSoundRoutines.S_StartSound(nil, sfx);
   end;
@@ -789,27 +788,27 @@ begin
     // go into attack frame
     TFinaleData.castattacking := true;
     if TFinaleData.castonmelee <> 0 then
-      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].meleestate]
+      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate]
     else
-      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].missilestate];
+      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate];
     TFinaleData.castonmelee := TFinaleData.castonmelee xor 1;
     if TFinaleData.caststate = @states[Ord(S_NULL)] then
     begin
       if TFinaleData.castonmelee <> 0 then
-        TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].meleestate]
+        TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate]
       else
-        TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].missilestate];
+        TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate];
     end;
   end;
 
   if TFinaleData.castattacking then
   begin
     if (TFinaleData.castframes = 24) or
-       (TFinaleData.caststate = @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate]) then
+       (TFinaleData.caststate = @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate]) then
     begin
       TFinaleData.castattacking := false;
       TFinaleData.castframes := 0;
-      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
     end;
   end;
 
@@ -841,14 +840,14 @@ begin
 
   // go into death frame
   TFinaleData.castdeath := true;
-  TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].deathstate];
+  TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathstate];
   TFinaleData.casttics := TFinaleData.caststate.tics;
   if TFinaleData.casttics > 50 then
     TFinaleData.casttics := 50;
   TFinaleData.castframes := 0;
   TFinaleData.castattacking := false;
-  if mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].deathsound <> 0 then
-    TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].deathsound);
+  if mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathsound <> 0 then
+    TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathsound);
 
   result := true;
 end;
@@ -925,10 +924,10 @@ begin
   // erase the entire screen to a background
   TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TWadCheckRoutines.D_Help0Lump);
 
-  castname := mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].name2;
+  castname := mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].name2;
   if castname = '' then
   begin
-    castname := mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].name;
+    castname := mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].name;
     if TDelphiRoutines.Pos1('MT_', castname) then
       Delete(castname, 1, 3);
   end;
@@ -1095,7 +1094,7 @@ begin
     F_STAGE_TEXT:
       begin
         // Draw slideshow panel
-        patch := TWadRoutines.W_CacheLumpName(slideshow_panel, PU_STATIC);
+        patch := TWadRoutines.W_CacheLumpName(TFinaleData.slideshow_panel, PU_STATIC);
         TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
         TZoneRoutines.Z_ChangeTag(patch, PU_CACHE);
         TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);

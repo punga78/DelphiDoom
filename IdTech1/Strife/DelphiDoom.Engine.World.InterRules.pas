@@ -30,17 +30,6 @@ const
   maxammo: array[0..Ord(NUMAMMO) - 1] of integer = (250, 50, 25, 400, 100, 30, 16);
   clipammo: array[0..Ord(NUMAMMO) - 1] of integer = (10, 4, 2, 20, 4, 6, 4);
 
-var
-  p_maxhealth: integer = 200;
-  p_soulspherehealth: integer = 100;
-  p_megaspherehealth: integer = 200;
-  p_medikithealth: integer = 25;
-  p_stimpackhealth: integer = 10;
-  p_bonushealth: integer = 1;
-  p_maxarmor: integer = 200;
-  p_greenarmorclass: integer = 1;
-  p_bluearmorclass: integer = 2;
-
 type
   /// <summary>
   ///   What Strife does in the item and damage code of p_inter (issue #185, step 2f-2). The routines that
@@ -77,6 +66,19 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TInterRoutines = class sealed
+  public
+{$WRITEABLECONST ON}
+    const
+      p_maxhealth: integer = 200;
+      p_soulspherehealth: integer = 100;
+      p_megaspherehealth: integer = 200;
+      p_medikithealth: integer = 25;
+      p_stimpackhealth: integer = 10;
+      p_bonushealth: integer = 1;
+      p_maxarmor: integer = 200;
+      p_greenarmorclass: integer = 1;
+      p_bluearmorclass: integer = 2;
+{$WRITEABLECONST OFF}
   public
     //==============================================================================
     //

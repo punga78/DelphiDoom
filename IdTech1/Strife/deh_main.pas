@@ -171,6 +171,8 @@ type
       stringhash: array[0..255] of TDNumberList;
       deh_tokens_given: boolean;
       deh_initialized: boolean;
+      // given by the composition root (DEH_ConfigureTokens)
+      deh_tokens: TDehackedGameData;
   end;
 
 type
@@ -246,10 +248,6 @@ begin
   end;
 end;
 
-var
-  // given by the composition root (DEH_ConfigureTokens)
-  deh_tokens: TDehackedGameData;
-
 //==============================================================================
 //
 // DEH_ConfigureTokens
@@ -257,7 +255,7 @@ var
 //==============================================================================
 class procedure TDehMainRoutines.DEH_ConfigureTokens(const AData: TDehackedGameData);
 begin
-  deh_tokens := AData;
+  TDehMainData.deh_tokens := AData;
   TDehMainData.deh_tokens_given := true;
 end;
 
@@ -290,45 +288,45 @@ begin
     TDehMainData.stringhash[i] := TDNumberList.Create;
 
   TDehMainRoutines.mobj_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_tokens, deh_tokens.ThingFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_tokens, TDehMainData.deh_tokens.ThingFields);
 
 
 
   TDehMainRoutines.mobj_flags := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags, deh_tokens.MobjFlags);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags, TDehMainData.deh_tokens.MobjFlags);
 
 
   TDehMainRoutines.mobj_flags_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags_ex, deh_tokens.MobjFlagsEx);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags_ex, TDehMainData.deh_tokens.MobjFlagsEx);
 
 
   TDehMainRoutines.mobj_flags2_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags2_ex, deh_tokens.MobjFlags2Ex);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags2_ex, TDehMainData.deh_tokens.MobjFlags2Ex);
   // JVAL: VERSION 204
   // JVAL: VERSION 205
 
 
   TDehMainRoutines.mobj_flags3_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags3_ex, deh_tokens.MobjFlags3Ex);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags3_ex, TDehMainData.deh_tokens.MobjFlags3Ex);
   // JVAL: VERSION 206
   // JVAL: VERSION 207
 
 
   TDehMainRoutines.mobj_flags4_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags4_ex, deh_tokens.MobjFlags4Ex);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags4_ex, TDehMainData.deh_tokens.MobjFlags4Ex);
 
 
   TDehMainRoutines.mobj_flags5_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags5_ex, deh_tokens.MobjFlags5Ex);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags5_ex, TDehMainData.deh_tokens.MobjFlags5Ex);
 
 
   TDehMainRoutines.mobj_flags6_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags6_ex, deh_tokens.MobjFlags6Ex);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags6_ex, TDehMainData.deh_tokens.MobjFlags6Ex);
 
 
   // MBF21
   TDehMainRoutines.mobj_flags_mbf21 := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags_mbf21, deh_tokens.MobjFlagsMbf21);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.mobj_flags_mbf21, TDehMainData.deh_tokens.MobjFlagsMbf21);
 
 
   TDehMainRoutines.infighting_groups := TDTextList.Create;
@@ -343,13 +341,13 @@ begin
 
   // JVAL: 20200330 - State flags
   TDehMainRoutines.state_flags_ex := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_flags_ex, deh_tokens.StateFlagsEx);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_flags_ex, TDehMainData.deh_tokens.StateFlagsEx);
 
   TDehMainRoutines.state_flags_mbf21 := TDTextList.Create; // MBF21
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_flags_mbf21, deh_tokens.StateFlagsMbf21);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_flags_mbf21, TDehMainData.deh_tokens.StateFlagsMbf21);
 
   TDehMainRoutines.state_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_tokens, deh_tokens.FrameFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.state_tokens, TDehMainData.deh_tokens.FrameFields);
 
   TDehBaseRoutines.DEH_AddNullAction;
 
@@ -838,7 +836,7 @@ begin
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_ENDPIC, 'PAGE_ENDPIC');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @pg_TITLE, 'PAGE_TITLE');
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @bgcastcall, 'BGCASTCALL');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TFinaleRoutines.bgcastcall, 'BGCASTCALL');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @EndLumpName, 'END_TEXT_LUMP');
   for i := 0 to 9 do
   begin
@@ -881,19 +879,19 @@ begin
 {$TYPEDADDRESS OFF}
 
   TDehMainRoutines.ammo_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.ammo_tokens, deh_tokens.AmmoFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.ammo_tokens, TDehMainData.deh_tokens.AmmoFields);
 
 
   TDehMainRoutines.weapon_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.weapon_tokens, deh_tokens.WeaponFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.weapon_tokens, TDehMainData.deh_tokens.WeaponFields);
 
 
   // MBF21
   TDehMainRoutines.weapon_flags_mbf21 := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.weapon_flags_mbf21, deh_tokens.WeaponFlagsMbf21);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.weapon_flags_mbf21, TDehMainData.deh_tokens.WeaponFlagsMbf21);
 
   TDehMainRoutines.sound_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.sound_tokens, deh_tokens.SoundFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.sound_tokens, TDehMainData.deh_tokens.SoundFields);
 
 
   TDehMainRoutines.renderstyle_tokens := TDTextList.Create;
@@ -904,7 +902,7 @@ begin
   TDehMainRoutines.renderstyle_tokens.Add('SUBTRACT');
 
   TDehMainRoutines.misc_tokens := TDTextList.Create;
-  TEngineDehackedTokenLists.Fill(TDehMainRoutines.misc_tokens, deh_tokens.MiscFields);
+  TEngineDehackedTokenLists.Fill(TDehMainRoutines.misc_tokens, TDehMainData.deh_tokens.MiscFields);
 
 
   TConsoleCommandRoutines.C_AddCmd('DEH_ParseFile, BEX_ParseFile', @TDehBaseRoutines.DEH_ParseFile);

@@ -2411,7 +2411,7 @@ begin
     TDelphiRoutines.printf('Austin Virtual Gaming: Levels will end after 20 minutes'#13#10);
 
   if TSoundRoutines.disable_voices or (TArgvRoutines.M_CheckParm('-novoice') <> 0) then
-    dialogshowtext := TSoundRoutines.disable_voices;
+    TDialogRoutines.dialogshowtext := TSoundRoutines.disable_voices;
 
   TMainLocalRoutines.D_WadsAutoLoad(wads_autoload);
   TMainLocalRoutines.D_PaksAutoload(paks_autoload);
@@ -2766,7 +2766,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(86);
 
-  savepathtemp := TSaveSlotRoutines.M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), 'strfsav8.ssg');
+  TSaveSlotRoutines.savepathtemp := TSaveSlotRoutines.M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), 'strfsav8.ssg');
   TDelphiRoutines.printf('M_ClearTmp: Clear temporary save directory.'#13#10);
   TSaveSlotRoutines.M_ClearTmp;
 

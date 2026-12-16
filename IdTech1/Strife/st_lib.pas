@@ -122,15 +122,17 @@ type
     data: integer; // user data
   end;
 
-var
-  largeammo: integer = 1994; // means "n/a"
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TStatusLibRoutines = class sealed
+  public
+{$WRITEABLECONST ON}
+    const
+      largeammo: integer = 1994; // means "n/a"
+{$WRITEABLECONST OFF}
   public
     //==============================================================================
     // STlib_init
@@ -255,7 +257,7 @@ begin
   end;
 
   // if non-number, do not draw it
-  if num = largeammo then
+  if num = TStatusLibRoutines.largeammo then
     exit;
 
   x := n.x;

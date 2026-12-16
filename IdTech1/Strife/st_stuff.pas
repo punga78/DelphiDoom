@@ -1121,7 +1121,7 @@ class procedure TStatusBarRoutines.ST_Ticker;
 begin
   // must redirect the pointer if the ready weapon has changed.
   if weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo = am_noammo then
-    TStatusBarData.w_ready.num := @largeammo
+    TStatusBarData.w_ready.num := @TStatusLibRoutines.largeammo
   else
     TStatusBarData.w_ready.num := @TStatusBarData.plyr.ammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)];
 
@@ -1743,8 +1743,8 @@ begin
 {$IFDEF OPENGL}false
 {$ELSE}true
 {$ENDIF});
-    mission_objective := TMenuRoutines.M_DialogDimMsg(24, 74, mission_objective, true);
-    HUlib_drawYellowText(24, 74, mission_objective,
+    TDialogRoutines.mission_objective := TMenuRoutines.M_DialogDimMsg(24, 74, TDialogRoutines.mission_objective, true);
+    HUlib_drawYellowText(24, 74, TDialogRoutines.mission_objective,
 {$IFDEF OPENGL}SCN_ST
 {$ELSE}SCN_FG
 {$ENDIF});

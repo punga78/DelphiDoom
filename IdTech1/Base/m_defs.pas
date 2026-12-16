@@ -2150,7 +2150,7 @@ const
      _type: tGroup),
 
     (name: 'show_talk';
-     booleanlocation: @dialogshowtext;
+     booleanlocation: @TDialogRoutines.dialogshowtext;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;

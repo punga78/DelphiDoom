@@ -747,15 +747,15 @@ var
     begin
       ent := section[midx];
       case ent.Field of
-        0: p_maxhealth := ent.Number;
-        1: p_soulspherehealth := ent.Number;
-        2: p_megaspherehealth := ent.Number;
-        3: p_medikithealth := ent.Number;
-        4: p_stimpackhealth := ent.Number;
-        5: p_bonushealth := ent.Number;
-        6: p_maxarmor := ent.Number;
-        7: p_greenarmorclass := ent.Number;
-        8: p_bluearmorclass := ent.Number;
+        0: TInterRoutines.p_maxhealth := ent.Number;
+        1: TInterRoutines.p_soulspherehealth := ent.Number;
+        2: TInterRoutines.p_megaspherehealth := ent.Number;
+        3: TInterRoutines.p_medikithealth := ent.Number;
+        4: TInterRoutines.p_stimpackhealth := ent.Number;
+        5: TInterRoutines.p_bonushealth := ent.Number;
+        6: TInterRoutines.p_maxarmor := ent.Number;
+        7: TInterRoutines.p_greenarmorclass := ent.Number;
+        8: TInterRoutines.p_bluearmorclass := ent.Number;
       end;
     end;
   end;

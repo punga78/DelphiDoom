@@ -49,6 +49,13 @@ type
   public
     class var
       teaser: integer;
+  strict private
+{$WRITEABLECONST ON}
+    const
+      panel0lump: integer = -2;
+
+      help0lump: integer = -2;
+{$WRITEABLECONST OFF}
   public
     /// <summary>The lump of the first panel of the story</summary>
     class function D_Panel0Lump: integer; static;
@@ -68,12 +75,6 @@ implementation
 uses
   deh_main,
   w_wad;
-
-var
-  panel0lump: integer = -2;
-
-var
-  help0lump: integer = -2;
 
 //==============================================================================
 //

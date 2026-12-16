@@ -1454,10 +1454,10 @@ begin
       ga_savegame:
         begin
           TSaveSlotRoutines.M_SaveMoveMapToHere;
-          TSaveSlotRoutines.M_SaveMisObj(savepath);
-          TSaveSlotRoutines.M_SaveWorldVars(savepath);
-          TSaveSlotRoutines.M_SaveSaveScreenShot(savepath);
-          TGameRoutines.G_DoSaveGame(savepath);
+          TSaveSlotRoutines.M_SaveMisObj(TSaveSlotRoutines.savepath);
+          TSaveSlotRoutines.M_SaveWorldVars(TSaveSlotRoutines.savepath);
+          TSaveSlotRoutines.M_SaveSaveScreenShot(TSaveSlotRoutines.savepath);
+          TGameRoutines.G_DoSaveGame(TSaveSlotRoutines.savepath);
         end;
       ga_playdemo:
         TGameRoutines.G_DoPlayDemo;
@@ -1587,7 +1587,7 @@ begin
     LSettings.MaxAmmo[LIndex] := maxammo[LIndex];
   LSettings.EmptySlotType := nummobjtypes;
   LSettings.DefaultObjective := TDehMainRoutines.DEH_GetString('Find help');
-  LSettings.MissionObjective := @mission_objective;
+  LSettings.MissionObjective := @TDialogRoutines.mission_objective;
 
   LReborn := TStrifePlayerReborn.Create(LSettings);
   try
@@ -1612,7 +1612,7 @@ begin
   LMapbuf := TDelphiRoutines.itoa(AMap);
 
   // haleyjd: free if already set, and use M_SafeFilePath
-  loadpath := TSaveSlotRoutines.M_SafeFilePath(savepathtemp, LMapbuf);
+  TSaveSlotRoutines.loadpath := TSaveSlotRoutines.M_SafeFilePath(TSaveSlotRoutines.savepathtemp, LMapbuf);
 end;
 
 //==============================================================================
@@ -1769,7 +1769,7 @@ begin
 
   // [STRIFE] HUB SAVE
   if TGameSession.DeathMatch = 0 then
-    G_DoSaveGame(savepathtemp);
+    G_DoSaveGame(TSaveSlotRoutines.savepathtemp);
 
   TGameSession.GameAction := ga_worlddone;
   TGameSession.viewactive := false;
@@ -1857,9 +1857,9 @@ begin
 
     // [STRIFE] HUB SAVE
     G_RiftPlayer();
-    G_DoSaveGame(savepathtemp);
-    TSaveSlotRoutines.M_SaveMisObj(savepathtemp);
-    TSaveSlotRoutines.M_SaveWorldVars(savepathtemp);
+    G_DoSaveGame(TSaveSlotRoutines.savepathtemp);
+    TSaveSlotRoutines.M_SaveMisObj(TSaveSlotRoutines.savepathtemp);
+    TSaveSlotRoutines.M_SaveWorldVars(TSaveSlotRoutines.savepathtemp);
   end;
 
   TGameSession.GameAction := ga_nothing;
@@ -1975,7 +1975,7 @@ var
 begin
   TGameSession.GameAction := ga_nothing;
 
-  if not TDelphiRoutines.fexists(loadpath) then
+  if not TDelphiRoutines.fexists(TSaveSlotRoutines.loadpath) then
   begin
     TGameRoutines.G_DoLoadLevel;
     exit;
@@ -1984,7 +1984,7 @@ begin
   TSaveGameRoutines.savegameversion := VERSION; // Assume current version
   TSaveGameRoutines.savegameversionhack := 0;
 
-  LLen := TGameRoutines.G_Files.ReadFile(loadpath, pointer(TGameSessionData.savebuffer));
+  LLen := TGameRoutines.G_Files.ReadFile(TSaveSlotRoutines.loadpath, pointer(TGameSessionData.savebuffer));
   TSaveGameRoutines.save_p := PByteArray(NativeInt(TGameSessionData.savebuffer) + SAVESTRINGSIZE);
 
   if not TGameRoutines.G_ReadSaveVersion(System.PByte(TSaveGameRoutines.save_p), LLen) then
@@ -2061,22 +2061,22 @@ begin
   TGameSessionData.savegameslot := ASlot;
 
   // haleyjd: as above.
-  savepath := TSaveSlotRoutines.M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(TGameSessionData.savegameslot, ''));
+  TSaveSlotRoutines.savepath := TSaveSlotRoutines.M_SafeFilePath(TArgvRoutines.M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(TGameSessionData.savegameslot, ''));
 
   // haleyjd: memset full character_name for safety
-  character_name := ACharname;
+  TSaveSlotRoutines.character_name := ACharname;
 
   // haleyjd: use M_SafeFilePath
-  LTmpname := TSaveSlotRoutines.M_SafeFilePath(savepathtemp, 'name');
+  LTmpname := TSaveSlotRoutines.M_SafeFilePath(TSaveSlotRoutines.savepathtemp, 'name');
 
-  for LIndex := 1 to length(character_name) do
+  for LIndex := 1 to length(TSaveSlotRoutines.character_name) do
   begin
     if LIndex > 32 then
       break;
-    LBuf[LIndex - 1] := AnsiChar(character_name[LIndex]);
+    LBuf[LIndex - 1] := AnsiChar(TSaveSlotRoutines.character_name[LIndex]);
   end;
 
-  for LIndex := length(character_name) to 31 do
+  for LIndex := length(TSaveSlotRoutines.character_name) to 31 do
     LBuf[LIndex] := #0;
 
   // Write the "name" file under the directory
@@ -2194,7 +2194,7 @@ begin
   savedescription := '';
 
   // [STRIFE]: custom message logic
-  if APath <> savepath then
+  if APath <> TSaveSlotRoutines.savepath then
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.GGSAVED);
 
   // draw the pattern into the back screen

@@ -59,6 +59,9 @@ type
       savegameversion: integer;
       savegameversionhack: integer;
   strict private
+    class var
+      // given by the composition root
+      p_files_ref: IEngineFiles;
     class function P_Files: IEngineFiles; static;
     class procedure PADSAVEP; static;
     class procedure P_UnArchiveWorld206; static;
@@ -160,10 +163,6 @@ uses
   udmf_plats,
   w_wad,
   z_zone;
-
-var
-  // given by the composition root
-  p_files_ref: IEngineFiles = nil;
 
 type
   thinkerclass_t = (tc_end, tc_mobj);
