@@ -49,10 +49,10 @@ type
 
 implementation
 
-{$IF SizeOf(Extended) <= SizeOf(Double)}
+{$IFNDEF CPUX86}
 uses
   DelphiDoom.MathCore.SoftExtended;
-{$IFEND}
+{$ENDIF}
 
 { TGreedFixedMath }
 
@@ -110,12 +110,12 @@ begin
     // The product does not fit in 64 bits: the original rounded it twice, to the 64 bits of
     // mantissa of the FPU and then to the integer. Without the Extended of the 32 bit compiler
     // (in the 64 bit build it is a Double, 53 bits) the same two roundings are done in software
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
     Result := TFixedMath.Mul64(ALeft, ARight);
 {$ELSE}
     Result := (TSoftExtended.FromInt64(ALeft) / TSoftExtended.FromInt64(FIXED_ONE) *
       TSoftExtended.FromInt64(ARight)).Round;
-{$IFEND}
+{$ENDIF}
   end;
 end;
 
