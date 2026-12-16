@@ -30,7 +30,8 @@ uses
   DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld,
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Aas.Intf,
   DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation,
-  DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf;
+  DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
+  DelphiDoom.D3Render.Materials.Intf;
 
 type
   /// <summary>
@@ -67,6 +68,8 @@ type
     FCommands: ID3SessionCommandSource;
     FLoader: ID3MapLoader;
     FSoundWorld: ID3SoundWorld;
+    FSurfaceCleanup: ID3SurfaceCleanup;
+    FRenderMaterials: ID3RenderMaterials;
     procedure RegisterDecls(const ARegistry: IDeclRegistry);
     function CreateAasMaps(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
       const AEntityDefs: ID3EntityDefs): ID3AasMaps;
@@ -79,10 +82,14 @@ type
     ///   <c>idGameLocal::Init</c>. The files are the ones of the game (maps, scripts), the log receives what the game
     ///   prints, <c>ACollisionLog</c> may be nil. Raises if the default script does not compile. With a sound world
     ///   (<c>gameSoundWorld</c>) the entities play in it and the listener is placed after every frame; without one
-    ///   (nil) the entities keep only the state of their sounds.
+    ///   (nil) the entities keep only the state of their sounds. The render world finds its materials in the
+    ///   declarations; with a cleanup of the surfaces (<c>TD3RenderModelFactory.CreateSurfaceCleanup</c>, given by
+    ///   the engine) the surfaces of the .proc have their triangles and the frontend makes the light triangles and the
+    ///   shadow volumes; without one (nil) it decides without geometry.
     /// </summary>
     constructor Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog; const AManager: IDeclManager;
-      const ACVars: ICVarSystem; const ACollisionLog: ILog = nil; const ASoundWorld: ID3SoundWorld = nil);
+      const ACVars: ICVarSystem; const ACollisionLog: ILog = nil; const ASoundWorld: ID3SoundWorld = nil;
+      const ASurfaceCleanup: ID3SurfaceCleanup = nil);
     destructor Destroy; override;
     /// <summary>The game</summary>
     property Game: TD3GameLocal read FGame;
@@ -94,6 +101,8 @@ type
     property Runner: ID3GameRunner read FRunner;
     /// <summary>What the game asks of the session after a frame</summary>
     property SessionCommands: ID3SessionCommandSource read FCommands;
+    /// <summary>The materials of the frontend of the render world (on the declarations)</summary>
+    property RenderMaterials: ID3RenderMaterials read FRenderMaterials;
   end;
 
 implementation
@@ -135,12 +144,13 @@ const
 
 constructor TD3GameComposition.Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
   const AManager: IDeclManager; const ACVars: ICVarSystem; const ACollisionLog: ILog;
-  const ASoundWorld: ID3SoundWorld);
+  const ASoundWorld: ID3SoundWorld; const ASurfaceCleanup: ID3SurfaceCleanup);
 var
   LPrinter: ID3GamePrinter;
 begin
   inherited Create;
   FSoundWorld := ASoundWorld;
+  FSurfaceCleanup := ASurfaceCleanup;
   // the declarations of the models are made when the folders are read: their reader comes first
   FAnimation := TD3Animation.Create(AManager, AFiles, ALog);
   FAnimationRef := FAnimation as IInterface;
@@ -285,8 +295,10 @@ begin
   LServices.SoundWorld := FSoundWorld;
   LServices.Clock := FScriptHost;
   LServices.AasMaps := CreateAasMaps(AFiles, ALog, LServices.EntityDefs);
-  // gameRenderWorld: areas and portals of the map, no drawing (renderSystem->AllocRenderWorld)
-  LServices.RenderWorld := TD3RenderFactory.CreateWorld(AFiles, ALog);
+  // gameRenderWorld: areas and portals of the map, the frontend on the materials of the declarations, no drawing
+  // (renderSystem->AllocRenderWorld)
+  FRenderMaterials := TD3RenderFactory.CreateDeclMaterials(AManager);
+  LServices.RenderWorld := TD3RenderFactory.CreateWorld(AFiles, ALog, FRenderMaterials, FSurfaceCleanup);
   // gameLocal.pvs: made when a map is loaded, only with g_dormancy on
   LServices.Dormancy := TD3GameDormancy.Create(TD3PVS.Create(LServices.RenderWorld, APrinter), LCVars);
   FFxDecls := TD3DeclFxDecls.Create(AManager);

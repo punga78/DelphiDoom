@@ -24,7 +24,7 @@ uses
   DelphiDoom.Geometry.Bounds, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model,
   DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.ModelSurfaces.Intf,
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.ModelGeometry.Intf,
-  DelphiDoom.D3Render.SurfaceCleanup.Intf;
+  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.Materials.Intf;
 
 type
   /// <summary>
@@ -32,9 +32,10 @@ type
   ///   (cleared for a model with no vertices), whether a surface has the material of the portal sky (the name is
   ///   compared with the case, as <c>idStr ==</c>) and, for the frontend, its surfaces in the order of the file
   ///   (material, bounds of the vertices, indexes; every surface with indexes has silhouette edges, as the cleanup
-  ///   of the static surfaces builds them). With a cleanup the surfaces also have their triangles, cleaned the first
-  ///   time they are asked (FinishSurfaces; the back sides of ShouldCreateBackSides are not made). The model of the
-  ///   file is not kept: only its vertex and index arrays
+  ///   of the static surfaces builds them). With the materials, every surface whose material ShouldCreateBackSides
+  ///   gets a copy with the triangles reversed, after all the surfaces of the file and in their order
+  ///   (idRenderModelStatic::FinishSurfaces). With a cleanup the surfaces also have their triangles, cleaned the
+  ///   first time they are asked. The model of the file is not kept: only its vertex and index arrays
   /// </summary>
   TD3ProcAreaModel = class(TInterfacedObject, ID3RenderModel, ID3RenderModelSurfaces, ID3RenderModelGeometry)
   strict private
@@ -47,9 +48,16 @@ type
     FVertices: TArray<TArray<TProcVertex>>;
     FIndexes: TArray<TArray<Integer>>;
     FGeometries: TArray<ID3TriSurface>;
+    procedure AddBackSides(const AMaterials: ID3RenderMaterials);
   public
-    /// <summary>The model of the file; <c>AIsArea</c> for the models _areaN; <c>ACleanup</c> may be nil</summary>
-    constructor Create(const AModel: TProcModel; const AIsArea: Boolean; const ACleanup: ID3SurfaceCleanup = nil);
+    /// <summary>
+    ///   The model of the file; <c>AIsArea</c> for the models _areaN; <c>ACleanup</c> may be nil (no triangles),
+    ///   <c>AMaterials</c> may be nil (no back sides)
+    /// </summary>
+    constructor Create(const AModel: TProcModel; const AIsArea: Boolean; const ACleanup: ID3SurfaceCleanup = nil;
+      const AMaterials: ID3RenderMaterials = nil);
+    /// <summary>R_ReverseTriangles on the indexes: the first two of every triangle are swapped (a new array)</summary>
+    class function ReverseTriangles(const AIndexes: TArray<Integer>): TArray<Integer>; static;
     /// <summary>The name of the model</summary>
     function Name: AnsiString;
     /// <summary>The bounds of the vertices</summary>
@@ -74,7 +82,7 @@ uses
 { TD3ProcAreaModel }
 
 constructor TD3ProcAreaModel.Create(const AModel: TProcModel; const AIsArea: Boolean;
-  const ACleanup: ID3SurfaceCleanup);
+  const ACleanup: ID3SurfaceCleanup; const AMaterials: ID3RenderMaterials);
 var
   LSurface: TProcSurface;
   LIndex, LCount: Integer;
@@ -85,12 +93,8 @@ begin
   FCleanup := ACleanup;
   FBounds.Clear;
   SetLength(FSurfaces, AModel.Surfaces.Count);
-  if Assigned(FCleanup) then
-  begin
-    SetLength(FVertices, AModel.Surfaces.Count);
-    SetLength(FIndexes, AModel.Surfaces.Count);
-    SetLength(FGeometries, AModel.Surfaces.Count);
-  end;
+  SetLength(FVertices, AModel.Surfaces.Count);
+  SetLength(FIndexes, AModel.Surfaces.Count);
   LCount := 0;
   for LSurface in AModel.Surfaces do
   begin
@@ -105,12 +109,54 @@ begin
       FBounds.AddPoint(LSurface.Vertices[LIndex].Position);
       FSurfaces[LCount].Bounds.AddPoint(LSurface.Vertices[LIndex].Position);
     end;
-    if Assigned(FCleanup) then
-    begin
-      FVertices[LCount] := LSurface.Vertices;
-      FIndexes[LCount] := LSurface.Indexes;
-    end;
+    FVertices[LCount] := LSurface.Vertices;
+    FIndexes[LCount] := LSurface.Indexes;
     Inc(LCount);
+  end;
+  if Assigned(AMaterials) then
+    AddBackSides(AMaterials);
+  if Assigned(FCleanup) then
+    SetLength(FGeometries, Length(FSurfaces))
+  else
+  begin
+    // without a cleanup the arrays are not needed
+    FVertices := nil;
+    FIndexes := nil;
+  end;
+end;
+
+class function TD3ProcAreaModel.ReverseTriangles(const AIndexes: TArray<Integer>): TArray<Integer>;
+var
+  LIndex: Integer;
+begin
+  Result := Copy(AIndexes);
+  // flip the index order to make them back sided
+  LIndex := 0;
+  while LIndex + 2 < Length(Result) do
+  begin
+    Result[LIndex] := AIndexes[LIndex + 1];
+    Result[LIndex + 1] := AIndexes[LIndex];
+    Inc(LIndex, 3);
+  end;
+end;
+
+procedure TD3ProcAreaModel.AddBackSides(const AMaterials: ID3RenderMaterials);
+var
+  LIndex, LOriginals, LNew: Integer;
+begin
+  // duplicate and reverse triangles for two sided bump mapped surfaces: new surfaces, after the originals
+  LOriginals := Length(FSurfaces);
+  for LIndex := 0 to LOriginals - 1 do
+  begin
+    if not AMaterials.FindMaterial(FSurfaces[LIndex].MaterialName).Info.ShouldCreateBackSides then
+      Continue;
+    LNew := Length(FSurfaces);
+    SetLength(FSurfaces, LNew + 1);
+    SetLength(FVertices, LNew + 1);
+    SetLength(FIndexes, LNew + 1);
+    FSurfaces[LNew] := FSurfaces[LIndex];
+    FVertices[LNew] := FVertices[LIndex];
+    FIndexes[LNew] := ReverseTriangles(FIndexes[LIndex]);
   end;
 end;
 

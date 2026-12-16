@@ -1,6 +1,6 @@
 ﻿# IdTech4\D3Render — mondo di rendering di Doom 3 senza OpenGL
 
-Prima, seconda e terza fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
+Prima, seconda, terza e quarta fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
 gioco e al futuro renderer, **senza disegnare nulla**. Legge il `.proc` di una mappa (con i lettori di
 `IdTech4\MapFile`), costruisce l'albero delle aree, i portali e il loro stato, tiene le definizioni di entita' e luci
 con le aree in cui stanno e dice quali aree, entita' e luci vede una vista attraverso i portali aperti.
@@ -36,6 +36,11 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
 // LScena.ViewLights[i].GlobalShadows[j]: ShadowVolume (vertici o i doppi di Ambient, indici, NoCaps, cap bits)
 ```
 
+Quarta fetta: gli MD5 posati hanno i triangoli della posa (deform info fatto una volta sulla posa di riferimento, come
+`ParseMesh`; posizioni di `UpdateSurface`), quindi le ombre dei personaggi hanno il loro volume; le superfici del
+`.proc` con un materiale `ShouldCreateBackSides` hanno la copia rovesciata (`FinishSurfaces`). Il mondo del gioco
+(`TD3GameComposition`) usa i materiali delle dichiarazioni e, in `Doom3 -headless`, la pulizia delle superfici; la sonda riepilogo (`IdTech4\Doom3`, `TD3RenderProbe`) mette luci e modelli del gioco nel mondo e conta cio' che il frontend.
+
 ## Contratti (interfacce piccole, un solo oggetto dietro)
 
 | Interfaccia | Metodi (C++) |
@@ -64,7 +69,7 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
 | `LightDef`, `LightDefs` | `idRenderLightLocal` ridotto, `R_DeriveLightData` (forma), `R_CreateLightRefs`, `AddLightDef`, `UpdateLightDef`, `FreeLightDef` |
 | `AreaRefs` | `entityRefs`/`lightRefs` delle aree, `AddEntityRefToArea`, `AddLightRefToArea` |
 | `ViewFinder` | `FindViewLightsAndEntities`, `AddAreaEntityRefs`, `CullEntityByPortals`, `AddAreaLightRefs`, `CullLightByPortals` |
-| `ProcAreaModel` | i limiti, le superfici e il cielo-portale di un modello del `.proc` (`_areaN` e modelli inline) |
+| `ProcAreaModel` | i limiti, le superfici e il cielo-portale di un modello del `.proc` (`_areaN` e modelli inline), i lati posteriori di `FinishSurfaces` (`R_ReverseTriangles`) |
 | `ProcShadowModel` | nome e limiti di un modello d'ombra `_prelight_NOME` |
 | `World`, `Factory` | `idRenderWorldLocal` (`InitFromMap`, `FreeWorld`) e il punto di creazione |
 | `Frontend.Types` | `materialCoverage_t`, le parti lette di `idMaterial`, `modelSurface_t`, `dynamicModel_t`, `drawSurf_t`, `viewLight_t` e `viewDef_t` del risultato |
@@ -79,14 +84,14 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
 | `DrawSurfSorter` | `R_SortDrawSurfs` (stabile) |
 | `DeclMaterial`, `DeclMaterials`, `FixedMaterial`, `DefaultMaterials` | i materiali di `IdTech4\Decl` per il frontend, un materiale con flag dati, tutti opachi senza dichiarazioni |
 | `Geometry.Types`, `TriSurface.Intf`, `ModelGeometry.Intf`, `ShadowModel.Intf`, `SurfaceCleanup.Intf` | `silEdge_t`, `shadowCache_t`, `srfCullInfo_t`, `shadowFrustum_t`, le superfici di luce e i volumi d'ombra come record; i triangoli di una superficie (`srfTriangles_t` ridotto), il modello che li ha, il volume `_prelight_`, la strategia di pulizia (terza fetta) |
-| `TriSurface` | `R_BoundTriSurf`, `R_DeriveFacePlanes` (`DeriveTriPlanes` con `RSqrt` approssimato), piani fatti alla prima richiesta |
+| `DeformedSurface` | la parte di `idMD5Mesh::UpdateSurface` che fa lo `srfTriangles_t` di una posa dal `deformInfo_t` (indici, silhouette e bordi del riferimento, posizioni della posa, cucitura speculare replicata, `perfectHull` falso) |, `R_DeriveFacePlanes` (`DeriveTriPlanes` con `RSqrt` approssimato), piani fatti alla prima richiesta |
 | `ModelsSurfaceCleanup` | `R_CleanupTriangles` per la parte che cambia i triangoli (`R_CreateSilIndexes`, `R_RemoveDegenerateTriangles`, `R_IdentifySilEdges`, `R_DuplicateMirroredVertexes`) con le classi di `Framework\Formati\Models`; la dà `TD3RenderModelFactory.CreateSurfaceCleanup` |
 | `InteractionCull` | `R_CalcInteractionFacing`, `R_CalcInteractionCullBits` |
 | `LightTrisBuilder` | `R_CreateLightTris` (senza `r_usePreciseTriangleInteractions`, 0 di default) |
 | `TurboShadowBuilder` | `R_CreateVertexProgramTurboShadowVolume` (predefinito) e `R_CreateTurboShadowVolume` con `CreateShadowCache` |
 | `ShadowFrustumBuilder` | `R_MakeShadowFrustums` (luci puntiformi, proiezione esatta) |
 | `ShadowVolumeBuilder` | `R_CreateShadowVolume` del percorso statico (senza ottimizzatore di dmap): `R_CreateShadowVolumeInFrustum`, `R_CalcPointCull`, `R_ClipTriangleToLight`, `R_ChopWinding` con i bordi, `R_ClipLineToLight`, `R_AddSilEdges`, `R_AddClipSilEdges`, `R_ProjectPointsToFarPlane`, `R_LightProjectionMatrix`, `PointsOrdered` |
-| `Md5RenderModel`, `SurfaceModel`, `ModelFactory` | `idRenderModelMD5` (`InstantiateDynamicModel` dai giunti), un modello di superfici, la fabbrica dei modelli (separata: chi usa solo il mondo non ha bisogno di `Framework\Formati\Models`) |
+| `Md5RenderModel`, `SurfaceModel`, `ModelFactory` | `idRenderModelMD5` (`InstantiateDynamicModel` dai giunti con i triangoli della posa, `ParseMesh` per il deform info), un modello di superfici con i triangoli facoltativi, la fabbrica dei modelli (separata: chi usa solo il mondo non ha bisogno di `Framework\Formati\Models`) |
 
 ## Differenze dal C++ (volute o dichiarate)
 
@@ -100,7 +105,10 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
   `ID3RenderModelSurfaces` (materiale per nome, limiti, numero di indici, silhouette), mai i vertici. Con
   `HasCallback` i limiti sono quelli dei parametri, come per i modelli fatti tardi, ma la callback del gioco non c'e':
   il modello e' quello dei parametri e i giunti di un MD5 arrivano in `Parms.Joints`. Niente skin
-  (`R_RemapShaderBySkin`), `customShader`, decalcomanie, overlay, demo.
+  (`R_RemapShaderBySkin`), `customShader`, decalcomanie, overlay, demo. I lati posteriori di `ShouldCreateBackSides`
+  si fanno per i modelli del `.proc` (con e senza pulizia delle superfici, quando il mondo ha i materiali), non per
+  gli MD5, come nell'originale ("won't work with animated models"). Un MD5 posato non deriva le tangenti
+  (`r_useDeferredTangents` 1: le fa il backend) ne' i triangoli dominanti (`UseUnsmoothedTangents` serve solo a loro).
 - **Luci**: solo le luci puntiformi hanno un volume (gli 8 spigoli della scatola e le 6 facce, ricavati dalla scatola e
   non da `R_SetLightFrustum`/`R_PolytopeSurface`: stessa scatola, ultimi bit forse diversi); le proiettate non sono in
   nessuna area, quindi non entrano mai in una vista. Il materiale della luce e' quello dei parametri, altrimenti
@@ -108,7 +116,7 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
   (`CreateWorld` senza materiali) ogni materiale e' opaco, illuminato e fa ombra. Non portati: luci di nebbia
   (`PortalIsFoggedOut` e' sempre falso), `FlowLightThroughPortals`, `r_lightSourceRadius`.
 - **Frontend senza geometria** (mondo creato senza pulizia delle superfici, o modello senza
-  `ID3RenderModelGeometry`, come i finti dei test e gli MD5 posati): una superficie di luce sta per la superficie
+  `ID3RenderModelGeometry`, come i finti dei test; gli MD5 posati hanno i triangoli dalla quarta fetta): una superficie di luce sta per la superficie
   intera quando riceve luce e un'ombra per una superficie che fa ombra e ha silhouette, con i limiti della superficie
   (la decisione della seconda fetta). **Con la geometria** (terza fetta) sono quelle dell'originale: la superficie di
   luce di `R_CreateLightTris` (senza triangoli resta fuori, i suoi limiti tagliano), il volume di
@@ -134,9 +142,9 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
 
 ## Prove
 
-`Tests\DelphiDoom.Tests.D3Render` (83 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+`Tests\DelphiDoom.Tests.D3Render` (89 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
 
-- **Geometria, parita' col C++ vero** (terza fetta, `DelphiDoom.Tests.D3Render.ShadowParity`, 9 test):
+- **Geometria, parita' col C++ vero** (terza e quarta fetta, `DelphiDoom.Tests.D3Render.ShadowParity`, 13 test):
   `Tools\Verifica\255\Build-Harness-Shadow.ps1` taglia dal sorgente al momento della costruzione (mai copiati nel
   repository) i tipi di `Model.h`/`Interaction.h`/`tr_local.h`, le funzioni di `tr_main.cpp`, `tr_trisurf.cpp`
   (`R_CreateSilIndexes`, `R_RemoveDegenerateTriangles`, `R_IdentifySilEdges`, `R_DeriveFacePlanes`,
@@ -151,12 +159,24 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
   righe `EDGE` e **tutte** le quad di silhouette di ogni volume (i primi `noCaps` indici, sei per bordo): il `qsort`
   dell'originale non tiene in ordine i bordi con gli stessi due piani (bcc32c e MSVC differiscono) e
   `Framework\Formati\Models` tiene l'ordine di definizione; l'ordine dei bordi a piani diversi e' provato a parte dal golden
-  `SilEdgeParity` di `Framework\Formati\Models`. **Non coperto**: `R_DuplicateMirroredVertexes` (la pulizia del harness non lo
-  fa, `TD3ModelsSurfaceCleanup` si'; gli 8 scenari non hanno polarita' delle texture miste, quindi qui non agisce: il
-  passo da solo e' provato dal golden del deform di `Framework\Formati\Models`, non insieme alla geometria di luci e ombre).
-  Piu' un test di chiusura: il volume CPU del cubo e' chiuso.
+  `SilEdgeParity` di `Framework\Formati\Models`. **Quarta fetta** (4 scenari in piu', il harness compila anche i veri
+  `R_BuildDeformInfo`, `R_DuplicateMirroredVertexes`, `R_CreateDupVerts` e `R_ReverseTriangles`; righe `DEFORM`,
+  `MIRROR`, `DUP`): `md5_cube_posed` (il cubo deformato: deform info sul riferimento, posizioni della posa),
+  `md5_split` (un vertice coincidente nel riferimento e separato nella posa: silhouette e bordi restano quelli del
+  riferimento, come nell'originale), `md5_mirror` (texture specchiata: due vertici duplicati), `quad_reversed` (il lato
+  posteriore di `quad_front`); il lato Delphi e' `TStaticDeformBuilder` + `TD3DeformedSurface` (gli stessi di
+  `TD3Md5RenderModel`) e `TD3ProcAreaModel.ReverseTriangles`. Zero differenze a Win32 e Win64, golden di prima
+  invariati. **Non coperto**: `R_DuplicateMirroredVertexes` dentro la pulizia statica (il harness la fa senza; gli
+  scenari statici non hanno polarita' miste). Piu' un test di chiusura: il volume CPU del cubo e' chiuso.
+- **Sonda di `Doom3 -headless`** (`IdTech4\Doom3`, `TD3RenderProbe`, non e' il `Present` del gioco): su `mars_city1`
+  dopo 600 fotogrammi mette nel mondo del gioco 459 luci puntiformi (258 con prelight) e 6 proiettate, 420 modelli del
+  `.proc` e 64 MD5 posati dall'animator (562 entita' hanno un modello senza modello di rendering qui: LWO/ASE e altri)
+  e rende 8 viste dall'occhio del giocatore: 337 superfici ambiente, 52 luci, 459 superfici di luce tutte con i
+  triangoli (80193 indici illuminati), 46 ombre tutte con volume (24 turbo, 22 prelight, 17 di modelli MD5), 453
+  interazioni. Uguale a Win32 e Win64; il resto del riepilogo non cambia (2055 entita', 1 avviso). Invarianti, non un
+  oracolo.
 - **Geometria su mars_city1 vero**: un secondo mondo con `TD3RenderModelFactory.CreateSurfaceCleanup`, nelle 8
-  direzioni: 1203 superfici di luce (1999 senza geometria) con 50661 dei 153246 indici delle loro superfici, 90
+  direzioni: 1360 superfici di luce (2170 senza geometria; 1203 e 1999 prima dei lati posteriori) con 52776 dei 156015 indici delle loro superfici, 90
   ombre (273 senza geometria): 18 volumi turbo, tutti chiusi per posizione, 0 statici, 72 prelight con il volume del
   file; 945 interazioni come senza geometria; 1 modello d'area su 56 e' largo oltre 3000 unita' (percorso statico),
   ma non fa ombre nelle viste provate. Uscita uguale a Win32 e a Win64. Invarianti, non un oracolo.
@@ -187,8 +207,8 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
   `ParseSpawnArgsToRenderLight`, 259 con un `_prelight_`, il materiale `texture` solo se dichiarato come
   `FindMaterial(texture, false)`; le 6 proiettate restano fuori; le 412 entita' il cui `model` e' un modello inline del
   `.proc`, con `origin` e `rotation`/`angle`): dall'occhio di `info_player_start` verso 90 gradi 3 aree, 35 entita' di
-  vista (16 disegnate, 19 solo per le ombre), 132 superfici ambiente, 32 luci, 945 interazioni; chiudendo il portale
-  51 restano 2 aree, 29 entita' (13 e 16), 84 superfici, 30 luci. Nelle 8 direzioni 71 entita' non-area disegnate e 31
+  vista (16 disegnate, 19 solo per le ombre), 148 superfici ambiente (132 prima dei lati posteriori), 32 luci, 945
+  interazioni; chiudendo il portale 51 restano 2 aree, 29 entita' (13 e 16), 98 superfici (84), 30 luci. Nelle 8 direzioni 71 entita' non-area disegnate e 31
   loro ombre con rettangolo, tutte dentro il rettangolo della loro luce (il ramo dei modelli non statici:
   `CullInteractionByViewFrustum`, `FloodFrustumAreas`, `CalcInteractionScissorRectangle`). Ordinamento non
   decrescente, ogni superficie di un'entita' con rettangolo, ogni luce del frontend trovata dal flusso, nessuna ombra
@@ -199,6 +219,6 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
 
 Le unit derivate da `RenderWorld*.cpp`, `tr_main.cpp`, `tr_light.cpp`, `tr_lightrun.cpp`, `Interaction.cpp`,
 `Model_md5.cpp` sono **GPL v3 o successiva con gli Additional Terms** di `Reference\doom3\COPYING.txt` (decisione in
-`docs\LICENZE.md`); le interfacce `*.Intf`, `FixedMaterial`, `DefaultMaterials`, `DeclMaterials`, `SurfaceModel`,
+`docs\LICENZE.md`), come `DeformedSurface` (da `Model_md5.cpp`/`tr_trisurf.cpp`); le interfacce `*.Intf`, `FixedMaterial`, `DefaultMaterials`, `DeclMaterials`, `SurfaceModel`,
 `ProcShadowModel`, i test e `Tools\Verifica\255\sort_offset.c` sono GPL v2 o successiva; `Factory` e `ModelFactory`
 sono GPL v3 perche' collegano le unit derivate.

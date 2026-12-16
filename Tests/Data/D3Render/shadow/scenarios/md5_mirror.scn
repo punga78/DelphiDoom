@@ -1,0 +1,22 @@
+# a deformed surface with a mirrored texture: vertexes 0 and 3 are used by both polarities and are split
+# (R_DuplicateMirroredVertexes in R_BuildDeformInfo); the pose bends the mirrored half up
+light 16 16 64 200 200 200 0 0 0
+entity 0 0 0 0
+backfaces 0
+deform 1
+v 0 0 0 0 0
+v 32 0 0 1 0
+v 32 32 0 1 1
+v 0 32 0 0 1
+v -32 0 0 1 0
+v -32 32 0 1 1
+p 0 0 0
+p 32 0 0
+p 32 32 0
+p 0 32 0
+p -28 0 12
+p -28 32 12
+t 0 1 2
+t 0 2 3
+t 4 0 3
+t 4 3 5

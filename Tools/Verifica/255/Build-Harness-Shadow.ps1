@@ -73,7 +73,14 @@ if (-not $NoBuild) {
 		(Get-Match $tris '(?m)^static int c_duplicatedEdges, c_tripledEdges;' 'c_duplicatedEdges') + "`n" +
 		(Get-Function $tris 'R_DefineEdge') + "`n" + (Get-Function $tris 'SilEdgeSort') + "`n" +
 		(Get-Match $tris '(?m)^int\s+c_coplanarSilEdges;\s*\nint\s+c_totalSilEdges;' 'c_coplanarSilEdges') + "`n" +
-		(Get-Function $tris 'R_IdentifySilEdges') + "`n" + (Get-Function $tris 'R_RemoveDegenerateTriangles')
+		(Get-Function $tris 'R_IdentifySilEdges') + "`n" + (Get-Function $tris 'R_RemoveDegenerateTriangles') + "`n" +
+		# fourth slice: the deform info of the MD5 meshes and the back sides of FinishSurfaces
+		(Get-Function $tris 'R_RangeCheckIndexes') + "`n" + (Get-Function $tris 'R_CreateDupVerts') + "`n" +
+		(Get-Function $tris 'R_FaceNegativePolarity') + "`n" +
+		(Get-Match $tris '(?s)typedef struct \{\s*bool\s+polarityUsed\[2\];.*?\} tangentVert_t;' 'tangentVert_t') + "`n" +
+		(Get-Function $tris 'R_DuplicateMirroredVertexes') + "`n" + (Get-Function $tris 'R_ReverseTriangles') + "`n" +
+		(Get-Function $tris 'R_BuildDeformInfo')
+	$deformTypes = Get-Match $local '(?s)typedef struct deformInfo_s \{.*?\} deformInfo_t;' 'deformInfo_t'
 
 	$inter = Read-Text (Join-Path $neo 'renderer\Interaction.cpp')
 	$facing = $inter.IndexOf("R_CalcInteractionFacing`n")
@@ -87,7 +94,7 @@ if (-not $NoBuild) {
 	$turbo = Remove-Includes (Read-Text (Join-Path $neo 'renderer\tr_turboshadow.cpp'))
 
 	$driver = Read-Text (Join-Path $here 'harness_shadow.cpp')
-	$driver = $driver.Replace('@@MODEL_TYPES@@', $modelTypes).Replace('@@INTERACTION_TYPES@@', $interTypes).Replace('@@TRLOCAL_TYPES@@', $localTypes)
+	$driver = $driver.Replace('@@MODEL_TYPES@@', $modelTypes).Replace('@@INTERACTION_TYPES@@', $interTypes).Replace('@@TRLOCAL_TYPES@@', $localTypes).Replace('@@DEFORM_TYPES@@', $deformTypes)
 	$driver = $driver.Replace('@@TRMAIN@@', $trMain).Replace('@@TRISURF@@', $triSurf).Replace('@@INTERACTION@@', $interaction)
 	$driver = $driver.Replace('@@STENCIL@@', $stencil).Replace('@@TURBO@@', $turbo)
 	Write-Text (Join-Path $src 'main_shadow_full.cpp') $driver

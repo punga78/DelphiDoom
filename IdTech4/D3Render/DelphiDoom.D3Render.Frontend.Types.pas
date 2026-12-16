@@ -63,6 +63,11 @@ type
     ReceivesLightingOnBackSides: Boolean;
     /// <summary>LightEffectsBackSides (for a light material): a fog, ambient or blend light</summary>
     LightEffectsBackSides: Boolean;
+    /// <summary>
+    ///   ShouldCreateBackSides: a two sided material that is lit; the static models get a reversed copy of every
+    ///   surface with it (idRenderModelStatic::FinishSurfaces)
+    /// </summary>
+    ShouldCreateBackSides: Boolean;
   end;
 
   /// <summary>

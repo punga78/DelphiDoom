@@ -17,6 +17,12 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 | `HeadlessStubs` | tutto cio' che non c'e' (renderer, rete, tastiera, mouse, interfacce) |
 | `EngineSound`, `SoundLog` | `soundSystem` di `IdTech4\D3Sound` su un dispositivo nullo (`ID3SoundSystem` del ciclo di vita): cache dei campioni sul file system, mondo dato al gioco in `LoadGameDLL`; il tempo del mixaggio avanza di 16 ms per tic; la cache vive fino al distruttore del motore (dopo il gioco) |
 | `EngineLinks`, `EngineLog`, `HostControls`, `ConsoleSubsystem`, `DeclSubsystem`, `Types` | collegamenti tardivi e adattatori piccoli |
+| `RenderProbe` (`TD3RenderProbe`, GPL v3) | sonda del riepilogo (fase 8, quarta fetta): luci e modelli (`.proc`, MD5 posati dall'animator) delle entita' nel mondo di rendering del gioco, 8 viste dall'occhio del giocatore, conteggi di superfici di luce e ombre con la geometria. **Non e' `Present`**: aggiunge le definizioni una volta, alla fine, e non le toglie |
+
+- **Geometria nel gioco**: `TD3EngineSteps` passa a `TD3GameComposition` la pulizia delle superfici
+  (`TD3RenderModelFactory.CreateSurfaceCleanup(nil)`); il mondo del gioco usa i materiali delle dichiarazioni
+  (`TD3GameComposition.RenderMaterials`, che la sonda riusa per gli MD5). Il riepilogo di prima non cambia (2055
+  entita', 1 avviso, 112 emettitori su mars_city1); le due righe `render probe` sono in coda.
 
 ## Regole che costano
 
