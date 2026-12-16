@@ -1561,7 +1561,7 @@ begin
          ((TGameSession.GameTic and 31) = 0) and
          (((TDelphiRoutines._SHR(TGameSession.GameTic, 5)) and 3) = LIndex) then
       begin
-        sprintf(LMsg, '%s is turbo!', [player_names[LIndex]]);
+        TDelphiRoutines.sprintf(LMsg, '%s is turbo!', [player_names[LIndex]]);
         TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(LMsg);
       end;
 
@@ -2300,7 +2300,7 @@ begin
     LName := savename
   else
   begin
-    sprintf(LName, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
+    TDelphiRoutines.sprintf(LName, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
   end;
 
   G_DoSaveGameInFile(LName);
@@ -2332,7 +2332,7 @@ class procedure TGameRoutines.G_CmdSaveGame(const ASlotName: string; const ADesc
 begin
   if not TGameSession.UserGame or (TGameSession.GameState <> GS_LEVEL) then
   begin
-    printf('You can''t save if you aren''t playing!'#13#10);
+    TDelphiRoutines.printf('You can''t save if you aren''t playing!'#13#10);
     exit;
   end;
 
@@ -2346,7 +2346,7 @@ begin
     TGameSessionData.sendcmdsave := true;
   end
   else
-    printf('Usage: savegame [slot(integer)] [description(string)]');
+    TDelphiRoutines.printf('Usage: savegame [slot(integer)] [description(string)]');
 end;
 
 //
@@ -2379,7 +2379,7 @@ var
 begin
   if AParm1 = '' then
   begin
-    printf('Please specify the level to play'#13#10);
+    TDelphiRoutines.printf('Please specify the level to play'#13#10);
     exit;
   end;
 
@@ -2699,7 +2699,7 @@ begin
     TGameSessionData.externaldemo := true;
     defdemoname := LDmname;
     TGameSession.GameAction := ga_playdemo;
-    printf('Playing demo %s'#13#10, [defdemoname]);
+    TDelphiRoutines.printf('Playing demo %s'#13#10, [defdemoname]);
     result := true;
     exit;
   end;
@@ -2723,7 +2723,7 @@ begin
   for LIndex := 0 to 9 do
     if TDelphiRoutines.itoa(LIndex) = AName then
     begin
-      sprintf(LDmname, 'demo%d', [LIndex]);
+      TDelphiRoutines.sprintf(LDmname, 'demo%d', [LIndex]);
       break;
     end;
 
@@ -2736,7 +2736,7 @@ begin
     begin
       TGameSessionData.externaldemo := false;
       TGameSession.GameAction := ga_playdemo;
-      printf('Playing demo %s'#13#10, [defdemoname]);
+      TDelphiRoutines.printf('Playing demo %s'#13#10, [defdemoname]);
       result := true;
       exit;
     end;
@@ -2907,7 +2907,7 @@ begin
     LEndtime := TSystemRoutines.I_GetTime;
     // The result goes to the log and the program ends like after a single demo: with I_Error it was a
     // message box that waited for a click while the worker threads kept running (#147)
-    printf('G_CheckDemoStatus(): timed %d gametics in %d realtics'#13#10, [TGameSession.GameTic, LEndtime - TGameSessionData.starttime]);
+    TDelphiRoutines.printf('G_CheckDemoStatus(): timed %d gametics in %d realtics'#13#10, [TGameSession.GameTic, LEndtime - TGameSessionData.starttime]);
     TGameSession.TimingDemo := false;
     TGameSession.SingleDemo := true;
   end;
@@ -2973,7 +2973,7 @@ begin
   begin
     TGameSession.GameState := GS_ENDOOM;
     TSoundRoutines.S_PauseSound; // Stop music in ENDOOM screen
-    printf('E_Init: Initializing ENDTEXT screen.'#13#10, [TSystemRoutines.mb_used]);
+    TDelphiRoutines.printf('E_Init: Initializing ENDTEXT screen.'#13#10, [TSystemRoutines.mb_used]);
     TGameRoutines.G_EndoomScreen.Initialize;
   end
   else

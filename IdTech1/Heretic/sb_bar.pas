@@ -228,7 +228,7 @@ class function TStatusBarLocalRoutines.SB_CmdCheckPlayerStatus: boolean;
 begin
   if (TStatusBarData.CPlayer = nil) or (TGameSession.GameState <> GS_LEVEL) or TGameSession.DemoPlayback or TGameSession.NetGame then
   begin
-    printf('You can''t specify the command at this time.'#13#10);
+    TDelphiRoutines.printf('You can''t specify the command at this time.'#13#10);
     result := false;
   end
   else
@@ -540,21 +540,21 @@ begin
     end
     else
     begin
-      printf('Usage is:'#13#10);
-      printf('  gimme (artifact) (number)'#13#10);
-      printf('    artifacts:'#13#10);
-      printf('      invulnerability (0)'#13#10);
-      printf('      invisibility (1)'#13#10);
-      printf('      health (2)'#13#10);
-      printf('      superhealth (3)'#13#10);
-      printf('      tomeofpower (4)'#13#10);
-      printf('      torch (5)'#13#10);
-      printf('      firebomb (6)'#13#10);
-      printf('      egg (7)'#13#10);
-      printf('      fly (8)'#13#10);
-      printf('      teleport (9)'#13#10);
-      printf('    number: (1..%d)'#13#10, [p_maxartifacts]);
-      printf('      all (no number required)'#13#10);
+      TDelphiRoutines.printf('Usage is:'#13#10);
+      TDelphiRoutines.printf('  gimme (artifact) (number)'#13#10);
+      TDelphiRoutines.printf('    artifacts:'#13#10);
+      TDelphiRoutines.printf('      invulnerability (0)'#13#10);
+      TDelphiRoutines.printf('      invisibility (1)'#13#10);
+      TDelphiRoutines.printf('      health (2)'#13#10);
+      TDelphiRoutines.printf('      superhealth (3)'#13#10);
+      TDelphiRoutines.printf('      tomeofpower (4)'#13#10);
+      TDelphiRoutines.printf('      torch (5)'#13#10);
+      TDelphiRoutines.printf('      firebomb (6)'#13#10);
+      TDelphiRoutines.printf('      egg (7)'#13#10);
+      TDelphiRoutines.printf('      fly (8)'#13#10);
+      TDelphiRoutines.printf('      teleport (9)'#13#10);
+      TDelphiRoutines.printf('    number: (1..%d)'#13#10, [p_maxartifacts]);
+      TDelphiRoutines.printf('      all (no number required)'#13#10);
     end;
     exit;
   end;
@@ -586,7 +586,7 @@ begin
       arti := arti_teleport
     else
     begin
-      printf('Bad artifact: %s'#13#10, [art]);
+      TDelphiRoutines.printf('Bad artifact: %s'#13#10, [art]);
       exit;
     end;
   end;
@@ -596,8 +596,8 @@ begin
     howmany := TDelphiRoutines.atoi(num, -1);
     if (howmany < 1) or (howmany > p_maxartifacts) then
     begin
-      printf('Bad number of artifacts: %s'#13#10, [num]);
-      printf('please specify a number in range (1..%d)'#13#10, [p_maxartifacts]);
+      TDelphiRoutines.printf('Bad number of artifacts: %s'#13#10, [num]);
+      TDelphiRoutines.printf('please specify a number in range (1..%d)'#13#10, [p_maxartifacts]);
       exit;
     end;
   end
@@ -1274,22 +1274,22 @@ begin
     end;
     SB_WriteText(si_xPos[x], y, TDelphiRoutines.strupper(c.name));
     inc(x);
-    sprintf(txt, '%d', [c.mo._type]);
+    TDelphiRoutines.sprintf(txt, '%d', [c.mo._type]);
     SB_WriteText(si_xPos[x], y, txt);
     inc(x);
-    sprintf(txt, '%d', [c.mo.x div FRACUNIT]);
+    TDelphiRoutines.sprintf(txt, '%d', [c.mo.x div FRACUNIT]);
     SB_WriteText(si_xPos[x], y, txt);
     inc(x);
-    sprintf(txt, '%d', [c.mo.y div FRACUNIT]);
+    TDelphiRoutines.sprintf(txt, '%d', [c.mo.y div FRACUNIT]);
     SB_WriteText(si_xPos[x], y, txt);
     inc(x);
-    sprintf(txt, '%d', [c.id]);
+    TDelphiRoutines.sprintf(txt, '%d', [c.id]);
     SB_WriteText(si_xPos[x], y, txt);
     inc(x);
-    sprintf(txt, '%d', [c.priority]);
+    TDelphiRoutines.sprintf(txt, '%d', [c.priority]);
     SB_WriteText(si_xPos[x], y, txt);
     inc(x);
-    sprintf(txt, '%d', [c.distance]);
+    TDelphiRoutines.sprintf(txt, '%d', [c.distance]);
     SB_WriteText(si_xPos[x], y, txt);
   end;
 end;
@@ -1809,7 +1809,7 @@ begin
       end
       else if check_cheat(@cheat_mypos, Chr(ev.data1)) then
       begin
-        sprintf(buf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
+        TDelphiRoutines.sprintf(buf, 'ang = %d, (x, y, z) = (%d, %d, %d)', [
           TStatusBarData.CPlayer.mo.angle div $B60B60,
           TStatusBarData.CPlayer.mo.x div FRACUNIT,
           TStatusBarData.CPlayer.mo.y div FRACUNIT,
