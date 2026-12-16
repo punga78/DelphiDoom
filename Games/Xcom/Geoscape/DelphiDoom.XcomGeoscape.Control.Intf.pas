@@ -27,17 +27,23 @@ type
     ['{3C71D9A4-5E20-4B86-9F13-176000000203}']
     /// <summary>InterceptState (ABase nil: all the crafts; ATarget nil: the target is chosen afterwards)</summary>
     procedure OpenIntercept(ABase: TXcomBase; ATarget: TXcomTarget);
+    /// <summary>Opens the screen where the destination of the craft is selected.</summary>
     procedure OpenSelectDestination(ACraft: TXcomCraft);
+    /// <summary>Opens the screen that confirms the destination of the craft.</summary>
     procedure OpenConfirmDestination(ACraft: TXcomCraft; ATarget: TXcomTarget);
     /// <summary>MultipleTargetsState: takes the list (not the targets)</summary>
     procedure OpenMultipleTargets(const ATargets: TList<TXcomTarget>; ACraft: TXcomCraft);
     /// <summary>MultipleTargetsState::popupTarget: the screen of one target (for a craft that is being sent: the confirmation)</summary>
     procedure OpenTarget(ATarget: TXcomTarget; ACraft: TXcomCraft);
+    /// <summary>Opens the information screen of the target.</summary>
     procedure OpenTargetInfo(ATarget: TXcomTarget);
+    /// <summary>Creates the screen that tells that a UFO was detected.</summary>
     function MakeUfoDetected(AUfo: TXcomUfo; ADetected, AHyperwave: Boolean): TXcomState;
+    /// <summary>Creates the screen that tells that a mission site was detected.</summary>
     function MakeMissionDetected(ASite: TXcomMissionSite): TXcomState;
     /// <summary>GeoscapeCraftState: it owns the waypoint</summary>
     function MakeGeoscapeCraft(ACraft: TXcomCraft; AWaypoint: TXcomWaypoint): TXcomState;
+    /// <summary>Creates the screen of a craft that is patrolling.</summary>
     function MakeCraftPatrol(ACraft: TXcomCraft): TXcomState;
   end;
 
@@ -86,6 +92,7 @@ type
   ///   interface of the control: whoever gives the events to the geoscape gives it the launcher too
   /// </summary>
   IXcomMissionControl = interface
+    /// <summary>Sets the launcher used to start the missions.</summary>
     ['{3C71D9A4-5E20-4B86-9F13-176000000206}']
     procedure SetMissionLauncher(const ALauncher: IXcomMissionLauncher);
     /// <summary>nil: no battle can be started</summary>
@@ -97,6 +104,7 @@ type
   ///   open popups on it
   /// </summary>
   IXcomGeoscapeAware = interface
+    /// <summary>Gives the object the control of the geoscape.</summary>
     ['{3C71D9A4-5E20-4B86-9F13-176000000202}']
     procedure AttachGeoscape(const AControl: IXcomGeoscapeControl);
   end;

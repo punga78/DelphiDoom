@@ -42,9 +42,12 @@ type
   public
     /// <param name="AUfo">The UFO (not owned; it takes an id here when it has none, as in the C++)</param>
     /// <param name="AOnIntercept">Opens the InterceptState for the UFO (nil: the button does nothing more)</param>
+    /// <summary>Creates the screen that tells that a UFO was detected or lost to hyperwave.</summary>
     constructor Create(AHost: TXcomStateHost; AUfo: TXcomUfo; const AControl: IXcomGeoscapeControl; ADetected,
       AHyperwave: Boolean; const AOnIntercept: TProc<TXcomUfo>);
+    /// <summary>The first list of information.</summary>
     property Info: TXcomTextList read FLstInfo;
+    /// <summary>The second list of information.</summary>
     property Info2: TXcomTextList read FLstInfo2;
   end;
 

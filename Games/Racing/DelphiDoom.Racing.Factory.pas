@@ -20,19 +20,28 @@ type
   public
     /// <summary>The state of the race, that the game writes and the cars read</summary>
     class function CreateRaceState: IRacingRaceSettings; static;
+    /// <summary>Creates the ground that tells the type of terrain under a car.</summary>
     class function CreateGround(const ARandom: IGameRandom): IRacingGround; static;
+    /// <summary>Creates the track of the race.</summary>
     class function CreateTrack(const ARace: IRacingRaceState; const AGeometry: IRacingGeometry): IRacingTrack; static;
+    /// <summary>Creates the particles that the cars raise on the ground.</summary>
     class function CreateParticles(const AGround: IRacingGround; const ARace: IRacingRaceState;
       const AEffects: IRacingEffects): IRacingParticles; static;
+    /// <summary>Creates the car sounds.</summary>
     class function CreateCarSounds(const AEffects: IRacingEffects): IRacingCarSounds; static;
+    /// <summary>Creates the physics of the cars.</summary>
     class function CreatePhysics(const ARace: IRacingRaceState; const AGround: IRacingGround;
       const AGeometry: IRacingGeometry; const AParticles: IRacingParticles;
       const ASounds: IRacingCarSounds; const ATrack: IRacingTrack): IRacingPhysics; static;
+    /// <summary>Creates the driver of the cars of the computer.</summary>
     class function CreateAiDriver(const ARace: IRacingRaceState; const ATrack: IRacingTrack;
       const AGeometry: IRacingGeometry): IRacingDriver; static;
+    /// <summary>Creates the driver of the car of the player.</summary>
     class function CreatePlayerDriver(const ARace: IRacingRaceState; const ATrack: IRacingTrack;
       const AComputerDriver: IRacingDriver; const AEvents: IRacingPlayerEvents): IRacingPlayerDriver; static;
+    /// <summary>Creates the assigner of the cars to the starting grid.</summary>
     class function CreateGridAssigner(const ARandom: IGameRandom): IRacingGridAssigner; static;
+    /// <summary>Creates the table of the best results.</summary>
     class function CreateScoreTable: IRacingScoreTable; static;
   end;
 

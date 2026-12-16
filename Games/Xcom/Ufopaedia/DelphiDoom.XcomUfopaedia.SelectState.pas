@@ -31,8 +31,10 @@ type
   public
     /// <param name="ANavigator">Where a click on an article goes (shared, counted)</param>
     /// <param name="AArticles">The articles of the section (Ufopaedia::list; of the rules, not owned)</param>
+    /// <summary>Creates the screen that lists the articles of a section.</summary>
     constructor Create(AHost: TXcomStateHost; const ANavigator: IXcomUfopaediaNavigator;
       const AArticles: TArray<TXcomArticleDefinition>);
+    /// <summary>The list of articles.</summary>
     property List: TXcomTextList read FLstSelection;
   end;
 

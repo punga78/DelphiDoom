@@ -36,6 +36,7 @@ type
     /// <param name="ALauncher">Starts the battle (the Battlescape is not part of this library; nil: nothing)</param>
     /// <param name="ATexture">The texture id of the landing site (-1 none)</param>
     /// <param name="AShade">The shade of the landing site (0..15)</param>
+    /// <summary>Creates the screen that asks to confirm the landing of a craft and starts the mission.</summary>
     constructor Create(AHost: TXcomStateHost; ACraft: TXcomCraft; const ALauncher: IXcomMissionLauncher;
       ATexture: Integer = -1; AShade: Integer = 0);
     /// <summary>What "Yes" of ConfirmLandingState::btnYesClick gives to the launcher; EXcomGeoscapeException with no mission</summary>

@@ -30,11 +30,17 @@ type
     /// <param name="AHost">Not owned: the game</param>
     /// <param name="ABrief">The version, engine and build of the header (the mods are the active ones of the options)</param>
     /// <param name="AVersionText">The version text of the main menu that abandoning goes back to</param>
+    /// <summary>Creates the saver from the host, the brief information and the version text.</summary>
     constructor Create(AHost: TXcomStateHost; const ABrief: TXcomSaveBriefInfo; const AVersionText: string);
+    /// <summary>Tells whether the game is in ironman mode.</summary>
     function IsIronman: Boolean;
+    /// <summary>Sets the name of the saved game.</summary>
     procedure SetName(const AName: string);
+    /// <summary>Returns the name of the saved game.</summary>
     function GetName: string;
+    /// <summary>Saves the game to the file.</summary>
     procedure SaveGame(const AFileName: string);
+    /// <summary>Abandons the game.</summary>
     procedure AbandonGame;
   end;
 

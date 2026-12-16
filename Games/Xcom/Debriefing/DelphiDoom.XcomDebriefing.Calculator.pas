@@ -57,6 +57,7 @@ type
     procedure RecoverTank(const AUnit: TXcomBattleUnit; const ABase: TXcomBase);
   public
     /// <param name="AZombieConverter">SavedBattleGame::convertUnit for a zombie that is recovered (can be nil)</param>
+    /// <summary>Creates the calculator from the saved game, the battle and the debriefing options.</summary>
     constructor Create(const AGame: TXcomSavedGame; const ABattle: TXcomSavedBattleGame;
       const ARuleset: TXcomRuleset; const ARules: TXcomRulesetRules; const AOptions: TXcomDebriefingOptions;
       const AReport: TXcomDebriefingReport; const AZombieConverter: TFunc<TXcomBattleUnit, TXcomBattleUnit>);

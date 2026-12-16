@@ -48,7 +48,9 @@ type
   public
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="ARule">The facility to build (not owned)</param>
+    /// <summary>Creates the screen that places a facility of the given rule in the base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ARule: TXcomRuleBaseFacility);
+    /// <summary>The view of the base.</summary>
     property View: TXcomBaseView read FView;
     /// <summary>The click of the view on the square (AX, AY) of the grid</summary>
     procedure Place;

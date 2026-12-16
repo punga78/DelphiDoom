@@ -31,12 +31,19 @@ type
     function ItemsOf(ALaps, AEpisode, AMap: Integer; ACarType: TRacingCarType): PRacingScoreItems;
     procedure Sort(ALaps, AEpisode, AMap: Integer; ACarType: TRacingCarType);
   public
+    /// <summary>Creates the table with no records.</summary>
     constructor Create;
+    /// <summary>Returns the table of the records.</summary>
     function GetRecords: PRacingRecordTable;
+    /// <summary>Empties the table of the records.</summary>
     procedure Clear;
+    /// <summary>Enters a score in the table when it beats a record.</summary>
     procedure Update(const AScore: TRacingScore; const ADriverName: string; ASkill: TRacingSkill);
+    /// <summary>Tells whether the time beats the lap record of the episode, map and car type.</summary>
     function CheckLapRecord(AEpisode, AMap: Integer; ACarType: TRacingCarType; ATime: Integer): Boolean;
+    /// <summary>Loads the table from bytes; false when the bytes are not valid.</summary>
     function LoadFromBytes(const ABytes: TBytes): Boolean;
+    /// <summary>Saves the table to bytes.</summary>
     function SaveToBytes: TBytes;
   end;
 

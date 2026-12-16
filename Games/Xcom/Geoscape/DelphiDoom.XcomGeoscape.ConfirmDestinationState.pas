@@ -37,6 +37,7 @@ type
   public
     /// <param name="ACraft">The craft (not owned)</param>
     /// <param name="ATarget">The target; a waypoint with id 0 is new and is owned by this state until accepted</param>
+    /// <summary>Creates the screen that asks to confirm the destination of a craft.</summary>
     constructor Create(AHost: TXcomStateHost; ACraft: TXcomCraft; ATarget: TXcomTarget);
     destructor Destroy; override;
   end;

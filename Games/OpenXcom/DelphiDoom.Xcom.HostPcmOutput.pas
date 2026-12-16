@@ -24,10 +24,14 @@ type
     FOutput: IGameHostPcmOutput;
     FBridge: IGameHostPcmSource;
   public
+    /// <summary>Creates the output on top of the host PCM output.</summary>
     constructor Create(const AOutput: IGameHostPcmOutput);
     destructor Destroy; override;
+    /// <summary>Opens the host output at the given sample rate and pulls samples from the source.</summary>
     function Open(ARate: Integer; const ASource: IXcomPcmSource): Boolean;
+    /// <summary>Closes the host output.</summary>
     procedure Close;
+    /// <summary>Tells whether the host output is open.</summary>
     function IsOpen: Boolean;
   end;
 

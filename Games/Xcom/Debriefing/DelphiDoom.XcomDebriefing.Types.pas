@@ -25,9 +25,13 @@ type
     FScore: Integer;
     FRecovery: Boolean;
   public
+    /// <summary>Creates a statistic for the item; ARecovery tells whether it is a recovery row.</summary>
     constructor Create(const AItem: string; ARecovery: Boolean);
+    /// <summary>The name of the item.</summary>
     property Item: string read FItem;
+    /// <summary>The quantity.</summary>
     property Quantity: Integer read FQuantity write FQuantity;
+    /// <summary>The score.</summary>
     property Score: Integer read FScore write FScore;
     /// <summary>True for the recovered objects of the second list (the first is the statistics of the battle)</summary>
     property Recovery: Boolean read FRecovery;
@@ -52,8 +56,11 @@ type
     FName: string;
     FValue: Integer;
   public
+    /// <summary>Creates a recovered item with its name and value.</summary>
     constructor Create(const AName: string; AValue: Integer);
+    /// <summary>The name of the item.</summary>
     property Name: string read FName;
+    /// <summary>The value of the item.</summary>
     property Value: Integer read FValue;
   end;
 
@@ -100,18 +107,24 @@ type
     FBase: TXcomBase;
     FMissionStatistics: TXcomMissionStatistics;
   public
+    /// <summary>Creates an empty report.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>addStat: adds to the line of that name (a name that is not in the list is ignored)</summary>
     procedure AddStat(const AName: string; AQuantity, AScore: Integer);
     /// <summary>The line of that name, nil if there is none</summary>
     function FindStat(const AName: string): TXcomDebriefingStat;
+    /// <summary>The statistics of the mission.</summary>
     property Stats: TObjectList<TXcomDebriefingStat> read FStats;
+    /// <summary>The improvements of the soldiers.</summary>
     property SoldierStats: TList<TXcomSoldierImprovement> read FSoldierStats;
+    /// <summary>The items that could not be reequipped.</summary>
     property MissingItems: TList<TXcomReequipStat> read FMissingItems;
     /// <summary>The objects worth points by their special type (the order of the keys is the one of the std::map)</summary>
     property RecoveryStats: TObjectDictionary<Integer, TXcomRecoveryItem> read FRecoveryStats;
+    /// <summary>The soldiers that received a commendation.</summary>
     property SoldiersCommended: TList<TXcomSoldier> read FSoldiersCommended;
+    /// <summary>The dead soldiers that received a commendation.</summary>
     property DeadSoldiersCommended: TList<TXcomSoldier> read FDeadSoldiersCommended;
     /// <summary>_rounds: the rounds left in the clips that were recovered, by the name of the clip</summary>
     property Rounds: TDictionary<string, Integer> read FRounds;
@@ -121,13 +134,21 @@ type
     property RecoveryTitle: string read FRecoveryTitle write FRecoveryTitle;
     /// <summary>The key of the rating (STR_RATING_OK...)</summary>
     property Rating: string read FRating write FRating;
+    /// <summary>The total score.</summary>
     property Total: Integer read FTotal write FTotal;
+    /// <summary>Tells whether the score is positive.</summary>
     property PositiveScore: Boolean read FPositiveScore write FPositiveScore;
+    /// <summary>Tells whether there is no room for the aliens.</summary>
     property NoContainment: Boolean read FNoContainment write FNoContainment;
+    /// <summary>Tells whether the alien containment has to be managed.</summary>
     property ManageContainment: Boolean read FManageContainment write FManageContainment;
+    /// <summary>Tells whether the base is destroyed.</summary>
     property DestroyBase: Boolean read FDestroyBase write FDestroyBase;
+    /// <summary>Tells whether there are promotions.</summary>
     property Promotions: Boolean read FPromotions write FPromotions;
+    /// <summary>The region of the mission.</summary>
     property Region: TXcomRegion read FRegion write FRegion;
+    /// <summary>The country of the mission.</summary>
     property Country: TXcomCountry read FCountry write FCountry;
     /// <summary>_base: the base of the mission, nil if it was lost</summary>
     property Base: TXcomBase read FBase write FBase;

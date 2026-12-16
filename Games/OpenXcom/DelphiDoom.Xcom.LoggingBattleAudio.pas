@@ -26,9 +26,13 @@ type
     FInner: IXcomBattleAudio;
     FLog: TXcomSoundLogLine;
   public
+    /// <summary>Creates the decorator around the real battle audio and the log callback.</summary>
     constructor Create(const AInner: IXcomBattleAudio; const ALog: TXcomSoundLogLine);
+    /// <summary>Logs the sound request and forwards it to the inner audio.</summary>
     procedure PlaySound(ADepth, ASound, AAngle: Integer);
+    /// <summary>Logs the ambience request and forwards it to the inner audio.</summary>
     procedure LoopAmbience(ADepth, ASound: Integer);
+    /// <summary>Logs the stop request and forwards it to the inner audio.</summary>
     procedure StopAmbience;
   end;
 

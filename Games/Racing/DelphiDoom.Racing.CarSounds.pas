@@ -28,8 +28,11 @@ type
   strict private
     FEffects: IRacingEffects;
   public
+    /// <summary>Creates the car sounds that play through the given effects.</summary>
     constructor Create(const AEffects: IRacingEffects);
+    /// <summary>Plays the engine sound of a car and updates the countdown to the next one.</summary>
     procedure EngineSound(const ACar: TRacingCarState; var ASoundCountdown: Integer);
+    /// <summary>Plays the brake sound of a car when it brakes.</summary>
     procedure BrakeSound(var ACar: TRacingCarState);
   end;
 

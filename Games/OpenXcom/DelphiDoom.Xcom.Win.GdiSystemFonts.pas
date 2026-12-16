@@ -16,6 +16,7 @@ type
   /// <summary>IXcomSystemFonts on EnumFontFamiliesEx: every family once, the vertical ones ("@Name") left out</summary>
   TXcomGdiSystemFonts = class(TInterfacedObject, IXcomSystemFonts)
   public
+    /// <summary>Lists the font family names installed in the system.</summary>
     function Families: TArray<string>;
   end;
 

@@ -37,6 +37,7 @@ type
   public
     /// <param name="AStorageLimitsEnforced">Options::storageLimitsEnforced</param>
     /// <param name="AMainMenu">Makes the main menu for a battle outside a campaign; nil: the states stay as they are</param>
+    /// <summary>Creates the follow up from the saved game and the ruleset.</summary>
     constructor Create(AHost: TXcomStateHost; const ASavedGame: TXcomSavedGame; const ARuleset: TXcomRuleset;
       AStorageLimitsEnforced: Boolean; const AMainMenu: TFunc<TXcomState>);
     /// <summary>Pushes the screens for the report of a mission</summary>

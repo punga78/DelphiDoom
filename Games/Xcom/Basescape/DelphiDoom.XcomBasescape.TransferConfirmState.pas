@@ -33,6 +33,7 @@ type
     /// <param name="ABase">The destination base (not owned)</param>
     /// <param name="ATotal">The cost of the transfer</param>
     /// <param name="ACompleteTransfer">Does the transfer (TransferItemsState::completeTransfer); the three screens close after it</param>
+    /// <summary>Creates the screen that confirms a transfer of the given cost and calls the procedure when confirmed.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ATotal: Int64; const ACompleteTransfer: TProc);
   end;
 

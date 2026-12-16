@@ -37,7 +37,9 @@ type
     procedure OkClick(AAction: TXcomAction);
     procedure GotoBaseClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the screen that lists the transfers that arrived.</summary>
     constructor Create(AHost: TXcomStateHost; const AControl: IXcomGeoscapeControl);
+    /// <summary>The list of transfers.</summary>
     property Transfers: TXcomTextList read FLstTransfers;
   end;
 

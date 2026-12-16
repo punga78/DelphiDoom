@@ -60,12 +60,17 @@ type
     destructor Destroy; override;
     /// <summary>Lets the time pass one millisecond at a time, running a turn of the game for each</summary>
     procedure Wait(AMilliseconds: Integer);
+    /// <summary>Moves the pointer to the given position.</summary>
     procedure Move(AX, AY: Integer);
+    /// <summary>Clicks the given button at the given position.</summary>
     procedure Click(AX, AY: Integer; AButton: Integer = XCOM_BUTTON_LEFT);
+    /// <summary>Drags the pointer from one position to another with the given button.</summary>
     procedure Drag(AFromX, AFromY, AToX, AToY, AButton: Integer);
+    /// <summary>Sends a key press with the given modifiers.</summary>
     procedure Key(AKey: Integer; AModifiers: Integer = 0);
     /// <summary>Saves the last picture of the display as a PNG; the game runs a frame first if none was drawn yet</summary>
     procedure Shot(const AFileName: string);
+    /// <summary>Runs the script steps in order.</summary>
     procedure Run(const ASteps: TArray<string>);
     /// <summary>
     ///   The steps of a script written one per line, joined with ';' (blank lines and what follows a # are skipped)

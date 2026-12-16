@@ -32,10 +32,14 @@ type
     /// <param name="AFormat">mfFlac, mfOgg, mfMp3 or mfWav</param>
     /// <param name="AExtension">With the dot: .flac</param>
     /// <param name="AFormatName">As the audio options show it: FLAC</param>
+    /// <summary>Creates the loader for a digital format with the given file extension and format name.</summary>
     constructor Create(AFormat: TXcomMusicFormat; const AExtension, AFormatName: string;
       const ADecoder: IXcomSampleDecoder; ARate: Integer);
+    /// <summary>Returns the music format this loader handles.</summary>
     function Format: TXcomMusicFormat;
+    /// <summary>Reloads the files of the format from the resources.</summary>
     procedure Reload(const AResources: IXcomResources);
+    /// <summary>Loads the track for the music rule.</summary>
     function Load(const ARule: TXcomMusicRule): IXcomMusicTrack;
   end;
 

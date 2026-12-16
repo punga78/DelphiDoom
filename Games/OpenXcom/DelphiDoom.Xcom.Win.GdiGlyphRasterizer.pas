@@ -52,11 +52,14 @@ type
   public
     /// <param name="APixelSize">The height of the em square in pixels</param>
     /// <exception cref="EOSError">GDI could not create the context, the font or the bitmap</exception>
+    /// <summary>Creates a rasterizer for the font face, pixel size, weight and antialiasing.</summary>
     constructor Create(const AFaceName: string; APixelSize: Integer; ABold, AAntialias: Boolean);
     destructor Destroy; override;
     /// <summary>The family GDI really selected: another one when the font asked for is not installed</summary>
     property FaceName: string read FFaceName;
+    /// <summary>Tells whether the font has a glyph for the code point.</summary>
     function HasGlyph(ACode: Cardinal): Boolean;
+    /// <summary>Rasterizes the glyph into a bitmap; false when it cannot.</summary>
     function Rasterize(ACode: Cardinal; out AGlyph: TXcomGlyphBitmap): Boolean;
     /// <summary>The ascent of the font: Top is counted from the top of the line in both ways of drawing</summary>
     function Baseline: Integer;

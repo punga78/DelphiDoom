@@ -23,9 +23,13 @@ type
     ['{2D8B6F40-1E93-4A57-B0C8-A7E35D1F9264}']
     /// <summary>The globe is given because the bases screen can send the player to choose the site of a new base</summary>
     procedure OpenBases(AGlobe: TXcomGlobe);
+    /// <summary>Opens the graphs screen.</summary>
     procedure OpenGraphs;
+    /// <summary>Opens the Ufopaedia.</summary>
     procedure OpenUfopaedia;
+    /// <summary>Opens the options screen.</summary>
     procedure OpenOptions;
+    /// <summary>Opens the funding screen.</summary>
     procedure OpenFunding;
     /// <summary>The basescape of a base (BasescapeState(base, globe)), from the popups of the events</summary>
     procedure OpenBase(ABase: TXcomBase; AGlobe: TXcomGlobe);

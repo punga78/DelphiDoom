@@ -35,8 +35,10 @@ type
     FTrack: IRacingTrack;
     FGeometry: IRacingGeometry;
   public
+    /// <summary>Creates the driver of the cars controlled by the computer.</summary>
     constructor Create(const ARace: IRacingRaceState; const ATrack: IRacingTrack;
       const AGeometry: IRacingGeometry);
+    /// <summary>Builds the driving command of a car that follows the path of the track.</summary>
     procedure BuildCommand(var ACar: TRacingCarState; out ACommand: TRacingDrivingCommand);
   end;
 

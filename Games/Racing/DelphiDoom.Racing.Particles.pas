@@ -32,8 +32,10 @@ type
     FRace: IRacingRaceState;
     FEffects: IRacingEffects;
   public
+    /// <summary>Creates the particles from the ground, the race and the effects.</summary>
     constructor Create(const AGround: IRacingGround; const ARace: IRacingRaceState;
       const AEffects: IRacingEffects);
+    /// <summary>Raises the particles of a car according to the ground and to its speeds.</summary>
     procedure Check(var ACar: TRacingCarState; AActualSpeed, AEngineSpeed: TFixed);
   end;
 

@@ -42,6 +42,7 @@ type
     ///   (truncated) is taken off; a value of Int64 is first divided as the C++ does (the caller passes it whole)
     /// </summary>
     function BaseY: Integer;
+    /// <summary>Returns the vertical position of the value on the graph.</summary>
     function PointY(AValue: Int64): Integer;
     /// <summary>The label of cell AIndex (0..9) of the vertical axis: the increment is at least 10</summary>
     function AxisLabel(AIndex: Integer): Integer;

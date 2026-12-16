@@ -27,6 +27,7 @@ type
   public
     /// <param name="AState">The state that owns the buttons</param>
     /// <param name="AGlobe">The globe they move (not owned)</param>
+    /// <summary>Creates the controls that move and zoom the globe, offset by the given amount.</summary>
     constructor Create(AState: TXcomState; AGlobe: TXcomGlobe; ADX, ADY: Integer);
   end;
 

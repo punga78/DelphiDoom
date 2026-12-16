@@ -20,6 +20,7 @@ type
     FEncoder: IXcomImageEncoder;
     FFiles: IFileStore;
   public
+    /// <summary>Creates the exporter from an image encoder and the file store it writes to.</summary>
     constructor Create(const AEncoder: IXcomImageEncoder; const AFiles: IFileStore);
     /// <summary>Saves the image as AFileName; EXcomException if the file cannot be written</summary>
     procedure Save(const AImage: TXcomImage; const AFileName: string; ATransparentZero: Boolean);

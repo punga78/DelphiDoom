@@ -82,19 +82,29 @@ type
     procedure Stop;
     /// <summary>The color of the palette of the animation</summary>
     function Color(AIndex: Integer): TXcomColor;
+    /// <summary>The handler called when a frame changes the palette.</summary>
     property OnPalette: TXcomFlcPaletteHandler read FOnPalette write FOnPalette;
+    /// <summary>Tells whether the file is FLI rather than FLC.</summary>
     function IsFli: Boolean;
+    /// <summary>The type field of the file header.</summary>
     property HeaderType: Word read GetHeaderType;
+    /// <summary>The number of frames of the animation.</summary>
     property Frames: Word read GetFrames;
+    /// <summary>The width of the animation in pixels.</summary>
     property Width: Word read GetWidth;
+    /// <summary>The height of the animation in pixels.</summary>
     property Height: Word read GetHeight;
+    /// <summary>The color depth of the animation.</summary>
     property Depth: Word read GetDepth;
+    /// <summary>The speed field of the file header.</summary>
     property Speed: Word read GetSpeed;
     /// <summary>FlcPlayer::getFrameCount: the frames found so far (also the last one when it is not drawn)</summary>
     property FrameCount: Integer read GetFrameCount;
+    /// <summary>Tells whether the animation has finished.</summary>
     property Finished: Boolean read GetFinished;
     /// <summary>The file has audio chunks and one was read (the rate of the first one)</summary>
     property HasAudio: Boolean read GetHasAudio;
+    /// <summary>The sample rate of the audio of the animation.</summary>
     property SampleRate: Integer read GetSampleRate;
     /// <summary>1000 / (sample rate / samples of the first audio chunk), with the integer divisions of the C++</summary>
     property VideoDelay: Integer read GetVideoDelay;

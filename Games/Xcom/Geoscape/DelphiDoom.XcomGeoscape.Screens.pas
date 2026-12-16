@@ -29,6 +29,7 @@ type
     // weak: the control owns these screens
     [weak] FControl: IXcomGeoscapeControl;
   public
+    /// <summary>Creates the geoscape screens from the host and the control.</summary>
     constructor Create(AHost: TXcomStateHost; const AControl: IXcomGeoscapeControl);
     /// <summary>InterceptState (ABase nil: all the crafts; ATarget nil: the target is chosen afterwards)</summary>
     procedure OpenIntercept(ABase: TXcomBase; ATarget: TXcomTarget);

@@ -37,9 +37,13 @@ type
   protected
     procedure MouseOver(AAction: TXcomAction); override;
   public
+    /// <summary>Creates the small view of all the bases.</summary>
     constructor Create(ARuleset: TXcomRuleset; AWidth, AHeight, AX, AY: Integer);
+    /// <summary>Sets the bases to draw.</summary>
     procedure SetBases(ABases: TObjectList<TXcomBase>);
+    /// <summary>Sets the sprites used to draw the bases.</summary>
     procedure SetTexture(ATexture: TXcomSurfaceSet);
+    /// <summary>Sets the index of the selected base.</summary>
     procedure SetSelectedBase(ABase: Integer);
     /// <summary>The number of the base under the mouse (the last one the mouse was over)</summary>
     function HoveredBase: Integer;

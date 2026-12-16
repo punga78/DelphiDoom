@@ -33,8 +33,10 @@ type
     procedure BasesClick(AAction: TXcomAction);
   public
     /// <param name="ABase">The base that sends (not owned)</param>
+    /// <summary>Creates the screen that selects the destination base of a transfer.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase);
     destructor Destroy; override;
+    /// <summary>The list of bases.</summary>
     property List: TXcomTextList read FLstBases;
   end;
 

@@ -38,6 +38,7 @@ type
     strict private
       class procedure DecodeRow(var ACursor: TLbmCursor; var ARow: TBytes; ACount, ACompression: Integer); static;
   public
+    /// <summary>Reads an LBM picture from the bytes.</summary>
     function Read(const ABytes: TBytes): TXcomLbmPicture;
   end;
 

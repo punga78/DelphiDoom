@@ -37,9 +37,11 @@ type
   public
     /// <param name="ATargets">The targets (the state takes the list, not the targets)</param>
     /// <param name="AOnTarget">Shows the popup of a target (after this state has been closed)</param>
+    /// <summary>Creates the screen that lets the player choose among several targets.</summary>
     constructor Create(AHost: TXcomStateHost; const ATargets: TList<TXcomTarget>; const AOnTarget: TProc<TXcomTarget>);
     destructor Destroy; override;
     procedure Init; override;
+    /// <summary>The buttons of the targets.</summary>
     property Buttons: TList<TXcomTextButton> read FButtons;
   end;
 

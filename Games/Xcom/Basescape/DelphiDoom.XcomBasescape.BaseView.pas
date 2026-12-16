@@ -56,6 +56,7 @@ type
     procedure MouseOver(AAction: TXcomAction); override;
     procedure MouseOut(AAction: TXcomAction); override;
   public
+    /// <summary>Creates the view of the base facilities at the given size and position.</summary>
     constructor Create(const AClock: IClock; ARuleset: TXcomRuleset; AWidth, AHeight, AX, AY: Integer);
     destructor Destroy; override;
     procedure InitText(ABig, ASmall: TXcomFont; ALanguage: TXcomLanguage); override;
@@ -67,15 +68,19 @@ type
     procedure Blit(ATarget: TXcomSurface); override;
     /// <summary>BaseView::setBase: shows the base and fills the grid with its facilities</summary>
     procedure SetBase(ABase: TXcomBase);
+    /// <summary>Sets the sprites used to draw the facilities.</summary>
     procedure SetTexture(ATexture: TXcomSurfaceSet);
     /// <summary>The facility under the mouse (nil if none)</summary>
     function SelectedFacility: TXcomBaseFacility;
+    /// <summary>Clears the selected facility.</summary>
     procedure ResetSelectedFacility;
     /// <summary>BaseView::setSelectable: a selector of ASize x ASize cells follows the mouse; 0 removes it</summary>
     procedure SetSelectable(ASize: Integer);
     /// <summary>BaseView::isPlaceable: the facility fits where the mouse is, touching one that is built (or any with the queue)</summary>
     function IsPlaceable(ARule: TXcomRuleBaseFacility; AAllowQueue: Boolean): Boolean;
+    /// <summary>The column of the grid cell under the pointer.</summary>
     property GridX: Integer read FGridX;
+    /// <summary>The row of the grid cell under the pointer.</summary>
     property GridY: Integer read FGridY;
     /// <summary>The facility of a cell of the grid (nil if empty)</summary>
     function FacilityAt(AX, AY: Integer): TXcomBaseFacility;

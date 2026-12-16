@@ -34,10 +34,14 @@ type
     FSongs: IXcomAdlibSongs;
     FAdlibPlayer: IXcomAdlibPlayer;
   public
+    /// <summary>Creates the loader from the music settings and the factory of AdLib players.</summary>
     constructor Create(const ASettings: IXcomMusicSettings; const AAdlibPlayerFactory: TXcomAdlibPlayerFactory;
       const ASongsFactory: TXcomAdlibSongsFactory);
+    /// <summary>Returns the music format this loader handles.</summary>
     function Format: TXcomMusicFormat;
+    /// <summary>Reloads the AdLib songs from the resources.</summary>
     procedure Reload(const AResources: IXcomResources);
+    /// <summary>Loads the track for the music rule.</summary>
     function Load(const ARule: TXcomMusicRule): IXcomMusicTrack;
   end;
 

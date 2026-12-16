@@ -59,8 +59,10 @@ type
   public
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="ACraftId">The index of the craft in the list of the base</param>
+    /// <summary>Creates the information screen of a craft of the base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ACraftId: Integer);
     procedure Init; override;
+    /// <summary>The craft shown by the screen.</summary>
     property Craft: TXcomCraft read FCraft;
   end;
 

@@ -21,7 +21,9 @@ type
   /// </summary>
   TXcomMapReader = class(TInterfacedObject, IXcomMapReader)
   public
+    /// <summary>Reads only the header of a map file.</summary>
     function ReadHeader(const ABytes: TBytes): TXcomMapHeader;
+    /// <summary>Reads a whole map file.</summary>
     function Read(const ABytes: TBytes): TXcomMap;
   end;
 

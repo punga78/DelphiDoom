@@ -40,8 +40,10 @@ type
     /// <param name="ASeed">The seed of the generator of the game; 0: taken from the clock</param>
     /// <param name="ASimulationFactory">nil: the time goes on and nothing happens</param>
     /// <param name="ANavigatorFactory">nil: the buttons of the geoscape do nothing</param>
+    /// <summary>Creates the starter from the host, the random seed and the simulation factory.</summary>
     constructor Create(AHost: TXcomStateHost; ASeed: UInt64; const ASimulationFactory: TXcomSimulationFactory;
       const ANavigatorFactory: TXcomNavigatorFactory);
+    /// <summary>Starts a new game with the given difficulty and ironman mode.</summary>
     procedure StartNewGame(ADifficulty: Integer; AIronman: Boolean);
   end;
 

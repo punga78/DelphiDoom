@@ -23,6 +23,7 @@ type
   /// </summary>
   TXcomPckDecoder = class(TInterfacedObject, IXcomPckDecoder)
   public
+    /// <summary>Decodes a PCK file with its TAB offset table into images of the given size.</summary>
     function Decode(const APck, ATab: TBytes; AWidth, AHeight: Integer): TArray<TXcomImage>;
     /// <summary>
     ///   How many frames the .TAB says: its size divided by 2 when the first 4 bytes are not zero (16 bit

@@ -23,6 +23,7 @@ type
   /// </summary>
   TXcomSpkDecoder = class(TInterfacedObject, IXcomImageDecoder)
   public
+    /// <summary>Decodes an SPK image of the given size.</summary>
     function Decode(const ABytes: TBytes; AWidth, AHeight: Integer): TXcomImage;
   end;
 

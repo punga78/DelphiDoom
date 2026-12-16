@@ -25,6 +25,7 @@ type
     FFiles: IFileStore;
   public
     /// <param name="APng">The PNG encoder; not owned</param>
+    /// <summary>Creates the screenshot writer that encodes with the PNG client and saves through the file store.</summary>
     constructor Create(APng: TPngClient; const AFiles: IFileStore);
     /// <summary>EXcomException when the file cannot be written</summary>
     procedure Save(const AFileName: string; const APixels: TXcomTrueColorPixels; AWidth, AHeight: Integer);

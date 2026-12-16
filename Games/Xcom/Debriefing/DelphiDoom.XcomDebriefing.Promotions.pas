@@ -39,6 +39,7 @@ type
   public
     /// <param name="AGame">The saved game (not owned)</param>
     /// <param name="AFieldPromotions">Options::fieldPromotions: only the soldiers of the mission can be promoted</param>
+    /// <summary>Creates the promotions object; AFieldPromotions tells whether field promotions are on.</summary>
     constructor Create(const AGame: TXcomSavedGame; AFieldPromotions: Boolean);
     /// <summary>getSoldierScore</summary>
     class function SoldierScore(const ASoldier: TXcomSoldier): Integer; static;

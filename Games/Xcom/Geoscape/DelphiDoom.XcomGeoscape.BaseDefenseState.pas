@@ -53,13 +53,17 @@ type
     /// <param name="AGravShields">Base::getGravShields: how many more times the defenses fire</param>
     /// <param name="ARandom">The generator of the game: one percent roll for each shot, one number for the damage of a hit</param>
     /// <param name="AOnAttack">Called after the state was popped when the UFO was not destroyed; can be nil</param>
+    /// <summary>Creates the screen of the defense of a base attacked by a UFO.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AUfo: TXcomUfo;
       const ADefenses: TArray<TXcomRuleBaseFacility>; AGravShields: Integer; const ARandom: IXcomRandom;
       const AOnAttack: TProc);
     destructor Destroy; override;
     procedure Think; override;
+    /// <summary>The list of defenses.</summary>
     property Defenses: TXcomTextList read FLstDefenses;
+    /// <summary>The OK button.</summary>
     property OkButton: TXcomTextButton read FBtnOk;
+    /// <summary>The text of the initial situation.</summary>
     property InitText: TXcomText read FTxtInit;
   end;
 

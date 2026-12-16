@@ -36,8 +36,10 @@ type
   public
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="APossibilities">The topics that became possible (not owned)</param>
+    /// <summary>Creates the screen that lists the new research projects that can be started.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; const APossibilities: TList<TXcomRuleResearch>;
       const AControl: IXcomGeoscapeControl);
+    /// <summary>The list of possibilities.</summary>
     property Possibilities: TXcomTextList read FLstPossibilities;
   end;
 

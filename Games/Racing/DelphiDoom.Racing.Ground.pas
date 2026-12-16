@@ -36,8 +36,11 @@ type
   public
     /// <summary>The system random numbers are the ones that decide how well the tires hold the ground</summary>
     constructor Create(const ARandom: IGameRandom);
+    /// <summary>Sets the map of ground types the cells of which are looked up by position.</summary>
     procedure SetMap(AMap: PByte; ASize: Integer);
+    /// <summary>Returns the type of ground at the given position.</summary>
     function GroundTypeAt(AX, AY: TFixed): TRacingGroundType;
+    /// <summary>Returns the slip factor of the ground at the given position.</summary>
     function SlipperFactorAt(AX, AY: TFixed): Byte;
     /// <summary>The least and the most that the tires hold on a kind of ground (the old slipperinessinfo)</summary>
     class procedure SlipRange(AGround: TRacingGroundType; out AMinimum, AMaximum: Byte); static;

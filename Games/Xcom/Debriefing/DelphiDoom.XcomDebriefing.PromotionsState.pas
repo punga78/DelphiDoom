@@ -33,7 +33,9 @@ type
     FList: TXcomTextList;
     procedure OkClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the screen that lists the promoted soldiers.</summary>
     constructor Create(AHost: TXcomStateHost; const ASavedGame: TXcomSavedGame);
+    /// <summary>The list of promotions.</summary>
     property List: TXcomTextList read FList;
   end;
 

@@ -47,9 +47,11 @@ type
     /// <param name="AList">The list (owned by the state), already with its arrow column</param>
     /// <param name="AIncrease">Increase the selected row by the quantity</param>
     /// <param name="ADecrease">Decrease the selected row by the quantity</param>
+    /// <summary>Creates the timers that scroll the list while its arrow buttons are held.</summary>
     constructor Create(const AClock: IClock; AOptions: TXcomOptions; AList: TXcomTextList;
       const AIncrease, ADecrease: TProc<Integer>; AWheelReversed: Boolean = False);
     destructor Destroy; override;
+    /// <summary>Advances the timers.</summary>
     procedure Think;
     /// <summary>The increase timer stops (after an error message)</summary>
     procedure StopIncrease;

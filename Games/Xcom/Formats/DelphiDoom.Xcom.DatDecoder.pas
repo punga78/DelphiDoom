@@ -20,6 +20,7 @@ type
   /// </summary>
   TXcomDatDecoder = class(TInterfacedObject, IXcomDatDecoder)
   public
+    /// <summary>Decodes a DAT file into a list of images of the given size.</summary>
     function Decode(const ABytes: TBytes; AWidth, AHeight: Integer): TArray<TXcomImage>;
   end;
 

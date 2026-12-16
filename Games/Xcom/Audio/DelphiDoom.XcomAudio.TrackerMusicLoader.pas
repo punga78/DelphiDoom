@@ -21,9 +21,13 @@ type
     FRate: Integer;
     FResources: IXcomResources;
   public
+    /// <summary>Creates the loader that renders tracker modules at the given rate.</summary>
     constructor Create(ARate: Integer);
+    /// <summary>Returns the music format this loader handles.</summary>
     function Format: TXcomMusicFormat;
+    /// <summary>Reloads the module files from the resources.</summary>
     procedure Reload(const AResources: IXcomResources);
+    /// <summary>Loads the track for the music rule.</summary>
     function Load(const ARule: TXcomMusicRule): IXcomMusicTrack;
   end;
 

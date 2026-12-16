@@ -30,6 +30,7 @@ type
     procedure Ok5SecsClick(AAction: TXcomAction);
   public
     /// <param name="ACraftName">The name of the craft (already in the language)</param>
+    /// <summary>Creates the screen that tells that a craft is low on fuel.</summary>
     constructor Create(AHost: TXcomStateHost; const ACraftName: string; const AControl: IXcomGeoscapeControl);
   end;
 

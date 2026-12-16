@@ -35,8 +35,10 @@ type
     /// <param name="AHost">Not owned: the game</param>
     /// <param name="ASimulationFactory">nil: the time goes on and nothing happens</param>
     /// <param name="ANavigatorFactory">nil: the buttons of the geoscape do nothing</param>
+    /// <summary>Creates the loader from the host and the simulation factory.</summary>
     constructor Create(AHost: TXcomStateHost; const ASimulationFactory: TXcomSimulationFactory;
       const ANavigatorFactory: TXcomNavigatorFactory);
+    /// <summary>Loads the saved game from the file.</summary>
     procedure LoadGame(const AFileName: string);
     /// <summary>Called after the geoscape is set when the saved game has a battle in progress; nil: nothing more</summary>
     property BattleResumer: TXcomBattleResumer read FBattleResumer write FBattleResumer;

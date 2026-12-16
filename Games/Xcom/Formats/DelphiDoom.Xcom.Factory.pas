@@ -19,19 +19,32 @@ type
   public
     /// <summary>The files in the folders; a file is taken from the first folder that has it</summary>
     class function CreateFolderFiles(const AFolders: array of string): IXcomDataFiles; static;
+    /// <summary>Creates the decoder of SCR images.</summary>
     class function CreateScrDecoder: IXcomImageDecoder; static;
+    /// <summary>Creates the decoder of SPK images.</summary>
     class function CreateSpkDecoder: IXcomImageDecoder; static;
+    /// <summary>Creates the decoder of BDY images.</summary>
     class function CreateBdyDecoder: IXcomImageDecoder; static;
+    /// <summary>Creates the decoder of PCK image sets.</summary>
     class function CreatePckDecoder: IXcomPckDecoder; static;
+    /// <summary>Creates the decoder of DAT files.</summary>
     class function CreateDatDecoder: IXcomDatDecoder; static;
+    /// <summary>Creates the reader of palettes.</summary>
     class function CreatePaletteReader: IXcomPaletteReader; static;
     /// <param name="ABytes">The whole .CAT file</param>
+    /// <summary>Creates the reader of a CAT archive held in memory.</summary>
     class function CreateCatArchive(const ABytes: TBytes): IXcomCatArchive; static;
+    /// <summary>Creates the reader of MAP files.</summary>
     class function CreateMapReader: IXcomMapReader; static;
+    /// <summary>Creates the reader of RMP route files.</summary>
     class function CreateRouteReader: IXcomRouteReader; static;
+    /// <summary>Creates the reader of MCD terrain files.</summary>
     class function CreateMcdReader: IXcomMcdReader; static;
+    /// <summary>Creates the reader of the world polygons.</summary>
     class function CreateWorldReader: IXcomWorldReader; static;
+    /// <summary>Creates the reader of word tables.</summary>
     class function CreateWordTableReader: IXcomWordTableReader; static;
+    /// <summary>Creates the reader of LBM pictures.</summary>
     class function CreateLbmReader: IXcomLbmReader; static;
     /// <summary>The data of the game in the given files, with all the readers</summary>
     class function CreateGameData(const AFiles: IXcomDataFiles): IXcomGameData; static;

@@ -63,6 +63,7 @@ type
   public
     /// <param name="AReport">The report of the mission (not owned)</param>
     /// <param name="AOnFinished">Called after the state is closed with OK; can be nil</param>
+    /// <summary>Creates the debriefing screen for the report.</summary>
     constructor Create(AHost: TXcomStateHost; const AReport: TXcomDebriefingReport;
       const AOnFinished: TXcomDebriefingFinished; AOwnsReport: Boolean = False);
     destructor Destroy; override;
@@ -84,13 +85,21 @@ type
     ///   music and the message come when the state is in front again, after the cutscene. Nil: no cutscene
     /// </summary>
     property Cutscene: TProc read FCutscene write FCutscene;
+    /// <summary>The list of statistics.</summary>
     property StatsList: TXcomTextList read FLstStats;
+    /// <summary>The list of recovered items.</summary>
     property RecoveryList: TXcomTextList read FLstRecovery;
+    /// <summary>The list of totals.</summary>
     property TotalList: TXcomTextList read FLstTotal;
+    /// <summary>The list of soldier statistics.</summary>
     property SoldierStatsList: TXcomTextList read FLstSoldierStats;
+    /// <summary>The title text.</summary>
     property TitleText: TXcomText read FTxtTitle;
+    /// <summary>The rating text.</summary>
     property RatingText: TXcomText read FTxtRating;
+    /// <summary>The recovery text.</summary>
     property RecoveryText: TXcomText read FTxtRecovery;
+    /// <summary>Tells whether the soldier statistics are shown.</summary>
     property ShowSoldierStats: Boolean read FShowSoldierStats;
   end;
 

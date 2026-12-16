@@ -39,8 +39,10 @@ type
     procedure ListClick(AAction: TXcomAction);
   public
     /// <param name="ABase">The base (not owned)</param>
+    /// <summary>Creates the screen that lists the crafts of the base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase);
     procedure Init; override;
+    /// <summary>The list of crafts.</summary>
     property List: TXcomTextList read FList;
   end;
 

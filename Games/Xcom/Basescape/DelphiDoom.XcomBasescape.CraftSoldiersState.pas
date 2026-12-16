@@ -74,10 +74,13 @@ type
   public
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="ACraft">The index of the craft in the base</param>
+    /// <summary>Creates the screen that assigns soldiers to a craft.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ACraft: Integer);
     destructor Destroy; override;
     procedure Init; override;
+    /// <summary>The list of soldiers.</summary>
     property List: TXcomTextList read FList;
+    /// <summary>The box that selects the sort order.</summary>
     property SortBox: TXcomComboBox read FCbxSortBy;
   end;
 

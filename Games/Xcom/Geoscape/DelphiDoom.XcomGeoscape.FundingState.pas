@@ -29,7 +29,9 @@ type
     FLstCountries: TXcomTextList;
     procedure OkClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the screen that lists the funding of the countries.</summary>
     constructor Create(AHost: TXcomStateHost);
+    /// <summary>The list of countries.</summary>
     property List: TXcomTextList read FLstCountries;
   end;
 

@@ -66,11 +66,15 @@ type
   public
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="ABattlescapeOrigin">Opened from the debriefing (OPT_BATTLESCAPE): the items of the crafts and of the transfers count too</param>
+    /// <summary>Creates the screen to sell items of the base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ABattlescapeOrigin: Boolean = False);
     destructor Destroy; override;
     procedure Think; override;
+    /// <summary>Rebuilds the list of items.</summary>
     procedure UpdateList;
+    /// <summary>The total value of the sale.</summary>
     property Total: Int64 read FTotal;
+    /// <summary>The list of items.</summary>
     property List: TXcomTextList read FLstItems;
   end;
 

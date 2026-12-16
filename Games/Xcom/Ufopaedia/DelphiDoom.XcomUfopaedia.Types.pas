@@ -39,7 +39,9 @@ type
     Value: string;
     ValueIsId: Boolean;
     Blank: Boolean;
+    /// <summary>Creates a row with a label and a value; AValueIsId tells whether the value is a string identifier.</summary>
     class function Make(const ALabelId, AValue: string; AValueIsId: Boolean = False): TXcomArticleRow; static;
+    /// <summary>Creates a blank row.</summary>
     class function MakeBlank: TXcomArticleRow; static;
   end;
 

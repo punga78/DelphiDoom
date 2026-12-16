@@ -25,8 +25,10 @@ type
     FRegistered: TStringList;
     function Register(const AFileName: string; out AReason: string): Boolean;
   public
+    /// <summary>Creates the factory.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Creates a rasterizer for the face and scale; on failure returns nil and the reason.</summary>
     function CreateRasterizer(const AFace: TXcomFontFace; AScale: Integer; out AReason: string): IXcomGlyphRasterizer;
   end;
 

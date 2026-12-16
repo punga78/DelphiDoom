@@ -29,6 +29,7 @@ type
     procedure Ok5SecsClick(AAction: TXcomAction);
   public
     /// <param name="AMessage">The text (already in the language)</param>
+    /// <summary>Creates the screen that shows an error about a craft.</summary>
     constructor Create(AHost: TXcomStateHost; const AControl: IXcomGeoscapeControl; const AMessage: string);
   end;
 

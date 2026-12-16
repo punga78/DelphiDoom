@@ -37,7 +37,9 @@ type
     procedure ListClick(AAction: TXcomAction);
     procedure StatisticsClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the memorial screen of the dead soldiers.</summary>
     constructor Create(AHost: TXcomStateHost);
+    /// <summary>The list of dead soldiers.</summary>
     property List: TXcomTextList read FList;
   end;
 

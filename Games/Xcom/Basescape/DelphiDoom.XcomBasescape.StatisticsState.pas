@@ -30,8 +30,11 @@ type
     FList: TXcomTextList;
     procedure OkClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the statistics screen.</summary>
     constructor Create(AHost: TXcomStateHost);
+    /// <summary>The list of statistics.</summary>
     property List: TXcomTextList read FList;
+    /// <summary>The title text.</summary>
     property TitleText: TXcomText read FTxtTitle;
   end;
 

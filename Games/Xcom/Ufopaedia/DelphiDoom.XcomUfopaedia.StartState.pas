@@ -50,6 +50,7 @@ type
   public
     /// <param name="ANavigator">Where the buttons go (shared, counted)</param>
     /// <param name="ASections">The sections in the order of the buttons (Mod::getUfopaediaCategoryList)</param>
+    /// <summary>Creates the start screen of the Ufopaedia.</summary>
     constructor Create(AHost: TXcomStateHost; const ANavigator: IXcomUfopaediaNavigator;
       const ASections: TArray<string>);
     destructor Destroy; override;

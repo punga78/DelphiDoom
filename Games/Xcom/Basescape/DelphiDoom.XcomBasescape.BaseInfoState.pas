@@ -53,6 +53,7 @@ type
     procedure EditBaseChange(AAction: TXcomAction);
   public
     /// <param name="ABase">The base (not owned)</param>
+    /// <summary>Creates the base information screen for the base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase);
     destructor Destroy; override;
     procedure Init; override;

@@ -53,6 +53,7 @@ type
       ARelease: TXcomActionHandler);
   public
     /// <param name="AControl">The geoscape, for the confirmation and the lift of a base after the first (nil: none)</param>
+    /// <summary>Creates the screen where the player places a new base on the globe.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AGlobe: TXcomGlobe; AFirst: Boolean;
       const AControl: IXcomGeoscapeControl = nil);
     destructor Destroy; override;

@@ -29,16 +29,27 @@ type
     FOptionsNavigator: IXcomOptionsNavigator;
   public
     /// <param name="AOptionsNavigator">Makes the screens of the options of the pause menu (nil: Game Options does nothing)</param>
+    /// <summary>Creates the navigator on top of the state host, with an optional options navigator.</summary>
     constructor Create(AHost: TXcomStateHost; const AOptionsNavigator: IXcomOptionsNavigator = nil);
+    /// <summary>Attaches the geoscape control that is notified when the geoscape is resumed.</summary>
     procedure AttachGeoscape(const AControl: IXcomGeoscapeControl);
+    /// <summary>Opens the bases screen for the given globe.</summary>
     procedure OpenBases(AGlobe: TXcomGlobe);
+    /// <summary>Opens the screen that places the access lift of a new base.</summary>
     procedure OpenPlaceLift(ABase: TXcomBase; AGlobe: TXcomGlobe; AFirst: Boolean);
+    /// <summary>Opens the graphs screen.</summary>
     procedure OpenGraphs;
+    /// <summary>Opens the Ufopaedia.</summary>
     procedure OpenUfopaedia;
+    /// <summary>Opens the options screen.</summary>
     procedure OpenOptions;
+    /// <summary>Opens the funding screen.</summary>
     procedure OpenFunding;
+    /// <summary>Opens the base screen of the given base.</summary>
     procedure OpenBase(ABase: TXcomBase; AGlobe: TXcomGlobe);
+    /// <summary>Opens a basescape sub-screen for the given base.</summary>
     procedure OpenBaseScreen(AScreen: TXcomBaseScreen; ABase: TXcomBase);
+    /// <summary>Opens a basescape sub-screen for the given base and facility.</summary>
     procedure Open(AScreen: TXcomBaseScreen; ABase: TXcomBase; AFacility: TXcomBaseFacility;
       AParent: TXcomState = nil);
   end;

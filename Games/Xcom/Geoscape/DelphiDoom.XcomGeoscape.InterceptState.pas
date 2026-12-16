@@ -51,10 +51,12 @@ type
     /// <param name="ATarget">The target to intercept (nil: the player chooses it afterwards)</param>
     /// <param name="AOnSelectDestination">Pushes SelectDestinationState for the craft</param>
     /// <param name="AOnConfirmDestination">Pushes ConfirmDestinationState for the craft and the target</param>
+    /// <summary>Creates the screen that selects the craft to send to a target.</summary>
     constructor Create(AHost: TXcomStateHost; AGlobe: TXcomGlobe; ABase: TXcomBase; ATarget: TXcomTarget;
       const AControl: IXcomGeoscapeControl; const AOnSelectDestination: TProc<TXcomCraft>;
       const AOnConfirmDestination: TProc<TXcomCraft, TXcomTarget>);
     destructor Destroy; override;
+    /// <summary>The list of crafts.</summary>
     property Crafts: TXcomTextList read FLstCrafts;
   end;
 

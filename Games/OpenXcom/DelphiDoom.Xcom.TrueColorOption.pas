@@ -26,12 +26,19 @@ type
   strict private
     FOptions: TXcomOptions;
   public
+    /// <summary>Creates the extra option bound to the engine options.</summary>
     constructor Create(AOptions: TXcomOptions);
+    /// <summary>Returns the heading of the options group.</summary>
     function Heading: string;
+    /// <summary>Returns the number of extra options.</summary>
     function Count: Integer;
+    /// <summary>Returns the title of the option.</summary>
     function Title(AIndex: Integer): string;
+    /// <summary>Returns the description of the option.</summary>
     function Description(AIndex: Integer): string;
+    /// <summary>Tells whether the option is on.</summary>
     function IsOn(AIndex: Integer): Boolean;
+    /// <summary>Switches the option on or off.</summary>
     procedure SetOn(AIndex: Integer; AValue: Boolean);
     /// <summary>What the options file says</summary>
     class function Wanted(AOptions: TXcomOptions): Boolean; static;

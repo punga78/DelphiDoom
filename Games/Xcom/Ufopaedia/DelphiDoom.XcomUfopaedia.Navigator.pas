@@ -29,14 +29,21 @@ type
     function CreateArticleState(AArticle: TXcomArticleDefinition): TXcomArticleState;
     procedure Replace(AIndex: Integer; const AArticles: TArray<TXcomArticleDefinition>);
   public
+    /// <summary>Creates the navigator from the state host and the catalog.</summary>
     constructor Create(AHost: TXcomStateHost; const ACatalog: IXcomUfopaediaCatalog);
     /// <summary>Ufopaedia::createArticleState: the class of the state of a kind of article (nil: no class)</summary>
     class function StateClassOf(AKind: Integer): TXcomArticleStateClass; static;
+    /// <summary>Opens the start screen of the Ufopaedia.</summary>
     procedure Open;
+    /// <summary>Opens the list of the articles of a section.</summary>
     procedure OpenSection(const ASection: string);
+    /// <summary>Opens the article with the given identifier.</summary>
     procedure OpenArticle(const AArticleId: string); overload;
+    /// <summary>Opens the given article.</summary>
     procedure OpenArticle(AArticle: TXcomArticleDefinition); overload;
+    /// <summary>Opens the next article.</summary>
     procedure Next;
+    /// <summary>Opens the previous article.</summary>
     procedure Prev;
     /// <summary>The index of the last article opened among the available ones (-1: the last one asked was not available)</summary>
     property CurrentIndex: Integer read FCurrentIndex;

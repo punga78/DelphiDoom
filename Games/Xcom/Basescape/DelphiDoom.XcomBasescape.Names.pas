@@ -38,6 +38,7 @@ type
     ///   Transfer::getName: the name of the soldier, of the craft, STR_SCIENTISTS, STR_ENGINEERS or the text of the item
     /// </summary>
     class function TransferName(const ATransfer: TXcomTransfer; const ALanguage: TXcomLanguage): string; static;
+    /// <summary>Returns the text with the craft of the soldier in the given language.</summary>
     class function CraftText(const ASoldier: TXcomSoldier; const ALanguage: TXcomLanguage): string; static;
     /// <summary>BattleUnitKills::getUnitName: the name, else the type, else the race and the rank</summary>
     class function KillUnitName(const AKill: TXcomBattleUnitKills; const ALanguage: TXcomLanguage): string; static;

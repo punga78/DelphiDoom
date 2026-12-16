@@ -21,7 +21,9 @@ type
   /// </summary>
   TXcomWorldReader = class(TInterfacedObject, IXcomWorldReader)
   public
+    /// <summary>Reads the world polygons from the bytes.</summary>
     function Read(const ABytes: TBytes): TArray<TXcomWorldPolygon>;
+    /// <summary>Converts degrees to radians.</summary>
     function ToRadians(ADegrees: Integer): Double;
   end;
 

@@ -30,9 +30,13 @@ type
   public
     /// <param name="AFormat">mfGm or mfMidi</param>
     /// <param name="ASynth">The synthesizer the tracks share; EArgumentNilException when nil</param>
+    /// <summary>Creates the loader for a MIDI format that renders with the given synthesizer.</summary>
     constructor Create(AFormat: TXcomMusicFormat; ARate: Integer; const ASynth: IPcmMidiSynth);
+    /// <summary>Returns the music format this loader handles.</summary>
     function Format: TXcomMusicFormat;
+    /// <summary>Reloads the MIDI files from the resources.</summary>
     procedure Reload(const AResources: IXcomResources);
+    /// <summary>Loads the track for the music rule.</summary>
     function Load(const ARule: TXcomMusicRule): IXcomMusicTrack;
   end;
 

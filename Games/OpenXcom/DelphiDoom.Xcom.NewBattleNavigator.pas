@@ -28,9 +28,13 @@ type
     FHost: TXcomStateHost;
     FLauncher: IXcomMissionLauncher;
   public
+    /// <summary>Creates the navigator from the state host and the mission launcher.</summary>
     constructor Create(AHost: TXcomStateHost; const ALauncher: IXcomMissionLauncher);
+    /// <summary>Opens the new battle screen.</summary>
     procedure OpenNewBattle;
+    /// <summary>Opens the craft equipment screen for the base.</summary>
     procedure EquipCraft(ABase: TXcomBase);
+    /// <summary>Launches the mission described by the choice.</summary>
     procedure Launch(const AChoice: TXcomNewBattleChoice);
   end;
 

@@ -35,6 +35,7 @@ type
   public
     /// <param name="ASite">The site (not owned)</param>
     /// <param name="AOnIntercept">Opens the InterceptState for the site (nil: nothing more)</param>
+    /// <summary>Creates the screen that tells that a mission site was detected.</summary>
     constructor Create(AHost: TXcomStateHost; ASite: TXcomMissionSite; const AControl: IXcomGeoscapeControl;
       const AOnIntercept: TProc<TXcomMissionSite>);
   end;

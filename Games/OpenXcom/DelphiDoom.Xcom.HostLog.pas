@@ -22,10 +22,15 @@ type
   strict private
     FLog: IXcomLog;
   public
+    /// <summary>Creates a host log that writes to the given game log.</summary>
     constructor Create(const ALog: IXcomLog);
+    /// <summary>Writes an informational line.</summary>
     procedure Info(const AText: string);
+    /// <summary>Writes a warning line.</summary>
     procedure Warning(const AText: string);
+    /// <summary>Writes a development warning line.</summary>
     procedure DevWarning(const AText: string);
+    /// <summary>Writes an error line.</summary>
     procedure Error(const AText: string);
   end;
 

@@ -43,8 +43,10 @@ type
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="ACraftId">The index of the craft in the list of the base</param>
     /// <param name="AWeaponId">The slot of the weapon on the craft</param>
+    /// <summary>Creates the screen that selects the weapon of a craft.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ACraftId, AWeaponId: Integer);
     destructor Destroy; override;
+    /// <summary>The list of weapons.</summary>
     property List: TXcomTextList read FLstWeapons;
   end;
 

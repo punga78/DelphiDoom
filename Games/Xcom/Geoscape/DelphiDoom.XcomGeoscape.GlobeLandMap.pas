@@ -19,7 +19,9 @@ type
   strict private
     FGlobe: TXcomGlobe;
   public
+    /// <summary>Creates the land map on top of the globe.</summary>
     constructor Create(AGlobe: TXcomGlobe);
+    /// <summary>Tells whether the position lies on land.</summary>
     function InsideLand(ALongitude, ALatitude: Double): Boolean;
   end;
 

@@ -20,8 +20,11 @@ type
     Header: TXcomMapHeader;
     /// <summary>The cells in the order of the file: layers from the top one, then rows, then columns</summary>
     Cells: TArray<TXcomMapCell>;
+    /// <summary>Returns the size of the map along X.</summary>
     function SizeX: Integer;
+    /// <summary>Returns the size of the map along Y.</summary>
     function SizeY: Integer;
+    /// <summary>Returns the size of the map along Z.</summary>
     function SizeZ: Integer;
     /// <summary>
     ///   The cell at AX, AY, AZ of the block, with AZ = 0 the lowest layer as BattlescapeGenerator::loadMAP puts

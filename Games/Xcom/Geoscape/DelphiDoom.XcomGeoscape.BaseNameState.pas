@@ -36,6 +36,7 @@ type
     procedure OkClick(AAction: TXcomAction);
   public
     /// <param name="AControl">Opens the screen that places the access lift after the name (nil: it does not)</param>
+    /// <summary>Creates the screen where the player names a new base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AGlobe: TXcomGlobe; AFirst: Boolean;
       const AControl: IXcomGeoscapeControl = nil);
   end;

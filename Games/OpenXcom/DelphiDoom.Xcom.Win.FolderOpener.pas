@@ -18,6 +18,7 @@ type
   /// <summary>IXcomFolderOpener on ShellExecute: the explorer opens the folder (a path that is not a folder is ignored)</summary>
   TXcomWinFolderOpener = class(TInterfacedObject, IXcomFolderOpener)
   public
+    /// <summary>Opens the folder in the system file browser.</summary>
     procedure Open(const APath: string);
   end;
 

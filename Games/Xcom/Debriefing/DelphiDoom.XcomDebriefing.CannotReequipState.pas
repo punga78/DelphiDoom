@@ -30,7 +30,9 @@ type
     procedure OkClick(AAction: TXcomAction);
   public
     /// <param name="AMissingItems">The list of the report (the rows are made now: the list is not kept)</param>
+    /// <summary>Creates the screen listing the items that could not be reequipped.</summary>
     constructor Create(AHost: TXcomStateHost; const AMissingItems: TList<TXcomReequipStat>);
+    /// <summary>The list of missing items.</summary>
     property List: TXcomTextList read FList;
   end;
 

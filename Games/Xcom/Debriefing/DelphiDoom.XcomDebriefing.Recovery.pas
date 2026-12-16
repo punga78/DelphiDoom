@@ -38,6 +38,7 @@ type
     ///   SavedBattleGame::convertUnit for the zombie that psi-capture could take: it gives the new unit; nil if the
     ///   caller has none (a zombie then is an error)
     /// </param>
+    /// <summary>Creates the recovery from the saved game and the ruleset.</summary>
     constructor Create(const AGame: TXcomSavedGame; const ARuleset: TXcomRuleset;
       const AReport: TXcomDebriefingReport; const ACapacity: TXcomBaseCapacity; const AOptions: TXcomDebriefingOptions;
       const AZombieConverter: TFunc<TXcomBattleUnit, TXcomBattleUnit>);

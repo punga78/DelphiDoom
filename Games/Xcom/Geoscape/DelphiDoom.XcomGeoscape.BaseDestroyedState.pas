@@ -34,9 +34,12 @@ type
   public
     /// <param name="ASave">The saved game of the base (not owned)</param>
     /// <param name="AOnUfoRemoving">Called for each UFO of the retaliation before it is freed (the dogfights with it must go); can be nil</param>
+    /// <summary>Creates the screen that tells that a base was destroyed.</summary>
     constructor Create(AHost: TXcomStateHost; ASave: TXcomSavedGame; ABase: TXcomBase;
       const AOnUfoRemoving: TProc<TXcomUfo> = nil);
+    /// <summary>The OK button.</summary>
     property OkButton: TXcomTextButton read FBtnOk;
+    /// <summary>The message text.</summary>
     property MessageText: TXcomText read FTxtMessage;
   end;
 

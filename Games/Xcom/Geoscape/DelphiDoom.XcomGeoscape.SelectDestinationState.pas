@@ -43,12 +43,14 @@ type
     /// <param name="AGlobe">The globe (not owned)</param>
     /// <param name="AOnTargets">Shows the choice among the targets that were clicked (the callee takes the list)</param>
     /// <param name="AOnCydonia">Shows the confirmation of the last mission for the craft; nil: no Cydonia button</param>
+    /// <summary>Creates the screen where the destination of a craft is selected.</summary>
     constructor Create(AHost: TXcomStateHost; ACraft: TXcomCraft; AGlobe: TXcomGlobe;
       const AOnTargets: TProc<TList<TXcomTarget>, TXcomCraft>; const AOnCydonia: TProc<TXcomCraft> = nil);
     destructor Destroy; override;
     procedure Init; override;
     procedure Think; override;
     procedure Handle(AAction: TXcomAction); override;
+    /// <summary>The button of the Cydonia mission.</summary>
     property CydoniaButton: TXcomTextButton read FBtnCydonia;
   end;
 

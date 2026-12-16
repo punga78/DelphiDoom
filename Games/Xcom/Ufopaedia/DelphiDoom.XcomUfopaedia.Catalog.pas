@@ -29,14 +29,22 @@ type
     /// <param name="ARules">The rules (not owned)</param>
     /// <param name="AResearched">SavedGame::isResearched of a list of topics</param>
     /// <param name="ASprites">Mod::getSurfaceSet (nil: no set of sprites)</param>
+    /// <summary>Creates the catalog from the ruleset and the check of researched topics.</summary>
     constructor Create(ARules: TXcomRuleset; const AResearched: TXcomResearchedCheck;
       const ASprites: TXcomSpriteSource = nil);
+    /// <summary>Returns the ruleset.</summary>
     function Rules: TXcomRuleset;
+    /// <summary>Returns the sprites with the given name.</summary>
     function Sprites(const AName: string): TXcomSurfaceSet;
+    /// <summary>Returns the names of the sections.</summary>
     function Sections: TArray<string>;
+    /// <summary>Tells whether the article is available.</summary>
     function IsArticleAvailable(AArticle: TXcomArticleDefinition): Boolean;
+    /// <summary>Returns all the available articles.</summary>
     function AvailableArticles: TArray<TXcomArticleDefinition>;
+    /// <summary>Returns the available articles of the section.</summary>
     function List(const ASection: string): TArray<TXcomArticleDefinition>;
+    /// <summary>Returns the position of the article in its section.</summary>
     function ArticleIndex(var AArticleId: string): Integer;
     /// <summary>Ufopaedia::next: the index after ACurrent among ACount articles, the first after the last</summary>
     class function NextIndex(ACurrent, ACount: Integer): Integer; static;

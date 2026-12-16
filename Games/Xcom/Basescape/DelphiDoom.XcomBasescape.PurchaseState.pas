@@ -64,6 +64,7 @@ type
     procedure PayAndDeliver;
   public
     /// <param name="ABase">The base (not owned)</param>
+    /// <summary>Creates the screen to purchase items for the base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase);
     destructor Destroy; override;
     procedure Think; override;
@@ -71,7 +72,9 @@ type
     procedure UpdateList;
     /// <summary>The cost of what is selected so far</summary>
     property Total: Int64 read FTotal;
+    /// <summary>The list of items.</summary>
     property List: TXcomTextList read FLstItems;
+    /// <summary>The box that selects the category.</summary>
     property Category: TXcomComboBox read FCbxCategory;
   end;
 

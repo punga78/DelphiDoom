@@ -62,6 +62,7 @@ type
     /// <param name="ANavigator">Where the buttons go (shared, counted)</param>
     /// <param name="ACatalog">The rules and the available articles (shared, counted)</param>
     /// <param name="AArticle">The article (of the rules, not owned)</param>
+    /// <summary>Creates the article screen with the navigator and the article definition.</summary>
     constructor Create(AHost: TXcomStateHost; const ANavigator: IXcomUfopaediaNavigator;
       const ACatalog: IXcomUfopaediaCatalog; AArticle: TXcomArticleDefinition); virtual;
     /// <summary>ArticleState::getId</summary>
