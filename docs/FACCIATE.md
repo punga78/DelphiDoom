@@ -860,7 +860,7 @@ Per toglierla: DirectDraw/blit legati a `screens[]` e al renderer (#41, #42); re
 | `I_InitGraphics` | 5 | IdTech1\Doom\d_main, IdTech1\Heretic\d_main, IdTech1\Hexen\d_main, IdTech1\Strife\d_main, v_displaymode |
 | `I_ShutDownGraphics` | 5 | gl_main (2), i_system (2), v_displaymode |
 | `I_FinishUpdate` | 6 | IdTech1\Doom\d_main, gl_main (2), IdTech1\Heretic\d_main, IdTech1\Hexen\d_main, IdTech1\Strife\d_main |
-| `IV_SetPalette` | 7 | IdTech1\Doom\d_main, IdTech1\Doom\m_menu, IdTech1\Doom\st_stuff (2), IdTech1\Strife\d_main, IdTech1\Strife\st_stuff (2) |
+| `IV_SetPalette` | - | **tolta (#252, fetta 4)**: era `I_SetPalette` seguita da `V_SetPalette`; i sette chiamanti di Doom e Strife chiamano `TVideoRoutines.V_SetDisplayPalette` (strategia `IEngineRendererPalette`) e `V_SetPalette`. Anche le chiamate a `I_SetPalette` dei moduli di gioco (`d_main`, `m_menu`, `st_stuff`, `sb_bar`, `f_finale`, `in_stuff`, regole di Hexen) e a `I_ReadScreen32` di `f_wipe` passano ora per le strategie della fetta 4 (`docs\EXE_UNICO.md` par. 3.4): i conteggi di questa tabella non sono stati rigenerati |
 | `I_ReadScreen32` | 8 | DelphiDoom.Engine.Screenshot.Service, f_wipe (2), gl_main (2), r_main, IdTech1\Strife\f_fade (2) |
 | `I_ChangeFullScreen` | 10 | c_utils, IdTech1\Doom\m_menu (2), IdTech1\Heretic\m_menu (2), IdTech1\Hexen\m_menu (2), r_hires, IdTech1\Strife\m_menu (2) |
 | `I_SetPalette` | 29 | DelphiDoom.Engine.Video.Screens, IdTech1\Doom\d_main, IdTech1\Doom\m_menu, IdTech1\Doom\st_stuff (2), gl_main (2), IdTech1\Heretic\d_main, IdTech1\Heretic\f_finale (2), IdTech1\Heretic\in_stuff, +12 altri |

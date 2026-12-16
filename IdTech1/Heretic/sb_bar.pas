@@ -106,6 +106,8 @@ uses
   g_game,
   hu_stuff,
   h_strings,
+  // no name of these units is used any more: they stay so that the order of initialization of
+  // the units does not change (issue #252, slice 4)
 {$IFDEF OPENGL}
   gl_main,
   gl_render,
@@ -1573,17 +1575,9 @@ begin
   begin
     sb_palette := palette;
     sb_gamma := usegamma; 
-{$IFDEF OPENGL}
-    TGlRenderRoutines.gld_SetPalette(palette);
-{$ELSE}
-    TRendererHires.R_SetPalette(palette);
-{$ENDIF}
+    TVideoRoutines.V_SelectRendererPalette(palette);
     pal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_SetPalette(@pal[palette * 768]);
-{$ELSE}
-    TVideoOutputRoutines.I_SetPalette(@pal[palette * 768]);
-{$ENDIF}
+    TVideoRoutines.V_SetDisplayPalette(@pal[palette * 768]);
     TVideoRoutines.V_SetPalette(@pal[palette * 768]);
     TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
   end;

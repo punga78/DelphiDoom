@@ -79,11 +79,6 @@ uses
   mt_utils,
   hu_stuff,
   i_system,
-{$IFDEF OPENGL}
-  gl_main,
-{$ELSE}
-  i_video,
-{$ENDIF}
   m_fixed,
   m_menu,
   p_tick,
@@ -385,11 +380,7 @@ var
   palette: PByteArray;
 begin
   palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
-{$IFDEF OPENGL}
-  TGlMainRoutines.I_SetPalette(palette);
-{$ELSE}
-  TVideoOutputRoutines.I_SetPalette(palette);
-{$ENDIF}
+  TVideoRoutines.V_SetDisplayPalette(palette);
   TVideoRoutines.V_SetPalette(palette);
   TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
 

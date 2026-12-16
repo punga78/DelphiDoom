@@ -166,11 +166,6 @@ uses
   d_event,
   d_think,
   info,
-{$IFDEF OPENGL}
-  gl_main,
-{$ELSE}
-  i_video,
-{$ENDIF}
   i_system,
 {$IFDEF DEBUG}
   i_io,
@@ -325,11 +320,7 @@ begin
     if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
     begin
       palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
-{$IFDEF OPENGL}
-      TGlMainRoutines.I_SetPalette(palette);
-{$ELSE}
-      TVideoOutputRoutines.I_SetPalette(palette);
-{$ENDIF}
+      TVideoRoutines.V_SetDisplayPalette(palette);
       TVideoRoutines.V_SetPalette(palette);
       TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
       TRendererHires.R_SetPalette(0);

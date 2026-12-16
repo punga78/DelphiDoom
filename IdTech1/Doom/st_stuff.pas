@@ -170,13 +170,6 @@ uses
   w_wad,
   info,
   info_h,
-{$IFDEF OPENGL}
-  gl_main,
-  gl_render,
-{$ELSE}
-  r_hires,
-  i_video,
-{$ENDIF}
   g_game,
   st_lib,
   p_inter,
@@ -1521,19 +1514,11 @@ begin
   begin
     st_palette := palette;
     st_gamma := usegamma;
-{$IFDEF OPENGL}
-    TGlRenderRoutines.gld_SetPalette(palette);
-{$ELSE}
-    TRendererHires.R_SetPalette(palette);
-{$ENDIF}
+    TVideoRoutines.V_SelectRendererPalette(palette);
     p := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
     pal := PByteArray(NativeInt(p) + palette * 768);
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_SetPalette(pal);
+    TVideoRoutines.V_SetDisplayPalette(pal);
     TVideoRoutines.V_SetPalette(pal);
-{$ELSE}
-    TVideoOutputRoutines.IV_SetPalette(pal);
-{$ENDIF}
     TZoneRoutines.Z_ChangeTag(p, PU_CACHE);
   end;
 end;
@@ -2110,12 +2095,8 @@ begin
     exit;
 
   pal := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
-{$IFDEF OPENGL}
-  TGlMainRoutines.I_SetPalette(pal);
+  TVideoRoutines.V_SetDisplayPalette(pal);
   TVideoRoutines.V_SetPalette(pal);
-{$ELSE}
-  TVideoOutputRoutines.IV_SetPalette(pal);
-{$ENDIF}
   TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
 
   TStatusBarData.st_stopped := true;

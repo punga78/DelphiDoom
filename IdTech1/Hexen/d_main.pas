@@ -917,11 +917,7 @@ begin
   begin
   // clean up border stuff
     LPalette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_SetPalette(LPalette);
-{$ELSE}
-    TVideoOutputRoutines.I_SetPalette(LPalette);
-{$ENDIF}
+    TVideoRoutines.V_SetDisplayPalette(LPalette);
     TVideoRoutines.V_SetPalette(LPalette);
     TZoneRoutines.Z_ChangeTag(LPalette, PU_CACHE);
     TMainLocalRoutines.borderdrawcount := 3;

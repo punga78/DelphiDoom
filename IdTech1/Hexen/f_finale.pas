@@ -86,11 +86,6 @@ implementation
 uses
   d_delphi,
   i_system,
-{$IFDEF OPENGL}
-  gl_main,
-{$ELSE}
-  i_video,
-{$ENDIF}
   m_fixed,
   am_map,
   g_game,
@@ -197,11 +192,7 @@ begin
       TFinaleData.PaletteDelta[i] := TEngineFixedRoutines.FixedDiv(TFinaleData.Palette[i], -70 * FRACUNIT);
     end;
   end;
-{$IFDEF OPENGL}
-  TGlMainRoutines.I_SetPalette(TFinaleData.RealPalette);
-{$ELSE}
-  TVideoOutputRoutines.I_SetPalette(TFinaleData.RealPalette);
-{$ENDIF}
+  TVideoRoutines.V_SetDisplayPalette(TFinaleData.RealPalette);
   TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
 end;
 
@@ -265,11 +256,7 @@ begin
     TFinaleData.Palette[i] := TFinaleData.Palette[i] + TFinaleData.PaletteDelta[i];
     TFinaleData.RealPalette[i] := TEngineFixedRoutines.FixedInt(TFinaleData.Palette[i]);
   end;
-{$IFDEF OPENGL}
-  TGlMainRoutines.I_SetPalette(TFinaleData.RealPalette);
-{$ELSE}
-  TVideoOutputRoutines.I_SetPalette(TFinaleData.RealPalette);
-{$ENDIF}
+  TVideoRoutines.V_SetDisplayPalette(TFinaleData.RealPalette);
 end;
 
 //==============================================================================

@@ -233,6 +233,12 @@ uses
   DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve,
   DelphiDoom.Engine.GlRendererStartup,
   DelphiDoom.Engine.GlRendererMenu,
+  DelphiDoom.Engine.GlRendererPalette,
+  DelphiDoom.Engine.GlRendererHud,
+{$IFNDEF STRIFE}
+  // Strife fades (f_fade) instead of melting: no f_wipe
+  DelphiDoom.Engine.GlRendererWipe,
+{$ENDIF}
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -244,6 +250,11 @@ uses
   DelphiDoom.Engine.Voxel.ItemBuilder,
   DelphiDoom.Engine.Renderer.Startup,
   DelphiDoom.Engine.Renderer.Menu,
+  DelphiDoom.Engine.Renderer.Palette,
+  DelphiDoom.Engine.Renderer.Hud,
+{$IFNDEF STRIFE}
+  DelphiDoom.Engine.Renderer.Wipe,
+{$ENDIF}
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -423,6 +434,7 @@ uses
   DelphiDoom.Engine.Hud.Rules,
   DelphiDoom.Engine.Hud.Environment,
   DelphiDoom.Engine.Hud.Drawer,
+  DelphiDoom.Engine.Renderer.Hud.Intf,
   hu_stuff,
   DelphiDoom.ActorDef.Types,
   DelphiDoom.ActorDef.Intf,
@@ -654,6 +666,12 @@ begin
   TMenuRoutines.M_ConfigureRendererMenu(TEngineGlRendererMenu.Create);
 {$ELSE}
   TMenuRoutines.M_ConfigureRendererMenu(TEngineRendererMenu.Create);
+{$ENDIF}
+  // the palette of the display as the renderer sets it (status bars, finales, menus, D_Display)
+{$IFDEF OPENGL}
+  TVideoRoutines.V_ConfigureRendererPalette(TEngineGlRendererPalette.Create);
+{$ELSE}
+  TVideoRoutines.V_ConfigureRendererPalette(TEngineRendererPalette.Create);
 {$ENDIF}
   D_ConfigureNotifications(TVideoFactory.CreateDeferredNotifications(LApplier));
 end;
@@ -1274,6 +1292,12 @@ begin
 {$IFNDEF STRIFE}
   // Strife fades (f_fade) instead of melting
   TWipeRoutines.wipe_Configure(TImagingFactory.CreateMeltWipe(TEngineImagingRandom.Create(ARandom)));
+  // how the wipe reads the screen and where the melt draws
+{$IFDEF OPENGL}
+  TWipeRoutines.wipe_ConfigureRenderer(TEngineGlRendererWipe.Create);
+{$ELSE}
+  TWipeRoutines.wipe_ConfigureRenderer(TEngineRendererWipe.Create);
+{$ENDIF}
 {$ENDIF}
 {$IFNDEF OPENGL}
   TRendererCacheFlats.R_ConfigureFlatCache(TImagingFactory.CreateSpanGrower);
@@ -1666,7 +1690,14 @@ var
   LEcho: IHudEcho;
   LHeadsUp: IHeadsUp;
   LView: IHudView;
+  LRenderer: IEngineRendererHud;
 begin
+  // what depends on the renderer: the coordinates of the widgets, the frames per second, the demo bar
+{$IFDEF OPENGL}
+  LRenderer := TEngineGlRendererHud.Create;
+{$ELSE}
+  LRenderer := TEngineRendererHud.Create;
+{$ENDIF}
   // one object answers the six contracts: the interfaces keep it alive
   LEnvironment := TEngineHudEnvironment.Create;
   LFlags := LEnvironment;
@@ -1677,7 +1708,7 @@ begin
   LEcho := LEnvironment;
   THudFactory.CreateHeadsUp(TEngineHudRules.Build, LFlags, LPlayers, LMessages, LSettings, LSound,
     LEcho, LHeadsUp, LView);
-  THudRoutines.HU_Configure(LHeadsUp, TEngineHudDrawer.Create(LView, LEnvironment));
+  THudRoutines.HU_Configure(LHeadsUp, TEngineHudDrawer.Create(LView, LEnvironment, LRenderer), LRenderer);
 end;
 
 procedure ComposeActorDef(const ALog: ILog; const APreprocessor: IScriptTextPreprocessor;

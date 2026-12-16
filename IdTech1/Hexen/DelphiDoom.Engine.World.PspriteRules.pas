@@ -498,11 +498,6 @@ uses
   a_action,
   g_game,
   i_system,
-{$IFDEF OPENGL}
-  gl_main,
-{$ELSE}
-  i_video,
-{$ENDIF}
   p_user,
   DelphiDoom.Engine.World.UserRules,
   r_hires,
@@ -1318,11 +1313,7 @@ begin
 
     palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     pal := @palette[STARTSCOURGEPAL * 768];
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_SetPalette(pal);
-{$ELSE}
-    TVideoOutputRoutines.I_SetPalette(pal);
-{$ENDIF}
+    TVideoRoutines.V_SetDisplayPalette(pal);
     TVideoRoutines.V_SetPalette(pal);
     TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(STARTSCOURGEPAL);
@@ -1349,11 +1340,7 @@ begin
     end;
     palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     pal := @palette[pl * 768];
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_SetPalette(pal);
-{$ELSE}
-    TVideoOutputRoutines.I_SetPalette(pal);
-{$ENDIF}
+    TVideoRoutines.V_SetDisplayPalette(pal);
     TVideoRoutines.V_SetPalette(pal);
     TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(pl);
@@ -1986,11 +1973,7 @@ begin
 
     palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     pal := @palette[STARTHOLYPAL * 768];
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_SetPalette(pal);
-{$ELSE}
-    TVideoOutputRoutines.I_SetPalette(pal);
-{$ENDIF}
+    TVideoRoutines.V_SetDisplayPalette(pal);
     TVideoRoutines.V_SetPalette(pal);
     TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(STARTHOLYPAL);
@@ -2017,11 +2000,7 @@ begin
     end;
     palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
     pal := @palette[pl * 768];
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_SetPalette(pal);
-{$ELSE}
-    TVideoOutputRoutines.I_SetPalette(pal);
-{$ENDIF}
+    TVideoRoutines.V_SetDisplayPalette(pal);
     TVideoRoutines.V_SetPalette(pal);
     TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
     TRendererHires.R_SetPalette(pl);

@@ -89,6 +89,8 @@ implementation
 
 uses
   d_delphi,
+  // no name of these units is used any more: they stay so that the order of initialization of
+  // the units does not change (issue #252, slice 4)
 {$IFDEF OPENGL}
   gl_main,
 {$ELSE}
@@ -461,11 +463,7 @@ begin
   begin
     TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(underwaterpic, PU_CACHE), 320 * 200);
     pal := TWadRoutines.W_CacheLumpNum(underwaterpal, PU_STATIC);
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_SetPalette(pal);
-{$ELSE}
-    TVideoOutputRoutines.I_SetPalette(pal);
-{$ENDIF}
+    TVideoRoutines.V_SetDisplayPalette(pal);
     TVideoRoutines.V_SetPalette(pal);
     TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
     TVideoRoutines.V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
@@ -494,11 +492,7 @@ begin
       begin
         pal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
         TVideoRoutines.V_SetPalette(pal);
-{$IFDEF OPENGL}
-        TGlMainRoutines.I_SetPalette(pal);
-{$ELSE}
-        TVideoOutputRoutines.I_SetPalette(pal);
-{$ENDIF}
+        TVideoRoutines.V_SetDisplayPalette(pal);
         TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
         TVideoRoutines.V_PageDrawer(pg_CREDIT);
       end;
