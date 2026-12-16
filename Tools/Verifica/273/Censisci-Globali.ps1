@@ -45,7 +45,7 @@ $reBlock = [regex]'\{[^}]*\}'
 $reParen = [regex]'\(\*.*?\*\)'
 $reLine = [regex]'//[^\r\n]*'
 $reStr = [regex]"'(?:[^'\r\n]|'')*'"
-$reDecl = [regex]'^\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*:\s*(.*)$'
+$reDecl = [regex]'^\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*:(?!=)\s*(.*)$'
 
 function Get-Reason([string]$name, [string]$unit, [string]$type) {
   if ($dehUnits -contains $unit) { return 'deh' }
@@ -69,12 +69,27 @@ foreach ($f in $files) {
   $unit = [IO.Path]::GetFileNameWithoutExtension($f)
   $section = 'pre'; $inRoutine = $false; $inVar = $false
   $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+  # un blocco var e' provvisorio finche' non si vede cosa lo segue: se e' un `begin`/`asm` a colonna 0 era
+  # locale a una routine (anche quando la routine ha due corpi alternativi in {$IFDEF}/{$ELSE}), altrimenti e' globale
+  $pending = New-Object System.Collections.Generic.List[object]
+  $commit = {
+    foreach ($p in $pending) {
+      if ($seen.Add($p.Name)) {
+        $rows.Add([pscustomobject]@{
+            File = $f; Unit = $unit; Area = ($f -split '/')[0]; Sub = (($f -split '/')[0..1] -join '/')
+            Name = $p.Name; Reason = (Get-Reason $p.Name $unit $p.Type) })
+      }
+    }
+    $pending.Clear()
+  }
   foreach ($line in $lines) {
-    if ($line -match '^\s*interface\s*$') { $section = 'intf'; $inVar = $false; continue }
-    if ($line -match '^\s*implementation\s*$') { $section = 'impl'; $inVar = $false; continue }
+    if ($line -match '^\s*interface\s*$') { & $commit; $section = 'intf'; $inVar = $false; continue }
+    if ($line -match '^\s*implementation\s*$') { & $commit; $section = 'impl'; $inVar = $false; continue }
     if ($line -match '^(initialization|finalization)\b') { break }
     if ($section -eq 'pre') { continue }
+    if ($inVar -and $line -match '^(begin|asm)\b') { $pending.Clear(); $inVar = $false; $inRoutine = $true; continue }
     if ($line -match '^(class\s+)?(function|procedure|constructor|destructor)\b') {
+      & $commit
       if ($section -eq 'impl' -and $line -notmatch '\b(forward|external)\b') { $inRoutine = $true }
       $inVar = $false; continue
     }
@@ -84,20 +99,18 @@ foreach ($f in $files) {
       $rest = $Matches[2]
       if ($rest) { $m = $reDecl.Match($rest); if ($m.Success) { $line = $rest } else { continue } } else { continue }
     }
-    elseif ($line -match '^(const|type|resourcestring|uses|label|exports|begin)\b') { $inVar = $false; continue }
+    elseif ($line -match '^(const|type|resourcestring|uses|label|exports)\b') { & $commit; $inVar = $false; continue }
     if ($inVar) {
       $m = $reDecl.Match($line)
       if (-not $m.Success) { continue }
       $type = $m.Groups[2].Value
       foreach ($n in ($m.Groups[1].Value -split '\s*,\s*')) {
         $n = $n.Trim()
-        if (-not $n -or -not $seen.Add($n)) { continue }
-        $rows.Add([pscustomobject]@{
-            File = $f; Unit = $unit; Area = ($f -split '/')[0]; Sub = (($f -split '/')[0..1] -join '/')
-            Name = $n; Reason = (Get-Reason $n $unit $type) })
+        if ($n) { $pending.Add([pscustomobject]@{ Name = $n; Type = $type }) }
       }
     }
   }
+  & $commit
 }
 
 "Globali (var/threadvar a livello di unit) nei .pas del repository: {0} in {1} unit" -f $rows.Count, @($rows | Select-Object -ExpandProperty File -Unique).Count

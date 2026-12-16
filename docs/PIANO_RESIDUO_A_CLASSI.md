@@ -479,18 +479,20 @@ La #273 e' chiusa e spezzata: restano la #275 (`printf`, `sprintf`, `fprintf` di
 - **Deleghe**: da 468 a circa 40, tutte con un vincolo vero (1 per indirizzo, 15 callback, 8 array aperto, 6 omonimi della RTL o di Windows, 10 omonimi voluti dalla `uses`): facciate volute, motivi in `docs\FACCIATE.md`.
 - **Routine libere in `IdTech1\Base`**: 107 in 24 file, di cui 49 nel composition root (libere per scelta). Il conteggio con ricerca per colonna 0 dava 1464 perche' contava anche i metodi e le dichiarazioni dell'interfaccia.
 - **Assembler**: 30 blocchi in 3 unit (`d_delphi` 22, `m_fixed` 7, `r_softlights` 1), nessuno nei 76 `.inc`; sono quasi tutti rami `{$IFDEF CPUX86}` di routine che hanno gia' la versione Pascal a 64 bit. Senza forma Pascal alla pari: 8 routine (`FixedDiv`, `FixedMulDiv8/16/256`, `FixedInt`, `ASM_CalcFactor`).
-- **Globali**: `Tools\Verifica\273\Censisci-Globali.ps1` (sola lettura, nomi distinti dei blocchi `var`/`threadvar` a livello di unit nei `.pas`, esclusi `Tests`, `Tools`, `Reference`, Pascal Script, `dglOpenGL`, SynEdit):
+- **Globali**: `Tools\Verifica\273\Censisci-Globali.ps1` (sola lettura, nomi distinti dei blocchi `var`/`threadvar` a livello di unit nei `.pas`, esclusi `Tests`, `Tools`, `Reference`, Pascal Script, `dglOpenGL`, SynEdit; un blocco `var` seguito da un `begin` o un `asm` a colonna 0 e' locale a una routine e non conta, anche quando la routine ha due corpi alternativi in `{$IFDEF}`/`{$ELSE}`). La prima versione dello script contava per errore le variabili locali di quelle routine (2567 invece di 2369) e le righe `Result := ...`; corretta il 2026-12-16 dopo la segnalazione dell'agente della #281:
 
 | Motivo | N | di cui `IdTech1` |
 |---|---:|---:|
-| inizializzate a un valore | 747 | 738 |
+| inizializzate a un valore | 746 | 738 |
 | testi modificabili da DEH | 512 | 512 |
 | legate per indirizzo | 404 | 404 |
-| scalari | 380 | 280 |
-| stringhe, interfacce, array dinamici, liste | 248 | 155 |
-| tabelle | 227 | 211 |
-| oggetti e record | 36 | 10 |
-| puntatori | 13 | 4 |
-| **Totale** | **2567** | **2314** |
+| scalari | 299 | 272 |
+| tabelle | 217 | 209 |
+| stringhe, interfacce, array dinamici, liste | 173 | 148 |
+| oggetti e record | 14 | 6 |
+| puntatori | 4 | 4 |
+| **Totale** | **2369** | **2293** |
 
-Per cartella di `IdTech1`: `Doom` 467, `Base` 432, `Strife` 430, `Heretic` 426, `Hexen` 343, `OpenGl` 88, `Radix` 69. Il motivo e' uno solo per nome, assegnato con la priorita' DEH, indirizzo, inizializzata, tabella, gestita, oggetto, puntatore, scalare: i numeri non coincidono con quelli del par. 15.1 (ordine diverso) ma il totale e' lo stesso entro il 2%.
+Per area: `IdTech1` 2293, `Framework` 39, `Strumenti` 33, `Games` 3, `IdTech4` 1.
+
+Per cartella di `IdTech1`: `Doom` 467, `Strife` 430, `Base` 429, `Heretic` 426, `Hexen` 343, `OpenGl` 74, `Radix` 69. Il motivo e' uno solo per nome, assegnato con la priorita' DEH, indirizzo, inizializzata, tabella, gestita, oggetto, puntatore, scalare: i numeri non coincidono con quelli del par. 15.1 (ordine diverso) ma il totale e' lo stesso entro il 2%.
