@@ -1074,7 +1074,7 @@ begin
 {$ELSEIF DEFINED(STRIFE)}
   result := TDefaultMusic.Strife(mapinfomusic, map);
 {$ELSE}
-  result := TDefaultMusic.Doom(mapinfomusic, gamemode = commercial, episode, map, Ord(mus_e1m1), Ord(mus_runnin),
+  result := TDefaultMusic.Doom(mapinfomusic, TGameStatState.gamemode = commercial, episode, map, Ord(mus_e1m1), Ord(mus_runnin),
     [Ord(mus_e3m4), Ord(mus_e3m2), Ord(mus_e3m3), Ord(mus_e1m5), Ord(mus_e2m7),
      Ord(mus_e2m4), Ord(mus_e2m6), Ord(mus_e2m5), Ord(mus_e1m9)]);
 {$ENDIF}end;

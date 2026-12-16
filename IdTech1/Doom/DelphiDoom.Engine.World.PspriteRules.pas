@@ -324,15 +324,15 @@ begin
       5:
         checkweapon := wp_missile;
       6:
-        if gamemode <> shareware then
+        if TGameStatState.gamemode <> shareware then
           checkweapon := wp_plasma;
       7:
-        if gamemode <> shareware then
+        if TGameStatState.gamemode <> shareware then
           checkweapon := wp_bfg;
       8:
         checkweapon := wp_chainsaw;
       9:
-        if gamemode = commercial then
+        if TGameStatState.gamemode = commercial then
           checkweapon := wp_supershotgun;
     end;
 
@@ -420,11 +420,11 @@ begin
     repeat
       if (player.weaponowned[Ord(wp_plasma)] <> 0) and
          (player.ammo[Ord(am_cell)] <> 0) and
-        (gamemode <> shareware) then
+        (TGameStatState.gamemode <> shareware) then
         player.pendingweapon := wp_plasma
       else if (player.weaponowned[Ord(wp_supershotgun)] <> 0) and
               (player.ammo[Ord(am_shell)] > 2) and
-              (gamemode = commercial) then
+              (TGameStatState.gamemode = commercial) then
         player.pendingweapon := wp_supershotgun
       else if (player.weaponowned[Ord(wp_chaingun)] <> 0) and
               (player.ammo[Ord(am_clip)] <> 0) then
@@ -441,7 +441,7 @@ begin
         player.pendingweapon := wp_missile
       else if (player.weaponowned[Ord(wp_bfg)] <> 0) and
               (player.ammo[Ord(am_cell)] > TDoomWeaponActions.p_bfgcells) and
-              (gamemode <> shareware) then
+              (TGameStatState.gamemode <> shareware) then
         player.pendingweapon := wp_bfg
       else
         // If everything fails.

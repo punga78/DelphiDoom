@@ -2004,7 +2004,7 @@ var
 begin
   for i := 0 to Ord(load_end) - 1 do
   begin
-    TDelphiRoutines.sprintf(name, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [i]);
+    TDelphiRoutines.sprintf(name, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + TStringsState.SAVEGAMENAME) + '%d.dsg', [i]);
 
     if not TDelphiRoutines.fopen(handle, name, fOpenReadOnly) then
     begin
@@ -2190,7 +2190,7 @@ class procedure TMenuLocalRoutines.M_LoadSelect(choice: integer);
 var
   name: string;
 begin
-  TDelphiRoutines.sprintf(name, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [choice]);
+  TDelphiRoutines.sprintf(name, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + TStringsState.SAVEGAMENAME) + '%d.dsg', [choice]);
   TGameRoutines.G_LoadGame(name);
   M_ClearMenus;
 end;
@@ -2449,7 +2449,7 @@ begin
     TVideoRoutines.V_PageDrawer('HELP01');
     exit;
   end;
-  case gamemode of
+  case TGameStatState.gamemode of
     commercial:
       TVideoRoutines.V_PageDrawer(pg_HELP);
     shareware,
@@ -2473,7 +2473,7 @@ begin
     TVideoRoutines.V_PageDrawer('HELP02');
     exit;
   end;
-  case gamemode of
+  case TGameStatState.gamemode of
     retail,
     commercial:
       // This hack keeps us from having to change menus.
@@ -2893,7 +2893,7 @@ begin
   M_DrawMenuPatch(20, 48, 'MENU_CON');
 
   ppos := TMenuRoutines.M_WriteText(ControlsDef.x, ControlsDef.y + ControlsDef.itemheight * Ord(cttl_mousemove), 'Y mouse axis: ');
-  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, mmouseyoptions[mousemove]);
+  TMenuRoutines.M_WriteWhiteText(ppos.x, ppos.y, mmouseyoptions[TGameDefState.mousemove]);
 
   autorunmode := TDelphiRoutines.GetIntegerInRange(autorunmode, 0, 2);
   ppos := TMenuRoutines.M_WriteText(ControlsDef.x, ControlsDef.y + ControlsDef.itemheight * Ord(ctrl_autorun), 'Always run: ');
@@ -2978,7 +2978,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_YMouseAxis(choice: integer);
 begin
-  mousemove := not mousemove;
+  TGameDefState.mousemove := not TGameDefState.mousemove;
 end;
 
 //==============================================================================
@@ -3352,7 +3352,7 @@ begin
     exit;
   end;
 
-  if ((gamemode = commercial) and not TMenuRoutines.EpiCustom) or (EpiDef.numitems = 0) then
+  if ((TGameStatState.gamemode = commercial) and not TMenuRoutines.EpiCustom) or (EpiDef.numitems = 0) then
   begin
     if TGameDefState.oldsharewareversion then
     begin
@@ -3402,7 +3402,7 @@ begin
     TMenuRoutines.EpiCustom := true;
     NewDef.prevMenu := @EpiDef;
 
-    if gamemode = commercial then
+    if TGameStatState.gamemode = commercial then
       EpiDef.numitems := 0;
   end;
 
@@ -3496,7 +3496,7 @@ class procedure TMenuLocalRoutines.M_Episode(choice: integer);
 begin
   if not TMenuRoutines.EpiCustom then
   begin
-    if (gamemode = shareware) and (choice <> 0) then
+    if (TGameStatState.gamemode = shareware) and (choice <> 0) then
     begin
       M_StartMessage(TDoomTexts.SWSTRING + #13#10 + TDoomTexts.PRESSKEY, nil, false);
       TMenuRoutines.M_SetupNextMenu(@ReadDef1);
@@ -3504,7 +3504,7 @@ begin
     end;
 
     // Yet another hack...
-    if (gamemode = registered) and (choice > 2) then
+    if (TGameStatState.gamemode = registered) and (choice > 2) then
     begin
       I_Warning('M_Episode(): 4th episode requires UltimateDOOM'#13#10);
       choice := 0;
@@ -4245,7 +4245,7 @@ class procedure TMenuLocalRoutines.M_CmdQuit;
 begin
   if not TGameSession.NetGame then
   begin
-    if gamemode = commercial then
+    if TGameStatState.gamemode = commercial then
       M_StartSound(nil, quitsounds2[TDelphiRoutines._SHR(TGameSession.GameTic, 2) and 7])
     else
       M_StartSound(nil, quitsounds[TDelphiRoutines._SHR(TGameSession.GameTic, 2) and 7]);
@@ -4275,36 +4275,36 @@ begin
 
   if TGameStatState.gamemission = doom then
   begin
-    sl.Add(endmsg[0]);
-    sl.Add(endmsg[1]);
-    sl.Add(endmsg[2]);
-    sl.Add(endmsg[3]);
-    sl.Add(endmsg[4]);
-    sl.Add(endmsg[5]);
-    sl.Add(endmsg[6]);
-    sl.Add(endmsg[7]);
+    sl.Add(TStringsState.endmsg[0]);
+    sl.Add(TStringsState.endmsg[1]);
+    sl.Add(TStringsState.endmsg[2]);
+    sl.Add(TStringsState.endmsg[3]);
+    sl.Add(TStringsState.endmsg[4]);
+    sl.Add(TStringsState.endmsg[5]);
+    sl.Add(TStringsState.endmsg[6]);
+    sl.Add(TStringsState.endmsg[7]);
   end
   else
   begin
-    sl.Add(endmsg[0]);
-    sl.Add(endmsg[8]);
-    sl.Add(endmsg[9]);
-    sl.Add(endmsg[10]);
-    sl.Add(endmsg[11]);
-    sl.Add(endmsg[12]);
-    sl.Add(endmsg[13]);
-    sl.Add(endmsg[14]);
+    sl.Add(TStringsState.endmsg[0]);
+    sl.Add(TStringsState.endmsg[8]);
+    sl.Add(TStringsState.endmsg[9]);
+    sl.Add(TStringsState.endmsg[10]);
+    sl.Add(TStringsState.endmsg[11]);
+    sl.Add(TStringsState.endmsg[12]);
+    sl.Add(TStringsState.endmsg[13]);
+    sl.Add(TStringsState.endmsg[14]);
   end;
 
-  if vulgarquitmessages then
+  if TStringsState.vulgarquitmessages then
   begin
-    sl.Add(endmsg[15]);
-    sl.Add(endmsg[16]);
-    sl.Add(endmsg[17]);
-    sl.Add(endmsg[18]);
-    sl.Add(endmsg[19]);
-    sl.Add(endmsg[20]);
-    sl.Add(endmsg[21]);
+    sl.Add(TStringsState.endmsg[15]);
+    sl.Add(TStringsState.endmsg[16]);
+    sl.Add(TStringsState.endmsg[17]);
+    sl.Add(TStringsState.endmsg[18]);
+    sl.Add(TStringsState.endmsg[19]);
+    sl.Add(TStringsState.endmsg[20]);
+    sl.Add(TStringsState.endmsg[21]);
   end;
 
   Result := sl[TGameSession.GameTic mod sl.Count];
@@ -4322,7 +4322,7 @@ begin
   // We pick index 0 which is language sensitive,
   //  or one at random, between 1 and maximum number.
   if TGameStatState.language <> english then
-    TDelphiRoutines.sprintf(endstring, '%s'#13#10#13#10 + TDoomTexts.DOSY, [endmsg[0]])
+    TDelphiRoutines.sprintf(endstring, '%s'#13#10#13#10 + TDoomTexts.DOSY, [TStringsState.endmsg[0]])
   else
     TDelphiRoutines.sprintf(endstring,'%s'#13#10#13#10 + TDoomTexts.DOSY, [M_SelectEndMessage]);
 
@@ -4787,7 +4787,7 @@ begin
       KEY_F1:      // Help key
         begin
           M_StartControlPanel;
-          if gamemode = retail then
+          if TGameStatState.gamemode = retail then
             TMenuRoutines.currentMenu := @ReadDef2
           else
             TMenuRoutines.currentMenu := @ReadDef1;
@@ -5605,7 +5605,7 @@ begin
   // Here we could catch other version dependencies,
   //  like HELP1/2, and four episodes.
 
-  case gamemode of
+  case TGameStatState.gamemode of
     commercial:
       begin
         // This is used because DOOM 2 had only one HELP

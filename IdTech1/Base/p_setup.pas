@@ -295,7 +295,7 @@ begin
 {$ELSEIF DEFINED(STRIFE)}
 {$ELSE}
   // Do not spawn cool, new monsters if !commercial
-  if gamemode <> commercial then
+  if TGameStatState.gamemode <> commercial then
   begin
     case ADoomdnum of
       68, // Arachnotron
@@ -344,7 +344,7 @@ begin
   else
     TDelphiRoutines.sprintf(result,'map%d', [AMap]);
 {$ELSE}
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     if AMap < 10 then
       TDelphiRoutines.sprintf(result,'map0%d', [AMap])

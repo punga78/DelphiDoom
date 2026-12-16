@@ -769,10 +769,10 @@ var
         8: TInterRoutines.p_bluearmorclass := ent.Number;
         9: p_initialbullets := ent.Number;
        10: TDoomWeaponActions.p_bfgcells := ent.Number;
-       11: p_idfaarmor := ent.Number;
-       12: p_idfaarmorclass := ent.Number;
-       13: p_idkfaarmor := ent.Number;
-       14: p_idkfaarmorclass := ent.Number;
+       11: TStatusBarRoutines.p_idfaarmor := ent.Number;
+       12: TStatusBarRoutines.p_idfaarmorclass := ent.Number;
+       13: TStatusBarRoutines.p_idkfaarmor := ent.Number;
+       14: TStatusBarRoutines.p_idkfaarmorclass := ent.Number;
        15:
         begin
           TInterRoutines.p_maxsoulsphere := ent.Number;

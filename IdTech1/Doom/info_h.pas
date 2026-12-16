@@ -616,6 +616,8 @@ const
 
 // JVAL: 20200108 - Old extra DelphiDoom mobjs made dynamic
 var
+  // read by DelphiDoom.Engine.World.HitFloor and udmf_things in lines that the other games compile too: they stay
+  // here until the four games have the same class (issue #279)
   MT_SPLASHBASE: integer = -2;
   MT_SPLASH: integer = -2;
   MT_LAVASPLASH: integer = -2;
@@ -624,12 +626,21 @@ var
   MT_SLUDGECHUNK: integer = -2;
   MT_NUKAGECHUNK: integer = -2;
   MT_NUKAGESPLASH: integer = -2;
-  MT_GREENBLOOD: integer = -2;
-  MT_BLUEBLOOD: integer = -2;
-  MT_GREENGIBS: integer = -2;
-  MT_BLUEGIBS: integer = -2;
-  MT_MAPSPOT: integer = -2;
-  MT_MAPSPOTGRAVITY: integer = -2;
+
+type
+  /// <summary>The numbers of the extra things of Doom that only Doom reads (issue #279)</summary>
+  TInfoHeaderState = class sealed
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc: initialized data as the old variables, with no
+    // code at the start
+    const
+      MT_GREENBLOOD: integer = -2;
+      MT_BLUEBLOOD: integer = -2;
+      MT_GREENGIBS: integer = -2;
+      MT_BLUEGIBS: integer = -2;
+      MT_MAPSPOT: integer = -2;
+      MT_MAPSPOTGRAVITY: integer = -2;
+  end;
 
 implementation
 

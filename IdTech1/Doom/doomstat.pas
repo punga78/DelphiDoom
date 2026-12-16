@@ -35,11 +35,6 @@ interface
 uses
   doomdef;
 
-var
-// Game Mode - identify IWAD as shareware, retail etc.
-  gamemode: GameMode_t = indetermined;
-  gameversion: GameVersion_t = exe_final2;
-
 type
   /// <summary>Global state of the unit (issue #266, wave 9)</summary>
   TGameStatState = class sealed
@@ -53,6 +48,13 @@ type
       modifiedgame: boolean;
       externalpakspresent: boolean;
       externaldehspresent: boolean;
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      // Game Mode - identify IWAD as shareware, retail etc.
+      gamemode: GameMode_t = indetermined;
+      gameversion: GameVersion_t = exe_final2;
   end;
 
 implementation

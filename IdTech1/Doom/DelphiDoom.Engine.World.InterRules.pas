@@ -485,7 +485,7 @@ begin
 
     Ord(SPR_MEGA):
       begin
-        if gamemode <> commercial then
+        if TGameStatState.gamemode <> commercial then
           exit;
         player.health := 200;
         player.mo.health := player.health;

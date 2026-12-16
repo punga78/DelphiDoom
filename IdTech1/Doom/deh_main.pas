@@ -834,21 +834,21 @@ begin
   TDehMainLocalRoutines.DEH_AddDoomTexts(TDoomTexts.TGroup.QuitMessage);
   for i := 0 to 9 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[i], 'ENDMSG' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @S_ERR_DIF_NET, 'S_ERR_DIF_NET');
 
   for i := 10 to NUM_QUITMESSAGES do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
   end;
 
   for i := 0 to NUM_STARTUPMESSAGES - 1 do
   begin
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + TDelphiRoutines.itoa(i));
-    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.startmsg[i], 'STARTUP' + TDelphiRoutines.itoa(i));
+    TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.startmsg[i], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
   TDehMainLocalRoutines.DEH_AddDoomTexts(TDoomTexts.TGroup.HudMessages);
@@ -860,7 +860,7 @@ begin
 
   TDehMainLocalRoutines.DEH_AddDoomTexts(TDoomTexts.TGroup.GameMessages);
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @SAVEGAMENAME, 'SAVEGAMENAME');
+  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @TStringsState.SAVEGAMENAME, 'SAVEGAMENAME');
 {$TYPEDADDRESS OFF}
 
   TDehMainRoutines.ammo_tokens := TDTextList.Create;

@@ -419,7 +419,7 @@ begin
         LCrc := ShortString(D_FileCRC32(AFileName));
       if iwadtbl[LIndex].crc32 = LCrc then
       begin
-        gameversion := iwadtbl[LIndex].version;
+        TGameStatState.gameversion := iwadtbl[LIndex].version;
         TGameStatState.customgame := iwadtbl[LIndex].customgame;
         savepath := string(iwadtbl[LIndex].savepath);
         Exit;
@@ -431,14 +431,14 @@ begin
   if LName = 'CHEX.WAD' then
     if TGameStatState.customgame <> cg_chex2 then
     begin
-      gameversion := exe_chex;
+      TGameStatState.gameversion := exe_chex;
       TGameStatState.customgame := cg_chex;
       savepath := 'chex';
       Exit;
     end;
   if LName = 'CHEX2.WAD' then
   begin
-    gameversion := exe_chex;
+    TGameStatState.gameversion := exe_chex;
     TGameStatState.customgame := cg_chex2;
     savepath := 'chex2';
     Exit;
@@ -446,7 +446,7 @@ begin
   // JVAL: Hacx Support
   if LName = 'HACX.WAD' then
   begin
-    gameversion := exe_hacx;
+    TGameStatState.gameversion := exe_hacx;
     TGameStatState.customgame := cg_hacx;
     savepath := 'hacx';
     Exit;
@@ -480,46 +480,46 @@ begin
   // JVAL: FINAL DOOM
   if LName = 'TNT.WAD' then
   begin
-    gameversion := exe_final2;
+    TGameStatState.gameversion := exe_final2;
     savepath := 'tnt';
     Exit;
   end;
   if LName = 'PLUTONIA.WAD' then
   begin
-    gameversion := exe_final2;
+    TGameStatState.gameversion := exe_final2;
     savepath := 'plutonia';
     Exit;
   end;
   // JVAL: DOOM2F
   if LName = 'DOOM2F.WAD' then
   begin
-    gameversion := exe_doom_1_8;
+    TGameStatState.gameversion := exe_doom_1_8;
     savepath := 'doom2f';
     Exit;
   end;
   // JVAL: DOOM2
   if LName = 'DOOM2.WAD' then
   begin
-    gameversion := exe_doom_1_9;
+    TGameStatState.gameversion := exe_doom_1_9;
     savepath := 'doom2';
     Exit;
   end;
   // JVAL: ULTIMATE DOOM
   if LName = 'DOOM.WAD' then
   begin
-    gameversion := exe_ultimate;
+    TGameStatState.gameversion := exe_ultimate;
     savepath := 'doom';
     Exit;
   end;
   if LName = 'DOOM1.WAD' then
   begin
-    gameversion := exe_ultimate;
+    TGameStatState.gameversion := exe_ultimate;
     savepath := 'doom1';
     Exit;
   end;
   if LName = 'DOOMU.WAD' then
   begin
-    gameversion := exe_ultimate;
+    TGameStatState.gameversion := exe_ultimate;
     savepath := 'doomu';
     Exit;
   end;

@@ -470,7 +470,7 @@ begin
     //
     // So we need to check that this is either retail or commercial
     // (but not doom2)
-    correct_lost_soul_bounce := gameversion >= exe_ultimate;
+    correct_lost_soul_bounce := TGameStatState.gameversion >= exe_ultimate;
 
     if correct_lost_soul_bounce or (TGameRoutines.G_PlayingEngineVersion in [VERSION111..VERSION118]) then
       if mo.flags and MF_SKULLFLY <> 0 then
@@ -875,7 +875,7 @@ var
 begin
   z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
 
-  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, MT_GREENBLOOD);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, TInfoHeaderState.MT_GREENBLOOD);
   th.momz := FRACUNIT * 2;
   th.tics := th.tics - (TEngineRandomRoutines.N_Random and 3);
 
@@ -902,7 +902,7 @@ var
 begin
   z := z + TDelphiRoutines._SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
 
-  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, MT_BLUEBLOOD);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, TInfoHeaderState.MT_BLUEBLOOD);
   th.momz := FRACUNIT * 2;
   th.tics := th.tics - (TEngineRandomRoutines.N_Random and 3);
 

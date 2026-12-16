@@ -55,8 +55,8 @@ type
   stdrawoptions_t = (stdo_no, stdo_small, stdo_full);
 
 var
+  // read by v_video in a line that Strife compiles too: it stays here until Strife has the same class (issue #281)
   st_palette: integer;
-  st_gamma: integer = -1;
 
 type
   st_replacement_t = procedure;
@@ -75,12 +75,6 @@ type
     GetChatState
   );
 
-var
-  p_idfaarmor: integer = 200;
-  p_idfaarmorclass: integer = 2;
-  p_idkfaarmor: integer = 200;
-  p_idkfaarmorclass: integer = 2;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
@@ -92,6 +86,15 @@ type
       // lump number for PLAYPAL
       lu_palette: integer;
       st_drawoptions: stdrawoptions_t;
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start
+    const
+      st_gamma: integer = -1;
+      p_idfaarmor: integer = 200;
+      p_idfaarmorclass: integer = 2;
+      p_idkfaarmor: integer = 200;
+      p_idkfaarmorclass: integer = 2;
   public
     //==============================================================================
     // ST_Responder
@@ -478,45 +481,58 @@ type
       lastattackdown: integer;
       priority: integer;
       st_stopped: boolean;
+
+      // whether left-side main status bar is active
+      st_statusbaron: boolean;
+
+      // !deathmatch
+      st_notdeathmatch: boolean;
+
+      // !deathmatch && st_statusbaron
+      st_armson: boolean;
+
+      // !deathmatch
+      st_fragson: boolean;
+
+      // 0-9, tall numbers
+      tallnum: array[0..9] of Ppatch_t;
+
+      // 0-9, short, yellow (,different!) numbers
+      shortnum: array[0..9] of Ppatch_t;
+
+      // 3 key-cards, 3 skulls
+      keys: array[0..Ord(NUMCARDS) - 1] of Ppatch_t;
+
+      // face status patches
+      faces: array[0..ST_NUMFACES - 1] of Ppatch_t;
+
+      // weapon ownership patches
+      arms: array[0..5, 0..1] of Ppatch_t;
+
+      // number of frags so far in deathmatch
+      st_fragscount: integer;
+
+      // current face index, used by w_faces
+      st_faceindex: integer;
+
+      // holds key-type for each key box on bar
+      keyboxes: array[0..2] of integer;
+
+      // Now what?
+      cheat_mus: cheatseq_t;
+      cheat_god: cheatseq_t;
+      cheat_ammo: cheatseq_t;
+      cheat_ammonokey: cheatseq_t;
+      cheat_keys: cheatseq_t;
+      cheat_noclip: cheatseq_t;
+      cheat_commercial_noclip: cheatseq_t;
+
+      cheat_powerup: array[0..6] of cheatseq_t;
+
+      cheat_choppers: cheatseq_t;
+      cheat_clev: cheatseq_t;
+      cheat_mypos: cheatseq_t;
   end;
-
-var
-
-// whether left-side main status bar is active
-  st_statusbaron: boolean;
-
-// !deathmatch
-  st_notdeathmatch: boolean;
-
-// !deathmatch && st_statusbaron
-  st_armson: boolean;
-
-// !deathmatch
-  st_fragson: boolean;
-
-// 0-9, tall numbers
-  tallnum: array[0..9] of Ppatch_t;
-
-// 0-9, short, yellow (,different!) numbers
-  shortnum: array[0..9] of Ppatch_t;
-
-// 3 key-cards, 3 skulls
-  keys: array[0..Ord(NUMCARDS) - 1] of Ppatch_t;
-
-// face status patches
-  faces: array[0..ST_NUMFACES - 1] of Ppatch_t;
-
-// weapon ownership patches
-  arms: array[0..5, 0..1] of Ppatch_t;
-
-// number of frags so far in deathmatch
-  st_fragscount: integer;
-
-// current face index, used by w_faces
-  st_faceindex: integer;
-
-// holds key-type for each key box on bar
-  keyboxes: array[0..2] of integer;
 
 const
 // Massive bunches of cheat shit
@@ -611,22 +627,6 @@ const
     Chr($b2), Chr($26), Chr($f2), Chr($a6), Chr($ba),
     Chr($ea), Chr($ff) // idkeys
   );
-
-var
-// Now what?
-  cheat_mus: cheatseq_t;
-  cheat_god: cheatseq_t;
-  cheat_ammo: cheatseq_t;
-  cheat_ammonokey: cheatseq_t;
-  cheat_keys: cheatseq_t;
-  cheat_noclip: cheatseq_t;
-  cheat_commercial_noclip: cheatseq_t;
-
-  cheat_powerup: array[0..6] of cheatseq_t;
-
-  cheat_choppers: cheatseq_t;
-  cheat_clev: cheatseq_t;
-  cheat_mypos: cheatseq_t;
 
 type
   /// <summary>
@@ -760,10 +760,10 @@ begin
   if not ST_CmdCheckPlayerStatus then
     exit;
 
-  TStatusBarData.plyr.armorpoints := p_idfaarmor;
-  TStatusBarData.plyr.armortype := p_idfaarmorclass;
+  TStatusBarData.plyr.armorpoints := TStatusBarRoutines.p_idfaarmor;
+  TStatusBarData.plyr.armortype := TStatusBarRoutines.p_idfaarmorclass;
 
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     for i := 0 to Ord(wp_missile) do
       TStatusBarData.plyr.weaponowned[i] := 1;
@@ -796,10 +796,10 @@ begin
   if not ST_CmdCheckPlayerStatus then
     exit;
 
-  TStatusBarData.plyr.armorpoints := p_idkfaarmor;
-  TStatusBarData.plyr.armortype := p_idkfaarmorclass;
+  TStatusBarData.plyr.armorpoints := TStatusBarRoutines.p_idkfaarmor;
+  TStatusBarData.plyr.armortype := TStatusBarRoutines.p_idkfaarmorclass;
 
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     for i := 0 to Ord(wp_missile) - 1 do
       TStatusBarData.plyr.weaponowned[i] := 1;
@@ -900,7 +900,7 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_RefreshBackground;
 begin
-  if st_statusbaron then
+  if TStatusBarData.st_statusbaron then
   begin
     if TStatusLibRoutines.wide_stbar = 426 then
       TVideoRoutines.V_DrawPatch(ST_X, 0, SCN_ST426, TStatusBarData.sbar, false)
@@ -997,22 +997,22 @@ begin
       // if (gameskill != sk_nightmare) {
 
       // 'dqd' cheat for toggleable god mode
-      if check_cheat(@cheat_god, Chr(ev.data1)) then
+      if check_cheat(@TStatusBarData.cheat_god, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdGod;
       end
       // 'fa' cheat for killer fucking arsenal
-      else if check_cheat(@cheat_ammonokey, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_ammonokey, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDFA;
       end
       // JVAL: 'keys' cheat
-      else if check_cheat(@cheat_keys, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_keys, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDKEYS;
       end
       // 'kfa' cheat for key full ammo
-      else if check_cheat(@cheat_ammo, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_ammo, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDKFA;
       end
@@ -1021,12 +1021,12 @@ begin
         TStatusBarLocalRoutines.ST_CmdIDDT;
       end
       // 'mus' cheat for changing music
-      else if check_cheat(@cheat_mus, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_mus, Chr(ev.data1)) then
       begin
         TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_MUS);
-        TEngineCheatRoutines.cht_GetParam(@cheat_mus, buf);
+        TEngineCheatRoutines.cht_GetParam(@TStatusBarData.cheat_mus, buf);
 
-        if gamemode = commercial then
+        if TGameStatState.gamemode = commercial then
         begin
           musnum := Ord(mus_runnin) + (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0') - 1;
 
@@ -1040,8 +1040,8 @@ begin
           musnum := Ord(mus_e1m1) + (Ord(buf[1]) - Ord('1')) * 9 + Ord(buf[2]) - Ord('1');
 
           if (musnum > 0) and (buf[2] <> '0') and
-             ( ((musnum < 28) and (gamemode <> shareware)) or
-               ((musnum < 10) and (gamemode = shareware))) then
+             ( ((musnum < 28) and (TGameStatState.gamemode <> shareware)) or
+               ((musnum < 10) and (TGameStatState.gamemode = shareware))) then
             TSoundRoutines.S_ChangeMusic(musnum, true)
           else
             TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_NOMUS);
@@ -1049,15 +1049,15 @@ begin
       end
       // Simplified, accepting both "noclip" and "idspispopd".
       // no clipping mode cheat
-      else if check_cheat(@cheat_noclip, Chr(ev.data1)) or
-              check_cheat(@cheat_commercial_noclip, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_noclip, Chr(ev.data1)) or
+              check_cheat(@TStatusBarData.cheat_commercial_noclip, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDNoClip;
       end;
       // 'behold?' power-up cheats
       for i := 0 to 5 do
       begin
-        if check_cheat(@cheat_powerup[i], Chr(ev.data1)) then
+        if check_cheat(@TStatusBarData.cheat_powerup[i], Chr(ev.data1)) then
         begin
           if TStatusBarData.plyr.powers[i] = 0 then
             TInterRoutines.P_GivePower(TStatusBarData.plyr, i)
@@ -1071,31 +1071,31 @@ begin
       end;
 
       // 'behold' power-up menu
-      if check_cheat(@cheat_powerup[6], Chr(ev.data1)) then
+      if check_cheat(@TStatusBarData.cheat_powerup[6], Chr(ev.data1)) then
       begin
         TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_BEHOLD);
       end
       // 'choppers' invulnerability & chainsaw
-      else if check_cheat(@cheat_choppers, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_choppers, Chr(ev.data1)) then
       begin
         TStatusBarData.plyr.weaponowned[Ord(wp_chainsaw)] := 1;
         TStatusBarData.plyr.powers[Ord(pw_invulnerability)] := INVULNTICS;
         TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_CHOPPERS);
       end
       // 'mypos' for player position
-      else if check_cheat(@cheat_mypos, Chr(ev.data1)) then
+      else if check_cheat(@TStatusBarData.cheat_mypos, Chr(ev.data1)) then
       begin
         TStatusBarLocalRoutines.ST_CmdIDMyPos;
       end;
     end;
 
     // 'clev' change-level cheat
-    if check_cheat(@cheat_clev, Chr(ev.data1)) then
+    if check_cheat(@TStatusBarData.cheat_clev, Chr(ev.data1)) then
     begin
-      TEngineCheatRoutines.cht_GetParam(@cheat_clev, buf);
+      TEngineCheatRoutines.cht_GetParam(@TStatusBarData.cheat_clev, buf);
       TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_WLEV);
 
-      if gamemode = commercial then
+      if TGameStatState.gamemode = commercial then
       begin
         epsd := 0;
         if (buf[1] = '0') and (buf[2] = '0') then
@@ -1137,19 +1137,19 @@ begin
         end;
 
       // Ohmygod - this is not going to work.
-      if (gamemode = retail) and
+      if (TGameStatState.gamemode = retail) and
          ((epsd > 4) or (map > 9)) then
         exit;
 
-      if (gamemode = registered) and
+      if (TGameStatState.gamemode = registered) and
          ((epsd > 3) or (map > 9)) then
         exit;
 
-      if (gamemode = shareware) and
+      if (TGameStatState.gamemode = shareware) and
          ((epsd > 1) or (map > 9)) then
         exit;
 
-      if (gamemode = commercial) and
+      if (TGameStatState.gamemode = commercial) and
          ((epsd > 1) or (map > 34)) then
         exit;
 
@@ -1220,7 +1220,7 @@ begin
     if TStatusBarData.plyr.health = 0 then
     begin
       TStatusBarData.priority := 9;
-      st_faceindex := ST_DEADFACE;
+      TStatusBarData.st_faceindex := ST_DEADFACE;
       TStatusBarData.st_facecount := 1;
     end;
   end;
@@ -1245,7 +1245,7 @@ begin
         // evil grin if just picked up weapon
         TStatusBarData.priority := 8;
         TStatusBarData.st_facecount := ST_EVILGRINCOUNT;
-        st_faceindex := ST_calcPainOffset + ST_EVILGRINOFFSET;
+        TStatusBarData.st_faceindex := ST_calcPainOffset + ST_EVILGRINOFFSET;
       end;
     end;
   end;
@@ -1265,7 +1265,7 @@ begin
         if TGameRoutines.G_PlayingEngineVersion > VERSION203 then // JVAL: actually, I must check > VERSION204 :)
           TStatusBarData.priority := 8;
         TStatusBarData.st_facecount := ST_TURNCOUNT;
-        st_faceindex := ST_calcPainOffset + ST_OUCHOFFSET;
+        TStatusBarData.st_faceindex := ST_calcPainOffset + ST_OUCHOFFSET;
       end
       else
       begin
@@ -1286,22 +1286,22 @@ begin
         end; // confusing, aint it?
 
         TStatusBarData.st_facecount := ST_TURNCOUNT;
-        st_faceindex := ST_calcPainOffset;
+        TStatusBarData.st_faceindex := ST_calcPainOffset;
 
         if diffang < ANG45 then
         begin
           // head-on
-          st_faceindex := st_faceindex + ST_RAMPAGEOFFSET;
+          TStatusBarData.st_faceindex := TStatusBarData.st_faceindex + ST_RAMPAGEOFFSET;
         end
         else if to_right then
         begin
           // turn face right
-          st_faceindex := st_faceindex + ST_TURNOFFSET;
+          TStatusBarData.st_faceindex := TStatusBarData.st_faceindex + ST_TURNOFFSET;
         end
         else
         begin
           // turn face left
-          st_faceindex := st_faceindex + ST_TURNOFFSET + 1;
+          TStatusBarData.st_faceindex := TStatusBarData.st_faceindex + ST_TURNOFFSET + 1;
         end;
       end;
     end;
@@ -1316,13 +1316,13 @@ begin
       begin
         TStatusBarData.priority := 7;
         TStatusBarData.st_facecount := ST_TURNCOUNT;
-        st_faceindex := ST_calcPainOffset + ST_OUCHOFFSET;
+        TStatusBarData.st_faceindex := ST_calcPainOffset + ST_OUCHOFFSET;
       end
       else
       begin
         TStatusBarData.priority := 6;
         TStatusBarData.st_facecount := ST_TURNCOUNT;
-        st_faceindex := ST_calcPainOffset + ST_RAMPAGEOFFSET;
+        TStatusBarData.st_faceindex := ST_calcPainOffset + ST_RAMPAGEOFFSET;
       end;
     end;
   end;
@@ -1340,7 +1340,7 @@ begin
         if TStatusBarData.lastattackdown = 0 then
         begin
           TStatusBarData.priority := 5;
-          st_faceindex := ST_calcPainOffset + ST_RAMPAGEOFFSET;
+          TStatusBarData.st_faceindex := ST_calcPainOffset + ST_RAMPAGEOFFSET;
           TStatusBarData.st_facecount := 1;
           TStatusBarData.lastattackdown := 1;
         end;
@@ -1358,7 +1358,7 @@ begin
     begin
       TStatusBarData.priority := 4;
 
-      st_faceindex := ST_GODFACE;
+      TStatusBarData.st_faceindex := ST_GODFACE;
       TStatusBarData.st_facecount := 1;
     end;
   end;
@@ -1366,7 +1366,7 @@ begin
   // look left or look right if the facecount has timed out
   if TStatusBarData.st_facecount = 0 then
   begin
-    st_faceindex := ST_calcPainOffset + (TStatusBarData.st_randomnumber mod 3);
+    TStatusBarData.st_faceindex := ST_calcPainOffset + (TStatusBarData.st_randomnumber mod 3);
     TStatusBarData.st_facecount := ST_STRAIGHTFACECOUNT;
     TStatusBarData.priority := 0;
   end;
@@ -1401,12 +1401,12 @@ begin
   for i := 0 to 2 do
   begin
     if TStatusBarData.plyr.cards[i] then
-      keyboxes[i] := i
+      TStatusBarData.keyboxes[i] := i
     else
-      keyboxes[i] := -1;
+      TStatusBarData.keyboxes[i] := -1;
 
     if TStatusBarData.plyr.cards[i + 3] then
-      keyboxes[i] := i + 3;
+      TStatusBarData.keyboxes[i] := i + 3;
   end;
 
   st_shotgun := TStatusBarData.plyr.weaponowned[Ord(wp_shotgun)] or TStatusBarData.plyr.weaponowned[Ord(wp_supershotgun)];
@@ -1415,21 +1415,21 @@ begin
   ST_UpdateFaceWidget;
 
   // used by the w_armsbg widget
-  st_notdeathmatch := TGameSession.DeathMatch = 0;
+  TStatusBarData.st_notdeathmatch := TGameSession.DeathMatch = 0;
 
   // used by w_arms[] widgets
-  st_armson := st_statusbaron and st_notdeathmatch;
+  TStatusBarData.st_armson := TStatusBarData.st_statusbaron and TStatusBarData.st_notdeathmatch;
 
   // used by w_frags widget
-  st_fragson := (TGameSession.DeathMatch <> 0) and st_statusbaron;
-  st_fragscount := 0;
+  TStatusBarData.st_fragson := (TGameSession.DeathMatch <> 0) and TStatusBarData.st_statusbaron;
+  TStatusBarData.st_fragscount := 0;
 
   for i := 0 to MAXPLAYERS - 1 do
   begin
     if i <> TGameSession.ConsolePlayer then
-      st_fragscount := st_fragscount + TStatusBarData.plyr.frags[i]
+      TStatusBarData.st_fragscount := TStatusBarData.st_fragscount + TStatusBarData.plyr.frags[i]
     else
-      st_fragscount := st_fragscount - TStatusBarData.plyr.frags[i];
+      TStatusBarData.st_fragscount := TStatusBarData.st_fragscount - TStatusBarData.plyr.frags[i];
   end;
 
   // get rid of chat window if up because of message
@@ -1510,10 +1510,10 @@ begin
     if (palette >= STARTREDPALS) and (palette < STARTREDPALS + NUMREDPALS) then
       palette := RADIATIONPAL;
 
-  if (palette <> st_palette) or (usegamma <> st_gamma) then
+  if (palette <> st_palette) or (usegamma <> TStatusBarRoutines.st_gamma) then
   begin
     st_palette := palette;
-    st_gamma := usegamma;
+    TStatusBarRoutines.st_gamma := usegamma;
     TVideoRoutines.V_SelectRendererPalette(palette);
     p := TWadRoutines.W_CacheLumpNum(TStatusBarRoutines.lu_palette, PU_STATIC);
     pal := PByteArray(NativeInt(p) + palette * 768);
@@ -1533,10 +1533,10 @@ var
   i: integer;
 begin
   // used by w_arms[] widgets
-  st_armson := st_statusbaron and (TGameSession.DeathMatch = 0);
+  TStatusBarData.st_armson := TStatusBarData.st_statusbaron and (TGameSession.DeathMatch = 0);
 
   // used by w_frags widget
-  st_fragson := (TGameSession.DeathMatch <> 0) and st_statusbaron;
+  TStatusBarData.st_fragson := (TGameSession.DeathMatch <> 0) and TStatusBarData.st_statusbaron;
 
   TStatusLibRoutines.STlib_updateNum(@TStatusBarData.w_ready, refresh);
 
@@ -1669,7 +1669,7 @@ end;
 class procedure TStatusBarRoutines.ST_Drawer(dopt: stdrawoptions_t; refresh: boolean);
 begin
   TStatusBarRoutines.st_drawoptions := dopt;
-  st_statusbaron := (dopt <> stdo_no) or (TAutomapRoutines.amstate = am_only);
+  TStatusBarData.st_statusbaron := (dopt <> stdo_no) or (TAutomapRoutines.amstate = am_only);
 {$IFDEF SPEED}
   // Speed Haste has no status bar (the old fork emptied this unit; the race has its own HUD,
   // speed_hud, not ported yet): only the palette is kept
@@ -1683,7 +1683,7 @@ begin
     exit;
   end;
 {$IFDEF OPENGL}
-  if not st_statusbaron then
+  if not TStatusBarData.st_statusbaron then
   begin
     TStatusBarLocalRoutines.ST_DoPaletteStuff;
     exit;
@@ -1728,10 +1728,10 @@ begin
   for i := 0 to 9 do
   begin
     TDelphiRoutines.sprintf(namebuf, 'STTNUM%d', [i]);
-    tallnum[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TStatusBarData.tallnum[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
 
     TDelphiRoutines.sprintf(namebuf, 'STYSNUM%d', [i]);
-    shortnum[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TStatusBarData.shortnum[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
   end;
 
   // Load percent key.
@@ -1742,7 +1742,7 @@ begin
   for i := 0 to Ord(NUMCARDS) - 1 do
   begin
     TDelphiRoutines.sprintf(namebuf, 'STKEYS%d', [i]);
-    keys[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TStatusBarData.keys[i] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
   end;
 
   // arms background
@@ -1754,10 +1754,10 @@ begin
     TDelphiRoutines.sprintf(namebuf, 'STGNUM%d', [i + 2]);
 
     // gray #
-    arms[i][0] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TStatusBarData.arms[i][0] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
 
     // yellow #
-    arms[i][1] := shortnum[i + 2];
+    TStatusBarData.arms[i][1] := TStatusBarData.shortnum[i + 2];
   end;
 
   // face backgrounds for different color players
@@ -1801,28 +1801,28 @@ begin
     for j := 0 to ST_NUMSTRAIGHTFACES - 1 do
     begin
       TDelphiRoutines.sprintf(namebuf, 'STFST%d%d', [i, j]);
-      faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+      TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
       inc(facenum);
     end;
     TDelphiRoutines.sprintf(namebuf, 'STFTR%d0', [i]); // turn right
-    faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
     inc(facenum);
     TDelphiRoutines.sprintf(namebuf, 'STFTL%d0', [i]); // turn left
-    faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
     inc(facenum);
     TDelphiRoutines.sprintf(namebuf, 'STFOUCH%d', [i]); // ouch!
-    faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
     inc(facenum);
     TDelphiRoutines.sprintf(namebuf, 'STFEVL%d', [i]); // evil grin ;)
-    faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
     inc(facenum);
     TDelphiRoutines.sprintf(namebuf, 'STFKILL%d', [i]); // pissed off
-    faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
+    TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName(namebuf, PU_STATIC);
     inc(facenum);
   end;
-  faces[facenum] := TWadRoutines.W_CacheLumpName('STFGOD0', PU_STATIC);
+  TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName('STFGOD0', PU_STATIC);
   inc(facenum);
-  faces[facenum] := TWadRoutines.W_CacheLumpName('STFDEAD0', PU_STATIC);
+  TStatusBarData.faces[facenum] := TWadRoutines.W_CacheLumpName('STFDEAD0', PU_STATIC);
 end;
 
 //==============================================================================
@@ -1856,12 +1856,12 @@ begin
   TStatusBarData.st_chatstate := StartChatState;
   TStatusBarData.st_gamestate := st_firstpersonstate;
 
-  st_statusbaron := true;
+  TStatusBarData.st_statusbaron := true;
   TStatusBarData.st_oldchat := false;
   TStatusBarData.st_chat := false;
   TStatusBarData.st_cursoron := false;
 
-  st_faceindex := 0;
+  TStatusBarData.st_faceindex := 0;
   st_palette := -1;
 
   TStatusBarData.st_oldhealth := -1;
@@ -1870,7 +1870,7 @@ begin
     TStatusBarData.oldweaponsowned[i] := TStatusBarData.plyr.weaponowned[i];
 
   for i := 0 to 2 do
-    keyboxes[i] := -1;
+    TStatusBarData.keyboxes[i] := -1;
 
   TStatusLibRoutines.STlib_init;
 end;
@@ -1890,9 +1890,9 @@ begin
     @TStatusBarData.w_ready,
     ST_AMMOX,
     ST_AMMOY,
-    @tallnum,
+    @TStatusBarData.tallnum,
     @TStatusBarData.plyr.ammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)],
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     ST_AMMOWIDTH);
 
   // the last weapon type
@@ -1903,17 +1903,17 @@ begin
     @TStatusBarData.w_health,
     ST_HEALTHX,
     ST_HEALTHY,
-    @tallnum,
+    @TStatusBarData.tallnum,
     @TStatusBarData.plyr.health,
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     TStatusBarData.tallpercent);
   TStatusLibRoutines.STlib_initPercent(
     @TStatusBarData.w_health2,
     ST_MHEALTHX,
     ST_MHEALTHY,
-    @tallnum,
+    @TStatusBarData.tallnum,
     @TStatusBarData.plyr.health,
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     TStatusBarData.tallpercent);
 
   // arms background
@@ -1922,8 +1922,8 @@ begin
     ST_ARMSBGX,
     ST_ARMSBGY,
     TStatusBarData.armsbg,
-    @st_notdeathmatch,
-    @st_statusbaron);
+    @TStatusBarData.st_notdeathmatch,
+    @TStatusBarData.st_statusbaron);
 
   // weapons owned
   for i := 0 to 5 do
@@ -1936,9 +1936,9 @@ begin
       @TStatusBarData.w_arms[i],
       ST_ARMSX + (i mod 3) * ST_ARMSXSPACE,
       ST_ARMSY + (i div 3) * ST_ARMSYSPACE,
-      @arms[i],
+      @TStatusBarData.arms[i],
       pnt,
-      @st_armson
+      @TStatusBarData.st_armson
     );
   end;
 
@@ -1947,9 +1947,9 @@ begin
     @TStatusBarData.w_frags,
     ST_FRAGSX,
     ST_FRAGSY,
-    @tallnum,
-    @st_fragscount,
-    @st_fragson,
+    @TStatusBarData.tallnum,
+    @TStatusBarData.st_fragscount,
+    @TStatusBarData.st_fragson,
     ST_FRAGSWIDTH);
 
   // faces
@@ -1957,18 +1957,18 @@ begin
     @TStatusBarData.w_faces,
     ST_FACESX,
     ST_FACESY,
-    @faces,
-    @st_faceindex,
-    @st_statusbaron);
+    @TStatusBarData.faces,
+    @TStatusBarData.st_faceindex,
+    @TStatusBarData.st_statusbaron);
 
   // armor percentage - should be colored later
   TStatusLibRoutines.STlib_initPercent(
     @TStatusBarData.w_armor,
     ST_ARMORX,
     ST_ARMORY,
-    @tallnum,
+    @TStatusBarData.tallnum,
     @TStatusBarData.plyr.armorpoints,
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     TStatusBarData.tallpercent);
 
   // keyboxes 0-2
@@ -1976,61 +1976,61 @@ begin
     @TStatusBarData.w_keyboxes[0],
     ST_KEY0X,
     ST_KEY0Y,
-    @keys,
-    @keyboxes[0],
-    @st_statusbaron);
+    @TStatusBarData.keys,
+    @TStatusBarData.keyboxes[0],
+    @TStatusBarData.st_statusbaron);
 
   TStatusLibRoutines.STlib_initMultIcon(
     @TStatusBarData.w_keyboxes[1],
     ST_KEY1X,
     ST_KEY1Y,
-    @keys,
-    @keyboxes[1],
-    @st_statusbaron);
+    @TStatusBarData.keys,
+    @TStatusBarData.keyboxes[1],
+    @TStatusBarData.st_statusbaron);
 
   TStatusLibRoutines.STlib_initMultIcon(
     @TStatusBarData.w_keyboxes[2],
     ST_KEY2X,
     ST_KEY2Y,
-    @keys,
-    @keyboxes[2],
-    @st_statusbaron);
+    @TStatusBarData.keys,
+    @TStatusBarData.keyboxes[2],
+    @TStatusBarData.st_statusbaron);
 
   // ammo count (all four kinds)
   TStatusLibRoutines.STlib_initNum(
     @TStatusBarData.w_ammo[0],
     ST_AMMO0X,
     ST_AMMO0Y,
-    @shortnum,
+    @TStatusBarData.shortnum,
     @TStatusBarData.plyr.ammo[0],
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     ST_AMMO0WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
     @TStatusBarData.w_ammo[1],
     ST_AMMO1X,
     ST_AMMO1Y,
-    @shortnum,
+    @TStatusBarData.shortnum,
     @TStatusBarData.plyr.ammo[1],
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     ST_AMMO1WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
     @TStatusBarData.w_ammo[2],
     ST_AMMO2X,
     ST_AMMO2Y,
-    @shortnum,
+    @TStatusBarData.shortnum,
     @TStatusBarData.plyr.ammo[2],
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     ST_AMMO2WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
     @TStatusBarData.w_ammo[3],
     ST_AMMO3X,
     ST_AMMO3Y,
-    @shortnum,
+    @TStatusBarData.shortnum,
     @TStatusBarData.plyr.ammo[3],
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     ST_AMMO3WIDTH);
 
   // ammo count for small display
@@ -2039,9 +2039,9 @@ begin
       @TStatusBarData.w_ammo2[i],
       ST_MAMMOX,
       ST_MAMMOY,
-      @tallnum,
+      @TStatusBarData.tallnum,
       @TStatusBarData.plyr.ammo[i],
-      @st_statusbaron,
+      @TStatusBarData.st_statusbaron,
       ST_MAMMOWIDTH);
 
   // max ammo count (all four kinds)
@@ -2049,36 +2049,36 @@ begin
     @TStatusBarData.w_maxammo[0],
     ST_MAXAMMO0X,
     ST_MAXAMMO0Y,
-    @shortnum,
+    @TStatusBarData.shortnum,
     @TStatusBarData.plyr.maxammo[0],
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     ST_MAXAMMO0WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
     @TStatusBarData.w_maxammo[1],
     ST_MAXAMMO1X,
     ST_MAXAMMO1Y,
-    @shortnum,
+    @TStatusBarData.shortnum,
     @TStatusBarData.plyr.maxammo[1],
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     ST_MAXAMMO1WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
     @TStatusBarData.w_maxammo[2],
     ST_MAXAMMO2X,
     ST_MAXAMMO2Y,
-    @shortnum,
+    @TStatusBarData.shortnum,
     @TStatusBarData.plyr.maxammo[2],
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     ST_MAXAMMO2WIDTH);
 
   TStatusLibRoutines.STlib_initNum(
     @TStatusBarData.w_maxammo[3],
     ST_MAXAMMO3X,
     ST_MAXAMMO3Y,
-    @shortnum,
+    @TStatusBarData.shortnum,
     @TStatusBarData.plyr.maxammo[3],
-    @st_statusbaron,
+    @TStatusBarData.st_statusbaron,
     ST_MAXAMMO3WIDTH);
 end;
 
@@ -2152,46 +2152,46 @@ begin
   TStatusBarData.st_msgcounter := 0;
   TStatusBarData.st_oldhealth := -1;
   TStatusBarData.st_facecount := 0;
-  st_faceindex := 0;
+  TStatusBarData.st_faceindex := 0;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Now what?
-  cheat_mus.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mus_seq);
-  cheat_mus.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_god.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_god_seq);
-  cheat_god.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_ammo.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammo_seq);
-  cheat_ammo.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_ammonokey.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammonokey_seq);
-  cheat_ammonokey.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_keys.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_idkeys_seq);
-  cheat_keys.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_noclip_seq);
-  cheat_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_commercial_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_commercial_noclip_seq);
-  cheat_commercial_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_mus.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mus_seq);
+  TStatusBarData.cheat_mus.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_god.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_god_seq);
+  TStatusBarData.cheat_god.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_ammo.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammo_seq);
+  TStatusBarData.cheat_ammo.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_ammonokey.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammonokey_seq);
+  TStatusBarData.cheat_ammonokey.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_keys.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_idkeys_seq);
+  TStatusBarData.cheat_keys.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_noclip_seq);
+  TStatusBarData.cheat_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_commercial_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_commercial_noclip_seq);
+  TStatusBarData.cheat_commercial_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
 
-  cheat_powerup[0].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq0);
-  cheat_powerup[0].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[1].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq1);
-  cheat_powerup[1].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[2].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq2);
-  cheat_powerup[2].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[3].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq3);
-  cheat_powerup[3].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[4].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq4);
-  cheat_powerup[4].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[5].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq5);
-  cheat_powerup[5].p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_powerup[6].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq6);
-  cheat_powerup[6].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[0].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq0);
+  TStatusBarData.cheat_powerup[0].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[1].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq1);
+  TStatusBarData.cheat_powerup[1].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[2].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq2);
+  TStatusBarData.cheat_powerup[2].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[3].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq3);
+  TStatusBarData.cheat_powerup[3].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[4].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq4);
+  TStatusBarData.cheat_powerup[4].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[5].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq5);
+  TStatusBarData.cheat_powerup[5].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_powerup[6].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_powerup_seq6);
+  TStatusBarData.cheat_powerup[6].p := TEngineCheatRoutines.get_cheatseq_string(0);
 
-  cheat_choppers.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_choppers_seq);
-  cheat_choppers.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_clev.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_clev_seq);
-  cheat_clev.p := TEngineCheatRoutines.get_cheatseq_string(0);
-  cheat_mypos.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mypos_seq);
-  cheat_mypos.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_choppers.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_choppers_seq);
+  TStatusBarData.cheat_choppers.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_clev.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_clev_seq);
+  TStatusBarData.cheat_clev.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  TStatusBarData.cheat_mypos.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mypos_seq);
+  TStatusBarData.cheat_mypos.p := TEngineCheatRoutines.get_cheatseq_string(0);
 
   TStatusBarData.lastcalc := 0;
   TStatusBarData.oldhealth := -1;

@@ -224,7 +224,7 @@ end;
 procedure TEngineHudEnvironment.PlayChatSound;
 begin
 {$IF DEFINED(DOOM)}
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     TSoundRoutines.S_StartSound(nil, Ord(sfx_radio))
   else
     TSoundRoutines.S_StartSound(nil, Ord(sfx_tink));

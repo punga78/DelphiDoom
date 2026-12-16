@@ -65,9 +65,9 @@ end;
 
 function TEngineSwitchListLoader.Episode: Integer;
 begin
-  if (gamemode = registered) or (gamemode = retail) then
+  if (TGameStatState.gamemode = registered) or (TGameStatState.gamemode = retail) then
     Result := 2
-  else if gamemode = commercial then
+  else if TGameStatState.gamemode = commercial then
     Result := 3
   else
     Result := 1;

@@ -269,7 +269,7 @@ begin
   // Okay - IWAD dependend stuff.
   // This has been changed severly, and
   //  some stuff might have changed in the process.
-  case gamemode of
+  case TGameStatState.gamemode of
     // DOOM 1 - E1, E3 or E4, but each nine missions
     shareware,
     registered,
@@ -464,7 +464,7 @@ begin
   end;
 
   // check for skipping
-  if (gamemode = commercial) and (TFinaleData.finalecount > 50) then
+  if (TGameStatState.gamemode = commercial) and (TFinaleData.finalecount > 50) then
   begin
     // go on to the next level
     i := 0;
@@ -499,7 +499,7 @@ begin
   begin
     if TFinaleData.using_FMI then
       TFinaleLocalRoutines.FMI_Ticker
-    else if gamemode <> commercial then
+    else if TGameStatState.gamemode <> commercial then
     begin
       TFinaleData.finalecount := 0;
       TFinaleData.finalestage := 1;
@@ -996,7 +996,7 @@ begin
   case TGameSession.GameEpisode of
     1:
       begin
-        if gamemode = retail then
+        if TGameStatState.gamemode = retail then
           TVideoRoutines.V_PageDrawer(pg_CREDIT)
         else
           TVideoRoutines.V_PageDrawer(pg_HELP2);

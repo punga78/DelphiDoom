@@ -508,7 +508,7 @@ begin
     else if TIntermissionData.exitpic <> '' then
       name := TIntermissionData.exitpic
     // with UMAPINFO it is possible that wbs->epsd > 3
-    else if (gamemode = commercial) or (TIntermissionData.wbs.epsd >= 3) then
+    else if (TGameStatState.gamemode = commercial) or (TIntermissionData.wbs.epsd >= 3) then
       name := 'INTERPIC'
     else
       TDelphiRoutines.sprintf(name, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
@@ -661,7 +661,7 @@ begin
   if (TIntermissionData.enterpic <> '') and (TIntermissionData.entering <> nil) then
     exit;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     exit;
 
   if TIntermissionData.wbs.epsd > 2 then
@@ -700,7 +700,7 @@ begin
   if (TIntermissionData.enterpic <> '') and (TIntermissionData.state <> StatCount) then
     exit;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     exit;
 
   if TIntermissionData.wbs.epsd > 2 then
@@ -764,7 +764,7 @@ begin
   if (TIntermissionData.enterpic <> '') and (TIntermissionData.state <> StatCount) then
     exit;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     exit;
 
   if TIntermissionData.wbs.epsd > 2 then
@@ -1019,7 +1019,7 @@ begin
     exit;
   end;
 
-  if gamemode <> commercial then
+  if TGameStatState.gamemode <> commercial then
   begin
     if TIntermissionData.wbs.epsd > 2 then
     begin
@@ -1046,7 +1046,7 @@ begin
   end;
 
   // draws which level you are entering..
-  if (gamemode <> commercial) or
+  if (TGameStatState.gamemode <> commercial) or
      (TIntermissionData.wbs.next <> 30) then
     WI_DrawEL;
 end;
@@ -1196,7 +1196,7 @@ begin
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_slop));
 
-      if gamemode = commercial then
+      if TGameStatState.gamemode = commercial then
         WI_InitNoState
       else
         WI_InitShowNextLoc;
@@ -1467,7 +1467,7 @@ begin
     if TIntermissionData.acceleratestage <> 0 then
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_sgcock));
-      if gamemode = commercial then
+      if TGameStatState.gamemode = commercial then
         WI_InitNoState
       else
         WI_InitShowNextLoc;
@@ -1651,7 +1651,7 @@ begin
     begin
       TSoundRoutines.S_StartSound(nil, Ord(sfx_sgcock));
 
-      if gamemode = commercial then
+      if TGameStatState.gamemode = commercial then
         WI_InitNoState
       else
         WI_InitShowNextLoc;
@@ -1760,7 +1760,7 @@ begin
   if TIntermissionData.bcnt = 1 then
   begin
     // intermission music
-    if gamemode = commercial then
+    if TGameStatState.gamemode = commercial then
       TSoundRoutines.S_ChangeMusic(Ord(mus_dm2int), true)
     else
       TSoundRoutines.S_ChangeMusic(Ord(mus_inter), true);
@@ -1807,12 +1807,12 @@ begin
   if TIntermissionData.wi_loaded then
     exit;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     TIntermissionData.wibackground := 'INTERPIC'
   else
     TDelphiRoutines.sprintf(TIntermissionData.wibackground, 'WIMAP%d', [TIntermissionData.wbs.epsd]);
 
-  if gamemode = retail then
+  if TGameStatState.gamemode = retail then
     if TIntermissionData.wbs.epsd = 3 then
       TIntermissionData.wibackground := 'INTERPIC';
 
@@ -1820,7 +1820,7 @@ begin
   TIntermissionData.wide_inter := ptc.width;
   TZoneRoutines.Z_ChangeTag(ptc, PU_CACHE);
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     TIntermissionData.NUMCMAPS := 32;
     TIntermissionData.lnamessize := TIntermissionData.NUMCMAPS; // JVAL: VERSION 204
@@ -1980,7 +1980,7 @@ begin
   for i := 0 to 9 do
     TZoneRoutines.Z_ChangeTag(TIntermissionData.num[i], PU_CACHE);
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     for i := 0 to TIntermissionData.NUMCMAPS - 1 do
       TZoneRoutines.Z_ChangeTag(TIntermissionData.lnames[i], PU_CACHE);
@@ -2113,7 +2113,7 @@ begin
   if TIntermissionData.wbs.maxsecret = 0 then
     TIntermissionData.wbs.maxsecret := 1;
 
-  if gamemode <> retail then
+  if TGameStatState.gamemode <> retail then
     if TIntermissionData.wbs.epsd > 2 then
       TIntermissionData.wbs.epsd := TIntermissionData.wbs.epsd - 3;
 end;

@@ -377,7 +377,7 @@ begin
           newweapon := wp_fist;
     end;
 
-    if (gamemode = commercial) and
+    if (TGameStatState.gamemode = commercial) and
        (newweapon = wp_shotgun) and
        (player.weaponowned[Ord(wp_supershotgun)] <> 0) and
        (player.readyweapon <> wp_supershotgun) then
@@ -388,7 +388,7 @@ begin
       // Do not go to plasma or BFG in shareware,
       //  even if cheated.
       if ((newweapon <> wp_plasma) and (newweapon <> wp_bfg)) or
-         (gamemode <> shareware) then
+         (TGameStatState.gamemode <> shareware) then
         player.pendingweapon := newweapon;
 
   end;

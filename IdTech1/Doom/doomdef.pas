@@ -138,7 +138,6 @@ var
   gl_fullscreen: boolean = true;
 {$ENDIF}
   zaxisshift: boolean = true;
-  mousemove: boolean = false;
 
 const
 // The maximum number of players, multiplayer/networking.
@@ -338,6 +337,11 @@ type
       WINDOWHEIGHT: integer;
       SCREENWIDTH32PITCH: integer;
       gamedirectories: TDStringList;
+  public
+    // Typed constant made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variable; m_defs keeps its address
+    const
+      mousemove: boolean = false;
   end;
 
 implementation

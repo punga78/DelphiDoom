@@ -941,10 +941,10 @@ begin
         else
         begin
           bt := TMapRoutines.P_BloodType(thing);
-          if (bt = bt_green) and (MT_GREENGIBS <> Ord(MT_NONE)) then
-            st := mobjinfo[MT_GREENGIBS].spawnstate
-          else if (bt = bt_blue) and (MT_BLUEGIBS <> Ord(MT_NONE)) then
-            st := mobjinfo[MT_BLUEGIBS].spawnstate
+          if (bt = bt_green) and (TInfoHeaderState.MT_GREENGIBS <> Ord(MT_NONE)) then
+            st := mobjinfo[TInfoHeaderState.MT_GREENGIBS].spawnstate
+          else if (bt = bt_blue) and (TInfoHeaderState.MT_BLUEGIBS <> Ord(MT_NONE)) then
+            st := mobjinfo[TInfoHeaderState.MT_BLUEGIBS].spawnstate
           else
           begin
             st := Ord(S_GIBS);
@@ -1005,9 +1005,9 @@ begin
   // spray blood in a random direction
   // JVAL: player with custom blood color :)
   if thing.flags2_ex and MF2_EX_BLUEBLOOD <> 0 then
-    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, MT_BLUEBLOOD)
+    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, TInfoHeaderState.MT_BLUEBLOOD)
   else if thing.flags2_ex and MF2_EX_GREENBLOOD <> 0 then
-    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, MT_GREENBLOOD)
+    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, TInfoHeaderState.MT_GREENBLOOD)
   else
     mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
 

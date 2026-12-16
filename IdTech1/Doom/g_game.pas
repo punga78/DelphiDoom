@@ -1020,7 +1020,7 @@ begin
   else
     ACommand.angleturn := ACommand.angleturn + LImousex * $8;
 
-  if zaxisshift and not mousemove then
+  if zaxisshift and not TGameDefState.mousemove then
   begin
     if invertmouselook then
       LImousey := -TGameSessionData.mousey
@@ -1060,7 +1060,7 @@ begin
       end;
     end;
   end
-  else if mousemove and usemouse then
+  else if TGameDefState.mousemove and usemouse then
   begin
     L_forward := L_forward + TGameSessionData.mousey;
   end;
@@ -1209,7 +1209,7 @@ begin
   begin
     // DOOM determines the sky texture to be used
     // depending on the current episode, and the game version.
-    if (gamemode = commercial) or
+    if (TGameStatState.gamemode = commercial) or
        (TGameStatState.gamemission = pack_tnt) or
        (TGameStatState.gamemission = pack_plutonia) then
     begin
@@ -1763,7 +1763,7 @@ end;
 class procedure TGameRoutines.G_SecretExitLevel;
 begin
   // IF NO WOLF3D LEVELS, NO SECRET EXIT!
-  if (gamemode = commercial) and (TWadRoutines.W_CheckNumForName('map31') < 0) then
+  if (TGameStatState.gamemode = commercial) and (TWadRoutines.W_CheckNumForName('map31') < 0) then
     TGameSession.SecretExit := false
   else
     TGameSession.SecretExit := true;
@@ -1801,7 +1801,7 @@ begin
   else
     LExitcustom := lecNone;
   LRequest.Game := legDoom;
-  LRequest.IsCommercial := gamemode = commercial;
+  LRequest.IsCommercial := TGameStatState.gamemode = commercial;
   LRequest.IsBfgSecondEdition := TGameStatState.customgame = cg_bfg2;
   LRequest.Custom := LExitcustom;
   LRequest.SecretExit := TGameSession.SecretExit;
@@ -1855,7 +1855,7 @@ begin
 
   if LPlan.PartimeFromMapInfo then
     TGameSession.WmInfo.partime := LPlan.Partime
-  else if gamemode = commercial then
+  else if TGameStatState.gamemode = commercial then
     TGameSession.WmInfo.partime := TICRATE * TGameSession.cpars[TGameSession.GameMap - 1]
   else
     TGameSession.WmInfo.partime := TICRATE * TGameSession.pars[TGameSession.GameEpisode][TGameSession.GameMap];
@@ -1925,7 +1925,7 @@ begin
     // if nothing applied, use the defaults.
   end;
 
-  if (gamemode = commercial) and TLevelProgression.DoomCommercialFinale(TGameSession.SecretExit, TGameSession.GameMap) then
+  if (TGameStatState.gamemode = commercial) and TLevelProgression.DoomCommercialFinale(TGameSession.SecretExit, TGameSession.GameMap) then
     TFinaleRoutines.F_StartFinale;
 end;
 
@@ -1952,7 +1952,7 @@ end;
 //==============================================================================
 class function TGameRoutines.G_GetSaveName(const AName: string): string;
 begin
-  result := TSaveGameName.Resolve(AName, Ord(load_end), TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME);
+  result := TSaveGameName.Resolve(AName, Ord(load_end), TWadCheckRoutines.D_GetSavePath + TStringsState.SAVEGAMENAME);
 end;
 
 //
@@ -2236,7 +2236,7 @@ begin
     LName := savename
   else
   begin
-    TDelphiRoutines.sprintf(LName, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
+    TDelphiRoutines.sprintf(LName, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + TStringsState.SAVEGAMENAME) + '%d.dsg', [TGameSessionData.savegameslot]);
   end;
 
   G_DoSaveGameInFile(LName);
@@ -2319,7 +2319,7 @@ begin
     exit;
   end;
 
-  TMapName.FromArguments(gamemode = commercial, AParm1, AParm2, LEpsd, LMap);
+  TMapName.FromArguments(TGameStatState.gamemode = commercial, AParm1, AParm2, LEpsd, LMap);
 
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LEpsd, LMap)) > -1 then
   begin
@@ -2340,13 +2340,13 @@ class procedure TGameRoutines.G_CmdTestMap;
 var
   LEpsd, LMap: integer;
 begin
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     I_Warning('G_CmdTestMap(): Can not use this command with the shareware version.'#13#10);
     exit;
   end;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     LEpsd := 0;
     LMap := 99;
@@ -2409,7 +2409,7 @@ begin
   else
     LMapMissing := not TMenuRoutines.EpiCustom and (TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(AEpisode, AMap)) < 0);
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware: LEdition := ngeShareware;
     retail: LEdition := ngeRetail;
     commercial: LEdition := ngeCommercial;
@@ -3059,7 +3059,7 @@ var
   LLumpname: string;
   LIndex: integer;
 begin
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     LLumpname := TMapName.NumberedName(AMap)
   else
     LLumpname := TMapName.EpisodeName(AEpisode, AMap);

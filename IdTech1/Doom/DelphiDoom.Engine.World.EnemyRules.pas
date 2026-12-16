@@ -2285,7 +2285,7 @@ begin
     exit;
   end;
 
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     if TGameSession.GameMap <> 7 then
       exit;
@@ -2369,7 +2369,7 @@ begin
   end;
 
   // victory!
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
   begin
     if TGameSession.GameMap = 7 then
     begin
@@ -2834,7 +2834,7 @@ class procedure TDoomMonsterActions.A_PlayerScream(mo: Pmobj_t);
 var
   sound: integer;
 begin
-  if (gamemode = commercial) and (mo.health < -50) then
+  if (TGameStatState.gamemode = commercial) and (mo.health < -50) then
   begin
     // IF THE PLAYER DIES
     // LESS THAN -50% WITHOUT GIBBING

@@ -1813,7 +1813,7 @@ const
      _type: tBoolean),
 
     (name: 'mousemove';
-     booleanlocation: @mousemove;
+     booleanlocation: @TGameDefState.mousemove;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2125,7 +2125,7 @@ const
 
 {$IFDEF DOOM}
     (name: 'vulgarquitmessages';
-     booleanlocation: @vulgarquitmessages;
+     booleanlocation: @TStringsState.vulgarquitmessages;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;

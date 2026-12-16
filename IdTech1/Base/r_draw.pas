@@ -513,7 +513,7 @@ begin
 {$IFDEF SPEED}
   name := 'FLAT0001'; // Speed Haste has no border flat of its own: its first flat.
 {$ELSE}
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     name := 'GRNROCK'   // DOOM II border patch.
   else
     name := 'FLOOR7_2'; // DOOM border patch.
@@ -721,7 +721,7 @@ begin
 {$IFDEF SPEED}
   name := 'FLAT0001'; // Speed Haste has no border flat of its own: its first flat.
 {$ELSE}
-  if gamemode = commercial then
+  if TGameStatState.gamemode = commercial then
     name := 'GRNROCK'   // DOOM II border patch.
   else
     name := 'FLOOR7_2'; // DOOM border patch.

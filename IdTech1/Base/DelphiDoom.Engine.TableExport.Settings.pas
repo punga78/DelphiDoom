@@ -130,10 +130,10 @@ begin
     8: Result := TInterRoutines.p_bluearmorclass;
     9: Result := p_initialbullets;
     10: Result := TDoomWeaponActions.p_bfgcells;
-    11: Result := p_idfaarmor;
-    12: Result := p_idfaarmorclass;
-    13: Result := p_idkfaarmor;
-    14: Result := p_idkfaarmorclass;
+    11: Result := TStatusBarRoutines.p_idfaarmor;
+    12: Result := TStatusBarRoutines.p_idfaarmorclass;
+    13: Result := TStatusBarRoutines.p_idkfaarmor;
+    14: Result := TStatusBarRoutines.p_idkfaarmorclass;
     15: Result := TInterRoutines.p_maxsoulsphere;
   else
     Result := 0;
