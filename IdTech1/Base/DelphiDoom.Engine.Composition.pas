@@ -234,6 +234,7 @@ uses
   DelphiDoom.Engine.GlRendererStartup,
   DelphiDoom.Engine.GlRendererMenu,
   DelphiDoom.Engine.GlRendererPalette,
+  DelphiDoom.Engine.GlRendererHud,
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -246,6 +247,7 @@ uses
   DelphiDoom.Engine.Renderer.Startup,
   DelphiDoom.Engine.Renderer.Menu,
   DelphiDoom.Engine.Renderer.Palette,
+  DelphiDoom.Engine.Renderer.Hud,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -425,6 +427,7 @@ uses
   DelphiDoom.Engine.Hud.Rules,
   DelphiDoom.Engine.Hud.Environment,
   DelphiDoom.Engine.Hud.Drawer,
+  DelphiDoom.Engine.Renderer.Hud.Intf,
   hu_stuff,
   DelphiDoom.ActorDef.Types,
   DelphiDoom.ActorDef.Intf,
@@ -1671,7 +1674,14 @@ var
   LEcho: IHudEcho;
   LHeadsUp: IHeadsUp;
   LView: IHudView;
+  LRenderer: IEngineRendererHud;
 begin
+  // what depends on the renderer: the coordinates of the widgets, the frames per second, the demo bar
+{$IFDEF OPENGL}
+  LRenderer := TEngineGlRendererHud.Create;
+{$ELSE}
+  LRenderer := TEngineRendererHud.Create;
+{$ENDIF}
   // one object answers the six contracts: the interfaces keep it alive
   LEnvironment := TEngineHudEnvironment.Create;
   LFlags := LEnvironment;
@@ -1682,7 +1692,7 @@ begin
   LEcho := LEnvironment;
   THudFactory.CreateHeadsUp(TEngineHudRules.Build, LFlags, LPlayers, LMessages, LSettings, LSound,
     LEcho, LHeadsUp, LView);
-  THudRoutines.HU_Configure(LHeadsUp, TEngineHudDrawer.Create(LView, LEnvironment));
+  THudRoutines.HU_Configure(LHeadsUp, TEngineHudDrawer.Create(LView, LEnvironment, LRenderer), LRenderer);
 end;
 
 procedure ComposeActorDef(const ALog: ILog; const APreprocessor: IScriptTextPreprocessor;

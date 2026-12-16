@@ -20,7 +20,8 @@ uses
   DelphiDoom.Hud.Layout,
   DelphiDoom.Hud.View,
   DelphiDoom.Engine.Hud.Intf,
-  DelphiDoom.Engine.Hud.Environment;
+  DelphiDoom.Engine.Hud.Environment,
+  DelphiDoom.Engine.Renderer.Hud.Intf;
 
 type
   /// <summary>
@@ -34,6 +35,7 @@ type
   strict private
     FView: IHudView;
     FEnvironment: TEngineHudEnvironment;
+    FRenderer: IEngineRendererHud;
     FLayout: THudLayout;
     FWidths: THudFontWidths;
     FCrosshairs: array[0..4] of Ppatch_t;
@@ -57,16 +59,24 @@ type
     procedure WriteText(const AX, AY: Integer; const AText: string; const AHighlightDigits: Boolean);
     procedure DrawAutomapStatistics;
 {$ENDIF}
-    class function ScreenWidthOfLines: Integer; inline; static;
   public
-    /// <summary>A drawing that reads the model through AView and the player through AEnvironment</summary>
-    constructor Create(const AView: IHudView; const AEnvironment: TEngineHudEnvironment);
+    /// <summary>
+    ///   A drawing that reads the model through AView and the player through AEnvironment and
+    ///   asks ARenderer what depends on the renderer (coordinates, frames per second, demo bar)
+    /// </summary>
+    constructor Create(const AView: IHudView; const AEnvironment: TEngineHudEnvironment;
+      const ARenderer: IEngineRendererHud);
     destructor Destroy; override;
+    /// <summary>Reads the widths of the fonts and caches the crosshairs (HU_Init)</summary>
     procedure Initialize;
+    /// <summary>Draws the widgets of a frame (HU_Drawer)</summary>
     procedure Draw;
+    /// <summary>Erases the widgets around a reduced view (HU_Erase)</summary>
     procedure Erase;
+    /// <summary>The rows of the messages and of the frames per second of the last frame (HU_Height)</summary>
     function Height: Integer;
 {$IFDEF STRIFE}
+    /// <summary>Writes a text with the yellow font of Strife on the screen AScreen</summary>
     procedure DrawYellowText(const AX, AY: Integer; const AText: string; const AScreen: Integer);
 {$ENDIF}
   end;
@@ -112,26 +122,21 @@ const
   LINE_LAST_CHAR = Ord('_');
 {$ENDIF}
 
-class function TEngineHudDrawer.ScreenWidthOfLines: Integer;
-begin
-{$IFDEF OPENGL}
-  Result := TVideoRoutines.V_GetScreenWidth(SCN_FG);
-{$ELSE}
-  Result := 320;
-{$ENDIF}
-end;
-
 { TEngineHudDrawer }
 
-constructor TEngineHudDrawer.Create(const AView: IHudView; const AEnvironment: TEngineHudEnvironment);
+constructor TEngineHudDrawer.Create(const AView: IHudView; const AEnvironment: TEngineHudEnvironment;
+  const ARenderer: IEngineRendererHud);
 begin
   inherited Create;
   if not Assigned(AView) then
     raise EArgumentNilException.Create('The drawing of the heads-up display needs the view');
   if not Assigned(AEnvironment) then
     raise EArgumentNilException.Create('The drawing of the heads-up display needs the environment');
+  if not Assigned(ARenderer) then
+    raise EArgumentNilException.Create('The drawing of the heads-up display needs the renderer');
   FView := AView;
   FEnvironment := AEnvironment;
+  FRenderer := ARenderer;
   FLayout := THudLayout.Create;
 {$IFDEF DOOM}
   FTranslationLump := -2;
@@ -151,7 +156,7 @@ var
 begin
   AWidths.Count := ACount;
   for LIndex := 0 to ACount - 1 do
-    if AFont[LIndex] <> nil then
+    if Assigned(AFont[LIndex]) then
       AWidths.Width[LIndex] := AFont[LIndex].width
     else
       AWidths.Width[LIndex] := 0;
@@ -183,14 +188,15 @@ procedure TEngineHudDrawer.DrawTextLine(const ALine: THudTextLine; const ACursor
 var
   LIndex: Integer;
   LGlyphs: TArray<THudGlyph>;
+  LScalesGlyphs: Boolean;
 begin
-  THudTextLayout.Line(ALine, FWidths, ScreenWidthOfLines, LINE_LAST_CHAR, ACursor, FLayout);
+  THudTextLayout.Line(ALine, FWidths, FRenderer.LineWidth, LINE_LAST_CHAR, ACursor, FLayout);
   LGlyphs := FLayout.Glyphs;
+  // asked once per line, not per glyph
+  LScalesGlyphs := FRenderer.ScalesGlyphs;
   for LIndex := 0 to FLayout.Count - 1 do
-    TVideoRoutines.V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, THudRoutines.hu_font[LGlyphs[LIndex].Index],
-{$IFDEF OPENGL}false
-{$ELSE}true
-{$ENDIF});
+    TVideoRoutines.V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG,
+      THudRoutines.hu_font[LGlyphs[LIndex].Index], LScalesGlyphs);
   // draw the cursor if requested
   if FLayout.CursorFits then
     TVideoRoutines.V_DrawPatch(FLayout.CursorX, FLayout.CursorY, SCN_FG,
@@ -199,42 +205,46 @@ end;
 
 procedure TEngineHudDrawer.EraseTextLine(const ALine: THudTextLine);
 var
-  lh: integer;
-  y: integer;
-  yoffset: integer;
+  LLineHeight: integer;
+  LY: integer;
+  LOffset: integer;
 begin
   // Only erases when NOT in automap and the screen is reduced,
   // and the text must either need updating or refreshing
   // (because of a recent change back from the automap)
   if (TAutomapRoutines.amstate <> am_only) and (TRendererDraw.viewwindowx <> 0) and (ALine.NeedsUpdate <> 0) then
   begin
-    lh := THudRoutines.hu_font[0].height + 1;
-    lh := lh * HUD_MAX_LINE_ROWS;
-    y := TVideoRoutines.V_PreserveY(ALine.Y);
-    yoffset := y * SCREENWIDTH;
-    while y < TVideoRoutines.V_PreserveY(ALine.Y) + TVideoRoutines.V_PreserveY(lh) + 1 do
+    LLineHeight := THudRoutines.hu_font[0].height + 1;
+    LLineHeight := LLineHeight * HUD_MAX_LINE_ROWS;
+    LY := TVideoRoutines.V_PreserveY(ALine.Y);
+    LOffset := LY * SCREENWIDTH;
+    // the erase of a row of the two renderers stays a branch: R_VideoErase runs per row of the
+    // screen (issue #252, slice 4 leaves it to the slice of r_draw)
+    while LY < TVideoRoutines.V_PreserveY(ALine.Y) + TVideoRoutines.V_PreserveY(LLineHeight) + 1 do
     begin
-      if (y < TRendererDraw.viewwindowy) or (y >= TRendererDraw.viewwindowy + TRendererDraw.viewheight) then
+      if (LY < TRendererDraw.viewwindowy) or (LY >= TRendererDraw.viewwindowy + TRendererDraw.viewheight) then
 {$IFDEF OPENGL}
-        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset), GLDRAWWIDTH) // erase entire line
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(LOffset), GLDRAWWIDTH) // erase entire line
 {$ELSE}
-        TRendererDraw.R_VideoErase(yoffset, SCREENWIDTH) // erase entire line
+        TRendererDraw.R_VideoErase(LOffset, SCREENWIDTH) // erase entire line
 {$ENDIF}
       else
       begin
         // erase left border
 {$IFDEF OPENGL}
-        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset), TVideoRoutines.V_PreserveGLX(TRendererDraw.viewwindowx));
-        // erase right border     asfa
-        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset + TRendererDraw.viewwindowx + TRendererDraw.viewwidth), TVideoRoutines.V_PreserveGLX(TRendererDraw.viewwindowx));
-{$ELSE}
-        TRendererDraw.R_VideoErase(yoffset, TRendererDraw.viewwindowx);
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(LOffset),
+          TVideoRoutines.V_PreserveGLX(TRendererDraw.viewwindowx));
         // erase right border
-        TRendererDraw.R_VideoErase(yoffset + TRendererDraw.viewwindowx + TRendererDraw.viewwidth, TRendererDraw.viewwindowx);
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(LOffset + TRendererDraw.viewwindowx + TRendererDraw.viewwidth),
+          TVideoRoutines.V_PreserveGLX(TRendererDraw.viewwindowx));
+{$ELSE}
+        TRendererDraw.R_VideoErase(LOffset, TRendererDraw.viewwindowx);
+        // erase right border
+        TRendererDraw.R_VideoErase(LOffset + TRendererDraw.viewwindowx + TRendererDraw.viewwidth, TRendererDraw.viewwindowx);
 {$ENDIF}
       end;
-      inc(y);
-      yoffset := yoffset + SCREENWIDTH;
+      inc(LY);
+      LOffset := LOffset + SCREENWIDTH;
     end;
   end;
 
@@ -246,7 +256,7 @@ var
   LWindow: THudScrollingText;
   LLine: THudTextLine;
   LIndex: Integer;
-{$IF DEFINED(OPENGL) AND NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
   LRows: Integer;
   LCharIndex: Integer;
 {$ENDIF}
@@ -259,7 +269,7 @@ begin
   begin
     LLine := LWindow.LineBack(LIndex);
     DrawTextLine(LLine, false); // no cursor, please
-{$IF DEFINED(OPENGL) AND NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
     LRows := 0;
     for LCharIndex := 0 to LLine.Length - 1 do
       if LLine.CharAt(LCharIndex) = #10 then
@@ -271,70 +281,22 @@ begin
 end;
 
 procedure TEngineHudDrawer.DrawFramesPerSecond;
-var
-  i: integer;
-  x, y: integer;
-  c: integer;
-  LText: string;
 begin
-  LText := FView.FpsText;
-{$IFDEF OPENGL}
-  x := TVideoRoutines.V_GetScreenWidth(SCN_FG) - 9;
-  y := 1;
-  for i := length(LText) downto 1 do
-  begin
-    if LText[i] <> ' ' then
-    begin
-      c := Ord(TDelphiRoutines.toupper(LText[i])) - Ord(HU_FONTSTART);
-      TVideoRoutines.V_DrawPatch(x, y, SCN_FG, THudRoutines.hu_font[c], false);
-      x := x - 8;
-    end
-    else
-      x := x - 4;
-  end;
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  FHeight := FHeight + 9;
-{$ENDIF}
-{$ELSE}
-  if TAutomapRoutines.amstate = am_only then
-  begin
-    x := 311;
+  // Heretic and Hexen do not count the frames per second in the height (HU_Height)
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    y := 0;
+  FRenderer.DrawFramesPerSecond(FView.FpsText);
 {$ELSE}
-    y := 1;
-{$ENDIF}
-  end
-  else
-  begin
-    x := (TRendererDraw.viewwindowx + TRendererDraw.viewwidth) * 320 div SCREENWIDTH - 9;
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    y := TRendererDraw.viewwindowy * 200 div SCREENHEIGHT;
-{$ELSE}
-    y := TRendererDraw.viewwindowy * 200 div SCREENHEIGHT + 1;
-{$ENDIF}
-  end;
-  for i := length(LText) downto 1 do
-  begin
-    if LText[i] <> ' ' then
-    begin
-      c := Ord(TDelphiRoutines.toupper(LText[i])) - Ord(HU_FONTSTART);
-      TVideoRoutines.V_DrawPatch(x, y, SCN_FG, THudRoutines.hu_font[c], true);
-      x := x - 8;
-    end
-    else
-      x := x - 4;
-  end;
+  FHeight := FHeight + FRenderer.DrawFramesPerSecond(FView.FpsText);
 {$ENDIF}
 end;
 
 procedure TEngineHudDrawer.DrawAimingCrosshair;
 var
-  plr: Pplayer_t;
-  target: THudCrosshairTarget;
-  cidx: integer;
-  dx: integer;
-  p: Ppatch_t;
+  LPlayer: Pplayer_t;
+  LTarget: THudCrosshairTarget;
+  LCrosshairIndex: integer;
+  LOffsetX: integer;
+  LPatch: Ppatch_t;
 begin
   if not drawcrosshair then
     exit;
@@ -342,36 +304,36 @@ begin
   if (TAutomapRoutines.amstate = am_only) or (TAutomapRoutines.amstate = am_overlay) then
     exit;
 
-  plr := FEnvironment.Player;
-  if plr = nil then
+  LPlayer := FEnvironment.Player;
+  if not Assigned(LPlayer) then
     exit;
 
-  if plr.playerstate = PST_DEAD then
+  if LPlayer.playerstate = PST_DEAD then
     exit;
 
 {$IFDEF HEXEN}
-  if plr.morphTics <> 0 then
+  if LPlayer.morphTics <> 0 then
     exit;
 
 {$ENDIF}
-  if plr.plinetarget = nil then
-    target := THudCrosshairTarget.None
+  if not Assigned(LPlayer.plinetarget) then
+    LTarget := THudCrosshairTarget.None
 {$IFDEF STRIFE}
-  else if plr.plinetarget.flags and MF_ALLY <> 0 then
-    target := THudCrosshairTarget.Friend
+  else if LPlayer.plinetarget.flags and MF_ALLY <> 0 then
+    LTarget := THudCrosshairTarget.Friend
 {$ENDIF}
-  else if plr.plinetarget.flags2_ex and MF2_EX_FRIEND <> 0 then
-    target := THudCrosshairTarget.Friend
+  else if LPlayer.plinetarget.flags2_ex and MF2_EX_FRIEND <> 0 then
+    LTarget := THudCrosshairTarget.Friend
   else
-    target := THudCrosshairTarget.Enemy;
-  cidx := THudCrosshair.PatchIndex(target, TTickState.LevelTime, plr.pcrosstic);
-  dx := THudCrosshair.OffsetX(plr.lookdir2, TRendererDraw.viewwidth);
+    LTarget := THudCrosshairTarget.Enemy;
+  LCrosshairIndex := THudCrosshair.PatchIndex(LTarget, TTickState.LevelTime, LPlayer.pcrosstic);
+  LOffsetX := THudCrosshair.OffsetX(LPlayer.lookdir2, TRendererDraw.viewwidth);
 
-  p := FCrosshairs[cidx];
+  LPatch := FCrosshairs[LCrosshairIndex];
   if screenblocks > 10 then
-    TVideoRoutines.V_DrawPatch(160 + dx, 100, SCN_FG, p, true)
+    TVideoRoutines.V_DrawPatch(160 + LOffsetX, 100, SCN_FG, LPatch, true)
   else
-    TVideoRoutines.V_DrawPatch(160 + dx, 84, SCN_FG, p, true);
+    TVideoRoutines.V_DrawPatch(160 + LOffsetX, 84, SCN_FG, LPatch, true);
 end;
 
 {$IF DEFINED(DOOM) OR DEFINED(STRIFE)}
@@ -384,32 +346,21 @@ end;
 //==============================================================================
 procedure TEngineHudDrawer.DrawDemoProgress;
 var
-  dp: Ppatch_t;
-  i: integer;
-  x, y: integer;
+  LPatch: Ppatch_t;
+  LLength: Integer;
+  LX: Integer;
+  LY: Integer;
+  LTransparent: Boolean;
 begin
-  dp := TWadRoutines.W_CacheLumpName('DEMOTIME', PU_STATIC);
-  x := TRendererDraw.viewwindowx
-{$IFDEF OPENGL} * 320 div SCREENWIDTH
-{$ENDIF};
-  y := (TRendererDraw.viewwindowy + TRendererDraw.viewheight)
-{$IFDEF OPENGL} * 200 div SCREENHEIGHT
-{$ENDIF};
-{$IFDEF OPENGL}
-  i := round(TGameRoutines.G_DemoProgress * TRendererDraw.viewwidth / SCREENWIDTH * 320 / FRACUNIT);
-{$ELSE}
-  i := TGameRoutines.G_DemoProgress * TRendererDraw.viewwidth div FRACUNIT;
-{$ENDIF}
-  while i > 0 do
+  LPatch := TWadRoutines.W_CacheLumpName('DEMOTIME', PU_STATIC);
+  LTransparent := FRenderer.PlaceDemoProgress(TGameRoutines.G_DemoProgress, LX, LY, LLength);
+  while LLength > 0 do
   begin
-    TVideoRoutines.V_DrawPatchTransparent(x, y, SCN_FG, dp,
-{$IFDEF OPENGL}true
-{$ELSE}false
-{$ENDIF});
-    i := i - dp.width;
-    x := x + dp.width;
+    TVideoRoutines.V_DrawPatchTransparent(LX, LY, SCN_FG, LPatch, LTransparent);
+    LLength := LLength - LPatch.width;
+    LX := LX + LPatch.width;
   end;
-  TZoneRoutines.Z_ChangeTag(dp, PU_CACHE);
+  TZoneRoutines.Z_ChangeTag(LPatch, PU_CACHE);
 end;
 {$ENDIF}
 
@@ -425,7 +376,8 @@ procedure TEngineHudDrawer.WriteText(const AX, AY: Integer; const AText: string;
 var
   LIndex: Integer;
   LGlyphs: TArray<THudGlyph>;
-  oldtranslation, newtranslation: PByteArray;
+  LOldTranslation: PByteArray;
+  LNewTranslation: PByteArray;
 begin
   if Length(AText) = 0 then
     exit;
@@ -436,22 +388,23 @@ begin
   if FTranslationLump < 0 then
     FTranslationLump := TWadRoutines.W_GetNumForName('TRN_MENU');
 
-  oldtranslation := TVideoRoutines.v_translation;
-  newtranslation := TWadRoutines.W_CacheLumpNum(FTranslationLump, PU_STATIC);
+  LOldTranslation := TVideoRoutines.v_translation;
+  LNewTranslation := TWadRoutines.W_CacheLumpNum(FTranslationLump, PU_STATIC);
 
   LGlyphs := FLayout.Glyphs;
   for LIndex := 0 to FLayout.Count - 1 do
   begin
     if LGlyphs[LIndex].Highlighted then
-      TVideoRoutines.v_translation := newtranslation
+      TVideoRoutines.v_translation := LNewTranslation
     else
-      TVideoRoutines.v_translation := oldtranslation;
+      TVideoRoutines.v_translation := LOldTranslation;
 
-    TVideoRoutines.V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, THudRoutines.hu_font[LGlyphs[LIndex].Index], true);
+    TVideoRoutines.V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG,
+      THudRoutines.hu_font[LGlyphs[LIndex].Index], true);
   end;
 
-  TZoneRoutines.Z_ChangeTag(newtranslation, PU_CACHE);
-  TVideoRoutines.v_translation := oldtranslation;
+  TZoneRoutines.Z_ChangeTag(LNewTranslation, PU_CACHE);
+  TVideoRoutines.v_translation := LOldTranslation;
 end;
 
 procedure TEngineHudDrawer.DrawAutomapStatistics;
@@ -459,39 +412,42 @@ const
   XOFFS = 320 - 2;
   YOFFS = ST_Y - 1;
 var
-  plr: Pplayer_t;
-  s1, s2, s3: string;
-  x, y: integer;
+  LPlayer: Pplayer_t;
+  LKills: string;
+  LItems: string;
+  LSecrets: string;
+  LX: integer;
+  LY: integer;
 begin
   if not amdrawstats then
     exit;
 
-  plr := FEnvironment.Player;
-  if plr = nil then
+  LPlayer := FEnvironment.Player;
+  if not Assigned(LPlayer) then
     exit;
 
-  sprintf(s1, 'Kills: %d/%d', [plr.killcount, TTickRoutines.P_World.Totals.Kills]);
-  sprintf(s2, 'Items: %d/%d', [plr.itemcount, TTickRoutines.P_World.Totals.Items]);
-  sprintf(s3, 'Secrets: %d/%d', [plr.secretcount, TTickRoutines.P_World.Totals.Secrets]);
+  sprintf(LKills, 'Kills: %d/%d', [LPlayer.killcount, TTickRoutines.P_World.Totals.Kills]);
+  sprintf(LItems, 'Items: %d/%d', [LPlayer.itemcount, TTickRoutines.P_World.Totals.Items]);
+  sprintf(LSecrets, 'Secrets: %d/%d', [LPlayer.secretcount, TTickRoutines.P_World.Totals.Secrets]);
 
-  x := XOFFS - TDelphiRoutines.Max3I(TMenuRoutines.M_StringWidth(s1), TMenuRoutines.M_StringWidth(s2), TMenuRoutines.M_StringWidth(s3));
-  y := YOFFS - TMenuRoutines.M_StringHeight(s3);
-  WriteText(x, y, s3, True);
+  LX := XOFFS - TDelphiRoutines.Max3I(TMenuRoutines.M_StringWidth(LKills), TMenuRoutines.M_StringWidth(LItems),
+    TMenuRoutines.M_StringWidth(LSecrets));
+  LY := YOFFS - TMenuRoutines.M_StringHeight(LSecrets);
+  WriteText(LX, LY, LSecrets, True);
 
-  y := y - TMenuRoutines.M_StringHeight(s2);
-  WriteText(x, y, s2, True);
+  LY := LY - TMenuRoutines.M_StringHeight(LItems);
+  WriteText(LX, LY, LItems, True);
 
-  y := y - TMenuRoutines.M_StringHeight(s1);
-  WriteText(x, y, s1, True);
+  LY := LY - TMenuRoutines.M_StringHeight(LKills);
+  WriteText(LX, LY, LKills, True);
 end;
 {$ENDIF}
 
 procedure TEngineHudDrawer.Draw;
 begin
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-{$IFDEF OPENGL}
+  // the rows of the messages and of the frames per second: only OpenGL reads them (HU_Height)
   FHeight := 0;
-{$ENDIF}
 {$ENDIF}
   if drawfps then
     DrawFramesPerSecond;

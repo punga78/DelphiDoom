@@ -45,7 +45,8 @@ uses
 {$ENDIF}
   r_defs,
   DelphiDoom.Hud.Intf,
-  DelphiDoom.Engine.Hud.Intf;
+  DelphiDoom.Engine.Hud.Intf,
+  DelphiDoom.Engine.Renderer.Hud.Intf;
 
 {$IFDEF HEXEN}
 //-----------------------------------------------------------------------------
@@ -256,10 +257,13 @@ type
     // HU_Configure
     //
     // The heads-up display is IdTech1\Hud (the model) and DelphiDoom.Engine.Hud.* (the
-    // drawing): ComposeEngine gives them here. Without it HU_Init stops with I_Error.
+    // drawing), with what depends on the renderer (issue #252, slice 4): ComposeEngine gives
+    // them here. Without it HU_Init stops with I_Error.
     //
     //==============================================================================
-    class procedure HU_Configure(const AHeadsUp: IHeadsUp; const AScreen: IHudScreen); static;
+    /// <summary>Receives the model, the drawing and the renderer of the heads-up display</summary>
+    class procedure HU_Configure(const AHeadsUp: IHeadsUp; const AScreen: IHudScreen;
+      const ARenderer: IEngineRendererHud); static;
 
     //==============================================================================
     // HU_Init
@@ -298,15 +302,16 @@ type
     class procedure HU_Drawer; static;
 
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-{$IFDEF OPENGL}
     //==============================================================================
     //
     // HU_Height
     //
+    // The rows of the messages and of the frames per second of the last frame (only
+    // OpenGL reads them)
+    //
     //==============================================================================
     class function HU_Height: integer; static;
 
-{$ENDIF}
 {$ENDIF}
 {$IFDEF STRIFE}
     //==============================================================================
@@ -398,6 +403,7 @@ uses
 var
   GHeadsUp: IHeadsUp = nil;
   GScreen: IHudScreen = nil;
+  GRenderer: IEngineRendererHud = nil;
 
 type
   /// <summary>
@@ -424,10 +430,12 @@ type
 // HU_Configure
 //
 //==============================================================================
-class procedure THudRoutines.HU_Configure(const AHeadsUp: IHeadsUp; const AScreen: IHudScreen);
+class procedure THudRoutines.HU_Configure(const AHeadsUp: IHeadsUp; const AScreen: IHudScreen;
+  const ARenderer: IEngineRendererHud);
 begin
   GHeadsUp := AHeadsUp;
   GScreen := AScreen;
+  GRenderer := ARenderer;
 end;
 
 //==============================================================================
@@ -437,7 +445,7 @@ end;
 //==============================================================================
 class procedure THudLocalRoutines.HU_CheckConfigured;
 begin
-  if (GHeadsUp = nil) or (GScreen = nil) then
+  if not Assigned(GHeadsUp) or not Assigned(GScreen) or not Assigned(GRenderer) then
     I_Error('HU_CheckConfigured(): the heads-up display is not configured (HU_Configure)');
 end;
 
@@ -559,24 +567,16 @@ class function THudLocalRoutines.HU_TITLEY: integer;
 begin
 {$IF DEFINED(HERETIC)}
   result :=
-{$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG) * 157 div 200
-{$ELSE}157
-{$ENDIF} - THudRoutines.hu_font[0].height;
+GRenderer.ScaleY(157) - THudRoutines.hu_font[0].height;
 {$ELSEIF DEFINED(HEXEN)}
   result :=
-{$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG) * 150 div 200
-{$ELSE}150
-{$ENDIF} - THudRoutines.hu_font[0].height;
+GRenderer.ScaleY(150) - THudRoutines.hu_font[0].height;
 {$ELSEIF DEFINED(STRIFE)}
   result :=
-{$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG) * 160 div 200
-{$ELSE}160
-{$ENDIF} - THudRoutines.hu_font[0].height;
+GRenderer.ScaleY(160) - THudRoutines.hu_font[0].height;
 {$ELSE}
   result :=
-{$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG) * 167 div 200
-{$ELSE}167
-{$ENDIF} - THudRoutines.hu_font[0].height;
+GRenderer.ScaleY(167) - THudRoutines.hu_font[0].height;
 {$ENDIF}
 end;
 
@@ -589,24 +589,16 @@ class function THudLocalRoutines.HU_LEVELTIMEY: integer;
 begin
 {$IF DEFINED(HERETIC)}
   result :=
-{$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG) * 157 div 200
-{$ELSE}157
-{$ENDIF} - 2 * THudRoutines.hu_font[0].height;
+GRenderer.ScaleY(157) - 2 * THudRoutines.hu_font[0].height;
 {$ELSEIF DEFINED(HEXEN)}
   result :=
-{$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG) * 150 div 200
-{$ELSE}150
-{$ENDIF} - 2 * THudRoutines.hu_font[0].height - 1;
+GRenderer.ScaleY(150) - 2 * THudRoutines.hu_font[0].height - 1;
 {$ELSEIF DEFINED(STRIFE)}
   result :=
-{$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG) * 160 div 200
-{$ELSE}160
-{$ENDIF} - 2 * THudRoutines.hu_font[0].height;
+GRenderer.ScaleY(160) - 2 * THudRoutines.hu_font[0].height;
 {$ELSE}
   result :=
-{$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG) * 167 div 200
-{$ELSE}167
-{$ENDIF} - 2 * THudRoutines.hu_font[0].height;
+GRenderer.ScaleY(167) - 2 * THudRoutines.hu_font[0].height;
 {$ENDIF}
 end;
 
@@ -818,17 +810,13 @@ begin
   params.LineHeight := THudRoutines.hu_font[0].height + 1;
   params.StartChar := Ord(HU_FONTSTART);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  params.TitleX := HU_TITLEX
-{$IFDEF OPENGL} * TVideoRoutines.V_GetScreenWidth(SCN_FG) div 200
-{$ENDIF};
+  params.TitleX := GRenderer.ScaleTitleX(HU_TITLEX);
 {$ELSE}
   params.TitleX := HU_TITLEX;
 {$ENDIF}
   params.TitleY := THudLocalRoutines.HU_TITLEY;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  params.LevelTimeX := HU_LEVELTIMEX
-{$IFDEF OPENGL} * TVideoRoutines.V_GetScreenWidth(SCN_FG) div 200
-{$ENDIF};
+  params.LevelTimeX := GRenderer.ScaleTitleX(HU_LEVELTIMEX);
 {$ELSE}
   params.LevelTimeX := HU_LEVELTIMEX;
 {$ENDIF}
@@ -850,8 +838,6 @@ begin
 end;
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
 
-{$IFDEF OPENGL}
-
 //==============================================================================
 //
 // HU_Height
@@ -862,7 +848,6 @@ begin
   THudLocalRoutines.HU_CheckConfigured;
   result := GScreen.Height;
 end;
-{$ENDIF}
 {$ENDIF}
 {$IFDEF STRIFE}
 

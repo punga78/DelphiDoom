@@ -1202,6 +1202,8 @@ uses
   DelphiDoom.Engine.GlRendererMenu in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererMenu.pas',
   DelphiDoom.Engine.Renderer.Palette.Intf in '..\Base\DelphiDoom.Engine.Renderer.Palette.Intf.pas',
   DelphiDoom.Engine.GlRendererPalette in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererPalette.pas',
+  DelphiDoom.Engine.Renderer.Hud.Intf in '..\Base\DelphiDoom.Engine.Renderer.Hud.Intf.pas',
+  DelphiDoom.Engine.GlRendererHud in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererHud.pas',
   DelphiDoom.Engine.Screenshot.Intf in '..\Base\DelphiDoom.Engine.Screenshot.Intf.pas',
   DelphiDoom.Engine.Screenshot.Service in '..\Base\DelphiDoom.Engine.Screenshot.Service.pas',
   DelphiDoom.Engine.Platform.Intf in '..\Base\DelphiDoom.Engine.Platform.Intf.pas',
