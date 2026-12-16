@@ -106,6 +106,22 @@ type
     procedure DovrebbeStordireUnUnitaSenzaSpawn;
     [Test]
     procedure DovrebbeDareLeOpzioniEIlNomeDelPasso;
+    [Test]
+    procedure DovrebbeGirarsiOApriretUnaPortaAlClicDestro;
+    [Test]
+    procedure DovrebbeAvvisareConIlTestoDelRisultatoDellAzione;
+    [Test]
+    procedure DovrebbeAccendereUnaGranataSpendendoITempi;
+    [Test]
+    procedure DovrebbeAvvisareSeNonHaITempiPerAccenderla;
+    [Test]
+    procedure DovrebbeColpireDalMenuSpendendoITempi;
+    [Test]
+    procedure DovrebbeAvvisareSeNonHaITempiPerColpire;
+    [Test]
+    procedure DovrebbeDareLUccisioneAChiHaControllatoLaMente;
+    [Test]
+    procedure DovrebbePreparareLAttaccoPsionicoDalPulsante;
   end;
 
 implementation
@@ -711,6 +727,155 @@ begin
   Assert.IsTrue(FScene.Battlescape.PlayableUnitSelected);
   Assert.AreEqual(BA_NONE, FScene.Battlescape.CurrentActionType);
   Assert.IsTrue(FScene.Battlescape.PanicHandled);
+end;
+
+procedure TTestXcomBattlescapeGame.DovrebbeGirarsiOApriretUnaPortaAlClicDestro;
+begin
+  if not Ready then
+    Exit;
+  FScene.Battlescape.SecondaryAction(FSoldier.Position + TXcomPosition.Make(3, 0, 0));
+  Assert.IsTrue(FScene.Battlescape.CurrentAction.Target = FSoldier.Position + TXcomPosition.Make(3, 0, 0));
+  Assert.AreSame(FSoldier, FScene.Battlescape.CurrentAction.Actor);
+  Assert.IsFalse(FScene.Battlescape.CurrentAction.Strafe);
+end;
+
+procedure TTestXcomBattlescapeGame.DovrebbeAvvisareConIlTestoDelRisultatoDellAzione;
+begin
+  if not Ready then
+    Exit;
+  FScene.Battlescape.CurrentAction.Targeting := False;
+  FScene.Battlescape.CurrentAction.ResultText := 'STR_NO_LINE_OF_FIRE';
+  FScene.Battlescape.HandleNonTargetAction;
+  Assert.IsTrue(HasWarning('STR_NO_LINE_OF_FIRE'));
+  Assert.AreEqual('', FScene.Battlescape.CurrentAction.ResultText, 'the text is spent');
+end;
+
+procedure TTestXcomBattlescapeGame.DovrebbeAccendereUnaGranataSpendendoITempi;
+var
+  LGrenade: TXcomBattleItem;
+  LAction: TXcomBattleAction;
+begin
+  if not Ready then
+    Exit;
+  LGrenade := FScene.Give(FScene.BestRules(TXcomRuleItem.BT_GRENADE), FSoldier, 'STR_BELT');
+  LAction := FScene.Battlescape.CurrentAction;
+  LAction.Targeting := False;
+  LAction.ActionType := BA_PRIME;
+  LAction.Weapon := LGrenade;
+  LAction.Value := 2;
+  LAction.TimeUnits := 8;
+  FSoldier.SetTimeUnits(30);
+  FScene.Battlescape.HandleNonTargetAction;
+  Assert.IsTrue(HasWarning('STR_GRENADE_IS_ACTIVATED'));
+  Assert.AreEqual(2, LGrenade.FuseTimer);
+  Assert.AreEqual(22, FSoldier.TimeUnits);
+  Assert.AreEqual(BA_NONE, LAction.ActionType);
+end;
+
+procedure TTestXcomBattlescapeGame.DovrebbeAvvisareSeNonHaITempiPerAccenderla;
+var
+  LAction: TXcomBattleAction;
+begin
+  if not Ready then
+    Exit;
+  LAction := FScene.Battlescape.CurrentAction;
+  LAction.Targeting := False;
+  LAction.ActionType := BA_PRIME;
+  LAction.Weapon := FScene.Give(FScene.BestRules(TXcomRuleItem.BT_GRENADE), FSoldier, 'STR_BELT');
+  LAction.Value := 1;
+  LAction.TimeUnits := 50;
+  FSoldier.SetTimeUnits(5);
+  FScene.Battlescape.HandleNonTargetAction;
+  Assert.IsTrue(HasWarning('STR_NOT_ENOUGH_TIME_UNITS'));
+  Assert.AreEqual(-1, LAction.Weapon.FuseTimer, 'not primed');
+end;
+
+procedure TTestXcomBattlescapeGame.DovrebbeColpireDalMenuSpendendoITempi;
+var
+  LAction: TXcomBattleAction;
+begin
+  if not Ready then
+    Exit;
+  LAction := FScene.Battlescape.CurrentAction;
+  LAction.Targeting := False;
+  LAction.ActionType := BA_HIT;
+  LAction.TimeUnits := 10;
+  FSoldier.SetTimeUnits(40);
+  FScene.Battlescape.HandleNonTargetAction;
+  Assert.AreEqual(30, FSoldier.TimeUnits);
+  Assert.AreEqual(BA_HIT, LAction.ActionType, 'the melee step takes care of ending it');
+end;
+
+procedure TTestXcomBattlescapeGame.DovrebbeAvvisareSeNonHaITempiPerColpire;
+var
+  LAction: TXcomBattleAction;
+begin
+  if not Ready then
+    Exit;
+  LAction := FScene.Battlescape.CurrentAction;
+  LAction.Targeting := False;
+  LAction.ActionType := BA_HIT;
+  LAction.TimeUnits := 90;
+  FSoldier.SetTimeUnits(5);
+  FScene.Battlescape.HandleNonTargetAction;
+  Assert.IsTrue(HasWarning('STR_NOT_ENOUGH_TIME_UNITS'));
+  Assert.AreEqual(5, FSoldier.TimeUnits);
+end;
+
+procedure TTestXcomBattlescapeGame.DovrebbeDareLUccisioneAChiHaControllatoLaMente;
+var
+  LSlave: TXcomBattleUnit;
+  LVictim: TXcomBattleUnit;
+  LUnit: TXcomBattleUnit;
+  LKills: Integer;
+begin
+  if not Ready then
+    Exit;
+  LSlave := nil;
+  LVictim := nil;
+  for LUnit in FScene.Battle.Units do
+    if (LUnit.OriginalFaction = FACTION_HOSTILE) and (not LUnit.IsOut) then
+      if not Assigned(LSlave) then
+        LSlave := LUnit
+      else if not Assigned(LVictim) then
+        LVictim := LUnit;
+  Assert.IsNotNull(LVictim, 'the scenario has two aliens');
+  LSlave.ConvertToFaction(FACTION_PLAYER);
+  LSlave.MindControllerId := FSoldier.Id;
+  LKills := FSoldier.Statistics.Kills.Count;
+  LVictim.Damage(TXcomPosition.Make(0, 0, 0), 10000, 0, True);
+  FScene.Battlescape.CheckForCasualties(nil, LSlave);
+  Assert.AreEqual(LKills + 1, FSoldier.Statistics.Kills.Count, 'the kill is the soldier''s who controls the slave');
+  Assert.AreEqual(FSoldier.Id, LVictim.MurdererId);
+  Assert.AreEqual(1, FSoldier.Statistics.SlaveKills);
+end;
+
+procedure TTestXcomBattlescapeGame.DovrebbePreparareLAttaccoPsionicoDalPulsante;
+var
+  LUnit: TXcomBattleUnit;
+  LPsi: TXcomBattleUnit;
+begin
+  if not Ready then
+    Exit;
+  LPsi := nil;
+  for LUnit in FScene.Battle.Units do
+    if (not LUnit.IsOut) and Assigned(LUnit.GetSpecialWeapon(TXcomRuleItem.BT_PSIAMP)) then
+      LPsi := LUnit;
+  if not Assigned(LPsi) then
+  begin
+    TTestSkip.Ignore('No unit of the scenario has a psi amplifier');
+    Exit;
+  end;
+  FScene.Battle.SelectedUnit := LPsi;
+  FScene.Battlescape.PsiButtonAction;
+  Assert.IsTrue(FScene.Battlescape.CurrentAction.Targeting);
+  Assert.AreEqual(BA_PANIC, FScene.Battlescape.CurrentAction.ActionType);
+  Assert.IsTrue(FScene.Battlescape.CurrentAction.TimeUnits >= 0);
+  // with waypoints set the button is ignored (a misclick with a blaster launcher)
+  FScene.Battlescape.CurrentAction.ActionType := BA_LAUNCH;
+  FScene.Battlescape.CurrentAction.Waypoints.Add(TXcomPosition.Make(1, 1, 0));
+  FScene.Battlescape.PsiButtonAction;
+  Assert.AreEqual(BA_LAUNCH, FScene.Battlescape.CurrentAction.ActionType);
 end;
 
 end.
