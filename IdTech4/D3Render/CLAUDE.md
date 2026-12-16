@@ -76,8 +76,9 @@ mover), creato da `TD3GameComposition`.
   vecchia nota che diceva il contrario era sbagliata.
 - **Parita'**: `Tools\Verifica\255\Build-Harness-Shadow.ps1` (codice vero tagliato al momento, idlib della ricetta
   108, cartelle `%TEMP%\dd255shadow*`) rifa' i golden di `Tests\Data\D3Render\shadow`; zero differenze a Win32 e
-  Win64 (float entro 4 ULP). I dati non devono avere punti entro 0.1 dai piani della luce (x87 contro SSE) e i bordi
-  con gli stessi due piani si confrontano ordinati (`qsort` non stabile nel C++).
+  Win64 (float entro 4 ULP). I dati non devono avere punti entro 0.1 dai piani della luce (x87 contro SSE); tutte le
+  righe `EDGE` e tutte le quad di silhouette dei volumi si confrontano come insiemi (`qsort` non stabile nel C++);
+  `R_DuplicateMirroredVertexes` non e' coperto dal harness (scenari senza polarita' miste).
 - **`noSelfShadow` dell'entita'** non e' nei parametri: `includeBackFaces` usa `LightEffectsBackSides` della luce,
   `ReceivesLightingOnBackSides` del materiale (nuovi campi di `TD3MaterialInfo`) e `noShadow`.
 

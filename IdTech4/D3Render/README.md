@@ -147,9 +147,14 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
   fuori dal box, due cubi di cui uno fuori, quadrato aperto con un triangolo degenere verso la luce e di spalle).
   Golden in `...\shadow\golden`: frustum d'ombra, pulizia, facing, cull bits, superficie di luce, volume turbo VP e
   CPU, volume statico, superficie di luce differita dopo l'ombra. **Zero differenze a Win32 e Win64**: indici, byte e
-  conteggi uguali, float entro 4 ULP. L'unica cosa confrontata in ordine ordinato sono i bordi di silhouette con gli
-  stessi due piani (e le loro quad): il `qsort` dell'originale non li tiene in ordine (bcc32c e MSVC differiscono),
-  `Framework\Models` tiene l'ordine di definizione. Piu' un test di chiusura: il volume CPU del cubo e' chiuso.
+  conteggi uguali, float entro 4 ULP. Si confrontano come insiemi (righe ordinate prima del confronto) **tutte** le
+  righe `EDGE` e **tutte** le quad di silhouette di ogni volume (i primi `noCaps` indici, sei per bordo): il `qsort`
+  dell'originale non tiene in ordine i bordi con gli stessi due piani (bcc32c e MSVC differiscono) e
+  `Framework\Models` tiene l'ordine di definizione; l'ordine dei bordi a piani diversi e' provato a parte dal golden
+  `SilEdgeParity` di `Framework\Models`. **Non coperto**: `R_DuplicateMirroredVertexes` (la pulizia del harness non lo
+  fa, `TD3ModelsSurfaceCleanup` si'; gli 8 scenari non hanno polarita' delle texture miste, quindi qui non agisce: il
+  passo da solo e' provato dal golden del deform di `Framework\Models`, non insieme alla geometria di luci e ombre).
+  Piu' un test di chiusura: il volume CPU del cubo e' chiuso.
 - **Geometria su mars_city1 vero**: un secondo mondo con `TD3RenderModelFactory.CreateSurfaceCleanup`, nelle 8
   direzioni: 1203 superfici di luce (1999 senza geometria) con 50661 dei 153246 indici delle loro superfici, 90
   ombre (273 senza geometria): 18 volumi turbo, tutti chiusi per posizione, 0 statici, 72 prelight con il volume del
