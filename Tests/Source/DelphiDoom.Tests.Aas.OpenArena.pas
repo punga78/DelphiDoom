@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Aas.OpenArena;
 
+{$I DelphiDoom.Tests.inc}
+
 {$Q-}
 {$R-}
 
@@ -45,6 +47,9 @@ uses
   DelphiDoom.Aas.HeaderCipher, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Aas.Support;
 
 const
+  SOpenArenaMissing = 'OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata';
+
+const
   PAKS: array[0..2] of string = ('pak6-misc.pk3', 'pak6-patch085.pk3', 'pak6-patch088.pk3');
 
 type
@@ -65,7 +70,7 @@ begin
   if not TDirectory.Exists(Result) then
     Result := TTestFiles.FindUp('Reference\openarena\openarena-0.8.8\baseoa', True);
   if (Result = '') or not TDirectory.Exists(Result) then
-    raise ETestIgnored.Create('OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata');
+    raise ETestIgnored.Create(SOpenArenaMissing);
 end;
 
 procedure VisitAll(const AFolder: string; const AVisit: TVisit);

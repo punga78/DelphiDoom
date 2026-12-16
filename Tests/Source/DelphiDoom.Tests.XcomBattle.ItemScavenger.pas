@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattle.ItemScavenger;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses

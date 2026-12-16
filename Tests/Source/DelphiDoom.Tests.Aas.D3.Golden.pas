@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Aas.D3.Golden;
 
+{$I DelphiDoom.Tests.inc}
+
 {$Q-}
 {$R-}
 

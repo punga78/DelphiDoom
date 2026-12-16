@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattle.ProjectileFlyState;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses

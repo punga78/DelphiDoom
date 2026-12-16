@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Aas.Route.Golden;
 
+{$I DelphiDoom.Tests.inc}
+
 {$Q-}
 {$R-}
 
@@ -67,6 +69,10 @@ uses
   DelphiDoom.Tests.Aas.Move.Scenario;
 
 const
+  SOpenArenaMissing = 'OpenArena non c''e'': prova ignorata';
+  SRouteGoldensMissing = 'DELPHIDOOM_ROUTE_GOLDENS non c''e'': prova ignorata';
+
+const
   // 1 MB + 20000 bytes: the routing keeps at most 20000 bytes of cache (see Make-Golden.ps1)
   SMALL_LIMIT = 1048576 + 20000;
   PAKS: array[0..2] of string = ('pak6-misc.pk3', 'pak6-patch085.pk3', 'pak6-patch088.pk3');
@@ -95,7 +101,7 @@ begin
   if not TDirectory.Exists(LBase) then
     LBase := TTestFiles.FindUp('Reference\openarena\openarena-0.8.8\baseoa', True);
   if (LBase = '') or not TDirectory.Exists(LBase) then
-    raise ETestIgnored.Create('OpenArena non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SOpenArenaMissing);
   // the later paks replace the earlier ones (the C tool extracts them in order and keeps the last)
   Result := nil;
   for LPak in PAKS do
@@ -213,7 +219,7 @@ var
 begin
   LFolder := GetEnvironmentVariable('DELPHIDOOM_ROUTE_GOLDENS');
   if (LFolder = '') or not TDirectory.Exists(LFolder) then
-    raise ETestIgnored.Create('DELPHIDOOM_ROUTE_GOLDENS non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SRouteGoldensMissing);
   LCount := 0;
   for LFile in TDirectory.GetFiles(LFolder, 'route_*.golden.txt') do
   begin
@@ -250,7 +256,7 @@ var
 begin
   LFolder := GetEnvironmentVariable('DELPHIDOOM_ROUTE_GOLDENS');
   if (LFolder = '') or not TDirectory.Exists(LFolder) then
-    raise ETestIgnored.Create('DELPHIDOOM_ROUTE_GOLDENS non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SRouteGoldensMissing);
   LCount := 0;
   for LFile in TDirectory.GetFiles(LFolder, 'move_*.golden.txt') do
   begin

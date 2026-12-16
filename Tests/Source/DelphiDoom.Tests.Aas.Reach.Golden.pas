@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Aas.Reach.Golden;
 
+{$I DelphiDoom.Tests.inc}
+
 {$Q-}
 {$R-}
 
@@ -64,6 +66,11 @@ uses
   DelphiDoom.Tests.Aas.Reach.Worlds;
 
 const
+  SOpenArenaMissing = 'OpenArena non c''e'': prova ignorata';
+  SReachGoldensMissing = 'DELPHIDOOM_REACH_GOLDENS non c''e'': prova ignorata';
+  SWriteWorldsMissing = 'DELPHIDOOM_WRITE_WORLDS non c''e'': prova ignorata';
+
+const
   AAS_PAKS: array[0..2] of string = ('pak6-misc.pk3', 'pak6-patch085.pk3', 'pak6-patch088.pk3');
   BSP_PAKS: array[0..3] of string = ('pak1-maps.pk3', 'pak6-misc.pk3', 'pak6-patch085.pk3', 'pak6-patch088.pk3');
 
@@ -91,7 +98,7 @@ begin
   if not TDirectory.Exists(LBase) then
     LBase := TTestFiles.FindUp('Reference\openarena\openarena-0.8.8\baseoa', True);
   if (LBase = '') or not TDirectory.Exists(LBase) then
-    raise ETestIgnored.Create('OpenArena non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SOpenArenaMissing);
   // the later paks replace the earlier ones (the C tool extracts them in order and keeps the last)
   Result := nil;
   for LPak in APaks do
@@ -193,7 +200,7 @@ var
 begin
   LFolder := GetEnvironmentVariable('DELPHIDOOM_REACH_GOLDENS');
   if (LFolder = '') or not TDirectory.Exists(LFolder) then
-    raise ETestIgnored.Create('DELPHIDOOM_REACH_GOLDENS non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SReachGoldensMissing);
   LCount := 0;
   for LFile in TDirectory.GetFiles(LFolder, 'reach_*.golden.txt') do
   begin
@@ -226,7 +233,7 @@ var
 begin
   LFolder := GetEnvironmentVariable('DELPHIDOOM_WRITE_WORLDS');
   if LFolder = '' then
-    raise ETestIgnored.Create('DELPHIDOOM_WRITE_WORLDS non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SWriteWorldsMissing);
   ForceDirectories(LFolder);
   for LVariant := 1 to TAasReachWorlds.Count do
     TFile.WriteAllBytes(TPath.Combine(LFolder, 'world' + IntToStr(LVariant) + '.aas'), TAasReachWorlds.Bytes(LVariant));

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattle.UnitWalkState;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses

@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattle.BattleUnit;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses

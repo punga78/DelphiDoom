@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattle.ExplosionState;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses

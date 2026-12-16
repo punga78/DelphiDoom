@@ -6,7 +6,7 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 
 | Libreria | Copertura | Righe coperte / totali | Test passati | Esito |
 |---|---|---|---|---|
-| Aas | 81% | 6889 / 8433 | 322 | verde |
+| Aas | 95% | 8058 / 8433 | 341 (+5 ignorati) | verde |
 | Acs | 94% | 1961 / 2077 | 161 | verde |
 | Actions | 98% | 151 / 153 | 45 | verde |
 | ActorDef | 95% | 1676 / 1757 | 102 | verde |
@@ -105,7 +105,7 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | VoxelEditor | 98% | 2276 / 2321 | 215 | verde |
 | Wad | 94% | 2723 / 2881 | 376 | verde |
 | War | 97% | 15910 / 16257 | 1916 | verde |
-| XcomBattle | 82% | 8818 / 10666 | 138 | verde |
+| XcomBattle | 90% | 9634 / 10666 | 325 | verde |
 | XcomBattleStates | 90% | 3918 / 4351 | 226 | verde |
 | XcomDebriefing | 88% | 1492 / 1693 | 52 | verde |
 | XcomEngine | 90% | 4774 / 5285 | 1315 | verde |
@@ -140,8 +140,6 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | GameHost | 53% | piattaforma dei giochi: finestra, DirectDraw/OpenGL e dispositivi veri non si provano con DUnitX |
 | XcomGeoscape | 53% | disegno e stati del Geoscape: richiedono le risorse di UFO e il motore grafico |
 | D3Game | 88% | misura corretta il 2026-12-15 (vedi Note): 89% senza le unit della figura articolata (`AF*`, `Physics.AF`, di un altro lavoro). Restano `PhysicsRigidBody` (69%), `AI` (75%), `Physics.Monster` (76%), `AI.Movement` (75%), `AI.PathPredictor` (62%), `AI.Kick` (29%), rami di errore e di bind di `Entity`: servono scene con AAS, contatti e corpi rigidi veri |
-| Aas | 81% | raggiungibilita' (`Reach.Step`, `Swim`, `JumpPad`, `Grapple`, `FuncBobbing`) e `Move.Movement` richiedono mappe AAS vere o costruite con molta geometria |
-| XcomBattle | 82% | `Model` (80%), `BattlescapeGame` (73%), `UnitFallState` (0%), `UnitDeployer`, `ProjectileFlyState`, `ItemScavenger`: servono battaglie vere (dati di TFTD) e un `IXcomBattlescapeGame` completo; nessun test sintetico esiste per gli stati |
 | XcomDebriefing | 88% | `Calculator` (84%), `Debriefer` (0%), `Scorer`, `ManageAlienContainmentState`: servono una battaglia salvata e lo schermo del motore |
 | Xcom Geoscape, Menu, Ui, Battlescape | 75%, 28%, 81%, 33% | misura di `XcomTour` su `Games\Xcom\<Area>` (2026-12-16; Basescape 89%); il progetto `Xcom` non e' misurabile (0 righe: nessuna unit collegata nella mappa); Menu e Battlescape richiedono schermate e risorse di UFO |
 | Q3Host, Q3Render, Quake3 | 87-89% | chiamate di sistema di Quake III e renderer: servono i dati di OpenArena |
@@ -154,3 +152,5 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 - **Platform**: da 85% a 90% con i test della sonda su disco (cartelle temporanee). Restano scoperti `WindowsClipboard` e `WindowsDisplayDpi`: chiamano API di Windows sul sistema reale (clipboard, monitor).
 - **D3Game**: la misura del 72% contava solo le 14 unit che il `.dpr` di `Tests.D3Game` elenca; la cartella ha 177 unit con codice e la maggior parte e' provata da `Tests.D3Host` (e da `Tests.D3Game` stesso, che le compila tramite `Local`). La cifra giusta e' l'unione dei due progetti sulla cartella intera: `Tools\Copertura.ps1 -Test D3Game -Cartella IdTech4\D3Game` e `-Test D3Host -Cartella IdTech4\D3Game` (due esecuzioni, le righe coperte in una delle due contano). Prima: 83,8% (11401 / 13600); dopo i test nuovi (`ViewFov`, `PlayerJournal`, `TD3SkillMapSteps`, `ScriptWorld`, `ScriptHost`, `ActorEvents` con la testa, i canali, i giunti, la luce, le chiavi e i suoni, `Moveable`, `AIWander`, `kickObstacles`): 88,3% (12015 / 13600), 89,6% senza le unit `AF*` e `Physics.AF` (858 / 1147 righe, escluse dall'altro lavoro). Win32 e Win64 verdi.
 - **Metodo (2026-12-16)**: la misura con le sole unit elencate nel `.dpr` di test (prima colonna delle misure del 2026-12-15) sottostimava Greed: sull'intera cartella `Games\Greed` (`-Cartella Games\Greed`, 16990 righe) la copertura e' 90%. Per le librerie Xcom la cartella e' `Games\Xcom\<Nome>`. Una misura di Greed dura circa 20 minuti: lanciarla senza `timeout` brevi.
+- **XcomBattle (2026-12-16)**: da 82% a 90% (9634 righe su 10666, 325 test, 0 falliti a Win32 e a Win64) con Tests\Source\DelphiDoom.Tests.XcomBattle.Scene (una battaglia in corso vera: TXcomBattlescapeGame, vista nulla, IA e reazione di fuoco sul salvataggio Tests\Data\XcomBattle\bg\g03_2\start.sav.gz, con le regole di TFTD da Reference\_dati; regole degli oggetti fatte a mano da YAML, MakeRules; senza i dati le prove sono ignorate come quelle Real*). Nuove fixture: UnitFallState (era 0%), ItemScavenger (la attrazione degli oggetti di TFTD e' al piu' 4: la raccolta si prova con regole fatte a mano), BattlescapeGame (fine del turno, limite di turni, riserva dei TU, annullamenti, waypoint, sonda mentale, psionica, conferma del tiro, menu delle azioni), BattleUnit, ProjectileFlyState, UnitWalkState, PathfindingPreview, ExplosionState, SavedBattle (fuoco e fumo al turno, ripresa dei sensi, morale, nodi), TileYaml. Restano sotto il 90% singole unit: UnitDeployer (veicoli, loadWeapons), MapGenerator (comandi di script e difesa della base), Model (costruttore da soldato, serializzazione binaria), AIThinker (lanciamissili e granate), TileEngine. Nessun difetto di produzione trovato. Il progetto di test va eseguito con --exitbehavior:Continue fuori da una console (altrimenti aspetta Invio) e, se altri eseguibili di test girano insieme, con --xmlfile:<altro file> (scrivono tutti dunitx-results.xml).
+- **Aas (2026-12-16)**: la misura del 81% non vedeva i dati di OpenArena: le prove di raggiungibilita', percorsi e cluster li cercavano solo con il percorso relativo all'eseguibile (..\..\..\..\Reference\openarena), che da un worktree non c'e'. Ora provano anche TTestFiles.FindUp (come Tests.XcomBattle con TFTD): con la cartella Reference\openarena del repository la copertura e' **95%** (8058 righe su 8433, 341 test passati e 5 ignorati, a Win32 e a Win64), senza e' ancora 81%. Nessun test nuovo e nessun file di OpenArena nel repository; senza i dati restano ignorati. Restano senza prova che non dipenda da quei dati Reach.Step, Move.Movement, Reach.FuncBobbing, Reach.Jump, JumpPad, Route.Alternative: servirebbero geometrie AAS sintetiche (facce, spigoli e aree costruiti a mano, oltre alla fila di scatole di TAasSample).

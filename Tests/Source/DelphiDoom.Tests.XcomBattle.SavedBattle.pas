@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattle.SavedBattle;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses

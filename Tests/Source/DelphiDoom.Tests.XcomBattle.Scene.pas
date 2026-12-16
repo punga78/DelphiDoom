@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattle.Scene;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
@@ -24,13 +26,6 @@ uses
   DelphiDoom.Tests.XcomMod.RealData, DelphiDoom.Tests.XcomBattle.RealBattle;
 
 type
-  /// <summary>The sizes of the shared sets that the rules of the tests ask for</summary>
-  TSceneSharedResources = class(TInterfacedObject, IXcomSharedResources)
-  public
-    function MaxSharedSounds(const ASet: string): Integer;
-    function MaxSharedFrames(const ASet: string): Integer;
-  end;
-
   /// <summary>
   ///   A real battlescape game (null view, AI, reaction fire) over the battle that a scenario of
   ///   Tests\Data\XcomBattle\bg saved at its start. Owns everything it creates
@@ -65,15 +60,23 @@ type
     /// <summary>The same with the options of the battle given</summary>
     class function TryCreate(const AScenario: string; const AOptions: TXcomBattleOptions): TXcomBattleScene;
       overload; static;
+    /// <summary>Frees the battlescape game, the thinker and the battle.</summary>
     destructor Destroy; override;
     /// <summary>The ruleset of TFTD</summary>
     class function Ruleset: TXcomRuleset; static;
+    /// <summary>The saved battle.</summary>
     property Battle: TXcomSavedBattleGame read FBattle;
+    /// <summary>The tile engine.</summary>
     property Engine: TXcomTileEngine read FEngine;
+    /// <summary>The pathfinding.</summary>
     property Pathfinding: TXcomPathfinding read FPathfinding;
+    /// <summary>The view that records what the game asks of the screen.</summary>
     property View: TXcomBattleNullView read FView;
+    /// <summary>The game in progress.</summary>
     property Battlescape: TXcomBattlescapeGame read FBattlescape;
+    /// <summary>The thinking of the AI.</summary>
     property Thinker: TXcomAIThinker read FThinker;
+    /// <summary>The random numbers of the battle.</summary>
     property Random: IXcomRandom read FRandom;
     /// <summary>The first unit of the faction that is alive, of size 1 and walks, or nil</summary>
     function FindWalker(AFaction: Integer): TXcomBattleUnit;
@@ -92,6 +95,16 @@ type
   end;
 
 implementation
+
+type
+  /// <summary>The sizes of the shared sets that the rules of the tests ask for</summary>
+  TSceneSharedResources = class(TInterfacedObject, IXcomSharedResources)
+  public
+    /// <summary>The number of sounds of a shared set.</summary>
+    function MaxSharedSounds(const ASet: string): Integer;
+    /// <summary>The number of frames of a shared set.</summary>
+    function MaxSharedFrames(const ASet: string): Integer;
+  end;
 
 class destructor TXcomBattleScene.Destroy;
 begin

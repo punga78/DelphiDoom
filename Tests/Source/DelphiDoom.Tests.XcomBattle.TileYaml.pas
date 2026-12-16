@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattle.TileYaml;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses

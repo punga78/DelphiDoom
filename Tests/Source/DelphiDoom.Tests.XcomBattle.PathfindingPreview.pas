@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.XcomBattle.PathfindingPreview;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses

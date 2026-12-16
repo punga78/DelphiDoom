@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Aas.Cluster.Golden;
 
+{$I DelphiDoom.Tests.inc}
+
 {$Q-}
 {$R-}
 
@@ -55,6 +57,10 @@ uses
   System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Aas.Sample, DelphiDoom.Tests.Aas.Cluster.Scenario;
 
 const
+  SClusterGoldensMissing = 'DELPHIDOOM_CLUSTER_GOLDENS non c''e'': prova ignorata';
+  SOpenArenaMissing = 'OpenArena non c''e'': prova ignorata';
+
+const
   PAKS: array[0..2] of string = ('pak6-misc.pk3', 'pak6-patch085.pk3', 'pak6-patch088.pk3');
 
 { TTestAasClusterGolden }
@@ -81,7 +87,7 @@ begin
   if not TDirectory.Exists(LBase) then
     LBase := TTestFiles.FindUp('Reference\openarena\openarena-0.8.8\baseoa', True);
   if (LBase = '') or not TDirectory.Exists(LBase) then
-    raise ETestIgnored.Create('OpenArena non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SOpenArenaMissing);
   // the later paks replace the earlier ones
   Result := nil;
   for LPak in PAKS do
@@ -179,7 +185,7 @@ var
 begin
   LFolder := GetEnvironmentVariable('DELPHIDOOM_CLUSTER_GOLDENS');
   if (LFolder = '') or not TDirectory.Exists(LFolder) then
-    raise ETestIgnored.Create('DELPHIDOOM_CLUSTER_GOLDENS non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SClusterGoldensMissing);
   LCount := 0;
   FDataFolder := LFolder + PathDelim;
   try
