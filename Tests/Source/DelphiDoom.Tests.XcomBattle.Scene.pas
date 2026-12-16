@@ -61,7 +61,10 @@ type
   public
     class destructor Destroy;
     /// <summary>nil when the data of TFTD are not on this machine</summary>
-    class function TryCreate(const AScenario: string): TXcomBattleScene; static;
+    class function TryCreate(const AScenario: string): TXcomBattleScene; overload; static;
+    /// <summary>The same with the options of the battle given</summary>
+    class function TryCreate(const AScenario: string; const AOptions: TXcomBattleOptions): TXcomBattleScene;
+      overload; static;
     destructor Destroy; override;
     /// <summary>The ruleset of TFTD</summary>
     class function Ruleset: TXcomRuleset; static;
@@ -152,6 +155,11 @@ begin
 end;
 
 class function TXcomBattleScene.TryCreate(const AScenario: string): TXcomBattleScene;
+begin
+  Result := TryCreate(AScenario, TXcomBattleOptions.Default);
+end;
+
+class function TXcomBattleScene.TryCreate(const AScenario: string; const AOptions: TXcomBattleOptions): TXcomBattleScene;
 var
   LFolder: string;
   LBytes: TBytes;
@@ -193,7 +201,7 @@ begin
     Result.FView := TXcomBattleNullView.Create;
     Result.FViewRef := Result.FView;
     Result.FBattlescape := TXcomBattlescapeGame.Create(Result.FBattle, Result.FEngine, Result.FPathfinding, FRuleset,
-      TXcomBattleOptions.Default, Result.FView, Result.FGame.Difficulty);
+      AOptions, Result.FView, Result.FGame.Difficulty);
     LConfig.DifficultyCoefficient := FRuleset.Settings.DifficultyCoefficient[Result.FGame.Difficulty];
     LConfig.TurnUseGrenade := FRuleset.Settings.TurnAIUseGrenade;
     LConfig.TurnUseBlaster := FRuleset.Settings.TurnAIUseBlaster;
