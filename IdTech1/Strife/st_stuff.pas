@@ -477,10 +477,10 @@ begin
         TStatusBarData.plyr.mo.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 
       TStatusBarData.plyr.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
-      TStatusBarData.plyr._message := ShortString(STSTR_DQDON);
+      TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_DQDON);
     end
     else
-      TStatusBarData.plyr._message := ShortString(STSTR_DQDOFF);
+      TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_DQDOFF);
   end
   else
   begin
@@ -503,7 +503,7 @@ begin
   if (TGameSession.GameState = GS_LEVEL) and (TStatusBarData.plyr.mo <> nil) then
   begin
     TStrifeMonsterActions.P_Massacre;
-    TStatusBarData.plyr._message := ShortString(STSTR_MASSACRE);
+    TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_MASSACRE);
   end;
 end;
 
@@ -519,9 +519,9 @@ begin
 
   TStatusBarData.plyr.cheats := TStatusBarData.plyr.cheats xor CF_LOWGRAVITY;
   if TStatusBarData.plyr.cheats and CF_LOWGRAVITY <> 0 then
-    TStatusBarData.plyr._message := STSTR_LGON
+    TStatusBarData.plyr._message := TStrifeTexts.STSTR_LGON
   else
-    TStatusBarData.plyr._message := ShortString(STSTR_LGOFF);
+    TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_LGOFF);
 end;
 
 //==============================================================================
@@ -549,7 +549,7 @@ begin
   for i := 0 to Ord(NUMAMMO) - 1 do
     TStatusBarData.plyr.ammo[i] := TStatusBarData.plyr.maxammo[i];
 
-  TStatusBarData.plyr._message := ShortString(STSTR_FAADDED);
+  TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_FAADDED);
 end;
 
 //==============================================================================
@@ -569,7 +569,7 @@ begin
   for i := 0 to Ord(NUMCARDS) - 1 do
     TStatusBarData.plyr.cards[i] := true;
 
-  TStatusBarData.plyr._message := ShortString(STSTR_KFAADDED);
+  TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_KFAADDED);
 end;
 
 //==============================================================================
@@ -587,7 +587,7 @@ begin
   for i := 0 to Ord(NUMCARDS) - 1 do
     TStatusBarData.plyr.cards[i] := true;
 
-  TStatusBarData.plyr._message := ShortString(STSTR_KEYSADDED);
+  TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_KEYSADDED);
 end;
 
 //==============================================================================
@@ -617,12 +617,12 @@ begin
 
   if TStatusBarData.plyr.cheats and CF_NOCLIP <> 0 then
   begin
-    TStatusBarData.plyr._message := ShortString(STSTR_NCON);
+    TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_NCON);
     TStatusBarData.plyr.mo.flags := TStatusBarData.plyr.mo.flags or MF_NOCLIP
   end
   else
   begin
-    TStatusBarData.plyr._message := ShortString(STSTR_NCOFF);
+    TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_NCOFF);
     TStatusBarData.plyr.mo.flags := TStatusBarData.plyr.mo.flags and not MF_NOCLIP
   end
 end;
@@ -956,13 +956,13 @@ begin
       // 'mus' cheat for changing music
       else if check_cheat(@cheat_mus, Chr(ev.data1)) then
       begin
-        TStatusBarData.plyr._message := ShortString(STSTR_MUS);
+        TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_MUS);
         TEngineCheatRoutines.cht_GetParam(@cheat_mus, buf);
 
         musnum := (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0');
 
         if (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0') > 35 then
-            TStatusBarData.plyr._message := STSTR_NOMUS
+            TStatusBarData.plyr._message := TStrifeTexts.STSTR_NOMUS
         else
           TSoundRoutines.S_ChangeMusic(musnum, true);
       end
@@ -985,7 +985,7 @@ begin
             TStatusBarData.plyr.powers[i] := TDelphiRoutines.intval(i <> 1)
           else
             TInterRoutines.P_GivePower(TStatusBarData.plyr, i);
-          TStatusBarData.plyr._message := ShortString(STSTR_BEHOLDX);
+          TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_BEHOLDX);
         end;
       end;
 
@@ -1028,7 +1028,7 @@ begin
       else if check_cheat(@cheat_powerup[ST_PUMPUP], Chr(ev.data1)) then
       begin
         // 'behold' power-up menu
-        TStatusBarData.plyr._message := ShortString(STSTR_BEHOLD);
+        TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_BEHOLD);
         result := false;
         exit;
       end
@@ -1043,13 +1043,13 @@ begin
         TEngineCheatRoutines.cht_GetParam(@cheat_clev, buf);
         if length(buf) >= 2 then
         begin
-          TStatusBarData.plyr._message := ShortString(STSTR_WLEV);
+          TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_WLEV);
 
           map := (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0');
 
           if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(map)) > -1 then
           begin
-            TStatusBarData.plyr._message := ShortString(STSTR_CLEV);
+            TStatusBarData.plyr._message := ShortString(TStrifeTexts.STSTR_CLEV);
             TGameRoutines.G_RiftExitLevel(map, 0, TStatusBarData.plyr.mo.angle);
           end;
         end;

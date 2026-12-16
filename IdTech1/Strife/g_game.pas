@@ -2195,7 +2195,7 @@ begin
 
   // [STRIFE]: custom message logic
   if APath <> savepath then
-    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(GGSAVED);
+    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.GGSAVED);
 
   // draw the pattern into the back screen
 {$IFNDEF OPENGL}
@@ -2284,7 +2284,7 @@ begin
 
   if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LMap)) > -1 then
   begin
-    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
+    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TStrifeTexts.STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LMap);
     TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
   end
