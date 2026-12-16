@@ -21,7 +21,8 @@ uses
   DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomEngine.TrueColor.Intf, DelphiDoom.XcomEngine.Screen,
   DelphiDoom.XcomUi.Text, DelphiDoom.XcomBattle.Action, DelphiDoom.XcomMod.MapBlock,
   DelphiDoom.XcomBattlescape.WalkSmoother, DelphiDoom.XcomBattlescape.SpritePhase,
-  DelphiDoom.XcomBattlescape.CameraGlide;
+  DelphiDoom.XcomBattlescape.CameraGlide, DelphiDoom.XcomSurface.Hd.Intf, DelphiDoom.XcomSurface.HdSpriteIndex,
+  DelphiDoom.XcomSurface.HdSpritePainter;
 
 type
   /// <summary>
@@ -62,7 +63,16 @@ type
     /// <summary>The walking phase the pictures of the units show, made with FWalkSmoother (nil otherwise)</summary>
     FSpritePhase: TXcomSpritePhase;
     FCameraGlide: TXcomCameraGlide;
+    /// <summary>The frames of the sets that the HD pack has, made the first time the pack is used (nil otherwise)</summary>
+    FHdIndex: TXcomHdSpriteIndex;
+    /// <summary>The pack the index was made from</summary>
+    FHdCatalog: IXcomHdCatalog;
+    FHdPainter: TXcomHdSpritePainter;
+    /// <summary>The last draw left sprites of the HD pack to lay over the frame</summary>
+    FHdSeen: Boolean;
     procedure PrepareOverlay;
+    procedure PrepareHdSprites;
+    procedure LeaveHdSprites(ATarget: TXcomSurface);
     function Effects: TXcomMapEffects;
     procedure PrepareWalkSmoother;
     procedure PrepareCameraGlide;
@@ -123,7 +133,8 @@ implementation
 uses
   System.Math, DelphiDoom.XcomEngine.RuleInterface, DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomBattle.Types,
   DelphiDoom.XcomBattle.CrosshairAccuracy, DelphiDoom.XcomBattleStates.OffsetBlit,
-  DelphiDoom.XcomEngine.SmoothingOptions, DelphiDoom.XcomEngine.Ticks, DelphiDoom.XcomEngine.LightingOptions;
+  DelphiDoom.XcomEngine.SmoothingOptions, DelphiDoom.XcomEngine.Ticks, DelphiDoom.XcomEngine.LightingOptions,
+  DelphiDoom.XcomEngine.HdSpriteOptions, DelphiDoom.XcomSurface.SurfaceSet, DelphiDoom.XcomBattlescape.Sprites.Intf;
 
 const
   SCROLL_INTERVAL = 15;
@@ -224,6 +235,9 @@ begin
   FSpritePhase.Free;
   FMap.CameraGlide := nil;
   FCameraGlide.Free;
+  FMap.HdPainter := nil;
+  FHdPainter.Free;
+  FHdIndex.Free;
   FObstacleTimer.Free;
   FScrollKeyTimer.Free;
   FScrollMouseTimer.Free;
@@ -317,12 +331,14 @@ begin
   PrepareOverlay;
   PrepareWalkSmoother;
   PrepareCameraGlide;
+  PrepareHdSprites;
   FMap.UpdateFieldOfView;
   FMap.PathPreviewed := FSession.Pathfinding.PathPreviewed;
   FMap.NumberedWaypoints := Assigned(FIsLaunchAction) and FIsLaunchAction();
   // the steps of the battle change what is shown without telling: the map is drawn again every time
   FMap.Invalidate;
   FHiddenMovement := not FMap.Draw;
+  FHdSeen := Assigned(FMap.HdPainter) and (not FHiddenMovement) and FMap.HdPainter.EndFrame(FMap.Surface);
   if FHiddenMovement then
   begin
     // the message is not drawn here: it goes on the target by Blit, so that its text can be drawn at the
@@ -431,12 +447,68 @@ begin
     LLayers.AddSmoothLayer(ATarget, X, Y, Width, Min(Height, FVisibleMapHeight));
 end;
 
+procedure TXcomMapWidget.PrepareHdSprites;
+var
+  LScreen: TXcomScreen;
+  LLayers: IXcomTintLayers;
+  LCatalog: IXcomHdCatalog;
+  LSprites: IXcomBattleSprites;
+begin
+  FMap.HdPainter := nil;
+  LScreen := FState.Host.Screen;
+  LCatalog := FState.Host.HdSprites;
+  // the 8 bit path, or no pack, or the setting off: the map tells nobody
+  if (not Assigned(LScreen)) or (not Assigned(LCatalog))
+    or (not TXcomHdSpriteOptions.HdSprites(FState.Host.Options)) then
+    Exit;
+  LLayers := LScreen.TintLayers;
+  if (not Assigned(LLayers)) or (LLayers.TintScale < 2) then
+    Exit;
+  if (not Assigned(FHdIndex)) or (FHdCatalog <> LCatalog) then
+  begin
+    FreeAndNil(FHdPainter);
+    FreeAndNil(FHdIndex);
+    FHdCatalog := LCatalog;
+    FHdIndex := TXcomHdSpriteIndex.Create(LCatalog);
+    LSprites := FSession.Graphics.Sprites;
+    FHdIndex.Build(
+      function(const AName: string): TXcomSurfaceSet
+      begin
+        Result := LSprites.SurfaceSet(AName);
+      end,
+      function(const AName: string; AIndex: Integer): TXcomSurface
+      begin
+        Result := LSprites.TerrainFrame(AName, AIndex);
+      end);
+    FHdPainter := TXcomHdSpritePainter.Create(FHdIndex);
+  end;
+  FHdPainter.BeginFrame(Width, Height, LLayers.TintScale, LScreen.Palette^);
+  FMap.HdPainter := FHdPainter;
+end;
+
+procedure TXcomMapWidget.LeaveHdSprites(ATarget: TXcomSurface);
+var
+  LScreen: TXcomScreen;
+  LLayers: IXcomTintLayers;
+begin
+  LScreen := FState.Host.Screen;
+  if (not FHdSeen) or (not Assigned(FMap.HdPainter)) or FHiddenMovement or (not Visible) or Hidden
+    or (not Assigned(LScreen)) or (ATarget <> LScreen.GetSurface) then
+    Exit;
+  LLayers := LScreen.TintLayers;
+  // the pictures of the pack go over the frame where the map still shows what it drew; only the part the panel of
+  // the icons leaves free (a pixel of the panel with the index of the tile under it would take the picture)
+  if Assigned(LLayers) and (LLayers.TintScale = FHdPainter.Scale) then
+    LLayers.AddTintLayer(ATarget, X, Y, Width, Min(Height, FVisibleMapHeight), FHdPainter.Tints, FHdPainter.Version);
+end;
+
 procedure TXcomMapWidget.Blit(ATarget: TXcomSurface);
 begin
   Redraw := True;
   inherited Blit(ATarget);
   LeaveBlends(ATarget);
   LeaveSmoothing(ATarget);
+  LeaveHdSprites(ATarget);
   // the hidden movement: the window and its text on the target itself (a separate layer over the map), as the text
   // of a widget drawn on the screen leaves its ink only there
   if FHiddenMovement and Visible and not Hidden then

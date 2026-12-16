@@ -428,3 +428,80 @@ accese le tre 2,4-2,6; a 4x spento 1,7-1,8, accese le tre 1,7-1,9 (rumore di mis
 nulla perche' il velo si fa una volta per vista. **Non misurato**: il costo quando il globo gira (il velo si rifa'
 a ogni passo: le nuvole a 4x sono la parte piu' cara). **Non fatto**: texture ad alta risoluzione (la #212 la chiama
 "opzionale"), ombra delle nuvole sul suolo, nuvole nel globo del dogfight.
+
+## 14. Pacchetto HD di sprite, PNG e SVG (issue #217, parti 1 e 2)
+
+Una riga in fondo alle opzioni avanzate (sezione `DELPHIDOOM`), **spenta di default**: `hdSprites` di `options.cfg`
+("HD sprites (32-bit)", `TXcomHdSpriteOptions`). Vale solo con il disegno a 32 bit a scala intera 2 o piu' senza bande:
+a 8 bit, a scala 1 o non intera nulla cambia. La parte 3 (gli sprite ridisegnati, il generatore del pacchetto dai dati
+dell'utente) non e' qui: il repository non ha asset oltre ai file di prova costruiti nei test.
+
+- **Il pacchetto** e' una cartella (`Xcom32 -hd <cartella>`, predefinita `hd\` della cartella utente): una cartella per
+  set col nome che il gioco usa (`CURSOR.PCK`, `SMOKE.PCK`, un terreno come `XBASES01`), un file per sprite col suo
+  indice (`7.png` o `7.svg`; se ci sono tutti e due vince il PNG). **Parziale per costruzione**: uno sprite senza file
+  resta quello del gioco (con l'ingrandimento liscio della #207 se acceso). Un PNG deve essere lo sprite un numero intero
+  di volte piu' grande, uguale sui due lati (quella e' la sua scala); si porta alla scala dello schermo con interi
+  (`TXcomHdResampler`: media dei quadrati quando la scala dello schermo divide quella del file, altrimenti il pixel piu'
+  vicino). Un SVG si disegna alla misura dello sprite per la scala dello schermo (il viewBox la riempie; senza viewBox le
+  unita' sono i pixel dello sprite). Il catalogo (`TXcomHdCatalog`) tiene le immagini e le rifa' **solo quando la scala
+  cambia**; un file che non si legge, una cartella che non e' ne' un set ne' un terreno, uno sprite che il set non ha
+  sono avvisi nel log del programma (`WARN hd: ...`) e lo sprite resta quello del gioco.
+- **Dove si aggancia** (come chiede il §3: il contenuto resta a 8 bit, il percorso nuovo e' aggiunto): `TXcomBattleMap`
+  ha `HdPainter` (nil di norma); in `BlitShade`, solo se c'e', chiede se lo sprite ha un'immagine nel pacchetto
+  (`TXcomHdSpriteIndex`: dal fotogramma, che durante una battaglia non cambia, al set e all'indice) e annota il blit
+  (`TXcomHdSpritePainter.BeginSprite/EndSprite`: il riquadro prima e dopo). A fine disegno il pittore fa, alla
+  risoluzione dello schermo, l'immagine degli sprite del pacchetto e `TXcomMapWidget` la consegna al compositore come
+  velo (`IXcomTintLayers`, opacita' 255 dove si vede uno sprite del pacchetto, 0 altrove): **nessuna interfaccia nuova
+  nel compositore**, ne' firme cambiate. Le regole per pixel: (1) lo sprite HD si disegna solo dove lo sprite del gioco
+  ha un pixel (la sagoma resta quella del gioco); (2) e' scurito come il gioco ha scurito quel pixel (rapporto tra la
+  luminosita' del colore disegnato e quella del colore dello sprite: le rampe della palette pixel per pixel, ombra e
+  nebbia comprese); (3) sotto c'e' il colore che il pixel aveva prima del blit, o lo sprite HD disegnato li' prima se
+  nel frattempo non e' stato disegnato altro; (4) un pixel che qualcosa disegnato dopo ha cambiato (un'unita', uno sprite
+  senza file, una particella, una finestra sopra la mappa) mostra l'immagine a 8 bit. Il pittore ricalcola **solo i
+  pixel cambiati** rispetto al fotogramma prima (piazzamenti e immagine a 8 bit confrontati); un fotogramma uguale non
+  cambia la versione del velo e il compositore non lo guarda.
+- **Limiti dichiarati**: (a) le **unita'** e gli oggetti in mano non sono coperti: si disegnano in una superficie in
+  cache composta da piu' pezzi ricolorati e copiata con `TXcomSurfaceShader.Blit`, non da `BlitShade`; (b) gli sprite
+  ricolorati (marcatori del percorso, `ANewBaseColor`) restano del gioco; (c) la luce continua, i bagliori, le ombre
+  morbide e il vapore della #211 **spariscono sotto i pixel HD** (il velo va sopra le sfumature: lo sprite HD prende solo
+  l'ombra della tegola); (d) il limite di sempre: un pixel coperto dopo da qualcosa con lo stesso indice e' preso per
+  scoperto; (e) il velo si mescola dopo l'inchiostro dei testi: il bordo sfumato di un testo scritto sopra la mappa,
+  nelle celle libere vicine alle lettere, e' coperto dallo sprite HD (non provato nel programma: nessuna scena di prova
+  ha testo con font di sistema sopra la mappa); (f) il velo vale solo per la parte di mappa che il pannello delle icone lascia libera (come `LeaveSmoothing`: prima della correzione 36 pixel a 2x e 144 a 4x del pannello, quelli con lo stesso indice della tegola sotto, prendevano il colore dello sprite); solo la mappa del Battlescape: Geoscape, basi, Ufopaedia e pannello
+  non hanno aggancio; (g) la riga nuova delle opzioni avanzate cambia il pollice della barra di scorrimento.
+- **Rasterizzatore SVG** (`Games\Xcom\Surface\DelphiDoom.XcomSurface.Svg*`, nessuna dipendenza): elementi svg (viewBox,
+  preserveAspectRatio `none` o centrato), g, path (M L H V C S Q T A Z assoluti e relativi, archi compresi), rect (anche
+  arrotondato), circle, ellipse, line, polyline, polygon; fill e stroke (colori `#rgb`, `#rrggbb`, `rgb()`, nomi,
+  `currentColor`, `url(#gradiente)`, `none`), fill-rule, stroke-width, linecap, linejoin (miter con limite, round,
+  bevel), le opacita' (opacity di un elemento e' uno strato a parte), transform (matrix, translate, scale, rotate anche
+  attorno a un punto, skewX, skewY), display/visibility, attributi e `style`. Gradienti lineari e radiali con stop
+  (offset, stop-color, stop-opacity), gradientUnits, gradientTransform, spreadMethod (pad, reflect, repeat), href agli
+  stop e agli attributi di un altro. **Non fatti**: testo, immagini, use, pattern, marker, filtri, clip, maschere,
+  tratteggi, CSS in un elemento style, il fuoco di un gradiente radiale (fx, fy), svg annidati con un viewport proprio.
+  **Solo interi**: coordinate a 16 bit di frazione, coefficienti delle matrici a 20, seno e arcotangente con serie in
+  30 bit, radice intera, copertura con 16 x 16 campioni per pixel, curve e archi a pezzi di circa un pixel, miscela con
+  alpha premoltiplicato e arrotondamenti espliciti: nessun `Double`, nessun `Extended`, nessuna funzione della RTL in
+  virgola mobile. Stessi byte a 32 e 64 bit: impronta di un disegno con tutte le parti
+  (`LImprontaDovrebbeEssereLaStessaA32EA64Bit`) uguale sulle due piattaforme.
+
+**Verifica** (Win32 Release, TFTD, `-script`; pacchetto sintetico fatto nello scratchpad, 600 PNG 128x160 a righe
+oblique per i set di `g03_2`, e lo stesso con un SVG di prova; nessun file nel repository). **Identita' a 8 bit e a opzione spenta**: binario nuovo contro il binario di master (`bin\Win32\Release\OpenXcom\Xcom32.exe` del checkout principale), stessi passi: menu, geoscape e basescape (`save02`), battaglia `g03_2` (fermo e cursore mosso), `g03_2` con fumo e fuoco (`Make-XcomSmokeScenario.ps1`), `g03_2` con le quattro luci della #211 accese; a 1x e 2x, a 8 bit e con `-truecolor`: **28 PNG su 28 identici byte per byte**, e ancora 28 su 28 con `hdSprites` acceso senza pacchetto. Con il pacchetto sintetico e l'opzione accesa: a 8 bit (1x e 2x) e con `-truecolor` a 1x i PNG restano identici al binario di partenza (6 + 3 su 9), a 2x e 4x cambiano (gli sprite del pacchetto si vedono sulle tegole, unita', cursore e pannello no; guardato a occhio, anche lo SVG di prova disegnato su ogni tegola a 4x). **32/64 bit**: XcomSurface 282 su 282 a Win32 e a Win64, compresa l'impronta `67DD7BB3` del disegno SVG completo.
+
+**Prestazioni** (CPU di `Xcom32 -script`, `g03_2`, `-truecolor`, minimo di 3 prove; macchina condivisa con altri
+agenti). A 8 bit il costo nullo e' provato dall'identita' dei PNG (nessuna riga nuova nel percorso a 8 bit, che non ha compositore), non misurato. Con `-truecolor` e senza pacchetto resta un controllo `Assigned` per blit della mappa: tutte le misure qui sotto sono con `-truecolor`, e quelle `off` coincidono con il binario di partenza entro il rumore (fermo, 6 s di orologio, minimo di 3: 2x 12,45 contro 12,39 s, 4x 13,09 contro 13,42). Con il pacchetto sintetico (tutte le tegole dei sei terreni di `g03_2` sostituite: il caso peggiore), secondi di CPU, minimo di 3 prove:
+
+| scena | scala | senza pacchetto | con pacchetto | in piu' per fotogramma (360 in 6 s) |
+|---|---|---|---|---|
+| ferma, differenza 7,2 s - 1,2 s di orologio | 2x | 8,77 | 9,94 | +3,2 ms |
+| ferma, differenza 7,2 s - 1,2 s di orologio | 4x | 9,02 | 10,69 | +4,6 ms |
+| camera che si muove (freccia ogni 50 ms per 6 s) | 2x | 17,64 | 21,80 | +11,6 ms (+24%) |
+| camera che si muove (freccia ogni 50 ms per 6 s) | 4x | 19,00 | 26,80 | +21,7 ms (+41%) |
+
+Le righe `ferma` sono del pittore prima dell'ultima accelerazione del ciclo interno (rosso e blu in un prodotto, pixel opachi senza miscela), quelle `in movimento` dopo; la decodifica dei 600 PNG all'avvio (0,3-1 s) e' dentro le righe in movimento. Con la prima versione del pittore (rifaceva tutto a ogni fotogramma diverso) la scena ferma costava 17,25 s a 2x e 20,44 s a 4x (contro 12,8 e 13,0). **Dove va il tempo in movimento**: la camera sposta ogni piazzamento, quindi ogni fotogramma ridipinge tutti gli sprite del pacchetto (con la sovrapposizione: pavimenti coperti da muri e oggetti si dipingono e poi si coprono) e il compositore ricompone tutte le righe del velo perche' la versione cambia. **Da fare** se il costo conta: (1) dipingere solo il proprietario che resta visibile in ogni pixel (un primo passo che trova i proprietari, poi i colori solo per quelli), (2) dire al compositore quali righe del velo sono cambiate invece della sola versione, (3) spostare il velo quando cambia solo la camera.
+
+**Test**: XcomSurface 201 -> 282 (catalogo, file, ricampionamento, indice, pittore con 60 fotogrammi casuali
+contro un pittore nuovo, numeri, XML, rasterizzatore con attesi calcolati a mano: quadrato, mezzo pixel, cerchio con
+gradiente radiale, gradiente lineare, area sotto una parabola, curva dritta, arco, rotazione, tratto, pari-dispari,
+opacita' di gruppo, viewBox, coordinate relative, impronta 32/64; decoder SVG con la cache per scala); XcomEngine 1315 -> 1326
+(opzione, PNG HD sintetico creato nel test, composizione col compositore vero: sprite alla risoluzione vera, resto del
+gioco, finestra sopra la mappa, senza pacchetto).

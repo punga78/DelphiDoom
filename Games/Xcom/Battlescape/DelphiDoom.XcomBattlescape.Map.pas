@@ -22,7 +22,7 @@ uses
   DelphiDoom.XcomBattle.Projectile, DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomBattlescape.WalkSmoother,
   DelphiDoom.XcomBattlescape.SpritePhase, DelphiDoom.XcomBattlescape.CameraGlide, DelphiDoom.XcomMod.Ruleset,
   DelphiDoom.XcomBattlescape.TileLight, DelphiDoom.XcomBattlescape.GlowLayer,
-  DelphiDoom.XcomBattlescape.LightPaintCache;
+  DelphiDoom.XcomBattlescape.LightPaintCache, DelphiDoom.XcomSurface.HdImage, DelphiDoom.XcomSurface.HdSpritePainter;
 
 const
   /// <summary>Options::battleNewPreviewPath: the arrows of the previewed path</summary>
@@ -143,6 +143,7 @@ type
     FLitY: Integer;
     // the colors of the smooth light of the frame before (issue 211)
     FLightCache: TXcomLightPaintCache;
+    FHdPainter: TXcomHdSpritePainter;
     function Effect(AEffect: TXcomMapEffect): Boolean;
     function LitNeighbour(const AFrom, ATo: TXcomPosition): Integer;
     procedure PrepareTileLight(const ATile: TXcomTile; const AScreen: TXcomPosition; AShade: Integer);
@@ -268,6 +269,11 @@ type
     ///   is in flight (the camera follows it by itself)
     /// </summary>
     property CameraGlide: TXcomCameraGlide read FCameraGlide write FCameraGlide;
+    /// <summary>
+    ///   Told of every blit of a sprite that has a picture in the HD pack (issue 217), so that it can lay that picture
+    ///   over the frame in true color. Only the painter changes. Not owned; nil (the default): nothing is told
+    /// </summary>
+    property HdPainter: TXcomHdSpritePainter read FHdPainter write FHdPainter;
     /// <summary>The cursor of the tiles (CT_*)</summary>
     property CursorType: Integer read FCursorType;
     /// <summary>The frame of the animation, 0 to 7</summary>
@@ -543,6 +549,8 @@ end;
 
 procedure TXcomBattleMap.BlitShade(const ASource: TXcomSurface; AX, AY, AShade: Integer; AHalf: Boolean;
   ANewBaseColor: Integer);
+var
+  LHd: TXcomHdImage;
 begin
   if Assigned(FTrace) then
     FTrace.Add(Format('%s x=%d y=%d w=%d h=%d shade=%d tile=%s', [FWhat, AX, AY, ASource.Width, ASource.Height, AShade,
@@ -554,7 +562,15 @@ begin
       Exit;
     AShade := EnsureRange(AShade + FShadeDelta, 0, 16);
   end;
+  LHd := nil;
+  // a sprite recolored for a marker is not the picture of the pack
+  if Assigned(FHdPainter) and (ANewBaseColor = 0) then
+    LHd := FHdPainter.Find(ASource);
+  if Assigned(LHd) then
+    FHdPainter.BeginSprite(LHd, ASource, FSurface, AX, AY, AHalf);
   TXcomSurfaceShader.Blit(ASource, FSurface, AX, AY, AShade, AHalf, ANewBaseColor);
+  if Assigned(LHd) then
+    FHdPainter.EndSprite(FSurface);
   if Assigned(FOverlay) and (not FInVeil) then
     FOverlay.Cover(ASource, AX, AY, AHalf);
 end;

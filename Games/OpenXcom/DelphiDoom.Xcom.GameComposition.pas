@@ -19,7 +19,7 @@ uses
   DelphiDoom.Xcom.LoggingBattleAudio, DelphiDoom.Yaml.Intf, DelphiDoom.XcomSurface.FontOverlay.Intf,
   DelphiDoom.XcomSurface.FontDetail.Intf, DelphiDoom.XcomSurface.Glyph.Types,
   DelphiDoom.XcomSurface.GlyphRasterizer.Intf, DelphiDoom.XcomEngine.FontSettingsSource.Intf,
-  DelphiDoom.XcomEngine.FontReloader.Intf, DelphiDoom.XcomBattleStates.Screens.Intf;
+  DelphiDoom.XcomEngine.FontReloader.Intf, DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomSurface.Hd.Intf;
 
 type
   /// <summary>How the loading of the data runs</summary>
@@ -69,6 +69,11 @@ type
     FontsFile: string;
     /// <summary>Folders laid over the data, as a mod with a Language\Font.dat of its own (-modfolder, repeatable)</summary>
     ModFolders: TArray<string>;
+    /// <summary>
+    ///   The folder of the HD pack of sprites (-hd; issue 217): a folder for every set, a PNG or SVG for every sprite.
+    ///   Empty: hd\ in the user folder. Used only with the frame composed in true color and the setting on
+    /// </summary>
+    HdFolder: string;
     /// <summary>Where the warnings of the start go (a font that is not used); nil for nowhere</summary>
     Log: IXcomLog;
     /// <summary>Where the trace of the options file goes (-optionslog: every read and write, who asked, which keys change); nil: off</summary>
@@ -106,6 +111,11 @@ type
       const ALog: IXcomLog): IXcomVideoDevice; static;
     /// <summary>The shaders that the video options list and the OpenGL display reads</summary>
     class function CreateShaderCatalog(const ASettings: TXcomGameSettings): IXcomShaderCatalog; static;
+    /// <summary>
+    ///   The HD pack of sprites (issue 217) of -hd or of hd\ in the user folder, with its decoders; nil when the
+    ///   folder has no set
+    /// </summary>
+    class function CreateHdCatalog(const ASettings: TXcomGameSettings): IXcomHdCatalog; static;
     /// <summary>CrossPlatform::getDosPath: the path of the program as a DOS prompt (names cut to 8 characters)</summary>
     class function DosPathOf(const AExecutable: string): string; static;
     /// <summary>
@@ -182,7 +192,9 @@ uses
   DelphiDoom.XcomEngine.SaveCatalog.Intf, DelphiDoom.XcomEngine.RotatingSaver,
   DelphiDoom.XcomEngine.ComfortOptions, DelphiDoom.XcomEngine.ComfortRows, DelphiDoom.XcomGeoscape.EventPolicy,
   DelphiDoom.XcomGeoscape.EventRows, DelphiDoom.XcomEngine.SmoothingOptions,
-  DelphiDoom.XcomEngine.LightingOptions, DelphiDoom.XcomEngine.GlobeOptions;
+  DelphiDoom.XcomEngine.LightingOptions, DelphiDoom.XcomEngine.GlobeOptions, DelphiDoom.XcomEngine.HdSpriteOptions,
+  DelphiDoom.XcomEngine.HdPngDecoder, DelphiDoom.XcomSurface.HdCatalog, DelphiDoom.XcomSurface.HdDiskFiles,
+  DelphiDoom.XcomSurface.SvgDecoder;
 
 const
   KEY_FPS = 288;
@@ -314,6 +326,42 @@ class function TXcomGameComposition.CreateShaderCatalog(const ASettings: TXcomGa
 begin
   Result := TXcomFolderShaderCatalog.Create(TPath.Combine(ASettings.DataFolder, 'common'),
     TXcomDiskFileSystem.Create);
+end;
+
+class function TXcomGameComposition.CreateHdCatalog(const ASettings: TXcomGameSettings): IXcomHdCatalog;
+var
+  LFolder: string;
+  LFiles: IXcomHdFiles;
+  LCatalog: TXcomHdCatalog;
+  LDecoder: IXcomHdDecoder;
+  LLog: IXcomLog;
+  LWarning: TXcomHdWarning;
+begin
+  Result := nil;
+  LFolder := ASettings.HdFolder;
+  if (LFolder = '') and (ASettings.UserFolder <> '') then
+    LFolder := TPath.Combine(ASettings.UserFolder, 'hd');
+  LFiles := TXcomHdDiskFiles.Create(LFolder);
+  if Length(LFiles.SetNames) = 0 then
+    Exit;
+  LLog := ASettings.Log;
+  LWarning := nil;
+  // the files of the pack that are not used are said in the log, when it is found out
+  if Assigned(LLog) then
+    LWarning :=
+      procedure(const AText: string)
+      begin
+        LLog.Write('WARN', 'hd: ' + AText);
+      end;
+  LCatalog := TXcomHdCatalog.Create(LFiles, LWarning);
+  Result := LCatalog;
+  // in a variable: an object made inside the argument of a const interface parameter is not counted
+  LDecoder := TXcomHdPngDecoder.Create(TPngProvider.Client);
+  LCatalog.AddDecoder('png', LDecoder);
+  LDecoder := TXcomSvgDecoder.Create;
+  LCatalog.AddDecoder('svg', LDecoder);
+  if Assigned(ASettings.Log) then
+    ASettings.Log.Write('INFO', Format('hd: %d sets in %s', [Length(LFiles.SetNames), LFolder]));
 end;
 
 class function TXcomGameComposition.CreateWindowDevice(AWindow: TGameHostWinWindow;
@@ -542,7 +590,8 @@ begin
     Result.SetExtraOptions(TXcomExtraOptionSet.Create([TXcomTrueColorOption.Create(LOptions),
       LFontRows, TXcomComfortRows.Create(LOptions), TXcomGeoEventRows.Create(LOptions),
       TXcomSmoothingOptions.Create(LOptions), TXcomLightingOptions.Create(LOptions),
-      TXcomGlobeOptions.Create(LOptions)]));
+      TXcomGlobeOptions.Create(LOptions), TXcomHdSpriteOptions.Create(LOptions)]));
+    Result.SetHdSprites(CreateHdCatalog(ASettings));
     Result.SetFontReloader(CreateFontReloader(ASettings, LFontChoices, LRasterizers, LComposerSource));
     // the mods of the data folder and of the user (Options::refreshMods); the game that is installed is the master
     Result.SetModCatalog(TXcomDiskModCatalog.Create(
