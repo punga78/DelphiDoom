@@ -173,7 +173,8 @@ type
   /// <summary>
   ///   The routines of PS_GAME in the engine, as static methods with the names of the old free routines (issue #266): the
   ///   entries given by the composition root, the accessors of the properties of the classes of the scripts and the
-  ///   registration of those classes. The old names stay in the interface as one line delegates
+  ///   registration of those classes. The tables of the scripts take the address of the static methods (issue #273: the
+  ///   one line delegates with the old names are gone)
   /// </summary>
   TScriptGameImports = class sealed
   strict private type

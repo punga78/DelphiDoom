@@ -47,8 +47,8 @@ type
 type
   /// <summary>
   ///   The entries of the unit SYSTEM of the scripts, as static methods with the names of the old free routines (issue
-  ///   #266): each one forwards to IScriptSystemFunctions. The old names stay in the interface as one line delegates,
-  ///   because the composition root gives their address to the interpreter
+  ///   #266): each one forwards to IScriptSystemFunctions. The composition root gives the address of the
+  ///   static methods to the interpreter (issue #273: the one line delegates with the old names are gone)
   /// </summary>
   TScriptSystemImports = class sealed
   strict private

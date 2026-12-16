@@ -43,8 +43,8 @@ uses
 type
   /// <summary>
   ///   The overlay of the scripts in the engine, as static methods with the names of the old free routines (issue #266):
-  ///   its creation, its drawing and the A_Overlay* codepointers. The old names stay in the interface as one line
-  ///   delegates, because the composition root, the renderers and the tables of the codepointers use them
+  ///   its creation, its drawing and the A_Overlay* codepointers. The composition root, the renderers and the tables
+  ///   of the codepointers use the static methods (issue #273: the one line delegates of the codepointers are gone)
   /// </summary>
   TScriptOverlayImports = class sealed
   public

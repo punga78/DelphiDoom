@@ -142,7 +142,8 @@ type
   /// <summary>
   ///   The routines of the variables of the scripts, as static methods with the names of the old free routines (issue
   ///   #266): the accessors of Map/World variables, the console commands and the accessors of the classes of the
-  ///   scripts. The old names stay in the interface as one line delegates
+  ///   scripts. The tables of the scripts take the address of the static methods (issue #273: the one line delegates with
+  ///   the old names are gone)
   /// </summary>
   TScriptGlobalImports = class sealed
   strict private
