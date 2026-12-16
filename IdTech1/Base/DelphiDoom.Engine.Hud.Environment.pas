@@ -238,6 +238,7 @@ begin
     4: Result := TStrifeTexts.HUSTR_TALKTOSELF4;
   else
     Result := TStrifeTexts.HUSTR_TALKTOSELF5;
+  end;
 {$ELSEIF DEFINED(HERETIC)}
   case ALevel of
     1: Result := THereticTexts.HUSTR_TALKTOSELF1;
@@ -246,6 +247,7 @@ begin
     4: Result := THereticTexts.HUSTR_TALKTOSELF4;
   else
     Result := THereticTexts.HUSTR_TALKTOSELF5;
+  end;
 {$ELSEIF DEFINED(HEXEN)}
   case ALevel of
     1: Result := THexenTexts.HUSTR_TALKTOSELF1;
