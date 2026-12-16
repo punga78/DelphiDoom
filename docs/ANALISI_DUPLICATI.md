@@ -11,7 +11,7 @@ Conclusione: di duplicato vero c'è soprattutto l'infrastruttura intorno ai gioc
 | Immagine a 8 bit (larghezza, altezza, pixel) | `TKeenChunkyImage`, `TGreedImage`, `TXcomImage`, `TSpeedBitmap`, `TRadixBitmap`, `TFontImage` | Un record comune; è la causa dei tre encoder e dei tre esportatori |
 | File da una o più cartelle | `Keen.FolderFiles`, `Greed.FolderFiles`, `IXcomDataFiles`/`IXcomFileSystem`, `Tools.Win.FileSystem`, `IIdeFileSystem`, `IIwadFileSystem` | `IFileStore` di `Framework\Platform`, a cui manca la ricerca su più cartelle senza maiuscole |
 | Finestra Windows che mostra un fotogramma | `Games\Greed\DelphiDoom.Greed.Win.Window` (202 righe), `Games\OpenXcom\DelphiDoom.Xcom.Win.VideoDevice` (336), il pannello di `DD_Tools` | Libreria comune (finestra GDI, tasti e mouse come eventi, cattura PNG); `IGreedFramePresenter` e `IXcomVideoDevice` sono lo stesso contratto |
-| Uscita audio PCM (`waveOut`) | `Games\OpenXcom\DelphiDoom.Xcom.Win.PcmOutput`, `Tracker.WaveOutDevice` in `Framework\Mikmod`, il player MP3 in `Base` | Un solo dispositivo PCM in `Framework\Audio` |
+| Uscita audio PCM (`waveOut`) | `Games\OpenXcom\DelphiDoom.Xcom.Win.PcmOutput`, `Tracker.WaveOutDevice` in `Framework\Audio\Formati\Mikmod`, il player MP3 in `Base` | Un solo dispositivo PCM in `Framework\Audio` |
 | Orologio | `IKeenClock`, `IXcomClock`, `IGreedRenderClock`, `IIdeClock`, due `ManualClock` gemelli, `Xcom.Win.Clock` | `IClock` di `Framework\Clock`, con un solo orologio manuale per i test |
 | Log | `IXcomLog`, `IIdeLog`, `IIdLibLog` | `ILog` di `Framework\Logging` |
 | Impostazioni su file | `Greed.SettingsStore`, `ISettingsStore` di `ToolsCore`, `Framework\Configuration` | Greed può usare `ToolsCore`; le opzioni di OpenXcom sono YAML e restano a parte |
@@ -21,7 +21,7 @@ Conclusione: di duplicato vero c'è soprattutto l'infrastruttura intorno ai gioc
 
 ## Già riusato bene
 
-- Decoder audio: XcomAudio usa `Framework\Sound`, `Mp3`, `Mikmod`, `Midi`, `Opl`.
+- Decoder audio: XcomAudio usa `Framework\Audio\Formati\Sound`, `Mp3`, `Mikmod`, `Midi`, `Opl`.
 - Matematica: Greed usa `TFixedMath` di `LibsGameMath` (ex `MathCore`, #225).
 - WAD e patch: Speed e Radix usano `IdTech1\GameData` e `Framework\Wad`.
 - PNG e palette: tutti passano da `TPngClient` e `IPaletteConverter`; è duplicato solo l'involucro.

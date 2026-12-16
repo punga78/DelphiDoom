@@ -1,0 +1,5 @@
+# Framework\Audio\Formati\Sndfile — note per Claude
+
+Il paragrafo che riguarda questa libreria sta nel CLAUDE.md di `Framework\Audio\Formati\Sound`: [Framework/Audio/Formati/Sound/CLAUDE.md](../Sound/CLAUDE.md).
+
+**Direzione della dipendenza (issue #222).** `Framework\Audio\Formati\Sound` usa `Framework\Audio\Formati\Sndfile` (`DelphiDoom.Sndfile.Intf`, `Factory.Intf`, `Provider`); `Framework\Audio\Formati\Sndfile` non cita piu' nessuna unit di `Sound` (prima `TSndfileProvider` usava `DelphiDoom.Sound.Factory`). `TSndfileProvider.UseFactory(ISndfileFactory)` da' la fabbrica del motore predefinito; `TSoundEngineFactory` (`DelphiDoom.Sound.EngineFactory`, in `Framework\Audio\Formati\Sound`) la registra nella `initialization`, quindi un eseguibile che usa il provider deve elencare quella unit nel `.dpr` (i dieci giochi e `Tests\DelphiDoom.Tests.Sndfile`; senza, `Client` solleva `ESndfileException` `SNDFILE_ERR_INVALID_ARGUMENT`). `Release` non cancella la fabbrica. Controllo: `Tools\Verifica\222\Controlla-Cicli.ps1` (esce con 1 se `Sndfile` cita `Sound`). Test: 127 in `DelphiDoom.Tests.Sndfile` (due nuovi sul provider).

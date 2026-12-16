@@ -15,7 +15,7 @@ uses
 type
   /// <summary>
   ///   The only place that knows the concrete classes of the music. In its own unit: who uses it lists also the
-  ///   units of Framework\Midi, Framework\M2m and Framework\Logging (see Tests\DelphiDoom.Tests.War.dpr)
+  ///   units of Framework\Audio\Midi\Midi, Framework\Audio\Midi\M2m and Framework\Logging (see Tests\DelphiDoom.Tests.War.dpr)
   /// </summary>
   TWarMusicFactory = class
   public
@@ -25,7 +25,7 @@ type
     class function CreateMidiSynth(const AOutput: IMidiShortOutput): IWarMusicSynth; static;
     /// <summary>The MIDI output of Windows (the MIDI mapper); it is not opened</summary>
     class function CreateWindowsMidiOutput: IMidiShortOutput; static;
-    /// <summary>The events of a song on a sequencer of Framework\Midi that is given (a fake in a test)</summary>
+    /// <summary>The events of a song on a sequencer of Framework\Audio\Midi\Midi that is given (a fake in a test)</summary>
     class function CreateTimeline(const ASequencer: IMidiStreamSequencer): IWarMusicTimeline; overload; static;
     /// <summary>The events of a song on the real sequencer; ALog may be nil</summary>
     class function CreateTimeline(const ALog: ILog): IWarMusicTimeline; overload; static;

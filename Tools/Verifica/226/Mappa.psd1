@@ -207,5 +207,20 @@
       File = @(
       )
     }
+    @{ Nome = 'Audio'
+      Dir = @(
+      'Framework\Mp3>Framework\Audio\Formati\Mp3'
+      'Framework\Ogg>Framework\Audio\Formati\Ogg'
+      'Framework\Mikmod>Framework\Audio\Formati\Mikmod'
+      'Framework\Sound>Framework\Audio\Formati\Sound'
+      'Framework\Sndfile>Framework\Audio\Formati\Sndfile'
+      'Framework\Midi>Framework\Audio\Midi\Midi'
+      'Framework\Xmi>Framework\Audio\Midi\Xmi'
+      'Framework\M2m>Framework\Audio\Midi\M2m'
+      'Framework\Opl>Framework\Audio\Midi\Opl'
+      )
+      File = @(
+      )
+    }
   )
 }

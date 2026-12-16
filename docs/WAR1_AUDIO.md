@@ -54,22 +54,22 @@ played by the sound device` = 0 (il dispositivo non consuma) oppure tutto positi
 
 ## Musica sul MIDI di Windows
 
-I brani di `DATA.WAR` sono record **XMID** (XMI): `TWarAudioLibrary.GetMusic` li converte con `TXmiConverter` (`Framework\Xmi`) in un
-file MIDI standard, `TWarMusicTimeline` li legge con il sequencer di `Framework\Midi` (senza dispositivo) e `TWarMusicPlayer`
+I brani di `DATA.WAR` sono record **XMID** (XMI): `TWarAudioLibrary.GetMusic` li converte con `TXmiConverter` (`Framework\Audio\Midi\Xmi`) in un
+file MIDI standard, `TWarMusicTimeline` li legge con il sequencer di `Framework\Audio\Midi\Midi` (senza dispositivo) e `TWarMusicPlayer`
 (tempo, ciclo, dissolvenza, volume) manda ogni evento al sintetizzatore quando e' dovuto. Nessuna logica nuova di conversione o di
 sequenza.
 
 | Pezzo | Dove | Ruolo |
 |---|---|---|
-| `IMidiShortOutput` | `Framework\Midi\DelphiDoom.Midi.Output.Intf` | un messaggio MIDI per volta, subito (Open, Close, Send) |
-| `TMidiWinShortOutput` | `Framework\Midi\DelphiDoom.Midi.Win.ShortOutput` | `midiOutOpen` con `MIDI_MAPPER` ("Microsoft GS Wavetable Synth" se non si e' scelto altro), `midiOutShortMsg`, `midiOutReset` in `Close` |
+| `IMidiShortOutput` | `Framework\Audio\Midi\Midi\DelphiDoom.Midi.Output.Intf` | un messaggio MIDI per volta, subito (Open, Close, Send) |
+| `TMidiWinShortOutput` | `Framework\Audio\Midi\Midi\DelphiDoom.Midi.Win.ShortOutput` | `midiOutOpen` con `MIDI_MAPPER` ("Microsoft GS Wavetable Synth" se non si e' scelto altro), `midiOutShortMsg`, `midiOutReset` in `Close` |
 | `TWarMidiMusicSynth` | `Games\War\DelphiDoom.War.Music.MidiSynth` | `IWarMusicSynth` + `IWarMusicDevice`: eventi -> messaggi, dissolvenza sul controller 7, `AllNotesOff` = CC 123 e 120 su 16 canali |
 | `TWarMusicFactory.CreateMidiSynth/CreateWindowsMidiOutput` | `DelphiDoom.War.Music.Factory` | unico punto che conosce le classi concrete |
 | `-music midi\|none` | `TWarAppOptions.Music`, `TWarAppOptionsParser` | scelta nel composition root (`CreateMusicSynth`), predefinito `midi` |
 
 **Perche' non `midiStream`** (quello che usa Doom, `TEngineMidiStreamPlayer`): sta in `IdTech1\Base` (strato del motore, un gioco
 di `Games\` non puo' usarlo) e tiene il proprio tempo; qui il tempo lo tiene il player (dissolvenza, volume, pausa nel cambio di
-scena, `Muted` nel rigioco) e il dispositivo riceve solo gli eventi. Il sequencer di `Framework\Midi` e' lo stesso.
+scena, `Muted` nel rigioco) e il dispositivo riceve solo gli eventi. Il sequencer di `Framework\Audio\Midi\Midi` e' lo stesso.
 
 Il dispositivo si apre **solo** con la finestra, senza `-nosound` e senza `-script` (un'esecuzione `-headless` o uno script, cioe'
 i test e i golden, non toccano mai il MIDI). Se `midiOutOpen` fallisce il programma lo dice (`No MIDI device`) e suona senza musica.

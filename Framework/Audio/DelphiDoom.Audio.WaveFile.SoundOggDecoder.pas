@@ -1,9 +1,9 @@
 {******************************************************************************}
 {                                                                              }
-{  DelphiDoom: audio library - the OGG decoder of a wave file on Framework\Sound }
+{  DelphiDoom: audio library - the OGG decoder of a wave file on Framework\Audio\Formati\Sound }
 {                                                                              }
 {  Written for this repository (GPL v2 or later). Not a second Vorbis reader:  }
-{  it asks the one of Framework\Sound (TOggFormat).                            }
+{  it asks the one of Framework\Audio\Formati\Sound (TOggFormat).              }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Audio.WaveFile.SoundOggDecoder;
@@ -15,7 +15,7 @@ uses
 
 type
   /// <summary>
-  ///   <c>IWaveOggDecoder</c> on the Ogg Vorbis decoder of <c>Framework\Sound</c>: the decoded samples as 16-bit little
+  ///   <c>IWaveOggDecoder</c> on the Ogg Vorbis decoder of <c>Framework\Audio\Formati\Sound</c>: the decoded samples as 16-bit little
   ///   endian bytes, the way <c>ov_read</c> is called by <c>ReadOGG</c> (little endian, 2 bytes, signed)
   /// </summary>
   TWaveSoundOggDecoder = class(TInterfacedObject, IWaveOggDecoder)

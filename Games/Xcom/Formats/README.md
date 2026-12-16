@@ -73,7 +73,7 @@ Differenze volute (difetti o comportamenti indefiniti del C++), ognuna con un te
 
 ## Non fatto (fette successive)
 
-`Framework\Yaml` (parser delle regole `.rul`, opzioni, lingue, salvataggi), `Games\Xcom\Surface` (`Surface8` con blit, ombra, `Zoom`, linee) e `Framework\Opl`; i formati `LOC.DAT`, `SCANG.DAT`, `TEXTURE.DAT`, `INTERWIN.DAT` (è un `.SCR`, già leggibile), `LOFTEMPS` come voxel di tile, i file `.CAT` di suoni (`SoundSet`: conversione a 11025 Hz e WAV), `GM.CAT`, i filmati `.FLC` (`Framework\Flic`) e il `Palette::savePal`; **`GEO.DAT`** non ha un lettore nel C++ con questo nome (non l'ho trovato in `src`). Poi `XcomMod`, `XcomSave`, `XcomUi`, il Geoscape, il Basescape e il Battlescape (generatore, `TileEngine`, `Pathfinding`, AI). Il collegamento delle classi di questa libreria a un `Mod` è la fetta successiva a `Yaml`.
+`Framework\Yaml` (parser delle regole `.rul`, opzioni, lingue, salvataggi), `Games\Xcom\Surface` (`Surface8` con blit, ombra, `Zoom`, linee) e `Framework\Audio\Midi\Opl`; i formati `LOC.DAT`, `SCANG.DAT`, `TEXTURE.DAT`, `INTERWIN.DAT` (è un `.SCR`, già leggibile), `LOFTEMPS` come voxel di tile, i file `.CAT` di suoni (`SoundSet`: conversione a 11025 Hz e WAV), `GM.CAT`, i filmati `.FLC` (`Framework\Flic`) e il `Palette::savePal`; **`GEO.DAT`** non ha un lettore nel C++ con questo nome (non l'ho trovato in `src`). Poi `XcomMod`, `XcomSave`, `XcomUi`, il Geoscape, il Basescape e il Battlescape (generatore, `TileEngine`, `Pathfinding`, AI). Il collegamento delle classi di questa libreria a un `Mod` è la fetta successiva a `Yaml`.
 
 ## Dati veri (TFTD, 2026-11-09)
 

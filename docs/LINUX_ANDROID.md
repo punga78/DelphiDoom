@@ -63,9 +63,9 @@ Unit `.pas`; **dirette** = legate in modo diretto; **trans.** = legate in modo t
 | L0 | `Framework\NetTransport` | 10 | 3 | 3 | 7 | `WinsockTransport`, `Datagram.WinsockSocket`, `Datagram.WinsockUdp` |
 | L0 | `Framework\Zlib` | 7 | 1 | 1 | 6 | `Loader` (DLL) |
 | L1 | `Framework\Jpeg`, `Png`, `Sndfile`, `Xmi`, `Wad` | 142 | 6 | 8 | 134 | i `Loader` delle DLL `DD*` (non servono: si usa l'engine in-process) |
-| L1 | `Framework\Midi` | 9 | 1 | 1 | 8 | `Midi.Win.ShortOutput` (`midiOutShortMsg`) |
-| L1 | `Framework\Mikmod` | 27 | 2 | 4 | 23 | `Tracker.WaveOut`, `Tracker.WindowsOutput` |
-| L1 | `Framework\Mp3` | 23 | 3 | 9 | 14 | `mp3_Header`, `mp3_Layer3` (`uses Windows` per poco), `Loader` |
+| L1 | `Framework\Audio\Midi\Midi` | 9 | 1 | 1 | 8 | `Midi.Win.ShortOutput` (`midiOutShortMsg`) |
+| L1 | `Framework\Audio\Formati\Mikmod` | 27 | 2 | 4 | 23 | `Tracker.WaveOut`, `Tracker.WindowsOutput` |
+| L1 | `Framework\Audio\Formati\Mp3` | 23 | 3 | 9 | 14 | `mp3_Header`, `mp3_Layer3` (`uses Windows` per poco), `Loader` |
 | L2 | `Framework\Input` | 11 | 3 | 4 | 7 | `WindowsKeyboard`, `WindowsMouse`, `WindowsSystem` (joystick `joyGetPosEx`) |
 | L2 | `Framework\Video` | 32 | 5 | 6 | 26 | `WindowHost.Intf` e `WindowMessages.Intf` (**contratti con `HWND`**), `WindowMessages`, `WindowsDisplayMetrics`, `WindowsDisplayModeSource` |
 | L3 | `Framework\GameHost` | 25 | 9 | 13 | 12 | le nove `Win.*` (finestra, GDI, OpenGL/WGL, waveOut, tastiera, messaggi, cursore) |
@@ -148,7 +148,7 @@ In `C:\Program Files (x86)\Embarcadero\Studio\22.0`: `bin\dcclinux64.exe` c'e', 
 | thread | `IWorkerThread`, `IWorkerThreadFactory`, `IWorkerPool` (`Framework\Threading`) | `TWorkerThread` (eventi di Windows) | si' |
 | audio PCM | `IGameHostPcmOutput`, `IGameHostPcmSource` (`GameHost.Audio.Intf`); il motore id ci passa gia' (`TEngineWaveOutSoundDevice` usa solo `IGameHostPcmOutput`) | `TGameHostWinPcmOutput` (waveOut) | si' |
 | uscita dei moduli tracker | `ITrackerAudioDevice`, `ITrackerWorker` | `TTrackerWaveOutDevice`, `TTrackerThreadWorker` | si' |
-| MIDI | `IMidiShortOutput` (`Framework\Midi`) | `Midi.Win.ShortOutput` (`midiOut`), `WindowsMciSequencer` | si', ma serve un sintetizzatore (par. 3.3) |
+| MIDI | `IMidiShortOutput` (`Framework\Audio\Midi\Midi`) | `Midi.Win.ShortOutput` (`midiOut`), `WindowsMciSequencer` | si', ma serve un sintetizzatore (par. 3.3) |
 | video dei giochi non id | `IGameHostVideoDevice`, `IGameHostWindowStyle`, `IGameHostWindowPlacement`, `IGameHostFilteredDisplay` | `GameHost.Win.GdiVideoDevice`, `Win.OpenGlVideoDevice` | si' |
 | eventi e tasti | `IGameHostEventSink`, `IGameHostKeyboard`, `IGameHostKeyState`, `IGameHostMouseState`, `IGameHostCursorArea` | `Win.Keyboard`, `Win.MessageTranslator`, `Win.CursorArea` | si', ma i codici tasto sono i `VK_*` di Windows (par. 3.1) |
 | input del motore id | `IKeyboardSystem`, `ICursorSystem`, `IJoystickSystem`, `IKeyMap` (`Framework\Input`) | `Windows*` | **no**: `IJoystickSystem.Capture(AWindow: THandle)`, codici `VK_*` |
@@ -196,7 +196,7 @@ Dove le factory delle librerie scelgono oggi la classe di Windows (`TClockFactor
 - Gli strumenti VCL (75 unit: `DD_IDE`, `DD_Tools`, `Launcher`, `Ide`), come dice l'issue; e i `Loader` delle DLL `DD*` (gli engine in-process bastano, issue punto 6).
 - Il renderer OpenGL (`IdTech1\OpenGl\Legacy`, `GlContext`, `dglOpenGL` con WGL): fuori dai "giochi software"; su Android richiederebbe OpenGL ES, cioe' un renderer diverso.
 - `Doom3` e `Quake3Server`: non sono nel perimetro; il loro lato console (`-headless`) eredita il lavoro di `GameHost` e `Platform`.
-- **MIDI hardware**: su Linux/Android non c'e' `midiOut`; i giochi id e War/Xcom suonano MIDI e MUS. `Framework\Opl` (sintesi OPL di OpenXcom) e `AudioMix.MidiSynth` esistono gia': il sintetizzatore software per il MIDI dei giochi id e' una fetta a parte (issue punto 3), fino ad allora la musica MIDI resta muta su Linux/Android (effetti, MP3, OGG e moduli tracker suonano dal PCM).
+- **MIDI hardware**: su Linux/Android non c'e' `midiOut`; i giochi id e War/Xcom suonano MIDI e MUS. `Framework\Audio\Midi\Opl` (sintesi OPL di OpenXcom) e `AudioMix.MidiSynth` esistono gia': il sintetizzatore software per il MIDI dei giochi id e' una fetta a parte (issue punto 3), fino ad allora la musica MIDI resta muta su Linux/Android (effetti, MP3, OGG e moduli tracker suonano dal PCM).
 
 ### 3.4 Differenze di Delphi per Linux e Android da tenere presenti
 

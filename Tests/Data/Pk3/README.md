@@ -12,7 +12,7 @@ Servono ai test (`Tests\DelphiDoom.Tests.Wad`, `.Texture`, `.Voxel`: unit `*.Pk3
 | `src\flats\ZPKFLAT.png` | un flat 64x64 |
 | `src\voxels\` | `ZVKAA.KVX`, `ZVDAA.DDVOX`, `ZVSAA.VOX` (8x8x8: piramide a gradini, la stessa, e una sfera) |
 | `src\VOXELDEF` | i tre voxel sostituiscono gli sprite `treda`, `tblua`, `tgrna` (solo Doom: negli altri giochi il parser avvisa "sprite not found") |
-| `src\sounds\` | `zpkwav.wav` (PCM 16 bit 11025 Hz, 440 Hz), `zpkflc.flac` (un frame verbatim, 8000 Hz), `zpkogg.ogg` (Vorbis mono con intestazioni fatte a mano: rumore, come i file dei test di `Framework\Sound`) |
+| `src\sounds\` | `zpkwav.wav` (PCM 16 bit 11025 Hz, 440 Hz), `zpkflc.flac` (un frame verbatim, 8000 Hz), `zpkogg.ogg` (Vorbis mono con intestazioni fatte a mano: rumore, come i file dei test di `Framework\Audio\Formati\Sound`) |
 
 Pixel noti (formati senza perdita): `(x, y)` = RGB `(32 + 3x, 32 + 3y, 32 + 3 (x xor y))` per BMP e TGA; PCX, patch e flat usano indici di
 palette (formule in `Make-Pk3.ps1` e nei test). La patch ha il quadrato 8x8 in alto a sinistra trasparente e offset (32, 60).

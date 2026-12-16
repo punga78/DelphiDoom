@@ -17,7 +17,7 @@ Il C è stato cancellato (ultimo commit che lo contiene: `a449cacd`). Queste dif
 
 ## #12 — chiusa
 
-Fatta: DD_IDE usa `System.ZLib` (tolti `zlibpas.pas` e i `.obj`), cancellati `C_LIB`, `Framework\Sndfile\Native`, `AUDIOLIB`, `MP3LIB`, `XMILIB`, `MIKWIN` e l'unica unit orfana. `ZLIB` (`z_files.pas`), `SCRIPT` (poi spostata in `Framework\PascalScript`, `Framework\ScriptHost` e `Framework\Ddc` con la #172) restano perché referenziate (`FASTCODE` e `FASTMM4` sono stati tolti con la #171) (`JPEGLIB` è stata poi sostituita dal decoder a classi di `Framework\Jpeg`). Prova a runtime: Doom, Heretic, Hexen e Strife girano 25 s senza crash né `I_Error` (shareware: i warning sulle patch mancanti sono normali). Non ho potuto ascoltare l'audio.
+Fatta: DD_IDE usa `System.ZLib` (tolti `zlibpas.pas` e i `.obj`), cancellati `C_LIB`, `Framework\Audio\Formati\Sndfile\Native`, `AUDIOLIB`, `MP3LIB`, `XMILIB`, `MIKWIN` e l'unica unit orfana. `ZLIB` (`z_files.pas`), `SCRIPT` (poi spostata in `Framework\PascalScript`, `Framework\ScriptHost` e `Framework\Ddc` con la #172) restano perché referenziate (`FASTCODE` e `FASTMM4` sono stati tolti con la #171) (`JPEGLIB` è stata poi sostituita dal decoder a classi di `Framework\Jpeg`). Prova a runtime: Doom, Heretic, Hexen e Strife girano 25 s senza crash né `I_Error` (shareware: i warning sulle patch mancanti sono normali). Non ho potuto ascoltare l'audio.
 
 ## #1 — Porting a Delphi 11 (XE11) e build da riga di comando
 
@@ -187,7 +187,7 @@ Stato noto di master (0f6ff81c o successivo): `Tools\build.bat all` verde e 64 s
 - #149 luci, #152 porte, #153 piani, #154 piattaforme e teletrasporti: `RUN.md`, `RUN-152.md`, `RUN-153.md`, `RUN-154.md` e i collegamenti temporanei di `Tools\Verifica\149\` … `154\` (parità tic per tic e salvataggio; da provare in gioco le porte schiacciate, Strife, i salvataggi di Hexen con una porta a script aperta).
 - #148 thread: `Tools\Verifica\148\Ripeti-timedemo.ps1` (`-timedemo` prima e dopo, massimo +5%, e la `demo1` di Doom32 ripetuta per la #147).
 - #41 assembler: `RUN-41.md` (`Tools\Verifica\41\`: confronto dei `-timedemo` e `BenchAsm`); la compilazione a 64 bit resta da fare.
-- #83 `Framework\Midi`: `RUN-83.md` (golden del vecchio codice con `Tools\Verifica\83`, ascolto); la direttiva `MIDI_LEGACY_LOOP` è ancora attiva fino alla decisione dell'utente sul difetto del giro.
+- #83 `Framework\Audio\Midi\Midi`: `RUN-83.md` (golden del vecchio codice con `Tools\Verifica\83`, ascolto); la direttiva `MIDI_LEGACY_LOOP` è ancora attiva fino alla decisione dell'utente sul difetto del giro.
 - #48 percorsi PK3: `Tools\Verifica\48\Prova-Pk3.ps1` (`RUN-48.md`).
 - #150, #151, #155, #156: `RUN.md`, `RUN-151.md`, `RUN-155.md`, `RUN-156.md` (avvio degli otto eseguibili, confronto dei log).
 

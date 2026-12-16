@@ -194,7 +194,7 @@ Differenze dal C: il C riavvia sul posto file system, renderer, suono, `ui` e `c
 
 ## Suono
 
-Solo con `-cgame -glwindow`: **effetti sonori** di `cgame` (armi, passi, oggetti, voci, suoni continui) e **musica di sottofondo** (`S_StartBackgroundTrack`: l'intro e poi il ciclo, dai `.pk3`, `.wav` o `.ogg`). Il sistema e' `TQ3SoundSystem` di `Framework\Audio` (`snd_dma.c`, `snd_mix.c`) dietro `TQ3SoundSystemAdapter` di `Q3Host`; i `.wav` si leggono dai `.pk3` con il lettore di `Framework\Sound`. Il dispositivo vero (`TGameHostWinPcmOutput` di `Framework\GameHost`, waveOut; la sua unit e' GPL v3 o successiva) lo nomina **solo `Quake3Server.dpr`**: senza un'uscita data a `TQ3Application.Run` nulla suona (e' cosi' nei test).
+Solo con `-cgame -glwindow`: **effetti sonori** di `cgame` (armi, passi, oggetti, voci, suoni continui) e **musica di sottofondo** (`S_StartBackgroundTrack`: l'intro e poi il ciclo, dai `.pk3`, `.wav` o `.ogg`). Il sistema e' `TQ3SoundSystem` di `Framework\Audio` (`snd_dma.c`, `snd_mix.c`) dietro `TQ3SoundSystemAdapter` di `Q3Host`; i `.wav` si leggono dai `.pk3` con il lettore di `Framework\Audio\Formati\Sound`. Il dispositivo vero (`TGameHostWinPcmOutput` di `Framework\GameHost`, waveOut; la sua unit e' GPL v3 o successiva) lo nomina **solo `Quake3Server.dpr`**: senza un'uscita data a `TQ3Application.Run` nulla suona (e' cosi' nei test).
 
 | Cvar (console del client) | Significato |
 |---|---|
