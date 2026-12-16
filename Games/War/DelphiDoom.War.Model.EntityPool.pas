@@ -83,6 +83,9 @@ type
 
 implementation
 
+uses
+  DelphiDoom.War.Model.EntityRecord;
+
 resourcestring
   SWarPoolBadData = 'The saved state of the entity pool is damaged';
 
@@ -192,44 +195,23 @@ begin
 end;
 
 procedure TWarEntityPool.SaveEntity(const AStream: TStream; ASlot: Integer);
-var
-  LEntity: PWarEntity;
-  LRaw: TBytes;
-  LOffset: NativeInt;
 begin
-  LEntity := @FSlots[ASlot];
-  SetLength(LRaw, SizeOf(TWarEntity));
-  Move(LEntity^, LRaw[0], SizeOf(TWarEntity));
-  // the only managed field of the record: its reference is not data, the items are written after it
-  LOffset := NativeInt(@LEntity^.Animations) - NativeInt(LEntity);
-  FillChar(LRaw[LOffset], SizeOf(Pointer), 0);
   AStream.WriteBuffer(ASlot, SizeOf(ASlot));
-  AStream.WriteBuffer(LRaw[0], Length(LRaw));
-  if LEntity^.AnimationCount > 0 then
-    AStream.WriteBuffer(LEntity^.Animations[0], LEntity^.AnimationCount * SizeOf(TWarAnimation));
+  TWarEntityRecordCodec.Write(AStream, FSlots[ASlot]);
 end;
 
 procedure TWarEntityPool.LoadEntity(const AStream: TStream);
 var
   LSlot: Integer;
   LEntity: PWarEntity;
-  LRaw: TBytes;
 begin
   AStream.ReadBuffer(LSlot, SizeOf(LSlot));
   Check((LSlot > 0) and (LSlot < WAR_MODEL_MAX_ENTITIES));
   LEntity := @FSlots[LSlot];
   Check(LEntity^.Id = 0);
-  SetLength(LRaw, SizeOf(TWarEntity));
-  AStream.ReadBuffer(LRaw[0], Length(LRaw));
-  // the slot is clear, so its array is nil, as the reference in the bytes
-  Move(LRaw[0], LEntity^, SizeOf(TWarEntity));
-  Check((LEntity^.Id <> 0) and (LEntity^.EntityType < WAR_ENTITY_TYPE_COUNT) and (FSlotOfId[LEntity^.Id] = 0) and
-    (LEntity^.AnimationCount >= 0) and (LEntity^.AnimationCount <= AStream.Size - AStream.Position));
-  if LEntity^.AnimationCount > 0 then
-  begin
-    SetLength(LEntity^.Animations, LEntity^.AnimationCount);
-    AStream.ReadBuffer(LEntity^.Animations[0], LEntity^.AnimationCount * SizeOf(TWarAnimation));
-  end;
+  // the slot is clear, so its array is nil
+  TWarEntityRecordCodec.Read(AStream, LEntity^);
+  Check(FSlotOfId[LEntity^.Id] = 0);
   FSlotOfId[LEntity^.Id] := Word(LSlot);
   Inc(FEntityCount);
 end;

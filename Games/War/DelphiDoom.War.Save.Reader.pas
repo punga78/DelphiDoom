@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Save.Reader;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -44,6 +46,7 @@ resourcestring
   SWarSaveTruncated = 'The saved game is cut short';
   SWarSaveEventKind = 'The saved game has an event of the kind %d, which does not exist';
   SWarSaveCounts = 'The saved game does not have the frames and events its header says';
+  SWarSaveSnapshotSize = 'The snapshot of the saved game has a size (%d) that the file cannot hold';
 
 { TWarSaveReader }
 
@@ -77,6 +80,7 @@ var
   LFrame: Integer;
   LEvent: Integer;
   LEvents: Cardinal;
+  LSnapshotSize: Cardinal;
 begin
   if Length(ABytes) < SizeOf(LHeader) + SizeOf(Cardinal) then
     raise EWarSaveException.Create(SWarSaveTooShort);
@@ -123,6 +127,19 @@ begin
       Result.Frames[LFrame].Events[LEvent] := RecordToEvent(LRecord);
     end;
     Inc(LEvents, LFrameHeader.EventCount);
+  end;
+  if LHeader.Flags and WAR_SAVE_FLAG_SNAPSHOT <> 0 then
+  begin
+    if LOffset + SizeOf(LSnapshotSize) > LLimit then
+      raise EWarSaveException.Create(SWarSaveTruncated);
+    Move(ABytes[LOffset], LSnapshotSize, SizeOf(LSnapshotSize));
+    Inc(LOffset, SizeOf(LSnapshotSize));
+    if (LSnapshotSize = 0) or (LSnapshotSize > WAR_SAVE_MAX_SNAPSHOT_SIZE) or
+      (Int64(LOffset) + LSnapshotSize > LLimit) then
+      raise EWarSaveException.CreateFmt(SWarSaveSnapshotSize, [LSnapshotSize]);
+    SetLength(Result.Snapshot, LSnapshotSize);
+    Move(ABytes[LOffset], Result.Snapshot[0], LSnapshotSize);
+    Inc(LOffset, Integer(LSnapshotSize));
   end;
   if (LOffset <> LLimit) or (LEvents <> LHeader.EventCount) then
     raise EWarSaveException.Create(SWarSaveCounts);

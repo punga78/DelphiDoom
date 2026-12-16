@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Save.Writer;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -34,6 +36,7 @@ uses
 
 resourcestring
   SWarSaveTooManyEvents = 'The frame %d has %d events: a saved game holds at most %d';
+  SWarSaveSnapshotTooBig = 'The snapshot has %d bytes: a saved game holds at most %d';
 
 { TWarSaveWriter }
 
@@ -79,6 +82,8 @@ var
   LOffset: Integer;
   LChecksum: Cardinal;
   LSaved: TArray<TGameHostEvent>;
+  LSnapshotSize: Integer;
+  LStoredSize: Cardinal;
 begin
   LHeader := Default(TWarSaveHeader);
   Move(WAR_SAVE_MAGIC, LHeader.Magic, SizeOf(LHeader.Magic));
@@ -90,6 +95,11 @@ begin
   LHeader.StartMission := AContent.StartMission;
   if AContent.Introduction then
     LHeader.Flags := WAR_SAVE_FLAG_INTRODUCTION;
+  LSnapshotSize := Length(AContent.Snapshot);
+  if LSnapshotSize > WAR_SAVE_MAX_SNAPSHOT_SIZE then
+    raise EWarSaveException.CreateFmt(SWarSaveSnapshotTooBig, [LSnapshotSize, WAR_SAVE_MAX_SNAPSHOT_SIZE]);
+  if LSnapshotSize > 0 then
+    LHeader.Flags := LHeader.Flags or WAR_SAVE_FLAG_SNAPSHOT;
   LHeader.FrameCount := Cardinal(Length(AContent.Frames));
   LEvents := 0;
   LSize := SizeOf(LHeader) + SizeOf(Cardinal);
@@ -102,6 +112,8 @@ begin
     LSize := LSize + SizeOf(LFrameHeader);
   end;
   LSize := LSize + LEvents * SizeOf(LRecord);
+  if LSnapshotSize > 0 then
+    LSize := LSize + SizeOf(Cardinal) + LSnapshotSize;
   LHeader.EventCount := Cardinal(LEvents);
   SetLength(Result, LSize);
   Move(LHeader, Result[0], SizeOf(LHeader));
@@ -125,6 +137,14 @@ begin
       Move(LRecord, Result[LOffset], SizeOf(LRecord));
       Inc(LOffset, SizeOf(LRecord));
     end;
+  end;
+  if LSnapshotSize > 0 then
+  begin
+    LStoredSize := Cardinal(LSnapshotSize);
+    Move(LStoredSize, Result[LOffset], SizeOf(LStoredSize));
+    Inc(LOffset, SizeOf(LStoredSize));
+    Move(AContent.Snapshot[0], Result[LOffset], LSnapshotSize);
+    Inc(LOffset, LSnapshotSize);
   end;
   LChecksum := TWarSaveChecksum.Compute(Result, LOffset);
   Move(LChecksum, Result[LOffset], SizeOf(LChecksum));

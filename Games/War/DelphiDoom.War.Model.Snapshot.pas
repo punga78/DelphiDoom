@@ -27,8 +27,11 @@ type
   ///   Not in it, and a world that uses them is refused (EWarException) instead of losing them: gatherers (forests
   ///   and wood), computer players, roads, walls and ruins, a steering without IWarSteeringState and a fog updater
   ///   without the fog in the context. So it does not hold the world of a game map yet (it has the gatherers), and
-  ///   nothing of the scenes (the minimap, which depends on the fog, included). The bytes are records as they are
-  ///   in memory: they live as long as the program and are not the format of the saved games, which does not change
+  ///   nothing of the scenes (the minimap, which depends on the fog, included). The bytes are the same at 32 and 64
+  ///   bit and can be kept in a file (the snapshot section of a saved game, WAR_SAVE_FORMAT_VERSION 2): the entities
+  ///   have their own flat records (TWarEntityRecordCodec), the other parts are arrays of numbers or records of the
+  ///   model without pointers, whose sizes the tests hold. The program does not use it to load: see the notes of the
+  ///   saved games in CLAUDE.Warcraft32.md
   /// </remarks>
   TWarModelSnapshot = class
   strict private
@@ -72,8 +75,8 @@ uses
   DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Intf;
 
 const
-  // 'WMS3'
-  SNAPSHOT_SIGNATURE: Cardinal = $33534D57;
+  // 'WMS4'
+  SNAPSHOT_SIGNATURE: Cardinal = $34534D57;
   // the optional parts: steering, grid of the near units, fog and its updater
   PARTS_COUNT = 4;
 
