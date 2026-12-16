@@ -30,6 +30,7 @@ uses
   DelphiDoom.Wad.Source.Zip in '..\Framework\Formati\Wad\DelphiDoom.Wad.Source.Zip.pas',
   DelphiDoom.Wad.Fs.Types in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Types.pas',
   DelphiDoom.Wad.Fs.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Intf.pas',
+  DelphiDoom.Wad.Fs.Search.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Search.Intf.pas',
   DelphiDoom.Wad.Fs.Write.Intf in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Write.Intf.pas',
   DelphiDoom.Wad.Fs.Paths in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.Paths.pas',
   DelphiDoom.Wad.Fs.AddonParser in '..\Framework\Formati\Wad\DelphiDoom.Wad.Fs.AddonParser.pas',

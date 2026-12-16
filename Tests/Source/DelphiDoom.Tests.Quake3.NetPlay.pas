@@ -36,6 +36,7 @@ type
     procedure CreateBoth;
     procedure CreatePure(const APure: string);
     procedure MakeOtherCgame;
+    procedure MakeExtraPak;
     procedure Step(AFrames: Integer);
     procedure StepUntilPlaying;
   public
@@ -68,11 +69,21 @@ type
     [Test]
     procedure UnServerPuroDovrebbeFarEntrareUnClientConIPakGiusti;
     [Test]
-    procedure UnServerPuroDovrebbeRifiutareUnClientConUnCgameDiUnAltroPak;
+    procedure UnServerPuroDovrebbeRifiutareUnClientCheHaLettoUnFileDaUnaCartella;
+    [Test]
+    procedure UnServerPuroDovrebbeFarEntrareUnClientConUnCgameDiUnAltroPakCheNonVede;
     [Test]
     procedure UnServerNonPuroNonDovrebbeVerificareIPakDelClient;
     [Test]
     procedure VdrDovrebbeFarRimandareLoStatoEIlClientDovrebbeRimandareCp;
+    [Test]
+    procedure UnClientDiUnServerPuroNonDovrebbeVedereUnPk3InPiu;
+    [Test]
+    procedure UnClientDiUnServerNonPuroDovrebbeVedereTuttiIPk3;
+    [Test]
+    procedure UnClientDiUnServerPuroDovrebbeMettereIPakDelServerPerPrimi;
+    [Test]
+    procedure UnClientDiUnServerPuroNonDovrebbeLeggereFileDaUnaCartella;
   end;
 
 implementation
@@ -150,6 +161,26 @@ begin
   finally
     LZip.Free;
   end;
+end;
+
+// a pak of the client that the server does not have, with a file that no other pak has (it holds no code: the client
+// is still a valid pure client)
+procedure TTestQ3NetPlay.MakeExtraPak;
+var
+  LFolder: string;
+  LZip: TZipFile;
+begin
+  LFolder := TPath.Combine(FHome, '2\baseoa');
+  TDirectory.CreateDirectory(LFolder);
+  LZip := TZipFile.Create;
+  try
+    LZip.Open(TPath.Combine(LFolder, 'zzz-extra.pk3'), zmWrite);
+    LZip.Add(TEncoding.ASCII.GetBytes('only in the extra pak'), 'extra/hello.txt');
+    LZip.Close;
+  finally
+    LZip.Free;
+  end;
+  TFile.WriteAllText(TPath.Combine(LFolder, 'loose.txt'), 'loose file', TEncoding.ASCII);
 end;
 
 procedure TTestQ3NetPlay.CreatePure(const APure: string);
@@ -355,14 +386,28 @@ begin
   Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
 end;
 
-procedure TTestQ3NetPlay.UnServerPuroDovrebbeRifiutareUnClientConUnCgameDiUnAltroPak;
+procedure TTestQ3NetPlay.UnServerPuroDovrebbeRifiutareUnClientCheHaLettoUnFileDaUnaCartella;
 begin
-  MakeOtherCgame;
+  MakeExtraPak;
   CreatePure('1');
+  // a file that is no data and comes from a folder: the client sends a checksum (fs_fakeChkSum) that no server knows
+  Assert.IsTrue(FClient.Parts.Files.FileLength('loose.txt') > 0);
   Step(60);
   Assert.Contains(FServerOutput.ToString, 'Unpure client detected. Invalid .PK3 files referenced!');
   Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] < TQ3ServerClientPhase.Connected, FServerOutput.ToString);
   Assert.IsFalse(FClient.Parts.Remote.IsActive, FClientOutput.ToString);
+end;
+
+procedure TTestQ3NetPlay.UnServerPuroDovrebbeFarEntrareUnClientConUnCgameDiUnAltroPakCheNonVede;
+begin
+  // the pak with another cgame is in the search list of the client until the gamestate: then it is left out, the
+  // cgame is the one of the server and the client is pure
+  MakeOtherCgame;
+  CreatePure('1');
+  StepUntilPlaying;
+  Step(20);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
+  Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
 end;
 
 procedure TTestQ3NetPlay.UnServerNonPuroNonDovrebbeVerificareIPakDelClient;
@@ -390,6 +435,64 @@ begin
   Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
   Assert.DoesNotContain(FServerOutput.ToString, 'Unpure');
   Assert.DoesNotContain(FServerOutput.ToString, 'Cannot validate');
+end;
+
+procedure TTestQ3NetPlay.UnClientDiUnServerPuroNonDovrebbeVedereUnPk3InPiu;
+begin
+  MakeExtraPak;
+  CreatePure('1');
+  // before the gamestate the client reads from every pak it has
+  Assert.IsTrue(FClient.Parts.Files.FileIsInPak('extra/hello.txt'));
+  Assert.IsFalse(FClient.Parts.PureClient.ConnectedToPureServer);
+  StepUntilPlaying;
+  Step(20);
+  Assert.IsTrue(FServer.Parts.Server.ClientPhase[0] = TQ3ServerClientPhase.Active, FServerOutput.ToString);
+  Assert.IsTrue(FClient.Parts.PureClient.ConnectedToPureServer);
+  Assert.IsTrue(Length(FClient.Parts.PureClient.ServerChecksums) > 0);
+  // FS_PureServerSetLoadedPaks: only the paks of the server are searched
+  Assert.IsFalse(FClient.Parts.Files.FileIsInPak('extra/hello.txt'));
+  Assert.AreEqual<Integer>(-1, FClient.Parts.Files.FileLength('extra/hello.txt'));
+  Assert.IsTrue(FClient.Parts.Files.FileIsInPak('vm/cgame.qvm'));
+  Assert.IsTrue(FClient.Parts.Files.FileLength('vm/cgame.qvm') > 0);
+end;
+
+procedure TTestQ3NetPlay.UnClientDiUnServerNonPuroDovrebbeVedereTuttiIPk3;
+begin
+  MakeExtraPak;
+  CreatePure('0');
+  StepUntilPlaying;
+  Step(20);
+  Assert.IsFalse(FClient.Parts.PureClient.ConnectedToPureServer);
+  Assert.AreEqual<Integer>(0, Length(FClient.Parts.PureClient.ServerChecksums));
+  Assert.IsTrue(FClient.Parts.Files.FileIsInPak('extra/hello.txt'));
+  Assert.IsTrue(FClient.Parts.Files.FileLength('extra/hello.txt') > 0);
+  Assert.IsTrue(FClient.Parts.Files.FileLength('loose.txt') > 0);
+end;
+
+procedure TTestQ3NetPlay.UnClientDiUnServerPuroDovrebbeMettereIPakDelServerPerPrimi;
+var
+  LServerPaks, LClientPaks: string;
+begin
+  MakeExtraPak;
+  CreatePure('1');
+  StepUntilPlaying;
+  Step(20);
+  LServerPaks := string(FServer.Parts.Server.CVarString('sv_paks'));
+  LClientPaks := string(FClient.Parts.Paks.LoadedChecksums);
+  Assert.AreNotEqual('', LServerPaks);
+  // the extra pak is in the list, but after the ones of the server (FS_ReorderPurePaks)
+  Assert.AreNotEqual(LServerPaks, LClientPaks);
+  Assert.StartsWith(LServerPaks, LClientPaks);
+end;
+
+procedure TTestQ3NetPlay.UnClientDiUnServerPuroNonDovrebbeLeggereFileDaUnaCartella;
+begin
+  MakeExtraPak;
+  CreatePure('1');
+  // (reading a loose file before the server answers would make the client impure: fs_fakeChkSum)
+  StepUntilPlaying;
+  // only the files that are no data are read from a folder
+  Assert.AreEqual<Integer>(-1, FClient.Parts.Files.FileLength('loose.txt'));
 end;
 
 procedure TTestQ3NetPlay.LocalserversDovrebbeElencareSoloIServerDelloStessoProtocollo;

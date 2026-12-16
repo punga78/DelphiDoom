@@ -23,7 +23,8 @@ uses
   DelphiDoom.Net.Q3.EntityStateCodec, DelphiDoom.Net.Q3.PlayerStateCodec, DelphiDoom.Net.Q3.ServerMessageParser,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientPacketWriter,
   DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.ClientDemo.Intf,
-  DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.ServerLink.Intf, DelphiDoom.Q3Host.Pak.Intf;
+  DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.ServerLink.Intf, DelphiDoom.Q3Host.Pak.Intf,
+  DelphiDoom.Q3Host.PureClient.Intf;
 
 type
   /// <summary>Where the dummy client is on its way into the game</summary>
@@ -90,6 +91,7 @@ type
       FRecorder: IQ3ClientDemoRecorder;
       FDemo: IQ3ClientDemoPlayback;
       FPaks: IQ3PakChecksums;
+      FPure: IQ3PureClient;
       FPakGamestate: Integer;
     procedure SendPureChecksums;
     procedure SetRecorder(const ARecorder: IQ3ClientDemoRecorder);
@@ -154,6 +156,11 @@ type
     ///   load their qvm: the two files are marked as read from the paks that hold them, as the C does when they load
     /// </summary>
     property Paks: IQ3PakChecksums read FPaks write FPaks;
+    /// <summary>
+    ///   What a gamestate says about the paks of the server (CL_SystemInfoChanged): the search list is limited to
+    ///   them when the server is pure. nil (the default): the client is never pure. Used with <c>Paks</c>
+    /// </summary>
+    property PureClient: IQ3PureClient read FPure write FPure;
     /// <summary>The demo being played; nil on a server</summary>
     property Demo: IQ3ClientDemoPlayback read FDemo;
     /// <summary>CL_SetCGameTime found the time of the snapshots going back (the ERR_DROP of the C)</summary>
@@ -325,6 +332,8 @@ begin
   FTimeWentBack := False;
   FWaitingAnswer := 0;
   FSilent := 0;
+  if Assigned(FPure) then
+    FPure.Disconnected;
 end;
 
 procedure TQ3DummyClient.Connect(const AServer: TQ3Server; const ATransport: INetTransport);
@@ -446,9 +455,17 @@ end;
 procedure TQ3DummyClient.SendPureChecksums;
 var
   LServerId: Integer;
+  LFeedChanged: Boolean;
 begin
   FPakGamestate := FState.GamestateCount;
+  LFeedChanged := FPaks.ChecksumFeed <> FState.ChecksumFeed;
+  // CL_SystemInfoChanged: the paks of the server limit the search list from now on
+  if Assigned(FPure) then
+    FPure.SystemInfoChanged(AnsiString(FState.ConfigString(1)));
   FPaks.ChecksumFeed := FState.ChecksumFeed;
+  // FS_ConditionalRestart: the new feed starts the file system again, with the paks in the order of the server
+  if Assigned(FPure) and LFeedChanged then
+    FPure.FileSystemRestarted;
   FPaks.Touch('vm/cgame.qvm');
   FPaks.Touch('vm/ui.qvm');
   LServerId := StrToIntDef(string(TQ3InfoString.ValueForKey(FState.ConfigString(1), 'sv_serverid')), 0);
