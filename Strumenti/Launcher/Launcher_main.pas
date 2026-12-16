@@ -197,6 +197,7 @@ type
     FClosing: boolean;
     FResolutions: Presolution_tArray;
     FNumResolutions: integer;
+    class var FDefaultsFile: string;
     { Private declarations }
     procedure Controls_To_Ini;
     procedure Ini_To_Controls;
@@ -263,7 +264,7 @@ var
   LDatafolder: string;
 begin
   if AEngine < NUMGAMEENGINES then
-    LDatafolder := FBaseDir + gamepaths[Ord(AEngine)]
+    LDatafolder := FBaseDir + TLauncherDefaultsRoutines.gamepaths[Ord(AEngine)]
   else
     LDatafolder := '';
   result := TLauncherEngines.Quoted(
@@ -370,7 +371,7 @@ begin
   CheckGameEngine;
   if FGameEngine < NUMGAMEENGINES then
   begin
-    LDir := gamepaths[Ord(FGameEngine)];
+    LDir := TLauncherDefaultsRoutines.gamepaths[Ord(FGameEngine)];
     {$I-}
     ChDir(FBaseDir);
     ChDir(LDir);
@@ -393,7 +394,7 @@ begin
   LIdx := SelectGameComboBox.ItemIndex - 1;
   if LIdx >= 0 then
   begin
-    EngineRadioGroup.ItemIndex := Ord(gameinfo[LIdx].gameengine);
+    EngineRadioGroup.ItemIndex := Ord(TLauncherDefaultsRoutines.gameinfo[LIdx].gameengine);
     IWADsComboBox.ItemIndex := 0;
   end;
 end;
@@ -405,12 +406,9 @@ begin
   SelectGameComboBox.Items.Clear;
   SelectGameComboBox.Items.Add('(select main wad below)');
   for LI := 0 to Ord(gt_strifeteaser) do
-    SelectGameComboBox.Items.Add(gameinfo[LI].description);
+    SelectGameComboBox.Items.Add(TLauncherDefaultsRoutines.gameinfo[LI].description);
   SelectGameComboBox.ItemIndex := 0;
 end;
-
-var
-  defaultsfile: string;
 
 procedure TForm1.FormCreate(Sender: TObject);
 var
@@ -431,8 +429,8 @@ begin
   else if FBaseDir[length(FBaseDir)] <> '\' then
     FBaseDir := FBaseDir + '\';
 
-  defaultsfile := FBaseDir + 'Launcher.ini';
-  TLauncherDefaultsRoutines.M_LoadDefaults(defaultsfile);
+  FDefaultsFile := FBaseDir + 'Launcher.ini';
+  TLauncherDefaultsRoutines.M_LoadDefaults(FDefaultsFile);
   UpdateEasyStart;
 
   ScreenResolutionCombobox.Items.Clear;
@@ -483,58 +481,58 @@ end;
 
 procedure TForm1.Controls_To_Ini;
 begin
-  opt_ScreenResolution := ScreenResolutionComboBox.Text;
-  opt_DetailLevel := DetailLevelComboBox.ItemIndex;
-  opt_Skill := SkillComboBox.ItemIndex;
-  opt_DevelopmentMode := Ord(DevelopmentModeCheckBox.State);
-  opt_NoMonsters := Ord(NoMonstersCheckBox.State);
-  opt_Respawn := Ord(RespawnCheckBox.State);
-  opt_UseMMX := Ord(UseMMXCheckBox.State);
-  opt_RandomMonsters := Ord(RandomMonstersCheckBox.State);
-  opt_Fast := Ord(FastCheckBox.State);
-  opt_SpecifyZoneSize := SpecifyZoneSizeCheckBox.Checked;
-  opt_ZoneSize := ZoneSizeTrackBar.Position;
-  opt_FullScreen := Ord(FullScreenCheckBox.State);
-  opt_Interpolation := Ord(InterpolationCheckBox.State);
-  opt_ZAxisShift := Ord(ZAxisShiftCheckBox.State);
-  opt_Emulate3d := Ord(Emulate3dCheckBox.State);
-  opt_UseTransparentSprites := Ord(UseTransparentSpritesCheckBox.State);
-  opt_ChaseCamera := Ord(ChaseCameraCheckBox.State);
-  opt_UseLightBoost := Ord(UseLightBoostCheckBox.State);
-  opt_SpecifyLightBoost := SpecifyLightBoostCheckBox.Checked;
-  opt_LightBoost := LightBoostTrackBar.Position;
-  opt_NoSound := Ord(NoSoundCheckBox.State);
-  opt_NoMusic := Ord(NoMusicCheckBox.State);
-  opt_UseMouse := Ord(UseMouseCheckBox.State);
-  opt_UseJoystick := Ord(UseJoystickCheckBox.State);
+  TLauncherDefaultsRoutines.opt_ScreenResolution := ScreenResolutionComboBox.Text;
+  TLauncherDefaultsRoutines.opt_DetailLevel := DetailLevelComboBox.ItemIndex;
+  TLauncherDefaultsRoutines.opt_Skill := SkillComboBox.ItemIndex;
+  TLauncherDefaultsRoutines.opt_DevelopmentMode := Ord(DevelopmentModeCheckBox.State);
+  TLauncherDefaultsRoutines.opt_NoMonsters := Ord(NoMonstersCheckBox.State);
+  TLauncherDefaultsRoutines.opt_Respawn := Ord(RespawnCheckBox.State);
+  TLauncherDefaultsRoutines.opt_UseMMX := Ord(UseMMXCheckBox.State);
+  TLauncherDefaultsRoutines.opt_RandomMonsters := Ord(RandomMonstersCheckBox.State);
+  TLauncherDefaultsRoutines.opt_Fast := Ord(FastCheckBox.State);
+  TLauncherDefaultsRoutines.opt_SpecifyZoneSize := SpecifyZoneSizeCheckBox.Checked;
+  TLauncherDefaultsRoutines.opt_ZoneSize := ZoneSizeTrackBar.Position;
+  TLauncherDefaultsRoutines.opt_FullScreen := Ord(FullScreenCheckBox.State);
+  TLauncherDefaultsRoutines.opt_Interpolation := Ord(InterpolationCheckBox.State);
+  TLauncherDefaultsRoutines.opt_ZAxisShift := Ord(ZAxisShiftCheckBox.State);
+  TLauncherDefaultsRoutines.opt_Emulate3d := Ord(Emulate3dCheckBox.State);
+  TLauncherDefaultsRoutines.opt_UseTransparentSprites := Ord(UseTransparentSpritesCheckBox.State);
+  TLauncherDefaultsRoutines.opt_ChaseCamera := Ord(ChaseCameraCheckBox.State);
+  TLauncherDefaultsRoutines.opt_UseLightBoost := Ord(UseLightBoostCheckBox.State);
+  TLauncherDefaultsRoutines.opt_SpecifyLightBoost := SpecifyLightBoostCheckBox.Checked;
+  TLauncherDefaultsRoutines.opt_LightBoost := LightBoostTrackBar.Position;
+  TLauncherDefaultsRoutines.opt_NoSound := Ord(NoSoundCheckBox.State);
+  TLauncherDefaultsRoutines.opt_NoMusic := Ord(NoMusicCheckBox.State);
+  TLauncherDefaultsRoutines.opt_UseMouse := Ord(UseMouseCheckBox.State);
+  TLauncherDefaultsRoutines.opt_UseJoystick := Ord(UseJoystickCheckBox.State);
 end;
 
 procedure TForm1.Ini_To_Controls;
 begin
-  ScreenResolutionComboBox.Text := opt_ScreenResolution;
-  DetailLevelComboBox.ItemIndex := opt_DetailLevel;
-  SkillComboBox.ItemIndex := opt_Skill;
-  DevelopmentModeCheckBox.State := TCheckBoxState(opt_DevelopmentMode);
-  NoMonstersCheckBox.State := TCheckBoxState(opt_NoMonsters);
-  RespawnCheckBox.State := TCheckBoxState(opt_Respawn);
-  UseMMXCheckBox.State := TCheckBoxState(opt_UseMMX);
-  RandomMonstersCheckBox.State := TCheckBoxState(opt_RandomMonsters);
-  FastCheckBox.State := TCheckBoxState(opt_Fast);
-  SpecifyZoneSizeCheckBox.Checked := opt_SpecifyZoneSize;
-  ZoneSizeTrackBar.Position := opt_ZoneSize;
-  FullScreenCheckBox.State := TCheckBoxState(opt_FullScreen);
-  InterpolationCheckBox.State := TCheckBoxState(opt_Interpolation);
-  ZAxisShiftCheckBox.State := TCheckBoxState(opt_ZAxisShift);
-  Emulate3dCheckBox.State := TCheckBoxState(opt_Emulate3d);
-  UseTransparentSpritesCheckBox.State := TCheckBoxState(opt_UseTransparentSprites);
-  ChaseCameraCheckBox.State := TCheckBoxState(opt_ChaseCamera);
-  UseLightBoostCheckBox.State := TCheckBoxState(opt_UseLightBoost);
-  SpecifyLightBoostCheckBox.Checked := opt_SpecifyLightBoost;
-  LightBoostTrackBar.Position := opt_LightBoost;
-  NoSoundCheckBox.State := TCheckBoxState(opt_NoSound);
-  NoMusicCheckBox.State := TCheckBoxState(opt_NoMusic);
-  UseMouseCheckBox.State := TCheckBoxState(opt_UseMouse);
-  UseJoystickCheckBox.State := TCheckBoxState(opt_UseJoystick);
+  ScreenResolutionComboBox.Text := TLauncherDefaultsRoutines.opt_ScreenResolution;
+  DetailLevelComboBox.ItemIndex := TLauncherDefaultsRoutines.opt_DetailLevel;
+  SkillComboBox.ItemIndex := TLauncherDefaultsRoutines.opt_Skill;
+  DevelopmentModeCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_DevelopmentMode);
+  NoMonstersCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_NoMonsters);
+  RespawnCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_Respawn);
+  UseMMXCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_UseMMX);
+  RandomMonstersCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_RandomMonsters);
+  FastCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_Fast);
+  SpecifyZoneSizeCheckBox.Checked := TLauncherDefaultsRoutines.opt_SpecifyZoneSize;
+  ZoneSizeTrackBar.Position := TLauncherDefaultsRoutines.opt_ZoneSize;
+  FullScreenCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_FullScreen);
+  InterpolationCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_Interpolation);
+  ZAxisShiftCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_ZAxisShift);
+  Emulate3dCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_Emulate3d);
+  UseTransparentSpritesCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_UseTransparentSprites);
+  ChaseCameraCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_ChaseCamera);
+  UseLightBoostCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_UseLightBoost);
+  SpecifyLightBoostCheckBox.Checked := TLauncherDefaultsRoutines.opt_SpecifyLightBoost;
+  LightBoostTrackBar.Position := TLauncherDefaultsRoutines.opt_LightBoost;
+  NoSoundCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_NoSound);
+  NoMusicCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_NoMusic);
+  UseMouseCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_UseMouse);
+  UseJoystickCheckBox.State := TCheckBoxState(TLauncherDefaultsRoutines.opt_UseJoystick);
 end;
 
 function TForm1.GetExecutableName: string;
@@ -610,18 +608,18 @@ begin
 
   if SelectGameComboBox.ItemIndex > 0 then
   begin
-    if gameinfo[SelectGameComboBox.ItemIndex - 1].mainwad <> '' then
+    if TLauncherDefaultsRoutines.gameinfo[SelectGameComboBox.ItemIndex - 1].mainwad <> '' then
     begin
       AddCmd('-mainwad');
-      AddCmd(gameinfo[SelectGameComboBox.ItemIndex - 1].mainwad);
+      AddCmd(TLauncherDefaultsRoutines.gameinfo[SelectGameComboBox.ItemIndex - 1].mainwad);
     end;
-    if gameinfo[SelectGameComboBox.ItemIndex - 1].pwad <> '' then
+    if TLauncherDefaultsRoutines.gameinfo[SelectGameComboBox.ItemIndex - 1].pwad <> '' then
     begin
       AddCmd('-file1');
-      AddCmd(gameinfo[SelectGameComboBox.ItemIndex - 1].pwad);
+      AddCmd(TLauncherDefaultsRoutines.gameinfo[SelectGameComboBox.ItemIndex - 1].pwad);
     end;
-    if gameinfo[SelectGameComboBox.ItemIndex - 1].extracmdline <> '' then
-      LCmd := LCmd + ' ' + gameinfo[SelectGameComboBox.ItemIndex - 1].extracmdline;
+    if TLauncherDefaultsRoutines.gameinfo[SelectGameComboBox.ItemIndex - 1].extracmdline <> '' then
+      LCmd := LCmd + ' ' + TLauncherDefaultsRoutines.gameinfo[SelectGameComboBox.ItemIndex - 1].extracmdline;
   end
   else
   begin
@@ -1126,12 +1124,12 @@ begin
 
   if LIdx <> -1 then
   begin
-    LWadname := gameinfo[LIdx].mainwad;
+    LWadname := TLauncherDefaultsRoutines.gameinfo[LIdx].mainwad;
   end
   else
   if SelectGameComboBox.ItemIndex <> 0 then
   begin
-    LWadname := gameinfo[SelectGameComboBox.ItemIndex - 1].mainwad;
+    LWadname := TLauncherDefaultsRoutines.gameinfo[SelectGameComboBox.ItemIndex - 1].mainwad;
   end
   else if IWADsComboBox.ItemIndex = 0 then
   begin
@@ -1263,7 +1261,7 @@ begin
   FClosing := true;
   FPrivateDemos.Free;
   Controls_To_Ini;
-  TLauncherDefaultsRoutines.M_SaveDefaults(defaultsfile);
+  TLauncherDefaultsRoutines.M_SaveDefaults(FDefaultsFile);
   ReallocMem(FResolutions, 0);
   FNumResolutions := 0;
 end;
@@ -1417,8 +1415,8 @@ begin
   for LI := 0 to Ord(NUMGAMETYPES) - 1 do
   begin
     LItem := ListView1.Items.Insert(LIdx);
-    LItem.Caption := gameinfo[LIdx].description;
-    LItem.ImageIndex := EngineImageIndex(gameinfo[LIdx].gameengine);
+    LItem.Caption := TLauncherDefaultsRoutines.gameinfo[LIdx].description;
+    LItem.ImageIndex := EngineImageIndex(TLauncherDefaultsRoutines.gameinfo[LIdx].gameengine);
     inc(LIdx);
   end;
 
@@ -1427,10 +1425,10 @@ end;
 procedure TForm1.QuickConfigureEasyStart(AIdx: integer);
 begin
   if (AIdx >= 0) and (AIdx < Ord(NUMGAMETYPES)) then
-    if TGamePropertiesForm.GamePropertiesDialog(@gameinfo[AIdx]) then
+    if TGamePropertiesForm.GamePropertiesDialog(@TLauncherDefaultsRoutines.gameinfo[AIdx]) then
     begin
-      ListView1.Items[AIdx].Caption := gameinfo[AIdx].description;
-      ListView1.Items[AIdx].ImageIndex := EngineImageIndex(gameinfo[AIdx].gameengine);
+      ListView1.Items[AIdx].Caption := TLauncherDefaultsRoutines.gameinfo[AIdx].description;
+      ListView1.Items[AIdx].ImageIndex := EngineImageIndex(TLauncherDefaultsRoutines.gameinfo[AIdx].gameengine);
     end;
 end;
 
@@ -1455,7 +1453,7 @@ begin
     LIdx := ListView1.Selected.Index;
   if (LIdx >= 0) and (LIdx < Ord(NUMGAMETYPES)) then
   begin
-    LGi := @gameinfo[LIdx];
+    LGi := @TLauncherDefaultsRoutines.gameinfo[LIdx];
     if Ord(LGi.gameengine) < Ord(NUMGAMEENGINES) then
     begin
       LCmd := EngineExecutable(LGi.gameengine);
@@ -1477,7 +1475,7 @@ begin
 
       {$I-}
       ChDir(FBaseDir);
-      ChDir(gamepaths[Ord(LGi.gameengine)]);
+      ChDir(TLauncherDefaultsRoutines.gamepaths[Ord(LGi.gameengine)]);
       {$I+}
 
       LCmd := LCmd + GetCurrentOptionsCmd;
@@ -1503,8 +1501,8 @@ begin
       LIdx := ListView1.Selected.Index;
 
   if LIdx <> -1 then
-    if Ord(gameinfo[LIdx].gameengine) < EngineRadioGroup.Items.Count then
-      EngineRadioGroup.ItemIndex := Ord(gameinfo[LIdx].gameengine);
+    if Ord(TLauncherDefaultsRoutines.gameinfo[LIdx].gameengine) < EngineRadioGroup.Items.Count then
+      EngineRadioGroup.ItemIndex := Ord(TLauncherDefaultsRoutines.gameinfo[LIdx].gameengine);
 
 end;
 
@@ -1536,10 +1534,10 @@ begin
     LIdx := ListView1.Selected.Index;
     if (LIdx >= 0) and (LIdx < Ord(NUMGAMETYPES)) then
     begin
-      if TGamePropertiesForm.GamePropertiesDialog(@gameinfo[LIdx]) then
+      if TGamePropertiesForm.GamePropertiesDialog(@TLauncherDefaultsRoutines.gameinfo[LIdx]) then
       begin
-        ListView1.Items[LIdx].Caption := gameinfo[LIdx].description;
-        ListView1.Items[LIdx].ImageIndex := EngineImageIndex(gameinfo[LIdx].gameengine);
+        ListView1.Items[LIdx].Caption := TLauncherDefaultsRoutines.gameinfo[LIdx].description;
+        ListView1.Items[LIdx].ImageIndex := EngineImageIndex(TLauncherDefaultsRoutines.gameinfo[LIdx].gameengine);
       end;
       exit;
     end;

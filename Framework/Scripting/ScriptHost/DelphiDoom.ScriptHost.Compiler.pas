@@ -28,6 +28,7 @@ type
   /// <summary>The compiler of Pascal Script with the host of the scripts: preprocessor, units, DLLs</summary>
   TDoomCompiler = class(TPSPascalCompiler)
     strict private
+      class var FActiveCount: Integer;
       class procedure CompTranslateLineInfo(ASender: TPSPascalCompiler; var APos, ARow, ACol: Cardinal;
         var AName: TbtString); static;
       class procedure callObjectOnProcessDirective (
@@ -79,9 +80,6 @@ uses
 
 resourcestring
   SScriptCompilerAlreadyActive = 'TDoomCompiler.CreateDoomCompiler(): Compiler is already active!';
-
-var
-  dccnt: integer = 0;
 
 //==============================================================================
 //
@@ -208,10 +206,10 @@ end;
 //==============================================================================
 constructor TDoomCompiler.CreateDoomCompiler(const AServices: IScriptHostServices);
 begin
-  if dccnt <> 0 then
+  if FActiveCount <> 0 then
     raise EScriptHostException.Create(SScriptCompilerAlreadyActive);
 
-  Inc(dccnt);
+  Inc(FActiveCount);
 
   FServices := AServices;
   inherited Create(@DefaultLookupTable, DEFAULT_KEYWORD_COUNT);
@@ -233,7 +231,7 @@ end;
 //==============================================================================
 destructor TDoomCompiler.Destroy;
 begin
-  Dec(dccnt);
+  Dec(FActiveCount);
   FPP.Free;
   funitnames.Free;
 

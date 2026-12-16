@@ -20,6 +20,9 @@ type
   /// </summary>
   TXcomMemoryCount = class
     strict private
+      class var FInstalled: Boolean;
+      class var FBlocks: Integer;
+      class var FInner: TMemoryManagerEx;
       class function CountedGetMem(ASize: NativeInt): Pointer; static;
       class function CountedFreeMem(APointer: Pointer): Integer; static;
       class function CountedReallocMem(APointer: Pointer; ASize: NativeInt): Pointer; static;
@@ -33,45 +36,40 @@ type
 
 implementation
 
-var
-  GInstalled: Boolean;
-  GBlocks: Integer;
-  GInner: TMemoryManagerEx;
-
 class function TXcomMemoryCount.CountedGetMem(ASize: NativeInt): Pointer;
 begin
-  Result := GInner.GetMem(ASize);
+  Result := FInner.GetMem(ASize);
   if Assigned(Result) then
-    AtomicIncrement(GBlocks);
+    AtomicIncrement(FBlocks);
 end;
 
 class function TXcomMemoryCount.CountedFreeMem(APointer: Pointer): Integer;
 begin
-  Result := GInner.FreeMem(APointer);
-  AtomicDecrement(GBlocks);
+  Result := FInner.FreeMem(APointer);
+  AtomicDecrement(FBlocks);
 end;
 
 class function TXcomMemoryCount.CountedReallocMem(APointer: Pointer; ASize: NativeInt): Pointer;
 begin
-  Result := GInner.ReallocMem(APointer, ASize);
+  Result := FInner.ReallocMem(APointer, ASize);
 end;
 
 class function TXcomMemoryCount.CountedAllocMem(ASize: NativeInt): Pointer;
 begin
-  Result := GInner.AllocMem(ASize);
+  Result := FInner.AllocMem(ASize);
   if Assigned(Result) then
-    AtomicIncrement(GBlocks);
+    AtomicIncrement(FBlocks);
 end;
 
 class procedure TXcomMemoryCount.Install;
 var
   LCounted: TMemoryManagerEx;
 begin
-  if GInstalled then
+  if FInstalled then
     Exit;
-  GInstalled := True;
-  GetMemoryManager(GInner);
-  LCounted := GInner;
+  FInstalled := True;
+  GetMemoryManager(FInner);
+  LCounted := FInner;
   LCounted.GetMem := CountedGetMem;
   LCounted.FreeMem := CountedFreeMem;
   LCounted.ReallocMem := CountedReallocMem;
@@ -81,7 +79,7 @@ end;
 
 class function TXcomMemoryCount.Blocks: Integer;
 begin
-  Result := GBlocks;
+  Result := FBlocks;
 end;
 
 end.

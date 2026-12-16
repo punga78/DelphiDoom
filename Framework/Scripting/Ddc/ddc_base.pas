@@ -47,6 +47,8 @@ type
   /// </summary>
   TDdcLibraryRoutines = class sealed
   strict private
+    class var FInstance: THandle;
+    class var FLocalLoad: Boolean;
     class function localLoadLibrary(ALibraryFileName: PChar): HMODULE; stdcall; static;
     class function localFreeLibrary(var AModule: HMODULE): BOOL; stdcall; static;
   public
@@ -68,9 +70,6 @@ implementation
 
 uses
   SysUtils;
-
-var
-  inst: THandle = 0;
 
 type
   dllcompilefunc_t =
@@ -113,7 +112,7 @@ var
   LLibraryName: string;
 begin
   LLibraryName := 'ddc_' + AGame + '.dll';
-  inst := LoadLibrary(PChar(LLibraryName));
+  FInstance := LoadLibrary(PChar(LLibraryName));
 end;
 
 //==============================================================================
@@ -123,15 +122,12 @@ end;
 //==============================================================================
 class procedure TDdcLibraryRoutines.dll_freelibrary;
 begin
-  if inst <> 0 then
+  if FInstance <> 0 then
   begin
-    FreeLibrary(inst);
-    inst := 0;
+    FreeLibrary(FInstance);
+    FInstance := 0;
   end;
 end;
-
-var
-  localload: Boolean = False;
 
 //==============================================================================
 //
@@ -140,14 +136,14 @@ var
 //==============================================================================
 class function TDdcLibraryRoutines.localLoadLibrary(ALibraryFileName: PChar): HMODULE; stdcall;
 begin
-  if inst = 0 then
+  if FInstance = 0 then
   begin
-    inst := LoadLibrary(ALibraryFileName);
-    localload := True;
+    FInstance := LoadLibrary(ALibraryFileName);
+    FLocalLoad := True;
   end
   else
-    localload := False;
-  Result := inst;
+    FLocalLoad := False;
+  Result := FInstance;
 end;
 
 //==============================================================================
@@ -157,10 +153,10 @@ end;
 //==============================================================================
 class function TDdcLibraryRoutines.localFreeLibrary(var AModule: HMODULE): BOOL; stdcall;
 begin
-  if localload then
+  if FLocalLoad then
   begin
     Result := FreeLibrary(AModule);
-    localload := False;
+    FLocalLoad := False;
     AModule := 0;
   end
   else
@@ -183,7 +179,7 @@ var
   LInput, LOutput, LMessagesBuffer: PChar;
 begin
   dll_LoadLibrary(PChar(AGame));
-  if inst = 0 then
+  if FInstance = 0 then
   begin
     LLibraryName := 'ddc_' + AGame + '.dll';
     AMessages := 'ERROR: ' + LLibraryName + ' not found.';
@@ -192,10 +188,10 @@ begin
   end;
 
   LFunctionName := 'dd_compile_' + AGame;
-  LCompile := GetProcAddress(inst, PChar(LFunctionName));
+  LCompile := GetProcAddress(FInstance, PChar(LFunctionName));
   if not Assigned(LCompile) then
   begin
-    TDdcLibraryRoutines.localFreeLibrary(inst);
+    TDdcLibraryRoutines.localFreeLibrary(FInstance);
     AMessages := 'ERROR: ' + LFunctionName + '() could not be loaded. (incorrect version?)';
     Result := False;
     Exit;

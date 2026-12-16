@@ -93,6 +93,9 @@ type
     FLastChannel: Cardinal;
     FSFreq: Cardinal;
 
+    // scratch of the scale factors of the LSF frames, shared by GetLSFScaleData and GetLSFScaleFactors
+    class var FScaleFacBuffer: array[0..53] of Cardinal;
+
     function GetSideInfo: Boolean;
     procedure GetScaleFactors(ACh: Cardinal; AGr: Cardinal);
     procedure GetLSFScaleData(ACh: Cardinal; AGr: Cardinal);
@@ -595,9 +598,6 @@ const
     (( 6, 6, 6, 3), (12, 9, 9, 6), ( 6,12, 9, 6)),
     (( 8, 8, 5, 0), (15,12, 9, 0), ( 6,18, 9, 0)));
 
-var
-  ScaleFacBuffer: array[0..53] of Cardinal;
-
 //==============================================================================
 //
 // TLayerIII_Decoder.GetLSFScaleData
@@ -695,16 +695,16 @@ begin
   end;
 
   for LX := 0 to 44 do  // why 45, not 54?
-    ScaleFacBuffer[LX] := 0;
+    FScaleFacBuffer[LX] := 0;
 
   LM := 0;
   for LI := 0 to 3 do
     for LJ := 0 to NrOfSFBBlock[LBlocknumber, LBlocktypenumber, LI] do
     begin
       if LNewSlen[LI] = 0 then
-        ScaleFacBuffer[LM] := 0
+        FScaleFacBuffer[LM] := 0
       else
-        ScaleFacBuffer[LM] := FBR.hgetbits(LNewSlen[LI]);
+        FScaleFacBuffer[LM] := FBR.hgetbits(LNewSlen[LI]);
 
       inc(LM);
     end;
@@ -731,14 +731,14 @@ begin
     begin  // MIXED
       for LSfb := 0 to 7 do
       begin
-        FScaleFac[ACh].l[LSfb] := ScaleFacBuffer[LM];
+        FScaleFac[ACh].l[LSfb] := FScaleFacBuffer[LM];
         inc(LM);
       end;
 
       for LSfb := 3 to 11 do
         for LWindow := 0 to 2 do
         begin
-          FScaleFac[ACh].s[LWindow][LSfb] := ScaleFacBuffer[LM];
+          FScaleFac[ACh].s[LWindow][LSfb] := FScaleFacBuffer[LM];
           inc(LM);
         end;
 
@@ -750,7 +750,7 @@ begin
       for LSfb := 0 to 11 do
         for LWindow := 0 to 2 do
         begin
-          FScaleFac[ACh].s[LWindow, LSfb] := ScaleFacBuffer[LM];
+          FScaleFac[ACh].s[LWindow, LSfb] := FScaleFacBuffer[LM];
           inc(LM);
         end;
 
@@ -762,7 +762,7 @@ begin
   begin  // LONG types 0,1,3
     for LSfb := 0 to 20 do
     begin
-      FScaleFac[ACh].l[LSfb] := ScaleFacBuffer[LM];
+      FScaleFac[ACh].l[LSfb] := FScaleFacBuffer[LM];
       inc(LM);
     end;
 

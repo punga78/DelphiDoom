@@ -71,6 +71,8 @@ type
   /// </summary>
   TScriptDllRoutines = class sealed
   strict private
+    // given by the composition root
+    class var FLoader: IScriptDllLoader;
     class function PS_DllLoader: IScriptDllLoader; static;
   public
     /// <summary>Gives the loader of the DLLs (composition root).</summary>
@@ -90,10 +92,6 @@ uses
 
 resourcestring
   SScriptDllLoaderMissing = 'PS_ConfigureDllLoader() was not called: the loader of the DLLs is missing';
-
-var
-  // given by the composition root
-  ps_dllloader_ref: IScriptDllLoader = nil;
 
 procedure PS_ConfigureDllLoader(const ALoader: IScriptDllLoader);
 begin
@@ -122,7 +120,7 @@ end;
 //==============================================================================
 class procedure TScriptDllRoutines.PS_ConfigureDllLoader(const ALoader: IScriptDllLoader);
 begin
-  ps_dllloader_ref := ALoader;
+  FLoader := ALoader;
 end;
 
 //==============================================================================
@@ -132,9 +130,9 @@ end;
 //==============================================================================
 class function TScriptDllRoutines.PS_DllLoader: IScriptDllLoader;
 begin
-  if not Assigned(ps_dllloader_ref) then
+  if not Assigned(FLoader) then
     raise EScriptHostException.Create(SScriptDllLoaderMissing);
-  result := ps_dllloader_ref;
+  result := FLoader;
 end;
 
 //==============================================================================

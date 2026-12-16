@@ -18,6 +18,7 @@ type
   /// </summary>
   TDdcCommandLineRoutines = class sealed
   strict private
+    class var FForceWait: Boolean;
     class function CheckParam(const AParameter: string): Integer; static;
     class procedure ShowHelp; static;
     class procedure PressAnyKeyToContinue; static;
@@ -58,9 +59,6 @@ begin
     end;
 end;
 
-var
-  forcewait: boolean = False;
-
 //==============================================================================
 //
 // ShowHelp
@@ -84,7 +82,7 @@ begin
   Writeln('  [-mars]              : Uses Mars3D compiler');
   Writeln('  [-nooutput]          : do not generate output file');
   Writeln('  [-wait]              : wait for key when done');
-  forcewait := True;
+  FForceWait := True;
 end;
 
 //==============================================================================
@@ -248,7 +246,7 @@ end;
 class procedure TDdcCommandLineRoutines.CmdLineCompiler;
 begin
   TDdcCommandLineRoutines.CmdLineCompilerMain;
-  if forcewait or (TDdcCommandLineRoutines.CheckParam('-wait') > 0) then
+  if FForceWait or (TDdcCommandLineRoutines.CheckParam('-wait') > 0) then
     TDdcCommandLineRoutines.PressAnyKeyToContinue;
 end;
 

@@ -74,28 +74,28 @@ begin
   result := false;
   LFrm := TOptionsForm.Create(nil);
   try
-    LFrm.DelphiDoomDirEdit.Text := gamepaths[Ord(ge_doom)];
-    LFrm.DelphiHereticDirEdit.Text := gamepaths[Ord(ge_heretic)];
-    LFrm.DelphiHexenDirEdit.Text := gamepaths[Ord(ge_hexen)];
-    LFrm.DelphiStrifeDirEdit.Text := gamepaths[Ord(ge_strife)];
+    LFrm.DelphiDoomDirEdit.Text := TLauncherDefaultsRoutines.gamepaths[Ord(ge_doom)];
+    LFrm.DelphiHereticDirEdit.Text := TLauncherDefaultsRoutines.gamepaths[Ord(ge_heretic)];
+    LFrm.DelphiHexenDirEdit.Text := TLauncherDefaultsRoutines.gamepaths[Ord(ge_hexen)];
+    LFrm.DelphiStrifeDirEdit.Text := TLauncherDefaultsRoutines.gamepaths[Ord(ge_strife)];
 
     LFrm.ListView1.Items.Clear;
     LIdx := 0;
     for LI := 0 to Ord(NUMGAMETYPES) - 1 do
     begin
       LItem := LFrm.ListView1.Items.Insert(LIdx);
-      LItem.Caption := gameinfo[LIdx].description;
-      LItem.ImageIndex := Ord(gameinfo[LIdx].gameengine);
+      LItem.Caption := TLauncherDefaultsRoutines.gameinfo[LIdx].description;
+      LItem.ImageIndex := Ord(TLauncherDefaultsRoutines.gameinfo[LIdx].gameengine);
       inc(LIdx);
     end;
 
     LFrm.ShowModal;
     if LFrm.ModalResult = mrOK then
     begin
-      gamepaths[Ord(ge_doom)] := LFrm.DelphiDoomDirEdit.Text;
-      gamepaths[Ord(ge_heretic)] := LFrm.DelphiHereticDirEdit.Text;
-      gamepaths[Ord(ge_hexen)] := LFrm.DelphiHexenDirEdit.Text;
-      gamepaths[Ord(ge_strife)] := LFrm.DelphiStrifeDirEdit.Text;
+      TLauncherDefaultsRoutines.gamepaths[Ord(ge_doom)] := LFrm.DelphiDoomDirEdit.Text;
+      TLauncherDefaultsRoutines.gamepaths[Ord(ge_heretic)] := LFrm.DelphiHereticDirEdit.Text;
+      TLauncherDefaultsRoutines.gamepaths[Ord(ge_hexen)] := LFrm.DelphiHexenDirEdit.Text;
+      TLauncherDefaultsRoutines.gamepaths[Ord(ge_strife)] := LFrm.DelphiStrifeDirEdit.Text;
       result := true;
     end;
   finally
@@ -136,10 +136,10 @@ begin
     LIdx := ListView1.Selected.Index;
     if (LIdx >= 0) and (LIdx < Ord(NUMGAMETYPES)) then
     begin
-      if TGamePropertiesForm.GamePropertiesDialog(@gameinfo[LIdx]) then
+      if TGamePropertiesForm.GamePropertiesDialog(@TLauncherDefaultsRoutines.gameinfo[LIdx]) then
       begin
-        ListView1.Items[LIdx].Caption := gameinfo[LIdx].description;
-        ListView1.Items[LIdx].ImageIndex := Ord(gameinfo[LIdx].gameengine);
+        ListView1.Items[LIdx].Caption := TLauncherDefaultsRoutines.gameinfo[LIdx].description;
+        ListView1.Items[LIdx].ImageIndex := Ord(TLauncherDefaultsRoutines.gameinfo[LIdx].gameengine);
       end;
       exit;
     end;
