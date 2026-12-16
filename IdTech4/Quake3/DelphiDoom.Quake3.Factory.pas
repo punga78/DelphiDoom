@@ -22,7 +22,7 @@ uses
   DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf, DelphiDoom.Q3Host.ClientUi.Intf,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Net.Q3.Intf, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.LocalGame.Intf,
   DelphiDoom.Net.Datagram.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Host.ClientRoqCinematics,
-  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile;
+  DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Net.Q3.ProtocolProfile, DelphiDoom.Q3Host.Download.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -56,6 +56,11 @@ type
     class function NotifySecondsOf(const ACVars: IQ3CVarSystem): TFunc<Single>; static;
     class function PhaseOf(const AServer: TQ3DedicatedServer): TFunc<TQ3DummyClientPhase>; static;
     class function ReliableCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
+    class function DownloadCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
+    class function PrintOf(const APrint: IQ3HostConsole): TProc<AnsiString>; static;
+    class function FlagCVarOf(const ACVars: IQ3CVarSystem; const AName: AnsiString): TFunc<Boolean>; static;
+    class procedure AddDownloads(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+      const AFiles: IQ3DownloadFiles; const ACVars: IQ3CVarSystem; const AIdPakFolders: TArray<string>); static;
     class function CrosshairPlayerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
     class function LastAttackerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
     class function ClientUiOf(const AServer: TQ3DedicatedServer): TFunc<IQ3ClientUi>; static;
@@ -140,7 +145,8 @@ uses
   DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.PacketChannel.Merged, DelphiDoom.Q3Host.ServerSnapshots,
   DelphiDoom.Quake3.DemoSession, DelphiDoom.Q3Host.ClientDemoRecorder, DelphiDoom.Cinematic.Intf,
   DelphiDoom.Quake3.Cinematic.Session, DelphiDoom.Quake3.Cinematic.Audio, DelphiDoom.Q3Host.ModList,
-  DelphiDoom.Wad.Fs.Disk, DelphiDoom.Quake3.VideoRestart;
+  DelphiDoom.Wad.Fs.Disk, DelphiDoom.Quake3.VideoRestart, DelphiDoom.Wad.Fs.PackLoader,
+  DelphiDoom.Q3Host.Download.DiskFiles, DelphiDoom.Q3Host.ClientDownloads;
 
 resourcestring
   SNoNetwork = 'This program cannot open sockets (-listen)';
@@ -218,6 +224,54 @@ begin
       if not IsDemo(AServer) then
         AServer.Parts.Dummy.State.AddReliableCommand(AText);
     end;
+end;
+
+// the commands of the downloads go to the server like any reliable command
+class function TQuake3Factory.DownloadCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>;
+begin
+  Result :=
+    procedure(AText: AnsiString)
+    begin
+      AServer.Parts.Dummy.State.AddReliableCommand(AText);
+    end;
+end;
+
+class function TQuake3Factory.PrintOf(const APrint: IQ3HostConsole): TProc<AnsiString>;
+begin
+  Result :=
+    procedure(AText: AnsiString)
+    begin
+      APrint.Print(AText);
+    end;
+end;
+
+class function TQuake3Factory.FlagCVarOf(const ACVars: IQ3CVarSystem; const AName: AnsiString): TFunc<Boolean>;
+begin
+  Result :=
+    function: Boolean
+    begin
+      Result := ACVars.VariableIntegerValue(AName) <> 0;
+    end;
+end;
+
+// CL_InitDownloads: cl_allowDownload (archived, 0 as in the C) and the paks of the server that the client lacks
+class procedure TQuake3Factory.AddDownloads(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+  const AFiles: IQ3DownloadFiles; const ACVars: IQ3CVarSystem; const AIdPakFolders: TArray<string>);
+var
+  LSettings: TQ3ClientDownloadSettings;
+begin
+  ACVars.Get('cl_allowDownload', '0', Q3_CVAR_ARCHIVE);
+  LSettings := Default(TQ3ClientDownloadSettings);
+  LSettings.Files := AFiles;
+  LSettings.FileSystem := AServer.Parts.Files;
+  LSettings.Pure := AServer.Parts.PureClient;
+  LSettings.Paks := AServer.Parts.Paks;
+  LSettings.PackLoader := TZipPackLoader.Create(TGameDisk.Create);
+  LSettings.AllowDownload := FlagCVarOf(ACVars, 'cl_allowDownload');
+  LSettings.SendCommand := DownloadCommandOf(AServer);
+  LSettings.Print := PrintOf(APrint);
+  LSettings.IdPakFolders := AIdPakFolders;
+  AServer.Parts.Dummy.Downloads := TQ3ClientDownloads.Create(LSettings);
 end;
 
 // the phase as the forwarder sees it: a demo is not a server that takes commands
@@ -990,6 +1044,9 @@ var
   LDiskFiles: IGameFileSystem;
   LInspector: IGameFileSystemInspector;
   LPaks: TQ3PakChecksums;
+  LDownloadFiles: IQ3DownloadFiles;
+  LIdPakFolders: TArray<string>;
+  LClientCVars: IQ3CVarSystem;
   LPure: TQ3PureClientPaks;
   LControl: IGameSearchControl;
   LSettings: TQ3ServerSettings;
@@ -1152,6 +1209,11 @@ begin
     LPaks.DemoExtension := '.dm_' + IntToStr(LSettings.Protocol);
     LPure.DemoExtension := LPaks.DemoExtension;
     LSettings.Paks := LServer.Parts.Paks;
+    // the paks a client may ask for ("download"): below fs_homepath, then fs_basepath
+    LDownloadFiles := TQ3DownloadDiskFiles.Create(LFsSettings.SavePath, LBasePath);
+    LSettings.Downloads := LDownloadFiles;
+    LIdPakFolders := ['baseq3', 'missionpack', LFsSettings.GameBase];
+    LSettings.DownloadIdPakFolders := LIdPakFolders;
     LSettings.ClientRunning := not AOptions.NoClient;
     // the echo is of a dedicated server (com_dedicated): in a window cgame prints those messages itself
     LSettings.EchoBroadcast := not AOptions.GlWindow;
@@ -1239,6 +1301,11 @@ begin
       // CL_SendPureChecksums after every gamestate
       LServer.Parts.Dummy.Paks := LServer.Parts.Paks;
       LServer.Parts.Dummy.PureClient := LServer.Parts.PureClient;
+      // CL_InitDownloads after every gamestate; cl_allowDownload is a variable of the client
+      LClientCVars := LServer.Parts.Console.CVars;
+      if Assigned(LServer.Parts.ClientConsole) then
+        LClientCVars := LServer.Parts.ClientConsole.CVars;
+      AddDownloads(LServer, LOutput, LDownloadFiles, LClientCVars, LIdPakFolders);
       // Com_Init: the configuration files, after the client is there (a line that is no command asks for its phase)
       // and before cgame registers its variables
       if AOptions.GlWindow then

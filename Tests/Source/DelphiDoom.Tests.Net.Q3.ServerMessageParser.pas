@@ -6,6 +6,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Net.Q3.ServerMessageParser;
+{$I DelphiDoom.Tests.inc}
 
 {$Q-}
 {$R-}
@@ -77,6 +78,8 @@ type
     procedure DovrebbeLeggereUnDownload;
     [Test]
     procedure DovrebbeRifiutareUnDownloadRifiutatoDalServer;
+    [Test]
+    procedure UnDownloadRifiutatoDovrebbeDareIlTestoDelServerComeEccezioneDedicata;
     [Test]
     procedure DovrebbeRifiutareUnaAreaMaskTroppoLunga;
     [Test]
@@ -390,7 +393,27 @@ begin
     begin
       Parse(LWriter);
     end,
-    EQ3ServerMessageException, Format(SQ3ServerDownloadFailed, ['no such file']));
+    EQ3ServerDownloadRefusedException, Format(SQ3ServerDownloadFailed, ['no such file']));
+end;
+
+procedure TTestQ3ServerMessageParser.UnDownloadRifiutatoDovrebbeDareIlTestoDelServerComeEccezioneDedicata;
+var
+  LWriter: TQ3Message;
+  LText: string;
+begin
+  LWriter := NewWriter;
+  LWriter.WriteByte(Q3_SVC_DOWNLOAD);
+  LWriter.WriteShort(0);
+  LWriter.WriteLong(-1);
+  LWriter.WriteString('no such file');
+  LText := '';
+  try
+    Parse(LWriter);
+  except
+    on LRefused: EQ3ServerDownloadRefusedException do
+      LText := LRefused.ServerText;
+  end;
+  Assert.AreEqual('no such file', LText);
 end;
 
 procedure TTestQ3ServerMessageParser.DovrebbeRifiutareUnaAreaMaskTroppoLunga;

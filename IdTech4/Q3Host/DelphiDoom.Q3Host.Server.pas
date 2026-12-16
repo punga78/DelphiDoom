@@ -32,7 +32,7 @@ uses
   DelphiDoom.Q3Host.Types, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Services.Intf, DelphiDoom.Q3Host.ClipMap,
   DelphiDoom.Q3Host.ServerState, DelphiDoom.Q3Host.GameWorld, DelphiDoom.Q3Host.EntityTokens, DelphiDoom.Q3Host.ServerSnapshots,
   DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.Bot.Server, DelphiDoom.Q3Host.PingHistory,
-  DelphiDoom.Q3Host.Pak.Intf;
+  DelphiDoom.Q3Host.Pak.Intf, DelphiDoom.Q3Host.Download.Intf, DelphiDoom.Q3Host.ServerDownloads;
 
 type
   /// <summary>
@@ -80,6 +80,13 @@ type
     ///   at 1 as in the C: "+set sv_pure 1" turns the check on
     /// </summary>
     Paks: IQ3PakChecksums;
+    /// <summary>
+    ///   The files a client may download (the commands "download", "nextdl", "stopdl" and "donedl"), served only when
+    ///   sv_allowDownload is not 0. nil: nothing is served and the four commands do nothing
+    /// </summary>
+    Downloads: IQ3DownloadFiles;
+    /// <summary>The folders whose pak0..pak8 a download never sends (FS_idPak: "baseq3", "missionpack", the base game)</summary>
+    DownloadIdPakFolders: TArray<string>;
   end;
 
   /// <summary>
@@ -87,7 +94,7 @@ type
   ///   clients connect, enter the world and play (the messages of the client come in through
   ///   ExecuteClientMessage), builds and sends the snapshots, and drops the clients. The messages leave through
   ///   IQ3ServerOutput, so the same server runs in a loop with a client in memory or behind a netchan.
-  ///   Differences from the C: no master servers, heartbeats, rcon, downloads, pure servers without
+  ///   Differences from the C: no master servers, heartbeats, rcon, pure servers without
   ///   TQ3ServerSettings.Paks (sv_pure stays 0, the cp and vdr commands do nothing), no authorize server (every
   ///   challenge is accepted), no ping calculation (ps.ping stays 0), clients with no gamestate yet (CS_CONNECTED) get no snapshot, a client that is dropped
   ///   gets its disconnect command in a message with the commands only, and only loopback addresses are LAN
@@ -154,6 +161,7 @@ type
       FState: TQ3HostServerState;
       FStateIntf: IQ3HostServerState;
       FSnaps: TQ3ServerSnapshots;
+      FDownloads: TQ3ServerDownloads;
       FSnapsIntf: IQ3HostServerCommands;
       FCommandsIntf: IQ3HostServerCommands;
       FBotServer: TQ3HostBotServer;
@@ -181,6 +189,9 @@ type
     function IntegerCVar(const AName: AnsiString): Integer;
     procedure SetCVar(const AName, AValue: AnsiString);
     procedure InitCVars;
+    procedure CreateDownloads;
+    procedure WriteDownload(AClient: Integer; AMessage: TQ3Message);
+    function IsDownloading(AClient: Integer): Boolean;
     procedure Print(const AText: AnsiString);
     procedure ShutdownGameProgs;
     procedure SendServerCommand(AClient: Integer; const AText: AnsiString);
@@ -383,10 +394,49 @@ begin
     end;
   for LIndex := 0 to MAX_CLIENTS - 1 do
     FClients[LIndex].GamestateMessageNum := -1;
+  if Assigned(FSettings.Downloads) then
+    CreateDownloads;
+end;
+
+// SV_BeginDownload_f and the others: the cvars are read when a file is asked for, never copied
+procedure TQ3Server.CreateDownloads;
+var
+  LSettings: TQ3ServerDownloadSettings;
+begin
+  LSettings := Default(TQ3ServerDownloadSettings);
+  LSettings.Files := FSettings.Downloads;
+  LSettings.IdPakFolders := FSettings.DownloadIdPakFolders;
+  LSettings.AllowDownload :=
+    function: Boolean
+    begin
+      Result := IntegerCVar('sv_allowDownload') <> 0;
+    end;
+  LSettings.IsPure :=
+    function: Boolean
+    begin
+      Result := IntegerCVar('sv_pure') <> 0;
+    end;
+  LSettings.MaxRate :=
+    function: Integer
+    begin
+      Result := IntegerCVar('sv_maxRate');
+    end;
+  LSettings.ReferencedNames :=
+    function: AnsiString
+    begin
+      Result := FSettings.Console.CVars.VariableString('sv_referencedPakNames');
+    end;
+  LSettings.Print :=
+    procedure(AText: AnsiString)
+    begin
+      Print(AText);
+    end;
+  FDownloads := TQ3ServerDownloads.Create(LSettings);
 end;
 
 destructor TQ3Server.Destroy;
 begin
+  FDownloads.Free;
   FGame := nil;
   FGameKeeper := nil;
   FGameHost := nil;
@@ -1110,6 +1160,8 @@ begin
   end;
   // build a new connection: this is the only place a client is initialized
   FClients[LSlot] := Default(TClientInfo);
+  if Assigned(FDownloads) then
+    FDownloads.Close(LSlot);
   FClients[LSlot].Address := AFrom;
   FClients[LSlot].QPort := LQPort;
   FClients[LSlot].Challenge := LChallenge;
@@ -1147,6 +1199,9 @@ begin
     raise EQ3HostException.CreateFmt(SBadClientNumber, [AClient]);
   if FSnaps.Phase(AClient) = TQ3ServerClientPhase.Zombie then
     Exit;
+  // the file the client was downloading is closed
+  if Assigned(FDownloads) then
+    FDownloads.Close(AClient);
   // tell everyone why they got dropped
   SendServerCommand(-1, AnsiString(Format('print "%s^7 %s'#10'"', [string(FClients[AClient].Name), string(AReason)])));
   FSnaps.Drop(AClient, AReason);
@@ -1233,8 +1288,25 @@ begin
     Exit;
   end
   else if (LName = 'download') or (LName = 'nextdl') or (LName = 'stopdl') or (LName = 'donedl') then
-    // downloads are not served
-    Exit
+  begin
+    // without files to serve the four commands do nothing
+    if Assigned(FDownloads) then
+    begin
+      if LName = 'download' then
+        // SV_BeginDownload_f
+        FDownloads.Request(AClient, string(FSettings.Console.Arguments.Argv(1)))
+      else if LName = 'stopdl' then
+        // SV_StopDownload_f
+        FDownloads.Stop(AClient)
+      else if LName = 'donedl' then
+        // SV_DoneDownload_f: resend the game state to update any clients that entered during the download
+        SendClientGameState(AClient)
+      else if not FDownloads.Acknowledge(AClient, CAtoi(FSettings.Console.Arguments.Argv(1)), FTime) then
+        // SV_NextDownload_f: not the block we wait for; the client never parses the disconnect (its cgame is not loaded)
+        DropClient(AClient, 'broken download');
+    end;
+    Exit;
+  end
   else
     LProcessed := False;
   if AClientOK then
@@ -1481,7 +1553,7 @@ begin
     end;
     FSnaps.Acknowledge(AClient, FClients[AClient].MessageAcknowledge, LAcknowledge, False);
     // if this is a usercmd from a previous gamestate, ignore it or retransmit the current gamestate
-    if (LServerId <> FServerId) and (Pos('nextdl', string(FClients[AClient].LastClientCommandString)) = 0) then
+    if (LServerId <> FServerId) and not IsDownloading(AClient) then
     begin
       // they just haven't caught the map_restart yet
       if (LServerId >= FRestartedServerId) and (LServerId < FServerId) then
@@ -1602,8 +1674,26 @@ begin
     FBotServer.SetSnapshot(AClient, FSnaps.FrameEntityNumbers(AClient));
     Exit;
   end;
-  LBytes := FSnaps.WriteSnapshot(FGame.Memory, AClient, LNumber);
+  if IsDownloading(AClient) then
+    // SV_WriteDownloadToClient: the blocks of the file go after the snapshot
+    LBytes := FSnaps.WriteSnapshot(FGame.Memory, AClient, LNumber,
+      procedure(AMessage: TQ3Message)
+      begin
+        WriteDownload(AClient, AMessage);
+      end)
+  else
+    LBytes := FSnaps.WriteSnapshot(FGame.Memory, AClient, LNumber);
   SendMessageToClient(AClient, LBytes, LNumber);
+end;
+
+function TQ3Server.IsDownloading(AClient: Integer): Boolean;
+begin
+  Result := Assigned(FDownloads) and FDownloads.IsDownloading(AClient);
+end;
+
+procedure TQ3Server.WriteDownload(AClient: Integer; AMessage: TQ3Message);
+begin
+  FDownloads.WriteTo(AClient, AMessage, FTime, FClients[AClient].Rate, FClients[AClient].SnapshotMsec);
 end;
 
 // SV_SendClientMessages

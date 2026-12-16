@@ -67,7 +67,8 @@ end;
 
 function TQ3MenuConnection.GetClientState: TQ3HostUiClientState;
 const
-  STATES: array[TQ3DummyClientPhase] of Integer = (CA_DISCONNECTED, CA_CONNECTING, CA_LOADING, CA_ACTIVE);
+  STATES: array[TQ3DummyClientPhase] of Integer = (CA_DISCONNECTED, CA_CONNECTING, CA_LOADING, CA_ACTIVE,
+    CA_DISCONNECTED);
 begin
   Result := Default(TQ3HostUiClientState);
   Result.ConnectionState := STATES[FPhase()];

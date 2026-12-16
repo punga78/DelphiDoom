@@ -59,6 +59,8 @@ type
     FServerMessageSequence: Integer;
     FPrints: TArray<AnsiString>;
     FRecorder: IQ3ClientDemoRecorder;
+    FHasDownloadRefusal: Boolean;
+    FDownloadRefusal: string;
     function IsWaitingForDemo: Boolean;
     procedure RecordMessage(const APayload: TBytes);
     procedure OutOfBand(const AText: AnsiString);
@@ -89,6 +91,11 @@ type
     procedure SendPacket;
     /// <summary>The "print" and "disconnect" texts the server sent out of band</summary>
     function Prints: TArray<AnsiString>;
+    /// <summary>
+    ///   The server refused a download since the last call: its text in AText, and the refusal is forgotten (the C
+    ///   stops with Com_Error(ERR_DROP) at the parser)
+    /// </summary>
+    function TakeDownloadRefusal(out AText: string): Boolean;
     /// <summary>How far the connection is</summary>
     property Connection: TQ3ClientConnection read FConnection;
     /// <summary>clc.serverMessageSequence: the number of the last message that arrived</summary>
@@ -248,6 +255,14 @@ begin
   Result := FPrints;
 end;
 
+function TQ3ClientNetwork.TakeDownloadRefusal(out AText: string): Boolean;
+begin
+  Result := FHasDownloadRefusal;
+  AText := FDownloadRefusal;
+  FHasDownloadRefusal := False;
+  FDownloadRefusal := '';
+end;
+
 // CL_ConnectionlessPacket
 procedure TQ3ClientNetwork.ConnectionlessPacket(AMessage: TQ3Message);
 var
@@ -312,7 +327,16 @@ begin
   LPayload := Copy(AMessage.Data, AMessage.ReadCount, AMessage.CurSize - AMessage.ReadCount);
   FParser.OutgoingSequence := FNetchan.OutgoingSequence;
   FParser.ReliableSequence := FState.ReliableSequence;
-  FParser.ParseMessage(LPayload, Length(LPayload), FServerMessageSequence);
+  try
+    FParser.ParseMessage(LPayload, Length(LPayload), FServerMessageSequence);
+  except
+    // Com_Error(ERR_DROP) of CL_ParseDownload: the client keeps the text and leaves the server, it does not stop
+    on LRefused: EQ3ServerDownloadRefusedException do
+    begin
+      FHasDownloadRefusal := True;
+      FDownloadRefusal := LRefused.ServerText;
+    end;
+  end;
   RecordMessage(LPayload);
 end;
 
