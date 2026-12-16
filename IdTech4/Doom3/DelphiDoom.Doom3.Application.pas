@@ -34,6 +34,7 @@ type
     function TryParse(const AArguments: TArray<string>): Boolean;
     function Play(const AEngine: TD3Engine): Integer;
     procedure PrintSummary(const AEngine: TD3Engine);
+    procedure PrintRenderProbe(const AEngine: TD3Engine);
     function Execute(const AArguments: TArray<string>): Integer;
   public
     /// <summary>A program on the given environment</summary>
@@ -45,7 +46,8 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types, DelphiDoom.D3Sound.Types;
+  DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types, DelphiDoom.D3Sound.Types,
+  DelphiDoom.Doom3.RenderProbe, DelphiDoom.Doom3.RenderProbe.Types;
 
 const
   SHeadlessOption = '-headless';
@@ -62,6 +64,11 @@ const
   SSummarySounds = 'sounds playing: %d';
   SSummarySoundBlocks = 'sound blocks: %d (%d with sound, peak %d, most sounds in a block %d)';
   SSummaryCommand = 'session command: %s';
+  SSummaryRenderDefs = 'render probe: %d point lights (%d with a prelight model), %d projected lights, ' +
+    '%d models of the .proc, %d md5 models, %d models without a render model';
+  SSummaryRenderViews = 'render probe, %d views from the player: %d ambient surfaces, %d lights, %d light surfaces ' +
+    '(%d with triangles, %d lit indexes), %d shadows (%d volumes: %d turbo, %d static, %d prelight; ' +
+    '%d of md5 models), %d interactions';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -203,6 +210,26 @@ begin
     Print(Format(SSummarySoundBlocks, [AEngine.Sound.Output.Blocks, AEngine.Sound.Output.AudibleBlocks,
       AEngine.Sound.Output.Peak, AEngine.Sound.System.MostActiveSounds]));
   end;
+  PrintRenderProbe(AEngine);
+end;
+
+procedure TD3HeadlessApplication.PrintRenderProbe(const AEngine: TD3Engine);
+var
+  LProbe: TD3RenderProbe;
+  LResult: TD3RenderProbeResult;
+begin
+  // after the warnings: what the frontend makes of the lights and the models of the game, with their geometry
+  LProbe := TD3RenderProbe.Create(AEngine.Game.Game, AEngine.Game.RenderMaterials, nil);
+  try
+    LResult := LProbe.Run;
+  finally
+    LProbe.Free;
+  end;
+  Print(Format(SSummaryRenderDefs, [LResult.Lights, LResult.PrelightLights, LResult.ProjectedLights,
+    LResult.InlineModels, LResult.Md5Models, LResult.OtherModels]));
+  Print(Format(SSummaryRenderViews, [LResult.Views, LResult.AmbientSurfaces, LResult.ViewLights, LResult.LightSurfaces,
+    LResult.LightSurfacesWithTriangles, LResult.LitIndexes, LResult.Shadows, LResult.ShadowVolumes,
+    LResult.TurboShadows, LResult.StaticShadows, LResult.PrelightShadows, LResult.Md5Shadows, LResult.Interactions]));
 end;
 
 end.

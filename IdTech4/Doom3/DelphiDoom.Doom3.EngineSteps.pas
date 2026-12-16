@@ -93,7 +93,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Game.SysCmds.Damage;
+  DelphiDoom.Console.CmdSystem.Types, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Game.SysCmds.Damage,
+  DelphiDoom.D3Render.ModelFactory;
 
 const
   SMapCommand = 'map';
@@ -190,7 +191,10 @@ begin
   LSoundWorld := nil;
   if Assigned(FSound) then
     LSoundWorld := FSound.World;
-  FGame := TD3GameComposition.Create(FFiles, FLog, FDeclarations.Manager, FCVars, nil, LSoundWorld);
+  // the triangles of the surfaces of the .proc: the frontend of the render world makes light triangles and shadow
+  // volumes (the warnings of the silhouette edges are DWarning, printed only in developer mode: not here)
+  FGame := TD3GameComposition.Create(FFiles, FLog, FDeclarations.Manager, FCVars, nil, LSoundWorld,
+    TD3RenderModelFactory.CreateSurfaceCleanup(nil));
   FLinks.SetGame(FGame);
 end;
 

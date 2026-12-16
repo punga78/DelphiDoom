@@ -43,7 +43,17 @@ warnings: <avvisi distinti>
 sound emitters: <emettitori delle entita'> (<quelli con un suono acceso> playing)
 sounds playing: <canali accesi>
 sound blocks: <blocchi mescolati> (<con suono>, peak <valore massimo>, most sounds in a block <canali>)
+render probe: <luci puntiformi> point lights (<con prelight>), <proiettate> projected lights, <modelli del .proc>, <md5>, <senza modello di rendering>
+render probe, 8 views from the player: <superfici ambiente>, <luci>, <superfici di luce> (<con triangoli>, <indici illuminati>), <ombre> (<volumi>: <turbo>, <statici>, <prelight>; <di modelli md5>), <interazioni>
 ```
+
+Le due righe `render probe` vengono dalla **sonda** `TD3RenderProbe` (fase 8, quarta fetta): il gioco non presenta
+ancora entita' e luci al mondo di rendering, quindi alla fine della corsa la sonda vi mette le luci non nascoste e i
+modelli delle entita' (modelli del `.proc` e MD5 posati dall'animator) e fa girare il frontend su 8 viste dall'occhio
+del giocatore, con la geometria vera (pulizia delle superfici, triangoli degli MD5). Su `mars_city1` a 600 fotogrammi:
+459 luci puntiformi (258 con prelight), 6 proiettate, 420 modelli del `.proc`, 64 MD5, 562 senza modello di
+rendering; 337 superfici ambiente, 52 luci, 459 superfici di luce (tutte con triangoli, 80193 indici), 46 ombre (24
+turbo, 22 prelight, 17 di MD5), 453 interazioni; uguale a Win32 e Win64.
 
 Il suono (`IdTech4\D3Sound`) gira su un dispositivo **nullo**: nessuna scheda audio, i blocchi di 4096 campioni
 stereo sono mescolati e contati, non ascoltati. Il tempo del mixaggio avanza di 16 ms a ogni tic (non con l'orologio

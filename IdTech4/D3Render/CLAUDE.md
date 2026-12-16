@@ -1,6 +1,6 @@
 # IdTech4\D3Render — note per Claude
 
-Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, prima, seconda e terza fetta). Descrizione, classi, differenze dal C++ e
+Mondo di rendering di Doom 3 e frontend del renderer senza OpenGL (issue #255, fase 8, dalla prima alla quarta fetta). Descrizione, classi, differenze dal C++ e
 prove: [README.md](README.md). Chiamanti: `IdTech4\D3Game` (`TD3GameServices.RenderWorld`, `TD3MapRunner`, porte e
 mover), creato da `TD3GameComposition`.
 
@@ -63,7 +63,7 @@ mover), creato da `TD3GameComposition`.
 - **La pulizia e' una strategia** (`ID3SurfaceCleanup`): il mondo e `TD3RenderFactory` non usano `Framework\Models`
   (`Tests.D3Game` non ha quel percorso); `TD3RenderModelFactory.CreateSurfaceCleanup` la da' e
   `TD3RenderFactory.CreateWorld(..., Cleanup)` la passa ai modelli del `.proc`, che puliscono una superficie alla
-  prima richiesta. Senza strategia: niente geometria. Il `-headless` di `Doom3` passa da `D3Game` e non la usa.
+  prima richiesta. Senza strategia: niente geometria. Il `-headless` di `Doom3` la passa a `D3Game` (quarta fetta).
 - **Il facing e' condiviso**: `TD3Interaction.TSurface.CullInfo` resta finche' la superficie di luce e' differita; il
   volume turbo (con `r_useShadowProjectedCull` 1) segna come "rivolte" le facce fuori dalla luce e la superficie di
   luce fatta dopo le vede cosi', come nell'originale. Il golden `DEFERRED`/`LIGHTAFTER` lo prova.
@@ -82,13 +82,31 @@ mover), creato da `TD3GameComposition`.
 - **`noSelfShadow` dell'entita'** non e' nei parametri: `includeBackFaces` usa `LightEffectsBackSides` della luce,
   `ReceivesLightingOnBackSides` del materiale (nuovi campi di `TD3MaterialInfo`) e `noShadow`.
 
+## MD5, lati posteriori e gioco (quarta fetta, #255)
+
+- **Il deform info si fa sulla posa di riferimento, una volta** (`ParseMesh`): `silIndexes` e `silEdges` restano quelli
+  del riferimento per ogni posa e i triangoli degeneri restano (`R_BuildDeformInfo` non li toglie). **Non passare la
+  posa da `ID3SurfaceCleanup`**: rifarebbe silhouette e bordi sulle posizioni posate e divergerebbe (lo scenario
+  `md5_split` del harness lo distingue). `TD3DeformedSurface` e' la sola strada (la usano il modello e il test di
+  parita'). `perfectHull` di una posa e' falso (`UpdateSurface` non lo copia).
+- **Lati posteriori**: la copia rovesciata va **in coda**, dopo tutte le superfici del file e nel loro ordine, con i
+  vertici condivisi e gli indici scambiati (0 e 1 di ogni triangolo) **prima** della pulizia. Si fanno in entrambi i
+  modi (anche senza pulizia: altrimenti i due mondi del test di mars_city1 avrebbero superfici ambiente diverse) quando
+  il mondo ha i materiali; il mondo chiede i materiali delle superfici al caricamento.
+- **Gioco**: `TD3GameComposition` crea il mondo con i materiali delle dichiarazioni (`RenderMaterials`) e con la
+  pulizia che riceve (nil nei test: nessun golden cambia); `Doom3` (`TD3EngineSteps`) da'
+  `TD3RenderModelFactory.CreateSurfaceCleanup(nil)` (i `DWarning` dei bordi tacciono: `developer` non collegato).
+  Il gioco non presenta ancora entita' e luci (`Present` non portato): i numeri del riepilogo li fa la **sonda**
+  `TD3RenderProbe` di `IdTech4\Doom3`, che aggiunge le definizioni alla fine della corsa e rende 8 viste.
+
 ## Cosa resta (fase 8)
 
-- **Frontend, geometria**: MD5 posati con i triangoli (`TMd5SurfaceBuilder` + deform info: `silIndexes`, `silEdges`),
-  `ShouldCreateBackSides` (superfici rovesciate di `FinishSurfaces`), `r_usePreciseTriangleInteractions`, ottimizzatore
+- **Frontend, geometria**: `r_usePreciseTriangleInteractions`, ottimizzatore
   di dmap (`SG_OFFLINE`), `R_CreateShadowCache`/cache dei vertici (backend), `R_DeformDrawSurf`,
   registri delle superfici (`R_AddDrawSurf`), `R_ClippedLightScissorRectangle` per le luci non puntiformi, profondita'
-  dei rettangoli. Poi: luci proiettate (`R_SetLightProject`, `R_SetLightFrustum`, `R_PolytopeSurface`), luci di
+  dei rettangoli. **Passo successivo** (quinta fetta): luci proiettate (`R_SetLightProject`, `R_SetLightFrustum`,
+  `R_PolytopeSurface`, poi le aree con `R_CreateLightRefs` e `R_ClippedLightScissorRectangle`: oggi le 6 proiettate di
+  mars_city1 entrano nel mondo dalla sonda ma in nessuna area), con un harness come quello delle ombre; poi luci di
   nebbia e `PortalIsFoggedOut`, `FlowLightThroughPortals`, skin e `customShader`, decalcomanie e overlay, gui sulle
   superfici, sotto-viste (specchi, camere, `R_GenerateSubViews`), `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE e
   particelle come `ID3RenderModelSurfaces`, la callback delle entita' (`R_IssueEntityDefCallback`) collegata al gioco.
