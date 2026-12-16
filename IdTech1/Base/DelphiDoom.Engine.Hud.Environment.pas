@@ -176,7 +176,7 @@ end;
 
 function TEngineHudEnvironment.AreMessagesShown: Boolean;
 begin
-  Result := showMessages <> 0;
+  Result := TMenuRoutines.showMessages <> 0;
 end;
 
 function TEngineHudEnvironment.DestinationKeyCode(const AIndex: Integer): Integer;

@@ -1550,7 +1550,7 @@ end;
 //==============================================================================
 class procedure TInterRoutines.P_SetMessage(player: Pplayer_t; const msg: string; ultmsg: boolean = false);
 begin
-  if (TInterLocalRoutines.ultimatemsg or (showMessages = 0)) and not ultmsg then
+  if (TInterLocalRoutines.ultimatemsg or (TMenuRoutines.showMessages = 0)) and not ultmsg then
     exit;
 
   player._message := ShortString(msg);

@@ -1097,7 +1097,7 @@ begin
   begin
     if TGameSession.gamekeydown[key_speed] and not TMainRoutines.noartiskip then
     begin
-      if TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type <> Ord(arti_none) then
+      if TGameSession.Players[TGameSession.ConsolePlayer].inventory[TStatusBarRoutines.inv_ptr]._type <> Ord(arti_none) then
       begin
         TGameSession.gamekeydown[key_useartifact] := false;
         ACommand.arti := $ff; // skip artifact code
@@ -1108,14 +1108,14 @@ begin
       if TStatusBarRoutines.inventory then
       begin
         TGameSession.Players[TGameSession.ConsolePlayer].readyArtifact :=
-          artitype_t(TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type);
+          artitype_t(TGameSession.Players[TGameSession.ConsolePlayer].inventory[TStatusBarRoutines.inv_ptr]._type);
         TStatusBarRoutines.inventory := false;
         ACommand.arti := 0;
         usearti := false;
       end
       else if usearti then
       begin
-        ACommand.arti := TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type;
+        ACommand.arti := TGameSession.Players[TGameSession.ConsolePlayer].inventory[TStatusBarRoutines.inv_ptr]._type;
         usearti := false;
       end;
     end;
@@ -1305,7 +1305,7 @@ begin
   if (AEvent._type = ev_keydown) and (AEvent.data1 = key_useartifact) then
   begin // flag to denote that it's okay to use an artifact
     if not TStatusBarRoutines.inventory then
-      LPlr.readyArtifact := artitype_t(LPlr.inventory[inv_ptr]._type);
+      LPlr.readyArtifact := artitype_t(LPlr.inventory[TStatusBarRoutines.inv_ptr]._type);
     usearti := true;
     TGameSession.gamekeydown[key_useartifact] := true;
     result := true;
@@ -1382,14 +1382,14 @@ begin
           TGameSessionData.inventoryTics := 5 * TICRATE;
           if TStatusBarRoutines.inventory then
           begin
-            dec(inv_ptr);
-            if inv_ptr < 0 then
-              inv_ptr := 0
+            dec(TStatusBarRoutines.inv_ptr);
+            if TStatusBarRoutines.inv_ptr < 0 then
+              TStatusBarRoutines.inv_ptr := 0
             else
             begin
-              dec(curpos);
-              if curpos < 0 then
-                curpos := 0;
+              dec(TStatusBarRoutines.curpos);
+              if TStatusBarRoutines.curpos < 0 then
+                TStatusBarRoutines.curpos := 0;
             end;
             result := true;
             exit;
@@ -1403,18 +1403,18 @@ begin
           TGameSessionData.inventoryTics := 5 * TICRATE;
           if TStatusBarRoutines.inventory then
           begin
-            inc(inv_ptr);
-            if inv_ptr >= LPlr.inventorySlotNum then
+            inc(TStatusBarRoutines.inv_ptr);
+            if TStatusBarRoutines.inv_ptr >= LPlr.inventorySlotNum then
             begin
-              dec(inv_ptr);
-              if inv_ptr < 0 then
-                inv_ptr := 0;
+              dec(TStatusBarRoutines.inv_ptr);
+              if TStatusBarRoutines.inv_ptr < 0 then
+                TStatusBarRoutines.inv_ptr := 0;
             end
             else
             begin
-              inc(curpos);
-              if curpos > 6 then
-                curpos := 6;
+              inc(TStatusBarRoutines.curpos);
+              if TStatusBarRoutines.curpos > 6 then
+                TStatusBarRoutines.curpos := 6;
             end;
             result := true;
             exit;
@@ -1452,8 +1452,8 @@ begin
           TGameSession.mousebuttons[0] := AEvent.data1 and 1 <> 0;
           TGameSession.mousebuttons[1] := AEvent.data1 and 2 <> 0;
           TGameSession.mousebuttons[2] := AEvent.data1 and 4 <> 0;
-          TGameSessionData.mousex := TGameSessionData.mousex + TInputEventScaling.MouseMotion(AEvent.data2, mouseSensitivity, mouseSensitivityX);
-          TGameSessionData.mousey := TGameSessionData.mousey + TInputEventScaling.MouseMotion(AEvent.data3, mouseSensitivity, mouseSensitivityY);
+          TGameSessionData.mousex := TGameSessionData.mousex + TInputEventScaling.MouseMotion(AEvent.data2, TMenuRoutines.mouseSensitivity, TMenuRoutines.mouseSensitivityX);
+          TGameSessionData.mousey := TGameSessionData.mousey + TInputEventScaling.MouseMotion(AEvent.data3, TMenuRoutines.mouseSensitivity, TMenuRoutines.mouseSensitivityY);
         end
         else
         begin
@@ -1613,7 +1613,7 @@ begin
       begin
         if TGameSessionData.inventoryTics = 0 then
         begin
-          TGameSession.Players[TGameSession.ConsolePlayer].readyArtifact :=  artitype_t(TGameSession.Players[TGameSession.ConsolePlayer].inventory[inv_ptr]._type);
+          TGameSession.Players[TGameSession.ConsolePlayer].readyArtifact :=  artitype_t(TGameSession.Players[TGameSession.ConsolePlayer].inventory[TStatusBarRoutines.inv_ptr]._type);
           TStatusBarRoutines.inventory := false;
           LPl.cmd.arti := 0;
         end;
@@ -1766,9 +1766,9 @@ begin
   for LIndex := 0 to Ord(NUMAMMO) - 1 do
     LSettings.MaxAmmo[LIndex] := maxammo[LIndex];
   LSettings.IsConsolePlayer := APlayer = TGameSession.ConsolePlayer;
-  LSettings.StatusBarState := @SB_state;
-  LSettings.InventoryPointer := @inv_ptr;
-  LSettings.InventoryCursor := @curpos;
+  LSettings.StatusBarState := @TStatusBarRoutines.SB_state;
+  LSettings.InventoryPointer := @TStatusBarRoutines.inv_ptr;
+  LSettings.InventoryCursor := @TStatusBarRoutines.curpos;
 
   LReborn := THereticPlayerReborn.Create(LSettings);
   try

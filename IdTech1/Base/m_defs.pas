@@ -322,7 +322,7 @@ const
      _type: tBoolean),
 
     (name: 'shademenubackground';
-     integerlocation: @shademenubackground;
+     integerlocation: @TMenuRoutines.shademenubackground;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -330,7 +330,7 @@ const
      _type: tInteger),
 
     (name: 'menubackgroundflat';
-     stringlocation: @menubackgroundflat;
+     stringlocation: @TMenuRoutines.menubackgroundflat;
      setable: DFS_ALWAYS;
      defaultsvalue: DEFMENUBACKGROUNDFLAT;
      defaultivalue: 0;
@@ -1822,7 +1822,7 @@ const
      _type: tBoolean),
 
     (name: 'mouse_sensitivity';
-     integerlocation: @mouseSensitivity;
+     integerlocation: @TMenuRoutines.mouseSensitivity;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -1830,7 +1830,7 @@ const
      _type: tInteger),
 
     (name: 'mouse_sensitivityx';
-     integerlocation: @mouseSensitivityX;
+     integerlocation: @TMenuRoutines.mouseSensitivityX;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -1838,7 +1838,7 @@ const
      _type: tInteger),
 
     (name: 'mouse_sensitivityy';
-     integerlocation: @mouseSensitivityY;
+     integerlocation: @TMenuRoutines.mouseSensitivityY;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -2107,7 +2107,7 @@ const
      _type: tString),
 
     (name: 'keepsavegamename';
-     booleanlocation: @keepsavegamename;
+     booleanlocation: @TMenuRoutines.keepsavegamename;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -2116,7 +2116,7 @@ const
 
      // Messages
     (name: 'show_messages';
-     integerlocation: @showMessages;
+     integerlocation: @TMenuRoutines.showMessages;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;

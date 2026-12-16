@@ -430,7 +430,7 @@ class procedure TIntermissionLocalRoutines.IN_Stop;
 begin
   TIntermissionData.intermission := false;
   IN_UnloadPics;
-  SB_state := -1;
+  TStatusBarRoutines.SB_state := -1;
 end;
 
 //========================================================================
