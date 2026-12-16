@@ -34,9 +34,9 @@ type
     class function Reset(const AState: POggSyncState): Integer; static;
 
     /// <summary>A place for at least ASize more bytes, at the end of the data; nil on an error</summary>
-    class function Buffer(const AState: POggSyncState; const ASize: Longint): PByte; static;
+    class function Buffer(const AState: POggSyncState; const ASize: Integer): PByte; static;
     /// <summary>Says how many bytes were put in the place that Buffer gave</summary>
-    class function Wrote(const AState: POggSyncState; const ABytes: Longint): Integer; static;
+    class function Wrote(const AState: POggSyncState; const ABytes: Integer): Integer; static;
 
     /// <summary>
     ///   Looks for a page at the head of the data
@@ -45,7 +45,7 @@ type
     ///   The size of the page when it was found; 0 when it needs more data (nothing was skipped);
     ///   a negative number, minus the bytes that were skipped, when there was no page there
     /// </returns>
-    class function PageSeek(const AState: POggSyncState; const APage: POggPage): Longint; static;
+    class function PageSeek(const AState: POggSyncState; const APage: POggPage): Integer; static;
 
     /// <summary>Looks for pages until it finds one</summary>
     /// <returns>1 when a page is returned, 0 when it needs more data, -1 for the first hole in the data</returns>
@@ -113,9 +113,9 @@ begin
   Result := 0;
 end;
 
-class function TOggSync.Buffer(const AState: POggSyncState; const ASize: Longint): PByte;
+class function TOggSync.Buffer(const AState: POggSyncState; const ASize: Integer): PByte;
 var
-  LNewSize: Longint;
+  LNewSize: Integer;
   LNew: Pointer;
 begin
   if Check(AState) <> 0 then
@@ -150,7 +150,7 @@ begin
   Result := AState.Data + AState.Fill;
 end;
 
-class function TOggSync.Wrote(const AState: POggSyncState; const ABytes: Longint): Integer;
+class function TOggSync.Wrote(const AState: POggSyncState; const ABytes: Integer): Integer;
 begin
   if Check(AState) <> 0 then
     Exit(-1);
@@ -160,10 +160,10 @@ begin
   Result := 0;
 end;
 
-class function TOggSync.PageSeek(const AState: POggSyncState; const APage: POggPage): Longint;
+class function TOggSync.PageSeek(const AState: POggSyncState; const APage: POggPage): Integer;
 var
   LPage, LNext, LScan: PByte;
-  LBytes: Longint;
+  LBytes: Integer;
   LHeaderBytes, LIndex: Integer;
   LChecksum: array[0..3] of Byte;
   LCandidate: TOggPage;
@@ -262,12 +262,12 @@ begin
     LNext := AState.Data + AState.Fill;
 
   AState.Returned := Integer(LNext - AState.Data);
-  Result := -Longint(LNext - LPage);
+  Result := -Integer(LNext - LPage);
 end;
 
 class function TOggSync.PageOut(const AState: POggSyncState; const APage: POggPage): Integer;
 var
-  LResult: Longint;
+  LResult: Integer;
 begin
   if Check(AState) <> 0 then
     Exit(0);

@@ -25,7 +25,7 @@ var
   ///   global array and not a parameter on purpose: DrawColumns32 reads it at a fixed address, one instruction per pixel
   ///   less than with a pointer that is reloaded from the stack at every pixel (plan, 12.10 and 12.11)
   /// </summary>
-  VideoZoomPalette: array[0..255] of LongWord;
+  VideoZoomPalette: array[0..255] of Cardinal;
 
 type
   /// <summary>
@@ -161,9 +161,9 @@ begin
       LDelta := LDelta + LPost[0];
       if APreserve then
         LDestination := PLongWord(NativeInt(LDestinationTop) +
-          ((LDelta * AScreenHeight) * AZoom div 65536 div 200) * AStride * SizeOf(LongWord))
+          ((LDelta * AScreenHeight) * AZoom div 65536 div 200) * AStride * SizeOf(Cardinal))
       else
-        LDestination := PLongWord(NativeInt(LDestinationTop) + (LDelta * AZoom div 65536) * AStride * SizeOf(LongWord));
+        LDestination := PLongWord(NativeInt(LDestinationTop) + (LDelta * AZoom div 65536) * AStride * SizeOf(Cardinal));
       LCount := LPost[1];
       LFractionY := 0;
       LLastY := 0;

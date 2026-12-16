@@ -57,9 +57,9 @@ begin
     Exit(ZLIB_STREAM_ERROR);
 
   FStream.next_in := ABuffers.NextIn;
-  FStream.avail_in := Longint(ABuffers.AvailIn);
+  FStream.avail_in := Integer(ABuffers.AvailIn);
   FStream.next_out := ABuffers.NextOut;
-  FStream.avail_out := Longint(ABuffers.AvailOut);
+  FStream.avail_out := Integer(ABuffers.AvailOut);
 
   // Qualified: inside this class "deflate" would resolve to the method Deflate
   Result := System.ZLib.deflate(FStream, AFlush);

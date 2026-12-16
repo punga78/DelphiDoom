@@ -26,20 +26,20 @@ type
   /// <summary>A buffer where words of variable size are packed, or are read from (oggpack_buffer)</summary>
   POggPackBuffer = ^TOggPackBuffer;
   TOggPackBuffer = record
-    EndByte: Longint;
+    EndByte: Integer;
     EndBit: Integer;
     Buffer: PByte;
     Ptr: PByte;
-    Storage: Longint;
+    Storage: Integer;
   end;
 
   /// <summary>One page of an Ogg stream: pointers to its header and to its body (ogg_page)</summary>
   POggPage = ^TOggPage;
   TOggPage = record
     Header: PByte;
-    HeaderLength: Longint;
+    HeaderLength: Integer;
     Body: PByte;
-    BodyLength: Longint;
+    BodyLength: Integer;
   end;
 
   /// <summary>A block of bytes to submit as a part of a packet (ogg_iovec_t)</summary>
@@ -53,9 +53,9 @@ type
   POggPacket = ^TOggPacket;
   TOggPacket = record
     Packet: PByte;
-    Bytes: Longint;
-    BeginningOfStream: Longint;
-    EndOfStream: Longint;
+    Bytes: Integer;
+    BeginningOfStream: Integer;
+    EndOfStream: Integer;
     GranulePosition: Int64;
     PacketNumber: Int64;
   end;
@@ -64,21 +64,21 @@ type
   POggStreamState = ^TOggStreamState;
   TOggStreamState = record
     BodyData: PByte;
-    BodyStorage: Longint;
-    BodyFill: Longint;
-    BodyReturned: Longint;
+    BodyStorage: Integer;
+    BodyFill: Integer;
+    BodyReturned: Integer;
     LacingValues: PLacingValues;
     GranuleValues: PGranuleValues;
-    LacingStorage: Longint;
-    LacingFill: Longint;
-    LacingPacket: Longint;
-    LacingReturned: Longint;
+    LacingStorage: Integer;
+    LacingFill: Integer;
+    LacingPacket: Integer;
+    LacingReturned: Integer;
     Header: array[0..281] of Byte;
     HeaderFill: Integer;
     EndOfStream: Integer;
     BeginningOfStream: Integer;
-    SerialNumber: Longint;
-    PageNumber: Longint;
+    SerialNumber: Integer;
+    PageNumber: Integer;
     PacketNumber: Int64;
     GranulePosition: Int64;
   end;

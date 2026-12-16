@@ -248,8 +248,8 @@ begin
     // that follows keeps its room
     LAvailable := LWriter.OpenChunk(PNG_CHUNK_IDAT, PNG_CHUNK_OVERHEAD, LData);
     // zlib counts the room in a signed 32 bit integer
-    if LAvailable > Cardinal(High(Longint)) then
-      LAvailable := Cardinal(High(Longint));
+    if LAvailable > Cardinal(High(Integer)) then
+      LAvailable := Cardinal(High(Integer));
 
     LDeflater := CreateDeflater(LLevel);
     FillChar(LBuffers, SizeOf(LBuffers), 0);

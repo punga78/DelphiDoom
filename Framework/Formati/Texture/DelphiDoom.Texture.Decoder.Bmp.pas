@@ -39,10 +39,10 @@ type
     type
       TBitmapFileHeader = packed record
         FileType: Word;
-        FileSize: LongWord;
+        FileSize: Cardinal;
         Reserved1: Word;
         Reserved2: Word;
-        DataOffset: LongWord;
+        DataOffset: Cardinal;
       end;
       TBitmapInfoHeader = packed record
         Size: Integer;

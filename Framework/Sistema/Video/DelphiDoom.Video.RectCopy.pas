@@ -88,18 +88,18 @@ const
 
 type
   TTwoLongWords = record
-    First: LongWord;
-    Second: LongWord;
+    First: Cardinal;
+    Second: Cardinal;
   end;
 
   PLongWordRow = ^TLongWordRow;
-  TLongWordRow = array[0..255] of LongWord;
+  TLongWordRow = array[0..255] of Cardinal;
 
   PByteRow = ^TByteRow;
   TByteRow = array[0..MaxInt div 2 - 1] of Byte;
 
   PLongWordRow4 = ^TLongWordRow4;
-  TLongWordRow4 = array[0..MaxInt div 8 - 1] of LongWord;
+  TLongWordRow4 = array[0..MaxInt div 8 - 1] of Cardinal;
 
 { TVideoRectCopy }
 
@@ -113,7 +113,7 @@ var
   LDestination: PByte;
   LSource: PByte;
   LValue: Byte;
-  LLong: LongWord;
+  LLong: Cardinal;
 begin
   Result := True;
   LDestinationWidth := AParams.DestinationWidth;
@@ -248,7 +248,7 @@ var
   LFracY: Integer;
   LDestination: PLongWord;
   LSource: PByte;
-  LColor: LongWord;
+  LColor: Cardinal;
   LPair: TTwoLongWords;
 begin
   Result := True;
@@ -262,7 +262,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(LongWord));
+            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -285,7 +285,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(LongWord));
+            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -309,7 +309,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(LongWord));
+            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -335,7 +335,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(LongWord));
+            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -361,7 +361,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(LongWord));
+            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -389,7 +389,7 @@ begin
         begin
           if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
           begin
-            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(LongWord));
+            LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
             LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
             LCol := 0;
             while LCol < LDestinationWidth do
@@ -440,7 +440,7 @@ begin
       LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
       for LCol := 0 to AParams.DestinationWidth - 1 do
       begin
-        LDestination^ := PByteRow(LSource)[LongWord(LFracX) shr FRACBITS];
+        LDestination^ := PByteRow(LSource)[Cardinal(LFracX) shr FRACBITS];
         Inc(LDestination);
         LFracX := LFracX + LFracXStep;
       end;
@@ -466,11 +466,11 @@ begin
     if (AParams.IndexCount = 1) or (LRow mod AParams.IndexCount = AParams.Index) then
     begin
       LFracX := 0;
-      LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(LongWord));
+      LDestination := PLongWord(NativeInt(AParams.Destination) + (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
       LSource := PByte(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
       for LCol := 0 to AParams.DestinationWidth - 1 do
       begin
-        LDestination^ := PLongWordRow(APalette)[PByteRow(LSource)[LongWord(LFracX) shr FRACBITS]];
+        LDestination^ := PLongWordRow(APalette)[PByteRow(LSource)[Cardinal(LFracX) shr FRACBITS]];
         Inc(LDestination);
         LFracX := LFracX + LFracXStep;
       end;
@@ -500,7 +500,7 @@ begin
       LSource := PByteRow(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
       for LCol := 0 to AParams.DestinationWidth - 1 do
       begin
-        LPixel := LSource[LongWord(LFracX) shr FRACBITS];
+        LPixel := LSource[Cardinal(LFracX) shr FRACBITS];
         if LPixel <> 0 then
           LDestination[LCol] := LPixel;
         LFracX := LFracX + LFracXStep;
@@ -566,12 +566,12 @@ begin
     begin
       LFracX := 0;
       LDestination := PLongWordRow4(NativeInt(AParams.Destination) +
-        (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(LongWord));
+        (AParams.DestinationPitch * LRow + AParams.DestinationX) * SizeOf(Cardinal));
       LSource := PByteRow(NativeInt(AParams.Source) + AParams.SourcePitch * (LFracY div FRACUNIT) + AParams.SourceX);
       LCol := 0;
       while LCol < LWidth do
       begin
-        LGroup := PLongWord(@LSource[LongWord(LFracX) shr FRACBITS]);
+        LGroup := PLongWord(@LSource[Cardinal(LFracX) shr FRACBITS]);
         if LGroup^ = 0 then
         begin
           Inc(LCol, 4);
@@ -589,7 +589,7 @@ begin
 
       for LCol := LWidth to LWidth + LTail - 1 do
       begin
-        LPixel := LSource[LongWord(LFracX) shr FRACBITS];
+        LPixel := LSource[Cardinal(LFracX) shr FRACBITS];
         if LPixel <> 0 then
           LDestination[LCol] := PLongWordRow(APalette)[LPixel];
         LFracX := LFracX + LFracXStep;

@@ -32,7 +32,7 @@ type
     FPosition: Integer;
     FBase: Int64;
     procedure Compact;
-    class function ClampToLongint(AValue: Int64): Longint; static;
+    class function ClampToLongint(AValue: Int64): Integer; static;
   public
     /// <summary>
     ///   Appends ASize bytes copied from AData
@@ -55,10 +55,10 @@ type
     /// </summary>
     procedure Skip(ACount: Integer);
 
-    function Read(var ABuffer; ACount: Longint): Longint; override;
-    function Write(const ABuffer; ACount: Longint): Longint; override;
-    function Seek(AOffset: Longint; AOrigin: Word): Longint; override;
-    function Size: Longint; override;
+    function Read(var ABuffer; ACount: Integer): Integer; override;
+    function Write(const ABuffer; ACount: Integer): Integer; override;
+    function Seek(AOffset: Integer; AOrigin: Word): Integer; override;
+    function Size: Integer; override;
     function Position: Integer; override;
   end;
 
@@ -73,12 +73,12 @@ const
 
 { TMp3FeedStream }
 
-class function TMp3FeedStream.ClampToLongint(AValue: Int64): Longint;
+class function TMp3FeedStream.ClampToLongint(AValue: Int64): Integer;
 begin
-  if AValue > High(Longint) then
-    Result := High(Longint)
+  if AValue > High(Integer) then
+    Result := High(Integer)
   else
-    Result := Longint(AValue);
+    Result := Integer(AValue);
 end;
 
 procedure TMp3FeedStream.Compact;
@@ -141,7 +141,7 @@ begin
     Inc(FPosition, ACount);
 end;
 
-function TMp3FeedStream.Read(var ABuffer; ACount: Longint): Longint;
+function TMp3FeedStream.Read(var ABuffer; ACount: Integer): Integer;
 begin
   Result := ACount;
   if Result > Available then
@@ -155,14 +155,14 @@ begin
   end;
 end;
 
-function TMp3FeedStream.Write(const ABuffer; ACount: Longint): Longint;
+function TMp3FeedStream.Write(const ABuffer; ACount: Integer): Integer;
 begin
   // The stream is fed only through Append
   Result := 0;
   FIOResult := 1;
 end;
 
-function TMp3FeedStream.Seek(AOffset: Longint; AOrigin: Word): Longint;
+function TMp3FeedStream.Seek(AOffset: Integer; AOrigin: Word): Integer;
 var
   LTarget: Int64;
 begin
@@ -186,7 +186,7 @@ begin
   Result := Position;
 end;
 
-function TMp3FeedStream.Size: Longint;
+function TMp3FeedStream.Size: Integer;
 begin
   // Total bytes ever appended
   Result := ClampToLongint(FBase + FCount);

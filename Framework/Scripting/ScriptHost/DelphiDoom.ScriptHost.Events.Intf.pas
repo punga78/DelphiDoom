@@ -22,12 +22,12 @@ type
     procedure Clear;
     /// <summary>Finds the procedures in the script that is loaded</summary>
     procedure LinkEvents;
-    procedure ProcActorDied(AActor: LongWord; AKiller: LongWord);
+    procedure ProcActorDied(AActor: Cardinal; AKiller: Cardinal);
     procedure ProcPlayerEnter(APlayerNumber: Integer);
-    procedure ProcPlayerDied(APlayerNumber: Integer; AKiller: LongWord);
-    procedure ProcCrossLine(AActor: LongWord; ALine: Integer; AOldSide: Integer);
-    procedure ProcShootLine(AActor: LongWord; ALine: Integer; ASide: Integer);
-    procedure ProcUseLine(AActor: LongWord; ALine: Integer; ASide: Integer);
+    procedure ProcPlayerDied(APlayerNumber: Integer; AKiller: Cardinal);
+    procedure ProcCrossLine(AActor: Cardinal; ALine: Integer; AOldSide: Integer);
+    procedure ProcShootLine(AActor: Cardinal; ALine: Integer; ASide: Integer);
+    procedure ProcUseLine(AActor: Cardinal; ALine: Integer; ASide: Integer);
     procedure ProcTick(ATick: Integer);
     procedure ProcTimerEverySecond(ASecond: Integer);
     procedure ProcTimerEveryMinute(AMinute: Integer);

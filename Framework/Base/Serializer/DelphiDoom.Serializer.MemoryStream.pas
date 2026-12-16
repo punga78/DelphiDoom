@@ -22,7 +22,7 @@ type
   TSerializerMemoryStream = class(TCustomMemoryStream)
   public
     constructor Create(const AMemory: Pointer; ASize: Integer);
-    function Write(const Buffer; Count: Longint): Longint; override;
+    function Write(const Buffer; Count: Integer): Integer; override;
   end;
 
 implementation
@@ -35,7 +35,7 @@ begin
   SetPointer(AMemory, ASize);
 end;
 
-function TSerializerMemoryStream.Write(const Buffer; Count: Longint): Longint;
+function TSerializerMemoryStream.Write(const Buffer; Count: Integer): Integer;
 var
   LPosition: Int64;
 begin

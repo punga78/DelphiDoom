@@ -40,7 +40,7 @@ uses
   System.ZLib, DelphiDoom.Zlib.Inflater, DelphiDoom.Zlib.Deflater;
 
 const
-  MAX_STREAM_SIZE = Cardinal(High(Longint));
+  MAX_STREAM_SIZE = Cardinal(High(Integer));
   // What GetVersion answers: the code is the one of the RTL of Delphi
   ZLIB_LIBRARY_NAME: PAnsiChar = 'System.ZLib';
 
@@ -87,9 +87,9 @@ begin
 
   try
     LStream.next_in := ASource;
-    LStream.avail_in := Longint(ASourceSize);
+    LStream.avail_in := Integer(ASourceSize);
     LStream.next_out := ADest;
-    LStream.avail_out := Longint(ADestSize);
+    LStream.avail_out := Integer(ADestSize);
 
     Result := deflate(LStream, ZLIB_FINISH);
     if Result = ZLIB_STREAM_END then
@@ -125,13 +125,13 @@ begin
 
   try
     LStream.next_in := ASource;
-    LStream.avail_in := Longint(ASourceSize);
+    LStream.avail_in := Integer(ASourceSize);
     // zlib rejects a null output pointer even when no output is needed
     if ADest <> nil then
       LStream.next_out := ADest
     else
       LStream.next_out := @LNoOutput;
-    LStream.avail_out := Longint(ADestSize);
+    LStream.avail_out := Integer(ADestSize);
 
     // With ZLIB_FINISH inflate never answers ZLIB_OK: a stream that is not
     // finished (output full or input cut) is already ZLIB_BUF_ERROR

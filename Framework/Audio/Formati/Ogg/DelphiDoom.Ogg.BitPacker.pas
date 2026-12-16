@@ -30,30 +30,30 @@ type
     /// <returns>0, or -1 when the buffer has been cleared after an error</returns>
     class function WriteCheck(const ABuffer: POggPackBuffer): Integer; static;
     /// <summary>Cuts the buffer to ABits bits</summary>
-    class procedure WriteTruncate(const ABuffer: POggPackBuffer; const ABits: Longint); static;
+    class procedure WriteTruncate(const ABuffer: POggPackBuffer; const ABits: Integer); static;
     /// <summary>Writes the low ABits bits of AValue (0 to 32 of them)</summary>
     class procedure Write(const ABuffer: POggPackBuffer; const AValue: Cardinal; const ABits: Integer); static;
     /// <summary>Fills the byte that is being written with zeros</summary>
     class procedure WriteAlign(const ABuffer: POggPackBuffer); static;
     /// <summary>Copies ABits bits that begin at ASource</summary>
-    class procedure WriteCopy(const ABuffer: POggPackBuffer; const ASource: Pointer; const ABits: Longint); static;
+    class procedure WriteCopy(const ABuffer: POggPackBuffer; const ASource: Pointer; const ABits: Integer); static;
     /// <summary>Starts writing again at the beginning, keeping the storage</summary>
     class procedure Reset(const ABuffer: POggPackBuffer); static;
     class procedure WriteClear(const ABuffer: POggPackBuffer); static;
 
     class procedure ReadInit(const ABuffer: POggPackBuffer; const AData: PByte; const ABytes: Integer); static;
     /// <summary>The next ABits bits (0 to 32), without moving; -1 beyond the end</summary>
-    class function Look(const ABuffer: POggPackBuffer; const ABits: Integer): Longint; static;
-    class function Look1(const ABuffer: POggPackBuffer): Longint; static;
+    class function Look(const ABuffer: POggPackBuffer; const ABits: Integer): Integer; static;
+    class function Look1(const ABuffer: POggPackBuffer): Integer; static;
     /// <summary>Skips ABits bits</summary>
     class procedure Advance(const ABuffer: POggPackBuffer; const ABits: Integer); static;
     class procedure Advance1(const ABuffer: POggPackBuffer); static;
     /// <summary>The next ABits bits (0 to 32); -1 beyond the end</summary>
-    class function Read(const ABuffer: POggPackBuffer; const ABits: Integer): Longint; static;
-    class function Read1(const ABuffer: POggPackBuffer): Longint; static;
+    class function Read(const ABuffer: POggPackBuffer; const ABits: Integer): Integer; static;
+    class function Read1(const ABuffer: POggPackBuffer): Integer; static;
     /// <summary>The bytes that the bits written or read so far take</summary>
-    class function Bytes(const ABuffer: POggPackBuffer): Longint; static;
-    class function Bits(const ABuffer: POggPackBuffer): Longint; static;
+    class function Bytes(const ABuffer: POggPackBuffer): Integer; static;
+    class function Bits(const ABuffer: POggPackBuffer): Integer; static;
     class function GetBuffer(const ABuffer: POggPackBuffer): PByte; static;
   end;
 
@@ -97,9 +97,9 @@ begin
   Result := 0;
 end;
 
-class procedure TOggBitPacker.WriteTruncate(const ABuffer: POggPackBuffer; const ABits: Longint);
+class procedure TOggBitPacker.WriteTruncate(const ABuffer: POggPackBuffer; const ABits: Integer);
 var
-  LBytes, LBits: Longint;
+  LBytes, LBits: Integer;
 begin
   LBytes := ABits shr 3;
   if Assigned(ABuffer.Ptr) then
@@ -185,11 +185,11 @@ begin
 end;
 
 class procedure TOggBitPacker.WriteCopy(const ABuffer: POggPackBuffer; const ASource: Pointer;
-  const ABits: Longint);
+  const ABits: Integer);
 var
   LSource: PByte;
-  LBytes, LPackedBytes, LBits: Longint;
-  LIndex: Longint;
+  LBytes, LPackedBytes, LBits: Integer;
+  LIndex: Integer;
   LNew: Pointer;
 begin
   LSource := ASource;
@@ -259,7 +259,7 @@ begin
   ABuffer.Storage := ABytes;
 end;
 
-class function TOggBitPacker.Look(const ABuffer: POggPackBuffer; const ABits: Integer): Longint;
+class function TOggBitPacker.Look(const ABuffer: POggPackBuffer; const ABits: Integer): Integer;
 var
   LResult, LMask: Cardinal;
   LBits: Integer;
@@ -293,10 +293,10 @@ begin
       end;
     end;
   end;
-  Result := Longint(LMask and LResult);
+  Result := Integer(LMask and LResult);
 end;
 
-class function TOggBitPacker.Look1(const ABuffer: POggPackBuffer): Longint;
+class function TOggBitPacker.Look1(const ABuffer: POggPackBuffer): Integer;
 begin
   if ABuffer.EndByte >= ABuffer.Storage then
     Exit(-1);
@@ -333,12 +333,12 @@ begin
   end;
 end;
 
-class function TOggBitPacker.Read(const ABuffer: POggPackBuffer; const ABits: Integer): Longint;
+class function TOggBitPacker.Read(const ABuffer: POggPackBuffer; const ABits: Integer): Integer;
 var
   LResult, LMask: Cardinal;
   LBits: Integer;
 
-  function Overflow: Longint;
+  function Overflow: Integer;
   begin
     ABuffer.Ptr := nil;
     ABuffer.EndByte := ABuffer.Storage;
@@ -380,10 +380,10 @@ begin
   Inc(ABuffer.Ptr, LBits div 8);
   Inc(ABuffer.EndByte, LBits div 8);
   ABuffer.EndBit := LBits and 7;
-  Result := Longint(LResult);
+  Result := Integer(LResult);
 end;
 
-class function TOggBitPacker.Read1(const ABuffer: POggPackBuffer): Longint;
+class function TOggBitPacker.Read1(const ABuffer: POggPackBuffer): Integer;
 begin
   if ABuffer.EndByte >= ABuffer.Storage then
   begin
@@ -403,12 +403,12 @@ begin
   end;
 end;
 
-class function TOggBitPacker.Bytes(const ABuffer: POggPackBuffer): Longint;
+class function TOggBitPacker.Bytes(const ABuffer: POggPackBuffer): Integer;
 begin
   Result := ABuffer.EndByte + (ABuffer.EndBit + 7) div 8;
 end;
 
-class function TOggBitPacker.Bits(const ABuffer: POggPackBuffer): Longint;
+class function TOggBitPacker.Bits(const ABuffer: POggPackBuffer): Integer;
 begin
   Result := ABuffer.EndByte * 8 + ABuffer.EndBit;
 end;

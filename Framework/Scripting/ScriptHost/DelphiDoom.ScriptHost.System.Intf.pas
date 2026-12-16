@@ -31,9 +31,9 @@ type
     /// <summary>The tics since the level started</summary>
     function LevelTime: Integer;
     /// <summary>The table of the sine of the fine angles (the angle is taken modulo the size of the table)</summary>
-    function FineSine(const AAngle: LongWord): Integer;
-    function FineCosine(const AAngle: LongWord): Integer;
-    function FineTangent(const AAngle: LongWord): Integer;
+    function FineSine(const AAngle: Cardinal): Integer;
+    function FineCosine(const AAngle: Cardinal): Integer;
+    function FineTangent(const AAngle: Cardinal): Integer;
   end;
 
   /// <summary>The console of the game and its variables, as the scripts use them</summary>
@@ -66,9 +66,9 @@ type
     procedure WriteDebugFormatted(const AFormat: string; const AArguments: array of const);
     /// <summary>Remembers the message: a place where a debugger of the engine can stop</summary>
     procedure BreakPoint(const AMessage: string);
-    function FineSine(const AAngle: LongWord): Integer;
-    function FineCosine(const AAngle: LongWord): Integer;
-    function FineTangent(const AAngle: LongWord): Integer;
+    function FineSine(const AAngle: Cardinal): Integer;
+    function FineCosine(const AAngle: Cardinal): Integer;
+    function FineTangent(const AAngle: Cardinal): Integer;
     function TangentOfRadians(const AValue: Extended): Extended;
     function SineOfDegrees(const AValue: Extended): Extended;
     function CosineOfDegrees(const AValue: Extended): Extended;
@@ -81,7 +81,7 @@ type
     function IsEven(const AValue: Integer): Boolean;
     function MergeIntegerArrays(const AFirst, ASecond: TArray<Integer>): TArray<Integer>;
     function MergeInt64Arrays(const AFirst, ASecond: TArray<Int64>): TArray<Int64>;
-    function MergeLongWordArrays(const AFirst, ASecond: TArray<LongWord>): TArray<LongWord>;
+    function MergeLongWordArrays(const AFirst, ASecond: TArray<Cardinal>): TArray<Cardinal>;
     function MergeSingleArrays(const AFirst, ASecond: TArray<Single>): TArray<Single>;
     function MergeDoubleArrays(const AFirst, ASecond: TArray<Double>): TArray<Double>;
     function MergeExtendedArrays(const AFirst, ASecond: TArray<Extended>): TArray<Extended>;
