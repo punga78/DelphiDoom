@@ -36,6 +36,8 @@ type
     procedure MakePlan(ASeed: Cardinal; AFrames: Integer);
     procedure Step(const ASession: TWarSession; AFrame: Integer);
     class function Hash(const ASession: TWarSession): Cardinal; static;
+    class function Digest(const AData: TBytes): Cardinal; static;
+    procedure PressKey(const ASessions: array of TWarSession; AKey: Integer; var AFrame: Integer);
     class function FirstDifference(const ALeft, ARight: TBytes): Integer; static;
     procedure AssertSameState(const AExpected, AActual: TBytes; const AWhat: string);
     procedure AssertSamePicture(const AExpected, AActual: TWarSession; const AWhat: string);
@@ -63,6 +65,10 @@ type
     procedure DovrebbeVerificareLoSnapshotColRigiocoNellaSessione;
     [Test]
     procedure DovrebbeMisurareIlCaricamentoDiUnaPartitaLunga;
+    [Test]
+    procedure DovrebbeRicominciareLaMappaDopoUnCaricamentoDalloSnapshot;
+    [Test]
+    procedure DovrebbeRipristinareInUnGiocoPartitoDalTitolo;
   end;
 
 implementation
@@ -165,6 +171,8 @@ procedure TTestWarAppSessionSnapshot.MakePlan(ASeed: Cardinal; AFrames: Integer)
 var
   LState: Cardinal;
   LFrame: Integer;
+  LX: Integer;
+  LY: Integer;
 
   function Next(ARange: Integer): Integer;
   begin
@@ -205,6 +213,8 @@ var
 begin
   FPlan.Clear;
   LState := ASeed;
+  // every Next() in a variable of its own: Win32 evaluates the arguments of a call from the right, Win64 from the left,
+  // and the plan must be the same events on both (the y first, as Win32 did)
   // the mouse in the middle of the map, not at an edge where it would scroll
   Add(0, hekMouseMotion, 190, 100, hmbNone);
   LFrame := 30;
@@ -216,19 +226,35 @@ begin
         Drag(LFrame, 74, 14, 310, 186);
       // one thing under the mouse
       1:
-        Click(LFrame, 80 + Next(220), 20 + Next(160), hmbLeft);
+        begin
+          LY := 20 + Next(160);
+          LX := 80 + Next(220);
+          Click(LFrame, LX, LY, hmbLeft);
+        end;
       // an order on the map: a walk, a tree, a mine, an enemy
       2:
-        Click(LFrame, 80 + Next(220), 20 + Next(160), hmbRight);
+        begin
+          LY := 20 + Next(160);
+          LX := 80 + Next(220);
+          Click(LFrame, LX, LY, hmbRight);
+        end;
       // an order on the minimap, then the window there
       3:
         begin
-          Click(LFrame, 4 + Next(62), 7 + Next(62), hmbRight);
-          Click(LFrame + 10, 4 + Next(62), 7 + Next(62), hmbLeft);
+          LY := 7 + Next(62);
+          LX := 4 + Next(62);
+          Click(LFrame, LX, LY, hmbRight);
+          LY := 7 + Next(62);
+          LX := 4 + Next(62);
+          Click(LFrame + 10, LX, LY, hmbLeft);
         end;
     else
       // the mouse rests on the map
-      Add(LFrame, hekMouseMotion, 100 + Next(180), 30 + Next(140), hmbNone);
+      begin
+        LY := 30 + Next(140);
+        LX := 100 + Next(180);
+        Add(LFrame, hekMouseMotion, LX, LY, hmbNone);
+      end;
     end;
     Inc(LFrame, 25 + Next(30));
   end;
@@ -352,9 +378,10 @@ begin
             Format('%s %d, stato del rigioco contro il gioco salvato al fotogramma %d', [FRaceName, AMission, LSaveFrame]));
           Assert.AreEqual<Cardinal>(Hash(LPlayed), Hash(LLoaded), Format('%s %d, la pittura del fotogramma %d',
             [FRaceName, AMission, LSaveFrame]));
-          FBench.Add(Format('%s %d fotogramma %d: rigioco %.1f ms, snapshot %.1f ms, %d byte di snapshot',
+          FBench.Add(Format('%s %d fotogramma %d: rigioco %.1f ms, snapshot %.1f ms, %d byte di snapshot, impronta %u',
             [FRaceName, AMission, LSaveFrame, LReplayWatch.Elapsed.TotalMilliseconds,
-            LSnapshotWatch.Elapsed.TotalMilliseconds, Length(LPlayed.Game.CaptureState)], TFormatSettings.Invariant));
+            LSnapshotWatch.Elapsed.TotalMilliseconds, Length(LPlayed.Game.CaptureState),
+            Digest(LPlayed.Game.CaptureState)], TFormatSettings.Invariant));
         finally
           LReplayed.Free;
         end;
@@ -533,8 +560,9 @@ begin
       LSnapshotWatch.Stop;
       Assert.AreEqual<Integer>(Ord(wlkSnapshot), Ord(LLoaded.LastLoad), LLoaded.LastSnapshotError);
       AssertSameState(LReplayed.Game.CaptureState, LLoaded.Game.CaptureState, 'partita lunga');
-      FBench.Add(Format('partita lunga orchi 3, %d fotogrammi, file di %d byte: rigioco %.1f ms, snapshot %.1f ms',
-        [LFrames, Length(LBytes), LReplayWatch.Elapsed.TotalMilliseconds, LSnapshotWatch.Elapsed.TotalMilliseconds],
+      FBench.Add(Format('partita lunga orchi 3, %d fotogrammi, file di %d byte: rigioco %.1f ms, snapshot %.1f ms, impronta %u',
+        [LFrames, Length(LBytes), LReplayWatch.Elapsed.TotalMilliseconds, LSnapshotWatch.Elapsed.TotalMilliseconds,
+        Digest(LLoaded.Game.CaptureState)],
         TFormatSettings.Invariant));
       Assert.IsTrue(LSnapshotWatch.Elapsed.TotalMilliseconds < LReplayWatch.Elapsed.TotalMilliseconds,
         'lo snapshot si carica prima del rigioco');
@@ -549,6 +577,114 @@ begin
     finally
       LLoaded.Free;
       LReplayed.Free;
+    end;
+  finally
+    LPlayed.Free;
+  end;
+end;
+
+class function TTestWarAppSessionSnapshot.Digest(const AData: TBytes): Cardinal;
+var
+  LIndex: Integer;
+begin
+  Result := $811C9DC5;
+  for LIndex := 0 to High(AData) do
+    Result := (Result xor AData[LIndex]) * 16777619;
+end;
+
+procedure TTestWarAppSessionSnapshot.PressKey(const ASessions: array of TWarSession; AKey: Integer; var AFrame: Integer);
+var
+  LSession: TWarSession;
+  LEvent: TGameHostEvent;
+begin
+  // the key goes down in a frame and up in the next one, on every session alike
+  for LSession in ASessions do
+  begin
+    LEvent := TGameHostEvent.Make(hekKeyDown);
+    LEvent.VirtualKey := AKey;
+    LSession.Post(LEvent);
+    Step(LSession, AFrame);
+  end;
+  Inc(AFrame);
+  for LSession in ASessions do
+  begin
+    LEvent := TGameHostEvent.Make(hekKeyUp);
+    LEvent.VirtualKey := AKey;
+    LSession.Post(LEvent);
+    Step(LSession, AFrame);
+  end;
+  Inc(AFrame);
+end;
+
+procedure TTestWarAppSessionSnapshot.DovrebbeRicominciareLaMappaDopoUnCaricamentoDalloSnapshot;
+var
+  LPlayed: TWarSession;
+  LLoaded: TWarSession;
+  LFrame: Integer;
+  LLast: Integer;
+begin
+  // the restart makes a new map from the setup of the scene: the level of the game saved and the one just read must give
+  // the same map
+  MakePlan(13, 600);
+  LPlayed := NewSession(1, 2);
+  try
+    for LFrame := 0 to 599 do
+      Step(LPlayed, LFrame);
+    LLoaded := NewSession(1, 2);
+    try
+      LLoaded.Load(LPlayed.Save);
+      Assert.AreEqual<Integer>(Ord(wlkSnapshot), Ord(LLoaded.LastLoad), LLoaded.LastSnapshotError);
+      LFrame := 600;
+      // F10, Restart scenario (R), Restart (R)
+      PressKey([LPlayed, LLoaded], VK_F10_KEY, LFrame);
+      PressKey([LPlayed, LLoaded], Ord('R'), LFrame);
+      PressKey([LPlayed, LLoaded], Ord('R'), LFrame);
+      LLast := LFrame + 240;
+      while LFrame < LLast do
+      begin
+        Step(LPlayed, LFrame);
+        Step(LLoaded, LFrame);
+        Assert.AreEqual<Cardinal>(Hash(LPlayed), Hash(LLoaded), Format('pittura del fotogramma %d', [LFrame]));
+        Inc(LFrame);
+      end;
+      AssertSameState(LPlayed.Game.CaptureState, LLoaded.Game.CaptureState, 'dopo aver ricominciato la mappa');
+    finally
+      LLoaded.Free;
+    end;
+  finally
+    LPlayed.Free;
+  end;
+end;
+
+procedure TTestWarAppSessionSnapshot.DovrebbeRipristinareInUnGiocoPartitoDalTitolo;
+var
+  LPlayed: TWarSession;
+  LTitle: TWarSession;
+  LState: TBytes;
+  LFrame: Integer;
+begin
+  // the window starts from the title: the map saved (here the third of the humans) is not the one the game was going to
+  // start, which is the logo of the Blizzard waiting to enter
+  MakePlan(17, 700);
+  LPlayed := NewSession(1, 3);
+  try
+    for LFrame := 0 to 399 do
+      Step(LPlayed, LFrame);
+    LState := LPlayed.Game.CaptureState;
+    LTitle := NewSession(0, 0);
+    try
+      LTitle.Game.RestoreState(LState);
+      AssertSameState(LState, LTitle.Game.CaptureState, 'subito dopo il ripristino');
+      Assert.AreEqual<Cardinal>(Hash(LPlayed), Hash(LTitle), 'la pittura del fotogramma salvato');
+      for LFrame := 400 to 699 do
+      begin
+        Step(LPlayed, LFrame);
+        Step(LTitle, LFrame);
+        Assert.AreEqual<Cardinal>(Hash(LPlayed), Hash(LTitle), Format('pittura del fotogramma %d', [LFrame]));
+      end;
+      AssertSameState(LPlayed.Game.CaptureState, LTitle.Game.CaptureState, '300 fotogrammi dopo');
+    finally
+      LTitle.Free;
     end;
   finally
     LPlayed.Free;
