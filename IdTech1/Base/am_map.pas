@@ -292,6 +292,7 @@ uses
   DelphiDoom.Automap.LineRasterizer,
 {$ENDIF}
   DelphiDoom.Automap.Shapes,
+  DelphiDoom.Engine.GameTexts.Types,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
   d_englsh,
 {$ENDIF}
@@ -815,93 +816,26 @@ begin
         begin
           am_navigator.FollowPlayer := not am_navigator.FollowPlayer;
           am_navigator.ForgetPlayerLocation;
-          // the texts of Doom are in TDoomTexts (issue #278); the other games still have the variables
-{$IF DEFINED(DOOM)}
           if am_navigator.FollowPlayer then
-            TAutomapRoutines.plr._message := TDoomTexts.AMSTR_FOLLOWON
+            TAutomapRoutines.plr._message := TGameTexts.AMSTR_FOLLOWON
           else
-            TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_FOLLOWOFF);
-{$ELSEIF DEFINED(STRIFE)}
-          if am_navigator.FollowPlayer then
-            TAutomapRoutines.plr._message := TStrifeTexts.AMSTR_FOLLOWON
-          else
-            TAutomapRoutines.plr._message := ShortString(TStrifeTexts.AMSTR_FOLLOWOFF);
-{$ELSEIF DEFINED(HERETIC)}
-          if am_navigator.FollowPlayer then
-            TAutomapRoutines.plr._message := THereticTexts.AMSTR_FOLLOWON
-          else
-            TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_FOLLOWOFF);
-{$ELSEIF DEFINED(HEXEN)}
-          if am_navigator.FollowPlayer then
-            TAutomapRoutines.plr._message := THexenTexts.AMSTR_FOLLOWON
-          else
-            TAutomapRoutines.plr._message := ShortString(THexenTexts.AMSTR_FOLLOWOFF);
-{$ELSE}
-          if am_navigator.FollowPlayer then
-            TAutomapRoutines.plr._message := AMSTR_FOLLOWON
-          else
-            TAutomapRoutines.plr._message := ShortString(AMSTR_FOLLOWOFF);
-{$IFEND}
+            TAutomapRoutines.plr._message := ShortString(TGameTexts.AMSTR_FOLLOWOFF);
         end;
       akcGrid:
         begin
           automapgrid := not automapgrid;
-{$IF DEFINED(DOOM)}
           if automapgrid then
-            TAutomapRoutines.plr._message := TDoomTexts.AMSTR_GRIDON
+            TAutomapRoutines.plr._message := TGameTexts.AMSTR_GRIDON
           else
-            TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_GRIDOFF);
-{$ELSEIF DEFINED(STRIFE)}
-          if automapgrid then
-            TAutomapRoutines.plr._message := TStrifeTexts.AMSTR_GRIDON
-          else
-            TAutomapRoutines.plr._message := ShortString(TStrifeTexts.AMSTR_GRIDOFF);
-{$ELSEIF DEFINED(HERETIC)}
-          if automapgrid then
-            TAutomapRoutines.plr._message := THereticTexts.AMSTR_GRIDON
-          else
-            TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_GRIDOFF);
-{$ELSEIF DEFINED(HEXEN)}
-          if automapgrid then
-            TAutomapRoutines.plr._message := THexenTexts.AMSTR_GRIDON
-          else
-            TAutomapRoutines.plr._message := ShortString(THexenTexts.AMSTR_GRIDOFF);
-{$ELSE}
-          if automapgrid then
-            TAutomapRoutines.plr._message := AMSTR_GRIDON
-          else
-            TAutomapRoutines.plr._message := ShortString(AMSTR_GRIDOFF);
-{$IFEND}
+            TAutomapRoutines.plr._message := ShortString(TGameTexts.AMSTR_GRIDOFF);
         end;
       akcRotate:
         begin
           allowautomaprotate := not allowautomaprotate;
-{$IF DEFINED(DOOM)}
           if allowautomaprotate then
-            TAutomapRoutines.plr._message := TDoomTexts.AMSTR_ROTATEON
+            TAutomapRoutines.plr._message := TGameTexts.AMSTR_ROTATEON
           else
-            TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_ROTATEOFF);
-{$ELSEIF DEFINED(STRIFE)}
-          if allowautomaprotate then
-            TAutomapRoutines.plr._message := TStrifeTexts.AMSTR_ROTATEON
-          else
-            TAutomapRoutines.plr._message := ShortString(TStrifeTexts.AMSTR_ROTATEOFF);
-{$ELSEIF DEFINED(HERETIC)}
-          if allowautomaprotate then
-            TAutomapRoutines.plr._message := THereticTexts.AMSTR_ROTATEON
-          else
-            TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_ROTATEOFF);
-{$ELSEIF DEFINED(HEXEN)}
-          if allowautomaprotate then
-            TAutomapRoutines.plr._message := THexenTexts.AMSTR_ROTATEON
-          else
-            TAutomapRoutines.plr._message := ShortString(THexenTexts.AMSTR_ROTATEOFF);
-{$ELSE}
-          if allowautomaprotate then
-            TAutomapRoutines.plr._message := AMSTR_ROTATEON
-          else
-            TAutomapRoutines.plr._message := ShortString(AMSTR_ROTATEOFF);
-{$IFEND}
+            TAutomapRoutines.plr._message := ShortString(TGameTexts.AMSTR_ROTATEOFF);
         end;
       akcTextured:
         begin
@@ -913,34 +847,14 @@ begin
         end;
       akcMark:
         begin
-{$IF DEFINED(DOOM)}
-          TDelphiRoutines.sprintf(LMessage, '%s %d', [TDoomTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
-{$ELSEIF DEFINED(STRIFE)}
-          TDelphiRoutines.sprintf(LMessage, '%s %d', [TStrifeTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
-{$ELSEIF DEFINED(HERETIC)}
-          TDelphiRoutines.sprintf(LMessage, '%s %d', [THereticTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
-{$ELSEIF DEFINED(HEXEN)}
-          TDelphiRoutines.sprintf(LMessage, '%s %d', [THexenTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
-{$ELSE}
-          TDelphiRoutines.sprintf(LMessage, '%s %d', [AMSTR_MARKEDSPOT, am_marks.NextIndex]);
-{$IFEND}
+          TDelphiRoutines.sprintf(LMessage, '%s %d', [TGameTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
           TAutomapRoutines.plr._message := ShortString(LMessage);
           TAutomapRoutines.AM_addMark;
         end;
       akcClearMarks:
         begin
           TAutomapRoutines.AM_clearMarks;
-{$IF DEFINED(DOOM)}
-          TAutomapRoutines.plr._message := ShortString(TDoomTexts.AMSTR_MARKSCLEARED);
-{$ELSEIF DEFINED(STRIFE)}
-          TAutomapRoutines.plr._message := ShortString(TStrifeTexts.AMSTR_MARKSCLEARED);
-{$ELSEIF DEFINED(HERETIC)}
-          TAutomapRoutines.plr._message := ShortString(THereticTexts.AMSTR_MARKSCLEARED);
-{$ELSEIF DEFINED(HEXEN)}
-          TAutomapRoutines.plr._message := ShortString(THexenTexts.AMSTR_MARKSCLEARED);
-{$ELSE}
-          TAutomapRoutines.plr._message := ShortString(AMSTR_MARKSCLEARED);
-{$IFEND}
+          TAutomapRoutines.plr._message := ShortString(TGameTexts.AMSTR_MARKSCLEARED);
         end;
     else
       result := false;
