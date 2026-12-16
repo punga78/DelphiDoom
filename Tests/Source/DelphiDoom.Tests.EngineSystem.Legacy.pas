@@ -311,23 +311,23 @@ var
 begin
   if debugfile then
     if opengl then
-      sprintf(dfilename, 'DATA\LOGS\GL%s32_debug%d.txt', [basename, consoleplayer])
+      TDelphiRoutines.sprintf(dfilename, 'DATA\LOGS\GL%s32_debug%d.txt', [basename, consoleplayer])
     else
-      sprintf(dfilename, 'DATA\LOGS\%s32_debug%d.txt', [basename, consoleplayer])
+      TDelphiRoutines.sprintf(dfilename, 'DATA\LOGS\%s32_debug%d.txt', [basename, consoleplayer])
   else
     if opengl then
-      sprintf(dfilename, 'DATA\LOGS\GL%s32_debug.txt', [basename])
+      TDelphiRoutines.sprintf(dfilename, 'DATA\LOGS\GL%s32_debug.txt', [basename])
     else
-      sprintf(dfilename, 'DATA\LOGS\%s32_debug.txt', [basename]);
+      TDelphiRoutines.sprintf(dfilename, 'DATA\LOGS\%s32_debug.txt', [basename]);
   if opengl then
   begin
-    sprintf(efilename, 'DATA\LOGS\GL%s32_stderr.txt', [basename]);
-    sprintf(sfilename, 'DATA\LOGS\GL%s32_stdout.txt', [basename]);
+    TDelphiRoutines.sprintf(efilename, 'DATA\LOGS\GL%s32_stderr.txt', [basename]);
+    TDelphiRoutines.sprintf(sfilename, 'DATA\LOGS\GL%s32_stdout.txt', [basename]);
   end
   else
   begin
-    sprintf(efilename, 'DATA\LOGS\%s32_stderr.txt', [basename]);
-    sprintf(sfilename, 'DATA\LOGS\%s32_stdout.txt', [basename]);
+    TDelphiRoutines.sprintf(efilename, 'DATA\LOGS\%s32_stderr.txt', [basename]);
+    TDelphiRoutines.sprintf(sfilename, 'DATA\LOGS\%s32_stdout.txt', [basename]);
   end;
 
   if cdrom then
@@ -360,7 +360,7 @@ procedure TLegacyMik.I_Warning(const warning: string; const Args: array of const
 var
   msg: string;
 begin
-  sprintf(msg, warning, Args);
+  TDelphiRoutines.sprintf(msg, warning, Args);
   Warnings.Add(msg);
 end;
 
