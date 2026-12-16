@@ -37,17 +37,25 @@ type
     GridHeight: Integer;
     /// <summary>The settings of a new project: the font Doom, size 8, cells of 16x16, white on black</summary>
     class function Initial: TFontSettings; static;
+    /// <summary>Tells whether the bold bit of the style is set</summary>
     function IsBold: Boolean;
+    /// <summary>Tells whether the italic bit of the style is set</summary>
     function IsItalic: Boolean;
+    /// <summary>Tells whether the underline bit of the style is set</summary>
     function IsUnderline: Boolean;
+    /// <summary>Tells whether the strike-out bit of the style is set</summary>
     function IsStrikeOut: Boolean;
     /// <summary>The same settings with a style bit turned on or off</summary>
     function WithStyle(AStyleBit: Integer; AEnabled: Boolean): TFontSettings;
     /// <summary>The red, green and blue bytes of a color of Windows, and the same color as $00RRGGBB</summary>
     class function RedOf(AColor: Integer): Byte; static;
+    /// <summary>Gives the green byte of a color of Windows</summary>
     class function GreenOf(AColor: Integer): Byte; static;
+    /// <summary>Gives the blue byte of a color of Windows</summary>
     class function BlueOf(AColor: Integer): Byte; static;
+    /// <summary>Gives a color of Windows as 00RRGGBB</summary>
     class function ToRgb(AColor: Integer): Cardinal; static;
+    /// <summary>Tells whether every setting is the same as in AOther</summary>
     function Equals(const AOther: TFontSettings): Boolean;
   end;
 

@@ -18,12 +18,17 @@ type
   TToolsFactory = class
   public
     /// <param name="ALimit">Snapshots kept for the undo; 0 means no limit</param>
+    /// <summary>Creates an undo history keeping at most ALimit snapshots</summary>
     class function CreateUndoHistory(ALimit: Integer): IToolUndoHistory; static;
+    /// <summary>Creates a recent files list holding at most ALimit entries</summary>
     class function CreateRecentFiles(ALimit: Integer): IRecentFiles; static;
+    /// <summary>Creates a settings store backed by a text file on the given file system</summary>
     class function CreateSettings(const AFileSystem: IToolFileSystem;
       const APath: string): ISettingsStore; static;
     /// <param name="AObserver">Who is told of the progress; may be nil</param>
+    /// <summary>Creates a progress reporter that notifies the given observer</summary>
     class function CreateProgressReporter(const AObserver: IProgressObserver): IProgressReporter; static;
+    /// <summary>Creates a file backup service that copies files through the given file system</summary>
     class function CreateFileBackup(const AFileSystem: IToolFileSystem): IToolFileBackup; static;
   end;
 

@@ -104,12 +104,19 @@ type
     procedure ShowVoxelEditor(const AVoxelFile: string);
 
     // IEndoomEditorView
+    /// <summary>Shows the picture of the screen</summary>
     procedure ShowPicture(const APixels: TArray<Cardinal>; const AOverlay: TEndoomEditorOverlay);
+    /// <summary>Shows the title of the window</summary>
     procedure ShowTitle(const ATitle: string);
+    /// <summary>Shows the text of the status bar</summary>
     procedure ShowStatus(const AText: string);
+    /// <summary>Shows which commands are available</summary>
     procedure ShowState(const AState: TEndoomEditorState);
+    /// <summary>Shows the recent files in the menu</summary>
     procedure ShowRecentFiles(const ACaptions: TArray<string>);
+    /// <summary>Shows the tool, the colors and the special characters that are chosen</summary>
     procedure ShowChoices(ATool: TEndoomEditorTool; AForeground, ABackground, ASpecial1, ASpecial2: Integer);
+    /// <summary>Closes the window</summary>
     procedure CloseWindow;
   end;
 

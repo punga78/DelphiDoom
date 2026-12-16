@@ -43,15 +43,24 @@ type
     function BuildText: string;
     class function DecodeText(const ABytes: TBytes): string; static;
   public
+    /// <summary>Creates a store that reads and writes the file at APath through the file system</summary>
     constructor Create(const AFileSystem: IToolFileSystem; const APath: string);
     destructor Destroy; override;
+    /// <summary>Reads a string value, or ADefault if missing</summary>
     function ReadString(const ASection, AName, ADefault: string): string;
+    /// <summary>Reads an integer value, or ADefault if missing or not a number</summary>
     function ReadInteger(const ASection, AName: string; ADefault: Integer): Integer;
+    /// <summary>Reads a boolean value, or ADefault if missing</summary>
     function ReadBoolean(const ASection, AName: string; ADefault: Boolean): Boolean;
+    /// <summary>Sets a string value in memory</summary>
     procedure WriteString(const ASection, AName, AValue: string);
+    /// <summary>Sets an integer value in memory</summary>
     procedure WriteInteger(const ASection, AName: string; AValue: Integer);
+    /// <summary>Sets a boolean value in memory</summary>
     procedure WriteBoolean(const ASection, AName: string; AValue: Boolean);
+    /// <summary>Reads the file; false if it is missing or cannot be read</summary>
     function Load: Boolean;
+    /// <summary>Writes the file; false if it cannot be written</summary>
     function Save: Boolean;
   end;
 

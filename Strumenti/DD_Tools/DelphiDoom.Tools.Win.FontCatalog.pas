@@ -21,6 +21,7 @@ type
   /// </summary>
   TWindowsFontCatalog = class(TInterfacedObject, IFontCatalog)
   public
+    /// <summary>Gives the names of the fonts that Windows has installed</summary>
     function FontNames: TArray<string>;
   end;
 

@@ -45,6 +45,7 @@ type
     procedure GenerateHints(const AGame: string);
     procedure SavePCode(const APCode: string);
   public
+    /// <summary>Creates the presenter of the editor of an item on its view</summary>
     constructor Create(const AItem: TIdeProjectItem; const AView: IIdeScriptEditorView;
       const ACompiler: IIdeScriptCompiler; const ALibrary: IIdeGameLibrary;
       const AFileSystem: IIdeFileSystem; const AFiles: IIdePCodeDialog; const ABusy: IIdeBusy;
@@ -56,8 +57,11 @@ type
     procedure UpdateControls;
     /// <summary>The user typed in the editor: a script or an actor list takes the new text</summary>
     procedure EditorChanged(const AText: string; const AModified: Boolean);
+    /// <summary>Compiles the text of the item and writes the messages; the compiled code is saved if asked</summary>
     procedure Compile(const ASaveCode: Boolean);
+    /// <summary>Saves the item to its file</summary>
     procedure Save;
+    /// <summary>Gives the number of events of the editor</summary>
     function EventCount: Integer;
     /// <summary>The name for the menu of an event</summary>
     function EventCaption(const AIndex: Integer): string;
@@ -69,6 +73,7 @@ type
     function FindCall(const ALineText: string; const ACaretX: Integer;
       const AIsIdentChar: TFunc<Char, Boolean>; out AFunctionName: string;
       out AParameterIndex: Integer; out AParameters: string): Boolean;
+    /// <summary>The item that the editor shows</summary>
     property Item: TIdeProjectItem read FItem;
   end;
 

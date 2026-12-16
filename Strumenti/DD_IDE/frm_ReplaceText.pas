@@ -17,6 +17,7 @@ type
   TTextReplaceDialog = class(TTextSearchDialog)
     Label2: TLabel;
     cbReplaceText: TComboBox;
+    /// <summary>Remembers the search and replace texts in the histories when the dialog is accepted</summary>
     procedure FormCloseQuery(Sender: TObject; var ACanClose: Boolean);
   private
     function GetReplaceText: string;
@@ -24,7 +25,9 @@ type
     procedure SetReplaceText(const AValue: string);
     procedure SetReplaceTextHistory(const AValue: string);
   public
+    /// <summary>The text to replace with</summary>
     property ReplaceText: string read GetReplaceText write SetReplaceText;
+    /// <summary>The history of the texts to replace with, one per line</summary>
     property ReplaceTextHistory: string read GetReplaceTextHistory
       write SetReplaceTextHistory;
   end;

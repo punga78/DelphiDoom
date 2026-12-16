@@ -139,13 +139,21 @@ type
     function CanFinish: Boolean;
 
     // IVoxelEditorView
+    /// <summary>Shows the picture of the plane that is edited</summary>
     procedure ShowPlane(const AImage: TVoxelEditorImage; ASize, AZoom: Integer);
+    /// <summary>Shows the title of the window</summary>
     procedure ShowTitle(const ATitle: string);
+    /// <summary>Shows which commands are available</summary>
     procedure ShowState(const AState: TVoxelEditorState);
+    /// <summary>Shows the colors of the palette</summary>
     procedure ShowPalette(const APalette: TVoxelEditorPalette);
+    /// <summary>Shows the recent files in the menu</summary>
     procedure ShowRecentFiles(const ACaptions: TArray<string>);
+    /// <summary>Shows the list of planes with the one that is chosen</summary>
     procedure ShowPlanes(const ANames: TArray<string>; ASelected: Integer);
+    /// <summary>Shows the progress of a long job</summary>
     procedure ShowProgress(const AText: string; APercent: Integer);
+    /// <summary>Closes the window</summary>
     procedure CloseWindow;
   end;
 

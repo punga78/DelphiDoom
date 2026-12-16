@@ -27,6 +27,7 @@ type
     btnOK: TButton;
     btnCancel: TButton;
     cbRegularExpression: TCheckBox;
+    /// <summary>Remembers the search text in the history when the dialog is accepted</summary>
     procedure FormCloseQuery(Sender: TObject; var ACanClose: Boolean);
   private
     function GetSearchBackwards: boolean;
@@ -46,19 +47,27 @@ type
     procedure SetSearchRegularExpression(const AValue: boolean);
     function GetSearchRegularExpression: boolean;
   public
+    /// <summary>Tells whether to search backwards</summary>
     property SearchBackwards: boolean read GetSearchBackwards
       write SetSearchBackwards;
+    /// <summary>Tells whether the case matters</summary>
     property SearchCaseSensitive: boolean read GetSearchCaseSensitive
       write SetSearchCaseSensitive;
+    /// <summary>Tells whether to start from the cursor</summary>
     property SearchFromCursor: boolean read GetSearchFromCursor
       write SetSearchFromCursor;
+    /// <summary>Tells whether to search only in the selection</summary>
     property SearchInSelectionOnly: boolean read GetSearchInSelection
       write SetSearchInSelection;
+    /// <summary>The text to search for</summary>
     property SearchText: string read GetSearchText write SetSearchText;
+    /// <summary>The history of the search texts, one per line</summary>
     property SearchTextHistory: string read GetSearchTextHistory
       write SetSearchTextHistory;
+    /// <summary>Tells whether to match whole words only</summary>
     property SearchWholeWords: boolean read GetSearchWholeWords
       write SetSearchWholeWords;
+    /// <summary>Tells whether the search text is a regular expression</summary>
     property SearchRegularExpression: boolean read GetSearchRegularExpression
       write SetSearchRegularExpression;
   end;

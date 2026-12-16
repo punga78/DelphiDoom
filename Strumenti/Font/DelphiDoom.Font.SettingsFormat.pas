@@ -41,6 +41,7 @@ type
     class function ColorText(AColor: Integer): string; static;
     class function ReadInteger(const ALines: TStringList; const AName: string; ADefault: Integer): Integer; static;
   public
+    /// <summary>Writes the settings as twelve lines Name=Value in the ANSI code page</summary>
     class function Save(const ASettings: TFontSettings): TBytes; static;
     /// <summary>The settings that the text gives, starting from ASettings for what the text does not say</summary>
     class function Load(const ABytes: TBytes; const ASettings: TFontSettings): TFontSettings; static;

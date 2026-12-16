@@ -21,6 +21,7 @@ type
   /// </summary>
   TIdeActorDefFunctionTable = class(TIdeLibraryTable)
   public
+    /// <summary>Creates the table of the actor definition functions</summary>
     constructor Create;
     function Load(const ALibrary: IIdeGameLibrary; const AGame: string): Boolean; override;
   end;

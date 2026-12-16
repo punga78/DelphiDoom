@@ -72,15 +72,25 @@ type
     procedure SetName(AI: integer; const AValue: string);
     class function ZipCRC32(const AData: string): LongWord; static;
   public
+    /// <summary>The number of files in the archive</summary>
     property Count: integer read GetCount;
+    /// <summary>Adds an empty file with the name and returns its index</summary>
     function AddFile(const AName: string; AAttribute: LongWord = 0): integer;
+    /// <summary>Writes the archive to a file</summary>
     procedure SaveToFile(const AFilename: string);
+    /// <summary>Writes the archive to a stream</summary>
     procedure SaveToStream(AZipFileStream: TStream);
+    /// <summary>Reads the archive from a file</summary>
     procedure LoadFromFile(const AFilename: string);
+    /// <summary>Reads the archive from a stream</summary>
     procedure LoadFromStream(const AZipFileStream: TStream);
+    /// <summary>The uncompressed content of a file</summary>
     property Uncompressed[i: integer]: string read GetUncompressed write SetUncompressed;
+    /// <summary>The content of a file</summary>
     property Data[i: integer]: string read GetUncompressed write SetUncompressed;
+    /// <summary>The date and time of a file</summary>
     property DateTime[i: integer]: TDateTime read GetDateTime write SetDateTime;
+    /// <summary>The name of a file</summary>
     property Name[i: integer]: string read GetName write SetName;
   end;
 

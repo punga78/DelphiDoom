@@ -27,10 +27,12 @@ type
     /// <summary>The order of a declaration line inside a class</summary>
     class function DeclarationRank(const ALowerLine: string): Integer; static;
   public
+    /// <summary>Creates an empty catalog of classes</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>A game with no class leaves the catalog as it was and the answer is false</summary>
     function Load(const ALibrary: IIdeGameLibrary; const AGame: string): Boolean;
+    /// <summary>Builds the tree of classes whose name contains the filter</summary>
     function BuildOutline(const AFilter: string): TIdeOutline;
     /// <summary>The order of the declarations of a class: a negative number if the left line goes first</summary>
     class function CompareDeclarations(const ALeft, ARight: string): Integer; static;

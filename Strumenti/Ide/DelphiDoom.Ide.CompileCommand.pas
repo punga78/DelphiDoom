@@ -34,6 +34,7 @@ type
     FCompiler: IIdeScriptCompiler;
     FLog: IIdeLog;
   public
+    /// <summary>Creates the command on the compiler and the message list</summary>
     constructor Create(const ACompiler: IIdeScriptCompiler; const ALog: IIdeLog);
     /// <summary>
     ///   The text goes to the compiler through an AnsiString, as it always did: a character the

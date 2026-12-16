@@ -22,6 +22,7 @@ type
   /// </summary>
   TIdeProjectOutline = class
   public
+    /// <summary>Builds the tree of the items of the project</summary>
     class function Build(const AProject: TIdeProject): TIdeOutline; static;
   end;
 

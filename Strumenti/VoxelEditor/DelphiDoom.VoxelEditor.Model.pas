@@ -25,13 +25,19 @@ type
     FSize: Integer;
     FCells: TArray<Cardinal>;
   public
+    /// <summary>Creates an empty cube of ASize cells on a side</summary>
     constructor Create(ASize: Integer);
     /// <summary>A new empty cube; the old cells are gone</summary>
     procedure Reset(ASize: Integer);
+    /// <summary>Empties every cell</summary>
     procedure Clear;
+    /// <summary>Gives the place in Cells of the cell</summary>
     function IndexOf(AX, AY, AZ: Integer): Integer; inline;
+    /// <summary>Gives the color of the cell</summary>
     function Get(AX, AY, AZ: Integer): Cardinal; inline;
+    /// <summary>Sets the color of the cell</summary>
     procedure Put(AX, AY, AZ: Integer; AColor: Cardinal); inline;
+    /// <summary>Counts the cells that hold a voxel</summary>
     function CountVoxels: Integer;
     /// <summary>
     ///   The state of the cube as bytes, for the undo: the size, a mark, then each voxel as x, y, z (a byte each)
@@ -40,9 +46,13 @@ type
     function Snapshot: TBytes;
     /// <summary>The cube of a snapshot (its size is the one of the snapshot)</summary>
     procedure Restore(const ABytes: TBytes);
+    /// <summary>Copies the size and the cells of another cube</summary>
     procedure AssignFrom(const AOther: TVoxelEditorModel);
+    /// <summary>Raises an exception if the size is not a size of cube</summary>
     class procedure CheckSize(ASize: Integer); static;
+    /// <summary>The number of cells on a side</summary>
     property Size: Integer read FSize;
+    /// <summary>The colors of the cells</summary>
     property Cells: TArray<Cardinal> read FCells;
   end;
 

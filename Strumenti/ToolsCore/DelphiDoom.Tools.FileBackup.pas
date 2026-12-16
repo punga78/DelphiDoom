@@ -19,7 +19,9 @@ type
   strict private
     FFileSystem: IToolFileSystem;
   public
+    /// <summary>Creates the backup service on the given file system</summary>
     constructor Create(const AFileSystem: IToolFileSystem);
+    /// <summary>Copies the file to the same name with the suffix _bak; a missing file gives true</summary>
     function Backup(const APath: string): Boolean;
   end;
 

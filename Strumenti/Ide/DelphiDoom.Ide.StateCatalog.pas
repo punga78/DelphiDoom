@@ -25,8 +25,10 @@ type
   strict private
     FTables: TIdeStateTables;
   public
+    /// <summary>Creates an empty catalog</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Reads the states of a game; gives false if the library has nothing for it</summary>
     function Load(const ALibrary: IIdeGameLibrary; const AGame: string): Boolean;
     /// <summary>The states whose name has the filter inside (without regard to the case)</summary>
     function BuildOutline(const AFilter: string): TIdeOutline;

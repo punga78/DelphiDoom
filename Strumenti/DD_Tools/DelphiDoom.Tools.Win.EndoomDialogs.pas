@@ -26,13 +26,21 @@ type
     FTitle: string;
     FVersion: string;
   public
+    /// <summary>Creates the dialogs with the title and the version of the program</summary>
     constructor Create(const ATitle, AVersion: string);
+    /// <summary>Shows the open file dialog; gives false if the user cancels</summary>
     function PickFileToOpen(out AFileName: string): Boolean;
+    /// <summary>Shows the save file dialog with a suggested name; gives false if the user cancels</summary>
     function PickFileToSave(const ASuggestedName: string; out AFileName: string): Boolean;
+    /// <summary>Shows the dialog of the file to export the picture to; gives false if the user cancels</summary>
     function PickImageToExport(out AFileName: string): Boolean;
+    /// <summary>Asks for the method of the conversion of a picture to text art; gives false if the user cancels</summary>
     function PickTextArtMethod(var AKind: TEndoomTextArtKind): Boolean;
+    /// <summary>Asks whether to save the changes and gives the answer of the user</summary>
     function AskSaveChanges: TEndoomConfirmation;
+    /// <summary>Shows a message box</summary>
     procedure ShowMessage(const AText: string);
+    /// <summary>Shows the about box</summary>
     procedure ShowAbout;
   end;
 

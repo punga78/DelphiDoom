@@ -52,8 +52,11 @@ type
     Axis: TVoxelEditorAxis;
     Level: Integer;
     View: TVoxelEditorView;
+    /// <summary>Gives the plane of the slice of the axis at the level</summary>
     class function Slice(AAxis: TVoxelEditorAxis; ALevel: Integer): TVoxelEditorPlane; static;
+    /// <summary>Gives the plane of a view</summary>
     class function OfView(AView: TVoxelEditorView): TVoxelEditorPlane; static;
+    /// <summary>Tells whether something can be painted on the plane</summary>
     function IsValid: Boolean;
   end;
 

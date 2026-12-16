@@ -41,6 +41,7 @@ type
     ///   defect that is kept); a color that would be black becomes 1. True if any voxel changed
     /// </summary>
     class function ToGrayScale(const AModel: TVoxelEditorModel): Boolean; static;
+    /// <summary>Counts the different colors of the voxels</summary>
     class function CountColors(const AModel: TVoxelEditorModel): Integer; static;
     /// <summary>Each color becomes the nearest of the palette (0 would be "no voxel", it becomes 1); true if anything changed</summary>
     class function ApplyPalette(const AModel: TVoxelEditorModel; const APalette: TVoxelEditorPalette): Boolean; static;

@@ -28,15 +28,24 @@ type
     FLimit: Integer;
     function IndexOfPath(const APath: string): Integer;
   public
+    /// <summary>Creates a list holding at most ALimit files</summary>
     constructor Create(ALimit: Integer);
     destructor Destroy; override;
+    /// <summary>Gives the number of files in the list</summary>
     function GetCount: Integer;
+    /// <summary>Gives the file at the position, 0 being the newest</summary>
     function GetItem(AIndex: Integer): string;
+    /// <summary>Puts the file on top of the list, dropping an older entry of the same file and the oldest over the limit</summary>
     procedure Add(const APath: string);
+    /// <summary>Takes a file out of the list</summary>
     procedure Remove(const APath: string);
+    /// <summary>Empties the list</summary>
     procedure Clear;
+    /// <summary>Gives the caption of a menu item for the entry</summary>
     function MenuCaption(AIndex: Integer): string;
+    /// <summary>Takes the list from the settings</summary>
     procedure LoadFrom(const ASettings: ISettingsStore; const ASection: string);
+    /// <summary>Writes the list into the settings</summary>
     procedure SaveTo(const ASettings: ISettingsStore; const ASection: string);
   end;
 

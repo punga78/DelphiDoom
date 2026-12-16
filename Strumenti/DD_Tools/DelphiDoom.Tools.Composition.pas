@@ -38,6 +38,7 @@ type
     FFontDialogs: IFontEditorDialogs;
     FVoxelDialogs: IVoxelEditorDialogs;
   public
+    /// <summary>Creates the services of a program with the given title</summary>
     constructor Create(const ATitle: string);
     /// <summary>
     ///   The presenter of the endoom editor for a window. The caller owns it and frees it before the window is gone.
@@ -50,6 +51,7 @@ type
     function CreateVoxelEditor(const AView: IVoxelEditorView): TVoxelEditorPresenter;
     /// <summary>The version of the program, from its version resource</summary>
     function VersionText: string;
+    /// <summary>The title of the program</summary>
     property Title: string read FTitle;
   end;
 

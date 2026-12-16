@@ -30,8 +30,10 @@ type
     procedure AddPatch(const ASettings: TFontSettings; const APalette: TFontPaletteSelection;
       const AName, AText: string; const ARequest: TFontGenerationRequest);
   public
+    /// <summary>Creates the generator from the exporter and the WAD builder</summary>
     /// <param name="ABuilder">The builder that the WAD is made with; it is emptied by every call to Generate</param>
     constructor Create(const AExporter: IFontExporter; const ABuilder: IWadBuilder);
+    /// <summary>Exports the requested lumps as patches and returns the bytes of the WAD with the settings lump</summary>
     function Generate(const ASettings: TFontSettings; const APalette: TFontPaletteSelection;
       const ARequest: TFontGenerationRequest): TBytes;
   end;

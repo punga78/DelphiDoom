@@ -32,8 +32,10 @@ type
     DeleteItemSpeedButton1: TSpeedButton;
     GameTypeImageList: TImageList;
     GameTypeComboBox: TComboBox;
+    /// <summary>Draws an item of the list of games with its icon</summary>
     procedure GameTypeComboBoxDrawItem(AControl: TWinControl; AIndex: Integer;
       ARect: TRect; AState: TOwnerDrawState); // stile-ok: S10 firma dell'evento VCL
+    /// <summary>Sets the game of the project to the one chosen in the list</summary>
     procedure GameTypeComboBoxChange(Sender: TObject);
   private
     FProject: TIdeProject;
@@ -42,6 +44,7 @@ type
     destructor Destroy; override;
     /// <summary>The frame shows this project from now on (and draws it at once)</summary>
     procedure AttachProject(const AProject: TIdeProject);
+    /// <summary>Fills the tree again from the items of the project</summary>
     procedure DocumentChanged(const AData: AnsiString);
   end;
 

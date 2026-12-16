@@ -24,6 +24,7 @@ type
     /// <summary>Upper case and cut to the length of a lump name</summary>
     class function Normalize(const AName: string): string; static;
   public
+    /// <summary>Takes the spaces out of a text</summary>
     class function RemoveSpaces(const AText: string): string; static;
     /// <summary>The number with leading zeros up to ADigits digits (a longer number is left as it is)</summary>
     class function ZeroFill(ADigits, AValue: Integer): string; static;

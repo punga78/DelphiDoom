@@ -45,6 +45,7 @@ type
     procedure TryMerge(var AFirst, ASecond: TVoxelEditorMeshQuad);
     procedure InnerOptimize;
   public
+    /// <summary>Creates an optimizer with no squares</summary>
     constructor Create;
     /// <summary>Makes the squares of the faces that are seen; what was there before is gone</summary>
     procedure LoadVoxel(const AModel: TVoxelEditorModel);
@@ -52,7 +53,9 @@ type
     procedure Optimize;
     /// <summary>The DDMESH file</summary>
     function ToBytes: TBytes;
+    /// <summary>The number of squares</summary>
     property QuadCount: Integer read FQuadCount;
+    /// <summary>The squares of the mesh</summary>
     property Quads: TArray<TVoxelEditorMeshQuad> read FQuads;
     /// <summary>The most passes of the optimizer (3, as in the old editor)</summary>
     property PassCount: Integer read FPassCount write FPassCount;

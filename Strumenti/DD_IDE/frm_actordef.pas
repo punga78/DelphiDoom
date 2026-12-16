@@ -46,14 +46,21 @@ type
     ClearFilterSpeedButton: TSpeedButton;
     DeclPanel: TPanel;
     DeclEdit: TEdit;
+    /// <summary>The rows come from the table, so nothing is done here (the list is not virtual)</summary>
     procedure ListView1Data(Sender: TObject; AItem: TListItem);
+    /// <summary>Leaves the order alone: the table gives the rows already sorted</summary>
     procedure ListView1Compare(Sender: TObject; AItem1, AItem2: TListItem;
       AData: Integer; var ACompare: Integer);
+    /// <summary>Sorts the list by the column that the user clicked</summary>
     procedure ListView1ColumnClick(Sender: TObject; AColumn: TListColumn);
+    /// <summary>Fills the list again after the filter text changed</summary>
     procedure SearchEditChange(Sender: TObject);
+    /// <summary>Clears the filter text</summary>
     procedure ClearFilterSpeedButtonClick(Sender: TObject);
+    /// <summary>Shows the declaration and the example of the selected row</summary>
     procedure ListView1Change(Sender: TObject; AItem: TListItem;
       AChange: TItemChange);
+    /// <summary>Keeps the declaration box as wide as its panel</summary>
     procedure DeclPanelResize(Sender: TObject);
   private
     { Private declarations }
@@ -68,7 +75,9 @@ type
     destructor Destroy; override;
     /// <summary>Gives the panel the services it needs; the panel is empty until the game is set</summary>
     procedure Configure(const AServices: TIdeServices);
+    /// <summary>Shows the data of the game in the list</summary>
     procedure UpdateGameControls(const AGame: string);
+    /// <summary>Puts the focus on the first row of the list</summary>
     procedure FocusAndSelectFirstItem;
   end;
 

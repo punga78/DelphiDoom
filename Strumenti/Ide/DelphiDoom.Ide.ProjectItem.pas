@@ -23,11 +23,13 @@ type
     // the project is not reference counted (see TIdeUncountedObject), so this does not keep it alive
     FProject: IIdeProjectContext;
   public
+    /// <summary>Creates an item of the given kind that belongs to the project</summary>
     constructor Create(const AProject: IIdeProjectContext; const AFileSystem: IIdeFileSystem;
       const ALog: IIdeLog; const AClock: IIdeClock; const AFileName: string;
       const AKind: TIdeItemKind);
     /// <summary>The path relative to the file of the project</summary>
     function RelativePath: string;
+    /// <summary>The kind of the item</summary>
     property Kind: TIdeItemKind read FKind;
     /// <summary>The project that holds the item (its game says how to compile the item)</summary>
     property Project: IIdeProjectContext read FProject;

@@ -25,14 +25,18 @@ type
     function GetCount: Integer;
     function GetItem(const AIndex: Integer): string;
   public
+    /// <summary>Creates an empty history</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Puts the text at the front; an empty text is ignored</summary>
     procedure Remember(const AText: string);
     /// <summary>The first texts, one per line, as the dialogs keep it between two uses</summary>
     function AsText: string;
+    /// <summary>Takes the texts from a text of lines</summary>
     procedure LoadFromText(const AText: string);
+    /// <summary>The number of texts</summary>
     property Count: Integer read GetCount;
+    /// <summary>The remembered texts, the newest first</summary>
     property Items[const AIndex: Integer]: string read GetItem; default;
   end;
 

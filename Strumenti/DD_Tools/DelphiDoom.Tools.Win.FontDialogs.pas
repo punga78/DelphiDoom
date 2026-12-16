@@ -27,16 +27,27 @@ type
     function PickToOpen(const AFilter: string; out AFileName: string): Boolean;
     function PickToSave(const AFilter, ADefaultExtension, ASuggestedName: string; out AFileName: string): Boolean;
   public
+    /// <summary>Creates the dialogs with the title and the version of the program</summary>
     constructor Create(const ATitle, AVersion: string);
+    /// <summary>Shows the open dialog of a project file; gives false if the user cancels</summary>
     function PickProjectToOpen(out AFileName: string): Boolean;
+    /// <summary>Shows the save dialog of a project file with a suggested name; gives false if the user cancels</summary>
     function PickProjectToSave(const ASuggestedName: string; out AFileName: string): Boolean;
+    /// <summary>Shows the save dialog of a WAD file; gives false if the user cancels</summary>
     function PickWadToSave(out AFileName: string): Boolean;
+    /// <summary>Shows the dialog of the file to export the picture to; gives false if the user cancels</summary>
     function PickImageToExport(out AFileName: string): Boolean;
+    /// <summary>Shows the open dialog of a palette file; gives false if the user cancels</summary>
     function PickPaletteFile(out AFileName: string): Boolean;
+    /// <summary>Shows the open dialog of a font file; gives false if the user cancels</summary>
     function PickFontFile(out AFileName: string): Boolean;
+    /// <summary>Shows the color dialog of Windows; gives false if the user cancels</summary>
     function PickColor(var AColor: Integer): Boolean;
+    /// <summary>Asks whether to save the changes and gives the answer of the user</summary>
     function AskSaveChanges: TFontEditorConfirmation;
+    /// <summary>Shows a message box</summary>
     procedure ShowMessage(const AText: string);
+    /// <summary>Shows the about box</summary>
     procedure ShowAbout;
   end;
 

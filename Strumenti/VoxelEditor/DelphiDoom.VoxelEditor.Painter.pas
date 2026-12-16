@@ -49,20 +49,29 @@ type
     procedure PickColor(AX, AY: Integer);
     procedure Respond(AX, AY: Integer; AIsDown: Boolean);
   public
+    /// <summary>Creates a painter that works on the cube</summary>
     constructor Create(const AModel: TVoxelEditorModel);
     /// <summary>The depths of the view are read again from the cube (after any change that is not a stroke)</summary>
     procedure RefreshDepth;
+    /// <summary>A mouse button went down at the pixel of the picture</summary>
     procedure MouseDown(AButton: TVoxelEditorMouseButton; AX, AY: Integer);
+    /// <summary>The mouse moved over the pixel of the picture</summary>
     procedure MouseMove(AX, AY: Integer);
+    /// <summary>The mouse button went up and the stroke ends</summary>
     procedure MouseUp;
     /// <summary>What the status bar says about the pixel under the mouse: "x=1, y=2, depth=3, color=(r, g, b)"; empty if no plane</summary>
     function StatusAt(AX, AY: Integer): string;
     /// <summary>The cube the painter works on; it is not owned (the editor can change it)</summary>
     property Model: TVoxelEditorModel read FModel write FModel;
+    /// <summary>The plane that is edited</summary>
     property Plane: TVoxelEditorPlane read FPlane write FPlane;
+    /// <summary>The number of pixels of a cell</summary>
     property Zoom: Integer read FZoom write FZoom;
+    /// <summary>The tool that the mouse uses</summary>
     property Tool: TVoxelEditorTool read FTool write FTool;
+    /// <summary>The color of the first mouse button</summary>
     property Color1: Cardinal read FColor1 write FColor1;
+    /// <summary>The color of the second mouse button</summary>
     property Color2: Cardinal read FColor2 write FColor2;
     /// <summary>True if a stroke changed the cube since the flag was cleared</summary>
     property Changed: Boolean read FChanged write FChanged;
@@ -71,6 +80,7 @@ type
     ///   editor stores a snapshot of the cube
     /// </summary>
     property OnBeforeChange: TProc read FBeforeChange write FBeforeChange;
+    /// <summary>The depth of each cell of the view</summary>
     property Depth: TArray<TVoxelEditorDepthItem> read FDepth;
   end;
 

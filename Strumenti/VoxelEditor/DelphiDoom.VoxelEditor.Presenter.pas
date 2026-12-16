@@ -77,6 +77,7 @@ type
     procedure CopyPlaneToClipboard(const APlane: TVoxelEditorPlane);
     procedure PasteFromClipboard(const APlane: TVoxelEditorPlane);
   public
+    /// <summary>Creates the presenter on the view, the dialogs and the services of the editor</summary>
     constructor Create(const AView: IVoxelEditorView; const ADialogs: IVoxelEditorDialogs;
       const AClipboard: IVoxelEditorClipboard; const ALoader: IVoxelEditorImageLoader;
       const AExporter: IVoxelEditorImageExporter; const AFileSystem: IToolFileSystem;
@@ -90,82 +91,140 @@ type
     procedure Shutdown;
 
     // the voxel and its files
+    /// <summary>Starts a new empty voxel once the current one can be closed</summary>
     procedure NewVoxel;
+    /// <summary>Asks for a voxel file and opens it</summary>
     procedure OpenFile;
+    /// <summary>Opens the voxel file with the name</summary>
     procedure OpenVoxel(const AFileName: string);
+    /// <summary>Opens the voxel at the position of the recent files list</summary>
     procedure OpenRecent(AIndex: Integer);
+    /// <summary>Saves the voxel to its file, or asks for a file name if it has none</summary>
     procedure Save;
+    /// <summary>Asks for a file name and saves the voxel there</summary>
     procedure SaveAs;
+    /// <summary>Asks for a KVX file and imports it</summary>
     procedure ImportKvx;
+    /// <summary>Asks for a VOX file and imports it</summary>
     procedure ImportVox;
+    /// <summary>Asks for a DDMESH file and imports it</summary>
     procedure ImportDdmesh;
+    /// <summary>Asks for a file name and exports the voxel as a VOX file</summary>
     procedure ExportVox;
+    /// <summary>Asks for a file name and exports the voxel as a mesh</summary>
     procedure ExportMesh;
     /// <summary>The picture of the plane that is edited to a file of the user</summary>
     procedure ExportPlaneImage;
     /// <summary>The picture of one of the six views to a file of the user</summary>
     procedure ExportViewImage(AView: TVoxelEditorView);
+    /// <summary>Converts the files that the user picks, as a batch</summary>
     procedure ConvertFiles(ABatch: TVoxelEditorBatch);
+    /// <summary>Asks about the changes that are not saved; gives false if the user cancels</summary>
     function TryClose: Boolean;
+    /// <summary>Closes the window if the changes are saved or given up</summary>
     procedure RequestClose;
+    /// <summary>Shows the about box</summary>
     procedure About;
 
     // pictures
+    /// <summary>Asks for a picture file and puts it on the plane that is edited</summary>
     procedure ImportImage;
+    /// <summary>Once the current voxel can be closed, asks for a picture file and makes a new cube from it as a heightmap</summary>
     procedure ImportHeightmap;
+    /// <summary>Asks for a picture file and colors the columns of the cube with it</summary>
     procedure ApplyTerrainTexture;
 
     // the plane that is edited
+    /// <summary>Copies the plane that is edited to the clipboard</summary>
     procedure Copy;
+    /// <summary>Copies the plane that is edited to the clipboard and clears it</summary>
     procedure Cut;
+    /// <summary>Pastes the picture of the clipboard on the plane that is edited</summary>
     procedure Paste;
+    /// <summary>Clears the plane that is edited</summary>
     procedure Clear;
+    /// <summary>Copies one of the six views to the clipboard</summary>
     procedure CopyView(AView: TVoxelEditorView);
+    /// <summary>Pastes the picture of the clipboard on one of the six views</summary>
     procedure PasteView(AView: TVoxelEditorView);
+    /// <summary>Flips the plane that is edited from left to right</summary>
     procedure FlipHorizontal;
+    /// <summary>Flips the plane that is edited from top to bottom</summary>
     procedure FlipVertical;
+    /// <summary>Rotates the plane that is edited a quarter turn counterclockwise</summary>
     procedure RotateLeft;
+    /// <summary>Rotates the plane that is edited a quarter turn clockwise</summary>
     procedure RotateRight;
+    /// <summary>Edits one of the six views</summary>
     procedure SelectView(AView: TVoxelEditorView);
+    /// <summary>Edits the slice of the axis at the level</summary>
     procedure SelectSlice(AAxis: TVoxelEditorAxis; ALevel: Integer);
     /// <summary>The plane of the list of the window by its place (the slices x, y and z, then the six views)</summary>
     procedure SelectPlaneByIndex(AIndex: Integer);
+    /// <summary>Moves the slice that is edited one level up</summary>
     procedure IncreaseLevel;
+    /// <summary>Moves the slice that is edited one level down</summary>
     procedure DecreaseLevel;
 
     // the whole voxel
+    /// <summary>Empties the voxels that cannot be seen</summary>
     procedure RemoveNonVisible;
+    /// <summary>Rotates the voxel by an angle that the user gives</summary>
     procedure Rotate;
+    /// <summary>Rotates the voxel by an angle that the user gives, with the high quality method</summary>
     procedure RotateHighQuality;
+    /// <summary>Crops the height of the voxel between two heights that the user gives</summary>
     procedure CropHeight;
+    /// <summary>Shrinks the height of the voxel between two heights that the user gives</summary>
     procedure ShrinkHeight;
+    /// <summary>Counts the colors of the voxel and tells the user</summary>
     procedure CountColors;
+    /// <summary>Turns the colors of the voxel to grays</summary>
     procedure ToGrayScale;
+    /// <summary>Reduces the colors of the voxel to a palette that the user chooses</summary>
     procedure ConvertToPalette;
+    /// <summary>Shows the palette of a game</summary>
     procedure ShowGamePalette(AKind: TVoxelEditorPaletteKind);
 
     // the mouse and the colors
+    /// <summary>Chooses the tool that the mouse uses</summary>
     procedure SelectTool(ATool: TVoxelEditorTool);
+    /// <summary>Chooses the color at the position of the palette</summary>
     procedure ChooseColor(AIndex: Integer);
     /// <summary>A click on a square of the palette: the color goes to the left or to the right button</summary>
     procedure PickPaletteColor(AIndex: Integer; AButton: TVoxelEditorMouseButton);
+    /// <summary>A mouse button went down at the pixel of the picture</summary>
     procedure MouseDown(AButton: TVoxelEditorMouseButton; AX, AY: Integer);
+    /// <summary>The mouse moved over the pixel of the picture</summary>
     procedure MouseMove(AX, AY: Integer);
+    /// <summary>The mouse button went up and the stroke ends</summary>
     procedure MouseUp;
+    /// <summary>Makes the picture bigger</summary>
     procedure ZoomIn;
+    /// <summary>Makes the picture smaller</summary>
     procedure ZoomOut;
 
     // edit
+    /// <summary>Goes back to the previous state of the voxel</summary>
     procedure Undo;
+    /// <summary>Goes forward to the next state of the voxel</summary>
     procedure Redo;
 
+    /// <summary>The cube that is edited</summary>
     property Model: TVoxelEditorModel read FModel;
+    /// <summary>The plane that is edited</summary>
     property Plane: TVoxelEditorPlane read FPlane;
+    /// <summary>The name of the voxel file</summary>
     property FileName: string read FFileName;
+    /// <summary>Tells whether the voxel was changed since it was loaded or saved</summary>
     property Modified: Boolean read FChanged;
+    /// <summary>The zoom of the picture</summary>
     property Zoom: Integer read FZoom;
+    /// <summary>The tool that the mouse uses</summary>
     property Tool: TVoxelEditorTool read FTool;
+    /// <summary>The color of the first mouse button</summary>
     property Color1: Cardinal read GetColor1;
+    /// <summary>The color of the second mouse button</summary>
     property Color2: Cardinal read GetColor2;
     /// <summary>The colors of the palette of the window; the first square is "no voxel"</summary>
     property Palette: TVoxelEditorPalette read FPalette;

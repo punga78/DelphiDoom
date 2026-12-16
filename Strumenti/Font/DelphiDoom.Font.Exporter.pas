@@ -30,8 +30,10 @@ type
     FMatcher: IColorMatcher;
     FPatchWriter: IImagingPatchWriter;
   public
+    /// <summary>Creates the exporter from the text composer, the color matcher and the patch writer</summary>
     constructor Create(const AComposer: IFontTextComposer; const AMatcher: IColorMatcher;
       const APatchWriter: IImagingPatchWriter);
+    /// <summary>Draws the text, takes its pixels to palette indices and returns the bytes of the patch</summary>
     function ExportText(const ASettings: TFontSettings; const APalette: TFontPaletteSelection;
       const AText: string; const AOptions: TFontExportOptions): TBytes;
   end;

@@ -62,15 +62,25 @@ type
     N191: TMenuItem;
     N201: TMenuItem;
     EventsSpeedButton: TSpeedButton;
+    /// <summary>Asks the presenter to update the tools and the hints</summary>
     procedure Timer1Timer(Sender: TObject);
+    /// <summary>Closes the tab of the editor</summary>
     procedure CloseButton1Click(Sender: TObject);
+    /// <summary>Compiles the script without saving the compiled code</summary>
     procedure CompileButton1Click(Sender: TObject);
+    /// <summary>Saves the script</summary>
     procedure SaveButton1Click(Sender: TObject);
+    /// <summary>Shows the print dialog and prints the script</summary>
     procedure PrintButton1Click(Sender: TObject);
+    /// <summary>Shows the print preview of the script</summary>
     procedure PrintPreviewButton1Click(Sender: TObject);
+    /// <summary>Shows the page setup dialog</summary>
     procedure PageSetupButton1Click(Sender: TObject);
+    /// <summary>Compiles the script and saves the compiled code</summary>
     procedure CompileAndSaveButton1Click(Sender: TObject);
+    /// <summary>Shows the menu of the events under the button</summary>
     procedure EventsSpeedButtonClick(Sender: TObject);
+    /// <summary>Handles the choice of an event in the events menu: the event is looked for in the script and added if it is missing</summary>
     procedure OnEventsPopupMenuClick(Sender: TObject);
   private
     { private declarations }
@@ -102,15 +112,24 @@ type
     destructor Destroy; override;
     /// <summary>Makes the editor follow a file of the project (the tab is built by the main window)</summary>
     procedure Configure(const AServices: TIdeServices; const AItem: TIdeProjectItem);
+    /// <summary>Shows the search dialog</summary>
     procedure ShowSearchDialog;
+    /// <summary>Searches again with the settings of the last search</summary>
     procedure SearchAgain;
+    /// <summary>Shows the replace dialog</summary>
     procedure ShowReplaceDialog;
+    /// <summary>Shows the dialog to go to a line and a column and moves the caret there</summary>
     procedure GoToLineNumber;
     { IIdeScriptEditorView }
+    /// <summary>Gives the text of the editor</summary>
     function EditorText: string;
+    /// <summary>Moves the caret to the location and gives the focus to the editor</summary>
     procedure MoveCaretTo(const ALocation: TIdeSourceLocation);
+    /// <summary>Shows the text in the editor</summary>
     procedure ShowText(const AText: string);
+    /// <summary>Shows the tools that the kind of item allows</summary>
     procedure ShowTools(const AKind: TIdeItemKind);
+    /// <summary>The item that the editor shows</summary>
     property Item: TIdeProjectItem read FItem;
   end;
 

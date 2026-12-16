@@ -21,9 +21,12 @@ type
   strict private
     FZip: TZipFile;
   public
+    /// <summary>Creates an empty archive</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Adds a file to the archive with the given name, content and date</summary>
     procedure AddFile(const AName: string; const AData: AnsiString; const ADate: TDateTime);
+    /// <summary>Writes the archive to a file</summary>
     procedure SaveToFile(const AFileName: string);
   end;
 

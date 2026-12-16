@@ -21,6 +21,7 @@ type
   /// </summary>
   TVclEndoomImageExporter = class(TInterfacedObject, IEndoomEditorImageExporter)
   public
+    /// <summary>Writes the picture to a file in the format of its extension; gives false if it fails</summary>
     function Export(const AFileName: string; const APixels: TArray<Cardinal>; AWidth, AHeight: Integer): Boolean;
   end;
 

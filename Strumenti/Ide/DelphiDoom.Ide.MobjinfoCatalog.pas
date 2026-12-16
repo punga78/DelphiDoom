@@ -32,10 +32,12 @@ type
     /// <summary>The order of a field of an actor</summary>
     class function FieldRank(const ALowerLine: string): Integer; static;
   public
+    /// <summary>Creates an empty catalog of actors</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>A game with no actor leaves the catalog as it was and the answer is false</summary>
     function Load(const ALibrary: IIdeGameLibrary; const AGame: string): Boolean;
+    /// <summary>Builds the tree of actors whose name contains the filter</summary>
     function BuildOutline(const AFilter: string): TIdeOutline;
     /// <summary>The fields of the state for a "... Frame: state" line of the tree, or nothing</summary>
     function RowsFor(const ASelectedText: string): TArray<TIdeRow>;

@@ -23,6 +23,7 @@ type
   public
     /// <summary>The bytes of the file; the characters are cut to eight bits</summary>
     class function ToBytes(const APCode: string): AnsiString; static;
+    /// <summary>Writes the compiled code to a file; gives false if it can not be written</summary>
     class function Save(const AFileSystem: IIdeFileSystem; const AFileName, APCode: string): Boolean; static;
   end;
 

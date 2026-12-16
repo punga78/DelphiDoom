@@ -58,9 +58,13 @@ type
     function LoadFromFile(const AFileName: string): Boolean; virtual;
     /// <summary>Writes the file after a dated copy of the old one. Gives false (with a message) if it fails</summary>
     function SaveToFile(const AFileName: string): Boolean; virtual;
+    /// <summary>Tells whether there is an earlier text to go back to</summary>
     function CanUndo: Boolean;
+    /// <summary>Tells whether there is a later text to go forward to</summary>
     function CanRedo: Boolean;
+    /// <summary>Goes back to the previous text and tells the view</summary>
     procedure Undo;
+    /// <summary>Goes forward to the next text and tells the view</summary>
     procedure Redo;
     /// <summary>Remembers the text the document has now, so that the next change can be undone</summary>
     procedure SaveUndo;
@@ -70,9 +74,13 @@ type
     procedure Attach(const AObserver: IIdeDocumentObserver);
     /// <summary>The view stops following the document</summary>
     procedure Detach;
+    /// <summary>Gives the file name without its folder</summary>
     function ShortFileName: string;
+    /// <summary>The text of the document</summary>
     property Data: AnsiString read GetData write SetData;
+    /// <summary>The name of the file of the document</summary>
     property FileName: string read FFileName;
+    /// <summary>Tells whether the text was changed since it was loaded or saved</summary>
     property Modified: Boolean read GetModified write FModified;
   end;
 

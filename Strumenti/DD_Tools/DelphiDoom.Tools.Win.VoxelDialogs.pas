@@ -27,26 +27,46 @@ type
     function PickToOpen(const AFilter: string; out AFileName: string): Boolean;
     function PickToSave(const AFilter, ADefaultExtension, ASuggestedName: string; out AFileName: string): Boolean;
   public
+    /// <summary>Creates the dialogs with the title and the version of the program</summary>
     constructor Create(const ATitle, AVersion: string);
+    /// <summary>Shows the open dialog of a voxel file; gives false if the user cancels</summary>
     function PickVoxelToOpen(out AFileName: string): Boolean;
+    /// <summary>Shows the save dialog of a voxel file with a suggested name; gives false if the user cancels</summary>
     function PickVoxelToSave(const ASuggestedName: string; out AFileName: string): Boolean;
+    /// <summary>Shows the open dialog of a KVX file; gives false if the user cancels</summary>
     function PickKvxToImport(out AFileName: string): Boolean;
+    /// <summary>Shows the open dialog of a VOX file; gives false if the user cancels</summary>
     function PickVoxToImport(out AFileName: string): Boolean;
+    /// <summary>Shows the open dialog of a DDMESH file; gives false if the user cancels</summary>
     function PickDdmeshToImport(out AFileName: string): Boolean;
+    /// <summary>Shows the save dialog of a VOX file; gives false if the user cancels</summary>
     function PickVoxToExport(out AFileName: string): Boolean;
+    /// <summary>Shows the save dialog of a mesh file; gives false if the user cancels</summary>
     function PickMeshToExport(out AFileName: string): Boolean;
+    /// <summary>Shows the open dialog of a picture file; gives false if the user cancels</summary>
     function PickImageToImport(out AFileName: string): Boolean;
+    /// <summary>Shows the save dialog of a picture file; gives false if the user cancels</summary>
     function PickImageToExport(out AFileName: string): Boolean;
+    /// <summary>Shows the open dialog of a palette file; gives false if the user cancels</summary>
     function PickPaletteFile(out AFileName: string): Boolean;
+    /// <summary>Shows the dialog of the files of a batch conversion; gives false if the user cancels</summary>
     function PickFilesToConvert(const AKind: string; out AFileNames: TArray<string>): Boolean;
+    /// <summary>Shows the color dialog of Windows; gives false if the user cancels</summary>
     function PickColor(var AColor: Cardinal): Boolean;
+    /// <summary>Asks for the size of a new voxel; gives false if the user cancels</summary>
     function AskNewSize(var ASize: Integer): Boolean;
+    /// <summary>Asks for an angle in degrees; gives false if the user cancels</summary>
     function AskRotation(var ADegrees: Double): Boolean;
+    /// <summary>Asks for two heights with a preview of the voxel; gives false if the user cancels</summary>
     function AskHeightRange(const ATitle: string; const APreview: TVoxelEditorImage; ASize: Integer;
       var AMin, AMax: Integer): Boolean;
+    /// <summary>Asks for the palette to reduce the voxel to; gives false if the user cancels</summary>
     function AskPaletteKind(out AKind: TVoxelEditorPaletteKind): Boolean;
+    /// <summary>Asks whether to save the changes and gives the answer of the user</summary>
     function AskSaveChanges: TVoxelEditorConfirmation;
+    /// <summary>Shows a message box</summary>
     procedure ShowMessage(const AText: string);
+    /// <summary>Shows the about box</summary>
     procedure ShowAbout;
   end;
 

@@ -70,7 +70,9 @@ type
     constructor Create(AOwner: TComponent); override;
     /// <summary>Gives the panel the presenter that it tells what the user does, and the font of the screen</summary>
     procedure Attach(const APresenter: TEndoomEditorPresenter; const AFont: TBytes);
+    /// <summary>Draws the picture of the screen with the grid, the cursor and the selection of the overlay</summary>
     procedure ShowPicture(const APixels: TArray<Cardinal>; const AOverlay: TEndoomEditorOverlay);
+    /// <summary>Marks the tool, the colors and the special characters that are chosen now</summary>
     procedure ShowChoices(ATool: TEndoomEditorTool; AForeground, ABackground, ASpecial1, ASpecial2: Integer);
   end;
 

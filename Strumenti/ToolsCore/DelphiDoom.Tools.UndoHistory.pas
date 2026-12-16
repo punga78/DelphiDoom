@@ -32,13 +32,20 @@ type
     procedure PushUndo(const ABytes: TBytes);
   public
     /// <param name="ALimit">Snapshots kept for the undo; 0 means no limit</param>
+    /// <summary>Creates a history keeping at most ALimit snapshots</summary>
     constructor Create(ALimit: Integer);
     destructor Destroy; override;
+    /// <summary>Forgets every snapshot</summary>
     procedure Clear;
+    /// <summary>Tells whether there is a state to go back to</summary>
     function CanUndo: Boolean;
+    /// <summary>Tells whether there is a state to go forward to</summary>
     function CanRedo: Boolean;
+    /// <summary>Remembers the current state before a change and clears the redo</summary>
     procedure Save(const ACurrent: TBytes);
+    /// <summary>Gives the state to go back to, keeping the current one for redo</summary>
     function Undo(const ACurrent: TBytes): TBytes;
+    /// <summary>Gives the state to go forward to, keeping the current one for undo</summary>
     function Redo(const ACurrent: TBytes): TBytes;
   end;
 
