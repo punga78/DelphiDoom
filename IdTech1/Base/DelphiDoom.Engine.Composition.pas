@@ -233,6 +233,7 @@ uses
   DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve,
   DelphiDoom.Engine.GlRendererStartup,
   DelphiDoom.Engine.GlRendererMenu,
+  DelphiDoom.Engine.GlRendererPalette,
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -244,6 +245,7 @@ uses
   DelphiDoom.Engine.Voxel.ItemBuilder,
   DelphiDoom.Engine.Renderer.Startup,
   DelphiDoom.Engine.Renderer.Menu,
+  DelphiDoom.Engine.Renderer.Palette,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -651,6 +653,12 @@ begin
   TMenuRoutines.M_ConfigureRendererMenu(TEngineGlRendererMenu.Create);
 {$ELSE}
   TMenuRoutines.M_ConfigureRendererMenu(TEngineRendererMenu.Create);
+{$ENDIF}
+  // the palette of the display as the renderer sets it (status bars, finales, menus, D_Display)
+{$IFDEF OPENGL}
+  TVideoRoutines.V_ConfigureRendererPalette(TEngineGlRendererPalette.Create);
+{$ELSE}
+  TVideoRoutines.V_ConfigureRendererPalette(TEngineRendererPalette.Create);
 {$ENDIF}
   D_ConfigureNotifications(TVideoFactory.CreateDeferredNotifications(LApplier));
 end;

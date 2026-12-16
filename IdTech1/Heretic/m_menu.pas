@@ -4468,11 +4468,7 @@ begin
             usegamma := 0;
           TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(gammamsg[usegamma]);
           palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
-{$IFDEF OPENGL}
-          TGlMainRoutines.I_SetPalette(palette);
-{$ELSE}
-          TVideoOutputRoutines.I_SetPalette(palette);
-{$ENDIF}
+          TVideoRoutines.V_SetDisplayPalette(palette);
           TVideoRoutines.V_SetPalette(palette);
           TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
           result := true;

@@ -47,6 +47,7 @@ uses
   DelphiDoom.Imaging.Intf,
   DelphiDoom.Palette.Intf,
   DelphiDoom.Engine.Texture.Intf,
+  DelphiDoom.Engine.Renderer.Palette.Intf,
   DelphiDoom.Video.PageDrawer.Intf;
 
 {$IFDEF OPENGL}
@@ -444,6 +445,12 @@ type
     class procedure V_ConfigureDrawTextures(const ADrawTextures: IEngineDrawTextures); static;
     /// <summary>Receives the page drawer and the screen filler</summary>
     class procedure V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScreen: IVideoTileScreen); static;
+    /// <summary>Receives the palette of the display of the renderer (issue #252, slice 4)</summary>
+    class procedure V_ConfigureRendererPalette(const ARendererPalette: IEngineRendererPalette); static;
+    /// <summary>Sets the palette of the display through the renderer (I_SetPalette); 768 bytes, R, G, B</summary>
+    class procedure V_SetDisplayPalette(const APalette: PByteArray); static;
+    /// <summary>Selects the palette AIndex of PLAYPAL in the renderer (R_SetPalette or gld_SetPalette)</summary>
+    class procedure V_SelectRendererPalette(const AIndex: Integer); static;
     /// <summary>Builds the 64x64 flat of a flat lump of any size</summary>
     class function V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFout: Pointer): Boolean; static;
     /// <summary>Replaces an 8 bit buffer with a scaled copy</summary>
@@ -625,6 +632,46 @@ end;
 class procedure TVideoRoutines.V_ConfigureDrawTextures(const ADrawTextures: IEngineDrawTextures);
 begin
   draw_textures := ADrawTextures;
+end;
+
+var
+  // given by the composition root (V_ConfigureRendererPalette)
+  renderer_palette: IEngineRendererPalette = nil;
+
+//==============================================================================
+//
+// V_ConfigureRendererPalette
+//
+//==============================================================================
+class procedure TVideoRoutines.V_ConfigureRendererPalette(const ARendererPalette: IEngineRendererPalette);
+begin
+  renderer_palette := ARendererPalette;
+end;
+
+//==============================================================================
+//
+// V_SetDisplayPalette
+//
+//==============================================================================
+class procedure TVideoRoutines.V_SetDisplayPalette(const APalette: PByteArray);
+begin
+  // the global is read here and not through a function that returns the interface: the callers
+  // (weapon actions of Hexen, status bars) get no hidden managed temporary
+  if not Assigned(renderer_palette) then
+    I_Error('V_SetDisplayPalette(): the palette of the renderer is not configured (ComposeEngine was not called)');
+  renderer_palette.SetPalette(APalette);
+end;
+
+//==============================================================================
+//
+// V_SelectRendererPalette
+//
+//==============================================================================
+class procedure TVideoRoutines.V_SelectRendererPalette(const AIndex: Integer);
+begin
+  if not Assigned(renderer_palette) then
+    I_Error('V_SelectRendererPalette(): the palette of the renderer is not configured (ComposeEngine was not called)');
+  renderer_palette.SelectPalette(AIndex);
 end;
 
 //==============================================================================

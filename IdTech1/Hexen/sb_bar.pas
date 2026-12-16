@@ -118,12 +118,6 @@ uses
   g_demo,
   hu_stuff,
   xn_strings,
-{$IFDEF OPENGL}
-  gl_main,
-  gl_render,
-{$ELSE}
-  i_video,
-{$ENDIF}
   info,
   info_h,
   m_rnd,
@@ -146,9 +140,6 @@ uses
   r_defs,
   r_data,
   r_draw,
-{$IFNDEF OPENGL}
-  r_hires,
-{$ENDIF}
   r_main,
   s_sound,
   sounddata,
@@ -1557,17 +1548,9 @@ begin
   begin
     TStatusBarData.sb_palette := palette;
     sb_gamma := usegamma;
-{$IFDEF OPENGL}
-    TGlRenderRoutines.gld_SetPalette(palette);
-{$ELSE}
-    TRendererHires.R_SetPalette(palette);
-{$ENDIF}
+    TVideoRoutines.V_SelectRendererPalette(palette);
     pal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_SetPalette(@pal[palette * 768]);
-{$ELSE}
-    TVideoOutputRoutines.I_SetPalette(@pal[palette * 768]);
-{$ENDIF}
+    TVideoRoutines.V_SetDisplayPalette(@pal[palette * 768]);
     TVideoRoutines.V_SetPalette(@pal[palette * 768]);
     TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
   end;

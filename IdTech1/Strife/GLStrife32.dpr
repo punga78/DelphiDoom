@@ -1213,6 +1213,8 @@ uses
   DelphiDoom.Engine.GlRendererStartup in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererStartup.pas',
   DelphiDoom.Engine.Renderer.Menu.Intf in '..\Base\DelphiDoom.Engine.Renderer.Menu.Intf.pas',
   DelphiDoom.Engine.GlRendererMenu in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererMenu.pas',
+  DelphiDoom.Engine.Renderer.Palette.Intf in '..\Base\DelphiDoom.Engine.Renderer.Palette.Intf.pas',
+  DelphiDoom.Engine.GlRendererPalette in '..\OpenGl\Legacy\DelphiDoom.Engine.GlRendererPalette.pas',
   DelphiDoom.Engine.Screenshot.Intf in '..\Base\DelphiDoom.Engine.Screenshot.Intf.pas',
   DelphiDoom.Engine.Screenshot.Service in '..\Base\DelphiDoom.Engine.Screenshot.Service.pas',
   DelphiDoom.Engine.Platform.Intf in '..\Base\DelphiDoom.Engine.Platform.Intf.pas',

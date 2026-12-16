@@ -67,11 +67,6 @@ implementation
 
 uses
   d_delphi,
-{$IFDEF OPENGL}
-  gl_main,
-{$ELSE}
-  i_video,
-{$ENDIF}
   i_system,
   am_map,
   d_player,
@@ -285,11 +280,7 @@ var
   palette: PByteArray;
 begin
   palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
-{$IFDEF OPENGL}
-  TGlMainRoutines.I_SetPalette(palette);
-{$ELSE}
-  TVideoOutputRoutines.I_SetPalette(palette);
-{$ENDIF}
+  TVideoRoutines.V_SetDisplayPalette(palette);
   TVideoRoutines.V_SetPalette(palette);
   TZoneRoutines.Z_ChangeTag(palette, PU_CACHE);
 
@@ -656,11 +647,7 @@ begin
   begin
     TDelphiRoutines.memcpy(@screens[SCN_TMP][0], TWadRoutines.W_CacheLumpNum(travelpic, PU_CACHE), 320 * 200);
     pal := TWadRoutines.W_CacheLumpNum(travelpal, PU_STATIC);
-{$IFDEF OPENGL}
-    TGlMainRoutines.I_SetPalette(pal);
-{$ELSE}
-    TVideoOutputRoutines.I_SetPalette(pal);
-{$ENDIF}
+    TVideoRoutines.V_SetDisplayPalette(pal);
     TVideoRoutines.V_SetPalette(pal);
     TZoneRoutines.Z_ChangeTag(pal, PU_CACHE);
   end;

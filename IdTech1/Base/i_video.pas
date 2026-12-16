@@ -71,8 +71,6 @@ type
     class procedure I_ShutDownGraphics; static;
     /// <summary>Converts the palette with the current gamma</summary>
     class procedure I_SetPalette(const APalette: PByteArray); static;
-    /// <summary>Converts the palette and gives it to the video unit too</summary>
-    class procedure IV_SetPalette(const APalette: PByteArray); static;
     /// <summary>Converts the 8 bit screen into the 32 bit frame</summary>
     class procedure I_BlitBuffer; static;
     /// <summary>Presents the frame in the window</summary>
@@ -379,19 +377,6 @@ begin
   TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[usegamma]), System.PCardinal(@TVideoRoutines.curpal[0]));
   if TRendererHires.videomode = vm8bit then
     I_SetPalette64;
-end;
-
-//==============================================================================
-//
-// IV_SetPalette
-//
-//==============================================================================
-class procedure TVideoOutputRoutines.IV_SetPalette(const APalette: PByteArray);
-begin
-  TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[usegamma]), System.PCardinal(@TVideoRoutines.curpal[0]));
-  if TRendererHires.videomode = vm8bit then
-    I_SetPalette64;
-  TVideoRoutines.V_SetPalette(APalette);
 end;
 
 //==============================================================================
