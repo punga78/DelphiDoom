@@ -38,7 +38,7 @@ interface
 type
   TDynamicIntegerArray = array of Integer;
   TDynamicInt64Array = array of Int64;
-  TDynamicLongWordArray = array of LongWord;
+  TDynamicLongWordArray = array of Cardinal;
   TDynamicSingleArray = array of single;
   TDynamicDoubleArray = array of double;
   TDynamicExtendedArray = array of extended;
@@ -97,7 +97,7 @@ type
     /// <summary>Script IsIntegerInRange: true if an integer is between two values</summary>
     class function MDLS_IsIntegerInRange(const ATest, AF1, AF2: integer): boolean; static;
     /// <summary>Script IsLongWordInRange: true if a longword is between two values</summary>
-    class function MDLS_IsLongWordInRange(const ATest, AF1, AF2: LongWord): boolean; static;
+    class function MDLS_IsLongWordInRange(const ATest, AF1, AF2: Cardinal): boolean; static;
     /// <summary>Script IsFloatInRange: true if a single is between two values</summary>
     class function MDLS_IsFloatInRange(const ATest, AF1, AF2: single): boolean; static;
     /// <summary>Script IsDoubleInRange: true if a double is between two values</summary>
@@ -491,7 +491,7 @@ end;
 // MDLS_IsLongWordInRange
 //
 //==============================================================================
-class function TModelScriptFunctionRoutines.MDLS_IsLongWordInRange(const ATest, AF1, AF2: LongWord): boolean;
+class function TModelScriptFunctionRoutines.MDLS_IsLongWordInRange(const ATest, AF1, AF2: Cardinal): boolean;
 begin
   if AF1 < AF2 then
     result := (ATest >= AF1) and (ATest <= AF2)

@@ -61,9 +61,9 @@ type
     /// <summary>Releases the list of the automap items</summary>
     class procedure gld_ShutDownAutomap; static;
     /// <summary>Starts the automap of a frame with its background</summary>
-    class procedure gld_ClearAMBuffer(const AFw, AFh: integer; const ACc: LongWord); static;
+    class procedure gld_ClearAMBuffer(const AFw, AFh: integer; const ACc: Cardinal); static;
     /// <summary>Adds a line to the automap of the frame</summary>
-    class procedure gld_AddAutomapLine(const AX1, AY1, AX2, AY2: integer; const ACc: LongWord); static;
+    class procedure gld_AddAutomapLine(const AX1, AY1, AX2, AY2: integer; const ACc: Cardinal); static;
     /// <summary>Adds a patch to the automap of the frame</summary>
     class procedure gld_AddAutomapPatch(const AX, AY: integer; const ALump: integer); static;
     /// <summary>Adds a textured triangle to the automap of the frame</summary>
@@ -71,7 +71,7 @@ type
       const AX1, AY1, AU1, AV1: integer;
       const AX2, AY2, AU2, AV2: integer;
       const AX3, AY3, AU3, AV3: integer;
-      const ACc: LongWord; const ALump: integer; const ASec: Psector_t); static;
+      const ACc: Cardinal; const ALump: integer; const ASec: Psector_t); static;
     /// <summary>Draws the automap of the frame</summary>
     class procedure gld_DrawAutomap; static;
   end;
@@ -128,7 +128,7 @@ end;
 // gld_ClearAMBuffer
 //
 //==============================================================================
-class procedure TGlAutomapRoutines.gld_ClearAMBuffer(const AFw, AFh: integer; const ACc: LongWord);
+class procedure TGlAutomapRoutines.gld_ClearAMBuffer(const AFw, AFh: integer; const ACc: Cardinal);
 begin
   gld_automaplist.AddBackground(AFw, AFh, ACc);
 end;
@@ -138,7 +138,7 @@ end;
 // gld_AddAutomapLine
 //
 //==============================================================================
-class procedure TGlAutomapRoutines.gld_AddAutomapLine(const AX1, AY1, AX2, AY2: integer; const ACc: LongWord);
+class procedure TGlAutomapRoutines.gld_AddAutomapLine(const AX1, AY1, AX2, AY2: integer; const ACc: Cardinal);
 begin
   gld_automaplist.AddLine(AX1, AY1, AX2, AY2, ACc);
 end;
@@ -157,7 +157,7 @@ class procedure TGlAutomapRoutines.gld_AddAutomapTriangle(
   const AX1, AY1, AU1, AV1: integer;
   const AX2, AY2, AU2, AV2: integer;
   const AX3, AY3, AU3, AV3: integer;
-  const ACc: LongWord; const ALump: integer; const ASec: Psector_t);
+  const ACc: Cardinal; const ALump: integer; const ASec: Psector_t);
 var
   LFloor: TGlAutomapFloor;
 begin

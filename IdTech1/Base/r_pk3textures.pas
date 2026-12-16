@@ -151,7 +151,7 @@ end;
 class function TRendererPk3Textures.R_DefaultPalette: TImagingPixels;
 begin
   SetLength(Result, IMAGING_PALETTE_SIZE);
-  TDelphiRoutines.memcpy(@Result[0], TVideoRoutines.default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
+  TDelphiRoutines.memcpy(@Result[0], TVideoRoutines.default_palette, IMAGING_PALETTE_SIZE * SizeOf(Cardinal));
 end;
 
 //==============================================================================
@@ -175,14 +175,14 @@ begin
   LWidth := ATexture.GetWidth;
   LHeight := ATexture.GetHeight;
   SetLength(LColors, LWidth * LHeight);
-  LColumn := TDelphiRoutines.malloc(LHeight * SizeOf(LongWord));
+  LColumn := TDelphiRoutines.malloc(LHeight * SizeOf(Cardinal));
   for LX := 0 to LWidth - 1 do
   begin
     ATexture.GetColumn32(LX, LHeight, LColumn);
     for LY := 0 to LHeight - 1 do
       LColors[LY * LWidth + LX] := LColumn[LY];
   end;
-  TDelphiRoutines.memfree(pointer(LColumn), LHeight * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(LColumn), LHeight * SizeOf(Cardinal));
 
   try
     LBytes := pk3_patchbuilder.Build(LColors, LWidth, LHeight, ATexture.LeftOffset, ATexture.TopOffset,
@@ -221,7 +221,7 @@ begin
   LHeight := ATexture.GetHeight;
   SetLength(LColors, LWidth * LHeight);
   if Length(LColors) > 0 then
-    TDelphiRoutines.memcpy(@LColors[0], ATexture.GetImage, Length(LColors) * SizeOf(LongWord));
+    TDelphiRoutines.memcpy(@LColors[0], ATexture.GetImage, Length(LColors) * SizeOf(Cardinal));
 
   try
     if not pk3_flatbuilder.Build(LColors, LWidth, LHeight, R_DefaultPalette, LBytes) then

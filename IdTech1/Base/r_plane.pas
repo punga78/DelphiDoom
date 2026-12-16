@@ -224,11 +224,11 @@ type
     //==============================================================================
     class function R_FindPlane(height: fixed_t; picnum: integer; lightlevel: integer;
 {$IF DEFINED(HERETIC)}
-      flags: LongWord; const floor_or_ceiling: boolean;
+      flags: Cardinal; const floor_or_ceiling: boolean;
 {$ELSEIF DEFINED(HEXEN)}
-      special: integer; flags: LongWord; const floor_or_ceiling: boolean;
+      special: integer; flags: Cardinal; const floor_or_ceiling: boolean;
 {$ELSE}
-      xoffs, yoffs: fixed_t; flags: LongWord; const floor_or_ceiling: boolean;
+      xoffs, yoffs: fixed_t; flags: Cardinal; const floor_or_ceiling: boolean;
 {$ENDIF}
       angle: angle_t; anglex, angley: fixed_t;
 {$IFNDEF OPENGL}slope: Pvisslope_t;
@@ -343,11 +343,11 @@ type
       cachedystep: array[0..MAXHEIGHT - 1] of fixed_t;
 {$IFDEF HEXEN}
       // Static buffer for double sky
-      tempsource: array[0..MAXTEXTUREHEIGHT] of LongWord;
+      tempsource: array[0..MAXTEXTUREHEIGHT] of Cardinal;
 {$ENDIF}
 {$ENDIF}
       // JVAL: Visplane hash
-      visplanehash: array[0..VISPLANEHASHSIZE + VISPLANEHASHOVER - 1] of LongWord;
+      visplanehash: array[0..VISPLANEHASHSIZE + VISPLANEHASHOVER - 1] of Cardinal;
   public
     class function R_NewVisPlane: Pvisplane_t; static;
     class function R_VisplaneHash(height: fixed_t; picnum: integer; lightlevel: integer;
@@ -358,7 +358,7 @@ type
 {$ELSE}
       xoffs, yoffs: fixed_t; angle: angle_t; anglex, angley: fixed_t;
 {$ENDIF}
-      flags: LongWord; slopeSID: integer): LongWord; static;
+      flags: Cardinal; slopeSID: integer): Cardinal; static;
   end;
 
 //==============================================================================
@@ -397,7 +397,7 @@ end;
 class procedure TRendererPlaneMappers.R_MapPlane(const y: integer; const x1, x2: integer);
 var
   distance: fixed_t;
-  index: LongWord;
+  index: Cardinal;
   ncolornum: integer;
   slope: double;
 begin
@@ -515,7 +515,7 @@ end;
 class procedure TRendererPlaneMappers.R_MapPlaneAngle(const y: integer; const x1, x2: integer);
 var
   distance: fixed_t;
-  index: LongWord;
+  index: Cardinal;
   ncolornum: integer;
   slope: double;
   dy: float; // JVAL: from E.E.
@@ -764,39 +764,39 @@ class function TRendererPlaneLocal.R_VisplaneHash(height: fixed_t; picnum: integ
 {$ELSE}
   xoffs, yoffs: fixed_t; angle: angle_t; anglex, angley: fixed_t;
 {$ENDIF}
-  flags: LongWord; slopeSID: integer): LongWord;
+  flags: Cardinal; slopeSID: integer): Cardinal;
 begin
 {$IF DEFINED(HERETIC)}
-  result := (((LongWord(flags) * 3 +
-               LongWord(lightlevel)) * 19 +
-               LongWord(height)) * 233 +
-               LongWord(picnum)) * 3 +
-               LongWord(height div FRACUNIT) +
-               LongWord(height and (FRACUNIT - 1));
+  result := (((Cardinal(flags) * 3 +
+               Cardinal(lightlevel)) * 19 +
+               Cardinal(height)) * 233 +
+               Cardinal(picnum)) * 3 +
+               Cardinal(height div FRACUNIT) +
+               Cardinal(height and (FRACUNIT - 1));
 {$ELSEIF DEFINED(HEXEN)}
-  result := ((((LongWord(flags) * 3 +
-                LongWord(special)) * 1296727 +
-                LongWord(lightlevel)) * 1 +
-                LongWord(height)) * 233 +
-                LongWord(picnum)) * 3 +
-                LongWord(height div FRACUNIT) +
-                LongWord(height and (FRACUNIT - 1));
+  result := ((((Cardinal(flags) * 3 +
+                Cardinal(special)) * 1296727 +
+                Cardinal(lightlevel)) * 1 +
+                Cardinal(height)) * 233 +
+                Cardinal(picnum)) * 3 +
+                Cardinal(height div FRACUNIT) +
+                Cardinal(height and (FRACUNIT - 1));
 {$ELSE}
-  result := (((((LongWord(flags) * 3 +
-                 LongWord(xoffs)) * 1296727 +
-                 LongWord(yoffs)) * 1297139 +
-                 LongWord(lightlevel)) * 1 +
-                 LongWord(height)) * 233 +
-                 LongWord(picnum)) * 3 +
-                 LongWord(height div FRACUNIT) +
-                 LongWord(height and (FRACUNIT - 1));
+  result := (((((Cardinal(flags) * 3 +
+                 Cardinal(xoffs)) * 1296727 +
+                 Cardinal(yoffs)) * 1297139 +
+                 Cardinal(lightlevel)) * 1 +
+                 Cardinal(height)) * 233 +
+                 Cardinal(picnum)) * 3 +
+                 Cardinal(height div FRACUNIT) +
+                 Cardinal(height and (FRACUNIT - 1));
 {$ENDIF}
   if slopeSID <> -1 then
-    result := result + LongWord(slopeSID + 1) * 7;  // JVAL: Slopes
+    result := result + Cardinal(slopeSID + 1) * 7;  // JVAL: Slopes
   if angle <> 0 then
   begin
     result := result + angle; // JVAL: 20200221 - Texture angle
-    result := result + LongWord(anglex) shl 1 + LongWord(angley) shl 2;
+    result := result + Cardinal(anglex) shl 1 + Cardinal(angley) shl 2;
   end;
   result := result and (VISPLANEHASHSIZE - 1);
 end;
@@ -808,19 +808,19 @@ end;
 //==============================================================================
 class function TRendererPlane.R_FindPlane(height: fixed_t; picnum: integer; lightlevel: integer;
 {$IF DEFINED(HERETIC)}
-  flags: LongWord; const floor_or_ceiling: boolean;
+  flags: Cardinal; const floor_or_ceiling: boolean;
 {$ELSEIF DEFINED(HEXEN)}
-  special: integer; flags: LongWord; const floor_or_ceiling: boolean;
+  special: integer; flags: Cardinal; const floor_or_ceiling: boolean;
 {$ELSE}
-  xoffs, yoffs: fixed_t; flags: LongWord; const floor_or_ceiling: boolean;
+  xoffs, yoffs: fixed_t; flags: Cardinal; const floor_or_ceiling: boolean;
 {$ENDIF}
   angle: angle_t; anglex, angley: fixed_t;
 {$IFNDEF OPENGL}slope: Pvisslope_t;
 {$ENDIF} slopeSID: integer = -1): Pvisplane_t;
 var
   check: integer;
-  hash: LongWord;
-  p: LongWord;
+  hash: Cardinal;
+  p: Cardinal;
 begin
 {$IF DEFINED(DOOM)}
   if (picnum = TRendererSky.skyflatnum) or (picnum and PL_SKYFLAT <> 0) then
@@ -1143,7 +1143,7 @@ begin
   while (b1 > b2) and (b1 >= t1) do
   begin
   // JVAL 9/7/05
-    if LongWord(b1) < LongWord(TRendererDraw.viewheight) then
+    if Cardinal(b1) < Cardinal(TRendererDraw.viewheight) then
       func(b1, TRendererPlaneLocal.spanstart[b1], x1)
     else
       Break;
@@ -1164,7 +1164,7 @@ begin
   while (b2 > b1) and (b2 >= t2) do
   begin
   // JVAL 9/7/05
-    if LongWord(b2) < LongWord(TRendererDraw.viewheight) then
+    if Cardinal(b2) < Cardinal(TRendererDraw.viewheight) then
       TRendererPlaneLocal.spanstart[b2] := x
     else
       Break;
@@ -1303,7 +1303,7 @@ var
   deltaangle: angle_t;
   flip: boolean;
 {$ELSEIF DEFINED(HEXEN)}
-  offset, offset2: LongWord;
+  offset, offset2: Cardinal;
   skytex: integer;
   destb: PByte;
   destl: PLongWord;

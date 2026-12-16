@@ -1,4 +1,4 @@
-    spot := (LongWord(frac) shr FRACBITS) and 127;
+    spot := (Cardinal(frac) shr FRACBITS) and 127;
 {$IFDEF CUSTOMCOLORMAP}
     c := TVideoRoutines.cvideopal[TRendererColumnDrawers.dc_source[spot]];
 {$ELSE}

@@ -48,9 +48,9 @@ const
 type
   // The song that S_DoChangeMusic gives to the music player for an external mp3 file
   mp3header_t = packed record
-    ID: LongWord; // MP3MAGIC "MP3" 0x1A
+    ID: Cardinal; // MP3MAGIC "MP3" 0x1A
     Stream: TDStream;
-    foo: array[0..1] of LongWord;
+    foo: array[0..1] of Cardinal;
   end;
   Pmp3header_t = ^mp3header_t;
 

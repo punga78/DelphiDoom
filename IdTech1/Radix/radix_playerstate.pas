@@ -96,7 +96,7 @@ type
     plasmabombs: integer;           // Number of plasma bombs
     neutroncannonlevel: integer;
     neutronspreaderlevel: integer;
-    weaponflags: LongWord;          // Weapon firing sequence information
+    weaponflags: Cardinal;          // Weapon firing sequence information
     scannerjam: boolean;            // When true can not see the radar in hud
     lastbonustime: integer;
     gravitywave: integer;           // Number of gravity wave shots

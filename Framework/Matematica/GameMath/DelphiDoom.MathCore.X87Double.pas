@@ -148,7 +148,7 @@ begin
 end;
 
 class function TX87Double.Add(const ALeft, ARight: Double): Double;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := ALeft + ARight;
 end;
@@ -179,7 +179,7 @@ begin
     Exit(AddExact(ALeft, ARight));
   Result := LSum;
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.CanTruncate(const AValue, AMagnitude: Double): Boolean;
 var
@@ -208,7 +208,7 @@ begin
 end;
 
 class function TX87Double.TruncMulAdd(const ABase: Double; ACount: Integer; const AStep: Double): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Integer(Trunc(ABase + ACount * AStep));
 end;
@@ -224,7 +224,7 @@ begin
   else
     Result := TruncMulAddExact(ABase, ACount, AStep);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.TruncOffsetDivideExact(const AValue: Double; AFirst, ASecond, ADivisor: Integer): Integer;
 begin
@@ -233,7 +233,7 @@ begin
 end;
 
 class function TX87Double.TruncOffsetDivide(const AValue: Double; AFirst, ASecond, ADivisor: Integer): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Integer(Trunc((AValue + AFirst + ASecond) / ADivisor));
 end;
@@ -247,7 +247,7 @@ begin
   else
     Result := TruncOffsetDivideExact(AValue, AFirst, ASecond, ADivisor);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.RoundMulDivideExact(const AValue: Double; AMultiplier, ADivisor,
   ASecondDivisor: Integer): Integer;
@@ -263,7 +263,7 @@ end;
 
 class function TX87Double.RoundMulDivide(const AValue: Double; AMultiplier, ADivisor: Integer;
   ASecondDivisor: Integer): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   if ASecondDivisor <> 1 then
     Result := Integer(Round(AValue * AMultiplier / ADivisor / ASecondDivisor))
@@ -280,7 +280,7 @@ begin
   else
     Result := RoundMulDivideExact(AValue, AMultiplier, ADivisor, ASecondDivisor);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.RoundQuotientExact(const ANumerator, ADenominator: Double): Integer;
 begin
@@ -288,7 +288,7 @@ begin
 end;
 
 class function TX87Double.RoundQuotient(const ANumerator, ADenominator: Double): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Integer(Round(ANumerator / ADenominator));
 end;
@@ -302,7 +302,7 @@ begin
   else
     Result := RoundQuotientExact(ANumerator, ADenominator);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.RoundProductExact(const ALeft, ARight: Double): Integer;
 begin
@@ -310,7 +310,7 @@ begin
 end;
 
 class function TX87Double.RoundProduct(const ALeft, ARight: Double): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Integer(Round(ALeft * ARight));
 end;
@@ -324,7 +324,7 @@ begin
   else
     Result := RoundProductExact(ALeft, ARight);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.TruncQuotientExact(const ANumerator, ADenominator: Double): Integer;
 begin
@@ -334,7 +334,7 @@ begin
 end;
 
 class function TX87Double.TruncQuotient(const ANumerator, ADenominator: Double): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Integer(Trunc(ANumerator / ADenominator));
 end;
@@ -348,7 +348,7 @@ begin
   else
     Result := TruncQuotientExact(ANumerator, ADenominator);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.TruncMulDivideExact(const AValue: Double; AMultiplier, ADivisor: Integer): Integer;
 begin
@@ -359,7 +359,7 @@ begin
 end;
 
 class function TX87Double.TruncMulDivide(const AValue: Double; AMultiplier, ADivisor: Integer): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Integer(Trunc(AMultiplier * AValue / ADivisor));
 end;
@@ -373,7 +373,7 @@ begin
   else
     Result := TruncMulDivideExact(AValue, AMultiplier, ADivisor);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.RoundScaledInverseExact(AScale, ANumerator, ADenominator: Integer): Integer;
 var
@@ -387,7 +387,7 @@ begin
 end;
 
 class function TX87Double.RoundScaledInverse(AScale, ANumerator, ADenominator: Integer): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Integer(Round(AScale / (ANumerator / ADenominator) * AScale));
 end;
@@ -403,7 +403,7 @@ begin
   else
     Result := RoundScaledInverseExact(AScale, ANumerator, ADenominator);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.TruncReciprocalProductExact(AScale, AFirst, ASecond: Integer): Integer;
 var
@@ -417,7 +417,7 @@ begin
 end;
 
 class function TX87Double.TruncReciprocalProduct(AScale, AFirst, ASecond: Integer): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Integer(Trunc((AScale / AFirst) * (AScale / ASecond) * AScale));
 end;
@@ -433,7 +433,7 @@ begin
   else
     Result := TruncReciprocalProductExact(AScale, AFirst, ASecond);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.TruncFixedReciprocal(AValue: Integer): Integer;
 begin
@@ -452,7 +452,7 @@ end;
 
 class function TX87Double.RoundCrossProducts(AFirst: Integer; const AFirstFactor: Double; ASecond: Integer;
   const ASecondFactor: Double): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Integer(Round(AFirst * AFirstFactor + ASecond * ASecondFactor));
 end;
@@ -470,7 +470,7 @@ begin
   else
     Result := RoundCrossProductsExact(AFirst, AFirstFactor, ASecond, ASecondFactor);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.RoundScaledCrossExact(const AFirstLeft, AFirstRight, ASecondLeft, ASecondRight,
   AFactor: Double): Integer;
@@ -482,7 +482,7 @@ end;
 
 class function TX87Double.RoundScaledCross(const AFirstLeft, AFirstRight, ASecondLeft, ASecondRight,
   AFactor: Double): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Integer(Round((AFirstLeft * AFirstRight + ASecondLeft * ASecondRight) * AFactor));
 end;
@@ -500,7 +500,7 @@ begin
   else
     Result := RoundScaledCrossExact(AFirstLeft, AFirstRight, ASecondLeft, ASecondRight, AFactor);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.RoundScaledQuotientExact(const ANumerator, ADenominator: Double; AScale,
   ADivisor: Integer): Integer;
@@ -518,7 +518,7 @@ end;
 
 class function TX87Double.RoundScaledQuotient(const ANumerator, ADenominator: Double; AScale: Integer;
   ADivisor: Integer): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   if ADivisor <> 1 then
     Result := Integer(Round((ANumerator / ADenominator * AScale) / ADivisor))
@@ -537,74 +537,74 @@ begin
   else
     Result := RoundScaledQuotientExact(ANumerator, ADenominator, AScale, ADivisor);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TX87Double.Divide(const ADividend, ADivisor: Double): Double;
 begin
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   Result := ADividend / ADivisor;
 {$ELSE}
   Result := (TSoftExtended.FromDouble(ADividend) / TSoftExtended.FromDouble(ADivisor)).ToDouble;
-{$IFEND}
+{$ENDIF}
 end;
 
 class function TX87Double.Multiply(const ALeft, ARight: Double): Double;
 begin
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   Result := ALeft * ARight;
 {$ELSE}
   Result := (TSoftExtended.FromDouble(ALeft) * TSoftExtended.FromDouble(ARight)).ToDouble;
-{$IFEND}
+{$ENDIF}
 end;
 
 class function TX87Double.SubtractProduct(const AMinuend, ALeft, ARight: Double): Double;
 begin
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   Result := AMinuend - ALeft * ARight;
 {$ELSE}
   Result := (TSoftExtended.FromDouble(AMinuend) -
     TSoftExtended.FromDouble(ALeft) * TSoftExtended.FromDouble(ARight)).ToDouble;
-{$IFEND}
+{$ENDIF}
 end;
 
 class function TX87Double.DifferenceQuotient(const AEnd, AStart: Double; ACount: Integer): Double;
 begin
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   Result := (AEnd - AStart) / ACount;
 {$ELSE}
   Result := ((TSoftExtended.FromDouble(AEnd) - TSoftExtended.FromDouble(AStart)) /
     TSoftExtended.FromInt64(ACount)).ToDouble;
-{$IFEND}
+{$ENDIF}
 end;
 
 class function TX87Double.MultiplyAdd(const ABase: Double; ACount: Integer; const AStep: Double): Double;
 begin
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   Result := ABase + ACount * AStep;
 {$ELSE}
   Result := (TSoftExtended.FromDouble(ABase) +
     TSoftExtended.FromInt64(ACount) * TSoftExtended.FromDouble(AStep)).ToDouble;
-{$IFEND}
+{$ENDIF}
 end;
 
 class function TX87Double.ProductPlusCount(const ALeft, ARight: Double; ACount: Integer; const AStep: Double): Double;
 begin
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   Result := ALeft * ARight + ACount * AStep;
 {$ELSE}
   Result := (TSoftExtended.FromDouble(ALeft) * TSoftExtended.FromDouble(ARight) +
     TSoftExtended.FromInt64(ACount) * TSoftExtended.FromDouble(AStep)).ToDouble;
-{$IFEND}
+{$ENDIF}
 end;
 
 class function TX87Double.TruncSumDivide(const ALeft, ARight: Double; ADivisor: Integer): Integer;
 begin
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
   Result := Trunc((ALeft + ARight) / ADivisor);
 {$ELSE}
   Result := Integer(((TSoftExtended.FromDouble(ALeft) + TSoftExtended.FromDouble(ARight)) /
     TSoftExtended.FromInt64(ADivisor)).Truncate);
-{$IFEND}
+{$ENDIF}
 end;
 
 end.

@@ -155,7 +155,7 @@ var
 begin
   if AMode = FULLSCREEN_OFF then
   begin
-    SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
+    SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Integer(WINDOW_STYLE_W));
     SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.WINDOWWIDTH, TGameDefState.WINDOWHEIGHT, SWP_SHOWWINDOW);
     TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
     SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, TGameDefState.WINDOWWIDTH + LDeltaWidth,

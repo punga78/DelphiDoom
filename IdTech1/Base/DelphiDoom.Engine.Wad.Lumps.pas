@@ -23,8 +23,8 @@ type
   TEngineLumps = class(TInterfacedObject, IEngineLumps)
   public
     function Count: Integer;
-    function CheckNumForName(const AName: string; AFlags: LongWord = 0): Integer;
-    function GetNumForName(const AName: string; AFlags: LongWord = 0): Integer;
+    function CheckNumForName(const AName: string; AFlags: Cardinal = 0): Integer;
+    function GetNumForName(const AName: string; AFlags: Cardinal = 0): Integer;
     function NameOf(ALump: Integer): string;
     function LengthOf(ALump: Integer): Integer;
     function Crc32Of(ALump: Integer): string;
@@ -47,12 +47,12 @@ begin
   Result := TWadRoutines.W_NumLumps;
 end;
 
-function TEngineLumps.CheckNumForName(const AName: string; AFlags: LongWord): Integer;
+function TEngineLumps.CheckNumForName(const AName: string; AFlags: Cardinal): Integer;
 begin
   Result := TWadRoutines.W_CheckNumForName(AName, AFlags);
 end;
 
-function TEngineLumps.GetNumForName(const AName: string; AFlags: LongWord): Integer;
+function TEngineLumps.GetNumForName(const AName: string; AFlags: Cardinal): Integer;
 begin
   Result := TWadRoutines.W_GetNumForName(AName, AFlags);
 end;

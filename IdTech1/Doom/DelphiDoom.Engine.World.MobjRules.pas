@@ -233,7 +233,7 @@ type
   end;
 
 var
-  spawnmask: LongWord = $FFFFFFFF;
+  spawnmask: Cardinal = $FFFFFFFF;
 
 type
   /// <summary>
@@ -1328,7 +1328,7 @@ class procedure TMobjGameRules.StopWalking(player: Pplayer_t);
 begin
   // if in a walking frame, stop moving
   if (player <> nil) and
-     (LongWord((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_RUN1)) < 4) then
+     (Cardinal((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_RUN1)) < 4) then
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY);
 end;
 

@@ -78,7 +78,7 @@ class function TVideoScreenLayout.FrameBufferSize(const AScreenWidth, AScreenHei
 const
   ERROR_OFFSET = 20;
 begin
-  Result := AScreenWidth * (AScreenHeight + ERROR_OFFSET) * SizeOf(LongWord) and not (4095);
+  Result := AScreenWidth * (AScreenHeight + ERROR_OFFSET) * SizeOf(Cardinal) and not (4095);
 end;
 
 end.

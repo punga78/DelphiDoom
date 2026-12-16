@@ -2247,7 +2247,7 @@ end;
 class function TRendererMain.R_PointInSubsectorClassic(const AX: fixed_t; const AY: fixed_t): Psubsector_t;
 var
   LNode: Pnode_t;
-  LNodenum: LongWord;
+  LNodenum: Cardinal;
 begin
   // single subsector is a special case
   if TSetupBaseRoutines.numnodes = 0 then

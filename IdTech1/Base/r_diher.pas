@@ -43,7 +43,7 @@ const
 
 type
   // stile-ok: S06 historical name, shared with the colormaps and the texture caches
-  dihertable_t = array[0..DIHERRANGE - 1, 0..DIHERRANGE - 1, 0..DIHERRANGE - 1] of LongWord;
+  dihertable_t = array[0..DIHERRANGE - 1, 0..DIHERRANGE - 1, 0..DIHERRANGE - 1] of Cardinal;
   // stile-ok: S06 historical name
   Pdihertable_t = ^dihertable_t;
 
@@ -244,8 +244,8 @@ end;
 class procedure TRendererDiher.R_CreateDiherTable(const ADiherTable: Pdihertable_t; const APalette: PLongWordArray);
 var
   LBlue, LGreen, LRed: integer;
-  LBlueBits, LGreenBits, LRedBits: LongWord;
-  LColor: LongWord;
+  LBlueBits, LGreenBits, LRedBits: Cardinal;
+  LColor: Cardinal;
   LBlueValue, LGreenValue, LRedValue: Byte; // Actual diher table colors
   LBlueNear, LGreenNear, LRedNear: Byte; // Palette aproximates for diher table colors
 begin
@@ -283,8 +283,8 @@ class procedure TRendererDiher.R_GetColormapFogColors(var ARed, AGreen, ABlue, A
   const APalette: PLongWordArray);
 var
   LBlue, LGreen, LRed: integer;
-  LBlueBits, LGreenBits, LRedBits: LongWord;
-  LColor: LongWord;
+  LBlueBits, LGreenBits, LRedBits: Cardinal;
+  LColor: Cardinal;
   LBlueValue, LGreenValue, LRedValue: Byte; // Actual diher table colors
   LBlueNear, LGreenNear, LRedNear: Byte; // Palette aproximates for diher table colors
   LRedFactor, LGreenFactor, LBlueFactor: Double;

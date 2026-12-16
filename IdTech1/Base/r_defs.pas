@@ -194,8 +194,8 @@ type
     bottommap: integer;
 {$ENDIF}
 
-    renderflags: LongWord;
-    flags: LongWord;
+    renderflags: Cardinal;
+    flags: Cardinal;
 
     iSectorID: integer; // JVAL: 3d floors
 
@@ -404,7 +404,7 @@ type
 
     // thinker_t for reversable actions
     specialdata: pointer;
-    renderflags: LongWord;
+    renderflags: Cardinal;
 
     clslopestep: array[0..1] of float; // JVAL: Slopes
     flslopestep: array[0..1] of float; // JVAL: Slopes
@@ -480,11 +480,11 @@ const
 type
   subsector_t = packed record // stile-ok: S06 nome storico del motore
     sector: Psector_t;
-    numlines: LongWord; // JVAL glbsp (was word)
-    firstline: LongWord;// JVAL glbsp (was word)
+    numlines: Cardinal; // JVAL glbsp (was word)
+    firstline: Cardinal;// JVAL glbsp (was word)
     poly: pointer;
     x, y: fixed_t; // JVAL 3d Floors (Subsector Centroid)
-    flags: LongWord;
+    flags: Cardinal;
   end;
   Psubsector_t = ^subsector_t;
   subsector_tArray = packed array[0..$FFFF] of subsector_t;
@@ -587,7 +587,7 @@ type
     bbox: packed array[0..1, 0..3] of fixed_t;
 
     // If NF_SUBSECTOR its a subsector.
-    children: packed array[0..1] of LongWord; // JVAL glbsp
+    children: packed array[0..1] of Cardinal; // JVAL glbsp
   end;
   Pnode_t = ^node_t;
   node_tArray = packed array[0..$FFFF] of node_t;
@@ -712,11 +712,11 @@ type
     //  maxbright frames as well
 {$IFNDEF OPENGL} // JVAL: 3d Floors
     colormap: PByteArray;
-    renderflags: LongWord;
+    renderflags: Cardinal;
 {$ENDIF}
 {$IFDEF STRIFE}
-    mobjflags: LongWord;
-    mobjflags_ex: LongWord;
+    mobjflags: Cardinal;
+    mobjflags_ex: Cardinal;
 {$ELSE}
     mobjflags: integer;
     mobjflags_ex: integer;
@@ -823,7 +823,7 @@ type
     width: smallint;
     height: smallint;
 {$IFNDEF STRIFE}
-    filler: LongWord; // unused
+    filler: Cardinal; // unused
 {$ENDIF}
     patchcount: smallint;
     patches: array[0..0] of mappatch_t;
@@ -836,7 +836,7 @@ type
     masked: integer;
     width: smallint;
     height: smallint;
-    columndirectory: LongWord; // unused
+    columndirectory: Cardinal; // unused
     patchcount: smallint;
     patches: array[0..0] of mappatch2_t;
   end;

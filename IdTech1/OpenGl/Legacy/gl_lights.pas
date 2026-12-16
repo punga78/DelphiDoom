@@ -103,7 +103,7 @@ begin
       TGlLightsData.lighttexture.inv_buffer_height := 1.0 / TGlLightsData.lighttexture.buffer_height
     else
       TGlLightsData.lighttexture.inv_buffer_height := 0.0;
-    TGlLightsData.lighttexture.buffer_size := LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord);
+    TGlLightsData.lighttexture.buffer_size := LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(Cardinal);
     TGlLightsData.lighttexture.textype := GLDT_LIGHT;
     glGenTextures(1, @TGlLightsData.lighttexture.glTexID[Ord(CR_DEFAULT)]);
     glBindTexture(GL_TEXTURE_2D, TGlLightsData.lighttexture.glTexID[Ord(CR_DEFAULT)]);

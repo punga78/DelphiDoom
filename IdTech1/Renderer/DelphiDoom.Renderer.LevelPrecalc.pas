@@ -31,10 +31,10 @@ type
 
 implementation
 
-{$IF SizeOf(Extended) = SizeOf(Double)}
+{$IFNDEF CPUX86}
 uses
   DelphiDoom.MathCore.SoftExtended;
-{$IFEND}
+{$ENDIF}
 
 // The differences of the coordinates wrap around in 32 bits before they become Double,
 // as in the old code: the overflow checks are off on purpose
@@ -78,9 +78,9 @@ var
   LDeltaX: Double;
   LDeltaY: Double;
   LLength: Double;
-{$IF SizeOf(Extended) = SizeOf(Double)}
+{$IFNDEF CPUX86}
   LSquare: TSoftExtended;
-{$IFEND}
+{$ENDIF}
 begin
   if (Length(AStartY) <> Length(AStartX)) or (Length(AEndX) <> Length(AStartX)) or
     (Length(AEndY) <> Length(AStartX)) then
@@ -92,7 +92,7 @@ begin
   begin
     LDeltaX := AEndX[LIndex] - AStartX[LIndex];
     LDeltaY := AEndY[LIndex] - AStartY[LIndex];
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
     LLength := Sqrt(LDeltaX * LDeltaX + LDeltaY * LDeltaY);
     AMapLength[LIndex] := Round(LLength / RENDERER_FRACUNIT);
     AInverseLength[LIndex] := 1 / LLength;
@@ -108,7 +108,7 @@ begin
       AInverseLength[LIndex] := 1 / LLength
     else
       AInverseLength[LIndex] := (TSoftExtended.FromInt64(1) / TSoftExtended.FromDouble(LLength)).ToDouble;
-{$IFEND}
+{$ENDIF}
   end;
 end;
 

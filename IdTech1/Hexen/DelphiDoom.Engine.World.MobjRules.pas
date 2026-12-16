@@ -2546,7 +2546,7 @@ var
   angle: angle_t;
   speed: fixed_t;
   skip: boolean;
-  rnd: LongWord;
+  rnd: Cardinal;
 
   function SkyExplode: boolean;
   begin

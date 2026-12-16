@@ -34,9 +34,9 @@ type
     /// <summary>V_SetPalette, then the palette of the display</summary>
     procedure SetPalette(const APalette: PByteArray);
     /// <summary>The nearest color of curpal</summary>
-    function NearestColorInCurrentPalette(const AColor: LongWord): Integer;
+    function NearestColorInCurrentPalette(const AColor: Cardinal): Integer;
     /// <summary>The nearest color of default_palette</summary>
-    function NearestColorInDefaultPalette(const AColor: LongWord): Integer;
+    function NearestColorInDefaultPalette(const AColor: Cardinal): Integer;
     /// <summary>Copies videopal</summary>
     procedure CopyVideoPalette(const ADestination: PLongWordArray);
     /// <summary>V_CopyCustomScreen</summary>
@@ -68,12 +68,12 @@ begin
   FDisplay.SetPalette(APalette);
 end;
 
-function TEngineScreens.NearestColorInCurrentPalette(const AColor: LongWord): Integer;
+function TEngineScreens.NearestColorInCurrentPalette(const AColor: Cardinal): Integer;
 begin
   Result := TVideoRoutines.V_FindAproxColorIndex(@TVideoRoutines.curpal, AColor);
 end;
 
-function TEngineScreens.NearestColorInDefaultPalette(const AColor: LongWord): Integer;
+function TEngineScreens.NearestColorInDefaultPalette(const AColor: Cardinal): Integer;
 begin
   Result := TVideoRoutines.V_FindAproxColorIndex(TVideoRoutines.default_palette, AColor);
 end;

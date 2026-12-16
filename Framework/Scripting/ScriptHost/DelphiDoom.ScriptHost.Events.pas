@@ -42,12 +42,12 @@ type
     constructor Create(const AExec: TPSExec; const ALog: ILog);
     procedure Clear;
     procedure LinkEvents;
-    procedure ProcActorDied(AActor: LongWord; AKiller: LongWord);
+    procedure ProcActorDied(AActor: Cardinal; AKiller: Cardinal);
     procedure ProcPlayerEnter(APlayerNumber: Integer);
-    procedure ProcPlayerDied(APlayerNumber: Integer; AKiller: LongWord);
-    procedure ProcCrossLine(AActor: LongWord; ALine: Integer; AOldSide: Integer);
-    procedure ProcShootLine(AActor: LongWord; ALine: Integer; ASide: Integer);
-    procedure ProcUseLine(AActor: LongWord; ALine: Integer; ASide: Integer);
+    procedure ProcPlayerDied(APlayerNumber: Integer; AKiller: Cardinal);
+    procedure ProcCrossLine(AActor: Cardinal; ALine: Integer; AOldSide: Integer);
+    procedure ProcShootLine(AActor: Cardinal; ALine: Integer; ASide: Integer);
+    procedure ProcUseLine(AActor: Cardinal; ALine: Integer; ASide: Integer);
     procedure ProcTick(ATick: Integer);
     procedure ProcTimerEverySecond(ASecond: Integer);
     procedure ProcTimerEveryMinute(AMinute: Integer);
@@ -130,7 +130,7 @@ begin
   end;
 end;
 
-procedure TScriptEvents.ProcActorDied(AActor: LongWord; AKiller: LongWord);
+procedure TScriptEvents.ProcActorDied(AActor: Cardinal; AKiller: Cardinal);
 begin
   RunProc(FProcActorDied, [AActor, AKiller]);
 end;
@@ -140,22 +140,22 @@ begin
   RunProc(FProcPlayerEnter, [APlayerNumber]);
 end;
 
-procedure TScriptEvents.ProcPlayerDied(APlayerNumber: Integer; AKiller: LongWord);
+procedure TScriptEvents.ProcPlayerDied(APlayerNumber: Integer; AKiller: Cardinal);
 begin
   RunProc(FProcPlayerDied, [APlayerNumber, AKiller]);
 end;
 
-procedure TScriptEvents.ProcCrossLine(AActor: LongWord; ALine: Integer; AOldSide: Integer);
+procedure TScriptEvents.ProcCrossLine(AActor: Cardinal; ALine: Integer; AOldSide: Integer);
 begin
   RunProc(FProcCrossLine, [AActor, ALine, AOldSide]);
 end;
 
-procedure TScriptEvents.ProcShootLine(AActor: LongWord; ALine: Integer; ASide: Integer);
+procedure TScriptEvents.ProcShootLine(AActor: Cardinal; ALine: Integer; ASide: Integer);
 begin
   RunProc(FProcShootLine, [AActor, ALine, ASide]);
 end;
 
-procedure TScriptEvents.ProcUseLine(AActor: LongWord; ALine: Integer; ASide: Integer);
+procedure TScriptEvents.ProcUseLine(AActor: Cardinal; ALine: Integer; ASide: Integer);
 begin
   RunProc(FProcUseLine, [AActor, ALine, ASide]);
 end;

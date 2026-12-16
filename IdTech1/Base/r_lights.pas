@@ -47,7 +47,7 @@ const
   LFACTORMAX = 1024;
 
 var
-  lightboostfactor: LongWord = 128;
+  lightboostfactor: Cardinal = 128;
   uselightboost: boolean;
   uselightboostgodmode: boolean;
 
@@ -103,10 +103,10 @@ class procedure TRendererLights.R_InitLightBoost;
 var
   LI, LJ: integer;
   LDist: double;
-  LC: LongWord;
+  LC: Cardinal;
 begin
   if not Assigned(TRendererLightsState.lightboost) then
-    TRendererLightsState.lightboost := PLongWordArray(TDelphiRoutines.malloc(LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord)));
+    TRendererLightsState.lightboost := PLongWordArray(TDelphiRoutines.malloc(LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(Cardinal)));
   for LI := 0 to LIGHTBOOSTSIZE - 1 do
   begin
     TRendererLightsState.lighboostlookup[LI].topdelta := MAXINT;
@@ -143,7 +143,7 @@ end;
 class procedure TRendererLights.R_ShutDownLightBoost;
 begin
   if Assigned(TRendererLightsState.lightboost) then
-    TDelphiRoutines.memfree(pointer(TRendererLightsState.lightboost), LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord));
+    TDelphiRoutines.memfree(pointer(TRendererLightsState.lightboost), LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(Cardinal));
 end;
 
 //==============================================================================
@@ -153,7 +153,7 @@ end;
 //==============================================================================
 class procedure TRendererLights.R_CmdLightBoostFactor(const AParm1: string = '');
 var
-  LNewfactor: LongWord;
+  LNewfactor: Cardinal;
 begin
   if AParm1 = '' then
   begin

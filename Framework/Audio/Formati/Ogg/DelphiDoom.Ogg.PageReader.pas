@@ -29,7 +29,7 @@ type
     class function EndOfStream(const APage: POggPage): Integer; static;
     class function GranulePosition(const APage: POggPage): Int64; static;
     class function SerialNumber(const APage: POggPage): Integer; static;
-    class function PageNumber(const APage: POggPage): Longint; static;
+    class function PageNumber(const APage: POggPage): Integer; static;
     /// <summary>
     ///   The packets that end on the page, counting the first one even if it began on
     ///   the page before
@@ -100,9 +100,9 @@ begin
     (Cardinal(APage.Header[OFFSET_SERIAL + 3]) shl 24));
 end;
 
-class function TOggPageReader.PageNumber(const APage: POggPage): Longint;
+class function TOggPageReader.PageNumber(const APage: POggPage): Integer;
 begin
-  Result := Longint(Cardinal(APage.Header[OFFSET_PAGE]) or
+  Result := Integer(Cardinal(APage.Header[OFFSET_PAGE]) or
     (Cardinal(APage.Header[OFFSET_PAGE + 1]) shl 8) or
     (Cardinal(APage.Header[OFFSET_PAGE + 2]) shl 16) or
     (Cardinal(APage.Header[OFFSET_PAGE + 3]) shl 24));

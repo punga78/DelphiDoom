@@ -9,7 +9,7 @@ var
 
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c, c1, r, g, b: LongWord;
+  c, c1, r, g, b: Cardinal;
   lfactor: integer;
   and_mask: integer;
   bf_r: PIntegerArray;
@@ -43,7 +43,7 @@ begin
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
     while count > 0 do
     begin
-      spot := (LongWord(frac) shr FRACBITS) and and_mask;
+      spot := (Cardinal(frac) shr FRACBITS) and and_mask;
       c1 := destl^;
 
       // Color averaging

@@ -145,7 +145,7 @@ type
     // [STRIFE] Additions:
     sigiltype: integer;               // Type of Sigil carried
     nukagecount: integer;             // Nukage exposure counter
-    questflags: LongWord;             // Quest bit flags
+    questflags: Cardinal;             // Quest bit flags
     centerview: boolean;              // True if view should be centered
     inventory: inventory_a;           // Player inventory items
     st_update: boolean;               // If true, update status bar
@@ -289,7 +289,7 @@ type
     // [STRIFE] Additions:
     sigiltype: integer;               // Type of Sigil carried
     nukagecount: integer;             // Nukage exposure counter
-    questflags: LongWord;             // Quest bit flags
+    questflags: Cardinal;             // Quest bit flags
     centerview: boolean;              // True if view should be centered
     inventory: inventory_a;           // Player inventory items
     st_update: boolean;               // If true, update status bar
@@ -422,7 +422,7 @@ type
     // [STRIFE] Additions:
     sigiltype: integer;               // Type of Sigil carried
     nukagecount: integer;             // Nukage exposure counter
-    questflags: LongWord;             // Quest bit flags
+    questflags: Cardinal;             // Quest bit flags
     centerview: boolean;              // True if view should be centered
     inventory: inventory_a;           // Player inventory items
     st_update: boolean;               // If true, update status bar
@@ -551,7 +551,7 @@ type
     // [STRIFE] Additions:
     sigiltype: integer;               // Type of Sigil carried
     nukagecount: integer;             // Nukage exposure counter
-    questflags: LongWord;             // Quest bit flags
+    questflags: Cardinal;             // Quest bit flags
     centerview: boolean;              // True if view should be centered
     inventory: inventory_a;           // Player inventory items
     st_update: boolean;               // If true, update status bar
@@ -680,7 +680,7 @@ type
     // [STRIFE] Additions:
     sigiltype: integer;               // Type of Sigil carried
     nukagecount: integer;             // Nukage exposure counter
-    questflags: LongWord;             // Quest bit flags
+    questflags: Cardinal;             // Quest bit flags
     centerview: boolean;              // True if view should be centered
     inventory: inventory_a;           // Player inventory items
     st_update: boolean;               // If true, update status bar
@@ -807,7 +807,7 @@ type
     // [STRIFE] Additions:
     sigiltype: integer;               // Type of Sigil carried
     nukagecount: integer;             // Nukage exposure counter
-    questflags: LongWord;             // Quest bit flags
+    questflags: Cardinal;             // Quest bit flags
     centerview: boolean;              // True if view should be centered
     inventory: inventory_a;           // Player inventory items
     st_update: boolean;               // If true, update status bar

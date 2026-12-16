@@ -180,7 +180,7 @@ begin
       TRendererColumnDrawers.dc_iscale := TX87Double.RoundQuotient(4294967296.0, TRendererSegs2.rw_scale_dbl);
       {$ENDIF}
       {$ELSE}
-      TRendererColumnDrawers.dc_iscale := LongWord($ffffffff) div LongWord(TRendererSegs.rw_scale);
+      TRendererColumnDrawers.dc_iscale := Cardinal($ffffffff) div Cardinal(TRendererSegs.rw_scale);
       {$ENDIF}
     end;
 

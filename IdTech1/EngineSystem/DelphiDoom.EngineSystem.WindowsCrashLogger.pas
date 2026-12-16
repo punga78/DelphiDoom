@@ -73,7 +73,7 @@ var
 {$ENDIF}
   GPath: array[0..MAX_PATH] of AnsiChar;
   GPathReady: Boolean = False;
-  GCrashing: LongInt = 0;
+  GCrashing: Integer = 0;
   GPrevious: TFNTopLevelExceptionFilter = nil;
 
 {$IFNDEF CPUX86}
@@ -134,7 +134,7 @@ begin
 end;
 {$ENDIF}
 
-function CrashFilter(AInfo: PCrashExceptionInfo): LongInt; stdcall;
+function CrashFilter(AInfo: PCrashExceptionInfo): Integer; stdcall;
 begin
   Result := CRASH_EXECUTE_HANDLER;
   if InterlockedExchange(GCrashing, 1) = 0 then

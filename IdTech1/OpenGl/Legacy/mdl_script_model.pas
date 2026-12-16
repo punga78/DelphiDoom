@@ -65,7 +65,7 @@ type
     /// <summary>Script glNormal3f: normal of the next vertex</summary>
     class procedure MDLS_glNormal3f(const ANx, ANy, ANz: GLfloat); static;
     /// <summary>Script glMatrixMode: the matrix the next calls change</summary>
-    class procedure MDLS_glMatrixMode(const AMode: LongWord); static;
+    class procedure MDLS_glMatrixMode(const AMode: Cardinal); static;
     /// <summary>Script glPushMatrix: saves the matrix</summary>
     class procedure MDLS_glPushMatrix; static;
     /// <summary>Script glPopMatrix: restores the matrix</summary>
@@ -214,7 +214,7 @@ end;
 // MDLS_glMatrixMode
 //
 //==============================================================================
-class procedure TModelScriptModelRoutines.MDLS_glMatrixMode(const AMode: LongWord);
+class procedure TModelScriptModelRoutines.MDLS_glMatrixMode(const AMode: Cardinal);
 begin
   if not TModelScriptModelRoutines.MDLS_HasStream('MDLS_glMatrixMode') then
     Exit;

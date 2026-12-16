@@ -131,8 +131,8 @@ type
       oldfake3dlookdir: integer;
       setup3dworker: TDThread;
       threadworker8, threadworker32: TDThread;
-      buffer1: array[0..MAXWIDTH - 1] of LongWord;
-      buffer2: array[0..MAXWIDTH - 1] of LongWord;
+      buffer1: array[0..MAXWIDTH - 1] of Cardinal;
+      buffer2: array[0..MAXWIDTH - 1] of Cardinal;
   end;
 
 var
@@ -594,7 +594,7 @@ var
 begin
   LF3d := TRendererFake3DData.f3dinfobuffer[TRendererFake3DData.fake3dlookdir];
   LRange := AStop - AStart + 1;
-  LBsize := LRange * SizeOf(LongWord);
+  LBsize := LRange * SizeOf(Cardinal);
 
   LF3d_ylookup := LF3d.ylookup;
   LI := 0;

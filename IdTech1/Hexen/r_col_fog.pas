@@ -82,10 +82,10 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c, c1, r, g, b: LongWord;
+  c, c1, r, g, b: Cardinal;
   lfactor: integer;
   lspot: integer;
-  ldest: LongWord;
+  ldest: Cardinal;
   and_mask: integer;
   bf_r: PIntegerArray;
   bf_g: PIntegerArray;
@@ -175,7 +175,7 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c, c1, c2, r, g, b: LongWord;
+  c, c1, c2, r, g, b: Cardinal;
   factor1: fixed_t;
   factor2: fixed_t;
   lfactor: integer;

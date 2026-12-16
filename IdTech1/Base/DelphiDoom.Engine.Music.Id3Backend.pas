@@ -41,7 +41,7 @@ function TId3MusicBackend.Register(AData: Pointer; ASize: Integer;
   out AContext: NativeInt): TMusicRegisterResult;
 begin
   AContext := 0;
-  if (ASize >= SizeOf(LongWord)) and (PLongWordArray(AData)[0] = ID3MAGIC) then
+  if (ASize >= SizeOf(Cardinal)) and (PLongWordArray(AData)[0] = ID3MAGIC) then
     Result := TMusicRegisterResult.Registered
   else
     Result := TMusicRegisterResult.NotRecognized;

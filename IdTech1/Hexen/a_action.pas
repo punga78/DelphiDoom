@@ -1144,7 +1144,7 @@ var
   richters: integer;
   playnum: integer;
   dist: fixed_t;
-  rnd: LongWord;
+  rnd: Cardinal;
 begin
   richters := actor.args[0];
 

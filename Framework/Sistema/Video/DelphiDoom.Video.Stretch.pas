@@ -15,7 +15,7 @@ type
   TVideoByteRow = packed array[0..MaxInt div 2 - 1] of Byte;
 
   PVideoLongWordRow = ^TVideoLongWordRow;
-  TVideoLongWordRow = packed array[0..MaxInt div 8 - 1] of LongWord;
+  TVideoLongWordRow = packed array[0..MaxInt div 8 - 1] of Cardinal;
 
   /// <summary>
   ///   The hot kernels of the stretching of v_video (intermission and status bar of the wide

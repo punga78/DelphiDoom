@@ -121,7 +121,7 @@ type
     /// <summary>Releases the module</summary>
     class procedure MObj_ShutDown; static;
     /// <summary>The mobj with that key</summary>
-    class function P_FindMobjFromKey(const AKey: LongWord): Pmobj_t; static;
+    class function P_FindMobjFromKey(const AKey: Cardinal): Pmobj_t; static;
   end;
 
 implementation
@@ -346,7 +346,7 @@ end;
 // FUNC P_FindMobjFromKey
 //
 //==============================================================================
-class function TMobjBaseRoutines.P_FindMobjFromKey(const AKey: LongWord): Pmobj_t;
+class function TMobjBaseRoutines.P_FindMobjFromKey(const AKey: Cardinal): Pmobj_t;
 var
   LCurrentthinker: Pthinker_t;
 begin

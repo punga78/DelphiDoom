@@ -88,7 +88,7 @@ type
     class procedure I_ProcessMidi; static;
 
     /// <summary>The midi device of -mididevice, or the midi mapper</summary>
-    class function I_SelectDefaultMidiDevice: LongWord; static;
+    class function I_SelectDefaultMidiDevice: Cardinal; static;
 
     /// <summary>Gives the player of the midi stream (composition root)</summary>
     class procedure I_ConfigureMidi(const APlayer: IEngineMidiSongPlayer); static;
@@ -293,7 +293,7 @@ end;
 // I_SelectDefaultMidiDevice
 //
 //==============================================================================
-class function TMidiRoutines.I_SelectDefaultMidiDevice: LongWord;
+class function TMidiRoutines.I_SelectDefaultMidiDevice: Cardinal;
 begin
   Result := MIDI_MAPPER;
   if Assigned(midi_commandline) then

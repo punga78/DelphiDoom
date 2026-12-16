@@ -101,7 +101,7 @@ type
 
 var
   finaletext: string;
-  starseed: LongWord = 20200502;
+  starseed: Cardinal = 20200502;
 
 //==============================================================================
 //
@@ -113,7 +113,7 @@ class function TRadixFinaleRoutines.RX_StarRandom(const ARange: integer): intege
 begin
   {$Q-}{$R-}
   starseed := starseed * 1664525 + 1013904223;
-  result := integer((starseed shr 8) mod LongWord(ARange));
+  result := integer((starseed shr 8) mod Cardinal(ARange));
 end;
 
 //==============================================================================

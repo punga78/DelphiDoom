@@ -142,7 +142,7 @@ end;
 procedure TMusMusicBackend.Open;
 var
   rc: MMRESULT;
-  numdev: LongWord;
+  numdev: Cardinal;
   i: integer;
 begin
   if FCommandLine.IndexOf('-nomusic') <> 0 then

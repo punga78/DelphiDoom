@@ -34,19 +34,19 @@ type
     /// <summary>
     ///   Reads up to ACount bytes; returns the number of bytes read
     /// </summary>
-    function Read(var ABuffer; ACount: Longint): Longint; virtual; abstract;
+    function Read(var ABuffer; ACount: Integer): Integer; virtual; abstract;
     /// <summary>
     ///   Writes ACount bytes; returns the number of bytes written
     /// </summary>
-    function Write(const ABuffer; ACount: Longint): Longint; virtual; abstract;
+    function Write(const ABuffer; ACount: Integer): Integer; virtual; abstract;
     /// <summary>
     ///   Moves the read position, as TStream.Seek does
     /// </summary>
-    function Seek(AOffset: Longint; AOrigin: Word): Longint; virtual; abstract;
+    function Seek(AOffset: Integer; AOrigin: Word): Integer; virtual; abstract;
     /// <summary>
     ///   Size in bytes of the source
     /// </summary>
-    function Size: Longint; virtual; abstract;
+    function Size: Integer; virtual; abstract;
     /// <summary>
     ///   Current read position
     /// </summary>

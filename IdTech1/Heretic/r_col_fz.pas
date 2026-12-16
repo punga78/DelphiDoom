@@ -215,7 +215,7 @@ var
   LPitch: integer;
 
   LRed1, LGreen1, LBlue1: byte;
-  LColor, LRed, LGreen, LBlue: LongWord;
+  LColor, LRed, LGreen, LBlue: Cardinal;
 begin
   // Adjust borders. Low...
   if TRendererColumnDrawers.dc_yl = 0 then

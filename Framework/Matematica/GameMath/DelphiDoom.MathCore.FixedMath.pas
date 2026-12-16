@@ -140,10 +140,10 @@ type
 
 implementation
 
-{$IF SizeOf(Extended) = SizeOf(Double)}
+{$IFNDEF CPUX86}
 uses
   System.Math;
-{$IFEND}
+{$ENDIF}
 
 // The 128 bit product of two unsigned 64 bit numbers, as four 32 bit parts
 class procedure TFixedMath.Multiply64x64(const ALeft, ARight: UInt64; out AHigh, ALow: UInt64);
@@ -437,10 +437,10 @@ class function TFixedMath.DivideEx(const ADividend, ADivisor: TFixed): TFixed;
 var
   LValue: Double;
   LBits: Int64;
-{$IF SizeOf(Extended) = SizeOf(Double)}
+{$IFNDEF CPUX86}
   LFloor: Double;
   LScaled: Integer;
-{$IFEND}
+{$ENDIF}
 begin
   if ADivisor = 0 then
   begin
@@ -459,7 +459,7 @@ begin
     else
     begin
       // http://stereopsis.com/sree/fpu2006.html - fast round of a double
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
       LValue := LValue + 6755399441055744.0;
       Move(LValue, LBits, SizeOf(LBits));
       Result := Integer(LBits);
@@ -478,7 +478,7 @@ begin
       else
         LBits := Trunc(LFloor);
       Result := Integer(LBits);
-{$IFEND}
+{$ENDIF}
     end;
   end;
 end;
@@ -577,7 +577,7 @@ begin
 end;
 
 class function TFixedMath.ExtendedQuotient(const ADividend, ADivisor: Double): Double;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Extended(ADividend) / Extended(ADivisor);
 end;
@@ -636,7 +636,7 @@ begin
   if (ADividend < 0) <> (ADivisor < 0) then
     Result := -Result;
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TFixedMath.FloatDivide(const ADividend, ADivisor: Double): Double;
 var

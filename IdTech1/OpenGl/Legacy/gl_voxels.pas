@@ -125,7 +125,7 @@ const
 type
   // stile-ok: S06 historic name
   voxelitem_t = record
-    color: LongWord;
+    color: Cardinal;
     flags: byte;
   end;
   voxelitem_p = ^voxelitem_t;
@@ -253,7 +253,7 @@ end;
 //==============================================================================
 class function TGlVoxelLocalRoutines.gld_ListFromCube(const ACube: IVoxelCube; const AOffset, AScale: float): GLuint;
 var
-  LCells: TArray<LongWord>;
+  LCells: TArray<Cardinal>;
   LVoxelbuffer: voxelbuffer_p;
   LVoxelsize: integer;
   LXx, LYy, LZz: integer;
@@ -391,11 +391,11 @@ var
   LStep: float;
   LMidx, LMidy, LMidz: float;
   LQuad: TVoxelQuad;
-  LC: LongWord;
+  LC: Cardinal;
   LI, LJ: integer;
-  LR, LG, LB: LongWord;
-  LIdx: LongWord;
-  LX, LY: LongWord;
+  LR, LG, LB: Cardinal;
+  LIdx: Cardinal;
+  LX, LY: Cardinal;
 
   procedure _vertex(const AV: TVoxelQuadVertex);
   begin
@@ -445,7 +445,7 @@ end;
 //==============================================================================
 class function TGlVoxelLocalRoutines.gld_ListFromKvx(const AModel: IVoxelModel; const AOffset, AScale: float): GLuint;
 var
-  LCells: TArray<LongWord>;
+  LCells: TArray<Cardinal>;
   LXsiz, LYsiz, LZsiz: integer;
   LXx, LYy, LZz: integer;
   LI: integer;
@@ -468,7 +468,7 @@ var
     result := LCells[(AAx * LYsiz + AAy) * LZsiz + AAz] <> 0;
   end;
 
-  function _color(const AAx, AAy, AAz: integer): LongWord;
+  function _color(const AAx, AAy, AAz: integer): Cardinal;
   begin
     result := LCells[(AAx * LYsiz + AAy) * LZsiz + AAz];
   end;
@@ -714,7 +714,7 @@ var
   LR, LG, LB: integer;
   LDest: PLongWord;
 begin
-  LBuffer := TDelphiRoutines.malloc(512 * 512 * SizeOf(LongWord));
+  LBuffer := TDelphiRoutines.malloc(512 * 512 * SizeOf(Cardinal));
   LDest := @LBuffer[0];
   for LR := 0 to 63 do
     for LG := 0 to 63 do
@@ -735,7 +735,7 @@ begin
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 
-  TDelphiRoutines.memfree(pointer(LBuffer), 512 * 512 * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(LBuffer), 512 * 512 * SizeOf(Cardinal));
 end;
 
 //==============================================================================

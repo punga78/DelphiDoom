@@ -96,8 +96,8 @@ const
   DC_HIRESFACTOR = 1 shl DC_HIRESBITS;
 
 type
-  hirestable_t = array[0..DC_HIRESFACTOR - 1, 0..255, 0..255] of LongWord;
-  hiresmodtable_t = array[0..255, 0..255] of LongWord;
+  hirestable_t = array[0..DC_HIRESFACTOR - 1, 0..255, 0..255] of Cardinal;
+  hiresmodtable_t = array[0..255, 0..255] of Cardinal;
   Phiresmodtable_t = ^hiresmodtable_t;
 
 var
@@ -113,7 +113,7 @@ type
     class var
       videomode: videomode_t;
       hirestable: hirestable_t;
-      pal_color: LongWord;
+      pal_color: Cardinal;
 {$IFNDEF OPENGL}
       cur_pal_index: integer;
 {$ENDIF}
@@ -201,42 +201,42 @@ type
     //
     //==============================================================================
     /// <summary>Sum of two colours, every component stops at 255</summary>
-    class function R_ColorAdd(const AColor1, AColor2: LongWord): LongWord; register; static;
+    class function R_ColorAdd(const AColor1, AColor2: Cardinal): Cardinal; register; static;
     //==============================================================================
     //
     // R_ColorSubtract
     //
     //==============================================================================
     /// <summary>AColor1 minus AColor2, every component stops at 0</summary>
-    class function R_ColorSubtract(const AColor1, AColor2: LongWord): LongWord; register; static;
+    class function R_ColorSubtract(const AColor1, AColor2: Cardinal): Cardinal; register; static;
     //==============================================================================
     //
     // R_ColorAverage
     //
     //==============================================================================
     /// <summary>Weighted average: AFactor 0 gives AColor1, FRACUNIT gives AColor2</summary>
-    class function R_ColorAverage(const AColor1, AColor2: LongWord; const AFactor: fixed_t): LongWord; register; static;
+    class function R_ColorAverage(const AColor1, AColor2: Cardinal; const AFactor: fixed_t): Cardinal; register; static;
     //==============================================================================
     //
     // R_ColorMean
     //
     //==============================================================================
     /// <summary>Half and half of two colours</summary>
-    class function R_ColorMean(const AColor1, AColor2: LongWord): LongWord; register; static;
+    class function R_ColorMean(const AColor1, AColor2: Cardinal): Cardinal; register; static;
     //==============================================================================
     //
     // R_ColorMidAverage
     //
     //==============================================================================
     /// <summary>As R_ColorMean, without the register convention</summary>
-    class function R_ColorMidAverage(const AColor1, AColor2: LongWord): LongWord; static;
+    class function R_ColorMidAverage(const AColor1, AColor2: Cardinal): Cardinal; static;
     //==============================================================================
     //
     // R_ColorLight
     //
     //==============================================================================
     /// <summary>The colour AColor at the light ALight (FRACUNIT is full light)</summary>
-    class function R_ColorLight(const AColor: LongWord; const ALight: fixed_t): LongWord; static;
+    class function R_ColorLight(const AColor: Cardinal; const ALight: fixed_t): Cardinal; static;
 {$IFNDEF OPENGL}
     //==============================================================================
     //
@@ -691,11 +691,11 @@ end;
 ////////////////////////////////////////////////////////////////////////////////
 //
 //==============================================================================
-class function TRendererHires.R_ColorAdd(const AColor1, AColor2: LongWord): LongWord; register;
+class function TRendererHires.R_ColorAdd(const AColor1, AColor2: Cardinal): Cardinal; register;
 var
   LRed1, LGreen1, LBlue1: byte;
   LRed2, LGreen2, LBlue2: byte;
-  LRed, LGreen, LBlue: LongWord;
+  LRed, LGreen, LBlue: Cardinal;
 begin
   LRed1 := AColor1;
   LGreen1 := AColor1 shr 8;
@@ -721,11 +721,11 @@ end;
 // R_ColorSubtract
 //
 //==============================================================================
-class function TRendererHires.R_ColorSubtract(const AColor1, AColor2: LongWord): LongWord; register;
+class function TRendererHires.R_ColorSubtract(const AColor1, AColor2: Cardinal): Cardinal; register;
 var
   LRed1, LGreen1, LBlue1: byte;
   LRed2, LGreen2, LBlue2: byte;
-  LRed, LGreen, LBlue: LongWord;
+  LRed, LGreen, LBlue: Cardinal;
 begin
   LRed1 := AColor1;
   LGreen1 := AColor1 shr 8;
@@ -754,11 +754,11 @@ end;
 // R_ColorMean
 //
 //==============================================================================
-class function TRendererHires.R_ColorMean(const AColor1, AColor2: LongWord): LongWord; register;
+class function TRendererHires.R_ColorMean(const AColor1, AColor2: Cardinal): Cardinal; register;
 var
   LRed1, LGreen1, LBlue1: byte;
   LRed2, LGreen2, LBlue2: byte;
-  LRed, LGreen, LBlue: LongWord;
+  LRed, LGreen, LBlue: Cardinal;
 begin
   LRed1 := AColor1;
   LGreen1 := AColor1 shr 8;
@@ -782,11 +782,11 @@ end;
 // If factor = FRACUNIT returns c2.
 //
 //==============================================================================
-class function TRendererHires.R_ColorAverage(const AColor1, AColor2: LongWord; const AFactor: fixed_t): LongWord;
+class function TRendererHires.R_ColorAverage(const AColor1, AColor2: Cardinal; const AFactor: fixed_t): Cardinal;
 var
   LRed1, LGreen1, LBlue1: byte;
   LRed2, LGreen2, LBlue2: byte;
-  LRed, LGreen, LBlue: LongWord;
+  LRed, LGreen, LBlue: Cardinal;
   LFactor1: fixed_t;
 begin
   LRed1 := AColor1;
@@ -808,11 +808,11 @@ end;
 // R_ColorMidAverage
 //
 //==============================================================================
-class function TRendererHires.R_ColorMidAverage(const AColor1, AColor2: LongWord): LongWord;
+class function TRendererHires.R_ColorMidAverage(const AColor1, AColor2: Cardinal): Cardinal;
 var
   LRed1, LGreen1, LBlue1: byte;
   LRed2, LGreen2, LBlue2: byte;
-  LRed, LGreen, LBlue: LongWord;
+  LRed, LGreen, LBlue: Cardinal;
 begin
   LRed1 := AColor1;
   LGreen1 := AColor1 shr 8;
@@ -835,10 +835,10 @@ end;
 // If lfactor is equal to FRACUNIT - 1 returns the input color c.
 //
 //==============================================================================
-class function TRendererHires.R_ColorLight(const AColor: LongWord; const ALight: fixed_t): LongWord;
+class function TRendererHires.R_ColorLight(const AColor: Cardinal; const ALight: fixed_t): Cardinal;
 var
   LRed1, LGreen1, LBlue1: byte;
-  LRed, LGreen, LBlue: LongWord;
+  LRed, LGreen, LBlue: Cardinal;
 begin
   LRed1 := AColor;
   LGreen1 := AColor shr 8;
@@ -862,13 +862,13 @@ var
   LSource, LTarget: PLongWord;
   LTable: PLongWord;
 
-  LColor1, LColor2: LongWord;
+  LColor1, LColor2: Cardinal;
   LRed1, LGreen1, LBlue1,
   LRed2, LGreen2, LBlue2: byte;
-  LRed, LGreen, LBlue: LongWord;
+  LRed, LGreen, LBlue: Cardinal;
   LRedBase, LGreenBase, LBlueBase: fixed_t;
   LFactor1, LFactor2: fixed_t;
-  LColor: LongWord;
+  LColor: Cardinal;
   LScaled: array[0..255] of integer;
 begin
   if not recalctables32needed then
@@ -1081,7 +1081,7 @@ var
   LIndex, LColumn: integer;
   LSource: PLongWord;
   LTable: PLongWord;
-  LColor: LongWord;
+  LColor: Cardinal;
 begin
   TRendererCacheMain.R_Reset32Cache;
 
@@ -1188,10 +1188,10 @@ var
   LSource, LTarget: PLongWord;
   LTable: PLongWord;
 
-  LColor1, LColor2: LongWord;
+  LColor1, LColor2: Cardinal;
   LRed1, LGreen1, LBlue1,
   LRed2, LGreen2, LBlue2: byte;
-  LRed, LGreen, LBlue: LongWord;
+  LRed, LGreen, LBlue: Cardinal;
   LRedBase, LGreenBase, LBlueBase: fixed_t;
   LFactor1, LFactor2: fixed_t;
   LScaled: array[0..255] of integer;
@@ -1422,9 +1422,9 @@ end;
 //==============================================================================
 class procedure TRendererHires.R_SetPalette(APalette: integer);
 var
-  LExtraRed: LongWord;
-  LExtraGreen: LongWord;
-  LExtraBlue: LongWord;
+  LExtraRed: Cardinal;
+  LExtraGreen: Cardinal;
+  LExtraBlue: Cardinal;
 begin
 {$IFNDEF OPENGL}
   cur_pal_index := APalette;

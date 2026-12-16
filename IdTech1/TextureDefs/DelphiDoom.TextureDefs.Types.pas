@@ -51,7 +51,7 @@ type
     Masked: Integer;
     Width: SmallInt;
     Height: SmallInt;
-    Filler: LongWord; // unused
+    Filler: Cardinal; // unused
     PatchCount: SmallInt;
   end;
 

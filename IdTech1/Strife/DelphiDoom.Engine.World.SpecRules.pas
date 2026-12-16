@@ -557,7 +557,7 @@ var
   ok: boolean;
   map, spot: integer;
   sidedef: Pside_t;
-  flag: LongWord;
+  flag: Cardinal;
 begin
   // haleyjd 09/21/10: corpses and missiles cannot activate any cross-over
   // line types, *except* 182 (which is for the sake of missiles).

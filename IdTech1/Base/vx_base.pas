@@ -64,7 +64,7 @@ type
     angleoffset: integer;
     droppedspin: integer;
     placedspin: integer;
-    flags: LongWord;
+    flags: Cardinal;
     voxel:
 {$IFDEF OPENGL}TGlVoxelModel
 {$ELSE}TVoxelModel

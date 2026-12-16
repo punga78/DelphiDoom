@@ -1640,12 +1640,12 @@ begin
   begin
     if player.chickenTics <> 0 then
     begin
-      if (LongWord((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_CHICPLAY_RUN1)) < 4) then
+      if (Cardinal((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_CHICPLAY_RUN1)) < 4) then
         TMobjBaseRoutines.P_SetMobjState(player.mo, S_CHICPLAY);
     end
     else
     begin
-      if (LongWord((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_RUN1)) < 4) then
+      if (Cardinal((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_RUN1)) < 4) then
         TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY);
     end;
   end;

@@ -42,7 +42,7 @@ type
 
   PInteger = ^Integer;
 
-  PLongWord = ^LongWord;
+  PLongWord = ^Cardinal;
 
   PShortInt = ^ShortInt;
 
@@ -52,7 +52,7 @@ type
   TIntegerArray = packed array[0..$7FFF] of integer;
   PIntegerArray = ^TIntegerArray;
 
-  TLongWordArray = packed array[0..$7FFF] of LongWord;
+  TLongWordArray = packed array[0..$7FFF] of Cardinal;
   PLongWordArray = ^TLongWordArray;
 
   TSmallintArray = packed array[0..$7FFF] of Smallint;
@@ -120,7 +120,7 @@ type
   end;
 
   twolongwords_t = packed record
-    longword1, longword2: LongWord;
+    longword1, longword2: Cardinal;
   end;
 
   TOutProc = procedure (const s: string);
@@ -169,10 +169,10 @@ type
     OnBeginBusy: PProcedure;
     OnEndBusy: PProcedure;
     constructor Create;
-    function Read(var Buffer; Count: Longint): Longint; virtual; abstract;
-    function Write(const Buffer; Count: Longint): Longint; virtual; abstract;
-    function Seek(Offset: Longint; Origin: Word): Longint; virtual; abstract;
-    function Size: Longint; virtual; abstract;
+    function Read(var Buffer; Count: Integer): Integer; virtual; abstract;
+    function Write(const Buffer; Count: Integer): Integer; virtual; abstract;
+    function Seek(Offset: Integer; Origin: Word): Integer; virtual; abstract;
+    function Size: Integer; virtual; abstract;
     function Position: integer; virtual; abstract;
     function IOResult: integer;
   end;
@@ -190,10 +190,10 @@ type
     OnEndBusy: PProcedure;
     constructor Create;
     destructor Destroy; override;
-    function Read(var ABuffer; ACount: Longint): Longint; override;
-    function Write(const ABuffer; ACount: Longint): Longint; override;
-    function Seek(Offset: Longint; Origin: Word): Longint; override;
-    function Size: Longint; override;
+    function Read(var ABuffer; ACount: Integer): Integer; override;
+    function Write(const ABuffer; ACount: Integer): Integer; override;
+    function Seek(Offset: Integer; Origin: Word): Integer; override;
+    function Size: Integer; override;
     function Position: integer; override;
     property Memory: pointer read FMemory;
   end;
@@ -209,10 +209,10 @@ type
     constructor Create;
     destructor Destroy; override;
     procedure Attach(const amemory: pointer; const asize: integer); virtual;
-    function Read(var ABuffer; ACount: Longint): Longint; override;
-    function Write(const ABuffer; ACount: Longint): Longint; override;
-    function Seek(Offset: Longint; Origin: Word): Longint; override;
-    function Size: Longint; override;
+    function Read(var ABuffer; ACount: Integer): Integer; override;
+    function Write(const ABuffer; ACount: Integer): Integer; override;
+    function Seek(Offset: Integer; Origin: Word): Integer; override;
+    function Size: Integer; override;
     function Position: integer; override;
   end;
 
@@ -222,10 +222,10 @@ type
   public
     constructor Create(const FileName: string; const mode: integer);
     destructor Destroy; override;
-    function Read(var Buffer; Count: Longint): Longint; override;
-    function Write(const Buffer; Count: Longint): Longint; override;
-    function Seek(Offset: Longint; Origin: Word): Longint; override;
-    function Size: Longint; override;
+    function Read(var Buffer; Count: Integer): Integer; override;
+    function Write(const Buffer; Count: Integer): Integer; override;
+    function Seek(Offset: Integer; Origin: Word): Integer; override;
+    function Size: Integer; override;
     function Position: integer; override;
   end;
 
@@ -239,14 +239,14 @@ type
     fSize: integer;
     fInitialized: boolean;
   protected
-    procedure SetSize(NewSize: Longint); virtual;
+    procedure SetSize(NewSize: Integer); virtual;
     procedure ResetBuffer; virtual;
   public
     constructor Create(const FileName: string; mode: word; ABufSize: integer = $FFFF); virtual;
     destructor Destroy; override;
-    function Read(var Buffer; Count: Longint): Longint; override;
-    function Write(const Buffer; Count: Longint): Longint; override;
-    function Seek(Offset: Longint; Origin: Word): Longint; override;
+    function Read(var Buffer; Count: Integer): Integer; override;
+    function Write(const Buffer; Count: Integer): Integer; override;
+    function Seek(Offset: Integer; Origin: Word): Integer; override;
     function Position: integer; override;
   end;
 
@@ -430,7 +430,7 @@ type
   end;
 
 const
-{$IFDEF CPUX64}
+{$IFDEF CPU64BITS}
   // TStringItem is 16 bytes on 64 bit: keep the array type under 2 GB
   MaxListSize = MAXINT div 32;
 {$ELSE}
@@ -613,7 +613,7 @@ procedure CopyFile(const ASourceName, ADestinationName: string);
 // IsLongWordInRange
 //
 //==============================================================================
-function IsLongWordInRange(const ATest, ABound1, ABound2: LongWord): boolean;
+function IsLongWordInRange(const ATest, ABound1, ABound2: Cardinal): boolean;
 
 //==============================================================================
 //
@@ -641,7 +641,7 @@ type
     case integer of
       1: (bytes: array[0..7] of byte);
       2: (words: array[0..3] of word);
-      3: (dwords: array[0..1] of LongWord);
+      3: (dwords: array[0..1] of Cardinal);
       4: (smallints: array[0..3] of word);
   end;
 
@@ -701,7 +701,7 @@ type
     /// <summary>The decimal text of a signed integer.</summary>
     class function itoa(AValue: integer): string; static;
     /// <summary>The decimal text of an unsigned integer.</summary>
-    class function uitoa(AValue: LongWord): string; static;
+    class function uitoa(AValue: Cardinal): string; static;
     /// <summary>The text of a number with "." as decimal separator (it changes the global format settings).</summary>
     class function ftoa(AValue: single): string; static;
     /// <summary>The integer in a text: decimal, "0x", "-0x" or "#" hexadecimal; the default (or zero) when it is not a number.</summary>
@@ -709,9 +709,9 @@ type
     /// <summary>The integer in a text: decimal, "0x", "-0x" or "#" hexadecimal; the default (or zero) when it is not a number.</summary>
     class function atoi(const AText: string; const ADefault: integer): integer; overload; static;
     /// <summary>The unsigned integer in a text; the default (or zero) when it is not a number.</summary>
-    class function atoui(const AText: string): LongWord; overload; static;
+    class function atoui(const AText: string): Cardinal; overload; static;
     /// <summary>The unsigned integer in a text; the default (or zero) when it is not a number.</summary>
-    class function atoui(const AText: string; const ADefault: LongWord): LongWord; overload; static;
+    class function atoui(const AText: string; const ADefault: Cardinal): Cardinal; overload; static;
     /// <summary>The floating point number in a text, with "." or "," as separator; the default (or zero) when it is not a number.</summary>
     class function atof(const AText: string): single; overload; static;
     /// <summary>The floating point number in a text, with "." or "," as separator; the default (or zero) when it is not a number.</summary>
@@ -819,7 +819,7 @@ type
     /// <summary>Arithmetic shift to the left.</summary>
     class function _SHL(const AX: integer; const ABits: integer): integer; static;
     /// <summary>Unsigned shift to the left.</summary>
-    class function _SHLW(const AX: LongWord; const ABits: LongWord): LongWord; static;
+    class function _SHLW(const AX: Cardinal; const ABits: Cardinal): Cardinal; static;
     /// <summary>Arithmetic shift to the right: the sign is kept.</summary>
     class function _SHR(const AX: integer; const ABits: integer): integer; static;
     /// <summary>Arithmetic shift to the right by 1 bit.</summary>
@@ -837,7 +837,7 @@ type
     /// <summary>Arithmetic shift to the right by 14 bits.</summary>
     class function _SHR14(const AX: integer): integer; static;
     /// <summary>Unsigned shift to the right.</summary>
-    class function _SHRW(const AX: LongWord; const ABits: LongWord): LongWord; static;
+    class function _SHRW(const AX: Cardinal; const ABits: Cardinal): Cardinal; static;
     /// <summary>The text of a zero terminated string.</summary>
     class function StringVal(const AText: PChar): string; overload; static;
     /// <summary>The text of a zero terminated string.</summary>
@@ -901,7 +901,7 @@ type
     /// <summary>True when ATest lies between the two bounds, given in any order.</summary>
     class function IsIntegerInRange(const ATest, ABound1, ABound2: integer): boolean; static;
     /// <summary>True when ATest lies between the two bounds, given in any order.</summary>
-    class function IsLongWordInRange(const ATest, ABound1, ABound2: LongWord): boolean; static;
+    class function IsLongWordInRange(const ATest, ABound1, ABound2: Cardinal): boolean; static;
     /// <summary>True when ATest lies between the two bounds, given in any order.</summary>
     class function IsFloatInRange(const ATest, ABound1, ABound2: float): boolean; static;
     /// <summary>True when ATest lies between the two bounds, given in any order.</summary>
@@ -955,7 +955,7 @@ type
     /// <summary>True when all the bytes are zero.</summary>
     class function IsZeroes(const APointer: Pointer; const ASize: integer): boolean; static;
     /// <summary>Fills ACount 32 bit words with a value.</summary>
-    class procedure FillDWord(const ADestination: Pointer; ACount: Integer; AValue: LongWord); register; static;
+    class procedure FillDWord(const ADestination: Pointer; ACount: Integer; AValue: Cardinal); register; static;
     /// <summary>True when the text starts with ASubstring.</summary>
     class function Pos1(const ASubstring, AText: string): boolean; static;
     /// <summary>The largest of three integers.</summary>
@@ -1037,7 +1037,7 @@ begin
   TDelphiRoutines.CopyFile(ASourceName, ADestinationName);
 end;
 
-function IsLongWordInRange(const ATest, ABound1, ABound2: LongWord): boolean;
+function IsLongWordInRange(const ATest, ABound1, ABound2: Cardinal): boolean;
 begin
   Result := TDelphiRoutines.IsLongWordInRange(ATest, ABound1, ABound2);
 end;
@@ -1175,7 +1175,7 @@ end;
 // uitoa
 //
 //==============================================================================
-class function TDelphiRoutines.uitoa(AValue: LongWord): string;
+class function TDelphiRoutines.uitoa(AValue: Cardinal): string;
 begin
   sprintf(result, '%u', [AValue]);
 end;
@@ -1258,10 +1258,10 @@ end;
 // atoui
 //
 //==============================================================================
-class function TDelphiRoutines.atoui(const AText: string): LongWord;
+class function TDelphiRoutines.atoui(const AText: string): Cardinal;
 var
   LCode: integer;
-  LParsed: LongWord;
+  LParsed: Cardinal;
 begin
   val(AText, result, LCode);
   if LCode <> 0 then
@@ -1283,10 +1283,10 @@ end;
 // atoui
 //
 //==============================================================================
-class function TDelphiRoutines.atoui(const AText: string; const ADefault: LongWord): LongWord;
+class function TDelphiRoutines.atoui(const AText: string; const ADefault: Cardinal): Cardinal;
 var
   LCode: integer;
-  LParsed: LongWord;
+  LParsed: Cardinal;
 begin
   val(AText, result, LCode);
   if LCode <> 0 then
@@ -2143,7 +2143,7 @@ end;
 // TDMemoryStream.Read
 //
 //==============================================================================
-function TDMemoryStream.Read(var ABuffer; ACount: Longint): Longint;
+function TDMemoryStream.Read(var ABuffer; ACount: Integer): Integer;
 begin
   if ACount + FPosition > FSize then
     result := FSize - FPosition
@@ -2159,7 +2159,7 @@ end;
 // TDMemoryStream.Write
 //
 //==============================================================================
-function TDMemoryStream.Write(const ABuffer; ACount: Longint): Longint;
+function TDMemoryStream.Write(const ABuffer; ACount: Integer): Integer;
 begin
   if ACount + FPosition > FSize then
     resize(ACount + FPosition);
@@ -2173,7 +2173,7 @@ end;
 // TDMemoryStream.Seek
 //
 //==============================================================================
-function TDMemoryStream.Seek(Offset: Longint; Origin: Word): Longint;
+function TDMemoryStream.Seek(Offset: Integer; Origin: Word): Integer;
 begin
   case Origin of
     sFromBeginning:
@@ -2193,7 +2193,7 @@ end;
 // TDMemoryStream.Size
 //
 //==============================================================================
-function TDMemoryStream.Size: Longint;
+function TDMemoryStream.Size: Integer;
 begin
   result := FSize;
 end;
@@ -2250,7 +2250,7 @@ end;
 // TAttachableMemoryStream.Read
 //
 //==============================================================================
-function TAttachableMemoryStream.Read(var ABuffer; ACount: Longint): Longint;
+function TAttachableMemoryStream.Read(var ABuffer; ACount: Integer): Integer;
 begin
   if ACount + FPosition > FSize then
     result := FSize - FPosition
@@ -2266,7 +2266,7 @@ end;
 // TAttachableMemoryStream.Write
 //
 //==============================================================================
-function TAttachableMemoryStream.Write(const ABuffer; ACount: Longint): Longint;
+function TAttachableMemoryStream.Write(const ABuffer; ACount: Integer): Integer;
 begin
   if ACount + FPosition > FSize then
     result := FSize - FPosition
@@ -2285,7 +2285,7 @@ end;
 // TAttachableMemoryStream.Seek
 //
 //==============================================================================
-function TAttachableMemoryStream.Seek(Offset: Longint; Origin: Word): Longint;
+function TAttachableMemoryStream.Seek(Offset: Integer; Origin: Word): Integer;
 begin
   case Origin of
     sFromBeginning:
@@ -2305,7 +2305,7 @@ end;
 // TAttachableMemoryStream.Size
 //
 //==============================================================================
-function TAttachableMemoryStream.Size: Longint;
+function TAttachableMemoryStream.Size: Integer;
 begin
   result := FSize;
 end;
@@ -2353,7 +2353,7 @@ end;
 // TFile.Read
 //
 //==============================================================================
-function TFile.Read(var Buffer; Count: Longint): Longint;
+function TFile.Read(var Buffer; Count: Integer): Integer;
 begin
   if Assigned(OnBeginBusy) then OnBeginBusy;
 
@@ -2370,7 +2370,7 @@ end;
 // TFile.Write
 //
 //==============================================================================
-function TFile.Write(const Buffer; Count: Longint): Longint;
+function TFile.Write(const Buffer; Count: Integer): Integer;
 begin
   if Assigned(OnBeginBusy) then OnBeginBusy;
 
@@ -2387,7 +2387,7 @@ end;
 // TFile.Seek
 //
 //==============================================================================
-function TFile.Seek(Offset: Longint; Origin: Word): Longint;
+function TFile.Seek(Offset: Integer; Origin: Word): Integer;
 begin
   case Origin of
     sFromBeginning:
@@ -2410,7 +2410,7 @@ end;
 // TFile.Size
 //
 //==============================================================================
-function TFile.Size: Longint;
+function TFile.Size: Integer;
 begin
   {$I-}
   result := FileSize(f);
@@ -2481,10 +2481,10 @@ end;
 // TCachedFile.Read
 //
 //==============================================================================
-function TCachedFile.Read(var Buffer; Count: Longint): Longint;
+function TCachedFile.Read(var Buffer; Count: Integer): Integer;
 var
   src: System.PByte;
-  x: Longint;
+  x: Integer;
 begin
 // Buffer hit
   if (fPosition >= fBufferStart) and (fPosition + Count <= fBufferEnd) then
@@ -2522,7 +2522,7 @@ end;
 // TCachedFile.Write
 //
 //==============================================================================
-function TCachedFile.Write(const Buffer; Count: Longint): Longint;
+function TCachedFile.Write(const Buffer; Count: Integer): Integer;
 begin
   fPosition := Inherited Seek(fPosition, sFromBeginning);
   result := Inherited Write(Buffer, Count);
@@ -2536,7 +2536,7 @@ end;
 // TCachedFile.Seek
 //
 //==============================================================================
-function TCachedFile.Seek(Offset: Longint; Origin: Word): Longint;
+function TCachedFile.Seek(Offset: Integer; Origin: Word): Integer;
 begin
   if fInitialized then
   begin
@@ -2556,7 +2556,7 @@ end;
 // TCachedFile.SetSize
 //
 //==============================================================================
-procedure TCachedFile.SetSize(NewSize: Longint);
+procedure TCachedFile.SetSize(NewSize: Integer);
 begin
   Inherited;
   fSize := NewSize;
@@ -4813,7 +4813,7 @@ end;
 // _SHLW
 //
 //==============================================================================
-class function TDelphiRoutines._SHLW(const AX: LongWord; const ABits: LongWord): LongWord;
+class function TDelphiRoutines._SHLW(const AX: Cardinal; const ABits: Cardinal): Cardinal;
 begin
   result := AX shl ABits;
 end;
@@ -4960,7 +4960,7 @@ end;
 // _SHRW
 //
 //==============================================================================
-class function TDelphiRoutines._SHRW(const AX: LongWord; const ABits: LongWord): LongWord;
+class function TDelphiRoutines._SHRW(const AX: Cardinal; const ABits: Cardinal): Cardinal;
 begin
   result := AX shr ABits;
 end;
@@ -5759,7 +5759,7 @@ end;
 // IsLongWordInRange
 //
 //==============================================================================
-class function TDelphiRoutines.IsLongWordInRange(const ATest, ABound1, ABound2: LongWord): boolean;
+class function TDelphiRoutines.IsLongWordInRange(const ATest, ABound1, ABound2: Cardinal): boolean;
 begin
   if ABound1 < ABound2 then
     result := (ATest >= ABound1) and (ATest <= ABound2)
@@ -6350,12 +6350,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-class procedure TDelphiRoutines.FillDWord(const ADestination: Pointer; ACount: Integer; AValue: LongWord); register;
+class procedure TDelphiRoutines.FillDWord(const ADestination: Pointer; ACount: Integer; AValue: Cardinal); register;
 begin
   TMemoryFill.FillDWords(ADestination, ACount, AValue);
 end;
 {$ELSE}
-class procedure TDelphiRoutines.FillDWord(const ADestination: Pointer; ACount: Integer; AValue: LongWord); assembler; register;
+class procedure TDelphiRoutines.FillDWord(const ADestination: Pointer; ACount: Integer; AValue: Cardinal); assembler; register;
 asm
   push edi
   mov  edi, eax  // assign Destination

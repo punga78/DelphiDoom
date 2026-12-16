@@ -87,9 +87,9 @@ procedure TAcsStringTable.WriteList(const AWriter: TAcsObjectWriter);
 var
   LIndex: Integer;
 begin
-  AWriter.AppendLong(LongWord(FCount));
+  AWriter.AppendLong(Cardinal(FCount));
   for LIndex := 0 to FCount - 1 do
-    AWriter.AppendLong(LongWord(FAddresses[LIndex]));
+    AWriter.AppendLong(Cardinal(FAddresses[LIndex]));
 end;
 
 end.

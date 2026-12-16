@@ -72,7 +72,7 @@ var
 {$ENDIF}
   src1: PByte;
   cachemiss: boolean;
-  UID: LongWord;
+  UID: Cardinal;
   hash: integer;
   index: integer;
   frac, fracstep: fixed_t;

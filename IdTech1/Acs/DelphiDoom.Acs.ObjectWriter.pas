@@ -42,11 +42,11 @@ type
     property Address: Integer read FAddress;
     property ScriptCount: Integer read FScriptCount;
     procedure AppendBytes(const ABytes: TBytes);
-    procedure AppendLong(AValue: LongWord);
+    procedure AppendLong(AValue: Cardinal);
     /// <summary>The characters, one byte each, and a zero</summary>
     procedure AppendString(const AText: string);
     procedure AppendCmd(ACommand: Integer);
-    procedure WriteLong(AValue: LongWord; AAddress: Integer);
+    procedure WriteLong(AValue: Cardinal; AAddress: Integer);
     procedure SkipLong;
     /// <summary>A script that starts at the current address</summary>
     procedure AddScript(ANumber, AArgCount: Integer);
@@ -92,7 +92,7 @@ begin
   Move(ABytes[0], FBuffer[AAddress], Length(ABytes));
 end;
 
-procedure TAcsObjectWriter.AppendLong(AValue: LongWord);
+procedure TAcsObjectWriter.AppendLong(AValue: Cardinal);
 begin
   AppendBytes(TBytes.Create(Byte(AValue), Byte(AValue shr 8), Byte(AValue shr 16),
     Byte(AValue shr 24)));
@@ -112,10 +112,10 @@ end;
 
 procedure TAcsObjectWriter.AppendCmd(ACommand: Integer);
 begin
-  AppendLong(LongWord(ACommand));
+  AppendLong(Cardinal(ACommand));
 end;
 
-procedure TAcsObjectWriter.WriteLong(AValue: LongWord; AAddress: Integer);
+procedure TAcsObjectWriter.WriteLong(AValue: Cardinal; AAddress: Integer);
 begin
   WriteAt(TBytes.Create(Byte(AValue), Byte(AValue shr 8), Byte(AValue shr 16),
     Byte(AValue shr 24)), AAddress);
@@ -123,8 +123,8 @@ end;
 
 procedure TAcsObjectWriter.SkipLong;
 begin
-  CheckRoom(SizeOf(LongWord), FAddress);
-  Inc(FAddress, SizeOf(LongWord));
+  CheckRoom(SizeOf(Cardinal), FAddress);
+  Inc(FAddress, SizeOf(Cardinal));
 end;
 
 procedure TAcsObjectWriter.AddScript(ANumber, AArgCount: Integer);
@@ -142,12 +142,12 @@ procedure TAcsObjectWriter.AppendScriptTable;
 var
   LIndex: Integer;
 begin
-  AppendLong(LongWord(FScriptCount));
+  AppendLong(Cardinal(FScriptCount));
   for LIndex := 0 to FScriptCount - 1 do
   begin
-    AppendLong(LongWord(FScripts[LIndex].Number));
-    AppendLong(LongWord(FScripts[LIndex].Address));
-    AppendLong(LongWord(FScripts[LIndex].ArgCount));
+    AppendLong(Cardinal(FScripts[LIndex].Number));
+    AppendLong(Cardinal(FScripts[LIndex].Address));
+    AppendLong(Cardinal(FScripts[LIndex].ArgCount));
   end;
 end;
 

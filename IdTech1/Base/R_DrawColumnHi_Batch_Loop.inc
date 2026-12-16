@@ -1,5 +1,5 @@
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 127;
+    spot := (Cardinal(frac) shr FRACBITS) and 127;
     c := dc_source32[spot];
 {$IFDEF MASKEDCOLUMN}
       if c <> 0 then

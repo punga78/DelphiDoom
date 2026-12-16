@@ -101,7 +101,7 @@ type
     yoffs: fixed_t;
 {$ENDIF}
 {$ENDIF}
-    renderflags: LongWord;
+    renderflags: Cardinal;
     slopeSID: integer;  // JVAL: Slopes
     angle: angle_t;     // JVAL: 20200221 - Texture angle
     anglex, angley: fixed_t;  // JVAL: 20201229 - Texture angle rover

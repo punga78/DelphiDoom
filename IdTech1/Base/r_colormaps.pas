@@ -1,4 +1,4 @@
-//------------------------------------------------------------------------------
+﻿//------------------------------------------------------------------------------
 //
 //  DelphiDoom is a source port of the game Doom and it is
 //  based on original Linux Doom as published by "id Software"
@@ -54,7 +54,7 @@ type
     // The software renderer reads the dither table, the OpenGL one the fog: both are declared in every
     // program (issue #252, slice 5). The fog comes after basepal, so the software layout does not change
     dihertable: dihertable_t;
-    basepal: array[0..255] of LongWord;
+    basepal: array[0..255] of Cardinal;
     fog_r, fog_g, fog_b: float;
     fog_density: float;
   end;

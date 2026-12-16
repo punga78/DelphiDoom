@@ -2663,7 +2663,7 @@ begin
   end;
 
   TMobjBaseRoutines.P_SetMobjState(mo, S_POD_GROW1);
-  TCommonMovementActions.P_ThrustMobj(mo, LongWord(TEngineRandomRoutines.P_Random) * $1000000, $48000);
+  TCommonMovementActions.P_ThrustMobj(mo, Cardinal(TEngineRandomRoutines.P_Random) * $1000000, $48000);
   TSoundRoutines.S_StartSound(mo, Ord(sfx_newpod));
   inc(actor.special1); // Increment generated pod count
   mo.special2 := NativeInt(actor); // Link the generator to the pod
@@ -2950,7 +2950,7 @@ begin
     if blast <> nil then // JVAL: should never happen
     begin
       blast.target := volcano;
-      angle := LongWord(TEngineRandomRoutines.P_Random) * $1000000;
+      angle := Cardinal(TEngineRandomRoutines.P_Random) * $1000000;
       blast.angle := angle;
       angle := angle shr ANGLETOFINESHIFT;
       blast.momx := TEngineFixedRoutines.FixedMul(FRACUNIT, finecosine[angle]);

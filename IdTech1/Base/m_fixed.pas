@@ -171,7 +171,7 @@ type
     /// <summary>
     ///   The division of the unsigned values, MAXINT when the quotient does not fit
     /// </summary>
-    class function FixedDivLW(const ADividend, ADivisor: LongWord): LongWord; static;
+    class function FixedDivLW(const ADividend, ADivisor: Cardinal): Cardinal; static;
     /// <summary>
     ///   The division with only the zero divisor checked
     /// </summary>
@@ -265,8 +265,8 @@ begin
   // ALeft = high * 65536 + LLow, so the result is high * ARight + LLow * high(ARight) + (LLow * low(ARight)) shr 16,
   // all modulo 2^32 (no overflow checks: Doom32.inc)
   LLow := Word(ALeft);
-  result := SmallInt(LongWord(ALeft) shr 16) * ARight + LLow * SmallInt(LongWord(ARight) shr 16) +
-    integer(LongWord(LLow) * Word(ARight) shr 16);
+  result := SmallInt(Cardinal(ALeft) shr 16) * ARight + LLow * SmallInt(Cardinal(ARight) shr 16) +
+    integer(Cardinal(LLow) * Word(ARight) shr 16);
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedMul(const ALeft, ARight: fixed_t): fixed_t;
@@ -455,8 +455,8 @@ end;
 class function TEngineFixedRoutines.FixedMul88(const ALeft, ARight: fixed_t): fixed_t;
 begin
   // sar 8 of both operands: Delphi has only the logical shr
-  result := TEngineFixedRoutines.FixedMul(integer((LongWord(ALeft) xor $80000000) shr 8) - $800000,
-    integer((LongWord(ARight) xor $80000000) shr 8) - $800000);
+  result := TEngineFixedRoutines.FixedMul(integer((Cardinal(ALeft) xor $80000000) shr 8) - $800000,
+    integer((Cardinal(ARight) xor $80000000) shr 8) - $800000);
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedMul88(const ALeft, ARight: fixed_t): fixed_t;
@@ -473,7 +473,7 @@ end;
 {$IFDEF CPUX86}
 class function TEngineFixedRoutines.FixedMul8(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TEngineFixedRoutines.FixedMul(integer((LongWord(ALeft) xor $80000000) shr 8) - $800000, ARight);
+  result := TEngineFixedRoutines.FixedMul(integer((Cardinal(ALeft) xor $80000000) shr 8) - $800000, ARight);
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedMul8(const ALeft, ARight: fixed_t): fixed_t;
@@ -490,7 +490,7 @@ end;
 {$IFDEF CPUX86}
 class function TEngineFixedRoutines.FixedIntMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TEngineFixedRoutines.FixedMul(ALeft, SmallInt(LongWord(ARight) shr 16));
+  result := TEngineFixedRoutines.FixedMul(ALeft, SmallInt(Cardinal(ARight) shr 16));
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedIntMul(const ALeft, ARight: fixed_t): fixed_t;
@@ -507,7 +507,7 @@ end;
 {$IFDEF CPUX86}
 class function TEngineFixedRoutines.IntFixedMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TEngineFixedRoutines.FixedMul(SmallInt(LongWord(ALeft) shr 16), ARight);
+  result := TEngineFixedRoutines.FixedMul(SmallInt(Cardinal(ALeft) shr 16), ARight);
 end;
 {$ELSE}
 class function TEngineFixedRoutines.IntFixedMul(const ALeft, ARight: fixed_t): fixed_t;
@@ -540,7 +540,7 @@ end;
 //
 //==============================================================================
 {$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: LongWord): LongWord; assembler;
+class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: Cardinal): Cardinal; assembler;
 asm
   push ebx
   mov ebx, eax
@@ -562,7 +562,7 @@ asm
   pop ebx
 end;
 {$ELSE}
-class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: LongWord): LongWord;
+class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: Cardinal): Cardinal;
 begin
   result := TFixedMath.DivideUnsigned(ADividend, ADivisor);
 end;
@@ -741,7 +741,7 @@ end;
 {$IFDEF CPUX86}
 class function TEngineFixedRoutines.FixedInt_FixedMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := SmallInt(LongWord(TEngineFixedRoutines.FixedMul(ALeft, ARight)) shr 16);
+  result := SmallInt(Cardinal(TEngineFixedRoutines.FixedMul(ALeft, ARight)) shr 16);
 end;
 {$ELSE}
 class function TEngineFixedRoutines.FixedInt_FixedMul(const ALeft, ARight: fixed_t): fixed_t;

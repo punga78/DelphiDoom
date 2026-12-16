@@ -2,7 +2,7 @@
   pitch := SCREENWIDTH;
   for y := parms.dl_yl to parms.dl_yh do
   begin
-    dls := source32[(LongWord(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)];
+    dls := source32[(Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)];
     if dls <> 0 then
     begin
       db := TRendererZBuffer.R_ZBufferAt(x, y);

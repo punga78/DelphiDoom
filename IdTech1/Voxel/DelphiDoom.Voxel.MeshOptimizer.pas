@@ -711,9 +711,9 @@ var
   i, k: integer;
   q: PVoxelMeshQuad;
   c: Cardinal;
-  r, g, b: LongWord;
-  idx: LongWord;
-  x, y: LongWord;
+  r, g, b: Cardinal;
+  idx: Cardinal;
+  x, y: Cardinal;
   vx, vy, vz: Single;
 begin
   ARenderer.BeginQuads;

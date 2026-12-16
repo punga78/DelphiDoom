@@ -329,7 +329,7 @@ const
     QF_QUEST30 = (1  shl 29);
     QF_QUEST31 = (1  shl 30);
 
-    QF_ALLQUESTS: LongWord = $FFFFFFFF; // does not include bit 32!
+    QF_ALLQUESTS: Cardinal = $FFFFFFFF; // does not include bit 32!
 
 //
 // Power up durations,

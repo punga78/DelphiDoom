@@ -53,7 +53,7 @@ procedure TEngineScriptMobjConstants.Describe(const ATable: IScriptConstantTable
 var
   I: Integer;
   M: Integer;
-  LFlagCount: LongWord;
+  LFlagCount: Cardinal;
   LStates: TDStringList;
 begin
   // Overlay drawing

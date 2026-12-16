@@ -89,7 +89,7 @@ begin
   for i := 0 to 127 do
     for tic := 0 to 31 do
     begin
-      TRendererRipple.r_defripple[tic, i] := LongWord(round(factor * sin(2 * pi * (i / 128 + tic / 32))));
+      TRendererRipple.r_defripple[tic, i] := Cardinal(round(factor * sin(2 * pi * (i / 128 + tic / 32))));
     end;
 end;
 

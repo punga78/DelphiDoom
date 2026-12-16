@@ -528,7 +528,7 @@ begin
 {     original Doom code
       sprtopscreen := centeryfrac - FixedMul(dc_texturemid, spryscale); }
 
-      TRendererColumnDrawers.dc_iscale := LongWord($ffffffff) div LongWord(TRendererThings.spryscale);
+      TRendererColumnDrawers.dc_iscale := Cardinal($ffffffff) div Cardinal(TRendererThings.spryscale);
 
       texturecolumn := maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
       if use32bittexture then
@@ -886,7 +886,7 @@ begin
   begin
     TRendererSegs.rw_offset := TRendererSegs2.R_CalcSegOffset(TRendererBsp.curline);
 
-    if LongWord(TRendererSegs.rw_normalangle - TRendererSegs.rw_angle1) < ANG180 then
+    if Cardinal(TRendererSegs.rw_normalangle - TRendererSegs.rw_angle1) < ANG180 then
       TRendererSegs.rw_offset := -TRendererSegs.rw_offset;
 
     TRendererSegs.rw_offset := TRendererSegs.rw_offset + TRendererBsp.sidedef.textureoffset + TRendererBsp.curline.offset;
@@ -1610,7 +1610,7 @@ begin
   begin
     rw_offset := TRendererSegs2.R_CalcSegOffset(TRendererBsp.curline);
 
-    if LongWord(rw_normalangle - rw_angle1) < ANG180 then
+    if Cardinal(rw_normalangle - rw_angle1) < ANG180 then
       rw_offset := -rw_offset;
 
     rw_offset := rw_offset + TRendererBsp.sidedef.textureoffset + TRendererBsp.curline.offset;

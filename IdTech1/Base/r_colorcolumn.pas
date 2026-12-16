@@ -74,7 +74,7 @@ type
   public
     class var
       dc_color: byte;
-      dc_color32: LongWord;
+      dc_color32: Cardinal;
       putpixelfunc: putpixelfunc_t;
   strict private
     class procedure R_DrawColorColumnMedium_cnt0; static;
@@ -213,7 +213,7 @@ end;
 //==============================================================================
 class procedure TRendererColorColumns.R_PutPixel32(const AX, AY: integer);
 var
-  LC: LongWord;
+  LC: Cardinal;
   LR1, LG1, LB1: byte;
   LPal: PLongWordArray;
   LBf_r: PIntegerArray;
@@ -252,7 +252,7 @@ class procedure TRendererColorColumns.R_DrawColorColumnMedium_cnt0;
 var
   LDest: PByte;
   LBdest: byte;
-  LLdest: LongWord;
+  LLdest: Cardinal;
   LRest_batch_columns: integer;
   LNum_iters: integer;
   LCnt: integer;
@@ -380,7 +380,7 @@ var
   LSwidth: integer;
   LBdest: byte;
   LWdest: word;
-  LLdest: LongWord;
+  LLdest: Cardinal;
   LRest_batch_columns: integer;
   LNum_iters: integer;
   LCnt: integer;
@@ -527,7 +527,7 @@ var
   LSwidth: integer;
   LBdest: byte;
   LWdest: word;
-  LLdest: LongWord;
+  LLdest: Cardinal;
   LRest_batch_columns: integer;
   LNum_iters: integer;
   LCnt: integer;
@@ -1042,8 +1042,8 @@ end;
 class procedure TRendererColorColumns.R_DrawColorColumnHi_cnt0;
 var
   LDestl: PLongWord;
-  LLdest: LongWord;
-  LC: LongWord;
+  LLdest: Cardinal;
+  LC: Cardinal;
   LCnt: integer;
   LLfactor: integer;
   LR1, LG1, LB1: byte;
@@ -1102,8 +1102,8 @@ end;
 class procedure TRendererColorColumns.R_DrawColorColumnHi_cnt1;
 var
   LDestl: PLongWord;
-  LLdest: LongWord;
-  LC: LongWord;
+  LLdest: Cardinal;
+  LC: Cardinal;
   LCnt: integer;
   LSwidth: integer;
   LLfactor: integer;
@@ -1121,7 +1121,7 @@ begin
     LPal := @TVideoRoutines.curpal;
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  LSwidth := TGameDefState.SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(LongWord);
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(Cardinal);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1180,8 +1180,8 @@ end;
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc1(const ACount: integer);
 var
   LDestl: PLongWord;
-  LLdest: LongWord;
-  LC: LongWord;
+  LLdest: Cardinal;
+  LC: Cardinal;
   LCnt: integer;
   LSwidth: integer;
   LLfactor: integer;
@@ -1242,8 +1242,8 @@ end;
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc2(const ACount: integer);
 var
   LDestl: PLongWord;
-  LLdest: LongWord;
-  LC: LongWord;
+  LLdest: Cardinal;
+  LC: Cardinal;
   LCnt: integer;
   LSwidth: integer;
   LLfactor: integer;
@@ -1261,7 +1261,7 @@ begin
     LPal := @TVideoRoutines.curpal;
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  LSwidth := TGameDefState.SCREENWIDTH32PITCH - SizeOf(LongWord);
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH - SizeOf(Cardinal);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1308,8 +1308,8 @@ end;
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc3(const ACount: integer);
 var
   LDestl: PLongWord;
-  LLdest: LongWord;
-  LC: LongWord;
+  LLdest: Cardinal;
+  LC: Cardinal;
   LCnt: integer;
   LSwidth: integer;
   LLfactor: integer;
@@ -1327,7 +1327,7 @@ begin
     LPal := @TVideoRoutines.curpal;
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  LSwidth := TGameDefState.SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH - 2 * SizeOf(Cardinal);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1378,8 +1378,8 @@ end;
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc4(const ACount: integer);
 var
   LDestl: PLongWord;
-  LLdest: LongWord;
-  LC: LongWord;
+  LLdest: Cardinal;
+  LC: Cardinal;
   LCnt: integer;
   LSwidth: integer;
   LLfactor: integer;
@@ -1397,7 +1397,7 @@ begin
     LPal := @TVideoRoutines.curpal;
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  LSwidth := TGameDefState.SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH - 3 * SizeOf(Cardinal);
 
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
   if LLfactor >= 0 then
@@ -1467,8 +1467,8 @@ type
 class procedure TRendererColorColumns.R_DrawColorColumnHi_bc_len(const ACount: integer; const ALen: integer);
 var
   LDestl: PLongWord;
-  LLdest: LongWord;
-  LC: LongWord;
+  LLdest: Cardinal;
+  LC: Cardinal;
   LCnt: integer;
   LSwidth: integer;
   LLfactor: integer;
@@ -1532,8 +1532,8 @@ class procedure TRendererColorColumns.R_DrawColorColumnHi;
 var
   LCount: integer;
   LDestl: PLongWord;
-  LLdest: LongWord;
-  LC: LongWord;
+  LLdest: Cardinal;
+  LC: Cardinal;
   LSwidth: integer;
   LLfactor: integer;
   LBatch_pitch: integer;
@@ -1580,9 +1580,9 @@ begin
 
   LDestl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  LSwidth := TGameDefState.SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(LongWord);
+  LSwidth := TGameDefState.SCREENWIDTH32PITCH - TRendererBatchColumnDrawers.num_batch_columns * SizeOf(Cardinal);
   LLfactor := TRendererColumnDrawers.dc_lightlevel;
-  LBatch_pitch := (TRendererBatchColumnDrawers.num_batch_columns - 1) * SizeOf(LongWord);
+  LBatch_pitch := (TRendererBatchColumnDrawers.num_batch_columns - 1) * SizeOf(Cardinal);
   if LLfactor >= 0 then
   begin
     TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors

@@ -194,11 +194,11 @@ type
   PGLSeg1_tArray = ^GLSeg1_tArray;
 
   GLSeg3_t = record
-    start_vertex: LongWord;
-    end_vertex: LongWord;
+    start_vertex: Cardinal;
+    end_vertex: Cardinal;
     linedef: word;
     side: word;
-    partner_seg: LongWord;
+    partner_seg: Cardinal;
   end;
   PGLSeg3_t = ^GLSeg3_t;
   GLSeg3_tArray = array[0..$FFFF] of GLSeg3_t;
@@ -263,8 +263,8 @@ type
   PGLSubSector1_tArray = ^GLSubSector3_tArray;
 
   GLSubSector3_t = record
-   count: LongWord;
-   first_seg: LongWord;
+   count: Cardinal;
+   first_seg: Cardinal;
   end;
   PGLSubSector3_t = ^GLSubSector3_t;
   GLSubSector3_tArray = array[0..$FFFF] of GLSubSector3_t;
@@ -327,8 +327,8 @@ type
     dy: smallint;
     right_bbox: packed array[0..3] of smallint;
     left_bbox: packed array[0..3] of smallint;
-    right_child: LongWord;
-    left_child: LongWord;
+    right_child: Cardinal;
+    left_child: Cardinal;
   end;
   PGLNode4_t = ^GLNode4_t;
   GLNode4_tArray = array[0..$FFFF] of GLNode4_t;

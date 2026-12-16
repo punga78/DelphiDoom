@@ -96,7 +96,7 @@ begin
     LParser.Parse;
 
     LStrings.WriteStrings(LWriter);
-    LWriter.WriteLong(LongWord(LWriter.Address), 4);
+    LWriter.WriteLong(Cardinal(LWriter.Address), 4);
     LWriter.AppendScriptTable;
     LStrings.WriteList(LWriter);
     Result := LWriter.ToBytes;

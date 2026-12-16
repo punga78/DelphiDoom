@@ -40,7 +40,7 @@ type
       // the second half of the Doom map (level_position_hack of Rad-X)
       radix_levelpositionhack: boolean;
   strict private
-    class procedure RX_SlopeSector(const ASec: Psector_t; const APlane: TRadixSlopePlane; const AFlag: LongWord); static;
+    class procedure RX_SlopeSector(const ASec: Psector_t; const APlane: TRadixSlopePlane; const AFlag: Cardinal); static;
 
   public
     /// <summary>
@@ -188,7 +188,7 @@ end;
 // A sloped floor or ceiling from its plane (the Radix part of P_SlopesSetup)
 //
 //==============================================================================
-class procedure TRadixMapExtraRoutines.RX_SlopeSector(const ASec: Psector_t; const APlane: TRadixSlopePlane; const AFlag: LongWord);
+class procedure TRadixMapExtraRoutines.RX_SlopeSector(const ASec: Psector_t; const APlane: TRadixSlopePlane; const AFlag: Cardinal);
 begin
   if not APlane.Valid then
   begin

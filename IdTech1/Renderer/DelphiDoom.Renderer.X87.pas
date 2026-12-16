@@ -247,7 +247,7 @@ end;
 
 class procedure TRendererX87.PlaneSteps(APlaneHeight, ARows: Integer; const AAspect, ASine, ACosine: Double;
   out AXStep, AYStep: Integer);
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 var
   LSlope: Double;
 begin
@@ -272,7 +272,7 @@ begin
   else
     PlaneStepsExact(APlaneHeight, ARows, AAspect, ASine, ACosine, AXStep, AYStep);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TRendererX87.ScaleFromAngles(AProjectionY, ADistance: Integer; AAngleA, AAngleB: Cardinal;
   AMaxScale: Integer): Double;
@@ -332,7 +332,7 @@ end;
 
 class function TRendererX87.SlopeInverseDistance(ARTheta, ATheta: Integer;
   const AInverseLeft, AInverseRight: Single): Integer;
-{$IF SizeOf(Extended) > SizeOf(Double)}
+{$IFDEF CPUX86}
 begin
   Result := Round(1.0 / (ARTheta * AInverseLeft + ATheta * AInverseRight));
 end;
@@ -351,7 +351,7 @@ begin
   end;
   Result := SlopeInverseDistanceExact(ARTheta, ATheta, AInverseLeft, AInverseRight);
 end;
-{$IFEND}
+{$ENDIF}
 
 class function TRendererX87.FieldOfView(const AAspect: Double; AFineAngles: Integer): Integer;
 begin

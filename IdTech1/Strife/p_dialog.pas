@@ -101,7 +101,7 @@ type
   oldmapdialog_t = packed record // stile-ok: S05, S06 record storico del motore
     speakerid: integer;                                   // script ID# for mobjtype that will use this dialog
     dropitem: integer;                                    // item to drop if that thingtype is killed
-    voice: LongWord;                                      // voice file to play
+    voice: Cardinal;                                      // voice file to play
     name: array[0..MDLG_NAMELEN - 1] of AnsiChar;             // name of speaker
     txt: array[0..MDLG_TEXTLEN - 1] of AnsiChar;              // main message text
     // options that this dialog gives the player

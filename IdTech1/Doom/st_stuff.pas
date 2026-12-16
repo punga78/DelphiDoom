@@ -416,7 +416,7 @@ type
       // ST_Start() has just been called
       st_firsttime: boolean;
       // used for timing
-      st_clock: LongWord;
+      st_clock: Cardinal;
       // used for making messages go away
       st_msgcounter: integer;
       // used when in chat

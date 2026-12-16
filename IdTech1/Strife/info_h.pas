@@ -2349,9 +2349,9 @@ type
     mass: integer;
     damage: integer;
     activesound: integer;
-    flags: LongWord;
-    flags_ex: LongWord;
-    flags2_ex: LongWord;
+    flags: Cardinal;
+    flags_ex: Cardinal;
+    flags2_ex: Cardinal;
     raisestate: integer;
     customsound1: integer;
     customsound2: integer;

@@ -241,9 +241,9 @@ begin
   begin
     LSk := @TRendererBatchSkyData.skies8.skies[0];
 {$IFDEF STRIFE}
-    LSpot := (LongWord(LFrac) shr FRACBITS) and 127;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and 127;
 {$ELSE}
-    LSpot := LongWord(LFrac) shr FRACBITS;
+    LSpot := Cardinal(LFrac) shr FRACBITS;
     if LSpot > 127 then
       LSpot := 127 - (LSpot and 127);
 {$ENDIF}
@@ -293,9 +293,9 @@ begin
   while LYpos <= LMin_yh do
   begin
 {$IFDEF STRIFE}
-    LSpot := (LongWord(LFrac) shr FRACBITS) and 127;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and 127;
 {$ELSE}
-    LSpot := LongWord(LFrac) shr FRACBITS;
+    LSpot := Cardinal(LFrac) shr FRACBITS;
     if LSpot > 127 then
       LSpot := 127 - (LSpot and 127);
 {$ENDIF}
@@ -322,9 +322,9 @@ begin
   begin
     LSk := @TRendererBatchSkyData.skies8.skies[0];
 {$IFDEF STRIFE}
-    LSpot := (LongWord(LFrac) shr FRACBITS) and 127;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and 127;
 {$ELSE}
-    LSpot := LongWord(LFrac) shr FRACBITS;
+    LSpot := Cardinal(LFrac) shr FRACBITS;
     if LSpot > 127 then
       LSpot := 127 - (LSpot and 127);
 {$ENDIF}
@@ -549,9 +549,9 @@ begin
   begin
     LSk := @TRendererBatchSkyData.skies32.skies[0];
 {$IFDEF STRIFE}
-    LSpot := (LongWord(LFrac) shr FRACBITS) and LAnd_mask;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and LAnd_mask;
 {$ELSE}
-    LSpot := LongWord(LFrac) shr FRACBITS;
+    LSpot := Cardinal(LFrac) shr FRACBITS;
     if LSpot > LAnd_mask then
       LSpot := LAnd_mask - (LSpot and LAnd_mask);
 {$ENDIF}
@@ -601,9 +601,9 @@ begin
   while LYpos <= LMin_yh do
   begin
 {$IFDEF STRIFE}
-    LSpot := (LongWord(LFrac) shr FRACBITS) and LAnd_mask;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and LAnd_mask;
 {$ELSE}
-    LSpot := LongWord(LFrac) shr FRACBITS;
+    LSpot := Cardinal(LFrac) shr FRACBITS;
     if LSpot > LAnd_mask then
       LSpot := LAnd_mask - (LSpot and LAnd_mask);
 {$ENDIF}
@@ -640,9 +640,9 @@ begin
   begin
     LSk := @TRendererBatchSkyData.skies32.skies[0];
 {$IFDEF STRIFE}
-    LSpot := (LongWord(LFrac) shr FRACBITS) and LAnd_mask;
+    LSpot := (Cardinal(LFrac) shr FRACBITS) and LAnd_mask;
 {$ELSE}
-    LSpot := LongWord(LFrac) shr FRACBITS;
+    LSpot := Cardinal(LFrac) shr FRACBITS;
     if LSpot > LAnd_mask then
       LSpot := LAnd_mask - (LSpot and LAnd_mask);
 {$ENDIF}

@@ -495,10 +495,10 @@ procedure TEngineScriptWorld.SetSectorAngle(const AIndex: Integer; const AKind: 
   const AValue: Integer);
 begin
   case AKind of
-    ssaFloor: TSetupBaseRoutines.sectors[AIndex].floorangle := LongWord(AValue);
+    ssaFloor: TSetupBaseRoutines.sectors[AIndex].floorangle := Cardinal(AValue);
     ssaFloorX: TSetupBaseRoutines.sectors[AIndex].flooranglex := AValue;
     ssaFloorY: TSetupBaseRoutines.sectors[AIndex].floorangley := AValue;
-    ssaCeiling: TSetupBaseRoutines.sectors[AIndex].ceilingangle := LongWord(AValue);
+    ssaCeiling: TSetupBaseRoutines.sectors[AIndex].ceilingangle := Cardinal(AValue);
     ssaCeilingX: TSetupBaseRoutines.sectors[AIndex].ceilinganglex := AValue;
   else
     TSetupBaseRoutines.sectors[AIndex].ceilingangley := AValue;
@@ -520,7 +520,7 @@ end;
 procedure TEngineScriptWorld.SetSectorFlag(const AIndex: Integer; const AFlag: TScriptSectorFlag;
   const AValue: Boolean);
 var
-  LMask: LongWord;
+  LMask: Cardinal;
   LSet: Boolean;
 begin
   LSet := AValue;
@@ -559,7 +559,7 @@ begin
     ssvGravity: TSetupBaseRoutines.sectors[AIndex].gravity := AValue;
     ssvWindThrust: TSetupBaseRoutines.sectors[AIndex].windthrust := AValue;
   else
-    TSetupBaseRoutines.sectors[AIndex].windangle := LongWord(AValue);
+    TSetupBaseRoutines.sectors[AIndex].windangle := Cardinal(AValue);
   end;
 end;
 

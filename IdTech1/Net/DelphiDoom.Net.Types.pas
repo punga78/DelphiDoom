@@ -28,15 +28,15 @@ const
   NET_YIELD_TICS = 10;
 
   /// <summary>High bit of the checksum word: the sender leaves the game</summary>
-  NCMD_EXIT = LongWord($80000000);
+  NCMD_EXIT = Cardinal($80000000);
   /// <summary>The sender asks to send again the tics from RetransmitFrom</summary>
-  NCMD_RETRANSMIT = LongWord($40000000);
+  NCMD_RETRANSMIT = Cardinal($40000000);
   /// <summary>Packet of the start of the game: it carries the settings of the game</summary>
-  NCMD_SETUP = LongWord($20000000);
+  NCMD_SETUP = Cardinal($20000000);
   /// <summary>Kill the game</summary>
-  NCMD_KILL = LongWord($10000000);
+  NCMD_KILL = Cardinal($10000000);
   /// <summary>The bits of the checksum word that are the checksum</summary>
-  NCMD_CHECKSUM = LongWord($0FFFFFFF);
+  NCMD_CHECKSUM = Cardinal($0FFFFFFF);
 
   /// <summary>Bit flag of the player byte: the sender is a drone (never set by the engine)</summary>
   NET_PLAYER_DRONE = $80;
@@ -56,7 +56,7 @@ type
   ///   in the high 4. The commands are opaque: NumTics blocks of the command size of the game
   /// </summary>
   TNetPacket = record
-    Checksum: LongWord;
+    Checksum: Cardinal;
     /// <summary>Low byte of the first tic to send again, only valid with NCMD_RETRANSMIT</summary>
     RetransmitFrom: Byte;
     /// <summary>Low byte of the first tic of the packet</summary>
@@ -64,7 +64,7 @@ type
     /// <summary>Console player of the sender (NET_PLAYER_DRONE is a flag)</summary>
     Player: Byte;
     NumTics: Byte;
-    Flags: LongWord;
+    Flags: Cardinal;
     /// <summary>NumTics commands one after the other</summary>
     Commands: TBytes;
     function IsExit: Boolean;
@@ -86,7 +86,7 @@ type
     /// <summary>Map; in the games with episodes also the episode (see PackMap)</summary>
     MapByte: Byte;
     /// <summary>Bit flags of the options of the engine (jumps, random monsters ...)</summary>
-    Flags: LongWord;
+    Flags: Cardinal;
     function ToPacket: TNetPacket;
     class function FromPacket(const APacket: TNetPacket): TNetSetupInfo; static;
     /// <summary>Episode * 64 + map, as the games with episodes send it</summary>

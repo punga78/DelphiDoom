@@ -122,9 +122,9 @@ type
     procedure WriteDebugFormatted(const AFormat: string; const AArguments: array of const);
     /// <summary>Remembers the message: a place where a debugger of the engine can stop</summary>
     procedure BreakPoint(const AMessage: string);
-    function FineSine(const AAngle: LongWord): Integer;
-    function FineCosine(const AAngle: LongWord): Integer;
-    function FineTangent(const AAngle: LongWord): Integer;
+    function FineSine(const AAngle: Cardinal): Integer;
+    function FineCosine(const AAngle: Cardinal): Integer;
+    function FineTangent(const AAngle: Cardinal): Integer;
     function TangentOfRadians(const AValue: Extended): Extended;
     function SineOfDegrees(const AValue: Extended): Extended;
     function CosineOfDegrees(const AValue: Extended): Extended;
@@ -137,7 +137,7 @@ type
     function IsEven(const AValue: Integer): Boolean;
     function MergeIntegerArrays(const AFirst, ASecond: TArray<Integer>): TArray<Integer>;
     function MergeInt64Arrays(const AFirst, ASecond: TArray<Int64>): TArray<Int64>;
-    function MergeLongWordArrays(const AFirst, ASecond: TArray<LongWord>): TArray<LongWord>;
+    function MergeLongWordArrays(const AFirst, ASecond: TArray<Cardinal>): TArray<Cardinal>;
     function MergeSingleArrays(const AFirst, ASecond: TArray<Single>): TArray<Single>;
     function MergeDoubleArrays(const AFirst, ASecond: TArray<Double>): TArray<Double>;
     function MergeExtendedArrays(const AFirst, ASecond: TArray<Extended>): TArray<Extended>;
@@ -310,17 +310,17 @@ begin
   Result := FBreakPointMessage;
 end;
 
-function TScriptSystemFunctions.FineSine(const AAngle: LongWord): Integer;
+function TScriptSystemFunctions.FineSine(const AAngle: Cardinal): Integer;
 begin
   Result := FEnvironment.FineSine(AAngle);
 end;
 
-function TScriptSystemFunctions.FineCosine(const AAngle: LongWord): Integer;
+function TScriptSystemFunctions.FineCosine(const AAngle: Cardinal): Integer;
 begin
   Result := FEnvironment.FineCosine(AAngle);
 end;
 
-function TScriptSystemFunctions.FineTangent(const AAngle: LongWord): Integer;
+function TScriptSystemFunctions.FineTangent(const AAngle: Cardinal): Integer;
 begin
   Result := FEnvironment.FineTangent(AAngle);
 end;
@@ -412,9 +412,9 @@ begin
 end;
 
 function TScriptSystemFunctions.MergeLongWordArrays(const AFirst,
-  ASecond: TArray<LongWord>): TArray<LongWord>;
+  ASecond: TArray<Cardinal>): TArray<Cardinal>;
 begin
-  Result := MergeArrays<LongWord>(AFirst, ASecond);
+  Result := MergeArrays<Cardinal>(AFirst, ASecond);
 end;
 
 function TScriptSystemFunctions.MergeSingleArrays(const AFirst,

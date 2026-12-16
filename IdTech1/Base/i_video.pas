@@ -446,7 +446,7 @@ begin
     end;
   end
   else
-    TWorkerRoutines.MT_memcpy(ADest, TVideoDataRoutines.screen32, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+    TWorkerRoutines.MT_memcpy(ADest, TVideoDataRoutines.screen32, SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
 end;
 
 end.

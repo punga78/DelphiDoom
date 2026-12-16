@@ -1756,7 +1756,7 @@ end;
 class procedure TDoomMonsterActions.A_Fire(actor: Pmobj_t);
 var
   dest: Pmobj_t;
-  an: LongWord;
+  an: Cardinal;
 begin
   dest := actor.tracer;
   if dest = nil then

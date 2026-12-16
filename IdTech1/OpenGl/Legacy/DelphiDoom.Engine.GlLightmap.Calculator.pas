@@ -60,7 +60,7 @@ type
       // Actual size is intentionally LIGHTMAPSIZEX * LIGHTMAPSIZEY * LIGHTMAPSIZEZ + 1
       TLightmapCellArray = array[0..LIGHTMAPSIZEX * LIGHTMAPSIZEY * LIGHTMAPSIZEZ] of TLightmapCell;
       PLightmapCellArray = ^TLightmapCellArray;
-      TLightmapExport = array[0..LIGHTMAPSIZEX - 1, 0..LIGHTMAPSIZEX - 1, 0..LIGHTMAPSIZEX - 1] of LongWord;
+      TLightmapExport = array[0..LIGHTMAPSIZEX - 1, 0..LIGHTMAPSIZEX - 1, 0..LIGHTMAPSIZEX - 1] of Cardinal;
       PLightmapExport = ^TLightmapExport;
     const
       MAXSHADOWSHIFT = 8; // 8 shadows max at the same point
@@ -621,12 +621,12 @@ var
   x, y, z: integer;
   lst: TDStringList;
   tmp: string;
-  c: LongWord;
+  c: Cardinal;
   skips: integer;
   blancline: boolean;
   lp: PLightmapExport;
 
-  function _get_color(const rl: TLightmapCell): LongWord;
+  function _get_color(const rl: TLightmapCell): Cardinal;
   var
     r, g, b: integer;
   begin

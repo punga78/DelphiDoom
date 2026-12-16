@@ -1,5 +1,5 @@
   destb := @((TRendererDraw.ylookupl[yl]^)[TRendererDraw.columnofs[x]]);
-  pitch := SCREENWIDTH * SizeOf(LongWord);
+  pitch := SCREENWIDTH * SizeOf(Cardinal);
   for y := yl to yh do
   begin
     db := cache[y];
@@ -36,7 +36,7 @@
 
         if dfactor > 0 then
         begin
-          factor := TEngineFixedRoutines.FixedMulDiv256(source32[(LongWord(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)], dfactor);
+          factor := TEngineFixedRoutines.FixedMulDiv256(source32[(Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)], dfactor);
 
           if factor > 0 then
           begin

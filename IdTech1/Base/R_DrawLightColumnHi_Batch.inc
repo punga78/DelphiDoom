@@ -8,13 +8,13 @@ var
   swidth: integer;
   cnt: integer;
 
-  c: LongWord;
+  c: Cardinal;
   lfactor: fixed_t;
   r1, g1, b1: byte;
-  r, g, b: LongWord;
+  r, g, b: Cardinal;
 
-  lc: LongWord;
-  lnc: LongWord;
+  lc: Cardinal;
+  lnc: Cardinal;
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -23,7 +23,7 @@ begin
 
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(Cardinal);
 
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
@@ -31,7 +31,7 @@ begin
   for i := 0 to count do
   begin
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 255;
+    spot := (Cardinal(frac) shr FRACBITS) and 255;
     lfactor := dc_source32[spot];
 
     lnc := $FFFFFFFF;

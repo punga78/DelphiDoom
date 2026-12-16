@@ -255,17 +255,17 @@ begin
   LW := ATex.GetWidth;
   LH := ATex.GetHeight;
   SetLength(LColors, LW * LH);
-  LCol := TDelphiRoutines.malloc(LH * SizeOf(LongWord));
+  LCol := TDelphiRoutines.malloc(LH * SizeOf(Cardinal));
   for LX := 0 to LW - 1 do
   begin
     ATex.GetColumn32(LX, LH, LCol);
     for LY := 0 to LH - 1 do
       LColors[LY * LW + LX] := LCol[LY];
   end;
-  TDelphiRoutines.memfree(pointer(LCol), LH * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(LCol), LH * SizeOf(Cardinal));
 
   SetLength(LPalette, IMAGING_PALETTE_SIZE);
-  TDelphiRoutines.memcpy(@LPalette[0], TVideoRoutines.default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
+  TDelphiRoutines.memcpy(@LPalette[0], TVideoRoutines.default_palette, IMAGING_PALETTE_SIZE * SizeOf(Cardinal));
 
   try
     LPatch := sprite_patchbuilder.Build(LColors, LW, LH, ATex.LeftOffset, ATex.TopOffset, LPalette,

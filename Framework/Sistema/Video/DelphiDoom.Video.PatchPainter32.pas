@@ -29,7 +29,7 @@ type
   /// </summary>
   TVideoPatchPainter32 = class sealed
     strict private
-      class function ColorMean(const AColor1, AColor2: LongWord): LongWord; static; inline;
+      class function ColorMean(const AColor1, AColor2: Cardinal): Cardinal; static; inline;
   public
     /// <summary>
     ///   Draws AWidth columns of the patch one to one starting at ADestinationTop (the pixel of the
@@ -78,11 +78,11 @@ implementation
 
 // The mean of two colors: the same arithmetic as R_ColorMean (r_hires), which a library cannot
 // call. The red, green and blue of each are halved sums and the alpha of the result is 0
-class function TVideoPatchPainter32.ColorMean(const AColor1, AColor2: LongWord): LongWord;
+class function TVideoPatchPainter32.ColorMean(const AColor1, AColor2: Cardinal): Cardinal;
 var
   LRed1, LGreen1, LBlue1: Byte;
   LRed2, LGreen2, LBlue2: Byte;
-  LRed, LGreen, LBlue: LongWord;
+  LRed, LGreen, LBlue: Cardinal;
 begin
   LRed1 := AColor1;
   LGreen1 := AColor1 shr 8;
@@ -176,7 +176,7 @@ var
   LDestinationTop: PVideoLongWordRow;
   LDestination: PLongWord;
   LSource: PByte;
-  LValue: LongWord;
+  LValue: Cardinal;
   LFractionX: Integer;
   LFractionY: Integer;
   LLastY: Integer;
@@ -414,7 +414,7 @@ var
   LDestinationTop: PVideoLongWordRow;
   LDestination: PLongWord;
   LSource: PByte;
-  LValue: LongWord;
+  LValue: Cardinal;
   LFractionX: Integer;
   LFractionY: Integer;
   LLastY: Integer;
@@ -489,7 +489,7 @@ var
   LDestination: PLongWord;
   LAlpha: PByte;
   LSource: PByte;
-  LValue: LongWord;
+  LValue: Cardinal;
   LFractionX: Integer;
   LFractionY: Integer;
   LLastY: Integer;

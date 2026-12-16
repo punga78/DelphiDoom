@@ -1,5 +1,5 @@
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) mod mod_height;
+    spot := (Cardinal(frac) shr FRACBITS) mod mod_height;
 {$IFDEF SMALLSTEPOPTIMIZER}
     if lspot = spot then
     begin

@@ -32,12 +32,12 @@ type
     ///   The index of the color of the palette of the display (the one of the last SetPalette,
     ///   with the gamma) that is nearest to AColor, $00RRGGBB (V_FindAproxColorIndex on curpal)
     /// </summary>
-    function NearestColorInCurrentPalette(const AColor: LongWord): Integer;
+    function NearestColorInCurrentPalette(const AColor: Cardinal): Integer;
     /// <summary>
     ///   The index of the color of the palette of the game (default_palette, read at each call)
     ///   that is nearest to AColor, $00RRGGBB (V_FindAproxColorIndex on default_palette)
     /// </summary>
-    function NearestColorInDefaultPalette(const AColor: LongWord): Integer;
+    function NearestColorInDefaultPalette(const AColor: Cardinal): Integer;
     /// <summary>
     ///   Copies the 256 colors of the palette of the video, $00RRGGBB (videopal), to
     ///   ADestination, which holds 256 values

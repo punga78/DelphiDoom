@@ -28,8 +28,8 @@ type
   /// </remarks>
   TOggStream = class
   private
-    class function ExpandBody(const AState: POggStreamState; const ANeeded: Longint): Integer; static;
-    class function ExpandLacing(const AState: POggStreamState; const ANeeded: Longint): Integer; static;
+    class function ExpandBody(const AState: POggStreamState; const ANeeded: Integer): Integer; static;
+    class function ExpandLacing(const AState: POggStreamState; const ANeeded: Integer): Integer; static;
     class function FlushPage(const AState: POggStreamState; const APage: POggPage; AForce: Integer;
       const AFill: Integer): Integer; static;
     class function TakePacket(const AState: POggStreamState; const APacket: POggPacket;
@@ -45,7 +45,7 @@ type
 
     /// <summary>Submits a packet made of several blocks</summary>
     class function IoVecIn(const AState: POggStreamState; const AVectors: POggIoVec; const ACount: Integer;
-      const AEndOfStream: Longint; const AGranulePosition: Int64): Integer; static;
+      const AEndOfStream: Integer; const AGranulePosition: Int64): Integer; static;
     class function PacketIn(const AState: POggStreamState; const APacket: POggPacket): Integer; static;
 
     /// <summary>A page, even a short one, if there is any data</summary>
@@ -155,9 +155,9 @@ begin
   Result := 0;
 end;
 
-class function TOggStream.ExpandBody(const AState: POggStreamState; const ANeeded: Longint): Integer;
+class function TOggStream.ExpandBody(const AState: POggStreamState; const ANeeded: Integer): Integer;
 var
-  LStorage: Longint;
+  LStorage: Integer;
   LNew: Pointer;
 begin
   if AState.BodyStorage - ANeeded <= AState.BodyFill then
@@ -182,9 +182,9 @@ begin
   Result := 0;
 end;
 
-class function TOggStream.ExpandLacing(const AState: POggStreamState; const ANeeded: Longint): Integer;
+class function TOggStream.ExpandLacing(const AState: POggStreamState; const ANeeded: Integer): Integer;
 var
-  LStorage: Longint;
+  LStorage: Integer;
   LNew: Pointer;
 begin
   if AState.LacingStorage - ANeeded <= AState.LacingFill then
@@ -217,9 +217,9 @@ begin
 end;
 
 class function TOggStream.IoVecIn(const AState: POggStreamState; const AVectors: POggIoVec;
-  const ACount: Integer; const AEndOfStream: Longint; const AGranulePosition: Int64): Integer;
+  const ACount: Integer; const AEndOfStream: Integer; const AGranulePosition: Int64): Integer;
 var
-  LBytes, LLacingCount: Longint;
+  LBytes, LLacingCount: Integer;
   LIndex: Integer;
 begin
   if Check(AState) <> 0 then
@@ -232,9 +232,9 @@ begin
   begin
     if AVectors[LIndex].Length > MAX_LONG then
       Exit(-1);
-    if LBytes > MAX_LONG - Longint(AVectors[LIndex].Length) then
+    if LBytes > MAX_LONG - Integer(AVectors[LIndex].Length) then
       Exit(-1);
-    Inc(LBytes, Longint(AVectors[LIndex].Length));
+    Inc(LBytes, Integer(AVectors[LIndex].Length));
   end;
   LLacingCount := LBytes div FULL_SEGMENT + 1;
 
@@ -254,7 +254,7 @@ begin
   begin
     if AVectors[LIndex].Length > 0 then
       Move(PByte(AVectors[LIndex].Base)^, (AState.BodyData + AState.BodyFill)^, AVectors[LIndex].Length);
-    Inc(AState.BodyFill, Longint(AVectors[LIndex].Length));
+    Inc(AState.BodyFill, Integer(AVectors[LIndex].Length));
   end;
 
   // The lacing values of the packet: as many full segments as fit, then the rest
@@ -293,10 +293,10 @@ class function TOggStream.FlushPage(const AState: POggStreamState; const APage: 
   AForce: Integer; const AFill: Integer): Integer;
 var
   LIndex, LValues, LMaxValues, LBytes: Integer;
-  LAccumulated: Longint;
+  LAccumulated: Integer;
   LGranule: Int64;
   LPacketsDone, LPacketJustDone: Integer;
-  LSerial, LPageNumber: Longint;
+  LSerial, LPageNumber: Integer;
 begin
   LValues := 0;
   if AState.LacingFill > MAX_SEGMENTS then
@@ -467,13 +467,13 @@ end;
 class function TOggStream.PageIn(const AState: POggStreamState; const APage: POggPage): Integer;
 var
   LHeader, LBody: PByte;
-  LBodySize: Longint;
+  LBodySize: Integer;
   LSegmentPointer, LSegments, LIndex, LValue, LSaved: Integer;
   LVersion, LContinued, LBeginning, LEnd: Integer;
   LGranule: Int64;
   LSerial: Integer;
-  LPageNumber: Longint;
-  LReturnedLacing, LReturnedBody: Longint;
+  LPageNumber: Integer;
+  LReturnedLacing, LReturnedBody: Integer;
 begin
   LHeader := APage.Header;
   LBody := APage.Body;
@@ -615,7 +615,7 @@ class function TOggStream.TakePacket(const AState: POggStreamState; const APacke
   const AAdvance: Boolean): Integer;
 var
   LPointer, LSize, LValue: Integer;
-  LBytes: Longint;
+  LBytes: Integer;
   LEnd, LBeginning: Integer;
 begin
   LPointer := AState.LacingReturned;

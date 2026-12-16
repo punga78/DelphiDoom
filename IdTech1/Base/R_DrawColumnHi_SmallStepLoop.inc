@@ -1,8 +1,8 @@
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and and_mask;
+    spot := (Cardinal(frac) shr FRACBITS) and and_mask;
     if lspot = spot then
     begin
-      fraclimit2 := (LongWord(frac) and not (FRACUNIT - 1)) + FRACUNIT;
+      fraclimit2 := (Cardinal(frac) and not (FRACUNIT - 1)) + FRACUNIT;
       if fraclimit2 > fraclimit then
         fraclimit2 := fraclimit;
       while frac <= fraclimit2 do
