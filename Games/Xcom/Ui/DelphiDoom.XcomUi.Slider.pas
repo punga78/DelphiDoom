@@ -43,6 +43,7 @@ type
     procedure MousePress(AAction: TXcomAction); override;
     procedure MouseRelease(AAction: TXcomAction); override;
   public
+    /// <summary>Creates a slider of the given size at the given position.</summary>
     constructor Create(AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     destructor Destroy; override;
     procedure InitText(ABig, ASmall: TXcomFont; ALanguage: TXcomLanguage); override;
@@ -50,12 +51,17 @@ type
     procedure SetColor(AColor: Byte); override;
     function GetColor: Byte; override;
     procedure SetPalette(AColors: PXcomColor; AFirst: Integer = 0; ACount: Integer = 256); override;
+    /// <summary>Sets the range of the values and reapplies the current value.</summary>
     procedure SetRange(AMin, AMax: Integer);
+    /// <summary>Sets the value and moves the button accordingly.</summary>
     procedure SetValue(AValue: Integer);
+    /// <summary>Returns the value.</summary>
     function GetValue: Integer;
     procedure Blit(ATarget: TXcomSurface); override;
     procedure Handle(AAction: TXcomAction); override;
+    /// <summary>Registers the handler called when the value changes.</summary>
     procedure OnChange(const AHandler: TXcomActionHandler);
+    /// <summary>Button that is dragged along the slider.</summary>
     property Button: TXcomTextButton read FButton;
   end;
 

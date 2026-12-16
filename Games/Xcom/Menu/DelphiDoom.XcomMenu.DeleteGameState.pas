@@ -29,6 +29,7 @@ type
     procedure YesClick(AAction: TXcomAction);
     procedure NoClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the confirmation shown before deleting the given saved game.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const AFileName: string);
   end;
 

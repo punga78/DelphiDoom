@@ -41,9 +41,11 @@ type
     procedure ListMouseOver(AAction: TXcomAction);
     procedure ListMouseOut(AAction: TXcomAction);
   public
+    /// <summary>Creates the advanced options screen.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
     destructor Destroy; override;
     procedure Init; override;
+    /// <summary>List of the advanced options.</summary>
     property List: TXcomTextList read FList;
   end;
 

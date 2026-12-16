@@ -59,10 +59,13 @@ type
     procedure CaptureBaseline(AOptions: TXcomOptions; const ADocument: IYamlNode);
   public
     /// <param name="AAudit">Where the reads and writes are told; nil for nowhere (the default)</param>
+    /// <summary>Creates the store that keeps the options in a YAML file in the user folder.</summary>
     constructor Create(const AFiles: IXcomFileSystem; const AParser: IYamlParser; const AUserFolder: string;
       const AAudit: IXcomOptionsAudit = nil);
     destructor Destroy; override;
+    /// <summary>Loads the options from the file; the reason is written to the log.</summary>
     procedure Load(AOptions: TXcomOptions; const AReason: string = '');
+    /// <summary>Saves the options to the file; the reason is written to the log.</summary>
     procedure Save(AOptions: TXcomOptions; const AReason: string = '');
   end;
 

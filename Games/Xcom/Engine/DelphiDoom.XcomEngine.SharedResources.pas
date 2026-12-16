@@ -21,7 +21,9 @@ type
   /// </summary>
   TXcomVanillaSharedResources = class(TInterfacedObject, IXcomSharedResources)
   public
+    /// <summary>Returns the maximum number of shared sounds of the set.</summary>
     function MaxSharedSounds(const ASet: string): Integer;
+    /// <summary>Returns the maximum number of shared frames of the set.</summary>
     function MaxSharedFrames(const ASet: string): Integer;
   end;
 

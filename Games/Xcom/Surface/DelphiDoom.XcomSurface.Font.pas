@@ -61,8 +61,10 @@ type
     FSharesImages: Boolean;
     function EntryOf(ACode: Cardinal): TXcomFontChar;
   public
+    /// <summary>Creates an empty font.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Tells whether every character has the same width.</summary>
     property Monospace: Boolean read FMonospace write FMonospace;
     /// <summary>
     ///   The same characters at the resolution of the display (not in the C++; issue 184): nil, the default, for a
@@ -106,8 +108,11 @@ type
     function GetCharSize(ACode: Cardinal): TXcomRect;
     /// <summary>The rectangle of the character in its picture, or false if the font does not have it</summary>
     function TryGetChar(ACode: Cardinal; out AChar: TXcomFontChar): Boolean;
+    /// <summary>Returns the width of a character cell.</summary>
     function Width: Integer;
+    /// <summary>Returns the height of a character cell.</summary>
     function Height: Integer;
+    /// <summary>Returns the spacing between characters.</summary>
     function Spacing: Integer;
     /// <summary>How many pictures the font has (Font::_images.size())</summary>
     function ImageCount: Integer;

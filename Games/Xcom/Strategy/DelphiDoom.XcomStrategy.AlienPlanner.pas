@@ -39,6 +39,7 @@ type
     procedure GenerateSupplyMission(const ABase: TXcomAlienBase);
   public
     /// <param name="AThinker">Makes the missions think (not owned)</param>
+    /// <summary>Creates the planner of the alien missions for the saved game.</summary>
     constructor Create(const AGame: TXcomSavedGame; const ARuleset: TXcomRuleset; const ARandom: IXcomRandom;
       const AThinker: TXcomMissionThinker; const ASettings: IXcomStrategySettings);
     destructor Destroy; override;

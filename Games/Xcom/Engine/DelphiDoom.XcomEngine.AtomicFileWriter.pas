@@ -21,6 +21,7 @@ type
   TXcomAtomicFileWriter = class
   public
     /// <param name="ABeforeReplace">Called when the new file is complete and the old one is still in place (to keep a copy); nil for nothing</param>
+    /// <summary>Writes the bytes to the path through a temporary file so a failure never leaves a half-written file.</summary>
     class procedure Write(const AFiles: IXcomFileSystem; const APath: string; const ABytes: TBytes;
       const ABeforeReplace: TProc = nil); static;
   end;

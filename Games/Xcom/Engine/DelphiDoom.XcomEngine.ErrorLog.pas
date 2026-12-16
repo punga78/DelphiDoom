@@ -31,6 +31,7 @@ type
     /// <param name="AFiles">Where the file is (an IXcomAtomicFiles file system writes it in one step)</param>
     /// <param name="APath">The file of the errors</param>
     /// <param name="ANow">The date and time as text (the clock is not read here, so a test can fix it)</param>
+    /// <summary>Creates the log that appends timestamped errors to the given file.</summary>
     constructor Create(const AFiles: IXcomFileSystem; const APath: string; const ANow: TFunc<string>);
     /// <summary>The text of an entry, with the time of ANow</summary>
     function FormatEntry(const AEntry: TXcomErrorEntry): string;
@@ -38,6 +39,7 @@ type
     function Write(const AEntry: TXcomErrorEntry): Boolean;
     /// <summary>Why the last Write failed; empty when it wrote</summary>
     property LastError: string read FLastError;
+    /// <summary>Path of the log file.</summary>
     property Path: string read FPath;
   end;
 

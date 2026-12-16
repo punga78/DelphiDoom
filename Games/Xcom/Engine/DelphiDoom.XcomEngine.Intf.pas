@@ -22,6 +22,7 @@ type
     procedure SetMode(var AWidth, AHeight: Integer; AFullscreen: Boolean);
     /// <summary>Shows the picture (AWidth x AHeight pixels, rows from the top) with the palette</summary>
     procedure Present(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TXcomColors);
+    /// <summary>Sets the title of the game window.</summary>
     procedure SetTitle(const ATitle: string);
   end;
 
@@ -30,6 +31,7 @@ type
   ///   SetMode by the screen when the device has it
   /// </summary>
   IXcomWindowStyle = interface
+    /// <summary>Sets whether the window is borderless and whether it can be resized.</summary>
     ['{6E0B7C1D-93A4-4F5E-A2C8-1D7B5E90F3A2}']
     procedure SetWindowStyle(ABorderless, AResizable: Boolean);
   end;
@@ -41,6 +43,7 @@ type
   ///   (a borderless window); neither leaves the window where the system or the player put it
   /// </summary>
   IXcomWindowPlacement = interface
+    /// <summary>Sets the window position: fixed at the given point or centered.</summary>
     ['{9A4C27E1-60B5-4D38-8F12-176000000306}']
     procedure SetWindowPlacement(AFixed: Boolean; AX, AY: Integer; ACentered: Boolean);
   end;
@@ -119,14 +122,17 @@ type
 
   /// <summary>The full screen modes of the display (SDL_ListModes), from the largest to the smallest</summary>
   IXcomDisplayModes = interface
+    /// <summary>Returns the display modes available.</summary>
     ['{3F6D1B84-27A5-4E90-B3C8-9A1D5E7F20C6}']
     function Modes: TArray<TXcomDisplayMode>;
   end;
 
   /// <summary>The audio output; OpenXcom plays sounds and music through it (not used by the menus)</summary>
   IXcomAudioDevice = interface
+    /// <summary>Tells whether an audio output exists.</summary>
     ['{0C58D7E3-6B29-4A14-A3F0-9E81B2C45D76}']
     function IsAvailable: Boolean;
+    /// <summary>Sets the sound, music and interface volumes.</summary>
     procedure SetVolume(ASound, AMusic, AUi: Integer);
     /// <summary>Plays a WAV file now (the volume is already in the samples); a sound that is playing is replaced</summary>
     procedure PlayWave(const AWave: TBytes);
@@ -151,15 +157,20 @@ type
     function Open(ARate: Integer; const ASource: IXcomPcmSource): Boolean;
     /// <summary>Stops asking for samples and closes the device</summary>
     procedure Close;
+    /// <summary>Tells whether the output is open.</summary>
     function IsOpen: Boolean;
   end;
 
   /// <summary>The files of the game and of the user, by path (CrossPlatform of OpenXcom: fileExists, readFile...)</summary>
   IXcomFileSystem = interface
+    /// <summary>Tells whether a file exists.</summary>
     ['{7D2C6A15-E984-4B3F-A0D1-5F8B3E1C9A47}']
     function FileExists(const APath: string): Boolean;
+    /// <summary>Tells whether a folder exists.</summary>
     function FolderExists(const APath: string): Boolean;
+    /// <summary>Reads the whole file into a byte array.</summary>
     function ReadAll(const APath: string): TBytes;
+    /// <summary>Writes the byte array to a file, replacing its content.</summary>
     procedure WriteAll(const APath: string; const ABytes: TBytes);
     /// <summary>The names (without extension) of the files of a folder that have the extension, sorted</summary>
     function FolderContents(const AFolder, AExtension: string): TArray<string>;
@@ -167,6 +178,7 @@ type
 
   /// <summary>Where the log goes (Log(LOG_INFO))</summary>
   IXcomLog = interface
+    /// <summary>Writes a message with the given level to the log.</summary>
     ['{91F4A2B6-3D80-4E57-B1C9-6A07E5D83F12}']
     procedure Write(const ALevel, AMessage: string);
   end;

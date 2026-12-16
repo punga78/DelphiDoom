@@ -33,6 +33,7 @@ type
     FOnSurface: TXcomNotify;
   public
     /// <param name="AMaxFrameSkip">Options::maxFrameSkip, how many extra calls to catch up</param>
+    /// <summary>Creates the timer with its interval, driven by the given clock.</summary>
     constructor Create(const AClock: IClock; AInterval: Cardinal; AFrameSkipping: Boolean = False;
       AMaxFrameSkip: Integer = 0);
     /// <summary>Timer::start</summary>
@@ -41,14 +42,18 @@ type
     procedure Stop;
     /// <summary>Timer::getTime: milliseconds since the last tick, 0 if stopped</summary>
     function Time: Cardinal;
+    /// <summary>Tells whether the timer is running.</summary>
     function IsRunning: Boolean;
     /// <summary>
     ///   Timer::think. AIsCurrent tells whether the state is still the active one (Game::isState) so the loop
     ///   stops calling a state that a handler has popped; without it only one call per think is made
     /// </summary>
     procedure Think(ACallState, ACallSurface: Boolean; const AIsCurrent: TFunc<Boolean> = nil);
+    /// <summary>Sets the interval in milliseconds.</summary>
     procedure SetInterval(AInterval: Cardinal);
+    /// <summary>Registers the handler called when the timer fires for the state.</summary>
     procedure OnTimerState(const AHandler: TXcomNotify);
+    /// <summary>Registers the handler called when the timer fires for the surface.</summary>
     procedure OnTimerSurface(const AHandler: TXcomNotify);
   end;
 

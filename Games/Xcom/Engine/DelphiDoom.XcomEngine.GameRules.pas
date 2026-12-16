@@ -44,13 +44,17 @@ type
     procedure ApplyExtraSprites(const AName: string; var ASet: TXcomSurfaceSet);
     procedure LoadSubdivided(ASet: TXcomSurfaceSet; AStart, AWidth, AHeight, ASubX, ASubY: Integer; const APath: string);
   public
+    /// <summary>Creates the game rules over the file map, the game data and the file system.</summary>
     constructor Create(AMap: TXcomFileMap; const AGameData: IXcomGameData; const AFiles: IXcomFileSystem;
       const AParser: IYamlParser; APng: TPngClient; const AModFolder, AModId: string);
     destructor Destroy; override;
     /// <summary>Reads the .rul files of the mod folder, in the order of their names</summary>
     procedure Load;
+    /// <summary>Returns the loaded ruleset.</summary>
     function Ruleset: TXcomRuleset;
+    /// <summary>Returns the access to the files of the mods.</summary>
     function ModFiles: IXcomModFiles;
+    /// <summary>Returns the surface set with the given name.</summary>
     function GetSurfaceSet(const AName: string): TXcomSurfaceSet;
     /// <summary>
     ///   Mod::getSurface for an extra sprite with singleImage: the picture of the last file of the entry, with the

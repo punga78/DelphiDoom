@@ -21,7 +21,9 @@ type
     class function RoundHalfAway(AValue: Double): Double; static;
     /// <summary>Round(double) then the conversion to int</summary>
     class function RoundToInt(AValue: Double): Integer; static;
+    /// <summary>Limits an integer value to the range between the minimum and the maximum.</summary>
     class function Clamp(AValue, AMin, AMax: Integer): Integer; overload; static;
+    /// <summary>Limits a floating point value to the range between the minimum and the maximum.</summary>
     class function Clamp(AValue, AMin, AMax: Double): Double; overload; static;
     /// <summary>The cast (Uint16) of a double that is not negative: the low 16 bits of the truncated value</summary>
     class function ToWord(AValue: Double): Integer; static;

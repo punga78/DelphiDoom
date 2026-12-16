@@ -25,15 +25,25 @@ type
     function ChoicesOf(APart: Integer; out AChoices: IXcomExtraChoiceOptions): Boolean;
   public
     /// <param name="AParts">At least one</param>
+    /// <summary>Creates a set that presents the options of several parts as a single list.</summary>
     constructor Create(const AParts: TArray<IXcomExtraOptions>);
+    /// <summary>Returns the heading of the option set.</summary>
     function Heading: string;
+    /// <summary>Returns the total number of options of all parts.</summary>
     function Count: Integer;
+    /// <summary>Returns the title of the option at the index.</summary>
     function Title(AIndex: Integer): string;
+    /// <summary>Returns the description of the option at the index.</summary>
     function Description(AIndex: Integer): string;
+    /// <summary>Tells whether the option at the index is switched on.</summary>
     function IsOn(AIndex: Integer): Boolean;
+    /// <summary>Switches the option at the index on or off.</summary>
     procedure SetOn(AIndex: Integer; AValue: Boolean);
+    /// <summary>Returns the kind of control of the option at the index.</summary>
     function Kind(AIndex: Integer): TXcomExtraKind;
+    /// <summary>Steps the value of the option at the index in the given direction.</summary>
     procedure Step(AIndex, ADirection: Integer);
+    /// <summary>Discards the pending changes of every part.</summary>
     procedure Discard;
   end;
 

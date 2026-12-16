@@ -39,6 +39,7 @@ type
   TXcomFontSettingsReader = class sealed
   public
     /// <param name="ALog">Where the warnings go; nil for nowhere</param>
+    /// <summary>Reads the font overlay settings from a YAML document; problems are reported to the optional log.</summary>
     class function Read(const ADocument: IYamlNode; const ALog: IXcomLog = nil): TArray<TXcomFontOverlaySettings>;
       static;
   end;

@@ -24,9 +24,12 @@ type
   strict private
     FVersionText: string;
   public
+    /// <summary>Creates the navigator that opens the options screens of the menu.</summary>
     constructor Create(const AVersionText: string);
+    /// <summary>Creates the options screen of the given category.</summary>
     function CreateCategory(ACategory: TXcomOptionsCategory; AOrigin: TXcomOptionsOrigin;
       AHost: TXcomStateHost): TXcomState;
+    /// <summary>Restarts the options flow from its first screen.</summary>
     procedure Restart(AOrigin: TXcomOptionsOrigin; AHost: TXcomStateHost);
   end;
 

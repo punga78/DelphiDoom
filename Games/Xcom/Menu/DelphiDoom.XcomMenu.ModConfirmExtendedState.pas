@@ -33,9 +33,13 @@ type
     procedure YesClick(AAction: TXcomAction);
     procedure NoClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the confirmation about the required engine, running the callbacks for yes and no.</summary>
     constructor Create(AHost: TXcomStateHost; const AEngine: string; const AYes: TProc; const ANo: TProc = nil);
+    /// <summary>Button that confirms.</summary>
     property YesButton: TXcomTextButton read FBtnYes;
+    /// <summary>Button that cancels.</summary>
     property NoButton: TXcomTextButton read FBtnNo;
+    /// <summary>Title of the window.</summary>
     property Title: TXcomText read FTxtTitle;
   end;
 

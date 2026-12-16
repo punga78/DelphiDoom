@@ -31,7 +31,9 @@ type
   public
     /// <summary>Without ARandom the popup sound is chosen with System.Random</summary>
     constructor Create(AHost: TXcomStateHost; const ARandom: TXcomUiRandom = nil);
+    /// <summary>Plays the sound of a button being pressed.</summary>
     procedure PlayButtonPress;
+    /// <summary>Plays the sound of a window popping up.</summary>
     procedure PlayWindowPopup;
   end;
 

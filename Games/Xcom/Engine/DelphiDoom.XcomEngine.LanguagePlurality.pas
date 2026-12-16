@@ -23,6 +23,7 @@ type
   strict private
     FRule: TXcomPluralRule;
   public
+    /// <summary>Creates the plurality helper for a plural rule.</summary>
     constructor Create(ARule: TXcomPluralRule);
     /// <summary>LanguagePlurality::create: the rule of the language id (English-like when unknown)</summary>
     class function ForLanguage(const ALanguage: string): TXcomLanguagePlurality; static;

@@ -33,10 +33,14 @@ type
   public
     /// <param name="AFolders">The folders that hold mods, in order: the standard one, then the one of the user</param>
     /// <param name="AInstalled">The ids of the master mods whose game data is installed (xcom1, xcom2)</param>
+    /// <summary>Creates the catalog from the mod folders to scan, the installed mods and the parser of the metadata files.</summary>
     constructor Create(const AFolders, AInstalled: TArray<string>; const AParser: IYamlParser);
     destructor Destroy; override;
+    /// <summary>Rescans the mod folders and updates the list of mod settings.</summary>
     procedure Refresh(var AMods: TArray<TXcomModSetting>);
+    /// <summary>Looks up the metadata of a mod by identifier; returns False when it is unknown.</summary>
     function TryGetInfo(const AId: string; out AInfo: TXcomModInfo): Boolean;
+    /// <summary>Returns the identifier of the master mod that is currently active.</summary>
     function ActiveMaster: string;
   end;
 

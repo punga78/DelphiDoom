@@ -37,6 +37,7 @@ type
     procedure ModsClick(AAction: TXcomAction);
     procedure QuitClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the main menu showing the version text.</summary>
     constructor Create(AHost: TXcomStateHost; const AVersionText: string);
   end;
 

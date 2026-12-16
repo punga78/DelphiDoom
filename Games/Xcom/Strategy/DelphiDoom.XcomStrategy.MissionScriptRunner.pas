@@ -38,6 +38,7 @@ type
       out ARegion: string): Boolean;
     function ProcessCommand(const ACommand: TXcomRuleMissionScript): Boolean;
   public
+    /// <summary>Creates the runner of the mission scripts for the saved game.</summary>
     constructor Create(const AGame: TXcomSavedGame; const ARuleset: TXcomRuleset; const ARandom: IXcomRandom);
     /// <summary>determineAlienMissions: runs the scripts of the month that has begun</summary>
     procedure DetermineAlienMissions;

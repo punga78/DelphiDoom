@@ -19,6 +19,7 @@ type
   ///   as chosen, in words that mean something to a player (the log has the technical ones)
   /// </summary>
   IXcomFontNotices = interface
+    /// <summary>Returns the notices produced by the last font reload.</summary>
     ['{7F3B1C90-5A2E-4D67-8B14-183000000025}']
     function Notices: TArray<string>;
   end;
@@ -33,6 +34,7 @@ type
     ///   What the user has to be told, one text for each font of the system that could not be used as chosen (not
     ///   installed, too large for the cells of the game); empty when everything was applied
     /// </returns>
+    /// <summary>Reloads the fonts into the resources and returns the notices about the problems found.</summary>
     function Reload(const AResources: IXcomResources): TArray<string>;
   end;
 

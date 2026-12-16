@@ -27,15 +27,23 @@ type
     FPresented: Integer;
     FTitle: string;
   public
+    /// <summary>Sets the video mode, keeping the requested size.</summary>
     procedure SetMode(var AWidth, AHeight: Integer; AFullscreen: Boolean);
+    /// <summary>Stores the indexed frame and its palette.</summary>
     procedure Present(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TXcomColors);
+    /// <summary>Stores the window title.</summary>
     procedure SetTitle(const ATitle: string);
+    /// <summary>Indexed pixels of the last frame.</summary>
     property Pixels: TBytes read FPixels;
+    /// <summary>Width of the last frame.</summary>
     property Width: Integer read FWidth;
+    /// <summary>Height of the last frame.</summary>
     property Height: Integer read FHeight;
+    /// <summary>Palette of the last frame.</summary>
     property Palette: TXcomColors read FPalette;
     /// <summary>How many pictures were presented</summary>
     property Presented: Integer read FPresented;
+    /// <summary>Window title last set.</summary>
     property Title: string read FTitle;
   end;
 

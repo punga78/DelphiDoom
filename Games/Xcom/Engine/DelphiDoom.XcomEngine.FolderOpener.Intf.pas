@@ -14,6 +14,7 @@ interface
 type
   /// <summary>Shows a folder to the user (the file explorer); the menus never open a window themselves</summary>
   IXcomFolderOpener = interface
+    /// <summary>Opens a folder in the file browser of the operating system.</summary>
     ['{6A1D9B58-2E47-4C0F-9F3A-7B5C8E1D4A62}']
     procedure Open(const APath: string);
   end;

@@ -34,8 +34,11 @@ type
     function Folder: string;
   public
     /// <param name="ACommonFolder">The common folder of the data (it has Shaders, Language...)</param>
+    /// <summary>Creates the catalog that reads shader files from the common folder.</summary>
     constructor Create(const ACommonFolder: string; const AFiles: IXcomFileSystem);
+    /// <summary>Lists the shader files available.</summary>
     function Files: TArray<string>;
+    /// <summary>Reads a shader file; returns False when it cannot be read.</summary>
     function TryRead(const APath: string; out ABytes: TBytes): Boolean;
   end;
 

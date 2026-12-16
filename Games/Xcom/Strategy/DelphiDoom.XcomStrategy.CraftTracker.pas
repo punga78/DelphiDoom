@@ -41,6 +41,7 @@ type
     function DogfightLimitReached: Boolean;
     procedure ReachUfo(const ACraft: TXcomCraft; const AUfo: TXcomUfo);
   public
+    /// <summary>Creates the tracker that moves the crafts of the saved game.</summary>
     constructor Create(const AGame: TXcomSavedGame; const ARuleset: TXcomRuleset; const ARandom: IXcomRandom;
       const ALand: IXcomLandMap; const AEvents: IXcomGeoscapeEvents);
     /// <summary>The craft loop of time5Seconds</summary>

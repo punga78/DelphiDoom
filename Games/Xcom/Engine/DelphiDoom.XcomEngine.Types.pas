@@ -37,6 +37,7 @@ type
     /// <summary>The size of the window for a resize</summary>
     Width: Integer;
     Height: Integer;
+    /// <summary>Creates an input event of the given kind.</summary>
     class function Make(AKind: TXcomEventKind): TXcomInputEvent; static;
   end;
 

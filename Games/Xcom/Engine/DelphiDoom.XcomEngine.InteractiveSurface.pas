@@ -51,32 +51,44 @@ type
     procedure KeyboardRelease(AAction: TXcomAction); virtual;
     property ButtonsPressed: Integer read FButtonsPressed write FButtonsPressed;
   public
+    /// <summary>Creates a surface of the given size at the given position.</summary>
     constructor Create(AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     destructor Destroy; override;
     /// <summary>
     ///   InteractiveSurface::isButtonHandled: some handler is set for the button (or for any button when 0)
     /// </summary>
     function IsButtonHandled(AButton: Integer = 0): Boolean; virtual;
+    /// <summary>Tells whether the given mouse button is currently pressed on the surface.</summary>
     function IsButtonPressed(AButton: Integer = 0): Boolean;
+    /// <summary>Records whether the given mouse button is pressed on the surface.</summary>
     procedure SetButtonPressed(AButton: Integer; APressed: Boolean);
     /// <summary>InteractiveSurface::handle: decides what the action means for this surface and calls the handlers</summary>
     procedure Handle(AAction: TXcomAction); virtual;
+    /// <summary>Gives or removes the keyboard focus.</summary>
     procedure SetFocus(AFocus: Boolean); virtual;
+    /// <summary>Tells whether the surface has the keyboard focus.</summary>
     function IsFocused: Boolean;
     /// <summary>InteractiveSurface::unpress: releases a pressed button without a real release event</summary>
     procedure Unpress; virtual;
+    /// <summary>Registers the handler called when the mouse button is clicked on the surface.</summary>
     procedure OnMouseClick(const AHandler: TXcomActionHandler; AButton: Integer = XCOM_BUTTON_LEFT);
     /// <summary>onMousePress and onMouseRelease: button 0 (the default, as in the C++) is any button</summary>
     procedure OnMousePress(const AHandler: TXcomActionHandler; AButton: Integer = 0);
+    /// <summary>Registers the handler called when the mouse button is released on the surface.</summary>
     procedure OnMouseRelease(const AHandler: TXcomActionHandler; AButton: Integer = 0);
+    /// <summary>Registers the handler called when the mouse enters the surface.</summary>
     procedure OnMouseIn(const AHandler: TXcomActionHandler);
+    /// <summary>Registers the handler called while the mouse is over the surface.</summary>
     procedure OnMouseOver(const AHandler: TXcomActionHandler);
+    /// <summary>Registers the handler called when the mouse leaves the surface.</summary>
     procedure OnMouseOut(const AHandler: TXcomActionHandler);
     /// <summary>A key of 0 (SDLK_UNKNOWN) is ignored; XCOM_KEY_ANY catches every key</summary>
     procedure OnKeyboardPress(const AHandler: TXcomActionHandler; AKey: Integer = XCOM_KEY_ANY);
+    /// <summary>Registers the handler called when a key is released.</summary>
     procedure OnKeyboardRelease(const AHandler: TXcomActionHandler; AKey: Integer = XCOM_KEY_ANY);
     /// <summary>InteractiveSurface::setListButton: the surface tracks the buttons while the mouse moves over it</summary>
     procedure SetListButton;
+    /// <summary>Tells whether the mouse is over the surface.</summary>
     function IsHovered: Boolean;
   end;
 

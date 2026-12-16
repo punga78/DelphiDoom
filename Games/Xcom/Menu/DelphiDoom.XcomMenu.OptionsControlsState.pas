@@ -35,9 +35,11 @@ type
     procedure ListClick(AAction: TXcomAction);
     procedure ListKeyPress(AAction: TXcomAction);
   public
+    /// <summary>Creates the controls options screen.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
     destructor Destroy; override;
     procedure Init; override;
+    /// <summary>List of the controls.</summary>
     property List: TXcomTextList read FList;
   end;
 

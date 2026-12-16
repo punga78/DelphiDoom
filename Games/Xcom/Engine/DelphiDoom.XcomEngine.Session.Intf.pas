@@ -19,6 +19,7 @@ type
   IXcomNewGameStarter = interface
     ['{4A9E21C7-5D03-4B86-A1F8-6C27E0B93D15}']
     /// <param name="ADifficulty">0 (beginner) to 4 (superhuman)</param>
+    /// <summary>Starts a new game with the given difficulty level.</summary>
     procedure StartNewGame(ADifficulty: Integer; AIronman: Boolean);
   end;
 
@@ -28,6 +29,7 @@ type
   ///   the message goes in the error window. The menu does not know the geoscape: the program gives the game this
   /// </summary>
   IXcomSavedGameLoader = interface
+    /// <summary>Loads the saved game with the given file name.</summary>
     ['{4A9E21C7-5D03-4B86-A1F8-6C27E0B93D16}']
     procedure LoadGame(const AFileName: string);
   end;
@@ -38,10 +40,12 @@ type
   ///   leaving it for the main menu. The menu does not know the saved game: the program gives the game this
   /// </summary>
   IXcomSavedGameSaver = interface
+    /// <summary>Tells whether the game is in ironman mode.</summary>
     ['{4A9E21C7-5D03-4B86-A1F8-6C27E0B93D17}']
     function IsIronman: Boolean;
     /// <summary>SavedGame::setName</summary>
     procedure SetName(const AName: string);
+    /// <summary>Returns the name of the saved game.</summary>
     function GetName: string;
     /// <summary>SavedGame::save: an error is an exception whose message the error window shows</summary>
     procedure SaveGame(const AFileName: string);
@@ -55,6 +59,7 @@ type
   ///   program gives the game the object that opens it
   /// </summary>
   IXcomNewBattleOpener = interface
+    /// <summary>Opens a new battle.</summary>
     ['{7E3B90D4-1C68-4A25-B9F0-176000000303}']
     procedure OpenNewBattle;
   end;

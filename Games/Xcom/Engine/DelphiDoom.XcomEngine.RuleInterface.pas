@@ -41,15 +41,20 @@ type
     FElements: TDictionary<string, TXcomInterfaceElement>;
     class function ReadPair(const ANode: IYamlNode; out AFirst, ASecond: Integer): Boolean; static;
   public
+    /// <summary>Creates the interface rule of the given type.</summary>
     constructor Create(const AType: string);
     destructor Destroy; override;
     /// <summary>RuleInterface::load: the fields that the node has replace the ones already there</summary>
     procedure Load(const ANode: IYamlNode);
     /// <summary>RuleInterface::getElement: false when the interface has no such element</summary>
     function TryGetElement(const AId: string; out AElement: TXcomInterfaceElement): Boolean;
+    /// <summary>Type of the interface.</summary>
     property InterfaceType: string read FType;
+    /// <summary>Name of the palette used by the interface.</summary>
     property Palette: string read FPalette;
+    /// <summary>Type of the parent interface.</summary>
     property Parent: string read FParent;
+    /// <summary>Music played with the interface.</summary>
     property Music: string read FMusic;
   end;
 

@@ -34,6 +34,7 @@ type
     procedure Pause;
     /// <summary>Music::resume</summary>
     procedure Resume;
+    /// <summary>Tells whether a track is currently playing.</summary>
     function IsPlaying: Boolean;
     /// <summary>Mix_GetMusicType as the audio options screen shows it ('Adlib' while no digital file plays)</summary>
     function CurrentFormat: string;

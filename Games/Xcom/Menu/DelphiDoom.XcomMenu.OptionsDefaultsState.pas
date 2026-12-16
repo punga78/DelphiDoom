@@ -32,6 +32,7 @@ type
     procedure YesClick(AAction: TXcomAction);
     procedure NoClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the confirmation of the restore of the default options; the handler runs on OK.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const AOnOk: TXcomActionHandler);
   end;
 

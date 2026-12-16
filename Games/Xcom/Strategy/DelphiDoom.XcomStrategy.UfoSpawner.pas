@@ -32,6 +32,7 @@ type
     procedure RaiseMissionError(const AMission: TXcomAlienMission; AZone: Cardinal; const ARegion: TXcomRuleRegion);
     function FindMarkedBase(const AGame: TXcomSavedGame; const ARegion: TXcomRuleRegion): TXcomBase;
   public
+    /// <summary>Creates the spawner of the UFOs.</summary>
     constructor Create(const ARuleset: TXcomRuleset; const ALand: IXcomLandMap; const ARandom: IXcomRandom);
     /// <summary>The rules of a region by name; an unknown one is EXcomStrategyException (Mod::getRegion with error)</summary>
     function Region(const AName: string): TXcomRuleRegion;

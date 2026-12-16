@@ -32,21 +32,33 @@ type
     FSender: TObject;
     FButtonMask: Integer;
   public
+    /// <summary>Creates an action from an input event, the current screen scale and the letterbox black bands.</summary>
     constructor Create(const AEvent: TXcomInputEvent; AScaleX, AScaleY: Double; ATopBlackBand, ALeftBlackBand: Integer);
     /// <summary>The event; it can be changed (the list buttons rewrite the button of a motion event)</summary>
     function Details: PXcomInputEvent;
+    /// <summary>Returns the horizontal screen scale factor.</summary>
     function XScale: Double;
+    /// <summary>Returns the vertical screen scale factor.</summary>
     function YScale: Double;
     /// <summary>Action::setMouseAction</summary>
     procedure SetMouseAction(AMouseX, AMouseY, ASurfaceX, ASurfaceY: Integer);
+    /// <summary>Tells whether the action comes from the mouse.</summary>
     function IsMouseAction: Boolean;
+    /// <summary>Returns the height in pixels of the black band above the game area.</summary>
     function TopBlackBand: Integer;
+    /// <summary>Returns the width in pixels of the black band left of the game area.</summary>
     function LeftBlackBand: Integer;
+    /// <summary>Returns the mouse X position in game coordinates.</summary>
     function XMouse: Integer;
+    /// <summary>Returns the mouse Y position in game coordinates.</summary>
     function YMouse: Integer;
+    /// <summary>Returns the mouse X position in game coordinates as a fractional value.</summary>
     function AbsoluteXMouse: Double;
+    /// <summary>Returns the mouse Y position in game coordinates as a fractional value.</summary>
     function AbsoluteYMouse: Double;
+    /// <summary>Returns the mouse X movement since the previous event in game coordinates.</summary>
     function RelativeXMouse: Double;
+    /// <summary>Returns the mouse Y movement since the previous event in game coordinates.</summary>
     function RelativeYMouse: Double;
     /// <summary>The InteractiveSurface that handles the action (TObject: the surface unit uses this one)</summary>
     property Sender: TObject read FSender write FSender;

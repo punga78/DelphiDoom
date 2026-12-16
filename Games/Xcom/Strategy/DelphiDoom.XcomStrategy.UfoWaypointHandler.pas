@@ -35,6 +35,7 @@ type
     procedure ReplaceWithSite(const AMission: TXcomAlienMission; const AUfo: TXcomUfo; const AGame: TXcomSavedGame;
       const ARegion: TXcomRuleRegion; const AWave: TXcomMissionWave; ACurrentWaypoint: Integer);
   public
+    /// <summary>Creates the handler of the waypoints of the UFOs.</summary>
     constructor Create(const ARuleset: TXcomRuleset; const ALand: IXcomLandMap; const ASpawner: TXcomUfoSpawner;
       const ASites: TXcomMissionSites);
     /// <summary>

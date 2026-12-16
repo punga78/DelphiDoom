@@ -33,9 +33,12 @@ type
     /// <summary>Runs the loader and keeps what it gives or the message of its error; true if it worked</summary>
     function RunLoader: Boolean;
   public
+    /// <summary>Creates the task that loads the game data through the given loader.</summary>
     constructor Create(const ALoader: IXcomGameLoader);
     destructor Destroy; override;
+    /// <summary>Starts the loading.</summary>
     procedure Start; virtual; abstract;
+    /// <summary>Returns the current status of the loading.</summary>
     function Status: TXcomLoadStatus; virtual; abstract;
     /// <summary>The text of the error when the status is lsFailed</summary>
     function Error: string;

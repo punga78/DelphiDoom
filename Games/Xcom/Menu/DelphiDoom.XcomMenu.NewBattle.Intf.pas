@@ -54,6 +54,7 @@ type
     ['{B2A74E19-6C05-4D83-9E1F-176000000302}']
     /// <summary>The document of the file; nil when there is none or it cannot be read</summary>
     function Load: IYamlNode;
+    /// <summary>Saves the new battle settings.</summary>
     procedure Save(const ADocument: IYamlNode);
   end;
 

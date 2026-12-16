@@ -22,12 +22,15 @@ type
     ['{7F3B1C90-5A2E-4D67-8B14-183000000010}']
     /// <summary>The title of the section</summary>
     function Heading: string;
+    /// <summary>Returns the number of options.</summary>
     function Count: Integer;
     /// <summary>The text of the row</summary>
     function Title(AIndex: Integer): string;
     /// <summary>The text of the tooltip</summary>
     function Description(AIndex: Integer): string;
+    /// <summary>Tells whether the option at the index is switched on.</summary>
     function IsOn(AIndex: Integer): Boolean;
+    /// <summary>Switches the option at the index on or off.</summary>
     procedure SetOn(AIndex: Integer; AValue: Boolean);
   end;
 

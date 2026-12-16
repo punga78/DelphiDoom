@@ -36,13 +36,16 @@ type
     procedure ScreenClick(AAction: TXcomAction);
     procedure ScreenSkip(AAction: TXcomAction);
   public
+    /// <summary>Creates the state that shows a slideshow from the cutscene catalog.</summary>
     constructor Create(AHost: TXcomStateHost; const ACatalog: IXcomCutsceneCatalog;
       const AHeader: TXcomSlideshowHeader; const ASlides: TArray<TXcomSlideshowSlide>);
     destructor Destroy; override;
     procedure Think; override;
     /// <summary>The slide on the screen (-1 before the first, the count after the last)</summary>
     property CurrentScreen: Integer read FCurrentScreen;
+    /// <summary>Returns the caption of the slide at the index.</summary>
     function Caption(AIndex: Integer): TXcomText;
+    /// <summary>Returns the surface of the slide at the index.</summary>
     function Slide(AIndex: Integer): TXcomInteractiveSurface;
   end;
 

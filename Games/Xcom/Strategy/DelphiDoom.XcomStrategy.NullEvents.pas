@@ -22,30 +22,53 @@ type
   /// </summary>
   TXcomNullGeoscapeEvents = class(TInterfacedObject, IXcomGeoscapeEvents)
   public
+    /// <summary>Does nothing.</summary>
     procedure GameLost; virtual;
+    /// <summary>Does nothing.</summary>
     procedure UfoDetected(const AUfo: TXcomUfo; AHyperDetected: Boolean); virtual;
+    /// <summary>Does nothing.</summary>
     procedure UfoLost(const AUfo: TXcomUfo); virtual;
+    /// <summary>Does nothing.</summary>
     procedure MissionDetected(const ASite: TXcomMissionSite); virtual;
+    /// <summary>Does nothing.</summary>
     procedure BaseAttacked(const ABase: TXcomBase; const AUfo: TXcomUfo); virtual;
+    /// <summary>Does nothing.</summary>
     procedure CraftNeedsOrders(const ACraft: TXcomCraft; const AWaypoint: TXcomWaypoint); virtual;
+    /// <summary>Does nothing.</summary>
     procedure DogfightRequested(const ACraft: TXcomCraft; const AUfo: TXcomUfo); virtual;
+    /// <summary>Does nothing.</summary>
     procedure DogfightImpossible(const ACraft: TXcomCraft; const AReason: string); virtual;
+    /// <summary>Returns -1.</summary>
     function ActiveDogfights: Integer; virtual;
+    /// <summary>Does nothing.</summary>
     procedure UfoRemoving(const AUfo: TXcomUfo); virtual;
+    /// <summary>Does nothing.</summary>
     procedure LandingPossible(const ACraft: TXcomCraft; const ATarget: TXcomTarget); virtual;
+    /// <summary>Does nothing.</summary>
     procedure CraftPatrolling(const ACraft: TXcomCraft); virtual;
+    /// <summary>Does nothing.</summary>
     procedure LowFuel(const ACraft: TXcomCraft); virtual;
+    /// <summary>Does nothing.</summary>
     procedure CraftShortage(const ABase: TXcomBase; const ACraft: TXcomCraft; const AItem: string;
       ARearming: Boolean); virtual;
+    /// <summary>Does nothing.</summary>
     procedure ItemsArriving; virtual;
+    /// <summary>Does nothing.</summary>
     procedure ProductionFinished(const ABase: TXcomBase; const AProductionName: string;
       AProgress: TXcomProductionProgress); virtual;
+    /// <summary>Does nothing.</summary>
     procedure FacilityBuilt(const ABase: TXcomBase; const AFacility: TXcomBaseFacility); virtual;
+    /// <summary>Does nothing.</summary>
     procedure ResearchFinished(const ABase: TXcomBase; const AResearchName: string); virtual;
+    /// <summary>Does nothing.</summary>
     procedure ResearchCompleted(const ABase: TXcomBase; const AOutcome: TXcomResearchOutcome); virtual;
+    /// <summary>Does nothing.</summary>
     procedure StorageExceeded(const ABase: TXcomBase); virtual;
+    /// <summary>Does nothing.</summary>
     procedure AlienBaseDiscovered(const ABase: TXcomAlienBase); virtual;
+    /// <summary>Does nothing.</summary>
     procedure AutosaveDue(AIronman: Boolean); virtual;
+    /// <summary>Does nothing.</summary>
     procedure MonthlyReport(APsiTraining: Boolean); virtual;
   end;
 

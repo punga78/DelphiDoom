@@ -55,6 +55,7 @@ type
     procedure SoundVolumeRelease(AAction: TXcomAction);
     procedure UiVolumeRelease(AAction: TXcomAction);
   public
+    /// <summary>Creates the audio options screen.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
   end;
 

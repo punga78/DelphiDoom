@@ -92,24 +92,36 @@ type
     function _AddRef: Integer; stdcall;
     function _Release: Integer; stdcall;
   public
+    /// <summary>Creates a list of the given size and position that follows the options and the clock.</summary>
     constructor Create(AOptions: TXcomOptions; const AClock: IClock; AWidth, AHeight: Integer; AX: Integer = 0;
       AY: Integer = 0);
     destructor Destroy; override;
+    /// <summary>Returns the left edge of the arrows column.</summary>
     function GetArrowsLeftEdge: Integer;
+    /// <summary>Returns the right edge of the arrows column.</summary>
     function GetArrowsRightEdge: Integer;
     procedure Unpress; override;
+    /// <summary>Sets the color of one cell.</summary>
     procedure SetCellColor(ARow, AColumn: Integer; AColor: Byte);
+    /// <summary>Sets the color of every cell of a row.</summary>
     procedure SetRowColor(ARow: Integer; AColor: Byte);
+    /// <summary>Returns the text of a cell.</summary>
     function GetCellText(ARow, AColumn: Integer): string;
+    /// <summary>Sets the text of a cell.</summary>
     procedure SetCellText(ARow, AColumn: Integer; const AText: string);
+    /// <summary>Returns the X position of a column.</summary>
     function GetColumnX(AColumn: Integer): Integer;
+    /// <summary>Returns the Y position of a row.</summary>
     function GetRowY(ARow: Integer): Integer;
+    /// <summary>Returns the height in pixels of the text of a row.</summary>
     function GetTextHeight(ARow: Integer): Integer;
+    /// <summary>Returns the number of text lines of a row.</summary>
     function GetNumTextLines(ARow: Integer): Integer;
     /// <summary>TextList::getTexts: the number of rows of cells</summary>
     function GetTexts: Integer;
     /// <summary>TextList::getRows: the number of visual rows (a wrapped cell counts more than once)</summary>
     function GetRows: Integer;
+    /// <summary>Returns the number of rows visible at once.</summary>
     function GetVisibleRows: Integer;
     /// <summary>addRow(cols, ...): the cells of the row; an empty array adds one empty cell</summary>
     procedure AddRow(const ACells: array of string);
@@ -121,44 +133,71 @@ type
     procedure SetColor(AColor: Byte); override;
     function GetColor: Byte; override;
     procedure SetSecondaryColor(AColor: Byte); override;
+    /// <summary>Returns the secondary color.</summary>
     function GetSecondaryColor: Byte;
+    /// <summary>Sets whether the text wraps.</summary>
     procedure SetWordWrap(AWrap: Boolean);
     procedure SetHighContrast(AContrast: Boolean); override;
     /// <summary>AColumn -1 sets every column</summary>
     procedure SetAlign(AAlign: TXcomTextHAlign; AColumn: Integer = -1);
+    /// <summary>Sets whether a dot is drawn in the cells.</summary>
     procedure SetDot(ADot: Boolean);
+    /// <summary>Sets whether the rows can be selected.</summary>
     procedure SetSelectable(ASelectable: Boolean);
+    /// <summary>Selects the big font.</summary>
     procedure SetBig;
+    /// <summary>Selects the small font.</summary>
     procedure SetSmall;
+    /// <summary>Sets whether the text is condensed.</summary>
     procedure SetCondensed(ACondensed: Boolean);
     /// <summary>The picture the selector and the scroll bar track are made of (not owned)</summary>
     procedure SetBackground(ABackground: TXcomSurface);
     /// <summary>The visual row of the selected row of cells, -1 if there is none</summary>
     function GetSelectedRow: Integer;
+    /// <summary>Sets the margin of the text.</summary>
     procedure SetMargin(AMargin: Integer);
+    /// <summary>Returns the margin of the text.</summary>
     function GetMargin: Integer;
+    /// <summary>Sets the color of the arrows.</summary>
     procedure SetArrowColor(AColor: Byte);
+    /// <summary>Sets the position and the orientation of the column of arrows.</summary>
     procedure SetArrowColumn(APos: Integer; AType: TXcomArrowOrientation);
+    /// <summary>Registers the handler called when the left arrow is clicked.</summary>
     procedure OnLeftArrowClick(const AHandler: TXcomActionHandler);
+    /// <summary>Registers the handler called when the left arrow is pressed.</summary>
     procedure OnLeftArrowPress(const AHandler: TXcomActionHandler);
+    /// <summary>Registers the handler called when the left arrow is released.</summary>
     procedure OnLeftArrowRelease(const AHandler: TXcomActionHandler);
+    /// <summary>Registers the handler called when the right arrow is clicked.</summary>
     procedure OnRightArrowClick(const AHandler: TXcomActionHandler);
+    /// <summary>Registers the handler called when the right arrow is pressed.</summary>
     procedure OnRightArrowPress(const AHandler: TXcomActionHandler);
+    /// <summary>Registers the handler called when the right arrow is released.</summary>
     procedure OnRightArrowRelease(const AHandler: TXcomActionHandler);
+    /// <summary>Removes every row from the list.</summary>
     procedure ClearList;
+    /// <summary>Scrolls up by one row, or to the top.</summary>
     procedure ScrollUp(AToMax: Boolean; AByWheel: Boolean = False);
+    /// <summary>Scrolls down by one row, or to the bottom.</summary>
     procedure ScrollDown(AToMax: Boolean; AByWheel: Boolean = False);
+    /// <summary>Sets whether the list scrolls and the distance of the scroll bar from the list.</summary>
     procedure SetScrolling(AScrolling: Boolean; AScrollPos: Integer = 4);
     procedure Draw; override;
     procedure Blit(ATarget: TXcomSurface); override;
     procedure Think; override;
     procedure Handle(AAction: TXcomAction); override;
+    /// <summary>Returns the index of the first visible row.</summary>
     function GetScroll: Integer;
+    /// <summary>Scrolls to the given row.</summary>
     procedure ScrollTo(AScroll: Integer);
+    /// <summary>Links the list to the combo box that owns it.</summary>
     procedure SetComboBox(const AComboBox: IXcomComboBoxLink);
+    /// <summary>Tells whether the list belongs to a combo box.</summary>
     function HasComboBox: Boolean;
     procedure SetBorderColor(AColor: Byte); override;
+    /// <summary>Returns the color of the scroll bar.</summary>
     function GetScrollbarColor: Byte;
+    /// <summary>Sets whether the list is drawn flooded.</summary>
     procedure SetFlooding(AFlooding: Boolean);
   end;
 

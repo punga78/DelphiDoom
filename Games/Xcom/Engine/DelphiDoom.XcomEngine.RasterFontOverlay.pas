@@ -42,8 +42,10 @@ type
     ///   With ALayers: the fonts also get their characters at the resolution of the display (IXcomFontDetail),
     ///   for a screen that composes in true color at a whole scale. nil, the default: only the pictures
     /// </param>
+    /// <summary>Creates the overlay from the font settings and the glyph rasterizer factory.</summary>
     constructor Create(const ASettings: TArray<TXcomFontOverlaySettings>; const AFactory: IXcomGlyphRasterizerFactory;
       const ALog: IXcomLog; const ADisplay: IXcomDetailLayers = nil; const ALayers: IXcomInkLayers = nil);
+    /// <summary>Applies the overlay to a font, replacing the glyphs the settings ask for.</summary>
     procedure Apply(const AFontId: string; AFont: TXcomFont);
     /// <summary>What the player is told (IXcomFontNotices): the fonts that could not be used as chosen</summary>
     function Notices: TArray<string>;

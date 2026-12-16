@@ -77,12 +77,14 @@ type
     procedure Finish;
     procedure PaletteChanged(AFirst, ACount: Integer);
   public
+    /// <summary>Creates the state that plays a video from the cutscene catalog.</summary>
     constructor Create(AHost: TXcomStateHost; const ACatalog: IXcomCutsceneCatalog;
       const AVideos, ATracks: TArray<string>; AUseUfoAudioSequence: Boolean);
     destructor Destroy; override;
     procedure Init; override;
     procedure Think; override;
     procedure Handle(AAction: TXcomAction); override;
+    /// <summary>Current phase of the playback.</summary>
     property Phase: TXcomVideoPhase read FPhase;
     /// <summary>The frames drawn so far, of all the videos</summary>
     property FramesShown: Integer read FFramesShown;

@@ -27,12 +27,16 @@ type
     FMaxSharedFrames: Integer;
     FFrames: TObjectDictionary<Integer, TXcomSurface>;
   public
+    /// <summary>Creates a surface set with the given frame size.</summary>
     constructor Create(AWidth, AHeight: Integer);
     destructor Destroy; override;
     /// <summary>The copy constructor: every frame is cloned</summary>
     function Clone: TXcomSurfaceSet;
+    /// <summary>Width of a frame.</summary>
     property Width: Integer read FWidth;
+    /// <summary>Height of a frame.</summary>
     property Height: Integer read FHeight;
+    /// <summary>Maximum number of frames shared with other sets.</summary>
     property MaxSharedFrames: Integer read FMaxSharedFrames write FMaxSharedFrames;
     /// <summary>SurfaceSet::getFrame: nil if there is no such frame. The frame belongs to the set</summary>
     function GetFrame(AIndex: Integer): TXcomSurface;
@@ -40,6 +44,7 @@ type
     function AddFrame(AIndex: Integer): TXcomSurface;
     /// <summary>Adds a frame with the pixels of an image (loadPck and loadDat)</summary>
     procedure AddImage(AIndex: Integer; const AImage: TXcomImage);
+    /// <summary>Returns the total number of frames.</summary>
     function TotalFrames: Integer;
     /// <summary>The numbers of the frames, in order</summary>
     function Indexes: TArray<Integer>;

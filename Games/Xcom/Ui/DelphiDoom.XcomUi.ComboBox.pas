@@ -53,6 +53,7 @@ type
     function _AddRef: Integer; stdcall;
     function _Release: Integer; stdcall;
   public
+    /// <summary>Creates a combo box of the given size and position owned by the state.</summary>
     constructor Create(AState: TXcomState; AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0;
       APopupAboveButton: Boolean = False);
     destructor Destroy; override;
@@ -65,25 +66,38 @@ type
     procedure SetColor(AColor: Byte); override;
     function GetColor: Byte; override;
     procedure SetHighContrast(AContrast: Boolean); override;
+    /// <summary>Sets the color of the arrow of the button.</summary>
     procedure SetArrowColor(AColor: Byte);
+    /// <summary>Returns the index of the selected option.</summary>
     function GetSelected: Integer;
     /// <summary>ComboBox::getHoveredListIdx: the row under the mouse in the open list, else the selected one</summary>
     function GetHoveredListIdx: Integer;
+    /// <summary>Sets the text shown in the box.</summary>
     procedure SetText(const AText: string);
+    /// <summary>Sets the index of the selected option.</summary>
     procedure SetSelected(ASelected: Integer);
+    /// <summary>Sets the options of the list, optionally translating them.</summary>
     procedure SetOptions(const AOptions: array of string; ATranslate: Boolean = False);
     procedure Blit(ATarget: TXcomSurface); override;
     procedure Think; override;
     procedure Handle(AAction: TXcomAction); override;
     /// <summary>ComboBox::toggle: opens or closes the list; AFirst is the call of the constructor (no change event)</summary>
     procedure Toggle(AFirst: Boolean = False);
+    /// <summary>Opens or closes the popup list.</summary>
     procedure ToggleList;
+    /// <summary>Registers the handler called when the selection changes.</summary>
     procedure OnChange(const AHandler: TXcomActionHandler);
+    /// <summary>Registers the handler called when the mouse enters the popup list.</summary>
     procedure OnListMouseIn(const AHandler: TXcomActionHandler);
+    /// <summary>Registers the handler called when the mouse leaves the popup list.</summary>
     procedure OnListMouseOut(const AHandler: TXcomActionHandler);
+    /// <summary>Registers the handler called while the mouse is over the popup list.</summary>
     procedure OnListMouseOver(const AHandler: TXcomActionHandler);
+    /// <summary>List of the options.</summary>
     property List: TXcomTextList read FList;
+    /// <summary>Popup window that holds the list.</summary>
     property PopupWindow: TXcomWindow read FWindow;
+    /// <summary>Button that shows the selected option.</summary>
     property Button: TXcomTextButton read FButton;
   end;
 

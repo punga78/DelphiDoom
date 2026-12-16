@@ -24,6 +24,7 @@ type
   strict private
     FTxtError: TXcomText;
   public
+    /// <summary>Creates the audio options screen shown when no audio device is available.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
   end;
 

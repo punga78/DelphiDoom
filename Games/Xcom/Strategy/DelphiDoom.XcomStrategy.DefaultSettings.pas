@@ -17,9 +17,13 @@ type
   /// <summary>The values of Options.cpp: no aggressive retaliation, no storage limits, monthly psi training, autosave on</summary>
   TXcomDefaultStrategySettings = class(TInterfacedObject, IXcomStrategySettings)
   public
+    /// <summary>Returns False: retaliation is not aggressive.</summary>
     function AggressiveRetaliation: Boolean;
+    /// <summary>Returns False: the storage limits are not enforced.</summary>
     function StorageLimitsEnforced: Boolean;
+    /// <summary>Returns False: psionic training is not allowed at any time.</summary>
     function AnytimePsiTraining: Boolean;
+    /// <summary>Returns True: the game is saved automatically.</summary>
     function Autosave: Boolean;
   end;
 

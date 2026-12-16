@@ -67,6 +67,7 @@ type
     Pixels: TBytes;
     /// <summary>The pixel, or 0 outside the rectangle</summary>
     function At(AX, AY: Integer): Byte;
+    /// <summary>Creates a glyph bitmap of the given size and top offset.</summary>
     class function Make(AWidth, AHeight, ATop: Integer): TXcomGlyphBitmap; static;
   end;
 
@@ -95,6 +96,7 @@ type
     Shrink: Boolean;
     /// <summary>Rows added to the position of every character (positive: lower)</summary>
     OffsetY: Integer;
+    /// <summary>Creates the settings for a font identifier, a face name and a size.</summary>
     class function Make(const AFontId, AName: string; ASize: Integer): TXcomFontOverlaySettings; static;
   end;
 

@@ -37,6 +37,7 @@ type
     /// <param name="ARuleset">Not owned</param>
     /// <param name="ASpawner">Makes the UFOs (not owned)</param>
     /// <param name="ASites">Makes the sites and bases (not owned)</param>
+    /// <summary>Creates the thinker that advances the alien missions.</summary>
     constructor Create(const ARuleset: TXcomRuleset; const ALand: IXcomLandMap; const ARandom: IXcomRandom;
       const ASpawner: TXcomUfoSpawner; const ASites: TXcomMissionSites);
     /// <summary>

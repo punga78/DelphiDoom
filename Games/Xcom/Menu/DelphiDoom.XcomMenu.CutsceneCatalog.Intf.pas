@@ -25,6 +25,7 @@ type
     function FindCutscene(const AId: string): TXcomRuleVideo;
     /// <summary>CrossPlatform::fileExists(FileMap::getFilePath(path))</summary>
     function FileExists(const AVirtualPath: string): Boolean;
+    /// <summary>Loads the bytes of a cutscene file from its virtual path.</summary>
     function LoadBytes(const AVirtualPath: string): TBytes;
   end;
 

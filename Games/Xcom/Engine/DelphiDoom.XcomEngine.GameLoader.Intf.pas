@@ -24,6 +24,7 @@ type
     ['{A93C5E17-480D-4B6F-9D2A-17E8B0C4F5D3}']
     /// <param name="AResources">The data of the game; the game owns it (reference counted) from here</param>
     /// <param name="ALanguage">The strings of the language of the options; the game owns it from here</param>
+    /// <summary>Loads the game resources and the language selected in the options.</summary>
     procedure Load(out AResources: IXcomResources; out ALanguage: TXcomLanguage);
   end;
 

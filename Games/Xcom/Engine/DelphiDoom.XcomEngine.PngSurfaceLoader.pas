@@ -25,7 +25,9 @@ type
     FFiles: TXcomFileMap;
     FPng: TPngClient;
   public
+    /// <summary>Creates the loader that decodes PNG files found through the file map.</summary>
     constructor Create(AFiles: TXcomFileMap; APng: TPngClient);
+    /// <summary>Loads the named image as a surface of the given size.</summary>
     function LoadImage(const AName: string; AWidth, AHeight: Integer): TXcomSurface;
   end;
 

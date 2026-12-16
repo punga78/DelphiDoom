@@ -57,10 +57,14 @@ type
   protected
     procedure MousePress(AAction: TXcomAction); override;
   public
+    /// <summary>Creates a text surface of the given size at the given position.</summary>
     constructor Create(AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     destructor Destroy; override;
+    /// <summary>Selects the big font.</summary>
     procedure SetBig;
+    /// <summary>Selects the small font.</summary>
     procedure SetSmall;
+    /// <summary>Returns the font in use.</summary>
     function GetFont: TXcomFont;
     procedure InitText(ABig, ASmall: TXcomFont; ALanguage: TXcomLanguage); override;
     /// <summary>
@@ -68,17 +72,25 @@ type
     ///   the small font
     /// </summary>
     procedure SetText(const AText: string);
+    /// <summary>Returns the text.</summary>
     function GetText: string;
+    /// <summary>Sets whether the text wraps, and whether wrapped lines are indented.</summary>
     procedure SetWordWrap(AWrap: Boolean; AIndent: Boolean = False);
+    /// <summary>Sets whether the text is drawn inverted.</summary>
     procedure SetInvert(AInvert: Boolean);
     procedure SetHighContrast(AContrast: Boolean); override;
+    /// <summary>Sets the horizontal alignment.</summary>
     procedure SetAlign(AAlign: TXcomTextHAlign);
+    /// <summary>Returns the horizontal alignment.</summary>
     function GetAlign: TXcomTextHAlign;
+    /// <summary>Sets the vertical alignment.</summary>
     procedure SetVerticalAlign(AAlign: TXcomTextVAlign);
+    /// <summary>Returns the vertical alignment.</summary>
     function GetVerticalAlign: TXcomTextVAlign;
     procedure SetColor(AColor: Byte); override;
     function GetColor: Byte; override;
     procedure SetSecondaryColor(AColor: Byte); override;
+    /// <summary>Returns the secondary color.</summary>
     function GetSecondaryColor: Byte;
     /// <summary>Text::getNumLines: the number of lines when wrapping, else 1</summary>
     function GetNumLines: Integer;
@@ -86,6 +98,7 @@ type
     function GetTextHeight(ALine: Integer = -1): Integer;
     /// <summary>Text::getTextWidth: the width of a line, or of the widest one (-1)</summary>
     function GetTextWidth(ALine: Integer = -1): Integer;
+    /// <summary>Sets whether the text can be scrolled.</summary>
     procedure SetScrollable(AScroll: Boolean);
     procedure Draw; override;
     procedure RedrawText; override;

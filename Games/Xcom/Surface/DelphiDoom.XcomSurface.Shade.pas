@@ -21,12 +21,14 @@ type
   /// </summary>
   TXcomStandardShade = class(TInterfacedObject, IXcomShadeFunction)
   public
+    /// <summary>Computes a shaded destination pixel from the source pixel and the shade.</summary>
     procedure Apply(var ADest: Byte; ASource: Byte; AShade, ANewColor: Integer);
   end;
 
   /// <summary>ColorReplace: like the standard shade but the pixel gets the color group ANewColor</summary>
   TXcomColorReplaceShade = class(TInterfacedObject, IXcomShadeFunction)
   public
+    /// <summary>Computes a destination pixel that replaces the color with the new one.</summary>
     procedure Apply(var ADest: Byte; ASource: Byte; AShade, ANewColor: Integer);
   end;
 

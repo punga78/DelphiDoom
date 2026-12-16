@@ -36,9 +36,11 @@ type
     procedure YesClick(AAction: TXcomAction);
     procedure NoClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the confirmation of the new options, which reverts them when the countdown ends.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
     destructor Destroy; override;
     procedure Think; override;
+    /// <summary>Seconds left before the changes are reverted.</summary>
     property Countdown: Integer read FCountdown;
   end;
 

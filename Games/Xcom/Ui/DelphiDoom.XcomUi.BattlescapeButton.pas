@@ -47,13 +47,18 @@ type
     destructor Destroy; override;
     procedure SetColor(AColor: Byte); override;
     function GetColor: Byte; override;
+    /// <summary>Assigns the button to a group, so the pressing of one releases the others.</summary>
     procedure SetGroup(AGroup: TXcomBattlescapeButtonGroup);
+    /// <summary>Sets the pressed state when the button works as a toggle or is already inverted.</summary>
     procedure Toggle(APress: Boolean);
+    /// <summary>Makes the button stay inverted until it is toggled again.</summary>
     procedure AllowToggleInversion;
+    /// <summary>Makes the button invert only while it is being clicked.</summary>
     procedure AllowClickInversion;
     /// <summary>Makes the second picture from the current one: call it when the picture is ready</summary>
     procedure InitSurfaces;
     procedure Blit(ATarget: TXcomSurface); override;
+    /// <summary>Tells whether the button is drawn inverted.</summary>
     property Inverted: Boolean read FInverted;
   end;
 

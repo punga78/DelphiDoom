@@ -25,14 +25,18 @@ type
     FRoots: TList<string>;
     function Combine(const ARoot, ARelative: string): string;
   public
+    /// <summary>Creates the file map over a file system.</summary>
     constructor Create(const AFiles: IXcomFileSystem);
     destructor Destroy; override;
     /// <summary>The last root added wins when two have the same file</summary>
     procedure AddRoot(const AFolder: string);
     /// <summary>FileMap::getFilePath: the real path, EXcomEngineException when no root has the file</summary>
     function FilePath(const ARelative: string): string;
+    /// <summary>Resolves a virtual relative path to the real path; returns False when the file is not mapped.</summary>
     function TryFilePath(const ARelative: string; out APath: string): Boolean;
+    /// <summary>Tells whether the virtual relative path is mapped to a file.</summary>
     function Exists(const ARelative: string): Boolean;
+    /// <summary>Reads the whole content of the file mapped to the virtual relative path.</summary>
     function ReadAll(const ARelative: string): TBytes;
     /// <summary>The real folders that make a virtual folder, first root first (FileMap::getVFolderContents)</summary>
     function Folders(const ARelative: string): TArray<string>;

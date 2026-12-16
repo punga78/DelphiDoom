@@ -43,9 +43,13 @@ type
     procedure FrameAdded; virtual;
     /// <summary>What State::redrawText does: the widgets that draw text draw again</summary>
     procedure RedrawText; virtual;
+    /// <summary>Sets the main color of the widget.</summary>
     procedure SetColor(AColor: Byte); virtual;
+    /// <summary>Sets the secondary color of the widget.</summary>
     procedure SetSecondaryColor(AColor: Byte); virtual;
+    /// <summary>Sets the border color of the widget.</summary>
     procedure SetBorderColor(AColor: Byte); virtual;
+    /// <summary>Sets the high contrast mode of the widget.</summary>
     procedure SetHighContrast(AContrast: Boolean); virtual;
     /// <summary>
     ///   What plays the sounds of the widget (a state gives it to every surface it adds); the base class has none.

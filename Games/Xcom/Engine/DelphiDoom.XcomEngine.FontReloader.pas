@@ -29,7 +29,9 @@ type
     FSource: IXcomFontSettingsSource;
     FFactory: TXcomFontOverlayFactory;
   public
+    /// <summary>Creates the reloader from the source of the font settings and the overlay factory.</summary>
     constructor Create(const ASource: IXcomFontSettingsSource; const AFactory: TXcomFontOverlayFactory);
+    /// <summary>Reloads the fonts into the resources and returns the notices about the problems found.</summary>
     function Reload(const AResources: IXcomResources): TArray<string>;
   end;
 

@@ -65,26 +65,45 @@ type
   public
     /// <param name="AStore">nil: the choices are not kept</param>
     /// <param name="ARandom">nil: a generator seeded with the clock of the system</param>
+    /// <summary>Creates the new battle screen.</summary>
     constructor Create(AHost: TXcomStateHost; const ANavigator: IXcomNewBattleNavigator;
       const AStore: IXcomNewBattleStore = nil; const ARandom: IXcomRandom = nil);
     procedure Init; override;
+    /// <summary>Craft of the battle.</summary>
     property Craft: TXcomCraft read FCraft;
+    /// <summary>Saved game created for the battle.</summary>
     property SavedGame: TXcomSavedGame read FSave;
+    /// <summary>Combo box of the mission type.</summary>
     property MissionBox: TXcomComboBox read FCbxMission;
+    /// <summary>Combo box of the craft.</summary>
     property CraftBox: TXcomComboBox read FCbxCraft;
+    /// <summary>Combo box of the terrain.</summary>
     property TerrainBox: TXcomComboBox read FCbxTerrain;
+    /// <summary>Combo box of the difficulty.</summary>
     property DifficultyBox: TXcomComboBox read FCbxDifficulty;
+    /// <summary>Combo box of the alien race.</summary>
     property AlienRaceBox: TXcomComboBox read FCbxAlienRace;
+    /// <summary>Slider of the darkness.</summary>
     property DarknessSlider: TXcomSlider read FSlrDarkness;
+    /// <summary>Slider of the depth.</summary>
     property DepthSlider: TXcomSlider read FSlrDepth;
+    /// <summary>Slider of the alien technology.</summary>
     property AlienTechSlider: TXcomSlider read FSlrAlienTech;
+    /// <summary>Button that starts the battle.</summary>
     property OkButton: TXcomTextButton read FBtnOk;
+    /// <summary>Button that cancels.</summary>
     property CancelButton: TXcomTextButton read FBtnCancel;
+    /// <summary>Button that randomizes the settings.</summary>
     property RandomButton: TXcomTextButton read FBtnRandom;
+    /// <summary>Button that opens the equipment.</summary>
     property EquipButton: TXcomTextButton read FBtnEquip;
+    /// <summary>Mission types available.</summary>
     property MissionTypes: TArray<string> read FMissionTypes;
+    /// <summary>Terrain types available.</summary>
     property TerrainTypes: TArray<string> read FTerrainTypes;
+    /// <summary>Alien races available.</summary>
     property AlienRaces: TArray<string> read FAlienRaces;
+    /// <summary>Craft types available.</summary>
     property CraftTypes: TArray<string> read FCrafts;
   end;
 

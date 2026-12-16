@@ -108,20 +108,29 @@ type
     function OptionsStore: IXcomOptionsStore; override;
     procedure LoadLanguages; override;
     procedure SetVolume(ASound, AMusic, AUi: Integer); override;
+    /// <summary>Sets the provider of the available languages.</summary>
     procedure SetLanguageProvider(const AProvider: IXcomLanguageProvider);
+    /// <summary>Sets the source of the available display modes.</summary>
     procedure SetDisplayModes(const AModes: IXcomDisplayModes);
+    /// <summary>Sets the catalog of the shader files.</summary>
     procedure SetShaderCatalog(const ACatalog: IXcomShaderCatalog);
+    /// <summary>Sets the extra options shown in the options screens.</summary>
     procedure SetExtraOptions(const AOptions: IXcomExtraOptions);
+    /// <summary>Sets the store where the options are loaded and saved.</summary>
     procedure SetOptionsStore(const AStore: IXcomOptionsStore);
+    /// <summary>Sets the audio device used for sound and music.</summary>
     procedure SetAudioDevice(const AAudio: IXcomAudioDevice);
     /// <summary>The music of the game; it is reloaded each time the game adopts data</summary>
     procedure SetMusicPlayer(const AMusic: IXcomMusicPlayer);
     procedure PlayMusic(const AName: string; AId: Integer = 0); override;
     procedure StopMusic; override;
     function ModCatalog: IXcomModCatalog; override;
+    /// <summary>Sets the catalog of the installed mods.</summary>
     procedure SetModCatalog(const ACatalog: IXcomModCatalog);
     function CurrentMusicFormat: string; override;
+    /// <summary>Sets the opener of folders in the file browser.</summary>
     procedure SetFolderOpener(const AOpener: IXcomFolderOpener);
+    /// <summary>Sets the catalog of the saved games.</summary>
     procedure SetSaveCatalog(const ACatalog: IXcomSaveCatalog);
     function SaveCatalog: IXcomSaveCatalog; override;
     procedure OpenFolder(const APath: string); override;
@@ -129,12 +138,16 @@ type
     function PlaySoundAt(const ASet: string; AIndex, AVolume: Integer): Boolean; override;
     function NewGameStarter: IXcomNewGameStarter; override;
     function NewBattleOpener: IXcomNewBattleOpener; override;
+    /// <summary>Sets the opener of new battles.</summary>
     procedure SetNewBattleOpener(const AOpener: IXcomNewBattleOpener);
     procedure WarpMouse(AX, AY: Integer); override;
+    /// <summary>Sets the starter of new games.</summary>
     procedure SetNewGameStarter(const AStarter: IXcomNewGameStarter);
     function SavedGameLoader: IXcomSavedGameLoader; override;
+    /// <summary>Sets the loader of saved games.</summary>
     procedure SetSavedGameLoader(const ALoader: IXcomSavedGameLoader);
     function SavedGameSaver: IXcomSavedGameSaver; override;
+    /// <summary>Sets the saver of saved games.</summary>
     procedure SetSavedGameSaver(const ASaver: IXcomSavedGameSaver);
     function Session: IInterface; override;
     function UiSounds: IXcomUiSounds; override;
@@ -167,14 +180,17 @@ type
     function FrameDelay: Integer;
     /// <summary>What pauseMode made of the game when the window lost the focus or was minimized</summary>
     property RunningState: TXcomRunningState read FRunningState;
+    /// <summary>Tells whether the game is quitting.</summary>
     function IsQuitting: Boolean;
     /// <summary>The state on top (nil when there is none)</summary>
     function TopState: TXcomState;
     /// <summary>The class names of the states, the one on top first (for the file of errors, issue 187)</summary>
     function StateNames: TArray<string>;
+    /// <summary>Sets whether the mouse is active.</summary>
     procedure SetMouseActive(AActive: Boolean);
     /// <summary>How many frames were drawn</summary>
     property Frames: Integer read FFrames;
+    /// <summary>Handler called when a screenshot is requested.</summary>
     property OnScreenshot: TXcomScreenshotHandler read FOnScreenshot write FOnScreenshot;
   end;
 

@@ -39,11 +39,17 @@ type
     procedure OptionsClick(AAction: TXcomAction);
     procedure CancelClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the pause menu.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
+    /// <summary>Button that loads a game.</summary>
     property LoadButton: TXcomTextButton read FBtnLoad;
+    /// <summary>Button that saves the game.</summary>
     property SaveButton: TXcomTextButton read FBtnSave;
+    /// <summary>Button that abandons the game.</summary>
     property AbandonButton: TXcomTextButton read FBtnAbandon;
+    /// <summary>Button that opens the options.</summary>
     property OptionsButton: TXcomTextButton read FBtnOptions;
+    /// <summary>Button that closes the menu.</summary>
     property CancelButton: TXcomTextButton read FBtnCancel;
   end;
 

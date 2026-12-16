@@ -22,11 +22,15 @@ type
     FRules: IXcomGameRules;
     class procedure SplitPath(const AVirtualPath: string; out AFolder, AName: string); static;
   public
+    /// <summary>Creates the catalog that finds the cutscenes in the game rules.</summary>
     constructor Create(const ARules: IXcomGameRules);
     /// <summary>The catalog of the data of the host; nil when the data have no rules (before the load, in the tests)</summary>
     class function FromHost(AHost: TXcomStateHost): IXcomCutsceneCatalog; static;
+    /// <summary>Finds the cutscene with the given id in the rules.</summary>
     function FindCutscene(const AId: string): TXcomRuleVideo;
+    /// <summary>Tells whether a file exists at the virtual path.</summary>
     function FileExists(const AVirtualPath: string): Boolean;
+    /// <summary>Loads the bytes of the file at the virtual path.</summary>
     function LoadBytes(const AVirtualPath: string): TBytes;
   end;
 

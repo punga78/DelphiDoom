@@ -32,6 +32,7 @@ type
     procedure DetectUnseen(const AUfo: TXcomUfo);
     procedure CheckSeen(const AUfo: TXcomUfo);
   public
+    /// <summary>Creates the tracker that moves the UFOs of the saved game.</summary>
     constructor Create(const AGame: TXcomSavedGame; const ARandom: IXcomRandom;
       const AHandler: TXcomUfoWaypointHandler; const ARadar: TXcomBaseRadar; const AEvents: IXcomGeoscapeEvents);
     /// <summary>

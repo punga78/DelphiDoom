@@ -26,14 +26,22 @@ type
     FButtons: Integer;
     FModifiers: Integer;
   public
+    /// <summary>Creates an empty event queue.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Adds an event to the end of the queue.</summary>
     procedure Enqueue(const AEvent: TXcomInputEvent);
+    /// <summary>Takes the oldest event from the queue; returns False when it is empty.</summary>
     function Poll(out AEvent: TXcomInputEvent): Boolean;
+    /// <summary>Returns the mouse position and the pressed buttons.</summary>
     function MouseState(out AX, AY: Integer): Integer;
+    /// <summary>Returns the current keyboard modifiers.</summary>
     function ModifierState: Integer;
+    /// <summary>Moves the mouse position to the given point.</summary>
     procedure WarpMouse(AX, AY: Integer);
+    /// <summary>Sets the keyboard modifiers reported.</summary>
     procedure SetModifiers(AModifiers: Integer);
+    /// <summary>Returns the number of events waiting in the queue.</summary>
     function Pending: Integer;
   end;
 

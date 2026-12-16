@@ -33,18 +33,27 @@ type
   /// </summary>
   TXcomStateHost = class abstract
   public
+    /// <summary>Returns the screen the states draw on.</summary>
     function Screen: TXcomScreen; virtual; abstract;
+    /// <summary>Returns the mouse cursor surface.</summary>
     function Cursor: TXcomInteractiveSurface; virtual; abstract;
+    /// <summary>Returns the frames per second counter surface.</summary>
     function FpsCounter: TXcomInteractiveSurface; virtual; abstract;
+    /// <summary>Returns the language in use.</summary>
     function Language: TXcomLanguage; virtual; abstract;
+    /// <summary>Returns the game resources.</summary>
     function Resources: IXcomResources; virtual; abstract;
+    /// <summary>Returns the game options.</summary>
     function Options: TXcomOptions; virtual; abstract;
+    /// <summary>Returns the clock of the game.</summary>
     function Clock: IClock; virtual; abstract;
     /// <summary>Game::pushState: the state is owned by the game from now on</summary>
     procedure PushState(AState: TXcomState); virtual; abstract;
+    /// <summary>Removes the current state from the stack.</summary>
     procedure PopState; virtual; abstract;
     /// <summary>Game::setState: all the states go away and this one takes their place</summary>
     procedure SetState(AState: TXcomState); virtual; abstract;
+    /// <summary>Requests the game to quit.</summary>
     procedure Quit; virtual; abstract;
     /// <summary>Game::loadMods and loadLanguages ended: the game takes the data and the language (and frees the old ones)</summary>
     procedure AdoptData(const AResources: IXcomResources; ALanguage: TXcomLanguage); virtual; abstract;
@@ -111,6 +120,7 @@ type
     function Session: IInterface; virtual;
     /// <summary>The sounds of the widgets: the click of a button, a window that opens (nil: the widgets are silent)</summary>
     function UiSounds: IXcomUiSounds; virtual;
+    /// <summary>Stores the session object shared by the states.</summary>
     procedure SetSession(const ASession: IInterface); virtual;
     /// <summary>
     ///   The 256 colors of the battle in progress (what SavedBattleGame::setPaletteByDepth gives to a state of the
@@ -143,6 +153,7 @@ type
     property RuleInterface: TXcomRuleInterface read FRuleInterface;
     property Surfaces: TObjectList<TXcomWidget> read FSurfaces;
   public
+    /// <summary>Creates the state for the given host.</summary>
     constructor Create(AHost: TXcomStateHost);
     destructor Destroy; override;
     /// <summary>The game that runs the state (the static Game pointer of the C++)</summary>
@@ -162,29 +173,45 @@ type
     ///   the parent), colors and mode
     /// </summary>
     procedure Add(ASurface: TXcomWidget; const AId, ACategory: string; AParent: TXcomSurface = nil); overload;
+    /// <summary>Tells whether the state is a full screen state.</summary>
     function IsScreen: Boolean;
+    /// <summary>Switches between full screen and window state.</summary>
     procedure ToggleScreen;
     /// <summary>State::init: every time the state comes to the front</summary>
     procedure Init; virtual;
+    /// <summary>Runs one step of the logic of the state.</summary>
     procedure Think; virtual;
+    /// <summary>Handles an input action.</summary>
     procedure Handle(AAction: TXcomAction); virtual;
+    /// <summary>Draws the state on the screen.</summary>
     procedure Blit; virtual;
+    /// <summary>Hides every surface of the state.</summary>
     procedure HideAll;
+    /// <summary>Shows every surface of the state.</summary>
     procedure ShowAll;
+    /// <summary>Resets every surface of the state.</summary>
     procedure ResetAll;
+    /// <summary>Returns the translated string with the given id.</summary>
     function Tr(const AId: string): TXcomLocalizedText; overload;
+    /// <summary>Returns the translated string for the given id and number, choosing the plural form.</summary>
     function Tr(const AId: string; ANumber: Cardinal): TXcomLocalizedText; overload;
+    /// <summary>Centers all the surfaces on the screen.</summary>
     procedure CenterAllSurfaces;
+    /// <summary>Moves all the surfaces to the back.</summary>
     procedure LowerAllSurfaces;
+    /// <summary>Redraws the text of all the surfaces.</summary>
     procedure RedrawText;
+    /// <summary>Makes the given surface modal, so it alone receives the input.</summary>
     procedure SetModal(ASurface: TXcomInteractiveSurface);
     /// <summary>State::setPalette(colors...): replaces colors of the palette of the state</summary>
     procedure SetPalette(AColors: PXcomColor; AFirst: Integer; ACount: Integer; AImmediately: Boolean = True); overload;
     /// <summary>State::setPalette(name, backpals): a palette of the game, with the BACKPALS block when not -1</summary>
     procedure SetPalette(const APalette: string; ABackPalette: Integer); overload;
+    /// <summary>Returns the palette of the state.</summary>
     function Palette: PXcomColors;
     /// <summary>State::resize</summary>
     procedure Resize(var ADX, ADY: Integer); virtual;
+    /// <summary>Moves the surfaces of the state by the given offset.</summary>
     procedure Recenter(ADX, ADY: Integer);
   end;
 

@@ -70,18 +70,30 @@ type
     /// </param>
     /// <param name="AFonts">The installed families; nil: all the usual ones are offered</param>
     /// <param name="ALog">Where the warnings of the file go; nil for nowhere</param>
+    /// <summary>Creates the font choices from the settings file and the locked settings file.</summary>
     constructor Create(const AFiles: IXcomFileSystem; const AParser: IYamlParser; const APath, ALockedPath: string;
       const AFonts: IXcomSystemFonts; const ALog: IXcomLog);
+    /// <summary>Returns the heading of the font options.</summary>
     function Heading: string;
+    /// <summary>Returns the number of font options.</summary>
     function Count: Integer;
+    /// <summary>Returns the title of the option at the index.</summary>
     function Title(AIndex: Integer): string;
+    /// <summary>Returns the description of the option at the index.</summary>
     function Description(AIndex: Integer): string;
+    /// <summary>Tells whether the option at the index is switched on.</summary>
     function IsOn(AIndex: Integer): Boolean;
+    /// <summary>Switches the option at the index on or off.</summary>
     procedure SetOn(AIndex: Integer; AValue: Boolean);
+    /// <summary>Returns the kind of control of the option at the index.</summary>
     function Kind(AIndex: Integer): TXcomExtraKind;
+    /// <summary>Steps the value of the option at the index in the given direction.</summary>
     procedure Step(AIndex, ADirection: Integer);
+    /// <summary>Discards the pending changes.</summary>
     procedure Discard;
+    /// <summary>Returns the font overlay settings built from the current choices.</summary>
     function Settings: TArray<TXcomFontOverlaySettings>;
+    /// <summary>Writes the current choices to the settings file.</summary>
     procedure Commit;
   end;
 

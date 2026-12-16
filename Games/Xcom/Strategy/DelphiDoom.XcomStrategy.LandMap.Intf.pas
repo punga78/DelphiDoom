@@ -16,6 +16,7 @@ type
   ///   the land. The globe of the geoscape and the polygon map of the rules both give it, a fake does in tests
   /// </summary>
   IXcomLandMap = interface
+    /// <summary>Tells whether the point at the given longitude and latitude is on land.</summary>
     ['{6F2B4C1D-9A3E-4B75-8D10-176000000101}']
     function InsideLand(ALongitude, ALatitude: Double): Boolean;
   end;
