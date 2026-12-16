@@ -42,6 +42,7 @@ type
     function IsDown(AButton: TGreedMouseButton): Boolean;
     /// <summary>mouse.dx and mouse.dy of the last reading: left and up are positive</summary>
     function GetDeltaX: Integer;
+    /// <summary>Returns the vertical mouse movement.</summary>
     function GetDeltaY: Integer;
     /// <summary>
     ///   MouseGetClick: True once when the left button went down between the last two readings, with the pointer
@@ -56,14 +57,21 @@ type
     function IsVisible: Boolean;
     /// <summary>mousehx and mousehy (float of the original: single)</summary>
     function GetPointerX: Single;
+    /// <summary>Returns the vertical position of the pointer.</summary>
     function GetPointerY: Single;
     /// <summary>menuusemouse (the setting menumouse)</summary>
     function GetMenuEnabled: Boolean;
+    /// <summary>Enables or disables the mouse for the menu.</summary>
     procedure SetMenuEnabled(AValue: Boolean);
+    /// <summary>Horizontal mouse movement.</summary>
     property DeltaX: Integer read GetDeltaX;
+    /// <summary>Vertical mouse movement.</summary>
     property DeltaY: Integer read GetDeltaY;
+    /// <summary>Horizontal position of the pointer.</summary>
     property PointerX: Single read GetPointerX;
+    /// <summary>Vertical position of the pointer.</summary>
     property PointerY: Single read GetPointerY;
+    /// <summary>Tells whether the mouse is enabled for the menu.</summary>
     property MenuEnabled: Boolean read GetMenuEnabled write SetMenuEnabled;
   end;
 

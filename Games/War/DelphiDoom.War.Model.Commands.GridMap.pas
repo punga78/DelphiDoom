@@ -22,12 +22,19 @@ type
     FGrid: TWarPathGrid;
     FFog: TWarFogOfWar;
   public
+    /// <summary>Creates the command map over the path grid and the optional fog of war.</summary>
     constructor Create(const AGrid: TWarPathGrid; const AFog: TWarFogOfWar = nil);
+    /// <summary>Returns the identifier of the entity at the tile.</summary>
     function EntityIdAt(ATileX, ATileY: Integer): Word;
+    /// <summary>Tells whether the tile is visible.</summary>
     function IsTileVisible(ATileX, ATileY: Integer): Boolean;
+    /// <summary>Tells whether the tile is in fog.</summary>
     function IsTileFog(ATileX, ATileY: Integer): Boolean;
+    /// <summary>Tells whether the tile is unknown.</summary>
     function IsTileUnknown(ATileX, ATileY: Integer): Boolean;
+    /// <summary>Tells whether the whole area is unknown.</summary>
     function IsAreaUnknown(ATileX, ATileY, AWidth, AHeight: Integer): Boolean;
+    /// <summary>Tells whether part of the area is visible.</summary>
     function IsAreaPartiallyVisible(ATileX, ATileY, AWidth, AHeight: Integer): Boolean;
   end;
 

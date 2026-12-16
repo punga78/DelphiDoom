@@ -58,6 +58,7 @@ type
     /// <param name="AGlobe">The globe (not owned)</param>
     /// <param name="AWaypoint">The last position of the UFO (this state owns it until an order hands it over); nil when there is none</param>
     /// <param name="AOnSelectTarget">Pushes the screen that chooses a new destination (nil: the button only closes)</param>
+    /// <summary>Creates the screen with the information and orders of a craft on the geoscape.</summary>
     constructor Create(AHost: TXcomStateHost; ACraft: TXcomCraft; AGlobe: TXcomGlobe; AWaypoint: TXcomWaypoint;
       const AOnSelectTarget: TProc<TXcomCraft>);
     destructor Destroy; override;

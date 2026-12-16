@@ -47,11 +47,16 @@ type
     DeclPanel: TPanel;
     DeclEdit: TEdit;
     TreeView1: TTreeView;
+    /// <summary>Fills the tree again after the filter text changed</summary>
     procedure SearchEditChange(Sender: TObject);
+    /// <summary>Clears the filter text</summary>
     procedure ClearFilterSpeedButtonClick(Sender: TObject);
+    /// <summary>Keeps the text box as wide as its panel</summary>
     procedure DeclPanelResize(Sender: TObject);
+    /// <summary>Does not allow the nodes to be edited</summary>
     procedure TreeView1Editing(Sender: TObject; ANode: TTreeNode;
       var AAllowEdit: Boolean);
+    /// <summary>Shows the text and the example of the selected node</summary>
     procedure TreeView1Change(Sender: TObject; ANode: TTreeNode);
   private
     { Private declarations }
@@ -67,7 +72,9 @@ type
     destructor Destroy; override;
     /// <summary>Gives the panel the services it needs; the panel is empty until the game is set</summary>
     procedure Configure(const AServices: TIdeServices);
+    /// <summary>Shows the data of the game in the tree</summary>
     procedure UpdateGameControls(const AGame: string);
+    /// <summary>Puts the focus on the first node of the tree</summary>
     procedure FocusAndSelectFirstItem;
   end;
 

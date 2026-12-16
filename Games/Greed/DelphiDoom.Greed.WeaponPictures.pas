@@ -53,6 +53,7 @@ type
     procedure LoadWeapon(AWeapon: Integer);
     /// <summary>weaponpic[mode].width; 0 if the place was never filled or AMode is not a place</summary>
     function PictureWidth(AMode: Integer): Integer;
+    /// <summary>Returns the height of the weapon picture for a mode.</summary>
     function PictureHeight(AMode: Integer): Integer;
     /// <summary>The lump of weaponpic[mode]; -1 if the place was never filled or AMode is not a place</summary>
     function PictureLump(AMode: Integer): Integer;

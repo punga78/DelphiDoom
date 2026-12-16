@@ -116,6 +116,7 @@ type
     procedure RecreateMapSprites;
     /// <summary>The SP_ functions; SP_Thrust on the probe of the state is what the weapons of the player use</summary>
     property Movement: TGreedSpriteMovement read FMovement;
+    /// <summary>Scanner used by the sprite logic.</summary>
     property Scan: TGreedSpriteScan read FScan;
     /// <summary>reallight; nil gives back the array of the logic</summary>
     property RealLight: PGreedTileLights read FRealLight write SetRealLight;

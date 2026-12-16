@@ -59,6 +59,7 @@ type
     /// <param name="AScale">How many pixels of these pictures a pixel of the game takes: a cell of noise covers
     /// that many</param>
     /// <param name="AGradient">The 240 values of the table of GlobeStaticData (the shade for an angle)</param>
+    /// <summary>Creates the shading of the night side of the globe at the given size and scale.</summary>
     constructor Create(AWidth, AHeight, AScale: Integer; AOceanColor: Byte; AOceanShading: Boolean;
       const AGradient: array of SmallInt);
     /// <summary>The radius of the globe in pixels of these pictures (the table of the heights is made again when it changes)</summary>
@@ -74,6 +75,7 @@ type
       ASunZ: Double; const ANoise: TArray<SmallInt>);
     /// <summary>True when the sun moved less than SUN_STEP: the shadow drawn for the first sun still stands</summary>
     class function SameSun(AX1, AY1, AZ1, AX2, AY2, AZ2: Double): Boolean; static;
+    /// <summary>The radius of the globe.</summary>
     property Radius: Double read FRadius;
   end;
 

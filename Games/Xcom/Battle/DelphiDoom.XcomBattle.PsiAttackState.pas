@@ -30,6 +30,7 @@ type
     procedure PsiAttack;
     procedure AwardSuccess(const AKill: TXcomBattleUnitKills);
   public
+    /// <summary>Creates the psi attack state for the action.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame; const AAction: TXcomBattleAction);
     procedure Init; override;
     procedure Think; override;

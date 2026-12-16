@@ -34,19 +34,25 @@ type
     /// <param name="ADensity">The speed it rises at, inversely proportional to the size</param>
     /// <param name="AColor">The table of transparency to use</param>
     /// <param name="AOpacity">The level of the table (divided by ten)</param>
+    /// <summary>Creates a particle with offsets, density, color and opacity.</summary>
     constructor Create(AXOffset, AYOffset, ADensity: Single; AColor, AOpacity: Byte);
     /// <summary>animate: false when the particle is over</summary>
     function Animate(const ARandom: IXcomRandom): Boolean;
+    /// <summary>Size of the particle.</summary>
     property Size: Integer read GetSize;
+    /// <summary>Palette color of the particle.</summary>
     property Color: Byte read FColor;
     /// <summary>getOpacity: the level of the table, from 0 to 3</summary>
     function OpacityLevel: Integer;
+    /// <summary>Horizontal offset of the particle.</summary>
     property XOffset: Single read FXOffset;
+    /// <summary>Vertical offset of the particle.</summary>
     property YOffset: Single read FYOffset;
     /// <summary>The raw opacity (what is left of its life), to write and compare it</summary>
     property Opacity: Byte read FOpacity;
     /// <summary>For the tests: the position, the density and the life as another run left them</summary>
     procedure Restore(AXOffset, AYOffset, ADensity: Single; AOpacity: Byte);
+    /// <summary>Density of the particle.</summary>
     property Density: Single read FDensity;
   end;
 

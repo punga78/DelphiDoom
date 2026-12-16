@@ -57,11 +57,14 @@ type
     function ErrorElementColor(const AId: string): Integer;
   public
     /// <param name="AOrigin">ooBattlescape after a mission (the debriefing), otherwise the basescape</param>
+    /// <summary>Creates the screen that manages the alien containment of a base.</summary>
     constructor Create(AHost: TXcomStateHost; const ABase: TXcomBase; const ASavedGame: TXcomSavedGame;
       const ARuleset: TXcomRuleset; AOrigin: TXcomOptionsOrigin);
     destructor Destroy; override;
     procedure Think; override;
+    /// <summary>The list of aliens.</summary>
     property List: TXcomTextList read FList;
+    /// <summary>The OK button.</summary>
     property OkButton: TXcomTextButton read FBtnOk;
     /// <summary>How many aliens are chosen to be removed (_aliensSold)</summary>
     property AliensSold: Integer read FAliensSold;

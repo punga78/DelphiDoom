@@ -121,81 +121,157 @@ type
     function IsRifle: Boolean;
     /// <summary>isPistol: a firearm or melee weapon held with one hand</summary>
     function IsPistol: Boolean;
+    /// <summary>Gets the item type.</summary>
     property ItemType: string read FType;
+    /// <summary>Gets the name.</summary>
     property Name: string read FName;
+    /// <summary>Gets the requirements.</summary>
     property Requirements: TArray<string> read FRequires;
+    /// <summary>Gets the size.</summary>
     property Size: Double read FSize;
+    /// <summary>Gets the buy cost.</summary>
     property BuyCost: Integer read FCostBuy;
+    /// <summary>Gets the sell cost.</summary>
     property SellCost: Integer read FCostSell;
+    /// <summary>Gets the transfer time.</summary>
     property TransferTime: Integer read FTransferTime;
+    /// <summary>Gets the weight.</summary>
     property Weight: Integer read FWeight;
+    /// <summary>Gets the big sprite.</summary>
     property BigSprite: Integer read FBigSprite;
+    /// <summary>Gets the floor sprite.</summary>
     property FloorSprite: Integer read FFloorSprite;
+    /// <summary>Gets the hand sprite.</summary>
     property HandSprite: Integer read FHandSprite;
+    /// <summary>Gets the bullet sprite.</summary>
     property BulletSprite: Integer read FBulletSprite;
+    /// <summary>Gets the fire sound.</summary>
     property FireSound: Integer read FFireSound;
+    /// <summary>Gets the hit sound.</summary>
     property HitSound: Integer read FHitSound;
+    /// <summary>Gets the hit animation.</summary>
     property HitAnimation: Integer read FHitAnimation;
+    /// <summary>Gets the power.</summary>
     property Power: Integer read FPower;
+    /// <summary>Gets the compatible ammo.</summary>
     property CompatibleAmmo: TArray<string> read FCompatibleAmmo;
+    /// <summary>Gets the damage type.</summary>
     property DamageType: Integer read FDamageType;
+    /// <summary>Gets the accuracy auto.</summary>
     property AccuracyAuto: Integer read FAccuracyAuto;
+    /// <summary>Gets the accuracy snap.</summary>
     property AccuracySnap: Integer read FAccuracySnap;
+    /// <summary>Gets the accuracy aimed.</summary>
     property AccuracyAimed: Integer read FAccuracyAimed;
+    /// <summary>Gets the time units auto.</summary>
     property TimeUnitsAuto: Integer read FTuAuto;
+    /// <summary>Gets the time units snap.</summary>
     property TimeUnitsSnap: Integer read FTuSnap;
+    /// <summary>Gets the time units aimed.</summary>
     property TimeUnitsAimed: Integer read FTuAimed;
+    /// <summary>Gets the clip size.</summary>
     property ClipSize: Integer read FClipSize;
+    /// <summary>Gets the accuracy melee.</summary>
     property AccuracyMelee: Integer read FAccuracyMelee;
+    /// <summary>Gets the time units melee.</summary>
     property TimeUnitsMelee: Integer read FTuMelee;
+    /// <summary>Gets the battle type.</summary>
     property BattleType: Integer read FBattleType;
+    /// <summary>Gets the two handed flag.</summary>
     property TwoHanded: Boolean read FTwoHanded;
+    /// <summary>Gets the fixed weapon flag.</summary>
     property FixedWeapon: Boolean read FFixedWeapon;
+    /// <summary>Gets the waypoints.</summary>
     property Waypoints: Integer read FWaypoints;
+    /// <summary>Gets the inventory width.</summary>
     property InventoryWidth: Integer read FInvWidth;
+    /// <summary>Gets the inventory height.</summary>
     property InventoryHeight: Integer read FInvHeight;
+    /// <summary>Gets the pain killer.</summary>
     property PainKiller: Integer read FPainKiller;
+    /// <summary>Gets the heal.</summary>
     property Heal: Integer read FHeal;
+    /// <summary>Gets the stimulant.</summary>
     property Stimulant: Integer read FStimulant;
+    /// <summary>Gets the wound recovery.</summary>
     property WoundRecovery: Integer read FWoundRecovery;
+    /// <summary>Gets the health recovery.</summary>
     property HealthRecovery: Integer read FHealthRecovery;
+    /// <summary>Gets the stun recovery.</summary>
     property StunRecovery: Integer read FStunRecovery;
+    /// <summary>Gets the energy recovery.</summary>
     property EnergyRecovery: Integer read FEnergyRecovery;
+    /// <summary>Gets the time units use.</summary>
     property TimeUnitsUse: Integer read FTuUse;
+    /// <summary>Gets the recovery points.</summary>
     property RecoveryPoints: Integer read FRecoveryPoints;
+    /// <summary>Gets the armor.</summary>
     property Armor: Integer read FArmor;
+    /// <summary>Gets the turret type.</summary>
     property TurretType: Integer read FTurretType;
+    /// <summary>Gets the recoverable flag.</summary>
     property Recoverable: Boolean read FRecover;
+    /// <summary>Gets the ignore in base defense flag.</summary>
     property IgnoreInBaseDefense: Boolean read FIgnoreInBaseDefense;
+    /// <summary>Gets the live alien flag.</summary>
     property LiveAlien: Boolean read FLiveAlien;
+    /// <summary>Gets the blast radius.</summary>
     property BlastRadius: Integer read FBlastRadius;
+    /// <summary>Gets the attraction.</summary>
     property Attraction: Integer read FAttraction;
+    /// <summary>Gets the flat rate flag.</summary>
     property FlatRate: Boolean read FFlatRate;
+    /// <summary>Gets the arcing shot flag.</summary>
     property ArcingShot: Boolean read FArcingShot;
+    /// <summary>Gets the list order.</summary>
     property ListOrder: Integer read FListOrder;
+    /// <summary>Gets the max range.</summary>
     property MaxRange: Integer read FMaxRange;
+    /// <summary>Gets the aim range.</summary>
     property AimRange: Integer read FAimRange;
+    /// <summary>Gets the snap range.</summary>
     property SnapRange: Integer read FSnapRange;
+    /// <summary>Gets the auto range.</summary>
     property AutoRange: Integer read FAutoRange;
+    /// <summary>Gets the min range.</summary>
     property MinRange: Integer read FMinRange;
+    /// <summary>Gets the dropoff.</summary>
     property Dropoff: Integer read FDropoff;
+    /// <summary>Gets the bullet speed.</summary>
     property BulletSpeed: Integer read FBulletSpeed;
+    /// <summary>Gets the explosion speed.</summary>
     property ExplosionSpeed: Integer read FExplosionSpeed;
+    /// <summary>Gets the auto shots.</summary>
     property AutoShots: Integer read FAutoShots;
+    /// <summary>Gets the shotgun pellets.</summary>
     property ShotgunPellets: Integer read FShotgunPellets;
+    /// <summary>Gets the zombie unit.</summary>
     property ZombieUnit: string read FZombieUnit;
+    /// <summary>Gets the strength applied flag.</summary>
     property StrengthApplied: Boolean read FStrengthApplied;
+    /// <summary>Gets the skill applied flag.</summary>
     property SkillApplied: Boolean read FSkillApplied;
+    /// <summary>Gets the line of sight required flag.</summary>
     property LineOfSightRequired: Boolean read FLosRequired;
+    /// <summary>Gets the underwater only flag.</summary>
     property UnderwaterOnly: Boolean read FUnderwaterOnly;
+    /// <summary>Gets the land only flag.</summary>
     property LandOnly: Boolean read FLandOnly;
+    /// <summary>Gets the melee sound.</summary>
     property MeleeSound: Integer read FMeleeSound;
+    /// <summary>Gets the melee power.</summary>
     property MeleePower: Integer read FMeleePower;
+    /// <summary>Gets the melee animation.</summary>
     property MeleeAnimation: Integer read FMeleeAnimation;
+    /// <summary>Gets the melee hit sound.</summary>
     property MeleeHitSound: Integer read FMeleeHitSound;
+    /// <summary>Gets the special type.</summary>
     property SpecialType: Integer read FSpecialType;
+    /// <summary>Gets the vapor color.</summary>
     property VaporColor: Integer read FVaporColor;
+    /// <summary>Gets the vapor density.</summary>
     property VaporDensity: Integer read FVaporDensity;
+    /// <summary>Gets the vapor probability.</summary>
     property VaporProbability: Integer read FVaporProbability;
   end;
 

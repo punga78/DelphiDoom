@@ -22,9 +22,13 @@ type
   public
     /// <summary>node["key"]: an invalid handle (IsDefined false) when the key is missing; nil for a nil node</summary>
     class function Field(const ANode: IYamlNode; const AKey: string): IYamlNode; static;
+    /// <summary>Tells whether the node has a child with the given key.</summary>
     class function Exists(const ANode: IYamlNode; const AKey: string): Boolean; static;
+    /// <summary>Reads a string child, or the default when it is missing.</summary>
     class function ReadString(const ANode: IYamlNode; const AKey, ADefault: string): string; static;
+    /// <summary>Reads an integer child, or the default when it is missing.</summary>
     class function ReadInteger(const ANode: IYamlNode; const AKey: string; ADefault: Integer): Integer; static;
+    /// <summary>Reads a boolean child, or the default when it is missing.</summary>
     class function ReadBoolean(const ANode: IYamlNode; const AKey: string; ADefault: Boolean): Boolean; static;
     /// <summary>The elements of a sequence (empty when the node is missing or not a sequence)</summary>
     class function Sequence(const ANode: IYamlNode; const AKey: string): TArray<IYamlNode>; static;

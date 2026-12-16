@@ -45,30 +45,50 @@ type
     FValiantCrux: Boolean;
     FLootValue: Integer;
   public
+    /// <summary>Creates a new mission statistics instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>load: the injury list is a map of ints (a bad entry is EYamlBadConversion; a node of another kind keeps the list)</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the mission statistics state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets or sets the id.</summary>
     property Id: Integer read FId write FId;
+    /// <summary>Gets or sets the marker name.</summary>
     property MarkerName: string read FMarkerName write FMarkerName;
+    /// <summary>Gets or sets the marker id.</summary>
     property MarkerId: Integer read FMarkerId write FMarkerId;
+    /// <summary>Gets the time.</summary>
     property Time: TXcomGameTime read FTime;
+    /// <summary>Gets or sets the region.</summary>
     property Region: string read FRegion write FRegion;
+    /// <summary>Gets or sets the country.</summary>
     property Country: string read FCountry write FCountry;
+    /// <summary>Gets or sets the mission type.</summary>
     property MissionType: string read FType write FType;
+    /// <summary>Gets or sets the ufo.</summary>
     property Ufo: string read FUfo write FUfo;
+    /// <summary>Gets or sets the success flag.</summary>
     property Success: Boolean read FSuccess write FSuccess;
+    /// <summary>Gets or sets the rating.</summary>
     property Rating: string read FRating write FRating;
+    /// <summary>Gets or sets the score.</summary>
     property Score: Integer read FScore write FScore;
+    /// <summary>Gets or sets the alien race.</summary>
     property AlienRace: string read FAlienRace write FAlienRace;
+    /// <summary>Gets or sets the daylight.</summary>
     property Daylight: Integer read FDaylight write FDaylight;
+    /// <summary>Gets or sets the injury list.</summary>
     property InjuryList: TArray<TXcomInjury> read FInjuryList write FInjuryList;
+    /// <summary>Gets or sets the valiant crux flag.</summary>
     property ValiantCrux: Boolean read FValiantCrux write FValiantCrux;
+    /// <summary>Gets or sets the loot value.</summary>
     property LootValue: Integer read FLootValue write FLootValue;
     /// <summary>isAlienBase</summary>
     function IsAlienBase: Boolean;
+    /// <summary>Returns whether the mission was a base defense.</summary>
     function IsBaseDefense: Boolean;
+    /// <summary>Returns whether the mission was against a UFO.</summary>
     function IsUfoMission: Boolean;
     /// <summary>isDarkness: the daylight is above TileEngine::MAX_DARKNESS_TO_SEE_UNITS (9)</summary>
     function IsDarkness: Boolean;

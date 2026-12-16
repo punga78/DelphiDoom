@@ -26,6 +26,7 @@ type
     /// <summary>The same with another converter (a fake in a test)</summary>
     class function CreateLibrary(const AArchive: IWarArchive; const ACatalog: IWarCatalog;
       const AConverter: IWarMusicConverter): IWarAudioLibrary; overload; static;
+    /// <summary>Creates a sound mixer over the audio library.</summary>
     class function CreateMixer(const ALibrary: IWarAudioLibrary): IWarSoundMixer; static;
     /// <summary>The mixer for IGameHostPcmOutput.Open(WAR_PLAYBACK_RATE, ...)</summary>
     class function CreatePcmSource(const AMixer: IWarSoundMixer): IGameHostPcmSource; overload; static;

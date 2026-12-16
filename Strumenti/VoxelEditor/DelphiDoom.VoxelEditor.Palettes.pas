@@ -36,6 +36,7 @@ type
     ///   and a file that is not there (empty bytes), give the gray ramp
     /// </summary>
     class function FromFileBytes(const ABytes: TBytes): TVoxelEditorPalette; static;
+    /// <summary>The palette of 256 grays</summary>
     class function Gray: TVoxelEditorPalette; static;
     /// <summary>RGB() of Windows</summary>
     class function Rgb(ARed, AGreen, ABlue: Cardinal): Cardinal; static; inline;

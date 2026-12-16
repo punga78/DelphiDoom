@@ -50,42 +50,70 @@ type
     FMartyr: Integer;
     FSlaveKills: Integer;
   public
+    /// <summary>Creates a new battle unit statistics instance.</summary>
     constructor Create; overload;
+    /// <summary>Creates a new battle unit statistics instance.</summary>
     constructor Create(const ANode: IYamlNode); overload;
     destructor Destroy; override;
     /// <summary>Loads the statistics; the kills of the node are added to the ones already here</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the battle unit statistics state to a YAML node.</summary>
     function Save: IYamlNode;
     /// <summary>duplicateEntry: a kill with this status and unit id is already in the list</summary>
     function DuplicateEntry(AStatus, AId: Integer): Boolean;
     /// <summary>hasFriendlyFired: one of the kills is of the player's faction</summary>
     function HasFriendlyFired: Boolean;
+    /// <summary>Gets or sets the was unconscious flag.</summary>
     property WasUnconscious: Boolean read FWasUnconscious write FWasUnconscious;
+    /// <summary>Gets or sets the shot at counter.</summary>
     property ShotAtCounter: Integer read FShotAtCounter write FShotAtCounter;
+    /// <summary>Gets or sets the hit counter.</summary>
     property HitCounter: Integer read FHitCounter write FHitCounter;
+    /// <summary>Gets or sets the shot by friendly counter.</summary>
     property ShotByFriendlyCounter: Integer read FShotByFriendlyCounter write FShotByFriendlyCounter;
+    /// <summary>Gets or sets the shot friendly counter.</summary>
     property ShotFriendlyCounter: Integer read FShotFriendlyCounter write FShotFriendlyCounter;
+    /// <summary>Gets or sets the lone survivor flag.</summary>
     property LoneSurvivor: Boolean read FLoneSurvivor write FLoneSurvivor;
+    /// <summary>Gets or sets the iron man flag.</summary>
     property IronMan: Boolean read FIronMan write FIronMan;
+    /// <summary>Gets or sets the long distance hit counter.</summary>
     property LongDistanceHitCounter: Integer read FLongDistanceHitCounter write FLongDistanceHitCounter;
+    /// <summary>Gets or sets the low accuracy hit counter.</summary>
     property LowAccuracyHitCounter: Integer read FLowAccuracyHitCounter write FLowAccuracyHitCounter;
+    /// <summary>Gets or sets the shots fired counter.</summary>
     property ShotsFiredCounter: Integer read FShotsFiredCounter write FShotsFiredCounter;
+    /// <summary>Gets or sets the shots landed counter.</summary>
     property ShotsLandedCounter: Integer read FShotsLandedCounter write FShotsLandedCounter;
     /// <summary>The kills, owned by the statistics</summary>
     property Kills: TObjectList<TXcomBattleUnitKills> read FKills;
+    /// <summary>Gets or sets the days wounded.</summary>
     property DaysWounded: Integer read FDaysWounded write FDaysWounded;
+    /// <summary>Gets or sets the kia flag.</summary>
     property KIA: Boolean read FKIA write FKIA;
+    /// <summary>Gets or sets the nike cross flag.</summary>
     property NikeCross: Boolean read FNikeCross write FNikeCross;
+    /// <summary>Gets or sets the mercy cross flag.</summary>
     property MercyCross: Boolean read FMercyCross write FMercyCross;
+    /// <summary>Gets or sets the wounds healed.</summary>
     property WoundsHealed: Integer read FWoundsHealed write FWoundsHealed;
+    /// <summary>Gets or sets the delta.</summary>
     property Delta: TXcomUnitStats read FDelta write FDelta;
+    /// <summary>Gets or sets the applied stimulant.</summary>
     property AppliedStimulant: Integer read FAppliedStimulant write FAppliedStimulant;
+    /// <summary>Gets or sets the applied pain kill.</summary>
     property AppliedPainKill: Integer read FAppliedPainKill write FAppliedPainKill;
+    /// <summary>Gets or sets the revived soldier.</summary>
     property RevivedSoldier: Integer read FRevivedSoldier write FRevivedSoldier;
+    /// <summary>Gets or sets the revived hostile.</summary>
     property RevivedHostile: Integer read FRevivedHostile write FRevivedHostile;
+    /// <summary>Gets or sets the revived neutral.</summary>
     property RevivedNeutral: Integer read FRevivedNeutral write FRevivedNeutral;
+    /// <summary>Gets or sets the mia flag.</summary>
     property MIA: Boolean read FMIA write FMIA;
+    /// <summary>Gets or sets the martyr.</summary>
     property Martyr: Integer read FMartyr write FMartyr;
+    /// <summary>Gets or sets the slave kills.</summary>
     property SlaveKills: Integer read FSlaveKills write FSlaveKills;
   end;
 

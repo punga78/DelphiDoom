@@ -38,8 +38,10 @@ type
   public
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="AItem">The name of the item or facility, already in the language</param>
+    /// <summary>Creates the screen that tells that the production of an item is complete.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; const AItem: string;
       const AControl: IXcomGeoscapeControl; AEnd: TXcomProductionEnd);
+    /// <summary>The message text.</summary>
     property Message: TXcomText read FTxtMessage;
   end;
 

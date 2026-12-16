@@ -28,8 +28,13 @@ type
     FFiles: IGreedSaveFiles;
     FFileName: string;
   public
+    /// <summary>Creates the store over save files and a file name.</summary>
     constructor Create(const AFiles: IGreedSaveFiles; const AFileName: string);
+    /// <summary>Loads the settings from the file.</summary>
+    /// <param name="ACommandLineGame">Game chosen on the command line.</param>
+    /// <returns>True when the file was loaded.</returns>
     function Load(const ASettings: IGreedSettings; ACommandLineGame: Integer): Boolean;
+    /// <summary>Saves the settings to the file.</summary>
     procedure Save(const ASettings: IGreedSettings);
   end;
 

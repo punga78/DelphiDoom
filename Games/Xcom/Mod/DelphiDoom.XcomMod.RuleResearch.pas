@@ -30,23 +30,36 @@ type
     FDestroyItem: Boolean;
     FListOrder: Integer;
   public
+    /// <summary>Creates a new rule research instance.</summary>
     constructor Create(const AName: string);
     /// <summary>
     ///   Loads the topic. A topic with requirements must cost nothing: otherwise EXcomModException
     ///   (the Exception of the C++ with the same text)
     /// </summary>
     procedure Load(const ANode: IYamlNode; AListOrder: Integer);
+    /// <summary>Gets the name.</summary>
     property Name: string read FName;
+    /// <summary>Gets the lookup.</summary>
     property Lookup: string read FLookup;
+    /// <summary>Gets the cutscene.</summary>
     property Cutscene: string read FCutscene;
+    /// <summary>Gets the cost.</summary>
     property Cost: Integer read FCost;
+    /// <summary>Gets the points.</summary>
     property Points: Integer read FPoints;
+    /// <summary>Gets the dependencies.</summary>
     property Dependencies: TArray<string> read FDependencies;
+    /// <summary>Gets the unlocks.</summary>
     property Unlocks: TArray<string> read FUnlocks;
+    /// <summary>Gets the get one free.</summary>
     property GetOneFree: TArray<string> read FGetOneFree;
+    /// <summary>Gets the requirements.</summary>
     property Requirements: TArray<string> read FRequires;
+    /// <summary>Gets the need item flag.</summary>
     property NeedItem: Boolean read FNeedItem;
+    /// <summary>Gets the destroy item flag.</summary>
     property DestroyItem: Boolean read FDestroyItem;
+    /// <summary>Gets the list order.</summary>
     property ListOrder: Integer read FListOrder;
   end;
 

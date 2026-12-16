@@ -32,6 +32,7 @@ type
     procedure Path(AText: TXcomText; const APath, ATooltip: string);
     procedure PathClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the screen with the folders used by the game.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
   end;
 

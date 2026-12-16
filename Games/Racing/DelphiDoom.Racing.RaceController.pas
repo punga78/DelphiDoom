@@ -90,6 +90,7 @@ type
     ///   The relay that the player driver was made with: the controller sets its procedures
     /// </param>
     /// <exception cref="EArgumentNilException">An argument is nil</exception>
+    /// <summary>Creates the controller from the race, the track, the drivers, the physics and the scores.</summary>
     constructor Create(const ARace: IRacingRaceSettings; const ATrack: IRacingTrack;
       const APhysics: IRacingPhysics; const AAiDriver: IRacingDriver;
       const APlayerDriver: IRacingPlayerDriver; const ARelay: TRacingPlayerEventRelay;
@@ -101,6 +102,7 @@ type
     procedure Tick(ALevelTime: Integer; const APlayerInput: TRacingPlayerInput);
     /// <summary>The car with the given index, to copy its fields to and from the object of the game</summary>
     property Cars[AIndex: Integer]: PRacingCarState read GetCar;
+    /// <summary>The number of cars.</summary>
     property Count: Integer read FCount;
     /// <summary>The cars from the first to the last as the last tic found them (Index is the car, FinishTime the tic of the end of the race or 0)</summary>
     property Standings: TArray<TRacingPositionItem> read FStandings;
@@ -110,14 +112,17 @@ type
     property PlayerIndex: Integer read FPlayerIndex;
     /// <summary>The result of the player once the race is over (HasFinalScore)</summary>
     property FinalScore: TRacingScore read FFinalScore;
+    /// <summary>Tells whether the final score of the player is ready.</summary>
     property HasFinalScore: Boolean read FHasFinalScore;
     /// <summary>The tic of the level at which the player completed the last lap, -1 before</summary>
     property FinishTic: Integer read FFinishTic;
+    /// <summary>The state of the player as the controller keeps it.</summary>
     property PlayerState: TRacingPlayerState read FPlayerState;
     /// <summary>What the controller remembers besides the cars (for a saved game); setting it puts it back</summary>
     property State: TRacingControllerState read GetState write SetState;
     /// <summary>The track and the race of the controller, for the code that saves them</summary>
     property Track: IRacingTrack read FTrack;
+    /// <summary>The race settings of the controller.</summary>
     property Race: IRacingRaceSettings read FRace;
   end;
 

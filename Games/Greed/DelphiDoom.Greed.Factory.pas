@@ -29,10 +29,14 @@ type
     class function OpenArchiveFile(const APath: string): IGreedArchive; static;
     /// <summary>The files in the folders; a file is taken from the first folder that has it</summary>
     class function CreateFolderFiles(const AFolders: array of string): IGreedExternalFiles; static;
+    /// <summary>Creates a map reader.</summary>
     class function CreateMapReader: IGreedMapReader; static;
     /// <param name="AFiles">Where the maps of the empty lumps are; nil if nowhere</param>
+    /// <summary>Creates a map loader over an archive and external files.</summary>
     class function CreateMapLoader(const AArchive: IGreedArchive; const AFiles: IGreedExternalFiles): IGreedMapLoader; static;
+    /// <summary>Creates a lump classifier over an archive.</summary>
     class function CreateLumpClassifier(const AArchive: IGreedArchive): IGreedLumpClassifier; static;
+    /// <summary>Creates a map renderer over an archive.</summary>
     class function CreateMapRenderer(const AArchive: IGreedArchive): IGreedMapRenderer; static;
   end;
 

@@ -35,15 +35,22 @@ type
     /// <summary>EArgumentNilException if AParts is nil</summary>
     constructor Create(AParts: TGreedGameParts);
     // IGreedRenderClock
+    /// <summary>Returns the current time count.</summary>
     function GetTimeCount: Integer;
+    /// <summary>Returns the time used to move the sprites.</summary>
     function GetSpriteMoveTime: Integer;
     // IGreedRenderActionHook
+    /// <summary>Updates the level time and runs the pending action hook.</summary>
     procedure CheckActionFlag;
     // IGreedListener
+    /// <summary>Returns the X position of the player.</summary>
     function GetX: TGreedFixed;
+    /// <summary>Returns the Y position of the player.</summary>
     function GetY: TGreedFixed;
+    /// <summary>Returns the angle of the player.</summary>
     function GetAngle: Integer;
     // IGreedSpritePictures
+    /// <summary>Asks the renderer to load the pictures of a monster on demand.</summary>
     procedure DemandLoadMonster(ALump, ACount: Integer);
   end;
 

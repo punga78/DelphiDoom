@@ -17,46 +17,71 @@ uses
 type
   /// <summary>The state of the race that the cars read (the old race and the clocks of the game)</summary>
   IRacingRaceState = interface
+    /// <summary>Returns the status of the race.</summary>
     ['{4C1E7A52-91B3-4D68-8F20-5A6B3D9E1C07}']
     function GetStatus: TRacingStatus;
+    /// <summary>Returns the type of car of the race.</summary>
     function GetCarType: TRacingCarType;
+    /// <summary>Returns the type of game.</summary>
     function GetGameType: TRacingGameType;
+    /// <summary>Returns the type of transmission.</summary>
     function GetTransmissionType: Integer;
+    /// <summary>Returns the number of laps.</summary>
     function GetNumLaps: Integer;
+    /// <summary>Returns the time of the race.</summary>
     function GetRaceTime: Integer;
+    /// <summary>Returns the time of the level.</summary>
     function GetLevelTime: Integer;
+    /// <summary>Returns the skill.</summary>
     function GetSkill: TRacingSkill;
+    /// <summary>Returns the episode.</summary>
     function GetEpisode: Integer;
+    /// <summary>Returns the map.</summary>
     function GetMap: Integer;
     /// <summary>Waiting at the start, racing, or the player has finished</summary>
     property Status: TRacingStatus read GetStatus;
     /// <summary>The family of cars of the race</summary>
     property CarType: TRacingCarType read GetCarType;
+    /// <summary>The type of game.</summary>
     property GameType: TRacingGameType read GetGameType;
     /// <summary>RACING_TRANSMISSION_AUTOMATIC or RACING_TRANSMISSION_MANUAL</summary>
     property TransmissionType: Integer read GetTransmissionType;
+    /// <summary>The number of laps of the race.</summary>
     property NumLaps: Integer read GetNumLaps;
     /// <summary>The tics since the start of the race</summary>
     property RaceTime: Integer read GetRaceTime;
     /// <summary>The tics since the start of the level</summary>
     property LevelTime: Integer read GetLevelTime;
+    /// <summary>The skill of the race.</summary>
     property Skill: TRacingSkill read GetSkill;
+    /// <summary>The episode of the race.</summary>
     property Episode: Integer read GetEpisode;
+    /// <summary>The map of the episode.</summary>
     property Map: Integer read GetMap;
   end;
 
   /// <summary>The state of the race with the writing side: what the game does when a race starts and at every tic</summary>
   IRacingRaceSettings = interface(IRacingRaceState)
+    /// <summary>Sets the status of the race.</summary>
     ['{91D40B7E-3C58-4F12-A6E9-D07B5C2A8E31}']
     procedure SetStatus(AValue: TRacingStatus);
+    /// <summary>Sets the type of car.</summary>
     procedure SetCarType(AValue: TRacingCarType);
+    /// <summary>Sets the type of game.</summary>
     procedure SetGameType(AValue: TRacingGameType);
+    /// <summary>Sets the type of transmission.</summary>
     procedure SetTransmissionType(AValue: Integer);
+    /// <summary>Sets the number of laps.</summary>
     procedure SetNumLaps(AValue: Integer);
+    /// <summary>Sets the time of the race.</summary>
     procedure SetRaceTime(AValue: Integer);
+    /// <summary>Sets the time of the level.</summary>
     procedure SetLevelTime(AValue: Integer);
+    /// <summary>Sets the skill.</summary>
     procedure SetSkill(AValue: TRacingSkill);
+    /// <summary>Sets the episode.</summary>
     procedure SetEpisode(AValue: Integer);
+    /// <summary>Sets the map.</summary>
     procedure SetMap(AValue: Integer);
   end;
 
@@ -75,6 +100,7 @@ type
     /// <summary>A particle that leaves a wheel; the game decides which of the two objects of the kind it creates</summary>
     /// <summary>The car that the next sound is for (its Key): the game finds its object to play the sound from it</summary>
     procedure SelectCar(AKey: Cardinal);
+    /// <summary>Spawns a particle of the given kind at a position with the given momentum.</summary>
     procedure SpawnParticle(AKind: TRacingParticleKind; AX, AY, AZ, AMomentumX, AMomentumY: TFixed);
     /// <summary>The sound of the engine for a fraction (0..9) of the rpm; gives how many tics the sound lasts</summary>
     function PlayEngineSound(AFormula: Boolean; AFraction: Integer): Integer;
@@ -113,6 +139,7 @@ type
     ['{A3C84E19-7B52-4D06-9E3F-58D1A2C6B704}']
     /// <summary>The map of the ground: 4096 x 4096 bytes. The memory belongs to the caller (the lump cache). A map of another size is the same as no map: always asphalt</summary>
     procedure SetMap(AMap: PByte; ASize: Integer);
+    /// <summary>Returns the type of ground at the given position.</summary>
     function GroundTypeAt(AX, AY: TFixed): TRacingGroundType;
     /// <summary>How well the tires hold the ground at a point, 0..255 (a random number of the range of the ground)</summary>
     function SlipperFactorAt(AX, AY: TFixed): Byte;
@@ -123,6 +150,7 @@ type
     ['{5E91B7D3-C406-4A28-8F5D-0B3A7C2E9164}']
     /// <summary>Takes the points of the track in the order of the map and orders them as a lap. False if there are none</summary>
     function Load(const APoints: array of TRacingPathPoint): Boolean;
+    /// <summary>Returns the number of points of the path.</summary>
     function PathCount: Integer;
     /// <summary>A point of the path (the record belongs to the track and stays valid until the next Load)</summary>
     function GetPath(AIndex: Integer): PRacingPath;
@@ -148,6 +176,7 @@ type
 
   /// <summary>The driver that a person controls</summary>
   IRacingPlayerDriver = interface
+    /// <summary>Builds the driving command of the car of the player from its input.</summary>
     ['{3F6A8B24-D170-4C95-A7E3-1B58C9D02E46}']
     procedure BuildCommand(var ACar: TRacingCarState; var APlayer: TRacingPlayerState;
       const AInput: TRacingPlayerInput; out ACommand: TRacingDrivingCommand);
@@ -165,11 +194,13 @@ type
     ['{62A4C9F7-1D83-4B50-8E26-F9B0D7A31C48}']
     /// <summary>The sound of the engine; the countdown belongs to the object that plays it (the car, or the sound object of the player)</summary>
     procedure EngineSound(const ACar: TRacingCarState; var ASoundCountdown: Integer);
+    /// <summary>Plays the brake sound of a car when it brakes.</summary>
     procedure BrakeSound(var ACar: TRacingCarState);
   end;
 
   /// <summary>The particles that a car leaves (the old SH_SpawnParticleCheck)</summary>
   IRacingParticles = interface
+    /// <summary>Raises the particles of a car according to the ground and to its speeds.</summary>
     ['{D91B35E8-4F60-4A72-B3C9-0A8E6D21F574}']
     procedure Check(var ACar: TRacingCarState; AActualSpeed, AEngineSpeed: TFixed);
   end;
@@ -187,8 +218,10 @@ type
 
   /// <summary>The tables of the best times (the old speed_score)</summary>
   IRacingScoreTable = interface
+    /// <summary>Returns the table of the records.</summary>
     ['{F4A71E36-8B05-4D92-96C1-3E5B0D8A7F29}']
     function GetRecords: PRacingRecordTable;
+    /// <summary>Empties the table of the records.</summary>
     procedure Clear;
     /// <summary>Puts the result of a race in the tables: the laps and the whole race (the old SH_UpdateScoreTable)</summary>
     procedure Update(const AScore: TRacingScore; const ADriverName: string; ASkill: TRacingSkill);

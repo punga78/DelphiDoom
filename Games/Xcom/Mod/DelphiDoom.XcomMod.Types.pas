@@ -28,15 +28,22 @@ type
     FValues: TList<V>;
     function Find(const AKey: string; out AIndex: Integer): Boolean;
   public
+    /// <summary>Creates a new texture instance.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Returns the number of pairs.</summary>
     function Count: Integer;
+    /// <summary>Removes all the pairs.</summary>
     procedure Clear;
     /// <summary>map[key] = value</summary>
     procedure SetValue(const AKey: string; const AValue: V);
+    /// <summary>Returns the key at the given index.</summary>
     function Key(AIndex: Integer): string;
+    /// <summary>Returns the value at the given index.</summary>
     function Value(AIndex: Integer): V;
+    /// <summary>Looks up a key and returns whether it was found, giving the value in the out parameter.</summary>
     function TryGetValue(const AKey: string; out AValue: V): Boolean;
+    /// <summary>Returns whether the key is in the map.</summary>
     function ContainsKey(const AKey: string): Boolean;
     /// <summary>erase</summary>
     procedure Remove(const AKey: string);

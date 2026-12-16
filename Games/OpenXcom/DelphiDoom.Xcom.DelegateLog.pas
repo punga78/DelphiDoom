@@ -22,7 +22,9 @@ type
   strict private
     FOnLine: TXcomLogLine;
   public
+    /// <summary>Creates a log that forwards every line to the given callback.</summary>
     constructor Create(const AOnLine: TXcomLogLine);
+    /// <summary>Forwards the message with its level to the callback.</summary>
     procedure Write(const ALevel, AMessage: string);
   end;
 

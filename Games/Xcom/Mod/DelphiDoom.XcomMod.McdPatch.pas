@@ -50,11 +50,15 @@ type
     procedure ModifyData(const ADataSet: TXcomMapDataSet);
     /// <summary>The changes of a number property (one of NUMBER_FIELDS)</summary>
     function Numbers(const AField: string): TArray<TXcomMcdChange>;
+    /// <summary>Gets the no floors.</summary>
     property NoFloors: TArray<TXcomMcdChange> read FNoFloors;
+    /// <summary>Gets the stop los.</summary>
     property StopLos: TArray<TXcomMcdChange> read FStopLos;
+    /// <summary>Gets the object types.</summary>
     property ObjectTypes: TArray<TXcomMcdChange> read FObjectTypes;
     /// <summary>The MCD indexes of the LOFTS changes, and their lists of numbers in LoftValues</summary>
     property Lofts: TArray<Cardinal> read FLofts;
+    /// <summary>Gets the loft values.</summary>
     property LoftValues: TArray<TArray<Integer>> read FLoftValues;
   end;
 

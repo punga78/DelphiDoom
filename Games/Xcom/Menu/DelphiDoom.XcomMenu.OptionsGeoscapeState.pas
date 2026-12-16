@@ -45,6 +45,7 @@ type
     procedure GlobePathsClick(AAction: TXcomAction);
     procedure ShowFundsClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the geoscape options screen.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
   end;
 

@@ -32,14 +32,21 @@ type
     FManager: TWarSceneManager;
     FScenes: TWarSceneFactory;
   public
+    /// <summary>Creates the UI game over the input, the canvas and the immediate mode UI.</summary>
     constructor Create(const AInput: TWarUiInput; const ACanvas: TWarUiCanvas; const AImui: TWarImui;
       const ASettings: IWarGameSettings; const AManager: TWarSceneManager; const AScenes: TWarSceneFactory);
     destructor Destroy; override;
+    /// <summary>Input of the UI.</summary>
     property Input: TWarUiInput read FInput;
+    /// <summary>Canvas of the UI.</summary>
     property Canvas: TWarUiCanvas read FCanvas;
+    /// <summary>Immediate mode UI.</summary>
     property Imui: TWarImui read FImui;
+    /// <summary>Game settings.</summary>
     property Settings: IWarGameSettings read FSettings;
+    /// <summary>Scene manager.</summary>
     property Manager: TWarSceneManager read FManager;
+    /// <summary>Scene factory.</summary>
     property Scenes: TWarSceneFactory read FScenes;
   end;
 

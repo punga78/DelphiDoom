@@ -82,7 +82,9 @@ type
     property Keyboard[AScanCode: Integer]: Integer read GetKeyboard;
     /// <summary>timecount: the screens compare it and some set it</summary>
     property TimeCount: Integer read FTimeCount write FTimeCount;
+    /// <summary>Tells whether a new ASCII character was typed.</summary>
     property NewAscii: Boolean read FNewAscii write FNewAscii;
+    /// <summary>Last ASCII character typed.</summary>
     property LastAscii: AnsiChar read FLastAscii write FLastAscii;
     /// <summary>The mouse that is read with the keys; nil if none is installed</summary>
     property Mouse: IGreedMouse read FMouse;

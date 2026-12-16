@@ -48,13 +48,18 @@ type
     /// <param name="APlayLoop">The limits of the sleep of the actors (not owned)</param>
     /// <param name="AContext">The map of the functions of the actors, the list of the actors and the play state</param>
     /// <param name="APlayer">SpawnScore</param>
+    /// <summary>Creates the level setup over the map source, refresh and scanner.</summary>
     constructor Create(const AMaps: IKeenMapSource; const ARefresh: IKeenRefresh; AScanner: TKeenLevelScanner;
       AMover: TKeenActorMover; APlayLoop: TKeenPlayLoop; const AContext: IKeenActionContext;
       const APlayer: IKeenPlayerFunctions; const AFader: IKeenFader; const AWindows: IKeenUserWindows);
     destructor Destroy; override;
+    /// <summary>Returns the working map of the current level.</summary>
     function GetMap: IKeenWorkingMap;
+    /// <summary>Sets up the current game level; the flag tells whether to load it now.</summary>
     procedure SetupGameLevel(ALoadNow: Boolean);
+    /// <summary>Hooks the screen fade in to the level start.</summary>
     procedure HookFadeIn;
+    /// <summary>Centers the view on the player.</summary>
     procedure CenterViewOnPlayer;
   end;
 

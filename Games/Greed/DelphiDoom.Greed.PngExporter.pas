@@ -34,10 +34,13 @@ type
     function Palette: TBytes;
     procedure Write(const APath: string; const ABytes: TBytes);
   public
+    /// <summary>Creates the exporter over an archive and a map loader.</summary>
     constructor Create(const AArchive: IGreedArchive; const AMaps: IGreedMapLoader;
       const ARenderer: IGreedMapRenderer; const AClassifier: IGreedLumpClassifier;
       const AEncoder: IGreedImageEncoder; const AFiles: IFileStore);
+    /// <summary>Saves a rendered map as a PNG file.</summary>
     procedure SaveMap(AMapNumber: Integer; const APath: string);
+    /// <summary>Saves a lump as a PNG file.</summary>
     procedure SaveLump(AIndex: Integer; const APath: string);
   end;
 

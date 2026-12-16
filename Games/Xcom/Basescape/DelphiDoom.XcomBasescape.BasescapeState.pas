@@ -61,9 +61,11 @@ type
   public
     /// <param name="ABase">The base to show (the first one if it is not among the bases of the saved game)</param>
     /// <param name="ANavigator">nil: the buttons do nothing</param>
+    /// <summary>Creates the basescape screen for the base on the given globe.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AGlobe: TXcomGlobe;
       const ANavigator: IXcomBasescapeNavigator);
     procedure Init; override;
+    /// <summary>The base shown by the screen.</summary>
     property Base: TXcomBase read FBase;
     /// <summary>The grid of the base (the screens that change it ask it to redraw)</summary>
     property View: TXcomBaseView read FView;

@@ -54,6 +54,7 @@ type
     procedure TooltipsClick(AAction: TXcomAction);
     procedure DeathsClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the battlescape options screen.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
   end;
 

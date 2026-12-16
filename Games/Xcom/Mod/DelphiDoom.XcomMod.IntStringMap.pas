@@ -25,11 +25,16 @@ type
     FValues: TList<string>;
     function Find(AKey: Integer; out AIndex: Integer): Boolean;
   public
+    /// <summary>Creates a new int string map instance.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Returns the number of pairs.</summary>
     function Count: Integer;
+    /// <summary>Sets the value of a key, inserting the pair in key order if the key is new.</summary>
     procedure SetValue(AKey: Integer; const AValue: string);
+    /// <summary>Returns the key at the given index (keys are kept in ascending order).</summary>
     function Key(AIndex: Integer): Integer;
+    /// <summary>Returns the value at the given index.</summary>
     function Value(AIndex: Integer): string;
     /// <summary>
     ///   as&lt;std::map&lt;int, std::string&gt;&gt;(map) of ANode[AKey]: a missing field or one that is not a map leaves

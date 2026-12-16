@@ -18,16 +18,22 @@ uses
 type
   /// <summary>A level as the rest of the engine sees it: data, no rules of the game</summary>
   IWarLevel = interface
+    /// <summary>Returns the level info.</summary>
     ['{3C8E5D21-6B7A-4F90-A1D4-8E2F0C9B5A76}']
     function GetInfo: TWarLevelInfo;
+    /// <summary>Returns the visual tile map.</summary>
     function GetVisual: TArray<Word>;
+    /// <summary>Returns the passability map.</summary>
     function GetPassable: TArray<Word>;
     /// <summary>The tile of the tileset in the cell (X, Y); EWarException outside the 64 x 64 map</summary>
     function VisualAt(AX, AY: Integer): Word;
     /// <summary>The passable flags of the cell (X, Y): 128 wood, 64 water, 16 bridge</summary>
     function PassableAt(AX, AY: Integer): Word;
+    /// <summary>Level info.</summary>
     property Info: TWarLevelInfo read GetInfo;
+    /// <summary>Visual tile map.</summary>
     property Visual: TArray<Word> read GetVisual;
+    /// <summary>Passability map.</summary>
     property Passable: TArray<Word> read GetPassable;
   end;
 
@@ -47,6 +53,7 @@ type
     function Load(AIndex: Integer): IWarLevel;
     /// <summary>Only the level info record (no maps)</summary>
     function LoadInfo(AIndex: Integer): TWarLevelInfo;
+    /// <summary>Number of levels.</summary>
     property LevelCount: Integer read GetLevelCount;
   end;
 

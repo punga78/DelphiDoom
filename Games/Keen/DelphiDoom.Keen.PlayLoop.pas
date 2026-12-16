@@ -59,10 +59,12 @@ type
     procedure CheckContacts;
     procedure ReactAll;
   public
+    /// <summary>Creates the play loop over the object list, state machine, actor mover and the other services.</summary>
     constructor Create(const AObjects: IKeenObjectList; AMachine: TKeenStateMachine; AMover: TKeenActorMover;
       const AStates: IKeenStateTable; const AActions: IKeenActions; const ARefresh: IKeenRefresh;
       const AInput: IKeenInput; const ARandom: IKeenRandom; const AEvents: IKeenGameEvents); overload;
     /// <param name="AState">The state of the play that the actions of the actors share</param>
+    /// <summary>Creates the play loop over the object list, state machine, actor mover and the other services.</summary>
     constructor Create(const AObjects: IKeenObjectList; AMachine: TKeenStateMachine; AMover: TKeenActorMover;
       const AStates: IKeenStateTable; const AActions: IKeenActions; const ARefresh: IKeenRefresh;
       const AInput: IKeenInput; const ARandom: IKeenRandom; const AEvents: IKeenGameEvents;
@@ -84,19 +86,29 @@ type
     procedure Run;
     /// <summary>The state of the game that a saved game keeps</summary>
     property GameState: PKeenGameState read GetGameState;
+    /// <summary>Exit state of the play loop.</summary>
     property PlayState: TKeenExit read GetPlayState write SetPlayState;
     /// <summary>c: the control of the first player, as read at the start of the frame</summary>
     property Control: TKeenControlInfo read GetControl;
+    /// <summary>Whether button 0 is being held.</summary>
     property Button0Held: Boolean read GetButton0Held write SetButton0Held;
+    /// <summary>Whether button 1 is being held.</summary>
     property Button1Held: Boolean read GetButton1Held write SetButton1Held;
     /// <summary>True when Keen has already been killed for falling off the world</summary>
     property Plummet: Boolean read FPlummet write FPlummet;
+    /// <summary>Gravity used when single stepping.</summary>
     property SingleGravity: Integer read FSingleGravity;
+    /// <summary>Maximum X origin of the view in tiles.</summary>
     property OriginXTileMax: Integer read FOriginXTileMax;
+    /// <summary>Maximum Y origin of the view in tiles.</summary>
     property OriginYTileMax: Integer read FOriginYTileMax;
+    /// <summary>Left limit of the area where objects stay active.</summary>
     property InactivateLeft: Integer read FInactivateLeft;
+    /// <summary>Right limit of the area where objects stay active.</summary>
     property InactivateRight: Integer read FInactivateRight;
+    /// <summary>Top limit of the area where objects stay active.</summary>
     property InactivateTop: Integer read FInactivateTop;
+    /// <summary>Bottom limit of the area where objects stay active.</summary>
     property InactivateBottom: Integer read FInactivateBottom;
   end;
 

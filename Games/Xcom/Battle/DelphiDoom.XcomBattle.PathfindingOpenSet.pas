@@ -30,12 +30,14 @@ type
     procedure PopTop;
     procedure RemoveDiscarded;
   public
+    /// <summary>Creates an empty open set.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>pop: the node with the lowest cost plus estimate (an empty set is an error)</summary>
     function Pop: TXcomPathfindingNode;
     /// <summary>push: a node that is already queued has its old entry discarded</summary>
     procedure Push(const ANode: TXcomPathfindingNode);
+    /// <summary>Returns whether the open set has no entries.</summary>
     function IsEmpty: Boolean;
   end;
 

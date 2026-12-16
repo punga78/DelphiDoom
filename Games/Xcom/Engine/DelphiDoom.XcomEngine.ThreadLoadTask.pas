@@ -24,6 +24,7 @@ type
     FThread: TThread;
     FStatus: Integer;
   public
+    /// <summary>Creates the task that loads the game data on a worker thread.</summary>
     constructor Create(const ALoader: IXcomGameLoader);
     destructor Destroy; override;
     procedure Start; override;

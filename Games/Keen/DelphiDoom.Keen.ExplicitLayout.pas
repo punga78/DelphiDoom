@@ -24,8 +24,11 @@ type
     ///   True if the data may end early (the audio file of the shareware 1.13 is shorter than its header: the digitized
     ///   sounds are not in it, and one sound has one byte less than it says)
     /// </param>
+    /// <summary>Creates the layout; when lenient is True chunks of unexpected length are tolerated.</summary>
     constructor Create(ALenient: Boolean = False);
+    /// <summary>Returns the implicit length of the chunk with the given index.</summary>
     function ImplicitLength(AIndex: Integer): Integer;
+    /// <summary>Tells whether the chunk with the given index is read leniently.</summary>
     function IsLenient(AIndex: Integer): Boolean;
   end;
 

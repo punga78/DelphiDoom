@@ -22,6 +22,7 @@ type
     ['{4D8E1B72-C5A9-4F36-9E0B-A2D7F6138C54}']
     /// <param name="AFontId">The id of the font in Font.dat (FONT_BIG, FONT_SMALL...)</param>
     /// <param name="AFont">Not owned</param>
+    /// <summary>Applies the overlay to the font with the given identifier.</summary>
     procedure Apply(const AFontId: string; AFont: TXcomFont);
   end;
 

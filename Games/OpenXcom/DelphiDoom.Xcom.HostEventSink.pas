@@ -34,7 +34,9 @@ type
     procedure PostResize(const AEvent: TGameHostEvent);
   public
     /// <param name="AEvents">The queue of the game; not owned</param>
+    /// <summary>Creates the sink that feeds host events into the given queue.</summary>
     constructor Create(AEvents: TXcomQueueEventSource);
+    /// <summary>Converts a host event and posts it to the event queue.</summary>
     procedure Post(const AEvent: TGameHostEvent);
     /// <summary>The SDLKey of SDL 1.2 of a virtual key of Windows that has a name of its own; 0 for the others</summary>
     class function KeyOf(AVirtualKey: Integer): Integer; static;

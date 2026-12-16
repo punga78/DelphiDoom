@@ -39,6 +39,7 @@ type
       FLayers: IXcomInkLayers;
   public
     /// <param name="ADetail">The detail of one of the fonts of the text, with a scale of 2 or more</param>
+    /// <summary>Creates the collection of ink runs for the detail font.</summary>
     constructor Create(const ADetail: IXcomFontDetail);
     destructor Destroy; override;
     /// <summary>
@@ -48,10 +49,13 @@ type
     class function DetailOf(AFirst, ASecond: TXcomFont): IXcomFontDetail; static;
     /// <summary>The scale of DetailOf, 0 without one</summary>
     class function ScaleOf(AFirst, ASecond: TXcomFont): Integer; static;
+    /// <summary>Adds a glyph with its position and color parameters.</summary>
     procedure Add(AFont: TXcomFont; ACode: Cardinal; AX, AY, AColor, AMultiplier, AMiddle: Integer);
+    /// <summary>Returns the number of runs added.</summary>
     function Count: Integer;
     /// <summary>The scale the characters were recorded for</summary>
     property Scale: Integer read FScale;
+    /// <summary>Ink layers built from the runs.</summary>
     property Layers: IXcomInkLayers read FLayers;
     /// <summary>
     ///   Paints the characters as ink. (AX, AY) is where the text is in the buffer and AWidth x AHeight its size,

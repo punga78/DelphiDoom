@@ -36,10 +36,12 @@ const
 type
   /// <summary>What the movement asks to the rest of the game</summary>
   IGreedMovementHost = interface
+    /// <summary>Tells whether the game is running in network mode.</summary>
     ['{3F90B1D7-A4C2-4E58-9B16-D07E5A2C8F31}']
     function GetNetMode: Boolean;
     /// <summary>NetOpenDoor(x, y): the other players are told that a door is opening</summary>
     procedure NetOpenDoor(AX, AY: TGreedFixed);
+    /// <summary>Tells whether the game is running in network mode.</summary>
     property NetMode: Boolean read GetNetMode;
   end;
 
@@ -48,6 +50,7 @@ type
   ///   when the player bumps a door open
   /// </summary>
   IGreedDoorSoundSink = interface
+    /// <summary>Records that the player bumped into a door.</summary>
     ['{2D7F4A16-8B3C-4E59-A0D1-95C6E3B7F248}']
     procedure DoorBumped(ADoorX, ADoorY: Integer);
   end;
@@ -69,6 +72,7 @@ type
     FDoorSoundSink: IGreedDoorSoundSink;
     function OpenDoor(AIndex: Integer; ACenterX, ACenterY: TGreedFixed; AHorizontal: Boolean): Boolean;
   public
+    /// <summary>Creates the movement over a world and a host.</summary>
     constructor Create(const AWorld: IGreedWorld; const AHost: IGreedMovementHost);
     /// <summary>
     ///   TryDoor: False when a closed door is on the way (it starts opening if it can be bumped), True when the
@@ -81,8 +85,11 @@ type
     function ClipMove(var APlayer: TGreedPlayerRecord; AAngle: Integer; AMoveX, AMoveY: TGreedFixed): Boolean;
     /// <summary>Thrust: a ClipMove along an angle, then the tile of the player (mapspot) is updated</summary>
     function Thrust(var APlayer: TGreedPlayerRecord; AAngle: Integer; ASpeed: TGreedFixed): Boolean;
+    /// <summary>Tells whether a door sound is pending.</summary>
     property DoorSound: Boolean read FDoorSound write FDoorSound;
+    /// <summary>X tile of the door that was bumped.</summary>
     property DoorX: Integer read FDoorX;
+    /// <summary>Y tile of the door that was bumped.</summary>
     property DoorY: Integer read FDoorY;
     /// <summary>nil (the default): the sound of the door stays in DoorSound, DoorX and DoorY only</summary>
     property DoorSoundSink: IGreedDoorSoundSink read FDoorSoundSink write FDoorSoundSink;

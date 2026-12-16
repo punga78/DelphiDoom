@@ -22,13 +22,16 @@ type
     FThickness: Integer;
     FContrast: Boolean;
   public
+    /// <summary>Creates a frame of the given size at the given position.</summary>
     constructor Create(AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     procedure SetColor(AColor: Byte); override;
     procedure SetBorderColor(AColor: Byte); override;
     function GetColor: Byte; override;
     procedure SetSecondaryColor(ABackground: Byte); override;
+    /// <summary>Returns the secondary color, which is the background of the frame.</summary>
     function GetSecondaryColor: Byte;
     procedure SetHighContrast(AContrast: Boolean); override;
+    /// <summary>Sets the thickness of the border.</summary>
     procedure SetThickness(AThickness: Integer);
     procedure Draw; override;
   end;

@@ -23,12 +23,17 @@ type
     FSounds: TXcomIntStringMap;
     FMod: TXcomModData;
   public
+    /// <summary>Creates a new extra sounds instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <param name="ACurrent">The mod that the sounds belong to (_current)</param>
+    /// <summary>Loads the type and the sound files from the given YAML node and records the mod that defines them.</summary>
     procedure Load(const ANode: IYamlNode; const ACurrent: TXcomModData);
+    /// <summary>Gets the set name.</summary>
     property SetName: string read FType;
+    /// <summary>Gets the sounds.</summary>
     property Sounds: TXcomIntStringMap read FSounds;
+    /// <summary>Gets the mod data.</summary>
     property ModData: TXcomModData read FMod;
   end;
 

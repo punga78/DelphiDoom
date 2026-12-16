@@ -26,8 +26,11 @@ type
     class function StartsWith(const AData: TBytes; AOffset: Integer; const ATag: AnsiString): Boolean; static;
   public
     /// <param name="AEngine">The decoder of the sound files; EArgumentNilException when nil</param>
+    /// <summary>Creates the decoder on top of the sound file engine.</summary>
     constructor Create(const AEngine: ISndfile);
+    /// <summary>Tells whether the data is in a format the engine can read.</summary>
     function Accepts(const AData: TBytes): Boolean;
+    /// <summary>Decodes the data to samples at the given rate; false when it fails.</summary>
     function TryDecode(const AData: TBytes; ARate: Integer; out ASamples: TArray<SmallInt>): Boolean;
   end;
 

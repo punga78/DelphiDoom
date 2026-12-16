@@ -32,7 +32,9 @@ type
     OpenMainWADDialog: TOpenDialog;
     AdditionalParamsEdit: TEdit;
     Label5: TLabel;
+    /// <summary>Asks for the main WAD file and puts its name in the box</summary>
     procedure SelectMainWADButtonClick(Sender: TObject);
+    /// <summary>Asks for the WAD files to load and puts their names in the box</summary>
     procedure SelectPWADsButtonClick(Sender: TObject);
   private
     { Private declarations }

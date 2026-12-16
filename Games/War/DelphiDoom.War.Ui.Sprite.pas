@@ -35,11 +35,17 @@ type
     /// <summary>The sprite owns the sheet; APreload puts the frame 0 in the texture (an image or a cursor)</summary>
     constructor Create(const ASheet: TWarSpriteSheet; APreload: Boolean);
     destructor Destroy; override;
+    /// <summary>Returns the width of a frame.</summary>
     function GetFrameWidth: Integer;
+    /// <summary>Returns the height of a frame.</summary>
     function GetFrameHeight: Integer;
+    /// <summary>Returns the number of frames.</summary>
     function GetFrameCount: Integer;
+    /// <summary>Returns the image that holds the frames.</summary>
     function GetTexture: TWarImage;
+    /// <summary>Returns the frame at the index.</summary>
     function GetFrame(AIndex: Integer): TWarSpriteFrame;
+    /// <summary>Updates the image for the frame.</summary>
     procedure UpdateImage(AFrameIndex: Integer);
     /// <summary>
     ///   wspr_renderSprite(sprite, VEC2_ZERO, VEC2_ONE): the whole frame at the origin of the transform, one blit from

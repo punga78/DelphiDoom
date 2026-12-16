@@ -30,7 +30,9 @@ type
     ///   show pictures of colors
     /// </summary>
     constructor Create(const ADevice: IGameHostVideoDevice; const ATitle: string; AWidth, AHeight: Integer);
+    /// <summary>Presents a frame of pixels of the given size in the window.</summary>
     procedure Present(const APixels: TArray<Cardinal>; AWidth, AHeight: Integer);
+    /// <summary>Sets the text shown in the window status.</summary>
     procedure SetStatus(const AText: string);
   end;
 

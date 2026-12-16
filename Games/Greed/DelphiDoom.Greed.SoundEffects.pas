@@ -48,10 +48,16 @@ type
     procedure UpdateChannel(AIndex: Integer);
   public
     /// <exception cref="EGreedNotFoundException">There is no SOUNDEFFECTS lump (InitSound: MS_Error)</exception>
+    /// <summary>Creates the effects over a sound device and an archive.</summary>
     constructor Create(const ADevice: IGreedSoundDevice; const AArchive: IGreedArchive;
       const AListener: IGreedListener; const AVolumes: IGreedSoundVolumes);
+    /// <summary>Starts a sound effect at a world position.</summary>
+    /// <param name="ASoundNumber">Sound number.</param>
+    /// <param name="AVariation">Variation of the sound.</param>
     procedure Start(ASoundNumber, AVariation: Integer; AX, AY: TGreedFixed);
+    /// <summary>Updates the playing effects.</summary>
     procedure Update;
+    /// <summary>Stops all playing effects.</summary>
     procedure StopAll;
   end;
 

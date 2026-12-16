@@ -34,10 +34,15 @@ type
     FPhase: Int64;
   public
     /// <param name="ARate">Samples per second</param>
+    /// <summary>Creates the synthesizer producing samples at the given rate.</summary>
     constructor Create(ARate: Integer);
+    /// <summary>Starts a square tone with the given PC timer divisor.</summary>
     procedure Tone(ADivisor: Word);
+    /// <summary>Silences the speaker.</summary>
     procedure Silence;
+    /// <summary>Stops the speaker.</summary>
     procedure Stop;
+    /// <summary>Adds the given number of generated samples to the buffer.</summary>
     procedure AddSamples(const ABuffer: TArray<Integer>; ACount: Integer);
   end;
 

@@ -32,25 +32,41 @@ type
     FDebriefing: TXcomBattleDebriefing;
     FOptions: TXcomBattleOptionsScreen;
   public
+    /// <summary>Creates the screen factory; the debriefing source is optional.</summary>
     constructor Create(const ADebriefing: TXcomBattleDebriefing = nil;
       const AOptions: TXcomBattleOptionsScreen = nil);
+    /// <summary>Creates the action menu state.</summary>
     function ActionMenu(AParent: TXcomState; const AAction: TXcomBattleAction; AX, AY: Integer): TXcomState;
+    /// <summary>Creates the prime-grenade state.</summary>
     function PrimeGrenade(AParent: TXcomState; const AAction: TXcomBattleAction; AInInventoryView: Boolean;
       const AGrenade: TXcomBattleItem): TXcomState;
+    /// <summary>Creates the medikit state.</summary>
     function Medikit(AParent: TXcomState; const ATarget: TXcomBattleUnit; const AAction: TXcomBattleAction)
       : TXcomState;
+    /// <summary>Creates the motion scanner state.</summary>
     function Scanner(AParent: TXcomState; const AAction: TXcomBattleAction): TXcomState;
+    /// <summary>Creates the unit info state.</summary>
     function UnitInfo(AParent: TXcomState; const AUnit: TXcomBattleUnit; AFromInventory, AMindProbe: Boolean)
       : TXcomState;
+    /// <summary>Creates the inventory state.</summary>
     function Inventory(AParent: TXcomState; ATimeUnits: Boolean): TXcomState;
+    /// <summary>Creates the minimap state.</summary>
     function MiniMap(AParent: TXcomState): TXcomState;
+    /// <summary>Creates the options state.</summary>
     function Options(AParent: TXcomState): TXcomState;
+    /// <summary>Creates the abort-mission state.</summary>
     function AbortMission(AParent: TXcomState): TXcomState;
+    /// <summary>Creates the next-turn state.</summary>
     function NextTurn(AParent: TXcomState): TXcomState;
+    /// <summary>Creates an information box state.</summary>
     function Infobox(AParent: TXcomState; const AMessage: string): TXcomState;
+    /// <summary>Creates an information box state with an OK button.</summary>
     function InfoboxOk(AParent: TXcomState; const AMessage: string): TXcomState;
+    /// <summary>Creates the debriefing state.</summary>
     function Debriefing(AParent: TXcomState): TXcomState;
+    /// <summary>Creates the save-game state of the given kind.</summary>
     function SaveGame(AParent: TXcomState; AKind: TXcomBattleSaveKind): TXcomState;
+    /// <summary>Creates the quick-load state.</summary>
     function QuickLoad(AParent: TXcomState): TXcomState;
   end;
 

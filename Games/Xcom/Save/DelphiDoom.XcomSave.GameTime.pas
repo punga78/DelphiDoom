@@ -33,7 +33,9 @@ type
     FMonth: Integer;
     FYear: Integer;
   public
+    /// <summary>Creates a new game time instance.</summary>
     constructor Create(AWeekday, ADay, AMonth, AYear, AHour, AMinute, ASecond: Integer);
+    /// <summary>Loads the game time values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
     /// <summary>The copy of a time (GameTime has a copy constructor in the C++)</summary>
     procedure Assign(const AOther: TXcomGameTime);
@@ -44,12 +46,19 @@ type
     ///   is EXcomSaveRangeException
     /// </summary>
     function Advance: TXcomTimeTrigger;
+    /// <summary>Gets the second.</summary>
     property Second: Integer read FSecond;
+    /// <summary>Gets the minute.</summary>
     property Minute: Integer read FMinute;
+    /// <summary>Gets the hour.</summary>
     property Hour: Integer read FHour;
+    /// <summary>Gets the weekday.</summary>
     property Weekday: Integer read FWeekday;
+    /// <summary>Gets the day.</summary>
     property Day: Integer read FDay;
+    /// <summary>Gets the month.</summary>
     property Month: Integer read FMonth;
+    /// <summary>Gets the year.</summary>
     property Year: Integer read FYear;
     /// <summary>The key of the text of the weekday (STR_SUNDAY...)</summary>
     function WeekdayString: string;

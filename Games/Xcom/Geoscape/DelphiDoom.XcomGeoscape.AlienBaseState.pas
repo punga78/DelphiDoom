@@ -28,7 +28,9 @@ type
     procedure OkClick(AAction: TXcomAction);
   public
     /// <param name="ABase">The alien base (not owned)</param>
+    /// <summary>Creates the screen that shows a detected alien base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomAlienBase; const AControl: IXcomGeoscapeControl);
+    /// <summary>The title text.</summary>
     property Title: TXcomText read FTxtTitle;
   end;
 

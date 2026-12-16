@@ -20,10 +20,14 @@ type
     FText: string;
     FChildren: TObjectList<TIdeOutlineNode>;
   public
+    /// <summary>Creates a node with the text</summary>
     constructor Create(const AText: string);
     destructor Destroy; override;
+    /// <summary>Adds a child node with the text and gives it</summary>
     function AddChild(const AText: string): TIdeOutlineNode;
+    /// <summary>The text of the node</summary>
     property Text: string read FText;
+    /// <summary>The child nodes</summary>
     property Children: TObjectList<TIdeOutlineNode> read FChildren;
   end;
 
@@ -35,8 +39,10 @@ type
   strict private
     FRoots: TObjectList<TIdeOutlineNode>;
   public
+    /// <summary>Creates an empty outline</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Adds a top level node with the text and gives it</summary>
     function AddRoot(const AText: string): TIdeOutlineNode;
     /// <summary>
     ///   Puts the first level in the order a Windows tree view gives it (the case does not count),
@@ -46,6 +52,7 @@ type
     procedure SortRoots;
     /// <summary>The lines, two spaces of indent for each level, in the order of the tree</summary>
     function ToLines: TArray<string>;
+    /// <summary>The top level nodes</summary>
     property Roots: TObjectList<TIdeOutlineNode> read FRoots;
   end;
 

@@ -33,6 +33,7 @@ type
     FAmbience: Integer;
     FAmbientVolume: Double;
   public
+    /// <summary>Creates a new rule terrain instance.</summary>
     constructor Create(const AName: string);
     destructor Destroy; override;
     /// <summary>
@@ -55,15 +56,25 @@ type
     ///   must be loaded
     /// </summary>
     function GetMapData(var AId: Cardinal; var AMapDataSetId: Integer): TXcomMapData;
+    /// <summary>Gets the name.</summary>
     property Name: string read FName;
+    /// <summary>Gets the script.</summary>
     property Script: string read FScript;
+    /// <summary>Gets the map data sets.</summary>
     property MapDataSets: TList<TXcomMapDataSet> read FMapDataSets;
+    /// <summary>Gets the map blocks.</summary>
     property MapBlocks: TObjectList<TXcomMapBlock> read FMapBlocks;
+    /// <summary>Gets the civilian types.</summary>
     property CivilianTypes: TArray<string> read FCivilianTypes;
+    /// <summary>Gets the music.</summary>
     property Music: TArray<string> read FMusic;
+    /// <summary>Gets the min depth.</summary>
     property MinDepth: Integer read FMinDepth;
+    /// <summary>Gets the max depth.</summary>
     property MaxDepth: Integer read FMaxDepth;
+    /// <summary>Gets the ambience.</summary>
     property Ambience: Integer read FAmbience;
+    /// <summary>Gets the ambient volume.</summary>
     property AmbientVolume: Double read FAmbientVolume;
   end;
 

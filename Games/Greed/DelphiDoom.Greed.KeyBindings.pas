@@ -31,7 +31,9 @@ type
   public
     /// <summary>EArgumentNilException if ASettings is nil</summary>
     constructor Create(const ASettings: IGreedSettings);
+    /// <summary>Tells whether a command can be bound to a key.</summary>
     function IsBindable(ACommand: TGreedCommand): Boolean;
+    /// <summary>Returns the virtual key bound to a command.</summary>
     function VirtualKeyOf(ACommand: TGreedCommand): Integer;
     /// <summary>The name in the file of the button of a bindable command (bt_north ... bt_motionmode)</summary>
     class function SettingNameOf(ACommand: TGreedCommand): string; static;

@@ -75,34 +75,55 @@ type
     procedure Load(const ANode: IYamlNode; const ARuleset: TXcomRuleset);
     /// <summary>save: the diary is saved only when the option is on and it has something</summary>
     function Save(const ASettings: IXcomSaveSettings): IYamlNode;
+    /// <summary>Gets or sets the name.</summary>
     property Name: string read FName write FName;
+    /// <summary>Gets the id.</summary>
     property Id: Integer read FId;
+    /// <summary>Gets the rules.</summary>
     property Rules: TXcomRuleSoldier read FRules;
+    /// <summary>Gets the rank.</summary>
     property Rank: Integer read FRank;
+    /// <summary>Gets the gender.</summary>
     property Gender: Integer read FGender;
+    /// <summary>Gets the look.</summary>
     property Look: Integer read FLook;
+    /// <summary>Gets the missions.</summary>
     property Missions: Integer read FMissions;
+    /// <summary>Gets the kills.</summary>
     property Kills: Integer read FKills;
+    /// <summary>Gets or sets the initial stats.</summary>
     property InitialStats: TXcomUnitStats read FInitialStats write FInitialStats;
+    /// <summary>Gets or sets the current stats.</summary>
     property CurrentStats: TXcomUnitStats read FCurrentStats write FCurrentStats;
+    /// <summary>Gets or sets the armor.</summary>
     property Armor: TXcomArmor read FArmor write FArmor;
     /// <summary>getCraft / setCraft: the target of the craft that carries the soldier; nil if none</summary>
     property Craft: TXcomTarget read FCraft write FCraft;
+    /// <summary>Gets the improvement.</summary>
     property Improvement: Integer read FImprovement;
+    /// <summary>Gets the psi str improvement.</summary>
     property PsiStrImprovement: Integer read FPsiStrImprovement;
+    /// <summary>Gets or sets the psi training flag.</summary>
     property PsiTraining: Boolean read FPsiTraining write FPsiTraining;
+    /// <summary>Gets the equipment layout.</summary>
     property EquipmentLayout: TObjectList<TXcomEquipmentLayoutItem> read FEquipmentLayout;
+    /// <summary>Gets the death.</summary>
     property Death: TXcomSoldierDeath read FDeath;
+    /// <summary>Gets the diary.</summary>
     property Diary: TXcomSoldierDiary read FDiary;
+    /// <summary>Gets the wound recovery.</summary>
     property WoundRecovery: Integer read FRecovery;
     /// <summary>setWoundRecovery: a wounded soldier leaves the craft</summary>
     procedure SetWoundRecovery(ARecovery: Integer);
     /// <summary>heal</summary>
     procedure Heal;
+    /// <summary>Raises the rank by one and flags the soldier as recently promoted if the new rank is above squaddie.</summary>
     procedure PromoteRank;
     /// <summary>isPromoted: true once after a promotion above squaddie</summary>
     function IsPromoted: Boolean;
+    /// <summary>Increments the number of missions of the soldier.</summary>
     procedure AddMissionCount;
+    /// <summary>Adds the given number of kills to the kill count of the soldier.</summary>
     procedure AddKillCount(ACount: Integer);
     /// <summary>die: takes the death record (owned from now on) and clears the craft, training, wounds and equipment</summary>
     procedure Die(const ADeath: TXcomSoldierDeath);

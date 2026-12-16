@@ -62,11 +62,15 @@ type
     procedure Frame;
     /// <summary>Plays until the end (see the class); AMaxTics 0 is no limit. Returns the tics played</summary>
     function Run(AMaxTics: Integer): Integer;
+    /// <summary>Tells whether the loop runs without pacing.</summary>
     property FreeRunning: Boolean read FFreeRunning write FFreeRunning;
+    /// <summary>Number of tics per frame.</summary>
     property TicsPerFrame: Integer read FTicsPerFrame write FTicsPerFrame;
     /// <summary>The tics and the pictures of this loop (the clock of the game starts again at every map)</summary>
     property Tics: Integer read FTics;
+    /// <summary>Number of frames run so far.</summary>
     property Frames: Integer read FFrames;
+    /// <summary>Frame buffer of the last frame.</summary>
     property FrameBuffer: TGreedFrame read FFrame;
   end;
 

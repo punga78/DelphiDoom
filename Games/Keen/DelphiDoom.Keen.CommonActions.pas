@@ -31,13 +31,19 @@ type
     procedure FlowerThink(AObject: PKeenObject);
     procedure BonusThink(AObject: PKeenObject);
   public
+    /// <summary>Creates the common action group bound to the given action context.</summary>
     constructor Create(const AContext: IKeenActionContext);
     /// <summary>ChangeToFlower: an enemy hit by a flower power becomes a flower for a while</summary>
     procedure ChangeToFlower(AObject: PKeenObject);
+    /// <summary>Runs the think routine of a common action; returns True when the action belongs to this group.</summary>
     function TryThink(AAction: Word; AObject: PKeenObject): Boolean;
+    /// <summary>Runs the contact routine of a common action; returns True when the action belongs to this group.</summary>
     function TryContact(AAction: Word; AObject, AOther: PKeenObject): Boolean;
+    /// <summary>Runs the react routine of a common action; returns True when the action belongs to this group.</summary>
     function TryReact(AAction: Word; AObject: PKeenObject): Boolean;
+    /// <summary>Spawns a door at the given tile.</summary>
     procedure SpawnDoor(ATileX, ATileY: Integer);
+    /// <summary>Spawns a bonus item of the given type at the given tile.</summary>
     procedure SpawnBonus(ATileX, ATileY, AType: Integer);
   end;
 

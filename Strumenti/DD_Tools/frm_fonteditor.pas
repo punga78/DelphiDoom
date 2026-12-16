@@ -150,13 +150,21 @@ type
     function CanFinish: Boolean;
 
     // IFontEditorView
+    /// <summary>Shows the picture of the grid, with the grid lines if asked</summary>
     procedure ShowGrid(const AImage: TFontImage; AShowGrid: Boolean; AZoom, AColumns, ARows: Integer);
+    /// <summary>Shows the preview of the text</summary>
     procedure ShowPreview(const AImage: TFontImage);
+    /// <summary>Shows the title of the window</summary>
     procedure ShowTitle(const ATitle: string);
+    /// <summary>Shows the font settings and the choices in the controls</summary>
     procedure ShowDisplay(const ADisplay: TFontEditorDisplay);
+    /// <summary>Shows which commands are available</summary>
     procedure ShowState(const AState: TFontEditorState);
+    /// <summary>Shows the recent files in the menu</summary>
     procedure ShowRecentFiles(const ACaptions: TArray<string>);
+    /// <summary>Fills the list of fonts with the names</summary>
     procedure ShowFontNames(const ANames: TArray<string>);
+    /// <summary>Closes the window</summary>
     procedure CloseWindow;
   end;
 

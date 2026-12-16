@@ -23,6 +23,7 @@ type
   /// </summary>
   TGreedFlatDecoder = class(TInterfacedObject, IGreedImageDecoder)
   public
+    /// <summary>Decodes a flat lump into an image.</summary>
     function Decode(const ALump: TBytes): TGreedImage;
   end;
 

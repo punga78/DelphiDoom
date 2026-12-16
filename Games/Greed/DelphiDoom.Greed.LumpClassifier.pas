@@ -36,8 +36,11 @@ type
     FWallsLast: Integer;
     function IsInside(AIndex, AFirst, ALast: Integer): Boolean;
   public
+    /// <summary>Creates the classifier over an archive.</summary>
     constructor Create(const AArchive: IGreedArchive);
+    /// <summary>Classifies a lump.</summary>
     function Classify(AIndex: Integer): TGreedLumpKind;
+    /// <summary>Returns the decoder for a kind of lump.</summary>
     function DecoderOf(AKind: TGreedLumpKind): IGreedImageDecoder;
   end;
 

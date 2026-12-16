@@ -40,6 +40,7 @@ type
     procedure RemovePersonnel(const ABase: TXcomBase; const ARules: TXcomRuleBaseFacility);
   public
     /// <param name="ARuleset">The ruleset (not owned)</param>
+    /// <summary>Creates the remover with the ruleset used to look up facilities.</summary>
     constructor Create(const ARuleset: TXcomRuleset);
     destructor Destroy; override;
     /// <summary>destroyFacility: the facility at the index leaves the list (and is freed)</summary>

@@ -42,6 +42,7 @@ type
   public
     /// <param name="ALanguageId">Options::language (en-US, it...)</param>
     /// <param name="AWordwrap">Options::wordwrap; twAuto chooses letters for the CJK languages</param>
+    /// <summary>Creates the language and loads its strings from the files.</summary>
     constructor Create(const ALanguageId: string; AWordwrap: TXcomTextWrapping; const AFiles: IXcomFileSystem;
       const AParser: IYamlParser; const ALog: IXcomLog = nil);
     destructor Destroy; override;
@@ -53,9 +54,13 @@ type
     function GetString(const AId: string): TXcomLocalizedText; overload;
     /// <summary>Language::getString(id, n): the plural suffix of the language and {N} replaced</summary>
     function GetString(const AId: string; ANumber: Cardinal): TXcomLocalizedText; overload;
+    /// <summary>Returns the writing direction of the language.</summary>
     function TextDirection: TXcomTextDirection;
+    /// <summary>Returns the text wrapping in use.</summary>
     function TextWrapping: TXcomTextWrapping;
+    /// <summary>Returns the number of strings loaded.</summary>
     function Count: Integer;
+    /// <summary>Identifier of the language.</summary>
     property LanguageId: string read FLanguageId;
     /// <summary>Language::getName: the native name of a language id (a few that the menus show)</summary>
     class function NameOf(const ALanguageId: string): string; static;

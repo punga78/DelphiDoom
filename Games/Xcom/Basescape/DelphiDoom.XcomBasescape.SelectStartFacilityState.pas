@@ -33,6 +33,7 @@ type
     procedure StartFacilitiesClick(AAction: TXcomAction);
   public
     /// <param name="AParent">The basescape that is below (not owned): it is refreshed when this window is on top</param>
+    /// <summary>Creates the screen that selects the starting facility to build.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AParent: TXcomState; AGlobe: TXcomGlobe;
       const ANavigator: IXcomBasescapeNavigator);
     /// <summary>Mod::getCustomBaseFacilities: the facilities of "startingBase" in their order, without the lifts</summary>

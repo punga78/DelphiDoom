@@ -33,9 +33,13 @@ type
     /// <param name="AMouse">The cursor, in the coordinates that the screen size is in</param>
     /// <param name="AScreen">The size of the area where the cursor moves: its centre is where it is brought back</param>
     /// <param name="AGate">When the program listens to the mouse (the window in the foreground); nil for always</param>
+    /// <summary>Creates the adapter over the mouse device and screen size, optionally gated by an input gate.</summary>
     constructor Create(const AMouse: IMouseDevice; const AScreen: IScreenSize; const AGate: IInputGate = nil);
+    /// <summary>Tells whether a mouse is present.</summary>
     function IsPresent: Boolean;
+    /// <summary>Returns the mouse movement since the last call.</summary>
     procedure GetDelta(out ADeltaX, ADeltaY: Integer);
+    /// <summary>Returns the mouse button state.</summary>
     function GetButtons: Word;
   end;
 

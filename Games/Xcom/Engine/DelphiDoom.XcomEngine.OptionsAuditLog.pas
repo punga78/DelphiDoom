@@ -26,8 +26,11 @@ type
     FProcessId: Cardinal;
   public
     /// <param name="ANow">The time as text (the clock is not read here, so a test can fix it)</param>
+    /// <summary>Creates the audit log from the trace and warning logs, a time source and the process id.</summary>
     constructor Create(const ATrace, AWarnings: IXcomLog; const ANow: TFunc<string>; AProcessId: Cardinal);
+    /// <summary>Records a change of the options with the reason that caused it.</summary>
     procedure Report(const AReason, AMessage: string);
+    /// <summary>Records a warning about the options.</summary>
     procedure Warning(const AMessage: string);
   end;
 

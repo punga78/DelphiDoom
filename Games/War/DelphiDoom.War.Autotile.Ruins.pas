@@ -24,20 +24,25 @@ type
     function GetCount: Integer;
     function GetPieces: TArray<TWarRuinPiece>;
   public
+    /// <summary>Creates an empty set of ruins.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>we_addRuinsPieces: a square of ADimension cells from (AX, AY); a cell already there is not added again</summary>
     procedure AddSquare(AX, AY, ADimension: Integer);
     /// <summary>we_removeRuinPiece: removes the first piece equal in type and cell</summary>
     procedure RemovePiece(const APiece: TWarRuinPiece);
+    /// <summary>Tells whether a ruin piece exists at the given tile.</summary>
     function HasPieceAt(AX, AY: Integer): Boolean;
+    /// <summary>Returns the ruin piece at the given tile and whether it exists.</summary>
     function TryGetPieceAt(AX, AY: Integer; out APiece: TWarRuinPiece): Boolean;
     /// <summary>
     ///   we_determineRuinTypes: with the eight neighbors (a neighbor outside the map counts as a piece); the
     ///   pieces that get no type (WAR_PIECE_NONE) are removed
     /// </summary>
     procedure DetermineTypes;
+    /// <summary>Number of ruin pieces.</summary>
     property Count: Integer read GetCount;
+    /// <summary>Pieces of the ruins.</summary>
     property Pieces: TArray<TWarRuinPiece> read GetPieces;
   end;
 

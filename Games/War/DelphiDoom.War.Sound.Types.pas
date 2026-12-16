@@ -59,10 +59,15 @@ type
   TWarSoundChoice = record
     First: Integer;
     Last: Integer;
+    /// <summary>Tells whether the choice is no sound.</summary>
     function IsNone: Boolean;
+    /// <summary>Tells whether the choice is a random pick from a range.</summary>
     function IsRandom: Boolean;
+    /// <summary>Returns the choice with no sound.</summary>
     class function None: TWarSoundChoice; static;
+    /// <summary>Returns the choice of a single fixed sound.</summary>
     class function Fixed(ASound: Integer): TWarSoundChoice; static;
+    /// <summary>Returns the choice of a random sound between the first and the last of the range.</summary>
     class function Range(AFirst, ALast: Integer): TWarSoundChoice; static;
   end;
 

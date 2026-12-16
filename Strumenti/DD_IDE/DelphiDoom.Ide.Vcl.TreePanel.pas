@@ -55,10 +55,15 @@ type
       const AClearButton: TSpeedButton; const AText: TEdit; const ATextPanel: TPanel;
       const AExample: TIdeExampleSynEdit; const ALoad: TIdeTreeLoader;
       const ABuildOutline: TIdeTreeOutlineBuilder; const ABuildRows: TIdeTreeRowsBuilder);
+    /// <summary>Shows the data of a game, if it is not the game it shows already</summary>
     procedure UpdateGame(const AGame: string);
+    /// <summary>Fills the tree from the outline that matches the filter</summary>
     procedure FillTree;
+    /// <summary>Puts the focus on the first node of the tree</summary>
     procedure FocusFirst;
+    /// <summary>Fills the tree again after the filter text changed</summary>
     procedure FilterChanged;
+    /// <summary>Shows the text, the fields and the example of the selected node</summary>
     procedure SelectionChanged;
   end;
 

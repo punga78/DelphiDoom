@@ -55,10 +55,15 @@ type
     ///   the followers of this target recalculate their meeting point
     /// </summary>
     procedure SetDestination(const ADestination: TXcomTarget);
+    /// <summary>Gets the speed.</summary>
     property Speed: Integer read FSpeed;
+    /// <summary>Gets the speed radian.</summary>
     property SpeedRadian: Double read FSpeedRadian;
+    /// <summary>Gets the speed lon.</summary>
     property SpeedLon: Double read FSpeedLon;
+    /// <summary>Gets the speed lat.</summary>
     property SpeedLat: Double read FSpeedLat;
+    /// <summary>Gets or sets the meeting point enabled flag.</summary>
     property MeetingPointEnabled: Boolean read FMeetingPointEnabled write FMeetingPointEnabled;
     /// <summary>calculateRadianSpeed: Nautical(speed) / 720</summary>
     class function CalculateRadianSpeed(ASpeed: Integer): Double; static;
@@ -70,9 +75,13 @@ type
     function ReachedDestination: Boolean;
     /// <summary>move: one step towards the meeting point (the destination)</summary>
     procedure Move;
+    /// <summary>Gets the meet latitude.</summary>
     property MeetLatitude: Double read FMeetPointLat;
+    /// <summary>Gets the meet longitude.</summary>
     property MeetLongitude: Double read FMeetPointLon;
+    /// <summary>Forces the meeting point with the followed target to be recalculated.</summary>
     procedure ResetMeetPoint;
+    /// <summary>Gets the meet calculated flag.</summary>
     property MeetCalculated: Boolean read FMeetCalculated;
   end;
 

@@ -40,6 +40,7 @@ type
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; AType: TXcomSaveType;
       AParentPalette: PXcomColors); overload;
     procedure Think; override;
+    /// <summary>Name of the file the game is saved to.</summary>
     property FileName: string read FFileName;
   end;
 

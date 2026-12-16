@@ -24,6 +24,7 @@ type
     FChoices: TXcomStringMap<Cardinal>;
     FTotalWeight: Cardinal;
   public
+    /// <summary>Creates a new weighted options instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Loads "name: weight" pairs from a map node (a weight of 0 removes the option)</summary>

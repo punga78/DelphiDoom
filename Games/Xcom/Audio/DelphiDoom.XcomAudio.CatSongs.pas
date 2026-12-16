@@ -24,12 +24,17 @@ type
   public
     /// <param name="AAdlib">ADLIB.CAT; nil when the game has none</param>
     /// <param name="AIntro">AINTRO.CAT; nil when the game has none</param>
+    /// <summary>Creates the song list from the AdLib and the intro music sources.</summary>
     constructor Create(const AAdlib, AIntro: IXcomAdlibMusicSource);
     /// <summary>Opens the containers in the SOUND folder of the data (SoundFile) and wraps them</summary>
     class function FromResources(const AResources: IXcomResources): IXcomAdlibSongs; static;
+    /// <summary>Returns the number of AdLib songs.</summary>
     function Count: Integer;
+    /// <summary>Returns the data of an AdLib song.</summary>
     function Song(AIndex: Integer): TBytes;
+    /// <summary>Returns the number of intro songs.</summary>
     function IntroCount: Integer;
+    /// <summary>Returns the data of an intro song.</summary>
     function IntroSong(AIndex: Integer): TBytes;
   end;
 

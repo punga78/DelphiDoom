@@ -29,9 +29,11 @@ type
   public
     /// <param name="AReader">Reads the shader files; owned (freed with the loader)</param>
     /// <param name="ALog">Where a missing file is said; nil for nowhere</param>
+    /// <summary>Creates the loader from a shader catalog and a file reader.</summary>
     constructor Create(const ACatalog: IXcomShaderCatalog; AReader: TXcomShaderFileReader;
       const ALog: IXcomLog = nil);
     destructor Destroy; override;
+    /// <summary>Looks the shader up and returns its source; false when it is not available.</summary>
     function TryLoad(const APath: string; out ASource: TGameHostShaderSource): Boolean;
   end;
 

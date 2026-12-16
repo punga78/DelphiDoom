@@ -26,9 +26,13 @@ type
     FOnIdle: TProc;
   public
     /// <param name="AClock">The clock of the machine</param>
+    /// <summary>Creates the clock over the given monotonic clock.</summary>
     constructor Create(const AClock: IClock);
+    /// <summary>Returns the current time counter.</summary>
     function GetTimeCount: Integer;
+    /// <summary>Sets the time counter.</summary>
     procedure SetTimeCount(AValue: Integer);
+    /// <summary>Waits for the next time counter step.</summary>
     procedure Idle;
     /// <summary>What Idle does; nil sleeps a millisecond</summary>
     property OnIdle: TProc read FOnIdle write FOnIdle;

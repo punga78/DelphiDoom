@@ -139,10 +139,13 @@ type
     /// <param name="ASlots">The saved games</param>
     /// <param name="AHelp">The texts of the help; nil if the game has none</param>
     /// <param name="AJoysticks">The joysticks for the calibration; nil if there are none</param>
+    /// <summary>Creates the control panel over the windows, input and clock services.</summary>
     constructor Create(const AWindows: IKeenUserWindows; const AInput: IKeenInput; const AClock: IKeenClock;
       const ASound: IKeenSoundManager; const AState: IKeenUserState; const ASlots: IKeenSaveSlots;
       const AHelp: IKeenHelpTexts; const AJoysticks: IKeenJoysticks);
+    /// <summary>Runs the control panel until the player leaves it.</summary>
     procedure Run;
+    /// <summary>Sets the hooks the panel calls into the game.</summary>
     procedure SetHooks(const AHooks: IKeenGameHooks);
   end;
 

@@ -33,11 +33,13 @@ type
     procedure MouseRelease(AAction: TXcomAction); override;
     procedure MouseClick(AAction: TXcomAction); override;
   public
+    /// <summary>Creates an arrow button of the given shape, size and position.</summary>
     constructor Create(const AClock: IClock; AShape: TXcomArrowShape; AWidth, AHeight: Integer; AX: Integer = 0;
       AY: Integer = 0);
     destructor Destroy; override;
     function IsButtonHandled(AButton: Integer = 0): Boolean; override;
     procedure SetColor(AColor: Byte); override;
+    /// <summary>Changes the shape of the arrow.</summary>
     procedure SetShape(AShape: TXcomArrowShape);
     /// <summary>The list this button scrolls (not owned)</summary>
     procedure SetTextList(const AList: IXcomScrollableList);

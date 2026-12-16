@@ -32,6 +32,7 @@ type
   public
     /// <summary>The system random numbers choose the cars (the old Sys_Random)</summary>
     constructor Create(const ARandom: IGameRandom);
+    /// <summary>Chooses a car for every starting position of the grid, skipping the cars of the players.</summary>
     function Assign(AStartCount: Integer; ARaceCarType: TRacingCarType;
       const APlayerCarIds: array of Integer): TArray<Integer>;
   end;

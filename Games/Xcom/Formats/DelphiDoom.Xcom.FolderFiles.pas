@@ -24,8 +24,11 @@ type
   strict private
     FFiles: IFolderFiles;
   public
+    /// <summary>Creates the data files on top of a folder of files.</summary>
     constructor Create(const AFiles: IFolderFiles);
+    /// <summary>Tells whether a file with the name exists in the folder.</summary>
     function Exists(const AName: string): Boolean;
+    /// <summary>Reads the whole file.</summary>
     function ReadAll(const AName: string): TBytes;
   end;
 

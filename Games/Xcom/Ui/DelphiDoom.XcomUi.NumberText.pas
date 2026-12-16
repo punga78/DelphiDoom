@@ -25,14 +25,18 @@ type
     FBordered: Boolean;
     FColor: Byte;
   public
+    /// <summary>Creates a number display of the given size at the given position.</summary>
     constructor Create(AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     destructor Destroy; override;
+    /// <summary>Sets the number to show.</summary>
     procedure SetValue(AValue: Cardinal);
+    /// <summary>Returns the number shown.</summary>
     function GetValue: Cardinal;
     procedure SetColor(AColor: Byte); override;
     function GetColor: Byte; override;
     procedure SetPalette(AColors: PXcomColor; AFirst: Integer = 0; ACount: Integer = 256); override;
     procedure Draw; override;
+    /// <summary>Sets whether the number is drawn with a border.</summary>
     procedure SetBordered(ABordered: Boolean);
   end;
 

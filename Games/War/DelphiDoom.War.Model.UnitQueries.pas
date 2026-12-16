@@ -29,6 +29,7 @@ type
     FContext: TWarModelContext;
     FMachine: TWarStateMachine;
   public
+    /// <summary>Creates the unit queries over the model context and the state machine.</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine);
     /// <summary>wu_areEnemies: two different units of different players, the second not neutral</summary>
     function AreEnemies(ASlot, AOtherSlot: Integer): Boolean;

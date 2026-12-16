@@ -49,7 +49,9 @@ type
       AMultiline: Boolean);
     /// <summary>Where the texts read the debug flag "font" (nil: off)</summary>
     procedure SetTextDebug(const ADebug: IWarTextDebug);
+    /// <summary>Transform used to map game coordinates to the screen.</summary>
     property Transform: TWarRenderTransform read FTransform;
+    /// <summary>Blitter that draws the images.</summary>
     property Blitter: TWarImageBlitter read FBlitter;
   end;
 

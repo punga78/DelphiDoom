@@ -26,6 +26,7 @@ type
     FTurret: Boolean;
     FChargeTimeUnits: Boolean;
   public
+    /// <summary>Creates the state that turns the unit for the action.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame; const AAction: TXcomBattleAction;
       AChargeTimeUnits: Boolean = True);
     procedure Init; override;

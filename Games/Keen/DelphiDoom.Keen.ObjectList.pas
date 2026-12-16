@@ -39,16 +39,27 @@ type
     function Slot(AObject: PKeenObject): Integer;
   public
     /// <param name="ARefresh">The refresh manager that an actor that goes away takes its sprite from</param>
+    /// <summary>Creates the object list over the refresh service.</summary>
     constructor Create(const ARefresh: IKeenRefresh);
+    /// <summary>Returns the number of objects in use.</summary>
     function GetCount: Integer;
+    /// <summary>Returns the most recently allocated object.</summary>
     function GetNew: PKeenObject;
+    /// <summary>Returns the player object.</summary>
     function GetPlayer: PKeenObject;
+    /// <summary>Returns the score object.</summary>
     function GetScoreObj: PKeenObject;
+    /// <summary>Returns the first object of the active list.</summary>
     function GetFirst: PKeenObject;
+    /// <summary>Returns the object in the given slot.</summary>
     function GetObject(ASlot: Integer): PKeenObject;
+    /// <summary>Resets the list, putting all slots on the free list.</summary>
     procedure Init;
+    /// <summary>Allocates an object from the free list; when none is free the dummy object is used if requested.</summary>
     function GetNewObj(AUseDummy: Boolean): PKeenObject;
+    /// <summary>Removes the object from the active list and returns its slot to the free list.</summary>
     procedure RemoveObj(AGone: PKeenObject);
+    /// <summary>Returns the object following the given one in the active list, or nil at the end.</summary>
     function NextOf(AObject: PKeenObject): PKeenObject;
   end;
 

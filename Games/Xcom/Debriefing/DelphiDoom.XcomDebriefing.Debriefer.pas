@@ -37,10 +37,12 @@ type
     /// <param name="AOnFinished">Called when the player closes the debriefing, after the screens are pushed; can be nil</param>
     /// <param name="AZombieConverter">SavedBattleGame::convertUnit for a recovered zombie; can be nil</param>
     /// <param name="AMainMenu">Makes the main menu for a battle outside a campaign; nil: nothing replaces the states</param>
+    /// <summary>Creates the debriefer from the host and the debriefing options.</summary>
     constructor Create(AHost: TXcomStateHost; const AOptions: TXcomDebriefingOptions;
       const AOnFinished: TXcomDebriefingFinished; const AZombieConverter: TFunc<TXcomBattleUnit, TXcomBattleUnit>;
       const AMainMenu: TFunc<TXcomState> = nil);
     destructor Destroy; override;
+    /// <summary>Calculates the debriefing of the battle and returns the first screen to show.</summary>
     function Debrief(const ABattle: TXcomSavedBattleGame): TXcomState;
   end;
 

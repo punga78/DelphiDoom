@@ -24,15 +24,25 @@ type
     [weak] FTarget: IKeenGameEvents;
     function Target: IKeenGameEvents;
   public
+    /// <summary>Binds the target event sink that the calls are forwarded to.</summary>
     procedure Bind(const ATarget: IKeenGameEvents);
+    /// <summary>Forwards the kill Keen event to the bound target.</summary>
     procedure KillKeen;
+    /// <summary>Forwards the play sound event to the bound target.</summary>
     procedure PlaySound(ASound: Integer);
+    /// <summary>Forwards the check keys event to the bound target.</summary>
     procedure CheckKeys;
+    /// <summary>Asks the bound target whether a game was loaded.</summary>
     function IsGameLoaded: Boolean;
+    /// <summary>Forwards the begin play event to the bound target.</summary>
     procedure BeginPlay;
+    /// <summary>Forwards the clear god mode event to the bound target.</summary>
     procedure ClearGodMode;
+    /// <summary>Asks the bound target whether god mode is on.</summary>
     function IsGodMode: Boolean;
+    /// <summary>Asks the bound target whether the jump cheat is on.</summary>
     function IsJumpCheat: Boolean;
+    /// <summary>Forwards the need bombs message to the bound target.</summary>
     procedure ShowNeedBombs;
   end;
 

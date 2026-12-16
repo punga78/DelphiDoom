@@ -24,9 +24,13 @@ type
     FFolder: string;
     function PathOf(const AName: string): string;
   public
+    /// <summary>Creates the save files over a folder.</summary>
     constructor Create(const AFolder: string);
+    /// <summary>Tells whether a file exists in the folder.</summary>
     function Exists(const AName: string): Boolean;
+    /// <summary>Reads the whole content of a file.</summary>
     function ReadAll(const AName: string): TBytes;
+    /// <summary>Writes the whole content of a file.</summary>
     procedure WriteAll(const AName: string; const ABytes: TBytes);
   end;
 

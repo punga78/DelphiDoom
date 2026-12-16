@@ -28,6 +28,7 @@ type
     FStateNames: TStringList;
     procedure ClearStates;
   public
+    /// <summary>Creates empty tables</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -37,9 +38,13 @@ type
     function Load(const ALibrary: IIdeGameLibrary; const AGame: string): Boolean;
     /// <summary>The lines "Field: value" of the state at a place in the table, or nil</summary>
     function FieldsOf(const AIndex: Integer): TStrings;
+    /// <summary>Gives the key of the state at a place in the table</summary>
     function StateKey(const AIndex: Integer): string;
+    /// <summary>Gives the number of states</summary>
     function StateCount: Integer;
+    /// <summary>The names of the sprites</summary>
     property SpriteNames: TStringList read FSpriteNames;
+    /// <summary>The names of the states</summary>
     property StateNames: TStringList read FStateNames;
   end;
 

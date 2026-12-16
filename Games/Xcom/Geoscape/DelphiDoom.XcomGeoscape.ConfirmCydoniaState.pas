@@ -37,11 +37,14 @@ type
     /// <param name="ACraft">The craft that leaves (not owned)</param>
     /// <param name="ARuleset">The rules, for the deployment of the last mission (not owned)</param>
     /// <param name="ALauncher">Starts the battle; nil: Yes only closes the screens</param>
+    /// <summary>Creates the screen that asks to confirm the mission to Cydonia.</summary>
     constructor Create(AHost: TXcomStateHost; ACraft: TXcomCraft; ARuleset: TXcomRuleset;
       const ALauncher: IXcomMissionLauncher);
     /// <summary>What Yes gives to the launcher: the mission type is empty when the rules have no final destination</summary>
     function Request: TXcomMissionRequest;
+    /// <summary>The button that confirms.</summary>
     property YesButton: TXcomTextButton read FBtnYes;
+    /// <summary>The button that refuses.</summary>
     property NoButton: TXcomTextButton read FBtnNo;
   end;
 

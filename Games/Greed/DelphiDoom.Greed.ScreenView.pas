@@ -32,24 +32,44 @@ type
   public
     /// <summary>EArgumentNilException if AInner is nil</summary>
     constructor Create(const AInner: IGreedGameView);
+    /// <summary>Refreshes the ammo display.</summary>
     procedure RefreshAmmo;
+    /// <summary>Refreshes the goal item display.</summary>
     procedure RefreshGoalItem;
+    /// <summary>Clears the messages.</summary>
     procedure ResetMessages;
+    /// <summary>Resets the display.</summary>
     procedure ResetDisplay;
+    /// <summary>Sets the total duration of the current effect in tics.</summary>
     procedure SetTotalEffectTime(ATics: Integer);
+    /// <summary>Shows the mission briefing of a map.</summary>
     procedure MissionBriefing(AMap: Integer);
+    /// <summary>Shows the end game sequence of an episode.</summary>
     procedure EndGame(AEpisode: Integer);
+    /// <summary>Plays an FLI movie.</summary>
     procedure PlayFli(AMovie: Integer);
+    /// <summary>Starts the wait screen.</summary>
     procedure StartWait;
+    /// <summary>Updates the wait screen.</summary>
     procedure UpdateWait;
+    /// <summary>Ends the wait screen.</summary>
     procedure EndWait;
+    /// <summary>Fades out the level view.</summary>
     procedure FadeOutLevel;
+    /// <summary>Changes the view size.</summary>
+    /// <param name="ABigger">True to enlarge the view, False to reduce it.</param>
     procedure ChangeViewSize(ABigger: Boolean);
+    /// <summary>Sets the current episode.</summary>
     procedure SetGameEpisode(AEpisode: Integer);
+    /// <summary>Shows the menu.</summary>
     function ShowMenu: Boolean;
+    /// <summary>Shows the help screen.</summary>
     procedure ShowHelp;
+    /// <summary>Shows the pause screen.</summary>
     procedure ShowPause;
+    /// <summary>Asks the player to confirm quitting.</summary>
     function ConfirmQuit: Boolean;
+    /// <summary>Draws an overlay on a frame.</summary>
     procedure DrawOverlay(var AFrame: TGreedFrame; const AOverlay: TGreedViewOverlay);
     /// <summary>Who shows the screens; nil to go back to the inner view</summary>
     property Screens: IGreedScreens read FScreens write FScreens;

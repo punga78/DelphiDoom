@@ -24,11 +24,17 @@ type
   strict private
     FRuleset: TXcomRuleset;
   public
+    /// <summary>Creates a new ruleset rules instance.</summary>
     constructor Create(const ARuleset: TXcomRuleset);
+    /// <summary>Returns the rule of the deployment of the given type.</summary>
     function Deployment(const AType: string): IXcomDeploymentRule;
+    /// <summary>Returns the rule of the mission of the given type.</summary>
     function Mission(const AType: string): IXcomMissionRule;
+    /// <summary>Returns the rule of the item of the given type.</summary>
     function Item(const AType: string): IXcomItemRule;
+    /// <summary>Returns the rule of the facility of the given type.</summary>
     function Facility(const AType: string): IXcomFacilityRule;
+    /// <summary>Returns the rule of the craft weapon of the given type.</summary>
     function CraftWeapon(const AType: string): IXcomCraftWeaponRule;
   end;
 

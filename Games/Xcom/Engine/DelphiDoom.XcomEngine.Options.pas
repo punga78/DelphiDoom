@@ -20,6 +20,7 @@ type
   TXcomModSetting = record
     Id: string;
     Active: Boolean;
+    /// <summary>Creates a mod setting with its identifier and active flag.</summary>
     class function Create(const AId: string; AActive: Boolean): TXcomModSetting; static;
   end;
 
@@ -136,6 +137,7 @@ type
     Mods: TArray<TXcomModSetting>;
     /// <summary>The mod is in Options::mods and active (std::find of (id, true))</summary>
     function IsModActive(const AId: string): Boolean;
+    /// <summary>Creates the options with their default values.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Options::resetDefault for the options of this class</summary>
@@ -176,11 +178,15 @@ type
     function Entries: TDictionary<string, string>;
     /// <summary>The value of a registered bool, int or key option by its id (0 if it is not registered)</summary>
     function GetValue(const AId: string): Integer;
+    /// <summary>Sets the integer value of the option with the given identifier.</summary>
     procedure SetValue(const AId: string; AValue: Integer);
+    /// <summary>Returns the boolean value of the option with the given identifier.</summary>
     function GetBool(const AId: string): Boolean;
+    /// <summary>Sets the boolean value of the option with the given identifier.</summary>
     procedure SetBool(const AId: string; AValue: Boolean);
     /// <summary>The value of a registered string option by its id</summary>
     function GetText(const AId: string): string;
+    /// <summary>Sets the text value of the option with the given identifier.</summary>
     procedure SetText(const AId, AValue: string);
     /// <summary>The keys of options.cfg that are not registered (scalar values), kept to be written back</summary>
     property UnknownOptions: TDictionary<string, string> read FUnknown;

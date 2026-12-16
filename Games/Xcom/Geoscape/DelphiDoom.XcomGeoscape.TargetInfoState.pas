@@ -37,7 +37,9 @@ type
   public
     /// <param name="ATarget">The target (not owned)</param>
     /// <param name="AOnIntercept">Pushes InterceptState for the target (nil: nothing)</param>
+    /// <summary>Creates the information screen of a target; the procedure is called to intercept it.</summary>
     constructor Create(AHost: TXcomStateHost; ATarget: TXcomTarget; const AOnIntercept: TProc<TXcomTarget>);
+    /// <summary>The edit box of the title.</summary>
     property Title: TXcomTextEdit read FEdtTitle;
   end;
 

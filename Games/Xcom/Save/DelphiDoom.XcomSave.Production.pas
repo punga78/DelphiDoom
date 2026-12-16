@@ -31,15 +31,23 @@ type
     FSell: Boolean;
   public
     /// <param name="ARules">Not owned; required (nil is EXcomSaveException)</param>
+    /// <summary>Creates a new production instance.</summary>
     constructor Create(const ARules: TXcomRuleManufacture; AAmount: Integer);
     /// <summary>Loads the project; an amount of INT_MAX (old saved games) becomes 999 infinite, sold</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the production state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the rules.</summary>
     property Rules: TXcomRuleManufacture read FRules;
+    /// <summary>Gets or sets the amount total.</summary>
     property AmountTotal: Integer read FAmount write FAmount;
+    /// <summary>Gets or sets the infinite amount flag.</summary>
     property InfiniteAmount: Boolean read FInfinite write FInfinite;
+    /// <summary>Gets or sets the time spent.</summary>
     property TimeSpent: Integer read FTimeSpent write FTimeSpent;
+    /// <summary>Gets or sets the assigned engineers.</summary>
     property AssignedEngineers: Integer read FEngineers write FEngineers;
+    /// <summary>Gets or sets the sell items flag.</summary>
     property SellItems: Boolean read FSell write FSell;
     /// <summary>getAmountProduced: the items done with the time spent (all of them when the time is zero)</summary>
     function AmountProduced: Integer;

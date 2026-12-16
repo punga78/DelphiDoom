@@ -25,13 +25,17 @@ type
     FCatPos: Integer;
     FNormalization: Single;
   public
+    /// <summary>Creates a new rule music instance.</summary>
     constructor Create(const AType: string);
+    /// <summary>Loads the rule music values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the music type.</summary>
     property MusicType: string read FType;
     /// <summary>getName: the name of the music, or its type when it has no name of its own</summary>
     function Name: string;
     /// <summary>The position in the CAT file; MaxInt when the music is not in the original files</summary>
     property CatPos: Integer read FCatPos;
+    /// <summary>Gets the normalization.</summary>
     property Normalization: Single read FNormalization;
   end;
 

@@ -64,6 +64,7 @@ type
     function RemoveBlocks(const ACommand: TXcomMapScript): Boolean;
     function ModuleData(const AReplacement: TXcomMcdReplacement): TXcomMapData;
   public
+    /// <summary>Creates the map generator from the generator state.</summary>
     constructor Create(const AState: TXcomGeneratorState);
     destructor Destroy; override;
     /// <summary>generateMap: the tiles, the map data sets, the nodes of the blocks and the craft and UFO</summary>

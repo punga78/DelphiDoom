@@ -34,7 +34,9 @@ type
     procedure Generate(const ARequest: TXcomMissionRequest);
     function Describe(const AError: Exception): string;
   public
+    /// <summary>Creates the launcher from the state host, the screens and the audio.</summary>
     constructor Create(AHost: TXcomStateHost; const AScreens: IXcomBattleScreens; const AAudio: IXcomBattleAudio);
+    /// <summary>Starts the battle described by the request.</summary>
     procedure BeginMission(const ARequest: TXcomMissionRequest);
     /// <summary>
     ///   BriefingState::btnOkClick: the battlescape of the session, the screen of the first turn and the inventory

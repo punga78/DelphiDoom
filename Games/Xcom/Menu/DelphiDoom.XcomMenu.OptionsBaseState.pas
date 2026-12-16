@@ -49,16 +49,21 @@ type
     /// <summary>OptionsBaseState::setCategory: the button of the screen is the pressed one of the group</summary>
     procedure SetCategory(AButton: TXcomTextButton);
   public
+    /// <summary>Creates the base of an options screen with its origin and navigator.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
     destructor Destroy; override;
+    /// <summary>Handler of the OK button.</summary>
     procedure OkClick(AAction: TXcomAction);
+    /// <summary>Handler of the cancel button.</summary>
     procedure CancelClick(AAction: TXcomAction);
     /// <summary>OptionsBaseState::txtTooltipIn: shows the tooltip of the surface that sent the action</summary>
     procedure TooltipIn(AAction: TXcomAction);
+    /// <summary>Handler called when the mouse leaves an element with a tooltip.</summary>
     procedure TooltipOut(AAction: TXcomAction);
     /// <summary>OptionsBaseState::init: the colors of the battlescape when opened from a battle</summary>
     procedure Init; override;
     procedure Resize(var ADX, ADY: Integer); override;
+    /// <summary>Screen the options were opened from.</summary>
     property Origin: TXcomOptionsOrigin read FOrigin;
     /// <summary>The text the tooltip shows now</summary>
     function TooltipText: string;

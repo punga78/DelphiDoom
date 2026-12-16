@@ -55,6 +55,7 @@ type
     CraftZ: Integer;
     CraftPos: TXcomScriptRect;
     AllowAutoLoadout: Boolean;
+    /// <summary>Creates the state shared by the generator steps.</summary>
     constructor Create(const ARuleset: TXcomRuleset; const ASave: TXcomSavedBattleGame;
       const AGame: TXcomSavedGame; const AContext: IXcomBattleContext;
       const ATileEngine: IXcomGeneratorTileEngine; const ALegacyRandom: TXcomLegacyRandom;
@@ -66,6 +67,7 @@ type
     function ItemRules(const AType: string): TXcomRuleItem;
     /// <summary>The month the alien equipment is taken from (the item levels are a table by month)</summary>
     function AlienMonth: Integer;
+    /// <summary>Equipper of the items.</summary>
     property Equipper: TXcomItemEquipper read FEquipper;
   end;
 

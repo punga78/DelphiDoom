@@ -32,9 +32,13 @@ type
   strict protected
     procedure SetReading(const AReading: TGreedDemoReading);
   public
+    /// <summary>Starts reading the commands of a new tic.</summary>
     procedure BeginReading; virtual; abstract;
+    /// <summary>Tells whether a command is pressed in the current reading.</summary>
     function IsPressed(ACommand: TGreedCommand): Boolean;
+    /// <summary>Takes the next typed character, if any.</summary>
     function TakeTyped(out ACharacter: Char): Boolean;
+    /// <summary>Tells whether a mouse button is pressed in the current reading.</summary>
     function IsMousePressed(AButton: TGreedMouseButton): Boolean;
     /// <summary>The movement of the reading, once: a second call before the next reading gives 0</summary>
     procedure TakeMouseMove(out ADeltaX, ADeltaY: Integer);

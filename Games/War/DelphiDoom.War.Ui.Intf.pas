@@ -22,16 +22,26 @@ type
 
   /// <summary>The input the game reads (WarInput): what is held and what changed in this frame, and the mouse</summary>
   IWarUiInput = interface
+    /// <summary>Tells whether the mouse button is held down.</summary>
     ['{3E7C21A8-5B04-4D69-9F13-A0C84E6D27B1}']
     function IsButtonHeld(AButton: TWarMouseButton): Boolean;
+    /// <summary>Tells whether the mouse button was pressed in this frame.</summary>
     function IsButtonJustPressed(AButton: TWarMouseButton): Boolean;
+    /// <summary>Tells whether the mouse button was released in this frame.</summary>
     function IsButtonJustReleased(AButton: TWarMouseButton): Boolean;
+    /// <summary>Tells whether the key is held down.</summary>
     function IsKeyHeld(AKey: TWarKey): Boolean;
+    /// <summary>Tells whether the key was pressed in this frame.</summary>
     function IsKeyJustPressed(AKey: TWarKey): Boolean;
+    /// <summary>Tells whether the key was released in this frame.</summary>
     function IsKeyJustReleased(AKey: TWarKey): Boolean;
+    /// <summary>Returns the horizontal position of the mouse.</summary>
     function GetPositionX: Single;
+    /// <summary>Returns the vertical position of the mouse.</summary>
     function GetPositionY: Single;
+    /// <summary>Horizontal position of the mouse.</summary>
     property PositionX: Single read GetPositionX;
+    /// <summary>Vertical position of the mouse.</summary>
     property PositionY: Single read GetPositionY;
   end;
 
@@ -41,18 +51,26 @@ type
   ///   with it stays alive (the C freed the texture and used it)
   /// </summary>
   IWarUiSprite = interface
+    /// <summary>Returns the width of a frame.</summary>
     ['{9C5A07E2-1D38-4F6B-B2A4-73E80D5C1F96}']
     function GetFrameWidth: Integer;
+    /// <summary>Returns the height of a frame.</summary>
     function GetFrameHeight: Integer;
+    /// <summary>Returns the number of frames.</summary>
     function GetFrameCount: Integer;
+    /// <summary>Returns the image that holds the frames.</summary>
     function GetTexture: TWarImage;
     /// <summary>wspr_getSpriteFrame; EWarException if the frame is not there</summary>
     function GetFrame(AIndex: Integer): TWarSpriteFrame;
     /// <summary>wspr_updateSpriteImage: the pixels of the frame go to the texture; a frame that does not exist leaves it as it is</summary>
     procedure UpdateImage(AFrameIndex: Integer);
+    /// <summary>Width of a frame.</summary>
     property FrameWidth: Integer read GetFrameWidth;
+    /// <summary>Height of a frame.</summary>
     property FrameHeight: Integer read GetFrameHeight;
+    /// <summary>Number of frames.</summary>
     property FrameCount: Integer read GetFrameCount;
+    /// <summary>Image that holds the frames.</summary>
     property Texture: TWarImage read GetTexture;
   end;
 
@@ -67,6 +85,7 @@ type
 
   /// <summary>wa_createAudio of the scenes: the sound and the music they start (the audio is #198)</summary>
   IWarSceneAudio = interface
+    /// <summary>Plays the audio item with the given identifier, optionally looping.</summary>
     ['{D40E6B93-7A25-4C18-95F7-2B8C3E01A5D9}']
     procedure Play(AAudioId: Integer; ALoop: Boolean);
     /// <summary>wa_removeAudiosOfType(WAR_AUDIO_MIDI): the music that plays stops</summary>
@@ -79,25 +98,39 @@ type
   ///   output of the original is mono: there is a volume and no pan. Apart so that an audio that has no places stays valid
   /// </summary>
   IWarPositionalAudio = interface
+    /// <summary>Plays the audio item at the given map position.</summary>
     ['{C85A2F43-0E91-47D6-B3A7-5E10D9F6824B}']
     procedure PlayAt(AAudioId: Integer; AX, AY: Single);
+    /// <summary>Sets the visible map area used to position sounds.</summary>
     procedure SetViewport(AX, AY, AWidth, AHeight: Single);
   end;
 
   /// <summary>The settings of the game that the cheats change (fields of WarContext)</summary>
   IWarGameSettings = interface
+    /// <summary>Returns whether cheats are enabled.</summary>
     ['{F2A9B5C1-6D30-47E8-8B14-C07E3A5D92F6}']
     function GetCheatsEnabled: Boolean;
+    /// <summary>Sets whether cheats are enabled.</summary>
     procedure SetCheatsEnabled(AValue: Boolean);
+    /// <summary>Returns whether music is enabled.</summary>
     function GetMusicEnabled: Boolean;
+    /// <summary>Sets whether music is enabled.</summary>
     procedure SetMusicEnabled(AValue: Boolean);
+    /// <summary>Returns whether sound effects are enabled.</summary>
     function GetSoundEnabled: Boolean;
+    /// <summary>Sets whether sound effects are enabled.</summary>
     procedure SetSoundEnabled(AValue: Boolean);
+    /// <summary>Returns whether audio is enabled.</summary>
     function GetAudioEnabled: Boolean;
+    /// <summary>Sets whether audio is enabled.</summary>
     procedure SetAudioEnabled(AValue: Boolean);
+    /// <summary>Returns the window scale.</summary>
     function GetGlobalScale: Single;
+    /// <summary>Returns the game speed.</summary>
     function GetGlobalSpeed: Single;
+    /// <summary>Returns the music volume.</summary>
     function GetMusicVolume: Single;
+    /// <summary>Returns the sound effects volume.</summary>
     function GetSoundVolume: Single;
     /// <summary>wg_setGlobalScale: at least 1 (the window changes its size: it is the part that is not here)</summary>
     procedure SetGlobalScale(AScale: Single);
@@ -107,13 +140,21 @@ type
     procedure SetMusicVolume(AVolume: Single);
     /// <summary>wg_setSoundVolume: between 0 and 1</summary>
     procedure SetSoundVolume(AVolume: Single);
+    /// <summary>Whether cheats are enabled.</summary>
     property CheatsEnabled: Boolean read GetCheatsEnabled write SetCheatsEnabled;
+    /// <summary>Whether music is enabled.</summary>
     property MusicEnabled: Boolean read GetMusicEnabled write SetMusicEnabled;
+    /// <summary>Whether sound effects are enabled.</summary>
     property SoundEnabled: Boolean read GetSoundEnabled write SetSoundEnabled;
+    /// <summary>Whether audio is enabled.</summary>
     property AudioEnabled: Boolean read GetAudioEnabled write SetAudioEnabled;
+    /// <summary>Window scale.</summary>
     property GlobalScale: Single read GetGlobalScale;
+    /// <summary>Game speed.</summary>
     property GlobalSpeed: Single read GetGlobalSpeed;
+    /// <summary>Music volume.</summary>
     property MusicVolume: Single read GetMusicVolume;
+    /// <summary>Sound effects volume.</summary>
     property SoundVolume: Single read GetSoundVolume;
   end;
 
@@ -122,8 +163,10 @@ type
   ///   map: they stay on from one map to the next
   /// </summary>
   IWarDebugRender = interface
+    /// <summary>Returns whether the debug render flag is set.</summary>
     ['{7D3B9E54-A1C2-4F68-B05D-2E8F46A1C973}']
     function GetFlag(AFlag: TWarDebugRenderFlag): Boolean;
+    /// <summary>Sets or clears the debug render flag.</summary>
     procedure SetFlag(AFlag: TWarDebugRenderFlag; AValue: Boolean);
     /// <summary>
     ///   wcheat_applyDebugRenderCheat after the check of the cheats: "status", or a name and an optional 0 or 1; the text of
@@ -132,6 +175,7 @@ type
     function ApplyCheat(const AArgument: AnsiString): AnsiString;
     /// <summary>updateDebugRenderShortcuts: Ctrl and Shift held, and a key that was just pressed toggles its flag</summary>
     procedure UpdateShortcuts(const AInput: IWarUiInput);
+    /// <summary>Debug render flag.</summary>
     property Flag[AFlag: TWarDebugRenderFlag]: Boolean read GetFlag write SetFlag;
   end;
 
@@ -151,12 +195,18 @@ type
 
   /// <summary>What a scene asks the game that runs it (the wg_* and the context of the original)</summary>
   IWarSceneHost = interface
+    /// <summary>Returns the real time.</summary>
     ['{57E92A4C-C18D-4B30-A6F2-0D7B3E59C481}']
     function GetRealTime: Double;
+    /// <summary>Returns the real time elapsed in the last frame.</summary>
     function GetRealDeltaTime: Single;
+    /// <summary>Returns the global game speed.</summary>
     function GetGlobalSpeed: Single;
+    /// <summary>Returns the original width of the game screen.</summary>
     function GetOriginalWidth: Integer;
+    /// <summary>Returns the original height of the game screen.</summary>
     function GetOriginalHeight: Integer;
+    /// <summary>Returns whether the game is the demo.</summary>
     function GetIsDemo: Boolean;
     /// <summary>SDL_StartTextInput or SDL_StopTextInput: the window starts or stops sending the characters typed</summary>
     procedure SetTextInputActive(AActive: Boolean);
@@ -168,18 +218,26 @@ type
     procedure SetNextCampaignMap(AMapType: Integer; ATransitionDelay: Single);
     /// <summary>wg_setNextMap after wmap_createCustomMap with the options of the custom game menu</summary>
     procedure SetNextCustomMap(AMapIndex, APlayerRace, AEnemyRace: Integer; ATransitionDelay: Single);
+    /// <summary>Real time.</summary>
     property RealTime: Double read GetRealTime;
+    /// <summary>Real time elapsed in the last frame.</summary>
     property RealDeltaTime: Single read GetRealDeltaTime;
+    /// <summary>Global game speed.</summary>
     property GlobalSpeed: Single read GetGlobalSpeed;
+    /// <summary>Original width of the game screen.</summary>
     property OriginalWidth: Integer read GetOriginalWidth;
+    /// <summary>Original height of the game screen.</summary>
     property OriginalHeight: Integer read GetOriginalHeight;
+    /// <summary>Whether the game is the demo.</summary>
     property IsDemo: Boolean read GetIsDemo;
   end;
 
   /// <summary>wsc_createScene for the scenes that a scene starts (the download scene is not ported)</summary>
   IWarSceneFactory = interface
+    /// <summary>Creates the Blizzard logo scene.</summary>
     ['{8C41E7B2-D95A-4F03-A168-3B2E0F9D74C5}']
     function CreateBlizzard: IWarScene;
+    /// <summary>Creates the main menu scene.</summary>
     function CreateMainMenu: IWarScene;
     /// <summary>
     ///   The introduction of the game, which goes on to the main menu: the original has the button "Replay introduction" and
@@ -196,8 +254,10 @@ type
   ///   What it makes is run as a scene (enter, update, render, leave) from the transition to the end of the map
   /// </summary>
   IWarMapLauncher = interface
+    /// <summary>Creates the scene of a campaign map.</summary>
     ['{B07D5E39-2A64-4C81-9E1F-5D8A3C60F7B2}']
     function CreateCampaignMap(AMapType: Integer): IWarScene;
+    /// <summary>Creates the scene of a custom map for the races of the player and of the enemy.</summary>
     function CreateCustomMap(AMapIndex, APlayerRace, AEnemyRace: Integer): IWarScene;
   end;
 
@@ -206,6 +266,7 @@ type
   ///   and shows its status. A scene that does not implement it does nothing then
   /// </summary>
   IWarPausableScene = interface
+    /// <summary>Updates the scene while the game is paused.</summary>
     ['{8F3A61C7-5D2E-4B94-A0B8-17C94E6D3F52}']
     procedure UpdatePaused;
   end;
@@ -215,6 +276,7 @@ type
   ///   "upgrade", "feature", "gold", "fog", "spawn"). False if the command is not one of the scene
   /// </summary>
   IWarScriptedScene = interface
+    /// <summary>Runs a scripted command with its arguments and returns whether it was handled.</summary>
     ['{4C9E7A12-6B35-4D80-8A57-D1F2E09B3C64}']
     function ScriptCommand(const ACommand: string; const AArguments: TArray<string>): Boolean;
   end;
@@ -225,13 +287,16 @@ type
   ///   services of a game: then the buttons do nothing, as in the original
   /// </summary>
   IWarSessionRequests = interface
+    /// <summary>Requests that the game be saved.</summary>
     ['{7A4E1C58-92D3-4B06-AF71-3E8D05B2C9F4}']
     procedure RequestSave;
+    /// <summary>Requests that a saved game be loaded.</summary>
     procedure RequestLoad;
   end;
 
   /// <summary>A scene: the functions of a WarSceneDescriptor</summary>
   IWarScene = interface
+    /// <summary>Returns the type of the scene.</summary>
     ['{1B6F83D0-E4A7-4259-8C1E-9A5D70C32B68}']
     function GetSceneType: TWarSceneType;
     /// <summary>enterSceneFunc</summary>
@@ -247,6 +312,7 @@ type
     ///   events of a scene: they are read from the input, as the original does
     /// </summary>
     procedure HandleTextInput(const AText: AnsiString);
+    /// <summary>Type of the scene.</summary>
     property SceneType: TWarSceneType read GetSceneType;
   end;
 

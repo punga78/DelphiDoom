@@ -47,6 +47,7 @@ type
     FStatus: TWarAnimationStatus;
     function GetFrameCount: Integer;
   public
+    /// <summary>Creates a named animation over the sprite with the frame delay, optionally looping.</summary>
     constructor Create(const AName: AnsiString; const ASprite: IWarUiSprite; AFrameDelay: Single; ALoop: Boolean);
     destructor Destroy; override;
     /// <summary>wanim_addAnimationFrame</summary>
@@ -67,15 +68,25 @@ type
     ///   the scale (EWarException if a frame of the list is not in the sprite; the original asserts)
     /// </summary>
     procedure Render(const ATransform: TWarRenderTransform);
+    /// <summary>Name of the animation.</summary>
     property Name: AnsiString read FName;
+    /// <summary>Playback status of the animation.</summary>
     property Status: TWarAnimationStatus read FStatus;
+    /// <summary>Delay between two loops.</summary>
     property LoopDelay: Single read FLoopDelay write FLoopDelay;
+    /// <summary>Horizontal offset applied when drawing.</summary>
     property OffsetX: Single read FOffsetX write FOffsetX;
+    /// <summary>Vertical offset applied when drawing.</summary>
     property OffsetY: Single read FOffsetY write FOffsetY;
+    /// <summary>Horizontal scale applied when drawing.</summary>
     property ScaleX: Single read FScaleX write FScaleX;
+    /// <summary>Vertical scale applied when drawing.</summary>
     property ScaleY: Single read FScaleY write FScaleY;
+    /// <summary>Time elapsed in the animation.</summary>
     property AnimTime: Single read FAnimTime;
+    /// <summary>Time elapsed in the current loop.</summary>
     property LoopTime: Single read FLoopTime;
+    /// <summary>Number of frames of the sprite.</summary>
     property FrameCount: Integer read GetFrameCount;
   end;
 

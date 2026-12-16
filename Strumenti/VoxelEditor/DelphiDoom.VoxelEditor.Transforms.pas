@@ -21,7 +21,9 @@ type
     class function FlipHorizontal(const AImage: TVoxelEditorImage; ASize: Integer): TVoxelEditorImage; static;
     /// <summary>The second index is reversed (the top and the bottom change places)</summary>
     class function FlipVertical(const AImage: TVoxelEditorImage; ASize: Integer): TVoxelEditorImage; static;
+    /// <summary>Rotates a picture of size x size a quarter turn counterclockwise</summary>
     class function RotateCounterClockwise(const AImage: TVoxelEditorImage; ASize: Integer): TVoxelEditorImage; static;
+    /// <summary>Rotates a picture of size x size a quarter turn clockwise</summary>
     class function RotateClockwise(const AImage: TVoxelEditorImage; ASize: Integer): TVoxelEditorImage; static;
   end;
 

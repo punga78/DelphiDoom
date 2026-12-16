@@ -57,30 +57,48 @@ type
     /// <param name="AOutput">Where the mix goes (nil: nothing plays, as with no audio device)</param>
     /// <param name="ARate">Options::audioSampleRate</param>
     /// <param name="ADecoder">Reads the sound files (Mix_LoadWAV_RW); EArgumentNilException when nil</param>
+    /// <summary>Creates the mixer that writes to the PCM output at the given rate and decodes with the decoder.</summary>
     constructor Create(const AOutput: IXcomPcmOutput; ARate: Integer; const ADecoder: IXcomSampleDecoder);
     destructor Destroy; override;
     /// <summary>Mix_OpenAudio: opens the output; false when there is none, and the game goes on without sound</summary>
     function Open: Boolean;
+    /// <summary>Closes the mixer and its output.</summary>
     procedure Close;
+    /// <summary>Tells whether the audio device is available.</summary>
     function IsAvailable: Boolean;
+    /// <summary>Sets the volume of sounds, music and interface sounds.</summary>
     procedure SetVolume(ASound, AMusic, AUi: Integer);
+    /// <summary>Plays a wave on a free channel.</summary>
     procedure PlayWave(const AWave: TBytes);
+    /// <summary>Plays a wave on the given channel for the given number of loops and returns the channel used.</summary>
     function PlayChannel(const AWave: TBytes; AChannel, ALoops: Integer): Integer;
+    /// <summary>Sets the angle and the distance of a channel.</summary>
     procedure SetPosition(AChannel, AAngle, ADistance: Integer);
+    /// <summary>Stops the channel.</summary>
     procedure HaltChannel(AChannel: Integer);
+    /// <summary>Tells whether the channel is playing.</summary>
     function IsChannelPlaying(AChannel: Integer): Boolean;
+    /// <summary>Sets the volume of the channel.</summary>
     procedure SetChannelVolume(AChannel, AVolume: Integer);
+    /// <summary>Returns a free channel reserved for interface sounds.</summary>
     function FreeInterfaceChannel: Integer;
+    /// <summary>Sets the volume of the ambient sound.</summary>
     procedure SetAmbientVolume(AValue: Double);
+    /// <summary>Plays the music track, looping the given number of times.</summary>
     procedure PlayTrack(const ATrack: IXcomMusicTrack; ALoop: Integer);
+    /// <summary>Stops the music track.</summary>
     procedure StopTrack;
+    /// <summary>Pauses or resumes the music track.</summary>
     procedure PauseTrack(APaused: Boolean);
+    /// <summary>Returns the track that is playing.</summary>
     function CurrentTrack: IXcomMusicTrack;
     /// <summary>The callback of the audio: fills the buffer with the sounds and the music</summary>
     procedure Render(ABuffer: PByte; ABytes: Integer);
+    /// <summary>Returns the statistics of the mixer.</summary>
     function Statistics: TXcomMixerStatistics;
     /// <summary>The number of channels that play a sound now</summary>
     function ActiveChannels: Integer;
+    /// <summary>The sample rate of the mixer.</summary>
     property Rate: Integer read FRate;
   end;
 

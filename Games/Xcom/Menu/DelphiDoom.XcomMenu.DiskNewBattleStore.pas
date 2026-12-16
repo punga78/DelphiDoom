@@ -23,8 +23,11 @@ type
     FFileName: string;
   public
     /// <param name="AFolder">Options::getMasterUserFolder</param>
+    /// <summary>Creates the store that keeps the new battle settings in the given folder.</summary>
     constructor Create(const AFolder: string);
+    /// <summary>Loads the saved new battle settings.</summary>
     function Load: IYamlNode;
+    /// <summary>Saves the new battle settings.</summary>
     procedure Save(const ADocument: IYamlNode);
   end;
 

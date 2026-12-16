@@ -44,6 +44,7 @@ type
     function ExecuteRoadOrWall(const AInput: IWarUiInput): Boolean;
     function ExecuteOnSingleBuilding(ACommandType: Integer): Boolean;
   public
+    /// <summary>Creates the command runner over the context, the commands and the camera.</summary>
     constructor Create(const AContext: TWarModelContext; const ACommands: TWarCommands; const ACamera: TWarMapCamera;
       const AState: TWarMapCommandState);
     /// <summary>

@@ -45,12 +45,19 @@ type
     ///   What each record is: those it lists with an unknown type are skipped, as wg_loadDataFile does; nil
     ///   to skip none
     /// </param>
+    /// <summary>Creates an archive reader over the source, using the catalog to describe its entries.</summary>
     constructor Create(const ASource: IWarSource; const ACatalog: IWarCatalog);
+    /// <summary>Returns the type of the archive file.</summary>
     function GetFileType: TWarFileType;
+    /// <summary>Returns the identifier of the archive.</summary>
     function GetArchiveId: Cardinal;
+    /// <summary>Returns the number of entries in the archive.</summary>
     function GetEntryCount: Integer;
+    /// <summary>Returns the description of the entry at the given index.</summary>
     function GetRecordInfo(AIndex: Integer): TWarRecordInfo;
+    /// <summary>Tells whether the entry at the given index is available.</summary>
     function IsAvailable(AIndex: Integer): Boolean;
+    /// <summary>Reads the raw bytes of the entry at the given index.</summary>
     function ReadRecord(AIndex: Integer): TBytes;
   end;
 

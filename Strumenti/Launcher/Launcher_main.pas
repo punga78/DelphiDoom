@@ -127,37 +127,68 @@ type
     ItemProperties1: TMenuItem;
     KeyboardModeRadioGroup: TRadioGroup;
     MidiRadioGroup: TRadioGroup;
+    /// <summary>Closes the window</summary>
     procedure Button2Click(Sender: TObject);
+    /// <summary>Prepares the window: the data folder, the games, the lists of files and the saved settings</summary>
     procedure FormCreate(Sender: TObject);
+    /// <summary>Runs the game of the current page</summary>
     procedure RunDelphiDoomClick(Sender: TObject);
+    /// <summary>Opens the home page of the project</summary>
     procedure HomePageButtonClick(Sender: TObject);
+    /// <summary>Chooses the detail settings that suit the speed of the computer</summary>
     procedure AutodetectDetailButtonClick(Sender: TObject);
+    /// <summary>Updates the network controls after the game mode changed</summary>
     procedure GameModeComboBoxChange(Sender: TObject);
+    /// <summary>Updates the lists of WAD files after the IWAD changed</summary>
     procedure IWADsComboBoxChange(Sender: TObject);
+    /// <summary>Updates the network controls after a computer was checked or unchecked</summary>
     procedure NETComputersCheckListBoxClickCheck(Sender: TObject);
+    /// <summary>Asks for a demo file and adds it to the demos that can be played</summary>
     procedure LoadDemoButtonClick(Sender: TObject);
+    /// <summary>Enables the demo controls for playing and turns off recording</summary>
     procedure PlayDemoCheckBoxClick(Sender: TObject);
+    /// <summary>Enables the demo controls for recording and turns off playing</summary>
     procedure RecordDemoCheckBoxClick(Sender: TObject);
+    /// <summary>Asks for the file name of the demo to record</summary>
     procedure SaveDemoButtonClick(Sender: TObject);
+    /// <summary>Saves the settings and frees the lists</summary>
     procedure FormDestroy(Sender: TObject);
+    /// <summary>Shows the files of the game that was chosen</summary>
     procedure EngineRadioGroupClick(Sender: TObject);
+    /// <summary>Updates the controls of the zone size</summary>
     procedure SpecifyZoneSizeCheckBoxClick(Sender: TObject);
+    /// <summary>Updates the controls of the zone size</summary>
     procedure ZoneSizeTrackBarChange(Sender: TObject);
+    /// <summary>Updates the controls of the light boost</summary>
     procedure SpecifyLightBoostCheckBoxClick(Sender: TObject);
+    /// <summary>Opens the mail of the author</summary>
     procedure Contactme1Click(Sender: TObject);
+    /// <summary>Shows the about box</summary>
     procedure About1Click(Sender: TObject);
+    /// <summary>Shows the options and updates the games if they were accepted</summary>
     procedure Options1Click(Sender: TObject);
+    /// <summary>Sets the caption of the run command after the game engine</summary>
     procedure File1Click(Sender: TObject);
+    /// <summary>Updates the lists of files after the game was chosen</summary>
     procedure SelectGameComboBoxClick(Sender: TObject);
+    /// <summary>Selects the first game after the IWAD was chosen</summary>
     procedure IWADsComboBoxClick(Sender: TObject);
+    /// <summary>Asks for the PWAD files and adds them to the list</summary>
     procedure OpenPWADSButtonClick(Sender: TObject);
+    /// <summary>Asks for the PAK files and adds them to the list</summary>
     procedure OpenPK3ButtonClick(Sender: TObject);
+    /// <summary>Closes the window</summary>
     procedure Exit1Click(Sender: TObject);
+    /// <summary>Builds the command line of the selected game and runs it</summary>
     procedure ListView1DblClick(Sender: TObject);
+    /// <summary>Updates the files after the selected game changed</summary>
     procedure ListView1Change(Sender: TObject; AItem: TListItem;
       AChange: TItemChange);
+    /// <summary>Reads the list of computers of the network</summary>
     procedure RetrieveNetworkComputersButtonClick(Sender: TObject);
+    /// <summary>Shows the properties of the selected game</summary>
     procedure ItemProperties1Click(Sender: TObject);
+    /// <summary>Enables the commands of the popup menu when a game is selected</summary>
     procedure PopupMenu1Popup(Sender: TObject);
   private
     FPrivateDemos: TStringList;

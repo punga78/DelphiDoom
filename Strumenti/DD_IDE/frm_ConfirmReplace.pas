@@ -21,9 +21,12 @@ type
     btnCancel: TButton;
     btnReplaceAll: TButton;
     Image1: TImage;
+    /// <summary>Gives the form the question icon of Windows</summary>
     procedure FormCreate(Sender: TObject);
+    /// <summary>Forgets the global reference to the form</summary>
     procedure FormDestroy(Sender: TObject);
   public
+    /// <summary>Sets the question for the text and places the form near the occurrence inside the editor rectangle</summary>
     procedure PrepareShow(const AEditorRect: TRect; AX, AY1, AY2: integer;
       const AReplaceText: string);
   end;

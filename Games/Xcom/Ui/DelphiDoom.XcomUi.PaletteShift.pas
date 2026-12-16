@@ -22,6 +22,7 @@ type
   /// </summary>
   TXcomPaletteShift = class
   public
+    /// <summary>Draws a glyph on the destination using the palette shifted by the color, multiplier and middle value.</summary>
     class procedure Draw(ADestination, AGlyph: TXcomSurface; AColor, AMultiplier, AMiddle: Integer); static;
   end;
 

@@ -37,6 +37,7 @@ type
     class function Wrap16(AValue: Integer): Integer; static; inline;
   public
     /// <param name="AState">The state the window belongs to (nil for a window without one); it must be given for a popup</param>
+    /// <summary>Creates a window owned by the state, with its size and position.</summary>
     constructor Create(AState: TXcomState; AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0;
       APopup: TXcomWindowPopup = wpNone);
     destructor Destroy; override;
@@ -48,9 +49,13 @@ type
     procedure Think; override;
     procedure Draw; override;
     procedure StateInitialized; override;
+    /// <summary>Sets the horizontal offset of the window.</summary>
     procedure SetDX(ADX: Integer);
+    /// <summary>Sets the vertical offset of the window.</summary>
     procedure SetDY(ADY: Integer);
+    /// <summary>Switches the window to a thin border.</summary>
     procedure SetThinBorder;
+    /// <summary>Current step of the popup animation.</summary>
     property PopupStep: Double read FPopupStep;
   end;
 

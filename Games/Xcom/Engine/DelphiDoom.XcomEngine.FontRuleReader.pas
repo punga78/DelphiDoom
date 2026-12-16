@@ -28,6 +28,7 @@ type
   /// <summary>The "fonts" sequence of a Font.dat document, in the order of the file</summary>
   TXcomFontRuleReader = class sealed
   public
+    /// <summary>Reads the font rules from a YAML document.</summary>
     class function Read(const ADocument: IYamlNode): TArray<TXcomFontRule>; static;
   end;
 

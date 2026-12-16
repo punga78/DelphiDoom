@@ -61,14 +61,21 @@ type
     ///   is opened keeps its own game (the old code set it back to Doom)
     /// </summary>
     procedure Start(const ACommandLineProject: string);
+    /// <summary>Starts a new empty project once the current one can be closed</summary>
     procedure NewProject;
+    /// <summary>Asks for a project file and opens it</summary>
     procedure OpenProject;
+    /// <summary>Saves the project to its file, or asks for a file name if it has none</summary>
     procedure Save;
+    /// <summary>Asks for a file name and saves the project there</summary>
     procedure SaveAs;
+    /// <summary>Undoes the last change of the project</summary>
     procedure Undo;
+    /// <summary>Redoes the last undone change of the project</summary>
     procedure Redo;
     /// <summary>Asks to save a project that was changed; false if the user wants to stay</summary>
     function CheckCanClose: Boolean;
+    /// <summary>Shows the about box</summary>
     procedure About;
     /// <summary>The user chose files to add: the kind says which dialog (actors, scripts, compiled scripts)</summary>
     procedure AddItems(const AKind: TIdeItemKind);
@@ -86,11 +93,17 @@ type
     ///   keeps, or the old name if the rename was refused. A file with an open tab shows the text as it was typed
     /// </summary>
     function Rename(const AOldName, ANewName: string; const AIsBranch: Boolean): string;
+    /// <summary>Tells whether the project has something to pack</summary>
     function CanGeneratePk3: Boolean;
+    /// <summary>Asks for a file name and packs the project in a pk3 file</summary>
     procedure GeneratePk3;
+    /// <summary>Copies the message at the index to the clipboard</summary>
     procedure CopyMessage(const AIndex: Integer);
+    /// <summary>Asks for a file name and writes the messages to it</summary>
     procedure SaveMessages;
+    /// <summary>Empties the message list</summary>
     procedure ClearMessages;
+    /// <summary>The project that is open</summary>
     property Project: TIdeProject read FProject;
   end;
 

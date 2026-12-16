@@ -24,13 +24,21 @@ type
     FLoadedGame: Boolean;
     FRestartGame: TKeenGameDiff;
   public
+    /// <summary>Tells whether a game is in progress.</summary>
     function GetInGame: Boolean;
+    /// <summary>Sets whether a game is in progress.</summary>
     procedure SetInGame(AValue: Boolean);
+    /// <summary>Tells whether the game was aborted.</summary>
     function GetAbortGame: Boolean;
+    /// <summary>Sets whether the game was aborted.</summary>
     procedure SetAbortGame(AValue: Boolean);
+    /// <summary>Tells whether a saved game was loaded.</summary>
     function GetLoadedGame: Boolean;
+    /// <summary>Sets whether a saved game was loaded.</summary>
     procedure SetLoadedGame(AValue: Boolean);
+    /// <summary>Returns the difficulty requested to restart the game.</summary>
     function GetRestartGame: TKeenGameDiff;
+    /// <summary>Sets the difficulty requested to restart the game.</summary>
     procedure SetRestartGame(AValue: TKeenGameDiff);
   end;
 

@@ -69,6 +69,7 @@ type
     procedure MoreByValue(AChange: Integer);
     /// <summary>lessByValue: takes scientists away</summary>
     procedure LessByValue(AChange: Integer);
+    /// <summary>The research project shown by the screen.</summary>
     property Project: TXcomResearchProject read FProject;
   end;
 

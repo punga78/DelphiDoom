@@ -34,6 +34,7 @@ type
     FGrid: TWarMapGrid;
     FUnits: TArray<TWarGridUnit>;
   public
+    /// <summary>Creates the near units index over the model context and the state machine.</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine);
     destructor Destroy; override;
     /// <summary>wgrid_build: the units in the order of their list, but the ones that are going to die or are collapsing</summary>

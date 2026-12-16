@@ -20,8 +20,10 @@ type
   ///   result is nil if there is none; it is not owned by the caller
   /// </summary>
   IXcomTargetLookup = interface
+    /// <summary>Returns the UFO with the given id.</summary>
     ['{3C0B7F1A-5D52-4E0C-9A31-176000000011}']
     function FindUfo(AId: Integer): TXcomTarget;
+    /// <summary>Returns the waypoint with the given id.</summary>
     function FindWaypoint(AId: Integer): TXcomTarget;
     /// <summary>A mission site with the id whose deployment marker name is AMarkerName</summary>
     function FindMissionSite(AId: Integer; const AMarkerName: string): TXcomTarget;

@@ -40,6 +40,7 @@ type
     FCount: Integer;
     FEvictions: Integer;
   public
+    /// <summary>Creates the cache over the sprite source.</summary>
     constructor Create(const ASprites: IWarUiSprites);
     /// <summary>
     ///   imui_getOrCreateSprite: nil for an invalid record (the zero WarSprite); AFrameCount is the frame the game is on

@@ -27,8 +27,11 @@ type
   public
     /// <summary>Without events nobody hears the axes</summary>
     constructor Create(const AGrid: TWarPathGrid; const AForests: TWarMapForests; const AEvents: IWarGatherEvents = nil);
+    /// <summary>Path grid of the world.</summary>
     property Grid: TWarPathGrid read FGrid;
+    /// <summary>Forests of the world.</summary>
     property Forests: TWarMapForests read FForests;
+    /// <summary>Receiver of gather events.</summary>
     property Events: IWarGatherEvents read FEvents;
   end;
 

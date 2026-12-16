@@ -30,8 +30,11 @@ type
     FFiles: IGreedExternalFiles;
   public
     /// <param name="AFiles">Where the files of the empty lumps are; nil if there is no such place</param>
+    /// <summary>Creates the loader over an archive and a map reader.</summary>
     constructor Create(const AArchive: IGreedArchive; const AReader: IGreedMapReader;
       const AFiles: IGreedExternalFiles);
+    /// <summary>Loads a map by number.</summary>
+    /// <returns>The loaded map.</returns>
     function Load(AMapNumber: Integer): IGreedMap;
   end;
 

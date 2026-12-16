@@ -25,7 +25,9 @@ type
   strict private
     FRasterizer: IFontRasterizer;
   public
+    /// <summary>Creates the composer that uses the given rasterizer</summary>
     constructor Create(const ARasterizer: IFontRasterizer);
+    /// <summary>Draws the characters of the settings in a grid of cells, row by row, as one picture</summary>
     function Compose(const ASettings: TFontSettings): TFontImage;
   end;
 

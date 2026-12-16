@@ -27,6 +27,7 @@ type
     FBerserking: Boolean;
     procedure FireBerserk;
   public
+    /// <summary>Creates the panic state for the unit.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame; const AUnit: TXcomBattleUnit);
     procedure Init; override;
     procedure Think; override;

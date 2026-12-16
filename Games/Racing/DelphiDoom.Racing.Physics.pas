@@ -44,9 +44,11 @@ type
     FSounds: IRacingCarSounds;
     FTrack: IRacingTrack;
   public
+    /// <summary>Creates the physics from the race, the ground and the other services.</summary>
     constructor Create(const ARace: IRacingRaceState; const AGround: IRacingGround;
       const AGeometry: IRacingGeometry; const AParticles: IRacingParticles;
       const ASounds: IRacingCarSounds; const ATrack: IRacingTrack);
+    /// <summary>Moves a car for one tic according to the driving command.</summary>
     procedure Execute(var ACar: TRacingCarState; const ACommand: TRacingDrivingCommand);
   end;
 

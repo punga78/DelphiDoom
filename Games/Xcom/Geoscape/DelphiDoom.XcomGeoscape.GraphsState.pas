@@ -26,9 +26,13 @@ type
     FColor: Byte;
     FPushed: Boolean;
   public
+    /// <summary>Creates the information of a graph button with its name and color.</summary>
     constructor Create(const AName: string; AColor: Byte);
+    /// <summary>The name of the button.</summary>
     property Name: string read FName;
+    /// <summary>The color of the button.</summary>
     property Color: Byte read FColor;
+    /// <summary>Tells whether the button is pushed.</summary>
     property Pushed: Boolean read FPushed write FPushed;
   end;
 
@@ -105,12 +109,17 @@ type
     procedure BuildAxisTexts;
     procedure LoadToggles;
   public
+    /// <summary>Creates the graphs screen.</summary>
     constructor Create(AHost: TXcomStateHost);
     destructor Destroy; override;
     procedure Init; override;
+    /// <summary>The title text.</summary>
     property Title: TXcomText read FTxtTitle;
+    /// <summary>The texts of the scale.</summary>
     property ScaleTexts: TList<TXcomText> read FTxtScale;
+    /// <summary>The toggles of the regions.</summary>
     property RegionToggles: TObjectList<TXcomGraphButtonInfo> read FRegionToggles;
+    /// <summary>The toggles of the countries.</summary>
     property CountryToggles: TObjectList<TXcomGraphButtonInfo> read FCountryToggles;
   end;
 

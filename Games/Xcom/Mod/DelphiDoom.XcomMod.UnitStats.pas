@@ -31,8 +31,11 @@ type
     PsiStrength: Integer;
     PsiSkill: Integer;
     Melee: Integer;
+    /// <summary>Adds unit stats values.</summary>
     class operator Add(const ALeft, ARight: TXcomUnitStats): TXcomUnitStats;
+    /// <summary>Subtracts unit stats values.</summary>
     class operator Subtract(const ALeft, ARight: TXcomUnitStats): TXcomUnitStats;
+    /// <summary>Negates unit stats values.</summary>
     class operator Negative(const AValue: TXcomUnitStats): TXcomUnitStats;
     /// <summary>merge: the non-zero fields of the other stats replace the ones here</summary>
     procedure Merge(const AOther: TXcomUnitStats);

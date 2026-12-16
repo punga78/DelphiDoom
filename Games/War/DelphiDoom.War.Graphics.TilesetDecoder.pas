@@ -32,6 +32,7 @@ type
     /// <param name="ARaw">The bytes of the tileset record</param>
     /// <param name="ATiles">The bytes of the tiles record the catalog points to (indices of the palette)</param>
     /// <param name="ALookup">The colors of the palette of the tiles record</param>
+    /// <summary>Decodes raw tileset data and its tile data into a tileset, using the color lookup.</summary>
     class function Decode(const ARaw, ATiles: TBytes; const ALookup: TWarColorLookup): TWarTileset; static;
   end;
 

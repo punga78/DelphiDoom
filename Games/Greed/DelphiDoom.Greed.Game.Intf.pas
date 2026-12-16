@@ -52,16 +52,21 @@ type
 
   /// <summary>writemsg of d_font.pas: the line of text that the game shows to the player for a while</summary>
   IGreedMessages = interface
+    /// <summary>Writes a message for the player.</summary>
     ['{84B2D6F1-A03C-4E79-8D52-F1C6093E7AB4}']
     procedure WriteMessage(const AText: string);
   end;
 
   /// <summary>hurt, heal, medpaks and addscore of utils.pas, on the player of the game</summary>
   IGreedPlayerHealth = interface
+    /// <summary>Hurts the player by the given amount.</summary>
     ['{F15C7B82-D946-40A3-B7E8-2A6D9C1E0F47}']
     procedure Hurt(AAmount: Integer);
+    /// <summary>Heals the player by the given amount.</summary>
     procedure Heal(AAmount: Integer);
+    /// <summary>Adds med packs to the player.</summary>
     procedure MedPaks(AAmount: Integer);
+    /// <summary>Adds points to the score.</summary>
     procedure AddScore(AAmount: Integer);
   end;
 

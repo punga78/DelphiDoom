@@ -43,9 +43,11 @@ type
   public
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="AParent">The basescape to refresh when this state is on top again (not owned; nil: none)</param>
+    /// <summary>Creates the screen that lists the facilities that can be built in the base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AParent: TXcomState);
     destructor Destroy; override;
     procedure Init; override;
+    /// <summary>The list of facilities.</summary>
     property List: TXcomTextList read FLstFacilities;
   end;
 

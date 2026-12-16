@@ -30,10 +30,14 @@ type
     FConverter: IWarMusicConverter;
     FSounds: TDictionary<Integer, TWarPcmBuffer>;
   public
+    /// <summary>Creates the audio library over the archive, catalog and music converter.</summary>
     constructor Create(const AArchive: IWarArchive; const ACatalog: IWarCatalog; const AConverter: IWarMusicConverter);
     destructor Destroy; override;
+    /// <summary>Returns the kind of audio stored at the index.</summary>
     function KindOf(AIndex: Integer): TWarAudioKind;
+    /// <summary>Returns the sound stored at the index as a PCM buffer.</summary>
     function GetSound(AIndex: Integer): TWarPcmBuffer;
+    /// <summary>Returns the music stored at the index as MIDI bytes.</summary>
     function GetMusic(AIndex: Integer): TBytes;
   end;
 

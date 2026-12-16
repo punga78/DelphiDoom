@@ -63,6 +63,7 @@ type
     procedure AttachConstructions(const ARoad, AWall: TWarLine; const ARuins: TWarRuins; ARoadId, AWallId, ARuinsId: Word);
     /// <summary>Sets the players of the level (initPlayersInfo), counting those that are not neutral</summary>
     procedure SetPlayers(const APlayers: array of TWarPlayerInfo);
+    /// <summary>Sets the viewport used to view the map.</summary>
     procedure SetViewport(const AViewport: TWarViewport);
     /// <summary>we_createEntity: the next id (16 bits, from 1)</summary>
     function AllocateEntityId: Word;
@@ -76,23 +77,37 @@ type
     procedure UpdateFog;
     /// <summary>The pixels of the minimap as renderMinimap leaves them (R, G, B, A, 64 x 64)</summary>
     function RenderMinimap: TBytes;
+    /// <summary>Level info of the map.</summary>
     property Info: TWarLevelInfo read FInfo;
+    /// <summary>Path grid of the map.</summary>
     property Grid: TWarPathGrid read FGrid;
+    /// <summary>Fog of war of the map.</summary>
     property Fog: TWarFogOfWar read FFog;
+    /// <summary>Minimap of the map.</summary>
     property Minimap: TWarMinimap read FMinimap;
     /// <summary>wmap_setMapTileIndex: where a change of a tile of the map is written (the map owns it)</summary>
     property Painter: IWarTilePainter read FPainter;
+    /// <summary>Forests of the map.</summary>
     property Forests: TWarMapForests read FForests;
+    /// <summary>Road pieces of the map.</summary>
     property Road: TWarLine read FRoad;
+    /// <summary>Wall pieces of the map.</summary>
     property Wall: TWarLine read FWall;
+    /// <summary>Ruins of the map.</summary>
     property Ruins: TWarRuins read FRuins;
     /// <summary>The units, buildings and gold mines in the order they were made (the list belongs to the map)</summary>
     property Units: TList<TWarMapUnit> read FUnits;
+    /// <summary>Identifier of the road.</summary>
     property RoadId: Word read FRoadId;
+    /// <summary>Identifier of the wall.</summary>
     property WallId: Word read FWallId;
+    /// <summary>Identifier of the ruins.</summary>
     property RuinsId: Word read FRuinsId;
+    /// <summary>Number of players.</summary>
     property PlayersCount: Integer read FPlayersCount;
+    /// <summary>Player record at the given index.</summary>
     property Players[AIndex: Integer]: TWarPlayerInfo read GetPlayer;
+    /// <summary>Current viewport.</summary>
     property Viewport: TWarViewport read FViewport;
     /// <summary>The tile of the tileset in each cell, as the felled trees leave it</summary>
     property Visual: TArray<Word> read GetVisual;

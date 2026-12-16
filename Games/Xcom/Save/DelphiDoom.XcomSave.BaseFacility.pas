@@ -27,12 +27,19 @@ type
     FBuildTime: Integer;
   public
     /// <param name="ARules">Required: nil is EXcomSaveException (a null pointer in the C++)</param>
+    /// <summary>Creates a new base facility instance.</summary>
     constructor Create(const ARules: IXcomFacilityRule);
+    /// <summary>Loads the base facility values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the base facility state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the rules.</summary>
     property Rules: IXcomFacilityRule read FRules;
+    /// <summary>Gets or sets the x.</summary>
     property X: Integer read FX write FX;
+    /// <summary>Gets or sets the y.</summary>
     property Y: Integer read FY write FY;
+    /// <summary>Gets or sets the build time.</summary>
     property BuildTime: Integer read FBuildTime write FBuildTime;
     /// <summary>build: one day less to build</summary>
     procedure Build;

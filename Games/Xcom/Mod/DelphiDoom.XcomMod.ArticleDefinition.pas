@@ -61,6 +61,7 @@ type
       : TXcomArticleRect; static;
   public
     /// <param name="AKind">The kind of article: a UFOPAEDIA_TYPE_ number (the class of the C++)</param>
+    /// <summary>Creates a new article definition instance.</summary>
     constructor Create(AKind: Integer);
     /// <summary>
     ///   Whether the C++ has a class for a type_id (UFOPAEDIA_TYPE_CRAFT to UFOPAEDIA_TYPE_TFTD_USO but not
@@ -69,17 +70,29 @@ type
     class function IsKnownKind(AKind: Integer): Boolean; static;
     /// <summary>Loads the article: the fields of its kind; AListOrder is the default of listOrder</summary>
     procedure Load(const ANode: IYamlNode; AListOrder: Integer);
+    /// <summary>Gets the kind.</summary>
     property Kind: Integer read FKind;
+    /// <summary>Gets the list order.</summary>
     property ListOrder: Integer read FListOrder;
+    /// <summary>Gets the id.</summary>
     property Id: string read FId;
+    /// <summary>Gets the title.</summary>
     property Title: string read FTitle;
+    /// <summary>Gets the section.</summary>
     property Section: string read FSection;
+    /// <summary>Gets the requirements.</summary>
     property Requirements: TArray<string> read FRequires;
+    /// <summary>Gets the image id.</summary>
     property ImageId: string read FImageId;
+    /// <summary>Gets the text.</summary>
     property Text: string read FText;
+    /// <summary>Gets the text width.</summary>
     property TextWidth: Integer read FTextWidth;
+    /// <summary>Gets the weapon.</summary>
     property Weapon: string read FWeapon;
+    /// <summary>Gets the rect stats.</summary>
     property RectStats: TXcomArticleRect read FRectStats;
+    /// <summary>Gets the rect text.</summary>
     property RectText: TXcomArticleRect read FRectText;
   end;
 

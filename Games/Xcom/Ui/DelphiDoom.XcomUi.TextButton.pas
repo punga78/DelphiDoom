@@ -45,22 +45,29 @@ type
     /// <summary>InteractiveSurface::mousePress, skipping the code of TextButton (what ToggleTextButton does)</summary>
     procedure InteractiveMousePress(AAction: TXcomAction);
   public
+    /// <summary>Creates a text button of the given size at the given position.</summary>
     constructor Create(AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     destructor Destroy; override;
     function IsButtonHandled(AButton: Integer = 0): Boolean; override;
     procedure SetColor(AColor: Byte); override;
     function GetColor: Byte; override;
+    /// <summary>Sets the color of the text.</summary>
     procedure SetTextColor(AColor: Byte);
     /// <summary>TextButton::setSecondaryColor: the secondary color of a button is the color of its text</summary>
     procedure SetSecondaryColor(AColor: Byte); override;
+    /// <summary>Selects the big font.</summary>
     procedure SetBig;
+    /// <summary>Selects the small font.</summary>
     procedure SetSmall;
+    /// <summary>Returns the font in use.</summary>
     function GetFont: TXcomFont;
     procedure InitText(ABig, ASmall: TXcomFont; ALanguage: TXcomLanguage); override;
     procedure SetHighContrast(AContrast: Boolean); override;
     /// <summary>What plays TextButton::soundPress when the button is pressed (nil: silent)</summary>
     procedure SetUiSounds(const ASounds: IXcomUiSounds); override;
+    /// <summary>Sets the text of the button.</summary>
     procedure SetText(const AText: string);
+    /// <summary>Returns the text of the button.</summary>
     function GetText: string;
     /// <summary>TextButton::setGroup: the button is pressed while it is the selected one of the group</summary>
     procedure SetGroup(AGroup: TXcomButtonGroup);
@@ -75,6 +82,7 @@ type
     procedure SetComboToggle(const AToggle: TXcomNotify);
     procedure SetWidth(AWidth: Integer); override;
     procedure SetHeight(AHeight: Integer); override;
+    /// <summary>Sets whether the button uses the look of the geoscape buttons.</summary>
     procedure SetGeoscapeButton(AGeoscape: Boolean);
   end;
 

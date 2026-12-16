@@ -51,7 +51,9 @@ type
     destructor Destroy; override;
     /// <summary>EndGame1, EndGame2 or EndGame3; EGreedException for another number</summary>
     procedure Start(AEpisode: Integer);
+    /// <summary>Advances the end game sequence by one tic.</summary>
     procedure Tick;
+    /// <summary>Tells whether the end game sequence is active.</summary>
     function Active: Boolean;
   end;
 

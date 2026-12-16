@@ -32,14 +32,23 @@ type
     procedure GrapeRiseReact(AObject: PKeenObject);
     procedure GrapeFallReact(AObject: PKeenObject);
   public
+    /// <summary>Creates the Act 1 action group bound to the given action context.</summary>
     constructor Create(const AContext: IKeenActionContext);
+    /// <summary>Runs the think routine of an Act 1 action; returns True when the action belongs to this group.</summary>
     function TryThink(AAction: Word; AObject: PKeenObject): Boolean;
+    /// <summary>Runs the contact routine of an Act 1 action; returns True when the action belongs to this group.</summary>
     function TryContact(AAction: Word; AObject, AOther: PKeenObject): Boolean;
+    /// <summary>Runs the react routine of an Act 1 action; returns True when the action belongs to this group.</summary>
     function TryReact(AAction: Word; AObject: PKeenObject): Boolean;
+    /// <summary>Spawns a Broccolash enemy at the given tile.</summary>
     procedure SpawnBrocco(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Tomatooth enemy at the given tile.</summary>
     procedure SpawnTomat(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Carrot enemy at the given tile.</summary>
     procedure SpawnCarrot(ATileX, ATileY: Integer);
+    /// <summary>Spawns an Asparagus enemy at the given tile.</summary>
     procedure SpawnAspar(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Grape enemy at the given tile.</summary>
     procedure SpawnGrape(ATileX, ATileY: Integer);
   end;
 

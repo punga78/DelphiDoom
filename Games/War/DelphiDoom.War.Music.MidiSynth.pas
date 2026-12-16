@@ -38,15 +38,25 @@ type
     procedure SendVolume(AChannel: Integer);
     procedure SendAllVolumes;
   public
+    /// <summary>Creates the synthesizer that sends its events to the MIDI output.</summary>
     constructor Create(const AOutput: IMidiShortOutput);
+    /// <summary>Selects the program of the channel, marking whether it is a drum channel.</summary>
     procedure ProgramChange(AChannel, AProgram: Integer; AIsDrums: Boolean);
+    /// <summary>Presses the key on the channel with the given velocity.</summary>
     procedure NoteOn(AChannel, AKey: Integer; AVelocity: Single);
+    /// <summary>Releases the key on the channel.</summary>
     procedure NoteOff(AChannel, AKey: Integer);
+    /// <summary>Sets the pitch bend value of the channel.</summary>
     procedure PitchBend(AChannel, AValue: Integer);
+    /// <summary>Sets the controller value of the channel.</summary>
     procedure ControlChange(AChannel, AController, AValue: Integer);
+    /// <summary>Releases all the notes that are sounding.</summary>
     procedure AllNotesOff;
+    /// <summary>Renders the given number of samples into the buffer.</summary>
     procedure Render(ABuffer: PSmallInt; ASampleCount: Integer);
+    /// <summary>Sets the output gain.</summary>
     procedure SetGain(AGain: Integer);
+    /// <summary>Resets the state of all channels.</summary>
     procedure ResetChannels;
   end;
 

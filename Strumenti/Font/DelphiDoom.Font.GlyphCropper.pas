@@ -29,6 +29,7 @@ type
     class function IsColumnEmpty(const AImage: TFontImage; AColumn: Integer; ABackground: Cardinal): Boolean; static;
   public
     /// <param name="ABackground">The background color of the picture, as $00RRGGBB</param>
+    /// <summary>Counts the columns of a character picture to keep after cutting the empty ones on the right</summary>
     /// <param name="AFontSize">The size of the font of the settings (not in pixels: points)</param>
     /// <returns>The number of columns to keep</returns>
     class function CroppedWidth(const AImage: TFontImage; ABackground: Cardinal; AFontSize: Integer): Integer; static;

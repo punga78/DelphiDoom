@@ -22,9 +22,13 @@ type
   strict private
     FNode: IYamlNode;
   public
+    /// <summary>Creates the AI holding the raw YAML node of the saved AI.</summary>
     constructor Create(const ANode: IYamlNode);
+    /// <summary>Returns the raw YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Resets the AI.</summary>
     procedure Reset;
+    /// <summary>Frees the patrol target.</summary>
     procedure FreePatrolTarget;
   end;
 

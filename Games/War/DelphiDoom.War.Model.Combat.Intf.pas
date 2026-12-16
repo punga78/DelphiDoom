@@ -67,6 +67,7 @@ type
     procedure TakeDamage(ASlot, AMinDamage, ARndDamage: Integer);
     /// <summary>we_increaseUnitHp and we_decreaseUnitHp</summary>
     procedure IncreaseHp(ASlot, AHp: Integer);
+    /// <summary>Decreases the hit points of the unit in the slot.</summary>
     procedure DecreaseHp(ASlot, AHp: Integer);
     /// <summary>we_decreaseUnitMana: False (and the message) if the unit has less</summary>
     function DecreaseMana(ASlot, AMana: Integer): Boolean;

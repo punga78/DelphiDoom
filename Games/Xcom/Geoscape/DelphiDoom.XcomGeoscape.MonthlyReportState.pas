@@ -55,6 +55,7 @@ type
     /// <param name="AResult">What the council decided (calculated by TXcomMonthlyReport, which changed the game)</param>
     /// <param name="APsi">A base has psi laboratories: the psi training screen follows the report</param>
     /// <param name="AControl">The geoscape, which opens the screens that follow the report (nil: none is opened)</param>
+    /// <summary>Creates the monthly report screen for the result.</summary>
     constructor Create(AHost: TXcomStateHost; const AResult: TXcomMonthlyReportResult; APsi: Boolean = False;
       const AControl: IXcomGeoscapeControl = nil);
     procedure Init; override;
@@ -64,7 +65,9 @@ type
     ///   to AOnMedals, which shows them (the list is freed after the call). Without rules only the month is counted
     /// </summary>
     procedure SetMedals(const ADiaryRules: IXcomDiaryRules; const AOnMedals: TProc<TList<TXcomSoldier>>);
+    /// <summary>The result shown.</summary>
     property Result: TXcomMonthlyReportResult read FResult;
+    /// <summary>The description text.</summary>
     property Description: TXcomText read FTxtDesc;
   end;
 

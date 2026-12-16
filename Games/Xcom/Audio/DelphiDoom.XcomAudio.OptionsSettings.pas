@@ -19,9 +19,13 @@ type
   strict private
     FOptions: TXcomOptions;
   public
+    /// <summary>Creates the settings that read the engine options.</summary>
     constructor Create(AOptions: TXcomOptions);
+    /// <summary>Tells whether the music is muted.</summary>
     function Mute: Boolean;
+    /// <summary>Tells whether the music always loops.</summary>
     function AlwaysLoop: Boolean;
+    /// <summary>Returns the preferred music format.</summary>
     function PreferredFormat: Integer;
   end;
 

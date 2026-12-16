@@ -39,8 +39,11 @@ type
     procedure ShowRemaining;
   public
     /// <param name="ABase">The base (not owned)</param>
+    /// <summary>Creates the screen that assigns soldiers to psionic training in the base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase);
+    /// <summary>The list of soldiers.</summary>
     property List: TXcomTextList read FList;
+    /// <summary>The number of free places in the psionic laboratories.</summary>
     property LabSpace: Integer read FLabSpace;
   end;
 

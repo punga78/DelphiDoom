@@ -37,9 +37,11 @@ type
   public
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="ACraft">The index of the craft in the base</param>
+    /// <summary>Creates the screen that sets the armor of the soldiers of a craft.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ACraft: Integer);
     /// <summary>The soldier armors can change after going into other screens</summary>
     procedure Init; override;
+    /// <summary>The list of soldiers.</summary>
     property List: TXcomTextList read FList;
   end;
 

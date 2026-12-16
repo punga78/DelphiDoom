@@ -26,7 +26,9 @@ type
   strict private
     FRasterizer: IFontRasterizer;
   public
+    /// <summary>Creates the composer that uses the given rasterizer</summary>
     constructor Create(const ARasterizer: IFontRasterizer);
+    /// <summary>Draws a text with the settings as one picture, cutting each character on the right unless the pitch is fixed</summary>
     function Compose(const ASettings: TFontSettings; const AText: string; AFixedPitch: Boolean;
       AMaxWidth: Integer): TFontImage;
   end;

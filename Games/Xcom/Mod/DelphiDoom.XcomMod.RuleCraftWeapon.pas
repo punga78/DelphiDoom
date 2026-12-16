@@ -47,22 +47,37 @@ type
     ///   and INTICON); the sound is looked up in GEO.CAT
     /// </summary>
     procedure Load(const ANode: IYamlNode; const AOffsets: TXcomModOffsets);
+    /// <summary>Gets the weapon type.</summary>
     property WeaponType: string read FType;
+    /// <summary>Gets the sprite.</summary>
     property Sprite: Integer read FSprite;
+    /// <summary>Gets the sound.</summary>
     property Sound: Integer read FSound;
+    /// <summary>Gets the damage.</summary>
     property Damage: Integer read FDamage;
+    /// <summary>Gets the range.</summary>
     property Range: Integer read FRange;
+    /// <summary>Gets the accuracy.</summary>
     property Accuracy: Integer read FAccuracy;
+    /// <summary>Gets the cautious reload.</summary>
     property CautiousReload: Integer read FReloadCautious;
+    /// <summary>Gets the standard reload.</summary>
     property StandardReload: Integer read FReloadStandard;
+    /// <summary>Gets the aggressive reload.</summary>
     property AggressiveReload: Integer read FReloadAggressive;
+    /// <summary>Gets the ammo max.</summary>
     property AmmoMax: Integer read FAmmoMax;
+    /// <summary>Gets the rearm rate.</summary>
     property RearmRate: Integer read FRearmRate;
     /// <summary>The number of CraftWeaponProjectileType (the C++ does not check it)</summary>
     property ProjectileType: Integer read FProjectileType;
+    /// <summary>Gets the projectile speed.</summary>
     property ProjectileSpeed: Integer read FProjectileSpeed;
+    /// <summary>Gets the launcher item.</summary>
     property LauncherItem: string read FLauncher;
+    /// <summary>Gets the clip item.</summary>
     property ClipItem: string read FClip;
+    /// <summary>Gets the underwater only flag.</summary>
     property UnderwaterOnly: Boolean read FUnderwaterOnly;
   end;
 

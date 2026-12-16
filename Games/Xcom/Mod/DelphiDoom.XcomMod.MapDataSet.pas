@@ -27,8 +27,10 @@ type
     FObjects: TObjectList<TXcomMapData>;
     FUsers: TList<TObject>;
   public
+    /// <summary>Creates a new map data set instance.</summary>
     constructor Create(const AName: string);
     destructor Destroy; override;
+    /// <summary>Gets the name.</summary>
     property Name: string read FName;
     /// <summary>Whether loadData was called (it is set before the file is read, as the C++ does)</summary>
     property Loaded: Boolean read FLoaded;
@@ -60,6 +62,7 @@ type
     ///   (the C++ keeps them in statics; here they belong to the set)
     /// </summary>
     function BlankFloorTile: TXcomMapData;
+    /// <summary>Returns the scorched earth tile (second part of the BLANKS set), or nil if there is none.</summary>
     function ScorchedEarthTile: TXcomMapData;
   end;
 

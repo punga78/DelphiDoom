@@ -29,18 +29,31 @@ type
     FButton1Held: Boolean;
     FMapOn: Integer;
   public
+    /// <summary>Creates the play state reporting to the given game events.</summary>
     constructor Create(const AEvents: IKeenGameEvents);
+    /// <summary>Returns the current control state.</summary>
     function GetControl: TKeenControlInfo;
+    /// <summary>Sets the current control state.</summary>
     procedure SetControl(const AValue: TKeenControlInfo);
+    /// <summary>Tells whether button 0 is being held.</summary>
     function GetButton0Held: Boolean;
+    /// <summary>Sets whether button 0 is being held.</summary>
     procedure SetButton0Held(AValue: Boolean);
+    /// <summary>Tells whether button 1 is being held.</summary>
     function GetButton1Held: Boolean;
+    /// <summary>Sets whether button 1 is being held.</summary>
     procedure SetButton1Held(AValue: Boolean);
+    /// <summary>Returns the exit state of the play loop.</summary>
     function GetPlayState: TKeenExit;
+    /// <summary>Sets the exit state of the play loop.</summary>
     procedure SetPlayState(AValue: TKeenExit);
+    /// <summary>Returns the game state.</summary>
     function GetGameState: PKeenGameState;
+    /// <summary>Returns the number of the current map.</summary>
     function GetMapOn: Integer;
+    /// <summary>Sets the number of the current map.</summary>
     procedure SetMapOn(AValue: Integer);
+    /// <summary>Adds the given points to the score.</summary>
     procedure GivePoints(APoints: Integer);
   end;
 

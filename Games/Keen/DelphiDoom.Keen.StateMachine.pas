@@ -35,6 +35,7 @@ type
     procedure AddMove(AObject: PKeenObject; const AState: TKeenStateDef; ATics: Integer);
     procedure ChooseShape(AObject: PKeenObject; const AState: TKeenStateDef);
   public
+    /// <summary>Creates the state machine over the object list, state table and actions.</summary>
     constructor Create(const AObjects: IKeenObjectList; const AStates: IKeenStateTable; const AActions: IKeenActions;
       AMover: TKeenActorMover; const ARefresh: IKeenRefresh);
     /// <summary>

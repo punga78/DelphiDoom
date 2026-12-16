@@ -23,16 +23,27 @@ type
     FInner: IKeenSoundManager;
     FCounts: array[0..KEEN_NUMSOUNDS - 1] of Integer;
   public
+    /// <summary>Creates the journal wrapping the inner sound manager.</summary>
     constructor Create(const AInner: IKeenSoundManager);
+    /// <summary>Returns the sound mode of the inner manager.</summary>
     function GetMode: TKeenSoundMode;
+    /// <summary>Sets the sound mode of the inner manager.</summary>
     procedure SetMode(AMode: TKeenSoundMode);
+    /// <summary>Plays the given sound.</summary>
     procedure PlaySound(ASound: Integer);
+    /// <summary>Stops the sound being played.</summary>
     procedure StopSound;
+    /// <summary>Returns the number of the sound being played.</summary>
     function SoundPlaying: Integer;
+    /// <summary>Services the sound manager.</summary>
     procedure Service;
+    /// <summary>Waits until the current sound is done.</summary>
     procedure WaitSoundDone;
+    /// <summary>Tells whether an AdLib device is present.</summary>
     function AdLibPresent: Boolean;
+    /// <summary>Tries to set the sound mode; returns whether it was accepted.</summary>
     function TrySetMode(AMode: TKeenSoundMode): Boolean;
+    /// <summary>Sets the default sound mode when no configuration was found.</summary>
     procedure SetDefault(AGotIt: Boolean; AMode: TKeenSoundMode);
     /// <summary>How many times the sound was asked for (also when a sound of a higher priority kept it from playing)</summary>
     function Count(ASound: Integer): Integer;

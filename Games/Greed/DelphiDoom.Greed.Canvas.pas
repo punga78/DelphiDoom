@@ -49,6 +49,7 @@ type
     class procedure ReadHeader(const APicture: TBytes; out AWidth, AHeight, AOriginX, AOriginY: Integer); static;
     procedure DrawSolid(AX, AY: Integer; const APicture: TBytes);
   public
+    /// <summary>Creates a canvas of the given size.</summary>
     constructor Create(AWidth: Integer = GREED_CANVAS_WIDTH; AHeight: Integer = GREED_CANVAS_HEIGHT);
     /// <summary>memset(viewbuffer, 0): what SetupFrame does before each picture</summary>
     procedure Clear;
@@ -98,8 +99,11 @@ type
     procedure SetTransparency(const ATable: TBytes);
     /// <summary>pic.width and pic.height of a picture lump; 0 if the lump has no header</summary>
     class function PictureWidth(const APicture: TBytes): Integer; static;
+    /// <summary>Returns the height of a picture.</summary>
     class function PictureHeight(const APicture: TBytes): Integer; static;
+    /// <summary>Width of the canvas in pixels.</summary>
     property Width: Integer read FWidth;
+    /// <summary>Height of the canvas in pixels.</summary>
     property Height: Integer read FHeight;
     /// <summary>The buffer itself, Width * Height bytes</summary>
     property Pixels: TBytes read FPixels;

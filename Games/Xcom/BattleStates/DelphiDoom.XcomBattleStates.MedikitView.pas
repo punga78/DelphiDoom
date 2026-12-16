@@ -50,6 +50,7 @@ type
     /// <param name="APartText">Takes the name of the selected part at every draw</param>
     /// <param name="AWoundText">Takes the fatal wounds of the selected part at every draw</param>
     /// <param name="ATranslate">The language of the names of the parts</param>
+    /// <summary>Creates the view that shows the wounded body parts of a unit.</summary>
     constructor Create(AWidth, AHeight, AX, AY: Integer; ASet: TXcomSurfaceSet; AUnit: TXcomBattleUnit;
       APartText, AWoundText: TXcomText; const ATranslate: TXcomMedikitTranslate);
     /// <summary>The color groups of the healthy and of the wounded parts (color and color2 of the element "body")</summary>

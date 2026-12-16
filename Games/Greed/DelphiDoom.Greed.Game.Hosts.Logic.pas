@@ -46,50 +46,86 @@ type
     /// <summary>EArgumentNilException if AParts is nil</summary>
     constructor Create(AParts: TGreedGameParts);
     // IGreedGameSound
+    /// <summary>Plays a sound effect at a world position.</summary>
     procedure SoundEffect(ASound, AVariation: Integer; AX, AY: TGreedFixed);
     // IGreedPlayerHealth
+    /// <summary>Hurts the player by the given amount.</summary>
     procedure Hurt(AAmount: Integer);
+    /// <summary>Heals the player by the given amount.</summary>
     procedure Heal(AAmount: Integer);
+    /// <summary>Adds med packs to the player.</summary>
     procedure MedPaks(AAmount: Integer);
+    /// <summary>Adds points to the score.</summary>
     procedure AddScore(AAmount: Integer);
     // IGreedSpriteKiller
+    /// <summary>Kills a sprite hit by a weapon.</summary>
     procedure KillSprite(ASprite, AWeapon: Integer);
     // IGreedSpriteHost
+    /// <summary>Pushes the player along an angle at the given speed.</summary>
+    /// <returns>True when the player was moved.</returns>
     function ThrustPlayer(AAngle: Integer; ASpeed: TGreedFixed): Boolean;
     // IGreedDeathHost
+    /// <summary>Returns the next pseudo-random number of the game.</summary>
     function RandomNumber: Integer;
+    /// <summary>Returns the game clock.</summary>
     function GetClock: Integer;
+    /// <summary>Returns the number of the player.</summary>
     function GetPlayerNumber: Integer;
+    /// <summary>Returns the first lump of the player characters.</summary>
     function GetFirstCharacterLump: Integer;
+    /// <summary>Runs a map event.</summary>
     procedure RunEvent(AEvent: Integer);
+    /// <summary>Plays a sound at a world position.</summary>
     procedure PlaySound(ASound, AVariation: Integer; AX, AY: TGreedFixed);
+    /// <summary>Spawns a sprite.</summary>
+    /// <returns>The index of the new sprite.</returns>
     function SpawnSprite(AKind, AX, AY, AZ, AOwner: Integer): Integer;
     // IGreedPlayerContext
+    /// <summary>Tells whether god mode is on.</summary>
     function GetGodMode: Boolean;
+    /// <summary>Returns the special effect currently active.</summary>
     function GetSpecialEffect: Integer;
+    /// <summary>Tells whether the game is running in network mode.</summary>
     function GetNetMode: Boolean;
+    /// <summary>Returns the current time count.</summary>
     function GetTimeCount: Integer;
+    /// <summary>Returns the time of the last hurt sound sent over the network.</summary>
     function GetNetHurtSoundTime: Integer;
+    /// <summary>Sets the time of the last hurt sound sent over the network.</summary>
     procedure SetNetHurtSoundTime(AValue: Integer);
     // IGreedPlayerFeedback
+    /// <summary>Asks the view to show the hurt border.</summary>
     procedure ShowHurtBorder;
+    /// <summary>Sends a sound effect over the network when in network mode.</summary>
     procedure PlayNetSound(ASound, AVariation: Integer; AX, AY: TGreedFixed);
     // IGreedMovementHost
+    /// <summary>Sends a door opening over the network.</summary>
     procedure NetOpenDoor(AX, AY: TGreedFixed);
     // IGreedDoorSoundSink
+    /// <summary>Records that the player bumped into a door, so that its sound is played.</summary>
     procedure DoorBumped(ADoorX, ADoorY: Integer);
     // IGreedDoorHost
+    /// <summary>Plays the door sound at a world position.</summary>
     procedure PlayDoorSound(AX, AY: TGreedFixed);
     // IGreedSwitchHost
+    /// <summary>Tries to open the door at the given center.</summary>
+    /// <returns>True when a door was found and handled.</returns>
     function TryDoor(ACenterX, ACenterY: TGreedFixed): Boolean;
     // IGreedTicParts
+    /// <summary>Updates the input; does nothing because the commands are read by the timer.</summary>
     procedure UpdateInput;
+    /// <summary>Updates the sound.</summary>
     procedure UpdateSound;
+    /// <summary>Runs the processes of the level.</summary>
     procedure RunProcesses;
+    /// <summary>Clears the per-tile lights.</summary>
     procedure ClearTileLights;
+    /// <summary>Moves the sprites of the level.</summary>
     procedure MoveSprites;
+    /// <summary>Checks the elevators of the level.</summary>
     procedure CheckElevators;
     // IGreedPlayerControlHost
+    /// <summary>Sets the lights of the renderer.</summary>
     procedure SetLights(ABlackZ: TGreedFixed);
   end;
 

@@ -23,6 +23,7 @@ type
     class function Quoted(const AText: string): string; static;
     class function YesNo(AValue: Boolean): string; static;
   public
+    /// <summary>Writes the font overlay settings as YAML text.</summary>
     class function Write(const ASettings: TArray<TXcomFontOverlaySettings>): string; static;
   end;
 

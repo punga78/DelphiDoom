@@ -50,16 +50,26 @@ type
     function Start(ASoundIndex: Integer; ALoop, APositional: Boolean; AX, AY: Single): Integer;
     function VolumeOf(AVoice: TVoice): Single;
   public
+    /// <summary>Creates a mixer that takes its sounds from the audio library.</summary>
     constructor Create(const ALibrary: IWarAudioLibrary);
     destructor Destroy; override;
+    /// <summary>Starts the sound, optionally looping, and returns the voice handle.</summary>
     function Play(ASoundIndex: Integer; ALoop: Boolean): Integer;
+    /// <summary>Starts the sound positioned at the given map coordinates and returns the voice handle.</summary>
     function PlayAt(ASoundIndex: Integer; AX, AY: Single; ALoop: Boolean): Integer;
+    /// <summary>Stops the voice identified by the handle.</summary>
     procedure Stop(AHandle: Integer);
+    /// <summary>Stops all voices.</summary>
     procedure StopAll;
+    /// <summary>Sets the visible map area used to position sounds.</summary>
     procedure SetViewport(AX, AY, AWidth, AHeight: Single);
+    /// <summary>Sets the master volume and whether sound is enabled.</summary>
     procedure SetVolume(AVolume: Single; AEnabled: Boolean);
+    /// <summary>Silences or restores the output without stopping the voices.</summary>
     procedure SetSilenced(ASilenced: Boolean);
+    /// <summary>Mixes the active voices into the buffer of 16 bit samples.</summary>
     procedure Mix(ABuffer: PSmallInt; ASampleCount: Integer);
+    /// <summary>Returns the number of voices currently active.</summary>
     function ActiveVoices: Integer;
   end;
 

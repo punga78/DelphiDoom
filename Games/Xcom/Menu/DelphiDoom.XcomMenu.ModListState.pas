@@ -59,10 +59,12 @@ type
     procedure TooltipOut(AAction: TXcomAction);
     function IndexOfMod(const AId: string): Integer;
   public
+    /// <summary>Creates the screen that lists the mods.</summary>
     constructor Create(AHost: TXcomStateHost);
     destructor Destroy; override;
     /// <summary>The list of the mods that are shown (those that work with the master in use)</summary>
     property List: TXcomTextList read FLstMods;
+    /// <summary>Combo box that selects the master mod.</summary>
     property Masters: TXcomComboBox read FCbxMasters;
     /// <summary>The mods were changed in a way that needs the game to load its data again (Options::reload)</summary>
     property ReloadNeeded: Boolean read FReload;

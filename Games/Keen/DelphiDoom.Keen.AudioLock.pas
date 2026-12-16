@@ -16,7 +16,9 @@ type
   /// <summary>A monitor: the thread that has it can enter again</summary>
   TKeenAudioLock = class(TInterfacedObject, IKeenAudioLock)
   public
+    /// <summary>Acquires the lock shared with the audio thread.</summary>
     procedure Enter;
+    /// <summary>Releases the lock shared with the audio thread.</summary>
     procedure Leave;
   end;
 

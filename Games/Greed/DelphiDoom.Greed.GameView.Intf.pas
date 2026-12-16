@@ -75,7 +75,9 @@ type
     procedure PlayFli(AMovie: Integer);
     /// <summary>StartWait, UpdateWait and EndWait of menu.pas: the picture that turns while a map is loaded</summary>
     procedure StartWait;
+    /// <summary>Updates the wait screen.</summary>
     procedure UpdateWait;
+    /// <summary>Ends the wait screen.</summary>
     procedure EndWait;
     /// <summary>VI_FadeOut, the screen cleared and the palette of the game again: the end of a level</summary>
     procedure FadeOutLevel;

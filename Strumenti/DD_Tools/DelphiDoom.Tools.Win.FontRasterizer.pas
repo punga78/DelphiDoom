@@ -28,8 +28,10 @@ type
   strict private
     FBitmap: TBitmap;
   public
+    /// <summary>Creates a rasterizer with no bitmap yet</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Draws a character in the cell with the font of the settings and gives its picture</summary>
     function RenderCharacter(const ASettings: TFontSettings; ACharacter: Char): TFontImage;
   end;
 

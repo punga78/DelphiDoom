@@ -70,14 +70,22 @@ type
       const AMouse: IGreedScriptMouse = nil);
     destructor Destroy; override;
     // IGreedKeyboard
+    /// <summary>Tells whether the key with the given scan code is held down.</summary>
     function IsDown(AScanCode: Integer): Boolean;
     // IGreedTicListener
+    /// <summary>Notifies that a new tic is starting.</summary>
     procedure TicStarting(ATic: Integer);
     // IGreedCommandSource
+    /// <summary>Starts a new reading pass over the scripted input.</summary>
     procedure BeginReading;
+    /// <summary>Tells whether a command is pressed in the current tic.</summary>
     function IsPressed(ACommand: TGreedCommand): Boolean;
+    /// <summary>Takes the next typed character, if any.</summary>
+    /// <returns>True when a character was available.</returns>
     function TakeTyped(out ACharacter: Char): Boolean;
+    /// <summary>Tells whether a mouse button is pressed in the current tic.</summary>
     function IsMousePressed(AButton: TGreedMouseButton): Boolean;
+    /// <summary>Takes the accumulated mouse movement.</summary>
     procedure TakeMouseMove(out ADeltaX, ADeltaY: Integer);
   end;
 

@@ -65,9 +65,12 @@ type
   public
     /// <param name="ABase">The base; nil for the dead soldiers (not owned)</param>
     /// <param name="ASoldierId">The index in the list (for the dead, counted from the last)</param>
+    /// <summary>Creates the information screen of a soldier.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ASoldierId: Integer);
     procedure Init; override;
+    /// <summary>The identifier of the soldier shown.</summary>
     property SoldierId: Integer read FSoldierId write FSoldierId;
+    /// <summary>The soldier shown.</summary>
     property Soldier: TXcomSoldier read FSoldier;
   end;
 

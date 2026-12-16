@@ -26,6 +26,7 @@ type
     FLog: IIdeLog;
     FClock: IIdeClock;
   public
+    /// <summary>Creates the builder from the archive factory, the message list and the clock</summary>
     constructor Create(const AArchiveFactory: TIdeArchiveFactory; const ALog: IIdeLog;
       const AClock: IIdeClock);
     /// <summary>Gives false (with a message) if the file can not be written</summary>

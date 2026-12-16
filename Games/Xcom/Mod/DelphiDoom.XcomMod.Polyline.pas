@@ -23,15 +23,20 @@ type
     procedure CheckIndex(AIndex: Integer);
   public
     /// <param name="APoints">The number of points; the C++ leaves them uninitialized, here they are zero</param>
+    /// <summary>Creates a new polyline instance.</summary>
     constructor Create(APoints: Integer);
     /// <summary>
     ///   Polyline::load: pairs longitude, latitude in degrees. A list with an odd number of numbers is read out
     ///   of its bounds by the C++ (undefined): here EXcomModException
     /// </summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Returns the latitude of the point at the given index.</summary>
     function GetLatitude(AIndex: Integer): Double;
+    /// <summary>Sets the latitude of the point at the given index.</summary>
     procedure SetLatitude(AIndex: Integer; AValue: Double);
+    /// <summary>Returns the longitude of the point at the given index.</summary>
     function GetLongitude(AIndex: Integer): Double;
+    /// <summary>Sets the longitude of the point at the given index.</summary>
     procedure SetLongitude(AIndex: Integer; AValue: Double);
     /// <summary>getPoints</summary>
     function Points: Integer;

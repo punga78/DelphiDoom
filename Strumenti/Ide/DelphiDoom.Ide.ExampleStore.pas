@@ -30,6 +30,7 @@ type
     function PathOf(const AName: string): string;
     procedure WriteText(const AName, AText: string);
   public
+    /// <summary>Creates the store of the examples kept in the given folder with the given file extension</summary>
     constructor Create(const AFileSystem: IIdeFileSystem; const AFolderName, AExtension: string;
       const AReadOnly: Boolean);
     /// <summary>
@@ -40,7 +41,9 @@ type
     function Select(const AName, ACurrentText: string; out ANewText: string): Boolean;
     /// <summary>Saves the text of the current item (unless the store is read only or there is no item)</summary>
     procedure Save(const ACurrentText: string);
+    /// <summary>The item whose example is current</summary>
     property CurrentName: string read FCurrentName;
+    /// <summary>Tells whether the examples can not be changed</summary>
     property ReadOnly: Boolean read FReadOnly;
   end;
 

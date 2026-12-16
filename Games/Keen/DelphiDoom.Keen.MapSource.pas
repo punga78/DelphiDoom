@@ -37,13 +37,19 @@ type
   public
     /// <param name="AMapHeader">The bytes of MAPHEAD</param>
     /// <param name="AStream">KDREAMS.MAP; the source owns it and frees it</param>
+    /// <summary>Creates the map source from the map header bytes and the Huffman decoder.</summary>
     constructor Create(const AMapHeader: TBytes; const AHuffman: IKeenHuffman;
       const ARlew: IKeenRlew; AStream: TStream);
     destructor Destroy; override;
+    /// <summary>Returns the RLEW compression tag of the map file.</summary>
     function GetRlewTag: Word;
+    /// <summary>Returns the tile information.</summary>
     function GetTileInfo: IKeenTileInfo;
+    /// <summary>Tells whether the map with the given index exists.</summary>
     function HasMap(AIndex: Integer): Boolean;
+    /// <summary>Returns the numbers of the existing maps.</summary>
     function MapNumbers: TArray<Integer>;
+    /// <summary>Loads the map with the given index.</summary>
     function LoadMap(AIndex: Integer): IKeenMap;
   end;
 

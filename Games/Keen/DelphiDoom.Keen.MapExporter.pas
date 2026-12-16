@@ -22,8 +22,10 @@ type
     FEncoder: IKeenImageEncoder;
     FFiles: IFileStore;
   public
+    /// <summary>Creates the exporter over the game data and the map renderer.</summary>
     constructor Create(const AData: IKeenGameData; const ARenderer: IKeenMapRenderer;
       const AEncoder: IKeenImageEncoder; const AFiles: IFileStore);
+    /// <summary>Renders the map with the given number and saves the picture to the path.</summary>
     procedure SaveMapPicture(AMapNumber: Integer; const APath: string);
   end;
 

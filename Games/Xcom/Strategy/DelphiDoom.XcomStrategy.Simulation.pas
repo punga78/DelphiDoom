@@ -50,6 +50,7 @@ type
     /// <param name="AScripts">Owned</param>
     /// <param name="ACapacity">Owned: the capacities of the bases</param>
     /// <param name="AHelpers">Owned: the objects that the collaborators use (spawners, handlers...), freed last</param>
+    /// <summary>Creates the simulation for the saved game, reporting through the events.</summary>
     constructor Create(const AGame: TXcomSavedGame; const ARandom: IXcomRandom; const AEvents: IXcomGeoscapeEvents;
       const ASettings: IXcomStrategySettings; const ASaveSettings: IXcomSaveSettings; const AUfos: TXcomUfoTracker;
       const ACrafts: TXcomCraftTracker; const ABases: TXcomBaseWork; const AAliens: TXcomAlienPlanner;
@@ -61,10 +62,15 @@ type
     ///   attacks a base ends the step (BaseAttacked: the battle is not ported)
     /// </summary>
     procedure Time5Seconds;
+    /// <summary>Burns the fuel of the crafts and scans for alien bases.</summary>
     procedure Time10Minutes;
+    /// <summary>Runs the alien missions, expires crashed UFOs and refuels the crafts.</summary>
     procedure Time30Minutes;
+    /// <summary>Advances the simulation by one hour.</summary>
     procedure Time1Hour;
+    /// <summary>Runs the daily logic of the bases and the aliens, and signals the autosave on days 10 and 20.</summary>
     procedure Time1Day;
+    /// <summary>Advances the simulation by one month.</summary>
     procedure Time1Month;
     /// <summary>GeoscapeState::init when the first base has a name: the month, the missions and the maintenance</summary>
     procedure StartFirstMonth;
@@ -73,7 +79,9 @@ type
     ///   triggers run, from the longest to the shortest (a new month also runs the day, the hour, ...)
     /// </summary>
     procedure Tick;
+    /// <summary>Tracker of the crafts.</summary>
     property Crafts: TXcomCraftTracker read FCrafts;
+    /// <summary>Name of the current stage of the simulation.</summary>
     property Stage: string read FStage;
   end;
 

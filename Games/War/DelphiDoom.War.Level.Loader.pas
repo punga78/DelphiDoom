@@ -29,11 +29,17 @@ type
     FLevelIndices: TArray<Integer>;
     function ReadMap(ALevel: Integer; ARecord: Integer; AType: TWarRecordType; const AName: string): TArray<Word>;
   public
+    /// <summary>Creates the level loader over the archive and catalog.</summary>
     constructor Create(const AArchive: IWarArchive; const ACatalog: IWarCatalog);
+    /// <summary>Returns the number of levels.</summary>
     function GetLevelCount: Integer;
+    /// <summary>Returns the archive index of the level at the given position.</summary>
     function GetLevelIndex(APosition: Integer): Integer;
+    /// <summary>Tells whether the archive index is a level.</summary>
     function IsLevel(AIndex: Integer): Boolean;
+    /// <summary>Loads the level at the archive index.</summary>
     function Load(AIndex: Integer): IWarLevel;
+    /// <summary>Loads only the info of the level at the archive index.</summary>
     function LoadInfo(AIndex: Integer): TWarLevelInfo;
   end;
 

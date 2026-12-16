@@ -83,6 +83,7 @@ type
     /// <param name="ACraft">The craft that intercepts (not owned)</param>
     /// <param name="AUfo">The UFO (not owned)</param>
     /// <param name="AListener">What shows the dogfight (nil: nobody)</param>
+    /// <summary>Creates the engine of a dogfight between a craft and a UFO.</summary>
     constructor Create(const AGame: TXcomSavedGame; const ARuleset: TXcomRuleset; const ARandom: IXcomRandom;
       const ALand: IXcomLandMap; const AListener: IXcomDogfightListener; const ACraft: TXcomCraft;
       const AUfo: TXcomUfo);
@@ -101,29 +102,51 @@ type
     procedure SetMinimized(AMinimized: Boolean);
     /// <summary>setInterceptionNumber</summary>
     procedure SetInterceptionNumber(ANumber: Integer);
+    /// <summary>Sets whether the engine waits for the polygon of the UFO.</summary>
     procedure SetWaitForPoly(AWait: Boolean);
+    /// <summary>Sets whether the engine waits for the altitude of the UFO.</summary>
     procedure SetWaitForAltitude(AWait: Boolean);
+    /// <summary>Craft in the dogfight.</summary>
     property Craft: TXcomCraft read FCraft;
+    /// <summary>UFO in the dogfight.</summary>
     property Ufo: TXcomUfo read FUfo;
+    /// <summary>Current mode of the dogfight.</summary>
     property Mode: TXcomDogfightMode read FMode;
+    /// <summary>Current distance between the craft and the UFO.</summary>
     property CurrentDistance: Integer read FCurrentDist;
+    /// <summary>Distance the craft is trying to reach.</summary>
     property TargetDistance: Integer read FTargetDist;
+    /// <summary>Projectiles in flight.</summary>
     property Projectiles: TObjectList<TXcomCraftWeaponProjectile> read FProjectiles;
+    /// <summary>Size of the UFO.</summary>
     property UfoSize: Integer read FUfoSize;
+    /// <summary>Tells whether the dogfight is minimized.</summary>
     property Minimized: Boolean read FMinimized;
+    /// <summary>Tells whether the dogfight has ended.</summary>
     property Ended: Boolean read FEndDogfight;
+    /// <summary>Number of the interception.</summary>
     property InterceptionNumber: Integer read FInterceptionNumber;
+    /// <summary>Tells whether the engine waits for the polygon.</summary>
     property WaitForPoly: Boolean read FWaitForPoly;
+    /// <summary>Tells whether the engine waits for the altitude.</summary>
     property WaitForAltitude: Boolean read FWaitForAltitude;
+    /// <summary>Timeout counter of the dogfight.</summary>
     property Timeout: Integer read FTimeout;
+    /// <summary>Tells whether a hit animation is playing.</summary>
     property AnimatingHit: Boolean read FAnimatingHit;
+    /// <summary>Tells whether the weapon at the index can fire.</summary>
     function WeaponEnabled(AIndex: Integer): Boolean;
     /// <summary>The wait of the weapons between two shots (the attitude changes it)</summary>
     function WeaponInterval(AIndex: Integer): Integer;
+    /// <summary>Returns the countdown of the weapon at the index.</summary>
     function WeaponCountdown(AIndex: Integer): Integer;
+    /// <summary>Tells whether the UFO is breaking off.</summary>
     property UfoBreakingOff: Boolean read FUfoBreakingOff;
+    /// <summary>Tells whether the UFO will be destroyed.</summary>
     property DestroyUfo: Boolean read FDestroyUfo;
+    /// <summary>Tells whether the craft will be destroyed.</summary>
     property DestroyCraft: Boolean read FDestroyCraft;
+    /// <summary>Tells whether the dogfight is finishing.</summary>
     property Finishing: Boolean read FEnd;
   end;
 

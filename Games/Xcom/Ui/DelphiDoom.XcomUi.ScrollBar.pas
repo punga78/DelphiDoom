@@ -39,6 +39,7 @@ type
     procedure MousePress(AAction: TXcomAction); override;
     procedure MouseRelease(AAction: TXcomAction); override;
   public
+    /// <summary>Creates a scroll bar of the given size at the given position.</summary>
     constructor Create(AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     destructor Destroy; override;
     procedure SetHeight(AHeight: Integer); override;
@@ -53,6 +54,7 @@ type
     procedure Blit(ATarget: TXcomSurface); override;
     procedure Handle(AAction: TXcomAction); override;
     procedure Draw; override;
+    /// <summary>Rectangle of the thumb.</summary>
     property ThumbRect: TXcomRect read FThumbRect;
   end;
 

@@ -43,16 +43,25 @@ type
     function Find(const AType: string): IXcomMusicTrack;
   public
     /// <param name="ALoaders">One for each format the player can load, in any order</param>
+    /// <summary>Creates the player from the sink, the settings and the loaders.</summary>
     constructor Create(const ASink: IXcomMusicSink; const ASettings: IXcomMusicSettings;
       const ALoaders: TArray<IXcomMusicFormatLoader>; const ARandom: TXcomMusicRandom = nil);
     destructor Destroy; override;
+    /// <summary>Reloads the music of every loader from the resources.</summary>
     procedure Reload(const AResources: IXcomResources);
+    /// <summary>Plays the music with the given name or identifier.</summary>
     procedure PlayMusic(const AName: string; AId: Integer = 0);
+    /// <summary>Stops the music.</summary>
     procedure Stop;
+    /// <summary>Pauses the music.</summary>
     procedure Pause;
+    /// <summary>Resumes the paused music.</summary>
     procedure Resume;
+    /// <summary>Tells whether the music is playing.</summary>
     function IsPlaying: Boolean;
+    /// <summary>Returns the name of the format of the current music.</summary>
     function CurrentFormat: string;
+    /// <summary>Returns the number of tracks that were loaded.</summary>
     function LoadedCount: Integer;
     /// <summary>The types of the musics that loaded, in order</summary>
     function Types: TArray<string>;

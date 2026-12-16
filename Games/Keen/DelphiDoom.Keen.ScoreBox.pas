@@ -33,13 +33,16 @@ type
     procedure ShiftScore(var ASprite: TKeenSprite);
     procedure DrawNumber(var ASprite: TKeenSprite; ARow, AColumn, ADigits: Integer; const AText: string);
   public
+    /// <summary>Creates the score box over the action context and graphics.</summary>
     constructor Create(const AContext: IKeenActionContext; const AGraphics: IKeenGraphics;
       const ASprites: IKeenSpriteCache);
     /// <summary>SpawnScore: the score box is the second actor of the list</summary>
     procedure SpawnScore;
     /// <summary>FixScoreBox: the bomb (level 15) or the flower is drawn in the box</summary>
     procedure FixScoreBox;
+    /// <summary>Think routine of the score object; updates the score box.</summary>
     procedure ScoreThink(AObject: PKeenObject);
+    /// <summary>React routine of the score object; draws the score box.</summary>
     procedure ScoreReact(AObject: PKeenObject);
   end;
 

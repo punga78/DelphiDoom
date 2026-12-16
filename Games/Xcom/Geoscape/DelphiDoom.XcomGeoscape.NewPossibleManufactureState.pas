@@ -33,8 +33,10 @@ type
   public
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="ANames">The names (keys of the language) of the items that became possible</param>
+    /// <summary>Creates the screen that lists the new items that can be manufactured.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; const ANames: TArray<string>;
       const AControl: IXcomGeoscapeControl);
+    /// <summary>The list of possibilities.</summary>
     property Possibilities: TXcomTextList read FLstPossibilities;
   end;
 

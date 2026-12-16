@@ -55,6 +55,7 @@ type
     FShotDownBy: TXcomCraftId;
     procedure ReleaseWaypoint;
   public
+    /// <summary>Creates a new ufo instance.</summary>
     constructor Create(const ARules: TXcomRuleUfo);
     destructor Destroy; override;
     /// <summary>
@@ -71,37 +72,61 @@ type
     function Marker: Integer; override;
     function MarkerName: string; override;
     function MarkerId: Integer; override;
+    /// <summary>Gets or sets the rules.</summary>
     property Rules: TXcomRuleUfo read FRules write FRules;
+    /// <summary>Gets the damage.</summary>
     property Damage: Integer read FDamage;
+    /// <summary>Sets the damage (never below 0) and updates the status to destroyed or crashed accordingly.</summary>
     procedure SetDamage(ADamage: Integer);
+    /// <summary>Gets or sets the detected flag.</summary>
     property Detected: Boolean read FDetected write FDetected;
+    /// <summary>Gets or sets the hyper detected flag.</summary>
     property HyperDetected: Boolean read FHyperDetected write FHyperDetected;
+    /// <summary>Gets or sets the seconds remaining.</summary>
     property SecondsRemaining: Cardinal read FSecondsRemaining write FSecondsRemaining;
+    /// <summary>Gets the direction.</summary>
     property Direction: string read FDirection;
+    /// <summary>Gets the altitude.</summary>
     property Altitude: string read FAltitude;
+    /// <summary>Gets or sets the status.</summary>
     property Status: Integer read FStatus write FStatus;
+    /// <summary>Gets or sets the land id.</summary>
     property LandId: Integer read FLandId write FLandId;
+    /// <summary>Gets or sets the crash id.</summary>
     property CrashId: Integer read FCrashId write FCrashId;
+    /// <summary>Gets the in battlescape flag.</summary>
     property InBattlescape: Boolean read FInBattlescape;
+    /// <summary>Gets the mission.</summary>
     property Mission: TXcomAlienMission read FMission;
+    /// <summary>Gets the trajectory.</summary>
     property Trajectory: TXcomUfoTrajectory read FTrajectory;
+    /// <summary>Gets or sets the trajectory point.</summary>
     property TrajectoryPoint: Cardinal read FTrajectoryPoint write FTrajectoryPoint;
+    /// <summary>Gets or sets the shot down by craft id.</summary>
     property ShotDownByCraftId: TXcomCraftId read FShotDownBy write FShotDownBy;
+    /// <summary>Gets or sets the shooting at.</summary>
     property ShootingAt: Integer read FShootingAt write FShootingAt;
+    /// <summary>Gets or sets the hit frame.</summary>
     property HitFrame: Integer read FHitFrame write FHitFrame;
+    /// <summary>Gets or sets the fire countdown.</summary>
     property FireCountdown: Integer read FFireCountdown write FFireCountdown;
+    /// <summary>Gets or sets the escape countdown.</summary>
     property EscapeCountdown: Integer read FEscapeCountdown write FEscapeCountdown;
+    /// <summary>Gets or sets the interception processed flag.</summary>
     property InterceptionProcessed: Boolean read FProcessedIntercept write FProcessedIntercept;
     /// <summary>getAltitudeInt: the number of the altitude, -1 if unknown</summary>
     function AltitudeInt: Integer;
     /// <summary>setAltitude: flying above the ground; on the ground landed or crashed</summary>
     procedure SetAltitude(const AAltitude: string);
+    /// <summary>Returns whether the damage is above half of the maximum damage.</summary>
     function IsCrashed: Boolean;
+    /// <summary>Returns whether the damage has reached the maximum damage.</summary>
     function IsDestroyed: Boolean;
     /// <summary>calculateSpeed: also the compass direction</summary>
     procedure CalculateSpeed; override;
     /// <summary>think: a step by status (flying moves; landed counts the seconds down; the ground time needs 5 s)</summary>
     procedure Think;
+    /// <summary>Sets whether the UFO is in the battlescape.</summary>
     procedure SetInBattlescape(AInBattle: Boolean);
     /// <summary>getVisibility: by size and altitude</summary>
     function Visibility: Integer;
@@ -109,7 +134,9 @@ type
     procedure SetMissionInfo(const AMission: TXcomAlienMission; const ATrajectory: TXcomUfoTrajectory);
     /// <summary>setDestination: the waypoint that was the destination is freed</summary>
     procedure SetDestination(const ADestination: TXcomTarget); reintroduce;
+    /// <summary>Returns the alien race of the UFO.</summary>
     function AlienRace: string;
+    /// <summary>Returns the mission type of the UFO.</summary>
     function MissionType: string;
   end;
 

@@ -40,6 +40,7 @@ type
     procedure BtnCancelClick(AAction: TXcomAction);
   public
     /// <param name="AParent">The battlescape whose battle is aborted</param>
+    /// <summary>Creates the abort-mission confirmation window over the given battlescape state.</summary>
     constructor Create(AHost: TXcomStateHost; AParent: TXcomBattlescapeState);
     procedure Init; override;
     /// <summary>The soldiers alive on a tile of the start (the craft or the entrance)</summary>
@@ -48,10 +49,15 @@ type
     property InExit: Integer read FInExit;
     /// <summary>The soldiers alive anywhere else</summary>
     property Outside: Integer read FOutside;
+    /// <summary>Text shown when the abort would leave units in the entrance area.</summary>
     property TxtInEntrance: TXcomText read FTxtInEntrance;
+    /// <summary>Text shown when the abort would leave units in the exit area.</summary>
     property TxtInExit: TXcomText read FTxtInExit;
+    /// <summary>Text shown when units are outside the exit and entrance areas.</summary>
     property TxtOutside: TXcomText read FTxtOutside;
+    /// <summary>Button that confirms aborting the mission.</summary>
     property BtnOk: TXcomTextButton read FBtnOk;
+    /// <summary>Button that cancels and returns to the battle.</summary>
     property BtnCancel: TXcomTextButton read FBtnCancel;
   end;
 

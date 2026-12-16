@@ -31,16 +31,26 @@ type
     class function ToHost(const AFilter: TXcomDisplayFilter): TGameHostDisplayFilter; static;
     class function FromHost(const AFilter: TGameHostDisplayFilter): TXcomDisplayFilter; static;
   public
+    /// <summary>Creates the video device that wraps the host video device.</summary>
     constructor Create(const ADevice: IGameHostVideoDevice);
+    /// <summary>Sets the video mode; the width and height are updated with the mode actually obtained.</summary>
     procedure SetMode(var AWidth, AHeight: Integer; AFullscreen: Boolean);
+    /// <summary>Presents an indexed frame using the given palette.</summary>
     procedure Present(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TXcomColors);
+    /// <summary>Sets the window title.</summary>
     procedure SetTitle(const ATitle: string);
+    /// <summary>Sets whether the window is borderless and resizable.</summary>
     procedure SetWindowStyle(ABorderless, AResizable: Boolean);
+    /// <summary>Sets the window placement: fixed position or centered.</summary>
     procedure SetWindowPlacement(AFixed: Boolean; AX, AY: Integer; ACentered: Boolean);
+    /// <summary>Sets the display filter used when scaling the frame.</summary>
     procedure SetDisplayFilter(const AFilter: TXcomDisplayFilter);
+    /// <summary>Returns the current display filter.</summary>
     function DisplayFilter: TXcomDisplayFilter;
+    /// <summary>Presents an indexed frame without scaling.</summary>
     function PresentUnscaled(const APixels: TBytes; AWidth, AHeight: Integer; const APalette: TXcomColors;
       ADisplayWidth, ADisplayHeight: Integer; const ABands: TXcomBlackBands): Boolean;
+    /// <summary>Presents a true color frame; false when the device cannot.</summary>
     function PresentTrueColor(const APixels: TXcomTrueColorPixels; AWidth, AHeight: Integer): Boolean;
   end;
 

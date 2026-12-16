@@ -33,9 +33,12 @@ type
   strict private
     FFixes: TArray<TGreedLumpFix>;
   public
+    /// <summary>Creates the set of fixes.</summary>
     constructor Create(const AFixes: array of TGreedLumpFix);
     /// <summary>The table of the original: the sprite "pst" of 10463 bytes (CRC32 $48818333)</summary>
     class function CreateDefault: IGreedLumpFixes; static;
+    /// <summary>Applies the matching fix to a lump.</summary>
+    /// <returns>The fixed lump data.</returns>
     function Apply(const ALump: TBytes): TBytes;
   end;
 

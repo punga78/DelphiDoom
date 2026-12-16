@@ -32,7 +32,9 @@ type
   public
     /// <param name="ACraft">The craft (not owned)</param>
     /// <param name="AOnRedirect">Pushes the screen of the craft (GeoscapeCraftState); called after the popup is closed</param>
+    /// <summary>Creates the screen of a craft on patrol; the procedure is called to redirect it.</summary>
     constructor Create(AHost: TXcomStateHost; ACraft: TXcomCraft; const AOnRedirect: TProc<TXcomCraft>);
+    /// <summary>The text of the destination.</summary>
     property Destination: TXcomText read FTxtDestination;
   end;
 

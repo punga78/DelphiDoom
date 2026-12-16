@@ -37,6 +37,7 @@ type
     /// <param name="ABase">The base (not owned; the saved game frees it when the lift goes)</param>
     /// <param name="AView">The grid to refresh (not owned)</param>
     /// <param name="AFacility">The facility (not owned until it is removed)</param>
+    /// <summary>Creates the confirmation screen to dismantle a facility.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AView: TXcomBaseView; AFacility: TXcomBaseFacility);
   end;
 

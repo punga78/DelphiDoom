@@ -31,13 +31,21 @@ type
   public
     /// <summary>EArgumentNilException if AArchive is nil</summary>
     constructor Create(const AArchive: IGreedArchive);
+    /// <summary>Returns the number of lumps.</summary>
     function GetLumpCount: Integer;
+    /// <summary>Returns the directory information of a lump.</summary>
     function GetLumpInfo(AIndex: Integer): TGreedLumpInfo;
+    /// <summary>Returns the name of a lump.</summary>
     function GetLumpName(AIndex: Integer): string;
+    /// <summary>Returns the size of a lump.</summary>
     function GetLumpSize(AIndex: Integer): Integer;
+    /// <summary>Returns the index of the lump with the given name.</summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>Returns the index of the lump with the given name, failing when it is missing.</summary>
     function RequireIndexOf(const AName: string): Integer;
+    /// <summary>Reads the content of a lump.</summary>
     function ReadLump(AIndex: Integer): TBytes;
+    /// <summary>Reads the raw content of a lump.</summary>
     function ReadLumpRaw(AIndex: Integer): TBytes;
   end;
 

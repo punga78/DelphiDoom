@@ -39,6 +39,7 @@ type
 
   /// <summary>Where the pictures go: a window (DirectDraw in the original)</summary>
   IGreedFramePresenter = interface
+    /// <summary>Presents a frame on screen using the given colors.</summary>
     ['{C6A21E58-94D3-4F07-B1A8-5E3D07F9C2B4}']
     procedure Present(const AFrame: TGreedFrame; const AColors: TGreedColors);
   end;
@@ -48,11 +49,13 @@ type
     ['{1B8D4F63-E7A0-4C95-8D32-A06F95E1B7C8}']
     /// <summary>Takes the events of the system; False when the user wants to close the program</summary>
     function Pump: Boolean;
+    /// <summary>Tells whether a key is down.</summary>
     function IsDown(AKey: TGreedKey): Boolean;
   end;
 
   /// <summary>Draws the level seen by the player into a frame (RF_RenderView in the original)</summary>
   IGreedFrameRenderer = interface
+    /// <summary>Renders the world as seen by a player into a frame.</summary>
     ['{F2540C97-3AE1-4B6D-9E83-D17B0A5C6E29}']
     procedure Render(const AWorld: IGreedWorld; var APlayer: TGreedPlayerRecord; var AFrame: TGreedFrame);
   end;

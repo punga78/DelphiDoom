@@ -32,6 +32,7 @@ type
     procedure OpenEditor(const AItem: TIdeProjectItem);
     /// <summary>Closes the tab of an item, if it has one</summary>
     procedure CloseEditor(const AItem: TIdeProjectItem);
+    /// <summary>Tells whether the item has an open tab</summary>
     function HasEditor(const AItem: TIdeProjectItem): Boolean;
     /// <summary>Brings the tab of an item to the front and gives it a new caption</summary>
     procedure ActivateEditor(const AItem: TIdeProjectItem; const ACaption: string);

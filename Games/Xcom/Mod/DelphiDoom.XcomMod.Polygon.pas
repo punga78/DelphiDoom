@@ -30,6 +30,7 @@ type
     procedure CheckIndex(AIndex: Integer);
   public
     /// <param name="APoints">The number of points, all at zero</param>
+    /// <summary>Creates a new polygon instance.</summary>
     constructor Create(APoints: Integer);
     /// <summary>The copy constructor of Polygon</summary>
     constructor CreateCopy(const AOther: TXcomPolygon);
@@ -38,14 +39,23 @@ type
     ///   or a list with an even number of numbers out of its bounds (undefined): here EXcomModException
     /// </summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Returns the latitude of the point at the given index.</summary>
     function GetLatitude(AIndex: Integer): Double;
+    /// <summary>Sets the latitude of the point at the given index.</summary>
     procedure SetLatitude(AIndex: Integer; AValue: Double);
+    /// <summary>Returns the longitude of the point at the given index.</summary>
     function GetLongitude(AIndex: Integer): Double;
+    /// <summary>Sets the longitude of the point at the given index.</summary>
     procedure SetLongitude(AIndex: Integer; AValue: Double);
+    /// <summary>Returns the texture X coordinate of the point at the given index.</summary>
     function GetX(AIndex: Integer): SmallInt;
+    /// <summary>Sets the texture X coordinate of the point at the given index.</summary>
     procedure SetX(AIndex: Integer; AValue: SmallInt);
+    /// <summary>Returns the texture Y coordinate of the point at the given index.</summary>
     function GetY(AIndex: Integer): SmallInt;
+    /// <summary>Sets the texture Y coordinate of the point at the given index.</summary>
     procedure SetY(AIndex: Integer; AValue: SmallInt);
+    /// <summary>Gets or sets the texture.</summary>
     property Texture: Integer read FTexture write FTexture;
     /// <summary>getPoints</summary>
     function Points: Integer;

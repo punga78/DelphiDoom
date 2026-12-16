@@ -48,10 +48,15 @@ type
     destructor Destroy; override;
     /// <summary>The panel shows the data of a game, if it is not the game it shows already</summary>
     procedure UpdateGame(const ALibrary: IIdeGameLibrary; const AGame: string);
+    /// <summary>Fills the list with the rows of the table that match the filter</summary>
     procedure Fill;
+    /// <summary>Puts the focus on the first row of the list</summary>
     procedure FocusFirst;
+    /// <summary>Sorts the list by the column that the user clicked</summary>
     procedure ColumnClicked(const AColumn: TListColumn);
+    /// <summary>Fills the list again after the filter text changed</summary>
     procedure FilterChanged;
+    /// <summary>Shows the declaration and the example of the selected row</summary>
     procedure SelectionChanged;
   end;
 

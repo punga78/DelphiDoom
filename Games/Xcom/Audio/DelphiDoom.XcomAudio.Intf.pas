@@ -33,7 +33,9 @@ type
     ['{E4C71A06-8B3D-45F2-9D58-0A6F2B93C1E7}']
     /// <summary>Opens the output; false when there is none (the game goes on without sound)</summary>
     function Open: Boolean;
+    /// <summary>Closes the meter.</summary>
     procedure Close;
+    /// <summary>Returns the statistics gathered so far.</summary>
     function Statistics: TXcomMixerStatistics;
     /// <summary>The number of channels that play a sound now</summary>
     function ActiveChannels: Integer;
@@ -51,6 +53,7 @@ type
     procedure Start(ALoop: Integer);
     /// <summary>Music::stop: silences the track</summary>
     procedure Stop;
+    /// <summary>Tells whether the track is playing.</summary>
     function IsPlaying: Boolean;
     /// <summary>
     ///   Adds ABytes bytes (a multiple of 4) of samples to ABuffer (16 bit, left and right); AVolume is the volume of
@@ -86,6 +89,7 @@ type
     procedure SetPosition(AChannel, AAngle, ADistance: Integer);
     /// <summary>Mix_HaltChannel; -1 stops them all</summary>
     procedure HaltChannel(AChannel: Integer);
+    /// <summary>Tells whether the channel is playing.</summary>
     function IsChannelPlaying(AChannel: Integer): Boolean;
     /// <summary>Mix_Volume (0..128); -1 sets every channel</summary>
     procedure SetChannelVolume(AChannel, AVolume: Integer);
@@ -97,6 +101,7 @@ type
 
   /// <summary>A track that has work to do before it plays (decoding a file): the player calls it outside the mixer</summary>
   IXcomMusicPreparation = interface
+    /// <summary>Prepares the music, for example by decoding it ahead of time.</summary>
     ['{C6F2A185-7E40-4D93-B1A8-3D5E09F72B46}']
     procedure Prepare;
   end;
@@ -106,6 +111,7 @@ type
   ///   or gives nil, so that the next format is tried
   /// </summary>
   IXcomMusicFormatLoader = interface
+    /// <summary>Returns the music format this loader handles.</summary>
     ['{18E7D3B0-A5C9-4264-8F1B-60C4E2A9D758}']
     function Format: TXcomMusicFormat;
     /// <summary>The game adopted new data: the loader reads what it needs of it (the CAT files)</summary>
@@ -123,13 +129,16 @@ type
     procedure StopTrack;
     /// <summary>Mix_PauseMusic and Mix_ResumeMusic</summary>
     procedure PauseTrack(APaused: Boolean);
+    /// <summary>Returns the track that is playing.</summary>
     function CurrentTrack: IXcomMusicTrack;
   end;
 
   /// <summary>The options of the game that the music reads (Options::mute, musicAlwaysLoop, preferredMusic)</summary>
   IXcomMusicSettings = interface
+    /// <summary>Tells whether the music is muted.</summary>
     ['{B3E07D19-5C84-42A6-91F0-6D2A8C45E7B3}']
     function Mute: Boolean;
+    /// <summary>Tells whether the music always loops.</summary>
     function AlwaysLoop: Boolean;
     /// <summary>MusicFormat of Options::preferredMusic (0 auto, 1 flac, 2 ogg, 3 mp3, 4 mod, 5 wav, 6 adlib, 7 gm, 8 midi)</summary>
     function PreferredFormat: Integer;
@@ -154,6 +163,7 @@ type
     function Song(AIndex: Integer): TBytes;
     /// <summary>The songs of AINTRO.CAT (the separate intro music); 0 when there is none</summary>
     function IntroCount: Integer;
+    /// <summary>Returns the data of an intro song.</summary>
     function IntroSong(AIndex: Integer): TBytes;
   end;
 

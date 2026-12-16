@@ -26,12 +26,19 @@ type
     function FindStats(AUnitType: Integer; out AStats: TWarUnitStats): Boolean;
     function FindBuilding(AUnitType: Integer; out AStats: TWarBuildingStats): Boolean;
   public
+    /// <summary>Returns the data of the unit type and whether it exists.</summary>
     function TryGetData(AUnitType: Integer; out AData: TWarUnitData): Boolean;
+    /// <summary>Tells whether the unit type is a dude (a mobile unit).</summary>
     function IsDudeType(AUnitType: Integer): Boolean;
+    /// <summary>Tells whether the unit type is a building.</summary>
     function IsBuildingType(AUnitType: Integer): Boolean;
+    /// <summary>Tells whether the unit type is a summoned unit.</summary>
     function IsSummonType(AUnitType: Integer): Boolean;
+    /// <summary>Tells whether the unit type is a corpse.</summary>
     function IsCorpseType(AUnitType: Integer): Boolean;
+    /// <summary>Returns the sight range of the unit type.</summary>
     function SightRange(AUnitType: Integer): Integer;
+    /// <summary>Creates a unit of the given type at the tile position for the player.</summary>
     function CreateUnit(AId: Word; AUnitType, ATileX, ATileY: Integer; APlayer: Byte; AResourceKind: TWarResourceKind;
       AAmount: Cardinal): TWarMapUnit;
   end;

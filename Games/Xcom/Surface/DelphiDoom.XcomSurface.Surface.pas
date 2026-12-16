@@ -45,22 +45,31 @@ type
     ///   the first 255 colors of the palette are copied: the last one stays black
     /// </summary>
     function Clone: TXcomSurface;
+    /// <summary>Returns the width in pixels.</summary>
     function Width: Integer;
+    /// <summary>Returns the height in pixels.</summary>
     function Height: Integer;
     /// <summary>The pixels in rows from the top, Width bytes each</summary>
     function Pixels: TBytes;
+    /// <summary>Returns a pointer to the pixel at the given position.</summary>
     function PixelPointer(AX, AY: Integer): PByte;
     /// <summary>The position; the setters are virtual (setX/setY of Surface) so a widget can move its children</summary>
     property X: Integer read FX write SetX;
+    /// <summary>Vertical position of the surface.</summary>
     property Y: Integer read FY write SetY;
+    /// <summary>Tells whether the surface is drawn.</summary>
     property Visible: Boolean read FVisible write SetVisible;
+    /// <summary>Tells whether the surface is hidden from the user.</summary>
     property Hidden: Boolean read FHidden write FHidden;
     /// <summary>True after a change of size: the next Blit first clears the surface (Surface::draw)</summary>
     property Redraw: Boolean read FRedraw write FRedraw;
+    /// <summary>Tells whether the Terror from the Deep rules are used.</summary>
     property TftdMode: Boolean read FTftdMode write FTftdMode;
     /// <summary>The crop rectangle: size 0 x 0 means no crop</summary>
     property Crop: TXcomRect read FCrop write FCrop;
+    /// <summary>Removes the crop rectangle.</summary>
     procedure ResetCrop;
+    /// <summary>Returns the palette of the surface.</summary>
     function Palette: TXcomPalette;
     /// <summary>
     ///   SDL_SetColors: replaces AColors.Length colors from AFirstColor; the colors that fall outside the 256
@@ -71,6 +80,7 @@ type
     function GetPixel(AX, AY: Integer): Byte;
     /// <summary>Changes a pixel; a position outside the surface is ignored</summary>
     procedure SetPixel(AX, AY: Integer; AValue: Byte);
+    /// <summary>Sets a pixel and moves the position to the next one.</summary>
     procedure SetPixelIterative(var AX, AY: Integer; AValue: Byte);
     /// <summary>
     ///   Surface::clear: fills the whole surface with the low byte of the color
@@ -92,6 +102,7 @@ type
     procedure Copy(ASource: TXcomSurface);
     /// <summary>Surface::drawRect with the SDL conversion of the arguments (signed 16 bit position, unsigned size)</summary>
     procedure DrawRect(AX, AY, AWidth, AHeight: Integer; AColor: Byte); overload;
+    /// <summary>Draws a filled rectangle with the given color.</summary>
     procedure DrawRect(const ARect: TXcomRect; AColor: Byte); overload;
     /// <summary>Surface::draw: the base surface just clears itself and forgets that it must be redrawn</summary>
     procedure Draw; virtual;
@@ -102,6 +113,7 @@ type
     procedure Blit(ATarget: TXcomSurface); virtual;
     /// <summary>Surface::setWidth: the surface changes size keeping the pixels it can, and must be redrawn</summary>
     procedure SetWidth(AWidth: Integer); virtual;
+    /// <summary>Sets the height of the surface.</summary>
     procedure SetHeight(AHeight: Integer); virtual;
   end;
 

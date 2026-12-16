@@ -24,7 +24,9 @@ type
     function EntityIdAt(ATileX, ATileY: Integer): Word;
     /// <summary>wmap_isTileVisible, wmap_isTileFog and wmap_isTileUnknown</summary>
     function IsTileVisible(ATileX, ATileY: Integer): Boolean;
+    /// <summary>Tells whether the tile is in fog.</summary>
     function IsTileFog(ATileX, ATileY: Integer): Boolean;
+    /// <summary>Tells whether the tile is unknown.</summary>
     function IsTileUnknown(ATileX, ATileY: Integer): Boolean;
     /// <summary>wmap_isUnitUnknown: every tile of the rectangle is unknown</summary>
     function IsAreaUnknown(ATileX, ATileY, AWidth, AHeight: Integer): Boolean;

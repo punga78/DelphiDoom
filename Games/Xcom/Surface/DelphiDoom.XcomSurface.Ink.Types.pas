@@ -56,11 +56,13 @@ type
     Pixels: TXcomInkPixels;
     /// <summary>Width * Height: not 0 where the pixel of the game has ink</summary>
     Cells: TBytes;
+    /// <summary>Creates an ink buffer of the given size and scale.</summary>
     class function Make(AWidth, AHeight, AScale: Integer): TXcomInkBuffer; static;
     /// <summary>True when nothing was painted (or the buffer was never made)</summary>
     function IsEmpty: Boolean;
     /// <summary>Lays an ink over what the pixel has: of each of the two inks the one that covers more stays</summary>
     procedure Put(AX, AY: Integer; AValue: TXcomInkPixel);
+    /// <summary>Packs the front and back palette indexes and alphas into one ink pixel.</summary>
     class function Pack(AFrontIndex, AFrontAlpha, ABackIndex, ABackAlpha: Byte): TXcomInkPixel; static; inline;
   end;
 

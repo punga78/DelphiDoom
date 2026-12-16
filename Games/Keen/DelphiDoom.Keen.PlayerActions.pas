@@ -60,15 +60,21 @@ type
     procedure PushedOffPole(AObject: PKeenObject);
   public
     /// <param name="AFlowers">What a flower power calls to change an enemy into a flower</param>
+    /// <summary>Creates the player action group over the action context and the flower changer.</summary>
     constructor Create(const AContext: IKeenActionContext; const AFlowers: IKeenFlowerChanger;
       const AGraphics: IKeenGraphics; const ASprites: IKeenSpriteCache);
     destructor Destroy; override;
     /// <summary>The score box that this player owns</summary>
     property ScoreBox: TKeenScoreBox read FScoreBox;
+    /// <summary>Runs the think routine of a player action; returns True when the action belongs to this group.</summary>
     function TryThink(AAction: Word; AObject: PKeenObject): Boolean;
+    /// <summary>Runs the contact routine of a player action; returns True when the action belongs to this group.</summary>
     function TryContact(AAction: Word; AObject, AOther: PKeenObject): Boolean;
+    /// <summary>Runs the react routine of a player action; returns True when the action belongs to this group.</summary>
     function TryReact(AAction: Word; AObject: PKeenObject): Boolean;
+    /// <summary>Spawns Keen at the given tile with the given direction.</summary>
     procedure SpawnKeen(ATileX, ATileY, ADirection: Integer);
+    /// <summary>Spawns Keen on the world map at the given tile.</summary>
     procedure SpawnWorldKeen(ATileX, ATileY: Integer);
     /// <summary>KillKeen: the player dies (nothing happens in god mode)</summary>
     procedure KillKeen;

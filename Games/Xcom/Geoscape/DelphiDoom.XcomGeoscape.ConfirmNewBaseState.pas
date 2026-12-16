@@ -36,8 +36,10 @@ type
     procedure OkClick(AAction: TXcomAction);
     procedure CancelClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the screen that asks to confirm the construction of a new base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AGlobe: TXcomGlobe;
       const AControl: IXcomGeoscapeControl);
+    /// <summary>The cost of the new base.</summary>
     property Cost: Int64 read FCost;
   end;
 

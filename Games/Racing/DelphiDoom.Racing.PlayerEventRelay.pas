@@ -27,7 +27,9 @@ type
     FOnLapCompleted: TRacingScoreEvent;
     FOnScoreChanged: TRacingScoreEvent;
   public
+    /// <summary>Relays the completion of a lap to the handlers that were set.</summary>
     procedure LapCompleted(const AScore: TRacingScore);
+    /// <summary>Relays the change of the score to the handlers that were set.</summary>
     procedure ScoreChanged(const AScore: TRacingScore);
     /// <summary>Called when the player completes a lap; nil does nothing</summary>
     property OnLapCompleted: TRacingScoreEvent read FOnLapCompleted write FOnLapCompleted;

@@ -27,13 +27,20 @@ type
     FUnitsToMove: TList<TXcomBattleUnit>;
     procedure MoveUnitsOutOfTheWay;
   public
+    /// <summary>Creates the state that makes the falling units fall.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame);
     destructor Destroy; override;
+    /// <summary>Starts the state.</summary>
     procedure Init;
+    /// <summary>Advances the state.</summary>
     procedure Think;
+    /// <summary>Cancels the state.</summary>
     procedure Cancel;
+    /// <summary>Ends the state.</summary>
     procedure Deinit;
+    /// <summary>Returns the name of the state.</summary>
     function StateName: string;
+    /// <summary>Returns the action of the state.</summary>
     function Action: TXcomBattleAction;
   end;
 

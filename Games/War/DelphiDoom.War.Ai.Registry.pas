@@ -32,6 +32,7 @@ type
     class function CreateDefault: TWarAiCommandRegistry; static;
     /// <summary>Registers (or replaces, freeing the old one) the handler of a kind; the registry owns it</summary>
     procedure RegisterHandler(ACommandType: Integer; const AHandler: TWarAiCommandHandler);
+    /// <summary>Tells whether a handler is registered for the command type.</summary>
     function HasHandler(ACommandType: Integer): Boolean;
     /// <summary>wai_executeAICommand: a completed command is "done"; without a handler a warning and "done"</summary>
     function Execute(const AEnvironment: TWarAiEnvironment; const ACommand: TWarAiCommand): Boolean;

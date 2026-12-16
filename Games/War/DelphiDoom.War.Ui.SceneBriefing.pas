@@ -46,7 +46,9 @@ type
     /// <summary>The race (humans or orcs) and the campaign map the briefing is of, as wg_setNextScene's caller sets them</summary>
     constructor Create(const AServices: TWarSceneServices; ARace: TWarRace; AMapType: Integer);
     function GetSceneType: TWarSceneType; override;
+    /// <summary>Vertical scroll position of the briefing text.</summary>
     property ScrollY: Single read FScrollY;
+    /// <summary>Real time at which the briefing ends.</summary>
     property EndRealTime: Double read FEndRealTime;
   end;
 

@@ -30,6 +30,7 @@ type
     function GetCount: Integer;
     function GetItem(AIndex: Integer): TWarUiAnimation;
   public
+    /// <summary>Creates an empty list of animations.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>wanim_addAnimation: the list owns the animation</summary>
@@ -38,7 +39,9 @@ type
     procedure Update(AInScene: Boolean; ARealDeltaTime, AGlobalSpeed, AGameDeltaTime: Single);
     /// <summary>renderAnimation: the running animations in the order they were added</summary>
     procedure Render(const ATransform: TWarRenderTransform);
+    /// <summary>Number of animations.</summary>
     property Count: Integer read GetCount;
+    /// <summary>Animation at the given index.</summary>
     property Items[AIndex: Integer]: TWarUiAnimation read GetItem; default;
   end;
 

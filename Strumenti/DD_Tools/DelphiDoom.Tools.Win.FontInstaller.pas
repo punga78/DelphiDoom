@@ -23,9 +23,12 @@ type
   strict private
     FFiles: TStringList;
   public
+    /// <summary>Creates an installer with no fonts installed</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Installs a font file for this program only; gives false if Windows refuses it</summary>
     function Install(const AFileName: string): Boolean;
+    /// <summary>Removes every font that was installed</summary>
     procedure UninstallAll;
   end;
 

@@ -91,6 +91,7 @@ type
     /// <param name="AFiles">The resources own the map. The virtual files: the common data (Language\Font.dat), the mod and the game files</param>
     /// <param name="AGameData">The game directory seen with the names that OpenXcom uses (GEODATA\PALETTES.DAT...)</param>
     /// <param name="AModFolder">The folder of the mod, where the .rul files are (standard\xcom2)</param>
+    /// <summary>Creates the resources over the file map and the game data.</summary>
     constructor Create(AFiles: TXcomFileMap; const AGameData: IXcomGameData; const AFileSystem: IXcomFileSystem;
       const AParser: IYamlParser; const AFontLoader: IXcomSurfaceLoader; const APaletteReader: IXcomPaletteReader;
       const AModFolder: string);
@@ -104,31 +105,48 @@ type
     procedure Load;
     /// <summary>IXcomFontReapplier: the fonts go back to the pictures of the game and the overlay is laid again</summary>
     procedure ReapplyFonts(const AOverlay: IXcomFontOverlay);
+    /// <summary>Tells whether the mods define sound sets.</summary>
     function HasSoundDefinitions: Boolean;
     /// <summary>IXcomSoundFormats: the sets of a game without soundDefs are chosen again at the next sound</summary>
     procedure SetPreferredSound(AFormat: Integer);
+    /// <summary>Returns the index of the sound set currently in use.</summary>
     function CurrentSound: Integer;
+    /// <summary>Returns the bytes of a wave of a sound set.</summary>
     function SoundWave(const ASet: string; AIndex: Integer): TBytes;
+    /// <summary>Returns the music rules.</summary>
     function MusicRules: TArray<TXcomMusicRule>;
+    /// <summary>Returns the bytes of a sound file.</summary>
     function SoundFile(const AName: string): TBytes;
+    /// <summary>Returns a ruleset constant, or the default when it is not defined.</summary>
     function Constant(const AName: string; ADefault: Integer): Integer;
+    /// <summary>Returns the surface with the given name.</summary>
     function GetSurface(const AName: string): TXcomSurface;
+    /// <summary>Returns the font with the given name.</summary>
     function GetFont(const AName: string): TXcomFont;
+    /// <summary>Returns the interface rule with the given id.</summary>
     function GetInterface(const AId: string): TXcomRuleInterface;
+    /// <summary>Returns the colors of the palette with the given name.</summary>
     function GetPalette(const AName: string): PXcomColor;
+    /// <summary>Returns the color index of the cursor for the palette; the geoscape, basescape and ufopaedia palettes have their own.</summary>
     function CursorColor(const APalette: string): Integer;
+    /// <summary>Sets the palette colors on the video device, starting at the first index.</summary>
     procedure SetPalette(AColors: PXcomColor; AFirst: Integer = 0; ACount: Integer = 256);
     /// <summary>Mod::getExtraStrings: the strings of a language that the rulesets define (nil when there are none)</summary>
     function ExtraStrings(const ALanguage: string): TDictionary<string, string>;
+    /// <summary>Returns the name of the font in use.</summary>
     function FontName: string;
     /// <summary>
     ///   Mod::loadAll for the strategy screens: reads the ruleset of the master mod (the resources own the rules from
     ///   here). Without this call IXcomGameRules has no ruleset and no surface sets
     /// </summary>
     procedure LoadRules(const AParser: IYamlParser; APng: TPngClient; const AModId: string);
+    /// <summary>Tells whether a ruleset has been loaded.</summary>
     function HasRules: Boolean;
+    /// <summary>Returns the loaded ruleset.</summary>
     function Ruleset: TXcomRuleset;
+    /// <summary>Returns the access to the files of the mods.</summary>
     function ModFiles: IXcomModFiles;
+    /// <summary>Returns the surface set with the given name.</summary>
     function GetSurfaceSet(const AName: string): TXcomSurfaceSet;
     /// <summary>IXcomExtraSurfaces: a single picture of the extra sprites of the rules (nil without rules)</summary>
     function GetExtraSurface(const AName: string): TXcomSurface;

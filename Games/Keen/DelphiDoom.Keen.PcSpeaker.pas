@@ -63,6 +63,7 @@ type
     FLastSample: Byte;
     FOnFinished: TProc;
   public
+    /// <summary>Creates the PC speaker player over the speaker.</summary>
     constructor Create(const ASpeaker: IKeenSpeaker);
     /// <summary>SDL_PCPlaySound</summary>
     procedure Play(const ASound: TKeenPcSound);
@@ -70,6 +71,7 @@ type
     procedure Stop;
     /// <summary>SDL_PCService: what the timer interrupt does</summary>
     procedure Service;
+    /// <summary>Tells whether a sound is currently playing.</summary>
     property Playing: Boolean read FPlaying;
     /// <summary>SDL_SoundFinished: called when a sound ends by itself (not with Stop)</summary>
     property OnFinished: TProc read FOnFinished write FOnFinished;

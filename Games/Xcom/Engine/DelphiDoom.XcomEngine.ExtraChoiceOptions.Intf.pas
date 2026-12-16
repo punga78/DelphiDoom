@@ -25,9 +25,11 @@ type
   ///   it (a plain IXcomExtraOptions) has only toggles. The title of a choice is read again after every step
   /// </summary>
   IXcomExtraChoiceOptions = interface
+    /// <summary>Returns the kind of control used to edit the option at the index.</summary>
     ['{7F3B1C90-5A2E-4D67-8B14-183000000020}']
     function Kind(AIndex: Integer): TXcomExtraKind;
     /// <param name="ADirection">+1 for the left button, -1 for the right one</param>
+    /// <summary>Moves the value of a choice option by one step in the given direction.</summary>
     procedure Step(AIndex, ADirection: Integer);
     /// <summary>The options were cancelled: what was changed and not confirmed is forgotten</summary>
     procedure Discard;

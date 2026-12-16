@@ -52,6 +52,7 @@ type
       GEN_REGION = 0;
       GEN_MISSION = 1;
       GEN_RACE = 2;
+    /// <summary>Creates a new rule mission script instance.</summary>
     constructor Create(const AType: string);
     destructor Destroy; override;
     /// <summary>
@@ -75,28 +76,51 @@ type
     ///   start of the vector) or no set at all is EXcomModException
     /// </summary>
     function Generate(AMonthsPassed: Cardinal; AType: Integer; const ARandom: IXcomRandom): string;
+    /// <summary>Returns whether the script defines mission weights.</summary>
     function HasMissionWeights: Boolean;
+    /// <summary>Returns whether the script defines race weights.</summary>
     function HasRaceWeights: Boolean;
+    /// <summary>Returns whether the script defines region weights.</summary>
     function HasRegionWeights: Boolean;
+    /// <summary>Gets the script type.</summary>
     property ScriptType: string read FType;
+    /// <summary>Gets the var name.</summary>
     property VarName: string read FVarName;
+    /// <summary>Gets the first month.</summary>
     property FirstMonth: Integer read FFirstMonth;
+    /// <summary>Gets the last month.</summary>
     property LastMonth: Integer read FLastMonth;
+    /// <summary>Gets the script label.</summary>
     property ScriptLabel: Integer read FLabel;
+    /// <summary>Gets the execution odds.</summary>
     property ExecutionOdds: Integer read FExecutionOdds;
+    /// <summary>Gets the target base odds.</summary>
     property TargetBaseOdds: Integer read FTargetBaseOdds;
+    /// <summary>Gets the min difficulty.</summary>
     property MinDifficulty: Integer read FMinDifficulty;
+    /// <summary>Gets the max runs.</summary>
     property MaxRuns: Integer read FMaxRuns;
+    /// <summary>Gets the repeat avoidance.</summary>
     property RepeatAvoidance: Integer read FAvoidRepeats;
+    /// <summary>Gets the delay.</summary>
     property Delay: Integer read FDelay;
+    /// <summary>Gets the conditionals.</summary>
     property Conditionals: TArray<Integer> read FConditionals;
+    /// <summary>Gets the region months.</summary>
     property RegionMonths: TList<Cardinal> read FRegionMonths;
+    /// <summary>Gets the region weights.</summary>
     property RegionWeights: TObjectList<TXcomWeightedOptions> read FRegionWeights;
+    /// <summary>Gets the mission months.</summary>
     property MissionMonths: TList<Cardinal> read FMissionMonths;
+    /// <summary>Gets the mission weights.</summary>
     property MissionWeights: TObjectList<TXcomWeightedOptions> read FMissionWeights;
+    /// <summary>Gets the race months.</summary>
     property RaceMonths: TList<Cardinal> read FRaceMonths;
+    /// <summary>Gets the race weights.</summary>
     property RaceWeights: TObjectList<TXcomWeightedOptions> read FRaceWeights;
+    /// <summary>Gets the research triggers.</summary>
     property ResearchTriggers: TXcomStringMap<Boolean> read FResearchTriggers;
+    /// <summary>Gets the use table flag.</summary>
     property UseTable: Boolean read FUseTable;
     /// <summary>getSiteType / setSiteType: whether the missions of the script are terror sites (set by the ruleset)</summary>
     property SiteType: Boolean read FSiteType write FSiteType;

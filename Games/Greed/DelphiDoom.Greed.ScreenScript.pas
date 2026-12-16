@@ -139,11 +139,17 @@ type
     procedure Step;
     /// <summary>Ends the script where it is</summary>
     procedure Stop;
+    /// <summary>Tells whether a script is running.</summary>
     property Active: Boolean read FActive;
+    /// <summary>Handler called on each timer tick.</summary>
     property OnTimer: TProc read FOnTimer write FOnTimer;
+    /// <summary>Function that tells whether the script should exit.</summary>
     property ExitCheck: TFunc<Boolean> read FExitCheck write FExitCheck;
+    /// <summary>Display the script draws on.</summary>
     property Display: TGreedDisplay read FDisplay;
+    /// <summary>Input used by the script.</summary>
     property Input: TGreedMenuInput read FInput;
+    /// <summary>Text printer used by the script.</summary>
     property Printer: TGreedTextPrinter read FPrinter;
   end;
 

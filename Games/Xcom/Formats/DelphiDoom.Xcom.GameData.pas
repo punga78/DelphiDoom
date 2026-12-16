@@ -34,15 +34,22 @@ type
     function GetFiles: IXcomDataFiles;
     class function WithPalette(const AImage: TXcomImage; const APalette: TXcomPalette): TXcomImage; static;
   public
+    /// <summary>Creates the game data from the files and the readers of palettes and images.</summary>
     constructor Create(const AFiles: IXcomDataFiles; const APalettes: IXcomPaletteReader;
       const AScr, ASpk, ABdy: IXcomImageDecoder; const APck: IXcomPckDecoder; const ADat: IXcomDatDecoder;
       const AMaps: IXcomMapReader; const ARoutes: IXcomRouteReader; const ATerrain: IXcomMcdReader);
+    /// <summary>Loads the palette with the given index.</summary>
     function LoadPalette(AIndex: Integer): TXcomPalette;
+    /// <summary>Loads a single image of the given size with the palette.</summary>
     function LoadImage(const AName: string; AWidth, AHeight: Integer; const APalette: TXcomPalette): TXcomImage;
+    /// <summary>Loads an image set from the data file and its offset table file.</summary>
     function LoadImageSet(const AName, ATabName: string; AWidth, AHeight: Integer;
       const APalette: TXcomPalette): TArray<TXcomImage>;
+    /// <summary>Loads a map file.</summary>
     function LoadMap(const AName: string): TXcomMap;
+    /// <summary>Loads the route file of a map.</summary>
     function LoadRoute(const AName: string): TArray<TXcomRmpRecord>;
+    /// <summary>Loads the terrain definition file.</summary>
     function LoadTerrain(const AName: string): TArray<TXcomMcdRecord>;
   end;
 

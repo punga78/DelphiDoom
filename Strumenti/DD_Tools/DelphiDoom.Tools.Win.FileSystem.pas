@@ -18,9 +18,13 @@ type
   /// <summary>IToolFileSystem on the disk. A call that fails gives false; the folder of a file to write is made</summary>
   TWindowsToolFileSystem = class(TInterfacedObject, IToolFileSystem)
   public
+    /// <summary>Tells whether a file exists</summary>
     function FileExists(const APath: string): Boolean;
+    /// <summary>Reads every byte of a file; gives false if it fails</summary>
     function TryReadAllBytes(const APath: string; out ABytes: TBytes): Boolean;
+    /// <summary>Writes every byte, replacing the file; gives false if it fails</summary>
     function TryWriteAllBytes(const APath: string; const ABytes: TBytes): Boolean;
+    /// <summary>Copies a file over the target; gives false if it fails</summary>
     function TryCopyFile(const ASource, ATarget: string): Boolean;
   end;
 

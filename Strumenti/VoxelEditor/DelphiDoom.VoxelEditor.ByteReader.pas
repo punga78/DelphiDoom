@@ -26,6 +26,7 @@ type
   protected
     procedure RaiseOverrun(ACount: Integer); override;
   public
+    /// <summary>The bytes that the reader reads from</summary>
     property Bytes: TBytes read GetBytes;
   end;
 

@@ -174,40 +174,72 @@ type
     /// <param name="ASprites">The sprites with their shifts</param>
     /// <param name="AClock">TimeCount</param>
     /// <param name="ACompatibility">The "comp" parameter of the game: the screens never go past the end of the memory</param>
+    /// <summary>Creates the refresh over the video, graphics and the other services.</summary>
     constructor Create(const AVideo: IKeenVideo; const AGraphics: IKeenGraphics;
       const ATileInfo: IKeenTileInfo; const ASprites: IKeenSpriteCache; const AClock: IKeenClock;
       ACompatibility: Boolean = False);
+    /// <summary>Returns the number of tics elapsed in the current frame.</summary>
     function GetTics: Integer;
+    /// <summary>Returns the number of refreshes done.</summary>
     function GetRefreshCount: Integer;
+    /// <summary>Returns the global X origin of the view.</summary>
     function GetOriginXGlobal: Integer;
+    /// <summary>Returns the global Y origin of the view.</summary>
     function GetOriginYGlobal: Integer;
+    /// <summary>Returns the X origin of the view in tiles.</summary>
     function GetOriginXTile: Integer;
+    /// <summary>Returns the Y origin of the view in tiles.</summary>
     function GetOriginYTile: Integer;
+    /// <summary>Returns the X origin of the view on the screen.</summary>
     function GetOriginXScreen: Integer;
+    /// <summary>Returns the Y origin of the view on the screen.</summary>
     function GetOriginYScreen: Integer;
+    /// <summary>Returns the master offset of the view in video memory.</summary>
     function GetMasterOfs: Integer;
+    /// <summary>Returns the maximum X origin.</summary>
     function GetOriginXMax: Integer;
+    /// <summary>Returns the maximum Y origin.</summary>
     function GetOriginYMax: Integer;
+    /// <summary>Returns the minimum X origin.</summary>
     function GetOriginXMin: Integer;
+    /// <summary>Returns the minimum Y origin.</summary>
     function GetOriginYMin: Integer;
+    /// <summary>Returns the map width in tiles.</summary>
     function GetMapWidth: Integer;
+    /// <summary>Returns the map height in tiles.</summary>
     function GetMapHeight: Integer;
+    /// <summary>Returns the time counter value at the previous frame.</summary>
     function GetLastTimeCount: Integer;
+    /// <summary>Sets the working map to refresh and prepares the view for it.</summary>
     procedure NewMap(const AMap: IKeenWorkingMap);
+    /// <summary>Marks the graphics of the animated tiles used by the map.</summary>
     procedure MarkTileGraphics;
+    /// <summary>Places the view at the given position.</summary>
     procedure NewPosition(AX, AY: Integer);
+    /// <summary>Scrolls the view by the given amounts.</summary>
     procedure Scroll(AX, AY: Integer);
+    /// <summary>Places or moves a sprite in the refresh list at the given global position, with the given chunk and priority.</summary>
     procedure PlaceSprite(var AUser: TKeenSpriteHandle; AGlobalX, AGlobalY, ASpriteChunk: Integer;
       ADraw: TKeenDrawType; APriority: Integer);
+    /// <summary>Removes a sprite from the refresh list.</summary>
     procedure RemoveSprite(var AUser: TKeenSpriteHandle);
+    /// <summary>Refreshes the screen.</summary>
     procedure Refresh;
+    /// <summary>Forces a full refresh of the screen.</summary>
     procedure ForceRefresh;
+    /// <summary>Sets the hook called on every refresh.</summary>
     procedure SetRefreshHook(const AHook: TProc);
+    /// <summary>Returns a copy of the update block map of the given page.</summary>
     function UpdateSnapshot(APage: Integer): TBytes;
+    /// <summary>Returns the index of the page not displayed.</summary>
     function GetOtherPage: Integer;
+    /// <summary>Returns the index of the displayed screen page.</summary>
     function GetScreenPage: Integer;
+    /// <summary>Marks a rectangle as needing update; returns whether it was marked.</summary>
     function MarkUpdateBlock(AX1, AY1, AX2, AY2: Integer): Boolean;
+    /// <summary>Copies the blocks marked for update to the screen.</summary>
     procedure UpdateScreenBlocks;
+    /// <summary>Resets the refresh timing counters.</summary>
     procedure ResetTiming;
   end;
 

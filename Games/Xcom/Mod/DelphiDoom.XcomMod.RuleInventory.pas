@@ -47,16 +47,22 @@ type
     class function ReadSlots(const ANode: IYamlNode; const AKey: string;
       const ADefault: TArray<TXcomRuleSlot>): TArray<TXcomRuleSlot>; static;
   public
+    /// <summary>Creates a new rule inventory instance.</summary>
     constructor Create(const AId: string);
     destructor Destroy; override;
     /// <summary>Loads the section from a node; AListOrder is the default of the field listOrder</summary>
     procedure Load(const ANode: IYamlNode; AListOrder: Integer);
+    /// <summary>Gets the id.</summary>
     property Id: string read FId;
+    /// <summary>Gets the x.</summary>
     property X: Integer read FX;
+    /// <summary>Gets the y.</summary>
     property Y: Integer read FY;
     /// <summary>The type: any number given by the ruleset (INV_SLOT, INV_HAND, INV_GROUND or another one)</summary>
     property InventoryType: Integer read FType;
+    /// <summary>Gets the slots.</summary>
     property Slots: TArray<TXcomRuleSlot> read FSlots;
+    /// <summary>Gets the list order.</summary>
     property ListOrder: Integer read FListOrder;
     /// <summary>The cost, in time units, of moving an item to each other section (_costs)</summary>
     property Costs: TXcomStringMap<Integer> read FCosts;

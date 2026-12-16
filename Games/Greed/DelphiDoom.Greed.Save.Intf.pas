@@ -23,6 +23,7 @@ type
 
   /// <summary>The files of the saved games: whole files by name, in the folder of the game</summary>
   IGreedSaveFiles = interface
+    /// <summary>Tells whether a save file exists.</summary>
     ['{6D18A4C3-E250-4B97-A1F6-3C8B05E9D274}']
     function Exists(const AName: string): Boolean;
     /// <summary>The whole file; EGreedNotFoundException if it is not there</summary>
@@ -50,6 +51,7 @@ type
     ///   than the 230 bytes is EGreedDataException
     /// </summary>
     function ReadDirectory: TGreedSaveDirectory;
+    /// <summary>Writes the save directory.</summary>
     procedure WriteDirectory(const ADirectory: TGreedSaveDirectory);
   end;
 

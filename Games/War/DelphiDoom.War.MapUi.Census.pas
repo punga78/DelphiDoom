@@ -23,10 +23,15 @@ type
   strict private
     FContext: TWarModelContext;
   public
+    /// <summary>Creates the census over the model context.</summary>
     constructor Create(const AContext: TWarModelContext);
+    /// <summary>Returns the race of the player.</summary>
     function GetPlayerRace(APlayer: Integer): TWarRace;
+    /// <summary>Returns the number of buildings of the unit type owned by the player.</summary>
     function GetBuildingsOfType(APlayer: Integer; AUnitType: Byte): Integer;
+    /// <summary>Returns the total number of units owned by the player.</summary>
     function GetTotalUnits(APlayer: Integer): Integer;
+    /// <summary>Returns the number of dudes (mobile units) owned by the player.</summary>
     function GetTotalDudes(APlayer: Integer): Integer;
   end;
 

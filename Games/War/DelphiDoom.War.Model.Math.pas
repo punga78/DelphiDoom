@@ -24,10 +24,15 @@ type
   /// </summary>
   TWarModelMath = class
   public
+    /// <summary>Returns the vector with the given components.</summary>
     class function Vec(AX, AY: Single): TWarVec2; static; inline;
+    /// <summary>Returns the sum of two vectors.</summary>
     class function Add(const ALeft, ARight: TWarVec2): TWarVec2; static;
+    /// <summary>Returns the difference of two vectors.</summary>
     class function Sub(const ALeft, ARight: TWarVec2): TWarVec2; static;
+    /// <summary>Returns the vector multiplied by the factor.</summary>
     class function Scale(const AVector: TWarVec2; AFactor: Single): TWarVec2; static;
+    /// <summary>Returns half of the vector.</summary>
     class function Half(const AVector: TWarVec2): TWarVec2; static;
     /// <summary>vec2_lengthSqr</summary>
     class function LengthSqr(const AVector: TWarVec2): Single; static;

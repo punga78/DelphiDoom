@@ -20,7 +20,9 @@ type
   /// <summary>The game is not in a net game (netmode is false): there is nobody to tell about the doors</summary>
   TGreedMovementHost = class(TInterfacedObject, IGreedMovementHost)
   public
+    /// <summary>Tells whether the game is running in network mode.</summary>
     function GetNetMode: Boolean;
+    /// <summary>Sends a door opening over the network.</summary>
     procedure NetOpenDoor(AX, AY: TGreedFixed);
   end;
 

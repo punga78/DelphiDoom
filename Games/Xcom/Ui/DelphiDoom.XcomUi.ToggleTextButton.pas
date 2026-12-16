@@ -27,9 +27,12 @@ type
   protected
     procedure MousePress(AAction: TXcomAction); override;
   public
+    /// <summary>Creates a toggle button of the given size at the given position.</summary>
     constructor Create(AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     destructor Destroy; override;
+    /// <summary>Sets whether the button is pressed.</summary>
     procedure SetPressed(APressed: Boolean);
+    /// <summary>Tells whether the button is pressed.</summary>
     function GetPressed: Boolean;
     procedure SetColor(AColor: Byte); override;
     /// <summary>With an inverted color the button is drawn in it, and the surface is inverted around it while pressed</summary>

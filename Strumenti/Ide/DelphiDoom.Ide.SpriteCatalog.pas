@@ -33,9 +33,12 @@ type
     /// <summary>The name of a frame of a sprite</summary>
     class function FrameName(const ASpriteName: string; const ASubnumber: string): string; static;
   public
+    /// <summary>Creates an empty catalog</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Reads the sprites and states of a game; gives false if the library has nothing for it</summary>
     function Load(const ALibrary: IIdeGameLibrary; const AGame: string): Boolean;
+    /// <summary>Builds the tree of sprites whose name contains the filter</summary>
     function BuildOutline(const AFilter: string): TIdeOutline;
     /// <summary>
     ///   The list for a line of the tree: a sprite gives the actors of all its frames, a frame

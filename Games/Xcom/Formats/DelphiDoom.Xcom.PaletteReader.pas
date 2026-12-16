@@ -21,7 +21,9 @@ type
   /// </summary>
   TXcomPaletteReader = class(TInterfacedObject, IXcomPaletteReader)
   public
+    /// <summary>Reads the given number of colors starting at the offset.</summary>
     function Read(const ABytes: TBytes; ACount, AOffset: Integer): TXcomPalette;
+    /// <summary>Returns the byte offset of the palette with the given index.</summary>
     function OffsetOf(AIndex: Integer): Integer;
   end;
 

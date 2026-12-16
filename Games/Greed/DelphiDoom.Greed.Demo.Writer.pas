@@ -42,14 +42,17 @@ type
   public
     /// <summary>Writes the header. EArgumentNilException if AStream is nil</summary>
     constructor Create(AStream: TStream; const AHeader: TGreedDemoHeader);
+    /// <summary>Writes one input reading to the demo.</summary>
     procedure WriteReading(const AReading: TGreedDemoReading);
     /// <summary>EGreedDemoException if ATics is not 0..255</summary>
     procedure WriteFrame(ATics: Integer);
+    /// <summary>Writes a clock value to the demo.</summary>
     procedure WriteClock(AValue: Cardinal);
     /// <summary>Writes the end of the tape; what is written after it is ignored (nothing is written twice)</summary>
     procedure Close;
     /// <summary>The records written, without the end</summary>
     property Records: Integer read FRecords;
+    /// <summary>Tells whether the writer has been closed.</summary>
     property Closed: Boolean read FClosed;
   end;
 

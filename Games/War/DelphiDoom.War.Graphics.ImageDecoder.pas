@@ -26,6 +26,7 @@ type
     /// <param name="AIndex">The index of the record, for the messages</param>
     /// <param name="ARaw">The bytes of the record</param>
     /// <param name="ALookup">The colors of the palette (TWarColorLookupBuilder.Build)</param>
+    /// <summary>Decodes raw image data into an image, using the color lookup.</summary>
     class function Decode(AIndex: Integer; const ARaw: TBytes; const ALookup: TWarColorLookup): TWarImage; static;
   end;
 

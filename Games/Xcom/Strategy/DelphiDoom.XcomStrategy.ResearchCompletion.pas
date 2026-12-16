@@ -37,6 +37,7 @@ type
     procedure Finish(const ABase: TXcomBase; const AProject: TXcomResearchProject;
       const ABefore: TList<TXcomRuleResearch>);
   public
+    /// <summary>Creates the logic that completes the research projects.</summary>
     constructor Create(AGame: TXcomSavedGame; ARuleset: TXcomRuleset; const ARandom: IXcomRandom;
       const AEvents: IXcomGeoscapeEvents);
     destructor Destroy; override;

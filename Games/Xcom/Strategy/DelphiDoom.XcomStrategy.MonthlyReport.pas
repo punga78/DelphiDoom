@@ -53,6 +53,7 @@ type
     FRandom: IXcomRandom;
     function RandomMission(AObjective: Integer; AMonthsPassed: Cardinal): TXcomRuleAlienMission;
   public
+    /// <summary>Creates the monthly report for the saved game.</summary>
     constructor Create(AGame: TXcomSavedGame; ARuleset: TXcomRuleset; const ARandom: IXcomRandom);
     /// <summary>The month has been closed (AddMonth and the funding): the report of the month that ended</summary>
     function Calculate: TXcomMonthlyReportResult;

@@ -81,6 +81,7 @@ type
     function PaletteFromName(const AName: string): TFontEditorPalette;
     function PaletteName(APalette: TFontEditorPalette): string;
   public
+    /// <summary>Creates the presenter on the view, the dialogs and the services of the editor</summary>
     constructor Create(const AView: IFontEditorView; const ADialogs: IFontEditorDialogs;
       const ACatalog: IFontCatalog; const AInstaller: IFontInstaller; const AExporter: IFontEditorImageExporter;
       const AFileSystem: IToolFileSystem; const ABackup: IToolFileBackup; const AStore: ISettingsStore;
@@ -99,42 +100,67 @@ type
     // the font (each change can be undone, and makes the project "changed")
     /// <summary>A font of the list; a name that is not in the list is not taken</summary>
     procedure SelectFontName(const AName: string);
+    /// <summary>Turns the bold style on or off</summary>
     procedure SetBold(AEnabled: Boolean);
+    /// <summary>Turns the italic style on or off</summary>
     procedure SetItalic(AEnabled: Boolean);
+    /// <summary>Turns the underline style on or off</summary>
     procedure SetUnderline(AEnabled: Boolean);
+    /// <summary>Turns the strike-out style on or off</summary>
     procedure SetStrikeOut(AEnabled: Boolean);
     /// <summary>One step up in the size of the font: by 1, then by 4 above 19 (the steps of the buttons of DD_FONT)</summary>
     procedure MakeBigger;
+    /// <summary>One step down in the size of the font</summary>
     procedure MakeSmaller;
+    /// <summary>Asks for the front color of the font</summary>
     procedure ChooseFrontColor;
+    /// <summary>Asks for the back color of the font</summary>
     procedure ChooseBackColor;
     /// <summary>The size of a cell; the sliders of DD_FONT went from 5 to 32 and so does this</summary>
     procedure SetDrawWidth(AWidth: Integer);
+    /// <summary>Sets the height of a cell</summary>
     procedure SetDrawHeight(AHeight: Integer);
 
     // view
+    /// <summary>Makes the picture bigger</summary>
     procedure ZoomIn;
+    /// <summary>Makes the picture smaller</summary>
     procedure ZoomOut;
+    /// <summary>Shows or hides the grid lines</summary>
     procedure ToggleGrid;
 
     // what the WAD is made of (not part of the project)
+    /// <summary>Chooses what the WAD is made of: a text, the characters or the digits</summary>
     procedure SetKind(AKind: TFontSequenceKind);
+    /// <summary>Sets the text of the WAD</summary>
     procedure SetText(const AText: string);
+    /// <summary>Sets the start of the names of the character lumps</summary>
     procedure SetCharacterPrefix(const APrefix: string);
+    /// <summary>Sets the start of the names of the digit lumps</summary>
     procedure SetDigitPrefix(const APrefix: string);
+    /// <summary>Turns the fixed pitch of the exported characters on or off</summary>
     procedure SetFixedPitch(AEnabled: Boolean);
+    /// <summary>Turns the noise added to the exported colors on or off</summary>
     procedure SetPerlinNoise(AEnabled: Boolean);
+    /// <summary>Chooses the palette that the WAD is made with</summary>
     procedure SelectPalette(APalette: TFontEditorPalette);
+    /// <summary>Sets the palette file used when the external palette is chosen</summary>
     procedure SetExternalPalette(const AFileName: string);
+    /// <summary>Asks for a palette file and sets it as the external palette</summary>
     procedure ChooseExternalPalette;
 
     // the project
+    /// <summary>Starts a new project once the current one can be closed</summary>
     procedure NewDocument;
+    /// <summary>Asks for a project file and opens it</summary>
     procedure OpenFile;
     /// <summary>A project that is known by its name (the command line, a file that was dropped): it is opened if the changes are saved or given up</summary>
     procedure OpenProject(const AFileName: string);
+    /// <summary>Opens the project at the position of the recent files list</summary>
     procedure OpenRecent(AIndex: Integer);
+    /// <summary>Saves the project to its file, or asks for a file name if it has none</summary>
     procedure Save;
+    /// <summary>Asks for a file name and saves the project there</summary>
     procedure SaveAs;
     /// <summary>The picture of the grid to a file of the user</summary>
     procedure ExportImage;
@@ -146,24 +172,40 @@ type
     function TryClose: Boolean;
     /// <summary>The Exit command: closes the window if the changes are saved or given up</summary>
     procedure RequestClose;
+    /// <summary>Shows the about box</summary>
     procedure About;
 
     // edit
+    /// <summary>Goes back to the previous font settings</summary>
     procedure Undo;
+    /// <summary>Goes forward to the next font settings</summary>
     procedure Redo;
 
+    /// <summary>The settings of the font</summary>
     property Font: TFontSettings read FFont;
+    /// <summary>The name of the project file</summary>
     property FileName: string read FFileName;
+    /// <summary>Tells whether the project was changed since it was loaded or saved</summary>
     property Modified: Boolean read FChanged;
+    /// <summary>The zoom of the picture</summary>
     property Zoom: Integer read FZoom;
+    /// <summary>Tells whether the grid lines are shown</summary>
     property ShowGridLines: Boolean read FShowGrid;
+    /// <summary>What the WAD is made of</summary>
     property Kind: TFontSequenceKind read FKind;
+    /// <summary>The text of the WAD</summary>
     property Text: string read FText;
+    /// <summary>The start of the names of the character lumps</summary>
     property CharacterPrefix: string read FCharacterPrefix;
+    /// <summary>The start of the names of the digit lumps</summary>
     property DigitPrefix: string read FDigitPrefix;
+    /// <summary>Tells whether the exported characters keep the width of the cell</summary>
     property FixedPitch: Boolean read FFixedPitch;
+    /// <summary>Tells whether a noise is added to the exported colors</summary>
     property PerlinNoise: Boolean read FPerlinNoise;
+    /// <summary>The palette that the WAD is made with</summary>
     property Palette: TFontEditorPalette read FPalette;
+    /// <summary>The palette file used with the external palette</summary>
     property ExternalPalette: string read FExternalPalette;
   end;
 

@@ -51,10 +51,13 @@ type
     procedure SyncUnits;
     /// <summary>A whole tic of the model (TWarModelWorld.Tick) and SyncUnits</summary>
     procedure Tick(ADeltaTime: Single);
+    /// <summary>Game map that is bound.</summary>
     property Map: TWarGameMap read FMap;
+    /// <summary>Model world that is bound to the map.</summary>
     property World: TWarModelWorld read FWorld;
     /// <summary>The commands of the player, which see the grid and the fog of the map</summary>
     property Commands: TWarCommands read FCommands;
+    /// <summary>Command map that reads the bound map.</summary>
     property CommandMap: IWarCommandMap read FCommandMap;
   end;
 

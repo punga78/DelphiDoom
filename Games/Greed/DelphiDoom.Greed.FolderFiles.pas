@@ -28,8 +28,11 @@ type
   strict private
     FFiles: IFolderFiles;
   public
+    /// <summary>Creates the external files over a folder.</summary>
     constructor Create(const AFiles: IFolderFiles);
+    /// <summary>Tells whether a file exists.</summary>
     function Exists(const AName: string): Boolean;
+    /// <summary>Reads the whole content of a file.</summary>
     function ReadAll(const AName: string): TBytes;
   end;
 

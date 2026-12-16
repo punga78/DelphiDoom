@@ -37,20 +37,30 @@ type
     FMissionSiteZone: Integer;
     FBase: TXcomTarget;
   public
+    /// <summary>Creates a new alien mission instance.</summary>
     constructor Create(const ARule: TXcomRuleAlienMission);
     /// <summary>
     ///   load: the alien base is looked up by id and marker name (the old format is just the id of an
     ///   "STR_ALIEN_BASE"); one that is not there is EXcomSaveException (corrupted save)
     /// </summary>
     procedure Load(const ANode: IYamlNode; const ATargets: IXcomTargetLookup);
+    /// <summary>Saves the alien mission state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the rule.</summary>
     property Rule: TXcomRuleAlienMission read FRule;
+    /// <summary>Gets the region.</summary>
     property Region: string read FRegion;
+    /// <summary>Gets or sets the race.</summary>
     property Race: string read FRace write FRace;
+    /// <summary>Gets or sets the next wave.</summary>
     property NextWave: Cardinal read FNextWave write FNextWave;
+    /// <summary>Gets or sets the next ufo counter.</summary>
     property NextUfoCounter: Cardinal read FNextUfoCounter write FNextUfoCounter;
+    /// <summary>Gets or sets the spawn countdown.</summary>
     property SpawnCountdown: Cardinal read FSpawnCountdown write FSpawnCountdown;
+    /// <summary>Gets the live ufos.</summary>
     property LiveUfos: Cardinal read FLiveUfos;
+    /// <summary>Gets or sets the mission site zone.</summary>
     property MissionSiteZone: Integer read FMissionSiteZone write FMissionSiteZone;
     /// <summary>getAlienBase / setAlienBase: a reference (not owned)</summary>
     property AlienBase: TXcomTarget read FBase write FBase;
@@ -66,7 +76,9 @@ type
     function Id: Integer;
     /// <summary>setRegion: the region that the rule of the region says the missions go to, or the region itself</summary>
     procedure SetRegion(const ARegion: string; const ARegionRule: TXcomRuleRegion);
+    /// <summary>Increments the count of live UFOs of the mission.</summary>
     procedure IncreaseLiveUfos;
+    /// <summary>Decrements the count of live UFOs of the mission.</summary>
     procedure DecreaseLiveUfos;
     /// <summary>ufoShotDown: the next wave is delayed when the UFO was brought down</summary>
     procedure UfoShotDown(AUfoCrashedOrDestroyed: Boolean; const ARandom: IXcomRandom);

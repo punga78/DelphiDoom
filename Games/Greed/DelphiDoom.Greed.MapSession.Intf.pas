@@ -38,7 +38,9 @@ type
     procedure LoadTextures;
     /// <summary>StartWait, UpdateWait and EndWait of menu.pas: the picture that turns while the game works</summary>
     procedure StartWait;
+    /// <summary>Updates the wait screen.</summary>
     procedure UpdateWait;
+    /// <summary>Ends the wait screen.</summary>
     procedure EndWait;
     /// <summary>ResetMouse of d_ints.pas, at the end of resetengine</summary>
     procedure ResetMouse;

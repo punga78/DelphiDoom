@@ -24,10 +24,13 @@ type
   /// </summary>
   TXcomStrategy = class
   public
+    /// <summary>Returns the saved game of the host.</summary>
     class function SavedGame(AHost: TXcomStateHost): TXcomSavedGame; static;
     /// <summary>The generator of the game (RNG): the one of the saved game, shared with the simulation</summary>
     class function Random(AHost: TXcomStateHost): IXcomRandom; static;
+    /// <summary>Returns the rules of the game.</summary>
     class function Rules(AHost: TXcomStateHost): IXcomGameRules; static;
+    /// <summary>Returns the ruleset.</summary>
     class function Ruleset(AHost: TXcomStateHost): TXcomRuleset; static;
   end;
 

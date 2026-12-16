@@ -39,6 +39,7 @@ type
     procedure SetInjury(const AStatistics: TXcomMissionStatistics; ASoldierId, ARecovery: Integer);
     class function RatingOf(ATotal: Integer): string; static;
   public
+    /// <summary>Creates the scorer from the saved game and the battle.</summary>
     constructor Create(const AGame: TXcomSavedGame; const ABattle: TXcomSavedBattleGame;
       const ARules: IXcomDiaryRules; const AOptions: TXcomDebriefingOptions; const AReport: TXcomDebriefingReport);
     /// <summary>The part of init() after prepareDebriefing</summary>

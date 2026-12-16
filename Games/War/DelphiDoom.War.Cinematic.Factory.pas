@@ -17,6 +17,7 @@ type
   /// <summary>The only place that knows the concrete classes of the animations of the game</summary>
   TWarCinematicFactory = class
   public
+    /// <summary>Creates the cinematic catalog.</summary>
     class function CreateCatalog: IWarCinematicCatalog; static;
     /// <summary>The director with the maker it is given (the one that reads the files, or a fake in a test)</summary>
     class function CreateDirector(const AMaker: IFlicSceneMaker; const AMixer: IWarSoundMixer;

@@ -23,6 +23,7 @@ type
   /// </summary>
   TWarAttackRegistration = class
   public
+    /// <summary>Registers the attack states with the state machine.</summary>
     class procedure Register(const AContext: TWarModelContext; const AMachine: TWarStateMachine;
       const AEvents: IWarModelEvents); static;
   end;

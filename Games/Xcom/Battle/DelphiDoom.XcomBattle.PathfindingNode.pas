@@ -35,6 +35,7 @@ type
     FTuGuess: Integer;
     FOpenEntry: TXcomOpenSetEntry;
   public
+    /// <summary>Creates a node at the position.</summary>
     constructor Create(const APosition: TXcomPosition);
     /// <summary>reset: forgets that the node was checked and that it is in the open set</summary>
     procedure Reset;
@@ -46,13 +47,21 @@ type
     /// <summary>connect with no target: the estimate is 0 (Dijkstra)</summary>
     procedure Connect(ATuCost: Integer; const APreviousNode: TXcomPathfindingNode;
       APreviousDirection: Integer); overload;
+    /// <summary>Returns whether the node is in the open set.</summary>
     function InOpenSet: Boolean;
+    /// <summary>Marks the node as checked.</summary>
     procedure SetChecked;
+    /// <summary>Position of the node.</summary>
     property Position: TXcomPosition read FPosition;
+    /// <summary>True when the node has been checked.</summary>
     property IsChecked: Boolean read FChecked;
+    /// <summary>Node the path comes from.</summary>
     property PreviousNode: TXcomPathfindingNode read FPreviousNode;
+    /// <summary>Direction taken from the previous node.</summary>
     property PreviousDirection: Integer read FPreviousDirection;
+    /// <summary>Estimated time unit cost to the target.</summary>
     property TuGuess: Integer read FTuGuess;
+    /// <summary>Entry of the node in the open set.</summary>
     property OpenEntry: TXcomOpenSetEntry read FOpenEntry write FOpenEntry;
   end;
 

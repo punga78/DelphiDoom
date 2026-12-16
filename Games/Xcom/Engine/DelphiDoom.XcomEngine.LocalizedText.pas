@@ -24,6 +24,7 @@ type
     FText: string;
     FNextArg: Integer;
   public
+    /// <summary>Creates the text with the index of the next argument to replace.</summary>
     constructor Create(const AText: string; ANextArg: Integer = 0);
     /// <summary>
     ///   LocalizedText::arg (the one of a temporary, as tr("X").arg(a).arg(b) uses): a copy where the marker of
@@ -31,9 +32,13 @@ type
     ///   marker the copy is the same text and the number does not advance
     /// </summary>
     function Arg(const AValue: string): TXcomLocalizedText; overload;
+    /// <summary>Returns the text with the next argument replaced by the number.</summary>
     function Arg(AValue: Integer): TXcomLocalizedText; overload;
+    /// <summary>Returns the text.</summary>
     function Text: string;
+    /// <summary>Converts a string to a localized text.</summary>
     class operator Implicit(const AValue: string): TXcomLocalizedText;
+    /// <summary>Converts a localized text to its string.</summary>
     class operator Implicit(const AValue: TXcomLocalizedText): string;
   end;
 

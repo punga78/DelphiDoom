@@ -25,9 +25,13 @@ type
     [weak] FTarget: IKeenActions;
     function Target: IKeenActions;
   public
+    /// <summary>Binds the target action set that the calls are forwarded to.</summary>
     procedure Bind(const ATarget: IKeenActions);
+    /// <summary>Forwards the think call to the bound target.</summary>
     procedure Think(AAction: Word; AObject: PKeenObject);
+    /// <summary>Forwards the contact call to the bound target.</summary>
     procedure Contact(AAction: Word; AObject, AOther: PKeenObject);
+    /// <summary>Forwards the react call to the bound target.</summary>
     procedure React(AAction: Word; AObject: PKeenObject);
   end;
 

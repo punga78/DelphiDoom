@@ -36,13 +36,17 @@ type
     /// <param name="AFrameDelay">The frames to wait before the first one is shown</param>
     /// <param name="ABig">A real explosion (true) or a bullet hit (false)</param>
     /// <param name="AHit">A melee or psi hit</param>
+    /// <summary>Creates an explosion animation at the position with its first frame and frame delay.</summary>
     constructor Create(const APosition: TXcomPosition; AStartFrame, AFrameDelay: Integer; ABig, AHit: Boolean);
     /// <summary>animate: false when the animation is over</summary>
     function Animate: Boolean;
     /// <summary>getCurrentFrame: -1 while it waits</summary>
     function CurrentFrame: Integer;
+    /// <summary>Position of the explosion.</summary>
     property Position: TXcomPosition read FPosition;
+    /// <summary>True for a big explosion.</summary>
     property IsBig: Boolean read FBig;
+    /// <summary>True when the explosion is drawn as a hit.</summary>
     property IsHit: Boolean read FHit;
   end;
 

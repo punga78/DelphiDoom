@@ -35,7 +35,9 @@ type
   public
     /// <summary>AState is the state of the renderer of the level; it is not owned</summary>
     constructor Create(AState: TGreedRenderState);
+    /// <summary>Returns the weapon color map for a map spot.</summary>
     function WeaponColormap(AMapSpot: Integer): PByte;
+    /// <summary>Returns the real light of a map spot.</summary>
     function RealLight(AMapSpot: Integer): Integer;
   end;
 

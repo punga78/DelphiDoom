@@ -25,6 +25,7 @@ type
     FFirstRun: Integer;
     FTxtStatus: TXcomText;
   public
+    /// <summary>Creates the state that loads the given saved game.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const AFileName: string;
       AParentPalette: PXcomColors);
     procedure Think; override;

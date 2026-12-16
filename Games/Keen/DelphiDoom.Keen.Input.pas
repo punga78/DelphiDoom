@@ -67,44 +67,81 @@ type
     /// <param name="AMouse">The mouse; nil for a machine without one</param>
     /// <param name="AJoysticks">The joysticks; nil for none</param>
     /// <param name="APump">Reads the devices while a loop waits; nil if the scan codes come from somewhere else</param>
+    /// <summary>Creates the input service over the clock, mouse and joystick services.</summary>
     constructor Create(const AClock: IKeenClock; const AMouse: IKeenMouse; const AJoysticks: IKeenJoysticks;
       const APump: IKeenInputPump);
     destructor Destroy; override;
+    /// <summary>Returns the scan code of the last key pressed.</summary>
     function GetLastScan: Byte;
+    /// <summary>Sets the scan code of the last key pressed.</summary>
     procedure SetLastScan(AValue: Byte);
+    /// <summary>Returns the ASCII code of the last key pressed.</summary>
     function GetLastAscii: Byte;
+    /// <summary>Sets the ASCII code of the last key pressed.</summary>
     procedure SetLastAscii(AValue: Byte);
+    /// <summary>Tells whether the game is paused.</summary>
     function GetPaused: Boolean;
+    /// <summary>Sets whether the game is paused.</summary>
     procedure SetPaused(AValue: Boolean);
+    /// <summary>Returns the current demo mode.</summary>
     function GetDemoMode: TKeenDemoMode;
+    /// <summary>Tells whether a mouse is present.</summary>
     function GetMousePresent: Boolean;
+    /// <summary>Returns the keyboard definition with the given index.</summary>
     function GetKeyboardDef(AIndex: Integer): TKeenKeyboardDef;
+    /// <summary>Sets the keyboard definition with the given index.</summary>
     procedure SetKeyboardDef(AIndex: Integer; const AValue: TKeenKeyboardDef);
+    /// <summary>Returns the definition of the given joystick.</summary>
     function GetJoystickDef(AJoy: Integer): TKeenJoystickDef;
+    /// <summary>Returns the control type of the given player.</summary>
     function GetControl(APlayer: Integer): TKeenControlType;
+    /// <summary>Tells whether the given joystick is present.</summary>
     function GetJoystickPresent(AJoy: Integer): Boolean;
+    /// <summary>Handles a keyboard scan code byte as the keyboard interrupt would.</summary>
     procedure KeyService(AByte: Byte);
+    /// <summary>Starts the input devices, optionally enabling mouse and joysticks.</summary>
     procedure Startup(AUseMouse, AUseJoysticks: Boolean);
+    /// <summary>Shuts the input devices down.</summary>
     procedure Shutdown;
+    /// <summary>Sets the default control type when no configuration was found.</summary>
     procedure SetDefault(AGotIt: Boolean; AControl: TKeenControlType);
+    /// <summary>Sets the hook called on every key event.</summary>
     procedure SetKeyHook(const AHook: TProc);
+    /// <summary>Tells whether the key with the given scan code is down.</summary>
     function IsKeyDown(AScan: Integer): Boolean;
+    /// <summary>Clears the state of the key with the given scan code.</summary>
     procedure ClearKey(AScan: Integer);
+    /// <summary>Clears the state of all keys.</summary>
     procedure ClearKeysDown;
+    /// <summary>Sets the control type of the given player.</summary>
     procedure SetControlType(APlayer: Integer; AType: TKeenControlType);
+    /// <summary>Sets the calibration limits of the given joystick.</summary>
     procedure SetupJoystick(AJoy: Integer; AMinX, AMaxX, AMinY, AMaxY: Word);
+    /// <summary>Reads the control state of the given player.</summary>
     function ReadControl(APlayer: Integer): TKeenControlInfo;
+    /// <summary>Reads the control state used to move the cursor in menus.</summary>
     function ReadCursor: TKeenControlInfo;
+    /// <summary>Tells whether the user has given any input.</summary>
     function IsUserInput: Boolean;
+    /// <summary>Waits for user input for the given delay, optionally clearing pending input first; returns whether input was given.</summary>
     function UserInput(ADelay: Integer; AClear: Boolean): Boolean;
+    /// <summary>Waits for the user to acknowledge by releasing or pressing back.</summary>
     procedure AckBack;
+    /// <summary>Waits for the user to acknowledge with a key, button or click.</summary>
     procedure Ack;
+    /// <summary>Waits for a key and returns its scan code.</summary>
     function WaitForKey: Byte;
+    /// <summary>Waits for a key and returns its ASCII code.</summary>
     function WaitForAscii: Byte;
+    /// <summary>Returns the debounced button state of the given joystick.</summary>
     function GetJoystickButtonsDebounced(AJoy: Integer): Word;
+    /// <summary>Starts recording a demo of the given size; returns whether it started.</summary>
     function StartDemoRecord(ASize: Integer): Boolean;
+    /// <summary>Starts playing back a demo from the given bytes.</summary>
     procedure StartDemoPlayback(const ABytes: TBytes; ASize: Integer);
+    /// <summary>Stops recording or playing back the demo.</summary>
     procedure StopDemo;
+    /// <summary>Returns the bytes of the recorded demo.</summary>
     function DemoBytes: TBytes;
   end;
 

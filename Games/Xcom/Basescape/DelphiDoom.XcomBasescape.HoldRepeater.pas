@@ -32,9 +32,12 @@ type
   public
     /// <param name="AButton">The arrow (owned by the state)</param>
     /// <param name="AStep">What one step does; it can call Stop (for example when it shows an error)</param>
+    /// <summary>Creates the repeater that calls the step while the arrow button is held.</summary>
     constructor Create(const AClock: IClock; AButton: TXcomArrowButton; const AStep: TProc);
     destructor Destroy; override;
+    /// <summary>Checks the button and the clock and calls the step when it is due.</summary>
     procedure Think;
+    /// <summary>Stops the repetition.</summary>
     procedure Stop;
   end;
 

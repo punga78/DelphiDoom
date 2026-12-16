@@ -26,6 +26,7 @@ type
     FRandom: IXcomRandom;
     function RuleOf(const AFacility: TXcomBaseFacility): TXcomRuleBaseFacility;
   public
+    /// <summary>Creates the radar logic of the bases from the ruleset and the random source.</summary>
     constructor Create(const ARuleset: TXcomRuleset; const ARandom: IXcomRandom);
     /// <summary>
     ///   detect: 0 not seen, 1 seen by a conventional radar (the chances of the facilities in range add up and

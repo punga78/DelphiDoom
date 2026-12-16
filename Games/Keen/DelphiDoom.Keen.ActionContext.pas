@@ -33,30 +33,53 @@ type
     FMap: IKeenWorkingMap;
     FTileInfo: IKeenTileInfo;
   public
+    /// <summary>Creates the context bundling the object list, state table, random source and the other services the actions need.</summary>
     constructor Create(const AObjects: IKeenObjectList; const AStates: IKeenStateTable; const ARandom: IKeenRandom;
       const AEvents: IKeenGameEvents; const AView: IKeenActionView; const APhysics: IKeenActorPhysics;
       const APlay: IKeenPlayState; const AMap: IKeenWorkingMap; const ATileInfo: IKeenTileInfo);
+    /// <summary>Returns the object list.</summary>
     function GetObjects: IKeenObjectList;
+    /// <summary>Returns the state table.</summary>
     function GetStates: IKeenStateTable;
+    /// <summary>Returns the random number source.</summary>
     function GetRandom: IKeenRandom;
+    /// <summary>Returns the game event sink.</summary>
     function GetEvents: IKeenGameEvents;
+    /// <summary>Returns the view service.</summary>
     function GetView: IKeenActionView;
+    /// <summary>Returns the actor physics service.</summary>
     function GetPhysics: IKeenActorPhysics;
+    /// <summary>Returns the play state.</summary>
     function GetPlay: IKeenPlayState;
+    /// <summary>Returns the working map.</summary>
     function GetMap: IKeenWorkingMap;
+    /// <summary>Sets the working map used by the actions.</summary>
     procedure SetMap(const AMap: IKeenWorkingMap);
+    /// <summary>Returns the tile value of the given plane at the given tile position.</summary>
     function Tile(APlane, ATileX, ATileY: Integer): Integer;
+    /// <summary>Returns the north wall property of the tile.</summary>
     function NorthWall(ATile: Integer): Integer;
+    /// <summary>Returns the east wall property of the tile.</summary>
     function EastWall(ATile: Integer): Integer;
+    /// <summary>Returns the south wall property of the tile.</summary>
     function SouthWall(ATile: Integer): Integer;
+    /// <summary>Returns the west wall property of the tile.</summary>
     function WestWall(ATile: Integer): Integer;
+    /// <summary>Returns the inside property of the tile.</summary>
     function InTile(ATile: Integer): Integer;
+    /// <summary>Switches the object to the given state.</summary>
     procedure ChangeState(AObject: PKeenObject; AState: Integer);
+    /// <summary>Applies gravity to the object for the current frame.</summary>
     procedure DoGravity(AObject: PKeenObject);
+    /// <summary>Accelerates the object horizontally in the given direction up to the given maximum speed.</summary>
     procedure AccelerateX(AObject: PKeenObject; ADirection, AMax: Integer);
+    /// <summary>Applies horizontal friction to the object.</summary>
     procedure FrictionX(AObject: PKeenObject);
+    /// <summary>Runs the standard projectile think routine for the object.</summary>
     procedure ProjectileThink(AObject: PKeenObject);
+    /// <summary>Places the object sprite with the given priority.</summary>
     procedure PlaceSprite(AObject: PKeenObject; APriority: Integer);
+    /// <summary>Bounces the object off the floor and returns the resulting flags.</summary>
     function BounceOffFloor(AObject: PKeenObject): Cardinal;
   end;
 

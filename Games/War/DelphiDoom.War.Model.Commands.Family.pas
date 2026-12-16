@@ -60,6 +60,7 @@ type
     property Machine: TWarStateMachine read FMachine;
     property Commander: TWarCommander read FCommander;
   public
+    /// <summary>Creates the command family over the model context and the state machine.</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine;
       const ACommander: TWarCommander);
   end;

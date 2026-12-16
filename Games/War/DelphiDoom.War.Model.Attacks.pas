@@ -34,6 +34,7 @@ type
     FCombat: TWarCombat;
     FProjectiles: TWarProjectiles;
   public
+    /// <summary>Creates the attack handler over the model context, the state machine and the combat logic.</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine; const ACombat: TWarCombat);
     /// <summary>What a shot throws; the projectiles need the blows of this class for their impact, so it is given after</summary>
     property Projectiles: TWarProjectiles read FProjectiles write FProjectiles;

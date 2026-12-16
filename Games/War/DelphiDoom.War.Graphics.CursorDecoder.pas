@@ -23,6 +23,7 @@ type
   /// </summary>
   TWarCursorDecoder = class
   public
+    /// <summary>Decodes raw cursor data into a cursor, using the color lookup.</summary>
     class function Decode(AIndex: Integer; const ARaw: TBytes; const ALookup: TWarColorLookup): TWarCursor; static;
   end;
 

@@ -45,18 +45,31 @@ type
     procedure BoobusGroundReact(AObject: PKeenObject);
     procedure BoobusAirReact(AObject: PKeenObject);
   public
+    /// <summary>Creates the Act 2 action group bound to the given action context.</summary>
     constructor Create(const AContext: IKeenActionContext);
+    /// <summary>Runs the think routine of an Act 2 action; returns True when the action belongs to this group.</summary>
     function TryThink(AAction: Word; AObject: PKeenObject): Boolean;
+    /// <summary>Runs the contact routine of an Act 2 action; returns True when the action belongs to this group.</summary>
     function TryContact(AAction: Word; AObject, AOther: PKeenObject): Boolean;
+    /// <summary>Runs the react routine of an Act 2 action; returns True when the action belongs to this group.</summary>
     function TryReact(AAction: Word; AObject: PKeenObject): Boolean;
+    /// <summary>Spawns a Tater Trooper enemy at the given tile.</summary>
     procedure SpawnTater(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Cart enemy at the given tile.</summary>
     procedure SpawnCart(ATileX, ATileY: Integer);
+    /// <summary>Spawns a French Tater enemy at the given tile.</summary>
     procedure SpawnFrenchy(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Melon enemy at the given tile with the given direction.</summary>
     procedure SpawnMelon(ATileX, ATileY, ADirection: Integer);
+    /// <summary>Spawns a Squasher enemy at the given tile.</summary>
     procedure SpawnSquasher(ATileX, ATileY: Integer);
+    /// <summary>Spawns an Apple enemy at the given tile.</summary>
     procedure SpawnApel(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Pea Pod enemy at the given tile.</summary>
     procedure SpawnPeaPod(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Pea Brain enemy at the given tile.</summary>
     procedure SpawnPeaBrain(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Boobus enemy at the given tile.</summary>
     procedure SpawnBoobus(ATileX, ATileY: Integer);
   end;
 

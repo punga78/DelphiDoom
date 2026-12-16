@@ -18,14 +18,21 @@ type
   /// <summary>IXcomFileSystem on the disk (the file functions of CrossPlatform)</summary>
   TXcomDiskFileSystem = class(TInterfacedObject, IXcomFileSystem, IXcomAtomicFiles)
   public
+    /// <summary>Tells whether a file exists on disk.</summary>
     function FileExists(const APath: string): Boolean;
+    /// <summary>Tells whether a folder exists on disk.</summary>
     function FolderExists(const APath: string): Boolean;
+    /// <summary>Reads the whole file into a byte array.</summary>
     function ReadAll(const APath: string): TBytes;
+    /// <summary>Writes the byte array to a file, replacing its content.</summary>
     procedure WriteAll(const APath: string; const ABytes: TBytes);
+    /// <summary>Lists the entries of a folder that have the given extension.</summary>
     function FolderContents(const AFolder, AExtension: string): TArray<string>;
     /// <summary>MoveFileEx with MOVEFILE_REPLACE_EXISTING: on the same volume the file is replaced in one step</summary>
     procedure ReplaceFile(const ASource, ADestination: string);
+    /// <summary>Copies a file to another path.</summary>
     procedure CopyFile(const ASource, ADestination: string);
+    /// <summary>Deletes a file.</summary>
     procedure DeleteFile(const APath: string);
   end;
 

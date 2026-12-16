@@ -27,6 +27,7 @@ type
     FId: Word;
     FTrees: TList<TWarTree>;
   public
+    /// <summary>Creates a forest with the given identifier.</summary>
     constructor Create(AId: Word);
     destructor Destroy; override;
     /// <summary>we_getTreeAtTile: the index of the first tree of the tile, -1 if there is none</summary>
@@ -35,6 +36,7 @@ type
     function HasTreeAt(AX, AY: Integer): Boolean;
     /// <summary>we_getTreeAtTile</summary>
     function TryGetTreeAt(AX, AY: Integer; out ATree: TWarTree): Boolean;
+    /// <summary>Identifier of the forest.</summary>
     property Id: Word read FId;
     /// <summary>The trees in the order of the original (the list belongs to the forest)</summary>
     property Trees: TList<TWarTree> read FTrees;

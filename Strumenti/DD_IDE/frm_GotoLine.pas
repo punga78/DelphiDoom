@@ -21,6 +21,7 @@ type
     btnGoto: TButton;
     lblLineNumber: TLabel;
     lblCharNumber: TLabel;
+    /// <summary>Puts the focus on the line number box</summary>
     procedure FormShow(Sender: TObject);
   private
     function GetCaret: TBufferCoord;
@@ -32,8 +33,11 @@ type
     { Private declarations }
   public
     { Public declarations }
+    /// <summary>The column to go to</summary>
     property Char : Integer read GetChar write SetChar;
+    /// <summary>The line to go to</summary>
     property Line : Integer read GetLine write setLine;
+    /// <summary>The line and the column to go to</summary>
     property CaretXY:TBufferCoord read GetCaret write SetCaret;
   end;
 

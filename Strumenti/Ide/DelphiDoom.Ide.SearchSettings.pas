@@ -34,9 +34,12 @@ type
     RegularExpression: Boolean;
     SearchText: string;
     ReplaceText: string;
+    /// <summary>Creates the settings with empty histories</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>The texts searched for</summary>
     property SearchHistory: TIdeSearchHistory read FSearchHistory;
+    /// <summary>The texts replaced with</summary>
     property ReplaceHistory: TIdeSearchHistory read FReplaceHistory;
   end;
 

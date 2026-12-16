@@ -34,26 +34,47 @@ type
     FEpisode: Integer;
     FMap: Integer;
   public
+    /// <summary>Creates the race state with default values.</summary>
     constructor Create;
+    /// <summary>Returns the status of the race.</summary>
     function GetStatus: TRacingStatus;
+    /// <summary>Returns the type of car of the race.</summary>
     function GetCarType: TRacingCarType;
+    /// <summary>Returns the type of game.</summary>
     function GetGameType: TRacingGameType;
+    /// <summary>Returns the type of transmission.</summary>
     function GetTransmissionType: Integer;
+    /// <summary>Returns the number of laps.</summary>
     function GetNumLaps: Integer;
+    /// <summary>Returns the time of the race.</summary>
     function GetRaceTime: Integer;
+    /// <summary>Returns the time of the level.</summary>
     function GetLevelTime: Integer;
+    /// <summary>Returns the skill.</summary>
     function GetSkill: TRacingSkill;
+    /// <summary>Returns the episode.</summary>
     function GetEpisode: Integer;
+    /// <summary>Returns the map.</summary>
     function GetMap: Integer;
+    /// <summary>Sets the status of the race.</summary>
     procedure SetStatus(AValue: TRacingStatus);
+    /// <summary>Sets the type of car.</summary>
     procedure SetCarType(AValue: TRacingCarType);
+    /// <summary>Sets the type of game.</summary>
     procedure SetGameType(AValue: TRacingGameType);
+    /// <summary>Sets the type of transmission.</summary>
     procedure SetTransmissionType(AValue: Integer);
+    /// <summary>Sets the number of laps.</summary>
     procedure SetNumLaps(AValue: Integer);
+    /// <summary>Sets the time of the race.</summary>
     procedure SetRaceTime(AValue: Integer);
+    /// <summary>Sets the time of the level.</summary>
     procedure SetLevelTime(AValue: Integer);
+    /// <summary>Sets the skill.</summary>
     procedure SetSkill(AValue: TRacingSkill);
+    /// <summary>Sets the episode.</summary>
     procedure SetEpisode(AValue: Integer);
+    /// <summary>Sets the map.</summary>
     procedure SetMap(AValue: Integer);
   end;
 

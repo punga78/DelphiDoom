@@ -60,38 +60,67 @@ type
     constructor Create;
     /// <summary>Mod::loadConstants: the values that the node has replace the ones there are</summary>
     procedure Load(const ANode: IYamlNode; const AOffsets: TXcomModOffsets);
+    /// <summary>Gets the door open.</summary>
     property DoorOpen: Integer read FDoorOpen;
+    /// <summary>Gets the sliding door open.</summary>
     property SlidingDoorOpen: Integer read FSlidingDoorOpen;
+    /// <summary>Gets the sliding door close.</summary>
     property SlidingDoorClose: Integer read FSlidingDoorClose;
+    /// <summary>Gets the small explosion.</summary>
     property SmallExplosion: Integer read FSmallExplosion;
+    /// <summary>Gets the large explosion.</summary>
     property LargeExplosion: Integer read FLargeExplosion;
+    /// <summary>Gets the explosion offset.</summary>
     property ExplosionOffset: Integer read FExplosionOffset;
+    /// <summary>Gets the smoke offset.</summary>
     property SmokeOffset: Integer read FSmokeOffset;
+    /// <summary>Gets the underwater smoke offset.</summary>
     property UnderwaterSmokeOffset: Integer read FUnderwaterSmokeOffset;
+    /// <summary>Gets the item drop.</summary>
     property ItemDrop: Integer read FItemDrop;
+    /// <summary>Gets the item throw.</summary>
     property ItemThrow: Integer read FItemThrow;
+    /// <summary>Gets the item reload.</summary>
     property ItemReload: Integer read FItemReload;
+    /// <summary>Gets the walk offset.</summary>
     property WalkOffset: Integer read FWalkOffset;
+    /// <summary>Gets the flying sound.</summary>
     property FlyingSound: Integer read FFlyingSound;
+    /// <summary>Gets the button press.</summary>
     property ButtonPress: Integer read FButtonPress;
     /// <summary>WINDOW_POPUP: AIndex is 0 to 2</summary>
     property WindowPopup[AIndex: Integer]: Integer read GetWindowPopup;
+    /// <summary>Gets the ufo fire.</summary>
     property UfoFire: Integer read FUfoFire;
+    /// <summary>Gets the ufo hit.</summary>
     property UfoHit: Integer read FUfoHit;
+    /// <summary>Gets the ufo crash.</summary>
     property UfoCrash: Integer read FUfoCrash;
+    /// <summary>Gets the ufo explode.</summary>
     property UfoExplode: Integer read FUfoExplode;
+    /// <summary>Gets the interceptor hit.</summary>
     property InterceptorHit: Integer read FInterceptorHit;
+    /// <summary>Gets the interceptor explode.</summary>
     property InterceptorExplode: Integer read FInterceptorExplode;
+    /// <summary>Gets the geoscape cursor.</summary>
     property GeoscapeCursor: Integer read FGeoscapeCursor;
+    /// <summary>Gets the basescape cursor.</summary>
     property BasescapeCursor: Integer read FBasescapeCursor;
+    /// <summary>Gets the battlescape cursor.</summary>
     property BattlescapeCursor: Integer read FBattlescapeCursor;
+    /// <summary>Gets the ufopaedia cursor.</summary>
     property UfopaediaCursor: Integer read FUfopaediaCursor;
+    /// <summary>Gets the graphs cursor.</summary>
     property GraphsCursor: Integer read FGraphsCursor;
+    /// <summary>Gets the damage range.</summary>
     property DamageRange: Integer read FDamageRange;
+    /// <summary>Gets the explosive damage range.</summary>
     property ExplosiveDamageRange: Integer read FExplosiveDamageRange;
     /// <summary>FIRE_DAMAGE_RANGE: AIndex is 0 or 1</summary>
     property FireDamageRange[AIndex: Integer]: Integer read GetFireDamageRange;
+    /// <summary>Gets the debrief music good.</summary>
     property DebriefMusicGood: string read FDebriefMusicGood;
+    /// <summary>Gets the debrief music bad.</summary>
     property DebriefMusicBad: string read FDebriefMusicBad;
   end;
 

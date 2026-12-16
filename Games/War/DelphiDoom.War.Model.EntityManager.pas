@@ -29,6 +29,7 @@ type
     FContext: TWarModelContext;
     FMachine: TWarStateMachine;
   public
+    /// <summary>Creates the entity manager over the model context and the state machine.</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine);
     /// <summary>
     ///   we_createUnit: a unit, building, gold mine or corpse at the tile (X, Y), with its hit points, mana and weapon from

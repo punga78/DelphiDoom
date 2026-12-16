@@ -34,8 +34,10 @@ type
   public
     /// <param name="ASoldiers">The soldiers with new medals (_soldiersCommended)</param>
     /// <param name="ARules">Mod::getCommendationsList</param>
+    /// <summary>Creates the screen that shows the commendations of the soldiers.</summary>
     constructor Create(AHost: TXcomStateHost; const ASoldiers: TList<TXcomSoldier>;
       const ARules: TXcomStringMap<TXcomRuleCommendations>);
+    /// <summary>The list of commendations.</summary>
     property List: TXcomTextList read FList;
   end;
 

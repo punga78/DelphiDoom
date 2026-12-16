@@ -26,7 +26,9 @@ type
   strict private
     FFiles: IKeenDataFiles;
   public
+    /// <summary>Creates the help texts reader over the data files.</summary>
     constructor Create(const AFiles: IKeenDataFiles);
+    /// <summary>Reads the help text with the given index; returns False when it is not available.</summary>
     function TryGetText(AIndex: Integer; out AText: TBytes): Boolean;
   end;
 

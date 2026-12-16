@@ -20,6 +20,7 @@ type
   strict private
     FVersionText: string;
   public
+    /// <summary>Creates the state that opens the main menu.</summary>
     constructor Create(AHost: TXcomStateHost; const AVersionText: string);
     procedure Init; override;
   end;

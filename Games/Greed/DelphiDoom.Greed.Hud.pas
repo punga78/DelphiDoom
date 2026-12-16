@@ -155,6 +155,7 @@ type
     procedure SetTotalEffectTime(ATics: Integer);
     /// <summary>ChangeViewSize of utils.pas without the renderer: the size changes by one inside 0 .. 4 and the display is reset</summary>
     procedure ChangeViewSize(AMakeLarger: Boolean);
+    /// <summary>Inventory of the player.</summary>
     property Inventory: TGreedInventory read FInventory;
   end;
 

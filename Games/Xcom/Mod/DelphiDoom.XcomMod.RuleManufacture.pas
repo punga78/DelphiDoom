@@ -31,15 +31,25 @@ type
     /// <summary>By default the project makes one item with its own name</summary>
     constructor Create(const AName: string);
     destructor Destroy; override;
+    /// <summary>Loads the manufacture rule from the given YAML node and sets its position in the list.</summary>
     procedure Load(const ANode: IYamlNode; AListOrder: Integer);
+    /// <summary>Gets the name.</summary>
     property Name: string read FName;
+    /// <summary>Gets the category.</summary>
     property Category: string read FCategory;
+    /// <summary>Gets the requirements.</summary>
     property Requirements: TArray<string> read FRequires;
+    /// <summary>Gets the required space.</summary>
     property RequiredSpace: Integer read FSpace;
+    /// <summary>Gets the manufacture time.</summary>
     property ManufactureTime: Integer read FTime;
+    /// <summary>Gets the manufacture cost.</summary>
     property ManufactureCost: Integer read FCost;
+    /// <summary>Gets the required items.</summary>
     property RequiredItems: TXcomStringMap<Integer> read FRequiredItems;
+    /// <summary>Gets the produced items.</summary>
     property ProducedItems: TXcomStringMap<Integer> read FProducedItems;
+    /// <summary>Gets the list order.</summary>
     property ListOrder: Integer read FListOrder;
   end;
 

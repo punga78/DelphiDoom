@@ -45,6 +45,7 @@ type
     Cutscene: string;
     ShowCraft: Boolean;
     ShowTarget: Boolean;
+    /// <summary>Returns the default briefing data used when the ruleset gives none.</summary>
     class function Default_: TXcomBriefingData; static;
   end;
 
@@ -109,51 +110,92 @@ type
     class function ReadBriefing(const ANode: IYamlNode; const ADefault: TXcomBriefingData)
       : TXcomBriefingData; static;
   public
+    /// <summary>Creates a new alien deployment instance.</summary>
     constructor Create(const AType: string);
     destructor Destroy; override;
     /// <summary>Loads the deployment from a YAML node; the marker icon moves by the offset of the mod when over 8</summary>
     procedure Load(const ANode: IYamlNode; const AOffsets: TXcomModOffsets);
+    /// <summary>Gets the deployment type.</summary>
     property DeploymentType: string read FType;
+    /// <summary>Gets the data.</summary>
     property Data: TArray<TXcomDeploymentData> read FData;
+    /// <summary>Gets the width.</summary>
     property Width: Integer read FWidth;
     /// <summary>The size of the map along its length (getLength)</summary>
     property MapLength: Integer read FLength;
+    /// <summary>Gets the height.</summary>
     property Height: Integer read FHeight;
+    /// <summary>Gets the civilians.</summary>
     property Civilians: Integer read FCivilians;
+    /// <summary>Gets the terrains.</summary>
     property Terrains: TArray<string> read FTerrains;
+    /// <summary>Gets the music.</summary>
     property Music: TArray<string> read FMusic;
+    /// <summary>Gets the shade.</summary>
     property Shade: Integer read FShade;
+    /// <summary>Gets the next stage.</summary>
     property NextStage: string read FNextStage;
+    /// <summary>Gets the race.</summary>
     property Race: string read FRace;
+    /// <summary>Gets the script.</summary>
     property Script: string read FScript;
+    /// <summary>Gets the final destination flag.</summary>
     property FinalDestination: Boolean read FFinalDestination;
+    /// <summary>Gets the is alien base flag.</summary>
     property IsAlienBase: Boolean read FIsAlienBase;
+    /// <summary>Gets the win cutscene.</summary>
     property WinCutscene: string read FWinCutscene;
+    /// <summary>Gets the lose cutscene.</summary>
     property LoseCutscene: string read FLoseCutscene;
+    /// <summary>Gets the abort cutscene.</summary>
     property AbortCutscene: string read FAbortCutscene;
+    /// <summary>Gets the alert.</summary>
     property Alert: string read FAlert;
+    /// <summary>Gets the alert background.</summary>
     property AlertBackground: string read FAlertBackground;
+    /// <summary>Gets the briefing data.</summary>
     property BriefingData: TXcomBriefingData read FBriefingData;
+    /// <summary>Gets the marker name.</summary>
     property MarkerName: string read FMarkerName;
+    /// <summary>Gets the objective popup.</summary>
     property ObjectivePopup: string read FObjectivePopup;
+    /// <summary>Gets the objective complete text.</summary>
     property ObjectiveCompleteText: string read FObjectiveCompleteText;
+    /// <summary>Gets the objective failed text.</summary>
     property ObjectiveFailedText: string read FObjectiveFailedText;
+    /// <summary>Gets the gen mission.</summary>
     property GenMission: TXcomWeightedOptions read FGenMission;
+    /// <summary>Gets the marker icon.</summary>
     property MarkerIcon: Integer read FMarkerIcon;
+    /// <summary>Gets the duration min.</summary>
     property DurationMin: Integer read FDurationMin;
+    /// <summary>Gets the duration max.</summary>
     property DurationMax: Integer read FDurationMax;
+    /// <summary>Gets the min depth.</summary>
     property MinDepth: Integer read FMinDepth;
+    /// <summary>Gets the max depth.</summary>
     property MaxDepth: Integer read FMaxDepth;
+    /// <summary>Gets the gen mission frequency.</summary>
     property GenMissionFrequency: Integer read FGenMissionFrequency;
+    /// <summary>Gets the objective type.</summary>
     property ObjectiveType: Integer read FObjectiveType;
+    /// <summary>Gets the objectives required.</summary>
     property ObjectivesRequired: Integer read FObjectivesRequired;
+    /// <summary>Gets the objective complete score.</summary>
     property ObjectiveCompleteScore: Integer read FObjectiveCompleteScore;
+    /// <summary>Gets the objective failed score.</summary>
     property ObjectiveFailedScore: Integer read FObjectiveFailedScore;
+    /// <summary>Gets the despawn penalty.</summary>
     property DespawnPenalty: Integer read FDespawnPenalty;
+    /// <summary>Gets the points.</summary>
     property Points: Integer read FPoints;
+    /// <summary>Gets the turn limit.</summary>
     property TurnLimit: Integer read FTurnLimit;
+    /// <summary>Gets the cheat turn.</summary>
     property CheatTurn: Integer read FCheatTurn;
+    /// <summary>Gets the chrono trigger.</summary>
     property ChronoTrigger: Integer read FChronoTrigger;
+    /// <summary>Gets the escape type.</summary>
     property EscapeType: Integer read FEscapeType;
   end;
 

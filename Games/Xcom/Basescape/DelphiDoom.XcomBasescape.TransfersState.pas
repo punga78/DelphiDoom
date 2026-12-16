@@ -30,7 +30,9 @@ type
     procedure OkClick(AAction: TXcomAction);
   public
     /// <param name="ABase">The base (not owned)</param>
+    /// <summary>Creates the screen that lists the transfers in progress.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase);
+    /// <summary>The list of transfers.</summary>
     property List: TXcomTextList read FList;
   end;
 

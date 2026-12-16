@@ -43,6 +43,7 @@ type
     FSprites: TGreedLinkedPool<TGreedSprite>;
     function StopsBullets(AWall, AFlags: TGreedPlane; ASpot: Integer): Boolean; inline;
   public
+    /// <summary>Creates the scan over the game state and a random source.</summary>
     constructor Create(const AState: TGreedGameState; const ARandom: IGreedRandom);
     /// <summary>ScanX: along the row, east then west. 2 target, 1 a sprite in the way to the west, 0 nothing</summary>
     function ScanX(ASprite: PGreedSprite; ALimit, AX1, AY1, AX2, AY2: Integer;

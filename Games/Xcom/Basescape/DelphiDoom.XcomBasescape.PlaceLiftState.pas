@@ -34,8 +34,10 @@ type
     FFirst: Boolean;
     procedure ViewClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the screen that places the access lift of a base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; AGlobe: TXcomGlobe;
       const ANavigator: IXcomBasescapeNavigator; AFirst: Boolean = False);
+    /// <summary>The view of the base.</summary>
     property View: TXcomBaseView read FView;
     /// <summary>Puts the lift at the selected square (the click of the view)</summary>
     procedure PlaceAt(AX, AY: Integer);

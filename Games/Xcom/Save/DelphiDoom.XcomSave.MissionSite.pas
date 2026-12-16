@@ -29,6 +29,7 @@ type
   public
     /// <param name="ARules">Required: nil is EXcomSaveException (a null pointer in the C++)</param>
     /// <param name="ADeployment">Required: nil is EXcomSaveException</param>
+    /// <summary>Creates a new mission site instance.</summary>
     constructor Create(const ARules: IXcomMissionRule; const ADeployment: IXcomDeploymentRule);
     procedure Load(const ANode: IYamlNode); override;
     function Save: IYamlNode; override;
@@ -37,14 +38,21 @@ type
     function MarkerName: string; override;
     /// <summary>-1 while not detected, 5 without a marker icon, else the icon of the deployment</summary>
     function Marker: Integer; override;
+    /// <summary>Gets the rules.</summary>
     property Rules: IXcomMissionRule read FRules;
+    /// <summary>Gets the deployment.</summary>
     property Deployment: IXcomDeploymentRule read FDeployment;
+    /// <summary>Gets or sets the texture.</summary>
     property Texture: Integer read FTexture write FTexture;
     /// <summary>size_t of the C++: 32 bits like the golden</summary>
     property SecondsRemaining: Cardinal read FSecondsRemaining write FSecondsRemaining;
+    /// <summary>Gets or sets the alien race.</summary>
     property AlienRace: string read FRace write FRace;
+    /// <summary>Gets or sets the city.</summary>
     property City: string read FCity write FCity;
+    /// <summary>Gets or sets the in battlescape flag.</summary>
     property InBattlescape: Boolean read FInBattlescape write FInBattlescape;
+    /// <summary>Gets or sets the detected flag.</summary>
     property Detected: Boolean read FDetected write FDetected;
   end;
 

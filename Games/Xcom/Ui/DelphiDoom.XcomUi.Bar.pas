@@ -26,21 +26,31 @@ type
     FValue2: Double;
     FSecondOnTop: Boolean;
   public
+    /// <summary>Creates a bar of the given size at the given position.</summary>
     constructor Create(AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     procedure SetColor(AColor: Byte); override;
     function GetColor: Byte; override;
     procedure SetSecondaryColor(AColor: Byte); override;
+    /// <summary>Returns the secondary color of the bar, used for the second value.</summary>
     function GetSecondaryColor: Byte;
     procedure SetBorderColor(AColor: Byte); override;
+    /// <summary>Sets the scale factor applied to the values when drawing.</summary>
     procedure SetScale(AScale: Double);
+    /// <summary>Returns the scale factor applied to the values.</summary>
     function GetScale: Double;
+    /// <summary>Sets the maximum value represented by a full bar.</summary>
     procedure SetMax(AMax: Double);
+    /// <summary>Returns the maximum value of the bar.</summary>
     function GetMax: Double;
     /// <summary>A negative value is stored as 0</summary>
     procedure SetValue(AValue: Double);
+    /// <summary>Returns the first value of the bar.</summary>
     function GetValue: Double;
+    /// <summary>Sets the second value, which is clamped at zero.</summary>
     procedure SetValue2(AValue: Double);
+    /// <summary>Returns the second value of the bar.</summary>
     function GetValue2: Double;
+    /// <summary>Sets whether the second value is drawn over the first.</summary>
     procedure SetSecondValueOnTop(AOnTop: Boolean);
     procedure Draw; override;
   end;

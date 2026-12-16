@@ -20,6 +20,7 @@ type
   /// </summary>
   TXcomWinDisplayModes = class(TInterfacedObject, IXcomDisplayModes)
   public
+    /// <summary>Enumerates the display modes of the system.</summary>
     function Modes: TArray<TXcomDisplayMode>;
   end;
 

@@ -24,10 +24,15 @@ type
   public
     /// <summary>With the table of the original (DelphiDoom.War.Campaign.Data)</summary>
     constructor Create; overload;
+    /// <summary>Creates the campaign catalog from the per-map campaign data.</summary>
     constructor Create(const AData: TArray<TWarCampaignMapData>); overload;
+    /// <summary>Returns the campaign data of the map type.</summary>
     function GetData(AMapType: Integer): TWarCampaignMapData;
+    /// <summary>Finds the map type for a race and mission number and returns whether it exists.</summary>
     function TryGetMapType(ARace: TWarRace; AMission: Integer; out AMapType: Integer): Boolean;
+    /// <summary>Returns the map type of the level at the given index.</summary>
     function MapTypeOfLevel(AIndex: Integer): Integer;
+    /// <summary>Tells whether the level at the given index is the last level of the demo.</summary>
     function IsDemoLastLevel(AIndex: Integer): Boolean;
   end;
 

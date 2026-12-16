@@ -26,6 +26,7 @@ type
     FToggleKey: Integer;
     procedure Update;
   public
+    /// <summary>Creates the counter that shows the frames per second measured with the clock.</summary>
     constructor Create(const AClock: IClock; AWidth, AHeight, AX, AY: Integer; AVisible: Boolean;
       AToggleKey: Integer);
     destructor Destroy; override;

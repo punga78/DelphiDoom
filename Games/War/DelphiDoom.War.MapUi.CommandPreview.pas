@@ -35,6 +35,7 @@ type
     FState: TWarMapCommandState;
     procedure Draw(const AInput: IWarUiInput; ASizeX, ASizeY: Integer);
   public
+    /// <summary>Creates the command preview over the render transform and the camera.</summary>
     constructor Create(const ATransform: TWarRenderTransform; const ACamera: TWarMapCamera;
       const AContext: TWarModelContext; const ACommands: TWarCommands; const AState: TWarMapCommandState);
     /// <summary>renderCommand: draws nothing unless the command waiting is a building, a road or a wall</summary>

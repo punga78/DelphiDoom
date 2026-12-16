@@ -37,6 +37,7 @@ type
   /// </summary>
   TKeenSaveFormat = class
   public
+    /// <summary>Detects the version of the saved game format of the given bytes.</summary>
     class function Detect(const ABytes: TBytes): TKeenSaveVersion; static;
     /// <summary>How long the header is in a format: 40 bytes, 39 for the first format of this port</summary>
     class function HeaderSize(AVersion: TKeenSaveVersion): Integer; static;

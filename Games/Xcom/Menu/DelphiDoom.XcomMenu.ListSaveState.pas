@@ -36,8 +36,11 @@ type
     procedure UpdateList; override;
     procedure SavePress(AAction: TXcomAction); override;
   public
+    /// <summary>Creates the list of the saved games to save over.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin);
+    /// <summary>Edit where the name of the new save is typed.</summary>
     property Edit: TXcomTextEdit read FEdtSave;
+    /// <summary>Button that saves the game.</summary>
     property SaveButton: TXcomTextButton read FBtnSaveGame;
   end;
 

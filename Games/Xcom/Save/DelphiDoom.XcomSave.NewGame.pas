@@ -40,6 +40,7 @@ type
     procedure AdjustFunding(const ASave: TXcomSavedGame);
     procedure BuildSave(const ASave: TXcomSavedGame);
   public
+    /// <summary>Creates a new new game instance.</summary>
     constructor Create(const ARuleset: TXcomRuleset; const ARules: TXcomRulesetRules;
       const ASettings: IXcomSaveSettings; const ARandom: IXcomRandom);
     /// <summary>

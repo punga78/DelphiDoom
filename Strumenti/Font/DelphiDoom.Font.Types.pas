@@ -86,7 +86,9 @@ type
     Colors: TArray<Cardinal>;
     FirstIndex: Integer;
     LastIndex: Integer;
+    /// <summary>Creates a palette selection from 256 colors and the range of indices that may be used</summary>
     class function Create(const AColors: TArray<Cardinal>; AFirstIndex, ALastIndex: Integer): TFontPaletteSelection; static;
+    /// <summary>Tells whether the palette has 256 colors and the range is inside it</summary>
     function IsValid: Boolean;
   end;
 
@@ -102,6 +104,7 @@ type
     DefaultOffsets: Boolean;
     OffsetX: Integer;
     OffsetY: Integer;
+    /// <summary>Creates export options with the given offsets of the patch</summary>
     class function Create(AFixedPitch, APerlinNoise, ASolid: Boolean; AOffsetX, AOffsetY: Integer): TFontExportOptions; static;
     /// <summary>The same options with the default offsets of the patch (OffsetX and OffsetY are not used)</summary>
     class function CreateWithDefaultOffsets(AFixedPitch, APerlinNoise, ASolid: Boolean): TFontExportOptions; static;
@@ -116,8 +119,11 @@ type
     Prefix: string;
     FixedPitch: Boolean;
     PerlinNoise: Boolean;
+    /// <summary>Creates a request for one lump with the given text</summary>
     class function ForText(const AText: string; AFixedPitch, APerlinNoise: Boolean): TFontGenerationRequest; static;
+    /// <summary>Creates a request for the ASCII characters one lump each, named from the prefix</summary>
     class function ForCharacters(const APrefix: string; AFixedPitch, APerlinNoise: Boolean): TFontGenerationRequest; static;
+    /// <summary>Creates a request for the digits one lump each, named from the prefix</summary>
     class function ForDigits(const APrefix: string; AFixedPitch, APerlinNoise: Boolean): TFontGenerationRequest; static;
   end;
 

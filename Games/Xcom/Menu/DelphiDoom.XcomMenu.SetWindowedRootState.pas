@@ -36,6 +36,7 @@ type
     procedure OkClick(AAction: TXcomAction);
     procedure CancelClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the state that sets the windowed mode; the handler runs when it is cancelled.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const AOnCancel: TXcomNotify);
   end;
 

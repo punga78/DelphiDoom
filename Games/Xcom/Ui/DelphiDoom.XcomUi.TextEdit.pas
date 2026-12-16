@@ -48,31 +48,44 @@ type
     procedure MousePress(AAction: TXcomAction); override;
     procedure KeyboardPress(AAction: TXcomAction); override;
   public
+    /// <summary>Creates a text edit of the given size and position owned by the state.</summary>
     constructor Create(AState: TXcomState; AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     destructor Destroy; override;
     procedure Handle(AAction: TXcomAction); override;
     procedure SetFocus(AFocus: Boolean); overload; override;
+    /// <summary>Gives or removes the focus, and optionally makes the edit modal.</summary>
     procedure SetFocus(AFocus, AModal: Boolean); reintroduce; overload;
+    /// <summary>Selects the big font.</summary>
     procedure SetBig;
+    /// <summary>Selects the small font.</summary>
     procedure SetSmall;
     procedure InitText(ABig, ASmall: TXcomFont; ALanguage: TXcomLanguage); override;
+    /// <summary>Sets the text.</summary>
     procedure SetText(const AText: string);
+    /// <summary>Returns the text.</summary>
     function GetText: string;
+    /// <summary>Sets whether the text wraps.</summary>
     procedure SetWordWrap(AWrap: Boolean);
+    /// <summary>Sets whether the text is drawn inverted.</summary>
     procedure SetInvert(AInvert: Boolean);
     procedure SetHighContrast(AContrast: Boolean); override;
+    /// <summary>Sets the horizontal alignment.</summary>
     procedure SetAlign(AAlign: TXcomTextHAlign);
+    /// <summary>Sets the vertical alignment.</summary>
     procedure SetVerticalAlign(AAlign: TXcomTextVAlign);
+    /// <summary>Sets the kind of characters the edit accepts.</summary>
     procedure SetConstraint(AConstraint: TXcomTextEditConstraint);
     procedure SetColor(AColor: Byte); override;
     function GetColor: Byte; override;
     procedure SetSecondaryColor(AColor: Byte); override;
+    /// <summary>Returns the secondary color.</summary>
     function GetSecondaryColor: Byte;
     procedure SetPalette(AColors: PXcomColor; AFirst: Integer = 0; ACount: Integer = 256); override;
     procedure Think; override;
     procedure Draw; override;
     /// <summary>Surface::blit; on the screen the box also leaves its characters at the resolution of the display (issue 184)</summary>
     procedure Blit(ATarget: TXcomSurface); override;
+    /// <summary>Registers the handler called when the text changes.</summary>
     procedure OnChange(const AHandler: TXcomActionHandler);
   end;
 

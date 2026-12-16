@@ -140,48 +140,85 @@ type
     Frame_States1: TFrame_States;
     TabSheet9: TTabSheet;
     Frame_Sprites1: TFrame_Sprites;
+    /// <summary>Shows the about box</summary>
     procedure ActionAboutExecute(Sender: TObject);
+    /// <summary>Starts a new project</summary>
     procedure ActionNewProjectExecute(Sender: TObject);
+    /// <summary>Opens a project</summary>
     procedure ActionOpenProjectExecute(Sender: TObject);
+    /// <summary>Closes the window</summary>
     procedure ActionQuitExecute(Sender: TObject);
+    /// <summary>Redoes the last undone change</summary>
     procedure ActionRedoExecute(Sender: TObject);
+    /// <summary>Saves the project under a new name</summary>
     procedure ActionSaveAsExecute(Sender: TObject);
+    /// <summary>Saves the project</summary>
     procedure ActionSaveExecute(Sender: TObject);
+    /// <summary>Undoes the last change</summary>
     procedure ActionUndoExecute(Sender: TObject);
+    /// <summary>Asks to save the changes and cancels the close if the user wants to stay</summary>
     procedure FormCloseQuery(Sender: TObject; var ACanClose: boolean);
+    /// <summary>Sets up the library panel, the page of the library and the list of messages</summary>
     procedure FormCreate(Sender: TObject);
+    /// <summary>Asks the active script editor to go to a line</summary>
     procedure ActionGoToLineNumberExecute(Sender: TObject);
+    /// <summary>Shows the hint of the control under the mouse in the status bar</summary>
     procedure ApplicationEvents1Hint(Sender: TObject);
+    /// <summary>Asks for the actor lists to add to the project</summary>
     procedure Frame_ProjectManager1AddActorButton1Click(Sender: TObject);
+    /// <summary>Opens the editor of the item that is selected in the project tree</summary>
     procedure Frame_ProjectManager1TreeView1DblClick(Sender: TObject);
+    /// <summary>Asks for the scripts to add to the project</summary>
     procedure Frame_ProjectManager1AddScriptButton1Click(Sender: TObject);
+    /// <summary>Asks for the compiled scripts to add to the project</summary>
     procedure Frame_ProjectManager1AddCompiledScriptButton1Click(
       Sender: TObject);
+    /// <summary>Frees the tabs that were closed</summary>
     procedure ApplicationEvents1Idle(Sender: TObject; var ADone: Boolean);
+    /// <summary>Asks the active script editor to show the search dialog</summary>
     procedure ActionFindExecute(Sender: TObject);
+    /// <summary>Asks the active script editor to show the replace dialog</summary>
     procedure ActionReplaceExecute(Sender: TObject);
+    /// <summary>Asks the active script editor to search again</summary>
     procedure ActionSearchAgainExecute(Sender: TObject);
+    /// <summary>Allows the rename of the items of the project tree that the presenter allows</summary>
     procedure Frame_ProjectManager1TreeView1Editing(Sender: TObject;
       ANode: TTreeNode; var AAllowEdit: Boolean);
+    /// <summary>Renames the item of the project tree and gives back the name the presenter keeps</summary>
     procedure Frame_ProjectManager1TreeView1Edited(Sender: TObject;
       ANode: TTreeNode; var AText: String);
+    /// <summary>Draws a message of the list in the color of its kind</summary>
     procedure MessagesListBoxDrawItem(AControl: TWinControl; AIndex: Integer;
       ARect: TRect; AState: TOwnerDrawState); // stile-ok: S10 firma dell'evento VCL
+    /// <summary>Enables the commands of the edit menu when an editor is open</summary>
     procedure MenuItem3Click(Sender: TObject);
+    /// <summary>Deletes the item that is selected in the project tree</summary>
     procedure ActionProjectDeleteItemExecute(Sender: TObject);
+    /// <summary>Enables the command that generates the pk3 file when the project can make one</summary>
     procedure MenuItem10Click(Sender: TObject);
+    /// <summary>Generates the pk3 file of the project</summary>
     procedure GeneratePK31Click(Sender: TObject);
+    /// <summary>Copies the selected message</summary>
     procedure Copy1Click(Sender: TObject);
+    /// <summary>Empties the list of messages</summary>
     procedure Clearmessages1Click(Sender: TObject);
+    /// <summary>Saves the messages to a file</summary>
     procedure SaveMessages1Click(Sender: TObject);
+    /// <summary>Opens or closes the library panel</summary>
     procedure LibraryButton1Click(Sender: TObject);
+    /// <summary>Presses the library button when the panel is wide enough to show its page</summary>
     procedure LibraryPanelResize(Sender: TObject);
+    /// <summary>Frees the presenter and the services</summary>
     procedure FormDestroy(Sender: TObject);
+    /// <summary>Starts the drag of a tab</summary>
     procedure PageControl1MouseDown(Sender: TObject; AButton: TMouseButton;
       AShift: TShiftState; AX, AY: Integer);
+    /// <summary>Moves the tab to the place where it was dropped</summary>
     procedure PageControl1DragDrop(Sender, ASource: TObject; AX, AY: Integer);
+    /// <summary>Accepts a tab dragged over the tabs</summary>
     procedure PageControl1DragOver(Sender, ASource: TObject; AX, AY: Integer;
       AState: TDragState; var AAccept: Boolean);
+    /// <summary>Passes the choice of the game to the project manager</summary>
     procedure Frame_ProjectManager1GameTypeComboBoxChange(Sender: TObject);
   private
     FServices: TIdeServices;

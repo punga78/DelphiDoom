@@ -19,12 +19,18 @@ type
   ///   day ends it calls the five of the day, the hour, the 30 minutes, the 10 minutes and the 5 seconds
   /// </summary>
   IXcomGeoscapeSimulation = interface
+    /// <summary>Advances the simulation by five seconds.</summary>
     ['{91F3A0C6-2B58-4E7D-83A4-C5D06E1B7F29}']
     procedure Time5Seconds;
+    /// <summary>Advances the simulation by ten minutes.</summary>
     procedure Time10Minutes;
+    /// <summary>Advances the simulation by thirty minutes.</summary>
     procedure Time30Minutes;
+    /// <summary>Advances the simulation by one hour.</summary>
     procedure Time1Hour;
+    /// <summary>Advances the simulation by one day.</summary>
     procedure Time1Day;
+    /// <summary>Advances the simulation by one month.</summary>
     procedure Time1Month;
     /// <summary>
     ///   What GeoscapeState::init does when the first base gets its name, after the month is added to the saved

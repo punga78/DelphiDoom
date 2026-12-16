@@ -54,6 +54,7 @@ type
     /// <summary>Nothing is owned; the next effects, the debug render and the settings may be nil</summary>
     constructor Create(const AContext: TWarModelContext; const AEconomy: TWarEconomy; const ATarget: IWarMapCheatTarget;
       const ASettings: IWarGameSettings; const ADebugRender: IWarDebugRender; const ANext: IWarCheatEffects);
+    /// <summary>Applies the named cheat with its argument and returns the response text.</summary>
     function Apply(const AName: string; const AArgument: AnsiString): AnsiString;
   end;
 

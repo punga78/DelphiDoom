@@ -45,13 +45,21 @@ type
     procedure GroupSequence;
     function CheckedIndex(AIndex: Integer): Integer;
   public
+    /// <summary>Creates the track from the race and the geometry.</summary>
     constructor Create(const ARace: IRacingRaceState; const AGeometry: IRacingGeometry);
+    /// <summary>Takes the points of the track in the order of the map and orders them as a lap; false if there are none.</summary>
     function Load(const APoints: array of TRacingPathPoint): Boolean;
+    /// <summary>Returns the number of points of the path.</summary>
     function PathCount: Integer;
+    /// <summary>Returns a point of the path.</summary>
     function GetPath(AIndex: Integer): PRacingPath;
+    /// <summary>Returns the index of the point of the path that a car at the given position has to go to.</summary>
     function GetNextPath(AX, AY: TFixed): Integer;
+    /// <summary>Counts the laps and the times of a car.</summary>
     procedure Notify(var ACar: TRacingCarState);
+    /// <summary>Returns the times of the laps of a car.</summary>
     procedure GetLapTimes(const ACar: TRacingCarState; out ATimes: TRacingLapTimes);
+    /// <summary>Calculates the position in the race of each car.</summary>
     function CalculatePositions(const ACars: array of TRacingPositionInput): TArray<TRacingPositionItem>;
   end;
 

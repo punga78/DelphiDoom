@@ -18,10 +18,13 @@ type
   /// <summary>The only place that knows the classes behind the contracts of the font library</summary>
   TFontFactory = class sealed
   public
+    /// <summary>Creates the composer that draws a text with the given rasterizer</summary>
     class function CreateTextComposer(const ARasterizer: IFontRasterizer): IFontTextComposer; static;
+    /// <summary>Creates the composer that draws the grid of characters with the given rasterizer</summary>
     class function CreateGridComposer(const ARasterizer: IFontRasterizer): IFontGridComposer; static;
     /// <summary>The exporter with the nearest color search of the palette library and the patch writer of the imaging library</summary>
     class function CreateExporter(const ARasterizer: IFontRasterizer): IFontExporter; static;
+    /// <summary>Creates a WAD generator that exports with the given rasterizer and writes lumps into the builder</summary>
     /// <param name="ABuilder">The builder that the WAD is made with (the WAD library makes one)</param>
     class function CreateWadGenerator(const ARasterizer: IFontRasterizer;
       const ABuilder: IWadBuilder): IFontWadGenerator; static;

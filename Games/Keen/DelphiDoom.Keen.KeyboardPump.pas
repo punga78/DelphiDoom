@@ -27,7 +27,9 @@ type
     FInput: IKeenInput;
     FPrevious: TKeyStates;
   public
+    /// <summary>Creates the pump forwarding keyboard device events to the input service.</summary>
     constructor Create(const AKeyboard: IKeyboardDevice; const AInput: IKeenInput);
+    /// <summary>Forwards the pending keyboard events to the input service.</summary>
     procedure Pump;
     /// <summary>The scan code of a virtual key and whether it has the prefix $E0; 0 when the key has none</summary>
     class function ScanOf(AVirtualKey: Integer; out AExtended: Boolean): Byte; static;

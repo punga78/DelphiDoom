@@ -35,9 +35,11 @@ type
     procedure FillProjectList;
   public
     /// <param name="ABase">The base (not owned)</param>
+    /// <summary>Creates the screen that lists the research projects that can be started.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase);
     destructor Destroy; override;
     procedure Init; override;
+    /// <summary>The list of projects.</summary>
     property List: TXcomTextList read FLstResearch;
   end;
 

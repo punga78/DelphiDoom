@@ -24,9 +24,13 @@ type
     FMap: TXcomFileMap;
     FParser: IYamlParser;
   public
+    /// <summary>Creates the mod file access over a file map and a YAML parser.</summary>
     constructor Create(AMap: TXcomFileMap; const AParser: IYamlParser);
+    /// <summary>Lists the entries of a virtual folder.</summary>
     function FolderContents(const AVirtualFolder: string): TArray<string>;
+    /// <summary>Loads and parses a virtual file as YAML.</summary>
     function LoadYaml(const AVirtualFile: string): IYamlNode;
+    /// <summary>Loads the raw bytes of a virtual file.</summary>
     function LoadBytes(const AVirtualFile: string): TBytes;
   end;
 

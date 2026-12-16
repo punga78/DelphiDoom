@@ -28,10 +28,15 @@ type
   strict private
     FServices: TWarSceneServices;
   public
+    /// <summary>Creates the factory over the scene services.</summary>
     constructor Create(const AServices: TWarSceneServices);
+    /// <summary>Creates the Blizzard logo scene.</summary>
     function CreateBlizzard: IWarScene;
+    /// <summary>Creates the main menu scene.</summary>
     function CreateMainMenu: IWarScene;
+    /// <summary>Creates the introduction scene.</summary>
     function CreateIntroduction: IWarScene;
+    /// <summary>Creates the briefing scene for the race and the map type.</summary>
     function CreateBriefing(ARace: TWarRace; AMapType: Integer): IWarScene;
     /// <summary>
     ///   Lets go of the services: the owner calls it before it frees the manager, that is the host the services hold

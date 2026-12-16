@@ -42,6 +42,7 @@ type
     /// <param name="ATask">The loading; the state owns it</param>
     /// <param name="ADosPath">What CrossPlatform::getDosPath gives, for the first line</param>
     /// <param name="AVersionText">OPENXCOM_VERSION_SHORT and OPENXCOM_VERSION_GIT, as they are written on the screen</param>
+    /// <summary>Creates the startup state that waits for the load task and shows the version text.</summary>
     constructor Create(AHost: TXcomStateHost; ATask: TXcomGameLoadTask; const ADosPath, AVersionText: string);
     destructor Destroy; override;
     procedure Init; override;

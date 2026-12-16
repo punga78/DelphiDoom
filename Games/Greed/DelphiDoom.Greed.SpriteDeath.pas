@@ -82,6 +82,7 @@ type
     FHost: IGreedDeathHost;
     procedure Corpse(var ASprite: TGreedSprite; ADeathSound: Integer);
   public
+    /// <summary>Creates the death handling over the sprites and a host.</summary>
     constructor Create(ASprites: TGreedLinkedPool<TGreedSprite>; const AHost: IGreedDeathHost);
     /// <summary>The sprite at AIndex of the pool dies (the weapon of the original is not used)</summary>
     procedure Kill(AIndex: Integer);

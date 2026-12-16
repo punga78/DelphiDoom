@@ -30,6 +30,7 @@ type
     class var FDescriptors: TArray<TWarCheatDescriptor>;
     class procedure Fill; static;
   public
+    /// <summary>Returns the descriptors of all the cheats.</summary>
     class function Descriptors: TArray<TWarCheatDescriptor>; static;
     /// <summary>
     ///   wcheat_applyCheat: the first cheat whose text is the whole text (no argument: letters compared without case)

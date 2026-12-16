@@ -29,12 +29,19 @@ type
     procedure Publish(APercent: Integer);
   public
     /// <param name="AObserver">Who is told of the progress; may be nil</param>
+    /// <summary>Creates the reporter that tells its changes to the observer</summary>
     constructor Create(const AObserver: IProgressObserver);
+    /// <summary>Starts a job of ATotal steps and tells the observer</summary>
     procedure Start(const AText: string; ATotal: Integer);
+    /// <summary>Moves the job forward by AStep steps and tells the observer</summary>
     procedure Advance(AStep: Integer);
+    /// <summary>Marks the job as done and tells the observer</summary>
     procedure Finish;
+    /// <summary>Asks the job to stop</summary>
     procedure Cancel;
+    /// <summary>Tells whether Cancel was called</summary>
     function IsCancelled: Boolean;
+    /// <summary>Gives the progress from 0 to 100</summary>
     function Percent: Integer;
   end;
 

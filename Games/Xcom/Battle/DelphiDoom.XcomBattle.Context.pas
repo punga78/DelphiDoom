@@ -29,15 +29,23 @@ type
     FExplosiveDamageRange: Integer;
     FExplosionHeight: Integer;
   public
+    /// <summary>Creates the context with the random generator and the battle rules flags.</summary>
     constructor Create(const ARandom: IXcomRandom; AAlienBleeding: Boolean = False;
       AAllowPsionicCapture: Boolean = False; AFireDamageMin: Integer = 5; AFireDamageMax: Integer = 10;
       ADamageRange: Integer = 100; AExplosiveDamageRange: Integer = 50; AExplosionHeight: Integer = 0);
+    /// <summary>Returns the random generator.</summary>
     function Random: IXcomRandom;
+    /// <summary>Returns whether aliens bleed.</summary>
     function AlienBleeding: Boolean;
+    /// <summary>Returns whether psionic capture is allowed.</summary>
     function AllowPsionicCapture: Boolean;
+    /// <summary>Returns the fire damage range for the given index.</summary>
     function FireDamageRange(AIndex: Integer): Integer;
+    /// <summary>Returns the damage range.</summary>
     function DamageRange: Integer;
+    /// <summary>Returns the explosive damage range.</summary>
     function ExplosiveDamageRange: Integer;
+    /// <summary>Returns the explosion height.</summary>
     function ExplosionHeight: Integer;
   end;
 

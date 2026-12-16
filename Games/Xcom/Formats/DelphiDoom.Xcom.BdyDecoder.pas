@@ -23,6 +23,7 @@ type
   /// </summary>
   TXcomBdyDecoder = class(TInterfacedObject, IXcomImageDecoder)
   public
+    /// <summary>Decodes a BDY image of the given size.</summary>
     function Decode(const ABytes: TBytes; AWidth, AHeight: Integer): TXcomImage;
   end;
 

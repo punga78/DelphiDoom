@@ -48,6 +48,7 @@ type
     class function IsFlag(AIndex: Integer): Boolean; static;
     class function IndexOfKey(const AKey: string): Integer; static;
   public
+    /// <summary>Creates a new soldier diary instance.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -55,13 +56,19 @@ type
     ///   types exist
     /// </summary>
     procedure Load(const ANode: IYamlNode; const ACommendationRules: TXcomStringMap<TXcomRuleCommendations>);
+    /// <summary>Saves the soldier diary state to a YAML node.</summary>
     function Save: IYamlNode;
     /// <summary>A counter by its key in the file (an unknown key is EXcomModException)</summary>
     function Counter(const AKey: string): Integer;
+    /// <summary>Sets the value of the counter with the given key.</summary>
     procedure SetCounter(const AKey: string; AValue: Integer);
+    /// <summary>Gets the commendations.</summary>
     property Commendations: TObjectList<TXcomSoldierCommendation> read FCommendations;
+    /// <summary>Gets the kill list.</summary>
     property KillList: TObjectList<TXcomBattleUnitKills> read FKillList;
+    /// <summary>Gets or sets the mission id list.</summary>
     property MissionIdList: TArray<Integer> read FMissionIdList write FMissionIdList;
+    /// <summary>Gets or sets the slave kills total.</summary>
     property SlaveKillsTotal: Integer read FSlaveKillsTotal write FSlaveKillsTotal;
     /// <summary>getMonthsService</summary>
     function MonthsService: Integer;
@@ -71,8 +78,11 @@ type
     function MissionTotal: Integer;
     /// <summary>awardBestOfRank / awardBestOverall / awardPostMortemKill / awardOriginalEightCommendation</summary>
     procedure AwardBestOfRank(AScore: Integer);
+    /// <summary>Records the best overall soldier award (any score other than 0 counts as awarded).</summary>
     procedure AwardBestOverall(AScore: Integer);
+    /// <summary>Records the number of post mortem kills.</summary>
     procedure AwardPostMortemKill(AKills: Integer);
+    /// <summary>Adds the original eight commendation to the diary.</summary>
     procedure AwardOriginalEightCommendation;
     /// <summary>awardCommendation: a new level of the commendation with the noun, or a new commendation</summary>
     procedure AwardCommendation(const AType, ANoun: string);
@@ -91,29 +101,49 @@ type
     /// <summary>getAlienRankTotal/getAlienRaceTotal/getWeaponTotal/getWeaponAmmoTotal (the caller frees the map)</summary>
     function KillTally(const AKeyOf: TFunc<TXcomBattleUnitKills, string>; AHostileOnly: Boolean)
       : TXcomStringMap<Integer>;
+    /// <summary>Returns the total number of kills.</summary>
     function KillTotal: Integer;
+    /// <summary>Returns the total number of stuns.</summary>
     function StunTotal: Integer;
+    /// <summary>Returns the total number of units panicked.</summary>
     function PanickTotal: Integer;
+    /// <summary>Returns the total number of units mind controlled.</summary>
     function ControlTotal: Integer;
+    /// <summary>Returns the number of won missions in the given list.</summary>
     function WinTotal(const AMissions: TObjectList<TXcomMissionStatistics>): Integer;
+    /// <summary>Returns the total score of the given missions.</summary>
     function ScoreTotal(const AMissions: TObjectList<TXcomMissionStatistics>): Integer;
+    /// <summary>Returns the total valiant crux count of the given missions.</summary>
     function ValiantCruxTotal(const AMissions: TObjectList<TXcomMissionStatistics>): Integer;
+    /// <summary>Returns the total loot value of the given missions.</summary>
     function LootValueTotal(const AMissions: TObjectList<TXcomMissionStatistics>): Integer;
+    /// <summary>Returns the number of terror missions in the given list.</summary>
     function TerrorMissionTotal(const AMissions: TObjectList<TXcomMissionStatistics>): Integer;
+    /// <summary>Returns the number of night missions in the given list.</summary>
     function NightMissionTotal(const AMissions: TObjectList<TXcomMissionStatistics>): Integer;
+    /// <summary>Returns the number of night terror missions in the given list.</summary>
     function NightTerrorMissionTotal(const AMissions: TObjectList<TXcomMissionStatistics>): Integer;
+    /// <summary>Returns the number of base defense missions in the given list.</summary>
     function BaseDefenseMissionTotal(const AMissions: TObjectList<TXcomMissionStatistics>): Integer;
+    /// <summary>Returns the number of alien base assault missions in the given list.</summary>
     function AlienBaseAssaultTotal(const AMissions: TObjectList<TXcomMissionStatistics>): Integer;
+    /// <summary>Returns the number of important missions in the given list.</summary>
     function ImportantMissionTotal(const AMissions: TObjectList<TXcomMissionStatistics>): Integer;
+    /// <summary>Returns the number of kills made in a hostile turn with a grenade type weapon or an unknown weapon.</summary>
     function TrapKillTotal(const ARules: IXcomDiaryRules): Integer;
+    /// <summary>Returns the number of kills made by reaction fire.</summary>
     function ReactionFireKillTotal(const ARules: IXcomDiaryRules): Integer;
+    /// <summary>Returns the total number of days the soldier was wounded.</summary>
     function DaysWoundedTotal: Integer;
+    /// <summary>Returns the total number of shots fired.</summary>
     function ShotsFiredTotal: Integer;
+    /// <summary>Returns the total number of shots that landed.</summary>
     function ShotsLandedTotal: Integer;
     /// <summary>getAccuracy: percent, 0 without shots</summary>
     function Accuracy: Integer;
     /// <summary>_KIA and _MIA: counted by updateDiary, not saved (the C++ loses them too)</summary>
     property KIA: Integer read FKIA write FKIA;
+    /// <summary>Gets or sets the mia.</summary>
     property MIA: Integer read FMIA write FMIA;
   end;
 

@@ -31,13 +31,19 @@ type
     FSavePk3: TSaveDialog;
     FSaveMessages: TSaveDialog;
   public
+    /// <summary>Creates the pickers on the dialogs of the main window</summary>
     constructor Create(const AOpenProject: TOpenDialog; const ASaveProject: TSaveDialog;
       const AAddActors, AAddScripts, AAddCompiledScripts: TOpenDialog;
       const ASavePk3, ASaveMessages: TSaveDialog);
+    /// <summary>Shows the open dialog of a project file; gives false if the user cancels</summary>
     function PickProjectToOpen(out AFileName: string): Boolean;
+    /// <summary>Shows the save dialog of a project file; gives false if the user cancels</summary>
     function PickProjectToSave(out AFileName: string): Boolean;
+    /// <summary>Shows the dialog to add files of the given kind to the project; gives false if the user cancels</summary>
     function PickItemsToAdd(const AKind: TIdeItemKind; out AFileNames: TArray<string>): Boolean;
+    /// <summary>Shows the save dialog of a pk3 file; gives false if the user cancels</summary>
     function PickPk3ToSave(out AFileName: string): Boolean;
+    /// <summary>Shows the save dialog of the messages file; gives false if the user cancels</summary>
     function PickMessagesFileToSave(out AFileName: string): Boolean;
   end;
 
@@ -46,7 +52,9 @@ type
   strict private
     FDialog: TSaveDialog;
   public
+    /// <summary>Creates the picker on the save dialog of an editor</summary>
     constructor Create(const ADialog: TSaveDialog);
+    /// <summary>Shows the save dialog of the compiled code with a default name; gives false if the user cancels</summary>
     function PickPCodeFileToSave(const ADefaultName: string; out AFileName: string): Boolean;
   end;
 

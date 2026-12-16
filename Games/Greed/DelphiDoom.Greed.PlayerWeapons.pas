@@ -73,18 +73,26 @@ type
       const AView: IGreedWeaponView);
     /// <summary>The lines of InitData of raven.pas that prepare the probe (speed, size, owner)</summary>
     procedure InitProbe;
+    /// <summary>Returns the angle towards the target.</summary>
+    /// <param name="AOffset">Angle offset.</param>
+    /// <param name="AHeight">Height of the target.</param>
     function GetTargetAngle(AOffset: Integer; AHeight: TGreedFixed): Integer;
+    /// <summary>Fires the current weapon.</summary>
     procedure FireWeapon;
+    /// <summary>Advances the weapon to its next mode.</summary>
     procedure AdvanceWeaponMode;
+    /// <summary>Updates the position of the weapon view.</summary>
     procedure UpdateWeaponView(AUpdate: Boolean; AWindowWidth, AWindowHeight: Integer; out AWeaponX,
       AWeaponY: Integer);
     /// <summary>weapbob1 of UpdateView: the weapon bob of the last new image</summary>
     property WeaponBobView: Integer read FWeaponBobView write FWeaponBobView;
     /// <summary>wx and wy of UpdateView: where the weapon was drawn in the last new image</summary>
     property WeaponX: Integer read FWeaponX write FWeaponX;
+    /// <summary>Vertical position of the weapon.</summary>
     property WeaponY: Integer read FWeaponY write FWeaponY;
     /// <summary>wpic.width and wpic.height: the size of the picture of the weapon that is shown</summary>
     property PictureWidth: Integer read FPictureWidth;
+    /// <summary>Height of the weapon picture.</summary>
     property PictureHeight: Integer read FPictureHeight;
   end;
 

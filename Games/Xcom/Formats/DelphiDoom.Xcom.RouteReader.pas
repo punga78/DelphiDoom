@@ -23,7 +23,9 @@ type
   /// </summary>
   TXcomRouteReader = class(TInterfacedObject, IXcomRouteReader)
   public
+    /// <summary>Reads the route records from the bytes.</summary>
     function Read(const ABytes: TBytes): TArray<TXcomRmpRecord>;
+    /// <summary>Resolves the links of the route records against the map size.</summary>
     function Resolve(const ARecords: TArray<TXcomRmpRecord>; ASizeX, ASizeY, ASizeZ,
       AOffsetX, AOffsetY, ANodeOffset: Integer; out ACulled: TArray<Integer>): TArray<TXcomRouteNode>;
   end;

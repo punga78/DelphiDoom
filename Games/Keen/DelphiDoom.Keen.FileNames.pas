@@ -26,14 +26,23 @@ type
   /// </remarks>
   TKeenFileNames = class
   public
+    /// <summary>Returns the candidate file names of the graphics data file.</summary>
     class function GraphicsData: TArray<string>; static;
+    /// <summary>Returns the candidate file names of the graphics header file.</summary>
     class function GraphicsHeader: TArray<string>; static;
+    /// <summary>Returns the candidate file names of the graphics dictionary file.</summary>
     class function GraphicsDictionary: TArray<string>; static;
+    /// <summary>Returns the candidate file names of the map data file.</summary>
     class function MapData: TArray<string>; static;
+    /// <summary>Returns the candidate file names of the map header file.</summary>
     class function MapHeader: TArray<string>; static;
+    /// <summary>Returns the candidate file names of the map dictionary file.</summary>
     class function MapDictionary: TArray<string>; static;
+    /// <summary>Returns the candidate file names of the audio data file.</summary>
     class function AudioData: TArray<string>; static;
+    /// <summary>Returns the candidate file names of the audio header file.</summary>
     class function AudioHeader: TArray<string>; static;
+    /// <summary>Returns the candidate file names of the audio dictionary file.</summary>
     class function AudioDictionary: TArray<string>; static;
     /// <summary>The first of the names that exists; EKeenFileNotFoundException if none does</summary>
     class function Resolve(const AFiles: IKeenDataFiles; const ACandidates: TArray<string>): string; static;

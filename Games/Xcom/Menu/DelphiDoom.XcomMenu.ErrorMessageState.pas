@@ -33,6 +33,7 @@ type
     /// <param name="AColor">The color of the window, the button and the text</param>
     /// <param name="ABackground">The full screen picture of the window (BACK01.SCR)</param>
     /// <param name="ABackgroundColor">The block of BACKPALS.DAT for the background colors, -1 for none</param>
+    /// <summary>Creates the window that shows an error message with the given palette and color.</summary>
     constructor Create(AHost: TXcomStateHost; const AMessage: string; APalette: PXcomColors; AColor: Byte;
       const ABackground: string; ABackgroundColor: Integer);
     /// <summary>

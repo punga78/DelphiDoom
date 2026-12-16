@@ -39,15 +39,25 @@ type
     procedure BeginFrame;
     /// <summary>SDL_EVENT_WINDOW_FOCUS_LOST and the like: nothing is held, nothing just changed</summary>
     procedure ReleaseAll;
+    /// <summary>Tells whether the mouse button is held down.</summary>
     function IsButtonHeld(AButton: TWarMouseButton): Boolean;
+    /// <summary>Tells whether the mouse button was pressed in this frame.</summary>
     function IsButtonJustPressed(AButton: TWarMouseButton): Boolean;
+    /// <summary>Tells whether the mouse button was released in this frame.</summary>
     function IsButtonJustReleased(AButton: TWarMouseButton): Boolean;
+    /// <summary>Tells whether the key is held down.</summary>
     function IsKeyHeld(AKey: TWarKey): Boolean;
+    /// <summary>Tells whether the key was pressed in this frame.</summary>
     function IsKeyJustPressed(AKey: TWarKey): Boolean;
+    /// <summary>Tells whether the key was released in this frame.</summary>
     function IsKeyJustReleased(AKey: TWarKey): Boolean;
+    /// <summary>Returns the horizontal position of the mouse.</summary>
     function GetPositionX: Single;
+    /// <summary>Returns the vertical position of the mouse.</summary>
     function GetPositionY: Single;
+    /// <summary>Horizontal position of the mouse.</summary>
     property PositionX: Single read GetPositionX;
+    /// <summary>Vertical position of the mouse.</summary>
     property PositionY: Single read GetPositionY;
   end;
 

@@ -33,6 +33,7 @@ type
   public
     /// <param name="AGraphics">The pictures of the battle (TAC00.SCR is the background); can be nil</param>
     /// <param name="AOnOk">Called after the state was popped; can be nil</param>
+    /// <summary>Creates the alien-craft-crash message window; the callback runs when it is dismissed.</summary>
     constructor Create(AHost: TXcomStateHost; const AGraphics: IXcomBattleGraphics; const AOnOk: TProc);
     destructor Destroy; override;
     /// <summary>

@@ -56,28 +56,50 @@ type
     /// </summary>
     procedure Attach(AGame: TGreedGame);
     // IGreedGameView
+    /// <summary>Refreshes the ammo display.</summary>
     procedure RefreshAmmo;
+    /// <summary>Refreshes the goal item display.</summary>
     procedure RefreshGoalItem;
+    /// <summary>Resets the display.</summary>
     procedure ResetDisplay;
+    /// <summary>Clears the messages.</summary>
     procedure ResetMessages;
+    /// <summary>Sets the total duration of the current effect in tics.</summary>
     procedure SetTotalEffectTime(ATics: Integer);
+    /// <summary>Shows the mission briefing of a map.</summary>
     procedure MissionBriefing(AMap: Integer);
+    /// <summary>Shows the end game sequence of an episode.</summary>
     procedure EndGame(AEpisode: Integer);
+    /// <summary>Plays an FLI movie.</summary>
     procedure PlayFli(AMovie: Integer);
+    /// <summary>Starts the wait screen.</summary>
     procedure StartWait;
+    /// <summary>Updates the wait screen.</summary>
     procedure UpdateWait;
+    /// <summary>Ends the wait screen.</summary>
     procedure EndWait;
+    /// <summary>Fades out the level view.</summary>
     procedure FadeOutLevel;
+    /// <summary>Changes the view size.</summary>
+    /// <param name="ABigger">True to enlarge the view, False to reduce it.</param>
     procedure ChangeViewSize(ABigger: Boolean);
+    /// <summary>Sets the current episode.</summary>
     procedure SetGameEpisode(AEpisode: Integer);
+    /// <summary>Shows the menu.</summary>
     function ShowMenu: Boolean;
+    /// <summary>Shows the help screen.</summary>
     procedure ShowHelp;
+    /// <summary>Shows the pause screen.</summary>
     procedure ShowPause;
+    /// <summary>Asks the player to confirm quitting.</summary>
     function ConfirmQuit: Boolean;
+    /// <summary>Draws an overlay on a frame.</summary>
     procedure DrawOverlay(var AFrame: TGreedFrame; const AOverlay: TGreedViewOverlay);
     // IGreedViewSize
+    /// <summary>Sets the size of the game view.</summary>
     procedure SetSize(ASize: Integer);
     // IGreedMessages
+    /// <summary>Writes a message for the player.</summary>
     procedure WriteMessage(const AText: string);
     /// <summary>Every message of the game, in order (a list for the proofs without a window)</summary>
     property Messages: TStringList read FLoggedMessages;

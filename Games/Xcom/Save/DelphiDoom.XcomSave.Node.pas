@@ -33,25 +33,40 @@ type
     FAllocated: Boolean;
     FDummy: Boolean;
   public
+    /// <summary>Creates a new node instance.</summary>
     constructor Create; overload;
+    /// <summary>Creates a new node instance.</summary>
     constructor Create(AId: Integer; const APosition: TXcomPosition; ASegment, ANodeType, ARank, AFlags, AReserved,
       APriority: Integer); overload;
+    /// <summary>Loads the node values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the node state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the id.</summary>
     property Id: Integer read FId;
+    /// <summary>Gets the position.</summary>
     property Position: TXcomPosition read FPosition;
+    /// <summary>Gets the segment.</summary>
     property Segment: Integer read FSegment;
+    /// <summary>Gets or sets the links.</summary>
     property Links: TArray<Integer> read FLinks write FLinks;
+    /// <summary>Gets or sets the node type.</summary>
     property NodeType: Integer read FNodeType write FNodeType;
     /// <summary>getRank: the rank of the units that can spawn here (NodeRank)</summary>
     property Rank: Integer read FRank;
     /// <summary>The patrolling desirability</summary>
     property Flags: Integer read FFlags;
+    /// <summary>Gets the reserved.</summary>
     property Reserved: Integer read FReserved;
+    /// <summary>Gets the priority.</summary>
     property Priority: Integer read FPriority;
+    /// <summary>Gets the allocated flag.</summary>
     property Allocated: Boolean read FAllocated;
+    /// <summary>Gets or sets the dummy flag.</summary>
     property Dummy: Boolean read FDummy write FDummy;
+    /// <summary>Marks the node as allocated.</summary>
     procedure Allocate;
+    /// <summary>Marks the node as not allocated.</summary>
     procedure Deallocate;
     /// <summary>isTarget: the reserved field is 5</summary>
     function IsTarget: Boolean;

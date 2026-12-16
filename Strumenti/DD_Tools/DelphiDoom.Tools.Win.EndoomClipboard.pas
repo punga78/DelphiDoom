@@ -18,10 +18,15 @@ type
   /// <summary>IEndoomEditorClipboard on the clipboard of the VCL: pictures (CF_BITMAP) and text (CF_TEXT)</summary>
   TVclEndoomEditorClipboard = class(TInterfacedObject, IEndoomEditorClipboard)
   public
+    /// <summary>Tells whether the Windows clipboard holds text</summary>
     function HasText: Boolean;
+    /// <summary>Tells whether the Windows clipboard holds a picture</summary>
     function HasImage: Boolean;
+    /// <summary>Gives the text on the Windows clipboard</summary>
     function GetText: string;
+    /// <summary>Gives the picture on the Windows clipboard as pixels; false if there is none</summary>
     function TryGetImage(out APixels: TArray<Cardinal>; out AWidth, AHeight: Integer): Boolean;
+    /// <summary>Puts a picture of pixels on the Windows clipboard</summary>
     procedure SetImage(const APixels: TArray<Cardinal>; AWidth, AHeight: Integer);
   end;
 

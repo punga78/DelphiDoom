@@ -21,6 +21,7 @@ type
   /// </summary>
   TXcomScrDecoder = class(TInterfacedObject, IXcomImageDecoder)
   public
+    /// <summary>Decodes an SCR image of the given size.</summary>
     function Decode(const ABytes: TBytes; AWidth, AHeight: Integer): TXcomImage;
   end;
 

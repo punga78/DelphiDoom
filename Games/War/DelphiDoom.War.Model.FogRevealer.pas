@@ -45,6 +45,7 @@ type
   public
     /// <summary>The fog is the one of the map (not owned: it must outlive the revealer)</summary>
     constructor Create(const AContext: TWarModelContext; const AMachine: TWarStateMachine; const AFog: TWarFogOfWar);
+    /// <summary>Updates the fog of war from the current position of the units.</summary>
     procedure Update;
   end;
 

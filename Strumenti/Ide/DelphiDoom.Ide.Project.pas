@@ -53,14 +53,19 @@ type
     procedure FieldsToData(var AData: AnsiString); override;
     function GetModified: Boolean; override;
   public
+    /// <summary>Creates an empty project on the file system</summary>
     constructor Create(const AFileSystem: IIdeFileSystem; const ALog: IIdeLog;
       const AClock: IIdeClock; const AFileName: string = '');
     destructor Destroy; override;
     /// <summary>Adds a file (by name) unless the project has it already</summary>
     procedure Add(const AFileName: string; const AKind: TIdeItemKind);
+    /// <summary>Removes every item and forgets the file name</summary>
     procedure Clear;
+    /// <summary>Removes the item at the index</summary>
     procedure Delete(const AIndex: Integer); overload;
+    /// <summary>Removes the item with the file name</summary>
     procedure Delete(const AFileName: string); overload;
+    /// <summary>Removes the given item</summary>
     procedure Delete(const AItem: TIdeProjectItem); overload;
     /// <summary>
     ///   Looks for an item by the path relative to the project, by the file name, or by the full
@@ -76,16 +81,20 @@ type
     ///   takes its text (after asking), otherwise the item is saved with the new name
     /// </summary>
     function ExecRename(const ANewName: string): Boolean;
+    /// <summary>Renames the file of an item; gives false if the rename is refused</summary>
     function Rename(const AOldName, ANewName: string): Boolean;
     /// <summary>Called by the owner: asks the user what to do with a modified item</summary>
     property OnQueryModifiedItem: TIdeModifiedItemQuery read FOnQueryModifiedItem write FOnQueryModifiedItem;
+    /// <summary>Called when the game of the project changes</summary>
     property OnGameChanged: TIdeGameChanged read FOnGameChanged write FOnGameChanged;
+    /// <summary>The number of items</summary>
     property Count: Integer read GetCount;
     /// <summary>
     ///   Doom, Heretic, Hexen, Strife, Radix or Mars. A name that is not known leaves the game as
     ///   it was and writes a warning, but the owner is told anyway (as the old code did)
     /// </summary>
     property Game: string read GetGame write SetGame;
+    /// <summary>The items of the project</summary>
     property Items[const AIndex: Integer]: TIdeProjectItem read GetItem;
   end;
 

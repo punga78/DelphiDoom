@@ -30,6 +30,7 @@ type
   public
     /// <param name="AResearchName">The name of the finished topic (the key of the language; '' when there is none)</param>
     /// <param name="AOnReport">Opens the entries of the Ufopaedia after the popup is closed (nil: nothing)</param>
+    /// <summary>Creates the screen that tells that a research is complete.</summary>
     constructor Create(AHost: TXcomStateHost; const AResearchName: string; const AOnReport: TProc);
   end;
 

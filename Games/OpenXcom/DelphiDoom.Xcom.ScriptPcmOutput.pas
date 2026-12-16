@@ -30,8 +30,11 @@ type
     const
       /// <summary>16 bit stereo</summary>
       FRAME_BYTES = 4;
+    /// <summary>Records the open request without a real audio device.</summary>
     function Open(ARate: Integer; const ASource: IXcomPcmSource): Boolean;
+    /// <summary>Marks the output as closed.</summary>
     procedure Close;
+    /// <summary>Tells whether the output is open.</summary>
     function IsOpen: Boolean;
     /// <summary>The samples of AMilliseconds of sound are asked to the source and thrown away</summary>
     procedure Pull(AMilliseconds: Integer);

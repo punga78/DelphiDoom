@@ -20,6 +20,7 @@ uses
 type
   /// <summary>What the doors ask of the game: the time (timecount) and the sound of a door that closes</summary>
   IGreedDoorHost = interface
+    /// <summary>Returns the current time count.</summary>
     ['{B7C3E1A4-5D92-4F08-A6B1-29E0D4F7C583}']
     function GetTimeCount: Integer;
     /// <summary>SoundEffect(SN_DOOR, 15, x, y)</summary>

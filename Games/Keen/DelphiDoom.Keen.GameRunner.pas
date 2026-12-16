@@ -46,6 +46,7 @@ type
     NoJoysticks: Boolean;
     /// <summary>The parameter "noal" of the original: the AdLib card is not detected, the game has none</summary>
     NoAdLib: Boolean;
+    /// <summary>Returns the default run options.</summary>
     class function Defaults: TKeenRunOptions; static;
   end;
 

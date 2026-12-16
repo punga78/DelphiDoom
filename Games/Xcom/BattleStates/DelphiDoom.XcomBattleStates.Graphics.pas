@@ -51,16 +51,25 @@ type
     /// <param name="ARules">The rules, for the extra sprites and the tints of the transparency tables</param>
     /// <param name="APckSprites">The PCK sets of the game</param>
     /// <param name="ABasePalette">PAL_BATTLESCAPE of a game without UFOGRAPH\D0.LBM (UFO): 256 colors, copied</param>
+    /// <summary>Creates the graphics provider that loads surfaces and sets through the mod files.</summary>
     constructor Create(const AFiles: IXcomModFiles; const ARules: IXcomGameRules;
       const APckSprites: IXcomBattleSprites; ABasePalette: PXcomColor);
     destructor Destroy; override;
+    /// <summary>Returns the battle sprite provider (this object itself).</summary>
     function Sprites: IXcomBattleSprites;
+    /// <summary>Returns the surface set with the given name.</summary>
     function SurfaceSet(const AName: string): TXcomSurfaceSet;
+    /// <summary>Returns one frame of a terrain data set.</summary>
     function TerrainFrame(const ADataSetName: string; AIndex: Integer): TXcomSurface;
+    /// <summary>Returns the surface with the given name.</summary>
     function Surface(const AName: string): TXcomSurface;
+    /// <summary>Returns the palette for the given depth.</summary>
     function Palette(ADepth: Integer): PXcomColor;
+    /// <summary>Returns the transparency table for the given depth.</summary>
     function Transparencies(ADepth: Integer): TBytes;
+    /// <summary>Replaces the current palette with the given colors.</summary>
     procedure SetPalette(AColors: PXcomColor);
+    /// <summary>Returns the voxel data used for line-of-fire checks.</summary>
     function VoxelData: TArray<Word>;
   end;
 

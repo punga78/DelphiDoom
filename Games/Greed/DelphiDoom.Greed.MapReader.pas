@@ -25,6 +25,7 @@ type
   /// </summary>
   TGreedMapReader = class(TInterfacedObject, IGreedMapReader)
   public
+    /// <summary>Reads a map from its lump bytes.</summary>
     function Read(const ABytes: TBytes): IGreedMap;
   end;
 

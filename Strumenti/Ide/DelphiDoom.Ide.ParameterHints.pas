@@ -27,6 +27,7 @@ type
     function BuildParameters(const ADeclaration: string): string;
     function Cleaned(const ADeclaration: string): string;
   public
+    /// <summary>Creates an empty list of functions</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>
@@ -47,6 +48,7 @@ type
     function TryFindCall(const ALineText: string; const ACaretX: Integer;
       const AIsIdentChar: TFunc<Char, Boolean>; out AFunctionName: string;
       out AParameterIndex: Integer; out AParameters: string): Boolean;
+    /// <summary>Gives the number of functions in the list</summary>
     function Count: Integer;
   end;
 

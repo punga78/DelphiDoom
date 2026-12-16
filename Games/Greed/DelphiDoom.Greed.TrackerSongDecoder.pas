@@ -23,6 +23,7 @@ type
   /// </summary>
   TGreedTrackerSongDecoder = class(TInterfacedObject, IGreedSongDecoder)
   public
+    /// <summary>Opens a tracker module for rendering at the given sample rate.</summary>
     function Open(const AModule: TBytes; ARate: Integer): IGreedSongRenderer;
   end;
 

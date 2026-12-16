@@ -31,9 +31,13 @@ type
     procedure Load(const ANode: IYamlNode);
     /// <summary>The noun is saved only if it is not "noNoun"; isNew is never saved</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the commendation type.</summary>
     property CommendationType: string read FType;
+    /// <summary>Gets the noun.</summary>
     property Noun: string read FNoun;
+    /// <summary>Gets the decoration level.</summary>
     property DecorationLevel: Integer read FDecorationLevel;
+    /// <summary>Gets the is new flag.</summary>
     property IsNew: Boolean read FIsNew;
     /// <summary>makeOld</summary>
     procedure MakeOld;

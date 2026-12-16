@@ -30,6 +30,7 @@ type
     /// </summary>
     class procedure Sort(var ARows: TArray<TIdeRow>; const AColumn: Integer;
       const ACompare: TIdeColumnCompare); static;
+    /// <summary>Compares two cells with the given kind of comparison and gives a negative, zero or positive number</summary>
     class function CompareCells(const ALeft, ARight: string; const ACompare: TIdeColumnCompare;
       const AIsCaption: Boolean): Integer; static;
   end;

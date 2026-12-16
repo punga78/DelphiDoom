@@ -91,6 +91,7 @@ type
     procedure ReadModuleMap(const ANode: IYamlNode);
     function ModuleMapNode: IYamlNode;
   public
+    /// <summary>Creates the saved battle with the battle context.</summary>
     constructor Create(const AContext: IXcomBattleContext);
     destructor Destroy; override;
     /// <summary>
@@ -100,6 +101,7 @@ type
     function MakeSpecialItem(const ARules: TXcomRuleItem; const AUnit: TXcomBattleUnit): TXcomBattleItem;
     /// <summary>A new item with the next id of the battle, owned by the saved battle and in none of its lists</summary>
     function NewItem(const ARules: TXcomRuleItem): TXcomBattleItem;
+    /// <summary>Battle context of the saved game.</summary>
     property Context: IXcomBattleContext read FContext;
     /// <summary>
     ///   load: AMapDataSet of the ruleset, the soldiers of the geoscape (a unit with a soldier id and no
@@ -107,55 +109,101 @@ type
     /// </summary>
     procedure Load(const ANode: IYamlNode; const ARuleset: TXcomRuleset; ADifficulty: Integer;
       const ASoldiers: TXcomSoldierLookup);
+    /// <summary>Saves the battle as a YAML node.</summary>
     function Save: IYamlNode;
     /// <summary>loadMapResources without the tile engine: gives the tiles their parts from the loaded sets</summary>
     procedure ResolveMapData;
+    /// <summary>Creates the map with the given size.</summary>
     procedure InitMap(ASizeX, ASizeY, ASizeZ: Integer; AResetTerrain: Boolean = True);
+    /// <summary>Returns the tile index of the position.</summary>
     function TileIndex(const APosition: TXcomPosition): Integer;
+    /// <summary>Returns the tile at the position.</summary>
     function TileAt(const APosition: TXcomPosition): TXcomTile;
+    /// <summary>Returns the tile with the given index.</summary>
     function TileByIndex(AIndex: Integer): TXcomTile;
+    /// <summary>Converts the tile index into coordinates.</summary>
     procedure TileCoords(AIndex: Integer; out AX, AY, AZ: Integer);
+    /// <summary>Width of the map.</summary>
     property MapSizeX: Integer read FSizeX;
+    /// <summary>Length of the map.</summary>
     property MapSizeY: Integer read FSizeY;
+    /// <summary>Height of the map.</summary>
     property MapSizeZ: Integer read FSizeZ;
+    /// <summary>Returns the number of tiles of the map.</summary>
     function MapSizeXyz: Integer;
     /// <summary>The generator of the battle (the one of the context)</summary>
     function Random: IXcomRandom;
+    /// <summary>Map data sets of the battle.</summary>
     property MapDataSets: TList<TXcomMapDataSet> read FMapDataSets;
+    /// <summary>Nodes of the battle.</summary>
     property Nodes: TObjectList<TXcomNode> read FNodes;
+    /// <summary>Units of the battle.</summary>
     property Units: TObjectList<TXcomBattleUnit> read FUnits;
+    /// <summary>Items of the battle.</summary>
     property Items: TList<TXcomBattleItem> read FItems;
+    /// <summary>Items that are always recovered.</summary>
     property RecoverGuaranteed: TList<TXcomBattleItem> read FRecoverGuaranteed;
+    /// <summary>Items that are recovered under conditions.</summary>
     property RecoverConditional: TList<TXcomBattleItem> read FRecoverConditional;
+    /// <summary>Items that were deleted.</summary>
     property Deleted: TList<TXcomBattleItem> read FDeleted;
+    /// <summary>Pathfinder of the battle.</summary>
     property Pathfinder: IXcomBattlePathfinder read FPathfinder write FPathfinder;
+    /// <summary>Tile engine of the battle.</summary>
     property TileEngine: IXcomBattleTileEngine read FTileEngine write FTileEngine;
+    /// <summary>Mission type.</summary>
     property MissionType: string read FMissionType write FMissionType;
+    /// <summary>Global shade of the map.</summary>
     property GlobalShade: Integer read FGlobalShade write FGlobalShade;
+    /// <summary>Faction whose turn it is.</summary>
     property Side: Integer read FSide;
+    /// <summary>Current turn number.</summary>
     property Turn: Integer read FTurn;
+    /// <summary>True when debug mode is on.</summary>
     property DebugMode: Boolean read FDebugMode;
+    /// <summary>True when the battle was aborted.</summary>
     property Aborted: Boolean read FAborted write FAborted;
+    /// <summary>Type of the mission objective.</summary>
     property ObjectiveType: Integer read FObjectiveType write FObjectiveType;
+    /// <summary>Number of objectives destroyed.</summary>
     property ObjectivesDestroyed: Integer read FObjectivesDestroyed;
+    /// <summary>Number of objectives needed.</summary>
     property ObjectivesNeeded: Integer read FObjectivesNeeded;
+    /// <summary>Units that are falling.</summary>
     property FallingUnits: TList<TXcomBattleUnit> read FFallingUnits;
+    /// <summary>True when some units are falling.</summary>
     property UnitsFalling: Boolean read FUnitsFalling write FUnitsFalling;
+    /// <summary>True when cheating is on.</summary>
     property Cheating: Boolean read FCheating;
+    /// <summary>Tile search offsets.</summary>
     property TileSearch: TArray<TXcomPosition> read FTileSearch;
+    /// <summary>Positions of the storage space.</summary>
     property StorageSpace: TList<TXcomPosition> read FStorageSpace;
+    /// <summary>Time units reserved for the selected unit.</summary>
     property TuReserved: Integer read FTuReserved write FTuReserved;
+    /// <summary>True when kneeling is reserved.</summary>
     property KneelReserved: Boolean read FKneelReserved write FKneelReserved;
+    /// <summary>Module map of the base.</summary>
     property ModuleMap: TArray<TArray<TPair<Integer, Integer>>> read FBaseModules write FBaseModules;
+    /// <summary>Depth of the battle.</summary>
     property Depth: Integer read FDepth write FDepth;
+    /// <summary>Ambience sound index.</summary>
     property Ambience: Integer read FAmbience write FAmbience;
+    /// <summary>Ambience volume.</summary>
     property AmbientVolume: Double read FAmbientVolume write FAmbientVolume;
+    /// <summary>Music name.</summary>
     property Music: string read FMusic write FMusic;
+    /// <summary>Turn limit.</summary>
     property TurnLimit: Integer read FTurnLimit write FTurnLimit;
+    /// <summary>Turn from which cheating starts.</summary>
     property CheatTurn: Integer read FCheatTurn write FCheatTurn;
+    /// <summary>Chrono trigger value.</summary>
     property ChronoTrigger: Integer read FChronoTrigger write FChronoTrigger;
+    /// <summary>True before the battle starts.</summary>
     property BeforeGame: Boolean read FBeforeGame;
+    /// <summary>Currently selected unit.</summary>
     property SelectedUnit: TXcomBattleUnit read FSelectedUnit write FSelectedUnit;
+    /// <summary>Identifier of the next item.</summary>
     property CurrentItemId: Integer read FItemId write FItemId;
     /// <summary>The scorched earth tile of the BLANKS set (MapDataSet::getScorchedEarthTile)</summary>
     property ScorchedEarth: TXcomMapData read FScorchedEarth write FScorchedEarth;
@@ -163,42 +211,67 @@ type
     procedure AddItem(const AItem: TXcomBattleItem);
     /// <summary>Gives the saved battle an item it owns without putting it in any list</summary>
     procedure OwnItem(const AItem: TXcomBattleItem);
+    /// <summary>Selects the previous player unit.</summary>
     function SelectPreviousPlayerUnit(ACheckReselect: Boolean = False; ASetReselect: Boolean = False;
       ACheckInventory: Boolean = False): TXcomBattleUnit;
+    /// <summary>Selects the next player unit.</summary>
     function SelectNextPlayerUnit(ACheckReselect: Boolean = False; ASetReselect: Boolean = False;
       ACheckInventory: Boolean = False): TXcomBattleUnit;
+    /// <summary>Returns the unit at the position.</summary>
     function SelectUnit(const APosition: TXcomPosition): TXcomBattleUnit;
     /// <summary>The units that are alive on each side (BattlescapeGame::tallyUnits)</summary>
     procedure TallyUnits(out ALiveAliens, ALiveSoldiers: Integer);
     /// <summary>endTurn</summary>
     procedure EndTurn;
+    /// <summary>Turns debug mode on.</summary>
     procedure SetDebugMode;
+    /// <summary>Resets the tiles of the units.</summary>
     procedure ResetUnitTiles;
+    /// <summary>Places the items of the tile at random locations.</summary>
     procedure RandomizeItemLocations(const ATile: TXcomTile);
+    /// <summary>Removes the item from the battle.</summary>
     procedure RemoveItem(const AItem: TXcomBattleItem);
+    /// <summary>Sets the number of objectives.</summary>
     procedure SetObjectiveCount(ACounter: Integer);
     /// <summary>addDestroyedObjective: true when this was the last one (the caller ends or wins the battle)</summary>
     function AddDestroyedObjective: Boolean;
+    /// <summary>Returns whether all objectives are destroyed.</summary>
     function AllObjectivesDestroyed: Boolean;
+    /// <summary>Returns a spawn node of the rank for the unit.</summary>
     function GetSpawnNode(ANodeRank: Integer; const AUnit: TXcomBattleUnit): TXcomNode;
+    /// <summary>Returns a patrol node for the unit.</summary>
     function GetPatrolNode(AScout: Boolean; const AUnit: TXcomBattleUnit; AFromNode: TXcomNode): TXcomNode;
+    /// <summary>Prepares the battle for a new turn.</summary>
     procedure PrepareNewTurn;
+    /// <summary>Revives the unconscious units.</summary>
     procedure ReviveUnconsciousUnits;
+    /// <summary>Removes the body item of the unconscious unit.</summary>
     procedure RemoveUnconsciousBodyItem(const AUnit: TXcomBattleUnit);
+    /// <summary>Puts the unit at the position.</summary>
     function SetUnitPosition(const AUnit: TXcomBattleUnit; const APosition: TXcomPosition;
       ATestOnly: Boolean = False): Boolean;
+    /// <summary>Returns whether the faction has eyes on the unit.</summary>
     function EyesOnTarget(AFaction: Integer; const AUnit: TXcomBattleUnit): Boolean;
+    /// <summary>Adds the unit to the falling units; returns whether it was added.</summary>
     function AddFallingUnit(const AUnit: TXcomBattleUnit): Boolean;
+    /// <summary>Returns the highest ranked X-Com unit.</summary>
     function GetHighestRankedXcom: TXcomBattleUnit;
+    /// <summary>Returns the morale modifier.</summary>
     function GetMoraleModifier(const AUnit: TXcomBattleUnit = nil): Integer;
+    /// <summary>Places the unit near the entry point.</summary>
     function PlaceUnitNearPosition(const AUnit: TXcomBattleUnit; const AEntryPoint: TXcomPosition;
       ALargeFriend: Boolean): Boolean;
+    /// <summary>Resets the turn counter.</summary>
     procedure ResetTurnCounter;
+    /// <summary>Resets the tiles.</summary>
     procedure ResetTiles;
+    /// <summary>Calculates the module map.</summary>
     procedure CalculateModuleMap;
     /// <summary>getItemUsable: the text of the error, or ''</summary>
     function GetItemUsable(const AItem: TXcomBattleItem): string;
+    /// <summary>Returns whether the item can be used.</summary>
     function IsItemUsable(const AItem: TXcomBattleItem): Boolean;
+    /// <summary>Resets the hit states of the units.</summary>
     procedure ResetUnitHitStates;
   end;
 

@@ -21,7 +21,9 @@ type
   /// </summary>
   TXcomMcdReader = class(TInterfacedObject, IXcomMcdReader)
   public
+    /// <summary>Reads the terrain records from the bytes.</summary>
     function Read(const ABytes: TBytes): TArray<TXcomMcdRecord>;
+    /// <summary>Checks the records and raises an error when they are not valid.</summary>
     procedure Validate(const ARecords: TArray<TXcomMcdRecord>);
   end;
 

@@ -26,6 +26,7 @@ type
     FGame: TXcomSavedGame;
     FRuleset: TXcomRuleset;
   public
+    /// <summary>Creates the research rules for the saved game.</summary>
     constructor Create(AGame: TXcomSavedGame; ARuleset: TXcomRuleset);
     /// <summary>
     ///   The topics that can be researched in a base, in the order of the research list of the ruleset; ABase nil is

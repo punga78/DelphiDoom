@@ -32,13 +32,20 @@ type
     procedure PlayDeathSound;
   public
     /// <param name="ADamageType">The kind of damage (DT_*): HE and unconsciousness skip the pirouette</param>
+    /// <summary>Creates the state that kills the unit.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame; const AUnit: TXcomBattleUnit; ADamageType: Integer;
       ANoSound, ANoCorpse: Boolean);
+    /// <summary>Starts the state.</summary>
     procedure Init;
+    /// <summary>Advances the state.</summary>
     procedure Think;
+    /// <summary>Cancels the state.</summary>
     procedure Cancel;
+    /// <summary>Ends the state.</summary>
     procedure Deinit;
+    /// <summary>Returns the name of the state.</summary>
     function StateName: string;
+    /// <summary>Returns the action of the state.</summary>
     function Action: TXcomBattleAction;
   end;
 

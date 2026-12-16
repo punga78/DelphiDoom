@@ -30,12 +30,19 @@ type
     FLastWarning: string;
     function GetPlayer: PWarPlayerInfo;
   public
+    /// <summary>Creates the environment that a computer player uses to act on the world.</summary>
     constructor Create(const AWorld: TWarModelWorld; APlayerIndex: Integer);
+    /// <summary>Records a warning raised while a command was running.</summary>
     procedure Warn(const AMessage: string);
+    /// <summary>World the computer player acts on.</summary>
     property World: TWarModelWorld read FWorld;
+    /// <summary>Index of the player controlled by the computer.</summary>
     property PlayerIndex: Integer read FPlayerIndex;
+    /// <summary>Player record of the controlled player.</summary>
     property Player: PWarPlayerInfo read GetPlayer;
+    /// <summary>Number of warnings recorded so far.</summary>
     property Warnings: Integer read FWarnings;
+    /// <summary>Text of the most recent warning.</summary>
     property LastWarning: string read FLastWarning;
   end;
 

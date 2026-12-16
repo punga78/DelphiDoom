@@ -21,6 +21,7 @@ type
   /// </summary>
   TIdeUnitFunctionTable = class(TIdeLibraryTable)
   public
+    /// <summary>Creates the table of the functions of the units</summary>
     constructor Create;
     function Load(const ALibrary: IIdeGameLibrary; const AGame: string): Boolean; override;
   end;

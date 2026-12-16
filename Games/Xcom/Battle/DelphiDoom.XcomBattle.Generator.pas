@@ -47,6 +47,7 @@ type
   public
     /// <param name="ASave">The empty saved battle that gets the battle; its mission type says what to make</param>
     /// <param name="ALegacyRandom">The C library rand() (srand done by the caller): only the look of the units</param>
+    /// <summary>Creates the generator from the ruleset, the saved battle and the saved game.</summary>
     constructor Create(const ARuleset: TXcomRuleset; const ASave: TXcomSavedBattleGame; const AGame: TXcomSavedGame;
       const AContext: IXcomBattleContext; const ATileEngine: IXcomGeneratorTileEngine;
       const ALegacyRandom: TXcomLegacyRandom; AAllowAutoLoadout: Boolean = True);
@@ -65,8 +66,11 @@ type
     procedure SetWorldTexture(const ATexture: TXcomTexture);
     /// <summary>setWorldShade: 0 to 15</summary>
     procedure SetWorldShade(AShade: Integer);
+    /// <summary>Sets the alien race.</summary>
     procedure SetAlienRace(const ARace: string);
+    /// <summary>Sets the alien item level.</summary>
     procedure SetAlienItemLevel(ALevel: Integer);
+    /// <summary>Sets the terrain of the mission.</summary>
     procedure SetTerrain(const ATerrain: TXcomRuleTerrain);
     /// <summary>
     ///   run. Placing a large unit, or a unit next to a friend, asks the pathfinder of the battle whether a step is

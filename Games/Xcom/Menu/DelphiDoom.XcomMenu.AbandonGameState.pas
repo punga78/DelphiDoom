@@ -31,8 +31,11 @@ type
     procedure YesClick(AAction: TXcomAction);
     procedure NoClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the confirmation shown before abandoning the current game.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin);
+    /// <summary>Button that confirms.</summary>
     property YesButton: TXcomTextButton read FBtnYes;
+    /// <summary>Button that cancels.</summary>
     property NoButton: TXcomTextButton read FBtnNo;
   end;
 

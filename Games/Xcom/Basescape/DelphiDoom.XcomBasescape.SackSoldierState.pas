@@ -32,6 +32,7 @@ type
   public
     /// <param name="ABase">The base (not owned)</param>
     /// <param name="ASoldierId">The index of the soldier in the list of the base</param>
+    /// <summary>Creates the confirmation screen to dismiss a soldier.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ASoldierId: Integer);
   end;
 

@@ -61,12 +61,14 @@ type
     class function NormalizeLines(const AText: TBytes): TBytes; static;
     /// <summary>The next word; False when the text is over</summary>
     function GetString: Boolean;
+    /// <summary>Reads the next token, which must be a string.</summary>
     procedure MustGetString;
     /// <summary>
     ///   The next word as a number. False only if the word is not a number; True also when the text is over (the
     ///   number stays the one read before), as in the original
     /// </summary>
     function GetInteger: Boolean;
+    /// <summary>Reads the next token, which must be an integer.</summary>
     procedure MustGetInteger;
     /// <summary>GetStringEOL: the words up to the end of the line are thrown away</summary>
     procedure SkipToEndOfLine;
@@ -74,8 +76,11 @@ type
     property Token: string read GetToken;
     /// <summary>The last word with a..z as capitals (strupper of the original)</summary>
     property UpperToken: string read GetUpperToken;
+    /// <summary>Value of the last integer token.</summary>
     property IntegerValue: Integer read FInteger;
+    /// <summary>Current line number.</summary>
     property Line: Integer read FLine;
+    /// <summary>Tells whether the end of the script was reached.</summary>
     property Finished: Boolean read FFinished;
     /// <summary>How many times the original would have printed an error of the script</summary>
     property Problems: Integer read FProblems;

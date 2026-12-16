@@ -31,6 +31,7 @@ type
     /// <param name="AIndex">The index of the record: 255 and 217 get the corrections of the original</param>
     /// <param name="ARaw">The bytes of the record; fewer than 768 are padded with zeros, more are ignored</param>
     /// <returns>768 bytes, R G B of the 256 colors</returns>
+    /// <summary>Decodes a raw palette record into palette bytes.</summary>
     class function Decode(AIndex: Integer; const ARaw: TBytes): TBytes; static;
   end;
 

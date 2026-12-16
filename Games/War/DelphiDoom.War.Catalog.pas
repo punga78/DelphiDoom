@@ -30,13 +30,20 @@ type
     FSkipped: TDictionary<Integer, Boolean>;
     class function SameName(const ALeft, ARight: string): Boolean; static;
   public
+    /// <summary>Creates the catalog from its entries.</summary>
     constructor Create(const AEntries: TArray<TWarCatalogEntry>);
     destructor Destroy; override;
+    /// <summary>Returns the number of entries.</summary>
     function GetCount: Integer;
+    /// <summary>Returns the entry at the given position.</summary>
     function GetEntry(APosition: Integer): TWarCatalogEntry;
+    /// <summary>Finds the entry with the given archive index and returns whether it exists.</summary>
     function TryFind(AIndex: Integer; out AEntry: TWarCatalogEntry): Boolean;
+    /// <summary>Returns the record type of the archive index.</summary>
     function RecordTypeOf(AIndex: Integer): TWarRecordType;
+    /// <summary>Tells whether the archive index is skipped.</summary>
     function IsSkipped(AIndex: Integer): Boolean;
+    /// <summary>Finds the index of a predefined custom map by name and returns whether it exists.</summary>
     function TryGetPredefinedCustomMapIndex(const AName: string; out AIndex: Integer): Boolean;
   end;
 

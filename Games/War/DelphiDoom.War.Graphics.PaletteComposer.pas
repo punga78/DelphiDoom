@@ -28,6 +28,7 @@ type
     /// <param name="APalette1">768 bytes, or nil when the record names no first palette</param>
     /// <param name="APalette2">768 bytes, or nil when the record names no second palette</param>
     /// <returns>768 bytes; zeros when there is no first palette</returns>
+    /// <summary>Composes two raw palettes into a single palette.</summary>
     class function Compose(const APalette1, APalette2: TBytes): TBytes; static;
   end;
 

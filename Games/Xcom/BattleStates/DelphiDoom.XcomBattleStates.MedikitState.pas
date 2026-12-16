@@ -53,24 +53,39 @@ type
     /// <param name="ASession">The battle: its pictures and its depth</param>
     /// <param name="ATargetUnit">The wounded unit</param>
     /// <param name="AAction">The healing action: actor, medi-kit and cost in time units</param>
+    /// <summary>Creates the medikit window for the target unit.</summary>
     constructor Create(AHost: TXcomStateHost; const ASession: IXcomBattleSession; ATargetUnit: TXcomBattleUnit;
       AAction: TXcomBattleAction);
     procedure Init; override;
     /// <summary>handle: the right button closes the screen</summary>
     procedure Handle(AAction: TXcomAction); override;
+    /// <summary>Handles the click on the end button.</summary>
     procedure EndClick(AAction: TXcomAction);
+    /// <summary>Handles the click on the heal button.</summary>
     procedure HealClick(AAction: TXcomAction);
+    /// <summary>Handles the click on the stimulant button.</summary>
     procedure StimulantClick(AAction: TXcomAction);
+    /// <summary>Handles the click on the painkiller button.</summary>
     procedure PainKillerClick(AAction: TXcomAction);
+    /// <summary>View that draws the body of the target unit.</summary>
     property MedikitView: TXcomMedikitView read FMedikitView;
+    /// <summary>Button that closes the medikit.</summary>
     property EndButton: TXcomInteractiveSurface read FEndButton;
+    /// <summary>Button that heals the selected body part.</summary>
     property HealButton: TXcomInteractiveSurface read FHealButton;
+    /// <summary>Button that uses the stimulant.</summary>
     property StimulantButton: TXcomInteractiveSurface read FStimulantButton;
+    /// <summary>Button that uses the painkiller.</summary>
     property PainKillerButton: TXcomInteractiveSurface read FPainKillerButton;
+    /// <summary>Label with the heal charges left.</summary>
     property HealText: TXcomText read FHealText;
+    /// <summary>Label with the stimulant charges left.</summary>
     property StimulantText: TXcomText read FStimulantText;
+    /// <summary>Label with the painkiller charges left.</summary>
     property PainKillerText: TXcomText read FPainKillerText;
+    /// <summary>Label with the selected body part.</summary>
     property PartText: TXcomText read FPartText;
+    /// <summary>Label with the wounds of the selected body part.</summary>
     property WoundText: TXcomText read FWoundText;
   end;
 

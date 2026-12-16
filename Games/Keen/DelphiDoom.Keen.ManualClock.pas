@@ -25,9 +25,13 @@ type
     FIdleStep: Integer;
   public
     /// <param name="AIdleStep">The tics that the clock moves on each time that the code waits</param>
+    /// <summary>Creates the clock; the idle step is the number of counts added by each idle.</summary>
     constructor Create(AIdleStep: Integer = 1);
+    /// <summary>Returns the current time counter.</summary>
     function GetTimeCount: Integer;
+    /// <summary>Sets the time counter.</summary>
     procedure SetTimeCount(AValue: Integer);
+    /// <summary>Advances the time counter by the idle step.</summary>
     procedure Idle;
   end;
 

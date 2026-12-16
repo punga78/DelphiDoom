@@ -53,12 +53,16 @@ type
     /// <param name="ADisplay">Says the scale of the display</param>
     /// <param name="ALayers">Where the widgets leave the ink</param>
     /// <param name="ALog">nil for no log</param>
+    /// <summary>Creates the detail font for a base font from a face description and the overlay load report.</summary>
     constructor Create(AFont: TXcomFont; const AFace: TXcomFontFace; const AReport: TXcomFontOverlayReport;
       const AFactory: IXcomGlyphRasterizerFactory; const ADisplay: IXcomDetailLayers; const ALayers: IXcomInkLayers;
       const ALog: IXcomLog);
     destructor Destroy; override;
+    /// <summary>Returns the scale factor of the detail glyphs relative to the base font.</summary>
     function Scale: Integer;
+    /// <summary>Looks up the detail glyph for a character code; returns False when the font has none.</summary>
     function TryGetGlyph(ACode: Cardinal; out AGlyph: TXcomDetailGlyph): Boolean;
+    /// <summary>Returns the ink layers of the detail glyphs.</summary>
     function Layers: IXcomInkLayers;
   end;
 

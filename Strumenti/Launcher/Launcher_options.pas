@@ -35,11 +35,17 @@ type
     Label4: TLabel;
     DelphiStrifeDirEdit: TEdit;
     DelphiStrifeDirButton: TButton;
+    /// <summary>Asks for the folder of DelphiDoom</summary>
     procedure DelphiDoomDirButtonClick(Sender: TObject);
+    /// <summary>Asks for the folder of DelphiHeretic</summary>
     procedure DelphiHereticDirButtonClick(Sender: TObject);
+    /// <summary>Asks for the folder of DelphiHexen</summary>
     procedure DelphiHexenDirButtonClick(Sender: TObject);
+    /// <summary>Shows the properties of the game that was double clicked and updates the list</summary>
     procedure ListView1DblClick(Sender: TObject);
+    /// <summary>Shows the first page of the options</summary>
     procedure FormCreate(Sender: TObject);
+    /// <summary>Asks for the folder of DelphiStrife</summary>
     procedure DelphiStrifeDirButtonClick(Sender: TObject);
   private
     { Private declarations }

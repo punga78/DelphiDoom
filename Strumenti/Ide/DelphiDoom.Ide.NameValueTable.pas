@@ -27,6 +27,7 @@ type
   strict private
     FKind: TIdeNameValueKind;
   public
+    /// <summary>Creates the table of the given kind of names and values</summary>
     constructor Create(const AKind: TIdeNameValueKind);
     function Load(const ALibrary: IIdeGameLibrary; const AGame: string): Boolean; override;
   end;

@@ -116,6 +116,7 @@ type
   public
     /// <param name="AShared">The sizes of the common resource sets (the offsets of the rules need them)</param>
     /// <param name="AFiles">The virtual files of the mods (the lists of soldier names); nil if there are none</param>
+    /// <summary>Creates a new ruleset instance.</summary>
     constructor Create(const AShared: IXcomSharedResources; const AFiles: IXcomModFiles = nil);
     destructor Destroy; override;
     /// <summary>
@@ -139,6 +140,7 @@ type
     procedure LoadResourceConfig(const ADocument: IYamlNode);
     /// <summary>The transparency colors (R, G, B, unused) of the common set</summary>
     property Transparencies: TArray<TXcomTransparencyColor> read FTransparencies;
+    /// <summary>Gets the sound definitions.</summary>
     property SoundDefinitions: TXcomRuleRegistry<TXcomSoundDefinition> read FSoundDefinitions;
     /// <summary>
     ///   Mod::sortLists: puts the indexes in the order of the list order of their rules (a craft weapon by its
@@ -146,15 +148,25 @@ type
     ///   they came (the std::sort of the C++ is not stable)
     /// </summary>
     procedure SortLists;
+    /// <summary>Gets the offsets.</summary>
     property Offsets: TXcomModOffsets read FOffsets;
+    /// <summary>Gets the countries.</summary>
     property Countries: TXcomRuleRegistry<TXcomRuleCountry> read FCountries;
+    /// <summary>Gets the regions.</summary>
     property Regions: TXcomRuleRegistry<TXcomRuleRegion> read FRegions;
+    /// <summary>Gets the facilities.</summary>
     property Facilities: TXcomRuleRegistry<TXcomRuleBaseFacility> read FFacilities;
+    /// <summary>Gets the crafts.</summary>
     property Crafts: TXcomRuleRegistry<TXcomRuleCraft> read FCrafts;
+    /// <summary>Gets the craft weapons.</summary>
     property CraftWeapons: TXcomRuleRegistry<TXcomRuleCraftWeapon> read FCraftWeapons;
+    /// <summary>Gets the items.</summary>
     property Items: TXcomRuleRegistry<TXcomRuleItem> read FItems;
+    /// <summary>Gets the ufos.</summary>
     property Ufos: TXcomRuleRegistry<TXcomRuleUfo> read FUfos;
+    /// <summary>Gets the inventories.</summary>
     property Inventories: TXcomRuleRegistry<TXcomRuleInventory> read FInventories;
+    /// <summary>Gets the terrains.</summary>
     property Terrains: TXcomRuleRegistry<TXcomRuleTerrain> read FTerrains;
     /// <summary>The commands of the map script of each name (the key of the "mapScripts" node)</summary>
     property MapScripts: TXcomStringMap<TObjectList<TXcomMapScript>> read FMapScripts;
@@ -162,38 +174,61 @@ type
     property Articles: TXcomRuleRegistry<TXcomArticleDefinition> read FArticles;
     /// <summary>The sections of the Ufopaedia with the least listOrder of their articles; ArticleSectionIndex is the order they came</summary>
     property ArticleSections: TXcomStringMap<Integer> read FArticleSections;
+    /// <summary>Gets the article section index.</summary>
     property ArticleSectionIndex: TList<string> read FArticleSectionIndex;
+    /// <summary>Gets the mcd patches.</summary>
     property McdPatches: TXcomStringMap<TXcomMcdPatch> read FMcdPatches;
+    /// <summary>Gets the extra sprites.</summary>
     property ExtraSprites: TXcomStringMap<TObjectList<TXcomExtraSprites>> read FExtraSprites;
+    /// <summary>Gets the extra sounds.</summary>
     property ExtraSounds: TObjectList<TXcomExtraSounds> read FExtraSounds;
+    /// <summary>Gets the extra strings.</summary>
     property ExtraStrings: TXcomStringMap<TXcomExtraStrings> read FExtraStrings;
+    /// <summary>Gets the stat strings.</summary>
     property StatStrings: TObjectList<TXcomStatString> read FStatStrings;
+    /// <summary>Gets the interfaces.</summary>
     property Interfaces: TXcomRuleRegistry<TXcomRuleInterface> read FInterfaces;
+    /// <summary>Gets the videos.</summary>
     property Videos: TXcomRuleRegistry<TXcomRuleVideo> read FVideos;
+    /// <summary>Gets the converter.</summary>
     property Converter: TXcomRuleConverter read FConverter;
     /// <summary>The virtual files of the mods that the ruleset was made with (nil if none)</summary>
     property Files: IXcomModFiles read FFiles;
     /// <summary>getGlobe</summary>
     property Globe: TXcomRuleGlobe read FGlobe;
+    /// <summary>Gets the constants.</summary>
     property Constants: TXcomModConstants read FConstants;
+    /// <summary>Gets the settings.</summary>
     property Settings: TXcomRulesetSettings read FSettings;
     /// <summary>The starting base: the nodes of "startingBase" by key (the C++ keeps them for the saved game)</summary>
     property StartingBase: TXcomStringMap<IYamlNode> read FStartingBase;
     /// <summary>The "startingTime" node (the GameTime that reads it is in Games\Xcom\Save)</summary>
     property StartingTime: IYamlNode read FStartingTime;
+    /// <summary>Gets the alien deployments.</summary>
     property AlienDeployments: TXcomRuleRegistry<TXcomAlienDeployment> read FAlienDeployments;
+    /// <summary>Gets the alien missions.</summary>
     property AlienMissions: TXcomRuleRegistry<TXcomRuleAlienMission> read FAlienMissions;
+    /// <summary>Gets the mission scripts.</summary>
     property MissionScripts: TXcomRuleRegistry<TXcomRuleMissionScript> read FMissionScripts;
+    /// <summary>Gets the armors.</summary>
     property Armors: TXcomRuleRegistry<TXcomArmor> read FArmors;
+    /// <summary>Gets the soldiers.</summary>
     property Soldiers: TXcomRuleRegistry<TXcomRuleSoldier> read FSoldiers;
+    /// <summary>Gets the units.</summary>
     property Units: TXcomRuleRegistry<TXcomRuleUnit> read FUnits;
     /// <summary>The map data files that the terrains refer to (Mod::getMapDataSet makes them on demand)</summary>
     property MapDataSets: TXcomRuleRegistry<TXcomMapDataSet> read FMapDataSets;
+    /// <summary>Gets the research.</summary>
     property Research: TXcomRuleRegistry<TXcomRuleResearch> read FResearch;
+    /// <summary>Gets the manufacture.</summary>
     property Manufacture: TXcomRuleRegistry<TXcomRuleManufacture> read FManufacture;
+    /// <summary>Gets the alien races.</summary>
     property AlienRaces: TXcomRuleRegistry<TXcomAlienRace> read FAlienRaces;
+    /// <summary>Gets the ufo trajectories.</summary>
     property UfoTrajectories: TXcomRuleRegistry<TXcomUfoTrajectory> read FUfoTrajectories;
+    /// <summary>Gets the musics.</summary>
     property Musics: TXcomRuleRegistry<TXcomRuleMusic> read FMusics;
+    /// <summary>Gets the commendations.</summary>
     property Commendations: TXcomStringMap<TXcomRuleCommendations> read FCommendations;
     /// <summary>getFinalResearch: the research that unlocks the final mission</summary>
     property FinalResearch: string read FFinalResearch;

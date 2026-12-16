@@ -39,11 +39,13 @@ type
     function Summon(ASpellType: Integer): Boolean;
     /// <summary>wcmd_executeRainOfFireCommand and wcmd_executePoisonCloudCommand</summary>
     function RainOfFire(const ATarget: TWarVec2): Boolean;
+    /// <summary>Casts a poison cloud on the target tile and returns whether it was cast.</summary>
     function PoisonCloud(const ATarget: TWarVec2): Boolean;
     /// <summary>wcmd_executeHealingCommand: nothing if the target is not a dude; a unit does not heal itself</summary>
     function Healing(ATargetSlot: Integer; const ATarget: TWarVec2): Boolean;
     /// <summary>wcmd_executeInvisiblityCommand and wcmd_executeUnholyArmorCommand</summary>
     function Invisibility(ATargetSlot: Integer; const ATarget: TWarVec2): Boolean;
+    /// <summary>Casts unholy armor on the unit in the target slot and returns whether it was cast.</summary>
     function UnholyArmor(ATargetSlot: Integer; const ATarget: TWarVec2): Boolean;
     /// <summary>wcmd_executeRaiseDeadCommand</summary>
     function RaiseDead(const ATarget: TWarVec2): Boolean;

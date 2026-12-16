@@ -49,6 +49,7 @@ type
     function DetailPicture(AScale: Integer): TXcomSurface;
   public
     /// <param name="AHost">Whose screen says whether a finer drawing is wanted; not owned, nil: never</param>
+    /// <summary>Creates the widget of the given size at the given position; the host says whether finer drawing is wanted.</summary>
     constructor Create(AHost: TXcomStateHost; AWidth, AHeight, AX, AY: Integer);
     destructor Destroy; override;
     /// <summary>lineColor of SDL_gfx on the surface, and the line is remembered for the finer drawing</summary>
@@ -56,6 +57,7 @@ type
     /// <summary>Clears the surface and forgets the lines</summary>
     procedure ClearLines;
     procedure Blit(ATarget: TXcomSurface); override;
+    /// <summary>Number of lines drawn since the last clear.</summary>
     property LineCount: Integer read FLineCount;
   end;
 

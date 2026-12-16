@@ -33,13 +33,21 @@ type
     function PaletteOf(AIndex: Integer): TBytes;
     function LookupFor(const AEntry: TWarCatalogEntry): TWarColorLookup;
   public
+    /// <summary>Creates the graphics reader over the archive and catalog.</summary>
     constructor Create(const AArchive: IWarArchive; const ACatalog: IWarCatalog);
+    /// <summary>Returns the palette stored at the index.</summary>
     function GetPalette(AIndex: Integer): TBytes;
+    /// <summary>Returns the palette obtained by composing the two palettes.</summary>
     function ComposePalette(AIndex1, AIndex2: Integer): TBytes;
+    /// <summary>Returns the image stored at the index.</summary>
     function GetImage(AIndex: Integer): TWarImage;
+    /// <summary>Returns the sprite stored at the index.</summary>
     function GetSprite(AIndex: Integer): TWarSprite;
+    /// <summary>Returns the cursor stored at the index.</summary>
     function GetCursor(AIndex: Integer): TWarCursor;
+    /// <summary>Returns the tiles stored at the index.</summary>
     function GetTiles(AIndex: Integer): TWarTiles;
+    /// <summary>Returns the tileset stored at the index.</summary>
     function GetTileset(AIndex: Integer): TWarTileset;
   end;
 

@@ -57,8 +57,10 @@ type
     /// <summary>Given to the resources: the characters of the fonts from another source (nil: the pictures of the game)</summary>
     property FontOverlay: IXcomFontOverlay read FFontOverlay write FFontOverlay;
     /// <param name="APng">Not owned: the client shared by the engine</param>
+    /// <summary>Creates the loader from the settings, the file system and the other services it needs.</summary>
     constructor Create(const ASettings: TXcomLoaderSettings; const AFiles: IXcomFileSystem;
       const AParser: IYamlParser; APng: TPngClient; const ALog: IXcomLog = nil);
+    /// <summary>Loads the resources and the language of the active mods.</summary>
     procedure Load(out AResources: IXcomResources; out ALanguage: TXcomLanguage);
   end;
 

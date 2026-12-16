@@ -24,6 +24,7 @@ type
     Panel1: TPanel;
     Button1: TButton;
     Label6: TLabel;
+    /// <summary>Sets the caption of the window to the title of the application</summary>
     procedure FormCreate(Sender: TObject);
   private
     { Private declarations }

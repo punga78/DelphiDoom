@@ -26,12 +26,18 @@ type
   /// </summary>
   TDdcIdeLibrary = class(TInterfacedObject, IIdeScriptCompiler, IIdeGameLibrary)
   public
+    /// <summary>Compiles a script with the compiler of the game; gives false if there are errors</summary>
     function Compile(const AGame, ASource: string; out APCode, AMessages: string): Boolean;
+    /// <summary>Turns the compiled code of a script back into text</summary>
     function Disassemble(const AGame, APCode: string): string;
+    /// <summary>Loads the compiler library of the game and keeps it loaded until Close</summary>
     procedure Open(const AGame: string);
+    /// <summary>Unloads the library that Open kept loaded</summary>
     procedure Close;
+    /// <summary>Gives the lines of a kind of library data of a game; gives false if the game has none</summary>
     function TryGetLines(const AData: TIdeLibraryData; const AGame: string;
       out ALines: TArray<string>): Boolean;
+    /// <summary>Gives the declarations of the functions of the units of a game; gives false if the game has none</summary>
     function TryGetUnitFunctions(const AGame: string;
       out AUnits: TArray<TIdeUnitDeclarations>): Boolean;
   end;

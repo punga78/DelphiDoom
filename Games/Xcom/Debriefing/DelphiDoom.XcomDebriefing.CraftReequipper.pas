@@ -36,6 +36,7 @@ type
     /// <param name="ARuleset">The ruleset (not owned)</param>
     /// <param name="ARules">The rules as the saved game sees them (not owned)</param>
     /// <param name="AMissing">The list of the missing items of the report (not owned)</param>
+    /// <summary>Creates the reequipper from the ruleset and its rules.</summary>
     constructor Create(const ARuleset: TXcomRuleset; const ARules: TXcomRulesetRules;
       const AOptions: TXcomDebriefingOptions; const AMissing: TList<TXcomReequipStat>);
     /// <summary>reequipCraft</summary>

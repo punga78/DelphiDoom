@@ -31,10 +31,15 @@ type
     constructor Create(const AMap: IKeenMap); overload;
     /// <summary>An empty map (every word 0) of AWidth x AHeight tiles</summary>
     constructor Create(AWidth, AHeight: Integer); overload;
+    /// <summary>Returns the map number.</summary>
     function GetNumber: Integer;
+    /// <summary>Returns the map name.</summary>
     function GetName: string;
+    /// <summary>Returns the map width in tiles.</summary>
     function GetWidth: Integer;
+    /// <summary>Returns the map height in tiles.</summary>
     function GetHeight: Integer;
+    /// <summary>Returns the tile data of the given plane.</summary>
     function GetPlane(APlane: Integer): TArray<Word>;
   end;
 

@@ -32,9 +32,12 @@ type
       FLog: IXcomLog;
     function LanguageFolder: string;
   public
+    /// <summary>Creates the provider that reads language files from the data folder and the mod folder.</summary>
     constructor Create(const ADataFolder, AModFolder: string; const AFiles: IXcomFileSystem;
       const AParser: IYamlParser; const ALog: IXcomLog = nil);
+    /// <summary>Lists the codes and display names of the available languages.</summary>
     procedure List(out ACodes, ANames: TArray<string>);
+    /// <summary>Loads the language with the given identifier using the given text wrapping.</summary>
     function Load(const ALanguageId: string; AWordwrap: TXcomTextWrapping;
       const AResources: IXcomResources): TXcomLanguage;
   end;

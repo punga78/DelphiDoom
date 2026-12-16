@@ -67,13 +67,17 @@ type
     procedure InfoMouseOver(AAction: TXcomAction);
     procedure InfoMouseOut(AAction: TXcomAction);
   public
+    /// <summary>Creates the performance screen of the diary of a soldier.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ASoldierId: Integer; ADisplay: TXcomDiaryDisplay;
       const AOnSoldierChanged: TXcomSoldierIdChanged);
     destructor Destroy; override;
     procedure Init; override;
     procedure Think; override;
+    /// <summary>What the screen displays.</summary>
     property Display: TXcomDiaryDisplay read FDisplay;
+    /// <summary>The list of performance figures.</summary>
     property Performance: TXcomTextList read FPerformance;
+    /// <summary>The list of commendations.</summary>
     property CommendationList: TXcomTextList read FCommendationList;
   end;
 

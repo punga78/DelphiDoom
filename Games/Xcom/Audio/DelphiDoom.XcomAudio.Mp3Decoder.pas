@@ -24,8 +24,11 @@ type
     FMp3: IMp3;
   public
     /// <param name="AMp3">The factory of decoders; EArgumentNilException when nil</param>
+    /// <summary>Creates the decoder on top of the MP3 library.</summary>
     constructor Create(const AMp3: IMp3);
+    /// <summary>Tells whether the data looks like MP3.</summary>
     function Accepts(const AData: TBytes): Boolean;
+    /// <summary>Decodes the MP3 data to samples at the given rate; false when it fails.</summary>
     function TryDecode(const AData: TBytes; ARate: Integer; out ASamples: TArray<SmallInt>): Boolean;
   end;
 

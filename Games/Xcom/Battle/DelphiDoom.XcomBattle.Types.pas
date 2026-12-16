@@ -134,6 +134,7 @@ type
   /// <summary>RNG::percent(x): a number from 0 to 99 is less than x</summary>
   TXcomBattleRandom = class
   public
+    /// <summary>Returns True with the given percent probability.</summary>
     class function Percent(const ARandom: IXcomRandom; AValue: Integer): Boolean; static;
   end;
 

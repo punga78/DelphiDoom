@@ -54,11 +54,13 @@ type
     /// <param name="ABase">The base; nil for the dead soldiers (not owned)</param>
     /// <param name="ASoldierId">The index in the list of soldiers</param>
     /// <param name="AOnSoldierChanged">Told the soldier when the screen closes (SoldierInfoState::setSoldierId)</param>
+    /// <summary>Creates the overview screen of the diary of a soldier.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ASoldierId: Integer;
       const AOnSoldierChanged: TXcomSoldierIdChanged);
     procedure Init; override;
     /// <summary>setSoldierId</summary>
     property SoldierId: Integer read FSoldierId write FSoldierId;
+    /// <summary>The list of missions.</summary>
     property List: TXcomTextList read FDiaryList;
   end;
 

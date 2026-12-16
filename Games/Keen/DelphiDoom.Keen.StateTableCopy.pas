@@ -22,11 +22,15 @@ type
   strict private
     FStates: TArray<TKeenStateDef>;
   public
+    /// <summary>Creates the table holding a copy of the given state definitions.</summary>
     constructor Create(const AStates: array of TKeenStateDef);
     /// <summary>The 213 states of kd_keen.c, kd_act1.c and kd_act2.c</summary>
     class function CreateGameStates: IKeenStateTable; static;
+    /// <summary>Returns the number of states.</summary>
     function GetCount: Integer;
+    /// <summary>Returns the definition of the state with the given index.</summary>
     function GetDef(AIndex: Integer): TKeenStateDef;
+    /// <summary>Sets whether the state with the given index pushes objects to the floor.</summary>
     procedure SetPushToFloor(AIndex: Integer; AValue: Boolean);
   end;
 

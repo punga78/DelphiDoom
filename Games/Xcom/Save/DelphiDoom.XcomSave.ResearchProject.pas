@@ -25,15 +25,23 @@ type
     FCost: Integer;
   public
     /// <param name="AProject">Not owned</param>
+    /// <summary>Creates a new research project instance.</summary>
     constructor Create(const AProject: TXcomRuleResearch; ACost: Integer);
+    /// <summary>Loads the research project values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the research project state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the rules.</summary>
     property Rules: TXcomRuleResearch read FProject;
+    /// <summary>Gets or sets the assigned.</summary>
     property Assigned: Integer read FAssigned write FAssigned;
+    /// <summary>Gets or sets the spent.</summary>
     property Spent: Integer read FSpent write FSpent;
+    /// <summary>Gets or sets the cost.</summary>
     property Cost: Integer read FCost write FCost;
     /// <summary>step: a day of work; true when the project is finished</summary>
     function Step: Boolean;
+    /// <summary>Returns whether the research project has been completed.</summary>
     function IsFinished: Boolean;
     /// <summary>
     ///   getResearchProgress: the key of the text that describes how it goes (STR_NONE, STR_UNKNOWN, STR_POOR,

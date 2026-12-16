@@ -91,6 +91,7 @@ type
     procedure ClearCells(const ARect: TEndoomRect);
   public
     /// <param name="AFont">The picture of DOSFONT that the screen is drawn with</param>
+    /// <summary>Creates the presenter on the view, the dialogs, the services and the screen it edits</summary>
     constructor Create(const AView: IEndoomEditorView; const ADialogs: IEndoomEditorDialogs;
       const AClipboard: IEndoomEditorClipboard; const AExporter: IEndoomEditorImageExporter;
       const AFileSystem: IToolFileSystem; const ABackup: IToolFileBackup; const ASettings: ISettingsStore;
@@ -107,80 +108,128 @@ type
     procedure Shutdown;
 
     // tools and colors
+    /// <summary>Chooses the drawing tool</summary>
     procedure SelectTool(ATool: TEndoomEditorTool);
+    /// <summary>Chooses the foreground color</summary>
     procedure SelectForeground(AColor: Integer);
+    /// <summary>Chooses the background color</summary>
     procedure SelectBackground(AColor: Integer);
+    /// <summary>Chooses the first special character</summary>
     procedure SelectSpecialCharacter1(ACode: Integer);
+    /// <summary>Chooses the second special character</summary>
     procedure SelectSpecialCharacter2(ACode: Integer);
+    /// <summary>Chooses the method used to convert a picture to text art</summary>
     procedure SelectTextArtMethod(AKind: TEndoomTextArtKind);
 
     // the mouse (pixels of the stretched picture)
+    /// <summary>The mouse button went down at the pixel of the picture</summary>
     procedure MouseDown(AX, AY: Integer);
+    /// <summary>The mouse moved over the pixel of the picture</summary>
     procedure MouseMove(AX, AY: Integer);
+    /// <summary>The mouse button went up at the pixel of the picture</summary>
     procedure MouseUp(AX, AY: Integer);
 
     // the keyboard (the text tool)
+    /// <summary>A character was typed with the text tool</summary>
     procedure KeyPress(AKey: Char);
+    /// <summary>A key such as an arrow was pressed with the text tool</summary>
     procedure KeyDown(AKey: TEndoomEditorKey);
 
     // the timers
+    /// <summary>The blink timer ticked: the blinking characters change their state</summary>
     procedure BlinkTick;
+    /// <summary>The cursor timer ticked: the cursor changes its state</summary>
     procedure CursorTick;
 
     // view
+    /// <summary>Makes the picture bigger</summary>
     procedure ZoomIn;
+    /// <summary>Makes the picture smaller</summary>
     procedure ZoomOut;
+    /// <summary>Shows or hides the grid</summary>
     procedure ToggleGrid;
     /// <summary>Asks the view to show the state of the commands again (the clipboard may have changed)</summary>
     procedure RefreshState;
 
     // the document
+    /// <summary>Starts a new empty screen once the current one can be closed</summary>
     procedure NewDocument;
+    /// <summary>Asks for a file and opens it</summary>
     procedure OpenFile;
+    /// <summary>Opens the file at the position of the recent files list</summary>
     procedure OpenRecent(AIndex: Integer);
+    /// <summary>Saves the screen to its file, or asks for a file name if it has none</summary>
     procedure Save;
+    /// <summary>Asks for a file name and saves the screen there</summary>
     procedure SaveAs;
+    /// <summary>Asks for a file name and writes the screen as a picture</summary>
     procedure ExportImage;
     /// <summary>False if the user cancels the question about the changes that are not saved</summary>
     function TryClose: Boolean;
     /// <summary>The Exit command: closes the window if the changes are saved or given up</summary>
     procedure RequestClose;
+    /// <summary>Shows the about box</summary>
     procedure About;
 
     // edit
+    /// <summary>Goes back to the previous state of the screen</summary>
     procedure Undo;
+    /// <summary>Goes forward to the next state of the screen</summary>
     procedure Redo;
+    /// <summary>Copies the picture of the screen to the clipboard</summary>
     procedure CopyImage;
     /// <summary>
     ///   The picture goes to the clipboard and every background becomes black: what the Cut command of ENDEDIT did
     /// </summary>
     procedure CutImage;
+    /// <summary>Pastes the clipboard: a picture is converted to text art, a text is written from the cursor</summary>
     procedure Paste;
 
     // selection
+    /// <summary>Selects the whole screen</summary>
     procedure SelectAll;
+    /// <summary>Removes the selection</summary>
     procedure ClearSelection;
+    /// <summary>Copies the selected block of characters</summary>
     procedure CopySelection;
+    /// <summary>Copies the selected block and clears it</summary>
     procedure CutSelection;
+    /// <summary>Clears the selected block</summary>
     procedure DeleteSelection;
+    /// <summary>Fills the selected block with the current character and colors</summary>
     procedure FillSelection;
     /// <summary>The copied block goes with its top left corner to the selection, or to the cursor</summary>
     procedure PasteSelection;
 
+    /// <summary>The screen that is edited</summary>
     property Screen: IEndoomScreen read FScreen;
+    /// <summary>The name of the file that is edited</summary>
     property FileName: string read FFileName;
+    /// <summary>Tells whether the screen was changed since it was loaded or saved</summary>
     property Modified: Boolean read FChanged;
+    /// <summary>The zoom of the picture</summary>
     property Zoom: Integer read FZoom;
+    /// <summary>Tells whether the grid is shown</summary>
     property ShowGrid: Boolean read FShowGrid;
+    /// <summary>The drawing tool</summary>
     property Tool: TEndoomEditorTool read FTool;
+    /// <summary>The foreground color</summary>
     property Foreground: Integer read FForeground;
+    /// <summary>The background color</summary>
     property Background: Integer read FBackground;
+    /// <summary>The first special character</summary>
     property SpecialCharacter1: Integer read FSpecial1;
+    /// <summary>The second special character</summary>
     property SpecialCharacter2: Integer read FSpecial2;
+    /// <summary>The method used to convert a picture to text art</summary>
     property TextArtMethod: TEndoomTextArtKind read FMethod;
+    /// <summary>The column of the cursor</summary>
     property CursorX: Integer read FCursorX;
+    /// <summary>The row of the cursor</summary>
     property CursorY: Integer read FCursorY;
+    /// <summary>The selected block</summary>
     property Selection: TEndoomRect read FSelection;
+    /// <summary>Tells whether a block is selected</summary>
     property HasSelection: Boolean read FHasSelection;
     /// <summary>The characters that blink are hidden at this moment (the blink of the old tool)</summary>
     property BlinkHidden: Boolean read FBlinkHidden;

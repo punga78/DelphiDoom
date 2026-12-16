@@ -24,6 +24,7 @@ type
     Color: Integer;
     Multiplier: Integer;
     Middle: Integer;
+    /// <summary>Creates the ink color from the color, the multiplier and the middle value.</summary>
     class function Make(AColor, AMultiplier, AMiddle: Integer): TXcomInkColor; static;
     /// <summary>color + level * mul + (mid ? 2 * (mid - level) : 0), wrapped to a byte</summary>
     function IndexOf(ALevel: Integer): Byte;
@@ -52,6 +53,7 @@ type
     /// </summary>
     class procedure DrawGlyph(ATarget: TXcomSurface; const AGlyph: TXcomDetailGlyph; AX, AY: Integer;
       const AColor: TXcomInkColor); static;
+    /// <summary>Draws the picture enlarged by the scale on the target at the given position.</summary>
     class procedure DrawEnlarged(ATarget: TXcomSurface; APicture: TXcomSurface; AX, AY, AScale: Integer;
       const AColor: TXcomInkColor); static;
   end;

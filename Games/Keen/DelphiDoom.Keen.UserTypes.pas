@@ -50,6 +50,7 @@ type
   TKeenRect = record
     UL: TKeenPoint;
     LR: TKeenPoint;
+    /// <summary>Creates a rectangle from its four edges.</summary>
     class function Make(ALeft, ATop, ARight, ABottom: Integer): TKeenRect; static;
   end;
 

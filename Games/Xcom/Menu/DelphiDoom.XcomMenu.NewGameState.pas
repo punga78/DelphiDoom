@@ -38,6 +38,7 @@ type
     procedure OkClick(AAction: TXcomAction);
     procedure CancelClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the screen where the difficulty of a new game is chosen.</summary>
     constructor Create(AHost: TXcomStateHost);
     destructor Destroy; override;
     /// <summary>The selected difficulty, 0 (beginner) to 4 (superhuman)</summary>

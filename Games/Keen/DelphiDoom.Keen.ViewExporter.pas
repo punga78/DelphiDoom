@@ -24,7 +24,9 @@ type
     FEncoder: IKeenImageEncoder;
     FFiles: IFileStore;
   public
+    /// <summary>Creates the exporter over the game data, image encoder and file store.</summary>
     constructor Create(const AData: IKeenGameData; const AEncoder: IKeenImageEncoder; const AFiles: IFileStore);
+    /// <summary>Renders the given view of a map with the given sprites and saves it as a picture to the path.</summary>
     procedure SaveViewPicture(AMapNumber, AGlobalX, AGlobalY: Integer; const ASprites: array of TKeenViewSprite;
       const APath: string);
   end;

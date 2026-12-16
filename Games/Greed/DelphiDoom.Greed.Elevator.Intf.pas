@@ -37,6 +37,7 @@ type
     procedure PlaySound(ASound, AVariation: Integer; AX, AY: TGreedFixed);
     /// <summary>RunEvent(eval, false)</summary>
     procedure RunEvent(AEvent: Integer);
+    /// <summary>Current time count.</summary>
     property TimeCount: Integer read GetTimeCount;
   end;
 

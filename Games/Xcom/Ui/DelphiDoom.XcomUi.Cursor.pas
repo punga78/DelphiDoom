@@ -24,6 +24,7 @@ type
   strict private
     FColor: Byte;
   public
+    /// <summary>Creates the mouse cursor of the given size and position.</summary>
     constructor Create(AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     /// <summary>Cursor::handle: the position follows the mouse (in the coordinates of the game)</summary>
     procedure Handle(AAction: TXcomAction); override;

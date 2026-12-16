@@ -22,11 +22,15 @@ type
     FCatFile: string;
     FSoundList: TArray<Integer>;
   public
+    /// <summary>Creates a new sound definition instance.</summary>
     constructor Create(const AType: string);
     /// <summary>Loads from a node: "soundRanges" (pairs first, last: all the numbers between) then "sounds"</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the definition type.</summary>
     property DefinitionType: string read FType;
+    /// <summary>Gets the cat file.</summary>
     property CatFile: string read FCatFile;
+    /// <summary>Gets the sound list.</summary>
     property SoundList: TArray<Integer> read FSoundList;
   end;
 

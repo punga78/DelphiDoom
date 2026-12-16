@@ -41,9 +41,11 @@ type
     procedure FillProductionList;
   public
     /// <param name="ABase">The base (not owned)</param>
+    /// <summary>Creates the screen that lists the items that can be manufactured.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase);
     destructor Destroy; override;
     procedure Init; override;
+    /// <summary>The list of items.</summary>
     property List: TXcomTextList read FLstManufacture;
   end;
 

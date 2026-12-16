@@ -76,6 +76,7 @@ type
     TotalEffectTime: Integer;
     /// <summary>firegrenade: a grenade was asked for and the game loop has not thrown it yet</summary>
     FireGrenade: Boolean;
+    /// <summary>Creates the inventory over the game state, a spawner and the game sound.</summary>
     constructor Create(AState: TGreedGameState; const ASpawner: IGreedSpawner; const ASound: IGreedGameSound;
       const AHealth: IGreedPlayerHealth; const AMessages: IGreedMessages);
     /// <summary>inventoryright: the next kind the player has, going around; none if there is nothing</summary>

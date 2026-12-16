@@ -21,6 +21,7 @@ type
   /// <summary>The time of the day</summary>
   TWindowsIdeClock = class(TInterfacedObject, IIdeClock)
   public
+    /// <summary>Gives the current time</summary>
     function Now: TDateTime;
   end;
 
@@ -30,13 +31,16 @@ type
     FDepth: Integer;
     FSaved: TCursor;
   public
+    /// <summary>Shows the hourglass; nested calls are counted</summary>
     procedure Enter;
+    /// <summary>Restores the cursor when the last operation ends</summary>
     procedure Leave;
   end;
 
   /// <summary>The clipboard of Windows</summary>
   TVclIdeClipboard = class(TInterfacedObject, IIdeClipboard)
   public
+    /// <summary>Puts the text on the clipboard</summary>
     procedure SetText(const AText: string);
   end;
 
@@ -45,8 +49,11 @@ type
   strict private
     FTitle: string;
   public
+    /// <summary>Creates the dialogs with the title of the program</summary>
     constructor Create(const ATitle: string);
+    /// <summary>Asks whether to save the changes and gives the answer of the user</summary>
     function AskSaveChanges(const AQuestion: string): TIdeConfirmation;
+    /// <summary>Shows the about box with the text</summary>
     procedure ShowAbout(const AText: string);
   end;
 

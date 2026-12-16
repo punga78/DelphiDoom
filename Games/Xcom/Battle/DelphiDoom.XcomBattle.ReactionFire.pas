@@ -49,6 +49,7 @@ type
   public
     /// <param name="AThinker">The AI that tells whether an explosive reaction is worth it (not owned)</param>
     /// <param name="AResearch">The research check of the saved game, or nil (everything is researched)</param>
+    /// <summary>Creates the reaction fire checker from the game and the AI thinker.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame; const AThinker: TXcomAIThinker;
       const AResearch: TXcomResearchCheck = nil);
     /// <summary>checkReactionFire: true when a unit reacted</summary>

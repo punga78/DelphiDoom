@@ -22,18 +22,26 @@ type
   /// </summary>
   TWarNullConstructionHost = class(TInterfacedObject, IWarConstructionHost)
   public
+    /// <summary>Returns 0 frames.</summary>
     function UnitFrames(AUnitType: Integer): Integer;
+    /// <summary>Returns 0 frames.</summary>
     function ConstructionFrames(AUnitType: Integer): Integer;
+    /// <summary>Does nothing.</summary>
     procedure PlaySound(AAudioId: Integer);
+    /// <summary>Does nothing.</summary>
     procedure PlayRandomSound(AFromId, AToId: Integer);
+    /// <summary>Does nothing.</summary>
     procedure Acknowledge(APlayer: Integer);
+    /// <summary>Returns True for every tile.</summary>
     function IsTileKnown(ATileX, ATileY: Integer): Boolean;
   end;
 
   /// <summary>IWarOccupancyProbe of a grid that does not exist: every tile is empty and a unit stays where it is</summary>
   TWarNullOccupancyProbe = class(TInterfacedObject, IWarOccupancyProbe)
   public
+    /// <summary>Returns True for every tile.</summary>
     function IsEmpty(ATileX, ATileY: Integer): Boolean;
+    /// <summary>Returns the requested tile itself as the empty tile.</summary>
     procedure FindEmptyTile(ATileX, ATileY: Integer; out AFoundX, AFoundY: Integer);
   end;
 

@@ -41,6 +41,7 @@ type
       FONT_FILE = 'Font.dat';
     /// <param name="ALoader">Reads the original pictures (Language\ of the data)</param>
     /// <param name="AOverlay">The second source of the characters</param>
+    /// <summary>Creates the generator that renders font grids from a surface loader and writes them through the file system.</summary>
     constructor Create(const AFiles: IXcomFileSystem; const ALoader: IXcomSurfaceLoader;
       const AOverlay: IXcomFontOverlay; const AEncoder: IPngPaletteEncoder);
     /// <summary>The name of the new picture number AImage of a font, counted from 0 (FONT_BIG_0.png)</summary>

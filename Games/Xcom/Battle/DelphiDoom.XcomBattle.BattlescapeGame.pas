@@ -27,6 +27,7 @@ type
   ///   reacts
   /// </summary>
   IXcomReactionFire = interface
+    /// <summary>Checks whether the unit triggers reaction fire.</summary>
     ['{7C41A8E2-5B06-4D93-A1F7-2E60C8B94D15}']
     function Check(const AUnit: TXcomBattleUnit): Boolean;
   end;
@@ -66,45 +67,77 @@ type
       const AUnit: TXcomBattleUnit; const ATile: TXcomTile);
     function NoActionsPending(const AUnit: TXcomBattleUnit): Boolean;
   public
+    /// <summary>Creates the battlescape game from the saved battle, the tile engine and the other services.</summary>
     constructor Create(const ASave: TXcomSavedBattleGame; const AEngine: TXcomTileEngine;
       const APathfinding: TXcomPathfinding; const ARuleset: TXcomRuleset; const AOptions: TXcomBattleOptions;
       const AView: IXcomBattleView; ADifficulty: Integer);
     destructor Destroy; override;
+    /// <summary>Returns the requested interface of the game.</summary>
     function QueryInterface(const AGuid: TGUID; out AObject): HResult; stdcall;
+    /// <summary>Reference counting is disabled: the game is not reference counted.</summary>
     function _AddRef: Integer; stdcall;
+    /// <summary>Reference counting is disabled: the game is not reference counted.</summary>
     function _Release: Integer; stdcall;
     // IXcomBattleHost
+    /// <summary>Returns whether the panic has been handled.</summary>
     function PanicHandled: Boolean;
+    /// <summary>Returns the type of the current action.</summary>
     function CurrentActionType: Integer;
+    /// <summary>Returns the reserved action.</summary>
     function ReservedAction: Integer;
+    /// <summary>Checks whether the unit has enough time units left after the reservation.</summary>
     function CheckReservedTu(const AUnit: TXcomBattleUnit; ATimeUnits: Integer; AJustChecking: Boolean = False)
       : Boolean;
+    /// <summary>Queues the state to run next.</summary>
     procedure StatePushNext(const AState: IXcomBattleState);
+    /// <summary>Puts the state at the front of the queue.</summary>
     procedure StatePushFront(const AState: IXcomBattleState);
+    /// <summary>Appends the state at the back of the queue.</summary>
     procedure StatePushBack(const AState: IXcomBattleState);
+    /// <summary>Removes the current state.</summary>
     procedure PopState;
     // IXcomBattlescapeGame
+    /// <summary>Returns the saved battle game.</summary>
     function Save: TXcomSavedBattleGame;
+    /// <summary>Returns the tile engine.</summary>
     function TileEngine: TXcomTileEngine;
+    /// <summary>Returns the pathfinding.</summary>
     function Pathfinding: TXcomPathfinding;
+    /// <summary>Returns the ruleset.</summary>
     function Ruleset: TXcomRuleset;
+    /// <summary>Returns the battle options.</summary>
     function Options: TXcomBattleOptions;
+    /// <summary>Returns the battle view.</summary>
     function View: IXcomBattleView;
+    /// <summary>Returns the depth of the battle.</summary>
     function Depth: Integer;
+    /// <summary>Checks the units for casualties after an attack by the murderer with the weapon.</summary>
     procedure CheckForCasualties(const AMurderWeapon: TXcomBattleItem; const AMurderer: TXcomBattleUnit;
       AHiddenExplosion: Boolean = False; ATerrainExplosion: Boolean = False);
+    /// <summary>Drops the item at the position.</summary>
     procedure DropItem(const APosition: TXcomPosition; const AItem: TXcomBattleItem; ANewItem: Boolean = False;
       ARemoveItem: Boolean = False);
+    /// <summary>Converts the unit into another unit type.</summary>
     function ConvertUnit(const AUnit: TXcomBattleUnit): TXcomBattleUnit;
+    /// <summary>Converts the infected units.</summary>
     function ConvertInfected: Boolean;
+    /// <summary>Knocks the unit out.</summary>
     procedure KnockOut(const AUnit: TXcomBattleUnit);
+    /// <summary>Checks whether reaction fire happens after the unit acted.</summary>
     function CheckReactionFire(const AUnit: TXcomBattleUnit): Boolean;
+    /// <summary>Toggles the kneeling state of the unit.</summary>
     function Kneel(const AUnit: TXcomBattleUnit): Boolean;
+    /// <summary>Sets up the cursor for the current action.</summary>
     procedure SetupCursor;
+    /// <summary>Ends the battle automatically when its end conditions are met.</summary>
     procedure AutoEndBattle;
+    /// <summary>Checks whether the unit steps on a proximity grenade.</summary>
     function CheckForProximityGrenades(const AUnit: TXcomBattleUnit): Boolean;
+    /// <summary>Returns the current action.</summary>
     function GetCurrentAction: TXcomBattleAction;
+    /// <summary>Returns whether debug play is on.</summary>
     function GetDebugPlay: Boolean;
+    /// <summary>Returns the mission count.</summary>
     function GetMissionCount: Integer;
     // BattlescapeGame
     /// <summary>init: after a turn the panic of the player's units is to be handled</summary>
@@ -154,6 +187,7 @@ type
     procedure SetKneelReserved(AReserved: Boolean);
     /// <summary>playableUnitSelected</summary>
     function PlayableUnitSelected: Boolean;
+    /// <summary>Counts the live aliens and the live soldiers.</summary>
     procedure TallyUnits(out ALiveAliens, ALiveSoldiers: Integer);
     /// <summary>
     ///   The tile part of Map::animate (the timer of the animation of the game): the doors of the UFOs open and close
@@ -168,6 +202,7 @@ type
     property ReactionFire: IXcomReactionFire read FReactionFire write FReactionFire;
     /// <summary>The number of missions in the saved game (the mission of the kill statistics)</summary>
     property MissionCount: Integer read FMissionCount write FMissionCount;
+    /// <summary>Current battle action.</summary>
     property CurrentAction: TXcomBattleAction read FCurrentAction;
     /// <summary>The thinking of the AI of the units of the other side (not owned); without one that side never plays</summary>
     property AIThinker: TXcomAIThinker read FAIThinker write FAIThinker;
@@ -175,6 +210,7 @@ type
     property AISecondMove: Boolean read FAISecondMove;
     /// <summary>_debugPlay</summary>
     property DebugPlay: Boolean read FDebugPlay;
+    /// <summary>True when the end of the turn has been requested.</summary>
     property EndTurnRequested: Boolean read FEndTurnRequested write FEndTurnRequested;
   end;
 

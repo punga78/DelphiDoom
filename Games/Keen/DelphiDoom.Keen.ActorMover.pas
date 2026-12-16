@@ -56,6 +56,7 @@ type
     procedure ClipToEastWalls(AObject: PKeenObject);
     procedure ClipToWestWalls(AObject: PKeenObject);
   public
+    /// <summary>Creates the mover over the working map, tile information and sprite cache.</summary>
     constructor Create(const AMap: IKeenWorkingMap; const ATileInfo: IKeenTileInfo; const ASprites: IKeenSpriteCache;
       const AStates: IKeenStateTable; const AObjects: IKeenObjectList; const AEvents: IKeenGameEvents);
     /// <summary>The map that the walls are read from: a new level</summary>

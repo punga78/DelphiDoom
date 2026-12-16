@@ -26,12 +26,17 @@ type
     FAvailable: Boolean;
     FRate: Integer;
   public
+    /// <summary>Creates the output; AAvailable tells whether it reports itself as usable.</summary>
     constructor Create(AAvailable: Boolean = True);
+    /// <summary>Opens the output at the given sample rate and keeps the source to be pulled by hand.</summary>
     function Open(ARate: Integer; const ASource: IXcomPcmSource): Boolean;
+    /// <summary>Closes the output.</summary>
     procedure Close;
+    /// <summary>Tells whether the output is open.</summary>
     function IsOpen: Boolean;
     /// <summary>The next ABytes bytes of samples (empty when the output is closed)</summary>
     function Pump(ABytes: Integer): TBytes;
+    /// <summary>The sample rate the output was opened with.</summary>
     property Rate: Integer read FRate;
   end;
 

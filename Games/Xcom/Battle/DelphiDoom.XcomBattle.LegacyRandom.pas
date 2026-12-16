@@ -20,6 +20,7 @@ type
   strict private
     FState: Cardinal;
   public
+    /// <summary>Creates the generator from the seed.</summary>
     constructor Create(ASeed: Cardinal);
     /// <summary>srand</summary>
     procedure Seed(ASeed: Cardinal);

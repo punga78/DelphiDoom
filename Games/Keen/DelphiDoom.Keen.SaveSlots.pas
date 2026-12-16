@@ -27,6 +27,7 @@ type
     FSlots: array[0..KEEN_MAX_SAVE_GAMES - 1] of TKeenSaveSlot;
     procedure CheckIndex(AIndex: Integer);
   public
+    /// <summary>Creates the save slots over the user files.</summary>
     constructor Create(const AFiles: IKeenUserFiles);
     /// <summary>USL_GiveSaveName: SAVEGM, the number and the extension</summary>
     class function FileName(AIndex: Integer): string; static;
@@ -34,10 +35,15 @@ type
     class function EncodeHeader(const ASlot: TKeenSaveSlot): TBytes; static;
     /// <summary>The header of a file; false if it is too short or the signature is not "KDR"</summary>
     class function TryDecodeHeader(const ABytes: TBytes; out ASlot: TKeenSaveSlot): Boolean; static;
+    /// <summary>Returns the slot with the given index.</summary>
     function GetSlot(AIndex: Integer): TKeenSaveSlot;
+    /// <summary>Sets the slot with the given index.</summary>
     procedure SetSlot(AIndex: Integer; const AValue: TKeenSaveSlot);
+    /// <summary>Rescans the save files and updates the slots.</summary>
     procedure Check;
+    /// <summary>Saves the game into the given slot through the hooks; returns whether it succeeded.</summary>
     function Save(AIndex: Integer; const AHooks: IKeenGameHooks): Boolean;
+    /// <summary>Loads the game from the given slot through the hooks; returns whether it succeeded, otherwise the error is returned.</summary>
     function Load(AIndex: Integer; const AHooks: IKeenGameHooks; out AError: AnsiString): Boolean;
   end;
 

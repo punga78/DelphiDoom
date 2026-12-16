@@ -45,6 +45,7 @@ type
       AHorizontal: Boolean): Boolean;
     procedure PutMapSprite(ASpot: Integer; AValue: Byte); inline;
   public
+    /// <summary>Creates the movement over the game state and the game sound.</summary>
     constructor Create(const AState: TGreedGameState; const ASound: IGreedGameSound);
     /// <summary>
     ///   SP_TryDoor: False when a door that is not open is on the way (it starts opening, with its sound, if it

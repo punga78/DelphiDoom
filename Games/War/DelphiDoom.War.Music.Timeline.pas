@@ -45,9 +45,13 @@ type
     function Refill: Boolean;
     function Decode(const ARecord: TMidiStreamEvent; out AEvent: TWarMusicEvent): Boolean;
   public
+    /// <summary>Creates the timeline over the MIDI stream sequencer.</summary>
     constructor Create(const ASequencer: IMidiStreamSequencer);
+    /// <summary>Loads the MIDI data and returns whether it could be loaded.</summary>
     function Load(const AMidi: TBytes): Boolean;
+    /// <summary>Gets the next event and returns whether there is one.</summary>
     function TryNext(out AEvent: TWarMusicEvent): Boolean;
+    /// <summary>Goes back to the start of the music.</summary>
     procedure Rewind;
   end;
 

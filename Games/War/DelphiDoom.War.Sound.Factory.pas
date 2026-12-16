@@ -16,7 +16,9 @@ type
   /// <summary>The only place that knows the concrete classes of the choice of the sounds</summary>
   TWarSoundFactory = class
   public
+    /// <summary>Creates the sound table.</summary>
     class function CreateTable: IWarSoundTable; static;
+    /// <summary>Creates a random source with the given seed.</summary>
     class function CreateRandom(ASeed: Cardinal): IWarRandom; static;
     /// <summary>The picker with the table of the original and the generator it is given</summary>
     class function CreatePicker(const ARandom: IWarRandom): IWarSoundPicker; static;

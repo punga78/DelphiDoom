@@ -22,13 +22,16 @@ type
   /// </summary>
   TVclVoxelImageLoader = class(TInterfacedObject, IVoxelEditorImageLoader)
   public
+    /// <summary>Gives the width and height of a picture file; gives false if it can not be read</summary>
     function TryGetDimensions(const AFileName: string; out AWidth, AHeight: Integer): Boolean;
+    /// <summary>Loads a picture file stretched to size x size; gives false if it can not be read</summary>
     function TryLoad(const AFileName: string; ASize: Integer; out AImage: TVoxelEditorImage): Boolean;
   end;
 
   /// <summary>IVoxelEditorImageExporter: PNG, JPEG or BMP by the extension of the name (BMP for any other)</summary>
   TVclVoxelImageExporter = class(TInterfacedObject, IVoxelEditorImageExporter)
   public
+    /// <summary>Writes the picture to a file in the format of its extension; gives false if it fails</summary>
     function Export(const AFileName: string; const AImage: TVoxelEditorImage; ASize: Integer): Boolean;
   end;
 

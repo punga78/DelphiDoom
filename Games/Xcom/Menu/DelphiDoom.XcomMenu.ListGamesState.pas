@@ -54,13 +54,17 @@ type
     procedure SortList(AOrder: Integer);
     property FirstValidRow: Integer read FFirstValidRow;
   public
+    /// <summary>Creates the list of the saved games.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; AFirstValidRow: Integer;
       AAutoQuick: Boolean);
     procedure Init; override;
+    /// <summary>List that shows the saved games.</summary>
     property List: TXcomTextList read FList;
     /// <summary>The arrows of the headings Name and Date that change the order</summary>
     property SortNameButton: TXcomArrowButton read FSortName;
+    /// <summary>Button that sorts the list by date.</summary>
     property SortDateButton: TXcomArrowButton read FSortDate;
+    /// <summary>Information about the saved games found.</summary>
     property Saves: TArray<TXcomSaveInfo> read FSaves;
   end;
 

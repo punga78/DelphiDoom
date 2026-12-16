@@ -24,6 +24,7 @@ type
   /// </summary>
   TWarAiCommandHandler = class abstract
   public
+    /// <summary>Runs the command in the given environment and returns whether it was handled.</summary>
     function Execute(const AEnvironment: TWarAiEnvironment; const ACommand: TWarAiCommand): Boolean; virtual; abstract;
   end;
 

@@ -41,14 +41,19 @@ type
     function Remove(AId: Word): Boolean;
     /// <summary>wmap_clearSelection</summary>
     procedure Clear;
+    /// <summary>Tells whether the entity is in the selection.</summary>
     function Contains(AId: Word): Boolean;
+    /// <summary>Returns the position of the entity in the selection, or a negative value if absent.</summary>
     function IndexOf(AId: Word): Integer;
     /// <summary>Replaces the selection with the ids (those over the maximum and the repeated ones are left out)</summary>
     procedure Assign(const AIds: array of Word);
     /// <summary>CTRL + digit: the group (0..8) remembers the selection of now; EWarException for a group that does not exist</summary>
     procedure StoreGroup(AGroup: Integer);
+    /// <summary>Returns the number of entities in the control group.</summary>
     function GroupCount(AGroup: Integer): Integer;
+    /// <summary>Returns the entity at the index of the control group.</summary>
     function GroupItem(AGroup, AIndex: Integer): Word;
+    /// <summary>Number of selected entities.</summary>
     property Count: Integer read FCount;
     /// <summary>The id at the position; 0 outside (the original reads past the list)</summary>
     property Items[AIndex: Integer]: Word read GetItem; default;

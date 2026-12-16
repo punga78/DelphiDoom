@@ -73,7 +73,9 @@ type
     ///   the click that gave an order does not select on release. Not owned; without it the selection works as before
     /// </summary>
     property CommandState: TWarMapCommandState read FCommandState write FCommandState;
+    /// <summary>Rectangle of the current drag selection.</summary>
     property DragRect: TWarRectF read FRect;
+    /// <summary>Status of the current drag selection.</summary>
     property DragStatus: TWarDragStatus read FStatus;
   end;
 

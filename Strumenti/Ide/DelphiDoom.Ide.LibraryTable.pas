@@ -40,6 +40,7 @@ type
     procedure Clear;
     procedure Add(const AName: string; const AValues: TArray<string>; const ADeclaration: string);
   public
+    /// <summary>Creates a table that sorts its rows with the given kind of comparison</summary>
     constructor Create(const ACompare: TIdeColumnCompare);
     destructor Destroy; override;
     /// <summary>
@@ -52,8 +53,11 @@ type
     ///   the filter do not count), sorted by a column (0 is the name)
     /// </summary>
     function Rows(const AFilter: string; const ASortColumn: Integer): TArray<TIdeRow>;
+    /// <summary>Gives the declaration text of the entry with the tag</summary>
     function Declaration(const ATag: Integer): string;
+    /// <summary>Gives the name of the entry with the tag</summary>
     function NameOf(const ATag: Integer): string;
+    /// <summary>Gives the number of entries</summary>
     function Count: Integer;
   end;
 

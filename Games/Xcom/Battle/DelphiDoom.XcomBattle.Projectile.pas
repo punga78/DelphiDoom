@@ -34,6 +34,7 @@ type
 
   /// <summary>Receives the vapor that a projectile leaves under water (the drawing adds particles to the tile)</summary>
   IXcomProjectileVapor = interface
+    /// <summary>Adds a vapor cloud at the voxel.</summary>
     ['{6E2B9A47-1D83-4C05-B7F6-90A3D5C18E42}']
     procedure AddVaporCloud(const AVoxel: TXcomPosition; ADensity, AColor: Integer);
   end;
@@ -70,6 +71,7 @@ type
     /// <param name="ATargetVoxel">The voxel it is aimed at</param>
     /// <param name="AAmmo">The ammo that produced the projectile, or nil</param>
     /// <param name="AVapor">Where the vapor trail goes, or nil</param>
+    /// <summary>Creates the projectile on the saved battle with the projectile engine.</summary>
     constructor Create(const ASave: TXcomSavedBattleGame; const AEngine: IXcomProjectileEngine;
       const AHost: IXcomBattleHost; const AOptions: TXcomProjectileOptions; const AAction: TXcomBattleAction;
       const AOrigin, ATargetVoxel: TXcomPosition; const AAmmo: TXcomBattleItem;
@@ -80,6 +82,7 @@ type
     ///   voxel type at the end (V_*: object 0..3, unit 4, out of the map 5) or -1 (no line of fire)
     /// </summary>
     function CalculateTrajectory(AAccuracy: Double): Integer; overload;
+    /// <summary>Calculates the trajectory with the given accuracy from the origin voxel.</summary>
     function CalculateTrajectory(AAccuracy: Double; const AOriginVoxel: TXcomPosition; AExcludeUnit: Boolean = True)
       : Integer; overload;
     /// <summary>calculateThrow: the path of an arc (a throw or an arcing missile); V_OUTOFBOUNDS when there is none</summary>
@@ -106,9 +109,13 @@ type
     property Item: TXcomBattleItem read GetItem;
     /// <summary>The floor sprite of the thrown item (FLOOROB.PCK), or -1 when nothing is thrown</summary>
     property ItemFloorSprite: Integer read GetItemFloorSprite;
+    /// <summary>True when the projectile flies in reverse.</summary>
     property IsReversed: Boolean read FReversed;
+    /// <summary>Speed of the projectile.</summary>
     property Speed: Integer read FSpeed;
+    /// <summary>Target voxel of the projectile.</summary>
     property TargetVoxel: TXcomPosition read FTargetVoxel;
+    /// <summary>Voxels the projectile passes through.</summary>
     property Trajectory: TList<TXcomPosition> read FTrajectory;
   end;
 

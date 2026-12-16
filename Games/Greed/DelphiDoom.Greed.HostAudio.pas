@@ -27,13 +27,18 @@ type
     FOutput: IGameHostPcmOutput;
     FMixer: IGreedPcmRenderer;
   public
+    /// <summary>Creates the audio source over a PCM output and a mixer.</summary>
     constructor Create(const AOutput: IGameHostPcmOutput; const AMixer: IGreedPcmRenderer);
     destructor Destroy; override;
     /// <summary>Opens the device at the rate of the mixer; false when there is none</summary>
     function Open: Boolean;
+    /// <summary>Closes the audio output.</summary>
     procedure Close;
     /// <summary>The buffers that the device has played: the proof that the sound goes out</summary>
     function CompletedBuffers: Integer;
+    /// <summary>Renders the mixed audio into a buffer.</summary>
+    /// <param name="ABuffer">Destination buffer.</param>
+    /// <param name="AByteCount">Number of bytes to fill.</param>
     procedure Render(ABuffer: PByte; AByteCount: Integer);
   end;
 

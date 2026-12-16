@@ -25,9 +25,13 @@ type
   strict private
     FRule: TXcomAlienDeployment;
   public
+    /// <summary>Creates a new deployment rule adapter instance.</summary>
     constructor Create(const ARule: TXcomAlienDeployment);
+    /// <summary>Returns the type of the deployment.</summary>
     function DeploymentType: string;
+    /// <summary>Returns the marker name of the deployment.</summary>
     function MarkerName: string;
+    /// <summary>Returns the marker icon of the deployment.</summary>
     function MarkerIcon: Integer;
   end;
 
@@ -36,7 +40,9 @@ type
   strict private
     FRule: TXcomRuleAlienMission;
   public
+    /// <summary>Creates a new mission rule adapter instance.</summary>
     constructor Create(const ARule: TXcomRuleAlienMission);
+    /// <summary>Returns the type of the mission.</summary>
     function MissionType: string;
   end;
 
@@ -45,7 +51,9 @@ type
   strict private
     FRule: TXcomRuleItem;
   public
+    /// <summary>Creates a new item rule adapter instance.</summary>
     constructor Create(const ARule: TXcomRuleItem);
+    /// <summary>Returns the type of the item.</summary>
     function ItemType: string;
   end;
 
@@ -54,7 +62,9 @@ type
   strict private
     FRule: TXcomRuleBaseFacility;
   public
+    /// <summary>Creates a new facility rule adapter instance.</summary>
     constructor Create(const ARule: TXcomRuleBaseFacility);
+    /// <summary>Returns the type of the facility.</summary>
     function FacilityType: string;
   end;
 
@@ -63,9 +73,13 @@ type
   strict private
     FRule: TXcomRuleCraftWeapon;
   public
+    /// <summary>Creates a new craft weapon rule adapter instance.</summary>
     constructor Create(const ARule: TXcomRuleCraftWeapon);
+    /// <summary>Returns the type of the craft weapon.</summary>
     function WeaponType: string;
+    /// <summary>Returns the maximum ammo of the craft weapon.</summary>
     function AmmoMax: Integer;
+    /// <summary>Returns the rearm rate of the craft weapon.</summary>
     function RearmRate: Integer;
   end;
 

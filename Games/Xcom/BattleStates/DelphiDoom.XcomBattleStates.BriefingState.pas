@@ -36,12 +36,17 @@ type
     /// <param name="ACraft">The craft that landed, or nil</param>
     /// <param name="ABase">The base that is defended, or nil</param>
     /// <param name="AOnOk">Called after the state was popped; can be nil</param>
+    /// <summary>Creates the mission briefing window for the given mission and craft.</summary>
     constructor Create(AHost: TXcomStateHost; ARuleset: TXcomRuleset; const AMission: string; ACraft: TXcomCraft;
       ABase: TXcomBase; const AOnOk: TProc);
     procedure Init; override;
+    /// <summary>Title label of the briefing.</summary>
     property TitleText: TXcomText read FTxtTitle;
+    /// <summary>Label that shows the mission target.</summary>
     property TargetText: TXcomText read FTxtTarget;
+    /// <summary>Label that shows the craft.</summary>
     property CraftText: TXcomText read FTxtCraft;
+    /// <summary>Button that closes the briefing and starts the mission.</summary>
     property OkButton: TXcomTextButton read FBtnOk;
   end;
 

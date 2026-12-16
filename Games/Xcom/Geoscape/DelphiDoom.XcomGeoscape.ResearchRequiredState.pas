@@ -26,6 +26,7 @@ type
   public
     /// <param name="AWeapon">The type of the weapon (key of the language)</param>
     /// <param name="AClip">The type of its first clip</param>
+    /// <summary>Creates the screen that tells that a research is required to use the weapon with the clip.</summary>
     constructor Create(AHost: TXcomStateHost; const AWeapon, AClip: string);
   end;
 

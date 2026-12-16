@@ -44,6 +44,7 @@ type
     function ArmorRules(const AName: string): TXcomArmor;
     function NoAdjustment: TXcomStatAdjustment;
   public
+    /// <summary>Creates the deployer from the generator state.</summary>
     constructor Create(const AState: TXcomGeneratorState);
     /// <summary>deployXCOM: the soldiers, vehicles and equipment of the craft (or base) onto the map</summary>
     procedure DeployXcom;

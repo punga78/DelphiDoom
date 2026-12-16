@@ -33,7 +33,9 @@ type
   public
     /// <summary>Loads from a node; the conditions are in the order of the stats of the C++ (not of the node)</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the text.</summary>
     property Text: string read FText;
+    /// <summary>Gets the conditions.</summary>
     property Conditions: TArray<TXcomStatStringCondition> read FConditions;
   end;
 

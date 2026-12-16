@@ -41,7 +41,9 @@ type
     function Transparency: TBytes;
     /// <summary>The sky: 256 x 256 pixels, 65536 bytes</summary>
     function Backdrop: TBytes;
+    /// <summary>Number of walls.</summary>
     property WallCount: Integer read GetWallCount;
+    /// <summary>Number of flats.</summary>
     property FlatCount: Integer read GetFlatCount;
   end;
 

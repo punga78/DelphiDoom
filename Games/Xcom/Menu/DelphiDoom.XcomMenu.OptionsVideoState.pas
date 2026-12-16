@@ -70,6 +70,7 @@ type
     procedure BattlescapeScaleChange(AAction: TXcomAction);
     procedure Tip(ASurface: TXcomInteractiveSurface; const ATooltip: string);
   public
+    /// <summary>Creates the video options screen.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin; const ANavigator: IXcomOptionsNavigator);
     procedure Resize(var ADX, ADY: Integer); override;
     procedure Handle(AAction: TXcomAction); override;

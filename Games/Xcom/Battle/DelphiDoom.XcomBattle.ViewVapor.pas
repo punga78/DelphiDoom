@@ -20,7 +20,9 @@ type
   strict private
     FView: IXcomBattleView;
   public
+    /// <summary>Creates the vapor adapter on the view.</summary>
     constructor Create(const AView: IXcomBattleView);
+    /// <summary>Adds the vapor cloud through the view.</summary>
     procedure AddVaporCloud(const AVoxel: TXcomPosition; ADensity, AColor: Integer);
   end;
 

@@ -34,14 +34,23 @@ type
   public
     /// <param name="ARules">Not owned</param>
     /// <param name="AGenerate">Whether to start with a random funding</param>
+    /// <summary>Creates a new country instance.</summary>
     constructor Create(const ARules: TXcomRuleCountry; AGenerate: Boolean; const ARandom: IXcomRandom);
+    /// <summary>Loads the country values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the country state to a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Gets the rules.</summary>
     property Rules: TXcomRuleCountry read FRules;
+    /// <summary>Gets or sets the funding.</summary>
     property Funding: TArray<Integer> read FFunding write FFunding;
+    /// <summary>Gets or sets the activity xcom.</summary>
     property ActivityXcom: TArray<Integer> read FActivityXcom write FActivityXcom;
+    /// <summary>Gets or sets the activity alien.</summary>
     property ActivityAlien: TArray<Integer> read FActivityAlien write FActivityAlien;
+    /// <summary>Gets or sets the pact flag.</summary>
     property Pact: Boolean read FPact write FPact;
+    /// <summary>Gets or sets the new pact flag.</summary>
     property NewPact: Boolean read FNewPact write FNewPact;
     /// <summary>addActivityAlien: the activity of the aliens of the current month grows</summary>
     procedure AddActivityAlien(AActivity: Integer);

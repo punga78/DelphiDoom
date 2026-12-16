@@ -31,6 +31,7 @@ type
     FRequiredExtendedEngine: string;
   public
     /// <param name="APath">The folder of the mod: its name is the default name and id</param>
+    /// <summary>Reads the metadata of the mod in the given folder.</summary>
     constructor Create(const APath: string);
     /// <summary>ModInfo::load: reads the document of metadata.yml</summary>
     procedure Load(const ADocument: IYamlNode);
@@ -39,14 +40,23 @@ type
     ///   switched on
     /// </summary>
     function CanActivate(const ACurrentMaster: string): Boolean;
+    /// <summary>Folder of the mod.</summary>
     property Path: string read FPath;
+    /// <summary>Name of the mod.</summary>
     property Name: string read FName;
+    /// <summary>Description of the mod.</summary>
     property Description: string read FDescription;
+    /// <summary>Version of the mod.</summary>
     property Version: string read FVersion;
+    /// <summary>Author of the mod.</summary>
     property Author: string read FAuthor;
+    /// <summary>Identifier of the mod.</summary>
     property Id: string read FId;
+    /// <summary>Identifier of the master mod this mod requires.</summary>
     property Master: string read FMaster;
+    /// <summary>Tells whether the mod is a master mod.</summary>
     property IsMaster: Boolean read FIsMaster;
+    /// <summary>Space reserved for the mod in the numbering of ids.</summary>
     property ReservedSpace: Integer read FReservedSpace;
     /// <summary>The engine this program is can run the mod: it asks for no extended engine (OPENXCOM_VERSION_ENGINE is empty)</summary>
     property EngineOk: Boolean read FEngineOk;

@@ -25,10 +25,14 @@ type
     FRedo: TList<AnsiString>;
     FLimit: Integer;
   public
+    /// <summary>Creates a history that keeps at most ALimit snapshots</summary>
     constructor Create(const ALimit: Integer);
     destructor Destroy; override;
+    /// <summary>Forgets every snapshot</summary>
     procedure Clear;
+    /// <summary>Tells whether there is a state to go back to</summary>
     function CanUndo: Boolean;
+    /// <summary>Tells whether there is a state to go forward to</summary>
     function CanRedo: Boolean;
     /// <summary>Remembers the state the document has now, before a change</summary>
     procedure Save(const ACurrent: AnsiString);

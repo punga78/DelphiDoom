@@ -40,23 +40,36 @@ type
     FSearch: TIdeSearchSettings;
     FPk3Builder: TIdePk3Builder;
   public
+    /// <summary>Creates the services of the program with the given title</summary>
     constructor Create(const ATitle: string);
     destructor Destroy; override;
     /// <summary>The store of the examples of a panel; they can be edited only with -devparm</summary>
     function CreateExampleStore(const AFolderName, AExtension: string): TIdeExampleStore;
     /// <summary>The text of the version of the program</summary>
     function VersionText: string;
+    /// <summary>The title of the program</summary>
     property Title: string read FTitle;
+    /// <summary>The file system of Windows</summary>
     property FileSystem: IIdeFileSystem read FFileSystem;
+    /// <summary>The clock</summary>
     property Clock: IIdeClock read FClock;
+    /// <summary>The wait cursor</summary>
     property Busy: IIdeBusy read FBusy;
+    /// <summary>The clipboard</summary>
     property Clipboard: IIdeClipboard read FClipboard;
+    /// <summary>The question and notice dialogs</summary>
     property MessageDialogs: IIdeMessageDialogs read FMessageDialogs;
+    /// <summary>The script compiler</summary>
     property Compiler: IIdeScriptCompiler read FCompiler;
+    /// <summary>The library of the compiler of the games</summary>
     property GameLibrary: IIdeGameLibrary read FGameLibrary;
+    /// <summary>The message list as an object</summary>
     property Log: TIdeMessageLog read FLog;
+    /// <summary>The message list as the interface that the other classes write to</summary>
     property LogIntf: IIdeLog read FLogIntf;
+    /// <summary>The settings and histories of the search dialogs</summary>
     property Search: TIdeSearchSettings read FSearch;
+    /// <summary>The builder of pk3 files</summary>
     property Pk3Builder: TIdePk3Builder read FPk3Builder;
   end;
 

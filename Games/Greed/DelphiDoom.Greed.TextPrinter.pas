@@ -42,6 +42,7 @@ type
     procedure Draw(const AText: string; ABackground: Boolean);
     procedure RequireFont;
   public
+    /// <summary>Creates the printer over a canvas.</summary>
     constructor Create(ACanvas: TGreedCanvas);
     /// <summary>FN_RawPrint: text and background at (PrintX, PrintY); PrintX ends after the text</summary>
     procedure RawPrint(const AText: string);
@@ -73,7 +74,9 @@ type
     property Spacing: Integer read FSpacing write FSpacing;
     /// <summary>printx and printy: the top left corner of the next character</summary>
     property PrintX: Integer read FPrintX write FPrintX;
+    /// <summary>Vertical position where the next text is printed.</summary>
     property PrintY: Integer read FPrintY write FPrintY;
+    /// <summary>Canvas the printer draws on.</summary>
     property Canvas: TGreedCanvas read FCanvas;
   end;
 

@@ -27,7 +27,10 @@ type
     FEncoder: IPngIndexedEncoder;
   public
     /// <param name="AEncoder">The encoder of the pictures with a palette</param>
+    /// <summary>Creates the encoder over an indexed PNG encoder.</summary>
     constructor Create(const AEncoder: IPngIndexedEncoder);
+    /// <summary>Encodes an image as an indexed PNG.</summary>
+    /// <param name="ATransparentZero">True when color 0 is transparent.</param>
     function Encode(const AImage: TGreedImage; const APalette: TBytes; ATransparentZero: Boolean): TBytes;
   end;
 

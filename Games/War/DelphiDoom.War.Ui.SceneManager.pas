@@ -85,24 +85,43 @@ type
     procedure HandleTextInput(const AText: AnsiString);
     /// <summary>wg_setNextScene as a first scene: the transition has the delay given</summary>
     procedure SetNextScene(const AScene: IWarScene; ATransitionDelay: Single);
+    /// <summary>Sets the next campaign map to load after the transition delay.</summary>
     procedure SetNextCampaignMap(AMapType: Integer; ATransitionDelay: Single);
+    /// <summary>Sets the next custom map and the races of the player and of the enemy, to load after the transition delay.</summary>
     procedure SetNextCustomMap(AMapIndex, APlayerRace, AEnemyRace: Integer; ATransitionDelay: Single);
+    /// <summary>Turns the text input on or off.</summary>
     procedure SetTextInputActive(AActive: Boolean);
+    /// <summary>Requests that the program quit.</summary>
     procedure RequestQuit;
+    /// <summary>Returns the real time.</summary>
     function GetRealTime: Double;
+    /// <summary>Returns the real time elapsed in the last frame.</summary>
     function GetRealDeltaTime: Single;
+    /// <summary>Returns the global game speed.</summary>
     function GetGlobalSpeed: Single;
+    /// <summary>Returns the original width of the game screen.</summary>
     function GetOriginalWidth: Integer;
+    /// <summary>Returns the original height of the game screen.</summary>
     function GetOriginalHeight: Integer;
+    /// <summary>Returns whether the game is the demo.</summary>
     function GetIsDemo: Boolean;
+    /// <summary>Current scene.</summary>
     property Scene: IWarScene read FScene;
+    /// <summary>Real time.</summary>
     property RealTime: Double read GetRealTime;
+    /// <summary>Game time.</summary>
     property GameTime: Double read FGameTime;
+    /// <summary>Game time elapsed in the last frame.</summary>
     property GameDeltaTime: Single read FGameDeltaTime;
+    /// <summary>Number of frames.</summary>
     property FrameCount: Integer read FFrameCount;
+    /// <summary>Whether the game is paused.</summary>
     property Paused: Boolean read FPaused;
+    /// <summary>Whether a quit was requested.</summary>
     property QuitRequested: Boolean read FQuitRequested;
+    /// <summary>Whether text input is active.</summary>
     property TextInputActive: Boolean read FTextInputActive;
+    /// <summary>Real time at which the scene transition ends.</summary>
     property TransitionEndRealTime: Double read FTransitionEndRealTime;
   end;
 

@@ -23,9 +23,11 @@ type
   strict private
     FRules: TXcomRuleGlobe;
   public
+    /// <summary>Creates the land map from the polygons of the globe.</summary>
     constructor Create(const ARules: TXcomRuleGlobe);
     /// <summary>getPolygonFromLonLat: the first polygon that has the point inside, nil if none</summary>
     function PolygonAt(ALongitude, ALatitude: Double): TXcomPolygon;
+    /// <summary>Tells whether the point at the given longitude and latitude is inside a land polygon.</summary>
     function InsideLand(ALongitude, ALatitude: Double): Boolean;
   end;
 

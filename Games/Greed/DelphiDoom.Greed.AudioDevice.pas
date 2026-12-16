@@ -32,10 +32,18 @@ type
     FLog: ILog;
     FReady: Boolean;
   public
+    /// <summary>Creates the audio device on top of a sound device and a music player.</summary>
     constructor Create(const ADevice: ISoundDevice; const AMusic: IMusicPlayer; const ALog: ILog);
+    /// <summary>Initializes the sound device.</summary>
+    /// <returns>True when the device is ready.</returns>
     function Initialize: Boolean;
+    /// <summary>Shuts down the sound device.</summary>
     procedure Shutdown;
+    /// <summary>Starts playing a sound effect from WAVE data.</summary>
+    /// <returns>The channel playing the effect.</returns>
     function StartEffect(const AWave: TBytes): IGreedEffectChannel;
+    /// <summary>Starts playing a tracker module as music.</summary>
+    /// <returns>The channel playing the music.</returns>
     function StartMusic(const AModule: TBytes; AVolume: Single): IGreedMusicChannel;
     /// <summary>-1.0 .. 1.0 to -10000 .. 10000 (AUDIO_PAN_LEFT .. AUDIO_PAN_RIGHT)</summary>
     class function ToDevicePan(APan: Single): Integer; static;

@@ -23,6 +23,7 @@ type
   /// </summary>
   TVoxelEditorSlabPalette = class sealed
   public
+    /// <summary>Reads the palette of 256 colors from the bytes of a slab file</summary>
     class function Read(const ABytes: TBytes): TVoxelEditorPalette; static;
   end;
 

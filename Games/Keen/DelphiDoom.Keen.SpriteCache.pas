@@ -29,8 +29,11 @@ type
     function MakeSprite(AIndex: Integer): TKeenSprite;
     function IndexOf(ASpriteChunk: Integer): Integer;
   public
+    /// <summary>Creates the cache over the graphics service.</summary>
     constructor Create(const AGraphics: IKeenGraphics);
+    /// <summary>Returns the sprite for the given sprite chunk.</summary>
     function GetSprite(ASpriteChunk: Integer): TKeenSprite;
+    /// <summary>Returns the table entry of the given sprite chunk.</summary>
     function GetEntry(ASpriteChunk: Integer): TKeenSpriteEntry;
     /// <summary>
     ///   CAL_CacheSprite for planes that are already expanded: the sprite of ASmallPlane * 5 bytes (mask and 4

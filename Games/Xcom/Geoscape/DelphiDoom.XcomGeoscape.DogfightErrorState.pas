@@ -32,6 +32,7 @@ type
     /// <param name="ACraft">The craft (not owned)</param>
     /// <param name="ACraftName">Its name in the language</param>
     /// <param name="AMessage">The reason, already in the language</param>
+    /// <summary>Creates the screen that shows an error that happened during a dogfight.</summary>
     constructor Create(AHost: TXcomStateHost; ACraft: TXcomCraft; const ACraftName, AMessage: string);
   end;
 

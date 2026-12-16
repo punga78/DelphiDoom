@@ -29,6 +29,7 @@ type
     FContext: IGreedPlayerContext;
     FFeedback: IGreedPlayerFeedback;
   public
+    /// <summary>Creates the rules over a player context and a feedback.</summary>
     constructor Create(const AContext: IGreedPlayerContext; const AFeedback: IGreedPlayerFeedback);
     /// <summary>heal: the shield goes up, up to its maximum</summary>
     procedure Heal(var APlayer: TGreedPlayerRecord; AAmount: Integer);

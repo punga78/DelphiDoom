@@ -24,11 +24,14 @@ type
     FFiles: TDictionary<string, TBytes>;
     class function Normalize(const AName: string): string; static;
   public
+    /// <summary>Creates an empty set of files held in memory.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds a file, or replaces the one with the same name</summary>
     procedure Add(const AName: string; const ABytes: TBytes);
+    /// <summary>Tells whether a file with the name exists.</summary>
     function Exists(const AName: string): Boolean;
+    /// <summary>Returns the bytes of the file.</summary>
     function ReadAll(const AName: string): TBytes;
   end;
 

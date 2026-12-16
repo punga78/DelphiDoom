@@ -28,21 +28,28 @@ type
     FLabelLatitude: Double;
     FAreas: TXcomGlobeAreas;
   public
+    /// <summary>Creates a new rule country instance.</summary>
     constructor Create(const AType: string);
+    /// <summary>Loads the rule country values from the given YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Gets the country type.</summary>
     property CountryType: string read FType;
+    /// <summary>Gets the funding cap.</summary>
     property FundingCap: Integer read FFundingCap;
     /// <summary>The boxes of the country (getLonMin, getLonMax, getLatMin, getLatMax), in radians</summary>
     property Areas: TXcomGlobeAreas read FAreas;
     /// <summary>The longitude of the label, in radians</summary>
     property LabelLongitude: Double read FLabelLongitude;
+    /// <summary>Gets the label latitude.</summary>
     property LabelLatitude: Double read FLabelLatitude;
     /// <summary>
     ///   generateFunding: a random number between the base and twice the base, in thousands. A base of -1 makes
     ///   an empty range, undefined in the C++: EXcomModException
     /// </summary>
     function GenerateFunding(const ARandom: IXcomRandom): Integer;
+    /// <summary>Returns whether the given longitude and latitude fall inside one of the areas of the country.</summary>
     function IsInside(ALongitude, ALatitude: Double): Boolean;
+    /// <summary>Gets the funding base.</summary>
     property FundingBase: Integer read FFundingBase;
   end;
 

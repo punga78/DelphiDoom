@@ -29,6 +29,7 @@ type
     FCount: Integer;
     FEndRealTime: Double;
   public
+    /// <summary>Creates a command with the given identifier and command type.</summary>
     constructor Create(AId: Cardinal; ACommandType: Integer);
     /// <summary>wai_applyUnitRequestProgress: a REQUEST with units left starts, loses one and completes when none is left</summary>
     procedure ApplyUnitRequestProgress;
@@ -43,8 +44,11 @@ type
     class function HandleId(AHandle: Cardinal): Cardinal; static; inline;
     /// <summary>wai_equalsAICommand: the same id</summary>
     function SameAs(const AOther: TWarAiCommand): Boolean;
+    /// <summary>Unique identifier of the command.</summary>
     property Id: Cardinal read FId;
+    /// <summary>Command type handled by the registered command handler.</summary>
     property CommandType: Integer read FCommandType;
+    /// <summary>Execution status of the command, updated by the handler and the player.</summary>
     property Status: Integer read FStatus write FStatus;
     /// <summary>The unit type of a REQUEST or a WAIT</summary>
     property UnitType: Integer read FUnitType write FUnitType;

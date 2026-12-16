@@ -36,6 +36,7 @@ type
   public
     /// <param name="AMousePresent">There is a mouse</param>
     /// <param name="AJoystickPresent">There is a first joystick</param>
+    /// <summary>Creates the scripted devices, telling whether a mouse and a joystick are present.</summary>
     constructor Create(AMousePresent, AJoystickPresent: Boolean);
     /// <summary>The mouse moved: the next look gives the sum of the movements since the last one</summary>
     procedure MoveMouse(ADeltaX, ADeltaY: Integer);
@@ -46,12 +47,18 @@ type
     /// <summary>The buttons of the joystick that are down: bit 0 the first, bit 1 the second</summary>
     procedure SetJoystickButtons(AButtons: Word);
     // IKeenMouse
+    /// <summary>Tells whether a mouse is present.</summary>
     function IsPresent: Boolean; overload;
+    /// <summary>Returns the scripted mouse movement.</summary>
     procedure GetDelta(out ADeltaX, ADeltaY: Integer);
+    /// <summary>Returns the scripted mouse button state.</summary>
     function GetButtons: Word; overload;
     // IKeenJoysticks
+    /// <summary>Tells whether the given joystick is present.</summary>
     function IsPresent(AJoy: Integer): Boolean; overload;
+    /// <summary>Returns the scripted absolute position of the given joystick.</summary>
     procedure GetAbs(AJoy: Integer; out AX, AY: Word);
+    /// <summary>Returns the scripted button state of the given joystick.</summary>
     function GetButtons(AJoy: Integer): Word; overload;
   end;
 

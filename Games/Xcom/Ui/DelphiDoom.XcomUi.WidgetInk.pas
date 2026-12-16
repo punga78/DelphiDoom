@@ -44,10 +44,13 @@ type
     ///   is taken away; a copy is kept only when the widget can have ink
     /// </summary>
     procedure SetUnder(const APixels: TBytes);
+    /// <summary>Scale of the ink layers.</summary>
     property Scale: Integer read FScale;
+    /// <summary>Tells whether there is ink to draw.</summary>
     property HasInk: Boolean read FHasInk;
     /// <summary>Before the copy on ATarget at (AX, AY); false: no ink, or not on the screen (no EndLayer then)</summary>
     function BeginLayer(ATarget: TXcomSurface; AX, AY: Integer): Boolean;
+    /// <summary>Ends the layer begun by BeginLayer on the target.</summary>
     procedure EndLayer(ATarget: TXcomSurface);
   end;
 

@@ -25,7 +25,9 @@ type
     procedure OkClick(AAction: TXcomAction);
   public
     /// <param name="AUfoName">The name of the UFO (already in the language)</param>
+    /// <summary>Creates the screen that tells that a UFO was lost.</summary>
     constructor Create(AHost: TXcomStateHost; const AUfoName: string);
+    /// <summary>The title text.</summary>
     property Title: TXcomText read FTxtTitle;
   end;
 

@@ -22,7 +22,9 @@ type
   /// </summary>
   TVclVoxelEditorClipboard = class(TInterfacedObject, IVoxelEditorClipboard)
   public
+    /// <summary>Gives the picture on the Windows clipboard stretched to size x size; false if there is none</summary>
     function TryGetImage(ASize: Integer; out AImage: TVoxelEditorImage): Boolean;
+    /// <summary>Puts a picture on the Windows clipboard</summary>
     procedure SetImage(const AImage: TVoxelEditorImage; ASize: Integer);
   end;
 

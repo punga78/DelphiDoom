@@ -28,8 +28,10 @@ type
     procedure OkClick(AAction: TXcomAction);
     procedure BaseClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the psionic training screen.</summary>
     constructor Create(AHost: TXcomStateHost);
     destructor Destroy; override;
+    /// <summary>The buttons of the bases.</summary>
     property BaseButtons: TList<TXcomTextButton> read FBaseButtons;
   end;
 

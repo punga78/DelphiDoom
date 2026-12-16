@@ -37,6 +37,7 @@ type
     FCatalog: IXcomCutsceneCatalog;
     FGameEnd: TProc;
   public
+    /// <summary>Creates the state that plays the cutscene with the given id from the catalog.</summary>
     constructor Create(AHost: TXcomStateHost; const ACutsceneId: string; const ACatalog: IXcomCutsceneCatalog = nil;
       const AGameEnd: TProc = nil);
     procedure Init; override;

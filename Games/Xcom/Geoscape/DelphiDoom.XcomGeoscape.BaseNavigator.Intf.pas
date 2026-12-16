@@ -32,6 +32,7 @@ type
     /// <param name="AFacility">The facility that was clicked (dismantle, craft info), nil otherwise</param>
     /// <param name="AParent">The state that opens the screen (the basescape; nil when it is not one): screens that change
     /// what it shows ask it to refresh (State::init) and use its base view</param>
+    /// <summary>Opens a basescape screen for the base and, when needed, the facility.</summary>
     procedure Open(AScreen: TXcomBaseScreen; ABase: TXcomBase; AFacility: TXcomBaseFacility;
       AParent: TXcomState = nil);
   end;

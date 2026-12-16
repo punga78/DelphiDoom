@@ -40,12 +40,19 @@ type
     procedure OkClick(AAction: TXcomAction);
   public
     /// <param name="ABase">The base (not owned)</param>
+    /// <summary>Creates the screen with the monthly costs of the base.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase);
+    /// <summary>The list of craft costs.</summary>
     property CraftsList: TXcomTextList read FLstCrafts;
+    /// <summary>The list of salaries.</summary>
     property SalariesList: TXcomTextList read FLstSalaries;
+    /// <summary>The list of maintenance costs.</summary>
     property MaintenanceList: TXcomTextList read FLstMaintenance;
+    /// <summary>The list of totals.</summary>
     property TotalList: TXcomTextList read FLstTotal;
+    /// <summary>The income text.</summary>
     property IncomeText: TXcomText read FTxtIncome;
+    /// <summary>The maintenance text.</summary>
     property MaintenanceText: TXcomText read FTxtMaintenance;
   end;
 

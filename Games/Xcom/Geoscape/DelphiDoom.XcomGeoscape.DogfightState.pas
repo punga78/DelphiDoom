@@ -109,6 +109,7 @@ type
     /// <param name="AControl">The geoscape (the popup of the errors, the globe)</param>
     /// <param name="ACraft">The craft that intercepts (not owned)</param>
     /// <param name="AUfo">The UFO (not owned)</param>
+    /// <summary>Creates the dogfight screen between a craft and a UFO.</summary>
     constructor Create(AHost: TXcomStateHost; const AControl: IXcomGeoscapeControl; ACraft: TXcomCraft;
       AUfo: TXcomUfo);
     destructor Destroy; override;
@@ -116,14 +117,21 @@ type
     procedure Think; override;
     /// <summary>setMinimized: also shows or hides the window</summary>
     procedure SetMinimized(AMinimized: Boolean);
+    /// <summary>Sets the number of the interception shown on the window.</summary>
     procedure SetInterceptionNumber(ANumber: Integer);
     /// <summary>setInterceptionsCount: the window goes to its place</summary>
     procedure SetInterceptionsCount(ACount: Integer);
+    /// <summary>The dogfight engine.</summary>
     property Engine: TXcomDogfightEngine read FEngine;
+    /// <summary>The craft that fights.</summary>
     property Craft: TXcomCraft read FCraft;
+    /// <summary>The UFO that is fought.</summary>
     property Ufo: TXcomUfo read FUfo;
+    /// <summary>The window of the dogfight.</summary>
     property Window: TXcomWidget read FWindow;
+    /// <summary>The text of the distance.</summary>
     property Distance: TXcomText read FTxtDistance;
+    /// <summary>The text of the status.</summary>
     property Status: TXcomText read FTxtStatus;
   end;
 

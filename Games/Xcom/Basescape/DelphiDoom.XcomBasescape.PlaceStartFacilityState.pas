@@ -27,6 +27,7 @@ type
     FBuilt: TProc;
     procedure StartViewClick(AAction: TXcomAction);
   public
+    /// <summary>Creates the screen that places a starting facility and calls the procedure once it is built.</summary>
     constructor Create(AHost: TXcomStateHost; ABase: TXcomBase; ARule: TXcomRuleBaseFacility; const ABuilt: TProc);
     /// <summary>The click of the view on the selected square of the grid</summary>
     procedure PlaceStart;

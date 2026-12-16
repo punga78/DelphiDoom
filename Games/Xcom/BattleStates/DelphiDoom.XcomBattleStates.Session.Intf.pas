@@ -24,12 +24,18 @@ type
   ///   go the battle is freed
   /// </summary>
   IXcomBattleSession = interface
+    /// <summary>Returns the saved battle game.</summary>
     ['{3C71D9A4-5E20-4B86-9F13-176000000402}']
     function Battle: TXcomSavedBattleGame;
+    /// <summary>Returns the tile engine of the battle.</summary>
     function TileEngine: TXcomTileEngine;
+    /// <summary>Returns the pathfinding of the battle.</summary>
     function Pathfinding: TXcomPathfinding;
+    /// <summary>Returns the ruleset.</summary>
     function Ruleset: TXcomRuleset;
+    /// <summary>Returns the random generator.</summary>
     function Random: IXcomRandom;
+    /// <summary>Returns the battle graphics.</summary>
     function Graphics: IXcomBattleGraphics;
     /// <summary>The saved game of the campaign the battle belongs to (not owned)</summary>
     function SavedGame: TXcomSavedGame;

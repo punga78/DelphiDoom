@@ -32,8 +32,10 @@ type
     class function TextOf(const ADocument: IYamlNode; const AKey: TYamlText): RawByteString; static;
   public
     /// <param name="ALog">Where the problems of a file go; nil for nowhere</param>
+    /// <summary>Creates the reader with the YAML parser and an optional log.</summary>
     constructor Create(const AParser: IYamlParser; const ALog: IXcomLog = nil);
     /// <param name="AName">The name of the file, for the log</param>
+    /// <summary>Reads a shader definition from its bytes; returns False when it is not valid.</summary>
     function TryRead(const AName: string; const ABytes: TBytes; out ASource: TXcomShaderSource): Boolean;
   end;
 

@@ -37,8 +37,10 @@ type
     FEvents: IRacingPlayerEvents;
     function StoreLapTimes(const ACar: TRacingCarState): TRacingScore;
   public
+    /// <summary>Creates the driver of the car of the player.</summary>
     constructor Create(const ARace: IRacingRaceState; const ATrack: IRacingTrack;
       const AComputerDriver: IRacingDriver; const AEvents: IRacingPlayerEvents);
+    /// <summary>Builds the driving command of the car of the player from its input.</summary>
     procedure BuildCommand(var ACar: TRacingCarState; var APlayer: TRacingPlayerState;
       const AInput: TRacingPlayerInput; out ACommand: TRacingDrivingCommand);
   end;

@@ -46,9 +46,12 @@ type
   public
     /// <param name="ASoldier">The soldier (not owned)</param>
     /// <param name="ARowEntry">The place in the list of missions of his diary</param>
+    /// <summary>Creates the screen with the details of a mission of the soldier diary.</summary>
     constructor Create(AHost: TXcomStateHost; ASoldier: TXcomSoldier; ARowEntry: Integer);
     procedure Init; override;
+    /// <summary>The index of the mission shown.</summary>
     property RowEntry: Integer read FRowEntry;
+    /// <summary>The list of details.</summary>
     property List: TXcomTextList read FList;
   end;
 

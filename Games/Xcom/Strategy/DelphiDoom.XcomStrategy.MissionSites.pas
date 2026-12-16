@@ -32,6 +32,7 @@ type
   public
     /// <param name="ARuleset">Not owned</param>
     /// <param name="ARules">The rules as interfaces for the targets that are made (not owned)</param>
+    /// <summary>Creates the manager of the mission sites.</summary>
     constructor Create(const ARuleset: TXcomRuleset; const ARules: TXcomRulesetRules; const ARandom: IXcomRandom);
     /// <summary>The deployment by name; an unknown one is EXcomStrategyException (Mod::getDeployment with error)</summary>
     function Deployment(const AName: string): TXcomAlienDeployment;

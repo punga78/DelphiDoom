@@ -96,6 +96,7 @@ type
     MenuPanel: TWarRectF;
     MessagePanel: TWarRectF;
     SaveLoadPanel: TWarRectF;
+    /// <summary>Returns the standard panel layout.</summary>
     class function Standard: TWarMapPanels; static;
   end;
 

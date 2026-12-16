@@ -27,10 +27,13 @@ type
     FTrueColorPresented: Integer;
     FRefuses: Boolean;
   public
+    /// <summary>Stores a true color frame; returns True when it was accepted.</summary>
     function PresentTrueColor(const APixels: TXcomTrueColorPixels; AWidth, AHeight: Integer): Boolean;
     /// <summary>The last frame: TrueColorWidth x TrueColorHeight values $FFRRGGBB</summary>
     property TrueColorPixels: TXcomTrueColorPixels read FTrueColorPixels;
+    /// <summary>Width in pixels of the last true color frame.</summary>
     property TrueColorWidth: Integer read FTrueColorWidth;
+    /// <summary>Height in pixels of the last true color frame.</summary>
     property TrueColorHeight: Integer read FTrueColorHeight;
     /// <summary>How many frames of colors were presented</summary>
     property TrueColorPresented: Integer read FTrueColorPresented;

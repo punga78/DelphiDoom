@@ -24,6 +24,7 @@ type
   protected
     procedure SavePress(AAction: TXcomAction); override;
   public
+    /// <summary>Creates the list of the saved games to load.</summary>
     constructor Create(AHost: TXcomStateHost; AOrigin: TXcomOptionsOrigin);
   end;
 

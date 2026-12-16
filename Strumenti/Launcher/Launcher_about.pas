@@ -20,7 +20,9 @@ type
     Label2: TLabel;
     Image1: TImage;
     XPManifest1: TXPManifest;
+    /// <summary>Closes the about box</summary>
     procedure Button2Click(Sender: TObject);
+    /// <summary>Prepares the about box with the version of the program</summary>
     procedure FormCreate(Sender: TObject);
   private
     { Private declarations }

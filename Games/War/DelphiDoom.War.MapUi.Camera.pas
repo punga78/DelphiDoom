@@ -55,6 +55,7 @@ type
     FWasScrolling: Boolean;
     class procedure Normalize(var AX, AY: Single); static;
   public
+    /// <summary>Creates the camera over the panel layout, starting at the given position.</summary>
     constructor Create(const APanels: TWarMapPanels; AStartX, AStartY: Integer);
     /// <summary>wmap_getDirFromArrowKeys</summary>
     class procedure DirFromArrowKeys(const AInput: IWarUiInput; out AX, AY: Single); static;
@@ -76,12 +77,19 @@ type
     class procedure MapToTile(AX, AY: Single; out ATileX, ATileY: Single); static;
     /// <summary>wmap_tileToMapCoordinatesV</summary>
     class procedure TileToMap(ATileX, ATileY: Single; ACentered: Boolean; out AMapX, AMapY: Single); static;
+    /// <summary>Horizontal position of the camera.</summary>
     property X: Single read FX write FX;
+    /// <summary>Vertical position of the camera.</summary>
     property Y: Single read FY write FY;
+    /// <summary>Width of the visible area.</summary>
     property Width: Single read FWidth;
+    /// <summary>Height of the visible area.</summary>
     property Height: Single read FHeight;
+    /// <summary>Whether the camera is currently scrolling.</summary>
     property IsScrolling: Boolean read FIsScrolling write FIsScrolling;
+    /// <summary>Whether the camera was scrolling at the previous update.</summary>
     property WasScrolling: Boolean read FWasScrolling;
+    /// <summary>Panel layout the camera works in.</summary>
     property Panels: TWarMapPanels read FPanels;
   end;
 

@@ -67,8 +67,11 @@ type
     ['{B81D5E07-3A6C-4F92-A0D4-7E25C9F1B683}']
     /// <summary>Fills AByteCount bytes (a multiple of 4) of ABuffer; silence where nothing plays</summary>
     procedure Render(ABuffer: PByte; AByteCount: Integer);
+    /// <summary>Returns the sample rate of the mixer.</summary>
     function GetRate: Integer;
+    /// <summary>Returns the mixer statistics.</summary>
     function Statistics: TGreedMixerStatistics;
+    /// <summary>Sample rate of the mixer.</summary>
     property Rate: Integer read GetRate;
   end;
 
@@ -123,16 +126,25 @@ type
     /// <summary>ADecoder may be nil: then there is no music. ALog gets the warnings of the WAV reader</summary>
     constructor Create(ARate: Integer; const ADecoder: IGreedSongDecoder; const ALog: ILog);
     destructor Destroy; override;
+    /// <summary>Initializes the mixer.</summary>
+    /// <returns>True when the mixer is ready.</returns>
     function Initialize: Boolean;
+    /// <summary>Shuts down the mixer.</summary>
     procedure Shutdown;
+    /// <summary>Starts playing a sound effect from WAVE data.</summary>
+    /// <returns>The channel playing the effect.</returns>
     function StartEffect(const AWave: TBytes): IGreedEffectChannel;
+    /// <summary>Starts playing a tracker module as music.</summary>
+    /// <returns>The channel playing the music.</returns>
     function StartMusic(const AModule: TBytes; AVolume: Single): IGreedMusicChannel;
     /// <summary>
     ///   Fills AByteCount bytes (a multiple of 4) of ABuffer with the next samples: the song and the effects that
     ///   play, silence where there is nothing
     /// </summary>
     procedure Render(ABuffer: PByte; AByteCount: Integer);
+    /// <summary>Returns the sample rate of the mixer.</summary>
     function GetRate: Integer;
+    /// <summary>Returns the mixer statistics.</summary>
     function Statistics: TGreedMixerStatistics;
   end;
 

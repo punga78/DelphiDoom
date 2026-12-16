@@ -34,14 +34,26 @@ type
     /// <summary>AGame is not owned. EArgumentNilException if one is nil (AViewSize may be: no status bar)</summary>
     constructor Create(AGame: TGreedGame; const ASettings: IGreedSettings; const AStore: IGreedSettingsStore;
       const AViewSize: IGreedViewSize);
+    /// <summary>Tells whether a game was loaded.</summary>
     function GameLoaded: Boolean;
+    /// <summary>Starts a new game.</summary>
+    /// <param name="AMap">Starting map.</param>
+    /// <param name="ACharacter">Chosen character.</param>
+    /// <param name="ADifficulty">Chosen difficulty.</param>
     procedure NewGame(AMap, ACharacter, ADifficulty: Integer);
+    /// <summary>Loads a saved game from a slot.</summary>
     procedure LoadGame(ASlot: Integer);
+    /// <summary>Saves the game to a slot.</summary>
     procedure SaveGame(ASlot: Integer);
+    /// <summary>Quits the game.</summary>
     procedure QuitGame;
+    /// <summary>Applies a change of the ambient light.</summary>
     procedure AmbientLightChanged(ALight: Integer);
+    /// <summary>Applies a new view size.</summary>
     procedure ApplyViewSize(ASize: Integer);
+    /// <summary>Saves the settings.</summary>
     procedure SaveSettings;
+    /// <summary>Resets the controls to their defaults.</summary>
     procedure ResetControls;
   end;
 

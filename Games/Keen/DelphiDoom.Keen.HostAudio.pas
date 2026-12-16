@@ -34,14 +34,18 @@ type
   public
     /// <param name="AOutput">The device; nil for a game without a sound device</param>
     /// <param name="AClock">The time for the sound when there is no device; nil if the program gives the time itself (it renders the mixer)</param>
+    /// <summary>Creates the host audio source rendering the mixer into the PCM output.</summary>
     constructor Create(const AMixer: IKeenAudioMixer; const AOutput: IGameHostPcmOutput; const AClock: IClock);
     destructor Destroy; override;
     /// <summary>Opens the device at the rate of the mixer; false when there is none (the sound then goes on with Pump)</summary>
     function Open: Boolean;
+    /// <summary>Closes the audio output.</summary>
     procedure Close;
+    /// <summary>Tells whether the audio output is open.</summary>
     function IsOpen: Boolean;
     /// <summary>The buffers the device has played</summary>
     function CompletedBuffers: Integer;
+    /// <summary>Renders the requested number of bytes of audio into the buffer.</summary>
     procedure Render(ABuffer: PByte; AByteCount: Integer);
     /// <summary>Called by the loops of the game: without a device it lets the time of the sound go on</summary>
     procedure Pump;
