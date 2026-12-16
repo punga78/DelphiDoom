@@ -29,41 +29,76 @@ type
   public
     /// <param name="AMap">The map (not owned)</param>
     /// <param name="AOther">The view that gets what the map does not draw</param>
+    /// <summary>Creates the view that drives the map and forwards the remaining calls to the other view.</summary>
     constructor Create(const AMap: TXcomBattleMap; const AOther: IXcomBattleView);
+    /// <summary>Forwards the warning message to the other view.</summary>
     procedure Warning(const AMessage: string);
+    /// <summary>Forwards the debug message to the other view.</summary>
     procedure Debug(const AMessage: string);
+    /// <summary>Forwards the soldier info refresh to the other view.</summary>
     procedure UpdateSoldierInfo;
+    /// <summary>Centers the map camera on the position and forwards the call to the other view.</summary>
     procedure CenterOnPosition(const APosition: TXcomPosition; AGraphic: Boolean = True);
+    /// <summary>Sets the map camera level and forwards the call to the other view.</summary>
     procedure SetViewLevel(ALevel: Integer);
+    /// <summary>Asks the map camera whether the position is on screen.</summary>
     function IsOnScreen(const APosition: TXcomPosition; AUnitWalking: Boolean; AUnitSize: Integer;
       ABoundary: Boolean): Boolean;
+    /// <summary>Rebuilds the cached unit sprites of the map.</summary>
     procedure CacheUnits;
+    /// <summary>Rebuilds the cached sprite of one unit on the map.</summary>
     procedure CacheUnit(const AUnit: TXcomBattleUnit);
+    /// <summary>Forwards the state interval to the other view.</summary>
     procedure SetStateInterval(AMilliseconds: Integer);
+    /// <summary>Forwards the psi button visibility to the other view.</summary>
     procedure ShowPsiButton(AShow: Boolean);
+    /// <summary>Forwards the launch button visibility to the other view.</summary>
     procedure ShowLaunchButton(AShow: Boolean);
+    /// <summary>Sets the dying flag on the map and forwards it to the other view.</summary>
     procedure SetUnitDying(ADying: Boolean);
+    /// <summary>Sets the cursor type and size on the map.</summary>
     procedure SetCursorType(ACursorType: Integer; ASize: Integer = 1);
+    /// <summary>Forwards the sound to the other view.</summary>
     procedure PlaySound(ASound: Integer; const APosition: TXcomPosition);
+    /// <summary>Forwards the explosion to the other view.</summary>
     procedure AddExplosion(const ACenter: TXcomPosition; AStartFrame, AFrameDelay: Integer; ABig, AHit: Boolean);
+    /// <summary>Adds a vapor cloud to the map.</summary>
     procedure AddVaporCloud(const AVoxel: TXcomPosition; ADensity, AColor: Integer);
+    /// <summary>Resets the obstacles of the map.</summary>
     procedure ResetObstacles;
+    /// <summary>Enables the obstacles of the map.</summary>
     procedure EnableObstacles;
+    /// <summary>Disables the obstacles of the map.</summary>
     procedure DisableObstacles;
+    /// <summary>Forwards the projectile to the other view.</summary>
     procedure SetProjectile(const AProjectile: TObject);
+    /// <summary>Forwards the blast flash flag to the other view.</summary>
     procedure SetBlastFlash(AFlash: Boolean);
+    /// <summary>Returns the blast flash flag of the other view.</summary>
     function BlastFlash: Boolean;
+    /// <summary>Returns the explosion animation result of the other view.</summary>
     function AnimateExplosions: Boolean;
+    /// <summary>Forwards the soldier-killed notification to the other view.</summary>
     procedure SoldierKilled(const AUnit: TXcomBattleUnit; ACause: TXcomBattleUnitKills);
+    /// <summary>Forwards the unit message to the other view.</summary>
     procedure ShowUnitMessage(const AUnit: TXcomBattleUnit; const AMessage: string; ANeedsConfirmation: Boolean);
+    /// <summary>Forwards the end of the battle to the other view.</summary>
     procedure FinishBattle(AAbort: Boolean; AInExitArea: Integer);
+    /// <summary>Forwards the next-turn request to the other view.</summary>
     procedure NextTurn;
+    /// <summary>Forwards the cursor visibility to the other view.</summary>
     procedure ShowCursor(AVisible: Boolean);
+    /// <summary>Returns the map offset of the camera.</summary>
     function CameraOffset: TXcomPosition;
+    /// <summary>Sets the map offset of the camera and invalidates the map.</summary>
     procedure SetCameraOffset(const AOffset: TXcomPosition);
+    /// <summary>Appends a waypoint to the map.</summary>
     procedure AddWaypoint(const APosition: TXcomPosition);
+    /// <summary>Removes the last waypoint of the map, if any.</summary>
     procedure RemoveLastWaypoint;
+    /// <summary>Removes all waypoints of the map.</summary>
     procedure ClearWaypoints;
+    /// <summary>Forwards the unit info request to the other view.</summary>
     procedure ShowUnitInfo(const AUnit: TXcomBattleUnit);
   end;
 

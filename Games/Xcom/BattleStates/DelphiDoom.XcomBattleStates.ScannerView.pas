@@ -41,6 +41,7 @@ type
       ARROW_FRAME = 7;
     /// <param name="ASet">DETBLOB.DAT; nil: nothing is drawn</param>
     /// <param name="AUnit">The unit that uses the scanner</param>
+    /// <summary>Creates the motion scanner view of the battle.</summary>
     constructor Create(AWidth, AHeight, AX, AY: Integer; ASet: TXcomSurfaceSet; ABattle: TXcomSavedBattleGame;
       AUnit: TXcomBattleUnit);
     procedure Draw; override;

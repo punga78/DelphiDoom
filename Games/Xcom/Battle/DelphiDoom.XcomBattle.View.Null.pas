@@ -30,51 +30,89 @@ type
     FKilledSoldiers: Integer;
     FExplosionSprites: Integer;
   public
+    /// <summary>Creates the view that does nothing and records the warnings.</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Records the warning message.</summary>
     procedure Warning(const AMessage: string);
+    /// <summary>Ignores the debug message.</summary>
     procedure Debug(const AMessage: string);
+    /// <summary>Does nothing.</summary>
     procedure UpdateSoldierInfo;
+    /// <summary>Does nothing.</summary>
     procedure CenterOnPosition(const APosition: TXcomPosition; AGraphic: Boolean = True);
+    /// <summary>Does nothing.</summary>
     procedure SetViewLevel(ALevel: Integer);
+    /// <summary>Always returns False.</summary>
     function IsOnScreen(const APosition: TXcomPosition; AUnitWalking: Boolean; AUnitSize: Integer;
       ABoundary: Boolean): Boolean;
+    /// <summary>Does nothing.</summary>
     procedure CacheUnits;
+    /// <summary>Does nothing.</summary>
     procedure CacheUnit(const AUnit: TXcomBattleUnit);
+    /// <summary>Does nothing.</summary>
     procedure SetStateInterval(AMilliseconds: Integer);
+    /// <summary>Does nothing.</summary>
     procedure ShowPsiButton(AShow: Boolean);
+    /// <summary>Does nothing.</summary>
     procedure ShowLaunchButton(AShow: Boolean);
+    /// <summary>Does nothing.</summary>
     procedure SetUnitDying(ADying: Boolean);
+    /// <summary>Does nothing.</summary>
     procedure SetCursorType(ACursorType: Integer; ASize: Integer = 1);
+    /// <summary>Does nothing.</summary>
     procedure PlaySound(ASound: Integer; const APosition: TXcomPosition);
+    /// <summary>Does nothing.</summary>
     procedure AddExplosion(const ACenter: TXcomPosition; AStartFrame, AFrameDelay: Integer; ABig, AHit: Boolean);
+    /// <summary>Does nothing.</summary>
     procedure AddVaporCloud(const AVoxel: TXcomPosition; ADensity, AColor: Integer);
+    /// <summary>Does nothing.</summary>
     procedure ResetObstacles;
+    /// <summary>Does nothing.</summary>
     procedure EnableObstacles;
+    /// <summary>Does nothing.</summary>
     procedure DisableObstacles;
+    /// <summary>Does nothing.</summary>
     procedure SetProjectile(const AProjectile: TObject);
+    /// <summary>Does nothing.</summary>
     procedure SetBlastFlash(AFlash: Boolean);
+    /// <summary>Always returns False.</summary>
     function BlastFlash: Boolean;
+    /// <summary>Always returns False.</summary>
     function AnimateExplosions: Boolean;
+    /// <summary>Counts the killed soldier.</summary>
     procedure SoldierKilled(const AUnit: TXcomBattleUnit; ACause: TXcomBattleUnitKills);
+    /// <summary>Does nothing.</summary>
     procedure ShowUnitMessage(const AUnit: TXcomBattleUnit; const AMessage: string; ANeedsConfirmation: Boolean);
+    /// <summary>Records whether the battle was aborted and the units in the exit area.</summary>
     procedure FinishBattle(AAbort: Boolean; AInExitArea: Integer);
+    /// <summary>Does nothing.</summary>
     procedure NextTurn;
+    /// <summary>Does nothing.</summary>
     procedure ShowCursor(AVisible: Boolean);
+    /// <summary>Returns a fixed offset.</summary>
     function CameraOffset: TXcomPosition;
+    /// <summary>Does nothing.</summary>
     procedure SetCameraOffset(const AOffset: TXcomPosition);
+    /// <summary>Does nothing.</summary>
     procedure AddWaypoint(const APosition: TXcomPosition);
+    /// <summary>Does nothing.</summary>
     procedure RemoveLastWaypoint;
+    /// <summary>Does nothing.</summary>
     procedure ClearWaypoints;
+    /// <summary>Does nothing.</summary>
     procedure ShowUnitInfo(const AUnit: TXcomBattleUnit);
     /// <summary>The warnings shown so far, in order</summary>
     property Warnings: TList<string> read FWarnings;
     /// <summary>finishBattle was called</summary>
     property Finished: Boolean read FFinished;
+    /// <summary>True when FinishBattle was called with abort.</summary>
     property Aborted: Boolean read FAborted;
+    /// <summary>Units in the exit area passed to FinishBattle.</summary>
     property InExitArea: Integer read FInExitArea;
     /// <summary>How many times the next turn screen would have been shown</summary>
     property NextTurns: Integer read FNextTurns;
+    /// <summary>Number of soldiers reported as killed.</summary>
     property KilledSoldiers: Integer read FKilledSoldiers;
     /// <summary>How many explosion sprites the battle asked for</summary>
     property ExplosionSprites: Integer read FExplosionSprites;

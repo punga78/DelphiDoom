@@ -43,10 +43,12 @@ type
     FinalAction: Boolean;
     /// <summary>First action of the turn, second, and so on</summary>
     Number: Integer;
+    /// <summary>Creates an empty battle action.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Copies every field of another action (the C++ copy of a BattleAction)</summary>
     procedure Assign(const ASource: TXcomBattleAction);
+    /// <summary>Waypoints of the action.</summary>
     property Waypoints: TList<TXcomPosition> read FWaypoints;
   end;
 

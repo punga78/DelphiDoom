@@ -41,16 +41,22 @@ type
     procedure Animate;
   public
     /// <param name="AParent">The battlescape that opens the minimap: its session and its camera are used</param>
+    /// <summary>Creates the minimap window over the given battlescape state.</summary>
     constructor Create(AHost: TXcomStateHost; AParent: TXcomBattlescapeState);
     destructor Destroy; override;
     procedure Init; override;
     procedure Think; override;
     /// <summary>handle: the wheel of the mouse changes the level</summary>
     procedure Handle(AAction: TXcomAction); override;
+    /// <summary>Minimap view widget.</summary>
     property MiniMapView: TXcomMiniMapView read FMiniMapView;
+    /// <summary>Button that moves the shown level up.</summary>
     property BtnLevelUp: TXcomBattlescapeButton read FBtnLevelUp;
+    /// <summary>Button that moves the shown level down.</summary>
     property BtnLevelDown: TXcomBattlescapeButton read FBtnLevelDown;
+    /// <summary>Button that closes the minimap.</summary>
     property BtnOk: TXcomBattlescapeButton read FBtnOk;
+    /// <summary>Label with the current level.</summary>
     property TxtLevel: TXcomText read FTxtLevel;
   end;
 

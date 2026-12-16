@@ -22,12 +22,18 @@ type
   ///   engines, the rules, the options, the screen, and the operations of BattlescapeGame they call
   /// </summary>
   IXcomBattlescapeGame = interface(IXcomBattleHost)
+    /// <summary>Returns the saved battle game.</summary>
     ['{0B52D7E9-14A6-4C3F-8E70-9A2D6F1B53C8}']
     function Save: TXcomSavedBattleGame;
+    /// <summary>Returns the tile engine.</summary>
     function TileEngine: TXcomTileEngine;
+    /// <summary>Returns the pathfinding.</summary>
     function Pathfinding: TXcomPathfinding;
+    /// <summary>Returns the ruleset.</summary>
     function Ruleset: TXcomRuleset;
+    /// <summary>Returns the battle options.</summary>
     function Options: TXcomBattleOptions;
+    /// <summary>Returns the battle view.</summary>
     function View: IXcomBattleView;
     /// <summary>getDepth</summary>
     function Depth: Integer;

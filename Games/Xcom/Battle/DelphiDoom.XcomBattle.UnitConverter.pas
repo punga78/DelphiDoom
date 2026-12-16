@@ -27,6 +27,7 @@ type
     FRuleset: TXcomRuleset;
     FDifficulty: Integer;
   public
+    /// <summary>Creates the converter from the saved battle and the tile engine.</summary>
     constructor Create(const ASave: TXcomSavedBattleGame; const AEngine: TXcomTileEngine;
       const ARuleset: TXcomRuleset; ADifficulty: Integer);
     /// <summary>convertUnit: gives the new unit</summary>

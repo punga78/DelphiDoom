@@ -45,6 +45,7 @@ type
     /// <param name="AAction">The action to fill, with its actor and its weapon</param>
     /// <param name="AX">Left of the panel of the icons</param>
     /// <param name="AY">Top of the first line of the menu</param>
+    /// <summary>Creates the action menu for the given battle action at the clicked position.</summary>
     constructor Create(AHost: TXcomStateHost; AParent: TXcomBattlescapeState; AAction: TXcomBattleAction;
       AX, AY: Integer); overload;
     /// <summary>The same menu on a session and on screens given one by one (AParent is passed on to the screens)</summary>

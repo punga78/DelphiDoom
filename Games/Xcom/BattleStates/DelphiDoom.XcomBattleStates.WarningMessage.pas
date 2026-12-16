@@ -29,6 +29,7 @@ type
     FFade: Byte;
     procedure Fade;
   public
+    /// <summary>Creates the warning message widget with the given size and position.</summary>
     constructor Create(const AClock: IClock; AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     destructor Destroy; override;
     /// <summary>setColor: the first color of the fading background</summary>

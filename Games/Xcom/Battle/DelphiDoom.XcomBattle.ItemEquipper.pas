@@ -27,6 +27,7 @@ type
     FAllowAutoLoadout: Boolean;
   public
     /// <param name="ASave">The saved battle that gets the placed items (addToSave of the C++); nil adds nothing</param>
+    /// <summary>Creates the equipper from the ruleset and the saved battle.</summary>
     constructor Create(const ARuleset: TXcomRuleset; const ASave: TXcomSavedBattleGame;
       AAllowAutoLoadout: Boolean);
     /// <summary>The inventory section AName; raises EXcomBattleException if the mod does not have it</summary>

@@ -70,6 +70,7 @@ type
     /// <param name="ACamera">The camera of the battlescape: the minimap moves it</param>
     /// <param name="AClock">The time of the drag</param>
     /// <param name="ARedColor">Pathfinding::red: the color group of a big neutral unit</param>
+    /// <summary>Creates the minimap view drawing the battle map around the camera.</summary>
     constructor Create(AWidth, AHeight, AX, AY: Integer; ASet: TXcomSurfaceSet; ACamera: TXcomCamera;
       ABattle: TXcomSavedBattleGame; const AClock: IClock; const ADrag: TXcomMiniMapDragOptions;
       ARedColor: Integer);

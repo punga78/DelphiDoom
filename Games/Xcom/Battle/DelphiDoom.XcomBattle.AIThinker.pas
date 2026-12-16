@@ -74,6 +74,7 @@ type
     procedure SelectMeleeOrRanged;
     function GetNodeOfBestEfficacy(const AAction: TXcomBattleAction): Boolean;
   public
+    /// <summary>Creates the thinker from the saved battle, the tile engine and the AI configuration.</summary>
     constructor Create(const ASave: TXcomSavedBattleGame; const AEngine: TXcomTileEngine;
       const APathfinding: TXcomPathfinding; const AConfig: TXcomAIConfig);
     /// <summary>

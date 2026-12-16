@@ -42,6 +42,7 @@ type
     /// <param name="AParent">The battlescape the window is opened over: gives the battle (the palette of its depth)</param>
     /// <param name="AAction">The action that primes; not used (nil) from the inventory</param>
     /// <param name="AInInventoryView">Opened from the inventory, on AGrenade</param>
+    /// <summary>Creates the window used to set the grenade fuse for the given action.</summary>
     constructor Create(AHost: TXcomStateHost; AParent: TXcomBattlescapeState; AAction: TXcomBattleAction;
       AInInventoryView: Boolean; AGrenade: TXcomBattleItem); overload;
     /// <summary>The same window on a session; the session is not used (nil) from the inventory</summary>

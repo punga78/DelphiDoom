@@ -60,6 +60,7 @@ type
     /// <param name="AUnit">The unit shown first</param>
     /// <param name="AFromInventory">The screen is opened from the inventory: only units with one are browsed</param>
     /// <param name="AMindProbe">The unit is seen with a mind probe: no browsing</param>
+    /// <summary>Creates the unit info window for the given unit.</summary>
     constructor Create(AHost: TXcomStateHost; AParent: TXcomBattlescapeState; AUnit: TXcomBattleUnit;
       AFromInventory, AMindProbe: Boolean);
     /// <summary>init: the values of the unit, which can change after going into other screens</summary>
@@ -68,14 +69,19 @@ type
     procedure Handle(AAction: TXcomAction); override;
     /// <summary>The unit shown</summary>
     property CurrentUnit: TXcomBattleUnit read FUnit;
+    /// <summary>Label with the unit name.</summary>
     property TxtName: TXcomText read FTxtName;
+    /// <summary>Row labels by row.</summary>
     property RowLabels[ARow: TXcomUnitInfoRow]: TXcomText read GetRowLabel;
+    /// <summary>Number labels by row.</summary>
     property Numbers[ARow: TXcomUnitInfoRow]: TXcomText read GetNumber;
+    /// <summary>Bars by row.</summary>
     property Bars[ARow: TXcomUnitInfoRow]: TXcomBar read GetBar;
     /// <summary>nil with a mind probe</summary>
     property BtnPrev: TXcomTextButton read FBtnPrev;
     /// <summary>nil with a mind probe</summary>
     property BtnNext: TXcomTextButton read FBtnNext;
+    /// <summary>Surface that closes the window when clicked.</summary>
     property ExitSurface: TXcomInteractiveSurface read FExit;
   end;
 

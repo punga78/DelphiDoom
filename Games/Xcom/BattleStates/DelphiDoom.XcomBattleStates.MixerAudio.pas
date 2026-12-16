@@ -26,9 +26,13 @@ type
     FMixer: IXcomChannelMixer;
     function Wave(ADepth, ASound: Integer): TBytes;
   public
+    /// <summary>Creates the audio adapter on top of the channel mixer.</summary>
     constructor Create(AHost: TXcomStateHost; const AMixer: IXcomChannelMixer);
+    /// <summary>Plays a sound with the given depth, sound index and angle.</summary>
     procedure PlaySound(ADepth, ASound, AAngle: Integer);
+    /// <summary>Starts looping the ambience sound.</summary>
     procedure LoopAmbience(ADepth, ASound: Integer);
+    /// <summary>Stops the ambience loop.</summary>
     procedure StopAmbience;
   end;
 

@@ -41,8 +41,10 @@ type
     procedure ProjectileHitUnit(const APosition: TXcomPosition);
   public
     /// <param name="AOrigin">The tile the projectile starts from (a waypoint of a missile)</param>
+    /// <summary>Creates the state with the given action and options.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame; const AAction: TXcomBattleAction;
       const AOrigin: TXcomPosition); overload;
+    /// <summary>Creates the state with the given action and default options.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame; const AAction: TXcomBattleAction); overload;
     destructor Destroy; override;
     procedure Init; override;

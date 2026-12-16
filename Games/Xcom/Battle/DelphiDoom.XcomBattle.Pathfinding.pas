@@ -67,6 +67,7 @@ type
     function CanFallDownSize(const AHere: TXcomTile; ASize: Integer): Boolean;
   public
     /// <param name="ASneakyAi">Options::sneakyAI: hostile units avoid the tiles that are visible</param>
+    /// <summary>Creates the pathfinding on the saved battle; ASneakyAi makes the AI avoid being seen.</summary>
     constructor Create(const ASave: TXcomSavedBattleGame; ASneakyAi: Boolean = False);
     destructor Destroy; override;
     /// <summary>calculate: AMaxTuCost -1 with a target is the path of a missile</summary>
@@ -75,19 +76,28 @@ type
     /// <summary>getTUCost: one step; it also gives the end position (stairs and falls change the level)</summary>
     function GetTuCost(const AStart: TXcomPosition; ADirection: Integer; out AEnd: TXcomPosition;
       const AUnit, ATarget: TXcomBattleUnit; AMissile: Boolean): Integer;
+    /// <summary>Returns the first direction of the computed path.</summary>
     function GetStartDirection: Integer;
+    /// <summary>Removes and returns the next direction of the path.</summary>
     function DequeuePath: Integer;
+    /// <summary>Aborts the current path.</summary>
     procedure AbortPath;
+    /// <summary>Returns whether the movement between the two tiles in the direction is blocked.</summary>
     function IsBlocked(const AStart, AEnd: TXcomTile; ADirection: Integer; const AMissileTarget: TXcomBattleUnit)
       : Boolean; overload;
+    /// <summary>Returns whether the part of the tile is blocked.</summary>
     function IsBlocked(const ATile: TXcomTile; APart: Integer; const AMissileTarget: TXcomBattleUnit;
       ABigWallExclusion: Integer = -1): Boolean; overload;
+    /// <summary>Returns whether the move between the two positions uses stairs.</summary>
     function IsOnStairs(const AStart, AEnd: TXcomPosition): Boolean;
+    /// <summary>Validates a vertical move of the unit from the start in the direction.</summary>
     function ValidateUpDown(const AUnit: TXcomBattleUnit; const AStart: TXcomPosition; ADirection: Integer;
       AMissile: Boolean = False): Boolean;
     /// <summary>findReachable: the indexes of the tiles that the unit reaches, the nearest first; ties keep the order of the search</summary>
     function FindReachable(const AUnit: TXcomBattleUnit; ATuMax: Integer): TArray<Integer>;
+    /// <summary>Sets the unit whose movement is evaluated.</summary>
     procedure SetUnit(const AUnit: TXcomBattleUnit);
+    /// <summary>Total time unit cost of the computed path.</summary>
     property TotalTuCost: Integer read FTotalTuCost;
     /// <summary>The path in the order of the walk (the C++ keeps it reversed)</summary>
     function Path: TArray<Integer>;

@@ -50,30 +50,45 @@ type
     class function VoxelToTile(const AVoxel: TXcomPosition): TXcomPosition; static;
   public
     /// <param name="AVoxelData">The LOFT templates: the words of LOFTEMPS.DAT (Mod::getVoxelData)</param>
+    /// <summary>Creates the tile engine on the saved battle with the battle context.</summary>
     constructor Create(const ASave: TXcomSavedBattleGame; const AContext: IXcomBattleContext;
       const AVoxelData: TArray<Word>);
+    /// <summary>Calculates the sun shading of the whole map.</summary>
     procedure CalculateSunShading; overload;
+    /// <summary>Calculates the sun shading of one tile.</summary>
     procedure CalculateSunShading(const ATile: TXcomTile); overload;
+    /// <summary>Calculates the lighting of the terrain.</summary>
     procedure CalculateTerrainLighting;
+    /// <summary>Calculates the lighting of the units.</summary>
     procedure CalculateUnitLighting;
     /// <summary>calculateFOV(unit): true when new aliens are spotted</summary>
     function CalculateFovOfUnit(const AUnit: TXcomBattleUnit): Boolean;
     /// <summary>calculateFOV(position): the units within range of a place of changed terrain</summary>
     procedure CalculateFovAt(const APosition: TXcomPosition);
+    /// <summary>Recalculates the field of view of the units.</summary>
     procedure RecalculateFov;
+    /// <summary>Calculates the field of view of the unit.</summary>
     procedure CalculateFov(const AUnit: TXcomBattleUnit);
+    /// <summary>Returns the voxel from which the unit sees.</summary>
     function GetSightOriginVoxel(const AUnit: TXcomBattleUnit): TXcomPosition;
+    /// <summary>Returns whether the unit can see the tile.</summary>
     function Visible(const AUnit: TXcomBattleUnit; const ATile: TXcomTile): Boolean;
+    /// <summary>Checks the exposure of the voxels of the tile seen from the origin.</summary>
     function CheckVoxelExposure(const AOrigin: TXcomPosition; const ATile: TXcomTile;
       const AExcludeUnit, AExcludeAllBut: TXcomBattleUnit): Integer;
+    /// <summary>Returns whether the unit on the tile can be targeted from the origin.</summary>
     function CanTargetUnit(const AOrigin: TXcomPosition; const ATile: TXcomTile; out AScan: TXcomPosition;
       const AExcludeUnit: TXcomBattleUnit; ARememberObstacles: Boolean;
       const APotentialUnit: TXcomBattleUnit = nil): Boolean;
+    /// <summary>Returns whether the part of the tile can be targeted from the origin.</summary>
     function CanTargetTile(const AOrigin: TXcomPosition; const ATile: TXcomTile; APart: Integer;
       out AScan: TXcomPosition; const AExcludeUnit: TXcomBattleUnit; ARememberObstacles: Boolean): Boolean;
+    /// <summary>Returns the horizontal blockage between the tiles for the damage type.</summary>
     function HorizontalBlockage(const AStart, AEnd: TXcomTile; ADamageType: Integer): Integer; overload;
+    /// <summary>Returns the horizontal blockage between the tiles, optionally skipping objects.</summary>
     function HorizontalBlockage(const AStart, AEnd: TXcomTile; ADamageType: Integer; ASkipObject: Boolean): Integer;
       overload;
+    /// <summary>Returns the vertical blockage between the tiles for the damage type.</summary>
     function VerticalBlockage(const AStart, AEnd: TXcomTile; ADamageType: Integer; ASkipObject: Boolean = False)
       : Integer;
     /// <summary>
@@ -83,20 +98,30 @@ type
     function CalculateLine(const AOrigin, ATarget: TXcomPosition; AStoreTrajectory: Boolean;
       const ATrajectory: TList<TXcomPosition>; const AExcludeUnit: TXcomBattleUnit; ADoVoxelCheck: Boolean = True;
       AOnlyVisible: Boolean = False; const AExcludeAllBut: TXcomBattleUnit = nil): Integer;
+    /// <summary>Calculates a parabola between the voxels.</summary>
     function CalculateParabola(const AOrigin, ATarget: TXcomPosition; AStoreTrajectory: Boolean;
       const ATrajectory: TList<TXcomPosition>; const AExcludeUnit: TXcomBattleUnit; ACurvature: Double;
       const ADelta: TXcomPosition): Integer;
+    /// <summary>Returns the shade cast on the voxel.</summary>
     function CastedShade(const AVoxel: TXcomPosition): Integer;
+    /// <summary>Returns whether the voxel is visible.</summary>
     function IsVoxelVisible(const AVoxel: TXcomPosition): Boolean;
+    /// <summary>Checks what the voxel contains, excluding the given unit.</summary>
     function VoxelCheck(const AVoxel: TXcomPosition; const AExcludeUnit: TXcomBattleUnit;
       AExcludeAllUnits: Boolean = False; AOnlyVisible: Boolean = False;
       const AExcludeAllBut: TXcomBattleUnit = nil): Integer;
+    /// <summary>Flushes the voxel check cache.</summary>
     procedure VoxelCheckFlush;
+    /// <summary>Toggles the personal lighting.</summary>
     procedure TogglePersonalLighting;
+    /// <summary>Returns the squared distance between the unit and the position.</summary>
     function DistanceUnitToPositionSq(const AUnit: TXcomBattleUnit; const APosition: TXcomPosition;
       AConsiderZ: Boolean): Integer;
+    /// <summary>Returns the distance between the positions.</summary>
     function Distance(const AFirst, ASecond: TXcomPosition): Integer;
+    /// <summary>Returns the squared distance between the positions, optionally ignoring Z.</summary>
     function DistanceSq(const AFirst, ASecond: TXcomPosition; AConsiderZ: Boolean = True): Integer;
+    /// <summary>Closes the UFO doors and returns the result code.</summary>
     function CloseUfoDoors: Integer;
     /// <summary>
     ///   unitOpensDoor: the unit opens the door it faces (ADirection -1: the direction of the unit); gives -1 when there
@@ -112,6 +137,7 @@ type
     function FaceWindow(const APosition: TXcomPosition): Integer;
     /// <summary>applyGravity: units and items fall to where there is a floor; gives the tile where the items end up</summary>
     function ApplyGravityTile(const ATile: TXcomTile): TXcomTile;
+    /// <summary>Applies gravity to the tile.</summary>
     procedure ApplyGravity(const ATile: TXcomTile);
     /// <summary>
     ///   itemDrop: puts the item on the tile (on the ground slot), lets it fall and lights a flare; ANewItem adds it to
@@ -166,6 +192,7 @@ type
       out ADestination: TXcomPosition; APreferEnemy: Boolean = True): Boolean; overload;
     /// <summary>The game in progress that the hit asks for the action being carried out and the list of steps</summary>
     property Host: IXcomBattleHost read FHost write FHost;
+    /// <summary>True when personal lighting is on.</summary>
     property PersonalLighting: Boolean read FPersonalLighting;
   end;
 

@@ -74,9 +74,11 @@ type
     constructor Create(const ARules: TXcomRuleItem; var AId: Integer);
     /// <summary>load: the slot that the ruleset does not know is the ground</summary>
     procedure Load(const ANode: IYamlNode; const ARuleset: TXcomRuleset);
+    /// <summary>Saves the item as a YAML node.</summary>
     function Save: IYamlNode;
     /// <summary>getAmmoQuantity: 255 when the clip size is -1</summary>
     function AmmoQuantity: Integer;
+    /// <summary>Sets the quantity of ammo in the item.</summary>
     procedure SetAmmoQuantity(AValue: Integer);
     /// <summary>spendBullet: false when the clip is empty</summary>
     function SpendBullet: Boolean;
@@ -92,24 +94,39 @@ type
     function SetAmmoItem(const AItem: TXcomBattleItem): Integer;
     /// <summary>convertToCorpse</summary>
     procedure ConvertToCorpse(const ARules: TXcomRuleItem);
+    /// <summary>Unique identifier of the item.</summary>
     property Id: Integer read FId;
+    /// <summary>Ruleset entry of the item.</summary>
     property Rules: TXcomRuleItem read FRules;
+    /// <summary>Unit that carries the item.</summary>
     property Owner: TXcomBattleUnit read FOwner;
+    /// <summary>Unit that carried the item before.</summary>
     property PreviousOwner: TXcomBattleUnit read FPreviousOwner write FPreviousOwner;
     /// <summary>getUnit: the unit of a corpse</summary>
     property CorpseUnit: TXcomBattleUnit read FUnit write FUnit;
+    /// <summary>Tile where the item lies.</summary>
     property Tile: TXcomTile read FTile write FTile;
+    /// <summary>Inventory slot where the item is.</summary>
     property Slot: TXcomRuleInventory read FSlot write FSlot;
+    /// <summary>Horizontal position in the inventory slot.</summary>
     property SlotX: Integer read FSlotX write FSlotX;
+    /// <summary>Vertical position in the inventory slot.</summary>
     property SlotY: Integer read FSlotY write FSlotY;
+    /// <summary>Ammo item loaded in this weapon.</summary>
     property AmmoItem: TXcomBattleItem read FAmmoItem;
+    /// <summary>Fuse timer of the item.</summary>
     property FuseTimer: Integer read FFuseTimer write FFuseTimer;
+    /// <summary>Number of heal charges left.</summary>
     property HealQuantity: Integer read FHeal write FHeal;
+    /// <summary>Number of painkiller charges left.</summary>
     property PainKillerQuantity: Integer read FPainKiller write FPainKiller;
+    /// <summary>Number of stimulant charges left.</summary>
     property StimulantQuantity: Integer read FStimulant write FStimulant;
+    /// <summary>True when the item belongs to X-Com.</summary>
     property XcomProperty: Boolean read FXcomProperty write FXcomProperty;
     /// <summary>getTurnFlag: dropped on the turn of the aliens</summary>
     property TurnFlag: Boolean read FDroppedOnAlienTurn write FDroppedOnAlienTurn;
+    /// <summary>True when the item is used as ammo.</summary>
     property IsAmmo: Boolean read FIsAmmo write FIsAmmo;
   end;
 
@@ -147,12 +164,14 @@ type
     function GetCurrentFrame(APart: Integer): Integer;
     procedure SetCurrentFrame(APart: Integer; AValue: Integer);
   public
+    /// <summary>Creates a tile at the position.</summary>
     constructor Create(const APosition: TXcomPosition; const AContext: IXcomBattleContext);
     destructor Destroy; override;
     /// <summary>load of a tile in text; the animation offset (std::rand in the C++) is left at 0</summary>
     procedure Load(const ANode: IYamlNode);
     /// <summary>loadBinary: ABuffer is the data of the tile, starting at AOffset after the index</summary>
     procedure LoadBinary(const ABuffer: TBytes; AOffset: Integer; const AKey: TXcomTileSerializationKey);
+    /// <summary>Saves the tile as a YAML node.</summary>
     function Save: IYamlNode;
     /// <summary>saveBinary: appends the tile at AOffset, which moves past it</summary>
     procedure SaveBinary(var ABuffer: TBytes; var AOffset: Integer);
@@ -160,67 +179,117 @@ type
     procedure SetMapData(const AData: TXcomMapData; AMapDataId, AMapDataSetId, APart: Integer);
     /// <summary>getMapData(int*, int*, part)</summary>
     procedure GetMapDataIds(out AMapDataId, AMapDataSetId: Integer; APart: Integer);
+    /// <summary>Returns whether the tile is void.</summary>
     function IsVoid: Boolean;
+    /// <summary>Returns the time unit cost of the map part for the movement type.</summary>
     function GetTuCost(APart, AMovementType: Integer): Integer;
+    /// <summary>Returns whether the tile has no floor given the tile below.</summary>
     function HasNoFloor(const ATileBelow: TXcomTile): Boolean;
+    /// <summary>Returns whether the tile has a big wall.</summary>
     function IsBigWall: Boolean;
+    /// <summary>Returns the terrain level of the tile.</summary>
     function GetTerrainLevel: Integer;
+    /// <summary>Returns the footstep sound of the tile given the tile below.</summary>
     function GetFootstepSound(const ATileBelow: TXcomTile): Integer;
     /// <summary>openDoor: 0 normal door, 1 ufo door, 3 still opening, 4 not enough time units, -1 none</summary>
     function OpenDoor(APart: Integer; const AUnit: TXcomBattleUnit = nil; AReserve: Integer = BA_NONE): Integer;
+    /// <summary>Returns whether the UFO door of the part is open.</summary>
     function IsUfoDoorOpen(APart: Integer): Boolean;
+    /// <summary>Closes the UFO door and returns the result code.</summary>
     function CloseUfoDoor: Integer;
+    /// <summary>Sets the discovered flag of the part.</summary>
     procedure SetDiscovered(AFlag: Boolean; APart: Integer);
+    /// <summary>Returns whether the part has been discovered.</summary>
     function IsDiscovered(APart: Integer): Boolean;
+    /// <summary>Resets the light of the layer.</summary>
     procedure ResetLight(ALayer: Integer);
+    /// <summary>Adds light to the layer.</summary>
     procedure AddLight(ALight, ALayer: Integer);
+    /// <summary>Returns the shade of the tile.</summary>
     function GetShade: Integer;
     /// <summary>
     ///   destroy: AScorchedEarth is MapDataSet::getScorchedEarthTile (a static in the C++), used when the floor
     ///   of the lowest level is gone
     /// </summary>
     function DestroyPart(APart, AType: Integer; const AScorchedEarth: TXcomMapData): Boolean;
+    /// <summary>Damages the part with the given power and type; returns whether it was destroyed.</summary>
     function Damage(APart, APower, AType: Integer; const AScorchedEarth: TXcomMapData): Boolean;
+    /// <summary>Marks the tile as explosive with the given power and damage type.</summary>
     procedure SetExplosive(APower, ADamageType: Integer; AForce: Boolean = False);
+    /// <summary>Returns the flammability of the tile.</summary>
     function GetFlammability: Integer; overload;
+    /// <summary>Returns the fuel of the tile.</summary>
     function GetFuel: Integer; overload;
+    /// <summary>Returns the flammability of the part.</summary>
     function GetFlammability(APart: Integer): Integer; overload;
+    /// <summary>Returns the fuel of the part.</summary>
     function GetFuel(APart: Integer): Integer; overload;
+    /// <summary>Ignites the tile with the given power.</summary>
     procedure Ignite(APower: Integer);
+    /// <summary>Advances the animation of the tile.</summary>
     procedure Animate;
+    /// <summary>Sets the unit standing on the tile.</summary>
     procedure SetUnit(const AUnit: TXcomBattleUnit; const ATileBelow: TXcomTile = nil);
+    /// <summary>Sets the fire on the tile.</summary>
     procedure SetFire(AFire: Integer);
+    /// <summary>Adds smoke to the tile.</summary>
     procedure AddSmoke(ASmoke: Integer);
+    /// <summary>Sets the smoke of the tile.</summary>
     procedure SetSmoke(ASmoke: Integer);
+    /// <summary>Adds the item to the tile.</summary>
     procedure AddItem(const AItem: TXcomBattleItem; const AGround: TXcomRuleInventory);
+    /// <summary>Removes the item from the tile.</summary>
     procedure RemoveItem(const AItem: TXcomBattleItem);
+    /// <summary>Returns the sprite of the top item.</summary>
     function GetTopItemSprite: Integer;
+    /// <summary>Prepares the tile for a new turn.</summary>
     procedure PrepareNewTurn(ASmokeDamage: Boolean);
+    /// <summary>Sets the visibility of the tile.</summary>
     procedure SetVisible(AVisibility: Integer);
+    /// <summary>Adds one overlap to the tile.</summary>
     procedure AddOverlap;
+    /// <summary>Marks the part as an obstacle.</summary>
     procedure SetObstacle(APart: Integer);
+    /// <summary>Returns whether the part is an obstacle.</summary>
     function GetObstacle(APart: Integer): Boolean;
+    /// <summary>Returns whether the tile is an obstacle.</summary>
     function IsObstacle: Boolean;
+    /// <summary>Clears the obstacle flags.</summary>
     procedure ResetObstacle;
+    /// <summary>Map data of the part.</summary>
     property MapData[APart: Integer]: TXcomMapData read GetMapData;
     /// <summary>
     ///   The frame of animation of a part (the sprite of the part is GetSprite(CurrentFrame)). It is writable only for
     ///   the tests: the timer of the real game that moves it is not deterministic.
     /// </summary>
     property CurrentFrame[APart: Integer]: Integer read GetCurrentFrame write SetCurrentFrame;
+    /// <summary>Position of the tile.</summary>
     property Position: TXcomPosition read FPosition;
+    /// <summary>Unit standing on the tile.</summary>
     property CurrentUnit: TXcomBattleUnit read FUnit;
+    /// <summary>Items lying on the tile.</summary>
     property Inventory: TList<TXcomBattleItem> read FInventory;
+    /// <summary>Fire value of the tile.</summary>
     property Fire: Integer read FFire;
+    /// <summary>Smoke value of the tile.</summary>
     property Smoke: Integer read FSmoke;
+    /// <summary>Explosive power of the tile.</summary>
     property Explosive: Integer read FExplosive;
+    /// <summary>Damage type of the explosion.</summary>
     property ExplosiveType: Integer read FExplosiveType;
+    /// <summary>Animation offset of the tile.</summary>
     property AnimationOffset: Integer read FAnimationOffset;
+    /// <summary>Marker color of the tile.</summary>
     property MarkerColor: Integer read FMarkerColor write FMarkerColor;
+    /// <summary>Visibility of the tile.</summary>
     property Visible: Integer read FVisible;
+    /// <summary>Preview value of the tile.</summary>
     property Preview: Integer read FPreview write FPreview;
+    /// <summary>Time unit marker of the tile.</summary>
     property TuMarker: Integer read FTuMarker write FTuMarker;
+    /// <summary>Number of overlaps of the tile.</summary>
     property Overlaps: Integer read FOverlaps;
+    /// <summary>True when the tile is dangerous.</summary>
     property Dangerous: Boolean read FDanger write FDanger;
   end;
 
@@ -339,92 +408,168 @@ type
       const AArmor: TXcomArmor; const AAdjustment: TXcomStatAdjustment; ADepth: Integer;
       ABasicLook: Integer = 0; AUtileLook: Integer = 0; ARankLook: Integer = -1); overload;
     destructor Destroy; override;
+    /// <summary>Loads the unit from a YAML node.</summary>
     procedure Load(const ANode: IYamlNode);
+    /// <summary>Saves the unit as a YAML node.</summary>
     function Save: IYamlNode;
+    /// <summary>Sets the position of the unit, optionally updating the last position.</summary>
     procedure SetPosition(const APosition: TXcomPosition; AUpdateLastPosition: Boolean = True);
+    /// <summary>Sets the direction of the unit.</summary>
     procedure SetDirection(ADirection: Integer);
+    /// <summary>Starts walking in the direction towards the destination.</summary>
     procedure StartWalking(ADirection: Integer; const ADestination: TXcomPosition; const ATileBelow: TXcomTile;
       ACache: Boolean);
+    /// <summary>Advances the walk by one step.</summary>
     procedure KeepWalking(const ATileBelow: TXcomTile; ACache: Boolean);
+    /// <summary>Returns the current walking phase.</summary>
     function WalkingPhase: Integer;
+    /// <summary>Returns the current diagonal walking phase.</summary>
     function DiagonalWalkingPhase: Integer;
+    /// <summary>Turns the unit towards the point.</summary>
     procedure LookAt(const APoint: TXcomPosition; ATurret: Boolean = False); overload;
+    /// <summary>Turns the unit towards the direction.</summary>
     procedure LookAt(ADirection: Integer; AForce: Boolean = False); overload;
+    /// <summary>Advances the turn of the unit or its turret.</summary>
     procedure Turn(ATurret: Boolean = False);
+    /// <summary>Aborts the turn.</summary>
     procedure AbortTurn;
+    /// <summary>Sets the kneeling state.</summary>
     procedure Kneel(AKneeled: Boolean);
+    /// <summary>Sets the aiming state.</summary>
     procedure Aim(AAiming: Boolean);
+    /// <summary>Returns the direction towards the point.</summary>
     function DirectionTo(const APoint: TXcomPosition): Integer;
     /// <summary>damage: the damage done after the adjustments</summary>
     function Damage(const ARelative: TXcomPosition; APower, AType: Integer; AIgnoreArmor: Boolean = False)
       : Integer;
+    /// <summary>Heals the stun level by the given power.</summary>
     procedure HealStun(APower: Integer);
     /// <summary>knockOut for a unit with no spawn unit: the stun level becomes the health</summary>
     procedure KnockOut;
+    /// <summary>Starts falling.</summary>
     procedure StartFalling;
+    /// <summary>Advances the fall.</summary>
     procedure KeepFalling;
+    /// <summary>Returns whether the unit is out of the battle.</summary>
     function IsOut: Boolean;
+    /// <summary>Returns the time units of the action with the battle item.</summary>
     function GetActionTus(AActionType: Integer; const AItem: TXcomBattleItem): Integer; overload;
+    /// <summary>Returns the time units of the action with the item rules.</summary>
     function GetActionTus(AActionType: Integer; const AItem: TXcomRuleItem): Integer; overload;
+    /// <summary>Spends time units; returns whether there were enough.</summary>
     function SpendTimeUnits(ATimeUnits: Integer): Boolean;
+    /// <summary>Spends energy; returns whether there was enough.</summary>
     function SpendEnergy(ATimeUnits: Integer): Boolean;
+    /// <summary>Sets the time units of the unit.</summary>
     procedure SetTimeUnits(ATimeUnits: Integer);
+    /// <summary>Adds the unit to the visible units; returns whether it was added.</summary>
     function AddToVisibleUnits(const AUnit: TXcomBattleUnit): Boolean;
+    /// <summary>Clears the visible units.</summary>
     procedure ClearVisibleUnits;
+    /// <summary>Adds the tile to the visible tiles; returns whether it was added.</summary>
     function AddToVisibleTiles(const ATile: TXcomTile): Boolean;
+    /// <summary>Clears the visible tiles.</summary>
     procedure ClearVisibleTiles;
+    /// <summary>Returns the firing accuracy for the action with the item.</summary>
     function GetFiringAccuracy(AActionType: Integer; const AItem: TXcomBattleItem): Integer;
+    /// <summary>Returns the accuracy modifier for the item.</summary>
     function GetAccuracyModifier(const AItem: TXcomBattleItem = nil): Integer;
+    /// <summary>Returns the throwing accuracy.</summary>
     function GetThrowingAccuracy: Double;
+    /// <summary>Sets the armor of the side.</summary>
     procedure SetArmor(AArmor, ASide: Integer);
+    /// <summary>Returns the armor of the side.</summary>
     function GetArmor(ASide: Integer): Integer;
+    /// <summary>Returns the maximum armor of the side.</summary>
     function GetMaxArmor(ASide: Integer): Integer;
+    /// <summary>Returns the total number of fatal wounds.</summary>
     function GetFatalWounds: Integer;
+    /// <summary>Returns the fatal wounds of the body part.</summary>
     function GetFatalWound(APart: Integer): Integer;
+    /// <summary>Returns the reaction score of the unit.</summary>
     function GetReactionScore: Double;
+    /// <summary>Prepares the unit for a new turn.</summary>
     procedure PrepareNewTurn(AFullProcess: Boolean = True);
+    /// <summary>Changes the morale by the given amount.</summary>
     procedure MoraleChange(AChange: Integer);
+    /// <summary>Sets the fire of the unit.</summary>
     procedure SetFire(AFire: Integer);
+    /// <summary>Sets the tile of the unit.</summary>
     procedure SetTile(const ATile: TXcomTile; const ATileBelow: TXcomTile = nil);
+    /// <summary>Returns the item in the inventory slot at the position.</summary>
     function GetItem(const ASlot: TXcomRuleInventory; AX: Integer = 0; AY: Integer = 0): TXcomBattleItem;
       overload;
+    /// <summary>Returns the item in the named inventory slot at the position.</summary>
     function GetItem(const ASlot: string; AX: Integer = 0; AY: Integer = 0): TXcomBattleItem; overload;
+    /// <summary>Returns the weapon held in the main hand.</summary>
     function GetMainHandWeapon(AQuickest: Boolean = True): TXcomBattleItem;
+    /// <summary>Returns the grenade from the belt.</summary>
     function GetGrenadeFromBelt: TXcomBattleItem;
+    /// <summary>Checks whether the weapon has ammo.</summary>
     function CheckAmmo: Boolean;
+    /// <summary>Returns whether the unit is in the exit area.</summary>
     function IsInExitArea(AType: Integer = 1): Boolean;
+    /// <summary>Returns whether the tile lies in the exit area.</summary>
     function LiesInExitArea(const ATile: TXcomTile; AType: Integer = 1): Boolean;
+    /// <summary>Returns the height of the unit.</summary>
     function GetHeight: Integer;
+    /// <summary>Adds experience for a reaction.</summary>
     procedure AddReactionExp;
+    /// <summary>Adds experience for firing.</summary>
     procedure AddFiringExp;
+    /// <summary>Adds experience for throwing.</summary>
     procedure AddThrowingExp;
+    /// <summary>Adds experience for psi skill.</summary>
     procedure AddPsiSkillExp;
+    /// <summary>Adds experience for psi strength.</summary>
     procedure AddPsiStrengthExp;
+    /// <summary>Adds experience for melee.</summary>
     procedure AddMeleeExp;
     /// <summary>postMissionProcedures: the soldier of the saved game improves; true when promoted or improved</summary>
     function PostMissionProcedures(const ASoldier: TXcomSoldier; var AStatsDiff: TXcomUnitStats): Boolean;
+    /// <summary>Returns the minimap sprite index of the unit.</summary>
     function GetMiniMapSpriteIndex: Integer;
+    /// <summary>Heals the body part by the given wound and health amounts.</summary>
     procedure Heal(APart, AWoundAmount, AHealthAmount: Integer);
+    /// <summary>Applies painkillers.</summary>
     procedure PainKillers;
+    /// <summary>Applies a stimulant that restores energy and reduces stun.</summary>
     procedure Stimulant(AEnergy, AStun: Integer);
     /// <summary>getName without a language: the name of a soldier, else the translated type or race</summary>
     function DisplayName(const ATranslate: TFunc<string, string>; ADebugAppendId: Boolean = False): string;
+    /// <summary>Returns the loftemps entry of the unit.</summary>
     function GetLoftemps(AEntry: Integer = 0): Integer;
+    /// <summary>Returns the death sounds of the unit.</summary>
     function DeathSounds: TArray<Integer>;
+    /// <summary>Returns whether the unit can be wounded.</summary>
     function IsWoundable: Boolean;
+    /// <summary>Returns whether the unit can be afraid.</summary>
     function IsFearable: Boolean;
+    /// <summary>Adds one kill to the unit.</summary>
     procedure AddKillCount;
+    /// <summary>Returns the name of the active hand slot.</summary>
     function GetActiveHand: string;
+    /// <summary>Converts the unit to the faction.</summary>
     procedure ConvertToFaction(AFaction: Integer);
+    /// <summary>Kills the unit.</summary>
     procedure Kill;
+    /// <summary>Kills the unit immediately.</summary>
     procedure InstaKill;
+    /// <summary>Returns the carried weight, optionally with the dragged item.</summary>
     function GetCarriedWeight(const ADraggingItem: TXcomBattleItem = nil): Integer;
+    /// <summary>Derives the rank from the experience.</summary>
     procedure DeriveRank;
+    /// <summary>Checks whether the position is inside the view sector of the unit.</summary>
     function CheckViewSector(const APosition: TXcomPosition): Boolean;
+    /// <summary>Adjusts the stats of the unit.</summary>
     procedure AdjustStats(const AAdjustment: TXcomStatAdjustment);
+    /// <summary>Returns whether the unit has an inventory.</summary>
     function HasInventory: Boolean;
+    /// <summary>Returns whether the unit can be selected for the faction.</summary>
     function IsSelectable(AFaction: Integer; ACheckReselect, ACheckInventory: Boolean): Boolean;
+    /// <summary>Returns the melee weapon of the unit.</summary>
     function GetMeleeWeapon: TXcomBattleItem;
+    /// <summary>Sets the unit to timed out.</summary>
     procedure GoToTimeOut;
     /// <summary>
     ///   setSpecialWeapon: the weapons that are outside the inventory (melee, armor weapon, psi); AMake creates
@@ -432,7 +577,9 @@ type
     /// </summary>
     procedure SetSpecialWeapon(const ARuleset: TXcomRuleset;
       const AMake: TFunc<TXcomRuleItem, TXcomBattleItem>);
+    /// <summary>Returns the special weapon of the battle type.</summary>
     function GetSpecialWeapon(ABattleType: Integer): TXcomBattleItem;
+    /// <summary>Recovers the time units of the unit.</summary>
     procedure RecoverTimeUnits;
     /// <summary>
     ///   The time units that recoverTimeUnits would give the unit now: its own, less with too much weight or with
@@ -446,8 +593,11 @@ type
     ///   it on them
     /// </summary>
     procedure RestorePose(const APose: TXcomUnitPose);
+    /// <summary>Sets the side and body part of the fatal shot.</summary>
     procedure SetFatalShotInfo(ASide, ABodyPart: Integer);
+    /// <summary>Reduces the firing experience to the new value.</summary>
     procedure NerfFiringXp(ANewXp: Integer);
+    /// <summary>Resets the hit state.</summary>
     procedure ResetHitState;
     /// <summary>toggleFireDamage: switches the "took fire damage this turn" flag</summary>
     procedure ToggleFireDamage;
@@ -460,87 +610,167 @@ type
     procedure Breathe(ARoll: Integer);
     /// <summary>getBreathFrame: 0 no bubbles, 1..16 the frame of BREATH-1.PCK plus one; -1 a unit that never breathes</summary>
     property BreathFrame: Integer read FBreathFrame;
+    /// <summary>Frees the patrol target.</summary>
     procedure FreePatrolTarget;
+    /// <summary>Unique identifier of the unit.</summary>
     property Id: Integer read FId;
+    /// <summary>Current position of the unit.</summary>
     property Position: TXcomPosition read FPosition;
+    /// <summary>Last position of the unit.</summary>
     property LastPosition: TXcomPosition read FLastPosition;
+    /// <summary>Destination of the walk.</summary>
     property Destination: TXcomPosition read FDestination;
+    /// <summary>Current direction of the unit.</summary>
     property Direction: Integer read FDirection;
+    /// <summary>Direction the unit turns to.</summary>
     property ToDirection: Integer read FToDirection;
+    /// <summary>Direction of the turret.</summary>
     property TurretDirection: Integer read FDirectionTurret;
+    /// <summary>Direction the turret turns to.</summary>
     property TurretToDirection: Integer read FToDirectionTurret;
+    /// <summary>Vertical direction of the unit.</summary>
     property VerticalDirection: Integer read FVerticalDirection;
+    /// <summary>Direction the unit faces.</summary>
     property FaceDirection: Integer read FFaceDirection write FFaceDirection;
+    /// <summary>Status of the unit.</summary>
     property Status: Integer read FStatus;
+    /// <summary>Current faction of the unit.</summary>
     property Faction: Integer read FFaction;
+    /// <summary>Faction of the unit at the start of the battle.</summary>
     property OriginalFaction: Integer read FOriginalFaction;
+    /// <summary>Identifier of what killed the unit.</summary>
     property KilledBy: Integer read FKilledBy write FKilledBy;
+    /// <summary>Time units of the unit.</summary>
     property TimeUnits: Integer read FTimeUnits;
+    /// <summary>Energy of the unit.</summary>
     property Energy: Integer read FEnergy;
+    /// <summary>Health of the unit.</summary>
     property Health: Integer read FHealth;
+    /// <summary>Morale of the unit.</summary>
     property Morale: Integer read FMorale;
+    /// <summary>Stun level of the unit.</summary>
     property StunLevel: Integer read FStunLevel;
+    /// <summary>True when the unit is kneeling.</summary>
     property IsKneeled: Boolean read FKneeled;
+    /// <summary>True when the unit is floating.</summary>
     property IsFloating: Boolean read FFloating;
+    /// <summary>Fire value of the unit.</summary>
     property Fire: Integer read FFire;
+    /// <summary>Items carried by the unit.</summary>
     property Inventory: TList<TXcomBattleItem> read FInventory;
+    /// <summary>Units visible to this unit.</summary>
     property VisibleUnits: TList<TXcomBattleUnit> read FVisibleUnits;
+    /// <summary>Units spotted by this unit during this turn.</summary>
     property UnitsSpottedThisTurn: TList<TXcomBattleUnit> read FUnitsSpottedThisTurn;
+    /// <summary>Tiles visible to the unit.</summary>
     property VisibleTiles: TList<TXcomTile> read FVisibleTiles;
+    /// <summary>AI of the unit.</summary>
     property AI: IXcomUnitAI read FAI write FAI;
+    /// <summary>True when the unit is visible.</summary>
     property Visible: Boolean read FVisible write FVisible;
+    /// <summary>Tile where the unit stands.</summary>
     property Tile: TXcomTile read FTile;
+    /// <summary>Armor of the unit.</summary>
     property Armor: TXcomArmor read FArmor;
+    /// <summary>Stats of the unit.</summary>
     property Stats: TXcomUnitStats read FStats write FStats;
+    /// <summary>Height when standing.</summary>
     property StandHeight: Integer read FStandHeight;
+    /// <summary>Height when kneeling.</summary>
     property KneelHeight: Integer read FKneelHeight;
+    /// <summary>Height when floating.</summary>
     property FloatHeight: Integer read FFloatHeight;
+    /// <summary>Score value of the unit.</summary>
     property Value: Integer read FValue;
+    /// <summary>Movement sound of the unit.</summary>
     property MoveSound: Integer read FMoveSound;
+    /// <summary>Aggro sound of the unit.</summary>
     property AggroSound: Integer read FAggroSound;
+    /// <summary>Intelligence of the unit.</summary>
     property Intelligence: Integer read FIntelligence;
+    /// <summary>Aggression of the unit.</summary>
     property Aggression: Integer read FAggression;
+    /// <summary>Special ability of the unit.</summary>
     property SpecialAbility: Integer read FSpecialAbility;
+    /// <summary>True when the unit respawns.</summary>
     property Respawn: Boolean read FRespawn write FRespawn;
+    /// <summary>Rank of the unit as a string.</summary>
     property RankString: string read FRank;
+    /// <summary>Geoscape soldier of the unit.</summary>
     property GeoscapeSoldier: TXcomSoldier read FGeoscapeSoldier;
+    /// <summary>Unit type name.</summary>
     property UnitType: string read FType;
+    /// <summary>Race name of the unit.</summary>
     property Race: string read FRace;
+    /// <summary>Name of the active hand slot.</summary>
     property ActiveHandSlot: string read FActiveHand write FActiveHand;
+    /// <summary>Name of the unit spawned by this unit.</summary>
     property SpawnUnit: string read FSpawnUnit write FSpawnUnit;
+    /// <summary>Unit that this unit is charging.</summary>
     property Charging: TXcomBattleUnit read FCharging write FCharging;
+    /// <summary>Turns since the unit was spotted.</summary>
     property TurnsSinceSpotted: Integer read FTurnsSinceSpotted write FTurnsSinceSpotted;
+    /// <summary>Rank of the unit as an integer.</summary>
     property RankInt: Integer read FRankInt write FRankInt;
+    /// <summary>Turret type of the unit.</summary>
     property TurretType: Integer read FTurretType write FTurretType;
+    /// <summary>Movement type of the unit.</summary>
     property MovementType: Integer read FMovementType;
+    /// <summary>True when the unit hides for the turn.</summary>
     property IsHiding: Boolean read FHidingForTurn write FHidingForTurn;
+    /// <summary>Battle statistics of the unit.</summary>
     property Statistics: TXcomBattleUnitStatistics read FStatistics;
+    /// <summary>Identifier of the unit that killed this unit.</summary>
     property MurdererId: Integer read FMurdererId write FMurdererId;
+    /// <summary>Weapon that killed the unit.</summary>
     property MurdererWeapon: string read FMurdererWeapon write FMurdererWeapon;
+    /// <summary>Ammo of the weapon that killed the unit.</summary>
     property MurdererWeaponAmmo: string read FMurdererWeaponAmmo write FMurdererWeaponAmmo;
+    /// <summary>Identifier of the unit that mind controls this unit.</summary>
     property MindControllerId: Integer read FMindControllerId write FMindControllerId;
+    /// <summary>Side of the fatal shot.</summary>
     property FatalShotSide: Integer read FFatalShotSide;
+    /// <summary>Body part of the fatal shot.</summary>
     property FatalShotBodyPart: Integer read FFatalShotBodyPart;
+    /// <summary>Firing experience of the unit.</summary>
     property FiringXp: Integer read FExpFiring;
     /// <summary>getHitState: the unit was hit by anything since the last reset</summary>
     property HitState: Boolean read FHitByAnything;
+    /// <summary>True when the unit can be captured.</summary>
     property Capturable: Boolean read FCapturable;
+    /// <summary>Ruleset of the unit.</summary>
     property UnitRules: TXcomRuleUnit read FUnitRules;
+    /// <summary>Motion points of the unit.</summary>
     property MotionPoints: Integer read FMotionPoints;
+    /// <summary>Gender of the unit.</summary>
     property Gender: Integer read FGender;
+    /// <summary>Number of kills of the unit.</summary>
     property Kills: Integer read FKills;
+    /// <summary>True when the unit must not be reselected.</summary>
     property DontReselect: Boolean read FDontReselect write FDontReselect;
+    /// <summary>True when the unit took fire damage.</summary>
     property TookFireDamage: Boolean read FHitByFire;
+    /// <summary>True when there is a floor above the unit.</summary>
     property FloorAbove: Boolean read FFloorAbove write FFloorAbove;
+    /// <summary>Last cover position of the unit.</summary>
     property LastCover: TXcomPosition read FLastCover write FLastCover;
+    /// <summary>Color replacement pairs of the unit.</summary>
     property RecolorPairs: TArray<TPair<Integer, Integer>> read FRecolor;
+    /// <summary>True when the cached sprite is no longer valid.</summary>
     property CacheInvalid: Boolean read FCacheInvalid write FCacheInvalid;
+    /// <summary>Bravery experience of the unit.</summary>
     property ExpBravery: Integer read FExpBravery;
+    /// <summary>Reactions experience of the unit.</summary>
     property ExpReactions: Integer read FExpReactions;
+    /// <summary>Firing experience of the unit.</summary>
     property ExpFiring: Integer read FExpFiring;
+    /// <summary>Throwing experience of the unit.</summary>
     property ExpThrowing: Integer read FExpThrowing;
+    /// <summary>Psi skill experience of the unit.</summary>
     property ExpPsiSkill: Integer read FExpPsiSkill;
+    /// <summary>Psi strength experience of the unit.</summary>
     property ExpPsiStrength: Integer read FExpPsiStrength;
+    /// <summary>Melee experience of the unit.</summary>
     property ExpMelee: Integer read FExpMelee;
     /// <summary>getFallingPhase: the frame of the death animation</summary>
     property FallingPhase: Integer read FFallPhase;

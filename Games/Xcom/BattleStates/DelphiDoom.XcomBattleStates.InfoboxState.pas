@@ -26,6 +26,7 @@ type
     procedure Close;
   public
     /// <param name="APalette">The 256 colors of the battle (the palette of its depth)</param>
+    /// <summary>Creates an information box with the given message.</summary>
     constructor Create(AHost: TXcomStateHost; APalette: PXcomColor; const AMessage: string);
     destructor Destroy; override;
     procedure Handle(AAction: TXcomAction); override;

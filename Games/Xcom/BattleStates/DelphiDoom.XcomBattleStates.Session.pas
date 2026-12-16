@@ -43,18 +43,28 @@ type
     ///   The end of SavedBattleGame::loadMapResources: the light and the field of view are computed (a battle just
     ///   loaded from a file; the generator has already done it for a new one)
     /// </param>
+    /// <summary>Creates the session from the saved game, the battle and the ruleset.</summary>
     constructor Create(ASavedGame: TXcomSavedGame; ABattle: TXcomSavedBattleGame; ARuleset: TXcomRuleset;
       const ARandom: IXcomRandom; const AContext: IXcomBattleContext; const AGraphics: IXcomBattleGraphics;
       ALight: Boolean);
     destructor Destroy; override;
+    /// <summary>Returns the saved battle game.</summary>
     function Battle: TXcomSavedBattleGame;
+    /// <summary>Returns the tile engine of the battle.</summary>
     function TileEngine: TXcomTileEngine;
+    /// <summary>Returns the pathfinding of the battle.</summary>
     function Pathfinding: TXcomPathfinding;
+    /// <summary>Returns the ruleset.</summary>
     function Ruleset: TXcomRuleset;
+    /// <summary>Returns the random generator.</summary>
     function Random: IXcomRandom;
+    /// <summary>Returns the battle graphics.</summary>
     function Graphics: IXcomBattleGraphics;
+    /// <summary>Returns the saved game that owns the battle.</summary>
     function SavedGame: TXcomSavedGame;
+    /// <summary>Creates the battlescape game bound to the given view and options.</summary>
     function CreateGame(const AView: IXcomBattleView; const AOptions: TXcomBattleOptions): TXcomBattlescapeGame;
+    /// <summary>Stores the battle back into the saved game.</summary>
     procedure StoreInSavedGame;
     /// <summary>
     ///   The battle goes on in another session (the next stage of a mission: a new map needs new engines). This

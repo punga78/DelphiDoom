@@ -32,6 +32,7 @@ type
     procedure PerformMeleeAttack;
     procedure ResolveHit;
   public
+    /// <summary>Creates the melee attack state for the action.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame; const AAction: TXcomBattleAction);
     procedure Init; override;
     procedure Think; override;

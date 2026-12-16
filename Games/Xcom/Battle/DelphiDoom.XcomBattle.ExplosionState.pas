@@ -43,21 +43,34 @@ type
     /// <param name="ATile">Tile that explodes (a chained explosion), or nil</param>
     /// <param name="ALowerWeapon">Whether the unit puts the weapon down at the end</param>
     /// <param name="ACosmetic">Only the animation, without effects</param>
+    /// <summary>Creates the explosion state at the center for the item.</summary>
     constructor Create(const AHost: IXcomBattleHost; const ACenter: TXcomPosition; const AItem: TXcomBattleItem;
       const AUnit: TXcomBattleUnit; const ATile: TXcomTile; ALowerWeapon: Boolean = True; ACosmetic: Boolean = False);
+    /// <summary>Starts the explosion.</summary>
     procedure Init;
+    /// <summary>Advances the explosion by one step.</summary>
     procedure Think;
+    /// <summary>Cancels the explosion.</summary>
     procedure Cancel;
+    /// <summary>Ends the explosion.</summary>
     procedure Deinit;
+    /// <summary>Returns the name of the state.</summary>
     function StateName: string;
+    /// <summary>Returns the action that caused the explosion.</summary>
     function Action: TXcomBattleAction;
     /// <summary>The power and whether it hits an area, as the init decided (for the traces)</summary>
     function Description: string;
+    /// <summary>Center of the explosion.</summary>
     property Center: TXcomPosition read FCenter;
+    /// <summary>Item that explodes.</summary>
     property Item: TXcomBattleItem read FItem;
+    /// <summary>Unit that caused the explosion.</summary>
     property CausingUnit: TXcomBattleUnit read FUnit;
+    /// <summary>Tile that explodes.</summary>
     property Tile: TXcomTile read FTile;
+    /// <summary>True when the weapon is lowered after the explosion.</summary>
     property LowerWeapon: Boolean read FLowerWeapon;
+    /// <summary>True when the explosion is only cosmetic.</summary>
     property Cosmetic: Boolean read FCosmetic;
   end;
 

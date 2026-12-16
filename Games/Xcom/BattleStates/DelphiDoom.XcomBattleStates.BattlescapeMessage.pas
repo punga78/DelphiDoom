@@ -30,15 +30,18 @@ type
     procedure SetY(AValue: Integer); override;
   public
     /// <param name="AState">The state that shows the message (its window takes the clock from it); not owned</param>
+    /// <summary>Creates the message widget with the given size and position.</summary>
     constructor Create(AState: TXcomState; AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0);
     destructor Destroy; override;
     /// <summary>setBackground: the picture behind the text (not owned)</summary>
     procedure SetBackground(ABackground: TXcomSurface);
+    /// <summary>Sets the message text.</summary>
     procedure SetText(const AMessage: string);
     procedure InitText(ABig, ASmall: TXcomFont; ALanguage: TXcomLanguage); override;
     procedure SetPalette(AColors: PXcomColor; AFirst: Integer = 0; ACount: Integer = 256); override;
     procedure Blit(ATarget: TXcomSurface); override;
     procedure SetHeight(AHeight: Integer); override;
+    /// <summary>Sets the palette color index used to draw the text.</summary>
     procedure SetTextColor(AColor: Byte);
   end;
 

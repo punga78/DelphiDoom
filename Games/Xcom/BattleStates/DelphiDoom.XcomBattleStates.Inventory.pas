@@ -101,6 +101,7 @@ type
     /// <param name="AGraphics">BIGOBS.PCK and SCANG.DAT; a set that is missing draws nothing</param>
     /// <param name="ATranslate">Language::getString of an id</param>
     /// <param name="ABase">The inventory is called from the basescape</param>
+    /// <summary>Creates the inventory surface from the clock and the inventory rules.</summary>
     constructor Create(const AClock: IClock; const AInventories: TArray<TXcomRuleInventory>;
       const AGraphics: IXcomBattleGraphics; const ATranslate: TFunc<string, string>;
       const AStyle: TXcomInventoryStyle; AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0;
@@ -152,9 +153,11 @@ type
     property SelectedItem: TXcomBattleItem read FSelItem;
     /// <summary>getMouseOverItem</summary>
     property MouseOverItem: TXcomBattleItem read FMouseOverItem;
+    /// <summary>Unit whose inventory is shown.</summary>
     property SelectedUnit: TXcomBattleUnit read FSelUnit;
     /// <summary>The first column of the ground that is shown</summary>
     property GroundOffset: Integer read FGroundOffset;
+    /// <summary>Handler called when the inventory needs to play a sound.</summary>
     property OnSound: TXcomInventorySoundHandler read FOnSound write FOnSound;
     /// <summary>Game::popState: a right click with nothing in the hand closes the inventory of a battle</summary>
     property OnClose: TXcomNotify read FOnClose write FOnClose;

@@ -40,6 +40,7 @@ type
     /// <param name="AElement">The element "actionMenu" of the interface of the battlescape (colors, TFTD mode)</param>
     /// <param name="AX">Left of the panel of the icons</param>
     /// <param name="AY">Top of the first line</param>
+    /// <summary>Creates one entry of the action menu with its id, interface element and fonts.</summary>
     constructor Create(AId: Integer; const AElement: TXcomInterfaceElement; ABig, ASmall: TXcomFont;
       ALanguage: TXcomLanguage; AX, AY: Integer);
     destructor Destroy; override;

@@ -90,6 +90,7 @@ type
   public
     /// <param name="AParent">The battlescape that opens the screen: its session, its screens and its sounds are used</param>
     /// <param name="ATimeUnits">Does the inventory use up time units?</param>
+    /// <summary>Creates the inventory window; ATimeUnits selects whether moves cost time units.</summary>
     constructor Create(AHost: TXcomStateHost; AParent: TXcomBattlescapeState; ATimeUnits: Boolean);
     destructor Destroy; override;
     /// <summary>init: the soldier selected in the battle is shown (the first with an inventory); none closes the screen</summary>

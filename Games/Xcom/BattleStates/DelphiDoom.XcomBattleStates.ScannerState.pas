@@ -33,14 +33,18 @@ type
   public
     /// <param name="ASession">The battle: its pictures, its depth and its map</param>
     /// <param name="AAction">The action of the scanner: its actor is the unit that scans</param>
+    /// <summary>Creates the motion scanner window.</summary>
     constructor Create(AHost: TXcomStateHost; const ASession: IXcomBattleSession; AAction: TXcomBattleAction);
     destructor Destroy; override;
     procedure Init; override;
     procedure Think; override;
     /// <summary>handle: the right button closes the screen</summary>
     procedure Handle(AAction: TXcomAction); override;
+    /// <summary>Handles the click that closes the scanner.</summary>
     procedure ExitClick(AAction: TXcomAction);
+    /// <summary>Scanner view widget.</summary>
     property ScannerView: TXcomScannerView read FScannerView;
+    /// <summary>Background surface of the scanner.</summary>
     property Background: TXcomInteractiveSurface read FBackground;
   end;
 

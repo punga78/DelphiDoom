@@ -32,9 +32,12 @@ type
     procedure FixTftdArmor(const ASet: TXcomSurfaceSet; AArmor: Integer);
     procedure FixUfoArmor(const ASet: TXcomSurfaceSet);
   public
+    /// <summary>Creates the sprite provider that reads surfaces through the mod files.</summary>
     constructor Create(const AFiles: IXcomModFiles);
     destructor Destroy; override;
+    /// <summary>Returns the surface set with the given name.</summary>
     function SurfaceSet(const AName: string): TXcomSurfaceSet;
+    /// <summary>Returns one frame of a terrain data set.</summary>
     function TerrainFrame(const ADataSetName: string; AIndex: Integer): TXcomSurface;
   end;
 

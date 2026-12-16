@@ -28,6 +28,7 @@ type
     function WorthTaking(const AItem: TXcomBattleItem; const AAction: TXcomBattleAction): Boolean;
     function TakeItem(const AItem: TXcomBattleItem; const AAction: TXcomBattleAction): Boolean;
   public
+    /// <summary>Creates the scavenger for the battlescape game.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame);
     /// <summary>findItem: picks the best item (a walk action towards it, or takes it when it is underfoot)</summary>
     procedure FindItem(const AAction: TXcomBattleAction);

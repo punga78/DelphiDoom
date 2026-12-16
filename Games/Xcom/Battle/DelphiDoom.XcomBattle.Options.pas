@@ -39,6 +39,7 @@ type
     PreviewPath: Integer;
     /// <summary>Options::battleConfirmFireMode: the first click marks the target, the second one fires</summary>
     ConfirmFireMode: Boolean;
+    /// <summary>Returns the default battle options.</summary>
     class function Default: TXcomBattleOptions; static;
   end;
 

@@ -27,13 +27,20 @@ type
     property ActionData: TXcomBattleAction read FAction;
   public
     /// <param name="AAction">The action to copy; nil starts an empty one</param>
+    /// <summary>Creates the state for the game and the action.</summary>
     constructor Create(const AGame: IXcomBattlescapeGame; const AAction: TXcomBattleAction = nil);
     destructor Destroy; override;
+    /// <summary>Starts the state; implemented by the descendants.</summary>
     procedure Init; virtual; abstract;
+    /// <summary>Advances the state; implemented by the descendants.</summary>
     procedure Think; virtual; abstract;
+    /// <summary>Cancels the state; does nothing by default.</summary>
     procedure Cancel; virtual;
+    /// <summary>Ends the state; does nothing by default.</summary>
     procedure Deinit; virtual;
+    /// <summary>Returns the name of the state; implemented by the descendants.</summary>
     function StateName: string; virtual; abstract;
+    /// <summary>Returns the action of the state.</summary>
     function Action: TXcomBattleAction;
   end;
 

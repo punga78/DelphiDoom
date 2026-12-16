@@ -82,33 +82,57 @@ type
     procedure SetWasHitBy(const AAttacker: TXcomBattleUnit);
     /// <summary>getWasHitBy</summary>
     function GetWasHitBy(AAttacker: Integer): Boolean;
+    /// <summary>Unit that owns this AI module.</summary>
     property Owner: TXcomBattleUnit read FUnit;
+    /// <summary>Pathfinding node the unit moves from.</summary>
     property FromNode: TXcomNode read FFromNode write FFromNode;
+    /// <summary>Pathfinding node the unit moves to.</summary>
     property ToNode: TXcomNode read FToNode write FToNode;
+    /// <summary>Current AI mode.</summary>
     property AIMode: Integer read FAIMode write FAIMode;
+    /// <summary>Identifiers of the units that hit this unit.</summary>
     property WasHitBy: TArray<Integer> read FWasHitBy write FWasHitBy;
+    /// <summary>Intelligence of the unit.</summary>
     property Intelligence: Integer read FIntelligence;
+    /// <summary>Time units reserved for escaping.</summary>
     property EscapeTus: Integer read FEscapeTus write FEscapeTus;
+    /// <summary>Time units reserved for ambushing.</summary>
     property AmbushTus: Integer read FAmbushTus write FAmbushTus;
+    /// <summary>Faction this unit targets.</summary>
     property TargetFaction: Integer read FTargetFaction;
     /// <summary>The target of the last selection (getTarget)</summary>
     property AggroTarget: TXcomBattleUnit read FAggroTarget write FAggroTarget;
+    /// <summary>Number of enemies known to the unit.</summary>
     property KnownEnemies: Integer read FKnownEnemies write FKnownEnemies;
+    /// <summary>Number of enemies currently visible to the unit.</summary>
     property VisibleEnemies: Integer read FVisibleEnemies write FVisibleEnemies;
+    /// <summary>Number of enemies that spot the unit.</summary>
     property SpottingEnemies: Integer read FSpottingEnemies write FSpottingEnemies;
+    /// <summary>Distance to the closest enemy.</summary>
     property ClosestDistance: Integer read FClosestDistance write FClosestDistance;
+    /// <summary>Action planned for escaping.</summary>
     property EscapeAction: TXcomBattleAction read FEscapeAction;
+    /// <summary>Action planned for ambushing.</summary>
     property AmbushAction: TXcomBattleAction read FAmbushAction;
+    /// <summary>Action planned for attacking.</summary>
     property AttackAction: TXcomBattleAction read FAttackAction;
+    /// <summary>Action planned for patrolling.</summary>
     property PatrolAction: TXcomBattleAction read FPatrolAction;
+    /// <summary>Action planned for a psi attack.</summary>
     property PsiAction: TXcomBattleAction read FPsiAction;
+    /// <summary>True when the unit holds a rifle-type weapon.</summary>
     property Rifle: Boolean read FRifle write FRifle;
+    /// <summary>True when the unit holds a melee weapon.</summary>
     property Melee: Boolean read FMelee write FMelee;
+    /// <summary>True when the unit holds a blaster-type weapon.</summary>
     property Blaster: Boolean read FBlaster write FBlaster;
+    /// <summary>True when the unit already used psi this turn.</summary>
     property DidPsi: Boolean read FDidPsi write FDidPsi;
     /// <summary>getReserveMode: the time units reservation (BA_*) the unit asks for after its action</summary>
     property ReserveMode: Integer read FReserve write FReserve;
+    /// <summary>Tile indices the unit can reach.</summary>
     property Reachable: TArray<Integer> read FReachable write FReachable;
+    /// <summary>Tile indices the unit can reach and still attack from.</summary>
     property ReachableWithAttack: TArray<Integer> read FReachableWithAttack write FReachableWithAttack;
   end;
 

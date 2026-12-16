@@ -33,6 +33,7 @@ type
     FClosed: Boolean;
     procedure Close;
   public
+    /// <summary>Creates the next-turn window over the given battlescape state.</summary>
     constructor Create(AHost: TXcomStateHost; AParent: TXcomBattlescapeState);
     destructor Destroy; override;
     procedure Handle(AAction: TXcomAction); override;
