@@ -1,0 +1,477 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of the D3Render frontend on the real mars_city1           }
+{                                                                              }
+{  Reads maps/game/mars_city1.proc and .map from pak000.pk4 and the materials  }
+{  of the PK4 files of Doom 3 (DELPHIDOOM_DOOM3_BASE or Reference\_dati\doom3  }
+{  \base of a parent folder; never in the repository), puts the point lights   }
+{  of the map in the world as the game does (idGameEdit::                       }
+{  ParseSpawnArgsToRenderLight, the prelight models "_prelight_NAME") and      }
+{  renders the view of info_player_start. Without the data the tests pass      }
+{  saying so. The values are printed and checked as invariants: there is no    }
+{  C++ oracle.                                                                 }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.D3Render.MarsCityFrontend;
+
+{$I DelphiDoom.D3Render.inc}
+
+interface
+
+uses
+  DUnitX.TestFramework, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Decl.Intf,
+  DelphiDoom.MapFile.Entity, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Render.Scenes.Intf;
+
+type
+  [TestFixture]
+  [Category('D3Render')]
+  [Category('RealData')]
+  TTestD3RenderMarsCityFrontend = class
+  strict private
+    class var FWorld: ID3RenderWorld;
+    class var FScenes: ID3RenderScenes;
+    class var FDecls: IDeclManager;
+    class var FStart: TGeoVec3;
+    class var FTried: Boolean;
+    class var FSaveFolder: string;
+    class var FNumLights: Integer;
+    class var FNumProjected: Integer;
+    class var FNumPrelights: Integer;
+    class var FNumInlineModels: Integer;
+    class var FNumMissingShaders: Integer;
+    class function Load: Boolean; static;
+    class function EntityAxis(const AEntity: TMapEntity): TGeoMat3; static;
+    class procedure AddInlineModel(const AEntity: TMapEntity); static;
+    class procedure AddLights(const AMapText: AnsiString); static;
+    function View(const AYaw: Single): TD3RenderView;
+    function WidestScene(out AYaw: Single): TD3SceneResult;
+    procedure Print(const ALabel: string; const AScene: TD3SceneResult);
+  public
+    [SetupFixture]
+    procedure SetupFixture;
+    [TearDownFixture]
+    procedure TearDownFixture;
+    [Test]
+    procedure DovrebbeDisegnareLaVistaDellaPartenza;
+    [Test]
+    procedure DovrebbeTogliereSuperficiChiudendoUnPortale;
+    [Test]
+    procedure DovrebbeDareLoStessoOrdineDiDisegnoOgniVolta;
+    [Test]
+    procedure DovrebbeFareOmbreDeiModelliCheNonSonoAree;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, System.IOUtils, System.Zip, System.Math, Winapi.Windows, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Wad.Fs.Types, DelphiDoom.Decl.Factory,
+  DelphiDoom.Decl.Types, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Map, DelphiDoom.D3Render.ScreenRect,
+  DelphiDoom.D3Render.Factory,
+  DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.D3Render.Sample, DelphiDoom.Tests.D3Render.MarsCity;
+
+const
+  SNoData = 'Doom 3 data not found (pak000.pk4): test skipped';
+  SPak = 'pak000.pk4';
+  SProc = 'maps/game/mars_city1.proc';
+  SMapFile = 'maps/game/mars_city1.map';
+  SMapName = 'maps/game/mars_city1';
+  // pm_normalviewheight of the player
+  EYE_HEIGHT = 68;
+
+function ReadEntry(const AZip: TZipFile; const AName: string): AnsiString;
+var
+  LBytes: TBytes;
+begin
+  AZip.Read(AName, LBytes);
+  SetString(Result, PAnsiChar(@LBytes[0]), Length(LBytes));
+end;
+
+function ToGeo(const AVector: TIdVec3): TGeoVec3;
+begin
+  Result := TGeoVec3.Make(AVector.X, AVector.Y, AVector.Z);
+end;
+
+{ TTestD3RenderMarsCityFrontend }
+
+class function TTestD3RenderMarsCityFrontend.EntityAxis(const AEntity: TMapEntity): TGeoMat3;
+var
+  LMatrix: TIdMat3;
+  LYaw: Single;
+begin
+  // the rotation matrix in full form, or the single angle form
+  if AEntity.Epairs.GetMatrix('rotation', '1 0 0 0 1 0 0 0 1', LMatrix) then
+    Exit(TGeoMat3.Make(LMatrix.Rows[0].X, LMatrix.Rows[0].Y, LMatrix.Rows[0].Z, LMatrix.Rows[1].X,
+      LMatrix.Rows[1].Y, LMatrix.Rows[1].Z, LMatrix.Rows[2].X, LMatrix.Rows[2].Y, LMatrix.Rows[2].Z));
+  LYaw := DegToRad(AEntity.Epairs.GetFloat('angle', '0'));
+  Result := TGeoMat3.Make(Cos(LYaw), Sin(LYaw), 0, -Sin(LYaw), Cos(LYaw), 0, 0, 0, 1);
+end;
+
+class procedure TTestD3RenderMarsCityFrontend.AddInlineModel(const AEntity: TMapEntity);
+var
+  LParms: TD3RenderEntityParms;
+  LModel: ID3RenderModel;
+begin
+  // an entity whose model is one of the .proc (func_static and the like: the model has the name of the entity)
+  LModel := FScenes.FindProcModel(AEntity.Epairs.GetString('model'));
+  if not Assigned(LModel) or LModel.IsStaticWorldModel then
+    Exit;
+  LParms := Default(TD3RenderEntityParms);
+  LParms.Model := LModel;
+  LParms.Origin := ToGeo(AEntity.Epairs.GetVector('origin', '0 0 0'));
+  LParms.Axis := EntityAxis(AEntity);
+  FWorld.Defs.AddEntityDef(LParms);
+  Inc(FNumInlineModels);
+end;
+
+class procedure TTestD3RenderMarsCityFrontend.AddLights(const AMapText: AnsiString);
+var
+  LFiles: IIdLibFileSystem;
+  LMap: TMapFile;
+  LIndex: Integer;
+  LEntity: TMapEntity;
+  LParms: TD3RenderLightParms;
+  LVector: TIdVec3;
+  LMatrix: TIdMat3;
+  LYaw, LRadius: Single;
+  LName: AnsiString;
+begin
+  LFiles := TIdLibMemoryFileSystem.Create;
+  LMap := TMapFileFactory.CreateReader(LFiles).ParseText(AMapText, SMapFile);
+  try
+    for LIndex := 0 to LMap.GetNumEntities - 1 do
+    begin
+      LEntity := LMap.GetEntity(LIndex);
+      if LEntity.Epairs.GetString('classname') <> 'light' then
+      begin
+        AddInlineModel(LEntity);
+        Continue;
+      end;
+      // a projected light has no volume in the render world yet
+      if LEntity.Epairs.GetVector('light_target', '', LVector) then
+      begin
+        Inc(FNumProjected);
+        Continue;
+      end;
+      LParms := Default(TD3RenderLightParms);
+      if not LEntity.Epairs.GetVector('light_origin', '', LVector) then
+        LVector := LEntity.Epairs.GetVector('origin');
+      LParms.Origin := ToGeo(LVector);
+      LParms.PointLight := True;
+      LParms.LightCenter := ToGeo(LEntity.Epairs.GetVector('light_center', '0 0 0'));
+      if LEntity.Epairs.GetVector('light_radius', '300 300 300', LVector) then
+        LParms.LightRadius := ToGeo(LVector)
+      else
+      begin
+        LRadius := LEntity.Epairs.GetFloat('light', '300');
+        LParms.LightRadius := TGeoVec3.Make(LRadius, LRadius, LRadius);
+      end;
+      if LEntity.Epairs.GetMatrix('light_rotation', '1 0 0 0 1 0 0 0 1', LMatrix) or
+        LEntity.Epairs.GetMatrix('rotation', '1 0 0 0 1 0 0 0 1', LMatrix) then
+        LParms.Axis := TGeoMat3.Make(LMatrix.Rows[0].X, LMatrix.Rows[0].Y, LMatrix.Rows[0].Z, LMatrix.Rows[1].X,
+          LMatrix.Rows[1].Y, LMatrix.Rows[1].Z, LMatrix.Rows[2].X, LMatrix.Rows[2].Y, LMatrix.Rows[2].Z)
+      else
+      begin
+        LYaw := DegToRad(LEntity.Epairs.GetFloat('angle', '0'));
+        LParms.Axis := TGeoMat3.Make(Cos(LYaw), Sin(LYaw), 0, -Sin(LYaw), Cos(LYaw), 0, 0, 0, 1);
+      end;
+      LVector := LEntity.Epairs.GetVector('_color', '1 1 1');
+      LParms.ShaderParms[0] := LVector.X;
+      LParms.ShaderParms[1] := LVector.Y;
+      LParms.ShaderParms[2] := LVector.Z;
+      LParms.ShaderParms[3] := LEntity.Epairs.GetFloat('shaderParm3', '1');
+      LParms.ShaderParms[4] := LEntity.Epairs.GetFloat('shaderParm4', '0');
+      LParms.ShaderParms[5] := LEntity.Epairs.GetFloat('shaderParm5', '0');
+      LParms.ShaderParms[6] := LEntity.Epairs.GetFloat('shaderParm6', '0');
+      LParms.ShaderParms[7] := LEntity.Epairs.GetFloat('shaderParm7', '0');
+      LParms.NoShadows := LEntity.Epairs.GetBool('noshadows', '0');
+      LParms.Parallel := LEntity.Epairs.GetBool('parallel', '0');
+      // FindMaterial( texture, false ): a material that is not declared is no material (the default light then)
+      LParms.Shader := LEntity.Epairs.GetString('texture', 'lights/squarelight1');
+      if not Assigned(FDecls.FindType(DECL_MATERIAL, LParms.Shader, False)) then
+      begin
+        LParms.Shader := '';
+        Inc(FNumMissingShaders);
+      end;
+      // see if an optimized shadow volume exists (idLight::Spawn)
+      LName := LEntity.Epairs.GetString('name');
+      if LName <> '' then
+        LParms.PrelightModel := FScenes.FindProcModel('_prelight_' + LName);
+      if Assigned(LParms.PrelightModel) then
+        Inc(FNumPrelights);
+      FWorld.Defs.AddLightDef(LParms);
+      Inc(FNumLights);
+    end;
+  finally
+    LMap.Free;
+  end;
+end;
+
+class function TTestD3RenderMarsCityFrontend.Load: Boolean;
+var
+  LMapText: AnsiString;
+  LBaseFolder: string;
+  LZip: TZipFile;
+  LFilesObject: TIdLibMemoryFileSystem;
+  LFiles: IIdLibFileSystem;
+  LSettings: TGameFsSettings;
+begin
+  if FTried then
+    Exit(Assigned(FWorld));
+  FTried := True;
+  LBaseFolder := TTestD3RenderMarsCity.Base;
+  if LBaseFolder = '' then
+    Exit(False);
+
+  LFilesObject := TIdLibMemoryFileSystem.Create;
+  LFiles := LFilesObject;
+  LZip := TZipFile.Create;
+  try
+    LZip.Open(TPath.Combine(LBaseFolder, SPak), zmRead);
+    LFilesObject.SetFile(SProc, ReadEntry(LZip, SProc));
+    LMapText := ReadEntry(LZip, SMapFile);
+  finally
+    LZip.Free;
+  end;
+
+  // the materials of all the PK4 files (the save path is a folder of the test, removed at the end)
+  FSaveFolder := TPath.Combine(TPath.GetTempPath, 'dd_d3render_' + IntToStr(GetCurrentProcessId));
+  LSettings := Default(TGameFsSettings);
+  LSettings.BasePath := ExtractFileDir(ExcludeTrailingPathDelimiter(LBaseFolder));
+  LSettings.SavePath := FSaveFolder;
+  FDecls := TDeclFactory.CreateStandardManagerOnDisk(LSettings);
+
+  FWorld := TD3RenderFactory.CreateWorld(LFiles, nil, TD3RenderFactory.CreateDeclMaterials(FDecls));
+  Assert.IsTrue(FWorld.InitFromMap(SMapName));
+  Assert.IsTrue(Supports(FWorld, ID3RenderScenes, FScenes));
+  AddLights(LMapText);
+
+  // the first info_player_start of the map
+  FStart := TTestD3RenderMarsCity.PlayerStart(LMapText);
+  System.Writeln(Format('mars_city1 frontend: %d point lights (%d with a prelight model), %d projected lights ' +
+    'left out, %d lights without a declared material, %d entities with a model of the .proc',
+    [FNumLights, FNumPrelights, FNumProjected, FNumMissingShaders, FNumInlineModels]));
+  Result := True;
+end;
+
+procedure TTestD3RenderMarsCityFrontend.SetupFixture;
+begin
+  FTried := False;
+  FWorld := nil;
+  FScenes := nil;
+  FDecls := nil;
+  FNumLights := 0;
+  FNumProjected := 0;
+  FNumPrelights := 0;
+  FNumInlineModels := 0;
+  FNumMissingShaders := 0;
+end;
+
+procedure TTestD3RenderMarsCityFrontend.TearDownFixture;
+begin
+  FScenes := nil;
+  FWorld := nil;
+  FDecls := nil;
+  if (FSaveFolder <> '') and TDirectory.Exists(FSaveFolder) then
+    TDirectory.Delete(FSaveFolder, True);
+end;
+
+function TTestD3RenderMarsCityFrontend.View(const AYaw: Single): TD3RenderView;
+var
+  LEye: TGeoVec3;
+begin
+  LEye := FStart;
+  LEye.Z := LEye.Z + EYE_HEIGHT;
+  Result := TD3RenderSample.View(LEye, AYaw);
+end;
+
+function TTestD3RenderMarsCityFrontend.WidestScene(out AYaw: Single): TD3SceneResult;
+var
+  LStep: Integer;
+  LScene: TD3SceneResult;
+begin
+  // the one of eight directions that draws the most surfaces (the first on a tie)
+  AYaw := 0;
+  Result := Default(TD3SceneResult);
+  for LStep := 0 to 7 do
+  begin
+    LScene := FScenes.RenderScene(View(LStep * 45));
+    if (LStep = 0) or (Length(LScene.DrawSurfs) > Length(Result.DrawSurfs)) then
+    begin
+      Result := LScene;
+      AYaw := LStep * 45;
+    end;
+  end;
+end;
+
+procedure TTestD3RenderMarsCityFrontend.Print(const ALabel: string; const AScene: TD3SceneResult);
+var
+  LLight: TD3SceneLight;
+begin
+  System.Writeln(Format('mars_city1 frontend %s: %d areas, %d view entities (%d drawn, %d only for shadows), ' +
+    '%d ambient surfaces, %d lights, %d interactions in the world',
+    [ALabel, Length(AScene.View.Areas), Length(AScene.ViewEntities), AScene.NumVisibleEntities,
+    AScene.NumShadowEntities, Length(AScene.DrawSurfs), Length(AScene.ViewLights), FScenes.NumInteractions]));
+  for LLight in AScene.ViewLights do
+    System.Writeln(Format('  light %d: lit %d global, %d local, %d translucent; shadows %d global, %d local',
+      [LLight.Handle, Length(LLight.GlobalInteractions), Length(LLight.LocalInteractions),
+      Length(LLight.TranslucentInteractions), Length(LLight.GlobalShadows), Length(LLight.LocalShadows)]));
+end;
+
+procedure TTestD3RenderMarsCityFrontend.DovrebbeDisegnareLaVistaDellaPartenza;
+var
+  LScene: TD3SceneResult;
+  LYaw: Single;
+  LIndex: Integer;
+  LSurface: TD3DrawSurf;
+  LDef: TD3ViewDef;
+  LLight: TD3SceneLight;
+  LDrawn, LFound: Boolean;
+begin
+  if not Load then
+  begin
+    Assert.Pass(SNoData);
+    Exit;
+  end;
+  LScene := WidestScene(LYaw);
+  Print(Format('yaw %.0f', [LYaw], TFormatSettings.Invariant), LScene);
+  Assert.IsTrue(Length(LScene.DrawSurfs) > 0);
+  // sorted by sort
+  for LIndex := 1 to High(LScene.DrawSurfs) do
+    Assert.IsTrue(LScene.DrawSurfs[LIndex - 1].Sort <= LScene.DrawSurfs[LIndex].Sort);
+  // every ambient surface belongs to an entity of the view with a scissor
+  for LSurface in LScene.DrawSurfs do
+  begin
+    LDrawn := False;
+    for LDef in LScene.ViewEntities do
+      if (LDef.Handle = LSurface.EntityHandle) and not LDef.ScissorRect.IsEmpty then
+        LDrawn := True;
+    Assert.IsTrue(LDrawn, Format('surface of entity %d', [LSurface.EntityHandle]));
+  end;
+  // every light of the frontend was found by the portal flow
+  for LLight in LScene.ViewLights do
+  begin
+    LFound := False;
+    for LDef in LScene.View.Lights do
+      if LDef.Handle = LLight.Handle then
+        LFound := True;
+    Assert.IsTrue(LFound, Format('light %d', [LLight.Handle]));
+    // a light without lit surfaces has no shadow
+    if Length(LLight.GlobalInteractions) + Length(LLight.LocalInteractions) +
+      Length(LLight.TranslucentInteractions) = 0 then
+      Assert.AreEqual(0, Integer(Length(LLight.GlobalShadows) + Length(LLight.LocalShadows)));
+  end;
+  // an entity is drawn, kept for its shadows, or has no surface to draw
+  Assert.IsTrue(LScene.NumVisibleEntities + LScene.NumShadowEntities <= Length(LScene.ViewEntities));
+end;
+
+procedure TTestD3RenderMarsCityFrontend.DovrebbeTogliereSuperficiChiudendoUnPortale;
+var
+  LBase, LClosed: TD3SceneResult;
+  LYaw: Single;
+  LHandle, LFound: Integer;
+begin
+  if not Load then
+  begin
+    Assert.Pass(SNoData);
+    Exit;
+  end;
+  LBase := WidestScene(LYaw);
+  LFound := 0;
+  for LHandle := 1 to FWorld.Portals.NumPortals do
+  begin
+    FWorld.Portals.SetPortalState(LHandle, D3_PS_BLOCK_VIEW);
+    LClosed := FScenes.RenderScene(View(LYaw));
+    FWorld.Portals.SetPortalState(LHandle, D3_PS_BLOCK_NONE);
+    if Length(LClosed.View.Areas) < Length(LBase.View.Areas) then
+    begin
+      LFound := LHandle;
+      Break;
+    end;
+  end;
+  Assert.IsTrue(LFound > 0, 'no portal takes a room out of the view');
+  Print(Format('portal %d closed', [LFound]), LClosed);
+  Assert.IsTrue(Length(LClosed.DrawSurfs) < Length(LBase.DrawSurfs));
+end;
+
+procedure TTestD3RenderMarsCityFrontend.DovrebbeFareOmbreDeiModelliCheNonSonoAree;
+var
+  LScene: TD3SceneResult;
+  LStep, LShadows, LInside, LDrawn: Integer;
+  LLight: TD3SceneLight;
+  LShadow: TD3DrawSurf;
+  LRect: TD3ScreenRect;
+  LDef: TD3ViewDef;
+begin
+  if not Load then
+  begin
+    Assert.Pass(SNoData);
+    Exit;
+  end;
+  Assert.IsTrue(FNumInlineModels > 0);
+  // the shadows of the entities that are not areas take the path of the dynamic models: the frustum of the
+  // interaction, the areas it floods and its scissor
+  LShadows := 0;
+  LInside := 0;
+  LDrawn := 0;
+  for LStep := 0 to 7 do
+  begin
+    LScene := FScenes.RenderScene(View(LStep * 45));
+    for LDef in LScene.ViewEntities do
+      if (LDef.Handle >= FWorld.Areas.NumAreas) and not LDef.ScissorRect.IsEmpty then
+        Inc(LDrawn);
+    for LLight in LScene.ViewLights do
+      for LShadow in LLight.GlobalShadows + LLight.LocalShadows do
+      begin
+        if (LShadow.EntityHandle < FWorld.Areas.NumAreas) or LShadow.ScissorRect.IsEmpty then
+          Continue;
+        Inc(LShadows);
+        // the scissor of a shadow is inside the scissor of its light
+        LRect := LShadow.ScissorRect;
+        LRect.Intersect(LLight.ScissorRect);
+        if LRect.Equals(LShadow.ScissorRect) then
+          Inc(LInside);
+      end;
+  end;
+  System.Writeln(Format('mars_city1 frontend, 8 directions: %d drawn entities that are not areas, %d shadows of ' +
+    'them with a scissor (%d inside the scissor of their light)', [LDrawn, LShadows, LInside]));
+  Assert.IsTrue(LDrawn > 0);
+  Assert.IsTrue(LShadows > 0);
+  Assert.AreEqual(LShadows, LInside);
+end;
+
+procedure TTestD3RenderMarsCityFrontend.DovrebbeDareLoStessoOrdineDiDisegnoOgniVolta;
+var
+  LFirst, LSecond: TD3SceneResult;
+  LYaw: Single;
+  LIndex, LLight: Integer;
+begin
+  if not Load then
+  begin
+    Assert.Pass(SNoData);
+    Exit;
+  end;
+  LFirst := WidestScene(LYaw);
+  LSecond := FScenes.RenderScene(View(LYaw));
+  Assert.AreEqual(Integer(Length(LFirst.DrawSurfs)), Integer(Length(LSecond.DrawSurfs)));
+  for LIndex := 0 to High(LFirst.DrawSurfs) do
+  begin
+    Assert.AreEqual(LFirst.DrawSurfs[LIndex].EntityHandle, LSecond.DrawSurfs[LIndex].EntityHandle);
+    Assert.AreEqual(LFirst.DrawSurfs[LIndex].SurfaceIndex, LSecond.DrawSurfs[LIndex].SurfaceIndex);
+    Assert.AreEqual(string(LFirst.DrawSurfs[LIndex].MaterialName), string(LSecond.DrawSurfs[LIndex].MaterialName));
+  end;
+  Assert.AreEqual(Integer(Length(LFirst.ViewLights)), Integer(Length(LSecond.ViewLights)));
+  for LLight := 0 to High(LFirst.ViewLights) do
+  begin
+    Assert.AreEqual(LFirst.ViewLights[LLight].Handle, LSecond.ViewLights[LLight].Handle);
+    Assert.AreEqual(Integer(Length(LFirst.ViewLights[LLight].GlobalInteractions)),
+      Integer(Length(LSecond.ViewLights[LLight].GlobalInteractions)));
+    Assert.AreEqual(Integer(Length(LFirst.ViewLights[LLight].GlobalShadows)),
+      Integer(Length(LSecond.ViewLights[LLight].GlobalShadows)));
+  end;
+end;
+
+end.

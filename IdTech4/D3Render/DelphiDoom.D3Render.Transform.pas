@@ -34,6 +34,8 @@ type
     class function AxisToModelMatrix(const AAxis: TGeoMat3; const AOrigin: TGeoVec3): TD3Matrix4; static;
     /// <summary>R_LocalPointToGlobal (no skew, no scale)</summary>
     class function LocalPointToGlobal(const AMatrix: TD3Matrix4; const APoint: TGeoVec3): TGeoVec3; static;
+    /// <summary>R_GlobalPointToLocal: a point of the world in the space of the model (no skew, no scale)</summary>
+    class function GlobalPointToLocal(const AMatrix: TD3Matrix4; const APoint: TGeoVec3): TGeoVec3; static;
     /// <summary>The eight corners of the bounds in world space, in the order of R_CreateEntityRefs</summary>
     class procedure BoxCorners(const ABounds: TGeoBounds; const AMatrix: TD3Matrix4;
       out ACorners: array of TGeoVec3); static;
@@ -80,6 +82,18 @@ begin
   Result.X := APoint.X * AMatrix[0] + APoint.Y * AMatrix[4] + APoint.Z * AMatrix[8] + AMatrix[12];
   Result.Y := APoint.X * AMatrix[1] + APoint.Y * AMatrix[5] + APoint.Z * AMatrix[9] + AMatrix[13];
   Result.Z := APoint.X * AMatrix[2] + APoint.Y * AMatrix[6] + APoint.Z * AMatrix[10] + AMatrix[14];
+end;
+
+class function TD3Transform.GlobalPointToLocal(const AMatrix: TD3Matrix4; const APoint: TGeoVec3): TGeoVec3;
+var
+  LTemp: TGeoVec3;
+begin
+  LTemp.X := APoint.X - AMatrix[12];
+  LTemp.Y := APoint.Y - AMatrix[13];
+  LTemp.Z := APoint.Z - AMatrix[14];
+  Result.X := LTemp.X * AMatrix[0] + LTemp.Y * AMatrix[1] + LTemp.Z * AMatrix[2];
+  Result.Y := LTemp.X * AMatrix[4] + LTemp.Y * AMatrix[5] + LTemp.Z * AMatrix[6];
+  Result.Z := LTemp.X * AMatrix[8] + LTemp.Y * AMatrix[9] + LTemp.Z * AMatrix[10];
 end;
 
 class procedure TD3Transform.BoxCorners(const ABounds: TGeoBounds; const AMatrix: TD3Matrix4;

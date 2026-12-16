@@ -1,0 +1,121 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 render world - a declared material seen by the frontend  }
+{                                                                              }
+{  Port of the test of the light stages of R_AddLightSurfaces (tr_light.cpp)   }
+{  over the material of IdTech4\Decl, of the Doom 3 GPL Source Code.           }
+{  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company. This      }
+{  unit is derived from the Doom 3 GPL source code and is therefore available  }
+{  under the GNU General Public License, version 3 or (at your option) any     }
+{  later version, with the additional terms of the Doom 3 Source Code License  }
+{  (Reference\doom3\COPYING.txt: preservation of legal notices and             }
+{  trademarks, no use of the licensors' names for publicity, warranty          }
+{  disclaimer). The repository as a whole is GPL v2 or later.                  }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Render.DeclMaterial;
+
+{$I DelphiDoom.D3Render.inc}
+
+interface
+
+uses
+  DelphiDoom.Decl.Material.Intf, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Frontend.Types,
+  DelphiDoom.D3Render.Material.Intf;
+
+type
+  /// <summary>
+  ///   A material of the declaration manager as the frontend reads it: the flags are taken once when it is made;
+  ///   <c>AddsLight</c> evaluates the registers at every call (the global shader parameters of the view and the
+  ///   sound are 0: the view has none)
+  /// </summary>
+  TD3DeclMaterial = class(TInterfacedObject, ID3RenderMaterial)
+  strict private
+    FMaterial: IDeclMaterial;
+    FRegisters: IMaterialRegisters;
+    FInfo: TD3MaterialInfo;
+  public
+    /// <summary>The frontend view of the material <c>AName</c>; the registers may be nil (no stage test)</summary>
+    constructor Create(const AName: AnsiString; const AMaterial: IDeclMaterial; const ARegisters: IMaterialRegisters);
+    /// <summary>The flags</summary>
+    function Info: TD3MaterialInfo;
+    /// <summary>The stage test of R_AddLightSurfaces</summary>
+    function AddsLight(const AShaderParms: TD3ShaderParms; const ATime: Single): Boolean;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.Decl.Material.Types;
+
+const
+  // snap tiny values to zero to avoid lights showing up with the wrong color
+  TINY_LIGHT: Single = 0.001;
+
+{ TD3DeclMaterial }
+
+constructor TD3DeclMaterial.Create(const AName: AnsiString; const AMaterial: IDeclMaterial;
+  const ARegisters: IMaterialRegisters);
+begin
+  inherited Create;
+  FMaterial := AMaterial;
+  FRegisters := ARegisters;
+  FInfo.Name := AName;
+  FInfo.Sort := AMaterial.GetSort;
+  case AMaterial.Coverage of
+    TMaterialCoverage.Opaque:
+      FInfo.Coverage := TD3MaterialCoverage.Opaque;
+    TMaterialCoverage.Perforated:
+      FInfo.Coverage := TD3MaterialCoverage.Perforated;
+    TMaterialCoverage.Translucent:
+      FInfo.Coverage := TD3MaterialCoverage.Translucent;
+  else
+    FInfo.Coverage := TD3MaterialCoverage.Bad;
+  end;
+  FInfo.IsDrawn := AMaterial.IsDrawn;
+  FInfo.ReceivesLighting := AMaterial.ReceivesLighting;
+  FInfo.SurfaceCastsShadow := AMaterial.SurfaceCastsShadow;
+  FInfo.NoSelfShadow := AMaterial.TestMaterialFlag(MF_NOSELFSHADOW);
+  FInfo.Spectrum := AMaterial.Spectrum;
+  FInfo.LightCastsShadows := AMaterial.LightCastsShadows;
+  FInfo.IsFogLight := AMaterial.IsFogLight;
+  FInfo.IsBlendLight := AMaterial.IsBlendLight;
+end;
+
+function TD3DeclMaterial.Info: TD3MaterialInfo;
+begin
+  Result := FInfo;
+end;
+
+function TD3DeclMaterial.AddsLight(const AShaderParms: TD3ShaderParms; const ATime: Single): Boolean;
+var
+  LInput: TMaterialEvaluationInput;
+  LRegisters: TArray<Single>;
+  LStageNum, LIndex: Integer;
+  LStage: TMaterialStage;
+begin
+  if not Assigned(FRegisters) then
+    Exit(True);
+  LInput := Default(TMaterialEvaluationInput);
+  LInput.Time := ATime;
+  for LIndex := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
+    LInput.Parms[LIndex] := AShaderParms[LIndex];
+  FRegisters.EvaluateRegisters(LRegisters, LInput);
+  for LStageNum := 0 to FMaterial.GetNumStages - 1 do
+  begin
+    LStage := FMaterial.GetStage(LStageNum);
+    // ignore stages that fail the condition
+    if LRegisters[LStage.ConditionRegister] = 0 then
+      Continue;
+    for LIndex := 0 to 2 do
+      if LRegisters[LStage.ColorRegisters[LIndex]] < TINY_LIGHT then
+        LRegisters[LStage.ColorRegisters[LIndex]] := 0;
+    if (LRegisters[LStage.ColorRegisters[0]] > 0) or (LRegisters[LStage.ColorRegisters[1]] > 0) or
+      (LRegisters[LStage.ColorRegisters[2]] > 0) then
+      Exit(True);
+  end;
+  // we went through all the stages and didn't find one that adds anything
+  Result := False;
+end;
+
+end.

@@ -23,7 +23,8 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Render.Types,
-  DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.AreaTree, DelphiDoom.D3Render.AreaRefs;
+  DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.AreaTree, DelphiDoom.D3Render.AreaRefs,
+  DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.Materials.Intf;
 
 type
   /// <summary>
@@ -32,20 +33,32 @@ type
   ///   <para>A point light is pushed as the corners of its box; a projected light has no volume here and is in
   ///   no area. The light portal flow of prelight models (<c>r_useLightPortalFlow</c>) is not ported. The list
   ///   owns (frees) the definitions.</para>
+  ///   <para>The light material is the one named by the parameters, else the one the light already had, else
+  ///   the default material of a point or projected light. As in the original the shape test compares the new
+  ///   shader with the material of the light, so a light without a shader is always derived again. A light
+  ///   whose shape changes loses its interactions and, from then on, its prelight model.</para>
   /// </summary>
   TD3LightDefList = class
   strict private
     FDefs: TList<TD3RenderLightLocal>;
     FTree: TD3AreaTree;
     FRefs: TD3AreaReferences;
+    FInteractions: TD3InteractionTable;
+    FMaterials: ID3RenderMaterials;
     FLog: IIdLibLog;
     procedure Printf(const AMessage: string);
     function FindNull: Integer;
-    function SameShape(const AOld, ANew: TD3RenderLightParms): Boolean;
+    function SameShape(const ALight: TD3RenderLightLocal; const ANew: TD3RenderLightParms): Boolean;
+    procedure DeriveLightShader(const ALight: TD3RenderLightLocal);
     procedure CreateLightRefs(const ALight: TD3RenderLightLocal);
+    procedure FreeDerivedData(const ALight: TD3RenderLightLocal);
   public
-    /// <summary>A list over the tree and the references of the world (not owned); the log may be nil</summary>
-    constructor Create(const ATree: TD3AreaTree; const ARefs: TD3AreaReferences; const ALog: IIdLibLog);
+    /// <summary>
+    ///   A list over the tree, the references and the interactions of the world (not owned), with the materials
+    ///   of the lights; the log may be nil
+    /// </summary>
+    constructor Create(const ATree: TD3AreaTree; const ARefs: TD3AreaReferences;
+      const AInteractions: TD3InteractionTable; const AMaterials: ID3RenderMaterials; const ALog: IIdLibLog);
     destructor Destroy; override;
     /// <summary>The number of handles, free ones included</summary>
     function Count: Integer;
@@ -66,7 +79,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3;
+  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.D3Render.Frontend.Types;
 
 const
   SBadIndex = 'idRenderWorld::UpdateLightDef: index = %d';
@@ -77,13 +90,38 @@ const
 
 { TD3LightDefList }
 
-constructor TD3LightDefList.Create(const ATree: TD3AreaTree; const ARefs: TD3AreaReferences; const ALog: IIdLibLog);
+constructor TD3LightDefList.Create(const ATree: TD3AreaTree; const ARefs: TD3AreaReferences;
+  const AInteractions: TD3InteractionTable; const AMaterials: ID3RenderMaterials; const ALog: IIdLibLog);
 begin
   inherited Create;
   FDefs := TList<TD3RenderLightLocal>.Create;
   FTree := ATree;
   FRefs := ARefs;
+  FInteractions := AInteractions;
+  FMaterials := AMaterials;
   FLog := ALog;
+end;
+
+procedure TD3LightDefList.FreeDerivedData(const ALight: TD3RenderLightLocal);
+begin
+  // free all the interactions
+  FInteractions.FreeLightInteractions(ALight);
+  // free all the references to the light
+  FRefs.RemoveLightRefs(ALight);
+end;
+
+procedure TD3LightDefList.DeriveLightShader(const ALight: TD3RenderLightLocal);
+begin
+  // decide which light shader we are going to use
+  if ALight.Parms.Shader <> '' then
+    ALight.LightShader := FMaterials.FindMaterial(ALight.Parms.Shader);
+  if not Assigned(ALight.LightShader) then
+  begin
+    if ALight.Parms.PointLight then
+      ALight.LightShader := FMaterials.FindMaterial(D3_DEFAULT_POINT_LIGHT)
+    else
+      ALight.LightShader := FMaterials.FindMaterial(D3_DEFAULT_PROJECTED_LIGHT);
+  end;
 end;
 
 destructor TD3LightDefList.Destroy;
@@ -130,19 +168,25 @@ begin
   Update(Result, AParms);
 end;
 
-function TD3LightDefList.SameShape(const AOld, ANew: TD3RenderLightParms): Boolean;
+function TD3LightDefList.SameShape(const ALight: TD3RenderLightLocal; const ANew: TD3RenderLightParms): Boolean;
+var
+  LOld: TD3RenderLightParms;
 begin
-  Result := ANew.Axis.Compare(AOld.Axis) and ANew.EndPoint.Compare(AOld.EndPoint) and
-    ANew.LightCenter.Compare(AOld.LightCenter) and ANew.LightRadius.Compare(AOld.LightRadius) and
-    (ANew.NoShadows = AOld.NoShadows) and ANew.Origin.Compare(AOld.Origin) and (ANew.Parallel = AOld.Parallel) and
-    (ANew.PointLight = AOld.PointLight) and ANew.Right.Compare(AOld.Right) and ANew.Start.Compare(AOld.Start) and
-    ANew.Target.Compare(AOld.Target) and ANew.Up.Compare(AOld.Up) and (ANew.Shader = AOld.Shader);
+  LOld := ALight.Parms;
+  // the new shader is compared with the material of the light (rlight->shader == light->lightShader)
+  Result := ANew.Axis.Compare(LOld.Axis) and ANew.EndPoint.Compare(LOld.EndPoint) and
+    ANew.LightCenter.Compare(LOld.LightCenter) and ANew.LightRadius.Compare(LOld.LightRadius) and
+    (ANew.NoShadows = LOld.NoShadows) and ANew.Origin.Compare(LOld.Origin) and (ANew.Parallel = LOld.Parallel) and
+    (ANew.PointLight = LOld.PointLight) and ANew.Right.Compare(LOld.Right) and ANew.Start.Compare(LOld.Start) and
+    ANew.Target.Compare(LOld.Target) and ANew.Up.Compare(LOld.Up) and (ANew.Shader = ALight.LightShaderName) and
+    (ANew.PrelightModel = LOld.PrelightModel);
 end;
 
 procedure TD3LightDefList.Update(const AHandle: Integer; const AParms: TD3RenderLightParms);
 var
   LLight: TD3RenderLightLocal;
   LJustUpdate: Boolean;
+  LParms: TD3RenderLightParms;
 begin
   // create new slots if needed
   if (AHandle < 0) or (AHandle > D3_LUDICROUS_INDEX) then
@@ -155,10 +199,14 @@ begin
   if Assigned(LLight) then
   begin
     // if the shape of the light stays the same, we don't need to dump any of our derived data
-    if SameShape(LLight.Parms, AParms) then
+    if SameShape(LLight, AParms) then
       LJustUpdate := True
     else
-      FRefs.RemoveLightRefs(LLight);
+    begin
+      // if we are updating shadows, the prelight model is no longer valid
+      LLight.LightHasMoved := True;
+      FreeDerivedData(LLight);
+    end;
   end
   else
   begin
@@ -167,9 +215,13 @@ begin
     FDefs[AHandle] := LLight;
   end;
 
-  LLight.Parms := AParms;
+  LParms := AParms;
+  if LLight.LightHasMoved then
+    LParms.PrelightModel := nil;
+  LLight.Parms := LParms;
   if not LJustUpdate then
   begin
+    DeriveLightShader(LLight);
     LLight.Derive;
     CreateLightRefs(LLight);
   end;
@@ -216,7 +268,7 @@ begin
     Printf(Format(SFreeNull, [AHandle]));
     Exit;
   end;
-  FRefs.RemoveLightRefs(LLight);
+  FreeDerivedData(LLight);
   FDefs[AHandle] := nil;
   LLight.Free;
 end;

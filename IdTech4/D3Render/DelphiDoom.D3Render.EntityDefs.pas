@@ -5,7 +5,8 @@
 {  Port of idRenderWorldLocal::AddEntityDef, UpdateEntityDef, FreeEntityDef,   }
 {  GetRenderEntity (RenderWorld.cpp), AddWorldModelEntities, FreeDefs          }
 {  (RenderWorld_load.cpp) and R_CreateEntityRefs (tr_lightrun.cpp) of the      }
-{  Doom 3 GPL Source Code, without models, decals, interactions and demos.     }
+{  Doom 3 GPL Source Code, without decals and demos (the interactions are      }
+{  freed with the derived data).                                               }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company. This      }
 {  unit is derived from the Doom 3 GPL source code and is therefore available  }
 {  under the GNU General Public License, version 3 or (at your option) any     }
@@ -23,28 +24,35 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Render.Types,
-  DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.AreaTree, DelphiDoom.D3Render.AreaRefs;
+  DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.AreaTree, DelphiDoom.D3Render.AreaRefs,
+  DelphiDoom.D3Render.Interactions;
 
 type
   /// <summary>
   ///   The entities of a render world by handle (entityDefs). A handle is reused once it is free (FindNull); the
   ///   first handles are the models of the areas, put straight into their area at load time. Updating a
   ///   definition takes its references out of the areas and pushes the corners of its bounds down the tree again.
-  ///   <para>The list owns the definitions; the tree and the references are the world's.</para>
+  ///   Changing or freeing a definition frees its interactions and its dynamic model (R_FreeEntityDefDerivedData).
+  ///   <para>The list owns the definitions; the tree, the references and the interactions are the world's.</para>
   /// </summary>
   TD3EntityDefList = class
   strict private
     FDefs: TList<TD3RenderEntityLocal>;
     FTree: TD3AreaTree;
     FRefs: TD3AreaReferences;
+    FInteractions: TD3InteractionTable;
     FLog: IIdLibLog;
     procedure Printf(const AMessage: string);
     function FindNull: Integer;
     procedure CreateEntityRefs(const ADef: TD3RenderEntityLocal);
+    procedure FreeDerivedData(const ADef: TD3RenderEntityLocal);
     function SameParms(const AOld, ANew: TD3RenderEntityParms): Boolean;
   public
-    /// <summary>A list over the tree and the references of the world (not owned); the log may be nil</summary>
-    constructor Create(const ATree: TD3AreaTree; const ARefs: TD3AreaReferences; const ALog: IIdLibLog);
+    /// <summary>
+    ///   A list over the tree, the references and the interactions of the world (not owned); the log may be nil
+    /// </summary>
+    constructor Create(const ATree: TD3AreaTree; const ARefs: TD3AreaReferences;
+      const AInteractions: TD3InteractionTable; const ALog: IIdLibLog);
     destructor Destroy; override;
     /// <summary>The number of handles, free ones included</summary>
     function Count: Integer;
@@ -88,13 +96,25 @@ const
 
 { TD3EntityDefList }
 
-constructor TD3EntityDefList.Create(const ATree: TD3AreaTree; const ARefs: TD3AreaReferences; const ALog: IIdLibLog);
+constructor TD3EntityDefList.Create(const ATree: TD3AreaTree; const ARefs: TD3AreaReferences;
+  const AInteractions: TD3InteractionTable; const ALog: IIdLibLog);
 begin
   inherited Create;
   FDefs := TList<TD3RenderEntityLocal>.Create;
   FTree := ATree;
   FRefs := ARefs;
+  FInteractions := AInteractions;
   FLog := ALog;
+end;
+
+procedure TD3EntityDefList.FreeDerivedData(const ADef: TD3RenderEntityLocal);
+begin
+  // free all the interactions
+  FInteractions.FreeEntityInteractions(ADef);
+  // clear the dynamic model if present
+  ADef.DynamicModel := nil;
+  // free the entityRefs from the areas
+  FRefs.RemoveEntityRefs(ADef);
 end;
 
 destructor TD3EntityDefList.Destroy;
@@ -145,10 +165,13 @@ function TD3EntityDefList.SameParms(const AOld, ANew: TD3RenderEntityParms): Boo
 var
   LIndex: Integer;
 begin
-  Result := (AOld.Model = ANew.Model) and (AOld.HasCallback = ANew.HasCallback) and
-    AOld.Bounds.Compare(ANew.Bounds) and AOld.Origin.Compare(ANew.Origin) and AOld.Axis.Compare(ANew.Axis) and
-    (AOld.SuppressSurfaceInViewId = ANew.SuppressSurfaceInViewId) and
-    (AOld.AllowSurfaceInViewId = ANew.AllowSurfaceInViewId) and (AOld.ForceUpdate = ANew.ForceUpdate);
+  // an entity with joints is never the same (the original checks !re->joints first)
+  Result := (Length(ANew.Joints) = 0) and (Length(AOld.Joints) = 0) and (AOld.Model = ANew.Model) and
+    (AOld.HasCallback = ANew.HasCallback) and AOld.Bounds.Compare(ANew.Bounds) and AOld.Origin.Compare(ANew.Origin) and
+    AOld.Axis.Compare(ANew.Axis) and (AOld.SuppressSurfaceInViewId = ANew.SuppressSurfaceInViewId) and
+    (AOld.AllowSurfaceInViewId = ANew.AllowSurfaceInViewId) and (AOld.ForceUpdate = ANew.ForceUpdate) and
+    (AOld.NoShadow = ANew.NoShadow) and (AOld.SuppressShadowInViewId = ANew.SuppressShadowInViewId) and
+    (AOld.SuppressShadowInLightId = ANew.SuppressShadowInLightId);
   if not Result then
     Exit;
   for LIndex := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
@@ -174,17 +197,20 @@ begin
     if not AParms.ForceUpdate then
     begin
       // check for exact match
-      if SameParms(LDef.Parms, AParms) then
+      if not Assigned(LDef.DynamicModel) and SameParms(LDef.Parms, AParms) then
         Exit;
       // with a callback, the same bounds, origin, axis and model leave the references as they are
       if AParms.HasCallback and AParms.Axis.Compare(LDef.Parms.Axis) and AParms.Origin.Compare(LDef.Parms.Origin) and
         AParms.Bounds.Compare(LDef.ReferenceBounds) and (AParms.Model = LDef.Parms.Model) then
       begin
+        // only clear the dynamic model and interaction surfaces if they exist (R_ClearEntityDefDynamicModel)
+        FInteractions.ClearEntitySurfaces(LDef);
+        LDef.DynamicModel := nil;
         LDef.Parms := AParms;
         Exit;
       end;
     end;
-    FRefs.RemoveEntityRefs(LDef);
+    FreeDerivedData(LDef);
   end
   else
   begin
@@ -243,7 +269,7 @@ begin
     Printf(Format(SFreeNull, [AHandle]));
     Exit;
   end;
-  FRefs.RemoveEntityRefs(LDef);
+  FreeDerivedData(LDef);
   FDefs[AHandle] := nil;
   LDef.Free;
 end;

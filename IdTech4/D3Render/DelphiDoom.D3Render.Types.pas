@@ -57,6 +57,15 @@ type
   /// <summary>A 4x4 matrix in the layout of OpenGL (the model matrix of a definition, float[16])</summary>
   TD3Matrix4 = array[0..15] of Single;
 
+  /// <summary>The shader parameters of an entity or a light (shaderParms)</summary>
+  TD3ShaderParms = array[0..D3_MAX_ENTITY_SHADER_PARMS - 1] of Single;
+
+  /// <summary>
+  ///   A joint in model space as the game gives it to an animated model (idJointMat: three rows of rotation with the
+  ///   translation in the fourth column, the layout of <c>TMd5JointMat</c>)
+  /// </summary>
+  TD3JointMat = array[0..11] of Single;
+
   /// <summary>
   ///   What the render world asks of a model (idRenderModel): its name and the bounds of its surfaces. A model
   ///   built from a .proc area is a static world model
@@ -84,13 +93,24 @@ type
     Bounds: TGeoBounds;
     Origin: TGeoVec3;
     Axis: TGeoMat3;
-    ShaderParms: array[0..D3_MAX_ENTITY_SHADER_PARMS - 1] of Single;
+    ShaderParms: TD3ShaderParms;
     /// <summary>Suppress the model in the view with this id (0 = none)</summary>
     SuppressSurfaceInViewId: Integer;
     /// <summary>Only allow the model in the view with this id (0 = any)</summary>
     AllowSurfaceInViewId: Integer;
     /// <summary>Update the references even if nothing changed</summary>
     ForceUpdate: Boolean;
+    /// <summary>The entity casts no shadow (noShadow)</summary>
+    NoShadow: Boolean;
+    /// <summary>No shadow in the view with this id (suppressShadowInViewID, 0 = none)</summary>
+    SuppressShadowInViewId: Integer;
+    /// <summary>No shadow from the light with this id (suppressShadowInLightID, 0 = none)</summary>
+    SuppressShadowInLightId: Integer;
+    /// <summary>
+    ///   The pose of an animated model in model space (joints, numJoints), as the animator of the game gives it; an
+    ///   entity with joints is never "the same" as before (the original skips the exact match)
+    /// </summary>
+    Joints: TArray<TD3JointMat>;
   end;
 
   /// <summary>
@@ -111,9 +131,23 @@ type
     Up: TGeoVec3;
     Start: TGeoVec3;
     EndPoint: TGeoVec3;
-    /// <summary>The name of the light material (only kept)</summary>
+    /// <summary>
+    ///   The name of the light material; empty takes lights/defaultPointLight or lights/defaultProjectedLight when
+    ///   the world has materials (R_DeriveLightData)
+    /// </summary>
     Shader: AnsiString;
-    ShaderParms: array[0..D3_MAX_ENTITY_SHADER_PARMS - 1] of Single;
+    ShaderParms: TD3ShaderParms;
+    /// <summary>The light is not in the view with this id (suppressLightInViewID, 0 = none)</summary>
+    SuppressLightInViewId: Integer;
+    /// <summary>The light is only in the view with this id (allowLightInViewID, 0 = any)</summary>
+    AllowLightInViewId: Integer;
+    /// <summary>The id an entity can name to suppress its shadow from this light (lightId)</summary>
+    LightId: Integer;
+    /// <summary>
+    ///   The shadow volume dmap made for the static world (prelightModel, "_prelight_NAME" of the .proc); nil if
+    ///   none. It is dropped once the light has moved
+    /// </summary>
+    PrelightModel: ID3RenderModel;
   end;
 
   /// <summary>
@@ -133,6 +167,8 @@ type
     InitialViewAreaOrigin: TGeoVec3;
     /// <summary>r_usePortals off: everything is in view</summary>
     NoPortals: Boolean;
+    /// <summary>The time of the view in milliseconds (renderView.time: the light materials use it)</summary>
+    Time: Integer;
   end;
 
   /// <summary>A node of the area tree (areaNode_t): a child below zero is the area -1 - child, zero is solid</summary>

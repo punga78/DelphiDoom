@@ -1,6 +1,6 @@
 # IdTech4\D3Render — mondo di rendering di Doom 3 senza OpenGL
 
-Prima fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
+Prima e seconda fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
 gioco e al futuro renderer, **senza disegnare nulla**. Legge il `.proc` di una mappa (con i lettori di
 `IdTech4\MapFile`), costruisce l'albero delle aree, i portali e il loro stato, tiene le definizioni di entita' e luci
 con le aree in cui stanno e dice quali aree, entita' e luci vede una vista attraverso i portali aperti.
@@ -16,6 +16,16 @@ LHandle := LWorld.Defs.AddEntityDef(Parametri);           // le aree in LWorld.D
 LVista := LWorld.Views.FindView(Vista);                   // aree, rettangoli, entita' e luci visibili
 ```
 
+Seconda fetta (frontend, sempre senza OpenGL): con i materiali delle dichiarazioni il mondo dice che cosa una vista
+disegna.
+
+```pascal
+LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMaterials(Decls));
+Supports(LWorld, ID3RenderScenes, LScenes);
+LScena := LScenes.RenderScene(Vista);                     // R_RenderView senza backend
+// LScena.DrawSurfs: superfici ambiente ordinate per sort; LScena.ViewLights[i]: liste di luce e d'ombra
+```
+
 ## Contratti (interfacce piccole, un solo oggetto dietro)
 
 | Interfaccia | Metodi (C++) |
@@ -25,6 +35,9 @@ LVista := LWorld.Views.FindView(Vista);                   // aree, rettangoli, e
 | `ID3RenderPortals` | `NumPortals`, `FindPortal`, `SetPortalState`, `GetPortalState`, `AreasAreConnected` |
 | `ID3RenderDefs` | `AddEntityDef`, `UpdateEntityDef`, `FreeEntityDef`, `GetRenderEntity`, `AddLightDef`, `UpdateLightDef`, `FreeLightDef`, `GetRenderLight`, piu' `EntityAreas`, `LightAreas`, `LightArea` |
 | `ID3RenderViews` | `FindView` (`FindViewLightsAndEntities` senza modelli) |
+| `ID3RenderScenes` | `RenderScene` (`R_RenderView` fino a `R_SortDrawSurfs`), `NumInteractions`, `FindProcModel` (modelli e `_prelight_` del `.proc`) |
+| `ID3RenderMaterial`, `ID3RenderMaterials` | cio' che il frontend legge di `idMaterial` (flag, `sort`, coverage, spettro, test degli stadi di una luce) e `FindMaterial` |
+| `ID3RenderModelSurfaces`, `ID3DynamicRenderModel` | superfici di un modello (materiale, limiti, indici, silhouette) e `IsDynamicModel`/`InstantiateDynamicModel` |
 
 ## Classi (una per unit, `DelphiDoom.D3Render.*`)
 
@@ -41,8 +54,21 @@ LVista := LWorld.Views.FindView(Vista);                   // aree, rettangoli, e
 | `LightDef`, `LightDefs` | `idRenderLightLocal` ridotto, `R_DeriveLightData` (forma), `R_CreateLightRefs`, `AddLightDef`, `UpdateLightDef`, `FreeLightDef` |
 | `AreaRefs` | `entityRefs`/`lightRefs` delle aree, `AddEntityRefToArea`, `AddLightRefToArea` |
 | `ViewFinder` | `FindViewLightsAndEntities`, `AddAreaEntityRefs`, `CullEntityByPortals`, `AddAreaLightRefs`, `CullLightByPortals` |
-| `ProcAreaModel` | i limiti e il cielo-portale di un modello `_areaN` |
+| `ProcAreaModel` | i limiti, le superfici e il cielo-portale di un modello del `.proc` (`_areaN` e modelli inline) |
+| `ProcShadowModel` | nome e limiti di un modello d'ombra `_prelight_NOME` |
 | `World`, `Factory` | `idRenderWorldLocal` (`InitFromMap`, `FreeWorld`) e il punto di creazione |
+| `Frontend.Types` | `materialCoverage_t`, le parti lette di `idMaterial`, `modelSurface_t`, `dynamicModel_t`, `drawSurf_t`, `viewLight_t` e `viewDef_t` del risultato |
+| `RenderState` | i contatori di `tr` (`viewCount`, `frameCount`, `sortOffset`): un oggetto del mondo, nessun globale |
+| `Frontend` | `R_RenderView`, `R_ConstrainViewFrustum`, `R_AddLightSurfaces`, `R_AddModelSurfaces`, `R_AddAmbientDrawsurfs`, `R_AddDrawSurf`, `R_RemoveUnecessaryViewLights` |
+| `FrontendView`, `ViewEntity`, `ViewLight` | `viewDef_t`, `R_SetEntityDefViewEntity`, `R_SetLightDefViewLight`, `R_TestPointInViewLight`, `R_PointInFrustum`, `viewEntity_t`, `viewLight_t`, `R_LinkLightSurf`, `ambientViewCount` |
+| `Interaction`, `Interactions` | `idInteraction`, `surfaceInteraction_t`, `AllocAndLink`, `MakeEmpty`, `UnlinkAndFree`, la tabella delle interazioni, `R_ClearEntityDefDynamicModel` (superfici) |
+| `InteractionBuilder` | `CreateLightDefInteractions`, `CreateInteraction`, `AddActiveInteraction`, `CullInteractionByViewFrustum`, `CalcInteractionScissorRectangle`, `R_PotentiallyInsideInfiniteShadow` |
+| `DynamicModels` | `R_EntityDefDynamicModel`, `R_ClearEntityDefDynamicModel` |
+| `FrustumAreas` | `FloodFrustumAreas`, `FloodFrustumAreas_r` |
+| `LightScissor` | `R_ScreenRectFromViewFrustumBounds`, `R_CalcLightScissorRectangle` (luci puntiformi) |
+| `DrawSurfSorter` | `R_SortDrawSurfs` (stabile) |
+| `DeclMaterial`, `DeclMaterials`, `FixedMaterial`, `DefaultMaterials` | i materiali di `IdTech4\Decl` per il frontend, un materiale con flag dati, tutti opachi senza dichiarazioni |
+| `Md5RenderModel`, `SurfaceModel`, `ModelFactory` | `idRenderModelMD5` (`InstantiateDynamicModel` dai giunti), un modello di superfici, la fabbrica dei modelli (separata: chi usa solo il mondo non ha bisogno di `Framework\Models`) |
 
 ## Differenze dal C++ (volute o dichiarate)
 
@@ -52,22 +78,42 @@ LVista := LWorld.Views.FindView(Vista);                   // aree, rettangoli, e
   `CommonChildrenArea_r`). Un id sbagliato in testa al `.proc` e' `EProcFileException` (il C++ stampa e restituisce
   falso).
 - **Rilettura**: la mappa si rilegge sempre (il C++ tiene la stessa mappa se il file non e' cambiato).
-- **Modelli**: un'entita' porta un `ID3RenderModel` (nome e limiti), niente superfici; con `HasCallback` i limiti sono
-  quelli dei parametri, come per i modelli fatti tardi. Niente modelli dinamici, decalcomanie, interazioni, demo.
+- **Modelli**: un'entita' porta un `ID3RenderModel` (nome e limiti); le superfici, se ci sono, vengono da
+  `ID3RenderModelSurfaces` (materiale per nome, limiti, numero di indici, silhouette), mai i vertici. Con
+  `HasCallback` i limiti sono quelli dei parametri, come per i modelli fatti tardi, ma la callback del gioco non c'e':
+  il modello e' quello dei parametri e i giunti di un MD5 arrivano in `Parms.Joints`. Niente skin
+  (`R_RemapShaderBySkin`), `customShader`, decalcomanie, overlay, demo.
 - **Luci**: solo le luci puntiformi hanno un volume (gli 8 spigoli della scatola e le 6 facce, ricavati dalla scatola e
   non da `R_SetLightFrustum`/`R_PolytopeSurface`: stessa scatola, ultimi bit forse diversi); le proiettate non sono in
-  nessuna area. Ogni luce e' trattata come una che fa ombra (i materiali delle luci non ci sono), salvo `NoShadows`.
-  Non portati: luci di nebbia (`PortalIsFoggedOut` e' sempre falso), `FlowLightThroughPortals` e i modelli di
-  prelight, `FloodFrustumAreas`.
+  nessuna area, quindi non entrano mai in una vista. Il materiale della luce e' quello dei parametri, altrimenti
+  quello che la luce aveva, altrimenti `lights/defaultPointLight`/`defaultProjectedLight`; senza dichiarazioni
+  (`CreateWorld` senza materiali) ogni materiale e' opaco, illuminato e fa ombra. Non portati: luci di nebbia
+  (`PortalIsFoggedOut` e' sempre falso), `FlowLightThroughPortals`, `r_lightSourceRadius`.
+- **Frontend (decisioni, non geometria)**: una superficie di luce sta per la superficie intera quando riceve luce
+  (l'originale tiene solo i triangoli rivolti alla luce e dentro di essa, `R_CreateLightTris`, e scarta una
+  superficie che resta vuota); un'ombra sta per una superficie che fa ombra e ha silhouette (l'originale scarta un
+  volume senza triangoli); i limiti della superficie di luce sono quelli della superficie. Le ombre statiche dei
+  modelli larghi oltre 3000 unita' non sono tagliate dai loro limiti (l'originale li ha dopo `R_CreateShadowVolume`).
+  Il rettangolo dell'interazione usa `FloodFrustumAreas` (`r_useInteractionScissors` 2). Profondita' dei rettangoli
+  (`r_useDepthBoundsTest`), registri delle superfici, deform, gui, `R_GlobalShaderOverride`, gruppi di tempo, xray,
+  sotto-viste e cache dei vertici non ci sono. Ogni `RenderScene` e' un fotogramma nuovo (`tr.frameCount`).
+- **Ordinamento**: `qsort` dell'originale non e' stabile; qui l'ordinamento e' stabile per ordine di aggiunta. Con
+  `tr.sortOffset` (singola precisione, provato bit per bit contro `Tools\Verifica\255\sort_offset.c` compilato con
+  bcc32c) due superfici hanno lo stesso `sort` solo quando l'offset si perde nella precisione di un `sort` grande: li'
+  l'originale puo' scambiarle, questo no.
+- **Ordine delle liste del frontend**: le entita' e le luci della vista e le cinque liste di ogni luce sono date nel
+  verso dell'originale (l'ultima aggiunta in testa); `TD3SceneResult.View` resta nell'ordine del primo incontro.
+- **`R_ConstrainViewFrustum`** somma i limiti di riferimento delle entita' nello spazio del modello, come
+  l'originale.
 - **Cvar**: valori predefiniti fissi (`r_usePortals` 1 salvo `NoPortals` della vista, `r_useEntityCulling` 1,
   `r_useCulling` 2, `r_useLightCulling` 3, `r_useNodeCommonChildren` 1, niente `r_singleArea`/`r_singleEntity`/
   `r_singleLight`/`r_jitter`).
-- **Ordine delle entita' e luci viste**: quello in cui la vista le incontra per la prima volta (il C++ le mette in testa
-  alla lista della vista, quindi al contrario).
+- **Ordine delle entita' e luci viste** di `FindView`: quello in cui la vista le incontra per la prima volta (il C++ le
+  mette in testa alla lista della vista, quindi al contrario; il frontend le ripercorre nel verso del C++).
 
 ## Prove
 
-`Tests\DelphiDoom.Tests.D3Render` (51 test, `Tools\build.bat DelphiDoom.Tests.D3Render`):
+`Tests\DelphiDoom.Tests.D3Render` (73 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
 
 - **Parita' col C++**: i piani dei due lati di ogni portale e le liste dei portali per area, bit per bit, contro
   `Tests\Data\MapFile\proc_parse.golden.txt` (uscita dei veri `ParseInterAreaPortals`/`SetupAreaRefs` con
@@ -80,9 +126,33 @@ LVista := LWorld.Views.FindView(Vista);                   // aree, rettangoli, e
   dicendolo): 56 aree, 55 portali, 56 modelli di area; gli occhi di `info_player_start` (-3632 -3416 192, piu' 68)
   sono nell'area 2; guardando lungo `angle` (0) si vede 1 area, la direzione migliore (90 gradi) ne vede 3 e chiudere
   il portale 51 ne lascia 2; riaperto la vista torna uguale. Nessun oracolo C++: sono invarianti e valori osservati.
+- **Frontend su stanze sintetiche** (`DelphiDoom.Tests.D3Render.Frontend`, materiali finti
+  `DelphiDoom.Tests.D3Render.FakeMaterials`): un pavimento per area vista, un portale chiuso che lascia solo l'area
+  dell'occhio, ordinamento per `sort` con il traslucido in fondo, stesso risultato due volte, luce puntiforme che
+  illumina e fa ombra (luce predefinita chiesta), luce spenta dai registri e luce soppressa nella vista tolte, luce
+  `NoShadows` senza ombre, superfici traslucide e `MF_NOSELFSHADOW` nelle loro liste, prelight in spazio mondo al posto
+  delle ombre delle aree, entita' dietro una porta chiusa tenuta solo per l'ombra, interazioni liberate quando cambia
+  un'entita' o sparisce la luce, MD5 posato dai giunti (e niente senza giunti), ordinamento stabile degli uguali.
+- **Oracolo C**: `Tools\Verifica\255\sort_offset.c` (scritto da zero, compilato con bcc32c a 32 bit x87) da' i bit dei
+  primi 2000 `sort` per i materiali con `sort` 0, 2 e 10 (`Tests\Data\D3Render\sort_offset.golden.txt`); il test li
+  confronta con `TD3RenderState.NextSort`, uguali a Win32 e a Win64.
+- **Frontend su mars_city1 vero** (`DelphiDoom.Tests.D3Render.MarsCityFrontend`: materiali di tutti i PK4 con
+  `TDeclFactory.CreateStandardManagerOnDisk`, le 460 luci puntiformi della mappa come le costruisce
+  `ParseSpawnArgsToRenderLight`, 259 con un `_prelight_`, il materiale `texture` solo se dichiarato come
+  `FindMaterial(texture, false)`; le 6 proiettate restano fuori; le 412 entita' il cui `model` e' un modello inline del
+  `.proc`, con `origin` e `rotation`/`angle`): dall'occhio di `info_player_start` verso 90 gradi 3 aree, 35 entita' di
+  vista (16 disegnate, 19 solo per le ombre), 132 superfici ambiente, 32 luci, 945 interazioni; chiudendo il portale
+  51 restano 2 aree, 29 entita' (13 e 16), 84 superfici, 30 luci. Nelle 8 direzioni 71 entita' non-area disegnate e 31
+  loro ombre con rettangolo, tutte dentro il rettangolo della loro luce (il ramo dei modelli non statici:
+  `CullInteractionByViewFrustum`, `FloodFrustumAreas`, `CalcInteractionScissorRectangle`). Ordinamento non
+  decrescente, ogni superficie di un'entita' con rettangolo, ogni luce del frontend trovata dal flusso, nessuna ombra
+  per una luce senza superfici illuminate, stesso ordine di disegno due volte; l'uscita stampata e' identica a Win32 e
+  Win64. Nessun oracolo C++ del frontend intero: invarianti e valori osservati.
 
 ## Licenza
 
-Le unit derivate da `RenderWorld*.cpp`, `tr_main.cpp`, `tr_lightrun.cpp` sono **GPL v3 o successiva con gli
-Additional Terms** di `Reference\doom3\COPYING.txt` (decisione in `docs\LICENZE.md`); le interfacce `*.Intf` e i test
-sono GPL v2 o successiva; `Factory` e' GPL v3 perche' collega le unit derivate.
+Le unit derivate da `RenderWorld*.cpp`, `tr_main.cpp`, `tr_light.cpp`, `tr_lightrun.cpp`, `Interaction.cpp`,
+`Model_md5.cpp` sono **GPL v3 o successiva con gli Additional Terms** di `Reference\doom3\COPYING.txt` (decisione in
+`docs\LICENZE.md`); le interfacce `*.Intf`, `FixedMaterial`, `DefaultMaterials`, `DeclMaterials`, `SurfaceModel`,
+`ProcShadowModel`, i test e `Tools\Verifica\255\sort_offset.c` sono GPL v2 o successiva; `Factory` e `ModelFactory`
+sono GPL v3 perche' collegano le unit derivate.

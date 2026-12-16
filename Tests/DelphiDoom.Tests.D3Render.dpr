@@ -20,7 +20,10 @@ uses
   DelphiDoom.Tests.D3Render.Parts in 'Source\DelphiDoom.Tests.D3Render.Parts.pas',
   DelphiDoom.Tests.D3Render.World in 'Source\DelphiDoom.Tests.D3Render.World.pas',
   DelphiDoom.Tests.D3Render.View in 'Source\DelphiDoom.Tests.D3Render.View.pas',
-  DelphiDoom.Tests.D3Render.MarsCity in 'Source\DelphiDoom.Tests.D3Render.MarsCity.pas';
+  DelphiDoom.Tests.D3Render.MarsCity in 'Source\DelphiDoom.Tests.D3Render.MarsCity.pas',
+  DelphiDoom.Tests.D3Render.FakeMaterials in 'Source\DelphiDoom.Tests.D3Render.FakeMaterials.pas',
+  DelphiDoom.Tests.D3Render.Frontend in 'Source\DelphiDoom.Tests.D3Render.Frontend.pas',
+  DelphiDoom.Tests.D3Render.MarsCityFrontend in 'Source\DelphiDoom.Tests.D3Render.MarsCityFrontend.pas';
 
 var
   Runner: ITestRunner;

@@ -22,7 +22,7 @@ interface
 
 uses
   System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding,
-  DelphiDoom.D3Render.Types;
+  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Material.Intf;
 
 type
   /// <summary>
@@ -47,6 +47,9 @@ type
     FFrustum: array[0..5] of TGeoPlane;
     FWindings: array[0..5] of TGeoWinding;
     FAreas: TList<Integer>;
+    FViewCount: Integer;
+    FLightShader: ID3RenderMaterial;
+    FLightHasMoved: Boolean;
     procedure FreeWindings;
     function GetCorner(AIndex: Integer): TGeoVec3;
     function GetFrustumPlane(AIndex: Integer): TGeoPlane;
@@ -80,6 +83,18 @@ type
     property FrustumWindings[AIndex: Integer]: TGeoWinding read GetFrustumWinding;
     /// <summary>The areas of the references (owned; the world keeps it in step with the areas)</summary>
     property Areas: TList<Integer> read FAreas;
+    /// <summary>The view count of the last view that has it, -1 once a view dropped it (viewCount)</summary>
+    property ViewCount: Integer read FViewCount write FViewCount;
+    /// <summary>The light material (lightShader); nil until the list of the world resolves it</summary>
+    property LightShader: ID3RenderMaterial read FLightShader write FLightShader;
+    /// <summary>The shape changed once: the prelight model is no longer valid (lightHasMoved)</summary>
+    property LightHasMoved: Boolean read FLightHasMoved write FLightHasMoved;
+    /// <summary>The name of the light material, '' without one (compared to the new shader by UpdateLightDef)</summary>
+    function LightShaderName: AnsiString;
+    /// <summary>The light material casts shadows; true without a material</summary>
+    function LightCastsShadows: Boolean;
+    /// <summary>The bounds of the corners of the volume (frustumTris->bounds), cleared without a volume</summary>
+    function FrustumBounds: TGeoBounds;
   end;
 
 implementation
@@ -135,6 +150,30 @@ end;
 function TD3RenderLightLocal.GetFrustumWinding(AIndex: Integer): TGeoWinding;
 begin
   Result := FWindings[AIndex];
+end;
+
+function TD3RenderLightLocal.LightShaderName: AnsiString;
+begin
+  if Assigned(FLightShader) then
+    Result := FLightShader.Info.Name
+  else
+    Result := '';
+end;
+
+function TD3RenderLightLocal.LightCastsShadows: Boolean;
+begin
+  Result := not Assigned(FLightShader) or FLightShader.Info.LightCastsShadows;
+end;
+
+function TD3RenderLightLocal.FrustumBounds: TGeoBounds;
+var
+  LIndex: Integer;
+begin
+  Result.Clear;
+  if not FHasVolume then
+    Exit;
+  for LIndex := 0 to 7 do
+    Result.AddPoint(FCorners[LIndex]);
 end;
 
 procedure TD3RenderLightLocal.Derive;

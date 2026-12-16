@@ -22,33 +22,46 @@ unit DelphiDoom.D3Render.World;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Proc.Intf,
-  DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.AreaTree,
+  System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds, DelphiDoom.IdLib.Core.Intf,
+  DelphiDoom.MapFile.Proc.Intf, DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.D3Render.Types,
+  DelphiDoom.D3Render.Frontend.Types, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.AreaTree,
   DelphiDoom.D3Render.PortalGraph, DelphiDoom.D3Render.AreaRefs, DelphiDoom.D3Render.EntityDefs,
-  DelphiDoom.D3Render.LightDefs, DelphiDoom.D3Render.ViewFinder, DelphiDoom.D3Render.Areas.Intf,
+  DelphiDoom.D3Render.LightDefs, DelphiDoom.D3Render.ViewFinder, DelphiDoom.D3Render.RenderState,
+  DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.DynamicModels, DelphiDoom.D3Render.FrustumAreas,
+  DelphiDoom.D3Render.InteractionBuilder, DelphiDoom.D3Render.Frontend, DelphiDoom.D3Render.Areas.Intf,
   DelphiDoom.D3Render.Portals.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Views.Intf,
-  DelphiDoom.D3Render.World.Intf;
+  DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.World.Intf;
 
 type
   /// <summary>
   ///   The render world of a map without drawing (idRenderWorldLocal): the node tree, the portals and their state,
-  ///   the entity and light definitions with the areas they are in, and the flow of a view through the portals.
+  ///   the entity and light definitions with the areas they are in, the flow of a view through the portals and the
+  ///   frontend that makes the surfaces a view draws, with the interactions of lights and entities.
   ///   <para>A new world has no area and no node (the original before InitFromMap). A map is always read again
-  ///   (the time stamp of the original, which keeps the same map, is not ported). The world owns its parts and
-  ///   the definitions; it is counted by reference (all its contracts are the same object).</para>
+  ///   (the time stamp of the original, which keeps the same map, is not ported). The world owns its parts, the
+  ///   definitions, the interactions and the counters of the render system (<c>tr</c>, which outlive the loads);
+  ///   it is counted by reference (all its contracts are the same object).</para>
   /// </summary>
   TD3RenderWorld = class(TInterfacedObject, ID3RenderWorld, ID3RenderAreas, ID3RenderPortals, ID3RenderDefs,
-    ID3RenderViews)
+    ID3RenderViews, ID3RenderScenes)
   strict private
     FReader: IProcFileReader;
     FLog: IIdLibLog;
+    FMaterials: ID3RenderMaterials;
+    FState: TD3RenderState;
     FMapName: AnsiString;
     FTree: TD3AreaTree;
     FGraph: TD3PortalGraph;
     FRefs: TD3AreaReferences;
+    FInteractions: TD3InteractionTable;
     FEntities: TD3EntityDefList;
     FLights: TD3LightDefList;
     FFinder: TD3ViewFinder;
+    FFrustumAreas: TD3FrustumAreaFlood;
+    FDynamicModels: TD3DynamicModels;
+    FBuilder: TD3InteractionBuilder;
+    FFrontend: TD3RenderFrontend;
+    FProcModels: TDictionary<AnsiString, ID3RenderModel>;
     procedure Printf(const AMessage: string);
     procedure Build(const ATree: TD3AreaTree; const AGraph: TD3PortalGraph);
     procedure FreeWorld;
@@ -56,8 +69,11 @@ type
     procedure BuildFromFile(const AFile: TProcFile);
     procedure AddWorldModelEntities(const AFile: TProcFile);
   public
-    /// <summary>A world that reads the .proc files with the reader; the log (messages) may be nil</summary>
-    constructor Create(const AReader: IProcFileReader; const ALog: IIdLibLog);
+    /// <summary>
+    ///   A world that reads the .proc files with the reader and finds the materials of the frontend; the log
+    ///   (messages) may be nil, the materials may not
+    /// </summary>
+    constructor Create(const AReader: IProcFileReader; const ALog: IIdLibLog; const AMaterials: ID3RenderMaterials);
     destructor Destroy; override;
   protected
     // the contracts are reached through the interfaces (documented there)
@@ -96,33 +112,46 @@ type
     function LightArea(const AHandle: Integer): Integer;
     // ID3RenderViews
     function FindView(const AView: TD3RenderView): TD3ViewResult;
+    // ID3RenderScenes
+    function RenderScene(const AView: TD3RenderView): TD3SceneResult;
+    function NumInteractions: Integer;
+    function FindProcModel(const AName: AnsiString): ID3RenderModel;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model, DelphiDoom.D3Render.EntityDef,
-  DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.ProcAreaModel;
+  System.SysUtils, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model,
+  DelphiDoom.MapFile.Proc.ShadowModel, DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.LightDef,
+  DelphiDoom.D3Render.ProcAreaModel, DelphiDoom.D3Render.ProcShadowModel;
 
 const
   SNotFound = 'idRenderWorldLocal::InitFromMap: %s not found';
   SBadAreaModel = 'idRenderWorldLocal::InitFromMap: bad area model lookup';
   SAreaModelName = '_area%d';
+  // model names of the form _area* are static parts of the world (idRenderModelStatic::InitEmpty)
+  SAreaModelPrefix: AnsiString = '_area';
   SBadAreaNum = 'CheckAreaForPortalSky: area %d of %d';
 
 { TD3RenderWorld }
 
-constructor TD3RenderWorld.Create(const AReader: IProcFileReader; const ALog: IIdLibLog);
+constructor TD3RenderWorld.Create(const AReader: IProcFileReader; const ALog: IIdLibLog;
+  const AMaterials: ID3RenderMaterials);
 begin
   inherited Create;
   FReader := AReader;
   FLog := ALog;
+  FMaterials := AMaterials;
+  FState := TD3RenderState.Create;
+  FProcModels := TDictionary<AnsiString, ID3RenderModel>.Create;
   Build(TD3AreaTree.Create(nil, 0), TD3PortalGraph.Create(0, []));
 end;
 
 destructor TD3RenderWorld.Destroy;
 begin
   FreeWorld;
+  FProcModels.Free;
+  FState.Free;
   inherited Destroy;
 end;
 
@@ -137,20 +166,32 @@ begin
   FTree := ATree;
   FGraph := AGraph;
   FRefs := TD3AreaReferences.Create(FGraph.NumAreas);
-  FEntities := TD3EntityDefList.Create(FTree, FRefs, FLog);
-  FLights := TD3LightDefList.Create(FTree, FRefs, FLog);
+  FInteractions := TD3InteractionTable.Create;
+  FEntities := TD3EntityDefList.Create(FTree, FRefs, FInteractions, FLog);
+  FLights := TD3LightDefList.Create(FTree, FRefs, FInteractions, FMaterials, FLog);
   FFinder := TD3ViewFinder.Create(FTree, FGraph, FRefs);
+  FFrustumAreas := TD3FrustumAreaFlood.Create(FGraph);
+  FDynamicModels := TD3DynamicModels.Create(FInteractions, FState);
+  FBuilder := TD3InteractionBuilder.Create(FRefs, FInteractions, FMaterials, FDynamicModels, FFrustumAreas);
+  FFrontend := TD3RenderFrontend.Create(FFinder, FEntities, FLights, FInteractions, FMaterials, FState,
+    FDynamicModels, FBuilder);
 end;
 
 procedure TD3RenderWorld.FreeWorld;
 begin
-  // the definitions first: they take their references out of the areas
+  FreeAndNil(FFrontend);
+  FreeAndNil(FBuilder);
+  FreeAndNil(FDynamicModels);
+  FreeAndNil(FFrustumAreas);
   FreeAndNil(FFinder);
+  // the definitions first: they take their interactions and their references out of the areas
   FreeAndNil(FLights);
   FreeAndNil(FEntities);
+  FreeAndNil(FInteractions);
   FreeAndNil(FRefs);
   FreeAndNil(FGraph);
   FreeAndNil(FTree);
+  FProcModels.Clear;
 end;
 
 procedure TD3RenderWorld.ClearWorld;
@@ -195,14 +236,24 @@ procedure TD3RenderWorld.AddWorldModelEntities(const AFile: TProcFile);
 var
   LIndex: Integer;
   LModel: TProcModel;
+  LShadowModel: TProcShadowModel;
+  LAreaModel: ID3RenderModel;
+  LPrefix: AnsiString;
 begin
+  LPrefix := SAreaModelPrefix;
+  // the models of the file are kept by name, as the model manager of the original keeps them
+  for LModel in AFile.Models do
+    FProcModels.AddOrSetValue(LModel.Name, TD3ProcAreaModel.Create(LModel,
+      Copy(LModel.Name, 1, Length(LPrefix)) = LPrefix));
+  for LShadowModel in AFile.ShadowModels do
+    FProcModels.AddOrSetValue(LShadowModel.Name, TD3ProcShadowModel.Create(LShadowModel));
+
   // add the world model for each portal area: not by its bounds, explicitly into the correct area
   for LIndex := 0 to FGraph.NumAreas - 1 do
   begin
-    LModel := AFile.FindModel(AnsiString(Format(SAreaModelName, [LIndex])));
-    if not Assigned(LModel) then
+    if not FProcModels.TryGetValue(AnsiString(Format(SAreaModelName, [LIndex])), LAreaModel) then
       raise ED3RenderException.Create(SBadAreaModel);
-    FEntities.AddWorldArea(LIndex, TD3ProcAreaModel.Create(LModel, True));
+    FEntities.AddWorldArea(LIndex, LAreaModel);
   end;
 end;
 
@@ -407,6 +458,22 @@ end;
 function TD3RenderWorld.FindView(const AView: TD3RenderView): TD3ViewResult;
 begin
   Result := FFinder.FindView(AView);
+end;
+
+function TD3RenderWorld.RenderScene(const AView: TD3RenderView): TD3SceneResult;
+begin
+  Result := FFrontend.RenderView(AView);
+end;
+
+function TD3RenderWorld.NumInteractions: Integer;
+begin
+  Result := FInteractions.Count;
+end;
+
+function TD3RenderWorld.FindProcModel(const AName: AnsiString): ID3RenderModel;
+begin
+  if not FProcModels.TryGetValue(AName, Result) then
+    Result := nil;
 end;
 
 end.

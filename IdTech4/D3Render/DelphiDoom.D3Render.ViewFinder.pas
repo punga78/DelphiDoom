@@ -34,8 +34,8 @@ type
   ///   back face visible through it. Every entity or light gets the union of the scissors of the stacks that saw it.
   ///   <para>Cvars at their defaults: r_usePortals 1 (unless the view says <c>NoPortals</c>), r_singleArea 0,
   ///   r_singleEntity and r_singleLight -1, r_skipSuppress 0, r_useEntityCulling 1, r_useCulling 2,
-  ///   r_useLightCulling 3. Every light is taken as one that casts shadows (the light materials are not ported)
-  ///   unless it has <c>NoShadows</c>. The tree, graph and references are not owned.</para>
+  ///   r_useLightCulling 3. A light behind a closed door is culled when it casts shadows (its parameters and its
+  ///   material). The tree, graph and references are not owned.</para>
   /// </summary>
   TD3ViewFinder = class
   strict private
@@ -166,7 +166,8 @@ begin
   begin
     // check for being closed off behind a door; a light that doesn't cast shadows will still light even if it is
     // behind a door
-    if not LLight.Parms.NoShadows and (LLight.AreaNum <> -1) and not FConnected[LLight.AreaNum] then
+    if not LLight.Parms.NoShadows and LLight.LightCastsShadows and (LLight.AreaNum <> -1) and
+      not FConnected[LLight.AreaNum] then
       Continue;
 
     // cull frustum: culled out through this portal chain, but it might still be visible through others
