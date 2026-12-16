@@ -37,6 +37,7 @@ type
     procedure Finish(AItem: TGreedLinkedPool<TGreedElevator>.PItem);
     function Step(AItem: TGreedLinkedPool<TGreedElevator>.PItem; const APlayer: TGreedPlayerRecord): Boolean;
   public
+    /// <summary>Creates the elevator rules over a world, a pool of elevators and a host.</summary>
     constructor Create(const AWorld: IGreedWorld; AElevators: TGreedLinkedPool<TGreedElevator>;
       const AHost: IGreedElevatorHost);
     /// <summary>One call of CheckElevators; AFallRate is the fall rate of the player (fallrate)</summary>

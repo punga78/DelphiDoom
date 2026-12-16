@@ -162,6 +162,7 @@ type
   ///   the action that the player asked for (the shot)
   /// </summary>
   IGreedRenderActionHook = interface
+    /// <summary>Checks the action flag.</summary>
     ['{6F0C2B91-4E7D-4A35-9B18-D3A5C07E2F64}']
     procedure CheckActionFlag;
   end;

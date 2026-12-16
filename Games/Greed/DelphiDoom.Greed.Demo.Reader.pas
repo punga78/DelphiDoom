@@ -42,6 +42,7 @@ type
     function Peek: TGreedDemoRecord;
     /// <summary>Takes the next record; at the end of the tape it gives gdrEnd again and again</summary>
     function Next: TGreedDemoRecord;
+    /// <summary>Header read from the demo data.</summary>
     property Header: TGreedDemoHeader read FHeader;
   end;
 

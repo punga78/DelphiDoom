@@ -54,6 +54,7 @@ type
     procedure Publish(const ASource: array of Byte);
     class procedure CheckPalette(const APalette: TBytes); static;
   public
+    /// <summary>Creates the palette fader.</summary>
     constructor Create;
     /// <summary>VI_FillPalette: every color is (red, green, blue)</summary>
     class function FillPalette(ARed, AGreen, ABlue: Integer): TBytes; static;

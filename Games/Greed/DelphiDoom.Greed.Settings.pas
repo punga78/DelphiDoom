@@ -30,22 +30,40 @@ type
     function IndexOf(const AName: string; AKind: TGreedSettingKind): Integer;
     function FindName(const AName: string): Integer;
   public
+    /// <summary>Creates the settings with their default values.</summary>
     constructor Create;
+    /// <summary>Returns the number of settings.</summary>
     function GetCount: Integer;
+    /// <summary>Returns the name of a setting.</summary>
     function NameOf(AIndex: Integer): string;
+    /// <summary>Returns the kind of the setting with the given name.</summary>
     function KindOf(const AName: string): TGreedSettingKind;
+    /// <summary>Returns the value of an integer setting.</summary>
     function GetInteger(const AName: string): Integer;
+    /// <summary>Returns the value of a boolean setting.</summary>
     function GetBoolean(const AName: string): Boolean;
+    /// <summary>Returns the value of a string setting.</summary>
     function GetString(const AName: string): string;
+    /// <summary>Sets the value of an integer setting.</summary>
     procedure SetInteger(const AName: string; AValue: Integer);
+    /// <summary>Sets the value of a boolean setting.</summary>
     procedure SetBoolean(const AName: string; AValue: Boolean);
+    /// <summary>Sets the value of a string setting.</summary>
     procedure SetString(const AName: string; const AValue: string);
+    /// <summary>Resets all settings to their defaults.</summary>
     procedure Reset;
+    /// <summary>Loads the settings from text.</summary>
+    /// <returns>False when the text could not be loaded.</returns>
     function LoadFromText(const AText: string): Boolean;
+    /// <summary>Saves the settings as text.</summary>
     function SaveToText: string;
+    /// <summary>Returns the current episode.</summary>
     function GetEpisode: Integer;
+    /// <summary>Sets the episode.</summary>
     procedure SetEpisode(AValue: Integer);
+    /// <summary>Returns the game variant.</summary>
     function GetGameVariant: TGreedGameVariant;
+    /// <summary>Applies the game chosen on the command line.</summary>
     procedure ApplyCommandLineGame(AGame: Integer);
     /// <summary>atoi of g_delphi: decimal, $hex, 0x and -0x hex, #decimal; 0 for anything else</summary>
     class function ParseInteger(const AText: string): Integer; static;

@@ -28,9 +28,11 @@ type
     ['{C81E5A37-294D-4F60-B7A3-5D0E96F1C2B8}']
     /// <summary>A reading of the controls starts: the answers that follow are of the same moment</summary>
     procedure BeginReading;
+    /// <summary>Tells whether a command is pressed.</summary>
     function IsPressed(ACommand: TGreedCommand): Boolean;
     /// <summary>The next character typed since the reading before (upper case); False when there are no more</summary>
     function TakeTyped(out ACharacter: Char): Boolean;
+    /// <summary>Tells whether a mouse button is pressed.</summary>
     function IsMousePressed(AButton: TGreedMouseButton): Boolean;
     /// <summary>How far the mouse went since the reading before (left and up are positive)</summary>
     procedure TakeMouseMove(out ADeltaX, ADeltaY: Integer);
@@ -55,13 +57,21 @@ type
   public
     /// <summary>EArgumentNilException if ASource is nil</summary>
     constructor Create(const ASource: IGreedCommandSource);
+    /// <summary>Samples the controls for the current tic.</summary>
     procedure ReadControls;
+    /// <summary>Tells whether a command is held down.</summary>
     function IsDown(ACommand: TGreedCommand): Boolean;
+    /// <summary>Tells whether a command was newly pressed and not yet consumed.</summary>
     function IsFresh(ACommand: TGreedCommand): Boolean;
+    /// <summary>Consumes a command so it is no longer fresh.</summary>
     procedure Eat(ACommand: TGreedCommand);
+    /// <summary>Takes the next typed character, if any.</summary>
     function TakeCharacter(out ACharacter: Char): Boolean;
+    /// <summary>Tells whether a mouse button is held down.</summary>
     function IsMouseDown(AButton: TGreedMouseButton): Boolean;
+    /// <summary>Returns the horizontal mouse movement.</summary>
     function GetMouseDeltaX: Integer;
+    /// <summary>Returns the vertical mouse movement.</summary>
     function GetMouseDeltaY: Integer;
   end;
 

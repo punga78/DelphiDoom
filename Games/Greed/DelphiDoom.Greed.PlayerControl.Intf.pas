@@ -97,8 +97,11 @@ type
     function IsMouseDown(AButton: TGreedMouseButton): Boolean;
     /// <summary>mouse.dx and mouse.dy: how far the mouse went since the last reading (left and up are positive)</summary>
     function GetMouseDeltaX: Integer;
+    /// <summary>Returns the vertical mouse movement.</summary>
     function GetMouseDeltaY: Integer;
+    /// <summary>Horizontal mouse movement.</summary>
     property MouseDeltaX: Integer read GetMouseDeltaX;
+    /// <summary>Vertical mouse movement.</summary>
     property MouseDeltaY: Integer read GetMouseDeltaY;
   end;
 
@@ -108,6 +111,7 @@ type
   ///   was just pressed from one that is held) has this too; the game asks for it with Supports
   /// </summary>
   IGreedControlsSampler = interface
+    /// <summary>Samples the controls for the current tic.</summary>
     ['{A3D58E0F-61B7-4C29-8F4A-07E2D9C5B163}']
     procedure ReadControls;
   end;
@@ -132,6 +136,7 @@ type
     procedure LoadWeapon(AWeapon: Integer);
     /// <summary>weaponpic[mode].width and .height of the weapon that is loaded</summary>
     function PictureWidth(AMode: Integer): Integer;
+    /// <summary>Returns the height of the weapon picture for a mode.</summary>
     function PictureHeight(AMode: Integer): Integer;
   end;
 

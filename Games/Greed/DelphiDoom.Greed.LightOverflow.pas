@@ -54,6 +54,7 @@ type
     /// </summary>
     constructor Create(const AWorld: IGreedWorld; AControl: TGreedPlayerControl;
       const ARenderMemory: IGreedRenderMemory);
+    /// <summary>Handles a light that falls outside the map.</summary>
     procedure LightOutsideTheMap(AIndex, AAmount: Integer);
     /// <summary>How many times the light went outside the map</summary>
     property Writes: Integer read FWrites;

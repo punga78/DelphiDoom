@@ -35,9 +35,11 @@ type
     class var FSines: array[0..GREED_TAN_ANGLES * 5 - 1] of Integer;
     class constructor Create;
   public
+    /// <summary>Returns the table of tangents.</summary>
     class function Tangents: PGreedFixedArray; static;
     /// <summary>cosines: the sines a quarter of the circle later</summary>
     class function Cosines: PGreedFixedArray; static;
+    /// <summary>Returns the table of sines.</summary>
     class function Sines: PGreedFixedArray; static;
   end;
 
@@ -65,22 +67,33 @@ type
   public
     /// <summary>EGreedRenderException if the size is not 1..640 x 1..400</summary>
     constructor Create(AWidth, AHeight: Integer);
+    /// <summary>Width of the view.</summary>
     property Width: Integer read FWidth;
+    /// <summary>Height of the view.</summary>
     property Height: Integer read FHeight;
+    /// <summary>Maximum scroll.</summary>
     property MaxScroll: Integer read FMaxScroll;
+    /// <summary>X coordinate of the view center.</summary>
     property CenterX: Integer read FCenterX;
+    /// <summary>Y coordinate of the view center.</summary>
     property CenterY: Integer read FCenterY;
     /// <summary>FSCALE: (width div 2) in fixed point</summary>
     property Scale: Integer read FScale;
     /// <summary>ISCALE</summary>
     property InverseScale: Integer read FInverseScale;
+    /// <summary>Horizontal fraction value of the view.</summary>
     property HFrac: Integer read FHFrac;
+    /// <summary>Angular fraction value of the view.</summary>
     property AFrac: Integer read FAFrac;
+    /// <summary>Angle of each pixel column.</summary>
     property PixelAngle: TArray<Integer> read FPixelAngle;
+    /// <summary>Cosine of the angle of each pixel column.</summary>
     property PixelCosine: TArray<Integer> read FPixelCosine;
+    /// <summary>Slope of each pixel column.</summary>
     property XSlope: TArray<Integer> read FXSlope;
     /// <summary>Indexed by the row plus MaxScroll</summary>
     property YSlope: TArray<Integer> read FYSlope;
+    /// <summary>Back tangents table.</summary>
     property BackTangents: TArray<Integer> read FBackTangents;
   end;
 

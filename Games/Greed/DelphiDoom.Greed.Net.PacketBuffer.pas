@@ -49,25 +49,45 @@ type
     function EventId: Integer;
     /// <summary>The second number of every packet: who sent it</summary>
     function PlayerId: Integer;
+    /// <summary>Reads a Init event from the packet.</summary>
     function ReadInit: TGreedNetInitEvent;
+    /// <summary>Writes a Init event to the packet.</summary>
     procedure WriteInit(const AEvent: TGreedNetInitEvent);
+    /// <summary>Reads a Player event from the packet.</summary>
     function ReadPlayer: TGreedPlayerEvent;
+    /// <summary>Writes a Player event to the packet.</summary>
     procedure WritePlayer(const AEvent: TGreedPlayerEvent);
+    /// <summary>Reads a Spawn event from the packet.</summary>
     function ReadSpawn: TGreedNetSpawnEvent;
+    /// <summary>Writes a Spawn event to the packet.</summary>
     procedure WriteSpawn(const AEvent: TGreedNetSpawnEvent);
+    /// <summary>Reads a PlayerOnly event from the packet.</summary>
     function ReadPlayerOnly: TGreedNetPlayerOnlyEvent;
+    /// <summary>Writes a PlayerOnly event to the packet.</summary>
     procedure WritePlayerOnly(const AEvent: TGreedNetPlayerOnlyEvent);
+    /// <summary>Reads a Door event from the packet.</summary>
     function ReadDoor: TGreedNetDoorEvent;
+    /// <summary>Writes a Door event to the packet.</summary>
     procedure WriteDoor(const AEvent: TGreedNetDoorEvent);
+    /// <summary>Reads a Frag event from the packet.</summary>
     function ReadFrag: TGreedNetFragEvent;
+    /// <summary>Writes a Frag event to the packet.</summary>
     procedure WriteFrag(const AEvent: TGreedNetFragEvent);
+    /// <summary>Reads a Bonus event from the packet.</summary>
     function ReadBonus: TGreedNetBonusEvent;
+    /// <summary>Writes a Bonus event to the packet.</summary>
     procedure WriteBonus(const AEvent: TGreedNetBonusEvent);
+    /// <summary>Reads a Item event from the packet.</summary>
     function ReadItem: TGreedNetItemEvent;
+    /// <summary>Writes a Item event to the packet.</summary>
     procedure WriteItem(const AEvent: TGreedNetItemEvent);
+    /// <summary>Reads a Sound event from the packet.</summary>
     function ReadSound: TGreedNetSoundEvent;
+    /// <summary>Writes a Sound event to the packet.</summary>
     procedure WriteSound(const AEvent: TGreedNetSoundEvent);
+    /// <summary>Reads a Message event from the packet.</summary>
     function ReadMessage: TGreedNetMessageEvent;
+    /// <summary>Writes a Message event to the packet.</summary>
     procedure WriteMessage(const AEvent: TGreedNetMessageEvent);
   end;
 

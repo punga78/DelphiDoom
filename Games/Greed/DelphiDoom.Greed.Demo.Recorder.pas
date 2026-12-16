@@ -37,9 +37,13 @@ type
       const AClock: IGreedSystemClock);
     procedure BeginReading; override;
     // IGreedSystemClock
+    /// <summary>Returns the clock value and records it in the demo.</summary>
     function Clock: Cardinal;
     // IGreedFramePacer
+    /// <summary>Starts the next frame and records its tics.</summary>
+    /// <param name="ATics">Tics of the frame.</param>
     function NextFrame(var ATics: Integer): Boolean;
+    /// <summary>Tells whether the recording is finished.</summary>
     function Finished: Boolean;
     /// <summary>The end of the tape</summary>
     procedure Close;

@@ -27,9 +27,13 @@ type
     FMusicVolume: Integer;
     FSfxVolume: Integer;
   public
+    /// <summary>Creates the volumes with their default values.</summary>
     constructor Create;
+    /// <summary>Returns the music volume.</summary>
     function GetMusicVolume: Integer;
+    /// <summary>Returns the sound effects volume.</summary>
     function GetSfxVolume: Integer;
+    /// <summary>Sets the music and sound effects volumes.</summary>
     procedure SetVolumes(AMusic, ASfx: Integer);
   end;
 

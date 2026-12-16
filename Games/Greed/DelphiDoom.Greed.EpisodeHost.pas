@@ -29,7 +29,9 @@ type
   public
     /// <summary>AGame is not owned; EArgumentNilException if it is nil</summary>
     constructor Create(AGame: TGreedGame);
+    /// <summary>Starts an episode at the given map.</summary>
     procedure StartEpisode(AMap: Integer);
+    /// <summary>Selects the song to play.</summary>
     procedure SelectSong(ASong: Integer);
   end;
 

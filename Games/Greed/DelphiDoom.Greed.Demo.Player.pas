@@ -42,14 +42,20 @@ type
     constructor Create(AReader: TGreedDemoReader; AWaitForClock: Boolean);
     procedure BeginReading; override;
     // IGreedSystemClock
+    /// <summary>Returns the clock value read from the demo.</summary>
     function Clock: Cardinal;
     // IGreedFramePacer
+    /// <summary>Reads the next frame of the demo.</summary>
+    /// <param name="ATics">Receives the tics of the frame.</param>
+    /// <returns>False when the demo has no more frames.</returns>
     function NextFrame(var ATics: Integer): Boolean;
+    /// <summary>Tells whether the demo has been played to the end.</summary>
     function Finished: Boolean;
     /// <summary>The game asked for something that the tape does not have next</summary>
     property Desynchronized: Boolean read FDesynchronized;
     /// <summary>The readings and the turns given so far</summary>
     property Readings: Integer read FReadings;
+    /// <summary>Number of frames read so far.</summary>
     property Frames: Integer read FFrames;
   end;
 

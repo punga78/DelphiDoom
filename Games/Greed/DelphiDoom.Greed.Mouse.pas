@@ -61,21 +61,36 @@ type
   public
     /// <summary>AGate can be nil (the program always listens). EArgumentNilException if ADevice or AScreen is nil</summary>
     constructor Create(const ADevice: IMouseDevice; const AScreen: IScreenSize; const AGate: IInputGate);
+    /// <summary>Reads the current mouse state.</summary>
     procedure Read;
+    /// <summary>Resets the mouse state.</summary>
     procedure Reset;
+    /// <summary>Tells whether a mouse button is down.</summary>
     function IsDown(AButton: TGreedMouseButton): Boolean;
+    /// <summary>Returns the horizontal mouse movement.</summary>
     function GetDeltaX: Integer;
+    /// <summary>Returns the vertical mouse movement.</summary>
     function GetDeltaY: Integer;
+    /// <summary>Takes a pending click.</summary>
+    /// <returns>True when a click was available.</returns>
     function TakeClick(out AX, AY: Integer): Boolean;
+    /// <summary>Shows the pointer.</summary>
     procedure Show;
+    /// <summary>Hides the pointer.</summary>
     procedure Hide;
+    /// <summary>Tells whether the pointer is visible.</summary>
     function IsVisible: Boolean;
+    /// <summary>Returns the horizontal position of the pointer.</summary>
     function GetPointerX: Single;
+    /// <summary>Returns the vertical position of the pointer.</summary>
     function GetPointerY: Single;
+    /// <summary>Tells whether the mouse is enabled for the menu.</summary>
     function GetMenuEnabled: Boolean;
+    /// <summary>Enables or disables the mouse for the menu.</summary>
     procedure SetMenuEnabled(AValue: Boolean);
     /// <summary>mouse.flags and mouse.oldflags of the last reading</summary>
     property Flags: Integer read FFlags;
+    /// <summary>Button flags of the previous reading.</summary>
     property OldFlags: Integer read FOldFlags;
   end;
 

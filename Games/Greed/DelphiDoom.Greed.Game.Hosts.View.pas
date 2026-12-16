@@ -39,37 +39,65 @@ type
     /// <summary>EArgumentNilException if AParts is nil</summary>
     constructor Create(AParts: TGreedGameParts);
     // IGreedItemHost
+    /// <summary>Refreshes the inventory display.</summary>
     procedure RefreshInventory;
+    /// <summary>Refreshes the ammo display.</summary>
     procedure RefreshAmmo;
+    /// <summary>Loads the pictures of a weapon.</summary>
     procedure LoadWeapon(AWeapon: Integer);
+    /// <summary>Returns the height of the weapon picture.</summary>
     function GetWeaponPictureHeight: Integer;
+    /// <summary>Resets the mouse state.</summary>
     procedure ResetMouse;
     // IGreedLevelHost
+    /// <summary>Refreshes the goal item display.</summary>
     procedure RefreshGoalItem;
+    /// <summary>Sets the total duration of the current effect in tics.</summary>
     procedure SetTotalEffectTime(ATics: Integer);
+    /// <summary>Loads the color maps from a lump.</summary>
     procedure LoadColorMaps(const ALumpName: string);
+    /// <summary>Returns the ambient light of the level.</summary>
     function GetAmbientLight: Integer;
+    /// <summary>Fades out the level view.</summary>
     procedure FadeOutLevel;
+    /// <summary>Resets the display.</summary>
     procedure ResetDisplay;
+    /// <summary>Starts a new map.</summary>
+    /// <param name="AMap">Map index.</param>
     procedure NewMap(AMap, AActivate: Integer);
     // IGreedLevelNetHost
+    /// <summary>Respawns the player.</summary>
     procedure RespawnPlayer;
     // IGreedCheatHost
+    /// <summary>Sets the current episode.</summary>
     procedure SetGameEpisode(AEpisode: Integer);
+    /// <summary>Does nothing: the command of the player is always the one run by the game tic.</summary>
     procedure RestoreTimerHook;
     // IGreedMapSessionHost
+    /// <summary>Selects the song of a map.</summary>
     procedure SelectSong(AMap: Integer);
+    /// <summary>Stops the music.</summary>
     procedure StopMusic;
+    /// <summary>Shows the mission briefing of a map.</summary>
     procedure MissionBriefing(AMap: Integer);
+    /// <summary>Shows the end game sequence of an episode.</summary>
     procedure EndGame(AEpisode: Integer);
+    /// <summary>Loads the textures.</summary>
     procedure LoadTextures;
+    /// <summary>Starts the wait screen.</summary>
     procedure StartWait;
+    /// <summary>Updates the wait screen.</summary>
     procedure UpdateWait;
+    /// <summary>Ends the wait screen.</summary>
     procedure EndWait;
+    /// <summary>Resets the spawn counts.</summary>
     procedure ResetSpawnCounts;
+    /// <summary>Tells whether the low resolution mode is on.</summary>
     function GetLowResolution: Boolean;
     // IGreedEventHost
+    /// <summary>Plays the activation sound of a sprite.</summary>
     procedure ActivationSound(ASprite: Integer);
+    /// <summary>Plays an FLI movie.</summary>
     procedure PlayFli(AMovie: Integer);
   end;
 

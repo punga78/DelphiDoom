@@ -116,6 +116,7 @@ type
     procedure Load(const AMap: IGreedMap);
     /// <summary>The byte of a plane at a tile (y * 64 + x); 0 outside 0..4095</summary>
     function GetValue(APlane: TGreedPlane; ASpot: Integer): Byte;
+    /// <summary>Sets the value of a map plane at a spot.</summary>
     procedure SetValue(APlane: TGreedPlane; ASpot: Integer; AValue: Byte);
     /// <summary>Copies the 4096 bytes of a plane to ADest (the renderer reads a plane at a time)</summary>
     procedure CopyPlane(APlane: TGreedPlane; ADest: PByte);
@@ -123,25 +124,34 @@ type
     procedure CopyMapFlags(ADest: PByte);
     /// <summary>mapflags of a tile; 0 outside the map</summary>
     function GetMapFlags(ASpot: Integer): Byte;
+    /// <summary>Sets the map flags of a spot.</summary>
     procedure SetMapFlags(ASpot: Integer; AValue: Byte);
     /// <summary>
     ///   RF_GetDoor: a new door on the tile, which gets the door flag. EGreedException if there are 32 doors
     /// </summary>
     function AddDoor(ATileX, ATileY: Integer): Integer;
+    /// <summary>Returns the number of doors.</summary>
     function GetDoorCount: Integer;
+    /// <summary>Returns a door.</summary>
     function GetDoor(AIndex: Integer): TGreedDoor;
+    /// <summary>Replaces a door.</summary>
     procedure SetDoor(AIndex: Integer; const ADoor: TGreedDoor);
     /// <summary>RF_GetSpawnArea: a new area, all zero. EGreedException if there are 96</summary>
     function AddSpawnArea: Integer;
+    /// <summary>Returns the number of spawn areas.</summary>
     function GetSpawnAreaCount: Integer;
+    /// <summary>Returns a spawn area.</summary>
     function GetSpawnArea(AIndex: Integer): TGreedSpawnArea;
+    /// <summary>Replaces a spawn area.</summary>
     procedure SetSpawnArea(AIndex: Integer; const AArea: TGreedSpawnArea);
     /// <summary>
     ///   The memory of the planes, of the flags and of the doors, for the loops over tiles and sprites: asked once
     ///   (when a class is made, or at the start of a tic), never for each tile. Valid as long as the world lives
     /// </summary>
     function View: PGreedWorldView;
+    /// <summary>Number of doors.</summary>
     property DoorCount: Integer read GetDoorCount;
+    /// <summary>Number of spawn areas.</summary>
     property SpawnAreaCount: Integer read GetSpawnAreaCount;
   end;
 

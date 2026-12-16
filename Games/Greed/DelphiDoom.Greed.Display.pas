@@ -43,6 +43,7 @@ type
     FPaletteVersion: Integer;
     FRenderClears: Integer;
   public
+    /// <summary>Creates the display over a canvas and an archive.</summary>
     constructor Create(ACanvas: TGreedCanvas; const AArchive: IGreedArchive);
     /// <summary>I_SetPalette: the first 768 bytes are copied; EGreedDataException if they are fewer</summary>
     procedure SetPalette(const APalette: TBytes);
@@ -62,13 +63,17 @@ type
     procedure FillScreen(AValue: Integer);
     /// <summary>R_ClearRenderBuffer asked by a movie</summary>
     procedure ClearRender;
+    /// <summary>Canvas the display draws on.</summary>
     property Canvas: TGreedCanvas read FCanvas;
+    /// <summary>Archive the display reads its pictures from.</summary>
     property Archive: IGreedArchive read FArchive;
     /// <summary>The palette that is shown (not a copy: do not change it)</summary>
     property Palette: TBytes read FPalette;
     /// <summary>colors of intro.pas; a caller may save and put it back (DoIntroMenu)</summary>
     property Colors: TBytes read FColors write FColors;
+    /// <summary>Version number of the current palette.</summary>
     property PaletteVersion: Integer read FPaletteVersion;
+    /// <summary>Number of times the render area has been cleared.</summary>
     property RenderClears: Integer read FRenderClears;
   end;
 

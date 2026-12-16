@@ -42,20 +42,31 @@ type
       FSteps: TQueue<TStep>;
     procedure Push(AKind: TStepKind; AX, AY: Integer);
   public
+    /// <summary>Creates the scripted mouse.</summary>
     constructor Create;
     destructor Destroy; override;
     // IGreedScriptMouse
+    /// <summary>Moves the mouse by the given amount.</summary>
     procedure Move(ADeltaX, ADeltaY: Integer);
+    /// <summary>Sets the state of a mouse button.</summary>
     procedure SetButton(AButton: TGreedMouseButton; ADown: Boolean);
+    /// <summary>Simulates a click at the given position.</summary>
     procedure Click(AX, AY: Integer);
     // IMouseDevice
+    /// <summary>Initializes the mouse device.</summary>
     procedure Initialize;
+    /// <summary>Shuts down the mouse device.</summary>
     procedure Shutdown;
+    /// <summary>Returns the position of the pointer.</summary>
     procedure GetPosition(out AX, AY: Integer);
+    /// <summary>Sets the position of the pointer.</summary>
     procedure SetPosition(AX, AY: Integer);
+    /// <summary>Tells whether a mouse button is down.</summary>
     function IsButtonDown(AButton: TMouseButton): Boolean;
     // IScreenSize
+    /// <summary>Returns the screen width.</summary>
     function GetWidth: Integer;
+    /// <summary>Returns the screen height.</summary>
     function GetHeight: Integer;
     /// <summary>The steps of the clicks that no reading has taken yet</summary>
     function PendingSteps: Integer;

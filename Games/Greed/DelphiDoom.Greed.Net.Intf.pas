@@ -50,6 +50,7 @@ type
     procedure BonusItem;
     /// <summary>NetPause and NetUnPause</summary>
     procedure Pause;
+    /// <summary>Resumes the game after a pause.</summary>
     procedure UnPause;
     /// <summary>NetSendMessage(s): at most 30 bytes of text travel</summary>
     procedure SendMessage(const AText: AnsiString);
@@ -63,6 +64,7 @@ type
     function GetPaused: Boolean;
     /// <summary>netwarpjammer and netwarpjamtime: the spawn areas are still while the time has not come</summary>
     function GetWarpJammer: Boolean;
+    /// <summary>Returns the warp jam time.</summary>
     function GetWarpJamTime: Integer;
     /// <summary>playerdata[n]: the last that was heard of a player (of this one: the last that was sent)</summary>
     function GetPlayerData(APlayer: Integer): TGreedPlayerEvent;
@@ -70,13 +72,21 @@ type
     function GetFragCount(APlayer: Integer): Integer;
     /// <summary>netnames[n]</summary>
     function GetNetName(APlayer: Integer): AnsiString;
+    /// <summary>Number of players.</summary>
     property NumPlayers: Integer read GetNumPlayers;
+    /// <summary>Number of the local player.</summary>
     property ConsolePlayer: Integer read GetConsolePlayer;
+    /// <summary>Tells whether the game is paused.</summary>
     property Paused: Boolean read GetPaused;
+    /// <summary>Tells whether the warp jammer is active.</summary>
     property WarpJammer: Boolean read GetWarpJammer;
+    /// <summary>Warp jam time.</summary>
     property WarpJamTime: Integer read GetWarpJamTime;
+    /// <summary>Data of a player.</summary>
     property PlayerData[APlayer: Integer]: TGreedPlayerEvent read GetPlayerData;
+    /// <summary>Frag count of a player.</summary>
     property FragCount[APlayer: Integer]: Integer read GetFragCount;
+    /// <summary>Network name of a player.</summary>
     property NetName[APlayer: Integer]: AnsiString read GetNetName;
   end;
 

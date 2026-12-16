@@ -26,9 +26,13 @@ type
   public
     /// <summary>AGame is not owned; EArgumentNilException if it is nil</summary>
     constructor Create(AGame: TGreedGame);
+    /// <summary>Begins the intro.</summary>
     procedure BeginIntro;
+    /// <summary>Updates the sound.</summary>
     procedure UpdateSound;
+    /// <summary>Tells whether quitting was requested.</summary>
     function QuitRequested: Boolean;
+    /// <summary>Tells whether a game was loaded.</summary>
     function GameLoaded: Boolean;
   end;
 

@@ -37,6 +37,7 @@ type
     /// <summary>EArgumentNilException if AKeys is nil</summary>
     constructor Create(const AKeys: IGameHostKeyState);
     destructor Destroy; override;
+    /// <summary>Tells whether the key with the given scan code is held down.</summary>
     function IsDown(AScanCode: Integer): Boolean;
   end;
 

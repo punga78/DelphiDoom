@@ -31,22 +31,41 @@ type
     FView: TGreedWorldView;
     procedure ActivateSlopes;
   public
+    /// <summary>Creates an empty world.</summary>
     constructor Create;
+    /// <summary>Loads the world from a map.</summary>
     procedure Load(const AMap: IGreedMap);
+    /// <summary>Returns the value of a map plane at a spot.</summary>
     function GetValue(APlane: TGreedPlane; ASpot: Integer): Byte;
+    /// <summary>Sets the value of a map plane at a spot.</summary>
     procedure SetValue(APlane: TGreedPlane; ASpot: Integer; AValue: Byte);
+    /// <summary>Copies a map plane into a buffer.</summary>
     procedure CopyPlane(APlane: TGreedPlane; ADest: PByte);
+    /// <summary>Copies the map flags into a buffer.</summary>
     procedure CopyMapFlags(ADest: PByte);
+    /// <summary>Returns the map flags of a spot.</summary>
     function GetMapFlags(ASpot: Integer): Byte;
+    /// <summary>Sets the map flags of a spot.</summary>
     procedure SetMapFlags(ASpot: Integer; AValue: Byte);
+    /// <summary>Adds a door at a tile.</summary>
+    /// <returns>The index of the new door.</returns>
     function AddDoor(ATileX, ATileY: Integer): Integer;
+    /// <summary>Returns the number of doors.</summary>
     function GetDoorCount: Integer;
+    /// <summary>Returns a door.</summary>
     function GetDoor(AIndex: Integer): TGreedDoor;
+    /// <summary>Replaces a door.</summary>
     procedure SetDoor(AIndex: Integer; const ADoor: TGreedDoor);
+    /// <summary>Adds a spawn area.</summary>
+    /// <returns>The index of the new spawn area.</returns>
     function AddSpawnArea: Integer;
+    /// <summary>Returns the number of spawn areas.</summary>
     function GetSpawnAreaCount: Integer;
+    /// <summary>Returns a spawn area.</summary>
     function GetSpawnArea(AIndex: Integer): TGreedSpawnArea;
+    /// <summary>Replaces a spawn area.</summary>
     procedure SetSpawnArea(AIndex: Integer; const AArea: TGreedSpawnArea);
+    /// <summary>Returns the view of the world.</summary>
     function View: PGreedWorldView;
   end;
 

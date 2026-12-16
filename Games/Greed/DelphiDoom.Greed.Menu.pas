@@ -178,18 +178,25 @@ type
     procedure Step;
     /// <summary>StartWait: the "wait" panel over the screen; UpdateWait animates it when the clock has moved</summary>
     procedure StartWait;
+    /// <summary>Updates the wait screen.</summary>
     procedure UpdateWait;
+    /// <summary>Ends the wait screen.</summary>
     procedure EndWait;
     /// <summary>False when the original would have returned from ShowMenu, ShowQuit, ShowPause or ShowHelp</summary>
     function Active: Boolean;
+    /// <summary>Current state of the menu.</summary>
     property State: TGreedMenuState read FState;
     /// <summary>The result of ShowQuit</summary>
     property QuitAnswer: Boolean read FQuitAnswer;
     /// <summary>menulevel, menucursor, identity, saveposition, waiting</summary>
     property Level: Integer read FLevel;
+    /// <summary>Index of the selected item.</summary>
     property Cursor: Integer read FCursor;
+    /// <summary>Index of the selected character.</summary>
     property Character: Integer read FIdentity;
+    /// <summary>Position of the selected save slot.</summary>
     property SavePosition: Integer read FSavePosition;
+    /// <summary>Tells whether the menu is waiting.</summary>
     property Waiting: Boolean read FWaiting;
     /// <summary>savedir: the names as the menu has read or edited them</summary>
     property SaveNames[ASlot: Integer]: string read GetSaveName;

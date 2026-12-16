@@ -41,15 +41,25 @@ type
   public
     /// <param name="AStream">The file; the stream is owned if AOwnsStream</param>
     /// <param name="AFixes">The corrections of the data applied by ReadLump; nil for none</param>
+    /// <summary>Creates the archive over a stream.</summary>
+    /// <param name="AOwnsStream">True when the archive frees the stream.</param>
     constructor Create(AStream: TStream; AOwnsStream: Boolean; const AFixes: IGreedLumpFixes);
     destructor Destroy; override;
+    /// <summary>Returns the number of lumps.</summary>
     function GetLumpCount: Integer;
+    /// <summary>Returns the directory information of a lump.</summary>
     function GetLumpInfo(AIndex: Integer): TGreedLumpInfo;
+    /// <summary>Returns the name of a lump.</summary>
     function GetLumpName(AIndex: Integer): string;
+    /// <summary>Returns the size of a lump.</summary>
     function GetLumpSize(AIndex: Integer): Integer;
+    /// <summary>Returns the index of the lump with the given name.</summary>
     function IndexOf(const AName: string): Integer;
+    /// <summary>Returns the index of the lump with the given name, failing when it is missing.</summary>
     function RequireIndexOf(const AName: string): Integer;
+    /// <summary>Reads the content of a lump, applying the lump fixes.</summary>
     function ReadLump(AIndex: Integer): TBytes;
+    /// <summary>Reads the content of a lump without applying fixes.</summary>
     function ReadLumpRaw(AIndex: Integer): TBytes;
   end;
 

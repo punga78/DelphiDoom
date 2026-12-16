@@ -41,6 +41,7 @@ type
     FWorld: IGreedWorld;
     FHost: IGreedDoorHost;
   public
+    /// <summary>Creates the door rules over a world and a host.</summary>
     constructor Create(const AWorld: IGreedWorld; const AHost: IGreedDoorHost);
     /// <summary>One call of CheckDoors; ACenterX and ACenterY are where the player is</summary>
     procedure Check(ACenterX, ACenterY: TGreedFixed);

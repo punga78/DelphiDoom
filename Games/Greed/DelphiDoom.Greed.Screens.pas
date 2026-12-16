@@ -58,15 +58,25 @@ type
       const AEndGameHost: IGreedEndGameHost; ADemo: Boolean; AVariant: TGreedGameVariant;
       const AMouse: IGreedMouse = nil);
     destructor Destroy; override;
+    /// <summary>Canvas shared by the screens.</summary>
     property Canvas: TGreedCanvas read FCanvas;
+    /// <summary>Display of the screens.</summary>
     property Display: TGreedDisplay read FDisplay;
+    /// <summary>Input of the screens.</summary>
     property Input: TGreedMenuInput read FInput;
+    /// <summary>Text printer of the screens.</summary>
     property Printer: TGreedTextPrinter read FPrinter;
+    /// <summary>Font of the screens.</summary>
     property Font: TGreedFont read FFont;
+    /// <summary>FLI player.</summary>
     property Player: TGreedFliPlayer read FPlayer;
+    /// <summary>Menu screen.</summary>
     property Menu: TGreedMenu read FMenu;
+    /// <summary>Intro screen.</summary>
     property Intro: TGreedIntro read FIntro;
+    /// <summary>Briefing screen.</summary>
     property Briefing: TGreedBriefing read FBriefing;
+    /// <summary>End game screen.</summary>
     property EndGame: TGreedEndGame read FEndGame;
     /// <summary>The mouse of the menus; nil if none is installed</summary>
     property Mouse: IGreedMouse read FMouse;

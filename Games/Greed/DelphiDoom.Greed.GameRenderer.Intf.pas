@@ -44,6 +44,9 @@ type
     procedure SetLights(ABlackZ: TGreedFixed);
     /// <summary>flattranslation[flat] := picture and walltranslation[wall] := picture</summary>
     procedure SetFlatTranslation(AFlat, APicture: Integer);
+    /// <summary>Replaces the picture of a wall.</summary>
+    /// <param name="AWall">Wall index.</param>
+    /// <param name="APicture">Picture index.</param>
     procedure SetWallTranslation(AWall, APicture: Integer);
     /// <summary>CA_ReadLump(CA_GetNamedNum(name), colormaps): LIGHTS, or WARPLIGHTS during a warp</summary>
     procedure LoadColorMaps(const ALumpName: string);
@@ -83,6 +86,7 @@ type
   ///   for its renderer with them
   /// </summary>
   IGreedGameRendererFactory = interface
+    /// <summary>Creates a renderer for the given sprites.</summary>
     ['{0E9A3D75-B4C2-4F18-96D0-C5A7E1B38F42}']
     function CreateRenderer(ASprites: TGreedLinkedPool<TGreedSprite>; const AClock: IGreedRenderClock;
       const ARandom: IGreedRandom): IGreedGameRenderer;

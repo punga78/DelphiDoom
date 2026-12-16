@@ -30,12 +30,20 @@ type
     FVariant: TGreedGameVariant;
     function Prefix: string;
   public
+    /// <summary>Creates the save games over the save files for a game variant.</summary>
     constructor Create(const AFiles: IGreedSaveFiles; AVariant: TGreedGameVariant);
+    /// <summary>Returns the file name of a saved game.</summary>
     function GameFileName(ANumber: Integer): string;
+    /// <summary>Returns the file name of the save directory.</summary>
     function DirectoryFileName: string;
+    /// <summary>Saves the player record to a numbered game.</summary>
     procedure SaveGame(ANumber: Integer; const APlayer: TGreedPlayerRecord);
+    /// <summary>Loads the player record of a numbered game.</summary>
+    /// <returns>False when the game could not be loaded.</returns>
     function LoadGame(ANumber: Integer; out APlayer: TGreedPlayerRecord): Boolean;
+    /// <summary>Reads the save directory.</summary>
     function ReadDirectory: TGreedSaveDirectory;
+    /// <summary>Writes the save directory.</summary>
     procedure WriteDirectory(const ADirectory: TGreedSaveDirectory);
     /// <summary>
     ///   The scroll range of a saved game made at the other resolution (the end of LoadGame): the low resolution

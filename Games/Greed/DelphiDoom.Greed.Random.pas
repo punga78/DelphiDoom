@@ -17,6 +17,7 @@ interface
 type
   /// <summary>MS_RndT: the next number (0..255) of the random table of the game</summary>
   IGreedRandom = interface
+    /// <summary>Returns the next random byte.</summary>
     ['{5A1E7C30-48D2-4B9F-A6C1-0D83E2F47B59}']
     function Next: Byte;
   end;
@@ -29,6 +30,7 @@ type
   strict private
     FOffset: Integer;
   public
+    /// <summary>Returns the next byte of the random table.</summary>
     function Next: Byte;
     /// <summary>rndofs</summary>
     property Offset: Integer read FOffset write FOffset;

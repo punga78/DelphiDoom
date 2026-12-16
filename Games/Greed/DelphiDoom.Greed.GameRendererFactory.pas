@@ -26,6 +26,7 @@ type
   public
     /// <summary>EArgumentNilException if the archive is nil</summary>
     constructor Create(const AArchive: IGreedArchive);
+    /// <summary>Creates a renderer for the given sprites.</summary>
     function CreateRenderer(ASprites: TGreedLinkedPool<TGreedSprite>; const AClock: IGreedRenderClock;
       const ARandom: IGreedRandom): IGreedGameRenderer;
   end;

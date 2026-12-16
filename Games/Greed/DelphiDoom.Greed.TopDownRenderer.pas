@@ -46,6 +46,7 @@ type
     constructor Create; overload;
     /// <summary>With the indexes of the palette that the program found for the colors it wants</summary>
     constructor Create(AFloor, AWall, ADoor, APlayer: Byte); overload;
+    /// <summary>Renders the world from above into a frame.</summary>
     procedure Render(const AWorld: IGreedWorld; var APlayer: TGreedPlayerRecord; var AFrame: TGreedFrame);
   end;
 

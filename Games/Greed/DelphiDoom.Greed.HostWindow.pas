@@ -38,8 +38,12 @@ type
     /// <param name="APump">Reads the messages of the window</param>
     constructor Create(const ADevice: IGameHostVideoDevice; const AKeys: IGameHostKeyState;
       const APump: TGameHostPump; const ATitle: string; AWidth, AHeight, AScale: Integer);
+    /// <summary>Presents a frame in the window using the given colors.</summary>
     procedure Present(const AFrame: TGreedFrame; const AColors: TGreedColors);
+    /// <summary>Pumps the window messages.</summary>
+    /// <returns>False when the window was closed.</returns>
     function Pump: Boolean;
+    /// <summary>Tells whether a key is down.</summary>
     function IsDown(AKey: TGreedKey): Boolean;
   end;
 

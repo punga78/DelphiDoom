@@ -67,7 +67,9 @@ type
     function Previous(AIndex: Integer): Integer;
     /// <summary>The object itself, to read and to write</summary>
     function Item(AIndex: Integer): PItem; inline;
+    /// <summary>Number of items in use.</summary>
     property Count: Integer read FCount;
+    /// <summary>Total capacity of the pool.</summary>
     property Capacity: Integer read FCapacity;
   end;
 

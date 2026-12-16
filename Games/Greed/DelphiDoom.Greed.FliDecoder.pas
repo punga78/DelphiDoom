@@ -90,8 +90,11 @@ type
     function DecodeFrame(var APixels: TBytes): Boolean;
     /// <summary>header.nframes, header.width, header.height, header.speed</summary>
     property FrameCount: Integer read FFrameCount;
+    /// <summary>Width of the animation in pixels.</summary>
     property Width: Integer read FWidth;
+    /// <summary>Height of the animation in pixels.</summary>
     property Height: Integer read FHeight;
+    /// <summary>Speed value of the animation read from the file header.</summary>
     property Speed: Integer read FSpeed;
     /// <summary>The frames decoded so far</summary>
     property CurrentFrame: Integer read FCurrentFrame;

@@ -34,6 +34,7 @@ type
     FLump: TBytes;
     FHeight: Integer;
   public
+    /// <summary>Creates the font from a font lump.</summary>
     constructor Create(const ALump: TBytes);
     /// <summary>font.width[ch]</summary>
     function CharWidth(ACharacter: Char): Integer; inline;

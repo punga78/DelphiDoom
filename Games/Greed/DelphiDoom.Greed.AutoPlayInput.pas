@@ -28,8 +28,12 @@ type
     FInner: IGreedInput;
     FFrame: Integer;
   public
+    /// <summary>Creates an input that wraps another input.</summary>
     constructor Create(const AInner: IGreedInput);
+    /// <summary>Pumps the wrapped input.</summary>
+    /// <returns>The result of the wrapped input.</returns>
     function Pump: Boolean;
+    /// <summary>Tells whether a key is down.</summary>
     function IsDown(AKey: TGreedKey): Boolean;
   end;
 

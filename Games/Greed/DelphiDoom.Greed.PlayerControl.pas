@@ -132,6 +132,7 @@ type
     procedure ChangeScroll;
     /// <summary>mousedx and mousedy of d_ints.pas: the movement of the mouse still to use (it halves every tic)</summary>
     property MouseDX: Integer read FMouseDX write FMouseDX;
+    /// <summary>Vertical mouse movement.</summary>
     property MouseDY: Integer read FMouseDY write FMouseDY;
     /// <summary>mousebuttons of d_ints.pas, as the last odd tic left them</summary>
     property MouseButton[AButton: TGreedMouseButton]: Boolean read GetMouseButton;
@@ -139,9 +140,13 @@ type
     property MouseEnabled: Boolean read FMouseEnabled write FMouseEnabled;
     /// <summary>SC.mousesensitivity (0), mousesensitivityx (10) and mousesensitivityy (5)</summary>
     property MouseSensitivity: Integer read FMouseSensitivity write FMouseSensitivity;
+    /// <summary>Horizontal mouse sensitivity.</summary>
     property MouseSensitivityX: Integer read FMouseSensitivityX write FMouseSensitivityX;
+    /// <summary>Vertical mouse sensitivity.</summary>
     property MouseSensitivityY: Integer read FMouseSensitivityY write FMouseSensitivityY;
+    /// <summary>Tells whether the horizontal mouse turn is inverted.</summary>
     property InvertMouseTurn: Boolean read FInvertMouseTurn write FInvertMouseTurn;
+    /// <summary>Tells whether the vertical mouse look is inverted.</summary>
     property InvertMouseLook: Boolean read FInvertMouseLook write FInvertMouseLook;
     /// <summary>SC.screensize: 0 .. GREED_MAXVIEWSIZE - 1, changed by the commands of the size of the view</summary>
     property ScreenSize: Integer read FScreenSize write FScreenSize;
@@ -149,17 +154,21 @@ type
     property VrAngle: Integer read FVrAngle write FVrAngle;
     /// <summary>resizeScreen and biggerScreen: PlayLoop changes the size of the view and lowers ResizeScreen</summary>
     property ResizeScreen: Boolean read FResizeScreen write FResizeScreen;
+    /// <summary>Tells whether the bigger screen is selected.</summary>
     property BiggerScreen: Boolean read FBiggerScreen write FBiggerScreen;
     /// <summary>adjustvrangle and adjustvrdist: what the keys of the VR helmet ask</summary>
     property AdjustVrAngle: Integer read FAdjustVrAngle write FAdjustVrAngle;
+    /// <summary>Distance adjustment of the VR mode.</summary>
     property AdjustVrDistance: Single read FAdjustVrDistance write FAdjustVrDistance;
     /// <summary>netmsgstatus: 0 nothing, 1 the message is being typed, 2 it must be sent</summary>
     property NetMsgStatus: Integer read FNetMsgStatus write FNetMsgStatus;
+    /// <summary>Index of the current network message.</summary>
     property NetMsgIndex: Integer read FNetMsgIndex;
     /// <summary>netmsg: the message as it is typed, with the cursor</summary>
     property NetMessage: string read GetNetMessage;
     /// <summary>SCROLLRATE (4) and MAXSCROLL (120): half of them at low resolution</summary>
     property ScrollRate: Integer read FScrollRate write FScrollRate;
+    /// <summary>Maximum scroll.</summary>
     property MaxScroll: Integer read FMaxScroll write FMaxScroll;
     /// <summary>actionflag of r_public.pas: a fire waits for the next image</summary>
     property FirePending: Boolean read FFirePending write FFirePending;

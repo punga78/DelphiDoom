@@ -25,6 +25,7 @@ type
   /// </summary>
   TGreedPictureDecoder = class(TInterfacedObject, IGreedImageDecoder)
   public
+    /// <summary>Decodes a picture lump into an image.</summary>
     function Decode(const ALump: TBytes): TGreedImage;
   end;
 

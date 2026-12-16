@@ -34,9 +34,13 @@ type
     FChannel: IGreedMusicChannel;
     procedure ApplyVolume;
   public
+    /// <summary>Creates the music player over a sound device and external files.</summary>
     constructor Create(const ADevice: IGreedSoundDevice; const AFiles: IGreedExternalFiles;
       const AVolumes: IGreedSoundVolumes; const ATics: IGreedTics; ANetGame: Boolean);
+    /// <summary>Plays a tracker module file.</summary>
+    /// <param name="APattern">Pattern to start from.</param>
     procedure Play(const AFileName: string; APattern: Integer);
+    /// <summary>Stops the music.</summary>
     procedure Stop;
     /// <summary>The music volume of the settings goes to the song that plays (UpdateSound, SetVolumes)</summary>
     procedure ApplyVolumes;

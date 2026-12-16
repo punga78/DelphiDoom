@@ -43,6 +43,7 @@ type
     procedure Advance;
     procedure Finish;
   public
+    /// <summary>Creates the player over a display and a menu input.</summary>
     constructor Create(ADisplay: TGreedDisplay; AInput: TGreedMenuInput);
     destructor Destroy; override;
     /// <summary>

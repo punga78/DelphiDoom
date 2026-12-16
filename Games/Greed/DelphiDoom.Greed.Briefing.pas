@@ -77,7 +77,9 @@ type
     destructor Destroy; override;
     /// <summary>MissionBriefing(map)</summary>
     procedure Start(AMap: Integer; const AStats: TGreedBriefingStats);
+    /// <summary>Advances the briefing by one tic.</summary>
     procedure Tick;
+    /// <summary>Tells whether the briefing is still active.</summary>
     function Active: Boolean;
   end;
 

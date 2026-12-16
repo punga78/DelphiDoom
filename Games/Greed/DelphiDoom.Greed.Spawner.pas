@@ -103,8 +103,11 @@ type
     /// </summary>
     constructor Create(AState: TGreedGameState; const AArchive: IGreedArchive; const ARandom: IGreedRandom;
       const ASound: IGreedGameSound; const APictures: IGreedSpritePictures);
+    /// <summary>Spawns a sprite.</summary>
+    /// <returns>The index of the new sprite.</returns>
     function SpawnSprite(AValue: Integer; AX, AY, AZ, AZAdjust: TGreedFixed; AAngle, AAngle2: Integer;
       AActive: Boolean; ASpawnId: Integer): Integer;
+    /// <summary>Loads the pictures of a monster on demand.</summary>
     procedure DemandLoadMonster(ALump, ACount: Integer);
     /// <summary>bloodcount := 0 and metalcount := 0 of RF_ClearWorld</summary>
     procedure ResetCounts;

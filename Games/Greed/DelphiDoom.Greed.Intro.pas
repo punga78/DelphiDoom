@@ -105,11 +105,13 @@ type
     procedure Tick;
     /// <summary>False when dointro would have returned</summary>
     function Active: Boolean;
+    /// <summary>Current phase of the intro.</summary>
     property Phase: TGreedIntroPhase read FPhase;
     /// <summary>The portrait shown, 1..5</summary>
     property Character: Integer read FCharacter;
     /// <summary>activatemenu and nextchar</summary>
     property ActivateMenu: Boolean read FActivateMenu;
+    /// <summary>Tells whether the next character is ready.</summary>
     property NextChar: Boolean read FNextChar;
     /// <summary>charinfo[character - 1][line]: a line that is only a full stop is an empty row</summary>
     class function ProfileLine(ACharacter, ALine: Integer): string; static;

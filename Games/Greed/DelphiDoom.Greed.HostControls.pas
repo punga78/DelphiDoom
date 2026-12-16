@@ -52,10 +52,15 @@ type
     /// <summary>EArgumentNilException if AKeys or ABindings is nil</summary>
     constructor Create(const AKeys: IGameHostKeyState; const ABindings: IGreedKeyBindings); overload;
     destructor Destroy; override;
+    /// <summary>Starts reading the controls of a new tic.</summary>
     procedure BeginReading;
+    /// <summary>Tells whether a command is pressed.</summary>
     function IsPressed(ACommand: TGreedCommand): Boolean;
+    /// <summary>Takes the next typed character, if any.</summary>
     function TakeTyped(out ACharacter: Char): Boolean;
+    /// <summary>Tells whether a mouse button is pressed.</summary>
     function IsMousePressed(AButton: TGreedMouseButton): Boolean;
+    /// <summary>Takes the accumulated mouse movement.</summary>
     procedure TakeMouseMove(out ADeltaX, ADeltaY: Integer);
   end;
 

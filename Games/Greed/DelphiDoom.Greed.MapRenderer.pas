@@ -40,8 +40,10 @@ type
     function FlatImage(AFirstFlat, ALastFlat, APicture: Integer; out AImage: TGreedImage): Boolean;
     function WallColor(AFirstWall, ALastWall, AWall: Integer; out AColor: Byte): Boolean;
   public
+    /// <summary>Creates the renderer over an archive and the flat and wall decoders.</summary>
     constructor Create(const AArchive: IGreedArchive; const AFlatDecoder, AWallDecoder: IGreedImageDecoder);
     destructor Destroy; override;
+    /// <summary>Renders a map into an image.</summary>
     function Render(const AMap: IGreedMap): TGreedImage;
   end;
 

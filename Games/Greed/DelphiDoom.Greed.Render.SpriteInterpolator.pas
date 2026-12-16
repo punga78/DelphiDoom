@@ -36,6 +36,7 @@ type
     class function CalcAngle(APrev, ANext, AFrac: Integer): Integer; static;
     class function IsMonster(AKind: Integer): Boolean; static;
   public
+    /// <summary>Creates the interpolator over the sprites and a render clock.</summary>
     constructor Create(ASprites: TGreedLinkedPool<TGreedSprite>; const AClock: IGreedRenderClock);
     /// <summary>InterpolateSprites</summary>
     procedure Interpolate(const AWorld: IGreedWorld);

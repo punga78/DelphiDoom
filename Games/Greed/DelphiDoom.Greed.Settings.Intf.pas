@@ -26,16 +26,24 @@ type
   ///   original. The keys that the game binds (bt_north ... bt_motionmode) are scan codes
   /// </summary>
   IGreedSettings = interface
+    /// <summary>Returns the number of settings.</summary>
     ['{D4B7E1F0-8C36-4A59-B2E8-17A09C5D3F46}']
     function GetCount: Integer;
+    /// <summary>Returns the name of a setting.</summary>
     function NameOf(AIndex: Integer): string;
+    /// <summary>Returns the kind of the setting with the given name.</summary>
     function KindOf(const AName: string): TGreedSettingKind;
     /// <summary>EGreedException for a name that is not a setting, or of another kind</summary>
     function GetInteger(const AName: string): Integer;
+    /// <summary>Returns the value of a boolean setting.</summary>
     function GetBoolean(const AName: string): Boolean;
+    /// <summary>Returns the value of a string setting.</summary>
     function GetString(const AName: string): string;
+    /// <summary>Sets the value of an integer setting.</summary>
     procedure SetInteger(const AName: string; AValue: Integer);
+    /// <summary>Sets the value of a boolean setting.</summary>
     procedure SetBoolean(const AName: string; AValue: Boolean);
+    /// <summary>Sets the value of a string setting.</summary>
     procedure SetString(const AName: string; const AValue: string);
     /// <summary>Every setting to its default (the start of M_LoadDefaults)</summary>
     procedure Reset;
@@ -49,6 +57,7 @@ type
     function SaveToText: string;
     /// <summary>gameepisode: 1, 2 or 3 (a value other than 2 and 3 is the game 1)</summary>
     function GetEpisode: Integer;
+    /// <summary>Sets the episode.</summary>
     procedure SetEpisode(AValue: Integer);
     /// <summary>The game that the episode says</summary>
     function GetGameVariant: TGreedGameVariant;
@@ -57,7 +66,9 @@ type
     ///   AGame is 1, 2 or 3 for the one that was found, 0 for none
     /// </summary>
     procedure ApplyCommandLineGame(AGame: Integer);
+    /// <summary>Number of settings.</summary>
     property Count: Integer read GetCount;
+    /// <summary>Current episode.</summary>
     property Episode: Integer read GetEpisode write SetEpisode;
   end;
 

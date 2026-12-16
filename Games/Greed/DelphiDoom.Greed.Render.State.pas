@@ -163,6 +163,7 @@ type
     // ---- the maps of the player that the walls mark (northmap and westmap of the player record) ----
     NorthMap: PByte;
     WestMap: PByte;
+    /// <summary>Creates the render state over the render assets.</summary>
     constructor Create(const AAssets: IGreedRenderAssets);
     destructor Destroy; override;
     /// <summary>SetViewSize: the tables and the registers of a picture of that size</summary>

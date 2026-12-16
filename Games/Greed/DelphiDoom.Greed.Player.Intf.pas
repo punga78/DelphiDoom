@@ -34,19 +34,28 @@ const
 type
   /// <summary>What the rules of the player ask to the rest of the game (the flags and the clocks it keeps)</summary>
   IGreedPlayerContext = interface
+    /// <summary>Tells whether god mode is on.</summary>
     ['{5B3E9A24-7D18-4C60-B2F5-A9E01D847C36}']
     function GetGodMode: Boolean;
     /// <summary>One of the GREED_SE_ values (specialeffect)</summary>
     function GetSpecialEffect: Integer;
+    /// <summary>Tells whether the game is running in network mode.</summary>
     function GetNetMode: Boolean;
+    /// <summary>Returns the current time count.</summary>
     function GetTimeCount: Integer;
     /// <summary>nethurtsoundtime: the net game does not tell the others about each hit</summary>
     function GetNetHurtSoundTime: Integer;
+    /// <summary>Sets the time of the last hurt sound sent over the network.</summary>
     procedure SetNetHurtSoundTime(AValue: Integer);
+    /// <summary>Tells whether god mode is on.</summary>
     property GodMode: Boolean read GetGodMode;
+    /// <summary>Special effect currently active.</summary>
     property SpecialEffect: Integer read GetSpecialEffect;
+    /// <summary>Tells whether the game is running in network mode.</summary>
     property NetMode: Boolean read GetNetMode;
+    /// <summary>Current time count.</summary>
     property TimeCount: Integer read GetTimeCount;
+    /// <summary>Time of the last hurt sound sent over the network.</summary>
     property NetHurtSoundTime: Integer read GetNetHurtSoundTime write SetNetHurtSoundTime;
   end;
 

@@ -113,38 +113,65 @@ type
       const AEvents: IGreedEventRunner; const AHost: IGreedNetHost);
     destructor Destroy; override;
     // IGreedNetStart
+    /// <summary>Begins waiting for the other players to start.</summary>
     procedure BeginWaitStart;
+    /// <summary>Runs one step of the start wait.</summary>
+    /// <returns>True when the wait is over.</returns>
     function WaitStartStep: Boolean;
     // IGreedNetLink
+    /// <summary>Receives the data of the other players.</summary>
     procedure GetData;
+    /// <summary>Sends the data of the local player.</summary>
     procedure SendPlayerData;
+    /// <summary>Handles new data of a player.</summary>
     procedure NewPlayerData;
+    /// <summary>Sends a sprite spawn.</summary>
     procedure SendSpawn(AValue: Integer; AX, AY, AZ, AZAdjust: TGreedFixed; AAngle, AAngle2: Integer;
       AActive: Boolean; ASpawnId: Integer);
+    /// <summary>Sends a sound effect.</summary>
     procedure SoundEffect(ASound, AVariation: Integer; AX, AY: TGreedFixed);
+    /// <summary>Sends an item pickup.</summary>
     procedure ItemPickup(ATileX, ATileY: Integer);
+    /// <summary>Sends a death.</summary>
     procedure Death(ABulletId: Integer);
+    /// <summary>Looks for the player closest to a tile.</summary>
     procedure GetClosestPlayer(ATileX, ATileY: Integer);
+    /// <summary>Sends a door opening.</summary>
     procedure OpenDoor(AX, AY: TGreedFixed);
+    /// <summary>Sends a check of the position in front of the player.</summary>
     procedure CheckHere(ACenterX, ACenterY: TGreedFixed; AAngle: Integer);
+    /// <summary>Sends a bonus item.</summary>
     procedure BonusItem;
+    /// <summary>Pauses the game.</summary>
     procedure Pause;
+    /// <summary>Resumes the game after a pause.</summary>
     procedure UnPause;
+    /// <summary>Sends a text message.</summary>
     procedure SendMessage(const AText: AnsiString);
+    /// <summary>Leaves the network game.</summary>
     procedure QuitGame;
+    /// <summary>Returns the number of players.</summary>
     function GetNumPlayers: Integer;
+    /// <summary>Returns the number of the local player.</summary>
     function GetConsolePlayer: Integer;
+    /// <summary>Tells whether the game is paused.</summary>
     function GetPaused: Boolean;
+    /// <summary>Tells whether the warp jammer is active.</summary>
     function GetWarpJammer: Boolean;
+    /// <summary>Returns the warp jam time.</summary>
     function GetWarpJamTime: Integer;
+    /// <summary>Returns the data of a player.</summary>
     function GetPlayerData(APlayer: Integer): TGreedPlayerEvent;
+    /// <summary>Returns the frag count of a player.</summary>
     function GetFragCount(APlayer: Integer): Integer;
+    /// <summary>Returns the network name of a player.</summary>
     function GetNetName(APlayer: Integer): AnsiString;
     /// <summary>
     ///   NetWarpJam and NetEvent of net.pas: the game of xGreed never calls them (the call of NetEvent in
     ///   RunEvent is a comment, NetWarpJam is not even declared); the packets are read when they arrive
     /// </summary>
     procedure WarpJam;
+    /// <summary>Handles a network event by number.</summary>
     procedure Event(ANumber: Integer);
     /// <summary>playersprites[n]: the sprite that shows another player (GREED_POOL_NIL if there is none)</summary>
     function PlayerSprite(APlayer: Integer): Integer;
