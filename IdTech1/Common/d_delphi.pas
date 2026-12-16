@@ -594,48 +594,6 @@ procedure ZeroMemory(const ADestination: pointer; const ACount: integer);
 //==============================================================================
 procedure FreeAndNil(var AObject);
 
-//==============================================================================
-//
-// StrLCopy
-//
-//==============================================================================
-function StrLCopy(ADestination: PChar; const ASource: PChar; AMaxLength: Cardinal): PChar;
-
-//==============================================================================
-//
-// CopyFile
-//
-//==============================================================================
-procedure CopyFile(const ASourceName, ADestinationName: string);
-
-//==============================================================================
-//
-// IsLongWordInRange
-//
-//==============================================================================
-function IsLongWordInRange(const ATest, ABound1, ABound2: Cardinal): boolean;
-
-//==============================================================================
-//
-// IsFloatInRange
-//
-//==============================================================================
-function IsFloatInRange(const ATest, ABound1, ABound2: float): boolean;
-
-//==============================================================================
-//
-// IsDoubleInRange
-//
-//==============================================================================
-function IsDoubleInRange(const ATest, ABound1, ABound2: double): boolean;
-
-//==============================================================================
-//
-// IsExtendedInRange
-//
-//==============================================================================
-function IsExtendedInRange(const ATest, ABound1, ABound2: Extended): boolean;
-
 type
   union_8b = record
     case integer of
@@ -644,13 +602,6 @@ type
       3: (dwords: array[0..1] of Cardinal);
       4: (smallints: array[0..3] of word);
   end;
-
-//==============================================================================
-//
-// MkDir
-//
-//==============================================================================
-function MkDir(const ADir: string): boolean;
 
 type
   TString = class
@@ -1025,41 +976,6 @@ end;
 procedure FreeAndNil(var AObject);
 begin
   TDelphiRoutines.FreeAndNil(AObject);
-end;
-
-function StrLCopy(ADestination: PChar; const ASource: PChar; AMaxLength: Cardinal): PChar;
-begin
-  Result := TDelphiRoutines.StrLCopy(ADestination, ASource, AMaxLength);
-end;
-
-procedure CopyFile(const ASourceName, ADestinationName: string);
-begin
-  TDelphiRoutines.CopyFile(ASourceName, ADestinationName);
-end;
-
-function IsLongWordInRange(const ATest, ABound1, ABound2: Cardinal): boolean;
-begin
-  Result := TDelphiRoutines.IsLongWordInRange(ATest, ABound1, ABound2);
-end;
-
-function IsFloatInRange(const ATest, ABound1, ABound2: float): boolean;
-begin
-  Result := TDelphiRoutines.IsFloatInRange(ATest, ABound1, ABound2);
-end;
-
-function IsDoubleInRange(const ATest, ABound1, ABound2: double): boolean;
-begin
-  Result := TDelphiRoutines.IsDoubleInRange(ATest, ABound1, ABound2);
-end;
-
-function IsExtendedInRange(const ATest, ABound1, ABound2: Extended): boolean;
-begin
-  Result := TDelphiRoutines.IsExtendedInRange(ATest, ABound1, ABound2);
-end;
-
-function MkDir(const ADir: string): boolean;
-begin
-  Result := TDelphiRoutines.MkDir(ADir);
 end;
 
 //==============================================================================

@@ -120,11 +120,11 @@ var
 begin
   FixFormat;
   LFolder := FSaveFileNames.ResolveName('DATA');
-  MkDir(LFolder);
-  MkDir(LFolder + '\SCREENSHOTS');
-  MkDir(LFolder + '\SCREENSHOTS\TGA');
-  MkDir(LFolder + '\SCREENSHOTS\JPG');
-  MkDir(LFolder + '\SCREENSHOTS\PNG');
+  TDelphiRoutines.MkDir(LFolder);
+  TDelphiRoutines.MkDir(LFolder + '\SCREENSHOTS');
+  TDelphiRoutines.MkDir(LFolder + '\SCREENSHOTS\TGA');
+  TDelphiRoutines.MkDir(LFolder + '\SCREENSHOTS\JPG');
+  TDelphiRoutines.MkDir(LFolder + '\SCREENSHOTS\PNG');
   if AFileName = '' then
   begin
 {$IFDEF DOOM}

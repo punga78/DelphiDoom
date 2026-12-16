@@ -79,11 +79,11 @@ begin
   Result[ssrP_Random] := @TEngineRandomRoutines.P_Random;
   Result[ssrFormat] := @PS_Format;
   Result[ssrIsIntegerInRange] := @TDelphiRoutines.IsIntegerInRange;
-  Result[ssrIsLongWordInRange] := @IsLongWordInRange;
-  Result[ssrIsSingleInRange] := @IsFloatInRange;
-  Result[ssrIsFloatInRange] := @IsFloatInRange;
-  Result[ssrIsDoubleInRange] := @IsDoubleInRange;
-  Result[ssrIsExtendedInRange] := @IsExtendedInRange;
+  Result[ssrIsLongWordInRange] := @TDelphiRoutines.IsLongWordInRange;
+  Result[ssrIsSingleInRange] := @TDelphiRoutines.IsFloatInRange;
+  Result[ssrIsFloatInRange] := @TDelphiRoutines.IsFloatInRange;
+  Result[ssrIsDoubleInRange] := @TDelphiRoutines.IsDoubleInRange;
+  Result[ssrIsExtendedInRange] := @TDelphiRoutines.IsExtendedInRange;
   Result[ssrIFI] := @PS_IFI;
   Result[ssrIFF] := @PS_IFF;
   Result[ssrIFS] := @PS_IFS;

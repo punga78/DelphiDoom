@@ -125,9 +125,9 @@ begin
       else
       begin
         LPath := TArgvRoutines.M_SaveFileName('DATA\');
-        MkDir(LPath);
+        TDelphiRoutines.MkDir(LPath);
         LPath := LPath + 'BSP\';
-        MkDir(LPath);
+        TDelphiRoutines.MkDir(LPath);
         LGwaFile := LPath + TDelphiRoutines.fname(LGwaFile);
         if TDelphiRoutines.fexists(LGwaFile) then
           Result := LGwaFile

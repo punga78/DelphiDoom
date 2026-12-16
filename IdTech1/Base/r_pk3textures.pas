@@ -292,9 +292,9 @@ begin
   if LFlatNames.Count > 0 then
   begin
     LPatchFileName := TArgvRoutines.M_SaveFileName('DATA\');
-    MkDir(LPatchFileName);
+    TDelphiRoutines.MkDir(LPatchFileName);
     LPatchFileName := LPatchFileName + 'WADS\';
-    MkDir(LPatchFileName);
+    TDelphiRoutines.MkDir(LPatchFileName);
     LPatchFileName := LPatchFileName + 'pk3tex_' + TDelphiRoutines.uitoa(pk3_pakfiles.GlobalHash) + '_' +
       TDelphiRoutines.itoa(pk3_hash.Compute(LTextureNames.Text)) + '.wad';
     // Check if the texture cache exists
@@ -311,9 +311,9 @@ begin
     end;
 
     LFlatFileName := TArgvRoutines.M_SaveFileName('DATA\');
-    MkDir(LFlatFileName);
+    TDelphiRoutines.MkDir(LFlatFileName);
     LFlatFileName := LFlatFileName + 'WADS\';
-    MkDir(LFlatFileName);
+    TDelphiRoutines.MkDir(LFlatFileName);
     LFlatFileName := LFlatFileName + 'pk3flat_' + TDelphiRoutines.uitoa(pk3_pakfiles.GlobalHash) + '_' +
       TDelphiRoutines.itoa(pk3_hash.Compute(LFlatNames.Text)) + '.wad';
     // Check if the flat cache exists

@@ -552,7 +552,7 @@ begin
     // compose the full path by concatenating with savedir
     compositedir := M_SafeFilePath(savedir, M_MakeStrifeSaveDir(i, ''));
 
-    if not MkDir(compositedir) then
+    if not TDelphiRoutines.MkDir(compositedir) then
       I_Warning('M_CreateSaveDirs(): Can not create directory %s'#13#10, [compositedir]);
   end;
 end;

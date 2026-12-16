@@ -646,11 +646,11 @@ var
   LPath: string;
 begin
   LPath := 'DATA';
-  MkDir(TArgvRoutines.M_SaveFileName(LPath));
+  TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName(LPath));
   LPath := LPath + '\SAVES';
-  MkDir(TArgvRoutines.M_SaveFileName(LPath));
+  TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName(LPath));
   LPath := LPath + '\' + savepath;
-  MkDir(TArgvRoutines.M_SaveFileName(LPath));
+  TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName(LPath));
   Result := 'DATA\SAVES\' + savepath + '\';
 end;
 

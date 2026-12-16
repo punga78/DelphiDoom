@@ -2336,7 +2336,7 @@ begin
     begin
       sprintf(LDestName, _SAVEGAMEMAP, [SAVEPATH, ADestSlot, TDelphiRoutines.IntToStrZfill(2, LI)]);
       LDestName := TArgvRoutines.M_SaveFileName(LDestName);
-      CopyFile(LSourceName, LDestName);
+      TDelphiRoutines.CopyFile(LSourceName, LDestName);
     end;
   end;
   sprintf(LSourceName, _SAVEGAMENAME, [SAVEPATH, ASourceSlot]);
@@ -2345,7 +2345,7 @@ begin
   begin
     sprintf(LDestName, _SAVEGAMENAME, [SAVEPATH, ADestSlot]);
     LDestName := TArgvRoutines.M_SaveFileName(LDestName);
-    CopyFile(LSourceName, LDestName);
+    TDelphiRoutines.CopyFile(LSourceName, LDestName);
   end;
   sprintf(LSourceName, _SAVEGLOBALSNAME, [SAVEPATH, ASourceSlot]);
   LSourceName := TArgvRoutines.M_SaveFileName(LSourceName);
@@ -2353,7 +2353,7 @@ begin
   begin
     sprintf(LDestName, _SAVEGLOBALSNAME, [SAVEPATH, ADestSlot]);
     LDestName := TArgvRoutines.M_SaveFileName(LDestName);
-    CopyFile(LSourceName, LDestName);
+    TDelphiRoutines.CopyFile(LSourceName, LDestName);
   end;
 end;
 

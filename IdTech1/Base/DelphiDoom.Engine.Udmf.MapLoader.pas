@@ -337,9 +337,9 @@ begin
 
   LTextLump := LMapLump + 1;
   LWadFileName := FSaveFileNames.ResolveName('DATA\');
-  MkDir(LWadFileName);
+  TDelphiRoutines.MkDir(LWadFileName);
   LWadFileName := LWadFileName + 'WADS\';
-  MkDir(LWadFileName);
+  TDelphiRoutines.MkDir(LWadFileName);
   LWadFileName := LWadFileName + AMapName + '_' + FLumps.Crc32Of(LTextLump) + '.wad';
 
   LConverted := FConverter.Convert(FLumps.TextOf(LTextLump));
