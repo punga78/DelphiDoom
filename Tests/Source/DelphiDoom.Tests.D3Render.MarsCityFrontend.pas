@@ -97,6 +97,8 @@ const
   SMapName = 'maps/game/mars_city1';
   // pm_normalviewheight of the player
   EYE_HEIGHT = 68;
+  // the folder of the scenario of mars_city1 for the harness of the light flow (outside the repository)
+  SFlowFolderVariable = 'DD_D3RENDER_FLOW_FOLDER';
 
 function ReadEntry(const AZip: TZipFile; const AName: string): AnsiString;
 var
@@ -836,8 +838,14 @@ begin
     LEmpty, LNotSubset]));
   Assert.IsTrue(LFlowLights > 0);
 
-  // the oracle: the scenario for Build-Harness-Light.ps1 (-External) and, once the harness wrote it, its golden
-  LFolder := TPath.Combine(TPath.GetTempPath, 'dd255flow');
+  // the oracle, only on request (the scenario holds the commercial .proc): the scenario for Build-Harness-Light.ps1
+  // (-External, the same folder) and, once the harness wrote it, its golden
+  LFolder := GetEnvironmentVariable(SFlowFolderVariable);
+  if LFolder = '' then
+  begin
+    System.Writeln('mars_city1 light flow: no comparison with the C++ (set ' + SFlowFolderVariable + ')');
+    Exit;
+  end;
   LScenario := TPath.Combine(LFolder, 'mars_city1.scn');
   LNewScenario := TPath.Combine(LFolder, 'mars_city1.new');
   LGoldenFile := TPath.Combine(LFolder, 'mars_city1.golden.txt');

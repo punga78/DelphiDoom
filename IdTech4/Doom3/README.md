@@ -66,8 +66,8 @@ La quarta riga (sesta fetta) conta le luci del mondo e i loro riferimenti alle a
 flusso dei portali (`FlowLightThroughPortals`: prelight e materiale che fa ombra), i modelli presentati con la chiave
 `skin` e le passate del comando di disegno delle 8 viste (`TD3DrawViewPlan`). Su `mars_city1` a 600 fotogrammi, uguale
 a Win32 e Win64: 465 luci, 643 riferimenti; 259 passate dal flusso (395 riferimenti, 10 con un'area due volte); 5
-modelli con skin; 173 passate di disegno (41 luci disegnate, nessuna di nebbia o di fusione). Le tre righe di prima non
-cambiano: il flusso non toglie dalle 8 viste nessuna luce, superficie o ombra.
+modelli con skin; 173 passate di disegno (41 luci disegnate, nessuna di nebbia o di fusione). Le tre righe di prima hanno
+gli stessi totali di prima del flusso (si confrontano solo i totali, non le liste).
 
 Il suono (`IdTech4\D3Sound`) gira su un dispositivo **nullo**: nessuna scheda audio, i blocchi di 4096 campioni
 stereo sono mescolati e contati, non ascoltati. Il tempo del mixaggio avanza di 16 ms a ogni tic (non con l'orologio

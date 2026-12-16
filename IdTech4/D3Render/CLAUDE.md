@@ -139,9 +139,11 @@ mover), creato da `TD3GameComposition`.
 - **Parita'**: `Build-Harness-Light.ps1` compila anche i veri `FloodLightThroughArea_r`, `FlowLightThroughPortals`,
   `ParseInterAreaPortals`, `ParseNodes` e `portalStack_t`; il driver legge un `.proc` (`proc <file>`) e piu' luci
   (`light`, `prelight`, `casts`). Le 5 golden della quinta fetta sono rimaste identiche. Scenario `lightflow\ring`
-  (quattro stanze ad anello, 9 luci), interi uguali. **mars_city1**: il test `MarsCityFrontend` scrive
-  `%TEMP%\dd255flow\mars_city1.scn` e `.proc` (mai nel repository), lo script con `-External` (predefinito quella
-  cartella) scrive il golden accanto, il test lo confronta al giro dopo: **1558 righe uguali a Win32 e Win64**.
+  (quattro stanze ad anello, 9 luci), interi uguali. **mars_city1**, solo a richiesta: con
+  `DD_D3RENDER_FLOW_FOLDER=<cartella>` (fuori dal repository: contiene il `.proc` commerciale) il test
+  `MarsCityFrontend` vi scrive `mars_city1.scn` e `.proc`, lo script (`-External`, predefinito la stessa variabile)
+  scrive il golden accanto, il test lo confronta al giro dopo: **1558 righe uguali a Win32 e Win64**. Senza la
+  variabile il test stampa solo i conteggi prima e dopo. Cancellare la cartella dopo la prova.
   Trappole del driver: l'idlib vuole `Swap_Init`, `idStr::InitMemory` e `idLib::common` prima del lexer (senza:
   violazione di accesso in `LoadMemory`), e vieta `strncmp` (macro `use_idStr_Cmpn`).
 - **Passate di disegno** (`TD3DrawViewPlan`, tipi in `DrawPass.Types`): l'ordine di `RB_STD_DrawView` con ARB2 e

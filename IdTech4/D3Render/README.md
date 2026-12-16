@@ -47,8 +47,10 @@ Quinta fetta: le **luci proiettate** hanno il volume dell'originale (`R_SetLight
 frustum d'ombra; i piani delle luci puntiformi sono quelli di `R_SetLightFrustum` (ordine -x, -y, +x, +y, -z, +z). Una
 **luce di nebbia** chiude i portali che contiene (`R_CreateLightDefFogPortals`) quando la nebbia e' fitta per tutto il
 portale (`PortalIsFoggedOut`, densita' dal registro alfa del primo stadio: `ID3RenderFogMaterial`); nebbia e fusione
-non aggiungono luce ne' ombre (decisione gia' della seconda fetta) e la vista ne riceve piano di nebbia e triangoli del
-volume (`TD3SceneLight`). Il **gioco presenta** luci e modelli al mondo dopo ogni fotogramma (`TD3RenderPresenter` di
+non fanno ombre e restano nella vista anche se nessuno stadio aggiunge luce; come nell'originale hanno le loro
+superfici di luce (globali e locali: le disegnano `RB_FogPass`/`RB_BlendLight`, sesta fetta, provato dal test
+`Frontend` con una luce di nebbia e una di fusione) e la vista ne riceve piano di nebbia e triangoli del volume
+(`TD3SceneLight`). Il **gioco presenta** luci e modelli al mondo dopo ogni fotogramma (`TD3RenderPresenter` di
 `IdTech4\D3Game`); `Doom3 -headless` conta cio' che ne fa il frontend (`TD3RenderSummary`).
 
 ```pascal
@@ -180,7 +182,7 @@ LParametri.CustomSkin := 'skins/rosso';              // entita' con skin (idDecl
 
 ## Prove
 
-`Tests\DelphiDoom.Tests.D3Render` (113 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+`Tests\DelphiDoom.Tests.D3Render` (115 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
 
 - **Flusso delle luci nei portali, parita' col C++ vero** (sesta fetta, `DelphiDoom.Tests.D3Render.LightFlowParity`):
   `Build-Harness-Light.ps1` compila anche i veri `FloodLightThroughArea_r`, `FlowLightThroughPortals`,
@@ -190,7 +192,8 @@ LParametri.CustomSkin := 'skins/rosso';              // entita' con skin (idDecl
   girata): righe `LIGHT`, `REF` nell'ordine di `AddLightRefToArea`, `AREA`, **uguali**; il primo flusso (0 3 2 1 2)
   era stato ricavato a mano prima del harness. Le 5 golden della quinta fetta sono rimaste identiche. **mars_city1**:
   `MarsCityFrontend.DovrebbeFarFluireLeLuciConIlPrelightAttraversoIPortali` scrive le 460 luci e il `.proc` in
-  `%TEMP%\dd255flow` (mai nel repository), il harness (`-External`) scrive il golden, il test lo confronta: **1558
+  `DD_D3RENDER_FLOW_FOLDER` (solo se la variabile c'e'; mai nel repository), il harness (`-External`) scrive il
+  golden, il test lo confronta: **1558
   righe uguali a Win32 e Win64**. Prima e dopo (mondo con `r_useLightPortalFlow` 0): 638 riferimenti col flusso
   contro 672 col poliedro; delle 259 luci con prelight, 380 aree distinte contro 429, 44 con meno aree, 4 con piu'
   aree, 211 uguali, 10 con un'area due volte, 1 senza aree (origine fuori da ogni area: il poliedro gliene dava), 6

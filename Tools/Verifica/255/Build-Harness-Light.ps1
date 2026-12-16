@@ -18,7 +18,8 @@ param(
 	[string]$Work = (Join-Path $env:TEMP 'dd255light'),
 	[switch]$NoBuild,
 	[string]$Only = '',
-	[string]$External = (Join-Path $env:TEMP 'dd255flow')
+	# the folder DelphiDoom.Tests.D3Render writes the scenario of mars_city1 in (DD_D3RENDER_FLOW_FOLDER)
+	[string]$External = $env:DD_D3RENDER_FLOW_FOLDER
 )
 
 $ErrorActionPreference = 'Continue'
@@ -112,7 +113,7 @@ foreach ($set in $sets) {
 		Write-Host ("{0,-28} {1,6} lines" -f $name, (Get-Content $golden | Measure-Object -Line).Lines)
 	}
 }
-if (Test-Path $External) {
+if ($External -and (Test-Path $External)) {
 	foreach ($scn in Get-ChildItem (Join-Path $External '*.scn') | Sort-Object Name) {
 		$golden = [IO.Path]::ChangeExtension($scn.FullName, '.golden.txt')
 		& $exe $scn.FullName $golden
