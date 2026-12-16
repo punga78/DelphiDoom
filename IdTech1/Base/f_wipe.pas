@@ -36,7 +36,8 @@ interface
 
 uses
   d_delphi,
-  DelphiDoom.Imaging.Intf;
+  DelphiDoom.Imaging.Intf,
+  DelphiDoom.Engine.Renderer.Wipe.Intf;
 
 type
   // The wipe of a game that does not melt the screen (Radix fades): it draws on dest (count pixels)
@@ -55,6 +56,8 @@ type
   );
 
 {$IFDEF OPENGL}
+// the buffer the melt draws on in OpenGL (TEngineGlRendererWipe), loaded as a texture by
+// TEngineGlFrameEnder; Strife's f_fade declares the same names (issue #252, slice 4)
 var
   WIPESCREENWIDTH: integer;
   WIPESCREENHEIGHT: integer;
@@ -71,14 +74,14 @@ type
   /// </summary>
   TWipeRoutines = class sealed
   strict private
-{$IFDEF OPENGL}
-    class function wipe_glsize(const AValue: integer): integer; static;
-{$ENDIF}
+    class procedure wipe_CheckRenderer; static;
     class procedure wipe_initMelt; static;
     class procedure wipe_exitMelt; static;
   public
     /// <summary>Receives the melt from the composition root</summary>
     class procedure wipe_Configure(const AMelt: IImagingMeltWipe); static;
+    /// <summary>Receives what the wipe asks of the renderer (issue #252, slice 4)</summary>
+    class procedure wipe_ConfigureRenderer(const ARenderer: IEngineRendererWipe); static;
     /// <summary>Reads the screen the wipe starts from</summary>
     class procedure wipe_StartScreen; static;
     /// <summary>Reads the screen the wipe ends on</summary>
@@ -97,6 +100,8 @@ implementation
 
 uses
   doomdef,
+  // no name of gl_main, i_video and Imaging.Types is used any more: they stay so that the order
+  // of initialization of the units does not change (issue #252, slice 4)
 {$IFDEF OPENGL}
   gl_main,
 {$ELSE}
@@ -128,6 +133,8 @@ type
 
 var
   melt_wipe: IImagingMeltWipe = nil;
+  // given by the composition root (wipe_ConfigureRenderer)
+  renderer_wipe: IEngineRendererWipe = nil;
 
 //==============================================================================
 //
@@ -139,20 +146,26 @@ begin
   melt_wipe := AMelt;
 end;
 
-{$IFDEF OPENGL}
+//==============================================================================
+//
+// wipe_ConfigureRenderer
+//
+//==============================================================================
+class procedure TWipeRoutines.wipe_ConfigureRenderer(const ARenderer: IEngineRendererWipe);
+begin
+  renderer_wipe := ARenderer;
+end;
 
 //==============================================================================
 //
-// wipe_glsize
+// wipe_CheckRenderer
 //
 //==============================================================================
-class function TWipeRoutines.wipe_glsize(const AValue: integer): integer;
+class procedure TWipeRoutines.wipe_CheckRenderer;
 begin
-  result := 1;
-  while result < AValue do
-    result := result * 2;
+  if not Assigned(renderer_wipe) then
+    I_Error('wipe_CheckRenderer(): wipe_ConfigureRenderer() has not been called');
 end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -160,27 +173,12 @@ end;
 //
 //==============================================================================
 class procedure TWipeRoutines.wipe_initMelt;
-var
-  LSettings: TImagingWipeSettings;
 begin
   if not Assigned(melt_wipe) then
     I_Error('wipe_initMelt(): wipe_Configure() has not been called');
+  wipe_CheckRenderer;
 
-  LSettings.Width := SCREENWIDTH;
-  LSettings.Height := SCREENHEIGHT;
-{$IFDEF OPENGL}
-  WIPESCREENWIDTH := wipe_glsize(SCREENWIDTH);
-  WIPESCREENHEIGHT := wipe_glsize(SCREENHEIGHT);
-  if not Assigned(w_screen32) then
-    w_screen32 := TDelphiRoutines.malloc(WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
-  LSettings.DestinationPitch := WIPESCREENWIDTH;
-  LSettings.AlphaMask := $FF000000;
-  melt_wipe.StartOnBuffers(LSettings, @TWipeData.wipe_scr_start[0], @TWipeData.wipe_scr_end[0], @w_screen32[0]);
-{$ELSE}
-  LSettings.DestinationPitch := SCREENWIDTH;
-  LSettings.AlphaMask := 0;
-  melt_wipe.StartOnBuffers(LSettings, @TWipeData.wipe_scr_start[0], @TWipeData.wipe_scr_end[0], @TVideoDataRoutines.screen32[0]);
-{$ENDIF}
+  renderer_wipe.StartMelt(melt_wipe, TWipeData.wipe_scr_start, TWipeData.wipe_scr_end);
 end;
 
 //==============================================================================
@@ -215,15 +213,9 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_StartScreen;
 begin
+  wipe_CheckRenderer;
   TWipeData.wipe_scr_start := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-{$IFDEF OPENGL}
-  TGlMainRoutines.I_ReadScreen32(TWipeData.wipe_scr_start);
-{$ELSE}
-  TVideoOutputRoutines.I_ReadScreen32(TWipeData.wipe_scr_start);
-{$ENDIF}
-{$IFDEF OPENGL}
-  TGlMainRoutines.I_ReverseScreen(TWipeData.wipe_scr_start);
-{$ENDIF}
+  renderer_wipe.ReadScreen(TWipeData.wipe_scr_start);
 end;
 
 //==============================================================================
@@ -233,15 +225,9 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_EndScreen;
 begin
+  wipe_CheckRenderer;
   TWipeData.wipe_scr_end := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-{$IFDEF OPENGL}
-  TGlMainRoutines.I_ReadScreen32(TWipeData.wipe_scr_end);
-{$ELSE}
-  TVideoOutputRoutines.I_ReadScreen32(TWipeData.wipe_scr_end);
-{$ENDIF}
-{$IFDEF OPENGL}
-  TGlMainRoutines.I_ReverseScreen(TWipeData.wipe_scr_end);
-{$ENDIF}
+  renderer_wipe.ReadScreen(TWipeData.wipe_scr_end);
 end;
 
 //==============================================================================
@@ -261,13 +247,11 @@ end;
 //
 //==============================================================================
 class function TWipeRoutines.wipe_Ticker(ATicks: integer): boolean;
-{$IFNDEF OPENGL}
 var
   LFirst: boolean;
-{$ENDIF}
 begin
-{$IFNDEF OPENGL}
-  if Assigned(TWipeData.wipe_custom) then
+  wipe_CheckRenderer;
+  if Assigned(TWipeData.wipe_custom) and renderer_wipe.RunsCustomWipe then
   begin
     LFirst := not TWipeData.wiping;
     TWipeData.wiping := true;
@@ -280,7 +264,6 @@ begin
     result := not TWipeData.wiping;
     exit;
   end;
-{$ENDIF}
 
   // initial stuff
   if not TWipeData.wiping then

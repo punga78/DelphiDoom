@@ -1207,6 +1207,8 @@ uses
   DelphiDoom.Engine.Renderer.Palette in '..\Base\DelphiDoom.Engine.Renderer.Palette.pas',
   DelphiDoom.Engine.Renderer.Hud.Intf in '..\Base\DelphiDoom.Engine.Renderer.Hud.Intf.pas',
   DelphiDoom.Engine.Renderer.Hud in '..\Base\DelphiDoom.Engine.Renderer.Hud.pas',
+  DelphiDoom.Engine.Renderer.Wipe.Intf in '..\Base\DelphiDoom.Engine.Renderer.Wipe.Intf.pas',
+  DelphiDoom.Engine.Renderer.Wipe in '..\Base\DelphiDoom.Engine.Renderer.Wipe.pas',
   DelphiDoom.Engine.Screenshot.Intf in '..\Base\DelphiDoom.Engine.Screenshot.Intf.pas',
   DelphiDoom.Engine.Screenshot.Service in '..\Base\DelphiDoom.Engine.Screenshot.Service.pas',
   DelphiDoom.Engine.Platform.Intf in '..\Base\DelphiDoom.Engine.Platform.Intf.pas',

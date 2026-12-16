@@ -235,6 +235,10 @@ uses
   DelphiDoom.Engine.GlRendererMenu,
   DelphiDoom.Engine.GlRendererPalette,
   DelphiDoom.Engine.GlRendererHud,
+{$IFNDEF STRIFE}
+  // Strife fades (f_fade) instead of melting: no f_wipe
+  DelphiDoom.Engine.GlRendererWipe,
+{$ENDIF}
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -248,6 +252,9 @@ uses
   DelphiDoom.Engine.Renderer.Menu,
   DelphiDoom.Engine.Renderer.Palette,
   DelphiDoom.Engine.Renderer.Hud,
+{$IFNDEF STRIFE}
+  DelphiDoom.Engine.Renderer.Wipe,
+{$ENDIF}
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -1282,6 +1289,12 @@ begin
 {$IFNDEF STRIFE}
   // Strife fades (f_fade) instead of melting
   TWipeRoutines.wipe_Configure(TImagingFactory.CreateMeltWipe(TEngineImagingRandom.Create(ARandom)));
+  // how the wipe reads the screen and where the melt draws
+{$IFDEF OPENGL}
+  TWipeRoutines.wipe_ConfigureRenderer(TEngineGlRendererWipe.Create);
+{$ELSE}
+  TWipeRoutines.wipe_ConfigureRenderer(TEngineRendererWipe.Create);
+{$ENDIF}
 {$ENDIF}
 {$IFNDEF OPENGL}
   TRendererCacheFlats.R_ConfigureFlatCache(TImagingFactory.CreateSpanGrower);
