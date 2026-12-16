@@ -1137,7 +1137,7 @@ var
   ext: string;
   i: integer;
 begin
-  printf('  Found external voxel %s'#13#10, [name]);
+  TDelphiRoutines.printf('  Found external voxel %s'#13#10, [name]);
 
   ext := TDelphiRoutines.strupper(TDelphiRoutines.fext(name));
   frames := TDPointerList.Create;

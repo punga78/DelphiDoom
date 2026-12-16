@@ -258,7 +258,7 @@ var
 begin
   if parm = '' then
   begin
-    printf('Current setting: interpolate = %s.'#13#10, [truefalseStrings[interpolate]]);
+    TDelphiRoutines.printf('Current setting: interpolate = %s.'#13#10, [truefalseStrings[interpolate]]);
     exit;
   end;
 
@@ -283,7 +283,7 @@ var
 begin
   if parm = '' then
   begin
-    printf('Current setting: interpolateoncapped = %s.'#13#10, [truefalseStrings[interpolateoncapped]]);
+    TDelphiRoutines.printf('Current setting: interpolateoncapped = %s.'#13#10, [truefalseStrings[interpolateoncapped]]);
     exit;
   end;
 

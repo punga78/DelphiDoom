@@ -47,6 +47,10 @@ type
     class procedure realloc(var APointer: Pointer; const AOldSize, ANewSize: Integer); static;
     /// <summary>The strupper of d_delphi (issue #273: no free delegate any more in the real unit)</summary>
     class function strupper(const AText: string): string; static;
+    /// <summary>The printf of d_delphi (issue #275: no free routine any more in the real unit); writes in EventLog</summary>
+    class procedure printf(const AText: string); overload; static;
+    /// <summary>The formatted printf of d_delphi (issue #275)</summary>
+    class procedure printf(const AFmt: string; const AArgs: array of const); overload; static;
   end;
 
 var
@@ -59,8 +63,6 @@ procedure realloc(var P: Pointer; const OldSize, NewSize: Integer);
 /// <summary>Writes a line in EventLog (the shims of the units that the scene calls use it to be seen)</summary>
 procedure ShimEvent(const AText: string);
 
-procedure printf(const str: string); overload;
-procedure printf(const Fmt: string; const Args: array of const); overload;
 function strupper(const S: string): string;
 function tan(const x: extended): extended;
 function StringVal(const Str: PAnsiChar): string;
@@ -106,15 +108,15 @@ begin
     EventLog.Add(AText);
 end;
 
-procedure printf(const str: string);
+class procedure TDelphiRoutines.printf(const AText: string);
 begin
   if Assigned(EventLog) then
-    EventLog.Add('printf ' + StringReplace(str, #13#10, '|', [rfReplaceAll]));
+    EventLog.Add('printf ' + StringReplace(AText, #13#10, '|', [rfReplaceAll]));
 end;
 
-procedure printf(const Fmt: string; const Args: array of const);
+class procedure TDelphiRoutines.printf(const AFmt: string; const AArgs: array of const);
 begin
-  printf(Format(Fmt, Args));
+  TDelphiRoutines.printf(Format(AFmt, AArgs));
 end;
 
 function tan(const x: extended): extended;

@@ -7901,7 +7901,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  sprintf(arr, '%s[%d]', [actor.state.params.StrVal[0], actor.state.params.IntVal[1]]);
+  TDelphiRoutines.sprintf(arr, '%s[%d]', [actor.state.params.StrVal[0], actor.state.params.IntVal[1]]);
   TMobjParamRoutines.P_SetMobjCustomParam(actor, arr, actor.state.params.IntVal[2]);
 end;
 

@@ -500,7 +500,7 @@ end;
 //==============================================================================
 class procedure TGlMainRoutines.GL_InitGraphics;
 begin
-  printf('GL_InitGraphics: Initializing OpenGL.'#13#10);
+  TDelphiRoutines.printf('GL_InitGraphics: Initializing OpenGL.'#13#10);
 
   if not Assigned(gl_windowmessages) then
     I_Error(SMissingWindowMessages);

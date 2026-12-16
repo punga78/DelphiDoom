@@ -660,7 +660,7 @@ begin
       exit;
     end;
 
-    printf(' parsing file %s'#13#10, [LFoundName]);
+    TDelphiRoutines.printf(' parsing file %s'#13#10, [LFoundName]);
     DEH_ApplyList(LLines);
 
   finally
@@ -702,7 +702,7 @@ begin
   LLines := DEH_CurrentSettings;
   try
     for LIndex := 0 to LLines.Count - 1 do
-      printf('%s'#13#10, [LLines[LIndex]]);
+      TDelphiRoutines.printf('%s'#13#10, [LLines[LIndex]]);
   finally
     LLines.Free;
   end;
@@ -745,7 +745,7 @@ begin
   try
     LLines.Text := DEH_CurrentActordef;
     for LIndex := 0 to LLines.Count - 1 do
-      printf('%s'#13#10, [LLines[LIndex]]);
+      TDelphiRoutines.printf('%s'#13#10, [LLines[LIndex]]);
   finally
     LLines.Free;
   end;
@@ -788,7 +788,7 @@ begin
   try
     LLines.Text := DEH_CurrentWeapondef;
     for LIndex := 0 to LLines.Count - 1 do
-      printf('%s'#13#10, [LLines[LIndex]]);
+      TDelphiRoutines.printf('%s'#13#10, [LLines[LIndex]]);
   finally
     LLines.Free;
   end;
@@ -831,7 +831,7 @@ begin
   try
     LLines.Text := DEH_CurrentStateOwners;
     for LIndex := 0 to LLines.Count - 1 do
-      printf('%s'#13#10, [LLines[LIndex]]);
+      TDelphiRoutines.printf('%s'#13#10, [LLines[LIndex]]);
   finally
     LLines.Free;
   end;
@@ -858,7 +858,7 @@ var
   LIndex: integer;
 begin
   for LIndex := 0 to DEH_ActionCount - 1 do
-    printf('A_%s'#13#10, [DEH_ActionRegistry.Entry(LIndex).Name]);
+    TDelphiRoutines.printf('A_%s'#13#10, [DEH_ActionRegistry.Entry(LIndex).Name]);
 end;
 
 //==============================================================================

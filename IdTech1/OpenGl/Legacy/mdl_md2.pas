@@ -103,7 +103,7 @@ var
   bytes: TBytes;
 begin
   Inherited;
-  printf('  Found external model %s'#13#10, [name]);
+  TDelphiRoutines.printf('  Found external model %s'#13#10, [name]);
   fname := name;
   fNumFrames := 0;
   fNumVertexes := 0;
@@ -241,7 +241,7 @@ var
   coord: PGLTexcoord;
 begin
 {$IFDEF DEBUG}
-  printf('gametic=%d, frm1=%d, frm2=%d, offset=%2.2f'#13#10, [TGameSession.GameTic, frm1, frm2, offset]);
+  TDelphiRoutines.printf('gametic=%d, frm1=%d, frm2=%d, offset=%2.2f'#13#10, [TGameSession.GameTic, frm1, frm2, offset]);
 {$ENDIF}
   if (frm1 = frm2) or (frm2 < 0) or (offset < 0.01) then
   begin

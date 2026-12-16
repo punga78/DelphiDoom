@@ -174,7 +174,7 @@ begin
     begin
       if (oldCluster >= 1) and (oldCluster <= 5) then
       begin
-        sprintf(msgLumpName, 'clus%dmsg', [oldCluster]);
+        TDelphiRoutines.sprintf(msgLumpName, 'clus%dmsg', [oldCluster]);
         HubText := TWadRoutines.W_TextLumpName(msgLumpName);
         msgSize := Length(HubText);
         if msgSize >= MAX_INTRMSN_MESSAGE_SIZE then
@@ -484,9 +484,9 @@ begin
   if not ((val < -9) and (wrapThresh < 1000)) then
   begin
     if val >= wrapThresh then
-      sprintf(buff, '%d', [val mod wrapThresh])
+      TDelphiRoutines.sprintf(buff, '%d', [val mod wrapThresh])
     else
-      sprintf(buff, '%d', [val]);
+      TDelphiRoutines.sprintf(buff, '%d', [val]);
   end
   else
     buff := 'XX';
@@ -505,9 +505,9 @@ begin
   if not ((val < -9) and (wrapThresh < 1000)) then
   begin
     if val >= wrapThresh then
-      sprintf(buff, '%d', [val mod wrapThresh])
+      TDelphiRoutines.sprintf(buff, '%d', [val mod wrapThresh])
     else
-      sprintf(buff, '%d', [val]);
+      TDelphiRoutines.sprintf(buff, '%d', [val]);
   end
   else
     buff := 'XX';

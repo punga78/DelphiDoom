@@ -242,7 +242,7 @@ end;
 
 procedure TEngineVideoModeHost.Print(const AMessage: string);
 begin
-  printf(AMessage);
+  TDelphiRoutines.printf(AMessage);
 end;
 
 end.

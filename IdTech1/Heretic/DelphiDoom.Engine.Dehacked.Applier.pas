@@ -170,9 +170,9 @@ var
     begin
       if TMainRoutines.devparm then
       begin
-        printf('DEH_Parse(): Expanding mobjinfo table...'#13#10);
+        TDelphiRoutines.printf('DEH_Parse(): Expanding mobjinfo table...'#13#10);
         if section.Reference.Name <> '' then
-          printf('             Adding %s mobj'#13#10, [section.Reference.Name]);
+          TDelphiRoutines.printf('             Adding %s mobj'#13#10, [section.Reference.Name]);
       end;
       mobj_no := TInfoCommonRoutines.Info_GetNewMobjInfo;
       TInfoCommonRoutines.Info_SetMobjName(mobj_no, section.Reference.Name);
@@ -365,7 +365,7 @@ var
     begin
       state_no := section.Reference.Number + deh_initialstates;
       if TMainRoutines.devparm then
-        printf('DEH_Parse(): Expanding states table, new state number found: %d'#13#10, [state_no]);
+        TDelphiRoutines.printf('DEH_Parse(): Expanding states table, new state number found: %d'#13#10, [state_no]);
     end
     else
     begin

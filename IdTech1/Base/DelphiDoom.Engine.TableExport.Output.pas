@@ -52,7 +52,7 @@ uses
 
 procedure TEngineExportOutput.Print(const AText: string);
 begin
-  printf('%s', [AText]);
+  TDelphiRoutines.printf('%s', [AText]);
 end;
 
 function TEngineExportOutput.SaveFileName(const AName: string): string;

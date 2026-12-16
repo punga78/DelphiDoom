@@ -373,7 +373,7 @@ var
 begin
   if AFirst = '' then
   begin
-    printf('Please specify the names of the %s variables to display.'#13#10, [ADescription]);
+    TDelphiRoutines.printf('Please specify the names of the %s variables to display.'#13#10, [ADescription]);
     Exit;
   end;
 
@@ -383,13 +383,13 @@ begin
     if LName <> '' then
     begin
       if AVariables.HasString(LName) then
-        printf('[%s]=%s'#13#10, [LName, AVariables.StrVal[LName]])
+        TDelphiRoutines.printf('[%s]=%s'#13#10, [LName, AVariables.StrVal[LName]])
       else if AVariables.HasInteger(LName) then
-        printf('[%s]=%d'#13#10, [LName, AVariables.IntVal[LName]])
+        TDelphiRoutines.printf('[%s]=%d'#13#10, [LName, AVariables.IntVal[LName]])
       else if AVariables.HasFloat(LName) then
-        printf('[%s]=%2.3f'#13#10, [LName, AVariables.FloatVal[LName]])
+        TDelphiRoutines.printf('[%s]=%2.3f'#13#10, [LName, AVariables.FloatVal[LName]])
       else
-        printf('[%s] - (undeclared %s variable)'#13#10, [LName, ADescription]);
+        TDelphiRoutines.printf('[%s] - (undeclared %s variable)'#13#10, [LName, ADescription]);
     end;
     LNames := TDelphiRoutines.strtrim(LRest);
   until LNames = '';
@@ -425,7 +425,7 @@ class procedure TScriptGlobalImports.CmdSetVar(const AFirst, ASecond: string; co
 begin
   if AFirst = '' then
   begin
-    printf('Please specify the names of the %s variable to set.'#13#10, [ADescription]);
+    TDelphiRoutines.printf('Please specify the names of the %s variable to set.'#13#10, [ADescription]);
     Exit;
   end;
 

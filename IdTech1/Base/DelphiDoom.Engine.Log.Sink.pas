@@ -35,9 +35,9 @@ procedure TEngineLogSink.Write(AChannel: TLogChannel; const AText: string);
 begin
   case AChannel of
     TLogChannel.Output:
-      printf(AText);
+      TDelphiRoutines.printf(AText);
     TLogChannel.ErrorFile:
-      fprintf(TIoRoutines.stderr, AText);
+      TDelphiRoutines.fprintf(TIoRoutines.stderr, AText);
     TLogChannel.Dialog:
       TIoRoutines.I_IOErrorMessageBox(AText);
   end;

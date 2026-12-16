@@ -102,7 +102,7 @@ procedure TEngineGlInitializer.InitExtensions(const AExtensions: TDStringList);
 begin
   gl_texture_filter_anisotropic := AExtensions.IndexOf('GL_EXT_TEXTURE_FILTER_ANISOTROPIC') > -1;
   if gl_texture_filter_anisotropic then
-    printf('enabled anisotropic texture filtering'#13#10);
+    TDelphiRoutines.printf('enabled anisotropic texture filtering'#13#10);
   if TGlDefsState.gl_use_paletted_texture <> 0 then
   begin
     TGlDefsState.gl_paletted_texture := AExtensions.IndexOf('GL_EXT_PALETTED_TEXTURE') > -1;
@@ -110,7 +110,7 @@ begin
     if not Assigned(TGlDefsState.gld_ColorTableEXT) then
       TGlDefsState.gl_paletted_texture := false
     else
-      printf('using GL_EXT_paletted_texture'#13#10);
+      TDelphiRoutines.printf('using GL_EXT_paletted_texture'#13#10);
   end;
   if TGlDefsState.gl_use_shared_texture_palette <> 0 then
   begin
@@ -119,7 +119,7 @@ begin
     if not Assigned(TGlDefsState.gld_ColorTableEXT) then
       TGlDefsState.gl_shared_texture_palette := false
     else
-      printf('using GL_EXT_shared_texture_palette'#13#10);
+      TDelphiRoutines.printf('using GL_EXT_shared_texture_palette'#13#10);
   end;
 
   canuselightmaps := AExtensions.IndexOf('GL_ARB_MULTITEXTURE') > -1;
@@ -188,12 +188,12 @@ begin
   BlackFogColor[2] := 0.0;
   BlackFogColor[3] := 0.0;
 
-  printf('GL_VENDOR: %s'#13#10 , [glGetString(GL_VENDOR)]);
-  printf('GL_RENDERER: %s'#13#10, [glGetString(GL_RENDERER)]);
-  printf('GL_VERSION: %s'#13#10, [glGetString(GL_VERSION)]);
+  TDelphiRoutines.printf('GL_VENDOR: %s'#13#10 , [glGetString(GL_VENDOR)]);
+  TDelphiRoutines.printf('GL_RENDERER: %s'#13#10, [glGetString(GL_RENDERER)]);
+  TDelphiRoutines.printf('GL_VERSION: %s'#13#10, [glGetString(GL_VERSION)]);
 
   if TMainRoutines.devparm then
-    printf('GL_EXTENSIONS:'#13#10);
+    TDelphiRoutines.printf('GL_EXTENSIONS:'#13#10);
 
   extensions := TDelphiRoutines.StringVal(glGetString(GL_EXTENSIONS));
   extensions_l := TGlExtensionList.Normalize(extensions);
@@ -203,7 +203,7 @@ begin
     ext_lst.Text := extensions_l;
     if TMainRoutines.devparm then
       for i := 0 to ext_lst.count - 1 do
-        printf('  %s'#13#10, [ext_lst.strings[i]]);
+        TDelphiRoutines.printf('  %s'#13#10, [ext_lst.strings[i]]);
     InitExtensions(ext_lst);
   finally
     ext_lst.Free;
@@ -222,9 +222,9 @@ begin
 {$ENDIF}
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, @TGlTextureRoutines.gld_max_texturesize);
-  printf('GL_MAX_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize]);
+  TDelphiRoutines.printf('GL_MAX_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize]);
   glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, @TGlTextureRoutines.gld_max_texturesize3d);
-  printf('GL_MAX_3D_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize3d]);
+  TDelphiRoutines.printf('GL_MAX_3D_TEXTURE_SIZE=%d'#13#10, [TGlTextureRoutines.gld_max_texturesize3d]);
 
   if canuselightmaps then
     canuselightmaps := (TGlTextureRoutines.gld_max_texturesize3d >= LIGHTMAPSIZEX) and
@@ -274,9 +274,9 @@ begin
     end;
 
   if tf_id < 0 then
-    printf('Using default texture format.'#13#10)
+    TDelphiRoutines.printf('Using default texture format.'#13#10)
   else
-    printf('Using texture format %s.'#13#10, [gl_tex_format_string]);
+    TDelphiRoutines.printf('Using texture format %s.'#13#10, [gl_tex_format_string]);
 
   FVSync.Start;
 
@@ -284,7 +284,7 @@ begin
   TGlSkyRoutines.gld_CalculateSky(100000.0);
   if ADynamicLights = nil then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
-  printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
+  TDelphiRoutines.printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
   if ADynamicLights.Load(gldefs_as_lightdef) then
     TRendererDynLights.lightdeflumppresent := true;
   TGlShadowRoutines.gld_InitDynamicShadows;

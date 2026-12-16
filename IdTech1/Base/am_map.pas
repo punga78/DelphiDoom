@@ -518,9 +518,9 @@ begin
 {$IF DEFINED(DOOM)}
 {$IFDEF RADIX}
     // the marks are the digits of the small font of Radix
-    sprintf(LNamebuf, 'FNTA%.3d', [LI + Ord('0')]);
+    TDelphiRoutines.sprintf(LNamebuf, 'FNTA%.3d', [LI + Ord('0')]);
 {$ELSE}
-    sprintf(LNamebuf, 'AMMNUM%d', [LI]);
+    TDelphiRoutines.sprintf(LNamebuf, 'AMMNUM%d', [LI]);
 {$ENDIF}
     TAutomapRoutines.marknumsid[LI] := TWadRoutines.W_GetNumForName(LNamebuf);
     TAutomapRoutines.marknums[LI] := TWadRoutines.W_CacheLumpNum(TAutomapRoutines.marknumsid[LI], PU_STATIC);
@@ -528,7 +528,7 @@ begin
 {$ELSEIF DEFINED(STRIFE)}
     for LI := 0 to AM_NUMMARKPOINTS - 1 do
     begin
-      sprintf(LNamebuf, 'PLMNUM%d', [LI]);
+      TDelphiRoutines.sprintf(LNamebuf, 'PLMNUM%d', [LI]);
       TAutomapRoutines.marknumsid[LI] := TWadRoutines.W_GetNumForName(LNamebuf);
       TAutomapRoutines.marknums[LI] := TWadRoutines.W_CacheLumpNum(TAutomapRoutines.marknumsid[LI], PU_STATIC);
     end;
@@ -537,13 +537,13 @@ begin
   begin
     for LI := 0 to AM_NUMMARKPOINTS - 1 do
     begin
-      sprintf(LNamebuf, 'AMMNUM%d', [LI]);
+      TDelphiRoutines.sprintf(LNamebuf, 'AMMNUM%d', [LI]);
       TAutomapRoutines.marknumsid[LI] := TWadRoutines.W_GetNumForName(LNamebuf);
       TAutomapRoutines.marknums[LI] := TWadRoutines.W_CacheLumpNum(TAutomapRoutines.marknumsid[LI], PU_STATIC);
     end;
   end
 {$ELSE}
-    sprintf(LNamebuf, 'SMALLIN%d', [LI]);
+    TDelphiRoutines.sprintf(LNamebuf, 'SMALLIN%d', [LI]);
     TAutomapRoutines.marknumsid[LI] := TWadRoutines.W_GetNumForName(LNamebuf);
     TAutomapRoutines.marknums[LI] := TWadRoutines.W_CacheLumpNum(TAutomapRoutines.marknumsid[LI], PU_STATIC);
   end;
@@ -884,11 +884,11 @@ begin
       akcMark:
         begin
 {$IF DEFINED(DOOM)}
-          sprintf(LMessage, '%s %d', [TDoomTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
+          TDelphiRoutines.sprintf(LMessage, '%s %d', [TDoomTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
 {$ELSEIF DEFINED(STRIFE)}
-          sprintf(LMessage, '%s %d', [TStrifeTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
+          TDelphiRoutines.sprintf(LMessage, '%s %d', [TStrifeTexts.AMSTR_MARKEDSPOT, am_marks.NextIndex]);
 {$ELSE}
-          sprintf(LMessage, '%s %d', [AMSTR_MARKEDSPOT, am_marks.NextIndex]);
+          TDelphiRoutines.sprintf(LMessage, '%s %d', [AMSTR_MARKEDSPOT, am_marks.NextIndex]);
 {$IFEND}
           TAutomapRoutines.plr._message := ShortString(LMessage);
           TAutomapRoutines.AM_addMark;

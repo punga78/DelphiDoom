@@ -34,7 +34,7 @@ uses
 
 procedure TEngineConsoleOutput.Write(const AText: string);
 begin
-  printf(AText);
+  TDelphiRoutines.printf(AText);
 end;
 
 end.

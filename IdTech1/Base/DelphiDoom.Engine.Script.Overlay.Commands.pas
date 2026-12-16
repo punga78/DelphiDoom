@@ -64,7 +64,7 @@ var
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
-    printf('Overlay drawer is available only when playing the game'#13#10);
+    TDelphiRoutines.printf('Overlay drawer is available only when playing the game'#13#10);
     Exit;
   end;
 
@@ -72,11 +72,11 @@ begin
   begin
     case AAlign of
       OVR_ALIGN_LEFT:
-        printf('overlaydrawtextleft [ticks] [x] [y] [message]'#13#10);
+        TDelphiRoutines.printf('overlaydrawtextleft [ticks] [x] [y] [message]'#13#10);
       OVR_ALIGN_RIGHT:
-        printf('overlaydrawtextright [ticks] [x] [y] [message]'#13#10);
+        TDelphiRoutines.printf('overlaydrawtextright [ticks] [x] [y] [message]'#13#10);
       else
-        printf('overlaydrawtextcenter [ticks] [x] [y] [message]'#13#10);
+        TDelphiRoutines.printf('overlaydrawtextcenter [ticks] [x] [y] [message]'#13#10);
     end;
     Exit;
   end;
@@ -84,7 +84,7 @@ begin
   LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
-    printf('Ticks must be a positive number'#13#10);
+    TDelphiRoutines.printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
@@ -113,20 +113,20 @@ var
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
-    printf('Overlay drawer is available only when playing the game'#13#10);
+    TDelphiRoutines.printf('Overlay drawer is available only when playing the game'#13#10);
     Exit;
   end;
 
   if AFirst = '' then
   begin
-    printf('overlayputpixel [ticks] [x] [y] [red] [green] [blue]'#13#10);
+    TDelphiRoutines.printf('overlayputpixel [ticks] [x] [y] [red] [green] [blue]'#13#10);
     Exit;
   end;
 
   LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
-    printf('Ticks must be a positive number'#13#10);
+    TDelphiRoutines.printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
@@ -187,20 +187,20 @@ var
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
-    printf('Overlay drawer is available only when playing the game'#13#10);
+    TDelphiRoutines.printf('Overlay drawer is available only when playing the game'#13#10);
     Exit;
   end;
 
   if (AFirst = '') or (ASecond = '') then
   begin
-    printf('overlaydrawrect [ticks] [x1] [y1] [x2] [y2] [red] [green] [blue]'#13#10);
+    TDelphiRoutines.printf('overlaydrawrect [ticks] [x1] [y1] [x2] [y2] [red] [green] [blue]'#13#10);
     Exit;
   end;
 
   LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
-    printf('Ticks must be a positive number'#13#10);
+    TDelphiRoutines.printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
@@ -239,20 +239,20 @@ var
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
-    printf('Overlay drawer is available only when playing the game'#13#10);
+    TDelphiRoutines.printf('Overlay drawer is available only when playing the game'#13#10);
     Exit;
   end;
 
   if (AFirst = '') or (ASecond = '') then
   begin
-    printf('overlaydrawline [ticks] [x1] [y1] [x2] [y2] [red] [green] [blue]'#13#10);
+    TDelphiRoutines.printf('overlaydrawline [ticks] [x1] [y1] [x2] [y2] [red] [green] [blue]'#13#10);
     Exit;
   end;
 
   LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
-    printf('Ticks must be a positive number'#13#10);
+    TDelphiRoutines.printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
@@ -291,20 +291,20 @@ var
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
-    printf('Overlay drawer is available only when playing the game'#13#10);
+    TDelphiRoutines.printf('Overlay drawer is available only when playing the game'#13#10);
     Exit;
   end;
 
   if (AFirst = '') or (ASecond = '') then
   begin
-    printf('overlaydrawpatch [ticks] [x] [y] [patch]'#13#10);
+    TDelphiRoutines.printf('overlaydrawpatch [ticks] [x] [y] [patch]'#13#10);
     Exit;
   end;
 
   LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
-    printf('Ticks must be a positive number'#13#10);
+    TDelphiRoutines.printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
@@ -335,20 +335,20 @@ var
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
-    printf('Overlay drawer is available only when playing the game'#13#10);
+    TDelphiRoutines.printf('Overlay drawer is available only when playing the game'#13#10);
     Exit;
   end;
 
   if (AFirst = '') or (ASecond = '') then
   begin
-    printf('overlaydrawpatchstretched [ticks] [x1] [y1] [x2] [y2] [patch]'#13#10);
+    TDelphiRoutines.printf('overlaydrawpatchstretched [ticks] [x1] [y1] [x2] [y2] [patch]'#13#10);
     Exit;
   end;
 
   LTicks := TDelphiRoutines.atoi(AFirst, -1);
   if LTicks < 0 then
   begin
-    printf('Ticks must be a positive number'#13#10);
+    TDelphiRoutines.printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 

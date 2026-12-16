@@ -123,10 +123,10 @@ end;
 
 procedure THereticLevelRules.PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
 begin
-  printf(#13#10'-------------'#13#10);
-  printf('Loading %s (%s)'#13#10, [ALumpName, TSetupBaseRoutines.P_GetMapTitle(AEpisode, AMap)]);
+  TDelphiRoutines.printf(#13#10'-------------'#13#10);
+  TDelphiRoutines.printf('Loading %s (%s)'#13#10, [ALumpName, TSetupBaseRoutines.P_GetMapTitle(AEpisode, AMap)]);
   if spawnrandommonsters then
-    printf(' Random monsters seed=%d'#13#10, [FRandom.SystemSeed]);
+    TDelphiRoutines.printf(' Random monsters seed=%d'#13#10, [FRandom.SystemSeed]);
 end;
 
 procedure THereticLevelRules.ResetStatistics;

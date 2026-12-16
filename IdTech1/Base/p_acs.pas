@@ -392,7 +392,7 @@ begin
         LLockedBuffer := 'YOU NEED A KEY'
       else
 {$ENDIF}
-      sprintf(LLockedBuffer, 'YOU NEED THE %s', [TextKeyMessages[LLock - 1]]);
+      TDelphiRoutines.sprintf(LLockedBuffer, 'YOU NEED THE %s', [TextKeyMessages[LLock - 1]]);
 {$IFDEF HEXEN}
       TInterRoutines.P_SetMessage(AMobj.player, LLockedBuffer, true);
 {$ELSE}

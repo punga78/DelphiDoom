@@ -47,7 +47,7 @@ var
 begin
   if AParm = '' then
   begin
-    printf('Current setting: use32bitfuzzeffect = %s.'#13#10, [truefalseStrings[use32bitfuzzeffect]]);
+    TDelphiRoutines.printf('Current setting: use32bitfuzzeffect = %s.'#13#10, [truefalseStrings[use32bitfuzzeffect]]);
     exit;
   end;
 

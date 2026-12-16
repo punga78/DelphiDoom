@@ -1328,7 +1328,7 @@ begin
   if TDelphiRoutines.IsIntegerInRange(x, 0, High(ANames)) then
     result := ANames[x]
   else
-    sprintf(result, 'Episode %d - Map %d', [AEpisode, AMap]);
+    TDelphiRoutines.sprintf(result, 'Episode %d - Map %d', [AEpisode, AMap]);
 end;
 
 function Legacy_Title2(const ANames: array of string; const AMap: Integer): string;
@@ -1336,7 +1336,7 @@ begin
   if TDelphiRoutines.IsIntegerInRange(AMap, 1, Length(ANames)) then
     result := ANames[AMap - 1]
   else
-    sprintf(result, 'Map %d', [AMap]);
+    TDelphiRoutines.sprintf(result, 'Map %d', [AMap]);
 end;
 
 end.

@@ -534,7 +534,7 @@ begin
   RX_SpawnLevelLogicThinker;
 
   if TMainRoutines.devparm then
-    printf('RX_LoadLevelLogic(): %d actions, %d triggers, grid %d x %d'#13#10,
+    TDelphiRoutines.printf('RX_LoadLevelLogic(): %d actions, %d triggers, grid %d x %d'#13#10,
       [TRadixLogicRoutines.radixlogic.ActionCount, TRadixLogicRoutines.radixlogic.TriggerCount, LGrid.Width, LGrid.Height]);
   for LIndex := 0 to TRadixLogicRoutines.radixlogic.ActionCount - 1 do
     if (TRadixLogicRoutines.radixlogic.Action(LIndex).ActionType < 0) or (TRadixLogicRoutines.radixlogic.Action(LIndex).ActionType >= RADIX_ACTION_KINDS) then

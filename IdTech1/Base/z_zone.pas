@@ -163,11 +163,11 @@ begin
   if not Assigned(zone_allocator) then
     Z_NotConfigured;
   LStatistics := zone_allocator.Statistics;
-  printf('%6d      blocks allocated in the zone.'#13#10, [LStatistics.BlockCount]);
-  printf('%6d KB memory taken by the zone, headers included.'#13#10, [LStatistics.TotalBytes div 1024]);
-  printf('%6d KB zone memory used for static memory allocation.'#13#10,
+  TDelphiRoutines.printf('%6d      blocks allocated in the zone.'#13#10, [LStatistics.BlockCount]);
+  TDelphiRoutines.printf('%6d KB memory taken by the zone, headers included.'#13#10, [LStatistics.TotalBytes div 1024]);
+  TDelphiRoutines.printf('%6d KB zone memory used for static memory allocation.'#13#10,
     [(LStatistics.TotalBytes - LStatistics.PurgableBytes) div 1024]);
-  printf('%6d KB zone memory used for cache.'#13#10, [LStatistics.PurgableBytes div 1024]);
+  TDelphiRoutines.printf('%6d KB zone memory used for cache.'#13#10, [LStatistics.PurgableBytes div 1024]);
 end;
 
 //==============================================================================
@@ -180,13 +180,13 @@ var
   LImageSize: integer;
 begin
   LImageSize := TSystemRoutines.I_GetExeImageSize;
-  printf('%6d KB total memory in use.'#13#10, [(TDelphiRoutines.memoryusage + LImageSize) div 1024]);
-  printf('%6d KB program image size.'#13#10, [LImageSize div 1024]);
+  TDelphiRoutines.printf('%6d KB total memory in use.'#13#10, [(TDelphiRoutines.memoryusage + LImageSize) div 1024]);
+  TDelphiRoutines.printf('%6d KB program image size.'#13#10, [LImageSize div 1024]);
 {$IFNDEF FPC}
-  printf('%6d KB program memory allocation.'#13#10, [TDelphiRoutines.GetAllocMemSize div 1024]);
+  TDelphiRoutines.printf('%6d KB program memory allocation.'#13#10, [TDelphiRoutines.GetAllocMemSize div 1024]);
 {$ENDIF}
-  printf('%6d KB total memory dynamically allocated.'#13#10, [TDelphiRoutines.memoryusage div 1024]);
-  printf(#13#10);
+  TDelphiRoutines.printf('%6d KB total memory dynamically allocated.'#13#10, [TDelphiRoutines.memoryusage div 1024]);
+  TDelphiRoutines.printf(#13#10);
   Z_CmdZoneMem;
 end;
 
@@ -364,7 +364,7 @@ begin
     Z_NotConfigured;
   LLines := zone_allocator.Describe(ALowTag, AHighTag);
   for LIndex := 0 to Length(LLines) - 1 do
-    printf('%s'#13#10, [LLines[LIndex]]);
+    TDelphiRoutines.printf('%s'#13#10, [LLines[LIndex]]);
 end;
 
 //==============================================================================
@@ -381,7 +381,7 @@ begin
     Z_NotConfigured;
   LLines := zone_allocator.Describe(Low(integer), High(integer));
   for LIndex := 0 to Length(LLines) - 1 do
-    fprintf(AFile, '%s'#13#10, [LLines[LIndex]]);
+    TDelphiRoutines.fprintf(AFile, '%s'#13#10, [LLines[LIndex]]);
 end;
 
 //==============================================================================
@@ -395,7 +395,7 @@ var
 begin
   if AFileName = '' then
   begin
-    printf('Please specify the filename to dump the Zone Heap'#13#10);
+    TDelphiRoutines.printf('Please specify the filename to dump the Zone Heap'#13#10);
     Exit;
   end;
 

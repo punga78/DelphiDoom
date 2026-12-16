@@ -651,7 +651,7 @@ var
 begin
   if TDelphiRoutines.strtrim(AFileName) = '' then
   begin
-    printf('Please specify the output filename'#13#10);
+    TDelphiRoutines.printf('Please specify the output filename'#13#10);
     exit;
   end;
 

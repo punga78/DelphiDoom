@@ -204,7 +204,7 @@ begin
   // set the option to its base value
   if AName = '' then
   begin
-    printf('Please specify the variable to reset to default value'#13#10);
+    TDelphiRoutines.printf('Please specify the variable to reset to default value'#13#10);
     Exit;
   end;
 
@@ -225,7 +225,7 @@ end;
 
 procedure TEngineDefaults.ValueReset(const AName, ALowerName: string);
 begin
-  printf('Setting default value for %s'#13#10, [AName]);
+  TDelphiRoutines.printf('Setting default value for %s'#13#10, [AName]);
   FInterpreter.Execute('get', ALowerName); // Display the default value
 end;
 
@@ -245,7 +245,7 @@ begin
   else
     LParameter := AItem.Defaults.StringValue;
   end;
-  printf('Setting default value for %s'#13#10, [AName]);
+  TDelphiRoutines.printf('Setting default value for %s'#13#10, [AName]);
   FInterpreter.Execute(ALowerName, LParameter);
 end;
 
@@ -267,7 +267,7 @@ begin
   if (LIndex > 0) and (LIndex < FCommandLine.Count - 1) then
   begin
     FFileName := FCommandLine[LIndex + 1];
-    printf(' default file: %s'#13#10, [FFileName]);
+    TDelphiRoutines.printf(' default file: %s'#13#10, [FFileName]);
   end
   else
     FFileName := basedefault;

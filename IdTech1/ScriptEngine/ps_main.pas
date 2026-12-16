@@ -235,17 +235,17 @@ var
 begin
   if ASource = '' then
   begin
-    printf('Please specify the source file.'#13#10);
+    TDelphiRoutines.printf('Please specify the source file.'#13#10);
     Exit;
   end;
   if ADestination = '' then
   begin
-    printf('Please specify the output file.'#13#10);
+    TDelphiRoutines.printf('Please specify the output file.'#13#10);
     Exit;
   end;
   if TDelphiRoutines.strupper(TDelphiRoutines.fexpand(ASource)) = TDelphiRoutines.strupper(TDelphiRoutines.fexpand(ADestination)) then
   begin
-    printf('Source file and destination file can not be the same.'#13#10);
+    TDelphiRoutines.printf('Source file and destination file can not be the same.'#13#10);
     Exit;
   end;
   if not TDelphiRoutines.fexists(ASource) then
@@ -256,7 +256,7 @@ begin
 
   if not Assigned(TPsMainData.ps_manager_ref) then
   begin
-    printf('Compiler not initialized.'#13#10);
+    TDelphiRoutines.printf('Compiler not initialized.'#13#10);
     Exit;
   end;
 
@@ -268,7 +268,7 @@ begin
     for LIndex := 1 to Length(LData) do
       LFile.Write(Byte(LData[LIndex]), SizeOf(byte));
     LFile.Free;
-    printf(' "%s"...success'#13#10, [ASource])
+    TDelphiRoutines.printf(' "%s"...success'#13#10, [ASource])
   end
   else
   begin
@@ -332,7 +332,7 @@ end;
 class procedure TScriptMainRoutines.PS_AddSourceScript(const AScriptName: string; const AScript: string;
   const AScriptType: psscripttype_t);
 begin
-  printf('PS_AddSourceScript(): Adding script "%s"'#13#10, [AScriptName]);
+  TDelphiRoutines.printf('PS_AddSourceScript(): Adding script "%s"'#13#10, [AScriptName]);
   PS_Manager.AddSourceFile(AScriptName, AScript, TScriptKind(Ord(AScriptType)));
 end;
 
@@ -353,7 +353,7 @@ begin
   LStream := TPakStream.Create(AScript, pm_short, '', FOLDER_SCRIPTS);
   if LStream.IOResult = 0 then
   begin
-    printf('PS_AddCompiledScript(): Adding script "%s" (file "%s")'#13#10, [AScriptName, AScript]);
+    TDelphiRoutines.printf('PS_AddCompiledScript(): Adding script "%s" (file "%s")'#13#10, [AScriptName, AScript]);
     LSize := LStream.Size;
     LBytes := TDelphiRoutines.malloc(LSize);
     LStream.Seek(0, sFromBeginning);

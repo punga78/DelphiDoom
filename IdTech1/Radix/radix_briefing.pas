@@ -515,7 +515,7 @@ begin
   TRadixBriefingData.mapcreated := false;
   TRadixBriefingData.briefingfiredown := true; // the key that chose the skill, or ended the debriefing, is still down
 
-  sprintf(LLumpname, 'MissionBrief[%d][%d]', [AEpi, AMap]);
+  TDelphiRoutines.sprintf(LLumpname, 'MissionBrief[%d][%d]', [AEpi, AMap]);
   LLump := TWadRoutines.W_CheckNumForName(LLumpname);
   if LLump < 0 then
     exit;

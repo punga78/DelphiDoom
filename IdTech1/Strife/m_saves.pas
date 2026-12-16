@@ -529,7 +529,7 @@ end;
 //==============================================================================
 class function TSaveSlotRoutines.M_MakeStrifeSaveDir(const slotnum: integer; const extra: string): string;
 begin
-  sprintf(result, 'strfsav%d.ssg%s', [slotnum, extra]);
+  TDelphiRoutines.sprintf(result, 'strfsav%d.ssg%s', [slotnum, extra]);
 end;
 
 //==============================================================================

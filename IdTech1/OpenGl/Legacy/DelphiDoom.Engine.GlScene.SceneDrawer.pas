@@ -344,7 +344,7 @@ begin
   end;
 
 {$IFDEF DEBUG}
-  printf('rendered_visplanes := %d'#13#10'rendered_segs := %d'#13#10'rendered_vissprites := %d'#13#10#13#10,
+  TDelphiRoutines.printf('rendered_visplanes := %d'#13#10'rendered_segs := %d'#13#10'rendered_vissprites := %d'#13#10#13#10,
         [FRenderedVisplanes, FRenderedSegs, FRenderedVissprites]);
 {$ENDIF}
 end;

@@ -207,7 +207,7 @@ begin
     LEndtime := TSystemRoutines.I_GetTime;
     // The result goes to the log and the program ends like after a single demo: with I_Error it was a
     // message box that waited for a click while the worker threads kept running (#147)
-    printf('G_CheckDemoStatus(): timed %d gametics in %d realtics'#13#10, [TGameSession.GameTic, LEndtime - TGameSession.starttime]);
+    TDelphiRoutines.printf('G_CheckDemoStatus(): timed %d gametics in %d realtics'#13#10, [TGameSession.GameTic, LEndtime - TGameSession.starttime]);
     TGameSession.TimingDemo := false;
     TGameSession.SingleDemo := true;
   end;
@@ -436,7 +436,7 @@ begin
     TGameDemoData.externaldemo := true;
     defdemoname := LDmname;
     TGameSession.GameAction := ga_playdemo;
-    printf('Playing demo %s'#13#10, [defdemoname]);
+    TDelphiRoutines.printf('Playing demo %s'#13#10, [defdemoname]);
     result := true;
     exit;
   end;
@@ -460,7 +460,7 @@ begin
   for LIndex := 0 to 9 do
     if TDelphiRoutines.itoa(LIndex) = AName then
     begin
-      sprintf(LDmname, 'demo%d', [LIndex]);
+      TDelphiRoutines.sprintf(LDmname, 'demo%d', [LIndex]);
       break;
     end;
 
@@ -473,7 +473,7 @@ begin
     begin
       TGameDemoData.externaldemo := false;
       TGameSession.GameAction := ga_playdemo;
-      printf('Playing demo %s'#13#10, [defdemoname]);
+      TDelphiRoutines.printf('Playing demo %s'#13#10, [defdemoname]);
       result := true;
       exit;
     end;

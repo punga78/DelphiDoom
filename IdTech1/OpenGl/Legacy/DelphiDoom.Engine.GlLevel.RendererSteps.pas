@@ -160,7 +160,7 @@ begin
     Exit;
 
   LGlMapName := FLumps.NameOf(TGlSetupRoutines.glmapnum);
-  printf(' GL nodes v%d found (%s)'#13#10, [TNodesBuilderState.glnodesver, LGlMapName]);
+  TDelphiRoutines.printf(' GL nodes v%d found (%s)'#13#10, [TNodesBuilderState.glnodesver, LGlMapName]);
   if TNodesBuilderState.glnodesver >= 3 then
     TGlSetupRoutines.P_LoadSubsectorsV3V5(TGlSetupRoutines.glmapnum + Ord(ML_GL_SSECT))
   else
@@ -174,7 +174,7 @@ end;
 
 procedure TEngineGlLevelRendererSteps.ReportStandardNodes;
 begin
-  printf(' GL nodes not found, using standard nodes'#13#10);
+  TDelphiRoutines.printf(' GL nodes not found, using standard nodes'#13#10);
 end;
 
 procedure TEngineGlLevelRendererSteps.PrecalcGeometry;
@@ -188,7 +188,7 @@ end;
 procedure TEngineGlLevelRendererSteps.PreprocessLevel;
 begin
   if FGame.IsDeveloperMode then
-    printf('gld_PreprocessLevel()'#13#10);
+    TDelphiRoutines.printf('gld_PreprocessLevel()'#13#10);
   TGlRenderRoutines.gld_PreprocessLevel; // JVAL OPENGL
 end;
 
