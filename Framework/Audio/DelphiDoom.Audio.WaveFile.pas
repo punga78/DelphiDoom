@@ -102,6 +102,7 @@ uses
   DelphiDoom.Audio.WaveHeader;
 
 const
+  SIdWaveFileSeekCannotSeekOnAnOGGFile = 'idWaveFile::Seek: cannot seek on an OGG file';
   OGG_READ_BLOCK = 4096;
 
 { TWaveFile }
@@ -312,7 +313,7 @@ end;
 function TWaveFile.Seek(AOffset: Integer): Integer;
 begin
   if FHasOgg then
-    raise EWaveFileException.Create('idWaveFile::Seek: cannot seek on an OGG file');
+    raise EWaveFileException.Create(SIdWaveFileSeekCannotSeekOnAnOGGFile);
   if FFromMemory then
   begin
     // the original sets the pointer and falls out of the if with -1

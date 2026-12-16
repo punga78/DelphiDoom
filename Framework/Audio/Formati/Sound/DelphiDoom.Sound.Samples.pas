@@ -151,6 +151,9 @@ type
 
 implementation
 
+const
+  SSizeOfTheSamplesDoesNotMatch = 'Size of the samples does not match the description of the sound';
+
 { TSoundSamples }
 
 procedure TSoundSamples.ReplaceInfo(const AInfo: TSoundFileInfo);
@@ -172,7 +175,7 @@ begin
     LFrames := AInfo.Frames;
   if (AInfo.Frames < 0) or (AInfo.Channels < 1) or (LFrames > AInfo.Frames) or
      (Int64(Length(AData)) <> LFrames * AInfo.Channels * BytesPerSample(AKind)) then
-    raise EArgumentException.Create('Size of the samples does not match the description of the sound');
+    raise EArgumentException.Create(SSizeOfTheSamplesDoesNotMatch);
 
   FInfo := AInfo;
   FKind := AKind;

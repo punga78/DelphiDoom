@@ -45,6 +45,8 @@ uses
   DelphiDoom.Tracker.ByteReader;
 
 const
+  SNotAMODWithSamplesUnknownSignature = 'Not a MOD with 31 samples (unknown signature)';
+  STheFileIsTooShort = 'The file is too short to be a MOD';
   SIGNATURE_OFFSET = 1080;
   SAMPLE_COUNT = 31;
   ROWS_PER_PATTERN = 64;
@@ -126,7 +128,7 @@ var
   LRaw: TBytes;
 begin
   if Length(AData) < SIGNATURE_OFFSET + 4 then
-    raise ETrackerException.Create('The file is too short to be a MOD');
+    raise ETrackerException.Create(STheFileIsTooShort);
 
   LReader := TTrackerByteReader.Create(AData);
   Result := TTrackerModule.Create;
@@ -135,7 +137,7 @@ begin
     LSignature := LReader.ReadText(4);
     LChannels := ChannelsOfSignature(LSignature);
     if LChannels = 0 then
-      raise ETrackerException.Create('Not a MOD with 31 samples (unknown signature)');
+      raise ETrackerException.Create(SNotAMODWithSamplesUnknownSignature);
     Result.Format := tfMod;
     Result.Channels := LChannels;
 

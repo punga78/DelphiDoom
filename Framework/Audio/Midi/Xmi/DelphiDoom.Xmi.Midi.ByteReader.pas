@@ -50,6 +50,7 @@ uses
   DelphiDoom.Xmi.Midi.Types;
 
 const
+  SUnexpectedEndOfTheData = 'Unexpected end of the data';
   // A number of more than 64 bits is an error
   MAX_BITS = 64;
 
@@ -57,7 +58,7 @@ const
 
 procedure TXmiByteReader.RaiseOverrun(ACount: Integer);
 begin
-  raise EXmiDataException.Create('Unexpected end of the data');
+  raise EXmiDataException.Create(SUnexpectedEndOfTheData);
 end;
 
 function TXmiByteReader.ReadMidiNumber(out AValue: UInt64): TXmiVarLengthStatus;

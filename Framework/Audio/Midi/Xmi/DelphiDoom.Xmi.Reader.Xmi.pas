@@ -43,6 +43,7 @@ uses
   DelphiDoom.Xmi.Reader.SystemEvent;
 
 const
+  SXMIDIHeadersNotFound = 'XMIDI headers not found';
   XMI_DIVISION = 60;
 
 type
@@ -208,7 +209,7 @@ begin
       AddLocation(LSongs[LIndex]);
   end
   else
-    raise EXmiDataException.Create('XMIDI headers not found');
+    raise EXmiDataException.Create(SXMIDIHeadersNotFound);
 
   Result := TXmiSong.Create;
   try

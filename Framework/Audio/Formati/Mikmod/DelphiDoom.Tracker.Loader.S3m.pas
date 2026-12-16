@@ -35,6 +35,8 @@ uses
   DelphiDoom.Tracker.ByteReader;
 
 const
+  STheS3MHasNoChannels = 'The S3M has no channels';
+  SNotAnS3MNoSCRMSignature = 'Not an S3M (no SCRM signature)';
   SIGNATURE_OFFSET = $2C;
   ROWS_PER_PATTERN = 64;
   CHANNEL_SETTINGS = 32;
@@ -208,7 +210,7 @@ var
 
 begin
   if not Detect(AData) then
-    raise ETrackerException.Create('Not an S3M (no SCRM signature)');
+    raise ETrackerException.Create(SNotAnS3MNoSCRMSignature);
 
   LReader := TTrackerByteReader.Create(AData);
   Result := TTrackerModule.Create;
@@ -248,7 +250,7 @@ begin
         LUsedChannels := LIndex + 1;
     end;
     if LUsedChannels = 0 then
-      raise ETrackerException.Create('The S3M has no channels');
+      raise ETrackerException.Create(STheS3MHasNoChannels);
     Result.Channels := LUsedChannels;
 
     SetLength(Result.Orders, LOrderCount);

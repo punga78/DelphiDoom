@@ -35,6 +35,14 @@ uses
   DelphiDoom.Tracker.ByteReader;
 
 const
+  STheXMHasAWrongSongLength = 'The XM has a wrong song length';
+  STheXMHasAWrongNumberOfChannels = 'The XM has a wrong number of channels';
+  SOnlyTheVersionOfXMIsSupported = 'Only the version 1.04 of XM is supported';
+  SNotAnXMNoExtendedModuleSignature = 'Not an XM (no "Extended Module" signature)';
+  SAnInstrumentHasAWrongSampleHeader = 'An instrument has a wrong sample header';
+  SAnInstrumentHasAWrongHeader = 'An instrument has a wrong header';
+  STheModuleIsTruncated = 'The module is truncated';
+  SAPatternHasAWrongNumberOfRows = 'A pattern has a wrong number of rows';
   SIGNATURE = 'Extended Module: ';
   SUPPORTED_VERSION = $0104;
   MAX_CHANNELS = 32;
@@ -96,7 +104,7 @@ var
     if LHeaderLength > 9 then
       LReader.Skip(LHeaderLength - 9);
     if (LRows < 1) or (LRows > 256) then
-      raise ETrackerException.Create('A pattern has a wrong number of rows');
+      raise ETrackerException.Create(SAPatternHasAWrongNumberOfRows);
 
     LPattern := TTrackerPattern.Create(LRows, Result.Channels);
     Result.Patterns.Add(LPattern);
@@ -105,7 +113,7 @@ var
 
     LEnd := LReader.Position + LPackedSize;
     if LEnd > LReader.Size then
-      raise ETrackerException.Create('The module is truncated');
+      raise ETrackerException.Create(STheModuleIsTruncated);
 
     for LRow := 0 to LRows - 1 do
     begin
@@ -188,7 +196,7 @@ var
     LStart := LReader.Position;
     LHeaderSizeOfInstrument := Integer(LReader.ReadCardinal);
     if LHeaderSizeOfInstrument < MIN_INSTRUMENT_HEADER then
-      raise ETrackerException.Create('An instrument has a wrong header');
+      raise ETrackerException.Create(SAnInstrumentHasAWrongHeader);
 
     LInstrument := TTrackerInstrument.Create;
     Result.Instruments.Add(LInstrument);
@@ -228,7 +236,7 @@ var
     if LSampleCount = 0 then
       Exit;
     if LSampleHeaderSize < 40 then
-      raise ETrackerException.Create('An instrument has a wrong sample header');
+      raise ETrackerException.Create(SAnInstrumentHasAWrongSampleHeader);
 
     // All the sample headers come first, then all the sample data
     SetLength(LHeaders, LSampleCount);
@@ -315,7 +323,7 @@ var
 
 begin
   if not Detect(AData) then
-    raise ETrackerException.Create('Not an XM (no "Extended Module" signature)');
+    raise ETrackerException.Create(SNotAnXMNoExtendedModuleSignature);
 
   LReader := TTrackerByteReader.Create(AData);
   Result := TTrackerModule.Create;
@@ -325,7 +333,7 @@ begin
     Result.Title := LReader.ReadText(20);
     LReader.Seek(58);
     if LReader.ReadWord <> SUPPORTED_VERSION then
-      raise ETrackerException.Create('Only the version 1.04 of XM is supported');
+      raise ETrackerException.Create(SOnlyTheVersionOfXMIsSupported);
     LHeaderSize := Integer(LReader.ReadCardinal);
     LSongLength := LReader.ReadWord;
     Result.RestartPosition := LReader.ReadWord;
@@ -338,9 +346,9 @@ begin
     Result.LinearSlides := (LFlags and $01) <> 0;
 
     if (Result.Channels < 1) or (Result.Channels > MAX_CHANNELS) then
-      raise ETrackerException.Create('The XM has a wrong number of channels');
+      raise ETrackerException.Create(STheXMHasAWrongNumberOfChannels);
     if (LSongLength < 1) or (LSongLength > 256) then
-      raise ETrackerException.Create('The XM has a wrong song length');
+      raise ETrackerException.Create(STheXMHasAWrongSongLength);
 
     SetLength(Result.Orders, LSongLength);
     for LIndex := 0 to LSongLength - 1 do

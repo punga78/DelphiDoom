@@ -89,6 +89,9 @@ type
 
 implementation
 
+const
+  SEndOfData = 'end of data';
+
 type
   EFlacEndOfData = class(Exception);
 
@@ -175,7 +178,7 @@ begin
   while ACount > 0 do
   begin
     if FPosition >= Length(FData) then
-      raise EFlacEndOfData.Create('end of data');
+      raise EFlacEndOfData.Create(SEndOfData);
     LAvailable := 8 - FBit;
     if ACount < LAvailable then
       LTake := ACount
@@ -217,7 +220,7 @@ begin
   while True do
   begin
     if FPosition >= Length(FData) then
-      raise EFlacEndOfData.Create('end of data');
+      raise EFlacEndOfData.Create(SEndOfData);
     LByte := FData[FPosition] and ($FF shr FBit);
     if LByte = 0 then
     begin
@@ -280,7 +283,7 @@ begin
   if Int64(LStart) + LLength > Length(FData) then
   begin
     FPosition := Length(FData);
-    raise EFlacEndOfData.Create('end of data');
+    raise EFlacEndOfData.Create(SEndOfData);
   end;
   FPosition := Integer(LStart + LLength);
   Result := not LIsLast;

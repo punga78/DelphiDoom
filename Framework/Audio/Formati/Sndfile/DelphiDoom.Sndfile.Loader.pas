@@ -36,6 +36,10 @@ type
 
 implementation
 
+const
+  SDoesNotExport = '%s does not export %s';
+  SCannotLoad = 'Cannot load %s: %s';
+
 { TSndfileLoader }
 
 constructor TSndfileLoader.Create(const ALibraryName: string);
@@ -48,12 +52,12 @@ begin
 
   FHandle := LoadLibrary(PChar(FLibraryName));
   if FHandle = 0 then
-    raise ESndfileException.CreateFmt('Cannot load %s: %s',
+    raise ESndfileException.CreateFmt(SCannotLoad,
       [FLibraryName, SysErrorMessage(GetLastError)]);
 
   LCreate := TDDSndfileCreate(GetProcAddress(FHandle, DDSNDFILE_CREATE_EXPORT));
   if not Assigned(LCreate) then
-    raise ESndfileException.CreateFmt('%s does not export %s',
+    raise ESndfileException.CreateFmt(SDoesNotExport,
       [FLibraryName, DDSNDFILE_CREATE_EXPORT]);
 
   LCode := LCreate(FSndfile);

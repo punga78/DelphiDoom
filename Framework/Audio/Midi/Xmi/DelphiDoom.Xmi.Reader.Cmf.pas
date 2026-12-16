@@ -42,6 +42,8 @@ uses
   DelphiDoom.Xmi.Midi.Track, DelphiDoom.Xmi.Reader.MidiTrack;
 
 const
+  SUnsupportedVersionOfCMF = 'Unsupported version of CMF';
+  SNotACMFFile = 'Not a CMF file';
   HEADER_SIZE = 36;
   CMF_TAG = 'CTMF';
   VERSION_1_0 = $0100;
@@ -92,14 +94,14 @@ var
   LReader: TXmiByteReader;
 begin
   if Length(AData) < HEADER_SIZE then
-    raise EXmiDataException.Create('Not a CMF file');
+    raise EXmiDataException.Create(SNotACMFFile);
   if (AData[0] <> Ord(CMF_TAG[1])) or (AData[1] <> Ord(CMF_TAG[2])) or
      (AData[2] <> Ord(CMF_TAG[3])) or (AData[3] <> Ord(CMF_TAG[4])) then
-    raise EXmiDataException.Create('Not a CMF file');
+    raise EXmiDataException.Create(SNotACMFFile);
 
   LVersion := ReadWord(AData, OFFSET_VERSION);
   if (LVersion <> VERSION_1_0) and (LVersion <> VERSION_1_1) then
-    raise EXmiDataException.Create('Unsupported version of CMF');
+    raise EXmiDataException.Create(SUnsupportedVersionOfCMF);
 
   LOffsetInstruments := ReadWord(AData, OFFSET_INSTRUMENTS);
   LOffsetMusic := ReadWord(AData, OFFSET_MUSIC);

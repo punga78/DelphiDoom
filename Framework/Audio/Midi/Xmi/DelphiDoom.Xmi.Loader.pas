@@ -36,6 +36,10 @@ type
 
 implementation
 
+const
+  SDoesNotExport = '%s does not export %s';
+  SCannotLoad = 'Cannot load %s: %s';
+
 { TXmiLoader }
 
 constructor TXmiLoader.Create(const ALibraryName: string);
@@ -48,12 +52,12 @@ begin
 
   FHandle := LoadLibrary(PChar(FLibraryName));
   if FHandle = 0 then
-    raise EXmiException.CreateFmt('Cannot load %s: %s',
+    raise EXmiException.CreateFmt(SCannotLoad,
       [FLibraryName, SysErrorMessage(GetLastError)]);
 
   LCreate := TDDXmiCreate(GetProcAddress(FHandle, DDXMI_CREATE_EXPORT));
   if not Assigned(LCreate) then
-    raise EXmiException.CreateFmt('%s does not export %s',
+    raise EXmiException.CreateFmt(SDoesNotExport,
       [FLibraryName, DDXMI_CREATE_EXPORT]);
 
   LCode := LCreate(FXmi);

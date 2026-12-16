@@ -36,6 +36,10 @@ type
 
 implementation
 
+const
+  STheAdlibRegisterDoesNotExist = 'The Adlib register %d does not exist';
+  STheAdlibNeedsTwoChips = 'The Adlib needs two chips';
+
 {$Q-}
 {$R-}
 // SetPrecisionMode limits the x87 to 53 bits on Win32 (the C is compiled for SSE); on Win64 it has no effect
@@ -54,7 +58,7 @@ constructor TXcomAdlibRegisterWriter.Create(const ALeft, ARight: IOplChip);
 begin
   inherited Create;
   if not Assigned(ALeft) or not Assigned(ARight) then
-    raise EXcomAdlibException.Create('The Adlib needs two chips');
+    raise EXcomAdlibException.Create(STheAdlibNeedsTwoChips);
   FLeft := ALeft;
   FRight := ARight;
 end;
@@ -202,7 +206,7 @@ var
   LPrecision: TFPUPrecisionMode;
 begin
   if (ARegister < 0) or (ARegister > 255) then
-    raise EXcomAdlibException.CreateFmt('The Adlib register %d does not exist', [ARegister]);
+    raise EXcomAdlibException.CreateFmt(STheAdlibRegisterDoesNotExist, [ARegister]);
   // the C is compiled for SSE: every operation is rounded to double
   LPrecision := SetPrecisionMode(pmDouble);
   try

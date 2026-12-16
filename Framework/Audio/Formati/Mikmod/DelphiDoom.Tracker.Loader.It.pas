@@ -37,6 +37,10 @@ uses
   DelphiDoom.Tracker.Decompressor.It;
 
 const
+  SOnlyTheITOfVersionOrLater = 'Only the IT of version 2.00 or later is supported';
+  SNotAnITNoIMPMSignature = 'Not an IT (no IMPM signature)';
+  STheModuleIsTruncated = 'The module is truncated';
+  SAPatternHasAWrongNumberOfRows = 'A pattern has a wrong number of rows';
   FLAG_INSTRUMENTS = $04;
   FLAG_LINEAR = $08;
 
@@ -308,13 +312,13 @@ var
     LRows := LReader.ReadWord;
     LReader.Skip(4);
     if (LRows < 1) or (LRows > 200) then
-      raise ETrackerException.Create('A pattern has a wrong number of rows');
+      raise ETrackerException.Create(SAPatternHasAWrongNumberOfRows);
     LPattern := TTrackerPattern.Create(LRows, CHANNELS);
     Result.Patterns.Add(LPattern);
 
     LEnd := LReader.Position + LPackedLength;
     if LEnd > LReader.Size then
-      raise ETrackerException.Create('The module is truncated');
+      raise ETrackerException.Create(STheModuleIsTruncated);
     FillChar(LLastMask, SizeOf(LLastMask), 0);
     FillChar(LLastNote, SizeOf(LLastNote), 0);
     FillChar(LLastInstrument, SizeOf(LLastInstrument), 0);
@@ -380,7 +384,7 @@ var
 
 begin
   if not Detect(AData) then
-    raise ETrackerException.Create('Not an IT (no IMPM signature)');
+    raise ETrackerException.Create(SNotAnITNoIMPMSignature);
 
   LReader := TTrackerByteReader.Create(AData);
   Result := TTrackerModule.Create;
@@ -404,7 +408,7 @@ begin
     Result.LinearSlides := (LFlags and FLAG_LINEAR) <> 0;
 
     if LCompatibleVersion < FIRST_NEW_INSTRUMENT_VERSION then
-      raise ETrackerException.Create('Only the IT of version 2.00 or later is supported');
+      raise ETrackerException.Create(SOnlyTheITOfVersionOrLater);
 
     LReader.Seek(64);
     for LIndex := 0 to CHANNELS - 1 do

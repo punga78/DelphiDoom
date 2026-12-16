@@ -58,6 +58,9 @@ uses
   DelphiDoom.Audio.Q3.Types;
 
 const
+  SFindNameOutOfSfx = 'S_FindName: out of sfx_t';
+  SSoundNameTooLong = 'Sound name too long: %s';
+  SFindNameEmptyName = 'S_FindName: empty name';
   MAX_QPATH = 64;
   MAX_SFX = 4096;
 
@@ -86,14 +89,14 @@ var
   LKey: string;
 begin
   if AName = '' then
-    raise EQ3SoundException.Create('S_FindName: empty name');
+    raise EQ3SoundException.Create(SFindNameEmptyName);
   if Length(AName) >= MAX_QPATH then
-    raise EQ3SoundException.CreateFmt('Sound name too long: %s', [AName]);
+    raise EQ3SoundException.CreateFmt(SSoundNameTooLong, [AName]);
   LKey := LowerCase(AName);
   if FByName.TryGetValue(LKey, Result) then
     Exit;
   if FSounds.Count = MAX_SFX then
-    raise EQ3SoundException.Create('S_FindName: out of sfx_t');
+    raise EQ3SoundException.Create(SFindNameOutOfSfx);
   Result := TQ3Sfx.Create(AName);
   FSounds.Add(Result);
   FByName.Add(LKey, Result);

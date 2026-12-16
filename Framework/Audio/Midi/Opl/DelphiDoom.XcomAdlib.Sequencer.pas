@@ -80,6 +80,12 @@ type
 
 implementation
 
+const
+  STheSongIsEmpty = 'The song is empty';
+  STheMusicStateWasSavedWithAnotherSong = 'The music state %d was saved with another song';
+  STheMusicStateDoesNotExistAndDo = 'The music state %d does not exist (0 and 1 do)';
+  STheRegisterWriterIsMissing = 'The register writer is missing';
+
 {$Q-}
 {$R-}
 
@@ -97,7 +103,7 @@ var
 begin
   inherited Create;
   if not Assigned(AWriter) then
-    raise EXcomAdlibException.Create('The register writer is missing');
+    raise EXcomAdlibException.Create(STheRegisterWriterIsMissing);
   FWriter := AWriter;
   // the initial values of the globals
   FMasterMusicVolume := 127;
@@ -613,7 +619,7 @@ procedure TXcomAdlibSequencer.SaveState(AIndex: Integer);
 begin
   // func_save_music_state
   if (AIndex < 0) or (AIndex > 1) then
-    raise EXcomAdlibException.CreateFmt('The music state %d does not exist (0 and 1 do)', [AIndex]);
+    raise EXcomAdlibException.CreateFmt(STheMusicStateDoesNotExistAndDo, [AIndex]);
   FSavedInstruments[AIndex] := FInstruments;
   FSavedGeneration[AIndex] := FSongGeneration;
 end;
@@ -622,11 +628,11 @@ procedure TXcomAdlibSequencer.LoadState(AIndex: Integer);
 begin
   // func_load_music_state
   if (AIndex < 0) or (AIndex > 1) then
-    raise EXcomAdlibException.CreateFmt('The music state %d does not exist (0 and 1 do)', [AIndex]);
+    raise EXcomAdlibException.CreateFmt(STheMusicStateDoesNotExistAndDo, [AIndex]);
   // the addresses of a state point into the song it was taken in; the C goes on reading the memory of that song
   // (and crashes if it is gone), here the state of another song is refused
   if (FSavedGeneration[AIndex] <> 0) and (FSavedGeneration[AIndex] <> FSongGeneration) then
-    raise EXcomAdlibException.CreateFmt('The music state %d was saved with another song', [AIndex]);
+    raise EXcomAdlibException.CreateFmt(STheMusicStateWasSavedWithAnotherSong, [AIndex]);
   AdlibResetChannels;
   FInstruments := FSavedInstruments[AIndex];
 end;
@@ -672,7 +678,7 @@ procedure TXcomAdlibSequencer.Setup(const ASong: TBytes; ALength: Integer);
 begin
   // func_setup_music: setup music for playing
   if Length(ASong) = 0 then
-    raise EXcomAdlibException.Create('The song is empty');
+    raise EXcomAdlibException.Create(STheSongIsEmpty);
   if (Length(FData) <> Length(ASong)) or not CompareMem(FData, ASong, Length(ASong)) then
     Inc(FSongGeneration);
   FData := Copy(ASong);
