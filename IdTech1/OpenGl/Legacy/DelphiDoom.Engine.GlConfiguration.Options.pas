@@ -26,6 +26,11 @@ type
     class function Locations: TEngineGlOptionLocations; static;
     /// <summary>The variables of the OpenGL renderer for the rows that both renderers read</summary>
     class function SharedLocations: TEngineSharedOptionLocations; static;
+    /// <summary>
+    ///   After the configuration file is read (TEngineDefaults.Load): out of the debug builds the sky
+    ///   is always drawn (gl_drawsky)
+    /// </summary>
+    class procedure AfterLoad; static;
   end;
 
 implementation
@@ -80,6 +85,13 @@ begin
   Result := Default(TEngineSharedOptionLocations);
   Result.FakeContrast := @gl_defs.gl_fakecontrast;
   Result.GenerateSpritesFromVoxels := @gl_voxels.gl_generatespritesfromvoxels;
+end;
+
+class procedure TEngineGlOptions.AfterLoad;
+begin
+{$IFNDEF DEBUG}
+  gl_defs.gl_drawsky := True;
+{$ENDIF}
 end;
 
 end.

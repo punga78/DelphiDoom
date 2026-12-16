@@ -26,6 +26,8 @@ type
     class function Locations: TEngineSoftwareOptionLocations; static;
     /// <summary>The variables of the software renderer for the rows that both renderers read</summary>
     class function SharedLocations: TEngineSharedOptionLocations; static;
+    /// <summary>After the configuration file is read (TEngineDefaults.Load): nothing in software</summary>
+    class procedure AfterLoad; static;
   end;
 
 implementation
@@ -81,6 +83,11 @@ begin
   Result := Default(TEngineSharedOptionLocations);
   Result.FakeContrast := @r_segs.r_fakecontrast;
   Result.GenerateSpritesFromVoxels := @r_voxels.r_generatespritesfromvoxels;
+end;
+
+class procedure TEngineSoftwareOptions.AfterLoad;
+begin
+  // nothing: the software renderer does not change an option after the load
 end;
 
 end.

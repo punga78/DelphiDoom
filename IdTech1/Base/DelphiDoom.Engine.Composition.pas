@@ -1158,14 +1158,15 @@ end;
 // The defaults of the configuration file, with their two console commands
 function ComposeDefaults(const ARegistry: ICommandRegistry;
   const AInterpreter: IConsoleInterpreter; const ACommandLine: ICommandLine;
-  const ASettings: IConfigurationTable): IEngineDefaults;
+  const ASettings: IConfigurationTable; const AAfterLoad: TProc): IEngineDefaults;
 var
   LDefaults: TEngineDefaults;
   LFormat: IConfigurationFormat;
 begin
   LFormat := TConfigurationFactory.CreateFormat;
   LDefaults := TEngineDefaults.Create(LFormat, ASettings,
-    TConfigurationFactory.CreateTableStore(ASettings, LFormat), ARegistry, AInterpreter, ACommandLine);
+    TConfigurationFactory.CreateTableStore(ASettings, LFormat), ARegistry, AInterpreter, ACommandLine,
+    AAfterLoad);
   Result := LDefaults;
   LDefaults.RegisterCommands;
   TMainRoutines.D_ConfigureDefaults(Result);
@@ -1889,6 +1890,7 @@ var
   LSettings: IConfigurationTable;
   LLocations: IEngineConfigurationLocations;
   LThingFields: IEngineDehackedThingFields;
+  LAfterDefaultsLoad: TProc;
 begin
   // how a class of the engine stops the game: I_Error and I_Quit of i_system
   LShutdown := TEngineShutdown.Create;
@@ -1972,14 +1974,16 @@ begin
 {$IFDEF OPENGL}
   LLocations := TEngineConfigurationLocations.Create(TEngineSoftwareOptionReserve.Locations,
     TEngineGlOptions.Locations, TEngineGlOptions.SharedLocations);
+  LAfterDefaultsLoad := TEngineGlOptions.AfterLoad;
 {$ELSE}
   LLocations := TEngineConfigurationLocations.Create(TEngineSoftwareOptions.Locations,
     TEngineGlOptionReserve.Locations, TEngineSoftwareOptions.SharedLocations);
+  LAfterDefaultsLoad := TEngineSoftwareOptions.AfterLoad;
 {$ENDIF}
   LSettings := TEngineConfigurationTable.Build(LLocations);
   LConsole := ComposeConsole(LLog, LContext, LCommandLine, LSaveFileNames, LLumps, LSettings,
     LRegistry, LInterpreter);
-  LDefaults := ComposeDefaults(LRegistry, LInterpreter, LCommandLine, LSettings);
+  LDefaults := ComposeDefaults(LRegistry, LInterpreter, LCommandLine, LSettings, LAfterDefaultsLoad);
   LTempFiles := ComposePlatform(LLog, LRegistry, LStore, LSaveFileNames, LLumps, LZone, LShutdown);
   LPreprocessor := ComposeScanner(LLog, LDefaults, LLumps, LZone, LShutdown, LTempFiles, LEvaluator);
   ComposeScriptHost(LLog, LContext, LConsole, LDefaults, LRandom, LPakFiles, LTempFiles);
