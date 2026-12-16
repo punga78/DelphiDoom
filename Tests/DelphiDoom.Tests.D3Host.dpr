@@ -347,6 +347,7 @@ uses
   DelphiDoom.Tests.Wad.MemoryWriteDisk in 'Source\DelphiDoom.Tests.Wad.MemoryWriteDisk.pas',
   DelphiDoom.Tests.D3Game.SyntheticData in 'Source\DelphiDoom.Tests.D3Game.SyntheticData.pas',
   DelphiDoom.Tests.D3Game.Composition in 'Source\DelphiDoom.Tests.D3Game.Composition.pas',
+  DelphiDoom.Tests.D3Game.RenderPresentRunner in 'Source\DelphiDoom.Tests.D3Game.RenderPresentRunner.pas',
   DelphiDoom.Tests.D3Game.Animated in 'Source\DelphiDoom.Tests.D3Game.Animated.pas',
   DelphiDoom.Tests.D3Game.AI in 'Source\DelphiDoom.Tests.D3Game.AI.pas',
   DelphiDoom.Tests.D3Game.AITurn in 'Source\DelphiDoom.Tests.D3Game.AITurn.pas',

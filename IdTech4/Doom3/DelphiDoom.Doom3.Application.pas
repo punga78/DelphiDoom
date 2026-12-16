@@ -34,7 +34,7 @@ type
     function TryParse(const AArguments: TArray<string>): Boolean;
     function Play(const AEngine: TD3Engine): Integer;
     procedure PrintSummary(const AEngine: TD3Engine);
-    procedure PrintRenderProbe(const AEngine: TD3Engine);
+    procedure PrintRenderSummary(const AEngine: TD3Engine);
     function Execute(const AArguments: TArray<string>): Integer;
   public
     /// <summary>A program on the given environment</summary>
@@ -47,7 +47,7 @@ implementation
 
 uses
   DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types, DelphiDoom.D3Sound.Types,
-  DelphiDoom.Doom3.RenderProbe, DelphiDoom.Doom3.RenderProbe.Types;
+  DelphiDoom.D3Game.RenderPresentation.Types, DelphiDoom.Doom3.RenderSummary, DelphiDoom.Doom3.RenderSummary.Types;
 
 const
   SHeadlessOption = '-headless';
@@ -64,11 +64,13 @@ const
   SSummarySounds = 'sounds playing: %d';
   SSummarySoundBlocks = 'sound blocks: %d (%d with sound, peak %d, most sounds in a block %d)';
   SSummaryCommand = 'session command: %s';
-  SSummaryRenderDefs = 'render probe: %d point lights (%d with a prelight model), %d projected lights, ' +
-    '%d models of the .proc, %d md5 models, %d models without a render model';
-  SSummaryRenderViews = 'render probe, %d views from the player: %d ambient surfaces, %d lights, %d light surfaces ' +
-    '(%d with triangles, %d lit indexes), %d shadows (%d volumes: %d turbo, %d static, %d prelight; ' +
-    '%d of md5 models), %d interactions';
+  SSummaryRenderDefs = 'render world (presented by the game): %d point lights (%d with a prelight model), ' +
+    '%d projected lights (%d in areas), %d models of the .proc, %d md5 models, %d models without a render model';
+  SSummaryRenderCalls = 'render world calls: entities %d added, %d updated, %d freed; lights %d added, %d updated, ' +
+    '%d freed';
+  SSummaryRenderViews = 'render, %d views from the player: %d ambient surfaces, %d lights (%d projected, %d fog, ' +
+    '%d blend), %d light surfaces (%d with triangles, %d lit indexes; %d of projected lights), %d shadows ' +
+    '(%d volumes: %d turbo, %d static, %d prelight; %d of md5 models, %d of projected lights), %d interactions';
   SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
@@ -210,26 +212,34 @@ begin
     Print(Format(SSummarySoundBlocks, [AEngine.Sound.Output.Blocks, AEngine.Sound.Output.AudibleBlocks,
       AEngine.Sound.Output.Peak, AEngine.Sound.System.MostActiveSounds]));
   end;
-  PrintRenderProbe(AEngine);
+  PrintRenderSummary(AEngine);
 end;
 
-procedure TD3HeadlessApplication.PrintRenderProbe(const AEngine: TD3Engine);
+procedure TD3HeadlessApplication.PrintRenderSummary(const AEngine: TD3Engine);
 var
-  LProbe: TD3RenderProbe;
-  LResult: TD3RenderProbeResult;
+  LSummary: TD3RenderSummary;
+  LResult: TD3RenderSummaryResult;
+  LStats: TD3RenderPresentStats;
 begin
-  // after the warnings: what the frontend makes of the lights and the models of the game, with their geometry
-  LProbe := TD3RenderProbe.Create(AEngine.Game.Game, AEngine.Game.RenderMaterials, nil);
+  // after the warnings: the definitions the game presented and what the frontend makes of them, with their geometry
+  if not Assigned(AEngine.Game.Presenter) then
+    Exit;
+  LStats := AEngine.Game.Presenter.Stats;
+  LSummary := TD3RenderSummary.Create(AEngine.Game.Game, AEngine.Game.Presenter);
   try
-    LResult := LProbe.Run;
+    LResult := LSummary.Run;
   finally
-    LProbe.Free;
+    LSummary.Free;
   end;
-  Print(Format(SSummaryRenderDefs, [LResult.Lights, LResult.PrelightLights, LResult.ProjectedLights,
-    LResult.InlineModels, LResult.Md5Models, LResult.OtherModels]));
-  Print(Format(SSummaryRenderViews, [LResult.Views, LResult.AmbientSurfaces, LResult.ViewLights, LResult.LightSurfaces,
-    LResult.LightSurfacesWithTriangles, LResult.LitIndexes, LResult.Shadows, LResult.ShadowVolumes,
-    LResult.TurboShadows, LResult.StaticShadows, LResult.PrelightShadows, LResult.Md5Shadows, LResult.Interactions]));
+  Print(Format(SSummaryRenderDefs, [LStats.PointLights, LStats.PrelightLights, LStats.ProjectedLights,
+    LStats.ProjectedLightsInAreas, LStats.InlineModels, LStats.Md5Models, LStats.OtherModels]));
+  Print(Format(SSummaryRenderCalls, [LStats.EntityAdds, LStats.EntityUpdates, LStats.EntityFrees, LStats.LightAdds,
+    LStats.LightUpdates, LStats.LightFrees]));
+  Print(Format(SSummaryRenderViews, [LResult.Views, LResult.AmbientSurfaces, LResult.ViewLights,
+    LResult.ProjectedViewLights, LResult.FogLights, LResult.BlendLights, LResult.LightSurfaces,
+    LResult.LightSurfacesWithTriangles, LResult.LitIndexes, LResult.ProjectedLightSurfaces, LResult.Shadows,
+    LResult.ShadowVolumes, LResult.TurboShadows, LResult.StaticShadows, LResult.PrelightShadows, LResult.Md5Shadows,
+    LResult.ProjectedShadows, LResult.Interactions]));
 end;
 
 end.

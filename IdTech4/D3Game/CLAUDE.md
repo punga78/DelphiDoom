@@ -728,3 +728,31 @@ Licenza: le unit derivate da `Pvs.cpp`, `Entity.cpp`, `Game_local.cpp`, `Misc.cp
 (`TD3EngineSteps`); i test e i rig non la passano. Solo composizione: nessuna entita' cambia comportamento, nessun golden
 cambia (D3Host 558, D3Game 161 verdi a Win32 e Win64). Il `Present` di entita' e luci resta non portato: i numeri
 del renderer nel riepilogo li fa la sonda di `IdTech4\Doom3`.
+
+**Fase 8, quinta fetta (#255): il `Present` del gioco.**
+
+| C++ | Pascal |
+|---|---|
+| `idEntity::Present`, `idLight::PresentLightDefChange`, la callback del modello di `idAnimatedEntity`, `ParseSpawnArgsToRenderEntity`/`ParseSpawnArgsToRenderLight` per cio' che il mondo legge | `TD3RenderPresenter` (`RenderPresenter`, GPL v3; `ID3FramePresenter` e `ID3RenderPresentation`, interfacce in `FramePresenter.Intf` e `RenderPresentation.Intf`) |
+| la presentazione alla fine del pensiero, dopo il fotogramma | `TD3RenderPresentRunner` (`RenderPresentRunner`: decora `ID3GameRunner` e `ID3MapLoader`) |
+| `renderModelManager->FindModel` di una mesh MD5 | `ID3RenderModels` (`RenderModels.Intf`; l'implementazione e' in `IdTech4\Doom3`, `TD3Md5RenderModels`) |
+
+- **Come si attiva**: ultimo parametro di `TD3GameComposition.Create` (`ARenderModels`); nil (test e rig) = nessuna
+  presentazione, tutto come prima. Con i modelli il composition root crea il presentatore (con i materiali del mondo)
+  e mette il decoratore davanti a runner e loader; `Presenter` (`ID3RenderPresentation`) da' i conteggi.
+- **Cosa presenta**: dopo ogni fotogramma, prima tutte le luci poi tutti i modelli (l'ordine delle maniglie della sonda
+  della quarta fetta); una definizione si aggiunge la prima volta, si aggiorna quando i parametri cambiano (per un MD5
+  quando l'animator fa un fotogramma nuovo), si libera quando l'entita' si nasconde, sparisce o un'altra prende il suo
+  numero (spawn id). `LoadMap`/`UnloadMap` restituiscono prima tutte le definizioni.
+- **Scostamenti dichiarati**: `TH_UPDATEVISUALS` non e' portato (si confrontano i parametri); l'animator fa il
+  fotogramma di ogni entita' animata a ogni fotogramma (l'originale solo per quelle in vista: `CreateFrame` ha una cache
+  per tempo e nessun effetto sul gioco: entita', avvisi, emettitori di mars_city1 invariati); il giocatore e i modelli
+  che non sono del `.proc` o MD5 (LWO, ASE, particelle: 562 in mars_city1) non sono presentati.
+- **Misurato** (mars_city1, 600 fotogrammi, Win32 e Win64): 459 luci puntiformi, 6 proiettate, 420 modelli del
+  `.proc`, 64 MD5; 484 entita' aggiunte, 21232 aggiornamenti a Win32 e 21215 a Win64 (i parametri si confrontano bit
+  per bit: qualche trasformato differisce nell'ultimo bit tra x87 e SSE e conta come cambiato; causa non verificata
+  entita' per entita'; il frontend da' gli stessi numeri), 465 luci aggiunte, nessuna liberata. Senza le proiettate
+  il frontend da' gli stessi numeri della sonda (vedi `IdTech4\Doom3\README.md`).
+- **Test**: `D3Game.RenderPresentRunner` (3, progetto `Tests.D3Host`: ordine fotogramma-presentazione e restituzione
+  prima di caricare e scaricare, su finti). Il presentatore stesso e' provato solo da `Doom3 -headless` con i dati veri
+  (serve un gioco con mappa, animator e mondo con il `.proc`): nessuna parita' col C++.

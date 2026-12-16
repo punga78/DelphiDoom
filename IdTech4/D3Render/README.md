@@ -1,6 +1,6 @@
 ﻿# IdTech4\D3Render — mondo di rendering di Doom 3 senza OpenGL
 
-Prima, seconda, terza e quarta fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
+Dalla prima alla quinta fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
 gioco e al futuro renderer, **senza disegnare nulla**. Legge il `.proc` di una mappa (con i lettori di
 `IdTech4\MapFile`), costruisce l'albero delle aree, i portali e il loro stato, tiene le definizioni di entita' e luci
 con le aree in cui stanno e dice quali aree, entita' e luci vede una vista attraverso i portali aperti.
@@ -39,7 +39,22 @@ LWorld := TD3RenderFactory.CreateWorld(Files, Log, TD3RenderFactory.CreateDeclMa
 Quarta fetta: gli MD5 posati hanno i triangoli della posa (deform info fatto una volta sulla posa di riferimento, come
 `ParseMesh`; posizioni di `UpdateSurface`), quindi le ombre dei personaggi hanno il loro volume; le superfici del
 `.proc` con un materiale `ShouldCreateBackSides` hanno la copia rovesciata (`FinishSurfaces`). Il mondo del gioco
-(`TD3GameComposition`) usa i materiali delle dichiarazioni e, in `Doom3 -headless`, la pulizia delle superfici; la sonda riepilogo (`IdTech4\Doom3`, `TD3RenderProbe`) mette luci e modelli del gioco nel mondo e conta cio' che il frontend.
+(`TD3GameComposition`) usa i materiali delle dichiarazioni e, in `Doom3 -headless`, la pulizia delle superfici.
+
+Quinta fetta: le **luci proiettate** hanno il volume dell'originale (`R_SetLightProject`, `R_SetLightFrustum`,
+`R_PolytopeSurface`), entrano nelle aree (`R_CreateLightRefs` con i vertici del poliedro), hanno il loro rettangolo
+(`R_CalcLightScissorRectangle`, `R_ClippedLightScissorRectangle` quando un vertice e' tagliato dal piano vicino) e un
+frustum d'ombra; i piani delle luci puntiformi sono quelli di `R_SetLightFrustum` (ordine -x, -y, +x, +y, -z, +z). Una
+**luce di nebbia** chiude i portali che contiene (`R_CreateLightDefFogPortals`) quando la nebbia e' fitta per tutto il
+portale (`PortalIsFoggedOut`, densita' dal registro alfa del primo stadio: `ID3RenderFogMaterial`); nebbia e fusione
+non aggiungono luce ne' ombre (decisione gia' della seconda fetta) e la vista ne riceve piano di nebbia e triangoli del
+volume (`TD3SceneLight`). Il **gioco presenta** luci e modelli al mondo dopo ogni fotogramma (`TD3RenderPresenter` di
+`IdTech4\D3Game`); `Doom3 -headless` conta cio' che ne fa il frontend (`TD3RenderSummary`).
+
+```pascal
+LLight := LWorld.Defs.AddLightDef(Proiettata);      // Target/Right/Up/Start/EndPoint, PointLight falso
+LWorld.Defs.LightAreas(LLight);                     // le aree del poliedro
+```
 
 ## Contratti (interfacce piccole, un solo oggetto dietro)
 
@@ -67,6 +82,8 @@ Quarta fetta: gli MD5 posati hanno i triangoli della posa (deform info fatto una
 | `PortalFlood` | `FlowViewThroughPortals`, `FloodViewThroughArea_r` |
 | `EntityDef`, `EntityDefs` | `idRenderEntityLocal` ridotto, `AddEntityDef`, `UpdateEntityDef`, `FreeEntityDef`, `R_CreateEntityRefs`, `AddWorldModelEntities` |
 | `LightDef`, `LightDefs` | `idRenderLightLocal` ridotto, `R_DeriveLightData` (forma), `R_CreateLightRefs`, `AddLightDef`, `UpdateLightDef`, `FreeLightDef` |
+| `LightProjection`, `LightPolytope` | `R_SetLightProject`, la proiezione di una luce puntiforme, `R_SetLightFrustum`; `R_PolytopeSurface` con `R_BoundTriSurf` (quinta fetta) |
+| `PortalFog`, `FogMaterial.Intf` | `doublePortal_t::fogLight`, `WindingCompletelyInsideLight`, `R_CreateLightDefFogPortals`, la nebbia di `R_FreeLightDefDerivedData`, `PortalIsFoggedOut`; la densita' della nebbia chiesta al materiale |
 | `AreaRefs` | `entityRefs`/`lightRefs` delle aree, `AddEntityRefToArea`, `AddLightRefToArea` |
 | `ViewFinder` | `FindViewLightsAndEntities`, `AddAreaEntityRefs`, `CullEntityByPortals`, `AddAreaLightRefs`, `CullLightByPortals` |
 | `ProcAreaModel` | i limiti, le superfici e il cielo-portale di un modello del `.proc` (`_areaN` e modelli inline), i lati posteriori di `FinishSurfaces` (`R_ReverseTriangles`) |
@@ -80,7 +97,7 @@ Quarta fetta: gli MD5 posati hanno i triangoli della posa (deform info fatto una
 | `InteractionBuilder` | `CreateLightDefInteractions`, `CreateInteraction`, `AddActiveInteraction`, `CullInteractionByViewFrustum`, `CalcInteractionScissorRectangle`, `R_PotentiallyInsideInfiniteShadow` |
 | `DynamicModels` | `R_EntityDefDynamicModel`, `R_ClearEntityDefDynamicModel` |
 | `FrustumAreas` | `FloodFrustumAreas`, `FloodFrustumAreas_r` |
-| `LightScissor` | `R_ScreenRectFromViewFrustumBounds`, `R_CalcLightScissorRectangle` (luci puntiformi) |
+| `LightScissor` | `R_ScreenRectFromViewFrustumBounds`, `R_CalcLightScissorRectangle`, `R_ClippedLightScissorRectangle` (`r_useClippedLightScissors` 1) |
 | `DrawSurfSorter` | `R_SortDrawSurfs` (stabile) |
 | `DeclMaterial`, `DeclMaterials`, `FixedMaterial`, `DefaultMaterials` | i materiali di `IdTech4\Decl` per il frontend, un materiale con flag dati, tutti opachi senza dichiarazioni |
 | `Geometry.Types`, `TriSurface.Intf`, `ModelGeometry.Intf`, `ShadowModel.Intf`, `SurfaceCleanup.Intf` | `silEdge_t`, `shadowCache_t`, `srfCullInfo_t`, `shadowFrustum_t`, le superfici di luce e i volumi d'ombra come record; i triangoli di una superficie (`srfTriangles_t` ridotto), il modello che li ha, il volume `_prelight_`, la strategia di pulizia (terza fetta) |
@@ -109,12 +126,16 @@ Quarta fetta: gli MD5 posati hanno i triangoli della posa (deform info fatto una
   si fanno per i modelli del `.proc` (con e senza pulizia delle superfici, quando il mondo ha i materiali), non per
   gli MD5, come nell'originale ("won't work with animated models"). Un MD5 posato non deriva le tangenti
   (`r_useDeferredTangents` 1: le fa il backend) ne' i triangoli dominanti (`UseUnsmoothedTangents` serve solo a loro).
-- **Luci**: solo le luci puntiformi hanno un volume (gli 8 spigoli della scatola e le 6 facce, ricavati dalla scatola e
-  non da `R_SetLightFrustum`/`R_PolytopeSurface`: stessa scatola, ultimi bit forse diversi); le proiettate non sono in
-  nessuna area, quindi non entrano mai in una vista. Il materiale della luce e' quello dei parametri, altrimenti
+- **Luci**: i piani del volume sono quelli di `R_SetLightFrustum` per ogni luce; una proiettata ha vertici e facce di
+  `R_PolytopeSurface` (una faccia degenere ha il winding nil), una puntiforme tiene gli 8 spigoli della sua scatola e
+  le 4 per faccia (l'originale passa ad aree e limiti i 24 vertici del poliedro: stessi punti, a meno del rumore del
+  winding grande come il mondo, fino a 0,005 unita'). Il materiale della luce e' quello dei parametri, altrimenti
   quello che la luce aveva, altrimenti `lights/defaultPointLight`/`defaultProjectedLight`; senza dichiarazioni
-  (`CreateWorld` senza materiali) ogni materiale e' opaco, illuminato e fa ombra. Non portati: luci di nebbia
-  (`PortalIsFoggedOut` e' sempre falso), `FlowLightThroughPortals`, `r_lightSourceRadius`.
+  (`CreateWorld` senza materiali) ogni materiale e' opaco, illuminato e fa ombra. Una luce di nebbia chiude i portali
+  che contiene; un materiale senza `ID3RenderFogMaterial` ha la distanza predefinita (500). Non portati:
+  `FlowLightThroughPortals` (`r_useLightPortalFlow` 1: le luci con prelight dell'originale prendono le aree dal flusso
+  dei portali, qui dal poliedro), `r_lightSourceRadius`, falloff e immagini delle luci, la cache dei vertici del volume
+  di nebbia.
 - **Frontend senza geometria** (mondo creato senza pulizia delle superfici, o modello senza
   `ID3RenderModelGeometry`, come i finti dei test; gli MD5 posati hanno i triangoli dalla quarta fetta): una superficie di luce sta per la superficie
   intera quando riceve luce e un'ombra per una superficie che fa ombra e ha silhouette, con i limiti della superficie
@@ -142,7 +163,30 @@ Quarta fetta: gli MD5 posati hanno i triangoli della posa (deform info fatto una
 
 ## Prove
 
-`Tests\DelphiDoom.Tests.D3Render` (89 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+`Tests\DelphiDoom.Tests.D3Render` (99 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+
+- **Volume delle luci, parita' col C++ vero** (quinta fetta, `DelphiDoom.Tests.D3Render.LightParity`, 5 scenari):
+  `Tools\Verifica\255\Build-Harness-Light.ps1` taglia dal sorgente al momento della costruzione `R_SetLightProject`,
+  `R_SetLightFrustum`, `R_DeriveLightData`, `R_CreateLightRefs`, `WindingCompletelyInsideLight` (`tr_lightrun.cpp`),
+  `R_PolytopeSurface`, `R_BoundTriSurf`, `R_ClippedLightScissorRectangle`, `R_CalcLightScissorRectangle`, le funzioni di
+  `tr_main.cpp` della vista (`R_SetViewMatrix`, `R_SetupProjection`, `R_SetupViewFrustum` con `sinl`/`cosl` al posto di
+  `fsincos`), `idScreenRect`, e di `idRenderWorldLocal` `PointInArea`, `PushVolumeIntoTree(_r)`,
+  `CommonChildrenArea_r` e `PortalIsFoggedOut`; `R_MakeShadowFrustums` e' vuota (ha il suo harness). Scenari in
+  `Tests\Data\D3Render\light\scenarios` (proiettata verso il basso, girata con l'occhio dentro il volume, con il piano
+  vicino sul vertice e la faccia vicina nil, di nebbia con portali vicini e lontani, puntiforme girata con il centro
+  spostato), golden in `...\light\golden`: proiezione, piani, origine, matrice, poliedro (vertici, indici, facce),
+  limiti, aree nell'ordine di `AddLightRefToArea`, area dell'origine, portali dentro la luce, e per ogni vista piani
+  della vista, rettangolo, rettangolo tagliato, portali nella nebbia. **Interi uguali** (aree, rettangoli, nebbia);
+  float entro 4 ULP o 1e-6 (rumore di componenti nulle); vertici, facce e limiti del poliedro entro 1/16 di unita' (il
+  winding di partenza e' grande come il mondo, coordinate fino a 2^18 dove un float ha il passo di 1/32: il C++ e il
+  Delphi arrotondano le intersezioni a uno o due passi di distanza; Win32 e Win64 del Delphi danno gli stessi bit). Per una puntiforme non si confrontano vertici e facce (scatola contro poliedro).
+  Il harness delle ombre costruisce ora i piani della luce con i veri `R_SetLightFrustum` e `R_LocalPlaneToGlobal`:
+  nei golden cambiano solo i bit di `CULLBITS` di `room_inside` e `two_cubes` (il bit 1, piano -y, ora e' il bit 2),
+  perche' l'ordine dei piani delle puntiformi era quello della scatola (-x, +x, -y, ...), non quello dell'originale.
+- **Luci nelle stanze** (`DelphiDoom.Tests.D3Render.LightVolumes`, 5): una proiettata sul muro tra le stanze 0 e 1 sta
+  in entrambe e una nel mezzo della 2 solo li'; la vista dalla stanza la vede; una luce di nebbia (opaca a 100 unita')
+  chiude il portale a 242 unita' dall'occhio e non da vicino, e lo riapre quando sparisce; il poliedro di una
+  proiettata ha 24 vertici dentro i suoi piani. Attesi ricavati a mano.
 
 - **Geometria, parita' col C++ vero** (terza e quarta fetta, `DelphiDoom.Tests.D3Render.ShadowParity`, 13 test):
   `Tools\Verifica\255\Build-Harness-Shadow.ps1` taglia dal sorgente al momento della costruzione (mai copiati nel
@@ -168,13 +212,14 @@ Quarta fetta: gli MD5 posati hanno i triangoli della posa (deform info fatto una
   `TD3Md5RenderModel`) e `TD3ProcAreaModel.ReverseTriangles`. Zero differenze a Win32 e Win64, golden di prima
   invariati. **Non coperto**: `R_DuplicateMirroredVertexes` dentro la pulizia statica (il harness la fa senza; gli
   scenari statici non hanno polarita' miste). Piu' un test di chiusura: il volume CPU del cubo e' chiuso.
-- **Sonda di `Doom3 -headless`** (`IdTech4\Doom3`, `TD3RenderProbe`, non e' il `Present` del gioco): su `mars_city1`
-  dopo 600 fotogrammi mette nel mondo del gioco 459 luci puntiformi (258 con prelight) e 6 proiettate, 420 modelli del
-  `.proc` e 64 MD5 posati dall'animator (562 entita' hanno un modello senza modello di rendering qui: LWO/ASE e altri)
-  e rende 8 viste dall'occhio del giocatore: 337 superfici ambiente, 52 luci, 459 superfici di luce tutte con i
-  triangoli (80193 indici illuminati), 46 ombre tutte con volume (24 turbo, 22 prelight, 17 di modelli MD5), 453
-  interazioni. Uguale a Win32 e Win64; il resto del riepilogo non cambia (2055 entita', 1 avviso). Invarianti, non un
-  oracolo.
+- **`Present` del gioco in `Doom3 -headless`** (quinta fetta; la sonda della quarta non c'e' piu'): su `mars_city1`
+  dopo 600 fotogrammi il gioco ha nel mondo 459 luci puntiformi (258 con prelight), 6 proiettate (tutte in qualche
+  area), 420 modelli del `.proc` e 64 MD5 posati dall'animator (562 entita' hanno un modello senza modello di rendering
+  qui: LWO/ASE e altri); 8 viste dall'occhio del giocatore: 337 superfici ambiente, 54 luci (2 proiettate), 463
+  superfici di luce tutte con i triangoli (81105 indici; 4 di proiettate), 48 ombre tutte con volume (26 turbo, 22
+  prelight, 19 di MD5, 2 di proiettate), 482 interazioni. Senza le proiettate (prova a mano) sono esattamente i numeri
+  della sonda: 52 luci, 459 superfici di luce, 80193 indici, 46 ombre (24 turbo, 22 prelight, 17 di MD5), 453
+  interazioni; il resto del riepilogo non cambia (2055 entita', 1 avviso, 112 emettitori). Invarianti, non un oracolo.
 - **Geometria su mars_city1 vero**: un secondo mondo con `TD3RenderModelFactory.CreateSurfaceCleanup`, nelle 8
   direzioni: 1360 superfici di luce (2170 senza geometria; 1203 e 1999 prima dei lati posteriori) con 52776 dei 156015 indici delle loro superfici, 90
   ombre (273 senza geometria): 18 volumi turbo, tutti chiusi per posizione, 0 statici, 72 prelight con il volume del
@@ -218,7 +263,8 @@ Quarta fetta: gli MD5 posati hanno i triangoli della posa (deform info fatto una
 ## Licenza
 
 Le unit derivate da `RenderWorld*.cpp`, `tr_main.cpp`, `tr_light.cpp`, `tr_lightrun.cpp`, `Interaction.cpp`,
-`Model_md5.cpp` sono **GPL v3 o successiva con gli Additional Terms** di `Reference\doom3\COPYING.txt` (decisione in
+`Model_md5.cpp`, `tr_polytope.cpp`, `RenderWorld_portals.cpp` (`LightProjection`, `LightPolytope`, `PortalFog`) sono
+**GPL v3 o successiva con gli Additional Terms** di `Reference\doom3\COPYING.txt` (decisione in
 `docs\LICENZE.md`), come `DeformedSurface` (da `Model_md5.cpp`/`tr_trisurf.cpp`); le interfacce `*.Intf`, `FixedMaterial`, `DefaultMaterials`, `DeclMaterials`, `SurfaceModel`,
 `ProcShadowModel`, i test e `Tools\Verifica\255\sort_offset.c` sono GPL v2 o successiva; `Factory` e `ModelFactory`
 sono GPL v3 perche' collegano le unit derivate.

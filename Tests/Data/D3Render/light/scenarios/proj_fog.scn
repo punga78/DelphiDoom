@@ -1,0 +1,16 @@
+# a fog light (projected) and portals inside it, near and far from the views
+point 0
+origin 0 0 300
+target 0 0 -600
+right 400 0 0
+up 0 400 0
+start 0 0 -10
+end 0 0 -600
+fogalpha 300
+areas 2
+node 1 0 0 -50 -1 -2
+view -900 0 0 0
+view 20 0 -100 180
+winding 4 30 -40 -100 30 40 -100 30 40 -20 30 -40 -20
+winding 4 -1000 -40 -100 -1000 40 -100 -1000 40 -20 -1000 -40 -20
+winding 3 10 10 -200 20 10 -200 15 30 -150

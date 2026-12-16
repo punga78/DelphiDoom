@@ -109,6 +109,12 @@ begin
   Result.ScissorRect := ScissorRect;
   Result.ViewInsideLight := ViewInsideLight;
   Result.ViewSeesGlobalLightOrigin := ViewSeesGlobalLightOrigin;
+  Result.ProjectedLight := not FDef.Parms.PointLight;
+  Result.FogLight := Assigned(FDef.LightShader) and FDef.LightShader.Info.IsFogLight;
+  Result.BlendLight := Assigned(FDef.LightShader) and FDef.LightShader.Info.IsBlendLight;
+  Result.FogPlane := FDef.FrustumPlanes[5];
+  Result.FrustumVerts := FDef.FrustumVerts;
+  Result.FrustumIndexes := FDef.FrustumIndexes;
   Result.LocalInteractions := HeadFirst(FLocalInteractions);
   Result.GlobalInteractions := HeadFirst(FGlobalInteractions);
   Result.TranslucentInteractions := HeadFirst(FTranslucentInteractions);

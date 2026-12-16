@@ -30,7 +30,7 @@ uses
   DelphiDoom.D3Render.Interactions, DelphiDoom.D3Render.DynamicModels, DelphiDoom.D3Render.FrustumAreas,
   DelphiDoom.D3Render.InteractionBuilder, DelphiDoom.D3Render.Frontend, DelphiDoom.D3Render.Areas.Intf,
   DelphiDoom.D3Render.Portals.Intf, DelphiDoom.D3Render.Defs.Intf, DelphiDoom.D3Render.Views.Intf,
-  DelphiDoom.D3Render.SurfaceCleanup.Intf,
+  DelphiDoom.D3Render.SurfaceCleanup.Intf, DelphiDoom.D3Render.PortalFog,
   DelphiDoom.D3Render.Scenes.Intf, DelphiDoom.D3Render.World.Intf;
 
 type
@@ -58,6 +58,7 @@ type
     FInteractions: TD3InteractionTable;
     FEntities: TD3EntityDefList;
     FLights: TD3LightDefList;
+    FFog: TD3PortalFog;
     FFinder: TD3ViewFinder;
     FFrustumAreas: TD3FrustumAreaFlood;
     FDynamicModels: TD3DynamicModels;
@@ -173,8 +174,10 @@ begin
   FRefs := TD3AreaReferences.Create(FGraph.NumAreas);
   FInteractions := TD3InteractionTable.Create;
   FEntities := TD3EntityDefList.Create(FTree, FRefs, FInteractions, FLog);
+  FFog := TD3PortalFog.Create(FGraph);
   FLights := TD3LightDefList.Create(FTree, FRefs, FInteractions, FMaterials, FLog);
-  FFinder := TD3ViewFinder.Create(FTree, FGraph, FRefs);
+  FLights.Fog := FFog;
+  FFinder := TD3ViewFinder.Create(FTree, FGraph, FRefs, FFog);
   FFrustumAreas := TD3FrustumAreaFlood.Create(FGraph);
   FDynamicModels := TD3DynamicModels.Create(FInteractions, FState);
   FBuilder := TD3InteractionBuilder.Create(FRefs, FInteractions, FMaterials, FDynamicModels, FFrustumAreas);
@@ -191,6 +194,8 @@ begin
   FreeAndNil(FFinder);
   // the definitions first: they take their interactions and their references out of the areas
   FreeAndNil(FLights);
+  // the lights give their fogged portals back when they are freed
+  FreeAndNil(FFog);
   FreeAndNil(FEntities);
   FreeAndNil(FInteractions);
   FreeAndNil(FRefs);

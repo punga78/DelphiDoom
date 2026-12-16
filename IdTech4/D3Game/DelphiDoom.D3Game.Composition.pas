@@ -31,7 +31,7 @@ uses
   DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Aas.Intf,
   DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation,
   DelphiDoom.D3Game.Figures.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
-  DelphiDoom.D3Render.Materials.Intf;
+  DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Game.RenderModels.Intf, DelphiDoom.D3Game.RenderPresentation.Intf;
 
 type
   /// <summary>
@@ -70,6 +70,8 @@ type
     FSoundWorld: ID3SoundWorld;
     FSurfaceCleanup: ID3SurfaceCleanup;
     FRenderMaterials: ID3RenderMaterials;
+    FRenderModels: ID3RenderModels;
+    FPresenter: ID3RenderPresentation;
     procedure RegisterDecls(const ARegistry: IDeclRegistry);
     function CreateAasMaps(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
       const AEntityDefs: ID3EntityDefs): ID3AasMaps;
@@ -85,11 +87,13 @@ type
     ///   (nil) the entities keep only the state of their sounds. The render world finds its materials in the
     ///   declarations; with a cleanup of the surfaces (<c>TD3RenderModelFactory.CreateSurfaceCleanup</c>, given by
     ///   the engine) the surfaces of the .proc have their triangles and the frontend makes the light triangles and the
-    ///   shadow volumes; without one (nil) it decides without geometry.
+    ///   shadow volumes; without one (nil) it decides without geometry. With the render models of the MD5 meshes
+    ///   (<c>ARenderModels</c>) the entities are presented to the render world after every frame (lights, models of
+    ///   the .proc, posed MD5 meshes: <c>TD3RenderPresenter</c>); without (nil) the render world has only the map.
     /// </summary>
     constructor Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog; const AManager: IDeclManager;
       const ACVars: ICVarSystem; const ACollisionLog: ILog = nil; const ASoundWorld: ID3SoundWorld = nil;
-      const ASurfaceCleanup: ID3SurfaceCleanup = nil);
+      const ASurfaceCleanup: ID3SurfaceCleanup = nil; const ARenderModels: ID3RenderModels = nil);
     destructor Destroy; override;
     /// <summary>The game</summary>
     property Game: TD3GameLocal read FGame;
@@ -103,6 +107,8 @@ type
     property SessionCommands: ID3SessionCommandSource read FCommands;
     /// <summary>The materials of the frontend of the render world (on the declarations)</summary>
     property RenderMaterials: ID3RenderMaterials read FRenderMaterials;
+    /// <summary>The presentation of the entities to the render world; nil without render models</summary>
+    property Presenter: ID3RenderPresentation read FPresenter;
   end;
 
 implementation
@@ -134,7 +140,8 @@ uses
   DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes,
   DelphiDoom.D3Game.AI.Classes, DelphiDoom.D3Game.AasMaps, DelphiDoom.D3Game.DeveloperLog,
   DelphiDoom.MapFile.Aas.Intf, DelphiDoom.MapFile.Aas.Factory, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Factory,
-  DelphiDoom.D3Game.SoundListenerRunner, DelphiDoom.D3Render.Factory;
+  DelphiDoom.D3Game.SoundListenerRunner, DelphiDoom.D3Game.RenderPresentRunner, DelphiDoom.D3Game.RenderPresenter,
+  DelphiDoom.D3Render.Factory;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -144,13 +151,14 @@ const
 
 constructor TD3GameComposition.Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
   const AManager: IDeclManager; const ACVars: ICVarSystem; const ACollisionLog: ILog;
-  const ASoundWorld: ID3SoundWorld; const ASurfaceCleanup: ID3SurfaceCleanup);
+  const ASoundWorld: ID3SoundWorld; const ASurfaceCleanup: ID3SurfaceCleanup; const ARenderModels: ID3RenderModels);
 var
   LPrinter: ID3GamePrinter;
 begin
   inherited Create;
   FSoundWorld := ASoundWorld;
   FSurfaceCleanup := ASurfaceCleanup;
+  FRenderModels := ARenderModels;
   // the declarations of the models are made when the folders are read: their reader comes first
   FAnimation := TD3Animation.Create(AManager, AFiles, ALog);
   FAnimationRef := FAnimation as IInterface;
@@ -178,6 +186,10 @@ begin
   FLoader := nil;
   FRunner := nil;
   FCommands := nil;
+  // the presenter has given its definitions back in UnloadMap; the runner held it too, the last reference goes here,
+  // before the game it reads
+  FPresenter := nil;
+  FRenderModels := nil;
   // the host and the world keep a bare pointer to the game
   if Assigned(FScriptHost) then
     FScriptHost.Attach(nil);
@@ -365,6 +377,8 @@ var
   LRunner: TD3MapRunner;
   LRunnerLoader: ID3MapLoader;
   LClock: ID3ScriptClock;
+  LPresent: TD3RenderPresentRunner;
+  LPresenter: TD3RenderPresenter;
 begin
   LClock := FScriptHost;
   LRunner := TD3MapRunner.Create(FGame, TMapFileFactory.CreateReader(AFiles, ALog),
@@ -378,6 +392,15 @@ begin
   FCommands := LRunner;
   LRunnerLoader := LRunner;
   FLoader := TD3PlayerMapLoader.Create(LRunnerLoader, FGame);
+  // idEntity::Present at the end of the think of the entities: after the frame, before the next one
+  if Assigned(FRenderModels) then
+  begin
+    LPresenter := TD3RenderPresenter.Create(FGame, FRenderModels, FRenderMaterials);
+    FPresenter := LPresenter;
+    LPresent := TD3RenderPresentRunner.Create(FRunner, FLoader, LPresenter);
+    FRunner := LPresent;
+    FLoader := LPresent;
+  end;
 end;
 
 end.

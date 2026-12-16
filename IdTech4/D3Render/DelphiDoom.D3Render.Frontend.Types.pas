@@ -22,8 +22,8 @@ unit DelphiDoom.D3Render.Frontend.Types;
 interface
 
 uses
-  DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Types,
-  DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf;
+  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.D3Render.ScreenRect,
+  DelphiDoom.D3Render.Types, DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf;
 
 const
   /// <summary>The material of a point light without a shader (R_DeriveLightData)</summary>
@@ -59,6 +59,8 @@ type
     LightCastsShadows: Boolean;
     IsFogLight: Boolean;
     IsBlendLight: Boolean;
+    /// <summary>TestMaterialFlag(MF_NOPORTALFOG): a fog light that may not close the portals it encloses</summary>
+    NoPortalFog: Boolean;
     /// <summary>ReceivesLightingOnBackSides: MF_NOSELFSHADOW or MF_NOSHADOWS (the light keeps the back faces)</summary>
     ReceivesLightingOnBackSides: Boolean;
     /// <summary>LightEffectsBackSides (for a light material): a fog, ambient or blend light</summary>
@@ -129,6 +131,15 @@ type
     ScissorRect: TD3ScreenRect;
     ViewInsideLight: Boolean;
     ViewSeesGlobalLightOrigin: Boolean;
+    /// <summary>A projected light (its volume is the polytope of its projection)</summary>
+    ProjectedLight: Boolean;
+    /// <summary>The material of the light is a fog light or a blend light (no light vectors, no shadows)</summary>
+    FogLight, BlendLight: Boolean;
+    /// <summary>The far plane of the volume (fogPlane = frustum[5]): where a fog light is drawn up to</summary>
+    FogPlane: TGeoPlane;
+    /// <summary>The triangles of the volume (frustumTris), which a fog light draws: vertices and indexes</summary>
+    FrustumVerts: TArray<TGeoVec3>;
+    FrustumIndexes: TArray<Integer>;
     /// <summary>Lit surfaces of materials with MF_NOSELFSHADOW, for a light that casts shadows</summary>
     LocalInteractions: TArray<TD3DrawSurf>;
     /// <summary>The other lit opaque and perforated surfaces</summary>

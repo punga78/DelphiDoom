@@ -24,7 +24,7 @@ interface
 uses
   System.Generics.Collections, DelphiDoom.D3Render.Types, DelphiDoom.D3Render.AreaTree,
   DelphiDoom.D3Render.PortalGraph, DelphiDoom.D3Render.AreaRefs, DelphiDoom.D3Render.EntityDef,
-  DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.ViewSetup;
+  DelphiDoom.D3Render.LightDef, DelphiDoom.D3Render.ViewSetup, DelphiDoom.D3Render.PortalFog;
 
 type
   /// <summary>
@@ -42,6 +42,7 @@ type
     FTree: TD3AreaTree;
     FGraph: TD3PortalGraph;
     FRefs: TD3AreaReferences;
+    FFog: TD3PortalFog;
     FSetup: TD3ViewSetup;
     FConnected: TArray<Boolean>;
     FEntities: TList<TD3ViewDef>;
@@ -53,8 +54,9 @@ type
     procedure AddAreaLightRefs(const AAreaNum: Integer; const AStack: TD3PortalStack);
     function CullLightByPortals(const ALight: TD3RenderLightLocal; const AStack: TD3PortalStack): Boolean;
   public
-    /// <summary>A finder over the parts of a world (not owned)</summary>
-    constructor Create(const ATree: TD3AreaTree; const AGraph: TD3PortalGraph; const ARefs: TD3AreaReferences);
+    /// <summary>A finder over the parts of a world (not owned); without the fog no portal is fogged out</summary>
+    constructor Create(const ATree: TD3AreaTree; const AGraph: TD3PortalGraph; const ARefs: TD3AreaReferences;
+      const AFog: TD3PortalFog = nil);
     destructor Destroy; override;
     /// <summary>What the view sees</summary>
     function FindView(const AView: TD3RenderView): TD3ViewResult;
@@ -69,12 +71,13 @@ uses
 { TD3ViewFinder }
 
 constructor TD3ViewFinder.Create(const ATree: TD3AreaTree; const AGraph: TD3PortalGraph;
-  const ARefs: TD3AreaReferences);
+  const ARefs: TD3AreaReferences; const AFog: TD3PortalFog);
 begin
   inherited Create;
   FTree := ATree;
   FGraph := AGraph;
   FRefs := ARefs;
+  FFog := AFog;
   FEntities := TList<TD3ViewDef>.Create;
   FLights := TList<TD3ViewDef>.Create;
   FEntitySlots := TDictionary<TD3RenderEntityLocal, Integer>.Create;
@@ -137,6 +140,9 @@ begin
   begin
     // the planes of the light face out from it, so the ones with the view origin on the negative side are the back
     // faces, which must have some fragment inside the portal stack to be visible
+    // projected lights may have one of the frustums degenerated
+    if not Assigned(ALight.FrustumWindings[LSide]) then
+      Continue;
     if ALight.FrustumPlanes[LSide].Distance(FSetup.View.ViewOrigin) >= 0 then
       Continue;
     LWinding := ALight.FrustumWindings[LSide].Copy;
@@ -206,7 +212,7 @@ begin
   FEntitySlots.Clear;
   FLightSlots.Clear;
   FSetup := TD3ViewSetup.Create(AView);
-  LFlood := TD3PortalFlood.Create(FGraph);
+  LFlood := TD3PortalFlood.Create(FGraph, FFog);
   try
     // find the area to start the portal flooding in
     if AView.NoPortals then

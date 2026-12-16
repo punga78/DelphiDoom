@@ -165,8 +165,8 @@ begin
     end;
 
     // calculate the screen area covered by the light frustum, intersected with the portal crossing scissor
-    LViewLight.ScissorRect.Intersect(TD3LightScissor.CalcLightScissorRectangle(LLight, AView.ViewFrustum,
-      AView.Setup.View.Viewport));
+    LViewLight.ScissorRect.Intersect(TD3LightScissor.CalcLightScissorRectangle(LLight, AView.Setup,
+      AView.ViewFrustum));
 
     // create interactions with all entities the light may touch, and add viewEntities that may cast shadows,
     // even if they aren't directly visible
