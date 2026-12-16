@@ -472,3 +472,25 @@ Restano dati, nelle stesse unit, solo quelle gia' contate con un motivo nel par.
 **Costo** (Win32 Release, build pulite, contro `03168a736`, `Prova-Costo` sui sette programmi): nessuna routine nuova. Di dimensione diversa `D_CheckCommonParams` (+4, `setg al` + `mov` per i booleani `class var`, all'avvio), `r_bsp.crunch` (-4) e le oscillazioni gia' viste in routine non toccate (`V_ShrinkFlatTo64x64`, `TryReadFile`, `TList<>.Extract*`, `TryReceivePacket`, `RX_InitActors`). `crunch` (routine annidata di `R_ClipSolidWallSegment`, chiamata quando un tratto solido unisce piu' intervalli) e' l'unica routine calda cambiata: stesso corpo del ciclo, il controllo di ingresso del `while next <> newend` diventa un `jmp` alla condizione in fondo invece di una sua copia (la forma del par. 15.2); se la misura a coppie la vede, `newend` e `solidsegs` tornano dati annullando il solo commit delle variabili calde. `Confronta-Routine` sulle 109 routine che nominano le variabili in `Doom32`, 37 in `GLDoom32`, 5 in `Hexen32`: uguali tranne `crunch`, `D_CheckCommonParams` e `D_DisplayHU` (GL, `sete al`), `R_VisSlopeFromSubsector` (una istruzione scambiata, gia' vista nell'ondata 9), `D_DoomMain` e `R_Init` di `GLDoom32` (stesse istruzioni, un operando `imul` mascherato in modo diverso dal confronto) e routine con dati tra le istruzioni che il disassemblatore legge come codice, tutte di dimensione uguale per `Prova-Costo`: in `R_Interpolate` (per fotogramma) le prime 100 istruzioni sono uguali e la differenza comincia subito dopo `jmp dword ptr [tabella+eax*4]`, cioe' nella tabella dei salti di un `case` (indirizzi assoluti delle destinazioni); `R_WaitWallsCache8`, `R_GenerateCompositeInto` e `R_InitSpriteLumps` non disassemblate a mano (non spiegate, presumibilmente lo stesso caso). Misura a coppie **non eseguita**.
 
 **Build**: gli 8 giochi, `Radix32`, `SpeedHaste32` e i quattro `ddc_*` a Win32 e Win64 senza errori, `Doom32` e `Strife32` anche in Debug (ramo `{$IFDEF DEBUG}` di `internalerrors`), le quattro suite `DelphiDoom.Tests.Rules*` (usano `r_defs` vera) a Win32; avvisi uguali per testo alla base sui sette programmi misurati (Win32), nessun avviso sulle variabili portate negli altri. Stile: nessuna regola peggiora per unit tranne S17 (informativa, +20 righe lunghe per le qualifiche). Strati: 0 violazioni nuove. Giochi, test e golden **non eseguiti**.
+## 17. Residuo dopo la #273 (2026-12-16): quanto resta, misurato
+
+La #273 e' chiusa e spezzata: restano la #275 (`printf`, `sprintf`, `fprintf` di `d_delphi`), la #276 (assembler, decisione dell'utente) e la #277 (globali) con le sotto-issue #278-#281. Misure del 2026-12-16 sul `master` `0ce6d2b59`.
+
+- **Deleghe**: da 468 a circa 40, tutte con un vincolo vero (1 per indirizzo, 15 callback, 8 array aperto, 6 omonimi della RTL o di Windows, 10 omonimi voluti dalla `uses`): facciate volute, motivi in `docs\FACCIATE.md`.
+- **Routine libere in `IdTech1\Base`**: 107 in 24 file, di cui 49 nel composition root (libere per scelta). Il conteggio con ricerca per colonna 0 dava 1464 perche' contava anche i metodi e le dichiarazioni dell'interfaccia.
+- **Assembler**: 30 blocchi in 3 unit (`d_delphi` 22, `m_fixed` 7, `r_softlights` 1), nessuno nei 76 `.inc`; sono quasi tutti rami `{$IFDEF CPUX86}` di routine che hanno gia' la versione Pascal a 64 bit. Senza forma Pascal alla pari: 8 routine (`FixedDiv`, `FixedMulDiv8/16/256`, `FixedInt`, `ASM_CalcFactor`).
+- **Globali**: `Tools\Verifica\273\Censisci-Globali.ps1` (sola lettura, nomi distinti dei blocchi `var`/`threadvar` a livello di unit nei `.pas`, esclusi `Tests`, `Tools`, `Reference`, Pascal Script, `dglOpenGL`, SynEdit):
+
+| Motivo | N | di cui `IdTech1` |
+|---|---:|---:|
+| inizializzate a un valore | 747 | 738 |
+| testi modificabili da DEH | 512 | 512 |
+| legate per indirizzo | 404 | 404 |
+| scalari | 380 | 280 |
+| stringhe, interfacce, array dinamici, liste | 248 | 155 |
+| tabelle | 227 | 211 |
+| oggetti e record | 36 | 10 |
+| puntatori | 13 | 4 |
+| **Totale** | **2567** | **2314** |
+
+Per cartella di `IdTech1`: `Doom` 467, `Base` 432, `Strife` 430, `Heretic` 426, `Hexen` 343, `OpenGl` 88, `Radix` 69. Il motivo e' uno solo per nome, assegnato con la priorita' DEH, indirizzo, inizializzata, tabella, gestita, oggetto, puntatore, scalare: i numeri non coincidono con quelli del par. 15.1 (ordine diverso) ma il totale e' lo stesso entro il 2%.
