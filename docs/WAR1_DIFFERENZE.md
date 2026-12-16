@@ -1,6 +1,6 @@
 # War1: differenze tra il remake, War1gus e l'originale (issue #253)
 
-Studio di sola lettura, senza eseguire nulla: `Reference\war1` (remake in C, zlib), `Reference\war1gus` (importer `war1tool.cpp`,
+Studio dei sorgenti di riferimento (senza eseguirli; dal §2.1 in poi anche prove del nostro gioco e test sul `DATA.WAR` vero): `Reference\war1` (remake in C, zlib), `Reference\war1gus` (importer `war1tool.cpp`,
 script Lua delle campagne e delle unita' sul motore Stratagus, **GPL-2.0**: si usa per capire, **nessun codice o dato e' copiato**
 nel repository) e il nostro `Games\War`. I dati commerciali restano in `Reference\_dati\warcraft` e non entrano nel repository.
 L'originale (DOS) non ha sorgente pubblico: il suo comportamento si vede solo in DOSBox, con confronti a mano dell'utente.
@@ -73,7 +73,13 @@ di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -h
 - **Altri valori della mappa dei passaggi** (istogramma di tutti i livelli): foresta e palude hanno 0, 0x10, 0x40, 0x80; il
   dungeon ha 0, **0x0C** (226 caselle) e **0x20** (584), che War1gus chiama "porta (solo dungeon)" e "ingresso del dungeon?"
   (`war1tool.cpp:3284`). Il remake e il port le trattano come terreno libero (`TWarPathGrid`: fisse solo 64 e 128). Se in
-  DOSBox le porte o gli ingressi bloccano il passaggio e' da provare (§8); non cambiato.
+  DOSBox le porte o gli ingressi bloccano il passaggio e' da provare (§8); non cambiato. Quella decodifica di War1gus e'
+  parziale e in parte smentita dai dati: dice 0x40 bosco e 0x80 acqua, ma il confronto sopra prova che sui livelli foresta e
+  palude 0x80 (128) e' il bosco; quindi anche "porta" per 0x0C vale poco.
+- **War1gus e' d'accordo sulla roccia**: nel suo tileset del dungeon (`scripts\tilesets\dungeon.lua`, solo letto) le tegole
+  52, 54, 55 della roccia sono "darkness" con il tipo dell'acqua (non passabili, **non** raccoglibili); i lavoratori nel dungeon
+  raccolgono solo i forzieri ("treasure": tegole 253, 90, 91, oro) e la legna "fuori". Che la roccia non si tagli resta
+  comunque **dedotto** per l'originale (§8.11), la tegola della roccia invece e' provata dai dati.
 
 ## 3. Cosa fa War1gus rispetto al remake
 
@@ -114,8 +120,8 @@ Per ogni voce annotare: missione, tempo di gioco, cosa succede, e se in DOSBox a
 - [ ] **Umani 1** (fattorie e caserma): costruire 6 fattorie e una caserma: arriva la vittoria? I contadini raccolgono oro e legna? Il cibo limita l'addestramento?
 - [ ] **Umani 2 e 3**, **orchi 1-3**: condizione di vittoria e di sconfitta (distruggere tutti i nemici, perdere tutto); fine missione e passaggio al briefing successivo.
 - [ ] **Umani 4**: si carica (dalla regola dei feriti `e1cf02c61`; `Tools\Verifica\200\Prova-Esecuzioni.ps1` lo prova con codice 0). In DOSBox osservare: dove sono i feriti e Lothar, come appaiono (sprite "wounded"), quanti punti ferita hanno, cosa serve per salvarli (avvicinarsi? un chierico?), cosa diventano, come si vince.
-- [ ] **Orchi 4** (dungeon): si carica; disegnare strade/muri/rovine: confronto dei tile con DOSBox. Costruire un muro nel dungeon e guardare il tile.
-- [ ] Missioni dungeon 8 (umani) e orchi 8: stessa osservazione dei tile, presenza di Medivh/ingressi della miniera.
+- [ ] **Orchi 4** (dungeon): si carica e la roccia ha le tegole del livello (§2.1, dal 2026-12-16); guardare se le pareti e i bordi della grotta sono come in DOSBox, quali mostri ci sono (§8.1). Nessuno costruisce nel dungeon (nessun lavoratore del giocatore).
+- [ ] Missioni dungeon 8 (umani) e orchi 8: pareti della grotta, mostri (§8.1), Medivh, i peoni liberati di orchi 8 contro la roccia (§8.11).
 - [ ] Costruzione: anteprima verde/rossa, costo, tempo, annulla (rimborso); riparazione; strade e muri; addestramento in coda e annullamento.
 - [ ] Combattimento: frecce, catapulta, incantesimi (pioggia di fuoco, nube velenosa, risuscita, vista), morte e cadaveri, danno ai muri; portata e velocita' rispetto a DOSBox.
 - [ ] Movimento: gruppi che si incrociano (evitamento RVO), bloccaggio dopo 3 secondi, percorso attorno ai muri; l'originale non ha formazioni.
@@ -181,6 +187,7 @@ dai dati del gioco, quindi **nessuna e' stata cambiata**; quelle aperte vanno ne
 | "Sorceress" | non esiste | 40 PF, armatura 4, 1/9, immagine di `contrib` (non del `DATA.WAR`) | letto: aggiunta di War1gus, nessuna azione |
 | Ferito (16) | statistiche del port: 60 PF, armatura 0, vista 2, nessun danno | "Wounded" 60 PF; parte a 5 PF solo nello script di umani 4 (dichiarato "Hack") | gia' nel §1 |
 | Porte e ingressi del dungeon (0x0C, 0x20 della mappa dei passaggi) | terreno libero | "Door (dungeon only)", "Dungeon entrance? no idea" | dedotto, §8.8 |
+| Forzieri del dungeon | tegole qualsiasi (nessuna regola) | "treasure" (tegole 253, 90, 91 del dungeon): un contadino ne prende oro, 100 alla volta | letto in War1gus, dedotto per l'originale, §8.12 |
 
 ## 8. Da provare in DOSBox (per l'utente, in ordine di importanza)
 
@@ -202,3 +209,7 @@ Nessuna di queste voci e' stata cambiata nel gioco: la risposta di DOSBox decide
    usa base meno armatura piu' perforante, poi una frazione casuale).
 10. **Strade, muri e rovine nel dungeon** (§2): nessun livello li ha; se l'originale non permette di costruirli nel dungeon non
     serve altro.
+11. **Roccia del dungeon**: un contadino (orchi 8: i peoni liberati) mandato a raccogliere legna contro la parete della grotta
+    la taglia? (nel port non piu': §2.1; War1gus nemmeno).
+12. **Forzieri del dungeon**: un contadino puo' prendere oro da un forziere (War1gus si), o sono solo decorazione (remake e
+    port)?
