@@ -38,33 +38,47 @@ type
     FCommandLine: ICommandLine;
     FFileName: string;
     FConfigNotFound: Boolean;
+    FAfterLoad: TProc;
     procedure ResetMatching(const AMask: string);
     { IConfigurationResetSink: the messages and the console of a reset }
     procedure ValueReset(const AName, ALowerName: string);
     function HasCommand(const ALowerName: string): Boolean;
     procedure CommandReset(const AName, ALowerName: string; const AItem: IConfigurationItem);
   public
+    /// <summary>The defaults over the rows of the options and their file</summary>
     /// <param name="ATable">The rows of the options</param>
     /// <param name="AStore">Load, save and force on ATable</param>
     /// <param name="ARegistry">Where the commands of the defaults go and where Reset looks for a command</param>
     /// <param name="AInterpreter">Runs "get" and the command of an option after Reset</param>
     /// <param name="ACommandLine">Where -defaultvalues and -config are looked for</param>
+    /// <param name="AAfterLoad">
+    ///   What the renderer of the program changes after the file is read (TEngineGlOptions.AfterLoad,
+    ///   TEngineSoftwareOptions.AfterLoad)
+    /// </param>
     /// <remarks>Raises EArgumentNilException if one of them is nil</remarks>
     constructor Create(const AFormat: IConfigurationFormat; const ATable: IConfigurationTable;
       const AStore: IConfigurationTableStore; const ARegistry: ICommandRegistry;
-      const AInterpreter: IConsoleInterpreter; const ACommandLine: ICommandLine);
+      const AInterpreter: IConsoleInterpreter; const ACommandLine: ICommandLine; const AAfterLoad: TProc);
     /// <summary>
     ///   The commands "defaults, setdefaults" and "default, setdefault": both reset every option,
     ///   as in the old code (they were registered by the menus)
     /// </summary>
     procedure RegisterCommands;
+    /// <summary>Reads the configuration file (M_LoadDefaults), then what the renderer changes after it</summary>
     procedure Load;
+    /// <summary>Writes the configuration file (M_SaveDefaults)</summary>
     procedure Save;
+    /// <summary>Gives back the default value to the options whose name matches AName (M_SetDefault)</summary>
     procedure Reset(const AName: string);
+    /// <summary>Sets a boolean option (M_ForceDefaultBoolean); false if there is no such option</summary>
     function ForceBoolean(const AName: string; const AValue: Boolean): Boolean;
+    /// <summary>Sets an integer option (M_ForceDefaultInteger); false if there is no such option</summary>
     function ForceInteger(const AName: string; const AValue: Integer): Boolean;
+    /// <summary>Sets a text option (M_ForceDefaultString); false if there is no such option</summary>
     function ForceString(const AName: string; const AValue: string): Boolean;
+    /// <summary>True if Load did not find a configuration file it accepts</summary>
     function ConfigNotFound: Boolean;
+    /// <summary>The rows of the options</summary>
     function Table: IConfigurationTable;
   end;
 
@@ -83,9 +97,6 @@ uses
   m_defs,
   m_misc,
   i_system,
-{$IFDEF OPENGL}
-  gl_defs,
-{$ENDIF}
   DelphiDoom.Configuration.Types,
   DelphiDoom.Console.MaskMatcher;
 
@@ -96,15 +107,19 @@ const
   SRegistryIsNil = 'TEngineDefaults: the registry of the commands is nil';
   SInterpreterIsNil = 'TEngineDefaults: the interpreter is nil';
   SCommandLineIsNil = 'TEngineDefaults: the command line is nil';
+  SAfterLoadIsNil = 'TEngineDefaults: what follows the load is nil';
 
 { TEngineDefaults }
 
 constructor TEngineDefaults.Create(const AFormat: IConfigurationFormat;
   const ATable: IConfigurationTable; const AStore: IConfigurationTableStore;
   const ARegistry: ICommandRegistry; const AInterpreter: IConsoleInterpreter;
-  const ACommandLine: ICommandLine);
+  const ACommandLine: ICommandLine; const AAfterLoad: TProc);
 begin
   inherited Create;
+  if not Assigned(AAfterLoad) then
+    raise EArgumentNilException.Create(SAfterLoadIsNil);
+  FAfterLoad := AAfterLoad;
   if not Assigned(ACommandLine) then
     raise EArgumentNilException.Create(SCommandLineIsNil);
   FCommandLine := ACommandLine;
@@ -281,11 +296,7 @@ begin
   if FConfigNotFound then
     TGameRoutines.G_SetKeyboardMode(1);
 {$ENDIF}
-{$IFNDEF DEBUG}
-{$IFDEF OPENGL}
-  gl_drawsky := true;
-{$ENDIF}
-{$ENDIF}
+  FAfterLoad;
   defaultskill := TDelphiRoutines.GetIntegerInRange(defaultskill, Ord(sk_baby), Ord(sk_nightmare));
   TMainRoutines.startskill := skill_t(defaultskill);
   TGameSession.GameSkill := TMainRoutines.startskill;

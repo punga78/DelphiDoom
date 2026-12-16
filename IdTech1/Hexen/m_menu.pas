@@ -37,6 +37,7 @@ interface
 uses
   DelphiDoom.Video.Intf,
   DelphiDoom.Engine.Screenshot.Intf,
+  DelphiDoom.Engine.Renderer.Menu.Intf,
   d_delphi,
   d_event,
   m_fixed;
@@ -268,6 +269,14 @@ type
     //
     //==============================================================================
     class procedure M_ConfigureScreenshot(const AScreenshot: IEngineScreenshot); static;
+
+    //==============================================================================
+    //
+    // M_ConfigureRendererMenu
+    //
+    //==============================================================================
+    /// <summary>Gives what the display options ask of the renderer of the program (ComposeEngine)</summary>
+    class procedure M_ConfigureRendererMenu(const ARendererMenu: IEngineRendererMenu); static;
   end;
 
 
@@ -398,6 +407,7 @@ type
       threadmenushader: TDThread;
   public
     class function M_Screenshot: IEngineScreenshot; static;
+    class function M_RendererMenu: IEngineRendererMenu; static;
     class function M_DisplayModes: IDisplayModeCatalog; static;
     class procedure M_DrawThermo(x, y, thermWidth, thermDot: integer; numdots: integer = -1); static;
     class procedure M_StartMessage(const str: string; routine: PmessageRoutine; const input: boolean); static;
@@ -493,7 +503,7 @@ type
     class procedure M_DrawSensitivity; static;
     class procedure M_DrawDisplayOptions; static;
     class procedure M_DrawDisplayDetailOptions; static;
-    class procedure M_ChangeFullScreen(choice: integer); static;
+    class procedure M_ChangeFullScreen(AChoice: integer); static;
     class procedure M_DrawDisplaySetVideoMode; static;
     class procedure M_SwitchShadeMode(choice: integer); static;
     class procedure M_DrawDisplayAppearanceOptions; static;
@@ -601,6 +611,32 @@ begin
   if m_screenshot_ref = nil then
     I_Error('M_ConfigureScreenshot() was not called: the screenshots are missing');
   result := m_screenshot_ref;
+end;
+
+var
+  // given by the composition root (M_ConfigureRendererMenu)
+  m_renderermenu_ref: IEngineRendererMenu = nil;
+
+//==============================================================================
+//
+// M_ConfigureRendererMenu
+//
+//==============================================================================
+class procedure TMenuRoutines.M_ConfigureRendererMenu(const ARendererMenu: IEngineRendererMenu);
+begin
+  m_renderermenu_ref := ARendererMenu;
+end;
+
+//==============================================================================
+//
+// M_RendererMenu
+//
+//==============================================================================
+class function TMenuLocalRoutines.M_RendererMenu: IEngineRendererMenu;
+begin
+  if not Assigned(m_renderermenu_ref) then
+    I_Error('M_ConfigureRendererMenu() was not called: the options of the renderer are missing');
+  Result := m_renderermenu_ref;
 end;
 
 var
@@ -3310,18 +3346,15 @@ var
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawDisplayDetailOptions;
 var
-  stmp: string;
-  ppos: menupos_t;
+  LText: string;
+  LPosition: menupos_t;
 begin
   M_DrawDisplayOptions;
 
-  ppos := M_WriteText3(OptionsDisplayDetailDef.x, OptionsDisplayDetailDef.y + OptionsDisplayDetailDef.itemheight * Ord(od_detaillevel), 'Detail level: ');
-{$IFDEF OPENGL}
-  sprintf(stmp, '%s (%dx%dx32)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT]);
-{$ELSE}
-  sprintf(stmp, '%s (%dx%dx%s)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT, colordepths[TRendererHires.videomode = vm32bit]]);
-{$ENDIF}
-  M_WriteWhiteText3(ppos.x, ppos.y, stmp);
+  LPosition := M_WriteText3(OptionsDisplayDetailDef.x, OptionsDisplayDetailDef.y + OptionsDisplayDetailDef.itemheight * Ord(od_detaillevel), 'Detail level: ');
+  sprintf(LText, '%s (%dx%dx%s)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT,
+    TMenuLocalRoutines.M_RendererMenu.ColorDepthText(colordepths[False], colordepths[True])]);
+  M_WriteWhiteText3(LPosition.x, LPosition.y, LText);
 end;
 
 //==============================================================================
@@ -3329,19 +3362,11 @@ end;
 // M_ChangeFullScreen
 //
 //==============================================================================
-class procedure TMenuLocalRoutines.M_ChangeFullScreen(choice: integer);
+class procedure TMenuLocalRoutines.M_ChangeFullScreen(AChoice: integer);
 begin
-{$IFDEF OPENGL}
-  TGlMainRoutines.GL_ChangeFullScreen(not gl_fullscreen);
-{$ELSE}
-  TVideoOutputRoutines.I_ChangeFullScreen((soft_fullscreen + 1) mod NUMFULLSCREEN_MODES);
-{$ENDIF}
+  TMenuLocalRoutines.M_RendererMenu.ToggleFullScreen;
 end;
 
-const
-  strfullscreenmodes: array[0..NUMFULLSCREEN_MODES - 1] of string = (
-    'SHARED', 'EXCLUSIVE', 'OFF'
-  );
 
 //==============================================================================
 //
@@ -3350,36 +3375,31 @@ const
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawDisplaySetVideoMode;
 var
-  stmp: string;
-  ppos: menupos_t;
+  LText: string;
+  LPosition: menupos_t;
 begin
   M_DrawDisplayOptions;
 
-{$IFNDEF OPENGL}
-  soft_fullscreen := soft_fullscreen mod NUMFULLSCREEN_MODES;
-{$ENDIF}
-  ppos := M_WriteText3(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_fullscreen), 'FullScreen: ');
-  M_WriteWhiteText3(ppos.x, ppos.y,
-{$IFDEF OPENGL}yesnoStrings[gl_fullscreen]
-{$ELSE}strfullscreenmodes[soft_fullscreen]
-{$ENDIF});
+  LPosition := M_WriteText3(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_fullscreen), 'FullScreen: ');
+  // the renderer first brings soft_fullscreen back into its modes, as the menu did before writing
+  M_WriteWhiteText3(LPosition.x, LPosition.y, TMenuLocalRoutines.M_RendererMenu.FullScreenText);
 
   if TMenuLocalRoutines.mdisplaymode_idx < 0 then
     TMenuLocalRoutines.mdisplaymode_idx := 0
   else if TMenuLocalRoutines.mdisplaymode_idx >= M_DisplayModes.Count then
     TMenuLocalRoutines.mdisplaymode_idx := M_DisplayModes.Count - 1;
-  ppos := M_WriteText3(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_screensize), 'Screen Size: ');
-  sprintf(stmp, '(%dx%d)', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
-  M_WriteWhiteText3(ppos.x, ppos.y, stmp);
+  LPosition := M_WriteText3(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_screensize), 'Screen Size: ');
+  sprintf(LText, '(%dx%d)', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
+  M_WriteWhiteText3(LPosition.x, LPosition.y, LText);
 
   M_DrawThermo(
     OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * (Ord(odm_screensize) + 1), 30, TMenuLocalRoutines.mdisplaymode_idx, M_DisplayModes.Count);
 
   if (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width = SCREENWIDTH) and (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height = SCREENHEIGHT) then
-    stmp := 'No change'
+    LText := 'No change'
   else
-    sprintf(stmp, 'Set video mode to %dx%d...', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
-  M_WriteText3(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_setvideomode), stmp);
+    sprintf(LText, 'Set video mode to %dx%d...', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
+  M_WriteText3(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_setvideomode), LText);
 end;
 
 //==============================================================================
@@ -4520,11 +4540,7 @@ begin
         begin
           if TMenuLocalRoutines.m_altdown then
           begin
-{$IFDEF OPENGL}
-            TGlMainRoutines.GL_ChangeFullScreen(not gl_fullscreen);
-{$ELSE}
-            TVideoOutputRoutines.I_ChangeFullScreen((soft_fullscreen + 1) mod NUMFULLSCREEN_MODES);
-{$ENDIF}
+            TMenuLocalRoutines.M_RendererMenu.ToggleFullScreen;
             result := true;
             exit;
           end;

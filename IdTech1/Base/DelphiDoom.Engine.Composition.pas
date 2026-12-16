@@ -231,6 +231,8 @@ uses
   DelphiDoom.Engine.GlVoxelItemBuilder,
   DelphiDoom.Engine.GlConfiguration.Options,
   DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve,
+  DelphiDoom.Engine.GlRendererStartup,
+  DelphiDoom.Engine.GlRendererMenu,
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -240,6 +242,8 @@ uses
   DelphiDoom.Engine.Parity.FrameSource,
   DelphiDoom.Engine.Renderer.FunctionDump,
   DelphiDoom.Engine.Voxel.ItemBuilder,
+  DelphiDoom.Engine.Renderer.Startup,
+  DelphiDoom.Engine.Renderer.Menu,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -642,6 +646,12 @@ begin
   LApplier := TEngineDisplayModeApplier.Create;
 {$ENDIF}
   TMenuRoutines.M_ConfigureDisplayModes(LCatalog);
+  // the display options of the menus that depend on the renderer (full screen, color depth)
+{$IFDEF OPENGL}
+  TMenuRoutines.M_ConfigureRendererMenu(TEngineGlRendererMenu.Create);
+{$ELSE}
+  TMenuRoutines.M_ConfigureRendererMenu(TEngineRendererMenu.Create);
+{$ENDIF}
   D_ConfigureNotifications(TVideoFactory.CreateDeferredNotifications(LApplier));
 end;
 
@@ -1043,9 +1053,12 @@ begin
     LUdmf, AMusInfo, ARegistry, ARandom, ALumps, AZone, LRendererSteps);
   TGameRoutines.G_ConfigureLevel(LLoader);
   TMainRoutines.D_ConfigureLevel(LLoader);
+  // what the start of the game asks of the renderer of the program (D_DoomMain); in OpenGL the GL
+  // nodes of the files added at startup (D_AddFile)
 {$IFDEF OPENGL}
-  // the GL nodes of the files added at startup (D_AddFile)
-  TMainRoutines.D_ConfigureGlbsp(LGlbsp);
+  TMainRoutines.D_ConfigureRendererStartup(TEngineGlRendererStartup.Create(LGlbsp));
+{$ELSE}
+  TMainRoutines.D_ConfigureRendererStartup(TEngineRendererStartup.Create);
 {$ENDIF}
 end;
 
@@ -1153,14 +1166,15 @@ end;
 // The defaults of the configuration file, with their two console commands
 function ComposeDefaults(const ARegistry: ICommandRegistry;
   const AInterpreter: IConsoleInterpreter; const ACommandLine: ICommandLine;
-  const ASettings: IConfigurationTable): IEngineDefaults;
+  const ASettings: IConfigurationTable; const AAfterLoad: TProc): IEngineDefaults;
 var
   LDefaults: TEngineDefaults;
   LFormat: IConfigurationFormat;
 begin
   LFormat := TConfigurationFactory.CreateFormat;
   LDefaults := TEngineDefaults.Create(LFormat, ASettings,
-    TConfigurationFactory.CreateTableStore(ASettings, LFormat), ARegistry, AInterpreter, ACommandLine);
+    TConfigurationFactory.CreateTableStore(ASettings, LFormat), ARegistry, AInterpreter, ACommandLine,
+    AAfterLoad);
   Result := LDefaults;
   LDefaults.RegisterCommands;
   TMainRoutines.D_ConfigureDefaults(Result);
@@ -1884,6 +1898,7 @@ var
   LSettings: IConfigurationTable;
   LLocations: IEngineConfigurationLocations;
   LThingFields: IEngineDehackedThingFields;
+  LAfterDefaultsLoad: TProc;
 begin
   // how a class of the engine stops the game: I_Error and I_Quit of i_system
   LShutdown := TEngineShutdown.Create;
@@ -1967,14 +1982,16 @@ begin
 {$IFDEF OPENGL}
   LLocations := TEngineConfigurationLocations.Create(TEngineSoftwareOptionReserve.Locations,
     TEngineGlOptions.Locations, TEngineGlOptions.SharedLocations);
+  LAfterDefaultsLoad := TEngineGlOptions.AfterLoad;
 {$ELSE}
   LLocations := TEngineConfigurationLocations.Create(TEngineSoftwareOptions.Locations,
     TEngineGlOptionReserve.Locations, TEngineSoftwareOptions.SharedLocations);
+  LAfterDefaultsLoad := TEngineSoftwareOptions.AfterLoad;
 {$ENDIF}
   LSettings := TEngineConfigurationTable.Build(LLocations);
   LConsole := ComposeConsole(LLog, LContext, LCommandLine, LSaveFileNames, LLumps, LSettings,
     LRegistry, LInterpreter);
-  LDefaults := ComposeDefaults(LRegistry, LInterpreter, LCommandLine, LSettings);
+  LDefaults := ComposeDefaults(LRegistry, LInterpreter, LCommandLine, LSettings, LAfterDefaultsLoad);
   LTempFiles := ComposePlatform(LLog, LRegistry, LStore, LSaveFileNames, LLumps, LZone, LShutdown);
   LPreprocessor := ComposeScanner(LLog, LDefaults, LLumps, LZone, LShutdown, LTempFiles, LEvaluator);
   ComposeScriptHost(LLog, LContext, LConsole, LDefaults, LRandom, LPakFiles, LTempFiles);

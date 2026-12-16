@@ -265,7 +265,7 @@ Per toglierla: percorso caldo OpenGL: resta sopra `IGlAngleClipper`.
 
 ### `IdTech1\Base\nd_main.pas` - 3 funzioni pubbliche, 7 chiamate
 
-**Non piu facciata (#142)**: i nodi del livello sono `TEngineLevelNodes`; restano i record GL letti da `IdTech1\OpenGl\Legacy\gl_setup.pas` e `gld_GetGLVertexes`. **#158**: `gld_BuildNodes` e `ND_RunGlbsp` sono `TEngineGlbspRunner` (`IEngineGlbspRunner`), data a `TEngineLevelNodes` e, in OpenGL, ai `d_main` con `D_ConfigureGlbsp`.
+**Non piu facciata (#142)**: i nodi del livello sono `TEngineLevelNodes`; restano i record GL letti da `IdTech1\OpenGl\Legacy\gl_setup.pas` e `gld_GetGLVertexes`. **#158**: `gld_BuildNodes` e `ND_RunGlbsp` sono `TEngineGlbspRunner` (`IEngineGlbspRunner`), data a `TEngineLevelNodes` e, in OpenGL, a `TEngineGlRendererStartup` (il `.GWA` di `D_AddFile`, #252 fetta 3).
 
 | Funzione | Chiamate | Moduli chiamanti |
 |---|---:|---|
