@@ -1074,6 +1074,9 @@ begin
   // the camera is shifted to where the picture is while the map is drawn, and put back after
   LOffset := FCamera.MapOffset;
   FCamera.MapOffset := TXcomPosition.Make(LOffset.X + LGlideX, LOffset.Y + LGlideY, LOffset.Z);
+  // the painter of the HD pack moves what it worked out with the camera instead of working it out again
+  if Assigned(FHdPainter) then
+    FHdPainter.SetOrigin(FCamera.MapOffset.X, FCamera.MapOffset.Y);
   try
     if (Assigned(FSave.SelectedUnit) and FSave.SelectedUnit.GetVisible) or FUnitDying or
       (not Assigned(FSave.SelectedUnit)) or FSave.DebugMode or FProjectileInFov or FExplosionInFov then
