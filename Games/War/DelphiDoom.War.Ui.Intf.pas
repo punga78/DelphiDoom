@@ -11,11 +11,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.Intf;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Graphics.Types, DelphiDoom.War.Render.Types, DelphiDoom.War.Level.Types,
-  DelphiDoom.War.Ui.Types;
+  System.SysUtils, System.Classes, DelphiDoom.War.Graphics.Types, DelphiDoom.War.Render.Types,
+  DelphiDoom.War.Level.Types, DelphiDoom.War.Ui.Types;
 
 type
   IWarScene = interface;
@@ -50,6 +52,7 @@ type
   ///   (wspr_updateSpriteImage). Counted by reference: a sprite that the cache evicts while a button still draws
   ///   with it stays alive (the C freed the texture and used it)
   /// </summary>
+  // stile-ok: S05 unit *.Intf: i contratti dell'interfaccia e delle scene stanno insieme
   IWarUiSprite = interface
     /// <summary>Returns the width of a frame.</summary>
     ['{9C5A07E2-1D38-4F6B-B2A4-73E80D5C1F96}']
@@ -279,6 +282,40 @@ type
     /// <summary>Runs a scripted command with its arguments and returns whether it was handled.</summary>
     ['{4C9E7A12-6B35-4D80-8A57-D1F2E09B3C64}']
     function ScriptCommand(const ACommand: string; const AArguments: TArray<string>): Boolean;
+  end;
+
+  /// <summary>
+  ///   A part of the game whose state the snapshot of a saved game keeps (issue #253): written between two frames and
+  ///   taken back on a part made the same way
+  /// </summary>
+  IWarSavedState = interface
+    ['{9B41D6E2-37A8-4F05-8C1E-5A2D7F90B364}']
+    /// <summary>Writes the state</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote; EWarException for damaged data, EReadError if they end too soon</summary>
+    procedure LoadFrom(const AStream: TStream);
+  end;
+
+  /// <summary>
+  ///   A scene whose whole state the snapshot of a saved game can keep (issue #253): the map of a campaign. A new scene
+  ///   of the same map type, entered, takes back what SaveState wrote and then plays on as the one that wrote it
+  /// </summary>
+  IWarSnapshotScene = interface
+    ['{E3A7C915-4D28-4B6F-9A03-1C85B2E7D460}']
+    /// <summary>
+    ///   False when this moment cannot be kept (not a campaign map, a drawing of debug on, ...): the saved game is then
+    ///   the history only, and loading it plays it again
+    /// </summary>
+    function CanSaveState: Boolean;
+    /// <summary>The type of the campaign map (117..140): the scene that LoadState wants is a map of this type</summary>
+    function SnapshotMapType: Integer;
+    /// <summary>Writes the state of the scene and of its model, to be asked between two frames</summary>
+    procedure SaveState(const AStream: TStream);
+    /// <summary>
+    ///   Takes back what SaveState wrote, on a scene of the same map type just entered. EWarException if the data are not
+    ///   of this map or are damaged; the scene is then to be thrown away
+    /// </summary>
+    procedure LoadState(const AStream: TStream);
   end;
 
   /// <summary>

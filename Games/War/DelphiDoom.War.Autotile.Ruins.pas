@@ -11,10 +11,12 @@
 {******************************************************************************}
 unit DelphiDoom.War.Autotile.Ruins;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.War.Autotile.Types;
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.War.Autotile.Types;
 
 type
   /// <summary>The cells of the ruins (what a destroyed building leaves) and the piece of each one</summary>
@@ -40,6 +42,13 @@ type
     ///   pieces that get no type (WAR_PIECE_NONE) are removed
     /// </summary>
     procedure DetermineTypes;
+    /// <summary>The pieces, one field at a time (the snapshot of a saved game, issue #253)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>
+    ///   Replaces the pieces with the ones SaveTo wrote; EWarException if they are not pieces of a map (the ruins are
+    ///   not changed then)
+    /// </summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>Number of ruin pieces.</summary>
     property Count: Integer read GetCount;
     /// <summary>Pieces of the ruins.</summary>
@@ -49,7 +58,7 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Autotile.Data;
+  DelphiDoom.War.Level.Types, DelphiDoom.War.Autotile.Data, DelphiDoom.War.StreamFields;
 
 const
   DIR_X: array[0..7] of Integer = (-1, 0, 1, 1, 1, 0, -1, -1);
@@ -165,6 +174,35 @@ begin
   for LPosition := FPieces.Count - 1 downto 0 do
     if FPieces[LPosition].PieceType = WAR_PIECE_NONE then
       FPieces.Delete(LPosition);
+end;
+
+procedure TWarRuins.SaveTo(const AStream: TStream);
+var
+  LPiece: TWarRuinPiece;
+begin
+  TWarStreamFields.WriteInteger(AStream, FPieces.Count);
+  for LPiece in FPieces do
+  begin
+    TWarStreamFields.WriteByte(AStream, LPiece.PieceType);
+    TWarStreamFields.WriteInteger(AStream, LPiece.TileX);
+    TWarStreamFields.WriteInteger(AStream, LPiece.TileY);
+  end;
+end;
+
+procedure TWarRuins.LoadFrom(const AStream: TStream);
+var
+  LPieces: TArray<TWarRuinPiece>;
+  LIndex: Integer;
+begin
+  SetLength(LPieces, TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_WIDTH * WAR_MAP_TILES_HEIGHT));
+  for LIndex := 0 to High(LPieces) do
+  begin
+    LPieces[LIndex].PieceType := TWarStreamFields.ReadByte(AStream);
+    LPieces[LIndex].TileX := TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_WIDTH - 1);
+    LPieces[LIndex].TileY := TWarStreamFields.ReadIntegerIn(AStream, 0, WAR_MAP_TILES_HEIGHT - 1);
+  end;
+  FPieces.Clear;
+  FPieces.AddRange(LPieces);
 end;
 
 end.

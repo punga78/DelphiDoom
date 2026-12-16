@@ -51,12 +51,16 @@ type
     function Width: Integer;
     /// <inheritdoc/>
     function Height: Integer;
+    /// <summary>IWarSessionGame: TWarGameSnapshot.Capture of the game</summary>
+    function CaptureState: TBytes;
+    /// <summary>IWarSessionGame: TWarGameSnapshot.Restore of the game, then the picture of the saved frame</summary>
+    procedure RestoreState(const AData: TBytes);
   end;
 
 implementation
 
 uses
-  DelphiDoom.War.Level.Types, DelphiDoom.War.Types, DelphiDoom.War.Ui.EventAdapter;
+  DelphiDoom.War.Level.Types, DelphiDoom.War.Types, DelphiDoom.War.Ui.EventAdapter, DelphiDoom.War.Ui.GameSnapshot;
 
 resourcestring
   SWarSessionNoMission = 'The mission %d of the race %d is not in the campaign';
@@ -137,6 +141,20 @@ end;
 function TWarUiSessionGame.Height: Integer;
 begin
   Result := FHeight;
+end;
+
+function TWarUiSessionGame.CaptureState: TBytes;
+begin
+  Result := TWarGameSnapshot.Capture(FGame);
+end;
+
+procedure TWarUiSessionGame.RestoreState(const AData: TBytes);
+begin
+  TWarGameSnapshot.Restore(FGame, AData);
+  // the picture of the saved frame, as the replay leaves it: drawing again the state of the end of a frame changes nothing
+  // of it (the lists are already in the order of the drawing). The input of that frame is over, so a button pressed or
+  // let go in that very frame is drawn at rest and its click does not run twice; the next frame draws everything again
+  FGame.Manager.RenderGame;
 end;
 
 end.

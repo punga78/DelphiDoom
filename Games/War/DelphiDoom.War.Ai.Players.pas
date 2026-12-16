@@ -11,11 +11,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ai.Players;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.Generics.Collections, DelphiDoom.War.Ai.Intf, DelphiDoom.War.Ai.Player, DelphiDoom.War.Ai.Registry,
-  DelphiDoom.War.Model.World;
+  System.Classes, System.Generics.Collections, DelphiDoom.War.Ai.Intf, DelphiDoom.War.Ai.Player,
+  DelphiDoom.War.Ai.Registry, DelphiDoom.War.Model.World;
 
 type
   /// <summary>
@@ -23,7 +25,7 @@ type
   ///   gives it a list), the registry of the kinds of command they share, and what the world asks of them. It belongs to the
   ///   world that holds it (as an interface, so it lives as long as the world and the training states can still call it)
   /// </summary>
-  TWarComputerPlayers = class(TInterfacedObject, IWarAiProgress, IWarComputerUpdate)
+  TWarComputerPlayers = class(TInterfacedObject, IWarAiProgress, IWarComputerUpdate, IWarComputerState)
   strict private
     FWorld: TWarModelWorld;
     FRegistry: TWarAiCommandRegistry;
@@ -42,6 +44,10 @@ type
     procedure UpdateComputerPlayers;
     /// <summary>IWarAiProgress: a training state paid; an unknown handle is ignored</summary>
     procedure UnitRequestProgress(AHandle: Cardinal);
+    /// <summary>IWarComputerState: the players of the game and the state of each one</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>IWarComputerState: EWarException if the saved players are not these ones</summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>The kinds of command: register another handler to give the AI a new kind of command</summary>
     property Registry: TWarAiCommandRegistry read FRegistry;
     /// <summary>Number of computer players.</summary>
@@ -53,9 +59,10 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Types, DelphiDoom.War.Ai.Command, DelphiDoom.War.Ai.Environment;
+  DelphiDoom.War.Types, DelphiDoom.War.Ai.Command, DelphiDoom.War.Ai.Environment, DelphiDoom.War.StreamFields;
 
 const
+  SComputerPlayersOther = 'The saved computer players are not the ones of this game';
   SComputerPlayersNeedWorld = 'The computer players need a world and a registry of commands';
   SComputerPlayerNotFound = 'Computer player %d does not exist';
   SPlayerNotFound = 'Player %d does not exist';
@@ -131,6 +138,32 @@ begin
   LPlayer := FindPlayer(TWarAiCommand.HandlePlayer(AHandle));
   if Assigned(LPlayer) then
     LPlayer.UnitRequestProgress(TWarAiCommand.HandleId(AHandle));
+end;
+
+procedure TWarComputerPlayers.SaveTo(const AStream: TStream);
+var
+  LPlayer: TWarComputerPlayer;
+begin
+  TWarStreamFields.WriteInteger(AStream, FPlayers.Count);
+  for LPlayer in FPlayers do
+  begin
+    TWarStreamFields.WriteInteger(AStream, LPlayer.Environment.PlayerIndex);
+    LPlayer.SaveTo(AStream);
+  end;
+end;
+
+procedure TWarComputerPlayers.LoadFrom(const AStream: TStream);
+var
+  LPlayer: TWarComputerPlayer;
+begin
+  if TWarStreamFields.ReadInteger(AStream) <> FPlayers.Count then
+    raise EWarException.Create(SComputerPlayersOther);
+  for LPlayer in FPlayers do
+  begin
+    if TWarStreamFields.ReadInteger(AStream) <> LPlayer.Environment.PlayerIndex then
+      raise EWarException.Create(SComputerPlayersOther);
+    LPlayer.LoadFrom(AStream);
+  end;
 end;
 
 end.

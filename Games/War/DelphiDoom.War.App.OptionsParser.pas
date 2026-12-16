@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.OptionsParser;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -183,6 +185,10 @@ begin
       AOptions.NoIntroduction := True
     else if LName = '-audiostats' then
       AOptions.AudioStatistics := True
+    else if LName = '-verifyload' then
+      AOptions.VerifyLoad := True
+    else if LName = '-replayload' then
+      AOptions.ReplayLoad := True
     else if (LName = '-help') or (LName = '-?') or (LName = '/?') then
       AOptions.ShowHelp := True
     else

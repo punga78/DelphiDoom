@@ -21,17 +21,18 @@ type
   ///   snapshot of a saved game, issue #253). In it: the entities and their animations, the states, the players, the
   ///   clock and the settings of the context, the selection and its groups, the occupation of the tiles, the grid of
   ///   the near units as the last tic left it, the flow fields, the fog (the one of the context, which its updater
-  ///   writes as TWarModelFactory.AttachFog makes them) and the generator of random numbers
+  ///   writes as TWarModelFactory.AttachFog makes them), the roads, the walls and the ruins, the trees of the forests
+  ///   of the gatherers, the computer players and the generator of random numbers
   /// </summary>
   /// <remarks>
-  ///   Not in it, and a world that uses them is refused (EWarException) instead of losing them: gatherers (forests
-  ///   and wood), computer players, roads, walls and ruins, a steering without IWarSteeringState and a fog updater
-  ///   without the fog in the context. So it does not hold the world of a game map yet (it has the gatherers), and
-  ///   nothing of the scenes (the minimap, which depends on the fog, included). The bytes are the same at 32 and 64
-  ///   bit and can be kept in a file (the snapshot section of a saved game, WAR_SAVE_FORMAT_VERSION 2): the entities
-  ///   have their own flat records (TWarEntityRecordCodec), the other parts are arrays of numbers or records of the
-  ///   model without pointers, whose sizes the tests hold. The program does not use it to load: see the notes of the
-  ///   saved games in CLAUDE.Warcraft32.md
+  ///   A world that has what it cannot keep is refused (EWarException) instead of losing it: a steering without
+  ///   IWarSteeringState, a fog updater without the fog in the context, computer players without IWarComputerState.
+  ///   The world of a game map (TWarModelFactory.CreateMapBinding) is held whole; the tiles of the map that the felled
+  ///   trees change and everything of the scene are the scene's (TWarMapScene.SaveState). The bytes are the same at 32
+  ///   and 64 bit and can be kept in a file (the snapshot section of a saved game, WAR_SAVE_FORMAT_VERSION 2): the
+  ///   entities have their own flat records (TWarEntityRecordCodec), the parts added later are written one field at a
+  ///   time (TWarStreamFields), the other parts are arrays of numbers or records of the model without pointers, whose
+  ///   sizes the tests hold
   /// </remarks>
   TWarModelSnapshot = class
   strict private
@@ -53,6 +54,8 @@ type
     procedure LoadSelection(const AStream: TStream);
     procedure SaveGrid(const AStream: TStream);
     procedure LoadGrid(const AStream: TStream);
+    procedure SaveTerrain(const AStream: TStream);
+    procedure LoadTerrain(const AStream: TStream);
   public
     /// <summary>
     ///   AGrid is the one the occupancy of the world writes and ARandom the generator the world draws from; neither is
@@ -72,18 +75,19 @@ implementation
 
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Grid,
-  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Intf;
+  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Intf, DelphiDoom.War.Ai.Intf;
 
 const
-  // 'WMS4'
-  SNAPSHOT_SIGNATURE: Cardinal = $34534D57;
-  // the optional parts: steering, grid of the near units, fog and its updater
-  PARTS_COUNT = 4;
+  // 'WMS5'
+  SNAPSHOT_SIGNATURE: Cardinal = $35534D57;
+  // the optional parts: steering, grid of the near units, fog and its updater, forests of the gatherers, computer players
+  PARTS_COUNT = 6;
 
 resourcestring
   SWarSnapshotBadData = 'The data are not a saved state of the model';
-  SWarSnapshotOutside = 'The snapshot of the model does not hold %s yet';
-  SWarSnapshotOtherWorld = 'The saved state is of a world with other parts (flow fields, grid of the units, fog)';
+  SWarSnapshotOutside = 'The snapshot of the model does not hold %s';
+  SWarSnapshotOtherWorld =
+    'The saved state is of a world with other parts (flow fields, grid of the units, fog, forests, computer players)';
 
 { TWarModelSnapshot }
 
@@ -117,10 +121,8 @@ begin
   Refuse(Assigned(LContext.Steering) and not Supports(LContext.Steering, IWarSteeringState),
     'this steering of the units');
   Refuse(Assigned(LContext.FogUpdater) and not Assigned(LContext.Fog), 'a fog that is not in the context');
-  Refuse(Assigned(LContext.Gather), 'the map of the gatherers');
-  Refuse(Assigned(FWorld.ComputerPlayers), 'the computer players');
-  Refuse((LContext.Roads.Count > 0) or (LContext.Walls.Count > 0) or (LContext.Ruins.Count > 0),
-    'roads, walls and ruins');
+  Refuse(Assigned(FWorld.ComputerPlayers) and not Supports(FWorld.ComputerPlayers, IWarComputerState),
+    'these computer players');
 end;
 
 function TWarModelSnapshot.Capture: TBytes;
@@ -145,6 +147,7 @@ begin
     SaveUnitGrid(LStream);
     SaveSteering(LStream);
     SaveFog(LStream);
+    SaveTerrain(LStream);
     Result := Copy(LStream.Bytes, 0, Integer(LStream.Size));
   finally
     LStream.Free;
@@ -175,6 +178,7 @@ begin
       LoadUnitGrid(LStream);
       LoadSteering(LStream);
       LoadFog(LStream);
+      LoadTerrain(LStream);
     except
       on EStreamError do
         raise EWarException.Create(SWarSnapshotBadData);
@@ -196,6 +200,8 @@ begin
   LParts[1] := Assigned(FWorld.Context.UnitGrid);
   LParts[2] := Assigned(FWorld.Context.Fog);
   LParts[3] := Assigned(FWorld.Context.FogUpdater);
+  LParts[4] := Assigned(FWorld.Context.Gather);
+  LParts[5] := Assigned(FWorld.ComputerPlayers);
   AStream.WriteBuffer(LParts, SizeOf(LParts));
 end;
 
@@ -205,8 +211,37 @@ var
 begin
   AStream.ReadBuffer(LParts, SizeOf(LParts));
   if (LParts[0] <> Assigned(FWorld.Context.Steering)) or (LParts[1] <> Assigned(FWorld.Context.UnitGrid)) or
-    (LParts[2] <> Assigned(FWorld.Context.Fog)) or (LParts[3] <> Assigned(FWorld.Context.FogUpdater)) then
+    (LParts[2] <> Assigned(FWorld.Context.Fog)) or (LParts[3] <> Assigned(FWorld.Context.FogUpdater)) or
+    (LParts[4] <> Assigned(FWorld.Context.Gather)) or (LParts[5] <> Assigned(FWorld.ComputerPlayers)) then
     raise EWarException.Create(SWarSnapshotOtherWorld);
+end;
+
+// what the game builds and destroys on the map: roads, walls and ruins always (empty in a world without a map), the
+// trees of the gatherers and the computer players when the world has them
+procedure TWarModelSnapshot.SaveTerrain(const AStream: TStream);
+var
+  LComputers: IWarComputerState;
+begin
+  FWorld.Context.Roads.SaveTo(AStream);
+  FWorld.Context.Walls.SaveTo(AStream);
+  FWorld.Context.Ruins.SaveTo(AStream);
+  if Assigned(FWorld.Context.Gather) then
+    FWorld.Context.Gather.Forests.SaveTo(AStream);
+  if Supports(FWorld.ComputerPlayers, IWarComputerState, LComputers) then
+    LComputers.SaveTo(AStream);
+end;
+
+procedure TWarModelSnapshot.LoadTerrain(const AStream: TStream);
+var
+  LComputers: IWarComputerState;
+begin
+  FWorld.Context.Roads.LoadFrom(AStream);
+  FWorld.Context.Walls.LoadFrom(AStream);
+  FWorld.Context.Ruins.LoadFrom(AStream);
+  if Assigned(FWorld.Context.Gather) then
+    FWorld.Context.Gather.Forests.LoadFrom(AStream);
+  if Supports(FWorld.ComputerPlayers, IWarComputerState, LComputers) then
+    LComputers.LoadFrom(AStream);
 end;
 
 procedure TWarModelSnapshot.SaveSteering(const AStream: TStream);

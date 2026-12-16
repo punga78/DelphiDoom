@@ -53,19 +53,25 @@ ascoltato il gioco DOS).
 Il **modello del gioco e' deterministico** (stesso generatore, stessi tempi, stesso ingresso: stessa partita; lo provano i
 golden contro il C in `Games\War`). Un gioco salvato e' percio' **la sua storia**: come e' partito (il seme del generatore e la
 missione di `-play`) e, fotogramma per fotogramma, il tempo che e' passato e quello che il giocatore ha fatto con il mouse e
-la tastiera. Caricare fa un gioco nuovo e rigioca quella storia **senza mostrarla e senza suoni** (`TWarSession.Load`), fino al
-fotogramma in cui si e' salvato; se qualcosa non va il gioco che girava resta com'e'. Durante il rigioco i fotogrammi **non si
-dipingono** (si disegna solo l'ultimo, quello che si vede): logica del gioco, scene e bottoni girano come sempre.
+la tastiera. Dalla issue #253 il file ha anche, quando il gioco e' su una mappa della campagna, lo **snapshot dello stato**
+del gioco intero a quel fotogramma: caricare fa un gioco nuovo e ci rimette lo stato, **senza rigiocare nulla**. Se il file non
+ha lo snapshot (salvato fuori da una mappa: titolo, briefing, filmati, menu principale, partita personalizzata) o il gioco lo
+rifiuta, caricare **rigioca la storia** senza mostrarla e senza suoni (`TWarSession.Load`), fino al fotogramma in cui si e'
+salvato; se qualcosa non va il gioco che girava resta com'e'. Durante il rigioco i fotogrammi **non si dipingono** (si
+disegna solo l'ultimo, quello che si vede): logica del gioco, scene e bottoni girano come sempre.
 
 - Formato: `DelphiDoom.War.Save.Types` (intestazione di 32 byte, un'intestazione di 6 byte per fotogramma, 12 byte per evento,
-  checksum FNV-1a alla fine; **senza puntatori**, `SizeOf` coperto da un test); **versionato** due volte: la versione del
-  formato e la versione delle regole (`WAR_SAVE_MODEL_VERSION`, da alzare quando una modifica del modello fa giocare un vecchio
-  salvataggio in un altro modo); il `DATA.WAR` con cui si e' giocato (la dimensione) deve essere lo stesso.
-- Costo: un fotogramma (cinque byte e gli eventi) per ogni 1/60 di secondo giocato, e **il tempo per caricare e' quello per
-  calcolare la partita senza schermo, senza orologio e senza pittura**: dipingendo ogni fotogramma erano circa 2 ms l'uno su una
-  macchina di prova (una partita di dieci minuti sono 36000 fotogrammi, un minuto abbondante); il tempo senza la pittura (issue
-  #253) **non e' stato misurato**. Se serve di piu' il passo successivo e' un salvataggio dello stato, a piano in
-  `CLAUDE.md` di `Games\War` (non fatto).
+  poi lo snapshot facoltativo, checksum FNV-1a alla fine; **senza puntatori**, `SizeOf` coperto da un test); **versionato**
+  due volte: la versione del formato (2) e la versione delle regole (`WAR_SAVE_MODEL_VERSION`, 7, da alzare quando una
+  modifica del modello fa giocare un vecchio salvataggio in un altro modo); il `DATA.WAR` con cui si e' giocato (la
+  dimensione) deve essere lo stesso. **I salvataggi delle versioni precedenti (anche 5 e 6) sono rifiutati.**
+- Costo: un fotogramma (cinque byte e gli eventi) per ogni 1/60 di secondo giocato e uno snapshot di circa 200 KB. Caricare
+  dallo snapshot costa circa 0,2 s qualunque sia la lunghezza della partita (quasi tutto e' fare il gioco nuovo);
+  rigiocare costa il tempo per calcolare la partita senza schermo (8 minuti e 20 secondi di partita: 12-17 s). Misure in
+  `CLAUDE.Warcraft32.md`.
+- `-verifyload`: un gioco caricato dallo snapshot e' anche rigiocato e i due stati sono confrontati byte per byte; se
+  differiscono continua quello rigiocato (e il programma lo dice). `-replayload`: lo snapshot non si usa, si rigioca sempre.
+  Il programma scrive come ha caricato e in quanto tempo.
 - Quello che **non** si salva: la musica che suonava (ricomincia con la prossima scena) e le impostazioni dei volumi (sono nel
   `.ini`).
 - Dall'esterno: `-save <file>` (alla fine del programma) e `-load <file>` (prima del primo fotogramma). Con `-script` non

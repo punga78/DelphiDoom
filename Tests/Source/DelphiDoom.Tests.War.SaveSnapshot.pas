@@ -256,14 +256,14 @@ begin
     SizeOf(TWarStateUpgrade), SizeOf(TWarStateBuild), SizeOf(TWarStateRepair), SizeOf(TWarStateRepairing),
     SizeOf(TWarStateCast), SizeOf(TWarStateWait)]));
 end;
+
 procedure TTestWarSaveSnapshot.DovrebbeDareLaStessaImprontaDelloSnapshotA32E64Bit;
 var
   LSnapshot: TBytes;
 begin
   LSnapshot := CaptureAt(150);
-  Assert.AreEqual<Integer>(106993, Length(LSnapshot), 'dimensione dello snapshot');
-  Assert.AreEqual<Cardinal>(366898723, Digest(LSnapshot), 'impronta dello snapshot');
-  Assert.AreEqual<Cardinal>(366898723, Digest(LSnapshot), 'impronta dello snapshot');
+  Assert.AreEqual<Integer>(107011, Length(LSnapshot), 'dimensione dello snapshot');
+  Assert.AreEqual<Cardinal>(2881489742, Digest(LSnapshot), 'impronta dello snapshot');
 end;
 
 procedure TTestWarSaveSnapshot.DovrebbeCaricareLoStessoStatoDelRigioco;

@@ -11,13 +11,15 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.Imui;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Graphics.Types, DelphiDoom.War.Render.Types,
+  System.SysUtils, System.Classes, DelphiDoom.War.Types, DelphiDoom.War.Graphics.Types, DelphiDoom.War.Render.Types,
   DelphiDoom.War.Font.Types, DelphiDoom.War.Text.Types, DelphiDoom.War.Sprite.Sheet, DelphiDoom.War.Ui.Types,
   DelphiDoom.War.Ui.Intf, DelphiDoom.War.Ui.Canvas, DelphiDoom.War.Ui.SpriteCache, DelphiDoom.War.Ui.Sprite;
 
@@ -86,6 +88,14 @@ type
     ///   The tooltip is drawn only with a map (context->map): the top left of its bottom panel. A scene has none
     /// </summary>
     procedure SetMapPanel(AActive: Boolean; AX, AY: Single);
+    /// <summary>
+    ///   The items that are hot and active, the cursor, the switches and the tooltip, one field at a time (the snapshot
+    ///   of a saved game, issue #253). The map panel (its scene sets it), the frame of the game (the manager sets it before every picture) and the
+    ///   cache of the sprites (it decides which sprites are loaded again, not what is drawn) are not in it
+    /// </summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote; EWarException for damaged data</summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>The frame of the game, for the eviction of the cache</summary>
     property GameFrame: Integer read FGameFrame write FGameFrame;
     /// <summary>Item that is being pressed.</summary>
@@ -107,6 +117,13 @@ type
   end;
 
 implementation
+
+uses
+  DelphiDoom.War.StreamFields;
+
+const
+  // a tooltip is a line of the interface: far shorter than this
+  MAX_SAVED_TEXT = 4096;
 
 { TWarImui }
 
@@ -177,6 +194,36 @@ end;
 procedure TWarImui.ChangeCursorType(ACursorType: Integer);
 begin
   FCursorType := ACursorType;
+end;
+
+procedure TWarImui.SaveTo(const AStream: TStream);
+begin
+  TWarStreamFields.WriteCardinal(AStream, FActiveItem);
+  TWarStreamFields.WriteCardinal(AStream, FHotItem);
+  TWarStreamFields.WriteBoolean(AStream, FIsMouseOverUi);
+  TWarStreamFields.WriteInteger(AStream, FCursorType);
+  TWarStreamFields.WriteBoolean(AStream, FHotkeysEnabled);
+  TWarStreamFields.WriteBoolean(AStream, FShowTooltip);
+  TWarStreamFields.WriteAnsiString(AStream, FTooltipText);
+  TWarStreamFields.WriteInteger(AStream, FTooltipHighlightIndex);
+  TWarStreamFields.WriteInteger(AStream, FTooltipHighlightCount);
+  TWarStreamFields.WriteInteger(AStream, FTooltipGold);
+  TWarStreamFields.WriteInteger(AStream, FTooltipWood);
+end;
+
+procedure TWarImui.LoadFrom(const AStream: TStream);
+begin
+  FActiveItem := TWarStreamFields.ReadCardinal(AStream);
+  FHotItem := TWarStreamFields.ReadCardinal(AStream);
+  FIsMouseOverUi := TWarStreamFields.ReadBoolean(AStream);
+  FCursorType := TWarStreamFields.ReadInteger(AStream);
+  FHotkeysEnabled := TWarStreamFields.ReadBoolean(AStream);
+  FShowTooltip := TWarStreamFields.ReadBoolean(AStream);
+  FTooltipText := TWarStreamFields.ReadAnsiString(AStream, MAX_SAVED_TEXT);
+  FTooltipHighlightIndex := TWarStreamFields.ReadInteger(AStream);
+  FTooltipHighlightCount := TWarStreamFields.ReadInteger(AStream);
+  FTooltipGold := TWarStreamFields.ReadInteger(AStream);
+  FTooltipWood := TWarStreamFields.ReadInteger(AStream);
 end;
 
 procedure TWarImui.DeferTooltip(const ATooltip: AnsiString; AHighlightIndex, AHighlightCount, AGold, AWood: Integer);

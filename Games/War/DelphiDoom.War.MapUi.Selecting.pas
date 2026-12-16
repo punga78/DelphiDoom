@@ -12,13 +12,15 @@
 {******************************************************************************}
 unit DelphiDoom.War.MapUi.Selecting;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DelphiDoom.War.Render.Types, DelphiDoom.War.Map.Game,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.War.Render.Types, DelphiDoom.War.Map.Game,
   DelphiDoom.War.Model.Context, DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.Commands.Selection,
   DelphiDoom.War.Ui.Intf, DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapUi.Camera,
   DelphiDoom.War.MapUi.Picker, DelphiDoom.War.MapUi.CommandState;
@@ -66,6 +68,10 @@ type
     procedure UpdateGroups(const AInput: IWarUiInput; ACheatsOpen: Boolean = False);
     /// <summary>isMapDragging</summary>
     function IsDragging: Boolean;
+    /// <summary>The drag (status, start, rectangle) and the flag of the release, one field at a time (issue #253)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote; EWarException for damaged data</summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>A rectangle that is not worth a drag: the click that gave an order must not select on release</summary>
     property SuppressOnRelease: Boolean read FSuppressOnRelease write FSuppressOnRelease;
     /// <summary>
@@ -83,9 +89,38 @@ implementation
 
 uses
   System.Math, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types,
-  DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Ui.Types, DelphiDoom.War.Sound.Ids;
+  DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Ui.Types, DelphiDoom.War.Sound.Ids, DelphiDoom.War.StreamFields;
 
 { TWarMapSelecting }
+
+procedure TWarMapSelecting.SaveTo(const AStream: TStream);
+begin
+  TWarStreamFields.WriteByte(AStream, Ord(FStatus));
+  TWarStreamFields.WriteSingle(AStream, FStartX);
+  TWarStreamFields.WriteSingle(AStream, FStartY);
+  TWarStreamFields.WriteSingle(AStream, FRect.X);
+  TWarStreamFields.WriteSingle(AStream, FRect.Y);
+  TWarStreamFields.WriteSingle(AStream, FRect.Width);
+  TWarStreamFields.WriteSingle(AStream, FRect.Height);
+  TWarStreamFields.WriteBoolean(AStream, FSuppressOnRelease);
+end;
+
+procedure TWarMapSelecting.LoadFrom(const AStream: TStream);
+var
+  LStatus: Byte;
+begin
+  LStatus := TWarStreamFields.ReadByte(AStream);
+  if Integer(LStatus) > Ord(High(TWarDragStatus)) then
+    raise EWarException.Create(SWarStreamFieldBad);
+  FStatus := TWarDragStatus(LStatus);
+  FStartX := TWarStreamFields.ReadSingle(AStream);
+  FStartY := TWarStreamFields.ReadSingle(AStream);
+  FRect.X := TWarStreamFields.ReadSingle(AStream);
+  FRect.Y := TWarStreamFields.ReadSingle(AStream);
+  FRect.Width := TWarStreamFields.ReadSingle(AStream);
+  FRect.Height := TWarStreamFields.ReadSingle(AStream);
+  FSuppressOnRelease := TWarStreamFields.ReadBoolean(AStream);
+end;
 
 constructor TWarMapSelecting.Create(const AMap: TWarGameMap; const AContext: TWarModelContext;
   const AMachine: TWarStateMachine; const ACamera: TWarMapCamera; const APicker: TWarMapPicker;

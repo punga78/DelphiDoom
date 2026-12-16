@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.Options;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -60,6 +62,13 @@ type
     QuitAfterFrames: Integer;
     /// <summary>-audiostats: at the end it writes what the sound did</summary>
     AudioStatistics: Boolean;
+    /// <summary>
+    ///   -verifyload: a game loaded from its snapshot is also played again from its history and the two states are
+    ///   compared; if they differ the game played again goes on (issue #253)
+    /// </summary>
+    VerifyLoad: Boolean;
+    /// <summary>-replayload: a saved game is always played again from its history, its snapshot is not used</summary>
+    ReplayLoad: Boolean;
     /// <summary>-scale: the window is that many times the picture of 320 x 200 (1..8)</summary>
     Scale: Integer;
     /// <summary>-help or -?: the usage is written and the program ends</summary>

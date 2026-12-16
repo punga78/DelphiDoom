@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.AppOptionsParser;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
@@ -109,6 +111,11 @@ begin
   Assert.IsTrue(LOptions.NoSound);
   Assert.IsTrue(LOptions.AudioStatistics);
   Assert.IsTrue(LOptions.ShowHelp);
+  Assert.IsFalse(LOptions.VerifyLoad, 'il caricamento si controlla solo se chiesto');
+  Assert.IsFalse(LOptions.ReplayLoad);
+  Assert.IsTrue(Parse(['-verifyload', '-replayload'], LOptions, LError));
+  Assert.IsTrue(LOptions.VerifyLoad);
+  Assert.IsTrue(LOptions.ReplayLoad);
   Assert.IsTrue(Parse(['-?'], LOptions, LError));
   Assert.IsTrue(LOptions.ShowHelp);
 end;

@@ -12,13 +12,15 @@
 {******************************************************************************}
 unit DelphiDoom.War.Ui.CheatsPanel;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Render.Types, DelphiDoom.War.Font.Types, DelphiDoom.War.Text.Types,
+  System.SysUtils, System.Classes, DelphiDoom.War.Render.Types, DelphiDoom.War.Font.Types, DelphiDoom.War.Text.Types,
   DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf, DelphiDoom.War.Ui.Canvas, DelphiDoom.War.Ui.Imui,
   DelphiDoom.War.Ui.CheatTable;
 
@@ -77,6 +79,10 @@ type
     function UpdateOnMap(out AStatusText: AnsiString): Boolean;
     /// <summary>wcheatp_renderCheatsPanel</summary>
     procedure Render;
+    /// <summary>The line, its feedback and the debug text, one field at a time (issue #253)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote; EWarException for damaged data</summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>Whether cheats are enabled.</summary>
     property Enabled: Boolean read FEnabled;
     /// <summary>Whether the panel is visible.</summary>
@@ -100,9 +106,43 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Text.Layout;
+  DelphiDoom.War.Types, DelphiDoom.War.Text.Layout, DelphiDoom.War.StreamFields;
+
+const
+  // the line holds at most 40 characters and the feedback and the debug text are short lines too
+  MAX_SAVED_TEXT = 4096;
 
 { TWarCheatsPanel }
+
+procedure TWarCheatsPanel.SaveTo(const AStream: TStream);
+begin
+  TWarStreamFields.WriteBoolean(AStream, FEnabled);
+  TWarStreamFields.WriteBoolean(AStream, FVisible);
+  TWarStreamFields.WriteInteger(AStream, FPosition);
+  TWarStreamFields.WriteAnsiString(AStream, FText);
+  TWarStreamFields.WriteBoolean(AStream, FFeedback);
+  TWarStreamFields.WriteDouble(AStream, FFeedbackEndRealTime);
+  TWarStreamFields.WriteAnsiString(AStream, FFeedbackText);
+  TWarStreamFields.WriteBoolean(AStream, FDebugTextActive);
+  TWarStreamFields.WriteAnsiString(AStream, FDebugText);
+  TWarStreamFields.WriteSingle(AStream, FCursorX);
+end;
+
+procedure TWarCheatsPanel.LoadFrom(const AStream: TStream);
+begin
+  FEnabled := TWarStreamFields.ReadBoolean(AStream);
+  FVisible := TWarStreamFields.ReadBoolean(AStream);
+  FPosition := TWarStreamFields.ReadInteger(AStream);
+  FText := TWarStreamFields.ReadAnsiString(AStream, MAX_SAVED_TEXT);
+  FFeedback := TWarStreamFields.ReadBoolean(AStream);
+  FFeedbackEndRealTime := TWarStreamFields.ReadDouble(AStream);
+  FFeedbackText := TWarStreamFields.ReadAnsiString(AStream, MAX_SAVED_TEXT);
+  FDebugTextActive := TWarStreamFields.ReadBoolean(AStream);
+  FDebugText := TWarStreamFields.ReadAnsiString(AStream, MAX_SAVED_TEXT);
+  FCursorX := TWarStreamFields.ReadSingle(AStream);
+  if (FPosition < 0) or (FPosition > Length(FText)) then
+    raise EWarException.Create(SWarStreamFieldBad);
+end;
 
 constructor TWarCheatsPanel.Create(const AHost: IWarSceneHost; const AInput: IWarUiInput; const AImui: TWarImui;
   const ACanvas: TWarUiCanvas; const AEffects: IWarCheatEffects);

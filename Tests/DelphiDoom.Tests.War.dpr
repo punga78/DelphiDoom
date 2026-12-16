@@ -18,6 +18,7 @@ uses
   DelphiDoom.MathCore.TableCrc32 in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.TableCrc32.pas',
   DelphiDoom.MathCore.Crc32 in '..\Framework\Matematica\MathCore\DelphiDoom.MathCore.Crc32.pas',
   DelphiDoom.War.Types in '..\Games\War\DelphiDoom.War.Types.pas',
+  DelphiDoom.War.StreamFields in '..\Games\War\DelphiDoom.War.StreamFields.pas',
   DelphiDoom.War.Intf in '..\Games\War\DelphiDoom.War.Intf.pas',
   DelphiDoom.War.LittleEndian in '..\Games\War\DelphiDoom.War.LittleEndian.pas',
   DelphiDoom.War.Decompressor in '..\Games\War\DelphiDoom.War.Decompressor.pas',
@@ -313,6 +314,7 @@ uses
   DelphiDoom.War.Ui.SceneFactory in '..\Games\War\DelphiDoom.War.Ui.SceneFactory.pas',
   DelphiDoom.War.Ui.SceneManager in '..\Games\War\DelphiDoom.War.Ui.SceneManager.pas',
   DelphiDoom.War.Ui.Game in '..\Games\War\DelphiDoom.War.Ui.Game.pas',
+  DelphiDoom.War.Ui.GameSnapshot in '..\Games\War\DelphiDoom.War.Ui.GameSnapshot.pas',
   DelphiDoom.War.Ui.Factory in '..\Games\War\DelphiDoom.War.Ui.Factory.pas',
   DelphiDoom.War.Ui.ScriptRunner in '..\Games\War\DelphiDoom.War.Ui.ScriptRunner.pas',
   DelphiDoom.War.Ui.EventAdapter in '..\Games\War\DelphiDoom.War.Ui.EventAdapter.pas',
@@ -567,6 +569,7 @@ uses
   DelphiDoom.Tests.War.AppRunner in 'Source\DelphiDoom.Tests.War.AppRunner.pas',
   DelphiDoom.Tests.War.AppSessionEventSink in 'Source\DelphiDoom.Tests.War.AppSessionEventSink.pas',
   DelphiDoom.Tests.War.AppSessionReal in 'Source\DelphiDoom.Tests.War.AppSessionReal.pas',
+  DelphiDoom.Tests.War.AppSessionSnapshot in 'Source\DelphiDoom.Tests.War.AppSessionSnapshot.pas',
   DelphiDoom.Tests.War.CinematicFiles in 'Source\DelphiDoom.Tests.War.CinematicFiles.pas';
 
 var
