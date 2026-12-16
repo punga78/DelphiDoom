@@ -1003,8 +1003,8 @@ begin
 
     for LI := 0 to LCount do
     begin
-      LSpot := (LongWord(LYfrac + LRpl_factor * LRpl[(LongWord(LXfrac) shr LRpl_shift) and 127]) shr LShift) and (LAnd1) or
-              (LongWord(LXfrac + LRpl_factor * LRpl[(LongWord(LYfrac) shr LRpl_shift) and 127]) shr FRACBITS) and LAnd2;
+      LSpot := (Cardinal(LYfrac + LRpl_factor * LRpl[(Cardinal(LXfrac) shr LRpl_shift) and 127]) shr LShift) and (LAnd1) or
+              (Cardinal(LXfrac + LRpl_factor * LRpl[(Cardinal(LYfrac) shr LRpl_shift) and 127]) shr FRACBITS) and LAnd2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
       LBdest := LDs_colormap[LDs_source[LSpot]];
@@ -1023,7 +1023,7 @@ begin
 
     for LI := 0 to LCount do
     begin
-      LSpot := (LongWord(LYfrac) shr LShift) and (LAnd1) or (LongWord(LXfrac) shr FRACBITS) and LAnd2;
+      LSpot := (Cardinal(LYfrac) shr LShift) and (LAnd1) or (Cardinal(LXfrac) shr FRACBITS) and LAnd2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
       LDest^ := LDs_colormap[LDs_source[LSpot]];
@@ -1042,7 +1042,7 @@ begin
 
     for LI := 0 to LCount do
     begin
-      LSpot := (LongWord(LYfrac) shr LShift) and (LAnd1) or (LongWord(LXfrac) shr FRACBITS) and LAnd2;
+      LSpot := (Cardinal(LYfrac) shr LShift) and (LAnd1) or (Cardinal(LXfrac) shr FRACBITS) and LAnd2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
       LBdest := LDs_colormap[LDs_source[LSpot]];
@@ -1061,7 +1061,7 @@ begin
 
     for LI := 0 to LCount do
     begin
-      LSpot := (LongWord(LYfrac) shr LShift) and (LAnd1) or (LongWord(LXfrac) shr FRACBITS) and LAnd2;
+      LSpot := (Cardinal(LYfrac) shr LShift) and (LAnd1) or (Cardinal(LXfrac) shr FRACBITS) and LAnd2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
       LDest^ := LDs_colormap[LDs_source[LSpot]];

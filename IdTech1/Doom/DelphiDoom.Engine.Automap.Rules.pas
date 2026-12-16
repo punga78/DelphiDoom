@@ -72,7 +72,7 @@ type
     /// <summary>The palette index of the background of the automap (the software renderer)</summary>
     class function BackgroundIndex: Integer; static;
     /// <summary>The color of the background of the automap for the OpenGL renderer ()</summary>
-    class function GlBackgroundColor: LongWord; static;
+    class function GlBackgroundColor: Cardinal; static;
     /// <summary>
     ///   The color of a line that the player has seen (or of any line with the cheat) and that is not
     ///   hidden; False when the line is not drawn
@@ -104,7 +104,7 @@ begin
   Result := aprox_black;
 end;
 
-class function TAutomapGameRules.GlBackgroundColor: LongWord;
+class function TAutomapGameRules.GlBackgroundColor: Cardinal;
 begin
   Result := $080808;
 end;

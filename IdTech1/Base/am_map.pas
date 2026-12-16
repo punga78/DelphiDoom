@@ -922,7 +922,7 @@ end;
 //==============================================================================
 class procedure TAutomapRoutines.AM_clearFB(AColor: integer);
 var
-  LC: LongWord;
+  LC: Cardinal;
 {$IF DEFINED(HERETIC)}
   LDest: PLongWord;
   LDeststop: PLongWord;

@@ -73,7 +73,7 @@ const
 // Binary Angle Measument, BAM.
 
 type
-  angle_t = LongWord;
+  angle_t = Cardinal;
   Pangle_t = ^angle_t;
   angle_tArray = array[0..$FFFFFF] of angle_t;
   Pangle_tArray = ^angle_tArray;
@@ -149,11 +149,11 @@ type
     /// <summary>
     ///   The index of tantoangle for ANumerator / ADenominator, at most SLOPERANGE
     /// </summary>
-    class function SlopeDiv(const ANumerator: integer; const ADenominator: integer): LongWord; static;
+    class function SlopeDiv(const ANumerator: integer; const ADenominator: integer): Cardinal; static;
     /// <summary>
     ///   SlopeDiv with the precision of tantoangle_ex
     /// </summary>
-    class function SlopeDivEx(const ANumerator: integer; const ADenominator: integer): LongWord; static;
+    class function SlopeDivEx(const ANumerator: integer; const ADenominator: integer): Cardinal; static;
     /// <summary>
     ///   The slope of an angle in fixed point degrees, clamped
     /// </summary>
@@ -179,7 +179,7 @@ uses
 // SlopeDiv
 //
 //==============================================================================
-class function TEngineTableRoutines.SlopeDiv(const ANumerator: integer; const ADenominator: integer): LongWord;
+class function TEngineTableRoutines.SlopeDiv(const ANumerator: integer; const ADenominator: integer): Cardinal;
 begin
   if ADenominator < 512 then
     result := SLOPERANGE
@@ -196,7 +196,7 @@ end;
 // SlopeDivEx
 //
 //==============================================================================
-class function TEngineTableRoutines.SlopeDivEx(const ANumerator: integer; const ADenominator: integer): LongWord;
+class function TEngineTableRoutines.SlopeDivEx(const ANumerator: integer; const ADenominator: integer): Cardinal;
 begin
   if ADenominator < 32 then
     result := SLOPERANGE_EX

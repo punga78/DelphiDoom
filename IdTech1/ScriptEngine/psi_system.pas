@@ -39,7 +39,7 @@ type
   // the same types as the arrays of TScriptSystemFunctions (a dynamic array is the same in memory)
   TDynamicIntegerArray = TArray<Integer>;
   TDynamicInt64Array = TArray<Int64>;
-  TDynamicLongWordArray = TArray<LongWord>;
+  TDynamicLongWordArray = TArray<Cardinal>;
   TDynamicSingleArray = TArray<Single>;
   TDynamicDoubleArray = TArray<Double>;
   TDynamicExtendedArray = TArray<Extended>;
@@ -105,21 +105,21 @@ procedure PS_BreakPoint(const AMessage: string);
 // PS_FineSine
 //
 //==============================================================================
-function PS_FineSine(const AValue: LongWord): Integer;
+function PS_FineSine(const AValue: Cardinal): Integer;
 
 //==============================================================================
 //
 // PS_FineCosine
 //
 //==============================================================================
-function PS_FineCosine(const AValue: LongWord): Integer;
+function PS_FineCosine(const AValue: Cardinal): Integer;
 
 //==============================================================================
 //
 // PS_FineTangent
 //
 //==============================================================================
-function PS_FineTangent(const AValue: LongWord): Integer;
+function PS_FineTangent(const AValue: Cardinal): Integer;
 
 //==============================================================================
 //
@@ -326,11 +326,11 @@ type
     /// <summary>Script function BreakPoint, forwarded to IScriptSystemFunctions</summary>
     class procedure PS_BreakPoint(const AMessage: string); static;
     /// <summary>Script function FineSine, forwarded to IScriptSystemFunctions</summary>
-    class function PS_FineSine(const AValue: LongWord): Integer; static;
+    class function PS_FineSine(const AValue: Cardinal): Integer; static;
     /// <summary>Script function FineCosine, forwarded to IScriptSystemFunctions</summary>
-    class function PS_FineCosine(const AValue: LongWord): Integer; static;
+    class function PS_FineCosine(const AValue: Cardinal): Integer; static;
     /// <summary>Script function FineTangent, forwarded to IScriptSystemFunctions</summary>
-    class function PS_FineTangent(const AValue: LongWord): Integer; static;
+    class function PS_FineTangent(const AValue: Cardinal): Integer; static;
     /// <summary>Script function Tan, forwarded to IScriptSystemFunctions</summary>
     class function PS_Tan(const AValue: Extended): Extended; static;
     /// <summary>Script function Sin360, forwarded to IScriptSystemFunctions</summary>
@@ -540,12 +540,12 @@ end;
 // PS_FineSine
 //
 //==============================================================================
-class function TScriptSystemImports.PS_FineSine(const AValue: LongWord): Integer;
+class function TScriptSystemImports.PS_FineSine(const AValue: Cardinal): Integer;
 begin
   Result := PS_System.FineSine(AValue);
 end;
 
-function PS_FineSine(const AValue: LongWord): Integer;
+function PS_FineSine(const AValue: Cardinal): Integer;
 begin
   Result := TScriptSystemImports.PS_FineSine(AValue);
 end;
@@ -555,12 +555,12 @@ end;
 // PS_FineCosine
 //
 //==============================================================================
-class function TScriptSystemImports.PS_FineCosine(const AValue: LongWord): Integer;
+class function TScriptSystemImports.PS_FineCosine(const AValue: Cardinal): Integer;
 begin
   Result := PS_System.FineCosine(AValue);
 end;
 
-function PS_FineCosine(const AValue: LongWord): Integer;
+function PS_FineCosine(const AValue: Cardinal): Integer;
 begin
   Result := TScriptSystemImports.PS_FineCosine(AValue);
 end;
@@ -570,12 +570,12 @@ end;
 // PS_FineTangent
 //
 //==============================================================================
-class function TScriptSystemImports.PS_FineTangent(const AValue: LongWord): Integer;
+class function TScriptSystemImports.PS_FineTangent(const AValue: Cardinal): Integer;
 begin
   Result := PS_System.FineTangent(AValue);
 end;
 
-function PS_FineTangent(const AValue: LongWord): Integer;
+function PS_FineTangent(const AValue: Cardinal): Integer;
 begin
   Result := TScriptSystemImports.PS_FineTangent(AValue);
 end;

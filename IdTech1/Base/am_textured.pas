@@ -511,7 +511,7 @@ var
 {$ENDIF}: drawpoint_t;
 {$IFDEF OPENGL}
   tmpuv, du0, dv0, du1, dv1, du2, dv2: integer;
-  clight: LongWord;
+  clight: Cardinal;
 {$ENDIF}
   t: drawtriangle_t;
   v: Pvertex_t;

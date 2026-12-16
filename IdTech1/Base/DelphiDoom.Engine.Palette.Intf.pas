@@ -14,7 +14,7 @@ interface
 
 type
   /// <summary>The 256 colors of a palette, $00RRGGBB (the old palette_t of r_palette)</summary>
-  TEnginePalette = array[0..255] of LongWord;
+  TEnginePalette = array[0..255] of Cardinal;
   PEnginePalette = ^TEnginePalette;
 
   /// <summary>

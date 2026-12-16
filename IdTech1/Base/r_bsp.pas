@@ -1128,7 +1128,7 @@ var
   floorlightlevel: smallint;     // killough 3/16/98: set floor lightlevel
   ceilinglightlevel: smallint;   // killough 4/11/98
 {$ENDIF}
-  floorrenderflags: LongWord;
+  floorrenderflags: Cardinal;
 {$IFDEF OPENGL}
   i: integer;
   dummyfloorplane: visplane_t;

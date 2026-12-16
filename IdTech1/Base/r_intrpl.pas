@@ -163,7 +163,7 @@ type
       iinteger2: (iprev2, inext2: integer);
       ismallint: (siprev, sinext: smallint);
       ibyte: (bprev, bnext: byte);
-      iangle: (aprev, anext: LongWord);
+      iangle: (aprev, anext: Cardinal);
       ifloat: (fprev, fnext: float);
   end;
   Piitem_t = ^iitem_t;

@@ -55,8 +55,8 @@ type
   /// </summary>
   TRadixWipeRoutines = class sealed
   strict private
-    class function RX_FadeChannel(const AC: integer; const AFactor: fixed_t): LongWord; static;
-    class function RX_FadeColor(const AC: LongWord; const AFactor: fixed_t): LongWord; static;
+    class function RX_FadeChannel(const AC: integer; const AFactor: fixed_t): Cardinal; static;
+    class function RX_FadeColor(const AC: Cardinal; const AFactor: fixed_t): Cardinal; static;
 
   public
     /// <summary>wipe_custom_t of f_wipe</summary>
@@ -90,9 +90,9 @@ end;
 // A channel of a color on its way to the gray (factor 0: the color, FRACUNIT: the gray)
 //
 //==============================================================================
-class function TRadixWipeRoutines.RX_FadeChannel(const AC: integer; const AFactor: fixed_t): LongWord;
+class function TRadixWipeRoutines.RX_FadeChannel(const AC: integer; const AFactor: fixed_t): Cardinal;
 begin
-  result := LongWord(AC + (FADECOLOR - AC) * AFactor div FRACUNIT) and $FF;
+  result := Cardinal(AC + (FADECOLOR - AC) * AFactor div FRACUNIT) and $FF;
 end;
 
 //==============================================================================
@@ -100,7 +100,7 @@ end;
 // RX_FadeColor
 //
 //==============================================================================
-class function TRadixWipeRoutines.RX_FadeColor(const AC: LongWord; const AFactor: fixed_t): LongWord;
+class function TRadixWipeRoutines.RX_FadeColor(const AC: Cardinal; const AFactor: fixed_t): Cardinal;
 begin
   result := RX_FadeChannel(AC and $FF, AFactor) or
     (RX_FadeChannel((AC shr 8) and $FF, AFactor) shl 8) or

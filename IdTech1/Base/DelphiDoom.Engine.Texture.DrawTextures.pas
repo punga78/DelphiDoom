@@ -127,14 +127,14 @@ end;
 function TEngineDrawTextures.DrawIndex(AIndex: Integer; const ADest: PLongWordArray): Boolean;
 var
   LTexture: PTexture;
-  LRow: TArray<LongWord>;
+  LRow: TArray<Cardinal>;
   LSource: PLongWordArray;
   LTarget: PLongWord;
   LRowIndex, LColumn: Integer;
   LFracRow, LFracColumn: fixed_t;
   LFracRowStep, LFracColumnStep: fixed_t;
   LRed, LGreen, LBlue: Byte;
-  LColor: LongWord;
+  LColor: Cardinal;
   LGamma: PByteArray;
   LWidth: Integer;
 begin

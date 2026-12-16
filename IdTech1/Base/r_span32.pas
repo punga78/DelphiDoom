@@ -86,7 +86,7 @@ var
   spot: integer;
 
   r1, g1, b1: byte;
-  c: LongWord;
+  c: Cardinal;
   lfactor: integer;
   bf_r: PIntegerArray;
   bf_g: PIntegerArray;

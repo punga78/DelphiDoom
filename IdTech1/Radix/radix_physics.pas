@@ -145,7 +145,7 @@ type
   end;
 
   idlemissile_t = record  // stile-ok: S06 historic name of the record
-    key: LongWord;
+    key: Cardinal;
     x, y, z: fixed_t;
   end;
   idlemissile_tArray = array of idlemissile_t;
@@ -293,8 +293,8 @@ begin
       LMo.momy := AVely + TEngineFixedRoutines.FixedMul(LDist, finesine[LAn1 shr ANGLETOFINESHIFT]);
       LMo.momz := LMomz;
     end;
-    LAn1 := LAn1 + ANGLE_MAX div LongWord(ANum_hit_smokes);
-    LAn := LAn + ANGLE_MAX div LongWord(ANum_hit_smokes);
+    LAn1 := LAn1 + ANGLE_MAX div Cardinal(ANum_hit_smokes);
+    LAn := LAn + ANGLE_MAX div Cardinal(ANum_hit_smokes);
   end;
 end;
 

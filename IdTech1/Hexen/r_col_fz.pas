@@ -271,7 +271,7 @@ var
 // For inline color averaging
   LRed1, LGreen1, LBlue1: byte;
   LRed2, LGreen2, LBlue2: byte;
-  LSource, LBack, LRed, LGreen, LBlue: LongWord;
+  LSource, LBack, LRed, LGreen, LBlue: Cardinal;
 
 begin
   LCount := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;

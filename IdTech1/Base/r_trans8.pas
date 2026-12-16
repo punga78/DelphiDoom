@@ -90,7 +90,7 @@ type
       cursubtract8table: Ptrans8table_t;
       approxcolorindexarray: Papproxcolorindexarray_t;
   strict private
-    class function R_GetPaletteHash(const AP: PLongWordArray): LongWord; static;
+    class function R_GetPaletteHash(const AP: PLongWordArray): Cardinal; static;
     class procedure R_ExpandPalette(const AInpal: PByteArray; const AOutpal: PLongWordArray; const AGamma: integer); static;
     class function R_MakeTrans8_thr(APal: PByteArray): Integer; stdcall; static;
     class function R_MakeAdd8_thr(APal: PByteArray): Integer; stdcall; static;
@@ -154,8 +154,8 @@ uses
 
 type
   approxcolorstructitem_t = record
-    hash: array[0..GAMMASIZE - 1] of LongWord;
-    palette: array[0..GAMMASIZE - 1] of array[0..255] of LongWord;
+    hash: array[0..GAMMASIZE - 1] of Cardinal;
+    palette: array[0..GAMMASIZE - 1] of array[0..255] of Cardinal;
     table: array[0..GAMMASIZE - 1] of approxcolorindexarray_t;
   end;
   approxcolorstructitem_tArray = array[0..$FF] of approxcolorstructitem_t;
@@ -168,8 +168,8 @@ type
     class var
       numapproxcolorstructitem: integer;
       approxcolorstruct: Papproxcolorstructitem_tArray;
-      currpalettehash: LongWord;
-      last8pal: array[0..255] of LongWord;
+      currpalettehash: Cardinal;
+      last8pal: array[0..255] of Cardinal;
       overflowapproxcolorindexarray: approxcolorindexarray_t;
   end;
 
@@ -178,7 +178,7 @@ type
 // R_GetPaletteHash
 //
 //==============================================================================
-class function TRendererTrans8.R_GetPaletteHash(const AP: PLongWordArray): LongWord;
+class function TRendererTrans8.R_GetPaletteHash(const AP: PLongWordArray): Cardinal;
 var
   LI: integer;
 begin
@@ -201,9 +201,9 @@ begin
   LDest := @AOutpal[0];
   while LSrc <> @AInpal[256 * 3] do
   begin
-    LDest^ := (LongWord(TVideoRoutines.gammatable[AGamma][LSrc[0]]) shl 16) or
-             (LongWord(TVideoRoutines.gammatable[AGamma][LSrc[1]]) shl 8) or
-             (LongWord(TVideoRoutines.gammatable[AGamma][LSrc[2]]));
+    LDest^ := (Cardinal(TVideoRoutines.gammatable[AGamma][LSrc[0]]) shl 16) or
+             (Cardinal(TVideoRoutines.gammatable[AGamma][LSrc[1]]) shl 8) or
+             (Cardinal(TVideoRoutines.gammatable[AGamma][LSrc[2]]));
     inc(LDest);
     LSrc := @LSrc[3];
   end;
@@ -216,11 +216,11 @@ end;
 //==============================================================================
 class function TRendererTrans8.R_MakeTrans8_thr(APal: PByteArray): Integer; stdcall;
 var
-  LPalL: array[0..255] of LongWord; // Longword palette indexes
+  LPalL: array[0..255] of Cardinal; // Longword palette indexes
   LI, LJ, LK: integer;
   LFactor: fixed_t;
-  LC1: LongWord;
-  LC: LongWord;
+  LC1: Cardinal;
+  LC: Cardinal;
   LPtrans8: PByte;
 begin
   R_ExpandPalette(APal, @LPalL, 0);
@@ -254,12 +254,12 @@ end;
 //==============================================================================
 class function TRendererTrans8.R_MakeAdd8_thr(APal: PByteArray): Integer; stdcall;
 var
-  LPalL: array[0..255] of LongWord; // Longword palette indexes
+  LPalL: array[0..255] of Cardinal; // Longword palette indexes
   LI, LJ, LK: integer;
-  LC1: LongWord;
-  LC: LongWord;
+  LC1: Cardinal;
+  LC: Cardinal;
   LPtrans8: PByte;
-  LR, LG, LB: LongWord;
+  LR, LG, LB: Cardinal;
 begin
   R_ExpandPalette(APal, @LPalL, 0);
 
@@ -270,13 +270,13 @@ begin
     for LJ := 0 to 255 do
     begin
       LC1 := LPalL[LJ];
-      LR := ((LC1 and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      LR := ((LC1 and $FF) * Cardinal(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
       if LR > 255 then
         LR := 255;
-      LG := (((LC1 shr 8) and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      LG := (((LC1 shr 8) and $FF) * Cardinal(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
       if LG > 255 then
         LG := 255;
-      LB := (((LC1 shr 16) and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      LB := (((LC1 shr 16) and $FF) * Cardinal(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
       if LB > 255 then
         LB := 255;
       LC1 := LR + LG shl 8 + LB shl 16;
@@ -302,12 +302,12 @@ end;
 //==============================================================================
 class function TRendererTrans8.R_MakeSub8_thr(APal: PByteArray): Integer; stdcall;
 var
-  LPalL: array[0..255] of LongWord; // Longword palette indexes
+  LPalL: array[0..255] of Cardinal; // Longword palette indexes
   LI, LJ, LK: integer;
-  LC1: LongWord;
-  LC: LongWord;
+  LC1: Cardinal;
+  LC: Cardinal;
   LPtrans8: PByte;
-  LR, LG, LB: LongWord;
+  LR, LG, LB: Cardinal;
 begin
   R_ExpandPalette(APal, @LPalL, 0);
 
@@ -318,13 +318,13 @@ begin
     for LJ := 0 to 255 do
     begin
       LC1 := LPalL[LJ];
-      LR := ((LC1 and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      LR := ((LC1 and $FF) * Cardinal(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
       if LR > 255 then
         LR := 255;
-      LG := (((LC1 shr 8) and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      LG := (((LC1 shr 8) and $FF) * Cardinal(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
       if LG > 255 then
         LG := 255;
-      LB := (((LC1 shr 16) and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      LB := (((LC1 shr 16) and $FF) * Cardinal(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
       if LB > 255 then
         LB := 255;
       LC1 := LR + LG shl 8 + LB shl 16;
@@ -354,7 +354,7 @@ var
   LI: integer;
   LGamma: integer;
   LPtrans8: PByte;
-  LR, LG, LB: LongWord;
+  LR, LG, LB: Cardinal;
   LPalL: PLongWordArray;
 begin
   LPal := AParms.pal;
@@ -549,7 +549,7 @@ class procedure TRendererTrans8.R_Calc8bitTables;
 var
   LI: integer;
   LPtrans8: PByte;
-  LR, LG, LB: LongWord;
+  LR, LG, LB: Cardinal;
   LPal: PLongWordArray;
   LChanged: integer;
 begin

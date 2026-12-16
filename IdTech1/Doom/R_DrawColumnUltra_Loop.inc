@@ -1,6 +1,6 @@
       //  Average with the next column of 32 bit dc_source
-      spot := (LongWord(frac) shr FRACBITS) and and_mask;
-      cfrac2 := LongWord(frac) and (FRACUNIT - 1);
+      spot := (Cardinal(frac) shr FRACBITS) and and_mask;
+      cfrac2 := Cardinal(frac) and (FRACUNIT - 1);
       c1 := dc_source32[spot];
 {$IFDEF MASKEDCOLUMN}
       if c1 <> 0 then

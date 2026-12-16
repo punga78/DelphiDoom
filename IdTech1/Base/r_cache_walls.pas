@@ -51,13 +51,13 @@ const
   MAXEQUALHASH = MAXBATCHWALLS * 2; // Allow MAXEQUALHASH same hash values to
                                     // increase performance.
 type
-  dc32_t = array[0..MAXTEXTUREHEIGHT] of LongWord;
+  dc32_t = array[0..MAXTEXTUREHEIGHT] of Cardinal;
   Pdc32_t = ^dc32_t;
 
   dc32cacheitem_t = record
     dc32: Pdc32_t;
     columnsize: integer;
-    UID: LongWord;
+    UID: Cardinal;
     tic: integer;
   end;
   Pdc32cacheitem_t = ^dc32cacheitem_t;
@@ -134,7 +134,7 @@ type
     // R_GetUID
     //
     //==============================================================================
-    class function R_GetUID(const tex, col, dmod: integer): LongWord; static;
+    class function R_GetUID(const tex, col, dmod: integer): Cardinal; static;
     //==============================================================================
     //
     // R_Get_dc32
@@ -212,7 +212,7 @@ end;
 // R_GetUID
 //
 //==============================================================================
-class function TRendererCacheWalls.R_GetUID(const tex, col, dmod: integer): LongWord;
+class function TRendererCacheWalls.R_GetUID(const tex, col, dmod: integer): Cardinal;
 // JVAL
 // In addition the UID depending on tex, col and dc_mod
 // gives 100% correct hit to cache (of course we can't afford
@@ -239,12 +239,12 @@ class function TRendererCacheWalls.R_Get_dc32(p: Pdc32cacheitem_t; columnsize: i
 begin
   if p.dc32 = nil then
   begin
-    p.dc32 := TDelphiRoutines.malloc((columnsize + 1) * SizeOf(LongWord));
+    p.dc32 := TDelphiRoutines.malloc((columnsize + 1) * SizeOf(Cardinal));
     p.columnsize := columnsize;
   end
   else if p.columnsize <> columnsize then
   begin
-    TDelphiRoutines.realloc(pointer(p.dc32), (p.columnsize + 1) * SizeOf(LongWord), (columnsize + 1) * SizeOf(LongWord));
+    TDelphiRoutines.realloc(pointer(p.dc32), (p.columnsize + 1) * SizeOf(Cardinal), (columnsize + 1) * SizeOf(Cardinal));
     p.columnsize := columnsize;
   end;
   result := p.dc32;
@@ -273,8 +273,8 @@ var
   cfrac2: fixed_t;
   r1, b1, g1: byte;
   r2, g2, b2: byte;
-  r, g, b: LongWord;
-  c: LongWord;
+  r, g, b: Cardinal;
+  c: Cardinal;
   inf: Pdc32cacheinfo_t;
 {$IFDEF DOOM_OR_STRIFE}
   dihertable: Pdihertable_t;
@@ -285,7 +285,7 @@ var
   columnsize: integer;
   mod_c, mod_d: integer;
   loops: integer;
-  UID: LongWord;
+  UID: Cardinal;
   hash: integer;
   curgamma: PByteArray;
   pb: PByte;
@@ -372,7 +372,7 @@ begin
       end;
     end;
 
-    if LongWord(t) > $1 then // if we have a hi resolution texture
+    if Cardinal(t) > $1 then // if we have a hi resolution texture
     begin
       // JVAL
       // Does not use [and (t.GetWidth - 1)] but [mod t.GetWidth] because
@@ -595,7 +595,7 @@ var
   inf: Pdc32cacheinfo_t;
   tbl: Phiresmodtable_t;
   cachemiss: boolean;
-  UID: LongWord;
+  UID: Cardinal;
   hash: integer;
   index: integer;
   dc_source2: PByteArray;
@@ -1061,7 +1061,7 @@ begin
     if TRendererData.textures[i] <> nil then  // JVAL: This could happen if wrong IWAD used
                                 //  with PWAD, eg sunlust.wad with DOOM.WAD
     begin
-      if LongWord(TRendererData.textures[i].texture32) > 1 then
+      if Cardinal(TRendererData.textures[i].texture32) > 1 then
         dispose(TRendererData.textures[i].texture32, destroy);
       TRendererData.textures[i].texture32 := nil;
     end;
@@ -1074,7 +1074,7 @@ begin
         begin
           if dc32cache[i][j].dc32 <> nil then
             TDelphiRoutines.memfree(pointer(dc32cache[i][j].dc32),
-                   (dc32cache[i][j].columnsize + 1) * SizeOf(LongWord));
+                   (dc32cache[i][j].columnsize + 1) * SizeOf(Cardinal));
           TDelphiRoutines.memfree(pointer(dc32cache[i][j]), SizeOf(dc32cacheitem_t));
         end;
       TDelphiRoutines.memfree(pointer(dc32cache[i]), SizeOf(dc32cacheinfo_t));

@@ -76,7 +76,7 @@ type
       dc_mod: integer; // JVAL for hi resolution
       dc_texturemod: integer; // JVAL for external textures
       dc_texturefactorbits: integer; // JVAL for hi resolution
-      dc_palcolor: LongWord;
+      dc_palcolor: Cardinal;
       dc_alpha: fixed_t;
       // first pixel in a column (possibly virtual)
       dc_source: PByteArray;
@@ -131,7 +131,7 @@ begin
 
   for i := 0 to count - 1 do
   begin
-    buf.byte1 := dc_colormap[dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    buf.byte1 := dc_colormap[dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     buf.byte2 := buf.byte1;
 
     PWord(dest)^ := Word(buf);
@@ -149,7 +149,7 @@ begin
   count := (dc_yh - dc_yl) mod 3;
   for i := 0 to count do
   begin
-    buf.byte1 := dc_colormap[dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    buf.byte1 := dc_colormap[dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     buf.byte2 := buf.byte1;
     PWord(dest)^ := Word(buf);
     inc(dest, swidth);
@@ -186,7 +186,7 @@ begin
 
   for i := 0 to count - 1 do
   begin
-    bdest := dc_colormap[dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := dc_colormap[dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
 
     dest^ := bdest;
     inc(dest, swidth);
@@ -203,7 +203,7 @@ begin
   count := (dc_yh - dc_yl) mod 3;
   for i := 0 to count do
   begin
-    dest^ := dc_colormap[dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
 
     inc(frac, dc_iscale);
@@ -253,67 +253,67 @@ begin
   begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     inc(dest, swidth);
     inc(frac, fracstep);
   end;
@@ -322,7 +322,7 @@ begin
   begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
-    dest^ := dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    dest^ := dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
 
     inc(dest, swidth);
     inc(frac, fracstep);
@@ -351,10 +351,10 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c: LongWord;
+  c: Cardinal;
   lfactor: integer;
   lspot: integer;
-  ldest: LongWord;
+  ldest: Cardinal;
   and_mask: integer;
   bf_r: PIntegerArray;
   bf_g: PIntegerArray;
@@ -485,7 +485,7 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c, c1, c2, r, g, b: LongWord;
+  c, c1, c2, r, g, b: Cardinal;
   factor1: fixed_t;
   factor2: fixed_t;
   lfactor: integer;

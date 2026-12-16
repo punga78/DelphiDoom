@@ -76,7 +76,7 @@ var
   i: integer;
   spot: integer;
 
-  c: LongWord;
+  c: Cardinal;
   lfactor: integer;
   bf_r: PIntegerArray;
   bf_g: PIntegerArray;

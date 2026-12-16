@@ -68,7 +68,7 @@ var
   src1, src2: PByte;
   tbl: Phiresmodtable_t;
   cachemiss: boolean;
-  UID: LongWord;
+  UID: Cardinal;
   hash: integer;
   index: integer;
   dc_source2: PByteArray;

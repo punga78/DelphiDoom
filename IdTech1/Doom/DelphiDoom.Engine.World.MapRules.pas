@@ -1072,7 +1072,7 @@ type
 class function TMapLocalRoutines.P_PointInSectorVanilla(const x: fixed_t; const y: fixed_t): Psector_t;
 var
   node: Pvanillanode_t;
-  nodenum: LongWord;
+  nodenum: Cardinal;
 begin
   nodenum := TSetupBaseRoutines.numvanillanodes - 1;
 

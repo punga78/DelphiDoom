@@ -50,7 +50,7 @@ type
       // Depth buffer initialization -> Set buffer to 0
       // Draw with depth buffer chech ->
       //  if (current depth > depth buffer) { draw(); updatedepthbuffer();}
-      db_distance: LongWord;
+      db_distance: Cardinal;
       depthbufferactive: boolean;
       spandepthbufferproc: PProcedure;
   public
@@ -83,7 +83,7 @@ type
     // R_DrawColumnWithDepthBufferCheckWrite
     //
     //==============================================================================
-    class procedure R_DrawColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure; const depth: LongWord); overload; static;
+    class procedure R_DrawColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure; const depth: Cardinal); overload; static;
     //==============================================================================
     //
     // R_DrawBatchColumnWithDepthBufferCheckWrite
@@ -95,7 +95,7 @@ type
     // R_DrawBatchColumnWithDepthBufferCheckWrite
     //
     //==============================================================================
-    class procedure R_DrawBatchColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure; const depth: LongWord); overload; static;
+    class procedure R_DrawBatchColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure; const depth: Cardinal); overload; static;
     //==============================================================================
     //
     // R_DrawColumnWithDepthBufferCheckOnly
@@ -107,7 +107,7 @@ type
     // R_DrawColumnWithDepthBufferCheckOnly
     //
     //==============================================================================
-    class procedure R_DrawColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure; const depth: LongWord); overload; static;
+    class procedure R_DrawColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure; const depth: Cardinal); overload; static;
     //==============================================================================
     //
     // R_DrawBatchColumnWithDepthBufferCheckOnly
@@ -119,13 +119,13 @@ type
     // R_DrawBatchColumnWithDepthBufferCheckOnly
     //
     //==============================================================================
-    class procedure R_DrawBatchColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure; const depth: LongWord); overload; static;
+    class procedure R_DrawBatchColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure; const depth: Cardinal); overload; static;
     //==============================================================================
     //
     // R_DepthBufferAt
     //
     //==============================================================================
-    class function R_DepthBufferAt(const x, y: integer): LongWord; static;
+    class function R_DepthBufferAt(const x, y: integer): Cardinal; static;
     //==============================================================================
     //
     // R_InitDepthBuffer
@@ -179,7 +179,7 @@ type
   PdbSpanCacheInfo_t = ^dbSpanCacheInfo_t;
   dbSpanCacheInfo_t = record
     destl: PLongWord;
-    distance: LongWord;
+    distance: Cardinal;
     len: integer;
     y: integer;
   end;
@@ -381,7 +381,7 @@ begin
 {$IFDEF CPUX86}
   R_DrawColumnWithDepthBufferCheckWrite(cfunc, trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT));
 {$ELSE}
-  R_DrawColumnWithDepthBufferCheckWrite(cfunc, LongWord(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
+  R_DrawColumnWithDepthBufferCheckWrite(cfunc, Cardinal(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
 {$ENDIF}
 end;
 
@@ -390,16 +390,16 @@ end;
 // R_DrawColumnWithDepthBufferCheckWrite
 //
 //==============================================================================
-class procedure TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure; const depth: LongWord);
+class procedure TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure; const depth: Cardinal);
 var
   count: integer;
   i: integer;
   destl: PLongWord;
-  l: LongWord;
+  l: Cardinal;
   old_yh, old_yl: integer;
   start_y: integer;
   check, oldcheck: boolean;
-  swidth: LongWord;
+  swidth: Cardinal;
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -456,7 +456,7 @@ begin
 {$IFDEF CPUX86}
   R_DrawBatchColumnWithDepthBufferCheckWrite(cfunc, trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT));
 {$ELSE}
-  R_DrawBatchColumnWithDepthBufferCheckWrite(cfunc, LongWord(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
+  R_DrawBatchColumnWithDepthBufferCheckWrite(cfunc, Cardinal(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
 {$ENDIF}
 end;
 
@@ -465,18 +465,18 @@ end;
 // R_DrawBatchColumnWithDepthBufferCheckWrite
 //
 //==============================================================================
-class procedure TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure; const depth: LongWord);
+class procedure TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure; const depth: Cardinal);
 // db_distance := rw_scale/fracunit;
 var
   count: integer;
   i: integer;
   destl: PLongWord;
-  l: LongWord;
+  l: Cardinal;
   old_yh, old_yl, old_x, old_n: integer;
   start_y: integer;
   check, oldcheck: boolean;
   xx: integer;
-  swidth: LongWord;
+  swidth: Cardinal;
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -542,7 +542,7 @@ begin
 {$IFDEF CPUX86}
   R_DrawColumnWithDepthBufferCheckOnly(cfunc, trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT));
 {$ELSE}
-  R_DrawColumnWithDepthBufferCheckOnly(cfunc, LongWord(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
+  R_DrawColumnWithDepthBufferCheckOnly(cfunc, Cardinal(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
 {$ENDIF}
 end;
 
@@ -551,17 +551,17 @@ end;
 // R_DrawColumnWithDepthBufferCheckOnly
 //
 //==============================================================================
-class procedure TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure; const depth: LongWord);
+class procedure TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure; const depth: Cardinal);
 // db_distance := rw_scale/fracunit;
 var
   count: integer;
   i: integer;
   destl: PLongWord;
-  l: LongWord;
+  l: Cardinal;
   old_yh, old_yl: integer;
   start_y: integer;
   check, oldcheck: boolean;
-  swidth: LongWord;
+  swidth: Cardinal;
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -617,7 +617,7 @@ begin
 {$IFDEF CPUX86}
   R_DrawBatchColumnWithDepthBufferCheckOnly(cfunc, trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT));
 {$ELSE}
-  R_DrawBatchColumnWithDepthBufferCheckOnly(cfunc, LongWord(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
+  R_DrawBatchColumnWithDepthBufferCheckOnly(cfunc, Cardinal(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
 {$ENDIF}
 end;
 
@@ -626,18 +626,18 @@ end;
 // R_DrawBatchColumnWithDepthBufferCheckOnly
 //
 //==============================================================================
-class procedure TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure; const depth: LongWord);
+class procedure TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure; const depth: Cardinal);
 // db_distance := rw_scale/fracunit;
 var
   count: integer;
   i: integer;
   destl: PLongWord;
-  l: LongWord;
+  l: Cardinal;
   old_yh, old_yl, old_x, old_n: integer;
   start_y: integer;
   check, oldcheck: boolean;
   xx: integer;
-  swidth: LongWord;
+  swidth: Cardinal;
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -697,7 +697,7 @@ end;
 // R_DepthBufferAt
 //
 //==============================================================================
-class function TRendererDepthBuffer.R_DepthBufferAt(const x, y: integer): LongWord;
+class function TRendererDepthBuffer.R_DepthBufferAt(const x, y: integer): Cardinal;
 begin
   result := PLongWord(@((TRendererDepthBufferLocal.ylookupdb[curbuffer][y]^)[TRendererDraw.columnofs[x]]))^;
 end;
@@ -710,7 +710,7 @@ end;
 //==============================================================================
 class function TRendererDepthBufferLocal._cleardb_thread_worker(parms: Pdbclear_t): integer; stdcall;
 begin
-  TDelphiRoutines.ZeroMemory(depthbuffer[parms.curbuffer], SCREENWIDTH * TRendererDraw.viewheight * SizeOf(LongWord));
+  TDelphiRoutines.ZeroMemory(depthbuffer[parms.curbuffer], SCREENWIDTH * TRendererDraw.viewheight * SizeOf(Cardinal));
   dbspan_y_min := MAXHEIGHT + 1;
   dbspan_y_max := -1;
   result := 0;
@@ -725,11 +725,11 @@ class procedure TRendererDepthBuffer.R_InitDepthBuffer;
 var
   i: integer;
 begin
-  TRendererDepthBufferLocal.dbsize := (SCREENWIDTH * (SCREENHEIGHT + 20) * SizeOf(LongWord) + $10000) and not (4095);
+  TRendererDepthBufferLocal.dbsize := (SCREENWIDTH * (SCREENHEIGHT + 20) * SizeOf(Cardinal) + $10000) and not (4095);
   for i := 0 to NUMDEPTHBUFFERS - 1 do
   begin
     TRendererDepthBufferLocal.depthbuffer[i] := TDelphiRoutines.mallocA(TRendererDepthBufferLocal.dbsize, $10000, TRendererDepthBufferLocal.depthbuffertmp[i]); // JVAL: Memory padding may increase performance until 4%
-    TDelphiRoutines.ZeroMemory(TRendererDepthBufferLocal.depthbuffer[i], SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+    TDelphiRoutines.ZeroMemory(TRendererDepthBufferLocal.depthbuffer[i], SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
   end;
   TRendererDepthBufferLocal.dbspan_y_min := MAXHEIGHT + 1;
   TRendererDepthBufferLocal.dbspan_y_max := -1;

@@ -290,8 +290,8 @@ begin
 
     for i := 0 to count do
     begin
-      spot := (LongWord(yfrac + rpl_factor * rpl[(LongWord(xfrac) shr rpl_shift) and 127]) shr _shift) and (_and1) or
-              (LongWord(xfrac + rpl_factor * rpl[(LongWord(yfrac) shr rpl_shift) and 127]) shr FRACBITS) and _and2;
+      spot := (Cardinal(yfrac + rpl_factor * rpl[(Cardinal(xfrac) shr rpl_shift) and 127]) shr _shift) and (_and1) or
+              (Cardinal(xfrac + rpl_factor * rpl[(Cardinal(yfrac) shr rpl_shift) and 127]) shr FRACBITS) and _and2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
       bdest := ds_colormap[ds_source[spot]];
@@ -310,7 +310,7 @@ begin
 
     for i := 0 to count do
     begin
-      spot := (LongWord(yfrac) shr _shift) and (_and1) or (LongWord(xfrac) shr FRACBITS) and _and2;
+      spot := (Cardinal(yfrac) shr _shift) and (_and1) or (Cardinal(xfrac) shr FRACBITS) and _and2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
       dest^ := ds_colormap[ds_source[spot]];
@@ -329,7 +329,7 @@ begin
 
     for i := 0 to count do
     begin
-      spot := (LongWord(yfrac) shr _shift) and (_and1) or (LongWord(xfrac) shr FRACBITS) and _and2;
+      spot := (Cardinal(yfrac) shr _shift) and (_and1) or (Cardinal(xfrac) shr FRACBITS) and _and2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
       bdest := ds_colormap[ds_source[spot]];
@@ -348,7 +348,7 @@ begin
 
     for i := 0 to count do
     begin
-      spot := (LongWord(yfrac) shr _shift) and (_and1) or (LongWord(xfrac) shr FRACBITS) and _and2;
+      spot := (Cardinal(yfrac) shr _shift) and (_and1) or (Cardinal(xfrac) shr FRACBITS) and _and2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
       dest^ := ds_colormap[ds_source[spot]];

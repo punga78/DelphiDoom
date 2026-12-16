@@ -45,7 +45,7 @@ type
     //
     //==============================================================================
     /// <summary>Adds a colour to a run of 32 bit pixels with saturation; False if the caller must do it.</summary>
-    class function R_BatchColorAdd32_MMX(const ADest0: PLongWord; const AColor: LongWord; const ANumpixels: integer): boolean; static;
+    class function R_BatchColorAdd32_MMX(const ADest0: PLongWord; const AColor: Cardinal; const ANumpixels: integer): boolean; static;
     //==============================================================================
     //
     // R_BatchColorShade_AMD
@@ -66,7 +66,7 @@ uses
 //
 //==============================================================================
 // The same checks and the same bytes as the old MMX code, in Pascal (DelphiDoom.MathCore.PixelBatch)
-class function TRendererMmx.R_BatchColorAdd32_MMX(const ADest0: PLongWord; const AColor: LongWord; const ANumpixels: integer): boolean;
+class function TRendererMmx.R_BatchColorAdd32_MMX(const ADest0: PLongWord; const AColor: Cardinal; const ANumpixels: integer): boolean;
 var
   LCount: integer;
 begin

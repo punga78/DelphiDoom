@@ -126,7 +126,7 @@ type
     //
     //==============================================================================
     class procedure R_DrawMaskedColumn(column: Pcolumn_t; const depthscale: fixed_t; const mo: Pmobj_t = nil;
-      baseclip: integer = -1; const renderflags: LongWord = 0); static;
+      baseclip: integer = -1; const renderflags: Cardinal = 0); static;
     //==============================================================================
     //
     // R_DrawMaskedColumn2
@@ -320,12 +320,12 @@ type
     class procedure R_InitSpriteDefs(namelist: PIntegerArray); static;
 {$IFNDEF OPENGL}
     class procedure R_MaskedAdjustY(var yl: integer; const yh: integer); static;
-    class procedure R_DrawMaskedColumn_Batch(column: Pcolumn_t; mo: Pmobj_t; const depthscale: integer; baseclip: integer = -1; const renderflags: LongWord = 0); static;
+    class procedure R_DrawMaskedColumn_Batch(column: Pcolumn_t; mo: Pmobj_t; const depthscale: integer; baseclip: integer = -1; const renderflags: Cardinal = 0); static;
     class procedure R_FillSpriteInfo_MT(const parms: Pspriterenderinfo_t); static;
     class procedure R_FillSpriteInfo_BatchMT(const parms: Pspriterenderinfo_t); static;
-    class procedure R_DrawMaskedColumn_BatchMT(column: Pcolumn_t; mo: Pmobj_t; const depthscale: integer; baseclip: integer = -1; const renderflags: LongWord = 0); static;
+    class procedure R_DrawMaskedColumn_BatchMT(column: Pcolumn_t; mo: Pmobj_t; const depthscale: integer; baseclip: integer = -1; const renderflags: Cardinal = 0); static;
     class procedure R_DrawMaskedColumnMT(column: Pcolumn_t; const depthscale: fixed_t; mo: Pmobj_t;
-      baseclip: integer = -1; const renderflags: LongWord = 0); static;
+      baseclip: integer = -1; const renderflags: Cardinal = 0); static;
     class procedure R_DrawVisSprite(vis: Pvissprite_t; const playerweapon: boolean = false); static;
     class procedure R_DrawVisSpriteLight(vis: Pvissprite_t; x1: integer; x2: integer); static;
 {$ENDIF}
@@ -545,7 +545,7 @@ end;
 //  in posts/runs of opaque pixels.
 //
 type
-  R_DrawMaskedColumn_t = procedure (column: Pcolumn_t; const depthscale: fixed_t; const mo: Pmobj_t = nil; baseclip: integer = -1; const renderflags: LongWord = 0);
+  R_DrawMaskedColumn_t = procedure (column: Pcolumn_t; const depthscale: fixed_t; const mo: Pmobj_t = nil; baseclip: integer = -1; const renderflags: Cardinal = 0);
 
 //==============================================================================
 //
@@ -553,7 +553,7 @@ type
 //
 //==============================================================================
 class procedure TRendererThings.R_DrawMaskedColumn(column: Pcolumn_t; const depthscale: fixed_t; const mo: Pmobj_t = nil;
-  baseclip: integer = -1; const renderflags: LongWord = 0);
+  baseclip: integer = -1; const renderflags: Cardinal = 0);
 var
   topscreen: int64;
   bottomscreen: int64;
@@ -682,14 +682,14 @@ end;
 
 // JVAL: batch column drawing
 type
-  DrawMaskedColumn_Batch_t = procedure (column: Pcolumn_t; mo: Pmobj_t; const depthscale: integer; baseclip: integer = -1; const renderflags: LongWord = 0);
+  DrawMaskedColumn_Batch_t = procedure (column: Pcolumn_t; mo: Pmobj_t; const depthscale: integer; baseclip: integer = -1; const renderflags: Cardinal = 0);
 
 //==============================================================================
 //
 // R_DrawMaskedColumn_Batch
 //
 //==============================================================================
-class procedure TRendererThingsLocal.R_DrawMaskedColumn_Batch(column: Pcolumn_t; mo: Pmobj_t; const depthscale: integer; baseclip: integer = -1; const renderflags: LongWord = 0);
+class procedure TRendererThingsLocal.R_DrawMaskedColumn_Batch(column: Pcolumn_t; mo: Pmobj_t; const depthscale: integer; baseclip: integer = -1; const renderflags: Cardinal = 0);
 var
   topscreen: int64;
   bottomscreen: int64;
@@ -807,7 +807,7 @@ end;
 // R_DrawMaskedColumn_BatchMT
 //
 //==============================================================================
-class procedure TRendererThingsLocal.R_DrawMaskedColumn_BatchMT(column: Pcolumn_t; mo: Pmobj_t; const depthscale: integer; baseclip: integer = -1; const renderflags: LongWord = 0);
+class procedure TRendererThingsLocal.R_DrawMaskedColumn_BatchMT(column: Pcolumn_t; mo: Pmobj_t; const depthscale: integer; baseclip: integer = -1; const renderflags: Cardinal = 0);
 var
   topscreen: int64;
   bottomscreen: int64;
@@ -881,7 +881,7 @@ end;
 //
 //==============================================================================
 class procedure TRendererThingsLocal.R_DrawMaskedColumnMT(column: Pcolumn_t; const depthscale: fixed_t; mo: Pmobj_t;
-  baseclip: integer = -1; const renderflags: LongWord = 0);
+  baseclip: integer = -1; const renderflags: Cardinal = 0);
 var
   topscreen: int64;
   bottomscreen: int64;
@@ -979,7 +979,7 @@ var
   texturecolumn: integer;
   checkcolumn: integer;
   vismo: Pmobj_t;
-  renderflags: LongWord;
+  renderflags: Cardinal;
   frac: fixed_t;
   patch: Ppatch_t;
   xiscale: integer;
@@ -1163,7 +1163,7 @@ begin
   begin
     while TRendererColumnDrawers.dc_x <= vis.x2 do
     begin
-      texturecolumn := LongWord(frac) shr FRACBITS;
+      texturecolumn := Cardinal(frac) shr FRACBITS;
 
       column := Pcolumn_t(NativeInt(patch) + patch.columnofs[texturecolumn]);
       dmcproc(column, dbscale, vismo, baseclip, renderflags);
@@ -1179,12 +1179,12 @@ begin
     else
       dmcproc_batch := @R_DrawMaskedColumn_Batch;
     last_dc_x := TRendererColumnDrawers.dc_x;
-    last_texturecolumn := LongWord(frac) shr FRACBITS;
+    last_texturecolumn := Cardinal(frac) shr FRACBITS;
     last_fc_x := TRendererThings.mfloorclip[last_dc_x];
     last_cc_x := TRendererThings.mceilingclip[last_dc_x];
     while TRendererColumnDrawers.dc_x <= vis.x2 do
     begin
-      checkcolumn := LongWord(frac) shr FRACBITS;
+      checkcolumn := Cardinal(frac) shr FRACBITS;
       if (last_fc_x <> TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x]) or
          (last_cc_x <> TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x]) or
          (last_texturecolumn <> checkcolumn) then
@@ -1304,8 +1304,8 @@ begin
   begin
     while TRendererColumnDrawers.dc_x <= x2 do
     begin
-      texturecolumn := LongWord(frac) shr FRACBITS;
-      if LongWord(texturecolumn) < LIGHTBOOSTSIZE then
+      texturecolumn := Cardinal(frac) shr FRACBITS;
+      if Cardinal(texturecolumn) < LIGHTBOOSTSIZE then
       begin
         ltopdelta := TRendererLightsState.lighboostlookup[texturecolumn].topdelta;
         llength := TRendererLightsState.lighboostlookup[texturecolumn].length;
@@ -1342,12 +1342,12 @@ begin
   else
   begin
     last_dc_x := TRendererColumnDrawers.dc_x;
-    last_texturecolumn := LongWord(frac) shr FRACBITS;
+    last_texturecolumn := Cardinal(frac) shr FRACBITS;
     last_floorclip := TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x];
     last_ceilingclip := TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x];
     while TRendererColumnDrawers.dc_x <= x2 do
     begin
-      checkcolumn := LongWord(frac) shr FRACBITS;
+      checkcolumn := Cardinal(frac) shr FRACBITS;
       if (last_floorclip <> TRendererThings.mfloorclip[TRendererColumnDrawers.dc_x]) or
          (last_ceilingclip <> TRendererThings.mceilingclip[TRendererColumnDrawers.dc_x]) or
          (last_texturecolumn <> checkcolumn) or
@@ -1361,7 +1361,7 @@ begin
         save_dc_x := last_dc_x;
         last_dc_x := TRendererColumnDrawers.dc_x;
 
-        if LongWord(texturecolumn) < LIGHTBOOSTSIZE then
+        if Cardinal(texturecolumn) < LIGHTBOOSTSIZE then
         begin
           ltopdelta := TRendererLightsState.lighboostlookup[texturecolumn].topdelta;
           llength := TRendererLightsState.lighboostlookup[texturecolumn].length;
@@ -1428,7 +1428,7 @@ var
   sprdef: Pspritedef_t;
   sprframe: Pspriteframe_t;
   lump: integer;
-  rot: LongWord;
+  rot: Cardinal;
   flip: boolean;
   vis: Pvissprite_t;
   ang: angle_t;
@@ -1567,7 +1567,7 @@ begin
     begin
       // choose a different rotation based on player view
       ang := TRendererMain.R_PointToAngle(thing.x, thing.y);
-      rot := (ang - thing.angle + LongWord(ANG45 div 2) * 9) shr 29;
+      rot := (ang - thing.angle + Cardinal(ANG45 div 2) * 9) shr 29;
       lump := sprframe.lump[rot];
       flip := sprframe.flip[rot];
     end;
@@ -1575,7 +1575,7 @@ begin
     begin
       // choose a different rotation based on player view
       ang := TRendererMain.R_PointToAngle(thing.x, thing.y);
-      rot := translaterotations[2, (ang - thing.angle + LongWord(ANG45 div 4) * 17) shr 28];
+      rot := translaterotations[2, (ang - thing.angle + Cardinal(ANG45 div 4) * 17) shr 28];
       lump := sprframe.lump[rot];
       flip := sprframe.flip[rot];
     end;
@@ -1583,7 +1583,7 @@ begin
     begin
       // choose a different rotation based on player view
       ang := TRendererMain.R_PointToAngle(thing.x, thing.y);
-      rot := translaterotations[3, (ang - thing.angle + LongWord(ANG45 div 8) * 33) shr 27];
+      rot := translaterotations[3, (ang - thing.angle + Cardinal(ANG45 div 8) * 33) shr 27];
       lump := sprframe.lump[rot];
       flip := sprframe.flip[rot];
     end;

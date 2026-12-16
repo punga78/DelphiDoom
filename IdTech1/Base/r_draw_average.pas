@@ -120,7 +120,7 @@ begin
 
   for i := 0 to count - 1 do
   begin
-    buf.byte1 := TRendererTrans8.averagetrans8table[(dest^ shl 8) + TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    buf.byte1 := TRendererTrans8.averagetrans8table[(dest^ shl 8) + TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
     buf.byte2 := buf.byte1;
 
     PWord(dest)^ := Word(buf);
@@ -138,7 +138,7 @@ begin
   count := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) mod 3;
   for i := 0 to count do
   begin
-    buf.byte1 := TRendererTrans8.averagetrans8table[(dest^ shl 8) + TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    buf.byte1 := TRendererTrans8.averagetrans8table[(dest^ shl 8) + TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
     buf.byte2 := buf.byte1;
     PWord(dest)^ := Word(buf);
     inc(dest, swidth);
@@ -175,7 +175,7 @@ begin
 
   for i := 0 to count - 1 do
   begin
-    bdest := TRendererTrans8.averagetrans8table[(dest^ shl 8) + TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    bdest := TRendererTrans8.averagetrans8table[(dest^ shl 8) + TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
 
     dest^ := bdest;
     inc(dest, swidth);
@@ -192,7 +192,7 @@ begin
   count := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) mod 3;
   for i := 0 to count do
   begin
-    dest^ := TRendererTrans8.averagetrans8table[(dest^ shl 8) + TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    dest^ := TRendererTrans8.averagetrans8table[(dest^ shl 8) + TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
     inc(dest, swidth);
 
     inc(frac, TRendererColumnDrawers.dc_iscale);
@@ -238,7 +238,7 @@ begin
   begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
-    dest^ := TRendererTrans8.averagetrans8table[(dest^ shl 8) + TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    dest^ := TRendererTrans8.averagetrans8table[(dest^ shl 8) + TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
 
     inc(dest, swidth);
     inc(frac, fracstep);
@@ -264,7 +264,7 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c3, c4, r, g, b: LongWord;
+  c3, c4, r, g, b: Cardinal;
 
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
@@ -302,10 +302,10 @@ class procedure TRendererAverageDrawers.R_DrawColumnAverageUltra;
 var
   count: integer;
   destl: PLongWord;
-  c1: LongWord;
-  c2: LongWord;
-  c3: LongWord;
-  c4: LongWord;
+  c1: Cardinal;
+  c2: Cardinal;
+  c3: Cardinal;
+  c4: Cardinal;
   frac: fixed_t;
   fracstep: fixed_t;
   fraclimit: fixed_t;
@@ -318,7 +318,7 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  r, g, b: LongWord;
+  r, g, b: Cardinal;
   factor1: fixed_t;
 
 begin

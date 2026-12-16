@@ -60,7 +60,7 @@ type
     /// <summary>Turns the column repair off</summary>
     class procedure R_DisableFixedColumn; static;
   private // not strict: the unit reaches them outside the class too
-    class function R_GetFixedColumnHash(const ATex, ACol: integer): LongWord; static;
+    class function R_GetFixedColumnHash(const ATex, ACol: integer): Cardinal; static;
   end;
 
 implementation
@@ -122,11 +122,11 @@ end;
 // JVAL: Cantor pairing function (https://en.wikipedia.org/wiki/Pairing_function#Cantor_pairing_function)
 //
 //==============================================================================
-class function TRendererFixedColumns.R_GetFixedColumnHash(const ATex, ACol: integer): LongWord;
+class function TRendererFixedColumns.R_GetFixedColumnHash(const ATex, ACol: integer): Cardinal;
 var
-  LL: LongWord;
+  LL: Cardinal;
 begin
-  LL := LongWord(ATex + 1) + LongWord(ACol);
+  LL := Cardinal(ATex + 1) + Cardinal(ACol);
   result := ((LL * (LL + 1)) div 2) and FIXEDCOLUMNMASK;
 end;
 
@@ -137,7 +137,7 @@ end;
 //==============================================================================
 class function TRendererFixedColumns.R_GetFixedColumn(const ASrc: PByteArray; const ATex, ACol: integer; const AMultipatch: boolean): PByteArray;
 var
-  LHash: LongWord;
+  LHash: Cardinal;
   LH1, LH2: integer;
   LItem: Pfixedcolumnitem_t;
 

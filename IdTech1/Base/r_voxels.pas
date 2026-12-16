@@ -59,11 +59,11 @@ type
   protected
     foffset: fixed_t;
     fscale: fixed_t;
-    fflags: LongWord;
+    fflags: Cardinal;
     fradius: fixed_t;
   public
     /// <summary>The columns of the voxel file name, read by ALoader and put in a cube by ACubes</summary>
-    constructor Create(const name: string; const offset, scale: fixed_t; flags: LongWord;
+    constructor Create(const name: string; const offset, scale: fixed_t; flags: Cardinal;
       const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder);
     destructor Destroy; override;
     property radius: fixed_t read fradius;
@@ -153,7 +153,7 @@ type
     fixedoffset: fixed_t;
     angle: angle_t;
     dc_color: byte;
-    dc_color32: LongWord;
+    dc_color32: Cardinal;
     drawtop, drawbottom: boolean;
     next: voxelcolumn_p;
     maxlistsize: integer;
@@ -177,7 +177,7 @@ type
 
 type
   voxelitem_t = packed record
-    color: LongWord;
+    color: Cardinal;
     skip: boolean;
   end;
   voxelitem_p = ^voxelitem_t;
@@ -208,7 +208,7 @@ type
 
 type
   distancetableitem_t = record
-    dist: LongWord;
+    dist: Cardinal;
     idx: integer;
   end;
 
@@ -240,10 +240,10 @@ type
     class function R_VoxelColumnsFromBuffer(const voxelbuffer: voxelbuffer_p; const voxelsize: integer; const offset, scale: fixed_t): voxelcolumns_p; static;
     class function R_LoadVoxelColumns(const name: string; const offset, scale: fixed_t;
       const loader: IVoxelLoader; const cubes: IVoxelCubeBuilder): voxelcolumns_p; static;
-    class procedure R_DrawThingVoxel(const thing: Pmobj_t; const vidx: integer; const depth: LongWord;
-      const renderflags: LongWord); static;
-    class procedure R_DrawThingVoxels(const thing: Pmobj_t; const depth: LongWord;
-      const renderflags: LongWord); static;
+    class procedure R_DrawThingVoxel(const thing: Pmobj_t; const vidx: integer; const depth: Cardinal;
+      const renderflags: Cardinal); static;
+    class procedure R_DrawThingVoxels(const thing: Pmobj_t; const depth: Cardinal;
+      const renderflags: Cardinal); static;
   end;
 
 //==============================================================================
@@ -270,7 +270,7 @@ var
   r1, parent: voxelcolumn_p;
   pal: PEnginePalette;
   source: array[0..MAXMIP * MAXVOXELSIZE] of byte;
-  source32: array[0..MAXMIP * MAXVOXELSIZE] of LongWord;
+  source32: array[0..MAXMIP * MAXVOXELSIZE] of Cardinal;
   lastc: byte;
   col, last: voxelcolumn_p;
   buf2: voxelbuffer2D_p;
@@ -278,8 +278,8 @@ var
   rgb: array[0..15] of rgb_t;
   clrs: integer;
   _lo, _hi: integer;
-  _r, _g, _b: LongWord;
-  c: LongWord;
+  _r, _g, _b: Cardinal;
+  c: Cardinal;
   maxlistsize: integer;
 begin
   if voxel_palette = nil then
@@ -642,7 +642,7 @@ class procedure TRendererVoxelsLocal.R_QSortDistanceTable(const A: distancetable
   var
     i, j: Integer;
     t: distancetableitem_t;
-    dist: LongWord;
+    dist: Cardinal;
   begin
     repeat
       i := l;
@@ -788,7 +788,7 @@ var
   col: voxelcolumn_p;
   buf: TDPointerList;
   rgb: array[0..9] of rgb_t;
-  c: LongWord;
+  c: Cardinal;
   blacks: integer;
   dist, maxdist: extended;
   skip: boolean;
@@ -1088,7 +1088,7 @@ class function TRendererVoxelsLocal.R_LoadVoxelColumns(const name: string; const
 var
   model: IVoxelModel;
   cube: IVoxelCube;
-  cells: TArray<LongWord>;
+  cells: TArray<Cardinal>;
   voxelbuffer: voxelbuffer_p;
   voxelsize: integer;
   xx, yy, zz: integer;
@@ -1131,7 +1131,7 @@ end;
 // TVoxelModel.Create
 //
 //==============================================================================
-constructor TVoxelModel.Create(const name: string; const offset, scale: fixed_t; flags: LongWord;
+constructor TVoxelModel.Create(const name: string; const offset, scale: fixed_t; flags: Cardinal;
   const ALoader: IVoxelLoader; const ACubes: IVoxelCubeBuilder);
 var
   ext: string;
@@ -1200,8 +1200,8 @@ end;
 // R_DrawThingVoxel
 //
 //==============================================================================
-class procedure TRendererVoxelsLocal.R_DrawThingVoxel(const thing: Pmobj_t; const vidx: integer; const depth: LongWord;
-  const renderflags: LongWord);
+class procedure TRendererVoxelsLocal.R_DrawThingVoxel(const thing: Pmobj_t; const vidx: integer; const depth: Cardinal;
+  const renderflags: Cardinal);
 var
   info: Pvoxelstate_t;
   voxelinf: Pvoxelmanageritem_t;
@@ -1211,7 +1211,7 @@ var
   tr_y: fixed_t;
   tz: fixed_t;
   vscale: fixed_t;
-  rot: LongWord;
+  rot: Cardinal;
   mip: voxelmip_p;
   mscale: integer;
   footclip: fixed_t;
@@ -1313,7 +1313,7 @@ begin
     end;
     angleadd := spinang - angleadd;
 
-    rot := (TRendererMain.R_PointToAngleEx(thing.x, thing.y) - thing.angle + angleadd + LongWord(ANG45 div 2) * 9) shr 29;
+    rot := (TRendererMain.R_PointToAngleEx(thing.x, thing.y) - thing.angle + angleadd + Cardinal(ANG45 div 2) * 9) shr 29;
 
     tr_x := thing.x - TRendererMain.viewx;
     tr_y := thing.y - TRendererMain.viewy;
@@ -1775,8 +1775,8 @@ end;
 // R_DrawThingVoxels
 //
 //==============================================================================
-class procedure TRendererVoxelsLocal.R_DrawThingVoxels(const thing: Pmobj_t; const depth: LongWord;
-  const renderflags: LongWord);
+class procedure TRendererVoxelsLocal.R_DrawThingVoxels(const thing: Pmobj_t; const depth: Cardinal;
+  const renderflags: Cardinal);
 var
   i: integer;
 begin
@@ -1805,7 +1805,7 @@ var
   plheightsec: integer;
 {$ENDIF}
   flag: boolean;
-  depth: LongWord;
+  depth: Cardinal;
   size: integer;
   fds_p: integer;
   fdrawsegs: Pdrawsegsbuffer_t;

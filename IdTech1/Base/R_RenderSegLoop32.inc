@@ -144,7 +144,7 @@ begin
       texturecolumn := TRendererSegs.rw_offset - TEngineFixedRoutines.FixedMul(finetangent[angle], TRendererSegs.rw_distance);
       {$ENDIF}
 
-      TRendererColumnDrawers.dc_texturemod := (LongWord(texturecolumn) and (FRACUNIT - 1)) shr (FRACBITS - DC_HIRESBITS); // JVAL for hi resolution
+      TRendererColumnDrawers.dc_texturemod := (Cardinal(texturecolumn) and (FRACUNIT - 1)) shr (FRACBITS - DC_HIRESBITS); // JVAL for hi resolution
       if detailLevel = DL_ULTRARES then
         TRendererColumnDrawers.dc_mod := TRendererColumnDrawers.dc_texturemod
       else if detailLevel = DL_HIRES then
@@ -230,7 +230,7 @@ begin
       TRendererColumnDrawers.dc_iscale := TX87Double.RoundQuotient(4294967296.0, TRendererSegs2.rw_scale_dbl);
       {$ENDIF}
       {$ELSE}
-      TRendererColumnDrawers.dc_iscale := LongWord($ffffffff) div LongWord(TRendererSegs.rw_scale);
+      TRendererColumnDrawers.dc_iscale := Cardinal($ffffffff) div Cardinal(TRendererSegs.rw_scale);
       {$ENDIF}
     end;
 

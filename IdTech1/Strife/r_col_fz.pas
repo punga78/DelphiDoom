@@ -237,7 +237,7 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c1, c2, r, g, b: LongWord;
+  c1, c2, r, g, b: Cardinal;
 
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
@@ -261,7 +261,7 @@ begin
   while frac < fraclimit do
   begin
     c1 := destl^;
-    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
 
     // Color averaging
     r1 := c1;
@@ -301,7 +301,7 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c1, c2, r, g, b: LongWord;
+  c1, c2, r, g, b: Cardinal;
 
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
@@ -325,7 +325,7 @@ begin
   while frac < fraclimit do
   begin
     c1 := destl^;
-    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
 
     // Color averaging
     r1 := c1;
@@ -365,7 +365,7 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c1, c2, r, g, b: LongWord;
+  c1, c2, r, g, b: Cardinal;
 
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
@@ -389,7 +389,7 @@ begin
   while frac < fraclimit do
   begin
     c1 := destl^;
-    c2 := TRendererColumnDrawers.dc_colormap32[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
 
     // Color averaging
     r1 := c1;

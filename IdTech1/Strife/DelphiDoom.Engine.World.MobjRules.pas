@@ -105,7 +105,7 @@ type
     /// <summary>P_SpawnPlayer of the game</summary>
     class function SpawnPlayer(mthing: Pmapthing_t; uthing: Pextrathing_t): Pmobj_t; static;
     /// <summary>P_SpawnPlayer: the bits of the color of the sprites of a player after the first</summary>
-    class function PlayerTranslation(plnum: integer): LongWord; static;
+    class function PlayerTranslation(plnum: integer): Cardinal; static;
     /// <summary>P_SpawnPlayer: the fields of the player that count the breath (only some games have them)</summary>
     class procedure ResetBreath(p: Pplayer_t); static;
     /// <summary>P_SpawnPlayer: what the game does when the player is ready (the keys of deathmatch, the interface)</summary>
@@ -714,7 +714,7 @@ end;
 // P_SpawnPlayer: the bits of the color of the sprites of a player after the first
 //
 //==============================================================================
-class function TMobjGameRules.PlayerTranslation(plnum: integer): LongWord;
+class function TMobjGameRules.PlayerTranslation(plnum: integer): Cardinal;
 begin
   result := TDelphiRoutines._SHLW(plnum, MF_TRANSSHIFT);
 end;
@@ -1508,7 +1508,7 @@ begin
   // if in a walking frame, stop moving
   // villsa [STRIFE]: different player state (haleyjd - verified 20110202)
   if (player <> nil) and
-     (LongWord((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_01)) < 4) then
+     (Cardinal((TDelphiRoutines.pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_01)) < 4) then
     TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_00);
 end;
 

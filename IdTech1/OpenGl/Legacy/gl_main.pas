@@ -281,7 +281,7 @@ var
 begin
   if not gl_fullscreen then
   begin
-    SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
+    SetWindowLong(TGameWindowRoutines.hMainWnd, GWL_STYLE, Integer(WINDOW_STYLE_W));
     SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
     TGameWindowRoutines.I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
     SetWindowPos(TGameWindowRoutines.hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH + LDeltaWidth,
@@ -523,7 +523,7 @@ begin
 
   TGlRenderRoutines.gld_Init(SCREENWIDTH, SCREENHEIGHT);
 
-  TGlMainData.allocscreensize := 2048 * (1536 + ERROR_OFFSET) * SizeOf(LongWord) and not (4095);
+  TGlMainData.allocscreensize := 2048 * (1536 + ERROR_OFFSET) * SizeOf(Cardinal) and not (4095);
   TGlMainData.screen := TDelphiRoutines.mallocA(TGlMainData.allocscreensize, $10000, TGlMainData.oscreen); // JVAL: Memory padding may increase performance until 4%
   TVideoDataRoutines.screen32 := TGlMainData.screen;
   // malloc does not clear the memory: the overlay texture (GLDRAWTEXWIDTH x GLDRAWTEXHEIGHT) is uploaded
@@ -629,7 +629,7 @@ end;
 class procedure TGlMainRoutines.I_ReverseScreen(const APixels: PLongWordArray);
 var
   LSource, LTarget: PLongWordArray;
-  LPixel: LongWord;
+  LPixel: Cardinal;
   LRow, LColumn: integer;
 begin
   for LRow := 0 to SCREENHEIGHT div 2 do

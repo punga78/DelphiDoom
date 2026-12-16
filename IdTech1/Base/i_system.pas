@@ -122,7 +122,7 @@ var
   InBackground: boolean = true;
 
 type
-  process_t = function(p: pointer): LongInt; stdcall; // stile-ok: S06 nome storico condiviso con il progetto originale
+  process_t = function(p: pointer): Integer; stdcall; // stile-ok: S06 nome storico condiviso con il progetto originale
 
 //==============================================================================
 //
@@ -251,7 +251,7 @@ type
     class function I_IsCDRomDrive(const ADrive: char = #0): boolean; static;
 
     /// <summary>Size of the image of an executable; empty name: this program</summary>
-    class function I_GetExeImageSize(const AFileName: string = ''): LongWord; static;
+    class function I_GetExeImageSize(const AFileName: string = ''): Cardinal; static;
 
     /// <summary>Version of an executable; empty name: this program</summary>
     class function I_VersionBuilt(const AFileName: string = ''): string; static;
@@ -290,7 +290,7 @@ type
     class function I_GetWindowDPI(const AHandle: THandle): integer; static;
 
     /// <summary>Milliseconds since the start of Windows</summary>
-    class function I_GetTickCount: LongWord; static;
+    class function I_GetTickCount: Cardinal; static;
 
     /// <summary>Gives the services about the machine (composition root)</summary>
     class procedure I_ConfigurePlatform(const AServices: IPlatformServices); static;
@@ -879,7 +879,7 @@ end;
 // I_GetExeImageSize
 //
 //==============================================================================
-class function TSystemRoutines.I_GetExeImageSize(const AFileName: string): LongWord;
+class function TSystemRoutines.I_GetExeImageSize(const AFileName: string): Cardinal;
 var
   LFileName: string;
 begin
@@ -1061,7 +1061,7 @@ end;
 // I_GetTickCount
 //
 //==============================================================================
-class function TSystemRoutines.I_GetTickCount: LongWord;
+class function TSystemRoutines.I_GetTickCount: Cardinal;
 begin
   Result := GetTickCount;
 end;

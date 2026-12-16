@@ -410,7 +410,7 @@ end;
 function TEngineOverlayCanvas.FindColorIndex(const ARed, AGreen, ABlue: Byte): Byte;
 begin
   Result := Byte(TVideoRoutines.V_FindAproxColorIndex(@videopal,
-    LongWord(ABlue) or (LongWord(AGreen) shl 8) or (LongWord(ARed) shl 16)));
+    Cardinal(ABlue) or (Cardinal(AGreen) shl 8) or (Cardinal(ARed) shl 16)));
 end;
 
 function TEngineOverlayCanvas.FindPatchLump(const AName: string): Integer;

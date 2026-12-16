@@ -941,7 +941,7 @@ begin
       end;
 
       TRendererThings.sprtopscreen := TRendererMain.centeryfrac - texscale;
-      TRendererColumnDrawers.dc_iscale := LongWord($ffffffff) div LongWord(TRendererThings.spryscale);
+      TRendererColumnDrawers.dc_iscale := Cardinal($ffffffff) div Cardinal(TRendererThings.spryscale);
 
       texturecolumn := TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
       TRendererColumnDrawers.dc_yl := (TRendererThings.sprtopscreen + FRACUNIT) div FRACUNIT;  // JVAL: use  -FRACUNIT to prevent some glitches
@@ -1121,7 +1121,7 @@ begin
       end;
 
       TRendererThings.sprtopscreen := TRendererMain.centeryfrac - texscale[0];
-      TRendererColumnDrawers.dc_iscale := LongWord($ffffffff) div LongWord(TRendererThings.spryscale);
+      TRendererColumnDrawers.dc_iscale := Cardinal($ffffffff) div Cardinal(TRendererThings.spryscale);
 
       texturecolumn := TRendererSegs.maskedtexturecol[TRendererColumnDrawers.dc_x] shr DC_HIRESBITS;
       TRendererColumnDrawers.dc_yl := (TRendererThings.sprtopscreen + FRACUNIT) div FRACUNIT;  // JVAL: use  -FRACUNIT to prevent some glitches

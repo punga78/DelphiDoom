@@ -2073,7 +2073,7 @@ var
   filename: string;
   scale: integer;
   _time: integer;
-  startloadingtime: LongWord;
+  startloadingtime: Cardinal;
   s_error: string;
   i: integer;
   j: integer;

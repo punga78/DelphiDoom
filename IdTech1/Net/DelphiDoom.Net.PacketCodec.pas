@@ -21,8 +21,8 @@ type
   /// </summary>
   TNetPacketCodec = class(TInterfacedObject, INetPacketCodec)
   strict private
-    class function ReadWord(const AData: TBytes; AOffset, ASize: Integer): LongWord; static;
-    class procedure WriteWord(var AData: TBytes; AOffset: Integer; AValue: LongWord); static;
+    class function ReadWord(const AData: TBytes; AOffset, ASize: Integer): Cardinal; static;
+    class procedure WriteWord(var AData: TBytes; AOffset: Integer; AValue: Cardinal); static;
   private
     FCommandSize: Integer;
     FMaxTics: Integer;
@@ -33,11 +33,11 @@ type
     ///   code summed a word that can end up to 3 bytes after the last byte of the packet (the bytes
     ///   that the buffer held before): here those bytes are zero
     /// </summary>
-    class function ComputeChecksum(const AData: TBytes; ASize: Integer): LongWord; static;
+    class function ComputeChecksum(const AData: TBytes; ASize: Integer): Cardinal; static;
     function CommandSize: Integer;
     function MaxTics: Integer;
     function PacketSize(ANumTics: Integer): Integer;
-    function Encode(var APacket: TNetPacket; AControl: LongWord): TBytes;
+    function Encode(var APacket: TNetPacket; AControl: Cardinal): TBytes;
     function Decode(const AData: TBytes; out APacket: TNetPacket): TNetDecodeStatus;
   end;
 
@@ -49,10 +49,10 @@ const
   STooManyTics = 'A net packet cannot have %d tics (the most is %d).';
   SBadCommandBytes = 'A net packet of %d tics needs %d bytes of commands, not %d.';
 
-class function TNetPacketCodec.ReadWord(const AData: TBytes; AOffset, ASize: Integer): LongWord;
+class function TNetPacketCodec.ReadWord(const AData: TBytes; AOffset, ASize: Integer): Cardinal;
 var
   LIndex: Integer;
-  LByte: LongWord;
+  LByte: Cardinal;
 begin
   Result := 0;
   for LIndex := 0 to 3 do
@@ -63,7 +63,7 @@ begin
     end;
 end;
 
-class procedure TNetPacketCodec.WriteWord(var AData: TBytes; AOffset: Integer; AValue: LongWord);
+class procedure TNetPacketCodec.WriteWord(var AData: TBytes; AOffset: Integer; AValue: Cardinal);
 var
   LIndex: Integer;
 begin
@@ -84,7 +84,7 @@ begin
   FMaxTics := AMaxTics;
 end;
 
-class function TNetPacketCodec.ComputeChecksum(const AData: TBytes; ASize: Integer): LongWord;
+class function TNetPacketCodec.ComputeChecksum(const AData: TBytes; ASize: Integer): Cardinal;
 var
   LIndex: Integer;
   LSum: UInt64;
@@ -92,7 +92,7 @@ begin
   LSum := $1234567;
   for LIndex := 1 to ASize div 4 do
     LSum := LSum + ReadWord(AData, LIndex * 4, ASize);
-  Result := LongWord(LSum and NCMD_CHECKSUM);
+  Result := Cardinal(LSum and NCMD_CHECKSUM);
 end;
 
 function TNetPacketCodec.CommandSize: Integer;
@@ -110,7 +110,7 @@ begin
   Result := NET_PACKET_HEADER_SIZE + ANumTics * FCommandSize;
 end;
 
-function TNetPacketCodec.Encode(var APacket: TNetPacket; AControl: LongWord): TBytes;
+function TNetPacketCodec.Encode(var APacket: TNetPacket; AControl: Cardinal): TBytes;
 var
   LSize: Integer;
 begin

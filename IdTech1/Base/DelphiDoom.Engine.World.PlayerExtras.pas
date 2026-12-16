@@ -156,7 +156,7 @@ end;
 //==============================================================================
 class procedure TPlayerExtrasRoutines.P_AngleTarget(APlayer: Pplayer_t);
 var
-  LTicks: LongWord;
+  LTicks: Cardinal;
   LAngle: angle_t;
   LDiff: angle_t;
 begin

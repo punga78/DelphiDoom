@@ -357,7 +357,7 @@ var
   distance: fixed_t;
   yslopey: fixed_t;
   len: fixed_t;
-  index: LongWord;
+  index: Cardinal;
   ncolornum: integer;
   x: integer;
   Theta, rTheta: integer;
@@ -518,7 +518,7 @@ var
   distance: fixed_t;
   yslopey: fixed_t;
   len: fixed_t;
-  index: LongWord;
+  index: Cardinal;
   ncolornum: integer;
   x: integer;
   Theta, rTheta: integer;
@@ -714,7 +714,7 @@ var
   distance: fixed_t;
   yslopey: fixed_t;
   len: fixed_t;
-  index: LongWord;
+  index: Cardinal;
   ncolornum: integer;
   x: integer;
   Theta, rTheta: integer;
@@ -1103,7 +1103,7 @@ begin
 
   TRendererSegs.rw_offset := TRendererSegs2.R_CalcSegOffset(TRendererBsp.curline);
 
-  if LongWord(TRendererSegs.rw_normalangle - TRendererSegs.rw_angle1) < ANG180 then
+  if Cardinal(TRendererSegs.rw_normalangle - TRendererSegs.rw_angle1) < ANG180 then
     TRendererSegs.rw_offset := -TRendererSegs.rw_offset;
 
   TRendererSegs.rw_centerangle := ANG90 + TRendererMain.viewangle - TRendererSegs.rw_normalangle;

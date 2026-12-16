@@ -212,7 +212,7 @@ begin
   begin
     if ANum and (1 shl 31) <> 0 then
     begin
-      result := integer(LongWord(ANum) and LongWord(TDelphiRoutines._SHLW(1, 31) - 1)) + TGlSetupData.firstglvert;
+      result := integer(Cardinal(ANum) and Cardinal(TDelphiRoutines._SHLW(1, 31) - 1)) + TGlSetupData.firstglvert;
       exit;
     end
   end;

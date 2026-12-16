@@ -805,7 +805,7 @@ var
   start: PByte;
   lstrart: PLongWord;
   i: integer;
-  lblack: LongWord;
+  lblack: Cardinal;
 begin
   if
 {$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and

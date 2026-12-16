@@ -19,7 +19,7 @@ uses
 
 type
   /// <summary>The midi device to use, asked every time a song starts (-mididevice)</summary>
-  TMidiDeviceSelector = function: LongWord;
+  TMidiDeviceSelector = function: Cardinal;
 
   /// <summary>
   ///   The old i_midi_new: reads the file, gets a sequencer for it and plays it with a

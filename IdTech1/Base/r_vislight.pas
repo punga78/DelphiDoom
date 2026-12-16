@@ -57,14 +57,14 @@ type
     scale: fixed_t;
     xiscale: fixed_t;
 
-    dbmin: LongWord;
-    dbmax: LongWord;
-    dbdmin: LongWord;
-    dbdmax: LongWord;
+    dbmin: Cardinal;
+    dbmax: Cardinal;
+    dbdmin: Cardinal;
+    dbdmax: Cardinal;
 
     texturemid: fixed_t;
 
-    color32: LongWord;
+    color32: Cardinal;
   end;
 
 const

@@ -44,7 +44,7 @@ const
   CACHEFLATMASK = FLAT32CACHESIZE - 1;
 
 type
-  ds32_t = array[0..4096 * 4096 - 1] of LongWord;
+  ds32_t = array[0..4096 * 4096 - 1] of Cardinal;
   Pds32_t = ^ds32_t;
 
   ds32cacheinfo_t = record
@@ -200,7 +200,7 @@ begin
     exit;
 
   SetLength(source, 4096);
-  Move(TRendererCacheFlats.R_Get_ds32(p)[0], source[0], 4096 * SizeOf(LongWord));
+  Move(TRendererCacheFlats.R_Get_ds32(p)[0], source[0], 4096 * SizeOf(Cardinal));
 
   case newscale of
     ds128x128: grown := span_grower.Grow64to128(source);
@@ -210,7 +210,7 @@ begin
   end;
 
   p.scale := newscale;
-  Move(grown[0], TRendererCacheFlats.R_Get_ds32(p)[0], Length(grown) * SizeOf(LongWord));
+  Move(grown[0], TRendererCacheFlats.R_Get_ds32(p)[0], Length(grown) * SizeOf(Cardinal));
 end;
 
 //==============================================================================
@@ -231,8 +231,8 @@ var
   fsize: integer;
   r1, b1, g1: byte;
   r2, g2, b2: byte;
-  r, g, b: LongWord;
-  c: LongWord;
+  r, g, b: Cardinal;
+  c: Cardinal;
 {$IFDEF DOOM_OR_STRIFE}
   dihertable: Pdihertable_t;
 {$ENDIF}
@@ -347,7 +347,7 @@ begin
           t.ConvertTo32bit;
 {$ENDIF}
 
-        TWorkerRoutines.MT_memcpy(pds32, t.GetImage, numpixels * SizeOf(LongWord), 2);
+        TWorkerRoutines.MT_memcpy(pds32, t.GetImage, numpixels * SizeOf(Cardinal), 2);
 
         // Simulate palette changes
         plw := @pds32[0];
@@ -567,7 +567,7 @@ begin
   result := p.ds32[TDelphiRoutines.MaxI(Ord(p.scale), p.size)];
   if result = nil then
   begin
-    result := TDelphiRoutines.malloc(dsscalesize[TDelphiRoutines.MaxI(Ord(p.scale), p.size)].memsize * SizeOf(LongWord));
+    result := TDelphiRoutines.malloc(dsscalesize[TDelphiRoutines.MaxI(Ord(p.scale), p.size)].memsize * SizeOf(Cardinal));
     p.ds32[TDelphiRoutines.MaxI(Ord(p.scale), p.size)] := result;
   end;
 end;
@@ -597,7 +597,7 @@ var
 begin
   for i := 0 to TRendererData.numflats - 1 do
   begin
-    if LongWord(TRendererData.flats[i].flat32) > 1 then
+    if Cardinal(TRendererData.flats[i].flat32) > 1 then
       dispose(TRendererData.flats[i].flat32, destroy);
     TRendererData.flats[i].flat32 := nil;
   end;
@@ -607,7 +607,7 @@ begin
     begin
       for j := FS64x64 to FS4096x4096 do
         if TRendererCacheFlatsLocal.ds32cache[i].ds32[j] <> nil then
-          TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i].ds32[j]), dsscalesize[j].memsize * SizeOf(LongWord));
+          TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i].ds32[j]), dsscalesize[j].memsize * SizeOf(Cardinal));
       TDelphiRoutines.memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
     end
 end;

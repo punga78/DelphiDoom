@@ -57,7 +57,7 @@ type
 {$ELSE}
     dihertable: dihertable_t;
 {$ENDIF}
-    basepal: array[0..255] of LongWord;
+    basepal: array[0..255] of Cardinal;
   end;
   // stile-ok: S06 historical name
   Pcustomcolormap_t = ^customcolormap_t;

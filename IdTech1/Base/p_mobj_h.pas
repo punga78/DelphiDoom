@@ -1158,9 +1158,9 @@ type
     special2: NativeInt; // holds object pointers in Heretic and Hexen
 {$ELSEIF DEFINED(STRIFE)}
     prevstate: Pstate_t;
-    flags: LongWord;
-    flags_ex: LongWord;   // JVAL extended flags (MF_EX_????)
-    flags2_ex: LongWord;  // JVAL extended flags (MF_EX_????)
+    flags: Cardinal;
+    flags_ex: Cardinal;   // JVAL extended flags (MF_EX_????)
+    flags2_ex: Cardinal;  // JVAL extended flags (MF_EX_????)
 {$ELSE}
     prevstate: Pstate_t;
     flags: integer;
@@ -1224,7 +1224,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -1245,7 +1245,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -1261,17 +1261,17 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 {$IFDEF HERETIC}
 
-    key: LongWord;
+    key: Cardinal;
 
     // JVAL: User defined parameters (eg custom Inventory)
     customparams: Pmobjcustomparam_t;
 {$ENDIF}
 
 {$IFDEF HEXEN}
-    key: LongWord;
+    key: Cardinal;
 
     // JVAL: User defined parameters (eg custom Inventory)
     customparams: Pmobjcustomparam_t;
@@ -1736,9 +1736,9 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 
-    key: LongWord;
+    key: Cardinal;
 
     // JVAL: User defined parameters (eg custom Inventory)
     customparams: Pmobjcustomparam_t;
@@ -2350,9 +2350,9 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 
-    key: LongWord;
+    key: Cardinal;
 
     // JVAL: User defined parameters (eg custom Inventory)
     customparams: Pmobjcustomparam_t;
@@ -2463,9 +2463,9 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 
-    key: LongWord;
+    key: Cardinal;
 
     // JVAL: User defined parameters (eg custom Inventory)
     customparams: Pmobjcustomparam_t;
@@ -2534,9 +2534,9 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 
-    key: LongWord;
+    key: Cardinal;
 
     // JVAL: User defined parameters (eg custom Inventory)
     customparams: Pmobjcustomparam_t;
@@ -2545,9 +2545,9 @@ type
 
 {$ELSEIF DEFINED(STRIFE)}
     prevstate: Pstate_t;
-    flags: LongWord;
-    flags_ex: LongWord;   // JVAL extended flags (MF_EX_????)
-    flags2_ex: LongWord;  // JVAL extended flags (MF_EX_????)
+    flags: Cardinal;
+    flags_ex: Cardinal;   // JVAL extended flags (MF_EX_????)
+    flags2_ex: Cardinal;  // JVAL extended flags (MF_EX_????)
     renderstyle: mobjrenderstyle_t;
     alpha: fixed_t;
     bob: integer;
@@ -2596,7 +2596,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -2655,9 +2655,9 @@ type
     tics: integer;        // state tic counter
     state: Pstate_t;
     prevstate: Pstate_t;
-    flags: LongWord;
-    flags_ex: LongWord;   // JVAL extended flags (MF_EX_????)
-    flags2_ex: LongWord;  // JVAL extended flags (MF_EX_????)
+    flags: Cardinal;
+    flags_ex: Cardinal;   // JVAL extended flags (MF_EX_????)
+    flags2_ex: Cardinal;  // JVAL extended flags (MF_EX_????)
     renderstyle: mobjrenderstyle_t;
     alpha: fixed_t;
     bob: integer;
@@ -2706,7 +2706,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -2726,7 +2726,7 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 {$ELSE}
     prevstate: Pstate_t;
     flags: integer;
@@ -2780,7 +2780,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
   end;
@@ -2885,7 +2885,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -2900,7 +2900,7 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 
   end;
 
@@ -3004,7 +3004,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -3019,7 +3019,7 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 
     dropitem: integer;
 
@@ -3124,9 +3124,9 @@ type
     special2: integer;
 {$ELSEIF DEFINED(STRIFE)}
     prevstate: Pstate_t;
-    flags: LongWord;
-    flags_ex: LongWord;   // JVAL extended flags (MF_EX_????)
-    flags2_ex: LongWord;  // JVAL extended flags (MF_EX_????)
+    flags: Cardinal;
+    flags_ex: Cardinal;   // JVAL extended flags (MF_EX_????)
+    flags2_ex: Cardinal;  // JVAL extended flags (MF_EX_????)
     renderstyle: mobjrenderstyle_t;
     alpha: fixed_t;
     bob: integer;
@@ -3175,7 +3175,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -3195,7 +3195,7 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 
     dropitem: integer;
   end;
@@ -3249,9 +3249,9 @@ type
     tics: integer;        // state tic counter
     state: Pstate_t;
     prevstate: Pstate_t;
-    flags: LongWord;
-    flags_ex: LongWord;   // JVAL extended flags (MF_EX_????)
-    flags2_ex: LongWord;  // JVAL extended flags (MF_EX_????)
+    flags: Cardinal;
+    flags_ex: Cardinal;   // JVAL extended flags (MF_EX_????)
+    flags2_ex: Cardinal;  // JVAL extended flags (MF_EX_????)
 {$ELSE}
     prevstate: Pstate_t;
     flags: integer;
@@ -3315,7 +3315,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -3336,7 +3336,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -3352,17 +3352,17 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 {$IFDEF HERETIC}
 
-    key: LongWord;
+    key: Cardinal;
 
     // JVAL: User defined parameters (eg custom Inventory)
     customparams: Pmobjcustomparam_t;
 {$ENDIF}
 
 {$IFDEF HEXEN}
-    key: LongWord;
+    key: Cardinal;
 
     // JVAL: User defined parameters (eg custom Inventory)
     customparams: Pmobjcustomparam_t;
@@ -3476,9 +3476,9 @@ type
     special2: integer;
 {$ELSEIF DEFINED(STRIFE)}
     prevstate: Pstate_t;
-    flags: LongWord;
-    flags_ex: LongWord;   // JVAL extended flags (MF_EX_????)
-    flags2_ex: LongWord;  // JVAL extended flags (MF_EX_????)
+    flags: Cardinal;
+    flags_ex: Cardinal;   // JVAL extended flags (MF_EX_????)
+    flags2_ex: Cardinal;  // JVAL extended flags (MF_EX_????)
 {$ELSE}
     prevstate: Pstate_t;
     flags: integer;
@@ -3542,7 +3542,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -3563,7 +3563,7 @@ type
     customparams: Pmobjcustomparam_t;
 
     // JVAL: Unique key
-    key: LongWord;
+    key: Cardinal;
 
     floorclip: fixed_t;
 
@@ -3579,17 +3579,17 @@ type
     nextz: fixed_t;
     nextangle: angle_t;
 
-    intrplcnt: LongWord;
+    intrplcnt: Cardinal;
 {$IFDEF HERETIC}
 
-    key: LongWord;
+    key: Cardinal;
 
     // JVAL: User defined parameters (eg custom Inventory)
     customparams: Pmobjcustomparam_t;
 {$ENDIF}
 
 {$IFDEF HEXEN}
-    key: LongWord;
+    key: Cardinal;
 
     // JVAL: User defined parameters (eg custom Inventory)
     customparams: Pmobjcustomparam_t;

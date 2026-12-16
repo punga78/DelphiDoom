@@ -27,7 +27,7 @@ type
     ///   The bytes; the checksum is computed, AControl (NCMD_* flags) is added and the result is
     ///   written back into APacket.Checksum
     /// </summary>
-    function Encode(var APacket: TNetPacket; AControl: LongWord): TBytes;
+    function Encode(var APacket: TNetPacket; AControl: Cardinal): TBytes;
     function Decode(const AData: TBytes; out APacket: TNetPacket): TNetDecodeStatus;
   end;
 
@@ -74,7 +74,7 @@ type
     ///   To a node; node 0 is this computer and gets the packet back, one packet at a time. A packet
     ///   to another node is sent only in a net game that is not a demo
     /// </summary>
-    procedure SendPacket(ANode: Integer; var APacket: TNetPacket; AControl: LongWord);
+    procedure SendPacket(ANode: Integer; var APacket: TNetPacket; AControl: Cardinal);
     /// <summary>The next good packet; packets of the wrong length or checksum are lost here</summary>
     function TryReceivePacket(out APacket: TNetPacket; out ANode: Integer): Boolean;
   end;

@@ -500,7 +500,7 @@ class procedure TInterLocalRoutines.P_TouchWhirlwind(target: Pmobj_t);
 var
   randVal: integer;
 begin
-  target.angle := target.angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $100000);
+  target.angle := target.angle + Cardinal((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $100000);
   target.momx := target.momx + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
   target.momy := target.momy + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
   if (TTickState.LevelTime and 16 <> 0) and (target.flags2 and MF2_BOSS = 0) then

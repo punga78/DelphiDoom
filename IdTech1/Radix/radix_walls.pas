@@ -37,8 +37,8 @@ type
   TRadixWallsRoutines = class sealed
   strict private
     class procedure RX_ExplosionParade(const AX1, AX2, AY1, AY2, AZ1, AZ2: integer; const ASide: integer;
-      const AFracdensity: integer; const AFlags: LongWord); static;
-    class procedure RX_LineExplosion(const AL: Pline_t; const AFlags: LongWord); static;
+      const AFracdensity: integer; const AFlags: Cardinal); static;
+    class procedure RX_LineExplosion(const AL: Pline_t; const AFlags: Cardinal); static;
     class function PIT_RadixTargetLine(ALd: Pline_t): boolean; static;
 
   public
@@ -147,7 +147,7 @@ end;
 //
 //==============================================================================
 class procedure TRadixWallsRoutines.RX_ExplosionParade(const AX1, AX2, AY1, AY2, AZ1, AZ2: integer; const ASide: integer;
-  const AFracdensity: integer; const AFlags: LongWord);
+  const AFracdensity: integer; const AFlags: Cardinal);
 var
   LIndex: integer;
   LArea, LCnt: integer;
@@ -203,7 +203,7 @@ end;
 // RX_LineExplosion
 //
 //==============================================================================
-class procedure TRadixWallsRoutines.RX_LineExplosion(const AL: Pline_t; const AFlags: LongWord);
+class procedure TRadixWallsRoutines.RX_LineExplosion(const AL: Pline_t; const AFlags: Cardinal);
 var
   LX1, LX2, LY1, LY2: integer;
   LFront, LBack: Psector_t;

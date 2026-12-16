@@ -60,9 +60,9 @@ type
     /// <summary>Removes a mobj from the list</summary>
     procedure Remove(const AMobj: Pmobj_t); virtual;
     /// <summary>The mobj with that key, or nil</summary>
-    function FindMobjFromKey(const AKey: LongWord): Pmobj_t;
+    function FindMobjFromKey(const AKey: Cardinal): Pmobj_t;
     /// <summary>A new unique key for a mobj</summary>
-    class function P_GenGlobalMobjKey: LongWord; static;
+    class function P_GenGlobalMobjKey: Cardinal; static;
     /// <summary>Keeps the next key above the key of a loaded mobj</summary>
     class procedure P_NotifyMobjKey(const AMobj: Pmobj_t); static;
   end;
@@ -129,7 +129,7 @@ end;
 //==============================================================================
 procedure TMobjList.Add(const AMobj: Pmobj_t);
 var
-  LHash: LongWord;
+  LHash: Cardinal;
 begin
   LHash := AMobj.key and (MOBJHASHSIZE - 1);
   FContainers[LHash].AddItem(AMobj);
@@ -143,7 +143,7 @@ end;
 //==============================================================================
 procedure TMobjList.Remove(const AMobj: Pmobj_t);
 var
-  LHash: LongWord;
+  LHash: Cardinal;
 begin
   LHash := AMobj.key and (MOBJHASHSIZE - 1);
   FContainers[LHash].DeleteItem(AMobj);
@@ -154,9 +154,9 @@ end;
 // TMobjList.FindMobjFromKey
 //
 //==============================================================================
-function TMobjList.FindMobjFromKey(const AKey: LongWord): Pmobj_t;
+function TMobjList.FindMobjFromKey(const AKey: Cardinal): Pmobj_t;
 var
-  LHash: LongWord;
+  LHash: Cardinal;
   LI: integer;
   LList: TSmartPointerList;
 begin
@@ -173,14 +173,14 @@ begin
 end;
 
 var
-  mobjkeycnt: LongWord = 1;
+  mobjkeycnt: Cardinal = 1;
 
 //==============================================================================
 //
 // P_GenGlobalMobjKey
 //
 //==============================================================================
-class function TMobjList.P_GenGlobalMobjKey: LongWord;
+class function TMobjList.P_GenGlobalMobjKey: Cardinal;
 begin
   Result := mobjkeycnt;
   if (Result < 1) or (Result >= MAXKEY) then

@@ -868,7 +868,7 @@ var
 begin
   damage := 5 + (TEngineRandomRoutines.P_Random and 15);
   angle := player.mo.angle;
-  angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
+  angle := angle + Cardinal((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   TMobjRoutines.PuffType := MT_STAFFPUFF;
@@ -898,7 +898,7 @@ begin
   // P_inter.c:P_DamageMobj handles target momentums
   damage := 18 + (TEngineRandomRoutines.P_Random and 63);
   angle := player.mo.angle;
-  angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
+  angle := angle + Cardinal((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   TMobjRoutines.PuffType := MT_STAFFPUFF2;
@@ -931,7 +931,7 @@ begin
   damage := TEngineMapBlockRoutines.HITDICE(4);
   angle := mo.angle;
   if player.refire <> 0 then
-    angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
+    angle := angle + Cardinal((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
 
   TMobjRoutines.PuffType := MT_BLASTERPUFF1;
   TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, TCommonAttackActions.bulletslope, damage);
@@ -981,7 +981,7 @@ begin
   damage := 7 + (TEngineRandomRoutines.P_Random and 7);
   angle := mo.angle;
   if player.refire <> 0 then
-    angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
+    angle := angle + Cardinal((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
   TMobjRoutines.PuffType := MT_GOLDWANDPUFF1;
   TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, TCommonAttackActions.bulletslope, damage);
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gldhit));
@@ -1081,7 +1081,7 @@ begin
   player.ammo[Ord(am_mace)] := player.ammo[Ord(am_mace)] - USE_MACE_AMMO_1;
   psp.sx := ((TEngineRandomRoutines.P_Random and 3) - 2) * FRACUNIT;
   psp.sy := WEAPONTOP + (TEngineRandomRoutines.P_Random and 3) * FRACUNIT;
-  ball := TMobjRoutines.P_SPMAngle(player.mo, Ord(MT_MACEFX1), player.mo.angle + LongWord(((TEngineRandomRoutines.P_Random and 7) - 4) * $1000000));
+  ball := TMobjRoutines.P_SPMAngle(player.mo, Ord(MT_MACEFX1), player.mo.angle + Cardinal(((TEngineRandomRoutines.P_Random and 7) - 4) * $1000000));
   if ball <> nil then
     ball.special1 := 16; // tics till dropoff
 end;
@@ -1739,14 +1739,14 @@ begin
   begin
     damage := TEngineMapBlockRoutines.HITDICE(2);
     dist := 4 * TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-    angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $20000);
+    angle := angle + Cardinal((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $20000);
     TMobjRoutines.PuffType := MT_GAUNTLETPUFF2;
   end
   else
   begin
     damage := TEngineMapBlockRoutines.HITDICE(2);
     dist := TCommonGameDependentActions.P_GetPlayerMeleeRange(player) + 1;
-    angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
+    angle := angle + Cardinal((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
     TMobjRoutines.PuffType := MT_GAUNTLETPUFF1;
   end;
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, dist);

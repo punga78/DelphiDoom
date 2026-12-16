@@ -98,7 +98,7 @@ type
       // R_DrawTallColumn
       // Source is the top of the column to scale.
       //
-      dc_height: LongWord;
+      dc_height: Cardinal;
   public
     class procedure R_DrawTallColumnLowest; static;
     class procedure R_DrawTallColumnLow; static;
@@ -151,7 +151,7 @@ begin
 
   for i := 0 to count - 1 do
   begin
-    buf.byte1 := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    buf.byte1 := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     buf.byte2 := buf.byte1;
 
     PWord(dest)^ := Word(buf);
@@ -169,7 +169,7 @@ begin
   count := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) mod 3;
   for i := 0 to count do
   begin
-    buf.byte1 := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    buf.byte1 := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     buf.byte2 := buf.byte1;
     PWord(dest)^ := Word(buf);
     inc(dest, swidth);
@@ -206,7 +206,7 @@ begin
 
   for i := 0 to count - 1 do
   begin
-    bdest := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    bdest := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) mod dc_height]];
 
     dest^ := bdest;
     inc(dest, swidth);
@@ -223,7 +223,7 @@ begin
   count := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) mod 3;
   for i := 0 to count do
   begin
-    dest^ := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
 
     inc(frac, TRendererColumnDrawers.dc_iscale);
@@ -273,67 +273,67 @@ begin
   begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
     inc(dest, swidth);
     inc(frac, fracstep);
   end;
@@ -342,7 +342,7 @@ begin
   begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
-    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) mod dc_height]];
+    dest^ := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) mod dc_height]];
 
     inc(dest, swidth);
     inc(frac, fracstep);
@@ -366,14 +366,14 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c: LongWord;
+  c: Cardinal;
   lfactor: integer;
   lspot: integer;
-  ldest: LongWord;
+  ldest: Cardinal;
   bf_r: PIntegerArray;
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
-  mod_height: LongWord;
+  mod_height: Cardinal;
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -459,14 +459,14 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c, c1, c2, r, g, b: LongWord;
+  c, c1, c2, r, g, b: Cardinal;
   factor1: fixed_t;
   factor2: fixed_t;
   lfactor: integer;
   bf_r: PIntegerArray;
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
-  mod_height: LongWord;
+  mod_height: Cardinal;
 begin
 
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
@@ -525,14 +525,14 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c, c1, r, g, b: LongWord;
+  c, c1, r, g, b: Cardinal;
   lfactor: integer;
   lspot: integer;
-  ldest: LongWord;
+  ldest: Cardinal;
   bf_r: PIntegerArray;
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
-  mod_height: LongWord;
+  mod_height: Cardinal;
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -618,14 +618,14 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c, c1, c2, r, g, b: LongWord;
+  c, c1, c2, r, g, b: Cardinal;
   factor1: fixed_t;
   factor2: fixed_t;
   lfactor: integer;
   bf_r: PIntegerArray;
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
-  mod_height: LongWord;
+  mod_height: Cardinal;
 begin
 
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;

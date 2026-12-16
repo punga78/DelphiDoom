@@ -20,9 +20,9 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c : LongWord;
+  c : Cardinal;
   lfactor1, lfactor2, lfactor3, lfactor4, lfactor5, lfactor6, lfactor7, lfactor8: integer;
-  mod_height: LongWord;
+  mod_height: Cardinal;
   and_mask: integer;
   bf_r1, bf_g1, bf_b1: PIntegerArray;
   bf_r2, bf_g2, bf_b2: PIntegerArray;
@@ -243,7 +243,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor8, bf_r8, bf_g8, bf_b8, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH - (MAXBATCHWALLS - 1) * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - (MAXBATCHWALLS - 1) * SizeOf(Cardinal);
 
   ypos := min_yl;
 
@@ -319,9 +319,9 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c : LongWord;
+  c : Cardinal;
   lfactor1, lfactor2, lfactor3, lfactor4, lfactor5, lfactor6, lfactor7: integer;
-  mod_height: LongWord;
+  mod_height: Cardinal;
   and_mask: integer;
   bf_r1, bf_g1, bf_b1: PIntegerArray;
   bf_r2, bf_g2, bf_b2: PIntegerArray;
@@ -522,7 +522,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH - 6 * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - 6 * SizeOf(Cardinal);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -597,9 +597,9 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c : LongWord;
+  c : Cardinal;
   lfactor1, lfactor2, lfactor3, lfactor4, lfactor5, lfactor6: integer;
-  mod_height: LongWord;
+  mod_height: Cardinal;
   and_mask: integer;
   bf_r1, bf_g1, bf_b1: PIntegerArray;
   bf_r2, bf_g2, bf_b2: PIntegerArray;
@@ -780,7 +780,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH - 5 * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - 5 * SizeOf(Cardinal);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -855,9 +855,9 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c : LongWord;
+  c : Cardinal;
   lfactor1, lfactor2, lfactor3, lfactor4, lfactor5: integer;
-  mod_height: LongWord;
+  mod_height: Cardinal;
   and_mask: integer;
   bf_r1, bf_g1, bf_b1: PIntegerArray;
   bf_r2, bf_g2, bf_b2: PIntegerArray;
@@ -1018,7 +1018,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH - 4 * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - 4 * SizeOf(Cardinal);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -1093,9 +1093,9 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c : LongWord;
+  c : Cardinal;
   lfactor1, lfactor2, lfactor3, lfactor4: integer;
-  mod_height: LongWord;
+  mod_height: Cardinal;
   and_mask: integer;
   bf_r1, bf_g1, bf_b1: PIntegerArray;
   bf_r2, bf_g2, bf_b2: PIntegerArray;
@@ -1236,7 +1236,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - 3 * SizeOf(Cardinal);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -1311,9 +1311,9 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c : LongWord;
+  c : Cardinal;
   lfactor1, lfactor2, lfactor3: integer;
-  mod_height: LongWord;
+  mod_height: Cardinal;
   and_mask: integer;
   bf_r1, bf_g1, bf_b1: PIntegerArray;
   bf_r2, bf_g2, bf_b2: PIntegerArray;
@@ -1441,7 +1441,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - 2 * SizeOf(Cardinal);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -1516,9 +1516,9 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c : LongWord;
+  c : Cardinal;
   lfactor1, lfactor2: integer;
-  mod_height: LongWord;
+  mod_height: Cardinal;
   and_mask: integer;
   bf_r1, bf_g1, bf_b1: PIntegerArray;
   bf_r2, bf_g2, bf_b2: PIntegerArray;
@@ -1615,7 +1615,7 @@ begin
   {$ENDIF}
     TRendererPrecalc.R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors);
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH - SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - SizeOf(Cardinal);
 
   ypos := min_yl;
   if and_mask = 127 then
@@ -1690,9 +1690,9 @@ var
   swidth: integer;
 
   r1, g1, b1: byte;
-  c : LongWord;
+  c : Cardinal;
   lfactor1: integer;
-  mod_height: LongWord;
+  mod_height: Cardinal;
   and_mask: integer;
   bf_r1, bf_g1, bf_b1: PIntegerArray;
   dc_source32_1: PLongWordArray;

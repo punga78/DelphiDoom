@@ -49,16 +49,16 @@ type
   public
     class var
       // Invert colormap precalc
-      precal32_ic: array[0..767] of LongWord;
-      precal8_tolong: array[0..255] of LongWord;
-      precal8_toword: array[0..255] of LongWord;
+      precal32_ic: array[0..767] of Cardinal;
+      precal8_tolong: array[0..255] of Cardinal;
+      precal8_toword: array[0..255] of Cardinal;
       precalc_fog_r: array[0..255] of PIntegerArray;
       precalc_fog_g: array[0..255] of PIntegerArray;
       precalc_fog_b: array[0..255] of PIntegerArray;
       average_byte: array[0..511] of Byte;
-      average_r: array[0..511] of LongWord;
-      average_g: array[0..511] of LongWord;
-      average_b: array[0..511] of LongWord;
+      average_r: array[0..511] of Cardinal;
+      average_g: array[0..511] of Cardinal;
+      average_b: array[0..511] of Cardinal;
       add32_c: array[0..511] of Byte;
   public
     /// <summary>Takes the builder of the precalculated tables</summary>

@@ -119,7 +119,7 @@ type
       colormaps32: PLongWordArray;
       fog_colormaps32: PLongWordArray;  // JVAL: Mars fog sectors
 {$IFDEF DOOM}
-      inversecolormap32: array[0..255] of LongWord;
+      inversecolormap32: array[0..255] of Cardinal;
 {$ENDIF}
       firstflat: integer;
       lastflat: integer;
@@ -1269,7 +1269,7 @@ var
   LLump: integer;
   LLength: integer;
   LIndex: integer;
-  LCpal: array[0..255] of LongWord;
+  LCpal: array[0..255] of Cardinal;
   LColors: TArray<Cardinal>;
   LColormapbytes: TArray<Byte>;
   LFogbytes: TArray<Byte>;
@@ -1298,14 +1298,14 @@ begin
   // where the colormap is 0 the color is the nearest to black
   LColormapbytes := colormap_preparer.ReplaceZeros(LColormapbytes, aprox_black);
   LRules.StoreBaseColormaps(@LColormapbytes[0], LLength);
-  colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
+  colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(Cardinal), PU_STATIC, nil);
   LRules.BuildInverseColormap(colormap_preparer, LColormapbytes, LColors);
 
   // JVAL: Mars fog sectors
   LLump := LRules.FindFogMapLump;
   LLength := TWadRoutines.W_LumpLength(LLump);
   fog_colormaps := TZoneRoutines.Z_Malloc(LLength, PU_STATIC, nil);
-  fog_colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
+  fog_colormaps32 := TZoneRoutines.Z_Malloc(LLength * SizeOf(Cardinal), PU_STATIC, nil);
   SetLength(LFogbytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LFogbytes[0]);
   LFogdata := colormap_preparer.PrepareFog(LFogbytes, LColormapbytes, aprox_black, LColors);

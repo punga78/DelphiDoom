@@ -1,4 +1,4 @@
-      LSpot := (LongWord(LFrac) shr FRACBITS) and 127;
+      LSpot := (Cardinal(LFrac) shr FRACBITS) and 127;
       if LSpot <> LLastSpot then
       begin
         LLastSpot := LSpot;

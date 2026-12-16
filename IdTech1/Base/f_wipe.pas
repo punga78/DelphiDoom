@@ -188,8 +188,8 @@ end;
 //==============================================================================
 class procedure TWipeRoutines.wipe_exitMelt;
 begin
-  TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-  TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+  TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
 end;
 
 {$IFDEF OPENGL}
@@ -202,7 +202,7 @@ end;
 class procedure TWipeRoutines.wipe_ClearMemory;
 begin
   if Assigned(w_screen32) then
-    TDelphiRoutines.memfree(pointer(w_screen32), WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
+    TDelphiRoutines.memfree(pointer(w_screen32), WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(Cardinal));
 end;
 {$ENDIF}
 
@@ -214,7 +214,7 @@ end;
 class procedure TWipeRoutines.wipe_StartScreen;
 begin
   wipe_CheckRenderer;
-  TWipeData.wipe_scr_start := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TWipeData.wipe_scr_start := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
   renderer_wipe.ReadScreen(TWipeData.wipe_scr_start);
 end;
 
@@ -226,7 +226,7 @@ end;
 class procedure TWipeRoutines.wipe_EndScreen;
 begin
   wipe_CheckRenderer;
-  TWipeData.wipe_scr_end := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+  TWipeData.wipe_scr_end := TDelphiRoutines.malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
   renderer_wipe.ReadScreen(TWipeData.wipe_scr_end);
 end;
 
@@ -258,8 +258,8 @@ begin
     if TWipeData.wipe_custom(TWipeData.wipe_scr_start, TWipeData.wipe_scr_end, TVideoDataRoutines.screen32, SCREENWIDTH * SCREENHEIGHT, ATicks, LFirst) then
     begin
       TWipeData.wiping := false;
-      TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
-      TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+      TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
+      TDelphiRoutines.memfree(pointer(TWipeData.wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(Cardinal));
     end;
     result := not TWipeData.wiping;
     exit;

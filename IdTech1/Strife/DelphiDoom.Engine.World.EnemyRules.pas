@@ -3288,7 +3288,7 @@ class procedure TStrifeMonsterActions.A_QuestMsg(actor: Pmobj_t);
 var
   name: string;
   i: integer;
-  quest: LongWord;
+  quest: Cardinal;
 begin
   // get name
   name := TDehMainRoutines.DEH_GetString(mobjinfo[Ord(MT_TOKEN_QUEST1) - 1 + actor.info.speed].name2);

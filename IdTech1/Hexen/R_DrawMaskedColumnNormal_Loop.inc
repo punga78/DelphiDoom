@@ -1,4 +1,4 @@
-    spot := (LongWord(frac) shr FRACBITS) and 127;
+    spot := (Cardinal(frac) shr FRACBITS) and 127;
     c := TVideoRoutines.curpal[TRendererColumnDrawers.dc_source[spot]];
 {$IFDEF INVERSECOLORMAPS}
     r1 := c;

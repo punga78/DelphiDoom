@@ -191,10 +191,10 @@ type
     dl_yl: integer;
     dl_yh: integer;
     centery: integer;
-    db_min: LongWord;
-    db_max: LongWord;
-    db_dmin: LongWord;
-    db_dmax: LongWord;
+    db_min: Cardinal;
+    db_max: Cardinal;
+    db_dmin: Cardinal;
+    db_dmax: Cardinal;
     dl_fracstep: fixed_t;
     dl_source32: PLongWordArray;
   end;
@@ -239,14 +239,14 @@ type
   public
     class function RIT_AddAdditionalLights(mo: Pmobj_t): boolean; static;
     class function R_GetVisLightProjection(const x, y, z: fixed_t; const radius: fixed_t;
-      const color: LongWord; mo: Pmobj_t): Pvislight_t; static;
+      const color: Cardinal; mo: Pmobj_t): Pvislight_t; static;
     class procedure R_SortDlights; static;
     class procedure calc_precalc32op1; static;
     class function R_FastZBufferAt(const x, y: integer; const pfdb: Pfastzbuf_t): Pzbufferitem_t; static;
 {$IFNDEF CPUX86}
-    class function ASM_CalcFactor(const a, b: LongWord): LongWord; static;
+    class function ASM_CalcFactor(const a, b: Cardinal): Cardinal; static;
 {$ELSE}
-    class function ASM_CalcFactor(const a, b: LongWord): LongWord; static;
+    class function ASM_CalcFactor(const a, b: Cardinal): Cardinal; static;
 {$ENDIF}
     class procedure R_DrawColumnLightmap8(const parms: Plightparams_t); static;
     class procedure R_DrawColumnLightmap8FF(const parms: Plightparams_t); static;
@@ -300,7 +300,7 @@ var
 
 begin
   if TRendererSoftLightsLocal.lighttexture = nil then
-    TRendererSoftLightsLocal.lighttexture := PLongWordArray(TDelphiRoutines.malloc(LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(LongWord)));
+    TRendererSoftLightsLocal.lighttexture := PLongWordArray(TDelphiRoutines.malloc(LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(Cardinal)));
   for i := 0 to LIGHTTEXTURESIZE - 1 do
   begin
     TRendererSoftLightsLocal.lightexturelookup[i].topdelta := MAXINT;
@@ -342,7 +342,7 @@ end;
 class procedure TRendererSoftLights.R_ShutDownLightTexture;
 begin
   if TRendererSoftLightsLocal.lighttexture <> nil then
-    TDelphiRoutines.memfree(pointer(TRendererSoftLightsLocal.lighttexture), LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(LongWord));
+    TDelphiRoutines.memfree(pointer(TRendererSoftLightsLocal.lighttexture), LIGHTTEXTURESIZE * LIGHTTEXTURESIZE * SizeOf(Cardinal));
 end;
 
 //==============================================================================
@@ -456,7 +456,7 @@ end;
 //
 //==============================================================================
 class function TRendererSoftLightsLocal.R_GetVisLightProjection(const x, y, z: fixed_t; const radius: fixed_t;
-  const color: LongWord; mo: Pmobj_t): Pvislight_t;
+  const color: Cardinal; mo: Pmobj_t): Pvislight_t;
 var
   tr_x: fixed_t;
   tr_y: fixed_t;
@@ -695,12 +695,12 @@ end;
 //
 //==============================================================================
 {$IFNDEF CPUX86}
-class function TRendererSoftLightsLocal.ASM_CalcFactor(const a, b: LongWord): LongWord;
+class function TRendererSoftLightsLocal.ASM_CalcFactor(const a, b: Cardinal): Cardinal;
 begin
   result := TFixedMath.OneMinusDivideUnsigned(a, b);
 end;
 {$ELSE}
-class function TRendererSoftLightsLocal.ASM_CalcFactor(const a, b: LongWord): LongWord; assembler;
+class function TRendererSoftLightsLocal.ASM_CalcFactor(const a, b: Cardinal): Cardinal; assembler;
 asm
   push ebx
   mov ebx, eax
@@ -737,9 +737,9 @@ var
   fracstep: fixed_t;
   fastzbuf: fastzbuf_t;
   db: Pzbufferitem_t;
-  depth: LongWord;
-  dbmin, dbmax, dbrange: LongWord;
-  dbdmin, dbdmax: LongWord;
+  depth: Cardinal;
+  dbmin, dbmax, dbrange: Cardinal;
+  dbdmin, dbdmax: Cardinal;
   factor: fixed_t;
   dfactor: fixed_t;
   scale: fixed_t;
@@ -750,7 +750,7 @@ var
   dest: PByte;
   source32: PLongWordArray;
   pitch: integer;
-  c: LongWord;
+  c: Cardinal;
   rr, gg, bb: integer;
   tbl_r, tbl_g, tbl_b: precalc32op1_p;
   tblflags: Byte;
@@ -853,9 +853,9 @@ var
   frac: fixed_t;
   fracstep: fixed_t;
   db: Pzbufferitem_t;
-  depth: LongWord;
-  dbmin, dbmax, dbrange: LongWord;
-  dbdmin, dbdmax: LongWord;
+  depth: Cardinal;
+  dbmin, dbmax, dbrange: Cardinal;
+  dbdmin, dbdmax: Cardinal;
   factor: fixed_t;
   dfactor: fixed_t;
   scale: fixed_t;
@@ -866,7 +866,7 @@ var
   dest: PByte;
   source32: PLongWordArray;
   pitch: integer;
-  c: LongWord;
+  c: Cardinal;
   rr, gg, bb: integer;
   tbl_r, tbl_g, tbl_b: precalc32op1_p;
   tblflags: Byte;
@@ -971,9 +971,9 @@ var
   frac, frac2: fixed_t;
   fracstep: fixed_t;
   db: Pzbufferitem_t;
-  depth: LongWord;
-  dbmin, dbmax, dbrange: LongWord;
-  dbdmin, dbdmax: LongWord;
+  depth: Cardinal;
+  dbmin, dbmax, dbrange: Cardinal;
+  dbdmin, dbdmax: Cardinal;
   factor: fixed_t;
   dfactor: fixed_t;
   scale: fixed_t;
@@ -983,7 +983,7 @@ var
   dest: PByte;
   source32: PLongWordArray;
   pitch: integer;
-  c: LongWord;
+  c: Cardinal;
   rr, gg, bb: integer;
   tbl_r, tbl_g, tbl_b: precalc32op1_p;
   tblflags: Byte;
@@ -1023,7 +1023,7 @@ begin
   yl := parms.dl_yh + 1;
   for y := parms.dl_yl to parms.dl_yh do
   begin
-    if source32[(LongWord(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
+    if source32[(Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
       inc(frac, fracstep)
     else
     begin
@@ -1034,7 +1034,7 @@ begin
   yh := yl - 1;
   for y := parms.dl_yh downto yl + 1 do
   begin
-    if source32[(LongWord(frac2) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
+    if source32[(Cardinal(frac2) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
       dec(frac2, fracstep)
     else
     begin
@@ -1126,9 +1126,9 @@ var
   fracstep: fixed_t;
   fastzbuf: fastzbuf_t;
   db: Pzbufferitem_t;
-  depth: LongWord;
-  dbmin, dbmax, dbrange: LongWord;
-  dbdmin, dbdmax: LongWord;
+  depth: Cardinal;
+  dbmin, dbmax, dbrange: Cardinal;
+  dbdmin, dbdmax: Cardinal;
   factor: fixed_t;
   dfactor: fixed_t;
   scale: fixed_t;
@@ -1240,9 +1240,9 @@ var
   frac: fixed_t;
   fracstep: fixed_t;
   db: Pzbufferitem_t;
-  depth: LongWord;
-  dbmin, dbmax, dbrange: LongWord;
-  dbdmin, dbdmax: LongWord;
+  depth: Cardinal;
+  dbmin, dbmax, dbrange: Cardinal;
+  dbdmin, dbdmax: Cardinal;
   factor: fixed_t;
   dfactor: fixed_t;
   scale: fixed_t;
@@ -1356,9 +1356,9 @@ var
   frac, frac2: fixed_t;
   fracstep: fixed_t;
   db: Pzbufferitem_t;
-  depth: LongWord;
-  dbmin, dbmax, dbrange: LongWord;
-  dbdmin, dbdmax: LongWord;
+  depth: Cardinal;
+  dbmin, dbmax, dbrange: Cardinal;
+  dbdmin, dbdmax: Cardinal;
   factor: fixed_t;
   dfactor: fixed_t;
   scale: fixed_t;
@@ -1407,7 +1407,7 @@ begin
   yl := parms.dl_yh + 1;
   for y := parms.dl_yl to parms.dl_yh do
   begin
-    if source32[(LongWord(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
+    if source32[(Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
       inc(frac, fracstep)
     else
     begin
@@ -1419,7 +1419,7 @@ begin
   yh := yl - 1;
   for y := parms.dl_yh downto yl + 1 do
   begin
-    if source32[(LongWord(frac2) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
+    if source32[(Cardinal(frac2) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)] = 0 then
       dec(frac2, fracstep)
     else
     begin
@@ -1557,7 +1557,7 @@ begin
 
   while lcolumn.dl_x <= vis.x2 do
   begin
-    texturecolumn := (LongWord(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1);
+    texturecolumn := (Cardinal(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1);
     ltopdelta := lightexturelookup[texturecolumn].topdelta;
     llength := lightexturelookup[texturecolumn].length;
     lcolumn.dl_source32 := @lighttexture[texturecolumn * LIGHTTEXTURESIZE + ltopdelta];
@@ -1654,7 +1654,7 @@ class procedure TRendererSoftLightsLocal.R_GetVisLightProjections;
 var
   i: integer;
   psl: Pdlsortitem_t;
-  c: LongWord;
+  c: Cardinal;
 begin
   if TRendererMain.fixedcolormapnum = INVERSECOLORMAP then
   begin

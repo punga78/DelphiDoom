@@ -74,7 +74,7 @@ type
     class function GET_BOOLEAN: boolean; static;
     class function GET_WORD: word; static;
     class function GET_LONG: integer; static;
-    class function GET_LONGWORD: LongWord; static;
+    class function GET_LONGWORD: Cardinal; static;
     class function GET_STRING: string; static;
     class function GET_CHAR8T: char8_t; static;
     class function GET_FLOAT: float; static;
@@ -466,10 +466,10 @@ end;
 // GET_LONGWORD
 //
 //==============================================================================
-class function THexenSaveRoutines.GET_LONGWORD: LongWord;
+class function THexenSaveRoutines.GET_LONGWORD: Cardinal;
 begin
   result := PLongWord(THexenSaveData.saveptr)^;
-  THexenSaveData.saveptr := pointer(NativeInt(THexenSaveData.saveptr) + SizeOf(LongWord));
+  THexenSaveData.saveptr := pointer(NativeInt(THexenSaveData.saveptr) + SizeOf(Cardinal));
 end;
 
 //==============================================================================

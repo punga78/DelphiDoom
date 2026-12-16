@@ -43,7 +43,7 @@ uses
 type
   zbufferitem_t = record
     start, stop: integer;
-    depth: LongWord;
+    depth: Cardinal;
     seg: Pseg_t;
     mo: Pmobj_t;
     pass: Integer;
@@ -105,31 +105,31 @@ type
     // R_DrawMaskedColumnToZBuffer
     //
     //==============================================================================
-    class procedure R_DrawMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: LongWord); static;
+    class procedure R_DrawMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: Cardinal); static;
     //==============================================================================
     //
     // R_DrawBatchMaskedColumnToZBuffer
     //
     //==============================================================================
-    class procedure R_DrawBatchMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: LongWord); static;
+    class procedure R_DrawBatchMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: Cardinal); static;
     //==============================================================================
     //
     // R_DrawVoxelPixelToZBuffer
     //
     //==============================================================================
-    class procedure R_DrawVoxelPixelToZBuffer(const depth: LongWord; const x, y: integer; const mo: Pmobj_t); static;
+    class procedure R_DrawVoxelPixelToZBuffer(const depth: Cardinal; const x, y: integer; const mo: Pmobj_t); static;
     //==============================================================================
     //
     // R_DrawVoxelColumnToZBuffer
     //
     //==============================================================================
-    class procedure R_DrawVoxelColumnToZBuffer(const depth: LongWord; const mo: Pmobj_t); static;
+    class procedure R_DrawVoxelColumnToZBuffer(const depth: Cardinal; const mo: Pmobj_t); static;
     //==============================================================================
     //
     // R_DrawBatchVoxelColumnToZBuffer
     //
     //==============================================================================
-    class procedure R_DrawBatchVoxelColumnToZBuffer(const depth: LongWord; const mo: Pmobj_t); static;
+    class procedure R_DrawBatchVoxelColumnToZBuffer(const depth: Cardinal; const mo: Pmobj_t); static;
     //==============================================================================
     // R_ZBufferAt
     //
@@ -168,7 +168,7 @@ type
     // R_CreateZColumnCache
     //
     //==============================================================================
-    class procedure R_CreateZColumnCache(const dbmin: LongWord; const x: integer; const yl, yh: integer; const cache: Pzbuffercolumncache_t); static;
+    class procedure R_CreateZColumnCache(const dbmin: Cardinal; const x: integer; const yl, yh: integer; const cache: Pzbuffercolumncache_t); static;
   end;
 
 implementation
@@ -251,7 +251,7 @@ begin
 {$IFDEF CPUX86}
     item.depth := Round(FRACUNIT / (TRendererPlane.planeheight / abs(TRendererMain.centery - TRendererSpanDrawers.ds_y)) * FRACUNIT);
 {$ELSE}
-    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, abs(TRendererMain.centery - TRendererSpanDrawers.ds_y)));
+    item.depth := Cardinal(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, abs(TRendererMain.centery - TRendererSpanDrawers.ds_y)));
 {$ENDIF}
 
   item.seg := nil;
@@ -294,9 +294,9 @@ begin
     item.depth := Round(FRACUNIT / (TRendererPlane.planeheight / ddy) * FRACUNIT);
 {$ELSE}
   if ddy < 4 then
-    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, 4))
+    item.depth := Cardinal(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, 4))
   else
-    item.depth := LongWord(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, ddy));
+    item.depth := Cardinal(TX87Double.RoundScaledInverse(FRACUNIT, TRendererPlane.planeheight, ddy));
 {$ENDIF}
 
   item.seg := nil;
@@ -333,7 +333,7 @@ begin
 {$IFDEF CPUX86}
   item.depth := trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT);
 {$ELSE}
-  item.depth := LongWord(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale));
+  item.depth := Cardinal(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale));
 {$ENDIF}
   item.seg := TRendererBsp.curline;
   item.mo := nil;
@@ -348,7 +348,7 @@ end;
 // R_DrawMaskedColumnToZBuffer
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_DrawMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: LongWord);
+class procedure TRendererZBuffer.R_DrawMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: Cardinal);
 var
   item: Pzbufferitem_t;
 begin
@@ -379,7 +379,7 @@ end;
 // R_DrawBatchMaskedColumnToZBuffer
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_DrawBatchMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: LongWord);
+class procedure TRendererZBuffer.R_DrawBatchMaskedColumnToZBuffer(const mo: Pmobj_t; const depth: Cardinal);
 var
   item: Pzbufferitem_t;
   i: integer;
@@ -414,7 +414,7 @@ end;
 // R_DrawVoxelPixelToZBuffer
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_DrawVoxelPixelToZBuffer(const depth: LongWord; const x, y: integer; const mo: Pmobj_t);
+class procedure TRendererZBuffer.R_DrawVoxelPixelToZBuffer(const depth: Cardinal; const x, y: integer; const mo: Pmobj_t);
 var
   item: Pzbufferitem_t;
 begin
@@ -441,7 +441,7 @@ end;
 // R_DrawVoxelColumnToZBuffer
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_DrawVoxelColumnToZBuffer(const depth: LongWord; const mo: Pmobj_t);
+class procedure TRendererZBuffer.R_DrawVoxelColumnToZBuffer(const depth: Cardinal; const mo: Pmobj_t);
 var
   Z: Pzbuffer_t;
   item: Pzbufferitem_t;
@@ -490,7 +490,7 @@ end;
 // R_DrawBatchVoxelColumnToZBuffer
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(const depth: LongWord; const mo: Pmobj_t);
+class procedure TRendererZBuffer.R_DrawBatchVoxelColumnToZBuffer(const depth: Cardinal; const mo: Pmobj_t);
 var
   Z: Pzbuffer_t;
   item: Pzbufferitem_t;
@@ -605,7 +605,7 @@ class function TRendererZBuffer.R_ZBufferAt(const x, y: integer): Pzbufferitem_t
 var
   Z: Pzbuffer_t;
   pi, pistop: Pzbufferitem_t;
-  maxdepth, depth: LongWord;
+  maxdepth, depth: Cardinal;
 begin
   result := @stubzitem;
   maxdepth := 0;
@@ -676,7 +676,7 @@ end;
 class procedure TRendererZBufferLocal.DoExportZBuffer;
 var
   x, y: integer;
-  z, maxz: LongWord;
+  z, maxz: Cardinal;
   depths: PLongWordArray;
   grey: PByteArray;
   depthsize, greysize: integer;
@@ -782,7 +782,7 @@ end;
 //  This gives a huge boost when applying lightmap on masked
 //
 //==============================================================================
-class procedure TRendererZBuffer.R_CreateZColumnCache(const dbmin: LongWord; const x: integer; const yl, yh: integer; const cache: Pzbuffercolumncache_t);
+class procedure TRendererZBuffer.R_CreateZColumnCache(const dbmin: Cardinal; const x: integer; const yl, yh: integer; const cache: Pzbuffercolumncache_t);
 var
   Z: Pzbuffer_t;
   pi, pistop: Pzbufferitem_t;

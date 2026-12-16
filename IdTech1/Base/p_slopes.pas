@@ -89,7 +89,7 @@ type
     // P_SlopesAlignPlane
     //
     //==============================================================================
-    class procedure P_SlopesAlignPlane(const sec: Psector_t; const line: Pline_t; const flag: LongWord;
+    class procedure P_SlopesAlignPlane(const sec: Psector_t; const line: Pline_t; const flag: Cardinal;
       const calcpivotline: boolean = true); static;
     class procedure calc_slope_plane(
       const x1, y1, z1: float;
@@ -253,7 +253,7 @@ end;
 // P_SlopesAlignPlane
 //
 //==============================================================================
-class procedure TSlopeRoutines.P_SlopesAlignPlane(const sec: Psector_t; const line: Pline_t; const flag: LongWord;
+class procedure TSlopeRoutines.P_SlopesAlignPlane(const sec: Psector_t; const line: Pline_t; const flag: Cardinal;
   const calcpivotline: boolean = true);
 var
   refsec: Psector_t;

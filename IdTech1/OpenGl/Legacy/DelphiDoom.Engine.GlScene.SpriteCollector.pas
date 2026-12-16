@@ -145,7 +145,7 @@ begin
     LSprite.cm := Ord(CR_LIMIT) +
 {$IFDEF HEXEN}AVisSprite._class * ((MAXPLAYERS - 1)) +
 {$ENDIF}
-      integer((LongWord(LMobj.flags) and LongWord(MF_TRANSLATION)) shr MF_TRANSSHIFT);
+      integer((Cardinal(LMobj.flags) and Cardinal(MF_TRANSLATION)) shr MF_TRANSSHIFT);
   if not TDelphiRoutines.IsIntegerInRange(LSprite.cm, 0, CR_INVUL) then
     LSprite.cm := Ord(CR_LIMIT);
   LSprite.gltexture := TGlTextureRoutines.gld_RegisterPatch(AVisSprite.patch + TRendererData.firstspritelump, LSprite.cm);

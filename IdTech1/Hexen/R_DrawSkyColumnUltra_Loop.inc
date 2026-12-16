@@ -1,6 +1,6 @@
   // Invert Sky Texture if below horizont level
     cfrac2 := frac and (FRACUNIT - 1);
-    spot := LongWord(frac) shr FRACBITS;
+    spot := Cardinal(frac) shr FRACBITS;
     if spot > sky_max then
     begin
       spot := sky_sub - spot;

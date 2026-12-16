@@ -115,13 +115,13 @@ begin
   begin
   // Invert Sky Texture if below horizont level
 {$IF DEFINED(HEXEN)}
-    spot := LongWord(frac) shr FRACBITS;
+    spot := Cardinal(frac) shr FRACBITS;
     if spot > 199 then
       spot := 399 - spot;
 {$ELSEIF DEFINED(STRIFE)}
-    spot := (LongWord(frac) shr FRACBITS) and 127;
+    spot := (Cardinal(frac) shr FRACBITS) and 127;
 {$ELSE}
-    spot := LongWord(frac) shr FRACBITS;
+    spot := Cardinal(frac) shr FRACBITS;
     if spot > 127 then
       spot := 127 - (spot and 127);
 {$ENDIF}
@@ -145,15 +145,15 @@ begin
   begin
 {$IF DEFINED(HEXEN)}
   // Invert Sky Texture if below horizont level
-    spot := LongWord(frac) shr FRACBITS;
+    spot := Cardinal(frac) shr FRACBITS;
     if spot > 199 then
       spot := 399 - spot;
 
 {$ELSEIF DEFINED(STRIFE)}
-    spot := (LongWord(frac) shr FRACBITS) and 127;
+    spot := (Cardinal(frac) shr FRACBITS) and 127;
 {$ELSE}
   // Invert Sky Texture if below horizont level
-    spot := LongWord(frac) shr FRACBITS;
+    spot := Cardinal(frac) shr FRACBITS;
     if spot > 127 then
       spot := 127 - (spot and 127);
 
@@ -286,7 +286,7 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c1, c2, r, g, b: LongWord;
+  c1, c2, r, g, b: Cardinal;
   factor1: fixed_t;
 
 {$IFDEF HEXEN}

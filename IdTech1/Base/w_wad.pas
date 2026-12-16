@@ -85,7 +85,7 @@ type
     handle: TDStream;
     position: integer;
     size: integer;
-    flags: LongWord;
+    flags: Cardinal;
     case integer of
       0: (name: char8_t);
       1: (v1, v2: integer);
@@ -232,7 +232,7 @@ type
     // W_CheckNumForName
     //
     //==============================================================================
-    class function W_CheckNumForName(const name: string; const flags: LongWord = $0): integer; static;
+    class function W_CheckNumForName(const name: string; const flags: Cardinal = $0): integer; static;
 
     //==============================================================================
     //
@@ -253,7 +253,7 @@ type
     // W_GetNumForName
     //
     //==============================================================================
-    class function W_GetNumForName(const name: string; const flags: LongWord = $0): integer; static;
+    class function W_GetNumForName(const name: string; const flags: Cardinal = $0): integer; static;
 
     //==============================================================================
     //
@@ -275,7 +275,7 @@ type
     // TYPE_* bits of the marker pairs (F_START/F_END, S_START/S_END, ...) around the lump
     //
     //==============================================================================
-    class function W_LumpFlags(const lump: integer): LongWord; static;
+    class function W_LumpFlags(const lump: integer): Cardinal; static;
 
     //==============================================================================
     //
@@ -310,7 +310,7 @@ type
     // W_CacheLumpName
     //
     //==============================================================================
-    class function W_CacheLumpName(const name: string; const tag: integer; const flags: LongWord = $0): pointer; static;
+    class function W_CacheLumpName(const name: string; const tag: integer; const flags: Cardinal = $0): pointer; static;
 
     //==============================================================================
     //
@@ -1030,7 +1030,7 @@ end;
 // Returns -1 if name not found.
 //
 //==============================================================================
-class function TWadRoutines.W_CheckNumForName(const name: string; const flags: LongWord = $0): integer;
+class function TWadRoutines.W_CheckNumForName(const name: string; const flags: Cardinal = $0): integer;
 var
   lname: string;
 begin
@@ -1102,7 +1102,7 @@ end;
 // Calls W_CheckNumForName, but bombs out if not found.
 //
 //==============================================================================
-class function TWadRoutines.W_GetNumForName(const name: string; const flags: LongWord = $0): integer;
+class function TWadRoutines.W_GetNumForName(const name: string; const flags: Cardinal = $0): integer;
 begin
   result := W_CheckNumForName(name, flags);
   if result = -1 then
@@ -1136,7 +1136,7 @@ end;
 // W_LumpFlags
 //
 //==============================================================================
-class function TWadRoutines.W_LumpFlags(const lump: integer): LongWord;
+class function TWadRoutines.W_LumpFlags(const lump: integer): Cardinal;
 begin
   if (lump < 0) or (lump >= TWadData.numlumps) then
     I_Error('W_LumpFlags(): %d is not a lump (numlumps = %d)', [lump, TWadData.numlumps]);
@@ -1233,7 +1233,7 @@ end;
 // W_CacheLumpName
 //
 //==============================================================================
-class function TWadRoutines.W_CacheLumpName(const name: string; const tag: integer; const flags: LongWord = $0): pointer;
+class function TWadRoutines.W_CacheLumpName(const name: string; const tag: integer; const flags: Cardinal = $0): pointer;
 begin
   result := W_CacheLumpNum(W_GetNumForName(name, flags), tag);
 end;

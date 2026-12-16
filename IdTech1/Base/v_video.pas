@@ -84,7 +84,7 @@ var
   // following variable (since #266 wave 11 the first bytes of TVideoRoutines.gammatable)
   usegamma: integer;
 
-  videopal: array[0..255] of LongWord absolute DelphiDoom.Video.PatchZoomer.VideoZoomPalette;
+  videopal: array[0..255] of Cardinal absolute DelphiDoom.Video.PatchZoomer.VideoZoomPalette;
 
 var
   intermissionstretch: boolean = true;
@@ -101,11 +101,11 @@ type
       // The gamma tables, one row of 256 bytes for each level: they come from
       // Framework\Formati\Palette (V_ConfigureGamma), given by the composition root
       gammatable: array[0..GAMMASIZE - 1, 0..255] of byte;
-      curpal: array[0..255] of LongWord;
-      cvideopal: array[0..255] of LongWord;
+      curpal: array[0..255] of Cardinal;
+      cvideopal: array[0..255] of Cardinal;
 {$IFNDEF OPENGL}
 {$IFDEF HEXEN}
-      skvideopal: array[0..255] of LongWord;
+      skvideopal: array[0..255] of Cardinal;
 {$ENDIF}
 {$ENDIF}
       v_translation: PByteArray;
@@ -461,10 +461,10 @@ type
     /// <summary>Frees the external textures</summary>
     class procedure V_ShutDownDrawTextures; static;
     /// <summary>Index of the palette color nearest to a color</summary>
-    class function V_FindAproxColorIndex(const APal: PLongWordArray; const AC: LongWord;
+    class function V_FindAproxColorIndex(const APal: PLongWordArray; const AC: Cardinal;
       const AStart: integer = 0; const AFinish: integer = 255): integer; static;
     /// <summary>As V_FindAproxColorIndex, skipping one index</summary>
-    class function V_FindAproxColorIndexExcluding(const APal: PLongWordArray; const AC: LongWord;
+    class function V_FindAproxColorIndexExcluding(const APal: PLongWordArray; const AC: Cardinal;
       const AStart: integer = 0; const AFinish: integer = 255; const AExclude: integer = -1): integer; static;
     /// <summary>Stretches a 4:3 page over a wide screen</summary>
     class procedure V_FullScreenStretch; static;
@@ -895,7 +895,7 @@ begin
     LSrc := @AScrA[(LFracy div FRACUNIT) * AWidth];
     for LCol := 0 to LDestw - 1 do
     begin
-      LDest^ := LSrc[LongWord(LFracx) shr FRACBITS];
+      LDest^ := LSrc[Cardinal(LFracx) shr FRACBITS];
       inc(LDest);
       LFracx := LFracx + LFracxstep;
     end;
@@ -938,7 +938,7 @@ begin
     LSrc := @AScrA[(LFracy div FRACUNIT) * AWidth];
     for LCol := 0 to LDestw - 1 do
     begin
-      LDest^ := videopal[LSrc[LongWord(LFracx) shr FRACBITS]];
+      LDest^ := videopal[LSrc[Cardinal(LFracx) shr FRACBITS]];
       inc(LDest);
       LFracx := LFracx + LFracxstep;
     end;
@@ -1480,7 +1480,7 @@ begin
         LSrc := PByteArray(NativeInt(screens[ASrcscrn]) + LSwidth * (LFracy div FRACUNIT) + ASrcx);
         for LCol := 0 to LDestw - 1 do
         begin
-          LDest^ := TRendererHires.R_ColorAverage(videopal[LSrc[LongWord(LFracx) shr FRACBITS]], LDest^, AAddfactor);
+          LDest^ := TRendererHires.R_ColorAverage(videopal[LSrc[Cardinal(LFracx) shr FRACBITS]], LDest^, AAddfactor);
 {$IFDEF OPENGL}
           LPb := PByte(NativeInt(LDest) + 3);
           LPb^ := LBfactor;
@@ -3178,7 +3178,7 @@ begin
   if Assigned(TVideoRoutines.default_palette) then
     exit;
 
-  TVideoRoutines.default_palette := TZoneRoutines.Z_Malloc(256 * SizeOf(LongWord), PU_STATIC, nil);
+  TVideoRoutines.default_palette := TZoneRoutines.Z_Malloc(256 * SizeOf(Cardinal), PU_STATIC, nil);
 
   LPlaypal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   TScreenPalette.Unpack(System.PByte(LPlaypal), PCardinal(TVideoRoutines.default_palette));
@@ -3199,7 +3199,7 @@ var
   LGlsize: TVideoGlDrawSize;
 {$ENDIF}
 begin
-  TGameDefState.SCREENWIDTH32PITCH := SCREENWIDTH * SizeOf(LongWord);
+  TGameDefState.SCREENWIDTH32PITCH := SCREENWIDTH * SizeOf(Cardinal);
   LPal := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
   V_SetPalette(LPal);
   TZoneRoutines.Z_ChangeTag(LPal, PU_CACHE);
@@ -3322,7 +3322,7 @@ end;
 //       pal items and return the nearest
 //
 //==============================================================================
-class function TVideoRoutines.V_FindAproxColorIndex(const APal: PLongWordArray; const AC: LongWord;
+class function TVideoRoutines.V_FindAproxColorIndex(const APal: PLongWordArray; const AC: Cardinal;
   const AStart: integer = 0; const AFinish: integer = 255): integer;
 begin
   result := TNearestColor.Find(PCardinal(APal), AC, AStart, AFinish);
@@ -3333,7 +3333,7 @@ end;
 // V_FindAproxColorIndexExcluding
 //
 //==============================================================================
-class function TVideoRoutines.V_FindAproxColorIndexExcluding(const APal: PLongWordArray; const AC: LongWord;
+class function TVideoRoutines.V_FindAproxColorIndexExcluding(const APal: PLongWordArray; const AC: Cardinal;
   const AStart: integer = 0; const AFinish: integer = 255; const AExclude: integer = -1): integer;
 begin
   result := TNearestColor.Find(PCardinal(APal), AC, AStart, AFinish, AExclude);
@@ -3367,7 +3367,7 @@ begin
   LStart := (LPct div 2) * LW div 100;
   LStop := LW - LStart;
 
-  LBufl := TDelphiRoutines.malloc(LW * SizeOf(LongWord));
+  LBufl := TDelphiRoutines.malloc(LW * SizeOf(Cardinal));
 
   for LX := 0 to LH - 1 do
   begin
@@ -3377,10 +3377,10 @@ begin
     TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), LW, LStart, LStop);
     for LY := LStop + 1 to LW - 1 do
       LBufl[LY] := $FF000000;
-    TDelphiRoutines.memcpy(LPl, LBufl, LW * SizeOf(LongWord));
+    TDelphiRoutines.memcpy(LPl, LBufl, LW * SizeOf(Cardinal));
   end;
 
-  TDelphiRoutines.memfree(pointer(LBufl), LW * SizeOf(LongWord));
+  TDelphiRoutines.memfree(pointer(LBufl), LW * SizeOf(Cardinal));
 end;
 
 {$ELSE}
@@ -3410,16 +3410,16 @@ begin
 
   if TRendererHires.videomode = vm32bit then
   begin
-    LBufl := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(LongWord));
+    LBufl := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(Cardinal));
 
     for LX := 0 to SCREENHEIGHT - 1 do
     begin
       LPl := @TVideoDataRoutines.screen32[LX * SCREENWIDTH];
       TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), SCREENWIDTH, LStart, LStop);
-      TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
+      TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(Cardinal));
     end;
 
-    TDelphiRoutines.memfree(pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
+    TDelphiRoutines.memfree(pointer(LBufl), SCREENWIDTH * SizeOf(Cardinal));
   end
   else
   begin
@@ -3479,7 +3479,7 @@ begin
   LStart := LL * LW div 320;
   LStop := LW - LStart;
 
-  LBufl := TDelphiRoutines.mallocz(LW * SizeOf(LongWord));
+  LBufl := TDelphiRoutines.mallocz(LW * SizeOf(Cardinal));
 
   for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
   begin
@@ -3489,10 +3489,10 @@ begin
     TVideoStretch.StretchRow32Opaque(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), LW, LStart, LStop);
     for LY := LStop + 1 to LW - 1 do
       LBufl[LY] := $FF000000;
-    TDelphiRoutines.memcpy(LPl, LBufl, LW * SizeOf(LongWord));
+    TDelphiRoutines.memcpy(LPl, LBufl, LW * SizeOf(Cardinal));
   end;
 
-  TDelphiRoutines.memfree(Pointer(LBufl), LW * SizeOf(LongWord));
+  TDelphiRoutines.memfree(Pointer(LBufl), LW * SizeOf(Cardinal));
 
   if TAutomapRoutines.amstate <> am_only then
   begin
@@ -3537,16 +3537,16 @@ begin
 
   if TRendererHires.videomode = vm32bit then
   begin
-    LBufl := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(LongWord));
+    LBufl := TDelphiRoutines.mallocz(SCREENWIDTH * SizeOf(Cardinal));
 
     for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
     begin
       LPl := @TVideoDataRoutines.screen32[LX * SCREENWIDTH];
       TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), SCREENWIDTH, LStart, LStop);
-      TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
+      TDelphiRoutines.memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(Cardinal));
     end;
 
-    TDelphiRoutines.memfree(Pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
+    TDelphiRoutines.memfree(Pointer(LBufl), SCREENWIDTH * SizeOf(Cardinal));
   end
   else
   begin

@@ -76,7 +76,7 @@ type
       const AGame: IGameContext; const AInput: INetLocalInput; const APlayers: INetPlayers;
       const ATrace: INetTrace);
     { INetPacketPort }
-    procedure SendPacket(ANode: Integer; var APacket: TNetPacket; AControl: LongWord);
+    procedure SendPacket(ANode: Integer; var APacket: TNetPacket; AControl: Cardinal);
     function TryReceivePacket(out APacket: TNetPacket; out ANode: Integer): Boolean;
     { INetTicSync }
     procedure NetUpdate;
@@ -205,7 +205,7 @@ begin
     Result := (FMakeTic and not $FF) + NET_TIC_WRAP + ALow;
 end;
 
-procedure TNetTicSync.SendPacket(ANode: Integer; var APacket: TNetPacket; AControl: LongWord);
+procedure TNetTicSync.SendPacket(ANode: Integer; var APacket: TNetPacket; AControl: Cardinal);
 var
   LData: TBytes;
   LRealRetrans: Integer;

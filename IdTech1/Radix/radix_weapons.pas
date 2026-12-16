@@ -156,10 +156,10 @@ type
     class procedure RX_SpawnRadixPlayerMissile(ASource: Pmobj_t; A_type: integer); static;
     class procedure RX_SpawnPlayerMissileOffsZ(ASource: Pmobj_t; A_type: integer; const ADoffs, ADz: fixed_t); static;
     class procedure RX_WeaponFlash(const APlayer: Pplayer_t); static;
-    class procedure RX_FireVolley(const APlayer: Pplayer_t; const AVolley: TRadixVolley; const AFlag: LongWord;
+    class procedure RX_FireVolley(const APlayer: Pplayer_t; const AVolley: TRadixVolley; const AFlag: Cardinal;
       const AId_standard, AId_left, AId_right: integer); static;
     class procedure RX_EPCFire(const APlayer: Pplayer_t; const ATbl: TRadixEpcTable); static;
-    class procedure RX_FireAlternating(const APlayer: Pplayer_t; const AId: integer; const AFlag: LongWord; const AZ: fixed_t); static;
+    class procedure RX_FireAlternating(const APlayer: Pplayer_t; const AId: integer; const AFlag: Cardinal; const AZ: fixed_t); static;
     class procedure RX_SplitTorpedo(const AActor: Pmobj_t; const ASide: integer); static;
     class function PIT_Plasmabomb(AThing: Pmobj_t): boolean; static;
     class procedure RX_PlasmaBombAttack(const AP: Pplayer_t); static;
@@ -621,7 +621,7 @@ end;
 // the missiles and keeps the left/right flag of the weapon
 //
 //==============================================================================
-class procedure TRadixWeaponsRoutines.RX_FireVolley(const APlayer: Pplayer_t; const AVolley: TRadixVolley; const AFlag: LongWord;
+class procedure TRadixWeaponsRoutines.RX_FireVolley(const APlayer: Pplayer_t; const AVolley: TRadixVolley; const AFlag: Cardinal;
   const AId_standard, AId_left, AId_right: integer);
 var
   LRp: Pradixplayer_t;
@@ -905,7 +905,7 @@ end;
 // right of the craft (the nuke and the phase torpedo)
 //
 //==============================================================================
-class procedure TRadixWeaponsRoutines.RX_FireAlternating(const APlayer: Pplayer_t; const AId: integer; const AFlag: LongWord; const AZ: fixed_t);
+class procedure TRadixWeaponsRoutines.RX_FireAlternating(const APlayer: Pplayer_t; const AId: integer; const AFlag: Cardinal; const AZ: fixed_t);
 var
   LRp: Pradixplayer_t;
   LAmmoid: integer;

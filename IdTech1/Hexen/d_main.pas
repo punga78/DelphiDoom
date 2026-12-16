@@ -1989,7 +1989,7 @@ var
   filename: string;
   scale: integer;
   _time: integer;
-  startloadingtime: LongWord;
+  startloadingtime: Cardinal;
   i: integer;
   oldoutproc: TOutProc;
   mb_min: integer; // minimum zone size

@@ -72,7 +72,7 @@ begin
   f_wipe.WIPESCREENWIDTH := PowerOfTwo(SCREENWIDTH);
   f_wipe.WIPESCREENHEIGHT := PowerOfTwo(SCREENHEIGHT);
   if not Assigned(f_wipe.w_screen32) then
-    f_wipe.w_screen32 := TDelphiRoutines.malloc(f_wipe.WIPESCREENWIDTH * f_wipe.WIPESCREENHEIGHT * SizeOf(LongWord));
+    f_wipe.w_screen32 := TDelphiRoutines.malloc(f_wipe.WIPESCREENWIDTH * f_wipe.WIPESCREENHEIGHT * SizeOf(Cardinal));
   LSettings.DestinationPitch := f_wipe.WIPESCREENWIDTH;
   LSettings.AlphaMask := $FF000000;
   AMelt.StartOnBuffers(LSettings, @AStart[0], @AEnd[0], @f_wipe.w_screen32[0]);

@@ -24,9 +24,9 @@ type
     /// <summary>The number of lumps of the directory (W_NumLumps)</summary>
     function Count: Integer;
     /// <summary>The last lump with the name, -1 if there is none (W_CheckNumForName)</summary>
-    function CheckNumForName(const AName: string; AFlags: LongWord = 0): Integer;
+    function CheckNumForName(const AName: string; AFlags: Cardinal = 0): Integer;
     /// <summary>As CheckNumForName, but a lump that is not there is an I_Error (W_GetNumForName)</summary>
-    function GetNumForName(const AName: string; AFlags: LongWord = 0): Integer;
+    function GetNumForName(const AName: string; AFlags: Cardinal = 0): Integer;
     /// <summary>The name of the lump, up to 8 characters (char8tostring of W_GetNameForNum)</summary>
     function NameOf(ALump: Integer): string;
     /// <summary>The length in bytes of the lump (W_LumpLength)</summary>

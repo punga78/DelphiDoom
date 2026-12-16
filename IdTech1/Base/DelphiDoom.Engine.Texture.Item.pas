@@ -49,10 +49,10 @@ type
     function HasPalette: boolean;
     procedure GetColumn32(col: integer; size: integer; dest: pointer);
     procedure SetColumn32(col: integer; data: PLongWordArray);
-    function GetPalettedColumn32(col: integer; size: integer; dest: pointer; APalColor: LongWord): boolean;
+    function GetPalettedColumn32(col: integer; size: integer; dest: pointer; APalColor: Cardinal): boolean;
     procedure GetRow32(row: integer; size: integer; dest: pointer);
     procedure SetRow32(row: integer; data: PLongWordArray);
-    function GetPalettedRow32(row: integer; size: integer; dest: pointer; APalColor: LongWord): boolean;
+    function GetPalettedRow32(row: integer; size: integer; dest: pointer; APalColor: Cardinal): boolean;
     procedure ScaleTo(AWidth, AHeight: word);
     procedure SetWidth(Value: word);
     procedure SetHeight(Value: word);
@@ -65,7 +65,7 @@ type
     procedure ConvertTo32bit;
     procedure ConvertToGrayScale;
     function GetBytesPerPixel: word;
-    procedure SetPalColor(AColor: LongWord);
+    procedure SetPalColor(AColor: Cardinal);
     procedure Adjust32bitTransparency;
     procedure Mirror;
     function GetLeftOffset: integer;
@@ -212,7 +212,7 @@ end;
 // TTexture.GetPalettedColumn32
 //
 //==============================================================================
-function TTexture.GetPalettedColumn32(col: integer; size: integer; dest: pointer; APalColor: LongWord): boolean;
+function TTexture.GetPalettedColumn32(col: integer; size: integer; dest: pointer; APalColor: Cardinal): boolean;
 begin
   result := FImage.GetPalettedColumn32(col, size, dest, APalColor);
 end;
@@ -242,7 +242,7 @@ end;
 // TTexture.GetPalettedRow32
 //
 //==============================================================================
-function TTexture.GetPalettedRow32(row: integer; size: integer; dest: pointer; APalColor: LongWord): boolean;
+function TTexture.GetPalettedRow32(row: integer; size: integer; dest: pointer; APalColor: Cardinal): boolean;
 begin
   result := FImage.GetPalettedRow32(row, size, dest, APalColor);
 end;
@@ -372,7 +372,7 @@ end;
 // TTexture.SetPalColor
 //
 //==============================================================================
-procedure TTexture.SetPalColor(AColor: LongWord);
+procedure TTexture.SetPalColor(AColor: Cardinal);
 begin
   FImage.SetPaletteColor(AColor);
 end;

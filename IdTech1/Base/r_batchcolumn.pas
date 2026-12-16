@@ -297,7 +297,7 @@ begin
 
   for i := 0 to count - 1 do
   begin
-    bdest := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
 
     cnt := num_batch_columns;
     while cnt > 0 do
@@ -332,7 +332,7 @@ begin
   count := (TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl) mod 3;
   for i := 0 to count do
   begin
-    bdest := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
 
     cnt := num_batch_columns;
     while cnt > 0 do
@@ -363,7 +363,7 @@ var
   swidth: integer;
   dc_local: PByteArray;
   bdest: byte;
-  ldest: LongWord;
+  ldest: Cardinal;
   rest_batch_columns: integer;
   num_iters: integer;
   cnt: integer;
@@ -399,7 +399,7 @@ begin
       begin
       // Re-map color indices from wall texture column
       //  using a lighting/special effects LUT.
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -411,7 +411,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -423,7 +423,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -435,7 +435,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -447,7 +447,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -459,7 +459,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -471,7 +471,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -483,7 +483,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -495,7 +495,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -507,7 +507,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -519,7 +519,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -531,7 +531,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -543,7 +543,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -555,7 +555,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -567,7 +567,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -579,7 +579,7 @@ begin
         inc(dest, swidth);
         inc(frac, fracstep);
 
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -596,7 +596,7 @@ begin
       begin
       // Re-map color indices from wall texture column
       //  using a lighting/special effects LUT.
-        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+        bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
         ldest := TRendererPrecalc.precal8_tolong[bdest];
         cnt := num_iters;
         while cnt > 0 do
@@ -615,7 +615,7 @@ begin
     begin
     // Re-map color indices from wall texture column
     //  using a lighting/special effects LUT.
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -634,7 +634,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -653,7 +653,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -672,7 +672,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -691,7 +691,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -710,7 +710,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -729,7 +729,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -748,7 +748,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -767,7 +767,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -786,7 +786,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -805,7 +805,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -824,7 +824,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -843,7 +843,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -862,7 +862,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -881,7 +881,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -900,7 +900,7 @@ begin
       inc(dest, swidth);
       inc(frac, fracstep);
 
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -924,7 +924,7 @@ begin
     begin
     // Re-map color indices from wall texture column
     //  using a lighting/special effects LUT.
-      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+      bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
       ldest := TRendererPrecalc.precal8_tolong[bdest];
       cnt := num_iters;
       while cnt > 0 do
@@ -953,7 +953,7 @@ begin
   begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -964,7 +964,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -975,7 +975,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -986,7 +986,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -997,7 +997,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1008,7 +1008,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1019,7 +1019,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1030,7 +1030,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1041,7 +1041,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1052,7 +1052,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1063,7 +1063,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1074,7 +1074,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1085,7 +1085,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1096,7 +1096,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1107,7 +1107,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1118,7 +1118,7 @@ begin
     inc(dest, swidth);
     inc(frac, fracstep);
 
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1134,7 +1134,7 @@ begin
   begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
-    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(LongWord(frac) shr FRACBITS) and 127]];
+    bdest := TRendererColumnDrawers.dc_colormap[dc_local[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1158,8 +1158,8 @@ var
   destl: PLongWord;
   deststop: PLongWord;
   deststopX4: PLongWord;
-  ldest: LongWord;
-  c: LongWord;
+  ldest: Cardinal;
+  c: Cardinal;
   frac: fixed_t;
   fracstep: fixed_t;
   spot: integer;
@@ -1187,7 +1187,7 @@ begin
     pal := @TVideoRoutines.curpal;
 
   destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
-  pitch := num_batch_columns * SizeOf(LongWord);
+  pitch := num_batch_columns * SizeOf(Cardinal);
   deststop := PLongWord(NativeInt(destl) + pitch);
   swidth := TGameDefState.SCREENWIDTH32PITCH - pitch;
   fracstep := TRendererColumnDrawers.dc_iscale;
@@ -1204,7 +1204,7 @@ begin
       TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
       while count >= 0 do
       begin
-        spot := (LongWord(frac) shr FRACBITS) and 127;
+        spot := (Cardinal(frac) shr FRACBITS) and 127;
         if lastspot <> spot then
         begin
           c := pal[TRendererColumnDrawers.dc_source[spot]];
@@ -1239,7 +1239,7 @@ begin
     begin
       while count >= 0 do
       begin
-        spot := (LongWord(frac) shr FRACBITS) and 127;
+        spot := (Cardinal(frac) shr FRACBITS) and 127;
         if lastspot <> spot then
         begin
           c := pal[TRendererColumnDrawers.dc_source[spot]];
@@ -1281,7 +1281,7 @@ begin
       TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, TRendererColumnDrawers.dc_fog);  // JVAL: Mars fog sectors
       while count >= 0 do
       begin
-        spot := (LongWord(frac) shr FRACBITS) and 127;
+        spot := (Cardinal(frac) shr FRACBITS) and 127;
         c := pal[TRendererColumnDrawers.dc_source[spot]];
         ldest := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
 
@@ -1301,7 +1301,7 @@ begin
     begin
       while count >= 0 do
       begin
-        spot := (LongWord(frac) shr FRACBITS) and 127;
+        spot := (Cardinal(frac) shr FRACBITS) and 127;
         c := pal[TRendererColumnDrawers.dc_source[spot]];
         r1 := c;
         g1 := c shr 8;
@@ -1449,7 +1449,7 @@ var
   cnt: integer;
 
   r1, g1, b1: byte;
-  c, r, g, b: LongWord;
+  c, r, g, b: Cardinal;
 begin
   // Adjust borders. Low...
   if TRendererColumnDrawers.dc_yl = 0 then
@@ -1530,7 +1530,7 @@ begin
     //  used with PLAY sprites.
     // Thus the "green" ramp of the player 0 sprite
     //  is mapped to gray, red, black/indigo.
-    bdest := TRendererColumnDrawers.dc_colormap[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    bdest := TRendererColumnDrawers.dc_colormap[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
 
     cnt := num_batch_columns;
     while cnt > 0 do
@@ -1555,7 +1555,7 @@ class procedure TRendererBatchColumnDrawers.R_DrawTranslatedColumnHi_Batch;
 var
   count: integer;
   destl: PLongWord;
-  ldest: LongWord;
+  ldest: Cardinal;
   frac: fixed_t;
   fracstep: fixed_t;
   i: integer;
@@ -1574,7 +1574,7 @@ begin
   fracstep := TRendererColumnDrawers.dc_iscale;
   frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
-  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(Cardinal);
   // Here we do an additional index re-mapping.
   for i := 0 to count do
   begin
@@ -1583,7 +1583,7 @@ begin
     //  used with PLAY sprites.
     // Thus the "green" ramp of the player 0 sprite
     //  is mapped to gray, red, black/indigo.
-    ldest := TRendererColumnDrawers.dc_colormap32[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    ldest := TRendererColumnDrawers.dc_colormap32[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1643,7 +1643,7 @@ begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
 
-    b := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    b := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     tbl := @TRendererTrans8.averagetrans8table[b shl 8];
     cnt := num_batch_columns;
     while cnt > 0 do
@@ -1674,7 +1674,7 @@ var
 
 // For inline color averaging
   r1, g1, b1: byte;
-  c3: LongWord;
+  c3: Cardinal;
   rr, gg, bb: PByteArray;
 
 begin
@@ -1691,11 +1691,11 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(Cardinal);
 
   while count >= 0 do
   begin
-    c3 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    c3 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     r1 := c3;
     g1 := c3 shr 8;
     b1 := c3 shr 16;
@@ -1762,7 +1762,7 @@ begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
 
-    b := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    b := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     tbl := @TRendererTrans8.curtrans8table[b shl 8];
     cnt := num_batch_columns;
     while cnt > 0 do
@@ -1797,7 +1797,7 @@ var
   r1, g1, b1: byte;
   r2, g2, b2: byte;
   fr2, fg2, fb2: integer;
-  c1, c2, r, g, b: LongWord;
+  c1, c2, r, g, b: Cardinal;
 
   cnt: integer;
 begin
@@ -1814,14 +1814,14 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(Cardinal);
   cfrac2 := TRendererColumnDrawers.dc_alpha;
   factor1 := FRACUNIT - 1 - cfrac2;
 
   fraclimit := frac + fracstep * count;
   while frac <= fraclimit do
   begin
-    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     r2 := c2;
     g2 := c2 shr 8;
     b2 := c2 shr 16;
@@ -1896,7 +1896,7 @@ begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
 
-    u := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    u := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -1953,7 +1953,7 @@ begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
 
-    b := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    b := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     u := b shl 8;
     cnt := num_batch_columns;
     while cnt > 0 do
@@ -2010,7 +2010,7 @@ begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
 
-    u := TRendererColumnDrawers.dc_colormap[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    u := TRendererColumnDrawers.dc_colormap[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
     cnt := num_batch_columns;
     while cnt > 0 do
     begin
@@ -2042,7 +2042,7 @@ var
   r1, g1, b1: byte;
   r2, g2, b2: byte;
   fr2, fg2, fb2: integer;
-  c1, c2, r, g, b: LongWord;
+  c1, c2, r, g, b: Cardinal;
 
   cnt: integer;
 begin
@@ -2059,12 +2059,12 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(Cardinal);
 
   fraclimit := frac + fracstep * count;
   while frac <= fraclimit do
   begin
-    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     r2 := c2;
     g2 := c2 shr 8;
     b2 := c2 shr 16;
@@ -2113,7 +2113,7 @@ var
   r1, g1, b1: byte;
   r2, g2, b2: byte;
   fr2, fg2, fb2: integer;
-  c1, c2, r, g, b: LongWord;
+  c1, c2, r, g, b: Cardinal;
 
   cnt: integer;
 begin
@@ -2130,12 +2130,12 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(Cardinal);
 
   fraclimit := frac + fracstep * count;
   while frac <= fraclimit do
   begin
-    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     r2 := c2;
     g2 := c2 shr 8;
     b2 := c2 shr 16;
@@ -2184,7 +2184,7 @@ var
   r1, g1, b1: byte;
   r2, g2, b2: byte;
   fr2, fg2, fb2: integer;
-  c1, c2, r, g, b: LongWord;
+  c1, c2, r, g, b: Cardinal;
 
   cnt: integer;
 begin
@@ -2201,12 +2201,12 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(Cardinal);
 
   fraclimit := frac + fracstep * count;
   while frac <= fraclimit do
   begin
-    c2 := TRendererColumnDrawers.dc_colormap32[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]]];
     r2 := c2;
     g2 := c2 shr 8;
     b2 := c2 shr 16;
@@ -2331,7 +2331,7 @@ begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
 
-    b := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    b := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     tbl := @TRendererTrans8.curadd8table[b shl 8];
     cnt := num_batch_columns;
     while cnt > 0 do
@@ -2365,7 +2365,7 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c1, c2, r, g, b: LongWord;
+  c1, c2, r, g, b: Cardinal;
 
   cnt: integer;
 begin
@@ -2382,14 +2382,14 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(Cardinal);
 
   addfactor := TRendererColumnDrawers.dc_alpha;
 
   fraclimit := frac + fracstep * count;
   while frac <= fraclimit do
   begin
-    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     r2 := c2;
     g2 := c2 shr 8;
     b2 := c2 shr 16;
@@ -2472,7 +2472,7 @@ begin
   // Re-map color indices from wall texture column
   //  using a lighting/special effects LUT.
 
-    b := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    b := TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     tbl := @TRendererTrans8.cursubtract8table[b shl 8];
     cnt := num_batch_columns;
     while cnt > 0 do
@@ -2506,7 +2506,7 @@ var
 // For inline color averaging
   r1, g1, b1: byte;
   r2, g2, b2: byte;
-  c1, c2, r, g, b: LongWord;
+  c1, c2, r, g, b: Cardinal;
 
   cnt: integer;
 begin
@@ -2523,14 +2523,14 @@ begin
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
   // This is as fast as it gets.
-  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  swidth := TGameDefState.SCREENWIDTH32PITCH - num_batch_columns * SizeOf(Cardinal);
 
   subfactor := TRendererColumnDrawers.dc_alpha;
 
   fraclimit := frac + fracstep * count;
   while frac <= fraclimit do
   begin
-    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(Cardinal(frac) shr FRACBITS) and 127]];
     r2 := c2;
     g2 := c2 shr 8;
     b2 := c2 shr 16;

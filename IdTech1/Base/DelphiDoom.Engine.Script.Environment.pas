@@ -22,9 +22,9 @@ type
   TEngineScriptEnvironment = class(TInterfacedObject, IScriptSystemEnvironment)
   public
     function LevelTime: Integer;
-    function FineSine(const AAngle: LongWord): Integer;
-    function FineCosine(const AAngle: LongWord): Integer;
-    function FineTangent(const AAngle: LongWord): Integer;
+    function FineSine(const AAngle: Cardinal): Integer;
+    function FineCosine(const AAngle: Cardinal): Integer;
+    function FineTangent(const AAngle: Cardinal): Integer;
   end;
 
 implementation
@@ -41,18 +41,18 @@ begin
   Result := TTickState.LevelTime;
 end;
 
-function TEngineScriptEnvironment.FineSine(const AAngle: LongWord): Integer;
+function TEngineScriptEnvironment.FineSine(const AAngle: Cardinal): Integer;
 begin
   // qualified: inside the class the names of the tables are the ones of the methods
   Result := tables.finesine[AAngle and FINEMASK];
 end;
 
-function TEngineScriptEnvironment.FineCosine(const AAngle: LongWord): Integer;
+function TEngineScriptEnvironment.FineCosine(const AAngle: Cardinal): Integer;
 begin
   Result := tables.finecosine[AAngle and FINEMASK];
 end;
 
-function TEngineScriptEnvironment.FineTangent(const AAngle: LongWord): Integer;
+function TEngineScriptEnvironment.FineTangent(const AAngle: Cardinal): Integer;
 begin
   Result := tables.finetangent[AAngle and FINEMASK];
 end;

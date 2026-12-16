@@ -1761,7 +1761,7 @@ type
     // P_CheckStateParams
     //
     //==============================================================================
-    class function P_CheckStateParams(actor: Pmobj_t; const numparms: integer = -1; const flags: LongWord = 0): boolean; static;
+    class function P_CheckStateParams(actor: Pmobj_t; const numparms: integer = -1; const flags: Cardinal = 0): boolean; static;
 
     //==============================================================================
     //
@@ -2653,7 +2653,7 @@ end;
 // P_CheckStateParams
 //
 //==============================================================================
-class function TCommonStateParamActions.P_CheckStateParams(actor: Pmobj_t; const numparms: integer = -1; const flags: LongWord = 0): boolean;
+class function TCommonStateParamActions.P_CheckStateParams(actor: Pmobj_t; const numparms: integer = -1; const flags: Cardinal = 0): boolean;
 begin
   if numparms = 0 then
   begin
@@ -7042,7 +7042,7 @@ class procedure TCommonGameDependentActions.A_ChangeFlag(actor: Pmobj_t);
 var
   sflag: string;
   change: boolean;
-  flg: LongWord;
+  flg: Cardinal;
   idx: integer;
 begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
@@ -7722,7 +7722,7 @@ class procedure TCommonGameDependentActions.A_CheckFlag(actor: Pmobj_t);
 var
   sflag: string;
   dojump: boolean;
-  flg: LongWord;
+  flg: Cardinal;
   idx: integer;
   offset: integer;
   mo: Pmobj_t;
@@ -9840,7 +9840,7 @@ end;
 class function TCommonGameDependentActions.P_CheckFlag(const mo: Pmobj_t; const aflag: string): boolean;
 var
   sflag: string;
-  flg: LongWord;
+  flg: Cardinal;
   m: boolean;
   idx: integer;
 begin

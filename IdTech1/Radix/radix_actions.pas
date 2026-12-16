@@ -43,7 +43,7 @@ type
     wall_number: smallint;
     //RTL
     initialized: boolean;
-    mobjid: LongWord;
+    mobjid: Cardinal;
     linelength: integer;
     baseangle: angle_t;
     nextticfire: integer;
@@ -626,7 +626,7 @@ type
     switch_bitmap: smallint;
     do_floor: smallint;
     // RTL
-    initialize_flag: LongWord;
+    initialize_flag: Cardinal;
     new_switch_bitmap_top1: char8_t;
     new_switch_bitmap_mid1: char8_t;
     new_switch_bitmap_bot1: char8_t;
@@ -747,7 +747,7 @@ type
     switch_bitmap: smallint;
     do_floor: smallint;
     // RTL
-    initialize_flag: LongWord;
+    initialize_flag: Cardinal;
     new_switch_bitmap: integer;
   end;
   radixtongglesecbitmap_p = ^radixtongglesecbitmap_t;
@@ -1058,7 +1058,7 @@ begin
   if not TMapBaseRoutines.P_TeleportMove(LP.mo, LX, LY) then
     exit;
 
-  LAngle := LongWord(LParms.new_angle) * (ANGLE_MAX div 256);
+  LAngle := Cardinal(LParms.new_angle) * (ANGLE_MAX div 256);
 
   // Sine, cosine of angle adjustment
   LS := finesine[LAngle shr ANGLETOFINESHIFT];
@@ -1150,7 +1150,7 @@ begin
   LLp.planetranspo_target_x := TRadixMapExtraRoutines.RX_RadixX2Doom(LParms.target_x, LParms.target_y) * FRACUNIT;
   LLp.planetranspo_target_y := TRadixMapExtraRoutines.RX_RadixY2Doom(LParms.target_x, LParms.target_y) * FRACUNIT;
   LLp.planetranspo_target_z := LParms.target_height * FRACUNIT;
-  LLp.planetranspo_target_a := LongWord(LParms.line_angle) * (ANGLE_MAX div 256);
+  LLp.planetranspo_target_a := Cardinal(LParms.line_angle) * (ANGLE_MAX div 256);
   LLp.planetranspo_start_tics := LParms.tick_count;
   LLp.planetranspo_tics := LParms.tick_count;
 end;
@@ -2291,7 +2291,7 @@ type
   end;
 
   radixmultrandlightsflicker_t = packed record  // stile-ok: S06 historic name of the record
-    foo: LongWord;
+    foo: Cardinal;
     off_min_delay: smallint;
     off_max_delay: smallint;
     on_min_delay: smallint;

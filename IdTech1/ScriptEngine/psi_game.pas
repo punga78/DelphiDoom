@@ -53,7 +53,7 @@ uses
 // ---------------------------- ACTORS -----------------------------------------
 
 type
-  TActorArray = array of LongWord;
+  TActorArray = array of Cardinal;
 
 // ------------------------------- MAP -----------------------------------------
 
@@ -120,7 +120,7 @@ type
 
   TRTLActors = class(TObject)
   protected
-    function GetActorKey(key: LongWord): LongWord;
+    function GetActorKey(key: Cardinal): Cardinal;
   public
     function AllActors: TActorArray;
     function AllMonstersAlive: TActorArray;
@@ -131,7 +131,7 @@ type
     function AllAtSectorTag(const tag: Integer): TActorArray;
     function AllEditorNumber(const dn: Integer): TActorArray;
     function AllType(const typ: Integer): TActorArray;
-    property Actor[key: LongWord]: LongWord read GetActorKey; default;
+    property Actor[key: Cardinal]: Cardinal read GetActorKey; default;
   end;
 
 type
@@ -204,7 +204,7 @@ type
       flag: Integer;
     end;
   strict private
-    class procedure TRTLActorkey_R(Self: TRTLActor; var AValue: LongWord); static;
+    class procedure TRTLActorkey_R(Self: TRTLActor; var AValue: Cardinal); static;
     class procedure TRTLActorTarget_W(Self: TRTLActor; const AValue: TRTLActor); static;
     class procedure TRTLActorTarget_R(Self: TRTLActor; var AValue: TRTLActor); static;
     class procedure TRTLActorTracer_W(Self: TRTLActor; const AValue: TRTLActor); static;
@@ -229,8 +229,8 @@ type
     class procedure TRTLActorCeilingZ_R(Self: TRTLActor; var AValue: Integer); static;
     class procedure TRTLActorSpeed_W(Self: TRTLActor; const AValue: Integer); static;
     class procedure TRTLActorSpeed_R(Self: TRTLActor; var AValue: Integer); static;
-    class procedure TRTLActorAngle_W(Self: TRTLActor; const AValue: LongWord); static;
-    class procedure TRTLActorAngle_R(Self: TRTLActor; var AValue: LongWord); static;
+    class procedure TRTLActorAngle_W(Self: TRTLActor; const AValue: Cardinal); static;
+    class procedure TRTLActorAngle_R(Self: TRTLActor; var AValue: Cardinal); static;
     class procedure TRTLActorSector_R(Self: TRTLActor; var AValue: TRTLSector); static;
     class procedure TRTLActorHealth_W(Self: TRTLActor; const AValue: Integer); static;
     class procedure TRTLActorHealth_R(Self: TRTLActor; var AValue: Integer); static;
@@ -283,8 +283,8 @@ type
     class procedure TRTLActorTranslation_R(Self: TRTLActor; var AValue: string); static;
     class procedure TRTLActorBloodColor_W(Self: TRTLActor; const AValue: string); static;
     class procedure TRTLActorBloodColor_R(Self: TRTLActor; var AValue: string); static;
-    class procedure TRTLActorFlags_W(Self: TRTLActor; const AValue: Boolean; const AIndex: LongWord); static;
-    class procedure TRTLActorFlags_R(Self: TRTLActor; var AValue: Boolean; const AIndex: LongWord); static;
+    class procedure TRTLActorFlags_W(Self: TRTLActor; const AValue: Boolean; const AIndex: Cardinal); static;
+    class procedure TRTLActorFlags_R(Self: TRTLActor; var AValue: Boolean; const AIndex: Cardinal); static;
     class procedure TRTLActorName_R(Self: TRTLActor; var AValue: string); static;
     class procedure TRTLActorName2_R(Self: TRTLActor; var AValue: string); static;
     class procedure TRTLActorPlayer_R(Self: TRTLActor; var AValue: Integer); static;
@@ -302,7 +302,7 @@ type
     class procedure TRTLActorRipSound_R(Self: TRTLActor; var AValue: string); static;
     class procedure TRTLActorState_R(Self: TRTLActor; var AValue: Integer); static;
     class procedure TRTLActorState_W(Self: TRTLActor; const AValue: Integer); static;
-    class procedure TRTLActorsActor_R(Self: TRTLActors; var AValue: TRTLActor; const AIndex: LongWord); static;
+    class procedure TRTLActorsActor_R(Self: TRTLActors; var AValue: TRTLActor; const AIndex: Cardinal); static;
     class procedure TRTLVertexX_R(Self: TRTLVertex; var AValue: Integer); static;
     class procedure TRTLVertexY_R(Self: TRTLVertex; var AValue: Integer); static;
     class procedure TRTLVertexID_R(Self: TRTLVertex; var AValue: Integer); static;
@@ -394,14 +394,14 @@ type
     class procedure TRTLSectorCeilingHeight_R(Self: TRTLSector; var AValue: fixed_t); static;
     class procedure TRTLSectorFloorHeight_W(Self: TRTLSector; const AValue: fixed_t); static;
     class procedure TRTLSectorFloorHeight_R(Self: TRTLSector; var AValue: fixed_t); static;
-    class procedure TRTLSectorFloorAngle_W(Self: TRTLSector; const AValue: LongWord); static;
-    class procedure TRTLSectorFloorAngle_R(Self: TRTLSector; var AValue: LongWord); static;
+    class procedure TRTLSectorFloorAngle_W(Self: TRTLSector; const AValue: Cardinal); static;
+    class procedure TRTLSectorFloorAngle_R(Self: TRTLSector; var AValue: Cardinal); static;
     class procedure TRTLSectorFloorAngleX_W(Self: TRTLSector; const AValue: Integer); static;
     class procedure TRTLSectorFloorAngleX_R(Self: TRTLSector; var AValue: Integer); static;
     class procedure TRTLSectorFloorAngleY_W(Self: TRTLSector; const AValue: Integer); static;
     class procedure TRTLSectorFloorAngleY_R(Self: TRTLSector; var AValue: Integer); static;
-    class procedure TRTLSectorCeilingAngle_W(Self: TRTLSector; const AValue: LongWord); static;
-    class procedure TRTLSectorCeilingAngle_R(Self: TRTLSector; var AValue: LongWord); static;
+    class procedure TRTLSectorCeilingAngle_W(Self: TRTLSector; const AValue: Cardinal); static;
+    class procedure TRTLSectorCeilingAngle_R(Self: TRTLSector; var AValue: Cardinal); static;
     class procedure TRTLSectorCeilingAngleX_W(Self: TRTLSector; const AValue: Integer); static;
     class procedure TRTLSectorCeilingAngleX_R(Self: TRTLSector; var AValue: Integer); static;
     class procedure TRTLSectorCeilingAngleY_W(Self: TRTLSector; const AValue: Integer); static;
@@ -423,7 +423,7 @@ type
     class procedure TRTLSectorID_R(Self: TRTLSector; var AValue: Integer); static;
     class procedure TRTLSectorsCount_R(Self: TRTLSectors; var AValue: Integer); static;
     class procedure TRTLSectorsSector_R(Self: TRTLSectors; var AValue: TRTLSector; const AIndex: Integer); static;
-    class function _info_flag_result(const AInfo: Pmobjinfo_t; const AFlag: LongWord): TFlagResult; static;
+    class function _info_flag_result(const AInfo: Pmobjinfo_t; const AFlag: Cardinal): TFlagResult; static;
     class procedure TRTLMobjInfoItem_R(Self: TRTLMobjInfo; var AValue: TRTLMobjInfoItem; const AIndex: integer); static;
     class procedure TRTLMobjInfoCount_R(Self: TRTLMobjInfo; var AValue: Integer); static;
     class procedure TRTLMobjInfoItemName_R(Self: TRTLMobjInfoItem; var AValue: string); static;
@@ -522,7 +522,7 @@ type
     /// <summary>The implicit actor of the scripts; an error if it was not given</summary>
     class function PS_ActorContext: IEngineScriptActorContext; static;
     /// <summary>The key of an actor, ACTOR_INVALID for no actor</summary>
-    class function PS_KeyFromMobj(const AActor: Pmobj_t): LongWord; static;
+    class function PS_KeyFromMobj(const AActor: Pmobj_t): Cardinal; static;
     /// <summary>Script function P_PointOnLineSide</summary>
     class function PS_P_PointOnLineSide(AX: Integer; AY: Integer; ALine: integer): Integer; static;
     /// <summary>Script function R_PointInSector</summary>
@@ -730,7 +730,7 @@ type
 // PS_KeyFromMobj
 //
 //==============================================================================
-class function TScriptGameImports.PS_KeyFromMobj(const AActor: Pmobj_t): LongWord;
+class function TScriptGameImports.PS_KeyFromMobj(const AActor: Pmobj_t): Cardinal;
 begin
   if not Assigned(AActor) then
     Result := ACTOR_INVALID
@@ -747,7 +747,7 @@ end;
 //==============================================================================
 procedure TRTLActor.PlaySound(const snd: string);
 begin
-  TScriptGameImports.PS_Actors.ActorPlaySound(LongWord(self), snd);
+  TScriptGameImports.PS_Actors.ActorPlaySound(Cardinal(self), snd);
 end;
 
 //==============================================================================
@@ -757,7 +757,7 @@ end;
 //==============================================================================
 procedure TRTLActor.Remove;
 begin
-  TScriptGameImports.PS_Actors.RemoveActor(LongWord(self));
+  TScriptGameImports.PS_Actors.RemoveActor(Cardinal(self));
 end;
 
 //==============================================================================
@@ -767,7 +767,7 @@ end;
 //==============================================================================
 procedure TRTLActor.SetPosition(const x, y, z: Integer);
 begin
-  TScriptGameImports.PS_Actors.SetActorPosition(LongWord(self), x, y, z);
+  TScriptGameImports.PS_Actors.SetActorPosition(Cardinal(self), x, y, z);
 end;
 
 // ------------------------ TRTLActors -----------------------------------------
@@ -777,7 +777,7 @@ end;
 // TRTLActors.GetActorKey
 //
 //==============================================================================
-function TRTLActors.GetActorKey(key: LongWord): LongWord;
+function TRTLActors.GetActorKey(key: Cardinal): Cardinal;
 begin
   Result := TScriptGameImports.PS_Actors.TActor(key);
 end;
@@ -881,9 +881,9 @@ end;
 // TScriptGameImports.TRTLActorkey_R
 //
 //==============================================================================
-class procedure TScriptGameImports.TRTLActorkey_R(Self: TRTLActor; var AValue: LongWord);
+class procedure TScriptGameImports.TRTLActorkey_R(Self: TRTLActor; var AValue: Cardinal);
 begin
-  AValue := LongWord(Self);
+  AValue := Cardinal(Self);
 end;
 
 //==============================================================================
@@ -893,7 +893,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorTarget_W(Self: TRTLActor; const AValue: TRTLActor);
 begin
-  PS_Actors.SetRelation(LongWord(Self), acrTarget, LongWord(AValue));
+  PS_Actors.SetRelation(Cardinal(Self), acrTarget, Cardinal(AValue));
 end;
 
 //==============================================================================
@@ -903,7 +903,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorTarget_R(Self: TRTLActor; var AValue: TRTLActor);
 begin
-  AValue := TRTLActor(PS_Actors.GetRelation(LongWord(Self), acrTarget));
+  AValue := TRTLActor(PS_Actors.GetRelation(Cardinal(Self), acrTarget));
 end;
 
 //==============================================================================
@@ -913,7 +913,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorTracer_W(Self: TRTLActor; const AValue: TRTLActor);
 begin
-  PS_Actors.SetRelation(LongWord(Self), acrTracer, LongWord(AValue));
+  PS_Actors.SetRelation(Cardinal(Self), acrTracer, Cardinal(AValue));
 end;
 
 //==============================================================================
@@ -923,7 +923,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorTracer_R(Self: TRTLActor; var AValue: TRTLActor);
 begin
-  AValue := TRTLActor(PS_Actors.GetRelation(LongWord(Self), acrTracer));
+  AValue := TRTLActor(PS_Actors.GetRelation(Cardinal(Self), acrTracer));
 end;
 
 //==============================================================================
@@ -933,7 +933,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMaster_W(Self: TRTLActor; const AValue: TRTLActor);
 begin
-  PS_Actors.SetRelation(LongWord(Self), acrMaster, LongWord(AValue));
+  PS_Actors.SetRelation(Cardinal(Self), acrMaster, Cardinal(AValue));
 end;
 
 //==============================================================================
@@ -943,7 +943,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMaster_R(Self: TRTLActor; var AValue: TRTLActor);
 begin
-  AValue := TRTLActor(PS_Actors.GetRelation(LongWord(Self), acrMaster));
+  AValue := TRTLActor(PS_Actors.GetRelation(Cardinal(Self), acrMaster));
 end;
 
 //==============================================================================
@@ -953,7 +953,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorX_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfX, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfX, AValue);
 end;
 
 //==============================================================================
@@ -963,7 +963,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorX_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfX);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfX);
 end;
 
 //==============================================================================
@@ -973,7 +973,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorY_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfY, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfY, AValue);
 end;
 
 //==============================================================================
@@ -983,7 +983,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorY_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfY);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfY);
 end;
 
 //==============================================================================
@@ -993,7 +993,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorZ_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfZ, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfZ, AValue);
 end;
 
 //==============================================================================
@@ -1003,7 +1003,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorZ_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfZ);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfZ);
 end;
 
 //==============================================================================
@@ -1013,7 +1013,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMOMX_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfMomX, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfMomX, AValue);
 end;
 
 //==============================================================================
@@ -1023,7 +1023,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMOMX_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfMomX);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfMomX);
 end;
 
 //==============================================================================
@@ -1033,7 +1033,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMOMY_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfMomY, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfMomY, AValue);
 end;
 
 //==============================================================================
@@ -1043,7 +1043,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMOMY_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfMomY);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfMomY);
 end;
 
 //==============================================================================
@@ -1053,7 +1053,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMOMZ_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfMomZ, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfMomZ, AValue);
 end;
 
 //==============================================================================
@@ -1063,7 +1063,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMOMZ_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfMomZ);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfMomZ);
 end;
 
 //==============================================================================
@@ -1073,7 +1073,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorFloorZ_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfFloorZ, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfFloorZ, AValue);
 end;
 
 //==============================================================================
@@ -1083,7 +1083,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorFloorZ_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfFloorZ);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfFloorZ);
 end;
 
 //==============================================================================
@@ -1093,7 +1093,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorCeilingZ_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfCeilingZ, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfCeilingZ, AValue);
 end;
 
 //==============================================================================
@@ -1103,7 +1103,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorCeilingZ_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfCeilingZ);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfCeilingZ);
 end;
 
 //==============================================================================
@@ -1113,7 +1113,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSpeed_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfSpeed, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfSpeed, AValue);
 end;
 
 //==============================================================================
@@ -1123,7 +1123,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSpeed_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfSpeed);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfSpeed);
 end;
 
 //==============================================================================
@@ -1131,9 +1131,9 @@ end;
 // TScriptGameImports.TRTLActorAngle_W
 //
 //==============================================================================
-class procedure TScriptGameImports.TRTLActorAngle_W(Self: TRTLActor; const AValue: LongWord);
+class procedure TScriptGameImports.TRTLActorAngle_W(Self: TRTLActor; const AValue: Cardinal);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfAngle, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfAngle, AValue);
 end;
 
 //==============================================================================
@@ -1141,9 +1141,9 @@ end;
 // TScriptGameImports.TRTLActorAngle_R
 //
 //==============================================================================
-class procedure TScriptGameImports.TRTLActorAngle_R(Self: TRTLActor; var AValue: LongWord);
+class procedure TScriptGameImports.TRTLActorAngle_R(Self: TRTLActor; var AValue: Cardinal);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfAngle);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfAngle);
 end;
 
 //==============================================================================
@@ -1153,7 +1153,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSector_R(Self: TRTLActor; var AValue: TRTLSector);
 begin
-  AValue := TPsiGameData.rtlsectors[PS_Actors.GetNumber(LongWord(Self), acfSector)];
+  AValue := TPsiGameData.rtlsectors[PS_Actors.GetNumber(Cardinal(Self), acfSector)];
 end;
 
 //==============================================================================
@@ -1163,7 +1163,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorHealth_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfHealth, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfHealth, AValue);
 end;
 
 //==============================================================================
@@ -1173,7 +1173,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorHealth_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfHealth);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfHealth);
 end;
 
 //==============================================================================
@@ -1183,7 +1183,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorHeight_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfHeight, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfHeight, AValue);
 end;
 
 //==============================================================================
@@ -1193,7 +1193,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorHeight_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfHeight);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfHeight);
 end;
 
 //==============================================================================
@@ -1203,7 +1203,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSpawnHealth_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfSpawnHealth);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfSpawnHealth);
 end;
 
 //==============================================================================
@@ -1213,7 +1213,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMass_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfMass, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfMass, AValue);
 end;
 
 //==============================================================================
@@ -1223,7 +1223,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMass_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfMass);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfMass);
 end;
 
 //==============================================================================
@@ -1234,7 +1234,7 @@ end;
 class procedure TScriptGameImports.TRTLActorCustomParams_W(
   Self: TRTLActor; const AValue: Integer; const AIndex: string);
 begin
-  PS_Actors.SetActorCustomParam(LongWord(Self), AIndex, AValue);
+  PS_Actors.SetActorCustomParam(Cardinal(Self), AIndex, AValue);
 end;
 
 //==============================================================================
@@ -1244,7 +1244,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorCustomParams_R(Self: TRTLActor; var AValue: Integer; const AIndex: string);
 begin
-  AValue := PS_Actors.GetActorCustomParam(LongWord(Self), AIndex);
+  AValue := PS_Actors.GetActorCustomParam(Cardinal(Self), AIndex);
 end;
 
 //==============================================================================
@@ -1254,7 +1254,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorCustomDropItem_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfCustomDropItem, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfCustomDropItem, AValue);
 end;
 
 //==============================================================================
@@ -1264,7 +1264,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorCustomDropItem_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfCustomDropItem);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfCustomDropItem);
 end;
 
 //==============================================================================
@@ -1274,7 +1274,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorPushFactor_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfPushFactor, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfPushFactor, AValue);
 end;
 
 //==============================================================================
@@ -1284,7 +1284,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorPushFactor_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfPushFactor);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfPushFactor);
 end;
 
 //==============================================================================
@@ -1294,7 +1294,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorScale_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfScale, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfScale, AValue);
 end;
 
 //==============================================================================
@@ -1304,7 +1304,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorScale_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfScale);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfScale);
 end;
 
 //==============================================================================
@@ -1314,7 +1314,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorGravity_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfGravity, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfGravity, AValue);
 end;
 
 //==============================================================================
@@ -1324,7 +1324,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorGravity_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfGravity);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfGravity);
 end;
 
 //==============================================================================
@@ -1334,7 +1334,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSpecial_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfSpecial, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfSpecial, AValue);
 end;
 
 //==============================================================================
@@ -1344,7 +1344,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSpecial_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfSpecial);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfSpecial);
 end;
 
 //==============================================================================
@@ -1354,7 +1354,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorArg1_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfArg1, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfArg1, AValue);
 end;
 
 //==============================================================================
@@ -1364,7 +1364,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorArg1_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfArg1);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfArg1);
 end;
 
 //==============================================================================
@@ -1374,7 +1374,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorArg2_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfArg2, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfArg2, AValue);
 end;
 
 //==============================================================================
@@ -1384,7 +1384,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorArg2_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfArg2);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfArg2);
 end;
 
 //==============================================================================
@@ -1394,7 +1394,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorArg3_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfArg3, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfArg3, AValue);
 end;
 
 //==============================================================================
@@ -1404,7 +1404,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorArg3_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfArg3);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfArg3);
 end;
 
 //==============================================================================
@@ -1414,7 +1414,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorArg4_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfArg4, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfArg4, AValue);
 end;
 
 //==============================================================================
@@ -1424,7 +1424,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorArg4_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfArg4);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfArg4);
 end;
 
 //==============================================================================
@@ -1434,7 +1434,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorArg5_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfArg5, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfArg5, AValue);
 end;
 
 //==============================================================================
@@ -1444,7 +1444,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorArg5_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfArg5);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfArg5);
 end;
 
 //==============================================================================
@@ -1454,7 +1454,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorWeaveIndexXY_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfWeaveIndexXY, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfWeaveIndexXY, AValue);
 end;
 
 //==============================================================================
@@ -1464,7 +1464,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorWeaveIndexXY_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfWeaveIndexXY);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfWeaveIndexXY);
 end;
 
 //==============================================================================
@@ -1474,7 +1474,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorWeaveIndexZ_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfWeaveIndexXY, AValue); // the old code wrote the XY index
+  PS_Actors.SetNumber(Cardinal(Self), acfWeaveIndexXY, AValue); // the old code wrote the XY index
 end;
 
 //==============================================================================
@@ -1484,7 +1484,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorWeaveIndexZ_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfWeaveIndexZ);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfWeaveIndexZ);
 end;
 
 //==============================================================================
@@ -1494,7 +1494,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorFriction_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfFriction, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfFriction, AValue);
 end;
 
 //==============================================================================
@@ -1504,7 +1504,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorFriction_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfFriction);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfFriction);
 end;
 
 //==============================================================================
@@ -1514,7 +1514,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorPainChance_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfPainChance, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfPainChance, AValue);
 end;
 
 //==============================================================================
@@ -1524,7 +1524,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorPainChance_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfPainChance);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfPainChance);
 end;
 
 //==============================================================================
@@ -1534,7 +1534,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSpriteDX_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfSpriteDX, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfSpriteDX, AValue);
 end;
 
 //==============================================================================
@@ -1544,7 +1544,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSpriteDX_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfSpriteDX);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfSpriteDX);
 end;
 
 //==============================================================================
@@ -1554,7 +1554,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSpriteDY_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfSpriteDY, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfSpriteDY, AValue);
 end;
 
 //==============================================================================
@@ -1564,7 +1564,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSpriteDY_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfSpriteDY);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfSpriteDY);
 end;
 
 //==============================================================================
@@ -1574,7 +1574,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorInfightingGroup_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfInfightingGroup, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfInfightingGroup, AValue);
 end;
 
 //==============================================================================
@@ -1584,7 +1584,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorInfightingGroup_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfInfightingGroup);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfInfightingGroup);
 end;
 
 //==============================================================================
@@ -1594,7 +1594,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorProjectileGroup_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfProjectileGroup, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfProjectileGroup, AValue);
 end;
 
 //==============================================================================
@@ -1604,7 +1604,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorProjectileGroup_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfProjectileGroup);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfProjectileGroup);
 end;
 
 //==============================================================================
@@ -1614,7 +1614,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSplashGroup_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfSplashGroup, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfSplashGroup, AValue);
 end;
 
 //==============================================================================
@@ -1624,7 +1624,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSplashGroup_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfSplashGroup);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfSplashGroup);
 end;
 
 //==============================================================================
@@ -1634,7 +1634,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorTranslation_W(Self: TRTLActor; const AValue: string);
 begin
-  PS_Actors.SetText(LongWord(Self), actTranslation, AValue);
+  PS_Actors.SetText(Cardinal(Self), actTranslation, AValue);
 end;
 
 //==============================================================================
@@ -1644,7 +1644,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorTranslation_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actTranslation);
+  AValue := PS_Actors.GetText(Cardinal(Self), actTranslation);
 end;
 
 //==============================================================================
@@ -1654,7 +1654,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorBloodColor_W(Self: TRTLActor; const AValue: string);
 begin
-  PS_Actors.SetText(LongWord(Self), actBloodColor, AValue);
+  PS_Actors.SetText(Cardinal(Self), actBloodColor, AValue);
 end;
 
 //==============================================================================
@@ -1664,7 +1664,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorBloodColor_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actBloodColor);
+  AValue := PS_Actors.GetText(Cardinal(Self), actBloodColor);
 end;
 
 //==============================================================================
@@ -1672,12 +1672,12 @@ end;
 // TScriptGameImports.TRTLActorFlags_W
 //
 //==============================================================================
-class procedure TScriptGameImports.TRTLActorFlags_W(Self: TRTLActor; const AValue: Boolean; const AIndex: LongWord);
+class procedure TScriptGameImports.TRTLActorFlags_W(Self: TRTLActor; const AValue: Boolean; const AIndex: Cardinal);
 begin
   if AValue then
-    PS_Actors.SetActorFlag(LongWord(Self), AIndex)
+    PS_Actors.SetActorFlag(Cardinal(Self), AIndex)
   else
-    PS_Actors.UnSetActorFlag(LongWord(Self), AIndex)
+    PS_Actors.UnSetActorFlag(Cardinal(Self), AIndex)
 end;
 
 //==============================================================================
@@ -1685,9 +1685,9 @@ end;
 // TScriptGameImports.TRTLActorFlags_R
 //
 //==============================================================================
-class procedure TScriptGameImports.TRTLActorFlags_R(Self: TRTLActor; var AValue: Boolean; const AIndex: LongWord);
+class procedure TScriptGameImports.TRTLActorFlags_R(Self: TRTLActor; var AValue: Boolean; const AIndex: Cardinal);
 begin
-  AValue := PS_Actors.CheckActorFlag(LongWord(Self), AIndex);
+  AValue := PS_Actors.CheckActorFlag(Cardinal(Self), AIndex);
 end;
 
 //==============================================================================
@@ -1697,7 +1697,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorName_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actName);
+  AValue := PS_Actors.GetText(Cardinal(Self), actName);
 end;
 
 
@@ -1708,7 +1708,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorName2_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actName2);
+  AValue := PS_Actors.GetText(Cardinal(Self), actName2);
 end;
 
 //==============================================================================
@@ -1718,7 +1718,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorPlayer_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetActorPlayer(LongWord(Self));
+  AValue := PS_Actors.GetActorPlayer(Cardinal(Self));
 end;
 
 //==============================================================================
@@ -1728,7 +1728,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMobjType_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfMobjType);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfMobjType);
 end;
 
 //==============================================================================
@@ -1738,7 +1738,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorEditorNumber_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfEditorNumber);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfEditorNumber);
 end;
 
 //==============================================================================
@@ -1748,7 +1748,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorSeeSound_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actSeeSound);
+  AValue := PS_Actors.GetText(Cardinal(Self), actSeeSound);
 end;
 
 //==============================================================================
@@ -1758,7 +1758,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorAttackSound_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actAttackSound);
+  AValue := PS_Actors.GetText(Cardinal(Self), actAttackSound);
 end;
 
 //==============================================================================
@@ -1768,7 +1768,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorPainSound_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actPainSound);
+  AValue := PS_Actors.GetText(Cardinal(Self), actPainSound);
 end;
 
 //==============================================================================
@@ -1778,7 +1778,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorDeathSound_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actDeathSound);
+  AValue := PS_Actors.GetText(Cardinal(Self), actDeathSound);
 end;
 
 //==============================================================================
@@ -1788,7 +1788,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorActiveSound_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actActiveSound);
+  AValue := PS_Actors.GetText(Cardinal(Self), actActiveSound);
 end;
 
 //==============================================================================
@@ -1798,7 +1798,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorCustomSound1_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actCustomSound1);
+  AValue := PS_Actors.GetText(Cardinal(Self), actCustomSound1);
 end;
 
 //==============================================================================
@@ -1808,7 +1808,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorCustomSound2_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actCustomSound2);
+  AValue := PS_Actors.GetText(Cardinal(Self), actCustomSound2);
 end;
 
 //==============================================================================
@@ -1818,7 +1818,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorCustomSound3_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actCustomSound3);
+  AValue := PS_Actors.GetText(Cardinal(Self), actCustomSound3);
 end;
 
 //==============================================================================
@@ -1828,7 +1828,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorMeleeSound_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actMeleeSound);
+  AValue := PS_Actors.GetText(Cardinal(Self), actMeleeSound);
 end;
 
 //==============================================================================
@@ -1838,7 +1838,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorRipSound_R(Self: TRTLActor; var AValue: string);
 begin
-  AValue := PS_Actors.GetText(LongWord(Self), actMeleeSound);
+  AValue := PS_Actors.GetText(Cardinal(Self), actMeleeSound);
 end;
 
 //==============================================================================
@@ -1848,7 +1848,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorState_R(Self: TRTLActor; var AValue: Integer);
 begin
-  AValue := PS_Actors.GetNumber(LongWord(Self), acfState);
+  AValue := PS_Actors.GetNumber(Cardinal(Self), acfState);
 end;
 
 //==============================================================================
@@ -1858,7 +1858,7 @@ end;
 //==============================================================================
 class procedure TScriptGameImports.TRTLActorState_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfState, AValue);
+  PS_Actors.SetNumber(Cardinal(Self), acfState, AValue);
 end;
 
 //==============================================================================
@@ -1866,7 +1866,7 @@ end;
 // TScriptGameImports.TRTLActorsActor_R
 //
 //==============================================================================
-class procedure TScriptGameImports.TRTLActorsActor_R(Self: TRTLActors; var AValue: TRTLActor; const AIndex: LongWord);
+class procedure TScriptGameImports.TRTLActorsActor_R(Self: TRTLActors; var AValue: TRTLActor; const AIndex: Cardinal);
 begin
   AValue := TRTLActor(Self.Actor[AIndex]);
 end;
@@ -2970,7 +2970,7 @@ end;
 // TScriptGameImports.TRTLSectorFloorAngle_W
 //
 //==============================================================================
-class procedure TScriptGameImports.TRTLSectorFloorAngle_W(Self: TRTLSector; const AValue: LongWord);
+class procedure TScriptGameImports.TRTLSectorFloorAngle_W(Self: TRTLSector; const AValue: Cardinal);
 begin
   PS_Sectors.SetSectorFloorAngle(Integer(Self) - 1, AValue);
 end;
@@ -2980,7 +2980,7 @@ end;
 // TScriptGameImports.TRTLSectorFloorAngle_R
 //
 //==============================================================================
-class procedure TScriptGameImports.TRTLSectorFloorAngle_R(Self: TRTLSector; var AValue: LongWord);
+class procedure TScriptGameImports.TRTLSectorFloorAngle_R(Self: TRTLSector; var AValue: Cardinal);
 begin
   AValue := PS_Sectors.GetSectorFloorAngle(Integer(Self) - 1);
 end;
@@ -3030,7 +3030,7 @@ end;
 // TScriptGameImports.TRTLSectorCeilingAngle_W
 //
 //==============================================================================
-class procedure TScriptGameImports.TRTLSectorCeilingAngle_W(Self: TRTLSector; const AValue: LongWord);
+class procedure TScriptGameImports.TRTLSectorCeilingAngle_W(Self: TRTLSector; const AValue: Cardinal);
 begin
   PS_Sectors.SetSectorCeilingAngle(Integer(Self) - 1, AValue);
 end;
@@ -3040,7 +3040,7 @@ end;
 // TScriptGameImports.TRTLSectorCeilingAngle_R
 //
 //==============================================================================
-class procedure TScriptGameImports.TRTLSectorCeilingAngle_R(Self: TRTLSector; var AValue: LongWord);
+class procedure TScriptGameImports.TRTLSectorCeilingAngle_R(Self: TRTLSector; var AValue: Cardinal);
 begin
   AValue := PS_Sectors.GetSectorCeilingAngle(Integer(Self) - 1);
 end;
@@ -3282,7 +3282,7 @@ end;
 // TScriptGameImports._info_flag_result
 //
 //==============================================================================
-class function TScriptGameImports._info_flag_result(const AInfo: Pmobjinfo_t; const AFlag: LongWord): TFlagResult;
+class function TScriptGameImports._info_flag_result(const AInfo: Pmobjinfo_t; const AFlag: Cardinal): TFlagResult;
 begin
   if AFlag < 32 then
   begin

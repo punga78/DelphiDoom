@@ -7,10 +7,10 @@ var
   spot: integer;
   swidth: integer;
 
-  c: LongWord;
+  c: Cardinal;
   lfactor: fixed_t;
   r1, g1, b1: byte;
-  r, g, b: LongWord;
+  r, g, b: Cardinal;
 begin
   count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
@@ -27,7 +27,7 @@ begin
   while count > 8 do
   begin
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 255;
+    spot := (Cardinal(frac) shr FRACBITS) and 255;
     lfactor := dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
@@ -36,7 +36,7 @@ begin
     inc(frac, fracstep);
 
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 255;
+    spot := (Cardinal(frac) shr FRACBITS) and 255;
     lfactor := dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
@@ -45,7 +45,7 @@ begin
     inc(frac, fracstep);
 
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 255;
+    spot := (Cardinal(frac) shr FRACBITS) and 255;
     lfactor := dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
@@ -54,7 +54,7 @@ begin
     inc(frac, fracstep);
 
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 255;
+    spot := (Cardinal(frac) shr FRACBITS) and 255;
     lfactor := dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
@@ -63,7 +63,7 @@ begin
     inc(frac, fracstep);
 
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 255;
+    spot := (Cardinal(frac) shr FRACBITS) and 255;
     lfactor := dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
@@ -72,7 +72,7 @@ begin
     inc(frac, fracstep);
 
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 255;
+    spot := (Cardinal(frac) shr FRACBITS) and 255;
     lfactor := dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
@@ -81,7 +81,7 @@ begin
     inc(frac, fracstep);
 
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 255;
+    spot := (Cardinal(frac) shr FRACBITS) and 255;
     lfactor := dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
@@ -90,7 +90,7 @@ begin
     inc(frac, fracstep);
 
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 255;
+    spot := (Cardinal(frac) shr FRACBITS) and 255;
     lfactor := dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
@@ -104,7 +104,7 @@ begin
   for i := 0 to count do
   begin
     //  Average with the next column and next pixel
-    spot := (LongWord(frac) shr FRACBITS) and 255;
+    spot := (Cardinal(frac) shr FRACBITS) and 255;
     lfactor := dc_source32[spot];
     c := destl^;
     {$I R_ColorBoost.inc}
