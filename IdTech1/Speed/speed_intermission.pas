@@ -259,13 +259,13 @@ begin
   else if TSpeedIntermissionData.in_hasscore and SH_ChampionshipGoesOn and Assigned(TSpeedIntermissionData.in_struct) then
   begin
     // the next course of the championship: the level after this one
-    printf('SH_Intermission_Next: the next course of the championship'#13#10);
+    TDelphiRoutines.printf('SH_Intermission_Next: the next course of the championship'#13#10);
     TSpeedIntermissionData.in_struct.next := TSpeedIntermissionData.in_score.Map;
     TGameRoutines.G_WorldDone;
   end
   else
   begin
-    printf('SH_Intermission_Next: back to the title'#13#10);
+    TDelphiRoutines.printf('SH_Intermission_Next: back to the title'#13#10);
     TMainRoutines.D_StartTitle;
   end;
 end;

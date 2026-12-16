@@ -157,7 +157,7 @@ begin
   // after the thinker of the crafts: the transporters of the level have the last word on a craft
   TRadixLogicRoutines.RX_LoadLevelLogic(FMapLump + LAST_DOOM_LUMP_OFFSET);
   if FUndefinedThings > 0 then
-    printf('TRadixLevelRules: %d things of the map have a type without definition and are not spawned'#13#10,
+    TDelphiRoutines.printf('TRadixLevelRules: %d things of the map have a type without definition and are not spawned'#13#10,
       [FUndefinedThings]);
   // the mission briefing comes before the level (it draws the map of the level just loaded)
   TRadixBriefingRoutines.RB_LevelLoaded(TGameSession.GameEpisode, TGameSession.GameMap);
