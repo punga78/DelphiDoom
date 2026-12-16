@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of the AAS library - parity of the clustering and of the  }
 {  optimizer with the real C code of Quake III                                 }
@@ -52,7 +52,7 @@ type
 implementation
 
 uses
-  System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.Tests.Aas.Sample, DelphiDoom.Tests.Aas.Cluster.Scenario;
+  System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Aas.Sample, DelphiDoom.Tests.Aas.Cluster.Scenario;
 
 const
   PAKS: array[0..2] of string = ('pak6-misc.pk3', 'pak6-patch085.pk3', 'pak6-patch088.pk3');
@@ -77,7 +77,10 @@ begin
   if (LBase = '') or not TDirectory.Exists(LBase) then
     LBase := TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ParamStr(0)),
       '..\..\..\..\Reference\openarena\openarena-0.8.8\baseoa'));
+  // above a worktree the data are in the repository it belongs to
   if not TDirectory.Exists(LBase) then
+    LBase := TTestFiles.FindUp('Reference\openarena\openarena-0.8.8\baseoa', True);
+  if (LBase = '') or not TDirectory.Exists(LBase) then
     raise ETestIgnored.Create('OpenArena non c''e'': prova ignorata');
   // the later paks replace the earlier ones
   Result := nil;

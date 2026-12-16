@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of the AAS library - parity of the reachabilities with    }
 {  the real C code of Quake III                                                }
@@ -60,7 +60,7 @@ type
 implementation
 
 uses
-  System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.Tests.Aas.Reach.Scenario,
+  System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Aas.Reach.Scenario,
   DelphiDoom.Tests.Aas.Reach.Worlds;
 
 const
@@ -87,7 +87,10 @@ begin
   if (LBase = '') or not TDirectory.Exists(LBase) then
     LBase := TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ParamStr(0)),
       '..\..\..\..\Reference\openarena\openarena-0.8.8\baseoa'));
+  // above a worktree the data are in the repository it belongs to
   if not TDirectory.Exists(LBase) then
+    LBase := TTestFiles.FindUp('Reference\openarena\openarena-0.8.8\baseoa', True);
+  if (LBase = '') or not TDirectory.Exists(LBase) then
     raise ETestIgnored.Create('OpenArena non c''e'': prova ignorata');
   // the later paks replace the earlier ones (the C tool extracts them in order and keeps the last)
   Result := nil;

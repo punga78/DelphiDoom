@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: tests of the AAS library - the 99 .aas files of OpenArena       }
 {  0.8.8 (GPL v2), read where they are; ignored if they are not there          }
@@ -42,7 +42,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.MathCore.Types,
   DelphiDoom.BotAi.Import.Intf, DelphiDoom.Aas.Types, DelphiDoom.Aas.Intf, DelphiDoom.Aas.Factory,
-  DelphiDoom.Aas.HeaderCipher, DelphiDoom.Tests.Aas.Support;
+  DelphiDoom.Aas.HeaderCipher, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Aas.Support;
 
 const
   PAKS: array[0..2] of string = ('pak6-misc.pk3', 'pak6-patch085.pk3', 'pak6-patch088.pk3');
@@ -61,7 +61,10 @@ begin
     Exit;
   LRelative := '..\..\..\..\Reference\openarena\openarena-0.8.8\baseoa';
   Result := TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), LRelative));
+  // above a worktree the data are in the repository it belongs to
   if not TDirectory.Exists(Result) then
+    Result := TTestFiles.FindUp('Reference\openarena\openarena-0.8.8\baseoa', True);
+  if (Result = '') or not TDirectory.Exists(Result) then
     raise ETestIgnored.Create('OpenArena non c''e'' (DELPHIDOOM_OPENARENA o Reference\openarena): prova ignorata');
 end;
 
