@@ -32,18 +32,6 @@ const
   maxammo: array[0..Ord(NUMAMMO) - 1] of integer = (200, 50, 300, 50);
   clipammo: array[0..Ord(NUMAMMO) - 1] of integer = (10, 4, 20, 1);
 
-var
-  p_maxhealth: integer = 200;
-  p_maxsoulsphere: integer = 200;
-  p_soulspherehealth: integer = 100;
-  p_megaspherehealth: integer = 200;
-  p_medikithealth: integer = 25;
-  p_stimpackhealth: integer = 10;
-  p_bonushealth: integer = 1;
-  p_maxarmor: integer = 200;
-  p_greenarmorclass: integer = 1;
-  p_bluearmorclass: integer = 2;
-
 type
   /// <summary>
   ///   What Doom does in the item and damage code of p_inter (issue #185, step 2f-2). The routines that
@@ -80,6 +68,20 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TInterRoutines = class sealed
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): they stay in the initialized data as
+    // the old variables, with no code at the start; DEH and the table export change and read them
+    const
+      p_maxhealth: integer = 200;
+      p_maxsoulsphere: integer = 200;
+      p_soulspherehealth: integer = 100;
+      p_megaspherehealth: integer = 200;
+      p_medikithealth: integer = 25;
+      p_stimpackhealth: integer = 10;
+      p_bonushealth: integer = 1;
+      p_maxarmor: integer = 200;
+      p_greenarmorclass: integer = 1;
+      p_bluearmorclass: integer = 2;
   public
     //==============================================================================
     //
@@ -438,14 +440,14 @@ begin
   // armor
     Ord(SPR_ARM1):
       begin
-        if not P_GiveArmor(player, p_greenarmorclass) then
+        if not P_GiveArmor(player, TInterRoutines.p_greenarmorclass) then
           exit;
         player._message := ShortString(TDoomTexts.GOTARMOR);
       end;
 
     Ord(SPR_ARM2):
       begin
-        if not P_GiveArmor(player, p_bluearmorclass) then
+        if not P_GiveArmor(player, TInterRoutines.p_bluearmorclass) then
           exit;
         player._message := ShortString(TDoomTexts.GOTMEGA);
       end;
@@ -453,9 +455,9 @@ begin
   // bonus items
     Ord(SPR_BON1):
       begin
-        player.health := player.health + p_bonushealth; // can go over 100%
-        if player.health > p_maxhealth then
-          player.health := p_maxhealth;
+        player.health := player.health + TInterRoutines.p_bonushealth; // can go over 100%
+        if player.health > TInterRoutines.p_maxhealth then
+          player.health := TInterRoutines.p_maxhealth;
         player.mo.health := player.health;
         player._message := ShortString(TDoomTexts.GOTHTHBONUS);
       end;
@@ -463,8 +465,8 @@ begin
     Ord(SPR_BON2):
       begin
         player.armorpoints := player.armorpoints + 1; // can go over 100%
-        if player.armorpoints > p_maxarmor then
-          player.armorpoints := p_maxarmor;
+        if player.armorpoints > TInterRoutines.p_maxarmor then
+          player.armorpoints := TInterRoutines.p_maxarmor;
         if player.armortype = 0 then
           player.armortype := 1;
         player._message := ShortString(TDoomTexts.GOTARMBONUS);
@@ -472,9 +474,9 @@ begin
 
     Ord(SPR_SOUL):
       begin
-        player.health := player.health + p_soulspherehealth;
-        if player.health > p_maxsoulsphere then
-          player.health := p_maxsoulsphere;
+        player.health := player.health + TInterRoutines.p_soulspherehealth;
+        if player.health > TInterRoutines.p_maxsoulsphere then
+          player.health := TInterRoutines.p_maxsoulsphere;
         player.mo.health := player.health;
         player._message := ShortString(TDoomTexts.GOTSUPER);
         if not TGameDefState.oldsharewareversion then
@@ -487,7 +489,7 @@ begin
           exit;
         player.health := 200;
         player.mo.health := player.health;
-        P_GiveArmor(player, p_bluearmorclass);
+        P_GiveArmor(player, TInterRoutines.p_bluearmorclass);
         player._message := ShortString(TDoomTexts.GOTMSPHERE);
         if not TGameDefState.oldsharewareversion then
           sound := Ord(sfx_getpow);
@@ -594,7 +596,7 @@ begin
   // medikits, heals
     Ord(SPR_STIM):
       begin
-        if not TInteractionRoutines.P_GiveBody(player, p_stimpackhealth) then
+        if not TInteractionRoutines.P_GiveBody(player, TInterRoutines.p_stimpackhealth) then
           exit;
         player._message := ShortString(TDoomTexts.GOTSTIM);
       end;
@@ -602,7 +604,7 @@ begin
     Ord(SPR_MEDI):
       begin
         oldhealth := player.health;
-        if not TInteractionRoutines.P_GiveBody(player, p_medikithealth) then
+        if not TInteractionRoutines.P_GiveBody(player, TInterRoutines.p_medikithealth) then
           exit;
 
         // JVAL 20171210 Fix the https://doomwiki.org/wiki/Picked_up_a_medikit_that_you_REALLY_need! bug
@@ -615,7 +617,7 @@ begin
         end
         else
         begin
-          if player.health < p_medikithealth then
+          if player.health < TInterRoutines.p_medikithealth then
             player._message := TDoomTexts.GOTMEDINEED
           else
             player._message := ShortString(TDoomTexts.GOTMEDIKIT);

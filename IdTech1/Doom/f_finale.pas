@@ -58,27 +58,31 @@ type
 const
   NUM_CASTS = 18;
 
-var
-  castorder: array[0..NUM_CASTS - 1] of castinfo_t;
-
-  bgflatE1: string = 'FLOOR4_8';  // end of DOOM Episode 1
-  bgflatE2: string = 'SFLR6_1';   // end of DOOM Episode 2
-  bgflatE3: string = 'MFLR8_4';   // end of DOOM Episode 3
-  bgflatE4: string = 'MFLR8_3';   // end of DOOM Episode 4
-  bgflat06: string = 'SLIME16';   // DOOM2 after MAP06
-  bgflat11: string = 'RROCK14';   // DOOM2 after MAP11
-  bgflat20: string = 'RROCK07';   // DOOM2 after MAP20
-  bgflat30: string = 'RROCK17';   // DOOM2 after MAP30
-  bgflat15: string = 'RROCK13';   // DOOM2 going MAP15 to MAP31
-  bgflat31: string = 'RROCK19';   // DOOM2 going MAP31 to MAP32
-  bgcastcall: string = 'BOSSBACK';// Panel behind cast call
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TFinaleRoutines = class sealed
+  public
+    class var
+      // filled by the initialization of the unit; DEH changes the names
+      castorder: array[0..NUM_CASTS - 1] of castinfo_t;
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old
+    // variables, with no code at the start; DEH changes them
+    const
+      bgflatE1: string = 'FLOOR4_8';  // end of DOOM Episode 1
+      bgflatE2: string = 'SFLR6_1';   // end of DOOM Episode 2
+      bgflatE3: string = 'MFLR8_4';   // end of DOOM Episode 3
+      bgflatE4: string = 'MFLR8_3';   // end of DOOM Episode 4
+      bgflat06: string = 'SLIME16';   // DOOM2 after MAP06
+      bgflat11: string = 'RROCK14';   // DOOM2 after MAP11
+      bgflat20: string = 'RROCK07';   // DOOM2 after MAP20
+      bgflat30: string = 'RROCK17';   // DOOM2 after MAP30
+      bgflat15: string = 'RROCK13';   // DOOM2 going MAP15 to MAP31
+      bgflat31: string = 'RROCK19';   // DOOM2 going MAP31 to MAP32
+      bgcastcall: string = 'BOSSBACK';// Panel behind cast call
   public
     //==============================================================================
     //
@@ -170,15 +174,13 @@ type
       castonmelee: integer;
       castattacking: boolean;
       laststage: integer;
+      finaletext: string;
+      finaleflat: string;
   end;
 
 const
   TEXTSPEED = 3;
   TEXTWAIT = 250;
-
-var
-  finaletext: string;
-  finaleflat: string;
 
 type
   /// <summary>
@@ -255,8 +257,8 @@ begin
     exit;
   end;
 
-  finaletext := '';
-  finaleflat := '';
+  TFinaleData.finaletext := '';
+  TFinaleData.finaleflat := '';
 
   if (TGameSession.GameMapInfo <> nil) and (TGameSession.GameMapInfo.intermusicnum > 0) then
   begin
@@ -278,23 +280,23 @@ begin
         case TGameSession.GameEpisode of
           1:
             begin
-              finaleflat := bgflatE1;
-              finaletext := TDoomTexts.E1TEXT;
+              TFinaleData.finaleflat := TFinaleRoutines.bgflatE1;
+              TFinaleData.finaletext := TDoomTexts.E1TEXT;
             end;
           2:
             begin
-              finaleflat := bgflatE2;
-              finaletext := TDoomTexts.E2TEXT;
+              TFinaleData.finaleflat := TFinaleRoutines.bgflatE2;
+              TFinaleData.finaletext := TDoomTexts.E2TEXT;
             end;
           3:
             begin
-              finaleflat := bgflatE3;
-              finaletext := TDoomTexts.E3TEXT;
+              TFinaleData.finaleflat := TFinaleRoutines.bgflatE3;
+              TFinaleData.finaletext := TDoomTexts.E3TEXT;
             end;
           4:
             begin
-              finaleflat := bgflatE4;
-              finaletext := TDoomTexts.E4TEXT;
+              TFinaleData.finaleflat := TFinaleRoutines.bgflatE4;
+              TFinaleData.finaletext := TDoomTexts.E4TEXT;
             end;
         else
           // Ouch.
@@ -308,62 +310,62 @@ begin
         case TGameSession.GameMap of
           6:
             begin
-              finaleflat := bgflat06;
+              TFinaleData.finaleflat := TFinaleRoutines.bgflat06;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := TDoomTexts.T1TEXT;
-                pack_plutonia: finaletext := TDoomTexts.P1TEXT;
+                pack_tnt: TFinaleData.finaletext := TDoomTexts.T1TEXT;
+                pack_plutonia: TFinaleData.finaletext := TDoomTexts.P1TEXT;
               else
-                finaletext := TDoomTexts.C1TEXT;
+                TFinaleData.finaletext := TDoomTexts.C1TEXT;
               end;
             end;
          11:
             begin
-              finaleflat := bgflat11;
+              TFinaleData.finaleflat := TFinaleRoutines.bgflat11;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := TDoomTexts.T2TEXT;
-                pack_plutonia: finaletext := TDoomTexts.P2TEXT;
+                pack_tnt: TFinaleData.finaletext := TDoomTexts.T2TEXT;
+                pack_plutonia: TFinaleData.finaletext := TDoomTexts.P2TEXT;
               else
-                finaletext := TDoomTexts.C2TEXT;
+                TFinaleData.finaletext := TDoomTexts.C2TEXT;
               end;
             end;
          20:
             begin
-              finaleflat := bgflat20;
+              TFinaleData.finaleflat := TFinaleRoutines.bgflat20;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := TDoomTexts.T3TEXT;
-                pack_plutonia: finaletext := TDoomTexts.P3TEXT;
+                pack_tnt: TFinaleData.finaletext := TDoomTexts.T3TEXT;
+                pack_plutonia: TFinaleData.finaletext := TDoomTexts.P3TEXT;
               else
-                finaletext := TDoomTexts.C3TEXT;
+                TFinaleData.finaletext := TDoomTexts.C3TEXT;
               end;
             end;
          30:
             begin
-              finaleflat := bgflat30;
+              TFinaleData.finaleflat := TFinaleRoutines.bgflat30;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := TDoomTexts.T4TEXT;
-                pack_plutonia: finaletext := TDoomTexts.P4TEXT;
+                pack_tnt: TFinaleData.finaletext := TDoomTexts.T4TEXT;
+                pack_plutonia: TFinaleData.finaletext := TDoomTexts.P4TEXT;
               else
-                finaletext := TDoomTexts.C4TEXT;
+                TFinaleData.finaletext := TDoomTexts.C4TEXT;
               end;
             end;
          15:
             begin
-              finaleflat := bgflat15;
+              TFinaleData.finaleflat := TFinaleRoutines.bgflat15;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := TDoomTexts.T5TEXT;
-                pack_plutonia: finaletext := TDoomTexts.P5TEXT;
+                pack_tnt: TFinaleData.finaletext := TDoomTexts.T5TEXT;
+                pack_plutonia: TFinaleData.finaletext := TDoomTexts.P5TEXT;
               else
-                finaletext := TDoomTexts.C5TEXT;
+                TFinaleData.finaletext := TDoomTexts.C5TEXT;
               end;
             end;
          31:
             begin
-              finaleflat := bgflat31;
+              TFinaleData.finaleflat := TFinaleRoutines.bgflat31;
               case TGameStatState.gamemission of
-                pack_tnt: finaletext := TDoomTexts.T6TEXT;
-                pack_plutonia: finaletext := TDoomTexts.P6TEXT;
+                pack_tnt: TFinaleData.finaletext := TDoomTexts.T6TEXT;
+                pack_plutonia: TFinaleData.finaletext := TDoomTexts.P6TEXT;
               else
-                finaletext := TDoomTexts.C6TEXT;
+                TFinaleData.finaletext := TDoomTexts.C6TEXT;
               end;
             end;
         else
@@ -374,8 +376,8 @@ begin
     begin
       if not mus_changed then
         TSoundRoutines.S_ChangeMusic(Ord(mus_read_m), true);
-      finaleflat := 'F_SKY1'; // Not used anywhere else.
-      finaletext := TDoomTexts.C1TEXT;   // FIXME - other text, music?
+      TFinaleData.finaleflat := 'F_SKY1'; // Not used anywhere else.
+      TFinaleData.finaletext := TDoomTexts.C1TEXT;   // FIXME - other text, music?
     end;
   end;
 
@@ -384,18 +386,18 @@ begin
   if TGameSession.GameMapInfo <> nil then
   begin
     if (TGameSession.GameMapInfo.intertextsecret[0] <> #0) and TGameSession.SecretExit and (TGameSession.GameMapInfo.intertextsecret[0] <> '-') then // '-' means that any default intermission was cleared.
-      finaletext := TEngineMapInfoRecords.BigStringToString(TGameSession.GameMapInfo.intertextsecret)
+      TFinaleData.finaletext := TEngineMapInfoRecords.BigStringToString(TGameSession.GameMapInfo.intertextsecret)
     else if (TGameSession.GameMapInfo.intertext[0] <> #0) and  not TGameSession.SecretExit and (TGameSession.GameMapInfo.intertext[0] <> '-') then // '-' means that any default intermission was cleared.
-      finaletext := TEngineMapInfoRecords.BigStringToString(TGameSession.GameMapInfo.intertext);
+      TFinaleData.finaletext := TEngineMapInfoRecords.BigStringToString(TGameSession.GameMapInfo.intertext);
 
-    if finaletext = '' then
-      finaletext := 'The End';  // this is to avoid a crash on a missing text in the last map.
+    if TFinaleData.finaletext = '' then
+      TFinaleData.finaletext := 'The End';  // this is to avoid a crash on a missing text in the last map.
 
     if TGameSession.GameMapInfo.interbackdrop <> '' then
-      finaleflat := string(TGameSession.GameMapInfo.interbackdrop);
+      TFinaleData.finaleflat := string(TGameSession.GameMapInfo.interbackdrop);
 
-    if finaleflat = '' then
-      finaleflat := 'FLOOR4_8'; // use a single fallback for all maps.
+    if TFinaleData.finaleflat = '' then
+      TFinaleData.finaleflat := 'FLOOR4_8'; // use a single fallback for all maps.
 
     TFinaleData.using_FMI := true;
   end;
@@ -493,7 +495,7 @@ begin
     exit;
   end;
 
-  if (TFinaleData.finalestage = 0) and (TFinaleData.finalecount > Length(finaletext) * TEXTSPEED + TEXTWAIT) then
+  if (TFinaleData.finalestage = 0) and (TFinaleData.finalecount > Length(TFinaleData.finaletext) * TEXTSPEED + TEXTWAIT) then
   begin
     if TFinaleData.using_FMI then
       TFinaleLocalRoutines.FMI_Ticker
@@ -527,7 +529,7 @@ var
   cy: integer;
 begin
   // erase the entire screen to a tiled background
-  bkok := TVideoRoutines.V_TileScreen8(finaleflat, SCN_TMP);
+  bkok := TVideoRoutines.V_TileScreen8(TFinaleData.finaleflat, SCN_TMP);
 
   if not bkok then
     TDelphiRoutines.ZeroMemory(@screens[SCN_TMP, 0], TVideoRoutines.V_ScreensSize(SCN_TMP));
@@ -535,7 +537,7 @@ begin
   // draw some of the text onto the screen
   cx := 10;
   cy := 10;
-  ch := finaletext;
+  ch := TFinaleData.finaletext;
   len := Length(ch);
 
   count := (TFinaleData.finalecount - 10) div TEXTSPEED;
@@ -592,7 +594,7 @@ begin
     exit;
   wipegamestate := -1;    // force a screen wipe
   TFinaleData.castnum := 0;
-  TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+  TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
   TFinaleData.casttics := TFinaleData.caststate.tics;
   TFinaleData.castdeath := false;
   TFinaleData.finalestage := 2;
@@ -621,11 +623,11 @@ begin
     // switch from deathstate to next monster
     inc(TFinaleData.castnum);
     TFinaleData.castdeath := false;
-    if castorder[TFinaleData.castnum].name = '' then
+    if TFinaleRoutines.castorder[TFinaleData.castnum].name = '' then
       TFinaleData.castnum := 0;
-    if mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seesound <> 0 then
-      TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seesound);
-    TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+    if mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seesound <> 0 then
+      TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seesound);
+    TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
     TFinaleData.castframes := 0;
   end
   else
@@ -635,7 +637,7 @@ begin
     begin
       TFinaleData.castattacking := false;
       TFinaleData.castframes := 0;
-      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
       TFinaleData.casttics := TFinaleData.caststate.tics;
       if TFinaleData.casttics = -1 then
         TFinaleData.casttics := 15;
@@ -685,27 +687,27 @@ begin
     // go into attack frame
     TFinaleData.castattacking := true;
     if TFinaleData.castonmelee <> 0 then
-      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].meleestate]
+      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate]
     else
-      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].missilestate];
+      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate];
     TFinaleData.castonmelee := TFinaleData.castonmelee xor 1;
     if TFinaleData.caststate = @states[Ord(S_NULL)] then
     begin
       if TFinaleData.castonmelee <> 0 then
-        TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].meleestate]
+        TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].meleestate]
       else
-        TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].missilestate];
+        TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].missilestate];
     end;
   end;
 
   if TFinaleData.castattacking then
   begin
     if (TFinaleData.castframes = 24) or
-       (TFinaleData.caststate = @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate]) then
+       (TFinaleData.caststate = @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate]) then
     begin
       TFinaleData.castattacking := false;
       TFinaleData.castframes := 0;
-      TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].seestate];
+      TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].seestate];
     end;
   end;
 
@@ -735,12 +737,12 @@ begin
 
   // go into death frame
   TFinaleData.castdeath := true;
-  TFinaleData.caststate := @states[mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].deathstate];
+  TFinaleData.caststate := @states[mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathstate];
   TFinaleData.casttics := TFinaleData.caststate.tics;
   TFinaleData.castframes := 0;
   TFinaleData.castattacking := false;
-  if mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].deathsound <> 0 then
-    TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(castorder[TFinaleData.castnum]._type)].deathsound);
+  if mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathsound <> 0 then
+    TSoundRoutines.S_StartSound(nil, mobjinfo[Ord(TFinaleRoutines.castorder[TFinaleData.castnum]._type)].deathsound);
 
   result := true;
 end;
@@ -814,9 +816,9 @@ var
   patch: Ppatch_t;
 begin
   // erase the entire screen to a background
-  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(bgcastcall);
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(TFinaleRoutines.bgcastcall);
 
-  F_CastPrint(castorder[TFinaleData.castnum].name);
+  F_CastPrint(TFinaleRoutines.castorder[TFinaleData.castnum].name);
 
   // draw the current frame in the middle of the screen
   sprdef := @TRendererThings.sprites[TFinaleData.caststate.sprite];
@@ -1016,59 +1018,59 @@ begin
 end;
 
 initialization
-  castorder[0].name := CC_ZOMBIE;
-  castorder[0]._type := MT_POSSESSED;
+  TFinaleRoutines.castorder[0].name := CC_ZOMBIE;
+  TFinaleRoutines.castorder[0]._type := MT_POSSESSED;
 
-  castorder[1].name := CC_SHOTGUN;
-  castorder[1]._type := MT_SHOTGUY;
+  TFinaleRoutines.castorder[1].name := CC_SHOTGUN;
+  TFinaleRoutines.castorder[1]._type := MT_SHOTGUY;
 
-  castorder[2].name := CC_HEAVY;
-  castorder[2]._type := MT_CHAINGUY;
+  TFinaleRoutines.castorder[2].name := CC_HEAVY;
+  TFinaleRoutines.castorder[2]._type := MT_CHAINGUY;
 
-  castorder[3].name := CC_IMP;
-  castorder[3]._type := MT_TROOP;
+  TFinaleRoutines.castorder[3].name := CC_IMP;
+  TFinaleRoutines.castorder[3]._type := MT_TROOP;
 
-  castorder[4].name := CC_DEMON;
-  castorder[4]._type := MT_SERGEANT;
+  TFinaleRoutines.castorder[4].name := CC_DEMON;
+  TFinaleRoutines.castorder[4]._type := MT_SERGEANT;
 
-  castorder[5].name := CC_LOST;
-  castorder[5]._type := MT_SKULL;
+  TFinaleRoutines.castorder[5].name := CC_LOST;
+  TFinaleRoutines.castorder[5]._type := MT_SKULL;
 
-  castorder[6].name := CC_CACO;
-  castorder[6]._type := MT_HEAD;
+  TFinaleRoutines.castorder[6].name := CC_CACO;
+  TFinaleRoutines.castorder[6]._type := MT_HEAD;
 
-  castorder[7].name := CC_HELL;
-  castorder[7]._type := MT_KNIGHT;
+  TFinaleRoutines.castorder[7].name := CC_HELL;
+  TFinaleRoutines.castorder[7]._type := MT_KNIGHT;
 
-  castorder[8].name := CC_BARON;
-  castorder[8]._type := MT_BRUISER;
+  TFinaleRoutines.castorder[8].name := CC_BARON;
+  TFinaleRoutines.castorder[8]._type := MT_BRUISER;
 
-  castorder[9].name := CC_ARACH;
-  castorder[9]._type := MT_BABY;
+  TFinaleRoutines.castorder[9].name := CC_ARACH;
+  TFinaleRoutines.castorder[9]._type := MT_BABY;
 
-  castorder[10].name := CC_PAIN;
-  castorder[10]._type := MT_PAIN;
+  TFinaleRoutines.castorder[10].name := CC_PAIN;
+  TFinaleRoutines.castorder[10]._type := MT_PAIN;
 
-  castorder[11].name := CC_REVEN;
-  castorder[11]._type := MT_UNDEAD;
+  TFinaleRoutines.castorder[11].name := CC_REVEN;
+  TFinaleRoutines.castorder[11]._type := MT_UNDEAD;
 
-  castorder[12].name := CC_MANCU;
-  castorder[12]._type := MT_FATSO;
+  TFinaleRoutines.castorder[12].name := CC_MANCU;
+  TFinaleRoutines.castorder[12]._type := MT_FATSO;
 
-  castorder[13].name := CC_ARCH;
-  castorder[13]._type := MT_VILE;
+  TFinaleRoutines.castorder[13].name := CC_ARCH;
+  TFinaleRoutines.castorder[13]._type := MT_VILE;
 
-  castorder[14].name := CC_SPIDER;
-  castorder[14]._type := MT_SPIDER;
+  TFinaleRoutines.castorder[14].name := CC_SPIDER;
+  TFinaleRoutines.castorder[14]._type := MT_SPIDER;
 
-  castorder[15].name := CC_CYBER;
-  castorder[15]._type := MT_CYBORG;
+  TFinaleRoutines.castorder[15].name := CC_CYBER;
+  TFinaleRoutines.castorder[15]._type := MT_CYBORG;
 
-  castorder[16].name := CC_HERO;
-  castorder[16]._type := MT_PLAYER;
+  TFinaleRoutines.castorder[16].name := CC_HERO;
+  TFinaleRoutines.castorder[16]._type := MT_PLAYER;
 
-  castorder[17].name := '';
-  castorder[17]._type := mobjtype_t(0);
+  TFinaleRoutines.castorder[17].name := '';
+  TFinaleRoutines.castorder[17]._type := mobjtype_t(0);
 
   TFinaleData.laststage := 0;
 

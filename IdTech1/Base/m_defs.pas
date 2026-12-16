@@ -297,7 +297,7 @@ const
 {$IFDEF DOOM}
 
     (name: 'p_confcoloredblood';
-     booleanlocation: @p_confcoloredblood;
+     booleanlocation: @TMapRoutines.p_confcoloredblood;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1106,7 +1106,7 @@ const
      _type: tBoolean),
 
     (name: 'continueafterplayerdeath';
-     booleanlocation: @continueafterplayerdeath;
+     booleanlocation: @TDoomMonsterActions.continueafterplayerdeath;
      setable: DFS_SINGLEPLAYER;
      defaultsvalue: '';
      defaultivalue: 0;

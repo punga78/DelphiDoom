@@ -2003,7 +2003,7 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-spawnmask');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
-    spawnmask := TDelphiRoutines.atoi(myargv[p + 1]);
+    TMobjRoutines.spawnmask := TDelphiRoutines.atoi(myargv[p + 1]);
 
   TGameSession.OldCompatibilityMode := TGameSession.CompatibilityMode;
 

@@ -25,9 +25,6 @@ uses
 // Data.
   sounddata;
 
-var
-  continueafterplayerdeath: boolean;
-
 type
   /// <summary>
   ///   What Doom does in the enemy code of p_enemy (issue #185, step 2f-4). The routines that
@@ -66,6 +63,9 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TDoomMonsterActions = class sealed
+  public
+    class var
+      continueafterplayerdeath: boolean;
   public
     //==============================================================================
     //
@@ -731,7 +731,7 @@ var
   dist: fixed_t;
   initial: boolean;
 begin
-  if continueafterplayerdeath then
+  if TDoomMonsterActions.continueafterplayerdeath then
     if not TGameSession.NetGame and (TGameSession.Players[0].health <= 0) then
     begin
       result := TFriendRoutines.P_LookForMonsters(actor);

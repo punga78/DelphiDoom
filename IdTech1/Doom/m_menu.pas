@@ -6355,7 +6355,7 @@ begin
   pmi.name := '!Colored blood for vanilla monsters';
   pmi.cmd := 'p_confcoloredblood';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @p_confcoloredblood;
+  pmi.pBoolVal := @TMapRoutines.p_confcoloredblood;
   pmi.alphaKey := 'c';
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -7462,7 +7462,7 @@ begin
   pmi.name := '!Monsters fight after player death';
   pmi.cmd := 'continueafterplayerdeath';
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
-  pmi.pBoolVal := @continueafterplayerdeath;
+  pmi.pBoolVal := @TDoomMonsterActions.continueafterplayerdeath;
   pmi.alphaKey := 'f';
 
   inc(pmi);

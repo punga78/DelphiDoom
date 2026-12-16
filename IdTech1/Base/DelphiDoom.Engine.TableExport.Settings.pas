@@ -119,22 +119,22 @@ function TEngineExportSettings.Misc(AIndex: Integer): Integer;
 begin
 {$IFDEF DOOM}
   case AIndex of
-    0: Result := p_maxhealth;
-    1: Result := p_soulspherehealth;
-    2: Result := p_megaspherehealth;
-    3: Result := p_medikithealth;
-    4: Result := p_stimpackhealth;
-    5: Result := p_bonushealth;
-    6: Result := p_maxarmor;
-    7: Result := p_greenarmorclass;
-    8: Result := p_bluearmorclass;
+    0: Result := TInterRoutines.p_maxhealth;
+    1: Result := TInterRoutines.p_soulspherehealth;
+    2: Result := TInterRoutines.p_megaspherehealth;
+    3: Result := TInterRoutines.p_medikithealth;
+    4: Result := TInterRoutines.p_stimpackhealth;
+    5: Result := TInterRoutines.p_bonushealth;
+    6: Result := TInterRoutines.p_maxarmor;
+    7: Result := TInterRoutines.p_greenarmorclass;
+    8: Result := TInterRoutines.p_bluearmorclass;
     9: Result := p_initialbullets;
-    10: Result := p_bfgcells;
+    10: Result := TDoomWeaponActions.p_bfgcells;
     11: Result := p_idfaarmor;
     12: Result := p_idfaarmorclass;
     13: Result := p_idkfaarmor;
     14: Result := p_idkfaarmorclass;
-    15: Result := p_maxsoulsphere;
+    15: Result := TInterRoutines.p_maxsoulsphere;
   else
     Result := 0;
   end;

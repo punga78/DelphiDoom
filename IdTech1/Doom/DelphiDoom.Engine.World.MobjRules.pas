@@ -232,15 +232,16 @@ type
     class procedure FootClipOnFloor(mobj: Pmobj_t; sec: Psector_t); static;
   end;
 
-var
-  spawnmask: Cardinal = $FFFFFFFF;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMobjRoutines = class sealed
+  public
+    // Typed constant made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old variable
+    const
+      spawnmask: Cardinal = $FFFFFFFF;
   public
     //==============================================================================
     //
@@ -750,7 +751,7 @@ end;
 
 class procedure TMobjGameRules.MapThingPrologue(mthing: Pmapthing_t);
 begin
-  mthing.options := mthing.options and spawnmask;
+  mthing.options := mthing.options and TMobjRoutines.spawnmask;
 end;
 
 class function TMobjGameRules.IgnoresMapThing(mthing: Pmapthing_t): boolean;

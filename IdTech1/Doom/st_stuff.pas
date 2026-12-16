@@ -902,7 +902,7 @@ class procedure TStatusBarLocalRoutines.ST_RefreshBackground;
 begin
   if st_statusbaron then
   begin
-    if wide_stbar = 426 then
+    if TStatusLibRoutines.wide_stbar = 426 then
       TVideoRoutines.V_DrawPatch(ST_X, 0, SCN_ST426, TStatusBarData.sbar, false)
     else
     begin
@@ -922,7 +922,7 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_FinishRefresh;
 begin
-  if wide_stbar = 426 then
+  if TStatusLibRoutines.wide_stbar = 426 then
     TVideoRoutines.V_CopyRect(ST_X, 0, SCN_ST426, ST_WIDTH426, ST_HEIGHT, ST_X, ST_Y, SCN_FG, true)
   else
     TVideoRoutines.V_CopyRect(ST_X, 0, SCN_ST, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y, SCN_FG, true);
@@ -1391,7 +1391,7 @@ begin
 
   // must redirect the pointer if the ready weapon has changed.
   if weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo = am_noammo then
-    TStatusBarData.w_ready.num := @largeammo
+    TStatusBarData.w_ready.num := @TStatusLibRoutines.largeammo
   else
     TStatusBarData.w_ready.num := @TStatusBarData.plyr.ammo[Ord(weaponinfo[Ord(TStatusBarData.plyr.readyweapon)].ammo)];
 
@@ -1584,7 +1584,7 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_RefreshBackgroundSmall;
 begin
-  if wide_stbar = 426 then
+  if TStatusLibRoutines.wide_stbar = 426 then
     TRendererDraw.R_VideoBlanc(SCN_ST426, 0, ST_WIDTH426 * ST_HEIGHT)
   else
     TRendererDraw.R_VideoBlanc(SCN_ST, 0, ST_WIDTH * ST_HEIGHT);
@@ -1617,7 +1617,7 @@ end;
 //==============================================================================
 class procedure TStatusBarLocalRoutines.ST_FinishRefreshSmall;
 begin
-  if wide_stbar = 426 then
+  if TStatusLibRoutines.wide_stbar = 426 then
     TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_ST426, ST_WIDTH426, ST_HEIGHT, 0, ST_Y, SCN_FG, true)
   else
     TVideoRoutines.V_CopyRectTransparent(0, 0, SCN_ST, ST_WIDTH, ST_HEIGHT, 0, ST_Y, SCN_FG, true);
@@ -1773,12 +1773,12 @@ begin
     TStatusBarData.sbar := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
     lump :=  TWadRoutines.W_CheckNumForName('STMBARR');
     TStatusBarData.sbar2 := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-    wide_stbar := 320;
+    TStatusLibRoutines.wide_stbar := 320;
   end
   else
   begin
     TStatusBarData.sbar := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-    wide_stbar := TStatusBarData.sbar.width;
+    TStatusLibRoutines.wide_stbar := TStatusBarData.sbar.width;
   end;
 
 // JVAL

@@ -186,15 +186,17 @@ type
     class procedure CrushBlood(thing: Pmobj_t); static;
   end;
 
-var
-  p_confcoloredblood: boolean = true;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #185,
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMapRoutines = class sealed
+  public
+    // Typed constant made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old variable,
+    // m_defs keeps its address
+    const
+      p_confcoloredblood: boolean = true;
   public
     //==============================================================================
     // P_CheckForPushSpecial
@@ -1043,7 +1045,7 @@ begin
       if TGameSession.DemoPlayback or TGameSession.DemoRecording then
         confcoloredblood := true
       else
-        confcoloredblood := p_confcoloredblood;
+        confcoloredblood := TMapRoutines.p_confcoloredblood;
       if (th.flags2_ex and MF2_EX_BLUEBLOOD <> 0) or (confcoloredblood and (th.flags3_ex and MF3_EX_CONFBLUEBLOOD <> 0)) then
         result := bt_blue
       else if (th.flags2_ex and MF2_EX_GREENBLOOD <> 0) or (confcoloredblood and (th.flags3_ex and MF3_EX_CONFGREENBLOOD <> 0)) then

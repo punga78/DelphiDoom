@@ -31,10 +31,6 @@ const
   FF_FULLBRIGHT = $8000; // flag in thing->frame
   FF_FRAMEMASK = $7fff;
 
-var
-// plasma cells for a bfg attack
-  p_bfgcells: integer = 40;
-
 type
   /// <summary>
   ///   What Doom does in the weapon sprite code of p_pspr (issue #185, step 2f-3). The routines that
@@ -65,6 +61,11 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TDoomWeaponActions = class sealed
+  public
+    // Typed constant made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old variable
+    const
+      // plasma cells for a bfg attack
+      p_bfgcells: integer = 40;
   public
     //==============================================================================
     //
@@ -253,11 +254,7 @@ uses
 // default.cfg are stored. These values represent the keys used   // phares
 // in DOOM2 to bring up the weapon, i.e. 6 = plasma gun. These    //    |
 // are NOT the wp_* constants.                                    //    V
-var
-  weapon_preferences: array[0..1] of array [0..Ord(NUMWEAPONS)] of integer = (
-    (6, 9, 4, 3, 2, 8, 5, 7, 1, 0),  // !compatibility preferences
-    (6, 9, 4, 3, 2, 8, 5, 7, 1, 0)   //  compatibility preferences
-  );
+// They are TWeaponLocalActions.weapon_preferences.
 
 type
   /// <summary>
@@ -265,6 +262,25 @@ type
   ///   (issue #185, wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TWeaponLocalActions = class sealed
+  public
+    // Typed constants made writable by the {$J+} of Doom32.inc (issue #279): initialized data as the old variables
+    const
+      weapon_preferences: array[0..1] of array [0..Ord(NUMWEAPONS)] of integer = (
+        (6, 9, 4, 3, 2, 8, 5, 7, 1, 0),  // !compatibility preferences
+        (6, 9, 4, 3, 2, 8, 5, 7, 1, 0)   //  compatibility preferences
+      );
+      // Weapons recoil, amount depending on the weapon (phares)
+      recoil_values: array[0..Ord(NUMWEAPONS) - 1] of integer = ( // phares
+        10, // wp_fist
+        10, // wp_pistol
+        30, // wp_shotgun
+        10, // wp_chaingun
+        100,// wp_missile
+        20, // wp_plasma
+        100,// wp_bfg
+        0,  // wp_chainsaw
+        80  // wp_supershotgun
+      );
   public
     class function P_SwitchWeaponMBF21(player: Pplayer_t): weapontype_t; static;
     class procedure P_SubtractAmmo(player: Pplayer_t; const vanilla_amount: integer); static;
@@ -293,7 +309,7 @@ begin
   for i := 0 to Ord(NUMWEAPONS) do
   begin
     checkweapon := wp_nochange;
-    case weapon_preferences[0][i] of
+    case TWeaponLocalActions.weapon_preferences[0][i] of
       1:
         if player.powers[Ord(pw_strength)] <> 0 then // allow chainsaw override
           checkweapon := wp_fist;
@@ -381,7 +397,7 @@ begin
   if weaponinfo[Ord(player.readyweapon)].intflags and WIF_ENABLEAPS <> 0 then
     count := weaponinfo[Ord(player.readyweapon)].ammopershot
   else if player.readyweapon = wp_bfg then
-    count := p_bfgcells
+    count := TDoomWeaponActions.p_bfgcells
   else if player.readyweapon = wp_supershotgun then
     count := 2 // Double barrel.
   else
@@ -424,7 +440,7 @@ begin
               (player.ammo[Ord(am_misl)] <> 0) then
         player.pendingweapon := wp_missile
       else if (player.weaponowned[Ord(wp_bfg)] <> 0) and
-              (player.ammo[Ord(am_cell)] > p_bfgcells) and
+              (player.ammo[Ord(am_cell)] > TDoomWeaponActions.p_bfgcells) and
               (gamemode <> shareware) then
         player.pendingweapon := wp_bfg
       else
@@ -580,19 +596,7 @@ end;
 // was moved here so the recoil could be synched with the
 // muzzle flash, rather than the pressing of the trigger.
 // The BFG delay caused this to be necessary.
-
-var
-  recoil_values: array[0..Ord(NUMWEAPONS) - 1] of integer = ( // phares
-    10, // wp_fist
-    10, // wp_pistol
-    30, // wp_shotgun
-    10, // wp_chaingun
-    100,// wp_missile
-    20, // wp_plasma
-    100,// wp_bfg
-    0,  // wp_chainsaw
-    80  // wp_supershotgun
-  );
+// The amounts are TWeaponLocalActions.recoil_values.
 
 //==============================================================================
 //
@@ -608,7 +612,7 @@ begin
   if player.mo.flags and MF_NOCLIP = 0 then
     if player.mo.flags4_ex and MF4_EX_RECOIL <> 0 then
       TPlayerThinkRoutines.P_Thrust(player, ANG180 + player.mo.angle,
-               2048 * recoil_values[Ord(player.readyweapon)]);  // phares
+               2048 * TWeaponLocalActions.recoil_values[Ord(player.readyweapon)]);  // phares
 end;
 
 //==============================================================================
@@ -740,7 +744,7 @@ end;
 //==============================================================================
 class procedure TDoomWeaponActions.A_FireBFG(player: Pplayer_t; psp: Ppspdef_t);
 begin
-  TWeaponLocalActions.P_SubtractAmmo(player, p_bfgcells);
+  TWeaponLocalActions.P_SubtractAmmo(player, TDoomWeaponActions.p_bfgcells);
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_BFG));
 end;
 

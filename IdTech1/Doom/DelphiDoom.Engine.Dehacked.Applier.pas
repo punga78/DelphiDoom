@@ -755,27 +755,27 @@ var
       case ent.Field of
         0:
           begin
-            p_maxhealth := ent.Number;
+            TInterRoutines.p_maxhealth := ent.Number;
             if not did_max_soulsphere then
-              p_maxsoulsphere := ent.Number;
+              TInterRoutines.p_maxsoulsphere := ent.Number;
           end;
-        1: p_soulspherehealth := ent.Number;
-        2: p_megaspherehealth := ent.Number;
-        3: p_medikithealth := ent.Number;
-        4: p_stimpackhealth := ent.Number;
-        5: p_bonushealth := ent.Number;
-        6: p_maxarmor := ent.Number;
-        7: p_greenarmorclass := ent.Number;
-        8: p_bluearmorclass := ent.Number;
+        1: TInterRoutines.p_soulspherehealth := ent.Number;
+        2: TInterRoutines.p_megaspherehealth := ent.Number;
+        3: TInterRoutines.p_medikithealth := ent.Number;
+        4: TInterRoutines.p_stimpackhealth := ent.Number;
+        5: TInterRoutines.p_bonushealth := ent.Number;
+        6: TInterRoutines.p_maxarmor := ent.Number;
+        7: TInterRoutines.p_greenarmorclass := ent.Number;
+        8: TInterRoutines.p_bluearmorclass := ent.Number;
         9: p_initialbullets := ent.Number;
-       10: p_bfgcells := ent.Number;
+       10: TDoomWeaponActions.p_bfgcells := ent.Number;
        11: p_idfaarmor := ent.Number;
        12: p_idfaarmorclass := ent.Number;
        13: p_idkfaarmor := ent.Number;
        14: p_idkfaarmorclass := ent.Number;
        15:
         begin
-          p_maxsoulsphere := ent.Number;
+          TInterRoutines.p_maxsoulsphere := ent.Number;
           did_max_soulsphere := True;
         end;
       end;

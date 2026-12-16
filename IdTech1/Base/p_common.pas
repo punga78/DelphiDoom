@@ -8896,7 +8896,7 @@ begin
   end
   else if mx = 1 then
     mx :=
-{$IFDEF DOOM}p_soulspherehealth
+{$IFDEF DOOM}TInterRoutines.p_soulspherehealth
 {$ELSE}100
 {$ENDIF};
 
