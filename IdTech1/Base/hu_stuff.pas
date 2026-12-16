@@ -44,6 +44,7 @@ uses
   d_englsh,
 {$ENDIF}
   r_defs,
+  DelphiDoom.Engine.GameTexts.Types,
   DelphiDoom.Hud.Intf,
   DelphiDoom.Engine.Hud.Intf,
   DelphiDoom.Engine.Renderer.Hud.Intf;
@@ -922,56 +923,25 @@ initialization
   // the names of the maps, the chat macros and the keys of the players of Strife are initialized in the
   // declarations above (issue #185, wave 12); what stays here are the typed constants, which are not constant
   // expressions
-  // the texts of Doom are in TDoomTexts (issue #278); Heretic and Hexen still have the variables
 {$IF DEFINED(STRIFE)}
-  player_names[0] := TStrifeTexts.HUSTR_PLAYER1;
-  player_names[1] := TStrifeTexts.HUSTR_PLAYER2;
-  player_names[2] := TStrifeTexts.HUSTR_PLAYER3;
-  player_names[3] := TStrifeTexts.HUSTR_PLAYER4;
-  player_names[4] := TStrifeTexts.HUSTR_PLAYER5;
-  player_names[5] := TStrifeTexts.HUSTR_PLAYER6;
-  player_names[6] := TStrifeTexts.HUSTR_PLAYER7;
-  player_names[7] := TStrifeTexts.HUSTR_PLAYER8;
-{$ELSEIF DEFINED(DOOM)}
-  player_names[0] := TDoomTexts.HUSTR_PLRGREEN;
-  player_names[1] := TDoomTexts.HUSTR_PLRINDIGO;
-  player_names[2] := TDoomTexts.HUSTR_PLRBROWN;
-  player_names[3] := TDoomTexts.HUSTR_PLRRED;
-
-  destination_keys[0] := TDoomTexts.HUSTR_KEYGREEN;
-  destination_keys[1] := TDoomTexts.HUSTR_KEYINDIGO;
-  destination_keys[2] := TDoomTexts.HUSTR_KEYBROWN;
-  destination_keys[3] := TDoomTexts.HUSTR_KEYRED;
-{$ELSEIF DEFINED(HERETIC)}
-  player_names[0] := THereticTexts.HUSTR_PLRGREEN;
-  player_names[1] := THereticTexts.HUSTR_PLRINDIGO;
-  player_names[2] := THereticTexts.HUSTR_PLRBROWN;
-  player_names[3] := THereticTexts.HUSTR_PLRRED;
-
-  destination_keys[0] := THereticTexts.HUSTR_KEYGREEN;
-  destination_keys[1] := THereticTexts.HUSTR_KEYINDIGO;
-  destination_keys[2] := THereticTexts.HUSTR_KEYBROWN;
-  destination_keys[3] := THereticTexts.HUSTR_KEYRED;
-{$ELSEIF DEFINED(HEXEN)}
-  player_names[0] := THexenTexts.HUSTR_PLRGREEN;
-  player_names[1] := THexenTexts.HUSTR_PLRINDIGO;
-  player_names[2] := THexenTexts.HUSTR_PLRBROWN;
-  player_names[3] := THexenTexts.HUSTR_PLRRED;
-
-  destination_keys[0] := THexenTexts.HUSTR_KEYGREEN;
-  destination_keys[1] := THexenTexts.HUSTR_KEYINDIGO;
-  destination_keys[2] := THexenTexts.HUSTR_KEYBROWN;
-  destination_keys[3] := THexenTexts.HUSTR_KEYRED;
+  player_names[0] := TGameTexts.HUSTR_PLAYER1;
+  player_names[1] := TGameTexts.HUSTR_PLAYER2;
+  player_names[2] := TGameTexts.HUSTR_PLAYER3;
+  player_names[3] := TGameTexts.HUSTR_PLAYER4;
+  player_names[4] := TGameTexts.HUSTR_PLAYER5;
+  player_names[5] := TGameTexts.HUSTR_PLAYER6;
+  player_names[6] := TGameTexts.HUSTR_PLAYER7;
+  player_names[7] := TGameTexts.HUSTR_PLAYER8;
 {$ELSE}
-  player_names[0] := HUSTR_PLRGREEN;
-  player_names[1] := HUSTR_PLRINDIGO;
-  player_names[2] := HUSTR_PLRBROWN;
-  player_names[3] := HUSTR_PLRRED;
+  player_names[0] := TGameTexts.HUSTR_PLRGREEN;
+  player_names[1] := TGameTexts.HUSTR_PLRINDIGO;
+  player_names[2] := TGameTexts.HUSTR_PLRBROWN;
+  player_names[3] := TGameTexts.HUSTR_PLRRED;
 
-  destination_keys[0] := HUSTR_KEYGREEN;
-  destination_keys[1] := HUSTR_KEYINDIGO;
-  destination_keys[2] := HUSTR_KEYBROWN;
-  destination_keys[3] := HUSTR_KEYRED;
+  destination_keys[0] := TGameTexts.HUSTR_KEYGREEN;
+  destination_keys[1] := TGameTexts.HUSTR_KEYINDIGO;
+  destination_keys[2] := TGameTexts.HUSTR_KEYBROWN;
+  destination_keys[3] := TGameTexts.HUSTR_KEYRED;
 {$IFEND}
 
 end.

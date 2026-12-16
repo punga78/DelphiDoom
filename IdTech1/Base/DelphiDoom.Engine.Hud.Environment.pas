@@ -88,6 +88,7 @@ uses
   g_game,
   hu_stuff,
   m_menu,
+  DelphiDoom.Engine.GameTexts.Types,
 {$IF DEFINED(HERETIC)}
   h_strings
 {$ELSEIF DEFINED(HEXEN)}
@@ -205,68 +206,19 @@ end;
 
 function TEngineHudEnvironment.QueueFullMessage: string;
 begin
-  // the texts of Doom are in TDoomTexts (issue #278); the other games still have the variables
-{$IF DEFINED(DOOM)}
-  Result := TDoomTexts.HUSTR_MSGU;
-{$ELSEIF DEFINED(STRIFE)}
-  Result := TStrifeTexts.HUSTR_MSGU;
-{$ELSEIF DEFINED(HERETIC)}
-  Result := THereticTexts.HUSTR_MSGU;
-{$ELSEIF DEFINED(HEXEN)}
-  Result := THexenTexts.HUSTR_MSGU;
-{$ELSE}
-  Result := HUSTR_MSGU;
-{$IFEND}
+  Result := TGameTexts.HUSTR_MSGU;
 end;
 
 function TEngineHudEnvironment.TalkToSelfMessage(const ALevel: Integer): string;
 begin
-{$IF DEFINED(DOOM)}
   case ALevel of
-    1: Result := TDoomTexts.HUSTR_TALKTOSELF1;
-    2: Result := TDoomTexts.HUSTR_TALKTOSELF2;
-    3: Result := TDoomTexts.HUSTR_TALKTOSELF3;
-    4: Result := TDoomTexts.HUSTR_TALKTOSELF4;
+    1: Result := TGameTexts.HUSTR_TALKTOSELF1;
+    2: Result := TGameTexts.HUSTR_TALKTOSELF2;
+    3: Result := TGameTexts.HUSTR_TALKTOSELF3;
+    4: Result := TGameTexts.HUSTR_TALKTOSELF4;
   else
-    Result := TDoomTexts.HUSTR_TALKTOSELF5;
+    Result := TGameTexts.HUSTR_TALKTOSELF5;
   end;
-{$ELSEIF DEFINED(STRIFE)}
-  case ALevel of
-    1: Result := TStrifeTexts.HUSTR_TALKTOSELF1;
-    2: Result := TStrifeTexts.HUSTR_TALKTOSELF2;
-    3: Result := TStrifeTexts.HUSTR_TALKTOSELF3;
-    4: Result := TStrifeTexts.HUSTR_TALKTOSELF4;
-  else
-    Result := TStrifeTexts.HUSTR_TALKTOSELF5;
-  end;
-{$ELSEIF DEFINED(HERETIC)}
-  case ALevel of
-    1: Result := THereticTexts.HUSTR_TALKTOSELF1;
-    2: Result := THereticTexts.HUSTR_TALKTOSELF2;
-    3: Result := THereticTexts.HUSTR_TALKTOSELF3;
-    4: Result := THereticTexts.HUSTR_TALKTOSELF4;
-  else
-    Result := THereticTexts.HUSTR_TALKTOSELF5;
-  end;
-{$ELSEIF DEFINED(HEXEN)}
-  case ALevel of
-    1: Result := THexenTexts.HUSTR_TALKTOSELF1;
-    2: Result := THexenTexts.HUSTR_TALKTOSELF2;
-    3: Result := THexenTexts.HUSTR_TALKTOSELF3;
-    4: Result := THexenTexts.HUSTR_TALKTOSELF4;
-  else
-    Result := THexenTexts.HUSTR_TALKTOSELF5;
-  end;
-{$ELSE}
-  case ALevel of
-    1: Result := HUSTR_TALKTOSELF1;
-    2: Result := HUSTR_TALKTOSELF2;
-    3: Result := HUSTR_TALKTOSELF3;
-    4: Result := HUSTR_TALKTOSELF4;
-  else
-    Result := HUSTR_TALKTOSELF5;
-  end;
-{$IFEND}
 end;
 
 procedure TEngineHudEnvironment.PlayChatSound;
