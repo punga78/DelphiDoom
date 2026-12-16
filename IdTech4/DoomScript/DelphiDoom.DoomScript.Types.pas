@@ -158,6 +158,9 @@ implementation
 uses
   System.Math, DelphiDoom.IdLib.Text.Strings;
 
+const
+  SIdStrAppendAlreadyOverflowed = 'idStr::Append: already overflowed';
+
 class function TDoomScriptConvert.FloatToInt(const AValue: Single): Integer;
 begin
   if IsNan(AValue) or (AValue >= 2147483648.0) or (AValue <= -2147483904.0) then
@@ -376,7 +379,7 @@ begin
   while (LLength < DS_MAX_STRING_LEN) and (PByte(ADest + LLength)^ <> 0) do
     Inc(LLength);
   if LLength >= DS_MAX_STRING_LEN then
-    raise EDoomScriptError.Create('idStr::Append: already overflowed');
+    raise EDoomScriptError.Create(SIdStrAppendAlreadyOverflowed);
   CopyString(ADest + LLength, AText, DS_MAX_STRING_LEN - LLength);
 end;
 

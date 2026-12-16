@@ -155,6 +155,10 @@ type
 
 implementation
 
+const
+  SAMessageWithoutAHuffmanCoderCanOnly = 'A message without a Huffman coder can only be out of band';
+  SMSGCopyCanCopyIntoASmallerMsg = 'MSG_Copy: can''t copy into a smaller msg_t buffer';
+
 { TQ3Message }
 
 constructor TQ3Message.Create(const ACoder: IQ3HuffmanCoder; const ALog: ILog);
@@ -259,7 +263,7 @@ end;
 procedure TQ3Message.CopyFrom(const ASource: TQ3Message; const AData: TBytes; ALength: Integer);
 begin
   if ALength < ASource.FCurSize then
-    raise EQ3MessageException.Create('MSG_Copy: can''t copy into a smaller msg_t buffer');
+    raise EQ3MessageException.Create(SMSGCopyCanCopyIntoASmallerMsg);
   if Length(AData) < ASource.FCurSize then
     raise EQ3MessageOverflowException.CreateFmt(SQ3MessageBufferTooSmall, [ASource.FCurSize, Length(AData)]);
   FCoder := ASource.FCoder;
@@ -289,7 +293,7 @@ end;
 procedure TQ3Message.ReadyForBitStream;
 begin
   if not Assigned(FCoder) then
-    raise EQ3MessageException.Create('A message without a Huffman coder can only be out of band');
+    raise EQ3MessageException.Create(SAMessageWithoutAHuffmanCoderCanOnly);
 end;
 
 procedure TQ3Message.WriteBits(AValue, ABits: Integer);

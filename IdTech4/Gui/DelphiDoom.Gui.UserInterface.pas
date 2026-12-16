@@ -119,6 +119,9 @@ uses
   System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.Gui.WinVar.Base, DelphiDoom.Scanner.IdParser, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Types,
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Gui.Rectangle, DelphiDoom.IdLib.Math.Vec4, DelphiDoom.Gui.Window.Types;
 
+const
+  STheSaveGameHasKeysInTheState = 'the save game has %d keys in the state of a gui';
+
 constructor TGuiUserInterface.Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog;
   const AFactory: TGuiWindowFactory; const AGameHost: IGuiGameHost; const ALanguage: IGuiLanguage;
   const ATables: IGuiTables; const AFonts: IGuiFontLookup);
@@ -179,7 +182,7 @@ var
 begin
   LCount := AReader.ReadInt;
   if (LCount < 0) or (LCount > 1000000) then
-    raise EGuiSaveException.CreateFmt('the save game has %d keys in the state of a gui', [LCount]);
+    raise EGuiSaveException.CreateFmt(STheSaveGameHasKeysInTheState, [LCount]);
   FContext.StateDict.Clear;
   for LIndex := 0 to LCount - 1 do
   begin

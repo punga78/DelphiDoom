@@ -30,6 +30,9 @@ implementation
 uses
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Collision.Q3.VectorMath, DelphiDoom.Decl.Q3Shader.Calc.FloatMask;
 
+const
+  STheShadowNeedsTheCurrentEntity = 'the shadow needs the current entity';
+
 class procedure TQ3ShadowDeform.Apply(var ATess: TQ3ShaderTess);
 const
   Half: Double = 0.5;
@@ -42,7 +45,7 @@ var
 begin
   LMask := TQ3FloatMask.Enter;
   if not ATess.Entity.Present then
-    raise EDeclQ3ShaderCalcException.Create('the shadow needs the current entity');
+    raise EDeclQ3ShaderCalcException.Create(STheShadowNeedsTheCurrentEntity);
   TQ3CMath.RequireFloats(ATess.Xyz, ATess.NumVertexes, 4, 'xyz');
   LGround[0] := ATess.Orientation.Axis[0][2];
   LGround[1] := ATess.Orientation.Axis[1][2];

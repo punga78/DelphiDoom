@@ -42,6 +42,9 @@ implementation
 uses
   DelphiDoom.BotAi.Exceptions, DelphiDoom.BotAi.Text.CFormat;
 
+const
+  SStructureFieldOutsideOfItsBuffer = 'structure field outside of its buffer';
+
 { TBotStructWriter }
 
 class function TBotStructWriter.WriteIndent(const AIndent: Integer): AnsiString;
@@ -104,19 +107,19 @@ begin
     begin
       Dec(LCount);
       if LPosition < 0 then
-        raise EBotAiException.Create('structure field outside of its buffer');
+        raise EBotAiException.Create(SStructureFieldOutsideOfItsBuffer);
       case LField.FieldType and FT_TYPE of
         FT_CHAR:
           begin
             if LPosition + 1 > Length(ABuffer) then
-              raise EBotAiException.Create('structure field outside of its buffer');
+              raise EBotAiException.Create(SStructureFieldOutsideOfItsBuffer);
             Result := Result + TBotCFormat.Int(ShortInt(ABuffer[LPosition]));
             Inc(LPosition, 1);
           end;
         FT_INT:
           begin
             if LPosition + SizeOf(Integer) > Length(ABuffer) then
-              raise EBotAiException.Create('structure field outside of its buffer');
+              raise EBotAiException.Create(SStructureFieldOutsideOfItsBuffer);
             Move(ABuffer[LPosition], LInteger, SizeOf(Integer));
             Result := Result + TBotCFormat.Int(LInteger);
             Inc(LPosition, SizeOf(Integer));
@@ -124,7 +127,7 @@ begin
         FT_FLOAT:
           begin
             if LPosition + SizeOf(Single) > Length(ABuffer) then
-              raise EBotAiException.Create('structure field outside of its buffer');
+              raise EBotAiException.Create(SStructureFieldOutsideOfItsBuffer);
             Move(ABuffer[LPosition], LSingle, SizeOf(Single));
             Result := Result + WriteFloat(LSingle);
             Inc(LPosition, SizeOf(Single));
@@ -132,7 +135,7 @@ begin
         FT_STRING:
           begin
             if LPosition + MAX_STRINGFIELD > Length(ABuffer) then
-              raise EBotAiException.Create('structure field outside of its buffer');
+              raise EBotAiException.Create(SStructureFieldOutsideOfItsBuffer);
             // %s stops at the first zero
             LText := '';
             LInteger := 0;

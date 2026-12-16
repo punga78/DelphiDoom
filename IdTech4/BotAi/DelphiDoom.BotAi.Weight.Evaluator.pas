@@ -48,6 +48,9 @@ implementation
 uses
   DelphiDoom.BotAi.Exceptions;
 
+const
+  SInventoryIndexOutOfRangeInventory = 'inventory index %d out of range (inventory of %d)';
+
 { TBotFuzzyEvaluator }
 
 constructor TBotFuzzyEvaluator.Create(const ARandom: IBotRandom);
@@ -59,7 +62,7 @@ end;
 class function TBotFuzzyEvaluator.InventoryValue(const AInventory: TArray<Integer>; const AIndex: Integer): Integer;
 begin
   if (AIndex < 0) or (AIndex >= Length(AInventory)) then
-    raise EBotAiException.CreateFmt('inventory index %d out of range (inventory of %d)', [AIndex, Length(AInventory)]);
+    raise EBotAiException.CreateFmt(SInventoryIndexOutOfRangeInventory, [AIndex, Length(AInventory)]);
   Result := AInventory[AIndex];
 end;
 

@@ -95,6 +95,9 @@ uses
   DelphiDoom.BotAi.Types, DelphiDoom.Aas.Types, DelphiDoom.Aas.Printer, DelphiDoom.Aas.Reach.Heap,
   DelphiDoom.Aas.Reach.Format, DelphiDoom.Aas.Reach.FloatMode;
 
+const
+  SAASReachabilityATableOfTheFile = 'AAS reachability: a table of the file was read outside its size (';
+
 resourcestring
   SNotInitialized = 'AAS reachability: InitReachability was not called';
   SNoEditor = 'AAS reachability: the file cannot take a table of reachabilities (it is not a TAasFile)';
@@ -378,7 +381,7 @@ begin
     Result := Run;
   except
     on E: ERangeError do
-      raise EAasReachException.Create('AAS reachability: a table of the file was read outside its size (' + E.Message + ')');
+      raise EAasReachException.Create(SAASReachabilityATableOfTheFile + E.Message + ')');
   end;
 end;
 

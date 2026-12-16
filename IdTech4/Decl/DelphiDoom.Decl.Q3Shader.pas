@@ -52,6 +52,7 @@ uses
   DelphiDoom.Decl.Q3Shader.Finisher;
 
 const
+  SShaderStageOutOfRange = 'Shader stage %d out of range';
   SDroppedFrame = 'ERROR: %s';
 
 { TDeclQ3Shader }
@@ -75,7 +76,7 @@ end;
 function TDeclQ3Shader.GetStage(const AIndex: Integer): TQ3ShaderStage;
 begin
   if (AIndex < 0) or (AIndex >= FData.NumUnfoggedPasses) then
-    raise ERangeError.CreateFmt('Shader stage %d out of range', [AIndex]);
+    raise ERangeError.CreateFmt(SShaderStageOutOfRange, [AIndex]);
   Result := FData.Stages[AIndex];
 end;
 

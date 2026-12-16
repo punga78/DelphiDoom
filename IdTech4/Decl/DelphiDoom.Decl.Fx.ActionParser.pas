@@ -52,13 +52,16 @@ uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Strings,
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Decl.Types;
 
+const
+  SAnEffectActionParserNeedsAFinder = 'an effect action parser needs a finder of declarations';
+
 { TFxActionParser }
 
 constructor TFxActionParser.Create(const AFinder: IDeclFinder);
 begin
   inherited Create;
   if not Assigned(AFinder) then
-    raise EDeclFxException.Create('an effect action parser needs a finder of declarations');
+    raise EDeclFxException.Create(SAnEffectActionParserNeedsAFinder);
   FFinder := AFinder;
 end;
 

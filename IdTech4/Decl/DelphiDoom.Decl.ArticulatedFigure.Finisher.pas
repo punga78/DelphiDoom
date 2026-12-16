@@ -49,6 +49,9 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3;
 
+const
+  SFinishingAFigureNeedsTheJoints = 'finishing a figure needs the joints of its model';
+
 { TAfFinisher }
 
 class procedure TAfFinisher.FinishVector(var AVector: TAfVector; const AName: AnsiString;
@@ -104,7 +107,7 @@ var
   LIndex: Integer;
 begin
   if not Assigned(AResolver) then
-    raise EDeclArticulatedFigureException.Create('finishing a figure needs the joints of its model');
+    raise EDeclArticulatedFigureException.Create(SFinishingAFigureNeedsTheJoints);
   for LIndex := 0 to High(ABodies) do
   begin
     FinishVector(ABodies[LIndex].V1, AName, AResolver, ALog);

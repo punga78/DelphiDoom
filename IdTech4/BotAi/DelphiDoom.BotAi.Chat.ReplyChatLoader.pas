@@ -39,6 +39,10 @@ uses
   DelphiDoom.BotAi.Chat.Source, DelphiDoom.BotAi.Chat.MatchPieceReader, DelphiDoom.BotAi.Chat.MessageReader,
   DelphiDoom.BotAi.Chat.ReplyKeyChecker, DelphiDoom.BotAi.Chat.Message;
 
+const
+  SNoMatchPieces = 'no match pieces';
+  SCounldnLoad = 'counldn''t load ';
+
 { TBotReplyChatLoader }
 
 constructor TBotReplyChatLoader.Create(const AImport: IBotImport; const AFiles: IBotFileSource;
@@ -62,7 +66,7 @@ begin
   if LSource = nil then
   begin
     FImport.Print(PRT_ERROR, 'counldn''t load ' + AFileName + #10);
-    raise EBotChatParseException.Create('counldn''t load ' + string(AFileName), string(AFileName), 0);
+    raise EBotChatParseException.Create(SCounldnLoad + string(AFileName), string(AFileName), 0);
   end;
   try
     while LSource.ReadToken(LToken) do
@@ -94,7 +98,7 @@ begin
           LKey.Flags := LKey.Flags or RCKFL_VARIABLES;
           LKey.Match := TBotMatchPieceReader.Read(LSource, ')');
           if Length(LKey.Match) = 0 then
-            raise EBotChatParseException.Create('no match pieces', LSource.FileName, 0);
+            raise EBotChatParseException.Create(SNoMatchPieces, LSource.FileName, 0);
         end
         else if LSource.CheckTokenString('<') then
         begin

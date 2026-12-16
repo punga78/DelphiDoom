@@ -31,6 +31,9 @@ implementation
 uses
   DelphiDoom.Gui.Types, DelphiDoom.Gui.Font.Types;
 
+const
+  SFontFileOfBytesExpected = 'font file of %d bytes, %d expected';
+
 type
   // readInt and readFloat share an offset in the original (static fdOffset)
   TFontCursor = record
@@ -64,7 +67,7 @@ var
   LLength: Integer;
 begin
   if Length(ABytes) <> GUI_FONT_FILE_SIZE then
-    raise EGuiFontException.CreateFmt('font file of %d bytes, %d expected', [Length(ABytes), GUI_FONT_FILE_SIZE]);
+    raise EGuiFontException.CreateFmt(SFontFileOfBytesExpected, [Length(ABytes), GUI_FONT_FILE_SIZE]);
   LCursor.Bytes := ABytes;
   LCursor.Offset := 0;
   for LIndex := 0 to GUI_GLYPHS_PER_FONT - 1 do

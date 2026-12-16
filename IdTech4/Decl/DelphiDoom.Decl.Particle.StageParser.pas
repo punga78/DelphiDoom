@@ -52,13 +52,16 @@ uses
   DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers,
   DelphiDoom.Decl.Types, DelphiDoom.Decl.Table;
 
+const
+  SAParticleStageParserNeedsAFinder = 'a particle stage parser needs a finder of declarations';
+
 { TParticleStageParser }
 
 constructor TParticleStageParser.Create(const AFinder: IDeclFinder);
 begin
   inherited Create;
   if not Assigned(AFinder) then
-    raise EDeclParticleException.Create('a particle stage parser needs a finder of declarations');
+    raise EDeclParticleException.Create(SAParticleStageParserNeedsAFinder);
   FFinder := AFinder;
 end;
 

@@ -63,6 +63,11 @@ uses
   DelphiDoom.Collision.Builder.EdgeNormals, DelphiDoom.Collision.ContentsNames,
   DelphiDoom.Collision.CmFile.Writer;
 
+const
+  SCollisionModelFileBrushesBeforeNodesAtLine = 'collision model file: brushes before nodes at line %d';
+  SCollisionModelFilePolygonsBeforeNodesAtLine = 'collision model file: polygons before nodes at line %d';
+  SCollisionModelFileUnexpectedEndOfFile = 'collision model file: unexpected end of file at line %d';
+
 resourcestring
   SNotCmFile = 'collision model file is not a CM file.';
   SBadVersion = 'collision model file has version %s instead of %s';
@@ -291,7 +296,7 @@ begin
       ParseVector(ASource, LX, LY, LZ);
       LBrush.Bounds.Maxs.SetValues(LX, LY, LZ);
       if not ASource.ReadToken(LToken, LIsString) then
-        raise ECollisionFormatException.CreateFmt('collision model file: unexpected end of file at line %d',
+        raise ECollisionFormatException.CreateFmt(SCollisionModelFileUnexpectedEndOfFile,
           [ASource.Line]);
       if (not LIsString) and TryStrToInt(LToken, LContents) then
         LBrush.Contents := LContents // old .cm files use a single integer
@@ -322,7 +327,7 @@ begin
     while not ASource.CheckTokenString('}') do
     begin
       if not ASource.ReadToken(LToken, LIsString) then
-        raise ECollisionFormatException.CreateFmt('collision model file: unexpected end of file at line %d',
+        raise ECollisionFormatException.CreateFmt(SCollisionModelFileUnexpectedEndOfFile,
           [ASource.Line]);
 
       if LToken = 'vertices' then
@@ -338,14 +343,14 @@ begin
       else if LToken = 'polygons' then
       begin
         if not Assigned(Result.Node) then
-          raise ECollisionFormatException.CreateFmt('collision model file: polygons before nodes at line %d',
+          raise ECollisionFormatException.CreateFmt(SCollisionModelFilePolygonsBeforeNodesAtLine,
             [ASource.Line]);
         ParsePolygons(ASource, Result);
       end
       else if LToken = 'brushes' then
       begin
         if not Assigned(Result.Node) then
-          raise ECollisionFormatException.CreateFmt('collision model file: brushes before nodes at line %d',
+          raise ECollisionFormatException.CreateFmt(SCollisionModelFileBrushesBeforeNodesAtLine,
             [ASource.Line]);
         ParseBrushes(ASource, Result);
       end

@@ -62,13 +62,17 @@ uses
   DelphiDoom.IdLib.Text.Lexer, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Strings,
   DelphiDoom.Decl.Particle.StageParser, DelphiDoom.Decl.Particle.Writer, DelphiDoom.Geometry.Vec3;
 
+const
+  SParticleStageOutOfRange = 'particle stage %d out of range';
+  SAParticleDeclarationNeedsAFactoryOfGenerators = 'a particle declaration needs a factory of generators';
+
 { TDeclParticle }
 
 constructor TDeclParticle.Create(const AGeneratorFactory: TParticleGeneratorFactory);
 begin
   inherited Create;
   if not Assigned(AGeneratorFactory) then
-    raise EDeclParticleException.Create('a particle declaration needs a factory of generators');
+    raise EDeclParticleException.Create(SAParticleDeclarationNeedsAFactoryOfGenerators);
   FGeneratorFactory := AGeneratorFactory;
   FBounds.Clear;
 end;
@@ -81,7 +85,7 @@ end;
 function TDeclParticle.GetStage(const AIndex: Integer): TParticleStage;
 begin
   if (AIndex < 0) or (AIndex >= Length(FStages)) then
-    raise EDeclParticleException.CreateFmt('particle stage %d out of range', [AIndex]);
+    raise EDeclParticleException.CreateFmt(SParticleStageOutOfRange, [AIndex]);
   Result := FStages[AIndex];
 end;
 

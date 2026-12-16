@@ -51,12 +51,15 @@ uses
   DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Types, DelphiDoom.BotAi.Exceptions,
   DelphiDoom.BotAi.Chat.Types, DelphiDoom.BotAi.Text.CFormat;
 
+const
+  SStructureFieldOutsideOfItsBufferPositionSize = 'structure field outside of its buffer (position %d, size %d, buffer %d)';
+
 { TBotStructReader }
 
 class procedure TBotStructReader.Check(const ABuffer: TBytes; const APosition, ASize: Integer);
 begin
   if (APosition < 0) or (APosition + ASize > Length(ABuffer)) then
-    raise EBotAiException.CreateFmt('structure field outside of its buffer (position %d, size %d, buffer %d)',
+    raise EBotAiException.CreateFmt(SStructureFieldOutsideOfItsBufferPositionSize,
       [APosition, ASize, Length(ABuffer)]);
 end;
 

@@ -60,6 +60,9 @@ uses
   System.SysUtils, DelphiDoom.IdLib.Text.Types, DelphiDoom.IdLib.Text.Strings,
   DelphiDoom.Decl.ArticulatedFigure.VectorParser;
 
+const
+  SAConstraintNeedsAKindToBeRead = 'a constraint needs a kind to be read';
+
 { TAfConstraintParser }
 
 class function TAfConstraintParser.Keyword(const AToken: TIdToken; const AName: AnsiString): Boolean;
@@ -369,7 +372,7 @@ begin
     actSlider: Result := ParseSlider(ASource, AConstraint);
     actSpring: Result := ParseSpring(ASource, AConstraint);
   else
-    raise EDeclArticulatedFigureException.Create('a constraint needs a kind to be read');
+    raise EDeclArticulatedFigureException.Create(SAConstraintNeedsAKindToBeRead);
   end;
 end;
 

@@ -33,6 +33,9 @@ uses
   DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Types, DelphiDoom.BotAi.Types, DelphiDoom.BotAi.Chat.Types,
   DelphiDoom.BotAi.Chat.Source, DelphiDoom.BotAi.Chat.MessageReader;
 
+const
+  SCounldnLoad = 'counldn''t load ';
+
 { TBotRandomListLoader }
 
 constructor TBotRandomListLoader.Create(const AImport: IBotImport; const AFiles: IBotFileSource);
@@ -54,7 +57,7 @@ begin
   if LSource = nil then
   begin
     FImport.Print(PRT_ERROR, 'counldn''t load ' + AFileName + #10);
-    raise EBotChatParseException.Create('counldn''t load ' + string(AFileName), string(AFileName), 0);
+    raise EBotChatParseException.Create(SCounldnLoad + string(AFileName), string(AFileName), 0);
   end;
   try
     LRandom := nil;
