@@ -164,6 +164,11 @@ type
       deh_initialized: boolean;
   public
     class procedure DEH_AddString(deh_strings: Pdeh_strings_t; pstr: PString; const name: string); static;
+    /// <summary>
+    ///   Adds to deh_strings the entries of the table of TDoomTexts of the group AGroup, in the order of the table
+    ///   (issue #278: they were DEH_AddString calls with the addresses of the variables of d_englsh)
+    /// </summary>
+    class procedure DEH_AddDoomTexts(AGroup: TDoomTexts.TGroup); static;
   end;
 
 //==============================================================================
@@ -185,6 +190,25 @@ begin
   deh_strings._array[deh_strings.numstrings].pstr := pstr;
   deh_strings._array[deh_strings.numstrings].name := ShortString(name);
   inc(deh_strings.numstrings);
+end;
+
+//==============================================================================
+//
+// DEH_AddDoomTexts
+//
+//==============================================================================
+class procedure TDehMainLocalRoutines.DEH_AddDoomTexts(AGroup: TDoomTexts.TGroup);
+var
+  LIndex: Integer;
+  LEntry: TDoomTexts.TEntry;
+begin
+  for LIndex := 0 to TDoomTexts.EntryCount - 1 do
+  begin
+    LEntry := TDoomTexts.Entry(LIndex);
+    // d_delphi declares its own PString (^string): the same pointer with another name
+    if LEntry.Group = AGroup then
+      DEH_AddString(@TDehMainRoutines.deh_strings, PString(LEntry.Text), LEntry.Name);
+  end;
 end;
 
 var
@@ -213,12 +237,17 @@ end;
 class procedure TDehMainRoutines.DEH_Init;
 var
   i, j, k: integer;
+  LMessage: string;
 begin
   if TDehMainLocalRoutines.deh_initialized then
     exit;
 
   if not TDehMainLocalRoutines.deh_tokens_given then
     I_Error('DEH_Init(): the names of the tables were not given (DEH_ConfigureTokens was not called)');
+
+  // the DEH names of the texts of d_englsh (issue #278): checked once, before they go in deh_strings
+  if not TDoomTexts.TryCheckEntries(LMessage) then
+    I_Error('DEH_Init(): %s', [LMessage]);
 
   TDehMainLocalRoutines.deh_initialized := true;
 
@@ -718,6 +747,8 @@ begin
   for i := 0 to Ord(NUMAMMO) + 1 do
     TDehMainRoutines.ammotype_tokens.Add(TDelphiRoutines.strupper(GetENumName(TypeInfo(ammotype_t), i)));
 
+  // typed addresses (issue #278): every entry of deh_strings must point to a string
+{$TYPEDADDRESS ON}
   TDehMainRoutines.deh_strings.numstrings := 0;
   TDehMainRoutines.deh_strings.realnumstrings := 0;
   TDehMainRoutines.deh_strings._array := nil;
@@ -802,7 +833,7 @@ begin
     TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @chat_macros[i], 'HUSTR_CHATMACR' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @QUITMSG, 'QUITMSG');
+  TDehMainLocalRoutines.DEH_AddDoomTexts(TDoomTexts.TGroup.QuitMessage);
   for i := 0 to 9 do
   begin
     TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @endmsg[i], 'ENDMSG' + TDelphiRoutines.itoa(i));
@@ -822,178 +853,17 @@ begin
     TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @startmsg[i], 'STARTUP' + TDelphiRoutines.IntToStrZfill(2, i));
   end;
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_TALKTOSELF1, 'HUSTR_TALKTOSELF1');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_TALKTOSELF2, 'HUSTR_TALKTOSELF2');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_TALKTOSELF3, 'HUSTR_TALKTOSELF3');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_TALKTOSELF4, 'HUSTR_TALKTOSELF4');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_TALKTOSELF5, 'HUSTR_TALKTOSELF5');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_MESSAGESENT, 'HUSTR_MESSAGESENT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_MSGU, 'HUSTR_MSGU');
+  TDehMainLocalRoutines.DEH_AddDoomTexts(TDoomTexts.TGroup.HudMessages);
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_PLRGREEN, 'HUSTR_PLRGREEN');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_PLRINDIGO, 'HUSTR_PLRINDIGO');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_PLRBROWN, 'HUSTR_PLRBROWN');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @HUSTR_PLRRED, 'HUSTR_PLRRED');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @destination_keys[0], 'HUSTR_KEYGREEN');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @destination_keys[1], 'HUSTR_KEYINDIGO');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @destination_keys[2], 'HUSTR_KEYBROWN');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @destination_keys[3], 'HUSTR_KEYRED');
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @AMSTR_FOLLOWON, 'AMSTR_FOLLOWON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @AMSTR_FOLLOWOFF, 'AMSTR_FOLLOWOFF');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @AMSTR_GRIDON, 'AMSTR_GRIDON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @AMSTR_GRIDOFF, 'AMSTR_GRIDOFF');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @AMSTR_ROTATEON, 'AMSTR_ROTATEON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @AMSTR_ROTATEOFF, 'AMSTR_ROTATEOFF');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @AMSTR_MARKEDSPOT, 'AMSTR_MARKEDSPOT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @AMSTR_MARKSCLEARED, 'AMSTR_MARKSCLEARED');
+  TDehMainLocalRoutines.DEH_AddDoomTexts(TDoomTexts.TGroup.GameMessages);
 
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_MUS, 'STSTR_MUS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_NOMUS, 'STSTR_NOMUS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_DQDON, 'STSTR_DQDON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_DQDOFF, 'STSTR_DQDOFF');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_KEYSADDED, 'STSTR_KEYSADDED');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_KFAADDED, 'STSTR_KFAADDED');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_FAADDED, 'STSTR_FAADDED');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_NCON, 'STSTR_NCON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_NCOFF, 'STSTR_NCOFF');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_BEHOLD, 'STSTR_BEHOLD');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_BEHOLDX, 'STSTR_BEHOLDX');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_CHOPPERS, 'STSTR_CHOPPERS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_CLEV, 'STSTR_CLEV');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_LGON, 'STSTR_LGON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_LGOFF, 'STSTR_LGOFF');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @STSTR_MASSACRE, 'STSTR_MASSACRE');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @E1TEXT, 'E1TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @E2TEXT, 'E2TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @E3TEXT, 'E3TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @E4TEXT, 'E4TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @C1TEXT, 'C1TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @C2TEXT, 'C2TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @C3TEXT, 'C3TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @C4TEXT, 'C4TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @C5TEXT, 'C5TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @C6TEXT, 'C6TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @P1TEXT, 'P1TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @P2TEXT, 'P2TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @P3TEXT, 'P3TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @P4TEXT, 'P4TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @P5TEXT, 'P5TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @P6TEXT, 'P6TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @T1TEXT, 'T1TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @T2TEXT, 'T2TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @T3TEXT, 'T3TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @T4TEXT, 'T4TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @T5TEXT, 'T5TEXT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @T6TEXT, 'T6TEXT');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @MSG_MODIFIEDGAME, 'MSG_MODIFIEDGAME');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @MSG_SHAREWARE, 'MSG_SHAREWARE');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @MSG_COMMERCIAL, 'MSG_COMMERCIAL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @MSG_UNDETERMINED, 'MSG_UNDETERMINED');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTARMOR, 'GOTARMOR');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTMEGA, 'GOTMEGA');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTHTHBONUS, 'GOTHTHBONUS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTARMBONUS, 'GOTARMBONUS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTSTIM, 'GOTSTIM');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTMEDINEED, 'GOTMEDINEED');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTMEDIKIT, 'GOTMEDIKIT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTSUPER, 'GOTSUPER');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTBLUECARD, 'GOTBLUECARD');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTYELWCARD, 'GOTYELWCARD');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTREDCARD, 'GOTREDCARD');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTBLUESKUL, 'GOTBLUESKUL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTYELWSKUL, 'GOTYELWSKUL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTREDSKULL, 'GOTREDSKULL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTINVUL, 'GOTINVUL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTBERSERK, 'GOTBERSERK');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTINVIS, 'GOTINVIS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTSUIT, 'GOTSUIT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTMAP, 'GOTMAP');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTVISOR, 'GOTVISOR');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTMSPHERE, 'GOTMSPHERE');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTCLIP, 'GOTCLIP');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTCLIPBOX, 'GOTCLIPBOX');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTROCKET, 'GOTROCKET');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTROCKBOX, 'GOTROCKBOX');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTCELL, 'GOTCELL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTCELLBOX, 'GOTCELLBOX');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTSHELLS, 'GOTSHELLS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTONESHELL, 'GOTONESHELL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTMANYSHELLS, 'GOTMANYSHELLS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTSHELLBOX, 'GOTSHELLBOX');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTBACKPACK, 'GOTBACKPACK');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTBFG9000, 'GOTBFG9000');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTCHAINGUN, 'GOTCHAINGUN');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTCHAINSAW, 'GOTCHAINSAW');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTLAUNCHER, 'GOTLAUNCHER');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTPLASMA, 'GOTPLASMA');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTSHOTGUN, 'GOTSHOTGUN');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GOTSHOTGUN2, 'GOTSHOTGUN2');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @MSGSECRETSECTOR, 'MSGSECRETSECTOR');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DETAILULTRA, 'DETAILULTRA');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DETAILHI, 'DETAILHI');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DETAILHI, 'DETAILHIGH');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DETAILNORM, 'DETAILNORM');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DETAILNORM, 'DETAILNORMAL');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DETAILMED, 'DETAILMED');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DETAILMED, 'DETAILMEDIUM');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DETAILLOW, 'DETAILLO');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DETAILLOW, 'DETAILLOW');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DETAILLOWEST, 'DETAILLOWEST');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GAMMALVL0, 'GAMMALVL0');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GAMMALVL1, 'GAMMALVL1');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GAMMALVL2, 'GAMMALVL2');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GAMMALVL3, 'GAMMALVL3');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GAMMALVL4, 'GAMMALVL4');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @EMPTYSTRING, 'EMPTYSTRING');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @D_DEVSTR, 'D_DEVSTR');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @D_CDROM, 'D_CDROM');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PRESSKEY, 'PRESSKEY');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PRESSYN, 'PRESSYN');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @LOADNET, 'LOADNET');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @QLOADNET, 'QLOADNET');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @QSAVESPOT, 'QSAVESPOT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @SAVEDEAD, 'SAVEDEAD');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @QSPROMPT, 'QSPROMPT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @QLPROMPT, 'QLPROMPT');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @SNEWGAME, 'SNEWGAME');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @SNIGHTMARE, 'SNIGHTMARE');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @SWSTRING, 'SWSTRING');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @MSGOFF, 'MSGOFF');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @MSGON, 'MSGON');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @NETEND, 'NETEND');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @SENDGAME, 'SENDGAME');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @DOSY, 'DOSY');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_BLUEO, 'PD_BLUEO');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_REDO, 'PD_REDO');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_YELLOWO, 'PD_YELLOWO');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_BLUEK, 'PD_BLUEK');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_REDK, 'PD_REDK');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_YELLOWK, 'PD_YELLOWK');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_BLUEC, 'PD_BLUEC');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_REDC, 'PD_REDC');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_YELLOWC, 'PD_YELLOWC');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_BLUES, 'PD_BLUES');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_REDS, 'PD_REDS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_YELLOWS, 'PD_YELLOWS');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_ANY, 'PD_ANY');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_ALL3, 'PD_ALL3');
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @PD_ALL6, 'PD_ALL6');
-
-  TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @GGSAVED, 'GGSAVED');
   TDehMainLocalRoutines.DEH_AddString(@TDehMainRoutines.deh_strings, @SAVEGAMENAME, 'SAVEGAMENAME');
+{$TYPEDADDRESS OFF}
 
   TDehMainRoutines.ammo_tokens := TDTextList.Create;
   TEngineDehackedTokenLists.Fill(TDehMainRoutines.ammo_tokens, deh_tokens.AmmoFields);

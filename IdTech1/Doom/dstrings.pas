@@ -69,7 +69,7 @@ uses
 initialization
 
   // DOOM1
-  endmsg[0] := QUITMSG;
+  endmsg[0] := TDoomTexts.QUITMSG;
   endmsg[1] := 'please don''t leave, there''s more' + #13#10 + 'demons to toast!';
   endmsg[2] := 'let''s beat it -- this is turning' + #13#10 + 'into a bloodbath!';
   endmsg[3] := 'i wouldn''t leave if i were you.' + #13#10 + 'dos is much worse.';

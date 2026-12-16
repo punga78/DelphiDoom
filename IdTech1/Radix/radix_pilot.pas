@@ -262,7 +262,7 @@ begin
   if LSec.special and SECRET_MASK = 0 then
     exit;
   inc(AP.secretcount);
-  AP._message := ShortString(MSGSECRETSECTOR);
+  AP._message := ShortString(TDoomTexts.MSGSECRETSECTOR);
   LSec.special := LSec.special and not SECRET_MASK;
   if LSec.special < 32 then // if all extended bits clear,
     LSec.special := 0;      // sector is not special anymore

@@ -28,31 +28,52 @@ type
     FPlayer: Pplayer_t;
   public
     { IHudFlags }
+    /// <inheritdoc/>
     function GetChatOn: Boolean;
+    /// <inheritdoc/>
     procedure SetChatOn(const AValue: Boolean);
+    /// <inheritdoc/>
     function GetMessageForced: Boolean;
+    /// <inheritdoc/>
     procedure SetMessageForced(const AValue: Boolean);
     { IHudPlayers }
+    /// <inheritdoc/>
     function IsNetGame: Boolean;
+    /// <inheritdoc/>
     function ConsolePlayerIndex: Integer;
+    /// <inheritdoc/>
     function IsInGame(const AIndex: Integer): Boolean;
+    /// <inheritdoc/>
     function ChatChar(const AIndex: Integer): Byte;
+    /// <inheritdoc/>
     procedure ClearChatChar(const AIndex: Integer);
     { IHudPlayerMessage }
+    /// <inheritdoc/>
     procedure AttachConsolePlayer;
+    /// <inheritdoc/>
     function ReadMessage: string;
+    /// <inheritdoc/>
     procedure WriteMessage(const AValue: string);
     { IHudSettings }
+    /// <inheritdoc/>
     function IsFrench: Boolean;
+    /// <inheritdoc/>
     function AreMessagesShown: Boolean;
+    /// <inheritdoc/>
     function DestinationKeyCode(const AIndex: Integer): Integer;
+    /// <inheritdoc/>
     function ChatMacro(const AIndex: Integer): string;
+    /// <inheritdoc/>
     function PlayerName(const AIndex: Integer): string;
+    /// <inheritdoc/>
     function QueueFullMessage: string;
+    /// <inheritdoc/>
     function TalkToSelfMessage(const ALevel: Integer): string;
     { IHudChatSound }
+    /// <inheritdoc/>
     procedure PlayChatSound;
     { IHudEcho }
+    /// <inheritdoc/>
     procedure Echo(const AText: string);
     /// <summary>The player of this computer, nil until the first level starts (plr)</summary>
     property Player: Pplayer_t read FPlayer;
@@ -135,7 +156,7 @@ end;
 
 function TEngineHudEnvironment.ReadMessage: string;
 begin
-  if FPlayer = nil then
+  if not Assigned(FPlayer) then
     Result := ''
   else
     Result := string(FPlayer._message);
@@ -143,7 +164,7 @@ end;
 
 procedure TEngineHudEnvironment.WriteMessage(const AValue: string);
 begin
-  if FPlayer <> nil then
+  if Assigned(FPlayer) then
     FPlayer._message := ShortString(AValue);
 end;
 
@@ -184,11 +205,26 @@ end;
 
 function TEngineHudEnvironment.QueueFullMessage: string;
 begin
+  // the texts of Doom are in TDoomTexts (issue #278); the other games still have the variables
+{$IF DEFINED(DOOM)}
+  Result := TDoomTexts.HUSTR_MSGU;
+{$ELSE}
   Result := HUSTR_MSGU;
+{$IFEND}
 end;
 
 function TEngineHudEnvironment.TalkToSelfMessage(const ALevel: Integer): string;
 begin
+{$IF DEFINED(DOOM)}
+  case ALevel of
+    1: Result := TDoomTexts.HUSTR_TALKTOSELF1;
+    2: Result := TDoomTexts.HUSTR_TALKTOSELF2;
+    3: Result := TDoomTexts.HUSTR_TALKTOSELF3;
+    4: Result := TDoomTexts.HUSTR_TALKTOSELF4;
+  else
+    Result := TDoomTexts.HUSTR_TALKTOSELF5;
+  end;
+{$ELSE}
   case ALevel of
     1: Result := HUSTR_TALKTOSELF1;
     2: Result := HUSTR_TALKTOSELF2;
@@ -197,6 +233,7 @@ begin
   else
     Result := HUSTR_TALKTOSELF5;
   end;
+{$IFEND}
 end;
 
 procedure TEngineHudEnvironment.PlayChatSound;

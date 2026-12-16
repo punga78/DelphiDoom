@@ -702,10 +702,10 @@ begin
         TStatusBarData.plyr.mo.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
 
       TStatusBarData.plyr.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
-      TStatusBarData.plyr._message := ShortString(STSTR_DQDON);
+      TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_DQDON);
     end
     else
-      TStatusBarData.plyr._message := ShortString(STSTR_DQDOFF);
+      TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_DQDOFF);
   end
   else
   begin
@@ -727,7 +727,7 @@ begin
   if (TGameSession.GameState = GS_LEVEL) and (TStatusBarData.plyr.mo <> nil) then
   begin
     TDoomMonsterActions.P_Massacre;
-    TStatusBarData.plyr._message := ShortString(STSTR_MASSACRE);
+    TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_MASSACRE);
   end;
 end;
 
@@ -743,9 +743,9 @@ begin
 
   TStatusBarData.plyr.cheats := TStatusBarData.plyr.cheats xor CF_LOWGRAVITY;
   if TStatusBarData.plyr.cheats and CF_LOWGRAVITY <> 0 then
-    TStatusBarData.plyr._message := STSTR_LGON
+    TStatusBarData.plyr._message := TDoomTexts.STSTR_LGON
   else
-    TStatusBarData.plyr._message := ShortString(STSTR_LGOFF);
+    TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_LGOFF);
 end;
 
 //==============================================================================
@@ -781,7 +781,7 @@ begin
       TStatusBarData.plyr.ammo[i] := TStatusBarData.plyr.maxammo[i];
   end;
 
-  TStatusBarData.plyr._message := ShortString(STSTR_FAADDED);
+  TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_FAADDED);
 end;
 
 //==============================================================================
@@ -820,7 +820,7 @@ begin
   for i := 0 to Ord(NUMCARDS) - 1 do
     TStatusBarData.plyr.cards[i] := true;
 
-  TStatusBarData.plyr._message := ShortString(STSTR_KFAADDED);
+  TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_KFAADDED);
 end;
 
 //==============================================================================
@@ -838,7 +838,7 @@ begin
   for i := 0 to Ord(NUMCARDS) - 1 do
     TStatusBarData.plyr.cards[i] := true;
 
-  TStatusBarData.plyr._message := ShortString(STSTR_KEYSADDED);
+  TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_KEYSADDED);
 end;
 
 //==============================================================================
@@ -867,9 +867,9 @@ begin
   TStatusBarData.plyr.cheats := TStatusBarData.plyr.cheats xor CF_NOCLIP;
 
   if TStatusBarData.plyr.cheats and CF_NOCLIP <> 0 then
-    TStatusBarData.plyr._message := STSTR_NCON
+    TStatusBarData.plyr._message := TDoomTexts.STSTR_NCON
   else
-    TStatusBarData.plyr._message := ShortString(STSTR_NCOFF);
+    TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_NCOFF);
 end;
 
 //==============================================================================
@@ -1023,7 +1023,7 @@ begin
       // 'mus' cheat for changing music
       else if check_cheat(@cheat_mus, Chr(ev.data1)) then
       begin
-        TStatusBarData.plyr._message := ShortString(STSTR_MUS);
+        TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_MUS);
         TEngineCheatRoutines.cht_GetParam(@cheat_mus, buf);
 
         if gamemode = commercial then
@@ -1031,7 +1031,7 @@ begin
           musnum := Ord(mus_runnin) + (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0') - 1;
 
           if (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0') > 35 then
-            TStatusBarData.plyr._message := STSTR_NOMUS
+            TStatusBarData.plyr._message := TDoomTexts.STSTR_NOMUS
           else
             TSoundRoutines.S_ChangeMusic(musnum, true);
         end
@@ -1044,7 +1044,7 @@ begin
                ((musnum < 10) and (gamemode = shareware))) then
             TSoundRoutines.S_ChangeMusic(musnum, true)
           else
-            TStatusBarData.plyr._message := ShortString(STSTR_NOMUS);
+            TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_NOMUS);
         end;
       end
       // Simplified, accepting both "noclip" and "idspispopd".
@@ -1066,21 +1066,21 @@ begin
           else
             TStatusBarData.plyr.powers[i] := 0;
 
-          TStatusBarData.plyr._message := ShortString(STSTR_BEHOLDX);
+          TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_BEHOLDX);
         end;
       end;
 
       // 'behold' power-up menu
       if check_cheat(@cheat_powerup[6], Chr(ev.data1)) then
       begin
-        TStatusBarData.plyr._message := ShortString(STSTR_BEHOLD);
+        TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_BEHOLD);
       end
       // 'choppers' invulnerability & chainsaw
       else if check_cheat(@cheat_choppers, Chr(ev.data1)) then
       begin
         TStatusBarData.plyr.weaponowned[Ord(wp_chainsaw)] := 1;
         TStatusBarData.plyr.powers[Ord(pw_invulnerability)] := INVULNTICS;
-        TStatusBarData.plyr._message := ShortString(STSTR_CHOPPERS);
+        TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_CHOPPERS);
       end
       // 'mypos' for player position
       else if check_cheat(@cheat_mypos, Chr(ev.data1)) then
@@ -1093,7 +1093,7 @@ begin
     if check_cheat(@cheat_clev, Chr(ev.data1)) then
     begin
       TEngineCheatRoutines.cht_GetParam(@cheat_clev, buf);
-      TStatusBarData.plyr._message := ShortString(STSTR_WLEV);
+      TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_WLEV);
 
       if gamemode = commercial then
       begin
@@ -1130,7 +1130,7 @@ begin
       if entry <> nil then
         if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
         begin
-          TStatusBarData.plyr._message := ShortString(STSTR_CLEV);
+          TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_CLEV);
           TGameRoutines.G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
           result := result or ateit;
           exit;
@@ -1164,7 +1164,7 @@ begin
       // So be it.
       if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
       begin
-        TStatusBarData.plyr._message := ShortString(STSTR_CLEV);
+        TStatusBarData.plyr._message := ShortString(TDoomTexts.STSTR_CLEV);
         TGameRoutines.G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
       end;
     end;

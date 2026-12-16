@@ -2205,7 +2205,7 @@ class procedure TMenuLocalRoutines.M_LoadGame(choice: integer);
 begin
   if TGameSession.NetGame then
   begin
-    M_StartMessage(LOADNET + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TDoomTexts.LOADNET + #13#10 + TDoomTexts.PRESSKEY, nil, false);
     exit;
   end;
 
@@ -2305,7 +2305,7 @@ class procedure TMenuLocalRoutines.M_SaveGame(choice: integer);
 begin
   if not TGameSession.UserGame then
   begin
-    M_StartMessage(SAVEDEAD + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TDoomTexts.SAVEDEAD + #13#10 + TDoomTexts.PRESSKEY, nil, false);
     exit;
   end;
 
@@ -2390,7 +2390,7 @@ begin
     exit;
   end;
 
-  sprintf(tempstring, QSPROMPT + #13#10 + PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
+  sprintf(tempstring, TDoomTexts.QSPROMPT + #13#10 + TDoomTexts.PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
   M_StartMessage(tempstring, @M_QuickSaveResponse, true);
 end;
 
@@ -2420,17 +2420,17 @@ var
 begin
   if TGameSession.NetGame then
   begin
-    M_StartMessage(QLOADNET + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TDoomTexts.QLOADNET + #13#10 + TDoomTexts.PRESSKEY, nil, false);
     exit;
   end;
 
   if TMenuLocalRoutines.quickSaveSlot < 0 then
   begin
-    M_StartMessage(QSAVESPOT + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TDoomTexts.QSAVESPOT + #13#10 + TDoomTexts.PRESSKEY, nil, false);
     exit;
   end;
 
-  sprintf(tempstring, QLPROMPT + #13#10 + PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
+  sprintf(tempstring, TDoomTexts.QLPROMPT + #13#10 + TDoomTexts.PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
   M_StartMessage(tempstring, @M_QuickLoadResponse, true);
 end;
 
@@ -3348,7 +3348,7 @@ class procedure TMenuLocalRoutines.M_NewGame(choice: integer);
 begin
   if TGameSession.NetGame and not TGameSession.DemoPlayback then
   begin
-    M_StartMessage(SNEWGAME + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TDoomTexts.SNEWGAME + #13#10 + TDoomTexts.PRESSKEY, nil, false);
     exit;
   end;
 
@@ -3474,7 +3474,7 @@ class procedure TMenuLocalRoutines.M_ChooseSkill(choice: integer);
 begin
   if choice = Ord(newg_nightmare) then
   begin
-    M_StartMessage(SNIGHTMARE + #13#10 + PRESSYN, @M_VerifyNightmare, true);
+    M_StartMessage(TDoomTexts.SNIGHTMARE + #13#10 + TDoomTexts.PRESSYN, @M_VerifyNightmare, true);
     exit;
   end;
 
@@ -3498,7 +3498,7 @@ begin
   begin
     if (gamemode = shareware) and (choice <> 0) then
     begin
-      M_StartMessage(SWSTRING + #13#10 + PRESSKEY, nil, false);
+      M_StartMessage(TDoomTexts.SWSTRING + #13#10 + TDoomTexts.PRESSKEY, nil, false);
       TMenuRoutines.M_SetupNextMenu(@ReadDef1);
       exit;
     end;
@@ -4103,9 +4103,9 @@ begin
   showMessages := 1 - showMessages;
 
   if showMessages = 0 then
-    TGameSession.Players[TGameSession.ConsolePlayer]._message := MSGOFF
+    TGameSession.Players[TGameSession.ConsolePlayer]._message := TDoomTexts.MSGOFF
   else
-    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(MSGON);
+    TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.MSGON);
 
   THudRoutines.message_dontfuckwithme := true;
 end;
@@ -4141,11 +4141,11 @@ begin
 
   if TGameSession.NetGame then
   begin
-    M_StartMessage(NETEND + #13#10 + PRESSKEY, nil, false);
+    M_StartMessage(TDoomTexts.NETEND + #13#10 + TDoomTexts.PRESSKEY, nil, false);
     exit;
   end;
 
-  M_StartMessage(SENDGAME + #13#10 + PRESSYN, @M_EndGameResponse, true);
+  M_StartMessage(TDoomTexts.SENDGAME + #13#10 + TDoomTexts.PRESSYN, @M_EndGameResponse, true);
   TConsoleCommandRoutines.C_ExecuteCmd('closeconsole', '1');
 end;
 
@@ -4322,9 +4322,9 @@ begin
   // We pick index 0 which is language sensitive,
   //  or one at random, between 1 and maximum number.
   if TGameStatState.language <> english then
-    sprintf(endstring, '%s'#13#10#13#10 + DOSY, [endmsg[0]])
+    sprintf(endstring, '%s'#13#10#13#10 + TDoomTexts.DOSY, [endmsg[0]])
   else
-    sprintf(endstring,'%s'#13#10#13#10 + DOSY, [M_SelectEndMessage]);
+    sprintf(endstring,'%s'#13#10#13#10 + TDoomTexts.DOSY, [M_SelectEndMessage]);
 
   M_StartMessage(endstring, @M_QuitResponse, true);
 end;
@@ -4421,17 +4421,17 @@ begin
 
   case detailLevel of
     DL_LOWEST:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILLOWEST);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.DETAILLOWEST);
     DL_LOW:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILLOW);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.DETAILLOW);
     DL_MEDIUM:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILMED);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.DETAILMED);
     DL_NORMAL:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILNORM);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.DETAILNORM);
     DL_HIRES:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILHI);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.DETAILHI);
     DL_ULTRARES:
-      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(DETAILULTRA);
+      TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TDoomTexts.DETAILULTRA);
   end;
 
 end;
@@ -5716,11 +5716,11 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //gammamsg
-  gammamsg[0] := GAMMALVL0;
-  gammamsg[1] := GAMMALVL1;
-  gammamsg[2] := GAMMALVL2;
-  gammamsg[3] := GAMMALVL3;
-  gammamsg[4] := GAMMALVL4;
+  gammamsg[0] := TDoomTexts.GAMMALVL0;
+  gammamsg[1] := TDoomTexts.GAMMALVL1;
+  gammamsg[2] := TDoomTexts.GAMMALVL2;
+  gammamsg[3] := TDoomTexts.GAMMALVL3;
+  gammamsg[4] := TDoomTexts.GAMMALVL4;
 
 ////////////////////////////////////////////////////////////////////////////////
 //skullName
