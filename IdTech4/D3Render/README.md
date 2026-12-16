@@ -113,7 +113,7 @@ LScena := LScenes.RenderScene(Vista);                     // R_RenderView senza 
 
 ## Prove
 
-`Tests\DelphiDoom.Tests.D3Render` (72 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+`Tests\DelphiDoom.Tests.D3Render` (73 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
 
 - **Parita' col C++**: i piani dei due lati di ogni portale e le liste dei portali per area, bit per bit, contro
   `Tests\Data\MapFile\proc_parse.golden.txt` (uscita dei veri `ParseInterAreaPortals`/`SetupAreaRefs` con
@@ -138,12 +138,16 @@ LScena := LScenes.RenderScene(Vista);                     // R_RenderView senza 
   confronta con `TD3RenderState.NextSort`, uguali a Win32 e a Win64.
 - **Frontend su mars_city1 vero** (`DelphiDoom.Tests.D3Render.MarsCityFrontend`: materiali di tutti i PK4 con
   `TDeclFactory.CreateStandardManagerOnDisk`, le 460 luci puntiformi della mappa come le costruisce
-  `ParseSpawnArgsToRenderLight`, 259 con un `_prelight_`; le 6 proiettate restano fuori): dall'occhio di
-  `info_player_start` verso 90 gradi 3 aree, 3 entita' di vista (le aree), 112 superfici ambiente, 32 luci, 48
-  interazioni; chiudendo il portale 51 restano 2 aree, 66 superfici, 30 luci e l'area chiusa resta come entita' solo
-  per le ombre. Ordinamento non decrescente, ogni superficie di un'entita' con rettangolo, ogni luce del frontend
-  trovata dal flusso, nessuna ombra per una luce senza superfici illuminate, stesso ordine di disegno due volte;
-  l'uscita stampata e' identica a Win32 e Win64. Nessun oracolo C++ del frontend intero: invarianti e valori osservati.
+  `ParseSpawnArgsToRenderLight`, 259 con un `_prelight_`, il materiale `texture` solo se dichiarato come
+  `FindMaterial(texture, false)`; le 6 proiettate restano fuori; le 412 entita' il cui `model` e' un modello inline del
+  `.proc`, con `origin` e `rotation`/`angle`): dall'occhio di `info_player_start` verso 90 gradi 3 aree, 35 entita' di
+  vista (16 disegnate, 19 solo per le ombre), 132 superfici ambiente, 32 luci, 945 interazioni; chiudendo il portale
+  51 restano 2 aree, 29 entita' (13 e 16), 84 superfici, 30 luci. Nelle 8 direzioni 71 entita' non-area disegnate e 31
+  loro ombre con rettangolo, tutte dentro il rettangolo della loro luce (il ramo dei modelli non statici:
+  `CullInteractionByViewFrustum`, `FloodFrustumAreas`, `CalcInteractionScissorRectangle`). Ordinamento non
+  decrescente, ogni superficie di un'entita' con rettangolo, ogni luce del frontend trovata dal flusso, nessuna ombra
+  per una luce senza superfici illuminate, stesso ordine di disegno due volte; l'uscita stampata e' identica a Win32 e
+  Win64. Nessun oracolo C++ del frontend intero: invarianti e valori osservati.
 
 ## Licenza
 
