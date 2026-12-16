@@ -232,6 +232,7 @@ uses
   DelphiDoom.Engine.GlConfiguration.Options,
   DelphiDoom.Engine.GlConfiguration.SoftwareOptionReserve,
   DelphiDoom.Engine.GlRendererStartup,
+  DelphiDoom.Engine.GlRendererMenu,
 {$ELSE}
   DelphiDoom.Engine.Configuration.SoftwareOptions,
   DelphiDoom.Engine.Configuration.GlOptionReserve,
@@ -242,6 +243,7 @@ uses
   DelphiDoom.Engine.Renderer.FunctionDump,
   DelphiDoom.Engine.Voxel.ItemBuilder,
   DelphiDoom.Engine.Renderer.Startup,
+  DelphiDoom.Engine.Renderer.Menu,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -644,6 +646,12 @@ begin
   LApplier := TEngineDisplayModeApplier.Create;
 {$ENDIF}
   TMenuRoutines.M_ConfigureDisplayModes(LCatalog);
+  // the display options of the menus that depend on the renderer (full screen, color depth)
+{$IFDEF OPENGL}
+  TMenuRoutines.M_ConfigureRendererMenu(TEngineGlRendererMenu.Create);
+{$ELSE}
+  TMenuRoutines.M_ConfigureRendererMenu(TEngineRendererMenu.Create);
+{$ENDIF}
   D_ConfigureNotifications(TVideoFactory.CreateDeferredNotifications(LApplier));
 end;
 
