@@ -2331,7 +2331,7 @@ begin
   if ASkill > sk_nightmare then
     ASkill := sk_nightmare;
 
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
     LEdition := ngeShareware
   else
     LEdition := ngeRegistered;
@@ -2371,26 +2371,26 @@ begin
 
     // Acolytes walk, attack, and feel pain slower
     for LIndex := Ord(S_AGRD_13) to Ord(S_AGRD_23) do
-      states[LIndex].tics := originalstates[LIndex].tics * 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // Reavers attack slower
     for LIndex := Ord(S_ROB1_10) to Ord(S_ROB1_15) do
-      states[LIndex].tics := originalstates[LIndex].tics * 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // Turrets attack slower
     for LIndex := Ord(S_TURT_02) to Ord(S_TURT_03) do
-      states[LIndex].tics := originalstates[LIndex].tics* 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics* 2;
 
     // Crusaders attack and feel pain slower
     for LIndex := Ord(S_ROB2_09) to Ord(S_ROB2_19) do
-      states[LIndex].tics := originalstates[LIndex].tics * 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // Stalkers think, walk, and attack slower
     for LIndex := Ord(S_SPID_03) to Ord(S_SPID_10) do
-      states[LIndex].tics := originalstates[LIndex].tics * 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics * 2;
 
     // The Bishop's homing missiles are slower
-    mobjinfo[Ord(MT_SEEKMISSILE)].speed := originalmobjinfo[Ord(MT_SEEKMISSILE)].speed div 2;
+    mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed div 2;
   end
   else
   begin
@@ -2398,26 +2398,26 @@ begin
 
     // Acolytes
     for LIndex := Ord(S_AGRD_13) to Ord(S_AGRD_23) do
-      states[LIndex].tics := originalstates[LIndex].tics;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Reavers
     for LIndex := Ord(S_ROB1_10) to Ord(S_ROB1_15) do
-      states[LIndex].tics := originalstates[LIndex].tics;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Turrets
     for LIndex := Ord(S_TURT_02) to Ord(S_TURT_03) do
-      states[LIndex].tics := originalstates[LIndex].tics;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Crusaders
     for LIndex := Ord(S_ROB2_09) to Ord(S_ROB2_19) do
-      states[LIndex].tics := originalstates[LIndex].tics;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // Stalkers
     for LIndex := Ord(S_SPID_03) to Ord(S_SPID_10) do
-      states[LIndex].tics := originalstates[LIndex].tics;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics;
 
     // The Bishop's homing missiles
-     mobjinfo[Ord(MT_SEEKMISSILE)].speed := originalmobjinfo[Ord(MT_SEEKMISSILE)].speed;
+     mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed;
   end;
 
   if TGameSession.FastParm or (ASkill = sk_nightmare) then
@@ -2427,10 +2427,10 @@ begin
     // Acolytes walk, attack, and feel pain twice as fast
     // (This makes just getting out of the first room almost impossible)
     for LIndex := Ord(S_AGRD_13) to Ord(S_AGRD_23) do
-      states[LIndex].tics := originalstates[LIndex].tics div 2;
+      states[LIndex].tics := TInfoRoutines.originalstates[LIndex].tics div 2;
 
     // Bishop's homing missiles get FASTER
-    mobjinfo[Ord(MT_SEEKMISSILE)].speed := originalmobjinfo[Ord(MT_SEEKMISSILE)].speed * 2;
+    mobjinfo[Ord(MT_SEEKMISSILE)].speed := TInfoRoutines.originalmobjinfo[Ord(MT_SEEKMISSILE)].speed * 2;
   end;
 
   // force players to be initialized upon first level load

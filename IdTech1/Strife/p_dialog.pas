@@ -1790,7 +1790,7 @@ begin
       mission_objective := TWadRoutines.W_TextLumpName('LOG' + TDelphiRoutines.itoa(LObjective));
     // haleyjd 20130301: v1.31 hack: if first char of message is a period,
     // clear the player's message. Is this actually used anywhere?
-    if gameversion = exe_strife_1_31 then
+    if TGameStatState.gameversion = exe_strife_1_31 then
       if LMessage <> '' then
         if LMessage[1] = '.' then
           LMessage := '';

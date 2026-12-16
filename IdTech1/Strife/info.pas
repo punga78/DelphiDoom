@@ -54,14 +54,12 @@ type
 
 var
   states: PstatesArray_t = nil;
-  originalstates: PstatesArray_t = nil;
   numstates: integer = Ord(DO_NUMSTATES);
   numrealstates: integer = Ord(DO_NUMSTATES);
   sprnames: PIntegerArray = nil;
   numsprites: integer = Ord(DO_NUMSPRITES);
   mobjinfo: PmobjinfoArray_t = nil;
   pDO_mobjinfo: PmobjinfoArray_t = nil;
-  originalmobjinfo: PmobjinfoArray_t = nil;
   nummobjtypes: integer = Ord(DO_NUMMOBJTYPES);
   numrealmobjtypes: integer = Ord(DO_NUMMOBJTYPES);
 
@@ -112,6 +110,10 @@ type
   ///   (issue #266): same unit, no virtual call and no interface. The old names stay as one line delegates
   /// </summary>
   TInfoRoutines = class sealed
+  public
+    class var
+      originalstates: PstatesArray_t;
+      originalmobjinfo: PmobjinfoArray_t;
   public
     /// <summary>
     ///   Builds the tables of states, sprites and things from the built in ones
@@ -45506,10 +45508,10 @@ end;
 //==============================================================================
 class procedure TInfoRoutines.Info_ResolveActordefActors;
 begin
-  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOT', @MT_MAPSPOT) then
-    MT_MAPSPOT := Ord(MT_NONE);
-  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOTGRAVITY', @MT_MAPSPOTGRAVITY) then
-    MT_MAPSPOTGRAVITY := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOT', @TInfoHeaderState.MT_MAPSPOT) then
+    TInfoHeaderState.MT_MAPSPOT := Ord(MT_NONE);
+  if not TInfoCommonRoutines.Info_ResolveMobjType('MT_MAPSPOTGRAVITY', @TInfoHeaderState.MT_MAPSPOTGRAVITY) then
+    TInfoHeaderState.MT_MAPSPOTGRAVITY := Ord(MT_NONE);
 end;
 
 end.

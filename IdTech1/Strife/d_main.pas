@@ -1655,7 +1655,7 @@ begin
   if iwad_identifier.TryIdentifyCustom(customname, ident) then
   begin
     TDelphiRoutines.printf(' External main wad in use: %s'#13#10, [ident.CustomPath]);
-    gamemode := indetermined;
+    TGameStatState.gamemode := indetermined;
     TMainRoutines.D_AddFile(ident.CustomPath);
     if ident.VoicesPath <> '' then
     begin
@@ -1668,20 +1668,20 @@ begin
   if not ident.Found then
   begin
     TDelphiRoutines.printf('Game mode indeterminate.'#13#10);
-    gamemode := indetermined;
+    TGameStatState.gamemode := indetermined;
     exit;
   end;
 
   case ident.Mode of
     igmRegistered:
       begin
-        gamemode := registered;
+        TGameStatState.gamemode := registered;
         TMainRoutines.isdemoversion := false;
         TMainRoutines.isregistered := true;
       end;
     igmShareware:
       begin
-        gamemode := shareware;
+        TGameStatState.gamemode := shareware;
         TMainRoutines.isdemoversion := true;
         TMainRoutines.isregistered := false;
       end;
@@ -1808,7 +1808,7 @@ begin
 
   // JVAL
   // If a shareware game do not allow external files
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
   begin
     I_Warning('You cannot use external files with the shareware version. Register!'#13#10);
     exit;
@@ -2113,18 +2113,18 @@ class procedure TMainLocalRoutines.D_CheckInteterminedMode;
 begin
   TWadCheckRoutines.D_IdentifyTeaser;
 
-  if gamemode = indetermined then
+  if TGameStatState.gamemode = indetermined then
   begin
     if TWadRoutines.W_CheckNumForName('map01') <> -1 then
     begin
-      gamemode := registered;
+      TGameStatState.gamemode := registered;
       TMainRoutines.isdemoversion := false;
       TMainRoutines.isregistered := true;
       TStartupConsoleRoutines.SUC_SetGameMode('Registered Strife');
     end
     else if TWadRoutines.W_CheckNumForName('map34') <> -1 then
     begin
-      gamemode := shareware;
+      TGameStatState.gamemode := shareware;
       TMainRoutines.isdemoversion := true;
       TMainRoutines.isregistered := false;
       if TWadCheckRoutines.teaser = 1 then
@@ -2139,9 +2139,9 @@ begin
   end
   else
   begin
-    if gamemode = registered then
+    if TGameStatState.gamemode = registered then
       TStartupConsoleRoutines.SUC_SetGameMode('Registered Strife')
-    else if gamemode = shareware then
+    else if TGameStatState.gamemode = shareware then
     begin
       if TWadCheckRoutines.teaser = 1 then
         TStartupConsoleRoutines.SUC_SetGameMode('Strife Teaser Demo 1.0')
@@ -2162,7 +2162,7 @@ class procedure TMainLocalRoutines.D_FillGameDefines;
 begin
   D_GameDefines.Add('strife');
   if (TWadCheckRoutines.teaser = 1) or (TWadCheckRoutines.teaser = 2) then D_GameDefines.Add('teaser');
-  if gamemode = shareware then
+  if TGameStatState.gamemode = shareware then
     D_GameDefines.Add('shareware')
   else
     D_GameDefines.Add('registered');
@@ -2301,7 +2301,7 @@ begin
   else if TArgvRoutines.M_CheckParm('-deathmatch') > 0 then
     TGameSession.DeathMatch := 1;
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware:
       begin
         TDelphiRoutines.printf(
@@ -2657,7 +2657,7 @@ begin
   if TGameStatState.modifiedgame and not devparm then
   begin
     err_shown := false;
-    if gamemode = shareware then
+    if TGameStatState.gamemode = shareware then
     begin
       if not hackshareware then
         I_DevError(#13#10 + 'D_DoomMain(): You cannot use external files with the shareware version. Register!');
@@ -2665,7 +2665,7 @@ begin
     end;
     // Check for fake IWAD with right name,
     // but w/o all the lumps of the registered version.
-    if not err_shown and (gamemode = registered) then
+    if not err_shown and (TGameStatState.gamemode = registered) then
     begin
       // These are the lumps that will be checked in IWAD,
       // if any one is not present, execution will be aborted.
@@ -2698,7 +2698,7 @@ begin
 
   TStartupConsoleRoutines.SUC_Progress(65);
 
-  case gamemode of
+  case TGameStatState.gamemode of
     shareware,
     indetermined:
       TDelphiRoutines.printf(TStrifeTexts.MSG_SHAREWARE);

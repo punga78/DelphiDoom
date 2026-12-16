@@ -409,7 +409,7 @@ begin
           // and no released version thereof actually works with the 1.31 EXE
           // due to differing dialog formats... was there to be an updated demo
           // that never got released?!
-          if (gameversion = exe_strife_1_31) and TMainRoutines.isdemoversion then
+          if (TGameStatState.gameversion = exe_strife_1_31) and TMainRoutines.isdemoversion then
             TFinaleData.slideshow_state := SLIDE_DEMOEND1;
         end;
       end;
@@ -623,7 +623,7 @@ begin
         TSoundRoutines.S_StartMusic(Ord(mus_fast));
         // haleyjd 20130301: The ONLY glitch fixed in 1.31 of Strife
         // *would* be something this insignificant, of course!
-        if (gameversion <> exe_strife_1_31) then
+        if (TGameStatState.gameversion <> exe_strife_1_31) then
             TFinaleData.slideshow_state := SLIDE_CHOCO; // haleyjd: see below...
       end;
     SLIDE_CHOCO:
@@ -647,7 +647,7 @@ begin
   end;
 
   TFinaleData.finalecount := 0;
-  if gameversion <> exe_strife_1_31 then // See above. This was removed in 1.31.
+  if TGameStatState.gameversion <> exe_strife_1_31 then // See above. This was removed in 1.31.
   begin
     patch := TWadRoutines.W_CacheLumpNum(TWadCheckRoutines.D_Panel0Lump, PU_STATIC);
     TVideoRoutines.V_DrawPatchFullScreenTMP320x200(patch);
