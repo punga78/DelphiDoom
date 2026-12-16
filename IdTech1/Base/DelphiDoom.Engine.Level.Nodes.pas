@@ -228,9 +228,9 @@ begin
   LAdler32 := TNodesAdler32.OfMap(FSource, LMapLump);
 
   LPath := FSaveFileNames.ResolveName('DATA\');
-  MkDir(LPath);
+  TDelphiRoutines.MkDir(LPath);
   LPath := LPath + 'BSP\';
-  MkDir(LPath);
+  TDelphiRoutines.MkDir(LPath);
 
   Result := TDelphiRoutines.fexpand(TNodesFileNames.GwaFileName(LPath, AMapName, LAdler32));
   if TDelphiRoutines.fexists(Result) then
@@ -494,9 +494,9 @@ begin
   end;
 
   LMapFolder := FSaveFileNames.ResolveName('DATA\');
-  MkDir(LMapFolder);
+  TDelphiRoutines.MkDir(LMapFolder);
   LMapFolder := LMapFolder + 'WADS\';
-  MkDir(LMapFolder);
+  TDelphiRoutines.MkDir(LMapFolder);
   LBaseName := TNodesFileNames.RebuiltMapName(LMapFolder, AMapName,
     [LumpCrc32(LMapLump + LLayout.Linedefs), LumpCrc32(LMapLump + LLayout.Sidedefs),
      LumpCrc32(LMapLump + LLayout.Vertexes), LumpCrc32(LMapLump + LLayout.Sectors)]);

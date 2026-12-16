@@ -146,9 +146,9 @@ begin
     LWad.SaveToStream(LStream);
 
     LWadFileName := TArgvRoutines.M_SaveFileName('DATA\');
-    MkDir(LWadFileName);
+    TDelphiRoutines.MkDir(LWadFileName);
     LWadFileName := LWadFileName + 'TMP\';
-    MkDir(LWadFileName);
+    TDelphiRoutines.MkDir(LWadFileName);
     LWadFileName := LWadFileName + 'pk3sounds_' + TDelphiRoutines.readablestring(TSha1.ToRawString(TSha1.Calculate(LStream.memory^, LStream.Size))) + '.wad';
     LStream.Free;
 

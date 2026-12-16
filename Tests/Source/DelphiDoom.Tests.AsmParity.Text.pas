@@ -170,7 +170,7 @@ var
 begin
   for I := 0 to 15 do
     LBuffer[I] := '#';
-  LResult := d_delphi.StrLCopy(@LBuffer[0], PChar('hello world'), 5);
+  LResult := TDelphiRoutines.StrLCopy(@LBuffer[0], PChar('hello world'), 5);
   Assert.IsTrue(LResult = @LBuffer[0], 'it returns the destination');
   Assert.AreEqual('hello', string(PChar(@LBuffer[0])));
   Assert.AreEqual(Integer(Ord('#')), Integer(Ord(LBuffer[6])), 'nothing after the terminator');
@@ -180,7 +180,7 @@ procedure TTestAsmText.DovrebbeCopiareTuttoSeLaSorgenteEPiuCorta;
 var
   LBuffer: array[0..15] of Char;
 begin
-  d_delphi.StrLCopy(@LBuffer[0], PChar('abc'), 10);
+  TDelphiRoutines.StrLCopy(@LBuffer[0], PChar('abc'), 10);
   Assert.AreEqual('abc', string(PChar(@LBuffer[0])));
 end;
 

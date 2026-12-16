@@ -172,8 +172,8 @@ begin
 {$ENDIF}
     TArgvRoutines.M_CheckParm('-debugfile') <> 0, TGameSession.ConsolePlayer, LCdFolder);
 
-  MkDir(TArgvRoutines.M_SaveFileName('DATA'));
-  MkDir(TArgvRoutines.M_SaveFileName('DATA\LOGS'));
+  TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName('DATA'));
+  TDelphiRoutines.MkDir(TArgvRoutines.M_SaveFileName('DATA\LOGS'));
 
   printf(' error output to: %s'#13#10, [LNames.ErrorFile]);
   TIoRoutines.stderr := TFile.Create(LNames.ErrorFile, fCreate);

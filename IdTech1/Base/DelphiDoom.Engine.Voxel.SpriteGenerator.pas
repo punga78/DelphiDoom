@@ -186,9 +186,9 @@ begin
     try
       LWad.SaveToStream(LMemory);
       Result := FSaveFileNames.ResolveName('DATA\');
-      MkDir(Result);
+      TDelphiRoutines.MkDir(Result);
       Result := Result + 'TMP\';
-      MkDir(Result);
+      TDelphiRoutines.MkDir(Result);
       // the name of the old code: readablestring of the bytes of the raw digest
       Result := Result + 'voxelsprite_' +
         TDelphiRoutines.readablestring(TSha1.ToRawString(TSha1.Calculate(LMemory.memory^, LMemory.Size))) + '.wad';
