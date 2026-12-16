@@ -44,259 +44,6 @@ type
   TDynamicDoubleArray = TArray<Double>;
   TDynamicExtendedArray = TArray<Extended>;
 
-//==============================================================================
-//
-// PS_LevelTime
-//
-//==============================================================================
-function PS_LevelTime: integer;
-
-//==============================================================================
-//
-// PS_Write
-//
-//==============================================================================
-procedure PS_Write(const AValue: string);
-
-//==============================================================================
-//
-// PS_WriteFmt
-//
-//==============================================================================
-procedure PS_WriteFmt(const AFormat: string; const AArguments: array of const);
-
-//==============================================================================
-//
-// PS_Writeln
-//
-//==============================================================================
-procedure PS_Writeln(const AValue: string);
-
-//==============================================================================
-//
-// PS_WritelnFmt
-//
-//==============================================================================
-procedure PS_WritelnFmt(const AFormat: string; const AArguments: array of const);
-
-//==============================================================================
-//
-// PS_OutputDebugString
-//
-//==============================================================================
-procedure PS_OutputDebugString(const AValue: string);
-
-//==============================================================================
-//
-// PS_OutputDebugStringFmt
-//
-//==============================================================================
-procedure PS_OutputDebugStringFmt(const AFormat: string; const AArguments: array of const);
-
-//==============================================================================
-//
-// PS_BreakPoint
-//
-//==============================================================================
-procedure PS_BreakPoint(const AMessage: string);
-
-//==============================================================================
-//
-// PS_FineSine
-//
-//==============================================================================
-function PS_FineSine(const AValue: Cardinal): Integer;
-
-//==============================================================================
-//
-// PS_FineCosine
-//
-//==============================================================================
-function PS_FineCosine(const AValue: Cardinal): Integer;
-
-//==============================================================================
-//
-// PS_FineTangent
-//
-//==============================================================================
-function PS_FineTangent(const AValue: Cardinal): Integer;
-
-//==============================================================================
-//
-// PS_Tan
-//
-//==============================================================================
-function PS_Tan(const AValue: Extended): Extended;
-
-//==============================================================================
-//
-// PS_Sin360
-//
-//==============================================================================
-function PS_Sin360(const AValue: Extended): Extended;
-
-//==============================================================================
-//
-// PS_Cos360
-//
-//==============================================================================
-function PS_Cos360(const AValue: Extended): Extended;
-
-//==============================================================================
-//
-// PS_Tan360
-//
-//==============================================================================
-function PS_Tan360(const AValue: Extended): Extended;
-
-//==============================================================================
-//
-// PS_Format
-//
-//==============================================================================
-function PS_Format(const AFormat: string; const AArguments: array of const): string;
-
-//==============================================================================
-//
-// PS_IFI
-//
-//==============================================================================
-function PS_IFI(const ACondition: boolean; const AIfTrue, AIfFalse: Int64): Int64;
-
-//==============================================================================
-//
-// PS_IFF
-//
-//==============================================================================
-function PS_IFF(const ACondition: boolean; const AIfTrue, AIfFalse: Extended): Extended;
-
-//==============================================================================
-//
-// PS_IFS
-//
-//==============================================================================
-function PS_IFS(const ACondition: boolean; const AIfTrue, AIfFalse: string): string;
-
-//==============================================================================
-//
-// PS_Odd
-//
-//==============================================================================
-function PS_Odd(const AValue: integer): boolean;
-
-//==============================================================================
-//
-// PS_Even
-//
-//==============================================================================
-function PS_Even(const AValue: integer): boolean;
-
-//==============================================================================
-//
-// PS_MergeIntegerArrays
-//
-//==============================================================================
-function PS_MergeIntegerArrays(const A1, A2: TDynamicIntegerArray): TDynamicIntegerArray;
-
-//==============================================================================
-//
-// PS_MergeInt64Arrays
-//
-//==============================================================================
-function PS_MergeInt64Arrays(const A1, A2: TDynamicInt64Array): TDynamicInt64Array;
-
-//==============================================================================
-//
-// PS_MergeLongWordArrays
-//
-//==============================================================================
-function PS_MergeLongWordArrays(const A1, A2: TDynamicLongWordArray): TDynamicLongWordArray;
-
-//==============================================================================
-//
-// PS_MergeSingleArrays
-//
-//==============================================================================
-function PS_MergeSingleArrays(const A1, A2: TDynamicSingleArray): TDynamicSingleArray;
-
-//==============================================================================
-//
-// PS_MergeDoubleArrays
-//
-//==============================================================================
-function PS_MergeDoubleArrays(const A1, A2: TDynamicDoubleArray): TDynamicDoubleArray;
-
-//==============================================================================
-//
-// PS_MergeExtendedArrays
-//
-//==============================================================================
-function PS_MergeExtendedArrays(const A1, A2: TDynamicExtendedArray): TDynamicExtendedArray;
-
-//==============================================================================
-//
-// PS_IsPrime
-//
-//==============================================================================
-function PS_IsPrime(const ANumber: Int64): Boolean;
-
-//==============================================================================
-//
-// PS_RandomRange
-//
-//==============================================================================
-function PS_RandomRange(const ALow, AHigh: integer): integer;
-
-//==============================================================================
-// PS_ConsoleCommand
-//
-// --------------------------- CONSOLE -----------------------------------------
-//
-//==============================================================================
-procedure PS_ConsoleCommand(const AValue: string);
-
-//==============================================================================
-//
-// PS_GetConsoleStr
-//
-//==============================================================================
-function PS_GetConsoleStr(const AName: string): string;
-
-//==============================================================================
-//
-// PS_SetConsoleStr
-//
-//==============================================================================
-function PS_SetConsoleStr(const AName: string; const AValue: string): boolean;
-
-//==============================================================================
-//
-// PS_GetConsoleInt
-//
-//==============================================================================
-function PS_GetConsoleInt(const AName: string): integer;
-
-//==============================================================================
-//
-// PS_SetConsoleInt
-//
-//==============================================================================
-function PS_SetConsoleInt(const AName: string; const AValue: integer): boolean;
-
-//==============================================================================
-//
-// PS_GetConsoleBool
-//
-//==============================================================================
-function PS_GetConsoleBool(const AName: string): boolean;
-
-//==============================================================================
-//
-// PS_SetConsoleBool
-//
-//==============================================================================
-function PS_SetConsoleBool(const AName: string; const AValue: boolean): boolean;
-
 type
   /// <summary>
   ///   The entries of the unit SYSTEM of the scripts, as static methods with the names of the old free routines (issue
@@ -424,11 +171,6 @@ begin
   Result := PS_System.LevelTime;
 end;
 
-function PS_LevelTime: integer;
-begin
-  Result := TScriptSystemImports.PS_LevelTime;
-end;
-
 //==============================================================================
 //
 // PS_Write
@@ -437,11 +179,6 @@ end;
 class procedure TScriptSystemImports.PS_Write(const AValue: string);
 begin
   PS_System.WriteText(AValue);
-end;
-
-procedure PS_Write(const AValue: string);
-begin
-  TScriptSystemImports.PS_Write(AValue);
 end;
 
 //==============================================================================
@@ -454,11 +191,6 @@ begin
   PS_System.WriteFormatted(AFormat, AArguments);
 end;
 
-procedure PS_WriteFmt(const AFormat: string; const AArguments: array of const);
-begin
-  TScriptSystemImports.PS_WriteFmt(AFormat, AArguments);
-end;
-
 //==============================================================================
 //
 // PS_Writeln
@@ -467,11 +199,6 @@ end;
 class procedure TScriptSystemImports.PS_Writeln(const AValue: string);
 begin
   PS_System.WriteLine(AValue);
-end;
-
-procedure PS_Writeln(const AValue: string);
-begin
-  TScriptSystemImports.PS_Writeln(AValue);
 end;
 
 //==============================================================================
@@ -484,11 +211,6 @@ begin
   PS_System.WriteLineFormatted(AFormat, AArguments);
 end;
 
-procedure PS_WritelnFmt(const AFormat: string; const AArguments: array of const);
-begin
-  TScriptSystemImports.PS_WritelnFmt(AFormat, AArguments);
-end;
-
 //==============================================================================
 //
 // PS_OutputDebugString
@@ -499,11 +221,6 @@ begin
   PS_System.WriteDebug(AValue);
 end;
 
-procedure PS_OutputDebugString(const AValue: string);
-begin
-  TScriptSystemImports.PS_OutputDebugString(AValue);
-end;
-
 //==============================================================================
 //
 // PS_OutputDebugStringFmt
@@ -512,11 +229,6 @@ end;
 class procedure TScriptSystemImports.PS_OutputDebugStringFmt(const AFormat: string; const AArguments: array of const);
 begin
   PS_System.WriteDebugFormatted(AFormat, AArguments);
-end;
-
-procedure PS_OutputDebugStringFmt(const AFormat: string; const AArguments: array of const);
-begin
-  TScriptSystemImports.PS_OutputDebugStringFmt(AFormat, AArguments);
 end;
 
 //==============================================================================
@@ -530,11 +242,6 @@ begin
   PS_System.BreakPoint(AMessage);
 end;
 
-procedure PS_BreakPoint(const AMessage: string);
-begin
-  TScriptSystemImports.PS_BreakPoint(AMessage);
-end;
-
 //==============================================================================
 //
 // PS_FineSine
@@ -543,11 +250,6 @@ end;
 class function TScriptSystemImports.PS_FineSine(const AValue: Cardinal): Integer;
 begin
   Result := PS_System.FineSine(AValue);
-end;
-
-function PS_FineSine(const AValue: Cardinal): Integer;
-begin
-  Result := TScriptSystemImports.PS_FineSine(AValue);
 end;
 
 //==============================================================================
@@ -560,11 +262,6 @@ begin
   Result := PS_System.FineCosine(AValue);
 end;
 
-function PS_FineCosine(const AValue: Cardinal): Integer;
-begin
-  Result := TScriptSystemImports.PS_FineCosine(AValue);
-end;
-
 //==============================================================================
 //
 // PS_FineTangent
@@ -573,11 +270,6 @@ end;
 class function TScriptSystemImports.PS_FineTangent(const AValue: Cardinal): Integer;
 begin
   Result := PS_System.FineTangent(AValue);
-end;
-
-function PS_FineTangent(const AValue: Cardinal): Integer;
-begin
-  Result := TScriptSystemImports.PS_FineTangent(AValue);
 end;
 
 //==============================================================================
@@ -590,11 +282,6 @@ begin
   Result := PS_System.TangentOfRadians(AValue);
 end;
 
-function PS_Tan(const AValue: Extended): Extended;
-begin
-  Result := TScriptSystemImports.PS_Tan(AValue);
-end;
-
 //==============================================================================
 //
 // PS_Sin360
@@ -603,11 +290,6 @@ end;
 class function TScriptSystemImports.PS_Sin360(const AValue: Extended): Extended;
 begin
   Result := PS_System.SineOfDegrees(AValue);
-end;
-
-function PS_Sin360(const AValue: Extended): Extended;
-begin
-  Result := TScriptSystemImports.PS_Sin360(AValue);
 end;
 
 //==============================================================================
@@ -620,11 +302,6 @@ begin
   Result := PS_System.CosineOfDegrees(AValue);
 end;
 
-function PS_Cos360(const AValue: Extended): Extended;
-begin
-  Result := TScriptSystemImports.PS_Cos360(AValue);
-end;
-
 //==============================================================================
 //
 // PS_Tan360
@@ -633,11 +310,6 @@ end;
 class function TScriptSystemImports.PS_Tan360(const AValue: Extended): Extended;
 begin
   Result := PS_System.TangentOfDegrees(AValue);
-end;
-
-function PS_Tan360(const AValue: Extended): Extended;
-begin
-  Result := TScriptSystemImports.PS_Tan360(AValue);
 end;
 
 //==============================================================================
@@ -650,11 +322,6 @@ begin
   Result := PS_System.FormatText(AFormat, AArguments);
 end;
 
-function PS_Format(const AFormat: string; const AArguments: array of const): string;
-begin
-  Result := TScriptSystemImports.PS_Format(AFormat, AArguments);
-end;
-
 //==============================================================================
 //
 // PS_IFI
@@ -663,11 +330,6 @@ end;
 class function TScriptSystemImports.PS_IFI(const ACondition: boolean; const AIfTrue, AIfFalse: Int64): Int64;
 begin
   Result := PS_System.IfInteger(ACondition, AIfTrue, AIfFalse);
-end;
-
-function PS_IFI(const ACondition: boolean; const AIfTrue, AIfFalse: Int64): Int64;
-begin
-  Result := TScriptSystemImports.PS_IFI(ACondition, AIfTrue, AIfFalse);
 end;
 
 //==============================================================================
@@ -680,11 +342,6 @@ begin
   Result := PS_System.IfFloat(ACondition, AIfTrue, AIfFalse);
 end;
 
-function PS_IFF(const ACondition: boolean; const AIfTrue, AIfFalse: Extended): Extended;
-begin
-  Result := TScriptSystemImports.PS_IFF(ACondition, AIfTrue, AIfFalse);
-end;
-
 //==============================================================================
 //
 // PS_IFS
@@ -693,11 +350,6 @@ end;
 class function TScriptSystemImports.PS_IFS(const ACondition: boolean; const AIfTrue, AIfFalse: string): string;
 begin
   Result := PS_System.IfString(ACondition, AIfTrue, AIfFalse);
-end;
-
-function PS_IFS(const ACondition: boolean; const AIfTrue, AIfFalse: string): string;
-begin
-  Result := TScriptSystemImports.PS_IFS(ACondition, AIfTrue, AIfFalse);
 end;
 
 //==============================================================================
@@ -710,11 +362,6 @@ begin
   Result := PS_System.IsOdd(AValue);
 end;
 
-function PS_Odd(const AValue: integer): boolean;
-begin
-  Result := TScriptSystemImports.PS_Odd(AValue);
-end;
-
 //==============================================================================
 //
 // PS_Even
@@ -723,11 +370,6 @@ end;
 class function TScriptSystemImports.PS_Even(const AValue: integer): boolean;
 begin
   Result := PS_System.IsEven(AValue);
-end;
-
-function PS_Even(const AValue: integer): boolean;
-begin
-  Result := TScriptSystemImports.PS_Even(AValue);
 end;
 
 //==============================================================================
@@ -740,11 +382,6 @@ begin
   Result := PS_System.MergeIntegerArrays(A1, A2);
 end;
 
-function PS_MergeIntegerArrays(const A1, A2: TDynamicIntegerArray): TDynamicIntegerArray;
-begin
-  Result := TScriptSystemImports.PS_MergeIntegerArrays(A1, A2);
-end;
-
 //==============================================================================
 //
 // PS_MergeInt64Arrays
@@ -753,11 +390,6 @@ end;
 class function TScriptSystemImports.PS_MergeInt64Arrays(const A1, A2: TDynamicInt64Array): TDynamicInt64Array;
 begin
   Result := PS_System.MergeInt64Arrays(A1, A2);
-end;
-
-function PS_MergeInt64Arrays(const A1, A2: TDynamicInt64Array): TDynamicInt64Array;
-begin
-  Result := TScriptSystemImports.PS_MergeInt64Arrays(A1, A2);
 end;
 
 //==============================================================================
@@ -770,11 +402,6 @@ begin
   Result := PS_System.MergeLongWordArrays(A1, A2);
 end;
 
-function PS_MergeLongWordArrays(const A1, A2: TDynamicLongWordArray): TDynamicLongWordArray;
-begin
-  Result := TScriptSystemImports.PS_MergeLongWordArrays(A1, A2);
-end;
-
 //==============================================================================
 //
 // PS_MergeSingleArrays
@@ -783,11 +410,6 @@ end;
 class function TScriptSystemImports.PS_MergeSingleArrays(const A1, A2: TDynamicSingleArray): TDynamicSingleArray;
 begin
   Result := PS_System.MergeSingleArrays(A1, A2);
-end;
-
-function PS_MergeSingleArrays(const A1, A2: TDynamicSingleArray): TDynamicSingleArray;
-begin
-  Result := TScriptSystemImports.PS_MergeSingleArrays(A1, A2);
 end;
 
 //==============================================================================
@@ -800,11 +422,6 @@ begin
   Result := PS_System.MergeDoubleArrays(A1, A2);
 end;
 
-function PS_MergeDoubleArrays(const A1, A2: TDynamicDoubleArray): TDynamicDoubleArray;
-begin
-  Result := TScriptSystemImports.PS_MergeDoubleArrays(A1, A2);
-end;
-
 //==============================================================================
 //
 // PS_MergeExtendedArrays
@@ -813,11 +430,6 @@ end;
 class function TScriptSystemImports.PS_MergeExtendedArrays(const A1, A2: TDynamicExtendedArray): TDynamicExtendedArray;
 begin
   Result := PS_System.MergeExtendedArrays(A1, A2);
-end;
-
-function PS_MergeExtendedArrays(const A1, A2: TDynamicExtendedArray): TDynamicExtendedArray;
-begin
-  Result := TScriptSystemImports.PS_MergeExtendedArrays(A1, A2);
 end;
 
 //==============================================================================
@@ -830,11 +442,6 @@ begin
   Result := PS_System.IsPrime(ANumber);
 end;
 
-function PS_IsPrime(const ANumber: Int64): Boolean;
-begin
-  Result := TScriptSystemImports.PS_IsPrime(ANumber);
-end;
-
 //==============================================================================
 //
 // PS_RandomRange
@@ -843,11 +450,6 @@ end;
 class function TScriptSystemImports.PS_RandomRange(const ALow, AHigh: integer): integer;
 begin
   Result := PS_System.RandomRange(ALow, AHigh);
-end;
-
-function PS_RandomRange(const ALow, AHigh: integer): integer;
-begin
-  Result := TScriptSystemImports.PS_RandomRange(ALow, AHigh);
 end;
 
 //==============================================================================
@@ -860,11 +462,6 @@ begin
   PS_System.ExecuteConsoleCommand(AValue);
 end;
 
-procedure PS_ConsoleCommand(const AValue: string);
-begin
-  TScriptSystemImports.PS_ConsoleCommand(AValue);
-end;
-
 //==============================================================================
 //
 // PS_GetConsoleStr
@@ -873,11 +470,6 @@ end;
 class function TScriptSystemImports.PS_GetConsoleStr(const AName: string): string;
 begin
   Result := PS_System.GetConsoleString(AName);
-end;
-
-function PS_GetConsoleStr(const AName: string): string;
-begin
-  Result := TScriptSystemImports.PS_GetConsoleStr(AName);
 end;
 
 //==============================================================================
@@ -890,11 +482,6 @@ begin
   Result := PS_System.SetConsoleString(AName, AValue);
 end;
 
-function PS_SetConsoleStr(const AName: string; const AValue: string): boolean;
-begin
-  Result := TScriptSystemImports.PS_SetConsoleStr(AName, AValue);
-end;
-
 //==============================================================================
 //
 // PS_GetConsoleInt
@@ -903,11 +490,6 @@ end;
 class function TScriptSystemImports.PS_GetConsoleInt(const AName: string): integer;
 begin
   Result := PS_System.GetConsoleInteger(AName);
-end;
-
-function PS_GetConsoleInt(const AName: string): integer;
-begin
-  Result := TScriptSystemImports.PS_GetConsoleInt(AName);
 end;
 
 //==============================================================================
@@ -920,11 +502,6 @@ begin
   Result := PS_System.SetConsoleInteger(AName, AValue);
 end;
 
-function PS_SetConsoleInt(const AName: string; const AValue: integer): boolean;
-begin
-  Result := TScriptSystemImports.PS_SetConsoleInt(AName, AValue);
-end;
-
 //==============================================================================
 //
 // PS_GetConsoleBool
@@ -935,11 +512,6 @@ begin
   Result := PS_System.GetConsoleBoolean(AName);
 end;
 
-function PS_GetConsoleBool(const AName: string): boolean;
-begin
-  Result := TScriptSystemImports.PS_GetConsoleBool(AName);
-end;
-
 //==============================================================================
 //
 // PS_SetConsoleBool
@@ -948,11 +520,6 @@ end;
 class function TScriptSystemImports.PS_SetConsoleBool(const AName: string; const AValue: boolean): boolean;
 begin
   Result := PS_System.SetConsoleBoolean(AName, AValue);
-end;
-
-function PS_SetConsoleBool(const AName: string; const AValue: boolean): boolean;
-begin
-  Result := TScriptSystemImports.PS_SetConsoleBool(AName, AValue);
 end;
 
 end.

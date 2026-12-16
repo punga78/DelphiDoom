@@ -6440,7 +6440,7 @@ begin
       s := s + ' ';
   end;
 
-  PS_SetMapStr(actor.state.params.StrVal[0], s);
+  TScriptGlobalImports.PS_SetMapStr(actor.state.params.StrVal[0], s);
 end;
 
 // A_SetWorldStr(var: string; value1: string; [value2: string],...)
@@ -6462,7 +6462,7 @@ begin
       s := s + ' ';
   end;
 
-  PS_SetWorldStr(actor.state.params.StrVal[0], s);
+  TScriptGlobalImports.PS_SetWorldStr(actor.state.params.StrVal[0], s);
 end;
 
 // A_SetMapInt(var: string; value: integer);
@@ -6473,7 +6473,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
     exit;
 
-  PS_SetMapInt(actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TScriptGlobalImports.PS_SetMapInt(actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
 end;
 
 // A_SetWorldInt(var: string; value: integer);
@@ -6484,7 +6484,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
     exit;
 
-  PS_SetWorldInt(actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TScriptGlobalImports.PS_SetWorldInt(actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
 end;
 
 // A_SetMapFloat(var: string; value: float);
@@ -6495,7 +6495,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
     exit;
 
-  PS_SetMapFloat(actor.state.params.StrVal[0], actor.state.params.FloatVal[1]);
+  TScriptGlobalImports.PS_SetMapFloat(actor.state.params.StrVal[0], actor.state.params.FloatVal[1]);
 end;
 
 // A_SetWorldFloat(var: string; value: float);
@@ -6506,7 +6506,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
     exit;
 
-  PS_SetWorldFloat(actor.state.params.StrVal[0], actor.state.params.FloatVal[1]);
+  TScriptGlobalImports.PS_SetWorldFloat(actor.state.params.StrVal[0], actor.state.params.FloatVal[1]);
 end;
 
 //==============================================================================

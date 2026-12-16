@@ -57,27 +57,6 @@ type
 
 // ------------------------------- MAP -----------------------------------------
 
-//==============================================================================
-//
-// PS_P_PointOnLineSide
-//
-//==============================================================================
-function PS_P_PointOnLineSide(AX: Integer; AY: Integer; ALine: integer): Integer;
-
-//==============================================================================
-//
-// PS_R_PointInSector
-//
-//==============================================================================
-function PS_R_PointInSector(const AX: Integer; const AY: Integer): Integer;
-
-//==============================================================================
-//
-// PS_R_PointInSubSector
-//
-//==============================================================================
-function PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
-
 // -------------------------- VERTEXES -----------------------------------------
 
 // ----------------------------- SIDES -----------------------------------------
@@ -1886,11 +1865,6 @@ begin
     Result := 0;
 end;
 
-function PS_P_PointOnLineSide(AX: Integer; AY: Integer; ALine: integer): Integer;
-begin
-  Result := TScriptGameImports.PS_P_PointOnLineSide(AX, AY, ALine);
-end;
-
 //==============================================================================
 //
 // PS_R_PointInSector
@@ -1901,11 +1875,6 @@ begin
   Result := TRendererMain.R_PointInSubsector(AX, AY).sector.iSectorID;
 end;
 
-function PS_R_PointInSector(const AX: Integer; const AY: Integer): Integer;
-begin
-  Result := TScriptGameImports.PS_R_PointInSector(AX, AY);
-end;
-
 //==============================================================================
 //
 // PS_R_PointInSubSector
@@ -1914,11 +1883,6 @@ end;
 class function TScriptGameImports.PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
 begin
   Result := TDelphiRoutines.pdiff(pointer(TRendererMain.R_PointInSubsector(AX, AY)), TSetupBaseRoutines.subsectors, SizeOf(subsector_t));
-end;
-
-function PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
-begin
-  Result := TScriptGameImports.PS_R_PointInSubSector(AX, AY);
 end;
 
 // -------------------------- VERTEXES -----------------------------------------

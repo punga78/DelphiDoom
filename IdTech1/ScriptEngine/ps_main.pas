@@ -47,13 +47,6 @@ type
 
 //==============================================================================
 //
-// A_RunScript
-//
-//==============================================================================
-procedure A_RunScript(AActor: Pmobj_t);
-
-//==============================================================================
-//
 // ScriptOnExportCheck
 //
 //==============================================================================
@@ -620,11 +613,6 @@ begin
     if LScriptId > -1 then
       PS_DoRunScript(AActor, LScriptId);
   end;
-end;
-
-procedure A_RunScript(AActor: Pmobj_t);
-begin
-  TScriptMainRoutines.A_RunScript(AActor);
 end;
 
 end.

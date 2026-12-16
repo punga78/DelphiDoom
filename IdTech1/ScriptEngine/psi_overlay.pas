@@ -40,72 +40,6 @@ uses
   DelphiDoom.ScriptHost.Overlay.Intf;
 
 //==============================================================================
-procedure A_OverlayClear;
-
-//==============================================================================
-//
-// A_OverlayDrawPatch
-//
-//==============================================================================
-procedure A_OverlayDrawPatch(AActor: Pmobj_t);
-
-//==============================================================================
-//
-// A_OverlayDrawPatchStretched
-//
-//==============================================================================
-procedure A_OverlayDrawPatchStretched(AActor: Pmobj_t);
-
-//==============================================================================
-//
-// A_OverlayDrawPixel
-//
-//==============================================================================
-procedure A_OverlayDrawPixel(AActor: Pmobj_t);
-
-//==============================================================================
-//
-// A_OverlayDrawRect
-//
-//==============================================================================
-procedure A_OverlayDrawRect(AActor: Pmobj_t);
-
-//==============================================================================
-//
-// A_OverlayDrawLine
-//
-//==============================================================================
-procedure A_OverlayDrawLine(AActor: Pmobj_t);
-
-//==============================================================================
-//
-// A_OverlayDrawText
-//
-//==============================================================================
-procedure A_OverlayDrawText(AActor: Pmobj_t);
-
-//==============================================================================
-//
-// A_OverlayDrawLeftText
-//
-//==============================================================================
-procedure A_OverlayDrawLeftText(AActor: Pmobj_t);
-
-//==============================================================================
-//
-// A_OverlayDrawRightText
-//
-//==============================================================================
-procedure A_OverlayDrawRightText(AActor: Pmobj_t);
-
-//==============================================================================
-//
-// A_OverlayDrawCenterText
-//
-//==============================================================================
-procedure A_OverlayDrawCenterText(AActor: Pmobj_t);
-
-//==============================================================================
 type
   /// <summary>
   ///   The overlay of the scripts in the engine, as static methods with the names of the old free routines (issue #266):
@@ -301,11 +235,6 @@ begin
     TScriptOverlayImports.overlay.Clear;
 end;
 
-procedure A_OverlayClear;
-begin
-  TScriptOverlayImports.A_OverlayClear;
-end;
-
 //==============================================================================
 //
 // A_OverlayDrawPatch
@@ -327,11 +256,6 @@ begin
 
   if Assigned(TScriptOverlayImports.overlay) then
     TScriptOverlayImports.overlay.AddPatch(LTicks, LPatchName, LX, LY);
-end;
-
-procedure A_OverlayDrawPatch(AActor: Pmobj_t);
-begin
-  TScriptOverlayImports.A_OverlayDrawPatch(AActor);
 end;
 
 //==============================================================================
@@ -359,11 +283,6 @@ begin
     TScriptOverlayImports.overlay.AddPatchStretched(LTicks, LPatchName, LX1, LY1, LX2, LY2);
 end;
 
-procedure A_OverlayDrawPatchStretched(AActor: Pmobj_t);
-begin
-  TScriptOverlayImports.A_OverlayDrawPatchStretched(AActor);
-end;
-
 //==============================================================================
 //
 // A_OverlayDrawPixel
@@ -387,11 +306,6 @@ begin
 
   if Assigned(TScriptOverlayImports.overlay) then
     TScriptOverlayImports.overlay.AddPixel(LTicks, LRed, LGreen, LBlue, LX, LY);
-end;
-
-procedure A_OverlayDrawPixel(AActor: Pmobj_t);
-begin
-  TScriptOverlayImports.A_OverlayDrawPixel(AActor);
 end;
 
 //==============================================================================
@@ -421,11 +335,6 @@ begin
     TScriptOverlayImports.overlay.AddRect(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
 end;
 
-procedure A_OverlayDrawRect(AActor: Pmobj_t);
-begin
-  TScriptOverlayImports.A_OverlayDrawRect(AActor);
-end;
-
 //==============================================================================
 //
 // A_OverlayDrawLine
@@ -453,11 +362,6 @@ begin
     TScriptOverlayImports.overlay.AddLine(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
 end;
 
-procedure A_OverlayDrawLine(AActor: Pmobj_t);
-begin
-  TScriptOverlayImports.A_OverlayDrawLine(AActor);
-end;
-
 //==============================================================================
 //
 // A_OverlayDrawText
@@ -483,11 +387,6 @@ begin
     TScriptOverlayImports.overlay.AddText(LTicks, LText, LAlign, LX, LY);
 end;
 
-procedure A_OverlayDrawText(AActor: Pmobj_t);
-begin
-  TScriptOverlayImports.A_OverlayDrawText(AActor);
-end;
-
 //==============================================================================
 //
 // A_OverlayDrawLeftText
@@ -509,11 +408,6 @@ begin
 
   if Assigned(TScriptOverlayImports.overlay) then
     TScriptOverlayImports.overlay.AddLeftText(LTicks, LText, LX, LY);
-end;
-
-procedure A_OverlayDrawLeftText(AActor: Pmobj_t);
-begin
-  TScriptOverlayImports.A_OverlayDrawLeftText(AActor);
 end;
 
 //==============================================================================
@@ -539,11 +433,6 @@ begin
     TScriptOverlayImports.overlay.AddRightText(LTicks, LText, LX, LY);
 end;
 
-procedure A_OverlayDrawRightText(AActor: Pmobj_t);
-begin
-  TScriptOverlayImports.A_OverlayDrawRightText(AActor);
-end;
-
 //==============================================================================
 //
 // A_OverlayDrawCenterText
@@ -565,11 +454,6 @@ begin
 
   if Assigned(TScriptOverlayImports.overlay) then
     TScriptOverlayImports.overlay.AddCenterText(LTicks, LText, LX, LY);
-end;
-
-procedure A_OverlayDrawCenterText(AActor: Pmobj_t);
-begin
-  TScriptOverlayImports.A_OverlayDrawCenterText(AActor);
 end;
 
 end.
