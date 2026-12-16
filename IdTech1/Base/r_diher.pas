@@ -56,19 +56,16 @@ type
   public
     /// <summary>Fills the table that turns every colour into its dithered colour of the palette APalette</summary>
     class procedure R_CreateDiherTable(const ADiherTable: Pdihertable_t; const APalette: PLongWordArray); static;
-{$IFDEF OPENGL}
     /// <summary>The colour and the density of the fog that looks like the colormap of APalette</summary>
+    /// <remarks>Only the OpenGL renderer calls it: the software program does not link it</remarks>
     class procedure R_GetColormapFogColors(var ARed, AGreen, ABlue, ADensity: float;
       const APalette: PLongWordArray); static;
-{$ENDIF}
     /// <summary>Fills diher_precalc; to be called before R_CreateDiherTable</summary>
     class procedure R_InitNonUniformDiherFactor; static;
   strict private
     class function R_DiherFactorToByte(const AFactor: Double): Byte; static;
     class function R_GetDiherFactor(const ABefore, AAfter: Byte): Byte; static;
-{$IFDEF OPENGL}
     class function R_GetDiherFactorDouble(const ABefore, AAfter: Byte): Double; static;
-{$ENDIF}
   end;
 
 implementation
@@ -215,8 +212,6 @@ begin
   Result := R_DiherFactorToByte(LAfter / LBefore);
 end;
 
-{$IFDEF OPENGL}
-
 //==============================================================================
 //
 // R_GetDiherFactorDouble
@@ -240,7 +235,6 @@ begin
 
   Result := (LAfter / LBefore);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -279,8 +273,6 @@ begin
     end;
   end;
 end;
-
-{$IFDEF OPENGL}
 
 //==============================================================================
 //
@@ -362,6 +354,5 @@ begin
     LBlueFactor := 1.0;
   ABlue := LBlueFactor;
 end;
-{$ENDIF}
 
 end.

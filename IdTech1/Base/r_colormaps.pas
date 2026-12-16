@@ -51,13 +51,12 @@ type
     lump: integer;
     name: string[8];
     lastviewwidth: integer;
-{$IFDEF OPENGL}
+    // The software renderer reads the dither table, the OpenGL one the fog: both are declared in every
+    // program (issue #252, slice 5). The fog comes after basepal, so the software layout does not change
+    dihertable: dihertable_t;
+    basepal: array[0..255] of LongWord;
     fog_r, fog_g, fog_b: float;
     fog_density: float;
-{$ELSE}
-    dihertable: dihertable_t;
-{$ENDIF}
-    basepal: array[0..255] of LongWord;
   end;
   // stile-ok: S06 historical name
   Pcustomcolormap_t = ^customcolormap_t;
