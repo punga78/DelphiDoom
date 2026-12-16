@@ -53,36 +53,8 @@ uses
   d_ticcmd,
   p_umapinfo;
 
-//==============================================================================
-//
-// G_CmdNewGame
-//
-//==============================================================================
-procedure G_CmdNewGame(const AParm1, AParm2: string);
-
-//==============================================================================
-//
-// G_CmdPlayDemo
-//
-//==============================================================================
-procedure G_CmdPlayDemo(const AName: string);
-
 { Can be called by the startup code or TMenuRoutines.M_Responder, }
 { calls P_SetupLevel or W_EnterWorld. }
-
-//==============================================================================
-//
-// G_LoadGame
-//
-//==============================================================================
-procedure G_LoadGame(const AName: string);
-
-//==============================================================================
-//
-// G_CmdSaveGame
-//
-//==============================================================================
-procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
 
 { Only called by startup code. }
 
@@ -92,20 +64,6 @@ procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
 //
 //==============================================================================
 function G_CheckDemoStatus: boolean;
-
-//==============================================================================
-//
-// G_ExitLevel
-//
-//==============================================================================
-procedure G_ExitLevel(ADest: integer);
-
-//==============================================================================
-//
-// G_ScreenShot
-//
-//==============================================================================
-procedure G_ScreenShot;
 
 const
   NUMKEYS = 256;
@@ -524,39 +482,9 @@ type
 const
   WEAPONORDERSIZE = 11;
 
-procedure G_CmdNewGame(const AParm1, AParm2: string);
-begin
-  TGameRoutines.G_CmdNewGame(AParm1, AParm2);
-end;
-
-procedure G_CmdPlayDemo(const AName: string);
-begin
-  TGameRoutines.G_CmdPlayDemo(AName);
-end;
-
-procedure G_LoadGame(const AName: string);
-begin
-  TGameRoutines.G_LoadGame(AName);
-end;
-
-procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
-begin
-  TGameRoutines.G_CmdSaveGame(ASlotName, ADescription);
-end;
-
 function G_CheckDemoStatus: boolean;
 begin
   Result := TGameRoutines.G_CheckDemoStatus;
-end;
-
-procedure G_ExitLevel(ADest: integer);
-begin
-  TGameRoutines.G_ExitLevel(ADest);
-end;
-
-procedure G_ScreenShot;
-begin
-  TGameRoutines.G_ScreenShot;
 end;
 
 procedure G_ConfigureFiles(const AFiles: IEngineFiles);

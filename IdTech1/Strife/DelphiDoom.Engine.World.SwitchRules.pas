@@ -850,7 +850,7 @@ begin
         P_ChangeSwitchTexture(line, true);
         if TSpecHeaderState.levelTimer and (TSpecHeaderState.levelTimeCount <> 0) then
         else
-          G_ExitLevel(line.tag);
+          TGameRoutines.G_ExitLevel(line.tag);
       end;
 
     14:

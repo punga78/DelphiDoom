@@ -43,38 +43,10 @@ uses
   d_player,
   d_ticcmd;
 
-//==============================================================================
-//
-// G_CmdNewGame
-//
-//==============================================================================
-procedure G_CmdNewGame(const AParm1, AParm2: string);
-
 { Can be called by the startup code or TMenuRoutines.M_Responder, }
 { calls P_SetupLevel or W_EnterWorld. }
 
-//==============================================================================
-//
-// G_LoadGame
-//
-//==============================================================================
-procedure G_LoadGame(ASlot: integer);
-
 { Called by TMenuRoutines.M_Responder. }
-
-//==============================================================================
-//
-// G_CmdSaveGame
-//
-//==============================================================================
-procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
-
-//==============================================================================
-//
-// G_ScreenShot
-//
-//==============================================================================
-procedure G_ScreenShot;
 
 const
   NUMKEYS = 256;
@@ -224,13 +196,6 @@ var
   joybcrouch: integer;  // JVAL: 20211101 - Crouch
   joyblleft: integer;
   joyblright: integer;
-
-//==============================================================================
-//
-// G_Completed
-//
-//==============================================================================
-procedure G_Completed(AMap, APosition: integer);
 
 var
   forwardmove: array[0..Ord(NUMCLASSES) - 1, 0..1] of integer = (
@@ -437,31 +402,6 @@ var
   g_netgame_ref: IEngineNetGame = nil;
   g_screenshot_ref: IEngineScreenshot = nil;
 
-procedure G_CmdNewGame(const AParm1, AParm2: string);
-begin
-  TGameRoutines.G_CmdNewGame(AParm1, AParm2);
-end;
-
-procedure G_LoadGame(ASlot: integer);
-begin
-  TGameRoutines.G_LoadGame(ASlot);
-end;
-
-procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
-begin
-  TGameRoutines.G_CmdSaveGame(ASlotName, ADescription);
-end;
-
-procedure G_ScreenShot;
-begin
-  TGameRoutines.G_ScreenShot;
-end;
-
-procedure G_Completed(AMap, APosition: integer);
-begin
-  TGameRoutines.G_Completed(AMap, APosition);
-end;
-
 //==============================================================================
 //
 // G_ConfigureNetGame
@@ -598,7 +538,7 @@ var
   LRealMap: integer;
 begin
   G_StartNewInit;
-  LRealMap := P_TranslateMap(1);
+  LRealMap := TMapInfoRoutines.P_TranslateMap(1);
   if LRealMap = -1 then
     LRealMap := 1;
   TGameRoutines.G_InitNew(TGameSessionData.TempSkill, 1, LRealMap);
@@ -1828,7 +1768,7 @@ class procedure TGameRoutines.G_DeferedInitNew(ASkill: skill_t; AMap: integer);
 begin
   TGameSessionData.TempSkill := ASkill;
   TGameSessionData.TempEpisode := 1;
-  TGameSessionData.TempMap := P_TranslateMap(AMap);
+  TGameSessionData.TempMap := TMapInfoRoutines.P_TranslateMap(AMap);
   TGameSession.GameAction := ga_initnew;
 end;
 

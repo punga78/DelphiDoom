@@ -170,7 +170,7 @@ end;
 procedure TEngineSpeedRaceEvents.LeaveLevel;
 begin
   FLeft := True;
-  G_ExitLevel;
+  TGameRoutines.G_ExitLevel;
 end;
 
 end.

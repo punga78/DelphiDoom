@@ -613,7 +613,7 @@ begin
     52:
       begin
         // EXIT!
-        G_ExitLevel;
+        TGameRoutines.G_ExitLevel;
         line.special := 0;
       end;
 
@@ -669,7 +669,7 @@ begin
    105:
       begin
         // Secret EXIT
-        G_SecretExitLevel;
+        TGameRoutines.G_SecretExitLevel;
       end;
 
   // RE-DOABLE TRIGGERS
@@ -1021,7 +1021,7 @@ begin
   begin
     dec(TSpecRulesData.levelTimeCount);
     if TSpecRulesData.levelTimeCount = 0 then
-      G_ExitLevel;
+      TGameRoutines.G_ExitLevel;
   end;
 
   // ANIMATE FLATS AND TEXTURES GLOBALLY

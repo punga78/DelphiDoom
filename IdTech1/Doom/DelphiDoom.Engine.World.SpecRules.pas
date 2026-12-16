@@ -1024,7 +1024,7 @@ begin
     52:
       begin
         // EXIT!
-        G_ExitLevel;
+        TGameRoutines.G_ExitLevel;
       end;
 
     53:
@@ -1121,7 +1121,7 @@ begin
    124:
       begin
         // Secret EXIT
-        G_SecretExitLevel;
+        TGameRoutines.G_SecretExitLevel;
       end;
 
    125:
@@ -1863,14 +1863,14 @@ begin
           begin
             // Exit to next level
             TSwitchRoutines.P_ChangeSwitchTexture(line, false);
-            G_ExitLevel;
+            TGameRoutines.G_ExitLevel;
           end;
 
          198:
           begin
             // Exit to secret level
             TSwitchRoutines.P_ChangeSwitchTexture(line, false);
-            G_SecretExitLevel;
+            TGameRoutines.G_SecretExitLevel;
           end;
         end;
     end;
@@ -1936,7 +1936,7 @@ begin
           TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
 
         if player.health <= 10 then
-          G_ExitLevel;
+          TGameRoutines.G_ExitLevel;
       end;
 
     18:
@@ -1966,7 +1966,7 @@ begin
             for i := 0 to MAXPLAYERS - 1 do
               if TGameSession.PlayerInGame[i] then
                 TInteractionRoutines.P_DamageMobj(TGameSession.Players[i].mo, nil, nil, 10000);
-            G_ExitLevel;
+            TGameRoutines.G_ExitLevel;
           end;
 
         3:
@@ -1974,7 +1974,7 @@ begin
             for i := 0 to MAXPLAYERS - 1 do
               if TGameSession.PlayerInGame[i] then
                 TInteractionRoutines.P_DamageMobj(TGameSession.Players[i].mo, nil, nil, 10000);
-            G_SecretExitLevel;
+            TGameRoutines.G_SecretExitLevel;
           end;
       end
     end
@@ -2082,7 +2082,7 @@ begin
   begin
     dec(TSpecRulesData.levelTimeCount);
     if TSpecRulesData.levelTimeCount = 0 then
-      G_ExitLevel;
+      TGameRoutines.G_ExitLevel;
   end;
 
   // ANIMATE FLATS AND TEXTURES GLOBALLY

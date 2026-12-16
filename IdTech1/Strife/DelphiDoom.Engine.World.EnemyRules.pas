@@ -3725,7 +3725,7 @@ begin
     Ord(MT_PROGRAMMER):
       begin
         TFinaleRoutines.F_StartFinale();
-        G_ExitLevel(0);
+        TGameRoutines.G_ExitLevel(0);
       end;
 
   end;

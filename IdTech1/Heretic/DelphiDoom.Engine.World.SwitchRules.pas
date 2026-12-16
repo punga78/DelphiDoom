@@ -311,7 +311,7 @@ begin
       begin
         // Exit level
         P_ChangeSwitchTexture(line, false);
-        G_ExitLevel;
+        TGameRoutines.G_ExitLevel;
       end;
 
     14:
@@ -395,7 +395,7 @@ begin
       begin
         // Secret EXIT
         P_ChangeSwitchTexture(line, false);
-        G_SecretExitLevel;
+        TGameRoutines.G_SecretExitLevel;
       end;
 
     55:

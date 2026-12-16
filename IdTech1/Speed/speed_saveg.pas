@@ -187,7 +187,7 @@ end;
 //==============================================================================
 class procedure TSpeedSaveGameRoutines.SH_ScriptLoadGame(ASlot: integer);
 begin
-  G_LoadGame(IntToStr(ASlot));
+  TGameRoutines.G_LoadGame(IntToStr(ASlot));
 end;
 
 end.

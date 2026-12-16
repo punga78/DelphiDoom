@@ -362,7 +362,7 @@ begin
   begin
     dec(TimerGame);
     if TimerGame = 0 then
-      G_Completed(P_TranslateMap(P_GetMapNextMap(TGameSession.GameMap)), 0);
+      TGameRoutines.G_Completed(TMapInfoRoutines.P_TranslateMap(TMapInfoRoutines.P_GetMapNextMap(TGameSession.GameMap)), 0);
   end;
 
 {$ENDIF}

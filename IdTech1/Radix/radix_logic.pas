@@ -324,20 +324,20 @@ begin
   case LEx.Kind of
     rekVictory:
       if TGameSession.GameMap = TRadixActionRules.LAST_MAP then
-        G_ExitLevel // G_DoCompleted ends the episode
+        TGameRoutines.G_ExitLevel // G_DoCompleted ends the episode
       else
         TGameSession.GameAction := ga_victory;
     rekSecretLevel:
-      G_SecretExitLevel;
+      TGameRoutines.G_SecretExitLevel;
     rekNamedLevel:
       begin
         // G_DoCompleted knows only the levels of Doom (from the secret level of the first
         // episode it goes back to the fourth): the debriefing puts this level in its place
         TRadixLogicRoutines.radixnamedlevel := LEx.Map;
-        G_ExitLevel;
+        TGameRoutines.G_ExitLevel;
       end;
   else
-    G_ExitLevel;
+    TGameRoutines.G_ExitLevel;
   end;
 end;
 

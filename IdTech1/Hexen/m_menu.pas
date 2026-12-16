@@ -2165,7 +2165,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_LoadSelect(choice: integer);
 begin
-  G_LoadGame(choice);
+  TGameRoutines.G_LoadGame(choice);
   M_ClearMenus;
 end;
 

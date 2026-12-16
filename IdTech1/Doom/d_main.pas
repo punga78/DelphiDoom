@@ -3087,7 +3087,7 @@ begin
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
   begin
     sprintf(filename, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%s.dsg', [myargv[p + 1][1]]);
-    G_LoadGame(filename);
+    TGameRoutines.G_LoadGame(filename);
   end;
 
   if TGameSession.GameAction <> ga_loadgame then

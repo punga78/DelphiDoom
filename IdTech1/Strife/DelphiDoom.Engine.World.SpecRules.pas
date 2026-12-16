@@ -873,7 +873,7 @@ begin
     52:
       begin
         // EXIT! - haleyjd 09/21/10: [STRIFE] Exit to level tag/100
-        G_ExitLevel(line.tag div 100);
+        TGameRoutines.G_ExitLevel(line.tag div 100);
       end;
 
     53:
@@ -2065,7 +2065,7 @@ begin
           begin
             // Exit to next level
             TSwitchRoutines.P_ChangeSwitchTexture(line, false);
-            G_ExitLevel(0);
+            TGameRoutines.G_ExitLevel(0);
           end;
 
         end;
@@ -2138,7 +2138,7 @@ begin
           TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
 
         if player.health <= 10 then
-          G_ExitLevel(0);
+          TGameRoutines.G_ExitLevel(0);
       end;
 
     15:

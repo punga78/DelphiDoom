@@ -2607,7 +2607,7 @@ begin
 
   p := TArgvRoutines.M_CheckParm('-loadgame');
   if (p <> 0) and (p < TArgvRoutines.myargc - 1) then
-    G_LoadGame(Ord(myargv[p + 1][1]) - Ord('0'));
+    TGameRoutines.G_LoadGame(Ord(myargv[p + 1][1]) - Ord('0'));
 
   if TGameSession.GameAction <> ga_loadgame then
   begin

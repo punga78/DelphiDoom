@@ -193,16 +193,16 @@ begin
   TScriptGameImports.PS_MobjInfo.Describe(ATable);
 // ------------------------------ GAME -----------------------------------------
 {$IFDEF HEXEN}
-  ATable.Add('procedure G_Completed(map, position: integer);', @G_Completed);
-  ATable.Add('function P_TranslateMap(map: integer): integer;', @P_TranslateMap);
-  ATable.Add('function P_GetMapNextMap(map: integer): integer;', @P_GetMapNextMap);
+  ATable.Add('procedure G_Completed(map, position: integer);', @TGameRoutines.G_Completed);
+  ATable.Add('function P_TranslateMap(map: integer): integer;', @TMapInfoRoutines.P_TranslateMap);
+  ATable.Add('function P_GetMapNextMap(map: integer): integer;', @TMapInfoRoutines.P_GetMapNextMap);
 {$ENDIF}
 {$IFDEF DOOM_OR_HERETIC}
-  ATable.Add('procedure G_ExitLevel;', @G_ExitLevel);
-  ATable.Add('procedure G_SecretExitLevel;', @G_SecretExitLevel);
+  ATable.Add('procedure G_ExitLevel;', @TGameRoutines.G_ExitLevel);
+  ATable.Add('procedure G_SecretExitLevel;', @TGameRoutines.G_SecretExitLevel);
 {$ENDIF}
 {$IFDEF STRIFE}
-  ATable.Add('procedure G_ExitLevel(dest: integer);', @G_ExitLevel);
+  ATable.Add('procedure G_ExitLevel(dest: integer);', @TGameRoutines.G_ExitLevel);
 {$ENDIF}
   ps_gameinfo_ref.Describe(ATable);
 // ------------------ KEYBOARD CONTROL -----------------------------------------

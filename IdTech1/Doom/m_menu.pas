@@ -2191,7 +2191,7 @@ var
   name: string;
 begin
   sprintf(name, TArgvRoutines.M_SaveFileName(TWadCheckRoutines.D_GetSavePath + SAVEGAMENAME) + '%d.dsg', [choice]);
-  G_LoadGame(name);
+  TGameRoutines.G_LoadGame(name);
   M_ClearMenus;
 end;
 

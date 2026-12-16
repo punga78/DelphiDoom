@@ -1190,7 +1190,7 @@ begin
   begin
     // -vsh shot: a screenshot at tic 70 (taken by the next G_Ticker), then the end
     if ATick = 70 then
-      G_ScreenShot;
+      TGameRoutines.G_ScreenShot;
     if ATick = 80 then
       Halt(0);
     Exit;
