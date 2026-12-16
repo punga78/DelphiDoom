@@ -78,7 +78,8 @@ uses
   DelphiDoom.Geometry.Plane, DelphiDoom.D3Render.ScreenRect, DelphiDoom.D3Render.Material.Intf,
   DelphiDoom.D3Render.ModelSurfaces.Intf, DelphiDoom.D3Render.EntityDef, DelphiDoom.D3Render.LightDef,
   DelphiDoom.D3Render.Interaction, DelphiDoom.D3Render.ViewLight, DelphiDoom.D3Render.Transform,
-  DelphiDoom.D3Render.LightScissor, DelphiDoom.D3Render.DrawSurfSorter, DelphiDoom.D3Render.ShadowModel.Intf;
+  DelphiDoom.D3Render.LightScissor, DelphiDoom.D3Render.DrawSurfSorter, DelphiDoom.D3Render.ShadowModel.Intf,
+  DelphiDoom.D3Render.SkinRemap;
 
 { TD3RenderFrontend }
 
@@ -197,6 +198,7 @@ var
   LIndex: Integer;
   LSurface: TD3ModelSurface;
   LInfo: TD3MaterialInfo;
+  LMaterial: ID3RenderMaterial;
   LDrawSurf: TD3DrawSurf;
   LFrustum: TArray<TGeoPlane>;
 begin
@@ -209,8 +211,11 @@ begin
     LSurface := LSurfaces.Surface(LIndex);
     if LSurface.NumIndexes = 0 then
       Continue;
-    // skins and the global shader override are not ported
-    LInfo := FMaterials.FindMaterial(LSurface.MaterialName).Info;
+    // the shader for this surface, possibly by skinning (the global shader override is not ported)
+    LMaterial := TD3SkinRemap.ShaderFor(FMaterials, LSurface.MaterialName, AViewEntity.Def.Parms);
+    if not Assigned(LMaterial) then
+      Continue;
+    LInfo := LMaterial.Info;
     if not LInfo.IsDrawn then
       Continue;
     if TD3Transform.CullLocalBox(LSurface.Bounds, AViewEntity.ModelMatrix, LFrustum, 5) then

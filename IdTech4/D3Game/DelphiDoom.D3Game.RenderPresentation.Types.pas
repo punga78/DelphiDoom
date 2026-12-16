@@ -27,6 +27,8 @@ type
     ///   Calls to the render world since the map was loaded: adds, updates and frees of entities and lights
     /// </summary>
     EntityAdds, EntityUpdates, EntityFrees, LightAdds, LightUpdates, LightFrees: Integer;
+    /// <summary>The presented models with a skin (the key "skin" of the entity)</summary>
+    SkinnedModels: Integer;
   end;
 
 implementation

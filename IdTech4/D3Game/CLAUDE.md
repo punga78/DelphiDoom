@@ -756,3 +756,9 @@ del renderer nel riepilogo li fa la sonda di `IdTech4\Doom3`.
 - **Test**: `D3Game.RenderPresentRunner` (3, progetto `Tests.D3Host`: ordine fotogramma-presentazione e restituzione
   prima di caricare e scaricare, su finti). Il presentatore stesso e' provato solo da `Doom3 -headless` con i dati veri
   (serve un gioco con mappa, animator e mondo con il `.proc`): nessuna parita' col C++.
+
+**Fase 8, sesta fetta (#255)**: `TD3RenderPresenter` presenta anche la chiave `skin` dell'entita'
+(`TD3RenderEntityParms.CustomSkin`, come `ParseSpawnArgsToRenderEntity`; non la skin predefinita della `modelDef`, ne'
+`customShader`), la confronta in `SameModel` e la conta (`TD3RenderPresentStats.SkinnedModels`: 5 in mars_city1). Il
+mondo la applica con `R_RemapShaderBySkin` (`IdTech4\D3Render`). Nessun golden cambia; D3Game 161 e D3Host 561 verdi a
+Win32 e Win64.

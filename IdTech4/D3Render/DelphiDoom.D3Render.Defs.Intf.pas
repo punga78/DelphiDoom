@@ -41,10 +41,15 @@ type
     procedure FreeLightDef(const AHandle: Integer);
     /// <summary>The parameters of a light; false for a bad handle (GetRenderLight)</summary>
     function GetRenderLight(const AHandle: Integer; out AParms: TD3RenderLightParms): Boolean;
-    /// <summary>The areas a light has a reference in (empty for a bad handle)</summary>
+    /// <summary>
+    ///   The areas a light has a reference in, in the order they were added (empty for a bad handle); a light that
+    ///   flows through the portals (prelight model) has an area once for every chain of portals that reaches it
+    /// </summary>
     function LightAreas(const AHandle: Integer): TArray<Integer>;
     /// <summary>The area of the origin of a light, -1 if none or a bad handle</summary>
     function LightArea(const AHandle: Integer): Integer;
+    /// <summary>The number of light handles, free ones included</summary>
+    function NumLightDefs: Integer;
   end;
 
 implementation

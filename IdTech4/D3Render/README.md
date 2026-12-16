@@ -1,6 +1,6 @@
 ﻿# IdTech4\D3Render — mondo di rendering di Doom 3 senza OpenGL
 
-Dalla prima alla quinta fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
+Dalla prima alla sesta fetta della fase 8 di `docs\DOOM3_CENSIMENTO.md` (issue #255): la logica di `idRenderWorldLocal` che serve al
 gioco e al futuro renderer, **senza disegnare nulla**. Legge il `.proc` di una mappa (con i lettori di
 `IdTech4\MapFile`), costruisce l'albero delle aree, i portali e il loro stato, tiene le definizioni di entita' e luci
 con le aree in cui stanno e dice quali aree, entita' e luci vede una vista attraverso i portali aperti.
@@ -47,13 +47,28 @@ Quinta fetta: le **luci proiettate** hanno il volume dell'originale (`R_SetLight
 frustum d'ombra; i piani delle luci puntiformi sono quelli di `R_SetLightFrustum` (ordine -x, -y, +x, +y, -z, +z). Una
 **luce di nebbia** chiude i portali che contiene (`R_CreateLightDefFogPortals`) quando la nebbia e' fitta per tutto il
 portale (`PortalIsFoggedOut`, densita' dal registro alfa del primo stadio: `ID3RenderFogMaterial`); nebbia e fusione
-non aggiungono luce ne' ombre (decisione gia' della seconda fetta) e la vista ne riceve piano di nebbia e triangoli del
-volume (`TD3SceneLight`). Il **gioco presenta** luci e modelli al mondo dopo ogni fotogramma (`TD3RenderPresenter` di
+non fanno ombre e restano nella vista anche se nessuno stadio aggiunge luce; come nell'originale hanno le loro
+superfici di luce (globali e locali: le disegnano `RB_FogPass`/`RB_BlendLight`, sesta fetta, provato dal test
+`Frontend` con una luce di nebbia e una di fusione) e la vista ne riceve piano di nebbia e triangoli del volume
+(`TD3SceneLight`). Il **gioco presenta** luci e modelli al mondo dopo ogni fotogramma (`TD3RenderPresenter` di
 `IdTech4\D3Game`); `Doom3 -headless` conta cio' che ne fa il frontend (`TD3RenderSummary`).
 
 ```pascal
 LLight := LWorld.Defs.AddLightDef(Proiettata);      // Target/Right/Up/Start/EndPoint, PointLight falso
 LWorld.Defs.LightAreas(LLight);                     // le aree del poliedro
+```
+
+Sesta fetta: una luce con un **prelight** e un materiale che fa ombra prende le aree dal **flusso dei portali** dal suo
+centro (`FlowLightThroughPortals`, `r_useLightPortalFlow` 1: `ID3RenderSettings`), con i doppi riferimenti
+dell'originale quando un'area e' raggiunta da due catene di portali; il **comando di disegno** di una vista e' una lista
+di passate nell'ordine di `RB_STD_DrawView` (luci di nebbia e di fusione comprese, ancora senza OpenGL); le **skin** e
+il `customShader` di un'entita' cambiano il materiale delle sue superfici (`R_RemapShaderBySkin`).
+
+```pascal
+Supports(LWorld, ID3RenderSettings, LSettings);
+LSettings.SetUseLightPortalFlow(False);             // le luci aggiunte dopo: poliedro nell'albero
+LPassate := TD3DrawViewPlan.Plan(LScena);           // FillDepth, BeginLight, StencilShadows, ..., FogLight, BlendLight
+LParametri.CustomSkin := 'skins/rosso';              // entita' con skin (idDeclSkin delle dichiarazioni)
 ```
 
 ## Contratti (interfacce piccole, un solo oggetto dietro)
@@ -68,6 +83,8 @@ LWorld.Defs.LightAreas(LLight);                     // le aree del poliedro
 | `ID3RenderScenes` | `RenderScene` (`R_RenderView` fino a `R_SortDrawSurfs`), `NumInteractions`, `FindProcModel` (modelli e `_prelight_` del `.proc`) |
 | `ID3RenderMaterial`, `ID3RenderMaterials` | cio' che il frontend legge di `idMaterial` (flag, `sort`, coverage, spettro, test degli stadi di una luce) e `FindMaterial` |
 | `ID3RenderModelSurfaces`, `ID3DynamicRenderModel` | superfici di un modello (materiale, limiti, indici, silhouette) e `IsDynamicModel`/`InstantiateDynamicModel` |
+| `ID3RenderSettings` | `r_useLightPortalFlow` (sesta fetta) |
+| `ID3RenderSkins` | `idDeclSkin::RemapShaderBySkin` per nome (sesta fetta; facoltativa sui materiali) |
 
 ## Classi (una per unit, `DelphiDoom.D3Render.*`)
 
@@ -108,6 +125,9 @@ LWorld.Defs.LightAreas(LLight);                     // le aree del poliedro
 | `TurboShadowBuilder` | `R_CreateVertexProgramTurboShadowVolume` (predefinito) e `R_CreateTurboShadowVolume` con `CreateShadowCache` |
 | `ShadowFrustumBuilder` | `R_MakeShadowFrustums` (luci puntiformi, proiezione esatta) |
 | `ShadowVolumeBuilder` | `R_CreateShadowVolume` del percorso statico (senza ottimizzatore di dmap): `R_CreateShadowVolumeInFrustum`, `R_CalcPointCull`, `R_ClipTriangleToLight`, `R_ChopWinding` con i bordi, `R_ClipLineToLight`, `R_AddSilEdges`, `R_AddClipSilEdges`, `R_ProjectPointsToFarPlane`, `R_LightProjectionMatrix`, `PointsOrdered` |
+| `LightPortalFlow` | `FloodLightThroughArea_r`, `FlowLightThroughPortals` (sesta fetta) |
+| `DrawViewPlan`, `DrawPass.Types` | l'ordine di `RB_STD_DrawView`, `RB_ARB2_DrawInteractions`, `RB_STD_DrawShaderPasses`, `RB_STD_FogAllLights`, `SS_POST_PROCESS` (sesta fetta) |
+| `SkinRemap`, `Skins.Intf`, `Settings.Intf` | `R_RemapShaderBySkin`; i contratti delle skin e dei cvar del mondo (sesta fetta) |
 | `Md5RenderModel`, `SurfaceModel`, `ModelFactory` | `idRenderModelMD5` (`InstantiateDynamicModel` dai giunti con i triangoli della posa, `ParseMesh` per il deform info), un modello di superfici con i triangoli facoltativi, la fabbrica dei modelli (separata: chi usa solo il mondo non ha bisogno di `Framework\Formati\Models`) |
 
 ## Differenze dal C++ (volute o dichiarate)
@@ -121,8 +141,8 @@ LWorld.Defs.LightAreas(LLight);                     // le aree del poliedro
 - **Modelli**: un'entita' porta un `ID3RenderModel` (nome e limiti); le superfici, se ci sono, vengono da
   `ID3RenderModelSurfaces` (materiale per nome, limiti, numero di indici, silhouette), mai i vertici. Con
   `HasCallback` i limiti sono quelli dei parametri, come per i modelli fatti tardi, ma la callback del gioco non c'e':
-  il modello e' quello dei parametri e i giunti di un MD5 arrivano in `Parms.Joints`. Niente skin
-  (`R_RemapShaderBySkin`), `customShader`, decalcomanie, overlay, demo. I lati posteriori di `ShouldCreateBackSides`
+  il modello e' quello dei parametri e i giunti di un MD5 arrivano in `Parms.Joints`. Skin e `customShader` per
+  nome (`CustomSkin`, `CustomShader`, sesta fetta); niente decalcomanie, overlay, demo. I lati posteriori di `ShouldCreateBackSides`
   si fanno per i modelli del `.proc` (con e senza pulizia delle superfici, quando il mondo ha i materiali), non per
   gli MD5, come nell'originale ("won't work with animated models"). Un MD5 posato non deriva le tangenti
   (`r_useDeferredTangents` 1: le fa il backend) ne' i triangoli dominanti (`UseUnsmoothedTangents` serve solo a loro).
@@ -132,10 +152,9 @@ LWorld.Defs.LightAreas(LLight);                     // le aree del poliedro
   winding grande come il mondo, fino a 0,005 unita'). Il materiale della luce e' quello dei parametri, altrimenti
   quello che la luce aveva, altrimenti `lights/defaultPointLight`/`defaultProjectedLight`; senza dichiarazioni
   (`CreateWorld` senza materiali) ogni materiale e' opaco, illuminato e fa ombra. Una luce di nebbia chiude i portali
-  che contiene; un materiale senza `ID3RenderFogMaterial` ha la distanza predefinita (500). Non portati:
-  `FlowLightThroughPortals` (`r_useLightPortalFlow` 1: le luci con prelight dell'originale prendono le aree dal flusso
-  dei portali, qui dal poliedro), `r_lightSourceRadius`, falloff e immagini delle luci, la cache dei vertici del volume
-  di nebbia.
+  che contiene; un materiale senza `ID3RenderFogMaterial` ha la distanza predefinita (500). Dalla sesta fetta le luci
+  con prelight che fanno ombra prendono le aree dal flusso dei portali, come l'originale. Non portati:
+  `r_lightSourceRadius`, falloff e immagini delle luci, la cache dei vertici del volume di nebbia.
 - **Frontend senza geometria** (mondo creato senza pulizia delle superfici, o modello senza
   `ID3RenderModelGeometry`, come i finti dei test; gli MD5 posati hanno i triangoli dalla quarta fetta): una superficie di luce sta per la superficie
   intera quando riceve luce e un'ombra per una superficie che fa ombra e ha silhouette, con i limiti della superficie
@@ -163,7 +182,27 @@ LWorld.Defs.LightAreas(LLight);                     // le aree del poliedro
 
 ## Prove
 
-`Tests\DelphiDoom.Tests.D3Render` (99 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+`Tests\DelphiDoom.Tests.D3Render` (115 test, `Tools\build.bat DelphiDoom.Tests.D3Render`; verdi a Win32 e Win64):
+
+- **Flusso delle luci nei portali, parita' col C++ vero** (sesta fetta, `DelphiDoom.Tests.D3Render.LightFlowParity`):
+  `Build-Harness-Light.ps1` compila anche i veri `FloodLightThroughArea_r`, `FlowLightThroughPortals`,
+  `ParseInterAreaPortals` e `ParseNodes` e legge un `.proc`. Scenario `Tests\Data\D3Render\lightflow\scenarios\ring`
+  (quattro stanze ad anello, 9 luci: area raggiunta due volte, senza prelight, materiale che non fa ombra, scatola che
+  non arriva ai portali, a mezza unita' da un portale, origine nel solido, centro spostato, proiettata, puntiforme
+  girata): righe `LIGHT`, `REF` nell'ordine di `AddLightRefToArea`, `AREA`, **uguali**; il primo flusso (0 3 2 1 2)
+  era stato ricavato a mano prima del harness. Le 5 golden della quinta fetta sono rimaste identiche. **mars_city1**:
+  `MarsCityFrontend.DovrebbeFarFluireLeLuciConIlPrelightAttraversoIPortali` scrive le 460 luci e il `.proc` in
+  `DD_D3RENDER_FLOW_FOLDER` (solo se la variabile c'e'; mai nel repository), il harness (`-External`) scrive il
+  golden, il test lo confronta: **1558
+  righe uguali a Win32 e Win64**. Prima e dopo (mondo con `r_useLightPortalFlow` 0): 638 riferimenti col flusso
+  contro 672 col poliedro; delle 259 luci con prelight, 380 aree distinte contro 429, 44 con meno aree, 4 con piu'
+  aree, 211 uguali, 10 con un'area due volte, 1 senza aree (origine fuori da ogni area: il poliedro gliene dava), 6
+  con un'area che il poliedro non ha. **Perche'**: il flusso tiene solo le aree che il centro della luce vede
+  attraverso i portali (le altre nel volume restano fuori: le loro ombre le fa il prelight); le aree in piu' vengono
+  con ogni probabilita' dal ramo dei portali a meno di un'unita' dal centro, attraversati senza tagliare (non
+  verificato luce per luce). Nelle 8 viste di `Doom3 -headless` il flusso non cambia luci, superfici ne' ombre.
+- **Passate di disegno** (`DrawViewPlan`, 4) e **skin** (`SkinRemap`, 6): scene e materiali finti, attesi ricavati a
+  mano dal sorgente (`RB_STD_DrawView`, `R_RemapShaderBySkin`); nessuna parita' col C++.
 
 - **Volume delle luci, parita' col C++ vero** (quinta fetta, `DelphiDoom.Tests.D3Render.LightParity`, 5 scenari):
   `Tools\Verifica\255\Build-Harness-Light.ps1` taglia dal sorgente al momento della costruzione `R_SetLightProject`,
@@ -263,7 +302,8 @@ LWorld.Defs.LightAreas(LLight);                     // le aree del poliedro
 ## Licenza
 
 Le unit derivate da `RenderWorld*.cpp`, `tr_main.cpp`, `tr_light.cpp`, `tr_lightrun.cpp`, `Interaction.cpp`,
-`Model_md5.cpp`, `tr_polytope.cpp`, `RenderWorld_portals.cpp` (`LightProjection`, `LightPolytope`, `PortalFog`) sono
+`Model_md5.cpp`, `tr_polytope.cpp`, `RenderWorld_portals.cpp` (`LightProjection`, `LightPolytope`, `PortalFog`,
+`LightPortalFlow`), `draw_common.cpp`/`draw_arb2.cpp` (`DrawViewPlan`, `DrawPass.Types`) e `SkinRemap` sono
 **GPL v3 o successiva con gli Additional Terms** di `Reference\doom3\COPYING.txt` (decisione in
 `docs\LICENZE.md`), come `DeformedSurface` (da `Model_md5.cpp`/`tr_trisurf.cpp`); le interfacce `*.Intf`, `FixedMaterial`, `DefaultMaterials`, `DeclMaterials`, `SurfaceModel`,
 `ProcShadowModel`, i test e `Tools\Verifica\255\sort_offset.c` sono GPL v2 o successiva; `Factory` e `ModelFactory`

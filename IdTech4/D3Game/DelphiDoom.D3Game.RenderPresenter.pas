@@ -202,7 +202,8 @@ class function TD3RenderPresenter.SameModel(const AOld, ANew: TD3RenderEntityPar
 begin
   Result := (AOld.Model = ANew.Model) and (AOld.HasCallback = ANew.HasCallback) and
     AOld.Bounds.Compare(ANew.Bounds) and AOld.Origin.Compare(ANew.Origin) and AOld.Axis.Compare(ANew.Axis) and
-    SameShaderParms(AOld.ShaderParms, ANew.ShaderParms);
+    SameShaderParms(AOld.ShaderParms, ANew.ShaderParms) and (AOld.CustomSkin = ANew.CustomSkin) and
+    (AOld.CustomShader = ANew.CustomShader);
 end;
 
 function TD3RenderPresenter.LightParms(const AEntity: TD3Entity; out AParms: TD3RenderLightParms): Boolean;
@@ -303,6 +304,8 @@ begin
   AParms.Axis := ToGeoAxis(AEntity.RenderAxis);
   for LElement := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
     AParms.ShaderParms[LElement] := AEntity.GetShaderParm(LElement);
+  // ParseSpawnArgsToRenderEntity: the skin of the spawn args (the default skin of a model def is not ported)
+  AParms.CustomSkin := AEntity.SpawnArgs.GetString('skin');
 end;
 
 procedure TD3RenderPresenter.PresentLight(const ANumber: Integer; const AEntity: TD3Entity);
@@ -381,6 +384,8 @@ begin
     Inc(FStats.Md5Models)
   else
     Inc(FStats.InlineModels);
+  if LParms.CustomSkin <> '' then
+    Inc(FStats.SkinnedModels);
 end;
 
 procedure TD3RenderPresenter.PresentFrame;
@@ -397,6 +402,7 @@ begin
   FStats.InlineModels := 0;
   FStats.Md5Models := 0;
   FStats.OtherModels := 0;
+  FStats.SkinnedModels := 0;
   // an entity that went away, or a new one in its number, gives its definitions back first
   for LNumber := 0 to D3_MAX_GENTITIES - 1 do
   begin

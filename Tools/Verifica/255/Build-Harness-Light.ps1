@@ -6,12 +6,20 @@
 # its scissor rectangle (tr_light.cpp, tr_main.cpp) and the fog of the portals (RenderWorld_portals.cpp). Every scenario
 # Tests\Data\D3Render\light\scenarios\<name>.scn gives Tests\Data\D3Render\light\golden\<name>.golden.txt.
 #
+# Sixth slice: also FloodLightThroughArea_r, FlowLightThroughPortals and the reading of the portals and nodes of a .proc
+# (RenderWorld_portals.cpp, RenderWorld_load.cpp); the scenarios Tests\Data\D3Render\lightflow\scenarios\<name>.scn give
+# ...\lightflow\golden\<name>.golden.txt, and every <name>.scn in -External (the real mars_city1 written by the tests) gives
+# <name>.golden.txt next to it.
+#
 # Usage: Tools\Verifica\255\Build-Harness-Light.ps1 [-Reference <path>] [-Work <scratch>] [-NoBuild] [-Only <scenario>]
+#        [-External <folder>]
 param(
 	[string]$Reference = 'C:\Progetti\DelphiDoom\Reference',
 	[string]$Work = (Join-Path $env:TEMP 'dd255light'),
 	[switch]$NoBuild,
-	[string]$Only = ''
+	[string]$Only = '',
+	# the folder DelphiDoom.Tests.D3Render writes the scenario of mars_city1 in (DD_D3RENDER_FLOW_FOLDER)
+	[string]$External = $env:DD_D3RENDER_FLOW_FOLDER
 )
 
 $ErrorActionPreference = 'Continue'
@@ -70,14 +78,17 @@ if (-not $NoBuild) {
 	$light = Read-Text (Join-Path $neo 'renderer\tr_light.cpp')
 	$lightScissor = Get-Functions $light @('R_ClippedLightScissorRectangle', 'R_CalcLightScissorRectangle')
 
+	$portals = Read-Text (Join-Path $neo 'renderer\RenderWorld_portals.cpp')
+	# sixth slice: the stack of the flow and the flow of a light with a prelight model; the reading of the portals and nodes
+	$portalStack = Get-Match $portals '(?s)const int MAX_PORTAL_PLANES.*?\} portalStack_t;' 'portalStack_t'
 	$world = (Get-Functions (Read-Text (Join-Path $neo 'renderer\RenderWorld.cpp')) @('PointInArea', 'PushVolumeIntoTree_r', 'PushVolumeIntoTree')) + "`n" +
-		(Get-Function (Read-Text (Join-Path $neo 'renderer\RenderWorld_load.cpp')) 'CommonChildrenArea_r') + "`n" +
-		(Get-Function (Read-Text (Join-Path $neo 'renderer\RenderWorld_portals.cpp')) 'PortalIsFoggedOut')
+		(Get-Functions (Read-Text (Join-Path $neo 'renderer\RenderWorld_load.cpp')) @('CommonChildrenArea_r', 'ParseInterAreaPortals', 'ParseNodes')) + "`n" +
+		(Get-Functions $portals @('PortalIsFoggedOut', 'FloodLightThroughArea_r', 'FlowLightThroughPortals'))
 
 	$driver = Read-Text (Join-Path $here 'harness_light.cpp')
 	$driver = $driver.Replace('@@MODEL_TYPES@@', $modelTypes).Replace('@@SCREENRECT@@', $screenRect).Replace('@@TRMAIN@@', $trMain)
 	$driver = $driver.Replace('@@TRISURF@@', $triSurf).Replace('@@POLYTOPE@@', $poly).Replace('@@LIGHTRUN@@', $lightRun)
-	$driver = $driver.Replace('@@LIGHT@@', $lightScissor).Replace('@@WORLD@@', $world)
+	$driver = $driver.Replace('@@LIGHT@@', $lightScissor).Replace('@@WORLD@@', $world).Replace('@@PORTALSTACK@@', $portalStack)
 	Write-Text (Join-Path $src 'main_light_full.cpp') $driver
 
 	# the C++ library headers of bcc32c need this define with the options of the 108 build
@@ -87,12 +98,26 @@ if (-not $NoBuild) {
 	if (-not (Test-Path $exe)) { throw 'harness not built' }
 }
 
-New-Item -ItemType Directory -Force (Join-Path $data 'golden') | Out-Null
-foreach ($scn in Get-ChildItem (Join-Path $data 'scenarios\*.scn') | Sort-Object Name) {
-	$name = [IO.Path]::GetFileNameWithoutExtension($scn.Name)
-	if ($Only -and ($name -ne $Only)) { continue }
-	$golden = Join-Path $data "golden\$name.golden.txt"
-	& $exe $scn.FullName $golden
-	if ($LASTEXITCODE -ne 0) { Write-Host "FAILED $name (exit $LASTEXITCODE)"; continue }
-	Write-Host ("{0,-28} {1,6} lines" -f $name, (Get-Content $golden | Measure-Object -Line).Lines)
+# the volume of a light (fifth slice), the flow of the lights through the portals (sixth slice: Tests\Data\D3Render\lightflow) and,
+# when DelphiDoom.Tests.D3Render wrote it, the scenario of the real mars_city1 in -External (never in the repository: the
+# golden is written next to it and the test compares it at the next run)
+$sets = @($data, (Join-Path $root 'Tests\Data\D3Render\lightflow'))
+foreach ($set in $sets) {
+	New-Item -ItemType Directory -Force (Join-Path $set 'golden') | Out-Null
+	foreach ($scn in Get-ChildItem (Join-Path $set 'scenarios\*.scn') | Sort-Object Name) {
+		$name = [IO.Path]::GetFileNameWithoutExtension($scn.Name)
+		if ($Only -and ($name -ne $Only)) { continue }
+		$golden = Join-Path $set "golden\$name.golden.txt"
+		& $exe $scn.FullName $golden
+		if ($LASTEXITCODE -ne 0) { Write-Host "FAILED $name (exit $LASTEXITCODE)"; continue }
+		Write-Host ("{0,-28} {1,6} lines" -f $name, (Get-Content $golden | Measure-Object -Line).Lines)
+	}
+}
+if ($External -and (Test-Path $External)) {
+	foreach ($scn in Get-ChildItem (Join-Path $External '*.scn') | Sort-Object Name) {
+		$golden = [IO.Path]::ChangeExtension($scn.FullName, '.golden.txt')
+		& $exe $scn.FullName $golden
+		if ($LASTEXITCODE -ne 0) { Write-Host "FAILED $($scn.Name) (exit $LASTEXITCODE)"; continue }
+		Write-Host ("{0,-28} {1,6} lines (external)" -f $scn.BaseName, (Get-Content $golden | Measure-Object -Line).Lines)
+	}
 }

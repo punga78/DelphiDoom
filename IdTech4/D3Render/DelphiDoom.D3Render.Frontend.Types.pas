@@ -70,6 +70,8 @@ type
     ///   surface with it (idRenderModelStatic::FinishSurfaces)
     /// </summary>
     ShouldCreateBackSides: Boolean;
+    /// <summary>Deform: the material deforms its surfaces (a custom shader then maps them to nothing)</summary>
+    HasDeform: Boolean;
   end;
 
   /// <summary>

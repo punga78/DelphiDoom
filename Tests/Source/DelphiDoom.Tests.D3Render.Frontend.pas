@@ -82,6 +82,10 @@ type
     procedure DovrebbeTenereLOrdineDegliUgualiNellOrdinamento;
     [Test]
     procedure DovrebbeDareGliStessiSortDelProgrammaC;
+    [Test]
+    [TestCase('nebbia', 'True')]
+    [TestCase('fusione', 'False')]
+    procedure DovrebbeDareLeSuperficiAllaLuceDiNebbiaODiFusioneSenzaOmbre(const AFog: Boolean);
   end;
 
 implementation
@@ -93,7 +97,8 @@ uses
   DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.RenderState,
   DelphiDoom.D3Render.DrawSurfSorter, DelphiDoom.D3Render.DynamicModel.Intf, DelphiDoom.D3Render.ModelSurfaces.Intf,
   DelphiDoom.D3Render.ModelGeometry.Intf, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.ProcAreaModel,
-  DelphiDoom.Tests.D3Render.Sample, DelphiDoom.Tests.IdLib.Fakes;
+  DelphiDoom.D3Render.DrawPass.Types, DelphiDoom.D3Render.DrawViewPlan, DelphiDoom.Tests.D3Render.Sample,
+  DelphiDoom.Tests.IdLib.Fakes;
 
 const
   SFloor = 'textures/base/floor';
@@ -334,6 +339,48 @@ begin
   Assert.AreEqual(1, Integer(Length(LScene.View.Lights)));
   Assert.IsFalse(FindLight(LScene, LHandle, LLight));
   Assert.AreEqual(0, FScenes.NumInteractions);
+end;
+
+procedure TTestD3RenderFrontend.DovrebbeDareLeSuperficiAllaLuceDiNebbiaODiFusioneSenzaOmbre(const AFog: Boolean);
+var
+  LInfo: TD3MaterialInfo;
+  LScene: TD3SceneResult;
+  LLight: TD3SceneLight;
+  LHandle, LIndex, LFound: Integer;
+  LPasses: TArray<TD3DrawPass>;
+begin
+  // a fog or blend light: kept even if no stage adds light, lights the floor like any light (CreateInteraction does
+  // not tell them apart), casts no shadow, and is drawn by RB_STD_FogAllLights after the shader passes
+  LInfo := TD3FakeMaterials.Info('lights/fogorblend', 0, TD3MaterialCoverage.Opaque);
+  LInfo.IsFogLight := AFog;
+  LInfo.IsBlendLight := not AFog;
+  LInfo.LightCastsShadows := False;
+  FMaterialsObject.SetMaterial(LInfo, False);
+  LHandle := AddLight(LInfo.Name, 100);
+  LScene := Render;
+  Assert.IsTrue(FindLight(LScene, LHandle, LLight));
+  Assert.AreEqual(AFog, LLight.FogLight);
+  Assert.AreEqual(not AFog, LLight.BlendLight);
+  Assert.IsTrue(HasHandle(LLight.GlobalInteractions, 0));
+  Assert.AreEqual(0, Integer(Length(LLight.GlobalShadows) + Length(LLight.LocalShadows)));
+  LPasses := TD3DrawViewPlan.Plan(LScene);
+  LFound := -1;
+  for LIndex := 0 to High(LPasses) do
+  begin
+    // no interaction pass for it
+    Assert.IsFalse(LPasses[LIndex].Kind = TD3DrawPassKind.BeginLight);
+    if LPasses[LIndex].Kind in [TD3DrawPassKind.FogLight, TD3DrawPassKind.BlendLight] then
+      LFound := LIndex;
+  end;
+  Assert.IsTrue(LFound > 0);
+  if AFog then
+    Assert.IsTrue(LPasses[LFound].Kind = TD3DrawPassKind.FogLight)
+  else
+    Assert.IsTrue(LPasses[LFound].Kind = TD3DrawPassKind.BlendLight);
+  Assert.AreEqual(Integer(Length(LLight.GlobalInteractions) + Length(LLight.LocalInteractions)),
+    LPasses[LFound].NumSurfaces);
+  // after the shader passes
+  Assert.IsTrue(LPasses[LFound - 1].Kind = TD3DrawPassKind.ShaderPasses);
 end;
 
 procedure TTestD3RenderFrontend.DovrebbeTogliereLaLuceSoppressaNellaVista;

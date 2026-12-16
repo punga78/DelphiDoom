@@ -26,7 +26,10 @@ uses
   DelphiDoom.Tests.D3Render.MarsCityFrontend in 'Source\DelphiDoom.Tests.D3Render.MarsCityFrontend.pas',
   DelphiDoom.Tests.D3Render.ShadowParity in 'Source\DelphiDoom.Tests.D3Render.ShadowParity.pas',
   DelphiDoom.Tests.D3Render.LightParity in 'Source\DelphiDoom.Tests.D3Render.LightParity.pas',
-  DelphiDoom.Tests.D3Render.LightVolumes in 'Source\DelphiDoom.Tests.D3Render.LightVolumes.pas';
+  DelphiDoom.Tests.D3Render.LightVolumes in 'Source\DelphiDoom.Tests.D3Render.LightVolumes.pas',
+  DelphiDoom.Tests.D3Render.LightFlowParity in 'Source\DelphiDoom.Tests.D3Render.LightFlowParity.pas',
+  DelphiDoom.Tests.D3Render.DrawViewPlan in 'Source\DelphiDoom.Tests.D3Render.DrawViewPlan.pas',
+  DelphiDoom.Tests.D3Render.SkinRemap in 'Source\DelphiDoom.Tests.D3Render.SkinRemap.pas';
 
 var
   Runner: ITestRunner;

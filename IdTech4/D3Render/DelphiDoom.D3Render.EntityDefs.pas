@@ -171,7 +171,8 @@ begin
     AOld.Axis.Compare(ANew.Axis) and (AOld.SuppressSurfaceInViewId = ANew.SuppressSurfaceInViewId) and
     (AOld.AllowSurfaceInViewId = ANew.AllowSurfaceInViewId) and (AOld.ForceUpdate = ANew.ForceUpdate) and
     (AOld.NoShadow = ANew.NoShadow) and (AOld.SuppressShadowInViewId = ANew.SuppressShadowInViewId) and
-    (AOld.SuppressShadowInLightId = ANew.SuppressShadowInLightId);
+    (AOld.SuppressShadowInLightId = ANew.SuppressShadowInLightId) and (AOld.CustomSkin = ANew.CustomSkin) and
+    (AOld.CustomShader = ANew.CustomShader);
   if not Result then
     Exit;
   for LIndex := 0 to D3_MAX_ENTITY_SHADER_PARMS - 1 do
