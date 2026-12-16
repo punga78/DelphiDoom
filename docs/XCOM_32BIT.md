@@ -376,6 +376,20 @@ spente, 9,3 accese; `g03_2` con fumo e fuoco 23,3 di partenza, 23,4 spente, 34 a
 esplosioni, luce di un'unita' che cammina (solo i test sui buffer); finestra vera non provata. A Win64 `Xcom32` e le
 suite XcomSurface, XcomEngine e XcomBattle compilano, con i soli avvisi che c'erano gia'.
 
+**Costo della luce continua ridotto (2026-12-15).** Misura: `g03_2` fermo, `-truecolor`, `Run-XcomBattleScene.ps1
+-Measure` (`wait:6000`, 416 disegni della mappa), secondi di processore, minimo di 5 prove alternando vecchio e nuovo,
+macchina condivisa con altri processi (tra parentesi minimo-massimo). A 2x: senza opzioni 10,20 (10,20-12,47) prima e
+10,27 (10,27-11,41) dopo; con `smoothLight` 15,00 (15,00-16,09, +47%) prima e **10,94** (10,94-12,05, **+6,5%**) dopo.
+A 4x: senza opzioni 10,89 e 10,94; con `smoothLight` 15,61 (+43%) prima e **11,92** (11,92-12,73, **+9,0%** sui minimi,
+circa +12% sulle mediane) dopo. Dove andava il tempo (diagnostica temporanea, 416 disegni): `PaintField` 4,2-4,7 s,
+`Cover` 1,4 s (0,05 senza l'opzione: l'overlay pieno toglieva la scorciatoia), `PrepareTileLight` 0,17 s; dopo:
+ridare i colori dalla cache 0,7 s, `Cover` 0,5-0,6 s, `PrepareTileLight` invariato. Il resto del fotogramma (circa
+9,5 s su 10) e' il blit a 8 bit degli sprite (`TXcomSurfaceShader.Blit`), uguale con e senza opzioni. Cosa e' cambiato
+e come e' provato: `Games\Xcom\Battlescape\CLAUDE.md` (#211). Con la camera che si muove gli sprite cambiati si
+ricalcolano (e si copiano nella cache): con un tasto freccia ogni 50 ms per 6 s (sinistra e destra alternate), a 2x,
+minimo di 3 prove, senza opzioni 17,97 prima e 17,59 dopo, con `smoothLight` 25,14 (+40%) prima e 19,98 (+14%) dopo:
+in movimento il costo resta sopra il 10%, ma sotto quello di prima. Visibilita' e luce che cambiano non sono misurate.
+
 ## 13. Globo con atmosfera, nuvole e luci delle citta' (issue #212)
 
 Tre righe in fondo alle opzioni avanzate (sezione `DELPHIDOOM`), tutte **spente di default**: `globeAtmosphere`,

@@ -65,6 +65,12 @@ type
     procedure UncoverDovrebbeTogliereSoloIlRiquadro;
     [Test]
     procedure FuoriDallaSuperficieNonDovrebbeScrivere;
+    [Test]
+    procedure UnaRigaDovrebbeDareGliStessiPixelDiSetColorUnoAUno;
+    [Test]
+    procedure IPezziDiRigaDovrebberoDareGliStessiPixelDiSetColorUnoAUno;
+    [Test]
+    procedure IColoriDellaPalettaDovrebberoEssereQuelliDiPaletteColor;
   end;
 
 implementation
@@ -321,6 +327,111 @@ begin
   Assert.AreEqual(FOverlay.PaletteColor(100), FOverlay.ColorAt(FSurface, 3, 3));
   FOverlay.SetColor(3, 3, $FF112233);
   Assert.AreEqual(Cardinal($FF112233), FOverlay.ColorAt(FSurface, 3, 3));
+end;
+
+procedure TTestXcomBlendOverlay.UnaRigaDovrebbeDareGliStessiPixelDiSetColorUnoAUno;
+const
+  // rows inside, across the left and the right side, above, below, all masked
+  ROWS: array[0..5, 0..2] of Integer = ((2, 3, 10), (-5, 7, 12), (25, 20, 12), (0, -1, 8), (0, 24, 8), (4, 9, 6));
+var
+  LByPixel: TXcomBlendOverlay;
+  LColors: array[0..11] of Cardinal;
+  LMask: array[0..11] of Byte;
+  LRow: Integer;
+  LIndex: Integer;
+  LCover: TXcomSurface;
+begin
+  LByPixel := TXcomBlendOverlay.Create(32, 24);
+  LCover := TXcomSurface.Create(40, 30);
+  try
+    for LRow := 0 to High(ROWS) do
+    begin
+      for LIndex := 0 to High(LColors) do
+      begin
+        LColors[LIndex] := $FF000000 or Cardinal(LRow * 4096 + LIndex);
+        // every third pixel is left as it is; the last row has none to write
+        LMask[LIndex] := Ord((LIndex mod 3 <> 1) and (LRow <> 5));
+        if (LIndex < ROWS[LRow, 2]) and (LMask[LIndex] <> 0) then
+          LByPixel.SetColor(ROWS[LRow, 0] + LIndex, ROWS[LRow, 1], LColors[LIndex]);
+      end;
+      FOverlay.SetRowColors(ROWS[LRow, 0], ROWS[LRow, 1], ROWS[LRow, 2], @LColors[0], @LMask[0]);
+    end;
+    Assert.AreEqual(LByPixel.HasBlends, FOverlay.HasBlends);
+    for LIndex := 0 to 32 * 24 - 1 do
+    begin
+      Assert.AreEqual(LByPixel.Valid[LIndex], FOverlay.Valid[LIndex], 'blend ' + IntToStr(LIndex));
+      if LByPixel.Valid[LIndex] <> 0 then
+        Assert.AreEqual(LByPixel.Colors[LIndex], FOverlay.Colors[LIndex], 'color ' + IntToStr(LIndex));
+    end;
+    // a sprite over everything takes every blend away from the two: the rectangle of the blends is right
+    LCover.DrawRect(0, 0, 40, 30, 7);
+    FOverlay.Cover(LCover, -4, -3);
+    Assert.IsFalse(FOverlay.HasBlends);
+  finally
+    LCover.Free;
+    LByPixel.Free;
+  end;
+end;
+
+procedure TTestXcomBlendOverlay.IPezziDiRigaDovrebberoDareGliStessiPixelDiSetColorUnoAUno;
+const
+  // inside, across the left and the right side, above, below, empty, on another one
+  RUNS: array[0..6, 0..2] of Integer = ((2, 3, 10), (-5, 7, 12), (25, 20, 12), (0, -1, 8), (0, 24, 8), (4, 9, 0),
+    (6, 3, 4));
+var
+  LByPixel: TXcomBlendOverlay;
+  LRuns: array[0..6] of TXcomColorRun;
+  LColors: array[0..99] of Cardinal;
+  LRun: Integer;
+  LIndex: Integer;
+  LCount: Integer;
+  LCover: TXcomSurface;
+begin
+  LByPixel := TXcomBlendOverlay.Create(32, 24);
+  LCover := TXcomSurface.Create(40, 30);
+  try
+    LCount := 0;
+    for LRun := 0 to High(RUNS) do
+    begin
+      LRuns[LRun].X := RUNS[LRun, 0];
+      LRuns[LRun].Y := RUNS[LRun, 1];
+      LRuns[LRun].Count := RUNS[LRun, 2];
+      LRuns[LRun].First := LCount;
+      for LIndex := 0 to RUNS[LRun, 2] - 1 do
+      begin
+        LColors[LCount] := $FF000000 or Cardinal(LRun * 4096 + LIndex);
+        LByPixel.SetColor(RUNS[LRun, 0] + LIndex, RUNS[LRun, 1], LColors[LCount]);
+        Inc(LCount);
+      end;
+    end;
+    FOverlay.SetColorRuns(@LRuns[0], Length(LRuns), @LColors[0]);
+    Assert.AreEqual(LByPixel.HasBlends, FOverlay.HasBlends);
+    for LIndex := 0 to 32 * 24 - 1 do
+    begin
+      Assert.AreEqual(LByPixel.Valid[LIndex], FOverlay.Valid[LIndex], 'blend ' + IntToStr(LIndex));
+      if LByPixel.Valid[LIndex] <> 0 then
+        Assert.AreEqual(LByPixel.Colors[LIndex], FOverlay.Colors[LIndex], 'color ' + IntToStr(LIndex));
+    end;
+    LCover.DrawRect(0, 0, 40, 30, 7);
+    FOverlay.Cover(LCover, -4, -3);
+    Assert.IsFalse(FOverlay.HasBlends);
+  finally
+    LCover.Free;
+    LByPixel.Free;
+  end;
+end;
+
+procedure TTestXcomBlendOverlay.IColoriDellaPalettaDovrebberoEssereQuelliDiPaletteColor;
+var
+  LColors: PCardinal;
+  LIndex: Integer;
+begin
+  LColors := FOverlay.PaletteColors;
+  for LIndex := 0 to 255 do
+  begin
+    Assert.AreEqual(FOverlay.PaletteColor(Byte(LIndex)), LColors^);
+    Inc(LColors);
+  end;
 end;
 
 end.
