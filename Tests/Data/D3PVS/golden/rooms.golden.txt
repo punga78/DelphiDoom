@@ -1,0 +1,9 @@
+PRINT    24 bytes passage memory used to build PVS
+PRINT     4 areas
+PRINT     6 portals
+PRINT     4 areas visible on average
+PRINT    16 bytes PVS data
+PVS 0 1111
+PVS 1 1111
+PVS 2 1111
+PVS 3 1111

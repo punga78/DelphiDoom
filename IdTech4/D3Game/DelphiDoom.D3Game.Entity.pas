@@ -193,6 +193,10 @@ type
     FEntityDefNumber: Integer;
     FThinkFlags: Integer;
     FCinematic: Boolean;
+    FNeverDormant: Boolean;
+    FHasAwakened: Boolean;
+    FIsDormant: Boolean;
+    FDormantStart: Integer;
     FHealth: Integer;
     FTakeDamage: Boolean;
     FName: AnsiString;
@@ -226,6 +230,7 @@ type
     procedure ReturnSoundLength(const ALength: Integer);
     class procedure DeclareSoundEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     procedure SpawnEntity;
+    function DoDormantTests: Boolean;
     procedure InitDefaultPhysics(const AOrigin: TIdVec3; const AAxis: TIdMat3);
     function ReadSpawnBounds(out AMins, AMaxs: TIdVec3): Boolean;
     function CreateNamedClipModel(const AClip: TD3Clip; const AKey: AnsiString): TD3ClipModel;
@@ -317,6 +322,24 @@ type
     procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
     /// <summary>idEntity::ActivatePhysics</summary>
     procedure ActivatePhysics;
+    /// <summary>
+    ///   idEntity::CheckDormant: an entity that is cut off from the player (the areas it is in are not connected to
+    ///   one that a player sees, for 3 seconds) skips all its work; true when it is dormant. Always false while the
+    ///   game has no dormancy (<c>g_dormancy</c> off), and for an entity with <c>neverDormant</c>
+    /// </summary>
+    function CheckDormant: Boolean;
+    /// <summary>idEntity::DormantBegin: called when the entity becomes dormant; nothing here</summary>
+    procedure DormantBegin; virtual;
+    /// <summary>idEntity::DormantEnd: called when the entity wakes from being dormant; nothing here</summary>
+    procedure DormantEnd; virtual;
+    /// <summary>
+    ///   idEntity::UpdatePVSAreas: the areas the entity is in, at most <c>D3_MAX_PVS_AREAS</c>, in <c>AAreas</c>;
+    ///   returns how many. Unlike the original they come from the absolute bounds of the physics (there is no render
+    ///   entity) and are looked up at every call
+    /// </summary>
+    function GetPVSAreas(var AAreas: TArray<Integer>): Integer;
+    /// <summary>idEntity::Event_SetNeverDormant</summary>
+    procedure SetNeverDormant(const AEnable: Boolean);
     /// <summary>idEntity::AddContactEntity: the physics remembers who rests on it</summary>
     procedure AddContactEntity(const AEntity: TD3Entity);
     /// <summary>idEntity::RemoveContactEntity</summary>
@@ -557,6 +580,12 @@ type
     property ThinkFlags: Integer read FThinkFlags;
     /// <summary>The entity thinks in a cinematic</summary>
     property Cinematic: Boolean read FCinematic;
+    /// <summary>fl.neverDormant: false until a class or the key <c>neverDormant</c> says so</summary>
+    property NeverDormant: Boolean read FNeverDormant write FNeverDormant;
+    /// <summary>fl.isDormant</summary>
+    property IsDormant: Boolean read FIsDormant;
+    /// <summary>dormantStart: the time the entity was first closed off from the player; 0 if it is not</summary>
+    property DormantStart: Integer read FDormantStart write FDormantStart;
     /// <summary>The health of the entity</summary>
     property Health: Integer read FHealth;
     /// <summary>fl.takedamage: an entity that does not take damage ignores <c>Damage</c> (false until a class sets it)</summary>
@@ -577,7 +606,8 @@ implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.D3Game.Dormancy.Intf;
 
 const
   SSelfTarget = 'Entity ''%s'' is targeting itself';
@@ -607,6 +637,8 @@ begin
     FGame := nil;
   FBindBody := -1;
   FBindJoint := D3_INVALID_JOINT;
+  // most entities never go dormant (Spawn reads the key)
+  FNeverDormant := True;
   FRenderOrigin.Zero;
   FRenderAxis := TIdMat3.Identity;
   FDefaultPhysics := TD3PhysicsStatic.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0),
@@ -677,6 +709,10 @@ begin
       LAxis := TIdMat3.Identity;
   end;
 
+  // go dormant within 5 frames so that when the map starts most monsters are dormant
+  if Assigned(FGame) then
+    FDormantStart := FGame.GetTime - D3_DELAY_DORMANT_TIME + FGame.GetMsec * 5;
+
   ReadShaderParms;
   FRefSound := TD3RefSound.Parse(FSpawnArgs);
   // the original looks the shader up while it reads the keys
@@ -684,6 +720,7 @@ begin
     EventCacheSoundShader(FRefSound.Shader);
 
   FSolidForTeam := FSpawnArgs.GetBool('solidForTeam', '0');
+  FNeverDormant := FSpawnArgs.GetBool('neverDormant', '0');
 
   FHidden := FSpawnArgs.GetBool('hide', '0');
   if FHidden and Assigned(FGame) and Assigned(FGame.GetEvents) then
@@ -1065,6 +1102,97 @@ end;
 procedure TD3Entity.Think;
 begin
   RunPhysics;
+end;
+
+function TD3Entity.GetPVSAreas(var AAreas: TArray<Integer>): Integer;
+const
+  // the length of the local array of idEntity::UpdatePVSAreas
+  LOCAL_PVS_AREAS = 32;
+  EXPAND_ORIGIN = 64;
+var
+  LDormancy: ID3GameDormancy;
+  LPhysics: ID3Physics;
+  LMins, LMaxs, LOrigin: TIdVec3;
+begin
+  Result := 0;
+  SetLength(AAreas, LOCAL_PVS_AREAS);
+  if not Assigned(FGame) or not Supports(FGame, ID3GameDormancy, LDormancy) then
+    Exit;
+  LPhysics := GetPhysics;
+  LMins := LPhysics.GetAbsBoundsMin;
+  LMaxs := LPhysics.GetAbsBoundsMax;
+  Result := LDormancy.GetPVSAreas(LMins, LMaxs, AAreas, LOCAL_PVS_AREAS);
+  // FIXME of the original: some particle systems may have huge bounds and end up in many PVS areas
+  if Result > D3_MAX_PVS_AREAS then
+  begin
+    LOrigin := LPhysics.GetOrigin;
+    LMins.SetValues(LOrigin.X - EXPAND_ORIGIN, LOrigin.Y - EXPAND_ORIGIN, LOrigin.Z - EXPAND_ORIGIN);
+    LMaxs.SetValues(LOrigin.X + EXPAND_ORIGIN, LOrigin.Y + EXPAND_ORIGIN, LOrigin.Z + EXPAND_ORIGIN);
+    Result := LDormancy.GetPVSAreas(LMins, LMaxs, AAreas, LOCAL_PVS_AREAS);
+  end;
+  if Result > D3_MAX_PVS_AREAS then
+    Result := D3_MAX_PVS_AREAS;
+end;
+
+function TD3Entity.DoDormantTests: Boolean;
+var
+  LDormancy: ID3GameDormancy;
+  LAreas: TArray<Integer>;
+  LCount: Integer;
+begin
+  Result := False;
+  if FNeverDormant then
+    Exit;
+  // a game that has no PVS (or has it off) never makes an entity dormant
+  if not Assigned(FGame) or not Supports(FGame, ID3GameDormancy, LDormancy) or not LDormancy.IsDormancyEnabled then
+    Exit;
+  LCount := GetPVSAreas(LAreas);
+  // if the monster area is not topologically connected to a player
+  if not LDormancy.InPlayerConnectedArea(LAreas, LCount) then
+  begin
+    if FDormantStart = 0 then
+      FDormantStart := FGame.GetTime;
+    // just got closed off, don't go dormant yet
+    Exit(FGame.GetTime - FDormantStart >= D3_DELAY_DORMANT_TIME);
+  end;
+  // the monster area is topologically connected to a player, but if the monster hasn't been woken up before, do
+  // the more precise PVS check
+  if not FHasAwakened and not LDormancy.InPlayerPVS(LAreas, LCount) then
+    // stay dormant
+    Exit(True);
+  // wake up
+  FDormantStart := 0;
+  // only go dormant when area closed off now, not just out of PVS
+  FHasAwakened := True;
+end;
+
+function TD3Entity.CheckDormant: Boolean;
+begin
+  Result := DoDormantTests;
+  if Result and not FIsDormant then
+  begin
+    FIsDormant := True;
+    DormantBegin;
+  end
+  else if not Result and FIsDormant then
+  begin
+    FIsDormant := False;
+    DormantEnd;
+  end;
+end;
+
+procedure TD3Entity.DormantBegin;
+begin
+end;
+
+procedure TD3Entity.DormantEnd;
+begin
+end;
+
+procedure TD3Entity.SetNeverDormant(const AEnable: Boolean);
+begin
+  FNeverDormant := AEnable;
+  FDormantStart := 0;
 end;
 
 procedure TD3Entity.SetModel(const AModelName: AnsiString);

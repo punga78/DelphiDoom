@@ -33,7 +33,7 @@ uses
   DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf, DelphiDoom.D3Game.ScriptClock.Intf,
   DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.D3Game.Aas.Intf,
   DelphiDoom.Aas.D3.Intf, DelphiDoom.D3Sound.Intf, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.D3Game.Portals.Intf,
-  DelphiDoom.D3Render.World.Intf;
+  DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.Dormancy.Intf, DelphiDoom.D3Game.DormancyControl.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -90,6 +90,11 @@ type
     ///   found and doors close nothing)
     /// </summary>
     RenderWorld: ID3RenderWorld;
+    /// <summary>
+    ///   The PVS of the players and the dormancy of the entities (<c>gameLocal.pvs</c>); may be nil (nothing goes
+    ///   dormant)
+    /// </summary>
+    Dormancy: ID3DormancyControl;
   end;
 
   /// <summary>
@@ -106,7 +111,7 @@ type
   ///   as an interface only to ask.</para>
   /// </summary>
   TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities, // stile-ok: S05 record dei parametri
-    ID3GamePortals)
+    ID3GamePortals, ID3GameDormancy)
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -126,6 +131,8 @@ type
     FActiveEntities: TIdLinkList<TD3Entity>;
     FNumEntitiesToDeactivate: Integer;
     FSortPushers: Boolean;
+    // gameLocal.vacuumAreaNum: the area of the idVacuumEntity, -1 if there is none
+    FVacuumAreaNum: Integer;
     FSortTeamMasters: Boolean;
     FWorldEntity: TD3Entity;
     FFirstFreeIndex: Integer;
@@ -146,6 +153,8 @@ type
     FObjects: TObjectList<TD3Class>;
     FDisposing: Boolean;
     FClearing: Boolean;
+    procedure SetupPlayerPVS;
+    procedure FreePlayerPVS;
     function GetEntity(const ANumber: Integer): TD3Entity;
     function GetSpawnId(const ANumber: Integer): Integer;
     procedure Warning(const AText: AnsiString);
@@ -303,6 +312,25 @@ type
     procedure SetPortalState(const AHandle, ABlockingBits: Integer);
     /// <summary>gameRenderWorld->GetPortalState; 0 with no render world</summary>
     function GetPortalState(const AHandle: Integer): Integer;
+    /// <summary>gameRenderWorld->PointInArea: -1 with no render world or in solid</summary>
+    function PointInArea(const APoint: TIdVec3): Integer;
+    /// <summary>gameLocal.vacuumAreaNum</summary>
+    function GetVacuumAreaNum: Integer;
+    /// <summary>Sets gameLocal.vacuumAreaNum</summary>
+    procedure SetVacuumAreaNum(const AAreaNum: Integer);
+    /// <summary>
+    ///   The entities can go dormant: <c>g_dormancy</c> is on and the PVS of the map has been made (false without
+    ///   <c>Dormancy</c> in the services)
+    /// </summary>
+    function IsDormancyEnabled: Boolean;
+    /// <summary>gameLocal.pvs.GetPVSAreas</summary>
+    function GetPVSAreas(const AMins, AMaxs: TIdVec3; var AAreas: TArray<Integer>; const AMaxAreas: Integer): Integer;
+    /// <summary>idGameLocal::InPlayerPVS</summary>
+    function InPlayerPVS(const AAreas: TArray<Integer>; const ACount: Integer): Boolean;
+    /// <summary>idGameLocal::InPlayerConnectedArea</summary>
+    function InPlayerConnectedArea(const AAreas: TArray<Integer>; const ACount: Integer): Boolean;
+    /// <summary>idPVS::Init after the render world of the map is loaded (nothing without <c>Dormancy</c>)</summary>
+    procedure InitDormancy;
     /// <summary>The map is being cleared or the game freed</summary>
     function IsShuttingDown: Boolean;
     /// <summary>declManager->FindSound; may be nil</summary>
@@ -764,6 +792,82 @@ begin
   Result := FServices.RenderWorld.Portals.GetPortalState(AHandle);
 end;
 
+function TD3GameLocal.IsDormancyEnabled: Boolean;
+begin
+  Result := Assigned(FServices.Dormancy) and FServices.Dormancy.IsDormancyEnabled;
+end;
+
+function TD3GameLocal.GetPVSAreas(const AMins, AMaxs: TIdVec3; var AAreas: TArray<Integer>;
+  const AMaxAreas: Integer): Integer;
+begin
+  if not Assigned(FServices.Dormancy) then
+    Exit(0);
+  Result := FServices.Dormancy.GetPVSAreas(AMins, AMaxs, AAreas, AMaxAreas);
+end;
+
+function TD3GameLocal.InPlayerPVS(const AAreas: TArray<Integer>; const ACount: Integer): Boolean;
+begin
+  Result := Assigned(FServices.Dormancy) and FServices.Dormancy.InPlayerPVS(AAreas, ACount);
+end;
+
+function TD3GameLocal.InPlayerConnectedArea(const AAreas: TArray<Integer>; const ACount: Integer): Boolean;
+begin
+  Result := Assigned(FServices.Dormancy) and FServices.Dormancy.InPlayerConnectedArea(AAreas, ACount);
+end;
+
+procedure TD3GameLocal.InitDormancy;
+begin
+  if Assigned(FServices.Dormancy) then
+    FServices.Dormancy.InitMap;
+end;
+
+procedure TD3GameLocal.SetupPlayerPVS;
+var
+  LNumber: Integer;
+  LSource: TD3Entity;
+  LAreas: TArray<TArray<Integer>>;
+  LCount: Integer;
+begin
+  if not IsDormancyEnabled then
+    Exit;
+  // idGameLocal::GetClientPVS: the areas of the camera of the cinematic, or of the player
+  for LNumber := 0 to D3_MAX_CLIENTS - 1 do
+  begin
+    if not Assigned(FEntities[LNumber]) or not FEntities[LNumber].IsPlayer then
+      Continue;
+    LSource := FEntities[LNumber];
+    if Assigned(FCamera) then
+      LSource := FCamera;
+    SetLength(LAreas, Length(LAreas) + 1);
+    LCount := LSource.GetPVSAreas(LAreas[High(LAreas)]);
+    SetLength(LAreas[High(LAreas)], LCount);
+  end;
+  FServices.Dormancy.SetupPlayerPVS(LAreas);
+end;
+
+procedure TD3GameLocal.FreePlayerPVS;
+begin
+  if Assigned(FServices.Dormancy) then
+    FServices.Dormancy.FreePlayerPVS;
+end;
+
+function TD3GameLocal.PointInArea(const APoint: TIdVec3): Integer;
+begin
+  if not Assigned(FServices.RenderWorld) then
+    Exit(-1);
+  Result := FServices.RenderWorld.Areas.PointInArea(TGeoVec3.Make(APoint.X, APoint.Y, APoint.Z));
+end;
+
+function TD3GameLocal.GetVacuumAreaNum: Integer;
+begin
+  Result := FVacuumAreaNum;
+end;
+
+procedure TD3GameLocal.SetVacuumAreaNum(const AAreaNum: Integer);
+begin
+  FVacuumAreaNum := AAreaNum;
+end;
+
 function TD3GameLocal.IsShuttingDown: Boolean;
 begin
   Result := FDisposing or FClearing;
@@ -856,6 +960,8 @@ begin
   FSortTeamMasters := False;
   FSortPushers := False;
   FWorldEntity := nil;
+  // if an info_vacuum is spawned, it will set this
+  FVacuumAreaNum := -1;
 
   // always leave room for the max number of clients,
   // even if they aren't all used, so numbers inside that
@@ -893,6 +999,9 @@ begin
   end;
   FEntityHash.Clear(1024, D3_MAX_GENTITIES);
   FClearing := False;
+  // idPVS::Shutdown (MapShutdown)
+  if Assigned(FServices.Dormancy) then
+    FServices.Dormancy.Shutdown;
   // clear the sound system (idGameLocal::LoadMap and MapShutdown)
   if Assigned(FServices.SoundWorld) then
     FServices.SoundWorld.ClearAllSoundEmitters;
@@ -1320,6 +1429,9 @@ begin
   FPreviousTime := FTime;
   Inc(FTime, FMsec);
 
+  // create a merged pvs for all players
+  SetupPlayerPVS;
+
   // sort the active entity list
   SortActiveEntityList;
 
@@ -1365,8 +1477,13 @@ procedure TD3GameLocal.RunSingleFrame;
 begin
   if Assigned(FServices.Clock) then
     FServices.Clock.SetTime(FTime + FMsec);
-  RunFrameThink;
-  FServices.MapSteps.ServiceEvents;
+  try
+    RunFrameThink;
+    FServices.MapSteps.ServiceEvents;
+  finally
+    // free the player pvs
+    FreePlayerPVS;
+  end;
 end;
 
 procedure TD3GameLocal.RunFrame;

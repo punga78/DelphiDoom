@@ -27,7 +27,7 @@ interface
 uses
   DelphiDoom.Console.CVar.Intf, DelphiDoom.Console.CVar.Variable, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf, DelphiDoom.D3Game.NightmareCVar.Intf,
-  DelphiDoom.D3Game.GravityCVar.Intf;
+  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.DormancyCVar.Intf;
 
 type
   /// <summary>
@@ -36,7 +36,7 @@ type
   ///   multiplayer one is not a cvar: it is given at creation.
   /// </summary>
   TD3GameCVars = class(TInterfacedObject, ID3GameSettings, ID3WorldCVars, ID3ScriptCVars, ID3SkillCVar,
-    ID3NightmareCVar, ID3GravityCVar)
+    ID3NightmareCVar, ID3GravityCVar, ID3DormancyCVar)
   strict private
     // keeps the system, and with it the variables, alive
     FSystem: ICVarSystem;
@@ -49,6 +49,7 @@ type
     FDeveloper: TCVar;
     FDebugScript: TCVar;
     FDisassemble: TCVar;
+    FDormancy: TCVar;
     function Declare(const AName, AValue: AnsiString; const AFlags: Integer; const ADescription: AnsiString): TCVar;
   public
     /// <summary>Registers the cvars; a variable that is already there keeps its value</summary>
@@ -71,6 +72,8 @@ type
     function GetDeveloper: Boolean;
     /// <summary>g_disasm</summary>
     function GetDisassemble: Boolean;
+    /// <summary>g_dormancy (of this port)</summary>
+    function GetDormancy: Boolean;
     /// <summary>g_skill</summary>
     procedure SetSkillValue(const ASkill: Integer);
     /// <summary>g_nightmare</summary>
@@ -98,6 +101,10 @@ begin
     'length of time player can run');
   FDeveloper := Declare('developer', '0', CVAR_BOOL or CVAR_SYSTEM or CVAR_NOCHEAT, 'developer mode');
   FDebugScript := Declare('g_debugScript', '0', CVAR_GAME or CVAR_BOOL, '');
+  // not in the original, where the entities always can go dormant: with it off the PVS is not made and nothing
+  // goes dormant
+  FDormancy := Declare('g_dormancy', '0', CVAR_GAME or CVAR_BOOL,
+    'the entities cut off from the player go dormant (makes the PVS of the map when it is loaded)');
   FDisassemble := Declare('g_disasm', '0', CVAR_GAME or CVAR_BOOL,
     'disassemble script into base/script/disasm.txt on the local drive when script is compiled');
 end;
@@ -146,6 +153,11 @@ end;
 function TD3GameCVars.GetDeveloper: Boolean;
 begin
   Result := FDeveloper.GetBool;
+end;
+
+function TD3GameCVars.GetDormancy: Boolean;
+begin
+  Result := FDormancy.GetBool;
 end;
 
 function TD3GameCVars.GetDisassemble: Boolean;

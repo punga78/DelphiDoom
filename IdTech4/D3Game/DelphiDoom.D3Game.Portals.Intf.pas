@@ -33,6 +33,12 @@ type
     procedure SetPortalState(const AHandle, ABlockingBits: Integer);
     /// <summary>gameRenderWorld->GetPortalState: 0 for portal 0</summary>
     function GetPortalState(const AHandle: Integer): Integer;
+    /// <summary>gameRenderWorld->PointInArea: the area of a point, -1 in solid or with no render world</summary>
+    function PointInArea(const APoint: TIdVec3): Integer;
+    /// <summary>gameLocal.vacuumAreaNum: the area outside the airtight ones, -1 if the map has none</summary>
+    function GetVacuumAreaNum: Integer;
+    /// <summary>Sets gameLocal.vacuumAreaNum</summary>
+    procedure SetVacuumAreaNum(const AAreaNum: Integer);
   end;
 
 implementation
