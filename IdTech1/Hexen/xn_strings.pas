@@ -79,10 +79,13 @@ type
   ///   arrays below as before. They stay string as before: every default is ASCII and deh_main writes them through a
   ///   PString. The DEH name of a text is in a table (EntryCount, Entry) compiled with typed addresses, so an entry
   ///   that does not point to a string does not compile; TryCheckEntries checks the names at the start.
-  ///   Not in the table, as before: the texts copied into the arrays (TXT_KEY_*, the artifacts, TXT_WEAPON_F4/C4/M4
-  ///   and the pieces are reached by their DEH names through the copies, registered by deh_main), TXT_MANA_*,
-  ///   TXT_ARMOR*, TXT_USEPUZZLEFAILED, HUSTR_KEY* (their DEH names change destination_keys of hu_stuff) and
-  ///   STSTR_WLEV.
+  ///   Not in the table, as before: TXT_KEY_* and the artifacts but TXT_ARTIALL and TXT_ARTIALLPUZZLE (their DEH
+  ///   names TXT_GOTKEY_n and TXT_ARTI* point to the copies in TextKeyMessages and artifactMessages, registered by
+  ///   deh_main), TXT_MANA_*, TXT_ARMOR*, TXT_USEPUZZLEFAILED, HUSTR_KEY* (their DEH names change destination_keys
+  ///   of hu_stuff) and STSTR_WLEV. TXT_WEAPON_F4/C4/M4 and the three pieces are in the table with their own names,
+  ///   and their copies have the names FOURTHWEAPONTEXT_n and WEAPONPIECETEXT_n: the game reads only the copies, so
+  ///   a [STRINGS] replacement of TXT_WEAPON_F4 changes a text nobody reads after the start, and a [Text]
+  ///   replacement changes the copy, registered first (old behaviour, kept).
   /// </remarks>
   THexenTexts = class sealed
   public
