@@ -93,9 +93,10 @@ const
   ///   ends after the second mission (issue 253). 4: a worker sent to build or repair whose move is blocked when it is in
   ///   range by tiles starts the work (the original followed again for ever: issue 253). 5: a sound played on a device
   ///   gives back the slot of its entity (the pool no longer fills after about a thousand sounds, and the slots of the
-  ///   entities that come after change), and a training or an upgrade refused for gold or lumber says so (issue 253)
+  ///   entities that come after change), and a training or an upgrade refused for gold or lumber says so (issue 253). 6:
+  ///   the rock of a dungeon map is no forest (fewer entities, so the ids of the units change on those maps: issue 253)
   /// </summary>
-  WAR_SAVE_MODEL_VERSION = 5;
+  WAR_SAVE_MODEL_VERSION = 6;
   /// <summary>The bit of TWarSaveHeader.Flags that says the game played the introduction after the logo</summary>
   WAR_SAVE_FLAG_INTRODUCTION = 1;
   /// <summary>The most events one frame can hold</summary>

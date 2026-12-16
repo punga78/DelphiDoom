@@ -5,7 +5,12 @@ script Lua delle campagne e delle unita' sul motore Stratagus, **GPL-2.0**: si u
 nel repository) e il nostro `Games\War`. I dati commerciali restano in `Reference\_dati\warcraft` e non entrano nel repository.
 L'originale (DOS) non ha sorgente pubblico: il suo comportamento si vede solo in DOSBox, con confronti a mano dell'utente.
 
-## 1. Missione 4 degli umani: causa trovata
+## 1. Missione 4 degli umani: causa trovata e corretta
+
+**Stato (2026-12-16)**: corretto. `WAR_UNIT_WOUNDED` ha le statistiche del port (`TWarPortUnitStats`), la regola dei feriti e
+di Lothar e' `TWarRescue` (vittoria e sconfitta), e `Warcraft32 -data bin\War -headless -nosound -quitafter 1800 -play human 4`
+(e `orc 4`, `human 8`, `orc 8`) esce con codice 0; i test `LevelUnitCoverage`, `RescueReal`, `RescueScene`, `MissionScene` e
+`DungeonRock.DovrebbeGiocareLeMappeDungeonSenzaErrori` lo provano sul `DATA.WAR` vero. Il testo che segue e' lo studio di partenza.
 
 - La missione e' il livello **123** del `DATA.WAR` (tileset 2, dungeon). Il test `DelphiDoom.Tests.War.LevelUnitCoverage` (dati
   veri, si ignora senza `DATA.WAR`) passa in rassegna le unita' di partenza dei 66 livelli e prova che **l'unico tipo che il
@@ -20,7 +25,7 @@ L'originale (DOS) non ha sorgente pubblico: il suo comportamento si vede solo in
   scende sotto 1 punto ferita. `scripts\units.lua`: "Wounded" 60 punti ferita, nessun attacco, immagine `neutral/units/wounded`.
   Nota: la parte "5 punti e guarigione" e' dichiarata da War1gus un "Hack" per il suo motore: non e' provata come regola dell'originale.
 - Nostro comportamento: `TWarDatabase.GetUnitStats` -> `EWarException` (differenza voluta, `Games\War\README.md`), il programma esce con codice 1.
-- **Proposta (non fatta: serve una decisione dell'utente)**: dare a `WOUNDED` statistiche proprie in una tabella *supplementare* (non nella
+- **Proposta (fatta il 2026-12-09, `TWarPortUnitStats` e `TWarRescue`: `Games\War\CLAUDE.md`, "Regola di campagna dei feriti")**: dare a `WOUNDED` statistiche proprie in una tabella *supplementare* (non nella
   tabella generata dal C: i golden `model.tables`, `map.tables` restano uguali), cosi' `TWarDatabase.TryGetUnitStats` e
   `TWarUnitCatalog.FindStats` le trovano. Valori candidati da War1gus: punti ferita 60, armatura 0, nessun attacco/mana, velocita'
   0 (gia' cosi' nel nostro codice). Mancano nelle fonti: raggio visivo (si propone 2 come gli altri non combattenti). Poi
@@ -41,6 +46,35 @@ L'originale (DOS) non ha sorgente pubblico: il suo comportamento si vede solo in
   (gli ultimi sono mappe del menu di una partita personalizzata).
 - Proposta: usare le tegole dungeon vere del tileset (War1gus elenca gli indici 66, 81, 83, ...: da verificare sul tileset del DATA.WAR), dopo aver visto in DOSBox come sono i muri del dungeon.
 
+### 2.1 La roccia del dungeon non e' un bosco (2026-12-16, corretto)
+
+- **Oracolo: le mappe visive dei livelli del `DATA.WAR`** (disegnate dall'originale). Le regole degli alberi del remake
+  (`createForestEntities` sulle caselle 128 della mappa dei passaggi, `we_determineTreeTiles`, la colonna foresta o palude di
+  `treesData` che `renderForest` scrive nella mappa a ogni fotogramma) danno a ogni albero la tegola che il livello ha gia' nel
+  **93-100%** dei casi su tutti i 48 livelli foresta e palude (il resto sono angoli e bordi): il metodo e' giusto. Sui 18 livelli
+  dungeon (123, 124, 131, 132, 161..167, 182..188) le stesse regole fanno da 1099 a 2624 "alberi" e **nessuno** ha la tegola del
+  livello: le caselle 128 del dungeon sono la **roccia** della grotta, non alberi. Test: `DelphiDoom.Tests.War.DungeonRock`
+  (`DovrebbeDareAgliAlberiLeTegoleDelLivelloNeiBoschiENellePaludi`, `DovrebbeNonDareMaiLaTegolaDelLivelloAllaRocciaDelDungeon`).
+- **Effetto prima della correzione** (port: il C si ferma sull'`assert` di `renderForest` e non disegna mai un dungeon): dal
+  secondo fotogramma ogni casella di roccia era riscritta con una tegola degli alberi della palude presa dal tileset del dungeon
+  (2301 caselle in orchi 4: la roccia diventava un motivo a scaglie), la minimappa con lei, e un lavoratore poteva "tagliare" la
+  roccia e aprire passaggi.
+- **Correzione** (differenza voluta): `TWarMapBuilder.DungeonRockAsForests` (predefinito True come il C, cosi' il golden
+  `map.maps` del costruttore resta uguale); la scena della mappa (`TWarMapScene.Enter`) lo mette a False sempre: sul dungeon le
+  caselle 128 restano fisse nella griglia e non diventano boschi; foresta e palude non cambiano. Nessuno script dei golden 197
+  usa un dungeon. `WAR_SAVE_MODEL_VERSION` **6** (meno entita' sui dungeon, quindi gli id delle unita' cambiano). Test che
+  falliva prima: `DungeonRock.DovrebbeLasciareLaRocciaComeNelLivelloNellaScena` (2301 caselle cambiate, ora 0).
+- **Non provabile dai dati** (vanno nella lista DOSBox, §8): strade, muri e rovine nel dungeon. **Nessun livello dungeon ha
+  strade o muri di partenza** (contati sui 18 livelli), quindi non c'e' una tegola dell'originale con cui confrontarli; restano le
+  tegole della palude. Nei dungeon della campagna non ci sono edifici (niente rovine) e nessun lavoratore del giocatore costruisce;
+  le mappe dungeon della partita personalizzata (161..167, 182..188), provate senza finestra (`-script` con `custom N`, 900
+  fotogrammi, codice 0 per tutte e 14), partono con la camera in (0, 0), oro e legna a 0 e nessuna unita' in vista: non e' stato
+  guardato se la posizione di partenza ha unita' (da capire: forse nell'originale non sono mappe da partita personalizzata).
+- **Altri valori della mappa dei passaggi** (istogramma di tutti i livelli): foresta e palude hanno 0, 0x10, 0x40, 0x80; il
+  dungeon ha 0, **0x0C** (226 caselle) e **0x20** (584), che War1gus chiama "porta (solo dungeon)" e "ingresso del dungeon?"
+  (`war1tool.cpp:3284`). Il remake e il port le trattano come terreno libero (`TWarPathGrid`: fisse solo 64 e 128). Se in
+  DOSBox le porte o gli ingressi bloccano il passaggio e' da provare (§8); non cambiato.
+
 ## 3. Cosa fa War1gus rispetto al remake
 
 | Area | War1gus (Stratagus) | Remake in C / nostro port |
@@ -60,8 +94,8 @@ e' una seconda interpretazione (con regole sue) e va usato come indizio, mai com
 
 ## 4. Differenze note nostro port / remake / originale
 
-1. Obiettivi: `wcamp_getCampaignData` ha la funzione solo per i tipi della demo del remake; per gli altri `checkObjectivesFunc` e' nullo (nessuna vittoria automatica: da verificare giocando).
-2. Livello 123 (umani 4): non si carica (WOUNDED senza statistiche); orchi 4 (probabilmente 124, dungeon): carica (nessuna unita' senza dati), ma muri/strade/rovine con tegole di palude.
+1. Obiettivi: `wcamp_getCampaignData` ha la funzione solo per i tipi della demo del remake; per gli altri `checkObjectivesFunc` e' nullo. **Nel port** (2026-12-15) le missioni 3-12 hanno le regole lette in War1gus (`TWarMissionGoals`, `Games\War\CLAUDE.md`, "Obiettivi delle missioni 3-12").
+2. Livello 123 (umani 4): si carica e si gioca con la regola dei feriti (§1); orchi 4 e' il livello 124 (`campaigns.golden.txt` e `Campaign.Data`: orchi, missione 4, tileset 2); la roccia dei dungeon non e' piu' un bosco (§2.1); muri, strade e rovine (che nessun dungeon ha all'inizio) restano con le tegole della palude.
 3. Musica muta; effetti non ascoltati; filmati finali, WIN/LOSE e HMAP/OMAP non collegati.
 4. IA: solo il copione del remake.
 5. Il remake non ha formazioni, ne' comando di pattuglia, ne' colori per fazione (il remake e', in tutto, piu' povero dell'originale).
@@ -102,3 +136,69 @@ Mai eseguito da automatismi. Per ogni punto: stessa missione, stessi ordini, con
 5. **IA** del giocatore 1 nella missione 2: quante unita' costruisce e quando attacca (il nostro copione e' fermo dopo l'avvio).
 6. **Formazioni e pattuglia**: confermare che non esistono (il remake non le ha).
 7. **Salvataggio**: se l'originale salva la posizione delle unita' e il tempo.
+8. Le voci "dedotte" del §7, nell'ordine del §8.
+
+## 7. Statistiche, costi, tempi e stato iniziale: remake / War1gus / nostro (2026-12-16)
+
+Fonti: remake = tabelle di `war_units.c` (nostro `Model.StatData`, **generato** dal golden del C: il nostro e' uguale al remake
+in tutte le righe, salvo dove detto); War1gus = **solo i valori di base** di `scripts\units.lua`, `buildings.lua`, `upgrade.lua`,
+`spells.lua` e i predefiniti di `helpers.lua` (velocita' 4, vista 3, armatura 3, portata 1). **Mai `balancing.lua`**: e' un
+ribilanciamento di War1gus per il multigiocatore applicato sopra, acceso per predefinito (`RebalancedStats`). Sicurezza:
+**letto** = scritto alla lettera nei due sorgenti; **dedotto** = interpretazione (unita' di misura diverse, formula diversa).
+Statistiche, costi e tempi **non stanno nel `DATA.WAR`** (sono nell'eseguibile DOS): nessuna di queste differenze e' provabile
+dai dati del gioco, quindi **nessuna e' stata cambiata**; quelle aperte vanno nella lista del §8.
+
+### 7.1 Uguali (nessuna azione)
+
+| Voce | Remake = nostro | War1gus | Sicurezza |
+|---|---|---|---|
+| Punti ferita di fante/grunt, contadino, arciere/lanciere, catapulta, cavaliere/predone, mago, chierico, Lothar, Medivh, Garona/Grizelda, ogre, ragno, melma, elementali, demone | 60, 40, 60, 120, 90, 40, 40, 50, 110, 30, 60, 30, 150, 200/250, 300 | stessi numeri | letto |
+| Armatura (fante 2, arciere 1, cavaliere 5, Lothar 5, ogre 3, melma 10, gli altri 0) | come a sinistra | uguale | letto |
+| Danno (minimo + casuale nel remake; perforante + base in War1gus): fante 1+9, cavaliere 1+13, Lothar 1+15, ogre 1+12, arciere 4, lanciere 5, maghi 6, catapulta 255 | come a sinistra | stessi numeri | letto (la **formula** e' diversa: dedotto, §8.9) |
+| Portata: arciere 5, lanciere 4, catapulta 8, mago umano 3 / orco 2, chierico 1 / negromante 2, elementale dell'acqua 3 | come a sinistra | uguale | letto |
+| Costi in oro e legna di unita' ed edifici (fattoria 500/300, municipio 400/400, caserma 600/500, segheria 600/500, stalla/canile 1000/400, fucina 900/400, chiesa/tempio 800/500, torre 1400/300; fante 400, contadino 400, arciere 450/50, catapulta 900/200, cavaliere 850, mago 900, chierico 700) | come a sinistra | uguale | letto |
+| Punti ferita degli edifici (fattoria 400, municipio 2500, caserma 800, segheria 600, stalla 500, fucina 800, chiesa 700, torre 900, Stormwind/Blackrock 5000, miniera 25500) | come a sinistra | uguale | letto |
+| Tempi di addestramento e costruzione | remake = War1gus x 0,8 in **tutte** le voci (fante 48/60, contadino 60/75, fattoria 80/100, chiesa 160/200, ...) | | dedotto: e' un cambio di unita' di misura, non una differenza |
+| Costi dei miglioramenti e delle ricerche (750 / 1500 / 3000) | come a sinistra | uguale | letto |
+| Oro, legna, razze, caratteristiche permesse e unita' di partenza dei livelli | letti dal `DATA.WAR` | estratti dallo stesso `DATA.WAR` da `war1tool` | letto (stessa fonte) |
+| Vittoria e sconfitta delle missioni 3-12 | (remake: nessuna) | trigger Lua | nostro = War1gus, `TWarMissionGoals` (2026-12-15) |
+
+### 7.2 Diverse (nessuna corretta: dedotte o non provabili dai dati)
+
+| Voce | Remake = nostro | War1gus | Sicurezza |
+|---|---|---|---|
+| **Numeri dei tipi di unita' 20..29** (il byte del livello) | 20 ragno, 21 melma, 22 elementale del fuoco, 23 scorpione, 24 brigante, 25 "the dead", 26 scheletro, 27 demone, 28 elementale dell'acqua, 29 drago/ciclope/gigante | `war1tool.cpp:3326`: 20 sconosciuto, 21 ragno, 22 melma, 23 elementale del fuoco, 24 scorpione, 25 brigante, 26 sconosciuto, 27 scheletro, 28 demone, 29 sconosciuto | **dedotto, il piu' importante**: le due tabelle sono spostate di uno. Nei livelli: orchi 4 (124) ha 17 unita' di tipo 22 (remake elementali del fuoco, 200 PF e 40 di danno; War1gus melme); umani 8 (131) ha 21 x10, 22 x9, 23 x4, 27 x6, 28 x1; orchi 8 (132) 25 x10, 27 x4, 21 x4, 22 x4, 24 x1, 23 x1. I briefing dicono solo "Turok's band of Ogres" (orchi 4, tipo 19 per tutti e due) e "daemons" (umani 8). §8.1 |
+| Scheletro e "the dead" | 25 "the dead": 30 PF, armatura 2, 1+9; 26 scheletro: 40 PF, armatura 1, 1+4, scompare (decay 45) | "Skeleton" (del dungeon): 30 PF, armatura 2, 1/9; "The dead" (evocato): 40 PF, armatura 1, 1/4 | dedotto: per statistiche il 25 del remake e' lo "Skeleton" di War1gus e il 26 (che scompare: e' l'evocato) il loro "The dead": stessi valori, **nomi scambiati**; non cambia il gioco se il numero del livello e' giusto (§8.1) |
+| Brigante | armatura 1 | armatura 4 | letto, §8.2 |
+| Medivh | portata 5 | portata 8 | letto, §8.2 |
+| Elementale del fuoco | portata 1, in mischia | portata 1, ma con il proiettile della catapulta | letto |
+| Vista (raggio in caselle) | fante e contadino 2, arciere 5, lanciere 4, catapulta 5, cavaliere 4, maghi 4/3, chierici 3, Medivh 5, mostri 2 | 3 per tutti (predefinito, non scritto per unita'); `balancing.lua` ne mette altri | dedotto, §8.3 |
+| Velocita' | pixel/s: contadino, arciere, cavaliere 19,6 (cavaliere 22-26 con i miglioramenti), fante 16,7, catapulta 9,0, maghi e chierici 14,0, ragno, melma e scorpione 26,1, ogre ed elementali 17,9 | scala di Stratagus: fante e contadino 4, catapulta 2, cavaliere 5, maghi 3, ragno e scorpione 5, **melma 2**, elementali 5 | dedotto (scale diverse): l'ordine non e' lo stesso: nel remake la melma e' tra le piu' veloci, in War1gus la piu' lenta; il fante e' piu' lento del contadino solo nel remake. §8.4 |
+| Tempi dei miglioramenti | frecce/lance 128, spade/asce 140, cavalli/lupi 140, incantesimi dei maghi 140, dei chierici 128, scudi 128 | spade/asce e scudi 120, frecce/lance e cavalli 140, maghi 140, chierici 120 | dedotto: non e' il rapporto 0,8 delle unita'; frecce e spade sembrano scambiate. §8.5 |
+| Mana e costo degli incantesimi | mana 0..255; guarigione 6, vista lontana 70, invisibilita' 200, pioggia di fuoco 25, risuscita 50, vista oscura 50, armatura empia 100, nube 100, evocazioni 51/51/255/250 | mana 0..100; guarigione 2 (per punto), vista 35, invisibilita' 40, pioggia 20, risuscita 25, armatura 55, nube 7, evocazioni 30/30/60/60 | dedotto (scale e regole diverse), §8.6 |
+| Oro di una miniera del livello | parola a 16 bit (`0xFE` + 256 x valore: con un valore 40, 10494) | secondo byte x 250 (con 40, 10000); `war1tool.cpp:3260` dice "non so leggere l'oro nel modo giusto" | dedotto, §8.7 |
+| Stormwind e Blackrock | non costruibili (costo -1) | 500 oro, 250 legna, tempo 100 | letto; nel remake nessun bottone li costruisce (sono gli edifici delle ultime missioni). Nessuna azione |
+| "Sorceress" | non esiste | 40 PF, armatura 4, 1/9, immagine di `contrib` (non del `DATA.WAR`) | letto: aggiunta di War1gus, nessuna azione |
+| Ferito (16) | statistiche del port: 60 PF, armatura 0, vista 2, nessun danno | "Wounded" 60 PF; parte a 5 PF solo nello script di umani 4 (dichiarato "Hack") | gia' nel §1 |
+| Porte e ingressi del dungeon (0x0C, 0x20 della mappa dei passaggi) | terreno libero | "Door (dungeon only)", "Dungeon entrance? no idea" | dedotto, §8.8 |
+
+## 8. Da provare in DOSBox (per l'utente, in ordine di importanza)
+
+Nessuna di queste voci e' stata cambiata nel gioco: la risposta di DOSBox decide se cambiarla (e con quale test).
+
+1. **Mostri dei dungeon** (§7.2, numeri dei tipi): orchi 4 (sotto le Dead Mines) - oltre agli ogre e a Griselda, gli altri 17
+   mostri sono **melme** (War1gus) o **elementali del fuoco** (remake)? Umani 8 (torre di Medivh): quanti **demoni** (remake 6,
+   War1gus 1), ci sono **scheletri** (War1gus 6) o **ragni** e **melme**? Orchi 8: **briganti** (War1gus, 10) o **non morti**
+   (remake)? Uno screenshot di ogni gruppo basta: se ha ragione War1gus, la tabella dei tipi 20..29 del remake e' spostata di uno.
+2. **Brigante** (armatura 1 o 4) e **Medivh** (portata 5 o 8): quanti colpi di un fante servono per un brigante; da che
+   distanza Medivh attacca.
+3. **Vista**: quante caselle scopre un fante, un contadino, un arciere, una catapulta (remake 2/2/5/5, War1gus 3 per tutti).
+4. **Velocita'**: un fante e un contadino partiti insieme arrivano insieme? Una melma e' lenta o veloce?
+5. **Tempi dei miglioramenti** frecce e spade (cronometro): quale e' piu' lungo.
+6. **Mana**: la barra del mago arriva a 100 o a 255? quanto costa una vista lontana e una pioggia di fuoco.
+7. **Oro di una miniera** all'inizio di umani 1 (cliccare la miniera: il numero mostrato).
+8. **Porte del dungeon**: in umani 4 e orchi 4 ci sono porte (caselle 0x0C) che si aprono o bloccano?
+9. **Formula del danno**: un fante contro un fante, quanti colpi in media (remake: 1..9 casuale + 1 meno armatura; Stratagus
+   usa base meno armatura piu' perforante, poi una frazione casuale).
+10. **Strade, muri e rovine nel dungeon** (§2): nessun livello li ha; se l'originale non permette di costruirli nel dungeon non
+    serve altro.
