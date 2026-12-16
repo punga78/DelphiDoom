@@ -88,6 +88,7 @@ uses
   g_game,
   hu_stuff,
   m_menu,
+  DelphiDoom.Engine.GameTexts.Types,
 {$IF DEFINED(HERETIC)}
   h_strings
 {$ELSEIF DEFINED(HEXEN)}
