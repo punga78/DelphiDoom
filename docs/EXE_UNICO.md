@@ -303,7 +303,7 @@ Pura riorganizzazione del codice freddo: i rami `{$IFDEF OPENGL}` che differivan
 
 ### 3.4 Fetta 4, prima parte: palette, HUD e wipe (2026-12-16, base `0a31aa7b5`)
 
-Pura riorganizzazione del codice tiepido: i rami `{$IFDEF OPENGL}` che differivano per poche righe diventano chiamate a tre strategie nuove, scelte in `ComposeEngine` come quelle della fetta 3; il testo di ogni ramo e' passato tale e quale nella classe del suo renderer. **Nessuna chiamata a interfaccia per colonna, span, pixel o glifo**: la palette una per cambio di palette, l'HUD una per riga di testo o per fotogramma, il wipe una per lettura dello schermo, per inizio del melt e per tic del wipe (i cicli per colonna restano in `TImagingMeltWipe`). Tre commit, annullabili uno per uno:
+Pura riorganizzazione del codice tiepido: i rami `{$IFDEF OPENGL}` che differivano per poche righe diventano chiamate a tre strategie nuove, scelte in `ComposeEngine` come quelle della fetta 3; il testo di ogni ramo e' passato tale e quale nella classe del suo renderer. **Nessuna chiamata a interfaccia per colonna, span, pixel o glifo**: la palette una per cambio di palette, l'HUD una per riga di testo o per fotogramma, il wipe una per lettura dello schermo, per inizio del melt e per tic del wipe (i cicli per colonna restano in `TImagingMeltWipe`). Tre commit, **annullabili in ordine inverso** (wipe, HUD, palette): le righe aggiunte ai `.dpr` e alle `uses` di `Composition` stanno una dopo l'altra, e `git revert` del solo commit della palette o dell'HUD da' un conflitto (provato):
 
 | Commit | Cosa |
 |---|---|
