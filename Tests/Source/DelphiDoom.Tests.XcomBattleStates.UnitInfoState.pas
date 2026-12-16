@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the xcom battlescape states library - the screen   }
 {  of the statistics of a unit (TXcomUnitInfoState) over a real saved battle    }
@@ -7,13 +7,14 @@
 {  (the library itself is derived from OpenXcom, GPL v3 or later)               }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.Tests.XcomBattleStates.UnitInfoState;
 
 interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.Tests.Shared.Skip, DelphiDoom.XcomEngine.Types, DelphiDoom.XcomBattle.Model,
-  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattleStates.UnitInfoState,
+  DelphiDoom.XcomBattle.Types, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomMod.UnitStats, DelphiDoom.XcomBattleStates.UnitInfoState,
   DelphiDoom.Tests.XcomBattleStates.BattleWorld;
 
 type
@@ -37,6 +38,10 @@ type
     procedure DovrebbeMostrareLeCorazzeDeiCinqueLati;
     [Test]
     procedure DovrebbeNascondereLeRighePsiSenzaAbilita;
+    [Test]
+    procedure DovrebbeMostrareLeRighePsiConLAbilita;
+    [Test]
+    procedure DovrebbeValutareLaForzaPsiSeLOpzioneELAccesa;
     [Test]
     procedure DovrebbePassareAlSoldatoSuccessivoEPrecedente;
     [Test]
@@ -158,6 +163,51 @@ begin
   Assert.AreEqual(LSkilled, LState.Bars[uirPsiStrength].Visible);
 end;
 
+procedure TTestXcomUnitInfoState.DovrebbeMostrareLeRighePsiConLAbilita;
+var
+  LState: TXcomUnitInfoState;
+  LStats: TXcomUnitStats;
+begin
+  if not Available then
+    TTestSkip.Ignore('the data of the game is not on this machine');
+  LStats := FWorld.Battle.SelectedUnit.Stats;
+  LStats.PsiSkill := 40;
+  LStats.PsiStrength := 55;
+  FWorld.Battle.SelectedUnit.Stats := LStats;
+  LState := Open;
+  Assert.IsTrue(LState.Numbers[uirPsiSkill].Visible);
+  Assert.AreEqual('40', LState.Numbers[uirPsiSkill].GetText);
+  Assert.IsTrue(LState.Numbers[uirPsiStrength].Visible, 'the skill makes the strength known');
+  Assert.AreEqual('55', LState.Numbers[uirPsiStrength].GetText);
+end;
+
+procedure TTestXcomUnitInfoState.DovrebbeValutareLaForzaPsiSeLOpzioneELAccesa;
+var
+  LState: TXcomUnitInfoState;
+  LStats: TXcomUnitStats;
+  LName: string;
+  LRuleset: TXcomRuleset;
+  LRequirements: TArray<string>;
+begin
+  if not Available then
+    TTestSkip.Ignore('the data of the game is not on this machine');
+  LStats := FWorld.Battle.SelectedUnit.Stats;
+  LStats.PsiSkill := 0;
+  FWorld.Battle.SelectedUnit.Stats := LStats;
+  FWorld.World.Game.Options.SetBool('psiStrengthEval', True);
+  LState := Open;
+  // the strength shows when what the first psionic laboratory requires is researched
+  LRequirements := nil;
+  LRuleset := FWorld.Session.Ruleset;
+  for LName in LRuleset.Facilities.Index do
+    if LRuleset.Facilities.Find(LName).PsiLaboratories > 0 then
+    begin
+      LRequirements := LRuleset.Facilities.Find(LName).Requirements;
+      Break;
+    end;
+  Assert.AreEqual(FWorld.Session.SavedGame.IsResearched(LRequirements), LState.Numbers[uirPsiStrength].Visible);
+  Assert.IsFalse(LState.Numbers[uirPsiSkill].Visible, 'without skill the skill row stays hidden');
+end;
 procedure TTestXcomUnitInfoState.DovrebbePassareAlSoldatoSuccessivoEPrecedente;
 var
   LState: TXcomUnitInfoState;

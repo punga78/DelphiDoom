@@ -43,7 +43,7 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | Geometry | 92% | 5004 / 5384 | 294 | verde |
 | Glbsp | 94% | 3155 / 3333 | 146 | verde |
 | GlMath | 100% | 159 / 159 | 19 | verde |
-| Greed | 83% | 5062 / 6088 | 1308 | verde |
+| Greed | 90% | 15395 / 16990 | 1308 | verde |
 | Gui | 96% | 8504 / 8816 | 412 | verde |
 | Hud | 100% | 737 / 737 | 168 | verde |
 | Ide | 96% | 1804 / 1870 | 265 | verde |
@@ -106,13 +106,13 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | Wad | 94% | 2723 / 2881 | 376 | verde |
 | War | 97% | 15910 / 16257 | 1916 | verde |
 | XcomBattle | 82% | 8818 / 10666 | 138 | verde |
-| XcomBattleStates | 89% | 3873 / 4331 | 219 | verde |
-| XcomDebriefing | 83% | 1408 / 1693 | 31 | verde |
-| XcomEngine | 87% | 4463 / 5124 | 1178 | verde |
+| XcomBattleStates | 90% | 3918 / 4351 | 226 | verde |
+| XcomDebriefing | 88% | 1492 / 1693 | 52 | verde |
+| XcomEngine | 90% | 4774 / 5285 | 1315 | verde |
 | XcomGeoscape | 53% | 1557 / 2893 | 123 | verde |
 | XcomMod | 90% | 4085 / 4535 | 130 | verde |
 | XcomSave | 94% | 1552 / 1634 | 102 | verde |
-| XcomStrategy | 89% | 2067 / 2312 | 50 | verde |
+| XcomStrategy | 90% | 2081 / 2312 | 68 | verde |
 | XcomSurface | 95% | 1720 / 1796 | 190 | verde |
 | XcomUfopaedia | 93% | 1023 / 1091 | 82 | verde |
 | Xmi | 98% | 987 / 1005 | 126 | verde |
@@ -141,8 +141,9 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 | XcomGeoscape | 53% | disegno e stati del Geoscape: richiedono le risorse di UFO e il motore grafico |
 | D3Game | 88% | misura corretta il 2026-12-15 (vedi Note): 89% senza le unit della figura articolata (`AF*`, `Physics.AF`, di un altro lavoro). Restano `PhysicsRigidBody` (69%), `AI` (75%), `Physics.Monster` (76%), `AI.Movement` (75%), `AI.PathPredictor` (62%), `AI.Kick` (29%), rami di errore e di bind di `Entity`: servono scene con AAS, contatti e corpi rigidi veri |
 | Aas | 81% | raggiungibilita' (`Reach.Step`, `Swim`, `JumpPad`, `Grapple`, `FuncBobbing`) e `Move.Movement` richiedono mappe AAS vere o costruite con molta geometria |
-| XcomBattle, XcomDebriefing, XcomEngine, XcomBattleStates, XcomStrategy | 82-89% | logica con dati di UFO e stati del motore; il resto e' coperto da prove a mano |
-| Greed | 83% | uscita a video e audio del gioco |
+| XcomBattle | 82% | `Model` (80%), `BattlescapeGame` (73%), `UnitFallState` (0%), `UnitDeployer`, `ProjectileFlyState`, `ItemScavenger`: servono battaglie vere (dati di TFTD) e un `IXcomBattlescapeGame` completo; nessun test sintetico esiste per gli stati |
+| XcomDebriefing | 88% | `Calculator` (84%), `Debriefer` (0%), `Scorer`, `ManageAlienContainmentState`: servono una battaglia salvata e lo schermo del motore |
+| Xcom Geoscape, Menu, Ui, Battlescape | 75%, 28%, 81%, 33% | misura di `XcomTour` su `Games\Xcom\<Area>` (2026-12-16; Basescape 89%); il progetto `Xcom` non e' misurabile (0 righe: nessuna unit collegata nella mappa); Menu e Battlescape richiedono schermate e risorse di UFO |
 | Q3Host, Q3Render, Quake3 | 87-89% | chiamate di sistema di Quake III e renderer: servono i dati di OpenArena |
 
 ## Note
@@ -152,3 +153,4 @@ Per rifare una misura: `Tools\Compila-Interbloccato.ps1 -Progetti Tests/DelphiDo
 - **Geometry**: da 78% a 92% con i test nuovi di `Bounds`, `Box`, `Sphere`, `Plane`, `Mat3` e `FloatMath` (42 test). Restano `TraceModel` (68%) e `Winding` (61%), che hanno i golden del vero C++ da estendere.
 - **Platform**: da 85% a 90% con i test della sonda su disco (cartelle temporanee). Restano scoperti `WindowsClipboard` e `WindowsDisplayDpi`: chiamano API di Windows sul sistema reale (clipboard, monitor).
 - **D3Game**: la misura del 72% contava solo le 14 unit che il `.dpr` di `Tests.D3Game` elenca; la cartella ha 177 unit con codice e la maggior parte e' provata da `Tests.D3Host` (e da `Tests.D3Game` stesso, che le compila tramite `Local`). La cifra giusta e' l'unione dei due progetti sulla cartella intera: `Tools\Copertura.ps1 -Test D3Game -Cartella IdTech4\D3Game` e `-Test D3Host -Cartella IdTech4\D3Game` (due esecuzioni, le righe coperte in una delle due contano). Prima: 83,8% (11401 / 13600); dopo i test nuovi (`ViewFov`, `PlayerJournal`, `TD3SkillMapSteps`, `ScriptWorld`, `ScriptHost`, `ActorEvents` con la testa, i canali, i giunti, la luce, le chiavi e i suoni, `Moveable`, `AIWander`, `kickObstacles`): 88,3% (12015 / 13600), 89,6% senza le unit `AF*` e `Physics.AF` (858 / 1147 righe, escluse dall'altro lavoro). Win32 e Win64 verdi.
+- **Metodo (2026-12-16)**: la misura con le sole unit elencate nel `.dpr` di test (prima colonna delle misure del 2026-12-15) sottostimava Greed: sull'intera cartella `Games\Greed` (`-Cartella Games\Greed`, 16990 righe) la copertura e' 90%. Per le librerie Xcom la cartella e' `Games\Xcom\<Nome>`. Una misura di Greed dura circa 20 minuti: lanciarla senza `timeout` brevi.
