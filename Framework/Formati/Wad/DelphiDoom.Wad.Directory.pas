@@ -72,6 +72,7 @@ uses
   DelphiDoom.Wad.Name, DelphiDoom.Wad.Indicators;
 
 const
+  STheSourceIsNil = 'The source is nil';
   SNoSuchLump = 'Lump %d does not exist (there are %d)';
   SNameNotFound = 'Lump "%s" not found';
   SBadSourceCount = 'Cannot keep %d sources (there are %d)';
@@ -151,7 +152,7 @@ var
   LIndex: Integer;
 begin
   if ASource = nil then
-    raise EWadException.Create('The source is nil');
+    raise EWadException.Create(STheSourceIsNil);
   LRef.SourceIndex := FSources.Add(ASource);
   for LIndex := 0 to ASource.Count - 1 do
   begin
@@ -180,7 +181,7 @@ begin
   if (AIndex < 0) or (AIndex >= FSources.Count) then
     raise EWadException.CreateFmt(SBadSourceIndex, [AIndex, FSources.Count]);
   if ASource = nil then
-    raise EWadException.Create('The source is nil');
+    raise EWadException.Create(STheSourceIsNil);
   if ASource.Count <> FSources[AIndex].Count then
     raise EWadException.CreateFmt(SOtherLumpCount, [ASource.Count, FSources[AIndex].Count]);
   FSources[AIndex] := ASource;

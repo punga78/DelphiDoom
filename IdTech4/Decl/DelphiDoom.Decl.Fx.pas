@@ -56,6 +56,7 @@ uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Decl.Fx.ActionParser;
 
 const
+  SEffectActionOutOfRange = 'effect action %d out of range';
   FX_TYPE_NAMES: array[FX_LIGHT..FX_SHOCKWAVE] of string = ('FX_LIGHT', 'FX_PARTICLE', 'FX_DECAL', 'FX_MODEL',
     'FX_SOUND', 'FX_SHAKE', 'FX_ATTACHLIGHT', 'FX_ATTACHENTITY', 'FX_LAUNCH', 'FX_SHOCKWAVE');
 
@@ -69,7 +70,7 @@ end;
 function TDeclFx.GetEvent(const AIndex: Integer): TFxAction;
 begin
   if (AIndex < 0) or (AIndex >= Length(FEvents)) then
-    raise EDeclFxException.CreateFmt('effect action %d out of range', [AIndex]);
+    raise EDeclFxException.CreateFmt(SEffectActionOutOfRange, [AIndex]);
   Result := FEvents[AIndex];
 end;
 

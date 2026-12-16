@@ -33,6 +33,10 @@ uses
   DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Types, DelphiDoom.BotAi.Types, DelphiDoom.BotAi.Chat.Source,
   DelphiDoom.BotAi.Chat.MatchPieceReader;
 
+const
+  SNoMatchPieces = 'no match pieces';
+  SCounldnLoad = 'counldn''t load ';
+
 { TBotMatchTemplateLoader }
 
 constructor TBotMatchTemplateLoader.Create(const AImport: IBotImport; const AFiles: IBotFileSource);
@@ -53,7 +57,7 @@ begin
   if LSource = nil then
   begin
     FImport.Print(PRT_ERROR, 'counldn''t load ' + AFileName + #10);
-    raise EBotChatParseException.Create('counldn''t load ' + string(AFileName), string(AFileName), 0);
+    raise EBotChatParseException.Create(SCounldnLoad + string(AFileName), string(AFileName), 0);
   end;
   try
     while LSource.ReadToken(LToken) do
@@ -72,7 +76,7 @@ begin
         LTemplate.Pieces := TBotMatchPieceReader.Read(LSource, '=');
         // the original fails without a message when there is no piece
         if Length(LTemplate.Pieces) = 0 then
-          raise EBotChatParseException.Create('no match pieces', LSource.FileName, 0);
+          raise EBotChatParseException.Create(SNoMatchPieces, LSource.FileName, 0);
         LSource.ExpectTokenString('(');
         LSource.ExpectTokenType(TT_NUMBER, TT_INTEGER, LToken);
         LTemplate.MatchType := Integer(LToken.GetUnsignedLongValue);

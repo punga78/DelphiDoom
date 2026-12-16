@@ -70,6 +70,9 @@ type
 
 implementation
 
+const
+  STheSaveGameHasAnExtrapolation = 'the save game has an extrapolation of %d';
+
 constructor TGuiInterpolator.Create;
 begin
   inherited Create;
@@ -263,7 +266,7 @@ begin
   FEndValue := GetVec;
   LMode := AReader.ReadInt;
   if (LMode < Ord(Low(TGuiExtrapolation))) or (LMode > Ord(High(TGuiExtrapolation))) then
-    raise EGuiSaveException.CreateFmt('the save game has an extrapolation of %d', [LMode]);
+    raise EGuiSaveException.CreateFmt(STheSaveGameHasAnExtrapolation, [LMode]);
   FExtrapolation := TGuiExtrapolation(LMode);
   FExStartTime := AReader.ReadFloat;
   FExDuration := AReader.ReadFloat;

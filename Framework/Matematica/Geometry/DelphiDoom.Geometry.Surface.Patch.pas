@@ -78,6 +78,10 @@ uses
   DelphiDoom.IdLib.Math.Vec2, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.FloatMath;
 
 const
+  STGeoSurfacePatchExpandPatchAlreadyExpanded = 'TGeoSurfacePatch.Expand: patch already expanded';
+  STGeoSurfacePatchCollapsePatchNotExpanded = 'TGeoSurfacePatch.Collapse: patch not expanded';
+  STGeoSurfacePatchSetSizeInvalidPatchHeight = 'TGeoSurfacePatch.SetSize: invalid patch height';
+  STGeoSurfacePatchSetSizeInvalidPatchWidth = 'TGeoSurfacePatch.SetSize: invalid patch width';
   COPLANAR_EPSILON: Single = 0.1;
 
 type
@@ -122,9 +126,9 @@ end;
 procedure TGeoSurfacePatch.SetSize(AWidth, AHeight: Integer);
 begin
   if (AWidth < 1) or (AWidth > FMaxWidth) then
-    raise EGeometryException.Create('TGeoSurfacePatch.SetSize: invalid patch width');
+    raise EGeometryException.Create(STGeoSurfacePatchSetSizeInvalidPatchWidth);
   if (AHeight < 1) or (AHeight > FMaxHeight) then
-    raise EGeometryException.Create('TGeoSurfacePatch.SetSize: invalid patch height');
+    raise EGeometryException.Create(STGeoSurfacePatchSetSizeInvalidPatchHeight);
   FWidth := AWidth;
   FHeight := AHeight;
   SetLength(FVerts, FWidth * FHeight);
@@ -265,7 +269,7 @@ var
   LI, LJ: Integer;
 begin
   if not FExpanded then
-    raise EGeometryException.Create('TGeoSurfacePatch.Collapse: patch not expanded');
+    raise EGeometryException.Create(STGeoSurfacePatchCollapsePatchNotExpanded);
   FExpanded := False;
   if FWidth <> FMaxWidth then
     for LJ := 0 to FHeight - 1 do
@@ -279,7 +283,7 @@ var
   LI, LJ: Integer;
 begin
   if FExpanded then
-    raise EGeometryException.Create('TGeoSurfacePatch.Expand: patch already expanded');
+    raise EGeometryException.Create(STGeoSurfacePatchExpandPatchAlreadyExpanded);
   FExpanded := True;
   SetLength(FVerts, FMaxWidth * FMaxHeight);
   if FWidth <> FMaxWidth then

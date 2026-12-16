@@ -73,6 +73,9 @@ uses
   System.SysUtils, DelphiDoom.Collision.Q3.Math, DelphiDoom.Collision.Q3.VectorMath,
   DelphiDoom.Collision.Q3.Winding, DelphiDoom.Collision.Q3.PatchCollide;
 
+const
+  SCMSetBorderInwardBadParameter = 'CM_SetBorderInward: bad parameter';
+
 resourcestring
   SMaxPatchPlanes = 'MAX_PATCH_PLANES';
   SMaxFacets = 'MAX_FACETS';
@@ -413,7 +416,7 @@ begin
         LNumPoints := 3;
       end;
   else
-    raise EQ3CollisionException.Create('CM_SetBorderInward: bad parameter');
+    raise EQ3CollisionException.Create(SCMSetBorderInwardBadParameter);
   end;
 
   for LK := 0 to AFacet.NumBorders - 1 do

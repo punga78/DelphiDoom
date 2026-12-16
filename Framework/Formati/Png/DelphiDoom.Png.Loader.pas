@@ -42,6 +42,10 @@ type
 
 implementation
 
+const
+  SDoesNotExport = '%s does not export %s';
+  SCannotLoad = 'Cannot load %s: %s';
+
 { TPngLoader }
 
 constructor TPngLoader.Create(const AZlib: IZlib; const ALibraryName: string);
@@ -57,12 +61,12 @@ begin
 
   FHandle := LoadLibrary(PChar(FLibraryName));
   if FHandle = 0 then
-    raise EPngException.CreateFmt('Cannot load %s: %s',
+    raise EPngException.CreateFmt(SCannotLoad,
       [FLibraryName, SysErrorMessage(GetLastError)]);
 
   LCreate := TDDPngCreate(GetProcAddress(FHandle, DDPNG_CREATE_EXPORT));
   if not Assigned(LCreate) then
-    raise EPngException.CreateFmt('%s does not export %s',
+    raise EPngException.CreateFmt(SDoesNotExport,
       [FLibraryName, DDPNG_CREATE_EXPORT]);
 
   LCode := LCreate(AZlib, FPng);

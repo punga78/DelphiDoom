@@ -43,6 +43,11 @@ uses
   DelphiDoom.Wad.Dll.ClientCheck, DelphiDoom.Wad.Dll.ClientSource,
   DelphiDoom.Wad.Dll.ClientDirectory, DelphiDoom.Wad.Dll.ClientBuilder;
 
+const
+  STheDirectoryDoesNotReadLumps = 'The directory does not read lumps';
+  STheDirectoryDoesNotSearchByName = 'The directory does not search by name';
+  SIsEmpty = '%s is empty';
+
 { TWadDllClient }
 
 constructor TWadDllClient.Create(const ADll: IWadDll);
@@ -70,7 +75,7 @@ var
 begin
   LName := UTF8String(AName);
   if Length(ABytes) = 0 then
-    raise EWadException.CreateFmt('%s is empty', [AName]);
+    raise EWadException.CreateFmt(SIsEmpty, [AName]);
   TWadDllClientCheck.Check(FDll, FDll.OpenMemory(PAnsiChar(LName), @ABytes[0], Cardinal(Length(ABytes)),
     LSource));
   Result := TWadDllClientSource.Create(FDll, LSource);
@@ -87,13 +92,13 @@ end;
 function TWadDllClient.CreateFinder(const ADirectory: IWadDirectory): IWadFinder;
 begin
   if not Supports(ADirectory, IWadFinder, Result) then
-    raise EWadException.Create('The directory does not search by name');
+    raise EWadException.Create(STheDirectoryDoesNotSearchByName);
 end;
 
 function TWadDllClient.CreateReader(const ADirectory: IWadDirectory): ILumpReader;
 begin
   if not Supports(ADirectory, ILumpReader, Result) then
-    raise EWadException.Create('The directory does not read lumps');
+    raise EWadException.Create(STheDirectoryDoesNotReadLumps);
 end;
 
 function TWadDllClient.CreateBuilder(AKind: TWadKind): IWadBuilder;

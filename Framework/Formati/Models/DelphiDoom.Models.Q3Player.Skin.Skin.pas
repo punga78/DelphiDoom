@@ -35,6 +35,9 @@ type
 
 implementation
 
+const
+  SSkinSurface = 'Skin surface %d';
+
 constructor TQ3Skin.Create(const AName: AnsiString; const ASurfaces: TArray<TQ3SkinSurface>);
 begin
   inherited Create;
@@ -55,7 +58,7 @@ end;
 function TQ3Skin.GetSurface(const AIndex: Integer): TQ3SkinSurface;
 begin
   if (AIndex < 0) or (AIndex >= Length(FSurfaces)) then
-    raise EArgumentOutOfRangeException.CreateFmt('Skin surface %d', [AIndex]);
+    raise EArgumentOutOfRangeException.CreateFmt(SSkinSurface, [AIndex]);
   Result := FSurfaces[AIndex];
 end;
 

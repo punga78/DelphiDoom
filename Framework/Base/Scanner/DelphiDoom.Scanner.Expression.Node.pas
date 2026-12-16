@@ -49,6 +49,9 @@ type
 
 implementation
 
+const
+  SANodeOfTheExpressionHasNoOperand = 'A node of the expression has no operand';
+
 { TExpressionNode }
 
 constructor TExpressionNode.Create;
@@ -72,7 +75,7 @@ end;
 function TExpressionNode.GetChild(AIndex: Integer): TExpressionNode;
 begin
   if (AIndex < 0) or (AIndex >= FChildren.Count) then
-    raise EExpressionException.Create('A node of the expression has no operand');
+    raise EExpressionException.Create(SANodeOfTheExpressionHasNoOperand);
   Result := FChildren[AIndex];
 end;
 

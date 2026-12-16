@@ -171,6 +171,10 @@ implementation
 uses
   System.Math, DelphiDoom.IdLib.Math.Math, DelphiDoom.DoomScript.Opcodes;
 
+const
+  SThread = 'Thread ''%s'': %s'#10;
+  SThread2 = '%s(%d): Thread ''%s'': %s'#10;
+
 type
   PIdVec3 = ^TIdVec3;
 
@@ -632,10 +636,10 @@ procedure TDoomScriptInterpreter.Error(const AText: string);
 begin
   StackTrace;
   if (FInstructionPointer >= 0) and (FInstructionPointer < FProgram.NumStatements) then
-    raise EDoomScriptError.CreateFmt('%s(%d): Thread ''%s'': %s'#10,
+    raise EDoomScriptError.CreateFmt(SThread2,
       [string(FProgram.GetFilenameForStatement(FInstructionPointer)),
       FProgram.GetLineNumberForStatement(FInstructionPointer), string(FThread.GetThreadName), AText]);
-  raise EDoomScriptError.CreateFmt('Thread ''%s'': %s'#10, [string(FThread.GetThreadName), AText]);
+  raise EDoomScriptError.CreateFmt(SThread, [string(FThread.GetThreadName), AText]);
 end;
 
 procedure TDoomScriptInterpreter.Warning(const AText: string);

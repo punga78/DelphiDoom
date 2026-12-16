@@ -46,6 +46,9 @@ implementation
 uses
   System.SysUtils, DelphiDoom.BotAi.Exceptions;
 
+const
+  SWeightDoesNotExist = 'weight %d does not exist';
+
 { TBotWeightConfig }
 
 constructor TBotWeightConfig.Create(const AFileName: AnsiString);
@@ -71,14 +74,14 @@ end;
 function TBotWeightConfig.GetName(const AIndex: Integer): AnsiString;
 begin
   if (AIndex < 0) or (AIndex >= FNames.Count) then
-    raise EBotAiException.CreateFmt('weight %d does not exist', [AIndex]);
+    raise EBotAiException.CreateFmt(SWeightDoesNotExist, [AIndex]);
   Result := FNames[AIndex];
 end;
 
 function TBotWeightConfig.GetFirstSeparator(const AIndex: Integer): TBotFuzzySeparator;
 begin
   if (AIndex < 0) or (AIndex >= FNames.Count) then
-    raise EBotAiException.CreateFmt('weight %d does not exist', [AIndex]);
+    raise EBotAiException.CreateFmt(SWeightDoesNotExist, [AIndex]);
   Result := FSeparators[AIndex];
 end;
 

@@ -53,6 +53,10 @@ uses
   DelphiDoom.Models.Static.Triangles,
   DelphiDoom.Models.Static.Model;
 
+const
+  SSurfaceDoesNotExistSurfaces = 'Surface %d does not exist (%d surfaces)';
+  STagDoesNotExistTags = 'Tag %d does not exist (%d tags)';
+
 { TMd3ModelData }
 
 constructor TMd3ModelData.Create(const AData: TMd3Model);
@@ -92,14 +96,14 @@ function TMd3ModelData.GetTag(const AFrame, ATag: Integer): TMd3Tag;
 begin
   GetFrame(AFrame);
   if (ATag < 0) or (ATag >= FData.NumTags) then
-    raise EArgumentOutOfRangeException.CreateFmt('Tag %d does not exist (%d tags)', [ATag, FData.NumTags]);
+    raise EArgumentOutOfRangeException.CreateFmt(STagDoesNotExistTags, [ATag, FData.NumTags]);
   Result := FData.Tags[AFrame * FData.NumTags + ATag];
 end;
 
 function TMd3ModelData.GetSurface(const AIndex: Integer): TMd3Surface;
 begin
   if (AIndex < 0) or (AIndex > High(FData.Surfaces)) then
-    raise EArgumentOutOfRangeException.CreateFmt('Surface %d does not exist (%d surfaces)',
+    raise EArgumentOutOfRangeException.CreateFmt(SSurfaceDoesNotExistSurfaces,
       [AIndex, Length(FData.Surfaces)]);
   Result := FData.Surfaces[AIndex];
 end;

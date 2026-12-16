@@ -59,6 +59,12 @@ implementation
 uses
   DelphiDoom.Wad.Types, DelphiDoom.Wad.Dll.ClientCheck, DelphiDoom.Wad.Dll.ClientSource;
 
+const
+  SLumpNotFound = 'Lump "%s" not found';
+  SSourceDoesNotExistThere = 'Source %d does not exist (there are %d)';
+  STheSourceWasNotMadeByTheWAD = 'The source was not made by the WAD DLL client';
+  STheSourceIsNil = 'The source is nil';
+
 { TWadDllClientDirectory }
 
 constructor TWadDllClientDirectory.Create(const ADll: IWadDll; const ADirectory: IWadDllDirectory);
@@ -78,9 +84,9 @@ end;
 function TWadDllClientDirectory.DllSourceOf(const ASource: IWadSource): IWadDllSource;
 begin
   if ASource = nil then
-    raise EWadException.Create('The source is nil');
+    raise EWadException.Create(STheSourceIsNil);
   if not (ASource is TWadDllClientSource) then
-    raise EWadException.Create('The source was not made by the WAD DLL client');
+    raise EWadException.Create(STheSourceWasNotMadeByTheWAD);
   Result := (ASource as TWadDllClientSource).DllSource;
 end;
 
@@ -97,7 +103,7 @@ end;
 function TWadDllClientDirectory.GetSource(AIndex: Integer): IWadSource;
 begin
   if (AIndex < 0) or (AIndex >= FSources.Count) then
-    raise EWadException.CreateFmt('Source %d does not exist (there are %d)', [AIndex, FSources.Count]);
+    raise EWadException.CreateFmt(SSourceDoesNotExistThere, [AIndex, FSources.Count]);
   Result := FSources[AIndex];
 end;
 
@@ -189,14 +195,14 @@ function TWadDllClientDirectory.GetNumForName(const AName: string; AFlags: Cardi
 begin
   Result := CheckNumForName(AName, AFlags);
   if Result = -1 then
-    raise EWadException.CreateFmt('Lump "%s" not found', [AName]);
+    raise EWadException.CreateFmt(SLumpNotFound, [AName]);
 end;
 
 function TWadDllClientDirectory.GetFirstNumForName(const AName: string): Integer;
 begin
   Result := CheckFirstNumForName(AName);
   if Result = -1 then
-    raise EWadException.CreateFmt('Lump "%s" not found', [AName]);
+    raise EWadException.CreateFmt(SLumpNotFound, [AName]);
 end;
 
 function TWadDllClientDirectory.ReadLump(ALump: Integer): TBytes;

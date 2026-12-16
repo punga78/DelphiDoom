@@ -55,6 +55,9 @@ uses
   DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MapFile.Bsp.GridSizeReader, DelphiDoom.MathCore.Patch.Intf,
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.World.Data;
 
+const
+  SRELoadWorldMap = 'RE_LoadWorldMap: %s: %s';
+
 function EmptyFog: TQ3WorldFog;
 var
   LAxis: Integer;
@@ -167,7 +170,7 @@ begin
     LGrids := FPatchLoader.LoadGrids(LBsp);
   except
     on E: EBspFileException do
-      raise EQ3RenderException.CreateFmt('RE_LoadWorldMap: %s: %s', [string(AName), E.Message]);
+      raise EQ3RenderException.CreateFmt(SRELoadWorldMap, [string(AName), E.Message]);
   end;
   LSurfaces := LBsp.Surfaces;
   LShaderCount := Length(LBsp.Shaders);

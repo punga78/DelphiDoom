@@ -37,6 +37,10 @@ type
 
 implementation
 
+const
+  SDoesNotExport = '%s does not export %s';
+  SCannotLoad = 'Cannot load %s: %s';
+
 { TMp3Loader }
 
 constructor TMp3Loader.Create(const ALibraryName: string);
@@ -49,12 +53,12 @@ begin
 
   FHandle := LoadLibrary(PChar(FLibraryName));
   if FHandle = 0 then
-    raise EMp3Exception.CreateFmt('Cannot load %s: %s',
+    raise EMp3Exception.CreateFmt(SCannotLoad,
       [FLibraryName, SysErrorMessage(GetLastError)]);
 
   LCreate := TDDMp3Create(GetProcAddress(FHandle, DDMP3_CREATE_EXPORT));
   if not Assigned(LCreate) then
-    raise EMp3Exception.CreateFmt('%s does not export %s',
+    raise EMp3Exception.CreateFmt(SDoesNotExport,
       [FLibraryName, DDMP3_CREATE_EXPORT]);
 
   LCode := LCreate(FMp3);

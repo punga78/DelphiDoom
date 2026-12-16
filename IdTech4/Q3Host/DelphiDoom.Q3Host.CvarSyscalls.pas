@@ -44,6 +44,8 @@ uses
   DelphiDoom.Console.Q3.CVar, DelphiDoom.Q3Host.Opcodes, DelphiDoom.Q3Host.Arguments;
 
 const
+  SCbufExecuteTextBadExecutionTime = 'Cbuf_ExecuteText: bad execution time %d';
+  SStrncpyzDestsize = 'Q_strncpyz: destsize < 1';
   // the layout of vmCvar_t (Tests\Data\Q3Host\layout.golden.txt)
   VMCVAR_MODIFICATION_COUNT = 4;
   VMCVAR_VALUE = 8;
@@ -184,7 +186,7 @@ begin
       begin
         LCVarName := TQ3SyscallArguments.Text(AMachine, AArgs[1], LName);
         if (ACVars.Find(LCVarName) <> nil) and (AArgs[3] < 1) then
-          raise EQ3ModuleErrorException.Create('Q_strncpyz: destsize < 1');
+          raise EQ3ModuleErrorException.Create(SStrncpyzDestsize);
         if ACVars.Find(LCVarName) = nil then
           // *buffer = 0
           AMachine.Memory.WriteByte(AArgs[2], 0)
@@ -257,7 +259,7 @@ begin
       begin
         // cbufExec_t: EXEC_NOW 0, EXEC_INSERT 1, EXEC_APPEND 2
         if (AArgs[1] < 0) or (AArgs[1] > 2) then
-          raise EQ3HostException.CreateFmt('Cbuf_ExecuteText: bad execution time %d', [AArgs[1]]);
+          raise EQ3HostException.CreateFmt(SCbufExecuteTextBadExecutionTime, [AArgs[1]]);
         ABuffer.ExecuteText(TQ3Execution(AArgs[1]), TQ3SyscallArguments.Text(AMachine, AArgs[2], LName));
         Result := 0;
       end);

@@ -47,6 +47,9 @@ implementation
 uses
   System.Math, DelphiDoom.Decl.Types, DelphiDoom.Decl.Table;
 
+const
+  SNoTableWithTheIndex = 'no table with the index %d';
+
 { TMaterialExpressionEvaluator }
 
 constructor TMaterialExpressionEvaluator.Create(const AFinder: IDeclFinder);
@@ -120,7 +123,7 @@ begin
           begin
             LDecl := FFinder.DeclByIndex(DECL_TABLE, LOp.A);
             if (not Assigned(LDecl)) or (not Supports(LDecl, IDeclTable, LTable)) then
-              raise EDeclMaterialException.CreateFmt('no table with the index %d', [LOp.A]);
+              raise EDeclMaterialException.CreateFmt(SNoTableWithTheIndex, [LOp.A]);
             ARegisters[LOp.C] := LTable.TableLookup(ARegisters[LOp.B]);
           end;
         TMaterialOpType.Sound:

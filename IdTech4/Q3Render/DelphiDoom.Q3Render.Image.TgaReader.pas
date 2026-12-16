@@ -43,6 +43,12 @@ type
 
 implementation
 
+const
+  SLoadTGAOnlyOrBitImagesSupportedNoColormaps = 'LoadTGA: Only 32 or 24 bit images supported (no colormaps)';
+  SLoadTGAColormapsNotSupported = 'LoadTGA: colormaps not supported';
+  SLoadTGAOnlyTypeRGBGrayAndRGBTGA = 'LoadTGA: Only type 2 (RGB), 3 (gray), and 10 (RGB) TGA images supported';
+  SLoadTGAIllegalPixelSizeInFile = 'LoadTGA: illegal pixel_size ''%d'' in file ''%s''';
+
 type
   TByteCursor = record
     Data: TBytes;
@@ -98,7 +104,7 @@ var
           LAlpha := 255;
         end
         else
-          raise EQ3RenderException.CreateFmt('LoadTGA: illegal pixel_size ''%d'' in file ''%s''',
+          raise EQ3RenderException.CreateFmt(SLoadTGAIllegalPixelSizeInFile,
             [LPixelSize, string(AName)]);
       24:
         begin
@@ -115,7 +121,7 @@ var
           LAlpha := LCursor.Next;
         end;
     else
-      raise EQ3RenderException.CreateFmt('LoadTGA: illegal pixel_size ''%d'' in file ''%s''',
+      raise EQ3RenderException.CreateFmt(SLoadTGAIllegalPixelSizeInFile,
         [LPixelSize, string(AName)]);
     end;
   end;
@@ -151,11 +157,11 @@ begin
   LAttributes := LCursor.Next;
 
   if (LImageType <> 2) and (LImageType <> 10) and (LImageType <> 3) then
-    raise EQ3RenderException.Create('LoadTGA: Only type 2 (RGB), 3 (gray), and 10 (RGB) TGA images supported');
+    raise EQ3RenderException.Create(SLoadTGAOnlyTypeRGBGrayAndRGBTGA);
   if LColormapType <> 0 then
-    raise EQ3RenderException.Create('LoadTGA: colormaps not supported');
+    raise EQ3RenderException.Create(SLoadTGAColormapsNotSupported);
   if ((LPixelSize <> 32) and (LPixelSize <> 24)) and (LImageType <> 3) then
-    raise EQ3RenderException.Create('LoadTGA: Only 32 or 24 bit images supported (no colormaps)');
+    raise EQ3RenderException.Create(SLoadTGAOnlyOrBitImagesSupportedNoColormaps);
   if (LWidth < 0) or (LHeight < 0) or (LWidth > Q3_RENDER_MAX_IMAGE_SIDE) or (LHeight > Q3_RENDER_MAX_IMAGE_SIDE) then
     raise EQ3RenderException.CreateFmt(SQ3RenderBadImageSize, [string(AName), LWidth, LHeight]);
 

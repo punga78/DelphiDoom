@@ -69,6 +69,12 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Core.Exceptions, DelphiDoom.IdLib.Text.Strings;
 
+const
+  SIdStrPoolCopyStringTheStringHasNoUsers = 'idStrPool::CopyString: the string has no users';
+  SIdStrPoolFreeStringTheString = 'idStrPool::FreeString: the string is not in the pool';
+  SIdStrPoolFreeStringTheStringIsFromAnotherPool = 'idStrPool::FreeString: the string is from another pool';
+  SIdStrPoolFreeStringTheStringHasNoUsers = 'idStrPool::FreeString: the string has no users';
+
 { TIdStrPool }
 
 constructor TIdStrPool.Create;
@@ -145,9 +151,9 @@ var
   LIndex, LHash: Integer;
 begin
   if APoolStr.FNumUsers < 1 then
-    raise EIdLibException.Create('idStrPool::FreeString: the string has no users');
+    raise EIdLibException.Create(SIdStrPoolFreeStringTheStringHasNoUsers);
   if APoolStr.FPool <> Self then
-    raise EIdLibException.Create('idStrPool::FreeString: the string is from another pool');
+    raise EIdLibException.Create(SIdStrPoolFreeStringTheStringIsFromAnotherPool);
   Dec(APoolStr.FNumUsers);
   if APoolStr.FNumUsers <= 0 then
   begin
@@ -160,7 +166,7 @@ begin
       LIndex := FPoolHash.Next(LIndex);
     end;
     if LIndex = -1 then
-      raise EIdLibException.Create('idStrPool::FreeString: the string is not in the pool');
+      raise EIdLibException.Create(SIdStrPoolFreeStringTheString);
     FPool.Delete(LIndex);
     FPoolHash.RemoveIndex(LHash, LIndex);
   end;
@@ -169,7 +175,7 @@ end;
 function TIdStrPool.CopyString(const APoolStr: TIdPoolStr): TIdPoolStr;
 begin
   if APoolStr.FNumUsers < 1 then
-    raise EIdLibException.Create('idStrPool::CopyString: the string has no users');
+    raise EIdLibException.Create(SIdStrPoolCopyStringTheStringHasNoUsers);
   if APoolStr.FPool = Self then
   begin
     // the string is from this pool so just increase the user count

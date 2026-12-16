@@ -117,6 +117,8 @@ uses
   DelphiDoom.Decl.Material.Parser, DelphiDoom.Decl.Material.Evaluator, DelphiDoom.Decl.Material.ImageNames;
 
 const
+  SStageOfMaterialIt = 'stage %d of material ''%s'' (it has %d)';
+  SAMaterialNeedsAReaderOfImagePrograms = 'a material needs a reader of image programs';
   OP_NAMES: array[TMaterialOpType] of string = ('OP_TYPE_ADD', 'OP_TYPE_SUBTRACT', 'OP_TYPE_MULTIPLY',
     'OP_TYPE_DIVIDE', 'OP_TYPE_MOD', 'OP_TYPE_TABLE', 'OP_TYPE_GT', 'OP_TYPE_GE', 'OP_TYPE_LT', 'OP_TYPE_LE',
     'OP_TYPE_EQ', 'OP_TYPE_NE', 'OP_TYPE_AND', 'OP_TYPE_OR', 'OP_TYPE_SOUND');
@@ -127,7 +129,7 @@ constructor TDeclMaterial.Create(const ANamer: IMaterialImageNamer; const AOptio
 begin
   inherited Create;
   if not Assigned(ANamer) then
-    raise EDeclMaterialException.Create('a material needs a reader of image programs');
+    raise EDeclMaterialException.Create(SAMaterialNeedsAReaderOfImagePrograms);
   FNamer := ANamer;
   FOptions := AOptions;
   FData := TMaterialData.Create;
@@ -170,7 +172,7 @@ end;
 function TDeclMaterial.GetStage(const AIndex: Integer): TMaterialStage;
 begin
   if (AIndex < 0) or (AIndex >= Length(FData.Stages)) then
-    raise EDeclMaterialException.CreateFmt('stage %d of material ''%s'' (it has %d)',
+    raise EDeclMaterialException.CreateFmt(SStageOfMaterialIt,
       [AIndex, string(GetName), Length(FData.Stages)]);
   Result := FData.Stages[AIndex];
 end;

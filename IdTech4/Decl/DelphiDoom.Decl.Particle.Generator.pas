@@ -70,6 +70,7 @@ uses
   DelphiDoom.Geometry.Bounds;
 
 const
+  SIdParticleStageParticleOriginBadCustomPathType = 'idParticleStage::ParticleOrigin: bad customPathType';
   MS_TO_SEC: Single = 0.001;
   /// <summary>How many times idDeclParticle::GetStageBounds runs through the life of a particle</summary>
   SAMPLE_PASSES = 1000;
@@ -276,7 +277,7 @@ begin
         AOrigin.Z := -(AGen.Age * AStage.CustomPathParms[0]);
       end;
   else
-    raise EDeclParticleException.Create('idParticleStage::ParticleOrigin: bad customPathType');
+    raise EDeclParticleException.Create(SIdParticleStageParticleOriginBadCustomPathType);
   end;
   AOrigin := AOrigin + AStage.Offset;
 end;

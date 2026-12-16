@@ -37,6 +37,7 @@ uses
   DelphiDoom.Console.Types;
 
 const
+  STheSequenceOfTheCheatHasNoEnd = 'The sequence of the cheat has no end mark';
   END_MARK = $FF;
 
 { TCheatSequenceReader }
@@ -49,11 +50,11 @@ begin
   LIndex := 0;
   repeat
     if LIndex > High(ABytes) then
-      raise EConsoleException.Create('The sequence of the cheat has no end mark');
+      raise EConsoleException.Create(STheSequenceOfTheCheatHasNoEnd);
     Result := Result + AnsiChar(ABytes[LIndex]);
     Inc(LIndex);
     if LIndex > High(ABytes) then
-      raise EConsoleException.Create('The sequence of the cheat has no end mark');
+      raise EConsoleException.Create(STheSequenceOfTheCheatHasNoEnd);
   until ABytes[LIndex] = END_MARK;
 end;
 

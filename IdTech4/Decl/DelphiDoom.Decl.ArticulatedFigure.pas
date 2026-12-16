@@ -78,6 +78,10 @@ uses
   DelphiDoom.Decl.ArticulatedFigure.ConstraintParser, DelphiDoom.Decl.ArticulatedFigure.Writer,
   DelphiDoom.Decl.ArticulatedFigure.Finisher;
 
+const
+  SConstraintOutOfRange = 'constraint %d out of range';
+  SBodyOutOfRange = 'body %d out of range';
+
 { TDeclArticulatedFigure }
 
 constructor TDeclArticulatedFigure.Create;
@@ -149,14 +153,14 @@ end;
 function TDeclArticulatedFigure.GetBody(const AIndex: Integer): TAfBody;
 begin
   if (AIndex < 0) or (AIndex >= Length(FBodies)) then
-    raise EDeclArticulatedFigureException.CreateFmt('body %d out of range', [AIndex]);
+    raise EDeclArticulatedFigureException.CreateFmt(SBodyOutOfRange, [AIndex]);
   Result := FBodies[AIndex];
 end;
 
 procedure TDeclArticulatedFigure.SetBody(const AIndex: Integer; const ABody: TAfBody);
 begin
   if (AIndex < 0) or (AIndex >= Length(FBodies)) then
-    raise EDeclArticulatedFigureException.CreateFmt('body %d out of range', [AIndex]);
+    raise EDeclArticulatedFigureException.CreateFmt(SBodyOutOfRange, [AIndex]);
   FBodies[AIndex] := ABody;
 end;
 
@@ -168,14 +172,14 @@ end;
 function TDeclArticulatedFigure.GetConstraint(const AIndex: Integer): TAfConstraint;
 begin
   if (AIndex < 0) or (AIndex >= Length(FConstraints)) then
-    raise EDeclArticulatedFigureException.CreateFmt('constraint %d out of range', [AIndex]);
+    raise EDeclArticulatedFigureException.CreateFmt(SConstraintOutOfRange, [AIndex]);
   Result := FConstraints[AIndex];
 end;
 
 procedure TDeclArticulatedFigure.SetConstraint(const AIndex: Integer; const AConstraint: TAfConstraint);
 begin
   if (AIndex < 0) or (AIndex >= Length(FConstraints)) then
-    raise EDeclArticulatedFigureException.CreateFmt('constraint %d out of range', [AIndex]);
+    raise EDeclArticulatedFigureException.CreateFmt(SConstraintOutOfRange, [AIndex]);
   FConstraints[AIndex] := AConstraint;
 end;
 

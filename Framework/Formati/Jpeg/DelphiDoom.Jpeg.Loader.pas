@@ -36,6 +36,10 @@ type
 
 implementation
 
+const
+  SDoesNotExport = '%s does not export %s';
+  SCannotLoad = 'Cannot load %s: %s';
+
 { TJpegLoader }
 
 constructor TJpegLoader.Create(const ALibraryName: string);
@@ -48,12 +52,12 @@ begin
 
   FHandle := LoadLibrary(PChar(FLibraryName));
   if FHandle = 0 then
-    raise EJpegException.CreateFmt('Cannot load %s: %s',
+    raise EJpegException.CreateFmt(SCannotLoad,
       [FLibraryName, SysErrorMessage(GetLastError)]);
 
   LCreate := TDDJpegCreate(GetProcAddress(FHandle, DDJPEG_CREATE_EXPORT));
   if not Assigned(LCreate) then
-    raise EJpegException.CreateFmt('%s does not export %s',
+    raise EJpegException.CreateFmt(SDoesNotExport,
       [FLibraryName, DDJPEG_CREATE_EXPORT]);
 
   LCode := LCreate(FJpeg);

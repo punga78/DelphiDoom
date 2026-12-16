@@ -48,6 +48,9 @@ type
 
 implementation
 
+const
+  SBadDeltaEntityNumber = 'Bad delta entity number: %d';
+
 { TQ3EntityStateCodec }
 
 constructor TQ3EntityStateCodec.Create(const ATable: IQ3NetFieldTable);
@@ -176,7 +179,7 @@ var
   LFromField, LToField: PInteger;
 begin
   if (ANumber < 0) or (ANumber >= Q3_MAX_GENTITIES) then
-    raise EQ3MessageException.CreateFmt('Bad delta entity number: %d', [ANumber]);
+    raise EQ3MessageException.CreateFmt(SBadDeltaEntityNumber, [ANumber]);
 
   // check for a remove
   if AMessage.ReadBits(1) = 1 then

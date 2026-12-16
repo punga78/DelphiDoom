@@ -89,6 +89,9 @@ uses
   DelphiDoom.Gui.Window.Types, DelphiDoom.Gui.Rectangle, DelphiDoom.Gui.DrawContext, DelphiDoom.Gui.Material.Intf,
   DelphiDoom.IdLib.Core.Intf;
 
+const
+  STheEditWindowWritesOutsideItsBuffer = 'the edit window writes outside its buffer of 4096 bytes';
+
 constructor TGuiEditWindow.Create(const AContext: TGuiContext; const ACreator: TGuiWindowCreator);
 begin
   inherited Create(AContext, ACreator);
@@ -446,7 +449,7 @@ var
   procedure Check(const AIndex, ACount: Integer);
   begin
     if (AIndex < 0) or (ACount < 0) or (AIndex + ACount > MAX_EDITFIELD) then
-      raise EGuiWindowException.Create('the edit window writes outside its buffer of 4096 bytes');
+      raise EGuiWindowException.Create(STheEditWindowWritesOutsideItsBuffer);
   end;
 
   procedure Move(const ASource, ADestination, ACountBytes: Integer);

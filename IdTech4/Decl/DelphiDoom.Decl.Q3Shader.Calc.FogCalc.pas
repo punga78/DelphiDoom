@@ -52,6 +52,8 @@ uses
   System.Math, DelphiDoom.Decl.Q3Shader.Calc.FloatMask;
 
 const
+  STheFogTextureCoordinatesAreOut = 'the fog texture coordinates are out of the fog table';
+  STheFogTextureCoordinatesAreNotNumbers = 'the fog texture coordinates are not numbers';
   SNoFog = 'the surface is in the fog %d, which the world does not have';
 
 constructor TQ3FogCalc.Create;
@@ -85,7 +87,7 @@ begin
   LT := ACoordinateT;
   // the original goes on and indexes fogTable[INT_MIN]
   if IsNan(LS) or IsNan(LT) then
-    raise EDeclQ3ShaderCalcException.Create('the fog texture coordinates are not numbers');
+    raise EDeclQ3ShaderCalcException.Create(STheFogTextureCoordinatesAreNotNumbers);
   // s -= 1.0/512: the subtraction is a double, the result goes back to a float
   LDouble := Double(LS) - 1.0 / 512;
   LS := LDouble;
@@ -106,7 +108,7 @@ begin
   LTerm := LS * (Q3_FOG_TABLE_SIZE - 1);
   LIndex := TQ3CMath.FloatToInt(LTerm);
   if (LIndex < 0) or (LIndex >= Q3_FOG_TABLE_SIZE) then
-    raise EDeclQ3ShaderCalcException.Create('the fog texture coordinates are out of the fog table');
+    raise EDeclQ3ShaderCalcException.Create(STheFogTextureCoordinatesAreOut);
   Result := FTable[LIndex];
 end;
 

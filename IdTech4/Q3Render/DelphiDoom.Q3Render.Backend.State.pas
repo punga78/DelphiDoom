@@ -57,6 +57,8 @@ uses
   DelphiDoom.Decl.Q3Shader.Types, DelphiDoom.Q3Render.Scene.Types;
 
 const
+  SGLStateInvalidDstBlendStateBits = 'GL_State: invalid dst blend state bits';
+  SGLStateInvalidSrcBlendStateBits = 'GL_State: invalid src blend state bits';
   GLS_ATEST_BITS = $70000000;
 
 constructor TQ3GlState.Create(const ASink: IQ3GlSink);
@@ -185,7 +187,7 @@ begin
         GLS_SRCBLEND_ALPHA_SATURATE:
           LSource := GL_SRC_ALPHA_SATURATE;
       else
-        raise EArgumentException.Create('GL_State: invalid src blend state bits');
+        raise EArgumentException.Create(SGLStateInvalidSrcBlendStateBits);
       end;
       case AStateBits and GLS_DSTBLEND_BITS of
         GLS_DSTBLEND_ZERO:
@@ -205,7 +207,7 @@ begin
         GLS_DSTBLEND_ONE_MINUS_DST_ALPHA:
           LDestination := GL_ONE_MINUS_DST_ALPHA;
       else
-        raise EArgumentException.Create('GL_State: invalid dst blend state bits');
+        raise EArgumentException.Create(SGLStateInvalidDstBlendStateBits);
       end;
       FSink.Call('glEnable', [TQ3GlArg.FromEnum(GL_BLEND)]);
       FSink.Call('glBlendFunc', [TQ3GlArg.FromEnum(LSource), TQ3GlArg.FromEnum(LDestination)]);

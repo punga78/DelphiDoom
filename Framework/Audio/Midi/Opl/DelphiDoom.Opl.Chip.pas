@@ -125,6 +125,12 @@ type
 
 implementation
 
+const
+  STheBufferOfSamplesIsTooShort = 'The buffer of %d samples is too short for %d slots from %d';
+  STheStripeOfTheSamplesMust = 'The stripe of the samples must be 1 or more (%d)';
+  STheNoiseSourceOfTheChipIsMissing = 'The noise source of the chip is missing';
+  STheTablesOfTheChipAreMissing = 'The tables of the chip are missing';
+
 {$Q-}
 {$R-}
 // SetPrecisionMode limits the x87 to 53 bits on Win32 (the C is compiled for SSE); on Win64 it has no effect
@@ -172,9 +178,9 @@ var
 begin
   inherited Create;
   if not Assigned(ATables) then
-    raise EOplException.Create('The tables of the chip are missing');
+    raise EOplException.Create(STheTablesOfTheChipAreMissing);
   if not Assigned(ANoise) then
-    raise EOplException.Create('The noise source of the chip is missing');
+    raise EOplException.Create(STheNoiseSourceOfTheChipIsMissing);
   FTables := ATables;
   FNoise := ANoise;
   FTotalLevel := ATables.TotalLevel;
@@ -1050,9 +1056,9 @@ var
 begin
   // YM3812UpdateOne
   if AStripe < 1 then
-    raise EOplException.CreateFmt('The stripe of the samples must be 1 or more (%d)', [AStripe]);
+    raise EOplException.CreateFmt(STheStripeOfTheSamplesMust, [AStripe]);
   if (ALength > 0) and ((AOffset < 0) or (AOffset + ((ALength - 1) div AStripe) * AStripe >= Length(ABuffer))) then
-    raise EOplException.CreateFmt('The buffer of %d samples is too short for %d slots from %d', [Length(ABuffer),
+    raise EOplException.CreateFmt(STheBufferOfSamplesIsTooShort, [Length(ABuffer),
       ALength, AOffset]);
   LPrecision := SetPrecisionMode(pmDouble);
   try

@@ -38,6 +38,9 @@ uses
   DelphiDoom.BotAi.Chat.Types, DelphiDoom.BotAi.Chat.Source, DelphiDoom.BotAi.Chat.MessageReader,
   DelphiDoom.BotAi.Chat.ChatType, DelphiDoom.BotAi.Chat.Message, DelphiDoom.BotAi.Chat.Text;
 
+const
+  SCounldnLoad = 'counldn''t load ';
+
 { TBotInitialChatLoader }
 
 constructor TBotInitialChatLoader.Create(const AImport: IBotImport; const AFiles: IBotFileSource;
@@ -63,7 +66,7 @@ begin
   if LSource = nil then
   begin
     FImport.Print(PRT_ERROR, 'counldn''t load ' + AChatFile + #10);
-    raise EBotChatParseException.Create('counldn''t load ' + string(AChatFile), string(AChatFile), 0);
+    raise EBotChatParseException.Create(SCounldnLoad + string(AChatFile), string(AChatFile), 0);
   end;
   try
     if ABuild then

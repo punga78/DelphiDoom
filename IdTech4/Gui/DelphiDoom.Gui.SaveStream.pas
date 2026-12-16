@@ -57,6 +57,12 @@ type
 
 implementation
 
+const
+  STheSaveGameHasAStringOfBytes = 'the save game has a string of %d bytes';
+  STheSaveGameEndsInsideABoolean = 'the save game ends inside a boolean';
+  STheSaveGameEndsInsideAFloat = 'the save game ends inside a float';
+  STheSaveGameEndsInsideAnInteger = 'the save game ends inside an integer';
+
 constructor TGuiSaveWriter.Create(const AStream: TStream);
 begin
   inherited Create;
@@ -97,13 +103,13 @@ end;
 function TGuiSaveReader.ReadInt: Integer;
 begin
   if FStream.Read(Result, SizeOf(Result)) <> SizeOf(Result) then
-    raise EGuiSaveException.Create('the save game ends inside an integer');
+    raise EGuiSaveException.Create(STheSaveGameEndsInsideAnInteger);
 end;
 
 function TGuiSaveReader.ReadFloat: Single;
 begin
   if FStream.Read(Result, SizeOf(Result)) <> SizeOf(Result) then
-    raise EGuiSaveException.Create('the save game ends inside a float');
+    raise EGuiSaveException.Create(STheSaveGameEndsInsideAFloat);
 end;
 
 function TGuiSaveReader.ReadBool: Boolean;
@@ -111,7 +117,7 @@ var
   LByte: Byte;
 begin
   if FStream.Read(LByte, SizeOf(LByte)) <> SizeOf(LByte) then
-    raise EGuiSaveException.Create('the save game ends inside a boolean');
+    raise EGuiSaveException.Create(STheSaveGameEndsInsideABoolean);
   Result := LByte <> 0;
 end;
 
@@ -121,7 +127,7 @@ var
 begin
   LLength := ReadInt;
   if (LLength < 0) or (LLength > MaxStringLength) or (FStream.Size - FStream.Position < LLength) then
-    raise EGuiSaveException.CreateFmt('the save game has a string of %d bytes', [LLength]);
+    raise EGuiSaveException.CreateFmt(STheSaveGameHasAStringOfBytes, [LLength]);
   SetLength(Result, LLength);
   if LLength > 0 then
     FStream.ReadBuffer(Result[1], LLength);

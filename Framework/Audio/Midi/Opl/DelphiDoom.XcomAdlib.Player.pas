@@ -51,6 +51,15 @@ type
 
 implementation
 
+const
+  SCannotRenderBytesIntoSamplesAWholeNumber = 'Cannot render %d bytes into %d samples: a whole number of stereo samples ' +
+    'is needed';
+  SNoSongIsLoaded = 'No song is loaded';
+  STheSongIsEmpty = 'The song is empty';
+  STheSamplingRateHasNoTickLengthUse = 'The sampling rate %d has no tick length (use 8000, 11025, 16000, 22050, ' +
+    '32000, 44100 or 48000)';
+  SThePlayerNeedsTwoChipsAndASequencer = 'The player needs two chips and a sequencer';
+
 { TXcomAdlibPlayer }
 
 constructor TXcomAdlibPlayer.Create(const ALeft, ARight: IOplChip; const ASequencer: IXcomAdlibSequencer;
@@ -58,7 +67,7 @@ constructor TXcomAdlibPlayer.Create(const ALeft, ARight: IOplChip; const ASequen
 begin
   inherited Create;
   if not Assigned(ALeft) or not Assigned(ARight) or not Assigned(ASequencer) then
-    raise EXcomAdlibException.Create('The player needs two chips and a sequencer');
+    raise EXcomAdlibException.Create(SThePlayerNeedsTwoChipsAndASequencer);
   FLeft := ALeft;
   FRight := ARight;
   FSequencer := ASequencer;
@@ -77,15 +86,14 @@ begin
     44100: Result := 629 * 4;
     48000: Result := 685 * 4;
   else
-    raise EXcomAdlibException.CreateFmt('The sampling rate %d has no tick length (use 8000, 11025, 16000, 22050, ' +
-      '32000, 44100 or 48000)', [ARate]);
+    raise EXcomAdlibException.CreateFmt(STheSamplingRateHasNoTickLengthUse, [ARate]);
   end;
 end;
 
 procedure TXcomAdlibPlayer.Load(const ASong: TBytes);
 begin
   if Length(ASong) = 0 then
-    raise EXcomAdlibException.Create('The song is empty');
+    raise EXcomAdlibException.Create(STheSongIsEmpty);
   FSong := Copy(ASong);
 end;
 
@@ -95,7 +103,7 @@ var
   LScaled: Single;
 begin
   if Length(FSong) = 0 then
-    raise EXcomAdlibException.Create('No song is loaded');
+    raise EXcomAdlibException.Create(SNoSongIsLoaded);
   // AdlibMusic::load: a song with a name (the first byte is at most 56) counts the name twice
   LLength := Length(FSong);
   if FSong[0] <= 56 then
@@ -159,8 +167,7 @@ var
 begin
   // AdlibMusic::player: the bytes are 16 bit samples, left and right
   if (ABytes < 0) or ((ABytes and 3) <> 0) or (ABytes > Length(ABuffer) * 2) then
-    raise EXcomAdlibException.CreateFmt('Cannot render %d bytes into %d samples: a whole number of stereo samples ' +
-      'is needed', [ABytes, Length(ABuffer)]);
+    raise EXcomAdlibException.CreateFmt(SCannotRenderBytesIntoSamplesAWholeNumber, [ABytes, Length(ABuffer)]);
   LLeft := ABytes;
   LPosition := 0;
   while LLeft <> 0 do

@@ -44,6 +44,9 @@ uses
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Q3Host.Types, DelphiDoom.Q3Host.Opcodes, DelphiDoom.Q3Host.Arguments,
   DelphiDoom.Q3Host.TraceMemory;
 
+const
+  SSVSetBrushModelNULL = 'SV_SetBrushModel: NULL';
+
 resourcestring
   SBufferTooSmall = '%s: bufferSize == %d';
   SNoMap = 'The collision model was used before a map was loaded';
@@ -166,7 +169,7 @@ begin
     function(const AMachine: IQvmMachine; const AArgs: TQvmSystemCallArguments): Integer
     begin
       if AArgs[2] = 0 then
-        raise EQ3HostException.Create('SV_SetBrushModel: NULL');
+        raise EQ3HostException.Create(SSVSetBrushModelNULL);
       AWorld.SetBrushModel(AMachine.Memory, AArgs[1], TQ3SyscallArguments.Text(AMachine, AArgs[2], 'G_SET_BRUSH_MODEL'));
       Result := 0;
     end);

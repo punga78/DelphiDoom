@@ -92,6 +92,10 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Text.Strings;
 
+const
+  STIdHashIndexTheGranularityMustBeGreaterThanZero = 'TIdHashIndex: the granularity must be greater than zero';
+  STIdHashIndexTheHashSizeIsNotAPower = 'TIdHashIndex: the hash size %d is not a power of two';
+
 { TIdHashIndex }
 
 constructor TIdHashIndex.Create;
@@ -114,7 +118,7 @@ end;
 procedure TIdHashIndex.Init(const AInitialHashSize, AInitialIndexSize: Integer);
 begin
   if (AInitialHashSize <= 0) or ((AInitialHashSize and (AInitialHashSize - 1)) <> 0) then
-    raise EArgumentException.CreateFmt('TIdHashIndex: the hash size %d is not a power of two', [AInitialHashSize]);
+    raise EArgumentException.CreateFmt(STIdHashIndexTheHashSizeIsNotAPower, [AInitialHashSize]);
   FHashSize := AInitialHashSize;
   FHash := nil;
   FIndexSize := AInitialIndexSize;
@@ -129,7 +133,7 @@ var
   LIndex: Integer;
 begin
   if (ANewHashSize <= 0) or ((ANewHashSize and (ANewHashSize - 1)) <> 0) then
-    raise EArgumentException.CreateFmt('TIdHashIndex: the hash size %d is not a power of two', [ANewHashSize]);
+    raise EArgumentException.CreateFmt(STIdHashIndexTheHashSizeIsNotAPower, [ANewHashSize]);
   FreeMemory;
   FHashSize := ANewHashSize;
   SetLength(FHash, FHashSize);
@@ -320,7 +324,7 @@ end;
 procedure TIdHashIndex.SetGranularity(const ANewGranularity: Integer);
 begin
   if ANewGranularity <= 0 then
-    raise EArgumentException.Create('TIdHashIndex: the granularity must be greater than zero');
+    raise EArgumentException.Create(STIdHashIndexTheGranularityMustBeGreaterThanZero);
   FGranularity := ANewGranularity;
 end;
 

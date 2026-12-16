@@ -138,6 +138,12 @@ implementation
 uses
   DelphiDoom.IdLib.Core.Exceptions, DelphiDoom.IdLib.Text.Strings, DelphiDoom.IdLib.Text.Str;
 
+const
+  SIdLexerLoadMemoryAnotherScriptAlreadyLoaded = 'idLexer::LoadMemory: another script already loaded';
+  SIdLexerLoadFileAnotherScriptAlreadyLoaded = 'idLexer::LoadFile: another script already loaded';
+  SIdLexerUnreadTokenUnreadTokenTwice = 'idLexer::unreadToken, unread token twice'#10;
+  SIdLexerReadTokenNoFileLoaded = 'idLexer::ReadToken: no file loaded';
+
 // the text of a token as the C library prints it with %s: up to the first #0
 class function TIdLexer.CText(const AText: AnsiString): string;
 begin
@@ -808,7 +814,7 @@ var
   LChar: Integer;
 begin
   if not FLoaded then
-    raise EIdLexerException.Create('idLexer::ReadToken: no file loaded');
+    raise EIdLexerException.Create(SIdLexerReadTokenNoFileLoaded);
   // if there is a token available (from UnreadToken)
   if FTokenAvailable then
   begin
@@ -1108,7 +1114,7 @@ end;
 procedure TIdLexer.UnreadToken(const AToken: TIdToken);
 begin
   if FTokenAvailable then
-    raise EIdLibFatalException.Create('idLexer::unreadToken, unread token twice'#10);
+    raise EIdLibFatalException.Create(SIdLexerUnreadTokenUnreadTokenTwice);
   FToken := AToken;
   FTokenAvailable := True;
 end;
@@ -1460,7 +1466,7 @@ var
   LFile: TIdLibFileData;
 begin
   if FLoaded then
-    raise EIdLibException.Create('idLexer::LoadFile: another script already loaded');
+    raise EIdLibException.Create(SIdLexerLoadFileAnotherScriptAlreadyLoaded);
   if (not AIsOsPath) and (FBaseFolder <> '') then
     LPath := FBaseFolder + '/' + AFileName
   else
@@ -1487,7 +1493,7 @@ function TIdLexer.LoadMemory(const AText: AnsiString; const ALength: Integer; co
   const AStartLine: Integer): Boolean;
 begin
   if FLoaded then
-    raise EIdLibException.Create('idLexer::LoadMemory: another script already loaded');
+    raise EIdLibException.Create(SIdLexerLoadMemoryAnotherScriptAlreadyLoaded);
   FFileName := AName;
   FBuffer := Copy(AText, 1, ALength);
   FFileTime := 0;

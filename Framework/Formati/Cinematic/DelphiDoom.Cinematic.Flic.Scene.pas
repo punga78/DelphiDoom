@@ -46,6 +46,9 @@ uses
   System.SysUtils,
   DelphiDoom.Cinematic.Types;
 
+const
+  SThePlayerOfTheSceneIsNil = 'The player of the scene is nil';
+
 { TFlicScene }
 
 constructor TFlicScene.Create(const AName: string; const APlayer: IFlicPlayer; const AOptions: TFlicSceneOptions;
@@ -53,7 +56,7 @@ constructor TFlicScene.Create(const AName: string; const APlayer: IFlicPlayer; c
 begin
   inherited Create;
   if not Assigned(APlayer) then
-    raise ECinematicException.Create('The player of the scene is nil');
+    raise ECinematicException.Create(SThePlayerOfTheSceneIsNil);
   FName := AName;
   FPlayer := APlayer;
   FOptions := AOptions;

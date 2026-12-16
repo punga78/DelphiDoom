@@ -53,6 +53,9 @@ implementation
 uses
   DelphiDoom.Console.Types;
 
+const
+  STheCheatIsAlreadyInTheTable = 'The cheat "%s" is already in the table';
+
 { TCheatTable }
 
 constructor TCheatTable.Create;
@@ -77,7 +80,7 @@ var
   LEntry: TEntry;
 begin
   if Assigned(Find(AName)) then
-    raise EConsoleException.CreateFmt('The cheat "%s" is already in the table', [AName]);
+    raise EConsoleException.CreateFmt(STheCheatIsAlreadyInTheTable, [AName]);
   LEntry.Name := AName;
   LEntry.Sequence := TCheatSequence.Create(ASequence);
   LEntry.Enabled := AEnabled;

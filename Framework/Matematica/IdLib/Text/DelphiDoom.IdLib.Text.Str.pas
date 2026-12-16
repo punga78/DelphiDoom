@@ -146,6 +146,9 @@ implementation
 uses
   System.SysUtils, DelphiDoom.IdLib.Text.Strings;
 
+const
+  STIdStrIndexOutOfRange = 'TIdStr: index %d out of range 0..%d';
+
 { TIdStr }
 
 class function TIdStr.Create(const AText: AnsiString): TIdStr;
@@ -226,7 +229,7 @@ end;
 function TIdStr.GetChar(const AIndex: Integer): AnsiChar;
 begin
   if (AIndex < 0) or (AIndex > System.Length(FText)) then
-    raise ERangeError.CreateFmt('TIdStr: index %d out of range 0..%d', [AIndex, System.Length(FText)]);
+    raise ERangeError.CreateFmt(STIdStrIndexOutOfRange, [AIndex, System.Length(FText)]);
   if AIndex = System.Length(FText) then
     Result := #0
   else
@@ -236,7 +239,7 @@ end;
 procedure TIdStr.SetChar(const AIndex: Integer; const AValue: AnsiChar);
 begin
   if (AIndex < 0) or (AIndex >= System.Length(FText)) then
-    raise ERangeError.CreateFmt('TIdStr: index %d out of range 0..%d', [AIndex, System.Length(FText) - 1]);
+    raise ERangeError.CreateFmt(STIdStrIndexOutOfRange, [AIndex, System.Length(FText) - 1]);
   FText[AIndex + 1] := AValue;
 end;
 
