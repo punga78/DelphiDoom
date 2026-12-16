@@ -21,7 +21,7 @@ uses
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner,
   DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.Tests.D3Game.FakeNightmareCVar,
   DelphiDoom.D3Game.RenderModelCollision.Intf, DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Sound.Intf,
-  DelphiDoom.D3Render.World.Intf;
+  DelphiDoom.D3Render.World.Intf, DelphiDoom.D3Game.DormancyCVar.Intf;
 
 type
   /// <summary>
@@ -51,7 +51,8 @@ type
     ///   Everything but a map; the entities play their sounds in the sound world if there is one; with
     ///   <c>AWithRenderWorld</c> the game has a render world over the files
     /// </summary>
-    constructor Create(const ASoundWorld: ID3SoundWorld = nil; const AWithRenderWorld: Boolean = False);
+    constructor Create(const ASoundWorld: ID3SoundWorld = nil; const AWithRenderWorld: Boolean = False;
+      const ADormancyCVar: ID3DormancyCVar = nil);
     destructor Destroy; override;
     /// <summary>Puts <c>maps/name.map</c> (a floor, a door and the given script) in the files</summary>
     procedure AddMap(const AName, AScript: AnsiString; const AWithPlayerStart: Boolean = False);
@@ -90,7 +91,8 @@ uses
   DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
   DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Item,
   DelphiDoom.D3Game.Mover.Periodic.Classes, DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity,
-  DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
+  DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.VacuumSeparator, DelphiDoom.D3Game.VacuumEntity,
+  DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls,
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.DeclSoundShaders,
@@ -152,7 +154,8 @@ const
     'entityDef item_objectivecomplete { "spawnclass" "idObjectiveComplete" }'#10 +
     'entityDef item_remover { "spawnclass" "idItemRemover" }'#10 +
     'entityDef info_locationseparator { "spawnclass" "idLocationSeparatorEntity" }'#10 +
-    'entityDef func_splinemover { "spawnclass" "idSplinePath" }'#10 +
+    'entityDef func_vacuumSeparator { "spawnclass" "idVacuumSeparatorEntity" }'#10 +
+    'entityDef info_vacuum { "spawnclass" "idVacuumEntity" }'#10 +    'entityDef func_splinemover { "spawnclass" "idSplinePath" }'#10 +
     'entityDef func_fx { "spawnclass" "idEntityFx" }'#10 +
     'entityDef func_cameraview { "spawnclass" "idCameraView" }'#10 +
     'entityDef func_cameraanim { "spawnclass" "idCameraAnim" }'#10 +
@@ -188,7 +191,8 @@ const
     '"wait" "-1"'#10 +
     '}'#10;
 
-constructor TD3MapRig.Create(const ASoundWorld: ID3SoundWorld; const AWithRenderWorld: Boolean);
+constructor TD3MapRig.Create(const ASoundWorld: ID3SoundWorld; const AWithRenderWorld: Boolean;
+  const ADormancyCVar: ID3DormancyCVar);
 var
   LFiles: IIdLibFileSystem;
   LLog: IIdLibLog;
@@ -250,6 +254,7 @@ begin
   begin
     FRenderWorld := TD3RenderFactory.CreateWorld(LFiles, LLog);
     LServices.RenderWorld := FRenderWorld;
+    LServices.Dormancy := TD3GameDormancy.Create(TD3PVS.Create(FRenderWorld, LPrinter), ADormancyCVar);
   end;
   FClasses := TD3ClassSystem.Create(LPrinter, FScripts.Machine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
@@ -271,6 +276,8 @@ begin
   TD3PathCorner.Declare(FClasses, FScripts.Machine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);
   TD3LocationSeparator.Declare(FClasses, FGame);
+  TD3VacuumSeparator.Declare(FClasses, FEvents, FGame);
+  TD3VacuumEntity.Declare(FClasses, FGame);
   TD3SplinePath.Declare(FClasses, FGame);
   TD3EntityFx.Declare(FClasses, FEvents, FGame, TD3DeclFxDecls.Create(FManager));
   TD3Sound.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);

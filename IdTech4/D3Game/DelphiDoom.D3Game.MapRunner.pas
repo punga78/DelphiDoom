@@ -127,6 +127,8 @@ begin
   // a map with no .proc gets a world of a single area
   if Assigned(FGame.RenderWorld) then
     FGame.RenderWorld.InitFromMap(FMap.Name);
+  // idPVS::Init: with g_dormancy on, from the portals of the render world just loaded
+  FGame.InitDormancy;
   if Assigned(FCollision) then
     FCollision.LoadMap(FMap);
   if Assigned(FGame.AasMaps) then

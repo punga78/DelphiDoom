@@ -27,8 +27,8 @@ uses
 type
   /// <summary>
   ///   idMover_Periodic: the base of the movers that repeat a motion (rotaters, bobbers, pendulums, risers). It is
-  ///   not solid with <c>solid 0</c> and damages what blocks it. The dormancy of the original (PVS) is not ported: it
-  ///   always thinks while its physics runs.
+  ///   not solid with <c>solid 0</c> and damages what blocks it. It does not think while it is dormant (the game has
+  ///   <c>g_dormancy</c> on and it is cut off from the player).
   /// </summary>
   TD3MoverPeriodic = class(TD3Entity)
   strict private
@@ -46,6 +46,8 @@ type
   public
     /// <summary>idMover_Periodic::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>idMover_Periodic::Think: nothing while dormant, then the physics</summary>
+    procedure Think; override;
     /// <summary>The <c>EVENT</c> lines: the two blocked events (nothing posts them, idPush is not ported)</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry); static;
   end;
@@ -61,6 +63,14 @@ const
 class procedure TD3MoverPeriodic.SpawnClass(const AInstance: TD3Class);
 begin
   TD3MoverPeriodic(AInstance).SpawnPeriodic;
+end;
+
+procedure TD3MoverPeriodic.Think;
+begin
+  // if we are completely closed off from the player, don't do anything at all
+  if CheckDormant then
+    Exit;
+  inherited Think;
 end;
 
 class procedure TD3MoverPeriodic.DeclareEvents(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry);

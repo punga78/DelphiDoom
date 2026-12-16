@@ -713,6 +713,8 @@ begin
   // ignore it when it is dead
   if GetFlag(SDead) then
     Exit;
+  // make sure he's not dormant
+  DormantStart := 0;
   // idAI::Activate: a cinematic AI plays its next animation and activates its targets at the end of the last one;
   // without the length of the animations that chain would run far earlier than in the original
   if FNumCinematics <> 0 then
@@ -782,6 +784,9 @@ procedure TD3AI.Think;
 var
   LMoveType: TD3MoveType;
 begin
+  // if we are completely closed off from the player, don't do anything at all
+  if CheckDormant then
+    Exit;
   if (ThinkFlags and D3_TH_THINK) <> 0 then
   begin
     // the cinematics are not played; a hidden AI only runs its script

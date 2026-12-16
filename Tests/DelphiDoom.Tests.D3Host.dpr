@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the Doom 3 host library (idCommon and the event   }
 {  loop, DUnitX)                                                               }
@@ -62,6 +62,14 @@ uses
   DelphiDoom.Tests.D3Game.MapRig in 'Source\DelphiDoom.Tests.D3Game.MapRig.pas',
   DelphiDoom.Tests.D3Game.MapRunner in 'Source\DelphiDoom.Tests.D3Game.MapRunner.pas',
   DelphiDoom.Tests.D3Game.Portals in 'Source\DelphiDoom.Tests.D3Game.Portals.pas',
+  DelphiDoom.Tests.D3Game.PVS.Printer in 'Source\DelphiDoom.Tests.D3Game.PVS.Printer.pas',
+  DelphiDoom.Tests.D3Game.PVS.Replay in 'Source\DelphiDoom.Tests.D3Game.PVS.Replay.pas',
+  DelphiDoom.Tests.D3Game.PVS in 'Source\DelphiDoom.Tests.D3Game.PVS.pas',
+  DelphiDoom.Tests.D3Game.PVS.Parity in 'Source\DelphiDoom.Tests.D3Game.PVS.Parity.pas',
+  DelphiDoom.Tests.D3Game.PVS.MarsCity in 'Source\DelphiDoom.Tests.D3Game.PVS.MarsCity.pas',
+  DelphiDoom.Tests.D3Game.FakeDormancyCVar in 'Source\DelphiDoom.Tests.D3Game.FakeDormancyCVar.pas',
+  DelphiDoom.Tests.D3Game.Dormancy in 'Source\DelphiDoom.Tests.D3Game.Dormancy.pas',
+  DelphiDoom.Tests.D3Game.Vacuum in 'Source\DelphiDoom.Tests.D3Game.Vacuum.pas',
   DelphiDoom.Tests.D3Game.MapCollision in 'Source\DelphiDoom.Tests.D3Game.MapCollision.pas',
   DelphiDoom.Tests.D3Game.ClipModelKeys in 'Source\DelphiDoom.Tests.D3Game.ClipModelKeys.pas',
   DelphiDoom.Tests.D3Game.StaticEntity in 'Source\DelphiDoom.Tests.D3Game.StaticEntity.pas',
@@ -112,6 +120,18 @@ uses
   DelphiDoom.D3Game.PlayerJournal in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.pas',
   DelphiDoom.D3Game.PlayerJournal.Types in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.Types.pas',
   DelphiDoom.D3Game.LocationSeparator in '..\IdTech4\D3Game\DelphiDoom.D3Game.LocationSeparator.pas',
+  DelphiDoom.D3Game.PVS.Types in '..\IdTech4\D3Game\DelphiDoom.D3Game.PVS.Types.pas',
+  DelphiDoom.D3Game.PVS.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.PVS.Intf.pas',
+  DelphiDoom.D3Game.PVS.Passages in '..\IdTech4\D3Game\DelphiDoom.D3Game.PVS.Passages.pas',
+  DelphiDoom.D3Game.PVS.Builder in '..\IdTech4\D3Game\DelphiDoom.D3Game.PVS.Builder.pas',
+  DelphiDoom.D3Game.PVS in '..\IdTech4\D3Game\DelphiDoom.D3Game.PVS.pas',
+  DelphiDoom.D3Game.Dormancy.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.Dormancy.Intf.pas',
+  DelphiDoom.D3Game.DormancyControl.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.DormancyControl.Intf.pas',
+  DelphiDoom.D3Game.DormancyCVar.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.DormancyCVar.Intf.pas',
+  DelphiDoom.D3Game.Dormancy in '..\IdTech4\D3Game\DelphiDoom.D3Game.Dormancy.pas',
+  DelphiDoom.D3Game.Entity.DormancyEvents in '..\IdTech4\D3Game\DelphiDoom.D3Game.Entity.DormancyEvents.pas',
+  DelphiDoom.D3Game.VacuumSeparator in '..\IdTech4\D3Game\DelphiDoom.D3Game.VacuumSeparator.pas',
+  DelphiDoom.D3Game.VacuumEntity in '..\IdTech4\D3Game\DelphiDoom.D3Game.VacuumEntity.pas',
   DelphiDoom.D3Game.SplinePath in '..\IdTech4\D3Game\DelphiDoom.D3Game.SplinePath.pas',
   DelphiDoom.D3Game.Target.Tip in '..\IdTech4\D3Game\DelphiDoom.D3Game.Target.Tip.pas',
   DelphiDoom.D3Game.Target.GiveEmail in '..\IdTech4\D3Game\DelphiDoom.D3Game.Target.GiveEmail.pas',

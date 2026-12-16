@@ -112,10 +112,12 @@ uses
   DelphiDoom.D3Game.Mover.Periodic.Classes,
   DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
-  DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
+  DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.VacuumSeparator, DelphiDoom.D3Game.VacuumEntity,
+  DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
   DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls, DelphiDoom.D3Game.DeclFigures,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders, DelphiDoom.D3Game.ScriptActors,
-  DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents,
+  DelphiDoom.D3Game.Entity.ThreadEvents, DelphiDoom.D3Game.Entity.KeyEvents, DelphiDoom.D3Game.Entity.DormancyEvents,
+  DelphiDoom.D3Game.PVS, DelphiDoom.D3Game.Dormancy, DelphiDoom.D3Game.DormancyCVar.Intf,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.Item.Moveable, DelphiDoom.D3Game.Item.MoveablePda,
   DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
@@ -285,6 +287,8 @@ begin
   LServices.AasMaps := CreateAasMaps(AFiles, ALog, LServices.EntityDefs);
   // gameRenderWorld: areas and portals of the map, no drawing (renderSystem->AllocRenderWorld)
   LServices.RenderWorld := TD3RenderFactory.CreateWorld(AFiles, ALog);
+  // gameLocal.pvs: made when a map is loaded, only with g_dormancy on
+  LServices.Dormancy := TD3GameDormancy.Create(TD3PVS.Create(LServices.RenderWorld, APrinter), LCVars);
   FFxDecls := TD3DeclFxDecls.Create(AManager);
   FFigures := TD3DeclArticulatedFigures.Create(AManager);
 
@@ -319,6 +323,8 @@ begin
   TD3PathCorner.Declare(FClasses, FMachine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);
   TD3LocationSeparator.Declare(FClasses, FGame);
+  TD3VacuumSeparator.Declare(FClasses, FEvents, FGame);
+  TD3VacuumEntity.Declare(FClasses, FGame);
   TD3SplinePath.Declare(FClasses, FGame);
   TD3EntityFx.Declare(FClasses, FEvents, FGame, FFxDecls);
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
@@ -336,6 +342,7 @@ begin
   // the thread events of idEntity, which every class of the entities inherits
   TD3EntityThreadEvents.Declare(FClasses.GetClass(SEntityClass), FMachine);
   TD3EntityKeyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events, FGame);
+  TD3EntityDormancyEvents.Declare(FClasses.GetClass(SEntityClass), FMachine.Events);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
 end;
