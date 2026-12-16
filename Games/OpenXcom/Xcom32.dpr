@@ -17,7 +17,7 @@
 {           [-seed <n>] [-quitafter <ms>] [-audiostats] [-listmodes]            }
 {           [-version <text>] [-dospath <text>] [-hold]                         }
 {           [-fonts <file>] [-modfolder <folder>]... [-fontgrid <folder>]      }
-{           [-truecolor]                                                       }
+{           [-truecolor] [-hd <folder>]                                        }
 {                                                                              }
 {  -fonts: the fonts of Windows that replace the pictures of the characters     }
 {  (default: fonts.cfg of the user folder; see Games\Xcom\Surface\CLAUDE.md).     }
@@ -28,6 +28,8 @@
 {  -truecolor (or "trueColor: true" in options.cfg; issue 183): the game stays   }
 {  at 8 bits and the screen composes the final frame in true color; a shot is   }
 {  then an RGB picture. Without it the 8 bit path of OpenXcom, unchanged        }
+{  -hd: the HD pack of sprites (issue 217; default: hd\ of the user folder),    }
+{  used with -truecolor and the setting 'HD sprites' of the advanced options    }
 {                                                                              }
 {  The export: when the command line has -pck, -dat, -scr or -map, a data file  }
 {  of the game is decoded and saved as a PNG. Here -data (it can be repeated)   }
@@ -245,6 +247,7 @@ begin
   Say('         [-fonts <fonts.cfg: fonts of Windows in place of the pictures>] [-modfolder <folder over the data>]...');
   Say('         [-fontgrid <folder>]   (no game: the fonts of fonts.cfg as pictures and a Font.dat in <folder>\Language)');
   Say('         [-truecolor]   (the final frame composed in true color; default: the 8 bit path)');
+  Say('         [-hd <folder of the HD pack of sprites; default: hd\ of the user folder>]');
   Say('         [-optionslog]   (every read and write of options.cfg, who asked and which keys change: <user>\options.log)');
   Say('         [-saveoptions]   (with -script or -shot: the options are written when the script ends)');
   TXcomExportTool.ShowUsage(
@@ -371,6 +374,8 @@ begin
       AArguments.Settings.TrueColor := True
     else if LName = '-fonts' then
       AArguments.Settings.FontsFile := NextValue
+    else if LName = '-hd' then
+      AArguments.Settings.HdFolder := NextValue
     else if LName = '-modfolder' then
       AArguments.Settings.ModFolders := AArguments.Settings.ModFolders + [NextValue]
     else if LName = '-fontgrid' then

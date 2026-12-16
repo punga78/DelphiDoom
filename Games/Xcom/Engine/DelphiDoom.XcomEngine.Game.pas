@@ -7,6 +7,7 @@
 {  of this unit                                                                }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomEngine.Game;
 
 interface
@@ -21,7 +22,7 @@ uses
   DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomEngine.Music.Intf, DelphiDoom.XcomEngine.Volume,
   DelphiDoom.XcomEngine.ModCatalog.Intf, DelphiDoom.XcomEngine.SoundFormats.Intf,
   DelphiDoom.XcomEngine.UiSounds.Intf, DelphiDoom.XcomEngine.HostUiSounds,
-  DelphiDoom.XcomEngine.ExtraOptions.Intf, DelphiDoom.XcomEngine.FontReloader.Intf;
+  DelphiDoom.XcomEngine.ExtraOptions.Intf, DelphiDoom.XcomEngine.FontReloader.Intf, DelphiDoom.XcomSurface.Hd.Intf;
 
 type
   /// <summary>ApplicationState of Game::run: what the pauseMode option makes of a game without the focus</summary>
@@ -71,6 +72,7 @@ type
     FSavedGameLoader: IXcomSavedGameLoader;
     FSavedGameSaver: IXcomSavedGameSaver;
     FUiSounds: IXcomUiSounds;
+    FHdSprites: IXcomHdCatalog;
     FNewBattleOpener: IXcomNewBattleOpener;
     FSession: IInterface;
     FBattlePalette: TXcomColors;
@@ -153,6 +155,9 @@ type
     function UiSounds: IXcomUiSounds; override;
     /// <summary>Replaces what plays the sounds of the widgets (nil: silent); the game starts with TXcomHostUiSounds</summary>
     procedure SetUiSounds(const ASounds: IXcomUiSounds);
+    function HdSprites: IXcomHdCatalog; override;
+    /// <summary>The HD pack of sprites (issue 217); nil, the default: none</summary>
+    procedure SetHdSprites(const ACatalog: IXcomHdCatalog);
     procedure SetSession(const ASession: IInterface); override;
     function BattlePalette: PXcomColor; override;
     procedure SetBattlePalette(AOwner: TObject; AColors: PXcomColor); override;
@@ -226,10 +231,10 @@ begin
   // the widgets are gone with the states: nothing asks for their sounds any more
   FUiSounds := nil;
   // the music reads the data of the game: it stops before the data goes
-  if FMusic <> nil then
+  if Assigned(FMusic) then
     FMusic.Stop;
   FMusic := nil;
-  if FAudio <> nil then
+  if Assigned(FAudio) then
     FAudio.Close;
   FAudio := nil;
   // the saved game uses the rules of the data: it goes before them
@@ -342,7 +347,7 @@ begin
     LFormats.SetPreferredSound(FOptions.PreferredSound);
     FOptions.CurrentSound := LFormats.CurrentSound;
   end;
-  if (FMusic <> nil) and (AResources <> nil) then
+  if Assigned(FMusic) and Assigned(AResources) then
     FMusic.Reload(AResources);
 end;
 
@@ -359,25 +364,25 @@ end;
 procedure TXcomGame.SetMusicPlayer(const AMusic: IXcomMusicPlayer);
 begin
   FMusic := AMusic;
-  if (FMusic <> nil) and (FResources <> nil) then
+  if Assigned(FMusic) and Assigned(FResources) then
     FMusic.Reload(FResources);
 end;
 
 procedure TXcomGame.PlayMusic(const AName: string; AId: Integer);
 begin
-  if (FMusic <> nil) and not FOptions.Mute then
+  if Assigned(FMusic) and not FOptions.Mute then
     FMusic.PlayMusic(AName, AId);
 end;
 
 procedure TXcomGame.StopMusic;
 begin
-  if FMusic <> nil then
+  if Assigned(FMusic) then
     FMusic.Stop;
 end;
 
 function TXcomGame.CurrentMusicFormat: string;
 begin
-  if FMusic <> nil then
+  if Assigned(FMusic) then
     Result := FMusic.CurrentFormat
   else
     Result := inherited CurrentMusicFormat;
@@ -432,6 +437,16 @@ end;
 function TXcomGame.UiSounds: IXcomUiSounds;
 begin
   Result := FUiSounds;
+end;
+
+function TXcomGame.HdSprites: IXcomHdCatalog;
+begin
+  Result := FHdSprites;
+end;
+
+procedure TXcomGame.SetHdSprites(const ACatalog: IXcomHdCatalog);
+begin
+  FHdSprites := ACatalog;
 end;
 
 procedure TXcomGame.SetUiSounds(const ASounds: IXcomUiSounds);
@@ -529,7 +544,8 @@ procedure TXcomGame.PlaySound(const ASet: string; AIndex: Integer; AInterface: B
 var
   LWave: TBytes;
 begin
-  if (FAudio = nil) or (not FAudio.IsAvailable) or (Resources = nil) then
+  // stile-ok: S14 risultato di una funzione
+  if (not Assigned(FAudio)) or (not FAudio.IsAvailable) or (Resources = nil) then
     Exit;
   LWave := Resources.SoundWave(ASet, AIndex);
   if Length(LWave) = 0 then
@@ -544,17 +560,18 @@ function TXcomGame.PlaySoundAt(const ASet: string; AIndex, AVolume: Integer): Bo
 var
   LWave: TBytes;
 begin
+  // stile-ok: S14 risultato di una funzione
   if Resources = nil then
     Exit(False);
   LWave := Resources.SoundWave(ASet, AIndex);
   Result := Length(LWave) > 0;
-  if Result and (FAudio <> nil) and FAudio.IsAvailable then
+  if Result and Assigned(FAudio) and FAudio.IsAvailable then
     FAudio.PlayWave(TXcomSoundConverter.WithVolume(LWave, AVolume));
 end;
 
 procedure TXcomGame.OpenFolder(const APath: string);
 begin
-  if FFolderOpener <> nil then
+  if Assigned(FFolderOpener) then
     FFolderOpener.Open(APath);
 end;
 

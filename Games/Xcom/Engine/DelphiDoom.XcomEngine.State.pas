@@ -7,6 +7,7 @@
 {  Games\Xcom\Formats\README.md for the license of this unit                   }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomEngine.State;
 
 interface
@@ -21,7 +22,7 @@ uses
   DelphiDoom.XcomEngine.LanguageProvider.Intf, DelphiDoom.XcomEngine.OptionsStore.Intf,
   DelphiDoom.XcomEngine.SaveCatalog.Intf,
   DelphiDoom.XcomEngine.Session.Intf, DelphiDoom.XcomEngine.ModCatalog.Intf, DelphiDoom.XcomEngine.UiSounds.Intf,
-  DelphiDoom.XcomEngine.ExtraOptions.Intf;
+  DelphiDoom.XcomEngine.ExtraOptions.Intf, DelphiDoom.XcomSurface.Hd.Intf;
 
 type
   TXcomState = class;
@@ -120,6 +121,11 @@ type
     function Session: IInterface; virtual;
     /// <summary>The sounds of the widgets: the click of a button, a window that opens (nil: the widgets are silent)</summary>
     function UiSounds: IXcomUiSounds; virtual;
+    /// <summary>
+    ///   The HD pack of sprites (issue 217): the pictures that take the place of sprites when the frame is composed
+    ///   in true color. Nil when the host has none (the sprites of the game are drawn)
+    /// </summary>
+    function HdSprites: IXcomHdCatalog; virtual;
     /// <summary>Stores the session object shared by the states.</summary>
     procedure SetSession(const ASession: IInterface); virtual;
     /// <summary>
@@ -138,6 +144,7 @@ type
   ///   A screen or a window of the game: it owns the surfaces it adds (in order of drawing), the palette they use,
   ///   and passes them the events and the think calls. The states of the game derive from this class
   /// </summary>
+  // stile-ok: S05 State.cpp of OpenXcom: the host the state needs and the state live together (to split apart)
   TXcomState = class
   strict private
     FSurfaces: TObjectList<TXcomWidget>;
@@ -332,6 +339,11 @@ begin
   Result := nil;
 end;
 
+function TXcomStateHost.HdSprites: IXcomHdCatalog;
+begin
+  Result := nil;
+end;
+
 function TXcomStateHost.Session: IInterface;
 begin
   Result := nil;
@@ -401,6 +413,7 @@ begin
         LBackPalette := LColor;
     end;
   end;
+  // stile-ok: S14 risultato di una funzione
   if ABattle and (Host.BattlePalette <> nil) then
   begin
     // SavedBattleGame::setPaletteByDepth: the cursor color of the battlescape, then the colors of the depth
@@ -425,6 +438,7 @@ procedure TXcomState.Add(ASurface: TXcomWidget);
 begin
   ASurface.SetPalette(@FPalette[0], 0, 256);
   ASurface.SetUiSounds(Host.UiSounds);
+  // stile-ok: S14 risultato di una funzione
   if (Host.Language <> nil) and (Host.Resources <> nil) then
     ASurface.InitText(Host.Resources.GetFont('FONT_BIG'), Host.Resources.GetFont('FONT_SMALL'), Host.Language);
   FSurfaces.Add(ASurface);
@@ -459,6 +473,7 @@ begin
     if LElement.Border <> XCOM_UNSET then
       ASurface.SetBorderColor(Byte(LElement.Border and $FF));
   end;
+  // stile-ok: S14 risultato di una funzione
   if Host.Language <> nil then
     ASurface.InitText(Host.Resources.GetFont('FONT_BIG'), Host.Resources.GetFont('FONT_SMALL'), Host.Language);
   FSurfaces.Add(ASurface);
@@ -485,11 +500,12 @@ begin
   Host.FpsCounter.SetPalette(@FPalette[0], 0, 256);
   Host.FpsCounter.SetColor(FCursorColor);
   Host.FpsCounter.Draw;
+  // stile-ok: S14 risultato di una funzione
   if Host.Resources <> nil then
     Host.Resources.SetPalette(@FPalette[0], 0, 256);
   for LSurface in FSurfaces do
     LSurface.StateInitialized;
-  if (FRuleInterface <> nil) and (FRuleInterface.Music <> '') then
+  if Assigned(FRuleInterface) and (FRuleInterface.Music <> '') then
     Host.PlayMusic(FRuleInterface.Music);
 end;
 
@@ -608,6 +624,7 @@ begin
     Host.Cursor.Draw;
     Host.FpsCounter.SetPalette(@FPalette[0], 0, 256);
     Host.FpsCounter.Draw;
+    // stile-ok: S14 risultato di una funzione
     if Host.Resources <> nil then
       Host.Resources.SetPalette(@FPalette[0], 0, 256);
   end;

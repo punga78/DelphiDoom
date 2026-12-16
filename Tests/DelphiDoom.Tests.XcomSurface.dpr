@@ -60,7 +60,20 @@ uses
   DelphiDoom.XcomSurface.EdgeScaler in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.EdgeScaler.pas',
   DelphiDoom.Tests.XcomSurface.EdgeScaler in 'Source\DelphiDoom.Tests.XcomSurface.EdgeScaler.pas',
   DelphiDoom.Tests.XcomSurface.FindColorParity in 'Source\DelphiDoom.Tests.XcomSurface.FindColorParity.pas',
-  DelphiDoom.Tests.XcomSurface.OverlayParity in 'Source\DelphiDoom.Tests.XcomSurface.OverlayParity.pas';
+  DelphiDoom.Tests.XcomSurface.OverlayParity in 'Source\DelphiDoom.Tests.XcomSurface.OverlayParity.pas',
+  DelphiDoom.XcomSurface.HdImage in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.HdImage.pas',
+  DelphiDoom.XcomSurface.Hd.Intf in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.Hd.Intf.pas',
+  DelphiDoom.XcomSurface.HdDiskFiles in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.HdDiskFiles.pas',
+  DelphiDoom.XcomSurface.HdResampler in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.HdResampler.pas',
+  DelphiDoom.XcomSurface.HdCatalog in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.HdCatalog.pas',
+  DelphiDoom.XcomSurface.HdSpriteIndex in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.HdSpriteIndex.pas',
+  DelphiDoom.XcomSurface.HdSpritePainter in '..\Games\Xcom\Surface\DelphiDoom.XcomSurface.HdSpritePainter.pas',
+  DelphiDoom.Tests.XcomSurface.HdFakes in 'Source\DelphiDoom.Tests.XcomSurface.HdFakes.pas',
+  DelphiDoom.Tests.XcomSurface.HdCatalog in 'Source\DelphiDoom.Tests.XcomSurface.HdCatalog.pas',
+  DelphiDoom.Tests.XcomSurface.HdResampler in 'Source\DelphiDoom.Tests.XcomSurface.HdResampler.pas',
+  DelphiDoom.Tests.XcomSurface.HdDiskFiles in 'Source\DelphiDoom.Tests.XcomSurface.HdDiskFiles.pas',
+  DelphiDoom.Tests.XcomSurface.HdSpriteIndex in 'Source\DelphiDoom.Tests.XcomSurface.HdSpriteIndex.pas',
+  DelphiDoom.Tests.XcomSurface.HdSpritePainter in 'Source\DelphiDoom.Tests.XcomSurface.HdSpritePainter.pas';
 
 var
   Runner: ITestRunner;
