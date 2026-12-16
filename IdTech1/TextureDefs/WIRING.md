@@ -1,8 +1,8 @@
 # IdTech1\TextureDefs - come collegarla al motore (issue #73, parte della #45)
 
 La libreria legge le **definizioni** delle texture e dei flat e ne fa un modello neutro; non compone pixel, non
-tocca zone memory, cache, `textures[]` o `flats[]`. Non conosce il motore: dipende solo da `Framework\Logging` e
-`Framework\Scanner` (solo `FlatInfoParser`). Il collegamento non è stato fatto: qui sotto c'è cosa serve.
+tocca zone memory, cache, `textures[]` o `flats[]`. Non conosce il motore: dipende solo da `Framework\Base\Logging` e
+`Framework\Base\Scanner` (solo `FlatInfoParser`). Il collegamento non è stato fatto: qui sotto c'è cosa serve.
 
 | Origine nel motore | Classe della libreria | Modello |
 |---|---|---|
@@ -100,7 +100,7 @@ offset). Di tutto questo la libreria legge `TEXTURE0` (`TTextureDefsPk3Reader`) 
 32 byte, 24 in Strife; indice del patch progressivo, `patchcount` 1, gli altri campi a 0). Restano nel motore la lettura
 delle immagini (`PTexture`, palette), `TWadWriter` e i file di cache; la scelta dei nomi e l'hash stanno in
 `IdTech1\Renderer`, le immagini le scrivono `IImagingColorPatchBuilder` e `IImagingColorFlatBuilder` di
-`Framework\Imaging` (issue #266). Un lump `TEXTURES` testuale non esiste nel motore: se servirà, è una nuova classe con
+`Framework\Formati\Imaging` (issue #266). Un lump `TEXTURES` testuale non esiste nel motore: se servirà, è una nuova classe con
 la stessa interfaccia `ITextureDefsPk3Reader`.
 
 ## 6. Differenze volute dal vecchio codice

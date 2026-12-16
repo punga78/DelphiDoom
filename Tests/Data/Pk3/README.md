@@ -19,7 +19,7 @@ palette (formule in `Make-Pk3.ps1` e nei test). La patch ha il quadrato 8x8 in a
 
 Rigenerare: `powershell -NoProfile -ExecutionPolicy Bypass -File Tests\Data\Pk3\Make-Pk3.ps1`. L'uscita e' deterministica tranne PNG e
 JPEG (encoder di System.Drawing); se cambiano, i test che guardano i pixel restano validi perche' PNG e JPEG sono controllati solo
-nell'intestazione (la decodifica e' coperta da `Framework\Png` e `Framework\Jpeg`).
+nell'intestazione (la decodifica e' coperta da `Framework\Formati\Png` e `Framework\Formati\Jpeg`).
 
 I nomi dei suoni (`zpkwav`...) non esistono negli IWAD: `s_pk3sounds` salta i nomi che un lump ha gia' (e` voluto: il campione
 esterno vince comunque), quindi un file di prova con il nome di un suono vero non genera il WAD `pk3sounds_*`.

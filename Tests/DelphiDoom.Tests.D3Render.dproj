@@ -59,7 +59,7 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
         <DCC_Define>TESTINSIGHT_OFF;$(DCC_Define)</DCC_Define>
-        <DCC_UnitSearchPath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\IdTech4\D3Render;..\IdTech4\MapFile;..\IdTech4\Decl;..\Framework\Models;..\Framework\Bytes;..\Framework\Imaging;..\Framework\Logging;..\Framework\Wad;..\Framework\Scanner;..\Framework\IdLib\Core;..\Framework\IdLib\Text;..\Framework\IdLib\Math;..\Framework\IdLib\Containers;..\Framework\IdLib\Hashing;..\Framework\Geometry;..\Framework\MathCore;..\Framework\GameMath;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;..\IdTech4\D3Render;..\IdTech4\MapFile;..\IdTech4\Decl;..\Framework\Formati\Models;..\Framework\Base\Bytes;..\Framework\Formati\Imaging;..\Framework\Base\Logging;..\Framework\Formati\Wad;..\Framework\Base\Scanner;..\Framework\Matematica\IdLib\Core;..\Framework\Matematica\IdLib\Text;..\Framework\Matematica\IdLib\Math;..\Framework\Matematica\IdLib\Containers;..\Framework\Matematica\IdLib\Hashing;..\Framework\Matematica\Geometry;..\Framework\Matematica\MathCore;..\Framework\Matematica\GameMath;.\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_IncludePath>..\..\Skema\SupervisioneNats\lib\DUnitX\Source;$(DCC_IncludePath)</DCC_IncludePath>
         <DCC_ObjPath>$(DCC_ObjPath)</DCC_ObjPath>
         <DCC_ExeOutput>..\bin\$(Platform)\$(Config)\Tests</DCC_ExeOutput>

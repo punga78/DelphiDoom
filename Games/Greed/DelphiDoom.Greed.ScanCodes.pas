@@ -20,7 +20,7 @@ type
   ///   The scan codes that xGreed.ini keeps for the keys of the game (bt_north ... bt_motionmode, the SC_* of
   ///   d_ints_h.pas) and the key of the window that each one is. The original asks Windows for the scan code of every
   ///   key (I_MapVirtualKey(i, MAPVK_VSC_TO_VK)); here the answer is a fixed table, so that the game gives the
-  ///   same keys on every machine and the window of Framework\GameHost, which tells the key of a message, can be
+  ///   same keys on every machine and the window of Framework\Sistema\GameHost, which tells the key of a message, can be
   ///   asked about it: Shift, Ctrl and Alt are the keys without a side (VK_SHIFT, VK_CONTROL, VK_MENU) because the
   ///   message does not say which side, as MAPVK_VSC_TO_VK does not
   /// </summary>

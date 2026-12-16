@@ -18,7 +18,7 @@ uses
 
 type
   /// <summary>
-  ///   The file system of id Tech 4 (<c>Framework\Wad</c>: folders and PK4) behind the three contracts of the engine:
+  ///   The file system of id Tech 4 (<c>Framework\Formati\Wad</c>: folders and PK4) behind the three contracts of the engine:
   ///   the one of idLib (maps, scripts, <c>exec</c>), the one of <c>idCommon</c> and its start and stop. <c>Init</c>
   ///   reads the folders from the cvars <c>fs_*</c> of the system given by <c>Attach</c>; before it nothing is found.
   /// </summary>

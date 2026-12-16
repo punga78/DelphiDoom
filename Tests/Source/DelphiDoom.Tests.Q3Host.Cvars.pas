@@ -2,7 +2,7 @@
 {                                                                              }
 {  DelphiDoom: tests of the Quake III host library - the cvar and command       }
 {  system calls of qagame, cgame and ui on the Quake III console of             }
-{  Framework\Console (equal to cvar.c and cmd.c: Tests.Console)                 }
+{  Framework\Base\Console (equal to cvar.c and cmd.c: Tests.Console)            }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }

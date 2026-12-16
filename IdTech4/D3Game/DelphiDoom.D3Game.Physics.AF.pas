@@ -8,7 +8,7 @@
 {  trees of primary constraints (idAFTree, linear time) and the auxiliary      }
 {  constraints (limits, friction, contacts, loops) with an LCP on a mass       }
 {  matrix adjusted for the primary constraints (idLCP_Symmetric of            }
-{  Framework\MathCore). Evaluate, EvaluateContacts, SetupContactConstraints,   }
+{  Framework\Matematica\MathCore). Evaluate, EvaluateContacts, SetupContactConstraints, }
 {  EvaluateConstraints, ApplyFriction, PrimaryFactor, PrimaryForces,           }
 {  AuxiliaryForces, Evolve, VerifyContactConstraints, CheckForCollisions,      }
 {  SetupCollisionForBody, CollisionImpulse, ApplyCollisions, TestIfAtRest,     }

@@ -294,7 +294,7 @@ begin
   begin
     if usemultithread then
     begin
-      // The bounds of the slices are TVideoBlitSlices (Framework\Video); the conversion loops stay here
+      // The bounds of the slices are TVideoBlitSlices (Framework\Sistema\Video); the conversion loops stay here
       LSlicecount := TVideoBlitSlices.SliceCount(TSystemRoutines.I_GetNumCPUs);
       for LI := 0 to LSlicecount - 1 do
       begin

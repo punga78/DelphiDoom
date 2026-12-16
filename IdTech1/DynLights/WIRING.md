@@ -17,7 +17,7 @@ DelphiDoom.DynLights.Loader       in 'IdTech1\DynLights\DelphiDoom.DynLights.Loa
 DelphiDoom.DynLights.Factory      in 'IdTech1\DynLights\DelphiDoom.DynLights.Factory.pas',
 ```
 
-Dipende da `Framework\Scanner` (`Scanner.Strings`, `Scanner.Scanner`), `Framework\Logging` (`Logging.Intf`, `Logging.Types`) e `IdTech1\GameState` (`GameState.Intf`, per la modalità sviluppatore). Nessun `uses` di unit storiche.
+Dipende da `Framework\Base\Scanner` (`Scanner.Strings`, `Scanner.Scanner`), `Framework\Base\Logging` (`Logging.Intf`, `Logging.Types`) e `IdTech1\GameState` (`GameState.Intf`, per la modalità sviluppatore). Nessun `uses` di unit storiche.
 
 Riga per `Tools\build.bat` (lista `TESTS`): `Tests\DelphiDoom.Tests.DynLights`
 

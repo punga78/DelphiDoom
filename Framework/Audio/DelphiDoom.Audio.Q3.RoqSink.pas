@@ -16,7 +16,7 @@ uses
 
 type
   /// <summary>
-  ///   Connects the decoder of Framework\Cinematic to the stream of raw samples: the audio
+  ///   Connects the decoder of Framework\Formati\Cinematic to the stream of raw samples: the audio
   ///   that the decoder meets goes to S_RawSamples as the video code of Quake III does
   /// </summary>
   TQ3RoqAudioSink = class(TInterfacedObject, IRoqAudioSink)

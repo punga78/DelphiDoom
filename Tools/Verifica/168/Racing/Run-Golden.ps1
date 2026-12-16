@@ -20,8 +20,8 @@ $inc = Join-Path $Work 'inc'
 
 $units = @(
   (Join-Path $root 'Games\Racing'),
-  (Join-Path $root 'Framework\MathCore'),
-  (Join-Path $root 'Framework\GameMath'),
+  (Join-Path $root 'Framework\Matematica\MathCore'),
+  (Join-Path $root 'Framework\Matematica\GameMath'),
   (Join-Path $root 'Tests\Source'),
   $here,
   $inc

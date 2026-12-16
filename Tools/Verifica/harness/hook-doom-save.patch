@@ -8,7 +8,7 @@ index 432cd084f..ef7ac6de0 100644
    i_system in '..\Base\i_system.pas',
 +  harness_sweep in '..\..\Tools\Verifica\harness\harness_sweep.pas',
    i_video in '..\Base\i_video.pas',
-   DelphiDoom.GameHost.Win.GdiBlitter in '..\..\Framework\GameHost\DelphiDoom.GameHost.Win.GdiBlitter.pas',
+   DelphiDoom.GameHost.Win.GdiBlitter in '..\..\Framework\Sistema\GameHost\DelphiDoom.GameHost.Win.GdiBlitter.pas',
    DelphiDoom.Engine.Video.FramePresenter.Intf in '..\Base\DelphiDoom.Engine.Video.FramePresenter.Intf.pas',
 diff --git a/IdTech1/Doom/g_game.pas b/IdTech1/Doom/g_game.pas
 index 255e65968..7419056d3 100644

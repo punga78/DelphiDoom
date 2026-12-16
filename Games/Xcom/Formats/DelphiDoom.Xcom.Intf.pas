@@ -67,7 +67,7 @@ type
 
   /// <summary>
   ///   A .CAT file: an index of entries, each with a name that starts it (CatFile). The contract lives in
-  ///   Framework\Bytes (DelphiDoom.Bytes.Archive.Intf), where the Adlib music of Framework\Audio\Midi\Opl can use it too
+  ///   Framework\Base\Bytes (DelphiDoom.Bytes.Archive.Intf), where the Adlib music of Framework\Audio\Midi\Opl can use it too
   /// </summary>
   IXcomCatArchive = ICatArchive;
 

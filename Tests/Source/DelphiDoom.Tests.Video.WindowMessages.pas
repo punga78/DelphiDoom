@@ -7,7 +7,7 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Video.WindowMessages;
 
-{$I ..\..\Framework\Video\DelphiDoom.Video.inc}
+{$I ..\..\Framework\Sistema\Video\DelphiDoom.Video.inc}
 
 interface
 

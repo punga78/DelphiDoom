@@ -2,7 +2,7 @@
 {                                                                              }
 {  DelphiDoom: tests of the Quake III host library - how far the 12 .qvm of     }
 {  OpenArena 0.8.8 get in their first run (GAME_INIT, CG_INIT, UI_INIT) with    }
-{  the services of phase 2b: the file system of Framework\Wad on the real       }
+{  the services of phase 2b: the file system of Framework\Formati\Wad on the real }
 {  folder, the console, the map from the pk3, the state of the server. The      }
 {  run ends at the first system call nobody answers yet; the golden             }
 {  (Tests\Data\Q3Host\reach.golden.txt) has the number of calls served and the  }

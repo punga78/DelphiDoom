@@ -11,7 +11,7 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 | `Engine` (`TD3Engine`) | composition root: console, file system, `idCommon`, tasti, usercmd, sessione, `TD3LifecycleServices` |
 | `Application` (`TD3HeadlessApplication`) | opzioni, fotogrammi, riepilogo, codici di uscita |
 | `EngineSteps` | `ID3StartupSteps`: cvar, comandi `map` (`Session_Map_f`) e `damage` (`Cmd_Damage_f`, del gioco: `TD3DamageCommand`), crea e libera il gioco (`LoadGameDLL`) |
-| `Files`, `EngineFile` | `Framework\Wad` dietro `IIdLibFileSystem`, `ID3CommonFileSystem`, `ID3FileSystemSetup` |
+| `Files`, `EngineFile` | `Framework\Formati\Wad` dietro `IIdLibFileSystem`, `ID3CommonFileSystem`, `ID3FileSystemSetup` |
 | `CVars` | `ICVarSystem` dietro i contratti dei cvar di `D3Host`; registra i cvar del motore |
 | `ProcessSystem` | le `Sys_*`: `Quit`/`Error` sollevano `ED3ProgramExit` |
 | `HeadlessStubs` | tutto cio' che non c'e' (renderer, rete, tastiera, mouse, interfacce) |
@@ -40,7 +40,7 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 
 ## Visualizzatore (`-viewmap`, unit `DelphiDoom.Doom3.View.*`)
 
-Non avvia il motore: file system di `Framework\Wad`, manager delle dichiarazioni, lettori di `IdTech4\MapFile`.
+Non avvia il motore: file system di `Framework\Formati\Wad`, manager delle dichiarazioni, lettori di `IdTech4\MapFile`.
 
 | Unit | Ruolo |
 |---|---|
@@ -57,7 +57,7 @@ Non avvia il motore: file system di `Framework\Wad`, manager delle dichiarazioni
   linkare `dglOpenGL` le spegnerebbe anche per `-headless`.
 
 **Tempi di caricamento (issue #255).** `Doom3 -headless` su `game/mars_city1` (Win64): 10-16 s, erano 180-270 s;
-la causa era in `Framework\Wad` (vedi il suo `CLAUDE.md`). Quello che resta e' soprattutto la lettura del testo
+la causa era in `Framework\Formati\Wad` (vedi il suo `CLAUDE.md`). Quello che resta e' soprattutto la lettura del testo
 (`.md5anim`, `.cm`, dichiarazioni) con `TIdLexer`.
 
 ## Cosa non c'e' e cosa con i dati veri probabilmente non va

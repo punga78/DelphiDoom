@@ -146,7 +146,7 @@ type
     //==============================================================================
     //
     // R_ConfigurePlayerTranslations
-    // The color ramps of the players of Framework\Palette, given by the composition root
+    // The color ramps of the players of Framework\Formati\Palette, given by the composition root
     // (not in Hexen: it reads its tables from the lumps TRANTBL)
     //
     //==============================================================================
@@ -315,7 +315,7 @@ begin
   translationtables := TZoneRoutines.Z_Malloc(256 * 3 + 255, PU_STATIC, nil);
   translationtables := PByteArray((NativeInt(translationtables) + 255 ) and not 255);
 {$ENDIF}
-  // the color ramps of the players, mapped by Framework\Palette
+  // the color ramps of the players, mapped by Framework\Formati\Palette
   tables := player_translations.Build;
   TDelphiRoutines.memcpy(translationtables, @tables[0], Length(tables));
 {$ENDIF}

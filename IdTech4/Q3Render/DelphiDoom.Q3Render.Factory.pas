@@ -19,7 +19,7 @@ type
   /// <summary>The only place that knows the classes of the library</summary>
   TQ3RenderFactory = class sealed
   public
-    /// <summary>The reader of files over the file system of Framework\Wad</summary>
+    /// <summary>The reader of files over the file system of Framework\Formati\Wad</summary>
     class function CreateFiles(const AFileSystem: IGameFileSystem): IQ3RenderFiles; static;
     /// <summary>R_LoadImage</summary>
     class function CreateImageLoader(const AFiles: IQ3RenderFiles; const ALog: ILog = nil;

@@ -1,11 +1,11 @@
 program Launcher;
 
 uses
-  DelphiDoom.Platform.Types in '..\..\Framework\Platform\DelphiDoom.Platform.Types.pas',
-  DelphiDoom.Platform.DataFolder.Intf in '..\..\Framework\Platform\DelphiDoom.Platform.DataFolder.Intf.pas',
-  DelphiDoom.Platform.DataFolder in '..\..\Framework\Platform\DelphiDoom.Platform.DataFolder.pas',
-  DelphiDoom.Platform.DataFolder.Disk in '..\..\Framework\Platform\DelphiDoom.Platform.DataFolder.Disk.pas',
-  DelphiDoom.Platform.DataFolder.Factory in '..\..\Framework\Platform\DelphiDoom.Platform.DataFolder.Factory.pas',
+  DelphiDoom.Platform.Types in '..\..\Framework\Sistema\Platform\DelphiDoom.Platform.Types.pas',
+  DelphiDoom.Platform.DataFolder.Intf in '..\..\Framework\Sistema\Platform\DelphiDoom.Platform.DataFolder.Intf.pas',
+  DelphiDoom.Platform.DataFolder in '..\..\Framework\Sistema\Platform\DelphiDoom.Platform.DataFolder.pas',
+  DelphiDoom.Platform.DataFolder.Disk in '..\..\Framework\Sistema\Platform\DelphiDoom.Platform.DataFolder.Disk.pas',
+  DelphiDoom.Platform.DataFolder.Factory in '..\..\Framework\Sistema\Platform\DelphiDoom.Platform.DataFolder.Factory.pas',
   DelphiDoom.Launcher.Engines in 'DelphiDoom.Launcher.Engines.pas',
   Forms,
   Launcher_main in 'Launcher_main.pas' {Form1},

@@ -1,7 +1,7 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the xcom formats library - the index of a CAT     }
-{  and LOFTEMPS.DAT read with TByteReader of Framework\Bytes against a copy of }
+{  and LOFTEMPS.DAT read with TByteReader of Framework\Base\Bytes against a copy of }
 {  the reads by hand they had before (issue #259): the same numbers            }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }

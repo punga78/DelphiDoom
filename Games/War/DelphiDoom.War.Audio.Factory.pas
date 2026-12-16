@@ -15,7 +15,7 @@ uses
 type
   /// <summary>
   ///   The only place that knows the concrete classes of the audio. In its own unit so that who uses the archive
-  ///   and the graphics of Games\War does not need Framework\Audio\Midi\Xmi and Framework\GameHost
+  ///   and the graphics of Games\War does not need Framework\Audio\Midi\Xmi and Framework\Sistema\GameHost
   /// </summary>
   TWarAudioFactory = class
   public

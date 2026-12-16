@@ -57,21 +57,21 @@ Unit `.pas`; **dirette** = legate in modo diretto; **trans.** = legate in modo t
 
 | Strato | Area | Unit | Dirette | Trans. | Port. | Cosa le lega |
 |---|---|---:|---:|---:|---:|---|
-| L0 | `Framework\Clock` | 8 | 2 | 3 | 5 | `WindowsCounters` (`QueryPerformanceCounter`), `WindowsTimerResolution` (`timeBeginPeriod`) |
-| L0 | `Framework\Platform` | 23 | 7 | 8 | 15 | le sette `Windows*` (versione, CPU, DPI, unita', priorita'), `ExecutableInfo`, `WindowsClipboard` |
-| L0 | `Framework\Threading` | 10 | 1 | 3 | 7 | `WorkerThread` (`CreateEvent`/`WaitForSingleObject`) |
-| L0 | `Framework\NetTransport` | 10 | 3 | 3 | 7 | `WinsockTransport`, `Datagram.WinsockSocket`, `Datagram.WinsockUdp` |
-| L0 | `Framework\Zlib` | 7 | 1 | 1 | 6 | `Loader` (DLL) |
-| L1 | `Framework\Jpeg`, `Png`, `Sndfile`, `Xmi`, `Wad` | 142 | 6 | 8 | 134 | i `Loader` delle DLL `DD*` (non servono: si usa l'engine in-process) |
+| L0 | `Framework\Base\Clock` | 8 | 2 | 3 | 5 | `WindowsCounters` (`QueryPerformanceCounter`), `WindowsTimerResolution` (`timeBeginPeriod`) |
+| L0 | `Framework\Sistema\Platform` | 23 | 7 | 8 | 15 | le sette `Windows*` (versione, CPU, DPI, unita', priorita'), `ExecutableInfo`, `WindowsClipboard` |
+| L0 | `Framework\Base\Threading` | 10 | 1 | 3 | 7 | `WorkerThread` (`CreateEvent`/`WaitForSingleObject`) |
+| L0 | `Framework\Sistema\NetTransport` | 10 | 3 | 3 | 7 | `WinsockTransport`, `Datagram.WinsockSocket`, `Datagram.WinsockUdp` |
+| L0 | `Framework\Formati\Zlib` | 7 | 1 | 1 | 6 | `Loader` (DLL) |
+| L1 | `Framework\Formati\Jpeg`, `Png`, `Sndfile`, `Xmi`, `Wad` | 142 | 6 | 8 | 134 | i `Loader` delle DLL `DD*` (non servono: si usa l'engine in-process) |
 | L1 | `Framework\Audio\Midi\Midi` | 9 | 1 | 1 | 8 | `Midi.Win.ShortOutput` (`midiOutShortMsg`) |
 | L1 | `Framework\Audio\Formati\Mikmod` | 27 | 2 | 4 | 23 | `Tracker.WaveOut`, `Tracker.WindowsOutput` |
 | L1 | `Framework\Audio\Formati\Mp3` | 23 | 3 | 9 | 14 | `mp3_Header`, `mp3_Layer3` (`uses Windows` per poco), `Loader` |
-| L2 | `Framework\Input` | 11 | 3 | 4 | 7 | `WindowsKeyboard`, `WindowsMouse`, `WindowsSystem` (joystick `joyGetPosEx`) |
-| L2 | `Framework\Video` | 32 | 5 | 6 | 26 | `WindowHost.Intf` e `WindowMessages.Intf` (**contratti con `HWND`**), `WindowMessages`, `WindowsDisplayMetrics`, `WindowsDisplayModeSource` |
-| L3 | `Framework\GameHost` | 25 | 9 | 13 | 12 | le nove `Win.*` (finestra, GDI, OpenGL/WGL, waveOut, tastiera, messaggi, cursore) |
-| L3 | `Framework\OpenGlBinding` | 1 | 1 | 1 | 0 | `dglOpenGL` (WGL, `LoadLibrary`) |
-| L3 | `Framework\PascalScript` | 8 | 3 | 6 | 2 | `ps_runtime` (`ActiveX`, `Windows` se non c'e' `PS_NOIDISPATCH`; chiamate native in `x86.inc`/`x64.inc`); `ps_utils` e `ps_compiler` sono i due falsi positivi del par. 1.1 (rami di Delphi 5 e FPC) |
-| L3 | `Framework\Script`, `ScriptHost`, `Ddc` | 92 | 4 | 50 | 42 | `Script.Loader`, `ScriptHost.Dll.WindowsLibrary`, `ddc_base`, `ddc` (DLL) |
+| L2 | `Framework\Sistema\Input` | 11 | 3 | 4 | 7 | `WindowsKeyboard`, `WindowsMouse`, `WindowsSystem` (joystick `joyGetPosEx`) |
+| L2 | `Framework\Sistema\Video` | 32 | 5 | 6 | 26 | `WindowHost.Intf` e `WindowMessages.Intf` (**contratti con `HWND`**), `WindowMessages`, `WindowsDisplayMetrics`, `WindowsDisplayModeSource` |
+| L3 | `Framework\Sistema\GameHost` | 25 | 9 | 13 | 12 | le nove `Win.*` (finestra, GDI, OpenGL/WGL, waveOut, tastiera, messaggi, cursore) |
+| L3 | `Framework\Sistema\OpenGlBinding` | 1 | 1 | 1 | 0 | `dglOpenGL` (WGL, `LoadLibrary`) |
+| L3 | `Framework\Scripting\PascalScript` | 8 | 3 | 6 | 2 | `ps_runtime` (`ActiveX`, `Windows` se non c'e' `PS_NOIDISPATCH`; chiamate native in `x86.inc`/`x64.inc`); `ps_utils` e `ps_compiler` sono i due falsi positivi del par. 1.1 (rami di Delphi 5 e FPC) |
+| L3 | `Framework\Scripting\Script`, `ScriptHost`, `Ddc` | 92 | 4 | 50 | 42 | `Script.Loader`, `ScriptHost.Dll.WindowsLibrary`, `ddc_base`, `ddc` (DLL) |
 | IdTech1 | `IdTech1\Common` | 1 | 1 | 1 | 0 | `d_delphi`: `uses Windows` nell'implementation per `ZeroMemory` (10), `GetEnvironmentVariable`, `DeleteFile` |
 | IdTech1 | `IdTech1\Base` | 480 | 20 | 401 | 79 | facciate `i_*` (`i_main`, `i_mainwindow`, `i_video`, `i_system`, `i_io`, `i_threads`, `i_midi`, `i_crashlog`, `i_startup` con la VCL) e classi `Engine.Video.*` (GDI), `Engine.Input.*`, `Engine.Midi.StreamPlayer`, `Engine.Music.MusBackend`, `Audio.Mp3Player`, `Engine.System.ShutdownPlan` |
 | IdTech1 | `IdTech1\EngineSystem` | 23 | 6 | 8 | 15 | `WindowsCrashLogger`, `WindowsCrashMemory`/`64`, `WindowsMciSequencer`, `WindowsMidiNotifyWindow`, `FileCrashSink` |
@@ -144,23 +144,23 @@ In `C:\Program Files (x86)\Embarcadero\Studio\22.0`: `bin\dcclinux64.exe` c'e', 
 
 | Servizio | Contratto | Implementazione Windows | Portabile cosi' com'e'? |
 |---|---|---|---|
-| tempo | `IClockCounters`, `IClockSource`, `ITimerResolutionSystem` (`Framework\Clock`) | `TWindowsClockCounters`, `TWindowsTimerResolutionSystem` | si' (interi e `Sleep`) |
-| thread | `IWorkerThread`, `IWorkerThreadFactory`, `IWorkerPool` (`Framework\Threading`) | `TWorkerThread` (eventi di Windows) | si' |
+| tempo | `IClockCounters`, `IClockSource`, `ITimerResolutionSystem` (`Framework\Base\Clock`) | `TWindowsClockCounters`, `TWindowsTimerResolutionSystem` | si' (interi e `Sleep`) |
+| thread | `IWorkerThread`, `IWorkerThreadFactory`, `IWorkerPool` (`Framework\Base\Threading`) | `TWorkerThread` (eventi di Windows) | si' |
 | audio PCM | `IGameHostPcmOutput`, `IGameHostPcmSource` (`GameHost.Audio.Intf`); il motore id ci passa gia' (`TEngineWaveOutSoundDevice` usa solo `IGameHostPcmOutput`) | `TGameHostWinPcmOutput` (waveOut) | si' |
 | uscita dei moduli tracker | `ITrackerAudioDevice`, `ITrackerWorker` | `TTrackerWaveOutDevice`, `TTrackerThreadWorker` | si' |
 | MIDI | `IMidiShortOutput` (`Framework\Audio\Midi\Midi`) | `Midi.Win.ShortOutput` (`midiOut`), `WindowsMciSequencer` | si', ma serve un sintetizzatore (par. 3.3) |
 | video dei giochi non id | `IGameHostVideoDevice`, `IGameHostWindowStyle`, `IGameHostWindowPlacement`, `IGameHostFilteredDisplay` | `GameHost.Win.GdiVideoDevice`, `Win.OpenGlVideoDevice` | si' |
 | eventi e tasti | `IGameHostEventSink`, `IGameHostKeyboard`, `IGameHostKeyState`, `IGameHostMouseState`, `IGameHostCursorArea` | `Win.Keyboard`, `Win.MessageTranslator`, `Win.CursorArea` | si', ma i codici tasto sono i `VK_*` di Windows (par. 3.1) |
-| input del motore id | `IKeyboardSystem`, `ICursorSystem`, `IJoystickSystem`, `IKeyMap` (`Framework\Input`) | `Windows*` | **no**: `IJoystickSystem.Capture(AWindow: THandle)`, codici `VK_*` |
+| input del motore id | `IKeyboardSystem`, `ICursorSystem`, `IJoystickSystem`, `IKeyMap` (`Framework\Sistema\Input`) | `Windows*` | **no**: `IJoystickSystem.Capture(AWindow: THandle)`, codici `VK_*` |
 | presentazione del motore id | `IEngineFramePresenter` (`Engine.Video.FramePresenter.Intf`) | `TEngineGdiPresenter` | si' |
 | finestra del motore id | `IVideoWindowHost` (`Video.WindowHost.Intf`), `Video.WindowMessages.Intf` | `Engine.Video.WindowHost` | **no**: espongono `HWND` (sono due dei 27 nodi) |
 | finestra dei giochi non id | nessuno: `TGameHostFactory.CreateWindow` restituisce la classe concreta `TGameHostWinWindow` | - | **no**: la usano 6 composition (Keen, Greed, War, Xcom, Doom3, Quake3) |
 | rete | `INetUdp`, `INetDatagramSocket`, `INetTransport` | `WinsockUdp`, `WinsockTransport` | si' |
-| file e cartelle | `IFileStore`, `ITempFiles`, `IDataFolderLocator`, `IFolderFiles` (`Framework\Platform`) | `TFileStore` (SysUtils), `DataFolder.Disk` | si' (gia' RTL), ma vedi maiuscole (par. 3.4) |
+| file e cartelle | `IFileStore`, `ITempFiles`, `IDataFolderLocator`, `IFolderFiles` (`Framework\Sistema\Platform`) | `TFileStore` (SysUtils), `DataFolder.Disk` | si' (gia' RTL), ma vedi maiuscole (par. 3.4) |
 | sistema | `IOperatingSystemInfo`, `ICpuInfo`, `IDisplayDpi`, `IDriveInfo`, `IThreadPriority`, `IExecutableInfo` | le `Windows*` di `Platform` | si' (`IDisplayDpi.WindowDpi(AWindow: NativeUInt)` e' un handle generico) |
 | crash | `ICrashSink`, `ICrashFileSink`, `ICrashMemory`, `IFatalErrorHandler` (`EngineSystem`) | `WindowsCrashLogger`, `WindowsCrashMemory`/`64` | si' (il gestore delle eccezioni e la lettura dello stack si riscrivono: `signal`/`backtrace` su POSIX) |
 | MIDI del motore id | `IMidiStreamSequencer`, `IMciSequencer`, `IMidiNotifyWindow`, `ILegacyMidiPlayer` (`EngineSystem`) | `WindowsMciSequencer`, `WindowsMidiNotifyWindow` | contratti si'; implementazione da sostituire con il sintetizzatore (par. 3.3) |
-| DLL `DD*` | i `*.Client` ricevono l'interfaccia dal costruttore | i `*.Loader` | non servono: gli engine in-process sono gia' quelli usati dal motore (`Framework\Zlib\CLAUDE.md`) |
+| DLL `DD*` | i `*.Client` ricevono l'interfaccia dal costruttore | i `*.Loader` | non servono: gli engine in-process sono gia' quelli usati dal motore (`Framework\Formati\Zlib\CLAUDE.md`) |
 
 - **I rami in Pascal dell'`asm` esistono gia'**: `d_delphi` (22 blocchi), `m_fixed` (7), `r_softlights` (1) hanno l'`asm` solo sotto `{$IFDEF CPUX86}` e il ramo Pascal provato a Win64 con i golden (#41, #43). Il resto dell'`asm` nel perimetro e' di Pascal Script (par. 3.2).
 - **La parita' senza x87 esiste gia'**: a 64 bit il renderer usa `TX87Double`/`TSoftExtended` (#40) e le impronte dello stato a 64 bit coincidono con i golden a 32 bit; Android64 (senza `Extended` a 80 bit come Win64) eredita la stessa via.
@@ -188,7 +188,7 @@ Dove le factory delle librerie scelgono oggi la classe di Windows (`TClockFactor
 - **`d_delphi`** (nodo 1, raggiunto da 698 unit): togliere `uses Windows` (10 `ZeroMemory` -> `FillChar`, `GetEnvironmentVariable` e `DeleteFile` di `SysUtils`). Piccolo, provabile su Windows con i golden.
 - **Pascal Script** (`ps_utils`, `ps_compiler`, `ps_runtime`, nodi 2-4): gli `uses` di Windows di `ps_utils` e `ps_compiler` sono gia' morti con Delphi 11 (`VER130`, `DELPHI5`, `PS_FPC_HAS_COM`); `ps_runtime` prende `ActiveX`/`Windows` per l'`IDispatch` nell'interface (su Linux `PascalScript.inc:44` definisce `CLX` con `LINUX` e `CLX` definisce `PS_NOIDISPATCH` a riga 62, quindi quel ramo si spegne da solo; su Android no) e `ComObj` nell'implementation (`ps_runtime.pas:1423`, sotto `DELPHI3UP`, `!FPC`, `!KYLIX`: `{KYLIX}` della riga 44 e' un commento, quindi `ComObj` resta anche su Linux e va guardato con `MSWINDOWS`; la libreria e' di terzi: `docs\StileEsclusi.txt`). Va letto anche cosa altro accende `CLX` (unit della vecchia CLX di Kylix?) alla prima compilazione; **le chiamate native** dello script verso le funzioni registrate dal motore (`psi_*`) passano dall'assembler di `x86.inc`/`x64.inc` (incluse da `ps_runtime.pas:13204`: `x64.inc` con `CPUX64`, altrimenti `x86.inc`). `x64.inc` ha due rami: `{$IFDEF WINDOWS}` con l'ABI di Windows x64 (`asm` a riga 35) e `{$ELSE}` (riga 150) con l'ABI System V scritto per FPC su Linux (`asm` a riga 177): su Linux64 si userebbe il secondo, **se `dcclinux64` accetta l'assembler inline** (da confermare con la prima compilazione, fetta 5: se non lo accetta, ogni `asm` fuori da `{$IFDEF CPUX86}` blocca anche Linux64). Su Android64 `CPUX64` non c'e' e `ps_runtime` include `x86.inc` (assembler x86): non compila, e per ARM64 non esiste un ramo (`arm.inc` e' ARM a 32 bit di FPC). Due vie: (a) portare dalla versione corrente di Pascal Script la chiamata con `System.Rtti.Invoke` (da verificare che esista nella versione a cui il fork puo' allinearsi); (b) registrare le funzioni del motore con un adattatore Pascal per firma (nessuna chiamata generica). E' il **rischio piu' alto** per i giochi id (gli script e ACTORDEF con le funzioni di script).
 - **Le 20 unit di `Base` e le 6 di `EngineSystem`**: le facciate `i_*` diventano deleghe a classi `Engine.*` scelte in `ComposeEngine` (come gia' fatto per audio, video e input in parte); le classi di Windows restano.
-- **Le 7 unit di `Framework\Video`/`Input` con `HWND` e messaggi** (par. 3.1).
+- **Le 7 unit di `Framework\Sistema\Video`/`Input` con `HWND` e messaggi** (par. 3.1).
 - **I tipi**: sostituzione `LongWord`/`LongInt` (par. 1.5), `CPUX64` -> `CPU64BITS` dove si intende "64 bit".
 
 ### 3.3 Cosa si lascia fuori

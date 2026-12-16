@@ -9,7 +9,7 @@ Il target di sviluppo è **Delphi 11 (XE11), Win32**. Il codice nasce per Delphi
 
 - Cartelle di gioco: `Doom`, `Heretic`, `Hexen`, `Strife`; codice condiviso in `Base`, `Common`, `OPENGL`. Nel repository non c'è più codice C: libsndfile, libvorbis, libflac e il runtime `C_LIB` sono stati cancellati (restano nella storia di git, ultimo commit che li contiene: `a449cacd`).
 - Un `.dpr` + `.dproj` per ogni eseguibile (`Doom32`, `GLDoom32`, `Heretic32`, …). I define di gioco (`DOOM`, `HERETIC`, `HEXEN`, `STRIFE`, `OPENGL`) stanno nei `.dproj`.
-- **Script engine e layout della radice (issue #172, #170)**: `Framework\PascalScript` (nucleo di Pascal Script), `Framework\ScriptHost` (collegamento al motore), `Framework\Ddc` (compilatore `ddc`); in radice solo `CLAUDE.md`, `README.md`, i quattro `DelphiDoom.<Games|Dll|Tools|Tests>.groupproj`; i progetti stanno nella cartella del loro prodotto. `Doom32.inc` sta in `IdTech1\Common\`. Descrizione completa, percorsi dei `.dpr` e cartelle di primo livello (`Framework`, `IdTech1`, `IdTech4`, `Games`, `Strumenti`): [docs/LAYOUT_E_PROGETTI.md](docs/LAYOUT_E_PROGETTI.md).
+- **Script engine e layout della radice (issue #172, #170)**: `Framework\Scripting\PascalScript` (nucleo di Pascal Script), `Framework\Scripting\ScriptHost` (collegamento al motore), `Framework\Scripting\Ddc` (compilatore `ddc`); in radice solo `CLAUDE.md`, `README.md`, i quattro `DelphiDoom.<Games|Dll|Tools|Tests>.groupproj`; i progetti stanno nella cartella del loro prodotto. `Doom32.inc` sta in `IdTech1\Common\`. Descrizione completa, percorsi dei `.dpr` e cartelle di primo livello (`Framework`, `IdTech1`, `IdTech4`, `Games`, `Strumenti`): [docs/LAYOUT_E_PROGETTI.md](docs/LAYOUT_E_PROGETTI.md).
 
 ## Build e prove
 
@@ -24,7 +24,7 @@ Tools\build.bat tests Release both  # librerie e test a 32 e a 64 bit, li esegue
 ```
 
 - Il progetto si indica per nome (`Doom32`, `ddc_hexen`, `DDWad`, `DelphiDoom.Tests.Wad`) o per percorso senza estensione; `Tools\build.bat` si chiama da qualsiasi cartella (calcola la radice dal proprio percorso) e ha la tabella nome -> percorso nelle liste `GIOCHI`, `STRUMENTI`, `LIBRERIE`, `TESTS`. Per l'IDE: i quattro `DelphiDoom.<Games|Dll|Tools|Tests>.groupproj`.
-- Output (**issue #230: ogni combinazione piattaforma x configurazione ha le sue cartelle, nessuna build ne sovrascrive un'altra**): `bin\<Piattaforma>\<Configurazione>\Doom|Heretic|Hexen|Strife` (giochi, es. `bin\Win32\Release\Doom\Doom32.exe`), `...\Tools` (DD_IDE, ddc, `ddc_*.dll`), `...\Libs` (DLL `DD*`: `DDZlib.dll` a 32 bit, `DDZlib64.dll` a 64 bit, con `{$LIBSUFFIX '64'}` nel `.dpr` e `DD*_LIBRARY_NAME` sotto `{$IFDEF CPUX64}` nelle unit `*.Intf`; i test le caricano da `..\Libs\` accanto a loro (`Libs` è il nome della cartella delle DLL in `bin\`, non una cartella dei sorgenti)), `...\Tests` (test, stessa bitness delle DLL), `bin\<Piattaforma>\<Configurazione>` (Launcher); `.dcu` in `dcu\<Piattaforma>\<Configurazione>\<progetto>`; i `.map` e `.drc` accanto all'exe; log in `logs\<progetto>.log` (Win32) e `logs\Win64\`. Tutte queste cartelle sono ignorate da git. I `.dproj` usano `$(Platform)` e `$(Config)` (nessun `{$IFDEF}`): li riscrive in modo uniforme `Tools\Aggiorna-Uscite-Dproj.ps1`. **I dati dei giochi non si duplicano**: WAD, `*32.swd`, `.ini`, `DATA` (log, salvataggi), `Doom32.cmd` restano in `bin\<Gioco>`; all'avvio `M_InitArgv` cambia cartella con `TDataFolderLocator` (`Framework\Platform\DelphiDoom.Platform.DataFolder*`, dato da `ComposeEngine` con `M_ConfigureDataFolder`): prima `-data <cartella>`, poi la cartella dell'exe se ha WAD/`.swd`/`.pk3`/`.ini`/`.dat` o `DATA`, poi `bin\<Area>` se l'exe sta in `bin\<Piattaforma>\<Configurazione>\<Area>`, altrimenti la cartella dell'exe. Launcher, DD_IDE e DD_Tools usano lo stesso localizzatore per `.ini` e risorse. `crash.txt` e il `.map` restano accanto all'exe. I test cercano `Tests\Data` e `Reference\` con `..\..\..\..\` dalla cartella dell'exe (o con `TTestFiles.FindUp`). **Win64 (issue #44)**: ogni `.dproj` dichiara anche Win64 (`TargetedPlatforms` 3, gruppo `'$(Platform)'=='Win64'` con il solo `DCC_Platform` x64). Il riepilogo di `build.bat` è per piattaforma; a 64 bit i progetti che non compilano ancora (asm, `{$L}`: #41, #42, #43) sono elencati a parte con il primo errore e non alzano il codice di uscita (quello di Win32 sì). **Stato a 64 bit (2026-11-13)**: `build.bat all Release Win64` compila tutti i 34 progetti (10 DLL `DD*`, i 10 giochi, `ddc` e i quattro `ddc_*`, Launcher, DD_IDE, DD_Tools, Keen32, Greed32, Speed32, Xcom32, ParityTool); Debug Win64 provato per Doom32 e Strife32. Prova a runtime: le impronte dello stato di `-statehash` coincidono con i golden a 32 bit per Doom, Heretic, Hexen e Strife (corpus intero in modo 8); le impronte dei fotogrammi differiscono in 1 o 2 pixel su pochi fotogrammi di Doom e Heretic (vedi "Aree ancora aperte"). I giochi OpenGL, Radix32 e SpeedHaste32 compilano ma non sono stati avviati a 64 bit.
+- Output (**issue #230: ogni combinazione piattaforma x configurazione ha le sue cartelle, nessuna build ne sovrascrive un'altra**): `bin\<Piattaforma>\<Configurazione>\Doom|Heretic|Hexen|Strife` (giochi, es. `bin\Win32\Release\Doom\Doom32.exe`), `...\Tools` (DD_IDE, ddc, `ddc_*.dll`), `...\Libs` (DLL `DD*`: `DDZlib.dll` a 32 bit, `DDZlib64.dll` a 64 bit, con `{$LIBSUFFIX '64'}` nel `.dpr` e `DD*_LIBRARY_NAME` sotto `{$IFDEF CPUX64}` nelle unit `*.Intf`; i test le caricano da `..\Libs\` accanto a loro (`Libs` è il nome della cartella delle DLL in `bin\`, non una cartella dei sorgenti)), `...\Tests` (test, stessa bitness delle DLL), `bin\<Piattaforma>\<Configurazione>` (Launcher); `.dcu` in `dcu\<Piattaforma>\<Configurazione>\<progetto>`; i `.map` e `.drc` accanto all'exe; log in `logs\<progetto>.log` (Win32) e `logs\Win64\`. Tutte queste cartelle sono ignorate da git. I `.dproj` usano `$(Platform)` e `$(Config)` (nessun `{$IFDEF}`): li riscrive in modo uniforme `Tools\Aggiorna-Uscite-Dproj.ps1`. **I dati dei giochi non si duplicano**: WAD, `*32.swd`, `.ini`, `DATA` (log, salvataggi), `Doom32.cmd` restano in `bin\<Gioco>`; all'avvio `M_InitArgv` cambia cartella con `TDataFolderLocator` (`Framework\Sistema\Platform\DelphiDoom.Platform.DataFolder*`, dato da `ComposeEngine` con `M_ConfigureDataFolder`): prima `-data <cartella>`, poi la cartella dell'exe se ha WAD/`.swd`/`.pk3`/`.ini`/`.dat` o `DATA`, poi `bin\<Area>` se l'exe sta in `bin\<Piattaforma>\<Configurazione>\<Area>`, altrimenti la cartella dell'exe. Launcher, DD_IDE e DD_Tools usano lo stesso localizzatore per `.ini` e risorse. `crash.txt` e il `.map` restano accanto all'exe. I test cercano `Tests\Data` e `Reference\` con `..\..\..\..\` dalla cartella dell'exe (o con `TTestFiles.FindUp`). **Win64 (issue #44)**: ogni `.dproj` dichiara anche Win64 (`TargetedPlatforms` 3, gruppo `'$(Platform)'=='Win64'` con il solo `DCC_Platform` x64). Il riepilogo di `build.bat` è per piattaforma; a 64 bit i progetti che non compilano ancora (asm, `{$L}`: #41, #42, #43) sono elencati a parte con il primo errore e non alzano il codice di uscita (quello di Win32 sì). **Stato a 64 bit (2026-11-13)**: `build.bat all Release Win64` compila tutti i 34 progetti (10 DLL `DD*`, i 10 giochi, `ddc` e i quattro `ddc_*`, Launcher, DD_IDE, DD_Tools, Keen32, Greed32, Speed32, Xcom32, ParityTool); Debug Win64 provato per Doom32 e Strife32. Prova a runtime: le impronte dello stato di `-statehash` coincidono con i golden a 32 bit per Doom, Heretic, Hexen e Strife (corpus intero in modo 8); le impronte dei fotogrammi differiscono in 1 o 2 pixel su pochi fotogrammi di Doom e Heretic (vedi "Aree ancora aperte"). I giochi OpenGL, Radix32 e SpeedHaste32 compilano ma non sono stati avviati a 64 bit.
 - Delphi è installato **in una VM** che legge il progetto da una cartella condivisa. Conseguenze: i file possono risultare bloccati (`Device or resource busy`) o letti con dimensione vecchia (errori di "fine file" su sorgenti integri); `Tools\build.bat` elenca i file prima di compilare per aggiornare la cache. Se un file è bloccato non ritentare in ciclo: chiedere di sospendere la VM.
 - Per leggere i risultati di una build usare `logs\*.log` (righe `error`), non gli output a video.
 - Prove a runtime: i WAD stanno in `bin\<Gioco>` (`DOOM1.WAD`, `FREEDOOM2.WAD`, `HERETIC1.WAD`, `HEXEN.WAD`, `STRIFE0.WAD`) insieme ai `*32.swd`. Log in `bin\<Gioco>\DATA\LOGS\` (`*_stderr.txt`, `*_stdout.txt`). Con `-devparm` si vedono le tracce di caricamento; in caso di crash `crash.txt` (unit `IdTech1\Base\i_crashlog.pas`) e il file `.map` accanto all'exe permettono di risalire all'indirizzo.
@@ -34,7 +34,7 @@ Tools\build.bat tests Release both  # librerie e test a 32 e a 64 bit, li esegue
 
 ## Librerie in DLL (cartelle `<Modulo>\<Lib>`)
 
-Le librerie di uso comune si estraggono una alla volta in una DLL Delphi, con questo schema (modello: `Framework\Zlib`):
+Le librerie di uso comune si estraggono una alla volta in una DLL Delphi, con questo schema (modello: `Framework\Formati\Zlib`):
 
 | Unit | Ruolo |
 |---|---|
@@ -54,7 +54,7 @@ Il CLAUDE.md di radice è stato diviso (issue #178): qui restano le regole gener
 Sezioni trasversali (non di una singola libreria), in [docs/CLAUDE_TRASVERSALI.md](docs/CLAUDE_TRASVERSALI.md):
 
 - **Caricamento del livello** (issue #142): `TLevelLoader`, `ILevelLoader` e le regole per gioco.
-- **Assembler inline** (issue #41): doppia versione `{$IFDEF CPUX86}` e Pascal di `Framework\MathCore`.
+- **Assembler inline** (issue #41): doppia versione `{$IFDEF CPUX86}` e Pascal di `Framework\Matematica\MathCore`.
 - **Uscita e schermi per le classi del motore** (issue #155): `IEngineShutdown`, `IEngineScreens`.
 - **Lump e zone per le classi del motore** (issue #151): `IEngineLumps`, `TEngineZoneAllocator`.
 - **Prova dei percorsi PK3** (issue #48): dati di prova e `Prova-Pk3.ps1`.
@@ -79,15 +79,15 @@ Librerie (CLAUDE.md di dettaglio, README):
 - **Automap** — Modello dell'automap (finestra sulla mappa, navigazione, segni, trasformazioni, ritaglio). (`IdTech1\Automap`)
 - **Blockmap** — Costruzione e lettura della blockmap e rimozione delle slime trails. (`IdTech1\Blockmap`)
 - **BotAi** — IA dei bot di Quake III (botlib) a classi. (`IdTech4\BotAi`)
-- **Bytes** — Lettura di byte (strato L0, issue #229). (`Framework\Bytes`)
-- **Cinematic** — Decoder dei video RoQ (id Tech 3 e 4) a classi. (`Framework\Cinematic`)
-- **Clock** — Tempo del motore: sorgente di contatore monotono e orologio. (`Framework\Clock`)
+- **Bytes** — Lettura di byte (strato L0, issue #229). (`Framework\Base\Bytes`)
+- **Cinematic** — Decoder dei video RoQ (id Tech 3 e 4) a classi. (`Framework\Formati\Cinematic`)
+- **Clock** — Tempo del motore: sorgente di contatore monotono e orologio. (`Framework\Base\Clock`)
 - **Collision** — Port del modello di collisione di Doom 3 / id Tech 4. (`IdTech4\Collision`)
-- **CommandLine** — Argomenti del programma, file di argomenti di default, file di risposta, liste di autoload, riga di comando dell'avvio. (`Framework\CommandLine`)
-- **Compression** — Compressori di id Tech 4 (`idCompressor`). (`Framework\Compression`)
-- **Configuration** — Formato del file `.ini` del motore. (`Framework\Configuration`)
-- **Console** — Meccanismo della console: registro dei comandi, interprete, variabili, coda, cronologia, riga di input. (`Framework\Console`)
-- **Ddc** — Compilatore da riga di comando degli script. (`Framework\Ddc`) (paragrafo in `Framework\ScriptHost`)
+- **CommandLine** — Argomenti del programma, file di argomenti di default, file di risposta, liste di autoload, riga di comando dell'avvio. (`Framework\Base\CommandLine`)
+- **Compression** — Compressori di id Tech 4 (`idCompressor`). (`Framework\Formati\Compression`)
+- **Configuration** — Formato del file `.ini` del motore. (`Framework\Base\Configuration`)
+- **Console** — Meccanismo della console: registro dei comandi, interprete, variabili, coda, cronologia, riga di input. (`Framework\Base\Console`)
+- **Ddc** — Compilatore da riga di comando degli script. (`Framework\Scripting\Ddc`) (paragrafo in `Framework\Scripting\ScriptHost`)
 - **D3Game** — Lato gioco di Doom 3 senza renderer. (`IdTech4\D3Game`)
 - **D3Render** — Mondo di rendering di Doom 3 senza OpenGL: aree, portali, definizioni, visibilita' (fase 8, prima fetta). (`IdTech4\D3Render`)
 - **D3Host** — Parti di `idCommon` e `idEventLoop` di Doom 3 senza sessione, renderer e gioco. (`IdTech4\D3Host`)
@@ -102,79 +102,79 @@ Librerie (CLAUDE.md di dettaglio, README):
 - **Endoom** — Schermo di testo di fine gioco. (`IdTech1\Endoom`)
 - **EndoomEditor** — Logica della finestra di ENDEDIT senza VCL. (`Strumenti\EndoomEditor`)
 - **EngineSystem** — Parte fredda delle unit `i_*`. (`IdTech1\EngineSystem`)
-- **Flic** — Decoder dei fotogrammi FLI/FLC. (`Framework\Flic`)
+- **Flic** — Decoder dei fotogrammi FLI/FLC. (`Framework\Formati\Flic`)
 - **Font** — Logica del creatore di font DD_FONT. (`Strumenti\Font`)
 - **FontEditor** — Presenter e viste del creatore di font. (`Strumenti\FontEditor`) (paragrafo in `Strumenti\Font`)
 - **GameData** — Parte comune dei fork Mars3D, Rad-X e Speed. (`IdTech1\GameData`)
-- **GameMath** — Matematica di id Tech 1 separata da `MathCore`. (`Framework\GameMath`)
-- **GameHost** — Piattaforma comune dei giochi fuori dal motore di Doom. (`Framework\GameHost`)
+- **GameMath** — Matematica di id Tech 1 separata da `MathCore`. (`Framework\Matematica\GameMath`)
+- **GameHost** — Piattaforma comune dei giochi fuori dal motore di Doom. (`Framework\Sistema\GameHost`)
 - **GameState** — `IGameContext`: ciò che una classe può chiedere del gioco in corso senza leggere i globali. (`IdTech1\GameState`)
-- **Geometry** — Tipi geometrici di id Tech 4. (`Framework\Geometry`) (paragrafo in `IdTech4\Collision`)
+- **Geometry** — Tipi geometrici di id Tech 4. (`Framework\Matematica\Geometry`) (paragrafo in `IdTech4\Collision`)
 - **GlMath** — Geometria del renderer OpenGL a classi. (`IdTech1\GlMath`)
-- **Glbsp** — Port in Pascal di glBSP 2.24. (`IdTech1\Glbsp`) (paragrafo in `Framework\Png`)
+- **Glbsp** — Port in Pascal di glBSP 2.24. (`IdTech1\Glbsp`) (paragrafo in `Framework\Formati\Png`)
 - **Greed** — Port a classi di xGreed ("In Pursuit of Greed"). (`Games\Greed`)
 - **Gui** — Menu di Team Arena e font `.dat` di Quake III a classi. (`IdTech4\Gui`)
 - **Hud** — HUD del motore (messaggi, chat, widget di testo, contatore FPS, layout dei glifi) a classi. (`IdTech1\Hud`)
-- **IdLib** — Port a classi di idLib, la libreria di base di Doom 3. (`Framework\IdLib`)
+- **IdLib** — Port a classi di idLib, la libreria di base di Doom 3. (`Framework\Matematica\IdLib`)
 - **IdTech** — Descrizione del motore su cui gira il port. (`IdTech1\IdTech`)
 - **Ide** — Logica dell'editor degli script DD_IDE senza VCL. (`Strumenti\Ide`)
-- **Imaging** — Patch, flat e immagini a classi su buffer, ricampionatore, miniatura dei salvataggi. (`Framework\Imaging`)
+- **Imaging** — Patch, flat e immagini a classi su buffer, ricampionatore, miniatura dei salvataggi. (`Framework\Formati\Imaging`)
 - **Info** — Logica delle tabelle `info`. (`IdTech1\Info`)
-- **Input** — Tastiera, mouse e joystick. (`Framework\Input`)
+- **Input** — Tastiera, mouse e joystick. (`Framework\Sistema\Input`)
 - **Iwad** — Ricerca e riconoscimento degli IWAD. (`IdTech1\Iwad`)
-- **Jpeg** — Decoder JPEG a classi (port della decompressione di libjpeg 6b). (`Framework\Jpeg`)
+- **Jpeg** — Decoder JPEG a classi (port della decompressione di libjpeg 6b). (`Framework\Formati\Jpeg`)
 - **Keen** — **Completata (#165)**: port a classi di Commander Keen in Keen Dreams, `Keen32` è il gioco in finestra. (`Games\Keen`)
 - **Launcher** — Logica del Launcher senza VCL. (`Strumenti\Launcher`)
-- **Logging** — Log del motore: `ILog`, canali e sink. (`Framework\Logging`)
-- **M2m** — Convertitore MIDI in MUS. (`Framework\Audio\Midi\M2m`) (paragrafo in `Framework\Zlib`)
+- **Logging** — Log del motore: `ILog`, canali e sink. (`Framework\Base\Logging`)
+- **M2m** — Convertitore MIDI in MUS. (`Framework\Audio\Midi\M2m`) (paragrafo in `Framework\Formati\Zlib`)
 - **MapFile** — Lettura e scrittura di `.map`, `.proc`, `.aas` e BSP di id Tech 4 e Quake III. (`IdTech4\MapFile`)
 - **MapInfo** — Lettura di UMAPINFO e catalogo delle mappe. (`IdTech1\MapInfo`)
-- **MathCore** — Parti generiche: CRC, SHA-1, pile e code di interi, `Extended` in software. (`Framework\MathCore`)
+- **MathCore** — Parti generiche: CRC, SHA-1, pile e code di interi, `Extended` in software. (`Framework\Matematica\MathCore`)
 - **Midi** — Sequencer MIDI senza dispositivo, volume ed event feeder. (`Framework\Audio\Midi\Midi`)
-- **Mikmod** — Lettore di moduli tracker. (`Framework\Audio\Formati\Mikmod`) (paragrafo in `Framework\Zlib`)
-- **Models** — Lettura dei modelli 3D (MD2, I3D di Speed, MD5 di id Tech 4). (`Framework\Models`)
-- **Mp3** — Decoder MP3 (MPEG-1/2 layer III). (`Framework\Audio\Formati\Mp3`) (paragrafo in `Framework\Zlib`)
+- **Mikmod** — Lettore di moduli tracker. (`Framework\Audio\Formati\Mikmod`) (paragrafo in `Framework\Formati\Zlib`)
+- **Models** — Lettura dei modelli 3D (MD2, I3D di Speed, MD5 di id Tech 4). (`Framework\Formati\Models`)
+- **Mp3** — Decoder MP3 (MPEG-1/2 layer III). (`Framework\Audio\Formati\Mp3`) (paragrafo in `Framework\Formati\Zlib`)
 - **MusInfo** — Lettura del lump MUSINFO. (`IdTech1\MusInfo`)
-- **NetTransport** — Trasporto UDP separato da `Net`. (`Framework\NetTransport`)
+- **NetTransport** — Trasporto UDP separato da `Net`. (`Framework\Sistema\NetTransport`)
 - **Net** — Protocollo dei pacchetti e sincronizzazione dei ticcmd. (`IdTech1\Net`) (paragrafo in `IdTech1\DynLights`)
 - **NetQ3** — Rete di Quake III / id Tech 3. (`IdTech4\NetQ3`)
 - **Nodes** — Lettura dei nodi di una mappa. (`IdTech1\Nodes`)
 - **Obituary** — Testo dei necrologi e tabella dei generi. (`IdTech1\Obituary`)
-- **Ogg** — Contenitore Ogg (port di libogg 1.3.x). (`Framework\Audio\Formati\Ogg`) (paragrafo in `Framework\Zlib`)
+- **Ogg** — Contenitore Ogg (port di libogg 1.3.x). (`Framework\Audio\Formati\Ogg`) (paragrafo in `Framework\Formati\Zlib`)
 - **OpenGl** — Unit del renderer OpenGL storico di id Tech 1. (`IdTech1\OpenGl`)
-- **Palette** — Palette, colormap e tabelle di traduzione come classi pure. (`Framework\Palette`)
+- **Palette** — Palette, colormap e tabelle di traduzione come classi pure. (`Framework\Formati\Palette`)
 - **Parity** — Strumenti di parita' del motore. (`IdTech1\Parity`)
-- **PascalScript** — Nucleo di Pascal Script (di terzi, modificato). (`Framework\PascalScript`) (paragrafo in `Framework\ScriptHost`)
-- **Platform** — Servizi del sistema operativo. (`Framework\Platform`)
+- **PascalScript** — Nucleo di Pascal Script (di terzi, modificato). (`Framework\Scripting\PascalScript`) (paragrafo in `Framework\Scripting\ScriptHost`)
+- **Platform** — Servizi del sistema operativo. (`Framework\Sistema\Platform`)
 - **Pmove** — Movimento del giocatore di Quake III. (`IdTech4\Pmove`)
-- **Png** — Codifica e decodifica PNG. (`Framework\Png`)
+- **Png** — Codifica e decodifica PNG. (`Framework\Formati\Png`)
 - **Q3Host** — Lato motore delle chiamate di sistema di `qagame`, `cgame` e `ui` di Quake III. (`IdTech4\Q3Host`)
 - **Q3Render** — Renderer di Quake III senza OpenGL. (`IdTech4\Q3Render`)
 - **Quake3** — `Quake3Server`, server dedicato a console di Quake III (#254); `Tools\build.bat Quake3Server` (non è in `giochi`: servono i dati di OpenArena). (`IdTech4\Quake3`)
 - **Qvm** — Macchina virtuale QVM di Quake III Arena a classi. (`IdTech4\Qvm`)
 - **Racing** — Auto, fisica, IA, percorso, giri e tabelle dei tempi di Speed Haste. (`Games\Racing`)
 - **Renderer** — Analisi del renderer e fette fredde. (`IdTech1\Renderer`)
-- **Scanner** — Scanner dei testi degli script, preprocessore, valutatore di espressioni, AUTOLOAD. (`Framework\Scanner`)
-- **Screenshot** — Scrittura degli screenshot. (`Framework\Screenshot`)
+- **Scanner** — Scanner dei testi degli script, preprocessore, valutatore di espressioni, AUTOLOAD. (`Framework\Base\Scanner`)
+- **Screenshot** — Scrittura degli screenshot. (`Framework\Sistema\Screenshot`)
 - **ScriptEngine** — Collegamento di Pascal Script al motore di id Tech 1. (`IdTech1\ScriptEngine`)
-- **Script** — Fetta verticale di Pascal Script. (`Framework\Script`) (paragrafo in `Framework\Png`)
-- **ScriptHost** — Collegamento di Pascal Script al motore. (`Framework\ScriptHost`)
-- **Serializer** — Serializzatore dei record dei salvataggi. (`Framework\Serializer`)
+- **Script** — Fetta verticale di Pascal Script. (`Framework\Scripting\Script`) (paragrafo in `Framework\Formati\Png`)
+- **ScriptHost** — Collegamento di Pascal Script al motore. (`Framework\Scripting\ScriptHost`)
+- **Serializer** — Serializzatore dei record dei salvataggi. (`Framework\Base\Serializer`)
 - **Sndfile** — Contratto `ISndfile` e provider che usa il motore di `LibsSound`. (`Framework\Audio\Formati\Sndfile`) (paragrafo in `Framework\Audio\Formati\Sound`)
 - **Sound** — Sostituto in Pascal di libsndfile, libvorbis e libflac. (`Framework\Audio\Formati\Sound`)
 - **Specials** — Registro degli special delle linee al posto del grande `case`. (`IdTech1\Specials`)
 - **Speed** — Traduzione di `SPEEDH.JCL` di Speed Haste in un WAD in memoria; programmi `Speed32` e `SpeedHaste32` (`Tools\build.bat SpeedHaste32`, gioco di corse, #168). (`IdTech1\Speed`)
 - **TableExport** — Scrittura delle tabelle correnti del motore come DEH, ACTORDEF, WEAPONDEF, CSV e sorgente Pascal. (`IdTech1\TableExport`)
-- **Texture** — Decoder dei file di immagine delle texture esterne e immagine in memoria. (`Framework\Texture`)
+- **Texture** — Decoder dei file di immagine delle texture esterne e immagine in memoria. (`Framework\Formati\Texture`)
 - **TextureDefs** — Lettura delle definizioni delle texture. (`IdTech1\TextureDefs`)
 - **Thinkers** — Luci, porte, piattaforme, teletrasporti, passo di pavimenti e soffitti a classi. (`IdTech1\Thinkers`)
-- **Threading** — Thread di lavoro e pool del motore. (`Framework\Threading`)
+- **Threading** — Thread di lavoro e pool del motore. (`Framework\Base\Threading`)
 - **ToolsCore** — Codice comune dei tool: annulla/rifai, file recenti, impostazioni, avanzamento, copia di sicurezza. (`Strumenti\ToolsCore`) (paragrafo in `Strumenti\EndoomEditor`)
 - **Udmf** — Conversione di una mappa UDMF. (`IdTech1\Udmf`)
-- **Video** — Parte del video indipendente dall'API grafica. (`Framework\Video`)
+- **Video** — Parte del video indipendente dall'API grafica. (`Framework\Sistema\Video`)
 - **Voxel** — Lettura dei file dei voxel e del lump VOXELDEF. (`IdTech1\Voxel`)
 - **VoxelEditor** — Editor di voxel (modulo Voxel di DD_Tools). (`Strumenti\VoxelEditor`)
-- **Wad** — Lettura e scrittura di WAD, PAK, ZIP e cartelle. (`Framework\Wad`)
+- **Wad** — Lettura e scrittura di WAD, PAK, ZIP e cartelle. (`Framework\Formati\Wad`)
 - **War** — Lettura di `DATA.WAR` di Warcraft e port a classi di war1 (#191); i dati non sono nel repository; programma `Warcraft32` (#200): `Games\War\CLAUDE.Warcraft32.md`, `Games\War\README.Warcraft32.md`. (`Games\War`)
 - **XcomAudio** — Mixer, musica (Adlib e WAV) ed effetti di OpenXcom sopra `Framework\Audio\Midi\Opl`. (`Games\Xcom\Audio`)
 - **XcomBattle** — Battlescape di OpenXcom (modello e logica senza UI). (`Games\Xcom\Battle`)
@@ -189,10 +189,10 @@ Librerie (CLAUDE.md di dettaglio, README):
 - **XcomStrategy** — Gioco strategico di OpenXcom mentre il tempo passa. (`Games\Xcom\Strategy`)
 - **XcomUfopaedia** — Ufopaedia di OpenXcom a classi senza SDL. (`Games\Xcom\Ufopaedia`)
 - **XcomUi** — Widget di Interface\ di OpenXcom. (`Games\Xcom\Ui`)
-- **Xmi** — Convertitore XMI/CMF in MIDI. (`Framework\Audio\Midi\Xmi`) (paragrafo in `Framework\Zlib`)
-- **Zlib** — Compressione e decompressione zlib. (`Framework\Zlib`)
+- **Xmi** — Convertitore XMI/CMF in MIDI. (`Framework\Audio\Midi\Xmi`) (paragrafo in `Framework\Formati\Zlib`)
+- **Zlib** — Compressione e decompressione zlib. (`Framework\Formati\Zlib`)
 - **Zone** — Allocatore della zone memory a classi. (`IdTech1\Zone`)
-- **OpenGlBinding** — Binding OpenGL di terzi (`dglOpenGL.pas`, strato L3, usato anche da `GameHost`) e registratore delle chiamate OpenGL (`Recorder\`, criterio di parità per le fette del renderer OpenGL); separati da `IdTech1\OpenGl` con la #220. (`Framework\OpenGlBinding`), [Recorder](Framework/OpenGlBinding/Recorder/CLAUDE.md)
+- **OpenGlBinding** — Binding OpenGL di terzi (`dglOpenGL.pas`, strato L3, usato anche da `GameHost`) e registratore delle chiamate OpenGL (`Recorder\`, criterio di parità per le fette del renderer OpenGL); separati da `IdTech1\OpenGl` con la #220. (`Framework\Sistema\OpenGlBinding`), [Recorder](Framework/Sistema/OpenGlBinding/Recorder/CLAUDE.md)
 
 ## Stile del codice
 
@@ -214,7 +214,7 @@ Regole ricavate da Neon:
 
 - **Unit nuove, unit `DelphiDoom.*` e unit storiche piccole o medie toccate**: a norma **per intero** (se si cambia una riga, l'unit si porta a norma nello stesso commit).
 - **Unit storiche enormi** (oltre 3000 righe, o elencate in `docs\StileEnormi.txt`: `p_common`, `d_delphi`, ...): a norma **funzione per funzione**, solo le routine che contengono una riga modificata.
-- **Terze parti** (`docs\StileEsclusi.txt`: `Framework\PascalScript`, `dglOpenGL`, `SynEdit`, `Reference\`): fuori dalle regole.
+- **Terze parti** (`docs\StileEsclusi.txt`: `Framework\Scripting\PascalScript`, `dglOpenGL`, `SynEdit`, `Reference\`): fuori dalle regole.
 - **Metodi delle classi nuove compresi**: parametri `ANome`, locali `LNome`, `const` per stringhe e record, `/// <summary>` sui membri pubblici, `Assigned()`, messaggi di eccezione in costanti `SNome`. 'Una classe nuova non e' un motivo per saltare le regole sui metodi.
 - **Codice non toccato**: non si rinomina e non si riformatta in massa (diff illeggibile, sincronizzazione con il progetto originale). La pulizia del debito esistente avviene per lotti pianificati (issue #260), non di passaggio.
 - **Eccezioni**: `// stile-ok: Sxx motivo` sulla riga della violazione o sulla riga prima. Ammesso solo con un motivo vero (nome storico condiviso con il progetto originale, interfaccia imposta da una libreria, falso positivo noto dello strumento). I nomi storici pubblici del motore (`mobj_t`, `P_SetupLevel`, ...) non si rinominano nemmeno se toccati: si annotano con `stile-ok`; parametri, locali e campi della funzione toccata si portano a norma.
@@ -247,7 +247,7 @@ Il codice nuovo o riscritto è **a classi, con le dipendenze iniettate**; lo sch
 - Nelle unit nuove i nomi sono a punti con prefisso `DelphiDoom.<Area>.` (come `Neon.Core.*`), non `snake_case`.
 - Nella stessa unit possono stare solo i tipi di supporto usati esclusivamente da quella classe (un `enum`, un `record` di parametri, un'eccezione propria). Eccezioni e tipi condivisi vanno in una unit `*.Types`.
 - Interfaccia e implementazione in unit separate quando esistono più implementazioni o quando serve sostituire la dipendenza nei test.
-- **Non aggiungere classi alle unit storiche enormi** (`IdTech1\Common\d_delphi.pas`, `Framework\PascalScript\ps_runtime.pas`…): creare un'unit nuova e farla usare dal chiamante.
+- **Non aggiungere classi alle unit storiche enormi** (`IdTech1\Common\d_delphi.pas`, `Framework\Scripting\PascalScript\ps_runtime.pas`…): creare un'unit nuova e farla usare dal chiamante.
 - Le unit storiche con più classi non si spezzano in massa; si separano solo quando la classe viene riscritta.
 
 ## Test
@@ -280,7 +280,7 @@ L'obiettivo è che ogni progetto compili e funzioni sia a Win32 sia a Win64; Win
 - Record dei formati su disco (savegame, WAD, lump) senza puntatori e con `SizeOf` coperto da un test: devono essere uguali a 32 e 64 bit.
 - `Extended` a 64 bit vale 8 byte: dove serve una precisione scrivere `Double` in modo esplicito; l'ambiente in virgola mobile (`Set8087CW`) sta dietro una classe, non nel codice che lo usa.
 - Le DLL `DD*.dll` devono avere la stessa bitness dell'eseguibile.
-- **Trappole trovate nel porting a 64 bit (issue #44)**: (1) `integer(puntatore)` e `longword(puntatore)` troncano senza errore né avviso: la differenza tra due puntatori si scrive con `NativeInt`/`NativeUInt` (il test con `-statehash` e i golden li trova, l'accesso al puntatore tronco è una violazione di accesso con indirizzo `FFFFFFFF........`); `mobj_t.special1/special2` sono `NativeInt` perché Heretic e Hexen ci mettono dei puntatori. (2) Un indice senza segno meno uno (`segs[sub.firstline - 1]`) a 32 bit vale -1, a 64 bit 4294967295: usare `dec(puntatore)`. (3) **Ordine di valutazione**: il compilatore a 32 bit valuta gli argomenti di una chiamata da destra a sinistra, quello a 64 bit da sinistra a destra: `P_SpawnMobj(x + P_Random.., y + P_Random.., ..)` dà posizioni diverse e fa divergere la partita; con più chiamate che consumano il generatore casuale in argomenti diversi si scrive con variabili locali nell'ordine di Win32 (destra-sinistra); `P_Random - P_Random` e `a + b + c` hanno lo stesso ordine nei due compilatori. (4) I record delle API di Windows con puntatori devono avere la dimensione del C (la trappola dei `DDSURFACEDESC2` e' sparita con DirectDraw: `IdTech1\Common\DirectX.pas` e' stato cancellato, issue #189; `Tests\DelphiDoom.Tests.Win64` ha ora solo i puntatori di `d_delphi`). (5) A 64 bit le eccezioni in virgola mobile sono quelle dell'unità SSE: `Set8087CW` non basta, i `.dpr` dei giochi chiamano `SetExceptionMask(exAllArithmeticExceptions)` sotto `{$IFDEF CPUX64}`. (6) `d_delphi` usa le unit di `Framework\MathCore` solo a 64 bit: un `.dpr` che usa `d_delphi` senza il percorso di `Framework\MathCore` le elenca sotto `{$IFNDEF CPUX86}` (come `Framework\Ddc\ddc.dpr`).
+- **Trappole trovate nel porting a 64 bit (issue #44)**: (1) `integer(puntatore)` e `longword(puntatore)` troncano senza errore né avviso: la differenza tra due puntatori si scrive con `NativeInt`/`NativeUInt` (il test con `-statehash` e i golden li trova, l'accesso al puntatore tronco è una violazione di accesso con indirizzo `FFFFFFFF........`); `mobj_t.special1/special2` sono `NativeInt` perché Heretic e Hexen ci mettono dei puntatori. (2) Un indice senza segno meno uno (`segs[sub.firstline - 1]`) a 32 bit vale -1, a 64 bit 4294967295: usare `dec(puntatore)`. (3) **Ordine di valutazione**: il compilatore a 32 bit valuta gli argomenti di una chiamata da destra a sinistra, quello a 64 bit da sinistra a destra: `P_SpawnMobj(x + P_Random.., y + P_Random.., ..)` dà posizioni diverse e fa divergere la partita; con più chiamate che consumano il generatore casuale in argomenti diversi si scrive con variabili locali nell'ordine di Win32 (destra-sinistra); `P_Random - P_Random` e `a + b + c` hanno lo stesso ordine nei due compilatori. (4) I record delle API di Windows con puntatori devono avere la dimensione del C (la trappola dei `DDSURFACEDESC2` e' sparita con DirectDraw: `IdTech1\Common\DirectX.pas` e' stato cancellato, issue #189; `Tests\DelphiDoom.Tests.Win64` ha ora solo i puntatori di `d_delphi`). (5) A 64 bit le eccezioni in virgola mobile sono quelle dell'unità SSE: `Set8087CW` non basta, i `.dpr` dei giochi chiamano `SetExceptionMask(exAllArithmeticExceptions)` sotto `{$IFDEF CPUX64}`. (6) `d_delphi` usa le unit di `Framework\Matematica\MathCore` solo a 64 bit: un `.dpr` che usa `d_delphi` senza il percorso di `Framework\Matematica\MathCore` le elenca sotto `{$IFNDEF CPUX86}` (come `Framework\Scripting\Ddc\ddc.dpr`).
 
 **Stato a 64 bit, test e #40**: Win32 e Win64 sono uguali (`Tools\build.bat all Release` compila 33 progetti su 33 a entrambe; le suite di test sono verdi su entrambe). Elenco delle trappole nei test, parità con l'x87, fotogrammi, salvataggi, avvio dei programmi e cosa resta aperto: [docs/STATO_LAVORI.md](docs/STATO_LAVORI.md).
 ## Aree ancora aperte

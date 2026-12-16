@@ -68,7 +68,7 @@ LScena := LScenes.RenderScene(Vista);                     // R_RenderView senza 
 | `LightScissor` | `R_ScreenRectFromViewFrustumBounds`, `R_CalcLightScissorRectangle` (luci puntiformi) |
 | `DrawSurfSorter` | `R_SortDrawSurfs` (stabile) |
 | `DeclMaterial`, `DeclMaterials`, `FixedMaterial`, `DefaultMaterials` | i materiali di `IdTech4\Decl` per il frontend, un materiale con flag dati, tutti opachi senza dichiarazioni |
-| `Md5RenderModel`, `SurfaceModel`, `ModelFactory` | `idRenderModelMD5` (`InstantiateDynamicModel` dai giunti), un modello di superfici, la fabbrica dei modelli (separata: chi usa solo il mondo non ha bisogno di `Framework\Models`) |
+| `Md5RenderModel`, `SurfaceModel`, `ModelFactory` | `idRenderModelMD5` (`InstantiateDynamicModel` dai giunti), un modello di superfici, la fabbrica dei modelli (separata: chi usa solo il mondo non ha bisogno di `Framework\Formati\Models`) |
 
 ## Differenze dal C++ (volute o dichiarate)
 

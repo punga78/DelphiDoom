@@ -3,7 +3,7 @@
 
   Uso:
     powershell -NoProfile -File Tools\Copertura.ps1 -Test Zone
-    powershell -NoProfile -File Tools\Copertura.ps1 -Test IdLib.Hashing -Cartella Framework\IdLib\Hashing
+    powershell -NoProfile -File Tools\Copertura.ps1 -Test IdLib.Hashing -Cartella Framework\Matematica\IdLib\Hashing
     powershell -NoProfile -File Tools\Copertura.ps1 -Test XcomTour -Cartella "Games\Xcom\Geoscape,Games\Xcom\Basescape"
     powershell -NoProfile -File Tools\Copertura.ps1 -Test Zone -SenzaCompilare
     powershell -NoProfile -File Tools\Copertura.ps1 -Tutti
@@ -69,7 +69,7 @@ function Get-LibraryFolder([string]$Key) {
   return (@($area[0]) + @($parts | Select-Object -Skip 1)) -join '\'
 }
 $ownedFolders = @{
-  'Zlib'    = @('Framework\Zlib')
+  'Zlib'    = @('Framework\Formati\Zlib')
   'Sndfile' = @('Framework\Audio\Formati\Sndfile', 'Framework\Audio\Formati\Sound')   # the engine that the game uses is Framework\Audio\Formati\Sound
   'Common'  = @('IdTech1\Common')
 }

@@ -606,7 +606,7 @@ $programmiDaCensire = @(
   @{ Nome = 'Greed32'; Dpr = 'Games\Greed\Greed32.dpr' }
   @{ Nome = 'Warcraft32'; Dpr = 'Games\War\Warcraft32.dpr' }
   @{ Nome = 'Xcom32'; Dpr = 'Games\OpenXcom\Xcom32.dpr' }
-  @{ Nome = 'ddc'; Dpr = 'Framework\Ddc\ddc.dpr' }
+  @{ Nome = 'ddc'; Dpr = 'Framework\Scripting\Ddc\ddc.dpr' }
   @{ Nome = 'ddc_doom'; Dpr = 'IdTech1\Doom\ddc_doom.dpr' }
   @{ Nome = 'Doom3'; Dpr = 'IdTech4\Doom3\Doom3.dpr' }
   @{ Nome = 'Quake3Server'; Dpr = 'IdTech4\Quake3\Quake3Server.dpr' }

@@ -51,7 +51,7 @@ mover), creato da `TD3GameComposition`.
   con una forma diversa e `FreeLightDef` quelle della luce. Un test lo prova con `NumInteractions`.
 - **Materiali**: `TD3RenderFactory.CreateWorld` senza materiali usa `TD3DefaultMaterials` (tutto opaco, illuminato,
   fa ombra, le luci aggiungono sempre luce); con `CreateDeclMaterials(Decls)` i flag vengono da `IdTech4\Decl` e
-  `AddsLight` valuta i registri al tempo della vista. `TD3RenderFactory` usa `Decl`, non `Framework\Models`: i modelli
+  `AddsLight` valuta i registri al tempo della vista. `TD3RenderFactory` usa `Decl`, non `Framework\Formati\Models`: i modelli
   MD5 si fanno con `TD3RenderModelFactory` (chi usa solo il mondo, come `D3Game`, non ne ha bisogno).
 
 ## Cosa resta (fase 8)
@@ -63,7 +63,7 @@ mover), creato da `TD3GameComposition`.
   nebbia e `PortalIsFoggedOut`, `FlowLightThroughPortals`, skin e `customShader`, decalcomanie e overlay, gui sulle
   superfici, sotto-viste (specchi, camere, `R_GenerateSubViews`), `GuiTrace`/`ModelTrace`/`Trace`, modelli LWO/ASE e
   particelle come `ID3RenderModelSurfaces`, la callback delle entita' (`R_IssueEntityDefCallback`) collegata al gioco.
-- **Backend ARB2** su `Framework\OpenGlBinding`: shader ARB, stadi dei materiali, immagini (TGA/DDS), stencil delle
+- **Backend ARB2** su `Framework\Sistema\OpenGlBinding`: shader ARB, stadi dei materiali, immagini (TGA/DDS), stencil delle
   ombre.
 - **Gioco**: `idPVS` (`Pvs.cpp`: usera' `NumPortalsInArea`/`GetPortal` nell'ordine conservato),
   `idVacuumSeparatorEntity` e `idVacuumEntity` (`PS_BLOCK_AIR`, `vacuumAreaNum`), le entita' come definizioni del

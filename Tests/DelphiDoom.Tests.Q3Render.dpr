@@ -34,7 +34,7 @@ uses
   DelphiDoom.Q3Render.Backend.Gl.Api in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.Api.pas',
   DelphiDoom.Q3Render.Backend.Gl.DispatchSink in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.DispatchSink.pas',
   DelphiDoom.Q3Render.Backend.Gl.DefaultState in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.DefaultState.pas',
-  dglOpenGL in '..\Framework\OpenGlBinding\dglOpenGL.pas',
+  dglOpenGL in '..\Framework\Sistema\OpenGlBinding\dglOpenGL.pas',
   DelphiDoom.Q3Render.Backend.Gl.OpenGlApi in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.OpenGlApi.pas',
   DelphiDoom.Q3Render.Backend.Surfaces in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Surfaces.pas',
   DelphiDoom.Q3Render.Backend.Passes in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Passes.pas',

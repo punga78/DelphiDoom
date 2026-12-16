@@ -189,7 +189,7 @@ end;
 
 procedure TEngineVideoPageHost.FillScreenWithFlat(const AFlat: System.PByte; const AScreen: Integer);
 begin
-  // the rows of the flat repeated on the 320x200 screen are TVideoScreenOps (Framework\Video)
+  // the rows of the flat repeated on the 320x200 screen are TVideoScreenOps (Framework\Sistema\Video)
   TVideoScreenOps.TileFlat64(AFlat, System.PByte(@screens[AScreen, 0]), 320, 200);
 end;
 
@@ -205,7 +205,7 @@ begin
   AHeight := LPatch.height;
   ALeftOffset := LPatch.leftoffset;
   ATopOffset := LPatch.topoffset;
-  // the inspector of Framework\Texture reads a copy of the lump
+  // the inspector of Framework\Formati\Texture reads a copy of the lump
   SetLength(LBytes, ASize);
   if ASize > 0 then
     Move(LPatch^, LBytes[0], ASize);

@@ -13,7 +13,7 @@ uses
   System.SysUtils, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Q3Render.Intf;
 
 type
-  /// <summary>ri.FS_ReadFile on the file system of Framework\Wad (folders and pk3 files, the last pak first)</summary>
+  /// <summary>ri.FS_ReadFile on the file system of Framework\Formati\Wad (folders and pk3 files, the last pak first)</summary>
   TQ3RenderGameFiles = class(TInterfacedObject, IQ3RenderFiles)
   strict private
     FFileSystem: IGameFileSystem;

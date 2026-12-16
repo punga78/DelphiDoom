@@ -29,7 +29,7 @@ uses
 type
   /// <summary>
   ///   Registers the console commands of the declaration manager in a command system (<c>ICmdCommands</c>, the
-  ///   <c>idCmdSystem</c> profile of <c>Framework\Console</c>), in the order of <c>idDeclManagerLocal::Init</c>:
+  ///   <c>idCmdSystem</c> profile of <c>Framework\Base\Console</c>), in the order of <c>idDeclManagerLocal::Init</c>:
   ///   <c>listDecls</c>, <c>reloadDecls</c>, <c>touch</c>, the <c>list&lt;Type&gt;</c> commands and the
   ///   <c>print&lt;Type&gt;</c> commands, all <c>CMD_FL_SYSTEM</c>. The object owns the helpers the commands
   ///   call and must live as long as the commands do. <c>listHuffmanFrequencies</c> comes last (the manager does

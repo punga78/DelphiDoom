@@ -1114,7 +1114,7 @@ begin
   TRendererData.R_ConfigureFlatInfo(TTextureDefsFactory.CreateFlatInfoParser(ALog), TEngineFlatCatalog.Create, APakFiles);
 end;
 
-// The console on the screen; it owns the objects of Framework\Console. ARegistry and AInterpreter
+// The console on the screen; it owns the objects of Framework\Base\Console. ARegistry and AInterpreter
 // are given back: the defaults register their commands and run "get"
 function ComposeConsole(const ALog: ILog; const AGame: IGameContext;
   const ACommandLine: IQueriedCommandLine; const ASaveFileNames: ISaveFileNames;

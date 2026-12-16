@@ -77,7 +77,7 @@ type
     class function Fnv(const ABytes: TBytes; ACount: Integer): string; static;
     /// <summary>The folder of OpenArena 0.8.8; the test is ignored when it is not there</summary>
     class function OpenArenaFolder: string; static;
-    /// <summary>The file system of Framework\Wad over the folder (the base game baseoa, or the missionpack)</summary>
+    /// <summary>The file system of Framework\Formati\Wad over the folder (the base game baseoa, or the missionpack)</summary>
     class function OpenArenaFiles(const AFolder, AGame: string): IGameFileSystem; static;
   end;
 

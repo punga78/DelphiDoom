@@ -1565,7 +1565,7 @@ function Find-VoceEsclusione([string]$Rel, [string[]]$Voci) {
 function Get-ElencoEsclusi([string]$Root) {
   $voci = Read-ElencoPercorsi (Join-Path $Root 'docs\StileEsclusi.txt')
   if ($voci.Count -eq 0 -and -not $script:RadiceFornita) {
-    return @('Framework\PascalScript', 'Framework\OpenGlBinding\dglOpenGL.pas', 'Reference', '.claude', 'bin', 'dcu', 'logs', '**\__history', '**\Win32', '**\Win64')
+    return @('Framework\Scripting\PascalScript', 'Framework\Sistema\OpenGlBinding\dglOpenGL.pas', 'Reference', '.claude', 'bin', 'dcu', 'logs', '**\__history', '**\Win32', '**\Win64')
   }
   return $voci
 }

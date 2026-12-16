@@ -39,7 +39,7 @@ uses
 
 type
   // The record keeps the keys of the cheat as the games write them; the state of the
-  // recognition is a TCheatSequence of Framework\Console, created at the first key
+  // recognition is a TCheatSequence of Framework\Base\Console, created at the first key
   // stile-ok: S06 historic name of the record, shared with the original project
   cheatseq_t = record
     sequence: AnsiString;

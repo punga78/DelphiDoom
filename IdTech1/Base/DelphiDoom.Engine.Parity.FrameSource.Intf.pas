@@ -18,7 +18,7 @@ uses
 type
   /// <summary>
   ///   The frame that the renderer has just drawn, as the parity tools read it. The software renderer has
-  ///   one; the OpenGL one does not (its calls are recorded by Framework\OpenGlBinding\Recorder)
+  ///   one; the OpenGL one does not (its calls are recorded by Framework\Sistema\OpenGlBinding\Recorder)
   /// </summary>
   IEngineParityFrameSource = interface
     ['{6F1C2B7E-9A34-4D58-B0E1-7C5A2D8F9B13}']

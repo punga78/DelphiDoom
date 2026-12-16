@@ -2,7 +2,7 @@
 
 Lista di controllo per chi prova **con le proprie mani**: tastiera, mouse, joystick, finestra, schermo intero, scheda grafica e audio
 veri. Raccoglie tutto cio' che il repository dichiara **non provato**, **non ascoltato** o **da provare a mano** (CLAUDE.md di
-`Framework\Audio`, `Framework\GameHost`, `Framework\Input`, `Strumenti\Ide`, `Strumenti\Launcher`, `Games\War`, `IdTech1\Radix`,
+`Framework\Audio`, `Framework\Sistema\GameHost`, `Framework\Sistema\Input`, `Strumenti\Ide`, `Strumenti\Launcher`, `Games\War`, `IdTech1\Radix`,
 `IdTech1\Speed`, `IdTech1\OpenGl`, `Games\Keen`, `Games\Greed`, `docs\WAR1_AUDIO.md`, `docs\WAR1_DIFFERENZE.md`, issue #239).
 **Nessuno dei comandi qui sotto e' stato eseguito per scrivere questo documento**: percorsi e opzioni sono controllati sul codice, sui
 `.dproj` e sugli script; dove non e' stato possibile c'e' scritto **da verificare**.

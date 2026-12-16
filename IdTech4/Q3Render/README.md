@@ -3,7 +3,7 @@
 Renderer di Quake III Arena **senza OpenGL**, fasi R0 e R1 (issue #254; piano e censimento: `docs\Q3RENDER_CENSIMENTO.md`, numeri sui `.qvm` di OpenArena: `docs\QUAKE3_CENSIMENTO.md` par. 9). Quello che cgame e ui chiedono al renderer (`re.RegisterShader`, `re.RegisterModel`, `re.LoadWorld`, `re.ModelBounds`, `re.LerpTag`, `re.inPVS`) si serve da dati veri: immagini decodificate, script `.shader` letti, md3 letti, BSP in liste di superfici. Non disegna e non apre nessun contesto. Una classe per unit, `DelphiDoom.Q3Render.*`, dipendenze iniettate, `TQ3RenderFactory` come composition root. **Nessun chiamante nel motore.**
 
 ```pascal
-LSystem := TQ3RenderFactory.CreateSystem(LFileSystem);                       // IGameFileSystem di Framework\Wad
+LSystem := TQ3RenderFactory.CreateSystem(LFileSystem);                       // IGameFileSystem di Framework\Formati\Wad
 LRenderer := TQ3RenderFactory.CreateHostRenderer(LRecordingRenderer, LSystem); // IQ3HostRenderer per IQ3HostClientServices
 // dopo CG_INIT:
 LSystem.Shaders.RegisteredCount; LSystem.Images.MissingNames; LSystem.Models.LoadedCount;
@@ -14,12 +14,12 @@ LSystem.Shaders.RegisteredCount; LSystem.Images.MissingNames; LSystem.Models.Loa
 | C (`renderer\`) | Pascal | Note |
 |---|---|---|
 | `LoadTGA` (`tr_image.c`) | `TQ3TgaReader` (`Image.TgaReader`) | tipi 2, 3, 10; zero differenze dal C vero (23 file, tutti gli errori) |
-| `LoadJPG` (`tr_image.c`) | `TQ3JpegReader` (`Image.JpegReader`) sopra `Framework\Jpeg` | IDCT float, filtro triangolare, RGB, alfa 255; tolleranza sotto |
+| `LoadJPG` (`tr_image.c`) | `TQ3JpegReader` (`Image.JpegReader`) sopra `Framework\Formati\Jpeg` | IDCT float, filtro triangolare, RGB, alfa 255; tolleranza sotto |
 | `R_LoadImage` | `TQ3ImageLoader` (`Image.Loader`) | `.tga` poi `.jpg`; con `AExtensionSearch` la ricerca di ioquake3 (OpenArena) |
 | `R_FindImageFile` (senza GL) | `TQ3ImageCatalog` (`Image.Catalog`) | nome -> handle, mancanti ricordati |
 | `R_FindShader`, `RE_RegisterShader` | `TQ3ShaderRegistry` (`Shader.Registry`) sopra `IdTech4\Decl` | le immagini degli stage; difettosa = handle 0 |
-| `RE_RegisterModel`, `R_LoadMD3` (parte dei dati), `R_ModelBounds`, `R_LerpTag` | `TQ3ModelRegistry` (`Model.Registry`) sopra `Framework\Models` | LOD, shader delle superfici, modelli `*N` del mondo |
-| `RE_RegisterSkin`, il ramo `customSkin` di `R_AddMD3Surfaces` | `TQ3SkinRegistry` di `Framework\Models` (testo letto da `Files.TextSource`), `TQ3HostRendererAdapter.RegisterSkin`, `TQ3FrontEnd` | skin senza superfici = handle 0; le shader della skin si registrano con lei |
+| `RE_RegisterModel`, `R_LoadMD3` (parte dei dati), `R_ModelBounds`, `R_LerpTag` | `TQ3ModelRegistry` (`Model.Registry`) sopra `Framework\Formati\Models` | LOD, shader delle superfici, modelli `*N` del mondo |
+| `RE_RegisterSkin`, il ramo `customSkin` di `R_AddMD3Surfaces` | `TQ3SkinRegistry` di `Framework\Formati\Models` (testo letto da `Files.TextSource`), `TQ3HostRendererAdapter.RegisterSkin`, `TQ3FrontEnd` | skin senza superfici = handle 0; le shader della skin si registrano con lei |
 | `RE_LoadWorldMap`, `R_LoadSurfaces` e le altre `R_Load*` | `TQ3WorldLoader` (`World.Loader`) sopra `IdTech4\MapFile` | ordine del C; superfici per tipo |
 | `world_t`, `R_PointInLeaf`, `R_inPVS` | `TQ3RenderWorld` (`World.Data`) | |
 | `re.*` di `cl_cgame.c` e `cl_ui.c` | `TQ3HostRendererAdapter` (`Host.Adapter`), decora un `IQ3HostRenderer` | il registratore di `Q3Host` resta sotto |
@@ -28,7 +28,7 @@ LSystem.Shaders.RegisteredCount; LSystem.Images.MissingNames; LSystem.Models.Loa
 ## Parita'
 
 - **TGA e JPEG col C vero**: `Tools\Verifica\254\imagegen.c` include senza modifiche `LoadTGA` e `LoadJPG` ritagliate da `tr_image.c` e il `jpeg-6` di Quake III; `Make-Image-Golden.ps1` scrive `Tests\Data\Q3Render\image.golden.txt` (23 file del repository in `Tests\Data\IdImages\tga`, `Tests\Data\Q3Render\tga` e `Tests\Data\Jpeg`, piu' 34 JPEG e 35 TGA di `pak0.pk3` di OpenArena letti da `Reference`, il test relativo e' ignorato se manca). TGA: **zero differenze**. JPEG dei file del repository (4:4:4): zero. JPEG di OpenArena: 33 su 34 uguali; uno ha 36 byte su 262 144 che differiscono di 1-2: l'IDCT float del C non e' stabile tra compilazioni (tre compilazioni del C danno due risultati diversi per quel file), la tolleranza del test e' dichiarata (`SameWithinFloatDct`: al piu' 3 JPEG, somma dei byte entro 128).
-- **Il resto** non ha una risposta del C compilabile da solo e si prova con test sul comportamento letto dal C: shader (la lettura ha la sua parita' in `Tests.Decl`), md3 (letto da `Framework\Models`, parita' sul C in `Tests.Models`), BSP (parita' in `Tests.MapFile`). `TQ3WorldLoader` e' provato sui BSP di `Tests\Source\DelphiDoom.Tests.MapFile.BspSample` (nessun BSP nel repository) e su `oa_dm1` di OpenArena.
+- **Il resto** non ha una risposta del C compilabile da solo e si prova con test sul comportamento letto dal C: shader (la lettura ha la sua parita' in `Tests.Decl`), md3 (letto da `Framework\Formati\Models`, parita' sul C in `Tests.Models`), BSP (parita' in `Tests.MapFile`). `TQ3WorldLoader` e' provato sui BSP di `Tests\Source\DelphiDoom.Tests.MapFile.BspSample` (nessun BSP nel repository) e su `oa_dm1` di OpenArena.
 - **Prova sui dati veri** (`TTestQ3RenderReach`, saltata senza OpenArena): `qagame` fa `GAME_INIT`, `cgame` fa `CG_INIT` e un fotogramma, `ui` il menu, con l'adattatore al posto del registratore (stessi 12 `.qvm`, stesse chiamate): `reach.golden.txt`, Win32 = Win64.
 
 ## Differenze volute dal C
@@ -50,7 +50,7 @@ LSystem.Shaders.RegisteredCount; LSystem.Images.MissingNames; LSystem.Models.Loa
 
 ## R1: la lista di disegno e il backend sul registratore di chiamate GL (ondata 13, 2026-11-19)
 
-Fase R1 del renderer (piano: `docs\Q3RENDER_CENSIMENTO.md` par. 2 e 4). Quello che cgame costruisce con `re.ClearScene`, `re.AddRefEntityToScene`, `re.AddPolyToScene`, `re.AddLightToScene`, `re.RenderScene`, `re.SetColor`, `re.DrawStretchPic` diventa una **lista di `drawSurf_t` ordinata per shader** (il fronte) e, tra `BeginFrame` e `EndFrame` dell'adattatore, un **flusso di chiamate GL scritte come testo** nel registratore di `Framework\OpenGlBinding\Recorder` (il backend). Nessun contesto OpenGL, nessuna texture: i numeri di texture sono 1, 2, 3... nell'ordine in cui le immagini si legano la prima volta.
+Fase R1 del renderer (piano: `docs\Q3RENDER_CENSIMENTO.md` par. 2 e 4). Quello che cgame costruisce con `re.ClearScene`, `re.AddRefEntityToScene`, `re.AddPolyToScene`, `re.AddLightToScene`, `re.RenderScene`, `re.SetColor`, `re.DrawStretchPic` diventa una **lista di `drawSurf_t` ordinata per shader** (il fronte) e, tra `BeginFrame` e `EndFrame` dell'adattatore, un **flusso di chiamate GL scritte come testo** nel registratore di `Framework\Sistema\OpenGlBinding\Recorder` (il backend). Nessun contesto OpenGL, nessuna texture: i numeri di texture sono 1, 2, 3... nell'ordine in cui le immagini si legano la prima volta.
 
 ```pascal
 LGl := TGlCallRecorder.Create(LStream);                                  // IGlCallRecorder
@@ -191,8 +191,8 @@ Differenze dal C: la chiama il **backend** al cambio di entita' (non `R_AddMD3Su
 
 ## Cosa non c'e' (R2)
 
-Cinematiche (`videoMap`), ombre con lo stencil, specchi e portali, `R_LightForPoint` (i dati del light grid ci sono: `IQ3RenderWorld.GetLightGrid`), `RE_MarkFragments`, `RE_RegisterFont`; input, suono e menu (sono dei moduli `Framework\GameHost` e del composition root `Quake3`). Il piano e' in `docs\Q3RENDER_CENSIMENTO.md`.
+Cinematiche (`videoMap`), ombre con lo stencil, specchi e portali, `R_LightForPoint` (i dati del light grid ci sono: `IQ3RenderWorld.GetLightGrid`), `RE_MarkFragments`, `RE_RegisterFont`; input, suono e menu (sono dei moduli `Framework\Sistema\GameHost` e del composition root `Quake3`). Il piano e' in `docs\Q3RENDER_CENSIMENTO.md`.
 
 ## Licenza
 
-GPL v2 o successiva (intestazione "Based on the Quake III Arena GPL Source Code (id Software)" nelle unit portate). **Dipendenze da codice di Doom 3 (GPL v3 o successiva con i termini aggiuntivi, `docs\LICENZE.md`)**: il lettore md3 (`Framework\Models`, `Models.Static.Md3.*`, #105, da `Model_md3.cpp`), il gestore delle dichiarazioni (`IdTech4\Decl`, `TDeclManager` da `DeclManager.cpp`, da cui passa la tabella delle shader) e `Framework\IdLib`: un eseguibile che include `Q3Render` e' quindi GPL v3 o successiva, non v2. La libreria stessa e' v2 o successiva. Per un eseguibile solo v2 andrebbero riscritti il lettore md3 e il gestore delle shader dal C di Quake III; non e' stato fatto (decisione sulle licenze del 2026-11-17: v3 o successiva accettata).
+GPL v2 o successiva (intestazione "Based on the Quake III Arena GPL Source Code (id Software)" nelle unit portate). **Dipendenze da codice di Doom 3 (GPL v3 o successiva con i termini aggiuntivi, `docs\LICENZE.md`)**: il lettore md3 (`Framework\Formati\Models`, `Models.Static.Md3.*`, #105, da `Model_md3.cpp`), il gestore delle dichiarazioni (`IdTech4\Decl`, `TDeclManager` da `DeclManager.cpp`, da cui passa la tabella delle shader) e `Framework\Matematica\IdLib`: un eseguibile che include `Q3Render` e' quindi GPL v3 o successiva, non v2. La libreria stessa e' v2 o successiva. Per un eseguibile solo v2 andrebbero riscritti il lettore md3 e il gestore delle shader dal C di Quake III; non e' stato fatto (decisione sulle licenze del 2026-11-17: v3 o successiva accettata).

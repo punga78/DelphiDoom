@@ -16,7 +16,7 @@ $crlf = "`r`n"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 # the harness itself (ToolsVerifica) may be being edited: only the files the patch touches have to be clean
-$dirty = git -c core.safecrlf=false status --porcelain --untracked-files=no -- IdTech1 Framework\OpenGlBinding
+$dirty = git -c core.safecrlf=false status --porcelain --untracked-files=no -- IdTech1 Framework\Sistema\OpenGlBinding
 if ($dirty) { throw "L'albero non e' pulito: $dirty" }
 
 function Edit-File([string]$relative, [scriptblock]$edit) {
@@ -39,18 +39,18 @@ function Replace-Once([string]$text, [string]$old, [string]$new) {
 }
 
 $units = @(
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Types',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Intf',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Fnv',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.PixelFormats',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.ClientArrays',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Encoder',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.CallRecorder',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.HookTable',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Installer',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Session',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Thunks',
-  'Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Hook'
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Types',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Intf',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Fnv',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.PixelFormats',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.ClientArrays',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Encoder',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.CallRecorder',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.HookTable',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Installer',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Session',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Thunks',
+  'Framework\Sistema\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Hook'
 )
 $unitLines = ''
 foreach ($u in $units) {
@@ -95,6 +95,6 @@ Edit-File 'IdTech1\Base\DelphiDoom.Engine.Level.Loader.pas' {  param($t)
 }
 
 $patch = Join-Path $PSScriptRoot 'hook-gl.patch'
-git -c core.safecrlf=false diff --output=$patch -- IdTech1 Framework\OpenGlBinding
+git -c core.safecrlf=false diff --output=$patch -- IdTech1 Framework\Sistema\OpenGlBinding
 git -c core.safecrlf=false checkout -- IdTech1
 Write-Host "Scritto $patch"

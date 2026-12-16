@@ -222,5 +222,47 @@
       File = @(
       )
     }
+    @{ Nome = 'FrameworkGruppi'
+      Dir = @(
+      'Framework\Bytes>Framework\Base\Bytes'
+      'Framework\Clock>Framework\Base\Clock'
+      'Framework\Logging>Framework\Base\Logging'
+      'Framework\Threading>Framework\Base\Threading'
+      'Framework\Serializer>Framework\Base\Serializer'
+      'Framework\Yaml>Framework\Base\Yaml'
+      'Framework\CommandLine>Framework\Base\CommandLine'
+      'Framework\Configuration>Framework\Base\Configuration'
+      'Framework\Scanner>Framework\Base\Scanner'
+      'Framework\Console>Framework\Base\Console'
+      'Framework\MathCore>Framework\Matematica\MathCore'
+      'Framework\GameMath>Framework\Matematica\GameMath'
+      'Framework\Geometry>Framework\Matematica\Geometry'
+      'Framework\IdLib>Framework\Matematica\IdLib'
+      'Framework\Zlib>Framework\Formati\Zlib'
+      'Framework\Compression>Framework\Formati\Compression'
+      'Framework\Png>Framework\Formati\Png'
+      'Framework\Jpeg>Framework\Formati\Jpeg'
+      'Framework\Texture>Framework\Formati\Texture'
+      'Framework\Imaging>Framework\Formati\Imaging'
+      'Framework\Palette>Framework\Formati\Palette'
+      'Framework\Flic>Framework\Formati\Flic'
+      'Framework\Cinematic>Framework\Formati\Cinematic'
+      'Framework\Models>Framework\Formati\Models'
+      'Framework\Wad>Framework\Formati\Wad'
+      'Framework\Platform>Framework\Sistema\Platform'
+      'Framework\NetTransport>Framework\Sistema\NetTransport'
+      'Framework\Input>Framework\Sistema\Input'
+      'Framework\Video>Framework\Sistema\Video'
+      'Framework\Screenshot>Framework\Sistema\Screenshot'
+      'Framework\GameHost>Framework\Sistema\GameHost'
+      'Framework\OpenGlBinding>Framework\Sistema\OpenGlBinding'
+      'Framework\PascalScript>Framework\Scripting\PascalScript'
+      'Framework\Script>Framework\Scripting\Script'
+      'Framework\ScriptHost>Framework\Scripting\ScriptHost'
+      'Framework\Ddc>Framework\Scripting\Ddc'
+      )
+      File = @(
+      )
+    }
   )
 }

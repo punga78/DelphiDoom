@@ -6,7 +6,7 @@
 {  Only the linear path is ported (extrapolation and acceleration/deceleration }
 {  interpolation of the position): no angles, spline, pusher, clip model or    }
 {  master. The curves are TIdExtrapolate and TIdInterpolateAccelDecelLinear of }
-{  Framework\MathCore.                                                         }
+{  Framework\Matematica\MathCore.                                              }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }

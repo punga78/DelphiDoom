@@ -98,7 +98,7 @@ type
   public
     class var
       // The gamma tables, one row of 256 bytes for each level: they come from
-      // Framework\Palette (V_ConfigureGamma), given by the composition root
+      // Framework\Formati\Palette (V_ConfigureGamma), given by the composition root
       gammatable: array[0..GAMMASIZE - 1, 0..255] of byte;
       curpal: array[0..255] of LongWord;
       cvideopal: array[0..255] of LongWord;
@@ -956,7 +956,7 @@ begin
 
       ADesty := TVideoRoutines.V_PreserveY(ADesty);
 
-      // The loops over the rows are TVideoRectCopy (Framework\Video)
+      // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
       LParams.Source := System.PByte(screens[ASrcscrn]);
       LParams.Destination := screens[ADestscrn];
       LParams.SourcePitch := LSwidth;
@@ -1034,7 +1034,7 @@ begin
 
       ADesty := TVideoRoutines.V_PreserveY(ADesty);
 
-      // The loops over the rows are TVideoRectCopy (Framework\Video)
+      // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
       LParams.Source := System.PByte(screens[ASrcscrn]);
       LParams.Destination := screens[ADestscrn];
       LParams.SourcePitch := LSwidth;
@@ -1128,7 +1128,7 @@ begin
       LFracystep := FRACUNIT;
     end;
 
-    // The loops over the rows are TVideoRectCopy (Framework\Video)
+    // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
     LParams.Source := System.PByte(screens[ASrcscrn]);
     LParams.Destination := @TVideoDataRoutines.screen32[0];
     LParams.SourcePitch := LSwidth;
@@ -1207,7 +1207,7 @@ begin
       LFracystep := FRACUNIT;
     end;
 
-    // The loops over the rows are TVideoRectCopy (Framework\Video)
+    // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
     LParams.Source := System.PByte(screens[ASrcscrn]);
     LParams.Destination := @TVideoDataRoutines.screen32[0];
     LParams.SourcePitch := LSwidth;
@@ -1485,7 +1485,7 @@ begin
 
       ADesty := TVideoRoutines.V_PreserveY(ADesty);
 
-      // The loops over the rows are TVideoRectCopy (Framework\Video)
+      // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
       LParams.Source := System.PByte(screens[ASrcscrn]);
       LParams.Destination := screens[ADestscrn];
       LParams.SourcePitch := LSwidth;
@@ -1547,7 +1547,7 @@ begin
 
       ADesty := TVideoRoutines.V_PreserveY(ADesty);
 
-      // The loops over the rows are TVideoRectCopy (Framework\Video)
+      // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
       LParams.Source := System.PByte(screens[ASrcscrn]);
       LParams.Destination := screens[ADestscrn];
       LParams.SourcePitch := LSwidth;
@@ -1626,7 +1626,7 @@ begin
       LFracystep := FRACUNIT;
     end;
 
-    // The loops over the rows are TVideoRectCopy (Framework\Video)
+    // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
     LParams.Source := System.PByte(screens[ASrcscrn]);
     LParams.Destination := @TVideoDataRoutines.screen32[0];
     LParams.SourcePitch := LSwidth;
@@ -1700,7 +1700,7 @@ begin
       LFracystep := FRACUNIT;
     end;
 
-    // The loops over the rows are TVideoRectCopy (Framework\Video)
+    // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
     LParams.Source := System.PByte(screens[ASrcscrn]);
     LParams.Destination := @TVideoDataRoutines.screen32[0];
     LParams.SourcePitch := LSwidth;
@@ -1836,7 +1836,7 @@ begin
   LDwidth := TVideoRoutines.V_GetScreenWidth(ADestscrn);
   if (ADestw <> 0) and (ADesth <> 0) then
   begin
-    // The loops over the rows are TVideoRectCopy (Framework\Video)
+    // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
     LParams.Source := System.PByte(screens[ASrcscrn]);
     LParams.Destination := screens[ADestscrn];
     LParams.SourcePitch := LSwidth;
@@ -1881,7 +1881,7 @@ begin
   LDwidth := TVideoRoutines.V_GetScreenWidth(ADestscrn);
   if (ADestw <> 0) and (ADesth <> 0) then
   begin
-    // The loops over the rows are TVideoRectCopy (Framework\Video)
+    // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
     LParams.Source := System.PByte(screens[ASrcscrn]);
     LParams.Destination := screens[ADestscrn];
     LParams.SourcePitch := LSwidth;
@@ -1924,7 +1924,7 @@ begin
   LDwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
   if (ADestw <> 0) and (ADesth <> 0) then
   begin
-    // The loops over the rows are TVideoRectCopy (Framework\Video)
+    // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
     LParams.Source := System.PByte(screens[ASrcscrn]);
     LParams.Destination := @TVideoDataRoutines.screen32[0];
     LParams.SourcePitch := LSwidth;
@@ -1968,7 +1968,7 @@ begin
   LDwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
   if (ADestw <> 0) and (ADesth <> 0) then
   begin
-    // The loops over the rows are TVideoRectCopy (Framework\Video)
+    // The loops over the rows are TVideoRectCopy (Framework\Sistema\Video)
     LParams.Source := System.PByte(screens[ASrcscrn]);
     LParams.Destination := @TVideoDataRoutines.screen32[0];
     LParams.SourcePitch := LSwidth;
@@ -2314,7 +2314,7 @@ begin
 
     LDesttop := PByte(NativeInt(screens[AScrn]) + AY * LSwidth + AX);
 
-    // the walk of the posts is TVideoPatchPainter (Framework\Video)
+    // the walk of the posts is TVideoPatchPainter (Framework\Sistema\Video)
     TVideoPatchPainter.DrawColumns8(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), APatch.width,
       System.PByte(LDesttop), LSwidth, PVideoByteRow(TVideoRoutines.v_translation), false);
 
@@ -2364,7 +2364,7 @@ begin
   if not TVideoRoutines.V_NeedsPreserve(SCN_FG, SCN_320x200, APreserve) then
   begin
 
-    // the walk of the posts is TVideoPatchPainter32 (Framework\Video)
+    // the walk of the posts is TVideoPatchPainter32 (Framework\Sistema\Video)
     TVideoPatchPainter32.DrawColumns32(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), APatch.width,
       @TVideoDataRoutines.screen32[AY * LSwidth + AX], LSwidth, PVideoLongWordRow(@videopal[0]), PVideoByteRow(TVideoRoutines.v_translation));
 
@@ -2467,7 +2467,7 @@ begin
 
     LDesttop := PByte(NativeInt(screens[AScrn]) + AY * LSwidth + AX);
 
-    // the walk of the posts is TVideoPatchPainter (Framework\Video)
+    // the walk of the posts is TVideoPatchPainter (Framework\Sistema\Video)
     TVideoPatchPainter.DrawColumnsTransparent8(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]),
       APatch.width, System.PByte(LDesttop), LSwidth, PVideoByteRow(TVideoRoutines.v_translation), PVideoByteRow(LTrans),
       AIdx, ANumidxs);
@@ -2543,7 +2543,7 @@ begin
   if not TVideoRoutines.V_NeedsPreserve(SCN_FG, SCN_320x200, APreserve) then
   begin
 
-    // the walk of the posts is TVideoPatchPainter32 (Framework\Video)
+    // the walk of the posts is TVideoPatchPainter32 (Framework\Sistema\Video)
 {$IFDEF OPENGL}
     TVideoPatchPainter32.DrawColumnsTransparentAlpha32(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]),
       APatch.width, @TVideoDataRoutines.screen32[AY * LSwidth + AX], LSwidth, PVideoLongWordRow(@videopal[0]));
@@ -2735,7 +2735,7 @@ begin
 
     LDesttop := PByte(NativeInt(screens[AScrn]) + AY * LSwidth + AX);
 
-    // the walk of the posts is TVideoPatchZoomer (Framework\Video)
+    // the walk of the posts is TVideoPatchZoomer (Framework\Sistema\Video)
     TVideoPatchZoomer.DrawColumns8(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), LPw,
       FRACUNIT * APatch.width div LPw, FRACUNIT * APatch.height div LPh, System.PByte(LDesttop), LSwidth, LSheight,
       AFraczoom, APreserve, PVideoByteRow(TVideoRoutines.v_translation));
@@ -2785,7 +2785,7 @@ begin
 
     LDesttop := @TVideoDataRoutines.screen32[AY * LSwidth + AX];
 
-    // the walk of the posts is TVideoPatchZoomer (Framework\Video); the palette is its VideoZoomPalette (videopal)
+    // the walk of the posts is TVideoPatchZoomer (Framework\Sistema\Video); the palette is its VideoZoomPalette (videopal)
     TVideoPatchZoomer.DrawColumns32(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), LPw,
       FRACUNIT * APatch.width div LPw, FRACUNIT * APatch.height div LPh, System.PLongWord(LDesttop), LSwidth, LSheight,
       AFraczoom, APreserve);
@@ -2844,7 +2844,7 @@ begin
     exit;
 
   LNewimage := TDelphiRoutines.malloc(AWidth * AHeight);
-  // The scaling loop is TVideoStretch (Framework\Video)
+  // The scaling loop is TVideoStretch (Framework\Sistema\Video)
   TVideoStretch.ScaleNearest8(PVideoByteRow(AData), PVideoByteRow(LNewimage), ASourceWidth, ASourceHeight, AWidth, AHeight);
   TDelphiRoutines.memfree(AData, ASourceWidth * ASourceHeight);
   AData := LNewimage;
@@ -3042,7 +3042,7 @@ end;
 //==============================================================================
 class procedure TVideoRoutines.V_CalcPreserveTables;
 begin
-  // The tables and the multipliers are TVideoPreserveTables (Framework\Video)
+  // The tables and the multipliers are TVideoPreserveTables (Framework\Sistema\Video)
   if not Assigned(TVideoData.preservetables) then
     TVideoData.preservetables := TVideoPreserveTables.Create;
   TVideoData.preservetables.Calculate(
@@ -3065,7 +3065,7 @@ end;
 //==============================================================================
 class procedure TVideoRoutines.V_SetPalette(const APalette: PByteArray);
 begin
-  // The conversion of the 256 colors is TScreenPalette (Framework\Palette)
+  // The conversion of the 256 colors is TScreenPalette (Framework\Formati\Palette)
   TScreenPalette.Convert(System.PByte(APalette), System.PByte(@TVideoRoutines.gammatable[usegamma]), PCardinal(@videopal[0]),
     SCREEN_PALETTE_OPAQUE);
 {$IFNDEF OPENGL}

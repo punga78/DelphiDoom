@@ -27,11 +27,11 @@ program DD_IDE;
 {$DESCRIPTION 'DelphiDoom Script IDE'}
 
 uses
-  DelphiDoom.Platform.Types in '..\..\Framework\Platform\DelphiDoom.Platform.Types.pas',
-  DelphiDoom.Platform.DataFolder.Intf in '..\..\Framework\Platform\DelphiDoom.Platform.DataFolder.Intf.pas',
-  DelphiDoom.Platform.DataFolder in '..\..\Framework\Platform\DelphiDoom.Platform.DataFolder.pas',
-  DelphiDoom.Platform.DataFolder.Disk in '..\..\Framework\Platform\DelphiDoom.Platform.DataFolder.Disk.pas',
-  DelphiDoom.Platform.DataFolder.Factory in '..\..\Framework\Platform\DelphiDoom.Platform.DataFolder.Factory.pas',
+  DelphiDoom.Platform.Types in '..\..\Framework\Sistema\Platform\DelphiDoom.Platform.Types.pas',
+  DelphiDoom.Platform.DataFolder.Intf in '..\..\Framework\Sistema\Platform\DelphiDoom.Platform.DataFolder.Intf.pas',
+  DelphiDoom.Platform.DataFolder in '..\..\Framework\Sistema\Platform\DelphiDoom.Platform.DataFolder.pas',
+  DelphiDoom.Platform.DataFolder.Disk in '..\..\Framework\Sistema\Platform\DelphiDoom.Platform.DataFolder.Disk.pas',
+  DelphiDoom.Platform.DataFolder.Factory in '..\..\Framework\Sistema\Platform\DelphiDoom.Platform.DataFolder.Factory.pas',
   Forms,
   main in 'main.pas' {Form1},
   DelphiDoom.Ide.Types in '..\Ide\DelphiDoom.Ide.Types.pas',
@@ -119,8 +119,8 @@ uses
   frm_ReplaceText in 'frm_ReplaceText.pas' {TextReplaceDialog},
   frm_ConfirmReplace in 'frm_ConfirmReplace.pas' {ConfirmReplaceDialog},
   frm_message in 'frm_message.pas' {frmMessage},
-  DelphiDoom.ScriptHost.Compiled in '..\..\Framework\ScriptHost\DelphiDoom.ScriptHost.Compiled.pas',
-  ddc_base in '..\..\Framework\Ddc\ddc_base.pas',
+  DelphiDoom.ScriptHost.Compiled in '..\..\Framework\Scripting\ScriptHost\DelphiDoom.ScriptHost.Compiled.pas',
+  ddc_base in '..\..\Framework\Scripting\Ddc\ddc_base.pas',
   frm_unitfunctions in 'frm_unitfunctions.pas' {Frame_UnitFunctions: TFrame},
   frm_PageSetup in 'SynEdit\frm_PageSetup.pas' {PageSetupDlg},
   frm_PrintPreview in 'SynEdit\frm_PrintPreview.pas' {ScriptPrintPreviewDlg},

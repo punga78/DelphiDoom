@@ -2,7 +2,7 @@
 {                                                                              }
 {  DelphiDoom: Quake III renderer without OpenGL (phase R0) - JPEG files       }
 {                                                                              }
-{  Port of LoadJPG of renderer\tr_image.c (the decoding is Framework\Jpeg).    }
+{  Port of LoadJPG of renderer\tr_image.c (the decoding is Framework\Formati\Jpeg). }
 {  Based on the Quake III Arena GPL Source Code (id Software). Copyright (C)   }
 {  1999-2005 Id Software, Inc. This unit is derived from the Quake III Arena   }
 {  source code and is therefore available under the GNU General Public         }

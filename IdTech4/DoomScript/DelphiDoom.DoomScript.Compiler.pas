@@ -30,7 +30,7 @@ type
   /// <summary>
   ///   idCompiler: compiles the text of a script into a program (statements, definitions, types and
   ///   functions). Nothing is kept between two calls of <c>CompileFile</c>: every call starts from the
-  ///   global namespace with a new parser (<c>Framework\Scanner</c>, <c>TIdParser</c>), which reads
+  ///   global namespace with a new parser (<c>Framework\Base\Scanner</c>, <c>TIdParser</c>), which reads
   ///   <c>script/doom_defs.script</c> first as the original does. An error is an
   ///   EDoomScriptCompileError with the text of the original ("Error: file F, line N: ...").
   /// </summary>

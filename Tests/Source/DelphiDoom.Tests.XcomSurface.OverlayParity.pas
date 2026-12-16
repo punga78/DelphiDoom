@@ -1,7 +1,7 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the xcom surface library - TXcomSurfaceEnlarger.  }
-{  Overlay on TVideoScreenOps.CopyTransparent8 of Framework\Video against a    }
+{  Overlay on TVideoScreenOps.CopyTransparent8 of Framework\Sistema\Video against a }
 {  copy of the loop it had before (issue #259): the same bytes                 }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
