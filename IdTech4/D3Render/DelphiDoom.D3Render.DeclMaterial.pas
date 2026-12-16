@@ -83,6 +83,7 @@ begin
   FInfo.ReceivesLightingOnBackSides := AMaterial.TestMaterialFlag(MF_NOSELFSHADOW) or
     AMaterial.TestMaterialFlag(MF_NOSHADOWS);
   FInfo.LightEffectsBackSides := AMaterial.IsFogLight or AMaterial.IsAmbientLight or AMaterial.IsBlendLight;
+  FInfo.ShouldCreateBackSides := AMaterial.ShouldCreateBackSides;
 end;
 
 function TD3DeclMaterial.Info: TD3MaterialInfo;

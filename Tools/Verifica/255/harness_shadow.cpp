@@ -11,6 +11,8 @@
 //   Interaction.cpp R_CalcInteractionFacing, R_CalcInteractionCullBits, R_FreeInteractionCullInfo, R_ChopWinding,
 //                  R_ClipTriangleToLight, R_CreateLightTris
 //   tr_stencilshadow.cpp and tr_turboshadow.cpp, whole
+//   (fourth slice) tr_local.h deformInfo_t; tr_trisurf.cpp R_RangeCheckIndexes, R_CreateDupVerts, R_FaceNegativePolarity,
+//                  tangentVert_t, R_DuplicateMirroredVertexes, R_BuildDeformInfo
 // The light, the entity and the material are fakes with the members the real code reads; the cvars have their default values.
 //
 // Usage: harness_shadow.exe <scenario.scn> <golden.txt>
@@ -19,9 +21,15 @@
 //   light ox oy oz rx ry rz cx cy cz   a point light with the identity axis: origin, radius, center
 //   entity ox oy oz q                  the entity origin and q quarter turns about z (0..3)
 //   backfaces 0|1                      the material receives lighting on its back sides (MF_NOSELFSHADOW or MF_NOSHADOWS)
+//   reverse 0|1                        R_ReverseTriangles before the cleanup (the back side surface of FinishSurfaces)
+//   deform 0|1                         a deformed surface (an MD5 mesh): R_BuildDeformInfo on the 'v' vertexes (the reference
+//                                      pose), then the surface of idMD5Mesh::UpdateSurface with the 'p' positions (the pose)
 //   v x y z s t                        a vertex
+//   p x y z                            the position of a vertex in the pose (deform 1; one for every 'v', in order)
 //   t a b c                            a triangle
 // GOLDEN (floats as their bits, %08X; a byte array as one character per byte):
+//   DEFORM <numSourceVerts> <numOutputVerts> <numIndexes> <numSilEdges> <numMirroredVerts> <numDupVerts>, MIRROR ..., DUP ...
+//                                      (deform 1 only, before CLEAN)
 //   CLEAN <numVerts> <numIndexes> <numSilEdges> <perfectHull>, IDX ..., SIL ..., EDGE p1 p2 v1 v2, BOUNDS 6 floats
 //   FRUSTUM <n> <numPlanes> <makeClippedPlanes> 24 floats       R_MakeShadowFrustums
 //   FACING <bytes>, CULLBITS ALL | CULLBITS <bytes>              on a fresh srfCullInfo_t
@@ -50,6 +58,8 @@ struct vertCache_s;
 @@INTERACTION_TYPES@@
 
 @@TRLOCAL_TYPES@@
+
+@@DEFORM_TYPES@@
 
 // ------------------------------------------------------------------------------------------ fakes of the engine
 
@@ -113,6 +123,13 @@ void CleanupOptimizedShadowTris( srfTriangles_t *tri ) {}
 template< class T > struct HAlloc { T *Alloc( int n ) { return (T *)calloc( n > 0 ? n : 1, sizeof( T ) ); } void Free( T *p ) { free( p ); } };
 static HAlloc<glIndex_t> triSilIndexAllocator;
 static HAlloc<silEdge_t> triSilEdgeAllocator;
+static HAlloc<idDrawVert> triVertexAllocator;
+static HAlloc<idPlane> triPlaneAllocator;
+static HAlloc<int> triMirroredVertAllocator;
+static HAlloc<int> triDupVertAllocator;
+void R_AllocStaticTriSurfVerts( srfTriangles_t *tri, int numVerts ) { tri->verts = triVertexAllocator.Alloc( numVerts + 1 ); }
+// R_BuildDeformInfo asks for the dominant triangles only with unsmoothed tangents: the harness never does
+void R_BuildDominantTris( srfTriangles_t *tri ) { common->FatalError( "R_BuildDominantTris is not part of the harness" ); }
 
 #define idMaterial HMaterial
 
@@ -246,7 +263,10 @@ int main( int argc, char **argv ) {
 	HMaterial lightShader = { false, false };
 	HMaterial shader = { false, false };
 	std::vector<idDrawVert> verts;
+	std::vector<idVec3> posed;
 	std::vector<glIndex_t> indexes;
+	bool deform = false;
+	bool reverse = false;
 
 	char line[1024];
 	while ( fgets( line, sizeof( line ), in ) != NULL ) {
@@ -264,6 +284,12 @@ int main( int argc, char **argv ) {
 			quarter = i1;
 		} else if ( sscanf( line, "backfaces %d", &i1 ) == 1 ) {
 			shader.receivesBackSides = i1 != 0;
+		} else if ( sscanf( line, "reverse %d", &i1 ) == 1 ) {
+			reverse = i1 != 0;
+		} else if ( sscanf( line, "deform %d", &i1 ) == 1 ) {
+			deform = i1 != 0;
+		} else if ( sscanf( line, "p %f %f %f", &a, &b, &c ) == 3 ) {
+			posed.push_back( idVec3( a, b, c ) );
 		} else if ( sscanf( line, "v %f %f %f %f %f", &a, &b, &c, &d, &e ) == 5 ) {
 			idDrawVert v;
 			v.Clear();
@@ -311,23 +337,63 @@ int main( int argc, char **argv ) {
 	}
 	R_AxisToModelMatrix( axis, entityOrigin, entity.modelMatrix );
 
-	// the surface, cleaned as R_CleanupTriangles does it for the silhouettes
-	srfTriangles_t *tri = R_AllocStaticTriSurf();
-	tri->numVerts = (int)verts.size();
-	tri->verts = (idDrawVert *)calloc( tri->numVerts + 1, sizeof( idDrawVert ) );
-	for ( int i = 0; i < tri->numVerts; i++ ) {
-		tri->verts[i] = verts[i];
-	}
-	tri->numIndexes = (int)indexes.size();
-	tri->indexes = (glIndex_t *)calloc( tri->numIndexes + 1, sizeof( glIndex_t ) );
-	for ( int i = 0; i < tri->numIndexes; i++ ) {
-		tri->indexes[i] = indexes[i];
-	}
 	silEdges = (silEdge_t *)calloc( MAX_SIL_EDGES, sizeof( silEdge_t ) );
-	R_CreateSilIndexes( tri );
-	R_RemoveDegenerateTriangles( tri );
-	R_IdentifySilEdges( tri, true );
-	R_BoundTriSurf( tri );
+	srfTriangles_t *tri = R_AllocStaticTriSurf();
+	if ( deform ) {
+		// idMD5Mesh::ParseMesh: the deform info on the reference pose
+		if ( posed.size() != verts.size() ) {
+			printf( "deform: %d positions for %d vertexes\n", (int)posed.size(), (int)verts.size() );
+			return 2;
+		}
+		deformInfo_t *deformInfo = R_BuildDeformInfo( (int)verts.size(), &verts[0], (int)indexes.size(), &indexes[0], false );
+		fprintf( g_out, "DEFORM %d %d %d %d %d %d\n", deformInfo->numSourceVerts, deformInfo->numOutputVerts, deformInfo->numIndexes,
+			deformInfo->numSilEdges, deformInfo->numMirroredVerts, deformInfo->numDupVerts );
+		PrintIndexes( "MIRROR", deformInfo->mirroredVerts, deformInfo->numMirroredVerts );
+		PrintIndexes( "DUP", deformInfo->dupVerts, deformInfo->numDupVerts * 2 );
+		// idMD5Mesh::UpdateSurface with the positions of the pose (TransformVerts is given by the scenario)
+		tri->deformedSurface = true;
+		tri->numIndexes = deformInfo->numIndexes;
+		tri->indexes = deformInfo->indexes;
+		tri->silIndexes = deformInfo->silIndexes;
+		tri->numMirroredVerts = deformInfo->numMirroredVerts;
+		tri->mirroredVerts = deformInfo->mirroredVerts;
+		tri->numDupVerts = deformInfo->numDupVerts;
+		tri->dupVerts = deformInfo->dupVerts;
+		tri->numSilEdges = deformInfo->numSilEdges;
+		tri->silEdges = deformInfo->silEdges;
+		tri->dominantTris = deformInfo->dominantTris;
+		tri->numVerts = deformInfo->numOutputVerts;
+		R_AllocStaticTriSurfVerts( tri, tri->numVerts );
+		for ( int i = 0; i < deformInfo->numSourceVerts; i++ ) {
+			tri->verts[i].Clear();
+			tri->verts[i].st = verts[i].st;
+			tri->verts[i].xyz = posed[i];
+		}
+		int base = deformInfo->numOutputVerts - deformInfo->numMirroredVerts;
+		for ( int i = 0; i < deformInfo->numMirroredVerts; i++ ) {
+			tri->verts[base + i] = tri->verts[deformInfo->mirroredVerts[i]];
+		}
+		R_BoundTriSurf( tri );
+	} else {
+		// the surface, cleaned as R_CleanupTriangles does it for the silhouettes (after R_ReverseTriangles for a back side)
+		tri->numVerts = (int)verts.size();
+		tri->verts = (idDrawVert *)calloc( tri->numVerts + 1, sizeof( idDrawVert ) );
+		for ( int i = 0; i < tri->numVerts; i++ ) {
+			tri->verts[i] = verts[i];
+		}
+		tri->numIndexes = (int)indexes.size();
+		tri->indexes = (glIndex_t *)calloc( tri->numIndexes + 1, sizeof( glIndex_t ) );
+		for ( int i = 0; i < tri->numIndexes; i++ ) {
+			tri->indexes[i] = indexes[i];
+		}
+		if ( reverse ) {
+			R_ReverseTriangles( tri );
+		}
+		R_CreateSilIndexes( tri );
+		R_RemoveDegenerateTriangles( tri );
+		R_IdentifySilEdges( tri, true );
+		R_BoundTriSurf( tri );
+	}
 	fprintf( g_out, "CLEAN %d %d %d %d\n", tri->numVerts, tri->numIndexes, tri->numSilEdges, tri->perfectHull ? 1 : 0 );
 	PrintIndexes( "IDX", tri->indexes, tri->numIndexes );
 	PrintIndexes( "SIL", tri->silIndexes, tri->numIndexes );

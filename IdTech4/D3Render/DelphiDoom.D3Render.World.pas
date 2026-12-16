@@ -246,10 +246,11 @@ var
   LPrefix: AnsiString;
 begin
   LPrefix := SAreaModelPrefix;
-  // the models of the file are kept by name, as the model manager of the original keeps them
+  // the models of the file are kept by name, as the model manager of the original keeps them; FinishSurfaces adds
+  // the back sides of the two sided lit materials
   for LModel in AFile.Models do
     FProcModels.AddOrSetValue(LModel.Name, TD3ProcAreaModel.Create(LModel,
-      Copy(LModel.Name, 1, Length(LPrefix)) = LPrefix, FCleanup));
+      Copy(LModel.Name, 1, Length(LPrefix)) = LPrefix, FCleanup, FMaterials));
   for LShadowModel in AFile.ShadowModels do
     FProcModels.AddOrSetValue(LShadowModel.Name, TD3ProcShadowModel.Create(LShadowModel));
 

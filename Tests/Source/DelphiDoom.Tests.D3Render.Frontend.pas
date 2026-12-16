@@ -73,6 +73,10 @@ type
     [Test]
     procedure DovrebbeNonDisegnareUnMd5SenzaGiunti;
     [Test]
+    procedure DovrebbeDareITriangoliDellaPosaAUnMd5;
+    [Test]
+    procedure DovrebbeAggiungereIlLatoPosterioreDelleSuperficiADueFacce;
+    [Test]
     procedure DovrebbeAccumulareLOffsetDelSortInSingolaPrecisione;
     [Test]
     procedure DovrebbeTenereLOrdineDegliUgualiNellOrdinamento;
@@ -87,7 +91,9 @@ uses
   DelphiDoom.IdLib.Core.Intf,
   DelphiDoom.Models.Md5.Intf, DelphiDoom.Models.Md5.Factory, DelphiDoom.D3Render.Factory,
   DelphiDoom.D3Render.ModelFactory, DelphiDoom.D3Render.Materials.Intf, DelphiDoom.D3Render.RenderState,
-  DelphiDoom.D3Render.DrawSurfSorter, DelphiDoom.Tests.D3Render.Sample, DelphiDoom.Tests.IdLib.Fakes;
+  DelphiDoom.D3Render.DrawSurfSorter, DelphiDoom.D3Render.DynamicModel.Intf, DelphiDoom.D3Render.ModelSurfaces.Intf,
+  DelphiDoom.D3Render.ModelGeometry.Intf, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.ProcAreaModel,
+  DelphiDoom.Tests.D3Render.Sample, DelphiDoom.Tests.IdLib.Fakes;
 
 const
   SFloor = 'textures/base/floor';
@@ -525,6 +531,82 @@ begin
   LHandle := FWorld.Defs.AddEntityDef(LParms);
   LScene := Render;
   Assert.IsFalse(HasHandle(LScene.DrawSurfs, LHandle));
+end;
+
+procedure TTestD3RenderFrontend.DovrebbeDareITriangoliDellaPosaAUnMd5;
+var
+  LModel: IMd5Model;
+  LDynamic: ID3DynamicRenderModel;
+  LParms: TD3RenderEntityParms;
+  LPosed: ID3RenderModel;
+  LSurfaces: ID3RenderModelSurfaces;
+  LGeometry: ID3RenderModelGeometry;
+  LTri: ID3TriSurface;
+  LVerts: TArray<TGeoVec3>;
+begin
+  LModel := TMd5Factory.CreateModelParser.Parse(SMesh, 'models/t/body.md5mesh');
+  Assert.IsTrue(Supports(TD3RenderModelFactory.CreateMd5Model(LModel, FMaterialsObject as ID3RenderMaterials, nil),
+    ID3DynamicRenderModel, LDynamic));
+  LParms := Default(TD3RenderEntityParms);
+  LParms.Axis := TGeoMat3.Identity;
+  // the root moved by (10 20 30): every weight is on the root
+  LParms.Joints := [Identity(TGeoVec3.Make(10, 20, 30)), Identity(TGeoVec3.Make(10, 20, 94))];
+  LPosed := LDynamic.InstantiateDynamicModel(LParms);
+  Assert.IsTrue(Supports(LPosed, ID3RenderModelSurfaces, LSurfaces));
+  Assert.IsTrue(Supports(LPosed, ID3RenderModelGeometry, LGeometry));
+  Assert.AreEqual(1, LSurfaces.NumSurfaces);
+  LTri := LGeometry.SurfaceGeometry(0);
+  Assert.IsNotNull(LTri);
+  Assert.AreEqual(3, LTri.NumVerts);
+  Assert.AreEqual(3, LTri.NumIndexes);
+  // an open triangle: three dangling edges, made on the reference pose; UpdateSurface does not copy perfectHull
+  Assert.AreEqual(3, Integer(Length(LTri.SilEdges)));
+  Assert.IsFalse(LTri.PerfectHull);
+  LVerts := LTri.Verts;
+  Assert.AreEqual(Single(10), LVerts[0].X, 1e-5);
+  Assert.AreEqual(Single(18), LVerts[1].X, 1e-5);
+  Assert.AreEqual(Single(28), LVerts[2].Y, 1e-5);
+  Assert.AreEqual(Single(30), LVerts[2].Z, 1e-5);
+  // the bounds of the surface and of the model are those of the posed vertexes
+  Assert.AreEqual(Single(10), LSurfaces.Surface(0).Bounds.Mins.X, 1e-5);
+  Assert.AreEqual(Single(18), LSurfaces.Surface(0).Bounds.Maxs.X, 1e-5);
+  Assert.AreEqual(Single(28), LPosed.Bounds.Maxs.Y, 1e-5);
+  // the face plane: the triangle in the plane z = 30 (idMath::RSqrt is an approximation: 1%)
+  Assert.AreEqual(Single(1), Abs(LTri.FacePlanes[0].C), 1e-2);
+end;
+
+procedure TTestD3RenderFrontend.DovrebbeAggiungereIlLatoPosterioreDelleSuperficiADueFacce;
+const
+  REVERSED: array[0..5] of Integer = (1, 0, 2, 4, 3, 5);
+var
+  LInfo: TD3MaterialInfo;
+  LBefore, LAfter: ID3RenderModelSurfaces;
+  LIndex, LFloors: Integer;
+  LReversed: TArray<Integer>;
+begin
+  Assert.IsTrue(Supports(FScenes.FindProcModel('_area0'), ID3RenderModelSurfaces, LBefore));
+  LFloors := 0;
+  for LIndex := 0 to LBefore.NumSurfaces - 1 do
+    if LBefore.Surface(LIndex).MaterialName = SFloor then
+      Inc(LFloors);
+  Assert.IsTrue(LFloors > 0);
+  // a two sided lit material: FinishSurfaces adds a reversed copy of each of its surfaces, after the others
+  LInfo := TD3FakeMaterials.Info(SFloor, D3_SS_OPAQUE, TD3MaterialCoverage.Opaque);
+  LInfo.ShouldCreateBackSides := True;
+  FMaterialsObject.SetMaterial(LInfo);
+  Assert.IsTrue(FWorld.InitFromMap('maps/rooms'));
+  Assert.IsTrue(Supports(FScenes.FindProcModel('_area0'), ID3RenderModelSurfaces, LAfter));
+  Assert.AreEqual(LBefore.NumSurfaces + LFloors, LAfter.NumSurfaces);
+  for LIndex := LBefore.NumSurfaces to LAfter.NumSurfaces - 1 do
+  begin
+    Assert.AreEqual(string(SFloor), string(LAfter.Surface(LIndex).MaterialName));
+    Assert.IsTrue(LAfter.Surface(LIndex).NumIndexes > 0);
+  end;
+  // the indexes of a back side: the first two of every triangle swapped
+  LReversed := TD3ProcAreaModel.ReverseTriangles([0, 1, 2, 3, 4, 5]);
+  Assert.AreEqual(6, Integer(Length(LReversed)));
+  for LIndex := 0 to 5 do
+    Assert.AreEqual(REVERSED[LIndex], LReversed[LIndex]);
 end;
 
 procedure TTestD3RenderFrontend.DovrebbeAccumulareLOffsetDelSortInSingolaPrecisione;

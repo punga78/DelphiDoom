@@ -37,6 +37,10 @@ type
     [TestCase('due cubi uno fuori', 'two_cubes')]
     [TestCase('quadrato verso la luce', 'quad_front')]
     [TestCase('quadrato di spalle', 'quad_back')]
+    [TestCase('quadrato rovesciato (lato posteriore)', 'quad_reversed')]
+    [TestCase('cubo md5 in posa', 'md5_cube_posed')]
+    [TestCase('md5 con vertici separati dalla posa', 'md5_split')]
+    [TestCase('md5 con texture specchiata', 'md5_mirror')]
     procedure DovrebbeDareLeRigheDelCpp(const AName: string);
     [Test]
     procedure DovrebbeChiudereIlVolumeDelCubo;
@@ -51,7 +55,9 @@ uses
   DelphiDoom.D3Render.Geometry.Types, DelphiDoom.D3Render.TriSurface.Intf, DelphiDoom.D3Render.SurfaceCleanup.Intf,
   DelphiDoom.D3Render.InteractionCull,
   DelphiDoom.D3Render.LightTrisBuilder, DelphiDoom.D3Render.TurboShadowBuilder,
-  DelphiDoom.D3Render.ShadowVolumeBuilder, DelphiDoom.D3Render.ModelsSurfaceCleanup;
+  DelphiDoom.D3Render.ShadowVolumeBuilder, DelphiDoom.D3Render.ModelsSurfaceCleanup,
+  DelphiDoom.Models.Static.Types, DelphiDoom.Models.Static.Deform.Types, DelphiDoom.Models.Static.DeformBuilder,
+  DelphiDoom.D3Render.DeformedSurface, DelphiDoom.D3Render.ProcAreaModel;
 
 const
   DATA_PATH = '..\..\..\..\Tests\Data\D3Render\shadow';
@@ -63,7 +69,10 @@ type
     EntityOrigin: TGeoVec3;
     Quarter: Integer;
     BackFaces: Boolean;
+    Reverse: Boolean;
+    Deform: Boolean;
     Verts: TArray<TD3SourceVertex>;
+    Posed: TArray<TGeoVec3>;
     Indexes: TArray<Integer>;
   end;
 
@@ -83,6 +92,7 @@ var
   LLine: string;
   LParts: TArray<string>;
   LVerts: TList<TD3SourceVertex>;
+  LPosed: TList<TGeoVec3>;
   LIndexes: TList<Integer>;
   LVertex: TD3SourceVertex;
 begin
@@ -91,6 +101,7 @@ begin
   Result.Light.Axis := TGeoMat3.Identity;
   LLines := TStringList.Create;
   LVerts := TList<TD3SourceVertex>.Create;
+  LPosed := TList<TGeoVec3>.Create;
   LIndexes := TList<Integer>.Create;
   try
     LLines.LoadFromFile(AFileName);
@@ -112,6 +123,12 @@ begin
       end
       else if LParts[0] = 'backfaces' then
         Result.BackFaces := LParts[1] <> '0'
+      else if LParts[0] = 'reverse' then
+        Result.Reverse := LParts[1] <> '0'
+      else if LParts[0] = 'deform' then
+        Result.Deform := LParts[1] <> '0'
+      else if LParts[0] = 'p' then
+        LPosed.Add(TGeoVec3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3])))
       else if LParts[0] = 'v' then
       begin
         LVertex.Xyz := TGeoVec3.Make(Num(LParts[1]), Num(LParts[2]), Num(LParts[3]));
@@ -127,9 +144,11 @@ begin
       end;
     end;
     Result.Verts := LVerts.ToArray;
+    Result.Posed := LPosed.ToArray;
     Result.Indexes := LIndexes.ToArray;
   finally
     LIndexes.Free;
+    LPosed.Free;
     LVerts.Free;
     LLines.Free;
   end;
@@ -213,6 +232,31 @@ begin
   ALines.Add(IndexesText('IDX', AVolume.Indexes));
 end;
 
+// the deform info on the reference pose and the surface of the pose, as TD3Md5RenderModel makes them
+function DeformedSurface(const AScenario: TScenario; const ALines: TStrings): ID3TriSurface;
+var
+  LVerts: TArray<TStaticDrawVert>;
+  LInfo: TStaticDeformInfo;
+  LIndex: Integer;
+begin
+  SetLength(LVerts, Length(AScenario.Verts));
+  for LIndex := 0 to High(LVerts) do
+  begin
+    LVerts[LIndex].Clear;
+    LVerts[LIndex].Xyz.X := AScenario.Verts[LIndex].Xyz.X;
+    LVerts[LIndex].Xyz.Y := AScenario.Verts[LIndex].Xyz.Y;
+    LVerts[LIndex].Xyz.Z := AScenario.Verts[LIndex].Xyz.Z;
+    LVerts[LIndex].St.X := AScenario.Verts[LIndex].S;
+    LVerts[LIndex].St.Y := AScenario.Verts[LIndex].T;
+  end;
+  LInfo := TStaticDeformBuilder.Build(LVerts, AScenario.Indexes, False);
+  ALines.Add(Format('DEFORM %d %d %d %d %d %d', [LInfo.NumSourceVerts, LInfo.NumOutputVerts, LInfo.NumIndexes,
+    Length(LInfo.SilEdges), LInfo.NumMirroredVerts, LInfo.NumDupVerts]));
+  ALines.Add(IndexesText('MIRROR', LInfo.MirroredVerts));
+  ALines.Add(IndexesText('DUP', LInfo.DupVerts));
+  Result := TD3DeformedSurface.Make(LInfo, TD3DeformedSurface.SilEdges(LInfo), AScenario.Posed);
+end;
+
 procedure RunScenario(const AScenario: TScenario; const ALines: TStrings; out ACpuVolume: TD3ShadowVolume);
 var
   LLight: TD3RenderLightLocal;
@@ -250,8 +294,16 @@ begin
       LAxis := LAxis * TGeoMat3.Make(0, 1, 0, -1, 0, 0, 0, 0, 1);
     LMatrix := TD3Transform.AxisToModelMatrix(LAxis, AScenario.EntityOrigin);
 
-    LCleanup := TD3ModelsSurfaceCleanup.Create(nil);
-    LTri := LCleanup.Cleanup(AScenario.Verts, AScenario.Indexes);
+    if AScenario.Deform then
+      LTri := DeformedSurface(AScenario, ALines)
+    else
+    begin
+      LCleanup := TD3ModelsSurfaceCleanup.Create(nil);
+      if AScenario.Reverse then
+        LTri := LCleanup.Cleanup(AScenario.Verts, TD3ProcAreaModel.ReverseTriangles(AScenario.Indexes))
+      else
+        LTri := LCleanup.Cleanup(AScenario.Verts, AScenario.Indexes);
+    end;
     LEdges := LTri.SilEdges;
     ALines.Add(Format('CLEAN %d %d %d %d', [LTri.NumVerts, LTri.NumIndexes, Length(LEdges), Ord(LTri.PerfectHull)]));
     ALines.Add(IndexesText('IDX', LTri.Indexes));
