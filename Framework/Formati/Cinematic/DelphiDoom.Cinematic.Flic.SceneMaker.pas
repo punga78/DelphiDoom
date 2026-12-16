@@ -30,13 +30,16 @@ implementation
 uses
   DelphiDoom.Cinematic.Types, DelphiDoom.Cinematic.Flic.SceneFactory;
 
+const
+  STheSourceOfTheSceneMakerIsNil = 'The source of the scene maker is nil';
+
 { TFlicSceneMaker }
 
 constructor TFlicSceneMaker.Create(const ASource: IFlicSource);
 begin
   inherited Create;
   if not Assigned(ASource) then
-    raise ECinematicException.Create('The source of the scene maker is nil');
+    raise ECinematicException.Create(STheSourceOfTheSceneMakerIsNil);
   FSource := ASource;
 end;
 

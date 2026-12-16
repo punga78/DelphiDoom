@@ -127,6 +127,7 @@ uses
   System.SysUtils;
 
 const
+  STheImageFormatIsNotValid = 'The image format is not valid';
   // Worst case of the stream apart from the entropy coded data: SOI, JFIF,
   // two quantization tables, frame header, four Huffman tables, scan header,
   // EOI
@@ -248,7 +249,7 @@ begin
   if not Assigned(APixels) then
     raise EArgumentNilException.Create('APixels');
   if not IsValidFormat(AWidth, AHeight, AComponents) then
-    raise EArgumentOutOfRangeException.Create('The image format is not valid');
+    raise EArgumentOutOfRangeException.Create(STheImageFormatIsNotValid);
 
   FPixels := APixels;
   FWidth := AWidth;

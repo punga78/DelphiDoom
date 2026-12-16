@@ -47,6 +47,9 @@ implementation
 uses
   DelphiDoom.Wad.Dll.ClientCheck, DelphiDoom.Wad.Dll.ClientSource;
 
+const
+  STheSourceWasNotMadeByTheWAD = 'The source was not made by the WAD DLL client';
+
 class function TWadDllClientBuilder.PointerOf(const AData: TBytes): Pointer;
 begin
   if Length(AData) > 0 then
@@ -149,7 +152,7 @@ end;
 procedure TWadDllClientBuilder.LoadFrom(const ASource: IWadSource);
 begin
   if not (ASource is TWadDllClientSource) then
-    raise EWadException.Create('The source was not made by the WAD DLL client');
+    raise EWadException.Create(STheSourceWasNotMadeByTheWAD);
   TWadDllClientCheck.Check(FDll, FBuilder.LoadFrom((ASource as TWadDllClientSource).DllSource));
 end;
 

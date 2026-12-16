@@ -41,6 +41,9 @@ implementation
 uses
   DelphiDoom.Wad.Dll.ClientCheck;
 
+const
+  SLumpDoesNotExistInIt = 'Lump %d does not exist in %s (it has %d)';
+
 { TWadDllClientSource }
 
 constructor TWadDllClientSource.Create(const ADll: IWadDll; const ASource: IWadDllSource);
@@ -86,7 +89,7 @@ end;
 function TWadDllClientSource.GetEntry(AIndex: Integer): TWadEntry;
 begin
   if (AIndex < 0) or (AIndex >= Length(FEntries)) then
-    raise EWadException.CreateFmt('Lump %d does not exist in %s (it has %d)',
+    raise EWadException.CreateFmt(SLumpDoesNotExistInIt,
       [AIndex, FName, Length(FEntries)]);
   Result := FEntries[AIndex];
 end;

@@ -34,6 +34,9 @@ type
 
 implementation
 
+const
+  SSkinNumber = 'Skin number %d';
+
 function TQ3SkinShaderResolver.Resolve(const AModel: IMd3Model; const ASkin: IQ3Skin;
   const ASkinNumber: Integer): TArray<AnsiString>;
 var
@@ -44,7 +47,7 @@ begin
   if not Assigned(AModel) then
     raise EArgumentNilException.Create('AModel');
   if ASkinNumber < 0 then
-    raise EArgumentOutOfRangeException.CreateFmt('Skin number %d', [ASkinNumber]);
+    raise EArgumentOutOfRangeException.CreateFmt(SSkinNumber, [ASkinNumber]);
   SetLength(Result, AModel.NumSurfaces);
   for LIndex := 0 to AModel.NumSurfaces - 1 do
   begin

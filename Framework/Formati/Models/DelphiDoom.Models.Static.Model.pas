@@ -60,6 +60,9 @@ type
 
 implementation
 
+const
+  SSurfaceDoesNotExistSurfaces = 'Surface %d does not exist (%d surfaces)';
+
 { TStaticModel }
 
 constructor TStaticModel.Create(const AName: string);
@@ -123,7 +126,7 @@ end;
 function TStaticModel.GetSurface(const AIndex: Integer): TStaticSurface;
 begin
   if (AIndex < 0) or (AIndex > High(FSurfaces)) then
-    raise EArgumentOutOfRangeException.CreateFmt('Surface %d does not exist (%d surfaces)',
+    raise EArgumentOutOfRangeException.CreateFmt(SSurfaceDoesNotExistSurfaces,
       [AIndex, Length(FSurfaces)]);
   Result := FSurfaces[AIndex];
 end;

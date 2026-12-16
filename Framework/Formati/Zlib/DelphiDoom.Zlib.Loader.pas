@@ -36,6 +36,10 @@ type
 
 implementation
 
+const
+  SDoesNotExport = '%s does not export %s';
+  SCannotLoad = 'Cannot load %s: %s';
+
 { TZlibLoader }
 
 constructor TZlibLoader.Create(const ALibraryName: string);
@@ -48,12 +52,12 @@ begin
 
   FHandle := LoadLibrary(PChar(FLibraryName));
   if FHandle = 0 then
-    raise EZlibException.CreateFmt('Cannot load %s: %s',
+    raise EZlibException.CreateFmt(SCannotLoad,
       [FLibraryName, SysErrorMessage(GetLastError)]);
 
   LCreate := TDDZlibCreate(GetProcAddress(FHandle, DDZLIB_CREATE_EXPORT));
   if not Assigned(LCreate) then
-    raise EZlibException.CreateFmt('%s does not export %s',
+    raise EZlibException.CreateFmt(SDoesNotExport,
       [FLibraryName, DDZLIB_CREATE_EXPORT]);
 
   LCode := LCreate(FZlib);

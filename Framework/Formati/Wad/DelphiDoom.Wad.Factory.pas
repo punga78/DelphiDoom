@@ -50,6 +50,8 @@ uses
   DelphiDoom.Wad.Pak.PathResolver;
 
 const
+  STheDirectoryDoesNotReadLumps = 'The directory does not read lumps';
+  STheDirectoryDoesNotSearchByName = 'The directory does not search by name';
   SNoSuchPath = 'The path %s does not exist';
   SUnknownContainer = '%s is not a WAD, a PAK or a ZIP';
 
@@ -119,13 +121,13 @@ end;
 class function TWadFactory.CreateFinder(const ADirectory: IWadDirectory): IWadFinder;
 begin
   if not Supports(ADirectory, IWadFinder, Result) then
-    raise EWadException.Create('The directory does not search by name');
+    raise EWadException.Create(STheDirectoryDoesNotSearchByName);
 end;
 
 class function TWadFactory.CreateReader(const ADirectory: IWadDirectory): ILumpReader;
 begin
   if not Supports(ADirectory, ILumpReader, Result) then
-    raise EWadException.Create('The directory does not read lumps');
+    raise EWadException.Create(STheDirectoryDoesNotReadLumps);
 end;
 
 class function TWadFactory.CreateCache(const AReader: ILumpReader): ILumpCache;

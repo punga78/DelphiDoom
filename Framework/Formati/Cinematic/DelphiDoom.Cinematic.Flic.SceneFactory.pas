@@ -40,6 +40,9 @@ uses
   DelphiDoom.Cinematic.Types, DelphiDoom.Cinematic.Flic.Factory, DelphiDoom.Cinematic.Flic.Scene,
   DelphiDoom.Cinematic.Flic.FolderSource, DelphiDoom.Cinematic.Flic.SceneMaker;
 
+const
+  STheSourceOfTheScenesIsNil = 'The source of the scenes is nil';
+
 { TFlicSceneFactory }
 
 class function TFlicSceneFactory.CreateSceneFromBytes(const AName: string; const ABytes: TBytes;
@@ -55,7 +58,7 @@ var
   LBytes: TBytes;
 begin
   if not Assigned(ASource) then
-    raise ECinematicException.Create('The source of the scenes is nil');
+    raise ECinematicException.Create(STheSourceOfTheScenesIsNil);
   if not ASource.TryRead(AName, LBytes) then
     Exit(nil);
   Result := CreateSceneFromBytes(AName, LBytes, AOptions, AAudio);

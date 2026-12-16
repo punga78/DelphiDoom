@@ -61,6 +61,7 @@ uses
   DelphiDoom.Wad.Name;
 
 const
+  SInvalidLumpName = 'Invalid lump name "%s"';
   SBadLumpIndex = 'Lump %d does not exist (there are %d)';
   DATA_ALIGNMENT = 4;
 
@@ -129,7 +130,7 @@ var
 begin
   CheckIndex(AIndex, FLumps.Count);
   if not TWadLumpName.IsValid(AName) then
-    raise EWadException.CreateFmt('Invalid lump name "%s"', [AName]);
+    raise EWadException.CreateFmt(SInvalidLumpName, [AName]);
   LLump.Name := TWadLumpName.UpperCase(AName);
   LLump.Data := Copy(AData);
   FLumps.Insert(AIndex, LLump);
@@ -151,7 +152,7 @@ var
 begin
   CheckIndex(AIndex, FLumps.Count - 1);
   if not TWadLumpName.IsValid(AName) then
-    raise EWadException.CreateFmt('Invalid lump name "%s"', [AName]);
+    raise EWadException.CreateFmt(SInvalidLumpName, [AName]);
   LLump := FLumps[AIndex];
   LLump.Name := TWadLumpName.UpperCase(AName);
   FLumps[AIndex] := LLump;
@@ -192,7 +193,7 @@ begin
     LLump.Name := ASource.Entries[LIndex].Name;
     LLump.Data := ASource.ReadEntry(LIndex);
     if not TWadLumpName.IsValid(LLump.Name) then
-      raise EWadException.CreateFmt('Invalid lump name "%s"', [LLump.Name]);
+      raise EWadException.CreateFmt(SInvalidLumpName, [LLump.Name]);
     FLumps.Add(LLump);
   end;
 end;

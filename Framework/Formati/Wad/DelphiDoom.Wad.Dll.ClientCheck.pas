@@ -36,6 +36,9 @@ implementation
 uses
   DelphiDoom.Wad.Types, DelphiDoom.Wad.Dll.Text;
 
+const
+  SWADDLL = 'WAD DLL (%d): %s';
+
 { TWadDllClientCheck }
 
 class procedure TWadDllClientCheck.Check(const ADll: IWadDll; ACode: Integer);
@@ -59,7 +62,7 @@ begin
     WADDLL_ERR_FOREIGN_OBJECT: LMessage := 'The object was not made by this DLL ' + LMessage;
     WADDLL_ERR_INVALID_ARGUMENT: LMessage := 'Invalid argument ' + LMessage;
   end;
-  raise EWadException.CreateFmt('WAD DLL (%d): %s', [ACode, Trim(LMessage)]);
+  raise EWadException.CreateFmt(SWADDLL, [ACode, Trim(LMessage)]);
 end;
 
 class function TWadDllClientCheck.Text(const ADll: IWadDll; const AFetch: TWadDllTextFetch): string;
