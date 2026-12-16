@@ -349,10 +349,6 @@ uses
   sv_save,
   z_zone;
 
-var
-  // given by the composition root
-  m_screenshot_ref: IEngineScreenshot = nil;
-
 type
   menupos_t = record
     x, y: integer;
@@ -366,6 +362,20 @@ type
   TMenuLocalRoutines = class sealed
   public
     class var
+      // given by the composition root (M_ConfigureScreenshot)
+      m_screenshot_ref: IEngineScreenshot;
+      // given by the composition root (M_ConfigureRendererMenu)
+      m_renderermenu_ref: IEngineRendererMenu;
+      // given by the composition root (M_ConfigureDisplayModes)
+      menu_displaymodes: IDisplayModeCatalog;
+      // ...and here is the message string!
+      messageString: string;
+      gammamsg: array[0..GAMMASIZE - 1] of string;
+      arrowname: array[0..1] of string;
+      // old save description before edit
+      saveOldString: string;
+      savegamestrings: array[0..9] of string;
+      endstring: string;
       // temp for screenblocks (0-9)
       m_screensize: integer;
       // -1 = no quicksave slot picked!
@@ -598,7 +608,7 @@ type
 //==============================================================================
 class procedure TMenuRoutines.M_ConfigureScreenshot(const AScreenshot: IEngineScreenshot);
 begin
-  m_screenshot_ref := AScreenshot;
+  TMenuLocalRoutines.m_screenshot_ref := AScreenshot;
 end;
 
 //==============================================================================
@@ -608,14 +618,10 @@ end;
 //==============================================================================
 class function TMenuLocalRoutines.M_Screenshot: IEngineScreenshot;
 begin
-  if m_screenshot_ref = nil then
+  if TMenuLocalRoutines.m_screenshot_ref = nil then
     I_Error('M_ConfigureScreenshot() was not called: the screenshots are missing');
-  result := m_screenshot_ref;
+  result := TMenuLocalRoutines.m_screenshot_ref;
 end;
-
-var
-  // given by the composition root (M_ConfigureRendererMenu)
-  m_renderermenu_ref: IEngineRendererMenu = nil;
 
 //==============================================================================
 //
@@ -624,7 +630,7 @@ var
 //==============================================================================
 class procedure TMenuRoutines.M_ConfigureRendererMenu(const ARendererMenu: IEngineRendererMenu);
 begin
-  m_renderermenu_ref := ARendererMenu;
+  TMenuLocalRoutines.m_renderermenu_ref := ARendererMenu;
 end;
 
 //==============================================================================
@@ -634,14 +640,10 @@ end;
 //==============================================================================
 class function TMenuLocalRoutines.M_RendererMenu: IEngineRendererMenu;
 begin
-  if not Assigned(m_renderermenu_ref) then
+  if not Assigned(TMenuLocalRoutines.m_renderermenu_ref) then
     I_Error('M_ConfigureRendererMenu() was not called: the options of the renderer are missing');
-  Result := m_renderermenu_ref;
+  Result := TMenuLocalRoutines.m_renderermenu_ref;
 end;
-
-var
-  // given by the composition root (M_ConfigureDisplayModes)
-  menu_displaymodes: IDisplayModeCatalog = nil;
 
 //==============================================================================
 //
@@ -650,7 +652,7 @@ var
 //==============================================================================
 class procedure TMenuRoutines.M_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
 begin
-  menu_displaymodes := ACatalog;
+  TMenuLocalRoutines.menu_displaymodes := ACatalog;
 end;
 
 //==============================================================================
@@ -660,27 +662,14 @@ end;
 //==============================================================================
 class function TMenuLocalRoutines.M_DisplayModes: IDisplayModeCatalog;
 begin
-  if menu_displaymodes = nil then
+  if TMenuLocalRoutines.menu_displaymodes = nil then
     I_Error('M_ConfigureDisplayModes() was not called: the display modes are missing');
-  result := menu_displaymodes;
+  result := TMenuLocalRoutines.menu_displaymodes;
 end;
 
 
-var
-
-// ...and here is the message string!
-  messageString: string;
-
 const
   SAVESTRINGSIZE = 24;
-
-var
-  gammamsg: array[0..GAMMASIZE - 1] of string;
-
-  arrowname: array[0..1] of string;
-
-// old save description before edit
-  saveOldString: string;
 
 const
   SKULLXOFF = -28;
@@ -693,10 +682,6 @@ const
   LINECHARYOFF = 0;
   LINEHEIGHT = 20;
   LINEHEIGHT2 = 8;
-
-var
-  savegamestrings: array[0..9] of string;
-  endstring: string;
 
 //==============================================================================
 // M_DrawThermo
@@ -741,7 +726,7 @@ class procedure TMenuLocalRoutines.M_StartMessage(const str: string; routine: Pm
 begin
   TMenuLocalRoutines.messageLastMenuActive := TMenuRoutines.menuactive;
   TMenuLocalRoutines.messageToPrint := 1;
-  messageString := str;
+  TMenuLocalRoutines.messageString := str;
   if Assigned(routine) then
     @TMenuLocalRoutines.messageRoutine := @routine
   else
@@ -1204,10 +1189,6 @@ type
     main_end
   );
 
-var
-  MainMenu: array[0..5] of menuitem_t;
-  MainDef: menu_t;
-
 type
 //
 // EPISODE SELECT
@@ -1219,10 +1200,6 @@ type
     mclass_random,
     mclass_end
   );
-
-var
-  ClassMenu: array[0..4] of menuitem_t;
-  ClassDef: menu_t;
 
 type
 //
@@ -1237,10 +1214,6 @@ type
     newg_end
   );
 
-var
-  NewGameMenu: array[0..Ord(newg_end) - 1] of menuitem_t;
-  NewDef: menu_t;
-
 type
 //
 // GAME FILES MENU
@@ -1250,10 +1223,6 @@ type
     gf_savegame,
     gf_end
   );
-
-var
-  GameFilesMenu: array[0..Ord(gf_end) - 1] of menuitem_t;
-  GameFilesDef: menu_t;
 
 type
 //
@@ -1269,10 +1238,6 @@ type
     opt_end
   );
 
-var
-  OptionsMenu: array[0..Ord(opt_end) - 1] of menuitem_t;
-  OptionsDef: menu_t;
-
 // GENERAL MENU
 type
   optionsgeneral_e = (
@@ -1284,10 +1249,6 @@ type
     option_empty2,
     optgen_end
   );
-
-var
-  OptionsGeneralMenu: array[0..Ord(optgen_end) - 1] of menuitem_t;
-  OptionsGeneralDef: menu_t;
 
 // DISPLAY MENU
 type
@@ -1304,10 +1265,6 @@ type
     optdisp_end
   );
 
-var
-  OptionsDisplayMenu: array[0..Ord(optdisp_end) - 1] of menuitem_t;
-  OptionsDisplayDef: menu_t;
-
 // DISPLAY DETAIL MENU
 type
   optionsdisplaydetail_e = (
@@ -1318,10 +1275,6 @@ type
     optdispdetail_end
   );
 
-var
-  OptionsDisplayDetailMenu: array[0..Ord(optdispdetail_end) - 1] of menuitem_t;
-  OptionsDisplayDetailDef: menu_t;
-
 type
   optionsdisplayvideomode_e = (
     odm_fullscreen,
@@ -1331,10 +1284,6 @@ type
     odm_setvideomode,
     optdispvideomode_end
   );
-
-var
-  OptionsDisplayVideoModeMenu: array[0..Ord(optdispvideomode_end) - 1] of menuitem_t;
-  OptionsDisplayVideoModeDef: menu_t;
 
 // DISPLAY APPEARANCE MENU
 type
@@ -1347,10 +1296,6 @@ type
     optdispappearance_end
   );
 
-var
-  OptionsDisplayAppearanceMenu: array[0..Ord(optdispappearance_end) - 1] of menuitem_t;
-  OptionsDisplayAppearanceDef: menu_t;
-
 // DISPLAY AUTOMAP MENU
 type
   optionsdisplayautomap_e = (
@@ -1362,10 +1307,6 @@ type
     od_automap_empty1,
     optdispautomap_end
   );
-
-var
-  OptionsDisplayAutomapMenu: array[0..Ord(optdispautomap_end) - 1] of menuitem_t;
-  OptionsDisplayAutomapDef: menu_t;
 
 // DISPLAY ADVANCED MENU
 type
@@ -1393,10 +1334,6 @@ type
     optdispadvanced_end
   );
 
-var
-  OptionsDisplayAdvancedMenu: array[0..Ord(optdispadvanced_end) - 1] of menuitem_t;
-  OptionsDisplayAdvancedDef: menu_t;
-
 // DISPLAY ASPECT RATIO MENU
 type
   optionsdisplayaspectratio_e = (
@@ -1406,10 +1343,6 @@ type
     oda_intermissionaspect,
     optdispaspect_end
   );
-
-var
-  OptionsDisplayAspectRatioMenu: array[0..Ord(optdispaspect_end) - 1] of menuitem_t;
-  OptionsDisplayAspectRatioDef: menu_t;
 
 //
 // DISPLAY CAMERA MENU
@@ -1425,10 +1358,6 @@ type
     odc_filler6,
     optdispcamera_end
   );
-
-var
-  OptionsDisplayCameraMenu: array[0..Ord(optdispcamera_end) - 1] of menuitem_t;
-  OptionsDisplayCameraDef: menu_t;
 
 {$IFNDEF OPENGL}
 type
@@ -1448,9 +1377,6 @@ type
     ol_lightmap_end
   );
 
-var
-  OptionsLightmapMenu: array[0..Ord(ol_lightmap_end) - 1] of menuitem_t;
-  OptionsLightmapDef: menu_t;
 {$ENDIF}
 
 type
@@ -1462,10 +1388,6 @@ type
     ou_interpolatepolyobjs,
     ou_uncapped_end
   );
-
-var
-  OptionsUncappedFrameRateMenu: array[0..Ord(ou_uncapped_end) - 1] of menuitem_t;
-  OptionsUncappedFrameRateDef: menu_t;
 
 // DISPLAY 32 BIT RENDERING MENU
 type
@@ -1479,10 +1401,6 @@ type
     od_flatfiltering,
     optdisp32bit_end
   );
-
-var
-  OptionsDisplay32bitMenu: array[0..Ord(optdisp32bit_end) - 1] of menuitem_t;
-  OptionsDisplay32bitDef: menu_t;
 
 {$IFDEF OPENGL}
 // DISPLAY OPENGL RENDERING MENU
@@ -1507,10 +1425,6 @@ type
     optdispopengl_end
   );
 
-var
-  OptionsDisplayOpenGLMenu: array[0..Ord(optdispopengl_end) - 1] of menuitem_t;
-  OptionsDisplayOpenGLDef: menu_t;
-
 // OpenGL Models
 type
   optionsopenglmodels_e = (
@@ -1519,10 +1433,6 @@ type
     od_glm_precachemodeltextures,
     optglmodels_end
   );
-
-var
-  OptionsDisplayOpenGLModelsMenu: array[0..Ord(optglmodels_end) - 1] of menuitem_t;
-  OptionsDisplayOpenGLModelsDef: menu_t;
 
 // OpenGL Voxels
 type
@@ -1535,10 +1445,6 @@ type
     optglvoxels_end
   );
 
-var
-  OptionsDisplayOpenGLVoxelsMenu: array[0..Ord(optglvoxels_end) - 1] of menuitem_t;
-  OptionsDisplayOpenGLVoxelsDef: menu_t;
-
 // OpenGL Texture Filtering
 type
   optionsopenglfilter_e = (
@@ -1547,10 +1453,6 @@ type
     od_glf_linear_hud,
     optglfilter_end
   );
-
-var
-  OptionsDisplayOpenGLFilterMenu: array[0..Ord(optglfilter_end) - 1] of menuitem_t;
-  OptionsDisplayOpenGLFilterDef: menu_t;
 
 // OpenGL Fog Options
 type
@@ -1566,9 +1468,6 @@ type
     optglfog_end
   );
 
-var
-  OptionsDisplayOpenGLFogMenu: array[0..Ord(optglfog_end) - 1] of menuitem_t;
-  OptionsDisplayOpenGLFogDef: menu_t;
 {$ENDIF}
 
 type
@@ -1580,34 +1479,19 @@ type
     read1_end
   );
 
-var
-  ReadMenu1: array[0..0] of menuitem_t;
-  ReadDef1: menu_t;
-
 type
   read_e2 = (
     rdthsempty2,
     read2_end
   );
 
-var
-  ReadMenu2: array[0..0] of menuitem_t;
-  ReadDef2: menu_t;
-
 //  https://www.doomworld.com/forum/topic/111465-boom-extended-help-screens-an-undocumented-feature/
 // JVAL 20200122 - Extended help screens
-var
-  extrahelpscreens_idx: integer = -1;
-
 type
   read_ext = (
     rdthsemptyext,
     readext_end
   );
-
-var
-  ReadMenuExt: array[0..0] of menuitem_t;
-  ReadDefExt: menu_t;
 
 type
 //
@@ -1623,10 +1507,6 @@ type
     sound_end
   );
 
-var
-  SoundMenu: array[0..Ord(sound_end) - 1] of menuitem_t;
-  SoundDef: menu_t;
-
 type
 //
 // SOUND VOLUME MENU
@@ -1638,10 +1518,6 @@ type
     sfx_empty2,
     soundvol_end
   );
-
-var
-  SoundVolMenu: array[0..Ord(soundvol_end) - 1] of menuitem_t;
-  SoundVolDef: menu_t;
 
 type
 //
@@ -1656,10 +1532,6 @@ type
     cmp_decorate_as_actordef,
     cmp_end
   );
-
-var
-  CompatibilityMenu: array[0..Ord(cmp_end) - 1] of menuitem_t;
-  CompatibilityDef: menu_t;
 
 type
 //
@@ -1676,10 +1548,6 @@ type
     ctrl_keybindings,
     ctrl_end
   );
-
-var
-  ControlsMenu: array[0..Ord(ctrl_end) - 1] of menuitem_t;
-  ControlsDef: menu_t;
 
 type
 //
@@ -1700,10 +1568,6 @@ type
     sens_empty9,
     sens_end
   );
-
-var
-  SensitivityMenu: array[0..Ord(sens_end) - 1] of menuitem_t;
-  SensitivityDef: menu_t;
 
 type
 //
@@ -1751,15 +1615,122 @@ type
     kb_end
   );
 
-var
-  KeyBindingsMenu1: array[0..Ord(kb_lookup) - 1] of menuitem_t;
-  KeyBindingsDef1: menu_t;
-  KeyBindingsMenu2: array[0..Ord(kb_weapon0) - Ord(kb_lookup) - 1] of menuitem_t;
-  KeyBindingsDef2: menu_t;
-  KeyBindingsMenu3: array[0..Ord(kb_am_gobigkey) - Ord(kb_weapon0) - 1] of menuitem_t;
-  KeyBindingsDef3: menu_t;
-  KeyBindingsMenu4: array[0..Ord(kb_end) - Ord(kb_am_gobigkey) - 1] of menuitem_t;
-  KeyBindingsDef4: menu_t;
+type
+//
+// SYSTEM  MENU
+//
+  system_e = (
+    sys_safemode,
+    sys_usemmx,
+    sys_criticalcpupriority,
+    sys_usemultithread,
+    sys_screenshottype,
+    sys_end
+  );
+
+{$IFDEF OPENGL}
+const
+  NUMFOGDENSITIES = 20;
+{$ENDIF}
+
+type
+  /// <summary>Data of the unit only: the items and the definitions of the menus (issue #277)</summary>
+  TMenuDefinitions = class sealed
+  public
+    class var
+      MainMenu: array[0..5] of menuitem_t;
+      MainDef: menu_t;
+      ClassMenu: array[0..4] of menuitem_t;
+      ClassDef: menu_t;
+      NewGameMenu: array[0..Ord(newg_end) - 1] of menuitem_t;
+      NewDef: menu_t;
+      GameFilesMenu: array[0..Ord(gf_end) - 1] of menuitem_t;
+      GameFilesDef: menu_t;
+      OptionsMenu: array[0..Ord(opt_end) - 1] of menuitem_t;
+      OptionsDef: menu_t;
+      OptionsGeneralMenu: array[0..Ord(optgen_end) - 1] of menuitem_t;
+      OptionsGeneralDef: menu_t;
+      OptionsDisplayMenu: array[0..Ord(optdisp_end) - 1] of menuitem_t;
+      OptionsDisplayDef: menu_t;
+      OptionsDisplayDetailMenu: array[0..Ord(optdispdetail_end) - 1] of menuitem_t;
+      OptionsDisplayDetailDef: menu_t;
+      OptionsDisplayVideoModeMenu: array[0..Ord(optdispvideomode_end) - 1] of menuitem_t;
+      OptionsDisplayVideoModeDef: menu_t;
+      OptionsDisplayAppearanceMenu: array[0..Ord(optdispappearance_end) - 1] of menuitem_t;
+      OptionsDisplayAppearanceDef: menu_t;
+      OptionsDisplayAutomapMenu: array[0..Ord(optdispautomap_end) - 1] of menuitem_t;
+      OptionsDisplayAutomapDef: menu_t;
+      OptionsDisplayAdvancedMenu: array[0..Ord(optdispadvanced_end) - 1] of menuitem_t;
+      OptionsDisplayAdvancedDef: menu_t;
+      OptionsDisplayAspectRatioMenu: array[0..Ord(optdispaspect_end) - 1] of menuitem_t;
+      OptionsDisplayAspectRatioDef: menu_t;
+      OptionsDisplayCameraMenu: array[0..Ord(optdispcamera_end) - 1] of menuitem_t;
+      OptionsDisplayCameraDef: menu_t;
+{$IFNDEF OPENGL}
+      OptionsLightmapMenu: array[0..Ord(ol_lightmap_end) - 1] of menuitem_t;
+      OptionsLightmapDef: menu_t;
+{$ENDIF}
+      OptionsUncappedFrameRateMenu: array[0..Ord(ou_uncapped_end) - 1] of menuitem_t;
+      OptionsUncappedFrameRateDef: menu_t;
+      OptionsDisplay32bitMenu: array[0..Ord(optdisp32bit_end) - 1] of menuitem_t;
+      OptionsDisplay32bitDef: menu_t;
+{$IFDEF OPENGL}
+      OptionsDisplayOpenGLMenu: array[0..Ord(optdispopengl_end) - 1] of menuitem_t;
+      OptionsDisplayOpenGLDef: menu_t;
+      OptionsDisplayOpenGLModelsMenu: array[0..Ord(optglmodels_end) - 1] of menuitem_t;
+      OptionsDisplayOpenGLModelsDef: menu_t;
+      OptionsDisplayOpenGLVoxelsMenu: array[0..Ord(optglvoxels_end) - 1] of menuitem_t;
+      OptionsDisplayOpenGLVoxelsDef: menu_t;
+      OptionsDisplayOpenGLFilterMenu: array[0..Ord(optglfilter_end) - 1] of menuitem_t;
+      OptionsDisplayOpenGLFilterDef: menu_t;
+      OptionsDisplayOpenGLFogMenu: array[0..Ord(optglfog_end) - 1] of menuitem_t;
+      OptionsDisplayOpenGLFogDef: menu_t;
+{$ENDIF}
+      ReadMenu1: array[0..0] of menuitem_t;
+      ReadDef1: menu_t;
+      ReadMenu2: array[0..0] of menuitem_t;
+      ReadDef2: menu_t;
+      ReadMenuExt: array[0..0] of menuitem_t;
+      ReadDefExt: menu_t;
+      SoundMenu: array[0..Ord(sound_end) - 1] of menuitem_t;
+      SoundDef: menu_t;
+      SoundVolMenu: array[0..Ord(soundvol_end) - 1] of menuitem_t;
+      SoundVolDef: menu_t;
+      CompatibilityMenu: array[0..Ord(cmp_end) - 1] of menuitem_t;
+      CompatibilityDef: menu_t;
+      ControlsMenu: array[0..Ord(ctrl_end) - 1] of menuitem_t;
+      ControlsDef: menu_t;
+      SensitivityMenu: array[0..Ord(sens_end) - 1] of menuitem_t;
+      SensitivityDef: menu_t;
+      KeyBindingsMenu1: array[0..Ord(kb_lookup) - 1] of menuitem_t;
+      KeyBindingsDef1: menu_t;
+      KeyBindingsMenu2: array[0..Ord(kb_weapon0) - Ord(kb_lookup) - 1] of menuitem_t;
+      KeyBindingsDef2: menu_t;
+      KeyBindingsMenu3: array[0..Ord(kb_am_gobigkey) - Ord(kb_weapon0) - 1] of menuitem_t;
+      KeyBindingsDef3: menu_t;
+      KeyBindingsMenu4: array[0..Ord(kb_end) - Ord(kb_am_gobigkey) - 1] of menuitem_t;
+      KeyBindingsDef4: menu_t;
+      SystemMenu: array[0..Ord(sys_end) - 1] of menuitem_t;
+      SystemDef: menu_t;
+      LoadMenu: array[0..Ord(load_end) - 1] of menuitem_t;
+      LoadDef: menu_t;
+      SaveMenu: array[0..Ord(load_end) - 1] of menuitem_t;
+      SaveDef: menu_t;
+    const
+      // Typed constants the unit writes: the same data as the old variables with a value (issue #277)
+      extrahelpscreens_idx: integer = -1;
+      MenuPClass: pclass_t = PCLASS_FIGHTER;
+      msgstatus: array[0..1] of string = ('OFF', 'ON');
+      colordepths: array[boolean] of string = ('8bit', '32bit');
+{$IFNDEF OPENGL}
+      lightmapcolorintensityidx: integer = DEFLMCOLORSENSITIVITY div 8;
+{$ENDIF}
+{$IFDEF OPENGL}
+      fogdensities: array[0..NUMFOGDENSITIES - 1] of Integer = (
+        25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400, 425, 450, 475, 500
+      );
+{$ENDIF}
+  end;
 
 type
   bindinginfo_t = record
@@ -1900,7 +1871,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawBindings1;
 begin
-  M_DrawBindings(KeyBindingsDef1, 0, Ord(kb_lookup));
+  M_DrawBindings(TMenuDefinitions.KeyBindingsDef1, 0, Ord(kb_lookup));
 end;
 
 //==============================================================================
@@ -1910,7 +1881,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawBindings2;
 begin
-  M_DrawBindings(KeyBindingsDef2, Ord(kb_lookup), Ord(kb_weapon0));
+  M_DrawBindings(TMenuDefinitions.KeyBindingsDef2, Ord(kb_lookup), Ord(kb_weapon0));
 end;
 
 //==============================================================================
@@ -1949,7 +1920,7 @@ begin
         end;
     end;
 
-  M_DrawBindings(KeyBindingsDef3, Ord(kb_weapon0), Ord(kb_am_gobigkey));
+  M_DrawBindings(TMenuDefinitions.KeyBindingsDef3, Ord(kb_weapon0), Ord(kb_am_gobigkey));
 end;
 
 //==============================================================================
@@ -1959,7 +1930,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawBindings4;
 begin
-  M_DrawBindings(KeyBindingsDef4, Ord(kb_am_gobigkey), Ord(kb_end));
+  M_DrawBindings(TMenuDefinitions.KeyBindingsDef4, Ord(kb_am_gobigkey), Ord(kb_end));
 end;
 
 //==============================================================================
@@ -2019,29 +1990,6 @@ begin
   TMenuLocalRoutines.saveOldkey := KeyBindingsInfo[Ord(kb_am_gobigkey) + choice].pkey^;
 end;
 
-type
-//
-// SYSTEM  MENU
-//
-  system_e = (
-    sys_safemode,
-    sys_usemmx,
-    sys_criticalcpupriority,
-    sys_usemultithread,
-    sys_screenshottype,
-    sys_end
-  );
-
-var
-  SystemMenu: array[0..Ord(sys_end) - 1] of menuitem_t;
-  SystemDef: menu_t;
-
-var
-  LoadMenu: array[0..Ord(load_end) - 1] of menuitem_t;
-  LoadDef: menu_t;
-  SaveMenu: array[0..Ord(load_end) - 1] of menuitem_t;
-  SaveDef: menu_t;
-
 //==============================================================================
 //
 // M_ReadSaveStrings
@@ -2059,12 +2007,12 @@ begin
     TDelphiRoutines.ZeroMemory(@TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t));
     if TDelphiRoutines.fexists(THexenSaveRoutines.SV_GetSaveGameName(i)) then
     begin
-      savegamestrings[i] := THexenSaveRoutines.SV_GetSaveGameDescription(i);
-      LoadMenu[i].status := 1;
+      TMenuLocalRoutines.savegamestrings[i] := THexenSaveRoutines.SV_GetSaveGameDescription(i);
+      TMenuDefinitions.LoadMenu[i].status := 1;
       try
         TDelphiRoutines.fopen(handle, THexenSaveRoutines.SV_GetSaveGameName(i), fOpenReadOnly);
         try
-          seek(handle, Length(savegamestrings[i]) + Length(HXS_VERSION_TEXT) + 2);
+          seek(handle, Length(TMenuLocalRoutines.savegamestrings[i]) + Length(HXS_VERSION_TEXT) + 2);
           BlockRead(handle, TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t), numread);
           if numread <> SizeOf(menuscreenbuffer_t) then
             TDelphiRoutines.ZeroMemory(@TMenuLocalRoutines.savegameshots[i], SizeOf(menuscreenbuffer_t));
@@ -2076,7 +2024,7 @@ begin
       end;
     end
     else
-      LoadMenu[i].status := 0;
+      TMenuDefinitions.LoadMenu[i].status := 0;
   end;
 end;
 
@@ -2120,12 +2068,12 @@ begin
         screenshot.data[i] := aprox_black;
   end;
 
-  TVideoRoutines.V_DrawPatch(SHOT_X - 8, SHOT_Y + mnpos * Loaddef.itemheight + Loaddef.itemheight div 2 - 3, SCN_TMP, 'M_SSHOT', false);
+  TVideoRoutines.V_DrawPatch(SHOT_X - 8, SHOT_Y + mnpos * TMenuDefinitions.LoadDef.itemheight + TMenuDefinitions.LoadDef.itemheight div 2 - 3, SCN_TMP, 'M_SSHOT', false);
 
   // Draw screenshot starting at (SHOT_X,SHOT_Y) position
   for y := 0 to MN_SCREENSHOTHEIGHT - 1 do
   begin
-    spos := (y + SHOT_Y + mnpos * Loaddef.itemheight + Loaddef.itemheight div 2 - 1) * 320 + SHOT_X;
+    spos := (y + SHOT_Y + mnpos * TMenuDefinitions.LoadDef.itemheight + TMenuDefinitions.LoadDef.itemheight div 2 - 1) * 320 + SHOT_X;
     for x := 0 to MN_SCREENSHOTWIDTH - 1 do
     begin
       b := screenshot.data[y * MN_SCREENSHOTWIDTH + x];
@@ -2146,12 +2094,12 @@ class procedure TMenuLocalRoutines.M_DrawLoad;
 var
   i: integer;
 begin
-  M_WriteCenterText2('Load Game', LoadDef.y - 26);
+  M_WriteCenterText2('Load Game', TMenuDefinitions.LoadDef.y - 26);
 
   for i := 0 to Ord(load_end) - 1 do
   begin
-    M_DrawSaveLoadBorder(LoadDef.x, LoadDef.y + LoadDef.itemheight * i);
-    TMenuRoutines.M_WriteText(LoadDef.x, LoadDef.y + LoadDef.itemheight * i, savegamestrings[i]);
+    M_DrawSaveLoadBorder(TMenuDefinitions.LoadDef.x, TMenuDefinitions.LoadDef.y + TMenuDefinitions.LoadDef.itemheight * i);
+    TMenuRoutines.M_WriteText(TMenuDefinitions.LoadDef.x, TMenuDefinitions.LoadDef.y + TMenuDefinitions.LoadDef.itemheight * i, TMenuLocalRoutines.savegamestrings[i]);
     if TMenuLocalRoutines.itemon = i then
       M_DrawSaveLoadScreenShot(@TMenuLocalRoutines.savegameshots[i], i);
   end;
@@ -2183,7 +2131,7 @@ begin
     exit;
   end;
 
-  TMenuRoutines.M_SetupNextMenu(@LoadDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.LoadDef);
   M_ReadSaveStrings;
 end;
 
@@ -2197,20 +2145,20 @@ class procedure TMenuLocalRoutines.M_DrawSave;
 var
   i: integer;
 begin
-  M_WriteCenterText2('Save Game', LoadDef.y - 26);
+  M_WriteCenterText2('Save Game', TMenuDefinitions.LoadDef.y - 26);
   for i := 0 to Ord(load_end) - 1 do
   begin
-    M_DrawSaveLoadBorder(LoadDef.x, LoadDef.y + LoadDef.itemheight * i);
-    TMenuRoutines.M_WriteText(LoadDef.x, LoadDef.y + LoadDef.itemheight * i, savegamestrings[i]);
+    M_DrawSaveLoadBorder(TMenuDefinitions.LoadDef.x, TMenuDefinitions.LoadDef.y + TMenuDefinitions.LoadDef.itemheight * i);
+    TMenuRoutines.M_WriteText(TMenuDefinitions.LoadDef.x, TMenuDefinitions.LoadDef.y + TMenuDefinitions.LoadDef.itemheight * i, TMenuLocalRoutines.savegamestrings[i]);
     if TMenuLocalRoutines.itemon = i then
       M_DrawSaveLoadScreenShot(@mn_screenshotbuffer, i);
   end;
 
   if TMenuLocalRoutines.saveStringEnter <> 0 then
   begin
-    i := TMenuRoutines.M_StringWidth(savegamestrings[TMenuLocalRoutines.saveSlot]);
+    i := TMenuRoutines.M_StringWidth(TMenuLocalRoutines.savegamestrings[TMenuLocalRoutines.saveSlot]);
     if (TGameSession.GameTic div 18) mod 2 = 0 then
-      TMenuRoutines.M_WriteText(LoadDef.x + i, LoadDef.y + LoadDef.itemheight * TMenuLocalRoutines.saveSlot, '[');
+      TMenuRoutines.M_WriteText(TMenuDefinitions.LoadDef.x + i, TMenuDefinitions.LoadDef.y + TMenuDefinitions.LoadDef.itemheight * TMenuLocalRoutines.saveSlot, '[');
   end;
 end;
 
@@ -2222,7 +2170,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DoSave(slot: integer);
 begin
-  TGameRoutines.G_SaveGame(slot, savegamestrings[slot]);
+  TGameRoutines.G_SaveGame(slot, TMenuLocalRoutines.savegamestrings[slot]);
   M_ClearMenus;
 
   // PICK QUICKSAVE SLOT YET?
@@ -2246,24 +2194,24 @@ begin
   TMenuLocalRoutines.saveStringEnter := 1;
 
   TMenuLocalRoutines.saveSlot := choice;
-  saveOldString := savegamestrings[choice];
+  TMenuLocalRoutines.saveOldString := TMenuLocalRoutines.savegamestrings[choice];
   // JVAL 21/4/2017
   if keepsavegamename then
   begin
     s := '';
-    for i := 1 to Length(savegamestrings[choice]) do
+    for i := 1 to Length(TMenuLocalRoutines.savegamestrings[choice]) do
     begin
-      c := savegamestrings[choice][i];
+      c := TMenuLocalRoutines.savegamestrings[choice][i];
       if c in [#0, #13, #10, ' '] then
         Break
       else
         s := s + c;
     end;
-    savegamestrings[choice] := s;
+    TMenuLocalRoutines.savegamestrings[choice] := s;
   end
-  else if savegamestrings[choice] <> '' then
-    savegamestrings[choice] := '';
-  TMenuLocalRoutines.saveCharIndex := Length(savegamestrings[choice]);
+  else if TMenuLocalRoutines.savegamestrings[choice] <> '' then
+    TMenuLocalRoutines.savegamestrings[choice] := '';
+  TMenuLocalRoutines.saveCharIndex := Length(TMenuLocalRoutines.savegamestrings[choice]);
 end;
 
 //==============================================================================
@@ -2283,7 +2231,7 @@ begin
   if TGameSession.GameState <> GS_LEVEL then
     exit;
 
-  TMenuRoutines.M_SetupNextMenu(@SaveDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.SaveDef);
   M_ReadSaveStrings;
 end;
 
@@ -2324,12 +2272,12 @@ begin
   begin
     TMenuRoutines.M_StartControlPanel;
     M_ReadSaveStrings;
-    TMenuRoutines.M_SetupNextMenu(@SaveDef);
+    TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.SaveDef);
     TMenuLocalRoutines.quickSaveSlot := -2;  // means to pick a slot now
     exit;
   end;
 
-  TDelphiRoutines.sprintf(tempstring, THexenTexts.QSPROMPT + #13#10 + THexenTexts.PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
+  TDelphiRoutines.sprintf(tempstring, THexenTexts.QSPROMPT + #13#10 + THexenTexts.PRESSYN, [TMenuLocalRoutines.savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
   M_StartMessage(tempstring, @M_QuickSaveResponse, true);
 end;
 
@@ -2369,7 +2317,7 @@ begin
     exit;
   end;
 
-  TDelphiRoutines.sprintf(tempstring, THexenTexts.QLPROMPT + #13#10 + THexenTexts.PRESSYN, [savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
+  TDelphiRoutines.sprintf(tempstring, THexenTexts.QLPROMPT + #13#10 + THexenTexts.PRESSYN, [TMenuLocalRoutines.savegamestrings[TMenuLocalRoutines.quickSaveSlot]]);
   M_StartMessage(tempstring, @M_QuickLoadResponse, true);
 end;
 
@@ -2406,7 +2354,7 @@ end;
 class procedure TMenuLocalRoutines.M_DrawReadThisExt;
 begin
   TMenuRoutines.inhelpscreens := true;
-  TVideoRoutines.V_PageDrawer(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TMenuLocalRoutines.extrahelpscreens.Numbers[extrahelpscreens_idx])));
+  TVideoRoutines.V_PageDrawer(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TMenuLocalRoutines.extrahelpscreens.Numbers[TMenuDefinitions.extrahelpscreens_idx])));
 end;
 
 //==============================================================================
@@ -2417,13 +2365,13 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DrawSoundVol;
 begin
-  M_WriteCenterText2('Sound Volume', LoadDef.y - 26);
+  M_WriteCenterText2('Sound Volume', TMenuDefinitions.LoadDef.y - 26);
 
   M_DrawThermo(
-    SoundVolDef.x, SoundVolDef.y + SoundVolDef.itemheight * (Ord(sfx_vol) + 1), 16, snd_SfxVolume);
+    TMenuDefinitions.SoundVolDef.x, TMenuDefinitions.SoundVolDef.y + TMenuDefinitions.SoundVolDef.itemheight * (Ord(sfx_vol) + 1), 16, snd_SfxVolume);
 
   M_DrawThermo(
-    SoundVolDef.x, SoundVolDef.y + SoundVolDef.itemheight * (Ord(music_vol) + 1), 16, snd_MusicVolume);
+    TMenuDefinitions.SoundVolDef.x, TMenuDefinitions.SoundVolDef.y + TMenuDefinitions.SoundVolDef.itemheight * (Ord(music_vol) + 1), 16, snd_MusicVolume);
 end;
 
 //==============================================================================
@@ -2682,10 +2630,10 @@ begin
   M_WriteCenterText2('Controls', 15);
 
   autorunmode := TDelphiRoutines.GetIntegerInRange(autorunmode, 0, 2);
-  ppos := M_WriteText3(ControlsDef.x, ControlsDef.y + ControlsDef.itemheight * Ord(ctrl_autorun), 'Always run: ');
+  ppos := M_WriteText3(TMenuDefinitions.ControlsDef.x, TMenuDefinitions.ControlsDef.y + TMenuDefinitions.ControlsDef.itemheight * Ord(ctrl_autorun), 'Always run: ');
   M_WriteWhiteText3(ppos.x, ppos.y, mautorunstrings[autorunmode]);
 
-  ppos := M_WriteText3(ControlsDef.x, ControlsDef.y + ControlsDef.itemheight * Ord(ctrl_keyboardmode), 'Keyboard movement: ');
+  ppos := M_WriteText3(TMenuDefinitions.ControlsDef.x, TMenuDefinitions.ControlsDef.y + TMenuDefinitions.ControlsDef.itemheight * Ord(ctrl_keyboardmode), 'Keyboard movement: ');
   M_WriteWhiteText3(ppos.x, ppos.y, mkeyboardmodes[M_GetKeyboardMode]);
 end;
 
@@ -2711,7 +2659,7 @@ begin
   M_WriteCenterText2('System', 15);
 
   M_Screenshot.FixFormat;
-  ppos := M_WriteText3(SystemDef.x, SystemDef.y + SystemDef.itemheight * Ord(sys_screenshottype), 'Screenshot format: ');
+  ppos := M_WriteText3(TMenuDefinitions.SystemDef.x, TMenuDefinitions.SystemDef.y + TMenuDefinitions.SystemDef.itemheight * Ord(sys_screenshottype), 'Screenshot format: ');
   M_WriteWhiteText3(ppos.x, ppos.y, screenshotformat);
 end;
 
@@ -2722,7 +2670,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsSound(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@SoundDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.SoundDef);
 end;
 
 //==============================================================================
@@ -2732,7 +2680,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_SoundVolume(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@SoundVolDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.SoundVolDef);
 end;
 
 //==============================================================================
@@ -2742,7 +2690,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsConrols(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@ControlsDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.ControlsDef);
 end;
 
 //==============================================================================
@@ -2752,7 +2700,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsSensitivity(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@SensitivityDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.SensitivityDef);
 end;
 
 //==============================================================================
@@ -2775,7 +2723,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsCompatibility(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@CompatibilityDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.CompatibilityDef);
 end;
 
 //==============================================================================
@@ -2785,7 +2733,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsSystem(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@SystemDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.SystemDef);
 end;
 
 //==============================================================================
@@ -2795,7 +2743,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsGeneral(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsGeneralDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsGeneralDef);
 end;
 
 //==============================================================================
@@ -2805,7 +2753,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplay(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayDef);
 end;
 
 //==============================================================================
@@ -2815,7 +2763,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayDetail(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayDetailDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayDetailDef);
 end;
 
 //==============================================================================
@@ -2830,9 +2778,9 @@ begin
   idx := M_DisplayModes.NearestIndex(SCREENWIDTH, SCREENHEIGHT);
   if idx >= 0 then
     TMenuLocalRoutines.mdisplaymode_idx := idx;
-  OptionsDisplayVideoModeDef.lastOn := 0;
+  TMenuDefinitions.OptionsDisplayVideoModeDef.lastOn := 0;
   TMenuLocalRoutines.itemOn := 0;
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayVideoModeDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayVideoModeDef);
 end;
 
 //==============================================================================
@@ -2842,7 +2790,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayAutomap(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayAutomapDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayAutomapDef);
 end;
 
 //==============================================================================
@@ -2852,7 +2800,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayAppearance(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayAppearanceDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayAppearanceDef);
 end;
 
 //==============================================================================
@@ -2862,7 +2810,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionAspectRatio(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayAspectRatioDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayAspectRatioDef);
 end;
 
 //==============================================================================
@@ -2872,7 +2820,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionCameraShift(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayCameraDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayCameraDef);
 end;
 
 {$IFNDEF OPENGL}
@@ -2884,7 +2832,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayLightmap(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsLightmapDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsLightmapDef);
 end;
 {$ENDIF}
 
@@ -2895,7 +2843,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayUncappedFrameRate(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsUncappedFrameRateDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsUncappedFrameRateDef);
 end;
 
 //==============================================================================
@@ -2997,7 +2945,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayAdvanced(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayAdvancedDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayAdvancedDef);
 end;
 
 //==============================================================================
@@ -3007,7 +2955,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplay32bit(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplay32bitDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplay32bitDef);
 end;
 
 {$IFDEF OPENGL}
@@ -3019,7 +2967,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayOpenGL(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayOpenGLDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayOpenGLDef);
 end;
 
 //==============================================================================
@@ -3029,7 +2977,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayOpenGLModels(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayOpenGLModelsDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayOpenGLModelsDef);
 end;
 
 //==============================================================================
@@ -3039,7 +2987,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayOpenGLVoxels(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayOpenGLVoxelsDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef);
 end;
 
 //==============================================================================
@@ -3049,7 +2997,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayOpenGLFilter(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayOpenGLFilterDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayOpenGLFilterDef);
 end;
 
 //==============================================================================
@@ -3059,7 +3007,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_OptionsDisplayOpenGLFog(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDisplayOpenGLFogDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDisplayOpenGLFogDef);
 end;
 {$ENDIF}
 
@@ -3131,7 +3079,7 @@ begin
     exit;
   end;
 
-  TMenuRoutines.M_SetupNextMenu(@ClassDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.ClassDef);
 end;
 
 //==============================================================================
@@ -3202,9 +3150,6 @@ begin
   M_ClearMenus;
 end;
 
-var
-  MenuPClass: pclass_t = PCLASS_FIGHTER;
-
 //==============================================================================
 //
 // M_ChooseSkill
@@ -3220,7 +3165,7 @@ begin
 
   defaultskill := choice;
   
-  TGameSession.PlayerClass[TGameSession.ConsolePlayer] := MenuPClass;
+  TGameSession.PlayerClass[TGameSession.ConsolePlayer] := TMenuDefinitions.MenuPClass;
   TStatusBarRoutines.SB_SetClassData;
   TGameRoutines.G_DeferedInitNew(skill_t(choice), 1);
   M_ClearMenus;
@@ -3235,47 +3180,44 @@ class procedure TMenuLocalRoutines.M_ChooseClass(choice: integer);
 begin
   if choice > 2 then
     choice := TEngineRandomRoutines.M_Random mod 3;
-  MenuPClass := pclass_t(choice);
+  TMenuDefinitions.MenuPClass := pclass_t(choice);
 
-  case MenuPClass of
+  case TMenuDefinitions.MenuPClass of
     PCLASS_FIGHTER:
       begin
-        NewGameMenu[0].name := '/SQUIRE';
-        NewGameMenu[1].name := '/KNIGHT';
-        NewGameMenu[2].name := '/WARRIOR';
-        NewGameMenu[3].name := '/BERSERKER';
-        NewGameMenu[4].name := '/TITAN';
+        TMenuDefinitions.NewGameMenu[0].name := '/SQUIRE';
+        TMenuDefinitions.NewGameMenu[1].name := '/KNIGHT';
+        TMenuDefinitions.NewGameMenu[2].name := '/WARRIOR';
+        TMenuDefinitions.NewGameMenu[3].name := '/BERSERKER';
+        TMenuDefinitions.NewGameMenu[4].name := '/TITAN';
       end;
 
     PCLASS_CLERIC:
       begin
-        NewGameMenu[0].name := '/ALTAR BOY';
-        NewGameMenu[1].name := '/ACOLYTE';
-        NewGameMenu[2].name := '/PRIEST';
-        NewGameMenu[3].name := '/CARDINAL';
-        NewGameMenu[4].name := '/POPE';
+        TMenuDefinitions.NewGameMenu[0].name := '/ALTAR BOY';
+        TMenuDefinitions.NewGameMenu[1].name := '/ACOLYTE';
+        TMenuDefinitions.NewGameMenu[2].name := '/PRIEST';
+        TMenuDefinitions.NewGameMenu[3].name := '/CARDINAL';
+        TMenuDefinitions.NewGameMenu[4].name := '/POPE';
       end;
 
     PCLASS_MAGE:
       begin
-        NewGameMenu[0].name := '/APPRENTICE';
-        NewGameMenu[1].name := '/ENCHANTER';
-        NewGameMenu[2].name := '/SORCERER';
-        NewGameMenu[3].name := '/WARLOCK';
-        NewGameMenu[4].name := '/ARCHIMAGE';
+        TMenuDefinitions.NewGameMenu[0].name := '/APPRENTICE';
+        TMenuDefinitions.NewGameMenu[1].name := '/ENCHANTER';
+        TMenuDefinitions.NewGameMenu[2].name := '/SORCERER';
+        TMenuDefinitions.NewGameMenu[3].name := '/WARLOCK';
+        TMenuDefinitions.NewGameMenu[4].name := '/ARCHIMAGE';
       end;
 
   end;
 
-  TMenuRoutines.M_SetupNextMenu(@NewDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.NewDef);
 end;
 
 //
 // M_Options
 //
-var
-  msgstatus: array[0..1] of string = ('OFF', 'ON');
-
 //==============================================================================
 //
 // M_DrawOptions
@@ -3297,14 +3239,14 @@ var
 begin
   M_WriteCenterText2('Options', 15);
 
-  TDelphiRoutines.sprintf(stmp, 'Messages: %s', [msgstatus[showMessages]]);
-  TMenuRoutines.M_WriteText2(OptionsGeneralDef.x + 12, OptionsGeneralDef.y + OptionsGeneralDef.itemheight * Ord(messages), stmp);
+  TDelphiRoutines.sprintf(stmp, 'Messages: %s', [TMenuDefinitions.msgstatus[showMessages]]);
+  TMenuRoutines.M_WriteText2(TMenuDefinitions.OptionsGeneralDef.x + 12, TMenuDefinitions.OptionsGeneralDef.y + TMenuDefinitions.OptionsGeneralDef.itemheight * Ord(messages), stmp);
 
   M_DrawThermo(
-    OptionsGeneralDef.x + 34, OptionsGeneralDef.y + OptionsGeneralDef.itemheight * (Ord(scrnsize) + 1), 9, TMenuLocalRoutines.m_screensize);
+    TMenuDefinitions.OptionsGeneralDef.x + 34, TMenuDefinitions.OptionsGeneralDef.y + TMenuDefinitions.OptionsGeneralDef.itemheight * (Ord(scrnsize) + 1), 9, TMenuLocalRoutines.m_screensize);
 
   M_DrawThermo(
-    OptionsGeneralDef.x - 8, OptionsGeneralDef.y + OptionsGeneralDef.itemheight * (Ord(mousesens) + 1), 20, mouseSensitivity);
+    TMenuDefinitions.OptionsGeneralDef.x - 8, TMenuDefinitions.OptionsGeneralDef.y + TMenuDefinitions.OptionsGeneralDef.itemheight * (Ord(mousesens) + 1), 20, mouseSensitivity);
 end;
 
 //==============================================================================
@@ -3317,13 +3259,13 @@ begin
   M_WriteCenterText2('Mouse sensitivity', 15);
 
   M_DrawThermo(
-    SensitivityDef.x, SensitivityDef.y + SensitivityDef.itemheight * (Ord(sens_mousesensitivity) + 1), 20, mouseSensitivity);
+    TMenuDefinitions.SensitivityDef.x, TMenuDefinitions.SensitivityDef.y + TMenuDefinitions.SensitivityDef.itemheight * (Ord(sens_mousesensitivity) + 1), 20, mouseSensitivity);
 
   M_DrawThermo(
-    SensitivityDef.x, SensitivityDef.y + SensitivityDef.itemheight * (Ord(sens_mousesensitivityx) + 1), 11, mouseSensitivityX);
+    TMenuDefinitions.SensitivityDef.x, TMenuDefinitions.SensitivityDef.y + TMenuDefinitions.SensitivityDef.itemheight * (Ord(sens_mousesensitivityx) + 1), 11, mouseSensitivityX);
 
   M_DrawThermo(
-    SensitivityDef.x, SensitivityDef.y + SensitivityDef.itemheight * (Ord(sens_mousesensitivityy) + 1), 11, mouseSensitivityY);
+    TMenuDefinitions.SensitivityDef.x, TMenuDefinitions.SensitivityDef.y + TMenuDefinitions.SensitivityDef.itemheight * (Ord(sens_mousesensitivityy) + 1), 11, mouseSensitivityY);
 end;
 
 //==============================================================================
@@ -3335,9 +3277,6 @@ class procedure TMenuLocalRoutines.M_DrawDisplayOptions;
 begin
   M_WriteCenterText2('Display Options', 15);
 end;
-
-var
-  colordepths: array[boolean] of string = ('8bit', '32bit');
 
 //==============================================================================
 //
@@ -3351,9 +3290,9 @@ var
 begin
   M_DrawDisplayOptions;
 
-  LPosition := M_WriteText3(OptionsDisplayDetailDef.x, OptionsDisplayDetailDef.y + OptionsDisplayDetailDef.itemheight * Ord(od_detaillevel), 'Detail level: ');
+  LPosition := M_WriteText3(TMenuDefinitions.OptionsDisplayDetailDef.x, TMenuDefinitions.OptionsDisplayDetailDef.y + TMenuDefinitions.OptionsDisplayDetailDef.itemheight * Ord(od_detaillevel), 'Detail level: ');
   TDelphiRoutines.sprintf(LText, '%s (%dx%dx%s)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT,
-    TMenuLocalRoutines.M_RendererMenu.ColorDepthText(colordepths[False], colordepths[True])]);
+    TMenuLocalRoutines.M_RendererMenu.ColorDepthText(TMenuDefinitions.colordepths[False], TMenuDefinitions.colordepths[True])]);
   M_WriteWhiteText3(LPosition.x, LPosition.y, LText);
 end;
 
@@ -3380,7 +3319,7 @@ var
 begin
   M_DrawDisplayOptions;
 
-  LPosition := M_WriteText3(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_fullscreen), 'FullScreen: ');
+  LPosition := M_WriteText3(TMenuDefinitions.OptionsDisplayVideoModeDef.x, TMenuDefinitions.OptionsDisplayVideoModeDef.y + TMenuDefinitions.OptionsDisplayVideoModeDef.itemheight * Ord(odm_fullscreen), 'FullScreen: ');
   // the renderer first brings soft_fullscreen back into its modes, as the menu did before writing
   M_WriteWhiteText3(LPosition.x, LPosition.y, TMenuLocalRoutines.M_RendererMenu.FullScreenText);
 
@@ -3388,18 +3327,18 @@ begin
     TMenuLocalRoutines.mdisplaymode_idx := 0
   else if TMenuLocalRoutines.mdisplaymode_idx >= M_DisplayModes.Count then
     TMenuLocalRoutines.mdisplaymode_idx := M_DisplayModes.Count - 1;
-  LPosition := M_WriteText3(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_screensize), 'Screen Size: ');
+  LPosition := M_WriteText3(TMenuDefinitions.OptionsDisplayVideoModeDef.x, TMenuDefinitions.OptionsDisplayVideoModeDef.y + TMenuDefinitions.OptionsDisplayVideoModeDef.itemheight * Ord(odm_screensize), 'Screen Size: ');
   TDelphiRoutines.sprintf(LText, '(%dx%d)', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
   M_WriteWhiteText3(LPosition.x, LPosition.y, LText);
 
   M_DrawThermo(
-    OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * (Ord(odm_screensize) + 1), 30, TMenuLocalRoutines.mdisplaymode_idx, M_DisplayModes.Count);
+    TMenuDefinitions.OptionsDisplayVideoModeDef.x, TMenuDefinitions.OptionsDisplayVideoModeDef.y + TMenuDefinitions.OptionsDisplayVideoModeDef.itemheight * (Ord(odm_screensize) + 1), 30, TMenuLocalRoutines.mdisplaymode_idx, M_DisplayModes.Count);
 
   if (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width = SCREENWIDTH) and (M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height = SCREENHEIGHT) then
     LText := 'No change'
   else
     TDelphiRoutines.sprintf(LText, 'Set video mode to %dx%d...', [M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height]);
-  M_WriteText3(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_setvideomode), LText);
+  M_WriteText3(TMenuDefinitions.OptionsDisplayVideoModeDef.x, TMenuDefinitions.OptionsDisplayVideoModeDef.y + TMenuDefinitions.OptionsDisplayVideoModeDef.itemheight * Ord(odm_setvideomode), LText);
 end;
 
 //==============================================================================
@@ -3427,7 +3366,7 @@ var
 begin
   M_DrawDisplayOptions;
 
-  ppos := M_WriteText3(OptionsDisplayAppearanceDef.x, OptionsDisplayAppearanceDef.y + OptionsDisplayAppearanceDef.itemheight * Ord(od_shademenubackground), 'Menu background: ');
+  ppos := M_WriteText3(TMenuDefinitions.OptionsDisplayAppearanceDef.x, TMenuDefinitions.OptionsDisplayAppearanceDef.y + TMenuDefinitions.OptionsDisplayAppearanceDef.itemheight * Ord(od_shademenubackground), 'Menu background: ');
   M_WriteWhiteText3(ppos.x, ppos.y, menubackrounds[shademenubackground mod 3]);
 end;
 
@@ -3457,7 +3396,7 @@ begin
 
   automaptraceplayer := TDelphiRoutines.ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
   M_DrawThermo(
-    OptionsDisplayAutomapDef.x, OptionsDisplayAutomapDef.y + OptionsDisplayAutomapDef.itemheight * (Ord(od_automapplayertrace) + 1), 16, (automaptraceplayer + 31) div 64);
+    TMenuDefinitions.OptionsDisplayAutomapDef.x, TMenuDefinitions.OptionsDisplayAutomapDef.y + TMenuDefinitions.OptionsDisplayAutomapDef.itemheight * (Ord(od_automapplayertrace) + 1), 16, (automaptraceplayer + 31) div 64);
 end;
 
 //==============================================================================
@@ -3482,7 +3421,7 @@ begin
   M_DrawDisplayOptions;
 
   TMenuLocalRoutines.aspectratioidx := _nearest_aspect_index;
-  ppos := M_WriteText3(OptionsDisplayAspectRatioDef.x, OptionsDisplayAspectRatioDef.y + OptionsDisplayAspectRatioDef.itemheight * Ord(oda_forceaspectratio), 'Force Aspect Ratio: ');
+  ppos := M_WriteText3(TMenuDefinitions.OptionsDisplayAspectRatioDef.x, TMenuDefinitions.OptionsDisplayAspectRatioDef.y + TMenuDefinitions.OptionsDisplayAspectRatioDef.itemheight * Ord(oda_forceaspectratio), 'Force Aspect Ratio: ');
   M_WriteWhiteText3(ppos.x, ppos.y, straspectratios[_nearest_aspect_index]);
 end;
 
@@ -3498,24 +3437,21 @@ begin
   M_DrawDisplayOptions;
 
   chasecamera_viewxy := TDelphiRoutines.ibetween(chasecamera_viewxy, CHASECAMERA_XY_MIN, CHASECAMERA_XY_MAX);
-  ppos := M_WriteText3(OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraxy), 'Chase Camera XY position: ');
+  ppos := M_WriteText3(TMenuDefinitions.OptionsDisplayCameraDef.x, TMenuDefinitions.OptionsDisplayCameraDef.y + TMenuDefinitions.OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraxy), 'Chase Camera XY position: ');
   M_WriteWhiteText3(ppos.x, ppos.y, TDelphiRoutines.itoa(chasecamera_viewxy));
 
   chasecamera_viewz := TDelphiRoutines.ibetween(chasecamera_viewz, CHASECAMERA_Z_MIN, CHASECAMERA_Z_MAX);
-  ppos := M_WriteText3(OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraz), 'Chase Camera Z position: ');
+  ppos := M_WriteText3(TMenuDefinitions.OptionsDisplayCameraDef.x, TMenuDefinitions.OptionsDisplayCameraDef.y + TMenuDefinitions.OptionsDisplayCameraDef.itemheight * Ord(odc_chasecameraz), 'Chase Camera Z position: ');
   M_WriteWhiteText3(ppos.x, ppos.y, TDelphiRoutines.itoa(chasecamera_viewz));
 
   M_DrawThermo(
-    OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraxy) + 1), 21, (chasecamera_viewxy - CHASECAMERA_XY_MIN) div 8, (CHASECAMERA_XY_MAX - CHASECAMERA_XY_MIN) div 8 + 1);
+    TMenuDefinitions.OptionsDisplayCameraDef.x, TMenuDefinitions.OptionsDisplayCameraDef.y + TMenuDefinitions.OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraxy) + 1), 21, (chasecamera_viewxy - CHASECAMERA_XY_MIN) div 8, (CHASECAMERA_XY_MAX - CHASECAMERA_XY_MIN) div 8 + 1);
 
   M_DrawThermo(
-    OptionsDisplayCameraDef.x, OptionsDisplayCameraDef.y + OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraz) + 1), 21, (chasecamera_viewz - CHASECAMERA_Z_MIN) div 4, (CHASECAMERA_Z_MAX - CHASECAMERA_Z_MIN) div 4 + 1);
+    TMenuDefinitions.OptionsDisplayCameraDef.x, TMenuDefinitions.OptionsDisplayCameraDef.y + TMenuDefinitions.OptionsDisplayCameraDef.itemheight * (Ord(odc_chasecameraz) + 1), 21, (chasecamera_viewz - CHASECAMERA_Z_MIN) div 4, (CHASECAMERA_Z_MAX - CHASECAMERA_Z_MIN) div 4 + 1);
 end;
 
 {$IFNDEF OPENGL}
-var
-  lightmapcolorintensityidx: integer = DEFLMCOLORSENSITIVITY div 8;
-
 //==============================================================================
 //
 // M_ChangeLightmapColorIntensity
@@ -3524,12 +3460,12 @@ var
 class procedure TMenuLocalRoutines.M_ChangeLightmapColorIntensity(choice: integer);
 begin
   case choice of
-    0: if lightmapcolorintensityidx > 0 then
-         dec(lightmapcolorintensityidx);
-    1: if lightmapcolorintensityidx < (MAXLMCOLORSENSITIVITY - MINLMCOLORSENSITIVITY) div 8 then
-         inc(lightmapcolorintensityidx);
+    0: if TMenuDefinitions.lightmapcolorintensityidx > 0 then
+         dec(TMenuDefinitions.lightmapcolorintensityidx);
+    1: if TMenuDefinitions.lightmapcolorintensityidx < (MAXLMCOLORSENSITIVITY - MINLMCOLORSENSITIVITY) div 8 then
+         inc(TMenuDefinitions.lightmapcolorintensityidx);
   end;
-  lightmapcolorintensity := MINLMCOLORSENSITIVITY + lightmapcolorintensityidx * 8;
+  lightmapcolorintensity := MINLMCOLORSENSITIVITY + TMenuDefinitions.lightmapcolorintensityidx * 8;
 end;
 
 //==============================================================================
@@ -3607,24 +3543,24 @@ begin
 
   r_voxellightmapaccuracy := TDelphiRoutines.ibetween(r_voxellightmapaccuracy, 0, 2);
 
-  ppos := M_WriteText3(OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * Ord(ol_lightmapvoxelaccuracy), 'Voxel illumination accuracy: ');
+  ppos := M_WriteText3(TMenuDefinitions.OptionsLightmapDef.x, TMenuDefinitions.OptionsLightmapDef.y + TMenuDefinitions.OptionsLightmapDef.itemheight * Ord(ol_lightmapvoxelaccuracy), 'Voxel illumination accuracy: ');
   M_WriteWhiteText3(ppos.x, ppos.y, strlightmapvoxelaccuracy[r_voxellightmapaccuracy]);
 
   r_lightmapfadeoutfunc := TDelphiRoutines.ibetween(r_lightmapfadeoutfunc, 0, NUMLIGHTMAPFADEOUTFUNCS - 1);
-  lightmapcolorintensityidx := (lightmapcolorintensity - 32) div 8;
+  TMenuDefinitions.lightmapcolorintensityidx := (lightmapcolorintensity - 32) div 8;
 
-  ppos := M_WriteText3(OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * Ord(ol_lightmapfunc), 'Fadeout function: ');
+  ppos := M_WriteText3(TMenuDefinitions.OptionsLightmapDef.x, TMenuDefinitions.OptionsLightmapDef.y + TMenuDefinitions.OptionsLightmapDef.itemheight * Ord(ol_lightmapfunc), 'Fadeout function: ');
   M_WriteWhiteText3(ppos.x, ppos.y, strlightmapfadefunc[r_lightmapfadeoutfunc]);
 
-  ppos := M_WriteText3(OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * Ord(ol_colorintensity), 'Color intensity: ');
+  ppos := M_WriteText3(TMenuDefinitions.OptionsLightmapDef.x, TMenuDefinitions.OptionsLightmapDef.y + TMenuDefinitions.OptionsLightmapDef.itemheight * Ord(ol_colorintensity), 'Color intensity: ');
   M_WriteWhiteText3(ppos.x, ppos.y, TDelphiRoutines.itoa((lightmapcolorintensity * 100) div DEFLMCOLORSENSITIVITY) + '%');
   M_DrawThermo(
-    OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * (Ord(ol_colorintensity) + 1), 21, lightmapcolorintensityidx, (MAXLMCOLORSENSITIVITY - MINLMCOLORSENSITIVITY) div 8 + 1);
+    TMenuDefinitions.OptionsLightmapDef.x, TMenuDefinitions.OptionsLightmapDef.y + TMenuDefinitions.OptionsLightmapDef.itemheight * (Ord(ol_colorintensity) + 1), 21, TMenuDefinitions.lightmapcolorintensityidx, (MAXLMCOLORSENSITIVITY - MINLMCOLORSENSITIVITY) div 8 + 1);
 
-  ppos := M_WriteText3(OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * Ord(ol_lightwidthfactor), 'Distance from source: ');
+  ppos := M_WriteText3(TMenuDefinitions.OptionsLightmapDef.x, TMenuDefinitions.OptionsLightmapDef.y + TMenuDefinitions.OptionsLightmapDef.itemheight * Ord(ol_lightwidthfactor), 'Distance from source: ');
   M_WriteWhiteText3(ppos.x, ppos.y, TDelphiRoutines.itoa((lightwidthfactor * 100) div DEFLIGHTWIDTHFACTOR) + '%');
   M_DrawThermo(
-    OptionsLightmapDef.x, OptionsLightmapDef.y + OptionsLightmapDef.itemheight * (Ord(ol_lightwidthfactor) + 1), 21, lightwidthfactor, MAXLIGHTWIDTHFACTOR + 1);
+    TMenuDefinitions.OptionsLightmapDef.x, TMenuDefinitions.OptionsLightmapDef.y + TMenuDefinitions.OptionsLightmapDef.itemheight * (Ord(ol_lightwidthfactor) + 1), 21, lightwidthfactor, MAXLIGHTWIDTHFACTOR + 1);
 end;
 {$ENDIF}
 
@@ -3649,7 +3585,7 @@ var
 begin
   M_DrawDisplayOptions;
 
-  ppos := M_WriteText3(OptionsDisplay32bitDef.x, OptionsDisplay32bitDef.y + OptionsDisplay32bitDef.itemheight * Ord(od_flatfiltering),
+  ppos := M_WriteText3(TMenuDefinitions.OptionsDisplay32bitDef.x, TMenuDefinitions.OptionsDisplay32bitDef.y + TMenuDefinitions.OptionsDisplay32bitDef.itemheight * Ord(od_flatfiltering),
     'Flat filtering: ');
   M_WriteWhiteText3(ppos.x, ppos.y, flatfilteringstrings[extremeflatfiltering]);
 end;
@@ -3707,7 +3643,7 @@ begin
   M_DrawDisplayOptions;
 
   vx_maxoptimizerpasscount := TDelphiRoutines.GetIntegerInRange(vx_maxoptimizerpasscount, 0, MAX_VX_OPTIMIZE);
-  ppos := M_WriteText3(OptionsDisplayOpenGLVoxelsDef.x, OptionsDisplayOpenGLVoxelsDef.y + OptionsDisplayOpenGLVoxelsDef.itemheight * Ord(od_glv_optimize), 'Voxel mesh optimization: ');
+  ppos := M_WriteText3(TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.x, TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.y + TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.itemheight * Ord(od_glv_optimize), 'Voxel mesh optimization: ');
   M_WriteWhiteText3(ppos.x, ppos.y, str_voxeloptimizemethod[vx_maxoptimizerpasscount]);
 end;
 
@@ -3733,17 +3669,9 @@ var
 begin
   M_DrawDisplayOptions;
 
-  ppos := M_WriteText3(OptionsDisplayOpenGLFilterDef.x, OptionsDisplayOpenGLFilterDef.y + OptionsDisplayOpenGLFilterDef.itemheight * Ord(od_glf_texture_filter), 'Filter: ');
+  ppos := M_WriteText3(TMenuDefinitions.OptionsDisplayOpenGLFilterDef.x, TMenuDefinitions.OptionsDisplayOpenGLFilterDef.y + TMenuDefinitions.OptionsDisplayOpenGLFilterDef.itemheight * Ord(od_glf_texture_filter), 'Filter: ');
   M_WriteWhiteText3(ppos.x, ppos.y, gl_tex_filter_string);
 end;
-
-const
-  NUMFOGDENSITIES = 20;
-
-var
-  fogdensities: array[0..NUMFOGDENSITIES - 1] of Integer = (
-    25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400, 425, 450, 475, 500
-  );
 
 //==============================================================================
 //
@@ -3752,12 +3680,12 @@ var
 //==============================================================================
 class procedure TMenuLocalRoutines._ChangeFogDensity(choice: integer; var density: integer);
 begin
-  density := TDelphiRoutines.GetIntegerInRange(density, fogdensities[0], fogdensities[NUMFOGDENSITIES - 1]);
+  density := TDelphiRoutines.GetIntegerInRange(density, TMenuDefinitions.fogdensities[0], TMenuDefinitions.fogdensities[NUMFOGDENSITIES - 1]);
   if choice = 0 then
     density := density - 25
   else
     density := density + 25;
-  density := TDelphiRoutines.GetIntegerInRange(density, fogdensities[0], fogdensities[NUMFOGDENSITIES - 1]);
+  density := TDelphiRoutines.GetIntegerInRange(density, TMenuDefinitions.fogdensities[0], TMenuDefinitions.fogdensities[NUMFOGDENSITIES - 1]);
 end;
 
 //==============================================================================
@@ -3795,7 +3723,7 @@ begin
   result := 0;
   for i := 0 to NUMFOGDENSITIES - 1 do
   begin
-    dist := abs(density - fogdensities[i]);
+    dist := abs(density - TMenuDefinitions.fogdensities[i]);
     if dist < mx then
     begin
       result := i;
@@ -3814,10 +3742,10 @@ begin
   M_DrawDisplayOptions;
 
   M_DrawThermo(
-    OptionsDisplayOpenGLFogDef.x, OptionsDisplayOpenGLFogDef.y + OptionsDisplayOpenGLFogDef.itemheight * (Ord(od_glf_fog_density) + 1),
+    TMenuDefinitions.OptionsDisplayOpenGLFogDef.x, TMenuDefinitions.OptionsDisplayOpenGLFogDef.y + TMenuDefinitions.OptionsDisplayOpenGLFogDef.itemheight * (Ord(od_glf_fog_density) + 1),
     25, _fog_thermo_index(fog_density), NUMFOGDENSITIES);
   M_DrawThermo(
-    OptionsDisplayOpenGLFogDef.x, OptionsDisplayOpenGLFogDef.y + OptionsDisplayOpenGLFogDef.itemheight * (Ord(od_glf_white_fog_density) + 1),
+    TMenuDefinitions.OptionsDisplayOpenGLFogDef.x, TMenuDefinitions.OptionsDisplayOpenGLFogDef.y + TMenuDefinitions.OptionsDisplayOpenGLFogDef.itemheight * (Ord(od_glf_white_fog_density) + 1),
     25, _fog_thermo_index(white_fog_density), NUMFOGDENSITIES);
 end;
 {$ENDIF}
@@ -3829,7 +3757,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_Options(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@OptionsDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.OptionsDef);
 end;
 
 //==============================================================================
@@ -3839,7 +3767,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_GameFiles(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@GameFilesDef);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.GameFilesDef);
 end;
 
 //==============================================================================
@@ -3918,7 +3846,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ReadThis(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@ReadDef1);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.ReadDef1);
 end;
 
 //==============================================================================
@@ -3928,7 +3856,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ReadThis2(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@ReadDef2);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.ReadDef2);
 end;
 
 //==============================================================================
@@ -3940,11 +3868,11 @@ class procedure TMenuLocalRoutines.M_FinishReadThis(choice: integer);
 begin
   if TMenuLocalRoutines.extrahelpscreens.Count > 0 then
   begin
-    extrahelpscreens_idx := 0;
-    TMenuRoutines.M_SetupNextMenu(@ReadDefExt);
+    TMenuDefinitions.extrahelpscreens_idx := 0;
+    TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.ReadDefExt);
   end
   else
-    TMenuRoutines.M_SetupNextMenu(@MainDef);
+    TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.MainDef);
 end;
 
 //==============================================================================
@@ -3954,11 +3882,11 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_FinishReadExtThis(choice: integer);
 begin
-  inc(extrahelpscreens_idx);
-  if extrahelpscreens_idx >= TMenuLocalRoutines.extrahelpscreens.Count then
+  inc(TMenuDefinitions.extrahelpscreens_idx);
+  if TMenuDefinitions.extrahelpscreens_idx >= TMenuLocalRoutines.extrahelpscreens.Count then
   begin
-    extrahelpscreens_idx := 0;
-    TMenuRoutines.M_SetupNextMenu(@MainDef);
+    TMenuDefinitions.extrahelpscreens_idx := 0;
+    TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.MainDef);
   end;
 end;
 
@@ -3998,9 +3926,9 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_QuitGame(choice: integer);
 begin
-  TDelphiRoutines.sprintf(endstring, '%s'#13#10#13#10 + THexenTexts.DOSY, [THexenTexts.QUITMSG]);
+  TDelphiRoutines.sprintf(TMenuLocalRoutines.endstring, '%s'#13#10#13#10 + THexenTexts.DOSY, [THexenTexts.QUITMSG]);
 
-  M_StartMessage(endstring, @M_QuitResponse, true);
+  M_StartMessage(TMenuLocalRoutines.endstring, @M_QuitResponse, true);
 end;
 
 //==============================================================================
@@ -4061,7 +3989,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_KeyBindings(choice: integer);
 begin
-  TMenuRoutines.M_SetupNextMenu(@KeyBindingsDef1);
+  TMenuRoutines.M_SetupNextMenu(@TMenuDefinitions.KeyBindingsDef1);
 end;
 
 //==============================================================================
@@ -4139,7 +4067,7 @@ begin
   else if TMenuLocalRoutines.mdisplaymode_idx >= M_DisplayModes.Count then
     TMenuLocalRoutines.mdisplaymode_idx := M_DisplayModes.Count - 1;
 
-  OptionsDisplayVideoModeDef.lastOn := 0;
+  TMenuDefinitions.OptionsDisplayVideoModeDef.lastOn := 0;
   TMenuLocalRoutines.itemOn := 0;
 
   D_NotifyVideoModeChange(M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Width, M_DisplayModes.Modes[TMenuLocalRoutines.mdisplaymode_idx].Height);
@@ -4337,18 +4265,18 @@ begin
           if TMenuLocalRoutines.saveCharIndex > 0 then
           begin
             dec(TMenuLocalRoutines.saveCharIndex);
-            SetLength(savegamestrings[TMenuLocalRoutines.saveSlot], TMenuLocalRoutines.saveCharIndex);
+            SetLength(TMenuLocalRoutines.savegamestrings[TMenuLocalRoutines.saveSlot], TMenuLocalRoutines.saveCharIndex);
           end;
         end;
       KEY_ESCAPE:
         begin
           TMenuLocalRoutines.saveStringEnter := 0;
-          savegamestrings[TMenuLocalRoutines.saveSlot] := saveOldString;
+          TMenuLocalRoutines.savegamestrings[TMenuLocalRoutines.saveSlot] := TMenuLocalRoutines.saveOldString;
         end;
       KEY_ENTER:
         begin
           TMenuLocalRoutines.saveStringEnter := 0;
-          if savegamestrings[TMenuLocalRoutines.saveSlot] <> '' then
+          if TMenuLocalRoutines.savegamestrings[TMenuLocalRoutines.saveSlot] <> '' then
             TMenuLocalRoutines.M_DoSave(TMenuLocalRoutines.saveSlot);
         end
     else
@@ -4360,10 +4288,10 @@ begin
         begin
           if (ch >= 32) and (ch <= 127) and
              (TMenuLocalRoutines.saveCharIndex < SAVESTRINGSIZE - 1) and
-             (M_StringWidth(savegamestrings[TMenuLocalRoutines.saveSlot]) < (SAVESTRINGSIZE - 2) * 8) then
+             (M_StringWidth(TMenuLocalRoutines.savegamestrings[TMenuLocalRoutines.saveSlot]) < (SAVESTRINGSIZE - 2) * 8) then
           begin
             inc(TMenuLocalRoutines.saveCharIndex);
-            savegamestrings[TMenuLocalRoutines.saveSlot] := savegamestrings[TMenuLocalRoutines.saveSlot] + Chr(ch);
+            TMenuLocalRoutines.savegamestrings[TMenuLocalRoutines.saveSlot] := TMenuLocalRoutines.savegamestrings[TMenuLocalRoutines.saveSlot] + Chr(ch);
           end;
         end;
       end;
@@ -4448,7 +4376,7 @@ begin
       KEY_F1:      // Help key
         begin
           M_StartControlPanel;
-          TMenuRoutines.currentMenu := @ReadDef1;
+          TMenuRoutines.currentMenu := @TMenuDefinitions.ReadDef1;
           TMenuLocalRoutines.itemOn := 0;
           result := true;
           exit;
@@ -4472,7 +4400,7 @@ begin
       KEY_F4:   // Sound Volume
         begin
           M_StartControlPanel;
-          TMenuRoutines.currentMenu := @SoundVolDef;
+          TMenuRoutines.currentMenu := @TMenuDefinitions.SoundVolDef;
           TMenuLocalRoutines.itemOn := Ord(sfx_vol);
           TSoundRoutines.S_StartSound(nil, Ord(SFX_DOOR_LIGHT_CLOSE));
           result := true;
@@ -4524,7 +4452,7 @@ begin
           inc(usegamma);
           if usegamma >= GAMMASIZE then
             usegamma := 0;
-          TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(gammamsg[usegamma]);
+          TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(TMenuLocalRoutines.gammamsg[usegamma]);
           palette := TVideoDataRoutines.V_ReadPalette(PU_STATIC);
           TVideoRoutines.V_SetDisplayPalette(palette);
           TVideoRoutines.V_SetPalette(palette);
@@ -4670,9 +4598,9 @@ begin
       begin
         TMenuRoutines.currentMenu.lastOn := TMenuLocalRoutines.itemOn;
         // JVAL 20200122 - Extended help screens
-        if (TMenuRoutines.currentMenu = @ReadDefExt) and (extrahelpscreens_idx > 0) then
+        if (TMenuRoutines.currentMenu = @TMenuDefinitions.ReadDefExt) and (TMenuDefinitions.extrahelpscreens_idx > 0) then
         begin
-          dec(extrahelpscreens_idx);
+          dec(TMenuDefinitions.extrahelpscreens_idx);
           TSoundRoutines.S_StartSound(nil, Ord(SFX_DOOR_LIGHT_CLOSE));
         end
         else if TMenuRoutines.currentMenu.prevMenu <> nil then
@@ -4743,7 +4671,7 @@ begin
 
   TScreenshotMenuState.mn_makescreenshot := true;
   TMenuRoutines.menuactive := true;
-  TMenuRoutines.currentMenu := @MainDef;// JDC
+  TMenuRoutines.currentMenu := @TMenuDefinitions.MainDef;// JDC
   TMenuLocalRoutines.itemOn := TMenuRoutines.currentMenu.lastOn; // JDC
 end;
 
@@ -4998,7 +4926,7 @@ begin
   if (TMenuLocalRoutines.messageToPrint <> 0) or TMenuLocalRoutines.M_MustDrawIcons then
   begin
 
-    mheight := TMenuLocalRoutines.M_StringHeight(messageString);
+    mheight := TMenuLocalRoutines.M_StringHeight(TMenuLocalRoutines.messageString);
     y := (200 - mheight) div 2;
     mheight := y + mheight + 20;
     if mheight < 132 then
@@ -5008,20 +4936,20 @@ begin
 
     TMenuLocalRoutines.M_DoDrawIcons;
 
-    len := Length(messageString);
+    len := Length(TMenuLocalRoutines.messageString);
     str := '';
     for i := 1 to len do
     begin
-      if messageString[i] = #13 then
+      if TMenuLocalRoutines.messageString[i] = #13 then
         y := y + THudRoutines.hu_font[0].height
-      else if messageString[i] = #10 then
+      else if TMenuLocalRoutines.messageString[i] = #10 then
       begin
         x := (320 - M_StringWidth(str)) div 2;
         M_WriteText(x, y, str);
         str := '';
       end
       else
-        str := str + messageString[i];
+        str := str + TMenuLocalRoutines.messageString[i];
     end;
     if str <> '' then
     begin
@@ -5117,7 +5045,7 @@ begin
     TMenuLocalRoutines.M_WriteWhiteText3(x + LINECHARXOFF, TMenuRoutines.currentMenu.y + LINECHARYOFF + TMenuLocalRoutines.itemOn * LINEHEIGHT2, '-')
   else
   begin
-    if (TMenuRoutines.currentmenu = @LoadDef) or (TMenuRoutines.currentmenu = @SaveDef) then
+    if (TMenuRoutines.currentmenu = @TMenuDefinitions.LoadDef) or (TMenuRoutines.currentmenu = @TMenuDefinitions.SaveDef) then
     begin
       sxoffs := SKULLXOFFLOADSAVE;
       syoffs := SKULLYOFFLOADSAVE;
@@ -5129,7 +5057,7 @@ begin
     end;
     // DRAW SKULL
     TVideoRoutines.V_DrawPatch(x + sxoffs, TMenuRoutines.currentMenu.y + syoffs + TMenuLocalRoutines.itemOn * TMenuRoutines.currentMenu.itemheight, SCN_TMP,
-      arrowname[TMenuLocalRoutines.whicharrow], false);
+      TMenuLocalRoutines.arrowname[TMenuLocalRoutines.whicharrow], false);
   end;
 
   TMenuLocalRoutines.M_DoDrawIcons;
@@ -5163,7 +5091,7 @@ end;
 class procedure TMenuLocalRoutines.M_CmdSetupNextMenu(menudef: Pmenu_t);
 begin
   TMenuRoutines.menuactive := true;
-  if (menudef = @LoadDef) or (menudef = @SaveDef) then
+  if (menudef = @TMenuDefinitions.LoadDef) or (menudef = @TMenuDefinitions.SaveDef) then
     M_ReadSaveStrings;
   TMenuRoutines.M_SetupNextMenu(menudef);
   TConsoleCommandRoutines.C_ExecuteCmd('closeconsole');
@@ -5176,7 +5104,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuMainDef;
 begin
-  M_CmdSetupNextMenu(@MainDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.MainDef);
 end;
 
 //==============================================================================
@@ -5186,7 +5114,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuNewDef;
 begin
-  M_CmdSetupNextMenu(@NewDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.NewDef);
 end;
 
 //==============================================================================
@@ -5196,7 +5124,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuOptionsDef;
 begin
-  M_CmdSetupNextMenu(@OptionsDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.OptionsDef);
 end;
 
 //==============================================================================
@@ -5206,7 +5134,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuOptionsGeneralDef;
 begin
-  M_CmdSetupNextMenu(@OptionsGeneralDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.OptionsGeneralDef);
 end;
 
 //==============================================================================
@@ -5216,7 +5144,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuOptionsDisplayDef;
 begin
-  M_CmdSetupNextMenu(@OptionsDisplayDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.OptionsDisplayDef);
 end;
 
 //==============================================================================
@@ -5226,7 +5154,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuOptionsDisplayDetailDef;
 begin
-  M_CmdSetupNextMenu(@OptionsDisplayDetailDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.OptionsDisplayDetailDef);
 end;
 
 //==============================================================================
@@ -5236,7 +5164,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuOptionsDisplayAppearanceDef;
 begin
-  M_CmdSetupNextMenu(@OptionsDisplayAppearanceDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.OptionsDisplayAppearanceDef);
 end;
 
 //==============================================================================
@@ -5246,7 +5174,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuOptionsDisplayAdvancedDef;
 begin
-  M_CmdSetupNextMenu(@OptionsDisplayAdvancedDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.OptionsDisplayAdvancedDef);
 end;
 
 //==============================================================================
@@ -5256,7 +5184,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuOptionsDisplay32bitDef;
 begin
-  M_CmdSetupNextMenu(@OptionsDisplay32bitDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.OptionsDisplay32bitDef);
 end;
 
 {$IFDEF OPENGL}
@@ -5268,7 +5196,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdOptionsDisplayOpenGL;
 begin
-  M_CmdSetupNextMenu(@OptionsDisplayOpenGLDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.OptionsDisplayOpenGLDef);
 end;
 {$ENDIF}
 
@@ -5279,7 +5207,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuSoundDef;
 begin
-  M_CmdSetupNextMenu(@SoundDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.SoundDef);
 end;
 
 //==============================================================================
@@ -5289,7 +5217,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuSoundVolDef;
 begin
-  M_CmdSetupNextMenu(@SoundVolDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.SoundVolDef);
 end;
 
 //==============================================================================
@@ -5299,7 +5227,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuCompatibilityDef;
 begin
-  M_CmdSetupNextMenu(@CompatibilityDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.CompatibilityDef);
 end;
 
 //==============================================================================
@@ -5309,7 +5237,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuControlsDef;
 begin
-  M_CmdSetupNextMenu(@ControlsDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.ControlsDef);
 end;
 
 //==============================================================================
@@ -5319,7 +5247,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuSystemDef;
 begin
-  M_CmdSetupNextMenu(@SystemDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.SystemDef);
 end;
 
 //==============================================================================
@@ -5329,7 +5257,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuLoadDef;
 begin
-  M_CmdSetupNextMenu(@LoadDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.LoadDef);
 end;
 
 //==============================================================================
@@ -5339,7 +5267,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuSaveDef;
 begin
-  M_CmdSetupNextMenu(@SaveDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.SaveDef);
 end;
 
 //==============================================================================
@@ -5349,7 +5277,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_CmdMenuGameFiles;
 begin
-  M_CmdSetupNextMenu(@GameFilesDef);
+  M_CmdSetupNextMenu(@TMenuDefinitions.GameFilesDef);
 end;
 
 //==============================================================================
@@ -5366,14 +5294,14 @@ begin
   TMenuLocalRoutines.FontBBaseLump := TWadRoutines.W_GetNumForName('FONTB_S') + 1;
   TMenuLocalRoutines.MauloBaseLump := TWadRoutines.W_GetNumForName('FBULA0');
 
-  TMenuRoutines.currentMenu := @MainDef;
+  TMenuRoutines.currentMenu := @TMenuDefinitions.MainDef;
   TMenuRoutines.menuactive := false;
   TMenuLocalRoutines.itemOn := TMenuRoutines.currentMenu.lastOn;
   TMenuLocalRoutines.whicharrow := 0;
   TMenuLocalRoutines.arrowAnimCounter := 10;
   TMenuLocalRoutines.m_screensize := screenblocks - 4;
   TMenuLocalRoutines.messageToPrint := 0;
-  messageString := '';
+  TMenuLocalRoutines.messageString := '';
   TMenuLocalRoutines.messageLastMenuActive := TMenuRoutines.menuactive;
   TMenuLocalRoutines.quickSaveSlot := -1;
 
@@ -5388,7 +5316,7 @@ begin
     if lump >= 0 then
       TMenuLocalRoutines.extrahelpscreens.Add(lump);
   end;
-  extrahelpscreens_idx := 0;
+  TMenuDefinitions.extrahelpscreens_idx := 0;
 
   TConsoleCommandRoutines.C_AddCmd('keyboardmode', @TMenuLocalRoutines.M_CmdKeyboardMode);
   TConsoleCommandRoutines.C_AddCmd('exit, quit', @TMenuLocalRoutines.M_CmdQuit);
@@ -5442,20 +5370,20 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //gammamsg
-  gammamsg[0] := THexenTexts.GAMMALVL0;
-  gammamsg[1] := THexenTexts.GAMMALVL1;
-  gammamsg[2] := THexenTexts.GAMMALVL2;
-  gammamsg[3] := THexenTexts.GAMMALVL3;
-  gammamsg[4] := THexenTexts.GAMMALVL4;
+  TMenuLocalRoutines.gammamsg[0] := THexenTexts.GAMMALVL0;
+  TMenuLocalRoutines.gammamsg[1] := THexenTexts.GAMMALVL1;
+  TMenuLocalRoutines.gammamsg[2] := THexenTexts.GAMMALVL2;
+  TMenuLocalRoutines.gammamsg[3] := THexenTexts.GAMMALVL3;
+  TMenuLocalRoutines.gammamsg[4] := THexenTexts.GAMMALVL4;
 
 ////////////////////////////////////////////////////////////////////////////////
 //arrowname
-  arrowname[0] := 'M_SLCTR1';
-  arrowname[1] := 'M_SLCTR2';
+  TMenuLocalRoutines.arrowname[0] := 'M_SLCTR1';
+  TMenuLocalRoutines.arrowname[1] := 'M_SLCTR2';
 
 ////////////////////////////////////////////////////////////////////////////////
 // MainMenu
-  pmi := @MainMenu[0];
+  pmi := @TMenuDefinitions.MainMenu[0];
   pmi.status := 1;
   pmi.name := '/New Game';
   pmi.cmd := '';
@@ -5498,18 +5426,18 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //MainDef
-  MainDef.numitems := Ord(main_end);
-  MainDef.prevMenu := nil;
-  MainDef.menuitems := Pmenuitem_tArray(@MainMenu);
-  MainDef.drawproc := @TMenuLocalRoutines.M_DrawMainMenu;  // draw routine
-  MainDef.x := 110;
-  MainDef.y := 60;
-  MainDef.lastOn := 0;
-  MainDef.itemheight := LINEHEIGHT;
-  MainDef.texturebk := false;
+  TMenuDefinitions.MainDef.numitems := Ord(main_end);
+  TMenuDefinitions.MainDef.prevMenu := nil;
+  TMenuDefinitions.MainDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.MainMenu);
+  TMenuDefinitions.MainDef.drawproc := @TMenuLocalRoutines.M_DrawMainMenu;  // draw routine
+  TMenuDefinitions.MainDef.x := 110;
+  TMenuDefinitions.MainDef.y := 60;
+  TMenuDefinitions.MainDef.lastOn := 0;
+  TMenuDefinitions.MainDef.itemheight := LINEHEIGHT;
+  TMenuDefinitions.MainDef.texturebk := false;
 ////////////////////////////////////////////////////////////////////////////////
 //GameFilesMenu
-  pmi := @GameFilesMenu[0];
+  pmi := @TMenuDefinitions.GameFilesMenu[0];
   pmi.status := 1;
   pmi.name := '/Load Game';
   pmi.cmd := '';
@@ -5525,19 +5453,19 @@ begin
   pmi.pBoolVal := nil;
   pmi.alphaKey := 's';
 
-  GameFilesDef.numitems := Ord(gf_end); // # of menu items
-  GameFilesDef.prevMenu := @MainDef; // previous menu
-  GameFilesDef.menuitems := Pmenuitem_tArray(@GameFilesMenu);  // menu items
-  GameFilesDef.drawproc := @TMenuLocalRoutines.M_DrawGameFiles;  // draw routine
-  GameFilesDef.x := 110;
-  GameFilesDef.y := 60; // x,y of menu
-  GameFilesDef.lastOn := Ord(gf_loadgame); // last item user was on in menu
-  GameFilesDef.itemheight := LINEHEIGHT;
-  GameFilesDef.texturebk := false;
+  TMenuDefinitions.GameFilesDef.numitems := Ord(gf_end); // # of menu items
+  TMenuDefinitions.GameFilesDef.prevMenu := @TMenuDefinitions.MainDef; // previous menu
+  TMenuDefinitions.GameFilesDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.GameFilesMenu);  // menu items
+  TMenuDefinitions.GameFilesDef.drawproc := @TMenuLocalRoutines.M_DrawGameFiles;  // draw routine
+  TMenuDefinitions.GameFilesDef.x := 110;
+  TMenuDefinitions.GameFilesDef.y := 60; // x,y of menu
+  TMenuDefinitions.GameFilesDef.lastOn := Ord(gf_loadgame); // last item user was on in menu
+  TMenuDefinitions.GameFilesDef.itemheight := LINEHEIGHT;
+  TMenuDefinitions.GameFilesDef.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
 //EpisodeMenu
-  pmi := @ClassMenu[0];
+  pmi := @TMenuDefinitions.ClassMenu[0];
   pmi.status := 1;
   pmi.name := '/FIGHTER';
   pmi.cmd := '';
@@ -5571,19 +5499,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //EpiDef
-  ClassDef.numitems := Ord(mclass_end); // # of menu items
-  ClassDef.prevMenu := @MainDef; // previous menu
-  ClassDef.menuitems := Pmenuitem_tArray(@ClassMenu);  // menu items
-  ClassDef.drawproc := @TMenuLocalRoutines.M_DrawClass;  // draw routine
-  ClassDef.x := 66;
-  ClassDef.y := 66; // x,y of menu
-  ClassDef.lastOn := Ord(MenuPClass); // last item user was on in menu
-  ClassDef.itemheight := LINEHEIGHT;
-  ClassDef.texturebk := false;
+  TMenuDefinitions.ClassDef.numitems := Ord(mclass_end); // # of menu items
+  TMenuDefinitions.ClassDef.prevMenu := @TMenuDefinitions.MainDef; // previous menu
+  TMenuDefinitions.ClassDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.ClassMenu);  // menu items
+  TMenuDefinitions.ClassDef.drawproc := @TMenuLocalRoutines.M_DrawClass;  // draw routine
+  TMenuDefinitions.ClassDef.x := 66;
+  TMenuDefinitions.ClassDef.y := 66; // x,y of menu
+  TMenuDefinitions.ClassDef.lastOn := Ord(TMenuDefinitions.MenuPClass); // last item user was on in menu
+  TMenuDefinitions.ClassDef.itemheight := LINEHEIGHT;
+  TMenuDefinitions.ClassDef.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
 //NewGameMenu
-  pmi := @NewGameMenu[0];
+  pmi := @TMenuDefinitions.NewGameMenu[0];
   pmi.status := 1;
   pmi.name := '';
   pmi.cmd := '';
@@ -5625,19 +5553,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //NewDef
-  NewDef.numitems := Ord(newg_end); // # of menu items
-  NewDef.prevMenu := @ClassDef; // previous menu
-  NewDef.menuitems := Pmenuitem_tArray(@NewGameMenu);  // menu items
-  NewDef.drawproc := @TMenuLocalRoutines.M_DrawNewGame;  // draw routine
-  NewDef.x := 110;
-  NewDef.y := 60; // x,y of menu
-  NewDef.lastOn := defaultskill; // last item user was on in menu
-  NewDef.itemheight := LINEHEIGHT;
-  NewDef.texturebk := false;
+  TMenuDefinitions.NewDef.numitems := Ord(newg_end); // # of menu items
+  TMenuDefinitions.NewDef.prevMenu := @TMenuDefinitions.ClassDef; // previous menu
+  TMenuDefinitions.NewDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.NewGameMenu);  // menu items
+  TMenuDefinitions.NewDef.drawproc := @TMenuLocalRoutines.M_DrawNewGame;  // draw routine
+  TMenuDefinitions.NewDef.x := 110;
+  TMenuDefinitions.NewDef.y := 60; // x,y of menu
+  TMenuDefinitions.NewDef.lastOn := defaultskill; // last item user was on in menu
+  TMenuDefinitions.NewDef.itemheight := LINEHEIGHT;
+  TMenuDefinitions.NewDef.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsMenu
-  pmi := @OptionsMenu[0];
+  pmi := @TMenuDefinitions.OptionsMenu[0];
   pmi.status := 1;
   pmi.name := '/General';
   pmi.cmd := '';
@@ -5687,19 +5615,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDef
-  OptionsDef.numitems := Ord(opt_end); // # of menu items
-  OptionsDef.prevMenu := @MainDef; // previous menu
-  OptionsDef.menuitems := Pmenuitem_tArray(@OptionsMenu);  // menu items
-  OptionsDef.drawproc := @TMenuLocalRoutines.M_DrawOptions;  // draw routine
-  OptionsDef.x := 110;
-  OptionsDef.y := 60; // x,y of menu
-  OptionsDef.lastOn := 0; // last item user was on in menu
-  OptionsDef.itemheight := LINEHEIGHT;
-  OptionsDef.texturebk := false;
+  TMenuDefinitions.OptionsDef.numitems := Ord(opt_end); // # of menu items
+  TMenuDefinitions.OptionsDef.prevMenu := @TMenuDefinitions.MainDef; // previous menu
+  TMenuDefinitions.OptionsDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsMenu);  // menu items
+  TMenuDefinitions.OptionsDef.drawproc := @TMenuLocalRoutines.M_DrawOptions;  // draw routine
+  TMenuDefinitions.OptionsDef.x := 110;
+  TMenuDefinitions.OptionsDef.y := 60; // x,y of menu
+  TMenuDefinitions.OptionsDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDef.itemheight := LINEHEIGHT;
+  TMenuDefinitions.OptionsDef.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsGeneralMenu
-  pmi := @OptionsGeneralMenu[0];
+  pmi := @TMenuDefinitions.OptionsGeneralMenu[0];
   pmi.status := 1;
   pmi.name := '%End Game';
   pmi.cmd := '';
@@ -5749,19 +5677,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsGeneralDef
-  OptionsGeneralDef.numitems := Ord(optgen_end); // # of menu items
-  OptionsGeneralDef.prevMenu := @OptionsDef; // previous menu
-  OptionsGeneralDef.menuitems := Pmenuitem_tArray(@OptionsGeneralMenu);  // menu items
-  OptionsGeneralDef.drawproc := @TMenuLocalRoutines.M_DrawGeneralOptions;  // draw routine
-  OptionsGeneralDef.x := 80;
-  OptionsGeneralDef.y := 48; // x,y of menu
-  OptionsGeneralDef.lastOn := 0; // last item user was on in menu
-  OptionsGeneralDef.itemheight := LINEHEIGHT;
-  OptionsGeneralDef.texturebk := false;
+  TMenuDefinitions.OptionsGeneralDef.numitems := Ord(optgen_end); // # of menu items
+  TMenuDefinitions.OptionsGeneralDef.prevMenu := @TMenuDefinitions.OptionsDef; // previous menu
+  TMenuDefinitions.OptionsGeneralDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsGeneralMenu);  // menu items
+  TMenuDefinitions.OptionsGeneralDef.drawproc := @TMenuLocalRoutines.M_DrawGeneralOptions;  // draw routine
+  TMenuDefinitions.OptionsGeneralDef.x := 80;
+  TMenuDefinitions.OptionsGeneralDef.y := 48; // x,y of menu
+  TMenuDefinitions.OptionsGeneralDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsGeneralDef.itemheight := LINEHEIGHT;
+  TMenuDefinitions.OptionsGeneralDef.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayMenu
-  pmi := @OptionsDisplayMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayMenu[0];
   pmi.status := 1;
 {$IFDEF OPENGL}
   pmi.name := '/OpenGL';
@@ -5811,19 +5739,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayDef
-  OptionsDisplayDef.numitems := Ord(optdisp_end); // # of menu items
-  OptionsDisplayDef.prevMenu := @OptionsDef; // previous menu
-  OptionsDisplayDef.menuitems := Pmenuitem_tArray(@OptionsDisplayMenu);  // menu items
-  OptionsDisplayDef.drawproc := @TMenuLocalRoutines.M_DrawDisplayOptions;  // draw routine
-  OptionsDisplayDef.x := 110;
-  OptionsDisplayDef.y := 60; // x,y of menu
-  OptionsDisplayDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayDef.itemheight := LINEHEIGHT;
-  OptionsDisplayDef.texturebk := false;
+  TMenuDefinitions.OptionsDisplayDef.numitems := Ord(optdisp_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayDef.prevMenu := @TMenuDefinitions.OptionsDef; // previous menu
+  TMenuDefinitions.OptionsDisplayDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayDef.drawproc := @TMenuLocalRoutines.M_DrawDisplayOptions;  // draw routine
+  TMenuDefinitions.OptionsDisplayDef.x := 110;
+  TMenuDefinitions.OptionsDisplayDef.y := 60; // x,y of menu
+  TMenuDefinitions.OptionsDisplayDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayDef.itemheight := LINEHEIGHT;
+  TMenuDefinitions.OptionsDisplayDef.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayDetailMenu
-  pmi := @OptionsDisplayDetailMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayDetailMenu[0];
   pmi.status := 1;
   pmi.name := '!Set video mode...';
   pmi.cmd := '';
@@ -5857,21 +5785,21 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayDetailDef
-  OptionsDisplayDetailDef.numitems := Ord(optdispdetail_end); // # of menu items
-  OptionsDisplayDetailDef.prevMenu := @OptionsDisplayDef; // previous menu
-  OptionsDisplayDetailDef.leftMenu := @OptionsDisplay32bitDef; // left menu
-  OptionsDisplayDetailDef.rightMenu := @OptionsDisplayAutomapDef; // right menu
-  OptionsDisplayDetailDef.menuitems := Pmenuitem_tArray(@OptionsDisplayDetailMenu);  // menu items
-  OptionsDisplayDetailDef.drawproc := @TMenuLocalRoutines.M_DrawDisplayDetailOptions;  // draw routine
-  OptionsDisplayDetailDef.x := 30;
-  OptionsDisplayDetailDef.y := 40; // x,y of menu
-  OptionsDisplayDetailDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayDetailDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayDetailDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayDetailDef.numitems := Ord(optdispdetail_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayDetailDef.prevMenu := @TMenuDefinitions.OptionsDisplayDef; // previous menu
+  TMenuDefinitions.OptionsDisplayDetailDef.leftMenu := @TMenuDefinitions.OptionsDisplay32bitDef; // left menu
+  TMenuDefinitions.OptionsDisplayDetailDef.rightMenu := @TMenuDefinitions.OptionsDisplayAutomapDef; // right menu
+  TMenuDefinitions.OptionsDisplayDetailDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayDetailMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayDetailDef.drawproc := @TMenuLocalRoutines.M_DrawDisplayDetailOptions;  // draw routine
+  TMenuDefinitions.OptionsDisplayDetailDef.x := 30;
+  TMenuDefinitions.OptionsDisplayDetailDef.y := 40; // x,y of menu
+  TMenuDefinitions.OptionsDisplayDetailDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayDetailDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayDetailDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayVideoModeMenu
-  pmi := @OptionsDisplayVideoModeMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayVideoModeMenu[0];
   pmi.status := 1;
   pmi.name := '!Fullscreen';
   pmi.cmd := '';
@@ -5913,26 +5841,26 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayVideoModeDef
-  OptionsDisplayVideoModeDef.numitems := Ord(optdispvideomode_end); // # of menu items
-  OptionsDisplayVideoModeDef.prevMenu :=
-{$IFDEF OPENGL}@OptionsDisplayOpenGLDef
-{$ELSE}@OptionsDisplayDetailDef
+  TMenuDefinitions.OptionsDisplayVideoModeDef.numitems := Ord(optdispvideomode_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayVideoModeDef.prevMenu :=
+{$IFDEF OPENGL}@TMenuDefinitions.OptionsDisplayOpenGLDef
+{$ELSE}@TMenuDefinitions.OptionsDisplayDetailDef
 {$ENDIF}; // previous menu
-  OptionsDisplayVideoModeDef.leftMenu :=
-{$IFDEF OPENGL}@OptionsDisplayOpenGLDef
-{$ELSE}@OptionsDisplayDetailDef
+  TMenuDefinitions.OptionsDisplayVideoModeDef.leftMenu :=
+{$IFDEF OPENGL}@TMenuDefinitions.OptionsDisplayOpenGLDef
+{$ELSE}@TMenuDefinitions.OptionsDisplayDetailDef
 {$ENDIF}; // left menu
-  OptionsDisplayVideoModeDef.menuitems := Pmenuitem_tArray(@OptionsDisplayVideoModeMenu);  // menu items
-  OptionsDisplayVideoModeDef.drawproc := @TMenuLocalRoutines.M_DrawDisplaySetVideoMode;  // draw routine
-  OptionsDisplayVideoModeDef.x := 30;
-  OptionsDisplayVideoModeDef.y := 40; // x,y of menu
-  OptionsDisplayVideoModeDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayVideoModeDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayVideoModeDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayVideoModeDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayVideoModeMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayVideoModeDef.drawproc := @TMenuLocalRoutines.M_DrawDisplaySetVideoMode;  // draw routine
+  TMenuDefinitions.OptionsDisplayVideoModeDef.x := 30;
+  TMenuDefinitions.OptionsDisplayVideoModeDef.y := 40; // x,y of menu
+  TMenuDefinitions.OptionsDisplayVideoModeDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayVideoModeDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayVideoModeDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayAutomapMenu
-  pmi := @OptionsDisplayAutomapMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayAutomapMenu[0];
   pmi.status := 1;
   pmi.name := '!Allow automap overlay';
   pmi.cmd := 'allowautomapoverlay';
@@ -5982,24 +5910,24 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayAutomapDef
-  OptionsDisplayAutomapDef.numitems := Ord(optdispautomap_end); // # of menu items
-  OptionsDisplayAutomapDef.prevMenu := @OptionsDisplayDef; // previous menu
-  OptionsDisplayAutomapDef.leftMenu :=
-{$IFDEF OPENGL}@OptionsDisplayOpenGLDef
-{$ELSE}@OptionsDisplayDetailDef
+  TMenuDefinitions.OptionsDisplayAutomapDef.numitems := Ord(optdispautomap_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayAutomapDef.prevMenu := @TMenuDefinitions.OptionsDisplayDef; // previous menu
+  TMenuDefinitions.OptionsDisplayAutomapDef.leftMenu :=
+{$IFDEF OPENGL}@TMenuDefinitions.OptionsDisplayOpenGLDef
+{$ELSE}@TMenuDefinitions.OptionsDisplayDetailDef
 {$ENDIF}; // left menu
-  OptionsDisplayAutomapDef.rightMenu := @OptionsDisplayAppearanceDef; // right menu
-  OptionsDisplayAutomapDef.menuitems := Pmenuitem_tArray(@OptionsDisplayAutomapMenu);  // menu items
-  OptionsDisplayAutomapDef.drawproc := @TMenuLocalRoutines.M_DrawDisplayAutomapOptions;  // draw routine
-  OptionsDisplayAutomapDef.x := 30;
-  OptionsDisplayAutomapDef.y := 40; // x,y of menu
-  OptionsDisplayAutomapDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayAutomapDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayAutomapDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayAutomapDef.rightMenu := @TMenuDefinitions.OptionsDisplayAppearanceDef; // right menu
+  TMenuDefinitions.OptionsDisplayAutomapDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayAutomapMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayAutomapDef.drawproc := @TMenuLocalRoutines.M_DrawDisplayAutomapOptions;  // draw routine
+  TMenuDefinitions.OptionsDisplayAutomapDef.x := 30;
+  TMenuDefinitions.OptionsDisplayAutomapDef.y := 40; // x,y of menu
+  TMenuDefinitions.OptionsDisplayAutomapDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayAutomapDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayAutomapDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayAppearanceMenu
-  pmi := @OptionsDisplayAppearanceMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayAppearanceMenu[0];
   pmi.status := 1;
   pmi.name := '!Display fps';
   pmi.cmd := 'drawfps';
@@ -6041,21 +5969,21 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayAppearanceDef
-  OptionsDisplayAppearanceDef.numitems := Ord(optdispappearance_end); // # of menu items
-  OptionsDisplayAppearanceDef.prevMenu := @OptionsDisplayDef; // previous menu
-  OptionsDisplayAppearanceDef.leftMenu := @OptionsDisplayAutomapDef; // left menu
-  OptionsDisplayAppearanceDef.rightMenu := @OptionsDisplayAdvancedDef; // rightmenu
-  OptionsDisplayAppearanceDef.menuitems := Pmenuitem_tArray(@OptionsDisplayAppearanceMenu);  // menu items
-  OptionsDisplayAppearanceDef.drawproc := @TMenuLocalRoutines.M_DrawDisplayAppearanceOptions;  // draw routine
-  OptionsDisplayAppearanceDef.x := 30;
-  OptionsDisplayAppearanceDef.y := 40; // x,y of menu
-  OptionsDisplayAppearanceDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayAppearanceDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayAppearanceDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayAppearanceDef.numitems := Ord(optdispappearance_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayAppearanceDef.prevMenu := @TMenuDefinitions.OptionsDisplayDef; // previous menu
+  TMenuDefinitions.OptionsDisplayAppearanceDef.leftMenu := @TMenuDefinitions.OptionsDisplayAutomapDef; // left menu
+  TMenuDefinitions.OptionsDisplayAppearanceDef.rightMenu := @TMenuDefinitions.OptionsDisplayAdvancedDef; // rightmenu
+  TMenuDefinitions.OptionsDisplayAppearanceDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayAppearanceMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayAppearanceDef.drawproc := @TMenuLocalRoutines.M_DrawDisplayAppearanceOptions;  // draw routine
+  TMenuDefinitions.OptionsDisplayAppearanceDef.x := 30;
+  TMenuDefinitions.OptionsDisplayAppearanceDef.y := 40; // x,y of menu
+  TMenuDefinitions.OptionsDisplayAppearanceDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayAppearanceDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayAppearanceDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayAdvancedMenu
-  pmi := @OptionsDisplayAdvancedMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayAdvancedMenu[0];
   pmi.status := 1;
   pmi.name := '!Aspect Ratio...';
   pmi.cmd := '';
@@ -6180,21 +6108,21 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayAdvancedDef
-  OptionsDisplayAdvancedDef.numitems := Ord(optdispadvanced_end); // # of menu items
-  OptionsDisplayAdvancedDef.prevMenu := @OptionsDisplayDef; // previous menu
-  OptionsDisplayAdvancedDef.leftMenu := @OptionsDisplayAppearanceDef; // left menu
-  OptionsDisplayAdvancedDef.rightMenu := @OptionsDisplay32bitDef; // right menu
-  OptionsDisplayAdvancedDef.menuitems := Pmenuitem_tArray(@OptionsDisplayAdvancedMenu);  // menu items
-  OptionsDisplayAdvancedDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayAdvanced;  // draw routine
-  OptionsDisplayAdvancedDef.x := 30;
-  OptionsDisplayAdvancedDef.y := 40; // x,y of menu
-  OptionsDisplayAdvancedDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayAdvancedDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayAdvancedDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayAdvancedDef.numitems := Ord(optdispadvanced_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayAdvancedDef.prevMenu := @TMenuDefinitions.OptionsDisplayDef; // previous menu
+  TMenuDefinitions.OptionsDisplayAdvancedDef.leftMenu := @TMenuDefinitions.OptionsDisplayAppearanceDef; // left menu
+  TMenuDefinitions.OptionsDisplayAdvancedDef.rightMenu := @TMenuDefinitions.OptionsDisplay32bitDef; // right menu
+  TMenuDefinitions.OptionsDisplayAdvancedDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayAdvancedMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayAdvancedDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayAdvanced;  // draw routine
+  TMenuDefinitions.OptionsDisplayAdvancedDef.x := 30;
+  TMenuDefinitions.OptionsDisplayAdvancedDef.y := 40; // x,y of menu
+  TMenuDefinitions.OptionsDisplayAdvancedDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayAdvancedDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayAdvancedDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayAspectRatioMenu
-  pmi := @OptionsDisplayAspectRatioMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayAspectRatioMenu[0];
   pmi.status := 1;
   pmi.name := '!Widescreen support';
   pmi.cmd := 'widescreensupport';
@@ -6228,19 +6156,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayAspectRatioDef
-  OptionsDisplayAspectRatioDef.numitems := Ord(optdispaspect_end); // # of menu items
-  OptionsDisplayAspectRatioDef.prevMenu := @OptionsDisplayAdvancedDef; // previous menu
-  OptionsDisplayAspectRatioDef.menuitems := Pmenuitem_tArray(@OptionsDisplayAspectRatioMenu);  // menu items
-  OptionsDisplayAspectRatioDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayAspectRatio;  // draw routine
-  OptionsDisplayAspectRatioDef.x := 32;
-  OptionsDisplayAspectRatioDef.y := 68; // x,y of menu
-  OptionsDisplayAspectRatioDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayAspectRatioDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayAspectRatioDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayAspectRatioDef.numitems := Ord(optdispaspect_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayAspectRatioDef.prevMenu := @TMenuDefinitions.OptionsDisplayAdvancedDef; // previous menu
+  TMenuDefinitions.OptionsDisplayAspectRatioDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayAspectRatioMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayAspectRatioDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayAspectRatio;  // draw routine
+  TMenuDefinitions.OptionsDisplayAspectRatioDef.x := 32;
+  TMenuDefinitions.OptionsDisplayAspectRatioDef.y := 68; // x,y of menu
+  TMenuDefinitions.OptionsDisplayAspectRatioDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayAspectRatioDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayAspectRatioDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayCameraMenu
-  pmi := @OptionsDisplayCameraMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayCameraMenu[0];
   pmi.status := 1;
   pmi.name := '!Look Up/Down';
   pmi.cmd := 'zaxisshift';
@@ -6306,20 +6234,20 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayCameraDef
-  OptionsDisplayCameraDef.numitems := Ord(optdispcamera_end); // # of menu items
-  OptionsDisplayCameraDef.prevMenu := @OptionsDisplayAdvancedDef; // previous menu
-  OptionsDisplayCameraDef.menuitems := Pmenuitem_tArray(@OptionsDisplayCameraMenu);  // menu items
-  OptionsDisplayCameraDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayCamera;  // draw routine
-  OptionsDisplayCameraDef.x := 32;
-  OptionsDisplayCameraDef.y := 68; // x,y of menu
-  OptionsDisplayCameraDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayCameraDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayCameraDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayCameraDef.numitems := Ord(optdispcamera_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayCameraDef.prevMenu := @TMenuDefinitions.OptionsDisplayAdvancedDef; // previous menu
+  TMenuDefinitions.OptionsDisplayCameraDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayCameraMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayCameraDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayCamera;  // draw routine
+  TMenuDefinitions.OptionsDisplayCameraDef.x := 32;
+  TMenuDefinitions.OptionsDisplayCameraDef.y := 68; // x,y of menu
+  TMenuDefinitions.OptionsDisplayCameraDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayCameraDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayCameraDef.texturebk := true;
 
 {$IFNDEF OPENGL}
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsLightmapMenu
-  pmi := @OptionsLightmapMenu[0];
+  pmi := @TMenuDefinitions.OptionsLightmapMenu[0];
 
   pmi.status := 1;
   pmi.name := '!Light effects';
@@ -6418,19 +6346,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsLightmapDef
-  OptionsLightmapDef.numitems := Ord(ol_lightmap_end); // # of menu items
-  OptionsLightmapDef.prevMenu := @OptionsDisplayAdvancedDef; // previous menu
-  OptionsLightmapDef.menuitems := Pmenuitem_tArray(@OptionsLightmapMenu);  // menu items
-  OptionsLightmapDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsLightmap;  // draw routine
-  OptionsLightmapDef.x := 32;
-  OptionsLightmapDef.y := 68; // x,y of menu
-  OptionsLightmapDef.lastOn := 0; // last item user was on in menu
-  OptionsLightmapDef.itemheight := LINEHEIGHT2;
-  OptionsLightmapDef.texturebk := true;
+  TMenuDefinitions.OptionsLightmapDef.numitems := Ord(ol_lightmap_end); // # of menu items
+  TMenuDefinitions.OptionsLightmapDef.prevMenu := @TMenuDefinitions.OptionsDisplayAdvancedDef; // previous menu
+  TMenuDefinitions.OptionsLightmapDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsLightmapMenu);  // menu items
+  TMenuDefinitions.OptionsLightmapDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsLightmap;  // draw routine
+  TMenuDefinitions.OptionsLightmapDef.x := 32;
+  TMenuDefinitions.OptionsLightmapDef.y := 68; // x,y of menu
+  TMenuDefinitions.OptionsLightmapDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsLightmapDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsLightmapDef.texturebk := true;
 {$ENDIF}
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsUncappedFrameRateMenu
-  pmi := @OptionsUncappedFrameRateMenu[0];
+  pmi := @TMenuDefinitions.OptionsUncappedFrameRateMenu[0];
 
   pmi.status := 1;
   pmi.name := '!Uncapped framerate';
@@ -6472,18 +6400,18 @@ begin
   pmi.alphaKey := 'o';
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsUncappedFrameRateDef
-  OptionsUncappedFrameRateDef.numitems := Ord(ou_uncapped_end); // # of menu items
-  OptionsUncappedFrameRateDef.prevMenu := @OptionsDisplayAdvancedDef; // previous menu
-  OptionsUncappedFrameRateDef.menuitems := Pmenuitem_tArray(@OptionsUncappedFrameRateMenu);  // menu items
-  OptionsUncappedFrameRateDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsUncappedFrameRate;  // draw routine
-  OptionsUncappedFrameRateDef.x := 32;
-  OptionsUncappedFrameRateDef.y := 68; // x,y of menu
-  OptionsUncappedFrameRateDef.lastOn := 0; // last item user was on in menu
-  OptionsUncappedFrameRateDef.itemheight := LINEHEIGHT2;
-  OptionsUncappedFrameRateDef.texturebk := true;
+  TMenuDefinitions.OptionsUncappedFrameRateDef.numitems := Ord(ou_uncapped_end); // # of menu items
+  TMenuDefinitions.OptionsUncappedFrameRateDef.prevMenu := @TMenuDefinitions.OptionsDisplayAdvancedDef; // previous menu
+  TMenuDefinitions.OptionsUncappedFrameRateDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsUncappedFrameRateMenu);  // menu items
+  TMenuDefinitions.OptionsUncappedFrameRateDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsUncappedFrameRate;  // draw routine
+  TMenuDefinitions.OptionsUncappedFrameRateDef.x := 32;
+  TMenuDefinitions.OptionsUncappedFrameRateDef.y := 68; // x,y of menu
+  TMenuDefinitions.OptionsUncappedFrameRateDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsUncappedFrameRateDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsUncappedFrameRateDef.texturebk := true;
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplay32bitMenu
-  pmi := @OptionsDisplay32bitMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplay32bitMenu[0];
   pmi.status := 1;
   pmi.name := '!Transparent sprites';
   pmi.cmd := 'usetransparentsprites';
@@ -6541,25 +6469,25 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplay32bitDef
-  OptionsDisplay32bitDef.numitems := Ord(optdisp32bit_end); // # of menu items
-  OptionsDisplay32bitDef.prevMenu := @OptionsDisplayDef; // previous menu
-  OptionsDisplay32bitDef.leftMenu := @OptionsDisplayAdvancedDef; // left menu
-  OptionsDisplay32bitDef.rightMenu :=
-{$IFDEF OPENGL}@OptionsDisplayOpenGLDef
-{$ELSE}@OptionsDisplayDetailDef
+  TMenuDefinitions.OptionsDisplay32bitDef.numitems := Ord(optdisp32bit_end); // # of menu items
+  TMenuDefinitions.OptionsDisplay32bitDef.prevMenu := @TMenuDefinitions.OptionsDisplayDef; // previous menu
+  TMenuDefinitions.OptionsDisplay32bitDef.leftMenu := @TMenuDefinitions.OptionsDisplayAdvancedDef; // left menu
+  TMenuDefinitions.OptionsDisplay32bitDef.rightMenu :=
+{$IFDEF OPENGL}@TMenuDefinitions.OptionsDisplayOpenGLDef
+{$ELSE}@TMenuDefinitions.OptionsDisplayDetailDef
 {$ENDIF}; // right menu
-  OptionsDisplay32bitDef.menuitems := Pmenuitem_tArray(@OptionsDisplay32bitMenu);  // menu items
-  OptionsDisplay32bitDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplay32bit;  // draw routine
-  OptionsDisplay32bitDef.x := 30;
-  OptionsDisplay32bitDef.y := 40; // x,y of menu
-  OptionsDisplay32bitDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplay32bitDef.itemheight := LINEHEIGHT2;
-  OptionsDisplay32bitDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplay32bitDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplay32bitMenu);  // menu items
+  TMenuDefinitions.OptionsDisplay32bitDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplay32bit;  // draw routine
+  TMenuDefinitions.OptionsDisplay32bitDef.x := 30;
+  TMenuDefinitions.OptionsDisplay32bitDef.y := 40; // x,y of menu
+  TMenuDefinitions.OptionsDisplay32bitDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplay32bitDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplay32bitDef.texturebk := true;
 
 {$IFDEF OPENGL}
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLMenu
-  pmi := @OptionsDisplayOpenGLMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayOpenGLMenu[0];
   pmi.status := 1;
   pmi.name := '!Set video mode...';
   pmi.cmd := '';
@@ -6675,21 +6603,21 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLDef
-  OptionsDisplayOpenGLDef.numitems := Ord(optdispopengl_end); // # of menu items
-  OptionsDisplayOpenGLDef.prevMenu := @OptionsDisplayDef; // previous menu
-  OptionsDisplayOpenGLDef.leftMenu := @OptionsDisplay32bitDef; // left menu
-  OptionsDisplayOpenGLDef.rightMenu := @OptionsDisplayAutomapDef; // right menu
-  OptionsDisplayOpenGLDef.menuitems := Pmenuitem_tArray(@OptionsDisplayOpenGLMenu);  // menu items
-  OptionsDisplayOpenGLDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGL;  // draw routine
-  OptionsDisplayOpenGLDef.x := 30;
-  OptionsDisplayOpenGLDef.y := 40; // x,y of menu
-  OptionsDisplayOpenGLDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayOpenGLDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayOpenGLDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayOpenGLDef.numitems := Ord(optdispopengl_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayOpenGLDef.prevMenu := @TMenuDefinitions.OptionsDisplayDef; // previous menu
+  TMenuDefinitions.OptionsDisplayOpenGLDef.leftMenu := @TMenuDefinitions.OptionsDisplay32bitDef; // left menu
+  TMenuDefinitions.OptionsDisplayOpenGLDef.rightMenu := @TMenuDefinitions.OptionsDisplayAutomapDef; // right menu
+  TMenuDefinitions.OptionsDisplayOpenGLDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayOpenGLMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayOpenGLDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGL;  // draw routine
+  TMenuDefinitions.OptionsDisplayOpenGLDef.x := 30;
+  TMenuDefinitions.OptionsDisplayOpenGLDef.y := 40; // x,y of menu
+  TMenuDefinitions.OptionsDisplayOpenGLDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayOpenGLDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayOpenGLDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLModelsMenu
-  pmi := @OptionsDisplayOpenGLModelsMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayOpenGLModelsMenu[0];
   pmi.status := 1;
   pmi.name := '!Draw models instead of sprites';
   pmi.cmd := 'gl_drawmodels';
@@ -6715,20 +6643,20 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLModelsDef
-  OptionsDisplayOpenGLModelsDef.numitems := Ord(optglmodels_end); // # of menu items
-  OptionsDisplayOpenGLModelsDef.prevMenu := @OptionsDisplayOpenGLDef; // previous menu
-  OptionsDisplayOpenGLModelsDef.leftMenu := @OptionsDisplayOpenGLDef; // left menu
-  OptionsDisplayOpenGLModelsDef.menuitems := Pmenuitem_tArray(@OptionsDisplayOpenGLModelsMenu);  // menu items
-  OptionsDisplayOpenGLModelsDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLModels;  // draw routine
-  OptionsDisplayOpenGLModelsDef.x := 30;
-  OptionsDisplayOpenGLModelsDef.y := 40; // x,y of menu
-  OptionsDisplayOpenGLModelsDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayOpenGLModelsDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayOpenGLModelsDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayOpenGLModelsDef.numitems := Ord(optglmodels_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayOpenGLModelsDef.prevMenu := @TMenuDefinitions.OptionsDisplayOpenGLDef; // previous menu
+  TMenuDefinitions.OptionsDisplayOpenGLModelsDef.leftMenu := @TMenuDefinitions.OptionsDisplayOpenGLDef; // left menu
+  TMenuDefinitions.OptionsDisplayOpenGLModelsDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayOpenGLModelsMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayOpenGLModelsDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLModels;  // draw routine
+  TMenuDefinitions.OptionsDisplayOpenGLModelsDef.x := 30;
+  TMenuDefinitions.OptionsDisplayOpenGLModelsDef.y := 40; // x,y of menu
+  TMenuDefinitions.OptionsDisplayOpenGLModelsDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayOpenGLModelsDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayOpenGLModelsDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLVoxelsMenu
-  pmi := @OptionsDisplayOpenGLVoxelsMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayOpenGLVoxelsMenu[0];
   pmi.status := 1;
   pmi.name := '!Draw voxels instead of sprites';
   pmi.cmd := 'gl_drawvoxels';
@@ -6756,20 +6684,20 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLVoxelsDef
-  OptionsDisplayOpenGLVoxelsDef.numitems := Ord(optglvoxels_end); // # of menu items
-  OptionsDisplayOpenGLVoxelsDef.prevMenu := @OptionsDisplayOpenGLDef; // previous menu
-  OptionsDisplayOpenGLVoxelsDef.leftMenu := @OptionsDisplayOpenGLDef; // left menu
-  OptionsDisplayOpenGLVoxelsDef.menuitems := Pmenuitem_tArray(@OptionsDisplayOpenGLVoxelsMenu);  // menu items
-  OptionsDisplayOpenGLVoxelsDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLVoxels;  // draw routine
-  OptionsDisplayOpenGLVoxelsDef.x := 30;
-  OptionsDisplayOpenGLVoxelsDef.y := 40; // x,y of menu
-  OptionsDisplayOpenGLVoxelsDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayOpenGLVoxelsDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayOpenGLVoxelsDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.numitems := Ord(optglvoxels_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.prevMenu := @TMenuDefinitions.OptionsDisplayOpenGLDef; // previous menu
+  TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.leftMenu := @TMenuDefinitions.OptionsDisplayOpenGLDef; // left menu
+  TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayOpenGLVoxelsMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLVoxels;  // draw routine
+  TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.x := 30;
+  TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.y := 40; // x,y of menu
+  TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayOpenGLVoxelsDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLFilterMenu
-  pmi := @OptionsDisplayOpenGLFilterMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayOpenGLFilterMenu[0];
   pmi.status := 1;
   pmi.name := '!Filter';
   pmi.cmd := '';
@@ -6795,20 +6723,20 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLFilterDef
-  OptionsDisplayOpenGLFilterDef.numitems := Ord(optglfilter_end); // # of menu items
-  OptionsDisplayOpenGLFilterDef.prevMenu := @OptionsDisplayOpenGLDef; // previous menu
-  OptionsDisplayOpenGLFilterDef.leftMenu := @OptionsDisplayOpenGLDef; // left menu
-  OptionsDisplayOpenGLFilterDef.menuitems := Pmenuitem_tArray(@OptionsDisplayOpenGLFilterMenu);  // menu items
-  OptionsDisplayOpenGLFilterDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLFilter;  // draw routine
-  OptionsDisplayOpenGLFilterDef.x := 30;
-  OptionsDisplayOpenGLFilterDef.y := 40; // x,y of menu
-  OptionsDisplayOpenGLFilterDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayOpenGLFilterDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayOpenGLFilterDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayOpenGLFilterDef.numitems := Ord(optglfilter_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayOpenGLFilterDef.prevMenu := @TMenuDefinitions.OptionsDisplayOpenGLDef; // previous menu
+  TMenuDefinitions.OptionsDisplayOpenGLFilterDef.leftMenu := @TMenuDefinitions.OptionsDisplayOpenGLDef; // left menu
+  TMenuDefinitions.OptionsDisplayOpenGLFilterDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayOpenGLFilterMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayOpenGLFilterDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLFilter;  // draw routine
+  TMenuDefinitions.OptionsDisplayOpenGLFilterDef.x := 30;
+  TMenuDefinitions.OptionsDisplayOpenGLFilterDef.y := 40; // x,y of menu
+  TMenuDefinitions.OptionsDisplayOpenGLFilterDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayOpenGLFilterDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayOpenGLFilterDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLFogMenu
-  pmi := @OptionsDisplayOpenGLFogMenu[0];
+  pmi := @TMenuDefinitions.OptionsDisplayOpenGLFogMenu[0];
   pmi.status := 1;
   pmi.name := '!Normal fog';
   pmi.cmd := 'use_fog';
@@ -6874,21 +6802,21 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLFogDef
-  OptionsDisplayOpenGLFogDef.numitems := Ord(optglfog_end); // # of menu items
-  OptionsDisplayOpenGLFogDef.prevMenu := @OptionsDisplayOpenGLDef; // previous menu
-  OptionsDisplayOpenGLFogDef.leftMenu := @OptionsDisplayOpenGLDef; // left menu
-  OptionsDisplayOpenGLFogDef.menuitems := Pmenuitem_tArray(@OptionsDisplayOpenGLFogMenu);  // menu items
-  OptionsDisplayOpenGLFogDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLFog;  // draw routine
-  OptionsDisplayOpenGLFogDef.x := 30;
-  OptionsDisplayOpenGLFogDef.y := 40;
-  OptionsDisplayOpenGLFogDef.lastOn := 0; // last item user was on in menu
-  OptionsDisplayOpenGLFogDef.itemheight := LINEHEIGHT2;
-  OptionsDisplayOpenGLFogDef.texturebk := true;
+  TMenuDefinitions.OptionsDisplayOpenGLFogDef.numitems := Ord(optglfog_end); // # of menu items
+  TMenuDefinitions.OptionsDisplayOpenGLFogDef.prevMenu := @TMenuDefinitions.OptionsDisplayOpenGLDef; // previous menu
+  TMenuDefinitions.OptionsDisplayOpenGLFogDef.leftMenu := @TMenuDefinitions.OptionsDisplayOpenGLDef; // left menu
+  TMenuDefinitions.OptionsDisplayOpenGLFogDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.OptionsDisplayOpenGLFogMenu);  // menu items
+  TMenuDefinitions.OptionsDisplayOpenGLFogDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplayOpenGLFog;  // draw routine
+  TMenuDefinitions.OptionsDisplayOpenGLFogDef.x := 30;
+  TMenuDefinitions.OptionsDisplayOpenGLFogDef.y := 40;
+  TMenuDefinitions.OptionsDisplayOpenGLFogDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.OptionsDisplayOpenGLFogDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.OptionsDisplayOpenGLFogDef.texturebk := true;
 {$ENDIF}
 
 ////////////////////////////////////////////////////////////////////////////////
 //ReadMenu1
-  pmi := @ReadMenu1[0];
+  pmi := @TMenuDefinitions.ReadMenu1[0];
   pmi.status := 1;
   pmi.name := '';
   pmi.cmd := '';
@@ -6898,19 +6826,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //ReadDef1
-  ReadDef1.numitems := Ord(read1_end); // # of menu items
-  ReadDef1.prevMenu := @MainDef; // previous menu
-  ReadDef1.menuitems := Pmenuitem_tArray(@ReadMenu1);  // menu items
-  ReadDef1.drawproc := @TMenuLocalRoutines.M_DrawReadThis1;  // draw routine
-  ReadDef1.x := 310;
-  ReadDef1.y := 175; // x,y of menu
-  ReadDef1.lastOn := 0; // last item user was on in menu
-  ReadDef1.itemheight := LINEHEIGHT;
-  ReadDef1.texturebk := false;
+  TMenuDefinitions.ReadDef1.numitems := Ord(read1_end); // # of menu items
+  TMenuDefinitions.ReadDef1.prevMenu := @TMenuDefinitions.MainDef; // previous menu
+  TMenuDefinitions.ReadDef1.menuitems := Pmenuitem_tArray(@TMenuDefinitions.ReadMenu1);  // menu items
+  TMenuDefinitions.ReadDef1.drawproc := @TMenuLocalRoutines.M_DrawReadThis1;  // draw routine
+  TMenuDefinitions.ReadDef1.x := 310;
+  TMenuDefinitions.ReadDef1.y := 175; // x,y of menu
+  TMenuDefinitions.ReadDef1.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.ReadDef1.itemheight := LINEHEIGHT;
+  TMenuDefinitions.ReadDef1.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
 //ReadMenu2
-  pmi := @ReadMenu2[0];
+  pmi := @TMenuDefinitions.ReadMenu2[0];
   pmi.status := 1;
   pmi.name := '';
   pmi.cmd := '';
@@ -6920,20 +6848,20 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //ReadDef2
-  ReadDef2.numitems := Ord(read2_end); // # of menu items
-  ReadDef2.prevMenu := @ReadDef1; // previous menu
-  ReadDef2.menuitems := Pmenuitem_tArray(@ReadMenu2);  // menu items
-  ReadDef2.drawproc := @TMenuLocalRoutines.M_DrawReadThis2;  // draw routine
-  ReadDef2.x := 310;
-  ReadDef2.y := 175; // x,y of menu
-  ReadDef2.lastOn := 0; // last item user was on in menu
-  ReadDef2.itemheight := LINEHEIGHT;
-  ReadDef2.texturebk := false;
+  TMenuDefinitions.ReadDef2.numitems := Ord(read2_end); // # of menu items
+  TMenuDefinitions.ReadDef2.prevMenu := @TMenuDefinitions.ReadDef1; // previous menu
+  TMenuDefinitions.ReadDef2.menuitems := Pmenuitem_tArray(@TMenuDefinitions.ReadMenu2);  // menu items
+  TMenuDefinitions.ReadDef2.drawproc := @TMenuLocalRoutines.M_DrawReadThis2;  // draw routine
+  TMenuDefinitions.ReadDef2.x := 310;
+  TMenuDefinitions.ReadDef2.y := 175; // x,y of menu
+  TMenuDefinitions.ReadDef2.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.ReadDef2.itemheight := LINEHEIGHT;
+  TMenuDefinitions.ReadDef2.texturebk := false;
 
 // JVAL 20200122 - Extended help screens
 ////////////////////////////////////////////////////////////////////////////////
 //ReadMenuExt
-  pmi := @ReadMenuExt[0];
+  pmi := @TMenuDefinitions.ReadMenuExt[0];
   pmi.status := 1;
   pmi.name := '';
   pmi.cmd := '';
@@ -6943,19 +6871,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //ReadDefExt
-  ReadDefExt.numitems := Ord(readext_end); // # of menu items
-  ReadDefExt.prevMenu := @ReadDef2; // previous menu
-  ReadDefExt.menuitems := Pmenuitem_tArray(@ReadMenuExt);  // menu items
-  ReadDefExt.drawproc := @TMenuLocalRoutines.M_DrawReadThisExt;  // draw routine
-  ReadDefExt.x := 310;
-  ReadDefExt.y := 175; // x,y of menu
-  ReadDefExt.lastOn := 0; // last item user was on in menu
-  ReadDefExt.itemheight := LINEHEIGHT;
-  ReadDefExt.texturebk := false;
+  TMenuDefinitions.ReadDefExt.numitems := Ord(readext_end); // # of menu items
+  TMenuDefinitions.ReadDefExt.prevMenu := @TMenuDefinitions.ReadDef2; // previous menu
+  TMenuDefinitions.ReadDefExt.menuitems := Pmenuitem_tArray(@TMenuDefinitions.ReadMenuExt);  // menu items
+  TMenuDefinitions.ReadDefExt.drawproc := @TMenuLocalRoutines.M_DrawReadThisExt;  // draw routine
+  TMenuDefinitions.ReadDefExt.x := 310;
+  TMenuDefinitions.ReadDefExt.y := 175; // x,y of menu
+  TMenuDefinitions.ReadDefExt.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.ReadDefExt.itemheight := LINEHEIGHT;
+  TMenuDefinitions.ReadDefExt.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
 //SoundMenu
-  pmi := @SoundMenu[0];
+  pmi := @TMenuDefinitions.SoundMenu[0];
   pmi.status := 1;
   pmi.name := '!Volume Control...';
   pmi.cmd := '';
@@ -7005,21 +6933,21 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //SoundDef
-  SoundDef.numitems := Ord(sound_end); // # of menu items
-  SoundDef.prevMenu := @OptionsDef; // previous menu
-  SoundDef.leftMenu := @SystemDef; // left menu
-  SoundDef.rightMenu := @CompatibilityDef; // left menu
-  SoundDef.menuitems := Pmenuitem_tArray(@SoundMenu);  // menu items
-  SoundDef.drawproc := @TMenuLocalRoutines.M_DrawSound;  // draw routine
-  SoundDef.x := 30;
-  SoundDef.y := 40; // x,y of menu
-  SoundDef.lastOn := 0; // last item user was on in menu
-  SoundDef.itemheight := LINEHEIGHT2;
-  SoundDef.texturebk := true;
+  TMenuDefinitions.SoundDef.numitems := Ord(sound_end); // # of menu items
+  TMenuDefinitions.SoundDef.prevMenu := @TMenuDefinitions.OptionsDef; // previous menu
+  TMenuDefinitions.SoundDef.leftMenu := @TMenuDefinitions.SystemDef; // left menu
+  TMenuDefinitions.SoundDef.rightMenu := @TMenuDefinitions.CompatibilityDef; // left menu
+  TMenuDefinitions.SoundDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.SoundMenu);  // menu items
+  TMenuDefinitions.SoundDef.drawproc := @TMenuLocalRoutines.M_DrawSound;  // draw routine
+  TMenuDefinitions.SoundDef.x := 30;
+  TMenuDefinitions.SoundDef.y := 40; // x,y of menu
+  TMenuDefinitions.SoundDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.SoundDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.SoundDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //SoundVolMenu
-  pmi := @SoundVolMenu[0];
+  pmi := @TMenuDefinitions.SoundVolMenu[0];
   pmi.status := 2;
   pmi.name := '%SFX VOLUME';
   pmi.cmd := '';
@@ -7053,19 +6981,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //SoundVolDef
-  SoundVolDef.numitems := Ord(soundvol_end); // # of menu items
-  SoundVolDef.prevMenu := @SoundDef; // previous menu
-  SoundVolDef.menuitems := Pmenuitem_tArray(@SoundVolMenu);  // menu items
-  SoundVolDef.drawproc := @TMenuLocalRoutines.M_DrawSoundVol;  // draw routine
-  SoundVolDef.x := 80;
-  SoundVolDef.y := 64; // x,y of menu
-  SoundVolDef.lastOn := 0; // last item user was on in menu
-  SoundVolDef.itemheight := LINEHEIGHT;
-  SoundVolDef.texturebk := false;
+  TMenuDefinitions.SoundVolDef.numitems := Ord(soundvol_end); // # of menu items
+  TMenuDefinitions.SoundVolDef.prevMenu := @TMenuDefinitions.SoundDef; // previous menu
+  TMenuDefinitions.SoundVolDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.SoundVolMenu);  // menu items
+  TMenuDefinitions.SoundVolDef.drawproc := @TMenuLocalRoutines.M_DrawSoundVol;  // draw routine
+  TMenuDefinitions.SoundVolDef.x := 80;
+  TMenuDefinitions.SoundVolDef.y := 64; // x,y of menu
+  TMenuDefinitions.SoundVolDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.SoundVolDef.itemheight := LINEHEIGHT;
+  TMenuDefinitions.SoundVolDef.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
 //CompatibilityMenu
-  pmi := @CompatibilityMenu[0];
+  pmi := @TMenuDefinitions.CompatibilityMenu[0];
   pmi.status := 1;
   pmi.name := '!Allow player jumps';
   pmi.cmd := 'allowplayerjumps';
@@ -7115,21 +7043,21 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //CompatibilityDef
-  CompatibilityDef.numitems := Ord(cmp_end); // # of menu items
-  CompatibilityDef.prevMenu := @OptionsDef; // previous menu
-  CompatibilityDef.leftMenu := @SoundDef; // left menu
-  CompatibilityDef.rightMenu := @ControlsDef; // right menu
-  CompatibilityDef.menuitems := Pmenuitem_tArray(@CompatibilityMenu);  // menu items
-  CompatibilityDef.drawproc := @TMenuLocalRoutines.M_DrawCompatibility;  // draw routine
-  CompatibilityDef.x := 30;
-  CompatibilityDef.y := 40; // x,y of menu
-  CompatibilityDef.lastOn := 0; // last item user was on in menu
-  CompatibilityDef.itemheight := LINEHEIGHT2;
-  CompatibilityDef.texturebk := true;
+  TMenuDefinitions.CompatibilityDef.numitems := Ord(cmp_end); // # of menu items
+  TMenuDefinitions.CompatibilityDef.prevMenu := @TMenuDefinitions.OptionsDef; // previous menu
+  TMenuDefinitions.CompatibilityDef.leftMenu := @TMenuDefinitions.SoundDef; // left menu
+  TMenuDefinitions.CompatibilityDef.rightMenu := @TMenuDefinitions.ControlsDef; // right menu
+  TMenuDefinitions.CompatibilityDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.CompatibilityMenu);  // menu items
+  TMenuDefinitions.CompatibilityDef.drawproc := @TMenuLocalRoutines.M_DrawCompatibility;  // draw routine
+  TMenuDefinitions.CompatibilityDef.x := 30;
+  TMenuDefinitions.CompatibilityDef.y := 40; // x,y of menu
+  TMenuDefinitions.CompatibilityDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.CompatibilityDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.CompatibilityDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //ControlsMenu
-  pmi := @ControlsMenu[0];
+  pmi := @TMenuDefinitions.ControlsMenu[0];
   pmi.status := 1;
   pmi.name := '!Use mouse';
   pmi.cmd := 'use_mouse';
@@ -7195,21 +7123,21 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //ControlsDef
-  ControlsDef.numitems := Ord(ctrl_end); // # of menu items
-  ControlsDef.prevMenu := @OptionsDef; // previous menu
-  ControlsDef.leftMenu := @CompatibilityDef; // left menu
-  ControlsDef.rightMenu := @SystemDef; // left menu
-  ControlsDef.menuitems := Pmenuitem_tArray(@ControlsMenu);  // menu items
-  ControlsDef.drawproc := @TMenuLocalRoutines.M_DrawControls;  // draw routine
-  ControlsDef.x := 30;
-  ControlsDef.y := 40; // x,y of menu
-  ControlsDef.lastOn := 0; // last item user was on in menu
-  ControlsDef.itemheight := LINEHEIGHT2;
-  ControlsDef.texturebk := true;
+  TMenuDefinitions.ControlsDef.numitems := Ord(ctrl_end); // # of menu items
+  TMenuDefinitions.ControlsDef.prevMenu := @TMenuDefinitions.OptionsDef; // previous menu
+  TMenuDefinitions.ControlsDef.leftMenu := @TMenuDefinitions.CompatibilityDef; // left menu
+  TMenuDefinitions.ControlsDef.rightMenu := @TMenuDefinitions.SystemDef; // left menu
+  TMenuDefinitions.ControlsDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.ControlsMenu);  // menu items
+  TMenuDefinitions.ControlsDef.drawproc := @TMenuLocalRoutines.M_DrawControls;  // draw routine
+  TMenuDefinitions.ControlsDef.x := 30;
+  TMenuDefinitions.ControlsDef.y := 40; // x,y of menu
+  TMenuDefinitions.ControlsDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.ControlsDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.ControlsDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //SensitivityMenu
-  pmi := @SensitivityMenu[0];
+  pmi := @TMenuDefinitions.SensitivityMenu[0];
   pmi.status := 2;
   pmi.name := '!Global sensitivity';
   pmi.cmd := '';
@@ -7307,19 +7235,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //SensitivityDef
-  SensitivityDef.numitems := Ord(sens_end); // # of menu items
-  SensitivityDef.prevMenu := @ControlsDef; // previous menu
-  SensitivityDef.menuitems := Pmenuitem_tArray(@SensitivityMenu);  // menu items
-  SensitivityDef.drawproc := @TMenuLocalRoutines.M_DrawSensitivity;  // draw routine
-  SensitivityDef.x := 30;
-  SensitivityDef.y := 40; // x,y of menu
-  SensitivityDef.lastOn := 0; // last item user was on in menu
-  SensitivityDef.itemheight := LINEHEIGHT2;
-  SensitivityDef.texturebk := true;
+  TMenuDefinitions.SensitivityDef.numitems := Ord(sens_end); // # of menu items
+  TMenuDefinitions.SensitivityDef.prevMenu := @TMenuDefinitions.ControlsDef; // previous menu
+  TMenuDefinitions.SensitivityDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.SensitivityMenu);  // menu items
+  TMenuDefinitions.SensitivityDef.drawproc := @TMenuLocalRoutines.M_DrawSensitivity;  // draw routine
+  TMenuDefinitions.SensitivityDef.x := 30;
+  TMenuDefinitions.SensitivityDef.y := 40; // x,y of menu
+  TMenuDefinitions.SensitivityDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.SensitivityDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.SensitivityDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //SystemMenu
-  pmi := @SystemMenu[0];
+  pmi := @TMenuDefinitions.SystemMenu[0];
   pmi.status := 1;
   pmi.name := '!Safe mode';
   pmi.cmd := 'safemode';
@@ -7361,21 +7289,21 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //SystemDef
-  SystemDef.numitems := Ord(sys_end); // # of menu items
-  SystemDef.prevMenu := @OptionsDef; // previous menu
-  SystemDef.leftMenu := @ControlsDef; // left menu
-  SystemDef.rightMenu := @SoundDef; // right menu
-  SystemDef.menuitems := Pmenuitem_tArray(@SystemMenu);  // menu items
-  SystemDef.drawproc := @TMenuLocalRoutines.M_DrawSystem;  // draw routine
-  SystemDef.x := 30;
-  SystemDef.y := 40; // x,y of menu
-  SystemDef.lastOn := 0; // last item user was on in menu
-  SystemDef.itemheight := LINEHEIGHT2;
-  SystemDef.texturebk := true;
+  TMenuDefinitions.SystemDef.numitems := Ord(sys_end); // # of menu items
+  TMenuDefinitions.SystemDef.prevMenu := @TMenuDefinitions.OptionsDef; // previous menu
+  TMenuDefinitions.SystemDef.leftMenu := @TMenuDefinitions.ControlsDef; // left menu
+  TMenuDefinitions.SystemDef.rightMenu := @TMenuDefinitions.SoundDef; // right menu
+  TMenuDefinitions.SystemDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.SystemMenu);  // menu items
+  TMenuDefinitions.SystemDef.drawproc := @TMenuLocalRoutines.M_DrawSystem;  // draw routine
+  TMenuDefinitions.SystemDef.x := 30;
+  TMenuDefinitions.SystemDef.y := 40; // x,y of menu
+  TMenuDefinitions.SystemDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.SystemDef.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.SystemDef.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //KeyBindingsMenu1
-  pmi := @KeyBindingsMenu1[0];
+  pmi := @TMenuDefinitions.KeyBindingsMenu1[0];
   for i := 0 to Ord(kb_lookup) - 1 do
   begin
     pmi.status := 1;
@@ -7389,22 +7317,22 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //KeyBindingsDef1
-  KeyBindingsDef1.numitems := Ord(kb_lookup); // # of menu items
-  KeyBindingsDef1.prevMenu := @ControlsDef; // previous menu
-  KeyBindingsDef1.leftmenu := nil; // left menu
-  KeyBindingsDef1.rightmenu := @KeyBindingsDef2; // right menu
-  KeyBindingsDef1.righttext := 'next >>';
-  KeyBindingsDef1.menuitems := Pmenuitem_tArray(@KeyBindingsMenu1);  // menu items
-  KeyBindingsDef1.drawproc := @TMenuLocalRoutines.M_DrawBindings1;  // draw routine
-  KeyBindingsDef1.x := 32;
-  KeyBindingsDef1.y := 34; // x,y of menu
-  KeyBindingsDef1.lastOn := 0; // last item user was on in menu
-  KeyBindingsDef1.itemheight := LINEHEIGHT2;
-  KeyBindingsDef1.texturebk := true;
+  TMenuDefinitions.KeyBindingsDef1.numitems := Ord(kb_lookup); // # of menu items
+  TMenuDefinitions.KeyBindingsDef1.prevMenu := @TMenuDefinitions.ControlsDef; // previous menu
+  TMenuDefinitions.KeyBindingsDef1.leftmenu := nil; // left menu
+  TMenuDefinitions.KeyBindingsDef1.rightmenu := @TMenuDefinitions.KeyBindingsDef2; // right menu
+  TMenuDefinitions.KeyBindingsDef1.righttext := 'next >>';
+  TMenuDefinitions.KeyBindingsDef1.menuitems := Pmenuitem_tArray(@TMenuDefinitions.KeyBindingsMenu1);  // menu items
+  TMenuDefinitions.KeyBindingsDef1.drawproc := @TMenuLocalRoutines.M_DrawBindings1;  // draw routine
+  TMenuDefinitions.KeyBindingsDef1.x := 32;
+  TMenuDefinitions.KeyBindingsDef1.y := 34; // x,y of menu
+  TMenuDefinitions.KeyBindingsDef1.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.KeyBindingsDef1.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.KeyBindingsDef1.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //KeyBindingsMenu2
-  pmi := @KeyBindingsMenu2[0];
+  pmi := @TMenuDefinitions.KeyBindingsMenu2[0];
   for i := 0 to Ord(kb_weapon0) - Ord(kb_lookup) - 1 do
   begin
     pmi.status := 1;
@@ -7418,23 +7346,23 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //KeyBindingsDef2
-  KeyBindingsDef2.numitems := Ord(kb_weapon0) - Ord(kb_lookup); // # of menu items
-  KeyBindingsDef2.prevMenu := @ControlsDef; // previous menu
-  KeyBindingsDef2.leftmenu := @KeyBindingsDef1; // left menu
-  KeyBindingsDef2.lefttext := '<< prev';
-  KeyBindingsDef2.rightmenu := @KeyBindingsDef3; // left menu
-  KeyBindingsDef2.righttext := 'next >>';
-  KeyBindingsDef2.menuitems := Pmenuitem_tArray(@KeyBindingsMenu2);  // menu items
-  KeyBindingsDef2.drawproc := @TMenuLocalRoutines.M_DrawBindings2;  // draw routine
-  KeyBindingsDef2.x := 32;
-  KeyBindingsDef2.y := 34; // x,y of menu
-  KeyBindingsDef2.lastOn := 0; // last item user was on in menu
-  KeyBindingsDef2.itemheight := LINEHEIGHT2;
-  KeyBindingsDef2.texturebk := true;
+  TMenuDefinitions.KeyBindingsDef2.numitems := Ord(kb_weapon0) - Ord(kb_lookup); // # of menu items
+  TMenuDefinitions.KeyBindingsDef2.prevMenu := @TMenuDefinitions.ControlsDef; // previous menu
+  TMenuDefinitions.KeyBindingsDef2.leftmenu := @TMenuDefinitions.KeyBindingsDef1; // left menu
+  TMenuDefinitions.KeyBindingsDef2.lefttext := '<< prev';
+  TMenuDefinitions.KeyBindingsDef2.rightmenu := @TMenuDefinitions.KeyBindingsDef3; // left menu
+  TMenuDefinitions.KeyBindingsDef2.righttext := 'next >>';
+  TMenuDefinitions.KeyBindingsDef2.menuitems := Pmenuitem_tArray(@TMenuDefinitions.KeyBindingsMenu2);  // menu items
+  TMenuDefinitions.KeyBindingsDef2.drawproc := @TMenuLocalRoutines.M_DrawBindings2;  // draw routine
+  TMenuDefinitions.KeyBindingsDef2.x := 32;
+  TMenuDefinitions.KeyBindingsDef2.y := 34; // x,y of menu
+  TMenuDefinitions.KeyBindingsDef2.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.KeyBindingsDef2.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.KeyBindingsDef2.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //KeyBindingsMenu3
-  pmi := @KeyBindingsMenu3[0];
+  pmi := @TMenuDefinitions.KeyBindingsMenu3[0];
   for i := 0 to Ord(kb_am_gobigkey) - Ord(kb_weapon0) - 1 do
   begin
     pmi.status := 1;
@@ -7448,23 +7376,23 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //KeyBindingsDef3
-  KeyBindingsDef3.numitems := Ord(kb_am_gobigkey) - Ord(kb_weapon0); // # of menu items
-  KeyBindingsDef3.prevMenu := @ControlsDef; // previous menu
-  KeyBindingsDef3.leftmenu := @KeyBindingsDef2; // left menu
-  KeyBindingsDef3.lefttext := '<< prev';
-  KeyBindingsDef3.rightmenu := @KeyBindingsDef4; // right menu
-  KeyBindingsDef2.righttext := 'next >>';
-  KeyBindingsDef3.menuitems := Pmenuitem_tArray(@KeyBindingsMenu3);  // menu items
-  KeyBindingsDef3.drawproc := @TMenuLocalRoutines.M_DrawBindings3;  // draw routine
-  KeyBindingsDef3.x := 32;
-  KeyBindingsDef3.y := 34; // x,y of menu
-  KeyBindingsDef3.lastOn := 0; // last item user was on in menu
-  KeyBindingsDef3.itemheight := LINEHEIGHT2;
-  KeyBindingsDef3.texturebk := true;
+  TMenuDefinitions.KeyBindingsDef3.numitems := Ord(kb_am_gobigkey) - Ord(kb_weapon0); // # of menu items
+  TMenuDefinitions.KeyBindingsDef3.prevMenu := @TMenuDefinitions.ControlsDef; // previous menu
+  TMenuDefinitions.KeyBindingsDef3.leftmenu := @TMenuDefinitions.KeyBindingsDef2; // left menu
+  TMenuDefinitions.KeyBindingsDef3.lefttext := '<< prev';
+  TMenuDefinitions.KeyBindingsDef3.rightmenu := @TMenuDefinitions.KeyBindingsDef4; // right menu
+  TMenuDefinitions.KeyBindingsDef2.righttext := 'next >>';
+  TMenuDefinitions.KeyBindingsDef3.menuitems := Pmenuitem_tArray(@TMenuDefinitions.KeyBindingsMenu3);  // menu items
+  TMenuDefinitions.KeyBindingsDef3.drawproc := @TMenuLocalRoutines.M_DrawBindings3;  // draw routine
+  TMenuDefinitions.KeyBindingsDef3.x := 32;
+  TMenuDefinitions.KeyBindingsDef3.y := 34; // x,y of menu
+  TMenuDefinitions.KeyBindingsDef3.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.KeyBindingsDef3.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.KeyBindingsDef3.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //KeyBindingsMenu4
-  pmi := @KeyBindingsMenu4[0];
+  pmi := @TMenuDefinitions.KeyBindingsMenu4[0];
   for i := 0 to Ord(kb_end) - Ord(kb_am_gobigkey) - 1 do
   begin
     pmi.status := 1;
@@ -7478,23 +7406,23 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //KeyBindingsDef4
-  KeyBindingsDef4.numitems := Ord(kb_end) - Ord(kb_am_gobigkey); // # of menu items
-  KeyBindingsDef4.prevMenu := @ControlsDef; // previous menu
-  KeyBindingsDef4.leftmenu := @KeyBindingsDef3; // left menu
-  KeyBindingsDef4.lefttext := '<< prev';
-  KeyBindingsDef4.rightmenu := nil; // right menu
-  KeyBindingsDef4.righttext := '';
-  KeyBindingsDef4.menuitems := Pmenuitem_tArray(@KeyBindingsMenu4);  // menu items
-  KeyBindingsDef4.drawproc := @TMenuLocalRoutines.M_DrawBindings4;  // draw routine
-  KeyBindingsDef4.x := 32;
-  KeyBindingsDef4.y := 34; // x,y of menu
-  KeyBindingsDef4.lastOn := 0; // last item user was on in menu
-  KeyBindingsDef4.itemheight := LINEHEIGHT2;
-  KeyBindingsDef4.texturebk := true;
+  TMenuDefinitions.KeyBindingsDef4.numitems := Ord(kb_end) - Ord(kb_am_gobigkey); // # of menu items
+  TMenuDefinitions.KeyBindingsDef4.prevMenu := @TMenuDefinitions.ControlsDef; // previous menu
+  TMenuDefinitions.KeyBindingsDef4.leftmenu := @TMenuDefinitions.KeyBindingsDef3; // left menu
+  TMenuDefinitions.KeyBindingsDef4.lefttext := '<< prev';
+  TMenuDefinitions.KeyBindingsDef4.rightmenu := nil; // right menu
+  TMenuDefinitions.KeyBindingsDef4.righttext := '';
+  TMenuDefinitions.KeyBindingsDef4.menuitems := Pmenuitem_tArray(@TMenuDefinitions.KeyBindingsMenu4);  // menu items
+  TMenuDefinitions.KeyBindingsDef4.drawproc := @TMenuLocalRoutines.M_DrawBindings4;  // draw routine
+  TMenuDefinitions.KeyBindingsDef4.x := 32;
+  TMenuDefinitions.KeyBindingsDef4.y := 34; // x,y of menu
+  TMenuDefinitions.KeyBindingsDef4.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.KeyBindingsDef4.itemheight := LINEHEIGHT2;
+  TMenuDefinitions.KeyBindingsDef4.texturebk := true;
 
 ////////////////////////////////////////////////////////////////////////////////
 //LoadMenu
-  pmi := @LoadMenu[0];
+  pmi := @TMenuDefinitions.LoadMenu[0];
   for i := 0 to Ord(load_end) - 1 do
   begin
     pmi.status := 1;
@@ -7508,19 +7436,19 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //LoadDef
-  LoadDef.numitems := Ord(load_end); // # of menu items
-  LoadDef.prevMenu := @MainDef; // previous menu
-  LoadDef.menuitems := Pmenuitem_tArray(@LoadMenu);  // menu items
-  LoadDef.drawproc := @TMenuLocalRoutines.M_DrawLoad;  // draw routine
-  LoadDef.x := 40;
-  LoadDef.y := 34; // x,y of menu
-  LoadDef.lastOn := 0; // last item user was on in menu
-  LoadDef.itemheight := LINEHEIGHT - 1;
-  LoadDef.texturebk := false;
+  TMenuDefinitions.LoadDef.numitems := Ord(load_end); // # of menu items
+  TMenuDefinitions.LoadDef.prevMenu := @TMenuDefinitions.MainDef; // previous menu
+  TMenuDefinitions.LoadDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.LoadMenu);  // menu items
+  TMenuDefinitions.LoadDef.drawproc := @TMenuLocalRoutines.M_DrawLoad;  // draw routine
+  TMenuDefinitions.LoadDef.x := 40;
+  TMenuDefinitions.LoadDef.y := 34; // x,y of menu
+  TMenuDefinitions.LoadDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.LoadDef.itemheight := LINEHEIGHT - 1;
+  TMenuDefinitions.LoadDef.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
 //SaveMenu
-  pmi := @SaveMenu[0];
+  pmi := @TMenuDefinitions.SaveMenu[0];
   for i := 0 to Ord(load_end) - 1 do
   begin
     pmi.status := 1;
@@ -7534,15 +7462,15 @@ begin
 
 ////////////////////////////////////////////////////////////////////////////////
 //SaveDef
-  SaveDef.numitems := Ord(load_end); // # of menu items
-  SaveDef.prevMenu := @MainDef; // previous menu
-  SaveDef.menuitems := Pmenuitem_tArray(@SaveMenu);  // menu items
-  SaveDef.drawproc := TMenuLocalRoutines.M_DrawSave;  // draw routine
-  SaveDef.x := 40;
-  SaveDef.y := 34; // x,y of menu
-  SaveDef.lastOn := 0; // last item user was on in menu
-  SaveDef.itemheight := LINEHEIGHT - 1;
-  SaveDef.texturebk := false;
+  TMenuDefinitions.SaveDef.numitems := Ord(load_end); // # of menu items
+  TMenuDefinitions.SaveDef.prevMenu := @TMenuDefinitions.MainDef; // previous menu
+  TMenuDefinitions.SaveDef.menuitems := Pmenuitem_tArray(@TMenuDefinitions.SaveMenu);  // menu items
+  TMenuDefinitions.SaveDef.drawproc := TMenuLocalRoutines.M_DrawSave;  // draw routine
+  TMenuDefinitions.SaveDef.x := 40;
+  TMenuDefinitions.SaveDef.y := 34; // x,y of menu
+  TMenuDefinitions.SaveDef.lastOn := 0; // last item user was on in menu
+  TMenuDefinitions.SaveDef.itemheight := LINEHEIGHT - 1;
+  TMenuDefinitions.SaveDef.texturebk := false;
 
 ////////////////////////////////////////////////////////////////////////////////
   TMenuLocalRoutines.joywait := 0;
