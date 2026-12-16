@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Aas.Route.Golden;
 
+{$I DelphiDoom.Tests.inc}
+
 {$Q-}
 {$R-}
 
@@ -63,8 +65,13 @@ type
 implementation
 
 uses
-  System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.Tests.Aas.Sample, DelphiDoom.Tests.Aas.Route.Scenario,
+  System.IOUtils, System.Zip, DUnitX.Exceptions, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.Aas.Sample, DelphiDoom.Tests.Aas.Route.Scenario,
   DelphiDoom.Tests.Aas.Move.Scenario;
+
+const
+  SMapFailed = 'Map ';
+  SOpenArenaMissing = 'OpenArena non c''e'': prova ignorata';
+  SRouteGoldensMissing = 'DELPHIDOOM_ROUTE_GOLDENS non c''e'': prova ignorata';
 
 const
   // 1 MB + 20000 bytes: the routing keeps at most 20000 bytes of cache (see Make-Golden.ps1)
@@ -91,8 +98,11 @@ begin
   if (LBase = '') or not TDirectory.Exists(LBase) then
     LBase := TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ParamStr(0)),
       '..\..\..\..\Reference\openarena\openarena-0.8.8\baseoa'));
+  // above a worktree the data are in the repository it belongs to
   if not TDirectory.Exists(LBase) then
-    raise ETestIgnored.Create('OpenArena non c''e'': prova ignorata');
+    LBase := TTestFiles.FindUp('Reference\openarena\openarena-0.8.8\baseoa', True);
+  if (LBase = '') or not TDirectory.Exists(LBase) then
+    raise ETestIgnored.Create(SOpenArenaMissing);
   // the later paks replace the earlier ones (the C tool extracts them in order and keeps the last)
   Result := nil;
   for LPak in PAKS do
@@ -210,7 +220,7 @@ var
 begin
   LFolder := GetEnvironmentVariable('DELPHIDOOM_ROUTE_GOLDENS');
   if (LFolder = '') or not TDirectory.Exists(LFolder) then
-    raise ETestIgnored.Create('DELPHIDOOM_ROUTE_GOLDENS non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SRouteGoldensMissing);
   LCount := 0;
   for LFile in TDirectory.GetFiles(LFolder, 'route_*.golden.txt') do
   begin
@@ -247,7 +257,7 @@ var
 begin
   LFolder := GetEnvironmentVariable('DELPHIDOOM_ROUTE_GOLDENS');
   if (LFolder = '') or not TDirectory.Exists(LFolder) then
-    raise ETestIgnored.Create('DELPHIDOOM_ROUTE_GOLDENS non c''e'': prova ignorata');
+    raise ETestIgnored.Create(SRouteGoldensMissing);
   LCount := 0;
   for LFile in TDirectory.GetFiles(LFolder, 'move_*.golden.txt') do
   begin
@@ -258,7 +268,7 @@ begin
       Compare(LName + '.aas', OpenArenaMap(LName), TPath.GetFileName(LFile), 0, True);
     except
       on E: EZeroDivide do
-        raise Exception.Create('Map ' + LName + ': ' + E.Message);
+        raise Exception.Create(SMapFailed + LName + ': ' + E.Message);
     end;
     Inc(LCount);
   end;
