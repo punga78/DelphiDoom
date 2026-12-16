@@ -220,7 +220,7 @@ begin
     Exit;
   end;
 {$IFDEF DEBUG}
-  printf('**drawing model %d'#13#10, [AIndex]);
+  TDelphiRoutines.printf('**drawing model %d'#13#10, [AIndex]);
 {$ENDIF}
 
   if LModelItem.model.modeltype in [mt_ddmodel, mt_dmx] then

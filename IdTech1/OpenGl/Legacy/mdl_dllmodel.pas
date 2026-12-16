@@ -100,7 +100,7 @@ var
   i: integer;
 begin
   Inherited Create(name, xoffset, yoffset, zoffset, xscale, yscale, zscale, additionalframes);
-  printf('  Found external model %s'#13#10, [name]);
+  TDelphiRoutines.printf('  Found external model %s'#13#10, [name]);
   fname := name;
   finitialprocname := proc;
   fxoffset := xoffset / MAP_COEFF;

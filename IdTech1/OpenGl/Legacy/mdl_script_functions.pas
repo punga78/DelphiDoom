@@ -167,7 +167,7 @@ uses
 //==============================================================================
 class procedure TModelScriptFunctionRoutines.MDLS_Write(const AParm: string);
 begin
-  printf(AParm);
+  TDelphiRoutines.printf(AParm);
 end;
 
 //==============================================================================
@@ -187,7 +187,7 @@ end;
 //==============================================================================
 class procedure TModelScriptFunctionRoutines.MDLS_Writeln(const AParm: string);
 begin
-  printf(AParm + #13#10);
+  TDelphiRoutines.printf(AParm + #13#10);
 end;
 
 //==============================================================================

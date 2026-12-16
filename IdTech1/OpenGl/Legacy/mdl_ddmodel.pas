@@ -91,7 +91,7 @@ var
   i: integer;
 begin
   Inherited;
-  printf('  Found external model %s'#13#10, [name]);
+  TDelphiRoutines.printf('  Found external model %s'#13#10, [name]);
   fname := name;
   fxoffset := xoffset / MAP_COEFF;
   fyoffset := yoffset / MAP_COEFF;
