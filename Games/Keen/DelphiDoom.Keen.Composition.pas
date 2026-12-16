@@ -37,6 +37,7 @@ type
     /// <summary>The system cursor and its device, for Shutdown</summary>
     CursorDevice: IMouseDevice;
     JoystickDevice: IJoystickDevice;
+    /// <summary>Releases the devices of the window.</summary>
     procedure Shutdown;
   end;
 

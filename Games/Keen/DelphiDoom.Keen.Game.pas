@@ -69,27 +69,42 @@ type
     /// <param name="ASaver">The game on a file (not owned)</param>
     /// <param name="APlayer">The score box and the death of Keen</param>
     /// <param name="ARefresh">The refresh manager, that also resets its timing</param>
+    /// <summary>Creates the game over the play state, play loop, level setup and the other services.</summary>
     constructor Create(const APlay: IKeenPlayState; APlayLoop: TKeenPlayLoop; const ALevel: IKeenLevelSetup;
       ASaver: TKeenGameSaver; const APlayer: IKeenPlayerFunctions; const ARefresh: IKeenRefresh;
       const AWindows: IKeenUserWindows; const AFader: IKeenFader; const AInput: IKeenInput; const AClock: IKeenClock;
       const ASound: IKeenSoundManager; const AState: IKeenUserState; const APanel: IKeenControlPanel;
       const AScores: IKeenHighScores);
     // IKeenGame
+    /// <summary>Starts a new game.</summary>
     procedure NewGame;
+    /// <summary>Runs the main game loop.</summary>
     procedure GameLoop;
     // IKeenGameEvents
+    /// <summary>Kills Keen.</summary>
     procedure KillKeen;
+    /// <summary>Plays the given sound.</summary>
     procedure PlaySound(ASound: Integer);
+    /// <summary>Handles the debug and cheat keys pressed during play.</summary>
     procedure CheckKeys;
+    /// <summary>Tells whether a saved game has been loaded.</summary>
     function IsGameLoaded: Boolean;
+    /// <summary>Called when play begins; redraws the score box.</summary>
     procedure BeginPlay;
+    /// <summary>Switches god mode off.</summary>
     procedure ClearGodMode;
+    /// <summary>Tells whether god mode is on.</summary>
     function IsGodMode: Boolean;
+    /// <summary>Tells whether the jump cheat is on.</summary>
     function IsJumpCheat: Boolean;
+    /// <summary>Shows the window telling the player that at least 12 bombs are needed against King Boobus Tuber.</summary>
     procedure ShowNeedBombs;
     // IKeenGameHooks
+    /// <summary>Loads a saved game from the stream; returns whether it succeeded.</summary>
     function LoadGame(AStream: TStream): Boolean;
+    /// <summary>Saves the game to the stream; returns whether it succeeded.</summary>
     function SaveGame(AStream: TStream): Boolean;
+    /// <summary>Resets the game by starting a new one.</summary>
     procedure ResetGame;
     /// <summary>singlestep of kd_main.c: the slow motion of the debug keys</summary>
     property SingleStep: Boolean read FSingleStep write FSingleStep;

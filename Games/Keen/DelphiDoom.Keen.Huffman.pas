@@ -31,8 +31,11 @@ type
     function Run(const ASource: TBytes; ASourceOffset, ADestLength: Integer; ALenient: Boolean): TBytes;
   public
     /// <param name="ADictionary">The bytes of the .KDR dictionary: 255 nodes of two little endian words (the extra bytes of the file are ignored)</param>
+    /// <summary>Creates the decoder from the dictionary bytes.</summary>
     constructor Create(const ADictionary: TBytes);
+    /// <summary>Expands the compressed source starting at the given offset into the given number of bytes.</summary>
     function Expand(const ASource: TBytes; ASourceOffset, ADestLength: Integer): TBytes;
+    /// <summary>Expands as much of the compressed source as available, up to the given number of bytes.</summary>
     function ExpandAvailable(const ASource: TBytes; ASourceOffset, ADestLength: Integer): TBytes;
   end;
 

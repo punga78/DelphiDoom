@@ -60,36 +60,65 @@ type
     /// <param name="AGraphics">The font (the chunk STARTFONT) and the tables of the pictures</param>
     /// <param name="ASprites">The sprites (the cursor)</param>
     /// <param name="AClock">TimeCount, for WaitVBL</param>
+    /// <summary>Creates the buffered video over the video, update blocks and graphics services.</summary>
     constructor Create(const AVideo: IKeenVideo; const ABlocks: IKeenUpdateBlocks; const AGraphics: IKeenGraphics;
       const ASprites: IKeenSpriteCache; const AClock: IKeenClock);
     destructor Destroy; override;
+    /// <summary>Returns the underlying video.</summary>
     function GetVideo: IKeenVideo;
+    /// <summary>Returns the X coordinate of the text cursor.</summary>
     function GetPx: Integer;
+    /// <summary>Sets the X coordinate of the text cursor.</summary>
     procedure SetPx(AValue: Integer);
+    /// <summary>Returns the Y coordinate of the text cursor.</summary>
     function GetPy: Integer;
+    /// <summary>Sets the Y coordinate of the text cursor.</summary>
     procedure SetPy(AValue: Integer);
+    /// <summary>Returns the current font color.</summary>
     function GetFontColor: Integer;
+    /// <summary>Sets the current font color.</summary>
     procedure SetFontColor(AValue: Integer);
+    /// <summary>Measures the width and height of a string in the current font.</summary>
     procedure MeasureString(const AText: AnsiString; out AWidth, AHeight: Integer);
+    /// <summary>Draws a string at the text cursor position.</summary>
     procedure DrawString(const AText: AnsiString);
+    /// <summary>Fills a rectangle with the given color.</summary>
     procedure Bar(AX, AY, AWidth, AHeight, AColor: Integer);
+    /// <summary>Draws a single pixel with the given color.</summary>
     procedure Plot(AX, AY, AColor: Integer);
+    /// <summary>Draws a horizontal line between the two X coordinates.</summary>
     procedure Hlin(AX1, AX2, AY, AColor: Integer);
+    /// <summary>Draws a vertical line between the two Y coordinates.</summary>
     procedure Vlin(AY1, AY2, AX, AColor: Integer);
+    /// <summary>Draws an 8x8 tile.</summary>
     procedure DrawTile8(AX, AY, ATile: Integer);
+    /// <summary>Draws a masked 8x8 tile.</summary>
     procedure DrawTile8Masked(AX, AY, ATile: Integer);
+    /// <summary>Draws the picture stored in the given chunk.</summary>
     procedure DrawPic(AX, AY, AChunk: Integer);
+    /// <summary>Draws the masked picture stored in the given chunk.</summary>
     procedure DrawMaskedPic(AX, AY, AChunk: Integer);
+    /// <summary>Draws the sprite stored in the given chunk.</summary>
     procedure DrawSprite(AX, AY, AChunk: Integer);
+    /// <summary>Initializes the double buffer.</summary>
     procedure InitDoubleBuffer;
+    /// <summary>Repairs the refresh buffer after the screen has been modified.</summary>
     procedure FixRefreshBuffer;
+    /// <summary>Copies the updated blocks to the screen.</summary>
     procedure UpdateScreen;
+    /// <summary>Sets the sprite chunk used as the mouse cursor.</summary>
     procedure SetCursor(ASpriteChunk: Integer);
+    /// <summary>Shows the cursor.</summary>
     procedure ShowCursor;
+    /// <summary>Hides the cursor.</summary>
     procedure HideCursor;
+    /// <summary>Moves the cursor to the given position.</summary>
     procedure MoveCursor(AX, AY: Integer);
+    /// <summary>Marks a rectangle as needing update; returns whether it was marked.</summary>
     function MarkUpdateBlock(AX1, AY1, AX2, AY2: Integer): Boolean;
+    /// <summary>Waits for the given number of vertical blanks.</summary>
     procedure WaitVBL(ACount: Integer);
+    /// <summary>Sets the hook called when the screen is updated.</summary>
     procedure SetUpdateHook(const AHook: TProc);
   end;
 

@@ -31,9 +31,13 @@ type
   public
     /// <param name="AJoystick">The joystick; it is started here</param>
     /// <param name="AGate">When the program listens to the joystick (the window in the foreground); nil for always</param>
+    /// <summary>Creates the adapter over the joystick device, optionally gated by an input gate.</summary>
     constructor Create(const AJoystick: IJoystickDevice; const AGate: IInputGate = nil);
+    /// <summary>Tells whether the given joystick is present.</summary>
     function IsPresent(AJoy: Integer): Boolean;
+    /// <summary>Returns the absolute position of the given joystick.</summary>
     procedure GetAbs(AJoy: Integer; out AX, AY: Word);
+    /// <summary>Returns the button state of the given joystick.</summary>
     function GetButtons(AJoy: Integer): Word;
   end;
 

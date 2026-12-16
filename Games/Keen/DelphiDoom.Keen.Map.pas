@@ -28,14 +28,22 @@ type
     /// <param name="ANumber">The slot of the map in MAPHEAD</param>
     /// <param name="AHeader">The header of the map (maptype)</param>
     /// <param name="APlanes">The 3 planes; each needs Width * Height words</param>
+    /// <summary>Creates the map with the given number, header and planes.</summary>
     constructor Create(ANumber: Integer; const AHeader: TKeenMapHeader;
       const APlanes: array of TArray<Word>);
+    /// <summary>Returns the map number.</summary>
     function GetNumber: Integer;
+    /// <summary>Returns the map name.</summary>
     function GetName: string;
+    /// <summary>Returns the map width in tiles.</summary>
     function GetWidth: Integer;
+    /// <summary>Returns the map height in tiles.</summary>
     function GetHeight: Integer;
+    /// <summary>Returns the map header.</summary>
     function GetHeader: TKeenMapHeader;
+    /// <summary>Returns the tile data of the given plane.</summary>
     function GetPlane(APlane: Integer): TArray<Word>;
+    /// <summary>Returns the tile at the given position of the given plane.</summary>
     function GetTile(APlane, AX, AY: Integer): Word;
   end;
 

@@ -47,6 +47,7 @@ type
   strict private
     FFiles: IKeenUserFiles;
   public
+    /// <summary>Creates the store reading and writing the configuration through the user files.</summary>
     constructor Create(const AFiles: IKeenUserFiles);
     /// <summary>The configuration of a game that never saved one: ten scores of 10000 with no name, no sound, the keyboard</summary>
     class function Defaults(const AKeyboard: TKeenKeyboardDef): TKeenConfig; static;

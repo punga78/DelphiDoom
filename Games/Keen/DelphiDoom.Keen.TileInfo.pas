@@ -25,16 +25,27 @@ type
     function ByteAt(ATable, ATile, ATileCount: Integer): Byte;
   public
     /// <param name="ABytes">The table: KEEN_TINF_SIZE bytes</param>
+    /// <summary>Creates the tile information from the raw bytes.</summary>
     constructor Create(const ABytes: TBytes);
+    /// <summary>Returns the raw tile information bytes.</summary>
     function GetBytes: TBytes;
+    /// <summary>Returns the speed property of the tile.</summary>
     function Speed(ATile: Integer): Byte;
+    /// <summary>Returns the animation property of the tile.</summary>
     function Animation(ATile: Integer): ShortInt;
+    /// <summary>Returns the north wall property of the tile.</summary>
     function NorthWall(ATile: Integer): Byte;
+    /// <summary>Returns the east wall property of the tile.</summary>
     function EastWall(ATile: Integer): Byte;
+    /// <summary>Returns the south wall property of the tile.</summary>
     function SouthWall(ATile: Integer): Byte;
+    /// <summary>Returns the west wall property of the tile.</summary>
     function WestWall(ATile: Integer): Byte;
+    /// <summary>Returns the animation property of the masked tile.</summary>
     function MaskedAnimation(ATile: Integer): ShortInt;
+    /// <summary>Returns the inside property of the tile.</summary>
     function InTile(ATile: Integer): Byte;
+    /// <summary>Returns the speed property of the masked tile.</summary>
     function MaskedSpeed(ATile: Integer): Byte;
   end;
 

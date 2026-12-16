@@ -31,8 +31,11 @@ type
     FWrites: Int64;
   public
     /// <param name="AChip">A YM3812 made for the rate of the mixer</param>
+    /// <summary>Creates the AdLib port over the OPL chip.</summary>
     constructor Create(const AChip: IOplChip);
+    /// <summary>Writes a value to the given AdLib register.</summary>
     procedure Write(ARegister, AValue: Byte);
+    /// <summary>Adds the given number of generated samples to the buffer.</summary>
     procedure AddSamples(const ABuffer: TArray<Integer>; ACount: Integer);
     /// <summary>How many registers were written since the card was made</summary>
     property Writes: Int64 read FWrites;

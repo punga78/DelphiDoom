@@ -35,13 +35,21 @@ type
     procedure SetLevel(ALevel: Integer; AWait: Boolean);
   public
     /// <param name="AClock">TimeCount: the steps of a fade wait on it</param>
+    /// <summary>Creates the fader driven by the given clock.</summary>
     constructor Create(const AClock: IKeenClock);
+    /// <summary>Returns the current palette registers.</summary>
     function Registers: TKeenPaletteRegisters;
+    /// <summary>Tells whether the screen is currently faded.</summary>
     function IsFaded: Boolean;
+    /// <summary>Restores the default palette colors.</summary>
     procedure SetDefaultColors;
+    /// <summary>Fades the screen out to black.</summary>
     procedure FadeOut;
+    /// <summary>Fades the screen in from black to the normal colors.</summary>
     procedure FadeIn;
+    /// <summary>Fades the screen up to the brightest level and marks it as faded.</summary>
     procedure FadeUp;
+    /// <summary>Fades the screen down from the brightest level and marks it as not faded.</summary>
     procedure FadeDown;
     /// <summary>The registers of a level of colors[][]</summary>
     class function LevelRegisters(ALevel: Integer): TKeenPaletteRegisters; static;

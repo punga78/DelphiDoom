@@ -44,20 +44,32 @@ type
   public
     /// <param name="AChunks">The audio file: the sounds of the PC speaker are its first KEEN_NUMSOUNDS chunks (a sparse chunk is a sound that is not cached)</param>
     /// <param name="ASpeaker">What the PC speaker is; the manager does not play with the mode off</param>
+    /// <summary>Creates the sound manager over the audio chunks and the PC speaker.</summary>
     constructor Create(const AChunks: IKeenChunkSource; const ASpeaker: IKeenSpeaker); overload;
     /// <param name="AAdLib">The AdLib card; nil when there is none (AdLibPresent is false and its mode is refused)</param>
+    /// <summary>Creates the sound manager over the audio chunks, the PC speaker and the AdLib port.</summary>
     constructor Create(const AChunks: IKeenChunkSource; const ASpeaker: IKeenSpeaker;
       const AAdLib: IKeenAdLibPort); overload;
     destructor Destroy; override;
+    /// <summary>Returns the sound mode.</summary>
     function GetMode: TKeenSoundMode;
+    /// <summary>Sets the sound mode.</summary>
     procedure SetMode(AMode: TKeenSoundMode);
+    /// <summary>Plays the given sound.</summary>
     procedure PlaySound(ASound: Integer);
+    /// <summary>Stops the sound being played.</summary>
     procedure StopSound;
+    /// <summary>Returns the number of the sound being played.</summary>
     function SoundPlaying: Integer;
+    /// <summary>Services the sound being played.</summary>
     procedure Service;
+    /// <summary>Waits until the current sound is done.</summary>
     procedure WaitSoundDone;
+    /// <summary>Tells whether an AdLib device is present.</summary>
     function AdLibPresent: Boolean;
+    /// <summary>Tries to set the sound mode; returns whether it was accepted.</summary>
     function TrySetMode(AMode: TKeenSoundMode): Boolean;
+    /// <summary>Sets the default sound mode when no configuration was found.</summary>
     procedure SetDefault(AGotIt: Boolean; AMode: TKeenSoundMode);
   end;
 

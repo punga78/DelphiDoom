@@ -49,6 +49,7 @@ type
     procedure HandleInfo(ATile, AX, AY: Integer);
     procedure Need(ALump: Integer);
   public
+    /// <summary>Creates the scanner over the object list and the actor spawner.</summary>
     constructor Create(const AObjects: IKeenObjectList; const ASpawner: IKeenActorSpawner);
     /// <summary>ScanInfoPlane: starts a new list of actors and spawns the ones of the info plane</summary>
     procedure ScanInfoPlane(const AMap: IKeenWorkingMap);
@@ -58,6 +59,7 @@ type
     ///   the map there)
     /// </summary>
     procedure PatchWorldMap(const AMap: IKeenWorkingMap; const AGameState: TKeenGameState);
+    /// <summary>Tells whether the graphics group with the given number is needed by the scanned level.</summary>
     function LumpNeeded(ALump: Integer): Boolean;
     /// <summary>True if there is a bonus of the bombs of Boobus on the map ("Boobus Bombs Near!")</summary>
     property BombsPresent: Boolean read FBombsPresent;

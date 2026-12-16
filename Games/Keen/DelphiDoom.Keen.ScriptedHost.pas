@@ -42,9 +42,13 @@ type
     FDevices: TKeenScriptedDevices;
   public
     /// <param name="AEvents">The script (TKeenScript.Parse)</param>
+    /// <summary>Creates the host that replays the given scripted events.</summary>
     constructor Create(const AEvents: TArray<TKeenScriptEvent>);
+    /// <summary>Returns the current time counter.</summary>
     function GetTimeCount: Integer;
+    /// <summary>Sets the time counter.</summary>
     procedure SetTimeCount(AValue: Integer);
+    /// <summary>Advances the script by one idle step.</summary>
     procedure Idle;
     /// <summary>
     ///   A tic goes by: the events that are due happen. "quit" is an EKeenQuitException; a script that ended

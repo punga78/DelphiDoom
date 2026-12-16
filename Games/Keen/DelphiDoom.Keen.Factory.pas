@@ -18,7 +18,9 @@ type
   TKeenFactory = class
   public
     /// <param name="ADictionary">The bytes of a .KDR dictionary</param>
+    /// <summary>Creates a Huffman decoder from the given dictionary bytes.</summary>
     class function CreateHuffman(const ADictionary: TBytes): IKeenHuffman; static;
+    /// <summary>Creates an RLEW decoder.</summary>
     class function CreateRlew: IKeenRlew; static;
     /// <summary>The files in the folders; a file is taken from the first folder that has it</summary>
     class function CreateFolderFiles(const AFolders: array of string): IKeenDataFiles; static;
@@ -33,7 +35,9 @@ type
     /// <summary>The maps of KDREAMS.MAP; the source owns AStream</summary>
     class function CreateMapSource(const AMapHeader: TBytes; const AHuffman: IKeenHuffman;
       AStream: TStream): IKeenMapSource; static;
+    /// <summary>Creates the graphics service reading from the given chunk source.</summary>
     class function CreateGraphics(const AChunks: IKeenChunkSource): IKeenGraphics; static;
+    /// <summary>Creates the map renderer.</summary>
     class function CreateMapRenderer: IKeenMapRenderer; static;
     /// <summary>The 4 planes of the video memory of the EGA</summary>
     class function CreateEgaMemory: IKeenEgaMemory; static;

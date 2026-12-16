@@ -31,32 +31,57 @@ type
     FGroups: array[0..3] of IKeenActionGroup;
     function NameOf(AAction: Word): string;
   public
+    /// <summary>Creates the game actions over the action context, graphics and the other services.</summary>
     constructor Create(const AContext: IKeenActionContext; const AGraphics: IKeenGraphics;
       const ASprites: IKeenSpriteCache);
     destructor Destroy; override;
+    /// <summary>Runs the think routine of the given action for the object.</summary>
     procedure Think(AAction: Word; AObject: PKeenObject);
+    /// <summary>Runs the contact routine of the given action for the object and the other object.</summary>
     procedure Contact(AAction: Word; AObject, AOther: PKeenObject);
+    /// <summary>Runs the react routine of the given action for the object.</summary>
     procedure React(AAction: Word; AObject: PKeenObject);
+    /// <summary>Spawns Keen at the given tile with the given direction.</summary>
     procedure SpawnKeen(ATileX, ATileY, ADirection: Integer);
+    /// <summary>Spawns Keen on the world map at the given tile.</summary>
     procedure SpawnWorldKeen(ATileX, ATileY: Integer);
+    /// <summary>Spawns a bonus item of the given type at the given tile.</summary>
     procedure SpawnBonus(ATileX, ATileY, AType: Integer);
+    /// <summary>Spawns a door at the given tile.</summary>
     procedure SpawnDoor(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Broccolash enemy at the given tile.</summary>
     procedure SpawnBrocco(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Tomatooth enemy at the given tile.</summary>
     procedure SpawnTomat(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Carrot enemy at the given tile.</summary>
     procedure SpawnCarrot(ATileX, ATileY: Integer);
+    /// <summary>Spawns an Asparagus enemy at the given tile.</summary>
     procedure SpawnAspar(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Grape enemy at the given tile.</summary>
     procedure SpawnGrape(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Tater Trooper enemy at the given tile.</summary>
     procedure SpawnTater(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Cart enemy at the given tile.</summary>
     procedure SpawnCart(ATileX, ATileY: Integer);
+    /// <summary>Spawns a French Tater enemy at the given tile.</summary>
     procedure SpawnFrenchy(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Melon enemy at the given tile with the given direction.</summary>
     procedure SpawnMelon(ATileX, ATileY, ADirection: Integer);
+    /// <summary>Spawns a Squasher enemy at the given tile.</summary>
     procedure SpawnSquasher(ATileX, ATileY: Integer);
+    /// <summary>Spawns an Apple enemy at the given tile.</summary>
     procedure SpawnApel(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Pea Pod enemy at the given tile.</summary>
     procedure SpawnPeaPod(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Pea Brain enemy at the given tile.</summary>
     procedure SpawnPeaBrain(ATileX, ATileY: Integer);
+    /// <summary>Spawns a Boobus enemy at the given tile.</summary>
     procedure SpawnBoobus(ATileX, ATileY: Integer);
+    /// <summary>Spawns the score object.</summary>
     procedure SpawnScore;
+    /// <summary>Redraws the score box.</summary>
     procedure FixScoreBox;
+    /// <summary>Kills Keen.</summary>
     procedure KillKeen;
     /// <summary>The functions of the player (the two variables of kd_keen.c, jumptime and leavepoletime, are here)</summary>
     property Player: TKeenPlayerActions read FPlayer;

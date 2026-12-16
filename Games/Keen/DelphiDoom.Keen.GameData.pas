@@ -21,10 +21,14 @@ type
     FMaps: IKeenMapSource;
     FAudio: IKeenChunkSource;
   public
+    /// <summary>Creates the game data from the graphics, map and audio sources.</summary>
     constructor Create(const AGraphics: IKeenGraphics; const AMaps: IKeenMapSource;
       const AAudio: IKeenChunkSource);
+    /// <summary>Returns the graphics service.</summary>
     function GetGraphics: IKeenGraphics;
+    /// <summary>Returns the map source.</summary>
     function GetMaps: IKeenMapSource;
+    /// <summary>Returns the audio chunk source.</summary>
     function GetAudio: IKeenChunkSource;
   end;
 

@@ -28,6 +28,7 @@ type
     FQuit: Boolean;
     procedure Send(AVirtualKey: Integer; ADown: Boolean);
   public
+    /// <summary>Posts a host event.</summary>
     procedure Post(const AEvent: TGameHostEvent);
     /// <summary>Where the bytes go (IKeenInput.KeyService); nil drops them</summary>
     property Keys: TProc<Byte> read FKeys write FKeys;

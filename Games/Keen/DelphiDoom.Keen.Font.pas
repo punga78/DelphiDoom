@@ -40,6 +40,7 @@ type
     function RowByte(ACharacter: Byte; ARow, AColumn: Integer): Byte;
     /// <summary>VWL_MeasureString: the sum of the widths of the characters</summary>
     function Measure(const AText: AnsiString): Integer;
+    /// <summary>Returns the height of the font in pixels.</summary>
     property Height: Integer read FHeight;
   end;
 

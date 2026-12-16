@@ -49,44 +49,82 @@ type
     /// <param name="AMemory">The video memory that the routines draw in</param>
     /// <param name="AGraphics">The tiles and the pictures; nil is a video manager that only draws blocks and pixels</param>
     /// <param name="ASprites">The sprites with their shifts; nil if the game draws none</param>
+    /// <summary>Creates the video over the EGA memory and graphics.</summary>
     constructor Create(const AMemory: IKeenEgaMemory; const AGraphics: IKeenGraphics;
       const ASprites: IKeenSpriteCache);
+    /// <summary>Returns the EGA memory.</summary>
     function GetMemory: IKeenEgaMemory;
+    /// <summary>Returns the width of a video line in bytes.</summary>
     function GetLineWidth: Integer;
+    /// <summary>Returns the offset of the buffer being drawn to.</summary>
     function GetBufferOfs: Integer;
+    /// <summary>Sets the offset of the buffer being drawn to.</summary>
     procedure SetBufferOfs(AValue: Integer);
+    /// <summary>Returns the offset of the displayed buffer.</summary>
     function GetDisplayOfs: Integer;
+    /// <summary>Sets the offset of the displayed buffer.</summary>
     procedure SetDisplayOfs(AValue: Integer);
+    /// <summary>Returns the horizontal pan.</summary>
     function GetPanX: Integer;
+    /// <summary>Sets the horizontal pan.</summary>
     procedure SetPanX(AValue: Integer);
+    /// <summary>Returns the vertical pan.</summary>
     function GetPanY: Integer;
+    /// <summary>Sets the vertical pan.</summary>
     procedure SetPanY(AValue: Integer);
+    /// <summary>Returns the horizontal pan in screen units.</summary>
     function GetPanSX: Integer;
+    /// <summary>Sets the horizontal pan in screen units.</summary>
     procedure SetPanSX(AValue: Integer);
+    /// <summary>Returns the vertical pan in screen units.</summary>
     function GetPanSY: Integer;
+    /// <summary>Sets the vertical pan in screen units.</summary>
     procedure SetPanSY(AValue: Integer);
+    /// <summary>Returns the pan adjustment.</summary>
     function GetPanAdjust: Integer;
+    /// <summary>Sets the pan adjustment.</summary>
     procedure SetPanAdjust(AValue: Integer);
+    /// <summary>Returns the CRTC start address.</summary>
     function GetCrtcStart: Integer;
+    /// <summary>Returns the pel panning value.</summary>
     function GetPelPan: Integer;
+    /// <summary>Sets the width of a video line in bytes.</summary>
     procedure SetLineWidth(AWidth: Integer);
+    /// <summary>Returns the offset of the given row; raises an exception when the row is outside the screen.</summary>
     function YLookup(ARow: Integer): Integer;
+    /// <summary>Sets the CRTC start address and the pel panning value.</summary>
     procedure SetScreen(ACrtc, APelPan: Integer);
+    /// <summary>Clears the video memory with the given color.</summary>
     procedure ClearVideo(AColor: Integer);
+    /// <summary>Draws a single pixel with the given color.</summary>
     procedure Plot(AX, AY, AColor: Integer);
+    /// <summary>Draws a horizontal line between the two X coordinates.</summary>
     procedure Hlin(AXLow, AXHigh, AY, AColor: Integer);
+    /// <summary>Draws a vertical line between the two Y coordinates.</summary>
     procedure Vlin(AYLow, AYHigh, AX, AColor: Integer);
+    /// <summary>Fills a rectangle with the given color.</summary>
     procedure Bar(AX, AY, AWidth, AHeight, AColor: Integer);
+    /// <summary>Draws a masked planar block of the given size at the destination offset.</summary>
     procedure MaskBlock(const AData: TBytes; AOffset, ADest, AWide, AHeight, APlaneSize: Integer);
+    /// <summary>Copies a planar block from memory to the screen.</summary>
     procedure MemToScreen(const ASource: TBytes; ADest, AWide, AHeight: Integer);
+    /// <summary>Copies a planar block from the screen to memory and returns it.</summary>
     function ScreenToMem(ASource, AWide, AHeight: Integer): TBytes;
+    /// <summary>Copies a planar block from one screen offset to another.</summary>
     procedure ScreenToScreen(ASource, ADest, AWide, AHeight: Integer);
+    /// <summary>Draws an 8x8 tile.</summary>
     procedure DrawTile8(AX, AY, ATile: Integer);
+    /// <summary>Draws a masked 8x8 tile.</summary>
     procedure DrawTile8Masked(AX, AY, ATile: Integer);
+    /// <summary>Draws a 16x16 tile.</summary>
     procedure DrawTile16(AX, AY, ATile: Integer);
+    /// <summary>Draws a masked 16x16 tile.</summary>
     procedure DrawTile16Masked(AX, AY, ATile: Integer);
+    /// <summary>Draws the picture stored in the given chunk.</summary>
     procedure DrawPic(AX, AY, AChunk: Integer);
+    /// <summary>Draws the masked picture stored in the given chunk.</summary>
     procedure DrawMaskedPic(AX, AY, AChunk: Integer);
+    /// <summary>Draws the sprite stored in the given chunk.</summary>
     procedure DrawSprite(AX, AY, AChunk: Integer);
   end;
 

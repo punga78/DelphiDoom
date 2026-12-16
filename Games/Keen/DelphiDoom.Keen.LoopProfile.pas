@@ -41,13 +41,16 @@ type
     procedure Enter(ASection: TKeenLoopSection);
     /// <summary>The part that began ends</summary>
     procedure Leave;
+    /// <summary>Returns the seconds spent in the given section.</summary>
     function Seconds(ASection: TKeenLoopSection): Double;
+    /// <summary>Returns how many times the given section was entered.</summary>
     function Count(ASection: TKeenLoopSection): Integer;
     /// <summary>
     ///   Remembers the time and the refreshes now, once: what is counted from here is the speed of the game without
     ///   the start (loading, fades) that is not the speed of play
     /// </summary>
     procedure Mark(ARefreshes: Integer);
+    /// <summary>Tells whether a mark was set.</summary>
     property IsMarked: Boolean read FMarked;
     /// <summary>Seconds from the creation</summary>
     function Elapsed: Double;

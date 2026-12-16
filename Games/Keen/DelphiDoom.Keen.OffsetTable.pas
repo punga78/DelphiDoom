@@ -25,10 +25,15 @@ type
   public
     /// <param name="ABytes">The file; its length must be a multiple of 4 (what is left over is ignored) and at least 8</param>
     /// <param name="AName">The name of the file, for the messages</param>
+    /// <summary>Creates the table from the raw bytes of the named file.</summary>
     constructor Create(const ABytes: TBytes; const AName: string);
+    /// <summary>Returns the number of entries.</summary>
     function GetCount: Integer;
+    /// <summary>Returns the offset stored at the given index.</summary>
     function GetOffset(AIndex: Integer): Integer;
+    /// <summary>Tells whether the entry at the given index is absent.</summary>
     function IsSparse(AIndex: Integer): Boolean;
+    /// <summary>Returns the end offset of the entry at the given index.</summary>
     function EndOf(AIndex: Integer): Integer;
   end;
 

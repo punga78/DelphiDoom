@@ -40,10 +40,14 @@ type
     /// <param name="ASources">The devices that the manager programs</param>
     /// <param name="ALock">Held while a block is rendered; the game holds it while it talks to the manager</param>
     /// <param name="ARate">Samples per second of the output</param>
+    /// <summary>Creates the mixer rendering the sound manager output together with the given sample sources.</summary>
     constructor Create(const ASound: IKeenSoundManager; const ASources: array of IKeenSampleSource;
       const ALock: IKeenAudioLock; ARate: Integer);
+    /// <summary>Returns the output sample rate in Hz.</summary>
     function GetRate: Integer;
+    /// <summary>Renders the requested number of bytes of mixed audio into the buffer.</summary>
     procedure Render(ABuffer: PByte; AByteCount: Integer);
+    /// <summary>Returns the mixer statistics collected so far.</summary>
     function Statistics: TKeenAudioStatistics;
   end;
 

@@ -39,17 +39,29 @@ type
       const ATable: TArray<TKeenPictureEntry>): TBytes;
     function Slice(const ASource: TBytes; AIndex, ABlock, ACount: Integer): TBytes;
   public
+    /// <summary>Creates the graphics service reading from the given chunk source.</summary>
     constructor Create(const AChunks: IKeenChunkSource);
+    /// <summary>Returns the chunk source.</summary>
     function GetChunks: IKeenChunkSource;
+    /// <summary>Returns the table of pictures.</summary>
     function GetPictureTable: TArray<TKeenPictureEntry>;
+    /// <summary>Returns the table of masked pictures.</summary>
     function GetMaskedPictureTable: TArray<TKeenPictureEntry>;
+    /// <summary>Returns the table of sprites.</summary>
     function GetSpriteTable: TArray<TKeenSpriteEntry>;
+    /// <summary>Returns the planar data of the picture with the given index.</summary>
     function PicturePlanar(AIndex: Integer): TBytes;
+    /// <summary>Returns the planar data of the masked picture with the given index.</summary>
     function MaskedPicturePlanar(AIndex: Integer): TBytes;
+    /// <summary>Returns the planar data of the sprite with the given index.</summary>
     function SpritePlanar(AIndex: Integer): TBytes;
+    /// <summary>Returns the 8x8 tile with the given index.</summary>
     function Tile8(AIndex: Integer): TBytes;
+    /// <summary>Returns the masked 8x8 tile with the given index.</summary>
     function Tile8Masked(AIndex: Integer): TBytes;
+    /// <summary>Returns the 16x16 tile with the given index.</summary>
     function Tile16(AIndex: Integer): TBytes;
+    /// <summary>Returns the masked 16x16 tile with the given index.</summary>
     function Tile16Masked(AIndex: Integer): TBytes;
   end;
 

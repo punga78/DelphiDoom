@@ -35,10 +35,12 @@ type
     class function ToRecord(const AObject: TKeenObject; AHasNext: Boolean): TKeenSaveObject; static;
     procedure FromRecord(const ARecord: TKeenSaveObject; AObject: PKeenObject);
   public
+    /// <summary>Creates the saver over the play state, object list, state table and the other services.</summary>
     constructor Create(const APlay: IKeenPlayState; const AObjects: IKeenObjectList; const AStates: IKeenStateTable;
       const ALevel: IKeenLevelSetup);
     /// <summary>gametype as the file has it</summary>
     class function EncodeGameState(const AState: TKeenGameState): TKeenSaveGameState; static;
+    /// <summary>Converts a saved game state record into the in-memory game state.</summary>
     class function DecodeGameState(const ARecord: TKeenSaveGameState): TKeenGameState; static;
     /// <summary>SaveGame; false if the stream refuses the bytes or no level is being played</summary>
     function Save(AStream: TStream): Boolean;

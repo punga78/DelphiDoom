@@ -85,6 +85,7 @@ type
     Scores: IKeenHighScores;
     Panel: IKeenControlPanel;
     Game: IKeenGame;
+    /// <summary>Creates the set owning the game objects built from the given parts.</summary>
     constructor Create(const AParts: TKeenGameParts);
     destructor Destroy; override;
     /// <summary>
@@ -105,6 +106,7 @@ type
   /// <summary>The only place of the library that knows which classes make a game</summary>
   TKeenGameFactory = class
   public
+    /// <summary>Builds the complete game set from the given parts.</summary>
     class function CreateGame(const AParts: TKeenGameParts): TKeenGameSet; static;
     /// <summary>The title picture of a SoftLib library (the bytes of KDREAMS.CMP)</summary>
     class function LoadTitle(const ALibrary: TBytes): TKeenShape; static;

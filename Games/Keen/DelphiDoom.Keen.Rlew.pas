@@ -27,6 +27,7 @@ type
   /// </remarks>
   TKeenRlew = class(TInterfacedObject, IKeenRlew)
   public
+    /// <summary>Expands the RLEW compressed source starting at the given offset into the given number of bytes.</summary>
     function Expand(const ASource: TBytes; ASourceOffset, ADestLength: Integer;
       ATag: Word): TBytes;
     /// <summary>

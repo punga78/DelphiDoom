@@ -21,6 +21,7 @@ type
   /// </summary>
   TKeenGameLoader = class
   public
+    /// <summary>Opens the game data files and returns the loaded game data.</summary>
     class function Open(const AFiles: IKeenDataFiles): IKeenGameData; static;
   end;
 

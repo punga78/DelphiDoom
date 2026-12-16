@@ -24,11 +24,17 @@ type
   strict private
     FPlanes: array[0..KEEN_EGA_PLANES - 1] of TBytes;
   public
+    /// <summary>Creates the emulated EGA memory with all planes cleared.</summary>
     constructor Create;
+    /// <summary>Reads a byte from the given plane at the given offset.</summary>
     function ReadByte(APlane, AOffset: Integer): Byte;
+    /// <summary>Writes a byte to the given plane at the given offset.</summary>
     procedure WriteByte(APlane, AOffset: Integer; AValue: Byte);
+    /// <summary>Copies a byte from the source offset to the destination offset.</summary>
     procedure CopyByte(ASourceOffset, ADestOffset: Integer);
+    /// <summary>Fills the memory with the given color byte.</summary>
     procedure Fill(AColor: Byte);
+    /// <summary>Returns the bytes of the given plane.</summary>
     function PlaneBytes(APlane: Integer): TBytes;
   end;
 

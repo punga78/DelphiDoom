@@ -32,12 +32,17 @@ type
     FStream: TStream;
   public
     /// <param name="AStream">The data file; the chunk source owns it and frees it</param>
+    /// <summary>Creates the source over the offset table and the Huffman decoder.</summary>
     constructor Create(const AOffsets: IKeenOffsetTable; const AHuffman: IKeenHuffman;
       const ALayout: IKeenChunkLayout; AStream: TStream);
     destructor Destroy; override;
+    /// <summary>Returns the number of chunks.</summary>
     function GetChunkCount: Integer;
+    /// <summary>Tells whether the chunk with the given index exists.</summary>
     function HasChunk(AIndex: Integer): Boolean;
+    /// <summary>Reads the compressed bytes of the given chunk.</summary>
     function ReadCompressed(AIndex: Integer): TBytes;
+    /// <summary>Reads and decompresses the given chunk.</summary>
     function Read(AIndex: Integer): TBytes;
   end;
 

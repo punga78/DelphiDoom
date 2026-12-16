@@ -37,26 +37,47 @@ type
     /// <param name="AVideo">The double buffered drawing and the font</param>
     /// <param name="AInput">The keyboard, for the line editor</param>
     /// <param name="AClock">TimeCount, for the blinking of the text cursor</param>
+    /// <summary>Creates the windows over the buffered video, input and clock services.</summary>
     constructor Create(const AVideo: IKeenBufferedVideo; const AInput: IKeenInput; const AClock: IKeenClock);
+    /// <summary>Returns the current window rectangle.</summary>
     function GetWindow: TKeenWindowRec;
+    /// <summary>Returns the X print position.</summary>
     function GetPrintX: Integer;
+    /// <summary>Sets the X print position.</summary>
     procedure SetPrintX(AValue: Integer);
+    /// <summary>Returns the Y print position.</summary>
     function GetPrintY: Integer;
+    /// <summary>Sets the Y print position.</summary>
     procedure SetPrintY(AValue: Integer);
+    /// <summary>Returns the buffered video the windows draw on.</summary>
     function GetVideo: IKeenBufferedVideo;
+    /// <summary>Prints the text at the print position.</summary>
     procedure Print(const AText: AnsiString);
+    /// <summary>Prints an unsigned number at the print position.</summary>
     procedure PrintUnsigned(AValue: Cardinal);
+    /// <summary>Prints a signed number at the print position.</summary>
     procedure PrintSigned(AValue: Integer);
+    /// <summary>Prints the text centered in the given rectangle.</summary>
     procedure PrintInCenter(const AText: AnsiString; const ARect: TKeenRect);
+    /// <summary>Prints the text centered in the window.</summary>
     procedure PrintCentered(const AText: AnsiString);
+    /// <summary>Prints one line of text centered in the window.</summary>
     procedure CPrintLine(const AText: AnsiString);
+    /// <summary>Prints the text, centering each line in the window.</summary>
     procedure CPrint(const AText: AnsiString);
+    /// <summary>Clears the window.</summary>
     procedure ClearWindow;
+    /// <summary>Draws a window frame at the given position and size.</summary>
     procedure DrawWindow(AX, AY, AWidth, AHeight: Integer);
+    /// <summary>Opens a window of the given size centered on the screen.</summary>
     procedure CenterWindow(AWidth, AHeight: Integer);
+    /// <summary>Returns the current window rectangle so it can be restored later.</summary>
     function SaveWindow: TKeenWindowRec;
+    /// <summary>Restores the given window rectangle.</summary>
     procedure RestoreWindow(const AWindow: TKeenWindowRec);
+    /// <summary>Sets the current window rectangle.</summary>
     procedure SetWindow(const AWindow: TKeenWindowRec);
+    /// <summary>Lets the user edit a line of text at the given position; returns False when the user escapes.</summary>
     function LineInput(AX, AY: Integer; var ABuffer: AnsiString; const ADefault: AnsiString; AEscapeOk: Boolean;
       AMaxChars, AMaxWidth: Integer): Boolean;
   end;

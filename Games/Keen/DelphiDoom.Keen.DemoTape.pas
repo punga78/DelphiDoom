@@ -41,7 +41,9 @@ type
     function RecordedBytes: TBytes;
     /// <summary>True when the pair that was the last one has been played</summary>
     property Finished: Boolean read FFinished;
+    /// <summary>Returns the size of the tape data.</summary>
     property Size: Integer read FSize;
+    /// <summary>Returns the current offset in the tape.</summary>
     property Offset: Integer read FOffset;
   end;
 

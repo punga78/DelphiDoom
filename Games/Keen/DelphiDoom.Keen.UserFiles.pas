@@ -26,9 +26,13 @@ type
   public
     /// <param name="AStore">The files of the machine</param>
     /// <param name="AFolder">The folder; it is made when the first file is written</param>
+    /// <summary>Creates the user files over the file store and folder.</summary>
     constructor Create(const AStore: IFileStore; const AFolder: string);
+    /// <summary>Reads the named file; returns False when it cannot be read.</summary>
     function TryRead(const AName: string; out ABytes: TBytes): Boolean;
+    /// <summary>Writes the named file; returns False when it cannot be written.</summary>
     function TryWrite(const AName: string; const ABytes: TBytes): Boolean;
+    /// <summary>Deletes the named file.</summary>
     procedure Delete(const AName: string);
   end;
 

@@ -33,12 +33,19 @@ type
   public
     /// <param name="AWindows">Where the table is drawn</param>
     /// <param name="AInput">The wait of five seconds after the table (IN_UserInput)</param>
+    /// <summary>Creates the high score table over the windows and input services.</summary>
     constructor Create(const AWindows: IKeenUserWindows; const AInput: IKeenInput);
+    /// <summary>Returns the score at the given position.</summary>
     function GetScore(AIndex: Integer): TKeenHighScore;
+    /// <summary>Sets the score at the given position.</summary>
     procedure SetScore(AIndex: Integer; const AValue: TKeenHighScore);
+    /// <summary>Tells whether the table was modified since it was loaded or saved.</summary>
     function GetDirty: Boolean;
+    /// <summary>Inserts a score into the table and returns the position it took.</summary>
     function Insert(AScore: Integer; ACompleted: Word): Integer;
+    /// <summary>Displays the high score table.</summary>
     procedure Display(AWhich: Integer);
+    /// <summary>Checks whether the score qualifies for the table and, if so, inserts it.</summary>
     procedure Check(AScore: Integer; ACompleted: Word);
   end;
 

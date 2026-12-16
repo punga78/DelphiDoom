@@ -49,6 +49,7 @@ type
     FOnFinished: TProc;
     procedure Finish;
   public
+    /// <summary>Creates the player writing to the given AdLib port.</summary>
     constructor Create(const APort: IKeenAdLibPort);
     /// <summary>SDL_StartAL: the rhythm register is cleared</summary>
     procedure Start;
@@ -60,6 +61,7 @@ type
     procedure Stop;
     /// <summary>SDL_ALSoundService: what the timer interrupt does</summary>
     procedure Service;
+    /// <summary>Tells whether a song is currently playing.</summary>
     property Playing: Boolean read FPlaying;
     /// <summary>SDL_SoundFinished: called when a sound ends by itself (not with Stop)</summary>
     property OnFinished: TProc read FOnFinished write FOnFinished;

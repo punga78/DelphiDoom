@@ -20,12 +20,16 @@ type
   strict private
     FFiles: TDictionary<string, TBytes>;
   public
+    /// <summary>Creates an empty in-memory set of files.</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Adds a file, or replaces the one with the same name</summary>
     procedure Add(const AName: string; const ABytes: TBytes);
+    /// <summary>Tells whether a file with the given name exists.</summary>
     function Exists(const AName: string): Boolean;
+    /// <summary>Opens the named file as a stream.</summary>
     function OpenStream(const AName: string): TStream;
+    /// <summary>Reads the whole named file.</summary>
     function ReadAll(const AName: string): TBytes;
   end;
 

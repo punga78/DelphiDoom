@@ -20,7 +20,9 @@ type
   strict private
     FIndex: Integer;
   public
+    /// <summary>Initializes the generator, from the given time when randomizing.</summary>
     procedure Initialize(ARandomize: Boolean; ATime: Integer);
+    /// <summary>Returns the next random byte from the table.</summary>
     function RndT: Byte;
   end;
 

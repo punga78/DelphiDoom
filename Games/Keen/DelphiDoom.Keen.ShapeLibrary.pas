@@ -61,6 +61,7 @@ type
     constructor Create(const ABytes: TBytes);
     /// <summary>The names of the files, in the order of the directory</summary>
     function FileNames: TArray<AnsiString>;
+    /// <summary>Tells whether the library contains a file with the given name.</summary>
     function HasFile(const AName: AnsiString): Boolean;
     /// <summary>
     ///   LoadLIBFile: the expanded bytes of a file. The name is compared without case; of two files with the same

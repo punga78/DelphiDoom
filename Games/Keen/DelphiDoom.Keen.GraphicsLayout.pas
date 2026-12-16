@@ -23,6 +23,7 @@ type
   /// </summary>
   TKeenGraphicsLayout = class(TInterfacedObject, IKeenChunkLayout)
   public
+    /// <summary>Returns the implicit length of the chunk with the given index.</summary>
     function ImplicitLength(AIndex: Integer): Integer;
     /// <summary>The 8x8 tiles and the masked ones: their chunk has fewer tiles than NUMTILE8 and NUMTILE8M</summary>
     function IsLenient(AIndex: Integer): Boolean;

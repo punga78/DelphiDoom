@@ -23,7 +23,9 @@ type
     FEncoder: IPngIndexedEncoder;
   public
     /// <param name="AEncoder">The encoder of the pictures with a palette</param>
+    /// <summary>Creates the encoder over the indexed PNG encoder.</summary>
     constructor Create(const AEncoder: IPngIndexedEncoder);
+    /// <summary>Encodes the image as a PNG and returns the bytes.</summary>
     function Encode(const AImage: TKeenChunkyImage): TBytes;
   end;
 

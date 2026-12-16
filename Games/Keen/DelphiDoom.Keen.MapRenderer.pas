@@ -23,6 +23,7 @@ type
   /// </summary>
   TKeenMapRenderer = class(TInterfacedObject, IKeenMapRenderer)
   public
+    /// <summary>Renders the map with the given graphics into an image.</summary>
     function Render(const AMap: IKeenMap; const AGraphics: IKeenGraphics): TKeenChunkyImage;
   end;
 

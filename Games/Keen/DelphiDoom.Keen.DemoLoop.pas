@@ -45,6 +45,7 @@ type
     procedure ShowTitle;
   public
     /// <param name="ATitle">TITLESCR.LBM of KDREAMS.CMP</param>
+    /// <summary>Creates the demo loop showing the title screen and the demos.</summary>
     constructor Create(const ATitle: TKeenShape; const AWindows: IKeenUserWindows; const AInput: IKeenInput;
       const AScores: IKeenHighScores; const APanel: IKeenControlPanel; const AState: IKeenUserState;
       const AGame: IKeenGame);
